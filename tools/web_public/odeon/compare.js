@@ -4,7 +4,7 @@
 import { fmtUsd, fmtR, dayLabel, hhmm, heldLabel, exitLabel, outcomeOf } from './data.js';
 import { setupOf, hourOf, rPath } from './library.js';
 
-const COL = ['#7fa6bd', '#ffb547'];            // A is blue, B is amber (also the table's header colours)
+const COL = ['#7fa6bd', '#ff9d47'];            // A is blue, B is amber (also the table's header colours)
 const $ = (root, s) => root.querySelector(s);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 

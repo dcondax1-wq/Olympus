@@ -74,7 +74,7 @@ export class KitFx {
     if (want.godRays) {
       this._on('godRays', () => {
         const hs = [FX.godRays(this.target, lo({ position: [0, 78, 0], length: 74, intensity: 0.3, spread: 0.12, color: (NEON ? '#9fe9ff' : '#9ebcd2'), seed: 4 }))];
-        if (sp.temple && kc.godGroups > 1) hs.push(FX.godRays(this.target, lo({ position: [sp.temple.x, 92, sp.temple.z], length: 90, intensity: 0.28, spread: 0.1, color: (NEON ? '#ffe3a0' : '#deb081'), seed: 9 })));
+        if (sp.temple && kc.godGroups > 1) hs.push(FX.godRays(this.target, lo({ position: [sp.temple.x, 92, sp.temple.z], length: 90, intensity: 0.28, spread: 0.1, color: (NEON ? '#a0d9ff' : '#deb081'), seed: 9 })));
         return { stopped: false, stop() { hs.forEach((x) => x.stop()); this.stopped = true; } };
       });
     }
@@ -83,7 +83,7 @@ export class KitFx {
       if (!this.lastFlare || this.lastFlare.angleTo(d) > 0.06) {
         this._off('lensFlare');
         this.lastFlare = d.clone();
-        this.h.lensFlare = FX.lensFlare(this.target, lo({ position: [d.x * 1300, d.y * 1300, d.z * 1300], color: (NEON ? '#ffe6b0' : '#e0b487'), camera: this.camera }));
+        this.h.lensFlare = FX.lensFlare(this.target, lo({ position: [d.x * 1300, d.y * 1300, d.z * 1300], color: (NEON ? '#b0dfff' : '#e0b487'), camera: this.camera }));
       }
     } else this.lastFlare = null;
     if (want.aurora) this._on('aurora', () => FX.aurora(this.target, lo({ position: [0, 150, -1050], width: 1300, height: 260, intensity: 1.0, seed: 3 })));

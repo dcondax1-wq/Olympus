@@ -711,7 +711,7 @@ def sample_root(tmp, with_built=True):
     put("tools/web_public/mercury/fixture.json", {"v": 1, "demo": True, "note": "Example offers, not real.", "asof": "2026-11-09T12:00:00Z", "status": "sample", "items": [
         {"title": "Example: 30% off an eval", "detail": "Example code EXAMPLE30.", "usd": 27.54, "expires": "2026-11-13"}, {"title": "Example: offer already over", "detail": "Gone.", "usd": 5, "expires": "2026-11-01"},
         {"title": "Example: free reset", "detail": "No end date.", "usd": 22.95}]})
-    put("tools/web_public/jarvis/apps.js", "app('alpha', 'Alpha', 'trading', '#c8a24a', 'x'),\napp('beta', 'Beta', 'money', '#c8a24a', 'x'),\napp('herald', 'Herald', 'life', '#c8a24a', 'x'),\n")
+    put("tools/web_public/jarvis/apps.js", "app('alpha', 'Alpha', 'trading', '#4a96c8', 'x'),\napp('beta', 'Beta', 'money', '#4a96c8', 'x'),\napp('herald', 'Herald', 'life', '#4a96c8', 'x'),\n")
     put("tools/web_public/lyceum/lyceumcore.js", "export const QUESTIONS = [\n  { id: 's1', topic: 'stop', q: 'Where does the stop go?', o: ['Beyond the sweep extreme', 'A fixed distance', 'Wherever feels safe'], a: 0, why: 'The stop sits at the protected low or high.' },\n"
         "  { id: 'z1', topic: 'size', q: 'A wider stop means', o: ['More micros', 'Fewer micros'], a: 1, why: 'Size follows the stop: it\\'s smaller when the stop is wide.' },\n"
         "  { id: 't1', topic: 'target', q: 'How many targets?', o: ['One clear target', 'As many as possible'], a: 0, why: 'One clear target, no greed.' },\n];\n")
@@ -775,7 +775,7 @@ def selftest():
         ed2 = build(tmp, web, "2026-11-11", load_prev(out, "2026-11-11"), with_git=False)
         t("the next day: edition 2, and no 'new apps' story because nothing was added", ed2["number"] == 2 and "new-apps" in [s_["article"] for s_ in ed2["skipped"]] and "no app was added" in [s_["why"] for s_ in ed2["skipped"] if s_["article"] == "new-apps"][0])
         with open(os.path.join(web, "jarvis", "apps.js"), "a", encoding="utf-8") as fh:
-            fh.write("app('gamma', 'Gamma', 'life', '#c8a24a', 'x'),\n")
+            fh.write("app('gamma', 'Gamma', 'life', '#4a96c8', 'x'),\n")
         ed2 = build(tmp, web, "2026-11-11", load_prev(out, "2026-11-11"), with_git=False)
         na = [a for a in ed2["articles"] if a["id"] == "new-apps"]
         t("an app added since the last edition makes the 'new apps' story: 1 new app, named, 4 apps in all", len(na) == 1 and na[0]["headline"] == "1 new app opens on the agora" and "Gamma" in na[0]["body"][0] and "4 apps" in na[0]["body"][1] and not audit(na[0]), na)

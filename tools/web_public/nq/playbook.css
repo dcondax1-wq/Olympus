@@ -1,5 +1,5 @@
 /* PLAYBOOK (h7-playbook 2026-12-02). OLYMPUS NIGHT: black, cards #121519, violet outlines #2f3236 / #3c3f43 + #7a7d81 glow, gold accents, mint up. */
-:root{--bg:#0f1012;--card:#1a1b1e;--card2:#1a1b1e;--line:#2a2d31;--line2:#34373c;--glow:#7a7d81;--gold:#f1c14b;--mint:#77db89;--red:#ff6b81;--fg:#eef0f3;--mut:#a7acb3}
+:root{--bg:#0f1012;--card:#1a1b1e;--card2:#1a1b1e;--line:#2a2d31;--line2:#34373c;--glow:#7a7d81;--gold:#4baff1;--mint:#77db89;--red:#ff6b81;--fg:#eef0f3;--mut:#a7acb3}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 -apple-system,system-ui,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%;overflow-x:hidden}
 body{background:#0f1012}
@@ -10,7 +10,7 @@ h1{font-size:23px;margin:0}
 h1 b{color:inherit}
 .now{padding:14px 16px;border-radius:18px;background:linear-gradient(160deg,#171a1e,#0f1012);border:1px solid var(--line2);box-shadow:0 14px 34px rgba(0,0,0,.6),0 0 28px rgba(0, 0, 0, .25);transform:perspective(900px) rotateX(2deg)}
 .now[data-s=ok]{border-color:rgba(119,219,137,.5)}
-.now[data-s=need]{border-color:rgba(241,193,75,.4);box-shadow:0 14px 34px rgba(0,0,0,.6)}
+.now[data-s=need]{border-color:rgba(75,175,241,.4);box-shadow:0 14px 34px rgba(0,0,0,.6)}
 .now[data-s=old]{border-color:rgba(255,107,129,.6)}
 .big{font-size:17px;font-weight:600;line-height:1.3}
 .now[data-s=need] .big{color:#eef0f3}
@@ -21,7 +21,7 @@ h1 b{color:inherit}
 @media (min-width:900px){.cards{grid-template-columns:1fr 1fr;align-items:start}}
 .pb{border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:0 8px 20px rgba(0,0,0,.5);animation:rise .45s ease both;animation-delay:calc(var(--i,0) * 40ms);transition:transform .25s ease,box-shadow .25s ease}
 .pb[open]{border-color:var(--line2);box-shadow:0 0 18px rgba(0, 0, 0, .35),0 10px 24px rgba(0,0,0,.6);transform:perspective(800px) translateZ(4px)}
-.pb.warn{border-color:rgba(241,193,75,.55)}
+.pb.warn{border-color:rgba(241,152,75,.55)}
 .pb summary{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 14px;cursor:pointer;list-style:none;font-weight:800;font-size:16px}
 .pb summary::-webkit-details-marker{display:none}
 .pb summary::after{content:"+";margin-left:auto;color:var(--gold);font-size:22px;font-weight:700}

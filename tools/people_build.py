@@ -394,7 +394,7 @@ def selftest():
                             ["r_small", "Too few trades", "LIT", 0, 0, "adopted", "26-10-01", 3, [5, 0.1, 9.0, 99000, 900, 20, 1], None, "w", "n"],
                             ["r_bad", "Looked good", "LIT", 0, 1, "rejected", "26-10-01", 3, [90, 2.2, 2.0, 5000, 500, 10, 2], [400, 2, 0.9, -800, -13, 2, 12], "w", "n"]]}, fh)
     with open(os.path.join(d, "tools", "web_public", "jarvis", "districts.js"), "w", encoding="utf-8") as fh:
-        fh.write("export const DISTRICTS = [\n  { id: 'market', title: 'Market', colour: '#c8a24a', tint: '#d9b25a', ids: ['hestia', 'oracle'] },\n];\n")
+        fh.write("export const DISTRICTS = [\n  { id: 'market', title: 'Market', colour: '#4a96c8', tint: '#5aa6d9', ids: ['hestia', 'oracle'] },\n];\n")
     with open(os.path.join(d, "tools", "web_public", "olympus", "apps-list.js"), "w", encoding="utf-8") as fh:
         fh.write('var rows = [\n  {"id": "hestia", "name": "Hestia", "group": "trading", "purpose": "Today at home", "path": "hestia/", "live": true},\n  {"id": "zenith", "name": "Zenith", "group": "trading", "purpose": "x", "path": "", "live": false}\n];\n')
     b = build(d, with_git=False)

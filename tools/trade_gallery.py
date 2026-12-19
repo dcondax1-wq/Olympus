@@ -66,9 +66,9 @@ WIN = (390, 955)                    # bars opening 06:30 .. 15:50 ET (last close
 KZ = [(570, 690, "NY AM killzone"), (810, 930, "NY PM killzone")]
 DOW = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 COL = dict(bg="#0d1117", ax="#10151c", grid="#222a35", text="#d9dee7", muted="#8b95a7", up="#26a69a", dn="#ef5350",
-           atm="#f2c94c", pd="#b197fc", asia="#4dabf7", lon="#ffa94d", kz="#5c7cfa", fvg_up="#20c997", fvg_dn="#ff6b6b",
-           ifvg="#e64980", trig="#ffd43b", long="#40c057", short="#fa5252", stop="#ff6b6b", tgt="#51cf66", be="#ffa94d",
-           sweep="#ffd43b", win="#51cf66", loss="#ff6b6b", flat="#adb5bd", panel="#151b24", entry="#f8f9fa")
+           atm="#4cb0f2", pd="#b197fc", asia="#4dabf7", lon="#ffa94d", kz="#5c7cfa", fvg_up="#20c997", fvg_dn="#ff6b6b",
+           ifvg="#e64980", trig="#3bb1ff", long="#40c057", short="#fa5252", stop="#ff6b6b", tgt="#51cf66", be="#ffa94d",
+           sweep="#3bb1ff", win="#51cf66", loss="#ff6b6b", flat="#adb5bd", panel="#151b24", entry="#f8f9fa")
 POOL_NAMES = {"PDH": "prior-day high", "PDL": "prior-day low", "PWH": "prior-week high", "PWL": "prior-week low",
               "ASH": "Asia high", "ASL": "Asia low", "LOH": "London high", "LOL": "London low", "ONH": "overnight high",
               "ONL": "overnight low", "H1H": "1H swing high", "H1L": "1H swing low", "ITH": "15m swing high",
@@ -1185,7 +1185,7 @@ def _stats(trades):
 
 
 CSS = """
-:root{--bg:#0d1117;--card:#151b24;--line:#232b37;--text:#d9dee7;--muted:#8b95a7;--win:#51cf66;--loss:#ff6b6b;--gold:#f2c94c}
+:root{--bg:#0d1117;--card:#151b24;--line:#232b37;--text:#d9dee7;--muted:#8b95a7;--win:#51cf66;--loss:#ff6b6b;--gold:#4cb0f2}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
 header,section{max-width:1500px;margin:0 auto;padding:16px}
@@ -1206,9 +1206,9 @@ figcaption{padding:8px 10px 10px;font-size:14px}
 @media (max-width:640px){header,section{padding:12px 16px}.grid{grid-template-columns:1fr}h1{font-size:20px}}
 """
 
-LEGEND = [("#f2c94c", "ATM range 07:00-09:25 (box) and its H/L"), ("#b197fc", "prior-day high/low"),
+LEGEND = [("#4cb0f2", "ATM range 07:00-09:25 (box) and its H/L"), ("#b197fc", "prior-day high/low"),
           ("#4dabf7", "Asia high/low (20:00-24:00)"), ("#ffa94d", "London high/low (02:00-05:00)"),
-          ("#5c7cfa", "NY killzones 09:30-11:30, 13:30-15:30"), ("#ffd43b", "sweep star / trigger zone"),
+          ("#5c7cfa", "NY killzones 09:30-11:30, 13:30-15:30"), ("#3bb1ff", "sweep star / trigger zone"),
           ("#20c997", "bull FVG (live)"), ("#ff6b6b", "bear FVG (live) / stop"), ("#e64980", "IFVG (inverted FVG)"),
           ("#51cf66", "target"), ("#ffa94d", "break-even stop")]
 

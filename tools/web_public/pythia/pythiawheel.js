@@ -13,9 +13,9 @@ import * as THREE from '../jarvis/three.module.min.js';
 import { createRenderer } from '../olympus/render.js';
 import { dress, shaftGeo, latheGeo, boxGeo, mergeParts, mat4 } from '../olympus/hero-stage.js';
 
-const GOLD = '#c8a24a';
+const GOLD = '#4a96c8';
 // the coloured marbles (a tint over the white marble scan): the same risk colours as the flat twin and the day buttons, in stone
-const MARBLE = { high: '#c45a40', med: '#d9b05a', low: '#8a9a5a', calm: '#9c6b3c', closed: '#5b84a6' };
+const MARBLE = { high: '#c45a40', med: '#5aa6d9', low: '#8a9a5a', calm: '#9c6b3c', closed: '#5b84a6' };
 const HEIGHT = { high: 1.5, med: 0.95, low: 0.55, calm: 0.2, closed: 0.35 };
 const R_PIL = 1.62, DIAL = 2.42, LIFT = 0.28;
 const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -27,7 +27,7 @@ function paintDial(g, W, days) {
   g.clearRect(0, 0, W, W);
   const wash = (i, col) => { const a = (i / N) * Math.PI * 2 - Math.PI / 2; g.fillStyle = col; g.beginPath(); g.arc(c, c, 2.3 * k, a - half, a + half); g.arc(c, c, 0.62 * k, a + half, a - half, true); g.closePath(); g.fill(); };
   days.forEach((d, i) => { if (d && d.risk === 'closed') wash(i, 'rgba(70,110,150,0.22)'); });
-  wash(0, 'rgba(214,170,70,0.42)');                                          // today (the wheel starts at today)
+  wash(0, 'rgba(70,156,214,0.42)');                                          // today (the wheel starts at today)
   // the rings and the sector lines
   g.strokeStyle = 'rgba(96,66,28,0.7)'; g.lineWidth = 0.022 * k;
   for (const r of [0.62, 1.2, 2.3]) { g.beginPath(); g.arc(c, c, r * k, 0, Math.PI * 2); g.stroke(); }
@@ -38,8 +38,8 @@ function paintDial(g, W, days) {
   days.forEach((d, i) => {
     const a = (i / N) * Math.PI * 2, p = at(a, 2.03), ymd = String((d && d.ymd) || ''), day = +ymd.slice(8, 10) || '', dw = d && d.dow != null ? DOW[d.dow] || '' : '';
     g.save(); g.translate(p[0], p[1]);                                        // upright for the reader in front (the wheel only sways, it never turns over)
-    g.fillStyle = i === 0 ? '#6a4310' : 'rgba(92,62,24,0.95)'; g.font = '700 ' + Math.round(0.29 * k) + 'Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif'; g.fillText(String(day), 0, 0.02 * k);
-    g.fillStyle = i === 0 ? '#7a4f14' : 'rgba(110,78,34,0.85)'; g.font = '700 ' + Math.round(0.15 * k) + 'Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif'; g.fillText(i === 0 ? 'TODAY' : dw.toUpperCase(), 0, -0.24 * k);
+    g.fillStyle = i === 0 ? '#10466a' : 'rgba(92,62,24,0.95)'; g.font = '700 ' + Math.round(0.29 * k) + 'Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif'; g.fillText(String(day), 0, 0.02 * k);
+    g.fillStyle = i === 0 ? '#14517a' : 'rgba(34,80,110,0.85)'; g.font = '700 ' + Math.round(0.15 * k) + 'Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif'; g.fillText(i === 0 ? 'TODAY' : dw.toUpperCase(), 0, -0.24 * k);
     g.restore();
     // a small dot per event in the inner ring (how many releases that day)
     const n = Math.min(4, (d && d.events && d.events.length) || 0);
@@ -53,17 +53,17 @@ function paintDial(g, W, days) {
 }
 /** the omphalos' knotted fillet (agrenon): a net of raised bands over the marble egg, painted on its own texture (u round, v up) */
 function paintNet(g, w, h) {
-  g.fillStyle = '#e7dfcf'; g.fillRect(0, 0, w, h);
-  g.strokeStyle = 'rgba(150,120,70,0.9)'; g.lineWidth = w / 110;
+  g.fillStyle = '#cfdde7'; g.fillRect(0, 0, w, h);
+  g.strokeStyle = 'rgba(70,118,150,0.9)'; g.lineWidth = w / 110;
   for (let i = -8; i < 16; i++) { g.beginPath(); g.moveTo((i * w) / 8, h); g.lineTo(((i + 4) * w) / 8, 0); g.stroke(); g.beginPath(); g.moveTo((i * w) / 8, 0); g.lineTo(((i + 4) * w) / 8, h); g.stroke(); }
-  g.fillStyle = 'rgba(200,162,74,0.95)'; for (let i = 0; i < 16; i++) for (let j = 1; j < 4; j++) { g.beginPath(); g.arc(((i + (j % 2) * 0.5) * w) / 8, (j * h) / 4, w / 70, 0, Math.PI * 2); g.fill(); }
+  g.fillStyle = 'rgba(74,150,200,0.95)'; for (let i = 0; i < 16; i++) for (let j = 1; j < 4; j++) { g.beginPath(); g.arc(((i + (j % 2) * 0.5) * w) / 8, (j * h) / 4, w / 70, 0, Math.PI * 2); g.fill(); }
 }
 
 function createWheel(canvas, days, opts) {
   const o = opts || {}, O = window.OLYMPUS || null, RM = o.reduced === true;
   const scene = new THREE.Scene(); scene.background = new THREE.Color('#1a140e');
   const camera = new THREE.PerspectiveCamera(34, 1.5, 0.1, 40); camera.position.set(0, 4.5, 6.5); camera.lookAt(0, 0.42, 0);
-  const rc = createRenderer({ canvas, scene, camera, maxDpr: 1.5, tint: GOLD, theme: { sky: '#2b2018', fog: '#2a2018', emissive: GOLD, bloom: '#e0b060', accent: GOLD }, bloom: { strength: 0.18, radius: 0.4, threshold: 1.0 } });
+  const rc = createRenderer({ canvas, scene, camera, maxDpr: 1.5, tint: GOLD, theme: { sky: '#2b2018', fog: '#2a2018', emissive: GOLD, bloom: '#60ade0', accent: GOLD }, bloom: { strength: 0.18, radius: 0.4, threshold: 1.0 } });
   let oLite = false; try { oLite = !!(O && O.lite && O.lite()); } catch (_) { oLite = false; }
   const lite = oLite || rc.quality() === 'low' || rc.quality() === 'off';
   const D = dress({ rc, scene, camera, tier: lite ? 'low' : undefined, palette: 'dusk', hdri: 'golden', envI: 0.95, sunDir: [-0.55, 0.7, 0.5], key: 2.5, hemi: 0.55, shadowExt: 3.6, metalEnv: 1.8,
@@ -80,7 +80,7 @@ function createWheel(canvas, days, opts) {
   face.transparent = true; face.depthWrite = false; face.polygonOffset = true; face.polygonOffsetFactor = -2;
   const facePlane = new THREE.Mesh(new THREE.PlaneGeometry(DIAL * 2, DIAL * 2).rotateX(-Math.PI / 2), face); facePlane.position.y = 0.003; facePlane.renderOrder = 2; facePlane.receiveShadow = D.shadows; root.add(facePlane);
   const W = kit.builder();
-  W.add('marble:uv', new THREE.CylinderGeometry(0.62, 0.66, 0.08, seg), mat4(0, 0.04, 0), '#d9cfbd');                      // the centre boss
+  W.add('marble:uv', new THREE.CylinderGeometry(0.62, 0.66, 0.08, seg), mat4(0, 0.04, 0), '#bdced9');                      // the centre boss
   kit.painted('paint:pythia-net', 256, 128, paintNet, { rough: 0.55 });
   W.add('paint:pythia-net', latheGeo([[0.0001, 0], [0.34, 0], [0.4, 0.12], [0.39, 0.28], [0.3, 0.44], [0.16, 0.54], [0.0001, 0.57]], lite ? 18 : 32), mat4(0, 0.08, 0));   // the omphalos
   W.add('gold', new THREE.TorusGeometry(0.4, 0.02, 6, lite ? 24 : 48), mat4(0, 0.2, 0, 0, 1, Math.PI / 2));
@@ -95,12 +95,12 @@ function createWheel(canvas, days, opts) {
   const capG = mergeParts([[latheGeo([[0.115, 0], [0.135, 0.035], [0.16, 0.06], [0.0001, 0.06]], 12)], [boxGeo(0.29, 0.045, 0.29), mat4(0, 0.082, 0)]]);
   const baseG = latheGeo([[0.0001, 0], [0.19, 0], [0.19, 0.03], [0.16, 0.05], [0.15, 0.07], [0.0001, 0.07]], 12);
   const shafts = new THREE.InstancedMesh(shaftG, kit.mat('marble', { color: '#ffffff' }), Math.max(1, N));
-  const capGold = new THREE.MeshStandardMaterial({ color: lite ? '#e6c26a' : '#d4ae58', roughness: 0.32, metalness: lite ? 0.35 : 0.95, envMapIntensity: 1.8 });
+  const capGold = new THREE.MeshStandardMaterial({ color: lite ? '#6ab4e6' : '#58a2d4', roughness: 0.32, metalness: lite ? 0.35 : 0.95, envMapIntensity: 1.8 });
   const caps = new THREE.InstancedMesh(capG, capGold, Math.max(1, N)), bases = new THREE.InstancedMesh(baseG, kit.mat('bronze'), Math.max(1, N));
-  const goldLit = new THREE.MeshStandardMaterial({ color: '#ffd77a', roughness: 0.28, metalness: 0.85, emissive: '#c88a30', emissiveIntensity: 0.6, envMapIntensity: 1.2 });
+  const goldLit = new THREE.MeshStandardMaterial({ color: '#7acaff', roughness: 0.28, metalness: 0.85, emissive: '#308bc8', emissiveIntensity: 0.6, envMapIntensity: 1.2 });
   const litCap = new THREE.Mesh(capG, goldLit); litCap.visible = false;
   [shafts, caps, bases, litCap].forEach((m) => { m.frustumCulled = false; m.castShadow = D.shadows; root.add(m); });
-  const tint = new THREE.Color(), base = new THREE.Color('#d8cfbf');            // the marble scan's mean colour (env-kit TEX.marble)
+  const tint = new THREE.Color(), base = new THREE.Color('#bfced8');            // the marble scan's mean colour (env-kit TEX.marble)
   const pillars = days.map((d, i) => {
     const a = (i / N) * Math.PI * 2, h = HEIGHT[d.risk] || 0.2, x = Math.sin(a) * R_PIL, z = -Math.cos(a) * R_PIL;         // today at the top of the dial (the far side), the days clockwise like the flat twin
     const c = new THREE.Color(MARBLE[d.risk] || MARBLE.calm); tint.setRGB(Math.min(4, c.r / Math.max(0.01, base.r)), Math.min(4, c.g / Math.max(0.01, base.g)), Math.min(4, c.b / Math.max(0.01, base.b)));
@@ -111,7 +111,7 @@ function createWheel(canvas, days, opts) {
   // today's gold ring round its pillar's foot, the gold hand from the omphalos to today
   const ring = new THREE.Mesh(new THREE.TorusGeometry(0.27, 0.025, 6, 32), kit.mat('gold')); ring.rotation.x = Math.PI / 2; ring.position.set(pillars[0] ? pillars[0].x : 0, 0.02, pillars[0] ? pillars[0].z : -R_PIL); root.add(ring);
   const hand = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.9, 4).rotateX(-Math.PI / 2).translate(0, 0, -0.45 - 0.62), goldLit); hand.position.y = 0.09; root.add(hand);
-  const glow = new THREE.PointLight('#ffc060', 0, 2.4, 1.6); root.add(glow);
+  const glow = new THREE.PointLight('#60bfff', 0, 2.4, 1.6); root.add(glow);
   D.blobs([[0, 0, 3.4, 0.7, -0.36]], { opacity: 0.45 });
   const motes = lite ? null : D.motes({ n: 26, center: [0, 1.2, 0], box: [5, 2, 4], size: 3.2, alpha: 0.32 });
   D.tune();

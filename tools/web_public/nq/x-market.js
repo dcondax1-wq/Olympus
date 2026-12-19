@@ -602,7 +602,7 @@
     var p0 = pt(r, a0), p1 = pt(r, a1);
     return 'M' + p0[0].toFixed(2) + ' ' + p0[1].toFixed(2) + ' A' + r + ' ' + r + ' 0 ' + (span > Math.PI ? 1 : 0) + ' 1 ' + p1[0].toFixed(2) + ' ' + p1[1].toFixed(2);
   }
-  var SCOL = { asia: '#9d59ee', london: '#f1c14b', ny: '#77db89', 'break': '#ff6b81' };
+  var SCOL = { asia: '#9d59ee', london: '#4baff1', ny: '#77db89', 'break': '#ff6b81' };
   function ring(S) {
     var svg = sv('svg', { viewBox: '0 0 220 220', 'class': 'xm-ring', role: 'img', 'aria-label': 'Session clock, ET' });
     var defs = sv('defs', {}), f = sv('filter', { id: 'xmglow', x: '-50%', y: '-50%', width: '200%', height: '200%' });
@@ -616,7 +616,7 @@
     SESS.forEach(function (s) { arcs[s.k] = svg.appendChild(sv('path', { d: arcPath(R0, s.from, s.to), stroke: SCOL[s.k], 'stroke-width': s.k === 'break' ? 5 : 9, fill: 'none', opacity: 0.3, 'class': 'xm-arc xm-arc-' + s.k })); });
     svg.appendChild(sv('path', { d: arcPath(R0 + 7, 570, 960), stroke: '#77db89', 'stroke-width': 2, fill: 'none', opacity: 0.9 }));   // RTH 09:30-16:00
     var lanes = { LIT: 74, ATLAS: 64 };
-    S.wins.forEach(function (w) { svg.appendChild(sv('path', { d: arcPath(lanes[w.bot] || 64, w.from, w.to), stroke: w.bot === 'LIT' ? '#f1c14b' : '#77db89', 'stroke-width': 5, fill: 'none', 'stroke-linecap': 'round', opacity: 0.75 })); });
+    S.wins.forEach(function (w) { svg.appendChild(sv('path', { d: arcPath(lanes[w.bot] || 64, w.from, w.to), stroke: w.bot === 'LIT' ? '#4baff1' : '#77db89', 'stroke-width': 5, fill: 'none', 'stroke-linecap': 'round', opacity: 0.75 })); });
     if (S.mk && S.mk.info && S.mk.info.halt != null) svg.appendChild(sv('path', { d: arcPath(R0, S.mk.info.halt, 1020), stroke: '#000', 'stroke-width': 11, fill: 'none', opacity: 0.75 }));
     [1080, 120, 480, 570, 960, 1020].forEach(function (m) {
       var a = ang(m), p0 = pt(R0 - 8, a), p1 = pt(R0 + 6, a);
@@ -633,11 +633,11 @@
     S.evs.forEach(function (e) {
       if (tradeDay(e.at) !== S.today) return;
       var p = pt(R0 + 11, ang(et(e.at).mod));
-      svg.appendChild(sv('circle', { cx: p[0].toFixed(1), cy: p[1].toFixed(1), r: e.tier.t === 1 ? 4 : 3, fill: e.tier.t === 1 ? '#ff6b81' : '#f1c14b', filter: 'url(#xmglow)' }));
+      svg.appendChild(sv('circle', { cx: p[0].toFixed(1), cy: p[1].toFixed(1), r: e.tier.t === 1 ? 4 : 3, fill: e.tier.t === 1 ? '#ff6b81' : '#4baff1', filter: 'url(#xmglow)' }));
     });
     var g = sv('g', { 'class': 'xm-needle' });
-    g.appendChild(sv('line', { x1: CX, y1: CY - 40, x2: CX, y2: CY - R0 - 9, stroke: '#f6e7b8', 'stroke-width': 2.2, 'stroke-linecap': 'round', filter: 'url(#xmglow)' }));
-    g.appendChild(sv('circle', { cx: CX, cy: CY - R0, r: 5.5, fill: '#f1c14b', stroke: '#000', 'stroke-width': 1.5, filter: 'url(#xmglow)' }));
+    g.appendChild(sv('line', { x1: CX, y1: CY - 40, x2: CX, y2: CY - R0 - 9, stroke: '#b8ddf6', 'stroke-width': 2.2, 'stroke-linecap': 'round', filter: 'url(#xmglow)' }));
+    g.appendChild(sv('circle', { cx: CX, cy: CY - R0, r: 5.5, fill: '#4baff1', stroke: '#000', 'stroke-width': 1.5, filter: 'url(#xmglow)' }));
     svg.appendChild(g);
     return { svg: svg, needle: g, arcs: arcs };
   }
@@ -660,7 +660,7 @@
           var m = new T.Mesh(new T.TorusGeometry(r, w, 8, Math.max(8, Math.round(span * 20)), span), mat(col, op));
           m.rotation.z = Math.PI / 2 - ang(m0) - span; root.add(m); return m;   // clockwise from 18:00 at the top
         }
-        var col = { asia: C.violet || '#9d59ee', london: C.gold || '#f1c14b', ny: C.mint || '#77db89', 'break': C.red || '#ff5a6e' }, sess = {};
+        var col = { asia: C.violet || '#9d59ee', london: C.gold || '#4baff1', ny: C.mint || '#77db89', 'break': C.red || '#ff5a6e' }, sess = {};
         SESS.forEach(function (s) { sess[s.k] = arc(1.62, s.from, s.to, s.k === 'break' ? 0.04 : 0.11, col[s.k], 0.3); });
         S.wins.forEach(function (w) { arc(w.bot === 'LIT' ? 1.3 : 1.12, w.from, w.to, 0.055, w.bot === 'LIT' ? col.london : col.ny, 0.8); });
         var bead = new T.SphereGeometry(1, 12, 10);
@@ -670,7 +670,7 @@
           b.scale.setScalar(e.tier.t === 1 ? 0.085 : 0.06); b.position.set(1.82 * Math.sin(a), 1.82 * Math.cos(a), 0); root.add(b);
           if (H.glowSprite) { var g = H.glowSprite(e.tier.t === 1 ? col['break'] : col.london, 0.5); g.position.copy(b.position); root.add(g); }
         });
-        var nd = new T.Group(), bar = new T.Mesh(new T.BoxGeometry(0.03, 1.15, 0.03), mat('#f6e7b8', 1));
+        var nd = new T.Group(), bar = new T.Mesh(new T.BoxGeometry(0.03, 1.15, 0.03), mat('#b8ddf6', 1));
         bar.position.y = 1.08; nd.add(bar);
         var tip = new T.Mesh(bead, mat(col.london, 1)); tip.scale.setScalar(0.11); tip.position.y = 1.62; nd.add(tip);
         if (H.glowSprite) { var tg = H.glowSprite(col.london, 0.7); tg.position.y = 1.62; nd.add(tg); }
@@ -707,7 +707,7 @@
           update: function (dt) {
             dt = Math.min(dt || 0.03, 0.1);
             for (var k = 0; k < cl.length; k += 1) { var q = cl[k]; q.position.x += q.userData.v * dt; if (q.position.x > 32) q.position.x = -32; if (q.material) q.material.opacity = (here ? 0.12 : 0.05) + 0.12 * st.i; }
-            if (st.k === 'storm' && H.burst) { nextBolt -= dt; if (nextBolt <= 0) { nextBolt = (here ? 3 : 9) + Math.random() * 5; try { H.burst(c.scene, { at: [-20 + Math.random() * 40, 9, -35], color: '#f6e7b8', count: here ? 40 : 16 }); } catch (e) { /* skip */ } } }
+            if (st.k === 'storm' && H.burst) { nextBolt -= dt; if (nextBolt <= 0) { nextBolt = (here ? 3 : 9) + Math.random() * 5; try { H.burst(c.scene, { at: [-20 + Math.random() * 40, 9, -35], color: '#b8ddf6', count: here ? 40 : 16 }); } catch (e) { /* skip */ } } }
           },
           station: function (name) {
             here = name === 'market';
@@ -750,7 +750,7 @@
   function wxArc(S, svg, t) {
     clear(svg);
     svg.appendChild(sv('path', { d: 'M20 92 Q180 -30 340 92', fill: 'none', stroke: 'rgba(157,89,238,.55)', 'stroke-width': 1.2, 'stroke-dasharray': '2 4' }));
-    svg.appendChild(sv('circle', { cx: 20, cy: 92, r: 4, fill: '#f1c14b' }));
+    svg.appendChild(sv('circle', { cx: 20, cy: 92, r: 4, fill: '#4baff1' }));
     var now = sv('text', { x: 20, y: 106, 'text-anchor': 'middle', 'class': 'xm-wx-tk' }); now.textContent = 'NOW'; svg.appendChild(now);
     var end = sv('text', { x: 340, y: 106, 'text-anchor': 'middle', 'class': 'xm-wx-tk' }); end.textContent = '+48H'; svg.appendChild(end);
     var near = S.evs.filter(function (e) { return e.at > t && e.at - t <= WX_H; }).map(function (e) { return arcPt(0.04 + Math.sqrt((e.at - t) / WX_H) * 0.92)[0]; });
@@ -758,8 +758,8 @@
     var up = S.evs.filter(function (e) { return e.at > t && e.at - t <= WX_H; }).slice(0, 6), lastX = -99;
     up.forEach(function (e, i) {
       var f = Math.sqrt((e.at - t) / WX_H), p = arcPt(0.04 + f * 0.92), t1 = e.tier.t === 1;   // sqrt time: the next hours get room
-      svg.appendChild(sv('circle', { cx: p[0].toFixed(1), cy: p[1].toFixed(1), r: t1 ? 9 : 6, fill: t1 ? 'rgba(255,107,129,.25)' : 'rgba(241,193,75,.2)' }));
-      svg.appendChild(sv('circle', { cx: p[0].toFixed(1), cy: p[1].toFixed(1), r: t1 ? 4.5 : 3, fill: t1 ? '#ff6b81' : '#f1c14b' }));
+      svg.appendChild(sv('circle', { cx: p[0].toFixed(1), cy: p[1].toFixed(1), r: t1 ? 9 : 6, fill: t1 ? 'rgba(255,107,129,.25)' : 'rgba(75,175,241,.2)' }));
+      svg.appendChild(sv('circle', { cx: p[0].toFixed(1), cy: p[1].toFixed(1), r: t1 ? 4.5 : 3, fill: t1 ? '#ff6b81' : '#4baff1' }));
       if (Math.abs(p[0] - lastX) < 46 && i > 0) return;     // labels never collide: a close one keeps only its orb
       lastX = p[0];
       var lb = sv('text', { x: p[0].toFixed(1), y: (p[1] - 13).toFixed(1), 'text-anchor': p[0] < 70 ? 'start' : p[0] > 290 ? 'end' : 'middle', 'class': 'xm-wx-ev' + (t1 ? ' t1' : '') });
@@ -798,10 +798,10 @@
         var bolt = null, flash = null, nextBolt = 2 + Math.random() * 4, boltLeft = 0;
         if (st.k === 'storm') {
           var bp = new Float32Array(9 * 3), bg = new T.BufferGeometry(); bg.setAttribute('position', new T.BufferAttribute(bp, 3));
-          bolt = new T.Line(bg, new T.LineBasicMaterial({ color: '#f6e7b8', transparent: true, opacity: 0 })); root.add(bolt);
-          flash = H.glowSprite ? H.glowSprite('#f6e7b8', 5) : null; if (flash) { flash.material.opacity = 0; flash.position.set(0, 1.4, -2); root.add(flash); }
+          bolt = new T.Line(bg, new T.LineBasicMaterial({ color: '#b8ddf6', transparent: true, opacity: 0 })); root.add(bolt);
+          flash = H.glowSprite ? H.glowSprite('#b8ddf6', 5) : null; if (flash) { flash.material.opacity = 0; flash.position.set(0, 1.4, -2); root.add(flash); }
         }
-        var glow = H.glowSprite ? H.glowSprite('#f1c14b', 3.2) : null;                // a warm light where the horizon band sits
+        var glow = H.glowSprite ? H.glowSprite('#4baff1', 3.2) : null;                // a warm light where the horizon band sits
         if (glow) { glow.scale.set(9, 0.9, 1); glow.position.set(0, -1.05, -1.5); if (glow.material) glow.material.opacity = 0.35; root.add(glow); }
         var wrap = host.parentNode;
         host.addEventListener('nqx-gl-drawn', function () { if (wrap) wrap.classList.add('gl-on'); });
@@ -965,14 +965,14 @@
         function mat(col, op) { var m = new T.MeshBasicMaterial({ color: col, transparent: true, opacity: op, depthWrite: false }); m.toneMapped = false; return m; }
         lv.forEach(function (r) {
           var up = r.dist >= 0, tk = r.taken === true, w = WEIGHT[r.kind] || 1.4;
-          var m = new T.Mesh(ring, mat(r.kind === 'sweep' || r.kind === 'sess' ? '#f1c14b' : up ? '#77db89' : '#ff6b81', tk ? 0.18 : 0.85));
+          var m = new T.Mesh(ring, mat(r.kind === 'sweep' || r.kind === 'sess' ? '#4baff1' : up ? '#77db89' : '#ff6b81', tk ? 0.18 : 0.85));
           var rad = 0.55 + w * 0.32; m.scale.set(rad, rad, tk ? 0.5 : 1.4); m.rotation.x = Math.PI / 2;
           m.position.y = r.dist / span * 1.55; root.add(m);
           var isNext = nd && !nd.pending && Math.abs(nd.px - r.price) < 0.5;
           rings.push({ m: m, next: isNext, base: rad });
         });
-        var orb = new T.Mesh(bead, mat('#f1c14b', 1)); orb.scale.setScalar(0.12); root.add(orb);
-        if (H.glowSprite) { var g = H.glowSprite('#f1c14b', 1.1); root.add(g); }
+        var orb = new T.Mesh(bead, mat('#4baff1', 1)); orb.scale.setScalar(0.12); root.add(orb);
+        if (H.glowSprite) { var g = H.glowSprite('#4baff1', 1.1); root.add(g); }
         var axis = new T.Mesh(new T.CylinderGeometry(0.008, 0.008, 3.4, 6), mat('#9d59ee', 0.5)); root.add(axis);
         var ry = 0;
         return {

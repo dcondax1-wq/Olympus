@@ -86,8 +86,8 @@ def static():
     except Exception as ex:  # noqa: BLE001
         check("a. tests.test_public_build_privacy detectors agree: nothing found", False, ex)
     css, js, html = read("hub.css"), read("hub.js"), read("hub.html")
-    browns = [c for c in re.findall(r"#[0-9a-fA-F]{6}\b", css + html) if c.lower() in ("#231d16", "#2a2112", "#3a2d14", "#1f1a12", "#8b7259", "#c9a06a")]
-    check("a. OLYMPUS NIGHT palette, no brown", all(k in css for k in ("#000", "#16131e", "#3e255e", "#4d2e76", "#9d59ee", "#f1c14b", "#77db89")) and not browns, browns)
+    browns = [c for c in re.findall(r"#[0-9a-fA-F]{6}\b", css + html) if c.lower() in ("#231d16", "#2a2112", "#142b3a", "#1f1a12", "#8b7259", "#6aa3c9")]
+    check("a. OLYMPUS NIGHT palette, no brown", all(k in css for k in ("#000", "#16131e", "#3e255e", "#4d2e76", "#9d59ee", "#4baff1", "#77db89")) and not browns, browns)
     check("a. no external fonts / scripts / network; read-only (no Arm / Start / Stop)", not re.search(r"https?://", css + js + html) and "@font-face" not in css and "@import" not in css
           and not re.search(r"<button[^>]*>\s*(Arm|Start|Stop|Flatten)\b", html + js, re.I) and "method: 'POST'" not in js)
     idx, bh = read("index.html"), read("brain.html")

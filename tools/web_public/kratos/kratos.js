@@ -64,8 +64,8 @@ function renderSpark(d) {
   sp.forEach((s, i) => {
     const x = i * bw + 2;
     if (s.score == null) { svg.appendChild(sv('rect', { x, y: Hh + 2, width: bw - 4, height: 2, fill: '#3a3228' })); return; }
-    const hh = Math.max(3, s.score / 100 * Hh), col = s.score >= 75 ? '#7f8a52' : s.score >= 55 ? '#e0b060' : '#c96a4a';
-    svg.appendChild(sv('rect', { x, y: Hh + 6 - hh, width: bw - 4, height: hh, rx: 2, fill: col, opacity: d && d.day === s.day ? 1 : 0.7, stroke: d && d.day === s.day ? '#f3ece0' : 'none', 'stroke-width': 1.5 }));
+    const hh = Math.max(3, s.score / 100 * Hh), col = s.score >= 75 ? '#7f8a52' : s.score >= 55 ? '#60ade0' : '#c96a4a';
+    svg.appendChild(sv('rect', { x, y: Hh + 6 - hh, width: bw - 4, height: hh, rx: 2, fill: col, opacity: d && d.day === s.day ? 1 : 0.7, stroke: d && d.day === s.day ? '#e0ebf3' : 'none', 'stroke-width': 1.5 }));
   });
   const t = $('tiles'); clear(t);
   const tile = (k, v, n, cls) => { const e = h('div', 'tile'); e.appendChild(h('small', '', k)); e.appendChild(h('b', cls || '', v)); e.appendChild(h('span', '', n)); t.appendChild(e); };

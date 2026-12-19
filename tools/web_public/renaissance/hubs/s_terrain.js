@@ -6,7 +6,7 @@
 import { boot, json, put, H, THREE } from './hubs.js?v=2';
 
 const WX = 150, GAP = 26, SIG = 9, F = 3, RISE = 58;
-const SIDE = { buy: '#5EE6D0', sell: '#FF7A8C', mid: '#F4F1EA' };
+const SIDE = { buy: '#5EE6D0', sell: '#FF7A8C', mid: '#EAF0F4' };
 const KEEP = ['pdh', 'vah', 'poc', 'val', 'pdl'];
 
 function etDay(t) {
@@ -122,7 +122,7 @@ const hub = {
       const n = s.t.length, a = new Float32Array(n * 3);
       for (let i = 0; i < n; i++) { a[3 * i] = -WX / 2 + (s.t[i] / SPAN) * WX; a[3 * i + 1] = yOf(s.c[i]) + 0.25; a[3 * i + 2] = zOf(si); }
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(a, 3));
-      const m = new THREE.LineBasicMaterial({ color: si === 0 ? 0xfff1dc : si === 1 ? 0xffa45c : 0xc0743a, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
+      const m = new THREE.LineBasicMaterial({ color: si === 0 ? 0xdcf1ff : si === 1 ? 0xffa45c : 0xc0743a, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
       const l = new THREE.Line(g, m); scene.add(l); return { l, m, a, n, si };
     });
 
@@ -168,12 +168,12 @@ const hub = {
     const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 90, 10, 1, true), new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uA: { value: 0 } },
       vertexShader: 'varying float vY; void main(){ vY = position.y / 90.0 + 0.5; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-      fragmentShader: 'uniform float uA; varying float vY; void main(){ float a = pow(1.0 - vY, 2.2) * uA; gl_FragColor = vec4(vec3(1.0,0.86,0.66) * a, a); }',
+      fragmentShader: 'uniform float uA; varying float vY; void main(){ float a = pow(1.0 - vY, 2.2) * uA; gl_FragColor = vec4(vec3(0.66, 0.86, 1.00) * a, a); }',
     }));
     beam.position.set(lx, ly + 45, lz); scene.add(beam);
     const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: ctx.glowTexture(), color: 0xffd9a8, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 }));
     halo.position.set(lx, ly, lz); scene.add(halo);
-    tags.push({ el: ctx.tag('<b>Last</b> <i>' + H.pts(d.last) + ' · ' + H.md(ses[0].day) + '</i>', '#FFE2BC'), p: new THREE.Vector3(lx, ly + 6, lz), hide: true });
+    tags.push({ el: ctx.tag('<b>Last</b> <i>' + H.pts(d.last) + ' · ' + H.md(ses[0].day) + '</i>', '#BCE4FF'), p: new THREE.Vector3(lx, ly + 6, lz), hide: true });
 
     /* a tracer replays the newest session along its crest */
     const TR = 28, tra = new Float32Array(TR * 3), trc = new Float32Array(TR * 3), tg = new THREE.BufferGeometry();
@@ -191,7 +191,7 @@ const hub = {
       const s = ses[c.si], o = s.c[0];
       for (let i = 0; i < c.n; i += 6) {
         const ch = s.c[i] - o;
-        picks.push({ p: new THREE.Vector3(c.a[3 * i], c.a[3 * i + 1], c.a[3 * i + 2]), kick: 'Session ' + H.md(s.day), title: etHM(s.t[i]) + ' ET', color: c.si === 0 ? '#FFF1DC' : '#FFA45C',
+        picks.push({ p: new THREE.Vector3(c.a[3 * i], c.a[3 * i + 1], c.a[3 * i + 2]), kick: 'Session ' + H.md(s.day), title: etHM(s.t[i]) + ' ET', color: c.si === 0 ? '#DCF1FF' : '#FFA45C',
           rows: [['Price', H.pts(s.c[i])], ['From the open', (ch >= 0 ? '+' : '−') + H.pts(Math.abs(ch)) + ' pts'], ['Session range', H.pts(s.h - s.l) + ' pts']] });
       }
     });

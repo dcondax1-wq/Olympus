@@ -26,12 +26,12 @@ export const FOCUS_KEY = 'planner.focus.v1';
 export const ARGO_KEY = 'argo.goals.v1';
 export const MAX = { text: 200, note: 4000, tasks: 1500, events: 800, notes: 800, projects: 40, goals: 24, habits: 24, checklist: 24, tags: 8 };
 export const CATS = [
-  { id: 'trading', label: 'Trading', color: '#c8a24a' },
+  { id: 'trading', label: 'Trading', color: '#4a96c8' },
   { id: 'work', label: 'Work', color: '#4b7a99' },
   { id: 'money', label: 'Money', color: '#9c6b3c' },
   { id: 'health', label: 'Health', color: '#7f8a52' },
   { id: 'life', label: 'Life', color: '#c96a4a' },
-  { id: 'study', label: 'Study', color: '#e0b060' },
+  { id: 'study', label: 'Study', color: '#60ade0' },
   { id: 'other', label: 'Other', color: '#9a8f7d' },
 ];
 export const REPEATS = [['none', 'Does not repeat'], ['daily', 'Every day'], ['weekdays', 'Every weekday'], ['weekly', 'Every week'], ['biweekly', 'Every 2 weeks'], ['monthly', 'Every month'], ['yearly', 'Every year']];

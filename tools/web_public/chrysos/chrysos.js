@@ -54,8 +54,8 @@ function renderFlat(m) {
     P.column(cx - 15, base - 5, bh, 18, { mat: 'bronze', capital: false, base: false });
     svg.appendChild(sv('line', { x1: cx - 28, x2: cx + 28, y1: base - 5 - bh, y2: base - 5 - bh, stroke: '#7f8a52', 'stroke-width': 1.5, 'stroke-dasharray': '3 2' }));
     const coins = Math.min(34, t.coins);
-    for (let j = 0; j < coins; j++) svg.appendChild(sv('rect', { x: cx + 4 + (j % 3 === 1 ? 1 : 0), y: base - 5 - (j + 1) * ch, width: 20, height: ch - 1, rx: 2, fill: P.F.gold, stroke: '#7a5418', 'stroke-width': 0.5 }));
-    svg.appendChild(sv('text', { x: cx, y: base + 16, 'text-anchor': 'middle', 'font-size': 11, fill: t.paidBack ? '#a8b870' : '#f4e8d0' }, String(i + 1)));
+    for (let j = 0; j < coins; j++) svg.appendChild(sv('rect', { x: cx + 4 + (j % 3 === 1 ? 1 : 0), y: base - 5 - (j + 1) * ch, width: 20, height: ch - 1, rx: 2, fill: P.F.gold, stroke: '#18537a', 'stroke-width': 0.5 }));
+    svg.appendChild(sv('text', { x: cx, y: base + 16, 'text-anchor': 'middle', 'font-size': 11, fill: t.paidBack ? '#a8b870' : '#d0e6f4' }, String(i + 1)));
   });
   P.vignette();
 }

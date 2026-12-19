@@ -74,13 +74,13 @@
   // id maps to a token set; an object maps its colours by name; an unknown id clears back to the app's own look.
   const OLY = {
     default: null, zenith: null, olympus: null, obsidian: null,
-    gold: { accent: '#e9b44c', accent2: '#ff8f5a', edge: 'rgba(255,214,140,.55)' },
-    marble: { accent: '#d8c7a0', accent2: '#8fb7ff', edge: 'rgba(255,244,220,.6)' },
+    gold: { accent: '#4caae9', accent2: '#ff8f5a', edge: 'rgba(140,209,255,.55)' },
+    marble: { accent: '#a0c2d8', accent2: '#8fb7ff', edge: 'rgba(220,241,255,.6)' },
     aurora: { accent: '#2fd3c0', accent2: '#6d7cff', edge: 'rgba(150,255,230,.55)' },
     nebula: { accent: '#b388ff', accent2: '#ff6b9a', edge: 'rgba(210,180,255,.55)' },
-    ember: { accent: '#ff7a1a', accent2: '#f7c948', edge: 'rgba(255,190,120,.55)' },
+    ember: { accent: '#ff7a1a', accent2: '#48b1f7', edge: 'rgba(255,190,120,.55)' },
     ocean: { accent: '#00d1ff', accent2: '#00e6b0', edge: 'rgba(140,235,255,.55)' },
-    crimson: { accent: '#ff2e4d', accent2: '#ffb000', edge: 'rgba(255,150,160,.55)' },
+    crimson: { accent: '#ff2e4d', accent2: '#0099ff', edge: 'rgba(255,150,160,.55)' },
     mono: { accent: '#e8e8e8', accent2: '#9aa3b5', edge: 'rgba(255,255,255,.5)' },
   };
   const OLY_KEYS = { accent: 'accent', primary: 'accent', accent2: 'accent2', secondary: 'accent2', bg: 'page', background: 'page', page: 'page',

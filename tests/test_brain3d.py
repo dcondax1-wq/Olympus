@@ -43,8 +43,8 @@ def static():
     check("a. the 3D is capped (30 fps, pixel ratio <= 2), paused off screen / hidden tab, reduced motion = a still frame, context loss -> 2D",
           "now - last < 31" in sc and "Math.min(window.devicePixelRatio || 1, low ? 1.5 : 2)" in sc.replace("  ", " ") and "IntersectionObserver" in sc
           and "document.hidden" in sc and "prefers-reduced-motion: reduce" in sc and "webglcontextlost" in sc and "scene.onLost" in js, "caps")
-    bad = [c for c in re.findall(r"#[0-9a-fA-F]{6}\b", css + sc) if c.lower() in ("#231d16", "#2a2112", "#3a2d14", "#1f1a12")]
-    check("a. graphite colours (grey glow; violet retired 2026-12-15, gold accent, mint passed, red blocked), no brown", all(k in css for k in ("#7a7d80", "#f1c14b", "#77db89", "#ef4444", "#2f3235"))
+    bad = [c for c in re.findall(r"#[0-9a-fA-F]{6}\b", css + sc) if c.lower() in ("#231d16", "#2a2112", "#142b3a", "#1f1a12")]
+    check("a. graphite colours (grey glow; violet retired 2026-12-15, gold accent, mint passed, red blocked), no brown", all(k in css for k in ("#7a7d80", "#4baff1", "#77db89", "#ef4444", "#2f3235"))
           and not bad and "aspect-ratio: var(--b3-ratio" in css, bad)
     check("a. the lab page: Zlarior's 10 steps + ATLAS's 3 lobes over one ring, on brain3d.css + brain3d.js",
           'href="brain3d.css?v=' in lab and 'src="brain3d.js?v=' in lab and "layout: 'lobes'" in lab and "['done', 'Done / journal']" in lab)

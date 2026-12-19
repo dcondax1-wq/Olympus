@@ -8,12 +8,12 @@ import { tokenLayout } from './sibylcore.js';
 import { dress } from '../olympus/hero-stage.js';
 // QA Round 6 bug 8: the oracle's hall at night (painted sky, the env-kit HDRI for reflections on the marble ball and gold tokens, a mosaic floor) via olympus/hero-stage.js dress.
 
-const GOLD = '#c8a24a', BRONZE = '#9c6b3c', TERRA = '#c96a4a', OLIVE = '#7f8a52';
+const GOLD = '#4a96c8', BRONZE = '#9c6b3c', TERRA = '#c96a4a', OLIVE = '#7f8a52';
 
 function tokenTexture(text, ring) {
   const c = document.createElement('canvas'); c.width = c.height = 128;
   const g = c.getContext('2d');
-  g.fillStyle = '#d6b45c'; g.beginPath(); g.arc(64, 64, 62, 0, Math.PI * 2); g.fill();
+  g.fillStyle = '#5ca5d6'; g.beginPath(); g.arc(64, 64, 62, 0, Math.PI * 2); g.fill();
   g.strokeStyle = ring; g.lineWidth = 6; g.beginPath(); g.arc(64, 64, 52, 0, Math.PI * 2); g.stroke();
   g.fillStyle = '#2b2012'; g.font = '700 38px Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 64, 66);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
@@ -25,14 +25,14 @@ function createBall(canvas, items, opts) {
   scene.background = new THREE.Color('#1a140e');
   const camera = new THREE.PerspectiveCamera(38, 1.4, 0.1, 40);
   camera.position.set(0, 0.35, 6.2); camera.lookAt(0, 0.05, 0);
-  const rc = createRenderer({ canvas, scene, camera, maxDpr: 1.5, tint: GOLD, theme: { sky: '#2b2018', fog: '#2a2018', emissive: GOLD, bloom: '#e0b060', accent: GOLD }, bloom: { strength: 0.2, radius: 0.4, threshold: 1.0 } });
+  const rc = createRenderer({ canvas, scene, camera, maxDpr: 1.5, tint: GOLD, theme: { sky: '#2b2018', fog: '#2a2018', emissive: GOLD, bloom: '#60ade0', accent: GOLD }, bloom: { strength: 0.2, radius: 0.4, threshold: 1.0 } });
   const lite = rc.quality() === 'low' || rc.quality() === 'off';
 
   // warm light, 3000 K feel: a low sun, a soft hemisphere
   const D = dress({ rc, scene, camera, palette: 'night', hdri: 'dusk', envI: 1.0, sunDir: [-0.55, 0.6, 0.6], key: 2.2, hemi: 0.7, rim: 1.0, shadows: false, metalEnv: 1.8, sky: { sunX: 0.8, sunY: 0.3, templeX: 0.2, horizon: 0.78 }, fogNear: 10, fogFar: 26 });
   if (!lite) { const warm = new THREE.PointLight(0xe0a060, 12, 14, 1.4); warm.position.set(2.5, 1.2, 3); scene.add(warm); }
 
-  const ball = new THREE.Mesh(new THREE.SphereGeometry(1, lite ? 36 : 64, lite ? 24 : 40), marble({ color: '#e8e1d2', vein: '#6d6252', roughness: 0.22, clearcoat: 0.8 }));
+  const ball = new THREE.Mesh(new THREE.SphereGeometry(1, lite ? 36 : 64, lite ? 24 : 40), marble({ color: '#d2dfe8', vein: '#6d6252', roughness: 0.22, clearcoat: 0.8 }));
   ball.position.y = 0.55; scene.add(ball);
   const bronze = metal({ kind: 'gold', color: BRONZE });
   const profile = [[0.0, 0], [0.62, 0], [0.7, 0.06], [0.52, 0.2], [0.34, 0.42], [0.3, 0.62], [0.46, 0.78], [0.78, 0.9], [0.86, 0.96], [0.0, 0.96]].map(([x, y]) => new THREE.Vector2(x, y));
@@ -40,7 +40,7 @@ function createBall(canvas, items, opts) {
   const band = new THREE.Mesh(new THREE.TorusGeometry(1.12, 0.018, 8, lite ? 48 : 96), metal({ kind: 'gold' })); band.position.y = 0.55; band.rotation.x = Math.PI / 2 - 0.35; scene.add(band);   // a thin gold ring
 
   const lay = tokenLayout(items, 8), toks = [];
-  const side = new THREE.MeshStandardMaterial({ color: '#b08a36', roughness: 0.4, metalness: 0.8 });
+  const side = new THREE.MeshStandardMaterial({ color: '#367fb0', roughness: 0.4, metalness: 0.8 });
   const geo = new THREE.CylinderGeometry(1, 1, 0.14, 32);
   for (const L of lay) {
     const ring = L.tier === 'worthy' ? OLIVE : L.tier === 'avoid' ? TERRA : BRONZE;

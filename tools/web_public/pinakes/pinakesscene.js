@@ -18,11 +18,11 @@ function labelAtlas(districts) {
   const g = c.getContext('2d');
   for (let i = 0; i < N; i++) {
     const d = districts[i] || { name: '', tables: 0 }, x = i * 256;
-    const gr = g.createLinearGradient(0, 0, 0, 150); gr.addColorStop(0, '#f4ecd8'); gr.addColorStop(1, '#e2d5b6'); g.fillStyle = gr; g.fillRect(x, 0, 256, 150);
-    g.strokeStyle = 'rgba(120,90,40,0.45)'; g.lineWidth = 3; g.strokeRect(x + 8, 8, 240, 134);
-    g.fillStyle = '#2a2217'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    const gr = g.createLinearGradient(0, 0, 0, 150); gr.addColorStop(0, '#d8e9f4'); gr.addColorStop(1, '#b6d0e2'); g.fillStyle = gr; g.fillRect(x, 0, 256, 150);
+    g.strokeStyle = 'rgba(40,88,120,0.45)'; g.lineWidth = 3; g.strokeRect(x + 8, 8, 240, 134);
+    g.fillStyle = '#17222a'; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.font = "600 54px Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif"; g.fillText(d.name, x + 128, 56, 232);
-    g.fillStyle = '#6b5a3c'; g.font = '600 32px Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif'; g.fillText(`${d.tables} ${d.tables === 1 ? 'table' : 'tables'}`, x + 128, 112, 232);
+    g.fillStyle = '#3c586b'; g.font = '600 32px Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif'; g.fillText(`${d.tables} ${d.tables === 1 ? 'table' : 'tables'}`, x + 128, 112, 232);
   }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   return t;
@@ -45,19 +45,19 @@ export function createCabinet(canvas, { O = null, districts = [], onPick = null 
   const made = [];
   // the carcass, merged by material (marble, a darker marble, the painted bands): back, top, bottom, sides and dividers, plinth, cornice
   B.box('marble:uv', 0, 0, -DEPTH / 2, W, H, 0.08, 0, '#bfb39c');
-  B.box('marble:uv', 0, H / 2 + 0.07, 0, W + 0.16, 0.14, DEPTH + 0.1, 0, '#ece4d2');
-  B.box('marble:uv', 0, -H / 2 - 0.07, 0, W + 0.16, 0.14, DEPTH + 0.1, 0, '#ece4d2');
-  for (let i = 0; i <= N; i++) B.box('marble:uv', -W / 2 + GAP / 2 + i * (DW + GAP), 0, 0, GAP, H, DEPTH, 0, '#ece4d2');
-  B.box('marble:uv', 0, -H / 2 - 0.25, 0.05, W + 0.5, 0.22, DEPTH + 0.5, 0, '#cfc5b0');
-  B.box('marble:uv', 0, -H / 2 - 0.36 + 0.03, 0.05, W + 0.8, 0.06, DEPTH + 0.8, 0, '#c4b8a2');
-  B.box('marble:uv', 0, H / 2 + 0.19, 0, W + 0.36, 0.1, DEPTH + 0.26, 0, '#d8cfbd');
-  B.box('marble:uv', 0, H / 2 + 0.29, 0, W + 0.5, 0.1, DEPTH + 0.36, 0, '#ece4d2');
+  B.box('marble:uv', 0, H / 2 + 0.07, 0, W + 0.16, 0.14, DEPTH + 0.1, 0, '#d2e2ec');
+  B.box('marble:uv', 0, -H / 2 - 0.07, 0, W + 0.16, 0.14, DEPTH + 0.1, 0, '#d2e2ec');
+  for (let i = 0; i <= N; i++) B.box('marble:uv', -W / 2 + GAP / 2 + i * (DW + GAP), 0, 0, GAP, H, DEPTH, 0, '#d2e2ec');
+  B.box('marble:uv', 0, -H / 2 - 0.25, 0.05, W + 0.5, 0.22, DEPTH + 0.5, 0, '#b0c3cf');
+  B.box('marble:uv', 0, -H / 2 - 0.36 + 0.03, 0.05, W + 0.8, 0.06, DEPTH + 0.8, 0, '#a2b6c4');
+  B.box('marble:uv', 0, H / 2 + 0.19, 0, W + 0.36, 0.1, DEPTH + 0.26, 0, '#bdcdd8');
+  B.box('marble:uv', 0, H / 2 + 0.29, 0, W + 0.5, 0.1, DEPTH + 0.36, 0, '#d2e2ec');
   const ped = new THREE.Shape(); ped.moveTo(-W / 2 - 0.25, 0); ped.lineTo(W / 2 + 0.25, 0); ped.lineTo(0, 0.62); ped.closePath();
   const pedGeo = new THREE.ExtrudeGeometry(ped, { depth: DEPTH + 0.2, bevelEnabled: false }); pedGeo.translate(0, 0, -(DEPTH + 0.2) / 2);
-  B.add('marble', pedGeo, mat4(0, H / 2 + 0.34, 0), '#e6ddca');
+  B.add('marble', pedGeo, mat4(0, H / 2 + 0.34, 0), '#cadbe6');
   B.add('gold', new THREE.CylinderGeometry(0.16, 0.16, 0.04, 28), mat4(0, H / 2 + 0.55, DEPTH / 2 + 0.11, 0, 1, Math.PI / 2));
   // the key band on the plinth, the egg-and-dart on the cornice
-  D.paint('meander', { bg: '#e6d8bb', fg: '#6e2f1c' }); D.paint('eggdart');
+  D.paint('meander', { bg: '#bbd5e6', fg: '#6e2f1c' }); D.paint('eggdart');
   { const g = new THREE.PlaneGeometry(W + 0.4, 0.14); const uv = g.getAttribute('uv'); for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * (W + 0.4) / (0.14 * 8)); B.add('paint:meander', g, mat4(0, -H / 2 - 0.25, DEPTH / 2 + 0.301)); }
   { const g = new THREE.PlaneGeometry(W + 0.36, 0.09); const uv = g.getAttribute('uv'); for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * (W + 0.36) / (0.09 * 8)); B.add('paint:eggdart', g, mat4(0, H / 2 + 0.19, DEPTH / 2 + 0.131)); }
   // two bronze oil lamps on the top corners
@@ -73,18 +73,18 @@ export function createCabinet(canvas, { O = null, districts = [], onPick = null 
     inner: new THREE.InstancedMesh(innerG, wood, N),
     frame: new THREE.InstancedMesh(boxGeo(DW * 0.9, 0.58, 0.03), kit.mat('bronze'), N),
     knob: new THREE.InstancedMesh(new THREE.SphereGeometry(0.09, 18, 12), kit.mat('gold'), N),
-    cards: new THREE.InstancedMesh(boxGeo(DW - 0.22, DH * 0.6, 0.02), kit.mat('paint', { color: '#efe6d2', rough: 0.85 }), N * CARDS),
+    cards: new THREE.InstancedMesh(boxGeo(DW - 0.22, DH * 0.6, 0.02), kit.mat('paint', { color: '#d2e3ef', rough: 0.85 }), N * CARDS),
   };
   for (const k in parts) { parts[k].frustumCulled = false; D.shade(parts[k]); scene.add(parts[k]); }
   const atlas = labelAtlas(districts), labels = [];
   for (let i = 0; i < N; i++) {
     const lg = new THREE.PlaneGeometry(DW * 0.82, 0.48), uv = lg.getAttribute('uv'); for (let j = 0; j < uv.count; j++) uv.setX(j, (i + uv.getX(j)) / N); made.push(lg);
-    const lm = new THREE.MeshBasicMaterial({ map: atlas, toneMapped: true, color: '#e8dcc4' }); made.push(lm);
+    const lm = new THREE.MeshBasicMaterial({ map: atlas, toneMapped: true, color: '#c4dae8' }); made.push(lm);
     const label = new THREE.Mesh(lg, lm); scene.add(label); labels.push(label);
   }
   D.tune();
   const drawers = []; for (let i = 0; i < N; i++) drawers.push({ x: -W / 2 + GAP + DW / 2 + i * (DW + GAP), pos: 0, to: 0 });
-  const ON = new THREE.Color('#ffe6b0'), OFF = new THREE.Color(1, 1, 1);
+  const ON = new THREE.Color('#b0dfff'), OFF = new THREE.Color(1, 1, 1);
   function layoutDrawers() {
     drawers.forEach((d, i) => {
       const e = ease(d.pos), z = e * OUT;

@@ -133,13 +133,13 @@ function drawChart(O) {
   };
   line(O.target, '#77db89', 'TP ' + Math.round(O.target), false);
   line(O.stop, '#ff5d6c', 'SL ' + Math.round(O.stop), false);
-  line(O.entry, '#f1c14b', 'IN ' + Math.round(O.entry), true);
+  line(O.entry, '#4baff1', 'IN ' + Math.round(O.entry), true);
   if (L.num(O.px) !== null) {
     line(O.px, '#bec1c5', 'NOW', true);
     svg.appendChild(sv('circle', { cx: x(use.length - 1), cy: y(O.px), r: 4, fill: '#bec1c5' }, null)).appendChild(sv('animate', { attributeName: 'r', values: '3;6;3', dur: '1.6s', repeatCount: 'indefinite' }));
   }
   const ei = use.findIndex((b) => b[0] <= O.t && O.t < b[0] + 300);
-  if (ei >= 0) svg.appendChild(sv('path', { d: O.dir === 1 ? `M${x(ei)} ${y(O.entry) + 4} l-5 9 h10 z` : `M${x(ei)} ${y(O.entry) - 4} l-5 -9 h10 z`, fill: '#f1c14b' }));
+  if (ei >= 0) svg.appendChild(sv('path', { d: O.dir === 1 ? `M${x(ei)} ${y(O.entry) + 4} l-5 9 h10 z` : `M${x(ei)} ${y(O.entry) - 4} l-5 -9 h10 z`, fill: '#4baff1' }));
   box.appendChild(svg);
   const last = use[use.length - 1], age = Math.max(0, nowS() - (last[0] + 300));
   note.textContent = `5-minute candles from the PC's NinjaTrader, last one ${L.ago(age)}. Gold = entry, red = stop, mint = target.`;
@@ -293,7 +293,7 @@ function drawTimeline(M) {
     svg.appendChild(sv('line', { x1: x(m.x), x2: x(m.x), y1: Y - 7, y2: Y + 7, stroke: '#3c3f43', 'stroke-width': 1 }));
     svg.appendChild(sv('text', { x: x(m.x), y: Y + 24, 'text-anchor': 'middle', 'font-size': 12, fill: '#9fa2a6' }, m.label));
   }
-  const col = (p) => (p.open ? '#f1c14b' : p.usd === null ? '#9fa2a6' : p.usd > 0 ? '#77db89' : p.usd < 0 ? '#ff5d6c' : '#9fa2a6');
+  const col = (p) => (p.open ? '#4baff1' : p.usd === null ? '#9fa2a6' : p.usd > 0 ? '#77db89' : p.usd < 0 ? '#ff5d6c' : '#9fa2a6');
   const pins = T.pins.filter((p) => p.x0 !== null).sort((a, b) => a.x0 - b.x0);
   for (const p of pins) {
     if (p.x1 !== null && p.x1 > p.x0) svg.appendChild(sv('rect', { x: x(p.x0), y: Y - 5, width: Math.max(2, x(p.x1) - x(p.x0)), height: 10, rx: 3, fill: col(p), opacity: 0.5 }));

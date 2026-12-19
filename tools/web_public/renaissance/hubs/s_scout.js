@@ -5,7 +5,7 @@
  *   SCOUT  (cyan line spider, medium) reads the SEC filings: pink boxes on figures, the green row bar, observations.
  *   JUMPER (small, fast, hops in arcs with a dragline) skims the Fed statement and marks what changed since the last one
  *          (added = green, removed = red strike; crawler.json p blocks carry "dw" from crawler_build.word_diff).
- *   WEAVER (big, slow, gold) works the tables (Treasury yields, the NQ week) and spins silk between related figures: a web grows.
+ *   WEAVER (big, slow, silver: owner 2026-12-19 no gold) works the tables (Treasury yields, the NQ week) and spins silk between related figures: a web grows.
  *   RUNNER (red, sprints) races the NQ lessons.
  * When a spider finishes its doc the page turns and it takes the next one nobody else holds (all 11 roam). Tap a page = FOCUS (the full
  * reading view with the HUD); Hive goes back. Each page is laid out once and painted to a bitmap; each frame draws the visible slice
@@ -638,7 +638,7 @@ function drawPage(g, R, t, v) {
     }
     g.globalAlpha = fa;
     g.drawImage(L.bmp, 0, y0 * L.bd, L.bmp.width, Math.max(1, (y1 - y0) * L.bd), 0, y0, P.w, Math.max(1, y1 - y0));
-    /* the web: silk between figures caught (the Weaver's is gold and thick; the others leave a faint thread) */
+    /* the web: silk between figures caught (the Weaver's is silver and thick; the others leave a faint thread) */
     drawWeb(g, R, t);
     if (secFill > 0) {
       g.fillStyle = p.pinkfill; g.globalAlpha = fa * secFill;
@@ -862,7 +862,7 @@ function drawSpider(g, R, t) {
     g.fillStyle = col; g.beginPath(); g.arc(14 * s, -3.6 * s, 3.4 * s, 0, 7); g.arc(14 * s, 3.6 * s, 3.4 * s, 0, 7); g.fill();
     g.fillStyle = p.body; g.beginPath(); g.arc(15.4 * s, -3.6 * s, 1.5 * s, 0, 7); g.arc(15.4 * s, 3.6 * s, 1.5 * s, 0, 7); g.fill();
     g.globalAlpha = R.fade * 0.7; g.strokeStyle = col; g.beginPath(); g.moveTo(-22 * s, 0); g.lineTo(-4 * s, 0); g.stroke(); g.globalAlpha = R.fade;
-  } else if (R.sp === 'weaver') {         // a big round gold abdomen with web bands, small head
+  } else if (R.sp === 'weaver') {         // a big round silver abdomen with web bands, small head
     g.shadowColor = col; g.shadowBlur = S.still ? 0 : 10;
     g.beginPath(); g.arc(-17 * s, 0, 17 * s, 0, 7); g.fill(); g.stroke();
     g.shadowBlur = 0;

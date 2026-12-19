@@ -2,15 +2,15 @@
    The stage holds the SVG poster (always there) under the shared 3D view; the poster hides on the view's first real frame (.nqgl-drawn). */
 .xw { display: block; color: var(--x-text); font-family: var(--x-display); max-width: 760px; margin: 0 auto; }
 .xw-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 2px 8px; }
-.xw-title { margin: 0; font: 700 18px/1.1 var(--x-display); letter-spacing: .14em; text-transform: uppercase; color: var(--x-gold); text-shadow: 0 0 14px rgba(241, 193, 75, .35); }
+.xw-title { margin: 0; font: 700 18px/1.1 var(--x-display); letter-spacing: .14em; text-transform: uppercase; color: var(--x-gold); text-shadow: 0 0 14px rgba(75, 175, 241, .35); }
 .xw-chip { font: 600 11px/1 var(--x-data); padding: 5px 8px; border-radius: 999px; border: 1px solid var(--x-line-2); color: var(--x-muted); background: rgba(0, 0, 0, .45); }
 .xw-chip[data-lvl="ok"] { color: var(--x-up); border-color: rgba(119, 219, 137, .45); }
-.xw-chip[data-lvl="warn"] { color: var(--x-gold); border-color: rgba(241, 193, 75, .45); }
+.xw-chip[data-lvl="warn"] { color: var(--x-gold); border-color: rgba(241, 152, 75, .45); }
 .xw-chip[data-lvl="bad"] { color: var(--x-dn-line); border-color: rgba(255, 77, 106, .45); }
 .xw-chip[data-lvl="demo"] { color: var(--x-card-b); background: var(--x-gold); border-color: var(--x-gold); font-weight: 800; }
 .xw-stage { position: relative; height: 380px; border-radius: 22px; overflow: hidden; background: radial-gradient(120% 80% at 50% 45%, rgba(157, 89, 238, .16), rgba(22, 19, 30, .55) 55%, rgba(0, 0, 0, .6));
   border: 1px solid var(--x-line); box-shadow: 0 0 0 1px rgba(157, 89, 238, .08) inset, 0 18px 40px rgba(0, 0, 0, .55), 0 0 30px rgba(157, 89, 238, .16); }
-.xw-stage::before, .xw-stage::after { content: ''; position: absolute; width: 18px; height: 18px; border: 1.5px solid rgba(241, 193, 75, .7); z-index: 2; pointer-events: none; }
+.xw-stage::before, .xw-stage::after { content: ''; position: absolute; width: 18px; height: 18px; border: 1.5px solid rgba(75, 175, 241, .7); z-index: 2; pointer-events: none; }
 .xw-stage::before { left: 10px; top: 10px; border-right: 0; border-bottom: 0; border-radius: 6px 0 0 0; }
 .xw-stage::after { right: 10px; bottom: 10px; border-left: 0; border-top: 0; border-radius: 0 0 6px 0; }
 .xw-view { position: absolute; inset: 0; cursor: pointer; }
@@ -26,7 +26,7 @@ html.nqgl-off .xw-poster { opacity: 1 !important; }
   border-radius: 16px; border: 1px solid var(--x-line-2); background: linear-gradient(155deg, rgba(157, 89, 238, .16), rgba(22, 19, 30, .82) 45%, rgba(10, 6, 20, .9)); box-shadow: inset 0 1px 0 rgba(246, 241, 255, .08), 0 10px 26px rgba(0, 0, 0, .5), 0 0 18px rgba(157, 89, 238, .14); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); overflow: hidden; color: inherit; font: inherit; cursor: pointer; transition: border-color .2s, box-shadow .2s, transform .2s; }
 .xw-planet:active { transform: scale(.98); }
 .xw-planet:focus-visible { outline: 2px solid var(--x-gold); outline-offset: 2px; }
-.xw-planet[data-armed="armed"] { border-color: rgba(241, 193, 75, .55); box-shadow: 0 0 18px rgba(241, 193, 75, .18); }
+.xw-planet[data-armed="armed"] { border-color: rgba(75, 175, 241, .55); box-shadow: 0 0 18px rgba(75, 175, 241, .18); }
 .xw-planet[data-armed="on"] { border-color: rgba(119, 219, 137, .45); }
 .xw-dot { grid-row: 1 / span 3; width: 12px; height: 12px; border-radius: 50%; background: var(--x-line-2); box-shadow: 0 0 8px currentColor; color: var(--x-line-2); }
 .xw-dot[data-lvl="ok"] { background: var(--x-up); color: var(--x-up); } .xw-dot[data-lvl="warn"] { background: var(--x-gold); color: var(--x-gold); } .xw-dot[data-lvl="bad"] { background: var(--x-dn-line); color: var(--x-dn-line); }
@@ -50,9 +50,9 @@ html.nqgl-off .xw-poster { opacity: 1 !important; }
 @media (min-width: 700px) { .xw-stage { height: 460px; } .xw-list { grid-template-columns: repeat(4, 1fr); } }
 @media (prefers-reduced-motion: reduce) { .xw-planet, .xw-poster { transition: none; } }
 /* holo panel details (design v7): HUD corner bracket + a slow edge light; off with reduced motion */
-.xw-planet::before { content: ''; position: absolute; right: 8px; top: 8px; width: 10px; height: 10px; border: 1.5px solid rgba(241, 193, 75, .6); border-left: 0; border-bottom: 0; border-radius: 0 4px 0 0; }
+.xw-planet::before { content: ''; position: absolute; right: 8px; top: 8px; width: 10px; height: 10px; border: 1.5px solid rgba(75, 175, 241, .6); border-left: 0; border-bottom: 0; border-radius: 0 4px 0 0; }
 .xw-planet::after { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
-  background: conic-gradient(from var(--xw-a, 0deg), transparent 0 80%, rgba(157, 89, 238, .9) 88%, rgba(241, 193, 75, .9) 92%, transparent 96%);
+  background: conic-gradient(from var(--xw-a, 0deg), transparent 0 80%, rgba(157, 89, 238, .9) 88%, rgba(75, 175, 241, .9) 92%, transparent 96%);
   -webkit-mask: linear-gradient(var(--x-card-b) 0 0) content-box, linear-gradient(var(--x-card-b) 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: xw-sweep 6s linear infinite; }
 @property --xw-a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
 @keyframes xw-sweep { to { --xw-a: 360deg; } }

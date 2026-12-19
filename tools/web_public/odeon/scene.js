@@ -12,9 +12,9 @@ import { barsAt, formingBar, priceAt, stopAt, eventsUpTo } from './timeline.js';
 
 const COL = {
   up: new THREE.Color('#8a9a5a'), down: new THREE.Color('#d06a48'), level: new THREE.Color('#6fa3c4'),
-  spent: new THREE.Color('#b8a07c'), stop: new THREE.Color('#c96a4a'), be: new THREE.Color('#d9c9a8'),
-  gold: new THREE.Color('#d4b05a'), entry: new THREE.Color('#f3ece0'), limit: new THREE.Color('#6fa3c4'),
-  win: new THREE.Color('#8a9a5a'), loss: new THREE.Color('#d06a48'), bev: new THREE.Color('#d9c9a8'), bolt: new THREE.Color('#f0dcb0'),
+  spent: new THREE.Color('#7ca0b8'), stop: new THREE.Color('#c96a4a'), be: new THREE.Color('#a8c5d9'),
+  gold: new THREE.Color('#5aa3d4'), entry: new THREE.Color('#e0ebf3'), limit: new THREE.Color('#6fa3c4'),
+  win: new THREE.Color('#8a9a5a'), loss: new THREE.Color('#d06a48'), bev: new THREE.Color('#a8c5d9'), bolt: new THREE.Color('#b0d6f0'),
 };
 
 const LOCAL = 2.6;    // world height of a typical 30-bar stretch of tape (the pillars' vertical scale)
@@ -256,7 +256,7 @@ export class Theater {
     // the OLYMPUS render core (docs/OLYMPUS_RENDER.md): ACES + sRGB, the environment light, bloom, 4x MSAA on HD, FXAA on LITE. 'display'
     // space keeps the glass pillars' colours; the camera is the app's (it lives in app.js), the size comes from resize().
     this.rc = createRenderer({ canvas, scene: this.scene, camera: o.camera || new THREE.PerspectiveCamera(42, 1, 0.1, 1500), space: 'display', env: 'night',
-      tint: '#c8a24a', theme: { sky: '#4a3626', fog: '#2a1d14', emissive: '#c8a24a', bloom: '#e0b060', accent: '#c8a24a' }, autoSize: false, fitCamera: false, adapt: false, maxDpr: 1.75, bloom: { strength: 0.22, radius: 0.5, threshold: 0.9 },
+      tint: '#4a96c8', theme: { sky: '#4a3626', fog: '#2a1d14', emissive: '#4a96c8', bloom: '#60ade0', accent: '#4a96c8' }, autoSize: false, fitCamera: false, adapt: false, maxDpr: 1.75, bloom: { strength: 0.22, radius: 0.5, threshold: 0.9 },
       grade: { vignette: 0.3, grain: 0.03 } });
     this.renderer = this.rc.renderer;
     this.renderer.setClearColor(FOG, 1);
@@ -266,7 +266,7 @@ export class Theater {
     import('../olympus/look.js').then((L) => { this.lookFx = L.polish(this.rc, { grade: 'dusk', mix: 0.35, focus: { x: 0.5, y: 0.46, r: 0.3, amount: 2.2 } }); }).catch(() => {});
     this.glow = glowTexture();
     this.flash = 0;          // global flash 0..1 (decays)
-    this.flashTint = new THREE.Color('#f3ece0');
+    this.flashTint = new THREE.Color('#e0ebf3');
     this.fx = [];            // live one-off effects {update(dt) -> alive}
     this.mirrors = [];       // [source, reflection] pairs kept in step every frame
     this.time = 0;
@@ -284,7 +284,7 @@ export class Theater {
   _buildRoom() {
     const fogU = THREE.UniformsLib.fog;
     this.floorMat = new THREE.ShaderMaterial({
-      uniforms: THREE.UniformsUtils.merge([fogU, { uBase: { value: new THREE.Color('#2a1d14') }, uTint: { value: new THREE.Color('#c8924a') },
+      uniforms: THREE.UniformsUtils.merge([fogU, { uBase: { value: new THREE.Color('#2a1d14') }, uTint: { value: new THREE.Color('#4a96c8') },
         uHeadX: { value: 0 }, uFlash: { value: 0 }, uAlpha: { value: 0.8 } }]),
       vertexShader: PLANE_VS, fragmentShader: FLOOR_FS, transparent: true, depthWrite: false, fog: true,
     });
@@ -302,7 +302,7 @@ export class Theater {
     this.sky.renderOrder = -2;
     this.scene.add(this.sky);
     this.shafts = new THREE.Group();
-    const shaftMat = new THREE.ShaderMaterial({ uniforms: { uColor: { value: new THREE.Color('#ffd9a0') }, uI: { value: 0.08 }, uTime: { value: 0 } },
+    const shaftMat = new THREE.ShaderMaterial({ uniforms: { uColor: { value: new THREE.Color('#a0d9ff') }, uI: { value: 0.08 }, uTime: { value: 0 } },
       vertexShader: PLANE_VS.replace('#include <fog_pars_vertex>', '').replace('#include <fog_vertex>', ''),
       fragmentShader: SHAFT_FS, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
     this.shaftMat = shaftMat;
@@ -323,7 +323,7 @@ export class Theater {
     const dg = new THREE.BufferGeometry();
     dg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     this.dustMat = new THREE.ShaderMaterial({ uniforms: { uSize: { value: 0.07 }, uH: { value: 800 }, uFocus: { value: 12 },
-      uColor: { value: new THREE.Color('#ffe0b0') } }, vertexShader: BOKEH_VS, fragmentShader: BOKEH_FS, transparent: true,
+      uColor: { value: new THREE.Color('#b0dfff') } }, vertexShader: BOKEH_VS, fragmentShader: BOKEH_FS, transparent: true,
       depthWrite: false, blending: THREE.AdditiveBlending });
     this.dust = new THREE.Points(dg, this.dustMat);
     this.dust.renderOrder = 8;
@@ -333,7 +333,7 @@ export class Theater {
     const cg = new THREE.PlaneGeometry(DEPTH, 1);
     cg.rotateY(Math.PI / 2);
     cg.translate(0, 0.5, 0);
-    this.curtainMat = new THREE.ShaderMaterial({ uniforms: { uColor: { value: new THREE.Color('#e0b878') }, uI: { value: 0.16 }, uTime: { value: 0 } },
+    this.curtainMat = new THREE.ShaderMaterial({ uniforms: { uColor: { value: new THREE.Color('#78b6e0') }, uI: { value: 0.16 }, uTime: { value: 0 } },
       vertexShader: PLANE_VS.replace('#include <fog_pars_vertex>', '').replace('#include <fog_vertex>', ''),
       fragmentShader: SHAFT_FS.replace('float along = smoothstep(0.0, 0.25, vUv.y) * (1.0 - vUv.y * 0.6);', 'float along = 0.35 + 0.65 * vUv.y;'),
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
@@ -463,7 +463,7 @@ export class Theater {
       const known = lv.t == null ? B.t[0] : Math.max(B.t[0], lv.t + 300);
       const sw = sweeps.find((e) => (e.levels || []).indexOf(lv.k) >= 0);
       m.position.set(this.xAt(known), this.Y(lv.px), 0);
-      const label = textSprite((lv.name || lv.label || '').toUpperCase(), '#d9c9a8', this._px(lv.px));
+      const label = textSprite((lv.name || lv.label || '').toUpperCase(), '#a8c5d9', this._px(lv.px));
       label.position.set(this.xAt(known) + 0.15, this.Y(lv.px) + 0.08, 0.2);
       this.tg.add(m, label);
       this._mirror(m); this._mirror(label);
@@ -483,8 +483,8 @@ export class Theater {
     this.targetPlane = planeMesh(2, COL.gold);
     for (const m of [this.entryPlane, this.stopPlane, this.targetPlane]) { this.tg.add(m); this._mirror(m); }
     this.stopLabel = textSprite('STOP ' + this._px(tr.stop), '#d98a6e');
-    this.targetLabel = textSprite('TARGET ' + this._px(tr.target), '#e0b878');
-    this.entryLabel = textSprite((tr.side === 'SHORT' ? 'SHORT ' : 'LONG ') + this._px(tr.entry.px), '#f3ece0');
+    this.targetLabel = textSprite('TARGET ' + this._px(tr.target), '#78b6e0');
+    this.entryLabel = textSprite((tr.side === 'SHORT' ? 'SHORT ' : 'LONG ') + this._px(tr.entry.px), '#e0ebf3');
     this.tg.add(this.stopLabel, this.targetLabel, this.entryLabel);
     // the R ruler beside the entry: -1R (the stop) and every whole R up to the target, each with its $ for this size (risk_pts x $2 x micros)
     this.rungs = [];
@@ -495,7 +495,7 @@ export class Theater {
       for (const n of ns) {
         const usd = n * risk * 2 * (tr.qty || 1);
         const s = textSprite(`${n > 0 ? '+' : '−'}${Math.abs(n)}R · ${n > 0 ? '+' : '−'}$${Math.round(Math.abs(usd)).toLocaleString('en-US')}`,
-          n < 0 ? '#d98a6e' : n === Math.round(tR) && tR - n < 0.5 ? '#e0b878' : '#b5c07a');
+          n < 0 ? '#d98a6e' : n === Math.round(tR) && tR - n < 0.5 ? '#78b6e0' : '#b5c07a');
         s.center.set(1, 0.5);
         s.position.set(this.xAt(tr.entry.t) - 0.5, this.Y(tr.entry.px + tr.d * n * risk), 0.25);
         s.visible = false;

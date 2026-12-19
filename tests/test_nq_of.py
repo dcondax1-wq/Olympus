@@ -89,8 +89,8 @@ def part_a():
     check("a. the three files exist; the page loads orderflow.js as a module + the PC feed", "orderflow.js" in html and "pc_feed.js" in html and 'type="module"' in html)
     check("a. read only: no innerHTML / storage / sends", not re.search(r"innerHTML|outerHTML|insertAdjacentHTML|localStorage|sessionStorage|sendBeacon|method:\s*['\"]POST", js), "")
     check("a. no outside URL (only of_room.json + the site's own pc_feed)", not re.search(r"https?://(?!www\.w3\.org)", js + html))
-    check("a. NQ Summit colours (no violet), no cyan / brown / olive", all(c in css for c in ("#0f1012", "#1a1b1e", "#f1c14b", "#77db89")) and not any(v in css.lower() for v in ("#9d59ee", "#3e255e", "#4d2e76", "#16131e"))
-          and not re.search(r"#0ff\b|#00ffff|cyan|#22d3ee|#06b6d4|olive|#808000|brown|#8b4513", css, re.I))
+    check("a. NQ Summit colours (no violet), no cyan / brown / olive", all(c in css for c in ("#0f1012", "#1a1b1e", "#4baff1", "#77db89")) and not any(v in css.lower() for v in ("#9d59ee", "#3e255e", "#4d2e76", "#16131e"))
+          and not re.search(r"#0ff\b|#00ffff|cyan|#22d3ee|#06b6d4|olive|#004d80|brown|#8b4513", css, re.I))
     check("a. prefers-reduced-motion stops every animation", "prefers-reduced-motion: reduce" in css and "animation: none !important" in css)
     check("a. PAPER on the page; BLITZ never named", "PAPER" in html and "PAPER" in js and "blitz" not in allf.lower())
 

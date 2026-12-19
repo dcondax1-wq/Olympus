@@ -22,7 +22,7 @@ const ARCH = {
   r1: { kind: 'blade', w: 48, h: 222, cut: 34 },
   r2: { kind: 'chamfer', w: 46, h: 196, bevel: 12 },
 };
-const TONE = { ok: '#77DB89', warn: '#F1C14B', bad: '#F26A79', none: '#676a6d' };
+const TONE = { ok: '#77DB89', warn: '#F1984B', bad: '#F26A79', none: '#676a6d' };
 const pt = (a) => a.map((p) => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
 
 /** the tower's outline as stacked trapezoids [{x0b, x1b, x0t, x1t, yb, yt}] bottom -> top (the glass body), plus its top point */
@@ -50,9 +50,9 @@ function towerSVG(key, a) {
     if (A.kind === 'blade' && s === B.secs[B.secs.length - 1]) { L = [[s.x0b, s.yb], [mb, s.yb], [mt, s.yt + A.cut * 0.42], [s.x0t, s.yt + A.cut]]; R = [[mb, s.yb], [s.x1b, s.yb], [s.x1t, s.yt], [mt, s.yt + A.cut * 0.42]]; }
     if (A.kind === 'chamfer') { const bv = A.bevel; L = [[s.x0b, s.yb], [mb, s.yb], [mt, s.yt], [s.x0t + bv, s.yt], [s.x0t, s.yt + bv]]; R = [[mb, s.yb], [s.x1b, s.yb], [s.x1t, s.yt + bv], [s.x1t - bv, s.yt], [mt, s.yt]]; }
     parts.push(`<polygon points="${pt(L)}" fill="url(#gL)"/><polygon points="${pt(R)}" fill="url(#gR)"/>`);
-    parts.push(`<line x1="${mb}" y1="${s.yb}" x2="${mt}" y2="${A.kind === 'blade' && s === B.secs[B.secs.length - 1] ? s.yt + A.cut * 0.42 : s.yt}" stroke="rgba(255,227,154,.38)" stroke-width=".8"/>`);
+    parts.push(`<line x1="${mb}" y1="${s.yb}" x2="${mt}" y2="${A.kind === 'blade' && s === B.secs[B.secs.length - 1] ? s.yt + A.cut * 0.42 : s.yt}" stroke="rgba(154,215,255,.38)" stroke-width=".8"/>`);
     // setback roof edge (a thin lit ledge)
-    if (A.kind !== 'blade' && A.kind !== 'chamfer') parts.push(`<line x1="${s.x0t}" y1="${s.yt}" x2="${s.x1t}" y2="${s.yt}" stroke="rgba(241,193,75,.55)" stroke-width="1"/>`);
+    if (A.kind !== 'blade' && A.kind !== 'chamfer') parts.push(`<line x1="${s.x0t}" y1="${s.yt}" x2="${s.x1t}" y2="${s.yt}" stroke="rgba(75,175,241,.55)" stroke-width="1"/>`);
     // the window grid: every floor (4.4 units) lit gold below the progress line, dim violet glass above; the bands between floors read as slabs
     let fl = 0;
     for (let y = s.yb - 6; y > s.yt + 4; y -= 4.4, fl++) {
@@ -69,13 +69,13 @@ function towerSVG(key, a) {
     }
     // glass sheen on the lit face + the rim light of the silhouette
     parts.push(`<polygon points="${pt([[mb + 2, s.yb], [mb + 6, s.yb], [mt + 6, s.yt], [mt + 2, s.yt]])}" fill="rgba(255,255,255,.05)"/>`);
-    parts.push(`<polyline points="${pt([[s.x0b, s.yb], [s.x0t, s.yt]])}" fill="none" stroke="rgba(171,174,177,.35)" stroke-width=".7"/><polyline points="${pt([[s.x1b, s.yb], [s.x1t, s.yt]])}" fill="none" stroke="rgba(241,193,75,.30)" stroke-width=".7"/>`);
+    parts.push(`<polyline points="${pt([[s.x0b, s.yb], [s.x0t, s.yt]])}" fill="none" stroke="rgba(171,174,177,.35)" stroke-width=".7"/><polyline points="${pt([[s.x1b, s.yb], [s.x1t, s.yt]])}" fill="none" stroke="rgba(75,175,241,.30)" stroke-width=".7"/>`);
   }
   // crown: spire / ring / beacon in the health colour
   const top = B.top;
   if (A.kind === 'spire') parts.push(`<polygon points="${pt([[cx - 6, top], [cx + 6, top], [cx, top - A.cap]])}" fill="url(#gR)"/><line x1="${cx}" y1="${top - A.cap}" x2="${cx}" y2="${top - A.cap - 10}" stroke="${tone}" stroke-width="1.2"/>`);
-  if (A.kind === 'step') parts.push(`<line x1="${cx}" y1="${top}" x2="${cx}" y2="${top - A.cap}" stroke="rgba(241,193,75,.7)" stroke-width="1.2"/>`);
-  if (A.kind === 'taper') parts.push(`<ellipse cx="${cx}" cy="${top - 6}" rx="${ARCH.atlas.w1 / 2 + 6}" ry="5" fill="none" stroke="${a && a.stage === 'funded' ? '#F1C14B' : 'rgba(241,193,75,.45)'}" stroke-width="1.4" class="c-ring"/><line x1="${cx}" y1="${top}" x2="${cx}" y2="${top - A.cap}" stroke="rgba(241,193,75,.7)" stroke-width="1.2"/>`);
+  if (A.kind === 'step') parts.push(`<line x1="${cx}" y1="${top}" x2="${cx}" y2="${top - A.cap}" stroke="rgba(75,175,241,.7)" stroke-width="1.2"/>`);
+  if (A.kind === 'taper') parts.push(`<ellipse cx="${cx}" cy="${top - 6}" rx="${ARCH.atlas.w1 / 2 + 6}" ry="5" fill="none" stroke="${a && a.stage === 'funded' ? '#4BAFF1' : 'rgba(75,175,241,.45)'}" stroke-width="1.4" class="c-ring"/><line x1="${cx}" y1="${top}" x2="${cx}" y2="${top - A.cap}" stroke="rgba(75,175,241,.7)" stroke-width="1.2"/>`);
   const beaconY = A.kind === 'spire' ? top - A.cap - 12 : A.kind === 'taper' || A.kind === 'step' ? top - A.cap - 2 : A.kind === 'blade' ? top + 2 : top - 4;
   const beaconX = A.kind === 'blade' ? SLOTS[key] + ARCH.r1.w / 2 - 3 : cx;
   parts.push(`<circle cx="${beaconX}" cy="${beaconY}" r="9" fill="${tone}" opacity=".22" class="c-beacon-halo"/><circle cx="${beaconX}" cy="${beaconY}" r="3.4" fill="${tone}"/>`);
@@ -85,7 +85,7 @@ function towerSVG(key, a) {
   if (a && a.room != null) parts.push(`<line x1="${ex}" y1="${GROUND}" x2="${ex}" y2="${(GROUND - fillH).toFixed(1)}" stroke="url(#gRoom)" stroke-width="3.2" stroke-linecap="round" filter="url(#glow)"${a.roomSrc === 'estimate' ? ' stroke-dasharray="6 2.5"' : ''}/><circle cx="${ex}" cy="${(GROUND - fillH).toFixed(1)}" r="2.6" fill="#e7eaed" filter="url(#glow)"/>`);
   void s0;
   // the progress line marker (a thin gold tick at the level)
-  if (a && a.has && a.goal) parts.push(`<line x1="${Math.min(...B.secs.map((s) => s.x0b)) - 4}" y1="${progY.toFixed(1)}" x2="${Math.min(...B.secs.map((s) => s.x0b)) - 1}" y2="${progY.toFixed(1)}" stroke="#FFE39A" stroke-width="1.4"/>`);
+  if (a && a.has && a.goal) parts.push(`<line x1="${Math.min(...B.secs.map((s) => s.x0b)) - 4}" y1="${progY.toFixed(1)}" x2="${Math.min(...B.secs.map((s) => s.x0b)) - 1}" y2="${progY.toFixed(1)}" stroke="#9AD7FF" stroke-width="1.4"/>`);
   const label = !a || !a.has ? `${a ? a.name : key}: waiting for data` : `${a.name}: ${a.goal ? a.goal.label.toLowerCase() + ' ' + Math.round(a.goal.frac * 100) + '%' : ''}, room ${a.room == null ? 'not published' : (a.roomSrc === 'estimate' ? 'about ' : '') + fmt.usd(a.room) + ' of ' + fmt.usd(a.mll)}, ${D.health(a).word}`;
   return `<g class="c-tower" data-key="${key}" tabindex="0" role="button" aria-label="${esc(label)}"><rect x="${cx - 38}" y="${Math.min(top, beaconY) - 14}" width="76" height="${GROUND - Math.min(top, beaconY) + 14}" fill="transparent"/>${parts.join('')}</g>`;
 }
@@ -109,7 +109,7 @@ function renderCity() {
     <g class="c-far">${far}</g>
     <g id="towers">${towers}</g>
     <rect x="0" y="${GROUND}" width="400" height="60" fill="url(#gGround)" opacity=".6"/>
-    <line x1="0" y1="${GROUND + 0.5}" x2="400" y2="${GROUND + 0.5}" stroke="rgba(241,193,75,.35)" stroke-width="1"/>
+    <line x1="0" y1="${GROUND + 0.5}" x2="400" y2="${GROUND + 0.5}" stroke="rgba(75,175,241,.35)" stroke-width="1"/>
     <g mask="url(#mFade)"><g transform="translate(0 ${2 * GROUND}) scale(1 -1)" opacity=".55">${towers.replace(/ tabindex="0" role="button" aria-label="[^"]*"/g, ' aria-hidden="true"')}</g></g>`;
   svg.querySelectorAll('#towers .c-tower').forEach((g) => {
     g.addEventListener('click', () => open(g.dataset.key));

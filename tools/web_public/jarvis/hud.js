@@ -19,8 +19,8 @@
 // light / dark switch, owner 2026-12-17) = the same HUD in daylight, deep JARVIS blue and a dark gold on a white panel (the compact HUD on
 // renaissance/more.html stays the dark screen in both modes). Read from hud.css (--hi / --hd / --hg / --hm / --hr, --hc the core's
 // hot centre, --hk how much stronger a faint line is drawn on white), so a page can retint the HUD; these copies stand in until hud.css is there.
-const DARK = { hi: '#5fd6ff', hd: '#2aa8ff', hg: '#f1c14b', hm: '#77db89', hr: '#ff6b6b', hc: '#e6faff', hk: 1 };
-const LIGHT = { hi: '#0b6aa6', hd: '#0b4f8a', hg: '#8a6100', hm: '#12733a', hr: '#c0262d', hc: '#ffffff', hk: 1.3 };
+const DARK = { hi: '#5fd6ff', hd: '#2aa8ff', hg: '#4baff1', hm: '#77db89', hr: '#ff6b6b', hc: '#e6faff', hk: 1 };
+const LIGHT = { hi: '#0b6aa6', hd: '#0b4f8a', hg: '#00538a', hm: '#12733a', hr: '#c0262d', hc: '#ffffff', hk: 1.3 };
 function paletteOf(el) {
   const light = typeof document !== 'undefined' && document.documentElement.matches('[data-theme-own][data-scheme="light"]'), base = light ? LIGHT : DARK, out = Object.assign({}, base);
   try {

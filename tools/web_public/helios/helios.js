@@ -30,10 +30,10 @@ function renderFlat(m) {
   const n = m.good, pos = [];
   for (let i = 0; i < C_MAX; i++) pos.push(Math.PI * (0.12 + 0.76 * i / (C_MAX - 1)));
   P.el('circle', { cx, cy: y, r: r * 2.4, fill: P.F.glow, opacity: 0.8 });
-  for (let i = 0; i < n; i++) { const a = pos[i], x1 = cx - Math.cos(a) * (r + 6), y1 = y - Math.sin(a) * (r + 6), x2 = cx - Math.cos(a) * (r + 34), y2 = y - Math.sin(a) * (r + 34); svg.appendChild(sv('line', { x1, y1, x2, y2, stroke: '#e8c068', 'stroke-width': 6, 'stroke-linecap': 'round', class: 'ray' })); }
-  P.el('circle', { cx, cy: y, r, fill: P.F.coin, stroke: '#b0802a', 'stroke-width': 5 });
-  for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2; P.el('line', { x1: cx + Math.cos(a) * 12, y1: y + Math.sin(a) * 12, x2: cx + Math.cos(a) * (r - 6), y2: y + Math.sin(a) * (r - 6), stroke: '#8a5a14', 'stroke-opacity': 0.35, 'stroke-width': 2 }); }
-  P.el('circle', { cx, cy: y, r: 11, fill: '#fff4cc', opacity: 0.85 });
+  for (let i = 0; i < n; i++) { const a = pos[i], x1 = cx - Math.cos(a) * (r + 6), y1 = y - Math.sin(a) * (r + 6), x2 = cx - Math.cos(a) * (r + 34), y2 = y - Math.sin(a) * (r + 34); svg.appendChild(sv('line', { x1, y1, x2, y2, stroke: '#68b5e8', 'stroke-width': 6, 'stroke-linecap': 'round', class: 'ray' })); }
+  P.el('circle', { cx, cy: y, r, fill: P.F.coin, stroke: '#2a7ab0', 'stroke-width': 5 });
+  for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2; P.el('line', { x1: cx + Math.cos(a) * 12, y1: y + Math.sin(a) * 12, x2: cx + Math.cos(a) * (r - 6), y2: y + Math.sin(a) * (r - 6), stroke: '#145b8a', 'stroke-opacity': 0.35, 'stroke-width': 2 }); }
+  P.el('circle', { cx, cy: y, r: 11, fill: '#ccebff', opacity: 0.85 });
   P.el('rect', { x: 0, y: base + 30, width: 320, height: 12, fill: P.F.ground });
   P.steps(160, base + 32, 290, 2, { stepH: 5, run: 8 });
   [40, 100, 160, 220, 280].forEach((x) => { P.shadow(x + 6, base + 33, 14, 3); P.column(x, base + 32, 30, 14); });

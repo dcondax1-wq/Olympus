@@ -14,13 +14,13 @@ const ease = (t) => 1 - Math.pow(1 - t, 3);
 function sheetTexture(kicker, lines) {
   const c = document.createElement('canvas'); c.width = 720; c.height = 500;
   const g = c.getContext('2d');
-  const pg = g.createLinearGradient(0, 0, 720, 500); pg.addColorStop(0, '#f3e8cf'); pg.addColorStop(1, '#e6d5ae'); g.fillStyle = pg; g.fillRect(0, 0, 720, 500);
+  const pg = g.createLinearGradient(0, 0, 720, 500); pg.addColorStop(0, '#cfe5f3'); pg.addColorStop(1, '#aed0e6'); g.fillStyle = pg; g.fillRect(0, 0, 720, 500);
   g.fillStyle = 'rgba(140,100,50,0.06)'; for (let i = 0; i < 900; i++) g.fillRect((i * 97) % 720, (i * 61) % 500, 6, 1);       // papyrus fibres
   g.strokeStyle = '#9c6b3c'; g.lineWidth = 3; g.strokeRect(18, 18, 684, 464); g.lineWidth = 1; g.strokeRect(28, 28, 664, 444);
-  g.fillStyle = '#7a5a2c'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = '#2c5b7a'; g.textAlign = 'center'; g.textBaseline = 'middle';
   g.font = '600 30px Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif'; g.fillText(kicker || 'The Olympus Herald', 360, 78, 620);
   g.fillStyle = '#9c6b3c'; g.fillRect(250, 108, 220, 2);
-  g.fillStyle = '#2a2217';
+  g.fillStyle = '#17222a';
   const n = Math.max(1, lines.length), size = n <= 2 ? 68 : n === 3 ? 58 : 50, lh = size * 1.18, y0 = 290 - ((n - 1) * lh) / 2;
   g.font = `600 ${size}px Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif`;
   lines.forEach((ln, i) => g.fillText(ln, 360, y0 + i * lh, 630));
@@ -43,13 +43,13 @@ export function createStand(canvas, { O = null } = {}) {
   const yb = -2.08;                                      // the ground
   D.ground({ mat: 'paving', color: '#8a7860', y: yb, r: 26 });
   // the base: two steps and a block with a key band; the columns, the entablature, the roof
-  B.steps({ x: 0, y: yb, z: 0, w: 6.0, d: 1.7, n: 2, h: 0.3, run: 0.22, mat: 'marble:uv', color: '#cfc5b0' });
+  B.steps({ x: 0, y: yb, z: 0, w: 6.0, d: 1.7, n: 2, h: 0.3, run: 0.22, mat: 'marble:uv', color: '#b0c3cf' });
   const top = D.block({ y: yb + 0.3, w: 5.6, d: 1.5, steps: 0, drum: 0.16, bandFg: '#6e2f1c' });
-  B.column({ x: -2.45, y: top, z: 0, h: 3.62, r: 0.22, flutes: 18, color: '#ece4d4', base: true });
-  B.column({ x: 2.45, y: top, z: 0, h: 3.62, r: 0.22, flutes: 18, color: '#ece4d4', base: true });
+  B.column({ x: -2.45, y: top, z: 0, h: 3.62, r: 0.22, flutes: 18, color: '#d4e2ec', base: true });
+  B.column({ x: 2.45, y: top, z: 0, h: 3.62, r: 0.22, flutes: 18, color: '#d4e2ec', base: true });
   const ey = top + 3.62;
-  B.entablature({ x: 0, y: ey, z: 0, w: 6.0, d: 1.2, ah: 0.22, fh: 0.24, ch: 0.1, bay: 0.95, color: '#e8e0d0', metope: '#b5563c', triglyph: '#3d4152' });
-  B.roof({ x: 0, y: ey + 0.56, z: 0, w: 6.0, d: 1.5, h: 0.6, over: 0.2, color: '#b3633a', pedColor: '#e6ddcc' });
+  B.entablature({ x: 0, y: ey, z: 0, w: 6.0, d: 1.2, ah: 0.22, fh: 0.24, ch: 0.1, bay: 0.95, color: '#d0dee8', metope: '#b5563c', triglyph: '#3d4152' });
+  B.roof({ x: 0, y: ey + 0.56, z: 0, w: 6.0, d: 1.5, h: 0.6, over: 0.2, color: '#b3633a', pedColor: '#ccdce6' });
   B.add('gold', new THREE.CylinderGeometry(0.13, 0.13, 0.04, 24), mat4(0, ey + 0.8, 0.84, 0, 1, Math.PI / 2));
   // black-figure amphorae either side
   D.amphora({ x: -3.55, y: yb, z: 0.55, s: 1.25, ry: 0.4 }); D.amphora({ x: 3.6, y: yb, z: 0.35, s: 1.05, ry: -0.6 });

@@ -6,16 +6,16 @@
   const fallback = [
     { id:'zenith',name:'Zenith',glyph:'Z',colour:'#9c6b3c',group:'trading',purpose:'NQ bot dashboard',path:'' },
     { id:'oracle',name:'Oracle',glyph:'Θ',colour:'#7fa6bd',group:'trading',purpose:'Market radar',path:'oracle/' },
-    { id:'cities',name:'Cities',glyph:'◈',colour:'#c9a06a',group:'trading',purpose:'Explore the city worlds',path:'cities/' },
-    { id:'jarvis',name:'Jarvis',glyph:'J',colour:'#e5be83',group:'life',purpose:'Your assistant',path:'jarvis/' }
+    { id:'cities',name:'Cities',glyph:'◈',colour:'#6aa3c9',group:'trading',purpose:'Explore the city worlds',path:'cities/' },
+    { id:'jarvis',name:'Jarvis',glyph:'J',colour:'#83bee5',group:'life',purpose:'Your assistant',path:'jarvis/' }
   ];
   const apps = rows.length ? rows : fallback;
   // The FOUR DOORS (2026-11-18, night-org; the five districts of 2026-11-10 before): the same ids, colours and app lists as olympus/doors.js
   // (tests.test_apps_list + tests.test_jarvis_home_agora keep them equal). Text colours stay readable on the dark cards.
   const zones = [
-    { id:'zeus', title:'ZEUS Trading', colour:'#c8a24a', note:'Zlarior and ATLAS: accounts, live bots, trades, risk, rules, payouts.', ids:['brain','warroom','pillars','zenith','nq','board','why','trading','aegis','pnyx','demeter','labyrinth','fates','moirai','odeon','nemesis','kronos','apollo','journal','kratos','epilogue','ares','argus','oracle','pantheon','pythia','pheme','kairos','chronos','forum','delphi'] },
+    { id:'zeus', title:'ZEUS Trading', colour:'#4a96c8', note:'Zlarior and ATLAS: accounts, live bots, trades, risk, rules, payouts.', ids:['brain','warroom','pillars','zenith','nq','board','why','trading','aegis','pnyx','demeter','labyrinth','fates','moirai','odeon','nemesis','kronos','apollo','journal','kratos','epilogue','ares','argus','oracle','pantheon','pythia','pheme','kairos','chronos','forum','delphi'] },
     { id:'money', title:'Money', colour:'#7f8a52', note:'Business, taxes, payouts, the fleet plan and the household.', ids:['business','widget','ledger','hera','plutus','chrysos','oikos','agency','mercury','mint','mintcity','harmonia','hermes','argo','arbiter'] },
-    { id:'kalshi', title:'Kalshi', colour:'#b5a642', note:'The Kalshi bot and its edges (paused: paper only).', ids:['kalshi','dionysus','kalshicity','sibyl','tyche'] },
+    { id:'kalshi', title:'Kalshi', colour:'#4287b5', note:'The Kalshi bot and its edges (paused: paper only).', ids:['kalshi','dionysus','kalshicity','sibyl','tyche'] },
     { id:'more', title:'More', colour:'#9c6b3c', note:'Research, my day, Jarvis, settings and everything else.', ids:['compass','helios','herald','stoa','hestia','inbox','planner','mind','arena','athena','lyceum','nike','gallery','polis','symposium','ergasterion','settings','bridge','atlas','cities','datacity','observatory','tree','prometheus','hephaestus','clio','archive','pinakes','colosseum'] }
   ];
   // the old district links (#zone=market from Jarvis "open the research district", the home courtyard's doorways) open the door that holds them now
@@ -111,7 +111,7 @@
       heading.append(title,note,tally); section.append(heading);
       const grid = document.createElement('div'); grid.className = 'zone-grid'; section.append(grid);
       for (const a of zoneApps) {
-      const card = document.createElement('article'); card.className = 'card'; card.style.setProperty('--accent', /^#[0-9a-f]{6}$/i.test(a.colour) ? a.colour : '#e5be83'); card.style.setProperty('--zc', zone.colour); card.dataset.id = a.id;
+      const card = document.createElement('article'); card.className = 'card'; card.style.setProperty('--accent', /^#[0-9a-f]{6}$/i.test(a.colour) ? a.colour : '#83bee5'); card.style.setProperty('--zc', zone.colour); card.dataset.id = a.id;
       const sigil = document.createElement('span'); sigil.className = 'sigil'; sigil.textContent = a.glyph || a.name.charAt(0); sigil.setAttribute('aria-hidden','true');
       const body = document.createElement('div'); body.className = 'card-body';
       const group = document.createElement('small'); group.textContent = zone.title;

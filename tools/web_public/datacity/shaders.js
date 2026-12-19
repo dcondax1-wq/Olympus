@@ -118,7 +118,7 @@ void main(){
   vec3 warm = vec3(1.0, 0.80, 0.54), cool = vec3(0.80, 0.89, 1.0);
   vec3 wc = mix(warm, cool, clamp(office * 0.75 + (h2(cell * 0.71) - 0.5) * 0.6, 0.0, 1.0));
   wc = mix(wc, vColor * 1.15 + 0.08, 0.30);
-  wc = steady > 0.95 ? mix(wc, vec3(1.0, 0.82, 0.45), 0.45) : wc;          // gold ideas glow golden
+  wc = steady > 0.95 ? mix(wc, vec3(0.45, 0.78, 1.00), 0.45) : wc;          // gold ideas glow golden
   wc *= mix(1.0, 0.72, step(steady, 0.3));                                   // noise: a dimmer, sparser light
   // the facade: dark cool stone and glass, a physically based reflection (Fresnel, roughness, the sky, the moon / sun highlight)
   vec3 V = normalize(cameraPosition - vW);
@@ -152,7 +152,7 @@ void main(){
   col += win * lit * dimW * breathe * sill * wc * mix(2.2, 0.30, uDay);
   // the lobby: a warm bright band at street level, framed by its own entry columns
   float lob = lobby * side * body0 * smoothstep(0.1, 0.18, hy) * (1.0 - smoothstep(0.62, 0.7, hy)) * (0.55 + 0.45*smoothstep(0.1, 0.2, abs(fract(gx * 1.5) - 0.5)));
-  col = mix(col, vec3(1.0, 0.82, 0.58) * mix(0.75, 0.4, uDay) * (0.5 + 0.5*h2(vec2(vSeed, 3.0))), lob * 0.6);
+  col = mix(col, vec3(0.58, 0.83, 1.00) * mix(0.75, 0.4, uDay) * (0.5 + 0.5*h2(vec2(vSeed, 3.0))), lob * 0.6);
   // the idea's colour only as accents: a thin crown light line, faint corner lines on real towers, the roof, the spire
   float tall = smoothstep(4.0, 9.0, H);
   float edge = smoothstep(0.90, 1.0, abs(across) / vHalf) * side * (1.0 - vRound);
@@ -176,8 +176,8 @@ void main(){
     float armed = step(0.5, vState.x) * (1.0 - step(1.5, vState.x));
     col = col * mix(0.3, 1.0, max(fired, armed)) + vec3(${NEON ? '0.3,' : ''}0.95,${NEON ? '1.0' : '0.75,0.40'}) * fired * (0.2 + crown*1.6 + edge*0.6) + vec3(${NEON ? '0.25,' : ''}0.55,${NEON ? '1.0' : '0.45,0.30'}) * armed * 0.16;
   }
-  col += vec3(1.0,0.88,0.45) * step(0.5, vState.y) * (crown*2.4 + edge*0.8 + 0.1);
-  col += vec3(1.0,0.8,0.35) * vState.w * (0.5 + 1.6*crown + 0.6*edge + 0.6*win);   // a celebration flash (fireworks over a gold idea)
+  col += vec3(0.45, 0.78, 1.00) * step(0.5, vState.y) * (crown*2.4 + edge*0.8 + 0.1);
+  col += vec3(0.35, 0.74, 1.00) * vState.w * (0.5 + 1.6*crown + 0.6*edge + 0.6*win);   // a celebration flash (fireworks over a gold idea)
   col *= mix(1.0, 0.12, vData.w);
   float fa = fogAmount(vFD, abs(vWy));
   col = mix(col, uFog, fa);
@@ -284,7 +284,7 @@ void main(){
   float u = fract(aCar.y + uTime * aCar.z - aCar.w * 0.0022 * dir);
   vec3 p = pathAt(aCar.x, u);
   p.y += dir > 0.0 ? 0.0 : 1.3;
-  vColor = dir > 0.0 ? vec3(1.0, 0.9, 0.72) : vec3(1.0, 0.22, 0.32);
+  vColor = dir > 0.0 ? vec3(0.72, 0.89, 1.00) : vec3(1.0, 0.22, 0.32);
   vA = 1.0 - aCar.w * 0.3;
   vec4 mv = modelViewMatrix * vec4(p, 1.0);
   gl_PointSize = (2.8 - aCar.w * 0.7) * uPR * (110.0 / max(1.0, -mv.z));
@@ -340,7 +340,7 @@ void main(){
   float pool = exp(-(d*d*36.0*6.0/9.0 + (ac - sideL)*(ac - sideL)*9.0)) * (1.0 - uDay*0.85);
   pool = mix(pool, 0.34, smoothstep(0.4, 1.6, fwA));                         // far: the pools melt into a warm line (no crawling dots)
   col += vec3(1.0, 0.66, 0.36) * (pool * (0.55 + 0.25*uWet) + 0.05) * (1.0 - uDay*0.85);   // from above the avenues read as warm lit lines
-  col += vec3(0.9, 0.86, 0.75) * lane * 0.12 + vec3(0.06) * kerb * mix(0.4, 1.0, uDay);
+  col += vec3(0.75, 0.84, 0.90) * lane * 0.12 + vec3(0.06) * kerb * mix(0.4, 1.0, uDay);
   col += (vec3(1.0,0.68,0.40) * 0.10 + uAccent * 0.04) * sheen * (1.0 - uDay*0.7);
   gl_FragColor = vec4(mix(col, uFog, fogAmount(vFD, 0.0)), 0.94);
 }`;

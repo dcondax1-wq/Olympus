@@ -2,7 +2,7 @@
   <!-- POSEIDON · order flow mark (day-poseidon 2026-11-27): a gold trident on an OLYMPUS NIGHT violet disc -->
   <defs>
     <radialGradient id="pd" cx="40%" cy="32%" r="70%"><stop offset="0" stop-color="#4d2e76"/><stop offset=".7" stop-color="#1c1230"/><stop offset="1" stop-color="#0b0712"/></radialGradient>
-    <linearGradient id="pg" gradientUnits="userSpaceOnUse" x1="0" y1="4" x2="0" y2="56"><stop offset="0" stop-color="#ffe29a"/><stop offset=".55" stop-color="#f1c14b"/><stop offset="1" stop-color="#c8962a"/></linearGradient>
+    <linearGradient id="pg" gradientUnits="userSpaceOnUse" x1="0" y1="4" x2="0" y2="56"><stop offset="0" stop-color="#9ad7ff"/><stop offset=".55" stop-color="#4baff1"/><stop offset="1" stop-color="#2a89c8"/></linearGradient>
   </defs>
   <circle cx="32" cy="32" r="30" fill="url(#pd)" stroke="#9d59ee" stroke-width="2"/>
   <g fill="none" stroke="url(#pg)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">

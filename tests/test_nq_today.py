@@ -224,8 +224,8 @@ def static():
         check(f"a. {f}: no innerHTML / eval / sends / command.json", not re.search(r"innerHTML|outerHTML|insertAdjacentHTML|\beval\(|new Function|sendBeacon|method:\s*['\"](POST|PUT|DELETE)|XMLHttpRequest|command\.json", src))
         check(f"a. {f}: no cyan / brown / olive", not re.search(r"#0ff\b|#00ffff|cyan|#8b4513|olive|brown", src, re.I))
     css = open(os.path.join(NQ, "todaycard.css"), encoding="utf-8").read()
-    check("a. todaycard.css: NQ Summit #f1c14b + #77db89, no violet, 44 px taps, the LIVE pulse + smooth bar, reduced motion stills both",
-          all(c in css for c in ("#f1c14b", "#77db89")) and not any(v in css.lower() for v in ("#9d59ee", "#3e255e", "#4d2e76", "#16131e")) and css.count("min-height: 44px") >= 3 and "@keyframes tdc-pulse" in css
+    check("a. todaycard.css: NQ Summit #4baff1 + #77db89, no violet, 44 px taps, the LIVE pulse + smooth bar, reduced motion stills both",
+          all(c in css for c in ("#4baff1", "#77db89")) and not any(v in css.lower() for v in ("#9d59ee", "#3e255e", "#4d2e76", "#16131e")) and css.count("min-height: 44px") >= 3 and "@keyframes tdc-pulse" in css
           and "transition: transform" in css and re.search(r"prefers-reduced-motion: reduce\)\s*\{[^}]*tdc-dot\.live \{ animation: none", css))
     idx = open(os.path.join(NQ, "index.html"), encoding="utf-8").read()
     check("a. NQ home: ONE #todayCard above the hero, its css, todaycore + todaycard loaded after load (not in <head>, no eager <script src>)",

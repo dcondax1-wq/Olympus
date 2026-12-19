@@ -8,15 +8,15 @@
   --glass: rgba(27, 23, 19, 0.6);
   --glass-hi: rgba(50, 43, 35, 0.82);
   --line: rgba(255, 255, 255, 0.09);
-  --line-hi: rgba(224, 176, 96, 0.35);
+  --line-hi: rgba(96, 173, 224, 0.35);
   --text: #f6f1ea;
   --mut: #bab4ac;
   --dim: #858078;
-  --cyan: #c8a24a;
-  --cyan-rgb: 200, 162, 74;
-  --gold: #c8a24a;
-  --ok: #c8a24a;
-  --warn: #e0b060;
+  --cyan: #4a96c8;
+  --cyan-rgb: 74, 150, 200;
+  --gold: #4a96c8;
+  --ok: #4a96c8;
+  --warn: #e29c5e;
   --orb-w: 80px;
   --orb-h: 160px;
   --gut: 12px;
@@ -78,7 +78,7 @@ h1 { margin: 0; display: grid; line-height: 1; white-space: nowrap; }
 h1 small { font: 600 12px/1 var(--display); letter-spacing: .01em; color: var(--mut); margin-bottom: 3px; }
 h1 b {
   font: 800 16px/1 var(--display); letter-spacing: .01em;
-  background: linear-gradient(90deg, #f3ece0 0%, #c8a24a 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+  background: linear-gradient(90deg, #e0ebf3 0%, #4a96c8 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 .mode {
   display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; border-radius: 999px; border: 1px solid var(--line);
@@ -86,9 +86,9 @@ h1 b {
   background: rgba(255, 255, 255, 0.04); margin-left: auto;
 }
 .mode i { width: 7px; height: 7px; border-radius: 50%; background: var(--dim); }
-.mode[data-mode="live"] { color: var(--ok); border-color: rgba(200, 162, 74, 0.35); }
+.mode[data-mode="live"] { color: var(--ok); border-color: rgba(74, 150, 200, 0.35); }
 .mode[data-mode="live"] i { background: var(--ok); box-shadow: none; animation: beat 2s ease-in-out infinite; }
-.mode[data-mode="demo"] { color: var(--warn); border-color: rgba(224, 176, 96, 0.35); }
+.mode[data-mode="demo"] { color: var(--warn); border-color: rgba(226, 156, 94, 0.35); }
 .mode[data-mode="demo"] i { background: var(--warn); }
 .mode[data-mode="offline"] i { background: var(--dim); }
 #quality { font-family: var(--display); font-size: 12px; padding: 0 9px; }
@@ -115,7 +115,7 @@ h1 b {
 
 .demo {
   max-width: 100%; margin: 0; padding: 6px 12px; border-radius: 999px; font-size: 13px; color: var(--mut);
-  background: rgba(224, 176, 96, 0.08); border: 1px solid rgba(224, 176, 96, 0.3);
+  background: rgba(96, 173, 224, 0.08); border: 1px solid rgba(96, 173, 224, 0.3);
   -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
 }
 .demo b { color: var(--warn); font-weight: 700; }
@@ -124,7 +124,7 @@ h1 b {
   background: rgba(23, 20, 16, 0.66); border: 1px solid var(--c, var(--line-hi)); box-shadow: none;
   -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); animation: rise 0.35s var(--ease);
 }
-.focusbar i { width: 9px; height: 9px; border-radius: 50%; background: var(--c, #f3ece0); box-shadow: none; }
+.focusbar i { width: 9px; height: 9px; border-radius: 50%; background: var(--c, #e0ebf3); box-shadow: none; }
 .focusbar span { font: 700 12px/1 var(--ui); letter-spacing: .01em; text-transform: none; color: var(--mut); }
 .focusbar b { font: 700 15px/1 var(--ui); color: var(--c, var(--text)); }
 .focusbar button { width: 44px; height: 44px; border: 0; background: transparent; font-size: 22px; color: var(--mut); border-radius: 999px; }
@@ -163,7 +163,7 @@ h1 b {
   min-height: 44px; max-width: 170px; padding: 4px 10px 4px 8px; border-radius: 12px; border: 1px solid var(--line);
   background: rgba(23, 20, 16, 0.7); text-align: left; transition: border-color 0.2s, background-color 0.2s;
 }
-.stream button i { grid-row: 1 / 3; width: 8px; height: 8px; border-radius: 50%; background: var(--c, #f3ece0); box-shadow: none; }
+.stream button i { grid-row: 1 / 3; width: 8px; height: 8px; border-radius: 50%; background: var(--c, #e0ebf3); box-shadow: none; }
 .stream button small { font: 700 12px/1.1 var(--ui); letter-spacing: .01em; text-transform: none; color: var(--dim); white-space: nowrap; }
 .stream button span { font: 600 13px/1.15 var(--ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .stream li.learned button { border-color: rgba(var(--cyan-rgb), 0.3); background: rgba(var(--cyan-rgb), 0.07); }
@@ -177,13 +177,13 @@ h1 b {
   border: 1px solid var(--line); background: rgba(255, 255, 255, 0.03); font-weight: 600; font-size: 14.5px; white-space: nowrap;
   transition: border-color 0.2s, background-color 0.2s, box-shadow 0.2s;
 }
-.chip i { width: 9px; height: 9px; border-radius: 50%; background: var(--c, #f3ece0); box-shadow: none; }
+.chip i { width: 9px; height: 9px; border-radius: 50%; background: var(--c, #e0ebf3); box-shadow: none; }
 .chip small { color: var(--dim); font-size: 12.5px; }
 .chip[aria-pressed="true"] { border-color: var(--c, var(--cyan)); background: rgba(255, 255, 255, 0.09); box-shadow: none; }
 
 .stats { display: flex; gap: 9px; padding: 0 6px 2px; color: var(--dim); font: 700 12px/1.2 var(--ui); letter-spacing: .01em; text-transform: none; white-space: nowrap; overflow: hidden; }
 .stats span { display: inline-flex; align-items: baseline; gap: 4px; min-width: 0; }
-.stats b { font: 700 12.5px/1 var(--display); letter-spacing: .01em; color: #f3ece0; font-variant-numeric: tabular-nums;  }
+.stats b { font: 700 12.5px/1 var(--display); letter-spacing: .01em; color: #e0ebf3; font-variant-numeric: tabular-nums;  }
 
 /* ------------------------------------------------------------------ the note card (the bottom sheet, opened) */
 .card {
@@ -201,7 +201,7 @@ h1 b {
   font-size: 26px; line-height: 1; color: var(--mut);
 }
 .c-kind { margin: 0 44px 4px 0; display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; letter-spacing: .01em; text-transform: none; color: var(--c, var(--mut)); }
-.c-kind i { width: 9px; height: 9px; border-radius: 50%; background: var(--c, #f3ece0); box-shadow: none; }
+.c-kind i { width: 9px; height: 9px; border-radius: 50%; background: var(--c, #e0ebf3); box-shadow: none; }
 .card h2 { margin: 0 44px 2px 0; font: 700 22px/1.15 var(--ui); overflow-wrap: anywhere; }
 .c-path { margin: 0 0 8px; color: var(--dim); font-size: 13px; overflow-wrap: anywhere; }
 .c-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
@@ -229,7 +229,7 @@ h1 b {
 .c-md li.md-task.done i { background: var(--c, var(--cyan)); }
 .c-md blockquote { margin: 0 0 6px; padding: 4px 10px; border-radius: 8px; background: rgba(255, 255, 255, 0.04); font-style: italic; }
 .c-md b { color: var(--text); }
-.c-md mark { background: rgba(224, 176, 96, 0.25); color: var(--text); border-radius: 3px; padding: 0 2px; }
+.c-md mark { background: rgba(96, 173, 224, 0.25); color: var(--text); border-radius: 3px; padding: 0 2px; }
 .c-md code, .c-md pre { font: 13px/1.4 ui-monospace, Menlo, monospace; background: rgba(0, 0, 0, 0.35); border-radius: 6px; }
 .c-md code { padding: 1px 5px; }
 .c-md pre { margin: 0 0 6px; padding: 8px 10px; white-space: pre-wrap; }
@@ -250,7 +250,7 @@ h1 b {
   display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 4px 10px; border-radius: 10px; border: 1px solid var(--line);
   background: rgba(255, 255, 255, 0.04); font-size: 14px; font-weight: 600; text-align: left; overflow-wrap: anywhere; max-width: 100%;
 }
-.c-near button i { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--c, #f3ece0); box-shadow: none; }
+.c-near button i { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--c, #e0ebf3); box-shadow: none; }
 .c-near .back button { border-style: dashed; }
 .fly {
   width: 100%; min-height: 44px; border-radius: 12px; border: 1px solid var(--line-hi); background: rgba(var(--cyan-rgb), 0.1);
@@ -261,10 +261,10 @@ h1 b {
 #labels { position: fixed; inset: 0; pointer-events: none; z-index: 2; overflow: hidden; }
 .lbl {
   position: absolute; left: 0; top: 0; white-space: nowrap; will-change: transform, opacity;
-  font: 700 12px/1 var(--display); letter-spacing: .01em; text-transform: none; color: var(--c, #f3ece0);
+  font: 700 12px/1 var(--display); letter-spacing: .01em; text-transform: none; color: var(--c, #e0ebf3);
   
 }
-.lbl.note { font: 700 14px/1.1 var(--ui); letter-spacing: .01em; text-transform: none; color: #f3ece0; padding: 4px 9px; border-radius: 8px; background: rgba(19, 16, 13, 0.6); border: 1px solid var(--line);  }
+.lbl.note { font: 700 14px/1.1 var(--ui); letter-spacing: .01em; text-transform: none; color: #e0ebf3; padding: 4px 9px; border-radius: 8px; background: rgba(19, 16, 13, 0.6); border: 1px solid var(--line);  }
 
 .tl {
   position: fixed; z-index: 6; left: 50%; transform: translateX(-50%); top: max(calc(var(--st) + 150px), 34vh);   /* below the top bar on a small phone too (SE: the bar is taller) */

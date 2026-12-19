@@ -13,7 +13,7 @@ main#app { max-width: 640px; margin: 0 auto; padding: 0 16px 40px; display: flex
 .lead:first-child { border-top: 0; }
 .lt { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .ln { font-size: 1.0625rem; overflow-wrap: anywhere; }
-.heat { flex: 0 0 auto; } .heat.hot { color: #e8b04a; border-color: #e8b04a; } .heat.warm { color: #c9a77a; }
+.heat { flex: 0 0 auto; } .heat.hot { color: #4aa9e8; border-color: #4aa9e8; } .heat.warm { color: #7aa9c9; }
 .lk, .lw, .lo, .lh { margin: 3px 0 0; font-size: .9375rem; overflow-wrap: anywhere; }
 .lk, .lh { color: var(--ag-muted, #a39883); }
 .la, .lm { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }

@@ -27,8 +27,8 @@
   /* OLYMPUS themes (themes.js): the default theme's palette (Renaissance graphite since 2026-12-15; it was AGORA's marble). Any other
      theme paints these inline on <html>; the default paints nothing, so these values (and every app's own) are the look */
   --oly-bg: #0e0f11; --oly-bg2: #16181b; --oly-glass2: rgba(27, 29, 32, .96); --oly-edge: rgba(214, 218, 224, .32);
-  --oly-tone: #d6dae0; --oly-tone-rgb: 214, 218, 224; --oly-tone2: #f1c14b; --oly-glow: #d6dae0; --oly-glow-rgb: 214, 218, 224;
-  --oly-ok: #77db89; --oly-bad: #e0918a; --oly-warn: #f1c14b;
+  --oly-tone: #d6dae0; --oly-tone-rgb: 214, 218, 224; --oly-tone2: #4baff1; --oly-glow: #d6dae0; --oly-glow-rgb: 214, 218, 224;
+  --oly-ok: #77db89; --oly-bad: #e0918a; --oly-warn: #f1984b;
   --oly-fog: #0b0c0d; --oly-sky: #131518; --oly-emissive: #d6dae0; --oly-bloom: #eef0f3;
   /* motion: one set of curves and durations for every app */
   --oly-ease: cubic-bezier(.2, .8, .2, 1); --oly-ease-in-out: cubic-bezier(.65, 0, .35, 1); --oly-spring: cubic-bezier(.34, 1.56, .64, 1);
@@ -82,7 +82,7 @@ html.framed .oly-home { display: none; }
 
 /* ---------------------------------------------------------------- the loading veil (never takes a tap; lifts on the first frame) */
 .oly-veil { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; pointer-events: none;
-  background: radial-gradient(ellipse at 50% 38%, rgba(var(--oly-th-warn-rgb, 241, 193, 75), .16) 0%, rgba(var(--oly-th-n3-rgb, 16, 18, 20), 0) 64%) var(--oly-bg);
+  background: radial-gradient(ellipse at 50% 38%, rgba(var(--oly-th-warn-rgb, 241, 152, 75), .16) 0%, rgba(var(--oly-th-n3-rgb, 16, 18, 20), 0) 64%) var(--oly-bg);
   opacity: 1; transition: opacity var(--oly-dur-3) ease, visibility 0s linear var(--oly-dur-3); }
 .oly-veil.out { opacity: 0; visibility: hidden; }
 .oly-veil-box { display: grid; justify-items: center; gap: 12px; }

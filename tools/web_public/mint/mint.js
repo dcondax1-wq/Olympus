@@ -52,16 +52,16 @@ function renderHero() {
 function renderFallback() {
   const svg = $('fallback'); clear(svg);
   const W = 360, base = 168, maxH = 128, w = 38, gap = (W - 5 * w) / 6;
-  svg.appendChild(sv('rect', { x: 14, y: base, width: W - 28, height: 8, rx: 3, fill: '#cfc4b2' }));
+  svg.appendChild(sv('rect', { x: 14, y: base, width: W - 28, height: 8, rx: 3, fill: '#b2c3cf' }));
   svg.appendChild(sv('rect', { x: 26, y: base + 8, width: W - 52, height: 6, rx: 3, fill: '#9a8f7d' }));
   S.pillars.forEach((p, i) => {
-    const x = gap + i * (w + gap), hh = 14 + p.h * maxH, y = base - hh, fill = p.status === 'ok' ? '#c8a24a' : p.status === 'stale' ? '#9c6b3c' : '#b39345';
+    const x = gap + i * (w + gap), hh = 14 + p.h * maxH, y = base - hh, fill = p.status === 'ok' ? '#dc8336' : p.status === 'stale' ? '#9c6b3c' : '#d37625';
     svg.appendChild(sv('rect', { x: x + 4, y, width: w - 8, height: hh, fill, rx: 2 }));
-    svg.appendChild(sv('rect', { x: x + 11, y, width: 2, height: hh, fill: '#e0c880', opacity: 0.45 }));
-    svg.appendChild(sv('rect', { x, y: y - 6, width: w, height: 7, rx: 2, fill: '#e0b060' }));
+    svg.appendChild(sv('rect', { x: x + 11, y, width: 2, height: hh, fill: '#80bae0', opacity: 0.45 }));
+    svg.appendChild(sv('rect', { x, y: y - 6, width: w, height: 7, rx: 2, fill: '#60ade0' }));
     svg.appendChild(sv('rect', { x: x + 2, y: base - 5, width: w - 4, height: 6, rx: 1, fill: '#9c6b3c' }));
-    svg.appendChild(sv('text', { x: x + w / 2, y: y - 12, 'text-anchor': 'middle', fill: '#f3ece0', 'font-size': 11, 'font-weight': 700 }, p.usd == null ? '-' : C.money(p.usd)));
-    svg.appendChild(sv('text', { x: x + w / 2, y: base + 28, 'text-anchor': 'middle', fill: '#cfc4b2', 'font-size': 10.5 }, p.name));
+    svg.appendChild(sv('text', { x: x + w / 2, y: y - 12, 'text-anchor': 'middle', fill: '#e0ebf3', 'font-size': 11, 'font-weight': 700 }, p.usd == null ? '-' : C.money(p.usd)));
+    svg.appendChild(sv('text', { x: x + w / 2, y: base + 28, 'text-anchor': 'middle', fill: '#b2c3cf', 'font-size': 10.5 }, p.name));
   });
 }
 

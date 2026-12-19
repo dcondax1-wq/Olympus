@@ -14,7 +14,7 @@
   /* day-art 2026-12-07 (owner: the 3D blocks "look like play-doh"): painted group cards (gate/art.css, <nav data-art>) carry their own picture,
      so no WebGL blocks over them; the API answers 'art' (no canvas, no loop) */
   if (grid.hasAttribute('data-art') && D.documentElement.classList.contains('g-art')) { W.GATE_TEMPLES = { state: function () { return { mode: 'art' }; }, tones: function () { return []; } }; return; }
-  var TONE = { up: 0x77db89, down: 0xff5d6c, warn: 0xf1c14b };
+  var TONE = { up: 0x77db89, down: 0xff5d6c, warn: 0xf1984b };
   var root = D.documentElement;
 
   function tiles() { return [].slice.call(grid.querySelectorAll('.g-arena')); }
@@ -45,15 +45,15 @@
       var scene = new T.Scene(), cam = new T.OrthographicCamera(0, 1, 0, -1, -500, 500);
       scene.add(new T.AmbientLight(0x6b5a8a, 0.9));
       var key = new T.DirectionalLight(0xffffff, 1.4); key.position.set(-0.4, 0.8, 1); scene.add(key);
-      var gold = new T.PointLight(0xf1c14b, 1.2, 0, 0); gold.position.set(0, 0, 200); scene.add(gold);
+      var gold = new T.PointLight(0x4baff1, 1.2, 0, 0); gold.position.set(0, 0, 200); scene.add(gold);
       var spr = K.glowSprite(T);
       var gemG = new T.OctahedronGeometry(1, 0), edgeG = new T.EdgesGeometry(new T.BoxGeometry(1.5, 1.5, 1.5)), capG = new T.CylinderGeometry(1.05, 1.05, 0.16, 6);
       var ringG = new T.TorusGeometry(1.45, 0.035, 8, 64);
       tiles().forEach(function (t, i) {
         var tn = toneOf(t), g = new T.Group();
         var gem = new T.Mesh(gemG, new T.MeshStandardMaterial({ color: 0x2a1648, emissive: tn.col, emissiveIntensity: 0.35, metalness: 0.6, roughness: 0.25, flatShading: true }));
-        var frame = new T.LineSegments(edgeG, new T.LineBasicMaterial({ color: 0xf1c14b, transparent: true, opacity: 0.75 }));
-        var top = new T.Mesh(capG, new T.MeshStandardMaterial({ color: 0x3a2a12, emissive: 0xf1c14b, emissiveIntensity: 0.25, metalness: 0.9, roughness: 0.35, flatShading: true }));
+        var frame = new T.LineSegments(edgeG, new T.LineBasicMaterial({ color: 0x4baff1, transparent: true, opacity: 0.75 }));
+        var top = new T.Mesh(capG, new T.MeshStandardMaterial({ color: 0x122a3a, emissive: 0x4baff1, emissiveIntensity: 0.25, metalness: 0.9, roughness: 0.35, flatShading: true }));
         top.position.y = 1.0; var bot = top.clone(); bot.position.y = -1.0;
         var ring = new T.Mesh(ringG, new T.MeshBasicMaterial({ color: tn.col, transparent: true, opacity: 0.8, blending: T.AdditiveBlending, depthWrite: false }));
         ring.rotation.x = 1.2;

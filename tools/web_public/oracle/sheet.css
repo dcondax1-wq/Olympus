@@ -44,8 +44,8 @@
 .day-type { font: 700 22px var(--display); color: var(--accent); margin: 2px 0 4px; }
 .day-type[data-day="sweep-reverse"] { color: var(--gold); } .day-type[data-day="trend-up"] { color: var(--up); } .day-type[data-day="trend-down"] { color: var(--down); }
 .sw { display: flex; align-items: baseline; gap: 10px; margin-top: 2px; } .sw b { font: 700 34px var(--display); color: var(--gold); } .sw span { color: var(--dim); font-size: 13px; }
-.day-rp { margin-top: 14px; color: var(--violet); border: 1px solid rgba(235, 203, 128, .45); width: 100%; }
-.chip.day { color: var(--gold); border-color: rgba(235, 194, 98, .4); } .chip.sweeps { color: var(--accent); border-color: rgba(var(--accent-rgb), .4); }
+.day-rp { margin-top: 14px; color: var(--violet); border: 1px solid rgba(128, 192, 235, .45); width: 100%; }
+.chip.day { color: var(--gold); border-color: rgba(98, 180, 235, .4); } .chip.sweeps { color: var(--accent); border-color: rgba(var(--accent-rgb), .4); }
 /* the replay slider's moments: ticks above the track for each sweep, the entry and the exit */
 .scrub-wrap { position: relative; flex: 1; min-width: 40px; display: flex; align-items: center; }
 .scrub-wrap #scrub { width: 100%; }

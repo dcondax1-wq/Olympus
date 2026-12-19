@@ -38,19 +38,19 @@ const RING_MAX = 6;
 const CSS = `
 .nx-orb{position:fixed;z-index:2147483100;width:56px;height:56px;margin:0;padding:0;border:0;background:none;border-radius:50%;
   touch-action:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;cursor:pointer;
-  transition:opacity .25s ease,transform .18s ease;color:#f3ece0}
+  transition:opacity .25s ease,transform .18s ease;color:#e0ebf3}
 .nx-orb .nx-core{position:absolute;inset:7px;border-radius:50%;
-  background:radial-gradient(circle at 50% 45%,#fff 0,#f1e6ff 14%,#c9a06a 34%,#9c6b3c 62%,#3b3126 100%);
+  background:radial-gradient(circle at 50% 45%,#fff 0,#f1e6ff 14%,#6aa3c9 34%,#9c6b3c 62%,#3b3126 100%);
   box-shadow:0 0 18px rgba(156,107,60,.85),0 0 42px rgba(156,107,60,.45),inset 0 0 10px rgba(255,255,255,.35)}
-.nx-orb::after{content:"";position:absolute;inset:1px;border-radius:50%;border:1.5px solid rgba(201,160,106,.55);border-top-color:#8b7259;
+.nx-orb::after{content:"";position:absolute;inset:1px;border-radius:50%;border:1.5px solid rgba(106,163,201,.55);border-top-color:#8b7259;
   border-bottom-color:rgba(139,114,89,.35)}
-.nx-orb::before{content:"";position:absolute;inset:-3px;border-radius:50%;border:1px solid rgba(156,107,60,.28);border-left-color:rgba(201,160,106,.8)}
+.nx-orb::before{content:"";position:absolute;inset:-3px;border-radius:50%;border:1px solid rgba(156,107,60,.28);border-left-color:rgba(106,163,201,.8)}
 .nx-orb.idle{opacity:.72}
 .nx-orb:active,.nx-orb.press{transform:scale(.92)}
 .nx-orb.hide{opacity:0;visibility:hidden;pointer-events:none}
-.nx-orb:focus{outline:none}.nx-orb:focus-visible{outline:2px solid #c9a06a;outline-offset:3px}
+.nx-orb:focus{outline:none}.nx-orb:focus-visible{outline:2px solid #6aa3c9;outline-offset:3px}
 .nx-orb.pulse .nx-core{animation:nx-pulse .6s ease}
-@keyframes nx-pulse{50%{box-shadow:0 0 30px #c9a06a,0 0 70px rgba(156,107,60,.7),inset 0 0 12px #fff}}
+@keyframes nx-pulse{50%{box-shadow:0 0 30px #6aa3c9,0 0 70px rgba(156,107,60,.7),inset 0 0 12px #fff}}
 @keyframes nx-spin{to{transform:rotate(360deg)}}
 @keyframes nx-spin-r{to{transform:rotate(-360deg)}}
 @media (prefers-reduced-motion:no-preference){.nx-orb::after{animation:nx-spin 7s linear infinite}.nx-orb::before{animation:nx-spin-r 11s linear infinite}}
@@ -69,7 +69,7 @@ const CSS = `
   transition:opacity .16s ease,transform .2s cubic-bezier(.2,.9,.25,1.2);font:700 15px "Georgia",-apple-system,system-ui,sans-serif}
 .nx-fan.on .nx-fb{opacity:1;transform:translate(0,0) scale(1)}
 .nx-fb.hot{border-color:#8b7259;box-shadow:0 0 22px rgba(139,114,89,.7),0 0 6px #fff;transform:scale(1.14)!important}
-.nx-fb.now{border-color:#c9a06a;box-shadow:0 0 18px rgba(201,160,106,.8)}
+.nx-fb.now{border-color:#6aa3c9;box-shadow:0 0 18px rgba(106,163,201,.8)}
 .nx-fb img{width:30px;height:30px;border-radius:8px;object-fit:cover}
 .nx-fb .nx-fl{position:absolute;top:50%;right:66px;transform:translateY(-50%);padding:4px 8px;border-radius:8px;background:rgba(10,6,20,.92);
   border:1px solid rgba(156,107,60,.35);font:700 10px "Georgia",-apple-system,system-ui,sans-serif;letter-spacing: .05em;white-space:nowrap;color:#e9ddff}
@@ -101,37 +101,37 @@ const CSS = `
 .nx-card[style]{border-color:rgba(var(--nx-acr),.5)}
 .nx-card[style]::before{content:"";position:absolute;left:22%;right:22%;top:0;height:2px;border-radius:0 0 2px 2px;background:rgb(var(--nx-acr));box-shadow:0 0 12px rgb(var(--nx-acr))}
 .nx-card[style] .nx-emb .i{background:radial-gradient(circle at 50% 40%,rgba(var(--nx-acr),.85),rgba(16,10,30,.98));box-shadow:0 0 34px rgba(var(--nx-acr),.5),inset 0 0 0 1px rgba(var(--nx-acr),.55)}
-.nx-card.now{border-color:#c9a06a;box-shadow:0 0 0 1px rgba(201,160,106,.5),0 0 34px rgba(156,107,60,.45),0 18px 50px rgba(0,0,0,.55)}
+.nx-card.now{border-color:#6aa3c9;box-shadow:0 0 0 1px rgba(106,163,201,.5),0 0 34px rgba(156,107,60,.45),0 18px 50px rgba(0,0,0,.55)}
 .nx-card .nx-top{display:flex;align-items:center;gap:12px}
 .nx-mini{display:block;border-radius:50%;background:radial-gradient(circle at 50% 45%,#fff 0,#e9d5ff 18%,#9c6b3c 46%,#4b3e30 100%)}
 .nx-emb{flex:1 1 0;min-height:56px;display:flex;align-items:center;justify-content:center}
 .nx-emb .e{position:relative;height:min(140px,100%);aspect-ratio:1/1;max-width:100%;border-radius:50%;display:grid;place-items:center}
-.nx-emb .e::before{content:"";position:absolute;inset:0;border-radius:50%;border:1.5px dashed rgba(201,160,106,.42)}
-.nx-emb .e::after{content:"";position:absolute;inset:11px;border-radius:50%;border:2px solid rgba(139,114,89,.18);border-top-color:#8b7259;border-right-color:rgba(201,160,106,.7)}
+.nx-emb .e::before{content:"";position:absolute;inset:0;border-radius:50%;border:1.5px dashed rgba(106,163,201,.42)}
+.nx-emb .e::after{content:"";position:absolute;inset:11px;border-radius:50%;border:2px solid rgba(139,114,89,.18);border-top-color:#8b7259;border-right-color:rgba(106,163,201,.7)}
 @media (prefers-reduced-motion:no-preference){.nx-root.on .nx-emb .e::after{animation:nx-spin 6s linear infinite}.nx-root.on .nx-emb .e::before{animation:nx-spin-r 18s linear infinite}}
-.nx-emb .i{width:56%;height:56%;border-radius:24px;overflow:hidden;display:grid;place-items:center;font:700 40px "Georgia",-apple-system,system-ui,sans-serif;color:#f3ece0;
-  background:radial-gradient(circle at 50% 40%,rgba(156,107,60,.95),rgba(45,37,29,.98));box-shadow:0 0 34px rgba(156,107,60,.55),inset 0 0 0 1px rgba(201,160,106,.5)}
+.nx-emb .i{width:56%;height:56%;border-radius:24px;overflow:hidden;display:grid;place-items:center;font:700 40px "Georgia",-apple-system,system-ui,sans-serif;color:#e0ebf3;
+  background:radial-gradient(circle at 50% 40%,rgba(156,107,60,.95),rgba(45,37,29,.98));box-shadow:0 0 34px rgba(156,107,60,.55),inset 0 0 0 1px rgba(106,163,201,.5)}
 .nx-emb .i img{width:100%;height:100%;object-fit:cover}
 .nx-emb .i .nx-mini{width:62%;height:62%;box-shadow:0 0 28px #9c6b3c,0 0 60px rgba(156,107,60,.6)}
 .nx-ic{flex:none;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;overflow:hidden;
-  background:radial-gradient(circle at 50% 40%,rgba(156,107,60,.9),rgba(45,37,29,.95));border:1px solid rgba(201,160,106,.5);font:700 22px "Georgia",-apple-system,system-ui,sans-serif}
+  background:radial-gradient(circle at 50% 40%,rgba(156,107,60,.9),rgba(45,37,29,.95));border:1px solid rgba(106,163,201,.5);font:700 22px "Georgia",-apple-system,system-ui,sans-serif}
 .nx-ic img{width:100%;height:100%;object-fit:cover}
 .nx-ic .nx-mini{width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 50% 45%,#fff 0,#e9d5ff 18%,#9c6b3c 46%,#4b3e30 100%);
   box-shadow:0 0 14px #9c6b3c}
 .nx-nm{min-width:0}
-.nx-nm b{display:block;font:700 19px "Georgia",-apple-system,system-ui,sans-serif;letter-spacing: .05em;color:#f3ece0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nx-nm b{display:block;font:700 19px "Georgia",-apple-system,system-ui,sans-serif;letter-spacing: .05em;color:#e0ebf3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nx-nm span{display:block;color:#a99fc4;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nx-now{position:absolute;top:14px;right:14px;padding:3px 8px;border-radius:999px;font:700 10px "Georgia",-apple-system,system-ui,sans-serif;letter-spacing: .05em;
-  color:#05030b;background:#c9a06a;box-shadow:0 0 12px rgba(201,160,106,.8)}
+  color:#05030b;background:#6aa3c9;box-shadow:0 0 12px rgba(106,163,201,.8)}
 .nx-val{font:700 clamp(28px,9vw,38px)/1.05 "Georgia",-apple-system,system-ui,sans-serif;letter-spacing:.02em;color:#e9ddff;text-shadow: none;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nx-val.up{color:#4ade80;text-shadow: none}.nx-val.dn{color:#ff6b86;text-shadow: none}
 .nx-ln{margin:0;color:#cfc8e3;font-size:16px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .nx-ln.m{color:#8a8499;font-size:15px}
 .nx-ft{display:flex;align-items:center;justify-content:space-between;padding-top:10px;border-top:1px solid rgba(156,107,60,.22);
-  font:700 11px "Georgia",-apple-system,system-ui,sans-serif;letter-spacing: .05em;color:#c9a06a}
+  font:700 11px "Georgia",-apple-system,system-ui,sans-serif;letter-spacing: .05em;color:#6aa3c9}
 .nx-dot{width:9px;height:9px;border-radius:50%;background:#5b5470;display:inline-block;margin-right:8px;vertical-align:1px}
-.nx-dot.ok{background:#4ade80;box-shadow:0 0 8px #4ade80}.nx-dot.warn{background:#fbbf24;box-shadow:0 0 8px #fbbf24}.nx-dot.bad{background:#ff4d6d;box-shadow:0 0 8px #ff4d6d}
+.nx-dot.ok{background:#4ade80;box-shadow:0 0 8px #4ade80}.nx-dot.warn{background:#fb8824;box-shadow:0 0 8px #fb8824}.nx-dot.bad{background:#ff4d6d;box-shadow:0 0 8px #ff4d6d}
 .nx-card.off,.nx-qb.off{opacity:.5;border-style:dashed}
 .nx-card.add{align-items:center;justify-content:center;text-align:center;border-style:dashed;background:rgba(14,10,26,.85)}
 .nx-card.add .nx-ic{width:64px;height:64px;font-size:30px}
@@ -148,25 +148,25 @@ const CSS = `
 .nx-gb{flex:none;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid rgba(156,107,60,.35);background:rgba(29,24,19,.85);color:#cfc8e3;
   font:700 11px "Georgia",-apple-system,system-ui,sans-serif;letter-spacing: .05em}
 .nx-gb i{font-style:normal;color:#8a8499;margin-left:6px;letter-spacing:0}
-.nx-gb.on{border-color:#c9a06a;color:#f3ece0;box-shadow:0 0 12px rgba(201,160,106,.45)}
+.nx-gb.on{border-color:#6aa3c9;color:#e0ebf3;box-shadow:0 0 12px rgba(106,163,201,.45)}
 .nx-gl{flex:0 0 auto;align-self:center;padding:14px 0;-webkit-writing-mode:vertical-rl;writing-mode:vertical-rl;transform:rotate(180deg);
   font:700 11px "Georgia",-apple-system,system-ui,sans-serif;letter-spacing: .05em;color:#a99fc4;border-left:1px solid rgba(156,107,60,.4);padding-left:6px}
 .nx-fb.more{font-size:22px;border-style:dashed}
 .nx-qb img{width:26px;height:26px;border-radius:7px;object-fit:cover}
-.nx-qb.now{border-color:#c9a06a;box-shadow:0 0 12px rgba(201,160,106,.7)}
+.nx-qb.now{border-color:#6aa3c9;box-shadow:0 0 12px rgba(106,163,201,.7)}
 .nx-qb .nx-mini{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 50% 45%,#fff 0,#e9d5ff 18%,#9c6b3c 46%,#4b3e30 100%)}
 .nx-sys{position:relative;display:flex;align-items:center;gap:10px;margin:8px 16px 0;padding:8px 12px;min-height:46px;box-sizing:border-box;border-radius:14px;
   border:1px solid rgba(156,107,60,.4);background:rgba(29,24,19,.92);color:#ece9f2;text-align:left;font:600 14px/1.3 "Georgia",-apple-system,system-ui,sans-serif;width:calc(100% - 32px)}
 .nx-sys[hidden]{display:none}
-.nx-sys.ok{border-color:rgba(74,222,128,.5)}.nx-sys.warn{border-color:rgba(251,191,36,.6)}.nx-sys.bad{border-color:rgba(255,77,109,.8);background:rgba(60,8,20,.95)}
+.nx-sys.ok{border-color:rgba(74,222,128,.5)}.nx-sys.warn{border-color:rgba(251,136,36,.6)}.nx-sys.bad{border-color:rgba(255,77,109,.8);background:rgba(60,8,20,.95)}
 .nx-sys b{flex:none;font:700 11px "Georgia",-apple-system,system-ui,sans-serif;letter-spacing: .05em;color:#e9ddff}
-.nx-sys.ok b{color:#4ade80}.nx-sys.warn b{color:#fbbf24}.nx-sys.bad b{color:#ff6b86}
+.nx-sys.ok b{color:#4ade80}.nx-sys.warn b{color:#fb8824}.nx-sys.bad b{color:#ff6b86}
 .nx-sys .nx-st{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#cfc8e3}
 .nx-sys .nx-sd{flex:none;display:flex;gap:3px}
 .nx-sys .nx-sd i{width:8px;height:8px;border-radius:50%;background:#3a3542}
-.nx-sys .nx-sd i.ok{background:#4ade80}.nx-sys .nx-sd i.warn{background:#fbbf24}.nx-sys .nx-sd i.bad{background:#ff4d6d}
+.nx-sys .nx-sd i.ok{background:#4ade80}.nx-sys .nx-sd i.warn{background:#fb8824}.nx-sys .nx-sd i.bad{background:#ff4d6d}
 .nx-orb .nx-alert{position:absolute;top:2px;right:2px;width:13px;height:13px;border-radius:50%;border:2px solid #05030b;display:none;box-sizing:border-box}
-.nx-orb.lv-warn .nx-alert{display:block;background:#fbbf24}.nx-orb.lv-bad .nx-alert{display:block;background:#ff4d6d}
+.nx-orb.lv-warn .nx-alert{display:block;background:#fb8824}.nx-orb.lv-bad .nx-alert{display:block;background:#ff4d6d}
 .nx-hint{text-align:center;color:#8a8499;font:600 11px "Georgia",-apple-system,system-ui,sans-serif;letter-spacing: .05em;padding:10px 16px 0}
 @media (prefers-reduced-motion:reduce){.nx-root,.nx-root.on,.nx-fb,.nx-orb,.nx-tip,.nx-fan .nx-fs{transition:none!important}.nx-card{will-change:auto}}
 html[data-nexus] .zm-back{display:none!important}

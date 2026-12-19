@@ -160,8 +160,8 @@ export class AthensUI {
     let any = false;
     const needy = gi.filter((a) => a.need && match(a));
     if (needy.length) {
-      any = true; html += `<details open><summary style="--c:#e8bb55"><b>Needs you now</b><em>Temples glowing gold</em><span>${needy.length}</span></summary>`;
-      for (const a of needy) { items.push(a); html += `<button class="ath-row major" data-a="jumpto" data-i="${items.length - 1}"><i style="background:${a.colour || '#e8bb55'}"></i><b>${txt(a.name)}</b><small>${txt(a.need.title)}</small></button>`; }
+      any = true; html += `<details open><summary style="--c:#55ade8"><b>Needs you now</b><em>Temples glowing gold</em><span>${needy.length}</span></summary>`;
+      for (const a of needy) { items.push(a); html += `<button class="ath-row major" data-a="jumpto" data-i="${items.length - 1}"><i style="background:${a.colour || '#55ade8'}"></i><b>${txt(a.name)}</b><small>${txt(a.need.title)}</small></button>`; }
       html += '</details>';
     }
     for (const g of GROUPS) {
@@ -180,7 +180,7 @@ export class AthensUI {
     const tours = this.plan.tours;
     this.sheetEl.innerHTML = `<header><h3>Flying tours</h3><button class="ath-x" data-a="sheetx" aria-label="Close">${SVG.close}</button></header>
       <p class="ath-note">The camera flies a route for you. Touch the screen to take over.</p>` +
-      tours.map((t, i) => `<button class="ath-row tour" data-a="tour" data-i="${i}"><i style="background:#c8a24a"></i><b>${txt(t.name)}</b><small>${txt(t.blurb)} · ${t.secs} s</small></button>`).join('');
+      tours.map((t, i) => `<button class="ath-row tour" data-a="tour" data-i="${i}"><i style="background:#4a96c8"></i><b>${txt(t.name)}</b><small>${txt(t.blurb)} · ${t.secs} s</small></button>`).join('');
   }
   tourState(on, name = '') {
     this.tourbar.hidden = !on; this.root.classList.toggle('touring', on);
@@ -226,8 +226,8 @@ export class AthensUI {
   enter(a) {
     const S = this.scene, app = this.findApp(a.id), need = a.need, box = this.root.querySelector('.ath-int'), g = GROUPS.find((x) => x.key === a.group);
     const ok = S ? S.enterInterior(a) : false;
-    box.className = 'ath-int' + (ok ? '' : ' flat'); box.style.setProperty('--c', a.colour || '#c8a24a');
-    box.innerHTML = `<span class="ath-pill" style="--c:${g ? g.tint : '#c8a24a'}">${txt(g ? g.name : '')} \u00b7 inside the temple</span><h3>${txt(a.name)}</h3><p>${txt(a.blurb)}</p>
+    box.className = 'ath-int' + (ok ? '' : ' flat'); box.style.setProperty('--c', a.colour || '#4a96c8');
+    box.innerHTML = `<span class="ath-pill" style="--c:${g ? g.tint : '#4a96c8'}">${txt(g ? g.name : '')} \u00b7 inside the temple</span><h3>${txt(a.name)}</h3><p>${txt(a.blurb)}</p>
       ${need ? `<p class="ath-need"><b>Needs you:</b> ${txt(need.title)}. ${txt(need.say)}</p>` : '<p class="ath-calm">Calm: nothing to do here right now.</p>'}
       <div class="ath-btns"><button data-a="leave">Back to the city</button>${app && app.id !== 'cities' ? `<a class="ath-go" href="${appHref(app.id)}">Open ${txt(app.name)}</a>` : ''}</div>`;
     box.hidden = false; this.hideCard(); this.root.classList.add('inside'); if (ok) this.root.classList.add('hall');
@@ -256,16 +256,16 @@ export class AthensUI {
     const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0);
     const k = this.mapScale(w, h), X = (v) => k.ox + (v - MAP.x0) * k.s, Z = (v) => k.oy + (v - MAP.z0) * k.s;
     x.fillStyle = '#2c4c5e'; x.fillRect(0, 0, w, h);
-    x.fillStyle = '#7a6f4c'; x.beginPath(); x.moveTo(X(MAP.x0), Z(MAP.z0));
+    x.fillStyle = '#4c687a'; x.beginPath(); x.moveTo(X(MAP.x0), Z(MAP.z0));
     x.lineTo(X(MAP.x1), Z(MAP.z0)); for (let v = MAP.x1; v >= MAP.x0; v -= 20) x.lineTo(X(v), Z(COAST(v) - 4)); x.closePath(); x.fill();
     x.strokeStyle = '#4b7a99'; x.lineWidth = Math.max(2, 24 * k.s); x.lineJoin = 'round'; x.beginPath(); RIVER.forEach(([rx, rz], i) => (i ? x.lineTo(X(rx), Z(rz)) : x.moveTo(X(rx), Z(rz)))); x.stroke();
     for (const dsc of [['trading', 70, 20, 190], ['research', -100, -280, 190], ['money', 20, 215, 170], ['life', -310, 20, 190]]) { const g = GROUPS.find((q) => q.key === dsc[0]); x.fillStyle = g.tint + '40'; x.beginPath(); x.arc(X(dsc[1]), Z(dsc[2]), dsc[3] * k.s, 0, 6.3); x.fill(); }
-    x.fillStyle = '#b9a98e'; x.beginPath(); x.arc(X(ACROPOLIS.x), Z(ACROPOLIS.z), ACROPOLIS.base * k.s, 0, 6.3); x.fill();
-    x.strokeStyle = '#d6c7a8'; x.lineWidth = 1.2; x.beginPath(); for (let a = 0; a <= 6.29; a += .1) { const px = X(WALL.cx + Math.cos(a) * WALL.a), pz = Z(Math.min(WALL.cz + Math.sin(a) * WALL.b, COAST(WALL.cx + Math.cos(a) * WALL.a) - 24)); a ? x.lineTo(px, pz) : x.moveTo(px, pz); } x.stroke();
-    x.fillStyle = 'rgba(232,205,160,.75)'; for (const h of this.plan.houses) x.fillRect(X(h.x) - .5, Z(h.z) - .5, 1.1, 1.1);
+    x.fillStyle = '#8ea8b9'; x.beginPath(); x.arc(X(ACROPOLIS.x), Z(ACROPOLIS.z), ACROPOLIS.base * k.s, 0, 6.3); x.fill();
+    x.strokeStyle = '#a8c4d6'; x.lineWidth = 1.2; x.beginPath(); for (let a = 0; a <= 6.29; a += .1) { const px = X(WALL.cx + Math.cos(a) * WALL.a), pz = Z(Math.min(WALL.cz + Math.sin(a) * WALL.b, COAST(WALL.cx + Math.cos(a) * WALL.a) - 24)); a ? x.lineTo(px, pz) : x.moveTo(px, pz); } x.stroke();
+    x.fillStyle = 'rgba(160,203,232,.75)'; for (const h of this.plan.houses) x.fillRect(X(h.x) - .5, Z(h.z) - .5, 1.1, 1.1);
     for (const a of this.plan.apps) { x.fillStyle = a.colour; x.fillRect(X(a.x) - 1.6, Z(a.z) - 1.6, 3.2, 3.2); }
-    x.fillStyle = '#fff6df'; x.strokeStyle = '#14110e'; x.lineWidth = 1; for (const l of this.plan.landmarks) { x.beginPath(); x.arc(X(l.x), Z(l.z), big ? 4 : 3, 0, 6.3); x.fill(); x.stroke(); }
-    if (big) { x.font = '11px Georgia, serif'; x.fillStyle = '#f3ece0'; for (const l of this.plan.landmarks.filter((q) => ['parthenon', 'agora', 'theatre', 'library', 'harbour', 'stadium', 'gymnasium', 'lighthouse'].includes(q.id))) x.fillText(l.name, X(l.x) + 6, Z(l.z) + 3); }
+    x.fillStyle = '#dff2ff'; x.strokeStyle = '#14110e'; x.lineWidth = 1; for (const l of this.plan.landmarks) { x.beginPath(); x.arc(X(l.x), Z(l.z), big ? 4 : 3, 0, 6.3); x.fill(); x.stroke(); }
+    if (big) { x.font = '11px Georgia, serif'; x.fillStyle = '#e0ebf3'; for (const l of this.plan.landmarks.filter((q) => ['parthenon', 'agora', 'theatre', 'library', 'harbour', 'stadium', 'gymnasium', 'lighthouse'].includes(q.id))) x.fillText(l.name, X(l.x) + 6, Z(l.z) + 3); }
     this.staticMap = { cv: document.createElement('canvas'), k, w, h, d }; this.staticMap.cv.width = c.width; this.staticMap.cv.height = c.height; this.staticMap.cv.getContext('2d').drawImage(c, 0, 0);
   }
   drawMini() {
@@ -273,9 +273,9 @@ export class AthensUI {
     if (!this.scene) return;
     const cam = this.scene.camera.position, cc = this.scene.cam, X = (v) => m.k.ox + (v - MAP.x0) * m.k.s, Z = (v) => m.k.oy + (v - MAP.z0) * m.k.s;
     const dir = Math.atan2(cc.tx - cam.x, cc.tz - cam.z), px = X(cam.x), pz = Z(cam.z), L = 22, half = .5;
-    x.fillStyle = 'rgba(243,236,224,.35)'; x.strokeStyle = '#f3ece0'; x.lineWidth = 1.2; x.beginPath(); x.moveTo(px, pz); x.lineTo(px + Math.sin(dir - half) * L, pz + Math.cos(dir - half) * L); x.lineTo(px + Math.sin(dir + half) * L, pz + Math.cos(dir + half) * L); x.closePath(); x.fill(); x.stroke();
-    x.fillStyle = '#e8bb55'; x.beginPath(); x.arc(px, pz, 2.6, 0, 6.3); x.fill();
-    if (this.scene.sel) { x.strokeStyle = '#e8bb55'; x.lineWidth = 1.5; x.beginPath(); x.arc(X(this.scene.sel.x), Z(this.scene.sel.z), 6, 0, 6.3); x.stroke(); }
+    x.fillStyle = 'rgba(224,235,243,.35)'; x.strokeStyle = '#e0ebf3'; x.lineWidth = 1.2; x.beginPath(); x.moveTo(px, pz); x.lineTo(px + Math.sin(dir - half) * L, pz + Math.cos(dir - half) * L); x.lineTo(px + Math.sin(dir + half) * L, pz + Math.cos(dir + half) * L); x.closePath(); x.fill(); x.stroke();
+    x.fillStyle = '#55ade8'; x.beginPath(); x.arc(px, pz, 2.6, 0, 6.3); x.fill();
+    if (this.scene.sel) { x.strokeStyle = '#55ade8'; x.lineWidth = 1.5; x.beginPath(); x.arc(X(this.scene.sel.x), Z(this.scene.sel.z), 6, 0, 6.3); x.stroke(); }
   }
 
   // ------------------------------------------------------------------ per frame

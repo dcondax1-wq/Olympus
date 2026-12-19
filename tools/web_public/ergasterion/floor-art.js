@@ -27,7 +27,7 @@ export function materials(kit) {
 export function dress(scene, kit, ctx) {
   const { S, Y0, CAMP_SPOTS, CAMP } = ctx, B = kit.builder();
   // fluted columns along the outer walls (where floor.js had plain cylinders)
-  const colAt = (x, z) => B.column({ x, z, h: 3.4, r: 0.25, flutes: 12, color: ctx.MARBLE || '#d9d2c3' });
+  const colAt = (x, z) => B.column({ x, z, h: 3.4, r: 0.25, flutes: 12, color: ctx.MARBLE || '#c3d0d9' });
   for (const x of [-11, -6.5, -2, 2, 11]) { colAt(x, -9.7); colAt(x, 9.7); }
   colAt(6.5, -9.7);
   for (const z of [-5, 5]) { colAt(-12.7, z); colAt(12.7, z); }

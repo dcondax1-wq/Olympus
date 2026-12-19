@@ -16,8 +16,8 @@ export function createColumn(canvas, opts) {
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(32, 1.3, 0.1, 80);
     scene.background = new THREE.Color('#2a2118');
-    rc = createRenderer({ canvas, scene, camera, maxDpr: 2, tint: '#c8a24a', env: 'night',
-      theme: { sky: '#3a2c1c', fog: '#2a2118', emissive: '#c8a24a', bloom: '#e0b060', accent: '#c8a24a' }, bloom: { strength: 0.2, radius: 0.5, threshold: 1.0 } });
+    rc = createRenderer({ canvas, scene, camera, maxDpr: 2, tint: '#4a96c8', env: 'night',
+      theme: { sky: '#3a2c1c', fog: '#2a2118', emissive: '#4a96c8', bloom: '#60ade0', accent: '#4a96c8' }, bloom: { strength: 0.2, radius: 0.5, threshold: 1.0 } });
     const q = rc.quality();
     if (q === 'low' || q === 'off') { rc.dispose(); return { ok: false, mode: 'lite', reason: 'quality ' + q }; }
     return build(rc, scene, camera, canvas, o);
@@ -33,7 +33,7 @@ function build(rc, scene, camera, canvas, o) {
   const { kit, B } = D;
   D.ground({ mat: 'paving', color: '#8a7860', r: 28 });
   const base = D.plinth({ r: 1.05, steps: 2, stepH: 0.13, run: 0.24, drum: 0.3 });           // the top of the plinth
-  B.lathe('marble:uv', [[0.0001, 0], [0.72, 0], [0.72, 0.06], [0.64, 0.1], [0.66, 0.15], [0.58, 0.19], [0.0001, 0.19]], 0, base, 0, 1, 32, '#ece4d5');
+  B.lathe('marble:uv', [[0.0001, 0], [0.72, 0], [0.72, 0.06], [0.64, 0.1], [0.66, 0.15], [0.58, 0.19], [0.0001, 0.19]], 0, base, 0, 1, 32, '#d5e3ec');
   D.build(scene);
   const y0 = base + 0.19;
   const shaft = new THREE.Mesh(shaftGeo({ h: 1, r: 0.52, flutes: 20, lite: kit.geoLite, rows: 1, taper: 0.86 }), kit.mat('bronze', { color: '#a87445' })); scene.add(shaft);

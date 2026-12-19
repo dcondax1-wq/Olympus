@@ -5,7 +5,7 @@ import * as THREE from '../jarvis/three.module.min.js';
 import { createRenderer } from '../olympus/render.js';
 import { marble, metal } from '../olympus/materials.js';
 
-const GOLD = '#f1c14b', BRONZE = '#3b3e41', COLORS = ['#f1c14b', '#77db89', '#7a7d80'];   // polish 2026-12-10: OLYMPUS NIGHT (was bronze / olive / terracotta)
+const GOLD = '#4baff1', BRONZE = '#3b3e41', COLORS = ['#4baff1', '#77db89', '#7a7d80'];   // polish 2026-12-10: OLYMPUS NIGHT (was bronze / olive / terracotta)
 const SHELF_H = 0.84, BOOK_MAX = 0.7, COL_W = 3.0;
 
 function createLibrary(canvas, opts) {

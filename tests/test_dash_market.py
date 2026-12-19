@@ -48,8 +48,8 @@ def static():
     check("a. x-market.js: BLITZ filter on every bot list", js.count("HIDE.test(") >= 4)
     check("a. x-market.js: no BLITZ id / name shipped in code (only the filter + comments)", not re.search(r"['\"]blitz['\"]|['\"]BLITZ['\"]|acctc|acctrb\d", code.replace("/blitz|acctc|acctrb/i", "")), re.findall(r".{20}blitz.{20}", code, re.I))
     check("a. Rapid rule says it applies once a Rapid is funded", "applies once a Rapid is funded" in js)
-    check("a. x-market.css: black, violet #9d59ee, gold #f1c14b, mint #77db89, reduced motion, 44 px rows",
-          all(c in css for c in ("#000", "#9d59ee", "#f1c14b", "#77db89")) and "prefers-reduced-motion" in css and "min-height:44px" in css)
+    check("a. x-market.css: black, violet #9d59ee, gold #4baff1, mint #77db89, reduced motion, 44 px rows",
+          all(c in css for c in ("#000", "#9d59ee", "#4baff1", "#77db89")) and "prefers-reduced-motion" in css and "min-height:44px" in css)
     check("a. lab-market.html: loads only files on this branch (x-market + pc_feed); the shared kit only with ?kit=1",
           [re.sub(r"\?v=.*$", "", u) for u in re.findall(r'(?:src|href)="([^"]+)"', lab)] == ["x-market.css", "../pc_feed.js", "x-market.js"] and "q.get('kit') !== '1'" in lab)
 

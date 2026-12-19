@@ -8,8 +8,8 @@ import { planPolis, voyage, whereInPolis } from './hellas-plan.js';
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; };
 const btn = (text, fn, cls) => { const b = el('button', cls, text); b.type = 'button'; b.onclick = fn; return b; };
 const nice = (n, w) => `${n.toLocaleString('en-US')} ${n === 1 ? w : w === 'city' ? 'cities' : w + 's'}`;
-const TONE_HEX = { good: '#7f8a52', bad: '#c96a4a', warn: '#e0b060', info: '#4b7a99', plain: '#d9c7a0', none: '#9a8f7d' };
-const STATE_TONE = { working: 'gold', quiet: '', ruin: 'bad' }, STATE_HEX = { working: '#e0b060', quiet: '#d9c7a0', ruin: '#b08a5e' };
+const TONE_HEX = { good: '#7f8a52', bad: '#c96a4a', warn: '#e29c5e', info: '#4b7a99', plain: '#ebb98e', none: '#9a8f7d' };
+const STATE_TONE = { working: 'gold', quiet: '', ruin: 'bad' }, STATE_HEX = { working: '#60ade0', quiet: '#a0c2d9', ruin: '#b08a5e' };
 const SHARE_WORDS = { archive: ['adopted', 'still open', 'rejected'], datacity: ['hold in both periods', 'hold in one period', 'noise'] };
 
 export class HellasUI {
@@ -278,21 +278,21 @@ export class HellasUI {
     const X = (x) => V.ox + x * V.s, Z = (z) => V.oz + z * V.s, disc = (x, z, r, col) => { g.fillStyle = col; g.beginPath(); g.arc(X(x), Z(z), Math.max(1, r * V.s), 0, 6.283); g.fill(); };
     g.font = "600 12px 'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif"; g.textAlign = 'center';
     if (this.at.plan) {
-      const P = this.at.plan; disc(0, 0, P.R + 10, '#a8a070'); disc(0, 0, P.R, '#b9ab8a'); g.lineWidth = 2; g.strokeStyle = '#7f7565'; g.beginPath(); g.arc(X(0), Z(0), P.R * V.s, 0, 6.283); g.stroke(); disc(0, 0, P.agoraR, '#c3b494'); disc(0, 0, P.hillR, P.gold ? '#c8a24a' : '#9c6b3c');
-      for (const D of P.districts) { g.fillStyle = 'rgba(243,236,224,.14)'; g.fillRect(X(D.x0 - 3), Z(D.z0 - 3), (D.w + 6) * V.s, (D.h + 6) * V.s); }
+      const P = this.at.plan; disc(0, 0, P.R + 10, '#7092a8'); disc(0, 0, P.R, '#8aa6b9'); g.lineWidth = 2; g.strokeStyle = '#7f7565'; g.beginPath(); g.arc(X(0), Z(0), P.R * V.s, 0, 6.283); g.stroke(); disc(0, 0, P.agoraR, '#94b0c3'); disc(0, 0, P.hillR, P.gold ? '#4a96c8' : '#9c6b3c');
+      for (const D of P.districts) { g.fillStyle = 'rgba(224,235,243,.14)'; g.fillRect(X(D.x0 - 3), Z(D.z0 - 3), (D.w + 6) * V.s, (D.h + 6) * V.s); }
       for (const h of P.houses) { g.fillStyle = TONE_HEX[h.tone] || TONE_HEX.plain; g.fillRect(X(h.x - h.hx), Z(h.z - h.hz), Math.max(2, h.hx * 2 * V.s), Math.max(2, h.hz * 2 * V.s)); }
       g.fillStyle = '#14110e'; for (const D of P.districts) g.fillText(D.name, X(D.x), Z(D.z0) - 4);
     } else {
-      const W = this.world; const des = new Set(W.regions.filter((R) => R.kind === 'desert').map((R) => R.key)); for (const d of W.land) disc(d.x, d.z, d.r + 7, des.has(d.region) ? '#efd9a6' : '#dcc995'); for (const d of W.land) disc(d.x, d.z, d.r, des.has(d.region) ? '#e2c58c' : '#a8a070');
-      for (const f of W.features || []) disc(f.x, f.z, f.s * .6, f.kind === 'oasis' ? '#4f86a0' : '#c9a060');
+      const W = this.world; const des = new Set(W.regions.filter((R) => R.kind === 'desert').map((R) => R.key)); for (const d of W.land) disc(d.x, d.z, d.r + 7, des.has(d.region) ? '#a6d2ef' : '#95c0dc'); for (const d of W.land) disc(d.x, d.z, d.r, des.has(d.region) ? '#8cc0e2' : '#7092a8');
+      for (const f of W.features || []) disc(f.x, f.z, f.s * .6, f.kind === 'oasis' ? '#4f86a0' : '#609fc9');
       g.strokeStyle = 'rgba(138,90,44,.55)'; g.lineWidth = 1; g.beginPath(); for (const r of W.routes) { const a = W.poleis[r.a], b = W.poleis[r.b]; g.moveTo(X(a.x), Z(a.z)); g.lineTo(X(b.x), Z(b.z)); } g.stroke();
-      for (const p of W.poleis) { const s = Math.max(0, Math.min(1, p.share || 0)); disc(p.x, p.z, p.mr * .8, p.capital ? '#f3ece0' : p.activity.state === 'ruin' ? '#b08a5e' : s > .5 ? '#7f8a52' : s > .2 ? '#d9c7a0' : '#c96a4a'); if (p.gold) disc(p.x, p.z, p.mr * .32, '#c8a24a'); if (p.activity.state === 'working') disc(p.x + p.mr * .6, p.z - p.mr * .6, Math.max(3.2 / V.s, p.mr * .22), '#f4a63c'); }
-      for (const b of W.builders) { g.fillStyle = '#f0c45c'; g.fillRect(X(b.tx) - 2.5, Z(b.tz) - 2.5, 5, 5); }
-      g.fillStyle = '#14110e'; g.strokeStyle = 'rgba(243,236,224,.85)'; g.lineWidth = 3;
+      for (const p of W.poleis) { const s = Math.max(0, Math.min(1, p.share || 0)); disc(p.x, p.z, p.mr * .8, p.capital ? '#e0ebf3' : p.activity.state === 'ruin' ? '#b08a5e' : s > .5 ? '#7f8a52' : s > .2 ? '#a0c2d9' : '#c96a4a'); if (p.gold) disc(p.x, p.z, p.mr * .32, '#4a96c8'); if (p.activity.state === 'working') disc(p.x + p.mr * .6, p.z - p.mr * .6, Math.max(3.2 / V.s, p.mr * .22), '#3caaf4'); }
+      for (const b of W.builders) { g.fillStyle = '#5cb5f0'; g.fillRect(X(b.tx) - 2.5, Z(b.tz) - 2.5, 5, 5); }
+      g.fillStyle = '#14110e'; g.strokeStyle = 'rgba(224,235,243,.85)'; g.lineWidth = 3;
       const names = this.at.region ? this.at.region.poleis.slice(0, 14).map((p) => [p.name, p.x, p.z - p.mr - 3]) : W.regions.map((R) => [R.name, R.cx, R.cz]);
       for (const [t, x, z] of names) { g.strokeText(t, X(x), Z(z)); g.fillText(t, X(x), Z(z)); }
     }
-    if (this.sel) { g.strokeStyle = '#e8bb55'; g.lineWidth = 2.5; g.beginPath(); g.arc(X(this.sel.x), Z(this.sel.z), Math.max(8, this.sel.selR * V.s), 0, 6.283); g.stroke(); }
+    if (this.sel) { g.strokeStyle = '#55ade8'; g.lineWidth = 2.5; g.beginPath(); g.arc(X(this.sel.x), Z(this.sel.z), Math.max(8, this.sel.selR * V.s), 0, 6.283); g.stroke(); }
   }
   mapTap(x, y) {
     const V = this.mv; if (!V) return null; const wx = (x - V.ox) / V.s, wz = (y - V.oz) / V.s, lim = 26 / V.s; let best = null, bd = lim;

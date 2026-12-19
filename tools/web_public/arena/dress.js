@@ -25,11 +25,11 @@ function sandMaterial() {
 function moonSprite(scene) {
   const c = document.createElement('canvas'); c.width = c.height = 128;
   const g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 4, 64, 64, 64);
-  gr.addColorStop(0, 'rgba(243, 236, 224,1)'); gr.addColorStop(0.32, 'rgba(243, 236, 224,.95)'); gr.addColorStop(0.36, 'rgba(243, 236, 224,.35)'); gr.addColorStop(1, 'rgba(111, 155, 184,0)');
+  gr.addColorStop(0, 'rgba(224, 235, 243,1)'); gr.addColorStop(0.32, 'rgba(224, 235, 243,.95)'); gr.addColorStop(0.36, 'rgba(224, 235, 243,.35)'); gr.addColorStop(1, 'rgba(111, 155, 184,0)');
   g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
   g.fillStyle = 'rgba(152, 141, 129,.35)'; for (const [x, y, r] of [[52, 52, 8], [70, 62, 6], [58, 74, 5], [74, 46, 4]]) { g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); }
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
-  const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: new THREE.Color('#f3ece0').multiplyScalar(2.2), transparent: true, fog: false, depthWrite: false }));
+  const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: new THREE.Color('#e0ebf3').multiplyScalar(2.2), transparent: true, fog: false, depthWrite: false }));
   m.scale.set(26, 26, 1); m.position.set(-60, 52, -70); scene.add(m);
   return m;
 }
@@ -50,7 +50,7 @@ export function dress(ctx) {
   banners = guard('banners', () => {
     const items = [], NP = 56, RP = 25.4, PH = 8.5;
     for (let i = 0; i < NP; i += 7) { const a = ((i + 0.5) / NP) * TAU; items.push([Math.cos(a) * (RP - 0.9), PH - 0.4, Math.sin(a) * (RP - 0.9), -a + Math.PI / 2]); }
-    return S.banners(scene, { items, w: 1.7, h: 4.6, glyph: 'Α', color: '#5f3324', trim: '#c8a24a' });
+    return S.banners(scene, { items, w: 1.7, h: 4.6, glyph: 'Α', color: '#5f3324', trim: '#4a96c8' });
   });
   // torches on the plaza (between the braziers) with real flames when the FX library is on the page
   const F = window.OLYMPUS_FX;
@@ -66,7 +66,7 @@ export function dress(ctx) {
   setTimeout(() => guard('embers', () => {
     if (stopped || lite || /[?&]noatmos=1/.test(location.search)) return;
     const pts = []; for (let i = 0; i < 14; i++) { const a = (i / 14) * TAU; pts.push([Math.cos(a) * 15.7, 2.6, Math.sin(a) * 15.7]); }
-    const em = AT.embers({ count: 170, points: pts, spread: [0.35, 0, 0.35], rise: 3.2, colors: ['#f0dca0', '#e0a060', '#c96a4a'], size: 6, wind: 0.3, seed: 14 });
+    const em = AT.embers({ count: 170, points: pts, spread: [0.35, 0, 0.35], rise: 3.2, colors: ['#a0d0f0', '#e0a060', '#c96a4a'], size: 6, wind: 0.3, seed: 14 });
     scene.add(em.object); atm.push(em); AT.setQuality(atm, 'high');
   }), 900);
   citadel = guard('citadel', () => createCitadel(scene, lite));

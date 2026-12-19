@@ -37,7 +37,7 @@ def static():
     uses = [ln for ln in code.splitlines() if "localStorage" in ln]
     check("a. localStorage only for the notes, each use inside try", len(uses) >= 2 and all("try {" in ln.split("localStorage")[0] and "NOTE_KEY" in ln for ln in uses), uses)
     check("a. GET only, no outside URL", "method: 'POST'" not in JS and not re.search(r"https?://", JS.replace("import.meta.url", "").replace("http://www.w3.org/2000/svg", "")))
-    check("a. OLYMPUS NIGHT: violet / gold / mint, no cyan, brown or olive", all(c in CSS for c in ("#9d59ee", "#f1c14b", "#77db89", "#000"))
+    check("a. OLYMPUS NIGHT: violet / gold / mint, no cyan, brown or olive", all(c in CSS for c in ("#9d59ee", "#4baff1", "#77db89", "#000"))
           and not re.search(r"#0ff\b|#00ffff|cyan|#8b4513|olive|#a52a2a", CSS + JS, re.I))
     check("a. reduced motion handled (CSS + JS)", "prefers-reduced-motion" in CSS and "REDUCE" in JS)
     check("a. the notes say they stay on this phone", "Saved on this phone only" in JS)

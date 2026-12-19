@@ -48,7 +48,7 @@ def static():
         check(f"a. {f}: no cyan / brown", not re.search(r"#0ff\b|#00ffff|cyan|#8b4513|olive|brown", src, re.I))
     css = open(os.path.join(NQ, "market.css"), encoding="utf-8").read()
     check("a. market.css: NQ Summit (#0f1012, gold, mint; no violet), reduced motion, 44 px rows",
-          all(c in css for c in ("#0f1012", "#f1c14b", "#77db89")) and not any(v in css.lower() for v in ("#9d59ee", "#3e255e", "#4d2e76", "#16131e")) and "prefers-reduced-motion" in css and "min-height:44px" in css)
+          all(c in css for c in ("#0f1012", "#4baff1", "#77db89")) and not any(v in css.lower() for v in ("#9d59ee", "#3e255e", "#4d2e76", "#16131e")) and "prefers-reduced-motion" in css and "min-height:44px" in css)
     h = open(os.path.join(NQ, "market.html"), encoding="utf-8").read()
     check("a. market.html: core before page script, nqnav dock, the four sections, paper line",
           h.index("marketcore.js") < h.index("market.js?v=") and "nqnav.js" in h and all(s in h for s in ("What to expect today", "The hubs", "Levels around price", "How sure is it?", "nothing here trades")))

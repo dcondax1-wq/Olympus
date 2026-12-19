@@ -13,14 +13,14 @@
 // doorway that needs you, so nothing here reaches the bloom threshold (0.9). iPhone Safari 16: plain ES2020, no optional chaining.
 
 export const DISTRICTS = [
-  { id: 'market', name: 'Market', tint: '#d9b25a' },
+  { id: 'market', name: 'Market', tint: '#5aa6d9' },
   { id: 'research', name: 'Research', tint: '#7fa3b8' },
   { id: 'money', name: 'Money', tint: '#a3ad6a' },
   { id: 'command', name: 'Command', tint: '#c98a6a' },
-  { id: 'life', name: 'Life', tint: '#e0b060' },
+  { id: 'life', name: 'Life', tint: '#60ade0' },
 ];
 export const NEED_GAIN = { '': 1, warn: 2.1, bad: 2.6 };          // how much stronger a doorway's light is when its district needs you
-export const NEED_TINT = { warn: '#ffcf7a', bad: '#f08a60' };
+export const NEED_TINT = { warn: '#ffb87a', bad: '#f08a60' };
 
 export function attach(ext, home) {
   const T = ext.T, M = ext.M, scene = ext.scene, root = ext.root;
@@ -37,10 +37,10 @@ export function attach(ext, home) {
   const moving = () => root.dataset.fx !== 'off' && !matchMedia('(prefers-reduced-motion: reduce)').matches;
   // the hero is never lost in the haze or the night: plain marble and gold with no fog and a warm light of their own (lamplit, always readable,
   // far under the bloom threshold); the scene's sun still shades them by day
-  const marble = new T.MeshStandardMaterial({ color: '#d8ccb4', roughness: 0.62, metalness: 0, emissive: '#8f7b5c', emissiveIntensity: 0.62, fog: false });
-  const gold = new T.MeshStandardMaterial({ color: '#c8a24a', roughness: 0.4, metalness: 0.5, emissive: '#7a5a20', emissiveIntensity: 0.7, fog: false });
+  const marble = new T.MeshStandardMaterial({ color: '#b4cad8', roughness: 0.62, metalness: 0, emissive: '#8f7b5c', emissiveIntensity: 0.62, fog: false });
+  const gold = new T.MeshStandardMaterial({ color: '#4a96c8', roughness: 0.4, metalness: 0.5, emissive: '#20567a', emissiveIntensity: 0.7, fog: false });
   const group = new T.Group(); group.name = 'courtyard'; scene.add(group); out.group = group;
-  const at = new T.Object3D(), warm = new T.Color('#ffd9a0'), tmp = new T.Color();
+  const at = new T.Object3D(), warm = new T.Color('#a0d9ff'), tmp = new T.Color();
   let draws = 0;
   const inst = (geo, mat, n, order) => { const m = new T.InstancedMesh(geo, mat, n); m.frustumCulled = false; if (order != null) m.renderOrder = order; group.add(m); draws++; return m; };
 
@@ -86,7 +86,7 @@ export function attach(ext, home) {
   let k = 0;
   for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
     at.position.set((c - (COLS - 1) / 2) * 2.92, FLOOR_Y + 0.04, Z + 2.6 - r * 2.92); at.updateMatrix(); slabs.setMatrixAt(k, at.matrix);
-    tmp.set('#e8dec9').multiplyScalar(0.82 + 0.18 * (((c * 7 + r * 13) % 5) / 4)); slabs.setColorAt(k, tmp); k++;
+    tmp.set('#c9dce8').multiplyScalar(0.82 + 0.18 * (((c * 7 + r * 13) % 5) / 4)); slabs.setColorAt(k, tmp); k++;
   }
   slabs.instanceColor.needsUpdate = true;
   const cols = inst(new T.CylinderGeometry(0.5, 0.58, 8.4, 20, 1), marble, 4), caps = inst(new T.BoxGeometry(1.5, 0.36, 1.5), gold, 4);
@@ -138,11 +138,11 @@ export function attach(ext, home) {
   // The same draws (materials and geometry are swapped in place); a failed load keeps the plain marble.
   import('../olympus/env-kit.js').then((K) => {
     const kit = K.envKit({ rc: ext.rc, renderer: ext.rc && ext.rc.renderer, scene, tier: root.dataset.fx === 'ultra' ? 'ultra' : 'high' });
-    const em = kit.mat('marble', { color: '#d8ccb4', emissive: '#8f7b5c', emissiveIntensity: 0.55, fog: false, scale: 0.55 });
-    const pave = kit.mat('paving', { color: '#e8dec9', emissive: '#6f604a', emissiveIntensity: 0.45, fog: false, scale: 0.45 });
+    const em = kit.mat('marble', { color: '#b4cad8', emissive: '#8f7b5c', emissiveIntensity: 0.55, fog: false, scale: 0.55 });
+    const pave = kit.mat('paving', { color: '#c9dce8', emissive: '#6f604a', emissiveIntensity: 0.45, fog: false, scale: 0.45 });
     jambs.material = em; lintels.material = em; slabs.material = pave;
     const fl = K.shaftGeo({ h: 8.4, r: 0.56, taper: 0.86, flutes: 20 }); fl.translate(0, -4.2, 0);
-    const oldG = cols.geometry; cols.geometry = fl; oldG.dispose(); cols.material = kit.mat('marble:uv', { color: '#e2d7c2', emissive: '#8f7b5c', emissiveIntensity: 0.55, fog: false });
+    const oldG = cols.geometry; cols.geometry = fl; oldG.dispose(); cols.material = kit.mat('marble:uv', { color: '#c2d5e2', emissive: '#8f7b5c', emissiveIntensity: 0.55, fog: false });
     out.kit = kit;
   }).catch(() => { /* the plain marble stays */ });
   out.draws = draws;

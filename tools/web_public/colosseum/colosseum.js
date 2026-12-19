@@ -28,49 +28,49 @@ function drawFigure(g, colour) {
   // a friendly toy-like champion: a big round head with a simple face, a bronze cap with a crest, a short rounded body in the family colour
   sv('ellipse', { cx: 0, cy: 1, rx: 12, ry: 3, fill: '#3a2a18', opacity: 0.3 }, g);
   sv('line', { x1: -11, y1: -4, x2: -11, y2: -52, stroke: '#7b5a3a', 'stroke-width': 1.5, 'stroke-linecap': 'round' }, g);
-  sv('path', { d: 'M -13 -51 L -11 -58 L -9 -51 Z', fill: '#c8a24a' }, g);
+  sv('path', { d: 'M -13 -51 L -11 -58 L -9 -51 Z', fill: '#4a96c8' }, g);
   sv('rect', { x: -5.5, y: -9, width: 4.5, height: 9, rx: 2, fill: '#e6b58c', class: 'skin' }, g); sv('rect', { x: 1, y: -9, width: 4.5, height: 9, rx: 2, fill: '#e6b58c', class: 'skin' }, g);
   sv('rect', { x: -8.5, y: -25, width: 17, height: 18, rx: 8, fill: colour, class: 'tint' }, g);
-  sv('rect', { x: -8.5, y: -15, width: 17, height: 2.2, fill: '#c8a24a' }, g);
+  sv('rect', { x: -8.5, y: -15, width: 17, height: 2.2, fill: '#4a96c8' }, g);
   sv('circle', { cx: -10.5, cy: -15, r: 2.6, fill: '#e6b58c', class: 'skin' }, g);
   sv('circle', { cx: 0, cy: -35, r: 10.5, fill: '#e6b58c', class: 'skin' }, g);
   sv('ellipse', { cx: 1.5, cy: -34.5, rx: 1.1, ry: 1.8, fill: '#2b2118' }, g); sv('ellipse', { cx: 6.5, cy: -34.5, rx: 1.1, ry: 1.8, fill: '#2b2118' }, g);
   sv('path', { d: 'M 2 -30.5 Q 4.5 -28.5 7 -30.5', fill: 'none', stroke: '#2b2118', 'stroke-width': 0.9, 'stroke-linecap': 'round' }, g);
   sv('path', { d: 'M -10.8 -37 A 10.8 10.8 0 0 1 10.8 -37 Z', fill: '#9c6b3c' }, g);
-  sv('rect', { x: -10.8, y: -38, width: 21.6, height: 1.6, fill: '#c8a24a' }, g);
+  sv('rect', { x: -10.8, y: -38, width: 21.6, height: 1.6, fill: '#4a96c8' }, g);
   sv('path', { d: 'M -9 -45 Q 0 -57 9 -45 L 7 -43.6 Q 0 -51 -7 -43.6 Z', fill: colour, class: 'tint' }, g);
-  sv('circle', { cx: 10, cy: -17, r: 8.5, fill: '#9c6b3c', stroke: '#c8a24a', 'stroke-width': 1.4 }, g);
+  sv('circle', { cx: 10, cy: -17, r: 8.5, fill: '#9c6b3c', stroke: '#4a96c8', 'stroke-width': 1.4 }, g);
   sv('circle', { cx: 10, cy: -17, r: 5, fill: 'none', stroke: colour, 'stroke-width': 2, class: 'ring' }, g);
-  sv('circle', { cx: 10, cy: -17, r: 1.7, fill: '#c8a24a' }, g);
+  sv('circle', { cx: 10, cy: -17, r: 1.7, fill: '#4a96c8' }, g);
 }
 function drawWreath(g) {
-  for (const s of [-1, 1]) for (let i = 0; i < 5; i++) { const a = (-0.35 - i * 0.5) * s, x = Math.sin(a) * 9 * 1, y = -Math.cos(a) * 9; sv('ellipse', { cx: x, cy: y, rx: 3.2, ry: 1.5, fill: i % 2 ? '#7f8a52' : '#c8a24a', transform: `rotate(${(a * 180) / Math.PI + s * 55} ${x} ${y})` }, g); }
+  for (const s of [-1, 1]) for (let i = 0; i < 5; i++) { const a = (-0.35 - i * 0.5) * s, x = Math.sin(a) * 9 * 1, y = -Math.cos(a) * 9; sv('ellipse', { cx: x, cy: y, rx: 3.2, ry: 1.5, fill: i % 2 ? '#7f8a52' : '#4a96c8', transform: `rotate(${(a * 180) / Math.PI + s * 55} ${x} ${y})` }, g); }
 }
 function createFlat(svg) {
   clear(svg);
   const defs = sv('defs', {}, svg), lg = sv('linearGradient', { id: 'cSky', x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
-  sv('stop', { offset: '0', 'stop-color': '#54506e' }, lg); sv('stop', { offset: '0.55', 'stop-color': '#c98a6a' }, lg); sv('stop', { offset: '1', 'stop-color': '#f0c383' }, lg);
+  sv('stop', { offset: '0', 'stop-color': '#54506e' }, lg); sv('stop', { offset: '0.55', 'stop-color': '#c98a6a' }, lg); sv('stop', { offset: '1', 'stop-color': '#83c4f0' }, lg);
   sv('rect', { x: 0, y: 0, width: 320, height: 240, fill: 'url(#cSky)' }, svg);
-  sv('circle', { cx: 70, cy: 40, r: 15, fill: '#ffe2b0' }, svg);
+  sv('circle', { cx: 70, cy: 40, r: 15, fill: '#b0dfff' }, svg);
   const flags = [];
   for (let i = 0; i < 17; i++) {                         // the top arcade, its banners
     const x = 8 + i * 19;
-    sv('rect', { x: x - 2, y: 58, width: 4, height: 26, fill: '#d6ccb8' }, svg);
-    if (i < 16) sv('path', { d: `M ${x + 2} 70 A 7.5 7.5 0 0 1 ${x + 17} 70`, fill: 'none', stroke: '#d6ccb8', 'stroke-width': 3 }, svg);
-    if (i % 2 === 1) { sv('line', { x1: x, y1: 54, x2: x, y2: 36, stroke: '#9c6b3c', 'stroke-width': 1 }, svg); flags.push([sv('path', { d: `M ${x} 37 L ${x + 9} 39 L ${x + 8} 50 L ${x} 48 Z`, fill: '#c8a24a' }, svg), x]); }
+    sv('rect', { x: x - 2, y: 58, width: 4, height: 26, fill: '#b8cad6' }, svg);
+    if (i < 16) sv('path', { d: `M ${x + 2} 70 A 7.5 7.5 0 0 1 ${x + 17} 70`, fill: 'none', stroke: '#b8cad6', 'stroke-width': 3 }, svg);
+    if (i % 2 === 1) { sv('line', { x1: x, y1: 54, x2: x, y2: 36, stroke: '#9c6b3c', 'stroke-width': 1 }, svg); flags.push([sv('path', { d: `M ${x} 37 L ${x + 9} 39 L ${x + 8} 50 L ${x} 48 Z`, fill: '#4a96c8' }, svg), x]); }
   }
-  sv('rect', { x: 0, y: 53, width: 320, height: 6, fill: '#e4dccb' }, svg);
-  const cloth = ['#e9e3d5', '#c96a4a', '#7f8a52', '#9c6b3c', '#c8a24a', '#e6d7b2'];
+  sv('rect', { x: 0, y: 53, width: 320, height: 6, fill: '#cbdae4' }, svg);
+  const cloth = ['#d5e1e9', '#c96a4a', '#7f8a52', '#9c6b3c', '#4a96c8', '#b2d1e6'];
   for (let k = 0; k < 6; k++) {                           // six tiers and their spectators
     const rx = 196 - k * 15, ry = 96 - k * 10, cy = 180;
-    sv('ellipse', { cx: 160, cy, rx, ry, fill: k % 2 ? '#d6ccb8' : '#e4dccb', stroke: '#b4ab98', 'stroke-width': 0.6 }, svg);
+    sv('ellipse', { cx: 160, cy, rx, ry, fill: k % 2 ? '#b8cad6' : '#cbdae4', stroke: '#b4ab98', 'stroke-width': 0.6 }, svg);
     const n = 30 - k * 3;
     for (let i = 0; i < n; i++) { const a = Math.PI * (1.04 + (0.92 * (i + 0.5)) / n), x = 160 + Math.cos(a) * (rx - 7), y = cy + Math.sin(a) * (ry - 6); if (y < 236 && x > 2 && x < 318) sv('circle', { cx: x.toFixed(1), cy: y.toFixed(1), r: 2.1, fill: cloth[(i * 7 + k * 3) % cloth.length] }, svg); }
   }
-  sv('ellipse', { cx: 160, cy: 182, rx: 108, ry: 40, fill: '#d9b36a', stroke: '#d6ccb8', 'stroke-width': 5 }, svg);
-  sv('ellipse', { cx: 160, cy: 182, rx: 64, ry: 23, fill: 'none', stroke: '#c39a55', 'stroke-width': 1.2 }, svg);
-  const dust = sv('g', { class: 'dust' }, svg); for (const [x, y, r] of [[-8, -6, 5], [7, -9, 6], [0, -16, 5], [-13, -15, 3.5], [13, -17, 4]]) sv('circle', { cx: 160 + x, cy: 186 + y, r, fill: '#c39a55' }, dust);
-  const mk = (cls, x, flip) => { const outer = sv('g', { class: cls }, svg), inner = sv('g', { transform: `translate(${x} 190) scale(${flip ? -1.25 : 1.25} 1.25)` }, outer); drawFigure(inner, '#c8a24a'); return { outer, inner }; };
+  sv('ellipse', { cx: 160, cy: 182, rx: 108, ry: 40, fill: '#6aadd9', stroke: '#b8cad6', 'stroke-width': 5 }, svg);
+  sv('ellipse', { cx: 160, cy: 182, rx: 64, ry: 23, fill: 'none', stroke: '#5597c3', 'stroke-width': 1.2 }, svg);
+  const dust = sv('g', { class: 'dust' }, svg); for (const [x, y, r] of [[-8, -6, 5], [7, -9, 6], [0, -16, 5], [-13, -15, 3.5], [13, -17, 4]]) sv('circle', { cx: 160 + x, cy: 186 + y, r, fill: '#5597c3' }, dust);
+  const mk = (cls, x, flip) => { const outer = sv('g', { class: cls }, svg), inner = sv('g', { transform: `translate(${x} 190) scale(${flip ? -1.25 : 1.25} 1.25)` }, outer); drawFigure(inner, '#4a96c8'); return { outer, inner }; };
   const A = mk('champ-a', 116, false), B = mk('champ-b', 204, true);
   const wr = (cls, x) => { const g = sv('g', { class: 'wreath ' + cls, transform: `translate(${x} 104)` }, svg); drawWreath(g); return g; };
   wr('a', 116); wr('b', 204);
@@ -79,10 +79,10 @@ function createFlat(svg) {
   const at = (ms, fn) => timers.push(setTimeout(fn, ms));
   const move = (ax, bx, ay, by) => { A.outer.style.transform = `translate(${ax}px, ${ay || 0}px)`; B.outer.style.transform = `translate(${-bx}px, ${by || 0}px)`; };
   const tint = (F, c, id) => { for (const e of F.inner.querySelectorAll('.tint')) e.setAttribute('fill', c); for (const e of F.inner.querySelectorAll('.ring')) e.setAttribute('stroke', c); const sk = SKINS[seedOf(id) % SKINS.length]; for (const e of F.inner.querySelectorAll('.skin')) e.setAttribute('fill', sk); };
-  const cols = ['#c8a24a', '#c8a24a'];
+  const cols = ['#4a96c8', '#4a96c8'];
   return {
     ok: true, quality: () => 'flat', colours: () => cols.slice(),
-    setFighters(a, b) { if (a && a.crest) { cols[0] = a.crest; tint(A, a.crest, a.id); } if (b && b.crest) { cols[1] = b.crest; tint(B, b.crest, b.id); } flags.forEach(([el, x]) => el.setAttribute('fill', x < 150 ? cols[0] : x > 170 ? cols[1] : '#c8a24a')); },
+    setFighters(a, b) { if (a && a.crest) { cols[0] = a.crest; tint(A, a.crest, a.id); } if (b && b.crest) { cols[1] = b.crest; tint(B, b.crest, b.id); } flags.forEach(([el, x]) => el.setAttribute('fill', x < 150 ? cols[0] : x > 170 ? cols[1] : '#4a96c8')); },
     clash(w, done) {
       stop(); svg.classList.remove('hit', 'crown-a', 'crown-b'); move(0, 0);
       if (reduced()) { if (done) done(); return; }
@@ -214,12 +214,12 @@ const SKINS = ['#f1c9a5', '#e6b58c', '#d39c6e', '#b97f52', '#96643f'];
 function seedOf(s) { let x = 7; const str = String(s || ''); for (let i = 0; i < str.length; i++) x = (x * 31 + str.charCodeAt(i)) % 100003; return x; }
 function drawFace(svg, f) {
   clear(svg); const skin = SKINS[seedOf(f.id) % SKINS.length], col = C.crest(f.family);
-  sv('circle', { cx: 24, cy: 24, r: 23, fill: '#2a2217', stroke: '#3a3228' }, svg);
+  sv('circle', { cx: 24, cy: 24, r: 23, fill: '#17222a', stroke: '#3a3228' }, svg);
   sv('path', { d: 'M 8 47 Q 8 35 24 35 Q 40 35 40 47 Z', fill: col }, svg);
   sv('circle', { cx: 24, cy: 23, r: 12, fill: skin }, svg);
   sv('ellipse', { cx: 19.5, cy: 23.5, rx: 1.3, ry: 2.1, fill: '#2b2118' }, svg); sv('ellipse', { cx: 28.5, cy: 23.5, rx: 1.3, ry: 2.1, fill: '#2b2118' }, svg);
   sv('path', { d: 'M 20.5 28.5 Q 24 31 27.5 28.5', fill: 'none', stroke: '#2b2118', 'stroke-width': 1.1, 'stroke-linecap': 'round' }, svg);
-  sv('path', { d: 'M 11.6 21 A 12.4 12.4 0 0 1 36.4 21 Z', fill: '#9c6b3c' }, svg); sv('rect', { x: 11.6, y: 20, width: 24.8, height: 1.8, fill: '#c8a24a' }, svg);
+  sv('path', { d: 'M 11.6 21 A 12.4 12.4 0 0 1 36.4 21 Z', fill: '#9c6b3c' }, svg); sv('rect', { x: 11.6, y: 20, width: 24.8, height: 1.8, fill: '#4a96c8' }, svg);
   sv('path', { d: 'M 14 12 Q 24 -1 34 12 L 32 13.6 Q 24 5 16 13.6 Z', fill: col }, svg);
 }
 function openPerson(k) {
@@ -303,7 +303,7 @@ function drawLaurel(svg) {
   clear(svg);
   for (const s of [-1, 1]) {
     sv('path', { d: `M 60 88 Q ${60 + s * 46} 70 ${60 + s * 30} 14`, fill: 'none', stroke: '#9c6b3c', 'stroke-width': 2, 'stroke-linecap': 'round' }, svg);
-    for (let i = 0; i < 7; i++) { const t = (i + 0.6) / 7.4, x = 60 + s * (4 + 40 * Math.sin(t * Math.PI * 0.86)), y = 86 - t * 70, rot = s * (58 - t * 70); sv('ellipse', { cx: x.toFixed(1), cy: y.toFixed(1), rx: 10, ry: 4, fill: i % 2 ? '#c8a24a' : '#7f8a52', transform: `rotate(${rot.toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})` }, svg); }
+    for (let i = 0; i < 7; i++) { const t = (i + 0.6) / 7.4, x = 60 + s * (4 + 40 * Math.sin(t * Math.PI * 0.86)), y = 86 - t * 70, rot = s * (58 - t * 70); sv('ellipse', { cx: x.toFixed(1), cy: y.toFixed(1), rx: 10, ry: 4, fill: i % 2 ? '#4a96c8' : '#7f8a52', transform: `rotate(${rot.toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})` }, svg); }
   }
   sv('circle', { cx: 60, cy: 89, r: 3.5, fill: '#c96a4a' }, svg);
 }
@@ -365,9 +365,9 @@ function renderLeague() {
 }
 function drawBust(svg, colour) {
   sv('rect', { x: 20, y: 80, width: 44, height: 12, rx: 2, fill: '#b4ab98' }, svg); sv('rect', { x: 24, y: 74, width: 36, height: 7, fill: colour }, svg);
-  sv('path', { d: 'M 22 74 Q 22 52 42 52 Q 62 52 62 74 Z', fill: '#e4dccb' }, svg); sv('rect', { x: 37, y: 40, width: 10, height: 14, fill: '#d6ccb8' }, svg);
-  sv('ellipse', { cx: 42, cy: 30, rx: 11.5, ry: 14, fill: '#e9e3d5' }, svg); sv('path', { d: 'M 30.5 27 Q 42 8 53.5 27 Q 42 19 30.5 27 Z', fill: '#b4ab98' }, svg);
-  sv('path', { d: 'M 30 25 Q 42 17 54 25', fill: 'none', stroke: '#c8a24a', 'stroke-width': 2.2, 'stroke-linecap': 'round' }, svg);
+  sv('path', { d: 'M 22 74 Q 22 52 42 52 Q 62 52 62 74 Z', fill: '#cbdae4' }, svg); sv('rect', { x: 37, y: 40, width: 10, height: 14, fill: '#b8cad6' }, svg);
+  sv('ellipse', { cx: 42, cy: 30, rx: 11.5, ry: 14, fill: '#d5e1e9' }, svg); sv('path', { d: 'M 30.5 27 Q 42 8 53.5 27 Q 42 19 30.5 27 Z', fill: '#b4ab98' }, svg);
+  sv('path', { d: 'M 30 25 Q 42 17 54 25', fill: 'none', stroke: '#4a96c8', 'stroke-width': 2.2, 'stroke-linecap': 'round' }, svg);
 }
 function renderHall() {
   const list = C.hall(S.v.runs, 12), ul = $('hall'); clear(ul);

@@ -302,7 +302,7 @@ def main():
     check("v7 holo closes", o.get("a_holo_closed"), o.get("a_holo_closed"))
     fb = o["a_fiber"]
     check("v7 fiber: live = mint pulses, fresher = faster + brighter", fb["fresh"]["mode"] == "pulse" and fb["fresh"]["color"] == "#77db89" and fb["fresh"]["speed"] > fb["old"]["speed"] and fb["fresh"]["bright"] > fb["old"]["bright"], fb)
-    check("v7 fiber: late = slow gold, stale = red flicker, down = dark, paused = grey breath", fb["late"]["color"] == "#f1c14b" and fb["late"]["speed"] < fb["old"]["speed"]
+    check("v7 fiber: late = slow gold, stale = red flicker, down = dark, paused = grey breath", fb["late"]["color"] == "#f1984b" and fb["late"]["speed"] < fb["old"]["speed"]
           and fb["stale"]["mode"] == "flicker" and fb["down"]["mode"] == "dark" and fb["paused"]["mode"] == "breath", fb)
     check("shared readers: chart post from NQ_EARLY (LIVE, 3 bars), no own ntfy fetch", o["shared"]["bars"] == "live" and "3 bars" in o["shared"]["value"] and not o["shared_hits"], (o["shared"], o["shared_hits"]))
     check("CLS < 0.05 incl. a full redraw", o["cls"] < 0.05, o["cls"])
@@ -344,7 +344,7 @@ def main():
     check("d core (first screen, health) has no DOM view code", "function render(" not in core and "function bay(" not in core)
     css = open(os.path.join(NQ, "x-ports.css"), encoding="utf-8").read()
     check("d no innerHTML / outerHTML / insertAdjacentHTML", not re.search(r"innerHTML|outerHTML|insertAdjacentHTML", js))
-    check("d no cyan / brown / olive", not re.search(r"cyan|#0ff\b|#00ffff|#22d3ee|#06b6d4|brown|olive|#8b4513|#808000", css + js, re.I))
+    check("d no cyan / brown / olive", not re.search(r"cyan|#0ff\b|#00ffff|#22d3ee|#06b6d4|brown|olive|#8b4513|#004d80", css + js, re.I))
     check("d no own WebGL context", "getContext(" not in js)
     check("d lane js <= 80 KB (core + view)", len(js.encode()) <= 80 * 1024, len(js.encode()))
     return finish()

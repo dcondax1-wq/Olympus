@@ -13,7 +13,7 @@ function h(tag, cls, text) { const e = document.createElement(tag); if (cls) e.c
 function sv(tag, attrs, text) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = String(text); return e; }
 const clear = (el) => { while (el.firstChild) el.removeChild(el.firstChild); };
 const sign = (v) => (v > 0 ? 'pos' : v < 0 ? 'neg' : '');
-const COL = { ok: '#7f8a52', warn: '#e0b060', bad: '#c96a4a', off: '#5b5144' };
+const COL = { ok: '#7f8a52', warn: '#e29c5e', bad: '#c96a4a', off: '#5b5144' };
 const S = { fixture: null, home: null, rules: null, roadmap: null, accounts: [], demo: false, forced: false, sel: 'zlarior', mult: 1, ready: false, today: '' };
 
 async function getJSON(url, ms) {
@@ -28,8 +28,8 @@ function dialSvg(a, small) {
   if (!small) svg.setAttribute('aria-label', a.room != null ? C.drawdownLine(a.room, a.mll) : 'Drawdown not reported');
   svg.appendChild(sv('path', { d: d.track, fill: 'none', stroke: '#2b251d', 'stroke-width': 16, 'stroke-linecap': 'round' }));
   if (d.arc && hl.f != null) svg.appendChild(sv('path', { d: d.arc, fill: 'none', stroke: COL[d.level], 'stroke-width': 16, 'stroke-linecap': 'round' }));
-  svg.appendChild(sv('text', { x: 100, y: small ? 84 : 82, 'text-anchor': 'middle', fill: '#f3ece0', 'font-size': small ? 30 : 34, 'font-weight': 700, 'font-family': 'var(--ag-num)' }, a.room != null ? C.money(a.room) : 'n/a'));
-  svg.appendChild(sv('text', { x: 100, y: small ? 104 : 106, 'text-anchor': 'middle', fill: '#cfc4b2', 'font-size': 13 }, a.room != null ? `of ${C.money(a.mll)} left` : 'not reported'));
+  svg.appendChild(sv('text', { x: 100, y: small ? 84 : 82, 'text-anchor': 'middle', fill: '#e0ebf3', 'font-size': small ? 30 : 34, 'font-weight': 700, 'font-family': 'var(--ag-num)' }, a.room != null ? C.money(a.room) : 'n/a'));
+  svg.appendChild(sv('text', { x: 100, y: small ? 104 : 106, 'text-anchor': 'middle', fill: '#b2c3cf', 'font-size': 13 }, a.room != null ? `of ${C.money(a.mll)} left` : 'not reported'));
   return svg;
 }
 

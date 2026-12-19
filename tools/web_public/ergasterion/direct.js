@@ -14,7 +14,7 @@ import { STATIONS, CAMP_SPOTS, CAMP, DOORS, BOUNDS, START } from './ergasterionc
 import { CART } from './life.js';
 
 const Y0 = 0.24, AV = 1.2;
-const DOT = { working: '#8fa05a', idle: '#4b7a99', stale: '#e0b060', failed: '#c96a4a', sample: '#b8ad98', quiet: '#4b7a99', done: '#c8a24a', job: '#b8ad98' };                         // the station platform height; your character's scale (about 1.2 m tall)
+const DOT = { working: '#8fa05a', idle: '#4b7a99', stale: '#e29c5e', failed: '#c96a4a', sample: '#b8ad98', quiet: '#4b7a99', done: '#dc8336', job: '#b8ad98' };                         // the station platform height; your character's scale (about 1.2 m tall)
 // ------------------------------------------------------------------------------------------------ the colliders (what the camera and you may not go through)
 export function worldOf() {
   const walls = [], boxes = [], circles = [], WH = 3.4, IH = 3.0, D0 = START.x - 1.25, D1 = START.x + 1.25;

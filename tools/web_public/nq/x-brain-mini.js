@@ -9,9 +9,9 @@
   if (NQX.brainMini) return;
   var CSS = '.xbm{position:relative;height:120px;min-width:140px;border-radius:16px;overflow:hidden;background:radial-gradient(90% 80% at 50% 40%,rgba(157,89,238,.22),rgba(0,0,0,0) 70%)}' +
     '.xbm canvas{position:absolute;left:0;top:2px;display:block}.xbm-f{position:absolute;left:6px;right:6px;bottom:5px;display:flex;align-items:center;justify-content:space-between;gap:6px}' +
-    '.xbm-w{font:700 12px/1.2 var(--x-font,system-ui,sans-serif);color:var(--x-text,#f2eefb);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.xbm-w.v{color:var(--x-violet,#9d59ee)}.xbm-w.g{color:var(--x-gold,#f1c14b)}' +
+    '.xbm-w{font:700 12px/1.2 var(--x-font,system-ui,sans-serif);color:var(--x-text,#f2eefb);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.xbm-w.v{color:var(--x-violet,#9d59ee)}.xbm-w.g{color:var(--x-gold,#4baff1)}' +
     '.xbm-a{font:600 12px/1 ui-monospace,Menlo,monospace;padding:3px 6px;border-radius:999px;border:1px solid var(--x-line-2,#4d2e76);color:var(--x-muted,#a99cc0);white-space:nowrap}' +
-    '.xbm-a.d{color:#000;background:var(--x-gold,#f1c14b);border-color:var(--x-gold,#f1c14b)}.xbm-a.s{color:var(--x-dn,#ff6b81);border-color:var(--x-dn-line,#ff4d6a)}' +
+    '.xbm-a.d{color:#000;background:var(--x-gold,#4baff1);border-color:var(--x-gold,#4baff1)}.xbm-a.s{color:var(--x-dn,#ff6b81);border-color:var(--x-dn-line,#ff4d6a)}' +
     '@media (prefers-reduced-motion:no-preference){.xbm .on{animation:xbm-p 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}}@keyframes xbm-p{50%{transform:scale(1.4);opacity:.7}}';
   // the neurons' spots, in the 200x96 tile (left lobe = LIT, right = ATLAS); the same names as x-brain.js REGIONS
   var SPOT = { armed: [0.30, 0.16], sweep: [0.62, 0.22], cisd: [0.84, 0.42], entry: [0.55, 0.46], be: [0.26, 0.44], target: [0.70, 0.70], stop: [0.40, 0.74], done: [0.16, 0.70], news: [0.88, 0.72] };

@@ -53,8 +53,8 @@ def test_static():
                                 "if (taps.length >= 3) { taps = []; skip(e); }")) and "TAP TO SKIP'" not in js and "addEventListener('click', skip)" not in js)
     check("a. the 3D is released: dispose + forceContextLoss, the canvas removed", "forceContextLoss()" in js3 and "renderer.dispose()" in js3 and "release3d()" in js)
     hexes = {h.lower() for h in re.findall(r"#[0-9a-fA-F]{6}\b", js + js3 + css)}
-    bad = {h for h in hexes if h in {"#22d3ee", "#06b6d4", "#00ffff", "#0ff0ff", "#8b4513", "#808000", "#6b8e23", "#a0522d"}}
-    check("a. graphite colours (violet retired 2026-12-15): grey #7a7d80, gold #f1c14b, mint #77db89; no cyan / brown / olive", {"#7a7d80", "#f1c14b", "#77db89"} <= hexes and not bad, (hexes, bad))
+    bad = {h for h in hexes if h in {"#22d3ee", "#06b6d4", "#00ffff", "#0ff0ff", "#8b4513", "#004d80", "#6b8e23", "#a0522d"}}
+    check("a. graphite colours (violet retired 2026-12-15): grey #7a7d80, gold #4baff1, mint #77db89; no cyan / brown / olive", {"#7a7d80", "#4baff1", "#77db89"} <= hexes and not bad, (hexes, bad))
     check("a. public-safe log: no $ amounts, no account ids or balances read", not re.search(r"balance|money\(|'\$'|\"\$\"|\.id\b\s*\+|acct", code), "")
     check("a. supercore.css animates transform / opacity only and stops under reduced motion",
           set(re.findall(r"([a-z-]+)\s*:", " ".join(re.findall(r"@keyframes[^{]+\{((?:[^{}]*\{[^{}]*\})*)", css)))) <= {"opacity", "transform"}

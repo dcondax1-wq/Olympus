@@ -28,24 +28,24 @@ export const assetUrl = (rel) => ROOT + rel;
 
 /** the surfaces: mean colour (sRGB) and roughness of each scan (tex.json), so a scene looks right before the files arrive */
 export const TEX = Object.freeze({
-  marble: { color: '#d8cfbf', rough: 0.506, scale: 0.45, src: 'marble_01' },
+  marble: { color: '#bfced8', rough: 0.506, scale: 0.45, src: 'marble_01' },
   mosaic: { color: '#816d5e', rough: 0.727, scale: 0.5, src: 'marble_mosaic_tiles' },
-  plaster: { color: '#d8cdbb', rough: 0.919, scale: 0.4, src: 'painted_plaster_wall' },
+  plaster: { color: '#bbccd8', rough: 0.919, scale: 0.4, src: 'painted_plaster_wall' },
   roof: { color: '#a65a32', rough: 0.915, scale: 0.6, src: 'clay_roof_tiles_02' },
   terracotta: { color: '#8a4a32', rough: 0.751, scale: 0.5, src: 'terracotta_floor_tiles' },
   cobble: { color: '#8f826e', rough: 0.731, scale: 0.5, src: 'cobblestone_floor_01' },
   paving: { color: '#a59886', rough: 0.785, scale: 0.35, src: 'seaworn_stone_tiles' },
-  ashlar: { color: '#c4b59e', rough: 0.529, scale: 0.4, src: 'white_sandstone_blocks_02' },
-  sand: { color: '#cdb487', rough: 0.988, scale: 0.35, src: 'sand_01' },
+  ashlar: { color: '#9eb5c4', rough: 0.529, scale: 0.4, src: 'white_sandstone_blocks_02' },
+  sand: { color: '#87b1cd', rough: 0.988, scale: 0.35, src: 'sand_01' },
   ground: { color: '#8a7d68', rough: 0.825, scale: 0.3, src: 'rock_ground' },
   wood: { color: '#8a5f3e', rough: 0.442, scale: 0.8, src: 'oak_wood_planks' },
-  cloth: { color: '#b8a98f', rough: 0.659, scale: 1.6, src: 'rough_linen' },
-  grass: { color: '#6b6a3a', rough: 0.943, scale: 0.3, src: 'sparse_grass' },
+  cloth: { color: '#8fa8b8', rough: 0.659, scale: 1.6, src: 'rough_linen' },
+  grass: { color: '#3a576b', rough: 0.943, scale: 0.3, src: 'sparse_grass' },
 });
 export const TEX_NAMES = Object.freeze(Object.keys(TEX));
 /** materials with no scan: metal and paint made from numbers (the env light makes them read) */
 export const PLAIN = Object.freeze({
-  bronze: { color: '#9c6b3c', rough: 0.36, metal: 0.9 }, gold: { color: '#c8a24a', rough: 0.3, metal: 1 }, iron: { color: '#4a4440', rough: 0.5, metal: 0.85 },
+  bronze: { color: '#9c6b3c', rough: 0.36, metal: 0.9 }, gold: { color: '#4a96c8', rough: 0.3, metal: 1 }, iron: { color: '#4a4440', rough: 0.5, metal: 0.85 },
   ink: { color: '#2a2018', rough: 0.8, metal: 0 }, paint: { color: '#ffffff', rough: 0.75, metal: 0 },
 });
 export const HDRI = Object.freeze({
@@ -382,7 +382,7 @@ function makeBuilder(kit) {
       const at = (lx, lz) => [o.x + lx * c + lz * s, o.z - lx * s + lz * c];
       for (const lx of [-w / 2 + 0.1, w / 2 - 0.1]) for (const lz of [-d / 2 + 0.08, d / 2 - 0.08]) { const p = at(lx, lz); B.lathe('wood:uv', [[0.03, 0], [0.045, L * 0.12], [0.026, L * 0.3], [0.05, L * 0.55], [0.028, L * 0.78], [0.042, L], [0.0001, L]], p[0], 0, p[1], 1, seg, o.wood); }
       let p = at(0, 0); B.add('wood:uv', boxGeo(w, 0.1, d), mat4(p[0], hgt - 0.05, p[1], ry), o.wood);
-      B.add('cloth:uv', cushionGeo(w - 0.06, 0.16, d - 0.06, 0.06), mat4(p[0], hgt, p[1], ry), o.linen || '#e8dfcc');
+      B.add('cloth:uv', cushionGeo(w - 0.06, 0.16, d - 0.06, 0.06), mat4(p[0], hgt, p[1], ry), o.linen || '#ccdde8');
       p = at(-w / 2 + 0.17, 0); B.add('cloth:uv', new THREE.CylinderGeometry(0.1, 0.1, d - 0.14, seg), mat4(p[0], hgt + 0.24, p[1], ry, 1, Math.PI / 2), o.color || '#c96a4a');
       p = at(-w / 2 + 0.05, 0); B.add('wood:uv', boxGeo(0.07, 0.42, d), mat4(p[0], hgt + 0.16, p[1], ry), o.wood);        // the headboard (fulcrum)
       if (o.cushion !== false) { p = at(w * 0.18, -d * 0.05); B.add('cloth:uv', cushionGeo(0.42, 0.1, 0.34, 0.05), mat4(p[0], hgt + 0.14, p[1], ry + 0.3), o.color2 || o.color || '#7f8a52'); }
@@ -414,7 +414,7 @@ function makeBuilder(kit) {
       return B;
     },
     /** a scroll (rolled papyrus) lying at (x, y, z) */
-    scroll(o) { B.add('cloth', new THREE.CylinderGeometry(o.r ?? 0.035, o.r ?? 0.035, o.l ?? 0.32, 8), mat4(o.x, o.y + (o.r ?? 0.035), o.z, o.ry || 0, 1, 0, Math.PI / 2), o.color || '#e9dcbc'); return B; },
+    scroll(o) { B.add('cloth', new THREE.CylinderGeometry(o.r ?? 0.035, o.r ?? 0.035, o.l ?? 0.32, 8), mat4(o.x, o.y + (o.r ?? 0.035), o.z, o.ry || 0, 1, 0, Math.PI / 2), o.color || '#bcd7e9'); return B; },
     /** merge and add: one mesh per material, all static. -> Group (userData.stats = { draws, tris }) */
     build(parent) {
       const grp = new THREE.Group(); grp.name = 'env-kit';

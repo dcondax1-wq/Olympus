@@ -13,7 +13,7 @@
   var MEMO = {}, DASH = '—', SEEN = 'nqx.core.made', HERE = (d.currentScript && d.currentScript.src) || location.href;
   // the fan's screen layout (fractions of the stage), shared by the 3D view, the SVG poster and the HTML end labels
   var L = { x0: 0.36, x1: 0.84, y0: 0.40, y1: 0.90, cx: 0.2, cy: 0.66 };
-  var COL = { violet: '#9d59ee', gold: '#f1c14b', mint: '#77db89', red: '#ff4d6a', white: '#f6f1ff', lav: '#dacbf0' };
+  var COL = { violet: '#9d59ee', gold: '#4baff1', mint: '#77db89', red: '#ff4d6a', white: '#f6f1ff', lav: '#dacbf0' };
 
   function el(tag, cls, txt, attrs) {
     var e = d.createElement(tag);

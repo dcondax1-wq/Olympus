@@ -31,7 +31,7 @@ function leafTexture() {
   const g = c.getContext('2d');
   g.translate(64, 64);
   const grad = g.createLinearGradient(-30, 0, 30, 0);                    // a laurel leaf: lighter in the middle, darker at the rim, side veins, a midrib
-  grad.addColorStop(0, 'rgba(196, 190, 184,1)'); grad.addColorStop(0.5, 'rgba(243, 236, 224,1)'); grad.addColorStop(1, 'rgba(196, 190, 184,1)');
+  grad.addColorStop(0, 'rgba(196, 190, 184,1)'); grad.addColorStop(0.5, 'rgba(224, 235, 243,1)'); grad.addColorStop(1, 'rgba(196, 190, 184,1)');
   g.fillStyle = grad; g.beginPath(); g.moveTo(0, -60); g.quadraticCurveTo(36, -14, 0, 60); g.quadraticCurveTo(-36, -14, 0, -60); g.fill();
   g.strokeStyle = 'rgba(0,0,0,.28)'; g.lineWidth = 1.6;
   for (let k = -44; k <= 40; k += 14) { g.beginPath(); g.moveTo(0, k); g.quadraticCurveTo(14, k - 8, 25 - Math.abs(k) * 0.2, k - 22); g.moveTo(0, k); g.quadraticCurveTo(-14, k - 8, -25 + Math.abs(k) * 0.2, k - 22); g.stroke(); }
@@ -67,9 +67,9 @@ function windy(mat, wind) {                                              // add 
 
 // seasons: how the leaves, the light and the ground look; `frac` = the share of leaves still on the tree
 const SEASONS = {
-  spring: { tint: [0.9, 1.25, 0.9], both: [0.62, 1.0, 0.42], one: [1.0, 0.62, 0.82], dead: [0.2, 0.22, 0.18], k: 2.3, hemi: 0xc8f0d0, key: 0xffe8c0, ground: 0x0a1a10, ring: [0.6, 1.2, 0.6], frac: 1 },
-  summer: { tint: [1, 1, 1], both: [0.2, 1.0, 0.5], one: [1.0, 0.62, 0.12], dead: [0.16, 0.17, 0.16], k: 2.4, hemi: 0x9fd8c0, key: 0xffd9a0, ground: 0x07140d, ring: [1.2, 0.8, 0.3], frac: 1 },
-  autumn: { tint: [3.5, 0.5, 0.1], both: [1.0, 0.55, 0.1], one: [0.9, 0.18, 0.08], dead: [0.2, 0.13, 0.08], k: 2.3, hemi: 0xffd9a0, key: 0xffb870, ground: 0x180f07, ring: [1.3, 0.6, 0.15], frac: 0.85 },
+  spring: { tint: [0.9, 1.25, 0.9], both: [0.62, 1.0, 0.42], one: [1.0, 0.62, 0.82], dead: [0.2, 0.22, 0.18], k: 2.3, hemi: 0xc8f0d0, key: 0xc0e6ff, ground: 0x0a1a10, ring: [0.6, 1.2, 0.6], frac: 1 },
+  summer: { tint: [1, 1, 1], both: [0.2, 1.0, 0.5], one: [1.0, 0.62, 0.12], dead: [0.16, 0.17, 0.16], k: 2.4, hemi: 0x9fd8c0, key: 0xa0d9ff, ground: 0x07140d, ring: [1.2, 0.8, 0.3], frac: 1 },
+  autumn: { tint: [3.5, 0.5, 0.1], both: [1.0, 0.55, 0.1], one: [0.9, 0.18, 0.08], dead: [0.2, 0.13, 0.08], k: 2.3, hemi: 0xa0d9ff, key: 0xffb870, ground: 0x180f07, ring: [1.3, 0.6, 0.15], frac: 0.85 },
   winter: { tint: [1.2, 1.5, 3.5], both: [0.72, 0.88, 1.0], one: [0.5, 0.62, 0.85], dead: [0.2, 0.22, 0.26], k: 1.8, hemi: 0xa8c8ff, key: 0xc8e0ff, ground: 0x0d1420, ring: [0.5, 0.8, 1.3], frac: 0.45 },
 };
 export const SEASON_NAMES = ['auto', 'spring', 'summer', 'autumn', 'winter'];
@@ -122,12 +122,12 @@ export async function startTree3d(glCanvas, S, { onState } = {}) {
   let atm = [], leafKind = [], leafBase = [], leafQuat = [], curSeason = '', fx = [], fxNames = [], weather = null, FX = null;
   let edgeAppear = [], edgeIdx = [], glowAppear = [], glowIdx = [], leafAppear = [], nodePos = new Map(), leafNodes = [], tipNodes = [];
   try {
-    rc = mod.createRenderer({ canvas: glCanvas, scene, camera, env: 'night', tint: '#c8a24a', theme: { sky: '#2b2018', fog: '#2a2018', emissive: '#c8a24a', bloom: '#e0b060', accent: '#c8a24a' }, exposure: 1.1, maxDpr: 2, fitCamera: false,
+    rc = mod.createRenderer({ canvas: glCanvas, scene, camera, env: 'night', tint: '#4a96c8', theme: { sky: '#2b2018', fog: '#2a2018', emissive: '#4a96c8', bloom: '#60ade0', accent: '#4a96c8' }, exposure: 1.1, maxDpr: 2, fitCamera: false,
       quality: ['ultra', 'high', 'low', 'off'].includes(forced) ? forced : undefined,
       bloom: { strength: 0.85, radius: 0.6, threshold: 0.9 }, grade: { grain: 0.03, vignette: 0.3, aberration: 0.0015, saturation: 1.08 },
       onQuality: (l) => set(l === 'ultra' || l === 'high') });
     hemi = new THREE.HemisphereLight(0x9fd8c0, 0x120c06, 0.55); scene.add(hemi);
-    keyLight = new THREE.PointLight(0xffd9a0, 40, 24, 1.6); keyLight.position.set(2, 2.2, 3); scene.add(keyLight);
+    keyLight = new THREE.PointLight(0xa0d9ff, 40, 24, 1.6); keyLight.position.set(2, 2.2, 3); scene.add(keyLight);
     ground = new THREE.Mesh(new THREE.CircleGeometry(7, 64), new THREE.MeshStandardMaterial({ color: 0x07140d, roughness: 0.55, metalness: 0.4 }));
     ground.rotation.x = -Math.PI / 2; scene.add(ground);
     ringMesh = new THREE.Mesh(new THREE.TorusGeometry(2.1, 0.02, 6, 96), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.2, 0.8, 0.3) }));

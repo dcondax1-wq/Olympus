@@ -41,7 +41,7 @@ void main(){
   float streak = pow(noise(vec2(vW.x * 0.35 + vW.z * 0.2, vW.z * 0.04 - uTime * 0.25)), 5.0);
   vec3 city = uAccent * glow * (0.35 + 2.2 * streak) + vec3(1.0, 0.4, 0.6) * glow * pow(noise(vec2(vW.z * 0.3, vW.x * 0.05 + uTime * 0.2)), 6.0) * 1.2;
   vec3 deep = mix(vec3(${NEON ? '0.004' : '0.03,0.025'},0.02${NEON ? ',0.05' : ''}), vec3(${NEON ? '0.1' : '0.30'},${NEON ? '0.28' : '0.30'},${NEON ? '0.42' : '0.22'}), uDay) + vec3(${NEON ? '0.02' : '0.06'},${NEON ? '0.07' : '0.05'},${NEON ? '0.12' : '0.03'}) * n1;
-  vec3 col = mix(deep, sky * mix(0.8, 1.0, uDay), fres) + city * (0.4 + 0.6 * fres) + vec3(1.0, 0.9, 0.7) * (sunSpec * 1.4 + glitter * 0.5) * mix(0.6, 1.0, uDay);
+  vec3 col = mix(deep, sky * mix(0.8, 1.0, uDay), fres) + city * (0.4 + 0.6 * fres) + vec3(0.70, 0.88, 1.00) * (sunSpec * 1.4 + glitter * 0.5) * mix(0.6, 1.0, uDay);
   float rip = pow(noise(vW.xz * 0.9 + uTime * 0.4), 8.0) * uRain;                              // rain rings
   col += vec3(0.6, 0.75, 1.0) * rip * 0.7;
   col += vec3(0.6,0.7,1.0) * uFlash * 0.3;
@@ -103,7 +103,7 @@ void main(){
   vec3 hull = vec3(${NEON ? '0.07' : '0.12'}, 0.09, ${NEON ? '0.14' : '0.07'}) * mix(1.0, 3.5, uDay);
   vec3 col = mix(hull, vC * 0.7, smoothstep(0.55, 0.65, vL.y));                       // red-oxide hull, coloured containers above the waterline
   col *= 0.5 + 0.5 * max(vN.y, 0.0) + 0.2 * abs(vN.z);
-  col += vec3(1.0, 0.85, 0.5) * step(0.5, vL.y) * step(abs(fract(vL.x * 3.0) - 0.5), 0.2) * step(vL.y, 0.8) * 0.9;     // lit windows
+  col += vec3(0.50, 0.80, 1.00) * step(0.5, vL.y) * step(abs(fract(vL.x * 3.0) - 0.5), 0.2) * step(vL.y, 0.8) * 0.9;     // lit windows
   col += vec3(1.0, 0.1, 0.1) * step(0.95, vL.x * -1.0) * 1.5 + vec3(0.1, 1.0, 0.3) * step(0.95, vL.x) * 1.5;   // navigation lights
   gl_FragColor = vec4(mix(col, uFog, fogAmount(vFD, 0.0)), 1.0);
 }`;
@@ -133,7 +133,7 @@ export class Ships {
     this.total = 0;
     if (!h) return;
     const n = SHIPS.hq, att = new Float32Array(n * 4), col = new Float32Array(n * 3), c = new THREE.Color();
-    const pal = [(NEON ? 0xff4d6d : 0xce8841), (NEON ? 0x3fd8ff : 0xd39556), (NEON ? 0xffc94a : 0xd39556), (NEON ? 0xa68bff : 0xcdbf9f), (NEON ? 0x39e59a : 0x9bab62), (NEON ? 0xff9f43 : 0xd1904e)];
+    const pal = [(NEON ? 0xff4d6d : 0xce8841), (NEON ? 0x3fd8ff : 0xd39556), (NEON ? 0x4ab7ff : 0xd39556), (NEON ? 0xa68bff : 0x9fbbcd), (NEON ? 0x39e59a : 0x9bab62), (NEON ? 0xff9f43 : 0xd1904e)];
     for (let i = 0; i < n; i++) {
       att.set([(i % 3) - 1, (i * 0.37) % 1, (6 + (i % 4) * 2.2) * (i % 2 ? 1 : -1), 2.6 + (i % 3) * 0.9], i * 4);
       c.setHex(pal[i % pal.length]); col.set([c.r, c.g, c.b], i * 3);

@@ -91,7 +91,7 @@ export function summary(data, sc) {
 }
 
 /** colour per verdict kind (the page and the scene share it) */
-export const KIND_COLOR = { live: '#c8a24a', beats: '#7f8a52', tradeoff: '#4b7a99', mixed: '#e0b060', still: '#9a8f7d', none: '#7a6f5f' };
+export const KIND_COLOR = { live: '#4a96c8', beats: '#7f8a52', tradeoff: '#4b7a99', mixed: '#60ade0', still: '#9a8f7d', none: '#7a6f5f' };
 
 // ---------------------------------------------------------------------------------------------- JOB 4+5 (2026-11-04): recipes, compare,
 // history, the report card. Still pure and still only a reader: every recipe is one STORED run picked by a rule over its stored numbers;

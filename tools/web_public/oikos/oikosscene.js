@@ -40,14 +40,14 @@ export function createAmphora(canvas, { O = null } = {}) {
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 60);
-  scene.add(new THREE.HemisphereLight('#f0dcb4', '#3a2c1e', 0.85));
-  const sun = new THREE.DirectionalLight('#ffd9a0', 1.6); sun.position.set(-5, 7, 6); scene.add(sun);
+  scene.add(new THREE.HemisphereLight('#b4d8f0', '#3a2c1e', 0.85));
+  const sun = new THREE.DirectionalLight('#a0d9ff', 1.6); sun.position.set(-5, 7, 6); scene.add(sun);
   const fillL = new THREE.DirectionalLight('#9bb6c8', 0.35); fillL.position.set(6, 3, -4); scene.add(fillL);
 
-  const marble = new THREE.MeshStandardMaterial({ color: '#d8cdb8', roughness: 0.38, metalness: 0.05, transparent: true, opacity: 0.4, side: THREE.DoubleSide, depthWrite: false });
+  const marble = new THREE.MeshStandardMaterial({ color: '#b8cbd8', roughness: 0.38, metalness: 0.05, transparent: true, opacity: 0.4, side: THREE.DoubleSide, depthWrite: false });
   const shell = new THREE.Mesh(new THREE.LatheGeometry(PROFILE.map(([r, y]) => new THREE.Vector2(r, y)), 56), marble); shell.renderOrder = 2;
   const bronze = new THREE.MeshStandardMaterial({ color: '#9c6b3c', roughness: 0.45, metalness: 0.7 });
-  const gold = new THREE.MeshStandardMaterial({ color: '#c8a24a', roughness: 0.32, metalness: 0.85, emissive: '#3a2a08', emissiveIntensity: 0.25 });
+  const gold = new THREE.MeshStandardMaterial({ color: '#4a96c8', roughness: 0.32, metalness: 0.85, emissive: '#08263a', emissiveIntensity: 0.25 });
   const vase = new THREE.Group(); vase.add(shell);
   const band = (y, w, mat) => { const m = new THREE.Mesh(new THREE.TorusGeometry(radiusAt(y) + 0.01, w, 10, 56), mat); m.rotation.x = Math.PI / 2; m.position.y = y; m.renderOrder = 3; vase.add(m); };
   band(0.14, 0.05, bronze); band(1.8, 0.04, gold); band(3.3, 0.035, gold); band(4.22, 0.05, bronze);

@@ -51,7 +51,7 @@ function build(LC) {
   const chart = LC.createChart(el, {
     autoSize: true, layout: { background: { type: 'solid', color: '#050608' }, textColor: '#9fa2a6', fontFamily: 'ui-monospace, Menlo, monospace', attributionLogo: false },
     grid: { vertLines: { color: 'rgba(47, 50, 54, 0.35)' }, horzLines: { color: 'rgba(47, 50, 54, 0.35)' } },
-    rightPriceScale: { borderColor: '#2f3236' }, crosshair: { mode: LC.CrosshairMode.Normal, vertLine: { color: '#f1c14b', labelBackgroundColor: '#2f3236' }, horzLine: { color: '#f1c14b', labelBackgroundColor: '#2f3236' } },
+    rightPriceScale: { borderColor: '#2f3236' }, crosshair: { mode: LC.CrosshairMode.Normal, vertLine: { color: '#4baff1', labelBackgroundColor: '#2f3236' }, horzLine: { color: '#4baff1', labelBackgroundColor: '#2f3236' } },
     timeScale: { borderColor: '#2f3236', timeVisible: true, secondsVisible: true, rightOffset: 6, tickMarkFormatter: (t) => (S.tf === 'tick' ? tickFmt(t) : null) },
     localization: { timeFormatter: (t) => fullFmt(t), priceFormatter: (p) => P.pxText(p) },
     handleScroll: true, handleScale: true,
@@ -59,7 +59,7 @@ function build(LC) {
   S.shade = chart.addSeries(LC.HistogramSeries, { priceScaleId: 'shade', lastValueVisible: false, priceLineVisible: false, base: 0 });
   chart.priceScale('shade').applyOptions({ scaleMargins: { top: 0, bottom: 0 }, visible: false });
   S.series = chart.addSeries(LC.CandlestickSeries, { upColor: '#77db89', downColor: '#ff5d73', borderUpColor: '#77db89', borderDownColor: '#ff5d73', wickUpColor: '#77db89', wickDownColor: '#ff5d73',
-    priceFormat: { type: 'price', precision: 2, minMove: 0.25 }, priceLineColor: '#f1c14b' });
+    priceFormat: { type: 'price', precision: 2, minMove: 0.25 }, priceLineColor: '#4baff1' });
   S.vol = chart.addSeries(LC.HistogramSeries, { priceScaleId: 'vol', priceFormat: { type: 'volume' }, lastValueVisible: false, priceLineVisible: false });
   chart.priceScale('vol').applyOptions({ scaleMargins: { top: 0.82, bottom: 0 }, visible: false });
   S.marks = LC.createSeriesMarkers(S.series, []);
@@ -138,7 +138,7 @@ function drawTrades() {
   const first = S.agg.bars[0].time, lastB = S.agg.last().time, mk = [];
   for (const r of rows) {
     const e = A.bucket(r.t, S.tf);
-    if (e >= first && e <= lastB) mk.push({ time: e, position: r.dir > 0 ? 'belowBar' : 'aboveBar', shape: r.dir > 0 ? 'arrowUp' : 'arrowDown', color: '#f1c14b', text: `${r.dir > 0 ? 'L' : 'S'} ${P.pxText(r.entry)}` });
+    if (e >= first && e <= lastB) mk.push({ time: e, position: r.dir > 0 ? 'belowBar' : 'aboveBar', shape: r.dir > 0 ? 'arrowUp' : 'arrowDown', color: '#4baff1', text: `${r.dir > 0 ? 'L' : 'S'} ${P.pxText(r.entry)}` });
     if (r.xt != null) { const x = A.bucket(r.xt, S.tf); if (x >= first && x <= lastB) mk.push({ time: x, position: 'inBar', shape: 'circle', color: r.usd >= 0 ? '#77db89' : '#ff5d73', text: r.usd == null ? 'exit' : L.usd(r.usd, true) }); }
     if (r.open) {
       if (r.stop != null) S.tradeLines.push(S.series.createPriceLine({ price: r.stop, color: '#ff5d73', lineWidth: 1, lineStyle: 2, title: 'stop' }));
@@ -151,7 +151,7 @@ function drawTrades() {
 }
 function drawLevels() {
   for (const l of S.levelLines) { try { S.series.removePriceLine(l); } catch (e) { /* gone */ } }
-  S.levelLines = (S.series ? S.levels : []).map((p) => S.series.createPriceLine({ price: p, color: '#f1c14b', lineWidth: 1, lineStyle: 0, title: 'level' }));
+  S.levelLines = (S.series ? S.levels : []).map((p) => S.series.createPriceLine({ price: p, color: '#4baff1', lineWidth: 1, lineStyle: 0, title: 'level' }));
   for (const a of S.alerts) if (S.series) S.levelLines.push(S.series.createPriceLine({ price: a.px, color: '#7a7d81', lineWidth: 1, lineStyle: 3, title: 'alert' }));
   const ul = $('rtAlerts'); ul.textContent = '';
   S.alerts.forEach((a, i) => { const li = document.createElement('li'); li.append(`${a.px >= (a.from || 0) ? '≥' : '≤'} ${P.pxText(a.px)}`);

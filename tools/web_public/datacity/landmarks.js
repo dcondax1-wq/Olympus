@@ -17,7 +17,7 @@ const cache = new Map();
 
 /** brushed gold with a warm self-glow, so it reads as gold even in the dark (the night environment is dim) */
 function gold() {
-  const m = metal({ kind: 'gold', color: (NEON ? '#ffd98a' : '#dcaa78'), envMapIntensity: 3.4, roughness: 0.24 });
+  const m = metal({ kind: 'gold', color: (NEON ? '#8ad0ff' : '#dcaa78'), envMapIntensity: 3.4, roughness: 0.24 });
   m.emissive = new THREE.Color((NEON ? '#8a5410' : '#af6f2d')); m.emissiveIntensity = 0.55;
   return m;
 }
@@ -131,10 +131,10 @@ export class Landmarks {
 
   _lights() {
     const g = this.group;
-    this.lights.sun = new THREE.DirectionalLight((NEON ? 0xfff0d8 : 0xe4be97), 0);
+    this.lights.sun = new THREE.DirectionalLight((NEON ? 0xd8efff : 0xe4be97), 0);
     this.lights.moon = new THREE.DirectionalLight((NEON ? 0x8fa8ff : 0x99b8d0), 0.5);
     this.lights.hemi = new THREE.HemisphereLight((NEON ? 0x9bb4ff : 0x9dbbd2), 0x20182e, 0.5);
-    this.lights.hearth = new THREE.PointLight((NEON ? 0xffc36a : 0xd9a26b), 40, 90, 1.6);             // the temple's inner fire
+    this.lights.hearth = new THREE.PointLight((NEON ? 0x6ac3ff : 0xd9a26b), 40, 90, 1.6);             // the temple's inner fire
     g.add(this.lights.sun, this.lights.moon, this.lights.hemi, this.lights.hearth);
     g.add(this.lights.sun.target, this.lights.moon.target);
   }
@@ -176,7 +176,7 @@ export class Landmarks {
     // the cella (the inner hall) with a glowing doorway and window strips
     const cella = new THREE.Mesh(geo('cella', () => new THREE.BoxGeometry(38, CH - 1, 15)), stone);
     cella.position.y = Yb + (CH - 1) / 2; g.add(cella);
-    const warm = this._neon((NEON ? '#ffc36a' : '#d9a26b'), 1.15);
+    const warm = this._neon((NEON ? '#6ac3ff' : '#d9a26b'), 1.15);
     for (const sx of [-1, 1]) {
       const d = new THREE.Mesh(geo('door', () => new THREE.BoxGeometry(0.25, 8, 5)), warm);
       d.position.set(sx * 19.1, Yb + 4.2, 0); g.add(d);
@@ -209,11 +209,11 @@ export class Landmarks {
     const ringGeo = geo('oring', () => new THREE.TorusGeometry(1, 0.07, 8, 64));
     this.rings = [];
     [[9, 0], [12.5, 1.1], [16, 2.2]].forEach(([r, ph], i) => {
-      const m = new THREE.Mesh(ringGeo, i === 1 ? this._neon((NEON ? '#ffd36b' : '#d79e64'), 1.2) : goldM);
+      const m = new THREE.Mesh(ringGeo, i === 1 ? this._neon((NEON ? '#6bc4ff' : '#d79e64'), 1.2) : goldM);
       m.scale.set(r, r, r); m.position.y = Yb + CH + 22; m.rotation.x = Math.PI / 2 + ph * 0.2; m.userData.ph = ph; g.add(m); this.rings.push(m);
     });
     const beamG = geo('tbeam', () => { const c = new THREE.CylinderGeometry(1.4, 6, 420, 16, 1, true); c.translate(0, 210, 0); return c; });
-    this.beamMat = new THREE.MeshBasicMaterial({ color: new THREE.Color((NEON ? '#ffd98a' : '#dcaa78')).multiplyScalar(1.0), transparent: true, opacity: 0.2,
+    this.beamMat = new THREE.MeshBasicMaterial({ color: new THREE.Color((NEON ? '#8ad0ff' : '#dcaa78')).multiplyScalar(1.0), transparent: true, opacity: 0.2,
       blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
     const beam = new THREE.Mesh(beamG, this.beamMat); beam.position.y = Yb + CH + 10; g.add(beam);
     this.oracle = holo;
@@ -259,7 +259,7 @@ export class Landmarks {
     // the heralds: four gold pylons with a slow lantern, at the compass points inside the colonnade
     const lamp = geo('lamp', () => new THREE.OctahedronGeometry(0.9, 0));
     const hmat = metal({ kind: 'chrome' }), pyl = geo('pyl', () => { const c = new THREE.CylinderGeometry(0.28, 0.6, 5.4, 8, 1); c.translate(0, 2.7, 0); return c; });
-    const lm = this._neon((NEON ? '#ffd36b' : '#d79e64'), 1.3);
+    const lm = this._neon((NEON ? '#6bc4ff' : '#d79e64'), 1.3);
     this.lamps = [];
     for (let i = 0; i < 4; i++) {
       const a = (i / 4) * TAU + Math.PI / 4, x = Math.cos(a) * 24, z = Math.sin(a) * 24;
@@ -289,19 +289,19 @@ export class Landmarks {
       c.position.y = y + ht + 0.1; g.add(c);
     }
     const base = new THREE.Mesh(geo('phb', () => new THREE.BoxGeometry(16, 3, 16)), pale); base.position.y = 1.5; g.add(base);
-    const lantern = new THREE.Mesh(geo('lan', () => new THREE.CylinderGeometry(2.1, 2.1, 5, 12)), glass({ rim: (NEON ? '#ffd98a' : '#dcaa78'), opacity: 0.5 }));
+    const lantern = new THREE.Mesh(geo('lan', () => new THREE.CylinderGeometry(2.1, 2.1, 5, 12)), glass({ rim: (NEON ? '#8ad0ff' : '#dcaa78'), opacity: 0.5 }));
     lantern.position.y = 54.6; g.add(lantern);
-    const core = new THREE.Mesh(geo('core', () => new THREE.SphereGeometry(1.25, 14, 10)), this._neon((NEON ? '#fff0c0' : '#e5cd93'), 1.5));
+    const core = new THREE.Mesh(geo('core', () => new THREE.SphereGeometry(1.25, 14, 10)), this._neon((NEON ? '#c0e6ff' : '#93c4e5'), 1.5));
     core.position.y = 54.6; g.add(core);
     const roof = new THREE.Mesh(geo('lroof', () => new THREE.ConeGeometry(2.8, 3.4, 12)), goldM); roof.position.y = 58.8; g.add(roof);
     this.sweep = new THREE.Group(); this.sweep.position.y = 54.6; g.add(this.sweep);
-    this.sweepMat = new THREE.MeshBasicMaterial({ color: new THREE.Color((NEON ? '#ffe2a0' : '#deb081')).multiplyScalar(1.0), transparent: true, opacity: 0.35,
+    this.sweepMat = new THREE.MeshBasicMaterial({ color: new THREE.Color((NEON ? '#a0d9ff' : '#deb081')).multiplyScalar(1.0), transparent: true, opacity: 0.35,
       blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
     const sg = geo('sweep', () => { const c = new THREE.ConeGeometry(7, 190, 14, 1, true); c.rotateZ(-Math.PI / 2); c.translate(95, 0, 0); return c; });
     for (const a of [0, Math.PI]) { const b = new THREE.Mesh(sg, this.sweepMat); b.rotation.y = a; this.sweep.add(b); }
     this.pharosG = g;
     this.group.add(g);
-    this.lights.pharos = new THREE.PointLight((NEON ? 0xffd98a : 0xdcaa78), 30, 70, 1.6);
+    this.lights.pharos = new THREE.PointLight((NEON ? 0x8ad0ff : 0xdcaa78), 30, 70, 1.6);
     this.lights.pharos.position.set(px, 54.6, pz);
     this.group.add(this.lights.pharos);
     this.spots.pharos = { x: px, z: pz, r: 70, h: 60, name: 'Pharos' };

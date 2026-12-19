@@ -7,7 +7,7 @@ import { boot, json, put, H, THREE } from './hubs.js?v=2';
 
 const ARM = { research: 0, decide: 0, trade: 1, day: 2, week: 2, month: 2 };
 const COL = { research: 0x5fe1ff, decide: 0xc6ff5a, trade: 0xff8a6b, day: 0x9db8ff, week: 0xd9e4ff, month: 0xffffff,
-  hub: 0xfff4e0, strategy: 0xffd36b, lesson: 0x7cf0c8, rule: 0x7cf0c8, family: 0x5fe1ff, news: 0xffb86b, app: 0xc8d0dc };
+  hub: 0xe0f3ff, strategy: 0x6bc4ff, lesson: 0x7cf0c8, rule: 0x7cf0c8, family: 0x5fe1ff, news: 0xffb86b, app: 0xc8d0dc };
 const ARMNAME = ['Research + decisions', 'Backtest trades', 'Days and weeks'];
 const RMAX = 62, RMIN = 7;
 
@@ -146,7 +146,7 @@ const hub = {
       tags.push({ el: ctx.tag('<b>' + ARMNAME[i] + '</b> <i>' + H.int(armN[i]) + '</i>', hex([COL.research, COL.trade, COL.day][i])), p, local: p.clone(), hide: true });
     });
     const coreN = keep.filter((n) => n.t == null || ARM[n.k] === undefined).length;
-    tags.push({ el: ctx.tag('<b>Core</b> <i>rules · lessons · strategies · ' + H.int(coreN) + '</i>', '#FFF4E0'), p: new THREE.Vector3(0, 9, 0), local: new THREE.Vector3(0, 9, 0), hide: true });
+    tags.push({ el: ctx.tag('<b>Core</b> <i>rules · lessons · strategies · ' + H.int(coreN) + '</i>', '#E0F3FF'), p: new THREE.Vector3(0, 9, 0), local: new THREE.Vector3(0, 9, 0), hide: true });
 
     /* day-1219-hubplus: tap a star for its note (titles with a bot name or an account word are not shown: the card says what kind it is) */
     const KIND = { research: 'Research note', decide: 'Decision', trade: 'Backtest trade', day: 'Day note', week: 'Week note', month: 'Month note', hub: 'Hub', strategy: 'Strategy',

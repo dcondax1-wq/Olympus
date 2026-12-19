@@ -59,7 +59,7 @@ export function buildForgeSet(THREE, scene, o) {
         float pulse = 0.62 + 0.38 * sin(uT * 0.9 + c.b * 40.0);
         float rr = length(vW) / ${S.toFixed(2)};
         float mask = smoothstep(0.22, 0.95, rr) * (1.0 - smoothstep(0.97, 1.0, rr));
-        vec3 hot = mix(vec3(1.0, 0.26, 0.05), vec3(1.0, 0.72, 0.22), c.b);
+        vec3 hot = mix(vec3(1.0, 0.26, 0.05), vec3(0.22, 0.69, 1.00), c.b);
         gl_FragColor = vec4(hot * (c.r * 1.25 + c.g * 0.6) * pulse * mask, 1.0); }` }));
   crack.rotation.x = -Math.PI / 2; crack.position.y = 0.012; crack.renderOrder = 1; scene.add(crack);
 
@@ -71,8 +71,8 @@ export function buildForgeSet(THREE, scene, o) {
       ${NOISE}
       void main(){ vec2 q = vec2(vU.x * 38.0 - uT * 0.55, vU.y * 5.0);
         float n = fbm2(q + vec2(fbm2(q * 0.7 + uT * 0.2) * 2.0, 0.0));
-        vec3 c = mix(vec3(0.95, 0.22, 0.03), vec3(1.0, 0.72, 0.2), smoothstep(0.25, 0.7, n));
-        c = mix(c, vec3(1.0, 0.95, 0.7), smoothstep(0.66, 0.9, n));
+        vec3 c = mix(vec3(0.95, 0.22, 0.03), vec3(0.20, 0.68, 1.00), smoothstep(0.25, 0.7, n));
+        c = mix(c, vec3(0.70, 0.88, 1.00), smoothstep(0.66, 0.9, n));
         gl_FragColor = vec4(c * (0.8 + 1.5 * n), 1.0); }` }));
   ring.rotation.x = Math.PI / 2; ring.position.y = 0.18; scene.add(ring);
   const bandMat = o.metal({ kind: 'gold', roughness: 0.28 });
@@ -96,7 +96,7 @@ export function buildForgeSet(THREE, scene, o) {
 
   // ---- lights: one warm fill over the arena, one flicker low by the ring (a point light each, no shadows)
   const key = new THREE.PointLight(0xff8a3c, 0, 40, 1.6); key.position.set(0, 5.5, 0); scene.add(key);
-  const rim = new THREE.PointLight(0xffb450, 0, 24, 1.8); rim.position.set(R + 1, 1.2, 0); scene.add(rim);
+  const rim = new THREE.PointLight(0x50b9ff, 0, 24, 1.8); rim.position.set(R + 1, 1.2, 0); scene.add(rim);
   key.intensity = 22; rim.intensity = 10;
 
   return {

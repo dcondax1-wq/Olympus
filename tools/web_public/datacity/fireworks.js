@@ -21,7 +21,7 @@ void main(){
     if (rocket) {
       float k = clamp(age / ${RISE.toFixed(2)}, 0.0, 1.0);
       p = vec3(S.x, mix(0.0, S.y, 1.0 - (1.0 - k) * (1.0 - k)), S.z);
-      if (age < ${RISE.toFixed(2)}) { size = 4.0; vA = 1.0; vC = vec3(1.0, 0.85, 0.5); }
+      if (age < ${RISE.toFixed(2)}) { size = 4.0; vA = 1.0; vC = vec3(0.50, 0.80, 1.00); }
     } else if (age > ${RISE.toFixed(2)}) {
       float a = age - ${RISE.toFixed(2)};
       float sp = 34.0 + 34.0 * aSeed.x;
@@ -71,7 +71,7 @@ export class Fireworks {
   }
 
   /** a shell bursting at (x, y, z) in a colour (a hex number); delay seconds from now */
-  launch(x, y, z, color = (NEON ? 0xffc94a : 0xd39556), delay = 0) {
+  launch(x, y, z, color = (NEON ? 0x4ab7ff : 0xd39556), delay = 0) {
     this.pending.push({ at: this.t + delay, x, y, z, color });
     this.launched++;
     this.pump();

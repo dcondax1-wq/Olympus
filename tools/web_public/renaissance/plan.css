@@ -1,6 +1,6 @@
 /* PROJECT MOMENTUM planner, the executive look (night-planner 2026-12-13, owner: "more professional ... light and dark themes").
    Two real themes, switched by the sun / moon button in the Planner header (remembered on this phone, key ren.planner.theme):
-   DARK = graphite, the default (black #000, cards #121518, grey outlines #2f3235 / #3b3e41, gold #f1c14b, mint #77db89; owner 2026-12-15: no violet);
+   DARK = graphite, the default (black #000, cards #121518, grey outlines #2f3235 / #3b3e41, gold #4baff1, mint #77db89; owner 2026-12-15: no violet);
    LIGHT = cool paper (#f2f5f8 page, white cards, #d1d4d7 outlines, ink #121518, gold and mint darkened for contrast).
    The head script of planner.html sets <html data-theme> before the first paint, so a reload never flashes. Every text token is >= 4.5:1
    on the backgrounds it sits on, in both themes (tests/test_planner_pro.py measures it in the browser). One sans type scale (Inter):
@@ -11,19 +11,19 @@
 body.pl {
   --bg: #000000; --surface: #121518; --surface2: #191c1f; --surface3: #1f2225; --line: #2f3235; --line2: #3b3e41;
   --text: #eff2f5; --muted: #aaadb0; --faint: #8d9093;
-  --accent: #f1c14b; --gold: #f1c14b; --mint: #77db89; --glow: #7a7d80; --violet: #9da0a3;
+  --accent: #4baff1; --gold: #4baff1; --mint: #77db89; --glow: #7a7d80; --violet: #9da0a3;
   --sage: #77db89; --sage-soft: #232629; --sage-pale: #171a1d;
-  --deep: #f1c14b; --on-deep: #17110a; --on-sage: #0b1a10;
-  --p1: #ff8f80; --p2: #f4b45f; --p3: #93b9ff; --warn-soft: #2e1a22; --ok: #77db89;
-  --c-work: #93b9ff; --c-business: #b3b6b9; --c-personal: #77db89; --c-fitness: #f4a96c; --c-trading: #f1c14b; --c-economic: #ff8f80; --c-deadlines: #bec1c4;
-  --c-sage: #77db89; --c-slate: #93b9ff; --c-lilac: #b3b6b9; --c-apricot: #f4a96c; --c-ochre: #f1c14b; --c-rose: #ff8f80;
+  --deep: #4baff1; --on-deep: #17110a; --on-sage: #0b1a10;
+  --p1: #ff8f80; --p2: #f4a55f; --p3: #93b9ff; --warn-soft: #2e1a22; --ok: #77db89;
+  --c-work: #93b9ff; --c-business: #b3b6b9; --c-personal: #77db89; --c-fitness: #f4a96c; --c-trading: #4baff1; --c-economic: #ff8f80; --c-deadlines: #bec1c4;
+  --c-sage: #77db89; --c-slate: #93b9ff; --c-lilac: #b3b6b9; --c-apricot: #f4a96c; --c-ochre: #4baff1; --c-rose: #ff8f80;
   --shadow: inset 0 1px 0 rgba(255, 255, 255, .04), 0 14px 34px -20px rgba(122, 125, 128, .5);
   --lift: 0 0 0 1px rgba(122, 125, 128, .35), 0 10px 28px -14px rgba(122, 125, 128, .6);
   --halo: radial-gradient(150% 420px at 50% -140px, rgba(122, 125, 128, .2), transparent 72%);
   --sheet: #080b0e; --scrim: rgba(0, 0, 0, .62);
   --chk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230b1a10' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.2 4.2L19 7'/%3E%3C/svg%3E");
   --r: 18px; --r-s: 12px; --tint: 7%; --tint-ev: 9%;
-  --tab-bg: rgba(2, 5, 8, .9); --tab-line: #2f3235; --tab-on: #f1c14b; --tab-off: #9ea1a4;
+  --tab-bg: rgba(2, 5, 8, .9); --tab-line: #2f3235; --tab-on: #4baff1; --tab-off: #9ea1a4;
   --serif: "Fraunces", "Iowan Old Style", Georgia, serif;
   background: var(--halo) no-repeat, var(--bg); color: var(--text); color-scheme: dark;
 }
@@ -33,12 +33,12 @@ body.pl {
 :root[data-theme="light"] body.pl {
   --bg: #f2f5f8; --surface: #ffffff; --surface2: #eaedf0; --surface3: #e0e3e6; --line: #d1d4d7; --line2: #b9bcbf;
   --text: #121518; --muted: #4c4f52; --faint: #5e6164;
-  --accent: #7f5c00; --gold: #7f5c00; --mint: #1d6f36; --glow: #7a7d80; --violet: #494c4f;
+  --accent: #004c7f; --gold: #004c7f; --mint: #1d6f36; --glow: #7a7d80; --violet: #494c4f;
   --sage: #1d6f36; --sage-soft: #e8ebee; --sage-pale: #f0f3f6;
   --deep: #3a3d40; --on-deep: #ffffff; --on-sage: #ffffff;
-  --p1: #b3261e; --p2: #935400; --p3: #2a59a3; --warn-soft: #fbeceb; --ok: #1d6f36;
-  --c-work: #2a59a3; --c-business: #55585b; --c-personal: #1d6f36; --c-fitness: #a8501a; --c-trading: #7f5c00; --c-economic: #b3261e; --c-deadlines: #595c5f;
-  --c-sage: #1d6f36; --c-slate: #2a59a3; --c-lilac: #55585b; --c-apricot: #a8501a; --c-ochre: #7f5c00; --c-rose: #b3261e;
+  --p1: #b3261e; --p2: #934500; --p3: #2a59a3; --warn-soft: #fbeceb; --ok: #1d6f36;
+  --c-work: #2a59a3; --c-business: #55585b; --c-personal: #1d6f36; --c-fitness: #a8501a; --c-trading: #004c7f; --c-economic: #b3261e; --c-deadlines: #595c5f;
+  --c-sage: #1d6f36; --c-slate: #2a59a3; --c-lilac: #55585b; --c-apricot: #a8501a; --c-ochre: #004c7f; --c-rose: #b3261e;
   --shadow: 0 1px 2px rgba(18, 21, 24, .05), 0 10px 26px -18px rgba(58, 61, 64, .28);
   --lift: 0 0 0 1px rgba(58, 61, 64, .18), 0 10px 24px -14px rgba(58, 61, 64, .35);
   --halo: radial-gradient(150% 420px at 50% -140px, rgba(122, 125, 128, .12), transparent 72%);

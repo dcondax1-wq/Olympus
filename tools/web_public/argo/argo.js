@@ -40,23 +40,23 @@ function paintMap() {
   const lay = C.layout(S.goals.length), svg = sv('svg', { viewBox: `0 0 ${lay.W} ${lay.H}`, role: 'group', 'aria-label': 'Sea map of your goals' }, box);
   for (let i = 0; i < 7; i++) { const y = 30 + i * 62, p = sv('path', { d: `M${10 + (i % 2) * 20} ${y} q20 -8 40 0 t40 0 t40 0`, fill: 'none', stroke: '#3a6078', 'stroke-width': 1.4, opacity: 0.5 }, svg); p.setAttribute('stroke-linecap', 'round'); }
   const route = [lay.harbour, ...lay.pts].map((p) => `${p.x},${p.y}`).join(' ');
-  sv('polyline', { points: route, fill: 'none', stroke: '#e0b060', 'stroke-width': 2, 'stroke-dasharray': '2 7', 'stroke-linecap': 'round', opacity: 0.75 }, svg);
+  sv('polyline', { points: route, fill: 'none', stroke: '#60ade0', 'stroke-width': 2, 'stroke-dasharray': '2 7', 'stroke-linecap': 'round', opacity: 0.75 }, svg);
   sv('rect', { x: lay.harbour.x - 22, y: lay.harbour.y - 6, width: 44, height: 12, rx: 3, fill: '#9c6b3c' }, svg);
   const ht = sv('text', { x: lay.harbour.x, y: lay.harbour.y + 22, 'text-anchor': 'middle' }, svg); ht.textContent = 'Harbour';
   S.goals.forEach((g, i) => {
     const p = lay.pts[i], pr = C.progress(g, S.F), isNext = !pr.done && S.goals.findIndex((x) => !C.progress(x, S.F).done) === i;
     const a = sv('g', { class: 'isle', role: 'button', tabindex: 0, 'data-i': i, 'aria-label': `${g.name}: ${pr.done ? 'reached' : C.pct(pr.frac) + ' of the way'}`, 'aria-pressed': i === S.pick ? 'true' : 'false' }, svg);
-    sv('circle', { class: 'ring', cx: p.x, cy: p.y, r: 34, fill: i === S.pick ? 'rgba(200,162,74,.18)' : 'rgba(0,0,0,0)', stroke: isNext || i === S.pick ? '#c8a24a' : 'rgba(0,0,0,0)', 'stroke-width': 2 }, a);
+    sv('circle', { class: 'ring', cx: p.x, cy: p.y, r: 34, fill: i === S.pick ? 'rgba(74,150,200,.18)' : 'rgba(0,0,0,0)', stroke: isNext || i === S.pick ? '#4a96c8' : 'rgba(0,0,0,0)', 'stroke-width': 2 }, a);
     sv('ellipse', { cx: p.x, cy: p.y + 8, rx: 24, ry: 8, fill: '#13222c' }, a);
     sv('path', { d: `M${p.x - 22} ${p.y + 6} Q${p.x - 10} ${p.y - 18} ${p.x} ${p.y - 14} Q${p.x + 12} ${p.y - 20} ${p.x + 22} ${p.y + 6} Z`, fill: pr.done ? '#7f8a52' : '#8a7f6a', stroke: pr.done ? '#5a6338' : '#5e5444', 'stroke-width': 1.2 }, a);
-    if (pr.done) { sv('line', { x1: p.x, y1: p.y - 14, x2: p.x, y2: p.y - 34, stroke: '#f3ece0', 'stroke-width': 1.6 }, a); sv('path', { d: `M${p.x} ${p.y - 34} l14 4 l-14 5 z`, fill: '#c8a24a' }, a); }
-    else sv('path', { d: `M${p.x - 5} ${p.y - 8} h10 v6 h-10 z`, fill: '#cfc4b2', opacity: 0.7 }, a);
+    if (pr.done) { sv('line', { x1: p.x, y1: p.y - 14, x2: p.x, y2: p.y - 34, stroke: '#e0ebf3', 'stroke-width': 1.6 }, a); sv('path', { d: `M${p.x} ${p.y - 34} l14 4 l-14 5 z`, fill: '#4a96c8' }, a); }
+    else sv('path', { d: `M${p.x - 5} ${p.y - 8} h10 v6 h-10 z`, fill: '#b2c3cf', opacity: 0.7 }, a);
     const tx = sv('text', { x: p.x, y: p.y + 30, 'text-anchor': 'middle' }, a); tx.textContent = g.name.length > 22 ? g.name.slice(0, 21) + '…' : g.name;
     a.addEventListener('click', () => { S.pick = i; render(); }); a.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); S.pick = i; render(); } });
   });
   const ship = C.shipAt(S.goals, S.F, lay);
   const sg = sv('g', { id: 'shipMark', 'aria-hidden': 'true' }, svg); sg.dataset.x = String(ship.x); sg.dataset.y = String(ship.y);
-  sv('path', { d: `M${ship.x - 12} ${ship.y} h24 c-2 6 -6 9 -12 9 s-10 -3 -12 -9z`, fill: '#f3ece0', stroke: '#9c6b3c', 'stroke-width': 1.2 }, sg);
+  sv('path', { d: `M${ship.x - 12} ${ship.y} h24 c-2 6 -6 9 -12 9 s-10 -3 -12 -9z`, fill: '#e0ebf3', stroke: '#9c6b3c', 'stroke-width': 1.2 }, sg);
   sv('line', { x1: ship.x, y1: ship.y, x2: ship.x, y2: ship.y - 16, stroke: '#9c6b3c', 'stroke-width': 1.6 }, sg); sv('path', { d: `M${ship.x} ${ship.y - 15} l9 4 l-9 6 z`, fill: '#c96a4a' }, sg);
 }
 

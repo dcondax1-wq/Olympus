@@ -1,6 +1,6 @@
 /* THE BRAIN (day-brain-app 2026-11-24). OLYMPUS NIGHT: black #000, cards #121518, violet outlines #2f3235 / #3b3e41, glow #7a7d80,
-   gold accents #f1c14b, mint #77db89. Phone first (390 x 844), taps >= 44 px, no sideways scroll. */
-:root { --bg: #000; --card: #121518; --card2: #181b1e; --ln: #2f3235; --ln2: #3b3e41; --glow: #7a7d80; --gold: #f1c14b; --mint: #77db89; --red: #ef4444;
+   gold accents #4baff1, mint #77db89. Phone first (390 x 844), taps >= 44 px, no sideways scroll. */
+:root { --bg: #000; --card: #121518; --card2: #181b1e; --ln: #2f3235; --ln2: #3b3e41; --glow: #7a7d80; --gold: #4baff1; --mint: #77db89; --red: #ef4444;
   --tx: #eef1f4; --mut: #9fa2a5; --lav: #ced1d4; --c: #7a7d80; }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--tx); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
@@ -19,7 +19,7 @@ a { color: var(--lav); }
 .pill[data-level="ok"] { border-color: var(--mint); color: var(--mint); box-shadow: 0 0 12px rgba(119,219,137,.25); }
 .pill[data-level="warn"] { border-color: var(--gold); color: var(--gold); }
 .pill[data-level="bad"], .pill[data-level="none"] { color: var(--mut); }
-.sample { margin: 0 14px 6px; padding: 8px 12px; border-radius: 12px; border: 1px dashed var(--gold); color: var(--gold); background: rgba(241,193,75,.06); font-size: 12.5px; }
+.sample { margin: 0 14px 6px; padding: 8px 12px; border-radius: 12px; border: 1px dashed var(--gold); color: var(--gold); background: rgba(75,175,241,.06); font-size: 12.5px; }
 
 /* the brain */
 .stage { position: relative; height: min(38vh, 330px); min-height: 270px; margin: 0 0 4px; overflow: hidden; touch-action: pan-y; background: #050308; }
@@ -45,7 +45,7 @@ a { color: var(--lav); }
   box-shadow: 0 0 18px color-mix(in srgb, var(--c) 35%, transparent); transition: opacity .3s; cursor: pointer; }
 .tag small { display: block; font-weight: 500; font-size: 10.5px; color: var(--c); letter-spacing: 0; }
 .tag.dim { opacity: .28; }
-.tag.on { border-color: var(--gold); box-shadow: 0 0 22px rgba(241,193,75,.45); }
+.tag.on { border-color: var(--gold); box-shadow: 0 0 22px rgba(75,175,241,.45); }
 .head { position: absolute; left: 14px; right: 14px; bottom: 6px; z-index: 2; margin: 0; font-size: 13px; color: var(--lav); text-shadow: 0 0 12px #000; }
 .flat { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 18px 16px 44px; align-content: center;
   background: radial-gradient(60% 50% at 50% 45%, rgba(122,125,128,.22), transparent 70%); }
@@ -87,10 +87,10 @@ a { color: var(--lav); }
 .chain li { padding: 4px 9px; border-radius: 10px; font-size: 11.5px; border: 1px solid var(--ln); color: var(--mut); }
 .chain li.done { color: var(--mint); border-color: rgba(119,219,137,.45); }
 .chain li.done::before { content: "✓ "; }
-.chain li.now { color: #000; background: var(--gold); border-color: var(--gold); font-weight: 700; box-shadow: 0 0 14px rgba(241,193,75,.55); animation: beat 1.6s infinite; }
+.chain li.now { color: #000; background: var(--gold); border-color: var(--gold); font-weight: 700; box-shadow: 0 0 14px rgba(75,175,241,.55); animation: beat 1.6s infinite; }
 .chain li.next { color: var(--lav); border-color: var(--ln2); border-style: dashed; }
 .chain li.off { opacity: .45; }
-@keyframes beat { 50% { box-shadow: 0 0 4px rgba(241,193,75,.2); } }
+@keyframes beat { 50% { box-shadow: 0 0 4px rgba(75,175,241,.2); } }
 .lobe { margin: 8px 0 0; padding-top: 8px; border-top: 1px solid #1e2124; }
 .lobe b { font-size: 12.5px; }
 .wait { margin: 8px 0 0; font-size: 13.5px; }
@@ -157,7 +157,7 @@ a { color: var(--lav); }
 .fage { display: inline-flex; align-items: center; gap: 7px; margin: 0 0 8px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; border: 1px solid var(--ln2); color: var(--mut); background: rgba(0,0,0,.35); }
 .fage i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
 .fage.ok { color: var(--mint); border-color: rgba(119,219,137,.5); box-shadow: 0 0 12px rgba(119,219,137,.18); }
-.fage.warn { color: var(--gold); border-color: rgba(241,193,75,.55); }
+.fage.warn { color: var(--gold); border-color: rgba(241,152,75,.55); }
 .fage.bad { color: #ff8a8a; border-color: rgba(239,68,68,.6); background: rgba(239,68,68,.08); }
 .fage.ok i { animation: fbeat 2.4s ease-in-out infinite; }
 @keyframes fbeat { 50% { opacity: .35; } }

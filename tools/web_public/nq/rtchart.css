@@ -1,5 +1,5 @@
 /* NQ TICKS (day-ascend-chart 2026-12-09): OLYMPUS NIGHT (black, cards #121519, violet outlines + glow, gold accents, mint). */
-:root { --bg: #0f1012; --card: #1a1b1e; --line: #2a2d31; --line2: #34373c; --glow: #7a7d81; --gold: #f1c14b; --mint: #77db89; --red: #ff5d73;
+:root { --bg: #0f1012; --card: #1a1b1e; --line: #2a2d31; --line2: #34373c; --glow: #7a7d81; --gold: #4baff1; --mint: #77db89; --red: #ff5d73;
   --ink: #e9ecf0; --dim: #9fa2a6; color-scheme: dark; }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-text-size-adjust: 100%; }
@@ -14,7 +14,7 @@ body { padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
 .rt-badge { font: 800 12px/1 ui-monospace, Menlo, monospace; padding: 7px 10px; border-radius: 999px; border: 1px solid var(--line2); color: var(--dim); }
 .rt-badge[data-level="live"] { color: var(--mint); border-color: var(--mint); box-shadow: none; }
 .rt-badge[data-level="live"]::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--mint); margin-right: 6px; vertical-align: 1px; }
-.rt-badge[data-level="quiet"], .rt-badge[data-level="closed"] { color: var(--gold); border-color: #6b5520; }
+.rt-badge[data-level="quiet"], .rt-badge[data-level="closed"] { color: var(--gold); border-color: #204d6b; }
 .rt-badge[data-level="stale"], .rt-badge[data-level="offline"] { color: var(--red); border-color: #6e2633; }
 .rt-quote { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; box-shadow: 0 0 18px rgba(0, 0, 0, .12); }
 .rt-last { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }

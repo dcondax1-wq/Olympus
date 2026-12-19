@@ -429,7 +429,7 @@ def part_a():
           and "@media (prefers-reduced-motion: no-preference)" in css and "animation:" not in pre)
     agora = css
     check("a. its own look: the AGORA tokens underneath, then the Renaissance obsidian on top (owner 2026-12-15: black, charcoal, silver, gold only on LIVE; no violet, no cyan), no neon green, no HUD clip",
-          ':root, :root[data-theme="kalshi"]' in css and "--bg: var(--oly-th-n3, #14110e);" in css and "--c: var(--oly-th-a8, #c8a24a);" in css and "--cy: var(--oly-th-info, #4b7a99);" in css
+          ':root, :root[data-theme="kalshi"]' in css and "--bg: var(--oly-th-n3, #14110e);" in css and "--c: var(--oly-th-a8, #4a96c8);" in css and "--cy: var(--oly-th-info, #4b7a99);" in css
           and "#1fe5a6" not in css + agora and "#38e1ff" not in css + agora and "clip-path" not in css + agora
           and "AGORA layer" in css and "Renaissance look" in css and "--c: #c7cdd6;" in css and "--bg: #090a0c;" in css and "#22d3ee" not in css
           and not re.search(r"#9d59ee|#3e255e|#4d2e76|#16131e|#462a6a", css + js) and "skin/neutral.css" in html and 'data-rs="neutral"' in html)
@@ -615,7 +615,7 @@ def run_browser(url, tmp):
         open_("ok", rb)
         body = p.locator("#body").text_content()
         check("d. LIVE · real money: a calm badge (obsidian white / silver / mint / gold, not red)", " ".join(p.locator("#mode").text_content().split()) == "LIVE · real money"
-              and p.evaluate("getComputedStyle(document.getElementById('mode')).color") in ("rgb(230, 233, 238)", "rgb(199, 205, 214)", "rgb(140, 217, 174)", "rgb(241, 193, 75)"), (p.inner_text("#mode"), p.evaluate("getComputedStyle(document.getElementById('mode')).color")))
+              and p.evaluate("getComputedStyle(document.getElementById('mode')).color") in ("rgb(230, 233, 238)", "rgb(199, 205, 214)", "rgb(140, 217, 174)", "rgb(75, 175, 241)"), (p.inner_text("#mode"), p.evaluate("getComputedStyle(document.getElementById('mode')).color")))
         today = dt.datetime.now(NY).date().isoformat()
         tw = sum(1 for x in rtr if x["pnl"] is not None and x["pnl"] > 0 and et_day(x["t"]) == today)
         tl = sum(1 for x in rtr if x["pnl"] is not None and x["pnl"] < 0 and et_day(x["t"]) == today)

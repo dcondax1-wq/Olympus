@@ -64,50 +64,50 @@ export class Hellas {
 
   buildWorld() {
     const W = this.world, T = this.T, scene = this.scene, own = (o) => this.own(o), sunDir = new THREE.Vector3(-.74, .34, -.36).normalize();   // golden hour: the sun low in the north-west, shadows fall long to the south-east
-    this.sunDir = sunDir; this.hemi = new THREE.HemisphereLight('#ecd9bb', '#8a6f52', .92); this.sun = new THREE.DirectionalLight(new THREE.Color(1, .769, .537), 2.7); // 3500 K
+    this.sunDir = sunDir; this.hemi = new THREE.HemisphereLight('#bbd8ec', '#8a6f52', .92); this.sun = new THREE.DirectionalLight(new THREE.Color(1, .769, .537), 2.7); // 3500 K
     this.sun.position.copy(sunDir).multiplyScalar(100); scene.add(this.hemi, this.sun);
-    scene.fog = new THREE.FogExp2('#ecc998', .00005);
-    const skyU = { uTop: { value: C('#5d82a8') }, uMid: { value: C('#e6b98c') }, uHor: { value: C('#f8d49a') }, uSun: { value: C('#ffd08a') }, uSunDir: { value: sunDir } };
+    scene.fog = new THREE.FogExp2('#98caec', .00005);
+    const skyU = { uTop: { value: C('#5d82a8') }, uMid: { value: C('#e6b98c') }, uHor: { value: C('#9ad2f8') }, uSun: { value: C('#8ad0ff') }, uSunDir: { value: sunDir } };
     const sky = new THREE.Mesh(own(new THREE.SphereGeometry(9000, 20, 10)), own(new THREE.ShaderMaterial({ vertexShader: SKY_VS, fragmentShader: SKY_FS, uniforms: skyU, side: THREE.BackSide, depthWrite: false, fog: false })));
     sky.frustumCulled = false; sky.renderOrder = -10; scene.add(sky);
-    this.seaU = { uTime: this.u.uTime, uDeep: { value: C('#2f5f78') }, uShallow: { value: C('#5c97a2') }, uSun: { value: C('#ffd9a0') }, uSky: { value: C('#e6c79c') }, uFog: { value: C('#ecc998') }, uSunDir: { value: sunDir }, uFogD: { value: .00005 }, uMove: { value: this.reduced ? 0 : 1 }, uScale: { value: .12 }, uShimmer: { value: 1 } };
+    this.seaU = { uTime: this.u.uTime, uDeep: { value: C('#2f5f78') }, uShallow: { value: C('#5c97a2') }, uSun: { value: C('#a0d9ff') }, uSky: { value: C('#9cc8e6') }, uFog: { value: C('#98caec') }, uSunDir: { value: sunDir }, uFogD: { value: .00005 }, uMove: { value: this.reduced ? 0 : 1 }, uScale: { value: .12 }, uShimmer: { value: 1 } };
     const sea = new THREE.Mesh(own(new THREE.PlaneGeometry(30000, 30000).rotateX(-Math.PI / 2)), own(new THREE.ShaderMaterial({ vertexShader: SEA_VS, fragmentShader: SEA_FS, uniforms: this.seaU })));
     sea.position.y = -.3; sea.frustumCulled = false; scene.add(sea); this.sea = sea;
     this.ek = envKit({ renderer: this.renderer, scene, tier: this.tierName });          // the scans (olympus/env-kit.js): stone and roof tiles on the cities
     this.matVC = this.ek.mat('marble', { lambert: true, vertexColors: true, color: '#ffffff', dual: 'roof', scale: 0.5, scale2: 0.8 }); this.matPlain = own(new THREE.MeshLambertMaterial({ color: '#ffffff' }));
-    this.matRing = own(new THREE.MeshBasicMaterial({ color: '#e8bb55', transparent: true, opacity: .92, depthWrite: false, fog: false }));
+    this.matRing = own(new THREE.MeshBasicMaterial({ color: '#55ade8', transparent: true, opacity: .92, depthWrite: false, fog: false }));
     this.ring = new THREE.Mesh(own(new THREE.TorusGeometry(1, .05, 6, 44).rotateX(Math.PI / 2)), this.matRing); this.ring.visible = false; this.ring.frustumCulled = false; scene.add(this.ring);
     const G = this.wg = new THREE.Group(); scene.add(G);
     // land: sand under every disc, the land on top, hills: ONE draw call
-    const b = new Batch(), seg = this.lite ? 8 : 14, tintOf = new Map(W.regions.map((R) => [R.key, R.kind === 'desert' ? C('#e2c58c').lerp(C(R.tint), .35) : C('#a8a070').lerp(C(R.tint), .2)])), desert = new Set(W.regions.filter((R) => R.kind === 'desert').map((R) => R.key));
-    for (const d of W.land) b.put(unit.cyl(seg, 1), d.x, -1.2, d.z, d.r + 7, 1.5, d.r + 7, desert.has(d.region) ? '#efd9a6' : PAL.sand, 0, 0, 0, .1);
-    for (const d of W.land) b.put(unit.cyl(seg, .97), d.x, -1, d.z, d.r, 2.2, d.r, tintOf.get(d.region) || '#a8a070', 0, 0, 0, .1);
+    const b = new Batch(), seg = this.lite ? 8 : 14, tintOf = new Map(W.regions.map((R) => [R.key, R.kind === 'desert' ? C('#8cc0e2').lerp(C(R.tint), .35) : C('#7092a8').lerp(C(R.tint), .2)])), desert = new Set(W.regions.filter((R) => R.kind === 'desert').map((R) => R.key));
+    for (const d of W.land) b.put(unit.cyl(seg, 1), d.x, -1.2, d.z, d.r + 7, 1.5, d.r + 7, desert.has(d.region) ? '#a6d2ef' : PAL.sand, 0, 0, 0, .1);
+    for (const d of W.land) b.put(unit.cyl(seg, .97), d.x, -1, d.z, d.r, 2.2, d.r, tintOf.get(d.region) || '#7092a8', 0, 0, 0, .1);
     const dunes = W.hills.filter((h) => h.dune), green = W.hills.filter((h) => !h.dune);
-    dunes.slice(0, Math.round(T.hills * .6)).forEach((h, i) => b.put(unit.cone(this.lite ? 5 : 7), h.x, 1.1, h.z, h.r, h.h, h.r * .62, i % 2 ? '#ecd29a' : '#dcbc80', (i * 37 % 60) / 100 - .9, 0, 0, .12));
+    dunes.slice(0, Math.round(T.hills * .6)).forEach((h, i) => b.put(unit.cone(this.lite ? 5 : 7), h.x, 1.1, h.z, h.r, h.h, h.r * .62, i % 2 ? '#9acbec' : '#80b7dc', (i * 37 % 60) / 100 - .9, 0, 0, .12));
     for (const f of W.features || []) {
-      if (f.kind === 'pyramid') { b.put(unit.cone(4), f.x, 1.1, f.z, f.s, f.s * .78, f.s, '#e3c080', Math.PI / 4, 0, 0, .18); b.put(unit.cone(4), f.x + f.s * 1.1, 1.1, f.z + f.s * .5, f.s * .5, f.s * .4, f.s * .5, '#d9b472', Math.PI / 4, 0, 0, .18); }
-      else if (f.kind === 'obelisk') { b.box(f.x, 1.1, f.z, f.s * .3, f.s * .12, f.s * .3, PAL.stone); b.put(unit.cyl(4, .6), f.x, 1.1 + f.s * .12, f.z, f.s * .1, f.s * 1.15, f.s * .1, '#e6d3a8', Math.PI / 4); b.put(unit.cone(4), f.x, 1.1 + f.s * 1.27, f.z, f.s * .065, f.s * .14, f.s * .065, PAL.gold, Math.PI / 4); }
+      if (f.kind === 'pyramid') { b.put(unit.cone(4), f.x, 1.1, f.z, f.s, f.s * .78, f.s, '#80bbe3', Math.PI / 4, 0, 0, .18); b.put(unit.cone(4), f.x + f.s * 1.1, 1.1, f.z + f.s * .5, f.s * .5, f.s * .4, f.s * .5, '#72b0d9', Math.PI / 4, 0, 0, .18); }
+      else if (f.kind === 'obelisk') { b.box(f.x, 1.1, f.z, f.s * .3, f.s * .12, f.s * .3, PAL.stone); b.put(unit.cyl(4, .6), f.x, 1.1 + f.s * .12, f.z, f.s * .1, f.s * 1.15, f.s * .1, '#a8cde6', Math.PI / 4); b.put(unit.cone(4), f.x, 1.1 + f.s * 1.27, f.z, f.s * .065, f.s * .14, f.s * .065, PAL.gold, Math.PI / 4); }
       else { b.put(unit.cyl(this.lite ? 7 : 10, 1), f.x, 1.12, f.z, f.s * .95, .12, f.s * .95, '#8fa06a', 0, 0, 0, .05); b.put(unit.cyl(this.lite ? 6 : 9, 1), f.x, 1.2, f.z, f.s * .5, .1, f.s * .5, '#4f86a0', 0, 0, 0, .05);
         for (let k = 0; k < (this.lite ? 3 : 5); k++) { const a = k * 1.9 + f.s, x = f.x + Math.cos(a) * f.s * .72, z = f.z + Math.sin(a) * f.s * .72; b.cyl(x, 1.2, z, .22, 3.2, PAL.timber, 4, .7); b.put(unit.cone(5), x, 3.9, z, 1.5, 1.1, 1.5, '#6f8a46'); } }
     }
     for (const s of W.sites || []) { b.box(s.x, 1.1, s.z, 9, .5, 7, PAL.marbleD); for (const [dx, dz] of [[-3.6, -2.6], [3.6, -2.6], [-3.6, 2.6], [3.6, 2.6]]) b.box(s.x + dx, 1.6, s.z + dz, .35, 5.5, .35, PAL.timber); b.box(s.x, 6.9, s.z - 2.6, 7.6, .3, .3, PAL.timber); b.box(s.x, 6.9, s.z + 2.6, 7.6, .3, .3, PAL.timber); b.box(s.x - 1.4, 1.6, s.z, 2.4, 2.2, 3, PAL.marble); }
-    if (W.camp && (W.builders || []).length) for (let k = 0; k < 4; k++) b.put(unit.cone(6), W.camp.x - 12 + k * 8, 1.1, W.camp.z + 14 + (k % 2) * 5, 3, 3.2, 3, k % 2 ? '#f1e6cd' : '#e3cfa6');
-    green.slice(0, T.hills).forEach((h, i) => { b.cone(h.x, 1.1, h.z, h.r, h.h, i % 3 ? '#9a9668' : '#b3a283', this.lite ? 5 : 7); if (!this.lite && h.h > 14) b.cone(h.x, 1.1 + h.h * .62, h.z, h.r * .4, h.h * .4, '#e6dcc4', 6); });
+    if (W.camp && (W.builders || []).length) for (let k = 0; k < 4; k++) b.put(unit.cone(6), W.camp.x - 12 + k * 8, 1.1, W.camp.z + 14 + (k % 2) * 5, 3, 3.2, 3, k % 2 ? '#cde3f1' : '#a6cbe3');
+    green.slice(0, T.hills).forEach((h, i) => { b.cone(h.x, 1.1, h.z, h.r, h.h, i % 3 ? '#9a9668' : '#83a0b3', this.lite ? 5 : 7); if (!this.lite && h.h > 14) b.cone(h.x, 1.1 + h.h * .62, h.z, h.r * .4, h.h * .4, '#c4d8e6', 6); });
     G.add(new THREE.Mesh(own(b.geometry()), this.matVC)); this.landTris = b.tris;
     // markers: walls (the colour says adopted against rejected), little houses (the count says the size), a gold acropolis
-    const P = W.poleis, n = P.length, d = new THREE.Object3D(), col = new THREE.Color(), bad = C('#c96a4a'), mid = C('#d9c7a0'), good = C('#7f8a52');
+    const P = W.poleis, n = P.length, d = new THREE.Object3D(), col = new THREE.Color(), bad = C('#c96a4a'), mid = C('#a0c2d9'), good = C('#7f8a52');
     this.base = new THREE.InstancedMesh(own(unit.cyl(this.lite ? 8 : 12, .92).clone()), this.matPlain, n);
     const nb = P.map((p) => (p.capital ? T.blocks + 6 : clamp(Math.round(1.5 + Math.sqrt(p.size) * 1.15), 2, T.blocks))), total = nb.reduce((s, x) => s + x, 0);
     this.blocks = new THREE.InstancedMesh(this.lite ? unit.houseFar() : unit.house(), this.matVC, total); this.blockAt = [];
     const golds = P.filter((p) => p.gold);
-    const ab = new Batch(); ab.cyl(0, 0, 0, 1, .9, '#b3a283', this.lite ? 6 : 8, .7); ab.box(0, .9, 0, 1.15, .12, .8, PAL.marble); ab.box(0, 1.02, 0, .95, .5, .6, PAL.marbleD); ab.roof(0, 1.52, 0, .72, .32, 1.1, PAL.gold, Math.PI / 2);
+    const ab = new Batch(); ab.cyl(0, 0, 0, 1, .9, '#83a0b3', this.lite ? 6 : 8, .7); ab.box(0, .9, 0, 1.15, .12, .8, PAL.marble); ab.box(0, 1.02, 0, .95, .5, .6, PAL.marbleD); ab.roof(0, 1.52, 0, .72, .32, 1.1, PAL.gold, Math.PI / 2);
     if (!this.lite) for (const sx of [-.42, -.14, .14, .42]) ab.cyl(sx, 1.02, .34, .05, .5, PAL.marble, 5);
     this.acro = new THREE.InstancedMesh(own(ab.geometry()), this.matVC, Math.max(1, golds.length)); this.acro.count = golds.length; this.acroTris = ab.tris;
     let bi = 0, gi = 0; this.markerInfo = [];
     P.forEach((p, i) => {
       const r = rng(hash32('mk:' + p.id)), share = clamp(p.share || 0, 0, 1);
       const ruin = p.activity && p.activity.state === 'ruin';
-      col.copy(share < .5 ? bad.clone().lerp(mid, share * 2) : mid.clone().lerp(good, (share - .5) * 2)); if (p.capital) col.set('#e8d9b8'); if (ruin) col.set(p.biome === 'desert' ? '#cfae7c' : '#a99a84'); this.base.setColorAt(i, col);
+      col.copy(share < .5 ? bad.clone().lerp(mid, share * 2) : mid.clone().lerp(good, (share - .5) * 2)); if (p.capital) col.set('#b8d5e8'); if (ruin) col.set(p.biome === 'desert' ? '#7caecf' : '#a99a84'); this.base.setColorAt(i, col);
       const info = { b0: bi, nb: nb[i], gi: p.gold ? gi : -1, items: [], ruin };
       for (let k = 0; k < nb[i]; k++) { const th = k * 2.399963 + r() * .5, rr = p.mr * (p.gold ? .42 + .42 * Math.sqrt((k + .5) / nb[i]) : .82 * Math.sqrt((k + .5) / nb[i])), s = p.mr * (.2 + r() * .08) * (p.capital ? .7 : 1);
         info.items.push({ x: Math.cos(th) * rr, z: Math.sin(th) * rr, s, h: s * (.9 + r() * .7) * (ruin ? (r() < .4 ? .12 : .42) : 1), ry: r() * 3.14 }); const t = .86 + r() * .14; if (ruin) col.setRGB(t * .95, t * .74, t * .5); else col.setRGB(t, t * (.94 + r() * .06), t * (.84 + r() * .1)); this.blocks.setColorAt(bi + k, col); }
@@ -120,13 +120,13 @@ export class Hellas {
     const sg = own(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2).translate(.5, 0, 0)); this.shadows = new THREE.InstancedMesh(sg, own(new THREE.MeshBasicMaterial({ color: '#2a1c10', transparent: true, opacity: .24, depthWrite: false })), n); this.shadows.frustumCulled = false; this.shadows.renderOrder = 1; G.add(this.shadows);
     // what each city is working on: a brazier flame and smoke over every city that is at work (real data: hellas-data.js setActivity)
     this.working = P.filter((p) => p.activity && p.activity.state === 'working');
-    if (this.working.length) { this.flames = new THREE.InstancedMesh(own(new THREE.ConeGeometry(1, 2.4, 5).translate(0, 1.2, 0)), own(new THREE.MeshBasicMaterial({ color: '#f4a63c' })), this.working.length); this.flames.frustumCulled = false; G.add(this.flames);
-      if (!this.lite) { this.smoke = new THREE.InstancedMesh(own(new THREE.IcosahedronGeometry(1, 0)), own(new THREE.MeshBasicMaterial({ color: '#e9dcc6', transparent: true, opacity: .34, depthWrite: false })), this.working.length * 3); this.smoke.frustumCulled = false; this.smoke.renderOrder = 2; G.add(this.smoke); } }
+    if (this.working.length) { this.flames = new THREE.InstancedMesh(own(new THREE.ConeGeometry(1, 2.4, 5).translate(0, 1.2, 0)), own(new THREE.MeshBasicMaterial({ color: '#3caaf4' })), this.working.length); this.flames.frustumCulled = false; G.add(this.flames);
+      if (!this.lite) { this.smoke = new THREE.InstancedMesh(own(new THREE.IcosahedronGeometry(1, 0)), own(new THREE.MeshBasicMaterial({ color: '#c6dbe9', transparent: true, opacity: .34, depthWrite: false })), this.working.length * 3); this.smoke.frustumCulled = false; this.smoke.renderOrder = 2; G.add(this.smoke); } }
     // caravans: camels on the desert routes (phone-high) and the builders travelling to the city each one is building (always)
     this.builders = W.builders || []; this.caravanRoutes = this.lite ? [] : W.routes.filter((r) => r.caravan).slice(0, 14);
     const nc = this.caravanRoutes.length * 2;
     if (this.builders.length) { this.builderCrowd = makeCrowd(this.builders.map((b) => lookOf(b.pid, 'builder')), { lite: this.lite }); G.add(this.builderCrowd.mesh); }
-    if (nc) { const cb = new Batch(); cb.box(0, .9, 0, .7, .9, 1.9, '#ffffff'); cb.box(0, 1.5, .95, .32, .95, .36, '#ffffff'); cb.box(0, 2.3, 1.2, .34, .34, .6, '#ffffff'); for (const [x, z] of [[-.25, -.7], [.25, -.7], [-.25, .7], [.25, .7]]) cb.box(x, 0, z, .16, .9, .16, '#e8e0d0'); cb.box(0, 1.8, -.1, .9, .5, 1, '#c9a060');
+    if (nc) { const cb = new Batch(); cb.box(0, .9, 0, .7, .9, 1.9, '#ffffff'); cb.box(0, 1.5, .95, .32, .95, .36, '#ffffff'); cb.box(0, 2.3, 1.2, .34, .34, .6, '#ffffff'); for (const [x, z] of [[-.25, -.7], [.25, -.7], [-.25, .7], [.25, .7]]) cb.box(x, 0, z, .16, .9, .16, '#d0dee8'); cb.box(0, 1.8, -.1, .9, .5, 1, '#609fc9');
       this.caravan = new THREE.InstancedMesh(own(cb.geometry()), this.matVC, nc); this.caravan.frustumCulled = false; for (let i = 0; i < nc; i++) { col.set('#c79a62'); this.caravan.setColorAt(i, col); } this.caravan.instanceColor.needsUpdate = true; G.add(this.caravan); }
     this.markerScale = 0; this.setMarkerScale(1); this.lifeTick(0, true);
     // trade routes: one line set; ships sail them (none in LITE, still in reduced motion)
@@ -134,7 +134,7 @@ export class Hellas {
     const rg = own(new THREE.BufferGeometry()); rg.setAttribute('position', new THREE.Float32BufferAttribute(rp, 3));
     this.routes = new THREE.LineSegments(rg, own(new THREE.LineBasicMaterial({ color: '#8a5a2c', transparent: true, opacity: .55 }))); this.routes.frustumCulled = false; G.add(this.routes);
     const ns = Math.min(T.ships, W.routes.length);
-    if (ns) { const sb = new Batch(); sb.box(0, 0, 0, 1, .35, 2.6, PAL.timber); sb.box(0, .35, 0, .08, 2, .08, PAL.timber); sb.box(0, .9, .1, 1.5, 1.2, .06, '#f1e6cd');
+    if (ns) { const sb = new Batch(); sb.box(0, 0, 0, 1, .35, 2.6, PAL.timber); sb.box(0, .35, 0, .08, 2, .08, PAL.timber); sb.box(0, .9, .1, 1.5, 1.2, .06, '#cde3f1');
       this.ships = new THREE.InstancedMesh(own(sb.geometry()), this.matVC, ns); this.ships.frustumCulled = false; G.add(this.ships);
       const r = rng(hash32('ships')); this.shipDef = Array.from({ length: ns }, (_, i) => ({ route: W.routes[Math.floor(i * W.routes.length / ns)], ph: r(), sp: .012 + r() * .012 })); this.shipsTick(0); }
   }
@@ -178,19 +178,19 @@ export class Hellas {
     this.disposePolis(); const plan = planPolis(p), T = this.T, G = new THREE.Group(), keep = this.pKeep = [], own = (g) => { keep.push(g); return g; }, r = rng(hash32('look:' + p.id));
     this.polis = p; this.plan = plan; this.pg = G; this.streams++;
     const b = new Batch(), R = plan.R, A = plan.agoraR, seg = this.lite ? 20 : 36, ruin = !!(p.activity && p.activity.state === 'ruin'), desert = p.biome === 'desert', work = !!(p.activity && p.activity.state === 'working'); plan.ruin = ruin; plan.desert = desert;
-    b.put(unit.cyl(seg, 1), 0, -1.6, 0, R + 96, 1.5, R + 96, desert ? '#efd9a6' : PAL.sand, 0, 0, 0, .1);
-    b.put(unit.cyl(seg, .985), 0, -1.5, 0, R + 80, 1.5, R + 80, desert ? '#e2c58c' : '#a8a070', 0, 0, 0, .1);
-    b.put(unit.cyl(seg, 1), 0, -1.45, 0, R - 1, 1.5, R - 1, desert ? '#d8bf90' : '#b9ab8a', 0, 0, 0, .05);                 // the city floor
-    if (desert) for (let i = 0; i < (this.lite ? 6 : 12); i++) { const a = r() * 6.283, rr = R + 18 + r() * 54, s = 10 + r() * 12; b.put(unit.cone(this.lite ? 5 : 7), Math.cos(a) * rr, 0, Math.sin(a) * rr, s, 2 + r() * 3, s * .6, i % 2 ? '#ecd29a' : '#dcbc80', r() * 3, 0, 0, .12); }
+    b.put(unit.cyl(seg, 1), 0, -1.6, 0, R + 96, 1.5, R + 96, desert ? '#a6d2ef' : PAL.sand, 0, 0, 0, .1);
+    b.put(unit.cyl(seg, .985), 0, -1.5, 0, R + 80, 1.5, R + 80, desert ? '#8cc0e2' : '#7092a8', 0, 0, 0, .1);
+    b.put(unit.cyl(seg, 1), 0, -1.45, 0, R - 1, 1.5, R - 1, desert ? '#90bbd8' : '#8aa6b9', 0, 0, 0, .05);                 // the city floor
+    if (desert) for (let i = 0; i < (this.lite ? 6 : 12); i++) { const a = r() * 6.283, rr = R + 18 + r() * 54, s = 10 + r() * 12; b.put(unit.cone(this.lite ? 5 : 7), Math.cos(a) * rr, 0, Math.sin(a) * rr, s, 2 + r() * 3, s * .6, i % 2 ? '#9acbec' : '#80b7dc', r() * 3, 0, 0, .12); }
     b.put(unit.cyl(this.lite ? 14 : 24, 1), 0, -1.4, 0, A, 1.5, A, PAL.paving, 0, 0, 0, .05);        // the agora
-    for (const D of plan.districts) b.box(D.x, .02, D.z, D.w + 8, .06, D.h + 8, C('#c3b494').lerp(C(D.tint), .16));
-    for (const V of plan.villages) b.box(V.x, .06, V.z, V.w + 2, .06, V.d + 2, '#cbbd9c');
+    for (const D of plan.districts) b.box(D.x, .02, D.z, D.w + 8, .06, D.h + 8, C('#94b0c3').lerp(C(D.tint), .16));
+    for (const V of plan.villages) b.box(V.x, .06, V.z, V.w + 2, .06, V.d + 2, '#9cb8cb');
     // the wall with towers and a south gate
     const N = clamp(Math.round(R / 7), 18, this.lite ? 28 : 48), step = Math.PI * 2 / N, len = 2 * R * Math.tan(step / 2) + .4;
-    for (let i = 0; i < N; i++) { const a = i * step + step / 2, x = Math.cos(a) * R, z = Math.sin(a) * R, gate = Math.abs(a - Math.PI / 2) < step * .6, broken = ruin && i % 3 === 1; if (!gate) b.box(x, 0, z, 1.6, broken ? 1.4 + (i % 4) * .5 : ruin ? 4.6 : 6.2, len, ruin ? '#c9a878' : PAL.lime, -a);
+    for (let i = 0; i < N; i++) { const a = i * step + step / 2, x = Math.cos(a) * R, z = Math.sin(a) * R, gate = Math.abs(a - Math.PI / 2) < step * .6, broken = ruin && i % 3 === 1; if (!gate) b.box(x, 0, z, 1.6, broken ? 1.4 + (i % 4) * .5 : ruin ? 4.6 : 6.2, len, ruin ? '#78a9c9' : PAL.lime, -a);
       if (i % 3 === 0 || gate) b.box(Math.cos(a - step / 2) * R, 0, Math.sin(a - step / 2) * R, 3.4, 8.6, 3.4, PAL.stone, -a + step / 2); }
     // the acropolis: a rock, a temple (gold roof when the polis has something adopted)
-    const hr = plan.hillR, hh = 7 + Math.min(8, A * .12); b.put(unit.cyl(this.lite ? 8 : 12, .72), 0, 0, 0, hr, hh, hr, '#b3a283', 0, 0, 0, .3);
+    const hr = plan.hillR, hh = 7 + Math.min(8, A * .12); b.put(unit.cyl(this.lite ? 8 : 12, .72), 0, 0, 0, hr, hh, hr, '#83a0b3', 0, 0, 0, .3);
     const tw = hr * .95, td = hr * .6; b.box(0, hh, 0, tw + 1.6, .7, td + 1.6, PAL.marbleD); b.box(0, hh + .7, 0, tw * .78, tw * .34, td * .7, PAL.marble);
     const nc = this.lite ? 4 : 6; for (let i = 0; i < nc; i++) for (const s of [-1, 1]) b.col(-tw / 2 + .5 + i * (tw - 1) / (nc - 1), hh + .7, s * td / 2, .42, tw * .34, PAL.marble, this.lite);
     if (!ruin) { b.box(0, hh + .7 + tw * .34 + .2, 0, tw + .8, .6, td + .8, PAL.marbleD); b.roof(0, hh + 1.5 + tw * .34, 0, td + 1, tw * .16, tw + .8, plan.gold ? PAL.gold : PAL.terra, Math.PI / 2); }
@@ -218,7 +218,7 @@ export class Hellas {
     this.npcs.forEach((q, k) => { const V = plan.villages[q.village]; this.people.push({ kind: 'towns', id: `towns:${p.id}:${V.idx}:${k}`, loop: q, x: 0, z: 0, ry: 0, make: () => townsPerson(p, V, V.houses.map((h) => plan.houses[h].row), k) }); });
     this.people.forEach((P, i) => { P.i = i; P.look = lookOf(P.id, P.kind === 'keeper' ? 'keeper' : ''); Object.defineProperty(P, 'person', { get() { return P._p || (P._p = P.make()); } }); });
     // QA6: the rigged cast (town-cast.js): photos of the real 3D people far away, full rigged figures near you; the toy figures only until the photos are ready
-    this.crowd = makeTownCast(THREE, this.people.map((P) => ({ id: P.id })), { lite: this.lite, looks: this.people.map((P) => P.look), reduced: this.reduced, tint: desert ? '#f6e0bf' : '#f1dcc2',
+    this.crowd = makeTownCast(THREE, this.people.map((P) => ({ id: P.id })), { lite: this.lite, looks: this.people.map((P) => P.look), reduced: this.reduced, tint: desert ? '#bfe0f6' : '#f1dcc2',
       surface: (x, z) => (Math.hypot(x, z) < A + 1 ? 'stone' : desert || ruin ? 'sand' : 'stone') }); own(this.crowd); this.npcMesh = this.crowd.mesh; G.add(this.npcMesh); this.talk = null; this.npcTick(0);
     // a city at work: a brazier burns on every district stele (one more draw call)
     if (work && plan.districts.length) { const fm = new THREE.InstancedMesh(own(new THREE.ConeGeometry(.55, 1.5, 5).translate(0, .75, 0)), this.flames ? this.flames.material : this.matRing, plan.districts.length); fm.frustumCulled = false;

@@ -1,6 +1,6 @@
-/* P&L calendar page (h6-pnlcal 2026-12-02): OLYMPUS NIGHT. Black, cards #121519, violet #2f3236 / #3c3f43 + glow #7a7d81, gold #f1c14b, mint #77db89.
+/* P&L calendar page (h6-pnlcal 2026-12-02): OLYMPUS NIGHT. Black, cards #121519, violet #2f3236 / #3c3f43 + glow #7a7d81, gold #4baff1, mint #77db89.
    Grid + day cells come from pnlcal.css (the Accounts card); this file is the page shell. 390 px first, text >= 12 px, taps >= 44 px. */
-:root { --bg: #0f1012; --card: #1a1b1e; --line: #2a2d31; --line2: #34373c; --glow: #7a7d81; --gold: #f1c14b; --mint: #77db89; --ink: #eef1f5; --dim: #9fa2a6; color-scheme: dark; }
+:root { --bg: #0f1012; --card: #1a1b1e; --line: #2a2d31; --line2: #34373c; --glow: #7a7d81; --gold: #4baff1; --mint: #77db89; --ink: #eef1f5; --dim: #9fa2a6; color-scheme: dark; }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--ink); }
 body { font: 15px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-text-size-adjust: 100%; overflow-x: hidden;

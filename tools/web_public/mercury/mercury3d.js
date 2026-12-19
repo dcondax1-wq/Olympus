@@ -7,13 +7,13 @@ import * as THREE from '../jarvis/three.module.min.js';
 const O = window.OLYMPUS || null;
 const cv = document.getElementById('stage');
 const box = cv ? cv.parentElement : null;
-const COL = { deal: 0xc8a24a, reset: 0x7f8a52, rule: 0xc96a4a };
+const COL = { deal: 0x4a96c8, reset: 0x7f8a52, rule: 0xc96a4a };
 const state = { scene: null, renderer: null, camera: null, tags: [], pedestal: null, raf: 0, t0: performance.now(), still: false, dead: false, ready: false, count: 0 };
 
 function label(text, kind) {
   const c = document.createElement('canvas'); c.width = 256; c.height = 128;
   const g = c.getContext('2d'), hex = '#' + COL[kind].toString(16).padStart(6, '0');
-  g.fillStyle = '#f3ece0'; g.fillRect(0, 0, 256, 128);
+  g.fillStyle = '#e0ebf3'; g.fillRect(0, 0, 256, 128);
   g.strokeStyle = hex; g.lineWidth = 6; g.strokeRect(10, 10, 236, 108);
   g.setLineDash([6, 6]); g.lineWidth = 2; g.strokeRect(22, 22, 212, 84);
   g.setLineDash([]); g.fillStyle = '#2a2118'; g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -39,10 +39,10 @@ function build() {
   const camera = new THREE.PerspectiveCamera(38, 1.8, 0.1, 40);
   camera.position.set(0, 2.2, 7.2); camera.lookAt(0, 1.0, 0);
   // warm light: low sun from the front-left (about 3000 K), a soft warm fill
-  const sun = new THREE.DirectionalLight(0xffd7a0, 2.4); sun.position.set(-4, 6, 5); scene.add(sun);
-  scene.add(new THREE.HemisphereLight(0xffe6c4, 0x3a2e22, 0.9));
+  const sun = new THREE.DirectionalLight(0xa0d9ff, 2.4); sun.position.set(-4, 6, 5); scene.add(sun);
+  scene.add(new THREE.HemisphereLight(0xc4e7ff, 0x3a2e22, 0.9));
   // the marble pedestal: plinth, shaft, capital, a bronze ring
-  const marble = new THREE.MeshStandardMaterial({ color: 0xf1e9db, roughness: 0.42, metalness: 0.0 });
+  const marble = new THREE.MeshStandardMaterial({ color: 0xdbe8f1, roughness: 0.42, metalness: 0.0 });
   const bronze = new THREE.MeshStandardMaterial({ color: 0x9c6b3c, roughness: 0.45, metalness: 0.6 });
   const ped = new THREE.Group();
   const part = (geo, mat, y) => { const m = new THREE.Mesh(geo, mat); m.position.y = y; ped.add(m); return m; };
@@ -52,7 +52,7 @@ function build() {
   part(new THREE.CylinderGeometry(0.95, 0.7, 0.22, 40), marble, 1.86);
   part(new THREE.CylinderGeometry(0.98, 0.98, 0.06, 40), bronze, 2.0);
   // a small gold coin resting on top
-  const coin = part(new THREE.CylinderGeometry(0.34, 0.34, 0.07, 36), new THREE.MeshStandardMaterial({ color: 0xc8a24a, roughness: 0.35, metalness: 0.8 }), 2.08);
+  const coin = part(new THREE.CylinderGeometry(0.34, 0.34, 0.07, 36), new THREE.MeshStandardMaterial({ color: 0x4a96c8, roughness: 0.35, metalness: 0.8 }), 2.08);
   coin.rotation.z = 0.35; coin.userData.coin = true;
   scene.add(ped);
   const floor = new THREE.Mesh(new THREE.CircleGeometry(6, 48), new THREE.MeshStandardMaterial({ color: 0x2a2118, roughness: 0.9 }));

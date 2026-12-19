@@ -158,7 +158,7 @@ function draw() {
     if (e.target) { const tv = near(e) ? e.target : (e.target > e.px ? hi : lo); g.fillStyle = 'rgba(119,219,137,.08)'; g.fillRect(x0, Math.min(y(e.px), y(tv)), x1 - x0, Math.abs(y(tv) - y(e.px))); }
     g.fillStyle = 'rgba(239,68,68,.08)'; g.fillRect(x0, Math.min(y(e.px), y(e.stop)), x1 - x0, Math.abs(y(e.stop) - y(e.px)));
     const line = (v, col, dash) => { g.setLineDash(dash); g.strokeStyle = col; g.lineWidth = 1.4; g.beginPath(); g.moveTo(x0, y(v)); g.lineTo(x1, y(v)); g.stroke(); g.setLineDash([]); };
-    line(e.px, '#f1c14b', []); line(e.stop, '#ef4444', [5, 4]);
+    line(e.px, '#4baff1', []); line(e.stop, '#ef4444', [5, 4]);
     if (e.target && near(e)) line(e.target, '#77db89', [5, 4]);
     else if (e.target) {                                       // off the scale: an arrow at the edge with its price
       const up = e.target > e.px, yy = up ? top + 4 : bot - 4;
@@ -166,7 +166,7 @@ function draw() {
       g.textAlign = 'right';
       g.fillText(`${up ? '\u2191' : '\u2193'} target ${Math.round(e.target).toLocaleString('en-US')}`, R - 4, up ? yy + 26 : yy - 14);
     }
-    g.fillStyle = '#f1c14b'; g.font = '700 12px system-ui, sans-serif'; g.textAlign = 'left';
+    g.fillStyle = '#4baff1'; g.font = '700 12px system-ui, sans-serif'; g.textAlign = 'left';
     g.fillText(`${e.bot === 'LIT' ? 'LIT' : (e.member || 'ATLAS')} ${long ? '▲' : '▼'}`, x0 + 2, y(e.px) - 5);
   }
   // candles (the last one grows while the playhead moves through it)
@@ -185,11 +185,11 @@ function draw() {
     if (e.i < a || e.i > i) continue;
     const b = B[e.i], yy = e.kind === 'exit' ? y(b[4]) : e.side === 'long' ? y(b[3]) + 12 : y(b[2]) - 12;
     g.beginPath(); g.arc(x(e.i), yy, e.kind === 'setup' ? 3 : 5, 0, Math.PI * 2);
-    g.fillStyle = e.kind === 'exit' ? ((e.r || 0) >= 0 ? '#77db89' : '#ef4444') : e.kind === 'setup' ? 'rgba(207, 210, 214, .7)' : '#f1c14b';
+    g.fillStyle = e.kind === 'exit' ? ((e.r || 0) >= 0 ? '#77db89' : '#ef4444') : e.kind === 'setup' ? 'rgba(207, 210, 214, .7)' : '#4baff1';
     g.shadowColor = g.fillStyle; g.shadowBlur = 10; g.fill(); g.shadowBlur = 0;
   }
   // the playhead
-  g.strokeStyle = 'rgba(241,193,75,.6)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x(i) + cw / 2 + 2, top - 6); g.lineTo(x(i) + cw / 2 + 2, bot + 6); g.stroke();
+  g.strokeStyle = 'rgba(75,175,241,.6)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x(i) + cw / 2 + 2, top - 6); g.lineTo(x(i) + cw / 2 + 2, bot + 6); g.stroke();
   g.fillStyle = 'rgba(207, 210, 214, .8)'; g.font = '12px system-ui, sans-serif'; g.textAlign = 'center';
   for (let k = a; k <= z; k += Math.max(6, Math.round((z - a) / 5))) if (B[k] && x(k) > 22 && x(k) < R - 16) g.fillText(hm(B[k][0]), x(k), H - 8);
 }

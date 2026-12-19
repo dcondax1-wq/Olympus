@@ -16,7 +16,7 @@
   try { if (localStorage.getItem('jfx') === 'off') still = true; } catch (e) { /* private mode */ }
   try { if (window.OLYMPUS && OLYMPUS.fx && OLYMPUS.fx() === 'off') still = true; } catch (e) { /* kit missing */ }
   var T = null, R = null, DATA = null, S = { mode: 'wait', fps: 0, zoom: 0, bars: 0, trade: false, fallback: false };
-  var VIOLET = 0x7a7d81, GOLD = 0xf1c14b, MINT = 0x77db89, RED = 0xef5a6a;
+  var VIOLET = 0x7a7d81, GOLD = 0x4baff1, MINT = 0x77db89, RED = 0xef5a6a;
   function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
   function num(v) { return typeof v === 'number' && isFinite(v) ? v : null; }
   function px(v) { return v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
@@ -181,7 +181,7 @@
     beam.position.set(R.lastX, R.lastY + 3, 0); if (isIdle) beam.visible = false;
     var spr = new T.Sprite(new T.SpriteMaterial({ map: R.tex, color: GOLD, transparent: true, opacity: .95, blending: T.AdditiveBlending, depthWrite: false }));
     spr.position.set(R.lastX, R.lastY, .1); spr.scale.set(.9, .9, 1); if (isIdle) spr.visible = false;
-    var core = new T.Mesh(new T.SphereGeometry(.08, 16, 12), new T.MeshBasicMaterial({ color: 0xfff3c4 })); core.position.copy(spr.position); if (isIdle) core.visible = false;
+    var core = new T.Mesh(new T.SphereGeometry(.08, 16, 12), new T.MeshBasicMaterial({ color: 0xc4e7ff })); core.position.copy(spr.position); if (isIdle) core.visible = false;
     dyn.add(beam, spr, core); R.spr = spr; R.core = core;
     R.planes = [];
     if (d.trade) {

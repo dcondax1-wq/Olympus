@@ -16,7 +16,7 @@ const clear = (el) => { while (el.firstChild) el.removeChild(el.firstChild); };
 const reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 const S = { fixture: null, inputs: null, demo: false, forced: false, workers: [], head: null, events: [], next: [], sel: null, crate: -1, follow: '', view: 'plan', floor: null, ready: false, now: Date.now(), tried: false,
   people: [], place: 'library', chat: null, standing: false, builders: [], hands: null, bsel: null, bdoc: null, bdemo: false, scrollI: 0, stream: [], win: null, range: '24h', cur: 1, playing: false, speed: 1, at: null, board: null, pipe: null, cat: '', sayI: 0, tour: false };
-const LAMPC = { working: '#8fa05a', idle: '#4b7a99', stale: '#e0b060', failed: '#c96a4a', sample: '#b8ad98' };
+const LAMPC = { working: '#8fa05a', idle: '#4b7a99', stale: '#e29c5e', failed: '#c96a4a', sample: '#b8ad98' };
 
 async function getJSON(url, ms) {
   const ac = typeof AbortController === 'function' ? new AbortController() : null, timer = ac ? setTimeout(() => ac.abort(), ms || 6000) : 0;
@@ -66,11 +66,11 @@ const ICON = {
 function drawPlan(svg, mini) {
   clear(svg);
   const me = mini && S.floor && S.floor.ok ? S.floor.pos() : null, hot = new Set(S.at ? S.at.active : []);
-  svg.appendChild(sv('rect', { x: 6, y: 8, width: 348, height: 276, rx: 8, fill: mini ? 'rgba(29,25,20,.2)' : '#2a2318', stroke: '#9c6b3c', 'stroke-width': mini ? 3 : 1.5 }));
+  svg.appendChild(sv('rect', { x: 6, y: 8, width: 348, height: 276, rx: 8, fill: mini ? 'rgba(29,25,20,.2)' : '#18232a', stroke: '#9c6b3c', 'stroke-width': mini ? 3 : 1.5 }));
   for (const hl of C.HALLS) {
     const x = sx(hl.x0) + 2, y = sy(hl.z0) + 2, w = sx(hl.x1) - sx(hl.x0) - 4, hh = sy(hl.z1) - sy(hl.z0) - 4, here = me && me.hall === hl.id;
     svg.appendChild(sv('rect', { x, y, width: w, height: hh, rx: 5, fill: hl.tone, opacity: here ? 0.34 : mini ? 0.14 : 0.1 }));
-    if (!mini) svg.appendChild(sv('text', { x: x + 6, y: y + 12, fill: '#cfc4b2', 'font-size': 9, 'font-weight': 600 }, hl.name));
+    if (!mini) svg.appendChild(sv('text', { x: x + 6, y: y + 12, fill: '#b2c3cf', 'font-size': 9, 'font-weight': 600 }, hl.name));
   }
   // the cross of inner walls, with a gap for each door
   for (const ax of ['x', 'z']) {
@@ -79,13 +79,13 @@ function drawPlan(svg, mini) {
     for (const d of ds) { seg(from, d.c - d.half); from = d.c + d.half; }
     seg(from, len);
   }
-  if (!mini) { svg.appendChild(sv('rect', { x: sx(C.START.x) - 14, y: 281, width: 28, height: 5, rx: 2, fill: '#c8a24a' })); svg.appendChild(sv('text', { x: sx(C.START.x) + 20, y: 279, fill: '#9a8f7d', 'font-size': 8.5 }, 'Front door')); }
+  if (!mini) { svg.appendChild(sv('rect', { x: sx(C.START.x) - 14, y: 281, width: 28, height: 5, rx: 2, fill: '#4a96c8' })); svg.appendChild(sv('text', { x: sx(C.START.x) + 20, y: 279, fill: '#9a8f7d', 'font-size': 8.5 }, 'Front door')); }
   for (const w of S.workers) {
     const x = sx(w.x), y = sy(w.z), sel = S.sel === w.id;
     const g = sv('g', mini ? {} : { role: 'button', tabindex: 0, 'aria-label': w.name + ', ' + C.JOB_WORD[w.job] + ': ' + C.STATUS_WORD[w.status] + '. Open its card.', 'data-id': w.id });
     if (hot.has(w.id)) g.setAttribute('class', 'hot');
     if (!mini) g.appendChild(sv('rect', { x: x - 26, y: y - 23, width: 52, height: 54, fill: 'transparent' }));
-    g.appendChild(sv('circle', { class: 'disc', cx: x, cy: y - 4, r: mini ? 9 : 12.5, fill: '#d9d2c3', stroke: sel ? '#c8a24a' : '#9c6b3c', 'stroke-width': sel ? 3 : 1.5 }));
+    g.appendChild(sv('circle', { class: 'disc', cx: x, cy: y - 4, r: mini ? 9 : 12.5, fill: '#c3d0d9', stroke: sel ? '#4a96c8' : '#9c6b3c', 'stroke-width': sel ? 3 : 1.5 }));
     if (mini) g.appendChild(sv('circle', { cx: x, cy: y - 4, r: 5, fill: LAMPC[w.status] || LAMPC.stale, stroke: 'rgba(0,0,0,.35)' }));
     else {
       const ic = sv('g', { transform: 'translate(' + x.toFixed(1) + ' ' + (y - 4).toFixed(1) + ')', fill: 'none', stroke: '#3a2f22', 'stroke-width': 1.5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
@@ -93,16 +93,16 @@ function drawPlan(svg, mini) {
       g.appendChild(ic);
       g.appendChild(sv('circle', { cx: x + 11, cy: y - 14, r: 5, fill: LAMPC[w.status] || LAMPC.stale, stroke: '#1d1914', 'stroke-width': 1.5 }));
       g.appendChild(sv('rect', { x: x - 15, y: y + 11, width: 30, height: 4, rx: 2, fill: '#9c6b3c' }));               // its conveyor, one small crate per output
-      for (let c = 0; c < Math.min(5, w.crates.length); c++) g.appendChild(sv('rect', { x: x - 14 + c * 6, y: y + 8, width: 4.5, height: 4.5, rx: 1, fill: w.status === 'failed' ? '#c96a4a' : '#e0b060' }));
-      g.appendChild(sv('text', { x, y: y + 26, 'text-anchor': 'middle', fill: sel ? '#e0b060' : '#f3ece0', 'font-size': 9.5, 'font-weight': 600 }, C.displayName(w).slice(0, 10)));
+      for (let c = 0; c < Math.min(5, w.crates.length); c++) g.appendChild(sv('rect', { x: x - 14 + c * 6, y: y + 8, width: 4.5, height: 4.5, rx: 1, fill: w.status === 'failed' ? '#c96a4a' : '#60ade0' }));
+      g.appendChild(sv('text', { x, y: y + 26, 'text-anchor': 'middle', fill: sel ? '#60ade0' : '#e0ebf3', 'font-size': 9.5, 'font-weight': 600 }, C.displayName(w).slice(0, 10)));
       g.addEventListener('click', () => open(w.id)); g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(w.id); } });
     }
     svg.appendChild(g);
   }
   if (me && me.mode !== 'tour') {                // you are here
     const x = sx(me.x), y = sy(me.z);
-    svg.appendChild(sv('circle', { cx: x, cy: y, r: 13, fill: 'none', stroke: '#f3ece0', 'stroke-width': 2, opacity: 0.55 }));
-    svg.appendChild(sv('path', { d: 'M0 -11 L7 8 L0 3.5 L-7 8 Z', fill: '#f3ece0', stroke: '#1d1914', 'stroke-width': 1, transform: 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') rotate(' + (-me.yaw * 180 / Math.PI).toFixed(0) + ')' }));
+    svg.appendChild(sv('circle', { cx: x, cy: y, r: 13, fill: 'none', stroke: '#e0ebf3', 'stroke-width': 2, opacity: 0.55 }));
+    svg.appendChild(sv('path', { d: 'M0 -11 L7 8 L0 3.5 L-7 8 Z', fill: '#e0ebf3', stroke: '#1d1914', 'stroke-width': 1, transform: 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') rotate(' + (-me.yaw * 180 / Math.PI).toFixed(0) + ')' }));
   }
 }
 function renderPlanSay() {
@@ -278,7 +278,7 @@ function standUp() {
 }
 
 // ------------------------------------------------------------------------------------------------ the Builders' camp
-const BUILDC = { working: '#8fa05a', quiet: '#4b7a99', done: '#c8a24a', job: '#b8ad98' };
+const BUILDC = { working: '#8fa05a', quiet: '#4b7a99', done: '#4a96c8', job: '#b8ad98' };
 const cx2 = (x) => 180 + (x - 6.5) * 16.2, cy2 = (z) => 30 + (z - 10.6) * 17.2;
 function drawCamp(svg, mini) {
   clear(svg);
@@ -287,26 +287,26 @@ function drawCamp(svg, mini) {
   svg.appendChild(sv('ellipse', { cx: 60, cy: 236, rx: 90, ry: 20, fill: '#6f5636', opacity: 0.7 })); svg.appendChild(sv('ellipse', { cx: 300, cy: 240, rx: 110, ry: 24, fill: '#6f5636', opacity: 0.7 }));
   svg.appendChild(sv('rect', { x: 0, y: 0, width: 360, height: 16, fill: '#a99f8d' })); svg.appendChild(sv('rect', { x: cx2(6.5) - 16, y: 0, width: 32, height: 16, fill: '#3a2c1c' }));
   if (!mini) { svg.appendChild(sv('text', { x: cx2(6.5) + 22, y: 11.5, fill: '#1d1914', 'font-size': 9, 'font-weight': 600 }, 'Factory door')); svg.appendChild(sv('text', { x: 8, y: 11.5, fill: '#1d1914', 'font-size': 9 }, 'The factory wall')); }
-  svg.appendChild(sv('path', { d: 'M' + cx2(6.5) + ' 16 V ' + cy2(21), stroke: '#dcc391', 'stroke-width': 9, 'stroke-linecap': 'round', opacity: 0.55, fill: 'none' }));
+  svg.appendChild(sv('path', { d: 'M' + cx2(6.5) + ' 16 V ' + cy2(21), stroke: '#91bedc', 'stroke-width': 9, 'stroke-linecap': 'round', opacity: 0.55, fill: 'none' }));
   const fx = cx2(C.CAMP.fire.x), fy = cy2(C.CAMP.fire.z);
   svg.appendChild(sv('circle', { cx: fx, cy: fy, r: 7, fill: '#9c6b3c' })); svg.appendChild(sv('circle', { cx: fx, cy: fy, r: 3.6, fill: '#e89a3c' }));
   for (const b of S.builders) {
     const x = cx2(b.x), y = cy2(b.z), sel = S.bsel === b.id;
     const g = sv('g', mini ? {} : { role: 'button', tabindex: 0, 'data-id': b.id, 'aria-label': b.name + ': ' + C.BUILD_WORD[b.status] + '. ' + b.job + '. Open its card.' });
     if (!mini) g.appendChild(sv('rect', { x: x - 26, y: y - 30, width: 52, height: 56, fill: 'transparent' }));
-    g.appendChild(sv('path', { d: 'M' + (x - 15) + ' ' + (y + 8) + ' L' + x + ' ' + (y - 17) + ' L' + (x + 15) + ' ' + (y + 8) + ' Z', fill: ['#e6d9bd', '#c98f6a', '#d8c9a3', '#a9b07a', '#e0cfa8'][b.i % 5], stroke: sel ? '#f3ece0' : '#7a5631', 'stroke-width': sel ? 2.5 : 1.2, 'stroke-linejoin': 'round' }));
+    g.appendChild(sv('path', { d: 'M' + (x - 15) + ' ' + (y + 8) + ' L' + x + ' ' + (y - 17) + ' L' + (x + 15) + ' ' + (y + 8) + ' Z', fill: ['#bdd6e6', '#c98f6a', '#a3c3d8', '#a9b07a', '#a8cae0'][b.i % 5], stroke: sel ? '#e0ebf3' : '#7a5631', 'stroke-width': sel ? 2.5 : 1.2, 'stroke-linejoin': 'round' }));
     g.appendChild(sv('path', { d: 'M' + (x - 3.5) + ' ' + (y + 8) + ' L' + x + ' ' + (y - 3) + ' L' + (x + 3.5) + ' ' + (y + 8) + ' Z', fill: '#3a2c1c' }));
     g.appendChild(sv('circle', { cx: x + 13, cy: y - 14, r: 4.6, fill: BUILDC[b.status], stroke: '#1d1914', 'stroke-width': 1.3 }));
     if (!mini) {
-      for (let c = 0; c < b.crates; c++) g.appendChild(sv('rect', { x: x - 24 + (c % 3) * 5.2, y: y + 3 - Math.floor(c / 3) * 5.2, width: 4.4, height: 4.4, rx: 0.8, fill: '#e0b060', stroke: '#7a5631', 'stroke-width': 0.6 }));   // commits today
+      for (let c = 0; c < b.crates; c++) g.appendChild(sv('rect', { x: x - 24 + (c % 3) * 5.2, y: y + 3 - Math.floor(c / 3) * 5.2, width: 4.4, height: 4.4, rx: 0.8, fill: '#60ade0', stroke: '#7a5631', 'stroke-width': 0.6 }));   // commits today
       g.appendChild(sv('circle', { cx: x + 20, cy: y + 5, r: 3, fill: b.status === 'working' ? '#e89a3c' : '#5a4530', stroke: '#9c6b3c', 'stroke-width': 1 }));                                                // its brazier
-      if (b.status === 'working') { g.appendChild(sv('circle', { class: 'smoke', cx: x + 20, cy: y - 2, r: 2.6, fill: '#d8cdb8' })); g.appendChild(sv('circle', { class: 'smoke s2', cx: x + 21.5, cy: y - 4, r: 2, fill: '#d8cdb8' })); }
-      g.appendChild(sv('text', { x, y: y + 20 + (b.i % 2) * 9.5, 'text-anchor': 'middle', fill: '#f6ecd6', 'font-size': 8.6, 'font-weight': 700 }, b.name.length > 14 ? b.name.slice(0, 13) + '…' : b.name));
+      if (b.status === 'working') { g.appendChild(sv('circle', { class: 'smoke', cx: x + 20, cy: y - 2, r: 2.6, fill: '#b8cbd8' })); g.appendChild(sv('circle', { class: 'smoke s2', cx: x + 21.5, cy: y - 4, r: 2, fill: '#b8cbd8' })); }
+      g.appendChild(sv('text', { x, y: y + 20 + (b.i % 2) * 9.5, 'text-anchor': 'middle', fill: '#d6e9f6', 'font-size': 8.6, 'font-weight': 700 }, b.name.length > 14 ? b.name.slice(0, 13) + '…' : b.name));
       g.addEventListener('click', () => openBuilder(b.id)); g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openBuilder(b.id); } });
     }
     svg.appendChild(g);
   }
-  if (me) { const x = cx2(me.x), y = cy2(me.z); svg.appendChild(sv('circle', { cx: x, cy: y, r: 13, fill: 'none', stroke: '#f3ece0', 'stroke-width': 2, opacity: 0.6 })); svg.appendChild(sv('path', { d: 'M0 -11 L7 8 L0 3.5 L-7 8 Z', fill: '#f3ece0', stroke: '#1d1914', 'stroke-width': 1, transform: 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') rotate(' + (-me.yaw * 180 / Math.PI).toFixed(0) + ')' })); }
+  if (me) { const x = cx2(me.x), y = cy2(me.z); svg.appendChild(sv('circle', { cx: x, cy: y, r: 13, fill: 'none', stroke: '#e0ebf3', 'stroke-width': 2, opacity: 0.6 })); svg.appendChild(sv('path', { d: 'M0 -11 L7 8 L0 3.5 L-7 8 Z', fill: '#e0ebf3', stroke: '#1d1914', 'stroke-width': 1, transform: 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') rotate(' + (-me.yaw * 180 / Math.PI).toFixed(0) + ')' })); }
 }
 function renderCampScroll() {
   const el = $('campScroll'); clear(el); const L = S.builders.filter((b) => b.commits.length || b.shipped.length);
@@ -361,13 +361,13 @@ function renderReplay() {
   if (!rows.length) svg.appendChild(sv('text', { x: 170, y: 26, 'text-anchor': 'middle', fill: '#9a8f7d', 'font-size': 11 }, 'No events in this window.'));
   rows.forEach((r, i) => {
     const y = 14 + i * 15;
-    svg.appendChild(sv('text', { x: 6, y: y + 3.5, fill: '#cfc4b2', 'font-size': 9.5 }, r.name.split(' (')[0].slice(0, 13)));
+    svg.appendChild(sv('text', { x: 6, y: y + 3.5, fill: '#b2c3cf', 'font-size': 9.5 }, r.name.split(' (')[0].slice(0, 13)));
     svg.appendChild(sv('line', { x1: 84, y1: y, x2: 334, y2: y, stroke: '#3a3228', 'stroke-width': 1 }));
-    for (const tk of r.ticks) svg.appendChild(sv('rect', { x: (84 + 250 * tk.f - (tk.ok ? 1.5 : 2.5)).toFixed(1), y: y - (tk.ok ? 4 : 5.5), width: tk.ok ? 3 : 5, height: tk.ok ? 8 : 11, rx: 1, fill: tk.ok ? '#c8a24a' : '#c96a4a' }));
+    for (const tk of r.ticks) svg.appendChild(sv('rect', { x: (84 + 250 * tk.f - (tk.ok ? 1.5 : 2.5)).toFixed(1), y: y - (tk.ok ? 4 : 5.5), width: tk.ok ? 3 : 5, height: tk.ok ? 8 : 11, rx: 1, fill: tk.ok ? '#4a96c8' : '#c96a4a' }));
   });
   svg.appendChild(sv('text', { x: 84, y: H2 - 4, fill: '#9a8f7d', 'font-size': 8.5 }, C.clockText(w.t0).slice(0, 15)));
   svg.appendChild(sv('text', { x: 334, y: H2 - 4, 'text-anchor': 'end', fill: '#9a8f7d', 'font-size': 8.5 }, w.shifted ? C.clockText(w.t1).slice(0, 15) : 'now'));
-  svg.appendChild(sv('line', { id: 'cursor', x1: 84, y1: 4, x2: 84, y2: H2 - 14, stroke: '#f3ece0', 'stroke-width': 1.5 }));
+  svg.appendChild(sv('line', { id: 'cursor', x1: 84, y1: 4, x2: 84, y2: H2 - 14, stroke: '#e0ebf3', 'stroke-width': 1.5 }));
   $('failBtn').disabled = false;
   updateCursor(true);
 }

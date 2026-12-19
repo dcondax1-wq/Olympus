@@ -80,7 +80,7 @@
     scene.fog = new T.FogExp2(0x050608, 0.07);
     scene.add(new T.AmbientLight(0x505357, 0.9));
     var kl = new T.DirectionalLight(0xffffff, 1.2); kl.position.set(-2, 4, 5); scene.add(kl);
-    var gp = new T.PointLight(0xf1c14b, 1.5, 10, 1.5); gp.position.set(0, 2.2, 2); scene.add(gp);
+    var gp = new T.PointLight(0x4baff1, 1.5, 10, 1.5); gp.position.set(0, 2.2, 2); scene.add(gp);
     var spr = K.glowSprite(T);
     var floorM = new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { t: { value: 0 } },
       vertexShader: 'varying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
@@ -96,12 +96,12 @@
       m.accts.forEach(function (a, i) {
         var x = nA < 2 ? 0 : -2.2 + 4.4 * i / (nA - 1), g = new T.Group(); g.position.set(x, 1.55, -1.2);
         var face = a.day === null ? 0x7a7d81 : a.day > 0.5 ? 0x77db89 : a.day < -0.5 ? 0xff5d6c : 0x7a7d81;
-        var coin = new T.Mesh(new T.CylinderGeometry(0.42, 0.42, 0.08, 48).rotateX(Math.PI / 2), new T.MeshStandardMaterial({ color: 0x2a2d31, emissive: a.funded ? 0xf1c14b : 0x7a7d81, emissiveIntensity: 0.35, metalness: 0.95, roughness: 0.25 }));
+        var coin = new T.Mesh(new T.CylinderGeometry(0.42, 0.42, 0.08, 48).rotateX(Math.PI / 2), new T.MeshStandardMaterial({ color: 0x2a2d31, emissive: a.funded ? 0x4baff1 : 0x7a7d81, emissiveIntensity: 0.35, metalness: 0.95, roughness: 0.25 }));
         var inner = new T.Mesh(new T.CircleGeometry(0.3, 40), new T.MeshBasicMaterial({ color: face, transparent: true, opacity: 0.55, side: T.DoubleSide, blending: T.AdditiveBlending }));
         inner.position.z = 0.045; coin.add(inner); var back = inner.clone(); back.position.z = -0.045; coin.add(back);
         g.add(coin);
-        g.add(new T.Mesh(new T.TorusGeometry(0.52, 0.01, 6, 64), new T.MeshBasicMaterial({ color: 0xf1c14b, transparent: true, opacity: 0.2 })));
-        if (a.frac !== null) g.add(new T.Mesh(new T.TorusGeometry(0.52, 0.03, 8, 64, Math.PI * 2 * Math.max(0.02, Math.min(1, a.frac))), new T.MeshBasicMaterial({ color: 0xf1c14b, transparent: true, opacity: 0.95, blending: T.AdditiveBlending })));
+        g.add(new T.Mesh(new T.TorusGeometry(0.52, 0.01, 6, 64), new T.MeshBasicMaterial({ color: 0x4baff1, transparent: true, opacity: 0.2 })));
+        if (a.frac !== null) g.add(new T.Mesh(new T.TorusGeometry(0.52, 0.03, 8, 64, Math.PI * 2 * Math.max(0.02, Math.min(1, a.frac))), new T.MeshBasicMaterial({ color: 0x4baff1, transparent: true, opacity: 0.95, blending: T.AdditiveBlending })));
         var glow = new T.Sprite(new T.SpriteMaterial({ map: spr, color: face, transparent: true, opacity: 0.45, blending: T.AdditiveBlending, depthWrite: false })); glow.scale.setScalar(1.5); glow.position.z = -0.2; g.add(glow);
         var hb = new T.Mesh(new T.SphereGeometry(0.6, 8, 8), new T.MeshBasicMaterial({ visible: false })); hb.userData.o = { kind: 'a', i: i }; g.add(hb); hit.push(hb);
         world.add(g); var tg = lb.add('nqd3-lb'); tg.textContent = (a.name.length > 14 ? a.name.slice(0, 13) + '…' : a.name) + ' · ' + a.bal;

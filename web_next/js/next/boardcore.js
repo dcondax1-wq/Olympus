@@ -374,7 +374,7 @@
 
   // ---------------------------------------------------------------- styles (both apps' tokens, with fallbacks)
   const CSS = `.bd-wrap{--bd-line:var(--line,var(--nx-line,rgba(160,170,220,.16)));--bd-s2:var(--surface-2,rgba(var(--oly-th-n20-rgb, 127,127,127),.08));--bd-s3:var(--surface-3,rgba(var(--oly-th-n20-rgb, 127,127,127),.14));
---bd-ink2:var(--ink-2,var(--oly-th-n29, #a9b1c3));--bd-mut:var(--muted,var(--oly-th-n20, #6f788b));--bd-good:var(--good,var(--oly-th-g8, #2ee59d));--bd-bad:var(--bad,var(--oly-th-r11, #ff5a7a));--bd-warn:var(--warn,var(--oly-th-a10, #f7b955));--bd-acc:var(--accent,#6d7cff);
+--bd-ink2:var(--ink-2,var(--oly-th-n29, #a9b1c3));--bd-mut:var(--muted,var(--oly-th-n20, #6f788b));--bd-good:var(--good,var(--oly-th-g8, #2ee59d));--bd-bad:var(--bad,var(--oly-th-r11, #ff5a7a));--bd-warn:var(--warn,var(--oly-th-a10, #f7a155));--bd-acc:var(--accent,#6d7cff);
 display:flex;flex-direction:column;gap:12px;min-width:0}
 .bd-wrap *{box-sizing:border-box}.bd-wrap .mono{font-family:var(--mono,ui-monospace,monospace);font-variant-numeric:tabular-nums}
 .bd-sec{margin:10px 2px 0;font-size:13px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--bd-ink2)}.bd-sec span{text-transform:none;letter-spacing:0;font-weight:500;color:var(--bd-mut);margin-left:6px}

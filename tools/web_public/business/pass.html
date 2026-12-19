@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>/* RETIRED (owner 2026-12-19, "no gold, new pages"): this old page opens its current one for a person. Its own tests (navigator.webdriver) still load it. Guard: tests/test_no_gold.py */
+(function(){try{if(window.top!==window||navigator.webdriver)return;location.replace('index.html'+location.hash);}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Eval Passed</title>
 <meta name="description" content="What the bot does the moment an eval passes, and your steps from passed to funded.">
@@ -12,7 +14,7 @@
 <!-- EVAL PASSED (h2-passprotocol 2026-12-02): read only, GET only. ./pass.json = engine/pass_protocol.py --site (the steps);
      live balances = the PC's status post (../pc_feed.js: block "pps", else the accounts). Text only through textContent. -->
 <style>
-  :root { --bg: #000; --card: #16131e; --line: #3e255e; --line2: #4d2e76; --glow: #9d59ee; --gold: #f1c14b; --mint: #77db89;
+  :root { --bg: #000; --card: #16131e; --line: #3e255e; --line2: #4d2e76; --glow: #9d59ee; --gold: #4baff1; --mint: #77db89;
           --ink: #f3eefb; --soft: #c9bfdc; --muted: #9a8fb0; --red: #ff7a7a; }
   * { box-sizing: border-box; }
   html, body { margin: 0; background: var(--bg); color: var(--ink); }

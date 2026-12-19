@@ -142,11 +142,11 @@ const woodTex = (base, seed, size) => tex(size, size, (x, w, h) => {
 const leatherTex = (hex, seed) => tex(128, 256, (x, w, h) => {
   const r = mulberry(seed); x.fillStyle = hex; x.fillRect(0, 0, w, h);
   for (let i = 0; i < 700; i++) { x.fillStyle = `rgba(${r() > 0.5 ? '243,236,224' : '0,0,0'},${(0.02 + r() * 0.05).toFixed(3)})`; x.fillRect(r() * w, r() * h, 1 + r() * 2, 1 + r() * 2); }
-  x.fillStyle = '#c8a24a'; for (const y of [0.1, 0.16, 0.84, 0.9]) x.fillRect(0, h * y, w, 4);
-  x.strokeStyle = '#c8a24a'; x.lineWidth = 2; x.strokeRect(w * 0.22, h * 0.3, w * 0.56, h * 0.4);
+  x.fillStyle = '#4a96c8'; for (const y of [0.1, 0.16, 0.84, 0.9]) x.fillRect(0, h * y, w, 4);
+  x.strokeStyle = '#4a96c8'; x.lineWidth = 2; x.strokeRect(w * 0.22, h * 0.3, w * 0.56, h * 0.4);
 });
 const parchmentTex = () => tex(128, 128, (x, w, h) => {
-  const g = x.createLinearGradient(0, 0, w, 0); g.addColorStop(0, '#c8a24a'); g.addColorStop(0.5, '#f0dca0'); g.addColorStop(1, '#c8a24a'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+  const g = x.createLinearGradient(0, 0, w, 0); g.addColorStop(0, '#4a96c8'); g.addColorStop(0.5, '#a0d0f0'); g.addColorStop(1, '#4a96c8'); x.fillStyle = g; x.fillRect(0, 0, w, h);
   const r = mulberry(7); x.fillStyle = 'rgba(59, 41, 22,.55)'; for (let y = 10; y < h - 8; y += 9) x.fillRect(10, y, 40 + r() * (w - 60), 2);
   for (let i = 0; i < 90; i++) { x.fillStyle = `rgba(120,80,30,${(0.04 + r() * 0.08).toFixed(2)})`; x.fillRect(r() * w, r() * h, 3, 3); }
 });
@@ -157,7 +157,7 @@ class Hall {
     this.scene.background = new THREE.Color('#120e09');
     this.camera = new THREE.PerspectiveCamera(60, 1.3, 0.1, 120);
     this.camera.position.set(0, 1.9, 0);
-    this.rc = createRenderer({ canvas, scene: this.scene, camera: this.camera, maxDpr: 2, tint: '#c8a24a', theme: { sky: '#2b2018', fog: '#2a2018', emissive: '#c8a24a', bloom: '#e0b060', accent: '#c8a24a' }, bloom: { strength: 0.22, radius: 0.5, threshold: 1.0 } });
+    this.rc = createRenderer({ canvas, scene: this.scene, camera: this.camera, maxDpr: 2, tint: '#4a96c8', theme: { sky: '#2b2018', fog: '#2a2018', emissive: '#4a96c8', bloom: '#60ade0', accent: '#4a96c8' }, bloom: { strength: 0.22, radius: 0.5, threshold: 1.0 } });
     this.lite = this.rc.quality() === 'low' || this.rc.quality() === 'off';
     this.build();
     this.input();
@@ -175,7 +175,7 @@ class Hall {
     const oculus = new THREE.Mesh(new THREE.RingGeometry(2.4, 2.6, 64), neon({ color: '#e0a060', intensity: 1.6 })); oculus.rotation.x = Math.PI / 2; oculus.position.y = 29.6; sc.add(oculus);
     const floor = new THREE.Mesh(new THREE.CircleGeometry(30, 64), marble({ color: '#282016', vein: '#5a4630', roughness: 0.35, clearcoat: 0.3 }));
     floor.rotation.x = -Math.PI / 2; floor.position.y = -0.02; sc.add(floor);
-    const ring = new THREE.Mesh(new THREE.RingGeometry(3.1, 3.2, 96), neon({ color: '#c8a24a', intensity: 1.0 }));
+    const ring = new THREE.Mesh(new THREE.RingGeometry(3.1, 3.2, 96), neon({ color: '#4a96c8', intensity: 1.0 }));
     ring.rotation.x = -Math.PI / 2; ring.position.y = 0.01; sc.add(ring);
     const gold = metal({ kind: 'gold' }), slab = wood, dark = woodLight;
     const geo = { back: new THREE.BoxGeometry(4.5, 3.4, 0.18), plank: new THREE.BoxGeometry(4.5, 0.1, 0.62), post: new THREE.BoxGeometry(0.14, 3.5, 0.66), book: new THREE.BoxGeometry(1, 1, 1), scroll: new THREE.CylinderGeometry(0.11, 0.11, 0.5, 14), cap: new THREE.CylinderGeometry(0.125, 0.125, 0.04, 14), strip: new THREE.BoxGeometry(1, 1, 1) };
@@ -183,7 +183,7 @@ class Hall {
     const leathers = ['#502b1e', '#43372b', '#3e4428', '#50371e', '#483327', '#3e3327'].map((h, n) => leatherTex(h, 40 + n));
     // the books, scrolls, glowing spines and caps of a shelf are INSTANCED (2026-11-04, docs/OLYMPUS_PERF.md: ~35 meshes a shelf became ~11):
     // one leather material per shelf (the six leathers rotate across shelves; each book keeps its own tint through instanceColor)
-    const bookMats = leathers.map((map) => new THREE.MeshPhysicalMaterial({ map, color: 0xf3ece0, roughness: 0.5, metalness: 0.1, clearcoat: 0.4 }));
+    const bookMats = leathers.map((map) => new THREE.MeshPhysicalMaterial({ map, color: 0xe0ebf3, roughness: 0.5, metalness: 0.1, clearcoat: 0.4 }));
     const dummy = new THREE.Object3D();
     const inst = (g, geometry, material, count) => { const m = new THREE.InstancedMesh(geometry, material, Math.max(1, count)); m.count = count; g.add(m); return m; };
     const put = (m, i, x, y, z, rx, ry, rz, sx, sy, sz) => { dummy.position.set(x, y, z); dummy.rotation.set(rx, ry, rz); dummy.scale.set(sx, sy, sz); dummy.updateMatrix(); m.setMatrixAt(i, dummy.matrix); };
@@ -212,7 +212,7 @@ class Hall {
           isc++;
         } else {                                                       // a book standing up, a glowing spine strip
           const h = 0.62 + rnd() * 0.3, w = 0.17 + rnd() * 0.07, rz = (k % 5 === 4) ? 0.12 : 0;
-          put(books, ib, x, y0 + h / 2, 0.04, 0, 0, rz, w, h, 0.38); books.setColorAt(ib, cols[k % 3].clone().lerp(new THREE.Color('#f3ece0'), 0.55));
+          put(books, ib, x, y0 + h / 2, 0.04, 0, 0, rz, w, h, 0.38); books.setColorAt(ib, cols[k % 3].clone().lerp(new THREE.Color('#e0ebf3'), 0.55));
           put(strips, ib, x, y0 + h * 0.7, 0.04, 0, 0, rz, w * 1.04, 0.05, 0.4);
           ib++;
         }
@@ -234,8 +234,8 @@ class Hall {
     try { await FX.load('3d'); } catch (_) { return; }
     const add = (name, target, opts) => { try { if (typeof FX[name] === 'function') { this.fx.push(FX[name](target, opts)); this.fxNames.push(name); } } catch (_) { /* an effect failing never stops the library */ } };
     add('godRays', this.scene, { position: [0, 16, 0], intensity: 0.55 });
-    add('dust', this.scene, { color: '#e8d2a8', size: 0.07 });
-    add('fireflies', this.scene, { count: 24, color: '#e0b060', color2: '#ffd9a0', size: 0.2 });
+    add('dust', this.scene, { color: '#a8cee8', size: 0.07 });
+    add('fireflies', this.scene, { count: 24, color: '#60ade0', color2: '#a0d9ff', size: 0.2 });
     this.dirty = true;
   }
   refresh() {

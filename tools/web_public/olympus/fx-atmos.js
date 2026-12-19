@@ -45,7 +45,7 @@ export function dust(o = {}) {
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('ph', new THREE.BufferAttribute(ph, 2));
   const m = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, ...ADD,
-    uniforms: { uT: { value: 0 }, uPR: { value: 1 }, uBox: { value: new THREE.Vector3(...box) }, uColor: { value: col(o.color || '#ffd9a0', o.strength || 1) }, uSize: { value: o.size || 5 }, uDrift: { value: o.drift || 0.35 } },
+    uniforms: { uT: { value: 0 }, uPR: { value: 1 }, uBox: { value: new THREE.Vector3(...box) }, uColor: { value: col(o.color || '#a0d9ff', o.strength || 1) }, uSize: { value: o.size || 5 }, uDrift: { value: o.drift || 0.35 } },
     vertexShader: `uniform float uT, uPR, uSize, uDrift; uniform vec3 uBox; attribute vec2 ph; varying float vA;
       void main() {
         vec3 p = position;
@@ -73,7 +73,7 @@ export function dust(o = {}) {
 // ------------------------------------------------------------------ embers (rising sparks)
 export function embers(o = {}) {
   const n = o.count || 160, spread = o.spread || [1.2, 0, 1.2], rise = o.rise || 6, seed = o.seed || 9, r = rng(seed);
-  const org = o.origin || [0, 0, 0], colors = (o.colors || ['#fff3c4', '#ffb347', '#ff5a1f']).map((c) => new THREE.Color(c));
+  const org = o.origin || [0, 0, 0], colors = (o.colors || ['#c4e7ff', '#47b5ff', '#ff5a1f']).map((c) => new THREE.Color(c));
   const pos = new Float32Array(n * 3), sd = new Float32Array(n * 4);
   for (let i = 0; i < n; i++) {
     const pt = o.points && o.points.length ? o.points[Math.floor(r() * o.points.length) % o.points.length] : org;          // points: several sources (the braziers of a ring)
@@ -128,7 +128,7 @@ export function shafts(o = {}) {
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('ex', new THREE.Float32BufferAttribute(extra, 2)); g.setIndex(idx);
   const m = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, side: THREE.DoubleSide, ...ADD,
-    uniforms: { uT: { value: 0 }, uColor: { value: col(o.color || '#ffd9a0', 1) }, uK: { value: o.strength == null ? 0.16 : o.strength } },
+    uniforms: { uT: { value: 0 }, uColor: { value: col(o.color || '#a0d9ff', 1) }, uK: { value: o.strength == null ? 0.16 : o.strength } },
     vertexShader: `attribute vec2 ex; varying vec2 vUv; varying vec2 vEx; void main() { vUv = uv; vEx = ex; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
     fragmentShader: `uniform float uT, uK; uniform vec3 uColor; varying vec2 vUv; varying vec2 vEx;
       void main() {
@@ -206,7 +206,7 @@ export function forgedIron(o = {}) {
 export function threadGlow(o = {}) {
   const m = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, ...ADD, side: THREE.DoubleSide,
-    uniforms: { uT: { value: 0 }, uColor: { value: col(o.color || '#ffc247', o.strength || 1.6) }, uSpeed: { value: o.speed || 0.6 } },
+    uniforms: { uT: { value: 0 }, uColor: { value: col(o.color || '#47b5ff', o.strength || 1.6) }, uSpeed: { value: o.speed || 0.6 } },
     vertexShader: `varying vec2 vUv; varying vec3 vN; varying vec3 vV; void main() { vUv = uv; vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }`,
     fragmentShader: `uniform float uT, uSpeed; uniform vec3 uColor; varying vec2 vUv; varying vec3 vN; varying vec3 vV;
       void main() { float f = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 1.8); float pulse = 0.55 + 0.45 * sin((vUv.x - uT * uSpeed) * 24.0); gl_FragColor = vec4(uColor * (0.25 + f) * (0.6 + 0.4 * pulse), 1.0); }`,

@@ -575,9 +575,9 @@ def upgrade_cases(br, origin):
     p.keyboard.press("Escape")
     check("j. Escape leaves focus mode", p.evaluate("mind.filter") is None and p.is_hidden("#focusbar"))
     # applyTheme by hand
-    got = p.evaluate("[mind.applyTheme({ accent: '#ffaa00', bg: '#000000', junk: 'x', '--glass': 'rgba(0,0,0,.5)', text: 'red; } body { display: none' }), getComputedStyle(document.documentElement).getPropertyValue('--cyan').trim()]")
+    got = p.evaluate("[mind.applyTheme({ accent: '#0099ff', bg: '#000000', junk: 'x', '--glass': 'rgba(0,0,0,.5)', text: 'red; } body { display: none' }), getComputedStyle(document.documentElement).getPropertyValue('--cyan').trim()]")
     check("j. applyTheme(theme): known colours and custom properties applied, junk and CSS injection ignored",
-          got[1] == "#ffaa00" and "--cyan-rgb" in got[0] and "--text" not in got[0] and "junk" not in str(got[0]), got)
+          got[1] == "#0099ff" and "--cyan-rgb" in got[0] and "--text" not in got[0] and "junk" not in str(got[0]), got)
     check("j. no console errors in the upgrade checks", not real_errors(log), real_errors(log))
     ctx.close()
     # LITE: fewer clouds; landscape: the sheet in two columns, the corner free
@@ -1007,7 +1007,7 @@ def overhaul_cases(br, origin):
     p.click("#panel [data-skin=auto]")
     p.wait_for_timeout(300)
     back = p.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--cyan').trim()")
-    check("m. skin 'Follow OLYMPUS' restores the default accent", back in ("", "#6ff6ff", "#c8a24a", "#6fa6d6"), back)   # #6fa6d6: the Renaissance plan area's blue (2026-12-15)
+    check("m. skin 'Follow OLYMPUS' restores the default accent", back in ("", "#6ff6ff", "#4a96c8", "#6fa6d6"), back)   # #6fa6d6: the Renaissance plan area's blue (2026-12-15)
     amb = p.evaluate("mind.ambient")
     check(f"m. ambient layers on HD: the nebula sky and {amb['motes']} drifting motes", amb["sky"] and amb["dust"] and amb["motes"] >= 1000, amb)
     p.click("#panel [data-k=dust]")

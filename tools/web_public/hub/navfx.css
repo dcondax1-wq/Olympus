@@ -3,7 +3,7 @@
    Website Business HQ (agency/). Active only under html.nfx (navfx.js adds it after the first paint: no JS = the page as before).
    Colour, glow and transform only (no size, no border width): layout shift 0. Reduced motion: still. Light looks: softer. */
 :root { --nfx-cyan: #7a7d80; --nfx-blue: #ced1d4; --nfx-violet: #7a7d80; --nfx-cyan-rgb: 122, 125, 128; --nfx-blue-rgb: 206, 209, 212; --nfx-violet-rgb: 122, 125, 128;
-  --nfx-gold: #f1c14b; --nfx-gold-ink: #ebbf4f; --nfx-mint: #77db89; --nfx-line: #2f3235; --nfx-line-2: #3b3e41; --nfx-card-a: #121518; --nfx-card-b: #020204; }   /* the old cyan names now hold the Night violet / lavender */
+  --nfx-gold: #f1984b; --nfx-gold-ink: #eb984f; --nfx-mint: #77db89; --nfx-line: #2f3235; --nfx-line-2: #3b3e41; --nfx-card-a: #121518; --nfx-card-b: #020204; }   /* the old cyan names now hold the Night violet / lavender */
 
 /* ---- the aurora: one fixed layer behind the page, 3 soft blobs that drift (transform only, GPU) */
 .nfx-aurora { position: fixed; inset: -20vmax; z-index: -1; pointer-events: none; opacity: .5; contain: strict; overflow: hidden; }   /* overflow: the blobs never count as page width (QUALITY 2026-11-20, phone_fit) */
@@ -25,7 +25,7 @@ html.nfx :is(.g-card.g-now, .zs-acct, .zs-pc:not(.bad), .hq .card, .hq-tile, #do
 }
 html.nfx .zs-acct { border-left-color: var(--nfx-line-2) !important; }
 html.nfx .hq { --acc: var(--nfx-gold); }
-html.nfx .hq-go { background: var(--nfx-gold) !important; color: #000 !important; box-shadow: 0 8px 24px -10px rgba(241, 193, 75, .75), 0 0 0 1px rgba(255, 255, 255, .12) inset; }
+html.nfx .hq-go { background: var(--nfx-gold) !important; color: #000 !important; box-shadow: 0 8px 24px -10px rgba(75, 175, 241, .75), 0 0 0 1px rgba(255, 255, 255, .12) inset; }
 html.nfx .hq-bar::after { background: linear-gradient(90deg, var(--nfx-violet), var(--nfx-gold)) !important; box-shadow: 0 0 12px rgba(var(--nfx-violet-rgb), .8); }
 html.nfx .hq-kicker { color: var(--nfx-gold-ink) !important; } html.nfx .hq-tile .hq-live { color: #ced1d4 !important; }
 html.nfx #hqMrr { color: var(--nfx-mint) !important; }
@@ -66,7 +66,7 @@ html.nfx:not([data-oly-theme]), html.nfx[data-oly-theme="agora"] {
   --ag-night: #000000; --ag-panel: #090c0f; --ag-raise: #121518; --ag-s0: #000000; --ag-s1: #090c0f; --ag-s2: #121518; --ag-s3: #181b1e; --ag-s4: #1f2225; --ag-line: #2f3235;
   --ag-text: #e7eaed; --ag-soft: #b7babd; --ag-muted: #84878a; --ag-on-gold: #000000; --ag-olive-text: #77db89; --ag-terra-text: #ef4444;
   --o-bg: #000000; --o-surface: #090c0f; --o-surface-2: #121518; --o-surface-3: #181b1e; --o-line: rgba(59, 62, 65, .55); --o-line-2: #3b3e41; --o-ink: #e7eaed; --o-ink-2: #b7babd; --o-muted: #84878a;
-  --ag-gold: #f1c14b; --ag-gold-hi: #ebbf4f; --ag-gold-rgb: 241, 193, 75; --o-accent: #f1c14b; --o-accent-ink: #ebbf4f; --oly-accent: #f1c14b; --ag-line-gold: rgba(122, 125, 128, .45);
+  --ag-gold: #4baff1; --ag-gold-hi: #4fadeb; --ag-gold-rgb: 75, 175, 241; --o-accent: #4baff1; --o-accent-ink: #4fadeb; --oly-accent: #4baff1; --ag-line-gold: rgba(122, 125, 128, .45);
 }
 html.nfx:not([data-oly-theme]) body, html.nfx[data-oly-theme="agora"] body { background-color: #000000; }
 /* the Home's gold temple hero (olympus/home-fx.js): violet, with one GPU filter (its canvas untouched) */

@@ -122,8 +122,8 @@ def test_static():
           not re.search(r"document\.|window\.|fetch\(|localStorage", core) and "store.get('oly.wr.push', false) === true" in js)
     check("a. no Arm / Start / Stop / Flatten / Close control: the War Room only watches", not re.search(r">\s*(Arm|Start|Stop|Flatten|Close)\b", html) and "placeOrder" not in js)
     cols = {c.lower() for c in re.findall(r"#[0-9a-fA-F]{6}\b", css + js + core)}
-    allowed = {"#000000", "#121518", "#1d1828", "#2f3235", "#3b3e41", "#7a7d80", "#f1c14b", "#77db89", "#ff6b8a", "#f3eefc", "#a99cc2", "#241d33", "#0c0a12",
-               "#1a1300", "#04140a", "#3a1020", "#ffd3dc", "#ffe7a8", "#e9dcb4", "#f6e3ad", "#0b0812", "#6fb7ff",
+    allowed = {"#000000", "#121518", "#1d1828", "#2f3235", "#3b3e41", "#7a7d80", "#4baff1", "#77db89", "#ff6b8a", "#f3eefc", "#a99cc2", "#241d33", "#0c0a12",
+               "#1a1300", "#04140a", "#3a1020", "#ffd3dc", "#a8dcff", "#b4d4e9", "#add9f6", "#0b0812", "#6fb7ff",
                "#070a0d", "#080b0e", "#181b1e", "#1e2124", "#9fa2a5", "#edf0f3"}   # the graphite of 2026-12-15 (violet retired)
     check("a. graphite only (black, #121518 cards, grey outlines, glow #7a7d80; violet retired 2026-12-15, gold, mint; no brown / olive)", cols <= allowed, sorted(cols - allowed))
     check("a. glass panels with a gold hairline; motion is transform / opacity; html.wr-low and reduced motion turn every loop off",

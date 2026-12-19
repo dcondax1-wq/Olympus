@@ -2,10 +2,10 @@
    Mount: data-homeworld on the grid container. Motion = transform/opacity/translate only. Static when [data-hw-calm]. */
 [data-homeworld]{position:relative;perspective:900px;perspective-origin:50% 38%;overflow-x:clip;isolation:isolate;touch-action:pan-y;padding:14px 14px 18px;-webkit-tap-highlight-color:transparent}
 [data-homeworld] .hw-stars{position:absolute;left:-16px;right:-16px;top:-24px;bottom:-24px;width:calc(100% + 32px);height:calc(100% + 48px);z-index:-2;pointer-events:none;
-  background:radial-gradient(120% 70% at 50% 0,rgba(122,125,128,.22),transparent 60%),radial-gradient(90% 60% at 50% 100%,rgba(241,193,75,.10),transparent 65%),#010407;border-radius:22px}
+  background:radial-gradient(120% 70% at 50% 0,rgba(122,125,128,.22),transparent 60%),radial-gradient(90% 60% at 50% 100%,rgba(75,175,241,.10),transparent 65%),#010407;border-radius:22px}
 [data-homeworld] .hw-cloud{position:absolute;z-index:-1;pointer-events:none;border-radius:50%;filter:blur(26px);opacity:.5;will-change:transform}
 [data-homeworld] .hw-c1{width:58%;height:120px;left:-10%;top:8%;background:rgba(122,125,128,.38);animation:hw-drift 16s ease-in-out infinite alternate}
-[data-homeworld] .hw-c2{width:52%;height:110px;right:-12%;top:46%;background:rgba(241,193,75,.2);animation:hw-drift 19s ease-in-out -6s infinite alternate-reverse}
+[data-homeworld] .hw-c2{width:52%;height:110px;right:-12%;top:46%;background:rgba(75,175,241,.2);animation:hw-drift 19s ease-in-out -6s infinite alternate-reverse}
 [data-homeworld] .hw-c3{width:60%;height:120px;left:10%;bottom:0;background:rgba(119,219,137,.14);animation:hw-drift 22s ease-in-out -3s infinite alternate}
 @keyframes hw-drift{from{transform:translate3d(-14px,0,0) scale(1)}to{transform:translate3d(22px,10px,0) scale(1.15)}}
 [data-homeworld] .hw-stage{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:18px 12px;transform-style:preserve-3d;transform-origin:50% 50%;will-change:transform;padding:6px 2px}
@@ -18,8 +18,8 @@
   background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.16) 46%,transparent 58%);background-size:260% 100%;background-position:130% 0;animation:hw-sheen 6s ease-in-out var(--hl,0s) infinite}
 [data-homeworld] .hw-isle::after{content:"";position:absolute;left:12%;right:12%;bottom:-16px;height:22px;border-radius:50%;pointer-events:none;
   background:radial-gradient(closest-side,rgba(122,125,128,.55),transparent);filter:blur(5px);transform:translateZ(-40px)}
-[data-homeworld] .hw-isle:nth-child(3n+2){border-color:rgba(241,193,75,.7);box-shadow:0 0 0 1px rgba(255,255,255,.04) inset,0 1px 0 rgba(255,255,255,.22) inset,0 0 22px rgba(241,193,75,.30),0 18px 30px -12px rgba(0,0,0,.9);background:linear-gradient(155deg,rgba(241,193,75,.22),rgba(12,15,18,.72) 55%,rgba(0,0,0,.68))}
-[data-homeworld] .hw-isle:nth-child(3n+2)::after{background:radial-gradient(closest-side,rgba(241,193,75,.5),transparent)}
+[data-homeworld] .hw-isle:nth-child(3n+2){border-color:rgba(75,175,241,.7);box-shadow:0 0 0 1px rgba(255,255,255,.04) inset,0 1px 0 rgba(255,255,255,.22) inset,0 0 22px rgba(75,175,241,.30),0 18px 30px -12px rgba(0,0,0,.9);background:linear-gradient(155deg,rgba(75,175,241,.22),rgba(12,15,18,.72) 55%,rgba(0,0,0,.68))}
+[data-homeworld] .hw-isle:nth-child(3n+2)::after{background:radial-gradient(closest-side,rgba(75,175,241,.5),transparent)}
 [data-homeworld] .hw-isle:nth-child(3n){border-color:rgba(119,219,137,.6)}
 [data-homeworld] .hw-isle:nth-child(3n)::after{background:radial-gradient(closest-side,rgba(119,219,137,.45),transparent)}
 [data-homeworld] .hw-isle>*{translate:0 0 14px}
@@ -28,7 +28,7 @@
 @keyframes hw-bob{from{translate:0 -3px var(--hz,0px)}to{translate:0 5px var(--hz,0px)}}
 @keyframes hw-sheen{0%,55%{background-position:130% 0}85%,100%{background-position:-30% 0}}
 [data-homeworld] .hw-isle:active{filter:brightness(1.25)}
-[data-homeworld] .hw-btn{position:absolute;right:2px;top:-6px;z-index:5;width:44px;height:44px;border-radius:50%;border:1px solid rgba(122,125,128,.8);background:rgba(4,7,10,.7);color:#f1c14b;
+[data-homeworld] .hw-btn{position:absolute;right:2px;top:-6px;z-index:5;width:44px;height:44px;border-radius:50%;border:1px solid rgba(122,125,128,.8);background:rgba(4,7,10,.7);color:#4baff1;
   font:700 18px/1 system-ui,sans-serif;display:grid;place-items:center;cursor:pointer;box-shadow:0 0 14px rgba(122,125,128,.5);padding:0}
 [data-homeworld] .hw-hint{position:absolute;left:8px;top:0;font-size:12px;color:#aeb1b4;letter-spacing:.08em;text-transform:uppercase;pointer-events:none;opacity:.85}
 [data-homeworld][data-hw-state=out] .hw-isle{filter:saturate(1.2) brightness(1.1)}
@@ -36,7 +36,7 @@
 [data-homeworld][data-hw-fly] .hw-isle{animation-play-state:paused}
 [data-homeworld][data-hw-fly] .hw-isle:not(.hw-pick){opacity:0;filter:blur(3px)}
 .hw-streak{position:fixed;inset:0;z-index:2147483000;pointer-events:none;opacity:0;will-change:transform,opacity;
-  background:repeating-conic-gradient(from 0deg at var(--sx,50%) var(--sy,50%),rgba(255,244,216,.0) 0 5deg,rgba(241,193,75,.55) 5.6deg 6deg,rgba(122,125,128,.0) 6.4deg 11deg),radial-gradient(circle at var(--sx,50%) var(--sy,50%),rgba(255,244,216,.9),rgba(122,125,128,.45) 22%,rgba(0,0,0,0) 55%);
+  background:repeating-conic-gradient(from 0deg at var(--sx,50%) var(--sy,50%),rgba(216,239,255,.0) 0 5deg,rgba(75,175,241,.55) 5.6deg 6deg,rgba(122,125,128,.0) 6.4deg 11deg),radial-gradient(circle at var(--sx,50%) var(--sy,50%),rgba(216,239,255,.9),rgba(122,125,128,.45) 22%,rgba(0,0,0,0) 55%);
   -webkit-mask:radial-gradient(circle at var(--sx,50%) var(--sy,50%),transparent 6%,#000 40%);mask:radial-gradient(circle at var(--sx,50%) var(--sy,50%),transparent 6%,#000 40%)}
 html.hw-flying{overflow:hidden}
 /* calm: reduced motion / 3D Off = flat, static, fade only */

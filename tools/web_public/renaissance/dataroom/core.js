@@ -59,7 +59,7 @@ export const H = {
 /* palette (black room; accents from the reference edit; never violet backgrounds: house rule) */
 export const C = {
   white: 0xf4f6f8, cyan: 0x38e8ff, teal: 0x19c6b0, pink: 0xff2e7e, hot: 0xff4fa0, red: 0xff3b3b, green: 0x3dff8f, lime: 0x9dff5a,
-  gold: 0xffc247, amber: 0xff9a2e, orange: 0xff7a1a, grey: 0x8f8f8f, dim: 0x3a3a3a,
+  gold: 0xff9d47, amber: 0xff9a2e, orange: 0xff7a1a, grey: 0x8f8f8f, dim: 0x3a3a3a,
 };
 
 /* soft round glow texture (cached) */

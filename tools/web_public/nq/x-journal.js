@@ -362,7 +362,7 @@ export function caption(t, at, closePx) {
 }
 
 /* =========================================================================================== drawing */
-const COL = { bg: '#04030a', grid: 'rgba(157,89,238,.10)', up: '#77db89', dn: '#ff5d6c', ink: '#f4effb', dim: '#a99cc2', gold: '#f1c14b', vio: '#9d59ee', red: '#ff5d6c' };
+const COL = { bg: '#04030a', grid: 'rgba(157,89,238,.10)', up: '#77db89', dn: '#ff5d6c', ink: '#f4effb', dim: '#a99cc2', gold: '#4baff1', vio: '#9d59ee', red: '#ff5d6c' };
 function setup(cv) {
   const dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.max(120, cv.clientWidth || 300), H = Math.max(60, cv.clientHeight || 90);
   if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
@@ -435,7 +435,7 @@ function drawTrade(cv, t, F, p, mini) {
     const dot = (i, v, col) => { if (i > upto) return; g.save(); g.shadowColor = col; g.shadowBlur = mini ? 6 : 14; g.fillStyle = col; g.beginPath(); g.arc(x(i), y(v), mini ? 2.6 : 5, 0, Math.PI * 2); g.fill(); g.restore(); };
     dot(F.entryI, t.entry, COL.gold);
     if (!t.open && num(t.exit) !== null) dot(F.exitI, t.exit, Math.round(t.usd || 0) >= 0 ? COL.up : COL.red);
-    if (!mini) { g.strokeStyle = 'rgba(241,193,75,.55)'; g.lineWidth = 1; const xx = Math.round(x(Math.min(n - 1, p))) + 0.5; g.beginPath(); g.moveTo(xx, padT); g.lineTo(xx, H - padB); g.stroke(); }
+    if (!mini) { g.strokeStyle = 'rgba(75,175,241,.55)'; g.lineWidth = 1; const xx = Math.round(x(Math.min(n - 1, p))) + 0.5; g.beginPath(); g.moveTo(xx, padT); g.lineTo(xx, H - padB); g.stroke(); }
   } else {
     // the sketch: a glowing path from entry to exit, clearly tagged
     const P = sketchPath(t), ww = W - padL - padR, end = Math.max(0, Math.min(1, p));
@@ -451,7 +451,7 @@ function drawTrade(cv, t, F, p, mini) {
     g.stroke(); g.restore(); lastC = last[1];
     g.fillStyle = COL.gold; g.beginPath(); g.arc(padL + 0.12 * ww, y(t.entry), mini ? 2.6 : 5, 0, Math.PI * 2); g.fill();
     if (end >= 1 && num(t.exit) !== null) { g.fillStyle = Math.round(t.usd || 0) >= 0 ? COL.up : COL.red; g.beginPath(); g.arc(padL + ww, y(t.exit), mini ? 2.6 : 5, 0, Math.PI * 2); g.fill(); }
-    if (mini) { g.fillStyle = 'rgba(241,193,75,.9)'; g.font = '800 9px system-ui, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'top'; g.fillText('SKETCH', padL + 2, 2); }
+    if (mini) { g.fillStyle = 'rgba(75,175,241,.9)'; g.font = '800 9px system-ui, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'top'; g.fillText('SKETCH', padL + 2, 2); }
   }
   drawTags();
   return lastC;

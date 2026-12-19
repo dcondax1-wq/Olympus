@@ -160,7 +160,7 @@ def part_e():
     found = re.findall(r"[\w.+-]+@[\w-]+\.[\w.]+|MFFU[A-Z]{3,}\w*\d{3,}|\bAPEX-\d+", js + sp)
     check("e. no email / broker account id in the widget files", not found, found)
     check("e. read only: no POST, no key, no Authorization; BLITZ hidden; graphite colours (no cyan; violet retired 2026-12-15)",
-          not re.search(r"POST|Authorization|apiKey", js) and "HIDDEN = ['blitz']" in js and all(c in js for c in ("#7a7d80", "#f1c14b", "#77db89", "#121518"))
+          not re.search(r"POST|Authorization|apiKey", js) and "HIDDEN = ['blitz']" in js and all(c in js for c in ("#7a7d80", "#4baff1", "#77db89", "#121518"))
           and not re.search(r"cyan|#0ff\b|#00ffff|#22d3ee", js, re.I))
 
 

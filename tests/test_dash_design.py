@@ -54,7 +54,7 @@ def static():
           re.sub(r"\.x-hero \.x-big__usd \{ filter: drop-shadow[^}]*\}", "", css).count("drop-shadow") == 0 and ".x-off *" in core and "function offscreen(" in js)
     check("a. 5 type roles + 2 radii tokens (critic round 0)", all(t in core for t in ("--x-t-caption: 11px", "--x-t-body: 14px", "--x-t-title: 18px", "--x-t-stat: 24px", "--x-t-hero:", "--x-r-card: 20px", "--x-r-tile: 14px")))
     toks = {"--x-bg0": "#000000", "--x-card-a": "#16131e", "--x-line": "#3e255e", "--x-line-2": "#4d2e76", "--x-violet": "#9d59ee",
-            "--x-gold": "#f1c14b", "--x-up": "#77db89", "--x-dn": "#ff6b81", "--x-dn-line": "#ff4d6a"}
+            "--x-gold": "#4baff1", "--x-up": "#77db89", "--x-dn": "#ff6b81", "--x-dn-line": "#ff4d6a"}
     miss = [k for k, v in toks.items() if f"{k}: {v};" not in css]
     check("a. OLYMPUS NIGHT tokens (black, violet line/glow, gold accent, mint up, red down)", not miss, miss)
     check("a. tokens sit at zero specificity (:where(:root))", ":where(:root) {" in core)

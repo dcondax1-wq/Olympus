@@ -13,20 +13,20 @@
 }
 @media (prefers-color-scheme: light) {
   :root:not([data-mode="dark"]):not([data-oly-theme]), :root[data-oly-theme="agora"]:not([data-mode="dark"]) {
-    --bg: #f6f1e7; --s1: #efe8da; --s2: #fffdf8; --s3: #f3ecdf; --line: #d8ccb6;
-    --text: #1d1813; --soft: #4a4034; --muted: #6b604f; --gold: #8a6a1c; --gold-hi: #7a5c12; --on-gold: #fffdf8;
+    --bg: #e7f0f6; --s1: #dae7ef; --s2: #fffdf8; --s3: #dfebf3; --line: #b6cad8;
+    --text: #1d1813; --soft: #4a4034; --muted: #6b604f; --gold: #1c5e8a; --gold-hi: #12507a; --on-gold: #fffdf8;
     --red: #a8402a; --red-bg: rgba(168, 64, 42, .08); --ok: #56632a; --code: #f9f5ec; color-scheme: light;
   }
 }
 :root[data-oly-scheme="light"]:not([data-mode="dark"]) { color-scheme: light; }
 :root[data-mode="dark"] {   /* polish 2026-12-10: OLYMPUS NIGHT (was brown) */
   --bg: #000; --s1: #080b0e; --s2: #121518; --s3: #181b1e; --line: #2f3235;
-  --text: #eff2f5; --soft: #cfd2d5; --muted: #a0a3a6; --gold: #f1c14b; --gold-hi: #f1c14b; --on-gold: #000;
+  --text: #eff2f5; --soft: #cfd2d5; --muted: #a0a3a6; --gold: #4baff1; --gold-hi: #4baff1; --on-gold: #000;
   --red: #ff8a8a; --red-bg: rgba(255, 138, 138, .12); --ok: #77db89; --code: #080b0e; color-scheme: dark;
 }
 :root[data-mode="light"] {
-  --bg: #f6f1e7; --s1: #efe8da; --s2: #fffdf8; --s3: #f3ecdf; --line: #d8ccb6;
-  --text: #1d1813; --soft: #4a4034; --muted: #6b604f; --gold: #8a6a1c; --gold-hi: #7a5c12; --on-gold: #fffdf8;
+  --bg: #e7f0f6; --s1: #dae7ef; --s2: #fffdf8; --s3: #dfebf3; --line: #b6cad8;
+  --text: #1d1813; --soft: #4a4034; --muted: #6b604f; --gold: #1c5e8a; --gold-hi: #12507a; --on-gold: #fffdf8;
   --red: #a8402a; --red-bg: rgba(168, 64, 42, .08); --ok: #56632a; --code: #f9f5ec; color-scheme: light;
 }
 *, *::before, *::after { box-sizing: border-box; }

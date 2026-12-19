@@ -90,7 +90,7 @@ function cloud() {
 export function marble(o = {}) {
   const m = new THREE.MeshPhysicalMaterial({ color: color(o.color, '#eceae4'), roughness: o.roughness ?? 0.3, metalness: 0,
     clearcoat: o.clearcoat ?? 0.65, clearcoatRoughness: 0.14, envMapIntensity: o.envMapIntensity ?? 1 });
-  const u = { uVein: { value: color(o.vein, '#676a6d') }, uSeam: { value: color(o.gold === false ? null : o.gold, '#e9b75a') },
+  const u = { uVein: { value: color(o.vein, '#676a6d') }, uSeam: { value: color(o.gold === false ? null : o.gold, '#5ab0e9') },
     uSeamOn: { value: o.gold ? 1 : 0 }, uScale: { value: o.scale ?? 1.2 } };
   return patch(m, 'oly-marble', (s) => {
     Object.assign(s.uniforms, u);
@@ -119,7 +119,7 @@ export function marble(o = {}) {
   });
 }
 
-const METALS = { gold: ['#ffc76a', 0.3, 0.55], chrome: ['#f2f4f8', 0.12, 0.3], gunmetal: ['#36393c', 0.38, 0.2] };
+const METALS = { gold: ['#6ac3ff', 0.3, 0.55], chrome: ['#f2f4f8', 0.12, 0.3], gunmetal: ['#36393c', 0.38, 0.2] };
 /** brushed metal: gold, chrome or gunmetal (a noise roughness map gives the brushed streaks) */
 export function metal(o = {}) {
   const [c, rough, coat] = METALS[o.kind] || METALS.gold;

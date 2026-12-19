@@ -319,7 +319,7 @@
       c2.setAttribute('transform', 'translate(0 ' + a[0] + ')'); c2.style.opacity = a[1]; best.parentNode.insertBefore(c2, best); ribs.push(c2);
     });
     var NS = 'http://www.w3.org/2000/svg', g = d.createElementNS(NS, 'g'); g.setAttribute('class', 'ox-dot'); g.setAttribute('aria-hidden', 'true');
-    var col = getComputedStyle(best).stroke || '#f1c14b';
+    var col = getComputedStyle(best).stroke || '#4baff1';
     [[9, 0.18], [5, 0.35], [2.6, 1]].forEach(function (a, i) {
       var c = d.createElementNS(NS, 'circle'); c.setAttribute('cx', pt.x); c.setAttribute('cy', pt.y); c.setAttribute('r', a[0]);
       c.setAttribute('fill', i === 2 ? '#fff' : col); c.setAttribute('opacity', a[1]); if (i === 0) c.setAttribute('class', 'ox-dotp'); g.appendChild(c);
@@ -502,7 +502,7 @@
       }
       for (var c = 0; c < N; c++) {
         var o = P2[c], g = nodes[c].g, rr2 = 1.1 + o[2] * 1.4;
-        ctx.fillStyle = g === 0 ? 'rgba(241,193,75,' + (0.35 + o[2] * 0.4).toFixed(2) + ')' : g === 1 ? 'rgba(122,125,128,' + (0.45 + o[2] * 0.4).toFixed(2) + ')' : 'rgba(206,209,212,' + (0.3 + o[2] * 0.35).toFixed(2) + ')';
+        ctx.fillStyle = g === 0 ? 'rgba(75,175,241,' + (0.35 + o[2] * 0.4).toFixed(2) + ')' : g === 1 ? 'rgba(122,125,128,' + (0.45 + o[2] * 0.4).toFixed(2) + ')' : 'rgba(206,209,212,' + (0.3 + o[2] * 0.35).toFixed(2) + ')';
         ctx.beginPath(); ctx.arc(o[0], o[1], rr2, 0, 6.283); ctx.fill();
       }
       for (var e = pulses.length - 1; e >= 0; e--) {
@@ -569,7 +569,7 @@
     AMB = { cv: cv, stop: null, speed: speed };
     var G = '0123456789.', atlas = d.createElement('canvas'), ax = atlas.getContext('2d');   // the glyphs drawn once: a blit per digit, no text layout per frame
     atlas.width = G.length * 9; atlas.height = 28; ax.font = '11px ui-monospace, Menlo, monospace'; ax.textBaseline = 'top';
-    for (var gi = 0; gi < G.length; gi++) { ax.fillStyle = '#7a7d80'; ax.fillText(G[gi], gi * 9 + 1, 1); ax.fillStyle = '#f1c14b'; ax.fillText(G[gi], gi * 9 + 1, 15); }
+    for (var gi = 0; gi < G.length; gi++) { ax.fillStyle = '#7a7d80'; ax.fillText(G[gi], gi * 9 + 1, 1); ax.fillStyle = '#4baff1'; ax.fillText(G[gi], gi * 9 + 1, 15); }
     function draw() {
       ctx.clearRect(0, 0, Wd, Ht);
       for (var b = 0; b < RAIN.length; b++) {
@@ -630,7 +630,7 @@
       var beats = Math.max(2, Math.round(w / 130)), per = w / beats;          // a whole number of beats per screen width: the loop is seamless
       cv.width = Math.round(w * 2 * dpr); cv.height = Math.round(h * dpr); cv.style.width = (w * 2) + 'px'; cv.style.height = h + 'px';
       var x = cv.getContext('2d'); if (!x) return; x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, w * 2, h);
-      var col = st === 'ok' ? '#77db89' : st === 'slow' ? '#f1c14b' : '#ff5d73', mid = h * 0.62, amp = h * 0.42;
+      var col = st === 'ok' ? '#77db89' : st === 'slow' ? '#4baff1' : '#ff5d73', mid = h * 0.62, amp = h * 0.42;
       x.beginPath();
       for (var px = 0; px <= w * 2; px += 1) { var y = st === 'dead' ? 0 : wave((px % per) / per); if (px) x.lineTo(px, mid - y * amp); else x.moveTo(px, mid - y * amp); }
       x.strokeStyle = col; x.globalAlpha = 0.22; x.lineWidth = 5; x.stroke(); x.globalAlpha = 1; x.lineWidth = 1.7; x.stroke();
@@ -654,7 +654,7 @@
   function clock(host) {
     if (!host || host.__oxK) return; host.__oxK = 1; host.classList.add('ox-clock');
     var C = canvasIn(host, 'ox-ckcv'), lab = el('div', 'ox-cklab'); host.appendChild(lab);
-    var S = [['Asia', 18, 27, 'rgba(122,125,128,'], ['London', 3, 11.5, 'rgba(241,193,75,'], ['New York', 9.5, 16, 'rgba(119,219,137,']];
+    var S = [['Asia', 18, 27, 'rgba(122,125,128,'], ['London', 3, 11.5, 'rgba(75,175,241,'], ['New York', 9.5, 16, 'rgba(119,219,137,']];
     function etNow() { try { var p = new Date().toLocaleTimeString('en-US', { timeZone: 'America/New_York', hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' }).split(':'); return (+p[0] % 24) + (+p[1]) / 60 + (+p[2]) / 3600; } catch (e) { return 12; } }
     function ang(h) { return (h / 24) * Math.PI * 2 - Math.PI / 2; }
     function inS(h, a, b) { return b > 24 ? (h >= a || h < b - 24) : (h >= a && h < b); }
@@ -669,9 +669,9 @@
       });
       x.strokeStyle = 'rgba(206,209,212,.55)'; x.lineWidth = 3; x.beginPath(); x.arc(cx, cy, r - 13, ang(2), ang(15 + 55 / 60)); x.stroke();
       for (var k = 0; k < 24; k += 3) { var a = ang(k); x.fillStyle = 'rgba(146,149,152,.8)'; x.beginPath(); x.arc(cx + Math.cos(a) * (r + 8), cy + Math.sin(a) * (r + 8), 1.2, 0, 6.283); x.fill(); }
-      var na = ang(h); x.strokeStyle = 'rgba(241,193,75,.25)'; x.lineWidth = 6; x.beginPath(); x.moveTo(cx, cy); x.lineTo(cx + Math.cos(na) * (r + 2), cy + Math.sin(na) * (r + 2)); x.stroke();
-      x.strokeStyle = '#f1c14b'; x.lineWidth = 2; x.stroke();
-      x.fillStyle = '#f1c14b'; x.beginPath(); x.arc(cx, cy, 3, 0, 6.283); x.fill();
+      var na = ang(h); x.strokeStyle = 'rgba(75,175,241,.25)'; x.lineWidth = 6; x.beginPath(); x.moveTo(cx, cy); x.lineTo(cx + Math.cos(na) * (r + 2), cy + Math.sin(na) * (r + 2)); x.stroke();
+      x.strokeStyle = '#4baff1'; x.lineWidth = 2; x.stroke();
+      x.fillStyle = '#4baff1'; x.beginPath(); x.arc(cx, cy, 3, 0, 6.283); x.fill();
       var live = S.filter(function (s) { return inS(h, s[1], s[2]); }).map(function (s) { return s[0]; });
       var hh = Math.floor(h), mm = Math.floor((h - hh) * 60), txt = (hh % 12 || 12) + ':' + (mm < 10 ? '0' : '') + mm + (hh < 12 ? ' am' : ' pm') + ' ET';
       if (lab.__t !== txt + live.join()) {
@@ -737,7 +737,7 @@
         [-0.55, 0, 0.55].forEach(function (lt) { var k = Math.sqrt(1 - lt * lt); x.strokeStyle = 'rgba(206,209,212,.13)'; x.beginPath(); x.ellipse(cx, cy + lt * R0, R0 * k, R0 * 0.2 * k, 0, 0, 6.283); x.stroke(); });
         for (var mr = 0; mr < 6; mr++) { var cw = Math.abs(Math.cos(0.3 + mr * Math.PI / 6)) * R0; x.strokeStyle = 'rgba(122,125,128,.22)'; x.beginPath(); x.ellipse(cx, cy, Math.max(0.5, cw), R0, 0, 0, 6.283); x.stroke(); }
       }
-      x.fillStyle = '#f1c14b'; x.font = '800 12px ui-monospace, Menlo, monospace'; x.textAlign = 'center'; x.fillText('NQ', cx, cy + 4);
+      x.fillStyle = '#4baff1'; x.font = '800 12px ui-monospace, Menlo, monospace'; x.textAlign = 'center'; x.fillText('NQ', cx, cy + 4);
       return c;
     }
     function label(txt, a) {   // a market's name, drawn once per text
@@ -750,7 +750,7 @@
       var cx = C.w / 2, cy = C.h / 2 - 8, R0 = Math.min(C.w, C.h) * 0.2;
       if (!SPH || SPH.R0 !== R0) { SPH = { R0: R0, c: sphere(R0) }; }
       x.drawImage(SPH.c, cx - SPH.c.width / 2, cy - SPH.c.height / 2);
-      if (x.ellipse) { var orx = Math.min(C.w * 0.42, R0 * 2.4); x.strokeStyle = 'rgba(241,193,75,.16)'; x.lineWidth = 0.8; x.setLineDash([3, 5]); x.beginPath(); x.ellipse(cx, cy, orx, R0 * 0.95 * 0.55 + 6, 0, 0, 6.283); x.stroke(); x.setLineDash([]); }
+      if (x.ellipse) { var orx = Math.min(C.w * 0.42, R0 * 2.4); x.strokeStyle = 'rgba(75,175,241,.16)'; x.lineWidth = 0.8; x.setLineDash([3, 5]); x.beginPath(); x.ellipse(cx, cy, orx, R0 * 0.95 * 0.55 + 6, 0, 0, 6.283); x.stroke(); x.setLineDash([]); }
       var items = MK.map(function (m, k) { var A = rot * 0.6 + k * (6.283 / MK.length), rx = Math.min(C.w * 0.42, R0 * 2.4), ry = R0 * 0.95; return { m: m, x: cx + Math.cos(A) * rx, y: cy + Math.sin(A) * ry * 0.55 + Math.sin(A) * 6, z: Math.sin(A) }; });
       items.sort(function (p, q) { return p.z - q.z; });
       items.forEach(function (it) {
@@ -824,7 +824,7 @@
     job(function (t) {
       if (!t0) t0 = t; var k = (t - t0) / 1700; if (k >= 1 || !cv.isConnected) { cv.remove(); return false; }
       x.clearRect(0, 0, Wd, Ht);
-      P.forEach(function (p) { p.x += p.vx; p.y += p.vy; p.vy += 0.16; p.vx *= 0.985; x.fillStyle = (p.g ? 'rgba(241,193,75,' : 'rgba(122,125,128,') + (1 - k).toFixed(2) + ')'; x.beginPath(); x.arc(p.x, p.y, p.r, 0, 6.283); x.fill(); });
+      P.forEach(function (p) { p.x += p.vx; p.y += p.vy; p.vy += 0.16; p.vx *= 0.985; x.fillStyle = (p.g ? 'rgba(75,175,241,' : 'rgba(122,125,128,') + (1 - k).toFixed(2) + ')'; x.beginPath(); x.arc(p.x, p.y, p.r, 0, 6.283); x.fill(); });
       return true;
     });
   }

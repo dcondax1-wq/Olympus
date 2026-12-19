@@ -1,21 +1,21 @@
 /* NQ SUMMIT (day-skin-trading 2026-12-15; owner: "I want all that Greek themed removed ... NQ should have an NQ theme, what we currently have").
    The NQ theme = NQ Summit (renaissance/trading.html + twowords.css): page #0f1012, cards #1a1b1e, lines #2a2d31, text #eef0f3 / #d3d6db,
-   labels #a7acb3, gold #f1c14b as a small accent only, mint #77db89 up, coral down. Loaded LAST on the nq/ kit pages; dark only (Summit has
+   labels #a7acb3, gold #4baff1 as a small accent only, mint #77db89 up, coral down. Loaded LAST on the nq/ kit pages; dark only (Summit has
    no light look, so a light theme keeps these values). No glow, no violet. summit.css carries the same tokens for the shared shell. */
 
 html:root[data-theme], html:root[data-oly-scheme="light"] {
   --nq-cyan: #a7acb3; --nq-cyan-rgb: 167, 172, 179; --nq-cyan-hi: #d3d6db; --nq-blue: #6c7179; --nq-blue-rgb: 108, 113, 121;
-  --nq-violet: #f1c14b; --nq-violet-rgb: 241, 193, 75; --nq-violet-hi: #f1c14b; --nq-up: #77db89; --nq-up-text: #77db89; --nq-dn: #e5534b; --nq-dn-text: #e0918a;
+  --nq-violet: #4baff1; --nq-violet-rgb: 75, 175, 241; --nq-violet-hi: #4baff1; --nq-up: #77db89; --nq-up-text: #77db89; --nq-dn: #e5534b; --nq-dn-text: #e0918a;
   --ag-night: #0f1012; --ag-panel: #141518; --ag-raise: #1a1b1e; --ag-line: #2a2d31;
   --ag-s0: #0f1012; --ag-s1: #141518; --ag-s2: #1a1b1e; --ag-s3: #202226; --ag-s4: #26282c;
   --ag-line-soft: rgba(255, 255, 255, .06); --ag-line-gold: rgba(255, 255, 255, .12);
   --ag-text: #eef0f3; --ag-soft: #d3d6db; --ag-muted: #a7acb3;
-  --ag-gold: #f1c14b; --ag-gold-hi: #f1c14b; --ag-bronze: #8c9199; --ag-olive: #77db89; --ag-terra: #e0918a; --ag-aegean: #a7acb3; --ag-sun: #f1c14b;
+  --ag-gold: #4baff1; --ag-gold-hi: #4baff1; --ag-bronze: #8c9199; --ag-olive: #77db89; --ag-terra: #e0918a; --ag-aegean: #a7acb3; --ag-sun: #4baff1;
   --ag-olive-text: #77db89; --ag-terra-text: #e0918a; --ag-aegean-text: #c3c7cd;
-  --ag-gold-rgb: 241, 193, 75; --ag-olive-rgb: 119, 219, 137; --ag-terra-rgb: 224, 145, 138; --ag-sun-rgb: 241, 193, 75; --ag-aegean-rgb: 167, 172, 179;
+  --ag-gold-rgb: 75, 175, 241; --ag-olive-rgb: 119, 219, 137; --ag-terra-rgb: 224, 145, 138; --ag-sun-rgb: 75, 175, 241; --ag-aegean-rgb: 167, 172, 179;
   --ag-on-gold: #0f1012;
-  --oly-accent: #f1c14b; --oly-accent-rgb: 241, 193, 75;
-  --ag-good: #77db89; --ag-bad: #e0918a; --ag-accent: #f1c14b; --ag-surface: #1a1b1e; --ag-surface-2: rgba(255, 255, 255, .03); --ag-ink: #eef0f3; --ag-focus: #f1c14b;
+  --oly-accent: #4baff1; --oly-accent-rgb: 75, 175, 241;
+  --ag-good: #77db89; --ag-bad: #e0918a; --ag-accent: #4baff1; --ag-surface: #1a1b1e; --ag-surface-2: rgba(255, 255, 255, .03); --ag-ink: #eef0f3; --ag-focus: #4baff1;
 }
 html[data-theme] body, html[data-oly-scheme="light"] body { background: #0f1012 !important; }
 html[data-theme] .ag-card, html[data-theme] .card,
@@ -25,7 +25,7 @@ html[data-theme] .ag-appbar { background: rgba(15, 16, 18, .86) !important; bord
 html[data-theme] .pill.ok { color: var(--nq-up-text); border-color: rgba(34, 197, 94, .5); }
 html[data-theme] .pill.bad { color: var(--nq-dn-text); border-color: rgba(239, 68, 68, .5); }
 html[data-theme] .pill.warn { color: var(--nq-violet-hi); border-color: rgba(var(--nq-violet-rgb), .45); }
-html[data-theme] .btn.primary { background: #0f1012; color: #f1c14b; border-color: #3c3f43; box-shadow: 0 0 14px rgba(0, 0, 0, .35); }
+html[data-theme] .btn.primary { background: #0f1012; color: #4baff1; border-color: #3c3f43; box-shadow: 0 0 14px rgba(0, 0, 0, .35); }
 html[data-theme] .chartbox { background: #0f1012; border-color: rgba(var(--nq-cyan-rgb), .2); }
 html[data-theme] .gl-tile { border-color: rgba(var(--nq-cyan-rgb), .3); background: radial-gradient(120% 140% at 0% 0%, rgba(var(--nq-cyan-rgb), .14), transparent 60%), rgba(122, 125, 129, .05); color: var(--ag-text); }
 html[data-theme] .gl-tile[aria-expanded="true"] { border-color: var(--nq-cyan); box-shadow: 0 0 18px rgba(0, 0, 0, .35); }
@@ -63,15 +63,15 @@ html[data-theme] .land, html[data-theme] .vault { background: radial-gradient(12
 html[data-theme] .land-fb path.l { stroke: var(--nq-cyan); filter: drop-shadow(0 0 4px rgba(var(--nq-cyan-rgb), .8)); }
 html[data-theme] .dk-meter i { background: linear-gradient(90deg, var(--nq-cyan), var(--nq-blue)); }
 html[data-theme] .dk-open { border-color: rgba(var(--nq-cyan-rgb), .55); }
-html[data-theme] .dk-dot.stale { background: #f1c14b; }
+html[data-theme] .dk-dot.stale { background: #f1984b; }
 .gl-g0 { stop-color: var(--nq-cyan); } .gl-g1 { stop-color: var(--nq-blue); }
-.ctools{display:flex;gap:8px;align-items:center}.ctog{min-height:44px;min-width:56px;padding:0 14px;border-radius:999px;font-weight:800;letter-spacing:.04em;background:#0f1012;color:#f1c14b;border:1px solid #3c3f43;box-shadow:0 0 12px rgba(0, 0, 0, .35)}
-.ctog[aria-pressed="true"]{border-color:#f1c14b;box-shadow:none}
+.ctools{display:flex;gap:8px;align-items:center}.ctog{min-height:44px;min-width:56px;padding:0 14px;border-radius:999px;font-weight:800;letter-spacing:.04em;background:#0f1012;color:#4baff1;border:1px solid #3c3f43;box-shadow:0 0 12px rgba(0, 0, 0, .35)}
+.ctog[aria-pressed="true"]{border-color:#4baff1;box-shadow:none}
 html[data-theme] .chartbox{border-color:#2f3236;box-shadow:0 0 0 1px rgba(0, 0, 0, .12) inset,0 0 26px rgba(0, 0, 0, .18)}
 .chartbox::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(130% 95% at 50% 45%,transparent 62%,rgba(0,0,0,.55));z-index:2}
 .chartbox.intro .chart{animation:nqIn .9s cubic-bezier(.2,.8,.2,1) both}@keyframes nqIn{from{opacity:0;transform:translateY(6px) scale(.985)}to{opacity:1;transform:none}}
-.cpulse{position:absolute;left:0;top:0;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:#f1c14b;box-shadow:none;pointer-events:none;z-index:3}
-.cpulse::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid rgba(241,193,75,.7);animation:nqPulse 1.6s ease-out infinite}@keyframes nqPulse{from{transform:scale(.4);opacity:1}to{transform:scale(1.6);opacity:0}}
+.cpulse{position:absolute;left:0;top:0;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:#4baff1;box-shadow:none;pointer-events:none;z-index:3}
+.cpulse::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid rgba(75,175,241,.7);animation:nqPulse 1.6s ease-out infinite}@keyframes nqPulse{from{transform:scale(.4);opacity:1}to{transform:scale(1.6);opacity:0}}
 .c3d{position:absolute;inset:0;z-index:4;background:#0f1012;touch-action:none}.chartbox.is3d .cpulse{display:none}
 @media (prefers-reduced-motion:reduce){.chartbox.intro .chart,.cpulse::after{animation:none}}
-.brainlink{min-height:44px;min-width:64px;display:inline-grid;place-items:center;padding:0 14px;border-radius:999px;background:#0f1012;color:#f1c14b;border:1px solid #3c3f43;box-shadow:0 0 12px rgba(0, 0, 0, .35);text-decoration:none;font-weight:800}
+.brainlink{min-height:44px;min-width:64px;display:inline-grid;place-items:center;padding:0 14px;border-radius:999px;background:#0f1012;color:#4baff1;border:1px solid #3c3f43;box-shadow:0 0 12px rgba(0, 0, 0, .35);text-decoration:none;font-weight:800}

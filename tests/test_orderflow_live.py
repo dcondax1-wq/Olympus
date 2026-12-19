@@ -86,8 +86,8 @@ def static():
           and page.count("fetch(") == 1 and "NQF.cached()" in page and "NQF.on(" in page)
     css = open(os.path.join(NQ, "orderflow-live.css"), encoding="utf-8").read()
     sizes = [float(x) for x in re.findall(r"font-size:\s*([\d.]+)px", css)]
-    check("a. css: NQ Summit (#0f1012, #1a1b1e, #2a2d31, #f1c14b, #77db89; no violet), text >= 12 px, reduced motion, no brown",
-          all(c in css for c in ("#0f1012", "#1a1b1e", "#2a2d31", "#f1c14b", "#77db89")) and not any(v in css.lower() for v in ("#9d59ee", "#3e255e", "#4d2e76", "#16131e")) and min(sizes) >= 12
+    check("a. css: NQ Summit (#0f1012, #1a1b1e, #2a2d31, #4baff1, #77db89; no violet), text >= 12 px, reduced motion, no brown",
+          all(c in css for c in ("#0f1012", "#1a1b1e", "#2a2d31", "#4baff1", "#77db89")) and not any(v in css.lower() for v in ("#9d59ee", "#3e255e", "#4d2e76", "#16131e")) and min(sizes) >= 12
           and "prefers-reduced-motion" in css and not re.search(r"cyan|olive|brown", css, re.I), sizes)
     h = open(os.path.join(NQ, "orderflow-live.html"), encoding="utf-8").read()
     head = h.split("</head>")[0]

@@ -44,8 +44,8 @@ def static():
     check("a. x-perf.js: never reads the account-id field (a4) or names BLITZ in the view", ".a4" not in js and "'a4'" not in js and "BLITZ" not in js.split("/* ===")[0].split("HIDE")[0])
     check("a. x-perf.js: exposes NQX.perf.mount + core", "NQX.perf = { mount: mount, core: core }" in js)
     css = open(os.path.join(NQ, "x-perf.css"), encoding="utf-8").read()
-    check("a. x-perf.css: the palette (#000, #9d59ee, #f1c14b, #77db89) + reduced motion + 44 px taps",
-          all(c in css for c in ("#000", "#9d59ee", "#f1c14b", "#77db89")) and "prefers-reduced-motion" in css and "min-height: 44px" in css)
+    check("a. x-perf.css: the palette (#000, #9d59ee, #4baff1, #77db89) + reduced motion + 44 px taps",
+          all(c in css for c in ("#000", "#9d59ee", "#4baff1", "#77db89")) and "prefers-reduced-motion" in css and "min-height: 44px" in css)
     check("a. v7 budget: x-perf.js <= 140 KB (3D lane), x-perf.css <= 32 KB, never its own WebGL context (only NQX.gl.view)",
           os.path.getsize(os.path.join(NQ, "x-perf.js")) <= 140000 and os.path.getsize(os.path.join(NQ, "x-perf.css")) <= 32000
           and not re.search(r"getContext|WebGLRenderer|new THREE", js) and "G.view(" in js)

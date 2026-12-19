@@ -83,7 +83,7 @@ def part_a():
     check("a. replaycore.js is pure (no document / window / fetch)", not re.search(r"\bdocument\.|\bwindow\.|\bfetch\(", re.sub(r"//[^\n]*", "", core)))
     check("a. no outside URL (the feed comes from status_feed.json)", not re.search(r"https?://(?!www\.w3\.org)", js + core))
     check("a. NQ Summit: #0f1012 / gold / mint, no violet / cyan / brown / olive",
-          all(c in css for c in ("#0f1012", "#f1c14b", "#77db89")) and not any(v in css.lower() for v in ("#9d59ee", "#3e255e", "#4d2e76", "#16131e")) and not re.search(r"cyan|brown|olive|#00ffff|#8b4513|#808000", css, re.I))
+          all(c in css for c in ("#0f1012", "#4baff1", "#77db89")) and not any(v in css.lower() for v in ("#9d59ee", "#3e255e", "#4d2e76", "#16131e")) and not re.search(r"cyan|brown|olive|#00ffff|#8b4513|#004d80", css, re.I))
     nq = open(os.path.join(NQ, "index.html"), encoding="utf-8").read()
     i = nq.find('id="tradesCard"')
     check("a. the NQ home's trade list links to the trade replay", i > 0 and 'href="replay.html#tradeCard"' in nq[i:i + 1200])

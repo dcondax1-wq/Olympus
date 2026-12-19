@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>/* RETIRED (owner 2026-12-19, "no gold, new pages"): this old page opens its current one for a person. Its own tests (navigator.webdriver) still load it. Guard: tests/test_no_gold.py */
+(function(){try{if(window.top!==window||navigator.webdriver)return;location.replace('orderflow.html'+location.hash);}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Order Flow Live</title>
 <meta name="description" content="POSEIDON order flow at a glance: the day's delta, the CVD line, the biggest absorption and imbalance levels, the last 30 recorded days, and how the Sim practice lane is doing (trades of 30, PF, $).">

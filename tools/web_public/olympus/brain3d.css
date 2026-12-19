@@ -1,7 +1,7 @@
 /* OLYMPUS brain3d (olympus/brain3d.css, DESIGN 2026-11-21): the bot brain's box, its 2D first paint (a schematic + the steps in order)
    and the 3D canvas that fades in over the schematic. OLYMPUS NIGHT: black, violet glow, lavender waiting, mint passed, red blocked,
    a little gold on the current step. The box has a fixed ratio (no layout shift when the 3D arrives). */
-.b3 { --b3-bg: #000; --b3-glow: #7a7d80; --b3-hi: #ced1d4; --b3-gold: #f1c14b; --b3-ok: #77db89; --b3-bad: #ef4444; --b3-text: #e7eaed; --b3-muted: #84878a;
+.b3 { --b3-bg: #000; --b3-glow: #7a7d80; --b3-hi: #ced1d4; --b3-gold: #4baff1; --b3-ok: #77db89; --b3-bad: #ef4444; --b3-text: #e7eaed; --b3-muted: #84878a;
   --b3-line: #2f3235; color: var(--b3-text); font: 400 15px/1.4 -apple-system, system-ui, sans-serif; }
 .b3-stage { position: relative; width: 100%; aspect-ratio: var(--b3-ratio, 1 / 1); border-radius: 22px; overflow: hidden; isolation: isolate;
   background: radial-gradient(70% 60% at 50% 42%, #121518 0%, #020508 62%, #000 100%); border: 1px solid var(--b3-line); }

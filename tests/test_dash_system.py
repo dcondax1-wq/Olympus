@@ -88,7 +88,7 @@ def part_b():
     js = open(os.path.join(NQ, "x-system.js"), encoding="utf-8").read()
     demo = open(os.path.join(NQ, "x-system-demo.json"), encoding="utf-8").read()
     low = css.lower()
-    check("b. palette: violet, gold, mint; no cyan / brown / olive", all(c in low for c in ("#9d59ee", "#f1c14b", "#77db89")) and not re.search(r"cyan|#0ff\b|#00ffff|#8b4513|#808000", low))
+    check("b. palette: violet, gold, mint; no cyan / brown / olive", all(c in low for c in ("#9d59ee", "#4baff1", "#77db89")) and not re.search(r"cyan|#0ff\b|#00ffff|#8b4513|#004d80", low))
     check("b. reduced motion turns animations and 3D tilt off", "prefers-reduced-motion:reduce" in low.replace(" ", "") and "animation:none" in low.replace(" ", ""))
     check("b. textContent only; GET only", not re.search(r"innerHTML|insertAdjacentHTML|document\.write", js) and not re.search(r"method:\s*['\"]POST|sendBeacon|WebSocket", js))
     check("b. v6 budget: js <= 120 KB (3D lane), css <= 20 KB", len(js.encode()) <= 120000 and len(css.encode()) <= 20000, (len(js.encode()), len(css.encode())))

@@ -71,11 +71,11 @@
     cv.setAttribute('aria-hidden', 'true'); host.appendChild(cv);
     var w = 0, h = 0, dpr = 1, sprite = null, glow = null, beam = null, temple = null, T = { w: 0, h: 0 }, motes = [];
     var t0 = 0, t0Wall = 0, last = 0, lastDraw = 0, lastTouch = now(), sy = 0, px = 0, py = 0, tx = 0, ty = 0, slow = 0, n = 0;
-    function gold(a) { return isLight() ? 'rgba(150,108,40,' + a + ')' : 'rgba(220,182,98,' + a + ')'; }
+    function gold(a) { return isLight() ? 'rgba(40,106,150,' + a + ')' : 'rgba(98,171,220,' + a + ')'; }
     function canvas(cw, ch) { var c = d.createElement('canvas'); c.width = Math.max(1, Math.round(cw)); c.height = Math.max(1, Math.round(ch)); return c; }
     function build() {
       var s = 32 * dpr, c = canvas(s, s), x = c.getContext('2d'), gr = x.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
-      gr.addColorStop(0, isLight() ? 'rgba(255,250,235,1)' : 'rgba(255,240,205,1)'); gr.addColorStop(0.28, gold(0.55)); gr.addColorStop(1, gold(0));
+      gr.addColorStop(0, isLight() ? 'rgba(255,250,235,1)' : 'rgba(205,235,255,1)'); gr.addColorStop(0.28, gold(0.55)); gr.addColorStop(1, gold(0));
       x.fillStyle = gr; x.fillRect(0, 0, s, s); sprite = c;
       var G = 256; c = canvas(G, G); x = c.getContext('2d'); gr = x.createRadialGradient(G / 2, G / 2, 0, G / 2, G / 2, G / 2);
       gr.addColorStop(0, gold(isLight() ? 0.22 : 0.30)); gr.addColorStop(0.45, gold(isLight() ? 0.08 : 0.10)); gr.addColorStop(1, gold(0));

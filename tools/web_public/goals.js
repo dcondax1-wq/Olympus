@@ -258,7 +258,7 @@
 .gl-dates{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.gl-acct .chips{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px}
 html[data-theme="light"] .gl-acct .chip,html[data-theme="light"] .gl-news .chip,html[data-theme="light"] .gl-dates .chip{background:var(--surface-2);color:var(--ink-2);border-color:var(--line)}
 html[data-theme="light"] .gl-acct .chip.good,html[data-theme="light"] .gl-news .chip.good{color:#0b7a4b;background:color-mix(in srgb,var(--good) 14%,#fff)}
-html[data-theme="light"] .gl-news .chip.warn{color:#8a5a00;background:color-mix(in srgb,var(--warn) 18%,#fff)}
+html[data-theme="light"] .gl-news .chip.warn{color:#8a4000;background:color-mix(in srgb,var(--warn) 18%,#fff)}
 @media (max-width:420px){.gl-ring>b{font-size:16px}}
 `;
   install();

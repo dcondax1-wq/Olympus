@@ -9,14 +9,14 @@ const NS = 'http://www.w3.org/2000/svg';
 let UID = 0;
 
 const SKIES = {
-  dusk: { top: '#1c1510', mid: '#5a3a24', hor: '#d7955a', glow: '#ffd59a', hills: '#4a3424', hills2: '#6e4a30', ground: '#3a2a1c', ground2: '#5a4430' },
-  golden: { top: '#3d4a5e', mid: '#a88466', hor: '#f1c68e', glow: '#fff0c8', hills: '#7a6450', hills2: '#a08468', ground: '#6a5038', ground2: '#8a7058' },
+  dusk: { top: '#1c1510', mid: '#5a3a24', hor: '#d7955a', glow: '#9ad7ff', hills: '#4a3424', hills2: '#6e4a30', ground: '#3a2a1c', ground2: '#5a4430' },
+  golden: { top: '#3d4a5e', mid: '#a88466', hor: '#f1c68e', glow: '#c8e9ff', hills: '#7a6450', hills2: '#a08468', ground: '#6a5038', ground2: '#8a7058' },
   night: { top: '#0b0f1c', mid: '#1c2438', hor: '#4a4a5c', glow: '#cfd8f0', hills: '#141a26', hills2: '#1e2534', ground: '#1a1810', ground2: '#2a2620' },
 };
 const MATS = {
-  marble: ['#b9ae9b', '#f4eee2', '#e2d9c8', '#a69a86'],
+  marble: ['#b9ae9b', '#e2edf4', '#c8d8e2', '#a69a86'],
   bronze: ['#5a3a1e', '#c99560', '#9c6b3c', '#4a3018'],
-  gold: ['#8a6420', '#fff0b0', '#e0b860', '#7a5418'],
+  gold: ['#20608a', '#b0dfff', '#60ade0', '#18537a'],
 };
 
 export function paint(svg, o) {
@@ -31,7 +31,7 @@ export function paint(svg, o) {
     ground: lin('ground', [[0, S.ground2], [1, S.ground]]),
     vig: rad('vig', [[0.4, '#000', 0], [1, '#0a0603', 0.6]], { cx: 0.5, cy: 0.48, r: 0.62 }),
     shadow: rad('shadow', [[0, '#1a1008', 0.55], [1, '#1a1008', 0]]),
-    coin: rad('coin', [[0, '#fff0b8'], [0.6, '#d8b050'], [1, '#7a5a18']], { cx: 0.38, cy: 0.35, r: 0.75 }),
+    coin: rad('coin', [[0, '#b8e3ff'], [0.6, '#50a2d8'], [1, '#18537a']], { cx: 0.38, cy: 0.35, r: 0.75 }),
     silver: rad('silver', [[0, '#ffffff'], [0.6, '#b8b4ac'], [1, '#5a5650']], { cx: 0.38, cy: 0.35, r: 0.75 }),
   };
   for (const m in MATS) { const c = MATS[m]; F[m] = lin(m, [[0, c[0]], [0.3, c[1]], [0.55, c[2]], [1, c[3]]], { x1: 0, y1: 0, x2: 1, y2: 0 }); F[m + 'Top'] = lin(m + 'Top', [[0, c[1]], [1, c[2]]]); }
@@ -74,7 +74,7 @@ export function paint(svg, o) {
     },
     /** a Greek-key band (dark key on cream) */
     band(x, y, ww, hh, bo) {
-      const b = bo || {}, g = el('g', {}); el('rect', { x, y, width: ww, height: hh, fill: b.bg || '#e6d8bb' }, g);
+      const b = bo || {}, g = el('g', {}); el('rect', { x, y, width: ww, height: hh, fill: b.bg || '#bbd5e6' }, g);
       const u = hh / 10; let d = '';
       for (let x0 = 0; x0 + hh <= ww + 0.1; x0 += hh) { const P2 = [[0, 8], [0, 2], [7, 2], [7, 7], [3, 7], [3, 4.5], [5, 4.5]]; d += P2.map((p, i) => (i ? 'L' : 'M') + (x + x0 + (p[0] + 1) * u).toFixed(1) + ' ' + (y + p[1] * u).toFixed(1)).join(' ') + ' M' + (x + x0 + u).toFixed(1) + ' ' + (y + 8 * u).toFixed(1) + ' L' + (x + x0 + 11 * u).toFixed(1) + ' ' + (y + 8 * u).toFixed(1) + ' '; }
       el('path', { d, fill: 'none', stroke: b.fg || '#6e2f1c', 'stroke-width': u * 0.9 }, g);
@@ -82,13 +82,13 @@ export function paint(svg, o) {
     },
     /** a laurel sprig pair round (cx, cy) of radius r (gold by default), open at the top */
     laurel(cx, cy, r, lo) {
-      const l = lo || {}, g = el('g', { fill: l.color || '#d4ae58', stroke: 'none' }), n = l.leaves || 9;
+      const l = lo || {}, g = el('g', { fill: l.color || '#58a2d4', stroke: 'none' }), n = l.leaves || 9;
       for (const sd of [-1, 1]) for (let i = 0; i < n; i++) { const a = Math.PI / 2 + sd * (0.35 + (i / (n - 1)) * 2.3), x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r, rot = (a * 180) / Math.PI + (sd > 0 ? 60 : -60);
         el('ellipse', { cx: x.toFixed(1), cy: y.toFixed(1), rx: r * 0.2, ry: r * 0.08, transform: `rotate(${rot.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)})` }, g); }
       return g;
     },
     /** an owl coin seen from the front */
-    coin(cx, cy, r, co) { const g = el('g', {}); el('circle', { cx, cy, r, fill: co && co.silver ? F.silver : F.coin, stroke: '#6a4a14', 'stroke-width': Math.max(0.6, r * 0.08) }, g); el('circle', { cx, cy, r: r * 0.72, fill: 'none', stroke: '#6a4a14', 'stroke-opacity': 0.4, 'stroke-width': Math.max(0.5, r * 0.05) }, g); return g; },
+    coin(cx, cy, r, co) { const g = el('g', {}); el('circle', { cx, cy, r, fill: co && co.silver ? F.silver : F.coin, stroke: '#14486a', 'stroke-width': Math.max(0.6, r * 0.08) }, g); el('circle', { cx, cy, r: r * 0.72, fill: 'none', stroke: '#14486a', 'stroke-opacity': 0.4, 'stroke-width': Math.max(0.5, r * 0.05) }, g); return g; },
     vignette() { return el('rect', { x: -w * 0.6, y: -h * 0.15, width: w * 2.2, height: h * 1.3, fill: F.vig, 'pointer-events': 'none' }); },
   };
   return P;

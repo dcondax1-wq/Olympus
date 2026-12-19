@@ -27,7 +27,7 @@ const FLAME_VS = PVS.replace('SPEED', '0.75').replace('RISE', `p.y += life * 2.3
 const FLAME_FS = `varying float vL;
   void main() {
     float d = length(gl_PointCoord - 0.5), a = smoothstep(0.5, 0.0, d), fade = smoothstep(0.0, 0.1, vL) * (1.0 - vL);
-    vec3 c = mix(vec3(1.0, 0.86, 0.5), vec3(1.0, 0.3, 0.06), vL) * 2.5;
+    vec3 c = mix(vec3(0.50, 0.80, 1.00), vec3(1.0, 0.3, 0.06), vL) * 2.5;
     gl_FragColor = vec4(c * a * fade, 1.0);
   }`;
 const SMOKE_VS = PVS.replace('SPEED', '0.06').replace('RISE', `p.y += life * 9.0;
@@ -93,7 +93,7 @@ export class StageFx {
     this.nS = CENSERS.length * 40;
     const sp = new Float32Array(this.nS * 3);
     for (let i = 0; i < this.nS; i++) { const [x, z] = CENSERS[i % CENSERS.length]; sp[i * 3] = x; sp[i * 3 + 1] = 1.5; sp[i * 3 + 2] = z; }
-    this.smoke = pts(sp, this.nS, SMOKE_VS, SMOKE_FS, { uTime: this.uTime, uPx: this.uPx, uCol: { value: new THREE.Color('#d8cdb8') } }, THREE.NormalBlending);
+    this.smoke = pts(sp, this.nS, SMOKE_VS, SMOKE_FS, { uTime: this.uTime, uPx: this.uPx, uCol: { value: new THREE.Color('#b8cbd8') } }, THREE.NormalBlending);
     this.smoke.renderOrder = 8;
     const bronze = M.metal({ kind: 'gold', color: '#b0703a', roughness: 0.38, clearcoat: 0.35 });
     bronze.fog = false; bronze.side = THREE.DoubleSide;

@@ -1,5 +1,5 @@
 // MINT 3D scene (optional ES module): five fluted marble pillars on a round marble plinth, one per money stream, height = the stream's
-// estimated dollars a month (the tallest = the biggest stream), each crowned with a gilded capital (gold 0xc8a24a = an ok stream, bronze =
+// estimated dollars a month (the tallest = the biggest stream), each crowned with a gilded capital (gold 0x4a96c8 = an ok stream, bronze =
 // stale, plain stone = no monthly number) and a bronze tablet with its dollars. Owl coins lie on the plinth, a laurel rests at the foot of
 // the tallest, dust drifts in the light. Round 6 (QA bug 8): real CC0 marble / paving scans and the golden HDRI from olympus/env-kit.js via
 // olympus/hero-stage.js (painted dusk sky, warm key light, soft shadows on a GPU). No bloom, no neon, no network.
@@ -8,11 +8,11 @@
 import * as THREE from '../jarvis/three.module.min.js';
 import { createStage, shaftGeo, latheGeo, boxGeo, mergeParts, mat4 } from '../olympus/hero-stage.js';
 
-const GOLD = 0xc8a24a, BRONZE = 0x9c6b3c, STONE = 0xb8ad9a;
+const GOLD = 0x4a96c8, BRONZE = 0x9c6b3c, STONE = 0xb8ad9a;
 const MAXH = 3.3, MINH = 0.5, R0 = 0.3;
 let R = null;
 
-const CAPC = new THREE.Color('#d4ae58'), ratio = (hex) => { const c = new THREE.Color(hex); return new THREE.Color(c.r / CAPC.r, c.g / CAPC.g, c.b / CAPC.b); };
+const CAPC = new THREE.Color('#58a2d4'), ratio = (hex) => { const c = new THREE.Color(hex); return new THREE.Color(c.r / CAPC.r, c.g / CAPC.g, c.b / CAPC.b); };
 const tintFor = (st) => (st === 'ok' ? new THREE.Color(1, 1, 1) : ratio(st === 'stale' ? BRONZE : STONE));
 const target = (p) => MINH + Math.max(0.02, Math.min(1, p.h)) * MAXH;
 const money = (v) => (v == null || !isFinite(v) ? 'no estimate' : '$' + Math.round(v).toLocaleString('en-US'));
@@ -37,9 +37,9 @@ function mount(box, pillars) {
   B.add('marble:uv', new THREE.RingGeometry(2.9, 3.15, 64).rotateX(-Math.PI / 2), mat4(0, top + 0.004, 0), '#a89a84');
   H.build(H.root);
   // the pillars: three instanced draws (fluted marble shafts, gilded capitals, bronze bases), scaled to the dollars
-  const shaft = new THREE.InstancedMesh(shaftGeo({ h: 1, r: R0, flutes: 20, lite: kit.geoLite, rows: 1 }), kit.mat('marble', { color: '#efe8da' }), Math.max(1, n));
+  const shaft = new THREE.InstancedMesh(shaftGeo({ h: 1, r: R0, flutes: 20, lite: kit.geoLite, rows: 1 }), kit.mat('marble', { color: '#dae7ef' }), Math.max(1, n));
   const capG = mergeParts([[latheGeo([[R0 * 0.82, 0], [R0 * 0.86, 0.04], [R0 * 1.02, 0.1], [R0 * 1.24, 0.17], [R0 * 1.32, 0.2], [0.0001, 0.2]], kit.geoLite ? 12 : 24)], [boxGeo(R0 * 2.8, 0.11, R0 * 2.8), mat4(0, 0.255, 0)]]);
-  const cap = new THREE.InstancedMesh(capG, kit.mat('gold', { color: '#d4ae58' }), Math.max(1, n));
+  const cap = new THREE.InstancedMesh(capG, kit.mat('gold', { color: '#58a2d4' }), Math.max(1, n));
   const baseG = latheGeo([[0.0001, 0], [R0 * 1.42, 0], [R0 * 1.42, 0.06], [R0 * 1.26, 0.1], [R0 * 1.3, 0.15], [R0 * 1.08, 0.2], [0.0001, 0.2]], kit.geoLite ? 12 : 24);
   const base = new THREE.InstancedMesh(baseG, kit.mat('bronze'), Math.max(1, n));
   [shaft, cap, base].forEach((m) => { m.frustumCulled = false; m.castShadow = H.shadows; m.receiveShadow = H.shadows; H.root.add(m); });

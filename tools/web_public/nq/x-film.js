@@ -255,7 +255,7 @@
         }
       }
       quad(Q[4], Q[5], Q[6], Q[7]);
-      c.fillStyle = B.core ? 'rgba(90,62,16,' + A.toFixed(3) + ')' : 'rgba(29,24,48,' + A.toFixed(3) + ')'; c.fill();
+      c.fillStyle = B.core ? 'rgba(16,60,90,' + A.toFixed(3) + ')' : 'rgba(29,24,48,' + A.toFixed(3) + ')'; c.fill();
       c.strokeStyle = rgba(B.core ? GOLD : VIOLET, (B.core ? 1 : 0.85) * A); c.lineWidth = B.core ? 1.8 : 1.2; c.stroke();
       if (B.core) { var top = proj(0, h + 0.6, 0, K); core = top; }
     }
@@ -493,7 +493,7 @@
         if (kind === 'sweep') {   // a diagonal band of light crosses the screen (the station's glass catching the light), a thin scan line after it
           var x = (dir > 0 ? -0.35 + 1.7 * ease(k) : 1.35 - 1.7 * ease(k)) * vw, a = Math.sin(k * Math.PI);
           var gr = g.createLinearGradient(x - 120, 0, x + 120, 0);
-          gr.addColorStop(0, 'rgba(157,89,238,0)'); gr.addColorStop(0.4, rgba(VIOLET, 0.35 * a)); gr.addColorStop(0.5, rgba([255, 236, 190], 0.62 * a)); gr.addColorStop(0.6, rgba(GOLD, 0.32 * a)); gr.addColorStop(1, 'rgba(241,193,75,0)');
+          gr.addColorStop(0, 'rgba(157,89,238,0)'); gr.addColorStop(0.4, rgba(VIOLET, 0.35 * a)); gr.addColorStop(0.5, rgba([255, 236, 190], 0.62 * a)); gr.addColorStop(0.6, rgba(GOLD, 0.32 * a)); gr.addColorStop(1, 'rgba(75,175,241,0)');
           g.save(); g.translate(x, vh / 2); g.transform(1, 0, -0.35, 1, 0, 0); g.translate(-x, -vh / 2); g.fillStyle = gr; g.fillRect(x - 120, -40, 240, vh + 80); g.restore();
           g.fillStyle = rgba(LILAC, 0.35 * a); g.fillRect(0, ease(k) * vh, vw, 1.5);
         } else if (kind === 'flare') {   // a lens flare from a light above the station: hot core, anamorphic streak, ghosts

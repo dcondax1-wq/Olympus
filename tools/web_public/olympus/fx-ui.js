@@ -11,7 +11,7 @@
     '@property --oly-ang { syntax: "<angle>"; inherits: false; initial-value: 0deg; }',
     '@keyframes oly-fx-spin { to { --oly-ang: 360deg; } }',
     '.oly-fx-gb { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; padding: var(--gb-w, 1.5px); z-index: 1;',
-    '  background: conic-gradient(from var(--oly-ang), var(--gb-c1, var(--oly-accent, #9c6b3c)), var(--gb-c2, #7fa6bd), var(--gb-c3, #ffcf5a), var(--gb-c1, var(--oly-accent, #9c6b3c)));',
+    '  background: conic-gradient(from var(--oly-ang), var(--gb-c1, var(--oly-accent, #9c6b3c)), var(--gb-c2, #7fa6bd), var(--gb-c3, #5abdff), var(--gb-c1, var(--oly-accent, #9c6b3c)));',
     '  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;',
     '  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); animation: oly-fx-spin var(--gb-s, 4s) linear infinite; }',
     '.oly-fx-gb.hi { filter: drop-shadow(0 0 5px rgba(var(--oly-accent-rgb, 156, 107, 60), .55)); }',

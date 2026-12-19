@@ -9,7 +9,7 @@
 .gx-cn { font: 700 22px/1 var(--f-ui); fill: #fff; font-variant-numeric: tabular-nums; }
 .gx-cs { font: 500 8.5px/1 var(--f-ui); letter-spacing: .18em; text-transform: uppercase; fill: var(--text2); }
 .gx-n { stroke: rgba(4,7,10,.6); stroke-width: .8; transition: opacity .2s; }
-.gx-n.live { fill: var(--gold-hi); filter: drop-shadow(0 0 3px rgba(241,193,75,.9)); }
+.gx-n.live { fill: var(--gold-hi); filter: drop-shadow(0 0 3px rgba(75,175,241,.9)); }
 .gx-n.lead { fill: var(--violet-hi); }
 .gx-n.decide { fill: none; stroke: var(--gold); stroke-width: 1.6; }
 .gx-n.rejected { fill: #6b5a66; }
@@ -29,7 +29,7 @@ html:not(.oly-off):not(.oly-lite) .gx-n.new:not(.off) { animation: gxTw 2.6s eas
 .gx-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 10px 2px 0; font-size: 11.5px; color: var(--text2); }
 .gx-legend span { display: inline-flex; align-items: center; gap: 6px; }
 .gx-k { flex: none; display: inline-block; width: 9px; height: 9px; border-radius: 50%; }
-.gx-k.live { background: var(--gold-hi); box-shadow: 0 0 6px rgba(241,193,75,.8); }
+.gx-k.live { background: var(--gold-hi); box-shadow: 0 0 6px rgba(75,175,241,.8); }
 .gx-k.lead { background: var(--violet-hi); }
 .gx-k.decide { box-shadow: inset 0 0 0 1.6px var(--gold); }
 .gx-k.rejected { background: #6b5a66; }
@@ -40,7 +40,7 @@ html:not(.oly-off):not(.oly-lite) .gx-n.new:not(.off) { animation: gxTw 2.6s eas
 .gx-chip { min-height: 34px; padding: 0 11px; border-radius: 17px; font-size: 12.5px; color: var(--text2); background: rgba(11,14,17,.7); box-shadow: inset 0 0 0 1px var(--hair); position: relative; }
 .gx-chip::after { content: ''; position: absolute; inset: -5px -2px; }
 .gx-chip i { font-style: normal; color: var(--text3); font-variant-numeric: tabular-nums; margin-left: 2px; }
-.gx-chip[aria-pressed='true'] { color: var(--gold-hi); background: linear-gradient(180deg, rgba(241,193,75,.2), rgba(241,193,75,.06)); box-shadow: inset 0 0 0 1px var(--hair2); }
+.gx-chip[aria-pressed='true'] { color: var(--gold-hi); background: linear-gradient(180deg, rgba(75,175,241,.2), rgba(75,175,241,.06)); box-shadow: inset 0 0 0 1px var(--hair2); }
 .gx-chip.p { font-size: 12px; min-height: 32px; }
 .gx-list .o-row { cursor: pointer; }
 .gx-list .o-row .t div { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 14px; line-height: 1.3; }

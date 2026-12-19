@@ -46,7 +46,7 @@
       dpr = Math.min(2, window.devicePixelRatio || 1); var r = cv.getBoundingClientRect(); cw = Math.max(1, r.width); ch = Math.max(1, r.height);
       cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr); ctx = cv.getContext && cv.getContext('2d');
       if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      if (!stars.length) for (var i = 0; i < 90; i++) stars.push({ x: Math.random() * 2 - 1, y: Math.random() * 2 - 1, d: .15 + Math.random() * .85, p: Math.random() * 6.28, c: i % 11 === 0 ? '#f1c14b' : i % 7 === 0 ? '#7a7d80' : '#ffffff' });
+      if (!stars.length) for (var i = 0; i < 90; i++) stars.push({ x: Math.random() * 2 - 1, y: Math.random() * 2 - 1, d: .15 + Math.random() * .85, p: Math.random() * 6.28, c: i % 11 === 0 ? '#4baff1' : i % 7 === 0 ? '#7a7d80' : '#ffffff' });
     }
     function drawStars(t) {
       if (!ctx) return; ctx.clearRect(0, 0, cw, ch);

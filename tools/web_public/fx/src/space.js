@@ -91,7 +91,7 @@ void main(){
     float bulge = exp(-b * b * 24.0) * pow(max(l, 0.0), 10.0);
     float lane = smoothstep(-0.05, 0.45, fbm(p * vec3(6.0, 9.0, 6.0) + vec3(2.0))) * exp(-pow(b + 0.012, 2.0) * 240.0);
     float mw = band * (0.45 + 0.55 * (n1 * 0.5 + 0.5)) * (0.65 + 0.35 * (n2 * 0.5 + 0.5)) * (1.0 - lane * 0.8);
-    vec3 col = mix(vec3(0.34, 0.40, 0.62), vec3(0.92, 0.84, 0.72), clamp(bulge * 1.4 + 0.12 * n2, 0.0, 1.0)) * mw * 0.55;
+    vec3 col = mix(vec3(0.34, 0.40, 0.62), vec3(0.72, 0.84, 0.92), clamp(bulge * 1.4 + 0.12 * n2, 0.0, 1.0)) * mw * 0.55;
     col += vec3(0.98, 0.88, 0.75) * bulge * (1.0 - lane * 0.75) * 0.2;
     col += vec3(0.9, 0.93, 1.0) * pow(snoise(p * 260.0) * 0.5 + 0.5, 26.0) * (0.25 + band * 1.6);
     col += vec3(0.75, 0.8, 1.0) * pow(max(n3, 0.0), 3.0) * band * 0.25;
@@ -134,7 +134,7 @@ void main(){
   col += vec3(0.035, 0.085, 0.17) * lit * dif * (1.0 - cl * 0.5);        // the day side's blue haze (the shadow takes it away)
   col = mix(col, vec3(0.93, 0.95, 1.0) * mix(vec3(1.0), penC, uShK) * (0.018 + 1.12 * lit * dif), cl * 0.82);
   vec3 h = normalize(uSun + v);
-  col += vec3(1.0, 0.9, 0.72) * pow(max(dot(n, h), 0.0), 70.0) * ocean * (1.0 - cl) * lit * 1.1;
+  col += vec3(0.72, 0.89, 1.00) * pow(max(dot(n, h), 0.0), 70.0) * ocean * (1.0 - cl) * lit * 1.1;
   float tw = exp(-pow((ndl - 0.03) / 0.07, 2.0)) * smoothstep(-0.1, 0.06, ndl);
   col += vec3(0.55, 0.22, 0.07) * tw * 0.08 * (1.0 - cl * 0.4) * shade;
   // city lights: the night side, and inside the eclipse shadow (street lights switch on)
@@ -365,7 +365,7 @@ export class Space extends View {
     this.sunU = { uTime: this.u.uTime, uVis: { value: 1 } };
     this.sun = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({ uniforms: this.sunU, vertexShader: SUN_V, fragmentShader: SUN_F, ...additive() }));
     this.sun.renderOrder = 2; S.add(this.sun);
-    this.glare = sprite(glowTexture(), '#ffe2b8', 0.6, true); this.glare.renderOrder = 20; S.add(this.glare);   // depth-tested: the Moon's disc stays black
+    this.glare = sprite(glowTexture(), '#b8e3ff', 0.6, true); this.glare.renderOrder = 20; S.add(this.glare);   // depth-tested: the Moon's disc stays black
     this.streak = sprite(glowTexture(), '#9cc4ff', 0.35, false); this.streak.renderOrder = 21; S.add(this.streak);
     this.moonU = { tM: { value: this.tM.texture }, uSun: { value: new THREE.Vector3() }, uEarth: { value: new THREE.Vector3() } };
     this.moon = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 24), new THREE.ShaderMaterial({ uniforms: this.moonU, vertexShader: EARTH_V, fragmentShader: MOON_F }));
@@ -374,7 +374,7 @@ export class Space extends View {
     this.ov = new THREE.Scene(); this.ovCam = new THREE.OrthographicCamera(-1, 1, 1, -1, -1, 1);
     this.ghosts = [];
     if (!lite) {
-      for (const [k, s, c, o] of [[0.45, 0.07, '#7fb6ff', 0.16], [0.75, 0.035, '#ffd27f', 0.22], [1.15, 0.12, '#8cf0c8', 0.08], [1.45, 0.05, '#c3a0ff', 0.16], [1.8, 0.2, '#7fb6ff', 0.05]]) {
+      for (const [k, s, c, o] of [[0.45, 0.07, '#7fb6ff', 0.16], [0.75, 0.035, '#7fccff', 0.22], [1.15, 0.12, '#8cf0c8', 0.08], [1.45, 0.05, '#c3a0ff', 0.16], [1.8, 0.2, '#7fb6ff', 0.05]]) {
         const g = sprite(glowTexture(), c, o, false); g.userData = { k, s, o }; this.ov.add(g); this.ghosts.push(g);
       }
     }

@@ -112,7 +112,7 @@ function leafSprite(rgb, k) {                  // an almond leaf with a midrib, 
   grad.addColorStop(0, `rgba(${rgb},.95)`); grad.addColorStop(1, `rgba(${rgb},.35)`);
   g.fillStyle = grad;
   g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(7, -6, 14, 0); g.quadraticCurveTo(7, 6, 0, 0); g.fill();
-  g.strokeStyle = 'rgba(243, 236, 224,.55)'; g.lineWidth = 0.8;
+  g.strokeStyle = 'rgba(224, 235, 243,.55)'; g.lineWidth = 0.8;
   g.beginPath(); g.moveTo(1, 0); g.lineTo(12, 0); g.stroke();
   return (SPR[key] = c);
 }
@@ -268,7 +268,7 @@ function drawBest(ctx, S, t, s, env) {
   const rgb = testFail ? RGB.red : '155,171,99';
   strokePath(ctx, path, ig, 14 / s, `rgba(${rgb},.05)`);
   strokePath(ctx, path, ig, 6 / s, `rgba(${rgb},.18)`);
-  strokePath(ctx, path, ig, 1.9 / s, testFail ? 'rgba(224, 144, 122,.95)' : 'rgba(243, 236, 224,.95)');
+  strokePath(ctx, path, ig, 1.9 / s, testFail ? 'rgba(224, 144, 122,.95)' : 'rgba(224, 235, 243,.95)');
   const head = pathPoint(path, ig);
   glow(ctx, head[0], head[1], 20 / s, rgb, 0.85);
   const lit = Math.floor(ig * (path.length - 1) + 1e-6);
@@ -278,7 +278,7 @@ function drawBest(ctx, S, t, s, env) {
     glow(ctx, leaf.x, leaf.y, (26 + 5 * Math.sin(t * 0.004)) / s, rgb, 0.9);
     const right = leaf.x < S.geo.cx;
     const tag = S.lens === 'test' ? `TEST ${C.usd(S.root.best.test.mean)} · ${testFail ? 'FAILS' : 'HOLDS'}` : `BEST ${(leaf.score || 0).toFixed(2)}`;
-    label(ctx, s, tag, leaf.x + (right ? 14 : -14) / s, leaf.y - 10 / s, right ? 'left' : 'right', testFail ? 'rgba(224, 144, 122,.95)' : 'rgba(243, 236, 224,.95)');
+    label(ctx, s, tag, leaf.x + (right ? 14 : -14) / s, leaf.y - 10 / s, right ? 'left' : 'right', testFail ? 'rgba(224, 144, 122,.95)' : 'rgba(224, 235, 243,.95)');
   }
 }
 

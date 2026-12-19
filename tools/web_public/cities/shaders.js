@@ -64,23 +64,23 @@ void main(){
   float diff = 0.30 + 0.55*max(dot(N, L), 0.0);
   // facade: panel grooves + a metal / concrete sheen that picks up the sky and the sun
   float groove = 1.0 - 0.18 * (smoothstep(0.0, 0.07, f.x) * smoothstep(1.0, 0.93, f.x) < 0.5 ? 1.0 : 0.0) * side;
-  vec3 marble = mix(vec3(0.80, 0.72, 0.60), vC, 0.32);
+  vec3 marble = mix(vec3(0.60, 0.72, 0.80), vC, 0.32);
   vec3 body = mix(marble*0.78, marble*0.66 + 0.04, uDay) * diff * (0.78 + 0.4*vLocal.y) * groove + marble*0.07;
   float spec = pow(max(dot(R, L), 0.0), 38.0) * (0.25 + 0.75 * (1.0 - win));
   body += (env * (0.10 + 0.5 * fres) + vec3(1.0, 0.95, 0.85) * spec * 0.55) * uPbr * (0.4 + 0.6 * side);
-  vec3 warm = mix(vec3(1.0, 0.80, 0.50), vec3(1.0, 0.62, 0.30), step(0.6, h2(cell*1.7)));
+  vec3 warm = mix(vec3(0.50, 0.80, 1.00), vec3(1.0, 0.62, 0.30), step(0.6, h2(cell*1.7)));
   vec3 col = body + side*win*lit*warm*mix(1.4, 0.45, uDay);
   // glass: dark panes reflect the sky at a grazing angle, sparkle in the sun
   col += side * win * (1.0 - lit) * (env * (0.18 + 0.9 * fres) + vec3(1.0) * spec * 0.9) * uPbr;
   float tall = smoothstep(2.0, 18.0, H);
   float edge = smoothstep(0.44, 0.5, abs(uv.x)) * side;
   float crown = smoothstep(0.93, 1.0, vLocal.y) * side;
-  col += mix(vec3(0.95,0.75,0.40), vC, 0.45) * (edge*0.10*tall + crown*(0.16 + vHY.z*0.55));
+  col += mix(vec3(0.40, 0.73, 0.95), vC, 0.45) * (edge*0.10*tall + crown*(0.16 + vHY.z*0.55));
   float mullion = (1.0-smoothstep(0.0,0.045,abs(fract((uv.x+0.5)*6.0)-0.5))) * side;
   col += vec3(1.0,.72,.40) * mullion * .05 * (1.0-uDay);
   float roofEdge = smoothstep(0.22,0.5,max(abs(vLocal.x),abs(vLocal.z)));
   col += mix(marble, vC, 0.7) * (1.0 - side) * (0.10 + roofEdge*0.22 + vHY.z * 0.42);
-  col += vec3(1.0,0.88,0.45) * step(0.5, vState.y) * (crown*2.6 + edge*1.0 + 0.18 + (1.0 - side)*0.7);
+  col += vec3(0.45, 0.78, 1.00) * step(0.5, vState.y) * (crown*2.6 + edge*1.0 + 0.18 + (1.0 - side)*0.7);
   col *= mix(1.0, 0.13, vState.x);
   float fog = clamp(fogAmount(vFD) * (1.0 + uScenery*0.34),0.0,1.0);
   col = mix(col, uFog, fog);
@@ -142,7 +142,7 @@ void main(){
   c += vec3(1.0, 0.93, 0.80) * s * uStars * smoothstep(0.02, 0.5, y);
   // sun / moon
   float sd = max(dot(d, normalize(uSun)), 0.0);
-  c += (uKind == 3.0 ? vec3(1.0, 0.92, 0.7) : vec3(1.0, 0.86, 0.62)) * (pow(sd, 900.0) * 2.0 + pow(sd, 18.0) * 0.18);
+  c += (uKind == 3.0 ? vec3(0.70, 0.88, 1.00) : vec3(0.62, 0.85, 1.00)) * (pow(sd, 900.0) * 2.0 + pow(sd, 18.0) * 0.18);
   // aurora curtains
   if (uKind == 6.0) {
     float band = smoothstep(0.1, 0.5, y) * (1.0 - smoothstep(0.55, 0.95, y));
@@ -177,7 +177,7 @@ void main(){
   vec3 street = vec3(1.0, 0.66, 0.30);
   vec3 col = uGround * (0.7 + 0.5 * noise(p * 0.05));
   // The glowing grid is a street surface cue; towers still come only from source records.
-  col += (vec3(0.70, 0.56, 0.34) * line * 0.07 + street * junction * 0.20 * (1.0 - uDay)) * nearRoad;
+  col += (vec3(0.34, 0.56, 0.70) * line * 0.07 + street * junction * 0.20 * (1.0 - uDay)) * nearRoad;
   col += vec3(0.80, 0.55, 0.30) * 0.035 * smoothstep(0.0, 400.0, 400.0 - length(p));
   col = mix(col, uFog, clamp(1.0 - exp(-uFogD*uFogD*d*d), 0.0, 1.0));
   gl_FragColor = vec4(col, 1.0);
@@ -215,7 +215,7 @@ void main(){
 }`;
 export const GLOW_FS = `
 varying vec3 vColor; varying float vP;
-void main(){ vec2 q = gl_PointCoord - 0.5; float r = length(q) * 2.0; float a = pow(max(1.0 - r, 0.0), 2.2) * vP; gl_FragColor = vec4(mix(vColor, vec3(1.0,0.78,0.42), 0.55) * a * 0.9, a); }`;
+void main(){ vec2 q = gl_PointCoord - 0.5; float r = length(q) * 2.0; float a = pow(max(1.0 - r, 0.0), 2.2) * vP; gl_FragColor = vec4(mix(vColor, vec3(0.42, 0.77, 1.00), 0.55) * a * 0.9, a); }`;
 
 export const WX_VS = `
 attribute vec3 aSeed; uniform vec3 uCam; uniform float uTime; uniform vec3 uBox; uniform vec3 uVel; uniform float uSize; uniform float uPR; uniform float uKind;
@@ -258,7 +258,7 @@ void main(){
   vec3 V = normalize(uCam - vW), R = reflect(-V, N);
   float fres = pow(1.0 - max(dot(N, V), 0.0), 2.5);
   vec3 sky = mix(uLow, uTop, clamp(R.y, 0.0, 1.0));
-  vec3 col = mix(vec3(0.05, 0.12, 0.16) + uLow * 0.2, sky, 0.25 + 0.75 * fres) + vec3(1.0, 0.86, 0.6) * pow(max(dot(R, normalize(uSun)), 0.0), 120.0) * 0.7 + vec3(0.1, 0.16, 0.18) * 0.1 * w;
+  vec3 col = mix(vec3(0.05, 0.12, 0.16) + uLow * 0.2, sky, 0.25 + 0.75 * fres) + vec3(0.60, 0.84, 1.00) * pow(max(dot(R, normalize(uSun)), 0.0), 120.0) * 0.7 + vec3(0.1, 0.16, 0.18) * 0.1 * w;
   float d = length(vW - uCam);
   col = mix(col, uFog, clamp(1.0 - exp(-uFogD*uFogD*d*d), 0.0, 1.0));
   gl_FragColor = vec4(col, 0.93);
@@ -280,5 +280,5 @@ void main(){
   gl_Position = projectionMatrix * mv;
 }`;
 export const FW_FS = `varying vec3 vColor; varying float vA;
-void main(){ vec2 q = gl_PointCoord - 0.5; float a = pow(max(1.0 - length(q) * 2.0, 0.0), 1.8) * vA; gl_FragColor = vec4(mix(vColor, vec3(1.0,0.82,0.5), 0.5) * a * 1.4, a); }`;
+void main(){ vec2 q = gl_PointCoord - 0.5; float a = pow(max(1.0 - length(q) * 2.0, 0.0), 1.8) * vA; gl_FragColor = vec4(mix(vColor, vec3(0.50, 0.80, 1.00), 0.5) * a * 1.4, a); }`;
 

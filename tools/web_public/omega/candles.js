@@ -9,9 +9,9 @@
 import { B } from './tradedata.js';
 
 const C = {
-  up: '#F1C14B', upBody: 'rgba(241,193,75,.92)', down: '#7a7d80', downBody: 'rgba(122,125,128,.9)', grid: 'rgba(239,242,245,.055)', axis: 'rgba(239,242,245,.42)',
-  text: '#eff2f5', text2: '#9b9ea1', gold: '#F1C14B', mint: '#77DB89', red: '#F26A79', violet: '#abaeb1', stale: 'rgba(155,158,161,.10)', hatch: 'rgba(155,158,161,.16)',
-  band: { asia: 'rgba(122,125,128,.075)', london: 'rgba(80,220,255,.045)', ny: 'rgba(241,193,75,.05)' }, bandLine: 'rgba(241,193,75,.30)',
+  up: '#4BAFF1', upBody: 'rgba(75,175,241,.92)', down: '#7a7d80', downBody: 'rgba(122,125,128,.9)', grid: 'rgba(239,242,245,.055)', axis: 'rgba(239,242,245,.42)',
+  text: '#eff2f5', text2: '#9b9ea1', gold: '#F1984B', mint: '#77DB89', red: '#F26A79', violet: '#abaeb1', stale: 'rgba(155,158,161,.10)', hatch: 'rgba(155,158,161,.16)',
+  band: { asia: 'rgba(122,125,128,.075)', london: 'rgba(80,220,255,.045)', ny: 'rgba(75,175,241,.05)' }, bandLine: 'rgba(75,175,241,.30)',
 };
 const SNAME = { asia: 'ASIA', london: 'LONDON', ny: 'NEW YORK' };
 const px = (v) => (typeof v === 'number' && Number.isFinite(v) ? v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-');
@@ -81,7 +81,7 @@ export function candles(canvas, opts) {
     let runK = null, runX = null;
     const flush = (endX) => {
       if (runK && C.band[runK]) { ctx.fillStyle = C.band[runK]; ctx.fillRect(runX, TOP, endX - runX, plotH()); }
-      if (runK && endX - runX > 44) { ctx.fillStyle = 'rgba(241,193,75,.72)'; ctx.font = '600 9.5px -apple-system, system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.fillText(SNAME[runK] || '', Math.max(runX, 0) + 5, TOP - 6); }
+      if (runK && endX - runX > 44) { ctx.fillStyle = 'rgba(75,175,241,.72)'; ctx.font = '600 9.5px -apple-system, system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.fillText(SNAME[runK] || '', Math.max(runX, 0) + 5, TOP - 6); }
     };
     for (let i = i0; i <= i1; i++) {
       const t = S.bars[i][0], k = B.sessionOf(t) || 'closed', x = xOf(i) - b0 / 2;
@@ -133,9 +133,9 @@ export function candles(canvas, opts) {
     // the quote: a hollow diamond at the right edge (no line back to the bars)
     if (S.quote) {
       const y = yOf(S.quote.px), x = xl < pw - 24 ? Math.round(xl + 12) : pw - 9;
-      ctx.strokeStyle = 'rgba(241,193,75,.45)'; ctx.setLineDash([1, 3]); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x + 6, Math.round(y) + 0.5); ctx.lineTo(pw, Math.round(y) + 0.5); ctx.stroke(); ctx.setLineDash([]);
+      ctx.strokeStyle = 'rgba(75,175,241,.45)'; ctx.setLineDash([1, 3]); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x + 6, Math.round(y) + 0.5); ctx.lineTo(pw, Math.round(y) + 0.5); ctx.stroke(); ctx.setLineDash([]);
       ctx.strokeStyle = C.gold; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(x, y - 5); ctx.lineTo(x + 5, y); ctx.lineTo(x, y + 5); ctx.lineTo(x - 5, y); ctx.closePath(); ctx.stroke();
-      ctx.fillStyle = 'rgba(241,193,75,.18)'; ctx.fill();
+      ctx.fillStyle = 'rgba(75,175,241,.18)'; ctx.fill();
     }
     // crosshair lines
     if (S.cross) {
@@ -187,7 +187,7 @@ export function candles(canvas, opts) {
       ctx.font = '600 10px -apple-system, system-ui, sans-serif';
       const w = Math.min(pw - 12, Math.max(...rows.map((r) => ctx.measureText(r).width)) + 16), h = 46, x0 = 6, y0 = TOP + 4;
       ctx.fillStyle = 'rgba(7,10,13,.92)'; roundRect(x0, y0, w, h, 8); ctx.fill();
-      ctx.strokeStyle = up ? 'rgba(241,193,75,.45)' : 'rgba(122,125,128,.55)'; ctx.lineWidth = 1; roundRect(x0 + 0.5, y0 + 0.5, w - 1, h - 1, 8); ctx.stroke();
+      ctx.strokeStyle = up ? 'rgba(75,175,241,.45)' : 'rgba(122,125,128,.55)'; ctx.lineWidth = 1; roundRect(x0 + 0.5, y0 + 0.5, w - 1, h - 1, 8); ctx.stroke();
       ctx.textAlign = 'left'; rows.forEach((r, k) => { ctx.fillStyle = k ? C.text : (up ? C.gold : C.violet); ctx.fillText(r, x0 + 8, y0 + 13 + k * 13.5); });
       if (O.onCross) O.onCross(b);
     }

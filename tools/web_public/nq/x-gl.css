@@ -6,11 +6,11 @@ html.nqgl-amb body, html.nqgl-amb[data-theme] body, html.nqgl-amb[data-oly-schem
   background:
     radial-gradient(60% 38% at 22% 18%, rgba(157, 89, 238, .20), transparent 70%),
     radial-gradient(48% 30% at 82% 34%, rgba(77, 46, 118, .42), transparent 72%),
-    radial-gradient(30% 16% at 60% 52%, rgba(241, 193, 75, .05), transparent 70%),
+    radial-gradient(30% 16% at 60% 52%, rgba(75, 175, 241, .05), transparent 70%),
     linear-gradient(#07030d, #0b0514 60%, #050208);
   transition: opacity .7s ease-out, visibility 0s linear .7s; }
 .nqgl-bg::before { content: ""; position: absolute; left: 50%; top: 58%; width: 190vw; height: 190vw; transform: translateX(-50%); border-radius: 50%;
-  border-top: 2px solid rgba(241, 193, 75, .55); box-shadow: 0 -2px 22px rgba(241, 193, 75, .25), inset 0 2px 30px rgba(157, 89, 238, .25); }
+  border-top: 2px solid rgba(75, 175, 241, .55); box-shadow: 0 -2px 22px rgba(75, 175, 241, .25), inset 0 2px 30px rgba(157, 89, 238, .25); }
 /* the landscape silhouette (no grid floor): two ridge layers fading into fog */
 .nqgl-bg::after { content: ""; position: absolute; left: 0; right: 0; top: 60%; bottom: 0;
   background: linear-gradient(rgba(77, 46, 118, .55), rgba(6, 3, 12, .96) 55%), #06030c;
@@ -25,7 +25,7 @@ html.nqgl-off .nqgl-canvas { display: none; }
 .nqgl-wait { background: radial-gradient(55% 60% at 50% 50%, rgba(157, 89, 238, .14), transparent 72%); }
 /* the default poster (3D off and the lane gave no poster): a still violet light with a gold core, never blank */
 .nqgl-poster { background:
-    radial-gradient(30% 34% at 50% 50%, rgba(241, 193, 75, .10), transparent 70%),
+    radial-gradient(30% 34% at 50% 50%, rgba(75, 175, 241, .10), transparent 70%),
     radial-gradient(60% 64% at 50% 50%, rgba(157, 89, 238, .26), transparent 72%); }
 @media (prefers-reduced-motion: reduce) { .nqgl-bg, .nqgl-canvas { transition: none; } }
 /* direct mode (animated views when copies are slow): the shared canvas shows through; the host card lets it through */

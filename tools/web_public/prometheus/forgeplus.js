@@ -11,7 +11,7 @@
 //   createPlus({F, open, setGen, toast, getGen}) -> {open(tab), close(), state}
 import { FMT } from './forgecore.js';
 
-const GOOD = '#7f8a52', BAD = '#c96a4a', GOLD = '#c8a24a', ICE = '#d9c9a8';
+const GOOD = '#7f8a52', BAD = '#c96a4a', GOLD = '#4a96c8', ICE = '#a8c5d9';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const BANDS = [[20, 'Healthy', GOOD, 'Most of the H1 gain is still there on new data.'], [50, 'Warm', GOLD, 'About a third to a half of the H1 gain did not carry over.'],
   [80, 'Overfit', '#c98a4a', 'Most of the H1 gain is gone on new data: it mostly fitted the past.'], [1e9, 'Burnt', BAD, 'The H1 gain is gone or reversed on new data. Do not trust it.']];
@@ -131,12 +131,12 @@ export async function makeShareImage(F, id) {
   c.width = W; c.height = H;
   const x = c.getContext('2d'), mono = "Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif";
   const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#2a2118'); g.addColorStop(1, '#14110e'); x.fillStyle = g; x.fillRect(0, 0, W, H);
-  const rg = x.createRadialGradient(W / 2, 360, 20, W / 2, 360, 680); rg.addColorStop(0, 'rgba(200,162,74,.18)'); rg.addColorStop(1, 'rgba(200,162,74,0)'); x.fillStyle = rg; x.fillRect(0, 0, W, H);
-  x.strokeStyle = 'rgba(200,162,74,.5)'; x.lineWidth = 3; x.strokeRect(36, 36, W - 72, H - 72);
+  const rg = x.createRadialGradient(W / 2, 360, 20, W / 2, 360, 680); rg.addColorStop(0, 'rgba(74,150,200,.18)'); rg.addColorStop(1, 'rgba(74,150,200,0)'); x.fillStyle = rg; x.fillRect(0, 0, W, H);
+  x.strokeStyle = 'rgba(74,150,200,.5)'; x.lineWidth = 3; x.strokeRect(36, 36, W - 72, H - 72);
   x.fillStyle = GOLD; x.font = `700 40px ${mono}`; x.fillText('The Forge', 84, 120);
-  x.fillStyle = 'rgba(243,236,224,.6)'; x.font = `500 26px ${mono}`; x.fillText('Prometheus: LIT evolution', 84, 160);
+  x.fillStyle = 'rgba(224,235,243,.6)'; x.font = `500 26px ${mono}`; x.fillText('Prometheus: LIT evolution', 84, 160);
   x.fillStyle = '#fff'; x.font = `800 82px ${mono}`; x.fillText(L.title, 84, 290);
-  x.fillStyle = 'rgba(243,236,224,.85)'; x.font = `500 30px ${mono}`; x.fillText(L.sub, 84, 342);
+  x.fillStyle = 'rgba(224,235,243,.85)'; x.font = `500 30px ${mono}`; x.fillText(L.sub, 84, 342);
   const pc = { yes: GOOD, maybe: GOLD, no: BAD }[L.level] || ICE;
   x.fillStyle = pc; x.globalAlpha = 0.16; x.fillRect(84, 380, 912, 80); x.globalAlpha = 1; x.strokeStyle = pc; x.lineWidth = 2; x.strokeRect(84, 380, 912, 80);
   x.fillStyle = pc; x.font = `800 36px ${mono}`; x.fillText('Would this change live? ' + L.verdict, 108, 432);
@@ -147,19 +147,19 @@ export async function makeShareImage(F, id) {
     const ty = bar(v, 0, v >= live ? GOOD : BAD); bar(live, 100, ICE);
     x.fillStyle = '#fff'; x.font = `800 34px ${mono}`; x.textAlign = 'center'; x.fillText(FMT.usd(v), bx + 45, Math.min(ty, base) - 16);
     x.fillStyle = ICE; x.font = `600 24px ${mono}`; x.fillText(FMT.usd(live), bx + 145, base + 54);
-    x.fillStyle = 'rgba(243,236,224,.7)'; x.font = `600 28px ${mono}`; x.fillText(name, bx + 95, base + 100); x.textAlign = 'left';
+    x.fillStyle = 'rgba(224,235,243,.7)'; x.font = `600 28px ${mono}`; x.fillText(name, bx + 95, base + 100); x.textAlign = 'left';
   });
-  x.fillStyle = 'rgba(243,236,224,.6)'; x.font = `500 24px ${mono}`; x.fillText('$ a month · gold = this creature · ivory = live LIT', 84, 1010);
+  x.fillStyle = 'rgba(224,235,243,.6)'; x.font = `500 24px ${mono}`; x.fillText('$ a month · gold = this creature · ivory = live LIT', 84, 1010);
   // the overfitting meter
   const m = L.meter;
   x.fillStyle = 'rgba(255,255,255,.12)'; x.fillRect(84, 1064, 912, 26);
   const mg = x.createLinearGradient(84, 0, 996, 0); mg.addColorStop(0, GOOD); mg.addColorStop(0.5, GOLD); mg.addColorStop(1, BAD); x.fillStyle = mg; x.fillRect(84, 1064, 912 * (m.meter / 100), 26);
   x.fillStyle = m.colour; x.font = `800 36px ${mono}`; x.fillText(`Overfitting: ${m.label} (${m.lost}% of the H1 gain lost)`, 84, 1146);
-  x.fillStyle = '#e8dccb'; x.font = `500 28px ${mono}`;
+  x.fillStyle = '#cbdce8'; x.font = `500 28px ${mono}`;
   const words = m.words.split(' '); let line = '', y = 1196;
   for (const w of words) { const t = line ? line + ' ' + w : w; if (x.measureText(t).width > W - 168 && line) { x.fillText(line, 84, y); line = w; y += 40; } else line = t; }
   x.fillText(line, 84, y);
-  x.fillStyle = 'rgba(243,236,224,.45)'; x.font = `500 24px ${mono}`; x.fillText(L.foot, 84, H - 72);
+  x.fillStyle = 'rgba(224,235,243,.45)'; x.font = `500 24px ${mono}`; x.fillText(L.foot, 84, H - 72);
   return await new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('no image'))), 'image/png'));
 }
 

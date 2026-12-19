@@ -42,7 +42,7 @@ FONTS = ("https://fonts.googleapis.com", "https://fonts.gstatic.com")
 SVGNS = "http://www.w3.org/2000/svg"
 MINE = ["planner.html", "planner.js", "wcweek.js", "wcday.js", "wc.css", "planui.js", "plancore.js", "WC_UI.md"]
 SPEC = {"wc-bg": "#FAFAFA", "wc-surface": "#FFFFFF", "wc-surface2": "#F3F4F5", "wc-text": "#111111", "wc-text2": "#60656C", "wc-black": "#101010",
-        "wc-border": "#E1E3E6", "wc-blue": "#326D98", "wc-blue-l": "#E4EEF8", "wc-green": "#538365", "wc-amber": "#B58A42", "wc-red": "#B85C5C"}
+        "wc-border": "#E1E3E6", "wc-blue": "#326D98", "wc-blue-l": "#E4EEF8", "wc-green": "#538365", "wc-amber": "#D27625", "wc-red": "#B85C5C"}
 ROUTES = [("weekly", "This week"), ("daily", "Today"), ("daily/focus", "Day blocks")]
 DEPTS = ["calendar", "projects", "focus", "habits", "finance", "notes", "decisions", "reviews", "opportunities", "analytics", "growth", "settings"]
 

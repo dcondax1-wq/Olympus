@@ -204,7 +204,7 @@ function draw() {
     gx.setLineDash(dash); gx.strokeStyle = col; gx.lineWidth = 1.4; gx.beginPath(); gx.moveTo(x0, y(v)); gx.lineTo(x1, y(v)); gx.stroke(); gx.setLineDash([]);
     gx.fillStyle = col; gx.font = '700 11px system-ui, sans-serif'; gx.textAlign = 'right'; gx.fillText(label, Rx - 2, y(v) + (under ? 13 : -4));
   };
-  line(g.entry, '#f1c14b', [], 'entry'); line(g.stop, '#ef4444', [5, 4], 'stop'); line(g.target, '#77db89', [5, 4], 'target');
+  line(g.entry, '#4baff1', [], 'entry'); line(g.stop, '#ef4444', [5, 4], 'stop'); line(g.target, '#77db89', [5, 4], 'target');
   // a stop one account moved by hand (e.g. to breakeven): its own thin line
   for (const a of g.accts) if (C.num(a.stop) !== null && a.stop !== g.stop && C.num(g.stop) !== null) { line(a.stop, '#7a7d81', [2, 3], `${a.name} stop moved`, a.stop === g.entry || (a.stop - g.entry) * g.dir > 0); break; }
   // candles (the last one grows while the playhead moves through it)
@@ -220,7 +220,7 @@ function draw() {
   }
   // the entry and each account's exit, as they happen
   const at = (t) => { let k = Bs.findIndex((b) => b[0] + C.TF >= t); return k < 0 ? n - 1 : k; };
-  if (i >= F.entryI) { gx.beginPath(); gx.arc(x(F.entryI), y(g.entry), 5, 0, Math.PI * 2); gx.fillStyle = '#f1c14b'; gx.shadowColor = '#f1c14b'; gx.shadowBlur = 10; gx.fill(); gx.shadowBlur = 0; }
+  if (i >= F.entryI) { gx.beginPath(); gx.arc(x(F.entryI), y(g.entry), 5, 0, Math.PI * 2); gx.fillStyle = '#4baff1'; gx.shadowColor = '#4baff1'; gx.shadowBlur = 10; gx.fill(); gx.shadowBlur = 0; }
   const marks = new Map();                            // the accounts that left on the same bar at the same price share one dot + one label
   for (const a of g.accts) {
     if (a.open || C.num(a.xt) === null) continue;
@@ -238,7 +238,7 @@ function draw() {
     const below = y(m.px) < top + 30 || (g.dir === -1 && y(m.px) < bot - 30);
     gx.fillText(m.names.join(', '), x(m.k) + (right ? -9 : 9), y(m.px) + (below ? 16 : -9));
   }
-  gx.strokeStyle = 'rgba(241,193,75,.6)'; gx.lineWidth = 1; gx.beginPath(); gx.moveTo(x(i) + cw / 2 + 2, top - 6); gx.lineTo(x(i) + cw / 2 + 2, bot + 6); gx.stroke();
+  gx.strokeStyle = 'rgba(75,175,241,.6)'; gx.lineWidth = 1; gx.beginPath(); gx.moveTo(x(i) + cw / 2 + 2, top - 6); gx.lineTo(x(i) + cw / 2 + 2, bot + 6); gx.stroke();
   gx.fillStyle = 'rgba(207, 210, 214, .8)'; gx.font = '12px system-ui, sans-serif'; gx.textAlign = 'center';
   for (let k = 0; k < n; k += Math.max(4, Math.round(n / 5))) if (x(k) > 22 && x(k) < Rx - 16) gx.fillText((C.et(Bs[k][0]) || {}).hm || '', x(k), H - 7);
 }

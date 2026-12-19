@@ -1,5 +1,5 @@
 /* RIGHT NOW + OPS + the opening film (night-d-intro 2026-12-10). Shared by the opener (index.html) and Home (home.html).
-   Graphite (owner 2026-12-15, no violet): black #000, cards #121518, grey outlines #2f3235 / #3b3e41, glow #7a7d80, gold accents #f1c14b, mint #77db89.
+   Graphite (owner 2026-12-15, no violet): black #000, cards #121518, grey outlines #2f3235 / #3b3e41, glow #7a7d80, gold accents #af47f5, mint #77db89.
    Every slot has a fixed size (no layout shift when the numbers land); money figures are silver, never a big red number. */
 .pulse {
   --pz-card: #000000; --pz-vio: rgba(168, 85, 247, 0.462); --pz-vio2: rgba(168, 85, 247, 0.561); --pz-glow: #A855F7; --pz-gold: #C084FC; --pz-mint: #77db89;
@@ -110,8 +110,8 @@ body.t-obsidian.night { --bg: #000; background: #000; }
 .night .opener .art::after { background: linear-gradient(180deg, rgba(0,0,0,.55) 0%, rgba(0,0,0,0) 16%, rgba(0,0,0,0) 34%, rgba(0,0,0,.8) 50%, #000 63%); }
 .night .opener .aura { position: absolute; left: 50%; top: 25.3%; width: 520px; height: 520px; margin: -260px 0 0 -260px; border-radius: 50%; pointer-events: none;
   background: radial-gradient(closest-side, rgba(122, 125, 128, .42), rgba(122, 125, 128, .14) 45%, transparent 72%); mix-blend-mode: screen; opacity: .8; }
-.night .opener .glint { background: radial-gradient(circle, rgba(255, 244, 214, .62) 0%, rgba(241, 193, 75, .22) 32%, rgba(241, 193, 75, 0) 62%); }
-.night .opener .wmtop { background: linear-gradient(100deg, #c3c6c9 0%, #fff 30%, #f1c14b 48%, #fff 62%, #c3c6c9 100%); background-size: 260% 100%; background-position: 100% 0;
+.night .opener .glint { background: radial-gradient(circle, rgba(239, 214, 255, .62) 0%, rgba(175, 71, 245, .22) 32%, rgba(175, 71, 245, 0) 62%); }
+.night .opener .wmtop { background: linear-gradient(100deg, #c3c6c9 0%, #fff 30%, #af47f5 48%, #fff 62%, #c3c6c9 100%); background-size: 260% 100%; background-position: 100% 0;
   -webkit-background-clip: text; background-clip: text; color: transparent; }
 .night .opener .top { min-height: 44px; gap: 10px; }
 .night .opener .hero h1, .night .opener .hero p { text-shadow: 0 1px 2px rgba(0, 0, 0, .9), 0 0 18px rgba(0, 0, 0, .85); }
@@ -123,9 +123,9 @@ body.t-obsidian.night { --bg: #000; background: #000; }
 @media (max-width: 440px) { .night .opener .op-date { display: none; } .night .opener .top .ops { max-width: 100%; } }
 .night .doors { background: rgba(18, 21, 24, .78); border-color: #3b3e41; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), 0 18px 40px -20px rgba(122, 125, 128, .5); }
 .night .door + .door { border-top-color: rgba(59, 62, 65, .55); }
-.night .door .ic { color: #f1c14b; background: linear-gradient(145deg, #1e2124, #0e1114); border-color: #3b3e41; }
+.night .door .ic { color: #af47f5; background: linear-gradient(145deg, #1e2124, #0e1114); border-color: #3b3e41; }
 .night .door .val { color: #e4e7ea; }
-.night .btn-silver { background: linear-gradient(180deg, #ffe08f 0%, #f1c14b 60%, #d9a52f 100%); color: #140f04; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), 0 10px 30px -8px rgba(241, 193, 75, .45); }
+.night .btn-silver { background: linear-gradient(180deg, #d28fff 0%, #af47f5 60%, #962bdd 100%); color: #140f04; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), 0 10px 30px -8px rgba(175, 71, 245, .45); }
 .night :focus-visible { outline-color: #C084FC; }
 :where(:root[data-theme="light"]) .night :focus-visible { outline-color: rgba(126, 34, 206, 0.92); } /*nl*/
 .opener .pulse.compact { margin: 2px 0 10px; }

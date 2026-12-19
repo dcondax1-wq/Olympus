@@ -21,7 +21,7 @@ export function createHall(canvas, opts) {
   try {
     const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(48, 1, 0.1, 80);
     scene.background = new THREE.Color('#3b2a1c'); scene.fog = new THREE.Fog('#3b2a1c', 14, 40);
-    rc = createRenderer({ canvas, scene, camera, maxDpr: 2, tint: '#c8a24a', env: 'night', theme: { sky: '#6a4526', fog: '#3b2a1c', emissive: '#c8a24a', bloom: '#e0b060', accent: '#c8a24a' }, bloom: { strength: 0.16, radius: 0.5, threshold: 1.0 } });
+    rc = createRenderer({ canvas, scene, camera, maxDpr: 2, tint: '#4a96c8', env: 'night', theme: { sky: '#6a4526', fog: '#3b2a1c', emissive: '#4a96c8', bloom: '#60ade0', accent: '#4a96c8' }, bloom: { strength: 0.16, radius: 0.5, threshold: 1.0 } });
     const q = rc.quality();
     if (q === 'low' || q === 'off') { rc.dispose(); return { ok: false, reason: 'quality ' + q }; }
     // the OLYMPUS look (2026-11-14, team T2): the hall's dusk and fog lean toward the look's (by its mix; the default AGORA: untouched)
@@ -221,8 +221,8 @@ export function createTurntable(canvas, sp, opts) {
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power' });
     renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
     const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, 0.1, 20);
-    scene.add(new THREE.HemisphereLight('#ffe9c4', '#5a4630', 1.5)); const sun = new THREE.DirectionalLight('#ffd9a0', 2.3); sun.position.set(2, 4, 4); scene.add(sun);
-    const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.56, 0.08, 28), new THREE.MeshStandardMaterial({ color: '#d9cfbb', roughness: 0.85 })); disc.position.y = -0.04; scene.add(disc);
+    scene.add(new THREE.HemisphereLight('#c4e7ff', '#5a4630', 1.5)); const sun = new THREE.DirectionalLight('#a0d9ff', 2.3); sun.position.set(2, 4, 4); scene.add(sun);
+    const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.56, 0.08, 28), new THREE.MeshStandardMaterial({ color: '#bbcdd9', roughness: 0.85 })); disc.position.y = -0.04; scene.add(disc);
     const holder = new THREE.Group(); scene.add(holder);
     let fig = null, raf = 0, t0 = performance.now(), last = t0, dead = false, angle = 0.5;
     function set(s) { if (fig) fig.userData.dispose(); fig = figure(THREE, s, {}); play(fig, 'wave', { then: 'idle' }); holder.add(fig); if (o.reduced) draw(0); }

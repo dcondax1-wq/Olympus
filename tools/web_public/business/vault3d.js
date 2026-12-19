@@ -83,20 +83,20 @@
     scene.fog = new T.FogExp2(0x07040c, 0.06);
     scene.add(new T.AmbientLight(0x5a4a7a, 0.8));
     var kl = new T.DirectionalLight(0xffffff, 1.1); kl.position.set(2, 4, 5); scene.add(kl);
-    var gl = new T.PointLight(0xf1c14b, 2, 12, 1.5); gl.position.set(0, 2.5, 1.5); scene.add(gl);
+    var gl = new T.PointLight(0x4baff1, 2, 12, 1.5); gl.position.set(0, 2.5, 1.5); scene.add(gl);
     var spr = K.glowSprite(T);
     // the vault door (never rebuilt): a gold rim, 8 spokes, a hub; it turns slowly
     var door = new T.Group(); door.position.set(0, 1.35, -2.6); scene.add(door);
-    door.add(new T.Mesh(new T.TorusGeometry(1.9, 0.06, 12, 96), new T.MeshStandardMaterial({ color: 0x3a2a12, emissive: 0xf1c14b, emissiveIntensity: 0.45, metalness: 0.9, roughness: 0.3 })));
+    door.add(new T.Mesh(new T.TorusGeometry(1.9, 0.06, 12, 96), new T.MeshStandardMaterial({ color: 0x122a3a, emissive: 0x4baff1, emissiveIntensity: 0.45, metalness: 0.9, roughness: 0.3 })));
     door.add(new T.Mesh(new T.TorusGeometry(1.55, 0.02, 8, 96), new T.MeshBasicMaterial({ color: 0x9d59ee, transparent: true, opacity: 0.55, blending: T.AdditiveBlending })));
     for (var s = 0; s < 8; s++) { var sp = new T.Mesh(new T.BoxGeometry(0.035, 1.5, 0.035), new T.MeshStandardMaterial({ color: 0x2a1648, emissive: 0x9d59ee, emissiveIntensity: 0.4 })); sp.rotation.z = s * Math.PI / 8; door.add(sp); }
-    door.add(new T.Mesh(new T.CylinderGeometry(0.32, 0.32, 0.12, 24).rotateX(Math.PI / 2), new T.MeshStandardMaterial({ color: 0x3a2a12, emissive: 0xf1c14b, emissiveIntensity: 0.5, metalness: 0.9, roughness: 0.25 })));
+    door.add(new T.Mesh(new T.CylinderGeometry(0.32, 0.32, 0.12, 24).rotateX(Math.PI / 2), new T.MeshStandardMaterial({ color: 0x122a3a, emissive: 0x4baff1, emissiveIntensity: 0.5, metalness: 0.9, roughness: 0.25 })));
     var floor = new T.Mesh(new T.CircleGeometry(4.2, 64), new T.MeshBasicMaterial({ color: 0x1a0f2e, transparent: true, opacity: 0.85 })); floor.rotation.x = -Math.PI / 2; scene.add(floor);
     [1.2, 2.2, 3.2].forEach(function (r) { var m = new T.Mesh(new T.RingGeometry(r, r + 0.012, 96), new T.MeshBasicMaterial({ color: 0x9d59ee, transparent: true, opacity: 0.35, side: T.DoubleSide })); m.rotation.x = -Math.PI / 2; m.position.y = 0.002; scene.add(m); });
     var world = new T.Group(); scene.add(world);
     var lb = K.labels(T, stage), towers = [], coins = null, pick = -1, born = 0;
     var ray = new T.Raycaster(), pv = new T.Vector2();
-    function roomCol(f) { return f === null ? 0x6b6478 : f < 0.35 ? 0xff5d6c : f < 0.6 ? 0xf1c14b : 0x77db89; }
+    function roomCol(f) { return f === null ? 0x6b6478 : f < 0.35 ? 0xff5d6c : f < 0.6 ? 0x4baff1 : 0x77db89; }
     function dispose(o) { o.traverse(function (m) { if (m.geometry) m.geometry.dispose(); if (m.material && m.material.map !== spr) m.material.dispose(); }); }
     function setData(list) {
       towers.forEach(function (t) { world.remove(t.g); dispose(t.g); }); towers = []; lb.clear();
@@ -113,11 +113,11 @@
         foot.rotation.x = -Math.PI / 2; foot.position.y = 0.02; g.add(foot);
         var crown = null;
         if (a.payFrac !== null) {
-          var track = new T.Mesh(new T.TorusGeometry(0.28, 0.012, 6, 64), new T.MeshBasicMaterial({ color: 0xf1c14b, transparent: true, opacity: 0.2 })); track.rotation.x = -Math.PI / 2; track.position.y = full + 0.05; g.add(track);
-          crown = new T.Mesh(new T.TorusGeometry(0.28, 0.035, 8, 64, Math.PI * 2 * Math.max(0.02, a.payFrac)), new T.MeshBasicMaterial({ color: 0xf1c14b, transparent: true, opacity: 0.95, blending: T.AdditiveBlending }));
+          var track = new T.Mesh(new T.TorusGeometry(0.28, 0.012, 6, 64), new T.MeshBasicMaterial({ color: 0x4baff1, transparent: true, opacity: 0.2 })); track.rotation.x = -Math.PI / 2; track.position.y = full + 0.05; g.add(track);
+          crown = new T.Mesh(new T.TorusGeometry(0.28, 0.035, 8, 64, Math.PI * 2 * Math.max(0.02, a.payFrac)), new T.MeshBasicMaterial({ color: 0x4baff1, transparent: true, opacity: 0.95, blending: T.AdditiveBlending }));
           crown.rotation.x = -Math.PI / 2; crown.position.y = full + 0.05; g.add(crown);
         }
-        var glow = new T.Sprite(new T.SpriteMaterial({ map: spr, color: a.near ? 0xf1c14b : col, transparent: true, blending: T.AdditiveBlending, depthWrite: false })); glow.scale.setScalar(0.7); g.add(glow);
+        var glow = new T.Sprite(new T.SpriteMaterial({ map: spr, color: a.near ? 0x4baff1 : col, transparent: true, blending: T.AdditiveBlending, depthWrite: false })); glow.scale.setScalar(0.7); g.add(glow);
         var hit = new T.Mesh(new T.CylinderGeometry(0.4, 0.4, full + 0.4, 8), new T.MeshBasicMaterial({ visible: false })); hit.position.y = full / 2; hit.userData.i = i; g.add(hit);
         world.add(g);
         var nm = lb.add('mv3d-nm'); nm.textContent = a.name.length > 18 ? a.name.slice(0, 17) + '…' : a.name;
@@ -131,7 +131,7 @@
         var cg = new T.BufferGeometry(); cg.setAttribute('position', new T.BufferAttribute(pos, 3)); cg.setAttribute('ph', new T.BufferAttribute(ph, 1));
         coins = new T.Points(cg, new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { t: { value: 0 }, map: { value: spr } },
           vertexShader: 'attribute float ph;uniform float t;varying float a;void main(){float u=fract(ph+t*.18);float an=ph*40.+t*2.;vec3 p=position+vec3(cos(an)*.45,u*2.6,sin(an)*.45);a=sin(u*3.1416);vec4 mv=modelViewMatrix*vec4(p,1.);gl_PointSize=(70./-mv.z);gl_Position=projectionMatrix*mv;}',
-          fragmentShader: 'uniform sampler2D map;varying float a;void main(){vec4 c=texture2D(map,gl_PointCoord);gl_FragColor=vec4(vec3(1.,.78,.3)*c.a*a,c.a*a);}' }));
+          fragmentShader: 'uniform sampler2D map;varying float a;void main(){vec4 c=texture2D(map,gl_PointCoord);gl_FragColor=vec4(vec3(0.30, 0.72, 1.00)*c.a*a,c.a*a);}' }));
         world.add(coins);
       }
       born = -1; pick = -1;

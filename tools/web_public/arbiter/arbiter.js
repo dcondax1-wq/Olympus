@@ -27,9 +27,9 @@ function savePos() { S.mem = S.pos; try { localStorage.setItem(KEY, JSON.stringi
 function defs(svg) {
   const d = sv('defs', {}, svg);
   const lg = (id, stops, x2, y2) => { const g = sv('linearGradient', { id, x1: 0, y1: 0, x2: x2 == null ? 1 : x2, y2: y2 == null ? 0 : y2 }, d); stops.forEach(([o, c]) => sv('stop', { offset: o, 'stop-color': c }, g)); };
-  lg('mb', [[0, '#9a8f7d'], [0.35, '#f3ece0'], [1, '#b8ad9a']]);
-  lg('mbh', [[0, '#f3ece0'], [1, '#b8ad9a']], 0, 1);
-  lg('gd', [[0, '#e8c46e'], [0.5, '#c8a24a'], [1, '#8a6a2c']], 0, 1);
+  lg('mb', [[0, '#9a8f7d'], [0.35, '#e0ebf3'], [1, '#b8ad9a']]);
+  lg('mbh', [[0, '#e0ebf3'], [1, '#b8ad9a']], 0, 1);
+  lg('gd', [[0, '#6eb7e8'], [0.5, '#4a96c8'], [1, '#2c648a']], 0, 1);
   lg('bz', [[0, '#b98550'], [1, '#6e4a26']], 0, 1);
 }
 function coinStack(g, x, y, n, fill) {

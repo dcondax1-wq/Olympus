@@ -14,7 +14,7 @@ import { THREE, View, Q, theme, par, glowTexture, POINT_FRAG, rng, count } from 
 
 const EASE = 7.5;      // 1/s: ~95 % of a transition in 400 ms
 const STATES = ['idle', 'listening', 'thinking', 'speaking'];
-const MAGENTA = '#ff2bd6', WARM = '#fff0d6', WARM2 = '#ffc98a', COLD = '#4f86ff', COLD2 = '#2bb8ff';
+const MAGENTA = '#ff2bd6', WARM = '#d6efff', WARM2 = '#ffc98a', COLD = '#4f86ff', COLD2 = '#2bb8ff';
 const _c = new THREE.Color(), _c2 = new THREE.Color(), _v = new THREE.Vector3();
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const fract = (v) => v - Math.floor(v);

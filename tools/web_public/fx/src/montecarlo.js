@@ -22,7 +22,7 @@ const KIND = [
   { key: 'PASS', col: '#2ee59d', css: '#4ef0b0', label: 'pass', size: 0.56 },
   { key: 'FAIL', col: '#ff2bd6', css: '#ff7ad9', label: 'fail', size: 0.42 },
 ];
-const WK = 5, NX_MIN = 60, WALLS = [{ s: 2 * WK, text: '2 wk · decided?', col: '#ffd98a', css: '#ffe7a8' }, { s: 3 * WK, text: '3 wk · passed?', col: '#22d3ee', css: '#67e8f9' }];
+const WK = 5, NX_MIN = 60, WALLS = [{ s: 2 * WK, text: '2 wk · decided?', col: '#8ad0ff', css: '#a8dcff' }, { s: 3 * WK, text: '3 wk · passed?', col: '#22d3ee', css: '#67e8f9' }];
 const _v = new THREE.Vector3(), _m = new THREE.Matrix4(), _c = new THREE.Color();
 
 // ------------------------------------------------------------------ shaders

@@ -35,7 +35,7 @@
   var OWN = '[data-oly-fx], [data-dfx], [data-acct3d], [data-hero3d]';
   var NOKIDS = /^(INPUT|IMG|SELECT|TEXTAREA|VIDEO|CANVAS|IFRAME)$/;
   var CARDRX = /(^|\s)[\w-]*(card|tile)(\s|$)/;
-  var COLORS = ['#f1c14b', '#7a7d80', '#ced1d4', '#f1c14b', '#7a7d80', '#77db89'];
+  var COLORS = ['#4baff1', '#7a7d80', '#ced1d4', '#4baff1', '#7a7d80', '#77db89'];
   var S = { presses: 0, bursts: 0, rings: 0, spins: 0, drop: 0, frames: 0, slowFrames: 0, maxFrameMs: 0, probeMs: 0, tier: '' };
   var undo = [], cur = null, hov = null, timers = new WeakMap(), drop = 0, stopped = false;
 

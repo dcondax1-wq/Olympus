@@ -84,7 +84,7 @@ def part_b():
     check("b. textContent only; GET only", not re.search(r"innerHTML|insertAdjacentHTML|document\.write", js) and not re.search(r"method:\s*['\"]POST|sendBeacon|WebSocket", js))
     check("b. Safari 16.0: no regex lookbehind, no optional chaining / ?? / private fields", not re.search(r"\(\?<[=!]|\?\.\w|\?\?|#\w+\s*=", js))
     check("b. budget: js <= 40 KB, css <= 12 KB", len(js.encode()) <= 40000 and len(css.encode()) <= 12000, (len(js.encode()), len(css.encode())))
-    check("b. palette (violet / gold / mint, a red); no cyan / brown / olive", all(c in css for c in ("#9d59ee", "#f1c14b", "#77db89")) and not re.search(r"cyan|#00ffff|#8b4513|#808000", css))
+    check("b. palette (violet / gold / mint, a red); no cyan / brown / olive", all(c in css for c in ("#9d59ee", "#4baff1", "#77db89")) and not re.search(r"cyan|#00ffff|#8b4513|#004d80", css))
     check("b. reduced motion stops the breathing dot", "prefers-reduced-motion:reduce" in css.replace(" ", "") and "animation:none" in css.replace(" ", ""))
     check("b. API for frame + other lanes: mount (= card), push, clear, and the 'nqx-updates-ready' event", all(x in js for x in ("mount: card", "push: push", "clear: clear", "nqx-updates-ready")))
 

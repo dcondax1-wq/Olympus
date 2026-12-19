@@ -95,8 +95,8 @@ def static():
         check(f"a. {f}: no innerHTML / eval / sends", not re.search(r"innerHTML|outerHTML|insertAdjacentHTML|\beval\(|new Function|sendBeacon|method:\s*['\"](POST|PUT|DELETE)|XMLHttpRequest", src))
         check(f"a. {f}: no cyan / brown / olive", not re.search(r"#0ff\b|#00ffff|cyan|#8b4513|olive|brown", src, re.I))
     css = open(os.path.join(NQ, "brainnow.css"), encoding="utf-8").read()
-    check("a. brainnow.css: #9d59ee + #f1c14b + #77db89, 44 px rows and link, reduced motion",
-          all(c in css for c in ("#9d59ee", "#f1c14b", "#77db89")) and css.count("min-height:44px") >= 2 and "prefers-reduced-motion" in css)
+    check("a. brainnow.css: #9d59ee + #4baff1 + #77db89, 44 px rows and link, reduced motion",
+          all(c in css for c in ("#9d59ee", "#4baff1", "#77db89")) and css.count("min-height:44px") >= 2 and "prefers-reduced-motion" in css)
     js = open(os.path.join(NQ, "brainnow.js"), encoding="utf-8").read()
     check("a. brainnow.js: reads hubs/, NQ_FEED, the bars (nqbars.js), status_feed.json; nothing else; no writes but its own cache key",
           "NQ_FEED" in js and "nqbars.js" in js and "hubs/" in js and set(re.findall(r"localStorage\.(\w+)", js)) <= {"getItem", "setItem"}

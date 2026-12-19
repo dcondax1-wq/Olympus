@@ -4,8 +4,8 @@
 :where(:root) {
   --ag-s0: var(--oly-th-n3, #101214); --ag-s1: var(--oly-th-n4, #17191c); --ag-s2: var(--oly-th-n5, #1f2124); --ag-s3: var(--oly-th-n6, #232629); --ag-line: var(--oly-th-n8, #2c2f33); --ag-line-gold: rgba(var(--oly-th-a8-rgb, 215, 219, 225), .42); --ag-line-soft: rgba(var(--oly-th-n37-rgb, 243, 243, 245), .07);
   --ag-text: var(--oly-th-n37, #f3f3f5); --ag-soft: var(--oly-th-n30, #c8ccd2); --ag-muted: var(--oly-th-n24, #a2a7af); --ag-gold: var(--oly-th-a8, #d7dbe1); --ag-gold-hi: var(--oly-th-a10, #dde1e6); --ag-bronze: var(--oly-th-a5, #585b60); --ag-olive: var(--oly-th-g6, #77db89); --ag-olive-text: var(--oly-th-g9, #84de94);
-  --ag-terra: var(--oly-th-r8, #e39a94); --ag-terra-text: var(--oly-th-r10, #e39a94); --ag-aegean: var(--oly-th-info, #4b7a99); --ag-sun: var(--oly-th-warn, #f1c14b); --ag-on-gold: var(--oly-th-n3, #101214);
-  --ag-gold-rgb: var(--oly-th-a8-rgb, 215, 219, 225); --ag-olive-rgb: var(--oly-th-g6-rgb, 119, 219, 137); --ag-terra-rgb: var(--oly-th-r8-rgb, 227, 154, 148); --ag-sun-rgb: var(--oly-th-warn-rgb, 241, 193, 75);
+  --ag-terra: var(--oly-th-r8, #e39a94); --ag-terra-text: var(--oly-th-r10, #e39a94); --ag-aegean: var(--oly-th-info, #4b7a99); --ag-sun: var(--oly-th-warn, #f1984b); --ag-on-gold: var(--oly-th-n3, #101214);
+  --ag-gold-rgb: var(--oly-th-a8-rgb, 215, 219, 225); --ag-olive-rgb: var(--oly-th-g6-rgb, 119, 219, 137); --ag-terra-rgb: var(--oly-th-r8-rgb, 227, 154, 148); --ag-sun-rgb: var(--oly-th-warn-rgb, 241, 152, 75);
   --ag-serif: var(--oly-th-display, Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif);
   --ag-sans: var(--oly-th-body, -apple-system, 'SF Pro Text', system-ui, 'Helvetica Neue', Arial, sans-serif);
   --ag-num: var(--oly-th-num, 'SF Pro Rounded', -apple-system, system-ui, sans-serif);
@@ -476,7 +476,7 @@ html:not(.g-more-open) #elseSec, html:not(.g-more-open) #now, html:not(.g-more-o
 .g-main .g-head { position: relative; }
 .g-wr { position: absolute; right: 0; top: 0; display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 14px; border-radius: 22px;
   font: 800 13px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; letter-spacing: 1.2px; text-transform: uppercase; text-decoration: none;
-  color: #1a1300; background: linear-gradient(135deg, #f8d77a, #f1c14b 55%, #c99a2e); box-shadow: 0 0 0 1px rgba(241,193,75,.6), 0 0 22px rgba(241,193,75,.45); }
+  color: #1a1300; background: linear-gradient(135deg, #7ac6f8, #4baff1 55%, #2e8bc9); box-shadow: 0 0 0 1px rgba(75,175,241,.6), 0 0 22px rgba(75,175,241,.45); }
 .g-wr i { width: 8px; height: 8px; border-radius: 50%; background: #ff6b8a; box-shadow: 0 0 8px #ff6b8a; animation: gwr 1.6s ease-in-out infinite; }
 @keyframes gwr { 50% { opacity: .35; transform: scale(.75); } }
 @media (prefers-reduced-motion: reduce) { .g-wr i { animation: none; } }
@@ -498,9 +498,9 @@ html:not(.g-more-open) #elseSec, html:not(.g-more-open) #now, html:not(.g-more-o
 :where(:root) {
   --gx-ink: #e7eaed; --gx-band-ink: #edf0f3; --gx-soft: #b3b6b9; --gx-muted: #84878a; --gx-line: #2f3235; --gx-line2: #3b3e41; --gx-lilac: #d8dbde; --gx-white: #fff;
   --gx-c1: #14171a; --gx-c2: #0c0f12; --gx-t1: #181b1e; --gx-t2: #101316; --gx-w2: #121518;
-  --gx-gold: #f1c14b; --gx-gold-hi: #fff1c4; --gx-violet: #7a7d80; --gx-mint: #77db89; --gx-rose: #ff6b8a; --gx-rose-lo: #7a2a3c;
-  --gx-gold-ink: #f1c14b; --gx-mint-ink: #77db89; --gx-rose-ink: #ff6b8a;
-  --gx-violet-rgb: 122, 125, 128; --gx-gold-rgb: 241, 193, 75; --gx-rose-rgb: 255, 107, 138; --gx-mint-rgb: 119, 219, 137; --gx-white-rgb: 255, 255, 255;
+  --gx-gold: #4baff1; --gx-gold-hi: #c4e7ff; --gx-violet: #7a7d80; --gx-mint: #77db89; --gx-rose: #ff6b8a; --gx-rose-lo: #7a2a3c;
+  --gx-gold-ink: #4baff1; --gx-mint-ink: #77db89; --gx-rose-ink: #ff6b8a;
+  --gx-violet-rgb: 122, 125, 128; --gx-gold-rgb: 75, 175, 241; --gx-rose-rgb: 255, 107, 138; --gx-mint-rgb: 119, 219, 137; --gx-white-rgb: 255, 255, 255;
 }
 html[data-oly-scheme="light"] { --gx-ink: var(--ag-text); --gx-soft: var(--ag-soft); --gx-muted: var(--ag-muted); --gx-line: var(--ag-line); --gx-line2: var(--ag-line-gold, var(--ag-line));
   --gx-c1: var(--oly-th-card-bg, var(--ag-panel)); --gx-c2: var(--oly-th-card-bg, var(--ag-panel)); --gx-t1: var(--oly-th-card-bg, var(--ag-panel));

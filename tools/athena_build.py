@@ -27,7 +27,7 @@ def rd(*p):
 
 TAGS = [
     {"id": "strategy", "name": "Strategy", "color": "#6aa8ff", "blurb": "How the bot trades, step by step"},
-    {"id": "mffu", "name": "MFFU rules", "color": "#ffcf5a", "blurb": "The prop firm's rules that matter"},
+    {"id": "mffu", "name": "MFFU rules", "color": "#5abdff", "blurb": "The prop firm's rules that matter"},
     {"id": "rejected", "name": "Rejected", "color": "#ff7a7a", "blurb": "Tested, did not work, and why"},
     {"id": "words", "name": "Words", "color": "#7ef0c4", "blurb": "Every term in plain words"},
     {"id": "playbook", "name": "When...", "color": "#d49bff", "blurb": "What to do when something happens"},

@@ -5,7 +5,7 @@
  * paused on a hidden tab or off screen, reduced motion = still frames drawn on interaction. Colours: OLYMPUS NIGHT. All made in code. */
 import * as THREE from '../jarvis/three.module.min.js';
 
-const C = { mint: new THREE.Color('#77db89'), rej: new THREE.Color('#d6336c'), gold: new THREE.Color('#f1c14b'), glow: new THREE.Color('#9d59ee'), dim: new THREE.Color('#3e255e') };
+const C = { mint: new THREE.Color('#77db89'), rej: new THREE.Color('#d6336c'), gold: new THREE.Color('#4baff1'), glow: new THREE.Color('#9d59ee'), dim: new THREE.Color('#3e255e') };
 const SC = { a: C.mint, r: C.rej, o: C.gold };
 // where each family lives in the brain (x across, y up, z front +): frontal, top, temporal, back, cerebellum, side, stem
 const CEN = [[0, .38, 1.0], [0, .75, .15], [.82, -.2, .35], [-.02, .45, -.95], [.38, -.62, -.78], [-.78, .15, .55], [0, -.7, .05]];

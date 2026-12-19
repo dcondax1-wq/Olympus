@@ -26,14 +26,14 @@ function flatFallback(host, id, label) {
   const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
   svg.setAttribute('viewBox', '0 0 64 64'); svg.setAttribute('fill', 'none'); svg.setAttribute('stroke', 'currentColor'); svg.setAttribute('stroke-width', '1.8');
   svg.setAttribute('stroke-linecap', 'round'); svg.setAttribute('stroke-linejoin', 'round'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', label);
-  svg.style.cssText = 'width:min(60%,200px);height:auto;max-height:100%;color:#c8a24a;display:block;margin:auto';
+  svg.style.cssText = 'width:min(60%,200px);height:auto;max-height:100%;color:#4a96c8;display:block;margin:auto';
   svgNodes(document, id).forEach((n) => svg.appendChild(n));
   host.textContent = '';
   host.appendChild(svg);
   return svg;
 }
 
-const AGORA = { sky: '#3a2f22', fog: '#14110e', emissive: '#c8a24a', bloom: '#e0b060', accent: '#c8a24a' };      // warm reflections, never violet
+const AGORA = { sky: '#3a2f22', fog: '#14110e', emissive: '#4a96c8', bloom: '#60ade0', accent: '#4a96c8' };      // warm reflections, never violet
 
 export function mount(target, id, opts) {
   const o = Object.assign({ spin: true, size: 2.3, alpha: true }, opts || {});
@@ -55,7 +55,7 @@ export function mount(target, id, opts) {
       target.appendChild(canvas);
     }
     const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(34, 1, 0.1, 60);
-    rc = createRenderer({ canvas, scene, camera, quality: o.quality, env: 'night', tint: '#c8a24a', theme: AGORA, alpha: !!o.alpha, bloom: { strength: 0.2, radius: 0.5, threshold: 0.98 } });
+    rc = createRenderer({ canvas, scene, camera, quality: o.quality, env: 'night', tint: '#4a96c8', theme: AGORA, alpha: !!o.alpha, bloom: { strength: 0.2, radius: 0.5, threshold: 0.98 } });
     SH.warmLights(scene, { lite: false });
     const mats = {}, lite = () => (o.lite != null ? !!o.lite : ['low', 'off'].indexOf(rc.quality()) >= 0);
     const matsFor = (l) => mats[l ? 'lite' : 'hd'] || (mats[l ? 'lite' : 'hd'] = SH.materials({ lite: l, kit: l ? null : KIT }));

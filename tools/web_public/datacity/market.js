@@ -47,7 +47,7 @@ export function litMatch(side, lit) {
 }
 
 const DEMO_ROWS = [
-  { key: 'volatility', name: 'VOLATILITY', color: (NEON ? '#ffd36b' : '#d79e64'), fired: 12, paying: 5, best: { label: 'NY AM (09:30-11:30) short after a bearish displacement while the VIX is rising', e: 63, side: 'short' } },
+  { key: 'volatility', name: 'VOLATILITY', color: (NEON ? '#6bc4ff' : '#d79e64'), fired: 12, paying: 5, best: { label: 'NY AM (09:30-11:30) short after a bearish displacement while the VIX is rising', e: 63, side: 'short' } },
   { key: 'gaps', name: 'GAPS', color: (NEON ? '#7fe9ff' : '#daa56f'), fired: 9, paying: 3, best: { label: 'any time long after a VWAP reclaim while gap up', e: 41, side: 'long' } },
   { key: 'orange', name: 'OPENING RANGE', color: (NEON ? '#ff9f43' : '#d1904e'), fired: 6, paying: 2, best: { label: 'London (02:00-07:00) long after a bullish IFVG while with VWAP', e: 28, side: 'long' } }];
 

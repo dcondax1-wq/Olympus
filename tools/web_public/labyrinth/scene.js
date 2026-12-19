@@ -15,7 +15,7 @@ import * as M from '../olympus/materials.js';
 import * as FX from '../olympus/fx-atmos.js';
 
 const W = 22, H = 8.5, XL = -W / 2;
-const RED = '#c96a4a', GOLD = '#d4b05a', CYAN = '#efe0bd';   // AGORA: terracotta floor wall, gold gate, a warm ivory trail
+const RED = '#c96a4a', GOLD = '#5aa3d4', CYAN = '#bddbef';   // AGORA: terracotta floor wall, gold gate, a warm ivory trail
 const hdr = (c, k) => new THREE.Color(c).multiplyScalar(k);
 
 function mazeCells(cols, rows, seed) {                    // a seeded depth-first maze: the walls that remain
@@ -51,13 +51,13 @@ export function createMaze(canvas, { O = null } = {}) {
   scene.fog = new THREE.FogExp2(0x3a2a20, 0.017);
   const camera = new THREE.PerspectiveCamera(46, 1, 0.1, 300);
   let fxList = [], lite = false, dirty = true, qcb = null, drawn = 0, frames = 0, stopped = false, raf = 0;
-  const rc = createRenderer({ canvas, scene, camera, env: 'night', tint: GOLD, theme: { sky: '#4a3626', fog: '#2a1d14', emissive: '#c8a24a', bloom: '#e0b060', accent: '#c8a24a' }, exposure: 1.0, maxDpr: 1.75, bloom: { strength: 0.2, radius: 0.5, threshold: 0.96 },
+  const rc = createRenderer({ canvas, scene, camera, env: 'night', tint: GOLD, theme: { sky: '#4a3626', fog: '#2a1d14', emissive: '#4a96c8', bloom: '#60ade0', accent: '#4a96c8' }, exposure: 1.0, maxDpr: 1.75, bloom: { strength: 0.2, radius: 0.5, threshold: 0.96 },
     onQuality: (l) => { lite = l === 'low' || l === 'off'; dirty = true; FX.setQuality(fxList, l); if (qcb) qcb(l); } });
   lite = rc.quality() === 'low' || rc.quality() === 'off';
 
-  scene.add(new THREE.HemisphereLight('#e8c89a', '#3a281a', 0.85));
+  scene.add(new THREE.HemisphereLight('#9ac9e8', '#3a281a', 0.85));
   const key = new THREE.DirectionalLight('#ffd9a8', 1.2); key.position.set(-8, 14, 10); scene.add(key);
-  const rimLight = new THREE.DirectionalLight('#f0c890', 0.6); rimLight.position.set(10, 6, -14); scene.add(rimLight);          // a cool rim from behind: bronze edges read against the dark
+  const rimLight = new THREE.DirectionalLight('#90caf0', 0.6); rimLight.position.set(10, 6, -14); scene.add(rimLight);          // a cool rim from behind: bronze edges read against the dark
   const warmFill = new THREE.PointLight('#ffb36b', 30, 36, 1.7); warmFill.position.set(-8, 5, 6); scene.add(warmFill);
   const redLight = new THREE.PointLight(RED, 26, 40, 1.6); redLight.position.set(0, 1, 2); scene.add(redLight);
   const gate = new THREE.PointLight(GOLD, 28, 30, 1.6); gate.position.set(W / 2, 7, 0); scene.add(gate);
@@ -68,9 +68,9 @@ export function createMaze(canvas, { O = null } = {}) {
   const floorFx = FX.polishedFloor({ size: 220, color: '#4a382a', y: -1.6, roughness: 0.4 }); scene.add(floorFx.object);
   // the room's light: shafts falling through the haze onto the maze, dust in them, a bronze-lit rim
   const shaftFx = FX.shafts({ count: 5, from: [-3, 22, 8], to: [0, -1.6, 0], width: 7, spread: [16, 0, 10], color: '#ffd9a8', strength: 0.1 });
-  const dustFx = FX.dust({ count: 260, box: [34, 14, 26], color: '#ffe6c0', size: 4.5, strength: 0.9 });
+  const dustFx = FX.dust({ count: 260, box: [34, 14, 26], color: '#c0e6ff', size: 4.5, strength: 0.9 });
   dustFx.object.position.set(0, -1.2, 0);
-  const gateEmb = FX.embers({ count: 120, origin: [W / 2 + 0.2, 0, 0], spread: [1.4, 0, 2.8], rise: 6, colors: ['#fff1b8', '#ffc247', '#ff7a1f'], size: 6, wind: -0.2 });
+  const gateEmb = FX.embers({ count: 120, origin: [W / 2 + 0.2, 0, 0], spread: [1.4, 0, 2.8], rise: 6, colors: ['#b8e3ff', '#47b5ff', '#ff7a1f'], size: 6, wind: -0.2 });
   const bustEmb = FX.embers({ count: 90, origin: [0, 0, 0], spread: [0.6, 0, 0.6], rise: 4.5, colors: ['#ffd0c8', '#ff4d57', '#7a1020'], size: 6, seed: 21 });
   bustEmb.object.visible = false;
   scene.add(shaftFx.object, dustFx.object, gateEmb.object, bustEmb.object);
@@ -92,7 +92,7 @@ export function createMaze(canvas, { O = null } = {}) {
   const yOf = { v: (b) => 0, ymin: 0, ymax: 1 };
   const yScale = (b) => ((b - yOf.ymin) / (yOf.ymax - yOf.ymin)) * H;
   const xAt = (i, L) => XL + (W * i) / L;
-  const startLine = new THREE.Mesh(new THREE.BoxGeometry(W, 0.025, 0.025), new THREE.MeshBasicMaterial({ color: hdr('#e8d9b8', 0.8) })); scene.add(startLine);
+  const startLine = new THREE.Mesh(new THREE.BoxGeometry(W, 0.025, 0.025), new THREE.MeshBasicMaterial({ color: hdr('#b8d5e8', 0.8) })); scene.add(startLine);
   const targetLine = new THREE.Mesh(new THREE.BoxGeometry(W, 0.06, 0.06), new THREE.MeshBasicMaterial({ color: hdr(GOLD, 1.3) })); scene.add(targetLine);
   const targetSheet = new THREE.Mesh(new THREE.PlaneGeometry(W, 1.6), new THREE.MeshBasicMaterial({ color: hdr(GOLD, 0.6), transparent: true, opacity: 0.12, side: THREE.DoubleSide, depthWrite: false }));
   scene.add(targetSheet);
@@ -105,7 +105,7 @@ export function createMaze(canvas, { O = null } = {}) {
 
   // ---- the floor wall: blocks under the floor line, a red neon edge
   const MAXL = 40;
-  const blockMat = M.marble({ color: '#c9bba5', gold: false, scale: 0.6, roughness: 0.55 });
+  const blockMat = M.marble({ color: '#a5bbc9', gold: false, scale: 0.6, roughness: 0.55 });
   const blocks = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 2.6), blockMat, MAXL + 1);
   const edges = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 0.16), new THREE.MeshBasicMaterial({ color: hdr(RED, 1.35) }), MAXL + 1);
   blocks.count = edges.count = 0; scene.add(blocks, edges);
@@ -154,7 +154,7 @@ export function createMaze(canvas, { O = null } = {}) {
     // ghosts: line segments, gold when that run passes, red when it busts
     const gs = r.ghosts || [], pos = [], col = [];
     gs.forEach((g) => {
-      const c = new THREE.Color(g.outcome === 'pass' ? GOLD : g.outcome === 'bust' ? RED : '#d8c9a8').multiplyScalar(0.9);
+      const c = new THREE.Color(g.outcome === 'pass' ? GOLD : g.outcome === 'bust' ? RED : '#a8c5d8').multiplyScalar(0.9);
       for (let i = 0; i < g.bal.length - 1; i++) {
         pos.push(xAt(i, L), yScale(g.bal[i]), -0.4, xAt(i + 1, L), yScale(g.bal[i + 1]), -0.4); col.push(c.r, c.g, c.b, c.r, c.g, c.b);
       }

@@ -9,16 +9,16 @@
 // or folder that names a known topic (trading, goals, health, Kalshi, business), else its own tag or folder, else "Other".
 
 const TOPICS = [
-  ['trading', 'Trading', '#c8a24a', /^(trad|nq|es$|lit|futures?|mffu|prop|eval|ifvg|cisd|liquidity|setup|risk|journal|market)/],
+  ['trading', 'Trading', '#4a96c8', /^(trad|nq|es$|lit|futures?|mffu|prop|eval|ifvg|cisd|liquidity|setup|risk|journal|market)/],
   ['goals', 'Goals', '#b58aa0', /^(goal|plan|vision|habit|routine|discipline|mindset|review)/],
   ['health', 'Health', '#8a9a62', /^(gym|health|fitness|workout|training|sleep|diet|food|nutrition|run|lift|body)/],
   ['kalshi', 'Kalshi', '#c96a4a', /^(kalshi|prediction|polymarket|bets?$)/],
   ['business', 'Business', '#d08a3c', /^(business|biz|money|startup|side|brand|content|client|olympus|idea|work|project)/],
 ];
 const KIND_CLUSTERS = {
-  memory: ['memory', 'Jarvis memory', '#ece0c0'],
+  memory: ['memory', 'Jarvis memory', '#c0daec'],
   daily: ['daily', 'Daily notes', '#6a95b0'],
-  inbox: ['inbox', 'Inbox', '#e0b060'],
+  inbox: ['inbox', 'Inbox', '#60ade0'],
   me: ['me', 'Me', '#ffffff'],
 };
 const OTHER = ['other', 'Other', '#9a8f7d'];

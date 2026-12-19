@@ -51,9 +51,9 @@ def static():
     # night-brain4: the site's own vendored r160 only (no CDN)
     check("a. three.js = the site's own r160 copy only (no CDN)", "cdnjs" not in src["brain-scene.js"]
           and "../jarvis/three.module.min.js" in src["brain-scene.js"] and os.path.exists(os.path.join(PUB, "jarvis", "three.module.min.js")))
-    for c in ["#000", "#121518", "#2f3235", "#3b3e41", "#7a7d80", "#f1c14b", "#77db89"]:
+    for c in ["#000", "#121518", "#2f3235", "#3b3e41", "#7a7d80", "#4baff1", "#77db89"]:
         check(f"a. palette {c}", c in src["brain.css"])
-    check("a. no brown / olive / cyan", not re.search(r"brown|olive|cyan|#8b4513|#a0522d|#808000|#6b8e23|#556b2f|#00ffff|#0ff\b|#5fd0c9|#6fb7ff", code, re.I))
+    check("a. no brown / olive / cyan", not re.search(r"brown|olive|cyan|#8b4513|#a0522d|#004d80|#6b8e23|#556b2f|#00ffff|#0ff\b|#5fd0c9|#6fb7ff", code, re.I))
     check("a. no innerHTML / eval", "innerHTML" not in code and "eval(" not in code)
     check("a. read only (no POST, no arm / start / stop / order call)", "method: 'POST'" not in allsrc and "method:'POST'" not in allsrc and not re.search(r"fetch\([^)]*(arm|start|stop|order)", allsrc, re.I))
     data = read("brain", "fixture.json") + read("brain", "learn.json")

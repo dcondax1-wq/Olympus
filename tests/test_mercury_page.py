@@ -31,7 +31,7 @@ def test_static():
           html.index('id="pickCard"') < html.index('id="dealsCard"') < html.index('id="soonCard"') < html.index('id="rulesCard"') < html.index('id="watch"') and "never buys" in html.lower())
     check("a. the 3D stage is a canvas with a label, loaded by its own optional module (the page works without it)", '<canvas id="stage"' in html and 'aria-label="A marble pedestal' in html and 'src="mercury3d.js' in html)
     check("a. the scene: marble + bronze, a warm key light, warm fog, no bloom / emissive / neon, WebGL failure hides the canvas, reduced motion / LITE draw one still frame",
-          "MeshStandardMaterial" in s3d and "0xffd7a0" in s3d and "Fog(" in s3d and not re.search(r"Bloom|emissive|UnrealBloom", s3d) and "classList.add('off')" in s3d and "state.still" in s3d and not AK.BANNED_LOOK.search(s3d))
+          "MeshStandardMaterial" in s3d and "0xa0d9ff" in s3d and "Fog(" in s3d and not re.search(r"Bloom|emissive|UnrealBloom", s3d) and "classList.add('off')" in s3d and "state.still" in s3d and not AK.BANNED_LOOK.search(s3d))
     check("a. the scene reads nothing from the network and never builds markup", not re.search(r"fetch\(|XMLHttpRequest|innerHTML|WebSocket|https?://", s3d))
     check("a. the scanner is stdlib only, one GET with a generic agent and a 10 s timeout, and has no buy / login / post code",
           not re.search(r"^\s*(?:import|from)\s+(?!argparse|datetime|hashlib|html|json|os|re|sys|tempfile|urllib|__future__)", py, re.M) and "TIMEOUT = 10" in py and "price-watch/1.0" in py

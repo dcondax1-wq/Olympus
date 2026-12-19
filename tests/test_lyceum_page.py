@@ -29,7 +29,7 @@ def test_static():
           html.index('id="rankH"') < html.index('id="quizCard"') < html.index('id="habitsCard"') < html.index('id="reviewCard"') < html.index('id="reportCard"') < html.index('id="ranks"'))
     check("a. the 3D hall is a labelled canvas loaded by its own optional module", '<canvas id="stage"' in html and 'aria-label="A marble lecture hall' in html and 'src="lyceum3d.js' in html)
     check("a. the hall: marble + bronze + olive laurels, a warm key light, warm fog, no bloom / emissive / neon, WebGL failure hides the canvas, LITE / reduced motion = one still frame, no network",
-          "MeshStandardMaterial" in s3d and "0xffd7a0" in s3d and "Fog(" in s3d and "0x7f8a52" in s3d and not re.search(r"Bloom|emissive", s3d) and "classList.add('off')" in s3d and "st.still" in s3d
+          "MeshStandardMaterial" in s3d and "0xa0d9ff" in s3d and "Fog(" in s3d and "0x7f8a52" in s3d and not re.search(r"Bloom|emissive", s3d) and "classList.add('off')" in s3d and "st.still" in s3d
           and not AK.BANNED_LOOK.search(s3d) and not re.search(r"fetch\(|XMLHttpRequest|innerHTML|WebSocket|https?://", s3d))
     check("a. storage: it writes only 'lyceum.v1', reads the Journal's 'journal.v1' without ever writing it, and never writes in the demo",
           re.findall(r"localStorage\.setItem\('([^']+)'", js) == ["lyceum.v1"] and "localStorage.getItem('journal.v1')" in js and "if (S.demo) return;" in js

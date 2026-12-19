@@ -1,6 +1,6 @@
 /* OBSIDIAN 2.0 (PROJECT ASCEND 2026-12-09): Olympus Home, the money center and the Activity Center.
    Layered on base.css + obsidian.css (the same layout, type and tab bar), only for pages with <body class="t-obsidian ob2">.
-   Graphite (owner 2026-12-15: the violet OLYMPUS NIGHT is retired): black #000, cards #121518, grey outlines #2f3235 / #3b3e41, glow #7a7d80, gold accents #f1c14b,
+   Graphite (owner 2026-12-15: the violet OLYMPUS NIGHT is retired): black #000, cards #121518, grey outlines #2f3235 / #3b3e41, glow #7a7d80, gold accents #af47f5,
    mint #77db89. Main figures white / silver; emerald only for real positive performance; muted red only for small negative markers. */
 body.ob2 {
   --bg: #000; --s1: #000000; --s2: #0D0816; --s3: #0D0816;

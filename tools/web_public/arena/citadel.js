@@ -16,8 +16,8 @@ export function createCitadel(scene, lite = false) {
   group.name = 'Arena Citadel';
   scene.add(group);
   const stone = new THREE.MeshStandardMaterial({ color: '#2d251c', roughness: 0.82, metalness: 0.14 });
-  const towerMat = new THREE.MeshStandardMaterial({ color: '#f3ece0', roughness: 0.48, metalness: 0.35, vertexColors: false });
-  const windowMat = new THREE.MeshBasicMaterial({ color: '#f3ece0', toneMapped: false });
+  const towerMat = new THREE.MeshStandardMaterial({ color: '#e0ebf3', roughness: 0.48, metalness: 0.35, vertexColors: false });
+  const windowMat = new THREE.MeshBasicMaterial({ color: '#e0ebf3', toneMapped: false });
   const edgeMat = new THREE.MeshBasicMaterial({ color: '#b0763c', toneMapped: false });
   const ground = new THREE.Mesh(new THREE.RingGeometry(27.7, 94, 96), stone);
   ground.rotation.x = -Math.PI / 2;
@@ -78,7 +78,7 @@ export function createCitadel(scene, lite = false) {
   // A complete 16-sided circuit and all radial links come first, so LITE still has continuous routes.
   const ROUTES = 112, LITE_ROUTES = 64;
   const routes = new THREE.InstancedMesh(topFace(),
-    new THREE.MeshBasicMaterial({ color: '#f3ece0', toneMapped: false }), ROUTES);
+    new THREE.MeshBasicMaterial({ color: '#e0ebf3', toneMapped: false }), ROUTES);
   const routeTint = new THREE.Color(), radii = [44, 58, 72], routeHeight = 0.16;
   let routeIndex = 0;
   function route(x0, z0, x1, z1, color) {
@@ -116,7 +116,7 @@ export function createCitadel(scene, lite = false) {
   // never live order routes or claims about trade data. One batched draw, no animation loop.
   const ARCS = 36, LITE_ARCS = 12;
   const arcs = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1),
-    new THREE.MeshBasicMaterial({ color: '#f3ece0', toneMapped: false }), ARCS);
+    new THREE.MeshBasicMaterial({ color: '#e0ebf3', toneMapped: false }), ARCS);
   const up = new THREE.Vector3(0, 0, 1), p0 = new THREE.Vector3(), p1 = new THREE.Vector3(), dir = new THREE.Vector3();
   for (let arc = 0; arc < 3; arc++) {
     const a = arc * TAU / 3, b = (arc + 1) * TAU / 3, radius = 78;

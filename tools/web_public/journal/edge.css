@@ -22,7 +22,7 @@
 .rows .meta { grid-column: 1 / -1; font-size: 12.5px; color: var(--oly-dim, #b9bcc0); overflow-wrap: anywhere; }
 .rows .badge { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; font: 700 11px/1.5 var(--oly-ui, sans-serif); border: 1px solid var(--oly-line, rgba(255,255,255,.14)); color: var(--oly-dim, #b9bcc0); }
 .rows .badge.both { color: #a9e8b4; border-color: rgba(119, 219, 137, .6); }
-.rows .badge.mixed { color: var(--warn); border-color: rgba(241, 193, 75, .5); }
+.rows .badge.mixed { color: var(--warn); border-color: rgba(241, 152, 75, .5); }
 .chart { width: 100%; height: auto; display: block; overflow: visible; }
 .sub3 { margin: 4px 0 0; font: 700 12px/1.3 var(--oly-ui, sans-serif); color: var(--j-acc); }
 .go.back { display: flex; align-items: center; justify-content: center; text-decoration: none; color: var(--oly-text, #e6e9ed); }

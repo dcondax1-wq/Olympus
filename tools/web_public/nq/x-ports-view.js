@@ -58,7 +58,7 @@
     if (p.state === 'live') {
       var fresh = p.age != null && CAD[p.id] ? Math.max(0, Math.min(1, 1 - p.age / (CAD[p.id] * 2.4))) : 0.7;
       f = { mode: 'pulse', color: '#77db89', css: 'live', speed: 0.3 + 0.7 * fresh, bright: 0.6 + 0.4 * fresh, n: fresh > 0.5 ? 3 : 2 };
-    } else if (p.state === 'late' || p.state === 'warn') f = { mode: 'pulse', color: '#f1c14b', css: 'late', speed: 0.14, bright: 0.5, n: 1 };
+    } else if (p.state === 'late' || p.state === 'warn') f = { mode: 'pulse', color: '#f1984b', css: 'late', speed: 0.14, bright: 0.5, n: 1 };
     else if (p.state === 'stale') f = { mode: 'flicker', color: '#ff4d6a', css: 'stale', speed: 0, bright: 0.45, n: 0 };
     else if (p.state === 'paused' || p.state === 'unknown') f = { mode: 'breath', color: '#8a8499', css: 'idle', speed: 0, bright: 0.3, n: 0 };
     return f;
@@ -82,7 +82,7 @@
     var defs = sv('defs');
     var g = sv('radialGradient', { id: 'xpCore', cx: '50%', cy: '50%', r: '50%' });
     g.appendChild(sv('stop', { offset: '0%', 'stop-color': '#f6f1ff', 'stop-opacity': '1' }));
-    g.appendChild(sv('stop', { offset: '30%', 'stop-color': '#f1c14b', 'stop-opacity': '.8' }));
+    g.appendChild(sv('stop', { offset: '30%', 'stop-color': '#4baff1', 'stop-opacity': '.8' }));
     g.appendChild(sv('stop', { offset: '60%', 'stop-color': '#9d59ee', 'stop-opacity': '.45' }));
     g.appendChild(sv('stop', { offset: '100%', 'stop-color': '#9d59ee', 'stop-opacity': '0' }));
     defs.appendChild(g);

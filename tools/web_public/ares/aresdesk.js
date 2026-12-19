@@ -97,8 +97,8 @@ export function drawShare(S) {
   x.strokeStyle = col; x.lineWidth = 6; x.strokeRect(36, 36, 1008, 1278);
   x.textAlign = 'center'; x.fillStyle = '#e0907a'; x.font = '700 40px Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif'; x.fillText('ARES · THE WAR ROOM', 540, 130);
   x.fillStyle = col; x.font = '800 260px Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif'; x.fillText(sp.word, 540, 480); x.shadowBlur = 0;
-  x.fillStyle = '#f3ece0'; x.font = '700 48px -apple-system,"SF Pro Text",system-ui,sans-serif'; x.fillText(sp.title.toUpperCase(), 540, 590);
-  x.font = '600 46px -apple-system,"SF Pro Text",system-ui,sans-serif'; x.fillStyle = '#f3ece0';
+  x.fillStyle = '#e0ebf3'; x.font = '700 48px -apple-system,"SF Pro Text",system-ui,sans-serif'; x.fillText(sp.title.toUpperCase(), 540, 590);
+  x.font = '600 46px -apple-system,"SF Pro Text",system-ui,sans-serif'; x.fillStyle = '#e0ebf3';
   sp.lines.slice(0, 6).forEach((t, i) => { const s = String(t); x.fillText(s.length > 56 ? s.slice(0, 55) + '…' : s, 540, 700 + i * 78); });
   x.fillStyle = '#afa79e'; x.font = '500 34px -apple-system,"SF Pro Text",system-ui,sans-serif'; x.fillText(sp.note, 540, 1260);
   return c;

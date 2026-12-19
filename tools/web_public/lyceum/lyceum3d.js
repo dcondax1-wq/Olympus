@@ -20,25 +20,25 @@ function build() {
     sunDir: [-0.55, 0.55, 0.62], shadowExt: 9, key: 2.6, sky: { sunX: 0.3, sunY: 0.75, templeX: 0.85, horizon: 0.66 }, fogNear: 20, fogFar: 46 });
   if (!H) throw new Error('no WebGL');
   const { kit, B } = H;
-  H.key.color.setHex(0xffd7a0);                                   // the warm (about 3000 K) key light
+  H.key.color.setHex(0xa0d9ff);                                   // the warm (about 3000 K) key light
   H.scene.fog = new THREE.Fog(H.scene.fog.color.getHex(), 20, 46);     // warm fog into the painted sky
   H.ground({ mat: 'paving', color: '#8f7d64', r: 30 });
   // the walk: a marble floor with a mosaic runner and key borders
-  B.box('marble:uv', 0, 0.06, -2.4, 6.6, 0.12, 15, 0, '#d9cfbd');
+  B.box('marble:uv', 0, 0.06, -2.4, 6.6, 0.12, 15, 0, '#bdced9');
   B.box('mosaic:uv', 0, 0.125, -2.4, 2.2, 0.01, 14.4, 0, '#8a6a52');
-  H.paint('meander', { bg: '#e2d4b6', fg: '#7a3a22' });
+  H.paint('meander', { bg: '#b6d0e2', fg: '#7a3a22' });
   for (const sx of [-1.18, 1.18]) { const g = new THREE.PlaneGeometry(0.2, 14.4).rotateX(-Math.PI / 2); const uv = g.getAttribute('uv'); for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getY(i) * 14.4 / (0.2 * 8), uv.getX(i)); B.add('paint:meander', g, mat4(sx, 0.132, -2.4, Math.PI / 2 * 0)); }
   // the far end: steps, the lectern with an open scroll, the wall
-  B.steps({ x: 0, z: -8.0, w: 3.0, d: 1.3, n: 3, h: 0.42, run: 0.26, mat: 'marble:uv', color: '#e2d9c8' });
-  B.lathe('marble:uv', [[0.32, 0], [0.32, 0.08], [0.2, 0.16], [0.16, 0.9], [0.24, 0.98], [0.34, 1.02], [0.0001, 1.02]], 0, 0.42, -8.0, 1, 20, '#ece4d6');
+  B.steps({ x: 0, z: -8.0, w: 3.0, d: 1.3, n: 3, h: 0.42, run: 0.26, mat: 'marble:uv', color: '#c8d8e2' });
+  B.lathe('marble:uv', [[0.32, 0], [0.32, 0.08], [0.2, 0.16], [0.16, 0.9], [0.24, 0.98], [0.34, 1.02], [0.0001, 1.02]], 0, 0.42, -8.0, 1, 20, '#d6e3ec');
   B.add('wood:uv', boxGeo(0.95, 0.06, 0.62), mat4(0, 1.5, -7.98, 0, 1, -0.28), '#6b4a2a');
-  B.add('cloth:uv', boxGeo(0.74, 0.012, 0.44), mat4(0, 1.54, -7.97, 0, 1, -0.28), '#efe3c4');
-  for (const sx of [-1, 1]) B.add('cloth:uv', new THREE.CylinderGeometry(0.045, 0.045, 0.5, 10), mat4(sx * 0.39, 1.56, -7.97, 0, 1, -0.28 + Math.PI / 2, 0), '#e6d6b0');
+  B.add('cloth:uv', boxGeo(0.74, 0.012, 0.44), mat4(0, 1.54, -7.97, 0, 1, -0.28), '#c4deef');
+  for (const sx of [-1, 1]) B.add('cloth:uv', new THREE.CylinderGeometry(0.045, 0.045, 0.5, 10), mat4(sx * 0.39, 1.56, -7.97, 0, 1, -0.28 + Math.PI / 2, 0), '#b0d0e6');
   const wz = -9.2;
-  B.box('ashlar:uv', 0, 0.25, wz, 7.4, 0.5, 0.4, 0, '#c4b398');
+  B.box('ashlar:uv', 0, 0.25, wz, 7.4, 0.5, 0.4, 0, '#98b2c4');
   B.box('plaster:uv', 0, 0.5 + 0.6, wz, 7.4, 1.2, 0.36, 0, '#7a3122');
-  B.box('plaster:uv', 0, 1.7 + 1.45, wz, 7.4, 2.9, 0.36, 0, '#d8c6a2');
-  B.box('ashlar:uv', 0, 4.75, wz, 7.6, 0.3, 0.5, 0, '#c4b398');
+  B.box('plaster:uv', 0, 1.7 + 1.45, wz, 7.4, 2.9, 0.36, 0, '#a2c2d8');
+  B.box('ashlar:uv', 0, 4.75, wz, 7.6, 0.3, 0.5, 0, '#98b2c4');
   { const g = new THREE.PlaneGeometry(7.4, 0.32); const uv = g.getAttribute('uv'); for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * 7.4 / (0.32 * 8)); B.add('paint:meander', g, mat4(0, 1.88, wz + 0.185)); }
   for (const sx of [-1, 1]) B.brazier({ x: sx * 1.55, z: -7.4, h: 1.0, r: 0.24 });
   // the eight column places: a bronze ring (always), the column (fluted marble shaft, capital), a gold laurel
@@ -48,11 +48,11 @@ function build() {
   const colG = mergeParts([[shaftGeo({ h: CH - 0.32, r: R0, flutes: 20, lite: geo, rows: 2 }), mat4(0, 0, 0)],
     [latheGeo([[R0 * 0.82, 0], [R0 * 0.86, 0.04], [R0 * 1.02, 0.1], [R0 * 1.24, 0.17], [R0 * 1.3, 0.2], [0.0001, 0.2]], geo ? 12 : 24), mat4(0, CH - 0.32, 0)],
     [boxGeo(R0 * 2.75, 0.12, R0 * 2.75), mat4(0, CH - 0.06, 0)]]);
-  const cols = new THREE.InstancedMesh(colG, kit.mat('marble', { color: '#eee7d9' }), 8);
+  const cols = new THREE.InstancedMesh(colG, kit.mat('marble', { color: '#d9e6ee' }), 8);
   const lg = mergeParts(laurelGeo(0.36, { leaves: 22, gap: 0.7 }).map((g) => [g, null]));
   const laurels = new THREE.InstancedMesh(lg, new THREE.MeshStandardMaterial({ color: 0x7f8a52, roughness: 0.6, metalness: 0.05 }), 8);      // olive laurels
   const beamG = boxGeo(0.62, 0.42, 1);
-  const beams = new THREE.InstancedMesh(beamG, kit.mat('marble', { color: '#e8e0d0' }), 2);
+  const beams = new THREE.InstancedMesh(beamG, kit.mat('marble', { color: '#d0dee8' }), 2);
   [cols, laurels, beams].forEach((m) => { m.frustumCulled = false; H.shade(m); H.root.add(m); });
   for (let n = 0; n < 8; n++) { const row = n >> 1, x = (n & 1 ? 1 : -1) * XS, z = Z0 - row * DZ; st.slots.push({ x, z, k: 1, on: false, wreath: false }); }
   st.cols = cols; st.laurelM = laurels; st.beamM = beams;

@@ -1,5 +1,5 @@
 /* Mission Control (2026-10-29): tools/web_public/mission.css = web_next/css/mission.css (byte-identical). Renderer: missioncore.js. */
-.mc-strip, .mc-page { --mc-ink: var(--ink, var(--oly-th-n38, #eef1f8)); --mc-mut: var(--muted, var(--oly-th-n27, #9aa3b8)); --mc-good: var(--good, var(--oly-th-g8, #2ee59d)); --mc-bad: var(--bad, var(--oly-th-r11, #ff5a7a)); --mc-warn: var(--warn, var(--oly-th-a10, #ffb547));
+.mc-strip, .mc-page { --mc-ink: var(--ink, var(--oly-th-n38, #eef1f8)); --mc-mut: var(--muted, var(--oly-th-n27, #9aa3b8)); --mc-good: var(--good, var(--oly-th-g8, #2ee59d)); --mc-bad: var(--bad, var(--oly-th-r11, #ff5a7a)); --mc-warn: var(--warn, var(--oly-th-a10, #ff9d47));
   --mc-glass: linear-gradient(180deg, rgba(var(--oly-th-n5-rgb, 16,22,44),.66), rgba(var(--oly-th-n2-rgb, 6,8,20),.58)); --mc-line: rgba(150,175,255,.16); color: var(--mc-ink); }
 .mc-eye { font: 700 11px/1 var(--sans, Inter, system-ui, sans-serif); letter-spacing: .14em; text-transform: uppercase; color: #9ec2ff; }
 .mc-muted { color: var(--mc-mut); margin: 4px 0; }
@@ -116,7 +116,7 @@
 .mc-tl-bands { position: relative; height: 34px; border-radius: 10px; background: rgba(var(--oly-th-n26-rgb, 148,163,184),.08); margin-bottom: 8px; overflow: hidden; }
 .mc-band { position: absolute; top: 0; bottom: 0; background: linear-gradient(180deg, rgba(120,150,255,.22), rgba(120,150,255,.06)); border-left: 1px solid rgba(160,190,255,.35); }
 .mc-band em { position: absolute; left: 5px; top: 4px; font-style: normal; color: #b9c8ec; font-weight: 650; white-space: nowrap; }
-.mc-band:nth-child(2) { background: linear-gradient(180deg, rgba(62,224,200,.2), rgba(62,224,200,.05)); } .mc-band:nth-child(3) { background: linear-gradient(180deg, rgba(var(--oly-th-a10-rgb, 255,181,71),.2), rgba(var(--oly-th-a10-rgb, 255,181,71),.05)); }
+.mc-band:nth-child(2) { background: linear-gradient(180deg, rgba(62,224,200,.2), rgba(62,224,200,.05)); } .mc-band:nth-child(3) { background: linear-gradient(180deg, rgba(var(--oly-th-a10-rgb, 71,181,255),.2), rgba(var(--oly-th-a10-rgb, 71,181,255),.05)); }
 .mc-news { position: absolute; bottom: 3px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: var(--mc-warn); box-shadow: 0 0 8px var(--mc-warn); }
 .mc-news.high { background: var(--mc-bad); box-shadow: 0 0 8px var(--mc-bad); }
 .mc-now { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: #fff; box-shadow: 0 0 10px #fff; }
@@ -136,7 +136,7 @@
 .mc-alerts li[hidden] { display: none; }
 /* health constellation */
 .mc-const { width: 100%; max-width: 420px; display: block; margin: 0 auto; overflow: visible; }
-.mc-const line { stroke: rgba(150,175,255,.28); stroke-width: .5; stroke-dasharray: 1.2 1.2; } .mc-const line.bad { stroke: rgba(var(--oly-th-r11-rgb, 255,90,122),.6); } .mc-const line.warn { stroke: rgba(var(--oly-th-a10-rgb, 255,181,71),.5); }
+.mc-const line { stroke: rgba(150,175,255,.28); stroke-width: .5; stroke-dasharray: 1.2 1.2; } .mc-const line.bad { stroke: rgba(var(--oly-th-r11-rgb, 255,90,122),.6); } .mc-const line.warn { stroke: rgba(var(--oly-th-a10-rgb, 255,157,71),.5); }
 .mc-star circle { fill: var(--oly-th-n26, #94a3b8); } .mc-star circle.h { fill: rgba(var(--oly-th-n26-rgb, 148,163,184),.16); }
 .mc-star.good circle { fill: var(--mc-good); } .mc-star.good circle.h { fill: color-mix(in srgb, var(--mc-good) 22%, transparent); }
 .mc-star.warn circle { fill: var(--mc-warn); } .mc-star.warn circle.h { fill: color-mix(in srgb, var(--mc-warn) 22%, transparent); }

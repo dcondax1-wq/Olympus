@@ -168,7 +168,7 @@ void main(){ vec3 d = normalize(vD); float h = d.y;
  float neb = vnoise(d.xy * 3. + d.z) * vnoise(d.zy * 5. - 1.3); c += vec3(.022, .008, .04) * neb * smoothstep(0., .5, h);   // a faint nebula
  vec3 q = d * 210.; vec3 id = floor(q); float s = h13(id);
  if (s > .985 && h > -.02) { vec3 f = fract(q) - .5; float r = length(f); float tw = .55 + .45 * sin(uT * (1. + s * 3.) + s * 60.);
-   float b = smoothstep(.5, 0., r) * (s - .985) / .015 * tw; c += mix(vec3(.75, .7, 1.), vec3(1., .88, .6), step(.996, s)) * b * 2.2 * smoothstep(-.02, .25, h); }
+   float b = smoothstep(.5, 0., r) * (s - .985) / .015 * tw; c += mix(vec3(.75, .7, 1.), vec3(0.60, 0.84, 1.00), step(.996, s)) * b * 2.2 * smoothstep(-.02, .25, h); }
  gl_FragColor = vec4(c, uA); }`;
 
 const FLOOR_VS = `varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`;
@@ -308,7 +308,7 @@ export async function create(canvas, cols, cfg) {
     moon.shadow.bias = -.0004; moon.shadow.normalBias = .02;
   }
   const rim = new THREE.DirectionalLight(0x9d59ee, 3.2); rim.position.set(3, 4.5, -6); scene.add(rim);
-  const warm = new THREE.DirectionalLight(0xf1c14b, .3); warm.position.set(5, 2, 4); scene.add(warm);
+  const warm = new THREE.DirectionalLight(0x4baff1, .3); warm.position.set(5, 2, 4); scene.add(warm);
   const pls = lowGeo ? [] : cols.map((c, i) => { const l = new THREE.PointLight(new THREE.Color(c.color), 0, 3.2, 1.6); l.position.set(X[i], TOPY + .2, COL_Z + 1.05); scene.add(l); return l; });
 
   // ---- materials: physical (hq) or Lambert (low: a cheap phone or a slow GPU; the same liquid light in the flutes) ----
@@ -349,7 +349,7 @@ ${cheap ? '' : `{ vec2 mu = vMapUv * vec2(60., 22.); float h0 = vnoise(mu), hx =
   totalEmissiveRadiance += core * sel; }`);
   };
   function buildMats(cheap) {
-    const GOLD = new THREE.Color('#f1c14b'), M = {};
+    const GOLD = new THREE.Color('#4baff1'), M = {};
     if (cheap) {
       M.marble = new THREE.MeshLambertMaterial({ map: marbleMap, color: 0xa29bb4, vertexColors: true });
       M.gold = new THREE.MeshLambertMaterial({ color: GOLD, emissive: GOLD, emissiveIntensity: .12, vertexColors: true });
@@ -407,7 +407,7 @@ ${cheap ? '' : `{ vec2 mu = vMapUv * vec2(60., 22.); float h0 = vnoise(mu), hx =
   const doorMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uT: U.uT },
     vertexShader: 'varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
     fragmentShader: `precision highp float; uniform float uT; varying vec2 vU; void main(){ vec2 d = abs(vU - .5) * 2.; float a = smoothstep(1., .2, d.x) * smoothstep(1., .5, d.y);
-      vec3 c = mix(vec3(.4, .2, .8), vec3(1., .7, .3), pow(1. - vU.y, 2.) * .7) * a * a * (.9 + .1 * sin(uT * .7)) * .16; gl_FragColor = vec4(c, 1.);
+      vec3 c = mix(vec3(.4, .2, .8), vec3(0.30, 0.72, 1.00), pow(1. - vU.y, 2.) * .7) * a * a * (.9 + .1 * sin(uT * .7)) * .16; gl_FragColor = vec4(c, 1.);
       #include <colorspace_fragment>
     }` });
   const door = new THREE.Mesh(new THREE.PlaneGeometry(.95, 1.9), doorMat); door.position.set(0, TOPY + .95, backZ + .085); temple.add(door);

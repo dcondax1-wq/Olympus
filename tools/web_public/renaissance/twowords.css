@@ -1,18 +1,18 @@
 /* Trading "Two bots, two words" (day-trading2w 2026-12-10, the owner's pick W06 "Pair"), drawn as "Summit" (the owner's pick 6 of the 8 NQ
    previews, 2026-12-13): the whole grayscale mountain behind the first screen, Zlarior above the peak, ATLAS at its foot, each bot's $ on a
-   glass card. Inter, one thin word per bot, gold #f1c14b accents only (the step of a bot that is doing something, the Trading tab), mint
+   glass card. Inter, one thin word per bot, gold #4baff1 accents only (the step of a bot that is doing something, the Trading tab), mint
    #77db89 for ATLAS's "to payout". Text #eef0f3, sentence #d3d6db, labels #a7acb3 on the dark glass, page #0f1012, lines #2a2d31, cards
    #1a1b1e under the glass. Phone first: both bots + the footer + "Show me everything" fit above the tab bar at 390 x 844; everything else sits
    below. Every slot has a fixed height, so nothing jumps when the numbers land. Layered on base.css (layout, tab bar, reduced motion).
    LIGHT (owner 2026-12-17, the light / dark switch in the top strip; theme.js sets <html data-theme>): the same Summit in daylight, at the
    end of this file: the peak in morning mist (assets/olympus-peak-*-light.jpg, made from the dark renders), ink words #121417, sentences
-   #2f343b, labels #545a62 on page #f4f5f7, hairlines #dde0e4, white glass cards, the gold as deep amber #8a5d00 and the mint as #12753c
+   #2f343b, labels #545a62 on page #f4f5f7, hairlines #dde0e4, white glass cards, the gold as deep amber #8a4000 and the mint as #12753c
    (both 4.5:1 on the light glass). The dark look above is unchanged. */
 html.tw { background: #0f1012; }
 html.tw body {
-  --bg: #0f1012; --text: #eef0f3; --muted: #8c9199; --accent: #f1c14b; --gold: #f1c14b; --mint: #77db89;
-  --tab-bg: rgba(15, 16, 18, .82); --tab-line: #2a2d31; --tab-on: #f1c14b; --tab-off: #a7acb3;
-  --thm-ink: #eef0f3; --thm-line: #6c7179; --thm-bg: rgba(15, 16, 18, .55); --thm-focus: #f1c14b;   /* the light / dark button (theme.js) */
+  --bg: #0f1012; --text: #eef0f3; --muted: #8c9199; --accent: #4baff1; --gold: #4baff1; --mint: #77db89;
+  --tab-bg: rgba(15, 16, 18, .82); --tab-line: #2a2d31; --tab-on: #4baff1; --tab-off: #a7acb3;
+  --thm-ink: #eef0f3; --thm-line: #6c7179; --thm-bg: rgba(15, 16, 18, .55); --thm-focus: #4baff1;   /* the light / dark button (theme.js) */
   --pad: 24px;
   background: #0f1012; color: #eef0f3;
 }
@@ -46,10 +46,10 @@ html.tw body {
 .tw-meta { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: #a7acb3; white-space: nowrap; }
 .tw-meta > span:first-child { overflow: hidden; text-overflow: ellipsis; }
 .tw-step { flex: none; }
-.tw-bot[data-step="2"] .tw-step, .tw-bot[data-step="3"] .tw-step, .tw-bot[data-step="4"] .tw-step { color: #f1c14b; }
+.tw-bot[data-step="2"] .tw-step, .tw-bot[data-step="3"] .tw-step, .tw-bot[data-step="4"] .tw-step { color: #4baff1; }
 .tw-word { margin: 4px 0 0 -4px; font-size: clamp(72px, 24.6vw, 96px); line-height: 1; height: 1em; font-weight: 200; letter-spacing: -.05em; color: #eef0f3; white-space: nowrap; text-shadow: 0 2px 24px rgba(0, 0, 0, .5); }
 .tw-low .tw-word { font-size: clamp(64px, 20.5vw, 80px); color: #d3d6db; }
-.tw-bot[data-step="4"] .tw-word { color: #f6f7f9; text-shadow: 0 0 28px rgba(241, 193, 75, .28), 0 2px 24px rgba(0, 0, 0, .5); }
+.tw-bot[data-step="4"] .tw-word { color: #f6f7f9; text-shadow: 0 0 28px rgba(75, 175, 241, .28), 0 2px 24px rgba(0, 0, 0, .5); }
 .tw-bot.is-loading .tw-word { opacity: .38; }
 .tw-line { margin: 8px 0 0; font-size: 16px; line-height: 24px; height: 48px; color: #d3d6db; text-shadow: 0 1px 10px rgba(0, 0, 0, .6); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .tw-low .tw-line { color: #c3c7cd; }
@@ -107,10 +107,10 @@ html.tw .tabbar a { font-size: 12px; }
 /* ------------------------------------------------------------------ LIGHT: the Summit in daylight (theme.js, <html data-theme="light">) */
 :root[data-theme="light"].tw { background: #f4f5f7; }
 :root[data-theme="light"].tw body {
-  --bg: #f4f5f7; --text: #121417; --muted: #545a62; --faint: #5c626b; --accent: #8a5d00; --gold: #8a5d00; --mint: #12753c;
+  --bg: #f4f5f7; --text: #121417; --muted: #545a62; --faint: #5c626b; --accent: #00538a; --gold: #00538a; --mint: #12753c;
   --line: #dde0e4; --line2: #c7ccd2;
-  --tab-bg: rgba(246, 247, 249, .88); --tab-line: #dcdfe3; --tab-on: #8a5d00; --tab-off: #545a62;
-  --thm-ink: #121417; --thm-line: #6b717a; --thm-bg: rgba(255, 255, 255, .7); --thm-focus: #8a5d00;
+  --tab-bg: rgba(246, 247, 249, .88); --tab-line: #dcdfe3; --tab-on: #00538a; --tab-off: #545a62;
+  --thm-ink: #121417; --thm-line: #6b717a; --thm-bg: rgba(255, 255, 255, .7); --thm-focus: #00538a;
   background: #f4f5f7; color: #121417;
 }
 /* the stage: the peak in morning mist (a light render of the same mountain), faded the same way into the page */
@@ -123,10 +123,10 @@ html.tw .tabbar a { font-size: 12px; }
 :root[data-theme="light"].tw .tw-hd { color: #545a62; }
 :root[data-theme="light"].tw .tw-meta { color: #3d434b; text-shadow: 0 0 10px rgba(244, 245, 247, .9); }   /* over the rock on a wide screen: still 4.5:1 */
 :root[data-theme="light"].tw .tw-bot[data-step="2"] .tw-step, :root[data-theme="light"].tw .tw-bot[data-step="3"] .tw-step,
-:root[data-theme="light"].tw .tw-bot[data-step="4"] .tw-step { color: #8a5d00; }
+:root[data-theme="light"].tw .tw-bot[data-step="4"] .tw-step { color: #00538a; }
 :root[data-theme="light"].tw .tw-word { color: #121417; text-shadow: 0 1px 20px rgba(244, 245, 247, .9); }
 :root[data-theme="light"].tw .tw-low .tw-word { color: #2f343b; }
-:root[data-theme="light"].tw .tw-bot[data-step="4"] .tw-word { color: #121417; text-shadow: 0 0 26px rgba(201, 146, 20, .3), 0 1px 20px rgba(244, 245, 247, .9); }
+:root[data-theme="light"].tw .tw-bot[data-step="4"] .tw-word { color: #121417; text-shadow: 0 0 26px rgba(20, 129, 201, .3), 0 1px 20px rgba(244, 245, 247, .9); }
 :root[data-theme="light"].tw .tw-line { color: #2f343b; text-shadow: 0 0 12px rgba(244, 245, 247, .95), 0 0 3px rgba(244, 245, 247, .9); }
 :root[data-theme="light"].tw .tw-low .tw-line { color: #3d434b; }
 :root[data-theme="light"].tw .tw-money { background: rgba(255, 255, 255, .74); border-color: #dde0e4; color: #121417; }

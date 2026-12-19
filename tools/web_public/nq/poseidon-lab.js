@@ -80,7 +80,7 @@
     if (hi === lo) { hi += 1; lo -= 1; }
     var Y = function (v) { return 4 + (hi - v) / (hi - lo) * (g.h - pad - 8); }, X = function (i) { return 2 + i * (g.w - 4) / Math.max(1, ser.length - 1); };
     if (opt && opt.zero) { c.strokeStyle = '#2a2d31'; c.beginPath(); c.moveTo(0, Y(0)); c.lineTo(g.w, Y(0)); c.stroke(); }
-    [[f, col]].concat(opt && opt.f2 ? [[opt.f2, '#f1c14b']] : []).forEach(function (pair) {
+    [[f, col]].concat(opt && opt.f2 ? [[opt.f2, '#4baff1']] : []).forEach(function (pair) {
       c.strokeStyle = pair[1]; c.lineWidth = 1.6; c.beginPath(); var started = false;
       ser.forEach(function (s, i) { var v = pair[0](s); if (v == null) return; if (!started) { c.moveTo(X(i), Y(v)); started = true; } else c.lineTo(X(i), Y(v)); });
       c.stroke();
@@ -93,11 +93,11 @@
     var pocI = -1; vap.rows.forEach(function (r, i) { if (r.px === vap.poc) pocI = i; });
     vap.rows.forEach(function (r, i) {
       var y = 2 + i * rh, tot = r.buy + r.sell + r.unk, bw = (g.w - lw - 4) * tot / vap.max, b = tot ? r.buy / tot * bw : 0, s = tot ? r.sell / tot * bw : 0;
-      c.fillStyle = r.px === vap.poc ? '#f1c14b' : '#77db89'; c.fillRect(lw, y, r.px === vap.poc ? bw : b, Math.max(1, rh - 1));
+      c.fillStyle = r.px === vap.poc ? '#4baff1' : '#77db89'; c.fillRect(lw, y, r.px === vap.poc ? bw : b, Math.max(1, rh - 1));
       if (r.px !== vap.poc) { c.fillStyle = '#ff5d73'; c.fillRect(lw + b, y, s, Math.max(1, rh - 1)); c.fillStyle = '#6b6080'; c.fillRect(lw + b + s, y, bw - b - s, Math.max(1, rh - 1)); }
       var every = Math.max(1, Math.ceil(11 / rh)), isLast = last != null && Math.abs(r.px - last) < 0.01;
-      if ((i % every === 0 && (pocI < 0 || Math.abs(i - pocI) >= every)) || i === pocI) label(c, pxT(r.px), lw - 4, y + Math.min(rh, 10), r.px === vap.poc ? '#f1c14b' : '#a99cc0', 'right');
-      if (isLast) { c.fillStyle = '#f1c14b'; c.beginPath(); c.moveTo(lw - 1, y + rh / 2); c.lineTo(lw - 6, y + rh / 2 - 3.5); c.lineTo(lw - 6, y + rh / 2 + 3.5); c.fill(); }   // the last price: a gold arrow
+      if ((i % every === 0 && (pocI < 0 || Math.abs(i - pocI) >= every)) || i === pocI) label(c, pxT(r.px), lw - 4, y + Math.min(rh, 10), r.px === vap.poc ? '#4baff1' : '#a99cc0', 'right');
+      if (isLast) { c.fillStyle = '#4baff1'; c.beginPath(); c.moveTo(lw - 1, y + rh / 2); c.lineTo(lw - 6, y + rh / 2 - 3.5); c.lineTo(lw - 6, y + rh / 2 + 3.5); c.fill(); }   // the last price: a gold arrow
     });
   }
   function heatChart(cv, h) {

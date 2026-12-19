@@ -239,7 +239,7 @@ def test_maths():
     check("b. the hall: 12 adopted statues, best $ a month first; the fallen: 10 rejected ideas, each with its reason; junk = none", o["hall"] == [12, True, True, 10, True, 0, 2], o["hall"])
     check("b. search: an exact id comes first, adopted before rejected, nothing for nonsense, the fixture finds its stop runs", o["search"][0] == "lit_live" and o["search"][1] == 8 and o["search"][2] == 0 and o["search"][3] == 3 and o["search"][4] == 0 and "demo_wide_stop" in o["search"][5], o["search"])
     check("b. deep links: #a=<runId>&b=<runId> both ways; unsafe ids are dropped", o["links"] == [{"a": "lit_live", "b": "atlas_base"}, {"a": "", "b": ""}, {"a": "", "b": ""}, {"a": "bot:lit", "b": "bot:atlas"}, {"a": "", "b": "ok"}, "#a=lit_live&b=atlas_base", "", "#b=x"], o["links"])
-    check("b. the crest colour is the family's: gold for LIT research, aegean for ATLAS, a stable warm pick for an unknown family, every real family has one", o["crest"][0] == "#c8a24a" and o["crest"][1] == "#4b7a99" and re.match(r"^#[0-9a-f]{6}$", o["crest"][2]) and o["crest"][3] and re.match(r"^#[0-9a-f]{6}$", o["crest"][4]) and o["crest"][5], o["crest"])
+    check("b. the crest colour is the family's: gold for LIT research, aegean for ATLAS, a stable warm pick for an unknown family, every real family has one", o["crest"][0] == "#4a96c8" and o["crest"][1] == "#4b7a99" and re.match(r"^#[0-9a-f]{6}$", o["crest"][2]) and o["crest"][3] and re.match(r"^#[0-9a-f]{6}$", o["crest"][4]) and o["crest"][5], o["crest"])
     check("b. the Jarvis card follows the contract and matches the committed jarvis.json; the demo card says so", not AK.jarvis_problems(o["card"]) and o["card"] == json.loads(AK.read(os.path.join(D, "jarvis.json"))) and o["cardFx"] == {"level": "off", "label": "Demo data"} and o["cardNone"] == ["0", "0", "n/a"], o["card"])
     check("b. a fighter's plate is money first: '2026: +$43,820, $4,467 a month, PF 4.19, n = 120'", o["plate"] == ["2026: +$43,820, $4,467 a month, PF 4.19, n = 120", "Empty", "live so far: +$913, PF 2.40, n = 6", "No result stored"], o["plate"])
     ps = o["person"]
@@ -290,7 +290,7 @@ def test_page():
             if d["mode"] == "3d":
                 st = p.evaluate("() => ({ s: window.COLOSSEUM.stage.stats(), q: window.COLOSSEUM.stage.quality(), size: [document.querySelector('#arena').clientWidth, document.querySelector('#arena').clientHeight], f: window.COLOSSEUM.stage.frames(), cols: window.COLOSSEUM.stage.colours() })")
                 check(f"c. 3D on phone-high: {st['s']['draws']} draw calls (<= 45) and {st['s']['tris']:,} triangles (<= 150,000) with {st['s']['crowd']} spectators on {st['s']['tiers']} tiers; the canvas has a real size; the champions wear their family colours (LIT gold, ATLAS aegean)",
-                      st["s"]["draws"] <= 45 and 20000 < st["s"]["tris"] <= 150000 and st["s"]["crowd"] > 300 and st["s"]["tiers"] == 7 and st["size"][0] > 300 and st["size"][1] > 200 and st["f"] > 0 and st["cols"] == ["#c8a24a", "#4b7a99"], st)
+                      st["s"]["draws"] <= 45 and 20000 < st["s"]["tris"] <= 150000 and st["s"]["crowd"] > 300 and st["s"]["tiers"] == 7 and st["size"][0] > 300 and st["size"][1] > 200 and st["f"] > 0 and st["cols"] == ["#4a96c8", "#4b7a99"], st)
             else:
                 check("c. 3D: no WebGL tier here, so the flat SVG arena is shown (the page still works)", p.evaluate("() => document.querySelectorAll('#flat .champ-a, #flat .champ-b').length === 2"))
             AK.shot(p, "colosseum-start")

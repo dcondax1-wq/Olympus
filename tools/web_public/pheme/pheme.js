@@ -57,9 +57,9 @@ function renderHistory() {
 function renderFlat() {
   const svg = $('flat'); clear(svg); const B = C.rackBars(S.v, S.kind), n = B.values.length, top = Math.max(1, ...B.values, B.typical), W = 320, H = 150;
   svg.appendChild(sv('rect', { x: 20, y: 160, width: 280, height: 10, rx: 3, fill: '#9c6b3c' }));
-  B.values.forEach((v, i) => { const hh = (v / top) * 110, x = 34 + i * ((W - 68) / Math.max(1, n)), w = 22; svg.appendChild(sv('rect', { x, y: 160 - hh, width: w, height: hh, rx: 3, fill: i === (n - 1 - S.row) ? '#c8a24a' : '#e8e1d2' })); svg.appendChild(sv('ellipse', { cx: x + w / 2, cy: 160 - hh, rx: 15, ry: 4, fill: '#d6c08a' })); });
-  const ly = 160 - (B.typical / top) * 110; svg.appendChild(sv('line', { x1: 20, y1: ly, x2: 300, y2: ly, stroke: '#c8a24a', 'stroke-width': 2, 'stroke-dasharray': '6 4' }));
-  svg.appendChild(sv('text', { x: 24, y: Math.max(12, ly - 5), 'font-size': 10, fill: '#cfc4b2' }, 'an ordinary day'));
+  B.values.forEach((v, i) => { const hh = (v / top) * 110, x = 34 + i * ((W - 68) / Math.max(1, n)), w = 22; svg.appendChild(sv('rect', { x, y: 160 - hh, width: w, height: hh, rx: 3, fill: i === (n - 1 - S.row) ? '#4a96c8' : '#d2dfe8' })); svg.appendChild(sv('ellipse', { cx: x + w / 2, cy: 160 - hh, rx: 15, ry: 4, fill: '#8ab8d6' })); });
+  const ly = 160 - (B.typical / top) * 110; svg.appendChild(sv('line', { x1: 20, y1: ly, x2: 300, y2: ly, stroke: '#4a96c8', 'stroke-width': 2, 'stroke-dasharray': '6 4' }));
+  svg.appendChild(sv('text', { x: 24, y: Math.max(12, ly - 5), 'font-size': 10, fill: '#b2c3cf' }, 'an ordinary day'));
 }
 async function startRack() {
   const q = new URLSearchParams(location.search).get('q'), canvas = $('stage');

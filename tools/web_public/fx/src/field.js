@@ -87,7 +87,7 @@ const SCENES = {
   results: { tint: '#2ee59d', k: 0.24, core: '#8dffd6', ring: '#2ee59d', grid: ['#2ee59d', '#5b3bd1'], hor: '#22d3ee', clouds: ['#065f46', '#2ee59d', '#2b6cff', '#3ee0c8', '#7c3aed'], rot: [0.64, 0, -0.08], pos: [1.6, 2.4, -13], spin: 0.95, bright: 1 },
   lab: { tint: '#8b5cf6', k: 0.32, core: '#d8ccff', ring: '#a78bfa', grid: ['#7c3aed', '#3b2a9a'], hor: '#8b5cf6', clouds: ['#4c1d95', '#6d28d9', '#2b6cff', '#22d3ee', '#a855f7'], rot: [1.12, 0, 0.3], pos: [0, 3.1, -15], spin: 0.7, bright: 1.02 },
   losses: { tint: '#ff2b55', k: 0.26, core: '#ff7a95', ring: '#ff4fd8', grid: ['#ff2b6b', '#5b1d6d'], hor: '#ff2b55', clouds: ['#7f1d1d', '#ff2bd6', '#4c1d95', '#f43f5e', '#a855f7'], rot: [0.72, 0, -0.26], pos: [-1.6, 2.2, -13], spin: 0.6, bright: 0.9 },
-  eval: { tint: '#ffd36b', k: 0.24, core: '#ffe9b0', ring: '#ffd36b', grid: ['#ffb347', '#5b3bd1'], hor: '#ffb347', clouds: ['#78350f', '#ff9b5c', '#7c3aed', '#2ee59d', '#a855f7'], rot: [0.48, 0, 0], pos: [0, 2.2, -12], spin: 0.9, bright: 1 },
+  eval: { tint: '#6bc4ff', k: 0.24, core: '#b0dfff', ring: '#6bc4ff', grid: ['#47b5ff', '#5b3bd1'], hor: '#47b5ff', clouds: ['#78350f', '#ff9b5c', '#7c3aed', '#2ee59d', '#a855f7'], rot: [0.48, 0, 0], pos: [0, 2.2, -12], spin: 0.9, bright: 1 },
   engine: { tint: '#3ee0c8', k: 0.26, core: '#b5fbff', ring: '#3ee0c8', grid: ['#3ee0c8', '#3b5bdb'], hor: '#22d3ee', clouds: ['#134e4a', '#3ee0c8', '#2b6cff', '#22d3ee', '#7c3aed'], rot: [0.8, 0, 0.18], pos: [2, 2.6, -13.5], spin: 1.3, bright: 1 },
   settings: { tint: '#8b8bb8', k: 0.3, core: '#c9c4ee', ring: '#8f86ff', grid: ['#5b3bd1', '#2a2350'], hor: '#7c3aed', clouds: ['#312e81', '#6d28d9', '#1e3a8a', '#334155', '#6d28d9'], rot: [0.52, 0, 0.1], pos: [0, 2.4, -13], spin: 0.5, bright: 0.78 },
 };

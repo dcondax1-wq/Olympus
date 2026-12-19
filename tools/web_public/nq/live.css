@@ -1,7 +1,7 @@
 /* NQ Live (day-livedash 2026-11-26): OLYMPUS NIGHT (owner 2026-11-20): black, cards #121519, violet outlines + glow, bright gold accents, mint. */
 :root {
   --bg: #0f1012; --card: #1a1b1e; --card2: #1a1b1e; --line: #2a2d31; --line2: #34373c; --glow: #7a7d81;
-  --gold: #f1c14b; --mint: #77db89; --red: #ff5d6c; --ink: #eef1f5; --dim: #9fa2a6; --faint: #787c80;
+  --gold: #4baff1; --mint: #77db89; --red: #ff5d6c; --ink: #eef1f5; --dim: #9fa2a6; --faint: #787c80;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -24,7 +24,7 @@ main[data-live="1"] .lv-dot { background: var(--mint); box-shadow: none; animati
   border: 1px solid var(--line2); background: var(--card); white-space: nowrap; color: var(--ink); }
 .lv-pc::before, .lv-chip::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--faint); flex: none; }
 [data-level="ok"].lv-pc::before, [data-level="ok"].lv-chip::before { background: var(--mint); box-shadow: none; }
-[data-level="warn"].lv-pc, [data-level="warn"].lv-chip { color: var(--gold); border-color: rgba(241, 193, 75, .45); }
+[data-level="warn"].lv-pc, [data-level="warn"].lv-chip { color: var(--gold); border-color: rgba(241, 152, 75, .45); }
 [data-level="warn"].lv-pc::before, [data-level="warn"].lv-chip::before { background: var(--gold); }
 [data-level="bad"].lv-pc, [data-level="bad"].lv-chip { color: var(--red); border-color: rgba(255, 93, 108, .5); }
 [data-level="bad"].lv-pc::before, [data-level="bad"].lv-chip::before { background: var(--red); }
@@ -39,21 +39,21 @@ main[data-live="1"] .lv-dot { background: var(--mint); box-shadow: none; animati
 
 .lv-health { padding: 10px 14px; margin-bottom: 12px; }
 .lv-health[data-level="bad"] { border-color: var(--red); box-shadow: none; }
-.lv-health[data-level="warn"] { border-color: rgba(241, 193, 75, .35); }
+.lv-health[data-level="warn"] { border-color: rgba(241, 152, 75, .35); }
 .lv-ht { margin: 0 0 6px; font-weight: 800; font-size: 15px; }
 .lv-hbots, .lv-hlines { list-style: none; margin: 0; padding: 0; }
 .lv-hbots { display: flex; flex-wrap: wrap; gap: 6px; }
 .lv-hbots li { font-size: 12.5px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--line2); color: var(--dim); }
-.lv-hbots li.armed { color: var(--mint); border-color: rgba(119, 219, 137, .5); } .lv-hbots li.on { color: var(--gold); border-color: rgba(241, 193, 75, .5); }
+.lv-hbots li.armed { color: var(--mint); border-color: rgba(119, 219, 137, .5); } .lv-hbots li.on { color: var(--gold); border-color: rgba(75, 175, 241, .5); }
 .lv-hbots li.off { color: var(--red); border-color: rgba(255, 93, 108, .45); }
-.lv-hlines li { margin-top: 6px; font-size: 13px; color: #f6e7bd; } .lv-hlines li.bad { color: #ffd0d5; }
+.lv-hlines li { margin-top: 6px; font-size: 13px; color: #bddff6; } .lv-hlines li.bad { color: #ffd0d5; }
 .lv-hlines li::before { content: "● "; color: var(--gold); } .lv-hlines li.bad::before { color: var(--red); }
 
 /* the open trade: pulses while in a trade */
-.lv-trade { padding: 14px; margin: 12px 0; border: 2px solid var(--gold); background: radial-gradient(130% 90% at 100% 0, rgba(241, 193, 75, .14), transparent 60%), linear-gradient(170deg, #1c1f23, var(--card) 60%);
+.lv-trade { padding: 14px; margin: 12px 0; border: 2px solid var(--gold); background: radial-gradient(130% 90% at 100% 0, rgba(75, 175, 241, .14), transparent 60%), linear-gradient(170deg, #1c1f23, var(--card) 60%);
   animation: tradeGlow 2.2s ease-in-out infinite; }
 .lv-trade[data-sign="up"] { border-color: var(--mint); } .lv-trade[data-sign="down"] { border-color: var(--red); }
-@keyframes tradeGlow { 0%, 100% { box-shadow: 0 0 0 1px rgba(241, 193, 75, .25); } 50% { box-shadow: 0 0 0 1px rgba(241, 193, 75, .45); } }
+@keyframes tradeGlow { 0%, 100% { box-shadow: 0 0 0 1px rgba(75, 175, 241, .25); } 50% { box-shadow: 0 0 0 1px rgba(75, 175, 241, .45); } }
 .lv-trade h2 { color: #eef0f3; display: flex; align-items: center; gap: 8px; }
 .lv-live { width: 10px; height: 10px; border-radius: 50%; background: var(--red); box-shadow: none; animation: pulse 1.2s ease-in-out infinite; }
 .lv-tmain { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; }
@@ -166,7 +166,7 @@ main[data-live="1"] .lv-dot { background: var(--mint); box-shadow: none; animati
 .lv-jm { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 4px; font-size: 12px; color: var(--dim); font-variant-numeric: tabular-nums; }
 .lv-jm .r.ok { color: var(--mint); } .lv-jm .r.bad { color: var(--red); } .lv-jm .why { color: var(--ink); }
 .lv-jm .q { padding: 0 6px; border-radius: 6px; border: 1px solid var(--line2); }
-.lv-jm .q.clean { color: var(--mint); border-color: rgba(119, 219, 137, .45); } .lv-jm .q.ok { color: var(--gold); border-color: rgba(241, 193, 75, .45); }
+.lv-jm .q.clean { color: var(--mint); border-color: rgba(119, 219, 137, .45); } .lv-jm .q.ok { color: var(--gold); border-color: rgba(75, 175, 241, .45); }
 .lv-jm .q.poor { color: var(--red); border-color: rgba(255, 93, 108, .5); }
 
 /* a new fill since the last look: one bright violet-gold pulse, then calm */

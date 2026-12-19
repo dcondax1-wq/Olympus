@@ -16,8 +16,8 @@ export function createSun(canvas, opts) {
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(32, 1.3, 0.1, 80);
     scene.background = new THREE.Color('#3a2a1c');
-    rc = createRenderer({ canvas, scene, camera, maxDpr: 2, tint: '#c8a24a', env: 'night',
-      theme: { sky: '#5a3c22', fog: '#3a2a1c', emissive: '#c8a24a', bloom: '#e0b060', accent: '#c8a24a' }, bloom: { strength: 0.2, radius: 0.5, threshold: 1.0 } });
+    rc = createRenderer({ canvas, scene, camera, maxDpr: 2, tint: '#4a96c8', env: 'night',
+      theme: { sky: '#5a3c22', fog: '#3a2a1c', emissive: '#4a96c8', bloom: '#60ade0', accent: '#4a96c8' }, bloom: { strength: 0.2, radius: 0.5, threshold: 1.0 } });
     const q = rc.quality();
     if (q === 'low' || q === 'off') { rc.dispose(); return { ok: false, mode: 'lite', reason: 'quality ' + q }; }
     return build(rc, scene, camera, canvas, o);
@@ -30,12 +30,12 @@ export function createSun(canvas, opts) {
 /** the sun's face: a sunburst engraved in gold (radial gradient, sixteen long and short engraved rays, a ring) */
 function paintSun(g, w, h) {
   const c = w / 2, gr = g.createRadialGradient(c * 0.85, c * 0.8, 0, c, c, c);
-  gr.addColorStop(0, '#fff2c0'); gr.addColorStop(0.45, '#f0c460'); gr.addColorStop(1, '#b07a26'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  gr.addColorStop(0, '#c0e6ff'); gr.addColorStop(0.45, '#60b6f0'); gr.addColorStop(1, '#2679b0'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
   g.save(); g.translate(c, c);
-  for (let i = 0; i < 32; i++) { const long = i % 2 === 0; g.rotate(Math.PI / 16); g.fillStyle = long ? 'rgba(120,70,10,0.35)' : 'rgba(255,240,200,0.35)'; g.beginPath(); g.moveTo(-c * 0.03, c * 0.3); g.lineTo(0, c * (long ? 0.92 : 0.78)); g.lineTo(c * 0.03, c * 0.3); g.fill(); }
+  for (let i = 0; i < 32; i++) { const long = i % 2 === 0; g.rotate(Math.PI / 16); g.fillStyle = long ? 'rgba(120,70,10,0.35)' : 'rgba(200,233,255,0.35)'; g.beginPath(); g.moveTo(-c * 0.03, c * 0.3); g.lineTo(0, c * (long ? 0.92 : 0.78)); g.lineTo(c * 0.03, c * 0.3); g.fill(); }
   g.restore();
   g.strokeStyle = 'rgba(110,64,10,0.55)'; g.lineWidth = w * 0.012; for (const r of [0.28, 0.94]) { g.beginPath(); g.arc(c, c, c * r, 0, Math.PI * 2); g.stroke(); }
-  const core = g.createRadialGradient(c * 0.92, c * 0.9, 0, c, c, c * 0.27); core.addColorStop(0, '#fffbe6'); core.addColorStop(1, '#e8b850'); g.fillStyle = core; g.beginPath(); g.arc(c, c, c * 0.26, 0, Math.PI * 2); g.fill();
+  const core = g.createRadialGradient(c * 0.92, c * 0.9, 0, c, c, c * 0.27); core.addColorStop(0, '#fffbe6'); core.addColorStop(1, '#50abe8'); g.fillStyle = core; g.beginPath(); g.arc(c, c, c * 0.26, 0, Math.PI * 2); g.fill();
 }
 
 function build(rc, scene, camera, canvas, o) {
@@ -43,16 +43,16 @@ function build(rc, scene, camera, canvas, o) {
   const D = dress({ rc, scene, camera, palette: 'dusk', hdri: 'dusk', envI: 0.85, sunDir: [0.0, 0.35, -1.0], key: 1.6, rim: 0.5, hemi: 0.6, shadowExt: 6, metalEnv: 1.8, sky: { sunX: 0.5, sunY: 0.95, temple: false, horizon: 0.74 }, fogNear: 16, fogFar: 40 });
   const { kit, B } = D;
   // a warm front light so the colonnade reads (the key sits behind with the sun)
-  const front = new THREE.DirectionalLight(0xffd9a0, 1.2); front.position.set(3, 4, 8); scene.add(front);
+  const front = new THREE.DirectionalLight(0xa0d9ff, 1.2); front.position.set(3, 4, 8); scene.add(front);
   D.ground({ mat: 'paving', color: '#7d6a54', r: 30 });
-  B.steps({ x: 0, z: 0.4, w: 10.8, d: 2.0, n: 3, h: 0.45, run: 0.3, mat: 'marble:uv', color: '#d8cebd' });
+  B.steps({ x: 0, z: 0.4, w: 10.8, d: 2.0, n: 3, h: 0.45, run: 0.3, mat: 'marble:uv', color: '#bdcdd8' });
   const top = 0.45;
-  [-4.4, -2.2, 0, 2.2, 4.4].forEach((x) => B.column({ x, y: top, z: 0.4, h: 2.55, r: 0.27, flutes: 20, color: '#ece4d5' }));
-  B.entablature({ x: 0, y: top + 2.55, z: 0.4, w: 10.0, d: 1.0, ah: 0.26, fh: 0.28, ch: 0.12, bay: 1.1, color: '#e8e0d0', metope: '#b5563c', triglyph: '#3d4152' });
+  [-4.4, -2.2, 0, 2.2, 4.4].forEach((x) => B.column({ x, y: top, z: 0.4, h: 2.55, r: 0.27, flutes: 20, color: '#d5e3ec' }));
+  B.entablature({ x: 0, y: top + 2.55, z: 0.4, w: 10.0, d: 1.0, ah: 0.26, fh: 0.28, ch: 0.12, bay: 1.1, color: '#d0dee8', metope: '#b5563c', triglyph: '#3d4152' });
   D.build(scene);
   // the sun: an engraved gold disc with a thick gold rim, behind the columns
   const sun = new THREE.Group(); sun.position.z = -1.6; scene.add(sun);
-  const face = kit.painted('paint:sunface', 512, 512, paintSun, { rough: 0.3 }); face.metalness = 0.9; face.envMapIntensity = 1.6; face.emissive = new THREE.Color('#5a3a08'); face.emissiveIntensity = 0.5; face.emissiveMap = face.map;
+  const face = kit.painted('paint:sunface', 512, 512, paintSun, { rough: 0.3 }); face.metalness = 0.9; face.envMapIntensity = 1.6; face.emissive = new THREE.Color('#08395a'); face.emissiveIntensity = 0.5; face.emissiveMap = face.map;
   const disc = new THREE.Mesh(new THREE.CircleGeometry(1.05, 64), face); disc.position.z = 0.075; sun.add(disc);
   const back = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.05, 0.14, 64).rotateX(Math.PI / 2), kit.mat('gold')); sun.add(back);
   const rimM = new THREE.Mesh(new THREE.TorusGeometry(1.08, 0.08, 12, 72), kit.mat('gold')); rimM.position.z = 0.05; sun.add(rimM);

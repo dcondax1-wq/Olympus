@@ -26,7 +26,7 @@ function cssVar(name, fallback) {
   const v = getComputedStyle(root).getPropertyValue(name).trim();
   return /^#[0-9a-f]{3,8}$/i.test(v) ? v : fallback;
 }
-const colours = () => ({ c: cssVar('--c', '#c8a24a'), c2: cssVar('--c2', '#9c6b3c'), c3: cssVar('--c3', '#e0b060') });
+const colours = () => ({ c: cssVar('--c', '#4a96c8'), c2: cssVar('--c2', '#9c6b3c'), c3: cssVar('--c3', '#60ade0') });
 const level = () => (['ultra', 'high', 'low', 'off'].indexOf(root.dataset.fx) >= 0 ? root.dataset.fx : 'high');
 // the home screen is up and the backdrop layer is shown (the shell hides .bgfx outside Jarvis mode); light mode (html[data-scheme="light"], the
 // light / dark switch, owner 2026-12-17) shows a daylight page instead of the night sky: no frame then, and the composer's buffers are let go
@@ -102,7 +102,7 @@ async function mount() {
 
   // sky: nebula + stars (both added light, no fog)
   const nebula = M.nebula({ colors: [K.c, K.c2, K.c3, '#4b3a52'], count: 10, radius: 70, size: 85, opacity: 0.10 }); nebula.position.y = 12; scene.add(nebula);
-  const stars = M.starfield({ count: level() === 'ultra' ? 900 : level() === 'high' ? 600 : 300, radius: 160, size: 2.0, color: '#f0dcae' }); scene.add(stars);
+  const stars = M.starfield({ count: level() === 'ultra' ? 900 : level() === 'high' ? 600 : 300, radius: 160, size: 2.0, color: '#aed6f0' }); scene.add(stars);
 
   // the floor: polished obsidian (env reflections), a neon grid fading into the fog, a pool of light under the core
   const floor = new T.Mesh(new T.PlaneGeometry(400, 400), M.metal({ kind: 'gunmetal', color: '#1a1511', roughness: 0.34, clearcoat: 1, envMapIntensity: 0.45 }));
@@ -134,7 +134,7 @@ async function mount() {
 
   // the temple of OLYMPUS on the horizon: an arc of polished marble columns with gold capitals, fading into the fog
   const N = 14, colGeo = new T.CylinderGeometry(0.55, 0.62, 10, 20, 1), capGeo = new T.BoxGeometry(1.5, 0.35, 1.5);
-  const columns = new T.InstancedMesh(colGeo, M.marble({ color: '#efe6d4', vein: '#8a7a60', gold: true, scale: 0.6 }), N);
+  const columns = new T.InstancedMesh(colGeo, M.marble({ color: '#d4e4ef', vein: '#8a7a60', gold: true, scale: 0.6 }), N);
   const capitals = new T.InstancedMesh(capGeo, M.metal({ kind: 'gold', roughness: 0.25 }), N * 2);
   const at = new T.Object3D();
   for (let i = 0; i < N; i++) {
@@ -144,10 +144,10 @@ async function mount() {
     at.position.set(x, -2.4, z); at.updateMatrix(); capitals.setMatrixAt(i * 2 + 1, at.matrix);
   }
   scene.add(columns, capitals);
-  const moon = new T.DirectionalLight(0xffd9a0, 2.0); moon.position.set(4, 12, 10); scene.add(moon);   // the temple's key light: warm sun, about 3000 K
+  const moon = new T.DirectionalLight(0xa0d9ff, 2.0); moon.position.set(4, 12, 10); scene.add(moon);   // the temple's key light: warm sun, about 3000 K
 
   // drifting glass shards (env reflections + iridescence: the light catches them as they turn)
-  const shardMat = M.glass({ color: '#f0e4c8', rim: K.c3, opacity: 0.22 }), chromeMat = M.metal({ kind: 'chrome' });
+  const shardMat = M.glass({ color: '#c8e0f0', rim: K.c3, opacity: 0.22 }), chromeMat = M.metal({ kind: 'chrome' });
   const shards = [];
   for (let i = 0; i < 0; i++) {       // AGORA: no drifting glass shards
     const m = new T.Mesh(new T.OctahedronGeometry(0.22 + (i % 3) * 0.12, 0), i % 3 ? shardMat : chromeMat);

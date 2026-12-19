@@ -46,17 +46,17 @@ export function createForge(canvas, { O = null } = {}) {
   scene.fog = new THREE.FogExp2(0x2a1d14, 0.04);
   const camera = new THREE.PerspectiveCamera(46, 1, 0.1, 100);
   let fxList = [], lastT = 0, lite = false, dirty = true, qcb = null, drawn = 0, frames = 0, stopped = false, raf = 0, strikes = 0;
-  const rc = createRenderer({ canvas, scene, camera, env: 'night', tint: '#c8a24a', theme: { sky: '#4a3626', fog: '#2a1d14', emissive: '#c8a24a', bloom: '#e0b060', accent: '#c8a24a' }, exposure: 1.0, maxDpr: 1.75, bloom: { strength: 0.22, radius: 0.5, threshold: 0.95 },
+  const rc = createRenderer({ canvas, scene, camera, env: 'night', tint: '#4a96c8', theme: { sky: '#4a3626', fog: '#2a1d14', emissive: '#4a96c8', bloom: '#60ade0', accent: '#4a96c8' }, exposure: 1.0, maxDpr: 1.75, bloom: { strength: 0.22, radius: 0.5, threshold: 0.95 },
     onQuality: (l) => { lite = l === 'low' || l === 'off'; setCounts(); FX.setQuality(fxList, l); dirty = true; if (qcb) qcb(l); } });
   lite = rc.quality() === 'low' || rc.quality() === 'off';
   const glow = glowTexture();
 
   // ---- light
-  scene.add(new THREE.HemisphereLight('#d9b98a', '#2a1a10', 0.7));
+  scene.add(new THREE.HemisphereLight('#8ab9d9', '#2a1a10', 0.7));
   const key = new THREE.DirectionalLight('#ffd9a8', 1.15); key.position.set(3, 6, 5); scene.add(key);
-  const rim = new THREE.DirectionalLight('#e8c58f', 0.5); rim.position.set(-4, 3, -5); scene.add(rim);
+  const rim = new THREE.DirectionalLight('#8fc4e8', 0.5); rim.position.set(-4, 3, -5); scene.add(rim);
   const fire = new THREE.PointLight('#ff7a30', 26, 14, 1.5); fire.position.set(-3.2, 1.6, -1.6); scene.add(fire);
-  const ingotLight = new THREE.PointLight('#ffb547', 6, 6, 1.6);   ingotLight.position.set(0, 2.3, 0.4); scene.add(ingotLight);
+  const ingotLight = new THREE.PointLight('#47b5ff', 6, 6, 1.6);   ingotLight.position.set(0, 2.3, 0.4); scene.add(ingotLight);
   const bounce = new THREE.PointLight('#ff9a5a', 10, 9, 1.8); bounce.position.set(0, 0.35, 1.6); scene.add(bounce);          // the glow of the ingot thrown back on the floor
 
   // ---- floor: a round stone dais
@@ -67,7 +67,7 @@ export function createForge(canvas, { O = null } = {}) {
   const floorFx = FX.polishedFloor({ size: 80, color: '#2a2018', y: -0.32, roughness: 0.3, metalness: 0.4, env: 0.5 }); scene.add(floorFx.object);
   const shaftFx = FX.shafts({ count: 4, from: [-2, 11, -3], to: [0.5, 0, 0.5], width: 5, spread: [6, 0, 4], color: "#ffc58a", strength: 0.075, seed: 8 }); scene.add(shaftFx.object);
   const dustFx = FX.dust({ count: 200, box: [16, 7, 14], color: '#ffd9b0', size: 4, strength: 0.8, seed: 12 }); dustFx.object.position.set(0, -0.2, -1); scene.add(dustFx.object);
-  const emberFx = FX.embers({ count: 150, origin: [-3.4, 0.9, -1.6], spread: [1.5, 0, 1.0], rise: 5.2, colors: ['#fff0b0', '#ff9a3a', '#c2300f'], size: 6.5, wind: 0.5, seed: 31 }); scene.add(emberFx.object);
+  const emberFx = FX.embers({ count: 150, origin: [-3.4, 0.9, -1.6], spread: [1.5, 0, 1.0], rise: 5.2, colors: ['#b0dfff', '#ff9a3a', '#c2300f'], size: 6.5, wind: 0.5, seed: 31 }); scene.add(emberFx.object);
   const aoAnvil = FX.contactAO({ radius: 1.9, strength: 0.85, depth: 1.3 }), aoFurn = FX.contactAO({ radius: 1.9, strength: 0.8, depth: 1.4 }), aoBarrel = FX.contactAO({ radius: 0.95, strength: 0.75 });
   aoAnvil.object.position.set(0, 0.01, 0); aoFurn.object.position.set(-3.4, 0.01, -2.2); aoFurn.object.rotation.z = 0.5; aoBarrel.object.position.set(3.3, 0.01, -1.4);
   scene.add(aoAnvil.object, aoFurn.object, aoBarrel.object);
@@ -80,12 +80,12 @@ export function createForge(canvas, { O = null } = {}) {
   part(anvilGeometry(), M.metal({ kind: 'gunmetal', color: '#6b5a48', roughness: 0.36 }), -0.3, 0, 0);      // forged steel: the night environment's light strips run along its face and horn
 
   // ---- the ingot (this setting) and its ghost (live)
-  const iMat = new THREE.MeshStandardMaterial({ color: '#ffb547', emissive: new THREE.Color('#ffb547'), emissiveIntensity: 1.0, roughness: 0.4, metalness: 0.2 });
+  const iMat = new THREE.MeshStandardMaterial({ color: '#47b5ff', emissive: new THREE.Color('#47b5ff'), emissiveIntensity: 1.0, roughness: 0.4, metalness: 0.2 });
   const ingot = new THREE.Mesh(bevelBox(1.0, 0.3, 0.5, 0.035, 0.16), iMat);
   const ingotG = new THREE.Group(); ingotG.position.set(0, 1.64, 0); ingotG.add(ingot); ingot.position.y = 0.15 - 0.15; scene.add(ingotG);
-  const ghost = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1.0, 0.3, 0.5)), new THREE.LineBasicMaterial({ color: hdr('#e8d9b8', 1.1), transparent: true, opacity: 0.55 }));
+  const ghost = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1.0, 0.3, 0.5)), new THREE.LineBasicMaterial({ color: hdr('#b8d5e8', 1.1), transparent: true, opacity: 0.55 }));
   ghost.position.set(0, 1.64, 0); scene.add(ghost);
-  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, color: hdr('#ffb547', 1.2), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, color: hdr('#47b5ff', 1.2), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
   halo.scale.set(3.2, 2.0, 1); halo.position.set(0, 1.8, 0); scene.add(halo);
 
   // ---- the hammer (pivot at the right of the anvil)
@@ -122,7 +122,7 @@ export function createForge(canvas, { O = null } = {}) {
     const pts = new THREE.Points(g, new THREE.PointsMaterial({ map: glow, color: hdr(color, 1.8), size, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0, sizeAttenuation: true }));
     pts.frustumCulled = false; scene.add(pts); return { pts, pos, vel, n };
   };
-  const sparks = mkPoints(SPARKS, 0.16, '#ffd27a'), embers = mkPoints(EMBERS, 0.1, '#ff8a3a');
+  const sparks = mkPoints(SPARKS, 0.16, '#7acaff'), embers = mkPoints(EMBERS, 0.1, '#ff8a3a');
   sparks.t = -1; sparks.show = SPARKS; embers.show = EMBERS;
   const resetEmber = (i, spread) => {
     embers.pos[i * 3] = -3.4 + (Math.random() - 0.5) * 1.6; embers.pos[i * 3 + 1] = spread ? Math.random() * 4 : 0.8 + Math.random() * 0.6; embers.pos[i * 3 + 2] = -2.2 + (Math.random() - 0.5) * 1.2;
@@ -134,7 +134,7 @@ export function createForge(canvas, { O = null } = {}) {
   setCounts(); FX.setQuality(fxList, rc.quality());
 
   // ---- state
-  const st = { color: new THREE.Color('#ffb547'), target: new THREE.Color('#ffb547'), scale: 1, tScale: 1, kind: 'live', strikeT: -1, flash: 0, hitDone: false };
+  const st = { color: new THREE.Color('#47b5ff'), target: new THREE.Color('#47b5ff'), scale: 1, tScale: 1, kind: 'live', strikeT: -1, flash: 0, hitDone: false };
   function setState({ color, scale, kind }) {
     if (color) st.target.set(color);
     if (typeof scale === 'number' && isFinite(scale)) st.tScale = Math.max(0.5, Math.min(1.55, scale));

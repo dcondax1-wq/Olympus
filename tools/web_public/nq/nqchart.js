@@ -27,7 +27,7 @@ function tokens() {
 }
 function tokensRead() {
   return { text: '#eef1f5', soft: '#c6c9cd', muted: '#929599', line: 'rgba(122, 125, 129, 0.32)', up: '#77db89', down: '#ff5d73', good: '#77db89', bad: '#ff5d73',
-    gold: '#f1c14b', lav: '#cfd2d6', aegean: '#cfd2d6', mauve: '#9da0a4', violet: '#7a7d81', rose: '#f472b6', amber: '#fbbf24', sky: '#a5b4fc', sand: '#f472b6',
+    gold: '#f1984b', lav: '#cfd2d6', aegean: '#cfd2d6', mauve: '#9da0a4', violet: '#7a7d81', rose: '#f472b6', amber: '#fb8824', sky: '#a5b4fc', sand: '#f472b6',
     font: getComputedStyle(document.body).fontFamily || 'system-ui, sans-serif' };
 }
 const col = (T, k) => T[k] || T.gold;
@@ -131,8 +131,8 @@ function makeChart(LC, T) {
   });
   const marks = LC.createSeriesMarkers(series, []);
   const glow = null, trail = null;
-  const tag = chart.addSeries(LC.LineSeries, { color: '#f1c14b', lineVisible: false, pointMarkersVisible: false, crosshairMarkerVisible: false, lastValueVisible: true,
-    priceLineVisible: true, priceLineColor: 'rgba(241,193,75,0.55)', priceLineStyle: LC.LineStyle.Dotted, priceLineWidth: 1, autoscaleInfoProvider: () => null,
+  const tag = chart.addSeries(LC.LineSeries, { color: '#4baff1', lineVisible: false, pointMarkersVisible: false, crosshairMarkerVisible: false, lastValueVisible: true,
+    priceLineVisible: true, priceLineColor: 'rgba(75,175,241,0.55)', priceLineStyle: LC.LineStyle.Dotted, priceLineWidth: 1, autoscaleInfoProvider: () => null,
     priceFormat: { type: 'price', precision: 2, minMove: 0.25 } }, 0);
   const pulse = () => { placePulse(); fx(); nowBtn(); };
   chart.timeScale().subscribeVisibleLogicalRangeChange(pulse);
@@ -236,7 +236,7 @@ function drawFx() {
   const X = (t) => ts.timeToCoordinate(t), Y = (p) => S.series.priceToCoordinate(p), half = Math.max(1, (ts.options().barSpacing || 6) / 2);
   const T = tokens(), font = (px, w) => `${w || 600} ${px}px ${T.font}`;
   const cutT = S.replay != null && m.candles[S.replay] ? m.candles[S.replay].time : Infinity;
-  const tint = { asia: 'rgba(122, 125, 129, 0.07)', london: 'rgba(207, 210, 214, 0.05)', ny: 'rgba(241,193,75,0.035)' };
+  const tint = { asia: 'rgba(122, 125, 129, 0.07)', london: 'rgba(207, 210, 214, 0.05)', ny: 'rgba(75,175,241,0.035)' };
   for (const s of m.sessions || []) {
     let x0 = X(s.from), x1 = X(s.to);
     if (x0 == null && x1 == null) continue;
@@ -261,32 +261,32 @@ function drawFx() {
   for (const L of m.levels || []) {
     const y = Y(L.price); if (y == null || y < 0 || y > H) continue;
     let x0 = X(L.from); x0 = x0 == null ? 0 : Math.max(0, x0 - half);
-    g.strokeStyle = L.src === 'pc' ? 'rgba(241,193,75,0.75)' : 'rgba(207, 210, 214, 0.55)';
+    g.strokeStyle = L.src === 'pc' ? 'rgba(75,175,241,0.75)' : 'rgba(207, 210, 214, 0.55)';
     g.beginPath(); g.moveTo(x0, Math.round(y) + 0.5); g.lineTo(W, Math.round(y) + 0.5); g.stroke();
     g.font = font(10, 600);
     const tw = g.measureText(L.label).width, tx = Math.min(x0 + 4, W - tw - 6), ty = y + (L.side > 0 ? -5 : 13);
     g.fillStyle = 'rgba(5, 6, 8, 0.78)'; g.fillRect(tx - 3, ty - 10, tw + 6, 13);                   // a dark backing: readable over the candles
-    g.fillStyle = L.src === 'pc' ? '#f1c14b' : 'rgba(207, 210, 214, 0.92)'; g.fillText(L.label, tx, ty);
+    g.fillStyle = L.src === 'pc' ? '#4baff1' : 'rgba(207, 210, 214, 0.92)'; g.fillText(L.label, tx, ty);
   }
   const LV = (S.live && S.live.levels) || [], x0d = X(firstToday(m));
   for (const Lv of LV) {
     if ((m.levels || []).some((q) => Math.abs(q.price - Lv.price) < 1)) continue;
     const y = Y(Lv.price); if (y == null || y < 0 || y > H) continue;
     const xs = x0d == null ? 0 : Math.max(0, x0d - half);
-    g.strokeStyle = Lv.src === 'of' ? 'rgba(157, 160, 164, 0.8)' : 'rgba(241,193,75,0.7)'; g.beginPath(); g.moveTo(xs, Math.round(y) + 0.5); g.lineTo(W, Math.round(y) + 0.5); g.stroke();
+    g.strokeStyle = Lv.src === 'of' ? 'rgba(157, 160, 164, 0.8)' : 'rgba(75,175,241,0.7)'; g.beginPath(); g.moveTo(xs, Math.round(y) + 0.5); g.lineTo(W, Math.round(y) + 0.5); g.stroke();
     g.font = font(10, 700); const lab = Lv.label + (Lv.read ? ' · ' + Lv.read : ''), tw = g.measureText(lab).width, tx = Math.min(xs + 4, W - tw - 6), ty = y + (Lv.side > 0 ? -5 : 13);
-    g.fillStyle = 'rgba(5, 6, 8, 0.8)'; g.fillRect(tx - 3, ty - 10, tw + 6, 13); g.fillStyle = Lv.src === 'of' ? '#b5b8bc' : '#f1c14b'; g.fillText(lab, tx, ty);
+    g.fillStyle = 'rgba(5, 6, 8, 0.8)'; g.fillRect(tx - 3, ty - 10, tw + 6, 13); g.fillStyle = Lv.src === 'of' ? '#b5b8bc' : '#4baff1'; g.fillText(lab, tx, ty);
   }
   g.setLineDash([]);
   for (const w of [...(m.sweeps || []), ...((S.live && S.live.sweeps) || [])]) {
     if (w.time > cutT) continue;
     const x = X(w.time), y = Y(w.price); if (x == null || y == null || x < 0 || x > W) continue;
     const yy = y + (w.side > 0 ? -9 : 9);
-    g.save(); g.translate(x, yy); g.rotate(Math.PI / 4); g.fillStyle = '#f1c14b'; g.shadowColor = 'rgba(241,193,75,0.8)'; g.shadowBlur = 8; g.fillRect(-3.5, -3.5, 7, 7); g.restore();
+    g.save(); g.translate(x, yy); g.rotate(Math.PI / 4); g.fillStyle = '#4baff1'; g.shadowColor = 'rgba(75,175,241,0.8)'; g.shadowBlur = 8; g.fillRect(-3.5, -3.5, 7, 7); g.restore();
     g.font = font(9, 700);
     const sx = Math.min(x + 7, W - 38), sy = yy + (w.side > 0 ? -4 : 10), sw = g.measureText('SWEPT').width;
     g.fillStyle = 'rgba(5, 6, 8, 0.78)'; g.fillRect(sx - 2, sy - 9, sw + 4, 12);
-    g.fillStyle = 'rgba(241,193,75,0.95)'; g.fillText('SWEPT', sx, sy);
+    g.fillStyle = 'rgba(75,175,241,0.95)'; g.fillText('SWEPT', sx, sy);
   }
   const Lv2 = S.live || {};
   for (const a of Lv2.absorb || []) {
@@ -301,9 +301,9 @@ function drawFx() {
     const cs = m.candles, lt = cs.length ? cs[cs.length - 1].time : null, lx = lt != null ? X(lt) : null;
     if (x == null && lx != null && Lv2.halt.time > lt) x = lx + ((Lv2.halt.time - lt) / 300) * (ts.options().barSpacing || 6);
     if (x != null && x >= 0 && x <= W) {
-      g.strokeStyle = 'rgba(241,193,75,0.85)'; g.setLineDash([6, 4]); g.lineWidth = 1.5; g.beginPath(); g.moveTo(Math.round(x) + 0.5, 0); g.lineTo(Math.round(x) + 0.5, H); g.stroke(); g.setLineDash([]);
+      g.strokeStyle = 'rgba(75,175,241,0.85)'; g.setLineDash([6, 4]); g.lineWidth = 1.5; g.beginPath(); g.moveTo(Math.round(x) + 0.5, 0); g.lineTo(Math.round(x) + 0.5, H); g.stroke(); g.setLineDash([]);
       g.font = font(10, 800); const lab = 'HALT ' + ((B.et(Lv2.haltT) || {}).hm || ''), tw = g.measureText(lab).width, hx = Math.max(2, Math.min(x - tw / 2, W - tw - 4));
-      g.fillStyle = 'rgba(5, 6, 8, 0.85)'; g.fillRect(hx - 4, 26, tw + 8, 15); g.fillStyle = '#f1c14b'; g.fillText(lab, hx, 37);
+      g.fillStyle = 'rgba(5, 6, 8, 0.85)'; g.fillRect(hx - 4, 26, tw + 8, 15); g.fillStyle = '#4baff1'; g.fillText(lab, hx, 37);
     }
   }
 }
@@ -346,7 +346,7 @@ function age() {
   try { if (S.tag) S.tag.applyOptions({ title: f.tagTitle }); } catch (e) { /* the badge says it */ }
   try {
     if (S.pcLine) { S.series.removePriceLine(S.pcLine); S.pcLine = null; }
-    if (f.pc && S.series && S.lib) S.pcLine = S.series.createPriceLine({ price: f.pc.px, color: '#f1c14b', lineWidth: 1, lineStyle: S.lib.LineStyle.Dashed, axisLabelVisible: true, title: 'PC ' + B.hm(f.pc.t, Date.now() / 1000).replace(' ET', '') });
+    if (f.pc && S.series && S.lib) S.pcLine = S.series.createPriceLine({ price: f.pc.px, color: '#4baff1', lineWidth: 1, lineStyle: S.lib.LineStyle.Dashed, axisLabelVisible: true, title: 'PC ' + B.hm(f.pc.t, Date.now() / 1000).replace(' ET', '') });
     // day-ascend-chart: the owner's 12-08 screenshot had the PC's price 300 pts under the bars' range: its line was off the chart and
     // only the last bar's 26,734 showed on the axis. The price scale now always takes the PC's price in (same contract only: f.pc).
     const want = f.pc ? f.pc.px : null;

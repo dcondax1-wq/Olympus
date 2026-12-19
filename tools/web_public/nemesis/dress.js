@@ -24,7 +24,7 @@ export function dress({ scene, camera, lite }) {
   moon = guard('moon', () => {
     const c = document.createElement('canvas'); c.width = c.height = 128;
     const g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 6, 64, 64, 64);
-    gr.addColorStop(0, 'rgba(224, 176, 96,1)'); gr.addColorStop(0.34, 'rgba(192, 96, 63,.95)'); gr.addColorStop(0.4, 'rgba(192, 96, 63,.3)'); gr.addColorStop(1, 'rgba(192, 96, 63,0)');
+    gr.addColorStop(0, 'rgba(96, 173, 224,1)'); gr.addColorStop(0.34, 'rgba(192, 96, 63,.95)'); gr.addColorStop(0.4, 'rgba(192, 96, 63,.3)'); gr.addColorStop(1, 'rgba(192, 96, 63,0)');
     g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
     const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, color: new THREE.Color('#c96a4a').multiplyScalar(1.6), transparent: true, fog: false, depthWrite: false }));

@@ -18,7 +18,7 @@
     if (!at('data-app')) return;
     var lvl = (function () { try { var v = localStorage.getItem('jfx'); return v ? String(JSON.parse(v)) : ''; } catch (e) { try { return String(localStorage.getItem('jfx') || ''); } catch (e2) { return ''; } } })();
     var rm = function () { try { return !!(W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; } };
-    O = { app: at('data-app'), name: at('data-name') || at('data-app'), glyph: at('data-glyph') || '\u039f', color: at('data-color') || '#c8a24a',
+    O = { app: at('data-app'), name: at('data-name') || at('data-app'), glyph: at('data-glyph') || '\u039f', color: at('data-color') || '#4a96c8',
           fx: function () { return lvl === 'ultra' ? 'ultra' : 'high'; }, lite: function () { return lvl === 'low'; },
           reduced: function () { return lvl === 'off' || rm(); },
           sfx: function (n) { var k = W.OLYMPUS_SFX; if (k && k.play) k.play(n); } };
@@ -120,7 +120,7 @@
   var sm = function (x) { return x * x * (3 - 2 * x); };
   var seed = 11;
   var rnd = function () { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
-  var hex = function (h) { h = String(h || '#d3b579'); return [1, 3, 5].map(function (i) { return parseInt(h.substr(i, 2), 16) || 0; }); };
+  var hex = function (h) { h = String(h || '#79afd3'); return [1, 3, 5].map(function (i) { return parseInt(h.substr(i, 2), 16) || 0; }); };
   var rgba = function (c, a) { return 'rgba(' + (c[0] | 0) + ',' + (c[1] | 0) + ',' + (c[2] | 0) + ',' + (a < 0 ? 0 : a > 1 ? 1 : a).toFixed(3) + ')'; };
   var mixc = function (a, b, k) { return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]; };
   var now = function () { return (W.performance && performance.now) ? performance.now() : Date.now(); };

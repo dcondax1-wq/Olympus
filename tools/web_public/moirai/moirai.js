@@ -114,7 +114,7 @@ function drawFan(sum, p) {
 }
 function drawFallback(sum) {
   const svg = $('loomFallback'); svg.removeAttribute('hidden'); $('loom').hidden = true; clear(svg);
-  [['pass', sum.pass, '#7f8a52'], ['bust', sum.bust, '#c96a4a'], ['open', sum.open, '#c8a24a']].forEach(([id, v, col], i) => { const hgt = Math.max(2, v * 80); svg.appendChild(sv('rect', { x: 14 + i * 36, y: 90 - hgt, width: 28, height: hgt, rx: 4, fill: col })); });
+  [['pass', sum.pass, '#7f8a52'], ['bust', sum.bust, '#c96a4a'], ['open', sum.open, '#4a96c8']].forEach(([id, v, col], i) => { const hgt = Math.max(2, v * 80); svg.appendChild(sv('rect', { x: 14 + i * 36, y: 90 - hgt, width: 28, height: hgt, rx: 4, fill: col })); });
 }
 
 // ------------------------------------------------------------------ the run

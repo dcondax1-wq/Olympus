@@ -33,7 +33,7 @@ def static():
     js, css = (OLY / "dashfx.js").read_text(encoding="utf-8"), (OLY / "dashfx.css").read_text(encoding="utf-8")
     check("a. dashfx.js, dashfx.css and the lab exist", (OLY / "dashfx-lab.html").exists())
     pal = {"base": "#000000", "card-a": "#121518", "card-b": "#020204", "warm": "#231d16", "line": "#2f3235", "line-2": "#35383b", "line-3": "#3b3e41",
-           "glow": "#7a7d80", "hi": "#ced1d4", "dim": "#3d4043", "gold": "#f1c14b", "gold-text": "#ebbf4f", "gold-muted": "#ac8a36", "good": "#77db89",
+           "glow": "#7a7d80", "hi": "#ced1d4", "dim": "#3d4043", "gold": "#4baff1", "gold-text": "#4fadeb", "gold-muted": "#367dac", "good": "#77db89",
            "good-line": "#557b61", "bad": "#ef4444", "text": "#e7eaed", "muted": "#84878a"}
     miss = [k for k, v in pal.items() if f"--dfx-{k}: {v};" not in css or f"'{k}': '{v}'" not in js.replace(f"{k}: '{v}'", f"'{k}': '{v}'")]
     check("a. the graphite palette (violet retired 2026-12-15) is the default in the CSS variables and in the script's fallback (same values)", not miss, miss)
@@ -163,7 +163,7 @@ def browser():
         api = p.evaluate("""() => { const o = OLYMPUS_DASHFX.chart.lwc(null); const t = OLYMPUS_DASHFX.theme({ glow: '#123456', nope: '#fff', gold: 'red' });
           const back = OLYMPUS_DASHFX.theme({ glow: '#9d59ee' }); return { lwc: [o.lineColor, o.topColor, o.bottomColor, o.lineWidth], glow: t.glow, gold: t.gold, back: back.glow }; }""")
         check("b. chart.lwc gives lightweight-charts options in the palette; theme() sets valid colours only and can be put back",
-              api == {"lwc": ["#9d59ee", "rgba(157,89,238,0.38)", "rgba(157,89,238,0)", 2], "glow": "#123456", "gold": "#f1c14b", "back": "#9d59ee"} and not errs, (api, errs[:2]))
+              api == {"lwc": ["#9d59ee", "rgba(157,89,238,0.38)", "rgba(157,89,238,0)", 2], "glow": "#123456", "gold": "#4baff1", "back": "#9d59ee"} and not errs, (api, errs[:2]))
         ctx.close()
         b.close()
     srv.shutdown()

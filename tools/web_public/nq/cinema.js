@@ -236,7 +236,7 @@
       var T = S.trade, vals = data.slice(); if (T) [T.entry, T.stop, T.target].forEach(function (v) { if (num(v) !== null) vals.push(v); });
       var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals), top = H * 0.3, bot = H * 0.6, L = 16, R = W - 70;
       var yy = function (p) { return bot - (p - lo) / ((hi - lo) || 1) * (bot - top); }, xx = function (i) { return L + i / (data.length - 1) * (R - L); };
-      if (T) [[T.target, '#f1c14b'], [T.entry, '#7a7d81'], [T.stop, '#ff5d6c']].forEach(function (l) { if (num(l[0]) === null) return; x.strokeStyle = l[1]; x.globalAlpha = 0.7; x.setLineDash([3, 4]); x.beginPath(); x.moveTo(L, yy(l[0])); x.lineTo(W - 16, yy(l[0])); x.stroke(); x.setLineDash([]); x.globalAlpha = 1; });
+      if (T) [[T.target, '#4baff1'], [T.entry, '#7a7d81'], [T.stop, '#ff5d6c']].forEach(function (l) { if (num(l[0]) === null) return; x.strokeStyle = l[1]; x.globalAlpha = 0.7; x.setLineDash([3, 4]); x.beginPath(); x.moveTo(L, yy(l[0])); x.lineTo(W - 16, yy(l[0])); x.stroke(); x.setLineDash([]); x.globalAlpha = 1; });
       var g = x.createLinearGradient(0, top, 0, bot); g.addColorStop(0, 'rgba(122, 125, 129, .45)'); g.addColorStop(1, 'rgba(122, 125, 129, 0)');
       x.beginPath(); x.moveTo(xx(0), bot); data.forEach(function (p, i) { x.lineTo(xx(i), yy(p)); }); x.lineTo(xx(data.length - 1), bot); x.fillStyle = g; x.fill();
       x.beginPath(); data.forEach(function (p, i) { if (i) x.lineTo(xx(i), yy(p)); else x.moveTo(xx(i), yy(p)); });
@@ -326,7 +326,7 @@
         // the open trade's light planes
         if (Tr && num(Tr.entry) !== null) {
           var x0 = X(Math.round(n * 0.55)), x1 = X(n) + 0.5;
-          [[Tr.target, 0xf1c14b, 0.32], [Tr.entry, 0x7a7d81, 0.2], [Tr.stop, 0xff5d6c, 0.24]].forEach(function (L) {
+          [[Tr.target, 0x4baff1, 0.32], [Tr.entry, 0x7a7d81, 0.2], [Tr.stop, 0xff5d6c, 0.24]].forEach(function (L) {
             if (num(L[0]) === null) return; var y = Y(L[0]);
             var mat = new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, uniforms: { c: { value: new T.Color(L[1]) }, o: { value: L[2] }, t: { value: 0 } },
               vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -356,14 +356,14 @@
       S.accts.slice(0, 6).forEach(function (a, i) {
         var f0 = 5.0 + (i % 2) * 0.8, fr = NA < 2 ? 0.5 : i / (NA - 1), rr = f0 * half * (0.08 + fr * 0.8);
         var xz = [cp.x + dh.x * f0 + rh.x * rr, cp.z + dh.z * f0 + rh.z * rr], full = 1.1, f = num(a.frac), h = 0.06 + (full - 0.06) * Math.max(0.02, Math.min(1, f === null ? 0.02 : f));
-        var col = funded(a) ? 0x77db89 : i === 0 ? 0xf1c14b : 0x7a7d81;
+        var col = funded(a) ? 0x77db89 : i === 0 ? 0x4baff1 : 0x7a7d81;
         var gr = new T.Group(); gr.position.set(xz[0], 0, xz[1]);
         var glass = new T.Mesh(new T.CylinderGeometry(0.075, 0.075, full, 40, 1, true), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.04, side: T.DoubleSide, depthWrite: false })); glass.position.y = full / 2; gr.add(glass);
         var fm = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { c: { value: new T.Color(col) }, t: { value: 0 } },
           vertexShader: 'varying vec2 v;varying vec3 nn;void main(){v=uv;nn=normalMatrix*normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
           fragmentShader: 'varying vec2 v;varying vec3 nn;uniform vec3 c;uniform float t;void main(){float rim=pow(1.-abs(normalize(nn).z),2.);float s=.6+.4*sin(v.y*40.-t*3.);gl_FragColor=vec4(c*(.18+rim*.9)*(.75+.25*s)*(.35+.65*v.y),1.);}' });
         var fill = new T.Mesh(new T.CylinderGeometry(0.06, 0.06, 1, 40, 1, false), fm); fill.scale.y = 0.001; gr.add(fill);
-        var cap = new T.Mesh(new T.RingGeometry(0.08, 0.1, 48), new T.MeshBasicMaterial({ color: 0xf1c14b, transparent: true, opacity: 0.9, side: T.DoubleSide, blending: T.AdditiveBlending })); cap.rotation.x = -Math.PI / 2; cap.position.y = full; gr.add(cap);
+        var cap = new T.Mesh(new T.RingGeometry(0.08, 0.1, 48), new T.MeshBasicMaterial({ color: 0x4baff1, transparent: true, opacity: 0.9, side: T.DoubleSide, blending: T.AdditiveBlending })); cap.rotation.x = -Math.PI / 2; cap.position.y = full; gr.add(cap);
         var base = new T.Mesh(new T.RingGeometry(0.1, 0.24, 48), new T.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.18, side: T.DoubleSide, blending: T.AdditiveBlending, depthWrite: false })); base.rotation.x = -Math.PI / 2; base.position.y = 0.005; gr.add(base);
         var top = new T.Sprite(new T.SpriteMaterial({ map: spr, color: col, blending: T.AdditiveBlending, transparent: true, depthWrite: false })); top.scale.setScalar(0.28); gr.add(top);
         var hit = new T.Mesh(new T.CylinderGeometry(0.3, 0.3, full + 0.3, 8), new T.MeshBasicMaterial({ visible: false })); hit.position.y = full / 2; hit.userData.i = i; gr.add(hit);

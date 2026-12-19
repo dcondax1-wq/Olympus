@@ -10,14 +10,14 @@ import { renderMoney, renderHero } from './argusplus.js';
 import * as AT from '../olympus/fx-atmos.js';        // JOB 4+5 follow-up: scanner shafts, drifting data dust and rising sparks around the sphere
 import * as SC from '../olympus/scenery.js';
 import { APPS, analyze, cardOf, histUpdate, histSummary, demoData } from './arguscore.js';
-const AG_THEME = { sky: '#3a2c1e', fog: '#2a2118', emissive: '#c8a24a', bloom: '#c8a24a', accent: '#c8a24a' };   // AGORA: warm dusk, no violet rims
+const AG_THEME = { sky: '#3a2c1e', fog: '#2a2118', emissive: '#4a96c8', bloom: '#4a96c8', accent: '#4a96c8' };   // AGORA: warm dusk, no violet rims
 
 const O = window.OLYMPUS || null;
 const Q = new URLSearchParams(location.search);
 const $ = (id) => document.getElementById(id);
 const KEY = 'argus.v1';
 const N_EYES = 100;
-const COLOR = { ok: '#c8a24a', warn: '#e0b060', bad: '#c96a4a', idle: '#4b7a99' };
+const COLOR = { ok: '#dc8336', warn: '#e29c5e', bad: '#c96a4a', idle: '#4b7a99' };
 const GROUPS = { bots: 'THE BOTS', pc: 'THE PC', feed: 'PRICES AND NINJATRADER', pipes: 'THE CLOUD', rules: 'MFFU RULES AND MONEY', apps: 'OLYMPUS APPS' };
 const S = { fixOpen: new Set(), hist: null, copied: null, R: null, tab: 'fix', sel: null, offline: false, asOf: null, errors: [], room: null, loaded: false, open: new Set() };
 
@@ -191,17 +191,17 @@ class Room {
     const S3 = this.scene;
     S3.add(new THREE.HemisphereLight(0x4b7a99, 0x241e19, 0.9));
     const key = new THREE.DirectionalLight(0x4b7a99, 2.2); key.position.set(3, 5, 6); S3.add(key);
-    this.stars = starfield({ count: 900, radius: 60, color: '#f0e2c4' }); S3.add(this.stars);
+    this.stars = starfield({ count: 900, radius: 60, color: '#c4def0' }); S3.add(this.stars);
     this.orb = new THREE.Group(); S3.add(this.orb);
     this.core = new THREE.Mesh(new THREE.SphereGeometry(R_SPHERE - 0.04, 48, 32), metal({ kind: 'gunmetal', color: '#473d32' }));
     this.orb.add(this.core);
-    this.shell = new THREE.Mesh(new THREE.SphereGeometry(R_SPHERE + 0.5, 40, 28), glass({ rim: '#e0b060', opacity: 0.035, rimStrength: 0.5 }));
+    this.shell = new THREE.Mesh(new THREE.SphereGeometry(R_SPHERE + 0.5, 40, 28), glass({ rim: '#60ade0', opacity: 0.035, rimStrength: 0.5 }));
     this.orb.add(this.shell);
-    this.ring = new THREE.Mesh(new THREE.TorusGeometry(R_SPHERE + 0.75, 0.02, 8, 120), neon({ color: '#f3ece0', intensity: 2.2 }));
+    this.ring = new THREE.Mesh(new THREE.TorusGeometry(R_SPHERE + 0.75, 0.02, 8, 120), neon({ color: '#e0ebf3', intensity: 2.2 }));
     this.ring.rotation.x = Math.PI / 2.3; S3.add(this.ring);
     // eyes: sclera (a glossy almond), iris (HDR so it blooms; the colour is per eye), pupil (a slit)
     const sc = new THREE.SphereGeometry(1, 20, 14), iris = new THREE.CircleGeometry(0.42, 28), pup = new THREE.CircleGeometry(0.16, 16);
-    let wm = new THREE.MeshPhysicalMaterial({ color: 0xf3ece0, roughness: 0.22, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.08, envMapIntensity: 1.1 }), irisMat = neon({ color: '#f3ece0', intensity: 4 }), cornea = null;
+    let wm = new THREE.MeshPhysicalMaterial({ color: 0xe0ebf3, roughness: 0.22, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.08, envMapIntensity: 1.1 }), irisMat = neon({ color: '#e0ebf3', intensity: 4 }), cornea = null;
     try { const P = SC.eyeParts(); wm = P.sclMat; irisMat = P.irisMat; irisMat.color.setScalar(3.4); cornea = P.cornea; } catch (_) { cornea = null; /* the plain eyes stay */ }
     this.sclera = new THREE.InstancedMesh(sc, wm, N_EYES);
     this.iris = new THREE.InstancedMesh(iris, irisMat, N_EYES);
@@ -212,7 +212,7 @@ class Room {
     // an armillary of aged bronze round the sphere: three tilted rings turning slowly (the watchtower's instrument)
     this.arm = null;
     try {
-      const bz = SC.bronze({ color: '#c8a24a', patina: 0.45, rough: 0.4 }); this.arm = new THREE.Group();
+      const bz = SC.bronze({ color: '#4a96c8', patina: 0.45, rough: 0.4 }); this.arm = new THREE.Group();
       [[R_SPHERE + 0.6, 0.04, 0.3, 0], [R_SPHERE + 0.82, 0.035, 1.2, 0.8], [R_SPHERE + 0.94, 0.03, 0.65, 2.1]].forEach(([r, t, rx, rz]) => { const m = new THREE.Mesh(new THREE.TorusGeometry(r, t, 10, 120), bz); m.rotation.set(rx, 0, rz); this.arm.add(m); });
       S3.add(this.arm);
     } catch (_) { this.arm = null; }
@@ -230,9 +230,9 @@ class Room {
     this.blink = this.pos.map((p, i) => 2 + hash(i + 50) * 7);
     // the watchtower's air (fx-atmos): a cyan scanner beam behind the sphere, motes drifting through the dark, sparks rising off the eyes
     setTimeout(() => { try {         // 0.9 s after the first paint
-      this.at = [AT.shafts({ count: 3, from: [0, 7, -3], to: [0, -6, -2], width: 3.2, spread: [3, 0, 1], color: '#e0b060', strength: 0.09, seed: 2 }),
-        AT.dust({ count: 200, box: [12, 8, 10], color: '#e0b060', size: 3.6, strength: 0.7, seed: 21 }),
-        AT.embers({ count: 90, origin: [0, -2.4, 0], spread: [2.6, 0, 2.6], rise: 5, colors: ['#f3ece0', '#e0b060', '#4b7a99'], size: 4.5, wind: 0, seed: 17 })];
+      this.at = [AT.shafts({ count: 3, from: [0, 7, -3], to: [0, -6, -2], width: 3.2, spread: [3, 0, 1], color: '#60ade0', strength: 0.09, seed: 2 }),
+        AT.dust({ count: 200, box: [12, 8, 10], color: '#60ade0', size: 3.6, strength: 0.7, seed: 21 }),
+        AT.embers({ count: 90, origin: [0, -2.4, 0], spread: [2.6, 0, 2.6], rise: 5, colors: ['#e0ebf3', '#60ade0', '#4b7a99'], size: 4.5, wind: 0, seed: 17 })];
       this.at[1].object.position.set(0, -3, -1);
       this.at.forEach((f) => S3.add(f.object)); AT.setQuality(this.at, this.rc.quality()); this.dirty = true;
     } catch (e) { this.at = []; } }, 900);

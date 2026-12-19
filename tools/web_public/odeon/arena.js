@@ -21,7 +21,7 @@ export class Arena {
     const gold = M.metal({ kind: 'gold', roughness: 0.3 }); gold.fog = false;
 
     // the cavea
-    const riser = stone({ color: '#cbbfa8', vein: '#8a6f4a', gold: true, scale: 0.05, roughness: 0.3 });
+    const riser = stone({ color: '#a8bdcb', vein: '#4a708a', gold: true, scale: 0.05, roughness: 0.3 });
     riser.side = THREE.BackSide;
     const tread = stone({ color: '#a89a82', vein: '#6a5236', gold: false, scale: 0.05, roughness: 0.22 });
     tread.side = THREE.DoubleSide;
@@ -36,7 +36,7 @@ export class Arena {
     this.risers.frustumCulled = this.treads.frustumCulled = false;
 
     // the skene: marble columns, gold capitals and bases, a gold architrave and a thin neon frieze
-    const colMat = stone({ color: '#e8dfcf', vein: '#8a6f4a', gold: true, scale: 0.35, roughness: 0.24 });
+    const colMat = stone({ color: '#cfdee8', vein: '#4a708a', gold: true, scale: 0.35, roughness: 0.24 });
     this.cols = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.5, 0.62, COL_H, lite ? 12 : 24, 1), colMat, COLS);
     this.caps = new THREE.InstancedMesh(new THREE.BoxGeometry(1.7, 0.4, 1.7), gold, COLS * 2);
     const span = (COLS - 1) * COL_GAP;
@@ -66,17 +66,17 @@ export class Arena {
     this.stems.frustumCulled = false;
 
     // the orchestra: stone under the glass floor (translucent: the tape's reflection still shows through)
-    const deck = stone({ color: '#3a3026', vein: '#8a6f4a', gold: true, scale: 0.08, roughness: 0.18, clearcoat: 1, envMapIntensity: 0.9 });
+    const deck = stone({ color: '#3a3026', vein: '#4a708a', gold: true, scale: 0.08, roughness: 0.18, clearcoat: 1, envMapIntensity: 0.9 });
     deck.transparent = true; deck.opacity = 0.55; deck.depthWrite = false;
     this.deck = new THREE.Mesh(new THREE.CircleGeometry(80, lite ? 48 : 96).rotateX(-Math.PI / 2), deck);
     this.deck.position.y = -0.05; this.deck.renderOrder = 0;
 
     // light: the warm key from the skene, the torches, and the head lamp (the candle's colour)
-    this.key = new THREE.DirectionalLight(0xffe2b8, 1.5); this.key.position.set(-20, 40, 30);
+    this.key = new THREE.DirectionalLight(0xb8e3ff, 1.5); this.key.position.set(-20, 40, 30);
     this.torch = new THREE.PointLight(0xffa04a, 60, 55, 2); this.torch.position.set(0, 4, SKENE_Z + 5);
-    this.lamp = new THREE.PointLight(0xc8a24a, 28, 40, 2); this.lamp.position.set(0, 3, 4);
+    this.lamp = new THREE.PointLight(0x4a96c8, 28, 40, 2); this.lamp.position.set(0, 3, 4);
     g.add(this.deck, this.risers, this.treads, this.cols, this.caps, this.arch, this.frieze, this.stems, this.bowls, this.flames, this.key, this.torch, this.lamp);
-    this.lamp.color.set('#c8a24a');
+    this.lamp.color.set('#4a96c8');
     try { this.fx = new StageFx({ lite }); g.add(this.fx.g); } catch (e) { this.fx = null; }       // flames, incense, mist, contact shadows: optional
     this.dim = 1;
   }

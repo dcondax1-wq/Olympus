@@ -1,5 +1,5 @@
 /* MONEY PIPELINE: the Renaissance money look (renaissance/ob2.css: black, #16131e cards, thin violet lines, gold accents, mint for money), 390 px first, 44 px taps */
-:root { --bg: #000; --card: #16131e; --card2: #0c0a12; --line: #3e255e; --line2: #4d2e76; --glow: #9d59ee; --gold: #f1c14b; --mint: #77db89; --text: #ebe9f1; --muted: #898497; }
+:root { --bg: #000; --card: #16131e; --card2: #0c0a12; --line: #3e255e; --line2: #4d2e76; --glow: #9d59ee; --gold: #4baff1; --mint: #77db89; --text: #ebe9f1; --muted: #898497; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }

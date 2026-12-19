@@ -178,7 +178,7 @@
   // ---------------------------------------------------------------- styles (both apps' tokens, with fallbacks)
   // series (dataviz reference palette, validated dark on #10131a / light): jobs blue, Kalshi orange, prop payouts aqua
   const CSS = `.mg-wrap{--mg-line:var(--line,var(--nx-line,rgba(160,170,220,.16)));--mg-s2:var(--surface-2,rgba(127,127,127,.08));--mg-s3:var(--surface-3,rgba(127,127,127,.16));
---mg-ink2:var(--ink-2,#a9b1c3);--mg-mut:var(--muted,#6f788b);--mg-good:var(--good,#2ee59d);--mg-bad:var(--bad,#ff5a7a);--mg-warn:var(--warn,#f7b955);--mg-acc:var(--accent,#6d7cff);--mg-gold:var(--gold,#f2c35b);
+--mg-ink2:var(--ink-2,#a9b1c3);--mg-mut:var(--muted,#6f788b);--mg-good:var(--good,#2ee59d);--mg-bad:var(--bad,#ff5a7a);--mg-warn:var(--warn,#f7a155);--mg-acc:var(--accent,#6d7cff);--mg-gold:var(--gold,#f2a15b);
 --mg-jobs:#3987e5;--mg-kal:#d95926;--mg-prop:#199e70;--mg-surf:var(--surface,#10131a);display:flex;flex-direction:column;gap:10px;min-width:0}
 html[data-theme="light"] .mg-wrap{--mg-jobs:#2a78d6;--mg-kal:#eb6834;--mg-prop:#1baf7a}
 .mg-wrap *{box-sizing:border-box}.mg-goals{display:flex;flex-direction:column;gap:10px;min-width:0}

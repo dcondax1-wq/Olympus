@@ -14,7 +14,7 @@
 <!-- TRADING HOME (owner 2026-11-22). OLYMPUS NIGHT. Reads ONLY ../status_feed.json (the PC's public report) through ../pc_feed.js;
      sends nothing, arms nothing. The text is set with textContent. trading_home_core.js = the rules (node-tested). -->
 <style>
-:root{--bg:#0f1012;--card:#1a1b1e;--line:#2a2d31;--line2:#3c3f43;--glow:#7a7d81;--gold:#f1c14b;--mint:#77db89;--fg:#edf0f4;--mut:#a0a3a7;--bad:#ff7a8a}
+:root{--bg:#0f1012;--card:#1a1b1e;--line:#2a2d31;--line2:#3c3f43;--glow:#7a7d81;--gold:#4baff1;--mint:#77db89;--fg:#edf0f4;--mut:#a0a3a7;--bad:#ff7a8a}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 -apple-system,system-ui,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%}
 main{max-width:560px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 16px 32px}
@@ -32,9 +32,9 @@ li.row.no{border-color:var(--line2);box-shadow:0 0 14px rgba(0, 0, 0, .30)}
 .no .say{color:#e0e3e7}
 .menu{grid-column:2;color:var(--gold);font-weight:700;font-size:14px}
 button.tick{grid-column:2;justify-self:start;min-height:44px;border-radius:12px;border:1px solid var(--line2);background:#1d2024;color:var(--fg);font-size:15px;font-weight:700;padding:0 16px;box-shadow:0 0 12px rgba(0, 0, 0, .35)}
-li.row.gold{border-color:#f1c14b;box-shadow:0 0 14px rgba(241,193,75,.35)}
+li.row.gold{border-color:#4baff1;box-shadow:0 0 14px rgba(75,175,241,.35)}
 li.row.mint .t{color:#77db89}
-li.row.gold .t{color:#f1c14b}
+li.row.gold .t{color:#4baff1}
 h2{font-size:16px;margin:18px 0 8px;color:var(--gold);letter-spacing:.3px}
 li.acct{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 8px;box-shadow:0 0 10px rgba(0, 0, 0, .18)}
 li.acct.ok{box-shadow:0 0 12px rgba(119,219,137,.15)}

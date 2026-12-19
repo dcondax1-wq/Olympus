@@ -2,7 +2,7 @@
 // The same 5-minute bars as the 2D chart, as a 3D candlestick landscape: glowing instanced candles (mint up, red down, an additive halo),
 // thin wicks, a lavender price ribbon over the closes, a pulsing GOLD marker on the last price, trade beacons (light pillars: mint = a winning
 // exit, red = a losing exit, violet = an entry, gold-tipped and pulsing = an open trade) on a black floor with a violet grid fading into the fog.
-// Palette: NQ Summit (day-skin-trading 2026-12-15, was OLYMPUS NIGHT): page #0f1012, greys, gold #f1c14b only as the small last-price accent.
+// Palette: NQ Summit (day-skin-trading 2026-12-15, was OLYMPUS NIGHT): page #0f1012, greys, gold #4baff1 only as the small last-price accent.
 // The camera orbits slowly; a swipe / drag turns it (the auto orbit comes back ~4 s later). Loaded only when the owner taps the chart's 3D toggle
 // (nqchart.js adds the module tag). Phone (<= 600 px or Save-Data): antialiased, pixel ratio <= 2, ~30 fps. Paused off-screen / in a hidden
 // tab; reduced motion = a still frame (a drag still turns it). Read only: no fetch, no storage, no DOM text (the page sets the aria label).
@@ -11,7 +11,7 @@
 import * as THREE from '../jarvis/three.module.min.js';
 
 const C = { up: new THREE.Color('#77db89'), dn: new THREE.Color('#ef4444'), violet: new THREE.Color('#7a7d81'), lav: new THREE.Color('#cfd2d6'),
-  gold: new THREE.Color('#f1c14b'), grid: 0x626569, grid2: 0x2d3034 };
+  gold: new THREE.Color('#4baff1'), grid: 0x626569, grid2: 0x2d3034 };
 const W = 12, H0 = 0.25, H1 = 4.2, D = 0.7, BEAM = 0.7, MAXB = 240, MAXK = 24;   // D: a candle's depth (a 3D bar, not a line)
 let R = null;
 

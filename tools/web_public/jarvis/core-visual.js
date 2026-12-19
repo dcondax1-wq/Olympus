@@ -21,9 +21,9 @@ const LETTERING = false;      // AGORA: the core has no HUD text ring, no projec
 const SUB = ['CORE ONLINE', 'VOICE IN', 'PROCESSING', 'VOICE OUT', 'ATTENTION'];
 const EFFECTS = ['off', 'low', 'high', 'ultra'];
 const DESIGNS = ['reactor', 'singularity'];
-const VIOLET = { c: '#9c6b3c', c2: '#9c6b3c', c3: '#c9a06a', tint: '#e9ddff' };      // Eclipse, the owner's violet
+const VIOLET = { c: '#9c6b3c', c2: '#9c6b3c', c3: '#6aa3c9', tint: '#e9ddff' };      // Eclipse, the owner's violet
 const NAMED = { eclipse: VIOLET, reactor: { c: '#9c6b3c', c2: '#9c6b3c', c3: '#4b7a99', tint: '#f5d0fe' },   // the old theme keys
-  'reactor-stark': { c: '#ffbe3d', c2: '#d6281f', c3: '#7fa6bd', tint: '#fff1d0' }, 'reactor-ice': { c: '#4b7a99', c2: '#4b7a99', c3: '#7fa6bd', tint: '#e6fbff' },
+  'reactor-stark': { c: '#3db1ff', c2: '#d6281f', c3: '#7fa6bd', tint: '#d0ecff' }, 'reactor-ice': { c: '#4b7a99', c2: '#4b7a99', c3: '#7fa6bd', tint: '#e6fbff' },
   'reactor-emerald': { c: '#7f8a52', c2: '#059669', c3: '#b4ff3c', tint: '#dcfff0' } };
 const themeOf = (th) => Object.assign({}, VIOLET, typeof th === 'string' ? NAMED[th] : th);
 const BAD = [255, 77, 109], WARN = [251, 191, 36], WHITE = [255, 255, 255];

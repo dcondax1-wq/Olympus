@@ -353,7 +353,7 @@ console.log(JSON.stringify({ rows: m.rows.map((r) => [r.k, r.st, r.text]), need:
     html = read(os.path.join(ROOT, "tools", "web_public", "pc", "control.html"))
     css = read(os.path.join(ROOT, "tools", "web_public", "pc", "pc.css"))
     check("e. the page: graphite colours (violet retired 2026-12-15), 44 px taps, no token / account name in the code",
-          all(c in css for c in ("#121518", "#2f3235", "#7a7d80", "#f1c14b", "#77db89")) and "min-height: 64px" in css
+          all(c in css for c in ("#121518", "#2f3235", "#7a7d80", "#4baff1", "#77db89")) and "min-height: 64px" in css
           and "dcondax" not in html + css + read(os.path.join(ROOT, "tools", "web_public", "pc", "pc.js")) + read(os.path.join(ROOT, "tools", "web_public", "pc", "pccore.js")))
 
 

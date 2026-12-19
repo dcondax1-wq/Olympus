@@ -362,7 +362,7 @@ def run_browser(url, shots):
         # so red / blue (the violet-era measure) no longer tells them apart; red / green does (bronze 1.5, the red 3.3)
         check("c. listening turns the core red (old Jarvis): centre redder than at idle",
               li["cr"] / (li["cg"] + 1) > 1.15 * idl["cr"] / (idl["cg"] + 1), (round(li["cr"]), round(li["cg"]), round(idl["cr"]), round(idl["cg"])))
-        # AGORA (e02d070, 2026-11-10): the core's default (its 'eclipse' key) is bronze #9c6b3c / gold #c9a06a; the old violet is Classic
+        # AGORA (e02d070, 2026-11-10): the core's default (its 'eclipse' key) is bronze #9c6b3c / gold #6aa3c9; the old violet is Classic
         # Jarvis, given by classic.css through setTheme (index.html coreTheme), not the core's default
         check("c. idle is AGORA bronze (red over green over blue)", idl["r"] > idl["g"] > idl["b"], {k: round(idl[k]) for k in "rgb"})
         p.evaluate("core.setState('idle'); core.setTheme({c: '#4fe3ff', c2: '#0284c7', c3: '#9d8cff', tint: '#e6fbff'})")

@@ -82,7 +82,7 @@ const Z = window.ZenithFX, out = {};
 out.parse = ['+$3,289', '−$289', '$1,500', '-1.01R', '12.5R', '0%', 'Room $1'].map((t) => { const p = Z.parse(t); return p ? p.v : null; });
 out.q0 = Z.quality(); LS.jfx = 'low'; out.q1 = [Z.quality(), Z.lite(), Z.still()]; LS.jfx = 'off'; out.q2 = [Z.quality(), Z.still()];
 LS.jfx = 'ultra'; out.q3 = [Z.quality(), Z.lite(), Z.still()]; mqReduced = true; out.q4 = [Z.still(), Z.canVT()]; mqReduced = false;
-Z.applyTokens({ accent: '#e9b44c' }); out.t1 = { a: props['--accent'], rgb: props['--zn-accent-rgb'], glow: props['--glow'] };
+Z.applyTokens({ accent: '#4caae9' }); out.t1 = { a: props['--accent'], rgb: props['--zn-accent-rgb'], glow: props['--glow'] };
 Z.applyTokens({ accent: null }); out.t2 = { a: props['--accent'] || null, rgb: props['--zn-accent-rgb'] || null };
 Z.olympus('gold'); out.o1 = props['--accent'];
 Z.olympus({ id: 'custom', colors: { primary: '#123456', text: '#fafafa', bg: '#010203' } }); out.o2 = [props['--accent'], props['--ink'], props['--page']];
@@ -104,10 +104,10 @@ def part_b(tmp):
     check("b. numbers: +$3,289 / −$289 / $1,500 / -1.01R / 12.5R / 0% parse; a sentence does not", O["parse"] == [3289, -289, 1500, -1.01, 12.5, 0, None], O["parse"])
     check("b. jfx: missing = high, low = lite, off = still, ultra = full; reduced motion = still, no View Transition",
           O["q0"] == "high" and O["q1"] == ["low", True, False] and O["q2"] == ["off", True] and O["q3"] == ["ultra", False, False] and O["q4"] == [True, False], O)
-    check("b. applyTokens: the accent, its rgb triple and its glow; null clears them", O["t1"] == {"a": "#e9b44c", "rgb": "233,180,76", "glow": "rgba(233,180,76,.35)"}
+    check("b. applyTokens: the accent, its rgb triple and its glow; null clears them", O["t1"] == {"a": "#4caae9", "rgb": "233,180,76", "glow": "rgba(76,170,233,.35)"}
           and O["t2"] == {"a": None, "rgb": None}, (O["t1"], O["t2"]))
     check("b. Olympus themes: an id, an object of colours, JSON in the stored key; an unknown id = Zenith's own look again",
-          O["o1"] == "#e9b44c" and O["o2"] == ["#123456", "#fafafa", "#010203"] and O["o3"] == "#2fd3c0" and O["o4"] == [None, None, "no-such-theme"], O)
+          O["o1"] == "#4caae9" and O["o2"] == ["#123456", "#fafafa", "#010203"] and O["o3"] == "#2fd3c0" and O["o4"] == [None, None, "no-such-theme"], O)
     check("b. the app's 3D switch off: nothing moves, no View Transition", O["m"] == [False, False], O["m"])
 
 

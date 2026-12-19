@@ -73,7 +73,7 @@ export function makeTownCast(THREE_, people, opts) {
   const o = opts || {}, lite = !!o.lite, n = people.length, closeMax = o.closeMax != null ? o.closeMax : lite ? 2 : 4, closeR = o.closeR || 13;
   const group = new THREE.Group(); group.name = 'town-cast';
   // the placeholder (and the fallback): the old toy figures in one draw
-  const toy = makeCrowd(o.looks || people.map(() => ({ skin: '#e2b08a', hair: '#5a3a22', outfit: '#c8a24a' })), { lite: true });
+  const toy = makeCrowd(o.looks || people.map(() => ({ skin: '#e2b08a', hair: '#5a3a22', outfit: '#4a96c8' })), { lite: true });
   group.add(toy.mesh);
   const slots = people.map((p, i) => ({ i, id: p.id, x: 0, y: 0, z: 0, ry: 0, s: 1, sq: 1, lean: 0, act: 'idle', fig: null, phase: (i * 0.618) % 1, stride: 0, greeted: false, walker: null, spec: null, src: p }));
   const S = { P3: null, specs: null, far: null, gone: false, rig: false, talkI: -1, closeN: 0, sounds: 0, steps: 0, presence: 0, built: 0, status: 'toy', tint: new THREE.Color(o.tint || '#ffffff') };

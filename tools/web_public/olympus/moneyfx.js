@@ -24,7 +24,7 @@ const seen = (el) => new Promise((ok) => {
 const usd = (v) => (v == null || !Number.isFinite(+v) ? '-' : (v < 0 ? '-$' : '$') + Math.abs(Math.round(v)).toLocaleString('en-US'));
 let kitP = null;
 // OLYMPUS NIGHT (owner 16:00 ET): the kit's colour slots -> black, violet glow, lavender highlight, a bright gold tip at 100%, mint wins
-export const NIGHT = { base: '#000000', cyan: '#7a7d80', cyanHi: '#ced1d4', blue: '#3b3e41', violet: '#f1c14b', win: '#77db89', loss: '#ef4444', steel: '#84878a' };
+export const NIGHT = { base: '#000000', cyan: '#7a7d80', cyanHi: '#ced1d4', blue: '#3b3e41', violet: '#4baff1', win: '#77db89', loss: '#ef4444', steel: '#84878a' };
 /** DESIGN's effects kit (window.OLYMPUS_NQFX) after load + idle; null when it cannot load (every caller then keeps its text) */
 export function kit() {
   if (kitP) return kitP;

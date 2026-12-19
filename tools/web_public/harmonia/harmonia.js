@@ -11,7 +11,7 @@ function sv(tag, attrs, text) { const e = document.createElementNS(NS, tag); for
 const clear = (el) => { while (el.firstChild) el.removeChild(el.firstChild); };
 const S = { fixture: null, accts: [], streams: [], conc: null, sc: null, stopped: false, demo: false, forced: false, beam: null, mode: 'flat', ready: false, reason: '' };
 const LEVEL = { ok: 'ok', warn: 'warn', bad: 'bad', off: '' };
-const RISK_COL = { zlarior: '#c8a24a', atlas: '#4b7a99', blitz: '#7f8a52' };
+const RISK_COL = { zlarior: '#4a96c8', atlas: '#4b7a99', blitz: '#7f8a52' };
 const DEP = { nq: 'Depends on NQ', kalshi: 'Kalshi, not NQ', none: 'Independent', other: 'Other markets, not NQ' };
 
 async function getJSON(url, ms) {
@@ -33,15 +33,15 @@ function renderFlat(b) {
     svg.appendChild(sv('line', { x1: x, y1: y, x2: x - 30, y2: y + drop, stroke: '#9c6b3c', 'stroke-width': 1.5 })); svg.appendChild(sv('line', { x1: x, y1: y, x2: x + 30, y2: y + drop, stroke: '#9c6b3c', 'stroke-width': 1.5 }));
     svg.appendChild(sv('path', { d: `M${x - 40} ${y + drop} Q${x} ${y + drop + 16} ${x + 40} ${y + drop} Z`, fill: P.F.bronze, stroke: '#4a3018', 'stroke-width': 1 }));
     let top = y + drop; const tot = items.reduce((a, i) => a + i.usd, 0) || 1;
-    items.filter((i) => i.usd > 0).forEach((i, k) => { const hh = 8 + 20 * Math.sqrt(i.usd / tot), w = 22 + 24 * Math.sqrt(i.usd / tot); top -= hh; svg.appendChild(sv('rect', { x: x - w / 2, y: top, width: w, height: hh - 1, rx: 3, fill: nq ? P.F.gold : P.F.marble, stroke: nq ? '#7a5418' : '#8a7e6c', 'stroke-width': 0.8, class: 'weight' })); for (let q = top + 3; q < top + hh - 2; q += 3) P.el('line', { x1: x - w / 2 + 1, x2: x + w / 2 - 1, y1: q, y2: q, stroke: nq ? '#7a5418' : '#8a7e6c', 'stroke-opacity': 0.4, 'stroke-width': 0.6 }); });
+    items.filter((i) => i.usd > 0).forEach((i, k) => { const hh = 8 + 20 * Math.sqrt(i.usd / tot), w = 22 + 24 * Math.sqrt(i.usd / tot); top -= hh; svg.appendChild(sv('rect', { x: x - w / 2, y: top, width: w, height: hh - 1, rx: 3, fill: nq ? P.F.gold : P.F.marble, stroke: nq ? '#18537a' : '#8a7e6c', 'stroke-width': 0.8, class: 'weight' })); for (let q = top + 3; q < top + hh - 2; q += 3) P.el('line', { x1: x - w / 2 + 1, x2: x + w / 2 - 1, y1: q, y2: q, stroke: nq ? '#18537a' : '#8a7e6c', 'stroke-opacity': 0.4, 'stroke-width': 0.6 }); });
   };
   pan(lx, ly, b.left, true); pan(rx, ry, b.right, false);
   svg.appendChild(sv('line', { x1: lx, y1: ly, x2: rx, y2: ry, stroke: '#9c6b3c', 'stroke-width': 7, 'stroke-linecap': 'round', class: 'beam' }));
   for (const [ex, ey] of [[lx, ly], [rx, ry]]) P.el('circle', { cx: ex, cy: ey, r: 5, fill: P.F.coin });
-  svg.appendChild(sv('circle', { cx, cy, r: 9, fill: '#c8a24a', stroke: '#7a5a22', 'stroke-width': 2 }));
+  svg.appendChild(sv('circle', { cx, cy, r: 9, fill: '#4a96c8', stroke: '#22577a', 'stroke-width': 2 }));
   P.vignette();
-  svg.appendChild(sv('text', { x: 20, y: 22, 'font-size': 11, fill: '#f4e8d0' }, 'NQ bots'));
-  svg.appendChild(sv('text', { x: 300, y: 22, 'font-size': 11, fill: '#f4e8d0', 'text-anchor': 'end' }, 'Everything else'));
+  svg.appendChild(sv('text', { x: 20, y: 22, 'font-size': 11, fill: '#d0e6f4' }, 'NQ bots'));
+  svg.appendChild(sv('text', { x: 300, y: 22, 'font-size': 11, fill: '#d0e6f4', 'text-anchor': 'end' }, 'Everything else'));
 }
 
 function renderDonut(slices) {
@@ -49,8 +49,8 @@ function renderDonut(slices) {
   const ang = C.sliceAngles(slices, 0.04);
   slices.forEach((s, i) => { const p = sv('path', { d: C.arcPath(100, 100, 58, 92, ang[i].a0, ang[i].a1), fill: RISK_COL[s.key] || '#9c6b3c', class: 'slice' }); p.dataset.key = s.key; svg.appendChild(p); });
   const tot = slices.reduce((a, s) => a + s.usd, 0);
-  svg.appendChild(sv('text', { x: 100, y: 96, 'text-anchor': 'middle', 'font-size': 20, 'font-weight': 700, fill: '#f3ece0' }, C.money(tot)));
-  svg.appendChild(sv('text', { x: 100, y: 114, 'text-anchor': 'middle', 'font-size': 11, fill: '#cfc4b2' }, 'max loss, all three'));
+  svg.appendChild(sv('text', { x: 100, y: 96, 'text-anchor': 'middle', 'font-size': 20, 'font-weight': 700, fill: '#e0ebf3' }, C.money(tot)));
+  svg.appendChild(sv('text', { x: 100, y: 114, 'text-anchor': 'middle', 'font-size': 11, fill: '#b2c3cf' }, 'max loss, all three'));
 }
 function renderRiskLegend(slices) {
   const ul = $('riskLegend'); clear(ul);

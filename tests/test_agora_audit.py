@@ -19,12 +19,12 @@ def check(name, cond, extra=""):
 check("neon cyan is neon", A.is_neon("#22d3ee"))
 check("old violet is neon", A.is_neon("#a68bff"))
 check("mint neon is neon", A.is_neon("#2ee59d"))
-check("gold is not neon", not A.is_neon("#c8a24a"))
+check("gold is not neon", not A.is_neon("#4a96c8"))
 check("aegean is not neon", not A.is_neon("#4b7a99"))
 check("olive is not neon", not A.is_neon("#7f8a52"))
 check("terracotta is not neon", not A.is_neon("#c96a4a"))
 check("neon with an alpha (8 and 4 hex digits) is seen", A.is_neon("#58dcff8c") and A.is_neon("#a855f780") and bool(A.HEX.search("border:1px solid #47dfff88;"))
-      and A.is_neon("#0ffc") and not A.is_neon("#c8a24a80"))
+      and A.is_neon("#0ffc") and not A.is_neon("#4a96c880"))
 check("hsl neon seen",bool(A.neon_rgba("color: hsl(280 90% 60%)")))
 
 # the tree is clean
@@ -37,7 +37,7 @@ check("theme-color is #000000 (OLYMPUS NIGHT) in every app page", all(not r["har
 # a tint is never shared, except the six AGORA palette colours themselves (new apps start on gold)
 import re  # noqa: E402
 WEB = os.path.join(ROOT, "tools", "web_public")
-PALETTE = {"#c8a24a", "#e0b060", "#9c6b3c", "#7f8a52", "#c96a4a", "#4b7a99"}
+PALETTE = {"#4a96c8", "#60ade0", "#9c6b3c", "#7f8a52", "#c96a4a", "#4b7a99"}
 apps = {m[0]: m[1].lower() for m in re.findall(r"app\('([a-z0-9]+)', *'[^']*', *'[a-z]+', *'(#[0-9a-fA-F]{6})'",
                                                 open(os.path.join(WEB, "jarvis", "apps.js"), encoding="utf-8").read())}
 kit = open(os.path.join(WEB, "olympus", "olympus.js"), encoding="utf-8").read()

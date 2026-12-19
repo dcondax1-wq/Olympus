@@ -15,7 +15,7 @@ import { THREE, Q, theme, glowTexture, POINT_FRAG, Hud, addBackdrop, addNebula, 
 
 const LANES = ['risk', 'stops', 'targets', 'management', 'bias', 'filters', 'timing', 'other'];   // front -> back
 const ST = {
-  baseline: { col: '#ffe3a0', k: 1.55, css: '#ffe7a8', label: 'baseline' },
+  baseline: { col: '#a0d9ff', k: 1.55, css: '#a8dcff', label: 'baseline' },
   'adopt-candidate': { col: '#2ee59d', k: 1.3, css: '#4ef0b0', label: 'adopt?', pulse: 1 },
   promising: { col: '#22d3ee', k: 1.15, css: '#67e8f9', label: 'promising' },
   rejected: { col: '#ff2bd6', k: 0.52, css: '#ff7ad9', label: 'rejected' },
@@ -171,11 +171,11 @@ export class Constellation extends Hud {
     this.guides = new Guides(S, 4);
     // baseline decorations + markers
     const ret = ringTexture(true), ring = ringTexture(false); this.textures.push(ret, ring);
-    this.halo = sprite(S, glowTexture(), '#ffd98a', 9);
-    this.crown = sprite(S, ret, '#ffe7a8', 10);
-    this.ping = sprite(S, ring, '#ffe7a8', 10);
+    this.halo = sprite(S, glowTexture(), '#8ad0ff', 9);
+    this.crown = sprite(S, ret, '#a8dcff', 10);
+    this.ping = sprite(S, ring, '#a8dcff', 10);
     this.reticle = sprite(S, ret, '#e9fbff', 12);
-    this.flash = sprite(S, glowTexture(), '#fff1c9', 13);
+    this.flash = sprite(S, glowTexture(), '#c9e9ff', 13);
     S.traverse((o) => { o.frustumCulled = false; });
   }
   ensureCap(n) {
@@ -401,7 +401,7 @@ export class Constellation extends Hud {
       this.hPlane.userData.U.uSplit.value = (bx - x0) / (x1 - x0);
     }
     // guides: PF ticks on the back wall + floor, family lanes, the baseline axis line through the depth, PF 1 lines
-    const G = this.guides, vio = new THREE.Color('#8f86ff'), gold = new THREE.Color('#ffd98a'), mag = new THREE.Color('#ff4fd8');
+    const G = this.guides, vio = new THREE.Color('#8f86ff'), gold = new THREE.Color('#8ad0ff'), mag = new THREE.Color('#ff4fd8');
     const xt = this.ticks(d.x0, d.x1, this.w > 560 ? 7 : 5), yt = this.ticks(d.y0, d.y1, this.h > 420 ? 6 : 5);
     for (const v of xt) { const x = this.X(v); G.seg(x, FLOOR, zb, x, top, zb, vio, v === 1 ? 0 : 0.09, 4).seg(x, FLOOR, zb, x, FLOOR, zF, vio, v === 1 ? 0 : 0.07, 4); }
     for (const v of yt) { const y = this.Y(v); G.seg(x0, y, zb, x1, y, zb, vio, v === 1 ? 0 : 0.09, 4); }
@@ -424,7 +424,7 @@ export class Constellation extends Hud {
     return kept.sort((a, b) => a - b);
   }
   labelsFor(xt, yt, x0, x1, top, zb, zF) {
-    const defs = [], b = this.base, gold = '#ffe7a8';
+    const defs = [], b = this.base, gold = '#a8dcff';
     for (const v of xt) defs.push({ text: tickTxt(v), p: new THREE.Vector3(this.X(v), FLOOR, zF + 0.05), ay: 0, dy: 4, tick: 'x', color: v === 1 ? '#ff8ae0' : null });
     defs.push({ text: 'PF 2021-25 →', p: new THREE.Vector3(x1, FLOOR, zF + 0.05), ax: 1, ay: 0, dy: 17, cls: 't' });
     for (const v of yt) defs.push({ text: tickTxt(v), p: new THREE.Vector3(x0 - 0.12, this.Y(v), zb), ax: 1, avoid: true, color: v === 1 ? '#ff8ae0' : null });

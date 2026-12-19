@@ -154,8 +154,8 @@
     var svg = sv('svg', { viewBox: '0 0 52 40', 'aria-hidden': 'true' });
     svg.appendChild(sv('path', { d: 'M4 30 Q26 36 46 30 L50 27 L44 26 L8 26 Q3 22 5 18 Z', fill: '#6a4a30' }));
     svg.appendChild(sv('rect', { x: 25, y: 4, width: 2, height: 23, fill: '#8c6a48' }));
-    if (s.state === 'port') svg.appendChild(sv('rect', { x: 16, y: 6, width: 20, height: 3, rx: 1.5, fill: '#e8dcc0' }));
-    else { svg.appendChild(sv('path', { d: 'M15 6 L37 6 Q40 15 36 24 L16 24 Q19 15 15 6 Z', fill: '#efe4c8' })); svg.appendChild(sv('circle', { cx: 26, cy: 15, r: 3.4, fill: s.colour })); }
+    if (s.state === 'port') svg.appendChild(sv('rect', { x: 16, y: 6, width: 20, height: 3, rx: 1.5, fill: '#c0d8e8' }));
+    else { svg.appendChild(sv('path', { d: 'M15 6 L37 6 Q40 15 36 24 L16 24 Q19 15 15 6 Z', fill: '#c8dfef' })); svg.appendChild(sv('circle', { cx: 26, cy: 15, r: 3.4, fill: s.colour })); }
     svg.appendChild(sv('path', { d: 'M2 34 Q14 31 26 34 T50 34', fill: 'none', stroke: '#4b7a99', 'stroke-width': 1.5 }));
     return svg;
   }
@@ -174,7 +174,7 @@
     S.treasury = T;
   }
   function stone(kind) {
-    var svg = sv('svg', { viewBox: '0 0 26 26', role: 'img', 'aria-label': kind + ' voting stone' }), fill = kind === 'white' ? '#efe6d2' : kind === 'black' ? '#2a2420' : '#8f877a';
+    var svg = sv('svg', { viewBox: '0 0 26 26', role: 'img', 'aria-label': kind + ' voting stone' }), fill = kind === 'white' ? '#d2e3ef' : kind === 'black' ? '#2a2420' : '#8f877a';
     svg.appendChild(sv('ellipse', { cx: 13, cy: 14, rx: 10, ry: 9, fill: fill, stroke: '#9c6b3c', 'stroke-width': 1.2 }));
     svg.appendChild(sv('ellipse', { cx: 10, cy: 11, rx: 3.5, ry: 2.2, fill: '#ffffff', opacity: kind === 'black' ? 0.15 : 0.35 }));
     return svg;
@@ -226,7 +226,7 @@
       for (var i = 0; i < S.apps.length; i++) {
         var a = S.apps[i]; if (a.group !== groups[g][0]) continue;
         var li = h('li'), link = h('a', 'dl'); link.setAttribute('href', a.id === 'zenith' ? '../' : '../' + a.path); link.setAttribute('data-id', a.id);
-        var ic = h('i', null, a.glyph || a.name.charAt(0)); ic.style.background = /^#[0-9a-f]{6}$/i.test(a.colour || '') ? a.colour : '#c8a24a'; link.appendChild(ic);
+        var ic = h('i', null, a.glyph || a.name.charAt(0)); ic.style.background = /^#[0-9a-f]{6}$/i.test(a.colour || '') ? a.colour : '#4a96c8'; link.appendChild(ic);
         var mid = h('div'); mid.appendChild(h('b', null, a.name)); mid.appendChild(h('span', null, a.purpose || '')); link.appendChild(mid);
         var em = h('em', null, S.fresh[a.id] ? 'fresh news' : ''); em.setAttribute('data-fresh', a.id); link.appendChild(em);
         li.appendChild(link); ul.appendChild(li);

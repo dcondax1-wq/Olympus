@@ -2,9 +2,9 @@
    the pages stay light (no 3D, no intro). Light + dark, motion only on transform / opacity, iPhone safe areas respected. */
 :root {
   color-scheme: dark;
-  --bg: var(--oly-th-n3, #101214); --bg2: var(--oly-th-n3, #101214); --panel: var(--oly-th-n5, #1f2124); --raise: var(--oly-th-n6, #232629); --line: var(--oly-th-n8, #2c2f33);   /* the look's ladder (OLYMPUS NIGHT: violet-black, QA 2026-11-21) */ --line-soft: rgba(243, 236, 224, .08);
-  --ink: #f3ece0; --soft: #cfc4b2; --muted: #a89c88; --gold: #dcbd6e; --gold-fill: #c8a24a; --good: #b6c17d; --good-fill: #8d9a55;
-  --bad: #e08a6b; --bad-fill: #c96a4a; --warn: #e0b25a; --track: #332b22;
+  --bg: var(--oly-th-n3, #101214); --bg2: var(--oly-th-n3, #101214); --panel: var(--oly-th-n5, #1f2124); --raise: var(--oly-th-n6, #232629); --line: var(--oly-th-n8, #2c2f33);   /* the look's ladder (OLYMPUS NIGHT: violet-black, QA 2026-11-21) */ --line-soft: rgba(224, 235, 243, .08);
+  --ink: #e0ebf3; --soft: #b2c3cf; --muted: #a89c88; --gold: #6eb0dc; --gold-fill: #4a96c8; --good: #b6c17d; --good-fill: #8d9a55;
+  --bad: #e08a6b; --bad-fill: #c96a4a; --warn: #e29858; --track: #332b22;
   --serif: Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif;
   --sans: -apple-system, 'SF Pro Text', system-ui, 'Helvetica Neue', Arial, sans-serif;
   --num: 'SF Pro Rounded', -apple-system, system-ui, sans-serif;
@@ -12,9 +12,9 @@
 }
 /* night-d-ops 2026-12-10: no automatic light mode: OLYMPUS NIGHT is the look on every phone, and the shared Home breadcrumb (gold) was 2.1:1 on the light page */
 :root[data-theme="light"] {
-  --bg: #f6f1e7; --bg2: #ece3d2; --panel: #fffaf1; --raise: #f3ead9; --line: #d9ccb4; --line-soft: rgba(29, 25, 20, .08);
-  --ink: #1d1914; --soft: #4a4035; --muted: #6a5f4f; --gold: #7d5f18; --gold-fill: #b88f2e; --good: #4d6b1f; --good-fill: #7f8a52;
-  --bad: #a33f22; --bad-fill: #c96a4a; --warn: #8a5a00; --track: #e4d9c4;
+  --bg: #e7f0f6; --bg2: #d2e2ec; --panel: #fffaf1; --raise: #d9e9f3; --line: #b4cad9; --line-soft: rgba(29, 25, 20, .08);
+  --ink: #1d1914; --soft: #4a4035; --muted: #6a5f4f; --gold: #18557d; --gold-fill: #2e81b8; --good: #4d6b1f; --good-fill: #7f8a52;
+  --bad: #a33f22; --bad-fill: #c96a4a; --warn: #8a4000; --track: #f2d2b6;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
@@ -102,5 +102,5 @@ pre.code { max-height: 220px; overflow: auto; background: var(--bg2); border: 1p
 /* olympus2 A11Y: readable sizes */
 .sub { font-size: .9375rem; }
 pre.code { font-size: .75rem; }
-:focus-visible { outline: 3px solid var(--gold, #c8a24a); outline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--gold, #4a96c8); outline-offset: 2px; }
 .tag { font-size: .75rem; }

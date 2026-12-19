@@ -24,23 +24,23 @@ export const PLACES = [...new Set(RAW.split(/\s+/).filter(Boolean))];
 // The regions of the map: where each data source lives. x grows east, z grows south; one unit is about one stadion on the world map.
 // kind 'land' = one green landmass, 'isles' = every polis sits on its own small island, 'desert' = one landmass of sand and dunes.
 export const REGIONS = [
-  { key: 'attica', name: 'Attica', x: 70, z: 80, kind: 'land', tint: '#c8a24a', blurb: 'Athens, the capital, with the apps, the accounts and the live strategy' },
+  { key: 'attica', name: 'Attica', x: 70, z: 80, kind: 'land', tint: '#4a96c8', blurb: 'Athens, the capital, with the apps, the accounts and the live strategy' },
   { key: 'peloponnese', name: 'Peloponnese', x: -330, z: 330, kind: 'land', tint: '#b9603f', blurb: 'LIT research: every version of the live strategy that was tested' },
   { key: 'boeotia', name: 'Boeotia', x: -190, z: -110, kind: 'land', tint: '#9c6b3c', blurb: 'Other tests and baselines from the Archive' },
   { key: 'thessaly', name: 'Thessaly', x: -230, z: -420, kind: 'land', tint: '#7f8a52', blurb: 'Risk and sizing tests from the Archive' },
   { key: 'macedonia', name: 'Macedonia', x: -120, z: -790, kind: 'land', tint: '#8f8a5c', blurb: 'Filter tests from the Archive' },
-  { key: 'epirus', name: 'Epirus', x: -610, z: -330, kind: 'land', tint: '#a08a66', blurb: 'Trade management tests from the Archive' },
-  { key: 'thrace', name: 'Thrace', x: 380, z: -800, kind: 'land', tint: '#a8875a', blurb: 'Session and timing tests from the Archive' },
-  { key: 'euboea', name: 'Euboea', x: 190, z: -260, kind: 'land', tint: '#b08a4a', blurb: 'ATLAS, the second strategy, from the Archive' },
+  { key: 'epirus', name: 'Epirus', x: -610, z: -330, kind: 'land', tint: '#6689a0', blurb: 'Trade management tests from the Archive' },
+  { key: 'thrace', name: 'Thrace', x: 380, z: -800, kind: 'land', tint: '#5a89a8', blurb: 'Session and timing tests from the Archive' },
+  { key: 'euboea', name: 'Euboea', x: 190, z: -260, kind: 'land', tint: '#4a87b0', blurb: 'ATLAS, the second strategy, from the Archive' },
   { key: 'ionian', name: 'Ionian Islands', x: -760, z: 120, kind: 'isles', tint: '#4b7a99', blurb: 'Targets, stops, bias and win-rate tests from the Archive' },
   { key: 'ionia', name: 'Ionia', x: 800, z: -60, kind: 'land', tint: '#c98a5a', blurb: 'Data City: times, the week and the seasons' },
   { key: 'aeolis', name: 'Aeolis', x: 770, z: -520, kind: 'land', tint: '#b57a6a', blurb: 'Data City: volatility and gaps' },
-  { key: 'caria', name: 'Caria', x: 820, z: 420, kind: 'land', tint: '#b99a5a', blurb: 'Data City: the opening range, confluences and ES against NQ' },
+  { key: 'caria', name: 'Caria', x: 820, z: 420, kind: 'land', tint: '#5a93b9', blurb: 'Data City: the opening range, confluences and ES against NQ' },
   { key: 'crete', name: 'Crete', x: 120, z: 880, kind: 'land', tint: '#c96a4a', blurb: 'Kalshi: one city per strategy and per market' },
   { key: 'cyclades', name: 'Cyclades', x: 330, z: 430, kind: 'isles', tint: '#4b7a99', blurb: 'Kalshi: price bands, hours, sides and the suggestions' },
   { key: 'dodecanese', name: 'Dodecanese', x: 640, z: 800, kind: 'isles', tint: '#7fa0b0', blurb: 'The money machines' },
   // the desert of what did not work: every city here is a ghost town of rejected runs (you can still enter and read why)
-  { key: 'libya', name: 'Libya', x: -620, z: 1480, kind: 'desert', tint: '#d9b878', blurb: 'The desert of what did not work: rejected filter, management, stop and target tests' },
-  { key: 'egypt', name: 'Egypt', x: 150, z: 1560, kind: 'desert', tint: '#e0c080', blurb: 'The desert of what did not work: rejected LIT and ATLAS versions' },
-  { key: 'persia', name: 'Persia', x: 980, z: 1480, kind: 'desert', tint: '#d6ab6e', blurb: 'The desert of what did not work: rejected risk, session and timing tests' },
+  { key: 'libya', name: 'Libya', x: -620, z: 1480, kind: 'desert', tint: '#78b2d9', blurb: 'The desert of what did not work: rejected filter, management, stop and target tests' },
+  { key: 'egypt', name: 'Egypt', x: 150, z: 1560, kind: 'desert', tint: '#80bae0', blurb: 'The desert of what did not work: rejected LIT and ATLAS versions' },
+  { key: 'persia', name: 'Persia', x: 980, z: 1480, kind: 'desert', tint: '#6eacd6', blurb: 'The desert of what did not work: rejected risk, session and timing tests' },
 ];

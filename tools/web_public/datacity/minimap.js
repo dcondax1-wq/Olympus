@@ -60,13 +60,13 @@ export class Minimap {
     }
     if (this.L.satellites) {
       g.lineWidth = 0.7;
-      g.strokeStyle = (NEON ? 'rgba(62,216,255,.30)' : 'rgba(216,178,90,.30)');
+      g.strokeStyle = (NEON ? 'rgba(62,216,255,.30)' : 'rgba(90,166,216,.30)');
       for (const link of this.L.satellites.links) {
         if (link.kind !== 'district') continue;
         const [x0, y0] = this.toMap(...link.from), [x1, y1] = this.toMap(...link.to);
         g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
       }
-      g.strokeStyle = (NEON ? 'rgba(62,216,255,.62)' : 'rgba(216,178,90,.62)'); g.lineWidth = 1;
+      g.strokeStyle = (NEON ? 'rgba(62,216,255,.62)' : 'rgba(90,166,216,.62)'); g.lineWidth = 1;
       for (const link of this.L.satellites.links) {
         if (link.kind !== 'ring') continue;
         const [x0, y0] = this.toMap(...link.from), [x1, y1] = this.toMap(...link.to);
@@ -91,15 +91,15 @@ export class Minimap {
       for (const st of this.R.stations) { const [a, b] = this.toMap(st.x, st.z); g.fillRect(a - 1.2, b - 1.2, 2.4, 2.4); }
     }
     const [px, py] = this.toMap(0, 0);
-    g.strokeStyle = (NEON ? 'rgba(63,216,255,.75)' : 'rgba(216,178,90,.8)'); g.lineWidth = 1;
+    g.strokeStyle = (NEON ? 'rgba(63,216,255,.75)' : 'rgba(90,166,216,.8)'); g.lineWidth = 1;
     g.beginPath(); g.arc(px, py, Math.max(2, this.L.plazaR * s * 0.5), 0, Math.PI * 2); g.stroke();
-    g.fillStyle = (NEON ? '#fff0b2' : '#e4ca8d');
+    g.fillStyle = (NEON ? '#b2e0ff' : '#8dc1e4');
     g.beginPath(); g.arc(px, py, 2.2, 0, Math.PI * 2); g.fill();
     g.fillStyle = (NEON ? '#3fd8ff' : '#d39556');
     for (const [x, z] of this.gold) { const [a, b] = this.toMap(x, z); g.beginPath(); g.arc(a, b, 2.2, 0, Math.PI * 2); g.fill(); }
     g.fillStyle = (NEON ? '#3fd8ff' : '#d39556');
     for (const [x, z] of this.hits) { const [a, b] = this.toMap(x, z); g.fillRect(a - 1, b - 1, 2, 2); }
-    g.fillStyle = (NEON ? '#ffd36b' : '#d79e64');
+    g.fillStyle = (NEON ? '#6bc4ff' : '#d79e64');
     for (const [x, z] of this.pins) { const [a, b] = this.toMap(x, z); g.fillRect(a - 1.5, b - 1.5, 3, 3); }
     const [cx, cy] = this.toMap(camera.position.x, camera.position.z), [tx, ty] = this.toMap(target.x, target.z);
     const a = Math.atan2(ty - cy, tx - cx), fov = 0.55;

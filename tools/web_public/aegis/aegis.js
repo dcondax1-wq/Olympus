@@ -40,10 +40,10 @@ function renderFlat(f) {
   const cx = 100, cy = 112, R = 80, d = `M${cx} ${cy - R} A${R} ${R} 0 1 1 ${cx - 0.01} ${cy - R} Z`;
   P.el('circle', { cx: cx + 3, cy: cy + 4, r: R + 2, fill: '#101317', opacity: 0.35 });
   svg.appendChild(sv('path', { d, fill: P.F.bronze, stroke: '#2d3034', 'stroke-width': 9, 'stroke-linejoin': 'round', pathLength: 100 }));
-  P.el('circle', { cx: cx - 18, cy: cy - 20, r: R * 0.62, fill: '#ffe2b0', opacity: 0.16 });
+  P.el('circle', { cx: cx - 18, cy: cy - 20, r: R * 0.62, fill: '#b0dfff', opacity: 0.16 });
   P.el('circle', { cx, cy, r: R * 0.78, fill: 'none', stroke: '#303337', 'stroke-opacity': 0.45, 'stroke-width': 1.5 });
   P.el('circle', { cx, cy, r: R * 0.64, fill: 'none', stroke: '#303337', 'stroke-opacity': 0.45, 'stroke-width': 1.5 });
-  svg.appendChild(sv('path', { d, fill: 'none', stroke: '#f0c860', 'stroke-width': 7, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', pathLength: 100, 'stroke-dasharray': `${Math.round(f * 100 * 10) / 10} 100`, class: 'rim' }));
+  svg.appendChild(sv('path', { d, fill: 'none', stroke: '#60b6f0', 'stroke-width': 7, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', pathLength: 100, 'stroke-dasharray': `${Math.round(f * 100 * 10) / 10} 100`, class: 'rim' }));
   P.coin(cx, cy, 24);
   P.vignette();
 }

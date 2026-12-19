@@ -1,4 +1,4 @@
-/* OLYMPUS MOTION3D shared kit (day-olyfx 2026-12-07, olympus/motion3d.js). OLYMPUS NIGHT: black, violet #7a7d80, gold #f1c14b, mint #77db89.
+/* OLYMPUS MOTION3D shared kit (day-olyfx 2026-12-07, olympus/motion3d.js). OLYMPUS NIGHT: black, violet #7a7d80, gold #4baff1, mint #77db89.
    Transform / opacity only for everything that moves; loops run only on .ox-in (on screen) and pause while hidden (html.ox-hidden).
    Tiers: html.ox-full (all), html.ox-lite / body.oly-lite (no sweeps, no particles, numbers static), html.ox-off / body.oly-off /
    reduced motion (nothing moves). Classes are ox-* so they never collide with the NQ Home layer (nq/motion3d.css, m3-*). */
@@ -6,7 +6,7 @@
 .ox-rel { position: relative; }
 
 /* ---------- 3D numbers: layered depth; the rolling digits are a ::after over the real (final) text */
-.ox-3d { text-shadow: 0 1px 0 rgba(201, 154, 46, .55), 0 2px 0 rgba(109, 80, 22, .55), 0 3px 0 rgba(63, 46, 12, .6), 0 5px 8px rgba(0, 0, 0, .6), 0 0 12px rgba(241, 193, 75, .22); }
+.ox-3d { text-shadow: 0 1px 0 rgba(46, 139, 201, .55), 0 2px 0 rgba(22, 74, 109, .55), 0 3px 0 rgba(12, 43, 63, .6), 0 5px 8px rgba(0, 0, 0, .6), 0 0 12px rgba(75, 175, 241, .22); }
 .ox-cnt { position: relative; }
 .ox-cnt.ox-run { -webkit-text-fill-color: transparent; }
 .ox-cnt.ox-run::after { content: attr(data-ox-show); position: absolute; left: 0; right: 0; top: 0; white-space: nowrap; text-align: inherit;
@@ -16,12 +16,12 @@
 .ox-card > .ox-sheen { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; z-index: 1;
   box-shadow: 0 1px 0 rgba(255, 255, 255, .05) inset, 0 2px 0 rgba(21, 24, 27, .9), 0 14px 30px -18px rgba(122, 125, 128, .55); }
 .ox-card > .ox-sheen > i { position: absolute; top: -20%; bottom: -20%; left: 0; width: 38%; opacity: 0;
-  background: linear-gradient(100deg, transparent 0%, rgba(206, 209, 212, .02) 30%, rgba(241, 193, 75, .08) 50%, rgba(206, 209, 212, .02) 70%, transparent 100%);
+  background: linear-gradient(100deg, transparent 0%, rgba(206, 209, 212, .02) 30%, rgba(75, 175, 241, .08) 50%, rgba(206, 209, 212, .02) 70%, transparent 100%);
   transform: translate3d(-120%, 0, 0) skewX(-14deg); }
 @keyframes ox-sweep { 0% { transform: translate3d(-120%, 0, 0) skewX(-14deg); opacity: 0; } 8% { opacity: 1; } 40% { transform: translate3d(330%, 0, 0) skewX(-14deg); opacity: 1; }
   44%, 100% { transform: translate3d(330%, 0, 0) skewX(-14deg); opacity: 0; } }
 .ox-card > .ox-sheen > .ox-rip { position: absolute; width: 120px; height: 120px; border-radius: 50%; pointer-events: none;
-  background: radial-gradient(circle, rgba(241, 193, 75, .35), rgba(122, 125, 128, .18) 45%, transparent 70%); }
+  background: radial-gradient(circle, rgba(75, 175, 241, .35), rgba(122, 125, 128, .18) 45%, transparent 70%); }
 /* holographic scanlines on account cards (m3-card / .acct cards), full tier only, still (no animation: zero cost) */
 html.ox-full .ox-card.ox-holo > .ox-sheen { background: repeating-linear-gradient(180deg, rgba(206, 209, 212, .025) 0 1px, transparent 1px 3px); }
 
@@ -63,7 +63,7 @@ html.ox-full .ox-in .ox-dot .ox-dotp { animation: ox-dotp 2.2s ease-in-out 4; } 
 .ox-tick { display: flex; align-items: center; gap: 8px; box-sizing: border-box; height: 34px; padding: 0 0 0 10px; border-radius: 12px; overflow: hidden;
   border: 1px solid #2f3235; background: linear-gradient(180deg, #0e1114, #04070a); box-shadow: 0 2px 0 #15181b, 0 10px 24px -14px rgba(122, 125, 128, .6); color: #e7eaed;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-.ox-tl { flex: 0 0 auto; font: 800 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .12em; color: #f1c14b; }
+.ox-tl { flex: 0 0 auto; font: 800 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .12em; color: #4baff1; }
 .ox-tl::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-right: 6px; border-radius: 50%; background: #77db89; box-shadow: 0 0 6px #77db89; vertical-align: 1px; }
 .ox-tv { position: relative; flex: 1 1 auto; min-width: 0; height: 100%; overflow: hidden;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 16px, #000 calc(100% - 22px), transparent); mask-image: linear-gradient(90deg, transparent, #000 16px, #000 calc(100% - 22px), transparent); }
@@ -71,7 +71,7 @@ html.ox-full .ox-in .ox-dot .ox-dotp { animation: ox-dotp 2.2s ease-in-out 4; } 
 @keyframes ox-marq { 0% { transform: translate3d(0, 0, 0); } 100% { transform: translate3d(-50%, 0, 0); } }
 .ox-ti { font: 600 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace; color: #c5c8cb; }
 .ox-ti time { margin-right: 6px; color: #929598; }
-.ox-ti.up { color: #9be8a9; } .ox-ti.dn { color: #ff9aa8; } .ox-ti.trade { font-weight: 800; } .ox-ti.pc { color: #f1c14b; }
+.ox-ti.up { color: #9be8a9; } .ox-ti.dn { color: #ff9aa8; } .ox-ti.trade { font-weight: 800; } .ox-ti.pc { color: #4baff1; }
 .ox-ti::before { content: '>'; margin-right: 6px; color: #7a7d80; }
 .ox-ti.none { color: #929598; font-style: italic; padding: 4px 8px; } .ox-ti.none::before { content: none; }
 html.ox-lite .ox-tv, html.ox-off .ox-tv { overflow-x: auto; -webkit-mask-image: none; mask-image: none; }
@@ -117,17 +117,17 @@ html.ox-off .ox-tiltc, body.oly-off .ox-tiltc { transform: none; transition: non
   padding: 3px 7px; border-radius: 7px; background: rgba(3, 6, 9, .8);   /* the label sits on a dark plate: a spike never runs through the words */
   font: 600 12px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace; color: #c5c8cb; text-shadow: 0 1px 2px #000; }
 .ox-eklab b { letter-spacing: .1em; font-size: 12px; color: #77db89; }
-.ox-ekg[data-state="slow"] .ox-eklab b { color: #f1c14b; } .ox-ekg[data-state="dead"] .ox-eklab b { color: #ff5d73; }
+.ox-ekg[data-state="slow"] .ox-eklab b { color: #4baff1; } .ox-ekg[data-state="dead"] .ox-eklab b { color: #ff5d73; }
 .ox-cklab { position: absolute; left: 168px; right: 10px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 4px; pointer-events: none;
   font: 600 12px/1.3 ui-monospace, SFMono-Regular, Menlo, monospace; color: #929598; }
-.ox-cklab b { font-size: 17px; color: #f1c14b; letter-spacing: .02em; } .ox-cklab .on { color: #77db89; font-weight: 800; } .ox-cklab .bw { color: #c5c8cb; }
+.ox-cklab b { font-size: 17px; color: #4baff1; letter-spacing: .02em; } .ox-cklab .on { color: #77db89; font-weight: 800; } .ox-cklab .bw { color: #c5c8cb; }
 @media (max-width: 359px) { .ox-cklab { left: 150px; } }
 .ox-gllab { position: absolute; left: 10px; right: 10px; bottom: 7px; display: flex; gap: 8px; align-items: baseline; pointer-events: none;
   font: 600 12px/1.25 ui-monospace, SFMono-Regular, Menlo, monospace; color: #929598; text-shadow: 0 1px 2px #000; }
-.ox-gllab b { flex: 0 0 auto; color: #f1c14b; letter-spacing: .1em; font-size: 12px; } .ox-gllab span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ox-gllab b { flex: 0 0 auto; color: #4baff1; letter-spacing: .1em; font-size: 12px; } .ox-gllab span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ox-burst { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 2147483000; }
 .ox-btag { position: fixed; left: 50%; top: 30%; z-index: 2147483001; transform: translate(-50%, 0); padding: 10px 16px; border-radius: 999px; pointer-events: none;
-  font: 800 14px/1 system-ui, sans-serif; color: #1a1205; background: linear-gradient(180deg, #ffe08a, #f1c14b); box-shadow: 0 0 30px rgba(241, 193, 75, .7); animation: ox-btag 3.2s ease-out both; }
+  font: 800 14px/1 system-ui, sans-serif; color: #1a1205; background: linear-gradient(180deg, #8ad0ff, #4baff1); box-shadow: 0 0 30px rgba(75, 175, 241, .7); animation: ox-btag 3.2s ease-out both; }
 @keyframes ox-btag { 0% { opacity: 0; transform: translate(-50%, 12px) scale(.9); } 12% { opacity: 1; transform: translate(-50%, 0) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -10px); } }
 .ox-rib { pointer-events: none; }
 /* the NQ footprint strip: a 3D slab (the depth frame comes from nq/motion3d.css) */
@@ -151,7 +151,7 @@ html.ox-full .ox-ekg.ox-in:not([data-state="dead"]) .ox-ekstrip { animation: ox-
 @keyframes ox-ek { 0% { transform: translate3d(0, 0, 0); } 100% { transform: translate3d(calc(var(--ox-ekw, 360px) * -1), 0, 0); } }
 .ox-ekhead { position: absolute; right: 18px; width: 6px; height: 6px; border-radius: 50%; background: #fff; box-shadow: 0 0 8px #77db89; opacity: .9; }
 .ox-ekg[data-state="dead"] .ox-ekhead { background: #ff5d73; box-shadow: 0 0 8px #ff5d73; }
-.ox-ekg[data-state="slow"] .ox-ekhead { box-shadow: 0 0 8px #f1c14b; }
+.ox-ekg[data-state="slow"] .ox-ekhead { box-shadow: 0 0 8px #4baff1; }
 html.ox-hidden .ox-ekstrip { animation-play-state: paused !important; }
 html.ox-off .ox-ekstrip, body.oly-off .ox-ekstrip { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { .ox-ekstrip { animation: none !important; } }
@@ -164,10 +164,10 @@ html.ox-off .ox-ekstrip, body.oly-off .ox-ekstrip { animation: none !important; 
 .ox-vring svg { display: block; overflow: visible; }
 .ox-vt { stroke: rgba(206, 209, 212, .35); stroke-width: 1; }
 .ox-vtr { fill: none; stroke: #1c1f22; stroke-width: 5; }
-.ox-varc { fill: none; stroke: #f1c14b; stroke-width: 5; stroke-linecap: round; filter: drop-shadow(0 0 3px rgba(241, 193, 75, .55)); }
+.ox-varc { fill: none; stroke: #4baff1; stroke-width: 5; stroke-linecap: round; filter: drop-shadow(0 0 3px rgba(75, 175, 241, .55)); }
 .ox-vhub { transform-box: view-box; transform-origin: 32px 32px; }
 .ox-vhub circle { fill: #0c0f12; stroke: rgba(122, 125, 128, .7); stroke-width: 1.2; } .ox-vhub line { stroke: rgba(122, 125, 128, .8); stroke-width: 1.4; stroke-linecap: round; }
-.ox-vp { position: absolute; inset: 0; display: grid; place-items: center; font: 800 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace; color: #f1c14b; pointer-events: none; }
+.ox-vp { position: absolute; inset: 0; display: grid; place-items: center; font: 800 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace; color: #4baff1; pointer-events: none; }
 .ox-vn { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 12px/1.2 system-ui, sans-serif; color: #e7eaed; }
 .ox-vd small { font: 600 12px/1.1 ui-monospace, Menlo, monospace; color: #929598; }
 .ox-vd.full .ox-varc { stroke: #77db89; filter: drop-shadow(0 0 5px rgba(119, 219, 137, .8)); } .ox-vd.full .ox-vp { color: #77db89; }
@@ -175,4 +175,4 @@ html.ox-off .ox-ekstrip, body.oly-off .ox-ekstrip { animation: none !important; 
 
 /* svg chart crosshair (only on charts that had none) */
 .ox-xh { pointer-events: none; transition: opacity .15s; } .ox-xh line { stroke: rgba(206, 209, 212, .45); stroke-width: 1; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
-.ox-xh circle { fill: #f1c14b; stroke: #000; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.ox-xh circle { fill: #4baff1; stroke: #000; stroke-width: 1; vector-effect: non-scaling-stroke; }

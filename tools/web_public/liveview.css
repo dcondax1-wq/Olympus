@@ -5,7 +5,7 @@
 .lv-root {
   --lv-bg: radial-gradient(1200px 600px at 30% -10%, rgba(56,189,248,.14), transparent 60%), radial-gradient(900px 500px at 100% 0%, rgba(139,92,246,.14), transparent 60%), linear-gradient(180deg, var(--oly-th-n5, #0a1230) 0%, var(--oly-th-n2, #050816) 55%, var(--oly-th-n1, #02030a) 100%);
   --lv-bar: rgba(var(--oly-th-n4-rgb, 9,14,36),.72); --lv-glass: rgba(var(--oly-th-n5-rgb, 16,24,52),.55); --lv-glass2: rgba(22,32,66,.62); --lv-line: rgba(var(--oly-th-n26-rgb, 148,163,184),.16); --lv-line2: rgba(var(--oly-th-n26-rgb, 148,163,184),.26);
-  --lv-ink: var(--oly-th-n38, #e8eefc); --lv-ink2: var(--oly-th-n32, #b8c4dc); --lv-mut: #7f8fb0; --lv-ok: var(--oly-th-g8, #2cf29a); --lv-no: var(--oly-th-r10, #ff4d79); --lv-wait: var(--oly-th-a10, #ffbe4d); --lv-acc: #38bdf8;
+  --lv-ink: var(--oly-th-n38, #e8eefc); --lv-ink2: var(--oly-th-n32, #b8c4dc); --lv-mut: #7f8fb0; --lv-ok: var(--oly-th-g8, #2cf29a); --lv-no: var(--oly-th-r10, #ff4d79); --lv-wait: var(--oly-th-a10, #4db8ff); --lv-acc: #38bdf8;
   --lv-shadow: 0 18px 40px -12px rgba(0,0,0,.65), 0 2px 0 rgba(255,255,255,.04) inset, 0 0 0 1px rgba(var(--oly-th-n26-rgb, 148,163,184),.10) inset;
   --lv-btn: rgba(20,30,62,.7); --lv-btn-h: rgba(30,44,88,.85); --lv-chip: rgba(56,72,120,.35); --lv-chip-on: rgba(56,189,248,.16);
   --lv-glow: 1;

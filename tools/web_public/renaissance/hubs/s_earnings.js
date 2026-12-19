@@ -10,7 +10,7 @@ import { boot, json, put, H, THREE } from './hubs.js?v=2';
 const R = 8.2, DAYS = 91, TAU = Math.PI * 2;
 /* angle a (0 = today, nearest the camera; clockwise seen from above) at radius r -> world x, z */
 const PX = (a, r) => -Math.sin(a) * r, PZ = (a, r) => Math.cos(a) * r;
-const COLS = ['#FF5A5F', '#FF8A5B', '#FFC15E', '#FF6F91', '#FFA3A6', '#FFD3B5', '#F2545B', '#FFB199'];
+const COLS = ['#FF5A5F', '#FF8A5B', '#5EBFFF', '#FF6F91', '#FFA3A6', '#FFD3B5', '#F2545B', '#FFB199'];
 const ST = { sel: -1, api: null, cos: [], tick: 0 };
 const DOC = document;
 

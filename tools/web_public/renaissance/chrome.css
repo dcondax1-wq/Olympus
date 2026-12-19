@@ -4,9 +4,9 @@
    The other scheme (theme.js: data-scheme) shows a one-scheme page as its negative; pictures, films, canvases and 3D turn back. */
 
 :root[data-oc] {
-  --oc-bg: rgba(15, 16, 18, .84); --oc-line: #2a2d31; --oc-ink: #eef0f3; --oc-soft: #d3d6db; --oc-off: #a7acb3; --oc-on: #f1c14b;
+  --oc-bg: rgba(15, 16, 18, .84); --oc-line: #2a2d31; --oc-ink: #eef0f3; --oc-soft: #d3d6db; --oc-off: #a7acb3; --oc-on: #4baff1;
   --oc-chip: rgba(26, 27, 30, .58); --oc-chip-line: rgba(255, 255, 255, .09);
-  --thm-ink: #eef0f3; --thm-line: #6c7179; --thm-bg: rgba(15, 16, 18, .55); --thm-focus: #f1c14b;   /* the light / dark button (theme.js) */
+  --thm-ink: #eef0f3; --thm-line: #6c7179; --thm-bg: rgba(15, 16, 18, .55); --thm-focus: #4baff1;   /* the light / dark button (theme.js) */
   --oc-tab-h: 64px;
 }
 :root[data-oc][data-oc-area="money"] {

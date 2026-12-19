@@ -46,7 +46,7 @@
   const PERIOD_OF = { '2026': '2026 YTD', H1: '2026 H1 (picked on)', H2: '2026 H2 (check)', '2021-25': '2021-25 (reference)' };
   const inSpan = (sp, d) => sp === '2026' ? d >= '2026' : sp === 'H1' ? d >= '2026' && d <= '2026-06-30' : sp === 'H2' ? d >= '2026-07-01' : d < '2026';
   const WD = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-  const EXIT_C = { TARGET: '#2ee59d', STOP: '#ff5a7a', BE: '#9aa3b5', TIME: '#ffb547' };
+  const EXIT_C = { TARGET: '#2ee59d', STOP: '#ff5a7a', BE: '#9aa3b5', TIME: '#47b5ff' };
   const med = (a) => { const s = a.filter((v) => ok(v)).map(Number).sort((x, y) => x - y); return s.length ? (s.length % 2 ? s[s.length >> 1] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2) : null; };
   const sum = (a, f) => a.reduce((s, x) => s + (f ? f(x) : x), 0);
   const hm = (m) => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');

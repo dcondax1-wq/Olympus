@@ -1302,7 +1302,7 @@ def write_chart(path, df, state, res, today):
         for a, z in KILLZONES:                            # shade the killzones
             idx = [i for i, t in enumerate(ts) if a <= et(t).hour * 60 + et(t).minute < z]
             if idx:
-                ax.axvspan(idx[0] - 0.5, idx[-1] + 0.5, color="#f5c542", alpha=0.07)
+                ax.axvspan(idx[0] - 0.5, idx[-1] + 0.5, color="#42adf5", alpha=0.07)
         lo, hi = float(d["low"].min()), float(d["high"].max())
         pad = (hi - lo) * 0.25 or 10
         ylo, yhi = lo - pad * 0.4, hi + pad * 0.4

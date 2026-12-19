@@ -23,14 +23,14 @@ import { citadel } from './colosseum.js?v=c2';
 const TAU = Math.PI * 2;
 const hdr = (c, k) => new THREE.Color(c).multiplyScalar(1 + (k - 1) * 0.45);      // AGORA: warm light, a little above 1 only (bloom <= 0.25)
 const calmNeon = (o) => M.neon(Object.assign({}, o, { intensity: (o.intensity || 1) * 0.5 }));
-const AGORA3D = { sky: '#2b2018', fog: '#2a2018', emissive: '#c8a24a', bloom: '#e0b060', accent: '#c8a24a' };
-const TIER_COLOR = { bronze: '#e0a060', silver: '#f3ece0', gold: '#c8a24a', legend: '#b08064' };
+const AGORA3D = { sky: '#2b2018', fog: '#2a2018', emissive: '#4a96c8', bloom: '#60ade0', accent: '#4a96c8' };
+const TIER_COLOR = { bronze: '#e0a060', silver: '#e0ebf3', gold: '#4a96c8', legend: '#b08064' };
 const STEP_R = [3.5, 2.9, 2.3, 1.7, 1.1], STEP_H = 0.5;
 
 function glowTexture() {
   const c = document.createElement('canvas'); c.width = c.height = 64;
   const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-  r.addColorStop(0, 'rgba(243, 236, 224,1)'); r.addColorStop(0.25, 'rgba(243, 236, 224,.75)'); r.addColorStop(1, 'rgba(200, 162, 74,0)');
+  r.addColorStop(0, 'rgba(224, 235, 243,1)'); r.addColorStop(0.25, 'rgba(224, 235, 243,.75)'); r.addColorStop(1, 'rgba(74, 150, 200,0)');
   g.fillStyle = r; g.fillRect(0, 0, 64, 64);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
   return t;
@@ -55,7 +55,7 @@ export function createScene(canvas, { O = null } = {}) {
   scene.fog = new THREE.FogExp2(0x2a2018, 0.009);
   const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 400);
   let lite = false, dirty = true, qcb = null, dr = null;
-  const rc = createRenderer({ canvas, scene, camera, env: 'night', tint: '#c8a24a', theme: AGORA3D, exposure: 1.0, maxDpr: 1.75,
+  const rc = createRenderer({ canvas, scene, camera, env: 'night', tint: '#4a96c8', theme: AGORA3D, exposure: 1.0, maxDpr: 1.75,
     bloom: { strength: 0.22, radius: 0.5, threshold: 1.0 },
     onQuality: (l) => { lite = l === 'low' || l === 'off'; applyLite(); dirty = true; if (qcb) qcb(l); } });
   lite = rc.quality() === 'low' || rc.quality() === 'off';
@@ -64,14 +64,14 @@ export function createScene(canvas, { O = null } = {}) {
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e3 = new THREE.Euler(), s3 = new THREE.Vector3(1, 1, 1), p3 = new THREE.Vector3();
 
   // ---- light
-  scene.add(new THREE.HemisphereLight('#ffe2b8', '#3a2a1a', 0.75));
-  const moon = new THREE.DirectionalLight('#ffd9a0', 1.5); moon.position.set(-9, 16, 10); scene.add(moon);      // the sun
-  const crownLight = new THREE.PointLight('#e0b060', 30, 30, 1.6); crownLight.position.set(0, 5.4, 0); scene.add(crownLight);
+  scene.add(new THREE.HemisphereLight('#b8e3ff', '#3a2a1a', 0.75));
+  const moon = new THREE.DirectionalLight('#a0d9ff', 1.5); moon.position.set(-9, 16, 10); scene.add(moon);      // the sun
+  const crownLight = new THREE.PointLight('#60ade0', 30, 30, 1.6); crownLight.position.set(0, 5.4, 0); scene.add(crownLight);
   const rimLight = new THREE.PointLight('#e0a060', 10, 40, 1.8); rimLight.position.set(0, 12, -14); scene.add(rimLight);
 
   // ---- sky
   const stars = M.starfield({ count: 260, radius: 170, size: 1.6 }); scene.add(stars);
-  const neb = M.nebula({ colors: ['#e0b060', '#9c6b3c', '#4b7a99', '#c96a4a'], count: 8, radius: 90, size: 95, opacity: 0.1 }); neb.position.y = 18; scene.add(neb);
+  const neb = M.nebula({ colors: ['#60ade0', '#9c6b3c', '#4b7a99', '#c96a4a'], count: 8, radius: 90, size: 95, opacity: 0.1 }); neb.position.y = 18; scene.add(neb);
 
   // ---- the floor: sand, a marble disc under the ladder, a gold ring, a marble plaza ring
   const sand = new THREE.Mesh(new THREE.CircleGeometry(15.5, 72), new THREE.MeshStandardMaterial({ color: '#392716', roughness: 0.96, metalness: 0 }));
@@ -129,7 +129,7 @@ export function createScene(canvas, { O = null } = {}) {
   scene.add(braz, legs);
 
   // ---- the rank ladder: five marble steps, a neon edge in each rank's colour
-  const ladder = [], RANK_TINT = ['#afa79d', '#e0a060', '#f3ece0', '#c8a24a', '#e0a060'];
+  const ladder = [], RANK_TINT = ['#afa79d', '#e0a060', '#e0ebf3', '#4a96c8', '#e0a060'];
   for (let i = 0; i < 5; i++) {
     const stepMat = M.marble({ color: new THREE.Color('#bbb4ac').lerp(new THREE.Color(RANK_TINT[i]), 0.35), gold: false, scale: 0.8, roughness: 0.25 });
     const g = new THREE.Mesh(new THREE.CylinderGeometry(STEP_R[i], STEP_R[i] + 0.08, STEP_H, 48), stepMat);
@@ -142,8 +142,8 @@ export function createScene(canvas, { O = null } = {}) {
   const TOP = STEP_H * 5 + 0.05;
   const altar = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.7, 0.5, 24), M.metal({ kind: 'gold' }));
   altar.position.y = TOP + 0.25; scene.add(altar);
-  const marker = new THREE.Mesh(new THREE.SphereGeometry(0.17, 14, 10), calmNeon({ color: '#f3ece0', intensity: 5 }));
-  const markerGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, color: hdr('#c8a24a', 1.6), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+  const marker = new THREE.Mesh(new THREE.SphereGeometry(0.17, 14, 10), calmNeon({ color: '#e0ebf3', intensity: 5 }));
+  const markerGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, color: hdr('#4a96c8', 1.6), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
   markerGlow.scale.set(1.3, 1.3, 1); marker.add(markerGlow); scene.add(marker);
 
   // ---- the crown above the ladder, the column of light
@@ -161,9 +161,9 @@ export function createScene(canvas, { O = null } = {}) {
   crown.add(leaves);
   const band = new THREE.Mesh(new THREE.TorusGeometry(1.2, 0.03, 8, 64, TAU - 0.44), gold);
   band.rotation.x = Math.PI / 2; band.rotation.z = Math.PI / 2 + 0.22; crown.add(band);
-  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, color: hdr('#c8a24a', 1.1), transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false }));
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, color: hdr('#4a96c8', 1.1), transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false }));
   halo.scale.set(5.2, 5.2, 1); halo.position.copy(crown.position); scene.add(halo);
-  const colMat = lightColumnMaterial('#c8a24a'), coreMat = lightColumnMaterial('#f3ece0'), ghostMat = lightColumnMaterial('#c8a24a', 0.16);
+  const colMat = lightColumnMaterial('#4a96c8'), coreMat = lightColumnMaterial('#e0ebf3'), ghostMat = lightColumnMaterial('#4a96c8', 0.16);
   const colGeo = new THREE.CylinderGeometry(0.55, 0.55, 1, 32, 1, true); colGeo.translate(0, 0.5, 0);
   const column = new THREE.Mesh(colGeo, colMat), core = new THREE.Mesh(colGeo, coreMat), ghost = new THREE.Mesh(colGeo, ghostMat);
   column.position.y = core.position.y = ghost.position.y = TOP + 0.5; core.scale.set(0.35, 1, 0.35); ghost.scale.set(1.02, 12, 1.02);
@@ -171,7 +171,7 @@ export function createScene(canvas, { O = null } = {}) {
   const NM = 150, mp = new Float32Array(NM * 3), mv = new Float32Array(NM);
   for (let i = 0; i < NM; i++) { const a = Math.random() * TAU, r = Math.random() * 0.5; mp[i * 3] = Math.cos(a) * r; mp[i * 3 + 1] = Math.random() * 10; mp[i * 3 + 2] = Math.sin(a) * r; mv[i] = 0.6 + Math.random() * 1.4; }
   const motes = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(mp, 3)),
-    new THREE.PointsMaterial({ map: glow, color: hdr('#f0dca0', 1.3), size: 0.2, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+    new THREE.PointsMaterial({ map: glow, color: hdr('#a0d0f0', 1.3), size: 0.2, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
   motes.position.y = TOP + 0.5; scene.add(motes);
 
   // ---- the 12 Labour statues (ring r = 9)
@@ -187,7 +187,7 @@ export function createScene(canvas, { O = null } = {}) {
     const base = new THREE.Mesh(baseGeo, plinth); base.position.y = 0.3;
     const body = new THREE.Mesh(bodyGeo, stoneMat); body.position.y = 0.6;
     const head = new THREE.Mesh(headGeo, stoneMat); head.position.y = 2.28;
-    const h = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, color: hdr('#c8a24a', 1.4), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
+    const h = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, color: hdr('#4a96c8', 1.4), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
     h.scale.set(2.6, 3.4, 1); h.position.y = 1.6;
     g.add(base, body, head, h); scene.add(g);
     statues.push({ g, body, head, halo: h, id: null, earned: false, i });
@@ -197,10 +197,10 @@ export function createScene(canvas, { O = null } = {}) {
   const NT = 28, tInfo = [];
   const cupProfile = [[0, 0], [0.16, 0], [0.18, 0.04], [0.06, 0.1], [0.05, 0.22], [0.2, 0.3], [0.27, 0.5], [0.24, 0.6], [0.2, 0.52], [0.13, 0.36], [0, 0.3]].map(([x, y]) => new THREE.Vector2(x, y));
   const cupGeo = new THREE.LatheGeometry(cupProfile, 14);
-  const cupMat = M.metal({ kind: 'chrome', color: '#f3ece0', roughness: 0.16 });
+  const cupMat = M.metal({ kind: 'chrome', color: '#e0ebf3', roughness: 0.16 });
   const cups = new THREE.InstancedMesh(cupGeo, cupMat, NT);
   const peds = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.3, 0.36, 0.7, 14), plinth, NT);
-  const sparks = new THREE.InstancedMesh(new THREE.SphereGeometry(0.06, 8, 6), calmNeon({ color: '#f3ece0', intensity: 5 }), NT);
+  const sparks = new THREE.InstancedMesh(new THREE.SphereGeometry(0.06, 8, 6), calmNeon({ color: '#e0ebf3', intensity: 5 }), NT);
   const dark = new THREE.Color('#352e27');
   const cupPos = [];
   for (let i = 0; i < NT; i++) {
@@ -215,7 +215,7 @@ export function createScene(canvas, { O = null } = {}) {
 
   // ---- the boss: a glass crystal with a neon core, HP pips on a ring, shards when it is slain
   const boss = new THREE.Group(); boss.position.set(0, 5, -12.5); scene.add(boss);
-  const bossShell = new THREE.Mesh(new THREE.IcosahedronGeometry(1.15, 1), M.glass({ color: '#f3ece0', rim: '#c96a4a', opacity: 0.28 }));
+  const bossShell = new THREE.Mesh(new THREE.IcosahedronGeometry(1.15, 1), M.glass({ color: '#e0ebf3', rim: '#c96a4a', opacity: 0.28 }));
   const bossCore = new THREE.Mesh(new THREE.IcosahedronGeometry(0.55, 0), calmNeon({ color: '#c96a4a', intensity: 4 }));
   const bossWire = new THREE.Mesh(new THREE.IcosahedronGeometry(1.35, 0), new THREE.MeshBasicMaterial({ color: hdr('#c96a4a', 1.6), wireframe: true, transparent: true, opacity: 0.5 }));
   const bossHalo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, color: hdr('#c96a4a', 1.2), transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false }));
@@ -240,7 +240,7 @@ export function createScene(canvas, { O = null } = {}) {
       pts.push(p);
     }
     const mesh = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, 0.07, 5, false),
-      new THREE.MeshBasicMaterial({ color: hdr('#f3ece0', 2.6), transparent: true, opacity: 1, fog: false }));
+      new THREE.MeshBasicMaterial({ color: hdr('#e0ebf3', 2.6), transparent: true, opacity: 1, fog: false }));
     scene.add(mesh);
     return mesh;
   }
@@ -252,7 +252,7 @@ export function createScene(canvas, { O = null } = {}) {
       vel[i * 3] = Math.cos(a) * s * u; vel[i * 3 + 1] = 3 + Math.random() * 7; vel[i * 3 + 2] = Math.sin(a) * s * u;
     }
     const pts = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(pos, 3)),
-      new THREE.PointsMaterial({ map: glow, color: hdr('#c8a24a', 1.4), size: 0.36, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+      new THREE.PointsMaterial({ map: glow, color: hdr('#4a96c8', 1.4), size: 0.36, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
     scene.add(pts);
     return { pts, vel, age: 0, n };
   }
@@ -279,7 +279,7 @@ export function createScene(canvas, { O = null } = {}) {
   }
 
   // ---- state
-  const st = { progress: 0, shown: 0, color: new THREE.Color('#c8a24a'), labours: [], rank: 0, ranks: [], marker: 0, trophies: [], boss: null };
+  const st = { progress: 0, shown: 0, color: new THREE.Color('#4a96c8'), labours: [], rank: 0, ranks: [], marker: 0, trophies: [], boss: null };
   let pick = null, levelups = 0;
   const bossColor = new THREE.Color('#c96a4a');
   function applyBoss() {
@@ -294,13 +294,13 @@ export function createScene(canvas, { O = null } = {}) {
     const max = Math.max(1, Math.min(6, b.max | 0)), left = Math.max(0, Math.min(max, (b.max | 0) - (b.hits | 0)));
     pips.forEach((p, i) => { p.visible = i < max; p.material.color.copy(i < left ? bossColor.clone().multiplyScalar(4) : new THREE.Color('#312b24')); });
     bossShell.visible = bossWire.visible = b.state !== 'slain' || !b.shattered;
-    if (b.state === 'slain') { bossCore.material.color.set('#c8a24a').multiplyScalar(5); bossHalo.material.color.set('#c8a24a').multiplyScalar(1.3); }
+    if (b.state === 'slain') { bossCore.material.color.set('#4a96c8').multiplyScalar(5); bossHalo.material.color.set('#4a96c8').multiplyScalar(1.3); }
     boss.userData.state = b.state;
   }
   function shatter() {
     shards.children.slice().forEach(dispose3);
     for (let i = 0; i < 26; i++) {
-      const s = new THREE.Mesh(new THREE.TetrahedronGeometry(0.22 + Math.random() * 0.2), new THREE.MeshBasicMaterial({ color: hdr('#c8a24a', 2.5), transparent: true, opacity: 1 }));
+      const s = new THREE.Mesh(new THREE.TetrahedronGeometry(0.22 + Math.random() * 0.2), new THREE.MeshBasicMaterial({ color: hdr('#4a96c8', 2.5), transparent: true, opacity: 1 }));
       s.position.copy(boss.position); s.userData.v = new THREE.Vector3((Math.random() - 0.5) * 5, Math.random() * 4, (Math.random() - 0.5) * 5); s.userData.age = 0;
       shards.add(s);
     }
@@ -309,7 +309,7 @@ export function createScene(canvas, { O = null } = {}) {
   }
   function setState(s) {
     st.progress = Math.max(0.03, Math.min(1, +s.progress || 0));
-    st.color.set(s.color || '#c8a24a');
+    st.color.set(s.color || '#4a96c8');
     halo.material.color.copy(st.color).multiplyScalar(1.1); crownLight.color.copy(st.color); markerGlow.material.color.copy(st.color).multiplyScalar(1.6);
     (s.labours || []).forEach((l, i) => {
       const x = statues[i]; if (!x) return;
@@ -331,7 +331,7 @@ export function createScene(canvas, { O = null } = {}) {
       st.trophies = s.trophies;
       for (let i = 0; i < NT; i++) {
         const t = s.trophies[i];
-        const c = t && t.earned ? new THREE.Color(TIER_COLOR[t.tier] || '#c8a24a') : dark;
+        const c = t && t.earned ? new THREE.Color(TIER_COLOR[t.tier] || '#4a96c8') : dark;
         cups.setColorAt(i, c);
         const [x, z] = cupPos[i];
         m4.makeScale(t && t.earned ? 1 : 0, t && t.earned ? 1 : 0, t && t.earned ? 1 : 0).setPosition(x, 1.42, z); sparks.setMatrixAt(i, m4);
@@ -359,7 +359,7 @@ export function createScene(canvas, { O = null } = {}) {
     if (dr && rank) dr.cheer(4400);
     if (rank) {
       const c = '#' + st.color.getHexString();
-      fx.rings = [shockRing(0.35, c), shockRing(0.85, '#c8a24a'), shockRing(1.35, '#f3ece0')];
+      fx.rings = [shockRing(0.35, c), shockRing(0.85, '#4a96c8'), shockRing(1.35, '#e0ebf3')];
       fx.petals = petals(lite ? 70 : 180, c);
     }
     fx.t0 = performance.now(); fx.rank = rank; fx.hold = !!hold; fx.on = true;

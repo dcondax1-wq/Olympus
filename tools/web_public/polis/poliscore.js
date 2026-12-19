@@ -37,7 +37,7 @@
 
   // ------------------------------------------------------------------------------------------------ the harbour of the bots
   var BOTS = [
-    { key: 'lit', name: 'LIT', who: 'Zlarior 50K', mark: 'Λ', colour: '#c8a24a', app: 'nq' },
+    { key: 'lit', name: 'LIT', who: 'Zlarior 50K', mark: 'Λ', colour: '#4a96c8', app: 'nq' },
     { key: 'atlas', name: 'ATLAS', who: 'ATLAS 25K', mark: 'A', colour: '#4b7a99', app: 'nq' },
     { key: 'blitz', name: 'BLITZ', who: 'BLITZ 25K', mark: 'Β', colour: '#c96a4a', app: 'nq' },
     { key: 'kalshi', name: 'Kalshi', who: 'the Kalshi bot', mark: 'K', colour: '#7f8a52', app: 'kalshi' }

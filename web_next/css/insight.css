@@ -108,7 +108,7 @@
    the [data-dp-n] numbers up): frosted glass cards with lit edges and depth shadows, an aura behind the grid, a neon colour
    per strategy (Zlarior blue, ATLAS orange, Strategy 3 purple), glowing 3D tubes and steps, beveled grade and number chips.
    Dark first; the light theme keeps the depth with soft shadows and no glow on text. Motion off / reduced motion: still. */
-#page-insight { --in-e: cubic-bezier(.2, .8, .2, 1); --in-n-lit: #4b7a99; --in-n-atlas: #ff9a3d; --in-n-s3: #c9a06a; --in-neon: var(--accent);
+#page-insight { --in-e: cubic-bezier(.2, .8, .2, 1); --in-n-lit: #4b7a99; --in-n-atlas: #ff9a3d; --in-n-s3: #6aa3c9; --in-neon: var(--accent);
   --in-g1: color-mix(in srgb, var(--surface) 76%, transparent); --in-g2: color-mix(in srgb, var(--surface) 52%, transparent);
   --in-hi: rgba(255, 255, 255, .09); --in-well: rgba(0, 0, 0, .34); --in-wellhi: rgba(255, 255, 255, .05);
   --in-tile: linear-gradient(180deg, rgba(255, 255, 255, .05), rgba(255, 255, 255, .012));

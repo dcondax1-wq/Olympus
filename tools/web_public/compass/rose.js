@@ -13,8 +13,8 @@ export function createRose(canvas, opts) {
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(32, 1.3, 0.1, 60);
     scene.background = new THREE.Color('#2a2118');
-    rc = createRenderer({ canvas, scene, camera, maxDpr: 2, tint: '#c8a24a', env: 'night',
-      theme: { sky: '#3a2c1c', fog: '#2a2118', emissive: '#c8a24a', bloom: '#e0b060', accent: '#c8a24a' }, bloom: { strength: 0.2, radius: 0.5, threshold: 1.0 } });
+    rc = createRenderer({ canvas, scene, camera, maxDpr: 2, tint: '#4a96c8', env: 'night',
+      theme: { sky: '#3a2c1c', fog: '#2a2118', emissive: '#4a96c8', bloom: '#60ade0', accent: '#4a96c8' }, bloom: { strength: 0.2, radius: 0.5, threshold: 1.0 } });
     const q = rc.quality();
     if (q === 'low' || q === 'off') { rc.dispose(); return { ok: false, mode: 'lite', reason: 'quality ' + q }; }
     return build(rc, scene, camera, canvas, o);
@@ -29,9 +29,9 @@ function build(rc, scene, camera, canvas, o) {
   const D = dress({ rc, scene, camera, palette: 'golden', hdri: 'golden', envI: 0.85, sunDir: [0.45, 0.8, 0.4], key: 2.4, shadowExt: 4, metalEnv: 1.9, sky: { sunX: 0.8, sunY: 0.7, templeX: 0.2, horizon: 0.35 }, fogNear: 12, fogFar: 30 });
   const { kit, B } = D;
   D.ground({ mat: 'paving', color: '#8a7860', y: -0.5, r: 24 });
-  B.add('marble:uv', new THREE.CylinderGeometry(3.25, 3.3, 0.18, 72), mat4(0, -0.41, 0), '#cfc5b0');
-  B.add('marble:uv', new THREE.CylinderGeometry(2.95, 3.0, 0.18, 72), mat4(0, -0.23, 0), '#ddd3c1');
-  B.add('marble:uv', new THREE.CylinderGeometry(2.6, 2.7, 0.2, 72), mat4(0, -0.04, 0), '#ece4d5');
+  B.add('marble:uv', new THREE.CylinderGeometry(3.25, 3.3, 0.18, 72), mat4(0, -0.41, 0), '#b0c3cf');
+  B.add('marble:uv', new THREE.CylinderGeometry(2.95, 3.0, 0.18, 72), mat4(0, -0.23, 0), '#c1d2dd');
+  B.add('marble:uv', new THREE.CylinderGeometry(2.6, 2.7, 0.2, 72), mat4(0, -0.04, 0), '#d5e3ec');
   B.add('bronze', new THREE.TorusGeometry(2.62, 0.06, 10, 96), mat4(0, 0.07, 0, 0, 1, Math.PI / 2));
   D.build(scene);
   // the painted dial: a wind rose, the degree ticks, the four meanings, a key rim (one transparent decal)

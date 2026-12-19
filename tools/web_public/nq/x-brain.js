@@ -222,7 +222,7 @@ export function netOf(bot, decisions, stageN) {
 // The areas of the one brain (x right, y up, z towards you; the brain spans ~2.2 x 1.7 x 1.6 world units). px/py = the 400x280 poster spot.
 export const AREAS = [
   { k: 'lit', name: 'LIT', tone: 'violet', col: '#9d59ee', p: [-0.9, 0.16, 0.3], px: 104, py: 118, what: 'Liquidity sweeps: a level is swept, then a 5-minute change of state.' },
-  { k: 'atlas', name: 'ATLAS', tone: 'gold', col: '#f1c14b', p: [0.9, 0.16, 0.3], px: 296, py: 118, what: 'Three members: EMA pullback, MACD sweep divergence, S/R day-level reclaim.' },
+  { k: 'atlas', name: 'ATLAS', tone: 'gold', col: '#4baff1', p: [0.9, 0.16, 0.3], px: 296, py: 118, what: 'Three members: EMA pullback, MACD sweep divergence, S/R day-level reclaim.' },
   { k: 'market', name: 'Market', tone: 'mint', col: '#77db89', p: [0, 0.08, -0.62], px: 200, py: 150, what: 'What price is doing: the levels the bots watch, the sweeps, the window, the VIX band.' },
   { k: 'risk', name: 'Risk', tone: 'rose', col: '#ff8fa3', p: [0, -0.66, 0.34], px: 200, py: 236, what: 'The size and rule checks: stop size, target room, one trade a day, one position an account.' },
   { k: 'news', name: 'News', tone: 'ice', col: '#8fd3ff', p: [0, 0.9, 0.02], px: 200, py: 44, what: 'Scheduled releases from the morning brief (the bots trade through them: no news block).' },

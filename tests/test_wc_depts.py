@@ -90,7 +90,7 @@ def static():
     hits = {f: len(RX.findall(read(f))) for f in MINE} if RX else {}
     check("a. the new files never name the hidden bot (tests.test_no_blitz_public's pattern)", RX is not None and not any(hits.values()), hits)
     css = read("wcdepts.css")
-    look = re.findall(r"serif|perspective|rotate[XYZ3]|text-shadow|#9d59ee|#f1c14b|Orbitron|neon", css, re.I)
+    look = re.findall(r"serif|perspective|rotate[XYZ3]|text-shadow|#9d59ee|#4baff1|Orbitron|neon", css, re.I)
     check("a. wcdepts.css keeps the Executive Monochrome look (no serif, no 3D, no glow, no Olympus-night colours)", not look, look)
     check("a. wccore.js is pure (no imports, no DOM, no storage)", not re.search(r"^\s*import\b", js["wccore.js"], re.M) and "document." not in js["wccore.js"] and "localStorage" not in js["wccore.js"])
     exp = re.findall(r"export const DEPTS = \{([^}]*)\}", js["wcmore.js"])

@@ -18,9 +18,9 @@ JV = os.path.join(WEB, "jarvis")
 
 SVG = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1254 1254">
 <defs>
-<linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset=".55" stop-color="#f5a623"/><stop offset="1" stop-color="#b86a0a"/></linearGradient>
-<linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd24a"/><stop offset="1" stop-color="#9a5a08"/></linearGradient>
-<linearGradient id="r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc247"/><stop offset="1" stop-color="#ff7a18" stop-opacity=".6"/></linearGradient>
+<linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7acaff"/><stop offset=".55" stop-color="#23a1f5"/><stop offset="1" stop-color="#b86a0a"/></linearGradient>
+<linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4ab7ff"/><stop offset="1" stop-color="#9a5a08"/></linearGradient>
+<linearGradient id="r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#47b5ff"/><stop offset="1" stop-color="#ff7a18" stop-opacity=".6"/></linearGradient>
 </defs>
 <rect width="1254" height="1254" fill="#000"/>
 <circle cx="620" cy="510" r="315" fill="none" stroke="url(#r)" stroke-width="22"/>

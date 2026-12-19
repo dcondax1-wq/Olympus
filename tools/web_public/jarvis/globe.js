@@ -16,7 +16,7 @@ const VIOLET = [0x9d / 255, 0x59 / 255, 0xee / 255], GOLD = [0xf1 / 255, 0xc1 / 
 // light mode (html[data-scheme="light"], the light / dark switch, owner 2026-12-17): a daylight globe. The sea turns a pale steel blue (near-white on
 // the day side) with a blue limb, and every glow becomes ink: the same mark in a deep tone of its colour laid on with ordinary alpha (light adding up
 // would wash out on white). Night-side marks are JARVIS blue (no violet), the gold a dark gold, open sessions green; no stars by day. These are the
-// ink sources (x 0.55 in the shader = deep blue #0f518c, dark gold #8c6200, green #168c43); 2D: the deep tones themselves.
+// ink sources (x 0.55 in the shader = deep blue #0f518c, dark gold #00548c, green #168c43); 2D: the deep tones themselves.
 const VIOLET_D = [0.10, 0.55, 0.95], GOLD_D = [1.0, 0.70, 0.0], MINT_D = [0.16, 1.0, 0.48];
 const INK2D = { v: [0x0b / 255, 0x5e / 255, 0x97 / 255], g: [0x8a / 255, 0x61 / 255, 0], m: [0x15 / 255, 0x80 / 255, 0x3d / 255] };
 const ARCS = [['asia', 'london'], ['london', 'ny'], ['cme', 'asia']];     // the hand-off of the trading day
@@ -180,7 +180,7 @@ function build3D(T, land, canvas) {
         if (uInk > 0.5) {                                                       // daylight: a pale steel-blue sea, near-white by day, a blue limb
           vec3 cl = mix(vec3(0.79, 0.85, 0.915), vec3(0.95, 0.965, 0.985), day);
           cl = mix(cl, vec3(0.30, 0.50, 0.72), pow(1.0 - max(dot(vN, vV), 0.0), 2.4) * 0.6);
-          cl = mix(cl, vec3(0.80, 0.56, 0.10), exp(-pow(s / 0.045, 2.0)) * 0.25);  // the terminator, a thin warm line
+          cl = mix(cl, vec3(0.10, 0.52, 0.80), exp(-pow(s / 0.045, 2.0)) * 0.25);  // the terminator, a thin warm line
           vec3 hh = normalize(uSunW + vV); cl += vec3(1.0, 0.98, 0.92) * pow(max(dot(vN, hh), 0.0), 70.0) * day * 0.18;
           gl_FragColor = vec4(min(cl, vec3(1.0)), 1.0); return;
         }
@@ -189,7 +189,7 @@ function build3D(T, land, canvas) {
         col += uViolet * fr * 0.62;
         col += uGold * exp(-pow(s / 0.045, 2.0)) * 0.10;                       // the terminator
         vec3 h = normalize(uSunW + vV); float sp = pow(max(dot(vN, h), 0.0), 70.0) * day;
-        col += uGold * sp * 0.55 + vec3(1.0, 0.9, 0.7) * pow(max(dot(vN, h), 0.0), 400.0) * day * 0.5;
+        col += uGold * sp * 0.55 + vec3(0.70, 0.88, 1.00) * pow(max(dot(vN, h), 0.0), 400.0) * day * 0.5;
         gl_FragColor = vec4(col, 1.0);
       }`,
   }));
@@ -228,7 +228,7 @@ function build3D(T, land, canvas) {
         vec3 day = mix(uGold, vec3(1.0, 0.95, 0.82), 0.25 * vR);
         vec3 col = mix(night, day * 0.95, vDay);
         float spark = step(0.965, vR) * (1.0 - vDay) * (0.6 + 0.4 * sin(uT * 2.0 + vR * 80.0));
-        col += vec3(1.0, 0.86, 0.55) * spark * 0.9;
+        col += vec3(0.55, 0.82, 1.00) * spark * 0.9;
         float al = a * mix(0.62, 0.95, vDay) * smoothstep(-0.02, 0.32, vFace);
         gl_FragColor = ink(col * al, 1.0);
       }`,

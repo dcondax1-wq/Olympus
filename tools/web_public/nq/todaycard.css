@@ -1,7 +1,7 @@
 /* TODAY command card (f2-command 2026-12-03, todaycard.js). OLYMPUS NIGHT: black, card #121519, violet outline #2f3236 / #3c3f43 +
-   glow #7a7d81, gold #f1c14b accents, mint #77db89. Effects (the dashfx / nqfx kit's language): a glow pulse on the LIVE dot, the
+   glow #7a7d81, gold #4baff1 accents, mint #77db89. Effects (the dashfx / nqfx kit's language): a glow pulse on the LIVE dot, the
    room bars fill by transform (no reflow); prefers-reduced-motion: nothing moves. Taps >= 44 px, no sideways scroll at 390 px. */
-.tdc { --tdc-v: #7a7d81; --tdc-g: #f1c14b; --tdc-m: #77db89; --tdc-a: #f5a524; --tdc-r: #ef4444; --tdc-t: #e8ebef; --tdc-mu: #9fa2a6;
+.tdc { --tdc-v: #7a7d81; --tdc-g: #4baff1; --tdc-m: #77db89; --tdc-a: #24a1f5; --tdc-r: #ef4444; --tdc-t: #e8ebef; --tdc-mu: #9fa2a6;
   position: relative; isolation: isolate; margin: 10px 0 12px; padding: 14px 14px 10px; border-radius: 18px; color: var(--tdc-t);
   background: radial-gradient(120% 60% at 50% -15%, rgba(122, 125, 129, .16), transparent 62%), linear-gradient(180deg, #121519, #050408);
   border: 1px solid #2f3236; box-shadow: 0 0 0 1px rgba(0, 0, 0, .35) inset, 0 12px 32px -16px rgba(0, 0, 0, .55);
@@ -16,8 +16,8 @@
   font-weight: 700; font-size: 15px; line-height: 1.3; text-decoration: none; color: var(--tdc-t); border: 1px solid #2f3236; background: rgba(119, 219, 137, .07); }
 .tdc-do.ok { border-color: rgba(119, 219, 137, .45); }
 .tdc-do.red { border-color: var(--tdc-r); background: rgba(239, 68, 68, .14); }
-.tdc-do.amber { border-color: var(--tdc-a); background: rgba(245, 165, 36, .12); }
-.tdc-do.gold { border-color: var(--tdc-g); background: rgba(241, 193, 75, .12); }
+.tdc-do.amber { border-color: var(--tdc-a); background: rgba(245, 134, 36, .12); }
+.tdc-do.gold { border-color: var(--tdc-g); background: rgba(75, 175, 241, .12); }
 .tdc-doi { flex: 0 0 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 14px; color: #000; background: var(--tdc-m); }
 .tdc-do.red .tdc-doi { background: var(--tdc-r); color: #fff; } .tdc-do.amber .tdc-doi { background: var(--tdc-a); } .tdc-do.gold .tdc-doi { background: var(--tdc-g); }
 a.tdc-do::after { content: '›'; margin-left: auto; color: var(--tdc-mu); font-size: 20px; }
@@ -42,11 +42,11 @@ a.tdc-do::after { content: '›'; margin-left: auto; color: var(--tdc-mu); font-
 .tdc-bar { position: relative; height: 8px; margin: 6px 0 3px; border-radius: 999px; overflow: hidden; background: rgba(61, 64, 68, .38); box-shadow: 0 0 0 1px rgba(0, 0, 0, .7) inset; }
 .tdc-fill { position: absolute; inset: 0; border-radius: inherit; transform-origin: 0 50%; transform: scaleX(var(--v, 0)); transition: transform 1.1s cubic-bezier(.2, .8, .2, 1);
   background: linear-gradient(90deg, #3c8a4c, var(--tdc-m)); box-shadow: none; }
-.tdc-bar.amber .tdc-fill { background: linear-gradient(90deg, #a86a10, var(--tdc-a)); box-shadow: none; }
+.tdc-bar.amber .tdc-fill { background: linear-gradient(90deg, #a85710, var(--tdc-a)); box-shadow: none; }
 .tdc-bar.red .tdc-fill { background: linear-gradient(90deg, #8a1c1c, var(--tdc-r)); box-shadow: none; }
 .tdc-bar.none .tdc-fill { background: #55585c; box-shadow: none; }
 .tdc-room { margin: 0; font-size: 12.5px; color: var(--tdc-mu); font-variant-numeric: tabular-nums; }
-.tdc-a.red .tdc-room { color: #ffb4b4; } .tdc-a.amber .tdc-room { color: #ffd59a; }
+.tdc-a.red .tdc-room { color: #ffb4b4; } .tdc-a.amber .tdc-room { color: #ffc99a; }
 
 .tdc-m { margin: 8px 0 0; font-size: 14px; line-height: 1.4; } .tdc-m b { color: var(--tdc-g); font-weight: 700; } .tdc-m.dim { color: var(--tdc-mu); }
 .tdc-win.open b { color: var(--tdc-m); }

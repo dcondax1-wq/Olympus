@@ -100,8 +100,8 @@ export function brief(pan, home, p, nowMs) {
   if (C && num(C.gauge) != null) {
     const g = num(C.gauge), lean = g >= 62 ? 'lean risk-on' : g <= 38 ? 'lean risk-off' : 'are split';
     out.push({ id: 'council', title: 'The Council', glyph: 'Σ', tone: g >= 62 ? 'calm' : g <= 38 ? 'storm' : 'watch', stat: `${txt(C.label, 12) || 'Mixed'} ${Math.round(g)}`,
-      line: `The gods ${lean}.`, body: `${txt(C.text, 220)} ${txt(C.honesty, 160)}`.trim(), color: '#e0b060' });
-  } else out.push({ id: 'council', title: 'The Council', glyph: 'Σ', tone: 'info', stat: 'Silent', line: 'No verdict published yet.', body: 'The Pantheon has not published a council verdict. The Forum never guesses one.', color: '#e0b060' });
+      line: `The gods ${lean}.`, body: `${txt(C.text, 220)} ${txt(C.honesty, 160)}`.trim(), color: '#60ade0' });
+  } else out.push({ id: 'council', title: 'The Council', glyph: 'Σ', tone: 'info', stat: 'Silent', line: 'No verdict published yet.', body: 'The Pantheon has not published a council verdict. The Forum never guesses one.', color: '#60ade0' });
   // 2. fear (VIX)
   const ares = godOf(pan, 'ares'), vix = ares && isObj(ares.reading) ? num(ares.reading.value) : null;
   if (vix != null) {
@@ -113,8 +113,8 @@ export function brief(pan, home, p, nowMs) {
   const ath = godOf(pan, 'athena'), when = readingOf(ath);
   if (when) {
     const tone = /today/i.test(when) ? 'storm' : /tomorrow/i.test(when) ? 'watch' : 'calm';
-    out.push({ id: 'calendar', title: 'The calendar', glyph: 'Α', tone, stat: when, line: changeOf(ath) || 'The next high-impact release.', body: `${txt(C && C.caution, 200) || `Next high-impact release: ${when}.`} Big news can move NQ in seconds; the bot has no news filter, so know the time.`, color: '#e0b060' });
-  } else out.push({ id: 'calendar', title: 'The calendar', glyph: 'Α', tone: 'info', stat: 'No data', line: 'No calendar reading.', body: 'The macro calendar is not in the Pantheon feed right now.', color: '#e0b060' });
+    out.push({ id: 'calendar', title: 'The calendar', glyph: 'Α', tone, stat: when, line: changeOf(ath) || 'The next high-impact release.', body: `${txt(C && C.caution, 200) || `Next high-impact release: ${when}.`} Big news can move NQ in seconds; the bot has no news filter, so know the time.`, color: '#e29c5e' });
+  } else out.push({ id: 'calendar', title: 'The calendar', glyph: 'Α', tone: 'info', stat: 'No data', line: 'No calendar reading.', body: 'The macro calendar is not in the Pantheon feed right now.', color: '#60ade0' });
   // 4. the money tide (rates + liquidity)
   const zeus = godOf(pan, 'zeus'), pos = godOf(pan, 'poseidon');
   if (zeus || pos) out.push({ id: 'money', title: 'The money tide', glyph: 'Π', tone: 'info', stat: readingOf(zeus) ? `10y ${readingOf(zeus)}` : readingOf(pos),
@@ -126,8 +126,8 @@ export function brief(pan, home, p, nowMs) {
   if (ev) {
     const tone = ev.room < 600 ? 'storm' : ev.room < 1200 ? 'watch' : 'calm';
     out.push({ id: 'eval', title: 'The eval', glyph: 'Φ', tone, stat: `${fmtUsd(ev.room)} room`, line: `${fmtUsd(ev.toTarget)} to the target${ev.session ? `, session ${ev.session}${ev.sessions ? ' of ' + ev.sessions : ''}` : ''}.`,
-      body: `${ev.name}: balance ${fmtUsd(ev.balance)}, floor ${fmtUsd(ev.floor)}${ev.locked ? ' (locked)' : ''}, target ${fmtUsd(ev.target)}. You are ${fmtUsd(ev.room)} above the floor and ${fmtUsd(ev.toTarget)} below the target. One full stop-out is about one trade; the Labyrinth shows what a size does to that.`, color: '#e0b060' });
-  } else out.push({ id: 'eval', title: 'The eval', glyph: 'Φ', tone: 'info', stat: 'No eval', line: 'No eval account is published.', body: 'The site does not show a Builder 50K eval right now.', color: '#e0b060' });
+      body: `${ev.name}: balance ${fmtUsd(ev.balance)}, floor ${fmtUsd(ev.floor)}${ev.locked ? ' (locked)' : ''}, target ${fmtUsd(ev.target)}. You are ${fmtUsd(ev.room)} above the floor and ${fmtUsd(ev.toTarget)} below the target. One full stop-out is about one trade; the Labyrinth shows what a size does to that.`, color: '#60ade0' });
+  } else out.push({ id: 'eval', title: 'The eval', glyph: 'Φ', tone: 'info', stat: 'No eval', line: 'No eval account is published.', body: 'The site does not show a Builder 50K eval right now.', color: '#60ade0' });
   // 6. the plan
   out.push({ id: 'plan', title: "Today's plan", glyph: 'Λ', tone: 'info', stat: 'LIT, hands off', line: 'One trade at most. The bot does the work.',
     body: 'LIT: a sweep of a level, then a 5-minute CISD entry. One trade a day, entries 02:00-15:30 ET, the stop one tick beyond the sweep extreme, the target banked at 8R, breakeven at 1R, flat at 15:55. Paper and Sim only. Your job today: do not touch it.', color: '#aeb86e' });

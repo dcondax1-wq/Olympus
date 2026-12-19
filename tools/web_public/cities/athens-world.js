@@ -63,7 +63,7 @@ export function buildWorld(plan, files = {}, opts = {}) {
   const withData = villages.filter((v) => v.real > 0), live = withData.filter((v) => v.status === 'live').length, example = withData.length - live;
   const none = villages.length - withData.length, houses = withData.reduce((s, v) => s + v.real, 0);
   const districts = Object.keys(DISTRICT_NAME).map((key) => { const vs = villages.filter((v) => v.group === key), g = GROUPS.find((x) => x.key === key), D = DISTRICTS.find((x) => x.key === key);
-    return { key, name: DISTRICT_NAME[key] + ' district', short: DISTRICT_NAME[key], tint: g ? g.tint : '#b9a98e', blurb: g ? g.blurb : '', x: D ? D.x : 0, z: D ? D.z : 0, villages: vs.map((v) => v.idx), houses: vs.reduce((s, v) => s + v.real, 0), noData: vs.filter((v) => !v.real).length }; });
+    return { key, name: DISTRICT_NAME[key] + ' district', short: DISTRICT_NAME[key], tint: g ? g.tint : '#8ea8b9', blurb: g ? g.blurb : '', x: D ? D.x : 0, z: D ? D.z : 0, villages: vs.map((v) => v.idx), houses: vs.reduce((s, v) => s + v.real, 0), noData: vs.filter((v) => !v.real).length }; });
   const world = { villages, items, scenery, districts, counts: { houses, apps: withData.length, live, example, none, villages: villages.length },
     summary: `${houses} houses from ${withData.length} apps, ${none} app${none === 1 ? '' : 's'} without data today${example ? ` (${example} app${example === 1 ? '' : 's'} show example numbers)` : ''}.` };
   world.byId = new Map(villages.map((v) => [v.id, v])); world.plan = plan;

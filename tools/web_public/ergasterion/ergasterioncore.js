@@ -17,7 +17,7 @@ export const START = { x: 6.5, z: 9.0, yaw: 0 };      // the front door, in the 
 
 // four halls around a cross of inner walls (x = 0 and z = 0); each inner wall has one door
 export const HALLS = [
-  { id: 'money', name: 'Money hall', x0: -13, x1: 0, z0: -10, z1: 0, tone: '#c8a24a' },
+  { id: 'money', name: 'Money hall', x0: -13, x1: 0, z0: -10, z1: 0, tone: '#4a96c8' },
   { id: 'trading', name: 'Trading hall', x0: 0, x1: 13, z0: -10, z1: 0, tone: '#9c6b3c' },
   { id: 'research', name: 'Research hall', x0: -13, x1: 0, z0: 0, z1: 10, tone: '#7f8a52' },
   { id: 'library', name: 'Library', x0: 0, x1: 13, z0: 0, z1: 10, tone: '#4b7a99' },
@@ -31,7 +31,7 @@ export const DOORS = [
 ];
 /** the job a figure is seen doing: wheel = turning a scanner wheel, scribe = writing at a desk, oracle = reading the tripod, smith = hammering at the anvil, scales = weighing risk against reward */
 /** THE BUILDERS' CAMP: a desert caravan camp outside the front door (south of the factory), one tent per build agent. You walk out through the front door (x = 6.5, z = 10). */
-export const CAMP = { id: 'camp', name: "Builders' camp", x0: -3.5, x1: 16.5, z0: 10.6, z1: 23, door: { x: 6.5, half: 0.9, z0: 9.4, z1: 10.6 }, fire: { x: 6.5, z: 13.3 }, enter: { x: 6.5, z: 11.0, yaw: Math.PI }, tone: '#c9a66b' };
+export const CAMP = { id: 'camp', name: "Builders' camp", x0: -3.5, x1: 16.5, z0: 10.6, z1: 23, door: { x: 6.5, half: 0.9, z0: 9.4, z1: 10.6 }, fire: { x: 6.5, z: 13.3 }, enter: { x: 6.5, z: 11.0, yaw: Math.PI }, tone: '#6ba3c9' };
 /** ten tent spots: a near row of 4 and a far row of 6, every worker in front of its tent facing the door you come from */
 export const CAMP_SPOTS = [[0.5, 15.8], [4.5, 15.8], [8.5, 15.8], [12.5, 15.8], [-1.5, 20.4], [1.7, 20.4], [4.9, 20.4], [8.1, 20.4], [11.3, 20.4], [14.5, 20.4]].map((a, i) => ({ i, x: a[0], z: a[1], job: i % 2 ? 'scribe' : 'smith' }));
 export const BUILD_WORD = { working: 'Working', quiet: 'Quiet', done: 'Done', job: 'Job only' };
@@ -504,7 +504,7 @@ export function people(workers, buildersRows) {
 export function peopleHere(P, place) { return (Array.isArray(P) ? P : []).filter((x) => x.place === place); }
 /** the person you may talk to in first person: the nearest one within 3 m (null when nobody is that close) */
 export function talkTarget(pos, P, maxD) { let best = null, bd = maxD == null ? 3 : maxD; for (const x of Array.isArray(P) ? P : []) { const d = Math.hypot(pos.x - x.x, pos.z - x.z); if (d <= bd) { bd = d; best = x; } } return best; }
-const SKIN = ['#f1c9a5', '#e0ac7e', '#c68f5e', '#a56b43', '#f5d6b8', '#8a5a3c'], HAIR = ['#3a2a1c', '#6b4423', '#1f1a17', '#a0703a', '#c9b28a', '#7a2e1e', '#55524d'], OUTFIT = ['#c8a24a', '#7f8a52', '#c96a4a', '#4b7a99', '#e9dfc8', '#9c6b3c'];
+const SKIN = ['#f1c9a5', '#e0ac7e', '#c68f5e', '#a56b43', '#f5d6b8', '#8a5a3c'], HAIR = ['#3a2a1c', '#6b4423', '#1f1a17', '#a0703a', '#8ab0c9', '#7a2e1e', '#55524d'], OUTFIT = ['#4a96c8', '#7f8a52', '#c96a4a', '#4b7a99', '#c8dce9', '#9c6b3c'];
 /** a seeded look so everyone is recognisably different: skin tone, hair colour, tunic in the AGORA colours. i = the station index, or 15 + the tent index for a builder */
 export function lookOf(i) { const n = Math.max(0, Math.round(num(i) || 0)); return { skin: SKIN[(n * 5 + 1) % SKIN.length], hair: HAIR[(n * 3 + 2) % HAIR.length], outfit: OUTFIT[(n * 7 + Math.floor(n / 6)) % OUTFIT.length] }; }
 export const QUESTIONS = [['doing', 'What are you doing?'], ['last', 'What was your last result?'], ['learned', 'What did you learn?'], ['stuck', 'Are you stuck?'], ['next', 'What is next?'], ['sure', 'How sure are you?']];

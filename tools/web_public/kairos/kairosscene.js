@@ -19,7 +19,7 @@ function paintDial(g, W) {
   const c = W / 2, k = W / (DIAL * 2), at = (a, r) => [c + Math.sin(a) * r * k, c - Math.cos(a) * r * k];
   g.clearRect(0, 0, W, W);
   // the entry window 02:00 -> 15:30: a gilded band
-  g.lineWidth = 0.2 * k; g.strokeStyle = 'rgba(200,160,70,0.55)'; g.beginPath(); g.arc(c, c, 2.25 * k, (2 / 24) * Math.PI * 2 - Math.PI / 2, (15.5 / 24) * Math.PI * 2 - Math.PI / 2); g.stroke();
+  g.lineWidth = 0.2 * k; g.strokeStyle = 'rgba(70,148,200,0.55)'; g.beginPath(); g.arc(c, c, 2.25 * k, (2 / 24) * Math.PI * 2 - Math.PI / 2, (15.5 / 24) * Math.PI * 2 - Math.PI / 2); g.stroke();
   g.lineWidth = 0.02 * k; g.strokeStyle = 'rgba(120,80,30,0.7)'; for (const r of [2.14, 2.36]) { g.beginPath(); g.arc(c, c, r * k, 0, Math.PI * 2); g.stroke(); }
   // hour lines from the centre ring to the numerals, half hours shorter
   for (let i = 0; i < 48; i++) {
@@ -30,7 +30,7 @@ function paintDial(g, W) {
   g.textAlign = 'center'; g.textBaseline = 'middle';
   for (let h = 0; h < 24; h++) {
     const a = (h / 24) * Math.PI * 2, p = at(a, 1.86), big = h % 6 === 0;
-    g.save(); g.translate(p[0], p[1]); g.rotate(a); g.fillStyle = big ? '#7a5418' : 'rgba(110,76,28,0.9)';
+    g.save(); g.translate(p[0], p[1]); g.rotate(a); g.fillStyle = big ? '#18537a' : 'rgba(28,77,110,0.9)';
     g.font = '700 ' + Math.round((big ? 0.3 : 0.2) * k) + 'Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif'; g.fillText(String(h).padStart(2, '0'), 0, 0); g.restore();
   }
   // the key rim near the edge
@@ -47,25 +47,25 @@ export function createSundial(canvas, { O = null } = {}) {
   const H = createStage(canvas, { canvas, tier: lite() ? 'low' : undefined, reduce: reduced(), palette: 'golden', hdri: 'golden', fit: { center: [0, 0.75, 0], size: [8.4, 1.6, 8.4], pitch: 0.72, margin: 1.0 }, fov: 32, sway: 0.16, swayPeriod: 40, sunDir: [-0.55, 0.75, 0.45], shadowExt: 4.5, sky: { sunX: 0.24, sunY: 0.7, templeX: 0.8, horizon: 0.42 }, fogNear: 11, fogFar: 26 });
   if (!H) return null;
   const { kit, B } = H, seg = lite() ? 40 : 72;
-  H.ground({ mat: 'grass', color: '#5a5a30', r: 26 });
+  H.ground({ mat: 'grass', color: '#30495a', r: 26 });
   B.add('cobble:uv', new THREE.CircleGeometry(DIAL + 2.2, seg).rotateX(-Math.PI / 2), mat4(0, 0.01, 0), '#a49580');
-  B.add('ashlar:uv', new THREE.RingGeometry(DIAL + 2.2, DIAL + 2.45, seg).rotateX(-Math.PI / 2), mat4(0, 0.02, 0), '#cfc0a4');
+  B.add('ashlar:uv', new THREE.RingGeometry(DIAL + 2.2, DIAL + 2.45, seg).rotateX(-Math.PI / 2), mat4(0, 0.02, 0), '#a4becf');
   // the dial body: a turned marble disc on two steps (one LatheGeometry), a bronze rim, the painted face
-  B.add('marble:uv', new THREE.CylinderGeometry(DIAL + 0.75, DIAL + 0.8, 0.14, seg), mat4(0, 0.07, 0), '#cbbfa9');
-  B.add('marble:uv', new THREE.CylinderGeometry(DIAL + 0.42, DIAL + 0.45, 0.14, seg), mat4(0, 0.21, 0), '#d6cbb6');
+  B.add('marble:uv', new THREE.CylinderGeometry(DIAL + 0.75, DIAL + 0.8, 0.14, seg), mat4(0, 0.07, 0), '#a9bdcb');
+  B.add('marble:uv', new THREE.CylinderGeometry(DIAL + 0.42, DIAL + 0.45, 0.14, seg), mat4(0, 0.21, 0), '#b6c9d6');
   const prof = [[0.5, 0], [DIAL, 0], [DIAL + 0.1, 0.12], [DIAL - 0.05, 0.3], [0.5, 0.3]].map(([r, y]) => new THREE.Vector2(r, y));
-  B.add('marble:uv', new THREE.LatheGeometry(prof, seg), mat4(0, 0.28, 0), '#e6ddcc');
-  B.add('marble:uv', new THREE.CircleGeometry(DIAL - 0.05, seg).rotateX(-Math.PI / 2), mat4(0, 0.581, 0), '#ece4d6');
+  B.add('marble:uv', new THREE.LatheGeometry(prof, seg), mat4(0, 0.28, 0), '#ccdce6');
+  B.add('marble:uv', new THREE.CircleGeometry(DIAL - 0.05, seg).rotateX(-Math.PI / 2), mat4(0, 0.581, 0), '#d6e3ec');
   B.add('bronze', new THREE.TorusGeometry(DIAL + 0.02, 0.05, 8, seg), mat4(0, 0.47, 0, 0, 1, Math.PI / 2));
   H.build(H.root);
   const face = kit.painted('paint:dial', 1024, 1024, paintDial, { rough: 0.5 }); face.transparent = true; face.depthWrite = false; face.polygonOffset = true; face.polygonOffsetFactor = -2;
   const facePlane = new THREE.Mesh(new THREE.PlaneGeometry(DIAL * 2, DIAL * 2).rotateX(-Math.PI / 2), face); facePlane.position.y = 0.584; facePlane.renderOrder = 2; facePlane.receiveShadow = H.shadows; H.root.add(facePlane);
   // the hour pillars: fluted marble shafts and gilded capitals (two instanced draws), the lit hour in solid gold
-  const marble = kit.mat('marble', { color: '#efe8da' }), gold = kit.mat('gold');
+  const marble = kit.mat('marble', { color: '#dae7ef' }), gold = kit.mat('gold');
   const shaftG = shaftGeo({ h: 1, r: 0.1, flutes: 12, lite: kit.geoLite, rows: 1 });
   const capG = mergeParts([[latheGeo([[0.085, 0], [0.12, 0.05], [0.14, 0.07], [0.0001, 0.07]], 12)], [boxGeo(0.3, 0.05, 0.3), mat4(0, 0.095, 0)]]);
   const shafts = new THREE.InstancedMesh(shaftG, marble, 24), caps = new THREE.InstancedMesh(capG, gold, 24);
-  const goldLit = new THREE.MeshStandardMaterial({ color: '#ffd77a', roughness: 0.28, metalness: 0.85, emissive: '#c88a30', emissiveIntensity: 0.55, envMapIntensity: 1.1 });
+  const goldLit = new THREE.MeshStandardMaterial({ color: '#7acaff', roughness: 0.28, metalness: 0.85, emissive: '#308bc8', emissiveIntensity: 0.55, envMapIntensity: 1.1 });
   const litShaft = new THREE.Mesh(shaftGeo({ h: 1, r: 0.12, flutes: 12, lite: kit.geoLite, rows: 1 }), goldLit), litCap = new THREE.Mesh(capG, goldLit);
   [shafts, caps, litShaft, litCap].forEach((m) => { m.frustumCulled = false; m.castShadow = H.shadows; H.root.add(m); });
   const pillars = [];
@@ -83,7 +83,7 @@ export function createSundial(canvas, { O = null } = {}) {
   const wedge = new THREE.Mesh(wedgeG, new THREE.MeshBasicMaterial({ map: shTex, color: '#2a1a0c', transparent: true, depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -4 }));
   wedge.position.y = 0.59; wedge.renderOrder = 3; H.root.add(wedge);
   const hand = new THREE.Mesh(new THREE.ConeGeometry(0.06, 2.0, 4).rotateX(-Math.PI / 2).translate(0, 0, -1.0), goldLit); hand.position.y = 0.74; H.root.add(hand);
-  const glow = new THREE.PointLight('#ffc060', 0, 3.2, 1.6); H.root.add(glow);
+  const glow = new THREE.PointLight('#60bfff', 0, 3.2, 1.6); H.root.add(glow);
   H.blobs([[0, 0, DIAL + 1.1, 0.7, 0.012]], { opacity: 0.35 });
   const motes = H.motes({ n: 32, center: [0, 1.6, 0], box: [7, 2.6, 6], size: 3.5, alpha: 0.35 });
   let mod = 0, lit = -1, sky = '';

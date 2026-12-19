@@ -35,7 +35,7 @@ const MONO = 'ui-monospace, "SF Mono", SFMono-Regular, Menlo, "JetBrains Mono", 
 
 // the groups: Olympus Night (gold hubs, violet days, mint trades) + a few clear hues; never brown / olive. Glyphs: graph.js's icons.
 const GM = {
-  hub:      { c: '#f1c14b', w: 'Hub',      i: 'M12 4v4M12 16v4M4 12h4M16 12h4M12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5' },
+  hub:      { c: '#4baff1', w: 'Hub',      i: 'M12 4v4M12 16v4M4 12h4M16 12h4M12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5' },
   strategy: { c: '#ff5fa2', w: 'Strategy', i: 'M4 17l5-6 4 3 7-8' },
   account:  { c: '#3fe0c5', w: 'Account',  i: 'M4 8h16v10H4zM4 11h16' },
   lesson:   { c: '#ff8a4c', w: 'Lesson',   i: 'M12 4l8 4-8 4-8-4zM7 10v4c0 1.5 2.2 3 5 3s5-1.5 5-3v-4' },

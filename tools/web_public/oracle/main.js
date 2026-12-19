@@ -298,7 +298,7 @@ function autoLite(dt) {
 }
 
 // ------------------------------------------------------------------ themes (OLYMPUS)
-const OWN_ACCENT = '#ebc775';
+const OWN_ACCENT = '#75bceb';
 const hexOk = (c) => typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c);
 /** '#rrggbb' a blended toward b by t (0 = a untouched): the kit's own mix when it is there. */
 function blend(a, b, t) {

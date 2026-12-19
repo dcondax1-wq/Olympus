@@ -280,10 +280,10 @@
     const pickC = (l, d) => (/light/.test(force) ? new Color(l) : /dark/.test(force) ? new Color(d) : dyn(l, d));
     return {
       force,
-      bg1: pickC('#f6f1e7', '#1a1611'), bg2: pickC('#ece3d2', '#0f0c09'),
-      ink: pickC('#1d1914', '#f3ece0'), soft: pickC('#5a4f40', '#cfc4b2'), muted: pickC('#6f6453', '#a89c88'),
-      gold: pickC('#8a6a1f', '#dcbd6e'), good: pickC('#4d6b1f', '#b6c17d'), bad: pickC('#a33f22', '#e08a6b'), warn: pickC('#8a5a00', '#e0b25a'),
-      track: pickC('#ddd2bd', '#332b22'), btn: pickC('#e9dfcc', '#2a241c'), goodFill: '#8d9a55', badFill: '#c96a4a', goldFill: '#c8a24a', trackHex: '#3a3228',
+      bg1: pickC('#e7f0f6', '#1a1611'), bg2: pickC('#d2e2ec', '#0f0c09'),
+      ink: pickC('#1d1914', '#e0ebf3'), soft: pickC('#5a4f40', '#b2c3cf'), muted: pickC('#6f6453', '#a89c88'),
+      gold: pickC('#905119', '#e4a166'), good: pickC('#4d6b1f', '#b6c17d'), bad: pickC('#a33f22', '#e08a6b'), warn: pickC('#8a4000', '#e29858'),
+      track: pickC('#bdd0dd', '#332b22'), btn: pickC('#ccdde9', '#2a241c'), goodFill: '#8d9a55', badFill: '#c96a4a', goldFill: '#4a96c8', trackHex: '#3a3228',
     };
   })();
   const fam = () => { const f = P.force.match(/small|medium|large|extralarge/); return f ? f[0] : (config.widgetFamily || 'large'); };

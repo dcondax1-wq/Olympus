@@ -1,6 +1,6 @@
 /* Home "8 · Today's timeline" (day-home8 2026-12-10). The owner, today: "Gray theme with a mountain". It replaces the OLYMPUS NIGHT violet
    look on Home only (html.h8): bg #0e0f11, cards #16181b / #1b1d20, borders #2a2d31 / #34373c, text #f1f2f4, muted #a1a6ae,
-   faint #7d838c, silver #d6dae0, gold #f1c14b (accents only), mint #77db89. Inter. Phone first (390 wide, 16 px gutter); on a wide screen the
+   faint #7d838c, silver #d6dae0, gold #af47f5 (accents only), mint #77db89. Inter. Phone first (390 wide, 16 px gutter); on a wide screen the
    first screen is a phone-width column on the left and the rest sits beside it. Every slot on the first screen has a fixed size,
    so nothing jumps when the numbers land. Layered on base.css + obsidian.css + ob2.css + pulse.css (their components, these colors). */
 html.h8 body.ob2 {

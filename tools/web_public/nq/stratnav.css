@@ -2,6 +2,6 @@
 .snav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 4px 0; }
 .snav a { display: flex; flex-direction: column; justify-content: center; min-height: 54px; min-width: 0; padding: 6px; border-radius: 12px; text-align: center;
   background: #121519; border: 1px solid #2f3236; box-shadow: inset 0 -3px 0 var(--c, rgba(0, 0, 0, .5)), 0 0 14px rgba(0, 0, 0, 0.12); color: #eef1f5; text-decoration: none; }
-.snav a b { font: 800 13px/1.15 -apple-system, system-ui, sans-serif; color: var(--c, #f1c14b); overflow-wrap: anywhere; }
+.snav a b { font: 800 13px/1.15 -apple-system, system-ui, sans-serif; color: var(--c, #4baff1); overflow-wrap: anywhere; }
 .snav a small { font: 600 12px/1.2 -apple-system, system-ui, sans-serif; color: #929599; overflow-wrap: anywhere; }
-.snav a:focus-visible { outline: 2px solid #f1c14b; outline-offset: 2px; }
+.snav a:focus-visible { outline: 2px solid #4baff1; outline-offset: 2px; }

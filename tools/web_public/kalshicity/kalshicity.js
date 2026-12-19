@@ -106,7 +106,7 @@ function renderMiniMap() {
     elements.push(node('path', { d:`M ${x0} ${y0} L ${x1} ${y1}`, 'data-kind':road.kind, opacity:0.44 }));
   });
   places.forEach((d) => { const [cx,cy] = at(d.cx, d.cz);
-    elements.push(node('circle', { cx, cy, r:d===core ? 4 : d.ward ? 1.15 : d.lab ? 2.1 : 3, fill:d.color || (d.lab ? '#b9a98c' : '#d69c62'), opacity:d.ward ? 0.58 : 1 })); });
+    elements.push(node('circle', { cx, cy, r:d===core ? 4 : d.ward ? 1.15 : d.lab ? 2.1 : 3, fill:d.color || (d.lab ? '#8ca7b9' : '#d69c62'), opacity:d.ward ? 0.58 : 1 })); });
   svg.replaceChildren(...elements);
   const marketCount = Math.max(0, S.L.districts.length - 1);
   $('miniCount').textContent = `${marketCount} market districts · ${wards.length} scene wards`;
@@ -192,7 +192,7 @@ function labView() {
   });
   const log = H.log.slice().reverse(), lul = h('ul', 'list log');
   log.slice(0, 30).forEach((x) => {
-    const li = h('li'), bar = h('span', 'bar'); bar.style.background = x.kind === 'live' ? '#a0af6a' : x.kind === 'started' ? '#b9a98c' : '#d9a26b';
+    const li = h('li'), bar = h('span', 'bar'); bar.style.background = x.kind === 'live' ? '#a0af6a' : x.kind === 'started' ? '#8ca7b9' : '#d9a26b';
     const body = h('div'); body.append(h('small', '', x.d), document.createTextNode(x.text)); li.append(bar, body); lul.append(li);
   });
   return [H.demo ? h('p', 'warnbox', 'DEMO ideas: invented bets, not the bot\'s numbers. The real ideas appear as soon as the engine has run once.') : null,
@@ -277,7 +277,7 @@ function worldsView() {
     const labs = h('div','world-labs');
     H.hyps.forEach((idea,i) => {
       const b = h('button','world-lab'); b.type = 'button';
-      b.style.setProperty('--world-color',L.labs[i]?.color || '#b9a98c');
+      b.style.setProperty('--world-color',L.labs[i]?.color || '#8ca7b9');
       b.append(h('span','lab-number',String(i+1).padStart(2,'0')), h('span','lab-description',idea.name),
         h('span','lab-verdict',`${HYP_WORD[idea.word] || 'Collecting'} · ${idea.nLive || 0} later bets`));
       b.addEventListener('click',() => selectEdge(`hyp:${idea.id}:live`,true)); labs.append(b);
@@ -328,13 +328,13 @@ function guideView() {
     lg('#a0af6a', 'Roof glow: the recent win rate. Roof colour is the status: green growing, gold holding, orange fading, red dead, blue new.'),
     lg('#d79e65', 'Windows: the bets. Gold windows won, red windows lost.'),
     lg('#8a7f6e', 'Grey and low: fewer than 30 bets. Too few to trust: no verdict, no stake.'),
-    lg('#b9a98c', 'Going up with a crane: a new edge. Crumbling with embers: one that just died.'),
+    lg('#8ca7b9', 'Going up with a crane: a new edge. Crumbling with embers: one that just died.'),
     lg('#9fae68', 'Roads: capital out (cool cars), bets that came back (gold won, red lost). Pink cars are the bot\'s open orders.'),
     lg('#d49759', 'Weather is the last 7 days: clear, overcast, rain, storm. Fog means the bot is paused. Day and night follow New York time.'),
     lg('#9fae68', 'The scanner (the round button) sweeps the city when the engine learns something new, and the buildings it learned light up. Fireworks mark a new DO MORE edge.'),
     lg('#ca785c', 'Neon signs name the tallest edges (flickering = fading, STOP = dead). Lightning means a storm or a high risk of ruin; in rain every glowing building reflects on the street. The note button turns the ambience on.'),
     lg('#dcaa78', 'The gold beam marks the best proven edge. The red/green lighthouse shows the risk of ruin.'),
-    lg('#b9a98c', 'The Lab, on the outer ring: one small district per idea that might fix the bot, three towers each. Left: what the rule would have added looking back (it was picked after seeing the bets, so this proves nothing). Middle: what it adds on live bets since it was registered. Right, with a crane: how many live bets are collected. Taller means more dollars; a loss is a low stub. Tap the LAB strip for the list.'),
+    lg('#8ca7b9', 'The Lab, on the outer ring: one small district per idea that might fix the bot, three towers each. Left: what the rule would have added looking back (it was picked after seeing the bets, so this proves nothing). Middle: what it adds on live bets since it was registered. Right, with a crane: how many live bets are collected. Taller means more dollars; a loss is a low stub. Tap the LAB strip for the list.'),
     lg('#dcaa78', 'Best edge so far and Worst leak are the biggest winner and loser (30+ bets), in dollars after fees. A gold beam marks the winner, a red beam the leak. A tower that moved since your last visit grows or shrinks when you open the city.'),
     h('p', 'warnbox', 'Market HQ anchors the connected city. SWITCH DISTRICT moves the camera to a published market; the 40 glowing low-rise satellite wards beyond those districts and the distant skyline are scenery only. Only buildings inside a market district carry edge data.'),
     S.startedDemo ? null : demoButton(),

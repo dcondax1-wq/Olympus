@@ -1,7 +1,7 @@
 /* FATES in the AGORA look (docs/DESIGN_AGORA.md): warm marble panels, gold for passes, terracotta for fails, ivory stone for the undecided. */
 :root {
-  --bg: #14110e; --panel: #1d1914; --raise: #26211b; --line: #3a3228; --txt: #f3ece0; --mut: #9a8f7d; --soft: #cfc4b2;
-  --gold: #c8a24a; --gold-rgb: 200, 162, 74; --red: #c96a4a; --red-rgb: 192, 96, 63; --vio: #b8a07c; --vio-rgb: 184, 160, 124;
+  --bg: #14110e; --panel: #1d1914; --raise: #26211b; --line: #3a3228; --txt: #e0ebf3; --mut: #9a8f7d; --soft: #b2c3cf;
+  --gold: #4a96c8; --gold-rgb: 74, 150, 200; --red: #c96a4a; --red-rgb: 192, 96, 63; --vio: #7ca0b8; --vio-rgb: 124, 160, 184;
   --up: #7f8a52; --sl: env(safe-area-inset-left, 0px); --sr: env(safe-area-inset-right, 0px);
   --st: env(safe-area-inset-top, 0px); --sb: env(safe-area-inset-bottom, 0px);
   --serif: Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif; --num: 'SF Pro Rounded', -apple-system, system-ui, sans-serif;
@@ -34,7 +34,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; transition: background .25s, color .25s, box-shadow .25s; }
 .switch b { font: 600 16px/1.1 var(--serif); }
 .switch small { font-size: 12px; opacity: .85; }
-.switch button[aria-selected="true"] { color: #fff7e0; background: linear-gradient(180deg, rgba(var(--gold-rgb), .22), rgba(var(--gold-rgb), .1));
+.switch button[aria-selected="true"] { color: #e0f3ff; background: linear-gradient(180deg, rgba(var(--gold-rgb), .22), rgba(var(--gold-rgb), .1));
   box-shadow: inset 0 0 0 1px rgba(var(--gold-rgb), .55); }
 .switch button[aria-selected="true"]::after { content: ""; position: absolute; left: 22%; right: 22%; bottom: 3px; height: 2px; border-radius: 2px;
   background: var(--gold);  }
@@ -43,13 +43,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
     }
 .seg button { min-height: 44px; min-width: 44px; padding: 0 12px; border: 0; border-radius: 9px; background: transparent; color: var(--mut);
   font-weight: 700; font-size: 15px; transition: background .2s, color .2s; }
-.seg button[aria-selected="true"], .seg button.on { background: var(--oly-th-n6, #232629); color: #e2c47a;
+.seg button[aria-selected="true"], .seg button.on { background: var(--oly-th-n6, #232629); color: #7ab8e2;
   box-shadow: inset 0 0 0 1px rgba(var(--gold-rgb), .5); }
 .seg.small button { padding: 0 10px; }
 .seg.accts { padding: 0; border: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 .seg-in { display: inline-flex; padding: 3px; gap: 2px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); }
 .seg-in button { min-height: 44px; min-width: 40px; padding: 0 8px; border: 0; border-radius: 9px; background: transparent; color: var(--mut); font-weight: 700; font-size: 15px; }
-.seg-in button.on { background: var(--oly-th-n6, #232629); color: #e2c47a;
+.seg-in button.on { background: var(--oly-th-n6, #232629); color: #7ab8e2;
   box-shadow: inset 0 0 0 1px rgba(var(--gold-rgb), .5); }
 .seg.tiny { padding: 2px; border-radius: 8px; }
 .seg.tiny button { min-height: 44px; min-width: 44px; font-size: 12px; padding: 0 6px; position: relative; }
@@ -85,7 +85,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .live.built .tag-live { color: var(--vio); }
 .live em { font-style: normal; opacity: .8; }
 @keyframes livepulse { 50% { opacity: .35; transform: scale(.7); } }
-.weak { margin: 0; font-size: 13px; color: #e0b060; background: rgba(224, 176, 96, .08); border: 1px solid rgba(224, 176, 96, .3); padding: 6px 10px; border-radius: 10px; }
+.weak { margin: 0; font-size: 13px; color: #60ade0; background: rgba(96, 173, 224, .08); border: 1px solid rgba(96, 173, 224, .3); padding: 6px 10px; border-radius: 10px; }
 
 .hud { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 .tile { position: relative; padding: 6px 9px 7px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); min-width: 0;
@@ -103,7 +103,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* ---------------------------------------------------------------- the one bottom bar + the one bottom sheet (left of the orb) */
 .bottom { margin-top: auto; display: flex; align-items: center; gap: 8px; padding-right: 96px; }
-.spin { white-space: nowrap; flex: none; min-height: 48px; padding: 0 18px; border-radius: 999px; border: 1px solid rgba(var(--gold-rgb), .55); font-weight: 700; font-size: 15px; text-transform: none; color: #1b1610; background: linear-gradient(180deg, #d4b05a, var(--gold));  }
+.spin { white-space: nowrap; flex: none; min-height: 48px; padding: 0 18px; border-radius: 999px; border: 1px solid rgba(var(--gold-rgb), .55); font-weight: 700; font-size: 15px; text-transform: none; color: #1b1610; background: linear-gradient(180deg, #5aa3d4, var(--gold));  }
 .ghost { white-space: nowrap; flex: none; min-height: 48px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(var(--vio-rgb), .55); font-weight: 700; font-size: 15px;
   text-transform: none; color: var(--txt); background: var(--raise); 
   }
@@ -154,7 +154,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .labtabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; padding: 6px 10px 2px; -webkit-overflow-scrolling: touch; flex: none; }
 .labtabs::-webkit-scrollbar { display: none; }
 .labtabs button { flex: none; min-height: 44px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--mut); font-weight: 700; font-size: 13px; white-space: nowrap; }
-.labtabs button[aria-selected="true"] { background: var(--oly-th-n6, #232629); color: #e2c47a; border-color: rgba(var(--vio-rgb), .6); }
+.labtabs button[aria-selected="true"] { background: var(--oly-th-n6, #232629); color: #7ab8e2; border-color: rgba(var(--vio-rgb), .6); }
 .labbody { overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 6px 12px 12px; display: flex; flex-direction: column; gap: 8px; }
 .labbody p { margin: 0; font-size: 13.5px; line-height: 1.4; color: var(--mut); overflow-wrap: anywhere; }
 .labbody p.strong { color: var(--txt); font-size: 14px; }
@@ -216,9 +216,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* phone-fit 2026-11-10 (text contrast) */
 .verdict b.r { color: var(--ag-terra-text, #e08a6b); }
-.verdict b.v { color: #c9a06a; }
+.verdict b.v { color: #6aa3c9; }
 .gauge [data-warn="1"] .v, .gauge [data-id="dd"][data-warn="1"] .v, .gauge [data-id="odds"][data-warn="1"] .v { color: var(--ag-terra-text, #e08a6b); }
-.verdict b.v, .cap .k.v { color: #c9a06a; }
+.verdict b.v, .cap .k.v { color: #6aa3c9; }
 .lab .folded { padding: 0 12px 12px; }  /* day-arenas: Moirai / Labyrinth folded in */
 @media (min-height: 701px) { .hud { min-height: 276px; box-sizing: border-box; } }   /* day-arenas DESIGN: the HUD reserves its filled height (layout shift 0.07 when fates.json lands late on a phone line) */
 
@@ -238,7 +238,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
    (the raised card top, olive "up", tan violet, terracotta), so the cards read black + violet with bright gold, mint and red accents */
 html[data-oly-theme="night"] {
   --raise: #171a1d; --soft: #c2c5c8; --mut: #898c8f;
-  --gold: #f1c14b; --gold-rgb: 241, 193, 75; --red: #ef5a5a; --red-rgb: 239, 90, 90; --up: #77db89; --vio: #7a7d80; --vio-rgb: 122, 125, 128;
+  --gold: #4baff1; --gold-rgb: 75, 175, 241; --red: #ef5a5a; --red-rgb: 239, 90, 90; --up: #77db89; --vio: #7a7d80; --vio-rgb: 122, 125, 128;
 }
 html[data-oly-theme="night"] .hud, html[data-oly-theme="night"] .gauge {
   background: linear-gradient(180deg, #14171a, #090c0f); border-color: #3b3e41;
@@ -247,6 +247,6 @@ html[data-oly-theme="night"] .hud, html[data-oly-theme="night"] .gauge {
 html[data-oly-theme="night"] .verdict { background: rgba(122, 125, 128, .08); border-color: rgba(122, 125, 128, .38); }
 html[data-oly-theme="night"] .live { background: rgba(9, 12, 15, .92); border-color: #2f3235; }
 html[data-oly-theme="night"] .seg button[aria-selected="true"], html[data-oly-theme="night"] .seg button.on,
-html[data-oly-theme="night"] .seg-in button.on, html[data-oly-theme="night"] .labtabs button[aria-selected="true"] { background: #121518; color: #f1c14b; }
+html[data-oly-theme="night"] .seg-in button.on, html[data-oly-theme="night"] .labtabs button[aria-selected="true"] { background: #121518; color: #4baff1; }
 html[data-oly-theme="night"] .switch { background: #090c0f; border-color: #2f3235; }
 html[data-oly-theme="night"] .switch button[aria-selected="true"] { color: #fff; background: linear-gradient(180deg, #1f2225, #121518); box-shadow: inset 0 0 0 1px #3b3e41, 0 0 14px rgba(122, 125, 128, .25); }

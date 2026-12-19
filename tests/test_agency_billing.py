@@ -228,7 +228,7 @@ def part_c():
     check("c. safe_url: http(s), mailto and tel pass; javascript:, data:, a relative path, spaces and quotes do not",
           [bool(R.safe_url(u)) for u in ("https://a.example/x", "http://a.example", "mailto:a@b.example", "tel:+15550100", "javascript:alert(1)", "data:text/html,x", "/etc/passwd", "https://a b.example", "https://a.example/\"x")]
           == [True, True, True, True, False, False, False, False, False])
-    light = R.colours("#ffe066")
+    light = R.colours("#66c2ff")
     check("c. a pale brand colour gets dark text on its band (readable), a dark one white", light["on"] != "#ffffff" and R.colours("#1f5f55")["on"] == "#ffffff", light)
     if os.environ.get("AB_NO_BROWSER") == "1":
         print("SKIP: c. browser part (AB_NO_BROWSER=1)")

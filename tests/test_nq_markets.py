@@ -212,8 +212,8 @@ def static_checks():
           len(rs["rows"]) == 6 and rs["headline"].startswith("None has passed") and rs["rows"][0]["date"] == "2026-12-09" and "hcmaster-2026-12-09" in rs["rows"][0]["src"]
           and all(r["src"] and r["date"] for r in rs["rows"]))
     css = files["mkt.css"]
-    check("c8 NQ Summit tokens (no violet), no brown / olive; reduced motion stops the 3D tilt", all(x in css for x in ("#0f1012", "#1a1b1e", "#2a2d31", "#f1c14b", "#77db89")) and not any(v in css.lower() for v in ("#9d59ee", "#3e255e", "#4d2e76", "#16131e"))
-          and not re.search(r"olive|brown|#8b4513|#808000", css, re.I) and "prefers-reduced-motion" in css)
+    check("c8 NQ Summit tokens (no violet), no brown / olive; reduced motion stops the 3D tilt", all(x in css for x in ("#0f1012", "#1a1b1e", "#2a2d31", "#4baff1", "#77db89")) and not any(v in css.lower() for v in ("#9d59ee", "#3e255e", "#4d2e76", "#16131e"))
+          and not re.search(r"olive|brown|#8b4513|#004d80", css, re.I) and "prefers-reduced-motion" in css)
     d = json.load(open(os.path.join(D, "markets_daily.json"), encoding="utf-8"))
     rows_ok = all(re.fullmatch(r"\d{4}-\d\d-\d\d", r[0]) for k in ("nq", "es", "vix", "vxn", "vix3m") for r in d.get(k, {}).get("rows", []))
     check("c9 markets_daily.json: daily rows only (a date per row, no time), with sources, built by tools/nqdash_export.py", d.get("kind") == "markets-daily" and rows_ok

@@ -42,7 +42,7 @@ def static():
               and not re.search(r"#0ff\b|#00ffff|cyan|#8b4513|olive|brown", src, re.I))
     css = read("tools", "web_public", "nq", "playbook.css")
     check("a. playbook.css: NQ Summit (#0f1012 page, #1a1b1e cards, gold, mint; no violet) + reduced motion",
-          all(c in css for c in ("#0f1012", "#1a1b1e", "#f1c14b", "#77db89")) and not any(v in css.lower() for v in ("#9d59ee", "#3e255e", "#4d2e76", "#16131e")) and "prefers-reduced-motion" in css)
+          all(c in css for c in ("#0f1012", "#1a1b1e", "#4baff1", "#77db89")) and not any(v in css.lower() for v in ("#9d59ee", "#3e255e", "#4d2e76", "#16131e")) and "prefers-reduced-motion" in css)
     check("a. nqfeed.js right after pc_feed.js in <head>; the way back to NQ", '<script src="../pc_feed.js"></script><script src="nqfeed.js?v=3"></script>' in h.split("</head>")[0] and 'href="index.html"' in h)
     blocks = re.findall(r'<details class="pb[^"]*" id="([^"]+)"[^>]*>(.*?)</details>', h, re.S)
     check("a. the 8 cards in order", [b[0] for b in blocks] == CARDS, [b[0] for b in blocks])

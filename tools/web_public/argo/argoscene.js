@@ -81,10 +81,10 @@ function shade(c, n, water) {
 export function draw(ctx, w, h, t, frac, quality) {
   ctx.clearRect(0, 0, w, h);
   const g = ctx.createLinearGradient(0, 0, 0, h * 0.7);                 // dawn: indigo to amber
-  g.addColorStop(0, '#2a2547'); g.addColorStop(0.55, '#7a5a5a'); g.addColorStop(1, '#e0b060');
+  g.addColorStop(0, '#2a2547'); g.addColorStop(0.55, '#7a5a5a'); g.addColorStop(1, '#60ade0');
   ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
   const sea = ctx.createLinearGradient(0, h * 0.42, 0, h); sea.addColorStop(0, '#6d8fa0'); sea.addColorStop(1, '#274a62'); ctx.fillStyle = sea; ctx.fillRect(0, h * 0.42, w, h * 0.58);
-  ctx.beginPath(); ctx.arc(w * 0.22, h * 0.34, h * 0.09, 0, Math.PI * 2); ctx.fillStyle = 'rgba(243,214,150,0.85)'; ctx.fill();
+  ctx.beginPath(); ctx.arc(w * 0.22, h * 0.34, h * 0.09, 0, Math.PI * 2); ctx.fillStyle = 'rgba(150,206,243,0.85)'; ctx.fill();
   const faces = project(scene(t, frac, quality), -0.62, 0.3, w, h);
   ctx.lineJoin = 'round';
   for (const f of faces) {

@@ -17,8 +17,8 @@ export function createTower(canvas, opts) {
     const camera = new THREE.PerspectiveCamera(42, 1.4, 0.1, 80);
     scene.background = new THREE.Color('#2a2118');
     scene.fog = new THREE.Fog('#2a2118', 14, 34);
-    rc = createRenderer({ canvas, scene, camera, maxDpr: 2, tint: '#c8a24a', env: 'night',
-      theme: { sky: '#3a2c1c', fog: '#2a2118', emissive: '#c8a24a', bloom: '#e0b060', accent: '#c8a24a' }, bloom: { strength: 0.2, radius: 0.5, threshold: 1.0 } });
+    rc = createRenderer({ canvas, scene, camera, maxDpr: 2, tint: '#4a96c8', env: 'night',
+      theme: { sky: '#3a2c1c', fog: '#2a2118', emissive: '#4a96c8', bloom: '#60ade0', accent: '#4a96c8' }, bloom: { strength: 0.2, radius: 0.5, threshold: 1.0 } });
     const q = rc.quality();
     if (q === 'low' || q === 'off') { rc.dispose(); return { ok: false, mode: 'lite', reason: 'quality ' + q }; }
     return build(rc, scene, camera, canvas, o);
@@ -33,7 +33,7 @@ function build(rc, scene, camera, canvas, o) {
   const D = dress({ rc, scene, camera, palette: 'golden', hdri: 'golden', envI: 0.85, sunDir: [0.55, 0.6, 0.6], key: 2.5, shadowExt: 7, metalEnv: 1.8, sky: { sunX: 0.8, sunY: 0.78, templeX: 0.16, horizon: 0.6 }, fogNear: 18, fogFar: 44 });
   const { kit } = D;
   D.ground({ mat: 'paving', color: '#8a7860', r: 30 }); D.build(scene);
-  const marble = kit.mat('marble', { color: '#e6ddcc' });
+  const marble = kit.mat('marble', { color: '#ccdce6' });
   const bronzeM = kit.mat('bronze', { color: '#a87445' });
   const goldM = D.paint('coin'); goldM.metalness = 0.9; goldM.envMapIntensity = 1.8;
   const oliveM = new THREE.MeshStandardMaterial({ color: '#7f8a52', roughness: 0.5, metalness: 0.1 });

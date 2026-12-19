@@ -7,7 +7,7 @@ import { boot, json, put, H, THREE } from './hubs.js?v=2';
 
 const X0 = -6, X1 = 0, X2 = 6;          // the last session runs X0 -> X1, the next one X1 -> X2
 const YS = 3.4;                               // one day-range = 3.4 units
-const C_TODAY = 0xffe9a8, C_GHOST = 0xcfd8ff, C_UP = 0x6fe8ff, C_DN = 0xff6fae;
+const C_TODAY = 0xcdd3da, C_GHOST = 0xcfd8ff, C_UP = 0x6fe8ff, C_DN = 0xff6fae;
 const yr = (d) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(d || ''); return m ? H.MON[+m[2] - 1] + ' ' + (+m[3]) + " '" + m[1].slice(2) : d; };
 
 const hub = {
@@ -65,7 +65,7 @@ const hub = {
 
     /* the last session: a bright tube + a soft wide glow tube under it */
     const tp = T.map((v, i) => new THREE.Vector3(xa(i, n0, X0, X1), v * YS, 0));
-    const today = line(tp, 0.07, C_TODAY, 1, 180), todayGlow = line(tp, 0.2, 0x8a6a1a, 0.35, 120);
+    const today = line(tp, 0.07, C_TODAY, 1, 180), todayGlow = line(tp, 0.2, 0x49515b, 0.35, 120);
     seg.push({ L: today, t0: 0.3, t1: 2.6 }, { L: todayGlow, t0: 0.3, t1: 2.6 });
 
     /* the twins: their own day as a ghost (almost on top of the light), then their next session peeling off in depth */
@@ -96,10 +96,10 @@ const hub = {
     const pane = new THREE.Mesh(new THREE.PlaneGeometry(7.5, 9), new THREE.ShaderMaterial({
       uniforms: { uA: { value: 0 }, uT: { value: 0 } }, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
       vertexShader: 'varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-      fragmentShader: 'uniform float uA; uniform float uT; varying vec2 vU; void main(){ float e = smoothstep(0.0, 0.25, vU.y) * smoothstep(1.0, 0.75, vU.y) * smoothstep(0.0, 0.2, vU.x) * smoothstep(1.0, 0.8, vU.x); float s = smoothstep(0.985, 1.0, sin((vU.y - uT * 0.05) * 60.0) * 0.5 + 0.5); gl_FragColor = vec4(vec3(1.0, 0.86, 0.4) * (0.04 + 0.08 * s) * e * uA, 1.0); }',
+      fragmentShader: 'uniform float uA; uniform float uT; varying vec2 vU; void main(){ float e = smoothstep(0.0, 0.25, vU.y) * smoothstep(1.0, 0.75, vU.y) * smoothstep(0.0, 0.2, vU.x) * smoothstep(1.0, 0.8, vU.x); float s = smoothstep(0.985, 1.0, sin((vU.y - uT * 0.05) * 60.0) * 0.5 + 0.5); gl_FragColor = vec4(vec3(0.65, 0.69, 0.75) * (0.04 + 0.08 * s) * e * uA, 1.0); }',
     }));
     pane.rotation.y = Math.PI / 2; pane.position.set(X1, end * YS * 0.5, 0); scene.add(pane);
-    const split = new THREE.Sprite(new THREE.SpriteMaterial({ map: ctx.glowTexture(), color: 0xfff2c8, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
+    const split = new THREE.Sprite(new THREE.SpriteMaterial({ map: ctx.glowTexture(), color: 0xdfe3e8, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
     split.position.set(X1, end * YS, 0); split.scale.setScalar(1.4); scene.add(split);
 
     /* floor: the zero line (the open) and +-1 day-range, faint */
@@ -110,9 +110,9 @@ const hub = {
     scene.add(new THREE.LineSegments(fg, fm));
 
     const mv = Math.round(end * atr);
-    tags.push({ el: ctx.tag('<b>Last session</b> <i>' + H.md(d.today.d) + ' · ' + (mv >= 0 ? '+' : '−') + H.int(Math.abs(mv)) + ' pts</i>', '#ffe9a8', 'r'), p: new THREE.Vector3(X1 - 0.2, end * YS + 0.55, 0), hide: true, at: 2.4 });
-    tags.push({ el: ctx.tag('<i>Open · 6 PM ET</i>', '#ffe9a8', ''), p: new THREE.Vector3(X0, 0.35, 0), hide: true, at: 2.4 });
-    tags.push({ el: ctx.tag('<i>What came next →</i>', '#fff2c8', ''), p: new THREE.Vector3(X1 + 0.3, end * YS + 2.6, 0), hide: true, at: 3.2 });
+    tags.push({ el: ctx.tag('<b>Last session</b> <i>' + H.md(d.today.d) + ' · ' + (mv >= 0 ? '+' : '−') + H.int(Math.abs(mv)) + ' pts</i>', '#cdd3da', 'r'), p: new THREE.Vector3(X1 - 0.2, end * YS + 0.55, 0), hide: true, at: 2.4 });
+    tags.push({ el: ctx.tag('<i>Open · 6 PM ET</i>', '#cdd3da', ''), p: new THREE.Vector3(X0, 0.35, 0), hide: true, at: 2.4 });
+    tags.push({ el: ctx.tag('<i>What came next →</i>', '#dfe3e8', ''), p: new THREE.Vector3(X1 + 0.3, end * YS + 2.6, 0), hide: true, at: 3.2 });
 
     const midY = H.clamp(end * YS * 0.5, -3, 3);
     return {

@@ -110,11 +110,11 @@
       r.os + '  ·  ' + r.browser + '  ·  ' + (r.app ? 'app' : 'tab') + '\n' + 'screen ' + r.screen + '  ·  reduced motion ' + (r.reduced ? 'on' : 'off');
   }
   var CSS = '#olyMeter{position:fixed;z-index:2147483000;top:calc(env(safe-area-inset-top,0px) + 8px);right:8px;max-width:min(300px,calc(100vw - 16px));' +
-    'box-sizing:border-box;padding:8px 10px;border-radius:12px;background:rgba(14,14,16,.9);color:#f3efe6;border:1px solid rgba(255,255,255,.14);' +
+    'box-sizing:border-box;padding:8px 10px;border-radius:12px;background:rgba(14,14,16,.9);color:#e6eef3;border:1px solid rgba(255,255,255,.14);' +
     'font:500 11px/1.45 -apple-system,BlinkMacSystemFont,"Inter",system-ui,sans-serif;font-variant-numeric:tabular-nums;box-shadow:0 6px 20px rgba(0,0,0,.35);' +
     '-webkit-user-select:none;user-select:none;pointer-events:auto;text-align:left}' +
-    '#olyMeter .om-t{white-space:pre-line;margin:0 0 6px}#olyMeter .om-h{display:flex;align-items:center;gap:6px;margin:0 0 4px;font-weight:700;color:#d9b56c;letter-spacing:.02em}' +
-    '#olyMeter .om-h span{flex:1}#olyMeter button{font:600 12px/1 -apple-system,system-ui,sans-serif;color:#f3efe6;background:rgba(255,255,255,.1);' +
+    '#olyMeter .om-t{white-space:pre-line;margin:0 0 6px}#olyMeter .om-h{display:flex;align-items:center;gap:6px;margin:0 0 4px;font-weight:700;color:#6cadd9;letter-spacing:.02em}' +
+    '#olyMeter .om-h span{flex:1}#olyMeter button{font:600 12px/1 -apple-system,system-ui,sans-serif;color:#e6eef3;background:rgba(255,255,255,.1);' +
     'border:1px solid rgba(255,255,255,.18);border-radius:8px;min-height:32px;min-width:44px;padding:0 10px;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
     '#olyMeter .om-x{min-width:32px;padding:0}#olyMeter .om-b{display:flex;gap:6px}';
   function el(tag, cls, text) { var e = d.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }

@@ -490,7 +490,7 @@ export function viewDistricts(body, districts, sections, open) {
       for (const d of rows) {
         const items = bySec.get(d.key)?.items || [];
         const gold = items.filter((b) => b.cls === 'gold').length, both = items.filter((b) => b.cls === 'green').length;
-        listRow(ul, '', d.css || '#c8a24a', d.name, `${items.length.toLocaleString()} buildings · ${gold} hold in every year · ${both} in both periods`, undefined, () => open(d));
+        listRow(ul, '', d.css || '#dc8336', d.name, `${items.length.toLocaleString()} buildings · ${gold} hold in every year · ${both} in both periods`, undefined, () => open(d));
         shown++;
       }
     }

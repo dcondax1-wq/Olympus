@@ -63,8 +63,8 @@
    * (--oly-th-<slot>-rgb, for rgba(var(...), a)). tests/test_olympus_themes.py checks that this grid equals the tool's. */
   var GRID = { n: [0, 100, 2.5], a: [15, 90, 5], g: [15, 90, 5], r: [15, 90, 5] };
   var REF = {
-    n: [['deep', '#000000'], ['bg', '#14110e'], ['panel', '#1d1914'], ['lift', '#26211b'], ['line', '#3a3228'], ['muted', '#a89c88'], ['soft', '#cfc4b2'], ['text', '#f3ece0'], ['peak', '#ffffff']],
-    a: [['deep', '#3b2c1e'], ['bronze', '#9c6b3c'], ['accent', '#c8a24a'], ['hi', '#dcbd6e'], ['pale', '#f5e6c4']],
+    n: [['deep', '#000000'], ['bg', '#14110e'], ['panel', '#1d1914'], ['lift', '#26211b'], ['line', '#3a3228'], ['muted', '#a89c88'], ['soft', '#b2c3cf'], ['text', '#e0ebf3'], ['peak', '#ffffff']],
+    a: [['deep', '#3b2c1e'], ['bronze', '#9c6b3c'], ['accent', '#4a96c8'], ['hi', '#6eb0dc'], ['pale', '#c4e1f5']],
     g: [['deep', '#3a4022'], ['fill', '#7f8a52'], ['text', '#a0ac6e'], ['pale', '#d4dcb0']],
     r: [['deep', '#4a2418'], ['fill', '#c96a4a'], ['text', '#e08a6b'], ['pale', '#f2c4b4']]
   };
@@ -75,7 +75,7 @@
     var R = o.ramp, n = R.n, a = R.a, rgbs = function (c, al) { var x = rgbOf(c); return 'rgba(' + x[0] + ', ' + x[1] + ', ' + x[2] + ', ' + al + ')'; };
     var tk = { bg: n.bg, bg2: n.panel, glass: rgbs(n.panel, o.light ? '.92' : '.9'), glass2: rgbs(n.lift, '.97'), line: n.line, edge: rgbs(a.accent, '.42'),
       text: n.text, dim: n.soft, accent: a.accent, accent2: a.hi, glow: a.hi, ok: R.g.text, bad: R.r.text, warn: R.warn,
-      shadow: o.light ? '0 6px 18px rgba(60, 45, 20, .12)' : '0 6px 18px rgba(0, 0, 0, .4)', scheme: o.scheme, themeColor: n.bg };
+      shadow: o.light ? '0 6px 18px rgba(20, 44, 60, .12)' : '0 6px 18px rgba(0, 0, 0, .4)', scheme: o.scheme, themeColor: n.bg };
     for (var k in o.scene) tk[k] = o.scene[k];
     var t = { id: o.id, name: o.name, greek: o.greek || '', tag: o.tag, scheme: o.scheme, tokens: tk, ramp: R, feel: o.feel || null, jarvis: o.jarvis, plain: true, group: o.group || null };
     if (o.stage) {
@@ -133,11 +133,11 @@
    * Keeps the id 'night'. Area accents (AREA_OF below): neutral silver, trading NQ Summit gold, money mint, plan Weekly Command blue,
    * kalshi teal, web modern.css indigo; slots() nudges text to AA. */
   var INTER = "Inter, -apple-system, 'SF Pro Text', system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif";
-  var REN = { bg: '#0e0f11', card: '#16181b', line: '#2a2d31', text: '#f1f2f4', soft: '#c9cdd3', muted: '#a1a6ae', accent: '#d6dae0', up: '#77db89', down: '#e0918a', warn: '#f1c14b' };
+  var REN = { bg: '#0e0f11', card: '#16181b', line: '#2a2d31', text: '#f1f2f4', soft: '#c9cdd3', muted: '#a1a6ae', accent: '#d6dae0', up: '#77db89', down: '#e0918a', warn: '#f1984b' };
   var AREAS = {
     neutral: { tag: 'Graphite · silver · Inter · the default', c: {}, btn: 'linear-gradient(180deg, #f4f5f7, #c7cdd6)', btnFg: '#0b0c0e' },
-    trading: { tag: 'NQ Summit · graphite · gold', c: { bg: '#0f1012', card: '#1a1b1e', text: '#eef0f3', soft: '#d3d6db', muted: '#a7acb3', accent: '#f1c14b' }, btnFg: '#17110a' },
-    money: { tag: 'Money · black · mint · gold', c: { bg: '#0b0c0d', card: '#151719', accent: '#77db89', warn: '#f1c14b' }, btnFg: '#0b1a10' },
+    trading: { tag: 'NQ Summit · graphite · gold', c: { bg: '#0f1012', card: '#1a1b1e', text: '#eef0f3', soft: '#d3d6db', muted: '#a7acb3', accent: '#4baff1' }, btnFg: '#17110a' },
+    money: { tag: 'Money · black · mint · gold', c: { bg: '#0b0c0d', card: '#151719', accent: '#77db89', warn: '#f1984b' }, btnFg: '#0b1a10' },
     plan: { tag: 'Weekly Command · graphite · blue', c: { accent: '#6fa6d6', up: '#7fc398' }, btn: '#326d98', btnFg: '#ffffff' },
     kalshi: { tag: 'Kalshi · graphite · teal', c: { accent: '#3fd3a0' }, btnFg: '#00140d' },
     web: { tag: 'Websites · graphite · indigo', c: { accent: '#9d97f4' }, btn: '#6259d9', btnFg: '#ffffff' }
@@ -165,8 +165,8 @@
       // the default that paints nothing: Renaissance graphite since 2026-12-15 (AGORA's marble is retired). These equal olympus.css's :root
       // values. Scenes keep their own colours (mix 0). A saved 'agora' (an older version) is cleared at load (ONE LOOK below).
       tokens: { bg: '#0e0f11', bg2: '#16181b', glass: 'rgba(22, 24, 27, .88)', glass2: 'rgba(27, 29, 32, .96)', line: '#2a2d31',
-        edge: 'rgba(214, 218, 224, .32)', text: '#f1f2f4', dim: '#c9cdd3', accent: '#d6dae0', accent2: '#f1c14b', glow: '#d6dae0',
-        ok: '#77db89', bad: '#e0918a', warn: '#f1c14b', shadow: '0 6px 18px rgba(0, 0, 0, .35)', scheme: 'dark', themeColor: '#0e0f11',
+        edge: 'rgba(214, 218, 224, .32)', text: '#f1f2f4', dim: '#c9cdd3', accent: '#d6dae0', accent2: '#4baff1', glow: '#d6dae0',
+        ok: '#77db89', bad: '#e0918a', warn: '#f1984b', shadow: '0 6px 18px rgba(0, 0, 0, .35)', scheme: 'dark', themeColor: '#0e0f11',
         fog: '#0b0c0d', sky: '#131518', emissive: '#d6dae0', bloom: '#eef0f3', mix: 0, harmony: 0 },
       jarvis: null },
     /* RENAISSANCE (owner 2026-12-15): the default look (renLook above; the old violet OLYMPUS NIGHT is retired) */

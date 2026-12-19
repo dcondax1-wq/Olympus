@@ -6,7 +6,7 @@
   --line: rgba(47, 50, 53, .62); --line-soft: rgba(47, 50, 53, .34); --line2: #3b3e41; --glow: #7a7d80;
   --text: #e3e7f0; --text2: #b9bfcc; --mute: #8a91a3; --dim: #6e768b;
   --ice: #a8ecff; --accent: #6cc8ff; --accent-bg: rgba(64, 150, 255, .14); --accent-line: rgba(92, 170, 255, .55);
-  --gold: #f1c14b; --mint: #77db89;
+  --gold: #4baff1; --mint: #77db89;
   --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px); --sal: env(safe-area-inset-left, 0px); --sar: env(safe-area-inset-right, 0px);
   color-scheme: dark;
 }
@@ -28,7 +28,7 @@ a { color: var(--accent); }
 .kg-back { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-left: -10px; color: var(--mute); border-radius: 10px; }
 .kg-back svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .kg-back:hover { color: var(--text); }
-.kg-mark svg { width: 20px; height: 20px; filter: drop-shadow(0 0 6px rgba(241, 193, 75, .35)); }
+.kg-mark svg { width: 20px; height: 20px; filter: drop-shadow(0 0 6px rgba(75, 175, 241, .35)); }
 .kg-title { margin: 0; font-size: 15px; font-weight: 650; letter-spacing: -.01em; white-space: nowrap; color: #f2f4f8; }
 .kg-sub { color: var(--dim); font-size: 12px; white-space: nowrap; padding-left: 8px; border-left: 1px solid var(--line); }
 .kg-icon { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; color: var(--text2); }

@@ -1,5 +1,5 @@
 /* ARENA FRONT PAGE (2026-11-21): OLYMPUS NIGHT (black, #121518 cards, violet outlines, gold accents only), 390 px first, 44 px taps */
-:root { --bg: #000; --card: #121518; --card2: #080b0e; --line: #2f3235; --line2: #3b3e41; --glow: #7a7d80; --gold: #f1c14b; --text: #e7eaed; --muted: #84878a; }
+:root { --bg: #000; --card: #121518; --card2: #080b0e; --line: #2f3235; --line2: #3b3e41; --glow: #7a7d80; --gold: #4baff1; --text: #e7eaed; --muted: #84878a; }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.45 -apple-system, system-ui, "Segoe UI", Roboto, sans-serif; }
 main { max-width: 720px; margin: 0 auto; padding: calc(env(safe-area-inset-top, 0px) + 6px) 16px calc(env(safe-area-inset-bottom, 0px) + 32px); }
@@ -20,7 +20,7 @@ h2 { margin: 22px 0 8px; font: 600 1.05rem/1.2 Inter, -apple-system, BlinkMacSys
 a:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .ar-empty { color: var(--muted); }
 /* day-site5: the Archive door (hub/arena.html?a=archive): where each archived / retired app's content lives now; its chip under "The other arenas" */
-.ar-item small.ar-now { color: var(--gold, #f1c14b); font-weight: 600; margin-top: 2px; }
+.ar-item small.ar-now { color: var(--gold, #4baff1); font-weight: 600; margin-top: 2px; }
 .ar-chips a.ar-arch { border-style: dashed; color: var(--muted); }
 .ar-front[hidden] { display: none; }
 html.has-front .ar-front[hidden] { display: grid; visibility: hidden; }   /* night-d-ops: keep its place until arena.js fills it */   /* day-site5: an arena with no front page (Everything else, the Archive door) drew an empty card */
@@ -45,13 +45,13 @@ html.has-front .ar-front[hidden] { display: grid; visibility: hidden; }   /* nig
   box-shadow: 0 0 22px rgba(122, 125, 128, .25); overflow: hidden; --ac: #7a7d80; }
 .ar-fx i, .ar-fx b { position: absolute; display: block; }
 .ar-fx-tape i { bottom: 12px; left: calc(8px + var(--i) * 4px); width: 2.5px; height: calc(10px + (var(--i) * 7 % 26) * 1px); border-radius: 2px; background: var(--ac); transform-origin: 50% 100%; opacity: .9; }
-.ar-fx-tape i:nth-child(3n) { background: #f1c14b; } .ar-fx-tape i:nth-child(4n+1) { background: #77db89; }
+.ar-fx-tape i:nth-child(3n) { background: #4baff1; } .ar-fx-tape i:nth-child(4n+1) { background: #77db89; }
 .ar-fx-wave i { top: 50%; left: calc(7px + var(--i) * 3.6px); width: 2px; height: calc(8px + (var(--i) * 11 % 30) * 1px); margin-top: calc((8px + (var(--i) * 11 % 30) * 1px) / -2); border-radius: 2px; background: var(--ac); }
 .ar-fx-radar i { left: 50%; top: 50%; width: calc(18px + var(--i) * 16px); height: calc(18px + var(--i) * 16px); margin: calc((18px + var(--i) * 16px) / -2) 0 0 calc((18px + var(--i) * 16px) / -2); border-radius: 50%; border: 1px solid rgba(119, 219, 137, .35); }
 .ar-fx-radar b { left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; background: conic-gradient(from 0deg, rgba(119, 219, 137, 0) 0deg, rgba(119, 219, 137, 0) 290deg, rgba(119, 219, 137, .65) 360deg); }
-.ar-fx-vault i { left: 50%; top: 6px; width: 2px; height: 7px; margin-left: -1px; background: #f1c14b; transform-origin: 50% 26px; transform: rotate(calc(var(--i) * 30deg)); }
-.ar-fx-vault b { left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; border: 2px solid #f1c14b; box-shadow: inset 0 0 8px rgba(241, 193, 75, .5); }
-.ar-fx-vault b::after { content: ""; position: absolute; left: 50%; top: 2px; width: 2px; height: 10px; margin-left: -1px; background: #f1c14b; }
+.ar-fx-vault i { left: 50%; top: 6px; width: 2px; height: 7px; margin-left: -1px; background: #4baff1; transform-origin: 50% 26px; transform: rotate(calc(var(--i) * 30deg)); }
+.ar-fx-vault b { left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; border: 2px solid #4baff1; box-shadow: inset 0 0 8px rgba(75, 175, 241, .5); }
+.ar-fx-vault b::after { content: ""; position: absolute; left: 50%; top: 2px; width: 2px; height: 10px; margin-left: -1px; background: #4baff1; }
 .ar-fx-core i { left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #fff, var(--ac) 60%, transparent 72%); box-shadow: 0 0 16px var(--ac); }
 .ar-fx-core i + i { width: 48px; height: 48px; margin: -24px 0 0 -24px; background: none; border: 1.5px solid var(--ac); box-shadow: none; opacity: .6; }
 @media (prefers-reduced-motion: no-preference) {

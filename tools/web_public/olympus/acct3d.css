@@ -1,8 +1,8 @@
-/* ACCT3D (fx10 lane 4): 3D cover-flow ring of account cards. Colours: black, violet #7a7d80, gold #f1c14b, mint #77db89, red for losses. */
+/* ACCT3D (fx10 lane 4): 3D cover-flow ring of account cards. Colours: black, violet #7a7d80, gold #4baff1, mint #77db89, red for losses. */
 .a3 { position: relative; margin: 8px 0 14px; }
 .a3-stage { position: relative; height: calc(var(--a3-h, 260px) + 70px); perspective: 900px; perspective-origin: 50% 40%; overflow: hidden; touch-action: pan-y;
   user-select: none; -webkit-user-select: none; cursor: grab; outline: none; border-radius: 22px; }
-.a3-stage:focus-visible { box-shadow: 0 0 0 2px #f1c14b; }
+.a3-stage:focus-visible { box-shadow: 0 0 0 2px #4baff1; }
 .a3-stage:active { cursor: grabbing; }
 .a3-ringbox { position: absolute; inset: 14px 0 auto; height: var(--a3-h, 260px); transform-style: preserve-3d; will-change: transform; }
 .a3-floor { position: absolute; left: 50%; bottom: 4px; width: 78%; height: 46px; transform: translateX(-50%); border-radius: 50%;
@@ -14,13 +14,13 @@
   background: radial-gradient(120% 70% at 20% 0, rgba(122,125,128,.30), transparent 60%), linear-gradient(165deg, #0e1114, #050309 70%);
   border: 1px solid rgba(122,125,128,.55); box-shadow: 0 22px 40px -20px rgba(122,125,128,.75), inset 0 1px 0 rgba(255,255,255,.12);
   transform-origin: 50% 50%; cursor: pointer; -webkit-tap-highlight-color: transparent; list-style: none; will-change: transform, opacity; }
-.a3-card:focus-visible { outline: 2px solid #f1c14b; outline-offset: 2px; }
+.a3-card:focus-visible { outline: 2px solid #4baff1; outline-offset: 2px; }
 .a3-card > * { position: relative; }
 .a3-card .a3-dim { position: absolute; inset: 0; border-radius: inherit; background: #000; pointer-events: none; opacity: calc(.62 * (1 - var(--a3-fr, 1))); z-index: 5; }
 .a3-card .a3-rim { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 6; opacity: var(--a3-fr, 1);
-  box-shadow: inset 0 0 0 1.5px #f1c14b, inset 0 0 26px rgba(241,193,75,.22); background: linear-gradient(115deg, rgba(255,255,255,.14), transparent 28%); }
-.a3-card.a3-front { box-shadow: 0 26px 50px -18px rgba(241,193,75,.45), 0 0 34px rgba(122,125,128,.45), inset 0 1px 0 rgba(255,255,255,.18); }
-.a3-card h3 { margin: 0 0 2px; font-size: 16px; line-height: 1.25; color: #f1c14b; letter-spacing: .02em; padding-right: 76px; }
+  box-shadow: inset 0 0 0 1.5px #4baff1, inset 0 0 26px rgba(75,175,241,.22); background: linear-gradient(115deg, rgba(255,255,255,.14), transparent 28%); }
+.a3-card.a3-front { box-shadow: 0 26px 50px -18px rgba(75,175,241,.45), 0 0 34px rgba(122,125,128,.45), inset 0 1px 0 rgba(255,255,255,.18); }
+.a3-card h3 { margin: 0 0 2px; font-size: 16px; line-height: 1.25; color: #4baff1; letter-spacing: .02em; padding-right: 76px; }
 .a3-card .a3-sub { font-size: 12px; color: #9ea1a4; margin-bottom: 8px; padding-right: 76px; }
 .a3-card .a3-bal { font-size: 34px; font-weight: 800; line-height: 1.1; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
 .a3-card .a3-day { font-size: 14px; font-weight: 700; margin-top: 4px; }
@@ -44,7 +44,7 @@
 .a3-dots { display: flex; justify-content: center; gap: 0; margin-top: 2px; }
 .a3-dot { width: 44px; height: 44px; margin: 0 -8px; display: grid; place-items: center; background: none; border: 0; padding: 0; cursor: pointer; }
 .a3-dot i { width: 8px; height: 8px; border-radius: 99px; background: rgba(122,125,128,.45); transition: width .3s, background .3s, box-shadow .3s; }
-.a3-dot.on i { width: 26px; background: #f1c14b; box-shadow: 0 0 10px rgba(241,193,75,.7); }
+.a3-dot.on i { width: 26px; background: #4baff1; box-shadow: 0 0 10px rgba(75,175,241,.7); }
 .a3-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 /* expanded in place (when OlyZoom is not there) */
 .a3-card.a3-open .a3-more { display: block; }

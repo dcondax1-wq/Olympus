@@ -162,7 +162,7 @@ export function createWorld(opts) {
   const tMax = opts.tier === 'low' ? 700 : 2600;
   const tLine = new Float32Array(tMax * 4), tCol = new Float32Array(tMax * 3);
   const tr = rng(99), kmax = Math.floor(R / C);
-  const head = hex('#fff1d6'), tail = hex('#ff3a1e');
+  const head = hex('#d6efff'), tail = hex('#ff3a1e');
   for (let k = 0; k < tMax; k++) {
     if (k % 7 === 6 && arcs[0] !== 99) {
       const d = (world.districts || [])[k % (world.districts || []).length];
@@ -289,7 +289,7 @@ export function createWorld(opts) {
   for (let k = 0; k < wn; k++) {
     const a = wr() * Math.PI * 2, rr = 1.6 + Math.pow(wr(), 0.6) * 9;
     wS.set([Math.cos(a) * rr, Math.sin(a) * rr * 0.8, wr() * 90, 0.6 + wr() * 0.8], k * 4);
-    const c = wr() < 0.3 ? hex('#ffd27a') : wr() < 0.5 ? hex('#9fd8ff') : hex('#ffffff');
+    const c = wr() < 0.3 ? hex('#7acaff') : wr() < 0.5 ? hex('#9fd8ff') : hex('#ffffff');
     wC.set(c, k * 3);
   }
   const warpMesh = new THREE.Mesh(instanced(new THREE.PlaneGeometry(1, 1), [['aS', wS, 4], ['aCol', wC, 3]], wn),
@@ -421,7 +421,7 @@ export function createWorld(opts) {
 
   // ------------------------------------------------------------------------------------------------ effects
   function burst(i, o) {
-    const p = i >= 0 && i < N ? plan.places[i] : { x: 0, z: 0, r: 22, top: 46, hue: hex('#ffd890') };
+    const p = i >= 0 && i < N ? plan.places[i] : { x: 0, z: 0, r: 22, top: 46, hue: hex('#90d3ff') };
     const fx = pool.reduce((a, b) => (b.t > a.t ? b : a), pool[0]);
     const c = (o && o.color) || p.hue;
     fx.t = 0; fx.dur = (o && o.dur) || 1.4; fx.r = Math.max(8, p.r * 2.6); fx.h = 70 + p.top * 1.5;
@@ -643,7 +643,7 @@ function paintGlow(g, world, plan, E, S) {
     const c = p.state === 'ruin' ? [1, 0.25, 0.08] : p.hue;
     pool(p.x, p.z, p.r * 1.5 + 4, c, (A[p.state] || 0.3) * 0.55 * (p.district === 'kalshi' && p.kind !== 'app' ? 0.6 : 1));
   }
-  pool(0, 0, plan.PL * 1.5, hex('#ffd890'), 0.6);
+  pool(0, 0, plan.PL * 1.5, hex('#90d3ff'), 0.6);
 }
 
 // the land: the city's ground and a ragged coast round it (white = land), the sea beyond

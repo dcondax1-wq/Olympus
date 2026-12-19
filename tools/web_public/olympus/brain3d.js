@@ -19,7 +19,7 @@
   if (window.Brain3D) return;
   var d = document, me = d.currentScript, BASE = me && me.src ? me.src.replace(/[^\/]*$/, '') : '../olympus/';
   var NS = 'http://www.w3.org/2000/svg';
-  var PAL = { bg: '#000000', glow: '#7a7d80', hi: '#ced1d4', gold: '#f1c14b', ok: '#77db89', bad: '#ef4444', text: '#e7eaed', muted: '#84878a', line: '#2f3235', dim: '#3d4043' };
+  var PAL = { bg: '#000000', glow: '#7a7d80', hi: '#ced1d4', gold: '#4baff1', ok: '#77db89', bad: '#ef4444', text: '#e7eaed', muted: '#84878a', line: '#2f3235', dim: '#3d4043' };
   var STATE_TXT = { passed: 'done', current: 'now', waiting: 'waiting', blocked: 'blocked' };
 
   /** where each stage sits in the brain: x = back (-1) to front (+1), y = low to high, z = left / right hemisphere */

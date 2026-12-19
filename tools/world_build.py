@@ -38,7 +38,7 @@ LOTS = 9            # building lots in one cell
 # (the first view looks north at ZEUS Trading). The four doors still feed them: the More door splits into Lab & Research and Life, the
 # Money door gives its website apps to Websites, which also holds every concept site (one lit building each, no names).
 DISTRICTS = [
-    ("zeus", "ZEUS Trading · NQ", "Zlarior and ATLAS: accounts, live bots, trades, the Lab and every NQ idea tested", "#ffc65a"),
+    ("zeus", "ZEUS Trading · NQ", "Zlarior and ATLAS: accounts, live bots, trades, the Lab and every NQ idea tested", "#5abdff"),
     ("kalshi", "Kalshi", "The Kalshi bot, its edges and the series studied. Paused: paper only", "#6fa8ff"),
     ("sites", "Websites", "The website business: every concept site built, lit by how warm its lead is", "#ff8f6b"),
     ("lab", "Lab & Research", "Research, the Data City, the 3D worlds and every study", "#c58cff"),
@@ -62,7 +62,7 @@ DOWNTOWN = ("apps", "core")
 FAMILY_QUARTER = {"LIT research": "lit", "LIT headquarters": "lit", "baseline": "lit", "winrate": "lit", "bias": "lit", "targets": "lit",
                   "stops": "lit", "risk": "risk", "management": "risk", "filters": "filters", "timing": "filters", "sessions": "filters",
                   "ATLAS": "ideas", "other tests": "ideas", "other": "ideas", "research": "ideas", "data": "markets"}
-FAMILY_HUE = {"LIT research": "#ffcf73", "LIT headquarters": "#ffe2a0", "baseline": "#ffffff", "winrate": "#c9ff7a", "bias": "#ffe86b",
+FAMILY_HUE = {"LIT research": "#73c7ff", "LIT headquarters": "#a0d9ff", "baseline": "#ffffff", "winrate": "#c9ff7a", "bias": "#6bc4ff",
               "targets": "#ff9ccf", "stops": "#ff8a7a", "risk": "#d18cff", "management": "#6fffd8", "filters": "#62e8ff", "timing": "#ffae5c",
               "sessions": "#7aa8ff", "ATLAS": "#59d6ff", "other tests": "#a9b8ff", "other": "#a9b8ff", "kalshi": "#7f9cff", "product": "#e7a8ff",
               "data": "#5fb8ff", "research": "#a9b8ff"}
@@ -71,10 +71,10 @@ FAMILY_HUE = {"LIT research": "#ffcf73", "LIT headquarters": "#ffe2a0", "baselin
 RUIN, SCAFFOLD, LIT, BRIGHT, CROWN, VAULT = range(6)
 # pages that are not an app of their own but a place the owner goes (paths from the site root)
 EXTRA_PAGES = {
-    "zeus": [("hub/zeus.html", "ZEUS", "ZEUS home", "What to open for trading: the PC, each account, today, the next entry windows", "#ffd27a"),
-             ("business/mffu.html", "MFFU center", "Business · MFFU view", "Every MFFU account the MFFU way: balance, floor, rules, payouts", "#ffcf73"),
+    "zeus": [("hub/zeus.html", "ZEUS", "ZEUS home", "What to open for trading: the PC, each account, today, the next entry windows", "#7acaff"),
+             ("business/mffu.html", "MFFU center", "Business · MFFU view", "Every MFFU account the MFFU way: balance, floor, rules, payouts", "#73c7ff"),
              ("business/lab.html", "ZEUS Lab page", "Business · Lab", "What the Lab tested last night, in plain words", "#7fe0ff"),
-             ("business/week.html", "This week", "Business · Week", "The Friday review: each account's week in $", "#ffe2a0"),
+             ("business/week.html", "This week", "Business · Week", "The Friday review: each account's week in $", "#a0d9ff"),
              ("atlascity/", "Atlas City", "Atlas City", "ATLAS's strategy as a city", "#59d6ff")],
     "life": [("hub/doors.html", "The four doors", "Doors", "Every app, filed in its door", "#d79a5c")],
 }
@@ -303,7 +303,7 @@ def core(W, hide):
     for r in (load("tools/web_public/archive/index.json", {}) or {}).get("runs") or []:
         if isinstance(r, list) and len(r) > 8 and r[0] == "atlas_base" and isinstance(r[8], list) and len(r[8]) >= 5:
             base["atlas"] = r[8]
-    for key, name, hue, label in (("lit", "Zlarior", "#ffd27a", "LIT"), ("atlas", "ATLAS", "#59d6ff", "ATLAS"), ("blitz", "BLITZ", "#c08cff", "BLITZ")):
+    for key, name, hue, label in (("lit", "Zlarior", "#7acaff", "LIT"), ("atlas", "ATLAS", "#59d6ff", "ATLAS"), ("blitz", "BLITZ", "#c08cff", "BLITZ")):
         if key in hide:
             continue
         mine = [t for t in rows if str(t.get("bot", "")).upper() == label]
@@ -377,7 +377,7 @@ def core(W, hide):
             f"{a.get('plan') or 'MFFU account'}, traded by {'ATLAS' if bot == 'atlas' else 'Zlarior'}. Stage: {stage}."
         blds = [(150 if size == 25000 else 215, SCAFFOLD if waiting else VAULT, None)] + [(40 + 12 * i, SCAFFOLD if waiting else LIT, None) for i in range(4)]
         W.add("acct:" + k, title, "account", "zeus", "core", "planned" if waiting else "live", line, facts, blds,
-              hue="#59d6ff" if bot == "atlas" else "#ffd27a", fill=4,
+              hue="#59d6ff" if bot == "atlas" else "#7acaff", fill=4,
               how=("The tall vault fills with light as the account nears its goal (the pass target, or the payout ask when funded)." if not waiting
                    else "Scaffolding: a planned account, not bought yet."),
               extra={"bot": bot, "progress": None if prog is None else round(prog, 3), "stage": stage})
@@ -516,7 +516,7 @@ def markets(W, A):
         W.add("mkt:" + sym.lower(), nm, "market", "zeus", "markets", "data" if ready else "planned",
               "Imported: ready for the LIT test." if ready else "Zlarior is built to test this market once its NinjaTrader history is exported.",
               [["Status", "Data in" if ready else "Ready, no data yet"]], [(70, LIT if ready else SCAFFOLD, None), (40, SCAFFOLD, None)],
-              hue="#ffd27a" if sym == "MGC" else "#ff8a6a" if sym == "MCL" else "#9fe08a",
+              hue="#7acaff" if sym == "MGC" else "#ff8a6a" if sym == "MCL" else "#9fe08a",
               how="Scaffolding until the data arrives (one export line per market, docs/OTHER_MARKETS.md).", fill=2)
 
 
@@ -606,7 +606,7 @@ def kalshi(W):
               [["Learned on", f"{tr.get('n') or 0} bets, {usd2(tr.get('net_$'))} at ${stake:g} a bet"],
                ["Checked on", f"{te.get('n') or 0} bets, {usd2(te.get('net_$'))}" + (f" ({(split.get('test') or ['', ''])[0][5:]} to {(split.get('test') or ['', ''])[1][5:]})" if split.get('test') else "")],
                ["$ a month (checked)", usd(te.get("usd_per_month"))], ["Won (checked)", f"{100 * (te.get('win_rate') or 0):.0f}%"]],
-              blds, born=(split.get("test") or [None, None])[1] if split.get("test") else None, hue="#ffd27a" if "gold" in leg.lower() else "#d6e2ff",
+              blds, born=(split.get("test") or [None, None])[1] if split.get("test") else None, hue="#7acaff" if "gold" in leg.lower() else "#d6e2ff",
               how="Two buildings: the months it was learned on and the months it was checked on; lit = it made money there.", fill=2)
     if K8.get("legs"):
         W.event((split.get("test") or [None, "2026-11-19"])[1], None, "Kalshi K8: gold & silver 15-minute legs checked on paper; Kalshi stays paused")

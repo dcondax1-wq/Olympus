@@ -36,17 +36,17 @@ function renderHero() {
 function renderMap() {
   const svg = $('map'); clear(svg);
   const cx = 180, cy = 150, R = 100, maxBar = 70;
-  svg.appendChild(sv('ellipse', { cx, cy: cy + 18, rx: 165, ry: 120, fill: '#cfc4b2', opacity: 0.16 }));
+  svg.appendChild(sv('ellipse', { cx, cy: cy + 18, rx: 165, ry: 120, fill: '#b2c3cf', opacity: 0.16 }));
   const ph = 14 + ((C.pillarHeight(S.total.base) - 6) / 24) * 46;
-  svg.appendChild(sv('rect', { x: cx - 7, y: cy + 10 - ph, width: 14, height: ph, fill: '#c8a24a', rx: 2 })); svg.appendChild(sv('circle', { cx, cy: cy + 4 - ph, r: 6, fill: '#e0b060' }));
-  svg.appendChild(sv('text', { x: cx, y: cy + 28, 'text-anchor': 'middle', fill: '#e0b060', 'font-size': 10.5, 'font-weight': 700 }, 'Golden pillar'));
+  svg.appendChild(sv('rect', { x: cx - 7, y: cy + 10 - ph, width: 14, height: ph, fill: '#4a96c8', rx: 2 })); svg.appendChild(sv('circle', { cx, cy: cy + 4 - ph, r: 6, fill: '#60ade0' }));
+  svg.appendChild(sv('text', { x: cx, y: cy + 28, 'text-anchor': 'middle', fill: '#60ade0', 'font-size': 10.5, 'font-weight': 700 }, 'Golden pillar'));
   S.streams.forEach((s, i) => {
     const a = (i / 5) * Math.PI * 2 - Math.PI / 2, x = cx + Math.cos(a) * R * 1.35, y = cy + Math.sin(a) * R * 0.85, hh = 10 + ((S.heights[i] - C.MIN_H) / (C.MAX_H - C.MIN_H)) * maxBar;
     const g = sv('g', { 'data-id': s.id, role: 'button', tabindex: '0', 'aria-label': `${s.name}: ${s.place}. ${s.base == null ? 'no estimate' : C.money(s.base) + ' a month, an estimate'}. Tap to select.` });
     g.appendChild(sv('rect', { x: x - 33, y: y - 36, width: 66, height: 74, fill: 'transparent' }));
     g.appendChild(sv('rect', { x: x - 14, y: y + 14 - hh, width: 28, height: hh, fill: s.accent, rx: 3, opacity: s.status === 'sample' ? 0.8 : 1 }));
-    g.appendChild(sv('rect', { x: x - 18, y: y + 12, width: 36, height: 5, fill: '#cfc4b2', rx: 2 }));
-    g.appendChild(sv('text', { x, y: y + 31, 'text-anchor': 'middle', fill: '#f3ece0', 'font-size': 11, 'font-weight': 700 }, s.name));
+    g.appendChild(sv('rect', { x: x - 18, y: y + 12, width: 36, height: 5, fill: '#b2c3cf', rx: 2 }));
+    g.appendChild(sv('text', { x, y: y + 31, 'text-anchor': 'middle', fill: '#e0ebf3', 'font-size': 11, 'font-weight': 700 }, s.name));
     g.addEventListener('click', () => select(s.id)); g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(s.id); } });
     svg.appendChild(g);
   });

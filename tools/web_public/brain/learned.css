@@ -1,11 +1,11 @@
 /* WHAT THE BOTS LEARNED (big-learnview 2026-11-26). OLYMPUS NIGHT on top of brain.css: black #000, cards #121518, violet #2f3235 / #3b3e41,
-   glow #7a7d80, gold #f1c14b, mint #77db89. Phone first 390 x 844, taps >= 44 px, no sideways scroll. */
+   glow #7a7d80, gold #4baff1, mint #77db89. Phone first 390 x 844, taps >= 44 px, no sideways scroll. */
 .lv { padding-top: 10px; }
 .lv .card { scroll-margin-top: 78px; }
 .hero { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 12px; }
 .tile { position: relative; padding: 12px 12px 11px; border-radius: 18px; border: 1px solid var(--ln2); background: radial-gradient(120% 90% at 0% 0%, rgba(122,125,128,.22), transparent 60%), var(--card);
   box-shadow: 0 0 24px rgba(122,125,128,.16), inset 0 1px 0 rgba(255,255,255,.04); transform: perspective(600px) rotateX(4deg); transform-origin: 50% 100%; }
-.tile b { display: block; font-size: 25px; line-height: 1.1; color: var(--gold); font-variant-numeric: tabular-nums; text-shadow: 0 0 16px rgba(241,193,75,.35); }
+.tile b { display: block; font-size: 25px; line-height: 1.1; color: var(--gold); font-variant-numeric: tabular-nums; text-shadow: 0 0 16px rgba(75,175,241,.35); }
 .tile span { display: block; margin-top: 3px; font-size: 12px; color: var(--mut); }
 .tile.mint b { color: var(--mint); text-shadow: 0 0 16px rgba(119,219,137,.3); }
 .jump { display: flex; gap: 8px; overflow-x: auto; margin: 0 -14px 12px; padding: 0 14px 4px; scrollbar-width: none; }
@@ -22,14 +22,14 @@
 .badge.demoted, .badge.error { border-color: #ef4444; color: #ef9a9a; }
 .badge.watching { border-color: var(--gold); color: var(--gold); }
 .bar { position: relative; height: 10px; margin: 8px 0 6px; border-radius: 999px; background: #070a0d; border: 1px solid #232629; overflow: hidden; }
-.bar i { position: absolute; inset: 0 auto 0 0; border-radius: 999px; background: linear-gradient(90deg, var(--glow), var(--gold)); box-shadow: 0 0 12px rgba(241,193,75,.5); min-width: 4px; }
+.bar i { position: absolute; inset: 0 auto 0 0; border-radius: 999px; background: linear-gradient(90deg, var(--glow), var(--gold)); box-shadow: 0 0 12px rgba(75,175,241,.5); min-width: 4px; }
 .idea p { margin: 0; font-size: 12.5px; color: var(--mut); }
 .idea p.w { color: var(--lav); }
 
 /* timeline */
 .filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
 .filters button { min-height: 44px; min-width: 44px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--ln2); background: var(--card); color: var(--mut); font: 600 12.5px system-ui, sans-serif; }
-.filters button[aria-pressed="true"] { border-color: var(--gold); color: var(--gold); box-shadow: 0 0 12px rgba(241,193,75,.25); }
+.filters button[aria-pressed="true"] { border-color: var(--gold); color: var(--gold); box-shadow: 0 0 12px rgba(75,175,241,.25); }
 .tl { list-style: none; margin: 0; padding: 0 0 0 16px; border-left: 2px solid #232629; }
 .tl li.d { margin: 12px 0 4px -16px; padding-left: 16px; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); }
 .tl li.d:first-child { margin-top: 0; }
@@ -65,6 +65,6 @@
 .src { margin: 8px 0 0; font-size: 12px; color: #737679; }
 @media (prefers-reduced-motion: no-preference) { .lv .card, .tile { animation: lvup .45s cubic-bezier(.2,.8,.2,1) both; } }
 @keyframes lvup { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; } }
-.warn { padding: 8px 10px; border-radius: 10px; border: 1px dashed var(--gold); color: var(--gold); background: rgba(241,193,75,.06); font-size: 12.5px; }
+.warn { padding: 8px 10px; border-radius: 10px; border: 1px dashed var(--gold); color: var(--gold); background: rgba(241,152,75,.06); font-size: 12.5px; }
 /* QA 2026-11-27 #15: nothing under 12 px on this page (brain.css's card headings / sources / footer are smaller) */
 .lv .card h3, .lv .lrn em { font-size: 12px; } .foot p, .lv .src, .lv .muted { font-size: 12px; } .tl li.x small, .tl li.x em, .badge { font-size: 12px; }

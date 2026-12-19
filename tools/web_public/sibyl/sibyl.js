@@ -130,13 +130,13 @@ function renderRisks() {
 function renderFlat(t) {
   const svg = $('flat'); clear(svg);
   const defs = sv('defs'), g = sv('radialGradient', { id: 'mb', cx: '38%', cy: '34%', r: '70%' });
-  g.appendChild(sv('stop', { offset: '0', 'stop-color': '#f1ebdd' })); g.appendChild(sv('stop', { offset: '0.7', 'stop-color': '#c9c0ae' })); g.appendChild(sv('stop', { offset: '1', 'stop-color': '#8d8472' })); defs.appendChild(g); svg.appendChild(defs);
+  g.appendChild(sv('stop', { offset: '0', 'stop-color': '#dde9f1' })); g.appendChild(sv('stop', { offset: '0.7', 'stop-color': '#c9c0ae' })); g.appendChild(sv('stop', { offset: '1', 'stop-color': '#8d8472' })); defs.appendChild(g); svg.appendChild(defs);
   svg.appendChild(sv('path', { d: 'M132 206h56l-6 22h-44z', fill: '#9c6b3c' })); svg.appendChild(sv('ellipse', { cx: 160, cy: 206, rx: 40, ry: 7, fill: '#7a5230' }));
   svg.appendChild(sv('circle', { cx: 160, cy: 112, r: 62, fill: 'url(#mb)', stroke: '#9c6b3c', 'stroke-width': 1.5 }));
   svg.appendChild(sv('path', { d: 'M126 96c18 8 30 4 44 18s20 8 34 2', fill: 'none', stroke: '#8a8070', 'stroke-width': 1, opacity: '.55' }));
   for (const tk of C.tokenLayout(items(), 8)) {
     const p = C.flatPos(tk, t || 0), r = 14 + tk.size * 14, on = tk.i === S.sel;
-    const gr = sv('g'); gr.appendChild(sv('circle', { cx: p.x, cy: p.y, r: on ? r + 3 : r, fill: '#d6b45c', stroke: tk.tier === 'worthy' ? '#7f8a52' : tk.tier === 'avoid' ? '#c96a4a' : '#9c6b3c', 'stroke-width': 2.5 }));
+    const gr = sv('g'); gr.appendChild(sv('circle', { cx: p.x, cy: p.y, r: on ? r + 3 : r, fill: '#5ca5d6', stroke: tk.tier === 'worthy' ? '#7f8a52' : tk.tier === 'avoid' ? '#c96a4a' : '#9c6b3c', 'stroke-width': 2.5 }));
     gr.appendChild(sv('text', { x: p.x, y: p.y + 4, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700, fill: '#2b2012' }, tk.label)); svg.appendChild(gr);
   }
 }

@@ -3,9 +3,9 @@
 import * as THREE from '../jarvis/three.module.min.js';
 
 export const PAL = {
-  marble: '#efe7d6', marbleD: '#d2c6ae', lime: '#dccba8', terra: '#b9603f', terraD: '#94472e', bronze: '#b0793f', bronzeD: '#7d5530', gold: '#e8bb55',
-  stone: '#aa9d86', stoneD: '#7f7565', paving: '#c3b494', sand: '#dcc995', olive: '#728044', oliveD: '#566232', cypress: '#3f5a38', ochre: '#dcb878',
-  white: '#f4eddd', timber: '#6d4b2e', blue: '#4f7e9c', dark: '#3a3228', water: '#4b7a99',
+  marble: '#d6e5ef', marbleD: '#aec4d2', lime: '#a8c7dc', terra: '#b9603f', terraD: '#94472e', bronze: '#b0793f', bronzeD: '#7d5530', gold: '#55ade8',
+  stone: '#aa9d86', stoneD: '#7f7565', paving: '#94b0c3', sand: '#95c0dc', olive: '#728044', oliveD: '#566232', cypress: '#3f5a38', ochre: '#78b4dc',
+  white: '#ddebf4', timber: '#6d4b2e', blue: '#4f7e9c', dark: '#3a3228', water: '#4b7a99',
 };
 const _c = {};
 const col = (h) => _c[h] || (_c[h] = new THREE.Color(h));
@@ -32,7 +32,7 @@ export const unit = {
   // a house: walls to 0.62 of the height, a gable roof above with a small overhang (no floor)
   house: () => prim('house', () => {
     const P = [], C = [], w = [.5, .5], t = [.5, 0, .5];
-    const wall = col('#f1e9d8'), roof = col('#b4573a'), roofD = col('#93442c');
+    const wall = col('#d8e7f1'), roof = col('#b4573a'), roofD = col('#93442c');
     const push = (pts, c) => pts.forEach((p) => { P.push(...p); C.push(c.r, c.g, c.b); });
     const H = .62, X = .5, Z = .5, O = .58;
     const quad = (a, b, c, d, cc) => push([a, b, c, a, c, d], cc);

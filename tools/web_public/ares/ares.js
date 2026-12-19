@@ -153,7 +153,7 @@ function labelTex(text, color) {
 }
 const glowTex = () => {
   const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
-  const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(243, 236, 224,1)'); g.addColorStop(0.3, 'rgba(243, 236, 224,.4)'); g.addColorStop(1, 'rgba(243, 236, 224,0)');
+  const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(224, 235, 243,1)'); g.addColorStop(0.3, 'rgba(224, 235, 243,.4)'); g.addColorStop(1, 'rgba(224, 235, 243,0)');
   x.fillStyle = g; x.fillRect(0, 0, 64, 64); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 };
 const H = 4;
@@ -177,7 +177,7 @@ class Room {
   }
   build() {
     const S3 = this.scene;
-    S3.add(new THREE.HemisphereLight(0xf3ece0, 0x1d1710, 1.2));
+    S3.add(new THREE.HemisphereLight(0xe0ebf3, 0x1d1710, 1.2));
     this.key = new THREE.PointLight(0xc0603f, 30, 20, 1.6); this.key.position.set(0, H + 1.5, 2); S3.add(this.key);
     const plat = new THREE.Mesh(new THREE.CylinderGeometry(3.3, 3.6, 0.3, 48), new THREE.MeshStandardMaterial({ color: 0x19140f, roughness: 0.5, metalness: 0.4 }));
     plat.position.y = -0.2; S3.add(plat);
@@ -186,7 +186,7 @@ class Room {
     const mkDisk = (c) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 0.05, 40), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.55, depthWrite: false })); S3.add(m); return m; };
     this.floorDisk = mkDisk(0xc0603f); this.floorDisk.position.y = 0;
     this.topDisk = mkDisk(0x9bab63); this.topDisk.position.y = H;
-    this.orb = new THREE.Mesh(new THREE.SphereGeometry(0.34, 24, 16), new THREE.MeshStandardMaterial({ color: 0xf3ece0, emissive: 0xc0603f, emissiveIntensity: 1.2, roughness: 0.3 }));
+    this.orb = new THREE.Mesh(new THREE.SphereGeometry(0.34, 24, 16), new THREE.MeshStandardMaterial({ color: 0xe0ebf3, emissive: 0xc0603f, emissiveIntensity: 1.2, roughness: 0.3 }));
     S3.add(this.orb);
     this.halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.glow, color: 0xc0603f, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.8 }));
     this.halo.scale.set(2.2, 2.2, 1); S3.add(this.halo);
@@ -224,7 +224,7 @@ class Room {
     this.tint.set(lv.color); this.ring.material.color.copy(this.tint); this.orb.material.emissive.copy(this.tint); this.halo.material.color.copy(this.tint); this.key.color.copy(this.tint);
     this.spikes.material.emissive.set(R.level === 'halt' ? '#c96a4a' : R.level === 'wait' ? '#b0763c' : '#4f5633');
     this.label('floor', 'FLOOR ' + usd(lo), '#e0907a', 2.1, 0.9); this.label('top', (S.st.stage === 'funded' ? 'PAYOUT ' : 'TARGET ') + usd(top), '#9bab63', 2.1, H + 0.3);
-    this.label('you', 'YOU ' + usd(z.bal), '#f3ece0', -2.1, yB);
+    this.label('you', 'YOU ' + usd(z.bal), '#e0ebf3', -2.1, yB);
     this.yB = yB; this.dirty = true;
   }
   resize() {

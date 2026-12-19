@@ -3,19 +3,19 @@
 
 // Each LIT level family has its colour (engine/brain.py level kinds); ring radius grows with the level's timeframe.
 const KIND = {
-  asia: { color: 0xebc671, r: 3.1, name: 'Asia' },
-  london: { color: 0xebbf59, r: 3.6, name: 'London' },
-  ny: { color: 0xeba741, r: 2.7, name: 'New York' },
-  pre: { color: 0xebc170, r: 2.4, name: 'Premarket' },
-  pd: { color: 0xebce5e, r: 4.3, name: 'Prior day' },
+  asia: { color: 0x71baeb, r: 3.1, name: 'Asia' },
+  london: { color: 0x59b1eb, r: 3.6, name: 'London' },
+  ny: { color: 0x41a7eb, r: 2.7, name: 'New York' },
+  pre: { color: 0x70baeb, r: 2.4, name: 'Premarket' },
+  pd: { color: 0x5eb3eb, r: 4.3, name: 'Prior day' },
   pw: { color: 0xebac75, r: 5.0, name: 'Prior week' },
   pm: { color: 0xeb8d70, r: 5.6, name: 'Prior month' },
   gap: { color: 0xd5eb6a, r: 2.1, name: 'Opening gap' },
   buildup: { color: 0xe0e3e7, r: 1.9, name: 'Equal highs / lows' },
-  level: { color: 0xebd7a9, r: 3.0, name: 'Level' },
+  level: { color: 0xa9d1eb, r: 3.0, name: 'Level' },
 };
 export const kindOf = (k) => KIND[k] || KIND.level;
-export const COLOR = { up: 0xd5eb6a, down: 0xeb7450, open: 0xeaedf1, entry: 0xebcc84, stop: 0xeb7450, target: 0xd5eb6a, comet: 0xd8dbdf };
+export const COLOR = { up: 0xd5eb6a, down: 0xeb7450, open: 0xeaedf1, entry: 0x84c2eb, stop: 0xeb7450, target: 0xd5eb6a, comet: 0xd8dbdf };
 
 let glowTex = null;
 /** One radial glow (white core, soft falloff) shared by every sprite and light plane. */

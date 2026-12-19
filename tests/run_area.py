@@ -78,6 +78,7 @@ AREAS["jarvis"].append("jarvis_answers")  # night-jarvis 2026-12-13: the 189-que
 AREAS["olympus"].append("pulse")         # day-arenas 2026-11-20: the shared prop-trader cards in the main apps (olympus/pulse.js), CLS 0, light + dark
 AREAS["olympus"].append("no_greek_theme")  # day-skin-shell 2026-12-15: no Greek serif / ornaments / purple on the owner's pages (static, seconds)
 AREAS["olympus"].append("theme_switch")    # lead 2026-12-17: the light / dark button on every page (renaissance/theme.js) + neon purple twins fresh (static, seconds)
+AREAS["olympus"].append("no_gold")        # day-1219-gold: no gold on any page the owner can reach (tools/gold_scan.py, dark + light, browser ~10 min)
 AREAS["olympus"].append("dash_intros")   # owner 2026-12-17: the Trading / Planner / JARVIS tab intros (renaissance/intro.js + intros/)
 AREAS["olympus"].append("open_film")   # owner 2026-12-17: his picked film on every open (home.html #forge; a saved copy in le-film-v1; the animated copy when video is refused; browser, ~40 s)
 AREAS["olympus"].append("home_cards")   # owner 2026-12-17 night: Home = 5 plain cards (renaissance/home.html + home5.js/css; the Deck retired); classic Home = today.html (browser, ~1 min)
@@ -300,6 +301,7 @@ PARTS["second_route"] = [(k, [f"--part={k}"]) for k in ("a", "b1", "b2", "c", "d
 AREAS["nq"].append("second_route")      # ATLAS's routed entries / exits through the PC bot: in the nq landing, by parts
 SLOW.add("second_route")
 SLOW.add("jarvis_answers")   # night-jarvis 2026-12-13: 189 questions on two pages in a browser (~6 min)
+SLOW.add("no_gold")   # day-1219-gold: every reachable page twice in a browser
 SLOW.add("lit_live")   # night-reds 2026-11-22: the whole replay (9,923 intraday polls) takes ~15-25 min, so 900 s cut it off as "93 failed"; alone it is OK
 BUDGETS = {"lit25_replay": 2400}   # f2-pcreds 2026-12-03: suites that need their own floor (seconds), whatever --budget is: the lit25 Sim replay needs ~2,400 s (red-team diagnosis 2026-12-03; 900 s cut it off)
 

@@ -16,7 +16,7 @@ import { THREE, Q, POINT_FRAG, count, Hud, addBackdrop, addNebula, addDust, Guid
 // the dashboards' loss-kind colours (tools/web_public/index.html LOSS_K), so the page text and the 3D agree
 const KIND = {
   'never worked': { col: '#ff4f7a', css: '#ff5a7a' },
-  'gave back': { col: '#f2c35b', css: '#f2c35b' },
+  'gave back': { col: '#5bb6f2', css: '#5bb6f2' },
   'wide stop': { col: '#b18cff', css: '#b18cff' },
   normal: { col: '#6d9bff', css: '#6d9bff' },
 };

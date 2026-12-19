@@ -23,7 +23,7 @@
   const cl = (v) => v > 0 ? 'sc-up' : v < 0 ? 'sc-dn' : '';
   const hm = (t) => t ? new Date(t * 1000).toLocaleTimeString('en-US', { timeZone: 'America/New_York', hour: '2-digit', minute: '2-digit', hour12: false }) : '—';
   const px = (v) => (v == null || isNaN(v)) ? '—' : Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const C = { good: 'var(--good,#22c55e)', bad: 'var(--bad,#ef5350)', warn: 'var(--warn,#d4a72c)', mut: 'var(--muted,#8a93a6)', line: 'var(--line,rgba(140,150,170,.25))', acc: 'var(--accent,#6aa9ff)' };
+  const C = { good: 'var(--good,#22c55e)', bad: 'var(--bad,#ef5350)', warn: 'var(--warn,#d97a27)', mut: 'var(--muted,#8a93a6)', line: 'var(--line,rgba(140,150,170,.25))', acc: 'var(--accent,#6aa9ff)' };
   const STAGE = { waiting: ['Waiting', C.mut], armed: ['Armed', C.warn], in_trade: ['In a trade', C.acc], done: ['Done today', C.good], off: ['Off hours', C.mut], error: ['Error', C.bad] };
   const PER = [['H1', '2026 H1 (picked)'], ['H2', '2026 H2 (check)'], ['2025', '2025'], ['2021-24', '2021-24']];
   // ---------------------------------------------------------------- trade pictures (tradepics.js; nothing when it is not loaded)

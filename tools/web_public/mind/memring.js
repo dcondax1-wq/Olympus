@@ -5,7 +5,7 @@
 //   ring.place(centre {x, y, z}, radius)  ring.visible(bool)
 import { RING_NORMAL } from './layout.js';
 
-export const RING_COLOUR = 0xc8a24a;
+export const RING_COLOUR = 0x4a96c8;
 
 const MOTE_VS = `
 attribute float aAngle, aSeed;

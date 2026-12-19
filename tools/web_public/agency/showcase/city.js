@@ -39,7 +39,7 @@ export function mount(stage, opts) {
     const c = document.createElement('canvas'); c.width = 64; c.height = 128; const g = c.getContext('2d');
     g.fillStyle = '#151436'; g.fillRect(0, 0, 64, 128);
     for (let y = 6; y < 124; y += 10) for (let x = 5; x < 60; x += 12) {
-      const on = Math.random() < 0.55; g.fillStyle = on ? (Math.random() < 0.7 ? '#ffd9a0' : '#a8d8ff') : '#1d1c44'; g.fillRect(x, y, 7, 5);
+      const on = Math.random() < 0.55; g.fillStyle = on ? (Math.random() < 0.7 ? '#a0d9ff' : '#a8d8ff') : '#1d1c44'; g.fillRect(x, y, 7, 5);
     }
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
   })();

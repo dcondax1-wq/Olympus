@@ -114,15 +114,15 @@ function paintBase() {
   cells(c, 1, 1);
   c.globalCompositeOperation = 'source-over';
   // the price path: faint wicks, a gold line through the closes
-  c.strokeStyle = 'rgba(255,227,154,.22)'; c.lineWidth = 1;
+  c.strokeStyle = 'rgba(154,215,255,.22)'; c.lineWidth = 1;
   D.bars.forEach((b, i) => { c.beginPath(); c.moveTo(g.X(i), g.Y(b.h)); c.lineTo(g.X(i), g.Y(b.l)); c.stroke(); });
   c.beginPath(); D.bars.forEach((b, i) => { const y = g.Y(b.c); if (i) c.lineTo(g.X(i), y); else c.moveTo(g.X(i), y); });
-  c.strokeStyle = rgba(C.gold, 0.92); c.lineWidth = 1.5; c.lineJoin = 'round'; c.shadowColor = 'rgba(241,193,75,.7)'; c.shadowBlur = 6; c.stroke(); c.shadowBlur = 0;
+  c.strokeStyle = rgba(C.gold, 0.92); c.lineWidth = 1.5; c.lineJoin = 'round'; c.shadowColor = 'rgba(75,175,241,.7)'; c.shadowBlur = 6; c.stroke(); c.shadowBlur = 0;
   // absorption: a small gold notch at the bar's extreme where the data marks it (the strongest of the day are larger)
   const dzMax = Math.max(1e-9, ...D.bars.flatMap((b) => (b.abs || []).map((x) => Math.abs(x.dz || 0))));
   D.bars.forEach((b, i) => (b.abs || []).forEach((x) => {
     const y = g.Y(x.px) + (x.side === 'high' ? -2.5 : 2.5), r = 1.6 + 2.2 * Math.abs(x.dz || 0) / dzMax;
-    c.fillStyle = rgba(C.gold, 0.95); c.shadowColor = 'rgba(241,193,75,.9)'; c.shadowBlur = 5;
+    c.fillStyle = rgba(C.gold, 0.95); c.shadowColor = 'rgba(75,175,241,.9)'; c.shadowBlur = 5;
     c.beginPath(); c.moveTo(g.X(i), y - r); c.lineTo(g.X(i) + r, y); c.lineTo(g.X(i), y + r); c.lineTo(g.X(i) - r, y); c.closePath(); c.fill(); c.shadowBlur = 0;
   }));
   // the volume profile on the right: aqua/coral split, POC in gold
@@ -133,7 +133,7 @@ function paintBase() {
     c.fillStyle = rgba(C.buy, 0.55); c.fillRect(px0, y, bl, h);
     c.fillStyle = rgba(C.sell, 0.55); c.fillRect(px0 + bl, y, len - bl, h);
   });
-  c.font = '600 10px -apple-system, system-ui, sans-serif'; c.textAlign = 'right'; c.fillStyle = 'rgba(255,227,154,.95)';
+  c.font = '600 10px -apple-system, system-ui, sans-serif'; c.textAlign = 'right'; c.fillStyle = 'rgba(154,215,255,.95)';
   if (D.poc) txt(c, 'POC ' + pxf(D.poc.p + D.bucket / 2), W - 6, Math.max(12, g.Y(D.poc.p + D.bucket) - 4));
   c.font = '500 10px -apple-system, system-ui, sans-serif'; c.textAlign = 'left'; c.fillStyle = 'rgba(200,214,230,.9)';
   txt(c, pxf(D.hi), g.x0 + 2, g.Y(D.hi) - 3); txt(c, pxf(D.lo), g.x0 + 2, g.Y(D.lo) - 4);

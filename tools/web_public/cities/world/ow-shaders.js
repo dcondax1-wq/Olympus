@@ -178,7 +178,7 @@ void main() {
     float warmB = step(0.55, hash12(vec2(seed * 9.1, 5.7)) + (1.0 - glass) * 0.3 - glass * 0.25);
     float r2 = hash12(vec2(id.y, floor(id.x / 2.0)) + seed * 7.0);
     vec3 wc = mix(vec3(0.66, 0.80, 1.0), vec3(1.0, 0.62, 0.32), warmB);
-    wc = mix(wc, vec3(1.0, 0.86, 0.66), step(0.8, r2) * 0.7);
+    wc = mix(wc, vec3(0.66, 0.86, 1.00), step(0.8, r2) * 0.7);
     wc = mix(wc, tint, step(0.95, r2) * 0.6);
     float gain = 0.75 + 0.5 * hash12(vec2(id.y, seed)) + 1.2 * pow(hash12(id + 3.1), 6.0);
     float inside = 0.75 + 0.45 * smoothstep(0.2, 0.9, fp.y);                             // a ceiling light in each room
@@ -205,7 +205,7 @@ void main() {
     col += tint * corner * crown * light * 0.5;
     // the vault's fill line shimmers
     float fill = 1.0 - smoothstep(0.0, 0.12, abs(vF.y - vTop * litF));
-    col += vec3(1.0, 0.8, 0.4) * fill * vault * step(0.03, litF) * 3.0 * (0.7 + 0.3 * sin(uTime * 3.0 + vF.x * 4.0));
+    col += vec3(0.40, 0.76, 1.00) * fill * vault * step(0.03, litF) * 3.0 * (0.7 + 0.3 * sin(uTime * 3.0 + vF.x * 4.0));
   } else if (mast > 0.5) {
     // a mast: dark, with an aviation light blinking at the tip
     col += vec3(1.0, 0.06, 0.03) * step(vTop - 0.3, vF.y) * (0.4 + 5.0 * step(0.75, fract(uTime * 0.6 + seed * 3.0)));
@@ -292,7 +292,7 @@ void main() {
     col += sodium * mix(0.06, lamps * 0.5, detail) * (st + pave * 0.8) * lampAvg * (1.0 - uDusk * 0.7) * mix(1.0, 0.5, smoothstep(60.0, 260.0, cameraPosition.y));
     col += sodium * lampCore * 2.4 * (1.0 - uDusk * 0.5) * (1.0 - uNoon);
     col += glow * (0.05 + 0.22 * st);
-    col += vec3(1.0, 0.82, 0.55) * lanes * 0.12;
+    col += vec3(0.55, 0.82, 1.00) * lanes * 0.12;
     // wet asphalt: the sky and the lamps in it at a grazing angle
     float fr = 0.02 + 0.98 * pow(1.0 - max(V.y, 0.0), 5.0);
     col += skyCol(reflect(-V, vec3(0.0, 1.0, 0.0))) * fr * (0.25 + 0.5 * wet) * st;
@@ -306,13 +306,13 @@ void main() {
       col += uBorder[i] * b * (0.45 + 0.55 * smoothstep(0.6, 1.0, sin(r * 0.25 - uTime * 2.2))) * 0.7;
     }
     float ring1 = 1.0 - smoothstep(0.12, 0.45 + px, abs(r - uPlaza));
-    col += vec3(1.0, 0.8, 0.5) * ring1 * 0.9;
+    col += vec3(0.50, 0.80, 1.00) * ring1 * 0.9;
     // the plaza: dark polished stone, a fine gold inlay of rays and rings
     float pl = 1.0 - step(uPlaza - 0.4, r);
     float rays = smoothstep(0.985, 1.0, cos(ang * 16.0)) * smoothstep(7.0, uPlaza, r);
     float rings = smoothstep(0.96, 1.0, cos(r * 1.1));
     vec3 stone = mix(mix(vec3(0.010, 0.010, 0.012), vec3(0.07, 0.065, 0.06), uDusk), vec3(0.32, 0.3, 0.27), uNoon) + skyCol(reflect(-V, vec3(0.0, 1.0, 0.0))) * fr * 0.6;
-    col = mix(col, stone + vec3(1.0, 0.78, 0.45) * (rays * 0.16 + rings * 0.05) + glow * 0.1, pl);
+    col = mix(col, stone + vec3(0.45, 0.78, 1.00) * (rays * 0.16 + rings * 0.05) + glow * 0.1, pl);
     alpha = mix(0.88, 0.95, pl);
     col = mix(vec3(0.004, 0.008, 0.016), col, smoothstep(0.02, 0.6, land));
     alpha = mix(0.62, alpha, smoothstep(0.02, 0.6, land));

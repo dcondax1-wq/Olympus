@@ -2,8 +2,8 @@
 // Heights follow each stream's ESTIMATE (dollars a month); the central pillar follows the combined estimate. Pure, so the tests call it in node. Everything money is an estimate, never income.
 export const IDS = ['chrysos', 'mercury', 'sibyl', 'oikos', 'arbiter'];
 export const DISTRICTS = {
-  chrysos: { name: 'Chrysos', place: 'The treasury tower', role: 'Prop-firm eval and payout planner', accent: '#c8a24a', href: '../chrysos/' },
-  mercury: { name: 'Mercury', place: 'The market stalls', role: 'Prop-firm and tool deals', accent: '#e0b060', href: '../mercury/' },
+  chrysos: { name: 'Chrysos', place: 'The treasury tower', role: 'Prop-firm eval and payout planner', accent: '#4a96c8', href: '../chrysos/' },
+  mercury: { name: 'Mercury', place: 'The market stalls', role: 'Prop-firm and tool deals', accent: '#60ade0', href: '../mercury/' },
   sibyl: { name: 'Sibyl', place: 'The oracle temple', role: 'Kalshi study: paper-worthy bets (paper)', accent: '#4b7a99', href: '../sibyl/' },
   oikos: { name: 'Oikos', place: 'The household quarter', role: 'Household money leaks from your Ledger', accent: '#7f8a52', href: '../oikos/' },
   arbiter: { name: 'Arbiter', place: 'The harbour with scales', role: 'Spread and funding ideas (paper)', accent: '#c96a4a', href: '../arbiter/' },
@@ -39,7 +39,7 @@ export const seedOf = (s) => { let h = 2166136261; for (let i = 0; i < s.length;
 
 /** one stream (index row) -> a safe district record; unknown or missing -> "No data" (never throws) */
 export function normStream(id, raw) {
-  const r = raw && typeof raw === 'object' ? raw : {}, D = DISTRICTS[id] || { name: txt(id), place: '', role: '', accent: '#c8a24a', href: '#' };
+  const r = raw && typeof raw === 'object' ? raw : {}, D = DISTRICTS[id] || { name: txt(id), place: '', role: '', accent: '#4a96c8', href: '#' };
   const head = typeof r.headline === 'string' ? r.headline : txt(r.headline && r.headline.text);
   const status = ['ok', 'stale', 'sample'].includes(r.status) ? r.status : head ? 'stale' : 'none';
   const um = r.usd_month && typeof r.usd_month === 'object' ? r.usd_month : { base: r.headline && r.headline.usd_month };

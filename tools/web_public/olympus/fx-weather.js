@@ -28,7 +28,7 @@ def('fireflies', 'glowing fireflies that wander and pulse (HDR, so they bloom)',
 def('embers', 'glowing embers rising and cooling from orange to red', (t, o, ctx) => {
   const p = parts(t, o), n = ctx.count(o.count || 420, 260, 90);
   particles(ctx, p, { mode: 'ember', n, box: o.box || [10, 12, 10], center: o.center || [0, 5, 0], vel: [0.2, 1.1, 0], size: o.size || 0.16,
-    sway: [0.8, 0.0, 0.8], color: o.color || '#ff3a0f', color2: o.color2 || '#ffc25a', seed: 23 });
+    sway: [0.8, 0.0, 0.8], color: o.color || '#ff3a0f', color2: o.color2 || '#5abdff', seed: 23 });
   return {};
 });
 def('petals', 'rose petals tumbling down on the breeze', (t, o, ctx) => {
@@ -40,13 +40,13 @@ def('petals', 'rose petals tumbling down on the breeze', (t, o, ctx) => {
 def('laurelFall', 'gold laurel leaves falling for a win (victory moments)', (t, o, ctx) => {
   const p = parts(t, o), n = ctx.count(o.count || 130, 80, 34);
   particles(ctx, p, { mode: 'laurel', n, additive: false, box: o.box || [22, 12, 14], center: o.center || [0, 6, -1], vel: [0.2, -0.85, 0], size: o.size || 0.5,
-    sway: [1.0, 0.2, 0.9], color: o.color || '#c9a227', color2: o.color2 || '#fff0a8', seed: 41 });
+    sway: [1.0, 0.2, 0.9], color: o.color || '#2788c9', color2: o.color2 || '#a8dcff', seed: 41 });
   return {};
 });
 def('fire', 'a flame: rising, cooling particles with a flickering light', (t, o, ctx) => {
   const p = parts(t, o), n = ctx.count(o.count || 420, 260, 100), pos = vec(o.position, [0, 0, 0]), h = o.height || 3.2;
   const sys = particles(ctx, p, { mode: 'fire', n, box: [o.radius ? o.radius * 2 : 1.2, h, o.radius ? o.radius * 2 : 1.2], center: [pos.x, pos.y + h / 2, pos.z], vel: [0, 1.5, 0], size: o.size || 0.5,
-    sway: [0.35, 0, 0.35], color: o.color || '#ff6a14', color2: o.color2 || '#ffe08a', seed: 53 });
+    sway: [0.35, 0, 0.35], color: o.color || '#ff6a14', color2: o.color2 || '#8ad0ff', seed: 53 });
   const lamp = new THREE.PointLight(o.color || '#ff7a28', 0, 14, 2); lamp.position.set(pos.x, pos.y + 0.9, pos.z);
   ctx.scene(p.scene, lamp);
   const r = rng(9);

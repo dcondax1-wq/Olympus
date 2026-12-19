@@ -6,11 +6,11 @@ import { planCityNetwork } from './network-layout.js?v=n2';
 const node = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const svgNode = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); return e; };
 export const WORLDS = [
-  ['trading', 'Trading', '#8b7259', 325, 215], ['research', 'Research', '#c9a06a', 325, 78],
-  ['money', 'Money', '#ffd781', 443, 145], ['kalshi', 'Kalshi', '#7f8a52', 443, 285],
-  ['life', 'Life', '#9aeda7', 207, 285], ['obsidian', 'Obsidian', '#c9a06a', 207, 145],
+  ['trading', 'Trading', '#8b7259', 325, 215], ['research', 'Research', '#6aa3c9', 325, 78],
+  ['money', 'Money', '#81cdff', 443, 145], ['kalshi', 'Kalshi', '#7f8a52', 443, 285],
+  ['life', 'Life', '#9aeda7', 207, 285], ['obsidian', 'Obsidian', '#6aa3c9', 207, 145],
 ];
-export function skyline(seed = 0, color = '#c9a06a', compact = false) {
+export function skyline(seed = 0, color = '#6aa3c9', compact = false) {
   const svg = svgNode('svg', { viewBox: '0 0 180 110', 'aria-hidden': 'true', focusable: 'false' });
   svg.classList.add('atlas-skyline');
   svg.append(svgNode('ellipse', { cx: 90, cy: 94, rx: 78, ry: 10, fill: color, opacity: '.12' }));
@@ -88,7 +88,7 @@ function worldMap(specs) {
     const midX = (from.x + to.x) / 2, midY = (from.y + to.y) / 2 - (bridge ? 28 : 5);
     const d = `M${from.x.toFixed(1)},${from.y.toFixed(1)}Q${midX.toFixed(1)},${midY.toFixed(1)} ${to.x.toFixed(1)},${to.y.toFixed(1)}`;
     const group = bridge ? layout.islands[b].cont : layout.islands[a].cont;
-    const color = WORLDS.find(([key]) => key === group)?.[2] || '#c9a06a';
+    const color = WORLDS.find(([key]) => key === group)?.[2] || '#6aa3c9';
     if (bridge) trunkPaths.push({ d, color });
     else {
       const seen = localSeen.get(group) || 0; localSeen.set(group, seen + 1);
@@ -109,13 +109,13 @@ function worldMap(specs) {
   for (const city of layout.islands) {
     const p = points[city.i], color = WORLDS.find(([key]) => key === city.cont)?.[2] || '#ffae52';
     map.append(svgNode('circle', { cx: p.x.toFixed(1), cy: p.y.toFixed(1), r: city.hq ? '4.4' : city.capital ? '3' : '1.45',
-      fill: color, stroke: '#fff5dc', 'stroke-width': city.hq ? '1.25' : '.55', opacity: city.hq ? '1' : '.86' }));
+      fill: color, stroke: '#dcf1ff', 'stroke-width': city.hq ? '1.25' : '.55', opacity: city.hq ? '1' : '.86' }));
   }
 
   const hq = points[layout.hqIndex] || { x: 325, y: 274 };
-  map.append(svgNode('circle', { cx: hq.x, cy: hq.y, r: '18', fill: 'none', stroke: '#ffd878', 'stroke-width': '1.8', opacity: '.82' }));
-  map.append(svgNode('circle', { cx: hq.x, cy: hq.y, r: '8', fill: '#ffd878', opacity: '.24' }));
-  const hqLabel = svgNode('text', { x: hq.x, y: hq.y - 22, 'text-anchor': 'middle', fill: '#ffe2a2', class: 'network-label hq-label',
+  map.append(svgNode('circle', { cx: hq.x, cy: hq.y, r: '18', fill: 'none', stroke: '#78c9ff', 'stroke-width': '1.8', opacity: '.82' }));
+  map.append(svgNode('circle', { cx: hq.x, cy: hq.y, r: '8', fill: '#78c9ff', opacity: '.24' }));
+  const hqLabel = svgNode('text', { x: hq.x, y: hq.y - 22, 'text-anchor': 'middle', fill: '#a2daff', class: 'network-label hq-label',
     'font-weight': '900', stroke: '#120e0b', 'stroke-width': '3', 'paint-order': 'stroke' });
   hqLabel.textContent = 'OLYMPUS HQ'; map.append(hqLabel);
 
@@ -142,7 +142,7 @@ export function mountWorld(specs, { fallback = false, onCity, onDistrict, onExpl
   const featured=node('div','atlas-featured');
   const picked=['trading','research','money'].map(g=>specs.find(s=>s.group===g)).filter(Boolean);
   picked.forEach((s,i)=>{
-    const b=node('button','atlas-portal'); b.type='button';b.style.setProperty('--district',WORLDS.find(w=>w[0]===s.group)?.[2]||'#c9a06a');
+    const b=node('button','atlas-portal'); b.type='button';b.style.setProperty('--district',WORLDS.find(w=>w[0]===s.group)?.[2]||'#6aa3c9');
     b.append(skyline(i+2,WORLDS.find(w=>w[0]===s.group)?.[2]),node('small',null,'START EXPLORING'),node('strong',null,s.name),node('span',null,s.motto),node('em',null,fallback?'Open the numbers ↗':'Land in this city ↗'));
     b.addEventListener('click',()=>open(s));featured.append(b);
   });box.append(featured);
@@ -161,7 +161,7 @@ export function mountWorld(specs, { fallback = false, onCity, onDistrict, onExpl
     const search=node('input');search.type='search';search.placeholder='Search cities or data';search.setAttribute('aria-label','Search the city atlas');catalog.append(search);
     const filters=node('div','atlas-filters');filters.setAttribute('role','group');filters.setAttribute('aria-label','Filter by district');let group='';
     const list=node('div','atlas-city-list'), empty=node('p','atlas-empty','No city matches. Try a different name or district.');empty.hidden=true;
-    const rows=specs.map(s=>{const b=node('button','atlas-city');b.type='button';const groupName=WORLDS.find(w=>w[0]===s.group)?.[1]||s.group;b.setAttribute('aria-label',`${s.name}. ${groupName} district. ${s.motto}`);b.setAttribute('data-city-id',s.id);const color=WORLDS.find(w=>w[0]===s.group)?.[2]||'#c9a06a';b.style.setProperty('--district',color);b.append(node('strong',null,s.name),node('span',null,s.motto),node('small',null,(WORLDS.find(w=>w[0]===s.group)?.[1]||s.group)+' / '+s.region));b.onclick=()=>open(s);list.append(b);return{s,b};});
+    const rows=specs.map(s=>{const b=node('button','atlas-city');b.type='button';const groupName=WORLDS.find(w=>w[0]===s.group)?.[1]||s.group;b.setAttribute('aria-label',`${s.name}. ${groupName} district. ${s.motto}`);b.setAttribute('data-city-id',s.id);const color=WORLDS.find(w=>w[0]===s.group)?.[2]||'#6aa3c9';b.style.setProperty('--district',color);b.append(node('strong',null,s.name),node('span',null,s.motto),node('small',null,(WORLDS.find(w=>w[0]===s.group)?.[1]||s.group)+' / '+s.region));b.onclick=()=>open(s);list.append(b);return{s,b};});
     const filter=()=>{const term=search.value.trim().toLowerCase();let n=0;rows.forEach(({s,b})=>{b.hidden=!!((group&&group!==s.group)||(term&&!`${s.name} ${s.motto} ${s.dataset} ${s.region}`.toLowerCase().includes(term)));if(!b.hidden)n++;});empty.hidden=n>0;};
     [['','All districts'],...WORLDS.map(w=>[w[0],w[1]])].forEach(([id,name])=>{const b=node('button','atlas-filter',name);b.type='button';b.setAttribute('aria-pressed',String(!id));b.onclick=()=>{group=id;[...filters.children].forEach(e=>e.setAttribute('aria-pressed',String(e===b)));filter();};filters.append(b);});
     search.addEventListener('input',filter);catalog.append(filters,list,empty);box.append(catalog);

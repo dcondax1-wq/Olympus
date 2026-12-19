@@ -14,7 +14,7 @@
   --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --canvas: #000000; --card: #08080A; --ink: #F7F2FF; --ink-2: #ADA6BA; --ink-3: #8C8598;
   --line: rgba(168, 85, 247, .38); --line-hi: rgba(192, 132, 252, .75); --accent: #C084FC; --tile: rgba(168, 85, 247, .10);
-  --green: #4CD292; --red: #FF8D82; --amber: #F0B65E; --violet: #C084FC;
+  --green: #4CD292; --red: #FF8D82; --amber: #F0A25E; --violet: #C084FC;
   --focus: #C084FC;
   --safe-top: max(env(safe-area-inset-top, 0px), 12px); --safe-bot: env(safe-area-inset-bottom, 0px);
   --thm-ink: var(--ink); --thm-line: rgba(168, 85, 247, .7); --thm-focus: var(--focus); --thm-sb: #000000;

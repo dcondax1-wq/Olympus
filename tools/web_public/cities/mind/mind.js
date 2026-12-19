@@ -134,7 +134,7 @@ function chart(tl, w) {
   }
   const lvl = (p, col, lab, dash) => { if (p == null) return; s.append(sv('line', { x1: pl, x2: pl + cw, y1: Y(p), y2: Y(p), stroke: col, 'stroke-width': 1, 'stroke-dasharray': dash || '' }));
     s.append(sv('text', { x: pl + cw + 3, y: Y(p) + 3.5, fill: col, 'font-size': 9.5 }, lab)); };
-  lvl(tl.target, '#77db89', 'target', '4 3'); lvl(tl.entry.px, '#f1c14b', 'entry'); lvl(tl.stop, '#ff6b8a', 'stop', '4 3');
+  lvl(tl.target, '#77db89', 'target', '4 3'); lvl(tl.entry.px, '#4baff1', 'entry'); lvl(tl.stop, '#ff6b8a', 'stop', '4 3');
   // the step markers: a numbered dot at each step's time (steps at the same time stack)
   const used = new Map(), marks = [['S', tl.setup.t, null], ...tl.steps.filter((x) => x.t != null && x.seen).map((x) => [String(x.n), x.t, x.px]), ['X', tl.exit.t, tl.exit.px]];
   for (const [lab, t, p] of marks) {
@@ -142,7 +142,7 @@ function chart(tl, w) {
     const x = X(t), k = Math.round(x / 6), n = used.get(k) || 0; used.set(k, n + 1);
     s.append(sv('line', { x1: x, x2: x, y1: pt, y2: pt + ch, stroke: '#4d2e76', 'stroke-width': 1, 'stroke-dasharray': '2 3' }));
     const cy = p != null ? Y(p) : pt + ch - 8 - n * 14, cyy = p != null && n ? cy - n * 13 : cy;
-    s.append(sv('circle', { cx: x, cy: cyy, r: 6, fill: lab === 'X' ? ((tl.usd || 0) > 0 ? '#77db89' : '#ff6b8a') : '#f1c14b', stroke: '#000', 'stroke-width': 1 }));
+    s.append(sv('circle', { cx: x, cy: cyy, r: 6, fill: lab === 'X' ? ((tl.usd || 0) > 0 ? '#77db89' : '#ff6b8a') : '#4baff1', stroke: '#000', 'stroke-width': 1 }));
     s.append(sv('text', { x, y: cyy + 3.2, 'text-anchor': 'middle', 'font-size': 8, 'font-weight': 700, fill: '#000' }, lab));
   }
   // the time axis

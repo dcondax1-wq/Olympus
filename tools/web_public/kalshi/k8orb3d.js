@@ -29,9 +29,9 @@
       orb.add(new T.LineSegments(new T.WireframeGeometry(new T.IcosahedronGeometry(0.62, 1)), new T.LineBasicMaterial({ color: 0xc7cdd6, transparent: true, opacity: 0.7 })));
       var core = new T.Mesh(new T.SphereGeometry(0.5, 40, 40), new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { t: { value: 0 } },
         vertexShader: 'varying vec3 n;varying vec3 vp;void main(){n=normalize(normalMatrix*normal);vec4 m=modelViewMatrix*vec4(position,1.);vp=-m.xyz;gl_Position=projectionMatrix*m;}',
-        fragmentShader: 'varying vec3 n;varying vec3 vp;uniform float t;void main(){float f=pow(1.-abs(dot(n,normalize(vp))),2.2);vec3 c=mix(vec3(.78,.80,.84),vec3(.95,.76,.3),.5+.5*sin(t*.7));gl_FragColor=vec4(c*(f*1.3+.08),1.);}' }));
+        fragmentShader: 'varying vec3 n;varying vec3 vp;uniform float t;void main(){float f=pow(1.-abs(dot(n,normalize(vp))),2.2);vec3 c=mix(vec3(.78,.80,.84),vec3(0.30, 0.69, 0.95),.5+.5*sin(t*.7));gl_FragColor=vec4(c*(f*1.3+.08),1.);}' }));
       orb.add(core);
-      var eq = new T.Mesh(new T.TorusGeometry(0.78, 0.012, 6, 96), new T.MeshBasicMaterial({ color: 0xf1c14b, transparent: true, opacity: 0.8, blending: T.AdditiveBlending })); eq.rotation.x = Math.PI / 2 - 0.25; orb.add(eq);
+      var eq = new T.Mesh(new T.TorusGeometry(0.78, 0.012, 6, 96), new T.MeshBasicMaterial({ color: 0x4baff1, transparent: true, opacity: 0.8, blending: T.AdditiveBlending })); eq.rotation.x = Math.PI / 2 - 0.25; orb.add(eq);
       var halo = new T.Sprite(new T.SpriteMaterial({ map: spr, color: 0xc7cdd6, transparent: true, opacity: 0.35, blending: T.AdditiveBlending, depthWrite: false })); halo.scale.setScalar(2.4); orb.add(halo);
       var disc = new T.Mesh(new T.RingGeometry(1.15, 2.05, 96), new T.MeshBasicMaterial({ color: 0x1c1f24, transparent: true, opacity: 0.55, side: T.DoubleSide })); disc.rotation.x = -Math.PI / 2; scene.add(disc);
       var ringL = new T.Mesh(new T.RingGeometry(1.6, 1.614, 128), new T.MeshBasicMaterial({ color: 0xc7cdd6, transparent: true, opacity: 0.6, side: T.DoubleSide })); ringL.rotation.x = -Math.PI / 2; ringL.position.y = 0.003; scene.add(ringL);

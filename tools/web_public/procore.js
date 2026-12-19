@@ -199,7 +199,7 @@
       <circle class="pr-arc" cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="url(#prg${k || ''})" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${(c * f).toFixed(1)} ${c.toFixed(1)}" style="--len:${c.toFixed(1)}" transform="rotate(-90 ${size / 2} ${size / 2})"/>
       ${inner || ''}</svg>`;
   }
-  const gradeCol = (g) => ({ A: ['#2ee59d', '#3ee0c8'], B: ['#4f9bff', '#3ee0c8'], C: ['#ffd166', '#ff9a3d'], D: ['#ff9a3d', '#ff5a7a'], F: ['#ff5a7a', '#b388ff'] }[g] || ['#4f9bff', '#b388ff']);
+  const gradeCol = (g) => ({ A: ['#2ee59d', '#3ee0c8'], B: ['#4f9bff', '#3ee0c8'], C: ['#66c2ff', '#ff9a3d'], D: ['#ff9a3d', '#ff5a7a'], F: ['#ff5a7a', '#b388ff'] }[g] || ['#4f9bff', '#b388ff']);
   function radar(sc, size = 300) {
     const cx = size / 2, cy = size / 2, R = 78, k = sc.ax.length;
     const pt = (i, v) => { const a = -Math.PI / 2 + (2 * Math.PI * i) / k; return [cx + Math.cos(a) * R * v, cy + Math.sin(a) * R * v]; };
@@ -317,7 +317,7 @@
     const lossesLeft = ok(room) && ok(risk1) && risk1 > 0 ? Math.floor(room / (risk1 * 1.05)) : null;
     const passed = ok(toGo) && toGo <= 0, under = ok(prof) && prof < 0;
     const p = passed ? 1 : under ? clamp(-prof / mll, 0, 1) : clamp(prof / target, 0, 1);
-    const col = passed ? ['#2ee59d', '#3ee0c8'] : under ? ['#ff9a3d', '#ff5a7a'] : key === 'lit' ? ['#4f9bff', '#3ee0c8'] : ['#ff9a3d', '#ffd166'];
+    const col = passed ? ['#2ee59d', '#3ee0c8'] : under ? ['#ff9a3d', '#ff5a7a'] : key === 'lit' ? ['#4f9bff', '#3ee0c8'] : ['#ff9a3d', '#66c2ff'];
     const inner = `<text x="70" y="66" text-anchor="middle" class="pr-pv">${esc(passed ? 'PASS' : usd(toGo))}</text><text x="70" y="86" text-anchor="middle" class="pr-pl">${passed ? 'target reached' : 'to the target'}</text>`;
     const pace = !ok(need) ? '' : !ok(avg) ? `Needs <b>${usd(need)}</b> a session` : need <= avg ? `Needs <b>${usd(need)}</b> a session · the bot averages <b class="up">${usd(avg)}</b>: <b class="up">on pace</b>` : `Needs <b>${usd(need)}</b> a session · the bot averages <b>${usd(avg)}</b>: <b class="${need > avg * 2 ? 'dn' : 'warn'}">${need > avg * 2 ? 'behind pace' : 'a bit behind'}</b>`;
     const oddsRows = obj(prog.odds) && obj(prog.odds.rows) ? Object.entries(prog.odds.rows).slice(0, 3) : [];
@@ -357,7 +357,7 @@
       <defs><linearGradient id="prUw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(255,90,122,.15)"/><stop offset="1" stop-color="rgba(255,90,122,.55)"/></linearGradient></defs>
       ${yr.map((v) => `<line x1="${P.l}" x2="${W - P.r}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="rgba(150,175,255,.1)"/><text x="${P.l - 4}" y="${(y(v) + 3).toFixed(1)}" text-anchor="end" class="pr-ax">${v ? usd(v) : '$0'}</text>`).join('')}
       <path class="pr-uwa" d="${area}" fill="url(#prUw)" stroke="#ff5a7a" stroke-width="1.4"/>
-      <line x1="${P.l}" x2="${W - P.r}" y1="${y(-RULES.dll).toFixed(1)}" y2="${y(-RULES.dll).toFixed(1)}" stroke="#ffb547" stroke-dasharray="4 4"/><text x="${W - P.r}" y="${(y(-RULES.dll) - 4).toFixed(1)}" text-anchor="end" class="pr-ax warn">$1,000 daily limit</text>
+      <line x1="${P.l}" x2="${W - P.r}" y1="${y(-RULES.dll).toFixed(1)}" y2="${y(-RULES.dll).toFixed(1)}" stroke="#ff9d47" stroke-dasharray="4 4"/><text x="${W - P.r}" y="${(y(-RULES.dll) - 4).toFixed(1)}" text-anchor="end" class="pr-ax warn">$1,000 daily limit</text>
       <line x1="${P.l}" x2="${W - P.r}" y1="${y(-RULES.mll).toFixed(1)}" y2="${y(-RULES.mll).toFixed(1)}" stroke="#ff5a7a" stroke-width="1.5"/><text x="${W - P.r}" y="${(y(-RULES.mll) - 4).toFixed(1)}" text-anchor="end" class="pr-ax bad">MFFU $2,000 max loss</text>
       ${firstOf.filter((_, k) => k % step === 0).map(([i, m]) => `<text x="${x(i).toFixed(1)}" y="${H - 6}" text-anchor="middle" class="pr-ax">${esc(m.slice(2).replace('-', '/'))}</text>`).join('')}
     </svg>`;
@@ -395,7 +395,7 @@
     const rules = card('rules', 'The playbook · LIT', 'the rules the bot follows, in order', `<ol class="pr-steps">${STEPS.map(([a, b]) => `<li><b>${esc(a)}</b><span>${esc(b)}</span></li>`).join('')}</ol>
       <button type="button" class="pr-link" ${goA(o, 'strategy')}>Full strategy page</button>`);
     const cards = noLv ? card('setups', 'Setups', '', `<p class="pr-mut">${M.span === 'real' ? 'Real fills do not carry the swept level yet: pick a backtest span to see each setup.' : 'The level of each trade is not in this build.'}</p>`)
-      : fam.sort((a, b) => b.S.net - a.S.net).map((f) => { const g = gradeOf(f.S); return `<section class="pr-card pr-play" style="--c:${g === 'A' ? '#2ee59d' : g === 'B' ? '#4f9bff' : g === 'C' ? '#ffd166' : g === 'D' ? '#ff5a7a' : '#94a3b8'}">
+      : fam.sort((a, b) => b.S.net - a.S.net).map((f) => { const g = gradeOf(f.S); return `<section class="pr-card pr-play" style="--c:${g === 'A' ? '#2ee59d' : g === 'B' ? '#4f9bff' : g === 'C' ? '#66c2ff' : g === 'D' ? '#ff5a7a' : '#94a3b8'}">
         <div class="pr-h"><span class="pr-ttl"><span class="pr-grade" aria-label="grade ${g}">${g}</span><h3>${esc(f.name)}</h3></span><span class="pr-meta">${f.S.n} trade${f.S.n === 1 ? '' : 's'}</span></div>
         <p class="pr-rule">${esc(f.rule)}${f.lvls.length ? `<br><small>Levels: ${esc(f.lvls.join(' · '))}</small>` : ''}</p>
         <div class="pr-grid three">${tile('Net', `<span class="${cls(f.S.net)}">${usd(f.S.net, true)}</span>`, `${usd(f.S.net / Math.max(0.25, M.S.mo), true)} a month`)}${tile('Expectancy', `<span class="${cls(f.S.exp)}">${usd(f.S.exp, true)}</span>`, fr(f.S.expR))}${tile('Win rate', pc(f.S.winX), `PF ${f.S.pf === Infinity ? '∞' : num(f.S.pf)}`)}</div>
@@ -525,7 +525,7 @@
 .pr-seg button{min-height:44px;font-size:12.5px;border-radius:999px}.pr-seg button.on{border-color:rgba(125,211,252,.7);background:rgba(125,211,252,.16);color:#d6f1ff}
 .pr-card{--pr-ink:var(--ink,#eef1f8);--pr-mut:var(--muted,#9aa3b8);--pr-line:rgba(150,175,255,.14);position:relative;padding:14px 16px;border-radius:18px;color:var(--pr-ink);min-width:0;overflow:hidden;
   background:linear-gradient(180deg,rgba(14,20,44,.72),rgba(6,8,22,.62)) padding-box,linear-gradient(140deg,rgba(79,155,255,.42),rgba(62,224,200,.18) 50%,rgba(179,136,255,.3)) border-box;border:1px solid transparent;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 16px 40px -26px rgba(30,60,180,.6)}
-.pr-card .up{color:var(--good,#2ee59d)}.pr-card .dn,.pr-home .dn{color:var(--bad,#ff5a7a)}.pr-card .warn{color:var(--warn,#ffb547)}.pr-home .up{color:var(--good,#2ee59d)}
+.pr-card .up{color:var(--good,#2ee59d)}.pr-card .dn,.pr-home .dn{color:var(--bad,#ff5a7a)}.pr-card .warn{color:var(--warn,#ff9d47)}.pr-home .up{color:var(--good,#2ee59d)}
 .pr-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}.pr-h h3{margin:0;font:700 15px/1.3 var(--sans,Inter,sans-serif);display:flex;align-items:center;gap:8px}.pr-meta{font-size:12px;color:var(--pr-mut)}
 .pr-mut{margin:8px 0 0;font-size:12.5px;line-height:1.5;color:var(--pr-mut)}.pr-foot{margin:0 4px;font-size:11.5px;line-height:1.5;color:var(--muted,#9aa3b8)}
 .pr-sub{margin:12px 0 4px;font:700 11px var(--sans,Inter,sans-serif);letter-spacing:.1em;text-transform:uppercase;color:var(--pr-mut)}.pr-sec{margin:8px 4px 0;font:700 11px var(--sans,Inter,sans-serif);letter-spacing:.1em;text-transform:uppercase;color:var(--muted,#9aa3b8)}
@@ -562,10 +562,10 @@
 .pr-bl{display:flex;flex-direction:column;min-width:0}.pr-bl em,.pr-bv em{font-style:normal;font-size:10.5px;color:var(--pr-mut);font-weight:500}.pr-bv{text-align:right;font-weight:750;font-variant-numeric:tabular-nums;display:flex;flex-direction:column}
 .pr-bt{position:relative;height:10px;border-radius:99px;background:rgba(148,163,184,.1)}.pr-bt::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:rgba(238,241,248,.35)}.pr-bt i{position:absolute;top:0;height:100%;border-radius:99px}.pr-bt i.g{background:linear-gradient(90deg,#1c9c6c,#4ff0ae)}.pr-bt i.r{background:linear-gradient(270deg,#a3243e,#ff7a93)}
 .pr-uw{display:block;width:100%;height:auto;aspect-ratio:360/200}.pr-uwa{animation:prFade .9s ease both}@keyframes prFade{from{opacity:0}}
-.pr-ax{font:500 9.5px var(--sans,Inter,sans-serif);fill:#7d879d}.pr-ax.warn{fill:#ffb547}.pr-ax.bad{fill:#ff7a93}
+.pr-ax{font:500 9.5px var(--sans,Inter,sans-serif);fill:#7d879d}.pr-ax.warn{fill:#ff9d47}.pr-ax.bad{fill:#ff7a93}
 .pr-pace-g{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.pr-pace-t{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--pr-mut);flex:1 1 160px;min-width:0}.pr-pace-t b{white-space:nowrap;color:var(--pr-ink);font-variant-numeric:tabular-nums}.pr-pace-t b.up{color:var(--good,#2ee59d)}.pr-pace-t b.dn{color:var(--bad,#ff5a7a)}
 .pr-pace{background:radial-gradient(90% 70% at 10% 0%,color-mix(in srgb,var(--c) 18%,transparent),transparent 60%),linear-gradient(180deg,rgba(14,20,44,.78),rgba(6,8,22,.66)) padding-box,linear-gradient(140deg,var(--c),rgba(150,175,255,.15) 60%) border-box}
-.pr-pace-l{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:rgba(148,163,184,.07);font-size:13px;line-height:1.5}.pr-pace-l b.up{color:var(--good,#2ee59d)}.pr-pace-l b.dn{color:var(--bad,#ff5a7a)}.pr-pace-l b.warn{color:var(--warn,#ffb547)}
+.pr-pace-l{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:rgba(148,163,184,.07);font-size:13px;line-height:1.5}.pr-pace-l b.up{color:var(--good,#2ee59d)}.pr-pace-l b.dn{color:var(--bad,#ff5a7a)}.pr-pace-l b.warn{color:var(--warn,#ff9d47)}
 .pr-odds{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}.pr-odds li{display:grid;grid-template-columns:1fr;gap:3px;font-size:12px}.pr-odds li>i{display:flex;height:9px;border-radius:99px;overflow:hidden;background:rgba(148,163,184,.14)}.pr-odds b.p{background:var(--good,#2ee59d)}.pr-odds b.f{background:var(--bad,#ff5a7a);margin-left:auto}.pr-odds em{font-style:normal;color:var(--pr-mut)}
 .pr-steps{margin:0;padding:0 0 0 4px;list-style:none;counter-reset:s;display:grid;gap:8px}.pr-steps li{counter-increment:s;display:grid;grid-template-columns:28px 1fr;gap:2px 10px;font-size:13px;line-height:1.45}
 .pr-steps li::before{content:counter(s);grid-row:span 2;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:800 12px var(--sans,Inter,sans-serif);color:#05101f;background:linear-gradient(135deg,#4f9bff,#3ee0c8);box-shadow:0 0 12px -2px rgba(62,224,200,.7)}

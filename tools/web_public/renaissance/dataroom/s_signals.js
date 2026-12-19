@@ -93,7 +93,7 @@ export default {
     T.forEach((t) => { let b = 0; for (let j = 1; j < 12; j++) if (t.bn[j] > t.bn[b]) b = j; if (t.bn[b]) t.xs = (t.bx[b] / t.bn[b]) * t.n; });
     const nMax = Math.max(1, ...T.map((t) => t.n));
     const ups = T.filter((t) => t.up).sort((a, b) => a.l.px - b.l.px), dns = T.filter((t) => !t.up).sort((a, b) => b.l.px - a.l.px);
-    const WARM = [0xffc247, 0xff9a2e, 0xff7a1a, 0xff5a5a, 0xff4fa0, 0xff2e7e], COOL = [0x9dff5a, 0x3dff8f, 0x2fe0b0, 0x19c6b0, 0x38e8ff, 0x4fb8ff];
+    const WARM = [0x47b5ff, 0xff9a2e, 0xff7a1a, 0xff5a5a, 0xff4fa0, 0xff2e7e], COOL = [0x9dff5a, 0x3dff8f, 0x2fe0b0, 0x19c6b0, 0x38e8ff, 0x4fb8ff];
     ups.forEach((t, i) => { t.col = new THREE.Color(WARM[Math.min(i, WARM.length - 1)]); });
     dns.forEach((t, i) => { t.col = new THREE.Color(COOL[Math.min(i, COOL.length - 1)]); });
     /* the busiest two or three levels tower over the rest (steeper than linear), a level few bars came near stays a short post */
@@ -500,7 +500,7 @@ export default {
       const SS = (D.sessions || []).filter((s) => sess.has(s.d) && isFinite(+s.poc));
       SS.forEach((s, j) => {
         const x = sess.get(s.d).x / sess.get(s.d).n, z = zOf(+s.poc);
-        if (z > TZ0 + 1 && z < TZ1 - 1) blobs.push({ x, z, r: 0.6, a: 1, c: new THREE.Color([0xffc247, 0xff9a2e, 0xff4fa0, 0xff5a5a][Math.min(3, SS.length - 1 - j)]) });
+        if (z > TZ0 + 1 && z < TZ1 - 1) blobs.push({ x, z, r: 0.6, a: 1, c: new THREE.Color([0x47b5ff, 0xff9a2e, 0xff4fa0, 0xff5a5a][Math.min(3, SS.length - 1 - j)]) });
       });
       const peaks = [];
       for (let iz = 2; iz < NZ - 2; iz++) for (let ix = 2; ix < NX - 2; ix++) {

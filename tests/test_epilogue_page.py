@@ -30,7 +30,7 @@ def test_static():
           [html.index(i) for i in ('id="heroH"', 'id="accCard"', 'id="tradeCard"', 'id="ddCard"', 'id="moneyCard"', 'id="lessonCard"', 'id="goalCard"', 'id="shareCard"', 'id="histCard"')] == sorted(html.index(i) for i in ('id="heroH"', 'id="accCard"', 'id="tradeCard"', 'id="ddCard"', 'id="moneyCard"', 'id="lessonCard"', 'id="goalCard"', 'id="shareCard"', 'id="histCard"')))
     check("a. the 3D scroll is a labelled canvas loaded by its own optional module", '<canvas id="stage"' in html and 'aria-label="A marble scroll' in html and 'src="epilogue3d.js' in html)
     check("a. the scroll: marble + bronze + gold ribbon, a warm key light, warm fog, no bloom / emissive / neon, WebGL failure hides the canvas, LITE / reduced motion = one still frame, no network",
-          "MeshStandardMaterial" in s3d and "0xffd7a0" in s3d and "Fog(" in s3d and "0xc8a24a" in s3d and not re.search(r"Bloom|emissive", s3d) and "classList.add('off')" in s3d and "st.still" in s3d
+          "MeshStandardMaterial" in s3d and "0xa0d9ff" in s3d and "Fog(" in s3d and "0x4a96c8" in s3d and not re.search(r"Bloom|emissive", s3d) and "classList.add('off')" in s3d and "st.still" in s3d
           and not AK.BANNED_LOOK.search(s3d) and not re.search(r"fetch\(|XMLHttpRequest|innerHTML|WebSocket|https?://", s3d))
     check("a. storage: it writes only 'epilogue.v1', reads the Journal's 'journal.v1' without writing it, never writes in the demo; Copy uses the clipboard only (no network)",
           re.findall(r"localStorage\.setItem\('([^']+)'", js) == ["epilogue.v1"] and "localStorage.getItem('journal.v1')" in js and "if (S.demo) return;" in js and "navigator.clipboard.writeText" in js and not re.search(r"sessionStorage|indexedDB", js + core))

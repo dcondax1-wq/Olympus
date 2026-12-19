@@ -107,11 +107,11 @@ function renderRun() {
   const mx = Math.max(1, ...cnt), bw = Math.min(36, (330 - 10) / top - 4);
   cnt.forEach((c, i) => {
     const x = 10 + i * (bw + 4), hh = c ? Math.max(2, (c / mx) * 58) : 0, isCur = st.current === i + 1;
-    svg.appendChild(sv('rect', { x, y: 66 - hh, width: bw, height: hh, rx: 3, fill: isCur ? '#f1c14b' : 'rgba(224, 145, 138, .75)' }));
+    svg.appendChild(sv('rect', { x, y: 66 - hh, width: bw, height: hh, rx: 3, fill: isCur ? '#4baff1' : 'rgba(224, 145, 138, .75)' }));
     svg.appendChild(sv('text', { x: x + bw / 2, y: 80, 'text-anchor': 'middle', fill: '#d0d3d7', 'font-size': 10 }, String(i + 1)));
     if (c) svg.appendChild(sv('text', { x: x + bw / 2, y: 62 - hh, 'text-anchor': 'middle', fill: '#b9bcc0', 'font-size': 9 }, String(c)));
   });
-  if (st.current > top) svg.appendChild(sv('text', { x: 330, y: 20, 'text-anchor': 'end', fill: '#f1c14b', 'font-size': 11 }, `now: ${st.current}`));
+  if (st.current > top) svg.appendChild(sv('text', { x: 330, y: 20, 'text-anchor': 'end', fill: '#4baff1', 'font-size': 11 }, `now: ${st.current}`));
   svg.appendChild(sv('text', { x: 10, y: 94, fill: '#b9bcc0', 'font-size': 10 }, 'Losing runs, backtest 2021-26: how often each length came. Gold = now.'));
 }
 

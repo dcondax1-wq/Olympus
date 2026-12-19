@@ -117,8 +117,8 @@ def part_a():
     check("a. accounts.html: phone viewport, one h1, a polite status pill, a role=alert banner, the PC feed before the page module",
           "viewport-fit=cover" in h and h.count("<h1") == 1 and 'aria-live="polite"' in h and 'role="alert"' in h
           and h.index('src="../pc_feed.js') < h.index('src="accounts.js') and not re.search(r"https?://", h))
-    check("a. NQ Summit (2026-12-15): page #0f1012, cards #1a1b1e, lines #2a2d31, gold #f1c14b, mint #77db89; no violet / brown / olive",
-          all(c in css for c in ("#0f1012", "#1a1b1e", "#2a2d31", "#f1c14b", "#77db89")) and not any(v in css.lower() for v in ("#9d59ee", "#3e255e", "#4d2e76", "#16131e")) and not re.search(r"olive|brown|marble", css, re.I))
+    check("a. NQ Summit (2026-12-15): page #0f1012, cards #1a1b1e, lines #2a2d31, gold #4baff1, mint #77db89; no violet / brown / olive",
+          all(c in css for c in ("#0f1012", "#1a1b1e", "#2a2d31", "#4baff1", "#77db89")) and not any(v in css.lower() for v in ("#9d59ee", "#3e255e", "#4d2e76", "#16131e")) and not re.search(r"olive|brown|marble", css, re.I))
     check("a. the NQ page links the Accounts screen", 'href="accounts.html"' in AK.read(os.path.join(NQ, "index.html")))
     names = " ".join([h, js, cj])
     check("a. no account id or private name in the screen's files (only the last 4 from the PC post)", not re.search(r"MFFU(EV|SF)\d|demetrades|Zlarior\w*@", names))

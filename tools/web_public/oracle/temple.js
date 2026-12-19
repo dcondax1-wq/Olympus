@@ -30,7 +30,7 @@ const FLAME_FS = `varying float vL;
   void main() {
     float d = length(gl_PointCoord - 0.5), a = smoothstep(0.5, 0.0, d);
     float fade = smoothstep(0.0, 0.1, vL) * (1.0 - vL);
-    vec3 c = mix(vec3(1.0, 0.86, 0.5), vec3(1.0, 0.3, 0.06), vL) * 2.4;
+    vec3 c = mix(vec3(0.50, 0.80, 1.00), vec3(1.0, 0.3, 0.06), vL) * 2.4;
     gl_FragColor = vec4(c * a * fade, 1.0);
   }`;
 const SMOKE_VS = PART_VS.replace('SPEED', '0.06').replace('RISE', `p.y += life * 10.0;
@@ -53,7 +53,7 @@ const DUST_VS = `attribute vec4 aSeed; uniform float uTime, uPx; varying float v
 const DUST_FS = `varying float vT;
   void main() {
     float d = length(gl_PointCoord - 0.5), a = smoothstep(0.5, 0.0, d);
-    gl_FragColor = vec4(vec3(1.0, 0.86, 0.6) * a * vT * 0.85, 1.0);
+    gl_FragColor = vec4(vec3(0.60, 0.84, 1.00) * a * vT * 0.85, 1.0);
   }`;
 const HALO_VS = `attribute vec4 aSeed; uniform float uTime, uPx; varying float vF;
   void main() {
@@ -163,7 +163,7 @@ export class Temple {
 
     // light shafts from the high window: two open cones, bright at the top, soft at the edge
     this.shafts = [];
-    [[-16, 36, 18, -3, 0, 2, 6.5, '#ebd0a2', 0.5], [-24, 34, -6, -6, 0, -4, 4.2, '#ebd8ad', 0.4]].forEach(([tx, ty, tz, bx, by, bz, rad, col, I]) => {
+    [[-16, 36, 18, -3, 0, 2, 6.5, '#a2ceeb', 0.5], [-24, 34, -6, -6, 0, -4, 4.2, '#add2eb', 0.4]].forEach(([tx, ty, tz, bx, by, bz, rad, col, I]) => {
       const top = new T.Vector3(tx, FLOOR_Y + ty, tz), bot = new T.Vector3(bx, FLOOR_Y + by, bz), len = top.distanceTo(bot);
       const m = new T.Mesh(new T.CylinderGeometry(0.4, rad, len, 20, 1, true),
         new T.ShaderMaterial({ uniforms: { uCol: { value: new T.Color(col) }, uI: { value: I }, uTime: this.uTime }, vertexShader: SHAFT_VS, fragmentShader: SHAFT_FS,
@@ -174,7 +174,7 @@ export class Temple {
       this.shafts.push(m); g.add(m);
     });
     // ground fog: two scrolling layers over the floor
-    this.fog = [[0.7, 0.55, '#cfb26f'], [2.6, 0.32, '#e0c88f']].map(([h, I, col]) => {
+    this.fog = [[0.7, 0.55, '#6fa9cf'], [2.6, 0.32, '#8fc0e0']].map(([h, I, col]) => {
       const m = new T.Mesh(new T.PlaneGeometry(140, 140).rotateX(-Math.PI / 2), new T.ShaderMaterial({
         uniforms: { uCol: { value: new T.Color(col) }, uI: { value: I }, uTime: this.uTime }, vertexShader: FOG_VS, fragmentShader: FOG_FS,
         transparent: true, depthWrite: false, blending: T.AdditiveBlending }));
@@ -199,7 +199,7 @@ export class Temple {
     this.shadows.frustumCulled = false; this.shadows.renderOrder = 1;
     g.add(this.shadows);
     // the moon: a soft halo and a bright disc, far behind the default view
-    this.halo = glowSprite(T, 0xebd4a0, 70, 0.22); this.halo.position.set(48, 40, -88);
+    this.halo = glowSprite(T, 0xa0cdeb, 70, 0.22); this.halo.position.set(48, 40, -88);
     this.moon = glowSprite(T, 0xeaedf1, 9, 0.95); this.moon.position.copy(this.halo.position);
     this.halo.material.fog = this.moon.material.fog = false;
     g.add(this.halo, this.moon);
@@ -223,8 +223,8 @@ export class Temple {
   /** a theme's accent: the cold shaft and the fog take a hint of it */
   applyTheme(accent) {
     if (!accent) return;
-    this.shafts[1].material.uniforms.uCol.value.set(accent).lerp(new this.T.Color('#ebd8ad'), 0.5);
-    this.fog[0].material.uniforms.uCol.value.set(accent).lerp(new this.T.Color('#cfb26f'), 0.6);
+    this.shafts[1].material.uniforms.uCol.value.set(accent).lerp(new this.T.Color('#add2eb'), 0.5);
+    this.fog[0].material.uniforms.uCol.value.set(accent).lerp(new this.T.Color('#6fa9cf'), 0.6);
   }
 
   frame(t, dt, px) {

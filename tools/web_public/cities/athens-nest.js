@@ -9,7 +9,7 @@ const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': 
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 export const hrefOf = (id) => (id === 'zenith' ? '../' : `../${id}/`);
 const STATUS = { live: 'Live numbers', example: 'Example numbers (the live file is not published yet)', none: 'No data today' };
-const TONE_HEX = { good: '#8fa857', bad: '#c0674a', warn: '#e0b050', info: '#7fa7c2', plain: '#cbbf9f', none: '#8a8478' };
+const TONE_HEX = { good: '#8fa857', bad: '#c0674a', warn: '#e09350', info: '#7fa7c2', plain: '#e9b281', none: '#8a8478' };
 const DIRS = [['N', 0], ['NE', 45], ['E', 90], ['SE', 135], ['S', 180], ['SW', 225], ['W', 270], ['NW', 315]];
 
 export class Nest {
@@ -112,7 +112,7 @@ export class Nest {
     c.strokeStyle = '#3a3228'; c.lineWidth = 1; for (let g = Math.ceil((x0 - 15) / 30) * 30 + 15; g < x1; g += 30) { c.beginPath(); c.moveTo(ox + (g - x0) * s, 0); c.lineTo(ox + (g - x0) * s, H); c.stroke(); }
     for (let g = Math.ceil((z0 - 15) / 30) * 30 + 15; g < z1; g += 30) { c.beginPath(); c.moveTo(0, oy + (g - z0) * s); c.lineTo(W, oy + (g - z0) * s); c.stroke(); }
     c.fillStyle = v.colour; c.fillRect(ox + (v.x - x0) * s - 5, oy + (v.z - z0) * s - 5, 10, 10);
-    for (const h of v.houses) { c.fillStyle = TONE_HEX[h.row ? h.row.tone : 'none']; const w = Math.max(7, h.w * s), d = Math.max(7, h.d * s); c.fillRect(ox + (h.x - x0) * s - w / 2, oy + (h.z - z0) * s - d / 2, w, d); if (this.lv.h === h) { c.strokeStyle = '#f1d9a0'; c.lineWidth = 2; c.strokeRect(ox + (h.x - x0) * s - w / 2 - 2, oy + (h.z - z0) * s - d / 2 - 2, w + 4, d + 4); } }
+    for (const h of v.houses) { c.fillStyle = TONE_HEX[h.row ? h.row.tone : 'none']; const w = Math.max(7, h.w * s), d = Math.max(7, h.d * s); c.fillRect(ox + (h.x - x0) * s - w / 2, oy + (h.z - z0) * s - d / 2, w, d); if (this.lv.h === h) { c.strokeStyle = '#a0d1f1'; c.lineWidth = 2; c.strokeRect(ox + (h.x - x0) * s - w / 2 - 2, oy + (h.z - z0) * s - d / 2 - 2, w + 4, d + 4); } }
     cv.onclick = (ev) => { const r = cv.getBoundingClientRect(), px = (ev.clientX - r.left) * W / r.width, py = (ev.clientY - r.top) * H / r.height; let best = null, bd = 22; for (const h of v.houses) { const d = Math.hypot(ox + (h.x - x0) * s - px, oy + (h.z - z0) * s - py); if (d < bd) { bd = d; best = h; } } if (best) this.goHouse(v, best); };
   }
   goHouse(v, h) { this.lv = { level: 'house', d: v.group, v, h }; this.S.select({ x: h.x, y: h.h + (h.y || 0), z: h.z, r: 8, major: false }); this.S.flyTo(h.x, h.z, { dist: 46, pitch: .6, dur: 1.1 }); this.renderPlaces(); }

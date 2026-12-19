@@ -10,7 +10,7 @@ import { NEON } from './look-mode.js';   // the two looks of the Data City (look
 
 const MAX_PER_TOWN = 12;
 const POSITIONS = [[0,0],[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[1,-1],[-1,1],[1,1],[0,-2],[-1,2],[1,2]];
-const PALETTE = [(NEON ? 0xff8737 : 0xd39657), (NEON ? 0xffa243 : 0xd5995c), (NEON ? 0xffbf57 : 0xd79e64), (NEON ? 0xf77e35 : 0xd29353), (NEON ? 0xffd06a : 0xd9a26b)];
+const PALETTE = [(NEON ? 0xff8737 : 0xd39657), (NEON ? 0xffa243 : 0xd5995c), (NEON ? 0x57bcff : 0xd79e64), (NEON ? 0xf77e35 : 0xd29353), (NEON ? 0x6ac3ff : 0xd9a26b)];
 const hash = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453123; return x - Math.floor(x); };
 
 export class SatelliteTowns {

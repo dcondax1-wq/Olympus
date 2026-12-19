@@ -61,8 +61,8 @@ def static():
           "addEventListener('pointerdown', tap, true)" in first and "addEventListener('keydown', skip, true)" in first and "e.preventDefault(); e.stopPropagation();" in first
           and "Tap to skip" not in idx and "ri-skip" not in idx and "ri-skip" not in css and "if (taps.length >= 3) skip(); else eatClick();" in first
           and "n - taps[taps.length - 1] > 450" in first and "n - taps[0] > 1000" in first)
-    check("a. pulse.css: graphite (violet retired 2026-12-15) (#121518, #2f3235, #3b3e41, #7a7d80, #f1c14b, #77db89, black), film keyframes, a reduced-motion block",
-          all(c in css.lower() for c in ("#121518", "#2f3235", "#3b3e41", "#7a7d80", "#f1c14b", "#77db89", "#000")) and "@keyframes riArt" in css
+    check("a. pulse.css: graphite (violet retired 2026-12-15) (#121518, #2f3235, #3b3e41, #7a7d80, #4baff1, #77db89, black), film keyframes, a reduced-motion block",
+          all(c in css.lower() for c in ("#121518", "#2f3235", "#3b3e41", "#7a7d80", "#4baff1", "#77db89", "#000")) and "@keyframes riArt" in css
           and "@media (prefers-reduced-motion: reduce)" in css and not re.search(r"#(8b5a2b|a0522d|6b8e23|808000|556b2f)", css, re.I))
     for name, h in (("index.html", idx), ("today.html", home)):   # today.html = the classic Home since the Deck became Home (12-17)
         check(f"a. {name}: pulse.css + pulse.js + ren-live (early draw), the money line slots, Ops -> Bots HQ (bots.html, not the retired aegis/ops.html)",
@@ -88,8 +88,8 @@ def static():
           "#weak, #hud { order: 1; }" in fc and "#cap, #ui > .bottom, #nogl { order: 2; }" in fc and "the odds below are for exactly this state" in fj
           and fi.find('id="live"') > fi.find('id="hud"'))
     night = lambda css: [b for b in re.findall(r'html\[data-oly-theme="night"\][^{]*\{([^}]*)\}', css)]
-    check("a2. Fates / Pantheon / Odeon: a night block (black + violet, gold #f1c14b, mint #77db89), no theme slot defined, no brown",
-          all(any("#f1c14b" in b for b in night(read("../" + f))) and any("#77db89" in b for b in night(read("../" + f))) and "--oly-th-" not in "".join(night(read("../" + f)))
+    check("a2. Fates / Pantheon / Odeon: a night block (black + violet, gold #4baff1, mint #77db89), no theme slot defined, no brown",
+          all(any("#4baff1" in b for b in night(read("../" + f))) and any("#77db89" in b for b in night(read("../" + f))) and "--oly-th-" not in "".join(night(read("../" + f)))
               for f in ("fates/fates.css", "pantheon/pantheon.css", "odeon/odeon.css")))
     oi, oa = read("../odeon/index.html"), read("../odeon/app.js")
     check("a2. Odeon: the trade's $ chip beside the clock, from trades.json usd, hidden on the demo reel, text only",
