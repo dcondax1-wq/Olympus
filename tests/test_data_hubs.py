@@ -1,16 +1,20 @@
 """Data hubs (day-1218-hubs, owner 12-18: "After the data intro I want multiple data hubs ... Each data hub should look unique, and have
 maximum effects, 3D ... The effects should not show any of my live balances / to pass numbers. Only the dashboards itself should show it.")
 
-Four full-screen 3D hubs in tools/web_public/renaissance/hubs/ (terrain, vol, calendar, brain) + the "Data hubs" row on data.html.
+Eight full-screen 3D hubs in tools/web_public/renaissance/hubs/ + the "Data hubs" row on data.html: terrain, vol, calendar, brain
+(day-1218-hubs) and liquidity, gamma, twins, scout (day-1219-hubs, owner 12-19: "add like 4 more and improve the ones we have").
 
 Static (seconds):
   - each hub page: theme.js in <head> before the first stylesheet (the light / dark button), base.css + obsidian.css + hubs.css, perf.js,
     a back link to ../data.html, its own scene module, the vendored three (no CDN)
   - the scene modules read only market / research files: never an account file (trades, money, goals, truth, accounts, board, dash)
   - data.html: the hubs row right after the intro and before the old content, one tile per hub with its poster on disk
-Browser (Playwright, 390 x 844, under the browser lock that tests/run_area.py takes):
-  - each hub: 0 page errors, the 3D view ready, the WebGL canvas draws (lit pixels on a sample grid), no sideways scroll
-  - no '$' amount and no account word (balance, profit, payout, drawdown, to pass, funded, eval, account) in any hub's visible text
+  - rooms.js: one Data-room line per hub (the 4 new ones with "added": "2026-12-19")
+Browser (Playwright, 402 x 874 = iPhone 16 Pro, under the browser lock that tests/run_area.py takes):
+  - each hub: 0 page errors, 0 console errors, the 3D view ready, the WebGL canvas draws (lit pixels on a sample grid), no sideways scroll
+    at 402 and at 390
+  - no '$' amount, no account word (balance, profit, payout, drawdown, to pass, funded, eval, account) and no bot name in any hub's
+    visible text
 
     flock -w 2400 /tmp/olympus_browser.lock python -m tests.test_data_hubs
     python -m tests.test_data_hubs --static        # static checks only
@@ -24,9 +28,11 @@ import threading
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WEB = os.path.join(HERE, "tools", "web_public")
-HUBS = ("terrain", "vol", "calendar", "brain")
+HUBS = ("terrain", "vol", "calendar", "brain", "liquidity", "gamma", "twins", "scout")
+NEW_1219 = ("liquidity", "gamma", "twins", "scout")
 ACCOUNT_FILES = re.compile(r"trading/trades\.json|money/|goals\.json|truth\.json|accounts\.json|board[/_.]|dash[\w-]*\.json|payday|mffu", re.I)
 ACCOUNT_WORDS = re.compile(r"\$\s?\d|\bbalance|\bprofit|\bpayout|\bdrawdown|\bto pass\b|\bfunded\b|\beval\b|\baccount", re.I)
+BOT_WORDS = re.compile(r"\b(LIT|ATLAS|Zlarior|BLITZ|Rapid|EMA)\b")
 THEME_TAG = re.compile(r"""<script\s+src=["']\.\./theme\.js\?v=[\w.-]+["']\s*>\s*</script>""")
 
 RESULTS = []
@@ -70,6 +76,20 @@ def static():
     for h in HUBS:
         check("data.html: tile for %s with its poster" % h, ('href="hubs/%s.html"' % h) in d and os.path.isfile(os.path.join(WEB, "renaissance/hubs/poster-%s.jpg" % h)))
     check("data.html: loads hubs/tiles.css", "hubs/tiles.css" in d)
+    nums = re.findall(r'class="dt-hub-n">(\d\d)<', d)
+    check("data.html: 8 tiles numbered 01-08 in order", nums == ["%02d" % i for i in range(1, 9)], nums)
+    colours = re.findall(r'href="hubs/(\w+)\.html" style="--hub-c:(#[0-9A-Fa-f]{6})', d)
+    check("data.html: every tile has its own --hub-c colour", len(colours) == 8 and len({c for _, c in colours}) == 8, colours)
+    rooms = read("renaissance/rooms.js")
+    for h in HUBS:
+        line = next((ln for ln in rooms.splitlines() if ('"href": "hubs/%s.html"' % h) in ln), "")
+        check("rooms.js: a Data-room line for %s" % h, bool(line) and (h not in NEW_1219 or '"added": "2026-12-19"' in line), line)
+    for h in HUBS:
+        html = read("renaissance/hubs/%s.html" % h)
+        check("hubs/%s.html: 'Hub n / 8' and 8 nav dots" % h, "/ 8 ·" in html and html.count("<i") - html.count("<i>") - html.count('<i class="on">') >= 0
+              and len(re.findall(r'<span class="hub-dots"[^>]*>((?:<i[^>]*></i>){8})</span>', html)) == 1)
+    for js in ("gamma_build.py", "twin_days_build.py"):
+        check("tools/hubs/%s: called by the nightly hubs build" % js, js in open(os.path.join(HERE, "tools", "hubs", "nightly.py"), encoding="utf-8").read())
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -89,11 +109,12 @@ def browser():
     try:
         with sync_playwright() as p:
             b = p.chromium.launch(args=["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"])
-            ctx = b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True)
+            ctx = b.new_context(viewport={"width": 402, "height": 874}, device_scale_factor=2, is_mobile=True, has_touch=True)
             for h in HUBS:
                 pg = ctx.new_page()
-                errs = []
+                errs, cerrs = [], []
                 pg.on("pageerror", lambda e, errs=errs: errs.append(str(e)))
+                pg.on("console", lambda m, cerrs=cerrs: cerrs.append(m.text) if m.type == "error" else None)
                 pg.goto(base + "renaissance/hubs/%s.html" % h, wait_until="load")
                 try:
                     pg.wait_for_function("window.HUB && window.HUB.ready && window.HUB.frames > 20", timeout=45000)
@@ -102,14 +123,19 @@ def browser():
                 pg.wait_for_timeout(3500)                         # the labels arrive after the opening moves
                 hub = pg.evaluate("() => window.HUB ? {ready: HUB.ready, frames: HUB.frames, error: HUB.error, probe: HUB.probe()} : null") or {}
                 check("%s: 0 page errors" % h, not errs, "; ".join(errs)[:300])
+                check("%s: 0 console errors" % h, not cerrs, "; ".join(cerrs)[:300])
                 check("%s: the 3D view is ready" % h, hub.get("ready") and not hub.get("error"), str(hub)[:200])
                 pr = hub.get("probe") or {}
                 check("%s: the WebGL canvas draws (lit pixels)" % h, pr.get("n") and pr.get("lit", 0) >= pr["n"] * 0.15, str(pr))
                 sw = pg.evaluate("() => document.documentElement.scrollWidth")
-                check("%s: no sideways scroll at 390 px" % h, sw <= 391, "scrollWidth %s" % sw)
+                check("%s: no sideways scroll at 402 px" % h, sw <= 403, "scrollWidth %s" % sw)
                 txt = pg.evaluate("() => document.body.innerText")
-                bad = ACCOUNT_WORDS.search(txt)
-                check("%s: no $ amount or account word on screen" % h, not bad, bad.group(0) if bad else "")
+                bad = ACCOUNT_WORDS.search(txt) or BOT_WORDS.search(txt)
+                check("%s: no $ amount, account word or bot name on screen" % h, not bad, bad.group(0) if bad else "")
+                pg.set_viewport_size({"width": 390, "height": 844})
+                pg.wait_for_timeout(400)
+                sw = pg.evaluate("() => document.documentElement.scrollWidth")
+                check("%s: no sideways scroll at 390 px" % h, sw <= 391, "scrollWidth %s" % sw)
                 check("%s: nothing cut with an ellipsis" % h, "…" not in txt)
                 pg.close()
             b.close()

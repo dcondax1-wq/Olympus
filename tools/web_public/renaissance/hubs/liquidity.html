@@ -1,0 +1,53 @@
+<!doctype html>
+<html data-ag-nonav lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="../theme.js?v=2"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash; the 3D view itself stays dark -->
+<link rel="manifest" href="../manifest.webmanifest?v=2">
+<link rel="apple-touch-icon" href="../../jarvis/apple-touch-icon.png?v=j9">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Olympus">
+<meta name="theme-color" content="#000000">
+<title>Liquidity map · Data hubs</title>
+<link rel="modulepreload" href="../../jarvis/three.module.min.js">
+<link rel="stylesheet" href="../base.css">
+<link rel="stylesheet" href="../obsidian.css">
+<link rel="stylesheet" href="hubs.css?v=1">
+<script src="../../olympus/perf.js?v=p4"></script><!-- OlyPerf: tier, dpr cap, the WebGL budget, the one shared frame loop -->
+</head>
+<!-- DATA HUB 5 (day-1219-hubs, owner 12-19: "add like 4 more and improve the ones we have").
+     The next session's liquidity (nq/hubs/liquidity.json + nq/dataroom.json): the prior day's high and low, the Asia and London
+     highs and lows as glowing walls around price; swept pools look drained, the most likely visit pulses. -->
+<body class="t-obsidian hub hub-liquidity" style="--hub-acc: #FF6FAE; --hub-acc-l: #A3245E">
+<div class="hub-stage"><canvas id="hubGl" role="img" aria-label="3D liquidity map: price as a column of light, the prior day, Asia and London highs and lows as glowing walls, swept ones drained, the most likely visit pulsing"></canvas></div>
+<div class="hub-tags" id="hubTags" aria-hidden="true"></div>
+<p class="hub-fallback" id="hubFallback"></p>
+<header class="hub-top">
+  <a class="hub-back" href="../data.html" aria-label="Back to Data"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Data</a>
+  <span class="hub-where"><b>Hub 5</b> / 8 · NQ1! · stop pools</span>
+  <span class="thm-slot" data-theme-slot></span>
+</header>
+<p class="hub-hint" id="hubHint">Drag to turn · pinch to zoom</p>
+<section class="hub-sheet" aria-label="What you are looking at">
+  <div class="hub-card">
+    <p class="hub-kick"><b>NQ1!</b> · next session · <span data-k="span">—</span></p>
+    <div class="hub-row"><h1>Liquidity map</h1><p class="hub-big"><span data-k="big">—</span><small data-k="bigK">most likely visit</small></p></div>
+    <p class="hub-cap" data-k="cap">Stops rest above old highs and below old lows: those pools pull price. Bright walls are still full, grey ones were already swept; the pulsing one is the model's most likely visit.</p>
+    <ul class="hub-stats">
+      <li class="c-a"><b data-k="draw">—</b><span data-k="drawK">Likely visit</span></li>
+      <li><b data-k="adr">—</b><span data-k="adrK">Day range (avg)</span></li>
+      <li><b data-k="full">—</b><span data-k="fullK">Pools full</span></li>
+    </ul>
+    <nav class="hub-nav" aria-label="Data hubs">
+      <a href="brain.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Research</a>
+      <span class="hub-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i></span>
+      <a href="gamma.html">Gamma<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+    </nav>
+  </div>
+</section>
+<script type="module" src="s_liquidity.js?v=1"></script>
+</body>
+</html>
