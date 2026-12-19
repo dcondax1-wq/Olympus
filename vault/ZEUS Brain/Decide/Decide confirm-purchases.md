@@ -43,5 +43,6 @@ Answer from your MFFU order emails if you can: the dates and the 25K #2 / Rapid 
 - Account: [[Account Zlarior]]
 - Account: [[Account ATLAS]]
 - Account: [[Account Rapid EOD 25K]]
+- Account: [[Account Rapid EOD 25K no 2]]
 - Account: [[Account Zlarior 25K no 2]]
 - [[ZEUS Decisions]] · [[ZEUS Home]]
