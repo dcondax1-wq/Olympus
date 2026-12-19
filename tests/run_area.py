@@ -881,6 +881,7 @@ AREAS["kit"].append("atomic")                # night-omega-research 2026-12-07: 
 AREAS["olympus"] += ["omega_vault", "omega_vault2", "omega_trade", "omega_trade2", "omega_brain", "omega_home"]   # Project Omega 2026-12-08: the Immersive screens (omega/)
 AREAS["factory"].append("registry")          # day-ascC 2026-12-07: tools/factory/run.py --registry appends one row per card
 AREAS["pc"] += ["history_scan", "roll_report", "state_budget"]   # day-ascD 2026-12-07: secrets/PII history scan, Dec 10 roll report, STATE size tool
+AREAS["pc"].append("session_coach")   # owner 2026-12-19 "a little Claude bot that tells me when we should switch chats": tools/session_coach.py (UserPromptSubmit hook, .claude/settings.json; static, < 2 s)
 AREAS["pc"].append("cronos")                  # day-ascD 2026-12-07: CRONOS cloud revive (--seed-url, published:true)
 AREAS["olympus"].append("olyworld")           # day-olyworld 2026-12-07: Olympus HQ world/ + OlyWorld.hero (tests/test_olyworld.py)
 AREAS["money"].append("money_truth")         # day-ascB 2026-12-07: money/truth.json (CHARON), Home money line, Money Truth page
