@@ -86,9 +86,9 @@ body.w-searching .w-stack { display: none; }
 .w-card[data-id="planner"] { --rgb: 255 138 76; --tint: #FFD3BC; --ink-c: #B04714; }
 .w-card[data-id="money"]   { --rgb: 177 140 255; --tint: #E0D3FF; --ink-c: #6B3FD6; }
 .w-card[data-id="agency"]  { --rgb: 255 111 174; --tint: #FFCDE2; --ink-c: #B3256A; }
-.w-card[data-id="personal"] { --rgb: 163 230 53; --tint: #E3F7BF; --ink-c: #4D7C0F; }
+.w-card[data-id="personal"] { --rgb: 230 57 70; --tint: #F9CDD1; --ink-c: #A4161A; }
 .w-res li[data-id="trading"] { --rgb: 75 175 241; } .w-res li[data-id="data"] { --rgb: 61 220 151; } .w-res li[data-id="jarvis"] { --rgb: 124 140 255; }
-.w-res li[data-id="planner"] { --rgb: 255 138 76; } .w-res li[data-id="money"] { --rgb: 177 140 255; } .w-res li[data-id="agency"] { --rgb: 255 111 174; } .w-res li[data-id="personal"] { --rgb: 163 230 53; }
+.w-res li[data-id="planner"] { --rgb: 255 138 76; } .w-res li[data-id="money"] { --rgb: 177 140 255; } .w-res li[data-id="agency"] { --rgb: 255 111 174; } .w-res li[data-id="personal"] { --rgb: 230 57 70; }
 
 /* the card face: one design for all six */
 .w-face {
