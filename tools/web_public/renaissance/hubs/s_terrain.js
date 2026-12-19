@@ -145,7 +145,7 @@ const hub = {
     let vpm = null; const vmax = Math.max(1, ...vp.vol), nb = vp.vol.length;
     if (nb) {
       vpm = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.88 }), nb);
-      const c = new THREE.Color(), lo = new THREE.Color(0x1c120b), hi = new THREE.Color(0xb86a2e), top = new THREE.Color(0xffd29a);
+      const c = new THREE.Color(), lo = new THREE.Color(0x0b141c), hi = new THREE.Color(0x2e86b8), top = new THREE.Color(0x9ad7ff);
       let poc = 0; for (let i = 1; i < nb; i++) if (vp.vol[i] > vp.vol[poc]) poc = i;
       for (let i = 0; i < nb; i++) { const k = vp.vol[i] / vmax; c.copy(lo).lerp(hi, Math.pow(k, 0.8)); if (i === poc) c.copy(top); vpm.setColorAt(i, c); }
       vpm.instanceColor.needsUpdate = true; scene.add(vpm);
@@ -161,7 +161,7 @@ const hub = {
       vpm.instanceMatrix.needsUpdate = true;
     };
     vpGrow(0);
-    if (vpm) { const p = vpm.userData.poc; tags.push({ el: ctx.tag('<b>Volume</b> <i>5 days</i>', '#FFB46A', 'r'), p: new THREE.Vector3(VX, yOf(vp.lo + (p + 0.5) * vp.step), VZ + (vp.vol[p] / vmax) * VL + 1.5), hide: true }); }
+    if (vpm) { const p = vpm.userData.poc; tags.push({ el: ctx.tag('<b>Volume</b> <i>5 days</i>', '#6AB8FF', 'r'), p: new THREE.Vector3(VX, yOf(vp.lo + (p + 0.5) * vp.step), VZ + (vp.vol[p] / vmax) * VL + 1.5), hide: true }); }
 
     /* the focal point: the last close, a beam of light at the end of the front ridge */
     const s0 = crests[0], lx = s0.a[3 * (s0.n - 1)], ly = s0.a[3 * (s0.n - 1) + 1], lz = s0.a[3 * (s0.n - 1) + 2];
@@ -171,7 +171,7 @@ const hub = {
       fragmentShader: 'uniform float uA; varying float vY; void main(){ float a = pow(1.0 - vY, 2.2) * uA; gl_FragColor = vec4(vec3(0.66, 0.86, 1.00) * a, a); }',
     }));
     beam.position.set(lx, ly + 45, lz); scene.add(beam);
-    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: ctx.glowTexture(), color: 0xffd9a8, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 }));
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: ctx.glowTexture(), color: 0xa8dcff, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 }));
     halo.position.set(lx, ly, lz); scene.add(halo);
     tags.push({ el: ctx.tag('<b>Last</b> <i>' + H.pts(d.last) + ' · ' + H.md(ses[0].day) + '</i>', '#BCE4FF'), p: new THREE.Vector3(lx, ly + 6, lz), hide: true });
 

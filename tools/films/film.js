@@ -1,12 +1,12 @@
 // Olympus intro films (12-16): shared engine. Deterministic: window.F(t) draws the frame at t seconds; rec.js grabs 60 fps.
-// Look: black, gold #f1c14b, mint #77db89, neon pink #ff3d9a, cyan #3de1ff. No purple, no serif (Olympus look rules).
+// Look: black, neon purple #af4bf1 (was gold until owner 12-19 'no gold anywhere'), mint #77db89, neon pink #ff3d9a, cyan #3de1ff; no serif.
 import * as THREE from './three.module.min.js';
 export { THREE };
 // ?h=2352: a taller frame of the same width (owner 12-18 'the sizing is wrong': iPhone 16 Pro = 402 x 874 = 1080 x 2348; a 1080 x 1920
 // film cover-cropped there lost 9 % at each side and cut the OLYMPUS logo). The camera keeps the same SIDE framing (taller view, nothing cut).
 const _H = +new URLSearchParams(location.search).get('h');
 export const W = 1080, H = _H >= 1920 && _H <= 2608 ? Math.round(_H / 16) * 16 : 1920;
-export const C = { gold: new THREE.Color('#f1c14b'), mint: new THREE.Color('#77db89'), pink: new THREE.Color('#ff3d9a'), cyan: new THREE.Color('#3de1ff'), white: new THREE.Color('#ffffff') };
+export const C = { violet: new THREE.Color('#af4bf1'), mint: new THREE.Color('#77db89'), pink: new THREE.Color('#ff3d9a'), cyan: new THREE.Color('#3de1ff'), white: new THREE.Color('#ffffff') };
 
 export function rng(seed) {
   return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -130,7 +130,7 @@ export function stage(canvas, fov = 42) {
 }
 
 // Title overlay (HTML, driven per frame: no CSS animation, so every frame is exact).
-export function title(main = 'OLYMPUS', sub = 'NQ · TRADING HQ', accent = '#f1c14b') {
+export function title(main = 'OLYMPUS', sub = 'NQ · TRADING HQ', accent = '#af4bf1') {
   const el = document.createElement('div');
   el.innerHTML = `<div class="tt"></div><div class="tb"></div><div class="ts"></div>`;
   Object.assign(el.style, { position: 'absolute', left: '0', right: '0', top: '0', bottom: '0', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', pointerEvents: 'none' });

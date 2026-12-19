@@ -173,6 +173,30 @@ if shutil.which("ffmpeg"):
         if (top > 170 or bot > 170) and mid < 120:
             edge.append((k / 10, round(top), round(mid), round(bot)))
     check("j. the film: no light bar at its top or bottom edge in any frame (10 frames a second checked)", nfr > 300 and not edge, (nfr, edge[:5]))
+    # l. owner 12-19 "nothing is that gold stuff": every film frame (4 a second) through the gold rule of tools/gold_scan.py
+    # (hue 38-55 deg, saturation >= 30 %, lightness 35-80 %); the sources (tools/films) draw the core / title / underline in neon purple
+    try:
+        import numpy as np
+        GW, GH, worst = 135, 293, {}
+        for fn in ("olympus-intro.mp4", "olympus-cascade.mp4", "olympus-cascade-anim.webp"):
+            fp = os.path.join(WEB, "renaissance", "assets", fn)
+            if not os.path.exists(fp):
+                continue
+            rw = subprocess.run(["ffmpeg", "-v", "error", "-i", fp, "-vf", f"fps=4,scale={GW}:{GH}", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+                                capture_output=True).stdout
+            a = np.frombuffer(rw[:len(rw) // (GW * GH * 3) * GW * GH * 3], np.uint8).reshape(-1, GH, GW, 3).astype(np.float32) / 255
+            if not len(a):
+                continue
+            mx, mn = a.max(-1), a.min(-1); lt, dd = (mx + mn) / 2, mx - mn
+            sat = np.where(dd < 1e-6, 0, dd / np.maximum(1e-6, 1 - np.abs(2 * lt - 1)))
+            r_, g_, b_ = a[..., 0], a[..., 1], a[..., 2]; q = np.maximum(dd, 1e-6)
+            hue = np.where(mx == r_, ((g_ - b_) / q) % 6, np.where(mx == g_, (b_ - r_) / q + 2, (r_ - g_) / q + 4)) * 60
+            gold = (hue >= 38) & (hue <= 55) & (sat >= 0.30) & (lt >= 0.35) & (lt <= 0.80) & (dd > 1e-6)
+            worst[fn] = round(float(gold.mean((1, 2)).max()) * 100, 3)
+        check("l. the films: no gold (owner 12-19): under 0.1 % gold pixels (stray anti-aliasing; the old films peaked at 1.4 %) in every frame of the intro and the opening film",
+              len(worst) >= 2 and all(v < 0.1 for v in worst.values()), worst)
+    except ImportError:
+        pass
 
 class Server(socketserver.ThreadingTCPServer):
     def handle_error(self, request, client_address):  # a page closed mid-download (the film): not a failure
@@ -185,7 +209,7 @@ port = srv.server_address[1]
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 base = f"http://127.0.0.1:{port}/"
 FILM = base + "renaissance/" + re.search(r"assets/olympus-intro\.mp4\?v=\w+", forge).group(0)
-ANIMU = base + "renaissance/assets/olympus-cascade-anim.webp?v=2"
+ANIMU = base + "renaissance/" + re.search(r"assets/olympus-cascade-anim\.webp\?v=\w+", forge).group(0)
 FILM_END_MS = 6900
 gone = "document.getElementById('forge').hidden && !document.documentElement.classList.contains('forge-on')"
 saved = "(u) => caches.open('le-film-v1').then(c => c.match(u)).then(r => r ? r.blob().then(b => b.size) : 0)"

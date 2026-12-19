@@ -44,9 +44,10 @@
 (function () {
   var d = document, H = d.documentElement, el = d.getElementById('forge'), q = location.search, W = window;
   if (!el) return;
-  var FILM = 'assets/olympus-intro.mp4?v=5', ANIM = 'assets/olympus-cascade-anim.webp?v=2', BOX = 'le-film-v1';
+  var FILM = 'assets/olympus-intro.mp4?v=6', ANIM = 'assets/olympus-cascade-anim.webp?v=3', BOX = 'le-film-v1';
   var OLD = ['assets/olympus-cascade.mp4?v=1', 'assets/olympus-cascade.mp4?v=2', 'assets/olympus-cascade-anim.webp?v=1', 'assets/olympus-reel.mp4?v=1',
     'assets/olympus-reel.mp4?v=2', 'assets/olympus-intro.mp4?v=1', 'assets/olympus-intro.mp4?v=2', 'assets/olympus-intro.mp4?v=3', 'assets/olympus-intro.mp4?v=4',
+    'assets/olympus-intro.mp4?v=5', 'assets/olympus-cascade-anim.webp?v=2',
     'assets/olympus-song.m4a?v=1'];   /* saved copies these files replaced */
   var FILM_END = 6.52, END_S = 36.5, SONG_S = 40, ANIM_S = 7, FADE_IN = 2.2, FADE_OUT = 0.9, WAIT_MS = 6000, IMG_WAIT_MS = 6000, BACK_MS = 1000;
   var ST = 'ren.forge.st';

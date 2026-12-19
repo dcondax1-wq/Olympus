@@ -2,9 +2,10 @@
 <html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}canvas{display:block}</style></head>
 <body><canvas id="c"></canvas>
 <script>
-// OLYMPUS emblem "Summit Core" (intro 3's ending): a neural peak whose layers climb into a gold core held by 3 orbits.
+// OLYMPUS emblem "Summit Core" (intro 3's ending): a neural peak whose layers climb into a neon purple core held by 3 orbits.
 // draw(S, opts): S = canvas px; opts.scale shrinks the art about the centre (maskable safe zone); opts.bg = false for a clear background.
-const RING = [240, 178, 76], GOLD = [255, 214, 138], HOT = [255, 247, 227], CYAN = [88, 200, 240], WARM = [255, 238, 205];
+// owner 12-19 'no gold anywhere': the core and its warm tones are neon purple (same lightness / saturation, hue 276)
+const RING = [174, 76, 240], GOLD = [208, 138, 255], HOT = [244, 227, 255], CYAN = [88, 200, 240], WARM = [235, 205, 255];
 function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
 const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
 
@@ -64,12 +65,12 @@ function draw(S, o = {}) {
 
   e.globalCompositeOperation = 'lighter'; e.lineCap = 'round';
 
-  // ---- far dust (both layers: cyan and gold motes, the film's sparks)
+  // ---- far dust (both layers: cyan and purple motes, the film's sparks)
   if (has('base') && !o.small) for (let i = 0; i < 70; i++) {
     const a = R() * Math.PI * 2, r = 0.12 + Math.pow(R(), 0.7) * 0.5;
     const p = P({ x: C.x + Math.cos(a) * r, y: C.y + Math.sin(a) * r * 0.9 });
-    const gold = R() < 0.45, s = u(0.0012 + R() * 0.0024);
-    e.fillStyle = rgba(gold ? GOLD : CYAN, 0.25 + R() * 0.5);
+    const warm = R() < 0.45, s = u(0.0012 + R() * 0.0024);
+    e.fillStyle = rgba(warm ? GOLD : CYAN, 0.25 + R() * 0.5);
     e.beginPath(); e.arc(p[0], p[1], s, 0, 7); e.fill();
   }
 
@@ -86,7 +87,7 @@ function draw(S, o = {}) {
   for (let k = 0; k < all.length - 1; k++) for (const n of all[k]) for (const m of near(n, all[k + 1], k === all.length - 2 ? 1 : 2)) seg(n, m, fa, 0.0030);
   for (const row of L) for (let i = 0; i < row.length - 1; i++) seg(row[i], row[i + 1], (n) => fa(n) * 0.7, 0.0024);
   for (const m of near(sub, L[L.length - 2], 2)) seg(m, sub, fa, 0.0030);
-  // two lit cascades: from a base node, always to the nearest node above, cyan turning gold toward the summit
+  // two lit cascades: from a base node, always to the nearest node above, cyan turning purple toward the summit
   for (const start of [L[0][1], L[0][L[0].length - 2]]) {
     const pts = [start];
     for (let k = 1; k < all.length; k++) pts.push(near(pts[pts.length - 1], all[k], 1)[0]);
@@ -98,7 +99,7 @@ function draw(S, o = {}) {
       e.strokeStyle = g; e.lineWidth = w(0.0046); e.beginPath(); e.moveTo(...pa); e.lineTo(...pb); e.stroke();
     }
   }
-  // the ridgelines (the mountain's silhouette), gold at the summit fading to cyan at the foot, + one inner facet
+  // the ridgelines (the mountain's silhouette), purple at the summit fading to cyan at the foot, + one inner facet
   for (const [poly, lw0, a] of [[LEFT, 0.0068, 0.95], [RIGHT, 0.0068, 0.95], [[[0.5, 0.405], [0.535, 0.56], [0.52, 0.70], [0.56, 0.865]], 0.0032, 0.42]]) {
     const p0 = P({ x: poly[0][0], y: poly[0][1] }), p1 = P({ x: poly[poly.length - 1][0], y: poly[poly.length - 1][1] });
     const g = e.createLinearGradient(...p0, ...p1);
@@ -139,7 +140,7 @@ function draw(S, o = {}) {
         const x = Math.cos(t) * rg.rx, y = Math.sin(t) * rg.ry;
         return [c[0] + u(x * Math.cos(rg.tilt) - y * Math.sin(rg.tilt)), c[1] + u(x * Math.sin(rg.tilt) + y * Math.cos(rg.tilt))];
       };
-      // dotted sphere: gold on the left turning cyan on the right (the film's big dotted orbit)
+      // dotted sphere: purple on the left turning cyan on the right (the film's big dotted orbit)
       const col = rg.col || GOLD.map((v, q) => Math.round(v + (CYAN[q] - v) * (0.5 + 0.5 * Math.cos(t0 + Math.PI))));
       const fade = front || rg.flat ? 1 : 0.55;
       if (rg.dots) {
@@ -161,14 +162,14 @@ function draw(S, o = {}) {
   }
   rings.forEach((rg, i) => ringOn(i) && ringHalf(rg, false));
 
-  // ---- the core: a hot white centre, gold body, a soft halo and the film's horizontal lens line
+  // ---- the core: a hot white centre, purple body, a soft halo and the film's horizontal lens line
   const c = P(C);
   if (has('core')) {
   let g = e.createRadialGradient(...c, 0, ...c, u(0.30));
   g.addColorStop(0, rgba(GOLD, 0.55)); g.addColorStop(0.25, rgba(GOLD, 0.16)); g.addColorStop(1, rgba(GOLD, 0));
   e.fillStyle = g; e.beginPath(); e.arc(...c, u(0.30), 0, 7); e.fill();
   g = e.createRadialGradient(c[0] - u(0.012), c[1] - u(0.014), 0, ...c, u(0.068 * cs));
-  g.addColorStop(0, rgba([255, 255, 250], 1)); g.addColorStop(0.45, rgba(HOT, 1)); g.addColorStop(0.8, rgba(GOLD, 0.95)); g.addColorStop(1, rgba([243, 181, 74], 0));
+  g.addColorStop(0, rgba([255, 255, 250], 1)); g.addColorStop(0.45, rgba(HOT, 1)); g.addColorStop(0.8, rgba(GOLD, 0.95)); g.addColorStop(1, rgba([175, 74, 243], 0));
   e.fillStyle = g; e.beginPath(); e.arc(...c, u(0.068 * cs), 0, 7); e.fill();
   const lw = u(0.62), lh = u(0.006);
   g = e.createLinearGradient(c[0] - lw / 2, 0, c[0] + lw / 2, 0);

@@ -38,7 +38,7 @@ Clips (tools/films/rec.js frame by frame; ~0.6 s a frame at this size, run three
   h_<hub>.mp4            NEW 12-19: the Data hubs (renaissance/hubs/), which have no record mode, filmed in virtual time by
                          tools/films/rec_vt.js (the page's clock stepped 1/60 s a frame, so a slow software browser still films 60 fps):
                          node rec_vt.js 'renaissance/hubs/<hub>.html?oly-tier=full' h_<hub>.mp4 --secs 3.5 --from <s>
-                         --hide '.hub-top,.hub-hint,.hub-sheet,.hub-tags,.hub-fallback,.thm-slot' (the page's buttons and words off):
+                         --hide '.hub-top,.hub-hint,.hub-sheet,.hub-tags,.hub-fallback,.thm-slot,.hub-scout' (the page's buttons and words off):
                          terrain --from 2, vol --from 1.5, brain --from 1 (saved as h_galaxy.mp4: research notes as stars, no names).
                          At most 2 at a time (3 browsers at once ran out of memory).
   (all with --root ../web_public --size 402x874 --scale 2.68657 = 1080 x 2348.) Every clip is used ONCE (owner 12-18 PM: "Why does
