@@ -32,11 +32,19 @@ const GROUPS = {
   fed: { name: 'Fed', hex: 0xFF8A3D, css: '#FF8A3D', light: '#D9680B' },
   yields: { name: 'Yields', hex: 0xDDE3EC, css: '#DDE3EC', light: '#5B6677' },
   nq: { name: 'NQ', hex: 0xB18CFF, css: '#B18CFF', light: '#6D3FD1' },
+  earnings: { name: 'Earnings', hex: 0x4D8DFF, css: '#4D8DFF', light: '#2459C9' },
+  fedspeak: { name: 'Fed speak', hex: 0x57E389, css: '#57E389', light: '#1E8A4C' },
+  auctions: { name: 'Auctions', hex: 0xFF6FAE, css: '#FF6FAE', light: '#C22F72' },
+  jobs: { name: 'Jobs and prices', hex: 0xFF5A5F, css: '#FF5A5F', light: '#C42B30' },
   other: { name: 'Other', hex: 0xF2F5FF, css: '#F2F5FF', light: '#3A4252' },
 };
 const SPIDERS = [{ name: 'hunter', hex: 0xFF5A5F }, { name: 'diver', hex: 0x4D8DFF }, { name: 'sentinel', hex: 0x57E389 }, { name: 'courier', hex: 0xFF6FAE }];
 const groupOf = (src) => {
   const s = String(src || '').toUpperCase();
+  if (s.indexOf('EARNINGS') >= 0) return 'earnings';
+  if (s.indexOf('FED SPEAK') >= 0 || s.indexOf('SPEECH') >= 0) return 'fedspeak';
+  if (s.indexOf('AUCTION') >= 0) return 'auctions';
+  if (s.indexOf('JOBS') >= 0 || s.indexOf('CPI') >= 0 || s.indexOf('BLS') >= 0) return 'jobs';
   if (/\b10-[KQ]\b|\b8-K\b|\b20-F\b/.test(s)) return 'filings';
   if (s.indexOf('FOMC') >= 0 || s.indexOf('FED') >= 0) return 'fed';
   if (s.indexOf('UST') >= 0 || s.indexOf('YIELD') >= 0 || s.indexOf('TREASURY') >= 0) return 'yields';
@@ -63,7 +71,8 @@ export function buildGraph(data) {
   const nodes = mem.map((m, i) => ({ i, id: String(m.id || i), t: m.t, src: String(m.src || ''), d: String(m.d || m.first || ''), g: groupOf(m.src), co: '', x: 0, y: 0, z: 0 }));
   nodes.forEach((n) => { const mm = /^([A-Z0-9.]+)\s+(10-[KQ]|8-K)/.exec(n.src.toUpperCase()); n.co = mm ? mm[1] : n.src.toUpperCase(); });
   /* cluster layout: groups at fixed spots; filings split by company on a small shell around the filings centre */
-  const spots = { filings: [-0.2, 0.05, 0.1, 1.0], fed: [1.15, -0.55, 0.15, 0.34], yields: [1.1, 0.7, -0.5, 0.34], nq: [0.2, -0.15, -1.25, 0.42], other: [-1.3, -0.7, -0.6, 0.3] };
+  const spots = { filings: [-0.2, 0.05, 0.1, 1.0], fed: [1.15, -0.55, 0.15, 0.34], yields: [1.1, 0.7, -0.5, 0.34], nq: [0.2, -0.15, -1.25, 0.42], other: [-1.3, -0.7, -0.6, 0.3],
+    earnings: [-0.85, 0.95, 0.6, 0.32], fedspeak: [1.5, -0.1, 0.8, 0.3], auctions: [0.85, 1.3, 0.3, 0.26], jobs: [-0.4, -1.2, 0.75, 0.28] };
   const byGroup = {}; nodes.forEach((n) => { (byGroup[n.g] = byGroup[n.g] || []).push(n); });
   Object.keys(byGroup).forEach((gk) => {
     const list = byGroup[gk], sp = spots[gk], R = sp[3], r = rng(hash(gk) + list.length);
@@ -91,7 +100,7 @@ export function buildGraph(data) {
     if (heads.length > 2) link(heads[heads.length - 1].i, heads[0].i, 'src');
   });
   const first = (gk) => (byGroup[gk] || []).slice().sort(ord)[0];
-  [['filings', 'nq'], ['nq', 'yields'], ['yields', 'fed'], ['fed', 'filings']].forEach((p) => { const a = first(p[0]), b = first(p[1]); if (a && b) link(a.i, b.i, 'time'); });
+  [['filings', 'nq'], ['nq', 'yields'], ['yields', 'fed'], ['fed', 'filings'], ['earnings', 'filings'], ['fedspeak', 'fed'], ['auctions', 'yields'], ['jobs', 'nq']].forEach((p) => { const a = first(p[0]), b = first(p[1]); if (a && b) link(a.i, b.i, 'time'); });
   /* adjacency, so a spider walks from star to star along the silk */
   const adj = nodes.map(() => []); edges.forEach((e, k) => { adj[e.a].push({ to: e.b, k }); adj[e.b].push({ to: e.a, k }); });
   return { nodes, edges, adj, docs, groups: byGroup };

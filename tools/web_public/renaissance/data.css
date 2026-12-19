@@ -146,4 +146,5 @@ body.dt {
 .dt-bell-lines { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .dt-bell-lines li { margin: 0; font: 500 13px/18px var(--hud-mono, ui-monospace, Menlo, monospace); color: var(--bell-ink); overflow-wrap: anywhere; display: flex; gap: 8px; }
 .dt-bell-lines li b { flex: none; min-width: 92px; font-size: 12px; white-space: nowrap; font-weight: 600; color: var(--bell-ice); }
+.dt-bell-lines li b:empty { display: none; }
 .dt-bell-lines li.dt-bell-wait { color: var(--bell-dim); }
