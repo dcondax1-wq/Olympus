@@ -958,6 +958,14 @@ def should_push(doc: dict, pushed: dict, now: float, pushes_today: int = 0) -> t
     return False, f"nothing new (last push {ago(age)} ago)"
 
 
+def new_bad(doc: dict, pushed: dict | None) -> list:
+    """12-19: the bad lines the last pushed copy did not have, oldest rule of should_push ("a new bad line"). The hourly watch now
+    runs in a fresh session per fire (no memory of the last run): it prints these as NEW BAD lines and tells the owner only them."""
+    old = {_d(x).get("k") for x in _l(_d(pushed).get("items")) if _d(x).get("lvl") == "bad"}
+    return [str(_d(x).get("txt")) for x in _l(_d(doc).get("items"))
+            if _d(x).get("lvl") == "bad" and _d(x).get("k") not in old and not str(_d(x).get("k")).startswith("fixed:")]
+
+
 def _pushes_today(pages, run) -> int:
     day = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT00:00:00Z")
     r = run(pages, "log", f"--since={day}", "--grep=^claude watch", "--format=%h", check=False)
@@ -1208,6 +1216,8 @@ def main(argv=None) -> int:
     write(doc, a.out)
     print(f"wrote {os.path.relpath(a.out, ROOT)}: {len(doc['items'])} items, "
           f"{sum(1 for x in doc['items'] if x['lvl'] in ('warn', 'bad') and x['k'] != 'watch' and not x['k'].startswith('fixed:'))} to look at")
+    for txt in new_bad(doc, prev):                          # 12-19: the fresh-session watch tells the owner only these
+        print(f"NEW BAD: {txt}")
     if a.push:
         try:
             print(push(doc, a.pages))

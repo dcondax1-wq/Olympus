@@ -349,6 +349,12 @@ def redteam(post, now, post_path):
     check("f. a bad line that CLEARED goes even past the daily cap (no stale BOT DOWN on the phone)",
           W.should_push(cleared, badd, now + 600, 40) == (True, "a bad line cleared"), W.should_push(cleared, badd, now + 600, 40))
     check("f. the same bad line still there: no repeat push past the cap", W.should_push(badd, badd, now + 600, 40)[0] is False)
+    # 12-19: the fresh-session watch tells the owner only NEW bad lines (it has no memory but the pushed copy)
+    check("f. new_bad: a bad line the pushed copy lacks is new", W.new_bad(badd, base) == ["7-day clock: TODAY"], W.new_bad(badd, base))
+    check("f. new_bad: the same bad line already pushed is not new", W.new_bad(badd, badd) == [], W.new_bad(badd, badd))
+    fx = {**later, "items": later["items"] + [{"t": int(now), "lvl": "bad", "k": "fixed:k7", "txt": "Fixed: x", "src": "claude"}]}
+    check("f. new_bad: a 'Fixed:' line and a missing/garbage pushed copy never crash or count",
+          W.new_bad(fx, later) == [] and W.new_bad(badd, None) == ["7-day clock: TODAY"] and W.new_bad({}, "x") == [])
     # push: author, recovery after the site moved on between pull and push
     with tempfile.TemporaryDirectory() as td:
         env = {**os.environ, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.invalid", "GIT_COMMITTER_NAME": "t",
