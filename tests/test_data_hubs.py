@@ -3,6 +3,9 @@ maximum effects, 3D ... The effects should not show any of my live balances / to
 
 Eight full-screen 3D hubs in tools/web_public/renaissance/hubs/ + the "Data hubs" row on data.html: terrain, vol, calendar, brain
 (day-1218-hubs) and liquidity, gamma, twins, scout (day-1219-hubs, owner 12-19: "add like 4 more and improve the ones we have").
+Scout is the crawler (owner 12-19, the TikTok he sent): a 2D canvas, not three. A spider reads nq/hubs/crawler.json (tools/hubs/
+crawler_build.py, nightly) as a filing: pink boxes on figures, the green row bar, observations. Its $ amounts live on the canvas only
+(the filing's own numbers), never in the page text; tests/test_crawler_build.py checks the file.
 
 Static (seconds):
   - each hub page: theme.js in <head> before the first stylesheet (the light / dark button), base.css + obsidian.css + hubs.css, perf.js,
@@ -65,6 +68,8 @@ def static():
         check(rel + ": back link to Data", 'href="../data.html"' in html)
         check(rel + ": its scene module", ('src="s_%s.js' % h) in html and os.path.isfile(os.path.join(WEB, "renaissance/hubs/s_%s.js" % h)))
         check(rel + ": no Greek / serif look", not re.search(r"\b(Iowan|Palatino|Cinzel|Georgia|Cormorant|Trajan)\b", html))
+        if h == "scout":
+            check(rel + ": loads crawler.css (the crawler's own look)", 'href="crawler.css' in head)
     for js in ["hubs.js"] + ["s_%s.js" % h for h in HUBS]:
         src = read("renaissance/hubs/" + js)
         check("hubs/%s: reads no account file" % js, not ACCOUNT_FILES.search(src), (ACCOUNT_FILES.search(src) or [""])[0])
@@ -88,7 +93,7 @@ def static():
         html = read("renaissance/hubs/%s.html" % h)
         check("hubs/%s.html: 'Hub n / 8' and 8 nav dots" % h, "/ 8 ·" in html and html.count("<i") - html.count("<i>") - html.count('<i class="on">') >= 0
               and len(re.findall(r'<span class="hub-dots"[^>]*>((?:<i[^>]*></i>){8})</span>', html)) == 1)
-    for js in ("gamma_build.py", "twin_days_build.py"):
+    for js in ("gamma_build.py", "twin_days_build.py", "crawler_build.py"):
         check("tools/hubs/%s: called by the nightly hubs build" % js, js in open(os.path.join(HERE, "tools", "hubs", "nightly.py"), encoding="utf-8").read())
 
 
@@ -121,12 +126,18 @@ def browser():
                 except Exception:
                     pass
                 pg.wait_for_timeout(3500)                         # the labels arrive after the opening moves
-                hub = pg.evaluate("() => window.HUB ? {ready: HUB.ready, frames: HUB.frames, error: HUB.error, probe: HUB.probe()} : null") or {}
+                hub = pg.evaluate("() => window.HUB ? {ready: HUB.ready, frames: HUB.frames, error: HUB.error, probe: HUB.probe(), "
+                                  "read: HUB.read || null} : null") or {}
                 check("%s: 0 page errors" % h, not errs, "; ".join(errs)[:300])
                 check("%s: 0 console errors" % h, not cerrs, "; ".join(cerrs)[:300])
                 check("%s: the 3D view is ready" % h, hub.get("ready") and not hub.get("error"), str(hub)[:200])
                 pr = hub.get("probe") or {}
-                check("%s: the WebGL canvas draws (lit pixels)" % h, pr.get("n") and pr.get("lit", 0) >= pr["n"] * 0.15, str(pr))
+                if h == "scout":                                  # a 2D page of text: far fewer lit cells than a 3D scene, by design
+                    rd = hub.get("read") or {}
+                    check("scout: the crawler reads (figures boxed) and its canvas draws", (rd.get("figures") or 0) > 0 and pr.get("n")
+                          and pr.get("lit", 0) >= pr["n"] * 0.04, "%s %s" % (rd, pr))
+                else:
+                    check("%s: the WebGL canvas draws (lit pixels)" % h, pr.get("n") and pr.get("lit", 0) >= pr["n"] * 0.15, str(pr))
                 sw = pg.evaluate("() => document.documentElement.scrollWidth")
                 check("%s: no sideways scroll at 402 px" % h, sw <= 403, "scrollWidth %s" % sw)
                 txt = pg.evaluate("() => document.body.innerText")

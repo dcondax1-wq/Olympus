@@ -194,6 +194,7 @@ AREAS["nq"].append("hub_dayplan")       # brain-dayplan 2026-12-02: hub dayplan 
 AREAS["nq"].append("liquidity_draws")   # w8-liquidity 2026-12-03: tools/liquidity_draws.py (pool odds by 16:00 ET, no look-ahead, interpolated + stale-paused odds); its own line
 AREAS["nq"].append("hubs_nightly")   # e5-nightly 2026-12-02: tools/hubs/nightly.py (pull + 7 hubs + grade -> scores.json + index; never touches trading)
 AREAS["nq"].append("hub_gamma_build")   # day-1219-hubs: the Data hubs' builders (tools/hubs/gamma_build.py -> nq/hubs/gamma.json, twin_days_build.py -> twin_days.json)
+AREAS["nq"].append("crawler_build")     # owner 12-19 Scout, the crawler: tools/hubs/crawler_build.py -> nq/hubs/crawler.json (offline fixtures)
 AREAS["nq"].append("hubs_presession")   # e5-presession 2026-12-02: tools/hubs/presession.py (cloud day plan at 01:55 / 09:25 ET from the PC chart posts; never touches trading)
 AREAS["nq"].append("nq_live_trades")    # night-nq-live 2026-11-27: live trades page (nq/live.*)
 AREAS["pc"].append("of_conflog")        # night-of-conflog 2026-11-27: per-trade order-flow confluence log (engine/of_conflog.py)

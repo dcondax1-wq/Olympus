@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script src="../theme.js?v=2"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash; the 3D view itself stays dark -->
+<script src="../theme.js?v=2"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash. Dark = the clip's screen, light = paper -->
 <link rel="manifest" href="../manifest.webmanifest?v=2">
 <link rel="apple-touch-icon" href="../../jarvis/apple-touch-icon.png?v=j9">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -12,43 +12,54 @@
 <meta name="apple-mobile-web-app-title" content="Olympus">
 <meta name="theme-color" content="#000000">
 <title>Scout · Data hubs</title>
-<link rel="modulepreload" href="../../jarvis/three.module.min.js">
 <link rel="stylesheet" href="../base.css">
 <link rel="stylesheet" href="../obsidian.css">
 <link rel="stylesheet" href="hubs.css?v=1">
-<script src="../../olympus/perf.js?v=p4"></script><!-- OlyPerf: tier, dpr cap, the WebGL budget, the one shared frame loop -->
+<link rel="stylesheet" href="crawler.css?v=1">
+<script src="../../olympus/perf.js?v=p4"></script><!-- OlyPerf: tier, dpr cap, the one shared frame loop -->
 </head>
-<!-- DATA HUB 8 (day-1219-hubs, owner 12-19: "add like 4 more and improve the ones we have").
-     A scout of light hops across floating pages of the sources the system reads (the free data feeds, the economic calendar,
-     the news reactions, the research notes), lights each page as it reads it, draws the links, and ends on what it found today.
-     Visual only: it reads the site's own JSON, never an outside site. -->
-<body class="t-obsidian hub hub-scout" style="--hub-acc: #B18CFF; --hub-acc-l: #5B2FC2">
-<div class="hub-stage"><canvas id="hubGl" role="img" aria-label="3D scout: a point of light hopping across floating pages of data sources, lighting each one and drawing links between them"></canvas></div>
-<div class="hub-tags" id="hubTags" aria-hidden="true"></div>
-<p class="hub-fallback" id="hubFallback"></p>
+<!-- DATA HUB 8 · SCOUT, THE CRAWLER (owner 12-19, a TikTok he sent: a spider crawling an NVDA 10-Q, "32 figures · 7 observations";
+     "always continuing to learn and read and adapt, whether it's business, trading or whatever money important lessons. Built exactly
+     how the TikTok shows it"). A line-drawn spider reads real documents the nightly build fetched (company filings from SEC EDGAR, the
+     Fed's statement, Treasury yields, the NQ futures week + lessons measured since 2021): pink boxes on the figures, a green bar on the
+     row it extracts, an observation pops when it learns one. It never reads an account file. Data: nq/hubs/crawler.json
+     (tools/hubs/crawler_build.py, nightly). -->
+<body class="t-obsidian hub hub-scout hub-crawl" style="--hub-acc: #FF3D7F; --hub-acc-l: #C2185B">
+<canvas id="crawl" role="img" aria-label="A spider crawls a financial document, boxing every figure it reads and popping an observation when it learns one"></canvas>
+<p class="cr-fail" id="crFail" hidden></p>
 <header class="hub-top">
   <a class="hub-back" href="../data.html" aria-label="Back to Data"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Data</a>
-  <span class="hub-where"><b>Hub 8</b> / 8 · Sources · the round</span>
+  <span class="hub-where"><b>Hub 8</b> / 8 · Scout<span class="cr-status" id="crStatus">opening the library</span></span>
   <span class="thm-slot" data-theme-slot></span>
 </header>
-<p class="hub-hint" id="hubHint">Drag to turn · pinch to zoom</p>
-<section class="hub-sheet" aria-label="What you are looking at">
-  <div class="hub-card">
-    <p class="hub-kick"><b>Sources</b> · read nightly · <span data-k="span">—</span></p>
-    <div class="hub-row"><h1>Scout</h1><p class="hub-big"><span data-k="big">—</span><small data-k="bigK">new things today</small></p></div>
-    <p class="hub-cap" data-k="cap">Every night the system reads these sources. The scout shows the round: each page it reads lights up, and every link it finds is drawn.</p>
-    <ul class="hub-stats">
-      <li class="c-a"><b data-k="pages">—</b><span data-k="pagesK">Pages read</span></li>
-      <li><b data-k="links">—</b><span data-k="linksK">Links found</span></li>
-      <li><b data-k="notes">—</b><span data-k="notesK">Notes in memory</span></li>
-    </ul>
-    <nav class="hub-nav" aria-label="Data hubs">
-      <a href="twins.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Twins</a>
-      <span class="hub-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i></span>
-      <a href="terrain.html">Market<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
-    </nav>
+<section class="cr-hud" id="crHud" aria-label="Reading controls">
+  <p class="cr-say" id="crSay" aria-live="polite"></p>
+  <p class="cr-pill" id="crPill"><b id="crDoc">SCOUT</b><span><b id="crFig">0</b> <i id="crFigK">figures</i></span><span><b id="crObs">0</b> <i id="crObsK">observations</i></span></p>
+  <div class="cr-row">
+    <button class="cr-b cr-pause" id="crPause" type="button" aria-pressed="false">Pause</button>
+    <button class="cr-b" id="crBack" type="button" aria-label="Back 10 seconds">10<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg></button>
+    <div class="cr-speed" role="group" aria-label="Reading speed"><button type="button" data-s="0.5" aria-pressed="false">0.5x</button><button type="button" data-s="1" aria-pressed="true">1x</button><button type="button" data-s="2" aria-pressed="false">2x</button><button type="button" data-s="4" aria-pressed="false">4x</button></div>
+    <button class="cr-b cr-live is-on" id="crLive" type="button" aria-label="Follow the reading live"><i></i>LIVE</button>
+  </div>
+  <div class="cr-row">
+    <button class="cr-b cr-jump" id="crJump" type="button">Jump to statements</button>
+    <button class="cr-b cr-ask" id="crAsk" type="button" aria-haspopup="dialog">Ask</button>
+  </div>
+  <nav class="cr-nav hub-nav" aria-label="Data hubs">
+    <a href="twins.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Twins</a>
+    <span class="hub-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i></span>
+    <a href="terrain.html">Market<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+  </nav>
+</section>
+<section class="cr-sheet" id="crSheet" role="dialog" aria-modal="true" aria-labelledby="crAskT" hidden>
+  <div class="cr-in">
+    <div class="cr-top"><h2 id="crAskT">Ask the scout</h2><button class="cr-x" id="crClose" type="button" aria-label="Close">×</button></div>
+    <p class="cr-learned" id="crLearned"></p>
+    <form class="cr-form" id="crForm" role="search"><input id="crQ" type="search" placeholder="rates, NVDA, volatility, bounce" autocomplete="off" enterkeyhint="search" aria-label="Ask what it has learned"><button class="cr-b" type="submit">Ask</button></form>
+    <div class="cr-chips" id="crChips"></div>
+    <ol class="cr-ans" id="crAns"></ol>
   </div>
 </section>
-<script type="module" src="s_scout.js?v=2"></script>
+<script type="module" src="s_scout.js?v=3"></script>
 </body>
 </html>

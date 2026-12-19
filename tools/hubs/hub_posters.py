@@ -18,9 +18,10 @@ import threading
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 WEB = os.path.join(ROOT, "tools", "web_public")
-WAIT = {"scout": 24500}                    # the scout poster: the finished round (every page lit, every link)
+WAIT = {"scout": 15000}                    # the scout poster: the crawler mid-table (boxed figures, the green row bar)
 HUBS = ["terrain", "vol", "calendar", "brain", "liquidity", "gamma", "twins", "scout"]
-HIDE = ".hub-top,.hub-sheet,.hub-hint,.hub-fallback,.hub-tags{display:none!important}.hub-stage::after{display:none}"
+HIDE = (".hub-top,.hub-sheet,.hub-hint,.hub-fallback,.hub-tags,.cr-hud,.cr-say,.cr-sheet,.cr-fail{display:none!important}"
+        ".hub-stage::after{display:none}")
 
 
 class _Quiet(http.server.SimpleHTTPRequestHandler):
@@ -42,7 +43,7 @@ def main(argv=None) -> int:
     try:
         with sync_playwright() as p:
             b = p.chromium.launch(args=["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"])
-            ctx = b.new_context(viewport={"width": 360, "height": 640}, device_scale_factor=2)
+            ctx = b.new_context(viewport={"width": 360, "height": 640}, device_scale_factor=2, color_scheme="dark")   # posters: dark
             for h in ids:
                 pg = ctx.new_page()
                 pg.goto(base + "renaissance/hubs/%s.html" % h, wait_until="load")

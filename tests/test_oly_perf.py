@@ -83,7 +83,9 @@ def test_static():
             continue
         h = re.sub(r"<!--.*?-->", "", read(p), flags=re.S)
         i = h.find("olympus/perf.js")
-        first_script = re.search(r"<script[^>]+src=", h)
+        # the light / dark switch (renaissance/theme.js, owner 12-17) runs before everything on purpose (no flash): not counted
+        first_script = next((m for m in re.finditer(r"<script[^>]+src=\"([^\"]*)\"", h)
+                             if not re.search(r"(^|/)theme\.js(\?|$)", m.group(1))), None)
         check(f"a. {rel} loads olympus/perf.js before its first external script", i > 0 and first_script and i <= first_script.end() + 40,
               (i, first_script.start() if first_script else None))
 
