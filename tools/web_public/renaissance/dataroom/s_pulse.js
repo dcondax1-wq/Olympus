@@ -187,8 +187,11 @@ function cards(D, H, hrs) {
     out.push({ x: -110, y: 40, w: 146, h: 26 + 10.5 * lv.length, z: -1.6, kind: 'kv', head: 'rgba(56,232,255,.82)', title: 'levels.json', tag: day, delay: 0.34,
       rows: lv.map((l) => [String(l.k || '').toUpperCase(), H.pts(l.px), /poc/i.test(l.k) ? 'acc' : ''] ) });
   }
-  const ev = live && live.events ? live.events.filter((e) => e && e.title) : [];
-  const ban = ops && ops.has ? ops.text + (ev[0] ? ` → next ${ev[0].dayWord.toLowerCase()} ${ev[0].at}: ${ev[0].title}` : '') : D.asof ? `bars as of ${D.asof}` : '';
+  // the app-open film (?rec=1, tools/films/reel2.py) is data and design only (owner 12-18 "don't have any of my accounts through it"):
+  // no bot status line and no bot events in it, the banner reads 'bars as of'
+  const FILM = /[?&]rec(=|&|$)/.test(location.search);
+  const ev = !FILM && live && live.events ? live.events.filter((e) => e && e.title) : [];
+  const ban = !FILM && ops && ops.has ? ops.text + (ev[0] ? ` → next ${ev[0].dayWord.toLowerCase()} ${ev[0].at}: ${ev[0].title}` : '') : D.asof ? `bars as of ${D.asof}` : '';
   if (ban) out.push({ x: 0, y: -80, w: 356, h: 20, z: -1, kind: 'banner', title: ban, delay: 0.55, op: 0.9 });
   const ref = (D.sessions || []).find((s) => D.room && s.d === D.room.ref_day);
   if (ref) out.push({ x: -124, y: -176, w: 130, h: 76, z: -2.2, kind: 'kv', title: 'session', tag: ref.d.slice(5).replace('-', '/'), delay: 0.62, op: 0.3,

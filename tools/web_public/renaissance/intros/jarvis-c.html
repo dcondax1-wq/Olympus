@@ -166,7 +166,7 @@ run({
         const a = K.smooth(t, n.at + 0.05, n.at + 0.3) * (1 - K.smooth(t, 2.3, 2.6));
         ctx.place(L.el, x, y + (below ? 22 : -22), { a, blur: (1 - Math.min(1, a * 1.5)) * 4 });
         let sub = '';
-        if (F && i === 0 && F.armed) sub = F.armed.text;
+        if (F && i === 0 && F.armed && !/[?&]reel=1/.test(location.search)) sub = F.armed.text;   // the app-open film (?reel=1): no bot status in it
         if (F && i === 4 && F.price) sub = `NQ ${F.price}`;
         if (L.sub.textContent !== sub) L.sub.textContent = sub;
         ctx.place(L.sub, x, y + (below ? 40 : -40), { a: sub ? a * K.smooth(t, n.at + 0.25, n.at + 0.5) : 0 });

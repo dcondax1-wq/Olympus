@@ -36,7 +36,8 @@ import { run, THREE, H } from './trading-kit.js?v=7';
 
 const DUR = 4.3;
 run({ id: 'trading-c', dur: DUR, veilUnder: true, build(ctx) {
-  const { D, L } = ctx;
+  // the app-open film (?reel=1, tools/films/reel2.py) is data and design only (owner 12-18): no PC report in it (no account lights, no armed count)
+  const D = ctx.D, L = /[?&]reel=1/.test(location.search) ? null : ctx.L;
   const bars = D.nq1, N = bars.length;
   const portrait = ctx.h > ctx.w;
   const scene = new THREE.Scene(); scene.background = new THREE.Color(0x000000);
