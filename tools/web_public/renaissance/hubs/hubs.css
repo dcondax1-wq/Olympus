@@ -29,6 +29,7 @@ body.hub {
 .hub-tag { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 6px; white-space: nowrap; will-change: transform;
   font: 500 10px/14px var(--hub-mono); letter-spacing: .08em; text-transform: uppercase; color: #F4F6F8; opacity: 0; transition: opacity .3s ease; }
 .hub-tag.is-on { opacity: 1; }
+.hub-tag.is-on.is-under { opacity: 0; }                         /* day-1219-hubfix: under the 'drag to turn' hint while it shows */
 .hub-tag b { font-weight: 600; color: var(--tag-c, #fff); }
 .hub-tag i { font-style: normal; color: rgba(244, 246, 248, 0.7); letter-spacing: .02em; }
 .hub-tag::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--tag-c, #fff); box-shadow: 0 0 8px var(--tag-c, #fff); flex: 0 0 auto; }
@@ -79,6 +80,8 @@ body.hub {
 .hub-hint { position: fixed; z-index: 3; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 64px); transform: translateX(-50%); pointer-events: none;
   font: 500 10px/14px var(--hub-mono); letter-spacing: .14em; text-transform: uppercase; color: rgba(244, 246, 248, 0.6); transition: opacity .6s ease; white-space: nowrap; }
 .hub-hint.is-gone { opacity: 0; }
+.hub-hint { padding: 3px 10px; border-radius: 999px; background: rgba(2, 4, 8, 0.62); border: 1px solid rgba(255, 255, 255, 0.1);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }     /* day-1219-hubfix: reads clear over any bright 3D shape */
 
 /* no 3D on this phone (WebGL off, or two 3D views already open): the sheet still says everything */
 .hub-fallback { display: none; position: fixed; inset: 0; z-index: 1; align-items: center; justify-content: center; padding: 0 32px 40vh; text-align: center;

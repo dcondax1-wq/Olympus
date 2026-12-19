@@ -3,7 +3,7 @@
  * that day's gamma; where gamma is positive the field is calm glass (dealers damp moves), where it turns negative it is a storm of chop
  * with bright crests (dealers chase moves). A glass sheet is the zero line. Today is a pulse that ripples out from the front edge. Above the
  * right edge floats the dark-pool index (DIX) as a ribbon of beads. Market data only, never an account. Focal point: today's pulse. */
-import { boot, json, put, H, THREE } from './hubs.js?v=4';
+import { boot, json, put, H, THREE } from './hubs.js?v=5';
 
 const W = 14, D = 22;               // field width (x) and depth (z: days)
 

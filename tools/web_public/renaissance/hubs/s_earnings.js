@@ -5,7 +5,7 @@
  * tools/hubs/earnings_build.py from SEC 8-K item 2.02 release times + NQ 1h bars). A sweep arm circles; each body pings as it passes.
  * The soonest print stands in a light column. Tap a body (or its chip) for its history: a ring of bars around it, one per print
  * (green NQ up, red down, height = points). NQ points and % only, never a company $ figure; never an account file. */
-import { boot, json, put, H, THREE } from './hubs.js?v=4';
+import { boot, json, put, H, THREE } from './hubs.js?v=5';
 
 const R = 8.2, DAYS = 91, TAU = Math.PI * 2;
 /* angle a (0 = today, nearest the camera; clockwise seen from above) at radius r -> world x, z */
@@ -64,6 +64,14 @@ const hub = {
   id: 'earnings', still: 9, clear: 0x050102,
   bloom: { strength: 1.0, radius: 0.55, threshold: 0.32 },
   orbit: { yaw: 0, pitch: 1.0, dist: 21, minPitch: 0.25, maxPitch: 1.45, drift: 0.1 },
+  scout: { kind: 'business', match: /10-[QK]/, prefer: /Earnings per share/i },
+  one({ e, cos }) {                                         // day-1219-hubfix: today in one line, from the prints on the page
+    const s = e.summary || {}, up = cos.filter((c) => c.next).sort((a, b) => a.next.localeCompare(b.next));
+    const nx = up[0], same = nx ? up.filter((c) => c.next === nx.next).map((c) => c.tick) : [];
+    const b = s.base && s.base.abs_pct, x = b ? s.abs_pct / b : 0;
+    return (nx ? 'Next print ' + same.join(', ') + ' around ' + H.md(nx.next) + (nx.ahead != null ? ' (in ' + nx.ahead + ' d, expected)' : ' (expected)') + '. ' : '')
+      + 'NQ has moved ±' + H.pts(s.abs_pct, 2) + '% the day after a print' + (b ? ', ' + x.toFixed(1) + 'x a normal night (±' + H.pts(b, 2) + '%).' : '.');
+  },
   async data() {
     const e = await json('../../nq/hubs/earnings.json');
     const cos = (e.cos || []).filter((c) => c && c.hist && c.hist.length && isFinite(c.abs_pct));
