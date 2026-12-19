@@ -23,15 +23,20 @@ first frame), so every cut lands on a bar line or a beat and every pop on a beat
 
 Clips (tools/films/rec.js frame by frame; ~0.6 s a frame at this size, run three at a time):
   i3.mp4                 the opening film (intro 3, real NQ1! bars) at ?h=2352
-  jarvis.mp4             the JARVIS reactor (design): renaissance/intros/jarvis-a.html?rec=1&on=more&reel=1&theme=dark
+  j_link.mp4             JARVIS: the four areas link up (design): renaissance/intros/jarvis-c.html?rec=1&reel=1&theme=dark --secs 2.9
+  j_orb.mp4              JARVIS's orb gathering, slow motion: renaissance/intros/jarvis-b.html?rec=1&reel=1&theme=dark
+                         --secs 4.1 --from 0.2 --speed 0.268 (before its greeting shows)
+  t_summit.mp4           NQ's day as a line that rises into a mountain: renaissance/intros/trading-a.html?rec=1&theme=dark --secs 4
+  t_canyon.mp4           flying through NQ and ES candles: renaissance/intros/trading-b.html?rec=1&theme=dark --secs 4
   trading.mp4            NQ yesterday, every minute, as one line of light: renaissance/intros/trading-c.html?rec=1&reel=1&theme=dark
   d_<scene>.mp4          THE DATA INTRO's scenes as the Data tab's reel shows them (no words, the picture filling the phone), at the
                          phone's own size: node rec.js 'renaissance/dataroom.html?rec=1&look=reel&flash=0&seg=99&order=<scene>&lead=1.2'
                          d_<scene>.mp4 --secs <s> --root ../web_public --size 402x874 --scale 2.68657
-                         pulse 4.5 s, signals 6, vortex 4.5, city 6; d_signals2 = signals lead 7.5 --secs 2.8;
-                         d_vslow = vortex lead 4.5 --speed 0.6 --secs 4.2.
+                         pulse 4.5 s, signals 6, vortex 4.5, city 6; d_globe --secs 2.8 --speed 1.5.
                          MARKET SCENES ONLY: the ring, the confidence field, the feed, the trade tree, the tunnel and the brain show
                          account or bot names (or a bot's trades and P&L) in their panels, so they are not in this film.
+  (all with --root ../web_public --size 402x874 --scale 2.68657 = 1080 x 2348.) Every clip is used ONCE (owner 12-18 PM: "Why does
+  it repeat"); the planner intros are left out (a light page and a date that would be wrong the next day).
 
   python tools/films/reel2.py --clips <dir> [--intro-only]
   python tools/films/reel2.py --song-only <silent intro.mp4>     (the sound track step alone)
@@ -50,26 +55,25 @@ def bar(k): return BAR0 + k * BAR
 FILM_END = bar(2)                             # 6.524 s: the opening film hands over on a bar line
 END = bar(13) + 1.4                           # ~36.5 s
 def bt(k, n): return bar(k) + n * BEAT        # beat n after bar line k
-# (start, end, clip, clip_from, speed): the clip plays from clip_from at `speed`
+# (start, end, clip, clip_from, speed): the clip plays from clip_from at `speed`.
+# Owner 12-18 PM: "Why does it repeat you can definitely do better be more creative": EVERY SHOT ONCE (no clip twice), each with its own
+# camera move (MOVES) and its own way in (ENTER), the cuts glow neon purple instead of flashing white.
 SEGS = [
-    (0.0,      FILM_END, 'i3',        0.0, 1.0),   # the opening film (his pick, untouched): the ONLY Olympus part
-    (bar(2),   bar(3),   'jarvis',    0.0, 1.0),   # the reactor boots
-    # THE DATA INTRO (the Data tab's reel, cut on the beat)
-    (bar(3),   bt(3, 2), 'd_pulse',   0.0, 1.0),   # the NQ starburst: the newest 24 h of 1-minute bars
-    (bt(3, 2), bt(3, 4), 'd_signals', 0.0, 1.0),   # price levels as towers of light
-    (bt(3, 4), bt(3, 6), 'd_vortex',  0.0, 1.0),   # order flow: the vortex
-    (bt(3, 6), bar(5),   'd_city',    0.0, 1.0),   # the last 20 sessions as a city
-    # up close, a bar each
-    (bar(5),   bar(6),   'd_signals', 3.2, 1.0),
-    (bar(6),   bar(7),   'd_vortex',  1.4, 1.0),
-    (bar(7),   bar(8),   'd_pulse',   1.6, 1.0),   # the starburst, full
-    (bar(8),   bar(10),  'trading',   0.0, 1.0),   # THE LIFT (the song gets louder here): NQ yesterday, every minute
-    (bar(10),  bar(11),  'd_city',    3.0, 1.0),   # the city, flying in
-    (bar(11),  bar(12),  'd_signals2', 0.0, 1.0),  # the towers again, later in their light
-    (bar(12),  END,      'd_vslow',   0.0, 1.0),   # the vortex in slow motion, pushing in, to black on the last note
+    (0.0,       FILM_END,  'i3',        0.0, 1.0),   # the opening film (his pick, untouched): the ONLY Olympus part
+    (bar(2),    bar(3),    'j_link',    0.0, 1.0),   # JARVIS: Trading, Money, Planner and Agency link up into one core
+    # THE DATA INTRO (the Data tab's reel): each market scene once, a bar each
+    (bar(3),    bar(4),    'd_pulse',   1.0, 1.0),   # the NQ starburst: the newest 24 h of 1-minute bars
+    (bar(4),    bar(5),    'd_signals', 1.5, 1.0),   # the signal beams
+    (bar(5),    bar(6),    'd_city',    2.0, 1.0),   # the last 20 sessions as a city
+    (bar(6),    bar(7),    'd_vortex',  1.2, 1.0),   # order flow: the vortex
+    (bar(7),    bar(8),    't_summit',  0.5, 1.0),   # NQ's day as a line of light that rises into a mountain
+    (bar(8),    bt(9, 2),  't_canyon',  0.0, 1.0),   # THE LIFT: flying through the canyon of NQ and ES candles
+    (bt(9, 2),  bar(11),   'trading',   0.0, 1.0),   # NQ yesterday, every minute, closing into a ring
+    (bar(11),   bar(12),   'd_globe',   0.0, 1.0),   # the globe of arcs, turning
+    (bar(12),   END,       'j_orb',     0.0, 1.0),   # JARVIS's orb gathers (slow motion), to black on the last note
 ]
 DROP = bar(8)
-VIOLET = np.array([233, 221, 255], np.float32)
+GLOW = np.array([150, 70, 255], np.float32)      # the cut's glow: neon purple, never white (12-18 PM: no white flashes)
 
 
 def ease_out(x): return 1 - (1 - x) ** 3
@@ -98,57 +102,102 @@ class Clip:
 def on_bar(x): return abs((x - BAR0) / BAR - round((x - BAR0) / BAR)) < 1e-6
 
 
-def fx(img, t, cut, rnd):
-    """the pops: everything is a function of the song clock t (s); cut = this segment's start (a bar line or a beat) or None.
-    12-18 PM: no glitch strips and no light sweep (they read as glitchy white bars); a cut on a beat inside the data reel pops lighter
-    than a cut on a bar line; the last 0.9 s fades to black (Home then fades in under a black cover)"""
+def smooth(x): x = min(1.0, max(0.0, x)); return x * x * (3 - 2 * x)
+
+
+# each shot's own camera move over its segment, p = 0 -> 1: (zoom, roll in degrees, shift x px, shift y px). A roll's zoom is set to
+# cover its largest angle for the whole shot (no breathing), and place() raises the zoom anyway so no empty corner ever shows.
+def MOVES(name, p):
+    m = smooth(p)
+    return {'j_link':    (1.0 + 0.08 * m, 0.0, 0.0, 0.0),                # push in on the network
+            'd_pulse':   (1.0 + 0.12 * m, 0.0, 0.0, 0.0),                # push in on the starburst
+            'd_signals': (1.08, -2.0 + 4.0 * m, 0.0, 0.0),               # a slow roll across the beams
+            'd_city':    (1.07, 0.0, 0.0, 70.0 - 140.0 * m),             # crane up the towers
+            'd_vortex':  (1.14 + 0.10 * m, 3.5 * m, 0.0, 0.0),           # spin into the vortex
+            't_summit':  (1.0 + 0.05 * m, 0.0, 0.0, 0.0),
+            't_canyon':  (1.0 + 0.04 * m, 0.0, 0.0, 0.0),
+            'trading':   (1.06, -1.5 + 3.0 * m, 0.0, 0.0),               # the ring turns
+            'd_globe':   (1.19 + 0.08 * m, 5.0 * m, 0.0, 0.0),           # the globe turns
+            'j_orb':     (1.0 + 0.10 * m, 0.0, 0.0, 0.0)}.get(name, (1.0, 0.0, 0.0, 0.0))
+
+
+# how each shot comes in (s = seconds since its cut): extra (zoom, roll, shift x, radial blur) on top of its move, easing to 0
+def ENTER(name, s):
+    def k(d): return 1 - ease_out(min(1.0, s / d))
+    if name == 'j_link':    return 0.20 * k(0.45), 0.0, 0.0, 0.10 * k(0.45)          # out of the opening film: pull back from close
+    if name == 'd_pulse':   return 0.18 * k(0.35), 0.0, 0.0, 0.16 * k(0.35)          # into the data: a light-speed zoom
+    if name in WHIP:        return 0.04 * k(0.24), 0.0, WHIP[name] * 0.11 * W * k(0.24), 0.0   # whip in from the side
+    if name == 't_summit':  return 0.10 * k(0.42), 0.0, 0.0, 0.05 * k(0.42)
+    if name == 't_canyon':  return 0.16 * k(0.50), 0.0, 0.0, 0.22 * k(0.50)          # THE LIFT: the hardest hit
+    if name == 'trading':   return 0.25 * k(0.40), 0.0, 0.0, 0.08 * k(0.40)          # pull back to the ring
+    if name == 'd_globe':   return 0.08 * k(0.45), -14.0 * k(0.45), 0.0, 0.0          # spin in
+    return 0.0, 0.0, 0.0, 0.0
+WHIP = {'d_signals': 1, 'd_city': -1, 'd_vortex': 1}
+GRADE = {'d_globe': 1.5}                              # the globe's arcs are faint: brighter by half
+
+
+def place(img, z, rot, sx, sy):
+    """one resample: zoom z, roll rot (deg), shift (px) about the centre; the zoom is raised so the frame never shows an empty corner"""
+    th = np.radians(abs(rot)); co, si = np.cos(th), np.sin(th)
+    need = max((W / 2 * co + H / 2 * si) / max(1.0, W / 2 - abs(sx)), (W / 2 * si + H / 2 * co) / max(1.0, H / 2 - abs(sy)))
+    z = max(z, need)
+    if z <= 1.0005 and not rot and not sx and not sy:
+        return img
+    t = np.radians(rot); c, s = np.cos(t) / z, np.sin(t) / z
+    cx, cy = W / 2, H / 2
+    data = (c, s, cx + sx - c * cx - s * cy, -s, c, cy + sy + s * cx - c * cy)
+    return np.asarray(Image.fromarray(img).transform((W, H), Image.AFFINE, data, resample=Image.BILINEAR))
+
+
+def fx(img, t, i, rnd):
+    """the look of every frame: t = the song clock (s), i = the segment. The shot's move + its way in, a small push on every beat,
+    a hard hit on the lift (shake, colour split, a purple glow), a colour split on each cut, the last 0.9 s to black. No light sweep,
+    no glitch strips and no white flash (12-18 PM: they read as glitchy white bars)."""
     if t < FILM_END:
         return img                                      # the opening film stays as he picked it
+    st, en, name = SEGS[i][0], SEGS[i][1], SEGS[i][2]
+    s = t - st
+    if name in GRADE:                                   # a dim shot lifted to sit with the others
+        img = np.minimum(img.astype(np.float32) * GRADE[name], 255).astype(np.uint8)
     beats_in = (t - B0) / BEAT
     since_beat = (beats_in - np.floor(beats_in)) * BEAT
-    since_cut = t - cut if cut is not None else 9
-    drop = abs(cut - DROP) < 1e-6 if cut is not None else False
-    big = cut is not None and on_bar(cut)
-    # zoom: a punch on the cut (bar 1.10 -> 1 in 0.42 s, the lift 1.16, a beat cut 1.06 in 0.3 s), a small pulse on every beat;
-    # the last segment pushes in slowly
-    z = 1.0
-    pd = 0.42 if big else 0.30
-    if since_cut < pd:
-        z += (0.16 if drop else 0.10 if big else 0.06) * (1 - ease_out(since_cut / pd))
-    elif since_beat < 0.22:
-        z += 0.025 * (1 - ease_out(since_beat / 0.22))
-    if cut is not None and abs(cut - bar(12)) < 1e-6:
-        z *= 1 + 0.06 * min(1, since_cut / (END - bar(12)))
-    # shake on the lift (decays in 0.45 s)
-    sx = sy = 0.0
-    if drop and since_cut < 0.45:
-        k = (1 - since_cut / 0.45) ** 2
-        sx, sy = rnd.uniform(-10, 10) * k, rnd.uniform(-10, 10) * k
-    out = img
-    if sx or sy:
-        z = max(z, 1.02)                                # room for the shake inside the frame
-    if z > 1.0005 or sx or sy:
-        cw, ch = W / z, H / z
-        x0 = min(max((W - cw) / 2 + sx, 0.0), W - cw)
-        y0 = min(max((H - ch) / 2 + sy, 0.0), H - ch)
-        out = np.asarray(Image.fromarray(img).resize((W, H), Image.BILINEAR, box=(x0, y0, x0 + cw, y0 + ch)))
-    # chromatic split on the cut (bar 10 px -> 0 in 0.14 s, the lift 16, a beat cut 6 px in 0.1 s)
-    cd = 0.14 if big else 0.10
-    if since_cut < cd:
-        s = int(round((16 if drop else 10 if big else 6) * (1 - since_cut / cd)))
-        if s:
-            out = out.copy()
-            out[:, s:, 0] = out[:, :-s, 0].copy(); out[:, :-s, 2] = out[:, s:, 2].copy()
-    # flash: violet-white on the cut (bar 0.6 -> 0 in 0.22 s, the lift 0.85, a beat cut 0.35 in 0.16 s), a soft lift on every beat
+    drop = abs(st - DROP) < 1e-6
+    big = on_bar(st)
+    z, rot, sx, sy = MOVES(name, s / max(1e-6, en - st))
+    ez, erot, esx, blur = ENTER(name, s)
+    z *= 1 + ez; rot += erot; sx += esx
+    # a small push on every beat (on the lift's canyon a bigger one: it rides the beat)
+    if since_beat < 0.22 and s > 0.3:
+        z *= 1 + (0.045 if name == 't_canyon' else 0.022) * (1 - ease_out(since_beat / 0.22))
+    if drop and s < 0.45:                               # shake on the lift (decays in 0.45 s)
+        q = (1 - s / 0.45) ** 2
+        sx += rnd.uniform(-14, 14) * q; sy += rnd.uniform(-14, 14) * q
+    if blur > 0.004:                                    # radial blur: five copies pushed further in, averaged
+        acc = np.zeros((H, W, 3), np.float32)
+        for j in range(5):
+            acc += place(img, z * (1 + blur * j / 4), rot, sx, sy)
+        out = (acc / 5).astype(np.uint8)
+    else:
+        out = place(img, z, rot, sx, sy)
+    # colour split on the cut (a bar 10 px -> 0 in 0.14 s, the lift 16), and on each beat of the canyon 4 px
+    cs = 0
+    if s < 0.14:
+        cs = int(round((16 if drop else 10 if big else 6) * (1 - s / 0.14)))
+    elif name == 't_canyon' and since_beat < 0.08:
+        cs = int(round(4 * (1 - since_beat / 0.08)))
+    if cs:
+        out = out.copy()
+        out[:, cs:, 0] = out[:, :-cs, 0].copy(); out[:, :-cs, 2] = out[:, cs:, 2].copy()
+    # the glow: neon purple on the cut (a bar 0.30 -> 0 in 0.22 s, the lift 0.45 in 0.3 s), a breath on every beat
     a = 0.0
-    fd = 0.22 if big else 0.16
-    if since_cut < fd:
-        a = (0.85 if drop else 0.6 if big else 0.35) * (1 - since_cut / fd) ** 1.6
+    gd = 0.30 if drop else 0.22
+    if s < gd:
+        a = (0.45 if drop else 0.30 if big else 0.18) * (1 - s / gd) ** 1.6
     elif since_beat < 0.12:
-        a = 0.05 * (1 - since_beat / 0.12)
+        a = 0.035 * (1 - since_beat / 0.12)
     if a > 0.004:
         f = out.astype(np.float32)
-        f += (VIOLET - f) * a
+        f += (GLOW - f) * a
         out = f.astype(np.uint8)
     # the end: to black over the last 0.9 s
     if t > END - 0.9:
@@ -187,18 +236,17 @@ def build(clips, out_dir, keep_master, intro_only=False):
             clip = Clip(os.path.join(clips, name + '.mp4'), frm, sp, int(round((en - st) * FPS)) + 2)
             seg_i = i
         frame = clip.next()
-        cut = SEGS[i][0] if i > 0 else None
-        enc.stdin.write(np.ascontiguousarray(fx(frame, t, cut, rnd)).tobytes())
+        enc.stdin.write(np.ascontiguousarray(fx(frame, t, i, rnd)).tobytes())
         if n % 300 == 0:
             print(f'frame {n}/{n_total}', flush=True)
     clip.close(); enc.stdin.close(); enc.wait()
-    # the phone copy: light denoise, crf 29, faststart (plays while it downloads), then his song as its sound track. 12-18 PM: crf 29, not 27:
-    # the Data room scenes are dense (the city's points, the vortex lines); at 1:1 crops crf 29 looks the same as 27 on a phone and the
-    # file is 25% lighter (about 15 MB with the song, not 20), so the first open after an update streams without a stall
+    # the phone copy: light denoise, crf 30, faststart (plays while it downloads), then his song as its sound track. 12-18 PM: crf 30, not 27:
+    # the shots are dense (the city's points, the vortex lines, the canyon, the globe); at 1:1 crops crf 30 looks the same as 27-29 on a
+    # phone and keeps the file near 16 MB with the song (crf 29 made the every-shot-once cut 18.7 MB), so the first open streams without a stall
     out = os.path.join(out_dir, 'olympus-intro.mp4')
     silent = os.path.join(clips, 'intro_silent.mp4')
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', master, '-vf', 'hqdn3d=1.2:1.2:4:4', '-c:v', 'libx264', '-preset', 'slow',
-                    '-crf', '29', '-profile:v', 'high', '-level', '5.1', '-pix_fmt', 'yuv420p', '-g', '120', '-an', '-movflags', '+faststart', silent],
+                    '-crf', '30', '-profile:v', 'high', '-level', '5.1', '-pix_fmt', 'yuv420p', '-g', '120', '-an', '-movflags', '+faststart', silent],
                    check=True)
     add_song(silent, out)
     if intro_only:

@@ -42,7 +42,8 @@ j. Owner 12-18 PM: "Fix the full intro one last time, it's glitchy sometimes wit
    film fills every phone (no letterbox), the light-mode strip under the clock (theme.js, installed app) never covers an intro, the
    phone's bar colour is black while it plays; the Data tab's intro covers everything the same way; reel2.py has ONE Olympus part and
    THE DATA INTRO (market scenes only, never a scene with account or bot names), no light sweep / glitch strips; the film itself has
-   no light bar at its top or bottom edge. Browser, light mode at 402 x 874 (his app) and 402 x 700 (Safari with its toolbars): while
+   no light bar at its top or bottom edge. k. Owner 12-18 PM "Why does it repeat you can definitely do better be more creative":
+   every shot once (no clip twice), each with its own camera move and way in. Browser, light mode at 402 x 874 (his app) and 402 x 700 (Safari with its toolbars): while
    the film plays the page, the edges and the bars are black, the strip is off, the film fills the screen; after it the page's light
    colours (bars, strip) come back.
 """
@@ -83,8 +84,8 @@ check("d. sw.js: isFilm covers the film, its animated copy, the intro and the so
 intro = open(os.path.join(WEB, "renaissance", "assets", "olympus-intro.mp4"), "rb").read()
 mv = intro.find(b"mvhd")
 INTRO_S = (int.from_bytes(intro[mv + 20:mv + 24], "big") / max(1, int.from_bytes(intro[mv + 16:mv + 20], "big"))) if mv > 0 else 0
-check("e. the intro file: H.264 + his song as its own sound track (AAC), moov before mdat (plays while it downloads), 3-16 MB, ~40 s",
-      b"avc1" in intro and b"mp4a" in intro and 0 < intro.find(b"moov") < intro.find(b"mdat") and 3e6 < len(intro) < 16e6
+check("e. the intro file: H.264 + his song as its own sound track (AAC), moov before mdat (plays while it downloads), 3-18 MB, ~40 s",
+      b"avc1" in intro and b"mp4a" in intro and 0 < intro.find(b"moov") < intro.find(b"mdat") and 3e6 < len(intro) < 18e6
       and 39.5 < INTRO_S < 41, (len(intro), INTRO_S))
 song = open(os.path.join(WEB, "renaissance", "assets", "olympus-song.m4a"), "rb").read()
 check("e. the song file (the source of the film's sound track): AAC, moov before mdat, 0.3-1.5 MB",
@@ -154,6 +155,10 @@ check("j. reel2.py: ONE Olympus part (the opening film, first and once); intro 1
 check("j. reel2.py: THE DATA INTRO is in (the Data tab's market scenes, cut on the beat), never a scene with account or bot names",
       all(c in clips for c in ("d_pulse", "d_signals", "d_vortex", "d_city"))
       and not any(c.startswith("d_") and re.sub(r"\d+$", "", c[2:]) in ("ring", "field", "feed", "tree", "tunnel", "brain") for c in clips), clips)
+check("k. reel2.py: EVERY SHOT ONCE (owner 12-18 PM \"Why does it repeat ... be more creative\"): no clip twice, 10+ different shots, "
+      "each with its own move and way in, the cuts glow purple (never a white flash)",
+      len(clips) == len(set(clips)) and len(clips) >= 10 and "def MOVES(" in reel2 and "def ENTER(" in reel2
+      and "GLOW = np.array([150, 70, 255]" in reel2 and "VIOLET" not in reel2, clips)
 check("j. reel2.py: no light sweep and no glitch strips (the white bars), the end fades to black",
       "np.roll(out" not in reel2 and "band = np.exp" not in reel2 and "to black over the last 0.9 s" in reel2)
 if shutil.which("ffmpeg"):

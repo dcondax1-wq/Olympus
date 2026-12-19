@@ -7,10 +7,11 @@
    One file for BOTH Homes (home.html and the classic today.html: <div id="forge"> + this script right after it, parser-blocking).
 
    ONE FILM WITH HIS SONG IN IT, assets/olympus-intro.mp4 (tools/films/reel2.py): his opening film (intro 3 'Neural Cascade', 6.5 s;
-   the ONLY Olympus part, owner 12-18 PM "to many Olympus intros"), then the JARVIS reactor, THE DATA INTRO (the Data tab's reel, owner
-   12-18 PM "it should have the data intro too": the NQ starburst, the signal beams, the order-flow vortex, the
-   session city, cut on the beat), then its scenes up close, NQ yesterday as one line of light on the song's lift, and the order-flow vortex slowing
-   to black on the last note. Data and design only: no account, no balance, no account name (the room's account scenes are left out).
+   the ONLY Olympus part, owner 12-18 PM "to many Olympus intros"), then JARVIS linking Trading, Money, Planner and Agency, THE DATA
+   INTRO (the Data tab's reel, owner 12-18 PM "it should have the data intro too": the NQ starburst, the signal beams, the session city,
+   the order-flow vortex), NQ's day rising into a mountain, the song's lift flying through a canyon of NQ and ES candles, NQ yesterday
+   closing into a ring of light, the globe, and JARVIS's orb gathering to black on the last note. EVERY SHOT ONCE (owner 12-18 PM
+   "Why does it repeat you can definitely do better be more creative"), each with its own camera move and way in, cuts on the beat. Data and design only: no account, no balance, no account name (the room's account scenes are left out).
    1080 x 2348 = his iPhone 16 Pro's own shape (402 x 874), so it fills the screen with nothing cut.
    THE SONG IS THE FILM'S OWN SOUND TRACK (40 s; the pictures end at 36.5 s and the song plays on to its own fade-out under Home):
    one file = one clock, and an iPhone plays a video's sound even on silent (the old Web Audio song was muted by the silent switch and
@@ -43,9 +44,10 @@
 (function () {
   var d = document, H = d.documentElement, el = d.getElementById('forge'), q = location.search, W = window;
   if (!el) return;
-  var FILM = 'assets/olympus-intro.mp4?v=3', ANIM = 'assets/olympus-cascade-anim.webp?v=2', BOX = 'le-film-v1';
+  var FILM = 'assets/olympus-intro.mp4?v=4', ANIM = 'assets/olympus-cascade-anim.webp?v=2', BOX = 'le-film-v1';
   var OLD = ['assets/olympus-cascade.mp4?v=1', 'assets/olympus-cascade.mp4?v=2', 'assets/olympus-cascade-anim.webp?v=1', 'assets/olympus-reel.mp4?v=1',
-    'assets/olympus-reel.mp4?v=2', 'assets/olympus-intro.mp4?v=1', 'assets/olympus-intro.mp4?v=2', 'assets/olympus-song.m4a?v=1'];   /* saved copies these files replaced */
+    'assets/olympus-reel.mp4?v=2', 'assets/olympus-intro.mp4?v=1', 'assets/olympus-intro.mp4?v=2', 'assets/olympus-intro.mp4?v=3',
+    'assets/olympus-song.m4a?v=1'];   /* saved copies these files replaced */
   var FILM_END = 6.52, END_S = 36.5, SONG_S = 40, ANIM_S = 7, FADE_IN = 2.2, FADE_OUT = 0.9, WAIT_MS = 6000, IMG_WAIT_MS = 6000, BACK_MS = 1000;
   var ST = 'ren.forge.st';
   var force = /[?&]intro=1(&|$)/.test(q), noReel = /[?&]reel=0(&|$)/.test(q);
