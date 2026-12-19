@@ -48,15 +48,17 @@ Same as kalshi-am with `--run pm` (windows 16:00 and 16:45 ET); the table adds w
    (night-1217: the "edge" step runs again: ATLAS replay on the new bars -> stored run atlas_fresh_fixed -> tools/edge_health.py ->
    tools/web_public/edge.json; ~1 min, needs numba from step 3; skipped here before, nothing else rebuilt edge.json, so it went 2+ days stale),
    then `python -X utf8 tools/econ_calendar.py`, `python -X utf8 tools/data_health.py --page`, `python -X utf8 tools/premarket_brief.py`,
-   `python -X utf8 tools/hubs/build_liquidity.py` (each: if it fails, note it and go on; never fake data).
+   `python -X utf8 tools/hubs/build_liquidity.py`, `python -X utf8 tools/hubs/crawler_build.py` (owner 12-19, Scout the crawler: reads
+   SEC company facts, the Fed's FOMC statement, Treasury yields + NQ/VXN lessons into nq/hubs/crawler.json; ~10 s; a failed source
+   keeps its last doc) (each: if it fails, note it and go on; never fake data).
 7. `python -X utf8 tools/build_brain_hub.py`, `python -X utf8 tools/build_research_hub.py`, and `python -X utf8 tools/prometheus_nightly.py` if it exists.
 8. Park the data/*.csv that step 1's --commit-data did NOT commit (start section), then commit only research/learn/*, research/ideamill/*, research/livegap/*,
    research/forecast/*, research/health/*, research/forward/*, tools/web_public/brain/learn.json, tools/web_public/trading/bands.json,
    the edge step's files (research/lab/edge_health.json, tools/web_public/edge.json, research/runs/atlas_fresh_fixed.json,
    research/runs/index.json, research/second/atlas_more_fresh.json),
    tools/web_public/business/forecast.json, tools/web_public/aegis/data/*.json (not *.fixture.json), the hub files step 7 rebuilt, and
-   the files step 6 changed under tools/web_public/ (nq/*.json, nq/hubs/liquidity.json, trading/*.json; never a bot file, never
-   live_model*) as "Nightly learning <ET date>", and push with `python tools/ship.py` (if ship stops on a stale hub file, rebuild it as
+   the files step 6 changed under tools/web_public/ (nq/*.json, nq/hubs/liquidity.json, nq/hubs/crawler.json, trading/*.json; never a
+   bot file, never live_model*) as "Nightly learning <ET date>", and push with `python tools/ship.py` (if ship stops on a stale hub file, rebuild it as
    it says, commit, ship again; never ship with smoke red).
 9. Reply starts with `SHIPPED <commit>` or `NOT SHIPPED: <why>`, then one line: new journal lines, livegap differences
    (MISSED/SLIPPED/SIZE/EXTRA with $), each account's pass %, bots vs health band, forward-paper rules near promote/demote, ideas tested
