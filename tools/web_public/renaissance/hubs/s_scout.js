@@ -1337,7 +1337,7 @@ function drawCatch(g, t) {
   const dim = Math.min(1, age / 0.4) * Math.min(1, (3.4 - age) / 0.5);
   if (dim > 0) {                                                   // the rest of the screen dims around the page
     g.save(); g.globalAlpha = 0.6 * dim; g.fillStyle = p.bg;
-    g.beginPath(); g.rect(0, 0, S.W, S.H); rr(g, x0, y0, P.w, P.h, 10); g.fill('evenodd');
+    g.beginPath(); g.rect(0, 0, S.W, S.H); if (g.roundRect) g.roundRect(x0, y0, P.w, P.h, 10); else g.rect(x0, y0, P.w, P.h); g.fill('evenodd');   // one path: the hole stays bright
     g.globalAlpha = dim; g.strokeStyle = col; g.lineWidth = 2; g.shadowColor = col; g.shadowBlur = 16; rr(g, x0, y0, P.w, P.h, 10); g.stroke();
     g.restore();
   }
