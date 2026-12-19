@@ -33,19 +33,31 @@ const REDUCE = (() => { try { return matchMedia('(prefers-reduced-motion: reduce
 const PHONE = (() => { try { return matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600; } catch (e) { return false; } })();
 const held = () => D.documentElement.classList.contains('oly-intro-on');
 const DW = { w: 0.085, h: 0.06, d: 0.15, n: 0.3, o: 1.9, sec: 0.35, row: 0.1 };          // seconds a step takes at 1x
-/* the four species: look, gait, pace (x the step time: < 1 = faster), the docs it goes to first */
+/* the species, keyed by a doc's `spider` field (crawler.json; unknown -> scout; no field -> by what the doc is): look, gait, pace (x the
+ * step time: < 1 = faster), colour token (--cr-<col> in crawler.css), what it reads, its group name on the silk pills */
 const SPECIES = {
-  scout: { name: 'Scout', col: 'cyan', scale: 1, pace: 1, gait: 'walk', kk: 70, legT: 1, lp: 1, pref: (d) => (d.kind === 'business' ? 1 : 0) },
-  jumper: { name: 'Jumper', col: 'jump', scale: 0.62, pace: 0.55, gait: 'hop', kk: 90, legT: 0.7, lp: 0.62, pref: (d) => (d.id === 'fomc' ? 1 : 0) },
-  weaver: { name: 'Weaver', col: 'gold', scale: 1.18, pace: 1.75, gait: 'walk', kk: 22, legT: 1.7, lp: 1.08, pref: (d) => (d.id === 'ust' ? 2 : d.id === 'nq-week' ? 1 : 0) },
-  runner: { name: 'Runner', col: 'violet', scale: 0.78, pace: 0.42, gait: 'walk', kk: 190, legT: 0.55, lp: 1.15, pref: (d) => (d.id === 'nq-week' ? 1 : 0) },
+  scout: { name: 'Scout', col: 'cyan', scale: 1, pace: 1, gait: 'walk', kk: 70, legT: 1, lp: 1, reads: 'company filings', grp: 'earnings' },
+  jumper: { name: 'Jumper', col: 'jump', scale: 0.62, pace: 0.55, gait: 'hop', kk: 90, legT: 0.7, lp: 0.62, reads: 'the Fed statement', grp: 'Fed' },
+  weaver: { name: 'Weaver', col: 'gold', scale: 1.18, pace: 1.75, gait: 'walk', kk: 22, legT: 1.7, lp: 1.08, reads: 'yield tables', grp: 'yields' },
+  runner: { name: 'Runner', col: 'violet', scale: 0.78, pace: 0.42, gait: 'walk', kk: 190, legT: 0.55, lp: 1.15, reads: 'the NQ week', grp: 'NQ' },
+  hunter: { name: 'Hunter', col: 'hunter', scale: 0.86, pace: 0.6, gait: 'stalk', kk: 160, legT: 0.6, lp: 0.95, reads: 'jobs and inflation', grp: 'jobs/CPI' },
+  diver: { name: 'Diver', col: 'diver', scale: 0.92, pace: 0.8, gait: 'dive', kk: 80, legT: 0.9, lp: 0.9, reads: 'earnings releases', grp: 'earnings' },
+  sentinel: { name: 'Sentinel', col: 'sentinel', scale: 1.05, pace: 1.5, gait: 'look', kk: 26, legT: 1.4, lp: 1.05, reads: 'Fed speeches', grp: 'Fed' },
+  courier: { name: 'Courier', col: 'courier', scale: 0.74, pace: 0.45, gait: 'dash', kk: 120, legT: 0.5, lp: 0.9, reads: 'Treasury auctions', grp: 'yields' },
 };
-const ORDER = ['scout', 'jumper', 'weaver', 'runner'];
+const KINDS = Object.keys(SPECIES);
+function spOfDoc(d) {
+  if (!d) return 'scout';
+  if (d.spider != null) return SPECIES[d.spider] ? d.spider : 'scout';
+  return d.id === 'fomc' ? 'jumper' : d.id === 'ust' ? 'weaver' : d.id === 'nq-week' ? 'runner' : 'scout';
+}
+const MAXP = 8;                                          // pages on the wall at most (PC 4x2; phone / tablet: walls of 4, swiped)
 const cv = $('crawl'), ctx = cv.getContext('2d');
 const mc = D.createElement('canvas').getContext('2d');
 const S = {
   data: null, docs: [], R: [], focus: -1, speed: 1, run: true, still: false, t: nowS(), saveT: 0, hudT: 0, pal: {}, W: 0, H: 0, dpr: 1,
-  fs: 1, sp: 1, top: 120, bot: 220, fly: [], mem: {}, asofDay: '', sayT: 0,
+  fs: 1, sp: 1, top: 120, bot: 220, fly: [], mem: {}, asofDay: '', sayT: 0, wall: 0, wallX: 0, walls: 1, per: 4, gap: 10, side: 10, grid: null, ptr: null,
+  catches: [], caught: new Set(), catchFx: null, tl: null, rec: null, recT: 0, filed: 0,
 };
 const HUB = WIN.HUB = { ready: false, frames: 0, error: '', read: { figures: 0, obs: 0, docs: 0, changes: 0, threads: 0 }, probe, mode: 'hive', spiders: 0 };
 
@@ -53,7 +65,7 @@ function palette() {
   const cs = getComputedStyle(D.body), v = (k) => cs.getPropertyValue('--cr-' + k).trim();
   const p = {};
   for (const k of ['bg', 'card', 'ink', 'head', 'dim', 'rule', 'mark', 'pink', 'pinkfill', 'pinkink', 'blue', 'cyan', 'body', 'green', 'greenink',
-    'teal', 'jump', 'gold', 'violet', 'red', 'redfill', 'shadow', 'silk']) p[k] = v(k) || '#888';
+    'teal', 'jump', 'gold', 'violet', 'red', 'redfill', 'shadow', 'silk', 'hunter', 'diver', 'sentinel', 'courier']) p[k] = v(k) || '#888';
   return p;
 }
 
@@ -70,13 +82,23 @@ function measure() {
   S.top = top + 6; S.bot = H - hudTop + 14;
   S.hiveTop = top + 2; S.hiveBot = H - hudTop + 8;
 }
-function hiveCols() { return S.W >= 1100 ? 4 : S.W >= 640 ? 2 : 1; }
+/* the wall: PC 4 columns (4x2 with more than 4 pages), tablet 2x2, phone 4 strips; phone / tablet show 4 pages per wall and swipe between walls */
+function wallShape() {
+  const np = S.R.length || 1;
+  if (S.W >= 1100) return { cols: 4, rows: Math.ceil(Math.min(np, MAXP) / 4), per: MAXP };
+  if (S.W >= 640) return { cols: 2, rows: Math.ceil(Math.min(np, 4) / 2), per: 4 };
+  return { cols: 1, rows: Math.min(np, 4), per: 4 };
+}
+function hiveCols() { return wallShape().cols; }
 function geomHive(R) {
-  const cols = hiveCols(), rows = Math.ceil(S.R.length / cols), gap = S.W >= 640 ? 12 : 7, side = S.W >= 640 ? 16 : 8;
-  const y0 = S.hiveTop, hAll = Math.max(rows * 90, S.H - y0 - S.hiveBot);
+  const sh = wallShape(), cols = sh.cols, rows = sh.rows, gap = S.W >= 640 ? 12 : 10, side = S.W >= 640 ? 16 : 10;
+  S.walls = Math.max(1, Math.ceil(S.R.length / sh.per)); S.per = sh.per; S.gap = gap; S.side = side;
+  const y0 = S.hiveTop + 4, hAll = Math.max(rows * 90, S.H - y0 - S.hiveBot);
   const w = (S.W - side * 2 - gap * (cols - 1)) / cols, h = (hAll - gap * (rows - 1)) / rows;
-  const c = R.i % cols, r = Math.floor(R.i / cols);
+  const j = R.i % sh.per, c = j % cols, r = Math.floor(j / cols);
+  R.wall = Math.floor(R.i / sh.per);
   R.pane = { x: side + c * (w + gap), y: y0 + r * (h + gap), w, h };
+  S.grid = { cols, rows, x0: side, y0, w, h, gap };
   R.fs = clamp(w / 402, 0.84, 1.3);
   R.titleH = Math.round(22 * R.fs);
   const pad = Math.round(10 * R.fs);
@@ -264,34 +286,45 @@ function markSeen(doc) {
   const s = store.get('scout.seen.v1', []), k = doc.id + ':' + doc.hash;
   if (!s.includes(k)) { s.push(k); store.set('scout.seen.v1', s.slice(-200)); }
 }
-function rotation(R) {
-  const seen = seenSet(), un = (d) => (seen.has(d.id + ':' + d.hash) ? 1 : 0);
-  const pref = S.docs.filter(R.spec.pref).sort((a, b) => R.spec.pref(b) - R.spec.pref(a) || un(a) - un(b));
-  return pref.concat(S.docs.filter((d) => !R.spec.pref(d)));
-}
 function taken(doc, R) { return S.R.some((o) => o !== R && o.doc && o.doc.id === doc.id); }
+/* the next doc for a page: one nobody holds, unread on this device first, a species the wall is missing next, then in order after its last */
 function nextDoc(R) {
-  const rot = rotation(R), n = rot.length, i0 = R.doc ? rot.findIndex((d) => d.id === R.doc.id) : -1;
-  if (R.doc && !R.spec.pref(R.doc)) {          // back from roaming: its own kind of page first, when nobody holds it
-    const home = rot.find((d) => R.spec.pref(d) && !taken(d, R));
-    if (home) return home;
+  const seen = seenSet(), n = S.docs.length, i0 = R.doc ? S.docs.findIndex((d) => d.id === R.doc.id) : -1;
+  const onWall = new Set(S.R.filter((o) => o !== R && o.doc && o.wall === R.wall).map((o) => o.sp));
+  let best = null, bs = -1e9;
+  for (let k = 1; k <= n; k++) {
+    const d = S.docs[(i0 + k + n) % n];
+    if (taken(d, R) || (R.doc && d.id === R.doc.id && n > 1)) continue;
+    const sc = (seen.has(d.id + ':' + d.hash) ? 0 : 4) + (onWall.has(spOfDoc(d)) ? 0 : 2) - k * 0.01;
+    if (sc > bs) { bs = sc; best = d; }
   }
-  for (let k = 1; k <= n; k++) { const d = rot[(i0 + k + n) % n]; if (!taken(d, R)) return d; }
-  return rot[0];
+  return best || R.doc || S.docs[0];
+}
+/* the opening wall: as many species as the docs allow, then the rest in order */
+function firstDocs(np) {
+  const by = {}, out = [];
+  for (const d of S.docs) (by[spOfDoc(d)] = by[spOfDoc(d)] || []).push(d);
+  const order = ['scout', 'jumper', 'weaver', 'runner', 'hunter', 'diver', 'sentinel', 'courier'].filter((k) => by[k]);
+  for (let r = 0; out.length < np && r < S.docs.length; r++) for (const k of order) if (by[k][r] && out.length < np) out.push(by[k][r]);
+  return out;
 }
 
-function mkReader(sp, i) {
-  return { sp, spec: SPECIES[sp], i, pane: { x: 0, y: 0, w: 400, h: 400 }, L: null, doc: null, step: 0, dwell: 0.5, cur: 0, hopTok: 0, figs: 0,
+function mkReader(i) {
+  return { sp: 'scout', spec: SPECIES.scout, i, wall: 0, pane: { x: 0, y: 0, w: 400, h: 400 }, L: null, doc: null, step: 0, dwell: 0.5, cur: 0, hopTok: 0, figs: 0,
     obsN: 0, chg: 0, thr: 0, pops: [], chips: [], fth: [], row: null, secI: 0, secAt: -9, swing: null, view: 0, vv: 0, drag: null, slide: 0,
     fade: 1, swap: null, live: true, bx: 0, by: 0, bvx: 0, bvy: 0, ang: -1.2, legs: [], hop: null, anchors: [], trail: [], trailT: 0,
-    parts: [], web: [], caught: [], docs: 0 };
+    parts: [], web: [], caught: [], docs: 0, readT: 0, fresh: false, docT: 0, stalk: null, look: null, nextLook: 0 };
 }
 
 function setDoc(R, doc, at) {
+  const sp = spOfDoc(doc), was = R.sp;
+  R.sp = sp; R.spec = SPECIES[sp];
+  if (R.pane && R.framed) R.s = R.spec.scale * clamp(R.pane.w / 402, 0.8, 1.15) * (R.pane.h < 260 ? 0.46 : 0.6);
+  else if (!R.framed && R.pane.w) R.s = R.spec.scale * S.sp;
   const L = layout(doc, R);
-  paint(L, R);
+  if (visibleWall(R)) paint(L, R);                      // off-screen walls paint when they come into view (phone memory)
   Object.assign(R, { L, doc, step: 0, dwell: 0.5, cur: 0, hopTok: 0, figs: 0, obsN: 0, chg: 0, thr: 0, pops: [], chips: [], fth: [], row: null,
-    secI: 0, secAt: nowS(), live: true, web: [], caught: [], parts: [], trail: [], anchors: [] });
+    secI: 0, secAt: nowS(), live: true, web: [], caught: [], parts: [], trail: [], anchors: [], readT: 0, fresh: !(at > 0), docT: nowS() });
   if (at > 0) {
     const n = Math.min(at, L.steps.length - 1), t = nowS() - 99;
     for (let s = 0; s < n; s++) enter(R, L.steps[s], t, true);
@@ -299,7 +332,9 @@ function setDoc(R, doc, at) {
   }
   const k = L.toks[R.cur] || L.toks[0];
   R.view = clamp(k.y - focusY(R), -R.top, Math.max(-R.top, L.H - (R.pane.h - R.bot)));
+  if (was !== sp && R.legs.length) initLegs(R);
 }
+function visibleWall(R) { return S.focus >= 0 ? S.focus === R.i : Math.abs(R.wall - S.wallX) < 1.02 || R.wall === S.wall; }
 
 function focusY(R) { return (R.pane.h - R.top - R.bot) * 0.42 + R.top; }
 
@@ -343,7 +378,7 @@ function enter(R, st, t, quiet) {
     if (k.k === 'n') {
       if (first) {
         R.figs++;
-        if (!quiet) { HUB.read.figures++; burst(R, k.x + k.w / 2, k.y + k.h / 2, S.pal[R.spec.col], 7, R.s * 1.6); }
+        if (!quiet) { HUB.read.figures++; burst(R, k.x + k.w / 2, k.y + k.h / 2, S.pal[R.spec.col], 7, R.s * 1.6); colonyMark(R, st.i, '', false); }
         weave(R, st.i, t);
       }
       R.fth.push({ i: st.i, t }); if (R.fth.length > 3) R.fth.shift();
@@ -358,10 +393,10 @@ function enter(R, st, t, quiet) {
     a.fill = true;
     if (!st.done) { st.done = true; R.obsN++; if (!quiet) HUB.read.obs++; R.chips.push({ a: st.a, l: st.o.l }); }
     if (quiet) return 0;
-    if (st.o.id) VAULT.got.add(st.o.id);
     R.pops.push({ a: st.a, l: st.o.l, t });
     burst(R, a.x + a.w / 2, a.y + a.h / 2, S.pal.pink, 14, R.s * 2);
-    flyToken(R, a);
+    if (colonyOn() && R.wall === S.wall && !S.still) colonyMark(R, st.a, st.o.id || '', true);   // a bead: the colony carries it in
+    else { if (st.o.id) VAULT.got.add(st.o.id); recAdd(R.sp, 'facts', 1); if (S.tl) S.tl.facts++; flyToken(R, a); }
     if (S.focus === R.i) {
       const m = S.mem[st.o.id], adapted = m && m.was && m.d === S.asofDay;
       say(adapted ? 'Adapted today' : 'Observation ' + R.obsN, st.o.x + (adapted ? ' Before: ' + m.was : ''));
@@ -374,6 +409,9 @@ function enter(R, st, t, quiet) {
 function finishDoc(R, t) {
   if (R.swap || !R.L) return;
   markSeen(R.L.doc); HUB.read.docs++; R.docs++;
+  recAdd(R.sp, 'pages', 1);
+  if (R.fresh && R.readT > 1) recFast(R.sp, R.readT);
+  if (S.tl) S.tl.pages++;
   R.swap = { t0: t, out: true };
 }
 
@@ -396,7 +434,7 @@ function tick(R, t, dt) {
       if (p >= 1) { R.swap = null; R.fade = 1; R.slide = 0; }
     }
   } else if (S.run) {
-    R.dwell -= dt * S.speed;
+    R.dwell -= dt * S.speed; R.readT += dt * S.speed;
     let guard = 0;
     while (R.dwell <= 0 && guard++ < 60) {
       if (R.step >= L.steps.length) { finishDoc(R, t); break; }
@@ -455,22 +493,44 @@ function spider(R, t, dt) {
   const L = R.L, sp = R.spec, s = R.s;
   const k = L.toks[sp.gait === 'hop' ? R.hopTok : R.cur] || L.toks[0];
   const px = k.x + k.w * 0.5, py = k.y + k.h * 0.55;
-  const tx = px - 12 * s, ty = py + 28 * s;
-  if (sp.gait === 'hop') {
+  let tx = px - 12 * s, ty = py + 28 * s;
+  const sq = clamp(Math.sqrt(S.speed), 0.75, 2.8);
+  if (sp.gait === 'stalk') {            // the Hunter: stop, fix on the next figure, rush it (the target only moves every few tenths)
+    if (!R.stalk || t > R.stalk.next) R.stalk = { x: tx, y: ty, next: t + (0.25 + rnd() * 0.45) / sq };
+    tx = R.stalk.x; ty = R.stalk.y;
+  } else if (sp.gait === 'look') {      // the Sentinel: slow, and every few seconds it stops and looks around
+    if (!R.look && t > R.nextLook) { R.look = { t0: t, d: 1.1 / sq, x: R.bx, y: R.by }; R.nextLook = t + (3 + rnd() * 3) / sq; }
+    if (R.look) { if (t - R.look.t0 > R.look.d) { R.look = null; R.lookA = 0; } else { tx = R.look.x; ty = R.look.y; R.lookA = Math.sin((t - R.look.t0) * 7 * sq) * 0.55 * Math.sin(Math.PI * (t - R.look.t0) / R.look.d); } }
+  } else if (sp.gait === 'dash' && !R.hop) {   // the Courier: fast straight runs, no swing, no overshoot
+    const dx = tx - R.bx, dy = ty - R.by, dd = Math.hypot(dx, dy), v = 760 * Math.max(0.6, s) * sq;
+    if (dd > 0.5) {
+      const st = Math.min(dd, v * dt);
+      R.bvx = (dx / dd) * st / Math.max(dt, 0.001); R.bvy = (dy / dd) * st / Math.max(dt, 0.001);
+      R.bx += (dx / dd) * st; R.by += (dy / dd) * st;
+    } else { R.bvx = 0; R.bvy = 0; }
+  }
+  const diveNow = sp.gait === 'dive' && !R.hop && Math.hypot(tx - R.bx, ty - R.by) > 46 * s;
+  if (sp.gait === 'hop' || diveNow || (sp.gait === 'dive' && R.hop)) {
     if (!R.hop) {
       const dd = Math.hypot(tx - R.bx, ty - R.by);
       if (dd > 9 * s) {
-        const d = clamp(0.16 + dd / 1400, 0.18, 0.5) / clamp(Math.sqrt(S.speed), 0.75, 2);
-        R.hop = { x0: R.bx, y0: R.by, x1: tx, y1: ty, t0: t, d, h: Math.min(18 + dd * 0.35, 110) * clamp(s * 2, 0.6, 1.4) };
+        const d = clamp(0.16 + dd / 1400, 0.18, 0.5) / clamp(Math.sqrt(S.speed), 0.75, 2) * (diveNow ? 1.7 : 1);
+        R.hop = { x0: R.bx, y0: R.by, x1: tx, y1: ty, t0: t, d, h: Math.min(18 + dd * 0.35, 110) * clamp(s * 2, 0.6, 1.4), dive: diveNow,
+          top: Math.min(R.by, ty) - 70 * Math.max(0.6, s) };
         R.anchors.push({ x: R.bx, y: R.by, t }); if (R.anchors.length > 5) R.anchors.shift();
       }
     }
     if (R.hop) {
       const u = clamp((t - R.hop.t0) / R.hop.d, 0, 1), e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
-      const nx = R.hop.x0 + (R.hop.x1 - R.hop.x0) * e, ny = R.hop.y0 + (R.hop.y1 - R.hop.y0) * e - Math.sin(Math.PI * u) * R.hop.h;
+      let nx = R.hop.x0 + (R.hop.x1 - R.hop.x0) * e, ny = R.hop.y0 + (R.hop.y1 - R.hop.y0) * e - Math.sin(Math.PI * u) * R.hop.h;
+      if (R.hop.dive) {                 // the Diver: up its thread, across, then a drop straight down onto the figure
+        const H = R.hop;
+        if (u < 0.45) { const k = u / 0.45, kk = k * k * (3 - 2 * k); nx = H.x0 + (H.x1 - H.x0) * kk; ny = H.y0 + (H.top - H.y0) * Math.sin(kk * Math.PI / 2); }
+        else { const k = (u - 0.45) / 0.55, b = k < 0.8 ? (k / 0.8) * (k / 0.8) : 1 - Math.sin((k - 0.8) / 0.2 * Math.PI) * 0.06; nx = H.x1; ny = H.top + (H.y1 - H.top) * b; }
+      }
+      const want = R.hop.dive ? (Math.hypot(nx - R.bx, ny - R.by) > 0.2 ? Math.atan2(ny - R.by, nx - R.bx) : R.ang) : Math.atan2(R.hop.y1 - R.hop.y0, R.hop.x1 - R.hop.x0);
       R.bvx = (nx - R.bx) / Math.max(dt, 0.001); R.bvy = (ny - R.by) / Math.max(dt, 0.001);
       R.bx = nx; R.by = ny;
-      const want = Math.atan2(R.hop.y1 - R.hop.y0, R.hop.x1 - R.hop.x0);
       let da = want - R.ang; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
       R.ang += da * (1 - Math.exp(-dt * 10));
       for (const l of R.legs) { const r = rest(R, l, 0.55); l.fx = r[0]; l.fy = r[1]; l.sw = null; }
@@ -481,7 +541,7 @@ function spider(R, t, dt) {
       }
       return;
     }
-  } else {
+  } else if (sp.gait !== 'dash') {
     const kk = sp.kk * (0.6 + 0.4 * Math.min(S.speed, 4)), dd = 2 * Math.sqrt(kk);
     const far = Math.hypot(tx - R.bx, ty - R.by);
     if (far > R.pane.h * 0.7 && !R.swing) R.swing = { x: R.bx, y: R.by, t };
@@ -549,16 +609,21 @@ function render(t) {
   g.setTransform(S.dpr, 0, 0, S.dpr, 0, 0);
   g.globalAlpha = 1;
   g.fillStyle = p.bg; g.fillRect(0, 0, S.W, S.H);
-  if (S.focus >= 0) renderReader(g, S.R[S.focus], t);
-  else for (const R of S.R) renderReader(g, R, t);
+  if (S.focus >= 0) renderReader(g, S.R[S.focus], t, 0);
+  else {
+    for (const R of S.R) { const ox = (R.wall - S.wallX) * S.W; if (Math.abs(ox) < S.W - 1) renderReader(g, R, t, ox); }
+    drawColony(g, t);
+  }
+  drawCatch(g, t);
   drawFly(g, t);
 }
 
-function renderReader(g, R, t) {
+function renderReader(g, R, t, ox) {
   const p = S.pal, L = R.L, P = R.pane, col = p[R.spec.col];
   if (!L) return;
+  if (!L.bmp) paint(L, R);                               // painted when it first comes into view
   g.save();
-  g.translate(P.x, P.y);
+  g.translate(P.x + (ox || 0), P.y);
   if (R.framed) {
     g.fillStyle = p.card; rr(g, 0, 0, P.w, P.h, 10); g.fill();
     g.strokeStyle = p.rule; g.lineWidth = 1; g.stroke();
@@ -772,6 +837,10 @@ function threads(g, R, t) {
     g.beginPath(); g.moveTo(tailX, tailY); g.lineTo(R.docX - 6, h.y + h.h * 0.5); g.stroke();
     g.fillStyle = col; g.beginPath(); g.arc(R.docX - 6, h.y + h.h * 0.5, 2, 0, 7); g.fill();
   }
+  if (R.hop && R.hop.dive) {            // the Diver's thread: from above the page straight down to its back
+    g.strokeStyle = p.silk; g.globalAlpha = R.fade * 0.8;
+    g.beginPath(); g.moveTo(R.bx, Math.min(R.hop.top, R.by) - 160); g.lineTo(R.bx, R.by); g.stroke();
+  }
   if (R.spec.gait === 'hop' && R.anchors.length) {   // the Jumper's short dragline: silk from each landing to the next
     g.strokeStyle = p.silk;
     let prev = null;
@@ -824,7 +893,7 @@ function drawParts(g, R, t) {
 
 function drawSpider(g, R, t) {
   const p = S.pal, s = R.s, sp = R.spec, lp = sp.lp, l1 = 47 * s * lp, l2 = 58 * s * lp, col = p[sp.col];
-  const lw = (R.sp === 'weaver' ? 2.1 : R.sp === 'runner' ? 1.3 : 1.6) * Math.max(0.7, s);
+  const lw = (R.sp === 'weaver' || R.sp === 'sentinel' ? 2 : R.sp === 'runner' || R.sp === 'courier' ? 1.3 : 1.6) * Math.max(0.7, s);
   const air = R.hop ? Math.sin(Math.PI * clamp((t - R.hop.t0) / R.hop.d, 0, 1)) * R.hop.h : 0;
   g.lineCap = 'round'; g.lineJoin = 'round';
   const legs = R.legs.map((l) => { const h = hip(R, l), f = legFoot(R, l, t), [kn, ft] = knee(R, h, f, l1, l2); return [h, kn, ft, f[2]]; });
@@ -848,9 +917,45 @@ function drawSpider(g, R, t) {
   }
   g.fill();
   g.save();
-  g.translate(R.bx, R.by); g.rotate(R.ang);
+  g.translate(R.bx, R.by); g.rotate(R.ang + (R.lookA || 0));
   g.lineWidth = 1.7 * Math.max(0.7, s); g.strokeStyle = col; g.fillStyle = p.body;
-  if (R.sp === 'scout') {
+  if (R.sp === 'hunter') {                // a wolf spider: long and low, a row of eyes, crouches when it stops
+    const v = Math.hypot(R.bvx, R.bvy), cr = v < 30 ? 0.88 : 1;
+    g.beginPath(); g.ellipse(-14 * s, 0, 15 * s, 8 * s * cr, 0, 0, 7); g.fill(); g.stroke();
+    g.globalAlpha = R.fade * 0.6; g.beginPath(); g.moveTo(-26 * s, 0); g.lineTo(-4 * s, 0); g.moveTo(-22 * s, -3.5 * s); g.lineTo(-8 * s, -3.5 * s); g.moveTo(-22 * s, 3.5 * s); g.lineTo(-8 * s, 3.5 * s); g.stroke(); g.globalAlpha = R.fade;
+    g.beginPath(); g.ellipse(7 * s, 0, 9 * s, 7 * s * cr, 0, 0, 7); g.fill(); g.stroke();
+    g.fillStyle = col; g.beginPath();
+    for (const [ex, ey, er] of [[13, -3.4, 1.6], [13, 3.4, 1.6], [10.5, -5.4, 1], [10.5, 5.4, 1], [14.6, -1.1, 0.9], [14.6, 1.1, 0.9]]) { g.moveTo((ex + er) * s, ey * s); g.arc(ex * s, ey * s, er * s, 0, 7); }
+    g.fill();
+  } else if (R.sp === 'diver') {          // a diving-bell spider: a silver air bubble round its abdomen
+    g.beginPath(); g.ellipse(-13 * s, 0, 13 * s, 10 * s, 0, 0, 7); g.fill(); g.stroke();
+    g.globalAlpha = R.fade * 0.55; g.strokeStyle = p.silk; g.beginPath(); g.ellipse(-13 * s, 0, 16.5 * s, 13.5 * s, 0, 0, 7); g.stroke();
+    g.fillStyle = p.silk; g.beginPath(); g.arc(-18 * s, -6 * s, 2 * s, 0, 7); g.arc(-9 * s, -8 * s, 1.2 * s, 0, 7); g.fill();
+    g.globalAlpha = R.fade; g.strokeStyle = col; g.fillStyle = p.body;
+    g.beginPath(); g.arc(7 * s, 0, 7 * s, 0, 7); g.fill(); g.stroke();
+    g.fillStyle = col; g.beginPath(); g.arc(11 * s, -2.4 * s, 1.5 * s, 0, 7); g.arc(11 * s, 2.4 * s, 1.5 * s, 0, 7); g.fill();
+  } else if (R.sp === 'sentinel') {       // tall and still: a big head with two lens eyes that sweep when it looks around
+    g.beginPath(); g.ellipse(-15 * s, 0, 14 * s, 11 * s, 0, 0, 7); g.fill(); g.stroke();
+    g.globalAlpha = R.fade * 0.6; g.beginPath(); g.arc(-15 * s, 0, 6 * s, 0, 7); g.stroke(); g.globalAlpha = R.fade;
+    g.beginPath(); g.ellipse(7 * s, 0, 10 * s, 10 * s, 0, 0, 7); g.fill(); g.stroke();
+    const sw = (R.lookA || 0) * 4 * s;
+    g.fillStyle = col; g.beginPath(); g.arc(12 * s, -4 * s + sw * 0.4, 3.2 * s, 0, 7); g.arc(12 * s, 4 * s + sw * 0.4, 3.2 * s, 0, 7); g.fill();
+    g.fillStyle = p.body; g.beginPath(); g.arc(13.4 * s, -4 * s + sw * 0.6, 1.4 * s, 0, 7); g.arc(13.4 * s, 4 * s + sw * 0.6, 1.4 * s, 0, 7); g.fill();
+    if (R.look) { g.globalAlpha = R.fade * 0.35; g.fillStyle = col; g.beginPath(); g.moveTo(15 * s, 0); g.arc(15 * s, 0, 46 * s, -0.35, 0.35); g.closePath(); g.fill(); g.globalAlpha = R.fade; }
+  } else if (R.sp === 'courier') {        // slim and quick, a small parcel of silk on its back
+    const v = Math.hypot(R.bvx, R.bvy);
+    if (v > 80 && !S.still) {
+      g.globalAlpha = R.fade * clamp(v / 600, 0, 0.55);
+      for (const yy of [-3, 3]) { g.beginPath(); g.moveTo(-28 * s, yy * s); g.lineTo(-(28 + clamp(v / 20, 6, 36)) * s, yy * s); g.stroke(); }
+      g.globalAlpha = R.fade;
+    }
+    g.beginPath(); g.ellipse(-12 * s, 0, 14 * s, 6 * s, 0, 0, 7); g.fill(); g.stroke();
+    g.fillStyle = col; g.globalAlpha = R.fade * 0.85; rr(g, -17 * s, -4 * s, 9 * s, 8 * s, 1.5 * s); g.fill(); g.globalAlpha = R.fade;
+    g.strokeStyle = p.body; g.lineWidth = 1 * Math.max(0.7, s); g.beginPath(); g.moveTo(-12.5 * s, -4 * s); g.lineTo(-12.5 * s, 4 * s); g.stroke();
+    g.strokeStyle = col; g.lineWidth = 1.7 * Math.max(0.7, s); g.fillStyle = p.body;
+    g.beginPath(); g.ellipse(7 * s, 0, 7 * s, 5 * s, 0, 0, 7); g.fill(); g.stroke();
+    g.fillStyle = col; g.beginPath(); g.arc(11 * s, -2 * s, 1.3 * s, 0, 7); g.arc(11 * s, 2 * s, 1.3 * s, 0, 7); g.fill();
+  } else if (R.sp === 'scout') {
     rr(g, -26 * s, -6 * s, 30 * s, 12 * s, 4 * s); g.fill(); g.stroke();
     g.globalAlpha = R.fade * 0.6; g.beginPath(); g.moveTo(-22 * s, 0); g.lineTo(0, 0); g.stroke(); g.globalAlpha = R.fade;
     g.beginPath(); g.arc(10 * s, 0, 6 * s, 0, 7); g.fill(); g.stroke();
@@ -914,6 +1019,479 @@ function drawFly(g, t) {
   g.globalAlpha = 1;
 }
 
+/* ---------------------------------------------------------------- THE COLONY (owner 12-19 wave, the ideas page: colony, silk, queen,
+ * big catch). The gutters between the pages are a graph of silk paths (crossings + midpoints, rebuilt for each layout: phone strips,
+ * tablet 2x2, PC 4 columns / 4x2). 12-20 small spiders roam them. A fact a big spider marks becomes a glowing bead on the nearest gutter;
+ * a free small spider fetches it and carries it along the gutters to the vault entry (bottom-left): the vault button pulses, the live
+ * count grows. They scatter from a finger or the mouse. Cross-page silk: facts on two pages that relate get a curved strand with a short
+ * pill (the same company, the same measure, else the two species' subjects), ~9 s, plucked by a touch. The queen sits at the centre
+ * crossing: glow rings, short dispatch threads to the big spiders, a pill with the next release / crawl. */
+const COL = { key: '', nodes: [], adj: [], edges: [], babies: [], beads: [], strands: [], marks: [], disp: [], pulse: 0, entry: 0, queen: 0,
+  nextDisp: 0, qText: "next: tonight's crawl", qCol: '', lastStrand: 0, sched: [], news: [] };
+const METRIC = { rev: 'revenue', om: 'margins', gm: 'margins', eps: 'EPS', net: 'cash', buy: 'buybacks' };
+const angTo = (a, b, k) => { const d = ((b - a + Math.PI * 3) % (Math.PI * 2)) - Math.PI; return a + d * k; };
+function colonyOn() { return S.focus < 0 && !!S.grid; }
+function colonyBuild() {
+  const G = S.grid;
+  if (!G) return;
+  const key = [S.W, S.H, G.cols, G.rows, G.x0, G.y0, G.w, G.h].join(',');
+  if (key === COL.key) return;
+  COL.key = key;
+  const xs = [G.x0 - S.side / 2], ys = [G.y0 - Math.min(6, S.side / 2)];
+  for (let c = 1; c < G.cols; c++) xs.push(G.x0 + c * (G.w + G.gap) - G.gap / 2);
+  xs.push(G.x0 + G.cols * (G.w + G.gap) - G.gap + S.side / 2);
+  for (let r = 1; r < G.rows; r++) ys.push(G.y0 + r * (G.h + G.gap) - G.gap / 2);
+  ys.push(G.y0 + G.rows * (G.h + G.gap) - G.gap + Math.min(6, S.side / 2));
+  const nodes = [], adj = [], edges = [], idx = new Map();
+  const node = (x, y) => { const k = Math.round(x) + ',' + Math.round(y); if (!idx.has(k)) { idx.set(k, nodes.length); nodes.push({ x, y }); adj.push([]); } return idx.get(k); };
+  const link = (a, b) => { if (a === b || adj[a].includes(b)) return; adj[a].push(b); adj[b].push(a); edges.push([a, b]); };
+  const line = (pts) => { let prev = -1; for (const [x, y] of pts) { const n = node(x, y); if (prev >= 0) link(prev, n); prev = n; } };
+  const withMid = (arr) => { const o = []; arr.forEach((v, i) => { if (i) o.push((arr[i - 1] + v) / 2); o.push(v); }); return o; };
+  for (const y of ys) line(withMid(xs).map((x) => [x, y]));
+  for (const x of xs) line(withMid(ys).map((y) => [x, y]));
+  COL.nodes = nodes; COL.adj = adj; COL.edges = edges; COL.xs = xs; COL.ys = ys;
+  const near = (x, y) => { let b = 0, bd = 1e12; nodes.forEach((p, i) => { const d = (p.x - x) ** 2 + (p.y - y) ** 2; if (d < bd) { bd = d; b = i; } }); return b; };
+  COL.entry = near(xs[0], ys[ys.length - 1]);
+  COL.queen = near(S.W / 2, (ys[0] + ys[ys.length - 1]) / 2);
+  const want = S.still ? 14 : D.documentElement.getAttribute('data-oly-tier') === 'lite' ? 10 : S.W >= 1100 ? 18 : S.W >= 640 ? 16 : 12;
+  while (COL.babies.length < want) {
+    const a = (rnd() * nodes.length) | 0;
+    COL.babies.push({ x: nodes[a].x, y: nodes[a].y, at: a, prev: -1, route: [], spd: 20 + rnd() * 16, ang: rnd() * 6.28, ph: rnd() * 9, carry: null, job: null, flee: 0 });
+  }
+  COL.babies.length = want;
+  for (const k of COL.babies) { k.at = near(k.x, k.y); k.x = nodes[k.at].x; k.y = nodes[k.at].y; k.route = []; k.carry = null; k.job = null; }
+  COL.beads = [];
+}
+function bfs(a, b) {
+  if (a === b) return [a];
+  const prev = new Map([[a, -1]]), q = [a];
+  while (q.length) {
+    const u = q.shift();
+    for (const v of COL.adj[u]) if (!prev.has(v)) { prev.set(v, u); if (v === b) { const path = [v]; let x = u; while (x !== -1) { path.unshift(x); x = prev.get(x); } return path; } q.push(v); }
+  }
+  return [a];
+}
+const nodeAt = (id) => ({ x: COL.nodes[id].x, y: COL.nodes[id].y, n: id });
+/* a token's place on the screen (clamped into its pane when it has scrolled out) */
+function tokScreen(R, i) {
+  const k = R.L && R.L.toks[i], P = R.pane, ox = (R.wall - S.wallX) * S.W;
+  if (!k) return { x: P.x + P.w / 2 + ox, y: P.y + P.h / 2, out: true };
+  const x = P.x + ox + k.x + k.w / 2, y = P.y + k.y + k.h / 2 - R.view;
+  const cy = clamp(y, P.y + R.titleH + 4, P.y + P.h - 4);
+  return { x, y: cy, out: cy !== y };
+}
+function colonyMark(R, i, oid, fact) {
+  if (!colonyOn() || R.wall !== S.wall || S.still || !COL.nodes.length) return;
+  const t = nowS(), p = tokScreen(R, i);
+  if (fact || (rnd() < 0.18 && COL.beads.length < 8)) {          // a bead on the nearest gutter
+    let best = null, bd = 1e12;
+    for (const [a, b] of COL.edges) {
+      const A = COL.nodes[a], B = COL.nodes[b], dx = B.x - A.x, dy = B.y - A.y, L2 = dx * dx + dy * dy || 1;
+      const u = clamp(((p.x - A.x) * dx + (p.y - A.y) * dy) / L2, 0, 1), x = A.x + dx * u, y = A.y + dy * u, d = (x - p.x) ** 2 + (y - p.y) ** 2;
+      if (d < bd) { bd = d; best = { x, y, n1: a, n2: b }; }
+    }
+    if (best) {
+      const b = Object.assign(best, { col: S.pal[R.spec.col], sp: R.sp, t, state: 'wait', sx: p.x, sy: p.y, oid: oid || '', fact: !!fact });
+      COL.beads.push(b);
+      if (COL.beads.length > 16) COL.beads.splice(COL.beads.findIndex((x) => x.state === 'wait'), 1);
+      const k = freeBaby(b.x, b.y); if (k) assign(k, b);
+    }
+  }
+  if (t - COL.lastStrand > (fact ? 0.8 : 2.4) && COL.strands.length < (S.W < 640 ? 2 : 3)) {   // silk to a recent fact on another page
+    const o = [...COL.marks].reverse().find((m) => m.R !== R && m.R.wall === S.wall && t - m.t < 7 && m.R.doc && R.doc && m.R.doc.id !== R.doc.id &&
+      !COL.strands.some((s) => (s.ra === R && s.rb === m.R) || (s.ra === m.R && s.rb === R)));
+    if (o) { COL.lastStrand = t; COL.strands.push({ ra: o.R, ia: o.i, da: o.R.doc.id, rb: R, ib: i, db: R.doc.id, t0: t, pl: -9, lab: relLabel(o, { R, oid }) }); }
+  }
+  COL.marks.push({ R, i, oid: oid || '', t });
+  if (COL.marks.length > 24) COL.marks.shift();
+}
+function ticker(d) { const m = /^([A-Z]{1,5})\b/.exec((d && d.short) || ''); return d && (d.kind === 'business' || /^sec-|^er-/.test(d.id || '')) && m ? m[1] : ''; }
+function relLabel(a, b) {
+  const ta = ticker(a.R.doc), tb = ticker(b.R.doc);
+  if (ta && ta === tb) return `${ta} \u2194 ${ta}`;                                     // the same company on two pages (filing + release)
+  const ma = /-([a-z]+)$/.exec(a.oid || ''), mb = /-([a-z]+)$/.exec(b.oid || '');
+  const me = ma && mb && METRIC[ma[1]] && METRIC[ma[1]] === METRIC[mb[1]] ? METRIC[ma[1]] : '';
+  if (ta && tb) return me ? `${ta} \u2194 ${tb} ${me}` : `${ta} \u2194 ${tb}`;          // two companies, the same measure
+  const ga = a.R.spec.grp, gb = b.R.spec.grp;
+  return ga === gb ? `${docLabel(a.R.doc)} \u2194 ${docLabel(b.R.doc)}` : `${ga} \u2194 ${gb}`;
+}
+function freeBaby(x, y) { let best = null, bd = 1e12; for (const k of COL.babies) if (!k.job) { const d = (k.x - x) ** 2 + (k.y - y) ** 2; if (d < bd) { bd = d; best = k; } } return best; }
+function assign(k, b) {
+  k.job = b; b.state = 'claimed';
+  const cur = k.route.length && k.route[0].n >= 0 ? k.route[0] : null, start = cur ? cur.n : k.at;
+  const e1 = COL.nodes[b.n1], e2 = COL.nodes[b.n2];
+  const via = Math.hypot(e1.x - k.x, e1.y - k.y) <= Math.hypot(e2.x - k.x, e2.y - k.y) ? b.n1 : b.n2;
+  const path = bfs(start, via).map(nodeAt);
+  k.route = (cur ? [cur] : []).concat(path.slice(cur ? 1 : 0)).concat([{ x: b.x, y: b.y, n: -1, pick: b }]);
+}
+function arrive(k, tg) {
+  if (tg.pick) {
+    const b = tg.pick; b.state = 'carried'; k.carry = b;
+    const e = bfs(b.n1, COL.entry).length <= bfs(b.n2, COL.entry).length ? b.n1 : b.n2;
+    k.route = bfs(e, COL.entry).map(nodeAt); k.route[k.route.length - 1].drop = true;
+  } else if (tg.drop && k.carry) {
+    const b = k.carry;
+    COL.beads = COL.beads.filter((x) => x !== b); k.carry = null; k.job = null;
+    filed(b.sp, b.oid);
+  }
+}
+/* a fact reaches the vault: +1 with a pulse (the vault keeps its count of facts; the live chip counts what was filed this visit) */
+function filed(sp, oid) {
+  COL.pulse = 1; S.filed++;
+  if (oid) VAULT.got.add(oid);
+  recAdd(sp, 'facts', 1);
+  if (S.tl) S.tl.facts++;
+  const vb = $('crVaultB');
+  if (vb && !vb.hidden) { vb.classList.remove('is-bump'); void vb.offsetWidth; vb.classList.add('is-bump'); }
+  vaultCount();
+}
+function stepColony(t, dt) {
+  colonyBuild();
+  if (!COL.nodes.length) return;
+  const P = S.ptr, sp = (REDUCE ? 0.7 : 1) * clamp(Math.sqrt(S.speed), 0.7, 2.8);
+  for (const b of COL.beads) if (b.state === 'wait') { const k = freeBaby(b.x, b.y); if (k) assign(k, b); }
+  COL.beads = COL.beads.filter((b) => b.state !== 'wait' || t - b.t < 16);
+  for (const k of COL.babies) {
+    if (!k.route.length) {
+      const nb = COL.adj[k.at]; let pick = nb[(rnd() * nb.length) | 0];
+      if (nb.length > 1 && pick === k.prev && rnd() < 0.75) pick = nb[(nb.indexOf(pick) + 1) % nb.length];
+      k.route = [nodeAt(pick)];
+    }
+    if (P && k.flee <= 0 && Math.hypot(P.x - k.x, P.y - k.y) < 54) {           // scatter from the finger / the mouse
+      const tg = k.route[0], back = nodeAt(k.at);
+      if (!k.job && tg.n >= 0 && tg.n !== k.at && Math.hypot(P.x - tg.x, P.y - tg.y) < Math.hypot(P.x - back.x, P.y - back.y)) k.route = [back];
+      k.flee = 0.9;
+    }
+    k.flee -= dt;
+    const tg = k.route[0], v = (k.job ? 160 * clamp(S.H / 874, 1, 1.4) : k.spd) * (k.flee > 0 ? 2.8 : 1) * sp;
+    const dx = tg.x - k.x, dy = tg.y - k.y, d = Math.hypot(dx, dy), st = v * dt;
+    if (d > 0.5) k.ang = angTo(k.ang, Math.atan2(dy, dx), Math.min(1, dt * 12));
+    if (d <= st) { k.x = tg.x; k.y = tg.y; k.route.shift(); if (tg.n >= 0 && tg.n !== k.at) { k.prev = k.at; k.at = tg.n; } arrive(k, tg); }
+    else { k.x += (dx / d) * st; k.y += (dy / d) * st; }
+    k.ph += dt * v * 0.45;
+  }
+  COL.pulse = Math.max(0, COL.pulse - dt * 1.6);
+  COL.strands = COL.strands.filter((s) => t - s.t0 < 9 && s.ra.doc && s.rb.doc && s.ra.doc.id === s.da && s.rb.doc.id === s.db && s.ra.wall === S.wall);
+  if (t >= COL.nextDisp) {
+    COL.nextDisp = t + (2.4 + rnd() * 1.6) / clamp(Math.sqrt(S.speed), 1, 2.8);
+    const on = S.R.filter((R) => R.wall === S.wall);
+    if (on.length) COL.disp.push({ R: on[(rnd() * on.length) | 0], t0: t });
+  }
+  COL.disp = COL.disp.filter((d) => t - d.t0 < 1.3);
+}
+/* ---- drawing the colony (over the pages, under the HUD) */
+function mini(g, x, y, s, col, body, ph, ang, glow) {      // a small spider facing +x
+  g.save(); g.translate(x, y); g.rotate(ang || 0);
+  if (glow) { g.globalAlpha = 0.25 * glow; g.fillStyle = col; g.beginPath(); g.arc(0, 0, s * 2, 0, 7); g.fill(); g.globalAlpha = 1; }
+  g.strokeStyle = col; g.lineWidth = Math.max(0.7, s * 0.13); g.lineCap = 'round'; g.lineJoin = 'round';
+  g.beginPath();
+  for (let sd = -1; sd <= 1; sd += 2) for (let i = 0; i < 4; i++) {
+    const q = ph + (((i + (sd > 0 ? 1 : 0)) % 2) ? Math.PI : 0), sw = Math.sin(q) * 0.22 * s, lift = Math.max(0, Math.cos(q)) * 0.16 * s;
+    const ax = (0.18 - i * 0.13) * s, ay = sd * 0.2 * s, kx = ax + (0.42 - i * 0.3) * s + sw * 0.5, ky = sd * (0.72 * s + lift);
+    g.moveTo(ax, ay); g.lineTo(kx, ky); g.lineTo(ax + (0.78 - i * 0.55) * s + sw, sd * 1.18 * s);
+  }
+  g.stroke();
+  g.fillStyle = body;
+  g.beginPath(); g.ellipse(-0.55 * s, 0, 0.6 * s, 0.46 * s, 0, 0, 7); g.fill(); g.stroke();
+  g.beginPath(); g.arc(0.14 * s, 0, 0.3 * s, 0, 7); g.fill(); g.stroke();
+  g.restore();
+}
+function pillAt(g, x, y, text, col, fs, center) {
+  const p = S.pal;
+  g.font = `600 ${fs}px ${SANS}`;
+  const tw = g.measureText(text).width + 14, hh = fs + 8, px = center ? x - tw / 2 : x;
+  rr(g, px, y - hh / 2, tw, hh, hh / 2); g.fillStyle = p.card; g.fill(); g.lineWidth = 1; g.strokeStyle = col; g.stroke();
+  g.fillStyle = p.head; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(text, px + 7, y + 0.5); g.textBaseline = 'alphabetic';
+  return tw;
+}
+function drawColony(g, t) {
+  if (!COL.nodes.length) return;
+  const p = S.pal, fs = clamp(S.W / 402, 1, 1.15) * 10.5, k = clamp(S.W / 402, 0.85, 1.4);
+  g.save();
+  g.strokeStyle = p.mark; g.globalAlpha = 0.28; g.lineWidth = 1; g.setLineDash([2, 5]); g.beginPath();   // the silk paths
+  for (const [a, b] of COL.edges) { g.moveTo(COL.nodes[a].x, COL.nodes[a].y); g.lineTo(COL.nodes[b].x, COL.nodes[b].y); }
+  g.stroke(); g.setLineDash([]); g.globalAlpha = 1;
+  drawStrands(g, t, fs);
+  drawQueen(g, t, fs, k);
+  const E = COL.nodes[COL.entry], r = 7 * k * (1 + COL.pulse * 0.3);        // the vault entry
+  g.save(); g.translate(E.x, E.y);
+  if (COL.pulse > 0) { g.globalAlpha = COL.pulse * 0.8; g.strokeStyle = p.violet; g.lineWidth = 1.2; hexPath(g, r + (1 - COL.pulse) * 18); g.stroke(); }
+  g.globalAlpha = 1; hexPath(g, r); g.fillStyle = p.card; g.fill(); g.strokeStyle = p.violet; g.lineWidth = 1.3; g.stroke();
+  g.globalAlpha = 0.35 + COL.pulse * 0.6; g.fillStyle = p.violet; hexPath(g, r * 0.5); g.fill();
+  g.restore();
+  for (const b of COL.beads) if (b.state !== 'carried') {                    // beads waiting on the gutters
+    g.globalAlpha = 0.4; g.strokeStyle = b.col; g.setLineDash([1.5, 3]); g.lineWidth = 1;
+    if (t - b.t < 1.2) { g.beginPath(); g.moveTo(b.sx, b.sy); g.lineTo(b.x, b.y); g.stroke(); }
+    g.setLineDash([]);
+    g.globalAlpha = 0.3; g.fillStyle = b.col; g.beginPath(); g.arc(b.x, b.y, 6 * k, 0, 7); g.fill();
+    g.globalAlpha = 0.75 + 0.25 * Math.sin(t * 6 + b.x); g.beginPath(); g.arc(b.x, b.y, 2.6 * k, 0, 7); g.fill();
+  }
+  g.globalAlpha = 1;
+  const s = 3.6 * k;
+  for (const b of COL.babies) {
+    mini(g, b.x, b.y, s, p.head, p.card, b.ph, b.ang, 0);
+    if (b.carry) {
+      const bx = b.x - Math.cos(b.ang) * s * 1.7, by = b.y - Math.sin(b.ang) * s * 1.7;
+      g.globalAlpha = 0.35; g.fillStyle = b.carry.col; g.beginPath(); g.arc(bx, by, 6.5 * k, 0, 7); g.fill();
+      g.globalAlpha = 1; g.beginPath(); g.arc(bx, by, 2.6 * k, 0, 7); g.fill();
+    }
+  }
+  g.restore();
+}
+function hexPath(g, r) { g.beginPath(); for (let i = 0; i < 6; i++) { const a = -Math.PI / 2 + (i * Math.PI) / 3; g[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); } g.closePath(); }
+function drawStrands(g, t, fs) {
+  const Q = COL.nodes[COL.queen], cx = Q.x, cy = Q.y;
+  for (const s of COL.strands) {
+    const age = t - s.t0, a = Math.min(1, age / 0.5) * Math.min(1, (9 - age) / 2) * Math.min(s.ra.fade, s.rb.fade);
+    if (a <= 0.01) continue;
+    const A = tokScreen(s.ra, s.ia), B = tokScreen(s.rb, s.ib), mx = (A.x + B.x) / 2, my = (A.y + B.y) / 2;
+    if (S.ptr && Math.hypot(S.ptr.x - mx, S.ptr.y - my) < 34 && t - s.pl > 0.7) s.pl = t;      // a touch plucks it
+    const vib = Math.sin((t - s.pl) * 26) * (REDUCE ? 3 : 8) * Math.exp(-(t - s.pl) * 3.2);
+    const qx = mx + (cx - mx) * 0.22 + vib, qy = my + (cy - my) * 0.22 + 12 + vib * 0.5, grow = Math.min(1, age / 0.5);
+    const ca = S.pal[s.ra.spec.col], cb = S.pal[s.rb.spec.col], gr = g.createLinearGradient(A.x, A.y, B.x, B.y);
+    gr.addColorStop(0, ca); gr.addColorStop(1, cb);
+    const curve = () => {
+      const q1x = A.x + (qx - A.x) * grow, q1y = A.y + (qy - A.y) * grow, m1x = qx + (B.x - qx) * grow, m1y = qy + (B.y - qy) * grow;
+      g.beginPath(); g.moveTo(A.x, A.y); g.quadraticCurveTo(q1x, q1y, q1x + (m1x - q1x) * grow, q1y + (m1y - q1y) * grow); g.stroke();
+    };
+    g.strokeStyle = gr; g.lineCap = 'round';
+    g.globalAlpha = a * 0.22; g.lineWidth = 5; curve();
+    g.globalAlpha = a; g.lineWidth = 1.2; curve();
+    g.fillStyle = ca; g.beginPath(); g.arc(A.x, A.y, 2.4, 0, 7); g.fill();
+    if (grow >= 1) {
+      g.fillStyle = cb; g.beginPath(); g.arc(B.x, B.y, 2.4, 0, 7); g.fill();
+      pillAt(g, 0.25 * A.x + 0.5 * qx + 0.25 * B.x, 0.25 * A.y + 0.5 * qy + 0.25 * B.y, s.lab, gr, fs, true);
+    }
+  }
+  g.globalAlpha = 1;
+}
+function drawQueen(g, t, fs, k) {
+  const p = S.pal, Q = COL.nodes[COL.queen], x = Q.x, y = Q.y, s = 8 * k;
+  for (const d of COL.disp) {                                    // dispatch threads to the big spiders
+    const R = d.R, age = t - d.t0, u = Math.min(1, age / 0.35), a = age < 0.35 ? 1 : Math.max(0, 1 - (age - 0.35) / 0.9);
+    const ox = (R.wall - S.wallX) * S.W, tx = R.pane.x + ox + R.bx, ty = clamp(R.pane.y + R.by - R.view, R.pane.y, R.pane.y + R.pane.h);
+    const col = p[R.spec.col];
+    g.globalAlpha = 0.8 * a; g.strokeStyle = col; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(x, y); g.lineTo(x + (tx - x) * u, y + (ty - y) * u); g.stroke();
+    if (u >= 1) { g.globalAlpha = a; g.beginPath(); g.arc(tx, ty, 3 + (1 - a) * 10, 0, 7); g.stroke(); }
+  }
+  g.save(); g.translate(x, y);
+  g.globalAlpha = 0.22; g.fillStyle = p.violet; g.beginPath(); g.arc(0, 0, s * 3.2, 0, 7); g.fill();
+  for (let i = 0; i < 2; i++) {                                    // the glow rings
+    const r = s * (2.1 + i * 0.85), rot = t * (i ? -0.7 : 0.5);
+    g.globalAlpha = 0.75 - i * 0.25; g.strokeStyle = i ? p.violet : p.head; g.lineWidth = 1.1;
+    for (let j = 0; j < 3; j++) { g.beginPath(); g.arc(0, 0, r, rot + (j * Math.PI * 2) / 3, rot + (j * Math.PI * 2) / 3 + 1.25); g.stroke(); }
+  }
+  g.restore(); g.globalAlpha = 1;
+  mini(g, x, y, s, p.head, p.card, t * 1.2, -Math.PI / 2 + Math.sin(t * 0.6) * 0.2, 0.7);
+  const cyc = (t % 12) / 12;                                       // the next release / crawl: shown 7 s of every 12 (it sits over the pages)
+  if (cyc < 0.6 || S.still) {
+    const al = S.still ? 1 : Math.min(1, cyc / 0.05, (0.6 - cyc) / 0.05);
+    g.globalAlpha = al;
+    g.font = `600 ${fs}px ${SANS}`;
+    const tw = g.measureText(COL.qText).width + 14, right = x + s * 3.4 + tw < S.W - 6, left = x - s * 3.4 - tw > 6;
+    if (right || left) pillAt(g, right ? x + s * 3.4 : x - s * 3.4 - tw, y, COL.qText, COL.qCol || p.violet, fs, false);
+    else pillAt(g, clamp(x - tw / 2, 6, S.W - tw - 6), y + s * 3.6 + fs * 0.6, COL.qText, COL.qCol || p.violet, fs, false);   // a phone: under the queen
+    g.globalAlpha = 1;
+  }
+}
+/* the queen's pill: crawler.json `schedule` [{t, what, spider}] (next one ahead), else the next high-impact event of the week, else tonight */
+function etWhen(ms) {
+  try {
+    const f = (d, o) => new Intl.DateTimeFormat('en-US', Object.assign({ timeZone: 'America/New_York' }, o)).format(d);
+    const ymd = { year: 'numeric', month: '2-digit', day: '2-digit' }, d = new Date(ms), same = f(d, ymd) === f(new Date(), ymd);
+    return (same ? '' : f(d, { weekday: 'short' }) + ' ') + f(d, { hour: 'numeric', minute: '2-digit' }).replace(':00', '').replace(/\s+/g, '').replace(/(AM|PM)$/, (m) => m.toLowerCase()) + ' ET';
+  } catch (e) { return ''; }
+}
+function queenText() {
+  const now = Date.now(), cut = (s, n) => (s.length > n ? s.slice(0, n - 1).trim() + '\u2026' : s);
+  const up = COL.sched.map((x) => ({ x, ms: Date.parse(x.t) })).filter((o) => o.ms > now).sort((a, b) => a.ms - b.ms)[0];
+  if (up) { COL.qCol = SPECIES[up.x.spider] ? S.pal[SPECIES[up.x.spider].col] : ''; COL.qText = `next: ${etWhen(up.ms)} ${cut(String(up.x.what || 'crawl'), 26)}`.replace(/\s+/g, ' '); return; }
+  const ev = COL.news.filter((e) => e && /high/i.test(e.impact || '') && e.date).map((e) => ({ e, ms: Date.parse(`${e.date}T${e.time || '00:00'}:00-05:00`) }))
+    .filter((o) => o.ms > now).sort((a, b) => a.ms - b.ms)[0];
+  COL.qCol = '';
+  if (ev) { COL.qText = `next: ${etWhen(ev.ms)} ${cut(String(ev.e.title || ''), 26)}`.replace(/\s+/g, ' '); return; }
+  COL.qText = "next: tonight's crawl";
+}
+
+/* ---------------------------------------------------------------- the big catch: a doc with a `catches` entry comes on screen -> the
+ * page dims around it, a silk burst, the catch pill flies to the vault. Once per doc per visit. */
+function catchCheck(t) {
+  if (S.catchFx || !S.catches.length || S.still) return;
+  for (const R of S.R) {
+    if (!R.doc || (S.focus >= 0 ? S.focus !== R.i : R.wall !== S.wall) || S.caught.has(R.doc.id) || t - R.docT < 2.5 || R.swap) continue;
+    const c = S.catches.find((x) => x && x.doc === R.doc.id);
+    if (!c) continue;
+    S.caught.add(R.doc.id);
+    S.catchFx = { R, c, t0: t };
+    HUB.catches = (HUB.catches || 0) + 1;
+    return;
+  }
+}
+function drawCatch(g, t) {
+  const F = S.catchFx;
+  if (!F) return;
+  const age = t - F.t0, R = F.R, p = S.pal, col = p[R.spec.col];
+  if (age > 4 || !R.doc) { S.catchFx = null; filed(R.sp, ''); return; }
+  const ox = S.focus >= 0 ? 0 : (R.wall - S.wallX) * S.W, P = R.pane, x0 = P.x + ox, y0 = P.y;
+  const dim = Math.min(1, age / 0.4) * Math.min(1, (3.4 - age) / 0.5);
+  if (dim > 0) {                                                   // the rest of the screen dims around the page
+    g.save(); g.globalAlpha = 0.6 * dim; g.fillStyle = p.bg;
+    g.beginPath(); g.rect(0, 0, S.W, S.H); rr(g, x0, y0, P.w, P.h, 10); g.fill('evenodd');
+    g.globalAlpha = dim; g.strokeStyle = col; g.lineWidth = 2; g.shadowColor = col; g.shadowBlur = 16; rr(g, x0, y0, P.w, P.h, 10); g.stroke();
+    g.restore();
+  }
+  const cx = x0 + P.w / 2, cy = y0 + Math.min(P.h / 2, 160);
+  if (age > 0.3 && age < 2.4) {                                    // the silk burst
+    const u = Math.min(1, (age - 0.3) / 0.6), fade = Math.min(1, (2.4 - age) / 0.6), L = 14 + u * Math.min(P.w, P.h) * 0.6;
+    g.lineWidth = 1;
+    for (let i = 0; i < 18; i++) {
+      const an = (i * Math.PI * 2) / 18 + 0.2;
+      g.globalAlpha = 0.6 * fade; g.strokeStyle = i % 2 ? col : p.head;
+      g.beginPath(); g.moveTo(cx + Math.cos(an) * 10, cy + Math.sin(an) * 10); g.lineTo(cx + Math.cos(an) * L, cy + Math.sin(an) * L); g.stroke();
+    }
+    g.globalAlpha = 1;
+  }
+  if (age > 0.5) {                                                 // the catch pill, then its flight to the vault
+    const fs = clamp(S.W / 402, 1, 1.2) * 12, txt0 = 'Big catch: ' + String(F.c.text || ''), maxW = Math.min(P.w, S.W) - 24;
+    g.font = `700 ${fs}px ${SANS}`;
+    let txt = txt0; while (txt.length > 12 && g.measureText(txt).width + 16 > maxW) txt = txt.slice(0, -2);
+    if (txt !== txt0) txt = txt.trim() + '\u2026';
+    const vb = $('crVaultB'), vr = vb && !vb.hidden ? vb.getBoundingClientRect() : null;
+    const E = vr && vr.width ? { x: vr.left + 22, y: vr.top + vr.height / 2 } : COL.nodes[COL.entry] || { x: 30, y: S.H - 60 };
+    const u = clamp((age - 2.7) / 0.9, 0, 1), e = u * u * (3 - 2 * u);
+    const x = cx + (E.x - cx) * e, y = cy + (E.y - cy) * e - Math.sin(Math.PI * e) * 90, sc = 1 - e * 0.75;
+    const pop = Math.min(1, (age - 0.5) / 0.25);
+    g.save(); g.translate(x, y); g.scale(sc * (0.6 + 0.4 * pop), sc * (0.6 + 0.4 * pop));
+    const tw = g.measureText(txt).width + 18, hh = fs + 12;
+    g.shadowColor = col; g.shadowBlur = 22; rr(g, -tw / 2, -hh / 2, tw, hh, hh / 2); g.fillStyle = p.card; g.fill();
+    g.shadowBlur = 0; g.lineWidth = 1.6; g.strokeStyle = col; g.stroke();
+    g.fillStyle = p.head; g.textBaseline = 'middle'; g.fillText(txt, -tw / 2 + 9, 0.5);
+    if (F.c.why && u === 0) {
+      const why = String(F.c.why).slice(0, 60);
+      g.font = `500 ${fs * 0.85}px ${SANS}`;
+      const ww = g.measureText(why).width + 14, wh = fs * 0.85 + 9;
+      rr(g, -ww / 2, hh / 2 + 5, ww, wh, wh / 2); g.fillStyle = p.card; g.fill(); g.lineWidth = 1; g.strokeStyle = col; g.globalAlpha = 0.6; g.stroke(); g.globalAlpha = 1;
+      g.fillStyle = p.head; g.textAlign = 'center'; g.fillText(why, 0, hh / 2 + 5 + wh / 2 + 0.5); g.textAlign = 'left';
+    }
+    g.textBaseline = 'alphabetic'; g.restore();
+  }
+}
+
+/* ---------------------------------------------------------------- spider records (per device: localStorage 'scout.records.v1',
+ * every access in try/catch): pages read, facts filed, fastest read (seconds at 1x) per species */
+const REC_K = 'scout.records.v1';
+function recLoad() {
+  if (S.rec) return S.rec;
+  let r = null;
+  try { r = JSON.parse(localStorage.getItem(REC_K) || 'null'); } catch (e) { r = null; }
+  S.rec = r && typeof r === 'object' && !Array.isArray(r) ? r : {};
+  return S.rec;
+}
+function recRow(sp) { const r = recLoad(); return r[sp] && typeof r[sp] === 'object' ? r[sp] : (r[sp] = { pages: 0, facts: 0, fast: 0 }); }
+function recAdd(sp, k, n) { if (S.still) return; const o = recRow(sp); o[k] = (Number(o[k]) || 0) + n; S.recDirty = true; }
+function recFast(sp, sec) { if (S.still) return; const o = recRow(sp); o.fast = o.fast ? Math.min(o.fast, sec) : sec; S.recDirty = true; }
+function recSave() {
+  if (!S.recDirty) return;
+  S.recDirty = false;
+  try { localStorage.setItem(REC_K, JSON.stringify(S.rec)); } catch (e) { /* private mode: records last this visit */ }
+}
+const mmss = (sec) => { sec = Math.round(sec); return sec >= 60 ? `${Math.floor(sec / 60)}m ${String(sec % 60).padStart(2, '0')}s` : `${sec}s`; };
+function recFill() {
+  const ol = $('crRecL'), r = recLoad();
+  ol.textContent = '';
+  const rows = KINDS.map((k) => [k, r[k] || {}]).sort((a, b) => (Number(b[1].pages) || 0) - (Number(a[1].pages) || 0) || KINDS.indexOf(a[0]) - KINDS.indexOf(b[0]));
+  let best = '', bf = 0;
+  for (const [k, o] of rows) if (o.fast && (!bf || o.fast < bf)) { bf = o.fast; best = k; }
+  for (const [k, o] of rows) {
+    const sp = SPECIES[k], li = D.createElement('li'), i = D.createElement('i'), h = D.createElement('div'), b = D.createElement('b'), s = D.createElement('span');
+    li.className = 'cr-ln-' + k + (k === best ? ' is-best' : '');
+    b.textContent = sp.name; s.textContent = sp.reads; h.append(b, s);
+    li.append(i, h);
+    for (const [n, lab] of [[Number(o.pages) || 0, 'pages'], [Number(o.facts) || 0, 'facts'], [o.fast ? mmss(o.fast) : '\u2013', 'fastest']]) {
+      const c = D.createElement('p'), v = D.createElement('b'), l = D.createElement('small');
+      v.textContent = String(n); l.textContent = lab; c.append(v, l); li.append(c);
+    }
+    ol.append(li);
+  }
+  const tot = rows.reduce((a, [, o]) => a + (Number(o.pages) || 0), 0);
+  $('crRecSub').textContent = tot ? `Kept on this device \u00b7 ${tot} pages read here` : 'Kept on this device. Every page a spider finishes counts.';
+}
+let recFrom = null;
+function recOpen(e) { recFrom = e && e.currentTarget; recSave(); recFill(); $('crRec').hidden = false; try { $('crRecX').focus({ preventScroll: true }); } catch (x) { /* old Safari */ } }
+function recClose() { $('crRec').hidden = true; try { (recFrom || $('crRecB')).focus({ preventScroll: true }); } catch (x) { /* fine */ } }
+
+/* ---------------------------------------------------------------- the time-lapse: the day replayed fast (8x) with a scrubber, clock and counts */
+function tlClock(k) {
+  const m = /T(\d{2}):(\d{2})/.exec((S.data && S.data.asof) || ''), end = m ? +m[1] * 60 + +m[2] : 17 * 60, a = 6 * 60, b = end > a + 30 ? end : 22 * 60;
+  const t = Math.round(a + (b - a) * clamp(k, 0, 1)), h = Math.floor(t / 60), mi = t % 60;
+  return `${((h + 11) % 12) + 1}:${String(mi).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
+}
+function tlStart() {
+  if (S.tl) { tlEnd(); return; }
+  if (S.focus >= 0) setMode(-1);
+  S.tl = { k: 0, prev: S.speed, pages: 0, facts: 0, dur: 30, last: 0 };
+  S.speed = 8; S.run = true;
+  for (const R of S.R) { setDoc(R, R.doc, 0); place(R); }
+  COL.strands = []; COL.marks = [];
+  $('crTl').hidden = false; $('crReplay').setAttribute('aria-pressed', 'true');
+  D.body.classList.add('cr-tlon');
+  measure(); for (const R of S.R) geomHive(R);
+  tlShow(); hud(true);
+}
+function tlEnd() {
+  if (!S.tl) return;
+  S.speed = S.tl.prev; S.tl = null;
+  $('crTl').hidden = true; $('crReplay').setAttribute('aria-pressed', 'false');
+  D.body.classList.remove('cr-tlon');
+  measure(); for (const R of S.R) geomHive(R);
+  hud(true);
+}
+function tlShow() {
+  const T = S.tl;
+  if (!T) return;
+  $('crTlT').textContent = tlClock(T.k);
+  const r = $('crTlR'); if (D.activeElement !== r) r.value = String(Math.round(T.k * 1000));
+  $('crTlS').textContent = `${plural(T.pages, 'page', 'pages')} \u00b7 ${plural(T.facts, 'fact', 'facts')}`;
+}
+function tlScrub(k) {
+  const T = S.tl;
+  if (!T) return;
+  T.k = clamp(k, 0, 1);
+  const now = nowS();
+  if (now - T.last < 0.12) return;                     // a drag: re-lay the pages at most ~8 times a second
+  T.last = now;
+  for (const R of S.R) { if (!R.L) continue; setDoc(R, R.doc, Math.floor(R.L.steps.length * T.k * 0.98)); place(R); }
+  COL.strands = [];
+  tlShow();
+}
+
+/* ---------------------------------------------------------------- walls: phone / tablet show 4 pages a wall, swiped left / right */
+function wallDots() {
+  const el = $('crWDots');
+  if (!el) return;
+  const show = S.walls > 1 && S.focus < 0;
+  if (el.hidden === show) el.hidden = !show;
+  if (!show) return;
+  if (el.children.length !== S.walls) {
+    el.textContent = '';
+    for (let w = 0; w < S.walls; w++) {
+      const b = D.createElement('button');
+      b.type = 'button'; b.setAttribute('aria-label', `Wall ${w + 1} of ${S.walls}`);
+      b.addEventListener('click', () => setWall(w));
+      el.append(b);
+    }
+  }
+  [...el.children].forEach((b, w) => b.setAttribute('aria-current', w === S.wall ? 'true' : 'false'));
+}
+function setWall(w) {
+  w = clamp(w, 0, S.walls - 1);
+  if (w === S.wall) return;
+  S.wall = w; COL.strands = []; COL.marks = []; COL.disp = [];
+  wallDots(); hud(true);
+  if (S.still) { S.wallX = w; render(nowS()); }
+}
+
 /* ---------------------------------------------------------------- the controls */
 let lastHud = '';
 function hud(force) {
@@ -928,33 +1506,40 @@ function hud(force) {
     st = !S.run ? `paused \u00b7 ${d.short} ${ym}` : F.live ? `${F.spec.name.toLowerCase()} reading ${d.short} ${ym}` : `browsing ${d.short} ${ym}`;
     docTxt = d.short; fN = F.figs; oN = F.obsN;
   } else {
-    st = !S.run ? 'paused \u00b7 the hive' : `${S.R.length} spiders reading at once`;
+    st = S.tl ? 'replaying the day at 8x' : !S.run ? 'paused \u00b7 the hive' : `${S.R.length} spiders reading at once`;
     docTxt = 'HIVE'; fN = figs; oN = obs;
   }
-  const lines = S.R.map((R) => [R.spec.name, ` \u00b7 ${docLabel(R.doc)}`, ` \u00b7 ${metric(R)}`]);
-  const key = [docTxt, fN, oN, st, S.run, F ? F.live : 1, S.speed, lines.join('/')].join('|');
+  const onW = S.R.filter((R) => R.wall === S.wall);
+  const lines = onW.map((R) => [R.spec.name, ` \u00b7 ${docLabel(R.doc)}`, ` \u00b7 ${metric(R)}`]);
+  const key = [docTxt, fN, oN, st, S.run, F ? F.live : 1, S.speed, S.wall, onW.map((R) => R.sp).join(), lines.join('/')].join('|');
   if (key === lastHud) return;
   lastHud = key;
   $('crDoc').textContent = docTxt; $('crFig').textContent = String(fN); $('crObs').textContent = String(oN);
   $('crFigK').textContent = fN === 1 ? 'figure' : 'figures'; $('crObsK').textContent = oN === 1 ? 'observation' : 'observations';
   $('crStatus').textContent = st;
-  const ul = ensureLines();
-  S.R.forEach((R, i) => { const sp = ul.children[i].querySelectorAll('span'); lines[i].forEach((x, j) => { if (sp[j].textContent !== x) sp[j].textContent = x; }); });
+  const ul = ensureLines(onW.length);
+  onW.forEach((R, i) => {
+    const li = ul.children[i], sp = li.querySelectorAll('span'), cl = 'cr-ln cr-ln-' + R.sp;
+    if (li.className !== cl) li.className = cl;
+    lines[i].forEach((x, j) => { if (sp[j].textContent !== x) sp[j].textContent = x; });
+  });
   D.body.classList.toggle('cr-paused', !S.run || (F && !F.live));
   const pb = $('crPause');
   pb.textContent = S.run ? 'Pause' : 'Play'; pb.setAttribute('aria-pressed', S.run ? 'false' : 'true');
   $('crLive').classList.toggle('is-on', S.run && (!F || F.live));
   for (const b of D.querySelectorAll('.cr-speed button')) b.setAttribute('aria-pressed', Number(b.dataset.s) === S.speed ? 'true' : 'false');
+  wallDots();
   if (F) $('crJump').textContent = F.L.tabs.length > 0 ? 'Jump to statements' : 'Jump to the findings';
 }
-function ensureLines() {
+function ensureLines(n) {
   const ul = $('crLines');
-  if (ul.children.length !== S.R.length) {
+  if (n == null) n = S.R.filter((R) => R.wall === S.wall).length;
+  if (ul.children.length !== n) {
     ul.textContent = '';
-    for (const R of S.R) {
-      const li = D.createElement('li'); li.className = 'cr-ln cr-ln-' + R.sp; li.appendChild(D.createElement('i'));
+    for (let j = 0; j < n; j++) {
+      const li = D.createElement('li'); li.className = 'cr-ln'; li.appendChild(D.createElement('i'));
       const a = D.createElement('span'), b = D.createElement('span'), c = D.createElement('span');
-      a.textContent = R.spec.name; b.className = 'cr-ln-doc'; li.append(a, b, c); ul.appendChild(li);
+      b.className = 'cr-ln-doc'; li.append(a, b, c); ul.appendChild(li);
     }
   }
   return ul;
@@ -1003,9 +1588,17 @@ function setMode(i) {
   HUB.mode = i >= 0 ? 'focus' : 'hive';
   D.body.classList.toggle('cr-focus', i >= 0); D.body.classList.toggle('cr-hive', i < 0);
   $('crSay').classList.remove('is-on');
+  if (i >= 0 && S.tl) tlEnd();
+  wallDots();
   measure();
   if (i >= 0) { geomFocus(S.R[i]); relayout(S.R[i]); }
-  else for (const R of S.R) { geomHive(R); if (R.i === prev || !R.L) relayout(R); }
+  else {
+    for (const R of S.R) geomHive(R);
+    if (prev >= 0 && S.R[prev]) { S.wall = S.R[prev].wall; S.wallX = S.wall; }
+    S.wall = clamp(S.wall, 0, S.walls - 1); S.wallX = clamp(S.wallX, 0, S.walls - 1);
+    wallDots(); measure();
+    for (const R of S.R) { geomHive(R); if (R.i === prev || !R.L) relayout(R); }
+  }
   hud(true);
   if (S.still) render(nowS());
 }
@@ -1080,6 +1673,12 @@ function wire() {
   $('crHiveB').addEventListener('click', () => setMode(-1));
   $('crAsk').addEventListener('click', openAsk);
   $('crAsk2').addEventListener('click', openAsk);
+  $('crReplay').addEventListener('click', tlStart);
+  $('crTlX').addEventListener('click', tlEnd);
+  $('crTlR').addEventListener('input', (e) => tlScrub(Number(e.target.value) / 1000));
+  $('crRecB').addEventListener('click', recOpen);
+  $('crRecX').addEventListener('click', recClose);
+  $('crRec').addEventListener('click', (e) => { if (e.target === $('crRec')) recClose(); });
   $('crClose').addEventListener('click', closeAsk);
   $('crSheet').addEventListener('click', (e) => { if (e.target === $('crSheet')) closeAsk(); });
   $('crForm').addEventListener('submit', (e) => { e.preventDefault(); answer($('crQ').value); });
@@ -1091,25 +1690,36 @@ function wire() {
     chips.appendChild(b);
   }
   for (const b of D.querySelectorAll('.cr-speed button')) {
-    b.addEventListener('click', () => { S.speed = Number(b.dataset.s) || 1; store.set('scout.speed.v1', S.speed); hud(true); });
+    b.addEventListener('click', () => { if (S.tl) tlEnd(); S.speed = Number(b.dataset.s) || 1; store.set('scout.speed.v1', S.speed); hud(true); });
   }
   D.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && !$('crSheet').hidden) { closeAsk(); return; }
+    if (e.key === 'Escape' && !$('crRec').hidden) { recClose(); return; }
     if (e.key === 'Escape' && S.focus >= 0) { setMode(-1); return; }
     if (e.target && /INPUT|BUTTON|A/.test(e.target.tagName)) return;
     if (e.key === ' ') { e.preventDefault(); S.run = !S.run; hud(true); }
-    if (S.focus < 0 && /^[1-4]$/.test(e.key) && S.R[+e.key - 1]) setMode(+e.key - 1);
+    if (S.focus < 0 && /^[1-8]$/.test(e.key) && S.R[+e.key - 1]) setMode(+e.key - 1);
+    if (S.focus < 0 && e.key === 'ArrowRight') setWall(S.wall + 1);
+    if (S.focus < 0 && e.key === 'ArrowLeft') setWall(S.wall - 1);
   });
+  const ptr = (e) => { S.ptr = { x: e.clientX, y: e.clientY }; };
+  cv.addEventListener('pointerleave', () => { S.ptr = null; });
   cv.addEventListener('pointerdown', (e) => {
+    ptr(e);
     const R = S.focus >= 0 ? S.R[S.focus] : null;
     S.drag = { y: e.clientY, x: e.clientX, v: R ? R.view : 0, moved: false, ly: e.clientY, lt: nowS() };
     try { cv.setPointerCapture(e.pointerId); } catch (x) { /* fine */ }
   });
   cv.addEventListener('pointermove', (e) => {
+    ptr(e);
     const d = S.drag, R = S.focus >= 0 ? S.R[S.focus] : null;
     if (!d) return;
-    const dy = e.clientY - d.y;
-    if (!d.moved && Math.hypot(dy, e.clientX - d.x) > 7) { d.moved = true; if (R) { R.live = false; R.drag = true; hud(true); } }
+    const dy = e.clientY - d.y, dx = e.clientX - d.x;
+    if (!d.moved && Math.hypot(dy, dx) > 7) {
+      d.moved = true;
+      if (R) { R.live = false; R.drag = true; hud(true); } else if (S.walls > 1 && Math.abs(dx) > Math.abs(dy)) d.swipe = true;
+    }
+    if (d.swipe) { S.wallX = clamp(S.wall - dx / S.W, -0.25, S.walls - 0.75); d.dx = dx; return; }
     if (d.moved && R && R.L) {
       const minV = -R.top, maxV = Math.max(minV, R.L.H - (R.pane.h - R.bot)), tt = nowS();
       R.view = clamp(d.v - dy, minV, maxV);
@@ -1120,6 +1730,8 @@ function wire() {
     const d = S.drag;
     S.drag = null;
     for (const R of S.R) R.drag = null;
+    if (e.pointerType !== 'mouse') setTimeout(() => { if (!S.drag) S.ptr = null; }, 250);
+    if (d && d.swipe) { const dx = d.dx || 0; if (Math.abs(dx) > Math.min(70, S.W * 0.16)) setWall(S.wall + (dx < 0 ? 1 : -1)); return; }
     if (d && !d.moved) tap(e.clientX, e.clientY);
   };
   cv.addEventListener('pointerup', up);
@@ -1129,12 +1741,12 @@ function wire() {
     clearTimeout(rz);
     rz = setTimeout(() => { if (!S.R.length) return; setMode(S.focus); if (S.focus >= 0) return; for (const R of S.R) relayout(R); }, 160);
   });
-  new MutationObserver(() => { S.pal = palette(); for (const R of S.R) if (R.L) paint(R.L, R); if (S.still) render(nowS()); })
+  new MutationObserver(() => { S.pal = palette(); queenText(); for (const R of S.R) if (R.L) { R.L.bmp = null; if (visibleWall(R)) paint(R.L, R); } if (S.still) render(nowS()); })
     .observe(D.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 }
 function tap(x, y) {
   if (S.focus < 0) {
-    const R = S.R.find((r) => x >= r.pane.x && x <= r.pane.x + r.pane.w && y >= r.pane.y && y <= r.pane.y + r.pane.h);
+    const R = S.R.find((r) => r.wall === S.wall && x >= r.pane.x && x <= r.pane.x + r.pane.w && y >= r.pane.y && y <= r.pane.y + r.pane.h);
     if (R) setMode(R.i);
     return;
   }
@@ -1179,11 +1791,14 @@ function probe() {
    [[source]] links, #scout tags; on a phone Save opens the share sheet: Files, Obsidian). Phone: a full-height sheet that slides up;
    PC: one wide panel, the hive left and the facts right. Memory only: no account, no $, nothing that trades. */
 const VAULT = { open: false, f: 'all', got: new Set(), pick: null, cells: [], byId: {}, labels: {}, hl: null, touched: false, shut: 0 };
-const VGROUP = { all: 'All', scout: 'Filings', jumper: 'Fed', weaver: 'Yields', runner: 'NQ' };
-const VORDER = ['scout', 'jumper', 'weaver', 'runner'];
+const VGROUP = { all: 'All', scout: 'Filings', jumper: 'Fed', weaver: 'Yields', runner: 'NQ', hunter: 'Jobs, CPI', diver: 'Earnings', sentinel: 'Fed talk', courier: 'Auctions' };
+const VORDER = ['scout', 'diver', 'jumper', 'sentinel', 'weaver', 'courier', 'hunter', 'runner'];
 const SVGNS = () => (D.getElementById('crVaultG') || D.documentElement).namespaceURI;   // read from the vault's own <svg>: no address text here (no-CDN guard)
 const vWide = () => { try { return matchMedia('(min-width: 900px)').matches; } catch (e) { return false; } };
-function spOf(m) { const s = String((m && m.src) || ''); return /10-[QK]|8-K|SEC/.test(s) ? 'scout' : /FOMC|FED/i.test(s) ? 'jumper' : /UST|YIELD|TREAS/i.test(s) ? 'weaver' : 'runner'; }
+function spOf(m) {
+  const s = String((m && m.src) || ''), d = S.docs.find((x) => x.short === s);
+  if (d) return spOfDoc(d);
+  return /10-[QK]|8-K|SEC/.test(s) ? 'scout' : /FOMC|FED/i.test(s) ? 'jumper' : /UST|YIELD|TREAS/i.test(s) ? 'weaver' : 'runner'; }
 function vaultItems() {
   return Object.values(S.mem).filter((m) => m && m.t)
     .sort((a, b) => String(b.d || '').localeCompare(String(a.d || '')) || String(a.src || '').localeCompare(String(b.src || '')));
@@ -1222,7 +1837,7 @@ function vaultSpots(R) {              // every cell within R rings of the core, 
   return out.sort((A, B) => A.a - B.a || A.k - B.k);
 }
 function vaultBuild() {
-  const svg = $('crVaultG'), gi = { scout: 0, jumper: 1, weaver: 2, runner: 3 }, U = 10;
+  const svg = $('crVaultG'), gi = Object.fromEntries(VORDER.map((k, i) => [k, i])), U = 10;
   svg.textContent = '';
   const items = vaultItems().slice(0, 630)    // the newest 630 at most (14 rings); the list and the note keep every fact
     .sort((a, b) => gi[spOf(a)] - gi[spOf(b)] || String(a.src || '').localeCompare(String(b.src || '')) || String(b.d || '').localeCompare(String(a.d || '')));
@@ -1505,19 +2120,31 @@ async function start() {
   // owner 12-19 ("the spiders aren't moving on my pc"): Windows' animation switch / effects off no longer freeze the hive, they calm it
   S.still = /[?&]still=1(&|$)/.test(WIN.location.search || '');
   const pos = store.get('scout.hive.v1', {}) || {};
-  const n = Math.min(ORDER.length, S.docs.length);
-  S.R = ORDER.slice(0, n).map((sp2, i) => mkReader(sp2, i));
+  const np = Math.min(MAXP, S.docs.length), first = firstDocs(np);
+  S.R = Array.from({ length: np }, (_, i) => mkReader(i));
   HUB.spiders = S.R.length;
-  ensureLines(); measure();
+  S.catches = Array.isArray(j.catches) ? j.catches.filter((c) => c && c.doc && c.text) : [];
+  COL.sched = Array.isArray(j.schedule) ? j.schedule.filter((x) => x && x.t) : [];
+  queenText();
+  fetch('../../nq/news_week.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).then((nw) => {
+    COL.news = (nw && Array.isArray(nw.events)) ? nw.events : []; queenText(); if (S.still) render(nowS());
+  }).catch(() => { /* the fallback line stays */ });
+  measure();
+  for (const R of S.R) geomHive(R);
+  wallDots(); measure();
   for (const R of S.R) {
     geomHive(R);
-    const ps = pos[R.sp], had = ps && S.docs.find((d) => d.id === ps.id && d.hash === ps.h && !taken(d, R));
-    const doc = had || rotation(R).find((d) => !taken(d, R)) || S.docs[0];
+    const ps = pos['p' + R.i], had = ps && S.docs.find((d) => d.id === ps.id && d.hash === ps.h && !taken(d, R));
+    const doc = had || (first[R.i] && !taken(first[R.i], R) ? first[R.i] : nextDoc(R));
     R.doc = doc;
-    setDoc(R, doc, had ? ps.s : (S.still ? 0 : 0));
+    setDoc(R, doc, had ? ps.s : 0);
     if (S.still) setDoc(R, doc, Math.floor(R.L.steps.length * (R.sp === 'jumper' ? 0.6 : 0.35)));
     place(R);
   }
+  ensureLines();
+  Object.defineProperty(HUB, 'colony', { get: () => ({ babies: COL.babies.length, beads: COL.beads.length, filed: S.filed, strands: COL.strands.map((x) => x.lab),
+    nodes: COL.nodes.length, queen: COL.qText, walls: S.walls, wall: S.wall, catches: HUB.catches || 0, replay: !!S.tl }) });
+  colonyBuild();
   hud(true);
   const loop = () => {
     const t = nowS();
@@ -1526,19 +2153,33 @@ async function start() {
     if (held()) return;                                   // an intro film is over the page: nobody sees this frame
     dt = clamp(dt, 0, 0.1);
     for (const R of S.R) tick(R, t, dt);
+    if (!(S.drag && S.drag.swipe)) {
+      S.wallX += (S.wall - S.wallX) * (1 - Math.exp(-dt * 9));
+      if (Math.abs(S.wallX - S.wall) < 0.002) {
+        S.wallX = S.wall;
+        if (PHONE) for (const R of S.R) if (R.wall !== S.wall && R.L && R.L.bmp && S.focus !== R.i) R.L.bmp = null;   // phone memory: one wall painted
+      }
+    }
+    if (S.focus < 0) stepColony(t, dt);
+    catchCheck(t);
+    if (S.tl) { if (S.run) S.tl.k += dt / S.tl.dur; tlShow(); if (S.tl.k >= 1) tlEnd(); }
     if (S.sayT && t > S.sayT) { S.sayT = 0; $('crSay').classList.remove('is-on'); }
     if (t - S.saveT > 2) {
       S.saveT = t;
       const o = {};
-      for (const R of S.R) if (R.doc) o[R.sp] = { id: R.doc.id, h: R.doc.hash, s: R.step };
+      for (const R of S.R) if (R.doc) o['p' + R.i] = { id: R.doc.id, h: R.doc.hash, s: R.step };
       store.set('scout.hive.v1', o);
+      recSave();
     }
+    if (t - (S.qT || 0) > 30) { S.qT = t; queenText(); }
     hud();
     render(t);
     HUB.frames++;
     if (HUB.frames > 2) HUB.ready = true;
   };
+  WIN.addEventListener('pagehide', recSave);
   if (S.still) {          // ?still=1 (posters, tests): one still frame of the hive mid-read, redrawn on theme / mode change
+    seedStill();
     render(nowS());
     HUB.frames = 1; HUB.ready = true;
     for (const R of S.R) HUB.read.figures += R.figs;
@@ -1546,5 +2187,18 @@ async function start() {
   }
   if (PERF && PERF.raf) PERF.raf(() => { loop(); }, { always: true });
   else { const f = () => { loop(); requestAnimationFrame(f); }; requestAnimationFrame(f); }
+}
+/* the poster / still frame: a few beads on the gutters, one strand between two pages, the colony spread out */
+function seedStill() {
+  colonyBuild();
+  S.still = false;
+  const on = S.R.filter((R) => R.wall === S.wall && R.caught.length);
+  try {
+    on.slice(0, 3).forEach((R, j) => colonyMark(R, R.caught[R.caught.length - 1 - j], '', true));
+    COL.lastStrand = -9;
+    if (on.length > 1) colonyMark(on[on.length - 1], on[on.length - 1].caught[0], '', false);
+    for (let f = 0; f < 50; f++) stepColony(f / 30, 1 / 30);
+    for (const s2 of COL.strands) s2.t0 = nowS() - 2;
+  } finally { S.still = true; }
 }
 start().catch((e) => { HUB.error = String((e && e.message) || e); });
