@@ -18,6 +18,8 @@ Steps (each one in its own child process with a time limit; one failing never st
              added to nq/hubs/scores.json (history: one row a day, newest last, 120 days, re-grading a day replaces its row),
              with tools/hubs/score_detail.py's per-hub detail (hits, tries, Brier / error and its baseline) as row["detail"].
   4. leaks   tools/leak_ledger.py when it is in this checkout (branch find-leak-ledger) -> trading/leaks.json.
+  4b. datahubs  tools/hubs/gamma_build.py + twin_days_build.py (day-1219-hubs): the Data hubs' own files (nq/hubs/gamma.json,
+             nq/hubs/twin_days.json) from data/GEX_1d.csv and data/NQ_15m.csv. A failed one keeps its old file; not in "failed".
   5. index   nq/hubs/index.json: the 7 hub ids (fixed order, what market.html reads), asof, and "nightly" = each step's status.
 Read-only on trading: it reads data/ and writes only data/ (step 1), tools/web_public/nq/hubs/*.json and trading/leaks.json.
 Nothing here imports the bot, arms, routes, or touches control/ or live_model*.json (tests/test_hubs_nightly.py checks it).
@@ -38,6 +40,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 HUBS_DIR = os.path.join(ROOT, "tools", "web_public", "nq", "hubs")
 ET = ZoneInfo("America/New_York")
+DATA_HUBS = [("gamma", "gamma_build.py"), ("twin_days", "twin_days_build.py")]      # the Data page's 3D hubs (renaissance/hubs/)
 IDS = ["dayplan", "news", "liquidity", "twins", "intermarket", "orderflow", "edge"]      # the order nq/hubs/index.json has
 SCORES_KEEP = 120
 LIMITS = {"pull": 1500, "ofrestore": 600, "hub": 900, "grade": 900, "detail": 900, "leaks": 600}                          # seconds per child
@@ -249,6 +252,14 @@ def nightly(pull=True, only=None, day=None, hubs_dir: str = HUBS_DIR, runner=Non
         say(f"leak ledger: {'ok' if r['ok'] else 'FAILED'} ({r.get('tail')})")
     else:
         st["steps"]["leaks"] = {"ok": None, "tail": "tools/leak_ledger.py not in this checkout"}
+    if not only or "datahubs" in only:
+        dh = {}
+        for hid, script in DATA_HUBS:
+            r = build_hub(hid, hubs_dir, lambda h, script=script: child([os.path.join("tools", "hubs", script), "--out",
+                                                                         os.path.join(hubs_dir, f"{h}.json")], LIMITS["hub"]))
+            dh[hid] = {k: r.get(k) for k in ("ok", "s", "changed", "kept_old", "tail") if r.get(k) is not None}
+            say(f"data hub {hid}: {'ok' if r['ok'] else 'FAILED, old file kept' if r.get('kept_old') else 'FAILED'} ({r.get('tail')})")
+        st["steps"]["datahubs"] = dh
     bad = [k for k, v in hubs.items() if not v.get("ok")]
     st["ok"] = not bad and st["steps"]["grade"]["ok"] and (st["steps"].get("pull") or {"ok": True})["ok"]
     st["failed"] = bad

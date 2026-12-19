@@ -1,0 +1,54 @@
+<!doctype html>
+<html data-ag-nonav lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="../theme.js?v=2"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash; the 3D view itself stays dark -->
+<link rel="manifest" href="../manifest.webmanifest?v=2">
+<link rel="apple-touch-icon" href="../../jarvis/apple-touch-icon.png?v=j9">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Olympus">
+<meta name="theme-color" content="#000000">
+<title>Scout · Data hubs</title>
+<link rel="modulepreload" href="../../jarvis/three.module.min.js">
+<link rel="stylesheet" href="../base.css">
+<link rel="stylesheet" href="../obsidian.css">
+<link rel="stylesheet" href="hubs.css?v=1">
+<script src="../../olympus/perf.js?v=p4"></script><!-- OlyPerf: tier, dpr cap, the WebGL budget, the one shared frame loop -->
+</head>
+<!-- DATA HUB 8 (day-1219-hubs, owner 12-19: "add like 4 more and improve the ones we have").
+     A scout of light hops across floating pages of the sources the system reads (the free data feeds, the economic calendar,
+     the news reactions, the research notes), lights each page as it reads it, draws the links, and ends on what it found today.
+     Visual only: it reads the site's own JSON, never an outside site. -->
+<body class="t-obsidian hub hub-scout" style="--hub-acc: #B18CFF; --hub-acc-l: #5B2FC2">
+<div class="hub-stage"><canvas id="hubGl" role="img" aria-label="3D scout: a point of light hopping across floating pages of data sources, lighting each one and drawing links between them"></canvas></div>
+<div class="hub-tags" id="hubTags" aria-hidden="true"></div>
+<p class="hub-fallback" id="hubFallback"></p>
+<header class="hub-top">
+  <a class="hub-back" href="../data.html" aria-label="Back to Data"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Data</a>
+  <span class="hub-where"><b>Hub 8</b> / 8 · Sources · the round</span>
+  <span class="thm-slot" data-theme-slot></span>
+</header>
+<p class="hub-hint" id="hubHint">Drag to turn · pinch to zoom</p>
+<section class="hub-sheet" aria-label="What you are looking at">
+  <div class="hub-card">
+    <p class="hub-kick"><b>Sources</b> · read nightly · <span data-k="span">—</span></p>
+    <div class="hub-row"><h1>Scout</h1><p class="hub-big"><span data-k="big">—</span><small data-k="bigK">new things today</small></p></div>
+    <p class="hub-cap" data-k="cap">Every night the system reads these sources. The scout shows the round: each page it reads lights up, and every link it finds is drawn.</p>
+    <ul class="hub-stats">
+      <li class="c-a"><b data-k="pages">—</b><span data-k="pagesK">Pages read</span></li>
+      <li><b data-k="links">—</b><span data-k="linksK">Links found</span></li>
+      <li><b data-k="notes">—</b><span data-k="notesK">Notes in memory</span></li>
+    </ul>
+    <nav class="hub-nav" aria-label="Data hubs">
+      <a href="twins.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Twins</a>
+      <span class="hub-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i></span>
+      <a href="terrain.html">Market<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+    </nav>
+  </div>
+</section>
+<script type="module" src="s_scout.js?v=1"></script>
+</body>
+</html>

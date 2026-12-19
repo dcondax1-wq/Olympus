@@ -1,0 +1,68 @@
+"""Data hub posters (day-1219-hubs): render each 3D hub itself and save its tile poster renaissance/hubs/poster-<id>.jpg (360 x 397,
+the size data.html's tiles declare). The page chrome (top bar, sheet, hint, labels) is hidden, as on the first four posters.
+
+    python -X utf8 tools/hubs/hub_posters.py liquidity,gamma,twins,scout        # needs Playwright (python) + Chromium
+    python -X utf8 tools/hubs/hub_posters.py all --wait 7000
+
+Local only (a picture of the site's own market files); no account file is read.
+"""
+from __future__ import annotations
+
+import argparse
+import functools
+import http.server
+import io
+import os
+import sys
+import threading
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+WEB = os.path.join(ROOT, "tools", "web_public")
+WAIT = {"scout": 24500}                    # the scout poster: the finished round (every page lit, every link)
+HUBS = ["terrain", "vol", "calendar", "brain", "liquidity", "gamma", "twins", "scout"]
+HIDE = ".hub-top,.hub-sheet,.hub-hint,.hub-fallback,.hub-tags{display:none!important}.hub-stage::after{display:none}"
+
+
+class _Quiet(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description="render the Data hub posters")
+    ap.add_argument("hubs", nargs="?", default="all")
+    ap.add_argument("--wait", type=int, default=7000, help="ms after the hub is ready")
+    a = ap.parse_args(argv)
+    ids = HUBS if a.hubs == "all" else [h for h in a.hubs.split(",") if h in HUBS]
+    from playwright.sync_api import sync_playwright
+    from PIL import Image
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(_Quiet, directory=WEB))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    base = "http://127.0.0.1:%d/" % srv.server_address[1]
+    try:
+        with sync_playwright() as p:
+            b = p.chromium.launch(args=["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"])
+            ctx = b.new_context(viewport={"width": 360, "height": 640}, device_scale_factor=2)
+            for h in ids:
+                pg = ctx.new_page()
+                pg.goto(base + "renaissance/hubs/%s.html" % h, wait_until="load")
+                pg.add_style_tag(content=HIDE)
+                try:
+                    pg.wait_for_function("window.HUB && window.HUB.ready && window.HUB.frames > 10", timeout=45000)
+                except Exception:
+                    pass
+                pg.wait_for_timeout(WAIT.get(h, a.wait))
+                png = pg.screenshot(clip={"x": 0, "y": 60, "width": 360, "height": 397})
+                im = Image.open(io.BytesIO(png)).convert("RGB").resize((360, 397), Image.LANCZOS)
+                out = os.path.join(WEB, "renaissance", "hubs", "poster-%s.jpg" % h)
+                im.save(out, "JPEG", quality=80, optimize=True, progressive=True)
+                print("poster", h, os.path.getsize(out), "bytes")
+                pg.close()
+            b.close()
+    finally:
+        srv.shutdown()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

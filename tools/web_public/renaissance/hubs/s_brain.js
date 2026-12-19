@@ -93,6 +93,26 @@ const hub = {
     const lm = new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
     gal.add(new THREE.LineSegments(lg, lm));
 
+    /* day-1219: thought sparks: points of light running along real links (short local links first), each one then jumps to a link of
+       the note it reached, so the memory looks like it is being read */
+    const NS = ctx.lite ? 36 : 80, sr = H.rng(4), adj = new Map();
+    for (let k = 0; k < ne; k++) { const a = e[2 * k], b = e[2 * k + 1]; if (!adj.has(a)) adj.set(a, []); if (!adj.has(b)) adj.set(b, []); adj.get(a).push(b); adj.get(b).push(a); }
+    const nodes = [...adj.keys()], sp = new Float32Array(NS * 3), sc = new Float32Array(NS * 3);
+    const sparks = [...Array(NS)].map(() => { const a = nodes[Math.floor(sr() * nodes.length)] ?? 0; const nb = adj.get(a) || [a]; return { a, b: nb[Math.floor(sr() * nb.length)], f: sr(), v: 0.5 + sr() * 0.9 }; });
+    const spg = new THREE.BufferGeometry(); spg.setAttribute('position', new THREE.BufferAttribute(sp, 3)); spg.setAttribute('color', new THREE.BufferAttribute(sc, 3));
+    const spm = new THREE.PointsMaterial({ size: 6.0, map: ctx.glowTexture(64), vertexColors: true, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
+    if (nodes.length) gal.add(new THREE.Points(spg, spm));
+    const runSparks = (dt) => {
+      for (let i = 0; i < NS; i++) {
+        const s0 = sparks[i]; s0.f += dt * s0.v;
+        if (s0.f >= 1) { s0.f = 0; s0.a = s0.b; const nb = adj.get(s0.a) || [s0.a]; s0.b = nb[Math.floor(sr() * nb.length)]; }
+        const a = s0.a, b = s0.b, f = s0.f, g = Math.sin(f * Math.PI);
+        sp[3 * i] = pos[3 * a] + (pos[3 * b] - pos[3 * a]) * f; sp[3 * i + 1] = pos[3 * a + 1] + (pos[3 * b + 1] - pos[3 * a + 1]) * f; sp[3 * i + 2] = pos[3 * a + 2] + (pos[3 * b + 2] - pos[3 * a + 2]) * f;
+        sc[3 * i] = (0.5 + 0.5 * col[3 * b]) * g; sc[3 * i + 1] = (0.5 + 0.5 * col[3 * b + 1]) * g; sc[3 * i + 2] = (0.5 + 0.5 * col[3 * b + 2]) * g;
+      }
+      spg.attributes.position.needsUpdate = true; spg.attributes.color.needsUpdate = true;
+    };
+
     /* the core's glow and a thin haze in the disc plane (light, not data) */
     const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: ctx.glowTexture(256, 0.08), color: 0xfff1e0, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
     glow.scale.setScalar(46); gal.add(glow);
@@ -125,8 +145,9 @@ const hub = {
       fit: (a) => (a < 0.7 ? 1.32 : a < 1.1 ? 1.0 : 0.8),
       shift: (a) => (a < 0.8 ? 0.14 : 0),
       resize: (w, h, dpr) => { U.uPx.value = dpr * Math.min(1.4, Math.max(0.8, h / 800)); },
-      update(t) {
+      update(t, dt) {
         U.uT.value = t; U.uGrow.value = H.ease(t / 3.6) * 1.06;
+        if (nodes.length) { spm.opacity = H.smooth(3.0, 4.4, t); runSparks(dt || (ctx.still ? 0 : 0.016)); }
         lm.opacity = H.smooth(2.4, 4.2, t); glow.material.opacity = 0.16 * H.smooth(0.2, 1.6, t); haze.material.uniforms.uA.value = H.smooth(0.5, 2.5, t);
         gal.rotation.y = -t * 0.018;
         for (const g of tags) { g.p.copy(g.local).applyMatrix4(gal.matrixWorld); g.hide = t < 3.4; }

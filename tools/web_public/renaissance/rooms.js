@@ -41,6 +41,10 @@
       { "t": "Volatility weather", "d": "Data hub: VIX and VXN as a storm", "href": "hubs/vol.html" },
       { "t": "Event clock", "d": "Data hub: the next big US release", "href": "hubs/calendar.html" },
       { "t": "Research galaxy", "d": "Data hub: every research note", "href": "hubs/brain.html" },
+      { "t": "Liquidity map", "d": "Data hub: stop pools as glowing walls", "href": "hubs/liquidity.html", "added": "2026-12-19" },
+      { "t": "Gamma field", "d": "Data hub: dealer gamma, calm or storm", "href": "hubs/gamma.html", "added": "2026-12-19" },
+      { "t": "Twin days", "d": "Data hub: look-alike days, what came next", "href": "hubs/twins.html", "added": "2026-12-19" },
+      { "t": "Scout", "d": "Data hub: a scout reads every source", "href": "hubs/scout.html", "added": "2026-12-19" },
       { "t": "Knowledge graph", "d": "How everything connects", "href": "graph.html" },
       { "t": "Brain view", "d": "Every note as a glowing 3D sphere", "href": "brainview.html" }
     ] },

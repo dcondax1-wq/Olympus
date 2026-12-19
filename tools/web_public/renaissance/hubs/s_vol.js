@@ -94,6 +94,19 @@ const hub = {
     const rm = new THREE.PointsMaterial({ size: 0.05, color: 0x9fd0ff, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
     const rain = new THREE.Points(rg, rm); scene.add(rain);
 
+    /* day-1219: wind: a band of motes circling the orb between the glass and the VIX ring, faster and wilder in a storm */
+    const NW = ctx.lite ? 260 : 520, wa = new Float32Array(NW), wr = new Float32Array(NW), wy = new Float32Array(NW), ws = new Float32Array(NW), wp = new Float32Array(NW * 3);
+    for (let i = 0; i < NW; i++) { wa[i] = rnd() * Math.PI * 2; wr[i] = R * 1.06 + rnd() * 0.55; wy[i] = (rnd() * 2 - 1) * 1.25; ws[i] = 0.6 + rnd() * 0.8; }
+    const wg = new THREE.BufferGeometry(); wg.setAttribute('position', new THREE.BufferAttribute(wp, 3));
+    const wm = new THREE.PointsMaterial({ size: 0.14, map: ctx.glowTexture(64), color: 0xcfe8ff, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
+    scene.add(new THREE.Points(wg, wm));
+    const wind = (t, dt) => {
+      const w = (0.18 + 1.1 * storm) * dt;
+      for (let i = 0; i < NW; i++) { wa[i] += w * ws[i] * (R * 1.3 / wr[i]); const y = wy[i] + Math.sin(t * (0.6 + storm) + wa[i] * 2.0) * (0.06 + 0.22 * storm); wp[3 * i] = Math.sin(wa[i]) * wr[i]; wp[3 * i + 1] = y; wp[3 * i + 2] = Math.cos(wa[i]) * wr[i]; }
+      wg.attributes.position.needsUpdate = true;
+    };
+    wind(0, 0);
+
     /* the 30-day rings: VIX inside, VXN outside, one height scale for both */
     const all = vix.map((r) => r[1]).concat(xs), vmin = Math.min(...all), vmax = Math.max(...all);
     const yOf = (v) => -1.1 + ((v - vmin) / Math.max(0.01, vmax - vmin)) * 2.5;
@@ -153,6 +166,7 @@ const hub = {
         rings.forEach((r, i) => { const q = H.smooth(1.0 + i * 0.3, 2.4 + i * 0.3, t); r.m.opacity = 0.95 * q; r.bm.opacity = q; r.lm.opacity = 0.16 * q; r.halo.material.opacity = q * (0.7 + 0.3 * Math.sin(t * 2.4 + i)); r.halo.scale.setScalar(0.9 + 0.15 * Math.sin(t * 2.4 + i)); });
         for (const g of tags) g.hide = t < 2.6;
         rm.opacity = (0.25 + 0.55 * storm) * k;
+        wm.opacity = (0.6 + 0.35 * storm) * H.smooth(0.6, 2.0, t); if (dt) wind(t, dt);
         if (dt) { const p = rg.attributes.position; for (let i = 0; i < NR; i++) { let y = p.getY(i) - dt * rs[i] * (0.8 + 3.2 * storm); if (y < -rh[i]) y += 2 * rh[i]; p.setY(i, y); } p.needsUpdate = true; }
       },
     };
