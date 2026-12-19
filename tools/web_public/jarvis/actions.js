@@ -45,7 +45,7 @@ export function createActions(opts) {
   const store = () => { if (o.storage) return o.storage; try { return typeof localStorage !== 'undefined' ? localStorage : null; } catch (_) { return null; } };
   const env = isObj(o.env) ? o.env : {};
   let pending = null, plannerMod = o.planner || null, compassMod = o.compass || null;
-  const getPlanner = async () => { if (!plannerMod) plannerMod = await import('../renaissance/plancore.js?v=5'); return plannerMod; };
+  const getPlanner = async () => { if (!plannerMod) plannerMod = await import('../renaissance/plancore.js?v=6'); return plannerMod; };
   const getCompass = async () => { if (!compassMod) compassMod = await import('../compass/compasscore.js'); return compassMod; };
   const rdJson = (k) => { try { const st = store(); const v = st && st.getItem(k); return v ? JSON.parse(v) : null; } catch (_) { return null; } };
   const wrJson = (k, v) => { try { const st = store(); if (!st) return false; st.setItem(k, JSON.stringify(v)); return true; } catch (_) { return false; } };

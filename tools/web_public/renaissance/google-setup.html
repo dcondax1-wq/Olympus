@@ -1,0 +1,54 @@
+<!doctype html>
+<html data-ag-nonav lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="theme.js?v=2"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash -->
+<meta name="theme-color" content="#000000">
+<meta name="robots" content="noindex">
+<title>Connect Google · Olympus</title>
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="obsidian.css">
+<style>
+body.t-obsidian{margin:0;color:var(--text);min-height:100vh}
+.gs{max-width:640px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom));display:grid;gap:14px}
+.gs h1{font-size:26px;margin:4px 0 0;font-weight:650}
+.gs a.back{display:inline-flex;align-items:center;min-height:44px;color:var(--accent);text-decoration:none;font-weight:600}
+.gs p,.gs li{font-size:16px;line-height:1.5;color:var(--text)}
+.gs .mu{color:var(--muted);font-size:14px}
+.gs ol{list-style:none;counter-reset:s;margin:0;padding:0;display:grid;gap:12px}
+.gs ol>li{counter-increment:s;position:relative;padding:14px 14px 14px 56px;border-radius:18px;border:1px solid var(--line2);background:linear-gradient(180deg,var(--s1),var(--bg))}
+.gs ol>li::before{content:counter(s);position:absolute;left:14px;top:14px;width:30px;height:30px;border-radius:15px;border:1px solid #B26BFF;box-shadow:0 0 12px rgba(178,107,255,.3);display:flex;align-items:center;justify-content:center;font-weight:650;font-size:15px}
+:root[data-theme="light"] .gs ol>li::before{border-color:#7A2FD0;box-shadow:0 0 8px rgba(122,47,208,.18)}
+.gs li b{font-weight:600} .gs li p{margin:6px 0 0}
+.gs code{font-family:ui-monospace,Menlo,monospace;font-size:14px;overflow-wrap:anywhere;padding:2px 6px;border-radius:8px;border:1px solid var(--line2);background:var(--s1)}
+.gs .note{border:1px solid var(--line2);border-radius:16px;padding:12px 14px}
+.gs .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:14px;border:1px solid #B26BFF;color:var(--text);text-decoration:none;font-weight:600}
+</style>
+</head>
+<body class="t-obsidian">
+<main class="gs page" id="main">
+<a class="back" href="personal.html">&lsaquo; Personal</a>
+<h1>Connect Google, step by step</h1>
+<p class="mu">Free. About 10 minutes, once, on your PC. You make your own small Google app so only you can sign in. Your mail and calendar go from Google straight to your phone; nothing is saved on the Olympus site.</p>
+<ol>
+<li><b>Open the Google Cloud console.</b><p>On your PC go to <code>console.cloud.google.com</code> and sign in with the Gmail you want to connect. Accept the terms if it asks. No card needed.</p></li>
+<li><b>Make a project.</b><p>Top bar, project picker, <b>New project</b>. Name it <code>Olympus</code>, then <b>Create</b>. Make sure Olympus is the one selected at the top.</p></li>
+<li><b>Turn on two APIs.</b><p>Menu, <b>APIs &amp; Services</b>, <b>Library</b>. Search <b>Gmail API</b>, open it, tap <b>Enable</b>. Go back, search <b>Google Calendar API</b>, tap <b>Enable</b>.</p></li>
+<li><b>Set up the consent screen.</b><p>Menu, <b>APIs &amp; Services</b>, <b>OAuth consent screen</b> (it may be called <b>Google Auth Platform</b> now: tap <b>Get started</b>). App name <code>Olympus</code>, your Gmail as support email. Audience: <b>External</b>. Add your Gmail as contact and finish.</p></li>
+<li><b>Keep it in Testing and add yourself.</b><p>On <b>Audience</b> (or <b>OAuth consent screen</b>) make sure the status says <b>Testing</b>. Under <b>Test users</b> tap <b>Add users</b> and add your own Gmail address. Save. Only people on this list can sign in.</p></li>
+<li><b>Make the Client ID.</b><p><b>Credentials</b> (or <b>Clients</b>), <b>Create credentials</b>, <b>OAuth client ID</b>. Application type: <b>Web application</b>. Name <code>Olympus phone</code>.</p></li>
+<li><b>Paste the two addresses.</b><p>Under <b>Authorized JavaScript origins</b> add: <code>https://dcondax1-wq.github.io</code></p><p>Under <b>Authorized redirect URIs</b> add: <code>https://dcondax1-wq.github.io/renaissance/personal.html</code></p><p>Copy them exactly, no slash at the end. Tap <b>Create</b>.</p></li>
+<li><b>Copy the Client ID.</b><p>A box shows a Client ID ending in <code>.apps.googleusercontent.com</code>. Copy it. (You do not need the secret.) Send it to your phone, for example by messaging it to yourself.</p></li>
+<li><b>Paste it on the Personal page.</b><p>On your phone open <b>Personal</b>, tap <b>Paste Client ID</b>, paste, <b>Save</b>, then <b>Connect Google</b>.</p></li>
+<li><b>Allow it.</b><p>Google shows <b>"Google hasn't verified this app"</b>. That is expected: it is your own app and only you are on the list. Tap <b>Continue</b> (on some screens: Advanced, then Go to Olympus), tick both boxes (read mail, read calendar), then <b>Continue</b>.</p></li>
+</ol>
+<div class="note"><p><b>Good to know</b></p>
+<p>The sign-in lasts one hour. Tap <b>Refresh sign-in</b> on Personal when it runs out. Olympus can only read: it cannot send, delete or change anything.</p>
+<p>In an app on the Home Screen the sign-in can open Safari and not come back. If that happens, open the Personal page once in Safari, connect there, then reopen the app.</p>
+<p>In Testing mode Google may ask you to approve again after about a week. That is normal.</p>
+<p>To cut access any time: Google Account, Security, Third-party access, remove Olympus.</p></div>
+<a class="btn" href="personal.html">Back to Personal</a>
+</main>
+</body>
+</html>

@@ -2,7 +2,7 @@
  * WEEKLY COMMAND (2026-12-14): plus the Executive Monochrome builders (wcPanel, wcCheck, wcNum, wcBar, wcChip, wcEmpty, wcTabs, wcStrip ...)
  * every Planner module uses, the monochrome icon set, and the routing state (A.route, A.day). The contract: renaissance/WC_UI.md.
  * Text only: every value from the owner or a data file goes in with textContent / value, never as HTML. */
-import * as C from './plancore.js?v=5';
+import * as C from './plancore.js?v=6';
 
 export const A = { tasks: [], st: C.blank(), M: null, econ: null, fin: [], paid: null, savedAt: 0, saveOk: true, render: () => {}, go: () => {}, route: 'weekly', sub: '', day: '', openGoal: null, openProject: null };
 
@@ -11,7 +11,7 @@ export function now() { const d = new Date(); return { ms: d.getTime(), ...C.now
 export const localEpoch = (day, hm) => { const [y, m, d] = day.split('-').map(Number), n = C.toMin(hm) || 0; return new Date(y, m - 1, d, Math.floor(n / 60), n % 60).getTime(); };
 
 /* ------------------------------------------------------------------ storage: localStorage, every access in try/catch */
-function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+export function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
 export function load() {
   let raw = lsGet(C.TASKS_KEY), list = [];

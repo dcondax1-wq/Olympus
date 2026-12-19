@@ -8,15 +8,15 @@
  * placeholder and the rest keeps working. One bottom bar only: the global Olympus tab bar (restyled on this page); the Add button above it.
  * Reads: his entries on this phone (plancore.js keys), the live model from ren-live.js ('ren:data'), nq/news_week.json (the economic
  * calendar), his Money savings goals (fincore.js). Writes: only this phone's storage (planui.js). No sample data anywhere. */
-import * as C from './plancore.js?v=5';
+import * as C from './plancore.js?v=6';
 import * as F from './fincore.js?v=1';
 import { A, h, $, clear, now, load, save, backup, commit, snap, btn, iconBtn, field, select, seg, sheet, closeSheet, closeAll, toast, icon, ico, quickAdd, savedEl, savedNote, localEpoch, openTask, publishToday,
-  wcPanel, wcBtn, wcEmpty, textSheet } from './planui.js?v=6';
-import { renderCal, openEvent, openItem } from './plancal.js?v=7';
-import { renderProjects, openGoal, openProject } from './plangoal.js?v=6';
-import { renderFocus, renderHabits, renderReview, tick, focusTask } from './planlife.js?v=6';
-import { renderWeekly, addWeeklyGoal, editPriorities, addWin, addWaiting, addTaskSheet, editWin, editWaiting } from './wcweek.js?v=5';
-import { renderDaily } from './wcday.js?v=5';
+  wcPanel, wcBtn, wcEmpty, textSheet } from './planui.js?v=7';
+import { renderCal, openEvent, openItem } from './plancal.js?v=8';
+import { renderProjects, openGoal, openProject } from './plangoal.js?v=7';
+import { renderFocus, renderHabits, renderReview, tick, focusTask } from './planlife.js?v=7';
+import { renderWeekly, addWeeklyGoal, editPriorities, addWin, addWaiting, addTaskSheet, editWin, editWaiting } from './wcweek.js?v=6';
+import { renderDaily } from './wcday.js?v=6';
 
 /* ------------------------------------------------------------------ routes */
 const MAIN = {
@@ -72,7 +72,7 @@ A.go = go;
 const MODS = {}, LOADED = {};
 /* plain quoted URLs, so tools/bump_versions.py bumps them together with the static imports of the same files (wcmore.js / wcgoals.js import
    './wctasks.js?v=N'): ONE tag per module, else a phone keeps an old copy or loads a second one (night 12-17) */
-const MOD_URL = { 'wctasks.js': './wctasks.js?v=4', 'wcgoals.js': './wcgoals.js?v=4', 'wcmore.js': './wcmore.js?v=5' };
+const MOD_URL = { 'wctasks.js': './wctasks.js?v=5', 'wcgoals.js': './wcgoals.js?v=5', 'wcmore.js': './wcmore.js?v=6' };
 function mod(name) {
   if (!MODS[name]) MODS[name] = import(MOD_URL[name]).then((m) => { LOADED[name] = m; return m; }).catch((e) => { LOADED[name] = null; console.warn('Planner: ' + name + ' did not load', e); return null; });
   return MODS[name];

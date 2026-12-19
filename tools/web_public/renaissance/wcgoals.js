@@ -3,11 +3,11 @@
  * goal): its why, progress, milestones x / y, timeline and days left; then Milestones, Next Actions, Deadlines, Roadmap / Dependencies (its
  * milestones in date order, each depending on the one before) and Weekly Alignment (today's focus, blockers, review date).
  * Built only on his own goal tree (vision -> day) and projects in plangoal.js / plancore.js: same data, nothing invented, nothing lost. */
-import * as C from './plancore.js?v=5';
+import * as C from './plancore.js?v=6';
 import * as W from './wccore.js?v=1';
-import { A, h, now, sheet, closeSheet, closeAll, commit, snap, toast, quickAdd, openTask, toggleDone, field } from './planui.js?v=6';
-import { openGoal, openProject, gctx, renderGoals as goalTree, renderProjects as projectList } from './plangoal.js?v=6';
-import { wico, head, panel, check, wbar, chip, meta, wbtn, empty, tabs, page, exec, execCommit, go, TAP } from './wctasks.js?v=4';
+import { A, h, now, sheet, closeSheet, closeAll, commit, snap, toast, quickAdd, openTask, toggleDone, field } from './planui.js?v=7';
+import { openGoal, openProject, gctx, renderGoals as goalTree, renderProjects as projectList } from './plangoal.js?v=7';
+import { wico, head, panel, check, wbar, chip, meta, wbtn, empty, tabs, page, exec, execCommit, go, TAP } from './wctasks.js?v=5';
 
 const LV = (id) => (C.LEVELS.find((l) => l[0] === id) || [, ''])[1];
 const TABS = [['overview', 'Overview'], ['projects', 'Projects'], ['goals', 'Goals'], ['roadmap', 'Roadmap'], ['archive', 'Archive']];
