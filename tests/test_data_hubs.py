@@ -126,6 +126,26 @@ def static():
     # owner 12-19 PM: "use the best quality you can get": Reduce Motion never lowers a hub's sharpness; phones draw at 3x
     check("hubs.js: full quality under Reduce Motion (lite only on a weak/slow device), up to 3x on a phone",
           "const lite = tier() === 'lite'" in rt and "phone() ? 3 : 2" in rt)
+    # day-1219-scoutweb3d: the 3D web of the vault (lazy module on the Scout hub) + the Data page's Before the bell card
+    w3, w3c = read("renaissance/hubs/s_web3d.js"), read("renaissance/hubs/web3d.css")
+    w3code = re.sub(r"/\*.*?\*/", "", w3, flags=re.S)
+    check("s_web3d.js: no URL text (vendored three only, relative fetch)", not re.search(r"https?://", w3code))
+    check("s_web3d.js: reads no account file", not ACCOUNT_FILES.search(w3))
+    check("s_web3d.js: no account word or bot name in its text", not (ACCOUNT_WORDS.search(w3code) or BOT_WORDS.search(w3code)), (ACCOUNT_WORDS.search(w3code) or BOT_WORDS.search(w3code) or [""])[0])
+    check("s_web3d.js: seeded (no Math.random)", "Math.random" not in w3)
+    check("s_web3d.js: fact text set as text, never markup", "sText.textContent = n.t" in w3 and "innerHTML" not in w3)
+    check("s_web3d.js: source colours (cyan, orange, silver, violet) and spiders (red, blue, green, pink)",
+          all(c in w3 for c in ("0x45D3FF", "0xFF8A3D", "0xDDE3EC", "0xB18CFF", "0xFF5A5F", "0x4D8DFF", "0x57E389", "0xFF6FAE")))
+    check("s_web3d.js: hub renderer conventions (OlyPerf gl + raf, DPR cap, MSAA, bloom, dispose)",
+          all(x in w3 for x in ("P().gl(", "P().raf(", "dprMax", "samples: msaa", "UnrealBloomPass", "forceContextLoss")))
+    check("s_web3d.js: Close, Esc and back", all(x in w3 for x in ("'Escape'", "'popstate'", "w3-x")))
+    check("web3d.css: no gold, no serif, no purple background", not re.search(r"Iowan|Palatino|Georgia|serif\b|gold|#?FFD700|champagne", re.sub(r"sans-serif", "", re.sub(r"/\*.*?\*/", "", w3c, flags=re.S)), re.I))
+    check("scout.html: '3D web' button, web3d.css and a lazy module (s_scout.js / crawler.css untouched by this lane)",
+          'id="crWeb3d"' in sh and 'href="web3d.css' in sh and "import('./s_web3d.js" in sh)
+    dh, dj, dc = read("renaissance/data.html"), read("renaissance/data.js"), read("renaissance/data.css")
+    check("data.html: Before the bell card (4 lines max, ready line) after the page head, before the hubs", -1 < dh.find('id="dtBell"') < dh.find('class="dt-hubs"') and "Before the bell: ready at 8:00 AM ET" in dh)
+    check("data.js: reads nq/hubs/bell.json, older than today shows the ready line, text only", "nq/hubs/bell.json" in dj and "BELL_WAIT" in dj and "slice(0, 4)" in dj)
+    check("data.css: Before the bell is ice blue (no gold)", ".dt-bell" in dc and "#45D3FF" in dc)
     bad = [h for h in HUBS if jpeg_size(os.path.join(WEB, "renaissance/hubs/poster-%s.jpg" % h)) != (720, 794)]
     check("hub posters drawn at 2x (720 x 794, tools/hubs/hub_posters.py)", not bad, bad)
 
@@ -273,6 +293,70 @@ def browser():
                     check("%s (%s): 'drag to turn' hint clear of 3D labels" % (h, nm), r["shown"] and not r["hit"], str(r)[:200])
                     pg.close()
             pc.close()
+            # day-1219-scoutweb3d: the 3D web of the vault on the Scout hub (open, stars drawn, a tap reads a fact, Close / Esc / back) and Before the bell
+            pg = ctx.new_page()
+            errs, cerrs = [], []
+            pg.on("pageerror", lambda e, errs=errs: errs.append(str(e)))
+            pg.on("console", lambda m, cerrs=cerrs: cerrs.append(m.text) if m.type == "error" else None)
+            pg.goto(base + "renaissance/hubs/scout.html", wait_until="load")
+            pg.wait_for_selector("#crWeb3d", timeout=20000)
+            pg.click("#crWeb3d")
+            try:
+                pg.wait_for_function("window.WEB3D && window.WEB3D.ready && window.WEB3D.frames > 20", timeout=45000)
+            except Exception:
+                pass
+            pg.wait_for_timeout(1200)
+            w3 = pg.evaluate("() => window.WEB3D ? {ready: WEB3D.ready, frames: WEB3D.frames, nodes: WEB3D.nodes, edges: WEB3D.edges, error: WEB3D.error, probe: WEB3D.probe && WEB3D.probe()} : null") or {}
+            check("scout 3D web: opens, ready, one star per fact, silk links", w3.get("ready") and not w3.get("error") and (w3.get("nodes") or 0) >= 20 and (w3.get("edges") or 0) >= w3.get("nodes", 1) - 1, str(w3)[:200])
+            check("scout 3D web: spiders walk the web", ((w3.get("probe") or {}).get("spiders") or 0) >= 2, str(w3.get("probe"))[:120])
+            pg.screenshot(path=os.path.join(os.environ.get("W3_SHOTS", ""), "w3_probe.png")) if os.environ.get("W3_SHOTS") else None
+            pg.evaluate("() => { WEB3D.sample = true; }")
+            pg.wait_for_timeout(500)
+            lit = pg.evaluate("() => WEB3D.lit || 0")
+            check("scout 3D web: the WebGL canvas draws (lit pixels)", lit >= 2, "lit %s of %s" % (lit, pg.evaluate("() => WEB3D.cells || 0")))
+            near = pg.evaluate("() => { const p = WEB3D.probe(); const c = p.stars.filter(s => s.z < 1 && s.x > 20 && s.x < p.w - 20 && s.y > 120 && s.y < p.h - 200); c.sort((a, b) => Math.hypot(a.x - p.w / 2, a.y - p.h / 2) - Math.hypot(b.x - p.w / 2, b.y - p.h / 2)); return c[0] || null; }")
+            fact = ""
+            if near:
+                pg.mouse.click(near["x"], near["y"])
+                pg.wait_for_timeout(400)
+                fact = pg.evaluate("() => { const s = document.querySelector('.w3-sheet'); return s && !s.hidden ? s.innerText : ''; }") or ""
+            check("scout 3D web: a tap on a star opens its fact and source", len(fact) > 20 and "Source:" in fact, fact[:120])
+            check("scout 3D web: no $ amount, account word or bot name on screen", not (ACCOUNT_WORDS.search(fact) or BOT_WORDS.search(pg.evaluate("() => document.querySelector('.w3-root').innerText"))))
+            check("scout 3D web: no sideways scroll", pg.evaluate("() => document.documentElement.scrollWidth") <= 403)
+            pg.keyboard.press("Escape")
+            pg.wait_for_timeout(250)
+            check("scout 3D web: Esc closes the fact, Esc again closes the web", pg.evaluate("() => !!document.querySelector('.w3-root')"))
+            pg.keyboard.press("Escape")
+            pg.wait_for_timeout(500)
+            check("scout 3D web: closed (view removed, context freed)", pg.evaluate("() => !document.querySelector('.w3-root') && !window.WEB3D"))
+            pg.click("#crWeb3d")
+            pg.wait_for_selector(".w3-root", timeout=10000)
+            pg.go_back()
+            pg.wait_for_timeout(600)
+            check("scout 3D web: the phone's back closes it", pg.evaluate("() => !document.querySelector('.w3-root')") and "scout.html" in pg.url)
+            check("scout 3D web: 0 page errors, 0 console errors", not errs and not cerrs, "; ".join(errs + cerrs)[:300])
+            pg.close()
+            # Before the bell: the ready line until today's file exists, then four lines (a fixture, never real data)
+            import datetime as _dt
+            today = _dt.datetime.now(_dt.timezone(_dt.timedelta(hours=-5))).strftime("%Y-%m-%d")
+            for label, body in (("missing", None), ("older than today", '{"date":"2020-01-02","overnight_pts":50}'),
+                                ("today", '{"date":"%s","overnight_pts":-87.5,"releases":[{"time":"8:30","name":"Jobs report"},{"time":"2:00 PM","name":"Fed minutes"}],"range":{"x":1.4,"n":38}}' % today)):
+                pg = ctx.new_page()
+                if body is None:
+                    pg.route("**/nq/hubs/bell.json*", lambda r: r.fulfill(status=404, body="no"))
+                else:
+                    pg.route("**/nq/hubs/bell.json*", lambda r, _q=None, body=body: r.fulfill(status=200, content_type="application/json", body=body))
+                pg.goto(base + "renaissance/data.html?intro=0", wait_until="load")
+                pg.wait_for_function("document.getElementById('dtBell') && document.getElementById('dtBell').dataset.state !== 'loading'", timeout=15000)
+                pg.wait_for_timeout(500)
+                r = pg.evaluate("() => { const s = document.getElementById('dtBell'); return { t: s.innerText, n: s.querySelectorAll('li').length, w: s.getBoundingClientRect().width, sw: document.documentElement.scrollWidth, state: s.dataset.state }; }")
+                if label == "today":
+                    check("Before the bell (%s): four lines, overnight points, ET times, range x with n" % label,
+                          r["state"] == "ready" and r["n"] == 4 and "87" in r["t"] and "8:30 ET" in r["t"] and "1.4x" in r["t"] and "38" in r["t"], str(r)[:200])
+                else:
+                    check("Before the bell (%s): ready at 8:00 AM ET" % label, r["state"] == "wait" and "ready at 8:00 AM ET" in r["t"], str(r)[:200])
+                check("Before the bell (%s): fits 402 px, no sideways scroll" % label, r["sw"] <= 403 and r["w"] <= 402, str(r)[:120])
+                pg.close()
             b.close()
     finally:
         srv.shutdown()
