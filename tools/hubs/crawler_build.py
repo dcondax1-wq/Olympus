@@ -388,7 +388,7 @@ def nq_doc(bars: list, vxn: dict) -> dict:
         blocks.append({"t": "p", "x": f"VXN closed at {vx_last:.2f}. Since {y0}, with VXN under 18 the next NQ day ranged "
                                       f"{avg['calm']:.2f}% on average; from 18 to 25, {avg['mid']:.2f}%; above 25, {avg['wild']:.2f}% "
                                       f"({sum(len(v) for v in buckets.values()):,} sessions)."})
-        blocks.append(obs("nq-vxn-range", f"Volatility sets the day: with VXN at {vx_last:.1f}, NQ's next day has averaged about "
+        blocks.append(obs("nq-vxn-range", f"Volatility sets the day: with VXN at {vx_last:.1f} ({short_date(days[-1])[:-6]} close), NQ's next day has averaged about "
                           f"{pts:,} points of range at today's price (under 18: {_r5(avg['calm'] / 100 * px):,}; above 25: "
                           f"{_r5(avg['wild'] / 100 * px):,}).", f"~{pts:,} pts/day", f"{vx_last:.2f}", v=f"{pts}"))
     # what the history says
