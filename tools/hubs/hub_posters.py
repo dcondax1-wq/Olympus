@@ -19,6 +19,7 @@ import threading
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 WEB = os.path.join(ROOT, "tools", "web_public")
 WAIT = {"scout": 15000}                    # the scout poster: the crawler mid-table (boxed figures, the green row bar)
+WIDE = {"scout"}                            # Scout 2.0, the Hive: four spiders on four pages at once
 HUBS = ["terrain", "vol", "calendar", "brain", "liquidity", "gamma", "twins", "scout"]
 HIDE = (".hub-top,.hub-sheet,.hub-hint,.hub-fallback,.hub-tags,.cr-hud,.cr-say,.cr-sheet,.cr-fail{display:none!important}"
         ".hub-stage::after{display:none}")
@@ -48,12 +49,15 @@ def main(argv=None) -> int:
                 pg = ctx.new_page()
                 pg.goto(base + "renaissance/hubs/%s.html" % h, wait_until="load")
                 pg.add_style_tag(content=HIDE)
+                big = h in WIDE
+                if big:                           # the hive: a 2x2 wall of pages, shot at twice the size, scaled down
+                    pg.set_viewport_size({"width": 720, "height": 794})
                 try:
                     pg.wait_for_function("window.HUB && window.HUB.ready && window.HUB.frames > 10", timeout=45000)
                 except Exception:
                     pass
                 pg.wait_for_timeout(WAIT.get(h, a.wait))
-                png = pg.screenshot(clip={"x": 0, "y": 60, "width": 360, "height": 397})
+                png = pg.screenshot(clip={"x": 0, "y": 0, "width": 720, "height": 794} if big else {"x": 0, "y": 60, "width": 360, "height": 397})
                 im = Image.open(io.BytesIO(png)).convert("RGB").resize((360, 397), Image.LANCZOS)
                 out = os.path.join(WEB, "renaissance", "hubs", "poster-%s.jpg" % h)
                 im.save(out, "JPEG", quality=80, optimize=True, progressive=True)

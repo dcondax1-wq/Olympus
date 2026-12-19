@@ -217,6 +217,17 @@ def main():
     new = [b for b in fo if "-new" in b["id"]]
     check("c. what is new against the last statement (and only that)",
           len(new) == 1 and "Inflation has moved up" in new[0]["x"], [b["x"] for b in new])
+    wds = [b for b in f["blocks"] if b.get("t") == "p" and b.get("dw")]
+    check("c. word diff: the changed paragraph marks its new words and the removed ones (the Jumper's job)",
+          any(b["dw"]["a"] and b["dw"]["r"] for b in wds), [b.get("dw") for b in wds])
+    w = C.word_diff("The Committee decided to raise the rate today", ["The Committee decided to hold the rate today"])
+    check("c. word diff: 'hold' -> 'raise' = word 4 added, 'hold' removed before it",
+          w == {"a": [4], "r": [[4, "hold"]]}, w)
+    check("c. word diff: same paragraph -> nothing; unrelated -> all new",
+          C.word_diff("Same words here", ["Same words here"]) is None
+          and C.word_diff("Totally new text", ["Nothing alike whatsoever in this one at all"]) == {"a": [0, 1, 2], "r": []})
+    check("c. word diff: every added index is a real word", all(0 <= i < len(b["x"].split()) for b in wds for i in b["dw"]["a"])
+          and all(0 <= r[0] <= len(b["x"].split()) for b in wds for r in b["dw"]["r"]))
     sents = C._sentences(["Voting for the action were Lisa D. Cook and others. The Committee judges that the U.S. economy grew at a solid pace."])
     check("c. sentences never split at an initial or 'U.S.'; voting lists skipped",
           sents == ["The Committee judges that the U.S. economy grew at a solid pace."], sents)
