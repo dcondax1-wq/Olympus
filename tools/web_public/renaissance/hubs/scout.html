@@ -11,21 +11,23 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olympus">
 <meta name="theme-color" content="#000000">
-<title>Scout · Data hubs</title>
+<title>Scout · the Hive · Data hubs</title>
 <link rel="stylesheet" href="../base.css">
 <link rel="stylesheet" href="../obsidian.css">
 <link rel="stylesheet" href="hubs.css?v=1">
-<link rel="stylesheet" href="crawler.css?v=1">
+<link rel="stylesheet" href="crawler.css?v=2">
 <script src="../../olympus/perf.js?v=p4"></script><!-- OlyPerf: tier, dpr cap, the one shared frame loop -->
 </head>
-<!-- DATA HUB 8 · SCOUT, THE CRAWLER (owner 12-19, a TikTok he sent: a spider crawling an NVDA 10-Q, "32 figures · 7 observations";
+<!-- DATA HUB 8 · SCOUT 2.0, THE HIVE (owner 12-19 "multiple pages / different speeds / more types of spiders ... Push the spider
+     quickly"): four pages at once, four species (Scout, Jumper, Weaver, Runner); tap a page = the full reading view below.
+     SCOUT, THE CRAWLER (owner 12-19, a TikTok he sent: a spider crawling an NVDA 10-Q, "32 figures · 7 observations";
      "always continuing to learn and read and adapt, whether it's business, trading or whatever money important lessons. Built exactly
      how the TikTok shows it"). A line-drawn spider reads real documents the nightly build fetched (company filings from SEC EDGAR, the
      Fed's statement, Treasury yields, the NQ futures week + lessons measured since 2021): pink boxes on the figures, a green bar on the
      row it extracts, an observation pops when it learns one. It never reads an account file. Data: nq/hubs/crawler.json
      (tools/hubs/crawler_build.py, nightly). -->
-<body class="t-obsidian hub hub-scout hub-crawl" style="--hub-acc: #FF3D7F; --hub-acc-l: #C2185B">
-<canvas id="crawl" role="img" aria-label="A spider crawls a financial document, boxing every figure it reads and popping an observation when it learns one"></canvas>
+<body class="t-obsidian hub hub-scout hub-crawl cr-hive" style="--hub-acc: #FF3D7F; --hub-acc-l: #C2185B">
+<canvas id="crawl" role="img" aria-label="The hive: four spiders read four documents at once. Scout boxes the figures in company filings, Jumper marks what changed in the Fed statement, Weaver spins silk between table figures, Runner sprints the NQ lessons. Tap a page to follow one."></canvas>
 <p class="cr-fail" id="crFail" hidden></p>
 <header class="hub-top">
   <a class="hub-back" href="../data.html" aria-label="Back to Data"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Data</a>
@@ -34,14 +36,17 @@
 </header>
 <section class="cr-hud" id="crHud" aria-label="Reading controls">
   <p class="cr-say" id="crSay" aria-live="polite"></p>
+  <ul class="cr-lines" id="crLines" aria-label="What each spider is doing"></ul>
   <p class="cr-pill" id="crPill"><b id="crDoc">SCOUT</b><span><b id="crFig">0</b> <i id="crFigK">figures</i></span><span><b id="crObs">0</b> <i id="crObsK">observations</i></span></p>
   <div class="cr-row">
     <button class="cr-b cr-pause" id="crPause" type="button" aria-pressed="false">Pause</button>
-    <button class="cr-b" id="crBack" type="button" aria-label="Back 10 seconds">10<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg></button>
+    <button class="cr-b cr-focus-only" id="crBack" type="button" aria-label="Back 10 seconds">10<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg></button>
     <div class="cr-speed" role="group" aria-label="Reading speed"><button type="button" data-s="0.5" aria-pressed="false">0.5x</button><button type="button" data-s="1" aria-pressed="true">1x</button><button type="button" data-s="2" aria-pressed="false">2x</button><button type="button" data-s="4" aria-pressed="false">4x</button></div>
     <button class="cr-b cr-live is-on" id="crLive" type="button" aria-label="Follow the reading live"><i></i>LIVE</button>
+    <button class="cr-b cr-ask cr-hive-only" id="crAsk2" type="button" aria-haspopup="dialog">Ask</button>
   </div>
-  <div class="cr-row">
+  <div class="cr-row cr-focus-only">
+    <button class="cr-b cr-hiveb" id="crHiveB" type="button" aria-label="Back to the hive: every spider at once">Hive</button>
     <button class="cr-b cr-jump" id="crJump" type="button">Jump to statements</button>
     <button class="cr-b cr-ask" id="crAsk" type="button" aria-haspopup="dialog">Ask</button>
   </div>
@@ -60,6 +65,6 @@
     <ol class="cr-ans" id="crAns"></ol>
   </div>
 </section>
-<script type="module" src="s_scout.js?v=3"></script>
+<script type="module" src="s_scout.js?v=4"></script>
 </body>
 </html>

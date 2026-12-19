@@ -1,12 +1,16 @@
-/* Hub 08 · Scout, the crawler (owner 12-19, the TikTok he sent: a spider crawling an NVDA 10-Q, pink boxes on the figures, a green bar
- * on the row it extracts, "32 figures · 7 observations", Pause / 10 / 0.5x 1x 2x 4x / LIVE / Jump to statements / Ask; "always
- * continuing to learn and read and adapt, whether it's business, trading or whatever money important lessons").
- * One canvas: the document is laid out once per doc (words, tables, headings) and painted to a bitmap; each frame draws the visible slice,
- * then the live layer: word boxes that fade behind the reader, a pink box on every figure read, the green row bar, the section chip, the
- * observation that pops when it learns one (it shrinks to a chip and stays), the web threads, and the spider (8 legs, two-bone IK, a
- * stepping gait whose feet land on words). It reads the documents the nightly build made (nq/hubs/crawler.json: company filings from
- * SEC EDGAR, the Fed's statement, Treasury yields, the NQ futures week + lessons measured since 2021) in turn, new ones first, and
- * remembers where it stopped on this phone. Ask searches what it has learned, on the phone. Never an account file, no outside call. */
+/* Hub 08 · Scout 2.0, THE HIVE (owner 12-19: "all focus deep within the web crawler, make it look cooler, maybe multiple pages /
+ * different speeds / more types of spiders ... Push the spider quickly"; "how can I see multiple at once doing work?"; the TikTok: a
+ * spider crawling an NVDA 10-Q, pink boxes on the figures, a green bar on the row it extracts, Pause / 10 / 0.5x-4x / LIVE / Ask).
+ * One canvas, a wall of pages (phone: 4 strips, tablet 2x2, PC 4 columns), each with its own spider working at the same time:
+ *   SCOUT  (cyan line spider, medium) reads the SEC filings: pink boxes on figures, the green row bar, observations.
+ *   JUMPER (small, fast, hops in arcs with a dragline) skims the Fed statement and marks what changed since the last one
+ *          (added = green, removed = red strike; crawler.json p blocks carry "dw" from crawler_build.word_diff).
+ *   WEAVER (big, slow, gold) works the tables (Treasury yields, the NQ week) and spins silk between related figures: a web grows.
+ *   RUNNER (red, sprints) races the NQ lessons.
+ * When a spider finishes its doc the page turns and it takes the next one nobody else holds (all 11 roam). Tap a page = FOCUS (the full
+ * reading view with the HUD); Hive goes back. Each page is laid out once and painted to a bitmap; each frame draws the visible slice
+ * clipped to its pane, then the live layer (boxes, fills, the web, trails, particles, the spider + its shadow). DPR cap 2, the loop
+ * sleeps when hidden or under an intro film, a still frame for reduced motion / the OlyPerf 'off' tier. Never an account file. */
 const D = document, WIN = window;
 const PERF = WIN.OlyPerf || null;
 const $ = (id) => D.getElementById(id);
@@ -18,49 +22,83 @@ const MONO = 'ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospac
 const NUM = /^[(\-+\u2212$]*\d[\d,./\-]*%?\)?[,.;:)]*$/;
 const MONTH = /^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?,?$/;
 const norm = (s) => String(s || '').replace(/^[($\u201c]+/, '').replace(/[),;:.\u201d]+$/, '');
+let SEED = 0x9e3779b9;                                  // a seeded generator: the same sparks on every open
+const rnd = () => { SEED = (Math.imul(SEED ^ (SEED >>> 15), 2246822507) + 0x6d2b79f5) >>> 0; return SEED / 4294967296; };
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode: it just starts over */ } },
 };
 const REDUCE = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })();
+const held = () => D.documentElement.classList.contains('oly-intro-on');
 const DW = { w: 0.085, h: 0.06, d: 0.15, n: 0.3, o: 1.9, sec: 0.35, row: 0.1 };          // seconds a step takes at 1x
+/* the four species: look, gait, pace (x the step time: < 1 = faster), the docs it goes to first */
+const SPECIES = {
+  scout: { name: 'Scout', col: 'cyan', scale: 1, pace: 1, gait: 'walk', kk: 70, legT: 1, lp: 1, pref: (d) => (d.kind === 'business' ? 1 : 0) },
+  jumper: { name: 'Jumper', col: 'jump', scale: 0.62, pace: 0.55, gait: 'hop', kk: 90, legT: 0.7, lp: 0.62, pref: (d) => (d.id === 'fomc' ? 1 : 0) },
+  weaver: { name: 'Weaver', col: 'gold', scale: 1.18, pace: 1.75, gait: 'walk', kk: 22, legT: 1.7, lp: 1.08, pref: (d) => (d.id === 'ust' ? 2 : d.id === 'nq-week' ? 1 : 0) },
+  runner: { name: 'Runner', col: 'red', scale: 0.78, pace: 0.42, gait: 'walk', kk: 190, legT: 0.55, lp: 1.15, pref: (d) => (d.id === 'nq-week' ? 1 : 0) },
+};
+const ORDER = ['scout', 'jumper', 'weaver', 'runner'];
 const cv = $('crawl'), ctx = cv.getContext('2d');
 const mc = D.createElement('canvas').getContext('2d');
 const S = {
-  data: null, queue: [], qi: 0, L: null, step: 0, dwell: 0.6, cur: 0, speed: 1, run: true, live: true,
-  view: 0, vv: 0, drag: null, slide: 0, fade: 1, swap: null, figs: 0, obsN: 0, pops: [], chips: [], fth: [], row: null,
-  secI: 0, secAt: -9, swing: null, sayT: 0, t: nowS(), saveT: 0, pal: {}, W: 0, H: 0, dpr: 1, fs: 1, sp: 1, docX: 14, docW: 360,
-  top: 120, bot: 220, bx: 0, by: 0, bvx: 0, bvy: 0, ang: -1.2, legs: [], mem: {}, asofDay: '',
+  data: null, docs: [], R: [], focus: -1, speed: 1, run: true, still: false, t: nowS(), saveT: 0, hudT: 0, pal: {}, W: 0, H: 0, dpr: 1,
+  fs: 1, sp: 1, top: 120, bot: 220, fly: [], mem: {}, asofDay: '', sayT: 0,
 };
-const HUB = WIN.HUB = { ready: false, frames: 0, error: '', read: { figures: 0, obs: 0, docs: 0 }, probe };
+const HUB = WIN.HUB = { ready: false, frames: 0, error: '', read: { figures: 0, obs: 0, docs: 0, changes: 0, threads: 0 }, probe, mode: 'hive', spiders: 0 };
 
 function palette() {
   const cs = getComputedStyle(D.body), v = (k) => cs.getPropertyValue('--cr-' + k).trim();
   const p = {};
-  for (const k of ['bg', 'ink', 'head', 'dim', 'rule', 'mark', 'pink', 'pinkfill', 'pinkink', 'blue', 'cyan', 'body', 'green', 'greenink', 'teal']) p[k] = v(k) || '#888';
+  for (const k of ['bg', 'card', 'ink', 'head', 'dim', 'rule', 'mark', 'pink', 'pinkfill', 'pinkink', 'blue', 'cyan', 'body', 'green', 'greenink',
+    'teal', 'jump', 'gold', 'red', 'redfill', 'shadow', 'silk']) p[k] = v(k) || '#888';
   return p;
 }
 
+/* ---------------------------------------------------------------- geometry: the wall (hive) or one page (focus) */
 function measure() {
   const W = Math.max(280, WIN.innerWidth), H = Math.max(400, WIN.innerHeight);
-  const tier = D.documentElement.getAttribute('data-oly-tier');
   S.W = W; S.H = H;
-  S.dpr = Math.min(WIN.devicePixelRatio || 1, tier === 'lite' || tier === 'off' ? 2 : 3);
+  S.dpr = Math.min(WIN.devicePixelRatio || 1, 2);
   cv.width = Math.round(W * S.dpr); cv.height = Math.round(H * S.dpr);
   S.fs = clamp(W / 402, 1, 1.25); S.sp = clamp(W / 402, 0.9, 1.3);
-  S.docW = Math.min(W - 28, 720); S.docX = Math.round((W - S.docW) / 2);
-  const top = D.querySelector('.hub-top').getBoundingClientRect().bottom, pill = $('crPill').getBoundingClientRect().top;
-  S.top = top + 6; S.bot = H - pill + 14;
+  const top = D.querySelector('.hub-top').getBoundingClientRect().bottom;
+  const hud = $('crHud'), first = [...hud.children].find((e) => e.offsetParent !== null && e.getBoundingClientRect().height > 0);
+  const hudTop = first ? first.getBoundingClientRect().top : H + 6;   // no HUD (the poster): the wall takes the screen
+  S.top = top + 6; S.bot = H - hudTop + 14;
+  S.hiveTop = top + 2; S.hiveBot = H - hudTop + 8;
+}
+function hiveCols() { return S.W >= 1100 ? 4 : S.W >= 640 ? 2 : 1; }
+function geomHive(R) {
+  const cols = hiveCols(), rows = Math.ceil(S.R.length / cols), gap = S.W >= 640 ? 12 : 7, side = S.W >= 640 ? 16 : 8;
+  const y0 = S.hiveTop, hAll = Math.max(rows * 90, S.H - y0 - S.hiveBot);
+  const w = (S.W - side * 2 - gap * (cols - 1)) / cols, h = (hAll - gap * (rows - 1)) / rows;
+  const c = R.i % cols, r = Math.floor(R.i / cols);
+  R.pane = { x: side + c * (w + gap), y: y0 + r * (h + gap), w, h };
+  R.fs = clamp(w / 402, 0.84, 1.08);
+  R.titleH = Math.round(22 * R.fs);
+  const pad = Math.round(10 * R.fs);
+  R.docX = pad; R.docW = w - pad * 2; R.top = R.titleH + 6; R.bot = 4;
+  R.s = R.spec.scale * clamp(w / 402, 0.8, 1.15) * (h < 260 ? 0.46 : 0.6);
+  R.framed = true;
+}
+function geomFocus(R) {
+  R.pane = { x: 0, y: 0, w: S.W, h: S.H };
+  R.fs = S.fs; R.docW = Math.min(S.W - 28, 720); R.docX = Math.round((S.W - R.docW) / 2);
+  R.top = S.top; R.bot = S.bot; R.titleH = 0;
+  R.s = R.spec.scale * S.sp;
+  R.framed = false;
 }
 
 /* ---------------------------------------------------------------- layout: blocks -> tokens (reading order) + steps */
-function layout(doc) {
-  const fs = S.fs, X = S.docX, Wd = S.docW;
+function layout(doc, R) {
+  const fs = R.fs, X = R.docX, Wd = R.docW;
   const F = { title: `700 ${13 * fs}px ${SANS}`, sub: `400 ${9.5 * fs}px ${SANS}`, h: `700 ${11 * fs}px ${SANS}`, p: `400 ${10.5 * fs}px ${SANS}`,
     u: `italic 400 ${9.5 * fs}px ${SANS}`, th: `600 ${9 * fs}px ${SANS}`, td: `400 ${10 * fs}px ${SANS}`, mk: `700 ${8 * fs}px ${MONO}`,
-    lab: `800 ${16 * fs}px ${SANS}`, chip: `700 ${8.5 * fs}px ${MONO}` };
+    lab: `800 ${(R.framed ? 12 : 16) * fs}px ${SANS}`, chip: `700 ${8.5 * fs}px ${MONO}` };
   const LH = { title: 17 * fs, sub: 13 * fs, h: 15 * fs, p: 15 * fs, u: 13 * fs, th: 12 * fs, td: 15 * fs };
-  const L = { doc, toks: [], steps: [], rules: [], marks: [], secs: [], tabs: [], H: 0, F };
+  const L = { doc, toks: [], steps: [], rules: [], marks: [], secs: [], tabs: [], H: 0, F, diff: false };
   let y = 4, bi = -1;
   const tok = (t, role, k, x, yy, w, h, f, extra) => {
     const i = L.toks.length;
@@ -70,22 +108,44 @@ function layout(doc) {
     return i;
   };
   const kindOf = (w, base) => (NUM.test(w) ? 'n' : MONTH.test(w) ? 'd' : base);
-  const wrap = (text, role, base, x, maxW, f, h, align) => {
+  /* items: [{w, ad, rm, grp}] -> lines of tokens */
+  const wrapItems = (items, role, base, x, maxW, f, h, align) => {
     mc.font = f;
-    const sp = mc.measureText(' ').width, words = String(text || '').split(/\s+/).filter(Boolean);
+    const sp = mc.measureText(' ').width;
     let line = [], lw = 0;
     const flush = () => {
       if (!line.length) return;
       let cx = align === 'right' ? x + maxW - lw : x;
-      for (const [w, ww] of line) { tok(w, role, kindOf(w, base), cx, y, ww, h, f); cx += ww + sp; }
+      for (const [it, ww] of line) {
+        const ex = it.rm ? { rm: 1, grp: it.grp } : it.ad ? { ad: 1, grp: it.grp } : null;
+        tok(it.w, it.rm ? 'rm' : role, it.rm ? 'r' : kindOf(it.w, base), cx, y, ww, h, f, ex);
+        cx += ww + sp;
+      }
       y += h; line = []; lw = 0;
     };
-    for (const w of words) {
-      const ww = mc.measureText(w).width;
+    for (const it of items) {
+      const ww = mc.measureText(it.w).width;
       if (line.length && lw + sp + ww > maxW) flush();
-      lw += (line.length ? sp : 0) + ww; line.push([w, ww]);
+      lw += (line.length ? sp : 0) + ww; line.push([it, ww]);
     }
     flush();
+  };
+  const wrap = (text, role, base, x, maxW, f, h, align) =>
+    wrapItems(String(text || '').split(/\s+/).filter(Boolean).map((w) => ({ w })), role, base, x, maxW, f, h, align);
+  const diffItems = (text, dw) => {
+    const words = String(text || '').split(/\s+/).filter(Boolean), add = new Set(dw.a || []), rm = new Map();
+    for (const [i, s] of dw.r || []) rm.set(i, (rm.get(i) || []).concat(String(s).split(/\s+/).filter(Boolean)));
+    const out = [];
+    let prevAd = false;
+    for (let i = 0; i <= words.length; i++) {
+      const gone = rm.get(i);
+      if (gone) gone.forEach((w, j) => out.push({ w, rm: 1, grp: j === 0 }));
+      if (i === words.length) break;
+      const ad = add.has(i);
+      out.push({ w: words[i], ad, grp: ad && !prevAd });
+      prevAd = ad;
+    }
+    return out;
   };
   const table = (b) => {
     const cols = b.c || [], rows = b.r || [];
@@ -108,6 +168,7 @@ function layout(doc) {
     y = maxY + 2;
     L.rules.push({ x: X + c1, y, w: Wd - c1, a: 1 });
     y += 3;
+    const ti = L.tabs.length;
     for (const r of rows) {
       const ry = y, lab = String(r[0] || '');
       L.steps.push({ k: 'row', y: ry, h: LH.td });
@@ -116,11 +177,13 @@ function layout(doc) {
       const lf = lw > c1 - 8 ? `400 ${Math.max(7.5, (10 * fs * (c1 - 8)) / lw).toFixed(2)}px ${SANS}` : F.td;
       wrap(lab, 'ink', 'w', X, 9999, lf, LH.td);
       for (let c = 1; c < n; c++) {
-        const txt = String(r[c] == null ? '' : r[c]);
+        let txt = String(r[c] == null ? '' : r[c]);
         if (!txt) continue;
         mc.font = F.td;
-        const w = mc.measureText(txt).width, right = X + c1 + c * cw - 2;
-        tok(txt, 'ink', NUM.test(txt) ? 'n' : 'w', right - w, ry, w, LH.td, F.td, { ctx: lab + ' \u00b7 ' + String(cols[c] || ''), cell: 1 });
+        let w = mc.measureText(txt).width;
+        if (w > cw - 3 && !NUM.test(txt)) { while (txt.length > 3 && mc.measureText(txt + '.').width > cw - 3) txt = txt.slice(0, -1); txt += '.'; w = mc.measureText(txt).width; }
+        const right = X + c1 + c * cw - 2;
+        tok(txt, 'ink', NUM.test(txt) ? 'n' : 'w', right - w, ry, w, LH.td, F.td, { ctx: lab + ' \u00b7 ' + String(cols[c] || ''), cell: 1, col: c, tab: ti });
       }
       y = ry + LH.td;
       L.rules.push({ x: X, y: y - 1, w: Wd, a: 0.55 });
@@ -145,7 +208,9 @@ function layout(doc) {
     } else if (b.t === 'u') {
       wrap(b.x, 'dim', 'w', X, Wd, F.u, LH.u, 'right');
     } else if (b.t === 'p') {
-      y += 2 * fs; wrap(b.x, 'ink', 'w', X, Wd, F.p, LH.p); y += 6 * fs;
+      y += 2 * fs;
+      if (b.dw && (b.dw.a || b.dw.r)) { L.diff = true; wrapItems(diffItems(b.x, b.dw), 'ink', 'w', X, Wd, F.p, LH.p); } else wrap(b.x, 'ink', 'w', X, Wd, F.p, LH.p);
+      y += 6 * fs;
     } else if (b.t === 'tab') {
       y += 2 * fs; L.tabs.push(L.steps.length); table(b); y += 8 * fs;
     } else if (b.t === 'o') {
@@ -161,10 +226,11 @@ function layout(doc) {
   return L;
 }
 
-function paint(L) {
-  const p = S.pal, W = S.W;
+function paint(L, R) {
+  const p = S.pal, W = R.pane.w;
   let d = S.dpr;
-  while (W * d * L.H * d > 15e6 && d > 1) d -= 0.25;
+  const cap = S.focus >= 0 ? 15e6 : 7e6;
+  while (W * d * L.H * d > cap && d > 1) d -= 0.25;
   const c = D.createElement('canvas');
   c.width = Math.ceil(W * d); c.height = Math.ceil(L.H * d);
   const g = c.getContext('2d');
@@ -174,156 +240,200 @@ function paint(L) {
   g.globalAlpha = 1;
   g.font = L.F.mk; g.lineWidth = 1; g.strokeStyle = p.mark; g.fillStyle = p.mark;
   for (const m of L.marks) {
-    const t = String(m.n), w = g.measureText(t).width + 6 * S.fs;
-    g.strokeRect(m.x + 0.5, m.y + 0.5, w, 11 * S.fs); g.fillText(t, m.x + 3 * S.fs, m.y + 8.6 * S.fs);
+    const t = String(m.n), w = g.measureText(t).width + 6 * R.fs;
+    g.strokeRect(m.x + 0.5, m.y + 0.5, w, 11 * R.fs); g.fillText(t, m.x + 3 * R.fs, m.y + 8.6 * R.fs);
   }
   let f = '';
   for (const t of L.toks) {
     if (t.f !== f) { g.font = t.f; f = t.f; }
+    if (t.rm) {                                           // removed since the last statement: faint red, struck through
+      g.globalAlpha = 0.5; g.fillStyle = p.red; g.fillText(t.t, t.x, t.bl);
+      g.fillRect(t.x, t.y + t.h * 0.5, t.w, 1); g.globalAlpha = 1;
+      continue;
+    }
     g.fillStyle = p[t.role] || p.ink;
     g.fillText(t.t, t.x, t.bl);
   }
   L.bmp = c; L.bd = d;
 }
 
-/* ---------------------------------------------------------------- the library: new documents first, resume where it stopped */
+/* ---------------------------------------------------------------- the library: who reads what, resume where each stopped */
 function seenSet() { return new Set(store.get('scout.seen.v1', [])); }
 function markSeen(doc) {
   const s = store.get('scout.seen.v1', []), k = doc.id + ':' + doc.hash;
   if (!s.includes(k)) { s.push(k); store.set('scout.seen.v1', s.slice(-200)); }
 }
-function buildQueue(docs) {
-  const seen = seenSet();
-  const q = docs.filter((d) => !seen.has(d.id + ':' + d.hash)).concat(docs.filter((d) => seen.has(d.id + ':' + d.hash)));
-  const pos = store.get('scout.pos.v1', null);
-  if (pos) {
-    const i = q.findIndex((d) => d.id === pos.id && d.hash === pos.h);
-    if (i > 0) q.unshift(q.splice(i, 1)[0]);
-    return { q, at: i >= 0 ? pos.s : 0 };
+function rotation(R) {
+  const seen = seenSet(), un = (d) => (seen.has(d.id + ':' + d.hash) ? 1 : 0);
+  const pref = S.docs.filter(R.spec.pref).sort((a, b) => R.spec.pref(b) - R.spec.pref(a) || un(a) - un(b));
+  return pref.concat(S.docs.filter((d) => !R.spec.pref(d)));
+}
+function taken(doc, R) { return S.R.some((o) => o !== R && o.doc && o.doc.id === doc.id); }
+function nextDoc(R) {
+  const rot = rotation(R), n = rot.length, i0 = R.doc ? rot.findIndex((d) => d.id === R.doc.id) : -1;
+  if (R.doc && !R.spec.pref(R.doc)) {          // back from roaming: its own kind of page first, when nobody holds it
+    const home = rot.find((d) => R.spec.pref(d) && !taken(d, R));
+    if (home) return home;
   }
-  return { q, at: 0 };
+  for (let k = 1; k <= n; k++) { const d = rot[(i0 + k + n) % n]; if (!taken(d, R)) return d; }
+  return rot[0];
 }
 
-function setDoc(doc, at) {
-  const L = layout(doc);
-  paint(L);
-  S.L = L; S.step = 0; S.dwell = 0.5; S.cur = 0; S.figs = 0; S.obsN = 0; S.pops = []; S.chips = []; S.fth = []; S.row = null;
-  S.secI = 0; S.secAt = nowS(); S.live = true;
+function mkReader(sp, i) {
+  return { sp, spec: SPECIES[sp], i, pane: { x: 0, y: 0, w: 400, h: 400 }, L: null, doc: null, step: 0, dwell: 0.5, cur: 0, hopTok: 0, figs: 0,
+    obsN: 0, chg: 0, thr: 0, pops: [], chips: [], fth: [], row: null, secI: 0, secAt: -9, swing: null, view: 0, vv: 0, drag: null, slide: 0,
+    fade: 1, swap: null, live: true, bx: 0, by: 0, bvx: 0, bvy: 0, ang: -1.2, legs: [], hop: null, anchors: [], trail: [], trailT: 0,
+    parts: [], web: [], caught: [], docs: 0 };
+}
+
+function setDoc(R, doc, at) {
+  const L = layout(doc, R);
+  paint(L, R);
+  Object.assign(R, { L, doc, step: 0, dwell: 0.5, cur: 0, hopTok: 0, figs: 0, obsN: 0, chg: 0, thr: 0, pops: [], chips: [], fth: [], row: null,
+    secI: 0, secAt: nowS(), live: true, web: [], caught: [], parts: [], trail: [], anchors: [] });
   if (at > 0) {
-    const n = Math.min(at, L.steps.length - 1);
-    for (let s = 0; s < n; s++) {
-      const st = L.steps[s];
-      if (st.k === 't') { const k = L.toks[st.i]; if (!k.done && k.k === 'n') S.figs++; k.done = true; S.cur = st.i; }
-      else if (st.k === 'o') { st.done = true; S.obsN++; L.toks[st.a].fill = true; S.chips.push({ a: st.a, l: st.o.l }); }
-      else if (st.k === 'sec') S.secI = st.si;
-    }
-    S.step = n;
+    const n = Math.min(at, L.steps.length - 1), t = nowS() - 99;
+    for (let s = 0; s < n; s++) enter(R, L.steps[s], t, true);
+    R.step = n; R.row = null; R.pops = []; R.secAt = -9;
   }
-  const k = L.toks[S.cur] || L.toks[0];
-  S.view = clamp(k.y - focusY(), -S.top, Math.max(-S.top, L.H - (S.H - S.bot)));
-  hud();
+  const k = L.toks[R.cur] || L.toks[0];
+  R.view = clamp(k.y - focusY(R), -R.top, Math.max(-R.top, L.H - (R.pane.h - R.bot)));
 }
 
-function focusY() { return (S.H - S.top - S.bot) * 0.42 + S.top; }
+function focusY(R) { return (R.pane.h - R.top - R.bot) * 0.42 + R.top; }
 
 /* ---------------------------------------------------------------- reading */
-function enter(st, t) {
-  const L = S.L;
+function burst(R, x, y, col, n, sp) {
+  if (S.still) return;
+  for (let j = 0; j < n; j++) {
+    const a = rnd() * Math.PI * 2, v = (30 + rnd() * 70) * (sp || 1);
+    R.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 20, t0: nowS(), life: 0.45 + rnd() * 0.35, col });
+  }
+  if (R.parts.length > 140) R.parts.splice(0, R.parts.length - 140);
+}
+function weave(R, i, t) {
+  const L = R.L, k = L.toks[i], links = [];
+  if (k.cell) {
+    for (let j = R.caught.length - 1; j >= 0; j--) { const o = L.toks[R.caught[j]]; if (o.y === k.y) { links.push(R.caught[j]); break; } }     // along the row
+    for (let j = R.caught.length - 1; j >= 0; j--) { const o = L.toks[R.caught[j]]; if (o.cell && o.tab === k.tab && o.col === k.col && o.y < k.y) { links.push(R.caught[j]); break; } }   // up the column
+  } else if (R.caught.length) links.push(R.caught[R.caught.length - 1]);
+  if (R.sp !== 'weaver' && links.length) links.length = 1;
+  for (const j of links) { R.web.push({ a: j, b: i, t, w: R.sp === 'weaver' ? 1 : 0.45 }); R.thr++; if (!S.quiet) HUB.read.threads++; }
+  if (R.web.length > 220) R.web.splice(0, R.web.length - 220);
+  R.caught.push(i);
+}
+function enter(R, st, t, quiet) {
+  const L = R.L, pace = R.spec.pace;
+  S.quiet = !!quiet;
   if (st.k === 't') {
     const k = L.toks[st.i];
-    S.cur = st.i;
-    if (S.row && k.y !== S.row.y) S.row = null;        // the green bar leaves with its row
+    R.cur = st.i;
+    if (R.row && k.y !== R.row.y) R.row = null;        // the green bar leaves with its row
     const first = !k.done;
     k.done = true; k.read = t;
-    if (S.row && k.y === S.row.y) { S.row.x0 = S.row.x0 == null ? k.x - 4 : Math.min(S.row.x0, k.x - 4); S.row.x1 = Math.max(S.row.x1 || 0, k.x + k.w + 4); }
-    if (k.k === 'n') {
-      if (first) { S.figs++; HUB.read.figures++; }
-      S.fth.push({ i: st.i, t }); if (S.fth.length > 3) S.fth.shift();
-      hud();
+    if (R.row && k.y === R.row.y) { R.row.x0 = R.row.x0 == null ? k.x - 4 : Math.min(R.row.x0, k.x - 4); R.row.x1 = Math.max(R.row.x1 || 0, k.x + k.w + 4); }
+    const hopNow = R.spec.gait !== 'hop' || k.k === 'n' || k.ad || k.rm || (st.i - R.hopTok) > 5 || L.toks[R.hopTok].y !== k.y;
+    if (hopNow) R.hopTok = st.i;
+    if (k.ad || k.rm) {
+      if (first && k.grp) { R.chg++; if (!quiet) HUB.read.changes++; }
+      if (!quiet) burst(R, k.x + k.w / 2, k.y + k.h / 2, k.rm ? S.pal.red : S.pal.green, 5, R.s * 1.4);
+      return DW.n * 0.8 * pace;
     }
-    return DW[k.k] || DW.w;
+    if (k.k === 'n') {
+      if (first) {
+        R.figs++;
+        if (!quiet) { HUB.read.figures++; burst(R, k.x + k.w / 2, k.y + k.h / 2, S.pal[R.spec.col], 7, R.s * 1.6); }
+        weave(R, st.i, t);
+      }
+      R.fth.push({ i: st.i, t }); if (R.fth.length > 3) R.fth.shift();
+    }
+    const base = DW[k.k] || DW.w;
+    return (R.spec.gait === 'hop' && k.k === 'w' ? base * 0.4 : base) * pace;
   }
-  if (st.k === 'row') { S.row = { y: st.y, h: st.h, x0: null, x1: null, t }; return DW.row; }
-  if (st.k === 'sec') { S.secI = st.si; S.secAt = t; S.row = null; return DW.sec; }
+  if (st.k === 'row') { R.row = { y: st.y, h: st.h, x0: null, x1: null, t }; return DW.row * pace; }
+  if (st.k === 'sec') { R.secI = st.si; R.secAt = t; R.row = null; return DW.sec * pace; }
   if (st.k === 'o') {
     const a = L.toks[st.a];
     a.fill = true;
-    if (!st.done) { st.done = true; S.obsN++; HUB.read.obs++; S.chips.push({ a: st.a, l: st.o.l }); }
-    S.pops.push({ a: st.a, l: st.o.l, t });
-    const m = S.mem[st.o.id], adapted = m && m.was && m.d === S.asofDay;
-    say(adapted ? 'Adapted today' : 'Observation ' + S.obsN, st.o.x + (adapted ? ' Before: ' + m.was : ''));
-    hud();
-    return DW.o;
+    if (!st.done) { st.done = true; R.obsN++; if (!quiet) HUB.read.obs++; R.chips.push({ a: st.a, l: st.o.l }); }
+    if (quiet) return 0;
+    R.pops.push({ a: st.a, l: st.o.l, t });
+    burst(R, a.x + a.w / 2, a.y + a.h / 2, S.pal.pink, 14, R.s * 2);
+    flyToken(R, a);
+    if (S.focus === R.i) {
+      const m = S.mem[st.o.id], adapted = m && m.was && m.d === S.asofDay;
+      say(adapted ? 'Adapted today' : 'Observation ' + R.obsN, st.o.x + (adapted ? ' Before: ' + m.was : ''));
+    }
+    return DW.o * (0.5 + 0.5 * pace);
   }
   return 0;
 }
 
-function finishDoc(t) {
-  if (S.swap || !S.L) return;
-  markSeen(S.L.doc); HUB.read.docs++;
-  S.swap = { t0: t, out: true };
+function finishDoc(R, t) {
+  if (R.swap || !R.L) return;
+  markSeen(R.L.doc); HUB.read.docs++; R.docs++;
+  R.swap = { t0: t, out: true };
 }
 
-function tick(t, dt) {
-  const L = S.L;
+function tick(R, t, dt) {
+  const L = R.L;
   if (!L) return;
-  if (S.swap) {
-    const p = (t - S.swap.t0) / 0.55;
-    if (S.swap.out) {
-      S.fade = clamp(1 - p, 0, 1); S.slide = -36 * clamp(p, 0, 1);
+  if (R.swap) {
+    const p = (t - R.swap.t0) / 0.7;
+    if (R.swap.out) {
+      R.fade = clamp(1 - p * 0.9, 0, 1); R.slide = clamp(p, 0, 1);
       if (p >= 1) {
-        S.qi = (S.qi + 1) % S.queue.length;
-        const sy = S.by - S.view;
-        setDoc(S.queue[S.qi], 0);
-        S.by = sy + S.view; S.swing = { x: S.bx, y: S.by - 200, t };
-        S.swap = { t0: t, out: false };
+        const sy = R.by - R.view;
+        setDoc(R, nextDoc(R), 0);
+        R.by = sy + R.view; R.swing = { x: R.bx, y: R.by - 200 * R.s, t };
+        R.swap = { t0: t, out: false };
+        if (S.focus === R.i) hud(true);
       }
     } else {
-      S.fade = clamp(p, 0, 1); S.slide = 36 * (1 - clamp(p, 0, 1));
-      if (p >= 1) { S.swap = null; S.fade = 1; S.slide = 0; }
+      R.fade = clamp(p, 0, 1); R.slide = -(1 - clamp(p, 0, 1));
+      if (p >= 1) { R.swap = null; R.fade = 1; R.slide = 0; }
     }
   } else if (S.run) {
-    S.dwell -= dt * S.speed;
+    R.dwell -= dt * S.speed;
     let guard = 0;
-    while (S.dwell <= 0 && guard++ < 60) {
-      if (S.step >= L.steps.length) { finishDoc(t); break; }
-      S.dwell += enter(L.steps[S.step++], t);
+    while (R.dwell <= 0 && guard++ < 60) {
+      if (R.step >= L.steps.length) { finishDoc(R, t); break; }
+      R.dwell += enter(R, L.steps[R.step++], t);
     }
   }
-  if (S.sayT && t > S.sayT) { S.sayT = 0; $('crSay').classList.remove('is-on'); }
-  if (t - S.saveT > 2) { S.saveT = t; store.set('scout.pos.v1', { id: L.doc.id, h: L.doc.hash, s: S.step }); }
-  follow(dt);
-  spider(t, dt);
+  follow(R, dt);
+  spider(R, t, dt);
+  for (const q of R.parts) { q.x += q.vx * dt; q.y += q.vy * dt; q.vy += 120 * dt; q.vx *= 0.96; }
+  R.parts = R.parts.filter((q) => t - q.t0 < q.life);
+  if (t - R.trailT > 0.033) { R.trailT = t; R.trail.push([R.bx, R.by]); if (R.trail.length > 18) R.trail.shift(); }
 }
 
-function follow(dt) {
-  const L = S.L, k = L.toks[S.cur] || L.toks[0];
-  const minV = -S.top, maxV = Math.max(minV, L.H - (S.H - S.bot));
-  if (S.drag) return;
-  if (S.live) S.view += (clamp(k.y - focusY(), minV, maxV) - S.view) * (1 - Math.exp(-dt * 3.2));
-  else { S.view = clamp(S.view + S.vv * dt, minV, maxV); S.vv *= Math.exp(-dt * 3.5); }
+function follow(R, dt) {
+  const L = R.L, k = L.toks[R.cur] || L.toks[0];
+  const minV = -R.top, maxV = Math.max(minV, L.H - (R.pane.h - R.bot));
+  if (R.drag) return;
+  if (R.live) R.view += (clamp(k.y - focusY(R), minV, maxV) - R.view) * (1 - Math.exp(-dt * 3.2));
+  else { R.view = clamp(R.view + R.vv * dt, minV, maxV); R.vv *= Math.exp(-dt * 3.5); }
 }
 
-/* ---------------------------------------------------------------- the spider: body spring, 8 legs, alternating gait, IK */
+/* ---------------------------------------------------------------- the spiders: body spring (or arc hops), 8 legs, alternating gait, IK */
 const LEGS = [[8, -4, -0.62, 88], [3, -5, -1.34, 98], [-2, -5, -1.98, 95], [-7, -4, -2.55, 88]];   // long legs, like the clip
-function initLegs() {
-  S.legs = [];
+function initLegs(R) {
+  R.legs = [];
   for (const side of [1, -1]) {
-    LEGS.forEach(([hx, hy, ra, rr], j) => S.legs.push({ hx, hy: hy * side, ra: ra * side, rr, g: (j + (side > 0 ? 0 : 1)) % 2, fx: S.bx, fy: S.by, sw: null }));
+    LEGS.forEach(([hx, hy, ra, rr], j) => R.legs.push({ hx, hy: hy * side, ra: ra * side, rr: rr * R.spec.lp, g: (j + (side > 0 ? 0 : 1)) % 2, fx: R.bx, fy: R.by, sw: null }));
   }
-  const s = S.sp;
-  for (const l of S.legs) { const r = rest(l, s); l.fx = r[0]; l.fy = r[1]; }
+  for (const l of R.legs) { const r = rest(R, l, 1); l.fx = r[0]; l.fy = r[1]; }
 }
-function rest(l, s) {
-  const c = Math.cos(S.ang), n = Math.sin(S.ang), lx = Math.cos(l.ra) * l.rr * s, ly = Math.sin(l.ra) * l.rr * s;
-  return [S.bx + lx * c - ly * n, S.by + lx * n + ly * c];
+function rest(R, l, tuck) {
+  const s = R.s, c = Math.cos(R.ang), n = Math.sin(R.ang), lx = Math.cos(l.ra) * l.rr * s * tuck, ly = Math.sin(l.ra) * l.rr * s * tuck;
+  return [R.bx + lx * c - ly * n, R.by + lx * n + ly * c];
 }
-function hip(l, s) {
-  const c = Math.cos(S.ang), n = Math.sin(S.ang);
-  return [S.bx + (l.hx * c - l.hy * n) * s, S.by + (l.hx * n + l.hy * c) * s];
+function hip(R, l) {
+  const s = R.s, c = Math.cos(R.ang), n = Math.sin(R.ang);
+  return [R.bx + (l.hx * c - l.hy * n) * s, R.by + (l.hx * n + l.hy * c) * s];
 }
-function nearTok(x, y, r) {
-  const L = S.L;
+function nearTok(L, x, y, r) {
   if (!L) return null;
   let best = null, bd = r * r;
   for (let i = lowerBound(L.toks, y - 30), n = L.toks.length; i < n; i++) {
@@ -339,41 +449,69 @@ function lowerBound(toks, y) {
   while (lo < hi) { const m = (lo + hi) >> 1; if (toks[m].y < y) lo = m + 1; else hi = m; }
   return lo;
 }
-function spider(t, dt) {
-  const L = S.L, k = L.toks[S.cur] || L.toks[0], s = S.sp;
+function spider(R, t, dt) {
+  const L = R.L, sp = R.spec, s = R.s;
+  const k = L.toks[sp.gait === 'hop' ? R.hopTok : R.cur] || L.toks[0];
   const px = k.x + k.w * 0.5, py = k.y + k.h * 0.55;
   const tx = px - 12 * s, ty = py + 28 * s;
-  const kk = 70 * (0.6 + 0.4 * Math.min(S.speed, 4)), dd = 2 * Math.sqrt(kk);
-  const far = Math.hypot(tx - S.bx, ty - S.by);
-  if (far > S.H * 0.7 && !S.swing) S.swing = { x: S.bx, y: S.by, t };
-  S.bvx += ((tx - S.bx) * kk - S.bvx * dd) * dt; S.bvy += ((ty - S.by) * kk - S.bvy * dd) * dt;
-  const v = Math.hypot(S.bvx, S.bvy), vmax = 1600;
-  if (v > vmax) { S.bvx *= vmax / v; S.bvy *= vmax / v; }
-  S.bx += S.bvx * dt; S.by += S.bvy * dt;
-  if (!S.run) S.by += Math.sin(t * 2.2) * 0.04;
-  const want = Math.atan2(py - S.by, px - S.bx);
-  let da = want - S.ang;
+  if (sp.gait === 'hop') {
+    if (!R.hop) {
+      const dd = Math.hypot(tx - R.bx, ty - R.by);
+      if (dd > 9 * s) {
+        const d = clamp(0.16 + dd / 1400, 0.18, 0.5) / clamp(Math.sqrt(S.speed), 0.75, 2);
+        R.hop = { x0: R.bx, y0: R.by, x1: tx, y1: ty, t0: t, d, h: Math.min(18 + dd * 0.35, 110) * clamp(s * 2, 0.6, 1.4) };
+        R.anchors.push({ x: R.bx, y: R.by, t }); if (R.anchors.length > 5) R.anchors.shift();
+      }
+    }
+    if (R.hop) {
+      const u = clamp((t - R.hop.t0) / R.hop.d, 0, 1), e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+      const nx = R.hop.x0 + (R.hop.x1 - R.hop.x0) * e, ny = R.hop.y0 + (R.hop.y1 - R.hop.y0) * e - Math.sin(Math.PI * u) * R.hop.h;
+      R.bvx = (nx - R.bx) / Math.max(dt, 0.001); R.bvy = (ny - R.by) / Math.max(dt, 0.001);
+      R.bx = nx; R.by = ny;
+      const want = Math.atan2(R.hop.y1 - R.hop.y0, R.hop.x1 - R.hop.x0);
+      let da = want - R.ang; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
+      R.ang += da * (1 - Math.exp(-dt * 10));
+      for (const l of R.legs) { const r = rest(R, l, 0.55); l.fx = r[0]; l.fy = r[1]; l.sw = null; }
+      if (u >= 1) {
+        R.hop = null; R.bvx = 0; R.bvy = 0;
+        for (const l of R.legs) { const r = rest(R, l, 1); const sn = nearTok(L, r[0], r[1], 10 * s); l.fx = sn ? sn[1] : r[0]; l.fy = sn ? sn[2] : r[1]; }
+        burst(R, R.bx, R.by + 4 * s, S.pal.silk, 4, R.s);
+      }
+      return;
+    }
+  } else {
+    const kk = sp.kk * (0.6 + 0.4 * Math.min(S.speed, 4)), dd = 2 * Math.sqrt(kk);
+    const far = Math.hypot(tx - R.bx, ty - R.by);
+    if (far > R.pane.h * 0.7 && !R.swing) R.swing = { x: R.bx, y: R.by, t };
+    R.bvx += ((tx - R.bx) * kk - R.bvx * dd) * dt; R.bvy += ((ty - R.by) * kk - R.bvy * dd) * dt;
+    const v = Math.hypot(R.bvx, R.bvy), vmax = 1600;
+    if (v > vmax) { R.bvx *= vmax / v; R.bvy *= vmax / v; }
+    R.bx += R.bvx * dt; R.by += R.bvy * dt;
+  }
+  if (!S.run) R.by += Math.sin(t * 2.2) * 0.04;
+  const want = Math.atan2(py - R.by, px - R.bx);
+  let da = want - R.ang;
   while (da > Math.PI) da -= 2 * Math.PI;
   while (da < -Math.PI) da += 2 * Math.PI;
-  if (Math.hypot(px - S.bx, py - S.by) > 6) S.ang += da * (1 - Math.exp(-dt * 6));
-  const reach = (47 + 58) * s, stepD = 29 * s, dur = 0.15 / clamp(Math.sqrt(S.speed), 0.75, 2);
+  if (Math.hypot(px - R.bx, py - R.by) > 6) R.ang += da * (1 - Math.exp(-dt * 6));
+  const reach = (47 + 58) * s * sp.lp, stepD = 29 * s * sp.lp, dur = (0.15 * sp.legT) / clamp(Math.sqrt(S.speed), 0.75, 2);
   const busy = [0, 0];
-  for (const l of S.legs) if (l.sw) busy[l.g]++;
-  for (const l of S.legs) {
+  for (const l of R.legs) if (l.sw) busy[l.g]++;
+  for (const l of R.legs) {
     if (l.sw) {
       const u = (t - l.sw.t0) / l.sw.d;
       if (u >= 1) {
         l.fx = l.sw.x1; l.fy = l.sw.y1; l.sw = null;
-        const hit = nearTok(l.fx, l.fy, 4);
+        const hit = nearTok(L, l.fx, l.fy, 4);
         if (hit) hit[0].touch = t;
       }
       continue;
     }
-    const r = rest(l, s), h = hip(l, s);
+    const r = rest(R, l, 1), h = hip(R, l);
     const off = Math.hypot(l.fx - r[0], l.fy - r[1]), str = Math.hypot(l.fx - h[0], l.fy - h[1]);
     if ((off > stepD && !busy[1 - l.g]) || str > reach * 1.05) {
-      let x1 = r[0] + S.bvx * 0.09, y1 = r[1] + S.bvy * 0.09;
-      const snap = nearTok(x1, y1, 12 * s);
+      let x1 = r[0] + R.bvx * 0.09, y1 = r[1] + R.bvy * 0.09;
+      const snap = nearTok(L, x1, y1, 12 * s);
       if (snap) { x1 = snap[1]; y1 = snap[2]; }
       if (str > reach * 2.2) { l.fx = x1; l.fy = y1; continue; }
       l.sw = { x0: l.fx, y0: l.fy, x1, y1, t0: t, d: dur };
@@ -381,18 +519,19 @@ function spider(t, dt) {
     }
   }
 }
-function legFoot(l, t, s) {
+function legFoot(R, l, t) {
+  const s = R.s;
   if (!l.sw) return [l.fx, l.fy, 0];
   const u = clamp((t - l.sw.t0) / l.sw.d, 0, 1), e = u * u * (3 - 2 * u), lift = Math.sin(Math.PI * u);
-  const ox = Math.cos(S.ang + Math.sign(l.hy) * Math.PI / 2) * 5 * s * lift, oy = Math.sin(S.ang + Math.sign(l.hy) * Math.PI / 2) * 5 * s * lift;
+  const ox = Math.cos(R.ang + Math.sign(l.hy) * Math.PI / 2) * 5 * s * lift, oy = Math.sin(R.ang + Math.sign(l.hy) * Math.PI / 2) * 5 * s * lift;
   return [l.sw.x0 + (l.sw.x1 - l.sw.x0) * e + ox, l.sw.y0 + (l.sw.y1 - l.sw.y0) * e + oy, lift];
 }
-function knee(h, f, l1, l2) {
+function knee(R, h, f, l1, l2) {
   const dx = f[0] - h[0], dy = f[1] - h[1], d0 = Math.hypot(dx, dy) || 0.001;
   const d = clamp(d0, Math.abs(l1 - l2) + 0.5, l1 + l2 - 0.5), a = Math.atan2(dy, dx);
   const off = Math.acos(clamp((l1 * l1 + d * d - l2 * l2) / (2 * l1 * d), -1, 1));
   const k1 = [h[0] + Math.cos(a + off) * l1, h[1] + Math.sin(a + off) * l1], k2 = [h[0] + Math.cos(a - off) * l1, h[1] + Math.sin(a - off) * l1];
-  const d1 = (k1[0] - S.bx) ** 2 + (k1[1] - S.by) ** 2, d2 = (k2[0] - S.bx) ** 2 + (k2[1] - S.by) ** 2;
+  const d1 = (k1[0] - R.bx) ** 2 + (k1[1] - R.by) ** 2, d2 = (k2[0] - R.bx) ** 2 + (k2[1] - R.by) ** 2;
   const kn = d1 > d2 ? k1 : k2;
   const fx = d0 > l1 + l2 ? h[0] + (dx / d0) * (l1 + l2 - 0.5) : f[0], fy = d0 > l1 + l2 ? h[1] + (dy / d0) * (l1 + l2 - 0.5) : f[1];
   return [kn, [fx, fy]];
@@ -404,104 +543,212 @@ function rr(g, x, y, w, h, r) {
   if (g.roundRect) g.roundRect(x, y, w, h, r); else g.rect(x, y, w, h);
 }
 function render(t) {
-  const g = ctx, p = S.pal, L = S.L;
+  const g = ctx, p = S.pal;
   g.setTransform(S.dpr, 0, 0, S.dpr, 0, 0);
   g.globalAlpha = 1;
   g.fillStyle = p.bg; g.fillRect(0, 0, S.W, S.H);
+  if (S.focus >= 0) renderReader(g, S.R[S.focus], t);
+  else for (const R of S.R) renderReader(g, R, t);
+  drawFly(g, t);
+}
+
+function renderReader(g, R, t) {
+  const p = S.pal, L = R.L, P = R.pane, col = p[R.spec.col];
   if (!L) return;
-  const v = S.view - S.slide;
   g.save();
-  g.globalAlpha = S.fade;
+  g.translate(P.x, P.y);
+  if (R.framed) {
+    g.fillStyle = p.card; rr(g, 0, 0, P.w, P.h, 10); g.fill();
+    g.strokeStyle = p.rule; g.lineWidth = 1; g.stroke();
+    g.save(); rr(g, 0.5, 0.5, P.w - 1, P.h - 1, 10); g.clip();
+    drawTitle(g, R, t);
+    g.beginPath(); g.rect(0, R.titleH, P.w, P.h - R.titleH); g.clip();
+  } else { g.beginPath(); g.rect(0, 0, P.w, P.h); g.clip(); }
+  /* the page turn: the old page folds away to the left, the new one opens from the right edge */
+  const v = R.view;
+  g.save();
+  if (R.slide) {
+    const e = Math.abs(R.slide), ee = e * e * (3 - 2 * e);
+    const ax = R.slide > 0 ? R.docX : R.docX + R.docW;
+    g.translate(ax, 0); g.scale(Math.max(0.04, 1 - ee * 0.96), 1); g.translate(-ax, 0);
+  }
+  g.globalAlpha = R.fade;
   g.translate(0, -v);
-  const y0 = Math.max(0, v), y1 = Math.min(L.H, v + S.H);
-  const i0 = lowerBound(L.toks, y0 - 40), i1 = lowerBound(L.toks, y1 + 10);
-  const sec = L.secs[S.secI], sa = t - S.secAt, secFill = sec ? (sa < 2.6 ? 0.92 : Math.max(0, 0.92 - (sa - 2.6) * 3.2)) : 0;
-  const inRow = (k) => S.row && S.row.x0 != null && k.y === S.row.y && k.x >= S.row.x0 && k.x + k.w <= S.row.x1 + 1;
-  /* under the text: only the quick flash of a figure just read */
-  for (let i = i0; i < i1; i++) {
-    const k = L.toks[i];
-    if (!k.fill && k.k === 'n' && t - k.read < 0.32 && !inRow(k)) { g.globalAlpha = S.fade * 0.75 * (1 - (t - k.read) / 0.32); g.fillStyle = p.pink; g.fillRect(k.x - 2.5, k.y + 1, k.w + 5, k.h - 1.5); }
+  drawPage(g, R, t, v);
+  g.restore();
+  if (R.slide) {           // the fold: a soft bright edge where the page bends
+    const e = Math.abs(R.slide), ee = e * e * (3 - 2 * e);
+    const fx = R.slide > 0 ? R.docX + R.docW * (1 - ee * 0.96) : R.docX + R.docW * ee * 0.96;
+    const gr = g.createLinearGradient(fx - 18, 0, fx + 4, 0);
+    gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, col);
+    g.globalAlpha = 0.45 * (1 - Math.abs(e - 0.5)); g.fillStyle = gr; g.fillRect(fx - 18, R.top, 22, P.h - R.top);
+    g.globalAlpha = 1;
   }
-  g.globalAlpha = S.fade;
-  g.drawImage(L.bmp, 0, y0 * L.bd, L.bmp.width, Math.max(1, (y1 - y0) * L.bd), 0, y0, S.W, Math.max(1, y1 - y0));
-  /* over the text: the section chip, the green row bar, filled figures. The words are written again on top, so the printed copy
-     underneath is covered, never half-showing beside them */
-  if (secFill > 0) {
-    g.fillStyle = p.pinkfill; g.globalAlpha = S.fade * secFill;
-    for (let i = sec.t0; i < sec.t1; i++) { const k = L.toks[i]; g.fillRect(k.x - 3, k.y + 1, k.w + 6.5, k.h - 1); }
+  if (R.framed) g.restore();
+  g.restore();
+}
+
+function drawTitle(g, R, t) {
+  const p = S.pal, P = R.pane, col = p[R.spec.col], fs = R.fs, h = R.titleH, d = R.doc;
+  g.fillStyle = p.card; g.fillRect(0, 0, P.w, h);
+  g.globalAlpha = 0.9; g.fillStyle = col; g.fillRect(0, 0, P.w, 2); g.globalAlpha = 1;
+  g.fillStyle = p.rule; g.fillRect(0, h - 1, P.w, 1);
+  const pulse = S.run && !S.still ? 0.55 + 0.45 * Math.sin(t * 5 + R.i) : 1;
+  g.globalAlpha = pulse; g.fillStyle = col; g.beginPath(); g.arc(10 * fs, h / 2 + 1, 3.2 * fs, 0, 7); g.fill(); g.globalAlpha = 1;
+  g.font = `800 ${9.5 * fs}px ${MONO}`; g.textBaseline = 'middle';
+  g.fillStyle = col;
+  const nm = R.spec.name.toUpperCase();
+  g.fillText(nm, 18 * fs, h / 2 + 1);
+  const nw = g.measureText(nm).width;
+  g.font = `700 ${10 * fs}px ${SANS}`; g.fillStyle = p.head;
+  const label = docLabel(d);
+  g.fillText(label, 18 * fs + nw + 7 * fs, h / 2 + 1);
+  g.font = `600 ${9 * fs}px ${MONO}`; g.fillStyle = p.dim; g.textAlign = 'right';
+  const lw = 18 * fs + nw + 7 * fs + g.measureText(label).width;
+  const m = metric(R), mw = g.measureText(m).width;
+  if (lw + mw + 14 * fs < P.w) g.fillText(m, P.w - 9 * fs, h / 2 + 1);
+  g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+}
+function docLabel(d) {
+  if (!d) return '';
+  if (d.id === 'fomc') return 'FOMC statement';
+  if (d.id === 'ust') return 'Treasury yields';
+  if (d.id === 'nq-week') return 'NQ lessons';
+  return d.short;
+}
+function metric(R) {
+  const L = R.L;
+  if (R.sp === 'jumper' && L && L.diff) return plural(R.chg, 'change', 'changes');
+  if (R.sp === 'weaver') return plural(R.thr, 'thread', 'threads');
+  if (R.sp === 'runner' && R.obsN) return plural(R.obsN, 'lesson', 'lessons');
+  return plural(R.figs, 'figure', 'figures');
+}
+
+function drawPage(g, R, t, v) {
+  const p = S.pal, L = R.L, P = R.pane, col = p[R.spec.col];
+  const y0 = Math.max(0, v), y1 = Math.min(L.H, v + P.h);
+  if (y1 > y0) {
+    const i0 = lowerBound(L.toks, y0 - 40), i1 = lowerBound(L.toks, y1 + 10);
+    const sec = L.secs[R.secI], sa = t - R.secAt, secFill = sec ? (sa < 2.6 ? 0.92 : Math.max(0, 0.92 - (sa - 2.6) * 3.2)) : 0;
+    const inRow = (k) => R.row && R.row.x0 != null && k.y === R.row.y && k.x >= R.row.x0 && k.x + k.w <= R.row.x1 + 1;
+    const fa = R.fade;
+    for (let i = i0; i < i1; i++) {
+      const k = L.toks[i];
+      if (!k.fill && k.k === 'n' && t - k.read < 0.32 && !inRow(k)) { g.globalAlpha = fa * 0.75 * (1 - (t - k.read) / 0.32); g.fillStyle = p.pink; g.fillRect(k.x - 2.5, k.y + 1, k.w + 5, k.h - 1.5); }
+    }
+    g.globalAlpha = fa;
+    g.drawImage(L.bmp, 0, y0 * L.bd, L.bmp.width, Math.max(1, (y1 - y0) * L.bd), 0, y0, P.w, Math.max(1, y1 - y0));
+    /* the web: silk between figures caught (the Weaver's is gold and thick; the others leave a faint thread) */
+    drawWeb(g, R, t);
+    if (secFill > 0) {
+      g.fillStyle = p.pinkfill; g.globalAlpha = fa * secFill;
+      for (let i = sec.t0; i < sec.t1; i++) { const k = L.toks[i]; g.fillRect(k.x - 3, k.y + 1, k.w + 6.5, k.h - 1); }
+    }
+    if (R.row && R.row.x0 != null) {
+      g.globalAlpha = fa; g.fillStyle = R.sp === 'weaver' ? p.gold : p.green;
+      g.fillRect(R.row.x0, R.row.y + 1, Math.max(0, R.row.x1 - R.row.x0), R.row.h - 1.5);
+    }
+    g.globalAlpha = fa;
+    for (let i = i0; i < i1; i++) {
+      const k = L.toks[i];
+      if (k.fill) { g.fillStyle = p.pinkfill; g.fillRect(k.x - 2.5, k.y + 1, k.w + 5, k.h - 1.5); }
+      else if (k.ad && k.done) { const u = clamp((t - k.read) / 0.25, 0, 1); g.fillStyle = p.green; g.fillRect(k.x - 1.5, k.y + 1, (k.w + 3) * u, k.h - 1.5); }
+      else if (k.rm && k.done) { g.globalAlpha = fa * 0.22; g.fillStyle = p.red; g.fillRect(k.x - 1.5, k.y + 1, k.w + 3, k.h - 1.5); g.globalAlpha = fa; }
+    }
+    g.lineWidth = 1;
+    for (let i = i0; i < i1; i++) {
+      const k = L.toks[i];
+      let a = 0, c = '';
+      if (k.k === 'n' && k.done) { const age = t - k.read, b = age < 0.32 ? 3 * (1 - age / 0.32) : 0; g.globalAlpha = fa * 0.95; g.strokeStyle = p.pink; g.lineWidth = 1.2; g.strokeRect(k.x - 2.5 - b, k.y + 1 - b, k.w + 5 + 2 * b, k.h - 1.5 + 2 * b); g.lineWidth = 1; continue; }
+      if (k.k === 'd' && k.done) { a = 0.85; c = p.pink; }
+      else if (k.box && k.done && t - k.read < 2.3) { a = 0.9 * (1 - (t - k.read) / 2.3); c = k.c === 'pink' ? p.pink : p.blue; }
+      if (t - k.touch < 0.9) { const at = 0.95 * (1 - (t - k.touch) / 0.9); if (at > a) { a = at; c = p.blue; } }
+      if (a > 0.02) { g.globalAlpha = fa * a; g.strokeStyle = c; g.strokeRect(k.x - 1.5, k.y + 1.5, k.w + 3, k.h - 2.5); }
+    }
+    g.globalAlpha = fa;
+    let f = '';
+    const redraw = (k, cc) => { if (k.f !== f) { g.font = k.f; f = k.f; } g.fillStyle = cc; g.fillText(k.t, k.x, k.bl); };
+    for (let i = i0; i < i1; i++) {
+      const k = L.toks[i];
+      if (k.fill) redraw(k, p.pinkink);
+      else if (k.ad && k.done && t - k.read > 0.1) redraw(k, p.greenink);
+      else if (k.rm && k.done) { redraw(k, p.red); g.fillStyle = p.red; g.fillRect(k.x - 1, k.y + k.h * 0.5, k.w + 2, 1.6); }
+    }
+    if (R.row && R.row.x0 != null) for (let i = i0; i < i1; i++) { const k = L.toks[i]; if (inRow(k)) redraw(k, p.greenink); }
+    if (secFill > 0) {
+      g.globalAlpha = fa * Math.min(1, secFill / 0.92);
+      for (let i = sec.t0; i < sec.t1; i++) redraw(L.toks[i], p.pinkink);
+      g.globalAlpha = fa;
+    }
+    if (secFill < 0.35 && sec) {
+      g.strokeStyle = p.pink; g.globalAlpha = fa * 0.85;
+      const a = L.toks[sec.t0], b = L.toks[sec.t1 - 1];
+      if (a && b) g.strokeRect(a.x - 3, a.y + 1, Math.max(b.x + b.w - a.x, 10) + 6, b.y + b.h - a.y - 1);
+      g.globalAlpha = fa;
+    }
+    // chips: every observation learned in this doc stays as a small pink tag by its figure
+    g.font = L.F.chip;
+    const pops = new Set(R.pops.filter((q) => t - q.t < 3.4).map((q) => q.a));
+    for (const c of R.chips) {
+      const k = L.toks[c.a];
+      if (!k || pops.has(c.a) || k.y < y0 - 20 || k.y > y1 + 20) continue;
+      const w = g.measureText(c.l).width + 8 * R.fs, h = 12 * R.fs;
+      const x = chipX(R, k, w);
+      g.globalAlpha = fa * 0.92; g.fillStyle = p.pinkfill; rr(g, x, k.y - 1, w, h, 3); g.fill();
+      g.fillStyle = p.pinkink; g.fillText(c.l, x + 4 * R.fs, k.y - 1 + 9 * R.fs);
+    }
   }
-  if (S.row && S.row.x0 != null) {
-    g.globalAlpha = S.fade; g.fillStyle = p.green;
-    g.fillRect(S.row.x0, S.row.y + 1, Math.max(0, S.row.x1 - S.row.x0), S.row.h - 1.5);
-  }
-  g.globalAlpha = S.fade; g.fillStyle = p.pinkfill;
-  for (let i = i0; i < i1; i++) { const k = L.toks[i]; if (k.fill) g.fillRect(k.x - 2.5, k.y + 1, k.w + 5, k.h - 1.5); }
-  /* over the text: boxes, redrawn ink on the fills, chips, threads, labels, spider */
-  g.lineWidth = 1;
-  for (let i = i0; i < i1; i++) {
-    const k = L.toks[i];
-    let a = 0, col = '';
-    if (k.k === 'n' && k.done) { const age = t - k.read, b = age < 0.32 ? 3 * (1 - age / 0.32) : 0; g.globalAlpha = S.fade * 0.95; g.strokeStyle = p.pink; g.lineWidth = 1.2; g.strokeRect(k.x - 2.5 - b, k.y + 1 - b, k.w + 5 + 2 * b, k.h - 1.5 + 2 * b); g.lineWidth = 1; continue; }
-    if (k.k === 'd' && k.done) { a = 0.85; col = p.pink; }
-    else if (k.box && k.done && t - k.read < 2.3) { a = 0.9 * (1 - (t - k.read) / 2.3); col = k.c === 'pink' ? p.pink : p.blue; }
-    if (t - k.touch < 0.9) { const at = 0.95 * (1 - (t - k.touch) / 0.9); if (at > a) { a = at; col = p.blue; } }
-    if (a > 0.02) { g.globalAlpha = S.fade * a; g.strokeStyle = col; g.strokeRect(k.x - 1.5, k.y + 1.5, k.w + 3, k.h - 2.5); }
-  }
-  g.globalAlpha = S.fade;
-  let f = '';
-  const redraw = (k, col) => { if (k.f !== f) { g.font = k.f; f = k.f; } g.fillStyle = col; g.fillText(k.t, k.x, k.bl); };
-  for (let i = i0; i < i1; i++) { const k = L.toks[i]; if (k.fill) redraw(k, p.pinkink); }
-  if (S.row && S.row.x0 != null) for (let i = i0; i < i1; i++) { const k = L.toks[i]; if (inRow(k)) redraw(k, p.greenink); }
-  if (secFill > 0) {
-    g.globalAlpha = S.fade * Math.min(1, secFill / 0.92);
-    for (let i = sec.t0; i < sec.t1; i++) redraw(L.toks[i], p.pinkink);
-    g.globalAlpha = S.fade;
-  }
-  if (secFill < 0.35 && sec) {
-    g.strokeStyle = p.pink; g.globalAlpha = S.fade * 0.85;
-    const a = L.toks[sec.t0], b = L.toks[sec.t1 - 1];
-    if (a && b) g.strokeRect(a.x - 3, a.y + 1, Math.max(b.x + b.w - a.x, 10) + 6, b.y + b.h - a.y - 1);
-    g.globalAlpha = S.fade;
-  }
-  // chips: every observation learned in this doc stays as a small pink tag by its figure
-  g.font = L.F.chip;
-  const pops = new Set(S.pops.filter((q) => t - q.t < 3.4).map((q) => q.a));
-  for (const c of S.chips) {
-    const k = L.toks[c.a];
-    if (!k || pops.has(c.a) || k.y < y0 - 20 || k.y > y1 + 20) continue;
-    const w = g.measureText(c.l).width + 8 * S.fs, h = 12 * S.fs;
-    const x = chipX(k, w);
-    g.globalAlpha = S.fade * 0.92; g.fillStyle = p.pinkfill; rr(g, x, k.y - 1, w, h, 3); g.fill();
-    g.fillStyle = p.pinkink; g.fillText(c.l, x + 4 * S.fs, k.y - 1 + 9 * S.fs);
-  }
-  threads(g, t);
+  g.globalAlpha = R.fade;
+  threads(g, R, t);
+  drawTrail(g, R, col);
   // the observation that just popped: big, pink, like the clip's "January 25,"
-  S.pops = S.pops.filter((q) => t - q.t < 3.6);
+  R.pops = R.pops.filter((q) => t - q.t < 3.6);
   g.font = L.F.lab;
-  for (const q of S.pops) {
+  for (const q of R.pops) {
     const k = L.toks[q.a], age = t - q.t;
-    const w = g.measureText(q.l).width + 18 * S.fs, h = 27 * S.fs;
-    const x = clamp(k.x - 6, S.docX, S.docX + S.docW - w), y = k.y - h - 6;
+    const w = g.measureText(q.l).width + 18 * R.fs, h = (R.framed ? 21 : 27) * R.fs;
+    const x = clamp(k.x - 6, R.docX, R.docX + R.docW - w), y = k.y - h - 6;
     const u = clamp(age / 0.3, 0, 1), sc = REDUCE ? 1 : Math.max(0.05, 1 + 2.70158 * Math.pow(u - 1, 3) + 1.70158 * Math.pow(u - 1, 2));
     const al = age > 3.25 ? clamp(1 - (age - 3.25) / 0.35, 0, 1) : 1;
     g.save();
-    g.globalAlpha = S.fade * al;
+    g.globalAlpha = R.fade * al;
     g.translate(x + w / 2, y + h / 2); g.scale(sc, sc);
     g.shadowColor = p.pinkfill; g.shadowBlur = 16;
     g.fillStyle = p.pinkfill; rr(g, -w / 2, -h / 2, w, h, 4); g.fill();
     g.shadowBlur = 0;
-    g.fillStyle = p.pinkink; g.fillText(q.l, -w / 2 + 9 * S.fs, h / 2 - 8 * S.fs);
+    g.fillStyle = p.pinkink; g.fillText(q.l, -w / 2 + 9 * R.fs, h / 2 - (R.framed ? 6 : 8) * R.fs);
     g.restore();
-    g.globalAlpha = S.fade * al * 0.9; g.strokeStyle = p.cyan; g.lineWidth = 1;
-    g.beginPath(); g.moveTo(S.bx + Math.cos(S.ang) * 14 * S.sp, S.by + Math.sin(S.ang) * 14 * S.sp); g.lineTo(x + w * 0.5, y + h); g.stroke();
+    g.globalAlpha = R.fade * al * 0.9; g.strokeStyle = col; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(R.bx + Math.cos(R.ang) * 14 * R.s, R.by + Math.sin(R.ang) * 14 * R.s); g.lineTo(x + w * 0.5, y + h); g.stroke();
   }
-  drawSpider(g, t);
-  g.restore();
+  drawParts(g, R, t);
+  drawSpider(g, R, t);
+}
+
+function drawWeb(g, R, t) {
+  const L = R.L, p = S.pal, gold = R.sp === 'weaver';
+  if (!R.web.length) return;
+  g.strokeStyle = gold ? p.gold : p[R.spec.col];
+  for (const w of R.web) {
+    const a = L.toks[w.a], b = L.toks[w.b];
+    if (!a || !b) continue;
+    const ax = a.x + a.w / 2, ay = a.y + a.h / 2, bx = b.x + b.w / 2, by = b.y + b.h / 2;
+    const u = clamp((t - w.t) / 0.45, 0, 1), ex = ax + (bx - ax) * u, ey = ay + (by - ay) * u;
+    const sag = Math.min(14, Math.hypot(bx - ax, by - ay) * 0.08);
+    g.globalAlpha = R.fade * (gold ? 0.55 : 0.22); g.lineWidth = gold ? 1.1 : 0.8;
+    g.beginPath(); g.moveTo(ax, ay); g.quadraticCurveTo((ax + ex) / 2, (ay + ey) / 2 + sag * u, ex, ey); g.stroke();
+    if (gold && u < 1) { g.globalAlpha = R.fade; g.fillStyle = p.gold; g.beginPath(); g.arc(ex, ey, 2, 0, 7); g.fill(); }
+  }
+  if (gold) {       // knots where threads meet
+    g.fillStyle = p.gold; g.globalAlpha = R.fade * 0.8;
+    for (const i of R.caught) { const k = L.toks[i]; g.beginPath(); g.arc(k.x + k.w / 2, k.y + k.h / 2, 1.6, 0, 7); g.fill(); }
+  }
+  g.globalAlpha = R.fade;
 }
 
 /* where a tag hides the fewest printed words on its line: just right of its figure, else just left of it */
-function chipX(k, w) {
-  const L = S.L, lo = S.docX, hi = S.docX + S.docW - w;
+function chipX(R, k, w) {
+  const L = R.L, lo = R.docX, hi = R.docX + R.docW - w;
   let best = 0, bestCost = Infinity;
   for (const x0 of [k.x + k.w + 5, k.x - w - 5]) {
     const x = clamp(x0, lo, hi);
@@ -516,73 +763,197 @@ function chipX(k, w) {
   return best;
 }
 
-function threads(g, t) {
-  const L = S.L, p = S.pal, s = S.sp;
-  const tailX = S.bx - Math.cos(S.ang) * 24 * s, tailY = S.by - Math.sin(S.ang) * 24 * s;
-  g.strokeStyle = p.cyan; g.lineWidth = 1;
-  const sec = L.secs[S.secI], h = sec && L.toks[sec.t0];
-  if (h) {   // the dragline back to where this section began
-    g.globalAlpha = S.fade * 0.42;
-    g.beginPath(); g.moveTo(tailX, tailY); g.lineTo(S.docX - 6, h.y + h.h * 0.5); g.stroke();
-    g.fillStyle = p.pink; g.beginPath(); g.arc(S.docX - 6, h.y + h.h * 0.5, 2, 0, 7); g.fill();
+function threads(g, R, t) {
+  const L = R.L, p = S.pal, s = R.s, col = p[R.spec.col];
+  const tailX = R.bx - Math.cos(R.ang) * 24 * s, tailY = R.by - Math.sin(R.ang) * 24 * s;
+  g.strokeStyle = col; g.lineWidth = 1;
+  const sec = L.secs[R.secI], h = sec && L.toks[sec.t0];
+  if (h && R.spec.gait !== 'hop') {   // the dragline back to where this section began
+    g.globalAlpha = R.fade * 0.42;
+    g.beginPath(); g.moveTo(tailX, tailY); g.lineTo(R.docX - 6, h.y + h.h * 0.5); g.stroke();
+    g.fillStyle = p.pink; g.beginPath(); g.arc(R.docX - 6, h.y + h.h * 0.5, 2, 0, 7); g.fill();
   }
-  for (const q of S.fth) {
+  if (R.spec.gait === 'hop' && R.anchors.length) {   // the Jumper's short dragline: silk from each landing to the next
+    g.strokeStyle = p.silk;
+    let prev = null;
+    for (const a of R.anchors) {
+      const age = t - a.t;
+      if (prev) { g.globalAlpha = R.fade * clamp(0.5 - age * 0.12, 0, 0.5); g.beginPath(); g.moveTo(prev.x, prev.y); g.lineTo(a.x, a.y); g.stroke(); }
+      prev = a;
+    }
+    const last = R.anchors[R.anchors.length - 1];
+    g.globalAlpha = R.fade * 0.75; g.beginPath(); g.moveTo(last.x, last.y); g.lineTo(tailX, tailY); g.stroke();
+    g.fillStyle = p.silk; g.beginPath(); g.arc(last.x, last.y, 1.6, 0, 7); g.fill();
+  }
+  g.strokeStyle = col;
+  for (const q of R.fth) {
     const k = L.toks[q.i], age = t - q.t;
     if (!k || age > 1.5) continue;
-    g.globalAlpha = S.fade * 0.75 * (1 - age / 1.5);
+    g.globalAlpha = R.fade * 0.75 * (1 - age / 1.5);
     g.beginPath(); g.moveTo(tailX, tailY); g.lineTo(k.x + k.w * 0.5, k.y + k.h * 0.5); g.stroke();
   }
-  if (S.swing) {
-    const age = t - S.swing.t;
-    if (age > 0.9) S.swing = null;
-    else { g.globalAlpha = S.fade * (1 - age / 0.9); g.beginPath(); g.moveTo(S.swing.x, S.swing.y); g.lineTo(S.bx, S.by); g.stroke(); }
+  if (R.swing) {
+    const age = t - R.swing.t;
+    if (age > 0.9) R.swing = null;
+    else { g.globalAlpha = R.fade * (1 - age / 0.9); g.beginPath(); g.moveTo(R.swing.x, R.swing.y); g.lineTo(R.bx, R.by); g.stroke(); }
   }
-  g.globalAlpha = S.fade;
+  g.globalAlpha = R.fade;
 }
 
-function drawSpider(g, t) {
-  const p = S.pal, s = S.sp, l1 = 47 * s, l2 = 58 * s;
-  g.lineCap = 'round'; g.lineJoin = 'round';
-  const dots = [];
-  for (const l of S.legs) {
-    const h = hip(l, s), f = legFoot(l, t, s), [kn, ft] = knee(h, f, l1, l2);
-    g.strokeStyle = p.cyan; g.lineWidth = 1.6 * s; g.globalAlpha = S.fade;
-    g.beginPath(); g.moveTo(h[0], h[1]); g.lineTo(kn[0], kn[1]); g.lineTo(ft[0], ft[1]); g.stroke();
-    dots.push([kn[0], kn[1], 2.5 * s], [ft[0], ft[1], (2.2 + f[2] * 1.2) * s]);
+function drawTrail(g, R, col) {
+  const tr = R.trail;
+  if (tr.length < 3 || S.still) return;
+  g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = col;
+  for (let pass = 0; pass < 2; pass++) {
+    g.lineWidth = (pass ? 1.2 : 5) * Math.max(0.6, R.s);
+    for (let i = 1; i < tr.length; i++) {
+      g.globalAlpha = R.fade * (pass ? 0.35 : 0.08) * (i / tr.length);
+      g.beginPath(); g.moveTo(tr[i - 1][0], tr[i - 1][1]); g.lineTo(tr[i][0], tr[i][1]); g.stroke();
+    }
   }
-  g.fillStyle = p.pink;
-  for (const d of dots) { g.beginPath(); g.arc(d[0], d[1], d[2], 0, 7); g.fill(); }
+  g.globalAlpha = R.fade;
+}
+
+function drawParts(g, R, t) {
+  for (const q of R.parts) {
+    const u = (t - q.t0) / q.life;
+    g.globalAlpha = R.fade * clamp(1 - u, 0, 1); g.fillStyle = q.col;
+    g.fillRect(q.x - 1.2, q.y - 1.2, 2.4, 2.4);
+  }
+  g.globalAlpha = R.fade;
+}
+
+function drawSpider(g, R, t) {
+  const p = S.pal, s = R.s, sp = R.spec, lp = sp.lp, l1 = 47 * s * lp, l2 = 58 * s * lp, col = p[sp.col];
+  const lw = (R.sp === 'weaver' ? 2.1 : R.sp === 'runner' ? 1.3 : 1.6) * Math.max(0.7, s);
+  const air = R.hop ? Math.sin(Math.PI * clamp((t - R.hop.t0) / R.hop.d, 0, 1)) * R.hop.h : 0;
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  const legs = R.legs.map((l) => { const h = hip(R, l), f = legFoot(R, l, t), [kn, ft] = knee(R, h, f, l1, l2); return [h, kn, ft, f[2]]; });
+  /* the shadow on the page: the same legs, offset, soft (it stays on the page while the Jumper flies) */
+  const ox = 3 * s + air * 0.15, oy = 5 * s + air * 0.9;
+  g.globalAlpha = R.fade * (air ? Math.max(0.08, 0.3 - air / 400) : 0.3); g.strokeStyle = p.shadow; g.fillStyle = p.shadow; g.lineWidth = lw * 1.4;
+  g.beginPath();
+  for (const [h, kn, ft] of legs) { g.moveTo(h[0] + ox, h[1] + oy); g.lineTo(kn[0] + ox, kn[1] + oy); g.lineTo(ft[0] + ox, ft[1] + oy); }
+  g.stroke();
+  g.beginPath(); g.ellipse(R.bx + ox - Math.cos(R.ang) * 8 * s, R.by + oy - Math.sin(R.ang) * 8 * s, 16 * s * (R.sp === 'weaver' ? 1.2 : 1), 8 * s, R.ang, 0, 7); g.fill();
+  g.globalAlpha = R.fade;
+  g.strokeStyle = col; g.lineWidth = lw;
+  g.beginPath();
+  for (const [h, kn, ft] of legs) { g.moveTo(h[0], h[1]); g.lineTo(kn[0], kn[1]); g.lineTo(ft[0], ft[1]); }
+  g.stroke();
+  g.fillStyle = R.sp === 'scout' ? p.pink : col;
+  g.beginPath();
+  for (const [, kn, ft, lift] of legs) {
+    g.moveTo(kn[0] + 2.4 * s, kn[1]); g.arc(kn[0], kn[1], 2.4 * Math.max(0.7, s), 0, 7);
+    g.moveTo(ft[0] + 2 * s, ft[1]); g.arc(ft[0], ft[1], (2 + lift * 1.2) * Math.max(0.7, s), 0, 7);
+  }
+  g.fill();
   g.save();
-  g.translate(S.bx, S.by); g.rotate(S.ang);
-  g.lineWidth = 1.7 * s; g.strokeStyle = p.cyan; g.fillStyle = p.body;
-  rr(g, -26 * s, -6 * s, 30 * s, 12 * s, 4 * s); g.fill(); g.stroke();
-  g.globalAlpha = S.fade * 0.6; g.beginPath(); g.moveTo(-22 * s, 0); g.lineTo(0, 0); g.stroke(); g.globalAlpha = S.fade;
-  g.beginPath(); g.arc(10 * s, 0, 6 * s, 0, 7); g.fill(); g.stroke();
-  g.fillStyle = p.pink;
-  g.beginPath(); g.arc(13 * s, -2.2 * s, 1.3 * s, 0, 7); g.arc(13 * s, 2.2 * s, 1.3 * s, 0, 7); g.fill();
+  g.translate(R.bx, R.by); g.rotate(R.ang);
+  g.lineWidth = 1.7 * Math.max(0.7, s); g.strokeStyle = col; g.fillStyle = p.body;
+  if (R.sp === 'scout') {
+    rr(g, -26 * s, -6 * s, 30 * s, 12 * s, 4 * s); g.fill(); g.stroke();
+    g.globalAlpha = R.fade * 0.6; g.beginPath(); g.moveTo(-22 * s, 0); g.lineTo(0, 0); g.stroke(); g.globalAlpha = R.fade;
+    g.beginPath(); g.arc(10 * s, 0, 6 * s, 0, 7); g.fill(); g.stroke();
+    g.fillStyle = p.pink; g.beginPath(); g.arc(13 * s, -2.2 * s, 1.3 * s, 0, 7); g.arc(13 * s, 2.2 * s, 1.3 * s, 0, 7); g.fill();
+  } else if (R.sp === 'jumper') {          // stocky, fuzzy, big front eyes
+    g.beginPath(); g.ellipse(-12 * s, 0, 15 * s, 11 * s, 0, 0, 7); g.fill(); g.stroke();
+    g.beginPath(); g.ellipse(7 * s, 0, 10 * s, 9 * s, 0, 0, 7); g.fill(); g.stroke();
+    g.fillStyle = col; g.beginPath(); g.arc(14 * s, -3.6 * s, 3.4 * s, 0, 7); g.arc(14 * s, 3.6 * s, 3.4 * s, 0, 7); g.fill();
+    g.fillStyle = p.body; g.beginPath(); g.arc(15.4 * s, -3.6 * s, 1.5 * s, 0, 7); g.arc(15.4 * s, 3.6 * s, 1.5 * s, 0, 7); g.fill();
+    g.globalAlpha = R.fade * 0.7; g.strokeStyle = col; g.beginPath(); g.moveTo(-22 * s, 0); g.lineTo(-4 * s, 0); g.stroke(); g.globalAlpha = R.fade;
+  } else if (R.sp === 'weaver') {         // a big round gold abdomen with web bands, small head
+    g.shadowColor = col; g.shadowBlur = S.still ? 0 : 10;
+    g.beginPath(); g.arc(-17 * s, 0, 17 * s, 0, 7); g.fill(); g.stroke();
+    g.shadowBlur = 0;
+    g.globalAlpha = R.fade * 0.75;
+    for (const r of [6, 11]) { g.beginPath(); g.arc(-17 * s, 0, r * s, 0, 7); g.stroke(); }
+    for (let a = 0; a < 6; a++) { g.beginPath(); g.moveTo(-17 * s, 0); g.lineTo(-17 * s + Math.cos(a) * 16 * s, Math.sin(a) * 16 * s); g.stroke(); }
+    g.globalAlpha = R.fade;
+    g.beginPath(); g.arc(6 * s, 0, 7 * s, 0, 7); g.fill(); g.stroke();
+    g.fillStyle = col; g.beginPath(); g.arc(10 * s, -2.4 * s, 1.4 * s, 0, 7); g.arc(10 * s, 2.4 * s, 1.4 * s, 0, 7); g.fill();
+  } else {                                // runner: long and slim, speed streaks behind it
+    const v = Math.hypot(R.bvx, R.bvy);
+    if (v > 60 && !S.still) {
+      g.globalAlpha = R.fade * clamp(v / 500, 0, 0.6);
+      for (const yy of [-4, 0, 4]) { g.beginPath(); g.moveTo(-34 * s, yy * s); g.lineTo(-(34 + clamp(v / 18, 6, 40)) * s, yy * s); g.stroke(); }
+      g.globalAlpha = R.fade;
+    }
+    g.beginPath(); g.ellipse(-14 * s, 0, 18 * s, 5.5 * s, 0, 0, 7); g.fill(); g.stroke();
+    g.beginPath(); g.ellipse(8 * s, 0, 7 * s, 5 * s, 0, 0, 7); g.fill(); g.stroke();
+    g.fillStyle = col; g.beginPath(); g.arc(12 * s, -2 * s, 1.3 * s, 0, 7); g.arc(12 * s, 2 * s, 1.3 * s, 0, 7); g.fill();
+  }
   g.restore();
+}
+
+/* the observation token: flies from the figure into the learned count */
+function flyToken(R, k) {
+  if (S.still || (S.focus >= 0 && S.focus !== R.i)) return;
+  const x0 = R.pane.x + k.x + k.w / 2, y0 = R.pane.y + k.y + k.h / 2 - R.view;
+  S.fly.push({ x0, y0, t0: nowS(), col: S.pal[R.spec.col] });
+  if (S.fly.length > 12) S.fly.shift();
+}
+function drawFly(g, t) {
+  if (!S.fly.length) return;
+  const el = $('crObs').getBoundingClientRect(), tx = el.left + el.width / 2, ty = el.top + el.height / 2;
+  const p = S.pal;
+  S.fly = S.fly.filter((f) => {
+    const u = (t - f.t0) / 0.95;
+    if (u >= 1) { const pill = $('crPill'); pill.classList.remove('is-bump'); void pill.offsetWidth; pill.classList.add('is-bump'); return false; }
+    const e = u * u * (3 - 2 * u), cx = (f.x0 + tx) / 2 + 40, cy = Math.min(f.y0, ty) - 80;
+    const x = (1 - e) * (1 - e) * f.x0 + 2 * (1 - e) * e * cx + e * e * tx, y = (1 - e) * (1 - e) * f.y0 + 2 * (1 - e) * e * cy + e * e * ty;
+    g.globalAlpha = 0.35; g.fillStyle = p.pink; g.beginPath(); g.arc(x, y, 9 * (1 - e * 0.5), 0, 7); g.fill();
+    g.globalAlpha = 1; g.fillStyle = p.pinkfill; g.beginPath(); g.arc(x, y, 4.5 * (1 - e * 0.4), 0, 7); g.fill();
+    g.fillStyle = p.pinkink; g.beginPath(); g.arc(x, y, 1.6, 0, 7); g.fill();
+    return true;
+  });
+  g.globalAlpha = 1;
 }
 
 /* ---------------------------------------------------------------- the controls */
 let lastHud = '';
-function hud() {
-  const L = S.L;
-  if (!L) return;
-  const d = L.doc, ym = String(d.date || '').slice(0, 7);
-  const st = !S.run ? `paused \u00b7 ${d.short} ${ym}` : S.live ? `reading ${d.short} ${ym}` : `browsing ${d.short} ${ym}`;
-  const key = [d.short, S.figs, S.obsN, st, S.run, S.live, S.speed].join('|');
+function hud(force) {
+  const t = nowS();
+  if (!force && t - S.hudT < 0.2) return;
+  S.hudT = t;
+  const F = S.focus >= 0 ? S.R[S.focus] : null;
+  const figs = S.R.reduce((a, R) => a + R.figs, 0), obs = S.R.reduce((a, R) => a + R.obsN, 0);
+  let st, docTxt, fN, oN;
+  if (F) {
+    const d = F.doc, ym = String(d.date || '').slice(0, 7);
+    st = !S.run ? `paused \u00b7 ${d.short} ${ym}` : F.live ? `${F.spec.name.toLowerCase()} reading ${d.short} ${ym}` : `browsing ${d.short} ${ym}`;
+    docTxt = d.short; fN = F.figs; oN = F.obsN;
+  } else {
+    st = !S.run ? 'paused \u00b7 the hive' : `${S.R.length} spiders reading at once`;
+    docTxt = 'HIVE'; fN = figs; oN = obs;
+  }
+  const lines = S.R.map((R) => [R.spec.name, ` \u00b7 ${docLabel(R.doc)}`, ` \u00b7 ${metric(R)}`]);
+  const key = [docTxt, fN, oN, st, S.run, F ? F.live : 1, S.speed, lines.join('/')].join('|');
   if (key === lastHud) return;
   lastHud = key;
-  $('crDoc').textContent = d.short; $('crFig').textContent = String(S.figs); $('crObs').textContent = String(S.obsN);
-  $('crFigK').textContent = S.figs === 1 ? 'figure' : 'figures'; $('crObsK').textContent = S.obsN === 1 ? 'observation' : 'observations';
+  $('crDoc').textContent = docTxt; $('crFig').textContent = String(fN); $('crObs').textContent = String(oN);
+  $('crFigK').textContent = fN === 1 ? 'figure' : 'figures'; $('crObsK').textContent = oN === 1 ? 'observation' : 'observations';
   $('crStatus').textContent = st;
-  D.body.classList.toggle('cr-paused', !S.run || !S.live);
+  const ul = ensureLines();
+  S.R.forEach((R, i) => { const sp = ul.children[i].querySelectorAll('span'); lines[i].forEach((x, j) => { if (sp[j].textContent !== x) sp[j].textContent = x; }); });
+  D.body.classList.toggle('cr-paused', !S.run || (F && !F.live));
   const pb = $('crPause');
   pb.textContent = S.run ? 'Pause' : 'Play'; pb.setAttribute('aria-pressed', S.run ? 'false' : 'true');
-  $('crLive').classList.toggle('is-on', S.run && S.live);
+  $('crLive').classList.toggle('is-on', S.run && (!F || F.live));
   for (const b of D.querySelectorAll('.cr-speed button')) b.setAttribute('aria-pressed', Number(b.dataset.s) === S.speed ? 'true' : 'false');
-  const hasTab = L.tabs.length > 0;
-  $('crJump').textContent = hasTab ? 'Jump to statements' : 'Jump to the findings';
+  if (F) $('crJump').textContent = F.L.tabs.length > 0 ? 'Jump to statements' : 'Jump to the findings';
+}
+function ensureLines() {
+  const ul = $('crLines');
+  if (ul.children.length !== S.R.length) {
+    ul.textContent = '';
+    for (const R of S.R) {
+      const li = D.createElement('li'); li.className = 'cr-ln cr-ln-' + R.sp; li.appendChild(D.createElement('i'));
+      const a = D.createElement('span'), b = D.createElement('span'), c = D.createElement('span');
+      a.textContent = R.spec.name; b.className = 'cr-ln-doc'; li.append(a, b, c); ul.appendChild(li);
+    }
+  }
+  return ul;
 }
 function say(kick, text) {
   const el = $('crSay');
@@ -593,24 +964,46 @@ function say(kick, text) {
   S.sayT = nowS() + 6.5;
 }
 function jump() {
-  const L = S.L;
-  if (!L) return;
-  let j = L.tabs.find((x) => x > S.step);
+  const R = S.R[S.focus];
+  if (!R || !R.L) return;
+  const L = R.L;
+  let j = L.tabs.find((x) => x > R.step);
   if (j == null) j = L.tabs[0];
-  if (j == null) { j = L.steps.findIndex((st, i) => i > S.step && st.k === 'o'); if (j < 0) j = L.steps.findIndex((st) => st.k === 'o'); }
+  if (j == null) { j = L.steps.findIndex((st, i) => i > R.step && st.k === 'o'); if (j < 0) j = L.steps.findIndex((st) => st.k === 'o'); }
   if (j == null || j < 0) return;
-  S.step = j; S.dwell = 0.15; S.swing = { x: S.bx, y: S.by, t: nowS() }; S.live = true; S.run = true;
+  R.step = j; R.dwell = 0.15; R.swing = { x: R.bx, y: R.by, t: nowS() }; R.live = true; S.run = true;
   const st = L.steps[j];
-  if (st && st.k === 't') S.cur = st.i;
-  hud();
+  if (st && st.k === 't') { R.cur = st.i; R.hopTok = st.i; }
+  hud(true);
 }
 function back10() {
-  const L = S.L;
-  if (!L) return;
-  S.step = Math.max(0, S.step - Math.round((10 * S.speed) / 0.11));
-  for (let s = S.step; s >= 0; s--) if (L.steps[s] && L.steps[s].k === 't') { S.cur = L.steps[s].i; break; }
-  S.dwell = 0.1; S.live = true; S.swing = { x: S.bx, y: S.by, t: nowS() };
-  hud();
+  const R = S.R[S.focus];
+  if (!R || !R.L) return;
+  const L = R.L;
+  R.step = Math.max(0, R.step - Math.round((10 * S.speed) / (0.11 * R.spec.pace)));
+  for (let s = R.step; s >= 0; s--) if (L.steps[s] && L.steps[s].k === 't') { R.cur = L.steps[s].i; R.hopTok = R.cur; break; }
+  R.dwell = 0.1; R.live = true; R.swing = { x: R.bx, y: R.by, t: nowS() };
+  hud(true);
+}
+
+/* hive <-> focus */
+function place(R) {
+  const k = R.L.toks[R.cur] || R.L.toks[0];
+  R.bx = k.x + k.w / 2 - 12 * R.s; R.by = k.y + k.h * 0.55 + 28 * R.s; R.bvx = 0; R.bvy = 0; R.hop = null;
+  initLegs(R);
+}
+function relayout(R) { const st = R.step; setDoc(R, R.doc, st); place(R); }
+function setMode(i) {
+  const prev = S.focus;
+  S.focus = i;
+  HUB.mode = i >= 0 ? 'focus' : 'hive';
+  D.body.classList.toggle('cr-focus', i >= 0); D.body.classList.toggle('cr-hive', i < 0);
+  $('crSay').classList.remove('is-on');
+  measure();
+  if (i >= 0) { geomFocus(S.R[i]); relayout(S.R[i]); }
+  else for (const R of S.R) { geomHive(R); if (R.i === prev || !R.L) relayout(R); }
+  hud(true);
+  if (S.still) render(nowS());
 }
 
 /* Ask: what it has learned, searched here on the phone */
@@ -663,22 +1056,26 @@ function answer(q) {
     ol.appendChild(li);
   }
 }
-function openAsk() {
+let askFrom = null;
+function openAsk(e) {
+  askFrom = e && e.currentTarget;
   const j = S.data || {}, lr = j.learned || {};
   $('crLearned').textContent = `Learned ${lr.obs || 0} things from ${lr.docs || 0} documents since ${md(lr.since)}` +
     (lr.updated ? ` \u00b7 ${lr.updated} adapted tonight` : '') + ` \u00b7 last read ${md(String(j.asof || '').slice(0, 10))}`;
   $('crSheet').hidden = false;
   answer($('crQ').value);
-  setTimeout(() => { try { $('crQ').focus({ preventScroll: true }); } catch (e) { /* old Safari */ } }, 60);
+  setTimeout(() => { try { $('crQ').focus({ preventScroll: true }); } catch (x) { /* old Safari */ } }, 60);
 }
-function closeAsk() { $('crSheet').hidden = true; $('crAsk').focus(); }
+function closeAsk() { $('crSheet').hidden = true; (askFrom || $('crAsk')).focus(); }
 
 function wire() {
-  $('crPause').addEventListener('click', () => { S.run = !S.run; if (S.run) S.live = true; hud(); });
+  $('crPause').addEventListener('click', () => { S.run = !S.run; if (S.run && S.focus >= 0) S.R[S.focus].live = true; hud(true); });
   $('crBack').addEventListener('click', back10);
-  $('crLive').addEventListener('click', () => { S.live = true; S.run = true; hud(); });
+  $('crLive').addEventListener('click', () => { if (S.focus >= 0) S.R[S.focus].live = true; S.run = true; hud(true); });
   $('crJump').addEventListener('click', jump);
+  $('crHiveB').addEventListener('click', () => setMode(-1));
   $('crAsk').addEventListener('click', openAsk);
+  $('crAsk2').addEventListener('click', openAsk);
   $('crClose').addEventListener('click', closeAsk);
   $('crSheet').addEventListener('click', (e) => { if (e.target === $('crSheet')) closeAsk(); });
   $('crForm').addEventListener('submit', (e) => { e.preventDefault(); answer($('crQ').value); });
@@ -690,46 +1087,56 @@ function wire() {
     chips.appendChild(b);
   }
   for (const b of D.querySelectorAll('.cr-speed button')) {
-    b.addEventListener('click', () => { S.speed = Number(b.dataset.s) || 1; store.set('scout.speed.v1', S.speed); hud(); });
+    b.addEventListener('click', () => { S.speed = Number(b.dataset.s) || 1; store.set('scout.speed.v1', S.speed); hud(true); });
   }
   D.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && !$('crSheet').hidden) { closeAsk(); return; }
+    if (e.key === 'Escape' && S.focus >= 0) { setMode(-1); return; }
     if (e.target && /INPUT|BUTTON|A/.test(e.target.tagName)) return;
-    if (e.key === ' ') { e.preventDefault(); S.run = !S.run; hud(); }
+    if (e.key === ' ') { e.preventDefault(); S.run = !S.run; hud(true); }
+    if (S.focus < 0 && /^[1-4]$/.test(e.key) && S.R[+e.key - 1]) setMode(+e.key - 1);
   });
   cv.addEventListener('pointerdown', (e) => {
-    S.drag = { y: e.clientY, x: e.clientX, v: S.view, moved: false, ly: e.clientY, lt: nowS() };
+    const R = S.focus >= 0 ? S.R[S.focus] : null;
+    S.drag = { y: e.clientY, x: e.clientX, v: R ? R.view : 0, moved: false, ly: e.clientY, lt: nowS() };
     try { cv.setPointerCapture(e.pointerId); } catch (x) { /* fine */ }
   });
   cv.addEventListener('pointermove', (e) => {
-    const d = S.drag;
-    if (!d || !S.L) return;
+    const d = S.drag, R = S.focus >= 0 ? S.R[S.focus] : null;
+    if (!d) return;
     const dy = e.clientY - d.y;
-    if (!d.moved && Math.abs(dy) > 7) { d.moved = true; S.live = false; hud(); }
-    if (d.moved) {
-      const minV = -S.top, maxV = Math.max(minV, S.L.H - (S.H - S.bot)), tt = nowS();
-      S.view = clamp(d.v - dy, minV, maxV);
-      S.vv = -(e.clientY - d.ly) / Math.max(0.016, tt - d.lt); d.ly = e.clientY; d.lt = tt;
+    if (!d.moved && Math.hypot(dy, e.clientX - d.x) > 7) { d.moved = true; if (R) { R.live = false; R.drag = true; hud(true); } }
+    if (d.moved && R && R.L) {
+      const minV = -R.top, maxV = Math.max(minV, R.L.H - (R.pane.h - R.bot)), tt = nowS();
+      R.view = clamp(d.v - dy, minV, maxV);
+      R.vv = -(e.clientY - d.ly) / Math.max(0.016, tt - d.lt); d.ly = e.clientY; d.lt = tt;
     }
   });
   const up = (e) => {
     const d = S.drag;
     S.drag = null;
+    for (const R of S.R) R.drag = null;
     if (d && !d.moved) tap(e.clientX, e.clientY);
   };
   cv.addEventListener('pointerup', up);
-  cv.addEventListener('pointercancel', () => { S.drag = null; });
+  cv.addEventListener('pointercancel', () => { S.drag = null; for (const R of S.R) R.drag = null; });
   let rz = 0;
   WIN.addEventListener('resize', () => {
     clearTimeout(rz);
-    rz = setTimeout(() => { if (!S.L) return; const st = S.step, doc = S.L.doc; measure(); setDoc(doc, st); initLegs(); }, 160);
+    rz = setTimeout(() => { if (!S.R.length) return; setMode(S.focus); if (S.focus >= 0) return; for (const R of S.R) relayout(R); }, 160);
   });
-  new MutationObserver(() => { S.pal = palette(); if (S.L) paint(S.L); }).observe(D.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  new MutationObserver(() => { S.pal = palette(); for (const R of S.R) if (R.L) paint(R.L, R); if (S.still) render(nowS()); })
+    .observe(D.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 }
 function tap(x, y) {
-  const L = S.L;
+  if (S.focus < 0) {
+    const R = S.R.find((r) => x >= r.pane.x && x <= r.pane.x + r.pane.w && y >= r.pane.y && y <= r.pane.y + r.pane.h);
+    if (R) setMode(R.i);
+    return;
+  }
+  const R = S.R[S.focus], L = R.L;
   if (!L) return;
-  const dy = y + S.view - S.slide;
+  const dy = y + R.view;
   for (let i = lowerBound(L.toks, dy - 30), n = L.toks.length; i < n; i++) {
     const k = L.toks[i];
     if (k.y > dy + 4) break;
@@ -761,6 +1168,7 @@ function probe() {
 /* ---------------------------------------------------------------- start */
 async function start() {
   S.pal = palette();
+  D.body.classList.add('cr-hive');
   measure();
   wire();
   const sp = Number(store.get('scout.speed.v1', REDUCE ? 0.5 : 1));
@@ -777,25 +1185,51 @@ async function start() {
     HUB.error = 'no crawler.json';
     return;
   }
-  S.data = j;
+  S.data = j; S.docs = j.docs;
   S.asofDay = String(j.asof || '').slice(0, 10);
   for (const m of j.memory || []) S.mem[m.id] = m;
-  const { q, at } = buildQueue(j.docs);
-  S.queue = q; S.qi = 0;
-  setDoc(q[0], at);
-  const k = S.L.toks[S.cur] || S.L.toks[0];
-  S.bx = k.x + 30; S.by = k.y + 60; S.ang = -1.2;
-  initLegs();
+  const tier = D.documentElement.getAttribute('data-oly-tier');
+  S.still = REDUCE || tier === 'off';
+  const pos = store.get('scout.hive.v1', {}) || {};
+  const n = Math.min(ORDER.length, S.docs.length);
+  S.R = ORDER.slice(0, n).map((sp2, i) => mkReader(sp2, i));
+  HUB.spiders = S.R.length;
+  ensureLines(); measure();
+  for (const R of S.R) {
+    geomHive(R);
+    const ps = pos[R.sp], had = ps && S.docs.find((d) => d.id === ps.id && d.hash === ps.h && !taken(d, R));
+    const doc = had || rotation(R).find((d) => !taken(d, R)) || S.docs[0];
+    R.doc = doc;
+    setDoc(R, doc, had ? ps.s : (S.still ? 0 : 0));
+    if (S.still) setDoc(R, doc, Math.floor(R.L.steps.length * (R.sp === 'jumper' ? 0.6 : 0.35)));
+    place(R);
+  }
+  hud(true);
   const loop = () => {
     const t = nowS();
     let dt = t - S.t;
     S.t = t;
+    if (held()) return;                                   // an intro film is over the page: nobody sees this frame
     dt = clamp(dt, 0, 0.1);
-    tick(t, dt);
+    for (const R of S.R) tick(R, t, dt);
+    if (S.sayT && t > S.sayT) { S.sayT = 0; $('crSay').classList.remove('is-on'); }
+    if (t - S.saveT > 2) {
+      S.saveT = t;
+      const o = {};
+      for (const R of S.R) if (R.doc) o[R.sp] = { id: R.doc.id, h: R.doc.hash, s: R.step };
+      store.set('scout.hive.v1', o);
+    }
+    hud();
     render(t);
     HUB.frames++;
     if (HUB.frames > 2) HUB.ready = true;
   };
+  if (S.still) {          // reduced motion / the 'off' tier: one still frame of the hive mid-read, redrawn on theme / mode change
+    render(nowS());
+    HUB.frames = 1; HUB.ready = true;
+    for (const R of S.R) HUB.read.figures += R.figs;
+    return;
+  }
   if (PERF && PERF.raf) PERF.raf(() => { loop(); }, { always: true });
   else { const f = () => { loop(); requestAnimationFrame(f); }; requestAnimationFrame(f); }
 }

@@ -543,6 +543,30 @@ def _sentences(paras: list) -> list:
     return out
 
 
+def word_diff(para: str, prev_paras: list) -> dict | None:
+    """Word-level changes of one paragraph against its closest paragraph in the last statement (the Jumper marks them):
+    {"a": [indices of this paragraph's words that are new], "r": [[index, "words removed before it"], ...]}. None = no change.
+    A paragraph with no close match (ratio < 0.4) is all new."""
+    words = para.split()
+    if not prev_paras or not words:
+        return None
+    best, br = None, 0.0
+    for q in prev_paras:
+        r = difflib.SequenceMatcher(None, para, q).ratio()
+        if r > br:
+            best, br = q, r
+    if best is None or br < 0.4:
+        return {"a": list(range(len(words))), "r": []}
+    old = best.split()
+    add, rm = [], []
+    for op, i1, i2, j1, j2 in difflib.SequenceMatcher(None, old, words, autojunk=False).get_opcodes():
+        if op in ("replace", "delete"):            # i = the last statement's words, j = this one's
+            rm.append([j1, " ".join(old[i1:i2])[:160]])
+        if op in ("replace", "insert"):
+            add += list(range(j1, j2))
+    return {"a": add, "r": rm} if add or rm else None
+
+
 def fomc_doc(day: str, paras: list, prev_day: str = "", prev_paras: list | None = None) -> dict:
     if len(paras) < 2:
         raise ValueError("FOMC statement not found")
@@ -570,7 +594,8 @@ def fomc_doc(day: str, paras: list, prev_day: str = "", prev_paras: list | None 
         gone = [s for s in b if best(s, a) < 0.72 and "statement for release" not in s]
     anchor_done = set()
     for p in paras:
-        blocks.append({"t": "p", "x": p})
+        wd = word_diff(p, prev_paras) if prev_paras else None
+        blocks.append({"t": "p", "x": p, **({"dw": wd} if wd else {})})
         if m and "target range" in p and "range" not in anchor_done:
             anchor_done.add("range")
             by = f" by {m.group(1)} point" if m.group(1) else ""
