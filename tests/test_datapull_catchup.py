@@ -105,6 +105,16 @@ def t_check(tmp):
     write_bars(p, et(2026, 12, 16, 16, 55))
     r = BF.check(p, et(2026, 12, 16, 23, 23))
     check("check: Wed bars to the 16:55 bar on Wed night = current", r["behind"] == 0 and not r.get("partial"), r)
+    # lead 12-19: the PC's export ends at the 16:00 ET close by design: bars to the 15:55 bar are complete (info tail, no ask)
+    write_bars(p, et(2026, 12, 18, 15, 55))
+    r = BF.check(p, et(2026, 12, 19, 1, 23))
+    check("check: Fri bars to the 15:55 bar (16:00 close) on Fri night = current, tail as info, not partial",
+          r["behind"] == 0 and not r.get("partial") and r.get("tail") and "16:00-17:00" in BF.line(r)
+          and "missing" not in BF.line(r), (r, BF.line(r)))
+    write_bars(p, et(2026, 12, 18, 14, 30))               # a gap inside 18:00 -> 16:00 ET stays strict
+    r = BF.check(p, et(2026, 12, 19, 1, 23))
+    check("check: Fri bars that stop at 14:30 (before the 16:00 close) = still partial, 1 behind",
+          r["behind"] == 1 and r.get("partial") and not r.get("tail") and "14:30 ET" in BF.line(r), (r, BF.line(r)))
     write_bars(p, et(2026, 12, 24, 13, 10))               # Christmas Eve: CME equity futures halt early (13:15 ET)
     r = BF.check(p, et(2026, 12, 24, 20, 0))
     check("check: an early close's last bar = complete (no endless ask)", r["behind"] == 0 and not r.get("partial"), r)

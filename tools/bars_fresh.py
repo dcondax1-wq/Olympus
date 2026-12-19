@@ -8,9 +8,11 @@ watch (tools/claude_watch.py: the "data:bars" line, the alarm):
         last_day = the CME trading day (18:00 ET starts the next one) of the OLDEST newest bar of data/NQ_1m, NQ_5m, ES_5m.csv
         need     = the newest CME session that has closed (17:05 ET on a trading weekday; weekends and full closures such as
                    Christmas / New Year's Day skipped: engine/cme_calendar.full_closure)
-        behind   = closed sessions after last_day up to need (0 = current). A newest session whose bars stop before its close
-                   (17:00 ET, or an early close's halt; 15 min slack) counts as missing (night-1217: bars to Wed 05:00 ET read
-                   "current" all Wednesday night, so the catch-up never asked for the rest of the session)
+        behind   = closed sessions after last_day up to need (0 = current). A newest session whose bars stop before the
+                   16:00 ET close (the PC's export ends there by design, lead 12-19; or an early close's halt, 15 min slack)
+                   counts as missing (night-1217: bars to Wed 05:00 ET read "current" all Wednesday night, so the catch-up never
+                   asked for the rest of the session)
+        tail     = info only: current to 16:00 ET, the 16:00-17:00 ET evening tail not in data/ (never partial, never exit 2)
         partial  = that case: last_day == need but its bars stop early (the line says where they stop)
         stale    = behind > 1: MORE than one session old. One session behind is normal for a few hours every evening (the
                    session closes 17:00 ET, the nightly pull runs 20:47 ET), so it never alarms.
@@ -77,21 +79,45 @@ def last_session(now) -> str:
     return d.isoformat()
 
 
-def session_done(t, day: str) -> bool:
-    """True when the bar at t reaches the end of its CME trading day `day`: 15 min or less before the 17:00 ET close (the 16:55
-    5m bar / 16:59 1m bar), or before an early close's halt (engine/cme_calendar.early_close). Unreadable = True (never alarms)."""
+RTH_CLOSE = 16 * 60                     # the PC's export ends at the 16:00 ET cash close by design (lead 12-19)
+
+
+def _close_ts(day: str, minutes: int) -> int:
+    d = dt.date.fromisoformat(str(day))
+    return int(dt.datetime(d.year, d.month, d.day, minutes // 60, minutes % 60, tzinfo=ET).timestamp())
+
+
+def _end_min(day: str) -> int:
+    """The session's last minute: an early close's halt (engine/cme_calendar.early_close), else the 17:00 ET close."""
     try:
-        d = dt.date.fromisoformat(str(day))
-        try:
-            from engine.cme_calendar import early_close
-            ec = early_close(day)
-        except Exception:  # noqa: BLE001
-            ec = None
-        end = int(ec) if ec else 17 * 60
-        close = dt.datetime(d.year, d.month, d.day, end // 60, end % 60, tzinfo=ET)
-        return int(t) >= int(close.timestamp()) - 15 * 60
+        from engine.cme_calendar import early_close
+        ec = early_close(day)
+    except Exception:  # noqa: BLE001
+        ec = None
+    return int(ec) if ec else 17 * 60
+
+
+def session_done(t, day: str) -> bool:
+    """True when the bar at t reaches the 16:00 ET close of its CME trading day `day` (the 15:55 5m bar / 15:59 1m bar), or an
+    early close's halt when that comes first (15 min slack there, as before). The 16:00-17:00 ET evening tail is NOT required:
+    the PC's export ends at 16:00 by design (lead 12-19), so requiring it made every run read 'the rest is missing' and exit 2.
+    Bars that stop earlier (a gap inside 18:00 -> 16:00 ET) stay partial. Unreadable = True (never alarms)."""
+    try:
+        end = _end_min(day)
+        if end < RTH_CLOSE:
+            return int(t) >= _close_ts(day, end) - 15 * 60
+        return int(t) >= _close_ts(day, RTH_CLOSE) - 5 * 60
     except Exception:  # noqa: BLE001
         return True
+
+
+def session_tail(t, day: str) -> bool:
+    """Info only: the day is done (16:00 ET reached) but the 16:00-17:00 ET evening tail is not in data/. Never makes it partial."""
+    try:
+        end = _end_min(day)
+        return end > RTH_CLOSE and session_done(t, day) and int(t) < _close_ts(day, end) - 15 * 60
+    except Exception:  # noqa: BLE001
+        return False
 
 
 def sessions_behind(last_day: str | None, need: str | None) -> int:
@@ -127,8 +153,9 @@ def check(data_dir: str = DATA, now=None, files=FILES) -> dict:
     part = behind == 0 and day == need and not session_done(worst[0], day)
     if part:
         behind = 1                     # the newest closed session is only partly in data/: the catch-up asks for the rest
+    tail = behind == 0 and day == need and session_tail(worst[0], day)
     return {"last_t": worst[0], "last_day": day, "file": worst[1], "need": need, "behind": behind, "stale": behind > STALE_AFTER,
-            "partial": part}
+            "partial": part, "tail": tail}
 
 
 def day_words(day: str | None) -> str:
@@ -154,6 +181,9 @@ def line(info: dict) -> str:
             hm = "?"
         return (f"Cloud NQ/ES bars stop at {hm} ET in the {day_words(info.get('last_day'))} session: the rest is missing "
                 f"(data_pull --catchup fetches)")
+    if info.get("tail"):
+        return (f"Cloud NQ/ES bars to {day_words(info.get('last_day'))}: current to the 16:00 ET close "
+                f"(info: the 16:00-17:00 ET evening tail is not in the PC's export)")
     return f"Cloud NQ/ES bars to {day_words(info.get('last_day'))}: current"
 
 
