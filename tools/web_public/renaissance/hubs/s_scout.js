@@ -30,6 +30,7 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode: it just starts over */ } },
 };
 const REDUCE = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })();
+const PHONE = (() => { try { return matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600; } catch (e) { return false; } })();
 const held = () => D.documentElement.classList.contains('oly-intro-on');
 const DW = { w: 0.085, h: 0.06, d: 0.15, n: 0.3, o: 1.9, sec: 0.35, row: 0.1 };          // seconds a step takes at 1x
 /* the four species: look, gait, pace (x the step time: < 1 = faster), the docs it goes to first */
@@ -60,7 +61,7 @@ function palette() {
 function measure() {
   const W = Math.max(280, WIN.innerWidth), H = Math.max(400, WIN.innerHeight);
   S.W = W; S.H = H;
-  S.dpr = Math.min(WIN.devicePixelRatio || 1, 2);
+  S.dpr = Math.min(WIN.devicePixelRatio || 1, PHONE ? 3 : 2);      // owner 12-19 PM "the best quality you can get": an iPhone's own 3x
   cv.width = Math.round(W * S.dpr); cv.height = Math.round(H * S.dpr);
   S.fs = clamp(W / 402, 1, 1.25); S.sp = clamp(W / 402, 0.9, 1.3);
   const top = D.querySelector('.hub-top').getBoundingClientRect().bottom;
@@ -1169,12 +1170,19 @@ function probe() {
 }
 
 /* ---------------------------------------------------------------- the vault (owner 12-19: "a spot in the bottom left where I can see
-   everything it's collected", "make it creative ... maybe to the obsidian"). Bottom-left hex with the count; every observation a spider
-   pops flies into it as a spark. Tap = a slowly turning star map of the Scout's memory (each source a cluster in its spider's colour,
-   each fact a star; caught live this visit = bright), the list with filters, and Copy for Obsidian (one note with [[links]] + #tags,
-   so Obsidian's graph view draws it). Memory only: no account, no $, nothing that trades. */
-const VAULT = { open: false, f: 'all', got: new Set(), hubs: [], stars: [], pick: null, ang: 0, geo: null };
+   everything it's collected", "make it creative ... maybe to the obsidian"; 12-19 PM: "the vault looks poorly made ... take your time,
+   improve that to its best ability"). Bottom-left hex with the count; every observation a spider pops flies into it as a spark.
+   Tap = THE HIVE: one honeycomb cell per fact in its spider's colour, laid out in slices around a core that holds the count (Filings,
+   Fed, Yields, NQ; each source its own band, its name on the rim; cells caught live this visit glow), filled from the core outward on
+   every open. Tap (phone) or point at (PC) a cell = read it, and the rest of that source lights up. Then the filters with their counts,
+   every fact grouped by source (pointing at a row on a PC lights its cell), Copy for Obsidian and Save as .md (one note: properties,
+   [[source]] links, #scout tags; on a phone Save opens the share sheet: Files, Obsidian). Phone: a full-height sheet that slides up;
+   PC: one wide panel, the hive left and the facts right. Memory only: no account, no $, nothing that trades. */
+const VAULT = { open: false, f: 'all', got: new Set(), pick: null, cells: [], byId: {}, labels: {}, hl: null, touched: false, shut: 0 };
 const VGROUP = { all: 'All', scout: 'Filings', jumper: 'Fed', weaver: 'Yields', runner: 'NQ' };
+const VORDER = ['scout', 'jumper', 'weaver', 'runner'];
+const SVGNS = () => (D.getElementById('crVaultG') || D.documentElement).namespaceURI;   // read from the vault's own <svg>: no address text here (no-CDN guard)
+const vWide = () => { try { return matchMedia('(min-width: 900px)').matches; } catch (e) { return false; } };
 function spOf(m) { const s = String((m && m.src) || ''); return /10-[QK]|8-K|SEC/.test(s) ? 'scout' : /FOMC|FED/i.test(s) ? 'jumper' : /UST|YIELD|TREAS/i.test(s) ? 'weaver' : 'runner'; }
 function vaultItems() {
   return Object.values(S.mem).filter((m) => m && m.t)
@@ -1185,149 +1193,288 @@ function vaultCount() {
   $('crVaultN').textContent = String(n);
   $('crVaultK').textContent = live ? `+${live} live` : 'collected';
   b.setAttribute('aria-label', `The vault: ${n} things collected${live ? `, ${live} caught live this visit` : ''}. Open it`);
-  if (VAULT.open) vaultSub();
+  if (VAULT.open) { vaultSub(); vaultMarks(); }
 }
 function vaultSub() {
   const lr = (S.data && S.data.learned) || {}, items = vaultItems(), src = new Set(items.map((m) => m.src)).size, nights = lr.nights || 1;
-  $('crVaultSub').textContent = `${items.length} facts from ${src} sources \u00b7 ${nights} ${nights === 1 ? 'night' : 'nights'} of reading` +
-    (VAULT.got.size ? ` \u00b7 ${VAULT.got.size} caught live this visit` : '');
+  const el = $('crVaultSub'), b = D.createElement('b');
+  el.textContent = ''; b.textContent = `${items.length} facts`;
+  el.append(b, D.createTextNode(` from ${src} sources \u00b7 ${nights} ${nights === 1 ? 'night' : 'nights'} of reading`));
+  const lv = $('crVaultLive');
+  if (lv) { lv.hidden = !VAULT.got.size; lv.textContent = `${VAULT.got.size} caught live`; }
 }
-function vaultLayout(w, h) {
-  const items = vaultItems(), srcs = [...new Set(items.map((m) => m.src))];
-  const cx = w / 2, cy = h / 2, R1 = Math.min(w * 0.3, h * 0.33);
-  VAULT.hubs = srcs.map((s, i) => ({ s, i, a: (i / Math.max(1, srcs.length)) * Math.PI * 2 - Math.PI / 2, sp: spOf({ src: s }), x: 0, y: 0 }));
-  VAULT.stars = [];
-  for (const H of VAULT.hubs) {
-    const mine = items.filter((m) => m.src === H.s), n = mine.length;
-    mine.forEach((m, j) => VAULT.stars.push({ m, H, off: n > 1 ? (j / (n - 1) - 0.5) * 2.1 : 0, d: 17 + (j % 3) * 10, tw: (j * 1.7 + H.a * 3) % 6.28, x: 0, y: 0 }));
-  }
-  VAULT.geo = { w, h, cx, cy, R1 };
+function sv(tag, at) { const e = D.createElementNS(SVGNS(), tag); for (const k in at || {}) e.setAttribute(k, at[k]); return e; }
+function vaultHex(x, y, r) {          // a pointy-top hexagon, like the vault button
+  let d = '';
+  for (let i = 0; i < 6; i++) { const a = (Math.PI / 3) * i - Math.PI / 2; d += `${i ? 'L' : 'M'}${(x + r * Math.cos(a)).toFixed(2)} ${(y + r * Math.sin(a)).toFixed(2)}`; }
+  return d + 'Z';
 }
-function vaultSize() {
-  const c = $('crVaultG'), w = Math.max(260, Math.round(c.getBoundingClientRect().width) || 320), h = w < 480 ? 300 : 360;
-  c.style.height = h + 'px'; c.width = Math.round(w * S.dpr); c.height = Math.round(h * S.dpr);
-  vaultLayout(w, h);
+function vaultSpots(R) {              // every cell within R rings of the core, swept clockwise from 12 o'clock (inner first on a tie)
+  const out = [];
+  for (let q = -R; q <= R; q++) {
+    for (let r = Math.max(-R, -q - R); r <= Math.min(R, R - q); r++) {
+      const k = Math.max(Math.abs(q), Math.abs(r), Math.abs(q + r)); if (!k) continue;
+      const x = Math.sqrt(3) * (q + r / 2), y = 1.5 * r;
+      let a = Math.atan2(x, -y); if (a < 0) a += Math.PI * 2;
+      out.push({ k, x, y, a });
+    }
+  }
+  return out.sort((A, B) => A.a - B.a || A.k - B.k);
 }
-function vaultDraw(t) {
-  const G = VAULT.geo; if (!G) return;
-  const g = $('crVaultG').getContext('2d'), p = S.pal, f = VAULT.f, rot = VAULT.ang;
-  g.setTransform(S.dpr, 0, 0, S.dpr, 0, 0); g.clearRect(0, 0, G.w, G.h);
-  const pos = (a, r) => [G.cx + Math.cos(a + rot) * r, G.cy + Math.sin(a + rot) * r * 0.86];
-  const colOf = (sp) => p[SPECIES[sp].col] || p.violet;
-  for (const H of VAULT.hubs) {          // spokes from the core to each source
-    const [x, y] = pos(H.a, G.R1); H.x = x; H.y = y;
-    g.globalAlpha = f === 'all' || f === H.sp ? 0.3 : 0.07; g.strokeStyle = colOf(H.sp); g.lineWidth = 1;
-    g.beginPath(); g.moveTo(G.cx, G.cy); g.lineTo(x, y); g.stroke();
+function vaultBuild() {
+  const svg = $('crVaultG'), gi = { scout: 0, jumper: 1, weaver: 2, runner: 3 }, U = 10;
+  svg.textContent = '';
+  const items = vaultItems().slice(0, 630)    // the newest 630 at most (14 rings); the list and the note keep every fact
+    .sort((a, b) => gi[spOf(a)] - gi[spOf(b)] || String(a.src || '').localeCompare(String(b.src || '')) || String(b.d || '').localeCompare(String(a.d || '')));
+  let R = 2; while (3 * R * (R + 1) < items.length && R < 14) R++;
+  const spots = vaultSpots(R), defs = sv('defs'), glow = sv('filter', { id: 'crVGlow', x: '-60%', y: '-60%', width: '220%', height: '220%' });
+  const blur = sv('feGaussianBlur', { stdDeviation: '2.2', result: 'b' }), mg = sv('feMerge');
+  mg.append(sv('feMergeNode', { in: 'b' }), sv('feMergeNode', { in: 'SourceGraphic' })); glow.append(blur, mg);
+  const core = sv('radialGradient', { id: 'crVCore', cx: '50%', cy: '36%', r: '72%' });
+  core.append(sv('stop', { offset: '0', 'stop-color': '#FFFFFF', 'stop-opacity': '0.6' }), sv('stop', { offset: '0.55', 'stop-color': 'currentColor' }),
+    sv('stop', { offset: '1', 'stop-color': 'currentColor', 'stop-opacity': '0.78' }));
+  defs.append(glow, core);
+  const cells = sv('g', { class: 'vcs' }), rim = sv('g', { class: 'vls', 'aria-hidden': 'true' }), src = {};
+  VAULT.cells = []; VAULT.byId = {}; VAULT.labels = {}; VAULT.pick = null;
+  let last = null, alt = 0, mx = U * 2, my = U * 2;
+  spots.forEach((p, i) => {
+    const m = items[i], x = p.x * U, y = p.y * U, el = sv('path', { d: vaultHex(x, y, U * 0.9) });
+    mx = Math.max(mx, Math.abs(x) + U * 0.8); my = Math.max(my, Math.abs(y) + U);
+    el.style.setProperty('--d', `${Math.round(p.k * 60 + (p.a / (Math.PI * 2)) * 160)}ms`);
+    if (!m) { el.setAttribute('class', 've'); cells.append(el); return; }     // room still to fill
+    const sp = spOf(m);
+    if (m.src !== last) { alt ^= 1; last = m.src; }                           // neighbouring sources in one slice: two shades
+    el.setAttribute('class', `vc sp-${sp}`); el.setAttribute('data-i', String(VAULT.cells.length));
+    el.style.setProperty('--fo', Math.max(0.16, (alt ? 0.44 : 0.3) - p.k * 0.022).toFixed(3));
+    const c = { m, sp, el, x, y, i: VAULT.cells.length, row: null };
+    VAULT.cells.push(c); if (m.id) VAULT.byId[m.id] = c;
+    const s = src[m.src] || (src[m.src] = { sp, sx: 0, sy: 0, r: 0 });
+    s.sx += Math.sin(p.a); s.sy += Math.cos(p.a); s.r = Math.max(s.r, Math.hypot(x, y));
+    cells.append(el);
+  });
+  const kg = sv('g', { class: 'vk' }), num = sv('text', { class: 'vkn', x: '0', y: '0.5' });
+  num.textContent = String(items.length); if (items.length > 99) num.style.fontSize = '6.2px';
+  kg.append(sv('path', { class: 'vkh', d: vaultHex(0, 0, U * 0.9) }), num);
+  const rimAt = (a) => {                                                         // how far the hive reaches at this angle (any cell, filled or not)
+    let r = 0;
+    for (const p of spots) { let d = Math.abs(p.a - a); d = Math.min(d, Math.PI * 2 - d); if (d < 0.3) r = Math.max(r, Math.hypot(p.x, p.y) * U); }
+    return r;
+  };
+  for (const [name, s] of Object.entries(src)) {                                // each source's name on the rim, at the middle of its band
+    let a = Math.atan2(s.sx, s.sy); if (a < 0) a += Math.PI * 2;
+    const sn = Math.sin(a), mid = Math.abs(sn) < 0.25, rad = Math.max(s.r, rimAt(a)) + U * (mid ? 1.25 : 1.05);
+    const lx = sn * rad, ly = -Math.cos(a) * rad;
+    const t = sv('text', { class: `vl sp-${s.sp}`, x: lx.toFixed(1), y: ly.toFixed(1), 'text-anchor': mid ? 'middle' : sn > 0 ? 'start' : 'end' });
+    t.style.setProperty('--d', `${Math.round(R * 60 + 140)}ms`);
+    t.textContent = String(name).split(/\s+/)[0].slice(0, 6);
+    rim.append(t); VAULT.labels[name] = t;
+    mx = Math.max(mx, Math.abs(lx) + (mid ? 13 : 26)); my = Math.max(my, Math.abs(ly) + 6);
   }
-  for (const s of VAULT.stars) {          // each fact: a star on a thread from its source
-    const H = s.H, on = f === 'all' || f === H.sp, col = colOf(H.sp), a = H.a + rot + s.off;
-    s.x = H.x + Math.cos(a) * s.d; s.y = H.y + Math.sin(a) * s.d;
-    const got = VAULT.got.has(s.m.id), tw = 0.55 + 0.45 * Math.sin(t * 1.6 + s.tw);
-    g.globalAlpha = on ? 0.32 : 0.06; g.strokeStyle = col; g.beginPath(); g.moveTo(H.x, H.y); g.lineTo(s.x, s.y); g.stroke();
-    g.globalAlpha = on ? (got ? 1 : 0.5 + 0.5 * tw) : 0.1; g.fillStyle = col;
-    if (got && on) { g.shadowColor = col; g.shadowBlur = 12; }
-    g.beginPath(); g.arc(s.x, s.y, got ? 3.6 : 2.3, 0, 7); g.fill(); g.shadowBlur = 0;
-    if (VAULT.pick === s) { g.globalAlpha = 1; g.lineWidth = 1.5; g.beginPath(); g.arc(s.x, s.y, 7.5, 0, 7); g.stroke(); g.lineWidth = 1; }
-  }
-  g.font = `600 9px ${MONO}`; g.textAlign = 'center';
-  for (const H of VAULT.hubs) {          // the sources: a node + its name, pulled toward the core so it never leaves the map
-    const on = f === 'all' || f === H.sp, col = colOf(H.sp);
-    g.globalAlpha = on ? 1 : 0.2; g.fillStyle = col; g.shadowColor = col; g.shadowBlur = on ? 10 : 0;
-    g.beginPath(); g.arc(H.x, H.y, 4.6, 0, 7); g.fill(); g.shadowBlur = 0;
-    const kf = H.i % 2 ? 0.58 : 0.76, lx = G.cx + (H.x - G.cx) * kf, ly = G.cy + (H.y - G.cy) * kf;   // staggered: no two names collide
-    g.globalAlpha = on ? 0.9 : 0.2; g.fillStyle = p.head; g.fillText(String(H.s).slice(0, 12), lx, ly + 3);
-  }
-  const pulse = 0.5 + 0.5 * Math.sin(t * 2.2);       // the core: the Scout's memory
-  g.globalAlpha = 0.25 + 0.2 * pulse; g.fillStyle = p.violet; g.beginPath(); g.arc(G.cx, G.cy, 18 + pulse * 4, 0, 7); g.fill();
-  g.globalAlpha = 1; g.fillStyle = p.violet; g.beginPath(); g.arc(G.cx, G.cy, 9, 0, 7); g.fill();
-  g.font = `800 11px ${MONO}`; g.fillStyle = p.head; g.fillText(String(VAULT.stars.length), G.cx, G.cy + 30);
-  g.textAlign = 'left'; g.globalAlpha = 1;
+  VAULT.hl = sv('path', { class: 'vh', d: vaultHex(0, 0, U * 0.9) });
+  svg.append(defs, cells, kg, rim, VAULT.hl);
+  const W = Math.ceil(mx + 3), H = Math.ceil(my + 3);
+  svg.setAttribute('viewBox', `${-W} ${-H} ${W * 2} ${H * 2}`);
+  svg.setAttribute('aria-label', `The hive: ${items.length} facts from ${Object.keys(src).length} sources, one cell each in its spider's colour. Tap a cell to read it; every fact is also in the list.`);
 }
-function vaultPick(ev) {
-  const r = $('crVaultG').getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top;
-  let best = null, bd = 18 * 18;
-  for (const s of VAULT.stars) { if (VAULT.f !== 'all' && VAULT.f !== s.H.sp) continue; const d = (s.x - x) ** 2 + (s.y - y) ** 2; if (d < bd) { bd = d; best = s; } }
-  if (!best) { for (const H of VAULT.hubs) if ((H.x - x) ** 2 + (H.y - y) ** 2 < 22 * 22) { vaultFilter(H.sp); return; } }
-  VAULT.pick = best;
-  const out = $('crVaultPick'); out.textContent = '';
-  if (!best) return;
-  out.style.setProperty('--sp', S.pal[SPECIES[best.H.sp].col]);
-  const b = D.createElement('b'); b.textContent = `${best.m.src} \u00b7 ${md(best.m.d)}`;
-  out.append(b, D.createTextNode(best.m.t));
+function vaultVisible(c) { return !!c && (VAULT.f === 'all' || VAULT.f === c.sp); }
+function vaultNear(e) {               // the cell under (or nearest to) a tap or the mouse, so the thin gaps between cells still count
+  const g = $('crVaultG'), m = g.getScreenCTM && g.getScreenCTM(); if (!m || !g.createSVGPoint) return null;
+  const p = g.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
+  const q = p.matrixTransform(m.inverse());
+  let best = null, bd = 11 * 11;
+  for (const c of VAULT.cells) { if (!vaultVisible(c)) continue; const d = (c.x - q.x) ** 2 + (c.y - q.y) ** 2; if (d < bd) { bd = d; best = c; } }
+  return best;
+}
+function vaultFirst() {
+  const vis = VAULT.cells.filter(vaultVisible);
+  return vis.find((c) => VAULT.got.has(c.m.id)) || vis[0] || null;
+}
+function vaultPick(c, how) {          // how: 'tap' | 'point' (a mouse) | 'auto'
+  if (c && !vaultVisible(c)) return;
+  if (how === 'tap') VAULT.touched = true;
+  if (VAULT.pick !== c || how === 'auto') {
+    VAULT.pick = c;
+    for (const x of VAULT.cells) x.el.classList.toggle('is-src', !!c && x !== c && x.m.src === c.m.src);
+    for (const [k, t] of Object.entries(VAULT.labels)) t.classList.toggle('is-src', !!c && k === c.m.src);
+    for (const x of VAULT.cells) if (x.row) x.row.classList.toggle('is-pick', x === c);
+    const hl = VAULT.hl;
+    if (hl) {
+      hl.setAttribute('class', 'vh');
+      if (c) { hl.setAttribute('d', c.el.getAttribute('d')); void hl.getBoundingClientRect(); hl.setAttribute('class', `vh sp-${c.sp} is-on`); }
+    }
+  }
+  vaultRead(c);
+  if (c && how === 'tap' && c.row && vWide()) c.row.scrollIntoView({ block: 'nearest', behavior: REDUCE ? 'auto' : 'smooth' });
+}
+function vaultRead(c) {
+  const out = $('crVaultPick');
+  out.textContent = ''; out.className = c ? `cr-vread sp-${c.sp}` : 'cr-vread';
+  if (!c) { const p = D.createElement('p'); p.className = 'cr-vnone'; p.textContent = 'Nothing here yet: the Scout fills this tonight.'; out.append(p); return; }
+  const h = D.createElement('div'), i = D.createElement('i'), b = D.createElement('b'), s = D.createElement('span');
+  h.className = 'cr-vrh'; b.textContent = c.m.src || 'Scout';
+  s.textContent = `${VGROUP[c.sp]} \u00b7 first seen ${md(c.m.first || c.m.d) || 'tonight'}`;
+  h.append(i, b, s);
+  const live = VAULT.got.has(c.m.id);
+  if (live || !VAULT.touched) {
+    const e = D.createElement('em'); e.textContent = live ? 'caught live' : vWide() ? 'point at any cell' : 'tap any cell';
+    if (!live) e.className = 'is-hint'; h.append(e);
+  }
+  const p = D.createElement('p'); p.textContent = c.m.t;
+  out.append(h, p);
+}
+function vaultTabs() {
+  const f = $('crVaultF'), n = { all: VAULT.cells.length };
+  f.textContent = '';
+  for (const c of VAULT.cells) n[c.sp] = (n[c.sp] || 0) + 1;
+  for (const k of ['all', ...VORDER]) {
+    if (k !== 'all' && !n[k]) continue;
+    const x = D.createElement('button'), i = D.createElement('i'), b = D.createElement('b');
+    x.type = 'button'; x.dataset.f = k; x.className = `sp-${k}`; x.setAttribute('aria-pressed', String(k === VAULT.f));
+    b.textContent = String(n[k] || 0);
+    x.append(i, D.createTextNode(VGROUP[k]), b);
+    x.addEventListener('click', () => vaultFilter(k));
+    f.append(x);
+  }
 }
 function vaultFilter(f) {
-  VAULT.f = f; VAULT.pick = null; $('crVaultPick').textContent = '';
+  VAULT.f = f;
   for (const b of $('crVaultF').children) b.setAttribute('aria-pressed', String(b.dataset.f === f));
+  for (const c of VAULT.cells) c.el.classList.toggle('is-off', !vaultVisible(c));
+  for (const [k, t] of Object.entries(VAULT.labels)) t.classList.toggle('is-off', !vaultVisible(VAULT.cells.find((c) => c.m.src === k)));
   vaultList();
+  vaultPick(vaultVisible(VAULT.pick) ? VAULT.pick : vaultFirst(), 'auto');
 }
 function vaultList() {
-  const ol = $('crVaultL'); ol.textContent = '';
-  for (const m of vaultItems()) {
-    const sp = spOf(m); if (VAULT.f !== 'all' && VAULT.f !== sp) continue;
-    const li = D.createElement('li'); li.style.setProperty('--sp', S.pal[SPECIES[sp].col]);
-    const b = D.createElement('b'), tm = D.createElement('time'), tx = D.createElement('p');
-    b.textContent = m.src || 'Scout'; tm.textContent = md(m.d); tx.textContent = m.t;
-    li.append(b, tm);
-    if (VAULT.got.has(m.id)) { li.classList.add('is-got'); const e = D.createElement('em'); e.textContent = 'caught live'; li.append(e); }
-    else if (m.first && m.first === S.asofDay) { const e = D.createElement('em'); e.textContent = 'new'; li.append(e); }
-    li.append(tx); ol.append(li);
+  const ol = $('crVaultL'), groups = [];
+  ol.textContent = '';
+  for (const c of VAULT.cells) {
+    c.row = null;
+    if (!vaultVisible(c)) continue;
+    let G = groups[groups.length - 1];
+    if (!G || G.src !== c.m.src) { G = { src: c.m.src, sp: c.sp, cells: [] }; groups.push(G); }
+    G.cells.push(c);
+  }
+  const n = groups.reduce((t, G) => t + G.cells.length, 0);
+  $('crVaultLH').textContent = `${n} ${VAULT.f === 'all' ? '' : VGROUP[VAULT.f] + ' '}${n === 1 ? 'fact' : 'facts'}, by source`;
+  for (const G of groups) {
+    const li = D.createElement('li'), h = D.createElement('div'), i = D.createElement('i'), b = D.createElement('b'), s = D.createElement('span'), e = D.createElement('em');
+    li.className = `sp-${G.sp}`; h.className = 'cr-vgh';
+    b.textContent = G.src || 'Scout'; s.textContent = VGROUP[G.sp];
+    const day = G.cells.map((c) => c.m.d || '').sort().pop();
+    e.textContent = `${G.cells.length} \u00b7 ${md(day) || ''}`.replace(/ \u00b7 $/, '');
+    h.append(i, b, s, e);
+    const ul = D.createElement('ul'); ul.className = 'cr-vfacts';
+    for (const c of G.cells) {
+      const r = D.createElement('li'), bt = D.createElement('button');
+      bt.type = 'button'; bt.textContent = c.m.t;
+      if (VAULT.got.has(c.m.id)) r.classList.add('is-got');
+      if (c === VAULT.pick) r.classList.add('is-pick');
+      bt.addEventListener('click', () => vaultPick(c, 'tap'));
+      bt.addEventListener('pointerenter', (ev) => { if (ev.pointerType === 'mouse') vaultPick(c, 'point'); });
+      r.append(bt); ul.append(r); c.row = r;
+    }
+    li.append(h, ul); ol.append(li);
+  }
+}
+function vaultMarks() {               // caught live while the vault is open: its cell lights up where it sits
+  for (const id of VAULT.got) {
+    const c = VAULT.byId[id]; if (!c || c.el.classList.contains('is-got')) continue;
+    c.el.classList.add('is-got'); if (c.row) c.row.classList.add('is-got');
+    if (VAULT.pick === c) vaultRead(c);
   }
 }
 function vaultMd() {
-  const items = vaultItems(), by = {};
+  const items = vaultItems(), by = {}, day = S.asofDay || '';
   for (const m of items) (by[m.src] = by[m.src] || []).push(m);
-  const out = [`# Scout vault ${S.asofDay || ''}`.trim(), '', `${items.length} facts the Scout collected from ${Object.keys(by).length} sources. #scout`, ''];
-  for (const [src, ms] of Object.entries(by)) {
-    const grp = VGROUP[spOf(ms[0])];
+  const keys = Object.keys(by).sort((a, b) => VORDER.indexOf(spOf(by[a][0])) - VORDER.indexOf(spOf(by[b][0])) || a.localeCompare(b));
+  const out = ['---', 'type: scout-vault'];
+  if (day) out.push(`date: ${day}`);
+  out.push(`facts: ${items.length}`, `sources: ${keys.length}`, 'tags: [scout]', '---', '', `# Scout vault ${day}`.trim(), '',
+    `${items.length} facts the Scout collected from ${keys.length} sources. #scout`, '');
+  for (const src of keys) {
+    const ms = by[src], grp = VGROUP[spOf(ms[0])];
     out.push(`## [[${src}]]`, `Group: [[${grp}]]`, '');
     for (const m of ms) out.push(`- ${m.t} (first seen ${m.first || m.d || '?'}) #scout/${grp.toLowerCase()}`);
     out.push('');
   }
   return out.join('\n');
 }
+function vaultSay(b, txt, back) { b.textContent = txt; clearTimeout(b._t); b._t = setTimeout(() => { b.textContent = back; }, 2600); }
 async function vaultCopy() {
   const txt = vaultMd(), b = $('crVaultCopy');
   let ok = false;
-  try { const cb = navigator.clipboard; if (!cb || !cb.writeText) throw new Error('no clipboard'); await cb.writeText(txt); ok = true; } catch (e) {
+  try { const cb = navigator.clipboard; if (!cb || !cb.writeText) throw new Error('no clip'); await cb.writeText(txt); ok = true; } catch (e) {
     try { const ta = D.createElement('textarea'); ta.value = txt; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;opacity:0;top:0'; D.body.append(ta); ta.select(); ok = D.execCommand('copy'); ta.remove(); } catch (e2) { ok = false; }
   }
-  b.textContent = ok ? 'Copied: paste in Obsidian' : 'Copy blocked: use Download';
-  setTimeout(() => { b.textContent = 'Copy for Obsidian'; }, 2600);
+  vaultSay(b, ok ? 'Copied: paste in Obsidian' : 'Copy blocked: use Save', 'Copy for Obsidian');
 }
-function vaultDl() {
+async function vaultSave() {          // a phone: the share sheet (Files, Obsidian); else a download
+  const name = `scout-vault-${S.asofDay || 'today'}.md`, txt = vaultMd(), b = $('crVaultDl');
+  if (!vWide() && navigator.share && navigator.canShare && typeof File === 'function') {
+    try {
+      const f = new File([txt], name, { type: 'text/markdown' });
+      if (navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: 'Scout vault' }); return; }
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+  }
   const a = D.createElement('a');
-  a.href = URL.createObjectURL(new Blob([vaultMd()], { type: 'text/markdown' })); a.download = `scout-vault-${S.asofDay || 'today'}.md`;
+  a.href = URL.createObjectURL(new Blob([txt], { type: 'text/markdown' })); a.download = name;
   D.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  vaultSay(b, 'Saved', 'Save as .md');
 }
 function vaultOpen() {
-  VAULT.open = true; $('crVault').hidden = false; $('crVaultB').setAttribute('aria-expanded', 'true');
-  vaultSize(); vaultSub(); vaultList(); $('crVaultX').focus();
-  let last = nowS();
-  const step = () => {
-    if (!VAULT.open) return;
-    const t = nowS(); VAULT.ang += Math.min(0.1, t - last) * (REDUCE ? 0.025 : 0.07); last = t;
-    vaultDraw(t); requestAnimationFrame(step);
-  };
-  requestAnimationFrame(step);
+  if (VAULT.open) return;
+  clearTimeout(VAULT.shut);
+  const s = $('crVault');
+  VAULT.open = true; s.classList.remove('is-open'); s.hidden = false; $('crVaultB').setAttribute('aria-expanded', 'true');
+  vaultBuild(); vaultMarks(); vaultTabs(); vaultSub(); vaultFilter(VAULT.f);
+  for (const id of ['crVaultIn', 'crVaultMain', 'crVaultSide']) { const x = $(id); if (x) { x.scrollTop = 0; x.style.transform = ''; } }
+  void s.offsetWidth; s.classList.add('is-open');
+  const num = $('crVaultG').querySelector('.vkn'), n = VAULT.cells.length;
+  if (num && !REDUCE && n > 1) {                                   // the count rises as the hive fills
+    const t0 = performance.now(), dur = 620;
+    const up = (t) => { if (!VAULT.open) return; const k = Math.min(1, (t - t0) / dur); num.textContent = String(Math.round(n * (1 - Math.pow(1 - k, 3)))); if (k < 1) requestAnimationFrame(up); };
+    num.textContent = '0'; requestAnimationFrame(up);
+  }
+  try { $('crVaultX').focus({ preventScroll: true }); } catch (e) { $('crVaultX').focus(); }
 }
-function vaultClose() { VAULT.open = false; $('crVault').hidden = true; $('crVaultB').setAttribute('aria-expanded', 'false'); $('crVaultB').focus(); }
+function vaultClose() {
+  if (!VAULT.open) return;
+  const s = $('crVault');
+  VAULT.open = false; s.classList.remove('is-open'); $('crVaultB').setAttribute('aria-expanded', 'false');
+  VAULT.shut = setTimeout(() => { s.hidden = true; $('crVaultG').textContent = ''; }, REDUCE ? 0 : 380);
+  try { $('crVaultB').focus({ preventScroll: true }); } catch (e) { $('crVaultB').focus(); }
+}
 function wireVault() {
   const b = $('crVaultB'); if (!b) return;
-  const f = $('crVaultF'); f.textContent = '';
-  for (const [k, l] of Object.entries(VGROUP)) {
-    const x = D.createElement('button'); x.type = 'button'; x.dataset.f = k; x.textContent = l; x.setAttribute('aria-pressed', String(k === 'all'));
-    if (k !== 'all') x.style.setProperty('--sp', S.pal[SPECIES[k].col]);
-    x.addEventListener('click', () => vaultFilter(k)); f.append(x);
-  }
   b.hidden = false; vaultCount();
   b.addEventListener('click', vaultOpen);
   $('crVaultX').addEventListener('click', vaultClose);
   $('crVault').addEventListener('click', (e) => { if (e.target === $('crVault')) vaultClose(); });
   D.addEventListener('keydown', (e) => { if (e.key === 'Escape' && VAULT.open) vaultClose(); });
-  $('crVaultG').addEventListener('click', vaultPick);
+  const g = $('crVaultG');
+  g.addEventListener('click', (e) => { const c = vaultNear(e); if (c) vaultPick(c, 'tap'); });
+  g.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; const c = vaultNear(e); if (c) vaultPick(c, 'point'); });
   $('crVaultCopy').addEventListener('click', vaultCopy);
-  $('crVaultDl').addEventListener('click', vaultDl);
-  WIN.addEventListener('resize', () => { if (VAULT.open) vaultSize(); });
+  $('crVaultDl').addEventListener('click', vaultSave);
+  const box = $('crVaultIn');                                       // a phone: pull the sheet down from its top to close it, like any iPhone sheet
+  let y0 = 0, dy = 0, t0 = 0, drag = 0;                             // drag: 0 no, 1 maybe, 2 pulling
+  box.addEventListener('touchstart', (e) => {
+    drag = !vWide() && e.touches.length === 1 && box.scrollTop <= 0 ? 1 : 0;
+    y0 = e.touches[0].clientY; dy = 0; t0 = Date.now();
+  }, { passive: true });
+  box.addEventListener('touchmove', (e) => {
+    if (!drag) return;
+    dy = e.touches[0].clientY - y0;
+    if (drag === 1) { if (dy < -4 || box.scrollTop > 0) { drag = 0; return; } if (dy < 10) return; drag = 2; }
+    if (e.cancelable) e.preventDefault();
+    box.style.transition = 'none'; box.style.transform = `translateY(${Math.max(0, dy - 10)}px)`;
+  }, { passive: false });
+  const let_go = () => {
+    if (drag !== 2) { drag = 0; return; }
+    drag = 0; box.style.transition = ''; box.style.transform = '';
+    if (dy > 130 || (dy > 50 && Date.now() - t0 < 280)) vaultClose();
+  };
+  box.addEventListener('touchend', let_go); box.addEventListener('touchcancel', let_go);
 }
 
 /* ---------------------------------------------------------------- start */

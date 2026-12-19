@@ -140,23 +140,127 @@ body.cr-hive .cr-hud { gap: 6px; padding-top: 18px; }
   .cr-vault-b.is-bump { animation-name: crVaultBumpD; }
 }
 @keyframes crVaultBumpD { 35% { transform: scale(1.1); box-shadow: 0 0 26px var(--cr-violet); } }
-.cr-vault .cr-in { max-width: 680px; }
-.cr-vsub { margin: 2px 0 10px; font: 500 11px/16px var(--hub-mono); color: var(--cr-dim); letter-spacing: .02em; }
-.cr-vgraph { display: block; width: 100%; height: 300px; box-sizing: border-box; border-radius: 14px; border: 1px solid var(--cr-line); background: var(--cr-bg); cursor: pointer; touch-action: manipulation; }
-.cr-vpick { min-height: 20px; margin: 10px 2px 6px; font: 400 14px/20px -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; color: var(--cr-head); }
-.cr-vpick b { display: block; font: 700 10px/14px var(--hub-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--sp, var(--cr-violet)); }
-.cr-vtabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; }
-.cr-vtabs button { min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--cr-line); background: var(--cr-btn); color: var(--cr-dim);
-  font: 600 11px/1 var(--hub-mono); letter-spacing: .06em; cursor: pointer; }
-.cr-vtabs button[aria-pressed="true"] { color: var(--cr-head); border-color: var(--sp, var(--cr-violet)); box-shadow: inset 0 0 0 1px var(--sp, var(--cr-violet)); }
-.cr-vtabs button:focus-visible { outline: 2px solid var(--cr-violet); outline-offset: 2px; }
-.cr-vlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.cr-vlist li { padding: 8px 12px; border-radius: 12px; border: 1px solid var(--cr-line); border-left: 3px solid var(--sp); background: var(--cr-btn); }
-.cr-vlist li.is-got { box-shadow: 0 0 0 1px var(--sp), 0 0 16px -6px var(--sp); }
-.cr-vlist b { font: 700 10px/14px var(--hub-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--sp); }
-.cr-vlist time { margin-left: 6px; font: 500 10px/14px var(--hub-mono); color: var(--cr-dim); }
-.cr-vlist em { margin-left: 6px; font: 700 9px/14px var(--hub-mono); font-style: normal; letter-spacing: .08em; text-transform: uppercase; color: var(--sp); }
-.cr-vlist p { margin: 3px 0 0; font: 400 14px/20px -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; color: var(--cr-head); }
-.cr-vrow { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 4px; }
-.cr-vcopy { border-color: var(--cr-violet); }
-.cr-vwhere { margin: 8px 2px 2px; font: 400 12px/17px -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; color: var(--cr-dim); }
+/* THE VAULT = THE HIVE (rebuilt 12-19 PM, owner: "the vault looks poorly made ... improve that to its best ability"). Phone: a
+   full-height sheet that slides up over the dimmed page; PC (900 px+): one wide panel, the hive left, the facts right. One honeycomb
+   cell per fact in its spider's colour (the crawler's own tokens, light + dark), the count in the core, each source's name on the rim. */
+.cr-vault .sp-all, .cr-vault .sp-runner { --sp: var(--cr-violet); --c: var(--cr-violet); }
+.cr-vault .sp-scout { --sp: var(--cr-cyan); --c: var(--cr-cyan); }
+.cr-vault .sp-jumper { --sp: var(--cr-jump); --c: var(--cr-jump); }
+.cr-vault .sp-weaver { --sp: var(--cr-gold); --c: var(--cr-gold); }
+.cr-sheet.cr-vault { z-index: 7; background: rgba(0, 0, 0, 0.62); opacity: 0; transition: opacity .26s ease; }
+:root[data-theme="light"] .cr-sheet.cr-vault { background: rgba(24, 22, 18, 0.34); }
+.cr-sheet.cr-vault.is-open { opacity: 1; }
+.cr-vault .cr-in.cr-vin { position: relative; max-width: 640px; height: calc(100vh - 10px); height: calc(100dvh - env(safe-area-inset-top, 0px) - 10px);
+  max-height: none; padding: 0; border-radius: 24px 24px 0 0; background: var(--cr-card); -webkit-backdrop-filter: none; backdrop-filter: none;
+  box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.42); transform: translateY(102%); transition: transform .44s cubic-bezier(.22, 1, .36, 1); }
+.cr-sheet.cr-vault.is-open .cr-vin { transform: none; }
+.cr-vgrab { position: absolute; z-index: 3; top: 7px; left: 50%; width: 38px; height: 5px; margin-left: -19px; border-radius: 3px; background: var(--cr-line); }
+.cr-vmain { padding: 18px 18px 0; }
+.cr-vside { padding: 0 18px; }
+.cr-vtop h2 { display: flex; align-items: center; gap: 10px; font-size: 22px; line-height: 28px; letter-spacing: -.02em; }
+.cr-vhex { flex: none; width: 19px; height: 21px; fill: none; stroke: var(--cr-violet); stroke-width: 3; stroke-linejoin: round; filter: drop-shadow(0 0 6px var(--cr-violet)); }
+.cr-vsub { margin: 2px 0 0; font: 400 13px/20px -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; color: var(--cr-dim); letter-spacing: 0; }
+.cr-vsub b { color: var(--cr-head); font-weight: 600; }
+.cr-vlive { flex: none; margin: 0 auto 0 2px; padding: 0 9px; border-radius: 999px; font: 700 9.5px/22px var(--hub-mono); letter-spacing: .1em;
+  text-transform: uppercase; color: var(--cr-violet); box-shadow: inset 0 0 0 1px var(--cr-violet); }
+.cr-vlive[hidden] { display: none; }
+.cr-vtop h2 { flex: none; }
+/* the hive */
+.cr-vcomb { position: relative; margin: 8px -4px 2px; }
+.cr-vcomb::before { content: ""; position: absolute; left: 20%; right: 20%; top: 16%; bottom: 16%; border-radius: 50%; background: var(--cr-violet);
+  opacity: .16; filter: blur(44px); pointer-events: none; }
+:root[data-theme="light"] .cr-vcomb::before { opacity: .1; }
+.cr-vgraph { position: relative; display: block; width: 100%; height: auto; max-height: 56vh; overflow: visible; color: var(--cr-violet); cursor: pointer;
+  touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+.cr-vgraph .vc, .cr-vgraph .ve, .cr-vgraph .vl, .cr-vgraph .vh { transform-box: fill-box; transform-origin: 50% 50%; }
+.cr-vgraph .vc { fill: var(--c); fill-opacity: var(--fo, .3); stroke: var(--c); stroke-opacity: .75; stroke-width: .7; transition: opacity .3s ease, fill-opacity .2s ease; }
+:root[data-theme="light"] .cr-vgraph .vc { stroke-opacity: .9; }
+.cr-vgraph .vc.is-src { fill-opacity: .68; stroke-opacity: 1; }
+.cr-vgraph .vc.is-got { fill-opacity: .95; stroke-opacity: 1; filter: url(#crVGlow); }
+.cr-vgraph .vc.is-off { opacity: .1; }
+.cr-vgraph .ve { fill: none; stroke: var(--cr-line); stroke-width: .6; stroke-dasharray: 2 1.6; }
+.cr-vgraph .vkh { fill: url(#crVCore); stroke: var(--cr-violet); stroke-width: 1; filter: url(#crVGlow); }
+.cr-vgraph .vkn { fill: #FFFFFF; font: 800 8px/1 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; text-anchor: middle; dominant-baseline: central;
+  letter-spacing: -.02em; pointer-events: none; }
+.cr-vgraph .vl { fill: var(--c); fill-opacity: .78; font: 700 5.2px/1 var(--hub-mono); letter-spacing: .08em; dominant-baseline: central; pointer-events: none;
+  transition: fill-opacity .2s ease, opacity .3s ease; }
+.cr-vgraph .vl.is-src { fill-opacity: 1; font-weight: 800; }
+.cr-vgraph .vl.is-off { opacity: .14; }
+.cr-vgraph .vh { fill: var(--c); stroke: var(--cr-head); stroke-width: 1.1; opacity: 0; pointer-events: none; filter: url(#crVGlow); }
+:root[data-theme="light"] .cr-vgraph .vh { stroke-width: .8; stroke-opacity: .8; }
+.cr-vgraph .vh.is-on { opacity: 1; transform: scale(1.24); animation: crVPop .34s cubic-bezier(.2, .9, .3, 1.35); }
+@keyframes crVPop { from { opacity: .4; transform: scale(.85); } }
+/* every open: the hive fills from the core outward; cells caught live this visit breathe */
+.cr-sheet.cr-vault.is-open .vc, .cr-sheet.cr-vault.is-open .ve, .cr-sheet.cr-vault.is-open .vl, .cr-sheet.cr-vault.is-open .vk {
+  animation: crVIn .5s cubic-bezier(.2, .8, .2, 1) var(--d, 0ms) backwards; }
+.cr-sheet.cr-vault.is-open .vc.is-got { animation: crVIn .5s cubic-bezier(.2, .8, .2, 1) var(--d, 0ms) backwards, crVGot 2.6s ease-in-out 1.2s infinite; }
+@keyframes crVIn { from { opacity: 0; transform: scale(.25); } }
+@keyframes crVGot { 50% { fill-opacity: .5; } }
+/* filters with counts */
+.cr-vtabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 6px 0 14px; }
+.cr-vtabs button { display: inline-flex; align-items: center; gap: 7px; min-height: 38px; padding: 0 13px 0 11px; border-radius: 999px; border: 1px solid var(--cr-rule);
+  background: transparent; color: var(--cr-dim); font: 600 13px/1 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; transition: color .2s ease, border-color .2s ease, background-color .2s ease; }
+.cr-vtabs i, .cr-vrh i, .cr-vgh i { flex: none; width: 9px; height: 10px; background: var(--sp); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+.cr-vtabs b { font: 600 11px/1 var(--hub-mono); color: var(--cr-dim); }
+.cr-vtabs button[aria-pressed="true"] { color: var(--cr-head); border-color: var(--sp); background: var(--cr-btn); box-shadow: inset 0 0 0 1px var(--sp); }
+.cr-vtabs button[aria-pressed="true"] b { color: var(--sp); }
+.cr-vtabs button:focus-visible { outline: 2px solid var(--sp); outline-offset: 2px; }
+/* the fact being read */
+.cr-vread { margin: 0 0 4px; padding: 14px 16px 15px; border-radius: 18px; background: var(--cr-btn); min-height: 66px; box-sizing: border-box; }
+.cr-vrh { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.cr-vrh i { width: 10px; height: 11px; }
+.cr-vrh b { flex: none; font: 700 11px/16px var(--hub-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--sp); }
+.cr-vrh span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 12px/16px -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; color: var(--cr-dim); }
+.cr-vrh em { flex: none; margin-left: auto; font: 700 9.5px/16px var(--hub-mono); font-style: normal; letter-spacing: .1em; text-transform: uppercase; color: var(--sp); }
+.cr-vrh em.is-hint { color: var(--cr-dim); font-weight: 500; }
+.cr-vread p { margin: 7px 0 0; font: 500 17px/24px -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; letter-spacing: -.01em; color: var(--cr-head); }
+.cr-vread p.cr-vnone { margin: 0; font-size: 15px; color: var(--cr-dim); }
+/* every fact, grouped by source */
+.cr-vlh { margin: 22px 0 0; font: 600 10px/14px var(--hub-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--cr-dim); }
+.cr-vlist { list-style: none; margin: 8px 0 0; padding: 0; }
+.cr-vlist > li { padding: 14px 0 8px; border-top: 1px solid var(--cr-rule); }
+.cr-vgh { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; }
+.cr-vgh b { font: 700 14px/20px -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; letter-spacing: -.005em; color: var(--cr-head); }
+.cr-vgh span { font: 600 9.5px/14px var(--hub-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--sp); }
+.cr-vgh em { margin-left: auto; font: 500 11px/14px var(--hub-mono); font-style: normal; color: var(--cr-dim); }
+.cr-vfacts { list-style: none; margin: 0 -10px; padding: 0; }
+.cr-vfacts button { display: flex; align-items: flex-start; gap: 12px; width: 100%; margin: 0; padding: 8px 10px; border: 0; border-radius: 12px; background: transparent;
+  text-align: left; color: var(--cr-ink); font: 400 15px/21px -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; transition: background-color .15s ease, color .15s ease; }
+.cr-vfacts button::before { content: ""; flex: none; width: 6px; height: 6px; margin: 7.5px 0 0; border-radius: 50%; background: var(--sp); opacity: .45; }
+.cr-vfacts .is-got button::before { opacity: 1; box-shadow: 0 0 10px var(--sp); }
+.cr-vfacts .is-pick button { background: var(--cr-btn); color: var(--cr-head); }
+.cr-vfacts .is-pick button::before { opacity: 1; }
+.cr-vfacts button:focus-visible { outline: 2px solid var(--sp); outline-offset: -2px; }
+@media (hover: hover) { .cr-vfacts button:hover { color: var(--cr-head); } }
+.cr-vwhere { margin: 16px 0 4px; font: 400 12px/18px -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; color: var(--cr-dim); }
+/* the two ways out to Obsidian, kept in reach at the bottom */
+.cr-vrow { position: sticky; bottom: 0; z-index: 2; display: flex; gap: 10px; margin: 4px -18px 0; padding: 22px 18px calc(env(safe-area-inset-bottom, 0px) + 14px);
+  background: linear-gradient(180deg, transparent 0, var(--cr-card) 22px); }
+.cr-vrow .cr-b { flex: 1 1 0; min-height: 48px; border-radius: 14px; font: 600 15px/1 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; letter-spacing: 0; }
+.cr-vrow .cr-vcopy { background: var(--cr-violet); border-color: transparent; color: var(--cr-card); box-shadow: 0 10px 26px -12px var(--cr-violet); }
+.cr-vrow .cr-b:focus-visible { outline: 2px solid var(--cr-violet); outline-offset: 2px; }
+@media (min-width: 900px) {
+  .cr-sheet.cr-vault { align-items: center; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  .cr-vgrab { display: none; }
+  .cr-vault .cr-in.cr-vin { display: grid; grid-template-columns: minmax(460px, 56%) 1fr; width: min(1180px, calc(100vw - 64px)); max-width: none;
+    height: min(820px, calc(100vh - 72px)); overflow: hidden; border: 1px solid var(--cr-line); border-radius: 26px; box-shadow: 0 40px 120px rgba(0, 0, 0, 0.55);
+    transform: translateY(18px) scale(.985); opacity: 0; transition: transform .4s cubic-bezier(.22, 1, .36, 1), opacity .26s ease; }
+  .cr-sheet.cr-vault.is-open .cr-vin { transform: none; opacity: 1; }
+  .cr-vmain { display: flex; flex-direction: column; min-height: 0; padding: 28px 30px 26px; overflow: auto; border-right: 1px solid var(--cr-rule); }
+  .cr-vcomb { flex: 1 1 auto; min-height: 0; margin: 10px 0 6px; }
+  .cr-vgraph { height: 100%; max-height: none; }
+  .cr-vside { display: flex; flex-direction: column; min-height: 0; padding: 0 30px; overflow: auto; overscroll-behavior: contain; }
+  .cr-vlh { margin-top: 34px; }
+  .cr-vtop .cr-x { position: absolute; z-index: 4; top: 18px; right: 18px; }
+  .cr-vrow { margin: auto -30px 0; padding: 22px 30px 24px; }
+  .cr-vwhere { margin-bottom: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cr-vault .cr-in.cr-vin { transition: opacity .2s ease; }
+  .cr-sheet.cr-vault.is-open .vc, .cr-sheet.cr-vault.is-open .ve, .cr-sheet.cr-vault.is-open .vl, .cr-sheet.cr-vault.is-open .vk,
+  .cr-sheet.cr-vault.is-open .vc.is-got { animation: crVFade .4s ease var(--d, 0ms) backwards; }
+  .cr-vgraph .vh.is-on { animation: none; }
+}
+@keyframes crVFade { from { opacity: 0; } }

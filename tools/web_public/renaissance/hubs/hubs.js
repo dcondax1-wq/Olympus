@@ -24,6 +24,11 @@ const P = () => W.OlyPerf || null;
 export const tier = () => Q.get('tier') || (P() && P().tier) || 'full';
 const reduced = () => { try { return W.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
 const held = () => DOC.documentElement.classList.contains('oly-intro-on');
+/* owner 12-19 PM: "Use the best quality you can get ... all the data hubs, it should have that type of quality": a hub draws at the
+   screen's own sharpness (a phone up to 3x, a computer up to 2x) with edge smoothing and full glow. Only a weak or slow device gets the
+   lighter look, never the reduce-motion switch (that only calms the motion); slow frames still step the sharpness down (tune). */
+const phone = () => { try { return W.matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600; } catch (e) { return false; } };
+const dprMax = (lite) => (lite ? 1.5 : phone() ? 3 : 2);
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 export const H = {
@@ -73,11 +78,11 @@ export function boot(mod) {
   const canvas = DOC.getElementById('hubGl');
   const S = { mod, renderer: null, composer: null, bloom: null, built: null, stop: null, dead: false, frames: 0, t: 0, w: 1, h: 1, dpr: 1 };
   W.HUB = { id: mod.id, ready: false, frames: 0, error: '', probe: () => probe(S) };
-  // owner 12-19: the OS "reduce motion" switch only CALMS a hub (lite look, it still moves); Olympus's own effects-off or ?still=1 stops it
+  // owner 12-19: the OS "reduce motion" switch only calms a hub (it still moves, at full quality: 12-19 PM); Olympus's own effects-off or ?still=1 stops it
   const calm = reduced() || (tier() === 'off' && (P() && P().why) === 'reduced-motion');
   const still = (tier() === 'off' && !calm) || Q.get('still') === '1';
-  const lite = tier() === 'lite' || calm;
-  S.still = still;
+  const lite = tier() === 'lite';
+  S.still = still; S.lite = lite;
 
   (async () => {
     let data;
@@ -92,7 +97,8 @@ export function boot(mod) {
       const r = new THREE.WebGLRenderer({ canvas, context: ctx, antialias: false, alpha: false, powerPreference: 'high-performance' });
       r.outputColorSpace = THREE.LinearSRGBColorSpace; r.toneMapping = THREE.NoToneMapping; r.setClearColor(mod.clear || 0x000000, 1);
       S.renderer = r;
-      const gl2 = r.capabilities.isWebGL2, msaa = !lite && gl2 ? Math.min(4, r.capabilities.maxSamples || 0) : 0;
+      const want = Math.min(W.devicePixelRatio || 1, dprMax(lite));          // at 3x the pixels are fine enough that 2 samples smooth the edges
+      const gl2 = r.capabilities.isWebGL2, msaa = !lite && gl2 ? Math.min(want > 2.2 ? 2 : 4, r.capabilities.maxSamples || 0) : 0;
       const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: msaa });
       S.composer = new EffectComposer(r, rt);
       S.built = mod.build({ THREE, H, renderer: r, lite, still, tag, glowTexture, scrub, safe, redraw: () => { if (S.still && S.composer) draw(S, S.t, 0); } }, data);
@@ -142,7 +148,7 @@ function resize(S) {
   if (!S.renderer) return;
   const vv = W.visualViewport;
   S.w = Math.max(1, Math.round(vv ? vv.width : innerWidth)); S.h = Math.max(1, Math.round(innerHeight));
-  S.dpr = Math.min(W.devicePixelRatio || 1, P() && P().dpr ? P().dpr() : 2, 2, S.dprCap || 2);
+  S.dpr = Math.min(W.devicePixelRatio || 1, dprMax(S.lite), S.dprCap || 3);
   S.renderer.setPixelRatio(S.dpr); S.renderer.setSize(S.w, S.h, false);
   S.composer.setPixelRatio(S.dpr); S.composer.setSize(S.w, S.h);
   const cam = S.built.camera; cam.aspect = S.w / S.h;
@@ -406,9 +412,9 @@ function placeSel(S, cam) {
   if (vis) { ring.style.setProperty('--d-c', S.sel.color || 'var(--hub-acc)'); ring.style.transform = 'translate3d(' + ((_v.x * 0.5 + 0.5) * S.w).toFixed(1) + 'px,' + ((-_v.y * 0.5 + 0.5) * S.h).toFixed(1) + 'px,0)'; }
 }
 
-/* smoother: after the opening, if frames run slow (under ~40 fps) the pixel ratio steps down (2 -> 1.65 -> 1.3), at most twice */
+/* smoother: after the opening, if frames run slow (under ~40 fps) the pixel ratio steps down (3 -> 2.65 -> 2.3, 2 -> 1.65 -> 1.3), at most twice */
 function tune(S, dt) {
-  if (S.t < 4 || (S.tuned || 0) >= 2) return;
+  if (S.t < 4 || (S.tuned || 0) >= 2 || Q.has('poster')) return;      // the poster render (tools/hubs/hub_posters.py) keeps full sharpness
   S.acc = (S.acc || 0) + dt; S.nf = (S.nf || 0) + 1;
   if (S.nf < 90) return;
   const avg = S.acc / S.nf; S.acc = 0; S.nf = 0;

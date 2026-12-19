@@ -3,7 +3,7 @@
  * are a price grid (every 50 points, bold every 250). Key levels (dataroom.json levels) are glass planes cutting through the ridges, the
  * volume profile (dataroom.json vp, 5 days) stands as glowing bars on the right. Look: dusk desert, graphite rock, one warm key light.
  * Focal point: the last close, a beam at the end of the front ridge. Nothing here is typed in. */
-import { boot, json, put, H, THREE } from './hubs.js?v=5';
+import { boot, json, put, H, THREE } from './hubs.js?v=6';
 
 const WX = 150, GAP = 26, SIG = 9, F = 3, RISE = 58;
 const SIDE = { buy: '#5EE6D0', sell: '#FF7A8C', mid: '#EAF0F4' };

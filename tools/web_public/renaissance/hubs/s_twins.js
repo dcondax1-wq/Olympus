@@ -3,7 +3,7 @@
  * what that day's NEXT session did, fanning out in depth: up in cyan, down in pink. Data: nq/hubs/twin_days.json (built nightly by
  * tools/hubs/twin_days_build.py from data/NQ_15m.csv), with its honest walk-forward score. Context, never a signal. Market data only,
  * never an account or a bot. Focal point: the split where the ghosts peel off. */
-import { boot, json, put, H, THREE } from './hubs.js?v=5';
+import { boot, json, put, H, THREE } from './hubs.js?v=6';
 
 const X0 = -6, X1 = 0, X2 = 6;          // the last session runs X0 -> X1, the next one X1 -> X2
 const YS = 3.4;                               // one day-range = 3.4 units

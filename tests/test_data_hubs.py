@@ -117,6 +117,39 @@ def static():
         src = read("renaissance/hubs/s_%s.js" % h)
         check("hubs/s_%s.js: a Scout feed and a one-line takeaway" % h, re.search(r"\bscout: \{", src) and re.search(r"\bone\(", src))
     check("hubs.js: tags under the 'drag to turn' hint wait (keep-out box)", "function hintBox" in rt and "is-under" in rt)
+    # owner 12-19 PM: "the vault looks poorly made" -> the hive (one SVG cell per fact, read card, grouped list, swipe down to close)
+    sc, sh = read("renaissance/hubs/s_scout.js"), read("renaissance/hubs/scout.html")
+    check("scout.html: the vault is the hive (SVG comb, live chip, read card, Obsidian buttons)",
+          all(x in sh for x in ('<svg class="cr-vgraph" id="crVaultG"', 'id="crVaultLive"', 'id="crVaultPick"', 'id="crVaultCopy"', 'id="crVaultDl"')))
+    check("s_scout.js: hive layout, tap/point pick, swipe down to close",
+          all(x in sc for x in ("function vaultSpots", "function vaultPick", "function vaultNear", "'touchmove'")))
+    # owner 12-19 PM: "use the best quality you can get": Reduce Motion never lowers a hub's sharpness; phones draw at 3x
+    check("hubs.js: full quality under Reduce Motion (lite only on a weak/slow device), up to 3x on a phone",
+          "const lite = tier() === 'lite'" in rt and "phone() ? 3 : 2" in rt)
+    bad = [h for h in HUBS if jpeg_size(os.path.join(WEB, "renaissance/hubs/poster-%s.jpg" % h)) != (720, 794)]
+    check("hub posters drawn at 2x (720 x 794, tools/hubs/hub_posters.py)", not bad, bad)
+
+
+def jpeg_size(path):
+    """(width, height) of a JPEG from its frame header; None when unreadable (no PIL needed)."""
+    try:
+        with open(path, "rb") as f:
+            b = f.read()
+    except OSError:
+        return None
+    i = 2
+    while i + 9 < len(b):
+        if b[i] != 0xFF:
+            i += 1
+            continue
+        m = b[i + 1]
+        if m in (0xC0, 0xC1, 0xC2):
+            return (b[i + 7] << 8 | b[i + 8], b[i + 5] << 8 | b[i + 6])
+        if m in (0xD8, 0x01) or 0xD0 <= m <= 0xD7:
+            i += 2
+            continue
+        i += 2 + (b[i + 2] << 8 | b[i + 3])
+    return None
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):

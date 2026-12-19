@@ -2,7 +2,7 @@
  * clock: one turn of the dial = today to the file's last day, one tick a day (Mondays long, weekends dim). Each release is a moon on a
  * pillar of light at its day; the bright hand is now, and a stream of light runs along the dial from now to the next release while the
  * countdown in the sheet runs live (real seconds). Look: black glass dial, champagne metal, warm white light. Focal point: the next moon. */
-import { boot, json, put, H, THREE } from './hubs.js?v=5';
+import { boot, json, put, H, THREE } from './hubs.js?v=6';
 import { RoomEnvironment } from '../../olympus/three-addons/RoomEnvironment.js';
 
 const R = 7, DAY = 86400e3;

@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="../base.css">
 <link rel="stylesheet" href="../obsidian.css">
 <link rel="stylesheet" href="hubs.css?v=4">
-<link rel="stylesheet" href="crawler.css?v=5">
+<link rel="stylesheet" href="crawler.css?v=6">
 <script src="../../olympus/perf.js?v=p4"></script><!-- OlyPerf: tier, dpr cap, the one shared frame loop -->
 </head>
 <!-- DATA HUB 8 · SCOUT 2.0, THE HIVE (owner 12-19 "multiple pages / different speeds / more types of spiders ... Push the spider
@@ -69,17 +69,23 @@
   </div>
 </section>
 <section class="cr-sheet cr-vault" id="crVault" role="dialog" aria-modal="true" aria-labelledby="crVaultT" hidden>
-  <div class="cr-in">
-    <div class="cr-top"><h2 id="crVaultT">The vault</h2><button class="cr-x" id="crVaultX" type="button" aria-label="Close">×</button></div>
-    <p class="cr-vsub" id="crVaultSub"></p>
-    <canvas class="cr-vgraph" id="crVaultG" role="img" aria-label="Star map of everything the Scout collected: each source a cluster in its spider's colour, each fact a star. Tap a star to read it."></canvas>
-    <p class="cr-vpick" id="crVaultPick" aria-live="polite"></p>
-    <div class="cr-vtabs" id="crVaultF" role="group" aria-label="Show"></div>
-    <ol class="cr-vlist" id="crVaultL"></ol>
-    <div class="cr-vrow"><button class="cr-b cr-vcopy" id="crVaultCopy" type="button">Copy for Obsidian</button><button class="cr-b" id="crVaultDl" type="button">Download .md</button></div>
-    <p class="cr-vwhere">Where it goes: each night the Scout reads company filings, the Fed, Treasury yields and NQ futures bars and keeps every fact here, its memory. Ask answers from it. Copy for Obsidian makes one note with links, so Obsidian's graph shows it. Nothing here trades.</p>
+  <div class="cr-in cr-vin" id="crVaultIn">
+    <i class="cr-vgrab" aria-hidden="true"></i>
+    <div class="cr-vmain" id="crVaultMain">
+      <div class="cr-top cr-vtop"><h2 id="crVaultT"><svg class="cr-vhex" viewBox="0 0 40 44" aria-hidden="true"><path d="M20 3l16 9.5v19L20 41 4 31.5v-19z"/></svg>The vault</h2><span class="cr-vlive" id="crVaultLive" hidden></span><button class="cr-x" id="crVaultX" type="button" aria-label="Close the vault">×</button></div>
+      <p class="cr-vsub" id="crVaultSub"></p>
+      <div class="cr-vcomb"><svg class="cr-vgraph" id="crVaultG" role="img" aria-label="The hive: one cell per fact the Scout collected"></svg></div>
+      <div class="cr-vtabs" id="crVaultF" role="group" aria-label="Show"></div>
+      <div class="cr-vread" id="crVaultPick"></div>
+    </div>
+    <div class="cr-vside" id="crVaultSide">
+      <p class="cr-vlh" id="crVaultLH"></p>
+      <ol class="cr-vlist" id="crVaultL"></ol>
+      <p class="cr-vwhere">Where it comes from: each night the Scout reads company filings, the Fed, Treasury yields and NQ futures bars, and keeps every fact here, its memory. Ask answers from it. Copy or save it to drop it into Obsidian: the [[links]] and #tags draw it in the graph. Nothing here trades.</p>
+      <div class="cr-vrow"><button class="cr-b cr-vcopy" id="crVaultCopy" type="button">Copy for Obsidian</button><button class="cr-b cr-vsave" id="crVaultDl" type="button">Save as .md</button></div>
+    </div>
   </div>
 </section>
-<script type="module" src="s_scout.js?v=7"></script>
+<script type="module" src="s_scout.js?v=8"></script>
 </body>
 </html>

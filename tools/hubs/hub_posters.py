@@ -1,5 +1,6 @@
-"""Data hub posters (day-1219-hubs): render each 3D hub itself and save its tile poster renaissance/hubs/poster-<id>.jpg (360 x 397,
-the size data.html's tiles declare). The page chrome (top bar, sheet, hint, labels) is hidden, as on the first four posters.
+"""Data hub posters (day-1219-hubs): render each 3D hub itself and save its tile poster renaissance/hubs/poster-<id>.jpg (720 x 794:
+twice the 360 x 397 data.html's tiles declare, so a phone at 3x and a big PC screen stay sharp; owner 12-19 PM "use the best quality
+you can get"). Each hub renders at full quality (?tier=full, edge smoothing, full glow, no slow-frame step-down). The page chrome (top bar, sheet, hint, labels) is hidden, as on the first four posters.
 
     python -X utf8 tools/hubs/hub_posters.py liquidity,gamma,twins,scout        # needs Playwright (python) + Chromium
     python -X utf8 tools/hubs/hub_posters.py all --wait 7000
@@ -48,11 +49,11 @@ def main(argv=None) -> int:
             ctx = b.new_context(viewport={"width": 360, "height": 640}, device_scale_factor=2, color_scheme="dark")   # posters: dark
             for h in ids:
                 pg = ctx.new_page()
-                pg.goto(base + "renaissance/hubs/%s.html" % h, wait_until="load")
+                pg.goto(base + "renaissance/hubs/%s.html?tier=full&oly-tier=full&poster=1" % h, wait_until="load")
                 # the Scout page itself wears .hub-scout (the other hubs' Scout strip): keep it on its own poster (day-1219-gold)
                 pg.add_style_tag(content=HIDE.replace(".hub-scout,", "") if h == "scout" else HIDE)
                 big = h in WIDE
-                if big:                           # the hive: a 2x2 wall of pages, shot at twice the size, scaled down
+                if big:                           # the hive: a 2x2 wall of pages, shot at twice the size (2x pixels), scaled down
                     pg.set_viewport_size({"width": 720, "height": 794})
                 try:
                     pg.wait_for_function("window.HUB && window.HUB.ready && window.HUB.frames > 10", timeout=45000)
@@ -60,9 +61,11 @@ def main(argv=None) -> int:
                     pass
                 pg.wait_for_timeout(WAIT.get(h, a.wait))
                 png = pg.screenshot(clip={"x": 0, "y": 0, "width": 720, "height": 794} if big else {"x": 0, "y": 60, "width": 360, "height": 397})
-                im = Image.open(io.BytesIO(png)).convert("RGB").resize((360, 397), Image.LANCZOS)
+                im = Image.open(io.BytesIO(png)).convert("RGB")
+                if im.size != (720, 794):
+                    im = im.resize((720, 794), Image.LANCZOS)
                 out = os.path.join(WEB, "renaissance", "hubs", "poster-%s.jpg" % h)
-                im.save(out, "JPEG", quality=80, optimize=True, progressive=True)
+                im.save(out, "JPEG", quality=88, subsampling=0, optimize=True, progressive=True)     # 4:4:4 keeps thin neon lines crisp
                 print("poster", h, os.path.getsize(out), "bytes")
                 pg.close()
             b.close()

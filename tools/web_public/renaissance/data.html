@@ -42,7 +42,9 @@ html.oly-intro-on::after { display: none !important; }
      counts, its as-of date and a link to its own page. Counts come from databrain.json (tools/data_brain_build.py), never typed in. -->
 <body class="t-obsidian dt hud" data-page="data">
 <script>
-/* The intro: dataroom.html?intro=1 in a full-screen frame over this page, on every open (and on a back/forward return). The room says
+/* The intro: dataroom.html?intro=1 in a full-screen frame over this page when he taps Data (owner 12-19: "It should only go once when
+   I click the data ... not just go back from tabs": no replay on Back/Forward, a reload, or a return from a page inside Data - a hub,
+   the room, the graph - by its back arrow). The room says
    when it is done (the reel ended, three quick taps, Esc, or no reel on this phone; owner 12-18: nothing on screen says skip), then the frame fades out and is removed. A frame that never
    starts drawing gives the page back after 7 s; nothing holds the page past 16 s. Off: ?intro=0, reduced motion, the still tier, and
    test browsers (unless ?intro=1). */
@@ -51,6 +53,12 @@ html.oly-intro-on::after { display: none !important; }
   if (f === '0') return;
   var rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, still = window.OlyPerf && OlyPerf.tier === 'off';
   if (f !== '1' && (navigator.webdriver || rm || still || navigator.onLine === false)) return;
+  if (f !== '1') {
+    var nav = (window.performance && performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {}, ref = '';
+    try { var r = new URL(document.referrer); if (r.origin === location.origin) ref = r.pathname; } catch (e) {}
+    if (nav.type === 'back_forward' || nav.type === 'reload'
+        || /\/renaissance\/(hubs\/[\w-]+\.html|dataroom\.html|graph\.html|brainview\.html|data\.html)$/.test(ref)) return;
+  }
   function play() {
     var old = document.getElementById('dtIntro'); if (old) old.remove();
     var box = document.createElement('div'), fr = document.createElement('iframe'), done = false, began = false;
@@ -71,7 +79,6 @@ html.oly-intro-on::after { display: none !important; }
     setTimeout(end, 16000);
   }
   play();
-  addEventListener('pageshow', function (e) { if (e.persisted) play(); });
 })();
 </script>
 <main class="page dt-page">
