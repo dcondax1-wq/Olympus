@@ -13,13 +13,13 @@
 <script src="fullscreen.js?v=8" defer></script>
 <meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark light">
-<meta name="description" content="Olympus Home: five cards (Trading, Money, Agency, Planner, JARVIS), each with its live number and what is inside. One tap opens it.">
+<meta name="description" content="Olympus Home: six cards like a wallet (Trading, Data, JARVIS, Planner, Money, Agency). Tap one to open it and see every page inside.">
 <title>Olympus HQ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="emblem.css?v=2">
-<link rel="stylesheet" href="home5.css?v=4">
+<link rel="stylesheet" href="wallet.css?v=1">
 <style>/* THE APP-OPEN INTRO (owner 12-18 14:12 ET): one film sized for his iPhone, his song over it, nothing written on it. */
 #forge{position:fixed;inset:0;z-index:2147483000;background:#000;opacity:1;transition:opacity .45s ease;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 #forge[hidden]{display:none}
@@ -34,47 +34,54 @@ html.forge-on::after{display:none!important}   /* the light-mode strip under the
 @media (min-aspect-ratio:3/4){#forge video,#forge img{object-fit:contain}}   /* the film is iPhone-shaped (1080 x 2348): it fills every phone (no bars, even in Safari with its toolbars); a tablet or computer shows all of it */
 </style>
 </head>
-<!-- HOME = FIVE CARDS (owner 2026-12-17 21:45 ET: "give me a home page with like 5 cards I can click on. Everything looks too bubbly,
-     too big, just too confusing for me, unorganized. I have no idea where anything is"). One column, one tap each: Trading, Money,
-     Agency, Planner, JARVIS. Each card: its live number, one live status line with a dot, and (grey) what is inside it.
-     home5.js draws them from the live model (ren-live.js 'ren:data'), the agency bot's file and the planner on this phone; home5.css.
-     The Deck card stack is retired (removed 12-18); the classic Home is today.html (link at the bottom). -->
-<body class="h5-body" data-page="home">
+<!-- HOME = THE WALLET (owner 2026-12-19: "you know how the Apple Wallet has like cards lined up? ... one for trading specific, one for
+     data specific, one for Jarvis, one for planner, and one for whatever else we have ... I'm really getting confused where everything is").
+     Six cards stacked like a wallet: Trading, Data, JARVIS, Planner, Money, Agency. Each shows its top strip (icon, name, one live line).
+     Tap one: it slides to the top and opens (a big 'Open <area>' button + every page of that area from rooms.js, THE ONE MAP); the
+     others tuck into a stack at the bottom (tap it, swipe the card down, or Esc to close). 'Find anything' searches every page.
+     home.html#trading (etc.) opens that card directly. wallet.js draws it from the live model (ren-live.js 'ren:data'), the agency
+     bot's file and the planner on this phone; wallet.css. The five-card Home (home5.*) is retired; the classic Home is today.html. -->
+<body class="w-body" data-page="home">
 <div id="forge" hidden aria-hidden="true"><video muted playsinline webkit-playsinline preload="auto" disablepictureinpicture disableremoteplayback></video><img alt="" decoding="async"></div>
 <script src="forge.js?v=8"></script><!-- the app-open intro, every open (owner 12-18) -->
 <svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false">
 <defs>
 <symbol id="i-trading" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v3.5M7 15.5V21"/><rect x="4.75" y="6.5" width="4.5" height="9" rx="1.2"/><path d="M17 3v5M17 17v4"/><rect x="14.75" y="8" width="4.5" height="9" rx="1.2"/></symbol>
+<symbol id="i-data" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7.5" ry="2.8"/><path d="M4.5 6v12c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8V6"/><path d="M4.5 12c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8"/></symbol>
 <symbol id="i-money" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7.5V6a1.5 1.5 0 0 0-1.5-1.5h-12A1.5 1.5 0 0 0 4 6v12.5A1.5 1.5 0 0 0 5.5 20h12a1.5 1.5 0 0 0 1.5-1.5V17"/><path d="M14.5 9.5h6a.5.5 0 0 1 .5.5v4.5a.5.5 0 0 1-.5.5h-6a2.75 2.75 0 0 1 0-5.5Z"/></symbol>
 <symbol id="i-agency" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 10.5v8.5a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-8.5"/><path d="M3 10.2 4.8 4h14.4L21 10.2"/><path d="M3 10.2a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M10 20v-4.5h4V20"/></symbol>
 <symbol id="i-planner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
 <symbol id="i-jarvis" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3.5c.6 3.8 2.5 5.7 6.3 6.3-3.8.6-5.7 2.5-6.3 6.3-.6-3.8-2.5-5.7-6.3-6.3 3.8-.6 5.7-2.5 6.3-6.3Z"/><path d="M18.5 14.5c.3 1.6 1.1 2.4 2.7 2.7-1.6.3-2.4 1.1-2.7 2.7-.3-1.6-1.1-2.4-2.7-2.7 1.6-.3 2.4-1.1 2.7-2.7Z"/></symbol>
 <symbol id="i-chev-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
 </defs>
 </svg>
-<main class="h5" id="main" aria-labelledby="h5name">
-  <header class="h5-top">
-    <span class="h5-mark"><span class="oe" data-emblem aria-hidden="true"></span></span>
-    <h1 class="h5-name" id="h5name">Olympus</h1>
+<main class="w" id="main" aria-labelledby="wname">
+  <header class="w-top">
+    <span class="w-mark"><span class="oe" data-emblem aria-hidden="true"></span></span>
+    <h1 class="w-name" id="wname">Olympus</h1>
     <span class="thm-slot" data-theme-slot></span>
   </header>
-  <p class="h5-date" id="h5date"></p>
-  <div data-botlight style="min-height:44px" class="h5-bot"></div><!-- the bot light (botlight.js): the owner's main safety signal, on every page -->
-  <nav aria-label="Areas"><ul class="h5-list" id="h5list"></ul></nav>
-  <!-- EVERYTHING (owner 2026-12-18 "Organization throughout so I know where everything is"; 12-19 "table contents"): every page, in
-       6 rooms, one tap each, drawn from rooms.js (the one map). Plain links, no data (the five cards above carry the live numbers).
-       home.html#map opens it; home.html#room-data jumps to one room. -->
-  <section class="h5-map" id="map" aria-labelledby="h5mapT">
-    <h2 class="h5-map-t" id="h5mapT">Everything</h2>
-    <p class="h5-map-s">Every page, in 6 rooms. One tap each.</p>
-    <div data-rooms><p class="h5-map-s">Loading the map&hellip;</p></div><!-- drawn from rooms.js, THE ONE MAP (owner 12-19): one list, every page one home -->
-  </section>
-  <p class="h5-foot"><span>Live from your PC, money file, agency bot and planner.</span><a href="today.html">Classic view</a></p>
+  <p class="w-date" id="wdate"></p>
+  <div data-botlight style="min-height:44px" class="w-bot"></div><!-- the bot light (botlight.js): the owner's main safety signal, on every page -->
+  <div class="w-find" role="search">
+    <label class="w-find-box"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-search"/></svg>
+      <span class="sr-only">Find anything</span>
+      <input id="wfind" type="search" placeholder="Find anything" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-controls="wres">
+    </label>
+    <ul class="w-res" id="wres" hidden aria-live="polite"></ul>
+  </div>
+  <!-- the wallet: wallet.js fills the six cards (one design, one colour each) and their pages (from rooms.js) -->
+  <div class="w-stack" id="wstack" aria-label="Areas">
+    <div class="w-scrim" aria-hidden="true"></div>
+    <button class="w-tuck" id="wtuck" type="button" aria-label="Close the card" tabindex="-1"></button>
+  </div>
+  <p class="w-foot"><span>Live from your PC, money file, agency bot and planner.</span><a href="today.html">Classic view</a></p>
 </main>
 <script src="names.js"></script>
-<script src="rooms.js?v=5" defer></script><!-- the one map: draws Everything below (tests/test_rooms_map.py) -->
+<script src="rooms.js?v=6" defer></script><!-- THE ONE MAP (owner 12-19): every page, one home in one of the 6 cards (tests/test_rooms_map.py) -->
 <script type="module" src="ren-live.js?v=d11"></script>
-<script type="module" src="home5.js?v=4"></script>
+<script type="module" src="wallet.js?v=1"></script>
 <script src="botlight.js?v=6" defer></script>
 <script src="emblem.js?v=2" defer></script><!-- the Olympus emblem next to the name (owner 12-16, from intro 3) -->
 <script src="../olympus/meter.js" async></script><!-- the phone meter (?meter=1, two-finger hold 1.5 s, More > Settings) -->

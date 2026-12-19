@@ -1,5 +1,5 @@
 """NO OLD SCREENS (owner 2026-12-18 ~12:25 ET, a screenshot of the old JARVIS orb switcher: "get rid of all this old stuff there's still
-ways to get to it and I don't want anything with it"). From the current app (renaissance/home.html: the 5 cards + the Everything list, and
+ways to get to it and I don't want anything with it"). From the current app (renaissance/home.html: the 6 Wallet cards + their page lists, and
 every page they open) a person never reaches an old screen: the old JARVIS shell (jarvis/), gate/, hub/, atlas/, omega/, world/, the old
 Zenith root, a retired app. JARVIS is one page in the new look (renaissance/more.html: typed questions, the mic, ?ask=). The old pages stay
 on disk for their own tests (automation: navigator.webdriver, or ?stay=1); a person typing an old address is forwarded to the new page.
@@ -104,11 +104,12 @@ for rel in scan:
 check(f"a. no address in the current pages and More's modules ({len(scan)} files) leads into an old screen (also links built on a tap or from data)",
       not bad, bad[:10])
 
-home5 = read("renaissance/home5.js")
-home = read("renaissance/home.html")
-check("a. Home's JARVIS card and its Everything row open the new JARVIS page (more.html)",
-      re.search(r"jarvis:\s*\{[^}]*href:\s*'more\.html'", home5) is not None and '<li><a href="more.html"><span class="h5-mt">JARVIS</span>' in home,
-      re.findall(r"jarvis:\s*\{[^}]*", home5)[:1])
+wallet = read("renaissance/wallet.js")   # 12-19: Home = the Wallet (wallet.js; the five-card home5.js retired)
+rooms_js = read("renaissance/rooms.js")
+check("a. Home's JARVIS card ('Open JARVIS') and the JARVIS area of the one map (rooms.js) open the new JARVIS page (more.html)",
+      re.search(r"jarvis:\s*\{[^}]*href:\s*'more\.html'", wallet) is not None
+      and re.search(r'"id":\s*"jarvis"[^\]]*?"items":\s*\[\s*\{[^}]*"href":\s*"more\.html"', rooms_js) is not None,
+      re.findall(r"jarvis:\s*\{[^}]*", wallet)[:1])
 
 ans = read("jarvis/answers.js")
 pages = dict(re.findall(r"(\w+):\s*\['([^']*)'", ans.split("const PAGES", 1)[1].split("};", 1)[0])) if "const PAGES" in ans else {}

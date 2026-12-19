@@ -1,16 +1,20 @@
 """THE ONE MAP (renaissance/rooms.js; owner 2026-12-19: "it's going to get a lot very quick on this dashboard ... I need like 3 things
-that's really going to help us stay organized, whether it's table contents"). Every page of the Olympus app has exactly ONE home, in
-one of 6 rooms; Home's "Everything" (home.html#map) is drawn from that one list, and search / later menus read it too.
+that's really going to help us stay organized, whether it's table contents"). Every main page of the Olympus app has exactly ONE home,
+in one of 6 areas, in the order of Home's 6 cards (Trading, Data, JARVIS, Planner, Money, Agency); Home, "Find anything" and later
+menus read that one list. Its plain-words copy for the owner is docs/WHERE_EVERYTHING_IS.md.
 
-    python -X utf8 -m tests.test_rooms_map        (static, < 1 s, no browser; the drawn list is checked in tests.test_home_cards)
+    python -X utf8 -m tests.test_rooms_map        (static, < 1 s, no browser)
 
-a. rooms.js: strict JSON between /*ROOMS*/ and /*END ROOMS*/; the 6 rooms in order (Trading, Money, Data, Planner, Agency, JARVIS);
-   each page has a name, one plain line (<= 48 chars) and a link; a room's first page is the room itself; a classic script (no import).
-b. no dead link: every page in the map is a real file.
-c. one home each: no file sits in two rooms; no link twice.
-d. no page without a home: every app page (renaissance/*.html, renaissance/hubs/*.html) is in the map, and every page the app's pages
-   link to is in the map too (Home itself and the app's own redirect are the only exceptions). A new page = one line in rooms.js.
-e. Home loads rooms.js and gives it the [data-rooms] box inside #map.
+a. rooms.js: strict JSON between /*ROOMS*/ and /*END ROOMS*/; the 6 areas in order (Trading, Data, JARVIS, Planner, Money, Agency);
+   each page has a name (<= 22 chars), one plain line (<= 48 chars) and a link; an area's first page is the area itself;
+   a classic script (no import).
+b. no dead link: every page in the map is a real file, and none is a redirect stub (a body that only bounces elsewhere).
+c. one home each: no file sits in two areas; no link twice.
+d. no page without a home: every app page (renaissance/*.html, renaissance/hubs/*.html) is in the map, or in KNOWN_DETAIL (a page
+   its parent links to, listed with the reason) or NOT_PAGES; every page the app's pages link to is in the map, KNOWN_DETAIL or
+   NOT_PAGES. A new main page = one line in rooms.js (and one in docs/WHERE_EVERYTHING_IS.md).
+e. Home loads rooms.js (nothing more about Home's layout: Home is drawn elsewhere).
+f. docs/WHERE_EVERYTHING_IS.md names every page path of the map, in the same 6 sections.
 """
 from __future__ import annotations
 
@@ -26,10 +30,25 @@ from tests import agora_kit as AK  # noqa: E402
 WEB = AK.WEB
 REN = os.path.join(WEB, "renaissance")
 check = AK.check
-ORDER = ["trading", "money", "data", "planner", "agency", "jarvis"]
-NAMES = ["Trading", "Money", "Data", "Planner", "Agency", "JARVIS"]
+ORDER = ["trading", "data", "jarvis", "planner", "money", "agency"]
+NAMES = ["Trading", "Data", "JARVIS", "Planner", "Money", "Agency"]
 FIRST = {"trading": "trading.html", "money": "money.html", "data": "data.html", "planner": "planner.html", "agency": "agency.html", "jarvis": "more.html"}
-NOT_PAGES = {"home.html", "index.html", "_tabbar.html"}   # Home itself (the map lives on it), the app's redirect, a shared snippet
+NOT_PAGES = {"home.html", "index.html", "_tabbar.html"}   # Home itself (the 6 cards), the app's redirect, a shared snippet
+# Detail pages (paths under the site, like the map's files): reached from their parent page, so they need no row of their own.
+KNOWN_DETAIL = {
+    # none today: every renaissance/*.html and hubs/*.html page has its own row. Add "renaissance/x.html": "why" here when a
+    # page is only ever opened from its parent (the parent must link to it).
+}
+DOC = os.path.join(ROOT, "docs", "WHERE_EVERYTHING_IS.md")
+
+
+def is_stub(path):
+    """A redirect stub: the page bounces elsewhere (meta refresh / location.replace) and its body has almost no words of its own."""
+    h = open(path, encoding="utf-8", errors="ignore").read()
+    if not (re.search(r'http-equiv=["\']?refresh', h, re.I) or "location.replace" in h):
+        return False
+    body = re.sub(r"<head\b.*?</head>|<script\b.*?</script>|<style\b.*?</style>", "", h, flags=re.S | re.I)
+    return len(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", body)).strip()) < 300
 
 
 def rooms():
@@ -72,7 +91,7 @@ def static():
     s = open(os.path.join(REN, "rooms.js"), encoding="utf-8").read()
     R = rooms()
     items = [(r["id"], it) for r in R for it in r.get("items", [])]
-    check("a. rooms.js: the 6 rooms in order (Trading, Money, Data, Planner, Agency, JARVIS), strict JSON between the markers",
+    check("a. rooms.js: the 6 areas in order (Trading, Data, JARVIS, Planner, Money, Agency), strict JSON between the markers",
           [r.get("id") for r in R] == ORDER and [r.get("name") for r in R] == NAMES, [r.get("id") for r in R])
     bad = [it for _, it in items if not (it.get("t") and it.get("d") and it.get("href")) or len(it.get("d", "")) > 48 or len(it.get("t", "")) > 22]
     check(f"a. every page ({len(items)}) has a name (<= 22 chars), one plain line (<= 48 chars) and a link", items and not bad, bad[:4])
@@ -82,6 +101,10 @@ def static():
           "window.OLY_ROOMS" in s and not re.search(r"^\s*(import|export)\b", s, re.M) and "fetch(" not in s and "innerHTML" not in s)
     dead = [it["href"] for _, it in items if not os.path.isfile(file_of(it["href"]))]
     check("b. no dead link: every page in the map is a real file", not dead, dead)
+    stubs = [it["href"] for _, it in items if os.path.isfile(file_of(it["href"])) and is_stub(file_of(it["href"]))]
+    check("b. no redirect stub in the map (a retired page that only bounces elsewhere)", not stubs, stubs)
+    rids = [rid for rid, _ in items]
+    check("c. every row sits in one of the 6 areas", items and all(r in ORDER for r in rids), sorted(set(rids) - set(ORDER)))
     where = {}
     for rid, it in items:
         where.setdefault(file_of(it["href"]), set()).add(rid)
@@ -89,15 +112,22 @@ def static():
     hrefs = [it["href"] for _, it in items]
     check("c. one home each: no file in two rooms, no link twice", not two and len(hrefs) == len(set(hrefs)), (two, [u for u in hrefs if hrefs.count(u) > 1]))
     mapped = set(where)
-    homeless = [os.path.relpath(p, REN) for p in app_pages() if p not in mapped]
+    detail = {os.path.join(WEB, p) for p in KNOWN_DETAIL}
+    bad_detail = [p for p in KNOWN_DETAIL if not os.path.isfile(os.path.join(WEB, p)) or os.path.join(WEB, p) in mapped]
+    check("d. KNOWN_DETAIL pages are real files and have no row of their own", not bad_detail, bad_detail)
+    homeless = [os.path.relpath(p, REN) for p in app_pages() if p not in mapped and p not in detail]
     check(f"d. every app page ({len(app_pages())}) has a home in the map", not homeless, homeless)
-    okay = mapped | {os.path.join(REN, f) for f in NOT_PAGES}
+    okay = mapped | detail | {os.path.join(REN, f) for f in NOT_PAGES}
     stray = sorted({f"{os.path.relpath(p, REN)} -> {u}" for p in app_pages() for u in page_links(p)
                     if file_of(u, os.path.dirname(p)) not in okay})
-    check("d. every page the app's pages link to is in the map (a new page = one line in rooms.js)", not stray, stray[:8])
+    check("d. every page the app's pages link to is in the map or a known detail page (a new page = one line in rooms.js)", not stray, stray[:8])
     h = open(os.path.join(REN, "home.html"), encoding="utf-8").read()
-    m = h.split('<section class="h5-map" id="map"', 1)[1].split("</section>", 1)[0] if '<section class="h5-map" id="map"' in h else ""
-    check("e. Home loads rooms.js and gives it the [data-rooms] box inside #map", "data-rooms" in m and re.search(r'<script src="rooms\.js\?v=\w+"', h))
+    check("e. Home loads rooms.js", re.search(r'<script src="rooms\.js\?v=', h))
+    doc = open(DOC, encoding="utf-8").read() if os.path.isfile(DOC) else ""
+    heads = re.findall(r"^## (.+)$", doc, re.M)
+    check("f. docs/WHERE_EVERYTHING_IS.md: one section per area, in the map's order", [x.strip() for x in heads] == NAMES, heads)
+    missing = [it["href"] for _, it in items if it["href"].split("#")[0] not in doc]
+    check("f. docs/WHERE_EVERYTHING_IS.md names every page of the map (its path)", doc and not missing, missing[:6])
 
 
 if __name__ == "__main__":

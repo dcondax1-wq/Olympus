@@ -144,7 +144,8 @@ def browser():
             p.wait_for_selector("#pulse, [data-live]")   # night-d-intro 2026-12-10: the opener's RIGHT NOW strip replaced its [data-live] status pill
             check("b. the installed app opened on the Jarvis page (its saved address) lands on the new Olympus Home", "/renaissance/home.html" in p.url, p.url)
             # 12-18: the JARVIS card opens the one JARVIS page (renaissance/more.html); the old JARVIS screen has no way in from the app
-            p.click("a.h5-card[data-id='jarvis']")
+            p.click("#card-jarvis .w-face", position={"x": 60, "y": 30})   # 12-19 Home = the Wallet: open the JARVIS card (its top strip),
+            p.click("#wd-jarvis a.w-go")                                  # then its 'Open JARVIS' button
             p.wait_for_url(re.compile(r"/renaissance/more\.html"), timeout=15000)
             p.wait_for_timeout(1500)
             check("b. then the JARVIS card opens JARVIS (renaissance/more.html, no bounce back to Home in the same launch)", "/renaissance/more.html" in p.url, p.url)

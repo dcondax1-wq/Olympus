@@ -1,7 +1,8 @@
 /* THE ONE MAP (owner 2026-12-19: "it's going to get a lot very quick on this dashboard ... I need like 3 things that's really
    going to help us stay organized, whether it's table contents"). Organizing idea 1 of 3: every page of Olympus has exactly ONE
-   home, in one of 6 rooms. Home's "Everything" (home.html#map) is drawn from this list; search and any later menu read it too.
-   tests/test_rooms_map.py fails when an app page has no home here, a link here is dead, or a page sits in two rooms.
+   home, in one of 6 areas (order = Home's 6 cards: Trading, Data, JARVIS, Planner, Money, Agency). Home, "Find anything" and any
+   later menu read this list. Plain-words copy of it: docs/WHERE_EVERYTHING_IS.md (keep the two in step).
+   tests/test_rooms_map.py fails when an app page has no home here, a link here is dead or a redirect stub, or a page sits in two areas.
 
    Adding a page = one line in its room. Order = priority: a room shows its first 5, the rest sit under "More (n)".
    Fields: t = name, d = one plain line, href = path from renaissance/, live = shows live numbers from the PC,
@@ -12,25 +13,20 @@
   var ROOMS = /*ROOMS*/[
     { "id": "trading", "name": "Trading", "items": [
       { "t": "Trading", "d": "Live bots and the NQ price", "href": "trading.html", "live": true },
-      { "t": "MFFU center", "d": "Every account, its rules and room", "href": "mffu.html", "live": true },
+      { "t": "MFFU center", "d": "Every prop account: progress and payouts", "href": "mffu.html", "live": true },
       { "t": "Bots HQ", "d": "Why each bot trades or waits", "href": "bots.html", "live": true },
       { "t": "Live trades", "d": "Each bot's trade now: entry, stop, target", "href": "../nq/live.html", "live": true },
+      { "t": "NQ desk", "d": "The live chart and both bots, from your PC", "href": "../nq/", "live": true },
       { "t": "Activity", "d": "What happened, newest first", "href": "activity.html" },
-      { "t": "NQ chart", "d": "The live futures chart from your PC", "href": "../nq/index.html#chartCard", "live": true },
-      { "t": "Accounts", "d": "Balance, room and rules, per account", "href": "../nq/accounts.html" },
+      { "t": "Account details", "d": "Each account: 7-day clock, P&L calendar", "href": "../nq/accounts.html" },
       { "t": "Bot brains", "d": "Every rule each bot checks, live", "href": "../nq/brains.html" },
       { "t": "Trade journal", "d": "Every trade, with the chart", "href": "../journal/" },
+      { "t": "Replay", "d": "Watch a trading day play back", "href": "../nq/replay.html", "added": "2026-12-19" },
+      { "t": "Week in review", "d": "The bots' week: trades and what they made", "href": "../nq/week.html", "added": "2026-12-19" },
       { "t": "Alerts", "d": "The last 50 bot notices", "href": "../nq/alerts.html" },
       { "t": "PC health", "d": "Is the trading PC on and posting", "href": "../nq/pchealth.html" },
-      { "t": "Bots live", "d": "Both bots now, with the report's age", "href": "../nq/" },
+      { "t": "PC start page", "d": "Start, clean or fix the trading PC", "href": "../pc/", "added": "2026-12-19" },
       { "t": "Kalshi", "d": "The Kalshi bot", "href": "../kalshi/" }
-    ] },
-    { "id": "money", "name": "Money", "items": [
-      { "t": "Money", "d": "Real money, cash flow, expenses", "href": "money.html" },
-      { "t": "Payouts", "d": "Each funded account's payout line", "href": "../nq/payouts.html" },
-      { "t": "Money plan", "d": "From evals to the next payout", "href": "../business/plan.html" },
-      { "t": "Ledger", "d": "Payouts, costs, receipts", "href": "../ledger/" },
-      { "t": "Taxes", "d": "What to set aside, and when", "href": "../business/taxes.html" }
     ] },
     { "id": "data", "name": "Data", "items": [
       { "t": "Data", "d": "Market data and the Data room", "href": "data.html" },
@@ -50,11 +46,26 @@
       { "t": "Knowledge graph", "d": "How everything connects", "href": "graph.html" },
       { "t": "Brain view", "d": "Every note as a glowing 3D sphere", "href": "brainview.html" }
     ] },
+    { "id": "jarvis", "name": "JARVIS", "items": [
+      { "t": "JARVIS", "d": "Ask anything, by voice or text", "href": "more.html" },
+      { "t": "Night report", "d": "What the night shift did", "href": "night.html" },
+      { "t": "All settings", "d": "Looks, alerts, the PC link", "href": "../settings/" },
+      { "t": "iPhone widget", "d": "Your accounts on the Home Screen", "href": "../widget/", "added": "2026-12-19" },
+      { "t": "Old Home", "d": "The previous Home: today's timeline", "href": "today.html" },
+      { "t": "Assistant preview", "d": "A new voice assistant, being tried", "href": "../aether/" }
+    ] },
     { "id": "planner", "name": "Planner", "items": [
       { "t": "Today", "d": "Today's plan and focus", "href": "planner.html#daily" },
       { "t": "This week", "d": "The week at a glance", "href": "planner.html#weekly" },
       { "t": "Tasks", "d": "Everything to do, by area", "href": "planner.html#tasks" },
       { "t": "Goals", "d": "The big goals and the steps", "href": "planner.html#goals" }
+    ] },
+    { "id": "money", "name": "Money", "items": [
+      { "t": "Money", "d": "Real money, cash flow, expenses", "href": "money.html" },
+      { "t": "Payouts", "d": "Each funded account's payout line", "href": "../nq/payouts.html" },
+      { "t": "Money plan", "d": "From evals to the next payout", "href": "../business/plan.html" },
+      { "t": "Ledger", "d": "Payouts, costs, receipts", "href": "../ledger/" },
+      { "t": "Taxes", "d": "What to set aside, and when", "href": "../business/taxes.html" }
     ] },
     { "id": "agency", "name": "Agency", "items": [
       { "t": "Agency", "d": "Website leads, drafts to OK", "href": "agency.html" },
@@ -64,13 +75,6 @@
       { "t": "Audits", "d": "What a lead's site gets wrong", "href": "../agency/audit/" },
       { "t": "Call script", "d": "What to say on a call", "href": "../agency/call.html" },
       { "t": "Website expert", "d": "Answers on sites and SEO", "href": "../agency/expert/" }
-    ] },
-    { "id": "jarvis", "name": "JARVIS", "items": [
-      { "t": "JARVIS", "d": "Ask anything, by voice or text", "href": "more.html" },
-      { "t": "Night report", "d": "What the night shift did", "href": "night.html" },
-      { "t": "All settings", "d": "Looks, alerts, the PC link", "href": "../settings/" },
-      { "t": "Classic Home", "d": "The old Home, every panel", "href": "today.html" },
-      { "t": "New assistant", "d": "Voice and answers, a preview", "href": "../aether/" }
     ] }
   ]/*END ROOMS*/;
 

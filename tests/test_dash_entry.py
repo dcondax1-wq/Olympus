@@ -121,7 +121,8 @@ def browser():
             u = land(p, origin + "/jarvis/")
             check("b. the installed app on Jarvis's saved address lands on Home", "/renaissance/home.html" in u, u)
             # 12-18 (owner: no old screens): the JARVIS card opens the one JARVIS page (renaissance/more.html); the old screen has no way in
-            p.click("a.h5-card[data-id='jarvis']")
+            p.click("#card-jarvis .w-face", position={"x": 60, "y": 30})   # 12-19 Home = the Wallet: open the JARVIS card (its top strip),
+            p.click("#wd-jarvis a.w-go")                                  # then its 'Open JARVIS' button
             p.wait_for_url(re.compile(r"/renaissance/more\.html"), timeout=15000)
             p.wait_for_timeout(1500)
             check("b. after Home, the JARVIS card opens JARVIS (renaissance/more.html, no bounce back to Home in the same launch)", "/renaissance/more.html" in p.url, p.url)
