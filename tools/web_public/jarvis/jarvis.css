@@ -7,7 +7,7 @@
 /* ---- themes (the old app's own colour tokens) */
 :root, :root[data-theme="agora"] {
   --bg: var(--oly-th-n3, #101214); --bg2: var(--oly-th-n4, #17191c); --pr: var(--oly-th-n4-rgb, 23, 25, 28); --txt: var(--oly-th-n37, #f3f3f5); --mut: var(--oly-th-n22, #9398a0); --dim: var(--oly-th-n5, #1f2124); --dim2: var(--oly-th-n8, #2c2f33); --dim3: var(--oly-th-a2, #333539);
-  --c: var(--oly-th-a8, #d7dbe1); --c2: var(--oly-th-a5, #585b60); --c3: var(--oly-th-warn, #f1984b); --cr: var(--oly-th-a8-rgb, 215, 219, 225); --cr2: var(--oly-th-a5-rgb, 88, 91, 96); --cr3: var(--oly-th-a13-rgb, 227, 229, 234); --tint: var(--oly-th-a14, #e4e7eb);
+  --c: var(--oly-th-a8, #d7dbe1); --c2: var(--oly-th-a5, #585b60); --c3: var(--oly-th-warn, #4baff1); --cr: var(--oly-th-a8-rgb, 215, 219, 225); --cr2: var(--oly-th-a5-rgb, 88, 91, 96); --cr3: var(--oly-th-a13-rgb, 227, 229, 234); --tint: var(--oly-th-a14, #e4e7eb);
   --neb1: var(--oly-th-a5-rgb, 88, 91, 96); --neb2: var(--oly-th-warn-rgb, 241, 152, 75); --neb3: var(--oly-th-info-rgb, 75, 122, 153); 
 }
 :root {

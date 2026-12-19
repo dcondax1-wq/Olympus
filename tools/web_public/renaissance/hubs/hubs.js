@@ -271,7 +271,7 @@ function dispose(S) {
  * ctx also carries scrub({ label, n, value, fmt, on }) (a time slider in the sheet) and safe(text) (null when a text may not be shown). */
 
 const BAD = /\$\s?\d|\bbalance|\bprofit|\bpayout|\bdrawdown|\bto pass\b|\bfunded\b|\beval\b|\baccount|…/i;
-const BOTS = /\b(LIT|ATLAS|Zlarior|BLITZ|Rapid|EMA)\b/;
+const BOTS = /\b(LIT|ATLAS|Zlarior|Rapid|EMA)\b/;   // the hidden bot is never named here: the public build already scrubs it from the data
 /** a text the hubs may show: null when it carries an account word, a '$' amount or a bot name (the hubs never show those) */
 export function safe(s) { s = String(s == null ? '' : s).trim(); return !s || BAD.test(s) || BOTS.test(s) ? null : s; }
 
