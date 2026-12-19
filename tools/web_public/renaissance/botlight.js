@@ -75,6 +75,12 @@
       return { ...base, lvl: 'idle', word: 'PC off', text: `PC off today (your choice) · last heard ${ago(age)}`, why: ['planned off'], planned: true,
         aria: `The PC is off today on purpose (your choice). Last heard from it ${ago(age)}. Tap for details.` };
     }
+    // 12-19 finder round: a planned PC-off day with the PC on but the market shut (Saturday: 'Bot OFF · NinjaTrader closed' in red) cannot
+    // cost a trade: grey 'Bot off today (your choice)' (owner 12-18: no alarms on his off days). Market open or any other day: the red light.
+    if (off.length && rp.market_open === false && Array.isArray(offDays) && offDays.map(String).includes(etDay(now))) {
+      return { ...base, lvl: 'idle', word: 'Bot off', text: `Bot off today (your choice) · ${off[0]}`, why: ['planned off', ...off], planned: true, pcOn: true,
+        aria: `The bot is off today on purpose (your choice) and the market is closed: ${off.join(', ')}. Last heard from the PC ${ago(age)}. Tap for details.` };
+    }
     if (off.length) {
       const tail = late ? ` · ${ago(age)}` : '';
       return { ...base, lvl: 'bad', word: 'Bot OFF', text: `Bot OFF · ${off[0]}${tail}`, why: off,
@@ -101,7 +107,7 @@
     const now = num(nowS) || Date.now() / 1000, s = obj(st), core = obj(s.core), rp = obj(core.reporter), x = obj(s.ext);
     const m = model(s.core, s.heardT, now, s.off), rows = [];
     if (!m.has) return { m, rows: [m.planned ? { k: 'Today', v: 'PC off on purpose (your choice): no alarm', lvl: '' } : { k: 'PC report', v: 'Nothing heard from the PC yet on this phone.', lvl: 'wait' }] };
-    if (m.planned) rows.push({ k: 'Today', v: 'PC off on purpose (your choice): no alarm', lvl: '' });
+    if (m.planned) rows.push({ k: 'Today', v: m.pcOn ? 'Bot off on purpose (your choice), market closed: no alarm' : 'PC off on purpose (your choice): no alarm', lvl: '' });
     rows.push({ k: 'Last heard', v: `${ago(m.age)} (${clock(s.heardT)})`, lvl: m.planned ? '' : m.silent ? 'bad' : m.late ? 'late' : 'ok' });
     rows.push({ k: 'Next check-in', v: m.over > 0 ? `overdue by ${mins(m.over)} (was due ${clock(m.due)})` : `by ${clock(m.due)} (in ${mins(m.due - now)})`, lvl: m.over > GRACE_S ? 'late' : '' });
     if (m.stopped) rows.push({ k: 'Stopped', v: `${String(core.stop[1] || 'stopped')} · ${clock(core.stop[0])}`, lvl: 'bad' });

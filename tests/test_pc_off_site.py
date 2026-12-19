@@ -76,6 +76,9 @@ out.down = pick(R.model({ home: { live: { pc: { t: NOW - 60 }, pc_verdict: { cod
 const core = { reporter: {}, pc: { running: false }, ar: { lit: [1, 1] } };
 const lp = (c, heard, off) => { const m = B.model(c, heard, NOW, off); return { lvl: m.lvl, text: m.text, planned: !!m.planned }; };
 out.light = { none: lp(null, 0, [day]), noneOther: lp(null, 0, ['2026-12-25']), plain: lp(core, NOW - 15 * 3600), planned: lp(core, NOW - 15 * 3600, [day]), fresh: lp({ reporter: {}, pc: {}, ar: { lit: [1, 1] } }, NOW - 120, [day]),
+  ntShut: lp({ reporter: { nt: false, market_open: false }, pc: {}, ar: { lit: [1, 1] } }, NOW - 60, [day]),
+  ntOpen: lp({ reporter: { nt: false, market_open: true }, pc: {}, ar: { lit: [1, 1] } }, NOW - 60, [day]),
+  ntShutOther: lp({ reporter: { nt: false, market_open: false }, pc: {}, ar: { lit: [1, 1] } }, NOW - 60, ['2026-12-25']),
   sheet: B.detail({ core, heardT: NOW - 15 * 3600, off: [day] }, NOW).rows.slice(0, 2) };
 console.log(JSON.stringify(out));
 """
@@ -129,6 +132,10 @@ def node_part() -> None:
     check("b. bot light, any other day: red 'Bot OFF' / 'Not heard' (unchanged)", li["plain"]["lvl"] == "bad" and not li["plain"]["planned"], li["plain"])
     check("b. bot light, planned day: grey 'PC off today (your choice) · last heard 15 h ago' (lvl idle, beats the last post's 'bot stopped')",
           li["planned"]["lvl"] == "idle" and li["planned"]["planned"] and li["planned"]["text"].startswith("PC off today (your choice) · last heard"), li["planned"])
+    check("b. 12-19: planned day, PC on, NinjaTrader closed, market shut: grey 'Bot off today (your choice) · NinjaTrader closed'",
+          li["ntShut"]["lvl"] == "idle" and li["ntShut"]["planned"] and li["ntShut"]["text"] == "Bot off today (your choice) · NinjaTrader closed", li["ntShut"])
+    check("b. 12-19: the same with the market open, or on any other day: the red 'Bot OFF'",
+          li["ntOpen"]["lvl"] == "bad" and li["ntShutOther"]["lvl"] == "bad", (li["ntOpen"], li["ntShutOther"]))
     check("b. bot light, planned day but the PC reporting (2 min ago): the normal light, not 'PC off'",
           li["fresh"]["lvl"] != "idle" and not li["fresh"]["planned"], li["fresh"])
     check("b. bot light sheet: 'Today: PC off on purpose (your choice): no alarm' first, 'Last heard' not red",
