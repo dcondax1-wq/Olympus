@@ -64,13 +64,23 @@ const today = () => dayOf(new Date());
 /* ------------------------------------------------------------------ the data (one shape; anything odd is dropped, never thrown on) */
 /* deep links: the only outside addresses in this file. A tile opens the app; if the app is not there, the website. */
 const DEFAULT_TILES = [
-  { id: 'gmail', label: 'Gmail', kind: 'app', url: 'googlegmail://', web: 'https://mail.google.com/' },
-  { id: 'gcal', label: 'Google Calendar', kind: 'app', url: 'googlecalendar://', web: 'https://calendar.google.com/' },
-  { id: 'acal', label: 'Calendar', kind: 'app', url: 'calshow:', web: '' },
-  { id: 'pw', label: 'Passwords', kind: 'passwords', url: '', web: '' },
-  { id: 'prop', label: 'Prop firm', kind: 'link', url: 'https://myfundedfutures.com/', web: '' },
-  { id: 'bank', label: 'Bank', kind: 'link', url: '', web: '' },
+  { id: 'gmail', label: 'Gmail', kind: 'app', icon: 'mail', url: 'googlegmail://', web: 'https://mail.google.com/' },
+  { id: 'gcal', label: 'Google Calendar', kind: 'app', icon: 'gcal', url: 'googlecalendar://', web: 'https://calendar.google.com/' },
+  { id: 'acal', label: 'Calendar', kind: 'app', icon: 'cal', url: 'calshow:', web: '' },
+  { id: 'pw', label: 'Passwords', kind: 'passwords', icon: 'key', url: '', web: '' },
+  { id: 'prop', label: 'Prop firm', kind: 'link', icon: 'chart', url: 'https://myfundedfutures.com/', web: '' },
+  { id: 'bank', label: 'Bank', kind: 'link', icon: 'bank', url: '', web: '' },
 ];
+/* a tile's line icon (symbols 'pi-*' in personal.html): its own icon, else the default tile's (older saves), else by kind; never a letter */
+const ICONS = ['mail', 'gcal', 'cal', 'key', 'chart', 'bank', 'phone', 'chat', 'link'];
+const ICON_BY_ID = { gmail: 'mail', gcal: 'gcal', acal: 'cal', pw: 'key', prop: 'chart', bank: 'bank' };
+function iconOf(t) {
+  if (t.kind === 'tel') return 'phone';
+  if (t.kind === 'sms') return 'chat';
+  if (t.kind === 'passwords') return 'key';
+  if (ICONS.includes(t.icon)) return t.icon;
+  return ICON_BY_ID[t.id] || 'link';
+}
 const DEFAULT_SECURITY = ['Gmail', 'Apple ID', 'Prop firm (MFFU)', 'NinjaTrader', 'Bank', 'Brokerage'];
 const OK_SCHEMES = /^(https?:|tel:|sms:|mailto:|googlegmail:|googlecalendar:|calshow:)/i;
 
@@ -93,7 +103,9 @@ function norm(raw) {
   if (Array.isArray(raw.tiles)) o.tiles = raw.tiles.map((t) => {
     if (!isObj(t) || !clip(t.label, 24)) return null;
     const kind = ['app', 'link', 'tel', 'sms', 'passwords'].includes(t.kind) ? t.kind : 'link';
-    return { id: idOk(t.id) || newId('t'), label: clip(t.label, 24), kind, url: kind === 'passwords' ? '' : safeUrl(t.url), web: safeUrl(t.web) };
+    const x = { id: idOk(t.id) || newId('t'), label: clip(t.label, 24), kind, url: kind === 'passwords' ? '' : safeUrl(t.url), web: safeUrl(t.web) };
+    x.icon = iconOf({ ...x, icon: t.icon });
+    return x;
   }).filter(Boolean).slice(0, 24);
   o.bills = arr(raw.bills).map((b) => {
     if (!isObj(b) || !clip(b.name, 40) || !dayOk(b.due)) return null;
@@ -320,11 +332,17 @@ function renderWork() {
   }
 }
 let editingTiles = false;
+function iconBox(name) {
+  const NS = 'http://www.w3.org/2000/svg', sv = D.createElementNS(NS, 'svg'), u = D.createElementNS(NS, 'use');
+  sv.setAttribute('class', 'p-ico'); sv.setAttribute('aria-hidden', 'true'); sv.setAttribute('focusable', 'false');
+  u.setAttribute('href', '#pi-' + name); sv.appendChild(u);
+  const box = h('span', { class: 'p-mono', 'aria-hidden': 'true', 'data-icon': name }); box.appendChild(sv); return box;
+}
 function tileHref(t) { if (t.kind === 'tel') return 'tel:' + t.url.replace(/^tel:/i, ''); if (t.kind === 'sms') return 'sms:' + t.url.replace(/^sms:/i, ''); return t.url; }
 function renderTiles() {
   const box = $('#pTiles'); box.textContent = '';
   for (const t of S.tiles) {
-    const mono = h('span', { class: 'p-mono', 'aria-hidden': 'true', text: (t.label.match(/[A-Za-z0-9]/) || ['•'])[0].toUpperCase() });
+    const mono = iconBox(iconOf(t));
     const need = t.kind !== 'passwords' && !t.url;
     const a = h('a', { class: 'p-launch' + (need ? ' need' : ''), 'data-tile': t.id }, mono, h('span', { class: 'p-ll', text: t.label }), need ? h('span', { class: 'p-lh', text: 'Add link' }) : null);
     if (editingTiles) {
@@ -342,7 +360,7 @@ function renderTiles() {
     }
     box.appendChild(a);
   }
-  if (editingTiles) box.appendChild(h('button', { class: 'p-launch p-addt', type: 'button', onclick: () => editTile(null) }, h('span', { class: 'p-mono', 'aria-hidden': 'true', text: '+' }), h('span', { class: 'p-ll', text: 'Add tile' })));
+  if (editingTiles) box.appendChild(h('button', { class: 'p-launch p-addt', type: 'button', onclick: () => editTile(null) }, iconBox('plus'), h('span', { class: 'p-ll', text: 'Add tile' })));
   if (!S.tiles.length && !editingTiles) box.appendChild(h('p', { class: 'p-muted', text: 'No tiles. Tap Edit to add Gmail, your bank or a favourite contact.' }));
 }
 function renderBills() {
@@ -525,7 +543,7 @@ F('fTile').addEventListener('submit', (e) => {
   if (kind === 'tel' || kind === 'sms') { const num = url.replace(/[^\d+*#]/g, ''); if (num.length < 3) return formErr(f, 'Type the phone number.'); url = kind + ':' + num; }
   else if (kind === 'link') { if (url && !/^[a-z][\w+.-]*:/i.test(url)) url = 'https://' + url; url = safeUrl(url); if (!url) return formErr(f, 'Type a web address (https://...).'); }
   else if (kind === 'app') { url = old.url; }
-  change(() => { if (old) Object.assign(old, { label, kind, url: kind === 'passwords' ? '' : url }); else S.tiles.push({ id: newId('t'), label, kind, url, web: '' }); }, label + ' saved');
+  change(() => { if (old) { Object.assign(old, { label, kind, url: kind === 'passwords' ? '' : url }); if (kind === 'tel' || kind === 'sms' || !ICON_BY_ID[old.id]) old.icon = iconOf({ ...old, icon: kind === 'link' && ['phone', 'chat'].includes(old.icon) ? '' : old.icon }); } else S.tiles.push({ id: newId('t'), label, kind, url, web: '', icon: iconOf({ kind }) }); }, label + ' saved');
   openForm('fTile', false);
 });
 /* passwords help */

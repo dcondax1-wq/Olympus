@@ -41,12 +41,12 @@ def static():
     check("a. personal.html: theme.js first, personal.css + personal.js (module), the light/dark slot, the Google slot #pGoogle",
           html.index("theme.js") < html.index("stylesheet") and 'href="personal.css?v=' in html and 'type="module" src="personal.js?v=' in html
           and "data-theme-slot" in html and 'id="pGoogle"' in html)
-    urls_html = re.findall(r"https?://[a-z0-9][^\s\"'<>)]*", html, re.I)
+    urls_html = [u for u in re.findall(r"https?://[a-z0-9][^\s\"'<>)]*", html, re.I) if u != "http://www.w3.org/2000/svg"]   # the SVG namespace is a name, not a request
     check("a. personal.html: no outside address (no fonts, no scripts, no links off the site)", not urls_html, urls_html[:4])
     check("a. personal.css: no outside address, no url()", not re.search(r"https?://|url\(", css))
     tiles = re.search(r"const DEFAULT_TILES = \[(.*?)\];", js, re.S)
     rest = js.replace(tiles.group(0), "") if tiles else js
-    js_urls = re.findall(r"https?://[a-z0-9][^\s'\"`]*", re.sub(r"/\*.*?\*/", "", rest, flags=re.S))
+    js_urls = [u for u in re.findall(r"https?://[a-z0-9][^\s'\"`]*", re.sub(r"/\*.*?\*/", "", rest, flags=re.S)) if u != "http://www.w3.org/2000/svg"]
     check("a. personal.js: the only outside addresses are the deep-link tiles (Gmail, Google Calendar, prop firm)", tiles and not js_urls, js_urls[:4])
     bad = [w for w in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "fetch(", "XMLHttpRequest", "sendBeacon", "WebSocket", "EventSource", "eval(", "new Function")
            if w in re.sub(r"/\*.*?\*/", "", js, flags=re.S)]
@@ -60,6 +60,9 @@ def static():
           and "getRandomValues(new Uint8Array(12))" in js and "SHA-256" in js)
     pw_inputs = re.findall(r'<input[^>]*type="password"[^>]*>', html)
     check("a. no password store: the only password fields are the passcode lock (unlock, set twice, a locked backup)", len(pw_inputs) == 4, len(pw_inputs))
+    syms = set(re.findall(r'<symbol id="pi-([a-z]+)"', html))
+    check("a. Quick launch icons: inline SVG symbols in personal.html (mail, gcal, cal, key, chart, bank, phone, chat, link), no letter monograms",
+          {"mail", "gcal", "cal", "key", "chart", "bank", "phone", "chat", "link"} <= syms and "toUpperCase()" not in js and "iconOf(" in js, sorted(syms))
     check("a. the forgotten-passcode warning is said plainly", "If you forget the passcode, your personal data is gone" in html)
     check("a. passwords stay in the iPhone Passwords app (the reason in one line, with iCloud for Windows)", "Passwords</b> app" in html and "iCloud for Windows" in html)
     check("a. the Google slot: import('./personal_google.js?v=1') -> mount(el, { onCounts }), a placeholder when it is missing",
@@ -104,6 +107,19 @@ def browser():
             check("b. 402x874: the page opens with 0 errors, the app shown (no lock), the Google placeholder or slot, empty states that say what to add",
                   not errs and p.is_visible("#pApp") and p.is_hidden("#pLock") and p.locator("#pGoogle").inner_text().strip() != ""
                   and "Add shift" in p.inner_text("#work") and "No bills yet" in p.inner_text("#bills"), errs[:3])
+            ic = p.evaluate("() => [...document.querySelectorAll('#pTiles .p-mono')].map((m) => [m.dataset.icon, m.textContent.trim(), !!m.querySelector('svg use[href^=\"#pi-\"]')])")
+            check("b. Quick launch: line icons, never letters (Gmail envelope, Google Calendar + Calendar told apart, Passwords key, Prop firm chart, Bank)",
+                  [x[0] for x in ic] == ["mail", "gcal", "cal", "key", "chart", "bank"] and all(not x[1] and x[2] for x in ic), ic)
+            p.click("#pTilesEdit")
+            p.click(".p-addt")
+            p.fill("#fTile input[name=label]", "Mom")
+            p.select_option("#fTile select[name=kind]", "tel")
+            p.fill("#fTile input[name=url]", "555 0100")
+            p.click("#fTile button[type=submit]")
+            p.click("#pTilesEdit")
+            p.wait_for_timeout(150)
+            mom = p.evaluate("() => { const a = [...document.querySelectorAll('#pTiles .p-launch')].find((x) => x.textContent.includes('Mom')); return a && [a.getAttribute('href'), a.querySelector('.p-mono').dataset.icon]; }")
+            check("b. a phone favourite tile: tel: link with the phone icon", mom == ["tel:5550100", "phone"], mom)
             r = p.evaluate(ADD_SHIFT)
             ns = p.evaluate("() => window.PERSONAL.nextShift()")
             big = p.inner_text("#pShiftBig")

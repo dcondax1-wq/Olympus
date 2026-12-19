@@ -19,7 +19,7 @@
 <link rel="stylesheet" href="base.css">
 <link rel="stylesheet" href="obsidian.css">
 <link rel="stylesheet" href="emblem.css?v=2">
-<link rel="stylesheet" href="personal.css?v=1">
+<link rel="stylesheet" href="personal.css?v=2">
 </head>
 <!-- PERSONAL (owner 2026-12-19: "one card for personal: my work schedules or my calendar, which can go into planner as well, my main
      stuff, my Gmail, passwords, think of more stuff to add"). Home's 7th wallet card. PRIVACY: this is a public site, so everything typed
@@ -27,6 +27,20 @@
      backup = a file he downloads; no request ever leaves the site. Passwords are NOT stored here: the Security check points to the
      iPhone Passwords app. Work shifts are also written into the Planner's calendar ('work', ids 'pws...'). personal.js draws it all. -->
 <body class="t-obsidian p-body" data-page="personal">
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false">
+<defs><!-- the Quick launch icons, drawn like Home's wallet icons (24 px grid, 1.75 stroke); personal.js picks one per tile -->
+<symbol id="pi-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4 7 8 6 8-6"/></symbol>
+<symbol id="pi-gcal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="15.5" cy="15.25" r="1.6" fill="currentColor" stroke="none"/></symbol>
+<symbol id="pi-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01"/></symbol>
+<symbol id="pi-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="m10.9 12.1 8.1-8.1M16 7l2.5 2.5M13.5 9.5 15.5 11.5"/></symbol>
+<symbol id="pi-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v3.5M7 15.5V21"/><rect x="4.75" y="6.5" width="4.5" height="9" rx="1.2"/><path d="M17 3v5M17 17v4"/><rect x="14.75" y="8" width="4.5" height="9" rx="1.2"/></symbol>
+<symbol id="pi-bank" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 9.5 12 4l8.5 5.5"/><path d="M4.5 20h15M5 17.5h14M6.5 10.5v6M10 10.5v6M14 10.5v6M17.5 10.5v6"/></symbol>
+<symbol id="pi-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6.6 3.5h2.6l1.4 4.2-2 1.4a11 11 0 0 0 6.3 6.3l1.4-2 4.2 1.4v2.6a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2Z"/></symbol>
+<symbol id="pi-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 11.5a7.5 7 0 0 1-10.9 6.2L4 19.5l1.6-4.4a6.6 6.6 0 0 1-1.1-3.6 8 7 0 0 1 16 0Z"/></symbol>
+<symbol id="pi-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.2 1.2"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.2-1.2"/></symbol>
+<symbol id="pi-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol>
+</defs>
+</svg>
 <main class="p" id="main">
   <header class="hq-top">
     <a class="brand" href="home.html#personal" aria-label="Back to Olympus Home">
@@ -209,7 +223,7 @@
   </div>
 </main>
 <div class="p-toast" id="pToast" role="status" aria-live="polite" hidden><span id="pToastT"></span><button type="button" id="pToastU" hidden>Undo</button></div>
-<script type="module" src="personal.js?v=1"></script>
+<script type="module" src="personal.js?v=2"></script>
 <script src="emblem.js?v=2" defer></script>
 </body>
 </html>
