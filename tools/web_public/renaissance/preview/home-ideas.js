@@ -472,7 +472,7 @@ const FINDS = [
   { t: 'Payout window opens next week', to: 'Money' }, { t: 'Treasury yields fell for 3 days', to: 'Trading' },
   { t: 'New client asked for a quote', to: 'Plan' }, { t: 'Volatility index at a 2-month low', to: 'Trading' },
 ];
-const SP_COL = ['#6CE5D8', '#FF9F1C', '#FF4D5E', '#E9D5FF', '#4C9BFF', '#8CD9AE'];
+const SP_COL = ['#6CE5D8', '#FF8A3D', '#FF4D5E', '#E9D5FF', '#4C9BFF', '#8CD9AE'];
 function hive(C, withDoors) {
   const DOORS = withDoors ? ['Trading', 'Money', 'Data', 'Plan'].map((k) => ({ k, c: AREAS.find((a) => a.k === k).c, pulse: 0 })) : [];
   let fi = 0;
