@@ -8,7 +8,7 @@ import { evaluateWeek, history as bossHistory, bossEvents, bossStats, weekStart,
 import { trophies as makeTrophies } from './trophies.js';
 import * as X from './extras.js';
 import { desk } from './rhythm.js';
-import { illustratedColosseum } from './illustration.js?v=c2';
+import { illustratedColosseum } from './illustration.js?v=c3';
 
 const O = window.OLYMPUS || null;
 const JARVIS_ORIGIN = (/^https?:/.test(location.protocol) ? location.origin : 'https://dcondax1-wq.github.io');   // Jarvis is on the same origin as the app; the old address only when opened from a file
@@ -205,7 +205,7 @@ async function startScene() {
     return;
   }
   try {
-    const { createScene } = await import('./scene.js?v=a6');
+    const { createScene } = await import('./scene.js?v=a7');
     S.scene = createScene(document.getElementById('scene'), { O });
     S.scene.onPick(picked);
     HUD.setTags({ demo: S.demo, lite: S.scene.lite() });

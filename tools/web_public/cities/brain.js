@@ -103,7 +103,7 @@
     if (S.scene !== null) return;
     S.scene = false;
     var c = $('c');
-    import('./brain-scene.js?v=b1').then(function (m) {
+    import('./brain-scene.js?v=b2').then(function (m) {
       var sc = m.create(c, S.data, { onPick: function (i) { if (i < 0) closeCard(); else openCard(i, true); }, reduce: reduce, onLost: function () { S.scene = false; document.body.classList.add('nogl'); } });
       if (!sc) { document.body.classList.add('nogl'); return; }
       S.scene = sc; sc.setVisible(S.vis);

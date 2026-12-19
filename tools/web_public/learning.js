@@ -14,7 +14,7 @@
       + '<div id="llRoot"></div>';
     const draw = () => { const r = el.querySelector('#llRoot'); if (r && window.LearnUI) r.innerHTML = window.LearnUI.page(B, bots, { foot: 'engine/live_learning.py · research/writeups/live-learning.md' }); };
     if (window.LearnUI) return draw();
-    const s = document.createElement('script'); s.src = 'learncore.js?v=1'; s.onload = draw;
+    const s = document.createElement('script'); s.src = 'learncore.js?v=2'; s.onload = draw;
     s.onerror = () => { const r = el.querySelector('#llRoot'); if (r) r.innerHTML = emptyBox('Could not load the learning card.', ''); };
     document.head.appendChild(s);
   }

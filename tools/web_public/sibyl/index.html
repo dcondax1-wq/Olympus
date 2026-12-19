@@ -17,13 +17,13 @@
 <!-- SIBYL (OLYMPUS, AGORA look, 2026-11-10): money machine #3. Ranks the Kalshi study's kinds of bet by edge after fees on a cautious win rate, sizes a paper stake (quarter Kelly, capped), shows ruin odds, the forward paper tally with its n, and what could go wrong.
      sibylcore.js = the pure logic (node-tested); sibyl.js = the page (ES module); sibylball.js = the marble ball in 3D (its own module tag: if it fails the page draws the flat twin). Reads ../money/sibyl.json (written by tools/money/sibyl.py) and fixture.json (DEMO, never blank); sends nothing. Text only through textContent / createElementNS. -->
 <script>(function () { var d = document.documentElement; try { if (window.top !== window) d.classList.add('framed'); } catch (e) { d.classList.add('framed'); } })();</script>
-<link rel="stylesheet" href="../olympus/olympus.css?v=o8">
-<link rel="stylesheet" href="../olympus/agora.css?v=a13">
-<script src="../olympus/themes.js?v=o13"></script>
-<script src="../olympus/olympus.js?v=o39" data-app="sibyl"></script>
-<script src="../olympus/intro-app.js?v=i16" defer></script>
+<link rel="stylesheet" href="../olympus/olympus.css?v=o9">
+<link rel="stylesheet" href="../olympus/agora.css?v=a14">
+<script src="../olympus/themes.js?v=o14"></script>
+<script src="../olympus/olympus.js?v=o40" data-app="sibyl"></script>
+<script src="../olympus/intro-app.js?v=i17" defer></script>
 <script src="../olympus/a11y.js" defer></script>
-<script src="../olympus/agora-ui.js?v=25" defer></script>
+<script src="../olympus/agora-ui.js?v=26" defer></script>
 <script>(function () { var r = document.documentElement.style; r.setProperty('--oly-accent', '#4a96c8'); r.setProperty('--oly-accent-rgb', '200, 162, 74'); })();</script>
 <link rel="stylesheet" href="sibyl.css?v=a3q">
 </head>
@@ -91,7 +91,7 @@
 
   <p class="foot" id="foot">Sibyl reads the Kalshi study files the site already publishes (through tools/money/sibyl.py) and sends nothing. It cannot place, change or stop a bet. Kalshi runs on real money: the study looks back, it is not a promise, and a small sample can be pure luck.</p>
 </main>
-<script type="module" src="sibyl.js?v=a2"></script>
+<script type="module" src="sibyl.js?v=a3"></script>
 <script type="module" src="sibylball.js?v=q6c" onerror="window.SIBYL_BALL_FAIL = 1"></script>
 </body>
 </html>

@@ -17,14 +17,14 @@
 <!-- MINT (OLYMPUS, AGORA look, 2026-11-10): the money machine hub. Reads ../money/index.json (written by tools/money_engine.py from the five scanners in tools/money/) and fixture.json (DEMO, never blank).
      Read only, paper only: it sends nothing. Text only through textContent / createElementNS. mintcore.js = the pure maths (node-tested); mint.js = the page; mintscene.js = the optional 3D pillars (a separate module, so a device without WebGL keeps the 2D pillars). -->
 <script>(function () { var d = document.documentElement; try { if (window.top !== window) d.classList.add('framed'); } catch (e) { d.classList.add('framed'); } })();</script>
-<link rel="stylesheet" href="../olympus/olympus.css?v=o8">
-<link rel="stylesheet" href="../olympus/agora.css?v=a13">
-<script src="../olympus/themes.js?v=o13"></script>
-<script src="../olympus/olympus.js?v=o39" data-app="mint"></script>
-<script src="../olympus/intro-app.js?v=i16" defer></script>
+<link rel="stylesheet" href="../olympus/olympus.css?v=o9">
+<link rel="stylesheet" href="../olympus/agora.css?v=a14">
+<script src="../olympus/themes.js?v=o14"></script>
+<script src="../olympus/olympus.js?v=o40" data-app="mint"></script>
+<script src="../olympus/intro-app.js?v=i17" defer></script>
 <script src="../olympus/a11y.js" defer></script>
-<script src="../olympus/agora-ui.js?v=25" defer></script>
-<script src="../olympus/gate-nav.js?v=g27" defer></script><!-- the way back to the Gate + Go to (olympus/gate-nav.js) -->
+<script src="../olympus/agora-ui.js?v=26" defer></script>
+<script src="../olympus/gate-nav.js?v=g28" defer></script><!-- the way back to the Gate + Go to (olympus/gate-nav.js) -->
 <script>(function () { var r = document.documentElement.style; r.setProperty('--oly-accent', '#4a96c8'); r.setProperty('--oly-accent-rgb', '200, 162, 74'); })();</script>
 <link rel="stylesheet" href="mint.css?v=a3">
 </head>
@@ -73,7 +73,7 @@
 
   <p class="foot" id="foot">Mint reads the five money streams' published files and sends nothing. Every dollar here is an ESTIMATE with a range, never a promise of income. Streams marked Example show sample numbers, not real finds. Paper only: Mint never trades or moves money.</p>
 </main>
-<script type="module" src="mint.js?v=a1"></script>
+<script type="module" src="mint.js?v=a2"></script>
 <!-- QA round 6: the 3D loads after the first paint, and not at all on LITE (olympus/lazy3d.js) -->
 <script src="../olympus/lazy3d.js?v=l2" data-src="mintscene.js?v=q6c" data-skip="lite" data-event="mint3d" defer></script>
 </body>

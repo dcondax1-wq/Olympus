@@ -1,7 +1,7 @@
 /* OLYMPUS kit (tools/web_public/olympus/, 2026-11-03; docs/OLYMPUS_DESIGN.md): the small shared layer that makes the nine 3D
  * apps one product. A classic script, loaded in <head> BEFORE the app's modules:
- *   <script src="../olympus/themes.js?v=o13"></script>  (the OLYMPUS themes: optional, just before)
- *   <script src="../olympus/olympus.js?v=o39" data-app="mind"></script>
+ *   <script src="../olympus/themes.js?v=o14"></script>  (the OLYMPUS themes: optional, just before)
+ *   <script src="../olympus/olympus.js?v=o40" data-app="mind"></script>
  * It never throws and every app still works when it is missing (each call site reads window.OLYMPUS defensively).
  *
  *   quality  ONE setting for every app and Jarvis: localStorage 'jfx' = ultra | high | low | off (Jarvis's own 3D-effects key,
@@ -37,34 +37,34 @@
   // the nine apps: name, glyph and colour exactly as Jarvis's switcher shows them (jarvis/apps.js BUILT_INS)
   var APPS = {
     brain: ['The Brain', 'Ψ', '#9d59ee'],
-    warroom: ['War Room', '⚔', '#f1c14b'],
-    widget: ['Widget', '▣', '#c8a24a'],
-    why: ['Why', '?', '#c8a24a'],
-    board: ['Board', '▤', '#c8a24a'],
-    business: ['Money', '$', '#f1c14b'],
-    trading: ['Trading', 'T', '#c8a24a'],
+    warroom: ['War Room', '⚔', '#4baff1'],
+    widget: ['Widget', '▣', '#4a96c8'],
+    why: ['Why', '?', '#4a96c8'],
+    board: ['Board', '▤', '#4a96c8'],
+    business: ['Money', '$', '#4baff1'],
+    trading: ['Trading', 'T', '#4a96c8'],
     agency: ['Websites', 'Ε', '#d08c4a'],
-    polis: ['Polis', 'Πλ', '#e0b060'],
-    herald: ['Herald', 'Η', '#c8a24a'],
-    symposium: ['Symposium', 'Σ', '#d9b25a'],
-    nq: ['NQ', 'Ν', '#c8a24a'],
-    colosseum: ['Colosseum', 'C', '#c8a24a'],
-    pinakes: ['Pinakes', 'Κ', '#c8a24a'],
-    archive: ['Archive', 'B', '#c8a24a'],
-    ergasterion: ['Ergasterion', 'E', '#c8a24a'],
-    helios: ['Helios', 'S', '#c8a24a'],
-    harmonia: ['Harmonia', 'H', '#c8a24a'],
-    pheme: ['Pheme', 'Ξ', '#c8a24a'],
-    compass: ['Compass', 'C', '#c8a24a'],
-    kairos: ['Kairos', 'K', '#c8a24a'],
-    mint: ['Mint', 'M', '#c8a24a'], mintcity: ['Mint City', 'MC', '#c8a24a'], mercury: ['Mercury', '☿', '#c8a24a'], chrysos: ['Chrysos', 'X', '#c8a24a'], sibyl: ['Sibyl', 'Σ', '#c8a24a'], oikos: ['Oikos', 'O', '#c8a24a'], arbiter: ['Arbiter', 'Ξ', '#c8a24a'], stoa: ['Stoa', 'Σ', '#c8a24a'], aegis: ['Aegis', 'A', '#c8a24a'], lyceum: ['Lyceum', 'Σ', '#c8a24a'], nike: ['Nike', 'Ν', '#c8a24a'], kronos: ['Kronos', 'K', '#c8a24a'], moirai: ['Moirai', 'M', '#c8a24a'], epilogue: ['Epilogue', 'Ω', '#c8a24a'], argo: ['Argo', 'Α', '#4b7a99'], kratos: ['Kratos', 'K', '#c8a24a'], pythia: ['Pythia', 'Ψ', '#e0b060'], gallery: ['Agora Gallery', 'Γ', '#c8a24a'],
+    polis: ['Polis', 'Πλ', '#60ade0'],
+    herald: ['Herald', 'Η', '#4a96c8'],
+    symposium: ['Symposium', 'Σ', '#5aa6d9'],
+    nq: ['NQ', 'Ν', '#4a96c8'],
+    colosseum: ['Colosseum', 'C', '#4a96c8'],
+    pinakes: ['Pinakes', 'Κ', '#4a96c8'],
+    archive: ['Archive', 'B', '#4a96c8'],
+    ergasterion: ['Ergasterion', 'E', '#4a96c8'],
+    helios: ['Helios', 'S', '#4a96c8'],
+    harmonia: ['Harmonia', 'H', '#4a96c8'],
+    pheme: ['Pheme', 'Ξ', '#4a96c8'],
+    compass: ['Compass', 'C', '#4a96c8'],
+    kairos: ['Kairos', 'K', '#4a96c8'],
+    mint: ['Mint', 'M', '#4a96c8'], mintcity: ['Mint City', 'MC', '#4a96c8'], mercury: ['Mercury', '☿', '#4a96c8'], chrysos: ['Chrysos', 'X', '#4a96c8'], sibyl: ['Sibyl', 'Σ', '#4a96c8'], oikos: ['Oikos', 'O', '#4a96c8'], arbiter: ['Arbiter', 'Ξ', '#4a96c8'], stoa: ['Stoa', 'Σ', '#4a96c8'], aegis: ['Aegis', 'A', '#4a96c8'], lyceum: ['Lyceum', 'Σ', '#4a96c8'], nike: ['Nike', 'Ν', '#4a96c8'], kronos: ['Kronos', 'K', '#4a96c8'], moirai: ['Moirai', 'M', '#4a96c8'], epilogue: ['Epilogue', 'Ω', '#4a96c8'], argo: ['Argo', 'Α', '#4b7a99'], kratos: ['Kratos', 'K', '#4a96c8'], pythia: ['Pythia', 'Ψ', '#60ade0'], gallery: ['Agora Gallery', 'Γ', '#4a96c8'],
     datacity: ['Data City', 'Δ', '#5f8ea6'], mind: ['Mind', 'Ω', '#d9b8a8'], tree: ['Daphne', 'Ψ', '#6b9068'],
-    oracle: ['Oracle', 'Θ', '#7fb0a3'], odeon: ['Odeon', 'Ξ', '#d77a7a'], fates: ['Fates', 'Φ', '#ffcf5a'],
-    hermes: ['Hermes', 'Η', '#f7c948'], prometheus: ['Prometheus', 'Π', '#ff7a1a'], tyche: ['Tyche', 'Τ', '#cf8f7a'],
-    pantheon: ['Pantheon', 'Σ', '#f2d68a'], arena: ['Arena', 'Α', '#ffb547'],
+    oracle: ['Oracle', 'Θ', '#7fb0a3'], odeon: ['Odeon', 'Ξ', '#d77a7a'], fates: ['Fates', 'Φ', '#5abdff'],
+    hermes: ['Hermes', 'Η', '#48b1f7'], prometheus: ['Prometheus', 'Π', '#ff7a1a'], tyche: ['Tyche', 'Τ', '#cf8f7a'],
+    pantheon: ['Pantheon', 'Σ', '#8ac8f2'], arena: ['Arena', 'Α', '#47b5ff'],
     ares: ['Ares', 'Λ', '#c8402e'], plutus: ['Plutus', 'Ρ', '#a9b84f'], athena: ['Athena', '🦉', '#7f8a52'],
-    cities: ['Data City', '◈', '#b88a50'], settings: ['Settings', '⚙', '#a39883'], inbox: ['Inbox', '✉', '#9aa3a8'], ledger: ['Ledger', 'L', '#c2b280'], planner: ['Planner', 'Π', '#7fa7c2'], delphi: ['Delphi', 'Φ', '#e0b060'], pnyx: ['Pnyx', 'Π', '#c8a24a'], hestia: ['Hestia', 'Η', '#c8a24a'], demeter: ['Demeter', 'Δ', '#9aa564'], apollo: ['Apollo', 'Α', '#e0b060'], hera: ['Hera', 'Ω', '#c96a4a'], dionysus: ['Dionysus', 'Σ', '#b77a8a'], clio: ['Clio', 'Κ', '#d8c9a8'], journal: ['Mnemosyne', 'Μ', '#e08a6b'], kalshicity: ['Kalshi City', 'K', '#b5a642'], forum: ['Forum', 'Γ', '#8f9f3c'], labyrinth: ['Labyrinth', 'Ξ', '#a8765a'], argus: ['Argus', 'Α', '#3f8a8a'], nemesis: ['Nemesis', 'Ν', '#b55c66'], chronos: ['Chronos', 'Χ', '#d4a574'], hephaestus: ['Hephaestus', '⚒', '#c7773f'],
-    bridge: ['Bridge', 'Β', '#8c7a5a'], observatory: ['Observatory', '◉', '#a9bfd0'], atlas: ['Atlas', '◈', '#efc979'],
+    cities: ['Data City', '◈', '#b88a50'], settings: ['Settings', '⚙', '#a39883'], inbox: ['Inbox', '✉', '#9aa3a8'], ledger: ['Ledger', 'L', '#80a8c2'], planner: ['Planner', 'Π', '#7fa7c2'], delphi: ['Delphi', 'Φ', '#60ade0'], pnyx: ['Pnyx', 'Π', '#4a96c8'], hestia: ['Hestia', 'Η', '#4a96c8'], demeter: ['Demeter', 'Δ', '#9aa564'], apollo: ['Apollo', 'Α', '#60ade0'], hera: ['Hera', 'Ω', '#c96a4a'], dionysus: ['Dionysus', 'Σ', '#b77a8a'], clio: ['Clio', 'Κ', '#a8c5d8'], journal: ['Mnemosyne', 'Μ', '#e08a6b'], kalshicity: ['Kalshi City', 'K', '#4287b5'], forum: ['Forum', 'Γ', '#8f9f3c'], labyrinth: ['Labyrinth', 'Ξ', '#a8765a'], argus: ['Argus', 'Α', '#3f8a8a'], nemesis: ['Nemesis', 'Ν', '#b55c66'], chronos: ['Chronos', 'Χ', '#d4a574'], hephaestus: ['Hephaestus', '⚒', '#c7773f'],
+    bridge: ['Bridge', 'Β', '#8c7a5a'], observatory: ['Observatory', '◉', '#a9bfd0'], atlas: ['Atlas', '◈', '#79c0ef'],
   };
   // each app's own CSS tokens -> the theme token they take under any theme but the default (bg = the app's own page colour
   // blended toward the theme's by its 'mix', so every app keeps a trace of its own sky)
@@ -79,7 +79,7 @@
     prometheus: { '--bg': 'bg', '--bg2': 'bg', '--panel': 'glass', '--line': 'line', '--text': 'text', '--dim': 'dim' },
     tyche: { '--bg': 'bg', '--glass': 'glass', '--line': 'line', '--text': 'text', '--dim': 'dim' },
   };
-  var id = (me && me.getAttribute('data-app')) || '', info = APPS[id] || [id || 'OLYMPUS', 'Ο', '#c8a24a'];
+  var id = (me && me.getAttribute('data-app')) || '', info = APPS[id] || [id || 'OLYMPUS', 'Ο', '#4a96c8'];
   var TH = window.OLYMPUS_THEMES || null, own = info[2];
   var get = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
   var set = function (k, v) { try { localStorage.setItem(k, v); } catch (e) { /* private mode: this visit only */ } };
@@ -117,7 +117,7 @@
   function accent(t) {
     info[2] = TH && t ? TH.harmonise(own, t.accent, t.harmony) : own;
     // AGORA (the default): an app's identity colour is warmed toward gold so no kit-level accent is neon (the app's own CSS keeps its colour)
-    if (TH && TH.mix && (!t || t.id === TH.DEFAULT)) info[2] = TH.mix(info[2], '#c8a24a', .42);
+    if (TH && TH.mix && (!t || t.id === TH.DEFAULT)) info[2] = TH.mix(info[2], '#4a96c8', .42);
     root.style.setProperty('--oly-accent', info[2]);
     root.style.setProperty('--oly-accent-rgb', hexRgb(info[2]));
   }
@@ -486,7 +486,7 @@
   })();
   function newChrome() {
     if (framed || window.OlyChrome || d.querySelector('script[src*="renaissance/chrome.js"]') || !me || !me.src) return;
-    var s = el('script'); s.src = new URL('../renaissance/chrome.js?v=2', me.src).href; s.async = true; (d.head || root).appendChild(s);
+    var s = el('script'); s.src = new URL('../renaissance/chrome.js?v=3', me.src).href; s.async = true; (d.head || root).appendChild(s);
   }
   function seal() {
     var s = el('span', 'oly-seal'); s.setAttribute('aria-hidden', 'true'); s.textContent = info[1]; return s;
@@ -670,7 +670,7 @@
     } catch (e) { /* no worker on this browser */ }
     try {
       if (base && !framed && !current && id !== 'jarvis' && !d.querySelector('script[src*="jarvis/ask.js"]') && d.body) {
-        var s = d.createElement('script'); s.src = base + 'jarvis/ask.js?v=16'; s.defer = true; if (id) s.setAttribute('data-app', id);
+        var s = d.createElement('script'); s.src = base + 'jarvis/ask.js?v=17'; s.defer = true; if (id) s.setAttribute('data-app', id);
         d.body.appendChild(s); d.body.classList.add('oly-has-ask');   // agora.css: the last lines scroll clear of the fixed button
       }
     } catch (e) { /* the page works without the button */ }

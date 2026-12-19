@@ -11,7 +11,7 @@ function core() {
   if (window.PerfUI) return Promise.resolve();
   if (!loading) loading = new Promise((ok, bad) => {
     const s = document.createElement('script');
-    s.src = new URL('./perfcore.js?v=1', import.meta.url).href;
+    s.src = new URL('./perfcore.js?v=2', import.meta.url).href;
     s.onload = () => ok(); s.onerror = () => { loading = null; bad(new Error('perfcore.js did not load')); };
     document.head.appendChild(s);
   });

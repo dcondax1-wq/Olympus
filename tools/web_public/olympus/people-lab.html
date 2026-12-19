@@ -8,7 +8,7 @@
 <!-- PEOPLE LAB (v3: the rigged cast, people-rig.js; v2 when the cast cannot load): look at every person of the roster. A turntable of one person (drag to turn) with every pose, expression and mouth shape; a lineup of everyone
      (one crowd in 2 draw calls + close-up figures at work), with the measured draw calls and triangles; the 2D portraits. A checking page for the people kit
      (olympus/people.js, people3d.js); not an app. ?person=<id> ?pose=<pose> ?expr=<expression> ?mouth=<viseme> ?still=1 (one frame, no animation) ?lite=1 -->
-<link rel="stylesheet" href="agora.css?v=a13">
+<link rel="stylesheet" href="agora.css?v=a14">
 <style>
   html { background: #14110e; } body { margin: 0; padding: 14px 14px 60px; font: 500 14px/1.4 -apple-system, system-ui, sans-serif; color: #e0ebf3; }
   h1 { font: 600 24px Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif; margin: 0 0 4px; } h2 { font: 600 17px Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif; margin: 18px 0 8px; }
@@ -27,7 +27,7 @@
   .moods { display: flex; gap: 3px; }
   .meter { font: 500 12px 'SF Pro Rounded', -apple-system, sans-serif; font-variant-numeric: tabular-nums; color: #9a8f7d; margin-top: 4px; }
 </style>
-<script src="gate-nav.js?v=g27" defer></script><!-- ORGANIZE 2026-11-21: back + Home + arena breadcrumb on every page -->
+<script src="gate-nav.js?v=g28" defer></script><!-- ORGANIZE 2026-11-21: back + Home + arena breadcrumb on every page -->
 </head>
 <body>
 <h1>People lab</h1>
@@ -48,9 +48,9 @@
 <p class="meter" id="credit">Bodies and animations: KayKit Character Pack Adventurers 1.0 by Kay Lousberg (kaylousberg.com), CC0. Faces, colours, Greek outfits, accessories and the extra moves (wave, talk, nod, shrug, think and the work loops) are our own. Licences: docs/ASSETS_LICENSES.md.</p>
 <script src="quiet-net.js?v=q9"></script>
 <script type="module">
-import P from './people.js?v=p4';
+import P from './people.js?v=p5';
 import * as THREE from '../jarvis/three.module.min.js';
-import { spec, figure, figureInstanced, play, animate, lookAt, setMouth, setExpression, setTalking, POSE_NAMES, WORK_POSES, VISEMES, EXPRESSIONS, loadRig, rigStatus } from './people3d.js?v=p2';
+import { spec, figure, figureInstanced, play, animate, lookAt, setMouth, setExpression, setTalking, POSE_NAMES, WORK_POSES, VISEMES, EXPRESSIONS, loadRig, rigStatus } from './people3d.js?v=p3';
 const q = new URLSearchParams(location.search), still = q.get('still') === '1', lite = q.get('lite') === '1';
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 await P.ready(); try { await P.warm(); } catch (_) { /* sample */ }

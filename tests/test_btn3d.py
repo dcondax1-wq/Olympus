@@ -46,8 +46,8 @@ def static():
         return cyan or brown
     check("a. no cyan, brown or olive anywhere in the layer", not [c for c in cols if bad(c)], [c for c in cols if bad(c)])
     check("a. a11y.js loads btn3d.js after load, on idle, once, with the page opt-out and not on the public client pages",
-          "btn3d.js?v=b2" in a11y and "requestIdleCallback" in a11y and "data-btn3d" in a11y and "agency" in a11y and "fx3d();" in a11y)
-    check("a. gate-nav.js loads it on the pages without a11y.js (and only there)", "btn3d.js?v=b2" in nav and 'script[src*="a11y.js"]' in nav)
+          "btn3d.js?v=b3" in a11y and "requestIdleCallback" in a11y and "data-btn3d" in a11y and "agency" in a11y and "fx3d();" in a11y)
+    check("a. gate-nav.js loads it on the pages without a11y.js (and only there)", "btn3d.js?v=b3" in nav and 'script[src*="a11y.js"]' in nav)
     check("a. opt-outs: data-fx=\"off\", data-oly-fx-off, data-b3d-off, html data-btn3d / data-oly-fx-ui off; effects of other layers skipped",
           all(k in js for k in ('[data-fx="off"]', "[data-oly-fx-off]", "[data-b3d-off]", "data-btn3d", "data-oly-fx-ui", "[data-dfx]")))
     check("a. tiers follow the kit (OLYMPUS.fx / onFx / saver, 'jfx'), reduced motion = still, the step-down floor is low",

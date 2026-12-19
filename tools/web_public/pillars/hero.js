@@ -45,7 +45,7 @@ const fillOf = (m) => (m.id === 'of' ? Math.max(.06, (m.tick && m.tick.frac) || 
 
 async function stage3d(stage, model) {
   try {
-    const Sc = await import('./pillars-scene.js?v=c2');
+    const Sc = await import('./pillars-scene.js?v=c3');
     const c = el('canvas'); c.setAttribute('aria-hidden', 'true'); stage.replaceChildren(c);
     const band = !!stage.closest('.band');                                   // the Home header: a jewel-sized temple over the page (clear backdrop)
     const api = await Sc.create(c, model.map((m) => ({ id: m.id, name: m.name, color: m.color, fill: fillOf(m), dim: m.state === 'off' })),
@@ -74,7 +74,7 @@ export async function mount(box, opts) {
   box.dataset.live = '1';
   // its look: a page that does not link hero.css (NQ: its HTML is at its first-paint budget) gets it here, and a hidden frame shows once styled
   if (![...document.styleSheets].some((x) => /pillars\/hero\.css/.test(x.href || '')) && !document.getElementById('pheroCss')) {
-    await new Promise((ok) => { const l = document.createElement('link'); l.id = 'pheroCss'; l.rel = 'stylesheet'; l.href = new URL('./hero.css?v=c3', BASE).href; l.onload = l.onerror = ok; document.head.append(l); setTimeout(ok, 3000); });
+    await new Promise((ok) => { const l = document.createElement('link'); l.id = 'pheroCss'; l.rel = 'stylesheet'; l.href = new URL('./hero.css?v=c4', BASE).href; l.onload = l.onerror = ok; document.head.append(l); setTimeout(ok, 3000); });
   }
   if (box.dataset.auto === 'nq') box.hidden = false;
   // Zenith (the site root) keeps its shell across routes: the hero belongs on Today only
@@ -113,5 +113,5 @@ export async function mount(box, opts) {
 for (const box of document.querySelectorAll('.phero[data-auto]')) {
   const nq = box.dataset.auto === 'nq';
   mount(box, { ...(nq ? { getState: () => (window.NQ && window.NQ.S) || {} } : {}), toast: box.dataset.toast !== '0' });   // the toast: Home + Zenith only
-  if (nq) import('./livefx.js?v=h2').then((m) => m.watch()).catch(() => {});   // the NQ page's number glow rides with the hero (one loader in its HTML)
+  if (nq) import('./livefx.js?v=h3').then((m) => m.watch()).catch(() => {});   // the NQ page's number glow rides with the hero (one loader in its HTML)
 }

@@ -11,7 +11,7 @@
 // If WebGL, the render core or the tier (LITE / off) says no, ok is false and the page keeps its portrait grid.
 import * as THREE from '../jarvis/three.module.min.js';
 import { createRenderer } from '../olympus/render.js';
-import { figureInstanced, figure, play, lookAt, setTalking, setMouth, setExpression, animate, POSE_NAMES } from '../olympus/people3d.js?v=p2';
+import { figureInstanced, figure, play, lookAt, setTalking, setMouth, setExpression, animate, POSE_NAMES } from '../olympus/people3d.js?v=p3';
 import { seats, couchAt, turn, yawFor, front } from './symposiumcore.js';
 import { buildRoom } from './hall-room.js';
 

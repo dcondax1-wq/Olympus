@@ -8,7 +8,7 @@ import * as T from '../olympus/truth.js';
 import * as D from './nqdesk.js?v=19e6m';
 import * as GM from './goals_model.js?v=1e6m';             // night-nq-main: ONE goals model (QA #4)
 import { unpack as unpackBars } from './nqbars.js?v=b4';     // nqdash3: the accounts strip, the bots' thinking, the quality checks
-import * as G from './nqgoals.js?v=17';
+import * as G from './nqgoals.js?v=18';
 import * as K7 from './clock7.js?v=4';                          // day-nqops: the MFFU 7-day clock card + window.NQ_K7 for Jarvis                       // v4: the goals strip, the numbers card, the bursts
 
 const O = window.OLYMPUS || null;
@@ -219,7 +219,7 @@ function loadTour() {
   let seen = false; try { seen = !!localStorage.getItem('nq.tour'); } catch (_) { seen = false; }
   const force = /[?&]tour=1\b/.test(location.search);
   if ((seen || navigator.webdriver) && !force) return;   // an automated browser (the test suites) is not the owner: ?tour=1 only
-  (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(() => { const t = document.createElement('script'); t.type = 'module'; t.src = new URL('./tour.js?v=4', import.meta.url).href; document.head.appendChild(t); }, { timeout: 4000 });
+  (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(() => { const t = document.createElement('script'); t.type = 'module'; t.src = new URL('./tour.js?v=5', import.meta.url).href; document.head.appendChild(t); }, { timeout: 4000 });
 }
 function toolsInit() {
   const b = $('hxBrief'), s = $('hxSun');
@@ -511,7 +511,7 @@ function fxKit() {
   fxP = new Promise((res) => {
     if (window.OLYMPUS_NQFX) { res(window.OLYMPUS_NQFX); return; }
     later(() => {
-      const t = document.createElement('script'); t.src = '../olympus/nqfx.js?v=n8'; t.async = true;
+      const t = document.createElement('script'); t.src = '../olympus/nqfx.js?v=n9'; t.async = true;
       t.onload = () => { const F = window.OLYMPUS_NQFX; if (!F || !F.ready) { res(null); return; } F.ready().then(() => res(F), () => res(null)); };
       t.onerror = () => res(null);
       document.head.appendChild(t);

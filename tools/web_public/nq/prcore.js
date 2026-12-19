@@ -116,7 +116,7 @@
   }
   function start() {
     if (!document.getElementById('prCard') && !document.getElementById('opBanner')) return;
-    const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'prop.css?v=2'; document.head.appendChild(css);   // not render-blocking
+    const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'prop.css?v=3'; document.head.appendChild(css);   // not render-blocking
     const NQF = window.NQ_FEED;
     try { if (NQF && NQF.cached) draw(NQF.cached()); } catch (_) { /* none */ }
     try { if (NQF && NQF.on) NQF.on((l) => { if (l) draw(l); }); } catch (_) { /* none */ }

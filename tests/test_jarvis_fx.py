@@ -38,7 +38,7 @@ def read(*p):
 def part_a():
     page = read(JV, "index.html")
     check("a. the kit (olympus/dashfx) and jfx.css after the first paint (media=print, swapped on load), the scripts async (never defer: a slow line must not hold the start)",
-          '<link rel="stylesheet" id="jfx" href="jfx.css?v=5" media="print" onload="this.media=\'all\'">' in page and '<script src="jfx.js?v=2" async></script>' in page
+          '<link rel="stylesheet" id="jfx" href="jfx.css?v=6" media="print" onload="this.media=\'all\'">' in page and '<script src="jfx.js?v=2" async></script>' in page
           and re.search(r'href="\.\./olympus/dashfx\.css\?v=d\d+" media="print"', page) and re.search(r'<script src="\.\./olympus/dashfx\.js\?v=d\d+" async></script>', page))   # any kit version (d1 went stale at d3)
     css, js = read(JV, "jfx.css"), read(JV, "jfx.js")
     check("a. graphite in jfx.css (violet retired 2026-12-15): bright gold, grey ring, grey outlines, mint; no cyan / navy left over",

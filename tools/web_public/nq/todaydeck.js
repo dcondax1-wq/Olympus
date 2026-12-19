@@ -214,7 +214,7 @@
   function kit() {
     box.classList.add('fx');
     if (window.OLYMPUS_DASHFX) { window.OLYMPUS_DASHFX.wire(box); return; }
-    var s = document.createElement('script'); s.src = '../olympus/dashfx.js?v=d3'; s.defer = true; document.body.appendChild(s);
+    var s = document.createElement('script'); s.src = '../olympus/dashfx.js?v=d4'; s.defer = true; document.body.appendChild(s);
   }
   // after the page's own late work (its idle-time cards): the kit never competes with the first screen's data or the cards below it
   function soon() { setTimeout(function () { if (window.requestIdleCallback) requestIdleCallback(kit, { timeout: 2500 }); else kit(); }, 1200); }

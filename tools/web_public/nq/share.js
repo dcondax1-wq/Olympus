@@ -6,7 +6,7 @@ import * as K7 from './clock7.js?v=4';
 import * as A from './acctcore.js?v=11';
 import * as B from './nqbars.js?v=b4';
 import * as L from './livecore.js?v=4e7';
-import { cardModel, draw, textOf, SIZES } from './sharecard.js?v=6';
+import { cardModel, draw, textOf, SIZES } from './sharecard.js?v=7';
 
 const $ = (id) => document.getElementById(id);
 const Q = new URLSearchParams(location.search);

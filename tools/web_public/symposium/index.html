@@ -20,18 +20,18 @@
      Request box: the notes you left, with "Copy for Claude". Make my character: your own figure. symposiumcore.js = the pure parts (node-tested); symposium.js = the page;
      hall.js = the optional 3D hall (LITE and no WebGL keep the portrait grid). Read only: nothing is sent anywhere. Text only through textContent / createElementNS. -->
 <script>(function () { var d = document.documentElement; try { if (window.top !== window) d.classList.add('framed'); } catch (e) { d.classList.add('framed'); } })();</script>
-<link rel="stylesheet" href="../olympus/olympus.css?v=o8">
-<link rel="stylesheet" href="../olympus/agora.css?v=a13">
+<link rel="stylesheet" href="../olympus/olympus.css?v=o9">
+<link rel="stylesheet" href="../olympus/agora.css?v=a14">
 <script src="../olympus/quiet-net.js?v=q9"></script>
-<script src="../olympus/themes.js?v=o13"></script>
-<script src="../olympus/olympus.js?v=o39" data-app="symposium"></script>
-<script src="../olympus/intro-app.js?v=i16" defer></script>
+<script src="../olympus/themes.js?v=o14"></script>
+<script src="../olympus/olympus.js?v=o40" data-app="symposium"></script>
+<script src="../olympus/intro-app.js?v=i17" defer></script>
 <script src="../olympus/a11y.js" defer></script>
-<script src="../olympus/agora-ui.js?v=25" defer></script>
-<script src="../olympus/gate-nav.js?v=g27" defer></script><!-- the way back to the Gate + Go to (olympus/gate-nav.js) -->
+<script src="../olympus/agora-ui.js?v=26" defer></script>
+<script src="../olympus/gate-nav.js?v=g28" defer></script><!-- the way back to the Gate + Go to (olympus/gate-nav.js) -->
 <script src="../olympus/sfx.js?v=s4" defer></script>
 <script>(function () { var r = document.documentElement.style; r.setProperty('--oly-accent', '#5aa6d9'); r.setProperty('--oly-accent-rgb', '217, 178, 90'); })();</script>
-<link rel="stylesheet" href="../olympus/people.css?v=p4" data-pp-css="1">
+<link rel="stylesheet" href="../olympus/people.css?v=p5" data-pp-css="1">
 <link rel="stylesheet" href="symposium.css?v=a5">
 </head>
 <body>
@@ -134,6 +134,6 @@
 </main>
 <!-- QA round 6: the 3D loads after the first paint, and not at all on LITE (olympus/lazy3d.js) -->
 <script src="../olympus/lazy3d.js?v=l2" data-src="hallload.js?v=a2" data-skip="lite" data-event="sym-hall" defer></script>
-<script type="module" src="symposium.js?v=a4"></script>
+<script type="module" src="symposium.js?v=a5"></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 /* OLYMPUS gate-nav (2026-11-12; v2 2026-11-14, docs/OLYMPUS_IA_V2.md): breadcrumbs back home and a "Go to..." sheet, on any app. One line in the app's <head>,
  * after agora-ui.js (agora-ui.js also adds it by itself to every AGORA-shell app):
- *     <script src="../olympus/gate-nav.js?v=g27" defer></script>
+ *     <script src="../olympus/gate-nav.js?v=g28" defer></script>
  * - Breadcrumbs: Home > Hub > app. The app's existing back link ("< Olympus" from the AGORA shell, or an own "Olympus" link) becomes "< Home" and opens the
  *   home (gate/); then the app's hub (a link to hub/?h=<hub>&t=<its tab>) and the app's plain name. A page with no back link gets a slim row (crumbs on the
  *   left, Go to on the right) above its header: in the page flow, never floating over its content. On a hub page (hub/?h=...): Home > Hub.
@@ -106,7 +106,7 @@
     && !d.documentElement.hasAttribute('data-oc-off');   // the NQ lab frame (v5) keeps its own
   function newChrome() {
     if (w.OlyChrome || d.querySelector('script[src*="renaissance/chrome.js"]')) return;
-    var s = d.createElement('script'); s.src = root + 'renaissance/chrome.js?v=2'; s.async = true; (d.head || d.documentElement).appendChild(s);
+    var s = d.createElement('script'); s.src = root + 'renaissance/chrome.js?v=3'; s.async = true; (d.head || d.documentElement).appendChild(s);
   }
   if (appId !== 'hub' && appId !== 'arena-page') remember(appId);
   w.OLYMPUS_GATE_NAV = { v: 1, gate: GATE, app: appId, open: function () { openSheet(null); }, close: closeSheet, placed: function () { return S.placed; }, person: PERSON, oldTo: oldTo, newChrome: NEWCHROME };
@@ -323,7 +323,7 @@
     if (w.OLYMPUS_GATE && w.OLYMPUS_GATE.hubs) { S.cat = w.OLYMPUS_GATE; if (then) then(); return; }
     if (S.catTried) { if (then) then(); return; }
     S.catTried = true;
-    var s = el('script'); s.src = root + 'olympus/gate-catalog.js?v=nv22'; s.async = true;
+    var s = el('script'); s.src = root + 'olympus/gate-catalog.js?v=nv23'; s.async = true;
     s.onload = function () { S.cat = w.OLYMPUS_GATE || null; if (then) then(); else refresh(); };
     s.onerror = function () {
       var s2 = el('script'); s2.src = root + 'olympus/apps-list.js'; s2.async = true;
@@ -480,7 +480,7 @@
       if (!me || !me.src || d.querySelector('script[src*="a11y.js"]') || d.documentElement.getAttribute('data-btn3d') === 'off') return;
       var add = function () {
         if (w.OLYMPUS_BTN3D || d.querySelector('script[src*="btn3d.js"]')) return;
-        var s = el('script', ''); s.src = new w.URL('btn3d.js?v=b2', me.src).href; s.async = true; (d.head || d.documentElement).appendChild(s);
+        var s = el('script', ''); s.src = new w.URL('btn3d.js?v=b3', me.src).href; s.async = true; (d.head || d.documentElement).appendChild(s);
       };
       var later = function () { if (w.requestIdleCallback) w.requestIdleCallback(add, { timeout: 1500 }); else setTimeout(add, 200); };
       if (d.readyState === 'complete') later(); else w.addEventListener('load', later, { once: true });

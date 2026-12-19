@@ -2,7 +2,7 @@
  * REAL DATA: one ray per hour of the newest 24 h of NQ 1-minute bars (nq/dataroom.json nq1): ray length = that hour's range in points,
  * ray width = its volume. Fibers = every 1-minute bar of those 24 h converging on the burst: teal = the minute closed up, red = down,
  * brightness = its volume. Labels = the biggest hour and the newest hour. */
-import { panelWall } from './panels.js?v=1';
+import { panelWall } from './panels.js?v=2';
 
 export default {
   id: 'pulse', kicker: 'NQ / The last 24 hours', title: 'Pulse', accent: 'cyan',

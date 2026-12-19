@@ -1681,7 +1681,7 @@ def part_intro_files():
     # intro script keeps the overlay, its deadlines and the skip, and waits for the entry at most 1.2 s); the shell's size stays put
     ef = os.path.join(JV, "entry.js")
     ejs = open(ef, encoding="utf-8").read() if os.path.exists(ef) else ""
-    tag = '<script src="entry.js?v=e2" defer id="olyEntryJs"></script>'
+    tag = '<script src="entry.js?v=e3" defer id="olyEntryJs"></script>'
     check("o. the entry (v3): jarvis/entry.js, deferred right after the overlay (before the intro script and Jarvis's module), under 56 KB, no fetch / "
           "import / font file (OLYMPUS is its own outlines, Cinzel OFL), Safari 16 safe, canvases at most 2x, nothing drawn per frame (no "
           "requestAnimationFrame, no WebGL): Web Animations only; the intro script waits for it at most 1.2 s",

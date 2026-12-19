@@ -268,7 +268,7 @@
 /* ---------- light mode: the same calm, dark ink on paper-white glass ---------- */
 :root[data-theme="light"] .pl-now, :root[data-theme="light"] .pl-quick a { background: linear-gradient(180deg, #efeeeb, #fcfaf6); border-color: rgba(47,40,33,.1); box-shadow: 0 10px 26px -22px rgba(47,40,33,.4); }
 :root[data-theme="light"] .pl-pal-in { background: #efeeeb; border-color: rgba(47,40,33,.12); }
-:root[data-theme="light"] .pl-pal-l li.on { background: rgba(122,177,213,.08); }
+:root[data-theme="light"] .pl-pal-l li.on { background: rgba(175,180,187,.08); }
 :root[data-theme="light"] .pl-fold { border-color: rgba(47,40,33,.18); }
 :root[data-theme="light"] .toast { color: #f8f5ee; }          /* the toast keeps its dark glass: light ink on it */
 :root[data-theme="light"] .pl-quick a i { color: #745d46; }

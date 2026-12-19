@@ -10,7 +10,7 @@ function loadCore() {
   if (LP) return LP;
   LP = new Promise((res, rej) => {
     const s = document.createElement('script');
-    s.src = new URL('./learncore.js?v=1', import.meta.url).href;
+    s.src = new URL('./learncore.js?v=2', import.meta.url).href;
     s.onload = () => res(); s.onerror = () => { LP = null; rej(new Error('learncore.js did not load')); };
     document.head.appendChild(s);
   });

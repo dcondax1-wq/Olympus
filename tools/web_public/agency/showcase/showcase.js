@@ -132,7 +132,7 @@
     var why = why3d(); st.why = why;
     if (why) { st.three = 'still'; return; }
     st.three = 'loading';
-    import('./city.js?v=s1').then(function (m) { m.mount($('#stage'), { demos: demos(), href: demoHref, onState: function (s) { st.three = s; } }); })
+    import('./city.js?v=s2').then(function (m) { m.mount($('#stage'), { demos: demos(), href: demoHref, onState: function (s) { st.three = s; } }); })
       .catch(function (e) { st.three = 'failed'; st.why = String(e && e.message || e); });
   }
   function idle(fn) { if (w.requestIdleCallback) w.requestIdleCallback(fn, { timeout: 2000 }); else setTimeout(fn, 400); }

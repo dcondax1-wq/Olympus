@@ -15,7 +15,7 @@ export async function accountsApi(src) {
   if (W.NQX && W.NQX.accounts && W.NQX.accounts.build) return (XA = W.NQX.accounts);
   let u = src || null;
   try { const sl = document.querySelector('[data-nqx="accounts"][data-src]'); if (!u && sl) u = sl.getAttribute('data-src'); } catch (_) { /* no frame */ }
-  XA = await import(new URL(u || './x-accounts.js?v=50', import.meta.url).href);
+  XA = await import(new URL(u || './x-accounts.js?v=51', import.meta.url).href);
   return XA;
 }
 
@@ -654,7 +654,7 @@ export function mount(host, a, b) {
   const demo = !!ctx.demo || /[?&]demo=1\b/.test(location.search || '');
   const list = name === 'all' ? NAMES : name === 'v8' ? V8 : (NAMES.includes(name) || V8.includes(name)) && (!tile || TILE[name]) ? [name] : [];
   host.classList.add('xf-root');
-  try { if (!document.querySelector('link[href*="x-features.css"]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./x-features.css?v=4', import.meta.url).href; document.head.appendChild(l); } } catch (_) { /* page links it */ }
+  try { if (!document.querySelector('link[href*="x-features.css"]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./x-features.css?v=5', import.meta.url).href; document.head.appendChild(l); } } catch (_) { /* page links it */ }
   const P = {}; for (const n of list) { P[n] = panel(n, (tile ? TILE_TITLE : TITLE)[n][0], (tile ? TILE_TITLE : TITLE)[n][1], demo); if (tile) P[n].c.classList.add('xf-tile'); P[n].body.appendChild(el('p', 'xf-empty', 'Loading…')); host.appendChild(P[n].c); }
   let alive = true, timer = 0;
   const draw = async () => {

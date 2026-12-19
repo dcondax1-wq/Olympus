@@ -605,10 +605,10 @@ function getDoc(d) {
 }
 
 // ===================================================================== the run library (research/runs via data.json → lab)
-const FAM = { baseline: ['Live strategy', '#eef1f8'], risk: ['Risk', '#5bb6f2'], stops: ['Stops', '#ff6b9a'], targets: ['Targets', '#7f8a52'], management: ['Management', '#7fa6bd'],
-  bias: ['Bias', '#ff9b5c'], filters: ['Filters', '#6aa3c9'], timing: ['Timing', '#4b7a99'], other: ['Other', '#a9b1c3'] };
+const FAM = { baseline: ['Live strategy', '#eef1f8'], risk: ['Risk', '#aeb3ba'], stops: ['Stops', '#ff6b9a'], targets: ['Targets', '#7f8a52'], management: ['Management', '#a4aab1'],
+  bias: ['Bias', '#ff9b5c'], filters: ['Filters', '#9fa5ad'], timing: ['Timing', '#4b7a99'], other: ['Other', '#a9b1c3'] };
 const STAT = { baseline: ['Live strategy', 'st-baseline', '#ffffff'], 'adopt-candidate': ['Adopt candidate', 'st-adopt-candidate', '#7f8a52'], promising: ['Promising', 'st-promising', '#7f8a52'],
-  rejected: ['Rejected', 'st-rejected', '#ff5a7a'], info: ['Info', 'st-info', '#8a93a8'], finding: ['Finding', 'st-finding', '#6aa3c9'], archive: ['Archive', 'st-archive', '#8a93a8'] };
+  rejected: ['Rejected', 'st-rejected', '#ff5a7a'], info: ['Info', 'st-info', '#8a93a8'], finding: ['Finding', 'st-finding', '#9fa5ad'], archive: ['Archive', 'st-archive', '#8a93a8'] };
 const famChip = (f) => { const x = FAM[f] || [f || 'Other', '#a9b1c3']; return `<span class="chip fam" style="--c:${x[1]}">${esc(x[0])}</span>`; };
 const stChip = (s) => { const x = STAT[s] || [s || 'Info', 'st-info']; return `<span class="chip ${x[1]}">${esc(x[0])}</span>`; };
 const stColor = (s) => (STAT[s] || STAT.info)[2];
@@ -887,13 +887,13 @@ function reactorFb(el, d) {
   const r = Math.min(W * .4, H * (mini ? .66 : .48)), cx = W / 2, cy = mini ? H * .86 : H * .62, sw = mini ? 12 : 18;
   const pt = (t, rr = r) => { const a = Math.PI * (1 - t); return [cx + rr * Math.cos(a), cy - rr * Math.sin(a)]; };
   const arc = (t0, t1) => { const [x0, y0] = pt(t0), [x1, y1] = pt(t1); return `M${x0.toFixed(1)} ${y0.toFixed(1)}A${r} ${r} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`; };
-  const tb = k(d.balance), [bx, by] = pt(tb), col = d.status === 'failed' ? '#e0795a' : d.status === 'passed' ? '#a3ae6b' : tb < .3 ? '#e0795a' : tb > .75 ? '#a3ae6b' : '#4a96c8';
+  const tb = k(d.balance), [bx, by] = pt(tb), col = d.status === 'failed' ? '#e0795a' : d.status === 'passed' ? '#a3ae6b' : tb < .3 ? '#e0795a' : tb > .75 ? '#a3ae6b' : '#8b939d';
   const tick = (v, label, below) => { const t = k(v), [x0, y0] = pt(t, r - sw * .9), [x1, y1] = pt(t, r + sw * .9), [lx, ly] = pt(t, r + sw * (below ? -2.3 : 2.1));
     return `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="rgba(255,255,255,.55)" stroke-width="1.5"/>${mini ? '' : `<text x="${lx}" y="${ly}" text-anchor="middle" class="ax" fill="var(--ink-2)">${label}</text>`}`; };
   const st = { passed: ['PASSED', 'up'], failed: ['FAILED', 'dn'], stopped: ['DAY STOPPED', 'wn'], active: ['IN PROGRESS', ''] }[d.status] || ['', ''];
   const dayW = Math.min(1, Math.abs(Math.min(0, d.dayPnl)) / d.dayLimit);
   el.innerHTML = `<div class="fbx" style="padding:0"><svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" aria-hidden="true">
-    <defs><linearGradient id="${id}" x1="${cx - r}" x2="${cx + r}" y1="0" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#e0795a"/><stop offset=".5" stop-color="#4a96c8"/><stop offset="1" stop-color="#a3ae6b"/></linearGradient>
+    <defs><linearGradient id="${id}" x1="${cx - r}" x2="${cx + r}" y1="0" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#e0795a"/><stop offset=".5" stop-color="#8b939d"/><stop offset="1" stop-color="#a3ae6b"/></linearGradient>
       <filter id="${id}b" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${mini ? 5 : 8}"/></filter></defs>
     <path d="${arc(0, 1)}" fill="none" stroke="rgba(238,241,248,.08)" stroke-width="${sw}" stroke-linecap="round"/>
     <path d="${arc(0, Math.max(.002, tb))}" fill="none" stroke="url(#${id})" stroke-width="${sw}" stroke-linecap="round" opacity=".95"/>
@@ -920,9 +920,9 @@ function pipeFb(el, d) {
 const wideAt = () => isLIT() && !archived() ? 65 : 45;
 const LOSS_K = {
   'never worked': ['#ff5a7a', 'Went against the entry almost at once: its best point was under +0.3R.'],
-  'gave back': ['#5bb6f2', 'Was +1R or better at some point, then ended below zero (mostly breakeven exits that only paid costs).'],
-  'wide stop': ['#6aa3c9', 'A very wide stop: small size, but price needed a long way to go.'],
-  normal: ['#7fa6bd', 'Made some progress (0.3 to 1R), then hit the stop or the end-of-day exit.'] };
+  'gave back': ['#aeb3ba', 'Was +1R or better at some point, then ended below zero (mostly breakeven exits that only paid costs).'],
+  'wide stop': ['#9fa5ad', 'A very wide stop: small size, but price needed a long way to go.'],
+  normal: ['#a4aab1', 'Made some progress (0.3 to 1R), then hit the stop or the end-of-day exit.'] };
 const lossKind = (t) => (t.mfe ?? 0) < 0.3 ? 'never worked' : (t.mfe ?? 0) >= 1 ? 'gave back' : (t.risk_pts ?? 0) >= wideAt() ? 'wide stop' : 'normal';
 
 // ===================================================================== TODAY
@@ -1513,7 +1513,7 @@ VIEWS.replays = (el) => {
   if (use3d) {
     const marks = [];
     if (iSweep >= 0 && t.sweep_ext != null) marks.push({ p: t.sweep_ext, color: '#ff9b5c', label: 'sweep ' + num(t.sweep_ext), i: Math.max(0, iSweep - 6), from: iSweep });
-    if (t.entry != null) marks.push({ p: t.entry, color: '#7fa6bd', label: 'entry ' + num(t.entry), i: iEntry, from: iEntry },
+    if (t.entry != null) marks.push({ p: t.entry, color: '#a4aab1', label: 'entry ' + num(t.entry), i: iEntry, from: iEntry },
       { p: t.stop, color: '#ff5a7a', label: 'stop ' + num(t.stop), i: iEntry, from: iEntry }, { p: t.target, color: '#7f8a52', label: 'target ' + num(t.target), i: iEntry, from: iEntry });
     // LIT: the CISD level, the risk / reward boxes and the 02:00-15:30 entry window (litkit.js replay3d)
     const X = litR && LK ? LK.replay3d(t, { iSweep, iEntry, iExit }) : null;
@@ -1584,7 +1584,7 @@ const MET = [
   ['slow_pass', 'Passes slower than 3 weeks', pct, 'lo', DF.pp], ['pass_med', 'Median sessions to pass', (v) => ok(v) ? num(v, 0) : '—', 'lo', DF.n0],
   ['b2b', 'Back-to-back (passed / failed)', (v) => v ? esc(String(v)).replace('/', ' / ') : '—', 'b2b', DF.n0]];
 const SPANS = [['2026', '2026'], ['2021-25', '2021-25'], ['all', 'All years']];
-const C_RUN = '#7f8a52', C_BASE = '#7fa6bd', CMP_C = ['#7f8a52', '#7fa6bd', '#5bb6f2'];
+const C_RUN = '#7f8a52', C_BASE = '#a4aab1', CMP_C = ['#7f8a52', '#a4aab1', '#aeb3ba'];
 const b2bPass = (v) => v ? +String(v).split('/')[0] : null;
 function metCell(r, b, s, m) {
   const [k, , f, better, dfm] = m, v = sp(r, s)[k], bv = b ? sp(b, s)[k] : null;
@@ -1635,7 +1635,7 @@ function constFb(el, cd, onPick) {
   const [x0, x1] = rng2(runs.map(r => r.pf21), b?.pf21), [y0, y1] = rng2(runs.map(r => r.pf26), b?.pf26);
   scatter(el, runs.map(r => { const off = r.pf21 < x0 || r.pf21 > x1 || r.pf26 < y0 || r.pf26 > y1;
     return { x: r.pf21, y: r.pf26, r: Math.max(5, Math.min(13, 3 + (r.tpw21 || 0) * 2)), color: stColor(r.status), alpha: r.id === cd.baseline ? 1 : .85, top: r.id === cd.baseline || r.id === cd.prev,
-      ring: r.id === cd.baseline ? '#ffffff' : off ? '#5bb6f2' : null, label: r.id === cd.baseline ? 'live' : r.id === cd.prev ? 'previous lock' : '', ref: r,
+      ring: r.id === cd.baseline ? '#ffffff' : off ? '#aeb3ba' : null, label: r.id === cd.baseline ? 'live' : r.id === cd.prev ? 'previous lock' : '', ref: r,
       tip: `<b>${esc(r.title)}</b><span>PF 2026 ${fPF(r.pf26)} · 2021-25 ${fPF(r.pf21)}${off ? ' (off the chart, shown at the edge)' : ''}</span><span>net ${kusd(r.net26)} / ${kusd(r.net21)} · ${kusd(r.pm21)} a month (2021-25) · ${num(r.tpw21, 1)}/wk</span><span>${esc(STAT[r.status]?.[0] || r.status)} · tap to open</span>` }; }),
   { h: el.clientHeight, xmin: x0, xmax: x1, ymin: y0, ymax: y1, refX: b?.pf21, refY: b?.pf26, xlab: 'profit factor 2021-25 →', ylab: 'profit factor 2026 →', xfmt: (v) => v.toFixed(2), yfmt: (v) => v.toFixed(1), onPick,
     bands: b ? [{ x0: b.pf21, y0: b.pf26, color: '#7f8a52', label: 'better in both' }] : [], empty: 'No runs with numbers yet.' });
@@ -2022,7 +2022,7 @@ function lossFb(el, L, onPick) {
   scatter(el, L.map(t => ({ x: Math.min(xmax, Math.max(0, t.mfe ?? 0)), y: t.risk_pts, r: Math.max(2.5, Math.min(9, 2 + Math.sqrt(Math.abs(t.pnl)) / 3.2)), color: LOSS_K[t.kind][0], alpha: .7, ref: t,
     tip: `<b>${esc(t.day)} · ${t.dir === 1 ? 'LONG' : 'SHORT'}</b><span>${fR(t.r)} · ${susd(t.pnl)}</span><span>best point ${fR(t.mfe)} · stop ${num(t.risk_pts, 1)} pts</span><span>${esc(t.kind)} · tap for the trade</span>` })),
   { h: el.clientHeight, xmin: 0, xmax, ymin: 6, ymax: Math.max(64, ...L.map(t => (t.risk_pts || 0) + 4)), xlab: 'best point before it lost (R) →', ylab: 'stop size (pts) →', xfmt: (v) => v.toFixed(1) + 'R', yfmt: (v) => Math.round(v), onPick,
-    bands: [{ x0: 0, x1: 0.3, color: '#ff5a7a', label: 'never worked' }, { x0: 1, x1: xmax, color: '#5bb6f2', label: 'gave back' }, { x0: 0.3, x1: 1, y0: wideAt(), color: '#6aa3c9', label: 'wide stop', at: 'bottom' }], empty: 'No losing trades.' });
+    bands: [{ x0: 0, x1: 0.3, color: '#ff5a7a', label: 'never worked' }, { x0: 1, x1: xmax, color: '#aeb3ba', label: 'gave back' }, { x0: 0.3, x1: 1, y0: wideAt(), color: '#9fa5ad', label: 'wide stop', at: 'bottom' }], empty: 'No losing trades.' });
 }
 VIEWS.losses = (el) => {
   const b = baseMeta();
@@ -2173,7 +2173,7 @@ function getLab(name) {
 // ===================================================================== LAB: simulated evals (research/lab/montecarlo.json)
 const MC = { start: 50000, target: 53000, maxLoss: 2000 };
 const mcRes = (p) => p.result || ((v) => v >= MC.target ? 'PASS' : v <= MC.start - MC.maxLoss ? 'FAIL' : 'OPEN')(p.days[p.days.length - 1] ?? MC.start);
-const MC_COL = { PASS: '#7f8a52', FAIL: '#c96a4a', OPEN: '#6aa3c9' };
+const MC_COL = { PASS: '#7f8a52', FAIL: '#c96a4a', OPEN: '#9fa5ad' };
 VIEWS.evals = (el) => evalsView(el, 'montecarlo', false);
 VIEWS.oldevals = (el) => evalsView(el, 'montecarlo_engine', true);
 function evalsView(el, file, arch) {
@@ -2252,7 +2252,7 @@ function mcFb(el, all) {
     ${ticks(lo, hi, 4).map(v => `<line class="gl" x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}"/><text class="ax" x="${L - 6}" y="${Y(v) + 4}" text-anchor="end">${kfmt(v)}</text>`).join('')}
     <rect x="${L}" y="${T}" width="${W - L - R}" height="${Math.max(0, Y(MC.target) - T)}" fill="#7f8a52" opacity=".06"/><rect x="${L}" y="${Y(floor)}" width="${W - L - R}" height="${Math.max(0, H - B - Y(floor))}" fill="#c96a4a" opacity=".07"/>
     <line x1="${L}" x2="${W - R}" y1="${Y(MC.target)}" y2="${Y(MC.target)}" stroke="#7f8a52" stroke-dasharray="5 4"/><line x1="${L}" x2="${W - R}" y1="${Y(floor)}" y2="${Y(floor)}" stroke="#c96a4a" stroke-dasharray="5 4"/>
-    ${[[10, '2 wk', -4, 'end'], [15, '3 wk', 4, 'start']].map(([s, t, dx, an]) => `<line x1="${X(s)}" x2="${X(s)}" y1="${T}" y2="${H - B}" stroke="rgba(138,208,255,.55)" stroke-dasharray="3 4"/><text class="ax" x="${X(s) + dx}" y="${T + 11}" text-anchor="${an}" fill="#a8dcff">${t}</text>`).join('')}
+    ${[[10, '2 wk', -4, 'end'], [15, '3 wk', 4, 'start']].map(([s, t, dx, an]) => `<line x1="${X(s)}" x2="${X(s)}" y1="${T}" y2="${H - B}" stroke="rgba(209,212,216,.55)" stroke-dasharray="3 4"/><text class="ax" x="${X(s) + dx}" y="${T + 11}" text-anchor="${an}" fill="#e2e4e7">${t}</text>`).join('')}
     ${paths.map(p => `<path d="${p.days.map((v, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1)).join('')}" fill="none" stroke="${MC_COL[mcRes(p)]}" stroke-width="1.2" opacity=".5" stroke-linejoin="round"/>`).join('')}
     ${[0, 20, 40, 60].map(s => `<text class="ax" x="${X(s)}" y="${H - 6}" text-anchor="${s === 0 ? 'start' : 'middle'}">${s}${s === 0 ? ' sessions' : ''}</text>`).join('')}
     <text class="ax" x="${W - R}" y="${Y(MC.target) - 5}" text-anchor="end" fill="#7f8a52">target $53k</text><text class="ax" x="${W - R}" y="${Y(floor) + 13}" text-anchor="end" fill="#e08a6b">max-loss floor</text></svg></div>`;
@@ -2267,7 +2267,7 @@ function histSVG(el, hist) {
     ${Array.from({ length: n }, (_, i) => { const p = Pd[i] || 0, f = Fd[i] || 0, hp = p / mx * (mid - T - 2), hf = f / mx * (H - B - mid - 2), x = (L + i * bw + .5).toFixed(1), w = Math.max(1, bw - 1).toFixed(1);
       return `<rect class="bar" data-i="${i}" x="${x}" y="${(mid - hp).toFixed(1)}" width="${w}" height="${hp.toFixed(1)}" fill="#7f8a52" opacity=".85"/><rect class="bar" data-i="${i}" x="${x}" y="${mid}" width="${w}" height="${hf.toFixed(1)}" fill="#c96a4a" opacity=".8"/>`; }).join('')}
     <line class="zl" x1="${L}" x2="${W - R}" y1="${mid}" y2="${mid}"/>
-    ${[10, 15].filter(s => s <= n).map(s => `<line x1="${L + s * bw}" x2="${L + s * bw}" y1="${T}" y2="${H - B}" stroke="rgba(138,208,255,.55)" stroke-dasharray="3 4"/>`).join('')}
+    ${[10, 15].filter(s => s <= n).map(s => `<line x1="${L + s * bw}" x2="${L + s * bw}" y1="${T}" y2="${H - B}" stroke="rgba(209,212,216,.55)" stroke-dasharray="3 4"/>`).join('')}
     ${[0, 10, 20, 30, 40, 50, 60].filter(s => s <= n).map(s => `<text class="ax" x="${L + s * bw}" y="${H - 6}" text-anchor="middle">${s}</text>`).join('')}
     <text class="ax" x="${L - 5}" y="${T + 10}" text-anchor="end" fill="#7f8a52">pass</text><text class="ax" x="${L - 5}" y="${H - B - 3}" text-anchor="end" fill="#e08a6b">fail</text></svg><div class="tip" hidden></div></div>`;
   const box = el.firstChild, svg = box.firstChild;
@@ -2290,7 +2290,7 @@ function drawRej(R) {
   if (!R.spans?.[RJS.span]) RJS.span = 'last';
   const S = R.spans[RJS.span], rows = (S.rules || []).filter(r => r.n || r.rule === 'traded'), mx = Math.max(1, ...rows.map(r => r.n || 0));
   const top = rows.filter(r => r.rule !== 'traded').sort((a, b) => b.n - a.n)[0];
-  const col = (r) => r.rule === 'traded' ? 'var(--good, #7f8a52)' : (r.rule === 'no_fill' || r.rule === 'day') ? 'var(--gold, #4aa4e0)' : 'var(--accent, #7fa6bd)';
+  const col = (r) => r.rule === 'traded' ? 'var(--good, #7f8a52)' : (r.rule === 'no_fill' || r.rule === 'day') ? 'var(--gold, #99a0a8)' : 'var(--accent, #a4aab1)';
   const hm = (t) => new Date(t * 1000).toLocaleTimeString('en-US', { timeZone: 'America/New_York', hour: '2-digit', minute: '2-digit', hour12: false });
   box.innerHTML = `<div class="toolbar" style="margin-top:0">${segHTML('rjSp', spans, RJS.span)}</div>
     <div class="stats">${statBox('Setups', S.setups, `${S.sessions} sessions · ${num(S.per_session, 1)} a session`)}${statBox('Traded', S.traded, S.setups ? num(100 * S.traded / S.setups, 1) + '% of setups' : '', 'up')}
@@ -2353,7 +2353,7 @@ function heatFb(el, cells, val) {
   const fmtV = (v) => dense ? (m === 'net' ? (v ? sh(v) : '·') : m === 'avg_r' ? (v ? num(v, 1) : '·') : String(v || '·')) : m === 'net' ? kusd(v) : m === 'avg_r' ? fR(v) : String(v);
   el.innerHTML = `<div class="fbx"><div class="hgrid ${hours.length > 8 ? 'dense' : ''}" style="--n:${hours.length}"><span></span>${hours.map(h => `<span class="hx">${pad2(h)}</span>`).join('')}
     ${dows.map(d => `<span class="hy">${DOW[d] ?? d}</span>` + hours.map(h => { const c = by.get(d + ':' + h); if (!c) return '<span class="c nil"></span>';
-      const v = val(c) || 0, t = Math.min(1, Math.abs(v) / mx), a = (.14 + .76 * Math.sqrt(t)).toFixed(2), bg = m === 'n' ? `rgba(127,166,189,${a})` : v >= 0 ? `rgba(127,138,82,${a})` : `rgba(255,90,122,${a})`;
+      const v = val(c) || 0, t = Math.min(1, Math.abs(v) / mx), a = (.14 + .76 * Math.sqrt(t)).toFixed(2), bg = m === 'n' ? `rgba(164,170,177,${a})` : v >= 0 ? `rgba(127,138,82,${a})` : `rgba(255,90,122,${a})`;
       return `<button type="button" class="c ${HS.pick === d + ':' + h ? 'on' : ''}" data-k="${d}:${h}" style="background:${bg}" aria-label="${DOW[d] ?? d} ${pad2(h)}:00">${fmtV(v)}<small>${c.n} tr</small></button>`; }).join('')).join('')}</div></div>`;
   el.querySelector('.hgrid').onclick = (e) => {
     const c = e.target.closest('.c[data-k]'); if (!c) return; HS.pick = c.dataset.k;
@@ -2368,7 +2368,7 @@ const NEWS = () => D?.news && !D.news.error && (D.news.events || D.news.days) ? 
 const NK = { fomc: 'fomc', fomc_pc: 'fomc', fomc_min: 'fomc', cpi: 'cpi', ppi: 'cpi', pce: 'pce', nfp: 'nfp', adp: 'nfp', jolts: 'nfp', claims: 'claims', gdp: 'gdp', auction_30y: 'auction', auction_10y: 'auction',
   auction_20y: 'auction', auction_other: 'auction', fed_chair: 'speaker', fed_speaker: 'speaker', potus: 'speaker', treasury_sec: 'speaker' };
 const radarKind = (k) => NK[k] || 'other';
-const RK = { fomc: ['#c96a4a', 'FOMC'], cpi: ['#47b5ff', 'CPI / PPI'], pce: ['#47b5ff', 'PCE'], nfp: ['#4b7a99', 'Jobs'], claims: ['#4b7a99', 'Claims'], gdp: ['#ff7a59', 'GDP'], auction: ['#9c6b3c', 'Auctions'], speaker: ['#e6e8ff', 'Speakers'], other: ['#9aa0c8', 'Other'] };
+const RK = { fomc: ['#c96a4a', 'FOMC'], cpi: ['#aaafb6', 'CPI / PPI'], pce: ['#aaafb6', 'PCE'], nfp: ['#4b7a99', 'Jobs'], claims: ['#4b7a99', 'Claims'], gdp: ['#ff7a59', 'GDP'], auction: ['#9c6b3c', 'Auctions'], speaker: ['#e6e8ff', 'Speakers'], other: ['#babec4', 'Other'] };
 const NS = { mm: store.get('newsMm', false), day: null };
 const pad2 = (v) => String(v).padStart(2, '0');
 // seconds to add to UTC for the ET wall clock at that instant (minute precision is all the radar needs)
@@ -2413,10 +2413,10 @@ function radarFb(el, data, onPick) {
   const evs = data.events.filter(e => e.t - now > -21600 && e.t - now < 172800), next = data.events.filter(e => e.t > now).sort((a, b) => a.t - b.t)[0], ping = motionOn();
   el.innerHTML = `<div class="radar"><svg viewBox="0 0 ${W} ${H}" aria-hidden="true">
     <defs><radialGradient id="rdg" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#9c6b3c" stop-opacity=".32"/><stop offset=".75" stop-color="#1b1e21" stop-opacity=".16"/><stop offset="1" stop-color="#020508" stop-opacity="0"/></radialGradient></defs>
-    <circle cx="${cx}" cy="${cy}" r="${R}" fill="url(#rdg)" stroke="rgba(106,163,201,.2)"/>
-    ${[1, 4, 12].map(h => `<circle cx="${cx}" cy="${cy}" r="${rad(h * 3600)}" fill="none" stroke="rgba(106,163,201,.12)" stroke-dasharray="3 4"/><text x="${cx + 4}" y="${cy - rad(h * 3600) + 11}" class="ax" fill="#94979a">+${h}h</text>`).join('')}
+    <circle cx="${cx}" cy="${cy}" r="${R}" fill="url(#rdg)" stroke="rgba(159,165,173,.2)"/>
+    ${[1, 4, 12].map(h => `<circle cx="${cx}" cy="${cy}" r="${rad(h * 3600)}" fill="none" stroke="rgba(159,165,173,.12)" stroke-dasharray="3 4"/><text x="${cx + 4}" y="${cy - rad(h * 3600) + 11}" class="ax" fill="#94979a">+${h}h</text>`).join('')}
     <text x="${cx + 4}" y="${cy - R + 11}" class="ax" fill="#94979a">+24h</text>
-    ${[0, 6, 12, 18].map(h => { const [x, y] = pt(angM(h * 60), R + 14); return `<text x="${x}" y="${y + 4}" text-anchor="middle" class="ax" fill="#6aa3c9">${pad2(h)}</text>`; }).join('')}
+    ${[0, 6, 12, 18].map(h => { const [x, y] = pt(angM(h * 60), R + 14); return `<text x="${x}" y="${y + 4}" text-anchor="middle" class="ax" fill="#9fa5ad">${pad2(h)}</text>`; }).join('')}
     ${data.killzones.map(([a, b]) => `<path d="${arc(angM(a), angM(b), R + 3)}" fill="none" stroke="#7f8a52" stroke-width="4" stroke-linecap="round" opacity=".85"/><path d="M${cx} ${cy}L${pt(angM(a), R).map(v => v.toFixed(1)).join(' ')}A${R} ${R} 0 0 1 ${pt(angM(b), R).map(v => v.toFixed(1)).join(' ')}Z" fill="#7f8a52" opacity=".07"/>`).join('')}
     <line x1="${cx}" y1="${cy}" x2="${pt(ang(now), R)[0]}" y2="${pt(ang(now), R)[1]}" stroke="rgba(255,255,255,.75)" stroke-width="1.3"/>
     <circle cx="${cx}" cy="${cy}" r="${HUB}" fill="#1b1e21" stroke="rgba(255,255,255,.4)"/><text x="${cx}" y="${cy + HUB + 12}" text-anchor="middle" class="ax" fill="#c8cbce">now · ${esc(et(now).hm)} ET</text>
@@ -3449,7 +3449,7 @@ VIEWS.settings = (el) => {
         <label class="row"><span><b>Motion</b><span class="small mut">Animated numbers, parallax and transitions</span></span><input type="checkbox" class="switch" id="sMot" ${store.get('motion', true) ? 'checked' : ''}></label>
         <label class="row"><span><b>Haptic taps</b><span class="small mut">A tiny vibration on buttons and tiles${navigator.vibrate ? '' : ' (this browser does not allow it)'}</span></span><input type="checkbox" class="switch" id="sHap" ${store.get('haptic', true) ? 'checked' : ''}></label>
         <div class="row"><span><b>Pull to refresh</b><span class="small mut">On a phone, drag down from the top of any page to fetch new data</span></span>${icon('down')}</div>
-        <div class="row"><span><b>Accent</b><span class="small mut">Highlight colour</span></span><div class="swatches" id="sAcc">${[['indigo', '#7fa6bd'], ['teal', '#7f8a52'], ['gold', '#4caae9'], ['rose', '#c96a4a']].map(([k, c]) => `<button type="button" class="swatch ${store.get('accent', 'indigo') === k ? 'on' : ''}" data-v="${k}" style="background:${c}" aria-label="${k}"></button>`).join('')}</div></div>
+        <div class="row"><span><b>Accent</b><span class="small mut">Highlight colour</span></span><div class="swatches" id="sAcc">${[['indigo', '#a4aab1'], ['teal', '#7f8a52'], ['gold', '#a0a6ae'], ['rose', '#c96a4a']].map(([k, c]) => `<button type="button" class="swatch ${store.get('accent', 'indigo') === k ? 'on' : ''}" data-v="${k}" style="background:${c}" aria-label="${k}"></button>`).join('')}</div></div>
         <div class="row"><span><b>Notes</b><span class="small mut">Close every “How to read this” note again</span></span><button class="btn ghost" type="button" id="sHow">${icon('info')}Reset</button></div>
         <div class="row"><span><b>Data</b><span class="small mut">built ${new Date(D.built).toLocaleString()}</span></span><button class="btn ghost" type="button" id="sRef">${icon('refresh')}Refresh now</button></div></div></div>
     <div class="card"><div class="card-h"><h3>3D effects</h3>${chip(fxOn() ? (FX.Q.level === 'lite' ? 'lite' : 'max') : 'off', fxOn() ? 'good' : '')}</div>
@@ -3552,7 +3552,7 @@ let splashGone = false;
   const cv = $('#spCv'), g = cv.getContext('2d'), dpr = Math.min(2, devicePixelRatio || 1);
   const W = innerWidth, H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; g.scale(dpr, dpr);
   const cx = W / 2, cy = H / 2 - 40, R = Math.hypot(W, H) / 2;
-  const S = Array.from({ length: Math.min(320, Math.round(W * H / 2200)) }, () => ({ a: Math.random() * 6.283, z: Math.random(), s: 0.5 + Math.random() * 1.4, c: Math.random() < 0.12 ? '#60ade0' : Math.random() < 0.2 ? '#ffd9b0' : '#e0ebf3' }));
+  const S = Array.from({ length: Math.min(320, Math.round(W * H / 2200)) }, () => ({ a: Math.random() * 6.283, z: Math.random(), s: 0.5 + Math.random() * 1.4, c: Math.random() < 0.12 ? '#a6acb3' : Math.random() < 0.2 ? '#ffd9b0' : '#e9eaec' }));
   const t0 = performance.now();
   (function frame(now) {
     if (!el.isConnected || el.classList.contains('out')) return;
@@ -3565,7 +3565,7 @@ let splashGone = false;
       g.globalAlpha = Math.min(1, 0.25 + p.z); g.strokeStyle = p.c; g.lineWidth = p.s * (0.6 + p.z);
       g.beginPath(); g.moveTo(x1, y1); g.lineTo(x0 + 0.01, y0); g.stroke();
     }
-    const halo = g.createRadialGradient(cx, cy, 0, cx, cy, 190); halo.addColorStop(0, `rgba(96,173,224,${0.22 * Math.min(1, t)})`); halo.addColorStop(1, 'rgba(0,0,0,0)');
+    const halo = g.createRadialGradient(cx, cy, 0, cx, cy, 190); halo.addColorStop(0, `rgba(166,172,179,${0.22 * Math.min(1, t)})`); halo.addColorStop(1, 'rgba(0,0,0,0)');
     g.globalAlpha = 1; g.fillStyle = halo; g.fillRect(0, 0, W, H);
     requestAnimationFrame(frame);
   })(t0);

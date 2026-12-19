@@ -53,7 +53,7 @@ def static():
     # day-olyorg 2026-12-07 (owner: "very unorganized"): Home = search, Right now, shortcuts, groups; the hero band moved under the 8 group cards
     check("a. Home: the hero is a band under the 8 group cards (search, Right now and the shortcuts come first)", re.search(r'<nav class="g-agrid".*?</nav>\s*<div class="g-pillars"[^>]*>\s*<section class="phero band"', pages["gate"], re.S) is not None)
     check("a. Zenith: hero.css loads without blocking the first paint; NQ: hero.js brings it (its frame waits hidden until styled)",
-          'hero.css?v=c3" media="print" onload=' in pages["zenith"] and "hero.css" not in pages["nq"] and 'data-toast="0" aria-label="The Four Pillars" hidden>' in pages["nq"])
+          'hero.css?v=c4" media="print" onload=' in pages["zenith"] and "hero.css" not in pages["nq"] and 'data-toast="0" aria-label="The Four Pillars" hidden>' in pages["nq"])
     check("a. NQ: no toast there (data-toast=0)", 'data-toast="0"' in pages["nq"])
     js = {f: read("pillars", f) for f in ("hero.js", "nightfx.js", "livefx.js", "hero.css")}
     code = re.sub(r"/\*.*?\*/|(?<![:'\"])//[^\n]*", "", "\n".join(js.values()), flags=re.S)

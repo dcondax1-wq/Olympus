@@ -4,10 +4,10 @@
 // URL: #root=<root id> opens a root, #top opens the top 10, #rules opens the TOP RULES tab. ?at=<ms> freezes the playback
 // clock (screenshots).
 import * as C from './core.js?v=d3';
-import { paint, ancestry, bestPath, GROW_MS, IGNITE_MS, LENS_MS } from './paint.js?v=d4';
-import { startGlow } from './glow.js?v=d3';
-import { startTree3d, SEASON_NAMES } from './tree3d.js?v=d6';
-import { createBranchUI } from './branchui.js?v=d2';
+import { paint, ancestry, bestPath, GROW_MS, IGNITE_MS, LENS_MS } from './paint.js?v=d5';
+import { startGlow } from './glow.js?v=d4';
+import { startTree3d, SEASON_NAMES } from './tree3d.js?v=d7';
+import { createBranchUI } from './branchui.js?v=d3';
 import * as G from './gate.js?v=g2';           // JOB 47: the owner's adoption checks, R beside $, the losing run against the max loss
 
 const O = window.OLYMPUS || null;   // the OLYMPUS kit (../olympus/olympus.js): one 3D quality for every app, the veil, themes

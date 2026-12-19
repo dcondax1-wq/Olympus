@@ -7,10 +7,10 @@
 // The governor is window.OlyPerf (olympus/perf.js: tier, ONE shared loop that sleeps while hidden, dpr cap, the 2-WebGL-context guard);
 // a tiny stand-in keeps the page working where perf.js is not loaded. No requestAnimationFrame of its own; no storage but the intro day.
 import * as THREE from '../jarvis/three.module.min.js';
-import { buildCity, LANDMARKS } from './city.js?v=1';
+import { buildCity, LANDMARKS } from './city.js?v=2';
 import { makePost } from './post.js?v=1';
 import { model, load, PLACES, MORE } from './worlddata.js?v=2';
-import { paintPoster } from './poster.js?v=1';
+import { paintPoster } from './poster.js?v=2';
 
 const d = document, w = window, root = d.documentElement, $ = (id) => d.getElementById(id);
 const Q = new URLSearchParams(w.location.search || '');

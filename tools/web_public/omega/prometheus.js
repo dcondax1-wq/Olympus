@@ -50,7 +50,7 @@ async function startGL() {
   if (/[?&]gl=0\b/.test(location.search)) return fallback('');            // ?gl=0: the 2D view on purpose (tests, a slow phone)
   if (!hasGL()) return fallback('no WebGL on this device');
   try {
-    const M = await import('./prometheus-gl.js?v=1');
+    const M = await import('./prometheus-gl.js?v=2');
     gl = M.create(glbox, { regions: ORDER.map((id) => ({ id, pos: POS[id] })), paths: PATHS.map((p) => [p[0], p[1]]), tier: tier(),
       onTap: (id) => { if (id) select(id, true); }, onLost: () => { gl = null; fallback('the 3D view was lost'); }, onFrame: label });
   } catch (e) { gl = null; }

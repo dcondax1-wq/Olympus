@@ -90,7 +90,7 @@
   const env = {
     platform: 'phone', store: st, every: 45,
     loadFX: () => import('./fx.js?v=' + FXV_()),
-    loadChart: () => import('./liveviewchart.js?v=2'),
+    loadChart: () => import('./liveviewchart.js?v=3'),
     getDay, getDays,
     quality: st.get('fx', 'max') === 'lite' ? 'lite' : 'max',
   };

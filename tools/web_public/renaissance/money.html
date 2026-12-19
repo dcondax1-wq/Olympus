@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script src="theme.js?v=2"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash -->
 <link rel="manifest" href="manifest.webmanifest?v=2"><!-- full screen from the Home Screen icon (day-w1211-dash-entry): Olympus, start Home, scope = the whole site -->
-<link rel="apple-touch-icon" href="../jarvis/apple-touch-icon.png?v=j9">
+<link rel="apple-touch-icon" href="../jarvis/apple-touch-icon.png?v=j10">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olympus">
-<script src="fullscreen.js?v=7" defer></script>
+<script src="fullscreen.js?v=8" defer></script>
 <meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark">
 <title>Money center · Olympus</title>
@@ -21,7 +21,7 @@
 <link rel="stylesheet" href="obsidian.css">
 <link rel="stylesheet" href="ob2.css">
 <link rel="stylesheet" href="hud.css?v=2">
-<link rel="stylesheet" href="money-hud.css?v=2">
+<link rel="stylesheet" href="money-hud.css?v=3">
 <link rel="stylesheet" href="emblem.css?v=2">
 <script src="../olympus/perf.js?v=p4"></script><!-- OlyPerf: tier full / lite / off, dpr caps, the one shared frame loop (hud.js rides it) -->
 </head>
@@ -238,9 +238,9 @@
   </ul>
 </nav>
 <script src="hud.js?v=4" defer></script>
-<script type="module" src="money.js?v=3"></script>
+<script type="module" src="money.js?v=4"></script>
 <script>setTimeout(function () { if (window.HUD) window.HUD.observe(document); }, 4000);</script><!-- safety: the panels show even if money.js never runs -->
-<script src="botlight.js?v=5" defer></script>
+<script src="botlight.js?v=6" defer></script>
 <script src="emblem.js?v=2" defer></script><!-- the Olympus emblem in the header (owner 12-17 "Add everything") -->
 <script src="depth.js?v=1" data-depth=".hud-panel" defer></script><!-- depth: 3D settle + press, no colour (owner 12-18) -->
 </body>

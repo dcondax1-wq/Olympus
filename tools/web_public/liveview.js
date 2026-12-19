@@ -59,7 +59,7 @@
   // ------------------------------------------------------------------ stylesheet, phone touches, chart module (on demand)
   function ensureCss() {
     if (document.querySelector('link[data-lv]')) return;
-    const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'liveview.css?v=4'; l.dataset.lv = '1';
+    const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'liveview.css?v=5'; l.dataset.lv = '1';
     document.head.appendChild(l);
     const s = document.createElement('style'); s.dataset.lv = 'phone';
     s.textContent = `
@@ -105,7 +105,7 @@ html.lv-lock, html.lv-lock body { overflow: hidden; }`;
     document.head.appendChild(s);
   }
   function chartMod() {
-    if (!L.chart) L.chart = import('./liveviewchart.js?v=2').catch((e) => { L.chart = null; throw e; });
+    if (!L.chart) L.chart = import('./liveviewchart.js?v=3').catch((e) => { L.chart = null; throw e; });
     return L.chart;
   }
   let drawChart = null, drawFx = null;

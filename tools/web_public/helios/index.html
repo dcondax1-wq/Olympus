@@ -17,19 +17,19 @@
 <!-- HELIOS (OLYMPUS, AGORA look, 2026-11-10): the morning briefing. helioscore.js = the pure briefing (node-tested; its light copies of Pythia's day rules and Compass's urgent rules are kept in agreement by tests); sun.js = the 3D sun (render core ../olympus/render.js); helios.js = the page (ES module).
      Read only: it reads ../pythia/events.json, ../home.json, ../money/index.json and fixture.json (DEMO, never blank); on this phone it reads the quiz progress (lyceum.v1, never written). Sends nothing. It only informs. Text only through textContent / createElementNS. -->
 <script>(function () { var d = document.documentElement; try { if (window.top !== window) d.classList.add('framed'); } catch (e) { d.classList.add('framed'); } })();</script>
-<link rel="stylesheet" href="../olympus/olympus.css?v=o8">
-<link rel="stylesheet" href="../olympus/agora.css?v=a13">
-<link rel="stylesheet" href="../olympus/pulse.css?v=p9">
-<script src="../olympus/themes.js?v=o13"></script>
-<script src="../olympus/olympus.js?v=o39" data-app="helios"></script>
-<script src="../olympus/intro-app.js?v=i16" defer></script>
-<script src="../olympus/polis-life.js?v=pl6" defer></script>
+<link rel="stylesheet" href="../olympus/olympus.css?v=o9">
+<link rel="stylesheet" href="../olympus/agora.css?v=a14">
+<link rel="stylesheet" href="../olympus/pulse.css?v=p10">
+<script src="../olympus/themes.js?v=o14"></script>
+<script src="../olympus/olympus.js?v=o40" data-app="helios"></script>
+<script src="../olympus/intro-app.js?v=i17" defer></script>
+<script src="../olympus/polis-life.js?v=pl7" defer></script>
 <script src="../olympus/a11y.js" defer></script>
-<script src="../olympus/agora-ui.js?v=25" defer></script>
-<script src="../olympus/gate-nav.js?v=g27" defer></script><!-- the way back to the Gate + Go to (olympus/gate-nav.js) -->
+<script src="../olympus/agora-ui.js?v=26" defer></script>
+<script src="../olympus/gate-nav.js?v=g28" defer></script><!-- the way back to the Gate + Go to (olympus/gate-nav.js) -->
 <script>(function () { var r = document.documentElement.style; r.setProperty('--oly-accent', '#4a96c8'); r.setProperty('--oly-accent-rgb', '200, 162, 74'); })();</script>
 <link rel="stylesheet" href="helios.css?v=a4qef">
-<link rel="stylesheet" href="../olympus/shell.css?v=s7"><!-- day-arenas: the one design layer, loaded last -->
+<link rel="stylesheet" href="../olympus/shell.css?v=s8"><!-- day-arenas: the one design layer, loaded last -->
 </head>
 <body>
 <main id="app">
@@ -101,7 +101,7 @@
 </main>
 <!-- QA round 6: the 3D loads after the first paint, and not at all on LITE (olympus/lazy3d.js) -->
 <script src="../olympus/lazy3d.js?v=l2" data-src="sunload.js?v=a1" data-skip="lite" data-event="helios-sun" defer></script>
-<script type="module" src="helios.js?v=r7"></script>
+<script type="module" src="helios.js?v=r8"></script>
 <script type="module" src="../olympus/pulse.js?v=p16"></script>
 <script type="module" src="riskweek.js?v=1"></script>
 <script type="module" src="brief.js?v=1"></script>

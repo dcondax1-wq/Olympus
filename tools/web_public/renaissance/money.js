@@ -4,7 +4,7 @@
  * big numbers up to the exact text, once the money file has answered; the hero's pink particle wave is the one endless effect (asleep off
  * screen, still under reduced motion). The numbers and their text are the same as before: only where they sit and how they look changed. */
 import * as F from './fincore.js?v=1';
-import { el, row, list, monthBars, legend, hbars, barsWithLine } from './ob2ui.js?v=2';
+import { el, row, list, monthBars, legend, hbars, barsWithLine } from './ob2ui.js?v=3';
 
 const $ = (id) => document.getElementById(id);
 const ROOT = new URL('../', import.meta.url).href;

@@ -2,8 +2,8 @@
 // kalshi.json), shapes them (cityfeed.js), lays the city out (citylayout.js), draws it (cityscene.js) and writes the words. Text only through
 // textContent (no data ever becomes HTML). Read only: nothing here writes anywhere. window.KC is the test hook.
 import { shape, shapeHyps, cardFreshness, cardBotStatus, cardOf, headlineOf, usd, pct, evf, pts, STATUS_COLOR, STATUS_WORD, ADVICE, etHour, clockLabel, phaseWord, MIN_N,
-  hypOf, hypCardOf, pairOf, tickerLines, changesOf, HYP_COLOR, HYP_WORD, worldBotLabel } from './cityfeed.js?v=bot20';
-import { layout } from './citylayout.js?v=night8';
+  hypOf, hypCardOf, pairOf, tickerLines, changesOf, HYP_COLOR, HYP_WORD, worldBotLabel } from './cityfeed.js?v=bot21';
+import { layout } from './citylayout.js?v=night9';
 import { cityAtlas, edgeCountLabel } from './cityatlas.js?v=skyline9';
 import { districtOptionLabel, districtTitle } from './citynav.js?v=nav1';
 import { lessonsView, historyView, ASK_MESSAGE } from './lessons.js';
@@ -463,7 +463,7 @@ async function refresh() {                                               // ever
 // bar 2026-11-20 (3D on tap): the page opens on the 2D atlas + panels (no three.js, no WebGL). The heavy 3D city (cityscene.js and its
 // three.js modules, ~5 s of main-thread work on a slow phone) loads only when "Show the 3D city" is tapped, or at load when this phone
 // opted in ("Open in 3D next time", localStorage) and does not ask for reduced motion. Reduced motion always opens in 2D.
-const SCENE_URL = './cityscene.js?v=night12';
+const SCENE_URL = './cityscene.js?v=night13';
 const atlasOnly = () => new URLSearchParams(location.search).get('view') === 'atlas';
 const remembered3d = () => !!store.read().city3d;
 const auto3d = () => remembered3d() && !reduced() && !atlasOnly();

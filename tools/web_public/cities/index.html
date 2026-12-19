@@ -14,20 +14,20 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../jarvis/apple-touch-icon.png">
-<link rel="stylesheet" href="../olympus/olympus.css?v=o8">
-<link rel="stylesheet" href="../olympus/agora.css?v=a13">
+<link rel="stylesheet" href="../olympus/olympus.css?v=o9">
+<link rel="stylesheet" href="../olympus/agora.css?v=a14">
 <script>/* the Research Hub (Clio) links ../cities/?fly=<id>: the place lives in Olympus World (research-hub-city 2026-11-21) */
 (function(){try{var f=new URLSearchParams(location.search).get('fly');if(f)location.replace('world/?fly='+encodeURIComponent(f));}catch(e){}})();</script>
 <script src="../olympus/perf.js?v=p3"></script><script src="../olympus/quiet-net.js?v=q9"></script>
-<script src="../olympus/themes.js?v=o13"></script>
-<script src="../olympus/olympus.js?v=o39" data-app="cities"></script>
+<script src="../olympus/themes.js?v=o14"></script>
+<script src="../olympus/olympus.js?v=o40" data-app="cities"></script>
 <script src="../olympus/a11y.js" defer></script>
-<script src="../olympus/gate-nav.js?v=g27" defer></script><!-- the way back to the Gate + Go to (olympus/gate-nav.js) -->
-<script src="../olympus/intro-app.js?v=i16" defer></script>
+<script src="../olympus/gate-nav.js?v=g28" defer></script><!-- the way back to the Gate + Go to (olympus/gate-nav.js) -->
+<script src="../olympus/intro-app.js?v=i17" defer></script>
 <script src="../olympus/sfx.js?v=s4" async></script>
 <script src="frame-safe.js?v=1" defer></script><!-- cities3: the parent's bottom safe area when framed in Jarvis (the dock off the home bar) -->
 <script src="../olympus/fx-core.js?v=f2" defer></script>
-<script src="../olympus/fx-burst.js?v=f2" defer></script><!-- QA round 6: deferred (only app.js uses them, after the paint) -->
+<script src="../olympus/fx-burst.js?v=f3" defer></script><!-- QA round 6: deferred (only app.js uses them, after the paint) -->
 <style>
 :root{--bg:#050814;--panel:rgba(9,13,30,.9);--line:rgba(170,182,224,.2);--text:#f4f4f8;--sub:#b0b3c8;--gold:#4ab7ff;--green:#7f8a52;--red:#ff6b7f;--cyan:#4b7a99;
 --accent:var(--oly-accent,#6aa3c9);--st:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);
@@ -267,8 +267,8 @@ body[data-mode=city] .tab{background:rgba(9,13,30,.92);border-color:rgba(127,166
 body[data-mode=city] .tab.on{background:linear-gradient(145deg,rgba(74,183,255,.2),rgba(9,13,30,.94))}
 @media (max-width:360px){body[data-mode=city] .mini{width:96px;height:96px}}
 </style>
-<link rel="stylesheet" href="./world.css?v=w4">
-<link rel="stylesheet" href="./agora-cities.css?v=g6">
+<link rel="stylesheet" href="./world.css?v=w5">
+<link rel="stylesheet" href="./agora-cities.css?v=g7">
 </head>
 <body data-mode="hub" data-ready="false">
 <canvas id="amap" aria-label="The Olympus archipelago: six district islands with 173 cities. Tap a city to open it, or use Find."></canvas>
@@ -344,7 +344,7 @@ async function recover() {
   window.__citiesImportAbandoned = true;
   const loading = document.querySelector('#loading');
   if (loading) { loading.style.pointerEvents = 'auto'; loading.textContent = 'Opening the city atlas…'; }
-  try { const recovery = await import('./atlas-entry.js?v=a7'); await recovery.recoverAtlas(); }
+  try { const recovery = await import('./atlas-entry.js?v=a8'); await recovery.recoverAtlas(); }
   catch (_) {
     if (loading) { loading.textContent = 'City files could not load. Check your connection and reload Cities.'; const retry = document.createElement('button'); retry.type = 'button'; retry.textContent = 'Reload Cities'; retry.style.cssText = 'display:block;min-height:48px;padding:12px;margin:16px auto;font:inherit'; retry.onclick = () => location.reload(); loading.append(retry); }
     window.OLYMPUS?.ready?.();
@@ -356,7 +356,7 @@ import('./app.js?v=o28p').catch(recover);
 </script>
 <script type="module" src="./athens-entry.js?v=t5p"></script>
 <script type="module" src="./hellas-entry.js?v=h1p"></script>
-<script>addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.src='../olympus/motion3d.js?v=3';s.dataset.page='cities';s.dataset.ox='noamb';document.body.appendChild(s)},400)})</script><!-- olyfx -->
+<script>addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.src='../olympus/motion3d.js?v=4';s.dataset.page='cities';s.dataset.ox='noamb';document.body.appendChild(s)},400)})</script><!-- olyfx -->
 </body>
 </html>
 

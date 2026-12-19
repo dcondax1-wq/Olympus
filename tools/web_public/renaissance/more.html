@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script src="theme.js?v=2"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash -->
 <link rel="manifest" href="manifest.webmanifest?v=2"><!-- full screen from the Home Screen icon (day-w1211-dash-entry): Olympus, start Home, scope = the whole site -->
-<link rel="apple-touch-icon" href="../jarvis/apple-touch-icon.png?v=j9">
+<link rel="apple-touch-icon" href="../jarvis/apple-touch-icon.png?v=j10">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olympus">
-<script src="fullscreen.js?v=7" defer></script>
+<script src="fullscreen.js?v=8" defer></script>
 <meta name="theme-color" content="#000000">
 <title>JARVIS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,7 +18,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="base.css">
 <link rel="stylesheet" href="obsidian.css">
-<link rel="stylesheet" href="../jarvis/hud.css?v=2">
+<link rel="stylesheet" href="../jarvis/hud.css?v=3">
 <link rel="stylesheet" href="emblem.css?v=2">
 <style>/* night-jarvis 2026-12-13: the JARVIS card looks like Jarvis (the holographic HUD, ice blue on black, the Olympus gold accent) */
   .jv.jvh { background: #000; border-color: rgba(95, 214, 255, .22); padding: 12px 12px 16px; gap: 12px; }
@@ -137,7 +137,7 @@
 <script type="module" src="ren-live.js"></script>
 <script type="module" src="../jarvis/answers.js?v=10"></script>
 <script type="module">/* night-jarvis: the compact holographic HUD (../jarvis/hud.js), fed by this page's live model (ren-live.js 'ren:data') */
-import { mountHud } from '../jarvis/hud.js?v=5';
+import { mountHud } from '../jarvis/hud.js?v=6';
 try { const h = mountHud(document.getElementById('jhud'), { compact: true }); if (h) window.__jhud = h; } catch (e) { /* the card keeps its ask box */ }
 </script>
 <script>
@@ -272,8 +272,8 @@ try { const h = mountHud(document.getElementById('jhud'), { compact: true }); if
   $("meBtn").addEventListener("click", function () { window.OLYMPUS_NAMES.edit("me"); });
 })();
 </script>
-<script src="../jarvis/push-ui.js?v=pu5" defer></script><!-- phone notifications (#pushCard, More > Settings; was the old JARVIS home's card): the same jarvis/ worker and relay -->
-<script src="botlight.js?v=5" defer></script>
+<script src="../jarvis/push-ui.js?v=pu6" defer></script><!-- phone notifications (#pushCard, More > Settings; was the old JARVIS home's card): the same jarvis/ worker and relay -->
+<script src="botlight.js?v=6" defer></script>
 <script src="../olympus/meter.js" async></script><!-- day-1215-meter: phone meter (?meter=1, two-finger hold 1.5 s, More > Settings) -->
 <script src="emblem.js?v=2" defer></script><!-- the Olympus emblem in the header (owner 12-17 "Add everything") -->
 <script src="depth.js?v=1" data-depth=".card.links" defer></script><!-- depth: 3D settle + press, no colour (owner 12-18) -->

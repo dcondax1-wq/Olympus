@@ -8,10 +8,10 @@
 import { $, el, store, clamp, lerp, hash32, rng, cityOfDay, todayStr, seedOfDay, fmtField, plain } from './util.js';
 import { DATASETS, loadDataset, fieldMap } from './datasets.js?v=atlas2';
 import { generate, validateSpec, Picker, evalExpr, parseExpr } from './generator.js';
-import { mountWorld } from './world.js?v=w4';
+import { mountWorld } from './world.js?v=w5';
 import { cityRoutes } from './routes.js?v=r3';
-import { cityResultPage, planCityNetwork } from './network-layout.js?v=n2';
-import { openDistrictWorld } from './district-world.js?v=d4';
+import { cityResultPage, planCityNetwork } from './network-layout.js?v=n3';
+import { openDistrictWorld } from './district-world.js?v=d5';
 import { insight } from './insight.js';
 import { randomSpec, seedDataset, newSeed, cleanSeed } from './procedural.js';
 import { AgoraMap } from './agoramap.js?v=g8p';
@@ -1085,7 +1085,7 @@ async function boot() {
   let importTimer;
   try {
     const modules = await Promise.race([
-      Promise.all([import('./scene.js?v=g7'), import('./rig.js?v=r2')]),
+      Promise.all([import('./scene.js?v=g8'), import('./rig.js?v=r2')]),
       new Promise((_, reject) => { importTimer = setTimeout(() => reject(Error('3D startup timed out')), 8000); }),
     ]);
     ({ Stage, TIERS, BUDGETS, warmHex } = modules[0]); ({ Rig, makePath, safeFlight } = modules[1]);

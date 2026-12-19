@@ -405,7 +405,7 @@ function show3d(on, keep) {
   if (!S.load3d) {
     S.load3d = true;
     window.addEventListener('nqchart3d', mount3d, { once: true });
-    const t = document.createElement('script'); t.type = 'module'; t.src = new URL('./nqchart3d.js?v=4', import.meta.url).href;
+    const t = document.createElement('script'); t.type = 'module'; t.src = new URL('./nqchart3d.js?v=5', import.meta.url).href;
     t.onerror = () => { S.load3d = false; S.view3d = false; setToggle(); };
     document.head.appendChild(t);
   }
@@ -635,7 +635,7 @@ function ofStrip(f) {
       try { S.chart.setCrosshairPosition(c.close, c.time, S.series); legend(c); } catch (e) { /* the strip says it */ } } }); };
   if (window.OFSTRIP) return go();
   if (S.stripLoad) return; S.stripLoad = true;
-  const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./ofstrip.css?v=2', import.meta.url).href; document.head.appendChild(l);
+  const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./ofstrip.css?v=3', import.meta.url).href; document.head.appendChild(l);
   const t = document.createElement('script'); t.type = 'module'; t.src = new URL('./ofstrip.js?v=1', import.meta.url).href; t.onload = go; t.onerror = () => { box.remove(); hd.remove(); }; document.head.appendChild(t);
 }
 async function fpPoll() {
@@ -686,7 +686,7 @@ function render() {
 
 function css() {
   if ($('chartCss')) return;
-  const l = document.createElement('link'); l.id = 'chartCss'; l.rel = 'stylesheet'; l.href = new URL('./chart.css?v=4', import.meta.url).href; document.head.appendChild(l);
+  const l = document.createElement('link'); l.id = 'chartCss'; l.rel = 'stylesheet'; l.href = new URL('./chart.css?v=5', import.meta.url).href; document.head.appendChild(l);
 }
 async function boot() {
   css();

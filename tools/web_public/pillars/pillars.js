@@ -144,7 +144,7 @@ async function startScene() {
   const flat = () => { $('flat').hidden = false; drawFlat(); document.documentElement.dataset.mode = '2d'; };
   if (/[?&]lite=2d/.test(location.search)) return flat();
   try {
-    const Sc = await import('./pillars-scene.js?v=c2');
+    const Sc = await import('./pillars-scene.js?v=c3');
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, low = Sc.isLowPower(window), fl = fills();
     const cols = S.model.map((m) => ({ id: m.id, name: m.name, color: m.color, fill: fl[m.id], dim: m.state === 'off' }));
     const stage = $('stage');
@@ -170,7 +170,7 @@ async function boot() {
   $('srcs').textContent = 'Numbers: ' + Object.values(data.sources || {}).join(' · ') + '. Live: the PC\'s 15-minute post. Read only.';
   render();
   startScene();
-  setTimeout(() => { import('./nightfx.js?v=h2').then((m) => m.mount()).catch(() => {}); import('./livefx.js?v=h2').then((m) => m.watch(document.getElementById('panel'))).catch(() => {}); }, 300);
+  setTimeout(() => { import('./nightfx.js?v=h2').then((m) => m.mount()).catch(() => {}); import('./livefx.js?v=h3').then((m) => m.watch(document.getElementById('panel'))).catch(() => {}); }, 300);
   try {
     const F = window.PC_FEED;
     if (F && F.fetchLatest) {

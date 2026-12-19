@@ -9,9 +9,9 @@
 <meta name="robots" content="noindex">
 <title>Performance Room lab</title>
 <!-- DASH v5 lane "perf": mounts window.NQX.perf alone. ?demo=1 = the fixture (x-perf.fixture.json, EXAMPLE numbers); without it = the real feeds. -->
-<link rel="stylesheet" href="x-design.css?v=7"><!-- the v5 design system (lane design; not in this branch) -->
-<link rel="stylesheet" href="x-gl.css?v=3"><!-- the shared 3D engine (lane gl; not in this branch) -->
-<link rel="stylesheet" href="x-perf.css?v=1">
+<link rel="stylesheet" href="x-design.css?v=9"><!-- the v5 design system (lane design; not in this branch) -->
+<link rel="stylesheet" href="x-gl.css?v=4"><!-- the shared 3D engine (lane gl; not in this branch) -->
+<link rel="stylesheet" href="x-perf.css?v=4">
 <style>
   html, body { margin: 0; background: #000; color: #ebe9f1; }
   body { padding: 14px 16px 40px; -webkit-text-size-adjust: 100%; }
@@ -22,10 +22,10 @@
 <body>
 <div class="lab-bar"><span>lab · x-perf</span><a id="swap" href="?demo=1">Show demo</a></div>
 <main id="room" aria-label="Performance room"></main>
-<script defer src="x-icons.js?v=1"></script><script defer src="x-design.js?v=7"></script>
-<script src="x-gl.js?v=1"></script>
+<script defer src="x-icons.js?v=1"></script><script defer src="x-design.js?v=9"></script>
+<script src="x-gl.js?v=9"></script>
 <script src="../pc_feed.js?v=n12"></script><!-- the PC's public status post (newest fills "at"), as on the NQ page -->
-<script src="x-perf.js?v=1"></script>
+<script src="x-perf.js?v=4"></script>
 <script>
 (function () {
   var demo = /[?&]demo=1\b/.test(location.search), a = document.getElementById('swap');

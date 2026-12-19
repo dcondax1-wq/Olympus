@@ -1,9 +1,9 @@
 /* OLYMPUS DASH 3D loader (tools/web_public/olympus/dash3d.js, night-dash3dB 2026-12-07; owner: "tons of stuff 3D, every dashboard, things spinning,
  * moving, all the effects"). A classic script, ~4 kB, the ONLY eager file: it never slows the first paint.
  *
- *   <link rel="stylesheet" href="../olympus/dash3d.css?v=d2">
+ *   <link rel="stylesheet" href="../olympus/dash3d.css?v=d3">
  *   <div class="d3-host" data-dash3d="emblem" data-d3-app="settings" data-d3-json="jarvis.json"></div>
- *   <script src="../olympus/dash3d.js?v=d3" defer></script>
+ *   <script src="../olympus/dash3d.js?v=d4" defer></script>
  *
  * Kinds (dash3d-scenes.js): city (Data City: every live feed a building, height = freshness), funnel (Websites: leads flowing through the
  * pipeline), ring (an arena's apps as a carousel / constellation; data-d3-arena = nq | data | ... | az), emblem (the shared header: the app's

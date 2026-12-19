@@ -7,10 +7,10 @@
 // Draw calls stay flat whatever the data: 40k buildings are still one draw (the tier's cap keeps the triangles in budget).
 import * as THREE from '../jarvis/three.module.min.js';
 import { createRenderer } from '../olympus/render.js';
-import * as SH from './shaders.js?v=g5';
+import * as SH from './shaders.js?v=g6';
 import { buildLandmark, spinLandmark, disposeGroup } from './landmarks.js';
 import { rgb, clamp, rng, hash32 } from './util.js';
-import { buildMetropolis } from './metropolis.js?v=m3';
+import { buildMetropolis } from './metropolis.js?v=m4';
 
 /** What each render-core tier may draw: buildings per city, hub miniature instances in all, weather and roof-glow points. */
 export const TIERS = {

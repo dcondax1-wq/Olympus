@@ -14,11 +14,11 @@
 import * as THREE from '../jarvis/three.module.min.js';
 import { createRenderer } from '../olympus/render.js';
 import * as M from '../olympus/materials.js';
-import { scenery, rng } from './citylayout.js?v=night8';
+import { scenery, rng } from './citylayout.js?v=night9';
 import { STATUS_COLOR, dayFactor, etHour, pairOf } from './cityfeed.js';
 import { Rig } from './cityrig.js?v=night5';
-import { createCityFx } from './cityfx.js?v=night5';
-import { skylinePorts } from './skylineports.js?v=night5';
+import { createCityFx } from './cityfx.js?v=night6';
+import { skylinePorts } from './skylineports.js?v=night6';
 import { cityLinks, LINK_SEGMENTS } from './citylinks.js';
 import { districtCamera } from './citynav.js?v=nav1';
 

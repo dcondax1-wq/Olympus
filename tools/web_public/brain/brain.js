@@ -190,7 +190,7 @@ function chartCard(r) {
 }
 async function mountChart(r) {
   const wrap = $('rChartBox'); if (!wrap) { if (S.chart) { S.chart.dispose(); S.chart = null; } return; }
-  const mod = await import('./chart3d.js?v=b2');
+  const mod = await import('./chart3d.js?v=b3');
   window.__KC = mod.KIND_COLOR;
   for (const s of document.querySelectorAll('.legend span')) s.style.setProperty('--k', mod.KIND_COLOR[s.dataset.k] || '#626568');
   if (S.chart) S.chart.dispose();

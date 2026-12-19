@@ -17,15 +17,15 @@
 <!-- PYTHIA (OLYMPUS, AGORA look, 2026-11-10): the risk calendar. pythiacore.js = the pure logic (node-tested: dates, New York time from the daylight-saving rule, the roll); pythia.js = the page (ES module); pythiawheel.js = the marble wheel of days in 3D (its own module tag: if it fails the page draws the flat twin).
      Reads the bundled events.json (hand-maintained, each date marked "check" when not certain), ../home.json (today's live brief, optional) and fixture.json (DEMO, only when events.json is missing); sends nothing. Text only through textContent / createElementNS. -->
 <script>(function () { var d = document.documentElement; try { if (window.top !== window) d.classList.add('framed'); } catch (e) { d.classList.add('framed'); } })();</script>
-<link rel="stylesheet" href="../olympus/olympus.css?v=o8">
-<link rel="stylesheet" href="../olympus/agora.css?v=a13">
-<script src="../olympus/themes.js?v=o13"></script>
+<link rel="stylesheet" href="../olympus/olympus.css?v=o9">
+<link rel="stylesheet" href="../olympus/agora.css?v=a14">
+<script src="../olympus/themes.js?v=o14"></script>
 <script src="../home_feed.js?v=10"></script><!-- night-feedsB: before the kit (a missing file never trips its "could not load"): home.json / data.json with the PC's post laid over -->
-<script src="../olympus/olympus.js?v=o39" data-app="pythia"></script>
-<script src="../olympus/intro-app.js?v=i16" defer></script>
-<script src="../olympus/polis-life.js?v=pl6" defer></script>
+<script src="../olympus/olympus.js?v=o40" data-app="pythia"></script>
+<script src="../olympus/intro-app.js?v=i17" defer></script>
+<script src="../olympus/polis-life.js?v=pl7" defer></script>
 <script src="../olympus/a11y.js" defer></script>
-<script src="../olympus/agora-ui.js?v=25" defer></script>
+<script src="../olympus/agora-ui.js?v=26" defer></script>
 <script>(function () { var r = document.documentElement.style; r.setProperty('--oly-accent', '#60ade0'); r.setProperty('--oly-accent-rgb', '224, 176, 96'); })();</script>
 <link rel="stylesheet" href="pythia.css?v=a1q">
 </head>
@@ -77,7 +77,7 @@
   <p class="foot" id="notes"></p>
   <p class="foot" id="foot">Pythia reads its own hand-kept list and sends nothing. All times are New York (ET). It is a calendar, not a forecast: it never places or changes an order and it does not change what the bots do. "Check date" means confirm the date on the agency's or the exchange's own page.</p>
 </main>
-<script type="module" src="pythia.js?v=a1"></script>
-<script type="module" src="pythiawheel.js?v=w8" onerror="window.PYTHIA_WHEEL_FAIL = 1"></script>
+<script type="module" src="pythia.js?v=a2"></script>
+<script type="module" src="pythiawheel.js?v=w9" onerror="window.PYTHIA_WHEEL_FAIL = 1"></script>
 </body>
 </html>

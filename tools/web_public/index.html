@@ -10,7 +10,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark">
-<style>@view-transition{navigation:auto;types:oly-warp}</style><link rel="stylesheet" href="olympus/warp.css?v=w4" media="print" onload="this.media='all'"><!-- the world-to-world jump (olympus/warp.js): this page opts in before any style is computed; the arrival sheet never holds the first frame -->
+<style>@view-transition{navigation:auto;types:oly-warp}</style><link rel="stylesheet" href="olympus/warp.css?v=w5" media="print" onload="this.media='all'"><!-- the world-to-world jump (olympus/warp.js): this page opts in before any style is computed; the arrival sheet never holds the first frame -->
 <script>/* FIRST PAINT (day-arenas 2026-11-20, DESIGN): Home's small home.json starts here, with the page, not after main.js (it waited 3 s behind 50 scripts on a phone line); main.js picks this promise up as window.HOMEP0 */try { window.HOMEP0 = fetch('home.json?t=' + Date.now(), { cache: 'no-store', priority: 'high' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); } catch (e) {}</script>
 <title>Zenith</title>
 <meta name="description" content="NQ futures paper bot on the LIT strategy: bot status, MFFU eval tracker, trades, replays, backtest results and the research lab. The previous strategy is kept in the Archive.">
@@ -1001,7 +1001,7 @@ a.lnk { color: var(--accent-2); text-decoration: underline; text-decoration-colo
   .acc-grid i { height: 36px; }
 }
 </style>
-<link rel="stylesheet" href="space.css?v=1"><link rel="stylesheet" href="mission.css?v=2"><link rel="stylesheet" href="polish.css?v=4f"><link rel="stylesheet" href="zenith.css?v=10">
+<link rel="stylesheet" href="space.css?v=2"><link rel="stylesheet" href="mission.css?v=3"><link rel="stylesheet" href="polish.css?v=4f"><link rel="stylesheet" href="zenith.css?v=10">
 <link rel="stylesheet" href="zenith_agora.css?v=a5dq">
 <!-- OLYMPUS theme (olympus/themes.js; the owner picks it on the Gate's Look row or in Jarvis: Look; key 'olympus.theme'): every colour
      of the dashboard's sheets reads a theme slot with today's AGORA colour as its fallback (tools/theme_tokenize.py), so a theme
@@ -1042,7 +1042,7 @@ a.lnk { color: var(--accent-2); text-decoration: underline; text-decoration-colo
     var was = own();
     if (window.MutationObserver) new MutationObserver(function () { if (own() !== was) { was = own(); T.apply('page', opts); } }).observe(R, { attributes: true, attributeFilter: ['data-theme'] });
   }
-  var s = document.createElement('script'); s.src = 'olympus/themes.js?v=o13'; s.async = true; s.onload = go; document.head.appendChild(s);
+  var s = document.createElement('script'); s.src = 'olympus/themes.js?v=o14'; s.async = true; s.onload = go; document.head.appendChild(s);
 })();</script>
 <script>
 /* Inside Jarvis (2026-11-01, owner: "on Jarvis I can switch between that mode [Jarvis], zenith mode with all of the
@@ -1169,7 +1169,7 @@ html[data-oly-scheme="light"] {
 <!-- deep space (2026-10-29): the static CSS sky paints at once; the WebGL scene (fx.js, space.js) fades in over it -->
 <div class="space-css" aria-hidden="true"><i class="sc-stars"></i><i class="sc-stars sc-b"></i><i class="sc-mw"></i><i class="sc-sun"></i><i class="sc-moon"></i><i class="sc-earth"></i></div>
 <!-- the intro (2026-10-30): first open of the day only, skippable (tap / any key / Skip), never with reduced motion -->
-<div id="splash" aria-hidden="true"><canvas id="spCv"></canvas><div class="sp-orbs"><i style="--c:#7a7d80;--a0:0deg;--dl:0s"></i><i style="--c:#3b3e41;--a0:120deg;--dl:.1s"></i><i style="--c:#4baff1;--a0:240deg;--dl:.2s"></i></div>
+<div id="splash" aria-hidden="true"><canvas id="spCv"></canvas><div class="sp-orbs"><i style="--c:#7a7d80;--a0:0deg;--dl:0s"></i><i style="--c:#3b3e41;--a0:120deg;--dl:.1s"></i><i style="--c:#a4aab1;--a0:240deg;--dl:.2s"></i></div>
   <div class="sp-in"><img src="zenith-icon.webp?v=1" alt="" width="132" height="132" decoding="async">
   <div class="sp-t">Zenith</div><div class="sp-s">Zlarior · ATLAS · NQ futures · read-only</div><div class="sp-line" id="spLine"></div><div class="sp-bar"><i></i></div></div>
   <button type="button" class="sp-skip" id="spSkip">Skip</button></div>
@@ -1200,11 +1200,11 @@ html[data-oly-scheme="light"] {
   <nav class="tabs" id="tabs" aria-label="Main"></nav>
 </div>
 <div class="toast" id="toast"></div>
-<link rel="stylesheet" href="pillars/hero.css?v=c3" media="print" onload="this.media='all'"><script src="main.js?v=w15n" defer fetchpriority="high"></script>
+<link rel="stylesheet" href="pillars/hero.css?v=c4" media="print" onload="this.media='all'"><script src="main.js?v=w15n" defer fetchpriority="high"></script>
 <script>addEventListener('load', function () { setTimeout(function () { import('./pillars/hero.js?v=c12e6m').catch(function () {}); }, 600); });</script><!-- day-pillars2: the Four Pillars hero, after the page (not in the eager-JS budget) --><!-- the Zenith app itself (QA Round 7: was a 422 KB inline script; deferred so the skeleton paints first) -->
 <script src="zenith_settle.js?v=6" defer></script><!-- day-arenas DESIGN: Home start-up changes happen behind a still copy of the last frame, shown in one step (no cascade of jumps) -->
 <script type="module">import * as T from "./olympus/truth.js?v=r20"; window.OLYMPUS_TRUTH = T;</script><!-- one source for drawdown / balance / data age (QA round 6) -->
-<script src="extras.js?v=3" defer fetchpriority="high"></script>
+<script src="extras.js?v=4" defer fetchpriority="high"></script>
 <script src="hub.js?v=11d" defer fetchpriority="high"></script>
 <script src="more.js?v=q6be" defer></script>
 <script src="pc_feed.js?v=n14" defer></script>
@@ -1213,40 +1213,40 @@ html[data-oly-scheme="light"] {
 <script src="tradepics.js?v=3" defer></script>
 <script src="brain.js?v=b14e6m" defer></script>
 <script src="alerts.js?v=6" defer></script><script src="ai.js?v=2" defer></script>
-<script src="perfcore.js?v=1" defer></script>
+<script src="perfcore.js?v=2" defer></script>
 <script src="perf.js?v=1" defer></script>
-<script src="secondcore.js?v=10" defer></script>
+<script src="secondcore.js?v=11" defer></script>
 <script src="second.js?v=7" defer></script>
 <script src="scalecore.js?v=1d" defer></script>
 <script src="scale.js?v=1" defer></script>
-<script src="moneycore.js?v=2" defer></script>
-<script src="goals.js?v=7" defer></script>
+<script src="moneycore.js?v=3" defer></script>
+<script src="goals.js?v=8" defer></script>
 <script src="launch.js?v=1" defer></script>
 <script src="features.js?v=3d" defer></script>
-<script src="learning.js?v=1" defer></script>
+<script src="learning.js?v=2" defer></script>
 <script src="clean.js?v=5" defer></script>
-<script src="board.js?v=3" defer></script>
-<script src="real.js?v=3" defer></script>
-<script src="liveview.js?v=7" defer></script>
+<script src="board.js?v=4" defer></script>
+<script src="real.js?v=4" defer></script>
+<script src="liveview.js?v=8" defer></script>
 <script src="missioncore.js?v=3" defer></script>
 <script src="mission.js?v=2" defer></script>
 <script src="holo.js?v=6e1b6afa" defer></script>
-<script src="blitzcore.js?v=3" defer></script>
+<script src="blitzcore.js?v=4" defer></script>
 <script src="mindcore.js?v=m10e6m" defer></script>
-<script src="deckcore.js?v=2" defer></script>
+<script src="deckcore.js?v=3" defer></script>
 <script src="blitz.js?v=2" defer></script>
 <script src="fleet.js?v=1" defer></script>
-<script src="statuscore.js?v=3" defer></script>
+<script src="statuscore.js?v=4" defer></script>
 <script src="polish.js?v=4" defer></script>
-<script src="procore.js?v=1" defer></script>
+<script src="procore.js?v=2" defer></script>
 <script src="pro.js?v=2" defer></script>
-<script src="zenithcore.js?v=3" defer></script>
+<script src="zenithcore.js?v=4" defer></script>
 <script src="zenith.js?v=2" defer></script>
-<script src="zenith_hero.js?v=7" defer></script>
-<script src="launcher.js?v=l28" defer></script>
-<script src="olympus/a11y.js?v=a22" defer></script><!-- A11Y K9 (day-arenas DESIGN): focus ring, auto names, text growth -->
-<script src="zenith_money.js?v=4" defer></script>
-<script src="moneynowcore.js?v=q11" defer></script>
+<script src="zenith_hero.js?v=8" defer></script>
+<script src="launcher.js?v=l29" defer></script>
+<script src="olympus/a11y.js?v=a23" defer></script><!-- A11Y K9 (day-arenas DESIGN): focus ring, auto names, text growth -->
+<script src="zenith_money.js?v=5" defer></script>
+<script src="moneynowcore.js?v=q12" defer></script>
 <script src="moneynow.js?v=1" defer></script>
 <script src="sessioncore.js?v=3" defer></script>
 <script src="sessionday.js?v=1" defer></script>
@@ -1254,8 +1254,8 @@ html[data-oly-scheme="light"] {
 <script src="zenith_pages.js?v=1" defer></script>
 <script src="zenith_nq.js?v=5" defer></script>
 <script src="embed.js?v=1" defer></script>
-<script src="olympus/zeus_core.js?v=19" defer></script>
-<script src="olympus/dashfx.js?v=d3" defer></script><script src="zenith_fx.js?v=5" defer></script>
+<script src="olympus/zeus_core.js?v=20" defer></script>
+<script src="olympus/dashfx.js?v=d4" defer></script><script src="zenith_fx.js?v=6" defer></script>
 <script>/* ZEUS (2026-11-18, night-zcard): Home starts with ONE ZEUS card (olympus/zeus_core.js, the same matching as hub/zeus.html): PC reported X min ago
    (red PC SILENT), one line per real account (stage, balance, $ to pass / payout, today's $), the ZEUS edge chip; a tap opens hub/zeus.html.
    Kept the first child of #page through every Home redraw; other pages never show it. Paper / cloud ledgers stay lower (Money now: "Paper test"). */
@@ -1263,7 +1263,7 @@ document.addEventListener('DOMContentLoaded', function () { var Z = window.ZEUS_
   if (Z && Z.keep && pg) Z.keep(pg, { when: function () { return typeof PAGE === 'undefined' || PAGE == null ? !/^#\/(?!today\b)[a-z]/.test(location.hash) : PAGE === 'today'; } }); });</script>
 <script>/* POLIS life on the Zenith home (QA round 6): the herald's banner under the status and the accounts, put back after every live redraw; hidden when the city file has no news */
 /* speed (2026-11-18): the herald's library (28 KB gzipped) arrives after the page has loaded, never in the deferred chain the first view waits on */
-addEventListener('load', function () { setTimeout(function () { var s = document.createElement('script'); s.src = 'olympus/polis-life.js?v=pl6'; s.async = true;
+addEventListener('load', function () { setTimeout(function () { var s = document.createElement('script'); s.src = 'olympus/polis-life.js?v=pl7'; s.async = true;
   s.onload = function () { var L = window.OLYMPUS_POLIS_LIFE, pg = document.getElementById('page'); if (L && L.keep && pg) L.keep(pg, 'herald', { label: 'The herald cries the latest news', when: function () { return typeof PAGE !== 'undefined' && PAGE === 'today'; } }); };
   document.head.appendChild(s); }, 0); });</script>
 </body>
