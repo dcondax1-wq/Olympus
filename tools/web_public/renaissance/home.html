@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="emblem.css?v=2">
-<link rel="stylesheet" href="home5.css?v=2">
+<link rel="stylesheet" href="home5.css?v=3">
 <style>/* THE APP-OPEN INTRO (owner 12-18 14:12 ET): one film sized for his iPhone, his song over it, nothing written on it. */
 #forge{position:fixed;inset:0;z-index:2147483000;background:#000;opacity:1;transition:opacity .45s ease;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 #forge[hidden]{display:none}
@@ -61,66 +61,18 @@ html.forge-on::after{display:none!important}   /* the light-mode strip under the
   <p class="h5-date" id="h5date"></p>
   <div data-botlight style="min-height:44px" class="h5-bot"></div><!-- the bot light (botlight.js): the owner's main safety signal, on every page -->
   <nav aria-label="Areas"><ul class="h5-list" id="h5list"></ul></nav>
-  <!-- EVERYTHING (owner 2026-12-18 "Organization throughout so I know where everything is"): every page, by area, one tap each.
-       Plain links, no data (the five cards above carry the live numbers). home.html#map opens it. -->
+  <!-- EVERYTHING (owner 2026-12-18 "Organization throughout so I know where everything is"; 12-19 "table contents"): every page, in
+       6 rooms, one tap each, drawn from rooms.js (the one map). Plain links, no data (the five cards above carry the live numbers).
+       home.html#map opens it; home.html#room-data jumps to one room. -->
   <section class="h5-map" id="map" aria-labelledby="h5mapT">
     <h2 class="h5-map-t" id="h5mapT">Everything</h2>
-    <p class="h5-map-s">Every page, by area. One tap each.</p>
-  <div class="h5-grp">
-    <h3 class="h5-gt">Trading</h3>
-    <ul class="h5-mlist">
-      <li><a href="trading.html"><span class="h5-mt">Trading</span><span class="h5-md">Live bots and the NQ price</span></a></li>
-      <li><a href="mffu.html"><span class="h5-mt">MFFU Center</span><span class="h5-md">Every account, its rules and room</span></a></li>
-      <li><a href="bots.html"><span class="h5-mt">Bots HQ</span><span class="h5-md">Each bot's health and switches</span></a></li>
-      <li><a href="activity.html"><span class="h5-mt">Activity</span><span class="h5-md">What happened, newest first</span></a></li>
-      <li><a href="../nq/alerts.html"><span class="h5-mt">Alerts</span><span class="h5-md">The last 50 bot notices</span></a></li>
-      <li><a href="../nq/brains.html"><span class="h5-mt">The brains</span><span class="h5-md">Every check a bot made, live</span></a></li>
-      <li><a href="../journal/"><span class="h5-mt">Trade journal</span><span class="h5-md">Every trade, with the chart</span></a></li>
-      <li><a href="../kalshi/"><span class="h5-mt">Kalshi</span><span class="h5-md">The Kalshi bot</span></a></li>
-    </ul>
-  </div>
-  <div class="h5-grp">
-    <h3 class="h5-gt">Data</h3>
-    <ul class="h5-mlist">
-      <li><a href="data.html"><span class="h5-mt">Data</span><span class="h5-md">Market data and the Data room</span></a></li>
-      <li><a href="../nq/market.html"><span class="h5-mt">Market Brain</span><span class="h5-md">What to expect in NQ today</span></a></li>
-      <li><a href="../nq/orderflow.html"><span class="h5-mt">Order flow</span><span class="h5-md">Key levels and the tape read</span></a></li>
-      <li><a href="graph.html"><span class="h5-mt">Knowledge graph</span><span class="h5-md">How everything connects</span></a></li>
-      <li><a href="hubs/terrain.html"><span class="h5-mt">Market terrain</span><span class="h5-md">Data hub: NQ sessions in 3D</span></a></li>
-      <li><a href="hubs/vol.html"><span class="h5-mt">Volatility weather</span><span class="h5-md">Data hub: VIX and VXN as a storm</span></a></li>
-      <li><a href="hubs/calendar.html"><span class="h5-mt">Event clock</span><span class="h5-md">Data hub: the next big US release</span></a></li>
-      <li><a href="hubs/brain.html"><span class="h5-mt">Research galaxy</span><span class="h5-md">Data hub: every research note</span></a></li>
-    </ul>
-  </div>
-  <div class="h5-grp">
-    <h3 class="h5-gt">Money</h3>
-    <ul class="h5-mlist">
-      <li><a href="money.html"><span class="h5-mt">Money</span><span class="h5-md">Real money, cash flow, expenses</span></a></li>
-      <li><a href="../nq/payouts.html"><span class="h5-mt">Payouts</span><span class="h5-md">Each funded account's payout line</span></a></li>
-      <li><a href="../business/taxes.html"><span class="h5-mt">Taxes</span><span class="h5-md">What to set aside, and when</span></a></li>
-      <li><a href="../ledger/"><span class="h5-mt">Ledger</span><span class="h5-md">Payouts, costs, receipts</span></a></li>
-    </ul>
-  </div>
-  <div class="h5-grp">
-    <h3 class="h5-gt">Business and life</h3>
-    <ul class="h5-mlist">
-      <li><a href="agency.html"><span class="h5-mt">Agency</span><span class="h5-md">Website leads, drafts to OK</span></a></li>
-      <li><a href="planner.html"><span class="h5-mt">Planner</span><span class="h5-md">Today, this week, goals</span></a></li>
-    </ul>
-  </div>
-  <div class="h5-grp">
-    <h3 class="h5-gt">JARVIS</h3>
-    <ul class="h5-mlist">
-      <li><a href="more.html"><span class="h5-mt">JARVIS</span><span class="h5-md">Ask anything, by voice or text · tools and settings</span></a></li>
-      <li><a href="night.html"><span class="h5-mt">Night report</span><span class="h5-md">What the night shift did</span></a></li>
-      <li><a href="today.html"><span class="h5-mt">Classic Home</span><span class="h5-md">The old Home, every panel</span></a></li>
-      <li><a href="../settings/"><span class="h5-mt">All settings</span><span class="h5-md">Looks, alerts, the PC link</span></a></li>
-    </ul>
-  </div>
+    <p class="h5-map-s">Every page, in 6 rooms. One tap each.</p>
+    <div data-rooms><p class="h5-map-s">Loading the map&hellip;</p></div><!-- drawn from rooms.js, THE ONE MAP (owner 12-19): one list, every page one home -->
   </section>
   <p class="h5-foot"><span>Live from your PC, money file, agency bot and planner.</span><a href="today.html">Classic view</a></p>
 </main>
 <script src="names.js"></script>
+<script src="rooms.js?v=1" defer></script><!-- the one map: draws Everything below (tests/test_rooms_map.py) -->
 <script type="module" src="ren-live.js?v=d11"></script>
 <script type="module" src="home5.js?v=4"></script>
 <script src="botlight.js?v=5" defer></script>

@@ -83,16 +83,20 @@ def static():
     t = rd("today.html")
     check("a. the classic Home lives on as today.html (its Home tab goes to home.html), and Home links to it",
           'href="home.html"' in t and 'href="today.html"' in h)
-    # owner 12-18 "Organization throughout so I know where everything is": one map of every page, by area, under the five cards
+    # owner 12-18 "Organization throughout so I know where everything is" + 12-19 "table contents": one map of every page, under the
+    # five cards, drawn from rooms.js (THE ONE MAP; tests.test_rooms_map checks the list itself: every app page one home, no dead link)
     m = h.split('<section class="h5-map" id="map"', 1)[1].split("</section>", 1)[0] if '<section class="h5-map" id="map"' in h else ""
-    groups = re.findall(r'<h3 class="h5-gt">([^<]+)</h3>', m)
-    hrefs = re.findall(r'<a href="([^"]+)">', m)
-    real = lambda u: os.path.exists(os.path.normpath(os.path.join(REN, u, "index.html" if u.endswith("/") else "")))
-    need = {"trading.html", "mffu.html", "bots.html", "activity.html", "data.html", "money.html", "agency.html", "planner.html", "more.html", "today.html",
+    from tests.test_rooms_map import rooms as _rooms
+    R = _rooms()
+    groups = [r["name"] for r in R]
+    hrefs = [it["href"] for r in R for it in r["items"]]
+    real = lambda u: os.path.exists(os.path.normpath(os.path.join(REN, u.split("#")[0], "index.html" if u.split("#")[0].endswith("/") else "")))
+    need = {"trading.html", "mffu.html", "bots.html", "activity.html", "data.html", "money.html", "agency.html", "planner.html#daily", "more.html", "today.html",
             "hubs/terrain.html", "hubs/vol.html", "hubs/calendar.html", "hubs/brain.html",   # the 4 Data hubs (12-18)
             "../journal/", "../kalshi/", "../ledger/", "../settings/"}   # and every More tool (one map of everything); oracle/ retired 12-18 (Archived)
-    check(f"a. Everything (home.html#map): every page by area ({len(hrefs)} links in {len(groups)} groups), each a real file, every tab and sub-page there",
-          groups == ["Trading", "Data", "Money", "Business and life", "JARVIS"] and hrefs and all(real(u) for u in hrefs) and need <= set(hrefs)
+    check(f"a. Everything (home.html#map): drawn from rooms.js ({len(hrefs)} pages in {len(groups)} rooms), each a real file, every tab and sub-page there",
+          'data-rooms' in m and '<script src="rooms.js?v=' in h and groups == ["Trading", "Money", "Data", "Planner", "Agency", "JARVIS"]
+          and hrefs and all(real(u) for u in hrefs) and need <= set(hrefs)
           and len(hrefs) == len(set(hrefs)) and "../oracle/" not in hrefs, (groups, [u for u in hrefs if not real(u)], "../oracle/" in hrefs))
 
 
@@ -218,6 +222,19 @@ def browser():
             bad = sorted({u for u in links if not exists(u, origin)})
             check(f"b. every link on Home goes to a real file ({len(links)} links), the classic view (today.html) among them",
                   links and not bad and any(u.split("#")[0].endswith("/renaissance/today.html") for u in links), bad[:6])
+            mp = p.evaluate("""() => [...document.querySelectorAll('#map .h5-grp')].map(g => ({ name: g.querySelector('.h5-gt').textContent,
+                shown: [...g.querySelectorAll('.h5-mlist > li:not(.h5-more-li)')].filter(li => li.getClientRects().length > 0).length,
+                all: g.querySelectorAll('.h5-mlist > li:not(.h5-more-li)').length, more: (g.querySelector('.h5-more') || {}).textContent || '' }))""")
+            check("b. Everything is drawn from the one map: 6 rooms in order, each shows its first 5 pages, the rest under 'More (n)'",
+                  [g["name"] for g in mp] == ["Trading", "Money", "Data", "Planner", "Agency", "JARVIS"]
+                  and all(g["shown"] == min(5, g["all"]) and (g["more"] == f"More ({g['all'] - 5})" if g["all"] > 5 else not g["more"]) for g in mp), mp)
+            p.click("#room-trading .h5-more")
+            opened = p.evaluate("() => [...document.querySelectorAll('#room-trading .h5-mlist > li:not(.h5-more-li)')].every(li => li.getClientRects().length > 0)")
+            check("b. a tap on More shows the rest of that room and says 'Show less'",
+                  opened and p.evaluate("document.querySelector('#room-trading .h5-more').textContent") == "Show less", opened)
+            p.click("#room-trading .h5-more")
+            p.evaluate("window.scrollTo(0, 0)")   # the More taps scrolled down to the map: back to the top for the checks below
+            p.wait_for_timeout(150)
             taps = AK.taps(p)
             check("b. every tap target >= 44 px, no sideways scroll", not taps and AK.no_sideways(p), taps[:6])
             pill = p.evaluate(PILL)

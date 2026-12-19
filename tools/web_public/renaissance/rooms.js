@@ -1,0 +1,135 @@
+/* THE ONE MAP (owner 2026-12-19: "it's going to get a lot very quick on this dashboard ... I need like 3 things that's really
+   going to help us stay organized, whether it's table contents"). Organizing idea 1 of 3: every page of Olympus has exactly ONE
+   home, in one of 6 rooms. Home's "Everything" (home.html#map) is drawn from this list; search and any later menu read it too.
+   tests/test_rooms_map.py fails when an app page has no home here, a link here is dead, or a page sits in two rooms.
+
+   Adding a page = one line in its room. Order = priority: a room shows its first 5, the rest sit under "More (n)".
+   Fields: t = name, d = one plain line, href = path from renaissance/, live = shows live numbers from the PC,
+   added = "YYYY-MM-DD" (the page shows a "New" tag for 14 days). Keep the list strict JSON between the two markers below
+   (the test reads it with Python). Plain classic script: window.OLY_ROOMS, no modules, no network. */
+(function () {
+  'use strict';
+  var ROOMS = /*ROOMS*/[
+    { "id": "trading", "name": "Trading", "items": [
+      { "t": "Trading", "d": "Live bots and the NQ price", "href": "trading.html", "live": true },
+      { "t": "MFFU center", "d": "Every account, its rules and room", "href": "mffu.html", "live": true },
+      { "t": "Bots HQ", "d": "Why each bot trades or waits", "href": "bots.html", "live": true },
+      { "t": "Live trades", "d": "Each bot's trade now: entry, stop, target", "href": "../nq/live.html", "live": true },
+      { "t": "Activity", "d": "What happened, newest first", "href": "activity.html" },
+      { "t": "NQ chart", "d": "The live futures chart from your PC", "href": "../nq/index.html#chartCard", "live": true },
+      { "t": "Accounts", "d": "Balance, room and rules, per account", "href": "../nq/accounts.html" },
+      { "t": "Bot brains", "d": "Every rule each bot checks, live", "href": "../nq/brains.html" },
+      { "t": "Trade journal", "d": "Every trade, with the chart", "href": "../journal/" },
+      { "t": "Alerts", "d": "The last 50 bot notices", "href": "../nq/alerts.html" },
+      { "t": "PC health", "d": "Is the trading PC on and posting", "href": "../nq/pchealth.html" },
+      { "t": "Bots live", "d": "Both bots now, with the report's age", "href": "../nq/" },
+      { "t": "Kalshi", "d": "The Kalshi bot", "href": "../kalshi/" }
+    ] },
+    { "id": "money", "name": "Money", "items": [
+      { "t": "Money", "d": "Real money, cash flow, expenses", "href": "money.html" },
+      { "t": "Payouts", "d": "Each funded account's payout line", "href": "../nq/payouts.html" },
+      { "t": "Money plan", "d": "From evals to the next payout", "href": "../business/plan.html" },
+      { "t": "Ledger", "d": "Payouts, costs, receipts", "href": "../ledger/" },
+      { "t": "Taxes", "d": "What to set aside, and when", "href": "../business/taxes.html" }
+    ] },
+    { "id": "data", "name": "Data", "items": [
+      { "t": "Data", "d": "Market data and the Data room", "href": "data.html" },
+      { "t": "Market Brain", "d": "What to expect in NQ today", "href": "../nq/market.html" },
+      { "t": "Data room", "d": "All the NQ data, full screen and moving", "href": "dataroom.html" },
+      { "t": "Order flow", "d": "Key levels and the tape read", "href": "../nq/orderflow.html" },
+      { "t": "Market terrain", "d": "Data hub: NQ sessions in 3D", "href": "hubs/terrain.html" },
+      { "t": "Volatility weather", "d": "Data hub: VIX and VXN as a storm", "href": "hubs/vol.html" },
+      { "t": "Event clock", "d": "Data hub: the next big US release", "href": "hubs/calendar.html" },
+      { "t": "Research galaxy", "d": "Data hub: every research note", "href": "hubs/brain.html" },
+      { "t": "Knowledge graph", "d": "How everything connects", "href": "graph.html" },
+      { "t": "Brain view", "d": "Every note as a glowing 3D sphere", "href": "brainview.html" }
+    ] },
+    { "id": "planner", "name": "Planner", "items": [
+      { "t": "Today", "d": "Today's plan and focus", "href": "planner.html#daily" },
+      { "t": "This week", "d": "The week at a glance", "href": "planner.html#weekly" },
+      { "t": "Tasks", "d": "Everything to do, by area", "href": "planner.html#tasks" },
+      { "t": "Goals", "d": "The big goals and the steps", "href": "planner.html#goals" }
+    ] },
+    { "id": "agency", "name": "Agency", "items": [
+      { "t": "Agency", "d": "Website leads, drafts to OK", "href": "agency.html" },
+      { "t": "Agency HQ", "d": "The whole website business", "href": "../agency/" },
+      { "t": "Demo sites", "d": "Sites made to show a lead", "href": "../agency/demos/" },
+      { "t": "Site factory", "d": "Builds a site from a brief", "href": "../agency/factory/" },
+      { "t": "Audits", "d": "What a lead's site gets wrong", "href": "../agency/audit/" },
+      { "t": "Call script", "d": "What to say on a call", "href": "../agency/call.html" },
+      { "t": "Website expert", "d": "Answers on sites and SEO", "href": "../agency/expert/" }
+    ] },
+    { "id": "jarvis", "name": "JARVIS", "items": [
+      { "t": "JARVIS", "d": "Ask anything, by voice or text", "href": "more.html" },
+      { "t": "Night report", "d": "What the night shift did", "href": "night.html" },
+      { "t": "All settings", "d": "Looks, alerts, the PC link", "href": "../settings/" },
+      { "t": "Classic Home", "d": "The old Home, every panel", "href": "today.html" },
+      { "t": "New assistant", "d": "Voice and answers, a preview", "href": "../aether/" }
+    ] }
+  ]/*END ROOMS*/;
+
+  var TOP = 5, NEW_DAYS = 14;
+  var isNew = function (it) {
+    if (!it.added) return false;
+    var t = Date.parse(it.added + 'T12:00:00');
+    return isFinite(t) && Date.now() - t < NEW_DAYS * 864e5;
+  };
+  var el = function (tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  };
+  var item = function (it) {
+    var li = el('li'), a = el('a'), name = el('span', 'h5-mt', it.t);
+    a.href = it.href;
+    if (isNew(it)) name.appendChild(el('em', 'h5-tag h5-tag-new', 'New'));
+    else if (it.live) name.appendChild(el('em', 'h5-tag', 'Live'));
+    a.appendChild(name);
+    a.appendChild(el('span', 'h5-md', it.d));
+    li.appendChild(a);
+    return li;
+  };
+  /* Draw every room into a [data-rooms] element: the first 5 pages, then "More (n)" in the 6th cell (the 2-column grid stays even). */
+  var render = function (box) {
+    var frag = document.createDocumentFragment();
+    ROOMS.forEach(function (room) {
+      var g = el('div', 'h5-grp'), h = el('h3', 'h5-gt', room.name), ul = el('ul', 'h5-mlist');
+      g.id = 'room-' + room.id;
+      ul.id = 'room-' + room.id + '-list';
+      g.appendChild(h);
+      var rest = [];
+      room.items.forEach(function (it, i) {
+        var li = item(it);
+        if (i >= TOP) { li.hidden = true; rest.push(li); }
+        ul.appendChild(li);
+      });
+      if (rest.length) {
+        var mli = el('li', 'h5-more-li'), b = el('button', 'h5-more', 'More (' + rest.length + ')');
+        b.type = 'button';
+        b.setAttribute('aria-expanded', 'false');
+        b.setAttribute('aria-controls', ul.id);
+        b.addEventListener('click', function () {
+          var open = b.getAttribute('aria-expanded') !== 'true';
+          rest.forEach(function (li) { li.hidden = !open; });
+          b.setAttribute('aria-expanded', open ? 'true' : 'false');
+          b.textContent = open ? 'Show less' : 'More (' + rest.length + ')';
+        });
+        mli.appendChild(b);
+        ul.appendChild(mli);
+      }
+      g.appendChild(ul);
+      frag.appendChild(g);
+    });
+    box.textContent = '';
+    box.appendChild(frag);
+  };
+  var flat = function () {
+    var out = [];
+    ROOMS.forEach(function (room) { room.items.forEach(function (it) { out.push({ room: room.id, roomName: room.name, t: it.t, d: it.d, href: it.href }); }); });
+    return out;
+  };
+  window.OLY_ROOMS = { rooms: ROOMS, flat: flat, render: render };
+  var go = function () { Array.prototype.forEach.call(document.querySelectorAll('[data-rooms]'), render); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+})();
