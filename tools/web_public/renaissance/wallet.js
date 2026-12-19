@@ -1,6 +1,6 @@
 /* HOME = THE WALLET (owner 2026-12-19: "you know how the Apple Wallet has like cards lined up? ... one for trading specific, one for data
  * specific, one for Jarvis, one for planner, and one for whatever else we have ... I'm really getting confused where everything is").
- * Six cards stacked like a wallet (Trading, Data, JARVIS, Planner, Money, Agency), each showing its top strip: icon, name, one live line.
+ * Seven cards stacked like a wallet (Trading, Data, JARVIS, Planner, Money, Agency, Personal: owner 12-19, his own stuff on this device), each showing its top strip: icon, name, one live line.
  * Tap a card: it slides to the top and opens (a big 'Open <area>' button + every page of that area from rooms.js, THE ONE MAP); the
  * others tuck into a stack at the bottom. Close: tap the tucked stack, tap the open card, swipe it down, Esc or the back gesture
  * (the open card is home.html#<area>, so a back link like home.html#data opens that card directly).
@@ -38,8 +38,30 @@ function plannerTasks() {
   } catch (e) { return []; }
 }
 
-/* ------------------------------------------------------------------ the six cards */
-const IDS = ['trading', 'data', 'jarvis', 'planner', 'money', 'agency'];
+/* Personal (owner 12-19): personal.js writes a tiny summary on this device ('ren.personal.home': upcoming shift times, bills in 7 days;
+   no names or notes). Read here every render, so "Next shift" counts down without opening the page. */
+function personalHome() {
+  try { const x = JSON.parse(localStorage.getItem('ren.personal.home') || 'null'); return x && typeof x === 'object' ? x : null; } catch (e) { return null; }
+}
+function hm12(ms) { const d = new Date(ms), h = d.getHours(), m = d.getMinutes(); return (h % 12 || 12) + ':' + String(m).padStart(2, '0') + ' ' + (h < 12 ? 'AM' : 'PM'); }
+function personalBand() {
+  const P = personalHome(), sub = 'Schedule, bills, dates, quick links';
+  if (!P) return { live: 'Add your schedule', n: '', l: '', sub };
+  const now = Date.now(), sh = (Array.isArray(P.shifts) ? P.shifts : []).find((o) => o && o.e > now);
+  let live;
+  if (sh && sh.s <= now) live = 'On shift till ' + hm12(sh.e);
+  else if (sh) {
+    const d0 = new Date(now), d1 = new Date(sh.s), same = d0.toDateString() === d1.toDateString();
+    const tmr = new Date(now + 864e5).toDateString() === d1.toDateString();
+    live = 'Next shift ' + (same ? '' : tmr ? 'tomorrow ' : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d1.getDay()] + ' ') + hm12(sh.s);
+  } else if (P.bills7) live = plural(P.bills7, 'bill') + ' this week';
+  else live = P.any ? 'All clear' : 'Add your schedule';
+  const n = P.sum7 != null && P.bills7 ? usd0(P.sum7) : P.bills7 ? String(P.bills7) : '';
+  return { live, n, l: P.sum7 != null ? 'due in 7 days' : 'bills in 7 days', sub: P.locked ? 'Locked with your passcode' : sub };
+}
+
+/* ------------------------------------------------------------------ the seven cards */
+const IDS = ['trading', 'data', 'jarvis', 'planner', 'money', 'agency', 'personal'];
 const META = {
   trading: { name: 'Trading', icon: 'i-trading', href: 'trading.html' },
   data: { name: 'Data', icon: 'i-data', href: 'data.html' },
@@ -47,6 +69,7 @@ const META = {
   planner: { name: 'Planner', icon: 'i-planner', href: 'planner.html' },
   money: { name: 'Money', icon: 'i-money', href: 'money.html' },
   agency: { name: 'Agency', icon: 'i-agency', href: 'agency.html' },
+  personal: { name: 'Personal', icon: 'i-personal', href: 'personal.html' },
 };
 let M = null, AGM = null, TASKS = plannerTasks();
 
@@ -93,11 +116,13 @@ function bandOf(id) {
     const c = AGM.money.clients, w = AGM.pipeline.waiting;
     return { live: plural(w, 'draft') + ' to OK', n: String(w), l: 'drafts to OK', sub: c ? plural(c, 'client') + ' \u00b7 ' + usd0(AGM.money.mrr) + ' a month' : 'No clients yet' };
   }
+  if (id === 'personal') return personalBand();
   return { live: '', n: '', l: '', sub: '' };
 }
 
 /* the dot: critical (red) / attention (amber) / good (green) / info (purple) / none */
 function dotLevel(id) {
+  if (id === 'personal') { const P = personalHome(); return P && P.late ? 'attention' : 'none'; }
   if (id === 'agency') return AGM && AGM.ok && AGM.pipeline && AGM.pipeline.waiting > 0 ? 'attention' : 'none';
   if (!M) return 'none';
   if (id === 'trading') return M.pc.planned ? 'none' : M.pc.state === 'down' || (M.ops && M.ops.level === 'bad') ? 'critical' : M.pc.state === 'trade' ? 'info' : M.ops && M.ops.level === 'warn' ? 'attention' : 'good';
@@ -334,7 +359,7 @@ function onData(m) {
   M = m; TASKS = plannerTasks(); render();
 }
 W.addEventListener('ren:data', (e) => onData(e.detail));
-W.addEventListener('storage', (e) => { if (e.key === 'ren.planner.tasks') { TASKS = plannerTasks(); render(); } });
+W.addEventListener('storage', (e) => { if (e.key === 'ren.planner.tasks' || e.key === 'ren.personal.home') { TASKS = plannerTasks(); render(); } });
 let agT = 0;
 async function loadAgency() {
   agT = Date.now();
@@ -353,7 +378,7 @@ D.addEventListener('visibilitychange', () => {
   dateLine(); TASKS = plannerTasks(); render();
   if (Date.now() - agT > 10 * 60 * 1000) loadAgency();
 });
-setInterval(() => { if (!D.hidden) dateLine(); }, 30000);
+setInterval(() => { if (!D.hidden) { dateLine(); render(); } }, 30000);
 
 function start() {
   build(); measure(); dateLine(); render();

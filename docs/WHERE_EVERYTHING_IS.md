@@ -1,6 +1,6 @@
 # Where everything is
 
-Home = 6 cards: Trading, Data, JARVIS, Planner, Money, Agency. Tap a card to open it.
+Home = 7 cards: Trading, Data, JARVIS, Planner, Money, Agency, Personal. Tap a card to open it.
 "Find anything" on Home searches every page below. Each page lives in exactly one card.
 This list is the plain-words copy of `tools/web_public/renaissance/rooms.js` (the map the app reads); paths are from `renaissance/`.
 A new page = one line in rooms.js and one line here (`tests/test_rooms_map.py` checks both).
@@ -69,3 +69,11 @@ A new page = one line in rooms.js and one line here (`tests/test_rooms_map.py` c
 - Audits - what a lead's site gets wrong - ../agency/audit/
 - Call script - what to say on a call - ../agency/call.html
 - Website expert - answers on sites and SEO - ../agency/expert/
+
+## Personal
+- Personal - your schedule, bills, dates, links (saved on this device only) - personal.html
+- Work schedule - shifts, next one counting down (also in the Planner) - personal.html#work
+- Bills - what is due this week, monthly total - personal.html#bills
+- Important dates - licence, insurance, birthdays - personal.html#dates
+- Security check - 2-step and passwords, account by account - personal.html#security
+- Lock and backup - passcode lock, move data to the PC - personal.html#backup
