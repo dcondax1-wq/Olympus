@@ -196,6 +196,8 @@ CENTER = """
   // lead 12-18 (live site, PC off for the weekend): the saved copy has ATLAS +$532 but no ledger, and the page said 'No trade yet (started
   // Nov 17): 8+ days ... BROKEN'. A balance off its start is a trade: the rule waits for the PC's ledger instead
   out.snapIdle = pick(run(null, NOW + 30 * 86400, { board: { kind: 'olympus-board', t: NOW + 29 * 86400, accounts: [{ key: 'atlas', balance: 25532.06, room: 649.1, stage: 'funded', src: 'PC last report', src_t: NOW + 29 * 86400 }] } }));
+  // finder 12-18 PM (live site, PC off): the saved copy of a Rapid has a balance but no P&L, and its card lost '$ to pass': balance - start
+  out.snapRapid = pick(run(null, NOW + 30 * 86400, { board: { kind: 'olympus-board', t: NOW + 29 * 86400, accounts: [{ key: 'rapid1', balance: 25230.58, floor: 24385.58, room: 845, stage: 'eval', src: 'PC last report', src_t: NOW + 29 * 86400 }] } }));
   out.none = pick(run(null, NOW));
   out.twice = pick(run(mod((l) => { l.accounts[0].eval.balance = 49192.5; })));
   // night-rapidready 2026-11-20: the Rapid EOD 25K bought tonight, once the PC reports it (id "rapid" = accounts.json pc)
@@ -284,6 +286,9 @@ def part_c():
     si = ({x["key"]: x for x in r["snapIdle"]["accts"]}.get("atlas") or {}).get("rules", {}).get("idle")
     check("c. the saved copy (PC off): ATLAS +$532 with no ledger is never 'No trade yet ... BROKEN' (a balance off its start is a trade): the 7-day rule waits for the PC's ledger",
           si is not None and si[0] == "info" and "needs the PC's ledger" in si[1], si)
+    sr = {x["key"]: x for x in r["snapRapid"]["accts"]}.get("rapid1") or {}
+    check("c. the saved copy (PC off) of a Rapid with no P&L: P&L = balance - start ($230.58), the card still says $1,269.42 to pass",
+          (sr.get("money") or {}).get("pnl") == 230.58 and (sr.get("target") or {}).get("left") == 1269.42, (sr.get("money"), sr.get("target")))
     s = r["silent"]
     check("c. the PC quiet for 3 h: 'PC SILENT ... not live', every card marked old (never live)", s["feed"]["kind"] == "old" and "PC SILENT" in s["feed"]["text"]
           and "not live" in s["feed"]["text"] and all(x["src"]["kind"] == "old" for x in s["accts"] if x["key"] in ("zlarior", "atlas", "fresh25"))
@@ -431,9 +436,10 @@ def part_e():
           "$49,192.78 · today $0.00" in t and "$3,807 to pass · room $1,025 · armed" in t, t[:700])
     # 12-18: with both Rapid EOD 25K rows live in the plan the Right-now list has 5 accounts: the 25K #2 row and the next-payout line now sit
     # just below the first screen at 390x844 (they were on it with 3 accounts). Kept honest: the first 4 accounts are on it, no page error.
-    check("e. first screen: ATLAS funded the MFFU way $73.20 · today +$186.00 · $1,277 to the payout · room $1,073 · armed; both Rapid EOD 25K rows (plan, SNAPSHOT) $25,230.58 / $24,888.86",
-          "$73.20 · today +$186.00" in t and "$1,277 to the payout · room $1,073 · armed" in t and "$25,230.58 · today - · room $845" in t
-          and "$24,888.86 · today - · room $869" in t and not o.get("errs"), t[:900])
+    # finder 12-18 PM: the saved Rapid rows have no P&L; balance - start gives them their '$ to pass' like every other eval card
+    check("e. first screen: ATLAS funded the MFFU way $73.20 · today +$186.00 · $1,277 to the payout · room $1,073 · armed; both Rapid EOD 25K rows (plan, SNAPSHOT) $25,230.58 · $1,269 to pass / $24,888.86 · $1,611 to pass",
+          "$73.20 · today +$186.00" in t and "$1,277 to the payout · room $1,073 · armed" in t and "$25,230.58 · today - · $1,269 to pass · room $845" in t
+          and "$24,888.86 · today - · $1,611 to pass · room $869" in t and not o.get("errs"), t[:900])
 
 
 def main():

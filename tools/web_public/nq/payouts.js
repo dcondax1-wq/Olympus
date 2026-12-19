@@ -1,7 +1,7 @@
 // PAYOUT TRACKER page (h6-payouts 2026-12-02). Model in payoutscore.js (pure, node-tested); this file fetches (GET) and draws.
 // Text only through textContent. Sends nothing, stores nothing. day-1218-themes: with no PC post at all (a fresh phone while the PC is off past
 // ntfy's 12 h), the page is built from the last PC report the site published (../board/board.json, payoutscore.js fromBoard), labelled with its time.
-import * as C from './payoutscore.js?v=3';
+import * as C from './payoutscore.js?v=4';
 import { idleText } from './payready.js?v=10';   // find-site-tradeby: the same 7-day words as the payout card
 
 const $ = (id) => document.getElementById(id);

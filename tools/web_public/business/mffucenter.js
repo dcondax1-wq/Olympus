@@ -232,6 +232,7 @@
                     : 'SNAPSHOT, not live: the site\'s saved copy', t: srcKind === 'plan' ? null : t, asof: srcKind === 'plan' || !t ? '' : asOf(t, now), ago: srcKind !== 'plan' && t ? ago(now - t) : '' },
                   life_why: life && life.why ? String(life.why).slice(0, 160) : '', base };
     // ---- money: MFFU shows a sim funded account from $0 (start balance $0, minimum balance -$1,000 on the 25K)
+    // finder 12-18 PM: a saved copy without a P&L (both Rapids while the PC is off) gets balance - start, so its card still says '$ to pass'
     const bal = base.balance ? base.balance.v : null, start = R ? R.start : null;
     const floor = base.floor ? base.floor.v : null, room = base.room ? base.room.v : null;
     const off = funded && start != null ? start : 0;              // funded: the bot's ledger is $25,000-based, MFFU's is $0-based
@@ -242,7 +243,7 @@
     const openPnl = pos && pos.pnl_usd != null ? pos.pnl_usd : 0;
     const today = l && l.today != null ? l.today : null;
     out.money = { balance: bal != null ? r2(bal - off) : null, ledger_balance: funded ? bal : null, start: start != null ? start - off : null,
-                  pnl: base.pnl ? base.pnl.v : null, today, open: pos ? pos.pnl_usd : null, floor: floor != null ? r2(floor - off) : null, room, mll, locked,
+                  pnl: base.pnl && base.pnl.v != null ? base.pnl.v : bal != null && start != null ? r2(bal - start) : null, today, open: pos ? pos.pnl_usd : null, floor: floor != null ? r2(floor - off) : null, room, mll, locked,
                   lock_at: lockAt != null ? lockAt - off : null, room_now: room != null ? r2(room + Math.min(0, openPnl)) : null };
     if (floor != null && mll && bal != null && !locked) {      // the EOD trail: the floor rises only after a close above the best close
       const peak = floor + mll, nf = Math.min(lockAt != null ? lockAt : Infinity, Math.max(floor, bal + openPnl - mll));

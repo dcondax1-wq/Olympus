@@ -28,6 +28,10 @@ def main():
     ok(b and b["p5"] <= b["p50"] <= b["p95"] and b["n_windows"] == len(rs) - HB.W + 1, "band: 5 <= 50 <= 95, rolling windows counted")
     ok(HB.band([1.0] * 10) is None, "band: fewer trades than the window -> None")
     ok(HB.pct_of(np.array([0.0, 1.0, 2.0, 3.0]), 1.5) == 50.0, "percentile of a live mean in the band")
+    from tools import forecast as FC  # finder 12-18 PM: a missing floor never silently means the plan's full drawdown
+    ok(FC.floor_of({"floor": 24881.18}, {"floor": 24500.0}, 25000.0, 1000.0) == (24881.18 - 25000.0, "board"), "floor: the board's first")
+    ok(FC.floor_of({"floor": None}, {"floor": 24500.0}, 25000.0, 1000.0) == (-500.0, "last saved forecast"), "floor: else the last saved forecast's")
+    ok(FC.floor_of({}, None, 25000.0, 1000.0) == (-1000.0, "assumed"), "floor: else the full drawdown, flagged 'assumed'")
     p = os.path.join(ROOT, "research", "forecast", "forecast.json")
     if os.path.exists(p):
         F = json.load(open(p, encoding="utf-8"))

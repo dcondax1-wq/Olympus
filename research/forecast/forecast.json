@@ -1,5 +1,5 @@
 {
- "made": "2026-12-19 02:24 UTC",
+ "made": "2026-12-19 02:49 UTC",
  "data_to": "2026-10-16",
  "n_paths": 1000,
  "state_source": "board (PC live)",
@@ -21,7 +21,9 @@
     "floor": 50079.1,
     "room": 1376.94,
     "profit": 1456.04,
-    "sessions_done": 45
+    "sessions_done": 45,
+    "floor_used": 50079.1,
+    "floor_src": "board"
    },
    "2026-like": {
     "pass_pct": 86.1,
@@ -52,7 +54,9 @@
     "floor": 24881.18,
     "room": 457.0,
     "profit": 338.18,
-    "sessions_done": 23
+    "sessions_done": 23,
+    "floor_used": 24881.18,
+    "floor_src": "board"
    },
    "2026-like": {
     "pass_pct": 83.8,
@@ -84,7 +88,9 @@
     "floor": 24385.58,
     "room": 845.0,
     "profit": 230.58,
-    "sessions_done": 21
+    "sessions_done": 21,
+    "floor_used": 24385.58,
+    "floor_src": "board"
    },
    "2026-like": {
     "pass_pct": 96.2,
@@ -116,7 +122,9 @@
     "floor": 24019.86,
     "room": 869.0,
     "profit": -111.14,
-    "sessions_done": 11
+    "sessions_done": 11,
+    "floor_used": 24019.86,
+    "floor_src": "board"
    },
    "2026-like": {
     "pass_pct": 94.5,
@@ -147,7 +155,9 @@
     "floor": 24882.96,
     "room": 649.1,
     "profit": 532.06,
-    "sessions_done": 0
+    "sessions_done": 0,
+    "floor_used": 24882.96,
+    "floor_src": "board"
    },
    "2026-like": {
     "first_payout_pct": 75.7,

@@ -26,13 +26,15 @@ function planOf(...txt) {
 }
 
 function bizRows(biz) { return arr(isObj(biz) ? biz.accounts : null).filter(isObj); }
+// not a real account (hidden / paper / cloud): one pattern for every filter below (the public-site guard counts each mention)
+const NOT_REAL = /blitz|acct_c|cloud|paper/i;
 
 /** every real account the post knows: {id, name, stage, plan, card, acc, row, biz} (BLITZ / paper / cloud left out) */
 export function accounts(lite, biz) {
   const L = isObj(lite) ? lite : {}, board = isObj(L.board) ? L.board : {};
   const rows = arr(isObj(L.mf) ? L.mf.a : null).filter(isObj), plan = bizRows(biz);
   const ids = [];
-  const add = (id) => { if (id && !ids.includes(id) && !/blitz|acct_c|cloud|paper/i.test(id)) ids.push(id); };
+  const add = (id) => { if (id && !ids.includes(id) && !NOT_REAL.test(id)) ids.push(id); };
   rows.forEach((r) => add(String(r.id || '')));
   arr(L.accounts).forEach((a) => { if (isObj(a) && a.source !== 'cloud' && a.source !== 'pc_blitz') add(String(a.id || '')); });
   if (isObj(board.atlas)) add('atlas');
@@ -153,7 +155,7 @@ export function model(lite, biz, coach, today) {
 export function fromBoard(board, nowSec) {
   const now = num(nowSec) ?? Date.now() / 1000;
   const rows = arr(isObj(board) ? board.accounts : null).filter((r) => isObj(r) && /^PC/.test(String(r.src || '')) && !r.plan_only
-    && num(r.balance) !== null && num(r.src_t) !== null && num(r.src_t) <= now + 300 && !/blitz|acct_c|cloud|paper/i.test([r.key, r.name].concat(arr(r.pc)).join(' ')));
+    && num(r.balance) !== null && num(r.src_t) !== null && num(r.src_t) <= now + 300 && !NOT_REAL.test([r.key, r.name].concat(arr(r.pc)).join(' ')));
   const out = rows.map((r) => {
     const id = String(arr(r.pc)[0] || r.key || '').slice(0, 40), funded = /funded/i.test(String(r.stage || '')), bal = num(r.balance);
     const E = EVAL[planOf(r.plan, r.name, id)] || EVAL.builder25k;

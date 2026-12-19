@@ -59,6 +59,16 @@ def sessions_since(day, S=None):
     return int(np.busday_count(day, dt.date.today().isoformat()))
 
 
+def floor_of(st, prev, start, mll):
+    """(floor relative to the start balance, where it came from). The board's floor first; else the last saved forecast's floor
+    for that account (a trailing floor only moves up, so an older one is closer than the start); else the plan's full drawdown,
+    flagged 'assumed' (finder 12-18 PM: with no floor the 25K #2 read 89.7% on ~$1,338 of room; its real $457 says 83.8%)."""
+    for f, how in ((st or {}).get("floor"), "board"), ((prev or {}).get("floor"), "last saved forecast"):
+        if f is not None:
+            return float(f) - start, how
+    return -float(mll), "assumed"
+
+
 def run(n=1000, offline=False, say=print):
     import rank as R
     U, RL, AR, SOA = R.U, R.RL, R.AR, R.SOA
@@ -73,6 +83,10 @@ def run(n=1000, offline=False, say=print):
            "accounts": {}, "words": {}}
     CUMS = {}
     PATHS = {m: U.mc_paths(S, key, n, length=HORIZON + 40, seed=7) for m, (key, _) in MARKETS.items()}
+    try:
+        prev = {k: (v or {}).get("state") or {} for k, v in (json.load(open(OUT, encoding="utf-8")).get("accounts") or {}).items()}
+    except (OSError, ValueError):
+        prev = {}
     for key, A in ACCTS.items():
         st = (state or {}).get(key)
         if not st or st.get("balance") is None:
@@ -81,11 +95,11 @@ def run(n=1000, offline=False, say=print):
         sp = R.spec(A["plan"])
         BYe, BYf = RL.mix_by(A["mix"]), RL.mix_by(A["mix"], news=A["plan"].startswith("mffu_rapid"))
         profit = float(st["balance"]) - A["start"]
-        floor_rel = float(st["floor"]) - A["start"] if st.get("floor") is not None else -sp["E"]["mll"]
+        floor_rel, floor_src = floor_of(st, prev.get(key), A["start"], sp["E"]["mll"])
         done = sessions_since(A["eval_start"], [str(d) for d in S]) if A.get("eval_start") else 0
         row = {"name": st.get("name"), "plan": A["plan"], "stage": "funded" if A.get("funded") else "eval", "strategies": list(A["mix"]),
                "state": {"balance": st["balance"], "floor": st.get("floor"), "room": st.get("room"), "profit": round(profit, 2),
-                         "sessions_done": done}}
+                         "sessions_done": done, "floor_used": round(A["start"] + floor_rel, 2), "floor_src": floor_src}}
         for m, P in PATHS.items():
             res = []
             for seq in P:
@@ -142,6 +156,10 @@ def run(n=1000, offline=False, say=print):
                     "pass_cum": [round(100 * sum(1 for x in ps if x <= k) / len(res), 1) for k in range(1, CUM + 1)],
                     "fail_cum": [round(100 * sum(1 for r in res if r[0] == "fail" and r[1] <= k) / len(res), 1) for k in range(1, CUM + 1)]}
         out["accounts"][key] = row
+        pu = (prev.get(key) or {}).get("floor_used")   # finder 12-18 PM: odds that move with no new bars name the input that moved
+        if pu is not None and abs(float(pu) - row["state"]["floor_used"]) > 0.5:
+            out.setdefault("changes", {})[key] = (f"floor input moved ${float(pu):,.2f} -> ${row['state']['floor_used']:,.2f} since the last run "
+                                                  "(the odds moved with the room, not the market)")
         a, b = row["2026-like"], row["2021-25-like"]
         if A.get("funded"):
             out["words"][key] = (f"{row['name']}: first payout {a['first_payout_pct']}% within 6 months in a 2026-like market "
@@ -149,6 +167,8 @@ def run(n=1000, offline=False, say=print):
         else:
             out["words"][key] = (f"{row['name']}: pass {a['pass_pct']}% / fail {a['fail_pct']}% in a 2026-like market (median "
                                  f"{a['pass_med_sessions']} sessions), {b['pass_pct']}% / {b['fail_pct']}% in a 2021-25-like one")
+        if floor_src == "assumed":
+            out["words"][key] += " (no floor reported: the plan's full drawdown assumed, so these odds may read high)"
         say(out["words"][key])
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     json.dump(out, open(OUT, "w", encoding="utf-8"), indent=1, default=float)
