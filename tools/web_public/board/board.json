@@ -1,7 +1,7 @@
 {
  "v": 1,
  "kind": "olympus-board",
- "t": 1797605994,
+ "t": 1797716905,
  "src": "cloud",
  "pc": {
   "t": null,
@@ -31,7 +31,7 @@
    "target_balance": 53000.0,
    "chip": "eval",
    "plan_only": false,
-   "age_s": 50636
+   "age_s": 161547
   },
   {
    "key": "atlas",
@@ -58,7 +58,7 @@
    ],
    "chip": "funded",
    "plan_only": false,
-   "age_s": 50636
+   "age_s": 161547
   },
   {
    "key": "rapid1",
@@ -85,7 +85,29 @@
    "target_balance": 26500.0,
    "chip": "eval",
    "plan_only": false,
-   "age_s": 50630
+   "age_s": 161541
+  },
+  {
+   "key": "rapid2",
+   "name": "Rapid EOD 25K #2",
+   "plan": "MFFU Rapid EOD 25K",
+   "status": "live",
+   "stage": "eval",
+   "balance": 24888.86,
+   "room": 869.0,
+   "floor": 24019.86,
+   "to_pass": 1611.14,
+   "locked": false,
+   "src": "PC last report",
+   "src_t": 1797555364,
+   "last": null,
+   "pc": [
+    "rapid2"
+   ],
+   "target_balance": 26500.0,
+   "chip": "eval",
+   "plan_only": false,
+   "age_s": 161541
   },
   {
    "key": "fresh25",
@@ -107,30 +129,17 @@
    "target_balance": 26500.0,
    "chip": "eval",
    "plan_only": false,
-   "age_s": 50630
-  },
-  {
-   "key": "rapid2",
-   "name": "Rapid EOD 25K (#2)",
-   "plan": "",
-   "status": "live",
-   "stage": "eval",
-   "balance": 24888.86,
-   "room": 869.0,
-   "floor": 24019.86,
-   "to_pass": 1611.14,
-   "locked": false,
-   "src": "PC last report",
-   "src_t": 1797555364,
-   "last": null,
-   "pc": [],
-   "not_in_plan": true,
-   "chip": "eval",
-   "plan_only": false,
-   "age_s": 50630
+   "age_s": 161541
   }
  ],
  "events": [
+  {
+   "id": "37cbd795359f",
+   "t": 1797716905,
+   "kind": "claude_note",
+   "text": "12-19 wave live (le-public-v372): Scout wall (colony, silk, queen, replay, 8 species), 3 new spiders + Before the bell card on Data, 3D web of the vault, Personal card (deep red) with Gmail + Calendar after a 10-min Google setup (google-setup.html). Jobs/CPI spider has no data (BLS blocks cloud serv",
+   "src": "claude"
+  },
   {
    "id": "cc44b24f10b7",
    "t": 1797284306,
