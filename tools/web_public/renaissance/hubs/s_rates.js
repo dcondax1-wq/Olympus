@@ -5,7 +5,7 @@
  * holds the 2s10s spread over the same days (above the zero line blue, an inverted curve glows red). Fed decision days cross the surface
  * as scan lines with NQ futures' 2 PM -> 4 PM move. Above it all float the latest FOMC statement's changed sentences against the one
  * before as redline cards (added green, removed red strike). Market data only, never an account; no $ figure. */
-import { boot, json, put, H, THREE } from './hubs.js?v=2';
+import { boot, json, put, H, THREE } from './hubs.js?v=3';
 
 const W = 12, D = 18, HS = 4.2, DOC = document;
 const MLAB = ['1M', '3M', '6M', '1Y', '2Y', '3Y', '5Y', '7Y', '10Y', '20Y', '30Y'];

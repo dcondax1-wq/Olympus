@@ -1,6 +1,6 @@
 /* Hub 08 · Scout 2.0, THE HIVE (owner 12-19: "all focus deep within the web crawler, make it look cooler, maybe multiple pages /
  * different speeds / more types of spiders ... Push the spider quickly"; "how can I see multiple at once doing work?"; the TikTok: a
- * spider crawling an NVDA 10-Q, pink boxes on the figures, a green bar on the row it extracts, Pause / 10 / 0.5x-4x / LIVE / Ask).
+ * spider crawling an NVDA 10-Q, boxes on the figures in each spider's colour, a green bar on the row it extracts, Pause / 10 / 0.5x-4x / LIVE / Ask).
  * One canvas, a wall of pages (phone: 4 strips, tablet 2x2, PC 4 columns), each with its own spider working at the same time:
  *   SCOUT  (cyan line spider, medium) reads the SEC filings: pink boxes on figures, the green row bar, observations.
  *   JUMPER (small, fast, hops in arcs with a dragline) skims the Fed statement and marks what changed since the last one
@@ -10,7 +10,7 @@
  * When a spider finishes its doc the page turns and it takes the next one nobody else holds (all 11 roam). Tap a page = FOCUS (the full
  * reading view with the HUD); Hive goes back. Each page is laid out once and painted to a bitmap; each frame draws the visible slice
  * clipped to its pane, then the live layer (boxes, fills, the web, trails, particles, the spider + its shadow). DPR cap 2, the loop
- * sleeps when hidden or under an intro film, a still frame for reduced motion / the OlyPerf 'off' tier. Never an account file. */
+ * sleeps when hidden or under an intro film, Reduce Motion / effects off only calm it (half speed); ?still=1 = one still frame. Never an account file. */
 const D = document, WIN = window;
 const PERF = WIN.OlyPerf || null;
 const $ = (id) => D.getElementById(id);
@@ -37,7 +37,7 @@ const SPECIES = {
   scout: { name: 'Scout', col: 'cyan', scale: 1, pace: 1, gait: 'walk', kk: 70, legT: 1, lp: 1, pref: (d) => (d.kind === 'business' ? 1 : 0) },
   jumper: { name: 'Jumper', col: 'jump', scale: 0.62, pace: 0.55, gait: 'hop', kk: 90, legT: 0.7, lp: 0.62, pref: (d) => (d.id === 'fomc' ? 1 : 0) },
   weaver: { name: 'Weaver', col: 'gold', scale: 1.18, pace: 1.75, gait: 'walk', kk: 22, legT: 1.7, lp: 1.08, pref: (d) => (d.id === 'ust' ? 2 : d.id === 'nq-week' ? 1 : 0) },
-  runner: { name: 'Runner', col: 'red', scale: 0.78, pace: 0.42, gait: 'walk', kk: 190, legT: 0.55, lp: 1.15, pref: (d) => (d.id === 'nq-week' ? 1 : 0) },
+  runner: { name: 'Runner', col: 'violet', scale: 0.78, pace: 0.42, gait: 'walk', kk: 190, legT: 0.55, lp: 1.15, pref: (d) => (d.id === 'nq-week' ? 1 : 0) },
 };
 const ORDER = ['scout', 'jumper', 'weaver', 'runner'];
 const cv = $('crawl'), ctx = cv.getContext('2d');
@@ -52,7 +52,7 @@ function palette() {
   const cs = getComputedStyle(D.body), v = (k) => cs.getPropertyValue('--cr-' + k).trim();
   const p = {};
   for (const k of ['bg', 'card', 'ink', 'head', 'dim', 'rule', 'mark', 'pink', 'pinkfill', 'pinkink', 'blue', 'cyan', 'body', 'green', 'greenink',
-    'teal', 'jump', 'gold', 'red', 'redfill', 'shadow', 'silk']) p[k] = v(k) || '#888';
+    'teal', 'jump', 'gold', 'violet', 'red', 'redfill', 'shadow', 'silk']) p[k] = v(k) || '#888';
   return p;
 }
 
@@ -76,7 +76,7 @@ function geomHive(R) {
   const w = (S.W - side * 2 - gap * (cols - 1)) / cols, h = (hAll - gap * (rows - 1)) / rows;
   const c = R.i % cols, r = Math.floor(R.i / cols);
   R.pane = { x: side + c * (w + gap), y: y0 + r * (h + gap), w, h };
-  R.fs = clamp(w / 402, 0.84, 1.08);
+  R.fs = clamp(w / 402, 0.84, 1.3);
   R.titleH = Math.round(22 * R.fs);
   const pad = Math.round(10 * R.fs);
   R.docX = pad; R.docW = w - pad * 2; R.top = R.titleH + 6; R.bot = 4;
@@ -634,16 +634,17 @@ function drawPage(g, R, t, v) {
     const fa = R.fade;
     for (let i = i0; i < i1; i++) {
       const k = L.toks[i];
-      if (!k.fill && k.k === 'n' && t - k.read < 0.32 && !inRow(k)) { g.globalAlpha = fa * 0.75 * (1 - (t - k.read) / 0.32); g.fillStyle = p.pink; g.fillRect(k.x - 2.5, k.y + 1, k.w + 5, k.h - 1.5); }
+      if (k.fill) { g.globalAlpha = fa * 0.26; g.fillStyle = col; g.fillRect(k.x - 2.5, k.y + 1, k.w + 5, k.h - 1.5); continue; }
+      if (k.k === 'n' && t - k.read < 0.32 && !inRow(k)) { g.globalAlpha = fa * 0.5 * (1 - (t - k.read) / 0.32); g.fillStyle = col; g.fillRect(k.x - 2.5, k.y + 1, k.w + 5, k.h - 1.5); }
+    }
+    if (secFill > 0) {      // the section being read: a soft wash of the spider's own colour under the words (was a hot-pink block, owner 12-19)
+      g.fillStyle = col; g.globalAlpha = fa * secFill * 0.24;
+      for (let i = sec.t0; i < sec.t1; i++) { const k = L.toks[i]; g.fillRect(k.x - 3, k.y + 1, k.w + 6.5, k.h - 1); }
     }
     g.globalAlpha = fa;
     g.drawImage(L.bmp, 0, y0 * L.bd, L.bmp.width, Math.max(1, (y1 - y0) * L.bd), 0, y0, P.w, Math.max(1, y1 - y0));
     /* the web: silk between figures caught (the Weaver's is silver and thick; the others leave a faint thread) */
     drawWeb(g, R, t);
-    if (secFill > 0) {
-      g.fillStyle = p.pinkfill; g.globalAlpha = fa * secFill;
-      for (let i = sec.t0; i < sec.t1; i++) { const k = L.toks[i]; g.fillRect(k.x - 3, k.y + 1, k.w + 6.5, k.h - 1); }
-    }
     if (R.row && R.row.x0 != null) {
       g.globalAlpha = fa; g.fillStyle = R.sp === 'weaver' ? p.gold : p.green;
       g.fillRect(R.row.x0, R.row.y + 1, Math.max(0, R.row.x1 - R.row.x0), R.row.h - 1.5);
@@ -651,7 +652,7 @@ function drawPage(g, R, t, v) {
     g.globalAlpha = fa;
     for (let i = i0; i < i1; i++) {
       const k = L.toks[i];
-      if (k.fill) { g.fillStyle = p.pinkfill; g.fillRect(k.x - 2.5, k.y + 1, k.w + 5, k.h - 1.5); }
+      if (k.fill) { /* washed under the words above */ }
       else if (k.ad && k.done) { const u = clamp((t - k.read) / 0.25, 0, 1); g.fillStyle = p.green; g.fillRect(k.x - 1.5, k.y + 1, (k.w + 3) * u, k.h - 1.5); }
       else if (k.rm && k.done) { g.globalAlpha = fa * 0.22; g.fillStyle = p.red; g.fillRect(k.x - 1.5, k.y + 1, k.w + 3, k.h - 1.5); g.globalAlpha = fa; }
     }
@@ -659,9 +660,9 @@ function drawPage(g, R, t, v) {
     for (let i = i0; i < i1; i++) {
       const k = L.toks[i];
       let a = 0, c = '';
-      if (k.k === 'n' && k.done) { const age = t - k.read, b = age < 0.32 ? 3 * (1 - age / 0.32) : 0; g.globalAlpha = fa * 0.95; g.strokeStyle = p.pink; g.lineWidth = 1.2; g.strokeRect(k.x - 2.5 - b, k.y + 1 - b, k.w + 5 + 2 * b, k.h - 1.5 + 2 * b); g.lineWidth = 1; continue; }
-      if (k.k === 'd' && k.done) { a = 0.85; c = p.pink; }
-      else if (k.box && k.done && t - k.read < 2.3) { a = 0.9 * (1 - (t - k.read) / 2.3); c = k.c === 'pink' ? p.pink : p.blue; }
+      if (k.k === 'n' && k.done) { const age = t - k.read, b = age < 0.32 ? 3 * (1 - age / 0.32) : 0; g.globalAlpha = fa * (0.3 + 0.65 * clamp(1 - age / 2.4, 0, 1)); g.strokeStyle = col; g.lineWidth = age < 2.4 ? 1.2 : 1; g.strokeRect(k.x - 2.5 - b, k.y + 1 - b, k.w + 5 + 2 * b, k.h - 1.5 + 2 * b); g.lineWidth = 1; continue; }
+      if (k.k === 'd' && k.done) { a = 0.3; c = col; }
+      else if (k.box && k.done && t - k.read < 2.3) { a = 0.9 * (1 - (t - k.read) / 2.3); c = k.c === 'pink' ? col : p.blue; }
       if (t - k.touch < 0.9) { const at = 0.95 * (1 - (t - k.touch) / 0.9); if (at > a) { a = at; c = p.blue; } }
       if (a > 0.02) { g.globalAlpha = fa * a; g.strokeStyle = c; g.strokeRect(k.x - 1.5, k.y + 1.5, k.w + 3, k.h - 2.5); }
     }
@@ -670,23 +671,18 @@ function drawPage(g, R, t, v) {
     const redraw = (k, cc) => { if (k.f !== f) { g.font = k.f; f = k.f; } g.fillStyle = cc; g.fillText(k.t, k.x, k.bl); };
     for (let i = i0; i < i1; i++) {
       const k = L.toks[i];
-      if (k.fill) redraw(k, p.pinkink);
+      if (k.fill) { /* on the page bitmap, over its wash */ }
       else if (k.ad && k.done && t - k.read > 0.1) redraw(k, p.greenink);
       else if (k.rm && k.done) { redraw(k, p.red); g.fillStyle = p.red; g.fillRect(k.x - 1, k.y + k.h * 0.5, k.w + 2, 1.6); }
     }
     if (R.row && R.row.x0 != null) for (let i = i0; i < i1; i++) { const k = L.toks[i]; if (inRow(k)) redraw(k, p.greenink); }
-    if (secFill > 0) {
-      g.globalAlpha = fa * Math.min(1, secFill / 0.92);
-      for (let i = sec.t0; i < sec.t1; i++) redraw(L.toks[i], p.pinkink);
-      g.globalAlpha = fa;
-    }
     if (secFill < 0.35 && sec) {
-      g.strokeStyle = p.pink; g.globalAlpha = fa * 0.85;
+      g.strokeStyle = col; g.globalAlpha = fa * 0.32;
       const a = L.toks[sec.t0], b = L.toks[sec.t1 - 1];
       if (a && b) g.strokeRect(a.x - 3, a.y + 1, Math.max(b.x + b.w - a.x, 10) + 6, b.y + b.h - a.y - 1);
       g.globalAlpha = fa;
     }
-    // chips: every observation learned in this doc stays as a small pink tag by its figure
+    // chips: every observation learned in this doc stays as a small tag by its figure, in the spider's colour
     g.font = L.F.chip;
     const pops = new Set(R.pops.filter((q) => t - q.t < 3.4).map((q) => q.a));
     for (const c of R.chips) {
@@ -694,14 +690,15 @@ function drawPage(g, R, t, v) {
       if (!k || pops.has(c.a) || k.y < y0 - 20 || k.y > y1 + 20) continue;
       const w = g.measureText(c.l).width + 8 * R.fs, h = 12 * R.fs;
       const x = chipX(R, k, w);
-      g.globalAlpha = fa * 0.92; g.fillStyle = p.pinkfill; rr(g, x, k.y - 1, w, h, 3); g.fill();
-      g.fillStyle = p.pinkink; g.fillText(c.l, x + 4 * R.fs, k.y - 1 + 9 * R.fs);
+      g.globalAlpha = fa * 0.92; g.fillStyle = p.card; rr(g, x, k.y - 1, w, h, 3); g.fill();
+      g.globalAlpha = fa * 0.7; g.strokeStyle = col; g.lineWidth = 1; g.stroke(); g.globalAlpha = fa;
+      g.fillStyle = col; g.fillText(c.l, x + 4 * R.fs, k.y - 1 + 9 * R.fs);
     }
   }
   g.globalAlpha = R.fade;
   threads(g, R, t);
   drawTrail(g, R, col);
-  // the observation that just popped: big, pink, like the clip's "January 25,"
+  // the observation that just popped: big neon tag in the spider's colour (the clip's "January 25,")
   R.pops = R.pops.filter((q) => t - q.t < 3.6);
   g.font = L.F.lab;
   for (const q of R.pops) {
@@ -713,10 +710,10 @@ function drawPage(g, R, t, v) {
     g.save();
     g.globalAlpha = R.fade * al;
     g.translate(x + w / 2, y + h / 2); g.scale(sc, sc);
-    g.shadowColor = p.pinkfill; g.shadowBlur = 16;
-    g.fillStyle = p.pinkfill; rr(g, -w / 2, -h / 2, w, h, 4); g.fill();
-    g.shadowBlur = 0;
-    g.fillStyle = p.pinkink; g.fillText(q.l, -w / 2 + 9 * R.fs, h / 2 - (R.framed ? 6 : 8) * R.fs);
+    g.shadowColor = col; g.shadowBlur = 18;
+    g.fillStyle = p.card; rr(g, -w / 2, -h / 2, w, h, 5); g.fill();
+    g.shadowBlur = 0; g.lineWidth = 1.6; g.strokeStyle = col; g.stroke(); g.lineWidth = 1;
+    g.fillStyle = col; g.fillText(q.l, -w / 2 + 9 * R.fs, h / 2 - (R.framed ? 6 : 8) * R.fs);
     g.restore();
     g.globalAlpha = R.fade * al * 0.9; g.strokeStyle = col; g.lineWidth = 1;
     g.beginPath(); g.moveTo(R.bx + Math.cos(R.ang) * 14 * R.s, R.by + Math.sin(R.ang) * 14 * R.s); g.lineTo(x + w * 0.5, y + h); g.stroke();
@@ -771,7 +768,7 @@ function threads(g, R, t) {
   if (h && R.spec.gait !== 'hop') {   // the dragline back to where this section began
     g.globalAlpha = R.fade * 0.42;
     g.beginPath(); g.moveTo(tailX, tailY); g.lineTo(R.docX - 6, h.y + h.h * 0.5); g.stroke();
-    g.fillStyle = p.pink; g.beginPath(); g.arc(R.docX - 6, h.y + h.h * 0.5, 2, 0, 7); g.fill();
+    g.fillStyle = col; g.beginPath(); g.arc(R.docX - 6, h.y + h.h * 0.5, 2, 0, 7); g.fill();
   }
   if (R.spec.gait === 'hop' && R.anchors.length) {   // the Jumper's short dragline: silk from each landing to the next
     g.strokeStyle = p.silk;
@@ -1171,7 +1168,8 @@ async function start() {
   D.body.classList.add('cr-hive');
   measure();
   wire();
-  const sp = Number(store.get('scout.speed.v1', REDUCE ? 0.5 : 1));
+  const calm = REDUCE || D.documentElement.getAttribute('data-oly-tier') === 'off';
+  const sp = Number(store.get('scout.speed.v1', calm ? 0.5 : 1));
   S.speed = [0.5, 1, 2, 4].includes(sp) ? sp : 1;
   let j = null;
   try {
@@ -1188,8 +1186,8 @@ async function start() {
   S.data = j; S.docs = j.docs;
   S.asofDay = String(j.asof || '').slice(0, 10);
   for (const m of j.memory || []) S.mem[m.id] = m;
-  const tier = D.documentElement.getAttribute('data-oly-tier');
-  S.still = REDUCE || tier === 'off';
+  // owner 12-19 ("the spiders aren't moving on my pc"): Windows' animation switch / effects off no longer freeze the hive, they calm it
+  S.still = /[?&]still=1(&|$)/.test(WIN.location.search || '');
   const pos = store.get('scout.hive.v1', {}) || {};
   const n = Math.min(ORDER.length, S.docs.length);
   S.R = ORDER.slice(0, n).map((sp2, i) => mkReader(sp2, i));
@@ -1224,7 +1222,7 @@ async function start() {
     HUB.frames++;
     if (HUB.frames > 2) HUB.ready = true;
   };
-  if (S.still) {          // reduced motion / the 'off' tier: one still frame of the hive mid-read, redrawn on theme / mode change
+  if (S.still) {          // ?still=1 (posters, tests): one still frame of the hive mid-read, redrawn on theme / mode change
     render(nowS());
     HUB.frames = 1; HUB.ready = true;
     for (const R of S.R) HUB.read.figures += R.figs;

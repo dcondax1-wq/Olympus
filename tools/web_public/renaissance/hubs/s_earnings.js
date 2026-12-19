@@ -5,7 +5,7 @@
  * tools/hubs/earnings_build.py from SEC 8-K item 2.02 release times + NQ 1h bars). A sweep arm circles; each body pings as it passes.
  * The soonest print stands in a light column. Tap a body (or its chip) for its history: a ring of bars around it, one per print
  * (green NQ up, red down, height = points). NQ points and % only, never a company $ figure; never an account file. */
-import { boot, json, put, H, THREE } from './hubs.js?v=2';
+import { boot, json, put, H, THREE } from './hubs.js?v=3';
 
 const R = 8.2, DAYS = 91, TAU = Math.PI * 2;
 /* angle a (0 = today, nearest the camera; clockwise seen from above) at radius r -> world x, z */

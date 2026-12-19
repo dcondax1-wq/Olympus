@@ -2,7 +2,7 @@
  * in its own last 30 closes (nq/markets_daily.json), lightning only when the brief calls VXN high (nq/brief.json market.vxn.band).
  * Two rings around the orb are the last 30 daily closes of VIX (inner) and VXN (outer) on one shared height scale; today's close glows.
  * Look: night-blue glass, ice-white rim light, electric blue storm. Focal point: the orb. Reads only market files, never an account. */
-import { boot, json, maybe, put, H, THREE } from './hubs.js?v=2';
+import { boot, json, maybe, put, H, THREE } from './hubs.js?v=3';
 
 const NOISE = `
 float hash(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }

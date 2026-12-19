@@ -73,8 +73,10 @@ export function boot(mod) {
   const canvas = DOC.getElementById('hubGl');
   const S = { mod, renderer: null, composer: null, bloom: null, built: null, stop: null, dead: false, frames: 0, t: 0, w: 1, h: 1, dpr: 1 };
   W.HUB = { id: mod.id, ready: false, frames: 0, error: '', probe: () => probe(S) };
-  const still = reduced() || tier() === 'off' || Q.get('still') === '1';
-  const lite = tier() === 'lite';
+  // owner 12-19: the OS "reduce motion" switch only CALMS a hub (lite look, it still moves); Olympus's own effects-off or ?still=1 stops it
+  const calm = reduced() || (tier() === 'off' && (P() && P().why) === 'reduced-motion');
+  const still = (tier() === 'off' && !calm) || Q.get('still') === '1';
+  const lite = tier() === 'lite' || calm;
   S.still = still;
 
   (async () => {
@@ -121,7 +123,7 @@ export function boot(mod) {
       S.t = tt; draw(S, tt, dt);
       if (!W.HUB.ready && S.frames > 2) W.HUB.ready = true;
     };
-    S.stop = P() && P().raf ? P().raf(frame, { el: canvas }) : (() => { let on = true; const f = (n) => { if (!on) return; if (frame(n) !== false) requestAnimationFrame(f); }; requestAnimationFrame(f); return () => { on = false; }; })();
+    S.stop = P() && P().raf ? P().raf(frame, { el: canvas, always: calm }) : (() => { let on = true; const f = (n) => { if (!on) return; if (frame(n) !== false) requestAnimationFrame(f); }; requestAnimationFrame(f); return () => { on = false; }; })();
     setTimeout(() => hint(false), 6000);
   })();
 

@@ -98,20 +98,20 @@ body.hub {
   background: color-mix(in srgb, var(--hub-acc) 9%, transparent); border: 1px solid color-mix(in srgb, var(--hub-acc) 30%, transparent); }
 .hub-one b { margin-right: 4px; font: 600 9px/12px var(--hub-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--hub-acc-ink); vertical-align: 1px; }
 
-.hub-scout { position: fixed; z-index: 4; top: calc(env(safe-area-inset-top, 0px) + 62px); left: 50%; transform: translateX(-50%);
+a.hub-scout { position: fixed; z-index: 4; top: calc(env(safe-area-inset-top, 0px) + 62px); left: 50%; transform: translateX(-50%);
   width: calc(100% - 24px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)); max-width: 560px; box-sizing: border-box;
   display: block; padding: 7px 12px 8px 14px; border-radius: 12px; text-decoration: none; color: var(--hub-ink);
   background: var(--hub-glass); border: 1px solid var(--hub-hair); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
   box-shadow: inset 2px 0 0 var(--hub-acc), 0 0 18px color-mix(in srgb, var(--hub-acc) 18%, transparent); animation: hubScoutIn .6s ease-out both .4s; }
-.hub-scout:active { transform: translateX(-50%) scale(.99); }
-.hub-scout:focus-visible { outline: 2px solid var(--hub-acc); outline-offset: 2px; }
+a.hub-scout:active { transform: translateX(-50%) scale(.99); }
+a.hub-scout:focus-visible { outline: 2px solid var(--hub-acc); outline-offset: 2px; }
 .hub-scout-k { display: flex; align-items: center; gap: 6px; font: 500 9px/13px var(--hub-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--hub-dim); white-space: nowrap; overflow: hidden; }
 .hub-scout-k b { font-weight: 600; color: var(--hub-acc-ink); }
 .hub-scout-k em { font-style: normal; }
 .hub-scout-k i { width: 6px; height: 6px; border-radius: 50%; background: var(--hub-acc); box-shadow: 0 0 8px var(--hub-acc); flex: 0 0 auto; animation: hubScoutDot 1.6s ease-in-out infinite; }
 .hub-scout-t { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 2px;
   font: 400 12px/16px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--hub-ink); }
-.hub-scout::after { content: "›"; position: absolute; right: 10px; top: 6px; font: 500 14px/1 var(--hub-mono); color: var(--hub-dim); }
+a.hub-scout::after { content: "›"; position: absolute; right: 10px; top: 6px; font: 500 14px/1 var(--hub-mono); color: var(--hub-dim); }
 body.has-scout .hub-hint { top: calc(env(safe-area-inset-top, 0px) + 128px); }
 @keyframes hubScoutIn { from { opacity: 0; transform: translate(-50%, -6px); } to { opacity: 1; transform: translate(-50%, 0); } }
 @keyframes hubScoutDot { 50% { opacity: .35; } }
@@ -148,18 +148,18 @@ body.has-scout .hub-hint { top: calc(env(safe-area-inset-top, 0px) + 128px); }
 @keyframes hubSel { 50% { box-shadow: 0 0 22px var(--d-c, #fff), inset 0 0 12px var(--d-c, #fff); } }
 
 @media (min-width: 900px) {
-  .hub-scout { left: auto; right: calc(env(safe-area-inset-right, 0px) + 24px); transform: none; width: 420px; top: calc(env(safe-area-inset-top, 0px) + 68px); animation-name: hubScoutInD; }
-  .hub-scout:active { transform: scale(.99); }
+  a.hub-scout { left: auto; right: calc(env(safe-area-inset-right, 0px) + 24px); transform: none; width: 420px; top: calc(env(safe-area-inset-top, 0px) + 68px); animation-name: hubScoutInD; }
+  a.hub-scout:active { transform: scale(.99); }
   body.has-scout .hub-hint { top: calc(env(safe-area-inset-top, 0px) + 64px); }
   .hub-detail { top: calc(env(safe-area-inset-top, 0px) + 160px); right: calc(env(safe-area-inset-right, 0px) + 24px); width: 340px; }
   .hub-card { max-width: 460px; }
 }
 @keyframes hubScoutInD { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 @media (max-height: 700px) { .hub-one { padding: 6px 8px; font-size: 12px; line-height: 16px; } .hub-scout-t { -webkit-line-clamp: 1; } }
-@media (prefers-reduced-motion: reduce) { .hub-scout, .hub-detail, .hub-scout-k i, .hub-sel.is-on { animation: none; } .hub-sel { transition: none; } }
+@media (prefers-reduced-motion: reduce) { a.hub-scout, .hub-detail, .hub-scout-k i, .hub-sel.is-on { animation: none; } .hub-sel { transition: none; } }
 @media (max-width: 899px) and (min-height: 641px) {
   body.has-one .hub-cap { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; cursor: pointer; }
   body.has-one .hub-cap.is-open { display: block; }
 }
 /* a big PC screen (the owner opens Olympus full screen): the glass panels grow with it, the 3D view keeps every pixel */
-@media (min-width: 1600px) and (min-height: 900px) { .hub-top, .hub-sheet, .hub-scout, .hub-detail, .hub-hint { zoom: 1.3; } }
+@media (min-width: 1600px) and (min-height: 900px) { .hub-top, .hub-sheet, a.hub-scout, .hub-detail, .hub-hint { zoom: 1.3; } }
