@@ -339,8 +339,9 @@ def browser():
             # Before the bell: the ready line until today's file exists, then four lines (a fixture, never real data)
             import datetime as _dt
             today = _dt.datetime.now(_dt.timezone(_dt.timedelta(hours=-5))).strftime("%Y-%m-%d")
-            for label, body in (("missing", None), ("older than today", '{"date":"2020-01-02","overnight_pts":50}'),
-                                ("today", '{"date":"%s","overnight_pts":-87.5,"releases":[{"time":"8:30","name":"Jobs report"},{"time":"2:00 PM","name":"Fed minutes"}],"range":{"x":1.4,"n":38}}' % today)):
+            for label, body in (("missing", None), ("older than today", '{"for":"2020-01-02","overnight_pts":50}'),
+                                ("lines", '{"for":"%s","lines":["NQ overnight: -164 points (-0.59%%)","No big releases today."]}' % today),
+                                ("today", '{"for":"%s","overnight_pts":-87.5,"releases":[{"time":"8:30","name":"Jobs report"},{"time":"2:00 PM","name":"Fed minutes"}],"range":{"x":1.4,"n":38}}' % today)):
                 pg = ctx.new_page()
                 if body is None:
                     pg.route("**/nq/hubs/bell.json*", lambda r: r.fulfill(status=404, body="no"))
@@ -350,7 +351,9 @@ def browser():
                 pg.wait_for_function("document.getElementById('dtBell') && document.getElementById('dtBell').dataset.state !== 'loading'", timeout=15000)
                 pg.wait_for_timeout(500)
                 r = pg.evaluate("() => { const s = document.getElementById('dtBell'); return { t: s.innerText, n: s.querySelectorAll('li').length, w: s.getBoundingClientRect().width, sw: document.documentElement.scrollWidth, state: s.dataset.state }; }")
-                if label == "today":
+                if label == "lines":
+                    check("Before the bell (lines): the build's own lines are shown", r["state"] == "ready" and r["n"] == 2 and "-164 points" in r["t"], str(r)[:200])
+                elif label == "today":
                     check("Before the bell (%s): four lines, overnight points, ET times, range x with n" % label,
                           r["state"] == "ready" and r["n"] == 4 and "87" in r["t"] and "8:30 ET" in r["t"] and "1.4x" in r["t"] and "38" in r["t"], str(r)[:200])
                 else:

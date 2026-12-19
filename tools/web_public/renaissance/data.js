@@ -274,9 +274,10 @@ function etDay(d) { try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'A
 const bnum = (x) => (typeof x === 'number' && isFinite(x) ? x : typeof x === 'string' && x.trim() !== '' && isFinite(+x) ? +x : null);
 export function bellLines(b, today) {
   if (!b || typeof b !== 'object') return null;
-  const day = String(b.date || b.asof || b.d || b.day || '').slice(0, 10);
-  if (!day || day < (today || etDay())) return null;                                // not written today yet
-  if (Array.isArray(b.lines) && b.lines.length) return b.lines.slice(0, 4).map((l) => (Array.isArray(l) ? [String(l[0]), String(l[1])] : ['', String(l)]));
+  const day = String(b.for || b.date || b.asof || b.d || b.day || '').slice(0, 10), t0 = today || etDay();
+  const lim = new Date(t0 + 'T12:00:00Z'); lim.setUTCDate(lim.getUTCDate() + 4);                // today, or the next session day (a weekend is up to 3 days off)
+  if (!day || day < t0 || day > lim.toISOString().slice(0, 10)) return null;                   // not for today: stale
+  if (Array.isArray(b.lines) && b.lines.length) return b.lines.slice(0, 4).map((l) => (Array.isArray(l) ? [String(l[0]), String(l[1])] : ['', String(l)]));   // the build's own phone-ready lines
   const out = [];
   const ov = b.overnight, pts = bnum(b.overnight_pts ?? b.overnight_points ?? (ov && typeof ov === 'object' ? (ov.pts ?? ov.points ?? ov.move) : ov));
   if (pts != null) out.push(['Overnight', 'NQ ' + (pts > 0 ? '+' : pts < 0 ? '\u2212' : '') + Math.abs(Math.round(pts)).toLocaleString('en-US') + ' points']);
