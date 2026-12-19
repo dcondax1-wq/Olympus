@@ -1,0 +1,588 @@
+<title>Scout crawler ideas</title>
+<meta name="claude:search" content="A preview page of ten upgrade ideas for a web-crawler screen where cartoon spiders read market documents. A live animated wall of four document pages shows small spiders roaming the gaps and carrying glowing facts to a hexagon vault, silk threads linking facts across pages, and a queen spider in the middle. Below, ten idea cards each have a small moving preview or mock-up. Also called spider crawler concepts or hive upgrade previews.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{color-scheme:dark;--bg:#05070b;--panel:#0b0f15;--line:rgba(233,238,245,.09);--ink:#e9eef5;--mute:#8e98a7;--cy:#45d3ff;--vi:#b18cff}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,4vw,44px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-size:clamp(32px,6vw,50px);line-height:1.05;margin:0 0 8px;letter-spacing:-.02em}
+h2{font-size:clamp(24px,4vw,34px);line-height:1.1;margin:0 0 6px;letter-spacing:-.01em}
+h3{font-size:19px;line-height:1.2;margin:0}
+p{margin:0}
+.lead{color:var(--mute);max-width:62ch}
+#hero{display:block;width:100%;height:min(118vw,560px);border-radius:18px;background:radial-gradient(120% 80% at 50% 45%,#0c1220 0%,#05070b 72%);border:1px solid var(--line);touch-action:pan-y;margin-top:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip,.go{appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:600 15px/1 inherit;padding:0 16px;height:44px;border-radius:22px;display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+.chip i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.chip[aria-pressed=false]{opacity:.42}
+.chip:focus-visible,.go:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+.go{border-radius:12px;align-self:flex-start;background:transparent}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px;margin-top:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.top{display:flex;gap:10px;align-items:center}
+.n{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 14px/1 inherit;color:#05070b;background:var(--c)}
+.size{margin-left:auto;font-size:13px;color:var(--mute);border:1px solid var(--line);border-radius:10px;padding:2px 8px;white-space:nowrap}
+.card canvas{display:block;width:100%;height:180px;border-radius:12px;background:#05070b;border:1px solid var(--line)}
+.card canvas.tall{height:200px}
+.why{font-size:15px;color:var(--mute)}
+.why b{color:var(--ink);font-weight:600}
+.mock{border-radius:12px;border:1px solid var(--line);background:#05070b;padding:12px 14px;font-size:15px}
+.mock small,.tl small{color:var(--mute);font-size:13px}
+.bh{display:flex;justify-content:space-between;gap:8px;margin-bottom:6px}
+.bh span{color:var(--mute);font-size:14px}
+.mock ul{list-style:none;margin:0 0 6px;padding:0;display:grid;gap:6px}
+.mock li{display:flex;gap:9px;align-items:baseline}
+.mock li i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--c);transform:translateY(-1px)}
+.note{display:flex;gap:10px;align-items:flex-start;background:rgba(40,45,56,.9);border-radius:16px;padding:10px 12px;font-size:14px;line-height:1.35}
+.note .ic{flex:none;width:30px;height:30px;border-radius:8px;background:radial-gradient(circle at 50% 50%,#b18cff 0 30%,#1a1430 32%);border:1px solid rgba(177,140,255,.6)}
+.note .m{color:var(--mute);font-size:12px}
+.week{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:10px;text-align:center;font-size:13px}
+.week span{border:1px solid var(--line);border-radius:10px;padding:6px 2px;line-height:1.25}
+.week .ev{border-color:var(--c);color:var(--c)}
+.week small{display:block;color:inherit;font-size:11px}
+.tl{display:flex;align-items:center;gap:10px;font-size:14px}
+.tl .bar{flex:1;height:6px;border-radius:3px;background:rgba(233,238,245,.1);overflow:hidden}
+.tl .bar b{display:block;height:100%;width:0;background:linear-gradient(90deg,#45d3ff,#b18cff)}
+.lanes{display:grid;gap:8px;margin:12px 0 0;padding:0;list-style:none}
+.lanes li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:baseline;border-top:1px solid var(--line);padding-top:8px}
+.lanes b{font-size:15px}
+.foot{color:var(--mute);font-size:14px;margin-top:14px}
+</style>
+
+<section class="band"><div class="wrap">
+  <h1>Scout: 10 big upgrades</h1>
+  <p class="lead">Live preview of ideas 1, 2 and 3 running on today's four pages. Touch the gaps between pages to scatter the small spiders; touch a silk strand to pluck it.</p>
+  <canvas id="hero" aria-label="Animated preview: four document pages with a spider reading each, small spiders carrying facts to the vault, silk between pages, and a queen in the middle"></canvas>
+  <div class="chips" role="group" aria-label="Ideas in the preview">
+    <button class="chip" id="t-colony" data-k="colony" aria-pressed="true" style="--c:#a9bacd"><i></i>1 Colony</button>
+    <button class="chip" id="t-silk" data-k="silk" aria-pressed="true" style="--c:#45d3ff"><i></i>2 Silk links</button>
+    <button class="chip" id="t-queen" data-k="queen" aria-pressed="true" style="--c:#b18cff"><i></i>3 Queen</button>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>The ten</h2>
+  <p class="lead">Sizes: S = an evening, M = one helper, L = one helper plus a new data source. Everything stays free and shows no account numbers.</p>
+  <div class="grid">
+
+    <article class="card"><div class="top"><span class="n" style="--c:#a9bacd">1</span><h3>The colony</h3><span class="size">S · page</span></div>
+      <p>Small spiders live in the gaps between the four pages. Every fact a big spider marks turns into a glowing bead, and a small one carries it along the silk to the vault. They scatter from your finger.</p>
+      <p class="why"><b>Why:</b> the page shows where every fact goes, all the time.</p>
+      <button class="go" data-only="colony">Show only this above</button></article>
+
+    <article class="card"><div class="top"><span class="n" style="--c:#45d3ff">2</span><h3>Silk across pages</h3><span class="size">M · page + crawler</span></div>
+      <p>When facts on different pages belong together (a Fed decision and the 2-year, earnings and NQ's day), a strand of silk stretches between them with the link written on it.</p>
+      <p class="why"><b>Why:</b> the connections are the useful part: what moved what.</p>
+      <button class="go" data-only="silk">Show only this above</button></article>
+
+    <article class="card"><div class="top"><span class="n" style="--c:#b18cff">3</span><h3>The queen</h3><span class="size">M · page</span></div>
+      <p>A big spider in the middle runs the hive. She sends spiders to their pages, shows what the Scout waits for next (8:30 releases, the 2 PM Fed, earnings after the close) and glows when something big lands.</p>
+      <p class="why"><b>Why:</b> one look tells you what is coming next.</p>
+      <button class="go" data-only="queen">Show only this above</button></article>
+
+    <article class="card"><div class="top"><span class="n" style="--c:#ff5a5f">4</span><h3>Four new spiders, four new sources</h3><span class="size">L · crawler + page</span></div>
+      <canvas id="c4" class="tall" aria-label="Eight spider types walking in place, the four new ones marked new"></canvas>
+      <p>Hunter reads the jobs and inflation releases, Diver reads earnings releases on report day, Sentinel reads Fed speeches and minutes, Courier reads Treasury auctions. The wall grows to 8 pages (phone: swipe between two walls). All free public sources.</p>
+      <p class="why"><b>Why:</b> these are the releases that move NQ the most.</p></article>
+
+    <article class="card"><div class="top"><span class="n" style="--c:#4d8dff">5</span><h3>Live wake-ups</h3><span class="size">L · crawl schedule</span></div>
+      <canvas id="c5" aria-label="A spider asleep on a thread wakes at 8:30 and drops onto a page"></canvas>
+      <p>Spiders sleep when nothing is new and wake when a source publishes: 8:30 ET data, the 2:00 ET Fed, earnings after the close. You watch the first read seconds after the release instead of a loop.</p>
+      <p class="why"><b>Why:</b> today's news beats yesterday's.</p></article>
+
+    <article class="card"><div class="top"><span class="n" style="--c:#ff8a3d">6</span><h3>Big catches and a phone ping</h3><span class="size">M · page + push</span></div>
+      <canvas id="c6" aria-label="A changed phrase bursts out in silk and is carried to the vault"></canvas>
+      <div class="note"><span class="ic"></span><div><b>Scout</b> <span class="m">now</span><br>Big catch: the Fed changed 2 phrases in its statement</div></div>
+      <small style="color:var(--mute);font-size:13px">Sample alert. The ping goes through ntfy, which is free.</small>
+      <p class="why"><b>Why:</b> you hear about the move-makers without checking.</p></article>
+
+    <article class="card"><div class="top"><span class="n" style="--c:#dde3ec">7</span><h3>Before the bell</h3><span class="size">M · Data + Home</span></div>
+      <div class="mock">
+        <div class="bh"><b>Before the bell</b><span>8:00 AM ET</span></div>
+        <ul>
+          <li><i style="--c:#dde3ec"></i>Overnight: the 10-year moved +4 bp</li>
+          <li><i style="--c:#ff5a5f"></i>8:30 ET: a jobs release</li>
+          <li><i style="--c:#ff8a3d"></i>2:00 ET: no Fed event today</li>
+          <li><i style="--c:#b18cff"></i>On days like this NQ's range ran about 1.1x normal</li>
+        </ul>
+        <small>Sample lines</small>
+      </div>
+      <p>At 8:00 AM ET the Scout writes four lines: what changed overnight, today's releases with times, and how NQ moved on similar days in our own NQ data.</p>
+      <p class="why"><b>Why:</b> your pre-market prep in 20 seconds.</p></article>
+
+    <article class="card"><div class="top"><span class="n" style="--c:#ff6fae">8</span><h3>The web in 3D</h3><span class="size">L · new view</span></div>
+      <canvas id="c8" class="tall" aria-label="A turning 3D web of 56 facts in four colour groups with two spiders walking the links"></canvas>
+      <p>Every fact the Scout knows as a star, grouped by source and linked by silk, with spiders walking the links. Turn it with a finger, tap a star to read it. These are today's 56 facts.</p>
+      <p class="why"><b>Why:</b> the vault becomes a map you can explore.</p></article>
+
+    <article class="card"><div class="top"><span class="n" style="--c:#c6ff5a">9</span><h3>Time-lapse and spider records</h3><span class="size">M · page</span></div>
+      <canvas id="c9" aria-label="The four pages replayed at high speed"></canvas>
+      <div class="tl"><span id="tlT">6:00 AM</span><span class="bar"><b id="tlB"></b></span><span id="tlS">0 facts</span></div>
+      <p>Replay a day or a week in 20 seconds and watch the web grow. Each spider keeps a record: pages read, facts filed, fastest read.</p>
+      <p class="why"><b>Why:</b> fun to watch, and it proves the Scout is working.</p></article>
+
+    <article class="card"><div class="top"><span class="n" style="--c:#57e389">10</span><h3>Event shield test (money)</h3><span class="size">L · research</span></div>
+      <div class="mock">
+        <div class="week">
+          <span>Mon</span><span class="ev" style="--c:#ff5a5f">Tue<small>8:30 CPI</small></span><span class="ev" style="--c:#ff8a3d">Wed<small>2:00 Fed</small></span><span>Thu</span><span class="ev" style="--c:#4d8dff">Fri<small>8:30 jobs</small></span>
+        </div>
+        <small>Sample week. The test compares LIT on event days with the other days.</small>
+      </div>
+      <p>Use the Scout's calendar to test whether LIT does worse on CPI, Fed and big-earnings days: 2021-25 and both 2026 halves, costs in, reporting trades a week, PF, net $, $ a month, max drawdown and eval pass speed. Nothing changes on the bot without proof and your yes.</p>
+      <p class="why"><b>Why:</b> the one idea that can protect money directly.</p></article>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>The wave running now</h2>
+  <p class="lead">Five cloud helpers in parallel for about 2 hours; I land, test and publish each one.</p>
+  <ul class="lanes">
+    <li><span class="n" style="--c:#45d3ff">A</span><div><b>The wall:</b> colony, silk links, queen, big-catch moment, time-lapse and records (1, 2, 3, 6, 9)</div></li>
+    <li><span class="n" style="--c:#ff5a5f">B</span><div><b>The data:</b> four new spiders and sources, live wake-ups, phone ping, Before the bell numbers (4, 5, 6, 7)</div></li>
+    <li><span class="n" style="--c:#ff6fae">C</span><div><b>3D web</b> of the vault and the Before the bell card on Data (7, 8)</div></li>
+    <li><span class="n" style="--c:#b18cff">D</span><div><b>Personal card (new):</b> work schedule into the Planner, bills, expiry dates, security check, quick launch, notes</div></li>
+    <li><span class="n" style="--c:#4d8dff">E</span><div><b>Gmail and Calendar live</b> on the Personal card, with your own Google sign-in</div></li>
+  </ul>
+  <p class="foot">Idea 10 touches money, so it waits for your yes. The data lanes run on the cheaper model so the wave fits in the 14% left.</p>
+</div></section>
+
+<script>
+{
+const D = document, TAU = Math.PI * 2;
+const DPR = Math.min(window.devicePixelRatio || 1, 3);
+const CALM = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0.6 : 1;
+const FONT = '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, system-ui, sans-serif';
+const C = { scout: '#45D3FF', jumper: '#FF8A3D', weaver: '#DDE3EC', runner: '#B18CFF', hunter: '#FF5A5F', diver: '#4D8DFF', sentinel: '#57E389', courier: '#FF6FAE', baby: '#A9BACD', queen: '#F2F5FF', vault: '#B18CFF' };
+const rgba = (h, a) => { const n = parseInt(h.slice(1), 16); return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')'; };
+let SEED = 20261219; const rnd = () => ((SEED = (SEED * 16807) % 2147483647) / 2147483647);
+const angTo = (a, b, k) => { const d = ((b - a + Math.PI * 3) % TAU) - Math.PI; return a + d * k; };
+
+function fit(cv) {
+  const w = cv.clientWidth || 1, h = cv.clientHeight || 1;
+  if (cv._w !== w || cv._h !== h) { cv._w = w; cv._h = h; cv.width = Math.round(w * DPR); cv.height = Math.round(h * DPR); cv._new = true; }
+  const c = cv.getContext('2d'); c.setTransform(DPR, 0, 0, DPR, 0, 0); return c;
+}
+function rr(c, x, y, w, h, r) { r = Math.max(0, Math.min(r, w / 2, h / 2)); c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+function hex(c, r) { c.beginPath(); for (let i = 0; i < 6; i++) { const a = -Math.PI / 2 + i * TAU / 6; c[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); } c.closePath(); }
+function pill(c, x, y, text, col, fs, center) {
+  c.font = '600 ' + fs + 'px ' + FONT; const tw = c.measureText(text).width + 12, hh = fs + 7, px = center ? x - tw / 2 : x;
+  rr(c, px, y - hh / 2, tw, hh, hh / 2); c.fillStyle = 'rgba(5,7,11,.92)'; c.fill(); c.lineWidth = 0.8; c.strokeStyle = col; c.stroke();
+  c.fillStyle = '#E9EEF5'; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(text, px + 6, y + 0.5); return tw;
+}
+/* a spider facing +x: s = body size, t*gait = leg phase, glow 0..1 */
+function spider(c, x, y, s, col, t, ang, gait, glow) {
+  c.save(); c.translate(x, y); c.rotate(ang || 0);
+  if (glow) { const g = c.createRadialGradient(0, 0, 0, 0, 0, s * 2.3); g.addColorStop(0, rgba(col, 0.3 * glow)); g.addColorStop(1, rgba(col, 0)); c.fillStyle = g; c.beginPath(); c.arc(0, 0, s * 2.3, 0, TAU); c.fill(); }
+  c.strokeStyle = col; c.lineWidth = Math.max(0.6, s * 0.11); c.lineCap = 'round'; c.lineJoin = 'round';
+  for (let sd = -1; sd <= 1; sd += 2) for (let i = 0; i < 4; i++) {
+    const ph = t * gait + (((i + (sd > 0 ? 1 : 0)) % 2) ? Math.PI : 0);
+    const sw = Math.sin(ph) * 0.22 * s, lift = Math.max(0, Math.cos(ph)) * 0.16 * s;
+    const ax = (0.18 - i * 0.13) * s, ay = sd * 0.2 * s;
+    const kx = ax + (0.42 - i * 0.3) * s + sw * 0.5, ky = sd * (0.72 * s + lift);
+    const fx = ax + (0.78 - i * 0.55) * s + sw, fy = sd * 1.18 * s;
+    c.beginPath(); c.moveTo(ax, ay); c.lineTo(kx, ky); c.lineTo(fx, fy); c.stroke();
+  }
+  c.fillStyle = '#0A0E14';
+  c.beginPath(); c.ellipse(-0.55 * s, 0, 0.6 * s, 0.46 * s, 0, 0, TAU); c.fill(); c.stroke();
+  c.fillStyle = rgba(col, 0.5); c.beginPath(); c.ellipse(-0.6 * s, 0, 0.3 * s, 0.19 * s, 0, 0, TAU); c.fill();
+  c.fillStyle = '#0A0E14'; c.beginPath(); c.arc(0.14 * s, 0, 0.3 * s, 0, TAU); c.fill(); c.stroke();
+  const er = Math.max(0.45, 0.06 * s); c.fillStyle = '#fff';
+  c.beginPath(); c.arc(0.34 * s, -0.09 * s, er, 0, TAU); c.fill(); c.beginPath(); c.arc(0.34 * s, 0.09 * s, er, 0, TAU); c.fill();
+  c.restore();
+}
+
+const SP = {
+  scout: { col: C.scout, name: 'Scout', pace: 1, size: 6.5, hop: 0, docs: ['AVGO 10-K', 'NVDA 10-Q', 'AAPL 10-K', 'MSFT 10-Q', 'META 10-Q', 'GOOGL 10-Q', 'AMZN 10-Q', 'TSLA 10-Q'], facts: ['+67% y/y', '+103% y/y', '+15% y/y', '+19% y/y', '+26% y/y', '+25% y/y', '+12% y/y', 'flat y/y'] },
+  jumper: { col: C.jumper, name: 'Jumper', pace: 1.7, size: 5, hop: 1, docs: ['FOMC statement'], facts: ['12-0 vote', 'new wording', 'dropped'] },
+  weaver: { col: C.weaver, name: 'Weaver', pace: 0.6, size: 7.5, hop: 0, docs: ['Treasury yields'], facts: ['+79 bp since Jan', '2s10s +0.17'] },
+  runner: { col: C.runner, name: 'Runner', pace: 2.2, size: 5.5, hop: 0, docs: ['NQ week', 'NQ lessons'], facts: ['Thu widest ~615', 'Mon quietest ~525', '1.1x range'] },
+};
+const ORDER = ['scout', 'jumper', 'weaver', 'runner'];
+const REL = { 'jumper|scout': 'earnings ↔ Fed', 'runner|scout': 'earnings ↔ NQ', 'scout|weaver': 'earnings ↔ yields', 'jumper|weaver': 'Fed ↔ yields', 'jumper|runner': 'Fed ↔ NQ', 'runner|weaver': 'yields ↔ NQ' };
+const QL = ['next: 8:30 ET release', 'next: 2:00 ET Fed', 'next: earnings after the close'];
+const VAULT = 6;
+
+class Wall {
+  constructor(cv, o) {
+    this.cv = cv; this.o = Object.assign({ colony: true, silk: true, queen: true, speed: 1, babies: 16, chips: true, vault0: 56 }, o);
+    this.t = 0; this.vault = this.o.vault0; this.turns = 0; this.pulse = 0; this.ptr = null; this.nextDisp = 1.2;
+    const mv = (e) => { const r = cv.getBoundingClientRect(); this.ptr = { x: e.clientX - r.left, y: e.clientY - r.top }; };
+    cv.addEventListener('pointermove', mv); cv.addEventListener('pointerdown', mv);
+    cv.addEventListener('pointerleave', () => { this.ptr = null; });
+    cv.addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') setTimeout(() => { this.ptr = null; }, 250); });
+  }
+  build(w, h) {
+    this.w = w; this.h = h;
+    const M = Math.max(26, Math.min(w, h) * 0.05), G = Math.max(20, Math.min(w, h) * 0.05);
+    const pw = (w - 2 * M - G) / 2, ph = (h - 2 * M - G) / 2;
+    this.xs = [M / 2, M + pw + G / 2, w - M / 2]; this.ys = [M / 2, M + ph + G / 2, h - M / 2];
+    this.fs = Math.max(8.5, Math.min(12, pw / 20)); this.k = Math.max(0.85, Math.min(1.5, pw / 180));
+    this.pages = ORDER.map((key, i) => { const c = i % 2, r = (i / 2) | 0; const p = { k: key, sp: SP[key], r, c, x: M + c * (pw + G), y: M + r * (ph + G), w: pw, h: ph, di: i, chip: null }; this.doc(p); p.st = -i * 0.4; return p; });
+    this.beads = []; this.strands = []; this.marks = []; this.disp = []; this.babies = [];
+    for (let i = 0; i < this.o.babies; i++) { const a = (rnd() * 9) | 0, pt = this.node(a); this.babies.push({ x: pt.x, y: pt.y, at: a, prev: -1, route: [], spd: 15 + rnd() * 12, ang: rnd() * TAU, ph: rnd() * 9, carry: null, job: null, flee: 0 }); }
+  }
+  node(id) { return { x: this.xs[id % 3], y: this.ys[(id / 3) | 0], n: id }; }
+  nbrs(id) { const r = (id / 3) | 0, c = id % 3, o = []; if (r > 0) o.push(id - 3); if (r < 2) o.push(id + 3); if (c > 0) o.push(id - 1); if (c < 2) o.push(id + 1); return o; }
+  bfs(a, b) {
+    if (a === b) return [a];
+    const prev = {}; prev[a] = -1; const q = [a];
+    while (q.length) { const u = q.shift(); for (const v of this.nbrs(u)) if (!(v in prev)) { prev[v] = u; if (v === b) { const path = [v]; let x = u; while (x !== -1) { path.unshift(x); x = prev[x]; } return path; } q.push(v); } }
+    return [a];
+  }
+  doc(p) {
+    const sp = p.sp; p.docName = sp.docs[p.di % sp.docs.length]; p.fact = sp.facts[p.di % sp.facts.length];
+    const lh = Math.max(8, Math.min(12, p.h / 20)), top = p.y + this.fs + 16, n = Math.max(3, Math.floor((p.y + p.h - 8 - top) / lh));
+    p.lines = [];
+    for (let i = 0; i < n; i++) {
+      const w = (p.w - 16) * (0.5 + rnd() * 0.45), L = { y: top + i * lh, a: p.x + 8, b: p.x + 8 + w, figs: [] };
+      if (rnd() < 0.42 && w > 40) { const fw = 12 + rnd() * Math.min(26, w * 0.3), fx = L.a + 4 + rnd() * (w - fw - 8); L.figs.push({ a: fx, b: fx + fw, on: 0 }); }
+      p.lines.push(L);
+    }
+    p.li = 0; p.dir = 1; p.sx = p.lines[0].a; p.sy = p.y - 6; p.state = 'drop'; p.st = this.t; p.flip = 0; p.dist = 0; p.chip = null;
+  }
+  step(dt) {
+    const t = (this.t += dt);
+    for (const p of this.pages) this.stepPage(p, dt, t);
+    if (this.o.colony) {
+      for (const b of this.beads) if (b.state === 'wait') { const k = this.free(b.x, b.y); if (k) this.assign(k, b); }
+      this.beads = this.beads.filter((b) => b.state !== 'wait' || t - b.t < 14);
+      this.stepBabies(dt);
+    }
+    this.pulse = Math.max(0, this.pulse - dt * 1.6);
+    this.strands = this.strands.filter((s) => t - s.t0 < 9);
+    this.marks = this.marks.filter((m) => t - m.t < 6);
+    if (this.o.queen && t >= this.nextDisp) { this.nextDisp = t + 2.4 + rnd() * 1.6; this.disp.push({ p: this.pages[(rnd() * 4) | 0], t0: t }); }
+    this.disp = this.disp.filter((d) => t - d.t0 < 1.3);
+  }
+  stepPage(p, dt, t) {
+    const sp = p.sp, v = 30 * sp.pace;
+    if (p.state === 'drop') {
+      const k = Math.max(0, Math.min(1, (t - p.st) / 0.8)), L = p.lines[0];
+      p.sx = L.a; p.sy = (p.y - 6) + (L.y - (p.y - 6)) * (1 - Math.pow(1 - k, 3));
+      if (k >= 1) p.state = 'read';
+      return;
+    }
+    if (p.state === 'turn') { p.flip = Math.min(1, (t - p.st) / 0.7); if (p.flip >= 1) { p.di += 4; this.turns++; this.doc(p); } return; }
+    const L = p.lines[p.li];
+    p.sy += (L.y - p.sy) * Math.min(1, dt * 14);
+    const nx = p.sx + p.dir * v * dt; p.dist += v * dt;
+    for (const f of L.figs) if (!f.on && ((p.dir > 0 && p.sx < f.b && nx >= f.b) || (p.dir < 0 && p.sx > f.a && nx <= f.a))) { f.on = t; this.mark(p, L, f, t); }
+    p.sx = nx;
+    if ((p.dir > 0 && p.sx >= L.b) || (p.dir < 0 && p.sx <= L.a)) {
+      p.sx = p.dir > 0 ? L.b : L.a;
+      if (p.li + 1 >= p.lines.length) { p.state = 'turn'; p.st = t; return; }
+      p.li++; p.dir = -p.dir; const N = p.lines[p.li]; p.sx = Math.max(N.a, Math.min(N.b, p.sx));
+    }
+  }
+  mark(p, L, f, t) {
+    const fx = (f.a + f.b) / 2, fy = L.y;
+    if (this.o.chips && rnd() < 0.6) p.chip = { text: p.fact, y: fy, x: f.b, t };
+    if (this.o.colony) this.bead(p, fx, fy);
+    if (this.o.silk && this.strands.length < 5) {
+      const o = this.marks.find((m) => m.p !== p && !this.strands.some((s) => (s.pa === p && s.pb === m.p) || (s.pa === m.p && s.pb === p)));
+      if (o) this.strands.push({ pa: o.p, pb: p, a: { x: o.x, y: o.y }, b: { x: fx, y: fy }, ca: o.p.sp.col, cb: p.sp.col, t0: t, pl: -9, lab: REL[[p.k, o.p.k].sort().join('|')] || 'linked' });
+    }
+    this.marks.push({ p, x: fx, y: fy, t });
+  }
+  bead(p, fx, fy) {
+    const d = [fx - p.x, p.x + p.w - fx, fy - p.y, p.y + p.h - fy], m = Math.min(d[0], d[1], d[2], d[3]), r = p.r, c = p.c;
+    let x, y, n1, n2;
+    if (m === d[0]) { x = this.xs[c]; y = fy; n1 = r * 3 + c; n2 = (r + 1) * 3 + c; }
+    else if (m === d[1]) { x = this.xs[c + 1]; y = fy; n1 = r * 3 + c + 1; n2 = (r + 1) * 3 + c + 1; }
+    else if (m === d[2]) { x = fx; y = this.ys[r]; n1 = r * 3 + c; n2 = r * 3 + c + 1; }
+    else { x = fx; y = this.ys[r + 1]; n1 = (r + 1) * 3 + c; n2 = (r + 1) * 3 + c + 1; }
+    const b = { x, y, n1, n2, col: p.sp.col, t: this.t, state: 'wait', sx: fx, sy: fy };
+    this.beads.push(b);
+    const k = this.free(x, y); if (k) this.assign(k, b);
+  }
+  free(x, y) { let best = null, bd = 1e9; for (const k of this.babies) if (!k.job) { const d = Math.hypot(k.x - x, k.y - y); if (d < bd) { bd = d; best = k; } } return best; }
+  assign(k, b) {
+    k.job = b; b.state = 'claimed';
+    const cur = k.route.length && k.route[0].n >= 0 ? k.route[0] : null, start = cur ? cur.n : k.at;
+    const e1 = this.node(b.n1), e2 = this.node(b.n2);
+    const via = Math.hypot(e1.x - k.x, e1.y - k.y) <= Math.hypot(e2.x - k.x, e2.y - k.y) ? b.n1 : b.n2;
+    const path = this.bfs(start, via).map((id) => this.node(id));
+    k.route = (cur ? [cur] : []).concat(path.slice(cur ? 1 : 0)).concat([{ x: b.x, y: b.y, n: -1, pick: b }]);
+  }
+  arrive(k, tgt) {
+    if (tgt.pick) {
+      const b = tgt.pick; b.state = 'carried'; k.carry = b;
+      const L1 = this.bfs(b.n1, VAULT).length, L2 = this.bfs(b.n2, VAULT).length, e = L1 <= L2 ? b.n1 : b.n2;
+      k.route = this.bfs(e, VAULT).map((id) => this.node(id)); k.route[k.route.length - 1].drop = true;
+    } else if (tgt.drop && k.carry) {
+      this.vault++; this.pulse = 1; const b = k.carry; this.beads = this.beads.filter((x) => x !== b); k.carry = null; k.job = null;
+    }
+  }
+  stepBabies(dt) {
+    const P = this.ptr;
+    for (const k of this.babies) {
+      if (!k.route.length) {
+        const nb = this.nbrs(k.at); let pick = nb[(rnd() * nb.length) | 0];
+        if (nb.length > 1 && pick === k.prev && rnd() < 0.75) pick = nb[(nb.indexOf(pick) + 1) % nb.length];
+        k.route = [this.node(pick)];
+      }
+      if (P && !k.job && k.flee <= 0 && Math.hypot(P.x - k.x, P.y - k.y) < 44) {
+        const tg = k.route[0], back = this.node(k.at);
+        if (tg.n >= 0 && tg.n !== k.at && Math.hypot(P.x - tg.x, P.y - tg.y) < Math.hypot(P.x - back.x, P.y - back.y)) k.route = [back];
+        k.flee = 0.9;
+      }
+      k.flee -= dt;
+      const tg = k.route[0], sp = (k.job ? 60 : k.spd) * (k.flee > 0 ? 2.6 : 1);
+      const dx = tg.x - k.x, dy = tg.y - k.y, d = Math.hypot(dx, dy), stepL = sp * dt;
+      if (d > 0.5) k.ang = angTo(k.ang, Math.atan2(dy, dx), Math.min(1, dt * 12));
+      if (d <= stepL) { k.x = tg.x; k.y = tg.y; k.route.shift(); if (tg.n >= 0 && tg.n !== k.at) { k.prev = k.at; k.at = tg.n; } this.arrive(k, tg); }
+      else { k.x += dx / d * stepL; k.y += dy / d * stepL; }
+      k.ph += dt * sp * 0.45;
+    }
+  }
+  draw(c) {
+    const t = this.t; c.clearRect(0, 0, this.w, this.h);
+    if (this.o.colony) {
+      c.strokeStyle = 'rgba(169,186,205,.10)'; c.lineWidth = 1; c.setLineDash([2, 5]); c.beginPath();
+      for (const x of this.xs) { c.moveTo(x, this.ys[0]); c.lineTo(x, this.ys[2]); }
+      for (const y of this.ys) { c.moveTo(this.xs[0], y); c.lineTo(this.xs[2], y); }
+      c.stroke(); c.setLineDash([]);
+    }
+    for (const p of this.pages) this.drawPage(c, p, t);
+    if (this.o.silk) this.drawStrands(c, t);
+    if (this.o.queen) this.drawQueen(c, t);
+    this.drawVault(c);
+    if (this.o.colony) this.drawBabies(c, t);
+  }
+  drawPage(c, p, t) {
+    const sp = p.sp, col = sp.col, fs = this.fs;
+    c.save();
+    rr(c, p.x, p.y, p.w, p.h, 9); c.fillStyle = 'rgba(233,238,245,.035)'; c.fill(); c.strokeStyle = rgba(col, 0.24); c.lineWidth = 1; c.stroke(); c.clip();
+    const turning = p.state === 'turn', al = turning ? 1 - p.flip : 1;
+    c.globalAlpha = al; c.translate(0, turning ? -p.flip * p.h * 0.35 : 0);
+    c.fillStyle = col; c.beginPath(); c.arc(p.x + 11, p.y + 9 + fs * 0.4, 3, 0, TAU); c.fill();
+    c.font = '600 ' + fs + 'px ' + FONT; c.fillStyle = 'rgba(233,238,245,.88)'; c.textBaseline = 'middle'; c.textAlign = 'left';
+    c.fillText(sp.name + ' · ' + p.docName, p.x + 19, p.y + 9 + fs * 0.45);
+    for (let i = 0; i < p.lines.length; i++) {
+      const L = p.lines[i], read = i < p.li || turning;
+      c.fillStyle = read ? 'rgba(233,238,245,.30)' : 'rgba(233,238,245,.14)'; rr(c, L.a, L.y - 1.4, L.b - L.a, 2.8, 1.4); c.fill();
+      if (i === p.li && p.state === 'read') { const a = p.dir > 0 ? L.a : p.sx, b = p.dir > 0 ? p.sx : L.b; c.fillStyle = rgba(col, 0.38); rr(c, a, L.y - 1.4, Math.max(0, b - a), 2.8, 1.4); c.fill(); }
+      for (const f of L.figs) if (f.on) {
+        c.globalAlpha = al * Math.min(1, (t - f.on) / 0.25);
+        c.fillStyle = rgba(col, 0.16); c.fillRect(f.a - 1.5, L.y - 4, f.b - f.a + 3, 8); c.strokeStyle = col; c.lineWidth = 1; c.strokeRect(f.a - 1.5, L.y - 4, f.b - f.a + 3, 8);
+        c.globalAlpha = al;
+      }
+    }
+    const ch = p.chip;
+    if (ch && !turning && t - ch.t < 3.2) {
+      const age = t - ch.t; c.globalAlpha = al * Math.min(1, age / 0.2) * Math.min(1, (3.2 - age) / 0.4);
+      c.font = '700 ' + (fs - 0.5) + 'px ' + FONT; const tw = c.measureText(ch.text).width + 12, hh = fs + 7;
+      const px = Math.max(p.x + 6, Math.min(p.x + p.w - tw - 6, ch.x + 12)), py = ch.y - hh - 6 < p.y + fs + 12 ? ch.y + 7 : ch.y - hh - 6;
+      c.strokeStyle = col; c.lineWidth = 0.8; c.beginPath(); c.moveTo(ch.x, ch.y); c.lineTo(px + 8, py + (py > ch.y ? 0 : hh)); c.stroke();
+      rr(c, px, py, tw, hh, hh / 2); c.fillStyle = 'rgba(5,7,11,.94)'; c.fill(); c.stroke();
+      c.fillStyle = col; c.textBaseline = 'middle'; c.fillText(ch.text, px + 6, py + hh / 2 + 0.5);
+    }
+    c.restore();
+    if (p.state === 'drop') { c.strokeStyle = rgba(col, 0.55); c.lineWidth = 0.8; c.beginPath(); c.moveTo(p.sx, p.y); c.lineTo(p.sx, p.sy); c.stroke(); }
+    if (!turning || p.flip < 0.45) {
+      const hop = sp.hop && p.state === 'read' ? -Math.abs(Math.sin(p.dist * 0.22)) * 4 : 0;
+      const ang = p.state === 'drop' ? Math.PI / 2 : p.dir > 0 ? 0 : Math.PI;
+      spider(c, p.sx, p.sy - 5 + hop, sp.size * this.k, col, t, ang, 9 * sp.pace, 1);
+    }
+  }
+  curve(c, s, qx, qy, k) {
+    const q1x = s.a.x + (qx - s.a.x) * k, q1y = s.a.y + (qy - s.a.y) * k, m1x = qx + (s.b.x - qx) * k, m1y = qy + (s.b.y - qy) * k;
+    c.beginPath(); c.moveTo(s.a.x, s.a.y); c.quadraticCurveTo(q1x, q1y, q1x + (m1x - q1x) * k, q1y + (m1y - q1y) * k); c.stroke();
+  }
+  drawStrands(c, t) {
+    const cx = this.xs[1], cy = this.ys[1];
+    for (const s of this.strands) {
+      const age = t - s.t0; let a = Math.min(1, age / 0.5) * Math.min(1, (9 - age) / 2);
+      for (const p of [s.pa, s.pb]) if (p.state === 'turn') a *= 1 - p.flip;
+      if (a <= 0.01) continue;
+      const mx = (s.a.x + s.b.x) / 2, my = (s.a.y + s.b.y) / 2;
+      if (this.ptr && Math.hypot(this.ptr.x - mx, this.ptr.y - my) < 30 && t - s.pl > 0.7) s.pl = t;
+      const vib = Math.sin((t - s.pl) * 26) * 7 * Math.exp(-(t - s.pl) * 3.2);
+      const qx = mx + (cx - mx) * 0.45 + vib, qy = my + (cy - my) * 0.45 + 10 + vib * 0.5, grow = Math.min(1, age / 0.5);
+      const g = c.createLinearGradient(s.a.x, s.a.y, s.b.x, s.b.y); g.addColorStop(0, s.ca); g.addColorStop(1, s.cb);
+      c.save(); c.strokeStyle = g; c.lineCap = 'round';
+      c.globalAlpha = a * 0.22; c.lineWidth = 4.5; this.curve(c, s, qx, qy, grow);
+      c.globalAlpha = a; c.lineWidth = 1.1; this.curve(c, s, qx, qy, grow);
+      c.fillStyle = s.ca; c.beginPath(); c.arc(s.a.x, s.a.y, 2.1, 0, TAU); c.fill();
+      if (grow >= 1) {
+        c.fillStyle = s.cb; c.beginPath(); c.arc(s.b.x, s.b.y, 2.1, 0, TAU); c.fill();
+        pill(c, 0.25 * s.a.x + 0.5 * qx + 0.25 * s.b.x, 0.25 * s.a.y + 0.5 * qy + 0.25 * s.b.y, s.lab, g, this.fs - 0.5, true);
+      }
+      c.restore();
+    }
+  }
+  drawQueen(c, t) {
+    const x = this.xs[1], y = this.ys[1], s = 9 * this.k;
+    for (const d of this.disp) {
+      const age = t - d.t0, p = d.p, k = Math.min(1, age / 0.35), a = age < 0.35 ? 1 : Math.max(0, 1 - (age - 0.35) / 0.9), tx = p.sx, ty = p.sy - 5;
+      c.strokeStyle = rgba(p.sp.col, 0.8 * a); c.lineWidth = 1; c.beginPath(); c.moveTo(x, y); c.lineTo(x + (tx - x) * k, y + (ty - y) * k); c.stroke();
+      if (k >= 1) { c.strokeStyle = rgba(p.sp.col, a); c.beginPath(); c.arc(tx, ty, 3 + (1 - a) * 9, 0, TAU); c.stroke(); }
+    }
+    c.save(); c.translate(x, y);
+    for (let i = 0; i < 2; i++) {
+      const r = s * (2.3 + i * 0.9), rot = t * (i ? -0.7 : 0.5); c.strokeStyle = rgba(C.vault, 0.6 - i * 0.22); c.lineWidth = 1.1;
+      for (let j = 0; j < 3; j++) { c.beginPath(); c.arc(0, 0, r, rot + j * TAU / 3, rot + j * TAU / 3 + 1.25); c.stroke(); }
+    }
+    const g = c.createRadialGradient(0, 0, 0, 0, 0, s * 3.4); g.addColorStop(0, 'rgba(177,140,255,.35)'); g.addColorStop(1, 'rgba(177,140,255,0)'); c.fillStyle = g; c.beginPath(); c.arc(0, 0, s * 3.4, 0, TAU); c.fill();
+    c.restore();
+    spider(c, x, y, s, C.queen, t, -Math.PI / 2 + Math.sin(t * 0.6) * 0.2, 1.2, 0.6);
+    pill(c, x + s * 3.6, y, QL[Math.floor(t / 4) % QL.length], 'rgba(177,140,255,.7)', this.fs - 0.5, false);
+  }
+  drawVault(c) {
+    const r = 11 * Math.min(1.3, this.k) * (1 + this.pulse * 0.22);
+    c.save(); c.translate(this.xs[0], this.ys[2]);
+    if (this.pulse > 0) { c.strokeStyle = rgba(C.vault, this.pulse * 0.8); c.lineWidth = 1.2; hex(c, r + (1 - this.pulse) * 16); c.stroke(); }
+    hex(c, r); c.fillStyle = 'rgba(177,140,255,.24)'; c.fill(); c.strokeStyle = C.vault; c.lineWidth = 1.2; c.stroke();
+    c.fillStyle = '#F2F5FF'; c.font = '700 ' + Math.max(8, r * 0.7) + 'px ' + FONT; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(this.vault), 0, 0.5); c.textAlign = 'left';
+    c.restore();
+  }
+  drawBabies(c, t) {
+    for (const b of this.beads) if (b.state !== 'carried') {
+      c.strokeStyle = rgba(b.col, 0.35); c.setLineDash([1.5, 3]); c.lineWidth = 1; c.beginPath(); c.moveTo(b.sx, b.sy); c.lineTo(b.x, b.y); c.stroke(); c.setLineDash([]);
+      c.fillStyle = rgba(b.col, 0.65 + 0.35 * Math.sin(t * 6 + b.x)); c.beginPath(); c.arc(b.x, b.y, 2.5, 0, TAU); c.fill();
+    }
+    const s = 2.7 * this.k;
+    for (const k of this.babies) {
+      spider(c, k.x, k.y, s, C.baby, k.ph, k.ang, 1, 0.5);
+      if (k.carry) {
+        const bx = k.x - Math.cos(k.ang) * s * 1.7, by = k.y - Math.sin(k.ang) * s * 1.7, g = c.createRadialGradient(bx, by, 0, bx, by, 7);
+        g.addColorStop(0, rgba(k.carry.col, 0.95)); g.addColorStop(1, rgba(k.carry.col, 0)); c.fillStyle = g; c.beginPath(); c.arc(bx, by, 7, 0, TAU); c.fill();
+        c.fillStyle = '#fff'; c.beginPath(); c.arc(bx, by, 1.4, 0, TAU); c.fill();
+      }
+    }
+  }
+}
+
+/* ---- the frame loop: only canvases on screen draw */
+const RUN = [], vis = new Set();
+const io = new IntersectionObserver((es) => { for (const e of es) { if (e.isIntersecting) vis.add(e.target); else vis.delete(e.target); } });
+function add(el, frame) { if (!el) return; RUN.push({ el, frame }); io.observe(el); }
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)) * CALM; last = now;
+  for (const r of RUN) if (vis.has(r.el)) { try { r.frame(dt); } catch (e) { console.error(e); } }
+  requestAnimationFrame(loop);
+}
+
+/* hero */
+const hero = D.getElementById('hero'), W1 = new Wall(hero, {});
+add(hero, (dt) => { const c = fit(hero); if (hero._new) { hero._new = false; W1.build(hero._w, hero._h); } W1.step(dt); W1.draw(c); });
+const chips = [...D.querySelectorAll('.chip')];
+const sync = () => chips.forEach((b) => b.setAttribute('aria-pressed', String(!!W1.o[b.dataset.k])));
+chips.forEach((b) => b.addEventListener('click', () => { W1.o[b.dataset.k] = !W1.o[b.dataset.k]; sync(); }));
+D.querySelectorAll('.go').forEach((b) => b.addEventListener('click', () => { for (const k of ['colony', 'silk', 'queen']) W1.o[k] = k === b.dataset.only; sync(); hero.scrollIntoView({ behavior: 'smooth', block: 'center' }); }));
+
+/* 4: eight species */
+const SPX = [['scout', 'Scout', 'SEC filings', 1, 1], ['jumper', 'Jumper', 'Fed statement', 0.75, 1.6], ['weaver', 'Weaver', 'Yields, tables', 1.15, 0.6], ['runner', 'Runner', 'NQ week', 0.85, 2.1],
+  ['hunter', 'Hunter', 'Jobs, inflation', 1.05, 1.3], ['diver', 'Diver', 'Earnings day', 0.95, 1.1], ['sentinel', 'Sentinel', 'Fed speeches', 1, 0.8], ['courier', 'Courier', 'Treasury auctions', 0.9, 1.8]];
+const c4 = D.getElementById('c4'); let t4 = 0;
+add(c4, (dt) => {
+  const c = fit(c4), w = c4._w, h = c4._h; t4 += dt; c.clearRect(0, 0, w, h);
+  const cw = w / 4, chh = h / 2;
+  SPX.forEach((s, i) => {
+    const cx = (i % 4 + 0.5) * cw, cy = ((i / 4) | 0) * chh + chh * 0.36, col = C[s[0]];
+    spider(c, cx + Math.sin(t4 * 1.6 + i) * 2, cy, 7.5 * s[3], col, t4, -Math.PI / 2, 7 * s[4], 1);
+    c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+    c.font = '700 13px ' + FONT; c.fillStyle = col; c.fillText(s[1], cx, cy + 30);
+    c.font = '500 11px ' + FONT; c.fillStyle = '#8E98A7'; c.fillText(s[2], cx, cy + 45);
+    if (i >= 4) { c.font = '700 10px ' + FONT; const tw = c.measureText('new').width + 10; rr(c, cx + 14, cy - 24, tw, 15, 7.5); c.fillStyle = col; c.fill(); c.fillStyle = '#05070B'; c.fillText('new', cx + 14 + tw / 2, cy - 13); }
+    c.textAlign = 'left';
+  });
+});
+
+/* 5: asleep until the release */
+const c5 = D.getElementById('c5'); let t5 = 0;
+add(c5, (dt) => {
+  const c = fit(c5), w = c5._w, h = c5._h; t5 += dt; const T = t5 % 10; c.clearRect(0, 0, w, h);
+  const px = 14, py = h * 0.56, pw = w - 28, ph = h * 0.4, ax = w - 46, ly = py + 18, fa = px + pw * 0.3, fb = fa + 34;
+  rr(c, px, py, pw, ph, 8); c.fillStyle = 'rgba(233,238,245,.035)'; c.fill(); c.strokeStyle = rgba(C.hunter, 0.28); c.lineWidth = 1; c.stroke();
+  [0.86, 0.6, 0.74].forEach((k, i) => { c.fillStyle = 'rgba(233,238,245,.16)'; rr(c, px + 8, ly - 1.4 + i * 12, pw * k - 16, 2.8, 1.4); c.fill(); });
+  const woke = T >= 4, sec = woke ? Math.floor(T - 4) : 56 + Math.floor(T);
+  c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.font = '700 24px ' + FONT; c.fillStyle = woke && T < 4.8 ? C.hunter : '#E9EEF5';
+  c.fillText(woke ? '8:30:0' + sec : '8:29:' + sec, 16, 34);
+  c.font = '500 12.5px ' + FONT; c.fillStyle = '#8E98A7'; c.fillText(woke ? 'Release out: Hunter reads it' : 'Hunter sleeps until the 8:30 ET release', 16, 53);
+  let sx = ax, sy;
+  if (!woke) { sy = 36 + Math.sin(t5 * 1.6) * 2; sx = ax + Math.sin(t5 * 1.1) * 4; }
+  else if (T < 4.6) { const k = (T - 4) / 0.6; sy = 36 + (ly - 6 - 36) * k * k; }
+  else { sy = ly - 6; sx = Math.max(px + 30, ax - (T - 4.6) * 70); }
+  if (T < 4.6) { c.strokeStyle = rgba(C.hunter, 0.5); c.lineWidth = 0.8; c.beginPath(); c.moveTo(ax, 0); c.lineTo(sx, sy); c.stroke(); }
+  if (woke && T < 5.2) { const k = (T - 4) / 1.2; c.strokeStyle = rgba(C.hunter, 1 - k); c.lineWidth = 2; c.beginPath(); c.arc(ax, 36, 10 + k * 34, 0, TAU); c.stroke(); }
+  if (!woke) for (let i = 0; i < 3; i++) { const z = (t5 * 0.5 + i / 3) % 1; c.globalAlpha = 1 - z; c.fillStyle = '#8E98A7'; c.font = '600 ' + (9 + z * 6) + 'px ' + FONT; c.fillText('z', sx + 9 + z * 14, sy - 8 - z * 16); c.globalAlpha = 1; }
+  if (woke && sx <= fa) {
+    c.fillStyle = rgba(C.hunter, 0.16); c.fillRect(fa, ly - 4, fb - fa, 8); c.strokeStyle = C.hunter; c.lineWidth = 1; c.strokeRect(fa, ly - 4, fb - fa, 8);
+    pill(c, fa - 6, ly + 20, 'First fact filed 4 s after release', C.hunter, 11, false);
+  }
+  spider(c, sx, sy, 6.5, C.hunter, woke ? t5 : t5 * 0.15, woke && T >= 4.6 ? Math.PI : Math.PI / 2, woke ? 10 : 1, woke ? 1 : 0.35);
+});
+
+/* 6: big catch */
+const c6 = D.getElementById('c6'); let t6 = 0, n6 = 56;
+add(c6, (dt) => {
+  const c = fit(c6), w = c6._w, h = c6._h; t6 += dt; const T = t6 % 8; c.clearRect(0, 0, w, h);
+  if (T < dt * 1.5) n6 = 56;
+  const px = 12, py = 10, pw = w - 24, ph = h - 20, dim = T > 2.2 && T < 4.6 ? 0.45 : 1;
+  c.globalAlpha = dim; rr(c, px, py, pw, ph, 8); c.fillStyle = 'rgba(233,238,245,.035)'; c.fill(); c.strokeStyle = rgba(C.jumper, 0.28); c.lineWidth = 1; c.stroke();
+  for (let i = 0; i < 8; i++) { c.fillStyle = 'rgba(233,238,245,.15)'; rr(c, px + 10, py + 16 + i * 13 - 1.4, (pw - 20) * (0.55 + ((i * 37) % 40) / 100), 2.8, 1.4); c.fill(); }
+  const ly = py + 16 + 3 * 13, a = px + 34, b = px + 34 + pw * 0.34, k1 = Math.min(1, T / 1.4);
+  c.strokeStyle = '#FF5A5F'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(a, ly); c.lineTo(a + (b - a) * k1, ly); c.stroke();
+  if (T > 1.4) { c.fillStyle = 'rgba(87,227,137,.35)'; c.fillRect(b + 6, ly - 4, Math.min(1, (T - 1.4) / 0.5) * 44, 8); }
+  c.globalAlpha = 1;
+  const cx = (a + b) / 2 + 20, cy = ly;
+  if (T > 2.2 && T < 4.2) {
+    const k = Math.min(1, (T - 2.2) / 0.6), fade = Math.min(1, (4.2 - T) / 0.5);
+    for (let i = 0; i < 16; i++) { const an = i * TAU / 16 + 0.2, L = 14 + k * Math.min(w, h) * 0.42; c.strokeStyle = rgba(i % 2 ? C.jumper : '#F2F5FF', 0.55 * fade); c.lineWidth = 0.9; c.beginPath(); c.moveTo(cx + Math.cos(an) * 8, cy + Math.sin(an) * 8); c.lineTo(cx + Math.cos(an) * L, cy + Math.sin(an) * L); c.stroke(); }
+  }
+  const hx = px + 22, hy = py + ph - 20;
+  if (T > 2.4 && T < 5.2) {
+    const m = T < 3.8 ? 0 : (T - 3.8) / 1.4, e = m * m * (3 - 2 * m), sc = T < 2.8 ? (T - 2.4) / 0.4 : 1 - e * 0.7;
+    const x = cx + (hx - cx) * e, y = (cy + 30) + (hy - cy - 30) * e - Math.sin(e * Math.PI) * 30;
+    c.save(); c.translate(x, y); c.scale(sc, sc); pill(c, 0, 0, 'Big catch: Fed wording changed', C.jumper, 13, true); c.restore();
+  }
+  if (T >= 5.2 && n6 === 56) n6 = 57;
+  const pu = T >= 5.2 && T < 6.2 ? 1 - (T - 5.2) : 0;
+  c.save(); c.translate(hx, hy); if (pu > 0) { c.strokeStyle = rgba(C.vault, pu); c.lineWidth = 1.2; hex(c, 12 + (1 - pu) * 16); c.stroke(); }
+  hex(c, 12); c.fillStyle = 'rgba(177,140,255,.24)'; c.fill(); c.strokeStyle = C.vault; c.lineWidth = 1.2; c.stroke();
+  c.fillStyle = '#F2F5FF'; c.font = '700 9px ' + FONT; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(n6), 0, 0.5); c.textAlign = 'left'; c.restore();
+});
+
+/* 8: the 56 facts in 3D (Filings 42, Fed 4, Yields 4, NQ 6) */
+const c8 = D.getElementById('c8'); let t8 = 0;
+const GR = [{ n: 42, col: C.scout, name: 'Filings', c: [-0.55, 0.05, 0.25], r: 0.42 }, { n: 4, col: C.jumper, name: 'Fed', c: [0.6, -0.45, 0.1], r: 0.16 }, { n: 4, col: C.weaver, name: 'Yields', c: [0.62, 0.45, -0.25], r: 0.16 }, { n: 6, col: C.runner, name: 'NQ', c: [0.05, -0.1, -0.75], r: 0.2 }];
+const NO = [], ED = [];
+GR.forEach((g, gi) => { for (let i = 0; i < g.n; i++) { const u = rnd() * TAU, v = Math.acos(2 * rnd() - 1), rr2 = g.r * Math.cbrt(rnd()); NO.push({ g: gi, x: g.c[0] + rr2 * Math.sin(v) * Math.cos(u), y: g.c[1] + rr2 * Math.sin(v) * Math.sin(u), z: g.c[2] + rr2 * Math.cos(v) }); } });
+NO.forEach((a, i) => { const near = NO.map((b, j) => ({ j, d: b.g === a.g && j !== i ? (a.x - b.x) ** 2 + (a.y - b.y) ** 2 + (a.z - b.z) ** 2 : 9 })).sort((p, q) => p.d - q.d).slice(0, 2); near.forEach((m) => { if (m.d < 9 && !ED.some((e) => (e[0] === m.j && e[1] === i))) ED.push([i, m.j]); }); });
+[[42, 46], [43, 50], [46, 52], [3, 47], [10, 53], [20, 44], [30, 55], [48, 54], [5, 42], [12, 49]].forEach((e) => { if (NO[e[0]] && NO[e[1]]) ED.push(e); });
+const WK = [{ e: 0, k: 0 }, { e: ED.length - 3, k: 0.5 }];
+add(c8, (dt) => {
+  const c = fit(c8), w = c8._w, h = c8._h; t8 += dt; c.clearRect(0, 0, w, h);
+  const ay = t8 * 0.3, ax = 0.35, R = Math.min(w, h) * 0.42, cx = w / 2, cy = h / 2;
+  const P = NO.map((n) => { const x1 = n.x * Math.cos(ay) + n.z * Math.sin(ay), z1 = -n.x * Math.sin(ay) + n.z * Math.cos(ay), y1 = n.y * Math.cos(ax) - z1 * Math.sin(ax), z2 = n.y * Math.sin(ax) + z1 * Math.cos(ax), f = 2.8 / (2.8 + z2); return { x: cx + x1 * f * R, y: cy + y1 * f * R, f, z: z2 }; });
+  for (const e of ED) { const a = P[e[0]], b = P[e[1]], cross = NO[e[0]].g !== NO[e[1]].g; c.strokeStyle = cross ? 'rgba(242,245,255,' + (0.1 + 0.25 * (a.f - 0.6)) + ')' : rgba(GR[NO[e[0]].g].col, Math.max(0.06, 0.3 * (a.f - 0.55))); c.lineWidth = cross ? 0.9 : 0.7; c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke(); }
+  const ord = P.map((p, i) => i).sort((i, j) => P[j].z - P[i].z);
+  for (const i of ord) { const p = P[i], col = GR[NO[i].g].col, r = 1.6 + p.f * 1.6; const g = c.createRadialGradient(p.x, p.y, 0, p.x, p.y, r * 3); g.addColorStop(0, rgba(col, 0.5)); g.addColorStop(1, rgba(col, 0)); c.fillStyle = g; c.beginPath(); c.arc(p.x, p.y, r * 3, 0, TAU); c.fill(); c.fillStyle = col; c.beginPath(); c.arc(p.x, p.y, r, 0, TAU); c.fill(); }
+  for (const wk of WK) {
+    wk.k += dt * 0.55; if (wk.k >= 1) { const end = ED[wk.e][1], nxt = ED.map((e, i) => i).filter((i) => i !== wk.e && (ED[i][0] === end)); wk.e = nxt.length ? nxt[(rnd() * nxt.length) | 0] : (rnd() * ED.length) | 0; wk.k = 0; }
+    const a = P[ED[wk.e][0]], b = P[ED[wk.e][1]]; spider(c, a.x + (b.x - a.x) * wk.k, a.y + (b.y - a.y) * wk.k, 3.4, '#F2F5FF', t8, Math.atan2(b.y - a.y, b.x - a.x), 9, 0.6);
+  }
+  GR.forEach((g, gi) => { const idx = NO.findIndex((n) => n.g === gi); const p = P[idx]; c.font = '700 12px ' + FONT; c.fillStyle = g.col; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillText(g.name + ' ' + g.n, p.x, p.y - 12); c.textAlign = 'left'; });
+});
+
+/* 9: time-lapse */
+const c9 = D.getElementById('c9'), W9 = new Wall(c9, { speed: 3.4, queen: false, babies: 8, chips: false, vault0: 0 });
+const tlT = D.getElementById('tlT'), tlB = D.getElementById('tlB'), tlS = D.getElementById('tlS'); let lastUi = 0;
+add(c9, (dt) => {
+  const c = fit(c9); if (c9._new) { c9._new = false; W9.build(c9._w, c9._h); }
+  W9.step(dt * 3.4); W9.draw(c);
+  if (W9.t - lastUi > 0.4) {
+    lastUi = W9.t; const k = (W9.t % 60) / 60, mins = 360 + Math.round(k * 720), hh = Math.floor(mins / 60), mm = mins % 60;
+    tlT.textContent = ((hh + 11) % 12 + 1) + ':' + String(mm).padStart(2, '0') + (hh < 12 ? ' AM' : ' PM');
+    tlB.style.width = (k * 100).toFixed(1) + '%'; tlS.textContent = W9.vault + ' facts · ' + W9.turns + ' pages';
+  }
+});
+
+requestAnimationFrame(loop);
+}
+</script>
