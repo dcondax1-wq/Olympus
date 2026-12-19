@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en" data-theme-default="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<script src="../theme.js?v=2"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash -->
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark light">
+<meta name="description" content="Preview only: nine live ideas for the Olympus Home screen. Swipe through, heart the ones you like, copy your picks.">
+<title>Home ideas · Preview</title>
+<link rel="stylesheet" href="home-ideas.css?v=1">
+</head>
+<!-- HOME IDEAS PREVIEW (owner 2026-12-19: "Give me visuals of what all these would look like"). Nine live mockups, one per screen,
+     swipe left/right (arrows on a PC), a heart per idea, 'Your picks' + Copy. Sample text only: no dollar amounts, no accounts, no bots.
+     Preview only: not linked from Home or rooms.js. home-ideas.js draws every mockup; only the one on screen runs. -->
+<body class="hi">
+<main id="pager" aria-roledescription="carousel" aria-label="Home ideas">
+  <div id="track"></div>
+</main>
+<footer class="hi-foot">
+  <div class="hi-nav">
+    <button type="button" class="hi-arrow" id="prev" aria-label="Previous idea"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="hi-dots" id="dots" role="tablist" aria-label="Ideas"></div>
+    <button type="button" class="hi-arrow" id="next" aria-label="Next idea"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+  <div class="hi-picks">
+    <span class="hi-picks-l">Your picks</span>
+    <span class="hi-picks-v" id="picks">none yet: tap ♡</span>
+    <button type="button" class="hi-copy" id="copy" disabled>Copy</button>
+  </div>
+</footer>
+<div class="hi-toast" id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="home-ideas.js?v=1"></script>
+</body>
+</html>
