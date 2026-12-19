@@ -33,6 +33,14 @@ const hub = {
   id: 'liquidity', still: 7, clear: 0x020206,
   bloom: { strength: 1.0, radius: 0.55, threshold: 0.22 },
   orbit: { yaw: 0.55, pitch: 0.2, dist: 17, minPitch: -0.25, maxPitch: 1.0, drift: 0.14 },
+  scout: { match: /^NQ WEEK/, prefer: /cluster/i },
+  one({ price, pools, draw }) {                             // day-1219-hubplus: today in one line
+    const full = pools.filter((p) => !p.swept), up = full.filter((p) => p.up).length;
+    const near = full.slice().sort((a, b) => Math.abs(a.px - price) - Math.abs(b.px - price))[0];
+    return (draw ? 'Likeliest visit ' + H.int(draw.px) + ' (' + draw.name + ', ' + draw.p + '%), ' + H.int(Math.abs(draw.px - price)) + ' pts ' + (draw.px >= price ? 'up' : 'down') + '. '
+      : 'Price ' + H.int(price) + '. ') + full.length + ' of ' + pools.length + ' stop pools still full (' + up + ' above, ' + (full.length - up) + ' below)'
+      + (near ? '; nearest: ' + near.label.toLowerCase() + ', ' + H.int(Math.abs(near.px - price)) + ' pts away.' : '.');
+  },
   async data() {
     const lq = await json('../../nq/hubs/liquidity.json');
     const dr = await json('../../nq/dataroom.json');
@@ -121,6 +129,7 @@ const hub = {
       return { pts, g, m, s, y0: y, drained, n };
     };
 
+    const picks = []; let sel = -1;
     pools.forEach((pl, i) => {
       const y = Y(pl.px), col = pl.swept ? C_DRAIN : pl.up ? C_UP : C_DN;
       const isDraw = draw && Math.abs(draw.px - pl.px) < 0.3;
@@ -129,6 +138,11 @@ const hub = {
       wall.position.y = y; scene.add(wall);
       const pool = mkPool(y, col, pl.swept ? (lite ? 40 : 70) : (lite ? 160 : 280), pl.swept);
       walls.push({ wall, mat, pool, i, isDraw, swept: pl.swept });
+      { const mn = minor.find((m) => Math.abs(m.px - pl.px) < 1), dd = pl.px - price, hx = '#' + new THREE.Color(col).getHexString();
+        const card = { kick: (pl.up ? 'Buy-side stops' : 'Sell-side stops') + (pl.swept ? ' · swept' : ' · full'), title: pl.label, color: hx, i,
+          rows: [['Price', H.pts(pl.px)], ['From price', (dd >= 0 ? '+' : '−') + H.pts(Math.abs(dd)) + ' pts'], ['Day ranges', (Math.abs(dd) / Math.max(1, adr)).toFixed(2)]].concat(mn ? [['Model touch', Math.round(mn.p * 100) + '%']] : []).concat(isDraw ? [['Likeliest visit', draw.p + '%']] : []),
+          note: pl.swept ? 'Price already traded through it: the stops there are gone.' : 'Untouched since it formed: stops still rest ' + (pl.up ? 'above' : 'below') + ' it.' };
+        for (let q = 0; q < 8; q++) { const a = q / 8 * Math.PI * 2; picks.push({ ...card, p: new THREE.Vector3(Math.sin(a) * R, y, Math.cos(a) * R) }); } }
       const hex = '#' + new THREE.Color(col).getHexString();
       const a = 0.55 + (i % 2) * 0.35;
       tags.push({ el: ctx.tag('<b>' + pl.label + '</b> <i>' + H.pts(pl.px) + (pl.swept ? ' · swept' : ' · full') + '</i>', hex, ''), p: new THREE.Vector3(Math.sin(a) * R, y, Math.cos(a) * R), hide: true });
@@ -187,7 +201,8 @@ const hub = {
     }
 
     return {
-      scene, camera, target: new THREE.Vector3(0, (yTop + yBot) / 2 - 0.9, 0), tags,
+      scene, camera, target: new THREE.Vector3(0, (yTop + yBot) / 2 - 0.9, 0), tags, picks,
+      onPick: (it) => { sel = it ? it.i : -1; },
       fit: (a) => (a < 0.7 ? 1.42 : a < 1.1 ? 1.08 : 0.85),
       shift: (a) => (a < 0.8 ? 0.16 : 0),
       update(t, dt) {
@@ -197,9 +212,9 @@ const hub = {
         for (const w of walls) {
           const q = H.smooth(0.4 + w.i * 0.18, 1.4 + w.i * 0.18, t);
           w.mat.uniforms.uIn.value = q;
-          const pulse = w.isDraw ? 0.5 + 0.5 * Math.sin(t * 3.2) : 0;
+          const pulse = w.isDraw || w.i === sel ? 0.5 + 0.5 * Math.sin(t * 3.2) : 0;
           w.mat.uniforms.uP.value = pulse;
-          if (w.isDraw) w.wall.scale.set(1 + 0.04 * pulse, 1 + 0.6 * pulse, 1 + 0.04 * pulse);
+          if (w.isDraw || w.i === sel) w.wall.scale.set(1 + 0.04 * pulse, 1 + 0.6 * pulse, 1 + 0.04 * pulse); else w.wall.scale.set(1, 1, 1);
           const P = w.pool; P.m.opacity = q * (P.drained ? 0.5 : 0.75 + 0.25 * pulse); P.pts.rotation.y = t * (P.drained ? 0.02 : 0.06) * (w.i % 2 ? -1 : 1);
           if (P.drained && dt) { const a = P.g.attributes.position; for (let k = 0; k < P.n; k++) { let y = a.getY(k) - dt * (0.15 + 0.35 * P.s[k]); if (y < P.y0 - 1.6) y = P.y0; a.setY(k, y); } a.needsUpdate = true; }
         }

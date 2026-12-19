@@ -24,12 +24,20 @@ const hub = {
   id: 'brain', still: 7, clear: 0x000104,
   bloom: { strength: 0.95, radius: 0.6, threshold: 0.3 },
   orbit: { yaw: 0.2, pitch: 0.78, dist: 150, minPitch: 0.15, maxPitch: 1.45, drift: 0.12 },
+  scout: { prefer: /revenue|margin/i },
+  one({ keep }) {                                           // day-1219-hubplus: today in one line
+    const ts = keep.map((n) => n.t).filter((t) => t != null && t <= Date.now()); if (!ts.length) return '';
+    const t1 = Math.max(...ts), wk = keep.filter((n) => n.t != null && n.t > t1 - 7 * 864e5 && n.t <= t1), by = {};
+    wk.forEach((n) => { const a = ARM[n.k]; if (a !== undefined) by[a] = (by[a] || 0) + 1; });
+    const top = Object.entries(by).sort((a, b) => b[1] - a[1])[0];
+    return H.int(wk.length) + ' notes added in the week to ' + H.md(new Date(t1).toISOString()) + (top ? ', most on the ' + ARMNAME[+top[0]].toLowerCase() + ' arm' : '') + '; the rim is the newest memory, the core the rules it keeps.';
+  },
   async data() {
     const g = await json('../kgraph.json');
     if (!g || !g.n || !g.n.length) throw new Error('renaissance/kgraph.json has no notes');
     const keys = g.g.map((x) => x[0]), skip = keys.indexOf('account');
     const keep = [], map = new Int32Array(g.n.length).fill(-1);
-    g.n.forEach((row, i) => { if (row[2] !== skip) { map[i] = keep.length; keep.push({ k: keys[row[2]] || 'app', deg: row[3] || 0, t: when(row) }); } });
+    g.n.forEach((row, i) => { if (row[2] !== skip) { map[i] = keep.length; keep.push({ k: keys[row[2]] || 'app', deg: row[3] || 0, t: when(row), name: row[0], sum: row[6] }); } });
     const e = []; for (let k = 0; k + 1 < g.e.length; k += 2) { const a = map[g.e[k]], b = map[g.e[k + 1]]; if (a >= 0 && b >= 0) e.push(a, b); }
     return { g, keep, e };
   },
@@ -140,8 +148,25 @@ const hub = {
     const coreN = keep.filter((n) => n.t == null || ARM[n.k] === undefined).length;
     tags.push({ el: ctx.tag('<b>Core</b> <i>rules · lessons · strategies · ' + H.int(coreN) + '</i>', '#FFF4E0'), p: new THREE.Vector3(0, 9, 0), local: new THREE.Vector3(0, 9, 0), hide: true });
 
+    /* day-1219-hubplus: tap a star for its note (titles with a bot name or an account word are not shown: the card says what kind it is) */
+    const KIND = { research: 'Research note', decide: 'Decision', trade: 'Backtest trade', day: 'Day note', week: 'Week note', month: 'Month note', hub: 'Hub', strategy: 'Strategy',
+      lesson: 'Lesson', rule: 'Rule', family: 'Research family', news: 'News', app: 'App' };
+    const _p = new THREE.Vector3();
+    const gist = (x) => { x = String(x || '').replace(/[·•]/g, ' ').replace(/\s+/g, ' ').trim(); if (!x || /…/.test(x.slice(0, 180)) && !/[.!?]/.test(x.slice(0, 180))) return ''; x = x.replace(/….*$/, ''); if (x.length > 180) { const c = x.slice(0, 180), k = c.lastIndexOf('. '); x = k > 40 ? c.slice(0, k + 1) : ''; } return x; };
+    const picks = () => {
+      gal.updateMatrixWorld(); const out = [];
+      for (let i = 0; i < N; i++) {
+        const n = keep[i]; if (U.uGrow.value < fa[i]) continue;
+        const ix = i; out.push({ at: () => _p.set(pos[3 * ix], pos[3 * ix + 1], pos[3 * ix + 2]).applyMatrix4(gal.matrixWorld), kick: KIND[n.k] || 'Note',
+          title: (ctx.safe || ((x) => (/\$|account|balance|profit|\b(LIT|ATLAS)\b/i.test(x || "") ? null : x)))(n.name) || (KIND[n.k] || 'Note') + (n.t != null ? ' · ' + H.md(new Date(n.t).toISOString()) : ''), color: hex(COL[n.k] || 0xc8d0dc),
+          rows: [['Date', n.t != null ? H.md(new Date(n.t).toISOString()) + ' ' + new Date(n.t).getUTCFullYear() : 'core (no date)'], ['Links', H.int(n.deg)], ['Arm', ARM[n.k] !== undefined ? ARMNAME[ARM[n.k]] : 'Core']],
+          note: (ctx.safe || ((x) => (/\$|account|balance|profit|\b(LIT|ATLAS)\b/i.test(x || "") ? null : x)))(gist(n.sum)) || '' });
+      }
+      return out;
+    };
+
     return {
-      scene, camera, target: new THREE.Vector3(0, 0, 0), tags,
+      scene, camera, target: new THREE.Vector3(0, 0, 0), tags, picks,
       fit: (a) => (a < 0.7 ? 1.32 : a < 1.1 ? 1.0 : 0.8),
       shift: (a) => (a < 0.8 ? 0.14 : 0),
       resize: (w, h, dpr) => { U.uPx.value = dpr * Math.min(1.4, Math.max(0.8, h / 800)); },

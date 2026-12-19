@@ -18,6 +18,8 @@ Browser (Playwright, 402 x 874 = iPhone 16 Pro, under the browser lock that test
     at 402 and at 390
   - no '$' amount, no account word (balance, profit, payout, drawdown, to pass, funded, eval, account) and no bot name in any hub's
     visible text
+  - day-1219-hubplus, the 7 older hubs: a 'Scout found' strip (newest fitting lesson of nq/hubs/crawler.json, links to scout.html), a
+    'Today' one-line takeaway, a tap opens a detail card, a time slider on terrain / vol / gamma
 
     flock -w 2400 /tmp/olympus_browser.lock python -m tests.test_data_hubs
     python -m tests.test_data_hubs --static        # static checks only
@@ -33,6 +35,8 @@ HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WEB = os.path.join(HERE, "tools", "web_public")
 HUBS = ("terrain", "vol", "calendar", "brain", "liquidity", "gamma", "twins", "scout")
 NEW_1219 = ("liquidity", "gamma", "twins", "scout")
+PLUS = ("terrain", "vol", "calendar", "brain", "liquidity", "gamma", "twins")       # day-1219-hubplus: the 7 older hubs made stronger
+SCRUB = ("terrain", "vol", "gamma")
 ACCOUNT_FILES = re.compile(r"trading/trades\.json|money/|goals\.json|truth\.json|accounts\.json|board[/_.]|dash[\w-]*\.json|payday|mffu", re.I)
 ACCOUNT_WORDS = re.compile(r"\$\s?\d|\bbalance|\bprofit|\bpayout|\bdrawdown|\bto pass\b|\bfunded\b|\beval\b|\baccount", re.I)
 BOT_WORDS = re.compile(r"\b(LIT|ATLAS|Zlarior|BLITZ|Rapid|EMA)\b")
@@ -95,6 +99,14 @@ def static():
               and len(re.findall(r'<span class="hub-dots"[^>]*>((?:<i[^>]*></i>){8})</span>', html)) == 1)
     for js in ("gamma_build.py", "twin_days_build.py", "crawler_build.py"):
         check("tools/hubs/%s: called by the nightly hubs build" % js, js in open(os.path.join(HERE, "tools", "hubs", "nightly.py"), encoding="utf-8").read())
+    # day-1219-hubplus: the Scout feeds every older hub, each has a one-line takeaway and a tap-for-detail layer
+    rt = read("renaissance/hubs/hubs.js")
+    for fn in ("export async function scoutStrip", "export function oneLine", "export function scrub", "export function safe", "function pickSetup"):
+        check("hubs.js: has %s (additive helper)" % fn.split()[-1], fn in rt)
+    check("hubs.js: the Scout strip reads nq/hubs/crawler.json and links to scout.html", "nq/hubs/crawler.json" in rt and "'scout.html'" in rt)
+    for h in PLUS:
+        src = read("renaissance/hubs/s_%s.js" % h)
+        check("hubs/s_%s.js: a Scout feed, a one-line takeaway and tap picks" % h, re.search(r"\bscout: \{", src) and re.search(r"\bone\(", src) and "picks" in src)
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -148,6 +160,36 @@ def browser():
                 sw = pg.evaluate("() => document.documentElement.scrollWidth")
                 check("%s: no sideways scroll at 390 px" % h, sw <= 391, "scrollWidth %s" % sw)
                 check("%s: nothing cut with an ellipsis" % h, "…" not in txt)
+                pg.close()
+            # day-1219-hubplus: the Scout strip, today in one line, a tap opens a detail card, the time slider (checks added at the end)
+            for h in PLUS:
+                pg = ctx.new_page()
+                errs = []
+                pg.on("pageerror", lambda e, errs=errs: errs.append(str(e)))
+                pg.goto(base + "renaissance/hubs/%s.html" % h, wait_until="load")
+                try:
+                    pg.wait_for_function("window.HUB && window.HUB.ready && window.HUB.frames > 20 && window.HUB.one && window.HUB.scout", timeout=45000)
+                except Exception:
+                    pass
+                pg.wait_for_timeout(1500)
+                r = pg.evaluate("""() => { const a = document.querySelector('.hub-scout'), o = document.querySelector('.hub-one');
+                    return { one: o ? o.innerText : '', oneVis: !!(o && o.offsetHeight), scout: a ? a.innerText : '', href: a ? a.getAttribute('href') : '',
+                             sv: !!(a && a.offsetHeight), picks: (HUB.pickables ? HUB.pickables() : []), scrub: !!document.querySelector('.hub-scrub input') }; }""")
+                check("%s: 'Today' one-line takeaway shown" % h, r["oneVis"] and len(r["one"]) > 20, r["one"][:120])
+                check("%s: 'Scout found' strip shown, opens the Scout" % h, r["sv"] and r["href"] == "scout.html" and "Scout found" in r["scout"].replace("SCOUT FOUND", "Scout found"), r["scout"][:120])
+                tapped = ""
+                if r["picks"]:
+                    vw = pg.viewport_size
+                    x, y = sorted(r["picks"], key=lambda q: abs(q[0] - vw["width"] / 2) + abs(q[1] - vw["height"] * 0.35))[0]
+                    pg.evaluate("([x, y]) => HUB.tapAt(x, y)", [x, y])
+                    pg.wait_for_timeout(300)
+                    tapped = pg.evaluate("() => { const d = document.querySelector('.hub-detail'); return d && !d.hidden ? d.innerText : ''; }") or ""
+                check("%s: a tap opens a detail card" % h, len(tapped) > 10, "%d pickables" % len(r["picks"]))
+                bad = ACCOUNT_WORDS.search(r["one"] + r["scout"] + tapped) or BOT_WORDS.search(r["one"] + r["scout"] + tapped)
+                check("%s: strip, one-line and card carry no $ / account word / bot name" % h, not bad, bad.group(0) if bad else "")
+                if h in SCRUB:
+                    check("%s: a time slider in the sheet" % h, r["scrub"])
+                check("%s: 0 page errors with the new layers" % h, not errs, "; ".join(errs)[:300])
                 pg.close()
             b.close()
     finally:

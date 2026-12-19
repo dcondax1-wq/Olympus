@@ -15,6 +15,13 @@ const hub = {
   id: 'vol', still: 7, clear: 0x01030a,
   bloom: { strength: 0.95, radius: 0.6, threshold: 0.48 },
   orbit: { yaw: 0.35, pitch: 0.26, dist: 17.5, minPitch: -0.2, maxPitch: 1.1, drift: 0.12 },
+  scout: { match: /VXN|VIX/ },
+  one({ vix, vxn }) {                                       // day-1219-hubplus: today in one line, from the 30 closes on the page
+    const lx = vxn[vxn.length - 1][1], xs = vxn.map((r) => r[1]), lv = vix[vix.length - 1][1];
+    const calmer = Math.round(100 * xs.filter((v) => v > lx).length / xs.length), prev = vxn.length > 1 ? vxn[vxn.length - 2][1] : lx, ch = lx - prev;
+    return 'VXN ' + H.pts(lx) + (Math.abs(ch) >= 0.05 ? (ch < 0 ? ', down ' : ', up ') + H.pts(Math.abs(ch)) + ' on the day' : '') + ': calmer than ' + calmer
+      + '% of the last ' + xs.length + ' closes' + (calmer >= 60 ? ', clearing up.' : calmer <= 30 ? ', near the stormy end.' : ', middle of the range.') + ' VIX ' + H.pts(lv) + '.';
+  },
   async data() {
     const md = await json('../../nq/markets_daily.json');
     const br = await maybe('../../nq/brief.json');
@@ -38,7 +45,8 @@ const hub = {
     const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 400);
     const lx = vxn[vxn.length - 1][1], xs = vxn.map((r) => r[1]);
     const lo30 = Math.min(...xs), hi30 = Math.max(...xs);
-    const storm = H.clamp((lx - lo30) / Math.max(0.01, hi30 - lo30), 0, 1);       // where today's VXN sits in its last 30 closes
+    const stormOf = (v) => H.clamp((v - lo30) / Math.max(0.01, hi30 - lo30), 0, 1);
+    let storm = stormOf(lx);       // where today's VXN sits in its last 30 closes (day-1219-hubplus: the slider moves it to the day picked)
     const high = !!(bx && bx.date === vxn[vxn.length - 1][0] && /high|extreme/i.test(bx.band || ''));
     const R = 2.75;
 
@@ -135,10 +143,28 @@ const hub = {
       tags.push({ el: ctx.tag('<b>' + label + '</b> <i>' + H.pts(r[1]) + ' · ' + H.md(r[0]) + '</i>', '#' + new THREE.Color(cHi).getHexString(), side), p: last.clone().add(new THREE.Vector3(0, 0.32, 0)), hide: true });
       let im = 0; rows.forEach((x, i) => { if (x[1] > rows[im][1]) im = i; });
       if (im !== n - 1) tags.push({ el: ctx.tag('<i>' + label + ' 30-day high ' + H.pts(rows[im][1]) + ' · ' + H.md(rows[im][0]) + '</i>', '#' + new THREE.Color(cLo).getHexString(), side === 'r' ? '' : 'r'), p: pts[im].clone().add(new THREE.Vector3(0, 0.3, 0)), hide: true });
-      rings.push({ m, bm, lm, halo });
+      rings.push({ m, bm, lm, halo, pts, rows, label, cHi });
     };
     mkRing(vix, 3.55, 0x1f6f8f, 0x9feaff, 'VIX', 'r');
     mkRing(vxn, 4.35, 0x2a4fb0, 0xd6e6ff, 'VXN', '');
+
+    /* day-1219-hubplus: tap a bead for that day; the slider walks the 30 days (the storm follows the day's VXN) */
+    const picks = [];
+    const byDay = new Map(vix.map((r) => [r[0], r[1]]));
+    for (const rg2 of rings) rg2.rows.forEach((r, i) => {
+      const d0 = r[0], x = rg2.label === 'VXN' ? r[1] : (vxn.find((q) => q[0] === d0) || [])[1], v = rg2.label === 'VIX' ? r[1] : byDay.get(d0);
+      const k = xs.filter((q) => q > (x ?? r[1])).length;
+      picks.push({ p: rg2.pts[i], kick: rg2.label + ' close', title: H.md(d0), color: '#' + new THREE.Color(rg2.cHi).getHexString(), day: d0,
+        rows: [['VXN', x != null ? H.pts(x) : '—'], ['VIX', v != null ? H.pts(v) : '—'], ['Calmer than', Math.round(100 * k / xs.length) + '% of 30']],
+        note: x != null && x >= hi30 - 0.01 ? 'The stormiest close of the 30.' : x != null && x <= lo30 + 0.01 ? 'The calmest close of the 30.' : '' });
+    });
+    const selHalo = new THREE.Sprite(new THREE.SpriteMaterial({ map: ctx.glowTexture(), color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
+    selHalo.scale.setScalar(0.9); scene.add(selHalo);
+    let stormT = storm, dayI = vxn.length - 1;
+    const sc = (ctx.scrub || (() => null))({ label: 'Walk the 30 days', n: vxn.length, value: vxn.length - 1,
+      fmt: (i) => H.md(vxn[i][0]) + ' · ' + H.pts(vxn[i][1]),
+      on: (i, held) => { dayI = held ? i : vxn.length - 1; stormT = stormOf(vxn[dayI][1]); const ring = rings[1]; selHalo.position.copy(ring.pts[dayI]); if (ctx.redraw) ctx.redraw(); } });
+    const onPick = (it) => { if (!it) return; const i = vxn.findIndex((r) => r[0] === it.day); if (i >= 0 && sc) { sc.value(i); dayI = i; stormT = stormOf(vxn[i][1]); selHalo.position.copy(rings[1].pts[i]); } };
 
     /* the floor: a few faint circles, the orb's glow pooled under it */
     const fl = new THREE.Mesh(new THREE.CircleGeometry(7, 96), new THREE.ShaderMaterial({
@@ -153,15 +179,18 @@ const hub = {
 
     /* lightning: a fixed rhythm (seeded), only when VXN is high */
     const strikes = []; { const r2 = H.rng(77); let t = 3.2; while (t < 600) { strikes.push(t); if (r2() < 0.45) strikes.push(t + 0.14); t += 2.2 + r2() * 3.2; } }
-    const flash = (t) => { if (!high) return 0; let f = 0; for (const s of strikes) { if (s > t) break; const dt = t - s; if (dt < 0.5) f = Math.max(f, Math.exp(-dt * 11)); } return f; };
+    const flash = (t, on) => { if (!on) return 0; let f = 0; for (const s of strikes) { if (s > t) break; const dt = t - s; if (dt < 0.5) f = Math.max(f, Math.exp(-dt * 11)); } return f; };
 
     return {
-      scene, camera, target: new THREE.Vector3(0, 0.1, 0), tags,
+      scene, camera, target: new THREE.Vector3(0, 0.1, 0), tags, picks, onPick,
       fit: (a) => (a < 0.7 ? 1.25 : a < 1.1 ? 1.0 : 0.85),
       shift: (a) => (a < 0.8 ? 0.15 : 0),
       update(t, dt) {
         const k = H.ease(t / 1.8);
-        U.uT.value = t; U.uA.value = k; U.uF.value = flash(t);
+        if (dt) storm += (stormT - storm) * Math.min(1, dt * 2.5); else storm = stormT;     // the weather eases to the picked day
+        U.uS.value = storm;
+        const held = dayI !== vxn.length - 1; selHalo.material.opacity = held ? 0.85 + 0.15 * Math.sin(t * 4) : 0;
+        U.uT.value = t; U.uA.value = k; U.uF.value = flash(t, held ? stormOf(vxn[dayI][1]) > 0.75 : high);
         inner.rotation.y = t * 0.03;
         rings.forEach((r, i) => { const q = H.smooth(1.0 + i * 0.3, 2.4 + i * 0.3, t); r.m.opacity = 0.95 * q; r.bm.opacity = q; r.lm.opacity = 0.16 * q; r.halo.material.opacity = q * (0.7 + 0.3 * Math.sin(t * 2.4 + i)); r.halo.scale.setScalar(0.9 + 0.15 * Math.sin(t * 2.4 + i)); });
         for (const g of tags) g.hide = t < 2.6;

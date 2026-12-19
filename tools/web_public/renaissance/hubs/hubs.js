@@ -81,6 +81,8 @@ export function boot(mod) {
     let data;
     try { data = await mod.data(); } catch (e) { W.HUB.error = String(e && e.message || e); fail('Waiting for data: ' + W.HUB.error); return; }
     if (mod.text) { try { mod.text(data); } catch (e) { /* the sheet keeps its plain words */ } }
+    if (mod.one) { try { oneLine(mod.one(data)); } catch (e) { /* no takeaway: the sheet still reads */ } }      // day-1219-hubplus
+    if (mod.scout) scoutStrip(mod.scout);
     const ctx = (P() && P().gl) ? P().gl(canvas, { antialias: false, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: false })
       : (canvas.getContext('webgl2') || canvas.getContext('webgl'));
     if (!ctx) { fail('3D is resting on this phone right now'); W.HUB.ready = true; return; }
@@ -91,7 +93,7 @@ export function boot(mod) {
       const gl2 = r.capabilities.isWebGL2, msaa = !lite && gl2 ? Math.min(4, r.capabilities.maxSamples || 0) : 0;
       const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: msaa });
       S.composer = new EffectComposer(r, rt);
-      S.built = mod.build({ THREE, H, renderer: r, lite, still, tag, glowTexture }, data);
+      S.built = mod.build({ THREE, H, renderer: r, lite, still, tag, glowTexture, scrub, safe, redraw: () => { if (S.still && S.composer) draw(S, S.t, 0); } }, data);
       S.composer.addPass(new RenderPass(S.built.scene, S.built.camera));
       const b = mod.bloom || {};
       S.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), (b.strength || 1) * (lite ? 0.85 : 1), b.radius ?? 0.6, b.threshold ?? 0.1);
@@ -101,6 +103,7 @@ export function boot(mod) {
     } catch (e) { W.HUB.error = String(e && e.message || e); fail('3D could not start on this phone'); W.HUB.ready = true; return; }
 
     orbitSetup(S, canvas, mod.orbit || {});
+    if (S.built.picks) pickSetup(S);
     resize(S); addEventListener('resize', () => { resize(S); if (still) draw(S, S.t); });
     if (W.visualViewport) W.visualViewport.addEventListener('resize', () => resize(S));
 
@@ -137,7 +140,7 @@ function resize(S) {
   if (!S.renderer) return;
   const vv = W.visualViewport;
   S.w = Math.max(1, Math.round(vv ? vv.width : innerWidth)); S.h = Math.max(1, Math.round(innerHeight));
-  S.dpr = Math.min(W.devicePixelRatio || 1, P() && P().dpr ? P().dpr() : 2, 2);
+  S.dpr = Math.min(W.devicePixelRatio || 1, P() && P().dpr ? P().dpr() : 2, 2, S.dprCap || 2);
   S.renderer.setPixelRatio(S.dpr); S.renderer.setSize(S.w, S.h, false);
   S.composer.setPixelRatio(S.dpr); S.composer.setSize(S.w, S.h);
   const cam = S.built.camera; cam.aspect = S.w / S.h;
@@ -152,7 +155,7 @@ function orbitSetup(S, el, o) {
   const O = S.orbit = { yaw: o.yaw || 0, pitch: o.pitch ?? 0.3, dist: o.dist || 10, vy: 0, vp: 0, minP: o.minPitch ?? 0.05, maxP: o.maxPitch ?? 1.3,
     minD: o.minDist || (o.dist || 10) * 0.55, maxD: o.maxDist || (o.dist || 10) * 1.6, drift: o.drift ?? 0.12, spin: o.spin || 0, down: new Map(), pinch: 0, touched: false };
   const pts = () => [...O.down.values()];
-  el.addEventListener('pointerdown', (e) => { try { el.setPointerCapture(e.pointerId); } catch (x) { /* */ } O.down.set(e.pointerId, { x: e.clientX, y: e.clientY }); O.vy = O.vp = 0; O.pinch = 0; if (!O.touched) { O.touched = true; hint(false); } });
+  el.addEventListener('pointerdown', (e) => { try { el.setPointerCapture(e.pointerId); } catch (x) { /* */ } O.down.set(e.pointerId, { x: e.clientX, y: e.clientY }); O.tap = O.down.size === 1 ? { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId } : null; O.vy = O.vp = 0; O.pinch = 0; if (!O.touched) { O.touched = true; hint(false); } });
   el.addEventListener('pointermove', (e) => {
     const p = O.down.get(e.pointerId); if (!p) return;
     const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
@@ -164,7 +167,13 @@ function orbitSetup(S, el, o) {
     }
     if (S.still) draw(S, S.t, 0);
   });
-  const up = (e) => { O.down.delete(e.pointerId); O.pinch = 0; };
+  const up = (e) => {
+    const tp = O.tap; O.tap = null;
+    if (e.type === 'pointerup' && tp && tp.id === e.pointerId && O.down.size === 1 && performance.now() - tp.t < 450 && Math.hypot(e.clientX - tp.x, e.clientY - tp.y) < 9 && S.onTap) {
+      O.vy = O.vp = 0; S.onTap(e.clientX, e.clientY);                // day-1219-hubplus: a short still touch is a tap (detail card), not a turn
+    }
+    O.down.delete(e.pointerId); O.pinch = 0;
+  };
   el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('lostpointercapture', up);
   el.addEventListener('wheel', (e) => { e.preventDefault(); O.dist = H.clamp(O.dist * (1 + H.clamp(e.deltaY, -60, 60) * 0.0015), O.minD, O.maxD); }, { passive: false });
 }
@@ -185,6 +194,8 @@ function draw(S, t, dt) {
   S.composer.render(dt || 0.016);
   S.frames++; W.HUB.frames = S.frames;
   if (B.tags) place(S, B.tags, cam);
+  if (S.sel) placeSel(S, cam);
+  if (dt) tune(S, dt);
 }
 
 /* tags follow their 3D point; a tag behind the camera or off screen fades out */
@@ -245,4 +256,143 @@ function dispose(S) {
     if (S.bloom) S.bloom.dispose();
     if (S.renderer) { S.renderer.dispose(); S.renderer.forceContextLoss(); }
   } catch (e) { /* the page is going away */ }
+}
+
+/* ------------------------------------------------------------------------------------------------ day-1219-hubplus (additive)
+ * The owner, 12-19: "Lock in with all of the data ports ... get more data hubs and the ones we currently have made stronger."
+ * A scene module MAY now also export:
+ *   one(data) -> string          'Today in one line': a plain-words takeaway computed from the hub's own data (shown under the title)
+ *   scout: { match, prefer, kind } the newest Scout lesson for this hub (nq/hubs/crawler.json memory; RegExp on src + text); tap -> scout.html
+ * and build() MAY return:
+ *   picks: [{ p | at(), title, rows: [[k, v]], note, color }] or a function returning them: a tap near one opens its detail card
+ *   onPick(item | null)           the scene's own highlight for the picked thing
+ * ctx also carries scrub({ label, n, value, fmt, on }) (a time slider in the sheet) and safe(text) (null when a text may not be shown). */
+
+const BAD = /\$\s?\d|\bbalance|\bprofit|\bpayout|\bdrawdown|\bto pass\b|\bfunded\b|\beval\b|\baccount|…/i;
+const BOTS = /\b(LIT|ATLAS|Zlarior|BLITZ|Rapid|EMA)\b/;
+/** a text the hubs may show: null when it carries an account word, a '$' amount or a bot name (the hubs never show those) */
+export function safe(s) { s = String(s == null ? '' : s).trim(); return !s || BAD.test(s) || BOTS.test(s) ? null : s; }
+
+function card() { return DOC.querySelector('.hub-card'); }
+function afterRow(el) { const c = card(); if (!c) return; const row = c.querySelector('.hub-row'); if (row && row.nextSibling) c.insertBefore(el, row.nextSibling); else c.appendChild(el); }
+
+/** 'Today in one line' under the hub's title */
+export function oneLine(text) {
+  const t = safe(text); if (!t) return '';
+  let el = DOC.querySelector('.hub-one');
+  if (!el) { el = DOC.createElement('p'); el.className = 'hub-one'; afterRow(el); }
+  el.innerHTML = '<b>Today</b> '; el.appendChild(DOC.createTextNode(t));
+  DOC.body.classList.add('has-one');                       // on a phone the 'how to read' caption folds to 2 lines; a tap opens it
+  const cap = DOC.querySelector('.hub-card .hub-cap');
+  if (cap && !cap.dataset.fold) { cap.dataset.fold = '1'; cap.addEventListener('click', () => cap.classList.toggle('is-open')); }
+  if (W.HUB) W.HUB.one = t;
+  return t;
+}
+
+/** pick the newest fitting lesson from the Scout's memory (crawler.json); null when none fits or none may be shown */
+export function scoutPick(mem, o) {
+  const ok = (m) => m && safe(m.t) && (!o.kind || m.k === o.kind) && (!o.match || o.match.test((m.src || '') + ' ' + m.t));
+  const rows = (mem || []).map((m, i) => ({ m, i })).filter((x) => ok(x.m));
+  if (!rows.length) return null;
+  const score = (x) => (o.prefer && o.prefer.test(x.m.t) ? 1 : 0);
+  rows.sort((a, b) => String(b.m.d || '').localeCompare(String(a.m.d || '')) || score(b) - score(a) || String(b.m.first || '').localeCompare(String(a.m.first || '')) || a.i - b.i);
+  return rows[0].m;
+}
+
+/** the 'Scout found' strip: the newest lesson the crawler learned that belongs to this hub; tap = the crawler (hub 08) */
+export async function scoutStrip(o) {
+  const cr = await maybe('../../nq/hubs/crawler.json');
+  const m = cr && scoutPick(cr.memory, o || {});
+  if (!m) return null;
+  const a = DOC.createElement('a');
+  a.className = 'hub-scout'; a.href = 'scout.html';
+  const src = safe(m.src) || 'Scout', when = H.md(m.d) || '';
+  a.setAttribute('aria-label', 'Scout found, ' + src + ': ' + m.t + '. Open the Scout');
+  a.innerHTML = '<span class="hub-scout-k"><i aria-hidden="true"></i>Scout found · <b></b><em></em></span><span class="hub-scout-t"></span>';
+  a.querySelector('b').textContent = src; a.querySelector('em').textContent = when ? ' · ' + when : '';
+  a.querySelector('.hub-scout-t').textContent = m.t;
+  DOC.body.appendChild(a); DOC.body.classList.add('has-scout');
+  if (W.HUB) W.HUB.scout = { id: m.id, src: m.src, t: m.t, d: m.d };
+  return m;
+}
+
+/** a time slider in the sheet: on(i) runs on every move; value(i) / auto() from the scene */
+export function scrub(o) {
+  const c = card(); if (!c) return null;
+  const n = Math.max(2, o.n | 0), box = DOC.createElement('div');
+  box.className = 'hub-scrub';
+  box.innerHTML = '<button type="button" class="hub-scrub-b" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></button>'
+    + '<label><span class="hub-scrub-k"></span><input type="range" min="0" step="1"></label><output></output>';
+  box.querySelector('.hub-scrub-k').textContent = o.label || 'Scrub';
+  const inp = box.querySelector('input'), out = box.querySelector('output'), btn = box.querySelector('button');
+  inp.max = String(n - 1); inp.value = String(o.value == null ? n - 1 : o.value); inp.setAttribute('aria-label', o.label || 'Scrub');
+  const st = { held: false, i: +inp.value };
+  const show = (i) => { out.textContent = o.fmt ? o.fmt(i) : String(i); };
+  const setBtn = () => { box.classList.toggle('is-held', st.held); btn.setAttribute('aria-label', st.held ? 'Play' : 'Playing'); };
+  inp.addEventListener('input', () => { st.held = true; st.i = +inp.value; show(st.i); setBtn(); if (o.on) o.on(st.i, true); });
+  btn.addEventListener('click', () => { st.held = false; setBtn(); if (o.on) o.on(st.i, false); });
+  const stats = c.querySelector('.hub-stats'); if (stats) c.insertBefore(box, stats); else c.appendChild(box);
+  show(st.i); setBtn();
+  return {
+    get held() { return st.held; },
+    get i() { return st.i; },
+    value(i) { i = H.clamp(Math.round(i), 0, n - 1); if (i !== st.i) { st.i = i; inp.value = String(i); show(i); } },
+  };
+}
+
+/* the detail card: a tap near a picked thing opens it; a tap on empty space, the x or Escape closes it */
+function pickSetup(S) {
+  const box = DOC.createElement('div'); box.className = 'hub-detail'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-live', 'polite'); box.hidden = true;
+  DOC.body.appendChild(box);
+  const ring = DOC.createElement('div'); ring.className = 'hub-sel'; ring.setAttribute('aria-hidden', 'true');
+  const tags = DOC.getElementById('hubTags'); (tags || DOC.body).appendChild(ring);
+  const close = () => { box.hidden = true; ring.classList.remove('is-on'); if (S.sel && S.built.onPick) S.built.onPick(null); S.sel = null; if (S.still) draw(S, S.t, 0); };
+  const open = (it) => {
+    S.sel = it; box.hidden = false; box.style.setProperty('--d-c', it.color || 'var(--hub-acc)');
+    box.innerHTML = '<button type="button" class="hub-detail-x" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><p class="hub-detail-k"></p><h2></h2><dl></dl><p class="hub-detail-n"></p>';
+    box.querySelector('.hub-detail-k').textContent = it.kick || 'Detail';
+    box.querySelector('h2').textContent = safe(it.title) || 'Detail';
+    const dl = box.querySelector('dl');
+    for (const [k, v] of it.rows || []) { const sv = safe(v); if (!sv) continue; const dt = DOC.createElement('dt'), dd = DOC.createElement('dd'); dt.textContent = k; dd.textContent = sv; dl.append(dt, dd); }
+    const nt = safe(it.note); box.querySelector('.hub-detail-n').textContent = nt || ''; box.querySelector('.hub-detail-n').hidden = !nt;
+    box.querySelector('.hub-detail-x').addEventListener('click', close);
+    if (S.built.onPick) S.built.onPick(it);
+    if (W.HUB) W.HUB.picked = it.title;
+    if (S.still) draw(S, S.t, 0);
+  };
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !box.hidden) close(); });
+  S.onTap = (x, y) => {
+    const it = nearest(S, x, y, 34);
+    if (it) open(it); else close();
+  };
+  if (W.HUB) W.HUB.tapAt = (x, y) => S.onTap(x, y);
+  if (W.HUB) W.HUB.pickables = () => { const cam = S.built.camera, out = []; for (const it of list(S)) { const p = at(it); _v.copy(p).project(cam); if (_v.z < 1 && Math.abs(_v.x) < 1 && Math.abs(_v.y) < 1) out.push([(_v.x * 0.5 + 0.5) * S.w, (-_v.y * 0.5 + 0.5) * S.h]); } return out; };
+}
+const list = (S) => (typeof S.built.picks === 'function' ? S.built.picks() : S.built.picks) || [];
+const at = (it) => (it.at ? it.at() : it.p);
+function nearest(S, x, y, maxPx) {
+  const cam = S.built.camera; let best = null, bd = maxPx * maxPx;
+  for (const it of list(S)) {
+    _v.copy(at(it)).project(cam); if (_v.z >= 1) continue;
+    const sx = (_v.x * 0.5 + 0.5) * S.w, sy = (-_v.y * 0.5 + 0.5) * S.h, d = (sx - x) * (sx - x) + (sy - y) * (sy - y);
+    if (d < bd) { bd = d; best = it; }
+  }
+  return best;
+}
+function placeSel(S, cam) {
+  const ring = DOC.querySelector('.hub-sel'); if (!ring) return;
+  _v.copy(at(S.sel)).project(cam);
+  const vis = _v.z < 1 && Math.abs(_v.x) < 1.05 && Math.abs(_v.y) < 1.05;
+  ring.classList.toggle('is-on', vis);
+  if (vis) { ring.style.setProperty('--d-c', S.sel.color || 'var(--hub-acc)'); ring.style.transform = 'translate3d(' + ((_v.x * 0.5 + 0.5) * S.w).toFixed(1) + 'px,' + ((-_v.y * 0.5 + 0.5) * S.h).toFixed(1) + 'px,0)'; }
+}
+
+/* smoother: after the opening, if frames run slow (under ~40 fps) the pixel ratio steps down (2 -> 1.65 -> 1.3), at most twice */
+function tune(S, dt) {
+  if (S.t < 4 || (S.tuned || 0) >= 2) return;
+  S.acc = (S.acc || 0) + dt; S.nf = (S.nf || 0) + 1;
+  if (S.nf < 90) return;
+  const avg = S.acc / S.nf; S.acc = 0; S.nf = 0;
+  if (avg > 0.025 && S.dpr > 1.3) { S.dprCap = Math.max(1.3, S.dpr - 0.35); S.tuned = (S.tuned || 0) + 1; resize(S); }
+  else S.tuned = 2;
 }

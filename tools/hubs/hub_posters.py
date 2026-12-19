@@ -20,7 +20,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 WEB = os.path.join(ROOT, "tools", "web_public")
 WAIT = {"scout": 15000}                    # the scout poster: the crawler mid-table (boxed figures, the green row bar)
 HUBS = ["terrain", "vol", "calendar", "brain", "liquidity", "gamma", "twins", "scout"]
-HIDE = (".hub-top,.hub-sheet,.hub-hint,.hub-fallback,.hub-tags,.cr-hud,.cr-say,.cr-sheet,.cr-fail{display:none!important}"
+HIDE = (".hub-top,.hub-sheet,.hub-hint,.hub-fallback,.hub-tags,.hub-scout,.hub-detail,.hub-sel,.cr-hud,.cr-say,.cr-sheet,.cr-fail{display:none!important}"
         ".hub-stage::after{display:none}")
 
 
