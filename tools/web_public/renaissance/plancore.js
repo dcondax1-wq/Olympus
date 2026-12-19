@@ -35,7 +35,7 @@ export const CALS = [
   { id: 'appointments', label: 'Appointments', own: true }, { id: 'meetings', label: 'Meetings', own: true }, { id: 'focus', label: 'Focus / deep work', own: true },
   { id: 'research', label: 'Research', own: true }, { id: 'travel', label: 'Travel', own: true }, { id: 'breaks', label: 'Breaks', own: true },
   { id: 'sleep', label: 'Sleep / recovery', own: true },
-  { id: 'economic', label: 'Economic news', own: false }, { id: 'deadlines', label: 'Deadlines', own: false },
+  { id: 'google', label: 'Google', own: false }, { id: 'economic', label: 'Economic news', own: false }, { id: 'deadlines', label: 'Deadlines', own: false },
 ];
 export const REPEATS = [['none', 'Does not repeat'], ['daily', 'Every day'], ['weekdays', 'Every weekday'], ['weekly', 'Every week'], ['biweekly', 'Every 2 weeks'], ['monthly', 'Every month'], ['yearly', 'Every year']];
 export const REMINDS = [[0, 'No reminder'], [5, '5 min before'], [10, '10 min before'], [15, '15 min before'], [30, '30 min before'], [60, '1 hour before'], [1440, '1 day before']];

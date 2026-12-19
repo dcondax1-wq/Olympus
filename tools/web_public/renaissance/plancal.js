@@ -2,8 +2,8 @@
  * names the page): the calendar (day, 3 days, week, month, agenda), events, and the planning sheets (plan my day, re-plan missed).
  * Calendars: his own (work, business, personal, fitness, trading) + read-only ones from real sources: economic news (the bot's high-impact
  * US calendar, nq/news_week.json), the NQ cash session (trading hours), deadlines (his tasks / projects / goals + the MFFU 7-day rule). */
-import * as C from './plancore.js?v=5';
-import { A, h, clear, now, btn, iconBtn, field, select, seg, sheet, closeSheet, closeAll, repaintSheet, commit, save, snap, openTask, toast, localEpoch, icon } from './planui.js?v=6';
+import * as C from './plancore.js?v=6';
+import { A, h, clear, now, btn, iconBtn, field, select, seg, sheet, closeSheet, closeAll, repaintSheet, commit, save, snap, openTask, toast, localEpoch, icon, lsGet } from './planui.js?v=7';
 
 const COLOR = (k) => `var(--c-${k})`;
 const off = (cal) => A.st.prefs.calsOff.includes(cal);
@@ -33,6 +33,29 @@ function k7On(day) {
   const M = A.M; if (!M || !Array.isArray(M.events)) return [];
   return M.events.filter((e) => e.kind === 'own' && e.date).map((e) => { const L = C.etToLocal(e.date, e.time || '16:00'); return L.day === day ? { start: L.time, end: C.toHm(C.toMin(L.time) + 30), title: e.title, cal: 'deadlines', kind: 'k7', sub: 'From the PC report (MFFU 7-day rule)' } : null; }).filter(Boolean);
 }
+/* Google (day-1219-google): the read-only 'Google' calendar comes from the 1-hour title + time cache that personal_google.js fills on the Personal
+ * page ('ren.personal.google.events'; titles and times only). Nothing is fetched here; an expired or odd cache shows nothing. */
+let gRaw = null, gList = [];
+function googleEvents() {
+  const raw = lsGet('ren.personal.google.events');
+  if (raw === gRaw) return gList; gRaw = raw; gList = [];
+  try {
+    const j = JSON.parse(raw || 'null'); if (!j || !Array.isArray(j.events) || typeof j.at !== 'number' || Date.now() - j.at > 3600 * 1000 || j.at > Date.now() + 60000) return gList;
+    for (const e of j.events.slice(0, 600)) if (e && typeof e.t === 'string' && typeof e.s === 'string' && typeof e.e === 'string') gList.push({ t: e.t.slice(0, 120), s: e.s, e: e.e, ad: e.ad === true });
+  } catch (err) { gList = []; }
+  return gList;
+}
+const lday = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const lhm = (d) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+function googleOn(day) {
+  const timed = [], allDay = [];
+  for (const e of googleEvents()) {
+    if (e.ad) { if (C.validDay(e.s) && C.validDay(e.e) && e.s <= day && e.e > day) allDay.push({ title: e.t, cal: 'google', kind: 'google', sub: 'From your Google calendar (read only)' }); continue; }
+    const s = new Date(e.s), en = new Date(e.e); if (isNaN(s) || isNaN(en) || lday(s) !== day) continue;
+    timed.push({ start: lhm(s), end: lday(en) === day && en > s ? lhm(en) : lday(en) === day ? C.toHm(Math.min(1439, C.toMin(lhm(s)) + 30)) : '23:59', title: e.t, cal: 'google', kind: 'google', sub: 'From your Google calendar (read only)' });
+  }
+  return { timed, allDay };
+}
 /** everything on a day: { timed: [...], allDay: [...] }. opts.today: the Today screen (task due dates stay in its lists, fixed blocks shown) */
 export function itemsFor(day, opts) {
   const o = opts || {}, T = now(), timed = [], allDay = [], st = A.st;
@@ -42,6 +65,7 @@ export function itemsFor(day, opts) {
     if (e.start) timed.push({ ...it, start: e.start, end: e.end || C.toHm(C.toMin(e.start) + 60) }); else allDay.push(it);
   }
   if (o.fixed !== false) for (const f of C.fixedOn(st.prefs.fixed, day)) timed.push({ start: C.toHm(f.s), end: f.e >= 1440 ? '23:59' : C.toHm(f.e), title: f.label, kind: 'fixed', cal: 'fixed', bg: true, busy: true, sub: 'fixed commitment' });
+  if (!off('google')) { const g = googleOn(day); timed.push(...g.timed); allDay.push(...g.allDay); }
   if (!off('economic')) timed.push(...econOn(day));
   if (!off('trading')) timed.push(...marketOn(day));
   if (!off('deadlines')) {
@@ -66,6 +90,7 @@ export function openItem(it) {
   if (it.kind === 'fixed') return A.go('settings');
   sheet(it.title, (b) => {
     b.appendChild(h('p', { class: 'lead', text: `${C.fmtTime(it.start)} (your phone's time) · ${it.sub || ''}` }));
+    if (it.kind === 'google') b.appendChild(h('p', { class: 'src', text: 'From your own Google Calendar, read only. Connect on the Personal page; the title and time are kept on this phone for one hour.' }), h('a', { class: 'btn soft', href: 'personal.html' }, 'Open Personal'));
     if (it.kind === 'econ') b.appendChild(h('p', { class: 'src', text: econInfo().text }));
     if (it.kind === 'market') b.appendChild(h('p', { class: 'src', text: 'Shown so you can plan around the session. It does not block your free time: the bots trade on their own.' }));
     if (it.kind === 'k7') b.appendChild(h('p', { class: 'src', text: 'From the live PC report (renaissance/ren-live.js). Open the MFFU center for the accounts.' }), h('a', { class: 'btn soft', href: 'mffu.html' }, 'Open the MFFU center'));

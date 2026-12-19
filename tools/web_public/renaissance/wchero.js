@@ -6,8 +6,8 @@
  * The arc is decoration (aria-hidden): every time and name it shows is also in the text under it and in Time blocks. It never shows an
  * account, a balance or a money number. Motion: transform / opacity only, plus one 0.9 s draw of the day-so-far line the first time Today
  * shows in a visit; none with Reduce Motion or OlyPerf 'off'; paused while a dashboard intro plays (html.oly-intro-on). No storage here. */
-import * as C from './plancore.js?v=5';
-import { A, h, icon, whereOf } from './planui.js?v=6';
+import * as C from './plancore.js?v=6';
+import { A, h, icon, whereOf } from './planui.js?v=7';
 
 const NS = 'http://www.w3.org/2000/svg';
 /* the arc: a circle of radius R around (CX, CY); it runs from angle -TH (the day start, bottom left) over the top to +TH (the day end, bottom

@@ -2,8 +2,8 @@
  * shell's header names the page): focus (a timer on the current task: objective, distraction capture, notes, history; the week counts FINISHED work),
  * habits (daily or N a week, gentle runs where one missed day is forgiven, never two; yesterday can be filled in) and reviews
  * (morning, evening, weekly prompts saved as entries, with facts computed from his own entries). */
-import * as C from './plancore.js?v=5';
-import { A, h, clear, now, btn, iconBtn, field, select, seg, bar, sheet, closeSheet, repaintSheet, commit, save, snap, toast, icon, $ } from './planui.js?v=6';
+import * as C from './plancore.js?v=6';
+import { A, h, clear, now, btn, iconBtn, field, select, seg, bar, sheet, closeSheet, repaintSheet, commit, save, snap, toast, icon, $ } from './planui.js?v=7';
 
 /* ------------------------------------------------------------------ focus */
 const mmss = (ms) => { const s = Math.max(0, Math.round(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };

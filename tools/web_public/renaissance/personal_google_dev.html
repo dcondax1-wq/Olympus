@@ -1,0 +1,40 @@
+<!doctype html>
+<html data-ag-nonav lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="theme.js?v=2"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash -->
+<meta name="theme-color" content="#000000">
+<meta name="robots" content="noindex">
+<title>Google dev · Olympus</title>
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="obsidian.css">
+<style>
+body.t-obsidian{margin:0;color:var(--text);min-height:100vh}
+.gs{max-width:640px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom));display:grid;gap:14px}
+.gs h1{font-size:26px;margin:4px 0 0;font-weight:650}
+.gs a.back{display:inline-flex;align-items:center;min-height:44px;color:var(--accent);text-decoration:none;font-weight:600}
+.gs p,.gs li{font-size:16px;line-height:1.5;color:var(--text)}
+.gs .mu{color:var(--muted);font-size:14px}
+.gs ol{list-style:none;counter-reset:s;margin:0;padding:0;display:grid;gap:12px}
+.gs ol>li{counter-increment:s;position:relative;padding:14px 14px 14px 56px;border-radius:18px;border:1px solid var(--line2);background:linear-gradient(180deg,var(--s1),var(--bg))}
+.gs ol>li::before{content:counter(s);position:absolute;left:14px;top:14px;width:30px;height:30px;border-radius:15px;border:1px solid #B26BFF;box-shadow:0 0 12px rgba(178,107,255,.3);display:flex;align-items:center;justify-content:center;font-weight:650;font-size:15px}
+:root[data-theme="light"] .gs ol>li::before{border-color:#7A2FD0;box-shadow:0 0 8px rgba(122,47,208,.18)}
+.gs li b{font-weight:600} .gs li p{margin:6px 0 0}
+.gs code{font-family:ui-monospace,Menlo,monospace;font-size:14px;overflow-wrap:anywhere;padding:2px 6px;border-radius:8px;border:1px solid var(--line2);background:var(--s1)}
+.gs .note{border:1px solid var(--line2);border-radius:16px;padding:12px 14px}
+.gs .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:14px;border:1px solid #B26BFF;color:var(--text);text-decoration:none;font-weight:600}
+</style>
+</head>
+<body class="t-obsidian">
+<main class="gs page" id="main">
+<a class="back" href="personal.html">&lsaquo; Personal</a>
+<h1>Google panel (dev)</h1>
+<p class="mu" id="counts">counts: none yet</p>
+<div id="pGoogle"></div>
+</main>
+<script type="module">
+import('./personal_google.js?v=1').then((m) => m.mount(document.getElementById('pGoogle'), { onCounts: (c) => { document.getElementById('counts').textContent = 'counts: ' + JSON.stringify(c); } }));
+</script>
+</body>
+</html>
