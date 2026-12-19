@@ -19,6 +19,14 @@ const hub = {
   id: 'terrain', still: 9, clear: 0x020203,
   bloom: { strength: 0.85, radius: 0.5, threshold: 0.42 },
   orbit: { yaw: 0.98, pitch: 0.52, dist: 240, minPitch: 0.12, maxPitch: 1.2, drift: 0.14 },
+  scout: { match: /^NQ WEEK/, prefer: /This week NQ|weekday/i },
+  one({ d }) {                                              // day-1219-hubplus: today in one line, from the sessions on the page
+    const S = d.sessions || [], a = S[S.length - 1], b = S[S.length - 2]; if (!a) return '';
+    const rg = a.h - a.l, prev = S.slice(-21, -1), avg = prev.reduce((x, q) => x + (q.h - q.l), 0) / Math.max(1, prev.length);
+    const ch = b ? a.c - b.c : a.c - a.o, pct = b ? (100 * ch) / b.c : 0, at = (a.c - a.l) / Math.max(1, rg);
+    return H.md(a.d) + ': NQ ' + (ch >= 0 ? '+' : '−') + H.int(Math.abs(ch)) + ' pts (' + (pct >= 0 ? '+' : '−') + Math.abs(pct).toFixed(1) + '%) to ' + H.int(a.c)
+      + ', a ' + H.int(rg) + '-pt day, ' + (rg / Math.max(1, avg)).toFixed(1) + 'x its ' + prev.length + '-day normal; closed ' + (at > 0.8 ? 'near the high.' : at < 0.2 ? 'near the low.' : 'mid-range.');
+  },
   async data() {
     const d = await json('../../nq/dataroom.json');
     const b = d.nq5; if (!b || !b.t || !b.t.length) throw new Error('nq/dataroom.json has no 5-minute bars');
@@ -176,9 +184,29 @@ const hub = {
     /* session names on the ridges */
     ses.forEach((s, si) => { if (si) tags.push({ el: ctx.tag('<i>' + H.md(s.day) + '</i>', '#C98A55', 'r'), p: new THREE.Vector3(WX / 2 - 3, yOf(s.c[s.c.length - 1]) + 4, zOf(si)), hide: true }); });
 
+    /* day-1219-hubplus: tap a ridge (every half hour of each session) or a level for its card; the slider replays the newest session */
+    const etHM = (sec) => { const m = Math.round(sec / 60) + 18 * 60; const h = Math.floor(m / 60) % 24, mm = m % 60; return (h % 12 || 12) + ':' + String(mm).padStart(2, '0') + (h < 12 ? ' AM' : ' PM'); };
+    const picks = [];
+    crests.forEach((c) => {
+      const s = ses[c.si], o = s.c[0];
+      for (let i = 0; i < c.n; i += 6) {
+        const ch = s.c[i] - o;
+        picks.push({ p: new THREE.Vector3(c.a[3 * i], c.a[3 * i + 1], c.a[3 * i + 2]), kick: 'Session ' + H.md(s.day), title: etHM(s.t[i]) + ' ET', color: c.si === 0 ? '#FFF1DC' : '#FFA45C',
+          rows: [['Price', H.pts(s.c[i])], ['From the open', (ch >= 0 ? '+' : '−') + H.pts(Math.abs(ch)) + ' pts'], ['Session range', H.pts(s.h - s.l) + ' pts']] });
+      }
+    });
+    planes.forEach((pl, i) => { const L = lv[i]; picks.push({ p: pl.g.p, kick: 'Key level', title: L.label || L.k.toUpperCase(), color: SIDE[L.side] || SIDE.mid,
+      rows: [['Price', H.pts(L.px)], ['From last', ((L.px - d.last) >= 0 ? '+' : '−') + H.pts(Math.abs(L.px - d.last)) + ' pts']],
+      note: L.side === 'buy' ? 'Above price: buy stops rest here.' : L.side === 'sell' ? 'Below price: sell stops rest here.' : '' }); });
+    let held = -1;
+    const scr = (ctx.scrub || (() => null))({ label: 'Replay ' + H.md(ses[0].day), n: s0.n, value: s0.n - 1,
+      fmt: (i) => etHM(ses[0].t[i]) + ' · ' + H.int(ses[0].c[i]),
+      on: (i, h) => { held = h ? i : -1; if (ctx.redraw) ctx.redraw(); } });
+    void scr;
+
     const target = new THREE.Vector3(-4, RISE * 0.3, 0);
     return {
-      scene, camera, target, tags,
+      scene, camera, target, tags, picks,
       fit: (a) => (a < 0.7 ? 1.0 : a < 1.1 ? 0.95 : 0.8),
       shift: (a) => (a < 0.8 ? 0.13 : 0),
       update(t) {
@@ -191,15 +219,16 @@ const hub = {
         beam.material.uniforms.uA.value = H.smooth(2.6, 3.6, t) * (0.32 + 0.14 * pulse);
         halo.material.opacity = H.smooth(2.6, 3.6, t) * (0.75 + 0.25 * pulse); const hs = 9 + 2.5 * pulse; halo.scale.set(hs, hs, 1);
         // the tracer: 10 s along the newest crest, then again (it starts where the session starts)
-        const T = 10, k = ((t - 3.6) % T + T) % T / T, on = t > 3.6 ? 1 : 0, n = s0.n;
+        const T = 10, n = s0.n, k = held >= 0 ? Math.max(0.0001, held / (n - 1)) : ((t - 3.6) % T + T) % T / T, on = held >= 0 || t > 3.6 ? 1 : 0;
+        if (held < 0 && scr && on) scr.value(k * (n - 1));
         for (let j = 0; j < TR; j++) {
           const f = Math.max(0, k - j * 0.0025), x = f * (n - 1), i0 = Math.floor(x), i1 = Math.min(n - 1, i0 + 1), u = x - i0;
           for (let q = 0; q < 3; q++) tra[3 * j + q] = s0.a[3 * i0 + q] + (s0.a[3 * i1 + q] - s0.a[3 * i0 + q]) * u;
-          tra[3 * j + 1] += 0.4; const a = on * Math.pow(1 - j / TR, 1.6) * H.smooth(0, 0.04, k) * (1 - H.smooth(0.96, 1, k));
+          tra[3 * j + 1] += 0.4; const a = on * Math.pow(1 - j / TR, 1.6) * (held >= 0 ? 1 : H.smooth(0, 0.04, k) * (1 - H.smooth(0.96, 1, k)));
           trc[3 * j] = a; trc[3 * j + 1] = a * 0.86; trc[3 * j + 2] = a * 0.66;
         }
         tg.attributes.position.needsUpdate = true; tg.attributes.color.needsUpdate = true;
-        tMat.uniforms.uTr.value.set(tra[0], tra[1], tra[2]); tMat.uniforms.uTrA.value = on * H.smooth(0, 0.04, k) * (1 - H.smooth(0.96, 1, k));
+        tMat.uniforms.uTr.value.set(tra[0], tra[1], tra[2]); tMat.uniforms.uTrA.value = on * (held >= 0 ? 1 : H.smooth(0, 0.04, k) * (1 - H.smooth(0.96, 1, k)));
       },
     };
   },

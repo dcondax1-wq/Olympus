@@ -24,10 +24,32 @@ const clock = (time) => { const [h, m] = String(time || '0:0').split(':').map(Nu
 const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const wd = (date) => { const [y, m, d] = date.split('-').map(Number); return WD[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]; };
 
+/* day-1219-hubplus: one plain line on what each kind of release is (shown on its detail card) */
+const WHY = [
+  [/FOMC|Fed|rate decision/i, 'The Fed: rates and how it reads the economy. Statement days and minutes can swing NQ hard.'],
+  [/CPI|consumer inflation/i, 'Consumer prices. Hot inflation lifts rate fears, which weighs on tech.'],
+  [/PPI|producer/i, 'Producer prices: an early read on inflation in the pipeline.'],
+  [/Payroll|jobs report|NFP/i, 'The monthly jobs report: one of the biggest movers of the month.'],
+  [/PCE/i, "The Fed's own favourite inflation gauge."],
+  [/GDP/i, 'How fast the economy grew last quarter.'],
+  [/Retail/i, 'Shoppers: how much consumers spent last month.'],
+  [/ISM|PMI/i, 'Business surveys: is activity growing or shrinking.'],
+  [/Claims/i, 'Weekly first-time jobless claims.'],
+];
+const why = (t) => { for (const [re, s] of WHY) if (re.test(t)) return s; return 'A high-impact US release: price often jumps on the minute it comes out.'; };
+
 const hub = {
   id: 'calendar', still: 8, clear: 0x030303,
   bloom: { strength: 0.9, radius: 0.55, threshold: 0.5 },
   orbit: { yaw: -0.25, pitch: 0.62, dist: 25, minPitch: 0.2, maxPitch: 1.4, drift: 0.12 },
+  scout: { match: /^FOMC/, prefer: /New this time|Dropped since/i },
+  one({ ev }) {                                             // day-1219-hubplus: today in one line
+    const now = Date.now(), nx = ev.find((e) => e.ms > now);
+    if (!nx) return 'No big US release before the calendar ends: a quiet window.';
+    const days = Math.round((etMs(nx.date, '00:00') - etMs(iso(etParts(now)), '00:00')) / DAY), wk = ev.filter((e) => e.ms > now && e.ms - now < 7 * DAY).length;
+    return 'Next: ' + short(nx.title) + ', ' + wd(nx.date) + ' ' + H.md(nx.date) + ' at ' + clock(nx.time) + ' ET (' + (days <= 0 ? 'today' : days === 1 ? 'tomorrow' : 'in ' + days + ' days')
+      + '); ' + (wk > 1 ? wk + ' big releases in the next 7 days.' : wk === 1 ? 'the only big one in the next 7 days.' : 'nothing big in the next 7 days.');
+  },
   async data() {
     const nw = await json('../../nq/news_week.json');
     const now = Date.now(), today = iso(etParts(now));
@@ -113,7 +135,8 @@ const hub = {
     const secDot = new THREE.Sprite(new THREE.SpriteMaterial({ map: ctx.glowTexture(), color: 0xffe3b0, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); secDot.scale.setScalar(0.55); scene.add(secDot);
 
     /* the releases: moons on pillars of light */
-    const moons = [], nextI = ev.findIndex((e) => e.ms > now0);
+    let sel = -1;
+    const moons = [], picks = [], nextI = ev.findIndex((e) => e.ms > now0);
     ev.forEach((e, i) => {
       const a = ang(e.ms), base = at(a, R - 1.9, 0), Hh = i === nextI ? 3.4 : 2.5, nx = i === nextI;
       const pil = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, Hh, 8, 1, true), new THREE.ShaderMaterial({
@@ -132,6 +155,10 @@ const hub = {
       foot.position.copy(base).setY(0.05); scene.add(foot);
       tags.push({ el: ctx.tag('<b>' + H.md(e.date) + '</b> <i>' + short(e.title) + '</i>', nx ? '#FFE2B0' : '#C9A26A', Math.sin(a) > 0.2 ? 'r' : ''), p: moon.position.clone().add(new THREE.Vector3(0, 1.05, 0)), hide: true });
       moons.push({ pil, moon, halo, orbit, foot, next: nx, i });
+      const dd = Math.round((etMs(e.date, '00:00') - start) / DAY);
+      picks.push({ p: moon.position, kick: nx ? 'Next release' : 'Release', title: short(e.title), color: nx ? '#FFE2B0' : '#C9A26A', i,
+        rows: [['Day', wd(e.date) + ' ' + H.md(e.date)], ['Time', clock(e.time) + ' ET'], ['From today', dd <= 0 ? 'today' : dd === 1 ? 'tomorrow' : dd + ' days']],
+        note: why(e.title) });
     });
 
     /* time left: a stream of light along the dial from now to the next release */
@@ -166,7 +193,8 @@ const hub = {
     radar.rotation.x = -Math.PI / 2; radar.position.y = 0.035; scene.add(radar);
 
     return {
-      scene, camera, target: new THREE.Vector3(0, 0.6, 0), tags,
+      scene, camera, target: new THREE.Vector3(0, 0.6, 0), tags, picks,
+      onPick: (it) => { sel = it ? it.i : -1; },
       fit: (a) => (a < 0.7 ? 1.55 : a < 1.1 ? 1.15 : 0.95),
       shift: (a) => (a < 0.8 ? 0.16 : 0),
       update(t) {
@@ -178,7 +206,9 @@ const hub = {
           const q2 = H.smooth(1.0 + m.i * 0.35, 2.2 + m.i * 0.35, t), pulse = m.next ? 0.5 + 0.5 * Math.sin(t * 2.0) : 0.5;
           m.pil.material.uniforms.uA.value = q2 * (m.next ? 0.9 : 0.5);
           m.moon.material.emissiveIntensity = q2 * (m.next ? 0.9 + 0.3 * pulse : 0.55);
-          m.halo.material.opacity = q2 * (m.next ? 0.55 + 0.35 * pulse : 0.3); m.halo.scale.setScalar(m.next ? 2.4 + 0.5 * pulse : 1.4);
+          const on = sel === m.i;
+          m.halo.material.opacity = q2 * (on ? 0.85 : m.next ? 0.55 + 0.35 * pulse : 0.3); m.halo.scale.setScalar(on ? 3.0 + 0.4 * Math.sin(t * 4) : m.next ? 2.4 + 0.5 * pulse : 1.4);
+          if (on) m.pil.material.uniforms.uA.value = q2;
           m.foot.material.opacity = q2 * 0.5;
           if (m.orbit) { m.orbit.material.opacity = q2 * 0.6; m.orbit.rotation.z = t * 0.5; }
         });

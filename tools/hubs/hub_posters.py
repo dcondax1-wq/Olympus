@@ -21,7 +21,7 @@ WEB = os.path.join(ROOT, "tools", "web_public")
 WAIT = {"scout": 15000}                    # the scout poster: the crawler mid-table (boxed figures, the green row bar)
 WIDE = {"scout"}                            # Scout 2.0, the Hive: four spiders on four pages at once
 HUBS = ["terrain", "vol", "calendar", "brain", "liquidity", "gamma", "twins", "scout"]
-HIDE = (".hub-top,.hub-sheet,.hub-hint,.hub-fallback,.hub-tags,.cr-hud,.cr-say,.cr-sheet,.cr-fail{display:none!important}"
+HIDE = (".hub-top,.hub-sheet,.hub-hint,.hub-fallback,.hub-tags,.hub-scout,.hub-detail,.hub-sel,.cr-hud,.cr-say,.cr-sheet,.cr-fail{display:none!important}"
         ".hub-stage::after{display:none}")
 
 

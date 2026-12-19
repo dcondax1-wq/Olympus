@@ -14,6 +14,13 @@ const hub = {
   id: 'twins', still: 9, clear: 0x030302,
   bloom: { strength: 0.95, radius: 0.5, threshold: 0.3 },
   orbit: { yaw: -0.22, pitch: 0.16, dist: 19, minPitch: -0.3, maxPitch: 1.1, drift: 0.12 },
+  scout: { match: /^NQ WEEK/, prefer: /2% up day/i },
+  one(d) {                                                  // day-1219-hubplus: today in one line
+    const v = d.verdict || {}, n = v.n || d.twins.length, up = v.up || 0, med = v.median_pts || 0, s = d.score || {};
+    const hit = s.tries ? Math.round((100 * s.hits) / s.tries) : null;
+    return (up * 2 > n ? up + ' of ' + n + ' twins went up next' : up * 2 < n ? (n - up) + ' of ' + n + ' twins went down next' : 'The twins split evenly')
+      + ', median ' + (med > 0 ? '+' : med < 0 ? '−' : '') + H.int(Math.abs(med)) + ' pts. ' + (hit != null ? 'Their calls are right ' + hit + '% of the time: a coin, so context only.' : 'Context only.');
+  },
   async data() {
     const d = await json('../../nq/hubs/twin_days.json');
     if (!d.today || !d.today.path || !(d.twins || []).length) throw new Error('nq/hubs/twin_days.json has no twins yet');
@@ -62,7 +69,8 @@ const hub = {
     seg.push({ L: today, t0: 0.3, t1: 2.6 }, { L: todayGlow, t0: 0.3, t1: 2.6 });
 
     /* the twins: their own day as a ghost (almost on top of the light), then their next session peeling off in depth */
-    const heads = [], nT = d.twins.length;
+    const heads = [], nT = d.twins.length, picks = [];
+    let picked = -1;
     d.twins.forEach((tw, k) => {
       const zf = (k - (nT - 1) / 2) * 1.25;
       const gp = tw.path.map((v, i) => new THREE.Vector3(xa(i, tw.path.length, X0, X1), v * YS, -0.12 * (k + 1)));
@@ -74,7 +82,12 @@ const hub = {
       const t0 = 3.2 + k * 0.35; seg.push({ L: nL, t0, t1: t0 + 2.2 }, { L: nG, t0, t1: t0 + 2.2 });
       const last = np[np.length - 1];
       const hd = new THREE.Sprite(new THREE.SpriteMaterial({ map: ctx.glowTexture(), color: col, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
-      hd.scale.setScalar(0.7); scene.add(hd); heads.push({ hd, curve: nL.curve, t0, t1: t0 + 2.2 });
+      hd.scale.setScalar(0.7); scene.add(hd); heads.push({ hd, curve: nL.curve, t0, t1: t0 + 2.2, nL, nG, gL, op: [nL.op, nG.op, gL.op] });
+      const sg = (x) => (x > 0 ? '+' : x < 0 ? '−' : '') + H.int(Math.abs(x * atr));
+      picks.push({ p: last, kick: 'Twin ' + (k + 1) + ' of ' + nT + ' · ' + tw.sim + '% alike', title: yr(tw.d), color: '#' + new THREE.Color(col).getHexString(), k,
+        rows: [['Next session', H.md(tw.next_d)], ['Close vs open', sg(tw.next_move) + ' pts'], ['Best high', sg(tw.next_hi) + ' pts'], ['Worst low', sg(tw.next_lo) + ' pts']],
+        note: 'Its path past the split is what that day did next; the others dim while it is picked.' });
+      picks.push({ ...picks[picks.length - 1], p: np[Math.floor(np.length / 2)] });
       const pts = Math.round(tw.next_move * atr);
       tags.push({ el: ctx.tag('<b>' + yr(tw.d) + '</b> <i>next ' + (pts > 0 ? '+' : pts < 0 ? '−' : '') + H.int(Math.abs(pts)) + ' pts</i>', '#' + new THREE.Color(col).getHexString(), ''), p: last.clone().add(new THREE.Vector3(0.15, 0, 0)), hide: true, at: t0 + 2.0 });
     });
@@ -103,7 +116,8 @@ const hub = {
 
     const midY = H.clamp(end * YS * 0.5, -3, 3);
     return {
-      scene, camera, target: new THREE.Vector3(0.3, midY - 0.4, 0), tags,
+      scene, camera, target: new THREE.Vector3(0.3, midY - 0.4, 0), tags, picks,
+      onPick: (it) => { picked = it ? it.k : -1; },
       fit: (a) => (a < 0.7 ? 2.15 : a < 1.1 ? 1.2 : 0.85),
       shift: (a) => (a < 0.8 ? 0.15 : 0),
       update(t) {
@@ -112,12 +126,13 @@ const hub = {
           s.L.g.setDrawRange(0, Math.floor(s.L.total * k / 6) * 6);
           s.L.m.opacity = s.L.op * Math.min(1, k * 4);
         }
+        if (picked >= 0) heads.forEach((h, i) => { const dim = i === picked ? 1.25 : 0.18; h.nL.m.opacity = Math.min(1, h.op[0] * dim); h.nG.m.opacity = h.op[1] * dim; h.gL.m.opacity = h.op[2] * dim; });
         for (const h of heads) {
           const k = H.clamp((t - h.t0) / (h.t1 - h.t0), 0, 1);
           const loop = t > h.t1 + 1.5 ? ((t - h.t1 - 1.5) * 0.18) % 1 : null;           // after the reveal, a spark keeps running each path
           const f = loop == null ? H.ease(k) : loop;
           h.hd.position.copy(h.curve.getPointAt(Math.min(0.999, f)));
-          h.hd.material.opacity = loop == null ? (k > 0 && k < 1 ? 1 : k >= 1 ? 0.8 : 0) : 0.55 + 0.45 * Math.sin(f * Math.PI);
+          h.hd.material.opacity = (loop == null ? (k > 0 && k < 1 ? 1 : k >= 1 ? 0.8 : 0) : 0.55 + 0.45 * Math.sin(f * Math.PI)) * (picked >= 0 && heads.indexOf(h) !== picked ? 0.2 : 1);
         }
         pane.material.uniforms.uA.value = H.smooth(2.2, 3.2, t); pane.material.uniforms.uT.value = t;
         split.material.opacity = H.smooth(2.3, 3.0, t) * (0.75 + 0.25 * Math.sin(t * 2.2));

@@ -11,6 +11,13 @@ const hub = {
   id: 'gamma', still: 8, clear: 0x010302,
   bloom: { strength: 0.9, radius: 0.55, threshold: 0.4 },
   orbit: { yaw: 0.32, pitch: 0.4, dist: 27, minPitch: 0.08, maxPitch: 1.25, drift: 0.12 },
+  scout: { match: /^NQ WEEK/, prefer: /2% down day/i },
+  one({ rows }) {                                           // day-1219-hubplus: today in one line
+    const L = rows[rows.length - 1], pct = Math.round((100 * rows.filter((r) => r[1] < L[1]).length) / rows.length);
+    const prev = rows[rows.length - 2], flip = prev && (prev[1] >= 0) !== (L[1] >= 0);
+    return 'Gamma ' + (L[1] >= 0 ? '+' : '') + H.pts(L[1], 1) + ' bn, higher than ' + pct + '% of ' + rows.length + ' days' + (flip ? ' (it just flipped ' + (L[1] >= 0 ? 'positive' : 'negative') + ')' : '')
+      + (L[1] >= 0 ? ': dealers damp moves, so calmer two-way trade is the base case.' : ': dealers chase moves, so expect bigger swings.');
+  },
   async data() {
     const g = await json('../../nq/hubs/gamma.json');
     const rows = (g.rows || []).filter((r) => r && isFinite(r[1]) && isFinite(r[2]));
@@ -146,8 +153,27 @@ const hub = {
     ];
     if (imax !== n - 1) tags.push({ el: ctx.tag('<i>Highest +' + H.pts(gs[imax], 1) + ' bn · ' + H.md(rows[imax][0]) + '</i>', '#c6ff5a', ''), p: new THREE.Vector3(-W / 2, norm(gs[imax]) * HS + 0.2, zOf(imax)), hide: true });
 
+    /* day-1219-hubplus: tap any day on the field (or a DIX bead) for its card; the slider walks the days and a lane of light marks the one picked */
+    const picks = [], pctOf = (g) => Math.round((100 * gs.filter((x) => x < g).length) / n);
+    const dayCard = (i) => ({ kick: i === n - 1 ? 'Today' : (n - 1 - i) + ' trading days ago', title: H.md(rows[i][0]) + ' ' + rows[i][0].slice(0, 4), color: gs[i] >= 0 ? '#C6FF5A' : '#FF7A3D', i,
+      rows: [['Gamma', (gs[i] >= 0 ? '+' : '') + H.pts(gs[i], 1) + ' bn'], ['Higher than', pctOf(gs[i]) + '% of days'], ['Dark-pool index', H.pts(rows[i][2] * 100, 1) + '%']],
+      note: gs[i] >= 0 ? 'Positive: dealers sell rallies and buy dips, which damps moves.' : 'Negative: dealers chase the move, which makes swings bigger.' });
+    for (let i = 0; i < n; i++) { const c = dayCard(i), y = norm(sm[i]) * HS; picks.push({ ...c, p: new THREE.Vector3(-W / 4, y, zOf(i)) }, { ...c, p: new THREE.Vector3(W / 4, y, zOf(i)) }, { ...c, p: new THREE.Vector3(xR, dixY(rows[i][2]), zOf(i)) }); }
+    const laneM = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
+    const laneG = new THREE.BufferGeometry(); laneG.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(6 * 2), 3));
+    const lane = new THREE.LineSegments(laneG, laneM); scene.add(lane);
+    let sel = -1;
+    const setLane = (i) => {
+      sel = i; if (i < 0) return; const y = norm(sm[i]) * HS + 0.06, z = zOf(i), a = laneG.attributes.position;
+      a.setXYZ(0, -W / 2, y, z); a.setXYZ(1, W / 2, y, z); a.setXYZ(2, W / 2 + 0.7, 0, z); a.setXYZ(3, W / 2 + 0.7, dixY(rows[i][2]), z); a.needsUpdate = true;
+      laneM.color.set(gs[i] >= 0 ? 0xd8ff9a : 0xffa070);
+    };
+    const sc = (ctx.scrub || (() => null))({ label: 'Walk ' + n + ' days', n, value: n - 1, fmt: (i) => H.md(rows[i][0]) + ' · ' + (gs[i] >= 0 ? '+' : '') + H.pts(gs[i], 1),
+      on: (i, held) => { setLane(held ? i : -1); if (ctx.redraw) ctx.redraw(); } });
+
     return {
-      scene, camera, target: new THREE.Vector3(0, -0.2, 0.5), tags,
+      scene, camera, target: new THREE.Vector3(0, -0.2, 0.5), tags, picks,
+      onPick: (it) => { setLane(it ? it.i : -1); if (it && sc) sc.value(it.i); },
       fit: (a) => (a < 0.7 ? 1.3 : a < 1.1 ? 1.0 : 0.82),
       shift: (a) => (a < 0.8 ? 0.15 : 0),
       update(t) {
@@ -159,6 +185,7 @@ const hub = {
         const b = 0.5 + 0.5 * Math.sin(t * 2.6);
         beacon.material.opacity = q * (0.7 + 0.3 * b); beacon.scale.setScalar(1.1 + 0.35 * b);
         stem.material.opacity = 0.5 * q;
+        laneM.opacity = sel >= 0 ? 0.75 + 0.25 * Math.sin(t * 4) : 0;
         for (const g of tags) g.hide = t < 3.4;
       },
     };
