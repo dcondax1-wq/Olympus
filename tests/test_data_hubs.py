@@ -123,6 +123,24 @@ def static():
           all(x in sh for x in ('<svg class="cr-vgraph" id="crVaultG"', 'id="crVaultLive"', 'id="crVaultPick"', 'id="crVaultCopy"', 'id="crVaultDl"')))
     check("s_scout.js: hive layout, tap/point pick, swipe down to close",
           all(x in sc for x in ("function vaultSpots", "function vaultPick", "function vaultNear", "'touchmove'")))
+    # the 12-19 wave (research/handoff/2026-12-19/scout_ideas.html): colony, cross-page silk, queen, big catch, time-lapse + records,
+    # data-driven species (8, keyed by a doc's `spider`), up to 8 pages (PC 4x2; phone / tablet walls of 4, swiped, dots under the wall)
+    check("s_scout.js: the colony (gutter graph, beads, small spiders carry facts to the vault entry, scatter from a finger)",
+          all(x in sc for x in ("function colonyBuild", "function colonyMark", "function stepColony", "function drawColony", "function filed(", "S.ptr")))
+    check("s_scout.js: cross-page silk with real relations (same company / same measure, else the species' subjects), plucked by a touch",
+          all(x in sc for x in ("function relLabel", "function drawStrands", "s.pl = t", "t - s.t0 < 9")))
+    check("s_scout.js: the queen (centre crossing, dispatch threads, next release from schedule, news_week fallback, tonight's crawl)",
+          all(x in sc for x in ("function drawQueen", "function queenText", "j.schedule", "news_week.json", "next: tonight's crawl")))
+    check("s_scout.js: the big catch (crawler.json catches, once per doc per visit, dims + burst + flies to the vault)",
+          all(x in sc for x in ("j.catches", "S.caught.has(R.doc.id)", "function drawCatch", "'evenodd'")))
+    check("s_scout.js + scout.html: time-lapse (8x, scrubber) and Spider records kept in localStorage 'scout.records.v1' (try/catch)",
+          all(x in sc for x in ("function tlStart", "function tlScrub", "S.speed = 8", "'scout.records.v1'", "function recSave", "function recFill"))
+          and re.search(r"try \{ r = JSON\.parse\(localStorage\.getItem\(REC_K\)", sc) is not None
+          and re.search(r"try \{ localStorage\.setItem\(REC_K", sc) is not None
+          and all(x in sh for x in ('id="crReplay"', 'id="crTl"', 'id="crTlR"', 'id="crRecB"', 'id="crRec"', 'id="crRecL"', 'id="crWDots"')))
+    check("s_scout.js: one SPECIES table keyed by a doc's spider (unknown -> scout), the 4 new species, up to 8 pages, walls swiped",
+          all(x in sc for x in ("function spOfDoc", "hunter:", "diver:", "sentinel:", "courier:", "const MAXP = 8", "function setWall", "function wallDots", "d.swipe"))
+          and all(x in read("renaissance/hubs/crawler.css") for x in ("--cr-hunter", "--cr-diver", "--cr-sentinel", "--cr-courier")))
     # owner 12-19 PM: "use the best quality you can get": Reduce Motion never lowers a hub's sharpness; phones draw at 3x
     check("hubs.js: full quality under Reduce Motion (lite only on a weak/slow device), up to 3x on a phone",
           "const lite = tier() === 'lite'" in rt and "phone() ? 3 : 2" in rt)
