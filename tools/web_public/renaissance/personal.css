@@ -80,7 +80,8 @@ body.p-body { background: var(--p-bg); color: var(--p-ink); font-family: system-
 .p-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 8px; }
 .p-launch, .p-tw > .p-launch { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 92px; padding: 10px 6px; border: 0; border-radius: 16px; color: inherit; text-decoration: none; text-align: center; background: var(--p-card); box-shadow: inset 0 0 0 1px var(--p-sep); cursor: pointer; font: inherit; width: 100%; }
 .p-launch:active { transform: scale(.97); }
-.p-mono { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 12px; font-weight: 700; font-size: 17px; color: var(--p-acc); box-shadow: inset 0 0 0 1px var(--p-line2), 0 0 14px -6px rgba(168, 85, 247, .8); }
+.p-mono { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 12px; color: var(--p-acc); box-shadow: inset 0 0 0 1px var(--p-line2), 0 0 14px -6px rgba(168, 85, 247, .8); }
+.p-ico { width: 22px; height: 22px; display: block; flex: none; }
 .p-ll { font-size: 13px; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
 .p-lh { font-size: 11.5px; color: var(--p-ink3); }
 .p-launch.need { box-shadow: inset 0 0 0 1px var(--p-line); opacity: .8; }
