@@ -197,7 +197,12 @@ $('intro').addEventListener('change', (e) => { C.flagSet(LS, C.KEYS.intro, !e.ta
 $('trans').addEventListener('change', (e) => { C.flagSet(LS, C.KEYS.trans, !e.target.checked); renderLook(); });
 $('transTry').addEventListener('click', () => {
   const box = $('introPrev'), flip = () => box.classList.toggle('flip');
-  try { if (typeof document.startViewTransition === 'function' && !C.flagOff(LS, C.KEYS.trans) && !reduced()) document.startViewTransition(flip); else flip(); } catch (_) { flip(); }
+  try {
+    if (typeof document.startViewTransition === 'function' && !C.flagOff(LS, C.KEYS.trans) && !reduced()) {
+      const vt = document.startViewTransition(flip);   // a second tap (or a theme switch) skips this one: its promises then reject, quietly
+      vt.ready.catch(() => {}); vt.finished.catch(() => {});
+    } else flip();
+  } catch (_) { flip(); }
 });
 // sounds: the kit's own OLYMPUS_SFX saves the volume and the mute to 'olympus.sfx'
 function sfxSave(patch) { const s = sget(C.KEYS.sfx), o = Object.assign({ v: 0.35, m: false }, s, patch); try { LS.setItem(C.KEYS.sfx, JSON.stringify(o)); } catch (_) { /* nothing */ } }

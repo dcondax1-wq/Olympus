@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script src="theme.js?v=1"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash -->
+<script src="theme.js?v=2"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash -->
 <link rel="manifest" href="manifest.webmanifest?v=2"><!-- full screen from the Home Screen icon (day-w1211-dash-entry): Olympus, start Home, scope = the whole site -->
 <link rel="apple-touch-icon" href="../jarvis/apple-touch-icon.png?v=j9">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -27,12 +27,14 @@
 #forge{position:fixed;inset:0;z-index:2147483000;background:#000;opacity:1;transition:opacity .45s ease;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 #forge[hidden]{display:none}
 #forge video,#forge img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+#forge::before{content:"";position:absolute;left:0;right:0;top:-160px;bottom:-160px;background:#000}   /* black past the top and bottom edges: an iPhone app waking up can size the screen a few px short, and no light strip may show (owner 12-18 PM: "white bars on the top or bottom") */
 #forge img{display:none}
 #forge.fb video{display:none}
 #forge.fb img{display:block}
 #forge.out{opacity:0;pointer-events:none}
-html.forge-on,html.forge-on body{overflow:hidden}
-@media (min-aspect-ratio:1/2){#forge video,#forge img{object-fit:contain}}   /* the film is iPhone-shaped (1080 x 2348): a wider screen shows all of it */
+html.forge-on,html.forge-on body{overflow:hidden;background:#000!important}   /* the page behind the film is black too (a light Home never shows at an edge) */
+html.forge-on::after{display:none!important}   /* the light-mode strip under the clock (theme.js) never over the film, even from an older saved theme.js */
+@media (min-aspect-ratio:3/4){#forge video,#forge img{object-fit:contain}}   /* the film is iPhone-shaped (1080 x 2348): it fills every phone (no bars, even in Safari with its toolbars); a tablet or computer shows all of it */
 </style>
 </head>
 <!-- Home "8 · Today's timeline" (day-home8 2026-12-10, the owner's pick; gray theme with a mountain, this page only).
@@ -43,7 +45,7 @@ html.forge-on,html.forge-on body{overflow:hidden}
      a part with no data says so. Simulated (MFFU sim / eval) profit has its own box and is never in a money total. -->
 <body class="t-obsidian ob2" data-page="home8">
 <div id="forge" hidden aria-hidden="true"><video muted playsinline webkit-playsinline preload="auto" disablepictureinpicture disableremoteplayback></video><img alt="" decoding="async"></div>
-<script src="forge.js?v=4"></script><!-- the app-open intro, every open (owner 12-18): the same one as Home -->
+<script src="forge.js?v=5"></script><!-- the app-open intro, every open (owner 12-18): the same one as Home -->
 <main class="h8-page">
 
   <!-- FIRST SCREEN -->

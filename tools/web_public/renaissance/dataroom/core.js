@@ -20,6 +20,9 @@ export { THREE };
 const W = window, DOC = document;
 const Q = new URLSearchParams(location.search);
 export const REC = Q.has('rec');
+/* ?rec=1&look=reel (tools/films/reel2.py, owner 12-18 PM "it should have the data intro too"): the film looks like the Data tab's intro reel:
+   no words, nothing on the top bar, every picture lifted and filling the phone. &flash=0: no cut flash (the film adds its own pops). */
+const LOOK = REC && Q.get('look') === 'reel';
 const P = () => W.OlyPerf || null;
 /* The Data tab's intro (renaissance/data.html, owner 12-17: "the data doesn't have it still when I open data"): that page opens this
    room as dataroom.html?intro=1 in a full-screen frame; here the reel plays (nothing else shows), then the page is told it is done (the
@@ -276,9 +279,9 @@ function mkRenderer(canvas) {
 function resize() {
   const vv = W.visualViewport;
   S.w = Math.max(1, Math.round(vv ? vv.width : innerWidth)); S.h = Math.max(1, Math.round(innerHeight));
-  const cap = REC ? 2 : S.lite ? 1.25 : 2;
+  const cap = REC ? 3 : S.lite ? 1.25 : 2;
   S.dpr = Math.min(W.devicePixelRatio || 1, cap, P() && P().dpr ? P().dpr() : 2);
-  if (REC) S.dpr = Math.min(2, W.devicePixelRatio || 1);   // the film: crisp at the recorder's scale
+  if (REC) S.dpr = Math.min(3, W.devicePixelRatio || 1);   // the film: crisp at the recorder's scale (an iPhone's 402 x 874 at 2.69 = 1080 wide)
   S.renderer.setPixelRatio(S.dpr); S.renderer.setSize(S.w, S.h, false);
   setMsaa(); S.composer.setPixelRatio(S.dpr); S.composer.setSize(S.w, S.h);
   for (const m of H._px) m.uniforms.uPx.value = S.dpr;
@@ -365,7 +368,7 @@ const ss01 = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 function fillCam(b, i, dt) {
   const cam = b.camera, v = REEL_FILL[S.defs[i].id];
   if (!cam || !cam.projectionMatrix || !v) return;
-  b._fill = S.reel ? 1 : Math.max(0, (b._fill || 0) - dt / 0.5);
+  b._fill = S.reel || LOOK ? 1 : Math.max(0, (b._fill || 0) - dt / 0.5);
   const k = ss01((0.8 - S.w / Math.max(1, S.h)) / 0.3) * ss01(b._fill);
   if (k <= 0) { if (b._fx) { b._fx = false; cam.updateProjectionMatrix(); } return; }
   cam.updateProjectionMatrix(); b._fx = true;       // the scene's own projection, then the close-up on top (never compounds)
@@ -572,13 +575,17 @@ function endReel() {
 /* ------------------------------------------------------------------------------------------------ film mode (tools/films/rec.js) */
 function startFilm() {
   DOC.documentElement.classList.add('dr-film', 'dr-ready');
+  if (LOOK) DOC.documentElement.classList.add('dr-reeling', 'dr-intro');   // the intro reel's look: words and top bar hidden
   const order = (Q.get('order') || '').split(',').filter(Boolean).map((id) => S.defs.findIndex((d) => d.id === id)).filter((i) => i >= 0);
   const seq = order.length ? order : S.defs.map((_, i) => i);
   const seg = +(Q.get('seg') || 3.2), lead = +(Q.get('lead') || 0.6);
   const scroller = DOC.getElementById('drScroll');
   let cur = -1;
   /* the plan: fixed segments, or the reel's own cut rhythm (?reel=1) */
-  const plan = Q.get('reel') === '1' && !order.length ? reelPlan().seq : seq.map((i, k) => ({ i, at: k * seg, seg, lead }));
+  const own = LOOK && !Q.has('lead');   // look=reel: each scene starts where the intro reel cuts into it (its reelAt)
+  const plan = Q.get('reel') === '1' && !order.length ? reelPlan().seq
+    : seq.map((i, k) => ({ i, at: k * seg, seg, lead: own ? (S.defs[i].reelAt != null ? S.defs[i].reelAt : 0.9) : lead }));
+  const flash = Q.get('flash') !== '0';
   const total = plan.length ? plan[plan.length - 1].at + plan[plan.length - 1].seg : 0;
   W.FILM = { seq: plan.map((x) => S.defs[x.i].id), seg, secs: total };
   W.F = (t) => {
@@ -589,7 +596,7 @@ function startFilm() {
       cur = i; S.active = i; scroller.scrollTop = S.secs[i].offsetTop;
       S.count.textContent = `${String(i + 1).padStart(2, '0')} / ${String(S.defs.length).padStart(2, '0')}`;
     }
-    flashEl.style.opacity = local < 0.1 && k > 0 ? String(0.6 * (1 - local / 0.1)) : '0';
+    flashEl.style.opacity = flash && local < 0.1 && k > 0 ? String(0.6 * (1 - local / 0.1)) : '0';
     render(i, local + x.lead, 1 / 60);
   };
   if (plan.length) build(plan[0].i);

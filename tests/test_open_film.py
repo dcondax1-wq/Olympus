@@ -37,13 +37,23 @@ g. iPhone: the film starts by itself, silent, no Web Audio ever; his first touch
 h. Low Power Mode (video refused until a touch): the animated copy first, his first touch starts the real film, with its sound.
 i. the end: when the pictures end Home is back at once (scrolls, taps go through) while the song plays on to its own fade-out, then
    the player is emptied.
+j. Owner 12-18 PM: "Fix the full intro one last time, it's glitchy sometimes with white bars on the top or bottom, to many Olympus
+   intros, it should have the data intro too". Static: the cover reaches past the screen's edges, the page behind it is black, the
+   film fills every phone (no letterbox), the light-mode strip under the clock (theme.js, installed app) never covers an intro, the
+   phone's bar colour is black while it plays; the Data tab's intro covers everything the same way; reel2.py has ONE Olympus part and
+   THE DATA INTRO (market scenes only, never a scene with account or bot names), no light sweep / glitch strips; the film itself has
+   no light bar at its top or bottom edge. Browser, light mode at 402 x 874 (his app) and 402 x 700 (Safari with its toolbars): while
+   the film plays the page, the edges and the bars are black, the strip is off, the film fills the screen; after it the page's light
+   colours (bars, strip) come back.
 """
 
 import functools
 import http.server
 import os
 import re
+import shutil
 import socketserver
+import subprocess
 import sys
 import threading
 
@@ -116,6 +126,48 @@ check("f. the go-Home rules (fullscreen.js, olympus/a11y.js) and the old opener 
       "sessionStorage.setItem('ren.launch', '1'); } catch (e) {} location.replace('home.html')" in fs
       and "sessionStorage.setItem('ren.launch','1')}catch(e){}L.replace(" in a11y
       and "sessionStorage.setItem('ren.launch', '1')" in opener)
+
+# ------------------------------------------------------------------ j. owner 12-18 PM: no light edges, one Olympus part, the data intro
+theme = open(os.path.join(WEB, "renaissance", "theme.js"), encoding="utf-8").read()
+datap = open(os.path.join(WEB, "renaissance", "data.html"), encoding="utf-8").read()
+for name, page in (("Home", home), ("classic Home (today.html)", today)):
+    css = page.split("#forge{", 1)[1].split("</style>", 1)[0]
+    check(f"j. {name}: the cover reaches past the screen's top and bottom edges and the page behind it is black while it plays",
+          "#forge::before{" in css and "top:-160px;bottom:-160px;background:#000" in css
+          and "html.forge-on,html.forge-on body{overflow:hidden;background:#000!important}" in css
+          and "html.forge-on::after{display:none!important}" in css)
+    check(f"j. {name}: the film fills every phone (no letterbox bars); only a tablet or computer shows all of it",
+          "min-aspect-ratio:1/2" not in css and "@media (min-aspect-ratio:3/4){#forge video,#forge img{object-fit:contain}}" in css)
+check("j. theme.js: the light-mode strip under the clock never covers a full-screen intro (it was the white bar on the black film)",
+      'html[data-scheme="light"]:not(.forge-on):not(.oly-intro-on)::after' in theme and 'html[data-scheme="light"]::after' not in theme)
+check("j. theme.js + forge.js: the phone's bar colour is black while the film plays, the page's own colour after it",
+      "if (d.classList.contains('forge-on')) c = '#000000';" in theme and "paint: paintMeta" in theme
+      and "W.OlyTheme.paint" in forge and "setTimeout(bars, 520)" in forge)
+check("j. data.html: the Data intro covers everything (top layer, black past the edges, the page and the strip off under it)",
+      ".dt-intro { position: fixed; inset: 0; z-index: 2147483000; background: #000;" in datap and ".dt-intro::before" in datap
+      and "classList.add('oly-intro-on')" in datap and "classList.remove('oly-intro-on')" in datap
+      and "html.oly-intro-on::after { display: none !important; }" in datap)
+segs = reel2.split("SEGS = [", 1)[1].split("\n]", 1)[0]
+clips = re.findall(r"'([a-z0-9_]+)',\s+[\d.]+, [\d.]+\)", segs)
+check("j. reel2.py: ONE Olympus part (the opening film, first and once); intro 1 / 2 and the OLYMPUS core are out",
+      clips.count("i3") == 1 and clips[:1] == ["i3"] and "i1" not in clips and "i2" not in clips, clips)
+check("j. reel2.py: THE DATA INTRO is in (the Data tab's market scenes, cut on the beat), never a scene with account or bot names",
+      all(c in clips for c in ("d_pulse", "d_signals", "d_vortex", "d_city"))
+      and not any(c.startswith("d_") and re.sub(r"\d+$", "", c[2:]) in ("ring", "field", "feed", "tree", "tunnel", "brain") for c in clips), clips)
+check("j. reel2.py: no light sweep and no glitch strips (the white bars), the end fades to black",
+      "np.roll(out" not in reel2 and "band = np.exp" not in reel2 and "to black over the last 0.9 s" in reel2)
+if shutil.which("ffmpeg"):
+    FW, FH = 108, 235
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", os.path.join(WEB, "renaissance", "assets", "olympus-intro.mp4"), "-vf",
+                          f"fps=10,scale={FW}:{FH},format=gray", "-f", "rawvideo", "-"], capture_output=True).stdout
+    nfr, edge = len(raw) // (FW * FH), []
+    for k in range(nfr):
+        fr = raw[k * FW * FH:(k + 1) * FW * FH]
+        top, bot = sum(fr[:3 * FW]) / (3 * FW), sum(fr[-3 * FW:]) / (3 * FW)
+        mid = sum(fr[FH // 3 * FW:2 * FH // 3 * FW]) / ((2 * FH // 3 - FH // 3) * FW)
+        if (top > 170 or bot > 170) and mid < 120:
+            edge.append((k / 10, round(top), round(mid), round(bot)))
+    check("j. the film: no light bar at its top or bottom edge in any frame (10 frames a second checked)", nfr > 300 and not edge, (nfr, edge[:5]))
 
 class Server(socketserver.ThreadingTCPServer):
     def handle_error(self, request, client_address):  # a page closed mid-download (the film): not a failure
@@ -432,6 +484,39 @@ with sync_playwright() as pw:
         except Exception as x:  # noqa: BLE001
             check("i. the end: Home back, the song plays on, then all cleared", False, x)
         c8.close()
+
+    # ------------------------------------------------------------------ j. light mode: nothing light at an edge while the film plays
+    for vh in (874, 700):            # his iPhone as an app, and Safari with its toolbars (a shorter screen)
+        cj = br.new_context(viewport={"width": 402, "height": vh}, device_scale_factor=1, color_scheme="light")
+        cj.add_init_script("try { localStorage.setItem('ren.theme', 'light'); } catch (e) {}")
+        j = cj.new_page()
+        j.on("pageerror", lambda e: errs.append(str(e)))
+        j.goto(base + "renaissance/home.html?intro=1&reel=0")
+        try:
+            j.wait_for_function("document.documentElement.classList.contains('forge-on') && !!document.getElementById('thm-css')", timeout=4000)
+            j.wait_for_timeout(700)      # theme.js paints the bars 60 / 480 ms after it sets the theme
+            # the strip under the clock is for the installed app only (display-mode: standalone, which a test browser cannot be): on here
+            j.evaluate("(() => { const s = document.getElementById('thm-css'); s.textContent = s.textContent.replace('@media (display-mode:standalone)', '@media all'); })()")
+            look = """(() => { const f = document.getElementById('forge'), r = f.getBoundingClientRect(), b = getComputedStyle(f, '::before');
+              return {scheme: document.documentElement.getAttribute('data-scheme'), on: document.documentElement.classList.contains('forge-on'),
+                      body: getComputedStyle(document.body).backgroundColor, html: getComputedStyle(document.documentElement).backgroundColor,
+                      meta: (document.querySelector('meta[name=theme-color]').getAttribute('content') || '').toUpperCase(),
+                      strip: getComputedStyle(document.documentElement, '::after').content,
+                      cover: [r.left, r.top, r.width, r.height], bleed: [b.top, b.bottom, b.backgroundColor],
+                      fit: getComputedStyle(f.querySelector('video')).objectFit}; })()"""
+            st = j.evaluate(look)
+            check(f"j. light mode, 402 x {vh}: while the film plays the page, its edges and the phone's bars are black, no strip, the film fills the screen",
+                  st["scheme"] == "light" and st["on"] and st["body"] == "rgb(0, 0, 0)" and st["html"] == "rgb(0, 0, 0)" and st["meta"] == "#000000"
+                  and st["strip"] == "none" and st["cover"] == [0, 0, 402, vh] and st["bleed"] == ["-160px", "-160px", "rgb(0, 0, 0)"]
+                  and st["fit"] == "cover", st)
+            j.wait_for_function(gone, timeout=11000)
+            j.wait_for_timeout(700)
+            st2 = j.evaluate(look)
+            check(f"j. light mode, 402 x {vh}: after the film the page's light colours come back (the bars, the strip under the clock)",
+                  st2["meta"] != "#000000" and st2["body"] != "rgb(0, 0, 0)" and st2["strip"] not in ("none", "normal"), st2)
+        except Exception as x:  # noqa: BLE001
+            check(f"j. light mode, 402 x {vh}: the film's edges", False, x)
+        cj.close()
 
     check("d. no page errors", not errs, errs)
     br.close()

@@ -32,13 +32,13 @@
 <script defer src="../olympus/perf.js?v=p3"></script><script src="../olympus/themes.js?v=o13"></script>
 <script>addEventListener("load",function(){var s=document.createElement("script");s.src="../olympus/asof.js?v=1";document.head.appendChild(s)})</script><!-- as-of chips after load (asof.js, eager-JS budget) -->
 <script defer src="../pc_feed.js?v=n14"></script><script defer src="nqfeed.js?v=3"></script><script defer src="prcore.js?v=3"></script><!-- e6-prop: the red order-problem banner ("op" < 24 h) --><script defer src="sharebtn.js?v=4"></script><!-- day-sharecard: "📸 Make Insta card" on green days --><script defer src="../business/payoutcoach.js?v=4"></script><!-- night-feedsB: the PC's status post reader and the payout coach, before the kit (a missing file never trips its "could not load") -->
-<script src="../olympus/olympus.js?v=o38" data-app="nq"></script>
+<script src="../olympus/olympus.js?v=o39" data-app="nq"></script>
 <script>(function () { var t = ''; try { t = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); } catch (e) { /* old browser */ }
   var q = location.search, f = /[?&]intro=(1|again)(&|$)/.test(q), seen = false; try { seen = localStorage.getItem('oly.intro.d.nq') === t || sessionStorage.getItem('oly.intro.nq') === '1'; } catch (e) { /* private mode */ }
   if (f || !(seen || navigator.webdriver || /[?&](intro=0|q=off)(&|$)/.test(q))) { var s = document.createElement('script'); s.src = '../olympus/intro-app.js?v=i16'; document.head.appendChild(s); } })();</script><!-- fix-nqbudget: the daily intro film loads only when it will play (not seen today); its own rules still decide -->
 <script src="../olympus/a11y.js" defer></script>
-<script src="../olympus/agora-ui.js?v=24" defer></script><!-- stays eager: its shell() adds the header back link (late = a layout jump) -->
-<script src="../olympus/gate-nav.js?v=g26" defer></script><!-- the way back to the Gate + Go to (olympus/gate-nav.js) -->
+<script src="../olympus/agora-ui.js?v=25" defer></script><!-- stays eager: its shell() adds the header back link (late = a layout jump) -->
+<script src="../olympus/gate-nav.js?v=g27" defer></script><!-- the way back to the Gate + Go to (olympus/gate-nav.js) -->
 <script>(function () { var r = document.documentElement.style; r.setProperty('--oly-accent', '#c8a24a'); r.setProperty('--oly-accent-rgb', '241, 193, 75'); })();</script>
 <link rel="stylesheet" href="nq.css?v=a14">
 <link rel="stylesheet" href="../nqdeep.css?v=3" media="print" onload="this.media='all'"><!-- perf: the deep views (.nqd-*) are far below the first screen: not render-blocking -->

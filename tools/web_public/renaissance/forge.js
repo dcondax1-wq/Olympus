@@ -6,9 +6,11 @@
    Owner 12-18 ~16:00 ET: "I don't hear the sound".
    One file for BOTH Homes (home.html and the classic today.html: <div id="forge"> + this script right after it, parser-blocking).
 
-   ONE FILM WITH HIS SONG IN IT, assets/olympus-intro.mp4 (tools/films/reel2.py): his opening film (intro 3 'Neural Cascade', 6.5 s),
-   then the reel: the JARVIS reactor, the NQ signal ring, price levels as towers, order flow, price terrain, NQ yesterday as one line of
-   light and the OLYMPUS core; cut and popped on the beat of his song. Data and design only: no account, no balance, no account name.
+   ONE FILM WITH HIS SONG IN IT, assets/olympus-intro.mp4 (tools/films/reel2.py): his opening film (intro 3 'Neural Cascade', 6.5 s;
+   the ONLY Olympus part, owner 12-18 PM "to many Olympus intros"), then the JARVIS reactor, THE DATA INTRO (the Data tab's reel, owner
+   12-18 PM "it should have the data intro too": the NQ starburst, the signal beams, the order-flow vortex, the
+   session city, cut on the beat), then its scenes up close, NQ yesterday as one line of light on the song's lift, and the order-flow vortex slowing
+   to black on the last note. Data and design only: no account, no balance, no account name (the room's account scenes are left out).
    1080 x 2348 = his iPhone 16 Pro's own shape (402 x 874), so it fills the screen with nothing cut.
    THE SONG IS THE FILM'S OWN SOUND TRACK (40 s; the pictures end at 36.5 s and the song plays on to its own fade-out under Home):
    one file = one clock, and an iPhone plays a video's sound even on silent (the old Web Audio song was muted by the silent switch and
@@ -34,14 +36,16 @@
    network play, also a skipped one, never while it plays; the worker leaves these files alone): the next open starts at once.
    Video refused (Low Power Mode): the opening film as an animated image (7 s); his first touch then starts the real film, with its
    sound, where the image is (a touch may start a video in Low Power Mode). Slow line and no saved copy: 6 s to start, else Home.
-   Never with Reduce Motion, inside a frame or under automation; ?intro=1 plays it now, ?intro=0 never, ?reel=0 = the opening film
+   NO LIGHT EDGES (owner 12-18 PM: "glitchy sometimes with white bars on the top or bottom"): while it plays the page behind is black, the
+   cover reaches past the screen's edges, the light-mode strip under the clock stays off (theme.js) and the phone's bar colour is black;
+   the film fills every phone (no letterbox). Never with Reduce Motion, inside a frame or under automation; ?intro=1 plays it now, ?intro=0 never, ?reel=0 = the opening film
    only. Hard stop 1.5 s after the pictures end (the song's tail 1 s after its end). Guard: tests/test_open_film.py. */
 (function () {
   var d = document, H = d.documentElement, el = d.getElementById('forge'), q = location.search, W = window;
   if (!el) return;
-  var FILM = 'assets/olympus-intro.mp4?v=2', ANIM = 'assets/olympus-cascade-anim.webp?v=2', BOX = 'le-film-v1';
+  var FILM = 'assets/olympus-intro.mp4?v=3', ANIM = 'assets/olympus-cascade-anim.webp?v=2', BOX = 'le-film-v1';
   var OLD = ['assets/olympus-cascade.mp4?v=1', 'assets/olympus-cascade.mp4?v=2', 'assets/olympus-cascade-anim.webp?v=1', 'assets/olympus-reel.mp4?v=1',
-    'assets/olympus-reel.mp4?v=2', 'assets/olympus-intro.mp4?v=1', 'assets/olympus-song.m4a?v=1'];   /* saved copies these files replaced */
+    'assets/olympus-reel.mp4?v=2', 'assets/olympus-intro.mp4?v=1', 'assets/olympus-intro.mp4?v=2', 'assets/olympus-song.m4a?v=1'];   /* saved copies these files replaced */
   var FILM_END = 6.52, END_S = 36.5, SONG_S = 40, ANIM_S = 7, FADE_IN = 2.2, FADE_OUT = 0.9, WAIT_MS = 6000, IMG_WAIT_MS = 6000, BACK_MS = 1000;
   var ST = 'ren.forge.st';
   var force = /[?&]intro=1(&|$)/.test(q), noReel = /[?&]reel=0(&|$)/.test(q);
@@ -59,6 +63,7 @@
   } catch (e) { return; }
   if (!v) return;
   function abs(u) { try { return new URL(u, location.href).href; } catch (e) { return u; } }
+  function bars() { try { if (W.OlyTheme && W.OlyTheme.paint) W.OlyTheme.paint(); } catch (e) {} }   /* the phone's bar colour: black under the film, the page's after */
   function later(f, ms) { timers.push(setTimeout(f, ms)); }
   function stopTimers() { for (var i = 0; i < timers.length; i++) clearTimeout(timers[i]); timers = []; }
   function note(s) { try { localStorage.setItem(ST, JSON.stringify({ s: s, t: Date.now() })); } catch (e) {} }
@@ -135,12 +140,14 @@
     if (img) { img.onload = img.onerror = null; img.removeAttribute('src'); }
     for (var i = 0; i < urls.length; i++) { try { URL.revokeObjectURL(urls[i]); } catch (e) {} }
     urls = []; el.hidden = true; el.classList.remove('out', 'fb'); el.style.pointerEvents = ''; el.setAttribute('aria-hidden', 'true'); H.classList.remove('forge-on');
+    bars();
   }
   function end(how) {                /* 'end' = the pictures are over; 'skip' = three taps / Escape; 'cut' = the app went away; else a stall */
     if (done) return;
     var g = gen, at = v.currentTime || 0, loud = !v.muted && !v.paused && !!v.getAttribute('src') && !el.classList.contains('fb');
     done = true; refused = false; stopTimers(); clock = null; taps = [];
     el.classList.add('out'); el.setAttribute('aria-hidden', 'true'); H.classList.remove('forge-on');   /* Home shows (and scrolls) now */
+    setTimeout(bars, 60); setTimeout(bars, 520);                   /* the page's own bar colour (again once its colours settle) */
     if (how === 'skip') el.style.pointerEvents = 'auto';  /* a 4th quick tap must not open a card under the fading cover */
     var fin = function () { if (g === gen) finish(); };
     if (loud && how === 'end' && !noReel && at >= END_S - 0.5) {   /* the pictures are over: the song plays on to its own fade-out (in the file) */
@@ -182,6 +189,7 @@
     var g = gen, started = false, srcs = [], n = 0, endAt = noReel ? FILM_END : END_S;
     done = false; stopTimers(); clock = null; taps = []; refused = false; net = false;
     el.classList.remove('out', 'fb'); el.style.pointerEvents = ''; el.hidden = false; el.setAttribute('aria-hidden', 'false'); H.classList.add('forge-on');
+    bars();
     later(function () { if (!started && n <= 1 && !el.classList.contains('fb')) end('slow'); }, WAIT_MS);   /* slow line: Home now (the film is saved for next time) */
     function load(i) {               /* try srcs[i]; the saved copy first, then the network file (twice: a phone waking up can refuse once) */
       var k = ++n;

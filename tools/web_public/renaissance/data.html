@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script src="theme.js?v=1"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash -->
+<script src="theme.js?v=2"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash -->
 <link rel="manifest" href="manifest.webmanifest?v=2"><!-- full screen from the Home Screen icon: Olympus, start Home, scope = the whole site -->
 <link rel="apple-touch-icon" href="../jarvis/apple-touch-icon.png?v=j9">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -24,7 +24,12 @@
 <link rel="stylesheet" href="hubs/tiles.css?v=1"><!-- the Data hubs row (day-1218-hubs) -->
 <style>/* the Data tab's intro (owner 12-17: "when I go into the trading data I want the reel to play as the intro ... Don't make me just
    click a button" + "the data doesn't have it still when I open data"): the Data room's reel full screen over this page on every open */
-.dt-intro { position: fixed; inset: 0; z-index: 200; background: #000; transition: opacity .45s cubic-bezier(.215,.61,.355,1); touch-action: manipulation; }
+.dt-intro { position: fixed; inset: 0; z-index: 2147483000; background: #000; transition: opacity .45s cubic-bezier(.215,.61,.355,1); touch-action: manipulation; }
+/* owner 12-18 PM ("white bars on the top or bottom"): above everything on the page, black past the screen's edges, and while it is up the
+   page behind is black and the light-mode strip under the clock is off (html.oly-intro-on, theme.js) */
+.dt-intro::before { content: ""; position: absolute; left: 0; right: 0; top: -160px; bottom: -160px; background: #000; }
+html.oly-intro-on, html.oly-intro-on body { background: #000 !important; }
+html.oly-intro-on::after { display: none !important; }
 .dt-intro.is-out { opacity: 0; pointer-events: none; }
 .dt-intro iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: #000; }
 </style>
@@ -51,9 +56,10 @@
     var box = document.createElement('div'), fr = document.createElement('iframe'), done = false, began = false;
     box.className = 'dt-intro'; box.id = 'dtIntro';
     fr.title = 'Data room intro'; fr.src = 'dataroom.html?intro=1';
-    box.appendChild(fr); document.body.appendChild(box);
+    box.appendChild(fr); document.body.appendChild(box); document.documentElement.classList.add('oly-intro-on');
     function end() {
       if (done) return; done = true; removeEventListener('message', on);
+      document.documentElement.classList.remove('oly-intro-on');
       box.classList.add('is-out'); setTimeout(function () { box.remove(); }, 500);
     }
     function on(e) {

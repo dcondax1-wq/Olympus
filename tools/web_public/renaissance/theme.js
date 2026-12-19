@@ -25,6 +25,7 @@
       if (!m || !b) return;
       var c = getComputedStyle(b).backgroundColor;
       if (!c || c === 'transparent' || /rgba\(.*,\s*0\)$/.test(c)) c = d.getAttribute('data-scheme') === 'light' ? '#FFFFFF' : '#000000';
+      if (d.classList.contains('forge-on')) c = '#000000';   // the app-open film (forge.js) is black: so are the phone's bars around it (owner 12-18 PM: no white bars)
       var x = /rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)/.exec(c);   // as #RRGGBB, the way the pages write it (#FAFAFA, #000000)
       if (x) c = '#' + [x[1], x[2], x[3]].map(function (v) { return ('0' + (+v).toString(16)).slice(-2); }).join('').toUpperCase();
       m.setAttribute('content', c);
@@ -47,12 +48,13 @@
     var reduce = false; try { reduce = W.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { /* */ }
     if (!reduce && document.startViewTransition) {
       try { d.classList.add('thm-vt'); var vt = document.startViewTransition(function () { apply(t); });
-        var off = function () { d.classList.remove('thm-vt'); }; vt.finished.then(off, off); return; } catch (e) { d.classList.remove('thm-vt'); }
+        var off = function () { d.classList.remove('thm-vt'); }; vt.finished.then(off, off);
+        if (vt.ready) vt.ready.catch(function () { /* skipped: a newer animation took over, the switch itself still happened */ }); return; } catch (e) { d.classList.remove('thm-vt'); }
     }
     apply(t);
   }
   function toggle() { set(d.getAttribute('data-scheme') === 'light' ? 'dark' : 'light'); }
-  W.OlyTheme = { get: function () { return d.getAttribute('data-scheme') || get(); }, set: set, toggle: toggle };
+  W.OlyTheme = { get: function () { return d.getAttribute('data-scheme') || get(); }, set: set, toggle: toggle, paint: paintMeta };   /* paint: the bar colour again (forge.js, after its film) */
 
   W.addEventListener('storage', function (e) { if (e.key === K) apply(get()); });
   W.addEventListener('pageshow', function () { apply(get()); });   // back/forward cache: catch up with a switch made elsewhere
@@ -81,8 +83,9 @@
     + 'html.thm-vt::view-transition-old(root),html.thm-vt::view-transition-new(root){animation-duration:.22s;animation-timing-function:ease-out}'
     + '@media print{.thm-btn{display:none}}'
     /* Home Screen app: the status bar is "black-translucent" (white clock and battery over the page). On a light page they would vanish,
-       so a strip in the page's ink sits under them (only in the installed app, only in light mode) */
-    + '@media (display-mode:standalone){html[data-scheme="light"]::after{content:"";position:fixed;z-index:2147483000;top:0;left:0;right:0;'
+       so a strip in the page's ink sits under them (only in the installed app, only in light mode). Never over a full-screen intro (Home's
+       film html.forge-on, a dashboard's html.oly-intro-on): it was the white bar across the top of the black film (owner 12-18 PM) */
+    + '@media (display-mode:standalone){html[data-scheme="light"]:not(.forge-on):not(.oly-intro-on)::after{content:"";position:fixed;z-index:2147483000;top:0;left:0;right:0;'
     + 'height:env(safe-area-inset-top,0px);background:var(--thm-sb,#111114);pointer-events:none}}';
 
   function mount() {

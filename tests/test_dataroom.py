@@ -111,7 +111,7 @@ def static_checks():
           and all(k in core for k in ("const INTRO = Q.get('intro') === '1'", "introSay('intro-start')", "introSay('intro-done')",
                                       "if (INTRO && !S.reel) introSay('intro-done')")))
     check("a. the intro fills a phone screen: while the reel plays each portrait scene is lifted to the middle and pushed in, then eases back",
-          all(k in core for k in ("const REEL_FILL", "function fillCam", "fillCam(b, i,", "b._fill = S.reel ? 1",
+          all(k in core for k in ("const REEL_FILL", "function fillCam", "fillCam(b, i,", "b._fill = S.reel || LOOK ? 1",
                                   "cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert()")))
     check("a. 'vs close' = the session right before the price's own (never a 2-day jump)",
           "function refClose" in core and "prevWeekday" in core and "D.priceRef" in read(DR, "s_pulse.js"))
