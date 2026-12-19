@@ -26,13 +26,16 @@ import argparse
 import csv
 import datetime as dt
 import difflib
+import email.utils
 import hashlib
 import html
 import io
 import json
 import os
 import re
+import statistics
 import sys
+import tempfile
 import time
 import urllib.request
 from zoneinfo import ZoneInfo
@@ -619,6 +622,697 @@ def fomc_doc(day: str, paras: list, prev_day: str = "", prev_paras: list | None 
             "src": "federalreserve.gov", "fetched": dt.date.today().isoformat(), "blocks": _keep(blocks)}
 
 
+# ---------------------------------------------------------------- Scout spiders (day-1219-scoutdata): hunter, diver, sentinel, courier
+class Polite:
+    """The fetcher the real run uses: one request at a time, a gap between two requests to the same host, a timeout, and a small
+    disk cache (so a rerun or a wake never asks twice inside the ttl). A failure raises; the caller keeps its old document."""
+
+    def __init__(self, gap: float = 0.35, ttl: int = 6 * 3600, cache_dir: str = "", fresh: bool = False, get=None, sleep=time.sleep):
+        self.gap, self.ttl, self.fresh, self.sleep = gap, ttl, fresh, sleep
+        self.get = get or fetch
+        self.dir = cache_dir or os.path.join(tempfile.gettempdir(), "scout_cache")
+        self.last: dict = {}
+
+    def __call__(self, url: str, timeout: int = 30) -> bytes:
+        key = os.path.join(self.dir, hashlib.sha1(url.encode("utf-8")).hexdigest() + ".bin")
+        try:
+            if not self.fresh and time.time() - os.path.getmtime(key) < self.ttl:
+                with open(key, "rb") as fh:
+                    return fh.read()
+        except OSError:
+            pass
+        host = re.sub(r"^https?://([^/]+).*$", r"\1", url)
+        wait = self.gap - (time.monotonic() - self.last.get(host, -1e9))
+        if wait > 0:
+            self.sleep(wait)
+        try:
+            data = self.get(url, min(int(timeout), 30))
+        finally:
+            self.last[host] = time.monotonic()
+        try:
+            os.makedirs(self.dir, exist_ok=True)
+            with open(key, "wb") as fh:
+                fh.write(data)
+        except OSError:
+            pass
+        return data
+
+
+def _month(ym: str) -> str:
+    y, m = ym.split("-")
+    return f"{dt.date(int(y), int(m), 1):%b %Y}"
+
+
+# ---- hunter: BLS jobs + CPI (free public API v1, no key)
+BLS_SERIES = {"cpi": "CUUR0000SA0", "core": "CUUR0000SA0L1E", "pay": "CES0000000001", "unemp": "LNS14000000"}
+BLS_URL = "https://api.bls.gov/publicAPI/v1/timeseries/data/{sid}"
+
+
+def bls_rows(js: dict) -> dict:
+    """One BLS series answer -> {(year, month): value} of the monthly points."""
+    if js.get("status") != "REQUEST_SUCCEEDED":
+        raise ValueError("BLS: " + str((js.get("message") or [js.get("status")])[0])[:100])
+    rows = {}
+    for x in js["Results"]["series"][0]["data"]:
+        p = str(x.get("period", ""))
+        if not re.fullmatch(r"M(0[1-9]|1[0-2])", p):
+            continue
+        try:
+            rows[(int(x["year"]), int(p[1:]))] = float(x["value"])
+        except (KeyError, TypeError, ValueError):
+            continue
+    if not rows:
+        raise ValueError("BLS: no monthly values")
+    return rows
+
+
+def _prev_ym(ym: tuple) -> tuple:
+    return (ym[0], ym[1] - 1) if ym[1] > 1 else (ym[0] - 1, 12)
+
+
+def _yoy(rows: dict, ym: tuple):
+    a, b = rows.get(ym), rows.get((ym[0] - 1, ym[1]))
+    return round((a / b - 1) * 100, 1) if a and b else None
+
+
+def hunter_facts(rows: dict, today: str, old: dict | None = None) -> dict:
+    """rows = {"cpi": {...}, "core": ..., "pay": ..., "unemp": ...} (bls_rows each) -> the latest figures and the month before."""
+    out = {}
+    for k in ("cpi", "core"):
+        r = rows[k]
+        ym = max(r)
+        a, b = _yoy(r, ym), _yoy(r, _prev_ym(ym))
+        if a is None or b is None:
+            raise ValueError(f"BLS: not enough {k} history")
+        out[k] = {"ym": f"{ym[0]}-{ym[1]:02d}", "yoy": a, "prior": b}
+    r = rows["pay"]
+    ym = max(r)
+    p1, p2 = _prev_ym(ym), _prev_ym(_prev_ym(ym))
+    if p1 not in r or p2 not in r:
+        raise ValueError("BLS: not enough payroll history")
+    out["pay"] = {"ym": f"{ym[0]}-{ym[1]:02d}", "chg": int(round(r[ym] - r[p1])), "prior": int(round(r[p1] - r[p2]))}
+    r = rows["unemp"]
+    ym = max(r)
+    if _prev_ym(ym) not in r:
+        raise ValueError("BLS: not enough unemployment history")
+    out["unemp"] = {"ym": f"{ym[0]}-{ym[1]:02d}", "v": round(r[ym], 1), "prior": round(r[_prev_ym(ym)], 1)}
+    for k, v in out.items():                    # when each figure was first seen here (the catches age from it)
+        o = (old or {}).get(k) or {}
+        v["seen"] = o.get("seen") if o.get("ym") == v["ym"] and o.get("seen") else today
+    return out
+
+
+def hunter_doc(f: dict, today: str) -> dict:
+    cpi, core, pay, un = f["cpi"], f["core"], f["pay"], f["unemp"]
+    rows = [["Consumer prices (CPI), % y/y", _month(cpi["ym"]), f"{cpi['yoy']:.1f}%", f"{cpi['prior']:.1f}%"],
+            ["Core CPI, % y/y", _month(core["ym"]), f"{core['yoy']:.1f}%", f"{core['prior']:.1f}%"],
+            ["Payrolls change, thousands", _month(pay["ym"]), f"{pay['chg']:+,}", f"{pay['prior']:+,}"],
+            ["Unemployment rate", _month(un["ym"]), f"{un['v']:.1f}%", f"{un['prior']:.1f}%"]]
+    blocks = [{"t": "h", "x": "Jobs and consumer prices, latest releases"},
+              {"t": "u", "x": "(Bureau of Labor Statistics public data; CPI is the year-on-year change of the all-items index)"},
+              {"t": "tab", "c": ["Measure", "Month", "Latest", "Month before"], "r": rows},
+              {"t": "p", "x": f"The latest consumer price report shows prices up {cpi['yoy']:.1f}% on the year ({core['yoy']:.1f}% without food and "
+                              f"energy). The jobs report shows payrolls {'up' if pay['chg'] >= 0 else 'down'} {abs(pay['chg']):,} thousand and "
+                              f"unemployment at {un['v']:.1f}%."}]
+    blocks += [
+        obs("bls-cpi-yoy", f"Consumer prices (CPI) rose {cpi['yoy']:.1f}% over the year to {_month(cpi['ym'])}, against {cpi['prior']:.1f}% "
+                           f"a month earlier.", f"CPI {cpi['yoy']:.1f}% y/y", f"{cpi['yoy']:.1f}%", f"{cpi['yoy']:.1f}"),
+        obs("bls-core-yoy", f"Core CPI (food and energy left out) ran {core['yoy']:.1f}% y/y in {_month(core['ym'])}, against "
+                            f"{core['prior']:.1f}% a month earlier.", f"core {core['yoy']:.1f}% y/y", f"{core['yoy']:.1f}%", f"{core['yoy']:.1f}"),
+        obs("bls-payrolls", f"Payrolls {'rose' if pay['chg'] >= 0 else 'fell'} by {abs(pay['chg']):,} thousand jobs in {_month(pay['ym'])}, "
+                            f"against {pay['prior']:+,} thousand the month before.", f"payrolls {pay['chg']:+,}k", f"{pay['chg']:+,}", str(pay["chg"])),
+        obs("bls-unemp", f"The unemployment rate was {un['v']:.1f}% in {_month(un['ym'])}, against {un['prior']:.1f}% the month before.",
+            f"unemployment {un['v']:.1f}%", f"{un['v']:.1f}%", f"{un['v']:.1f}")]
+    return {"id": "bls", "kind": "money", "short": "BLS", "spider": "hunter", "title": "U.S. BUREAU OF LABOR STATISTICS",
+            "sub": f"Employment Situation and Consumer Price Index \u00b7 data to {_month(max(cpi['ym'], pay['ym']))} \u00b7 public data API",
+            "date": today, "src": "api.bls.gov", "fetched": today, "blocks": _keep(blocks)}
+
+
+def run_hunter(fetcher, today: str, old_facts: dict | None) -> tuple:
+    rows = {k: bls_rows(json.loads(fetcher(BLS_URL.format(sid=sid)).decode("utf-8"))) for k, sid in BLS_SERIES.items()}
+    f = hunter_facts(rows, today, old_facts)
+    return hunter_doc(f, today), f
+
+
+# ---- diver: earnings releases (SEC EDGAR 8-K item 2.02, EX-99.1 when it can be read)
+def earnings_filing(sub: dict) -> dict | None:
+    """The newest 8-K whose items include 2.02 (results of operations) in a data.sec.gov submissions answer."""
+    r = (sub.get("filings") or {}).get("recent") or {}
+    best = None
+    for i, form in enumerate(r.get("form") or []):
+        try:
+            items = [x.strip() for x in str(r["items"][i]).split(",")]
+            if form == "8-K" and "2.02" in items and (best is None or r["filingDate"][i] > best["filed"]):
+                best = {"filed": r["filingDate"][i], "accn": r["accessionNumber"][i], "doc": (r.get("primaryDocument") or [""] * (i + 1))[i]}
+        except (KeyError, IndexError, TypeError):
+            continue
+    return best
+
+
+def html_text(raw: str) -> str:
+    raw = re.sub(r"(?is)<(script|style).*?</\1>", " ", raw)
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", raw))).strip()
+
+
+_GROW = re.compile(r"\b(up|down|increased?|decreased?|declined?|grew|growth of|rose|fell|decline of)\b[^.%]{0,45}?(\d+(?:\.\d+)?)\s?%", re.I)
+_MONEY = re.compile(r"\$\s?([\d,]+(?:\.\d+)?)\s*(billion|million)", re.I)
+
+
+def parse_release(text: str) -> dict:
+    """Headline revenue (in bn) and its growth on the year from an earnings release; {} when no revenue sentence is found."""
+    for s in re.split(r"(?<=[a-z0-9\)])\.\s+(?=[A-Z])", text[:400000]):
+        if not re.search(r"\brevenues?\b", s, re.I) or len(s) > 600:
+            continue
+        m = _MONEY.search(s)
+        if not m:
+            continue
+        v = float(m.group(1).replace(",", "")) * (1 if m.group(2).lower() == "billion" else 0.001)
+        g, first = None, None
+        for gm in _GROW.finditer(s):
+            pct = float(gm.group(2)) * (-1 if gm.group(1).lower() in ("down", "decreased", "decrease", "declined", "decline", "fell", "decline of") else 1)
+            if first is None:
+                first = pct
+            if re.search(r"year", s[gm.end():gm.end() + 45], re.I):
+                g = pct
+                break
+        return {"rev_bn": round(v, 3), "growth": g if g is not None else first}
+    return {}
+
+
+def release_text(fetcher, cik: int, accn: str) -> str:
+    base = f"https://www.sec.gov/Archives/edgar/data/{cik}/{accn.replace('-', '')}/"
+    idx = json.loads(fetcher(base + "index.json").decode("utf-8"))
+    names = [x.get("name", "") for x in (idx.get("directory") or {}).get("item", [])]
+    pick = [n for n in names if re.search(r"ex-?99[-_.]?1", n, re.I) and n.lower().endswith((".htm", ".html"))]
+    if not pick:
+        raise ValueError("no EX-99.1 in the filing")
+    return html_text(fetcher(base + pick[0]).decode("utf-8", "replace"))
+
+
+def earnings_doc(rows: dict, today: str) -> dict:
+    """rows = {tick: {"filed", "accn", "rev_bn", "growth"}} -> one document, newest release first."""
+    order = sorted(rows.items(), key=lambda kv: kv[1]["filed"], reverse=True)
+    tab, blocks = [], [{"t": "h", "x": "Earnings releases of the NQ heavyweights (8-K, item 2.02)"},
+                       {"t": "u", "x": "(Revenue and growth are read from the release's own headline sentence when it can be parsed; bn = billions of US dollars)"}]
+    obss = []
+    for tick, r in order:
+        nm = NAMES.get(tick, tick)
+        rev = f"{r['rev_bn']:,.1f} bn" if r.get("rev_bn") is not None else "\u2014"
+        gr = ("flat" if abs(r["growth"]) < 0.5 else f"{r['growth']:+.0f}%") if r.get("growth") is not None else "\u2014"
+        tab.append([nm, short_date(r["filed"]), rev, gr])
+        if r.get("rev_bn") is not None and r.get("growth") is not None:
+            way = "flat" if gr == "flat" else ("up " if r["growth"] > 0 else "down ") + str(int(round(abs(r["growth"])))) + "%"
+            obss.append(obs(f"earn-{tick.lower()}", f"{nm} reported revenue of {rev}, {way} on the year ({short_date(r['filed'])}).",
+                            f"{nm} rev {gr}", rev, f"{r['filed']}:{r['growth']:.0f}"))
+        else:
+            obss.append(obs(f"earn-{tick.lower()}", f"{nm} filed its earnings release on {short_date(r['filed'])}.", f"{nm} filed", short_date(r["filed"]),
+                            r["filed"]))
+    blocks += [{"t": "tab", "c": ["Company", "Filed", "Revenue", "Growth y/y"], "r": tab}] + obss
+    top = order[0] if order else None
+    if top:
+        blocks.insert(2, {"t": "p", "x": f"The newest release is {NAMES.get(top[0], top[0])}'s, filed {long_date(top[1]['filed'])}."})
+    return {"id": "earnings-8k", "kind": "business", "short": "EARNINGS", "spider": "diver", "title": "SECURITIES AND EXCHANGE COMMISSION \u00b7 FORM 8-K",
+            "sub": "Current reports with Item 2.02, Results of Operations and Financial Condition \u00b7 EDGAR", "date": order[0][1]["filed"] if order else today,
+            "src": "sec.gov EDGAR", "fetched": today, "blocks": _keep(blocks)}
+
+
+def run_diver(fetcher, today: str, old_rows: dict | None, pause=time.sleep) -> tuple:
+    rows = {k: dict(v) for k, v in (old_rows or {}).items()}
+    ok = 0
+    for tick, cik in COS:
+        try:
+            sub = json.loads(fetcher(f"https://data.sec.gov/submissions/CIK{cik:010d}.json").decode("utf-8"))
+            fl = earnings_filing(sub)
+            if not fl:
+                raise ValueError("no 8-K with item 2.02")
+            old = rows.get(tick) or {}
+            row = {"filed": fl["filed"], "accn": fl["accn"], "rev_bn": None, "growth": None}
+            if old.get("accn") == fl["accn"]:
+                row.update(rev_bn=old.get("rev_bn"), growth=old.get("growth"))
+            if row["rev_bn"] is None:
+                try:
+                    row.update({k: v for k, v in parse_release(release_text(fetcher, cik, fl["accn"])).items()})
+                except Exception:  # noqa: BLE001 - the release unreadable: the filing facts alone
+                    pass
+            rows[tick] = row
+            ok += 1
+        except Exception:  # noqa: BLE001 - this company keeps its old row
+            pass
+        pause(0.1)
+    if not ok:
+        raise ValueError("no company answered")
+    return earnings_doc(rows, today), rows
+
+
+# ---- sentinel: Fed speeches + FOMC minutes (federalreserve.gov RSS)
+def speech_items(feed: str, n: int = 3) -> list:
+    out = []
+    for it in re.findall(r"<item>(.*?)</item>", feed, re.S):
+        def g(tag):
+            m = re.search(rf"<{tag}>(.*?)</{tag}>", it, re.S)
+            return html.unescape(re.sub(r"<!\[CDATA\[|\]\]>", "", m.group(1))).strip() if m else ""
+        title, link, pub = g("title"), g("link"), g("pubDate")
+        try:
+            day = email.utils.parsedate_to_datetime(pub).astimezone(ET).date().isoformat()
+        except (TypeError, ValueError):
+            continue
+        who, _, what = title.partition(",")
+        desc = re.sub(r"^(Speech|Testimony|Remarks)\s+", "", re.sub(r"\s+", " ", g("description")))
+        out.append({"who": who.strip() if what else "", "title": (what or title).strip(), "venue": desc, "date": day, "url": link})
+    return sorted(out, key=lambda x: x["date"], reverse=True)[:n]
+
+
+def minutes_items(feed: str) -> list:
+    out = []
+    for it in re.findall(r"<item>(.*?)</item>", feed, re.S):
+        t = re.search(r"<title>(.*?)</title>", it, re.S)
+        ln = re.search(r"<link>(.*?)</link>", it, re.S)
+        pub = re.search(r"<pubDate>(.*?)</pubDate>", it, re.S)
+        if not t or not ln or not pub:
+            continue
+        title = html.unescape(re.sub(r"<!\[CDATA\[|\]\]>", "", t.group(1))).strip()
+        if not title.startswith("Minutes of the Federal Open Market Committee"):
+            continue
+        url = re.sub(r"<!\[CDATA\[|\]\]>", "", ln.group(1)).strip()
+        try:
+            day = email.utils.parsedate_to_datetime(re.sub(r"<!\[CDATA\[|\]\]>", "", pub.group(1)).strip()).astimezone(ET).date().isoformat()
+        except (TypeError, ValueError):
+            continue
+        out.append({"date": day, "url": url, "title": title, "meeting": title.split(",", 1)[-1].strip()})
+    return sorted(out, key=lambda x: x["date"], reverse=True)
+
+
+_PHRASE_LEAD = re.compile(r"^(Participants|Many participants|Most participants|Some participants|Several participants|A few participants|"
+                          r"Almost all participants|All participants|A majority of participants|Members)\b")
+_PHRASE_TOPIC = re.compile(r"inflation|labor market|unemployment|tariff|policy rate|federal funds rate|balance sheet|growth", re.I)
+
+
+def minutes_phrases(paras: list, n: int = 3) -> list:
+    """A few sentences of the minutes that say what participants thought (short ones, never cut)."""
+    out = []
+    for s in _sentences(paras):
+        if _PHRASE_LEAD.match(s) and _PHRASE_TOPIC.search(s) and 40 <= len(s) <= 210 and not BANNED.search(s) and s not in out:
+            out.append(s)
+        if len(out) >= n:
+            break
+    return out
+
+
+def sentinel_doc(speeches: list, minutes: dict | None, phrases: list, today: str) -> dict:
+    blocks = [{"t": "h", "x": "Federal Reserve speakers and the latest FOMC minutes"},
+              {"t": "u", "x": "(federalreserve.gov RSS feeds: speeches, and press releases on monetary policy)"}]
+    if speeches:
+        blocks.append({"t": "tab", "c": ["Date", "Speaker", "Title"], "r": [[short_date(s["date"]), s["who"] or "\u2014", s["title"]] for s in speeches]})
+    for s in speeches:
+        who = s["who"] or "A Fed official"
+        blocks.append(obs(f"fed-speech-{s['date']}-{re.sub(r'[^a-z]', '', who.lower())[:14]}",
+                          f"{who} spoke on {short_date(s['date'])}: {s['title']}.", f"{who} speech", short_date(s["date"]), s["url"] or s["title"]))
+    if minutes:
+        blocks.append({"t": "h", "x": f"Minutes of the FOMC meeting, {minutes['meeting']}"})
+        blocks.append({"t": "p", "x": f"The minutes were released on {long_date(minutes['date'])}."})
+        for i, ph in enumerate(phrases):
+            blocks.append({"t": "p", "x": ph})
+        blocks.append(obs("fed-minutes", f"FOMC minutes of the {minutes['meeting']} meeting came out {short_date(minutes['date'])}.", "FOMC minutes",
+                          short_date(minutes["date"]), minutes["date"]))
+        for i, ph in enumerate(phrases[:2]):
+            blocks.append(obs(f"fed-minutes-p{i + 1}", f"In the minutes: \u201c{ph}\u201d", "minutes wording", ph.split()[0], ph[:60]))
+    return {"id": "fed-speak", "kind": "money", "short": "FED SPEAK", "spider": "sentinel", "title": "BOARD OF GOVERNORS OF THE FEDERAL RESERVE SYSTEM",
+            "sub": "Speeches and FOMC minutes \u00b7 federalreserve.gov", "date": speeches[0]["date"] if speeches else today,
+            "src": "federalreserve.gov", "fetched": today, "blocks": _keep(blocks)}
+
+
+def run_sentinel(fetcher, today: str, pr_feed: str | None = None) -> dict:
+    sp = speech_items(fetcher("https://www.federalreserve.gov/feeds/speeches.xml").decode("utf-8", "replace"))
+    if not sp:
+        raise ValueError("no speeches in the feed")
+    feed = pr_feed if pr_feed is not None else fetcher("https://www.federalreserve.gov/feeds/press_monetary.xml").decode("utf-8", "replace")
+    mins = (minutes_items(feed) or [None])[0]
+    phrases = []
+    if mins:
+        try:
+            phrases = minutes_phrases(fomc_paras(fetcher(mins["url"]).decode("utf-8", "replace")))
+        except Exception:  # noqa: BLE001 - the minutes text unreadable: the date alone
+            phrases = []
+    return sentinel_doc(sp, mins, phrases, today)
+
+
+# ---- courier: Treasury auctions (fiscaldata.treasury.gov, free API)
+AUCTIONS = [("2-Year", "Note"), ("10-Year", "Note"), ("30-Year", "Bond")]
+FD = "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/od/"
+
+
+def auction_url(term: str, typ: str, n: int = 4) -> str:
+    return (FD + f"auctions_query?filter=security_term:eq:{term},security_type:eq:{typ},inflation_index_security:eq:No"
+            f"&sort=-auction_date&page%5Bsize%5D={n}&fields=auction_date,security_term,high_yield,bid_to_cover_ratio,offering_amt")
+
+
+def parse_auctions(js: dict) -> list:
+    """Finished auctions only (a yield and a bid-to-cover), newest first."""
+    out = []
+    for r in js.get("data") or []:
+        try:
+            out.append({"d": r["auction_date"], "hy": float(r["high_yield"]), "btc": float(r["bid_to_cover_ratio"])})
+        except (KeyError, TypeError, ValueError):
+            continue
+    return sorted(out, key=lambda x: x["d"], reverse=True)
+
+
+def courier_doc(auc: dict, today: str) -> dict:
+    tab, obss = [], []
+    for term, rows in auc.items():
+        if not rows:
+            continue
+        a = rows[0]
+        p = rows[1] if len(rows) > 1 else None
+        chg = round((a["hy"] - p["hy"]) * 100) if p else None
+        tab.append([term.replace("-Year", "-year"), short_date(a["d"]), f"{a['hy']:.3f}%", f"{a['btc']:.2f}",
+                    (f"{chg:+d} bp" if chg is not None else "\u2014")])
+        tm = term.replace("-Year", "-year")
+        obss.append(obs(f"auction-{term.split('-')[0]}y", f"The {tm} auction on {short_date(a['d'])} cleared at {a['hy']:.3f}% with a bid-to-cover of {a['btc']:.2f}"
+                        + (f", {abs(chg)} basis points {'above' if chg > 0 else 'below' if chg < 0 else 'level with'} the one before." if chg else
+                           (", level with the one before." if chg == 0 else ".")), f"{tm} {a['hy']:.2f}%", f"{a['hy']:.3f}%", f"{a['d']}:{a['hy']:.3f}"))
+    if not tab:
+        raise ValueError("no finished auctions")
+    blocks = [{"t": "h", "x": "Treasury auctions, latest 2-, 10- and 30-year"},
+              {"t": "u", "x": "(TreasuryDirect results via fiscaldata.treasury.gov; high yield in percent, change against the auction before)"},
+              {"t": "tab", "c": ["Security", "Auction", "High yield", "Bid-to-cover", "Change"], "r": tab}] + obss
+    newest = max((r[0]["d"] for r in auc.values() if r), default=today)
+    return {"id": "auctions", "kind": "money", "short": "AUCTIONS", "spider": "courier", "title": "BUREAU OF THE FISCAL SERVICE \u00b7 U.S. TREASURY",
+            "sub": "Securities auction results \u00b7 notes and bonds", "date": newest, "src": "fiscaldata.treasury.gov", "fetched": today,
+            "blocks": _keep(blocks)}
+
+
+def run_courier(fetcher, today: str) -> tuple:
+    auc = {}
+    for term, typ in AUCTIONS:
+        auc[term] = parse_auctions(json.loads(fetcher(auction_url(term, typ)).decode("utf-8")))
+    return courier_doc(auc, today), {k: v[:3] for k, v in auc.items()}
+
+
+def upcoming_auctions(js: dict, start: dt.date, end: dt.date) -> list:
+    """Notes and bonds (2 to 30 year) with an auction date in [start, end] -> [(date, term, type)]."""
+    out = set()
+    for r in js.get("data") or []:
+        try:
+            d = _d(r["auction_date"])
+            term, typ = r["security_term"], r["security_type"]
+        except (KeyError, TypeError, ValueError):
+            continue
+        if start <= d <= end and typ in ("Note", "Bond") and term in ("2-Year", "5-Year", "7-Year", "10-Year", "20-Year", "30-Year"):
+            out.add((d.isoformat(), term, typ))
+    return sorted(out)
+
+
+# ---------------------------------------------------------------- schedule: what lands in the next 14 days (ET)
+def read_events(path: str = "") -> list:
+    path = path or os.path.join(DATA, "news", "events.csv")
+    try:
+        with open(path, newline="", encoding="utf-8") as fh:
+            return [r for r in csv.DictReader(fh) if r.get("date") and r.get("time_et")]
+    except OSError:
+        return []
+
+
+def event_kind(name: str, impact: str = "high"):
+    """-> (label, spider, kind) of a calendar line, or None when it is not one Scout follows."""
+    n = name.lower()
+    if "fomc minutes" in n:
+        return ("FOMC minutes", "sentinel", "FOMC-min")
+    if "fomc press" in n:
+        return ("Fed chair press conference", "sentinel", "FOMC")
+    if "fomc" in n:
+        return ("FOMC rate decision", "sentinel", "FOMC")
+    if re.search(r"\bcpi\b", n):
+        return ("CPI inflation report", "hunter", "CPI")
+    if "non-farm" in n or "nonfarm" in n:
+        return ("Jobs report (payrolls)", "hunter", "NFP")
+    if re.search(r"\bppi\b", n):
+        return ("PPI producer prices", "hunter", "PPI")
+    if impact == "high":
+        return (name.strip(), "hunter", None)
+    return None
+
+
+def _et(day: str, hhmm: str) -> dt.datetime:
+    h, m = (hhmm.split(":") + ["0"])[:2]
+    return dt.datetime(int(day[:4]), int(day[5:7]), int(day[8:10]), int(h), int(m), tzinfo=ET)
+
+
+def schedule_items(start: dt.datetime, end: dt.datetime, events: list, news: list | None = None, earnings: list | None = None,
+                   auctions: list | None = None) -> list:
+    """Release times in [start, end]: [{t: ISO (ET), what, spider}] sorted. events = events.csv rows, news = news_week events,
+    earnings = [(tick, 'YYYY-MM-DD')] expected, auctions = [(date, term, type)]."""
+    out, seen = [], set()
+
+    def add(t, what, spider, kind=None):
+        if start <= t <= end and (t, what) not in seen:
+            seen.add((t, what))
+            out.append({"t": t.isoformat(timespec="seconds"), "what": what, "spider": spider, **({"kind": kind} if kind else {})})
+    for r in events:
+        k = event_kind(r.get("event", ""), (r.get("impact") or "").lower())
+        if k:
+            try:
+                add(_et(r["date"], r["time_et"]), k[0], k[1], k[2])
+            except (ValueError, KeyError):
+                pass
+    for r in news or []:
+        k = event_kind(r.get("title", ""), (r.get("impact") or "").lower())
+        if k and (r.get("impact") or "").lower() in ("high", "medium"):
+            try:
+                t = _et(r["date"], r.get("time") or "08:30")
+                if not any(abs((dt.datetime.fromisoformat(x["t"]) - t).total_seconds()) < 60 and x["spider"] == k[1] for x in out):
+                    add(t, k[0], k[1], k[2])
+            except (ValueError, KeyError):
+                pass
+    for tick, day in earnings or []:
+        try:
+            add(_et(day, "16:20"), f"{tick} earnings (expected)", "diver")
+        except ValueError:
+            pass
+    for day, term, typ in auctions or []:
+        try:
+            add(_et(day, "13:00"), f"{term.replace('-Year', '-year')} {typ.lower()} auction", "courier")
+        except ValueError:
+            pass
+    return sorted(out, key=lambda x: (x["t"], x["what"]))
+
+
+def read_news_events(path: str = "") -> list:
+    path = path or os.path.join(ROOT, "tools", "web_public", "nq", "news_week.json")
+    try:
+        with open(path, encoding="utf-8") as fh:
+            return list(json.load(fh).get("events") or [])
+    except (OSError, ValueError, AttributeError):
+        return []
+
+
+def read_expected_earnings(path: str = "") -> list:
+    path = path or os.path.join(os.path.dirname(OUT), "earnings.json")
+    try:
+        with open(path, encoding="utf-8") as fh:
+            return [(c["tick"], c["next"]) for c in json.load(fh).get("cos", []) if c.get("tick") and c.get("next")]
+    except (OSError, ValueError, KeyError, AttributeError):
+        return []
+
+
+def build_schedule(now: dt.datetime, days: int = 14, events: list | None = None, news: list | None = None, earnings: list | None = None,
+                   auctions: list | None = None) -> list:
+    events = read_events() if events is None else events
+    news = read_news_events() if news is None else news
+    earnings = read_expected_earnings() if earnings is None else earnings
+    return schedule_items(now, now + dt.timedelta(days=days), events, news, earnings, auctions)
+
+
+# ---------------------------------------------------------------- catches: the big ones, by rule, never a guess
+CATCH_DAYS = 10
+
+
+def make_catches(docs: dict, facts: dict, today: dt.date) -> list:
+    out = {}
+
+    def add(doc, key, text, t, why):
+        text = re.sub(r"\s+", " ", text).strip()
+        try:
+            if (today - _d(t)).days > CATCH_DAYS or BANNED.search(text) or BANNED.search(why):
+                return
+        except ValueError:
+            return
+        out.setdefault(key, {"doc": doc, "k": key, "text": text, "t": t, "why": why})
+    f = docs.get("fomc")
+    if f:
+        ids = [b.get("id", "") for b in f["blocks"] if b.get("t") == "o"]
+        n_new, n_gone = sum("-new" in i for i in ids), sum("-gone" in i for i in ids)
+        if n_new or n_gone:
+            parts = ([f"{n_new} new line{'s' if n_new != 1 else ''}"] if n_new else []) + ([f"{n_gone} dropped"] if n_gone else [])
+            add("fomc", f"fomc-{f['date']}", f"Fed statement wording changed: {', '.join(parts)} ({short_date(f['date'])}).", f["date"],
+                "The Fed signals a turn in the words before it does in the rate.")
+    h = facts.get("hunter") or {}
+    for k, nm in (("cpi", "CPI"),):
+        v = h.get(k)
+        if v and abs(round(v["yoy"] - v["prior"], 1)) >= 0.2 - 1e-9:
+            d = round(v["yoy"] - v["prior"], 1)
+            add("bls", f"cpi-{v['ym']}", f"{nm} inflation {v['yoy']:.1f}% y/y, {'up' if d > 0 else 'down'} {abs(d):.1f} pt from {v['prior']:.1f}%.",
+                v.get("seen") or today.isoformat(), "A 0.2 point swing in inflation is big enough to reprice rate cuts.")
+    p = h.get("pay")
+    if p and abs(p["chg"] - p["prior"]) >= 100:
+        dd = p["chg"] - p["prior"]
+        add("bls", f"pay-{p['ym']}", f"Payrolls {p['chg']:+,}k in {_month(p['ym'])}, {abs(dd):,}k {'above' if dd > 0 else 'below'} the month before ({p['prior']:+,}k).",
+            p.get("seen") or today.isoformat(), "A 100 thousand swing in jobs changes what traders expect from the Fed.")
+    for tick, r in sorted((facts.get("earn") or {}).items()):
+        if r.get("growth") is not None and r["growth"] >= 30:
+            add("earnings-8k", f"rev-{tick}", f"{NAMES.get(tick, tick)} revenue grew {r['growth']:.0f}% on the year ({short_date(r['filed'])}).", r["filed"],
+                "Fast growth at an NQ heavyweight can move the whole index.")
+    for did, d in docs.items():
+        if not did.startswith("sec-"):
+            continue
+        tick = did[4:].upper()
+        for b in d["blocks"]:
+            m = re.match(r"\+(\d+)% y/y$", b.get("l", "")) if b.get("t") == "o" and b.get("id", "").endswith("-rev") else None
+            if m and int(m.group(1)) >= 30:
+                add(did, f"rev-{tick}", f"{NAMES.get(tick, tick)} revenue grew {m.group(1)}% on the year in its latest filing.",
+                    d.get("filed") or d.get("date") or today.isoformat(), "Fast growth at an NQ heavyweight can move the whole index.")
+    # an auction tail needs the when-issued yield, which the free Treasury data does not carry: no tail is claimed
+    return sorted(out.values(), key=lambda c: (c["t"], c["k"]), reverse=True)
+
+
+def ping_catches(texts: list, env=None, poster=None) -> int:
+    """Phone ping for new big catches: only to the private topic in LE_NTFY_TOPIC (a name or a URL), never the public one; the topic is
+    never printed or returned. -> pings sent."""
+    env = os.environ if env is None else env
+    v = str(env.get("LE_NTFY_TOPIC") or "").strip().rstrip("/")
+    if not v or not texts:
+        return 0
+    url = v if v.startswith("http") else "https://ntfy.sh/" + v
+    sent = 0
+    for t in texts[:3]:
+        try:
+            if poster:
+                poster(url, t)
+            else:
+                req = urllib.request.Request(url, data=t.encode("utf-8"), method="POST",
+                                             headers={"User-Agent": UA, "Title": "Scout caught one", "Priority": "default"})
+                urllib.request.urlopen(req, timeout=15).read()
+            sent += 1
+        except Exception:  # noqa: BLE001
+            pass
+    return sent
+
+
+# ---------------------------------------------------------------- bell: the 8:00 AM ET "Before the bell" card
+BELL_MIN_DAYS = 8
+BELL_PRIORITY = ["FOMC", "CPI", "NFP", "PPI", "FOMC-min"]
+
+
+def read_bars15(path: str = "", since: int = 0) -> list:
+    """NQ 15-minute futures bars (data/NQ_15m.csv, never CFD) -> [(open_epoch, o, h, l, c)] from `since` on."""
+    path = path or os.path.join(DATA, "NQ_15m.csv")
+    out = []
+    try:
+        with open(path, newline="", encoding="utf-8") as fh:
+            for r in csv.DictReader(fh):
+                try:
+                    t = int(float(r["time"]))
+                    if t >= since:
+                        out.append((t, float(r["open"]), float(r["high"]), float(r["low"]), float(r["close"])))
+                except (KeyError, TypeError, ValueError):
+                    continue
+    except OSError:
+        pass
+    return out
+
+
+def overnight_move(bars: list, day: dt.date) -> dict:
+    """NQ from the previous session's 16:00 ET close to 08:00 ET of `day` (the latest day that has its 07:45 bar, up to `day`)."""
+    idx = {t: (o, h, l, c) for t, o, h, l, c in bars}
+
+    def at(d: dt.date, hh: int, mm: int):
+        return idx.get(int(dt.datetime(d.year, d.month, d.day, hh, mm, tzinfo=ET).timestamp()))
+    d = day
+    for _ in range(6):
+        if d.weekday() < 5 and at(d, 7, 45):
+            break
+        d -= dt.timedelta(days=1)
+    else:
+        return {}
+    ref = d - dt.timedelta(days=1)
+    for _ in range(6):
+        if ref.weekday() < 5 and at(ref, 15, 45):
+            break
+        ref -= dt.timedelta(days=1)
+    else:
+        return {}
+    a, b = at(ref, 15, 45)[3], at(d, 7, 45)[3]
+    t0 = int(dt.datetime(ref.year, ref.month, ref.day, 15, 45, tzinfo=ET).timestamp())
+    t1 = int(dt.datetime(d.year, d.month, d.day, 7, 45, tzinfo=ET).timestamp())
+    win = [x for x in bars if t0 < x[0] <= t1]
+    return {"date": d.isoformat(), "from_close": ref.isoformat(), "from": a, "to": b, "pts": round(b - a, 2), "pct": round((b / a - 1) * 100, 2),
+            "hi": max(x[2] for x in win), "lo": min(x[3] for x in win), "fresh": d == day}
+
+
+def like_days(kind: str, events: list, daily: list, day: dt.date) -> dict:
+    """On past days with this release, NQ's daily range against its own prior-20-day average: median ratio and n."""
+    pos = {b["d"]: i for i, b in enumerate(daily)}
+    ratios, dates = [], []
+    for r in events:
+        k = event_kind(r.get("event", ""), (r.get("impact") or "").lower())
+        if not k or k[2] != kind or r["date"] >= day.isoformat() or r["date"] not in pos or r["date"] in dates:
+            continue
+        i = pos[r["date"]]
+        if i < 20:
+            continue
+        norm = statistics.fmean(b["h"] - b["l"] for b in daily[i - 20:i])
+        if norm > 0:
+            ratios.append((daily[i]["h"] - daily[i]["l"]) / norm)
+            dates.append(r["date"])
+    ok = len(ratios) >= BELL_MIN_DAYS
+    return {"kind": kind, "n": len(ratios), "x": round(statistics.median(ratios), 2) if ok else None, "enough": ok,
+            "since": min(dates, default="")}
+
+
+KIND_NAME = {"FOMC": "FOMC decision", "CPI": "CPI", "NFP": "jobs report", "PPI": "PPI", "FOMC-min": "FOMC minutes"}
+
+
+def bell_day_for(now: dt.datetime) -> dt.date:
+    d = now.date()
+    if now.hour >= 17 or d.weekday() >= 5:
+        d += dt.timedelta(days=1)
+    while d.weekday() >= 5:
+        d += dt.timedelta(days=1)
+    return d
+
+
+def bell_doc(now: dt.datetime, bars15: list | None = None, daily: list | None = None, events: list | None = None, news: list | None = None,
+             earnings: list | None = None, auctions: list | None = None) -> dict:
+    day = bell_day_for(now)
+    events = read_events() if events is None else events
+    since = int(dt.datetime(day.year, day.month, day.day, tzinfo=ET).timestamp()) - 14 * 86400
+    bars15 = read_bars15(since=since) if bars15 is None else bars15
+    daily = read_nq() if daily is None else daily
+    start = dt.datetime(day.year, day.month, day.day, 0, 0, tzinfo=ET)
+    items = schedule_items(start, start + dt.timedelta(hours=23, minutes=59), events, read_news_events() if news is None else news,
+                           read_expected_earnings() if earnings is None else earnings, auctions)
+    ov = overnight_move(bars15, day)
+    lines = []
+    if ov:
+        d0 = _d(ov["date"])
+        when = "to 08:00 ET" if ov["fresh"] else f"into {ov['date'][5:]} 08:00 ET (the latest bars on file; today's are not in yet)"
+        lines.append(f"NQ overnight: {ov['pts']:+,.0f} points ({ov['pct']:+.2f}%), {ov['from']:,.2f} to {ov['to']:,.2f}, {when}.")
+    else:
+        lines.append("NQ overnight move: no bars yet.")
+    rel = [{"t": i["t"], "time": dt.datetime.fromisoformat(i["t"]).strftime("%-I:%M %p ET"), "what": i["what"], "spider": i["spider"]} for i in items]
+    lines.append("Today: " + "; ".join(f"{r['time']} {r['what']}" for r in rel) + "." if rel else "No big releases today.")
+    kinds = sorted({i["kind"] for i in items if i.get("kind")}, key=lambda k: BELL_PRIORITY.index(k) if k in BELL_PRIORITY else 99)
+    ld = [like_days(k, events, daily, day) for k in kinds]
+    for x in ld:
+        nm = KIND_NAME.get(x["kind"], x["kind"])
+        lines.append(f"On {nm} days NQ's range ran about {x['x']:.1f}x normal (n={x['n']} days since {x['since'][:7]})." if x["enough"] else
+                     f"Not enough {nm} days yet (n={x['n']}, need {BELL_MIN_DAYS}) to say how NQ ran on days like this.")
+    lines = [s for s in lines if not BANNED.search(s)]
+    return {"id": "bell", "asof": now.isoformat(timespec="seconds"), "for": day.isoformat(), "title": "Before the bell",
+            "ready_at": "08:00 ET", "overnight": ov, "releases": rel, "like_days": ld, "lines": lines,
+            "src": "NQ futures 15m bars + the release calendar (no CFD, no account data)"}
+
+
 # ---------------------------------------------------------------- memory: what it has learned, kept across nights
 def doc_hash(doc: dict) -> str:
     return hashlib.sha1(json.dumps(doc.get("blocks"), sort_keys=True).encode()).hexdigest()[:10]
@@ -650,55 +1344,97 @@ def merge(old: dict | None, docs: list, today: str) -> tuple[list, dict]:
 
 
 # ---------------------------------------------------------------- build
+SPIDER_SOURCES = {"hunter", "diver", "sentinel", "courier"}
+
+
 def build(old: dict | None, offline: bool = False, all_cos: bool = False, now: dt.datetime | None = None,
-          fetcher=fetch, bars: list | None = None, vxn: dict | None = None) -> dict:
+          fetcher=fetch, bars: list | None = None, vxn: dict | None = None, only: set | None = None,
+          events: list | None = None, news: list | None = None, earnings: list | None = None) -> dict:
+    """only = the sources to refresh now ({"nq","fomc","ust","sec","hunter","diver","sentinel","courier"}); None = all (the nightly)."""
     now = now or dt.datetime.now(ET)
     today = now.date().isoformat()
     old = old or {}
     old_docs = {d["id"]: d for d in old.get("docs", []) if isinstance(d, dict) and d.get("id")}
     docs, sources = {}, {}
+    facts = dict(old.get("facts") or {})
+    want = (lambda k: only is None or k in only)
     bars = bars if bars is not None else read_nq()
     vxn = vxn if vxn is not None else read_close(os.path.join(DATA, "VXN_1d.csv"))
-    try:
-        docs["nq-week"] = nq_doc(bars, vxn)
-        sources["nq"] = "ok"
-    except Exception as e:  # noqa: BLE001 - one source failing never stops the rest
-        sources["nq"] = f"kept old ({e})"[:160]
+    if want("nq"):
+        try:
+            docs["nq-week"] = nq_doc(bars, vxn)
+            sources["nq"] = "ok"
+        except Exception as e:  # noqa: BLE001 - one source failing never stops the rest
+            sources["nq"] = f"kept old ({e})"[:160]
+    auctions_up = None
     if not offline:
-        try:
-            feed = fetcher("https://www.federalreserve.gov/feeds/press_monetary.xml").decode("utf-8", "replace")
-            items = fomc_items(feed)
-            if not items:
-                raise ValueError("no FOMC statement in the feed")
-            day, url = items[0]
-            paras = fomc_paras(fetcher(url).decode("utf-8", "replace"))
-            prev_day, prev = "", None
-            if len(items) > 1:
-                prev_day = items[1][0]
-                prev = fomc_paras(fetcher(items[1][1]).decode("utf-8", "replace"))
-            docs["fomc"] = fomc_doc(day, paras, prev_day, prev)
-            sources["fomc"] = "ok"
-        except Exception as e:  # noqa: BLE001
-            sources["fomc"] = f"kept old ({e})"[:160]
-        try:
-            y = now.year
-            base = ("https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/"
-                    "{y}/all?type=daily_treasury_yield_curve&field_tdr_date_value={y}&page&_format=csv")
-            texts = [fetcher(base.format(y=yy)).decode("utf-8", "replace") for yy in (y - 1, y)]
-            docs["ust"] = ust_doc(read_ust(texts), bars)
-            sources["ust"] = "ok"
-        except Exception as e:  # noqa: BLE001
-            sources["ust"] = f"kept old ({e})"[:160]
-        order = sorted(COS, key=lambda c: (old_docs.get(f"sec-{c[0].lower()}") or {}).get("fetched", ""))
-        pick = COS if all_cos else order[:PER_NIGHT]
-        for tick, cik in pick:
+        if want("fomc"):
             try:
-                cf = json.loads(fetcher(f"https://data.sec.gov/api/xbrl/companyfacts/CIK{cik:010d}.json").decode("utf-8"))
-                docs[f"sec-{tick.lower()}"] = company_doc(tick, cf, today)
-                sources[f"sec-{tick.lower()}"] = "ok"
+                feed = fetcher("https://www.federalreserve.gov/feeds/press_monetary.xml").decode("utf-8", "replace")
+                items = fomc_items(feed)
+                if not items:
+                    raise ValueError("no FOMC statement in the feed")
+                day, url = items[0]
+                paras = fomc_paras(fetcher(url).decode("utf-8", "replace"))
+                prev_day, prev = "", None
+                if len(items) > 1:
+                    prev_day = items[1][0]
+                    prev = fomc_paras(fetcher(items[1][1]).decode("utf-8", "replace"))
+                docs["fomc"] = fomc_doc(day, paras, prev_day, prev)
+                sources["fomc"] = "ok"
             except Exception as e:  # noqa: BLE001
-                sources[f"sec-{tick.lower()}"] = f"kept old ({e})"[:160]
-            time.sleep(0.25)
+                sources["fomc"] = f"kept old ({e})"[:160]
+        if want("ust"):
+            try:
+                y = now.year
+                base = ("https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/"
+                        "{y}/all?type=daily_treasury_yield_curve&field_tdr_date_value={y}&page&_format=csv")
+                texts = [fetcher(base.format(y=yy)).decode("utf-8", "replace") for yy in (y - 1, y)]
+                docs["ust"] = ust_doc(read_ust(texts), bars)
+                sources["ust"] = "ok"
+            except Exception as e:  # noqa: BLE001
+                sources["ust"] = f"kept old ({e})"[:160]
+        if want("sec"):
+            order = sorted(COS, key=lambda c: (old_docs.get(f"sec-{c[0].lower()}") or {}).get("fetched", ""))
+            pick = COS if all_cos else order[:PER_NIGHT]
+            for tick, cik in pick:
+                try:
+                    cf = json.loads(fetcher(f"https://data.sec.gov/api/xbrl/companyfacts/CIK{cik:010d}.json").decode("utf-8"))
+                    docs[f"sec-{tick.lower()}"] = company_doc(tick, cf, today)
+                    sources[f"sec-{tick.lower()}"] = "ok"
+                except Exception as e:  # noqa: BLE001
+                    sources[f"sec-{tick.lower()}"] = f"kept old ({e})"[:160]
+                time.sleep(0.25)
+        if want("hunter"):
+            try:
+                docs["bls"], facts["hunter"] = run_hunter(fetcher, today, facts.get("hunter"))
+                sources["hunter"] = "ok"
+            except Exception as e:  # noqa: BLE001 - a failed source keeps its old doc
+                sources["hunter"] = f"kept old ({e})"[:160]
+        if want("diver"):
+            try:
+                docs["earnings-8k"], facts["earn"] = run_diver(fetcher, today, facts.get("earn"), pause=lambda s: time.sleep(s))
+                sources["diver"] = "ok"
+            except Exception as e:  # noqa: BLE001
+                sources["diver"] = f"kept old ({e})"[:160]
+        if want("sentinel"):
+            try:
+                docs["fed-speak"] = run_sentinel(fetcher, today)
+                sources["sentinel"] = "ok"
+            except Exception as e:  # noqa: BLE001
+                sources["sentinel"] = f"kept old ({e})"[:160]
+        if want("courier"):
+            try:
+                docs["auctions"], facts["auctions"] = run_courier(fetcher, today)
+                sources["courier"] = "ok"
+            except Exception as e:  # noqa: BLE001
+                sources["courier"] = f"kept old ({e})"[:160]
+            try:
+                auctions_up = upcoming_auctions(json.loads(fetcher(FD + f"upcoming_auctions?filter=auction_date:gte:{today}&sort=auction_date"
+                                                                   "&page%5Bsize%5D=60&fields=auction_date,security_term,security_type").decode("utf-8")),
+                                                now.date(), now.date() + dt.timedelta(days=14))
+            except Exception:  # noqa: BLE001 - the old auction dates stay in the schedule
+                auctions_up = None
     for k, d in old_docs.items():               # every source not rebuilt tonight keeps its last good doc
         docs.setdefault(k, d)
     out_docs = []
@@ -711,35 +1447,102 @@ def build(old: dict | None, offline: bool = False, all_cos: bool = False, now: d
             b.pop("was", None)
         d["hash"] = doc_hash(d)
     memory, extra = merge(old, out_docs, today)
+    if auctions_up is None:                      # keep the auctions the last good run knew about
+        auctions_up = [(i["t"][:10], re.sub(r" (note|bond) auction$", "", i["what"]).replace("-year", "-Year"),
+                        "Bond" if i["what"].endswith("bond auction") else "Note")
+                       for i in old.get("schedule", []) if i.get("spider") == "courier" and i["t"][:10] >= today]
+    schedule = build_schedule(now, 14, events, news, earnings, auctions_up)
+    catches = make_catches({d["id"]: d for d in out_docs}, facts, now.date())
     return {"id": "crawler", "asof": now.isoformat(timespec="seconds"), "docs": out_docs, "memory": memory, **extra,
-            "sources": sources}
+            "sources": {**{k: v for k, v in (old.get("sources") or {}).items() if only is not None}, **sources},
+            "schedule": schedule, "catches": catches, "facts": facts}
+
+
+def due_sources(now: dt.datetime, events: list | None = None, news: list | None = None, earnings: list | None = None) -> set:
+    """What the wake refreshes now: a spider whose release landed in the last 3 hours, plus the after-the-close slot (16:10-17:40 ET)
+    for earnings, auctions and speeches, plus the BLS slot (08:20-09:40 ET) on weekdays."""
+    if now.weekday() >= 5:
+        return set()
+    items = schedule_items(now - dt.timedelta(hours=3, minutes=15), now, read_events() if events is None else events,
+                           read_news_events() if news is None else news, [])
+    due = {i["spider"] for i in items}
+    m = now.hour * 60 + now.minute
+    if 8 * 60 + 20 <= m <= 9 * 60 + 40:
+        due.add("hunter")
+    if 16 * 60 + 10 <= m <= 17 * 60 + 40:
+        due |= {"diver", "courier", "sentinel"}
+    if "sentinel" in due:
+        due.add("fomc")
+    return due
+
+
+def _write_json(path: str, obj) -> None:
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as fh:
+        json.dump(obj, fh, ensure_ascii=False, separators=(",", ":"))
+    os.replace(tmp, path)
+
+
+def _load(path: str):
+    try:
+        with open(path, encoding="utf-8") as fh:
+            return json.load(fh)
+    except (OSError, ValueError):
+        return None
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description="Scout, the crawler -> nq/hubs/crawler.json")
+    ap = argparse.ArgumentParser(description="Scout, the crawler -> nq/hubs/crawler.json (and nq/hubs/bell.json)")
     ap.add_argument("--out", default=OUT)
     ap.add_argument("--offline", action="store_true", help="no network: rebuild the NQ doc, keep every fetched doc")
     ap.add_argument("--all", action="store_true", help="fetch every company tonight (first run)")
+    ap.add_argument("--wake", action="store_true", help="refresh only the sources due now (per the release schedule) and exit fast")
+    ap.add_argument("--only", default="", help="comma list of sources to refresh (nq,fomc,ust,sec,hunter,diver,sentinel,courier)")
+    ap.add_argument("--bell-only", action="store_true", help="write only the Before-the-bell card (--out = its file)")
+    ap.add_argument("--ping", action="store_true", help="phone-ping new big catches to the private topic in LE_NTFY_TOPIC (never printed)")
     a = ap.parse_args(argv)
-    old = None
-    if os.path.exists(a.out):
-        try:
-            with open(a.out, encoding="utf-8") as fh:
-                old = json.load(fh)
-        except (OSError, ValueError):
-            old = None
-    res = build(old, offline=a.offline, all_cos=a.all)
+    if a.bell_only:
+        crawler = _load(os.path.join(os.path.dirname(os.path.abspath(a.out)), "crawler.json")) or {}
+        up = [(i["t"][:10], re.sub(r" (note|bond) auction$", "", i["what"]).replace("-year", "-Year"), "Bond" if i["what"].endswith("bond auction") else "Note")
+              for i in crawler.get("schedule", []) if i.get("spider") == "courier"]
+        card = bell_doc(dt.datetime.now(ET), auctions=up)
+        _write_json(a.out, card)
+        print("bell: " + " | ".join(card["lines"]))
+        return 0
+    old = _load(a.out) if os.path.exists(a.out) else None
+    old = old if isinstance(old, dict) else None
+    now = dt.datetime.now(ET)
+    only = {x.strip() for x in a.only.split(",") if x.strip()} or None
+    if a.wake:
+        due = due_sources(now)
+        if not due and not only:
+            print(f"crawler wake: nothing due at {now:%a %H:%M} ET")
+            return 0
+        only = (only or set()) | due
+        only &= {"nq", "fomc", "ust", "sec", "hunter", "diver", "sentinel", "courier"}
+    fetcher = Polite(fresh=a.wake or bool(only))
+    res = build(old, offline=a.offline, all_cos=a.all, now=now, fetcher=fetcher, only=only)
     if not res["docs"]:
         print("crawler: no document built, nothing written", file=sys.stderr)
         return 1
-    os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
-    tmp = a.out + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as fh:
-        json.dump(res, fh, ensure_ascii=False, separators=(",", ":"))
-    os.replace(tmp, a.out)
+    _write_json(a.out, res)
+    if True:  # the bell is cheap (local files only), so every run refreshes it
+        try:
+            _write_json(os.path.join(os.path.dirname(os.path.abspath(a.out)), "bell.json"),
+                        bell_doc(now, auctions=[(i["t"][:10], re.sub(r" (note|bond) auction$", "", i["what"]).replace("-year", "-Year"),
+                                                 "Bond" if i["what"].endswith("bond auction") else "Note")
+                                                for i in res["schedule"] if i.get("spider") == "courier"]))
+        except Exception as e:  # noqa: BLE001 - the bell never stops the crawler
+            print(f"bell: kept old ({e})", file=sys.stderr)
     n_obs = sum(1 for d in res["docs"] for b in d["blocks"] if b.get("t") == "o")
     print(f"crawler: {len(res['docs'])} docs, {n_obs} observations, memory {len(res['memory'])} "
-          f"({res['learned']['updated']} updated today); sources {res['sources']}")
+          f"({res['learned']['updated']} updated today); {len(res['schedule'])} releases ahead, {len(res['catches'])} catches; sources {res['sources']}")
+    if a.ping:
+        before = {c.get("k") for c in (old or {}).get("catches", [])}
+        new = [c["text"] for c in res["catches"] if c.get("k") not in before]
+        n = ping_catches(new)
+        print(f"crawler: {len(new)} new big catch(es), {n} phone ping(s)")
     return 0
 
 

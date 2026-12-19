@@ -1,0 +1,97 @@
+# SCOUT WAKE (day-1219-scoutdata): refreshes only the Scout sources that are due right now (tools/hubs/crawler_build.py --wake):
+# BLS jobs + CPI after 08:30 ET, Fed speeches / FOMC after 14:00 ET, earnings 8-Ks + Treasury auctions + speeches after the close.
+# It reads the release calendar, so a run with nothing due exits in about a second and writes nothing.
+#
+# STATE: workflow_dispatch ONLY. Why (checked 2026-12-19):
+#  1. GitHub runs `schedule:` only from the repository's DEFAULT branch, which is `main` (a stub); this file lives on `pc`.
+#     Landing it on `main` is the lead's step (pc-watch.yml says the same).
+#  2. The phone site is the repo dcondax1-wq/dcondax1-wq.github.io, published by tools/gh_publish.py (mirror of tools/web_public,
+#     privacy pass, at most 10 pushes a day). The only publish secret Actions has, DASH_DEPLOY_KEY, is a deploy key for the OLD
+#     demetrades2000-coder/nq-dashboard repo (cloud-monitor.yml), and GITHUB_TOKEN only reaches this repo. So a cloud run cannot
+#     put a new crawler.json on the phone without a new write secret for the Pages repo, and pushing around gh_publish.py would
+#     fight its mirror / rate pacing. Until the owner adds that one secret (or the PC runs `--wake` after its own publish), this job
+#     builds the files, checks them and keeps them as a run artifact, and sends the big-catch ping.
+#  3. Free: public repo; each run ~1 minute (stdlib only, no pip install).
+#
+# TO TURN THE SCHEDULE ON (on `main`): uncomment the cron lines. UTC, odd minutes, both winter (EST) and summer (EDT) times; the
+# script's own ET clock decides what is due, so the extra hour of each pair costs seconds:
+#   - "33,43 12,13 * * 1-5"   08:33 / 08:43 ET (BLS jobs + CPI, 08:30 ET)
+#   - "3,13 18,19 * * 3"      14:03 / 14:13 ET (FOMC days are Wednesdays; the script checks events.csv)
+#   - "23,53 20,21 * * 1-5"   16:23 / 16:53 ET (earnings 8-Ks, auctions, speeches after the close)
+# Big-catch ping: the existing secret LE_NTFY_TOPIC (the private ntfy topic cloud-monitor / pc-watch use); empty = no ping. The
+# topic is only read from the environment, never printed. Paper / research data only: no orders, no account files.
+name: scout-wake
+
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Sources to force (comma list: hunter,diver,sentinel,courier,fomc,ust,sec); empty = whatever is due now"
+        type: string
+        default: ""
+  # schedule:
+  #   - cron: "33,43 12,13 * * 1-5"
+  #   - cron: "3,13 18,19 * * 3"
+  #   - cron: "23,53 20,21 * * 1-5"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: scout-wake
+  cancel-in-progress: false
+
+jobs:
+  wake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Code (branch pc, only what the crawler reads)
+        uses: actions/checkout@v4
+        with:
+          ref: pc
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/hubs/
+            /tools/web_public/nq/hubs/crawler.json
+            /tools/web_public/nq/hubs/earnings.json
+            /tools/web_public/nq/news_week.json
+            /data/NQ_1d.csv
+            /data/NQ_15m.csv
+            /data/NQ_rolls.json
+            /data/VXN_1d.csv
+            /data/news/events.csv
+
+      - name: Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Wake the due sources
+        env:
+          LE_NTFY_TOPIC: ${{ secrets.LE_NTFY_TOPIC }}
+          ONLY: ${{ inputs.only }}
+        run: |
+          set -e
+          if [ -n "$ONLY" ]; then args="--wake --only $ONLY"; else args="--wake"; fi
+          python -X utf8 tools/hubs/crawler_build.py $args --ping
+
+      - name: Check the files
+        run: |
+          python - <<'PY'
+          import json
+          for f in ("crawler", "bell"):
+              d = json.load(open(f"tools/web_public/nq/hubs/{f}.json", encoding="utf-8"))
+              assert d.get("id") == f, f
+          print("crawler.json and bell.json are valid")
+          PY
+
+      - name: Keep the files (run artifact; publishing is a separate step, see the header)
+        uses: actions/upload-artifact@v4
+        with:
+          name: scout-hubs
+          path: |
+            tools/web_public/nq/hubs/crawler.json
+            tools/web_public/nq/hubs/bell.json
+          retention-days: 3

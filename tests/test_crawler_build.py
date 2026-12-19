@@ -9,6 +9,11 @@ network, no data files.
   e. memory: a lesson whose number moved is marked "was" (the page shows it adapting), an unchanged one is not; the cap holds
   f. build(): a fetcher that fails keeps every last good doc ("kept old"); 3 companies a night, the least recently read first
   g. no observation carries a $ amount, an account word or a bot name; the committed crawler.json passes the same and has id "crawler"
+  i. the four spiders (day-1219-scoutdata): hunter (BLS jobs + CPI), diver (8-K item 2.02 + EX-99.1), sentinel (Fed speeches + minutes),
+     courier (Treasury auctions): each parser on a fixture, each doc carries its `spider`, a failed source keeps its old doc
+  j. the release schedule (next 14 days, ET, sorted, deduped) and k. the big catches (each threshold on and just under it, aged out)
+  l. the Before-the-bell card (overnight points from 15m bars, today's releases, the like-days range; under 8 days says not enough)
+  m. wake: only what is due now is fetched; n. the phone ping (private topic only, never returned)
   h. static: a generic User-Agent (no name, no email), only free public hosts, never an account file, never the bot
 
   python -X utf8 -m tests.test_crawler_build        # < 1 s
@@ -102,6 +107,70 @@ FEED = """<rss><channel>
 <item><title>Federal Reserve issues FOMC statement</title><link>https://www.federalreserve.gov/newsevents/pressreleases/monetary20261028a.htm</link></item>
 </channel></rss>"""
 
+FEED = FEED.replace("<item><title>Minutes of the Federal Open Market Committee</title><link>https://www.federalreserve.gov/x.htm</link></item>",
+                    "<item><title>Minutes of the Federal Open Market Committee, October 27-28, 2026</title><link><![CDATA[https://www.federalreserve.gov/"
+                    "newsevents/pressreleases/monetary20261118a.htm]]></link><pubDate><![CDATA[Wed, 18 Nov 2026 19:00:00 GMT]]></pubDate></item>"
+                    "<item><title>Minutes of the Board&#39;s discount rate meetings on October 19</title><link>https://www.federalreserve.gov/"
+                    "newsevents/pressreleases/monetary20261124a.htm</link><pubDate>Tue, 24 Nov 2026 19:00:00 GMT</pubDate></item>")
+MINUTES = """<html><body><div id="article"><p>Developments in Financial Markets and Open Market Operations.</p>
+<p>Many participants noted that inflation had remained elevated and that further progress was needed before easing policy.</p>
+<p>Some participants said the labor market had cooled a little more than expected this autumn.</p>
+<p>Most participants judged that a gradual path for the policy rate was appropriate.</p></div></body></html>"""
+SPEECHES = """<rss><channel><item><title>Bowman, Opening Remarks</title><link><![CDATA[https://www.federalreserve.gov/newsevents/speech/bowman20261218a.htm]]></link>
+<description><![CDATA[Speech At the Policy Roundtable, Little Rock, Arkansas ]]></description><pubDate><![CDATA[Fri, 18 Dec 2026 16:00:00 GMT]]></pubDate></item>
+<item><title>Waller, The Outlook for Jobs</title><link>https://www.federalreserve.gov/newsevents/speech/waller20261210a.htm</link><description>Speech At a dinner</description><pubDate>Thu, 10 Dec 2026 23:30:00 GMT</pubDate></item>
+<item><title>Cook, Inflation and Expectations</title><link>https://www.federalreserve.gov/newsevents/speech/cook20261214a.htm</link><description>Speech At a forum</description><pubDate>Mon, 14 Dec 2026 15:00:00 GMT</pubDate></item>
+<item><title>Barr, Older Remarks</title><link>https://www.federalreserve.gov/newsevents/speech/barr20261101a.htm</link><description>Speech</description><pubDate>Sun, 1 Nov 2026 15:00:00 GMT</pubDate></item></channel></rss>"""
+
+
+def bls_js(vals):
+    data = [{"year": str(y), "period": f"M{m:02d}", "periodName": "x", "value": str(v)} for (y, m), v in sorted(vals.items(), reverse=True)]
+    data.append({"year": "2026", "period": "M13", "periodName": "Annual", "value": "1"})
+    return json.dumps({"status": "REQUEST_SUCCEEDED", "Results": {"series": [{"seriesID": "X", "data": data}]}})
+
+
+def months(a=(2025, 1), b=(2026, 11)):
+    out, (y, m) = [], a
+    while (y, m) <= b:
+        out.append((y, m))
+        y, m = (y + 1, 1) if m == 12 else (y, m + 1)
+    return out
+
+
+def idx_vals(last=3.1, prev=2.8, other=2.5):
+    return {(y, m): round(100 * (1 + (last if (y, m) == (2026, 11) else prev if (y, m) == (2026, 10) else other) / 100) if y == 2026 else 100.0, 3)
+            for y, m in months()}
+
+
+def pay_vals(chg=64, prior=200):
+    v = {ym: 157000 + 100 * i for i, ym in enumerate(months((2025, 1), (2026, 8)))}
+    v[(2026, 9)] = 159000
+    v[(2026, 10)] = 159000 + prior
+    v[(2026, 11)] = 159000 + prior + chg
+    return v
+
+
+def unemp_vals():
+    return {ym: (4.1 if ym == (2026, 11) else 4.0) for ym in months()}
+
+
+SUBS = {"filings": {"recent": {"form": ["8-K", "8-K", "10-Q"], "items": ["5.02", "2.02,9.01", ""], "filingDate": ["2026-12-16", "2026-12-15", "2026-11-20"],
+                               "accessionNumber": ["0001-26-1", "0001045810-26-000088", "0001-26-3"], "primaryDocument": ["a.htm", "nv.htm", "q.htm"]}}}
+INDEX = {"directory": {"item": [{"name": "nv.htm"}, {"name": "nvda-20261215xex991.htm"}]}}
+RELEASE = ("<html><body><p>NVIDIA Announces Financial Results.</p><p>Revenue for the third quarter was a record $57.0 billion, up 22% from the "
+           "previous quarter and up 62% from a year ago. Net income was $31.9 billion.</p></body></html>")
+
+
+def auc_json(rows):
+    return json.dumps({"data": [{"auction_date": d, "security_term": "10-Year", "high_yield": hy, "bid_to_cover_ratio": b} for d, hy, b in rows]})
+
+
+UPCOMING = json.dumps({"data": [{"auction_date": "2026-12-22", "security_term": "2-Year", "security_type": "Note"},
+                                {"auction_date": "2026-12-23", "security_term": "10-Year", "security_type": "Note"},
+                                {"auction_date": "2026-12-23", "security_term": "13-Week", "security_type": "Bill"},
+                                {"auction_date": "2027-02-10", "security_term": "30-Year", "security_type": "Bond"}]})
+
+
 
 def statement(new_line, rate="4 to 4-1/4", verb="raise", vote="12-0"):
     return f"""<html><body><div id="article"><p>Recent indicators suggest that economic activity has been expanding at a solid pace.</p>
@@ -135,6 +204,12 @@ def fake_fetcher(fail=()):
              "monetary20261028a": statement("The Committee sees the risks to its goals as roughly in balance today.", rate="3-3/4 to 4",
                                             verb="maintain"),
              "daily-treasury-rates": treasury_csv(2026, ust_days()),
+             "monetary20261118a": MINUTES, "speeches.xml": SPEECHES,
+             "CUUR0000SA0L1E": bls_js(idx_vals(2.9, 2.8)), "CUUR0000SA0": bls_js(idx_vals()), "CES0000000001": bls_js(pay_vals()),
+             "LNS14000000": bls_js(unemp_vals()), "submissions/CIK": json.dumps(SUBS), "index.json": json.dumps(INDEX),
+             "xex991.htm": RELEASE, "security_term:eq:2-Year": auc_json([("2026-12-15", "4.100", "2.60"), ("2026-11-17", "4.000", "2.70")]),
+             "security_term:eq:10-Year": auc_json([("2026-12-10", "4.300", "2.50"), ("2026-11-12", "null", "2.60"), ("2026-11-10", "4.250", "2.40")]),
+             "security_term:eq:30-Year": auc_json([("2026-12-11", "4.800", "2.30")]), "upcoming_auctions": UPCOMING,
              "companyfacts": json.dumps(company_facts())}
     calls = []
 
@@ -275,7 +350,7 @@ def main():
     next3 = {u.split("CIK")[1][:10] for u in fx2.calls if "companyfacts" in u}
     check("f. the next night reads the 3 companies not read yet (least recently read first)", first3.isdisjoint(next3) and len(next3) == 3,
           (first3, next3))
-    bad = C.build(out2, now=NOW + dt.timedelta(days=2), fetcher=fake_fetcher(fail=("federalreserve", "treasury", "sec.gov")), bars=bs,
+    bad = C.build(out2, now=NOW + dt.timedelta(days=2), fetcher=fake_fetcher(fail=("federalreserve", "treasury", "sec.gov", "bls")), bars=bs,
                   vxn=vxn_for(bs))
     check("f. every fetch failing: each source says 'kept old' and its last good doc stays",
           all(v.startswith("kept old") for k, v in bad["sources"].items() if k != "nq") and len(bad["docs"]) == len(out2["docs"])
@@ -283,6 +358,161 @@ def main():
     off = C.build(out2, offline=True, now=NOW + dt.timedelta(days=2), fetcher=fake_fetcher(fail=("http",)), bars=bs, vxn=vxn_for(bs))
     check("f. --offline: no fetch at all, the NQ doc rebuilt, every fetched doc kept", set(off["sources"]) == {"nq"}
           and len(off["docs"]) == len(out2["docs"]), off["sources"])
+
+    # i. the four spiders
+    sp = {x["id"]: x for x in out["docs"] if x.get("spider")}
+    check("i. a full build makes the four spider documents, each with its `spider` and an observation list",
+          {k: v["spider"] for k, v in sp.items()} == {"bls": "hunter", "earnings-8k": "diver", "fed-speak": "sentinel", "auctions": "courier"}
+          and all(obs_of(v) for v in sp.values()) and all(out["sources"][k] == "ok" for k in ("hunter", "diver", "sentinel", "courier")), out["sources"])
+    hf = out["facts"]["hunter"]
+    check("i. hunter: CPI 3.1% y/y vs 2.8%, core 2.9% vs 2.8%, payrolls +64k vs +200k, unemployment 4.1% vs 4.0%; the annual M13 row is ignored",
+          (hf["cpi"]["yoy"], hf["cpi"]["prior"], hf["core"]["yoy"], hf["pay"]["chg"], hf["pay"]["prior"], hf["unemp"]["v"], hf["unemp"]["prior"])
+          == (3.1, 2.8, 2.9, 64, 200, 4.1, 4.0) and hf["cpi"]["ym"] == "2026-11", hf)
+    htxt = doc_text(sp["bls"])
+    check("i. hunter: every anchor is in the table and no $ / banned word is in the text",
+          all(not b["a"] or b["a"] in htxt for b in obs_of(sp["bls"])) and "$" not in htxt and not [b for b in obs_of(sp["bls"]) if C.BANNED.search(b["x"])],
+          [(b["id"], b["a"]) for b in obs_of(sp["bls"])])
+    try:
+        C.bls_rows({"status": "REQUEST_NOT_PROCESSED", "message": ["daily threshold reached"], "Results": {}})
+        bls_bad = False
+    except ValueError as e:
+        bls_bad = "threshold" in str(e)
+    check("i. hunter: a refused BLS answer raises (the builder then keeps the old doc)", bls_bad)
+    er = out["facts"]["earn"]["NVDA"]
+    check("i. diver: the newest 8-K with item 2.02 (not the 5.02 one), revenue 57.0 bn and growth +62% (the year-ago figure, not the +22% quarter one)",
+          er["accn"] == "0001045810-26-000088" and er["filed"] == "2026-12-15" and er["rev_bn"] == 57.0 and er["growth"] == 62.0, er)
+    check("i. diver: parse_release reads 'down', millions, and says {} when no revenue sentence",
+          C.parse_release("Total revenues were $812 million, down 5% compared to a year ago. Costs fell.") == {"rev_bn": 0.812, "growth": -5.0}
+          and C.parse_release("The company announced a dividend of $0.25 per share.") == {} and C.earnings_filing({"filings": {"recent": {"form": ["10-K"]}}}) is None)
+    fx_nr = fake_fetcher(fail=("Archives",))
+    o_nr = C.build(None, now=NOW, fetcher=fx_nr, bars=bs, vxn=vxn_for(bs), only={"diver"})
+    dv = next(x for x in o_nr["docs"] if x["id"] == "earnings-8k")
+    check("i. diver: a release that cannot be read gives the filing facts alone (date, no revenue), still a document",
+          o_nr["facts"]["earn"]["NVDA"]["rev_bn"] is None and "filed its earnings release on Dec 15, 2026" in doc_text(dv) and "$" not in doc_text(dv)
+          and o_nr["sources"] == {"diver": "ok"}, o_nr["sources"])
+    fd = next(x for x in out["docs"] if x["id"] == "fed-speak")
+    sps = C.speech_items(SPEECHES)
+    check("i. sentinel: the latest 3 speeches newest first (who, title, ET date), the 4th dropped",
+          [(x["who"], x["date"]) for x in sps] == [("Bowman", "2026-12-18"), ("Cook", "2026-12-14"), ("Waller", "2026-12-10")]
+          and sps[1]["title"] == "Inflation and Expectations", sps)
+    mins = C.minutes_items(FEED)
+    check("i. sentinel: the FOMC minutes (not the discount-rate minutes): date, meeting, key phrases from the participants' sentences",
+          len(mins) == 1 and mins[0]["date"] == "2026-11-18" and mins[0]["meeting"] == "October 27-28, 2026"
+          and len(C.minutes_phrases(C.fomc_paras(MINUTES))) == 3 and "Many participants" in doc_text(fd) and "November 18, 2026" in doc_text(fd), mins)
+    au = next(x for x in out["docs"] if x["id"] == "auctions")
+    rows = [b for b in au["blocks"] if b.get("t") == "tab"][0]["r"]
+    check("i. courier: the finished auctions only (a 'null' yield is skipped); 2y 4.100% b/c 2.60 +10 bp, 10y 4.300% +5 bp vs the 4.250% one",
+          rows[0][:5] == ["2-year", "Dec 15, 2026", "4.100%", "2.60", "+10 bp"] and rows[1][2:5] == ["4.300%", "2.50", "+5 bp"] and rows[2][4] == "\u2014", rows)
+    check("i. courier: observations carry the yield and bid-to-cover, never a $",
+          all(not b["a"] or b["a"] in doc_text(au) for b in obs_of(au)) and "$" not in doc_text(au), [b["x"] for b in obs_of(au)])
+    old_keep = C.build(out, now=NOW, fetcher=fake_fetcher(fail=("fiscaldata", "bls", "speeches", "sec.gov")), bars=bs, vxn=vxn_for(bs), only={"hunter", "courier", "sentinel", "diver"})
+    check("i. failed spiders keep their old doc (never raise) and the old facts",
+          all(old_keep["sources"][k].startswith("kept old") for k in ("hunter", "courier", "sentinel", "diver"))
+          and {x["id"] for x in old_keep["docs"]} == {x["id"] for x in out["docs"]} and old_keep["facts"]["hunter"] == out["facts"]["hunter"], old_keep["sources"])
+
+    # j. the schedule
+    EV = [{"date": "2026-12-18", "time_et": "08:30", "event": "CPI (consumer inflation)", "impact": "high"},
+          {"date": "2026-12-22", "time_et": "08:30", "event": "Non-Farm Payrolls (jobs report)", "impact": "high"},
+          {"date": "2026-12-23", "time_et": "14:00", "event": "FOMC rate decision", "impact": "high"},
+          {"date": "2026-12-23", "time_et": "10:00", "event": "Housing Starts", "impact": "medium"},
+          {"date": "2026-12-24", "time_et": "08:30", "event": "Unemployment Claims", "impact": "high"},
+          {"date": "2027-01-08", "time_et": "08:30", "event": "Non-Farm Payrolls (jobs report)", "impact": "high"}]
+    NW = [{"date": "2026-12-22", "time": "08:30", "title": "Non-Farm Payrolls (jobs report)", "impact": "high"},
+          {"date": "2026-12-28", "time": "10:00", "title": "CPI (consumer inflation)", "impact": "high"}]
+    sch = C.build_schedule(NOW, 14, EV, NW, [("NVDA", "2026-12-30"), ("AAPL", "2027-02-01")], [("2026-12-23", "10-Year", "Note")])
+    ts = [x["t"] for x in sch]
+    check("j. schedule: ET ISO times, sorted, the past and day 15+ left out, each item has t / what / spider",
+          ts == sorted(ts) and all(set(x) >= {"t", "what", "spider"} for x in sch) and not any(x["t"].startswith("2026-12-18") for x in sch)
+          and not any(x["t"].startswith("2027-01") for x in sch) and sch[0]["t"] == "2026-12-22T08:30:00-05:00", sch)
+    check("j. schedule: jobs report once (the news_week copy is not doubled), FOMC 14:00 ET -> sentinel, a medium non-listed event left out, a high one kept",
+          [x["what"] for x in sch].count("Jobs report (payrolls)") == 1
+          and any(x["what"] == "FOMC rate decision" and x["t"] == "2026-12-23T14:00:00-05:00" and x["spider"] == "sentinel" for x in sch)
+          and not any("Housing" in x["what"] for x in sch) and any(x["what"] == "Unemployment Claims" for x in sch), [x["what"] for x in sch])
+    check("j. schedule: the auction at 13:00 ET (courier), NVDA's expected earnings 16:20 ET (diver), Feb earnings outside the window, news_week CPI on Dec 28",
+          any(x == {"t": "2026-12-23T13:00:00-05:00", "what": "10-year note auction", "spider": "courier"} for x in sch)
+          and any(x["what"] == "NVDA earnings (expected)" and x["t"] == "2026-12-30T16:20:00-05:00" and x["spider"] == "diver" for x in sch)
+          and not any("AAPL" in x["what"] for x in sch) and any(x["what"] == "CPI inflation report" and x["spider"] == "hunter" for x in sch), sch)
+    check("j. a full build carries the schedule: the upcoming 2-year and 10-year auctions from the fiscaldata answer (a bill and a far date left out)",
+          [x["what"] for x in out["schedule"] if x["spider"] == "courier"] == ["2-year note auction", "10-year note auction"], out["schedule"])
+
+    # k. catches
+    H = {"cpi": {"ym": "2026-11", "yoy": 3.1, "prior": 2.8, "seen": "2026-12-18"}, "pay": {"ym": "2026-11", "chg": 64, "prior": 200, "seen": "2026-12-18"}}
+    cs = C.make_catches({}, {"hunter": H, "earn": {"NVDA": {"filed": "2026-12-15", "growth": 62.0}}}, dt.date(2026, 12, 19))
+    check("k. catches: CPI +0.3 pt, payrolls 136k under the month before, revenue +62% are all caught, each with doc / text / t / why",
+          {c["k"] for c in cs} == {"cpi-2026-11", "pay-2026-11", "rev-NVDA"} and all(c["doc"] and c["text"] and c["t"] and c["why"] for c in cs)
+          and "up 0.3 pt from 2.8%" in next(c for c in cs if c["k"].startswith("cpi"))["text"], cs)
+    near = {"cpi": dict(H["cpi"], yoy=3.0), "pay": dict(H["pay"], chg=101)}
+    cs2 = C.make_catches({}, {"hunter": near, "earn": {"NVDA": {"filed": "2026-12-15", "growth": 29.9}}}, dt.date(2026, 12, 19))
+    check("k. just under each threshold (CPI 0.2 pt is in, payrolls 99k off is out, growth 29.9% is out)",
+          {c["k"] for c in cs2} == {"cpi-2026-11"} and not C.make_catches({}, {"hunter": {"pay": dict(H["pay"], chg=101)}}, dt.date(2026, 12, 19)), cs2)
+    check("k. a catch older than 10 days is dropped", not C.make_catches({}, {"hunter": H}, dt.date(2026, 12, 29)) and
+          len(C.make_catches({}, {"hunter": H}, dt.date(2026, 12, 28))) == 2)
+    fo_same = C.fomc_doc("2026-12-09", C.fomc_paras(statement("x y z")), "2026-10-28", C.fomc_paras(statement("x y z")))
+    check("k. FOMC wording: a changed statement is caught (new line / dropped), an identical one is not",
+          [c["k"] for c in C.make_catches({"fomc": f}, {}, dt.date(2026, 12, 19))] == ["fomc-2026-12-09"]
+          and "wording changed" in C.make_catches({"fomc": f}, {}, dt.date(2026, 12, 19))[0]["text"]
+          and not C.make_catches({"fomc": fo_same}, {}, dt.date(2026, 12, 19)))
+    check("k. a full build's catches: CPI, payrolls, NVIDIA +62% and the FOMC change; no $ / account word in any text",
+          {c["k"] for c in out["catches"]} >= {"cpi-2026-11", "pay-2026-11", "rev-NVDA", "fomc-2026-12-09"}
+          and not [c for c in out["catches"] if C.BANNED.search(c["text"]) or C.BANNED.search(c["why"])], out["catches"])
+
+    # l. the Before-the-bell card
+    def et_ts(y, m, d, hh, mm):
+        return int(dt.datetime(y, m, d, hh, mm, tzinfo=C.ET).timestamp())
+    b15 = [(et_ts(2026, 12, 17, 15, 45), 100.0, 101.0, 99.0, 100.0), (et_ts(2026, 12, 17, 18, 0), 100.0, 104.0, 99.5, 103.0),
+           (et_ts(2026, 12, 18, 3, 0), 103.0, 131.0, 102.0, 120.0), (et_ts(2026, 12, 18, 7, 45), 120.0, 125.0, 119.0, 130.0),
+           (et_ts(2026, 12, 18, 9, 30), 130.0, 140.0, 129.0, 138.0)]
+    ds, day0 = [], dt.date(2026, 9, 1)
+    while len(ds) < 70:
+        if day0.weekday() < 5:
+            ds.append({"d": day0.isoformat(), "h": 1100.0, "l": 1000.0})
+        day0 += dt.timedelta(days=1)
+    cpi_days = [ds[i]["d"] for i in range(25, 35)]
+    for dd in ds:
+        if dd["d"] in cpi_days:
+            dd["h"] = 1200.0
+    ev2 = [{"date": x, "time_et": "08:30", "event": "CPI (consumer inflation)", "impact": "high"} for x in cpi_days] + [
+        {"date": "2026-12-18", "time_et": "08:30", "event": "CPI (consumer inflation)", "impact": "high"}]
+    bell = C.bell_doc(dt.datetime(2026, 12, 18, 7, 55, tzinfo=C.ET), b15, ds, ev2, [], [], [("2026-12-18", "10-Year", "Note")])
+    ov = bell["overnight"]
+    check("l. bell: overnight = the 15:45 ET close the day before to the 07:45 bar's close: +30 points (+30.00%), range 99.5-131, fresh",
+          (ov["pts"], ov["pct"], ov["from"], ov["to"], ov["hi"], ov["lo"], ov["fresh"]) == (30.0, 30.0, 100.0, 130.0, 131.0, 99.5, True), ov)
+    check("l. bell: today's releases with ET times (CPI 8:30 AM, the 10-year auction 1:00 PM), sorted",
+          [(r["time"], r["what"]) for r in bell["releases"]] == [("8:30 AM ET", "CPI inflation report"), ("1:00 PM ET", "10-year note auction")], bell["releases"])
+    check("l. bell: 10 CPI days at twice the range of a normal day (against their own prior-20-day average) -> median 1.63, 'about 1.6x normal (n=10 ...)', n stated",
+          bell["like_days"][0]["n"] == 10 and bell["like_days"][0]["x"] == 1.63 and any("about 1.6x normal (n=10" in x for x in bell["lines"]) , (bell["like_days"], bell["lines"]))
+    few = C.bell_doc(dt.datetime(2026, 12, 18, 7, 55, tzinfo=C.ET), b15, ds, ev2[5:10] + ev2[-1:], [], [], [])
+    check("l. bell: under 8 days it says there are not enough days (and gives no multiple)",
+          few["like_days"][0]["enough"] is False and few["like_days"][0]["x"] is None and any("Not enough CPI days yet (n=5" in x for x in few["lines"]), few["lines"])
+    sat = C.bell_doc(dt.datetime(2026, 12, 19, 22, 0, tzinfo=C.ET), b15, ds, ev2, [], [], [])
+    check("l. bell: on a weekend it is for Monday, the overnight is the latest one on file (not fresh), no release -> says so",
+          sat["for"] == "2026-12-21" and sat["overnight"]["fresh"] is False and sat["overnight"]["date"] == "2026-12-18" and sat["releases"] == []
+          and "No big releases today." in sat["lines"], (sat["for"], sat["overnight"], sat["lines"]))
+    check("l. bell: no bars at all -> 'no bars yet', no crash; no account word / $ in any line",
+          "no bars" in C.bell_doc(NOW, [], ds, ev2, [], [], [])["lines"][0] and not [x for x in bell["lines"] + sat["lines"] if C.BANNED.search(x)])
+
+    # m. wake: only what is due now
+    FRI = dt.datetime(2026, 12, 18, 8, 40, tzinfo=C.ET)
+    check("m. wake 08:40 ET on a CPI day: the hunter only", C.due_sources(FRI, ev2, []) == {"hunter"}, C.due_sources(FRI, ev2, []))
+    fomc_ev = [{"date": "2026-12-16", "time_et": "14:00", "event": "FOMC rate decision", "impact": "high"}]
+    check("m. wake 14:10 ET on an FOMC day: the sentinel (statement + feeds)", C.due_sources(dt.datetime(2026, 12, 16, 14, 10, tzinfo=C.ET), fomc_ev, [])
+          == {"sentinel", "fomc"})
+    check("m. wake 16:30 ET on a weekday: diver, courier, sentinel; midday with nothing out: nothing; Saturday: nothing",
+          C.due_sources(dt.datetime(2026, 12, 17, 16, 30, tzinfo=C.ET), [], []) == {"diver", "courier", "sentinel", "fomc"}
+          and C.due_sources(dt.datetime(2026, 12, 17, 12, 0, tzinfo=C.ET), [], []) == set()
+          and C.due_sources(dt.datetime(2026, 12, 19, 16, 30, tzinfo=C.ET), ev2, []) == set())
+    fxw = fake_fetcher()
+    wk = C.build(out, now=NOW, fetcher=fxw, bars=bs, vxn=vxn_for(bs), only={"courier"})
+    check("m. build(only={'courier'}) fetches the Treasury API only and keeps every other doc and source; the old sources stay listed",
+          fxw.calls and all("fiscaldata" in u for u in fxw.calls) and {x["id"] for x in wk["docs"]} == {x["id"] for x in out["docs"]}
+          and wk["sources"]["hunter"] == "ok" and wk["sources"]["courier"] == "ok", (fxw.calls, wk["sources"]))
+
+    # n. the phone ping
+    sent = []
+    check("n. ping: no LE_NTFY_TOPIC -> nothing sent (never the public topic)", C.ping_catches(["x"], env={}, poster=lambda u, t: sent.append(u)) == 0 and not sent)
+    n_sent = C.ping_catches(["a", "b", "c", "d"], env={"LE_NTFY_TOPIC": "mytopic"}, poster=lambda u, t: sent.append((u, t)))
+    check("n. ping: at most 3 pings to the private topic (a name or a URL), the function returns a count, never the topic",
+          n_sent == 3 and sent[0] == ("https://ntfy.sh/mytopic", "a") and isinstance(n_sent, int))
 
     # g. words the site never shows
     every = [b for x in out2["docs"] for b in obs_of(x)] + [b for b in obs_of(d) + obs_of(nq) + fo + obs_of(u)]
@@ -308,8 +538,8 @@ def main():
     code = re.sub(r'"""[\s\S]*?"""', "", src)
     check("h. a generic User-Agent: no name, no email", "@" not in C.UA and re.fullmatch(r"[\w./() ,-]+", C.UA), C.UA)
     hosts = set(re.findall(r"https://([\w.-]+)/", code))
-    check("h. only free public hosts (SEC, the Fed, Treasury)",
-          hosts <= {"data.sec.gov", "www.federalreserve.gov", "home.treasury.gov"} and hosts, hosts)
+    check("h. only free public hosts (SEC, the Fed, Treasury, BLS; ntfy for the private ping)",
+          hosts <= {"data.sec.gov", "www.sec.gov", "www.federalreserve.gov", "home.treasury.gov", "api.fiscaldata.treasury.gov", "api.bls.gov", "ntfy.sh"} and hosts, hosts)
     check("h. never an account file, never the bot", not re.search(r"trading/trades|money/|goals\.json|truth\.json|accounts\.json|board\.json|"
                                                                     r"live_model|control/|import engine|from engine|ninjatrader", code))
     n, ok = len(RES), sum(RES)
