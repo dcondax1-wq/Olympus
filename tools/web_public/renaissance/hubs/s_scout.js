@@ -86,7 +86,7 @@ const hub = {
     const pos = [];
     for (let i = 0; i < N; i++) {
       let p, tries = 0;
-      do { const k = i / Math.max(1, N - 1); p = new THREE.Vector3((rnd() - 0.5) * 5.2, H.lerp(4.9, -5.3, k) + (rnd() - 0.5) * 0.9, (rnd() - 0.5) * 5); tries++; }
+      do { const k = i / Math.max(1, N - 1); p = new THREE.Vector3((rnd() - 0.5) * 5.2, H.lerp(4.3, -5.4, k) + (rnd() - 0.5) * 0.9, (rnd() - 0.5) * 5); tries++; }
       while (tries < 40 && pos.some((q) => Math.abs(q.x - p.x) < CW * 0.9 && Math.abs(q.y - p.y) < CH * 1.05 && Math.abs(q.z - p.z) < 1.6));
       pos.push(p);
     }
@@ -130,7 +130,7 @@ const hub = {
     let cycSeen = -1, cur = null, links = null, nLinksShown = -1;
 
     return {
-      scene, camera, target: new THREE.Vector3(0, -0.4, 0), tags,
+      scene, camera, target: new THREE.Vector3(0, -0.7, 0), tags,
       fit: (a) => (a < 0.7 ? 1.6 : a < 1.1 ? 1.15 : 0.9),
       shift: (a) => (a < 0.8 ? 0.16 : 0),
       update(t, dt, cam) {

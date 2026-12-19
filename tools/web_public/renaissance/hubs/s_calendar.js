@@ -150,12 +150,28 @@ const hub = {
       scene.add(flow);
     }
 
+    /* day-1219: a radar sweep turns round the dial (8 s a turn, from now), and ripples ring out from the next release on the glass */
+    const nxP = nextI >= 0 ? at(ang(ev[nextI].ms), R - 1.9, 0) : null;
+    const radar = new THREE.Mesh(new THREE.RingGeometry(0.7, R - 0.35, 128, 1), new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      uniforms: { uS: { value: aNow }, uA: { value: 0 }, uT: { value: 0 }, uN: { value: new THREE.Vector2(nxP ? nxP.x : 0, nxP ? -nxP.z : 0) }, uHasN: { value: nxP ? 1 : 0 } },
+      vertexShader: 'varying vec2 vU; void main(){ vU = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+      fragmentShader: `uniform float uS; uniform float uA; uniform float uT; uniform vec2 uN; uniform float uHasN; varying vec2 vU;
+        void main(){ float r = length(vU); float a = atan(vU.x, vU.y); float d = mod(uS - a + 12.566371, 6.283185);
+          float trail = exp(-d * 2.2) * 0.42 + smoothstep(0.035, 0.0, d) * 0.7;
+          float e = smoothstep(0.7, 1.6, r) * smoothstep(${(R - 0.35).toFixed(2)}, ${(R - 1.3).toFixed(2)}, r);
+          float rp = 0.0; if (uHasN > 0.5) { float q = length(vU - uN); for (int k = 0; k < 2; k++) { float ph = fract(uT * 0.32 + float(k) * 0.5); rp += exp(-pow((q - ph * 4.5) * 5.0, 2.0)) * (1.0 - ph) * 0.9; } }
+          gl_FragColor = vec4(vec3(1.0, 0.82, 0.52) * (trail * e + rp * smoothstep(${(R - 0.35).toFixed(2)}, ${(R - 0.9).toFixed(2)}, r)) * uA, 1.0); }`,
+    }));
+    radar.rotation.x = -Math.PI / 2; radar.position.y = 0.035; scene.add(radar);
+
     return {
       scene, camera, target: new THREE.Vector3(0, 0.6, 0), tags,
       fit: (a) => (a < 0.7 ? 1.55 : a < 1.1 ? 1.15 : 0.95),
       shift: (a) => (a < 0.8 ? 0.16 : 0),
       update(t) {
         eng.material.uniforms.uA.value = H.ease(t / 1.6);
+        radar.material.uniforms.uS.value = aNow + Math.max(0, t - 2.0) * (Math.PI * 2 / 8); radar.material.uniforms.uT.value = t; radar.material.uniforms.uA.value = H.smooth(2.0, 3.0, t);
         const sa = (((Date.now() / 1000) % 60) / 60) * Math.PI * 2;
         secDot.position.copy(at(sa, 1.25, 0.08));
         moons.forEach((m) => {

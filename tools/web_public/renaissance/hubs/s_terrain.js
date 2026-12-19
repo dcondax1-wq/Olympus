@@ -84,11 +84,12 @@ const hub = {
     geo.computeVertexNormals();
     const tMat = new THREE.ShaderMaterial({
       extensions: { derivatives: true },
-      uniforms: { uKey: { value: new THREE.Vector3(-0.55, 0.42, -0.72).normalize() }, uPmin: { value: pmin }, uK: { value: K }, uF: { value: F }, uRise: { value: 0 } },
+      uniforms: { uKey: { value: new THREE.Vector3(-0.55, 0.42, -0.72).normalize() }, uPmin: { value: pmin }, uK: { value: K }, uF: { value: F }, uRise: { value: 0 },
+        uTr: { value: new THREE.Vector3() }, uTrA: { value: 0 } },          // day-1219: the tracer's light on the ground + the same clock time on all 3 days
       vertexShader: `uniform float uRise; varying vec3 vW; varying vec3 vN; varying float vY;
         void main(){ vec3 p = position; vY = p.y; p.y *= uRise; vec4 w = modelMatrix * vec4(p,1.0); vW = w.xyz; vN = normalize(mat3(modelMatrix) * normal);
           gl_Position = projectionMatrix * viewMatrix * w; }`,
-      fragmentShader: `uniform vec3 uKey; uniform float uPmin; uniform float uK; uniform float uF; uniform float uRise; varying vec3 vW; varying vec3 vN; varying float vY;
+      fragmentShader: `uniform vec3 uKey; uniform float uPmin; uniform float uK; uniform float uF; uniform float uRise; uniform vec3 uTr; uniform float uTrA; varying vec3 vW; varying vec3 vN; varying float vY;
         float grid(float v){ float f = abs(fract(v - 0.5) - 0.5) / max(fwidth(v), 1e-4); return 1.0 - min(f, 1.0); }
         void main(){
           vec3 n = normalize(vN); vec3 V = normalize(cameraPosition - vW);
@@ -99,6 +100,8 @@ const hub = {
           float rim = pow(1.0 - max(dot(n, V), 0.0), 4.0); col += vec3(1.0,0.62,0.32) * rim * 0.10 * (0.3 + h);
           float pr = uPmin + (vY - uF) / uK; float on = smoothstep(0.6, 3.0, vY) * uRise;
           col += vec3(1.0,0.66,0.36) * (grid(pr / 50.0) * 0.045 + grid(pr / 250.0) * 0.26) * on;
+          vec2 dq = vW.xz - uTr.xz; float pool = exp(-dot(dq, dq) / 90.0); float slice = exp(-pow((vW.x - uTr.x) * 0.9, 2.0)) * smoothstep(0.5, 4.0, vY);
+          col += vec3(1.0, 0.6, 0.28) * (pool * 1.1 + slice * 0.38) * uTrA * (0.35 + 0.65 * h);
           float d = length(cameraPosition - vW); float fg = 1.0 - exp(-pow(d * 0.0023, 2.0));
           col = mix(col, vec3(0.07,0.035,0.016), fg * 0.85);
           gl_FragColor = vec4(col, 1.0);
@@ -196,6 +199,7 @@ const hub = {
           trc[3 * j] = a; trc[3 * j + 1] = a * 0.86; trc[3 * j + 2] = a * 0.66;
         }
         tg.attributes.position.needsUpdate = true; tg.attributes.color.needsUpdate = true;
+        tMat.uniforms.uTr.value.set(tra[0], tra[1], tra[2]); tMat.uniforms.uTrA.value = on * H.smooth(0, 0.04, k) * (1 - H.smooth(0.96, 1, k));
       },
     };
   },
