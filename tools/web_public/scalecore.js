@@ -9,7 +9,7 @@
   const n0 = (v, d = 0) => (v == null || isNaN(v)) ? '—' : Number(v).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
   const usd = (v) => (v == null || isNaN(v)) ? '—' : (v < 0 ? '-' : '') + '$' + Math.abs(Math.round(v)).toLocaleString('en-US');
   const sgn = (v) => (v == null || isNaN(v)) ? '—' : (v > 0 ? '+' : '') + usd(v);
-  const C = { good: 'var(--good,#22c55e)', bad: 'var(--bad,#ef5350)', warn: 'var(--warn,#d4a72c)', mut: 'var(--muted,#8a93a6)', line: 'var(--line,rgba(140,150,170,.25))', acc: 'var(--accent,#6aa9ff)' };
+  const C = { good: 'var(--good,#22c55e)', bad: 'var(--bad,#ef5350)', warn: 'var(--warn,#d97a27)', mut: 'var(--muted,#8a93a6)', line: 'var(--line,rgba(140,150,170,.25))', acc: 'var(--accent,#6aa9ff)' };
   const STAGE = { planned: ['planned', C.mut], eval: ['eval', C.acc], passed: ['passed', C.good], funded: ['funded', C.good], failed: ['failed: buy again', C.bad], lost: ['lost', C.bad], closed: ['closed', C.mut] };
   const card = (h, body, cls) => `<div class="sc-card ${cls || ''}">${h ? `<h3>${h}</h3>` : ''}${body}</div>`;
 

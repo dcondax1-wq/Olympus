@@ -22,7 +22,7 @@ APPS = ("hestia demeter apollo hera dionysus clio delphi pnyx planner mint mercu
         "kairos kratos argo pythia mintcity gallery").split()
 BG, THEME = "#1d1914", "#000000"
 HEAD = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#1d1914"/><circle cx="32" cy="32" r="26" fill="none" stroke="#9c6b3c" stroke-width="2"/>'
-G, I, B, O, T = "#c8a24a", "#f3ece0", "#9c6b3c", "#7f8a52", "#c96a4a"
+G, I, B, O, T = "#4a96c8", "#e0ebf3", "#9c6b3c", "#7f8a52", "#c96a4a"
 
 # glyphs redrawn where two apps looked alike or the mark was not a Greek one (Lyceum was a second temple next to Pnyx; Mint a bar chart; Mercury a ticket)
 GLYPHS = {
@@ -37,7 +37,7 @@ GLYPHS = {
     "mercury": f'<rect x="31" y="16" width="2" height="35" rx="1" fill="{I}"/><circle cx="32" cy="15" r="2.8" fill="{G}"/>'
                f'<path id="w" d="M31 21Q22 14 13 19Q19 20 21 24Q16 24 15 28Q22 27 31 27Z" fill="{G}"/><use href="#w" transform="translate(64 0) scale(-1 1)"/>'
                f'<path d="M32 29C42 32 22 38 32 42C41 45 25 48 32 51" fill="none" stroke="{O}" stroke-width="2.2" stroke-linecap="round"/>'
-               f'<path d="M32 29C22 32 42 38 32 42C23 45 39 48 32 51" fill="none" stroke="#e0b060" stroke-width="1.6" stroke-linecap="round" opacity=".9"/>',
+               f'<path d="M32 29C22 32 42 38 32 42C23 45 39 48 32 51" fill="none" stroke="#60ade0" stroke-width="1.6" stroke-linecap="round" opacity=".9"/>',
 }
 
 

@@ -57,7 +57,7 @@ GODS: tuple = (
     God("poseidon", "POSEIDON", "trident", "Liquidity", "god of the sea: the tide of money (Fed balance sheet minus the TGA and the "
         "reverse repo) that lifts or strands every boat", ("fred:WALCL", "fred:WTREGEN", "fred:RRPONTSYD"), "#38bdf8"),
     God("zeus", "ZEUS", "bolt", "Rates and the curve", "king of the gods: the price of money rules every other price",
-        ("fred:DGS10", "fred:DGS2", "fred:T10Y2Y", "fred:DFF", "treasury:curve"), "#facc15"),
+        ("fred:DGS10", "fred:DGS2", "fred:T10Y2Y", "fred:DFF", "treasury:curve"), "#159efa"),
     God("ares", "ARES", "sword", "Volatility", "god of war: fear, its term structure and dealer gamma",
         ("cboe:VIX", "cboe:VIX9D", "cboe:VIX3M", "cboe:VXN", "cboe:SKEW", "squeeze:dix"), "#f43f5e", lag=0),
     God("athena", "ATHENA", "owl", "The macro calendar", "goddess of wisdom and strategy: know the battle dates before you fight",

@@ -4,7 +4,7 @@
  * lines, and a pulsing gold last price. A drag turns it; it sways slowly by itself. With no WebGL (or the brain's 2D mode) it draws the same
  * on a 2D canvas. Labels are HTML (the page places them from api.labels()). Read only: no fetch, no storage.
  *   mount(box, THREE | null, chart) -> api { update(chart), labels() -> [{y, text, kind, color}], mode, dispose() }  */
-export const KIND_COLOR = { sweep: '#f1c14b', entry: '#ced1d4', stop: '#ef4444', target: '#77db89', fvg: '#7a7d80', fib: '#a2a5a8', leg: '#a2a5a8', level: '#626568', cisd: '#e9d58a' };
+export const KIND_COLOR = { sweep: '#4baff1', entry: '#ced1d4', stop: '#ef4444', target: '#77db89', fvg: '#7a7d80', fib: '#a2a5a8', leg: '#a2a5a8', level: '#626568', cisd: '#8ac3e9' };
 const UP = '#77db89', DN = '#ef4444';
 const W = 10, H = 5.4, D = 0.42;
 
@@ -35,7 +35,7 @@ function draw2d(cv, ch) {
     g.beginPath(); g.moveTo(X(i), Y(b.h)); g.lineTo(X(i), Y(b.l)); g.lineWidth = 1; g.stroke();
     const bw = Math.max(2, w / n * 0.62); g.fillRect(X(i) - bw / 2, Math.min(Y(b.o), Y(b.c)), bw, Math.max(1, Math.abs(Y(b.o) - Y(b.c))));
   });
-  g.fillStyle = '#f1c14b'; g.beginPath(); g.arc(X(n - 1), Y(ch.last), 3.5, 0, Math.PI * 2); g.fill();
+  g.fillStyle = '#4baff1'; g.beginPath(); g.arc(X(n - 1), Y(ch.last), 3.5, 0, Math.PI * 2); g.fill();
   return labelRows(ch).map((l) => ({ ...l, y: Y(l.price) }));
 }
 
@@ -89,7 +89,7 @@ export function mount(box, THREE, chart) {
         glow.position.set(0, S.y(l.price), -D * 1.3); root.add(glow); extras.push(glow);
       }
     }
-    const dot = new THREE.Mesh(new THREE.SphereGeometry(0.09, 16, 12), new THREE.MeshBasicMaterial({ color: 0xf1c14b }));
+    const dot = new THREE.Mesh(new THREE.SphereGeometry(0.09, 16, 12), new THREE.MeshBasicMaterial({ color: 0x4baff1 }));
     dot.position.set(X(n - 1) + step * 0.6, S.y(ch.last), 0); root.add(dot); extras.push(dot); api.dot = dot;
     root.position.set(0, -H / 2, 0);
   }

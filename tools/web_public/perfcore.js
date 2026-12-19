@@ -11,7 +11,7 @@
   const pct = (v, d = 0) => (v == null || isNaN(v)) ? '—' : n0(v, d) + '%';
   const fR = (v) => (v == null || isNaN(v)) ? '—' : (v > 0 ? '+' : '') + Number(v).toFixed(1) + 'R';
   const cl = (v) => v > 0 ? 'pf-up' : v < 0 ? 'pf-dn' : '';
-  const C = { good: 'var(--good,#22c55e)', bad: 'var(--bad,#ef5350)', warn: 'var(--warn,#d4a72c)', mut: 'var(--muted,#8a93a6)', line: 'var(--line,rgba(140,150,170,.25))', acc: 'var(--accent,#6aa9ff)' };
+  const C = { good: 'var(--good,#22c55e)', bad: 'var(--bad,#ef5350)', warn: 'var(--warn,#d97a27)', mut: 'var(--muted,#8a93a6)', line: 'var(--line,rgba(140,150,170,.25))', acc: 'var(--accent,#6aa9ff)' };
   const LV = { good: C.good, warn: C.warn, bad: C.bad };
   const TABS = [['range', 'Range'], ['exec', 'Live vs backtest'], ['exit', 'Exit efficiency'], ['robust', 'Robustness'], ['months', 'Months'], ['status', 'Status']];
   const stat = (l, v, s, c) => `<div class="pf-stat"><span>${esc(l)}</span><b class="${c || ''}">${v}</b>${s ? `<em>${s}</em>` : ''}</div>`;

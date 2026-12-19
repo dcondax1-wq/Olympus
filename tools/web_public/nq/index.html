@@ -39,7 +39,7 @@
 <script src="../olympus/a11y.js" defer></script>
 <script src="../olympus/agora-ui.js?v=25" defer></script><!-- stays eager: its shell() adds the header back link (late = a layout jump) -->
 <script src="../olympus/gate-nav.js?v=g27" defer></script><!-- the way back to the Gate + Go to (olympus/gate-nav.js) -->
-<script>(function () { var r = document.documentElement.style; r.setProperty('--oly-accent', '#c8a24a'); r.setProperty('--oly-accent-rgb', '241, 193, 75'); })();</script>
+<script>(function () { var r = document.documentElement.style; r.setProperty('--oly-accent', '#4a96c8'); r.setProperty('--oly-accent-rgb', '241, 193, 75'); })();</script>
 <link rel="stylesheet" href="nq.css?v=a14">
 <link rel="stylesheet" href="../nqdeep.css?v=3" media="print" onload="this.media='all'"><!-- perf: the deep views (.nqd-*) are far below the first screen: not render-blocking -->
 <link rel="stylesheet" href="nqdesk.css?v=15" media="print" onload="this.media='all'"><!-- day-olyperf: below the first screen, off the render-blocking budget -->
@@ -102,7 +102,7 @@
   <section class="tdc" id="todayCard" aria-labelledby="tdcH" data-todo="wait"><div class="tdc-h"><h2 id="tdcH">Today</h2><span class="tdc-age" id="tdcAge">loading</span></div></section>
   <!-- night-d-polish 2026-12-10: Strategy health (stratcard.js: ../aegis/data/health.json, else health.fixture.json as EXAMPLE, else hidden) -->
   <section class="sh" id="stratHealth" aria-label="Strategy health" hidden></section>
-  <style>.sh{padding:12px 14px;border-radius:16px;border:1px solid #3c3f43;background:#121519;margin:0 0 12px}.sh-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.sh-h h2{margin:0;font-size:1.05rem}.sh-age{font-size:.78rem;font-weight:700;color:#77db89}.sh-age.old{color:#f1c14b}.sh-say{margin:6px 0 8px;font-size:.9rem;line-height:1.35}.sh-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.sh-c{padding:8px 10px;border-radius:12px;border:1px solid #2f3236;background:#0f1012;min-width:0}.sh-l{display:block;font-size:.72rem;opacity:.75}.sh-v{display:block;font-size:1.15rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.sh-n{display:block;font-size:.72rem;opacity:.7}.sh-c.ok .sh-v{color:#77db89}.sh-c.warn .sh-v{color:#f1c14b}.sh-c.bad .sh-v{color:#ff8a8a}.sh-vd{margin:8px 0 0;font-size:.82rem;font-weight:700}.sh-a{display:inline-flex;align-items:center;min-height:44px;color:#f1c14b;font-weight:700;text-decoration:none}</style>
+  <style>.sh{padding:12px 14px;border-radius:16px;border:1px solid #3c3f43;background:#121519;margin:0 0 12px}.sh-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.sh-h h2{margin:0;font-size:1.05rem}.sh-age{font-size:.78rem;font-weight:700;color:#77db89}.sh-age.old{color:#f1984b}.sh-say{margin:6px 0 8px;font-size:.9rem;line-height:1.35}.sh-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.sh-c{padding:8px 10px;border-radius:12px;border:1px solid #2f3236;background:#0f1012;min-width:0}.sh-l{display:block;font-size:.72rem;opacity:.75}.sh-v{display:block;font-size:1.15rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.sh-n{display:block;font-size:.72rem;opacity:.7}.sh-c.ok .sh-v{color:#77db89}.sh-c.warn .sh-v{color:#f1984b}.sh-c.bad .sh-v{color:#ff8a8a}.sh-vd{margin:8px 0 0;font-size:.82rem;font-weight:700}.sh-a{display:inline-flex;align-items:center;min-height:44px;color:#f1984b;font-weight:700;text-decoration:none}</style>
   <!-- day-olymp3d: the activity strip (motion3d.js), height held (no CLS) -->
   <div class="m3-tick" id="m3Tick" role="region" aria-label="Latest activity" style="box-sizing:border-box;height:36px;margin:0 0 12px;overflow:hidden"></div>
   <!-- night-nq-main 2026-11-27: the hero (nqdesk.js hero / drawHero / heroScene; nqhero.css) -->
@@ -160,7 +160,7 @@
     function today() { var c = document.createElement('script'); c.src = 'todaycore.js?v=3'; c.onload = function () { var d = document.createElement('script'); d.src = 'todaycard.js?v=3'; document.body.appendChild(d); }; document.body.appendChild(c); } }, 300); });</script><!-- after load: off the eager-JS budget (f2-command: + todaycore / todaycard) -->
   <!-- day-strats 2026-11-27 (owner: "complete charts of each strategy"): the STRATEGY ROOMS (strat.html?s=...; a bot the hidden_bots switch hides has none), plain links (no script) -->
   <nav class="snav" id="stratNav" aria-label="Strategy rooms">
-    <a href="strat.html?s=lit" style="--c:#f1c14b"><b>Zlarior</b><small>LIT · live</small></a>
+    <a href="strat.html?s=lit" style="--c:#4baff1"><b>Zlarior</b><small>LIT · live</small></a>
     <a href="strat.html?s=atlas" style="--c:#9da0a4"><b>ATLAS</b><small>live</small></a>
     <a href="strat.html?s=poseidon" style="--c:#77db89"><b>POSEIDON</b><small>order flow · paper</small></a>
   </nav>

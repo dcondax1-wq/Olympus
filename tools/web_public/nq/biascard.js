@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   var EMO = { 'Daily trend': '📈', 'Overnight direction': '🌙', 'Overnight liquidity taken': '💧' };
-  var COL = { LONG: '#f1c14b', SHORT: '#ff7a93', NEUTRAL: '#7a7d81' };
+  var COL = { LONG: '#4baff1', SHORT: '#ff7a93', NEUTRAL: '#7a7d81' };
   var SVG = 'http://www.w3.org/2000/svg';
   function num(v, d) { v = Number(v); return isFinite(v) ? v : d; }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; }

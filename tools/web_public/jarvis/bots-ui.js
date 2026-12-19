@@ -21,7 +21,7 @@ function style() {
   s.textContent = `
 .jx-bots{margin:8px auto 0;max-width:560px;padding:10px 12px;border-radius:14px;background:rgba(239,238,235,.05);border:1px solid rgba(239,238,235,.12);text-align:left;box-sizing:border-box;width:100%}
 .jx-bots[hidden]{display:none}
-.jx-bots[data-state=bad]{border-color:rgba(207,132,110,.55)}.jx-bots[data-state=warn]{border-color:rgba(213,174,74,.5)}
+.jx-bots[data-state=bad]{border-color:rgba(207,132,110,.55)}.jx-bots[data-state=warn]{border-color:rgba(222,138,65,.5)}
 .jx-bots .h{display:flex;align-items:center;gap:6px;margin:0 0 8px;font-size:13px;letter-spacing: .02em;text-transform: none;opacity:.9;flex-wrap:wrap}
 .jx-bots .h span{flex:1;min-width:60px}
 .jx-bots .h button,.jx-bots .card button.x{font:inherit;font-size:13px;min-height:44px;padding:3px 12px;border-radius:999px;color:inherit;letter-spacing:.02em;text-transform:none;
@@ -33,7 +33,7 @@ function style() {
 .jx-bots ul.lights em{font-style:normal;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .jx-bots .dot{flex:0 0 auto;width:11px;height:11px;border-radius:50%;background:#847867;box-shadow: 0 4px 14px rgba(0,0,0,.32)}
 .jx-bots li[data-level=ok] .dot{background:#a2ad5a;box-shadow: 0 4px 14px rgba(0,0,0,.32)}
-.jx-bots li[data-level=warn] .dot{background:#d5ae4a;box-shadow: 0 4px 14px rgba(0,0,0,.32)}
+.jx-bots li[data-level=warn] .dot{background:#de8a41;box-shadow: 0 4px 14px rgba(0,0,0,.32)}
 .jx-bots li[data-level=bad] .dot{background:#cf846e;box-shadow: 0 4px 14px rgba(0,0,0,.32)}
 .jx-bots li[data-active=true] .dot{animation:jxbp 1.4s ease-in-out infinite}
 @keyframes jxbp{0%,100%{transform:scale(1)}50%{transform:scale(1.35)}}

@@ -121,9 +121,9 @@ const SCENES = {
 
   aegis(env) {
     const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(36, 1, 0.1, 200); cam.position.set(2.4, 0.8, 12); cam.lookAt(0.3, 0, 0);
-    scene.add(new THREE.AmbientLight(0x404858, 0.8)); const key = new THREE.DirectionalLight(0xffe2b0, 2.2); key.position.set(4, 5, 8); scene.add(key);
+    scene.add(new THREE.AmbientLight(0x404858, 0.8)); const key = new THREE.DirectionalLight(0xb0dfff, 2.2); key.position.set(4, 5, 8); scene.add(key);
     const warm = new THREE.PointLight(0xffc070, 20, 20, 1.5); warm.position.set(-1, 0, 2); scene.add(warm);
-    const gold = metal(0xc8a050, 0x1a1006), dark = metal(0x23262c);
+    const gold = metal(0x5098c8, 0x1a1006), dark = metal(0x23262c);
     // the frame in the wall and the round door on its hinge (left edge)
     const frame = new THREE.Mesh(new THREE.TorusGeometry(3.15, 0.32, 16, 96), gold); scene.add(frame);
     const hinge = new THREE.Group(); hinge.position.set(-3.0, 0, 0.2); scene.add(hinge);
@@ -136,9 +136,9 @@ const SCENES = {
     for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2, b = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.25, 12), gold); b.rotation.x = Math.PI / 2; b.position.set(Math.cos(a) * 2.75, Math.sin(a) * 2.75, 0.36); door.add(b); }
     // behind it: the holographic city the vault protects
     const R = rng(9), hc = new THREE.Group(); hc.position.set(0, -1.6, -2.2); scene.add(hc);
-    const geo = new THREE.BoxGeometry(1, 1, 1), hm = new THREE.MeshBasicMaterial(add(0x7fb8ff, 0.45)), em = new THREE.MeshBasicMaterial(add(0xffd27a, 0.55));
+    const geo = new THREE.BoxGeometry(1, 1, 1), hm = new THREE.MeshBasicMaterial(add(0x7fb8ff, 0.45)), em = new THREE.MeshBasicMaterial(add(0x7acaff, 0.55));
     for (let i = 0; i < 70; i++) { const h = 0.3 + Math.pow(R(), 2) * 2.6, b = new THREE.Mesh(geo, R() < 0.15 ? em : hm); b.scale.set(0.25 + R() * 0.3, h, 0.25 + R() * 0.3); b.position.set((R() - 0.5) * 5, h / 2, (R() - 0.5) * 3); hc.add(b); }
-    const hglow = sprite(GLOW || (GLOW = glowTex()), 0xffd890, 8, 0.35); hglow.position.set(0, 0.2, -1.5); scene.add(hglow);
+    const hglow = sprite(GLOW || (GLOW = glowTex()), 0x90d3ff, 8, 0.35); hglow.position.set(0, 0.2, -1.5); scene.add(hglow);
     let open = 0.25, want = 0.25, tint = [1, 0.8, 0.45];
     return { scene, camera: cam,
       set(p) {
@@ -157,22 +157,22 @@ const SCENES = {
 
   gateway(env) {
     const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(42, 1, 0.1, 400); cam.position.set(0, 0.6, 13); cam.lookAt(0, 0.6, 0);
-    scene.add(new THREE.AmbientLight(0x404a66, 0.9)); const key = new THREE.DirectionalLight(0xffe0b0, 1.6); key.position.set(3, 4, 6); scene.add(key);
-    const frame = new THREE.Mesh(new THREE.TorusGeometry(4, 0.38, 20, 128), metal(0xb89550, 0x140c04)); frame.position.y = 0.6; scene.add(frame);
-    const lip = ring(3.62, 0.05, 0xffe0a0, 2.0); lip.position.y = 0.6; scene.add(lip);
+    scene.add(new THREE.AmbientLight(0x404a66, 0.9)); const key = new THREE.DirectionalLight(0xb0dfff, 1.6); key.position.set(3, 4, 6); scene.add(key);
+    const frame = new THREE.Mesh(new THREE.TorusGeometry(4, 0.38, 20, 128), metal(0x508eb8, 0x140c04)); frame.position.y = 0.6; scene.add(frame);
+    const lip = ring(3.62, 0.05, 0xa0d9ff, 2.0); lip.position.y = 0.6; scene.add(lip);
     const ticks = new THREE.Group(); ticks.position.y = 0.6; scene.add(ticks);
-    for (let i = 0; i < 36; i++) { const a = (i / 36) * Math.PI * 2, b = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.35, 0.2), new THREE.MeshBasicMaterial(add(0xffd890, 1.4))); b.position.set(Math.cos(a) * 4.45, Math.sin(a) * 4.45, 0.2); b.rotation.z = a + Math.PI / 2; ticks.add(b); }
+    for (let i = 0; i < 36; i++) { const a = (i / 36) * Math.PI * 2, b = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.35, 0.2), new THREE.MeshBasicMaterial(add(0x90d3ff, 1.4))); b.position.set(Math.cos(a) * 4.45, Math.sin(a) * 4.45, 0.2); b.rotation.z = a + Math.PI / 2; ticks.add(b); }
     const portal = new THREE.Mesh(new THREE.CircleGeometry(3.6, 96), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uT: { value: 0 } },
       vertexShader: 'varying vec2 vP; void main() { vP = position.xy / 3.6; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
       fragmentShader: `uniform float uT; varying vec2 vP; void main() { float r = length(vP), a = atan(vP.y, vP.x);
         float sw = 0.5 + 0.5 * sin(a * 6.0 + r * 16.0 - uT * 1.6), sw2 = 0.5 + 0.5 * sin(a * 11.0 - r * 26.0 + uT * 1.1);
-        vec3 c = vec3(1.0, 0.88, 0.62) * exp(-r * r * 9.0) * 1.6 + vec3(0.4, 0.6, 1.0) * (sw * 0.35 + sw2 * 0.15) * (1.0 - r) + vec3(0.7, 0.55, 1.0) * smoothstep(0.7, 1.0, r) * 0.4;
+        vec3 c = vec3(0.62, 0.85, 1.00) * exp(-r * r * 9.0) * 1.6 + vec3(0.4, 0.6, 1.0) * (sw * 0.35 + sw2 * 0.15) * (1.0 - r) + vec3(0.7, 0.55, 1.0) * smoothstep(0.7, 1.0, r) * 0.4;
         gl_FragColor = vec4(c * (1.0 - smoothstep(0.97, 1.0, r)), 1.0); }` }));
     portal.position.y = 0.6; scene.add(portal);
-    const core = sprite(GLOW || (GLOW = glowTex()), 0xfff0d0, 6, 0.9); core.position.y = 0.6; scene.add(core);
+    const core = sprite(GLOW || (GLOW = glowTex()), 0xd0ecff, 6, 0.9); core.position.y = 0.6; scene.add(core);
     // the steps and two pylons, stars behind
     for (let i = 0; i < 5; i++) { const s = new THREE.Mesh(new THREE.BoxGeometry(7 - i * 0.9, 0.18, 1.2), metal(0x2a2f3a)); s.position.set(0, -3.6 + i * 0.18, 2.5 - i * 0.6); scene.add(s); }
-    for (const x of [-4.8, 4.8]) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.8, 6.5, 0.8), metal(0x30343e, 0x0a0a14)); p.position.set(x, -0.4, -0.5); scene.add(p); const l = new THREE.Mesh(new THREE.BoxGeometry(0.06, 5.6, 0.06), new THREE.MeshBasicMaterial(add(0xffd27a, 1.5))); l.position.set(x, -0.4, -0.08); scene.add(l); }
+    for (const x of [-4.8, 4.8]) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.8, 6.5, 0.8), metal(0x30343e, 0x0a0a14)); p.position.set(x, -0.4, -0.5); scene.add(p); const l = new THREE.Mesh(new THREE.BoxGeometry(0.06, 5.6, 0.06), new THREE.MeshBasicMaterial(add(0x7acaff, 1.5))); l.position.set(x, -0.4, -0.08); scene.add(l); }
     const R = rng(3), st = []; for (let i = 0; i < 500; i++) st.push((R() - 0.5) * 80, (R() - 0.5) * 40, -20 - R() * 40);
     scene.add(points(st, 0xbfd4ff, 0.25, 0.8));
     return { scene, camera: cam, set() {},
@@ -227,7 +227,7 @@ const SCENES = {
 
   athena(env) {
     const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(46, 1, 0.1, 200); cam.position.set(0, 2.2, 9); cam.lookAt(0, 2.0, 0);
-    scene.add(new THREE.AmbientLight(0x3a3020, 0.7)); const pl = new THREE.PointLight(0xffd8a0, 20, 30, 1.4); pl.position.set(0, 3, 0); scene.add(pl);
+    scene.add(new THREE.AmbientLight(0x20303a, 0.7)); const pl = new THREE.PointLight(0xa0d9ff, 20, 30, 1.4); pl.position.set(0, 3, 0); scene.add(pl);
     // a ring of shelves round the light core; each slot lights for an idea on file
     const slots = 240, geo = new THREE.BoxGeometry(0.22, 0.32, 0.12);
     const lit = new THREE.InstancedMesh(geo, new THREE.MeshBasicMaterial({ color: 0xffffff }), slots), M4 = new THREE.Matrix4(), C = new THREE.Color();
@@ -237,10 +237,10 @@ const SCENES = {
     }
     scene.add(lit);
     const shelf = metal(0x3a2c1c, 0x0a0602); for (let row = 0; row <= 6; row++) { const s = new THREE.Mesh(new THREE.CylinderGeometry(6.15, 6.15, 0.06, 64, 1, true, Math.PI - 1.3, 2.6), shelf); s.position.set(0, 0.28 + row * 0.55, 1); scene.add(s); }
-    const col = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 6, 32, 1, true), new THREE.MeshBasicMaterial(Object.assign(add(0xffd890, 0.45), { side: THREE.DoubleSide })));
+    const col = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 6, 32, 1, true), new THREE.MeshBasicMaterial(Object.assign(add(0x90d3ff, 0.45), { side: THREE.DoubleSide })));
     col.position.y = 2.2; scene.add(col);
-    const rings = []; for (let i = 0; i < 3; i++) { const r = ring(1.1 + i * 0.35, 0.02, i === 1 ? 0x9fc4ff : 0xffd27a, 1.3); r.position.y = 1.2 + i * 1.0; r.rotation.x = Math.PI / 2; scene.add(r); rings.push(r); }
-    const g1 = sprite(GLOW || (GLOW = glowTex()), 0xffd890, 6, 0.6); g1.position.y = 2.2; scene.add(g1);
+    const rings = []; for (let i = 0; i < 3; i++) { const r = ring(1.1 + i * 0.35, 0.02, i === 1 ? 0x9fc4ff : 0x7acaff, 1.3); r.position.y = 1.2 + i * 1.0; r.rotation.x = Math.PI / 2; scene.add(r); rings.push(r); }
+    const g1 = sprite(GLOW || (GLOW = glowTex()), 0x90d3ff, 6, 0.6); g1.position.y = 2.2; scene.add(g1);
     const floor = new THREE.Mesh(new THREE.CircleGeometry(9, 64), new THREE.MeshStandardMaterial({ color: 0x120e0a, metalness: 0.9, roughness: 0.25 })); floor.rotation.x = -Math.PI / 2; scene.add(floor);
     let fill = 0;
     return { scene, camera: cam,
@@ -263,7 +263,7 @@ function still(el, kind, capOn, snap) {
     try { c.getContext('2d').drawImage(snap, 0, 0, c.width, c.height); el.insertBefore(c, el.firstChild); return c; } catch (e) { /* fall through */ }
   }
   const g = c.getContext('2d'), cx = c.width / 2, cy = c.height * (capOn ? 0.38 : 0.48), r = Math.min(c.width, c.height) * (capOn ? 0.26 : 0.32);
-  const col = { prometheus: '#5aa8ff', reactor: '#7fd2ff', aegis: '#ffc860', gateway: '#ffd890', titan: '#6fa8ff', athena: '#ffd27a' }[kind] || '#8ab4ff';
+  const col = { prometheus: '#5aa8ff', reactor: '#7fd2ff', aegis: '#60bfff', gateway: '#90d3ff', titan: '#6fa8ff', athena: '#7acaff' }[kind] || '#8ab4ff';
   let gr = g.createRadialGradient(cx, cy, 0, cx, cy, r * 2.2); gr.addColorStop(0, col + '55'); gr.addColorStop(1, '#03050a00');
   g.fillStyle = '#03050a'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = gr; g.fillRect(0, 0, c.width, c.height);
   g.strokeStyle = col; g.lineWidth = 2 * dpr; g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.stroke();
@@ -289,7 +289,7 @@ export function mount(el, kind, opts) {
     el.appendChild(scrim);
     cap = d.createElement('div'); cap.className = 'oly-hero-cap';
     cap.style.cssText = 'position:absolute;left:12px;right:12px;bottom:10px;z-index:2;font:600 11px/1.3 -apple-system,system-ui,sans-serif;color:#cfe0ff;text-shadow:0 1px 6px #000;pointer-events:none;letter-spacing:.02em';
-    cap.innerHTML = '<span style="display:block;color:#ffcf7a;letter-spacing:.14em;text-transform:uppercase;font-size:9.5px"></span><b style="font-size:17px;color:#fff"></b> <span></span>';
+    cap.innerHTML = '<span style="display:block;color:#7acaff;letter-spacing:.14em;text-transform:uppercase;font-size:9.5px"></span><b style="font-size:17px;color:#fff"></b> <span></span>';
     el.appendChild(cap);
   }
   const H = { kind, still: false, why: '', frames: 0, stopped: false, M: null };

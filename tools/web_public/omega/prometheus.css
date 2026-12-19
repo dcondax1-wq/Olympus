@@ -12,8 +12,8 @@
 .pm-tools { position: absolute; left: var(--gut); right: var(--gut); bottom: 8px; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 10px; pointer-events: none; }
 .pm-hint { font-size: 11px; letter-spacing: .04em; color: var(--text2); text-shadow: 0 1px 3px #000; }
 .pm-free { pointer-events: auto; min-height: 36px; padding: 0 12px; border-radius: 18px; font-size: 12px; color: var(--text2); background: rgba(4,7,10,.55);
-  box-shadow: inset 0 0 0 1px rgba(241,193,75,.18); }
-.pm-free[aria-pressed='true'] { color: var(--gold-hi); box-shadow: inset 0 0 0 1px rgba(241,193,75,.5); }
+  box-shadow: inset 0 0 0 1px rgba(75,175,241,.18); }
+.pm-free[aria-pressed='true'] { color: var(--gold-hi); box-shadow: inset 0 0 0 1px rgba(75,175,241,.5); }
 .pm-free::before { content: ''; position: absolute; inset: -6px; }
 .pm-free { position: relative; }
 
@@ -45,7 +45,7 @@ html[data-mode='terminal'] .pm-hud { margin-top: 6px; }
 .pm-card-line { margin: 0; color: var(--text2); font-size: 13.5px; line-height: 1.38; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .pm-card-act { display: flex; gap: 8px; margin-top: 12px; }
 .pm-card-act .o-btn { flex: 1; }
-.pm-step { width: 44px; height: 44px; border-radius: 22px; font-size: 22px; color: var(--gold-hi); background: rgba(241,193,75,.07); box-shadow: inset 0 0 0 1px var(--hair2); }
+.pm-step { width: 44px; height: 44px; border-radius: 22px; font-size: 22px; color: var(--gold-hi); background: rgba(75,175,241,.07); box-shadow: inset 0 0 0 1px var(--hair2); }
 
 /* state dots (shared by the card, the list, the legend) */
 .pm-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--text3); }
@@ -55,13 +55,13 @@ html[data-mode='terminal'] .pm-hud { margin-top: 6px; }
 .pm-dot[data-st='stale'] { background: #8a6b72; }
 .pm-dot[data-st='waiting'] { background: transparent; box-shadow: inset 0 0 0 1.5px var(--text3); }
 .pm-fibre { display: inline-block; width: 22px; height: 2px; border-radius: 1px; background: rgba(122,125,128,.35); vertical-align: middle; margin-right: 2px; }
-.pm-fibre.on { background: linear-gradient(90deg, rgba(255,227,154,0), var(--gold-hi), rgba(255,227,154,0)); box-shadow: 0 0 6px rgba(241,193,75,.7); }
+.pm-fibre.on { background: linear-gradient(90deg, rgba(154,215,255,0), var(--gold-hi), rgba(154,215,255,0)); box-shadow: 0 0 6px rgba(75,175,241,.7); }
 
 /* the region list */
 .pm-list .o-row { cursor: pointer; }
 .pm-list .o-row .t div { font-weight: 600; }
 .pm-list .o-row b { font-size: 13.5px; max-width: 34%; overflow: hidden; text-overflow: ellipsis; text-align: right; }
-.pm-list .o-row[aria-current='true'] { background: linear-gradient(90deg, rgba(241,193,75,.10), rgba(11,14,17,.62) 60%); }
+.pm-list .o-row[aria-current='true'] { background: linear-gradient(90deg, rgba(75,175,241,.10), rgba(11,14,17,.62) 60%); }
 .pm-list .num { flex: none; width: 18px; font-size: 11px; color: var(--text3); font-variant-numeric: tabular-nums; }
 
 /* the legend */

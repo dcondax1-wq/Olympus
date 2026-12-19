@@ -17,7 +17,7 @@ const NS = (window.NQX = window.NQX || {});
 const DASH = '—';
 const COST = { max: 0, frames: 0, plates: 0 };
 const tierN = (n) => { const t = NS.gl && NS.gl.tier; return Math.round(n * (t === 'low' ? 0.35 : t === 'mid' ? 0.65 : 1)); };   // gl v8 device tier   // this lane's own work per frame (ms), for the motion budget
-const COL = { violet: '#9d59ee', deep: '#3e255e', mid: '#4d2e76', gold: '#f1c14b', mint: '#77db89', red: '#ff4d6a', white: '#f6f1ff', mute: '#a89cc0' };
+const COL = { violet: '#9d59ee', deep: '#3e255e', mid: '#4d2e76', gold: '#4baff1', mint: '#77db89', red: '#ff4d6a', white: '#f6f1ff', mute: '#a89cc0' };
 const num = (v) => (v === null || v === undefined || v === '' || !Number.isFinite(+v) ? null : +v);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; };
 const px = (p) => (num(p) === null ? DASH : (+p).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
@@ -66,7 +66,7 @@ function poster(host, C, Lo, PL) {
   const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0b0616'); g.addColorStop(0.6, '#1a0d33'); g.addColorStop(1, '#050309'); x.fillStyle = g; x.fillRect(0, 0, W, H);
   // a pseudo-3D: x = time, y = price (from the ground line up), towers rise from their close
   const top = H * 0.14, bot = H * 0.86, sx = (f) => 18 + f * (W - 36), sy = (p) => bot - (p + 0.5) * (bot - top);
-  for (const L of Lo.lakes) { x.strokeStyle = L.taken ? 'rgba(168,156,192,.35)' : L.side > 0 ? 'rgba(241,193,75,.75)' : 'rgba(119,219,137,.75)'; x.lineWidth = L.taken ? 1 : 3; x.setLineDash(L.taken ? [4, 4] : []);
+  for (const L of Lo.lakes) { x.strokeStyle = L.taken ? 'rgba(168,156,192,.35)' : L.side > 0 ? 'rgba(75,175,241,.75)' : 'rgba(119,219,137,.75)'; x.lineWidth = L.taken ? 1 : 3; x.setLineDash(L.taken ? [4, 4] : []);
     x.beginPath(); x.moveTo(12, sy(L.p)); x.lineTo(W - 12, sy(L.p)); x.stroke(); x.setLineDash([]);
     x.fillStyle = '#f6f1ff'; x.font = "600 10px 'JetBrains Mono', ui-monospace, monospace"; x.fillText(`${L.label} ${px(L.price)}${L.taken ? ' · taken' : ''}`, 14, sy(L.p) - 4); }
   const bw = Math.max(1, (W - 36) / Lo.towers.length * 0.8);
@@ -93,7 +93,7 @@ const LAKE_F = 'uniform vec3 uC; uniform float uOn; uniform float uT; varying ve
 const SKY_F = 'uniform float uNight; uniform float uT; varying vec3 vP;'
   + 'float h(vec3 p){ return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }'
   + 'void main(){ vec3 d = normalize(vP); float y = d.y;'
-  + ' vec3 day = mix(vec3(0.42, 0.24, 0.62), vec3(0.09, 0.05, 0.2), smoothstep(0.0, 0.6, y)) + vec3(0.95, 0.75, 0.3) * pow(max(dot(d, normalize(vec3(0.6, 0.18, -1.0))), 0.0), 24.0) * 0.9;'
+  + ' vec3 day = mix(vec3(0.42, 0.24, 0.62), vec3(0.09, 0.05, 0.2), smoothstep(0.0, 0.6, y)) + vec3(0.30, 0.69, 0.95) * pow(max(dot(d, normalize(vec3(0.6, 0.18, -1.0))), 0.0), 24.0) * 0.9;'
   + ' vec3 night = mix(vec3(0.12, 0.05, 0.2), vec3(0.01, 0.005, 0.03), smoothstep(-0.05, 0.5, y));'
   + ' vec3 c = mix(day, night, uNight); vec3 q = floor(d * 220.0); float s = step(0.996, h(q)) * smoothstep(0.0, 0.2, y) * uNight * (0.6 + 0.4 * sin(uT * 2.0 + h(q) * 40.0));'
   + ' gl_FragColor = vec4(c + vec3(s), 1.0); }';

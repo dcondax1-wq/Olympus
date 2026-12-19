@@ -29,7 +29,7 @@ export function ready() {
     scene.add(new THREE.HemisphereLight('#fff7ec', '#6d5f52', 1.25));
     const key = new THREE.DirectionalLight('#fff3e2', 2.1); key.position.set(1.6, 2.4, 3.2); scene.add(key);
     const fill = new THREE.DirectionalLight('#dfe7f5', 0.7); fill.position.set(-2.5, 1.2, 1.5); scene.add(fill);
-    const rim = new THREE.DirectionalLight('#fff1dc', 1.3); rim.position.set(-1.0, 2.0, -2.6); scene.add(rim);
+    const rim = new THREE.DirectionalLight('#dcf1ff', 1.3); rim.position.set(-1.0, 2.0, -2.6); scene.add(rim);
     S.r = r; S.scene = scene; S.cam = new THREE.PerspectiveCamera(22, 1, 0.05, 60); S.ok = true;
     return true;
   })().catch(() => { S.ok = false; return false; });

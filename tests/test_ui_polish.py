@@ -428,7 +428,7 @@ def part_c(F, tmp, shots):
         col = pg.evaluate("() => getComputedStyle(document.documentElement).getPropertyValue('--bot').trim()")
         top = pg.query_selector("#page > .pl-bot .su-acct[data-bot='blitz']")
         bz = pg.evaluate("() => getComputedStyle(document.documentElement).getPropertyValue('--bz').trim()")
-        check("c. a bot tab opens on its account card, in the bot's colour (BLITZ's --bz: AGORA's #dac08b since 2026-11-09, a theme's a11 under a look)",
+        check("c. a bot tab opens on its account card, in the bot's colour (BLITZ's --bz: AGORA's #8bbada since 2026-11-09, a theme's a11 under a look)",
               top is not None and col and col.lower() == bz.lower(), (col, bz))
         pg.click("#tabs a[data-t='money']")
         pg.wait_for_timeout(900)

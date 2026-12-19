@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>/* RETIRED (owner 2026-12-19, "no gold, new pages"): this old page opens its current one for a person. Its own tests (navigator.webdriver) still load it. Guard: tests/test_no_gold.py */
+(function(){try{if(window.top!==window||navigator.webdriver)return;location.replace('index.html'+location.hash);}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Jarvis Core</title>
 <meta name="description" content="Demo of the animated Jarvis core: the violet 3D reactor, its five states, designs, themes and effects levels.">
@@ -22,7 +24,7 @@ h1 { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: .05em; text-a
 .row { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; }
 button { font: inherit; font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--c); background: rgba(8,11,14,.75);
   border: 1px solid var(--dim); border-radius: 999px; padding: 9px 13px; cursor: pointer; }
-button[aria-pressed="true"] { color: #f3ece0; border-color: var(--c); box-shadow: 0 0 0 1px var(--c) inset, 0 0 16px rgba(var(--cr), .35); }
+button[aria-pressed="true"] { color: #e0ebf3; border-color: var(--c); box-shadow: 0 0 0 1px var(--c) inset, 0 0 16px rgba(var(--cr), .35); }
 button[data-s="alert"][aria-pressed="true"] { border-color: #ff4d6d; box-shadow: 0 0 0 1px #ff4d6d inset, 0 0 16px rgba(255,77,109,.35); }
 .lbl { text-align: center; font-size: 10px; letter-spacing: .05em; color: var(--mut); margin: 4px 0 0; }
 label { display: flex; align-items: center; gap: 10px; color: var(--mut); font-size: 12px; justify-content: center; letter-spacing: .05em; }
@@ -75,8 +77,8 @@ const core = mountCore(document.getElementById('core'), o);
 window.core = core;                         // for the tests and the console
 const WORD = { idle: 'STANDBY', listening: 'LISTENING', thinking: 'THINKING', speaking: 'SPEAKING', alert: 'ALERT' };
 // the old Jarvis theme colours (static/themes.css, themes4.css)
-const THEMES = { violet: { c: '#9c6b3c', c2: '#9c6b3c', c3: '#c9a06a', tint: '#dfe2e5' }, reactor: { c: '#9c6b3c', c2: '#9c6b3c', c3: '#8b7259', tint: '#d9dcdf' },
-  stark: { c: '#ffbe3d', c2: '#d6281f', c3: '#7fa6bd', tint: '#fff1d0' }, ice: { c: '#8b7259', c2: '#8b7259', c3: '#7fa6bd', tint: '#e6fbff' },
+const THEMES = { violet: { c: '#9c6b3c', c2: '#9c6b3c', c3: '#6aa3c9', tint: '#dfe2e5' }, reactor: { c: '#9c6b3c', c2: '#9c6b3c', c3: '#8b7259', tint: '#d9dcdf' },
+  stark: { c: '#3db1ff', c2: '#d6281f', c3: '#7fa6bd', tint: '#d0ecff' }, ice: { c: '#8b7259', c2: '#8b7259', c3: '#7fa6bd', tint: '#e6fbff' },
   emerald: { c: '#7f8a52', c2: '#059669', c3: '#b4ff3c', tint: '#dcfff0' } };
 function group(sel, attr, fn) {
   const bs = [...document.querySelectorAll(sel + ' button')];

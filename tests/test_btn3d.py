@@ -37,7 +37,7 @@ def static():
     a11y, nav = (OLY / "a11y.js").read_text(encoding="utf-8"), (OLY / "gate-nav.js").read_text(encoding="utf-8")
     check("a. btn3d.js, btn3d.css, ambient3d.js and the lab exist", (OLY / "btn3d-lab.html").exists())
     cols = set(c.lower() for c in re.findall(r"#[0-9a-fA-F]{6}\b", js + css + amb))
-    check("a. graphite colours (violet retired 2026-12-15): grey #7a7d80, gold #f1c14b, mint #77db89, light grey #ced1d4", {"#7a7d80", "#f1c14b", "#77db89", "#ced1d4"} <= cols, cols)
+    check("a. graphite colours (violet retired 2026-12-15): grey #7a7d80, gold #4baff1, mint #77db89, light grey #ced1d4", {"#7a7d80", "#4baff1", "#77db89", "#ced1d4"} <= cols, cols)
 
     def bad(h):
         r, g, b = int(h[1:3], 16), int(h[3:5], 16), int(h[5:7], 16)

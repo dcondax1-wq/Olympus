@@ -418,7 +418,7 @@ export function css() {
   const s = document.createElement('style');
   s.id = 'tc-css';
   s.textContent = `
-.tc{--tc-good:var(--good,#2ee59d);--tc-bad:var(--bad,#ff5a7a);--tc-warn:var(--warn,#f7b955);--tc-gold:var(--gold,#f2c35b);--tc-acc:var(--accent,var(--brand,#6d7cff));
+.tc{--tc-good:var(--good,#2ee59d);--tc-bad:var(--bad,#ff5a7a);--tc-warn:var(--warn,#f7a155);--tc-gold:var(--gold,#f2a15b);--tc-acc:var(--accent,var(--brand,#6d7cff));
  --tc-teal:var(--accent-2,#3ee0c8);--tc-ink:var(--ink,#eef1f8);--tc-ink2:var(--ink-2,#a9b1c3);--tc-mut:var(--muted,#6f788b);--tc-panel:#0b0e14;
  --tc-up:var(--candle-up,#2ebd8f);--tc-dn:var(--candle-down,#f0506e);color:var(--tc-ink);font-family:var(--sans,system-ui,sans-serif);min-width:0}
 .tc-head{display:grid;gap:3px;margin-bottom:6px}
@@ -456,7 +456,7 @@ export function css() {
 .tc-x{stroke-width:2.2;stroke-linecap:round;fill:none}
 .tc-pill rect{fill:currentColor;stroke:none}.tc-pill text{fill:#0b0d12;stroke:none}
 .tc-box{fill-opacity:.07;stroke-width:1;stroke-dasharray:3 3;stroke-opacity:.7}
-.tc-box-Asia{fill:#6d7cff;stroke:#6d7cff;color:#8f9bff}.tc-box-London{fill:#f7b955;stroke:#f7b955;color:#f7b955}.tc-box-NY{fill:#3ee0c8;stroke:#3ee0c8;color:#3ee0c8}
+.tc-box-Asia{fill:#6d7cff;stroke:#6d7cff;color:#8f9bff}.tc-box-London{fill:#55b6f7;stroke:#55b6f7;color:#55b6f7}.tc-box-NY{fill:#3ee0c8;stroke:#3ee0c8;color:#3ee0c8}
 text.tc-boxl{fill:currentColor;opacity:.9;stroke:none}
 .tc-lvl{stroke-width:1.3;stroke-dasharray:6 4}.tc-bsl{stroke:var(--bsl,#ff9b5c)}.tc-ssl{stroke:var(--ssl,#6d9bff)}
 .tc-l-bsl{fill:var(--bsl,#ff9b5c)}.tc-l-ssl{fill:var(--ssl,#6d9bff)}.tc-l-good{fill:var(--tc-good)}.tc-l-bad{fill:var(--tc-bad)}

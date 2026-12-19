@@ -357,7 +357,7 @@ export class Holo extends View {
       const reward = ok(tr.target) ? mkBox('#22f0a6', 0.075) : null;
       // the stop path as a neon step line
       const sp = steps.map((s) => ({ t: s[0], px: s[1], h: this._hbar(g, this._neon('#ff7a59', 1.5, 1), 0, 0, this.Y(s[1]), dep / 2 + 0.01, 0.03) }));
-      const vSteps = sp.slice(1).map((s, i) => this._vbar(g, this._neon('#ffb347', 1.6, 1), this.X(s.t), this.Y(sp[i].px), this.Y(s.px), dep / 2 + 0.01, 0.03));
+      const vSteps = sp.slice(1).map((s, i) => this._vbar(g, this._neon('#47b5ff', 1.6, 1), this.X(s.t), this.Y(sp[i].px), this.Y(s.px), dep / 2 + 0.01, 0.03));
       const tgtLine = ok(tr.target) ? this._hbar(g, this._neon('#22f0a6', 1.4, 0.95), 0, 0, this.Y(tr.target), dep / 2 + 0.01, 0.028) : null;
       // exit marker + the trade's $ / R
       let exM = null;
@@ -391,16 +391,16 @@ export class Holo extends View {
     // 1 sweep: a cone pointing at the extreme (t_ext when the data has it: the bar that made it) + the swept level lines
     const tS = ok(S.t_ext) ? S.t_ext : S.t_sweep;
     const yS = this.Y(S.sweep_ext);
-    const cone = new THREE.Mesh(this.coneG, this._neon('#ffd166', 1.6, 1)); cone.scale.setScalar(0.07); cone.rotation.z = short ? Math.PI : 0;
+    const cone = new THREE.Mesh(this.coneG, this._neon('#66c2ff', 1.6, 1)); cone.scale.setScalar(0.07); cone.rotation.z = short ? Math.PI : 0;
     cone.position.set(this.X(tS), yS + (short ? 0.2 : -0.2), z); g.add(cone);
-    const ring = this._sprite('#ffd166', 0.5, 0.9); ring.position.set(this.X(tS), yS, z); g.add(ring);
-    add(tS, cone, this._label('setup', `<em>1</em> Sweep ${fmtPx(S.sweep_ext)}`, 'step', { x: this.X(tS), y: yS + (short ? 0.38 : -0.38), z }, { color: '#ffd166', t: tS, bot: b, layer: 'setup', pri: 1.3, id: tr.id, data: tr }));
+    const ring = this._sprite('#66c2ff', 0.5, 0.9); ring.position.set(this.X(tS), yS, z); g.add(ring);
+    add(tS, cone, this._label('setup', `<em>1</em> Sweep ${fmtPx(S.sweep_ext)}`, 'step', { x: this.X(tS), y: yS + (short ? 0.38 : -0.38), z }, { color: '#66c2ff', t: tS, bot: b, layer: 'setup', pri: 1.3, id: tr.id, data: tr }));
     add(tS, ring, null);
     // the swept levels (nearest the extreme first, 3 at most): a line up to the moment each one was taken
     const sws = (S.swept || []).filter((x) => ok(x.px)).sort((p, q) => Math.abs(p.px - S.sweep_ext) - Math.abs(q.px - S.sweep_ext)).slice(0, 3);
     for (const sw of sws) {
-      const te = ok(sw.t) ? sw.t : tS, y = this.Y(sw.px), m = this._hbar(g, this._neon('#ffd166', 1.1, 0.8), this.X(te - 5400), this.X(te), y, z, 0.016);
-      add(te - 5400, m, this._label('setup', `swept: ${esc(sw.label || '')} ${fmtPx(sw.px)}`, 'lvl', { x: this.X(te - 5400), y, z, left: true }, { color: '#ffd166', t: te - 600, bot: b, layer: 'setup', pri: 0.9, click: false }));
+      const te = ok(sw.t) ? sw.t : tS, y = this.Y(sw.px), m = this._hbar(g, this._neon('#66c2ff', 1.1, 0.8), this.X(te - 5400), this.X(te), y, z, 0.016);
+      add(te - 5400, m, this._label('setup', `swept: ${esc(sw.label || '')} ${fmtPx(sw.px)}`, 'lvl', { x: this.X(te - 5400), y, z, left: true }, { color: '#66c2ff', t: te - 600, bot: b, layer: 'setup', pri: 0.9, click: false }));
     }
     // 2 inducement
     const pts = [];
@@ -442,7 +442,7 @@ export class Holo extends View {
     pts.sort((p, q) => p.x - q.x);
     if (pts.length >= 2) {
       const curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal', 0.3);
-      const path = new THREE.Mesh(new THREE.TubeGeometry(curve, 60, 0.008, 5, false), this._neon('#fff1b8', 1.2, 0.55)); g.add(path);
+      const path = new THREE.Mesh(new THREE.TubeGeometry(curve, 60, 0.008, 5, false), this._neon('#b8e3ff', 1.2, 0.55)); g.add(path);
       add(tr.entry.t, path, null);
     }
     return out;

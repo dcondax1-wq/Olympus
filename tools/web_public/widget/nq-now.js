@@ -293,7 +293,7 @@
   if (!IS_SCRIPTABLE) return;
 
   // ------------------------------------------------------------------ Scriptable drawing (OLYMPUS NIGHT: black, violet, gold, mint)
-  const C = { bg: '#000000', card: '#121518', line: '#3b3e41', glow: '#7a7d80', gold: '#f1c14b', mint: '#77db89', red: '#ff6b81', text: '#e6e9ec', dim: '#9fa2a5' };
+  const C = { bg: '#000000', card: '#121518', line: '#3b3e41', glow: '#7a7d80', gold: '#4baff1', mint: '#77db89', red: '#ff6b81', text: '#e6e9ec', dim: '#9fa2a5' };
   const col = (h, a) => new Color(h, a == null ? 1 : a);
   const lvlCol = (l) => col(l === 'good' ? C.mint : l === 'bad' ? C.red : l === 'warn' ? C.gold : C.dim);
   const PARAM = String((args && args.widgetParameter) || '').toLowerCase();

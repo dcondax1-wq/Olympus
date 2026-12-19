@@ -7,14 +7,14 @@ const sgn = (x, d = 2) => (x == null || !Number.isFinite(x) ? '—' : (x >= 0 ? 
 export const LEAN = {
   'risk-on': { cls: 'on', text: 'RISK-ON', hex: '#9bab63' },
   'risk-off': { cls: 'off', text: 'RISK-OFF', hex: '#d0715a' },
-  neutral: { cls: 'mid', text: 'NEUTRAL', hex: '#e0b060' },
+  neutral: { cls: 'mid', text: 'NEUTRAL', hex: '#60ade0' },
   caution: { cls: 'caution', text: 'CAUTION', hex: '#6f9bb8' },
   offline: { cls: 'dead', text: 'OFFLINE', hex: '#8a8070' },
 };
-export const VERDICT = { 'RISK-ON': '#9bab63', 'RISK-OFF': '#d0715a', MIXED: '#e0b060', SILENT: '#8a8070' };
+export const VERDICT = { 'RISK-ON': '#9bab63', 'RISK-OFF': '#d0715a', MIXED: '#60ade0', SILENT: '#8a8070' };
 /** AGORA: each god keeps one calm, warm colour (the build's own neon values are replaced on load) */
-export const GOD_COLOR = { poseidon: '#6b9bb8', zeus: '#d9b45a', ares: '#c9664a', athena: '#b7ab94', demeter: '#9bab63', helios: '#e0a050', nyx: '#8a8d90', artemis: '#d8d0c0' };
-export const calmColor = (g) => GOD_COLOR[g && g.key] || '#cfc4b2';
+export const GOD_COLOR = { poseidon: '#6b9bb8', zeus: '#5aa6d9', ares: '#c9664a', athena: '#b7ab94', demeter: '#9bab63', helios: '#e0a050', nyx: '#8a8d90', artemis: '#c0ced8' };
+export const calmColor = (g) => GOD_COLOR[g && g.key] || '#b2c3cf';
 
 function valid(d) {
   return d && d.app === 'pantheon' && Array.isArray(d.gods) && d.gods.length && d.council;
@@ -61,7 +61,7 @@ export function curveSvg(c, color) {
   const y = c.yields, W = 300, H = 70, P = 6, lo = Math.min(...y) - 0.1, hi = Math.max(...y) + 0.1;
   const px = (i) => P + (W - 2 * P) * i / (y.length - 1), py = (v) => H - 14 - (H - 22) * (v - lo) / (hi - lo);
   const pts = y.map((v, i) => `${px(i).toFixed(1)},${py(v).toFixed(1)}`).join(' ');
-  const lab = [0, Math.floor(y.length / 2), y.length - 1].map((i) => `<text x="${px(i).toFixed(0)}" y="${H - 2}" fill="#cfc4b2" font-size="10"
+  const lab = [0, Math.floor(y.length / 2), y.length - 1].map((i) => `<text x="${px(i).toFixed(0)}" y="${H - 2}" fill="#b2c3cf" font-size="10"
     text-anchor="${i === 0 ? 'start' : i === y.length - 1 ? 'end' : 'middle'}">${esc(c.tenors[i])} ${y[i].toFixed(2)}%</text>`).join('');
   return `<svg class="curve" viewBox="0 0 ${W} ${H}" aria-label="Treasury yield curve ${esc(c.date)}">
     <polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2.2" stroke-linejoin="round"/>
@@ -79,11 +79,11 @@ export function gaugeSvg(g, label) {
   };
   const nx = cx + (R - 22) * Math.cos(a), ny = cy - (R - 22) * Math.sin(a);
   return `<svg class="gauge" viewBox="0 0 300 150" aria-label="Council gauge ${g ?? '—'} of 100: ${esc(label)}">
-    ${arc(0, 0.4, '#d0715a')}${arc(0.4, 0.6, '#e0b060')}${arc(0.6, 1, '#9bab63')}
+    ${arc(0, 0.4, '#d0715a')}${arc(0.4, 0.6, '#60ade0')}${arc(0.6, 1, '#9bab63')}
     <line x1="${cx}" y1="${cy}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="${col}" stroke-width="4" stroke-linecap="round"/>
     <circle cx="${cx}" cy="${cy}" r="8" fill="${col}"/>
     <text x="${cx}" y="${cy - 34}" text-anchor="middle" fill="${col}" font-size="30" font-weight="700" font-family="'SF Pro Rounded',-apple-system,sans-serif">${g ?? '—'}</text>
-    <text x="20" y="148" fill="#cfc4b2" font-size="11">RISK-OFF</text><text x="280" y="148" fill="#cfc4b2" font-size="11" text-anchor="end">RISK-ON</text></svg>`;
+    <text x="20" y="148" fill="#b2c3cf" font-size="11">RISK-OFF</text><text x="280" y="148" fill="#b2c3cf" font-size="11" text-anchor="end">RISK-ON</text></svg>`;
 }
 
 const pctText = (g) => (g.pct == null ? '' : `${num(g.pct, 0)}th percentile vs ${g.pct_years >= 4.5 ? '5' : num(g.pct_years, 1)} years`);
@@ -130,7 +130,7 @@ export function councilHtml(d) {
   const c = d.council;
   const votes = d.gods.filter((g) => g.council).map((g) => {
     const v = g.vote, w = v == null ? 0 : Math.abs(v) * 50, left = v == null ? 50 : v >= 0 ? 50 : 50 - w;
-    const col = v == null ? '#8a8070' : v >= 0.25 ? '#9bab63' : v <= -0.25 ? '#d0715a' : '#e0b060';
+    const col = v == null ? '#8a8070' : v >= 0.25 ? '#9bab63' : v <= -0.25 ? '#d0715a' : '#60ade0';
     return `<div class="vote"><span style="color:${g.color}">${esc(g.name)}</span><span class="bar"><em style="left:${left}%;width:${w}%;background:${col}"></em></span><span>${sgn(v, 2)}</span></div>`;
   }).join('');
   const edge = (h, c) => (h == null || c == null ? '—' : sgn(h - c, 1));

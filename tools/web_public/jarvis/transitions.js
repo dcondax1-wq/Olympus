@@ -123,7 +123,7 @@ function seeded(str) {                                           // mulberry32: 
 }
 const GOLD = [200, 162, 74];
 const rgbOf = (h) => {
-  const n = parseInt(String(h || '#c8a24a').replace('#', '').padEnd(6, '0').slice(0, 6), 16);
+  const n = parseInt(String(h || '#4a96c8').replace('#', '').padEnd(6, '0').slice(0, 6), 16);
   return isNaN(n) ? GOLD.slice() : [n >> 16 & 255, n >> 8 & 255, n & 255];
 };
 // AGORA: an app's colour leans toward gold, so no transition is neon
@@ -270,7 +270,7 @@ export const KINDS = {
           const gr = g.createLinearGradient(0, 0, w, 0);
           gr.addColorStop(0, '#1b1712'); gr.addColorStop(0.7, '#2b251d'); gr.addColorStop(1, '#3a3228');
           g.fillStyle = gr; g.fillRect(0, 0, w, E.H);
-          g.strokeStyle = 'rgba(200,162,74,.13)'; g.lineWidth = 1.2; g.beginPath();
+          g.strokeStyle = 'rgba(74,150,200,.13)'; g.lineWidth = 1.2; g.beginPath();
           for (const v of S.veins) { const x = v.x * w, y = v.y * E.H; g.moveTo(x, y); g.quadraticCurveTo(x + w * 0.2 * v.a, y + E.H * 0.08, x + w * v.l * Math.cos(v.a), y + E.H * 0.22 * v.l); }
           g.stroke();
           g.fillStyle = col(GOLD, 0.95); g.fillRect(w - 3, 0, 3, E.H);
@@ -523,7 +523,7 @@ export const KINDS = {
       }
       if (spill > 0.01) {
         const gap = half * (1 - cosA), wash = g.createLinearGradient(E.cx - gap - 80, 0, E.cx + gap + 80, 0);
-        wash.addColorStop(0, 'rgba(224,176,96,0)'); wash.addColorStop(0.5, col([255, 214, 150], 0.32 * spill)); wash.addColorStop(1, 'rgba(224,176,96,0)');
+        wash.addColorStop(0, 'rgba(96,173,224,0)'); wash.addColorStop(0.5, col([255, 214, 150], 0.32 * spill)); wash.addColorStop(1, 'rgba(96,173,224,0)');
         g.globalCompositeOperation = 'lighter'; g.fillStyle = wash; g.fillRect(0, 0, E.W, E.H); norm(E);
       }
     },
@@ -537,9 +537,9 @@ export const KINDS = {
       const top = E.H * up, bottom = E.H * down * 1.02;
       if (bottom - top < 1) return;
       const paper = g.createLinearGradient(0, 0, E.W, 0);
-      paper.addColorStop(0, '#cdbb94'); paper.addColorStop(0.08, '#e6d6b2'); paper.addColorStop(0.5, '#efe2c2'); paper.addColorStop(0.92, '#e6d6b2'); paper.addColorStop(1, '#cdbb94');
+      paper.addColorStop(0, '#94b6cd'); paper.addColorStop(0.08, '#b2d1e6'); paper.addColorStop(0.5, '#c2ddef'); paper.addColorStop(0.92, '#b2d1e6'); paper.addColorStop(1, '#94b6cd');
       g.fillStyle = paper; g.fillRect(0, top, E.W, bottom - top);
-      g.strokeStyle = 'rgba(120,96,60,.10)'; g.lineWidth = 1; g.beginPath();                          // the papyrus fibres
+      g.strokeStyle = 'rgba(60,96,120,.10)'; g.lineWidth = 1; g.beginPath();                          // the papyrus fibres
       for (const f of S.fib) { const y = f.y * E.H; if (y > top && y < bottom) { g.moveTo(0, y); g.lineTo(E.W, y + E.W * f.a * 0.2); } }
       g.stroke();
       g.fillStyle = col([201, 106, 74], 0.75); g.fillRect(14, top, 2, bottom - top); g.fillRect(E.W - 16, top, 2, bottom - top);   // terracotta margin rules
@@ -582,13 +582,13 @@ export const KINDS = {
           g.globalAlpha = fade * depthFade;
           marble(E, cx - w / 2, hy - h * 0.55, w, h);
         }
-        g.globalAlpha = fade * depthFade * 0.9; g.fillStyle = '#d9cfbb'; g.fillRect(E.cx - x - w, hy - h * 0.55 - s * 0.35, x * 2 + w * 2, s * 0.35);   // the beam
+        g.globalAlpha = fade * depthFade * 0.9; g.fillStyle = '#bbcdd9'; g.fillRect(E.cx - x - w, hy - h * 0.55 - s * 0.35, x * 2 + w * 2, s * 0.35);   // the beam
       }
       g.globalAlpha = 1;
       const R = E.R * 1.15 * Math.pow(ss(0.42, 0.96, t), 1.4);                                          // the sunlit doorway: the app shows through it
       const door = E.u * 0.08 * (1 + travel * 0.6);
       add(E); const lg = g.createRadialGradient(E.cx, hy, 0, E.cx, hy, door * 3);
-      lg.addColorStop(0, col([255, 222, 170], 0.55 * fade)); lg.addColorStop(1, 'rgba(255,222,170,0)'); g.fillStyle = lg; g.fillRect(0, 0, E.W, E.H); norm(E);
+      lg.addColorStop(0, col([255, 222, 170], 0.55 * fade)); lg.addColorStop(1, 'rgba(170,221,255,0)'); g.fillStyle = lg; g.fillRect(0, 0, E.W, E.H); norm(E);
       iris(E, E.cx, hy, Math.max(R, door * ss(0.1, 0.3, t)), 0.25);
       g.globalAlpha = 1;
     },
@@ -1010,7 +1010,7 @@ const CSS = `
   background: radial-gradient(circle at 50% 46%, var(--jt-c) 0%, #14110e 62%); }
 .jtrans-fade.flat { background: var(--jt-c); opacity: .45; }
 .jtrans-name { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); text-align: center; pointer-events: none; opacity: 0;
-  font: 600 15px/1.4 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; letter-spacing: .06em; color: #f3ece0;
+  font: 600 15px/1.4 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; letter-spacing: .06em; color: #e0ebf3;
   animation: jtrans-name var(--jt-ms, 900ms) cubic-bezier(.3, .7, .2, 1) forwards; }
 .jtrans-name b { display: block; font-size: 34px; letter-spacing: .08em; margin-bottom: 6px; }
 @keyframes jtrans-name { 0% { opacity: 0; transform: translateY(-50%) scale(.7); } 32% { opacity: 1; } 60% { opacity: 1; transform: translateY(-50%) scale(1.02); }
@@ -1098,7 +1098,7 @@ function fade(color, kind) {                                       // LITE: 250 
 
 /** play this app's transition over whatever is on screen; returns 'warp' (the full signature) | 'fade' | 'none'. Never throws. */
 export function play(app, opts) {
-  const a = app || {}, o = opts || {}, id = String(a.id || ''), color = hexOf(warmRgb(rgbOf(a.color || a.accent || '#c8a24a')));
+  const a = app || {}, o = opts || {}, id = String(a.id || ''), color = hexOf(warmRgb(rgbOf(a.color || a.accent || '#4a96c8')));
   const at = typeof o.at === 'number' ? clamp(o.at) : null;
   try {
     state.runs++; state.id = id; state.ms = 0; state.frames = 0; state.cues = []; state.error = '';
@@ -1154,7 +1154,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) finis
 export const LEVEL_MS = 560, LEVEL_KINDS = Object.freeze(['door', 'scroll', 'flythrough']);
 export function level(kind, opts) {
   const o = opts || {};
-  return play({ id: o.id || 'level', name: o.name || '', color: o.color || '#c8a24a', glyph: o.glyph || '' },
+  return play({ id: o.id || 'level', name: o.name || '', color: o.color || '#4a96c8', glyph: o.glyph || '' },
     { kind: KINDS[kind] ? kind : 'door', ms: o.ms || LEVEL_MS, at: o.at, done: o.done, from: o.from, label: o.label });
 }
 window.jarvisTransitions = { play, level, skip: () => skip(), has: (id) => !!REGISTRY[id], ids: () => Object.keys(REGISTRY), registry: REGISTRY, kinds: Object.keys(KINDS), levelKinds: LEVEL_KINDS, tier };

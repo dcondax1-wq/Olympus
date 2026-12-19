@@ -13,9 +13,9 @@ export function paintPoster(c, opts) {
   // the Gateway ring on the horizon, a light filling it
   const rr = W * 0.13;
   gr = g.createRadialGradient(vx, hz - rr * 0.5, 0, vx, hz - rr * 0.5, rr * 2.6);
-  gr.addColorStop(0, 'rgba(255,240,210,0.95)'); gr.addColorStop(0.18, 'rgba(255,205,130,0.45)'); gr.addColorStop(0.45, 'rgba(110,150,255,0.14)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+  gr.addColorStop(0, 'rgba(210,237,255,0.95)'); gr.addColorStop(0.18, 'rgba(130,205,255,0.45)'); gr.addColorStop(0.45, 'rgba(110,150,255,0.14)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
   g.fillStyle = gr; g.fillRect(0, 0, W, H * 0.6);
-  g.lineWidth = 4 * k; g.strokeStyle = 'rgba(255,214,140,0.9)'; g.beginPath(); g.arc(vx, hz - rr * 0.5, rr, 0, Math.PI * 2); g.stroke();
+  g.lineWidth = 4 * k; g.strokeStyle = 'rgba(140,209,255,0.9)'; g.beginPath(); g.arc(vx, hz - rr * 0.5, rr, 0, Math.PI * 2); g.stroke();
   g.lineWidth = 1.5 * k; g.strokeStyle = 'rgba(130,175,255,0.6)'; g.beginPath(); g.arc(vx, hz - rr * 0.5, rr * 1.09, 0, Math.PI * 2); g.stroke();
   // the ground: streets converging on the Gateway (orange), cross streets (amber), the two boulevards
   g.save(); g.globalCompositeOperation = 'lighter';
@@ -43,7 +43,7 @@ export function paintPoster(c, opts) {
       if (R() < 0.35) { g.fillRect(x - bw * 0.32, y - bh - bh * 0.12, bw * 0.64, bh * 0.12); if (R() < 0.4) g.fillRect(x - 1 * k, y - bh * 1.12 - 16 * k * scale, 2 * k, 16 * k * scale); }
       const cw = Math.max(2, 3.2 * scale * k), ch = Math.max(2, 4 * scale * k);
       for (let yy = y - bh + ch; yy < y - ch; yy += ch * 1.5) for (let xx = x - bw / 2 + cw * 0.5; xx < x + bw / 2 - cw; xx += cw * 1.6) {
-        if (R() < lit) { const q = R(); g.fillStyle = q < 0.6 ? 'rgba(200,222,255,' + (0.45 + R() * 0.5) + ')' : q < 0.85 ? 'rgba(120,170,255,0.75)' : 'rgba(255,205,135,0.85)'; g.fillRect(xx, yy, cw * 0.7, ch * 0.6); }
+        if (R() < lit) { const q = R(); g.fillStyle = q < 0.6 ? 'rgba(200,222,255,' + (0.45 + R() * 0.5) + ')' : q < 0.85 ? 'rgba(120,170,255,0.75)' : 'rgba(135,207,255,0.85)'; g.fillRect(xx, yy, cw * 0.7, ch * 0.6); }
       }
       // the street light on the lower floors
       gr = g.createLinearGradient(0, y - bh * 0.25, 0, y); gr.addColorStop(0, 'rgba(255,120,40,0)'); gr.addColorStop(1, 'rgba(255,120,40,0.18)');
@@ -57,10 +57,10 @@ export function paintPoster(c, opts) {
   const tx = vx - W * 0.16, tb = H * 0.66, th = H * 0.5, tw = W * 0.09;
   g.fillStyle = '#0a1120'; g.beginPath(); g.moveTo(tx - tw / 2, tb); g.lineTo(tx - tw * 0.36, tb - th); g.lineTo(tx + tw * 0.36, tb - th); g.lineTo(tx + tw / 2, tb); g.fill();
   for (let yy = tb - th + 10 * k; yy < tb; yy += 6 * k) for (let xx = -0.4; xx < 0.4; xx += 0.09) if (R() < 0.6) { g.fillStyle = 'rgba(190,220,255,' + (0.4 + R() * 0.5) + ')'; g.fillRect(tx + xx * tw, yy, tw * 0.05, 3 * k); }
-  g.strokeStyle = 'rgba(255,200,110,0.95)'; g.lineWidth = 2 * k;
+  g.strokeStyle = 'rgba(110,197,255,0.95)'; g.lineWidth = 2 * k;
   for (let i = 0; i < 3; i++) { g.beginPath(); g.ellipse(tx, tb - th + 14 * k + i * 10 * k, tw * (0.42 - i * 0.05), 4 * k, 0, 0, Math.PI * 2); g.stroke(); }
-  g.fillStyle = 'rgba(255,230,180,0.95)'; g.fillRect(tx - 1 * k, tb - th - 40 * k, 2 * k, 40 * k);
-  gr = g.createRadialGradient(tx, tb - th - 40 * k, 0, tx, tb - th - 40 * k, 40 * k); gr.addColorStop(0, 'rgba(255,220,150,0.9)'); gr.addColorStop(1, 'rgba(255,220,150,0)');
+  g.fillStyle = 'rgba(180,225,255,0.95)'; g.fillRect(tx - 1 * k, tb - th - 40 * k, 2 * k, 40 * k);
+  gr = g.createRadialGradient(tx, tb - th - 40 * k, 0, tx, tb - th - 40 * k, 40 * k); gr.addColorStop(0, 'rgba(150,213,255,0.9)'); gr.addColorStop(1, 'rgba(150,213,255,0)');
   g.fillStyle = gr; g.fillRect(tx - 40 * k, tb - th - 80 * k, 80 * k, 80 * k);
   // haze over everything far, a vignette
   gr = g.createLinearGradient(0, hz - H * 0.05, 0, hz + H * 0.25); gr.addColorStop(0, 'rgba(28,40,66,0)'); gr.addColorStop(0.35, 'rgba(28,40,66,0.35)'); gr.addColorStop(1, 'rgba(28,40,66,0)');

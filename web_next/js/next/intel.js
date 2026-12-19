@@ -13,7 +13,7 @@ const SHOW = ['source', 'span', 'day', 'entry_hm', 'weekday', 'session', 'side',
   'rr', 'vix', 'exit', 'r', 'pnl', 'mfe', 'mae', 'mins'];
 const seg = (id, items, cur) => `<div class="seg" id="${id}">${items.map(([v, l]) => `<button type="button" data-v="${esc(v)}" class="${v === cur ? 'on' : ''}">${esc(l)}</button>`).join('')}</div>`;
 const onSeg = (id, fn) => { const s = $('#' + id); if (s) s.onclick = (e) => { const b = e.target.closest('button[data-v]'); if (b) fn(b.dataset.v); }; };
-const COLOR = { win: 'var(--good)', loss: 'var(--bad, #ef5350)', scratch: 'var(--gold, #d4a72c)' };
+const COLOR = { win: 'var(--good)', loss: 'var(--bad, #ef5350)', scratch: 'var(--gold, #2c91d4)' };
 
 function cell(c, v) {
   if (v == null || v === '') return '<span class="muted">—</span>';
@@ -141,8 +141,8 @@ function scatterTab() {
       <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" role="img" aria-label="MFE vs MAE scatter">
         ${ticks(xm, 6).map((t) => `<line x1="${X(t)}" x2="${X(t)}" y1="${P}" y2="${H - P}" stroke="currentColor" stroke-opacity=".08"/><text x="${X(t)}" y="${H - P + 16}" font-size="11" text-anchor="middle" fill="currentColor" opacity=".6">${t}R</text>`).join('')}
         ${ticks(ym, 5).map((t) => `<line x1="${P}" x2="${W - P}" y1="${Y(t)}" y2="${Y(t)}" stroke="currentColor" stroke-opacity=".08"/><text x="${P - 6}" y="${Y(t) + 4}" font-size="11" text-anchor="end" fill="currentColor" opacity=".6">${t}R</text>`).join('')}
-        <line x1="${P}" x2="${W - P}" y1="${Y(1)}" y2="${Y(1)}" stroke="var(--gold,#d4a72c)" stroke-dasharray="4 4" stroke-opacity=".7"/>
-        <text x="${W - P}" y="${Y(1) - 4}" font-size="11" text-anchor="end" fill="var(--gold,#d4a72c)">+1R (breakeven moves here)</text>
+        <line x1="${P}" x2="${W - P}" y1="${Y(1)}" y2="${Y(1)}" stroke="var(--gold,#2c91d4)" stroke-dasharray="4 4" stroke-opacity=".7"/>
+        <text x="${W - P}" y="${Y(1) - 4}" font-size="11" text-anchor="end" fill="var(--gold,#2c91d4)">+1R (breakeven moves here)</text>
         <text x="${W / 2}" y="${H - 6}" font-size="12" text-anchor="middle" fill="currentColor" opacity=".75">MAE: worst open loss (R)</text>
         <text x="18" y="${H / 2}" font-size="12" text-anchor="middle" fill="currentColor" opacity=".75" transform="rotate(-90 18 ${H / 2})">MFE: best open profit (R, max 10)</text>
         ${R.map((r) => `<circle cx="${X(r.mae).toFixed(1)}" cy="${Y(r.mfe).toFixed(1)}" r="${r.source === 'backtest' ? 3.2 : 5.5}" fill="${COLOR[r.outcome] || 'gray'}" fill-opacity="${r.span === '2021-25' ? 0.35 : 0.8}" ${r.source !== 'backtest' ? 'stroke="var(--ink)" stroke-width="1.5"' : ''}><title>${esc(r.day)} ${esc(r.side)} ${esc(r.exit)} ${fmtR(r.r)} · MFE ${fmtN(r.mfe, 2)} · MAE ${fmtN(r.mae, 2)}</title></circle>`).join('')}

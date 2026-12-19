@@ -8,7 +8,7 @@ import { kindOf, COLOR, additive, glowSprite, labelSprite, setLabel, ringLine, l
 
 export const Y_MAX = 7.5;                           // half height of the column's scale (world units)
 const TRAIL_BARS = 36;                           // 3 hours of 5m closes behind the comet
-const SAT_COLOR = { off: 0x7a6f56, waiting: 0xebbf59, armed: 0xeba741, in_trade: 0xd5eb6a, done: 0xebc671, error: 0xeb7450 };
+const SAT_COLOR = { off: 0x7a6f56, waiting: 0x59b1eb, armed: 0x41a7eb, in_trade: 0xd5eb6a, done: 0x71baeb, error: 0xeb7450 };
 const fmtPx = (p) => p.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 /** A jagged path from a to b: n segments, sideways jitter `jag` that shrinks towards the strike point. */
@@ -83,7 +83,7 @@ export class Market {
           float pulse = 0.75 + 0.25 * sin(vUv.y * 60.0 - uT * 2.4);
           gl_FragColor = vec4(uC * uA * e * pulse, 1.0); }`,
     });
-    this.colMats = [mat(0xebc775, 0.95), mat(0xebbf59, 0.07)];
+    this.colMats = [mat(0x75bceb, 0.95), mat(0x59b1eb, 0.07)];
     this.g.add(new T.Mesh(new T.CylinderGeometry(0.045, 0.045, h, 8, 1, true), this.colMats[0]));
     this.g.add(new T.Mesh(new T.CylinderGeometry(0.42, 0.42, h, 24, 1, true), this.colMats[1]));
   }
@@ -94,7 +94,7 @@ export class Market {
     this.comet = new T.Group();
     this.comet.add(glowSprite(T, COLOR.comet, 2.4, 0.9), glowSprite(T, 0xeaedf1, 0.6, 1));
     this.pxRing = ringLine(T, 1.3, 0xdee1e5, 0.85);
-    this.pxDisc = lightDisc(T, 1.6, 0xebc775, 0.35);
+    this.pxDisc = lightDisc(T, 1.6, 0x75bceb, 0.35);
     this.g.add(this.comet, this.pxRing, this.pxDisc);            // the price itself is on the ladder (ladder.js)
   }
 
@@ -208,7 +208,7 @@ export class Market {
     ms.forEach((m, i) => {
       let s = this.sats.get(m.key);
       if (!s) {
-        const g = new T.Group(), orbit = ringLine(T, 6.3, 0x7a673a, 0.28, 128);
+        const g = new T.Group(), orbit = ringLine(T, 6.3, 0x3a607a, 0.28, 128);
         const body = new T.Group(), halo = glowSprite(T, 0xeaedf1, 1.4, 0.8), core = glowSprite(T, 0xeaedf1, 0.42, 1);
         const label = labelSprite(T, m.short, '#dcdfe3', 0.48);
         label.position.y = 0.55;
@@ -232,7 +232,7 @@ export class Market {
       afterglow on the ring (o.glow) that fades over ~6 s. */
   strike(lv, map, cam) {
     const T = this.T, o = this.levels.get(lv.id), r = o ? o.k.r : 3, y = map.y(lv.price);
-    const color = new T.Color(o ? o.k.color : 0xebd092);
+    const color = new T.Color(o ? o.k.color : 0x92c7eb);
     if (o) { o.flash = 1; o.glow = 1; }
     this.strikes++;
     const a = Math.atan2(cam.right.z, cam.right.x) + (Math.random() - 0.5) * 1.6;

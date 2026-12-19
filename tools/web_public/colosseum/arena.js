@@ -11,7 +11,7 @@ import { build, bake, materials, dispose as freeShape } from '../olympus/shapes3
 export const BUDGET = Object.freeze({ draws: 45, tris: 150000 });
 const RX = 7, RZ = 5, GAP = 0.78, TIERS = 7, WALL = 0.9, WALK = 0.3, DEPTH = 0.62, RISE = 0.5, TOP = WALL + TIERS * RISE, DMAX = WALK + TIERS * DEPTH, COL_H = 1.9, N_COL = 34;
 const A0 = Math.PI / 2 + GAP, A1 = Math.PI / 2 - GAP + Math.PI * 2;       // the stands leave a gate open towards the camera
-const CLOTH = ['#e9e3d5', '#e6d7b2', '#c96a4a', '#7f8a52', '#9c6b3c', '#c8a24a', '#b98a6a', '#d9c7a0', '#8c5a3c'], SKIN = ['#d9b08c', '#c49a76', '#b98a6a'];
+const CLOTH = ['#d5e1e9', '#b2d1e6', '#c96a4a', '#7f8a52', '#9c6b3c', '#4a96c8', '#b98a6a', '#a0c2d9', '#8c5a3c'], SKIN = ['#d9b08c', '#c49a76', '#b98a6a'];
 const BASE_X = 2.0, HIT_X = 0.8, SCALE = 1.75, FACE = Math.PI / 2 - 0.62;   // FACE: turned three quarters towards the camera, so the faces show        // the champions are larger than life: marble statues that came to fight
 const ease = (t) => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3), inOut = (t) => { t = Math.min(1, Math.max(0, t)); return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
 function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
@@ -49,7 +49,7 @@ export function createArena(canvas, opts) {
   const o = opts || {}, O = window.OLYMPUS || null, RM = o.reduced === true;
   const scene = new THREE.Scene(); scene.background = new THREE.Color('#c9906a');
   const camera = new THREE.PerspectiveCamera(48, 1.15, 0.1, 200);
-  const rc = createRenderer({ canvas, scene, camera, maxDpr: 1.5, tint: '#c8a24a', theme: { sky: '#c9906a', fog: '#d8a878', emissive: '#c8a24a', bloom: '#e0b060', accent: '#c8a24a' }, bloom: { strength: 0.18, radius: 0.4, threshold: 1.05 } });
+  const rc = createRenderer({ canvas, scene, camera, maxDpr: 1.5, tint: '#4a96c8', theme: { sky: '#c9906a', fog: '#d8a878', emissive: '#4a96c8', bloom: '#60ade0', accent: '#4a96c8' }, bloom: { strength: 0.18, radius: 0.4, threshold: 1.05 } });
   const q0 = rc.quality();
   if (q0 === 'low' || q0 === 'off') { try { rc.dispose(); } catch (_) { /* gone */ } return null; }        // LITE is the flat SVG arena
   scene.fog = new THREE.Fog('#d09a6c', 40, 150);
@@ -58,7 +58,7 @@ export function createArena(canvas, opts) {
   const add = (m) => { scene.add(m); return m; };
 
   // ---- light: a low warm sun from the camera's left, a soft sky fill (about 3000 K)
-  scene.add(new THREE.HemisphereLight(0xffe2b8, 0x5a4128, 0.7));
+  scene.add(new THREE.HemisphereLight(0xb8e3ff, 0x5a4128, 0.7));
   const sun = new THREE.DirectionalLight(0xffd29a, 2.9); sun.position.set(-9, 8, 5); scene.add(sun);
   const fill = new THREE.DirectionalLight(0xe9c9a8, 0.35); fill.position.set(6, 4, -5); scene.add(fill);
 
@@ -68,24 +68,24 @@ export function createArena(canvas, opts) {
   skyGeo.setAttribute('color', new THREE.Float32BufferAttribute(sc, 3));
   const skyMat = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false }); own.push(skyMat);
   add(new THREE.Mesh(skyGeo, skyMat));
-  const sunMat = new THREE.MeshBasicMaterial({ color: '#ffe2b0', fog: false }); own.push(sunMat);
+  const sunMat = new THREE.MeshBasicMaterial({ color: '#b0dfff', fog: false }); own.push(sunMat);
   const sunDisc = add(new THREE.Mesh(G(new THREE.CircleGeometry(7, 40)), sunMat)); sunDisc.position.set(-38, 26, -120); sunDisc.lookAt(0, 4, 0);
-  const hazeMat = new THREE.MeshBasicMaterial({ color: '#ffd9a0', transparent: true, opacity: 0.16, fog: false, depthWrite: false }); own.push(hazeMat);
+  const hazeMat = new THREE.MeshBasicMaterial({ color: '#a0d9ff', transparent: true, opacity: 0.16, fog: false, depthWrite: false }); own.push(hazeMat);
   const haze = add(new THREE.Mesh(G(new THREE.CircleGeometry(17, 40)), hazeMat)); haze.position.set(-38, 26, -119); haze.lookAt(0, 4, 0);
 
   // ---- the sand, the podium wall, the tiers, the arcade
   // ENV ART (olympus/env-kit.js): the stands of sandstone ashlar, raked sand, plaster and marble scans; the golden HDRI lights them
   const ek = envKit({ rc, tier: rc.quality(), envI: 0.4 });
-  const marble = ek.mat('ashlar', { color: '#ffffff', vertexColors: true, scale: 0.9 }), marble2 = ek.mat('marble', { color: '#d9cfba' }), wallMat = ek.mat('plaster', { color: '#a65a3c', scale: 0.9 }), bronze = ek.mat('bronze'),
-    sand = ek.mat('sand', { color: '#cfa560', scale: 0.55 }), sandDark = ek.mat('sand', { color: '#a9803f', scale: 0.55 });
+  const marble = ek.mat('ashlar', { color: '#ffffff', vertexColors: true, scale: 0.9 }), marble2 = ek.mat('marble', { color: '#bacdd9' }), wallMat = ek.mat('plaster', { color: '#a65a3c', scale: 0.9 }), bronze = ek.mat('bronze'),
+    sand = ek.mat('sand', { color: '#60a3cf', scale: 0.55 }), sandDark = ek.mat('sand', { color: '#3f7fa9', scale: 0.55 });
   ek.env('golden');
   const floor = add(new THREE.Mesh(G(new THREE.CircleGeometry(1, 72)), sand)); floor.rotation.x = -Math.PI / 2; floor.scale.set(RX, RZ, 1);
   const lane = add(new THREE.Mesh(G(new THREE.RingGeometry(0.56, 0.6, 72)), sandDark)); lane.rotation.x = -Math.PI / 2; lane.scale.set(RX, RZ, 1); lane.position.y = 0.01;
-  add(new THREE.Mesh(sweep([[0, 0], [0, WALL - 0.14], [0, WALL], [WALK, WALL]], 0, Math.PI * 2, 96, ['#a65a3c', '#e4dccb', '#e4dccb']), marble));           // the podium wall, all the way round: terracotta with a marble coping
+  add(new THREE.Mesh(sweep([[0, 0], [0, WALL - 0.14], [0, WALL], [WALK, WALL]], 0, Math.PI * 2, 96, ['#a65a3c', '#cbdae4', '#cbdae4']), marble));           // the podium wall, all the way round: terracotta with a marble coping
   own.push(scene.children[scene.children.length - 1].geometry);
   const prof = [[WALK, WALL]]; for (let k = 0; k < TIERS; k++) { prof.push([WALK + DEPTH * k, WALL + RISE * (k + 1)]); prof.push([WALK + DEPTH * (k + 1), WALL + RISE * (k + 1)]); }
-  const tiers = add(new THREE.Mesh(G(sweep(prof, A0, A1, 96, ['#b3a68d', '#e9e1cf'])), marble));
-  add(new THREE.Mesh(G(sweep([[DMAX - 0.2, TOP + COL_H], [DMAX - 0.2, TOP + COL_H + 0.36], [DMAX + 0.36, TOP + COL_H + 0.36], [DMAX + 0.36, TOP + COL_H]], A0, A1, 96, ['#d9cfba', '#efe8d8', '#cfc4ae'])), marble));   // the entablature
+  const tiers = add(new THREE.Mesh(G(sweep(prof, A0, A1, 96, ['#b3a68d', '#cfdfe9'])), marble));
+  add(new THREE.Mesh(G(sweep([[DMAX - 0.2, TOP + COL_H], [DMAX - 0.2, TOP + COL_H + 0.36], [DMAX + 0.36, TOP + COL_H + 0.36], [DMAX + 0.36, TOP + COL_H]], A0, A1, 96, ['#bacdd9', '#d8e6ef', '#aec2cf'])), marble));   // the entablature
 
   // ---- the crowd: bodies and heads, two draw calls for everyone
   const R = rng(o.seed || 1107), bodies = [], heads = [];
@@ -132,7 +132,7 @@ export function createArena(canvas, opts) {
   add(instances(G(new THREE.CylinderGeometry(0.025, 0.025, 1.5, 5)), bronze, poles));
   const flagGeo = G(new THREE.PlaneGeometry(0.55, 0.95, 1, 3)); flagGeo.translate(0.3, -0.42, 0);
   const flagMat = std('#ffffff', 0.85, 0, { side: THREE.DoubleSide });
-  const banners = add(instances(flagGeo, flagMat, flags.map((f) => ({ p: [f.x, TOP + COL_H + 0.36 + 1.45, f.z], r: [0, f.ry, 0], c: '#c8a24a' }))));
+  const banners = add(instances(flagGeo, flagMat, flags.map((f) => ({ p: [f.x, TOP + COL_H + 0.36 + 1.45, f.z], r: [0, f.ry, 0], c: '#4a96c8' }))));
   const M = materials({ lite: false });                 // the shared warm material set of the shape library (colours only: everything here is baked)
   const bustSrc = build('bust', { lite: true, materials: M, size: 1.3 }); const bustBaked = bake(bustSrc); freeShape(bustSrc);
   const bustMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6 }); own.push(bustMat, bustBaked.geometry);
@@ -180,11 +180,11 @@ export function createArena(canvas, opts) {
     const root = new THREE.Group(); root.add(bodyMesh, armMesh, spMesh);
     return { root, body: bodyMesh, arm: armMesh, spear: spMesh, armY: 0.76, spearY: 0.54 };
   }
-  const F = [null, null], colours = ['#c8a24a', '#c96a4a'], seeds = ['a', 'b'];
+  const F = [null, null], colours = ['#4a96c8', '#c96a4a'], seeds = ['a', 'b'];
   function setChampion(i, colour, seed) {
     if (F[i]) { scene.remove(F[i].root); for (const k of ['body', 'arm', 'spear']) F[i][k].geometry.dispose(); }
     const c = champion(colour, seed); c.root.scale.setScalar(SCALE); c.root.rotation.order = 'YXZ'; c.root.rotation.y = (i === 0 ? 1 : -1) * FACE; c.root.position.set(i === 0 ? -BASE_X : BASE_X, 0, 0); scene.add(c.root); F[i] = c; colours[i] = colour; seeds[i] = seed;
-    const col = new THREE.Color(); flags.forEach((f, k) => { const mine = f.x < -0.6 ? colours[0] : f.x > 0.6 ? colours[1] : '#c8a24a'; banners.setColorAt(k, col.set(mine)); }); banners.instanceColor.needsUpdate = true;
+    const col = new THREE.Color(); flags.forEach((f, k) => { const mine = f.x < -0.6 ? colours[0] : f.x > 0.6 ? colours[1] : '#4a96c8'; banners.setColorAt(k, col.set(mine)); }); banners.instanceColor.needsUpdate = true;
   }
   setChampion(0, colours[0], seeds[0]); setChampion(1, colours[1], seeds[1]);
 
@@ -192,7 +192,7 @@ export function createArena(canvas, opts) {
   const shMat = new THREE.MeshBasicMaterial({ color: '#3a2a18', transparent: true, opacity: 0.3, depthWrite: false }); own.push(shMat);
   const shGeo = G(new THREE.CircleGeometry(0.5, 20)); shGeo.rotateX(-Math.PI / 2);
   const shadows = add(new THREE.InstancedMesh(shGeo, shMat, 2)); shadows.frustumCulled = false;
-  const dustMat = std('#d9b36a', 1, 0, { transparent: true, opacity: 0.8, depthWrite: false });
+  const dustMat = std('#6aadd9', 1, 0, { transparent: true, opacity: 0.8, depthWrite: false });
   const dust = add(new THREE.InstancedMesh(G(new THREE.IcosahedronGeometry(0.12, 0)), dustMat, 12)); dust.visible = false; dust.frustumCulled = false;
   const dustDir = []; { const r2 = rng(7); for (let i = 0; i < 12; i++) dustDir.push([(r2() - 0.5) * 1.6, 0.3 + r2() * 1.1, (r2() - 0.5) * 1.6, 0.6 + r2() * 0.8]); }
   const lsrc = shapeNoStand('laurel', M, 0.2); const laurel = bake(lsrc); laurel.material = bustMat; freeShape(lsrc); own.push(laurel.geometry);

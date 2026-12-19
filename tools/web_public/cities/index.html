@@ -29,8 +29,8 @@
 <script src="../olympus/fx-core.js?v=f2" defer></script>
 <script src="../olympus/fx-burst.js?v=f2" defer></script><!-- QA round 6: deferred (only app.js uses them, after the paint) -->
 <style>
-:root{--bg:#050814;--panel:rgba(9,13,30,.9);--line:rgba(170,182,224,.2);--text:#f4f4f8;--sub:#b0b3c8;--gold:#ffc94a;--green:#7f8a52;--red:#ff6b7f;--cyan:#4b7a99;
---accent:var(--oly-accent,#c9a06a);--st:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);
+:root{--bg:#050814;--panel:rgba(9,13,30,.9);--line:rgba(170,182,224,.2);--text:#f4f4f8;--sub:#b0b3c8;--gold:#4ab7ff;--green:#7f8a52;--red:#ff6b7f;--cyan:#4b7a99;
+--accent:var(--oly-accent,#6aa3c9);--st:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);
 --top-h:92px;--dock-h:44px;--sheet-bottom:168px;-webkit-text-size-adjust:100%}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:500 15px/1.35 var(--oly-ui,-apple-system,system-ui,"Segoe UI",Roboto,sans-serif);
@@ -42,11 +42,11 @@ button{font-family:inherit;color:inherit}
 border-radius:var(--oly-r-card,16px);background:linear-gradient(180deg,rgba(10,8,26,.8),rgba(10,8,26,.54));border:1px solid var(--line);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 .top .row{display:flex;align-items:center;gap:6px;min-height:44px}
 .top h1{margin:0;flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:800 14px/1.2 var(--oly-display,sans-serif);
-letter-spacing: .05em;text-transform:uppercase;background:linear-gradient(90deg,#fff,#c9a06a 45%,#7fa6bd);-webkit-background-clip:text;background-clip:text;color:transparent}
+letter-spacing: .05em;text-transform:uppercase;background:linear-gradient(90deg,#fff,#6aa3c9 45%,#7fa6bd);-webkit-background-clip:text;background-clip:text;color:transparent}
 .ic{width:44px;height:44px;border-radius:12px;border:1px solid transparent;background:transparent;color:var(--text);display:grid;place-items:center;cursor:pointer;
 font:700 .75rem/1 var(--oly-ui,inherit);padding:0;pointer-events:auto;flex:0 0 auto}
 .ic svg{width:20px;height:20px}
-.ic.on{color:var(--gold);border-color:rgba(255,201,74,.35);background:rgba(255,201,74,.08)}
+.ic.on{color:var(--gold);border-color:rgba(74,183,255,.35);background:rgba(74,183,255,.08)}
 #nightB[hidden]{display:none}
 #backB[hidden],#readB[hidden]{display:none}
 .chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;pointer-events:auto;touch-action:pan-x;padding-top:2px}
@@ -63,12 +63,12 @@ button.chip{cursor:pointer;min-height:30px}
   backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);pointer-events:auto}
 .network-key,.network-apps,.network-strip button{flex:0 0 auto;min-height:44px;border:1px solid rgba(176,187,226,.19);border-radius:12px;
   color:#d4d8e8;background:rgba(255,255,255,.035);font:800 9px/1 var(--oly-display,sans-serif);letter-spacing: .05em;cursor:pointer;touch-action:manipulation}
-.network-key{width:44px;color:#ffe1a1;border-color:rgba(255,201,74,.45);background:linear-gradient(145deg,rgba(255,201,74,.17),rgba(255,201,74,.04))}
+.network-key{width:44px;color:#a1d9ff;border-color:rgba(74,183,255,.45);background:linear-gradient(145deg,rgba(74,183,255,.17),rgba(74,183,255,.04))}
 .network-apps{width:54px;color:#7fa6bd}
 .network-strip{display:flex;align-items:center;gap:4px;min-width:0;flex:1;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;touch-action:pan-x}
 .network-strip::-webkit-scrollbar{display:none}
 .network-strip button{min-width:44px;padding:0 11px}
-.network-bar button[aria-pressed=true]{color:#f3ece0;border-color:rgba(255,201,74,.65);background:linear-gradient(145deg,rgba(255,201,74,.16),rgba(35,38,60,.62));box-shadow:0 0 14px rgba(255,190,75,.1)}
+.network-bar button[aria-pressed=true]{color:#e0ebf3;border-color:rgba(74,183,255,.65);background:linear-gradient(145deg,rgba(74,183,255,.16),rgba(35,38,60,.62));box-shadow:0 0 14px rgba(75,183,255,.1)}
 .network-bar button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .actions a{display:inline-flex;align-items:center;text-decoration:none}
 .city-network-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0 12px}
@@ -76,7 +76,7 @@ button.chip{cursor:pointer;min-height:30px}
   color:#f2f5ff;text-decoration:none;background:linear-gradient(145deg,rgba(61,75,120,.23),rgba(8,11,26,.72));touch-action:manipulation}
 .city-network-destination b{font:800 .75rem/1.1 var(--oly-display,sans-serif);letter-spacing: .05em;text-transform:uppercase}
 .city-network-destination small{color:#aeb8d2;font:600 .75rem/1.2 var(--oly-ui,sans-serif)}
-.city-network-destination[aria-current=page]{border-color:rgba(255,201,74,.58);box-shadow:inset 0 0 20px rgba(255,201,74,.07)}
+.city-network-destination[aria-current=page]{border-color:rgba(74,183,255,.58);box-shadow:inset 0 0 20px rgba(74,183,255,.07)}
 .city-network-destination:focus-visible{outline:2px solid #fff;outline-offset:2px}
 @media(max-width:600px){.network-bar{left:calc(8px + var(--sl));right:calc(8px + var(--sr));gap:4px;height:50px;padding:2px 4px;border-radius:14px}
   .network-key{width:44px}.network-apps{width:50px}.network-strip{gap:3px}.network-strip button{padding:0 9px;font-size:8px;letter-spacing:.06em}}
@@ -84,28 +84,28 @@ button.chip{cursor:pointer;min-height:30px}
 @media(prefers-reduced-motion:reduce){.network-bar{scroll-behavior:auto}}
 /* night-worlds 2026-11-19: the way into Olympus World (world/: one giant city of everything), above the Enter Hellas / Athens row */
 .world-fab{position:fixed;z-index:40;left:50%;transform:translateX(-50%);bottom:calc(var(--sb) + 182px);display:flex;align-items:center;gap:12px;width:min(312px,calc(100vw - 40px));min-height:64px;padding:7px 14px 7px 7px;border-radius:20px;
-border:1px solid rgba(255,206,120,.55);background:linear-gradient(180deg,rgba(16,20,40,.9),rgba(6,8,18,.92));color:#fff3d8;font:600 12px/1.25 var(--oly-ui,-apple-system,system-ui,sans-serif);
-text-decoration:none;box-shadow:0 0 0 1px rgba(255,255,255,.04) inset,0 10px 30px rgba(0,0,0,.5),0 0 26px rgba(255,180,80,.22);touch-action:manipulation;overflow:hidden;
+border:1px solid rgba(120,201,255,.55);background:linear-gradient(180deg,rgba(16,20,40,.9),rgba(6,8,18,.92));color:#d8efff;font:600 12px/1.25 var(--oly-ui,-apple-system,system-ui,sans-serif);
+text-decoration:none;box-shadow:0 0 0 1px rgba(255,255,255,.04) inset,0 10px 30px rgba(0,0,0,.5),0 0 26px rgba(80,185,255,.22);touch-action:manipulation;overflow:hidden;
 backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 /* revamp-cities 2026-11-20: a real frame of the 3D city as the door into it (world-card.jpg, 6 KB), a light sweep across the card */
-.world-fab .wf-img{flex:0 0 auto;width:50px;height:50px;border-radius:14px;background:#0a0d1c url(world-card.jpg) center/cover;box-shadow:0 0 0 1px rgba(255,214,150,.35),0 4px 14px rgba(0,0,0,.5)}
+.world-fab .wf-img{flex:0 0 auto;width:50px;height:50px;border-radius:14px;background:#0a0d1c url(world-card.jpg) center/cover;box-shadow:0 0 0 1px rgba(150,213,255,.35),0 4px 14px rgba(0,0,0,.5)}
 .world-fab .wf-t{display:flex;flex-direction:column;min-width:0;flex:1 1 auto}
-.world-fab .wf-t b{font:800 15px/1.15 var(--oly-ui,-apple-system,system-ui,sans-serif);color:#ffe2a6;letter-spacing:.01em}
+.world-fab .wf-t b{font:800 15px/1.15 var(--oly-ui,-apple-system,system-ui,sans-serif);color:#a6dbff;letter-spacing:.01em}
 .world-fab .wf-t small{color:#b9c0da;font-weight:500;font-size:.9375rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.world-fab .wf-go{flex:0 0 auto;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:rgba(255,198,90,.14);color:#ffd27a;font:700 16px/1 sans-serif}
-.world-fab::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,236,190,.16) 48%,transparent 66%);transform:translateX(-120%);animation:wfSweep 4.5s ease-in-out 1.2s infinite;pointer-events:none}
+.world-fab .wf-go{flex:0 0 auto;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:rgba(90,189,255,.14);color:#7acaff;font:700 16px/1 sans-serif}
+.world-fab::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(190,229,255,.16) 48%,transparent 66%);transform:translateX(-120%);animation:wfSweep 4.5s ease-in-out 1.2s infinite;pointer-events:none}
 @keyframes wfSweep{0%{transform:translateX(-120%)}40%,100%{transform:translateX(120%)}}
-.world-fab i{position:absolute;left:51px;top:7px;width:8px;height:8px;border-radius:50%;background:#ffc65a;box-shadow:0 0 10px #ffc65a}
+.world-fab i{position:absolute;left:51px;top:7px;width:8px;height:8px;border-radius:50%;background:#5abdff;box-shadow:0 0 10px #5abdff}
 .world-fab:active{transform:translateX(-50%) scale(.98)}
 body:not([data-mode=hub]) .world-fab,body[data-ready=false] .world-fab,.hellas-open .world-fab,.athens-open .world-fab{display:none}
 /* olympus2: the other cities, one tap each, right under the World card (the World first) */
 .city-places{position:fixed;z-index:40;left:50%;transform:translateX(-50%);bottom:calc(var(--sb) + 188px);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:min(340px,calc(100vw - 24px))}
-.city-places a{display:flex;flex-direction:column;justify-content:center;min-height:44px;padding:6px 7px;border-radius:14px;text-decoration:none;color:#fff3d8;
+.city-places a{display:flex;flex-direction:column;justify-content:center;min-height:44px;padding:6px 7px;border-radius:14px;text-decoration:none;color:#d8efff;
   background:linear-gradient(180deg,rgba(16,20,40,.9),rgba(6,8,18,.92));border:1px solid color-mix(in srgb,var(--c) 55%,transparent);box-shadow:0 6px 18px rgba(0,0,0,.4)}
 .city-places b{font:700 .8125rem/1.15 var(--oly-ui,-apple-system,system-ui,sans-serif);color:var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .city-places small{font:500 .75rem/1.2 var(--oly-ui,-apple-system,system-ui,sans-serif);color:#b9c0da;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-html[data-oly-scheme=light] .city-places a{background:linear-gradient(180deg,rgba(255,252,244,.95),rgba(246,238,222,.93));color:#3a2c12;border-color:rgba(138,106,31,.38)}
-html[data-oly-scheme=light] .city-places small{color:#6b5d48} html[data-oly-scheme=light] .city-places b{color:#5a4210}
+html[data-oly-scheme=light] .city-places a{background:linear-gradient(180deg,rgba(255,252,244,.95),rgba(222,236,246,.93));color:#122a3a;border-color:rgba(31,95,138,.38)}
+html[data-oly-scheme=light] .city-places small{color:#6b5d48} html[data-oly-scheme=light] .city-places b{color:#103c5a}
 .city-places a.brain{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:center;gap:8px;border-color:rgba(122,125,128,.55);box-shadow:0 0 14px rgba(122,125,128,.25)}
 .city-places a.brain.half{grid-column:span 2}
 @media (max-width:600px){.city-places small{display:none}}
@@ -118,9 +118,9 @@ body:not([data-mode=hub]) .city-places,body[data-ready=false] .city-places,.hell
 @media(max-width:600px){.network-bar .network-strip button{font-size:13px;padding:0 10px}}
 @media (prefers-reduced-motion:reduce){.world-fab:active{transform:translateX(-50%)}.world-fab::after{animation:none;display:none}}
 /* olympus2: the World's entry card in a light look (Ivory and the other light themes): warm paper glass, dark ink, the same photo */
-html[data-oly-scheme=light] .world-fab{background:linear-gradient(180deg,rgba(255,252,244,.94),rgba(246,238,222,.92));border-color:rgba(138,106,31,.38);box-shadow:0 10px 28px rgba(60,40,10,.18),0 0 0 1px rgba(255,255,255,.6) inset}
-html[data-oly-scheme=light] .world-fab .wf-t b{color:#5a4210}html[data-oly-scheme=light] .world-fab .wf-t small{color:#6b5d48}
-html[data-oly-scheme=light] .world-fab .wf-go{background:rgba(138,106,31,.12);color:#7a5a12}html[data-oly-scheme=light] .world-fab::after{background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.55) 48%,transparent 66%)}
+html[data-oly-scheme=light] .world-fab{background:linear-gradient(180deg,rgba(255,252,244,.94),rgba(222,236,246,.92));border-color:rgba(31,95,138,.38);box-shadow:0 10px 28px rgba(10,40,60,.18),0 0 0 1px rgba(255,255,255,.6) inset}
+html[data-oly-scheme=light] .world-fab .wf-t b{color:#103c5a}html[data-oly-scheme=light] .world-fab .wf-t small{color:#6b5d48}
+html[data-oly-scheme=light] .world-fab .wf-go{background:rgba(31,95,138,.12);color:#12507a}html[data-oly-scheme=light] .world-fab::after{background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.55) 48%,transparent 66%)}
 /* --- the minimap (a city only) */
 .mini{position:fixed;right:calc(12px + var(--sr));top:calc(var(--top-h) + 62px + var(--st));z-index:3;width:108px;height:108px;border-radius:14px;border:1px solid var(--line);
 background:rgba(4,7,10,.6);box-shadow:0 6px 24px rgba(0,0,0,.4);cursor:pointer;touch-action:manipulation;display:none}
@@ -145,7 +145,7 @@ background:var(--panel);border:1px solid var(--line);border-radius:var(--oly-r-c
 .tab{width:48px;height:var(--dock-h);border-radius:var(--oly-r-btn,12px);border:1px solid var(--line);background:var(--panel);color:var(--text);font:700 .75rem/1 var(--oly-ui,inherit);
 display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:2px 0 0;letter-spacing:.02em;flex:0 0 auto}
 .tab svg{width:19px;height:19px;display:block;margin:0 auto 1px}
-.tab.on{border-color:var(--gold);color:var(--gold);box-shadow:0 0 14px rgba(255,201,74,.25)}
+.tab.on{border-color:var(--gold);color:var(--gold);box-shadow:0 0 14px rgba(74,183,255,.25)}
 /* --- sheet content */
 .badge{display:inline-block;font-size:.75rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:6px;margin:0 6px 4px 0;background:#3b4057;color:#e6e8f0}
 .badge.live{background:var(--green);color:#00210f}.badge.demo{background:#ff9f43;color:#2a1300}
@@ -169,7 +169,7 @@ display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(10px);-webki
 .actions{display:flex;gap:8px;margin:10px 0 2px;flex-wrap:wrap}
 .pill{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--text);font-weight:700;cursor:pointer}
 .pill.go{background:var(--gold);color:#241a00;border-color:transparent}
-.pill.on{border-color:var(--gold);color:var(--gold);background:rgba(255,201,74,.08)}
+.pill.on{border-color:var(--gold);color:var(--gold);background:rgba(74,183,255,.08)}
 input[type=search]{width:100%;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:var(--text);outline:none;margin-top:2px}
 .seg{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:8px 0;touch-action:pan-x}
 .seg::-webkit-scrollbar{display:none}
@@ -179,20 +179,20 @@ input[type=search]{width:100%;font-size:16px;padding:10px 12px;border-radius:12p
 .cams{position:fixed;left:calc(10px + var(--sl));top:calc(var(--top-h) + 62px + var(--st));z-index:3;display:none;flex-direction:column;gap:6px}
 body[data-mode=city] .cams{display:flex}
 .cams button{width:56px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--sub);font:700 10px/1 var(--oly-display,inherit);letter-spacing: .05em;cursor:pointer;touch-action:manipulation}
-.cams button.on{color:var(--gold);border-color:rgba(255,201,74,.45);background:rgba(255,201,74,.10)}
+.cams button.on{color:var(--gold);border-color:rgba(74,183,255,.45);background:rgba(74,183,255,.10)}
 #labels{position:fixed;inset:0;pointer-events:none;z-index:2;overflow:hidden}
 body[data-mode=hub] #labels{display:none}
 #labels i{position:absolute;left:0;top:0;font:700 11.5px/1.2 var(--oly-display,inherit);letter-spacing: .05em;text-transform:uppercase;padding:4px 8px;border-radius:8px;background:rgba(3,6,9,.62);
-border:1px solid rgba(255,255,255,.18);color:#f3ece0;white-space:nowrap;display:none;text-shadow:0 1px 6px #000;font-style:normal;will-change:transform}
+border:1px solid rgba(255,255,255,.18);color:#e0ebf3;white-space:nowrap;display:none;text-shadow:0 1px 6px #000;font-style:normal;will-change:transform}
 #labels i.sel{border-color:var(--gold);color:var(--gold)}
-.tag{position:fixed;left:0;top:0;z-index:3;pointer-events:none;display:none;padding:5px 9px;border-radius:10px;background:rgba(8,6,20,.84);border:1px solid rgba(255,201,74,.45);
+.tag{position:fixed;left:0;top:0;z-index:3;pointer-events:none;display:none;padding:5px 9px;border-radius:10px;background:rgba(8,6,20,.84);border:1px solid rgba(74,183,255,.45);
 font:600 12px/1.25 var(--oly-ui,inherit);color:var(--text);white-space:nowrap;max-width:220px;box-shadow:0 4px 18px rgba(0,0,0,.5)}
 .tag b{display:block;font-weight:700;overflow:hidden;text-overflow:ellipsis}
 .caption{position:fixed;left:50%;bottom:calc(var(--sheet-bottom) + 10px + var(--sb));transform:translateX(-50%);width:min(560px,calc(100% - 28px));z-index:4;pointer-events:none;opacity:0;
-text-align:center;font:600 15px/1.35 var(--oly-ui,inherit);color:#f3ece0;text-shadow:0 2px 12px rgba(0,0,0,.9);transition:opacity .4s}
+text-align:center;font:600 15px/1.35 var(--oly-ui,inherit);color:#e0ebf3;text-shadow:0 2px 12px rgba(0,0,0,.9);transition:opacity .4s}
 .caption small{display:block;font:700 10px/1 var(--oly-display,inherit);letter-spacing: .05em;color:var(--gold);margin-bottom:6px}
 .caption.on{opacity:1}
-body[data-mode=city] .caption.on{padding:10px 14px;border:1px solid rgba(255,201,74,.27);border-radius:15px;background:linear-gradient(150deg,rgba(5,9,22,.92),rgba(9,14,31,.84));box-shadow:0 12px 30px rgba(0,0,0,.46);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+body[data-mode=city] .caption.on{padding:10px 14px;border:1px solid rgba(74,183,255,.27);border-radius:15px;background:linear-gradient(150deg,rgba(5,9,22,.92),rgba(9,14,31,.84));box-shadow:0 12px 30px rgba(0,0,0,.46);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 body[data-mode=hub] .caption{bottom:calc(252px + var(--sb));font-size:12px;max-width:350px}
 .toast{position:fixed;left:50%;top:calc(var(--top-h) + 18px + var(--st));transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);padding:8px 12px;
 border-radius:12px;font-size:12.5px;color:var(--sub);z-index:6;display:none;max-width:calc(100% - 140px);text-align:center}
@@ -201,14 +201,14 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;bac
 .veil{position:fixed;inset:0;z-index:7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:24px;pointer-events:none;opacity:0;
 background:radial-gradient(90% 70% at 50% 45%,rgba(18,21,24,.94),#010407);transition:opacity .38s ease}
 .veil.on{opacity:1}
-.veil b{font:800 20px/1.2 var(--oly-display,inherit);letter-spacing: .05em;text-transform:uppercase;color:#f3ece0}
+.veil b{font:800 20px/1.2 var(--oly-display,inherit);letter-spacing: .05em;text-transform:uppercase;color:#e0ebf3}
 .veil small{font-size:13px;color:var(--sub);max-width:320px}
 .loading{position:fixed;inset:0;display:grid;place-items:center;color:var(--sub);font:600 13px var(--oly-display,inherit);letter-spacing: .05em;z-index:2;pointer-events:none}
 .err{position:fixed;left:16px;right:16px;top:30%;z-index:9;text-align:center;color:var(--sub)}
 .fallback{position:fixed;inset:calc(var(--top-h) + 20px + var(--st)) 12px calc(110px + var(--sb)) 12px;overflow:auto;z-index:3;touch-action:pan-y}
 .oly-fx-toasts{top:calc(var(--top-h) + 16px + var(--st))!important}
 .badge.seen{background:#2c4b3b;color:#c8f5dc}
-.say{font:600 14.5px/1.4 var(--oly-ui,inherit);color:#f3ece0;margin:8px 0 4px;padding:8px 10px;border-left:3px solid var(--gold);background:rgba(255,201,74,.07);border-radius:0 10px 10px 0}
+.say{font:600 14.5px/1.4 var(--oly-ui,inherit);color:#e0ebf3;margin:8px 0 4px;padding:8px 10px;border-left:3px solid var(--gold);background:rgba(74,183,255,.07);border-radius:0 10px 10px 0}
 .bars{margin:4px 0}.barrow{display:grid;grid-template-columns:minmax(0,92px) minmax(0,1fr) auto;gap:8px;align-items:center;padding:5px 0;font-size:12.5px}
 .barrow span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--sub)}.barrow .track{height:8px;border-radius:4px;background:rgba(255,255,255,.06);overflow:hidden}.barrow .track i{display:block;height:100%;border-radius:4px}
 .cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.cmpcol h3{margin:6px 0 4px;font-size:12px}.cmpcol canvas{width:100%;aspect-ratio:1;border-radius:10px;border:1px solid var(--line);display:block}
@@ -223,11 +223,11 @@ body.photo .photobar .pill{flex:1}
 
 /* An immediate, readable atlas over the navigable 3D world. The world stays visible above it. */
 .atlas{position:fixed;z-index:4;left:calc(10px + var(--sl));right:calc(10px + var(--sr));bottom:calc(74px + var(--sb));max-width:620px;
-  padding:12px;border:1px solid rgba(201,160,106,.3);border-radius:20px;background:linear-gradient(145deg,rgba(19,17,43,.94),rgba(7,10,27,.91));
+  padding:12px;border:1px solid rgba(106,163,201,.3);border-radius:20px;background:linear-gradient(145deg,rgba(19,17,43,.94),rgba(7,10,27,.91));
   box-shadow:0 18px 55px rgba(0,0,0,.5),inset 0 1px rgba(255,255,255,.1);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
 /* The mounted world lobby owns hub navigation; do not stack this early boot atlas over its portals. */
 body[data-mode=hub][data-ready=true] .atlas,body[data-mode=city] .atlas,body[data-ready=fallback] .atlas,.atlas.behind{display:none}
-.atlas-kicker{display:flex;align-items:center;gap:7px;color:#c9a06a;font:800 10px/1.2 var(--oly-display,inherit);letter-spacing: .05em;text-transform:uppercase}
+.atlas-kicker{display:flex;align-items:center;gap:7px;color:#6aa3c9;font:800 10px/1.2 var(--oly-display,inherit);letter-spacing: .05em;text-transform:uppercase}
 .atlas-kicker:before{content:"";height:7px;width:7px;border-radius:50%;background:#a0ac6e;box-shadow:0 0 13px #7f8a52}
 .atlas-head{display:flex;align-items:center;gap:10px;margin:4px 0 9px}
 .atlas-head strong{font:800 clamp(18px,5vw,25px)/1.1 var(--oly-display,inherit);letter-spacing:.015em}
@@ -235,36 +235,36 @@ body[data-mode=hub][data-ready=true] .atlas,body[data-mode=city] .atlas,body[dat
 .atlas-rail{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
 .atlas-card{position:relative;min-width:0;min-height:91px;padding:11px 8px 8px;text-align:left;overflow:hidden;cursor:pointer;border:1px solid rgba(255,255,255,.15);
   border-radius:13px;background:radial-gradient(circle at 75% -10%,color-mix(in srgb,var(--city) 32%,transparent),transparent 70%),linear-gradient(145deg,rgba(255,255,255,.09),rgba(255,255,255,.025));
-  color:#f3ece0;box-shadow:inset 0 1px rgba(255,255,255,.1)}
+  color:#e0ebf3;box-shadow:inset 0 1px rgba(255,255,255,.1)}
 .atlas-card:before{content:"";position:absolute;right:11px;bottom:0;width:30px;height:37px;border:2px solid var(--city);border-bottom:0;opacity:.42;
   box-shadow:-13px 8px 0 -4px var(--city),11px 10px 0 -3px var(--city);transform:skewY(-6deg)}
 .atlas-card b,.atlas-card small{position:relative;z-index:1;display:block;text-shadow:0 2px 8px #05050c}
 .atlas-card b{font-size:12px;line-height:1.14}.atlas-card small{font-size:10px;color:#d6d9dc;margin-top:5px;line-height:1.2}
 .atlas-card:hover,.atlas-card:focus-visible{border-color:var(--city);transform:translateY(-2px);outline:none}
 .atlas-actions{display:flex;gap:7px;margin-top:9px}
-.atlas-actions button{flex:1;min-height:44px;border-radius:11px;border:1px solid rgba(201,160,106,.26);background:rgba(156,107,60,.15);
+.atlas-actions button{flex:1;min-height:44px;border-radius:11px;border:1px solid rgba(106,163,201,.26);background:rgba(156,107,60,.15);
   color:#eef1f4;font:750 12px/1 var(--oly-ui,inherit);cursor:pointer}
-.atlas-actions button:first-child{background:linear-gradient(110deg,#e6c77a,#c9a06a);color:#111417;border:0}
+.atlas-actions button:first-child{background:linear-gradient(110deg,#7abbe6,#6aa3c9);color:#111417;border:0}
 @media (min-width:720px){.atlas{left:24px;bottom:24px;width:440px;right:auto}}
 @media (max-height:650px){.atlas{bottom:calc(63px + var(--sb));padding:8px}.atlas-card{min-height:58px;padding:8px}.atlas-card small{display:none}.atlas-head{margin:2px 0 5px}}
 @media (prefers-reduced-motion:reduce){.atlas-card{transition:none}}
 /* Night observatory chrome: the data skyline remains the focal point. */
 body[data-mode=city] .top{background:linear-gradient(145deg,rgba(7,10,26,.94),rgba(13,17,39,.86));
   border-color:rgba(167,179,223,.27);box-shadow:0 16px 40px rgba(0,0,0,.42),inset 0 1px rgba(255,255,255,.08)}
-body[data-mode=city] .top h1{background:linear-gradient(90deg,#fff 5%,#e4e9ff 52%,#f4c867);
+body[data-mode=city] .top h1{background:linear-gradient(90deg,#fff 5%,#e4e9ff 52%,#67bcf4);
   -webkit-background-clip:text;background-clip:text;letter-spacing: .05em}
 body[data-mode=city] .top .row{min-height:48px}
 body[data-mode=city] .chip{background:rgba(92,106,148,.14);border-color:rgba(175,187,225,.18)}
-body[data-mode=city] .chip:first-child{border-color:rgba(255,201,74,.44);color:#ffe3a1}
+body[data-mode=city] .chip:first-child{border-color:rgba(74,183,255,.44);color:#a1d9ff}
 body[data-mode=city] .mini{width:112px;height:112px;border-color:rgba(75,122,153,.35);
   background:rgba(3,9,24,.82);box-shadow:0 12px 36px rgba(0,0,0,.62),0 0 22px rgba(75,122,153,.14),inset 0 0 0 5px rgba(5,9,24,.45)}
 body[data-mode=city] .cams button{width:62px;min-height:46px;border-radius:13px;background:rgba(9,13,30,.9);
   box-shadow:0 9px 22px rgba(0,0,0,.38),inset 0 1px rgba(255,255,255,.05);letter-spacing: .05em}
-body[data-mode=city] .cams button.on{background:linear-gradient(150deg,rgba(255,199,78,.2),rgba(39,38,64,.88));
-  border-color:rgba(255,201,74,.7);box-shadow:0 0 20px rgba(255,180,53,.18),inset 0 1px rgba(255,241,194,.18)}
+body[data-mode=city] .cams button.on{background:linear-gradient(150deg,rgba(78,184,255,.2),rgba(39,38,64,.88));
+  border-color:rgba(74,183,255,.7);box-shadow:0 0 20px rgba(53,174,255,.18),inset 0 1px rgba(194,231,255,.18)}
 body[data-mode=city] .tab{background:rgba(9,13,30,.92);border-color:rgba(127,166,189,.25);
   box-shadow:0 8px 20px rgba(0,0,0,.46),inset 0 1px rgba(255,255,255,.07)}
-body[data-mode=city] .tab.on{background:linear-gradient(145deg,rgba(255,198,74,.2),rgba(9,13,30,.94))}
+body[data-mode=city] .tab.on{background:linear-gradient(145deg,rgba(74,183,255,.2),rgba(9,13,30,.94))}
 @media (max-width:360px){body[data-mode=city] .mini{width:96px;height:96px}}
 </style>
 <link rel="stylesheet" href="./world.css?v=w4">
@@ -279,7 +279,7 @@ body[data-mode=city] .tab.on{background:linear-gradient(145deg,rgba(255,198,74,.
   <div class="atlas-head"><strong>Your numbers as cities: tap one to open it</strong><span id="atlasCount">173 cities · 1 network · 6 districts</span></div>
   <div class="atlas-rail">
     <button class="atlas-card" style="--city:#7fa6bd" data-city="trades-city"><b>Trades City</b><small>Each trade becomes a tower</small></button>
-    <button class="atlas-card" style="--city:#c9a06a" data-city="sessions-city"><b>Sessions City</b><small>Fly through trading days</small></button>
+    <button class="atlas-card" style="--city:#6aa3c9" data-city="sessions-city"><b>Sessions City</b><small>Fly through trading days</small></button>
     <button class="atlas-card" style="--city:#ffb67f" data-city="canyon"><b>Drawdown Canyon</b><small>See the shape of risk</small></button>
   </div>
   <div class="atlas-actions"><button data-atlas="tour">Fly the world</button><button data-atlas="find">Find a city</button></div>
@@ -325,11 +325,11 @@ body[data-mode=city] .tab.on{background:linear-gradient(145deg,rgba(255,198,74,.
 <nav class="city-places" aria-label="The cities"><!-- olympus2 2026-11-20 (owner: "Cities should be one overall thing"): this page is the ONE Cities entry: the World first (the card above), then the other cities -->
   <a href="../datacity/" style="--c:#62d6ff"><b>Data City</b><small>every NQ idea tested</small></a>
   <a href="../kalshicity/" style="--c:#7aa7ff"><b>Kalshi City</b><small>the Kalshi bets</small></a>
-  <a href="../atlascity/" style="--c:#ffc65a"><b>Atlas City</b><small>ATLAS's trades</small></a>
+  <a href="../atlascity/" style="--c:#5abdff"><b>Atlas City</b><small>ATLAS's trades</small></a>
   <a href="../mintcity/" style="--c:#5fe0a0"><b>Mint City</b><small>your money</small></a>
   <a class="brain half" href="brain.html" style="--c:#7a7d80"><b>Research Brain</b><small>every finding as a neuron</small></a>
-  <a class="brain half" href="hub.html" style="--c:#f1c14b"><b>Research Hub</b><small>every study in one list</small></a><!-- night-hub2 2026-11-22 -->
-  <a class="brain" href="mind/" style="--c:#f1c14b"><b>Strategy Brain</b><small>how each bot thinks, every trade</small></a><!-- day-mind 2026-11-23 -->
+  <a class="brain half" href="hub.html" style="--c:#4baff1"><b>Research Hub</b><small>every study in one list</small></a><!-- night-hub2 2026-11-22 -->
+  <a class="brain" href="mind/" style="--c:#4baff1"><b>Strategy Brain</b><small>how each bot thinks, every trade</small></a><!-- day-mind 2026-11-23 -->
 </nav>
 <a class="world-fab" href="world/" aria-label="Olympus World: one giant city of everything, every app and every idea tested"><span class="wf-img" aria-hidden="true"></span><i></i><span class="wf-t"><b>Olympus World</b><small>The 3D city · every app, every idea tested</small></span><span class="wf-go" aria-hidden="true">›</span></a>
 <div class="maphint" id="maphint" aria-hidden="true"><b>Tap a city</b> to open it<small>Drag to look around, pinch to zoom</small></div>

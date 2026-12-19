@@ -20,7 +20,7 @@ const ISLANDS = {
 const WORLD = { x0: 0, y0: 50, x1: 920, y1: 1500 };
 /** AGORA district colours: gold, aegean, bronze, terracotta, olive, dusk plum (no neon anywhere). */
 export const LOOK = {
-  trading: { tint: '#d8b25a', land: ['#6b5a42', '#4b3f30'], name: 'Trading' },
+  trading: { tint: '#5aa6d8', land: ['#425b6b', '#4b3f30'], name: 'Trading' },
   research: { tint: '#6fa0c0', land: ['#5d5a4a', '#403d33'], name: 'Research' },
   money: { tint: '#cf9150', land: ['#6a5238', '#4a3a2a'], name: 'Money' },
   kalshi: { tint: '#d1704c', land: ['#6a4c3c', '#4a362c'], name: 'Kalshi' },
@@ -51,8 +51,8 @@ const inBlob = (isl, x, y, k = 1) => { const dx = (x - isl.cx) / (isl.rx * k), d
 const SKYS = [
   [0, ['#15121f', '#2f2438', '#7d4a45', '#d9985a'], ['#46565a', '#362c23', '#201a14'], 1, 0],
   [5.5, ['#362c23', '#5a3d58', '#b0607a', '#f0a070'], ['#4a5a62', '#403529', '#251e18'], 0.5, 0],
-  [7.5, ['#816a53', '#c08a8a', '#f5b58a', '#ffd9a0'], ['#7a9aa2', '#604e3d', '#342b22'], 0.1, 1],
-  [12, ['#9c8063', '#8ab4cc', '#d6dcc6', '#f3e4b8'], ['#8cc0c4', '#7e6750', '#4d3f31'], 0, 1],
+  [7.5, ['#816a53', '#c08a8a', '#f5b58a', '#a0d9ff'], ['#7a9aa2', '#604e3d', '#342b22'], 0.1, 1],
+  [12, ['#9c8063', '#8ab4cc', '#d6dcc6', '#b8dbf3'], ['#8cc0c4', '#7e6750', '#4d3f31'], 0, 1],
   [17, ['#8b7259', '#a8a0aa', '#eab088', '#f6c78a'], ['#80a8b0', '#695643', '#3e3227'], 0, 1],
   [19, ['#42372b', '#7a4a68', '#e0805a', '#f4b870'], ['#58606a', '#473a2d', '#282019'], 0.4, 0],
   [21, ['#15121f', '#2f2438', '#7d4a45', '#d9985a'], ['#46565a', '#362c23', '#201a14'], 1, 0],
@@ -187,7 +187,7 @@ export class AgoraMap {
     }
     const r = rng(77);
     this.ships = [];
-    this.lanes.forEach((ln, j) => { for (let k = 0; k < (this.low ? 1 : 2); k++) this.ships.push({ ln, t: r(), dir: k ? -1 : 1, sp: 0.016 + r() * 0.012, sail: 1 + Math.floor(r() * 2), tint: r() < 0.5 ? '#e9dcc0' : '#d7b98a' }); });
+    this.lanes.forEach((ln, j) => { for (let k = 0; k < (this.low ? 1 : 2); k++) this.ships.push({ ln, t: r(), dir: k ? -1 : 1, sp: 0.016 + r() * 0.012, sail: 1 + Math.floor(r() * 2), tint: r() < 0.5 ? '#c0d9e9' : '#8ab8d7' }); });
     this.birds = [];
     for (let f = 0; f < (this.low ? 3 : 6); f++) {
       const bx = 100 + r() * 760, by2 = 120 + r() * 1250, n = 3 + Math.floor(r() * 3), ang = r() * TAU;
@@ -403,12 +403,12 @@ export class AgoraMap {
     const sk = g.createLinearGradient(0, 0, 0, hz);
     sk.addColorStop(0, P.sky[0]); sk.addColorStop(0.5, P.sky[1]); sk.addColorStop(0.82, P.sky[2]); sk.addColorStop(1, P.sky[3]);
     g.fillStyle = sk; g.fillRect(0, 0, W, hz + 2);
-    for (const s of this.stars) { const a = 0.35 + 0.25 * Math.sin(t * 0.25 + s.ph); g.fillStyle = `rgba(243,236,224,${a * (1 - s.y) * P.star})`; g.fillRect(s.x * W, s.y * hz, s.r, s.r); }
+    for (const s of this.stars) { const a = 0.35 + 0.25 * Math.sin(t * 0.25 + s.ph); g.fillStyle = `rgba(224,235,243,${a * (1 - s.y) * P.star})`; g.fillRect(s.x * W, s.y * hz, s.r, s.r); }
     // moon with a soft halo (warm ivory)
     const mx = W * 0.8, my = hz - 34, mh = g.createRadialGradient(mx, my, 4, mx, my, 62);
-    mh.addColorStop(0, 'rgba(240,226,190,.32)'); mh.addColorStop(1, 'rgba(240,226,190,0)');
+    mh.addColorStop(0, 'rgba(190,220,240,.32)'); mh.addColorStop(1, 'rgba(190,220,240,0)');
     g.fillStyle = mh; g.fillRect(mx - 64, my - 64, 128, 128);
-    g.fillStyle = P.sun > 0.5 ? '#fff1c8' : '#f1e4c2'; g.beginPath(); g.arc(mx, my, 16 + 4 * P.sun, 0, TAU); g.fill();
+    g.fillStyle = P.sun > 0.5 ? '#c8e9ff' : '#c2def1'; g.beginPath(); g.arc(mx, my, 16 + 4 * P.sun, 0, TAU); g.fill();
     g.fillStyle = 'rgba(160,130,100,.25)'; g.beginPath(); g.arc(mx - 4, my - 3, 4, 0, TAU); g.arc(mx + 5, my + 4, 2.6, 0, TAU); g.fill();
     // soft clouds drifting
     for (let k = 0; k < 4; k++) {
@@ -427,7 +427,7 @@ export class AgoraMap {
     g.fillStyle = '#241c29'; g.fillRect(tx - 17, ty - 8, 34, 2);
     for (let k = 0; k < 6; k++) g.fillRect(tx - 15 + k * 6, ty - 17, 2.2, 9);
     g.beginPath(); g.moveTo(tx - 18, ty - 17); g.lineTo(tx, ty - 24); g.lineTo(tx + 18, ty - 17); g.closePath(); g.fill();
-    g.fillStyle = 'rgba(255,205,130,.55)'; for (let k = 0; k < 3; k++) g.fillRect(tx - 9 + k * 8, ty - 12, 1.6, 3);
+    g.fillStyle = 'rgba(130,205,255,.55)'; for (let k = 0; k < 3; k++) g.fillRect(tx - 9 + k * 8, ty - 12, 1.6, 3);
   }
   _sea(g, W, H) {
     const hz = this.hz, P = this.pal, sea = g.createLinearGradient(0, hz, 0, H);
@@ -437,7 +437,7 @@ export class AgoraMap {
     const mx = W * 0.8;
     for (let k = 0; k < 26; k++) {
       const y = hz + 4 + k * 9, w = 3 + k * 1.6 + Math.sin(this.t * 0.6 + k) * 2.2, a = 0.3 * (1 - k / 26);
-      g.fillStyle = `rgba(240,214,160,${a})`; g.fillRect(mx - w / 2 + Math.sin(this.t * 0.5 + k * 1.7) * 4, y, w, 1.5);
+      g.fillStyle = `rgba(160,208,240,${a})`; g.fillRect(mx - w / 2 + Math.sin(this.t * 0.5 + k * 1.7) * 4, y, w, 1.5);
     }
     // slow wave lines in world space
     const s = this.cam.s, [ox, oy] = this.toScreen(0, 0);
@@ -470,15 +470,15 @@ export class AgoraMap {
       g.fillStyle = '#4a3c2c'; this._poly(g, pts, 5 * s + 1); g.fill();
       // foam and sand
       g.lineJoin = 'round';
-      this._poly(g, pts); g.strokeStyle = 'rgba(235,228,205,.28)'; g.lineWidth = 7 * s + 3; g.stroke();
-      g.strokeStyle = '#c6b186'; g.lineWidth = 3.6 * s + 1.5; g.stroke();
+      this._poly(g, pts); g.strokeStyle = 'rgba(205,223,235,.28)'; g.lineWidth = 7 * s + 3; g.stroke();
+      g.strokeStyle = '#86acc6'; g.lineWidth = 3.6 * s + 1.5; g.stroke();
       // land
       const gr = g.createRadialGradient(cx, cy - ry * 0.2, 4, cx, cy, Math.max(rx, ry) * 1.05);
       gr.addColorStop(0, look.land[0]); gr.addColorStop(1, look.land[1]);
       g.fillStyle = gr; this._poly(g, pts); g.fill();
       // terraces, a calm paving texture
       g.save(); this._poly(g, pts); g.clip();
-      g.strokeStyle = 'rgba(235,215,170,.09)'; g.lineWidth = 1.2;
+      g.strokeStyle = 'rgba(170,209,235,.09)'; g.lineWidth = 1.2;
       for (const k of [0.78, 0.56, 0.34]) { g.beginPath(); g.ellipse(cx, cy, rx * k, ry * k, 0, 0, TAU); g.stroke(); }
       g.fillStyle = rgba(look.tint, 0.07); g.fillRect(cx - rx, cy - ry, rx * 2, ry * 2);
       g.restore();
@@ -495,12 +495,12 @@ export class AgoraMap {
     g.beginPath(); g.strokeStyle = 'rgba(30,22,14,.55)'; g.lineWidth = 2.4 * Math.max(0.6, s * 1.6);
     for (const r of this.roads) { const [x0, y0] = this.toScreen(r[0], r[1]), [x1, y1] = this.toScreen(r[2], r[3]), [cx, cy] = this.toScreen(r[4], r[5]); g.moveTo(x0, y0); g.quadraticCurveTo(cx, cy, x1, y1); }
     g.stroke();
-    g.beginPath(); g.strokeStyle = 'rgba(214,190,140,.78)'; g.lineWidth = 1.2 * Math.max(0.6, s * 1.6);
+    g.beginPath(); g.strokeStyle = 'rgba(140,184,214,.78)'; g.lineWidth = 1.2 * Math.max(0.6, s * 1.6);
     for (const r of this.roads) { const [x0, y0] = this.toScreen(r[0], r[1]), [x1, y1] = this.toScreen(r[2], r[3]), [cx, cy] = this.toScreen(r[4], r[5]); g.moveTo(x0, y0); g.quadraticCurveTo(cx, cy, x1, y1); }
     g.stroke();
     // causeways between the islands: dark edge, stone deck, gold centre line
     const k = Math.max(0.7, s * 1.5);
-    for (const r of this.main) { this._curve(g, r, 6.5 * k, 'rgba(18,14,10,.7)'); this._curve(g, r, 4.4 * k, '#b6a37c'); this._curve(g, r, 1.1 * k, 'rgba(236,204,120,.9)'); }
+    for (const r of this.main) { this._curve(g, r, 6.5 * k, 'rgba(18,14,10,.7)'); this._curve(g, r, 4.4 * k, '#7c9fb6'); this._curve(g, r, 1.1 * k, 'rgba(120,190,236,.9)'); }
   }
   /** mode: 'still' = the trees and houses (cached), 'live' = the glints and the lighthouses (every frame), none = all of it */
   _props(g, mode) {
@@ -516,22 +516,22 @@ export class AgoraMap {
       const w = Math.max(1.4, h.w * s * 1.1);
       g.fillStyle = '#9a8970'; g.fillRect(x - w / 2, y - w * 0.8, w, w * 0.8);
       g.fillStyle = '#7e5b45'; g.fillRect(x - w / 2 - 0.3, y - w * 1.05, w + 0.6, w * 0.3);
-      if (h.lit) { g.fillStyle = 'rgba(255,208,130,.95)'; g.fillRect(x - w * 0.12, y - w * 0.55, Math.max(0.8, w * 0.26), Math.max(0.8, w * 0.3)); }
+      if (h.lit) { g.fillStyle = 'rgba(130,205,255,.95)'; g.fillRect(x - w * 0.12, y - w * 0.55, Math.max(0.8, w * 0.26), Math.max(0.8, w * 0.3)); }
     }
     // sea sparkle: tiny warm glints that wake and fade (cheap: a few dots)
-    if (mode !== 'still' && !this.reduced) { const n = this.low ? 14 : 34; g.fillStyle = 'rgba(255,236,190,.8)'; for (let k = 0; k < n; k++) { const ph = (this.t * 0.35 + k * 0.618) % 1, a = Math.sin(ph * Math.PI); if (a < 0.2) continue; const gx = ((k * 97.3) % W), gy = this.hz + 14 + ((k * 61.7) % (H - this.hz - 150)); g.globalAlpha = a * (0.25 + 0.45 * (this.pal ? 1 - this.pal.star * 0.3 : 1)); g.fillRect(gx, gy, 1.6, 1.6); } g.globalAlpha = 1; }
+    if (mode !== 'still' && !this.reduced) { const n = this.low ? 14 : 34; g.fillStyle = 'rgba(190,229,255,.8)'; for (let k = 0; k < n; k++) { const ph = (this.t * 0.35 + k * 0.618) % 1, a = Math.sin(ph * Math.PI); if (a < 0.2) continue; const gx = ((k * 97.3) % W), gy = this.hz + 14 + ((k * 61.7) % (H - this.hz - 150)); g.globalAlpha = a * (0.25 + 0.45 * (this.pal ? 1 - this.pal.star * 0.3 : 1)); g.fillRect(gx, gy, 1.6, 1.6); } g.globalAlpha = 1; }
     // lighthouses
     if (mode !== 'still') for (const l of this.lights) {
       const [x, y] = this.toScreen(l.x, l.y); if (x < -20 || x > W + 20 || y < 0 || y > H + 20) continue;
       const k = Math.max(0.8, s * 2.2), gl = g.createRadialGradient(x, y - 17 * k, 1, x, y - 17 * k, 16 * k);
-      gl.addColorStop(0, 'rgba(255,205,120,.5)'); gl.addColorStop(1, 'rgba(255,205,120,0)');
+      gl.addColorStop(0, 'rgba(120,201,255,.5)'); gl.addColorStop(1, 'rgba(120,201,255,0)');
       g.fillStyle = gl; g.fillRect(x - 17 * k, y - 34 * k, 34 * k, 34 * k);
       if (this.pal && this.pal.star > 0.2) { const ang = this.t * 0.6 + x * 0.01, bl = 70 * k, bx = Math.cos(ang), side = bx > 0 ? 1 : -1, wd = 0.25 + Math.abs(Math.sin(ang)) * 0.2;   // a soft turning beam
-        const bg = g.createLinearGradient(x, y - 17 * k, x + side * bl, y - 17 * k); bg.addColorStop(0, `rgba(255,214,140,${0.30 * this.pal.star})`); bg.addColorStop(1, 'rgba(255,214,140,0)');
+        const bg = g.createLinearGradient(x, y - 17 * k, x + side * bl, y - 17 * k); bg.addColorStop(0, `rgba(140,209,255,${0.30 * this.pal.star})`); bg.addColorStop(1, 'rgba(140,209,255,0)');
         g.fillStyle = bg; g.beginPath(); g.moveTo(x, y - 17 * k); g.lineTo(x + side * bl, y - 17 * k - bl * wd * 0.5); g.lineTo(x + side * bl, y - 17 * k + bl * wd * 0.5); g.closePath(); g.fill(); }
-      g.fillStyle = '#d2c3a2'; g.beginPath(); g.moveTo(x - 2.6 * k, y); g.lineTo(x - 1.7 * k, y - 15 * k); g.lineTo(x + 1.7 * k, y - 15 * k); g.lineTo(x + 2.6 * k, y); g.fill();
+      g.fillStyle = '#a2bfd2'; g.beginPath(); g.moveTo(x - 2.6 * k, y); g.lineTo(x - 1.7 * k, y - 15 * k); g.lineTo(x + 1.7 * k, y - 15 * k); g.lineTo(x + 2.6 * k, y); g.fill();
       g.fillStyle = '#7e5b45'; g.fillRect(x - 2.2 * k, y - 18 * k, 4.4 * k, 3 * k);
-      g.fillStyle = '#ffd28a'; g.fillRect(x - 1 * k, y - 17.4 * k, 2 * k, 1.8 * k);
+      g.fillStyle = '#8ad0ff'; g.fillRect(x - 1 * k, y - 17.4 * k, 2 * k, 1.8 * k);
     }
   }
   _tower(g, x, y, b, sc, lit, dimA) {
@@ -544,14 +544,14 @@ export class AgoraMap {
       g.fillStyle = shade(col, 0.62); g.beginPath(); g.moveTo(fx + w, top + h * 0.22); g.lineTo(fx + w + d, top + h * 0.22 - d * 0.5); g.lineTo(fx + w + d, y - h * 0.08 - d * 0.5); g.lineTo(fx + w, y - h * 0.08); g.fill();
       g.fillStyle = shade(col, 1.12); g.beginPath(); g.moveTo(fx - w * 0.1, top + h * 0.22); g.lineTo(x + d * 0.3, top - h * 0.02); g.lineTo(fx + w + w * 0.1, top + h * 0.22); g.closePath(); g.fill();
       if (w > 4) { g.fillStyle = 'rgba(40,30,22,.5)'; const n = Math.max(3, Math.min(5, Math.round(w / 2.4))); for (let k = 0; k < n; k++) g.fillRect(fx + (w * (k + 0.5)) / n - 0.5, top + h * 0.3, Math.max(0.8, w / n * 0.28), h * 0.58); }
-      if (lit && w > 3) { g.fillStyle = 'rgba(255,205,125,.85)'; g.fillRect(x - w * 0.08, y - h * 0.3, Math.max(1, w * 0.16), h * 0.22); }
+      if (lit && w > 3) { g.fillStyle = 'rgba(125,203,255,.85)'; g.fillRect(x - w * 0.08, y - h * 0.3, Math.max(1, w * 0.16), h * 0.22); }
       return;
     }
     g.fillStyle = shade(col, 0.95); g.fillRect(fx, top, w, h);
     g.fillStyle = shade(col, 0.72); g.fillRect(fx, y - h * 0.35, w, h * 0.35);                 // the lower floors in the street's shadow
     g.fillStyle = shade(col, 0.55); g.beginPath(); g.moveTo(fx + w, top); g.lineTo(fx + w + d, top - d * 0.5); g.lineTo(fx + w + d, y - d * 0.5); g.lineTo(fx + w, y); g.fill();
     g.fillStyle = shade(col, 1.25); g.beginPath(); g.moveTo(fx, top); g.lineTo(fx + d, top - d * 0.5); g.lineTo(fx + w + d, top - d * 0.5); g.lineTo(fx + w, top); g.fill();
-    g.fillStyle = 'rgba(255,226,170,.55)'; g.fillRect(fx, top, w, Math.max(0.6, sc * 0.35));    // the roof edge catches the light
+    g.fillStyle = 'rgba(170,221,255,.55)'; g.fillRect(fx, top, w, Math.max(0.6, sc * 0.35));    // the roof edge catches the light
     if (b.kind === 'dome') { g.fillStyle = '#b97b4d'; g.beginPath(); g.ellipse(x + d * 0.4, top - d * 0.35, w * 0.5, w * 0.42, 0, Math.PI, TAU); g.fill(); }
     if (b.kind === 'obelisk') { g.fillStyle = shade(col, 1.2); g.beginPath(); g.moveTo(fx, top); g.lineTo(x + d * 0.3, top - w * 1.2); g.lineTo(fx + w, top); g.fill(); }
     if (w * 1 > 3.2) {                                           // lantern windows (only when big enough to read)
@@ -560,7 +560,7 @@ export class AgoraMap {
       let z = b.seed;
       for (let r2 = 0; r2 < rows; r2++) for (let c2 = 0; c2 < cols; c2++) {
         z = (Math.imul(z, 1103515245) + 12345) >>> 0;
-        if ((z >>> 16) / 65536 < lit * 0.85) { g.fillStyle = cool ? ((z & 8) ? 'rgba(214,232,255,.92)' : 'rgba(176,206,250,.8)') : ((z & 8) ? 'rgba(255,214,140,.95)' : 'rgba(255,186,98,.85)'); g.fillRect(fx + (c2 + 0.25) * (w / cols), top + (r2 + 0.3) * (h / rows), ww, wh); }
+        if ((z >>> 16) / 65536 < lit * 0.85) { g.fillStyle = cool ? ((z & 8) ? 'rgba(214,232,255,.92)' : 'rgba(176,206,250,.8)') : ((z & 8) ? 'rgba(140,209,255,.95)' : 'rgba(255,186,98,.85)'); g.fillRect(fx + (c2 + 0.25) * (w / cols), top + (r2 + 0.3) * (h / rows), ww, wh); }
       }
     }
   }
@@ -582,12 +582,12 @@ export class AgoraMap {
       // plaza: a pale marble disc under the towers, district-tinted
       g.fillStyle = 'rgba(20,14,10,.35)'; g.beginPath(); g.ellipse(x + 1, y + R * 0.18, R * 1.12, R * 0.58, 0, 0, TAU); g.fill();
       g.fillStyle = rgba(look.tint, c.hq ? 0.55 : 0.38); g.beginPath(); g.ellipse(x, y, R * 1.05, R * 0.52, 0, 0, TAU); g.fill();
-      g.strokeStyle = 'rgba(240,225,190,.45)'; g.lineWidth = 1; g.stroke();
+      g.strokeStyle = 'rgba(190,220,240,.45)'; g.lineWidth = 1; g.stroke();
       if (sel) {
         const pulse = 1 + 0.06 * Math.sin(t * 2.2);
-        g.strokeStyle = '#e3bd62'; g.lineWidth = 2.4; g.beginPath(); g.ellipse(x, y, R * 1.5 * pulse, R * 0.78 * pulse, 0, 0, TAU); g.stroke();
+        g.strokeStyle = '#62afe3'; g.lineWidth = 2.4; g.beginPath(); g.ellipse(x, y, R * 1.5 * pulse, R * 0.78 * pulse, 0, 0, TAU); g.stroke();
         const gl = g.createRadialGradient(x, y - R * 0.3, 2, x, y - R * 0.3, R * 2.6);
-        gl.addColorStop(0, 'rgba(255,205,120,.32)'); gl.addColorStop(1, 'rgba(255,205,120,0)');
+        gl.addColorStop(0, 'rgba(120,201,255,.32)'); gl.addColorStop(1, 'rgba(120,201,255,0)');
         g.fillStyle = gl; g.fillRect(x - R * 2.6, y - R * 3, R * 5.2, R * 5.2);
       }
       const lit = c.live ? 0.8 : 0.5;
@@ -596,10 +596,10 @@ export class AgoraMap {
       if (!flag) { g.globalAlpha = 1; continue; }
       // a pennant on the tallest roof, in the district colour (plain flag; a gold star for the saved ones)
       const tb = c.bl.reduce((m, b) => (b.h > m.h ? b : m), c.bl[0]), fx = x + tb.x * s, fy = y + tb.y * s - tb.h * sc - tb.w * sc * 0.6;
-      g.strokeStyle = '#d8c7a4'; g.lineWidth = 1; g.beginPath(); g.moveTo(fx, fy); g.lineTo(fx, fy - 6 * Math.max(0.8, sc * 1.4)); g.stroke();
+      g.strokeStyle = '#a4c3d8'; g.lineWidth = 1; g.beginPath(); g.moveTo(fx, fy); g.lineTo(fx, fy - 6 * Math.max(0.8, sc * 1.4)); g.stroke();
       const fl = 5 * Math.max(0.8, sc * 1.4), fh = 3 * Math.max(0.8, sc * 1.4), wv = Math.sin(t * 2 + i) * 0.8;
-      g.fillStyle = (this.star && this.star.has(c.id)) ? '#f0c85a' : look.tint; g.beginPath(); g.moveTo(fx, fy - 6 * Math.max(0.8, sc * 1.4)); g.lineTo(fx + fl, fy - 6 * Math.max(0.8, sc * 1.4) + fh / 2 + wv); g.lineTo(fx, fy - 6 * Math.max(0.8, sc * 1.4) + fh); g.fill();
-      if (c.hq) { g.fillStyle = '#f0c85a'; g.beginPath(); g.arc(fx, fy - 6 * Math.max(0.8, sc * 1.4) - 3, 2.2, 0, TAU); g.fill(); }
+      g.fillStyle = (this.star && this.star.has(c.id)) ? '#5ab4f0' : look.tint; g.beginPath(); g.moveTo(fx, fy - 6 * Math.max(0.8, sc * 1.4)); g.lineTo(fx + fl, fy - 6 * Math.max(0.8, sc * 1.4) + fh / 2 + wv); g.lineTo(fx, fy - 6 * Math.max(0.8, sc * 1.4) + fh); g.fill();
+      if (c.hq) { g.fillStyle = '#5ab4f0'; g.beginPath(); g.arc(fx, fy - 6 * Math.max(0.8, sc * 1.4) - 3, 2.2, 0, TAU); g.fill(); }
       g.globalAlpha = 1;
     }
     void zoom;
@@ -615,15 +615,15 @@ export class AgoraMap {
       const [x, y] = this.toScreen(wx, wy); if (x < -20 || x > W + 20 || y < this.hz || y > H + 10) continue;
       const f = dx * sh.dir >= 0 ? 1 : -1, bob = Math.sin(t * 1.3 + sh.t * 20) * 0.7;
       g.save(); g.translate(x, y + bob); g.scale(f * k, k);
-      g.strokeStyle = 'rgba(235,235,220,.28)'; g.lineWidth = 1; g.beginPath(); g.moveTo(-7, 2); g.lineTo(-17, 3); g.moveTo(-6, 3); g.lineTo(-14, 5); g.stroke();
+      g.strokeStyle = 'rgba(220,229,235,.28)'; g.lineWidth = 1; g.beginPath(); g.moveTo(-7, 2); g.lineTo(-17, 3); g.moveTo(-6, 3); g.lineTo(-14, 5); g.stroke();
       g.fillStyle = '#5b3d2a'; g.beginPath(); g.moveTo(-7, -1); g.lineTo(8, -1); g.lineTo(5, 3); g.lineTo(-5, 3); g.closePath(); g.fill();
       g.fillStyle = sh.tint; g.beginPath(); g.moveTo(0, -2); g.lineTo(0, -13); g.lineTo(6, -3); g.closePath(); g.fill();
       if (sh.sail > 1) { g.fillStyle = shade(sh.tint, 0.82); g.beginPath(); g.moveTo(-1, -2); g.lineTo(-1, -10); g.lineTo(-6, -3); g.closePath(); g.fill(); }
-      g.fillStyle = '#ffd28a'; g.fillRect(6.5, -3, 1.2, 1.2);
+      g.fillStyle = '#8ad0ff'; g.fillRect(6.5, -3, 1.2, 1.2);
       g.restore();
     }
     // birds in loose flocks
-    g.strokeStyle = 'rgba(236,226,206,.82)'; g.lineWidth = Math.max(1, k * 0.9); g.lineCap = 'round';
+    g.strokeStyle = 'rgba(206,224,236,.82)'; g.lineWidth = Math.max(1, k * 0.9); g.lineCap = 'round';
     for (const b of this.birds) {
       const a = b.ph + t * b.w, wx = b.home[0] + Math.cos(a) * b.rad + (b.x - b.home[0]) * 0.1, wy = b.home[1] + Math.sin(a) * b.rad * 0.55 - 26;
       const [x, y] = this.toScreen(wx, wy); if (x < -10 || x > W + 10 || y < 0 || y > H) continue;
@@ -638,9 +638,9 @@ export class AgoraMap {
     x0 = clamp(x0, 6, this.W - w - 6); y0 = clamp(y0, 96, this.H - 96 - h);
     const box = { x0: x0 - 2, y0: y0 - 2, x1: x0 + w + 2, y1: y0 + h + 2 };
     if (!o.force && this.labelBoxes.some((q) => box.x0 < q.x1 && box.x1 > q.x0 && box.y0 < q.y1 && box.y1 > q.y0)) return null;
-    g.fillStyle = o.fill || 'rgba(22,18,14,.84)'; g.strokeStyle = o.line || 'rgba(190,160,100,.55)'; g.lineWidth = 1;
+    g.fillStyle = o.fill || 'rgba(22,18,14,.84)'; g.strokeStyle = o.line || 'rgba(100,154,190,.55)'; g.lineWidth = 1;
     g.beginPath(); g.roundRect ? g.roundRect(x0, y0, w, h, 9) : g.rect(x0, y0, w, h); g.fill(); g.stroke();
-    g.fillStyle = o.color || '#f3ece0'; g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillText(text, x0 + 7, y0 + h / 2 + 0.5);
+    g.fillStyle = o.color || '#e0ebf3'; g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillText(text, x0 + 7, y0 + h / 2 + 0.5);
     this.labelBoxes.push(box);
     return box;
   }
@@ -662,8 +662,8 @@ export class AgoraMap {
         g.beginPath(); g.roundRect ? g.roundRect(x0, y0, w, h, 12) : g.rect(x0, y0, w, h); g.fill(); g.stroke();
         g.fillStyle = look.tint; g.beginPath(); g.roundRect ? g.roundRect(x0 + 8, y0 + 8, 4, h - 16, 2) : g.rect(x0 + 8, y0 + 8, 4, h - 16); g.fill();
         g.textBaseline = 'alphabetic'; g.textAlign = 'left';
-        g.fillStyle = '#f3ece0'; g.font = `600 19px ${SERIF}`; g.fillText(name, x0 + 20, y0 + 23);
-        g.fillStyle = '#cfc4b2'; g.font = `600 13px ${SANS}`; g.fillText(sub, x0 + 26 + w1, y0 + 22.5);
+        g.fillStyle = '#e0ebf3'; g.font = `600 19px ${SERIF}`; g.fillText(name, x0 + 20, y0 + 23);
+        g.fillStyle = '#b2c3cf'; g.font = `600 13px ${SANS}`; g.fillText(sub, x0 + 26 + w1, y0 + 22.5);
         const pad = Math.max(0, (44 - h) / 2);
         this.banners.push({ key: d.key, x0, y0: y0 - pad, x1: x0 + w, y1: y0 + h + pad });
         this.labelBoxes.push({ x0, y0, x1: x0 + w, y1: y0 + h });
@@ -686,7 +686,7 @@ export class AgoraMap {
       if (shown > 40) break;
       const sel = q.i === this.sel, name = (q.c.hq ? 'HQ · ' : '') + q.c.name + (this.seen.has(q.c.id) ? ' ✓' : '');
       const look = LOOK[q.c.cont] || LOOK.trading;
-      const box = sel ? this._label(g, name, q.x, q.y, { size: 14.5, font: `700 14.5px ${SERIF}`, line: '#e3bd62', fill: 'rgba(36,28,18,.94)', force: true })
+      const box = sel ? this._label(g, name, q.x, q.y, { size: 14.5, font: `700 14.5px ${SERIF}`, line: '#62afe3', fill: 'rgba(36,28,18,.94)', force: true })
         : this._label(g, name, q.x, q.y, { size: q.pri <= 2 ? 13.5 : 12.5, line: rgba(look.tint, 0.8) });
       if (box) shown++;
     }

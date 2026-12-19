@@ -20,13 +20,13 @@ import * as L from './life.js';
 import { envKit } from '../olympus/env-kit.js';
 import * as ART from './floor-art.js';
 
-const BUILD = { working: '#8fa05a', quiet: '#4b7a99', done: '#c8a24a', job: '#b8ad98' }, BWORD = { working: 'Working', quiet: 'Quiet', done: 'Done', job: 'Job only' }, NC = CAMP_SPOTS.length, CSTACK = 6, PUFF = 5;
+const BUILD = { working: '#8fa05a', quiet: '#4b7a99', done: '#4a96c8', job: '#b8ad98' }, BWORD = { working: 'Working', quiet: 'Quiet', done: 'Done', job: 'Job only' }, NC = CAMP_SPOTS.length, CSTACK = 6, PUFF = 5;
 const HS = 9;                                                                              // head-batch parts of one person: head, hair, 2 eyes, 2 hands, shoulders, 2 feet
-const LAMP = { working: '#8fa05a', idle: '#4b7a99', stale: '#e0b060', failed: '#c96a4a', sample: '#b8ad98' };
+const LAMP = { working: '#8fa05a', idle: '#4b7a99', stale: '#e29c5e', failed: '#c96a4a', sample: '#b8ad98' };
 const WORD = { working: 'Working', idle: 'Idle', stale: 'Stale', failed: 'Failed', sample: 'Sample data' };
 const PACE = { working: 1, idle: 0.3, stale: 0, failed: 0, sample: 0.5 };          // how briskly a figure works (and its belt runs)
-const MARBLE = '#d9d2c3', BRONZE = '#9c6b3c', GOLD = '#c8a24a', Y0 = 0.24, MAXC = 5;
-const RUG = { money: '#8a7a55', trading: '#84684e', research: '#74795c', library: '#64727c' };
+const MARBLE = '#c3d0d9', BRONZE = '#9c6b3c', GOLD = '#4a96c8', Y0 = 0.24, MAXC = 5;
+const RUG = { money: '#55758a', trading: '#84684e', research: '#74795c', library: '#64727c' };
 
 export function createFloor(canvas, opts) {
   const o = opts || {};
@@ -36,8 +36,8 @@ export function createFloor(canvas, opts) {
     const camera = new THREE.PerspectiveCamera(72, 1.2, 0.1, 80);
     scene.background = new THREE.Color('#2a2118');
     scene.fog = new THREE.Fog('#5a4030', 26, 72);
-    rc = createRenderer({ canvas, scene, camera, maxDpr: 2, tint: '#c8a24a', env: 'night',
-      theme: { sky: '#5a3c22', fog: '#2a2118', emissive: '#c8a24a', bloom: '#e0b060', accent: '#c8a24a' }, bloom: { strength: 0.15, radius: 0.5, threshold: 1.0 } });
+    rc = createRenderer({ canvas, scene, camera, maxDpr: 2, tint: '#4a96c8', env: 'night',
+      theme: { sky: '#5a3c22', fog: '#2a2118', emissive: '#4a96c8', bloom: '#60ade0', accent: '#4a96c8' }, bloom: { strength: 0.15, radius: 0.5, threshold: 1.0 } });
     const q = rc.quality();
     if (q === 'low' || q === 'off') { rc.dispose(); return { ok: false, mode: 'lite', reason: 'quality ' + q }; }
     return build(rc, scene, camera, canvas, o);
@@ -65,8 +65,8 @@ function panel(g, x, y, w, h, r) { g.beginPath(); if (g.roundRect) g.roundRect(x
 function build(rc, scene, camera, canvas, o) {
   const reduced = !!o.reduced, S = o.stations || [], N = S.length, eye = o.eye || EYE;
   const mot = reduced ? 0 : 1;
-  scene.add(new THREE.HemisphereLight(0xf0dcb8, 0x4a3a28, 1.05));
-  const sun = new THREE.DirectionalLight(0xffd9a0, 2.1); sun.position.set(6, 14, 9); scene.add(sun);
+  scene.add(new THREE.HemisphereLight(0xb8daf0, 0x4a3a28, 1.05));
+  const sun = new THREE.DirectionalLight(0xa0d9ff, 2.1); sun.position.set(6, 14, 9); scene.add(sun);
   const skyG = new THREE.SphereGeometry(70, 20, 10), skyC = new Float32Array(skyG.attributes.position.count * 3), top = new THREE.Color('#23233f'), mid = new THREE.Color('#6b4a3a'), low = new THREE.Color('#c08a4e');
   for (let i = 0; i < skyG.attributes.position.count; i++) { const hgt = Math.max(0, skyG.attributes.position.getY(i) / 70), c = hgt < 0.25 ? low.clone().lerp(mid, hgt / 0.25) : mid.clone().lerp(top, Math.min(1, (hgt - 0.25) / 0.5)); skyC[i * 3] = c.r; skyC[i * 3 + 1] = c.g; skyC[i * 3 + 2] = c.b; }
   skyG.setAttribute('color', new THREE.BufferAttribute(skyC, 3));
@@ -127,40 +127,40 @@ function build(rc, scene, camera, canvas, o) {
     bCyl.add(s.x + 0.95, 0.85, s.z - 0.62, 0.045, 1.7, 0.045, BRONZE);
     bBox.add(s.x, 0.1, s.z + 1.75, 2.7, 0.12, 0.5, BRONZE); bBox.add(s.x - 1.2, 0.03, s.z + 1.75, 0.1, 0.06, 0.6, '#6f4c2b'); bBox.add(s.x + 1.2, 0.03, s.z + 1.75, 0.1, 0.06, 0.6, '#6f4c2b');
     const px = s.x, pz = s.z + 0.5;
-    if (s.job === 'scribe') { sBox.add(px, Y0 + 0.5, pz, 0.95, 0.06, 0.5, MARBLE); bBox.add(px - 0.4, Y0 + 0.24, pz, 0.06, 0.48, 0.42, BRONZE); bBox.add(px + 0.4, Y0 + 0.24, pz, 0.06, 0.48, 0.42, BRONZE); sBox.add(px - 0.05, Y0 + 0.545, pz, 0.5, 0.025, 0.32, '#efe6d2'); }
+    if (s.job === 'scribe') { sBox.add(px, Y0 + 0.5, pz, 0.95, 0.06, 0.5, MARBLE); bBox.add(px - 0.4, Y0 + 0.24, pz, 0.06, 0.48, 0.42, BRONZE); bBox.add(px + 0.4, Y0 + 0.24, pz, 0.06, 0.48, 0.42, BRONZE); sBox.add(px - 0.05, Y0 + 0.545, pz, 0.5, 0.025, 0.32, '#d2e3ef'); }
     else if (s.job === 'oracle') { for (let k = 0; k < 3; k++) { const a = k * 2.094 + 0.5; bCyl.add(px + Math.sin(a) * 0.15, Y0 + 0.33, pz + Math.cos(a) * 0.15, 0.022, 0.7, 0.022, BRONZE, Math.cos(a) * 0.36, 0, -Math.sin(a) * 0.36); } bCyl.add(px, Y0 + 0.68, pz, 0.26, 0.1, 0.26, GOLD); }
     else if (s.job === 'smith') { /* a forged anvil on a stump (floor-art.js) */ }
     else if (s.job === 'scales') { bCyl.add(px, Y0 + 0.43, pz, 0.03, 0.86, 0.03, BRONZE); bCyl.add(px, Y0 + 0.03, pz, 0.2, 0.06, 0.2, BRONZE); }
     else { bBox.add(px + 0.62, Y0 + 0.28, pz - 0.04, 0.08, 0.56, 0.08, BRONZE); bBox.add(px + 0.62, Y0 + 0.03, pz - 0.04, 0.5, 0.06, 0.34, BRONZE); }
   });
   // ---- THE BUILDERS' CAMP outside the front door: sand, a path, dunes, the hearth, and for each build agent a tent, a banner pole, a marble work table and a small brazier
-  const SAND = '#c9a66b', cz0 = (CAMP.z0 + CAMP.z1) / 2;
-  sandB.add(6.5, -0.12, cz0, 30, 0.2, CAMP.z1 - CAMP.z0 + 6, SAND); sandB.add(START.x, 0.0, 11.4, 2.2, 0.04, 3.4, '#dcc391'); sandB.add(START.x, 0.0, 16.9, 1.5, 0.04, 7.6, '#d6bb85');
-  [[-6, 13, 4.5], [-7.5, 20, 6], [19.5, 14, 5], [20.5, 21, 6.5], [1, 25.5, 6], [8, 26.5, 7], [15, 25.5, 5.5], [-4.5, 25, 4.5]].forEach((dn) => dune.add(dn[0], -0.25, dn[1], dn[2], dn[2] * 0.3, dn[2] * 0.8, '#bf9a5e'));
+  const SAND = '#6ba3c9', cz0 = (CAMP.z0 + CAMP.z1) / 2;
+  sandB.add(6.5, -0.12, cz0, 30, 0.2, CAMP.z1 - CAMP.z0 + 6, SAND); sandB.add(START.x, 0.0, 11.4, 2.2, 0.04, 3.4, '#91bedc'); sandB.add(START.x, 0.0, 16.9, 1.5, 0.04, 7.6, '#85b6d6');
+  [[-6, 13, 4.5], [-7.5, 20, 6], [19.5, 14, 5], [20.5, 21, 6.5], [1, 25.5, 6], [8, 26.5, 7], [15, 25.5, 5.5], [-4.5, 25, 4.5]].forEach((dn) => dune.add(dn[0], -0.25, dn[1], dn[2], dn[2] * 0.3, dn[2] * 0.8, '#5e98bf'));
   dune.add(-2.6, 0, 12.2, 0.5, 0.32, 0.45, '#a89a80'); dune.add(15.6, 0, 12.6, 0.6, 0.36, 0.5, '#a89a80'); dune.add(15.9, 0, 17.8, 0.4, 0.26, 0.4, '#a89a80');
   bCyl.add(CAMP.fire.x, 0.5, CAMP.fire.z, 0.36, 0.14, 0.36, BRONZE); for (let k = 0; k < 3; k++) { const a = k * 2.094; bCyl.add(CAMP.fire.x + Math.sin(a) * 0.28, 0.24, CAMP.fire.z + Math.cos(a) * 0.28, 0.03, 0.52, 0.03, BRONZE, Math.cos(a) * 0.4, 0, -Math.sin(a) * 0.4); }
-  const TENT = ['#e6d9bd', '#c98f6a', '#d8c9a3', '#a9b07a', '#e0cfa8'];
+  const TENT = ['#bdd6e6', '#c98f6a', '#a3c3d8', '#a9b07a', '#a8cae0'];
   CAMP_SPOTS.forEach((c, j) => {
     void TENT; bCyl.add(c.x, 2.95, c.z + 0.2, 0.025, 0.5, 0.025, GOLD);
     bCyl.add(c.x - 1.25, 1.3, c.z - 1.0, 0.035, 2.6, 0.035, BRONZE);
     sBox.add(c.x, 0.5, c.z - 2.45, 0.95, 0.06, 0.5, MARBLE); bBox.add(c.x - 0.4, 0.24, c.z - 2.45, 0.06, 0.48, 0.42, BRONZE); bBox.add(c.x + 0.4, 0.24, c.z - 2.45, 0.06, 0.48, 0.42, BRONZE);
-    if (c.job !== 'smith') sBox.add(c.x - 0.05, 0.545, c.z - 2.45, 0.5, 0.025, 0.32, '#efe6d2');
+    if (c.job !== 'smith') sBox.add(c.x - 0.05, 0.545, c.z - 2.45, 0.5, 0.025, 0.32, '#d2e3ef');
     bCyl.add(c.x + 1.15, 0.5, c.z - 1.7, 0.2, 0.12, 0.2, BRONZE); bCyl.add(c.x + 1.15, 0.22, c.z - 1.7, 0.03, 0.44, 0.03, BRONZE);
   });
   // moving parts: fixed slots per station (and per camp builder) so nothing is allocated while drawing
   for (let i = 0; i < N + NC; i++) { const lk = lookOf(i); for (let q = 0; q < 3; q++) fig.add(0, -9, 0, 1, 1, 1, lk.outfit);
     [lk.skin, lk.hair, '#2a2018', '#2a2018', lk.skin, lk.skin, lk.outfit, '#5a4030', '#5a4030'].forEach((c) => head.add(0, -9, 0, 1, 1, 1, c));
     for (let k = 0; k < 3; k++) { dBox.add(0, -9, 0, 1, 1, 1, k === 2 ? GOLD : BRONZE); dCyl.add(0, -9, 0, 1, 1, 1, BRONZE); } }
-  S.forEach(() => { lamp.add(0, -9, 0, 1, 1, 1, LAMP.stale); for (let k = 0; k < MAXC; k++) crate.add(0, -9, 0, 1, 1, 1, '#b08a52'); });
+  S.forEach(() => { lamp.add(0, -9, 0, 1, 1, 1, LAMP.stale); for (let k = 0; k < MAXC; k++) crate.add(0, -9, 0, 1, 1, 1, '#d97b29'); });
   const EMBER0 = N, PUFF0 = N + 1 + NC, CR0 = N * MAXC;
   lamp.add(CAMP.fire.x, 0.6, CAMP.fire.z, 0.26, 0.06, 0.26, '#c2561f');
   CAMP_SPOTS.forEach((c) => lamp.add(c.x + 1.15, 0.6, c.z - 1.7, 0.13, 0.09, 0.13, '#4a3a28'));
   CAMP_SPOTS.forEach(() => { for (let k = 0; k < PUFF; k++) lamp.add(0, -9, 0, 1, 1, 1, '#b3a58e'); });
-  CAMP_SPOTS.forEach(() => { for (let k = 0; k < CSTACK; k++) crate.add(0, -9, 0, 1, 1, 1, '#b08a52'); });
-  const SPOT = N + 1 + NC + NC * PUFF; lamp.add(0, -9, 0, 1, 1, 1, '#efe6d2');                              // the soft marble disc under the person you are talking to
+  CAMP_SPOTS.forEach(() => { for (let k = 0; k < CSTACK; k++) crate.add(0, -9, 0, 1, 1, 1, '#528ab0'); });
+  const SPOT = N + 1 + NC + NC * PUFF; lamp.add(0, -9, 0, 1, 1, 1, '#d2e3ef');                              // the soft marble disc under the person you are talking to
   const CARRY0 = CR0 + NC * CSTACK, CART0 = CARRY0 + NC;                                                       // crates in builders' arms, then the crates on the cart
-  for (let j = 0; j < NC; j++) crate.add(0, -9, 0, 1, 1, 1, '#c49a5c');
-  for (let q = 0; q < L.CART.cap; q++) crate.add(0, -9, 0, 1, 1, 1, q % 2 ? '#b08a52' : '#c49a5c');
+  for (let j = 0; j < NC; j++) crate.add(0, -9, 0, 1, 1, 1, '#5c9ac4');
+  for (let q = 0; q < L.CART.cap; q++) crate.add(0, -9, 0, 1, 1, 1, q % 2 ? '#528ab0' : '#5c9ac4');
   // the camp cart (today's commits pile up on it) and one marble QUEUE BOARD stele per hall (what the queue holds, read from queue.json)
   { const cx = L.CART.x, cz = L.CART.z; bBox.add(cx, 0.6, cz, 1.7, 0.12, 1.05, '#7a5631'); bBox.add(cx, 0.72, cz - 0.52, 1.7, 0.18, 0.05, '#6f4c2b'); bBox.add(cx, 0.72, cz + 0.52, 1.7, 0.18, 0.05, '#6f4c2b');
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) bCyl.add(cx + sx * 0.55, 0.32, cz + sz * 0.6, 0.32, 0.07, 0.32, '#5a3c22', Math.PI / 2, 0, 0);
@@ -194,10 +194,10 @@ function build(rc, scene, camera, canvas, o) {
     g.fillStyle = 'rgba(29,25,20,0.9)'; g.strokeStyle = BRONZE; g.lineWidth = 4; panel(g, x + 6, y + 6, BW - 12, BH - 40, 22);
     g.beginPath(); g.moveTo(x + BW / 2 - 18, y + BH - 36); g.lineTo(x + BW / 2, y + BH - 8); g.lineTo(x + BW / 2 + 18, y + BH - 36); g.closePath(); g.fillStyle = 'rgba(29,25,20,0.9)'; g.fill(); g.stroke();
     g.textAlign = 'left'; g.textBaseline = 'alphabetic';
-    g.fillStyle = '#f3ece0'; g.font = '600 38px Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif'; g.fillText(S[i].who || S[i].name, x + 26, y + 54);
+    g.fillStyle = '#e0ebf3'; g.font = '600 38px Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif'; g.fillText(S[i].who || S[i].name, x + 26, y + 54);
     g.fillStyle = LAMP[st] || LAMP.stale; g.font = '700 26px -apple-system, "Segoe UI", sans-serif'; g.textAlign = 'right'; g.fillText(w ? WORD[st] : '...', x + BW - 26, y + 52); g.textAlign = 'left';
     g.fillStyle = BRONZE; g.fillRect(x + 26, y + 68, BW - 52, 2);
-    g.fillStyle = '#e8dfcf'; g.font = '500 30px -apple-system, "Segoe UI", sans-serif'; wrap(g, w ? w.say || w.doing || '' : 'Waiting for its file...', x + 26, y + 108, BW - 52, 38, 3);
+    g.fillStyle = '#cfdee8'; g.font = '500 30px -apple-system, "Segoe UI", sans-serif'; wrap(g, w ? w.say || w.doing || '' : 'Waiting for its file...', x + 26, y + 108, BW - 52, 38, 3);
     A.t.needsUpdate = true;
   }
   S.forEach((_, i) => drawBubble(i, null));
@@ -206,7 +206,7 @@ function build(rc, scene, camera, canvas, o) {
   const TW = 256, TH = 64, T = atlas(2048, 1024), NT = N * MAXC, QB0 = NT + HALLS.length, CSIGN = QB0 + QB.length, tagG = quads(CSIGN + 1), tags = new THREE.Mesh(tagG, flat(T.t)); tags.frustumCulled = false; tags.renderOrder = 4; scene.add(tags);
   for (let i = 0; i < NT; i++) { const cx = (i % 8) * TW, cy = Math.floor(i / 8) * TH; setUV(tagG, i, cx / 2048, 1 - (cy + TH) / 1024, (cx + TW) / 2048, 1 - cy / 1024); }
   HALLS.forEach((h, k) => { const cx = k * 512, cy = 1024 - 128; setUV(tagG, NT + k, cx / 2048, 0, (cx + 512) / 2048, 128 / 1024);
-    const g = T.g; g.fillStyle = 'rgba(29,25,20,0.88)'; g.strokeStyle = GOLD; g.lineWidth = 4; panel(g, cx + 6, cy + 14, 500, 100, 20); g.fillStyle = '#e0b060'; g.font = '600 54px Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(h.name, cx + 256, cy + 66); });
+    const g = T.g; g.fillStyle = 'rgba(29,25,20,0.88)'; g.strokeStyle = GOLD; g.lineWidth = 4; panel(g, cx + 6, cy + 14, 500, 100, 20); g.fillStyle = '#60ade0'; g.font = '600 54px Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(h.name, cx + 256, cy + 66); });
   // the four queue boards (384 x 256 each) and the cart's sign (512 x 256) share the free band of the tag atlas (y 640..896): still the same ONE mesh
   QB.forEach((B, k) => setUV(tagG, QB0 + k, (k * 384) / 2048, 1 - 896 / 1024, (k * 384 + 384) / 2048, 1 - 640 / 1024));
   setUV(tagG, CSIGN, 1536 / 2048, 1 - 896 / 1024, 1, 1 - 640 / 1024);
@@ -216,7 +216,7 @@ function build(rc, scene, camera, canvas, o) {
   let qKey = '', cKey = '';
   function drawQueue(qd) {
     const key = JSON.stringify(qd || null); if (key === qKey) return; qKey = key; const g = T.g;
-    QB.forEach((B, k) => { const x = k * 384, y = 640; g.clearRect(x, y, 384, 256); g.fillStyle = '#efe7d6'; g.fillRect(x, y, 384, 256); g.strokeStyle = BRONZE; g.lineWidth = 6; g.strokeRect(x + 5, y + 5, 374, 246);
+    QB.forEach((B, k) => { const x = k * 384, y = 640; g.clearRect(x, y, 384, 256); g.fillStyle = '#d6e5ef'; g.fillRect(x, y, 384, 256); g.strokeStyle = BRONZE; g.lineWidth = 6; g.strokeRect(x + 5, y + 5, 374, 246);
       g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillStyle = '#5a3c22'; g.font = '600 34px Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif'; g.fillText('Queue board', x + 22, y + 46);
       g.fillStyle = '#7a5631'; g.font = '500 20px -apple-system, "Segoe UI", sans-serif'; g.textAlign = 'right'; g.fillText(B.name, x + 362, y + 44); g.textAlign = 'left'; g.fillStyle = BRONZE; g.fillRect(x + 22, y + 58, 340, 2);
       if (!qd || !qd.ok) { g.fillStyle = '#3a2c1c'; g.font = '500 22px -apple-system, sans-serif'; wrap(g, 'No queue file yet (handoff/QUEUE.md).', x + 22, y + 96, 340, 28, 3); return; }
@@ -227,8 +227,8 @@ function build(rc, scene, camera, canvas, o) {
   function drawCartSign(c) {
     const key = c.n + '|' + c.sample; if (key === cKey) return; cKey = key; const g = T.g, x = 1536, y = 640;
     g.clearRect(x, y, 512, 256); g.fillStyle = 'rgba(29,25,20,0.9)'; g.strokeStyle = GOLD; g.lineWidth = 4; panel(g, x + 8, y + 40, 496, 150, 22);
-    g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillStyle = '#e0b060'; g.font = '600 40px Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif'; g.fillText('The cart', x + 256, y + 92);
-    g.fillStyle = '#f3ece0'; g.font = '600 30px -apple-system, "Segoe UI", sans-serif'; g.fillText(c.n + ' commit' + (c.n === 1 ? '' : 's') + ' today' + (c.n > c.shown ? ' (' + c.shown + ' shown)' : '') + (c.sample ? ' · example' : ''), x + 256, y + 150);
+    g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillStyle = '#60ade0'; g.font = '600 40px Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif'; g.fillText('The cart', x + 256, y + 92);
+    g.fillStyle = '#e0ebf3'; g.font = '600 30px -apple-system, "Segoe UI", sans-serif'; g.fillText(c.n + ' commit' + (c.n === 1 ? '' : 's') + ' today' + (c.n > c.shown ? ' (' + c.shown + ' shown)' : '') + (c.sample ? ' · example' : ''), x + 256, y + 150);
     T.t.needsUpdate = true;
   }
   drawQueue(null);
@@ -238,7 +238,7 @@ function build(rc, scene, camera, canvas, o) {
     const g = T.g, x = (i % 8) * TW, y = Math.floor(i / 8) * TH; g.clearRect(x, y, TW, TH);
     if (!text) { T.t.needsUpdate = true; return; }
     g.fillStyle = 'rgba(38,33,27,0.92)'; g.strokeStyle = st === 'failed' ? LAMP.failed : BRONZE; g.lineWidth = 3; panel(g, x + 3, y + 5, TW - 6, TH - 10, 12);
-    g.fillStyle = '#f3ece0'; g.font = '600 28px -apple-system, "Segoe UI", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = '#e0ebf3'; g.font = '600 28px -apple-system, "Segoe UI", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
     let t = String(text); while (t.length > 3 && g.measureText(t).width > TW - 22) t = t.slice(0, -1); g.fillText(t, x + TW / 2, y + TH / 2 + 1);
     T.t.needsUpdate = true;
   }
@@ -254,10 +254,10 @@ function build(rc, scene, camera, canvas, o) {
     if (!b) { CA.t.needsUpdate = true; return; }
     g.textBaseline = 'alphabetic'; g.textAlign = 'left';
     g.fillStyle = '#7a4a2c'; g.strokeStyle = GOLD; g.lineWidth = 4; panel(g, x + 6, y + 6, BW - 12, 92, 14);                       // the banner
-    g.fillStyle = '#f6ecd6'; g.font = '600 36px Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif'; let nm = b.name; while (nm.length > 4 && g.measureText(nm).width > BW - 190) nm = nm.slice(0, -1); g.fillText(nm, x + 24, y + 48);
-    g.fillStyle = BUILD[b.status]; g.beginPath(); g.arc(x + BW - 150, y + 37, 9, 0, 6.3); g.fill(); g.fillStyle = '#f6ecd6'; g.font = '700 24px -apple-system, "Segoe UI", sans-serif'; g.fillText(BWORD[b.status], x + BW - 134, y + 46);
-    g.fillStyle = '#ecd9b4'; g.font = '500 22px -apple-system, "Segoe UI", sans-serif'; let jb = b.job; while (jb.length > 4 && g.measureText(jb).width > BW - 48) jb = jb.slice(0, -2); g.fillText(jb === b.job ? jb : jb + '…', x + 24, y + 82);
-    g.fillStyle = '#eadcbc'; g.strokeStyle = '#9c6b3c'; g.lineWidth = 3; panel(g, x + 18, y + 106, BW - 36, 140, 10);                 // the scroll
+    g.fillStyle = '#d6e9f6'; g.font = '600 36px Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif'; let nm = b.name; while (nm.length > 4 && g.measureText(nm).width > BW - 190) nm = nm.slice(0, -1); g.fillText(nm, x + 24, y + 48);
+    g.fillStyle = BUILD[b.status]; g.beginPath(); g.arc(x + BW - 150, y + 37, 9, 0, 6.3); g.fill(); g.fillStyle = '#d6e9f6'; g.font = '700 24px -apple-system, "Segoe UI", sans-serif'; g.fillText(BWORD[b.status], x + BW - 134, y + 46);
+    g.fillStyle = '#b4d6ec'; g.font = '500 22px -apple-system, "Segoe UI", sans-serif'; let jb = b.job; while (jb.length > 4 && g.measureText(jb).width > BW - 48) jb = jb.slice(0, -2); g.fillText(jb === b.job ? jb : jb + '…', x + 24, y + 82);
+    g.fillStyle = '#bcd8ea'; g.strokeStyle = '#9c6b3c'; g.lineWidth = 3; panel(g, x + 18, y + 106, BW - 36, 140, 10);                 // the scroll
     g.fillStyle = '#9c6b3c'; g.fillRect(x + 10, y + 102, BW - 20, 8); g.fillRect(x + 10, y + 242, BW - 20, 8);
     g.fillStyle = '#3a2c1c'; g.font = '600 28px -apple-system, "Segoe UI", sans-serif'; wrap(g, line, x + 34, y + 148, BW - 68, 34, 2);
     g.fillStyle = '#7a5631'; g.font = '500 22px -apple-system, "Segoe UI", sans-serif'; g.fillText((b.sample ? 'example · ' : '') + (b.status === 'job' ? 'no live activity' : b.mins == null ? '' : 'last commit ' + (b.mins < 90 ? b.mins + ' min ago' : Math.round(b.mins / 60) + ' h ago')), x + 34, y + 228);
@@ -271,33 +271,33 @@ function build(rc, scene, camera, canvas, o) {
     if (sub) { g.fillStyle = '#9a8f7d'; g.font = '500 24px -apple-system, "Segoe UI", sans-serif'; g.textAlign = 'right'; g.fillText(sub, B.cw - 34, 60); g.textAlign = 'left'; } return g; }
   function drawLearn(bd) {
     const L = bd ? (bd.week && bd.week.length ? bd.week : bd.top || []) : [], g = boardHead(bLearn, 'Learning board', bd && bd.week && bd.week.length ? 'top lessons of the week' : L.length ? 'strongest lessons' : ''); let y = 126;
-    if (!L.length) { g.fillStyle = '#cfc4b2'; g.font = '500 28px -apple-system, sans-serif'; g.fillText('No lessons are written down yet.', 34, y); }
+    if (!L.length) { g.fillStyle = '#b2c3cf'; g.font = '500 28px -apple-system, sans-serif'; g.fillText('No lessons are written down yet.', 34, y); }
     for (const l of L.slice(0, 4)) {
       if (y > bLearn.ch - 70) break;
-      g.fillStyle = '#e0b060'; g.font = '600 24px -apple-system, "Segoe UI", sans-serif'; g.fillText(l.cat + '  ·  ' + (l.d || 'undated') + '  ·  ' + l.strength + (l.strength === 1 ? ' file' : ' files agree') + (l.sample ? '  ·  example' : ''), 34, y);
-      g.fillStyle = '#f3ece0'; g.font = '500 28px -apple-system, "Segoe UI", sans-serif'; const n = wrap(g, l.text, 34, y + 34, bLearn.cw - 68, 33, 2); y += 34 + n * 33 + 26;
+      g.fillStyle = '#60ade0'; g.font = '600 24px -apple-system, "Segoe UI", sans-serif'; g.fillText(l.cat + '  ·  ' + (l.d || 'undated') + '  ·  ' + l.strength + (l.strength === 1 ? ' file' : ' files agree') + (l.sample ? '  ·  example' : ''), 34, y);
+      g.fillStyle = '#e0ebf3'; g.font = '500 28px -apple-system, "Segoe UI", sans-serif'; const n = wrap(g, l.text, 34, y + 34, bLearn.cw - 68, 33, 2); y += 34 + n * 33 + 26;
     }
     bLearn.C.t.needsUpdate = true;
   }
   function drawFlip(bd) {
     const L = bd ? bd.changed || [] : [], g = boardHead(bFlip, 'What changed our mind', L.length ? 'beliefs that did not hold' : ''); let y = 126;
-    if (!L.length) { g.fillStyle = '#cfc4b2'; g.font = '500 28px -apple-system, sans-serif'; g.fillText('Nothing has overturned an earlier belief yet.', 34, y); }
+    if (!L.length) { g.fillStyle = '#b2c3cf'; g.font = '500 28px -apple-system, sans-serif'; g.fillText('Nothing has overturned an earlier belief yet.', 34, y); }
     for (const c of L.slice(0, 3)) {
       if (y > bFlip.ch - 70) break;
       g.fillStyle = '#c96a4a'; g.font = '600 24px -apple-system, "Segoe UI", sans-serif'; g.fillText(c.cat + '  ·  ' + (c.d || 'undated') + (c.sample ? '  ·  example' : ''), 34, y);
-      g.fillStyle = '#f3ece0'; g.font = '500 28px -apple-system, "Segoe UI", sans-serif'; const n = wrap(g, c.text, 34, y + 34, bFlip.cw - 68, 33, 3); y += 34 + n * 33 + 26;
+      g.fillStyle = '#e0ebf3'; g.font = '500 28px -apple-system, "Segoe UI", sans-serif'; const n = wrap(g, c.text, 34, y + 34, bFlip.cw - 68, 33, 3); y += 34 + n * 33 + 26;
     }
     bFlip.C.t.needsUpdate = true;
   }
   function drawPipe(pp) {
     const g = boardHead(bPipe, 'Research pipeline', pp && pp.ok ? 'idea  →  testing  →  verdict' + (pp.sample ? '  ·  example' : '') : ''), W = bPipe.cw;
-    if (!pp || !pp.ok) { g.fillStyle = '#cfc4b2'; g.font = '500 28px -apple-system, sans-serif'; g.fillText('No pipeline counts are published yet.', 34, 130); bPipe.C.t.needsUpdate = true; return; }
+    if (!pp || !pp.ok) { g.fillStyle = '#b2c3cf'; g.font = '500 28px -apple-system, sans-serif'; g.fillText('No pipeline counts are published yet.', 34, 130); bPipe.C.t.needsUpdate = true; return; }
     const tone = { ideas: GOLD, testing: '#4b7a99', adopted: '#8fa05a', rejected: '#c96a4a' }, cw = (W - 68 - 3 * 28) / 4;
     pp.lanes.forEach((l, i) => { const x = 34 + i * (cw + 28); g.fillStyle = '#26211b'; g.strokeStyle = tone[l.id]; g.lineWidth = 3; panel(g, x, 104, cw, 112, 14);
-      g.fillStyle = tone[l.id]; g.font = '600 28px Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif'; g.textAlign = 'left'; g.fillText(l.label, x + 18, 142); g.fillStyle = '#f3ece0'; g.font = '700 52px -apple-system, "Segoe UI", sans-serif'; g.fillText(l.n.toLocaleString('en-US'), x + 18, 198);
+      g.fillStyle = tone[l.id]; g.font = '600 28px Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif'; g.textAlign = 'left'; g.fillText(l.label, x + 18, 142); g.fillStyle = '#e0ebf3'; g.font = '700 52px -apple-system, "Segoe UI", sans-serif'; g.fillText(l.n.toLocaleString('en-US'), x + 18, 198);
       if (i < 3) { g.fillStyle = '#9a8f7d'; g.font = '600 30px sans-serif'; g.fillText(i === 0 ? '→' : i === 1 ? '→' : '·', x + cw + 2, 170); } });
     let y = 258; const fams = pp.families.slice(0, 5), bw = W - 68 - 330;
-    for (const f of fams) { g.fillStyle = '#cfc4b2'; g.font = '500 24px -apple-system, "Segoe UI", sans-serif'; g.textAlign = 'left'; g.fillText(f.name + '  ' + f.runs, 34, y + 20);
+    for (const f of fams) { g.fillStyle = '#b2c3cf'; g.font = '500 24px -apple-system, "Segoe UI", sans-serif'; g.textAlign = 'left'; g.fillText(f.name + '  ' + f.runs, 34, y + 20);
       let x = 34 + 330; g.fillStyle = tone.adopted; g.fillRect(x, y, Math.max(f.adopted ? 3 : 0, bw * f.pa), 22); x += bw * f.pa; g.fillStyle = tone.rejected; g.fillRect(x, y, bw * f.pr, 22); x += bw * f.pr; g.fillStyle = tone.testing; g.fillRect(x, y, bw * f.po, 22); y += 34; }
     bPipe.C.t.needsUpdate = true;
   }
@@ -605,11 +605,11 @@ function build(rc, scene, camera, canvas, o) {
       workers = S.map((s) => (ws || []).find((w) => w.id === s.id) || null);
       workers.forEach((w, i) => {
         drawBubble(i, w); lamp.im.setColorAt(i, colour.set(LAMP[w ? w.status : 'stale'] || LAMP.stale));
-        for (let c = 0; c < MAXC; c++) { const cr = w && w.crates && w.crates[c]; drawTag(i * MAXC + c, cr ? cr.tag : '', w ? w.status : 'stale'); crate.im.setColorAt(i * MAXC + c, colour.set(w && w.status === 'failed' ? '#a8573d' : w && w.status === 'sample' ? '#a39a88' : '#b08a52')); }
+        for (let c = 0; c < MAXC; c++) { const cr = w && w.crates && w.crates[c]; drawTag(i * MAXC + c, cr ? cr.tag : '', w ? w.status : 'stale'); crate.im.setColorAt(i * MAXC + c, colour.set(w && w.status === 'failed' ? '#a8573d' : w && w.status === 'sample' ? '#a39a88' : '#d97b29')); }
       });
       if (lamp.im.instanceColor) lamp.im.instanceColor.needsUpdate = true; if (crate.im.instanceColor) crate.im.instanceColor.needsUpdate = true;
       if (extra) { drawLearn(extra.board || null); drawFlip(extra.board || null); drawPipe(extra.pipe || null); if (extra.camp) { camp = CAMP_SPOTS.map((_, j) => extra.camp[j] || null); lamp.im.setColorAt(EMBER0, colour.set('#c2561f'));
-        camp.forEach((b, j) => { lamp.im.setColorAt(EMBER0 + 1 + j, colour.set(b && b.status === 'working' ? '#e8923a' : '#4a3a28')); for (let q = 0; q < CSTACK; q++) crate.im.setColorAt(CR0 + j * CSTACK + q, colour.set(q % 2 ? '#b08a52' : '#c49a5c')); }); lamp.im.instanceColor.needsUpdate = true; crate.im.instanceColor.needsUpdate = true; dress(); } }
+        camp.forEach((b, j) => { lamp.im.setColorAt(EMBER0 + 1 + j, colour.set(b && b.status === 'working' ? '#e8923a' : '#4a3a28')); for (let q = 0; q < CSTACK; q++) crate.im.setColorAt(CR0 + j * CSTACK + q, colour.set(q % 2 ? '#528ab0' : '#5c9ac4')); }); lamp.im.instanceColor.needsUpdate = true; crate.im.instanceColor.needsUpdate = true; dress(); } }
       if (extra && extra.camp) { const cc = L.cartCount(camp.filter(Boolean)); cc.sample = camp.some((b) => b && b.sample); drawCartSign(cc); life.cart = cc;
         for (let q = 0; q < L.CART.cap; q++) { if (q >= cc.shown) put(crate.im, CART0 + q, 0, -9, 0, 0.001, 0.001, 0.001); else put(crate.im, CART0 + q, L.CART.x - 0.6 + (q % 4) * 0.4, 0.8 + Math.floor(q / 12) * 0.26, L.CART.z - 0.3 + (Math.floor(q / 4) % 3) * 0.3, 0.27, 0.25, 0.27, 0, (q * 0.7) % 0.5, 0); } }
       if (extra && 'queue' in extra) drawQueue(extra.queue);

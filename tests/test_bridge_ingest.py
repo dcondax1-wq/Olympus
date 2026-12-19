@@ -151,7 +151,7 @@ def part_validate():
     check("b. NEGATIVE: an SVG with a script, event handler, javascript:, foreignObject, external image, entity, @import, outside <use>, or no <svg> is rejected", not miss, miss)
     md_bad = ["<script>alert(1)</script>", "[x](javascript:alert(1))", "<iframe src=x></iframe>"]
     check("b. NEGATIVE: markdown with a script, javascript: link or iframe is rejected", not any(ok_("a.md", s.encode()) for s in md_bad))
-    good = {"a.png": png(), "a.webp": webp(), "a.svg": b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><circle cx="5" cy="5" r="4" fill="#f5c96a"/></svg>', "a.json": b'{"trades": [1, 2]}',
+    good = {"a.png": png(), "a.webp": webp(), "a.svg": b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><circle cx="5" cy="5" r="4" fill="#6abdf5"/></svg>', "a.json": b'{"trades": [1, 2]}',
             "a.md": b"# Title\n\n- one\n- two\n", "a.txt": b"plain words", "a.js": b"export const GODS = ['Zeus', 'Hera'];\nexport function pick(i) { return GODS[i % GODS.length]; }\n", "DONE.md": b"Made 4 maps. Wire nothing."}
     miss = [k for k, v in good.items() if not ok_(k, v)]
     check("c. CONTROL: clean png / webp / svg / json / md / txt / small js / DONE.md are approved (with size, hash and pixel size in the meta)", not miss

@@ -160,23 +160,23 @@ window.addEventListener('error', function (e) {
 [hidden]{display:none!important}
 /* the business chips (day-jarvis 2026-11-20): one scrolling row of the owner's daily questions, in the HTML so they are there at first paint */
 .bizchips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 10px}
-.bchip{min-width:0;min-height:44px;padding:6px 8px;border-radius:12px;border:1px solid var(--oly-th-gold,rgba(200,162,74,.55));background:rgba(20,16,10,.55);color:var(--oly-th-n37, #f3f3f5);font:600 15px/1.1 var(--fb,system-ui,sans-serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;touch-action:manipulation}
+.bchip{min-width:0;min-height:44px;padding:6px 8px;border-radius:12px;border:1px solid var(--oly-th-gold,rgba(74,150,200,.55));background:rgba(20,16,10,.55);color:var(--oly-th-n37, #f3f3f5);font:600 15px/1.1 var(--fb,system-ui,sans-serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;touch-action:manipulation}
 .stage-tap{position:absolute;inset:8%;z-index:0;border:0;border-radius:50%;background:transparent;padding:0;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.stage-tap:focus-visible{outline:2px solid var(--oly-th-gold,#f1c14b);outline-offset:4px}
+.stage-tap:focus-visible{outline:2px solid var(--oly-th-gold,#4baff1);outline-offset:4px}
 /* A11Y 2026-11-20 (FOR_jarvis.md): the hints and status lines the owner reads at 15 px, in rem so they grow with the iPhone text size */
 .hint2,#p-addons>.qby,.hc-bot.hc-wide .hc-sub,#p-system .srow .st,#when{font-size:.9375rem}
 .pm.main,.wnb .wn-t{font-size:.9375rem}
 .tl-row small,.hc-row small,#hfirst .tile .t-s,#planBox li span,.jx-pro .t,#proLine .t,#proLine button.t,.srows .srow .sn small,.hfoot .foot,#olyApps .og-t .og-s,#olyApps .og-t .og-v,#sec-apps .hub-directory summary span,#p-system .srow .st{font-size:.9375rem}
-.bchip:active{transform:scale(.97);background:rgba(200,162,74,.22)}
+.bchip:active{transform:scale(.97);background:rgba(74,150,200,.22)}
 /* light mode (the light / dark switch, owner 2026-12-17): white chips with a dark-gold edge, ink text */
-html[data-scheme="light"] .bchip{background:#fff;border-color:rgba(138,97,0,.45);color:#0c141e;box-shadow:0 1px 2px rgba(15,23,42,.06)}
-html[data-scheme="light"] .bchip:active{background:rgba(138,97,0,.10)}
-.boot{position:fixed;left:16px;right:16px;bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:95;padding:12px 14px;border-radius:14px;background:rgba(29,25,20,.96);border:1px solid rgba(200,162,74,.5);color:#f1f2f4;font:15px/1.35 -apple-system,system-ui,sans-serif;display:flex;gap:10px;align-items:center;justify-content:space-between}
+html[data-scheme="light"] .bchip{background:#fff;border-color:rgba(0,83,138,.45);color:#0c141e;box-shadow:0 1px 2px rgba(15,23,42,.06)}
+html[data-scheme="light"] .bchip:active{background:rgba(0,83,138,.10)}
+.boot{position:fixed;left:16px;right:16px;bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:95;padding:12px 14px;border-radius:14px;background:rgba(29,25,20,.96);border:1px solid rgba(74,150,200,.5);color:#f1f2f4;font:15px/1.35 -apple-system,system-ui,sans-serif;display:flex;gap:10px;align-items:center;justify-content:space-between}
 .boot small{display:block;margin-top:4px;color:#9a8f7d;font-size:12px;word-break:break-word}
 .boot .boot-b{display:flex;gap:8px;flex:none}
 .boot button{height:44px;padding:0 14px;border-radius:11px;border:0;background:#d6dae0;color:#0e0f11;font:700 15px -apple-system,system-ui,sans-serif}
 .boot button.alt{background:transparent;border:1px solid #d6dae0;color:#f1f2f4}
-html[data-scheme="light"] .boot{background:rgba(255,255,255,.98);border-color:rgba(138,97,0,.45);color:#0c141e;box-shadow:0 8px 28px rgba(15,23,42,.14)}
+html[data-scheme="light"] .boot{background:rgba(255,255,255,.98);border-color:rgba(0,83,138,.45);color:#0c141e;box-shadow:0 8px 28px rgba(15,23,42,.14)}
 html[data-scheme="light"] .boot small{color:#4a5769}
 html[data-scheme="light"] .boot button{background:#0c141e;color:#fff}
 html[data-scheme="light"] .boot button.alt{background:transparent;border-color:#4a5769;color:#0c141e}
@@ -195,8 +195,8 @@ html[data-intro] .oly{display:block;animation:olyGo .25s linear .7s forwards}
 .oly .oly-w{position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden}
 .oly .oly-c{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding-bottom:6vh;background:radial-gradient(120% 80% at 50% 42%,#151b38 0%,#080b18 55%,#03040a 100%)}
 .oly .oly-c svg{width:min(42vw,176px);height:auto}
-.oly .oly-c b{font:500 30px/1 Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif;letter-spacing:.3em;padding-left:.3em;color:#ecd49a}
-.oly .oly-skip{position:absolute;left:0;right:0;bottom:calc(22px + env(safe-area-inset-bottom,0px));text-align:center;font:500 14px/1 -apple-system,system-ui,sans-serif;letter-spacing:.02em;color:rgba(243,236,224,.55);pointer-events:none}</style>
+.oly .oly-c b{font:500 30px/1 Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif;letter-spacing:.3em;padding-left:.3em;color:#9acbec}
+.oly .oly-skip{position:absolute;left:0;right:0;bottom:calc(22px + env(safe-area-inset-bottom,0px));text-align:center;font:500 14px/1 -apple-system,system-ui,sans-serif;letter-spacing:.02em;color:rgba(224,235,243,.55);pointer-events:none}</style>
 </head>
 <body>
 <div class="oly" id="olyIntro" aria-hidden="true"></div>
@@ -414,7 +414,7 @@ html[data-intro] .oly{display:block;animation:olyGo .25s linear .7s forwards}
   // v3 (night-intro3 2026-11-18): entry.js's scene (window.__olyEntry). mark 2.2 s = the film title; calm 3.5 s, fade 0.8 s, off 0.5 s = its
   // last frame, still. It runs its own clock off the main thread (Web Animations): the timers here only tidy up. No scene: the plain still.
   var MARK = '<svg viewBox="160 200 704 624" aria-hidden="true"><defs><linearGradient id="olyGd" x1="0" y1="226" x2="0" y2="808" gradientUnits="userSpaceOnUse">'
-    + '<stop offset="0" stop-color="#fbe7b0"/><stop offset=".45" stop-color="#e2b65c"/><stop offset="1" stop-color="#b0802f"/></linearGradient></defs><g fill="url(#olyGd)">'
+    + '<stop offset="0" stop-color="#b0ddfb"/><stop offset=".45" stop-color="#5cace2"/><stop offset="1" stop-color="#2f7cb0"/></linearGradient></defs><g fill="url(#olyGd)">'
     + '<path d="M512 226 830 392H194zM512 282 296 362h432z" fill-rule="evenodd"/><rect x="194" y="408" width="636" height="44" rx="6"/>'
     + '<rect x="245" y="474" width="84" height="22" rx="4"/><rect x="256" y="496" width="62" height="196"/><rect x="395" y="474" width="84" height="22" rx="4"/><rect x="406" y="496" width="62" height="196"/>'
     + '<rect x="545" y="474" width="84" height="22" rx="4"/><rect x="556" y="496" width="62" height="196"/><rect x="695" y="474" width="84" height="22" rx="4"/><rect x="706" y="496" width="62" height="196"/>'
@@ -489,7 +489,7 @@ html[data-intro] .oly{display:block;animation:olyGo .25s linear .7s forwards}
     ' vec2 pq=p-uPo;float cr=cos(uX.x),sr=sin(uX.x);pq=vec2(cr*pq.x-sr*pq.y,sr*pq.x+cr*pq.y)+uX.zw;',
     ' vec2 q=uO+pq/(uS*uZoom*uX.y);',
     ' vec2 rc=q-uO;float rl=length(rc);',
-    ' vec3 gold=vec3(.87,.71,.45),org=vec3(.83,.53,.29),vio=vec3(.82,.71,.49);',
+    ' vec3 gold=vec3(0.45, 0.70, 0.87),org=vec3(.83,.53,.29),vio=vec3(0.49, 0.69, 0.82);',
     ' vec3 col=mix(vec3(.11,.07,.04),vec3(.02,.016,.03),clamp(q.y*.8+.55,0.,1.))*(.35+.65*uStorm);',
     // 1. the heartbeat: a warm glow where the ring will be, and a shock ring each lub
     ' col+=org*uHeart*.0042/(rl+.008)+vec3(1.,.8,.6)*uHeart*exp(-rl*13.)*.5;',
@@ -500,21 +500,21 @@ html[data-intro] .oly{display:block;animation:olyGo .25s linear .7s forwards}
     ' float bl=uStrike*exp(-bd*2.4);float cld=0.;',
     ' if(uStorm>.001){vec2 vp=q-vec2(0.,.12);float vr=length(vp);vec2 dir=vp/max(vr,1e-4);float z=.2/(vr+.05)+uFly;',
     '  float c1=fbm(dir*2.3+vec2(z*.9,z*.6));float dn=smoothstep(.34,.8,c1)*smoothstep(.0,.2,vr)*uStorm;cld=dn;',
-    '  vec3 cc=mix(vec3(.10,.09,.07),vec3(.31,.27,.24),c1)*(.9+uFlash*1.9+bl*4.5);cc+=vio*smoothstep(.55,.85,c1)*.12*uStorm;cc+=vec3(.85,.75,.55)*bl*smoothstep(.5,.8,c1)*1.1;',
+    '  vec3 cc=mix(vec3(.10,.09,.07),vec3(.31,.27,.24),c1)*(.9+uFlash*1.9+bl*4.5);cc+=vio*smoothstep(.55,.85,c1)*.12*uStorm;cc+=vec3(0.55, 0.73, 0.85)*bl*smoothstep(.5,.8,c1)*1.1;',
     '  col+=cc*dn*1.6;',
     '  #ifdef HI', '  float c2=fbm(dir*3.4+vec2(z*1.7+4.,z*1.1));float d2=smoothstep(.42,.85,c2)*smoothstep(.1,.5,vr)*uStorm;',
     '  col+=mix(vec3(.08,.07,.06),vec3(.40,.36,.31),c2)*(.8+uFlash*3.+bl*5.)*d2*1.2;cld=max(cld,d2*.8);', '  #endif',
-    '  col+=vec3(.79,.71,.53)*exp(-vr*3.)*uFlash*.18;}',
+    '  col+=vec3(0.53, 0.69, 0.79)*exp(-vr*3.)*uFlash*.18;}',
     // volumetric god-rays: shafts fan out from a light above the ridge, drifting, thinned by the cloud in front, violet in the storm and gold in the rise
     ' if(uY.x>.001){vec2 lv=q-(uO+vec2(.06,.34));float la=atan(lv.x,lv.y),ld=length(lv);',
     '  float rn=vn(vec2(la*6.+uT*.13,uT*.21))*.55+vn(vec2(la*17.-uT*.17,4.+uT*.1))*.45;',
     '  float sh=smoothstep(.42,.86,rn)*smoothstep(.02,.18,ld)*exp(-ld*1.25)*(.35+.65*smoothstep(-.4,.5,q.y))*(1.-cld*.7);',
-    '  vec3 rcl=mix(vec3(.85,.75,.55),vec3(.88,.72,.48),uGlow);',
+    '  vec3 rcl=mix(vec3(0.55, 0.73, 0.85),vec3(0.48, 0.72, 0.88),uGlow);',
     '  col+=rcl*sh*uY.x*.62+rcl*exp(-ld*4.)*uY.x*.2*(.5+uFlash);}',
     // the lightning
     ' if(uStrike>.001){float d=bd,db=bb;',
     '  float c=smoothstep(.0045,.0,d)*1.7+exp(-d*85.)*.75+exp(-d*16.)*.28,cb=smoothstep(.003,0.,db)*.9+exp(-db*100.)*.35;',
-    '  col+=(vec3(.96,.95,.91)*c+vec3(.85,.75,.55)*cb)*uStrike;}',
+    '  col+=(vec3(.96,.95,.91)*c+vec3(0.55, 0.73, 0.85)*cb)*uStrike;}',
     // the ridge of Mount Olympus seen from below: three layers, lit only by the flashes; the camera rises and it sinks away
     ' if(uRidge>.001){for(int j=0;j<3;j++){float fi=2.-float(j);',
     '  float xs=q.x*(1.15-fi*.18)+fi*3.7;',
@@ -522,7 +522,7 @@ html[data-intro] .oly{display:block;animation:olyGo .25s linear .7s forwards}
     '  float ry=-.6+fi*.15+hg*(1.-fi*.16)-uCam*(1.7-fi*.3);',
     '  float ins=step(q.y,ry);float ed=smoothstep(.011,0.,abs(q.y-ry));',
     '  float rk=fbm(q*vec2(10.,16.)+fi*7.);float lit=uFlash*(1.7-fi*.35)+bl*3.+.42*uRidge;',
-    '  vec3 rcol=mix(vec3(.16,.14,.12),vec3(.81,.74,.59),rk*rk)*lit*.6*(.25+.75*smoothstep(ry-.25,ry,q.y))*(1.+fi*.3);',
+    '  vec3 rcol=mix(vec3(.16,.14,.12),vec3(0.59, 0.72, 0.81),rk*rk)*lit*.6*(.25+.75*smoothstep(ry-.25,ry,q.y))*(1.+fi*.3);',
     '  col=mix(col,rcol+vec3(.012,.01,.03),ins*uRidge);col+=ed*vec3(1.,.9,.85)*(uFlash+bl*1.6)*(.9-fi*.2)*uRidge;}}',
     // the rise: two far temples (colonnade, entablature, pediment) sinking away, then marble columns in NCOL parallax layers (fluted, banded, lit gold on the side facing the centre)
     ' col+=(org*exp(-rl*2.4)*.5+gold*exp(-rl*7.)*.5)*uGlow;',
@@ -608,7 +608,7 @@ html[data-intro] .oly{display:block;animation:olyGo .25s linear .7s forwards}
     '  lg+=gold*pk*smoothstep(0.,.3,uAsm)*(.7+.3*smoothstep(.3,.0,pp.y));',
     ' }',
     ' vec2 td=(lu-vec2(.5,.526))*vec2(1.,1.1);float tl=length(td);',
-    ' lg+=(vec3(1.,.82,.5)*exp(-tl*38.)*1.3+vec3(1.,.9,.7)*(exp(-abs(td.y)*160.)*exp(-abs(td.x)*14.)+exp(-abs(td.x)*160.)*exp(-abs(td.y)*14.))*.7)*uTemple*fz;',
+    ' lg+=(vec3(0.50, 0.80, 1.00)*exp(-tl*38.)*1.3+vec3(0.70, 0.88, 1.00)*(exp(-abs(td.y)*160.)*exp(-abs(td.x)*14.)+exp(-abs(td.x)*160.)*exp(-abs(td.y)*14.))*.7)*uTemple*fz;',
     ' col+=lg;',
     ' col+=vec3(1.,.62,.26)*uY.z*exp(-length(q-uZ.zw)*20.)*.95*fz;',
     // the ring's bloom flare: a glow, a hot core, an anamorphic streak
@@ -616,9 +616,9 @@ html[data-intro] .oly{display:block;animation:olyGo .25s linear .7s forwards}
     // the lens flare of the ring igniting: a hot core and a chromatic halo that follow the lit edge round the ring, and a chain of ghosts through the centre
     ' if(uY.y>.001){float ang=clamp(uRing*1.12-.06,0.,1.)*3.14159;vec2 fl=mix(uPo+uRR*vec2(sin(ang),cos(ang)),uPo,clamp(smoothstep(.88,1.,uRing)+step(.001,uPush),0.,1.));',
     '  float lr=length(p-fl),fa=uY.y;',
-    '  col+=vec3(1.,.82,.55)*exp(-lr*10.)*fa*.5+vec3(1.,.95,.85)*exp(-lr*38.)*fa*.7;',
-    '  col+=vec3(.85,.54,.37)*exp(-pow((lr-.2)/.028,2.))*fa*.16+vec3(.84,.73,.51)*exp(-pow((lr-.235)/.02,2.))*fa*.13;',
-    '  col+=vec3(.85,.75,.55)*exp(-abs(p.y-fl.y)*90.)*exp(-abs(p.x-fl.x)*2.2)*fa*.25;',
+    '  col+=vec3(0.55, 0.82, 1.00)*exp(-lr*10.)*fa*.5+vec3(1.,.95,.85)*exp(-lr*38.)*fa*.7;',
+    '  col+=vec3(.85,.54,.37)*exp(-pow((lr-.2)/.028,2.))*fa*.16+vec3(0.51, 0.71, 0.84)*exp(-pow((lr-.235)/.02,2.))*fa*.13;',
+    '  col+=vec3(0.55, 0.73, 0.85)*exp(-abs(p.y-fl.y)*90.)*exp(-abs(p.x-fl.x)*2.2)*fa*.25;',
     '  for(int g=0;g<4;g++){float gk=-.45+float(g)*.62;vec2 gc=-fl*gk*1.2;float gr=.035+float(g)*.024,gd=length(p-gc);',
     '   col+=vec3(.95,.55+.12*float(g),.3+.22*float(g))*(smoothstep(gr,gr*.6,gd)*.1+exp(-pow((gd-gr)/.007,2.))*.34)*fa*.55;}}',
     ' col+=vec3(1.,.82,.6)*uZ.y*exp(-rr*2.6)*.7;',
@@ -630,13 +630,13 @@ html[data-intro] .oly{display:block;animation:olyGo .25s linear .7s forwards}
     '   float edge=smoothstep(.06,0.,abs(n-th))*step(.001,uForm)*step(uForm,.999)*(1.-isS);',
     '   float sx=uShine*1.7-.35,shine=exp(-pow(tu.x-sx-(tu.y-.5)*.35,2.)*160.)*step(.001,uShine)*step(uShine,.999)*(1.-isS);',
     '   float fe=smoothstep(0.,.06,tu.x)*smoothstep(1.,.94,tu.x);',
-    '   vec3 face=mix(vec3(1.,.66,.24),vec3(1.,.86,.52),clamp(.55+.6*(tu.y-.65)*2.+.15*sin(tu.x*9.+uT*2.),0.,1.));',
+    '   vec3 face=mix(vec3(1.,.66,.24),vec3(0.52, 0.81, 1.00),clamp(.55+.6*(tu.y-.65)*2.+.15*sin(tu.x*9.+uT*2.),0.,1.));',
     '   face=mix(face,vec3(1.,.93,.78),isS*.8);',
-    '   col=mix(col,face*(.95+2.2*shine),t.r*vis)+(vio*t.g*t.g*.1)*vis*fe+gold*t.g*t.g*(1.-t.r)*.22*vis+vec3(.85,.75,.55)*edge*(t.r+t.g*.4)*1.6;}}',
-    ' col+=vec3(.79,.71,.53)*uFlash*.2;',
+    '   col=mix(col,face*(.95+2.2*shine),t.r*vis)+(vio*t.g*t.g*.1)*vis*fe+gold*t.g*t.g*(1.-t.r)*.22*vis+vec3(0.55, 0.73, 0.85)*edge*(t.r+t.g*.4)*1.6;}}',
+    ' col+=vec3(0.53, 0.69, 0.79)*uFlash*.2;',
     // 6. the portal: a crisp rim on the ring as it grows past the screen; its inside is a hole onto Jarvis
     ' float pr=length(p-uPo);',
-    ' col+=mix(org,vec3(1.,.9,.7),.5)*exp(-pow((pr-uRR)/(.005*uS*uZoom+.002),2.))*smoothstep(.02,.2,uPush)*1.6;',
+    ' col+=mix(org,vec3(0.70, 0.88, 1.00),.5)*exp(-pow((pr-uRR)/(.005*uS*uZoom+.002),2.))*smoothstep(.02,.2,uPush)*1.6;',
     ' col*=1.-.22*dot(p,p);',
     ' col=col/(1.+max(col-.85,0.)*.7);',
     ' float wd=.03*uS*uZoom;',
@@ -659,14 +659,14 @@ html[data-intro] .oly{display:block;animation:olyGo .25s linear .7s forwards}
     '  pos=mix(sp,tg,k);',
     '  float on=uSpk*(1.-k)+k*.35*step(.001,uForm);',
     '  ps=uPx*(1.5+aS.y*2.6)*(1.+(uZoom-1.)*.12)*(1.-k*.35);',
-    '  c=mix(vec3(1.,.66,.26),vec3(1.,.92,.7),aS.y*aS.y);',
+    '  c=mix(vec3(1.,.66,.26),vec3(0.70, 0.88, 1.00),aS.y*aS.y);',
     '  al=on*(.55+.45*sin(uT*9.+aS.w*50.))*(1.-smoothstep(.5,.95,uPush));',
     ' }else if(uMode<1.5){',
     // embers: orange sparks drifting up through the whole storm and rise
     '  pos=vec2((aS.x-.5)*1.4+sin(uT*.9+aS.w*25.)*.05+sin(uT*2.3+aS.y*40.)*.012,fract(aS.y+uT*(.035+aS.z*.075))*1.7-.5);',
     '  float fl=.5+.5*sin(uT*11.+aS.w*70.);',
     '  ps=uPx*(.9+aS.z*1.9)*(.7+.5*fl);',
-    '  c=mix(vec3(1.,.38,.08),vec3(1.,.78,.4),aS.w*aS.w);',
+    '  c=mix(vec3(1.,.38,.08),vec3(0.40, 0.76, 1.00),aS.w*aS.w);',
     '  al=uEmb*(.25+.75*fl)*smoothstep(-.5,-.2,pos.y)*(1.-smoothstep(.75,1.15,pos.y));',
     ' }else{',
     // forge sparks: a shower from each hammer strike on a peak, flung up and falling
@@ -1095,7 +1095,7 @@ html[data-scheme="light"] .bgfx > .jposter { display: none; }                 /*
         <div class="court" id="court">
           <!-- LITE / before the 3D scene is up: a painted golden-hour sky (CSS gradient) and five SVG doorways, one per rail column -->
           <div class="court-art" id="courtArt" aria-hidden="true">
-            <svg class="c-defs" width="0" height="0" focusable="false"><defs><linearGradient id="caLight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0b060" stop-opacity=".3"/><stop offset="1" stop-color="#f6dfae" stop-opacity=".98"/></linearGradient></defs></svg>
+            <svg class="c-defs" width="0" height="0" focusable="false"><defs><linearGradient id="caLight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#60ade0" stop-opacity=".3"/><stop offset="1" stop-color="#aed9f6" stop-opacity=".98"/></linearGradient></defs></svg>
             <i class="c-sun"></i><i class="c-hill"></i>
             <svg class="c-door" data-door="market" viewBox="0 0 60 96" preserveAspectRatio="xMidYMax meet" focusable="false"><rect class="d-l" x="14" y="22" width="32" height="74"/><path class="d-f" d="M8 96V16h44v80h-6V22H14v74z"/><rect class="d-g" x="5" y="10" width="50" height="6" rx="1"/></svg><svg class="c-door" data-door="research" viewBox="0 0 60 96" preserveAspectRatio="xMidYMax meet" focusable="false"><rect class="d-l" x="14" y="22" width="32" height="74"/><path class="d-f" d="M8 96V16h44v80h-6V22H14v74z"/><rect class="d-g" x="5" y="10" width="50" height="6" rx="1"/></svg><svg class="c-door" data-door="money" viewBox="0 0 60 96" preserveAspectRatio="xMidYMax meet" focusable="false"><rect class="d-l" x="14" y="22" width="32" height="74"/><path class="d-f" d="M8 96V16h44v80h-6V22H14v74z"/><rect class="d-g" x="5" y="10" width="50" height="6" rx="1"/></svg><svg class="c-door" data-door="command" viewBox="0 0 60 96" preserveAspectRatio="xMidYMax meet" focusable="false"><rect class="d-l" x="14" y="22" width="32" height="74"/><path class="d-f" d="M8 96V16h44v80h-6V22H14v74z"/><rect class="d-g" x="5" y="10" width="50" height="6" rx="1"/></svg><svg class="c-door" data-door="life" viewBox="0 0 60 96" preserveAspectRatio="xMidYMax meet" focusable="false"><rect class="d-l" x="14" y="22" width="32" height="74"/><path class="d-f" d="M8 96V16h44v80h-6V22H14v74z"/><rect class="d-g" x="5" y="10" width="50" height="6" rx="1"/></svg>
           </div>
@@ -3287,7 +3287,7 @@ function renderLook() {
   $('#setGrain').checked = !!(TH() && TH().grain());
   $('#olyNote').textContent = olyOn() ? `${(TH() && TH().get(olyId()).name) || 'This theme'} colours Jarvis and every app. Jarvis colour below goes back to the OLYMPUS default.`
     : 'The whole system: Jarvis now, and each app the next time it opens. Jarvis colour below tunes the default.';
-  $('#themes').innerHTML = THEMES.map(([k, n, tag, a, b]) => `<button class="th" type="button" data-theme-k="${k}" aria-pressed="${!olyOn() && root.dataset.theme === k}"><i style="background:${k === 'custom' ? 'conic-gradient(#d6dae0,#c96a4a,#3a3d42,#7f8a52,#4b7a99,#e0b060,#d6dae0)' : `radial-gradient(circle at 40% 38%, #fff 0 8%, ${a} 26%, ${b} 62%, #000 100%)`}"></i>${esc(n)}<small>${esc(tag)}</small></button>`).join('');
+  $('#themes').innerHTML = THEMES.map(([k, n, tag, a, b]) => `<button class="th" type="button" data-theme-k="${k}" aria-pressed="${!olyOn() && root.dataset.theme === k}"><i style="background:${k === 'custom' ? 'conic-gradient(#d6dae0,#c96a4a,#3a3d42,#7f8a52,#4b7a99,#60ade0,#d6dae0)' : `radial-gradient(circle at 40% 38%, #fff 0 8%, ${a} 26%, ${b} 62%, #000 100%)`}"></i>${esc(n)}<small>${esc(tag)}</small></button>`).join('');
   for (const b of $('#fxSeg').children) b.setAttribute('aria-pressed', String(b.dataset.fx === root.dataset.fx));
   $('#coreSeg').innerHTML = CORE_DESIGNS.map(([k, n]) => `<button type="button" data-core-k="${k}" aria-pressed="${coreDesign() === k}">${esc(n)}</button>`).join('');
   $('#hue').value = String(+(D.LS.get('jcustom', { h: 275 }) || {}).h || 275);
@@ -3425,7 +3425,7 @@ const fx = (() => {
     g.clearRect(0, 0, w, h);
     for (const s of stars) {
       const a = tw ? .25 + .55 * (.5 + .5 * Math.sin(t * .001 * s.s + s.p)) : .45;
-      g.fillStyle = s.c ? `rgba(${COL.cr},${a})` : `rgba(243,236,224,${a * .5})`;
+      g.fillStyle = s.c ? `rgba(${COL.cr},${a})` : `rgba(224,235,243,${a * .5})`;
       g.fillRect(s.x * w, s.y * h, s.r * dprS, s.r * dprS);
     }
   }

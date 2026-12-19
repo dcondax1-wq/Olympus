@@ -16,8 +16,8 @@ export function createShield(canvas, opts) {
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(32, 1.3, 0.1, 80);
     scene.background = new THREE.Color('#202327');
-    rc = createRenderer({ canvas, scene, camera, maxDpr: 2, tint: '#f1c14b', env: 'night',
-      theme: { sky: '#2c2f33', fog: '#202327', emissive: '#f1c14b', bloom: '#f1c14b', accent: '#f1c14b' }, bloom: { strength: 0.2, radius: 0.5, threshold: 1.0 } });
+    rc = createRenderer({ canvas, scene, camera, maxDpr: 2, tint: '#4baff1', env: 'night',
+      theme: { sky: '#2c2f33', fog: '#202327', emissive: '#4baff1', bloom: '#4baff1', accent: '#4baff1' }, bloom: { strength: 0.2, radius: 0.5, threshold: 1.0 } });
     const q = rc.quality();
     if (q === 'low' || q === 'off') { rc.dispose(); return { ok: false, mode: 'lite', reason: 'quality ' + q }; }
     return build(rc, scene, camera, canvas, o);
@@ -65,7 +65,7 @@ function build(rc, scene, camera, canvas, o) {
   const pts = []; for (let i = 0; i < SEG; i++) { const a = (i / SEG) * Math.PI * 2; pts.push(new THREE.Vector3(Math.sin(a) * (RIM - 0.04), Math.cos(a) * (RIM - 0.04), 0.05)); }
   const curve = new THREE.CatmullRomCurve3(pts, true);
   const tubeGeo = new THREE.TubeGeometry(curve, SEG, 0.075, RAD, true);
-  const rimMat = new THREE.MeshStandardMaterial({ color: '#f0c860', roughness: 0.26, metalness: 1.0, envMapIntensity: 2.0, emissive: new THREE.Color('#3f4246'), emissiveIntensity: 0.35 });
+  const rimMat = new THREE.MeshStandardMaterial({ color: '#60b6f0', roughness: 0.26, metalness: 1.0, envMapIntensity: 2.0, emissive: new THREE.Color('#3f4246'), emissiveIntensity: 0.35 });
   const rim = new THREE.Mesh(tubeGeo, rimMat); rim.position.z = 0.012;
   const track = new THREE.Mesh(tubeGeo, new THREE.MeshStandardMaterial({ color: '#2d3034', roughness: 0.7, metalness: 0.6 })); track.scale.setScalar(0.996);
   shield.add(track, rim);

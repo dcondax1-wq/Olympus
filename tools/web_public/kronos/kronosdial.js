@@ -8,21 +8,21 @@ import { dress, mat4 } from '../olympus/hero-stage.js';
 // QA Round 6 bug 8: a garden terrace at golden hour (painted sky, env-kit HDRI light, paving and grass), a painted dial face with numerals and a key rim,
 // a soft shadow that fades along its length (olympus/hero-stage.js dress).
 
-const GOLD = '#c8a24a', BRONZE = '#9c6b3c';
+const GOLD = '#4a96c8', BRONZE = '#9c6b3c';
 
 function createDial(canvas, opts) {
   const o = opts || {}, O = window.OLYMPUS || null, RM = o.reduced === true;
   const scene = new THREE.Scene(); scene.background = new THREE.Color('#1a140e');
   const camera = new THREE.PerspectiveCamera(34, 1.4, 0.1, 40); camera.position.set(0, 4.6, 5.4); camera.lookAt(0, 0.2, 0);
-  const rc = createRenderer({ canvas, scene, camera, maxDpr: 1.5, tint: GOLD, theme: { sky: '#2b2018', fog: '#2a2018', emissive: GOLD, bloom: '#e0b060', accent: GOLD }, bloom: { strength: 0.2, radius: 0.4, threshold: 1.0 } });
+  const rc = createRenderer({ canvas, scene, camera, maxDpr: 1.5, tint: GOLD, theme: { sky: '#2b2018', fog: '#2a2018', emissive: GOLD, bloom: '#60ade0', accent: GOLD }, bloom: { strength: 0.2, radius: 0.4, threshold: 1.0 } });
   const lite = rc.quality() === 'low' || rc.quality() === 'off';
   const D = dress({ rc, scene, camera, palette: 'golden', hdri: 'golden', envI: 0.9, sunDir: [-0.45, 0.75, 0.45], key: 2.3, hemi: 0.6, shadowExt: 3.5, metalEnv: 1.7, sky: { sunX: 0.22, sunY: 0.7, templeX: 0.82, horizon: 0.36 }, fogNear: 9, fogFar: 22 });
-  D.ground({ mat: 'grass', color: '#5a5a30', y: -0.37, r: 22 });
+  D.ground({ mat: 'grass', color: '#30495a', y: -0.37, r: 22 });
   D.B.add('cobble:uv', new THREE.CircleGeometry(3.4, 48).rotateX(-Math.PI / 2), mat4(0, -0.36, 0), '#a49580');
   D.build(scene);
 
   const plinth = new THREE.Mesh(new THREE.CylinderGeometry(2.05, 2.25, 0.34, lite ? 32 : 64), metal({ kind: 'gold', color: BRONZE })); plinth.position.y = -0.2; scene.add(plinth);
-  const dial = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 1.9, 0.12, lite ? 40 : 72), marble({ color: '#e8e1d2', vein: '#6d6252', roughness: 0.25, clearcoat: 0.7 })); dial.position.y = -0.02; scene.add(dial);
+  const dial = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 1.9, 0.12, lite ? 40 : 72), marble({ color: '#d2dfe8', vein: '#6d6252', roughness: 0.25, clearcoat: 0.7 })); dial.position.y = -0.02; scene.add(dial);
   const goldMat = metal({ kind: 'gold' });
   for (let i = 0; i < 12; i++) {                                              // twelve hour marks
     const a = (i / 12) * Math.PI * 2, big = i % 3 === 0;

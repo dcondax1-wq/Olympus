@@ -1,12 +1,12 @@
 /* AGORA app base (docs/DESIGN_AGORA.md, olympus/agora.css): marble cards, serif headings, gold rule. Only layout lives here; every colour is an --ag-* token.
    Safe areas on every edge; the page ends 176 px above the bottom (Jarvis's orb owns the bottom-right corner); every tap target is at least 44 px; no sideways scroll at 375 px. */
-:root { --acc: var(--oly-accent, #c8a24a); --st: var(--oly-st, env(safe-area-inset-top, 0px)); --sr: var(--oly-sr, env(safe-area-inset-right, 0px)); --sb: var(--oly-sb, env(safe-area-inset-bottom, 0px)); --sl: var(--oly-sl, env(safe-area-inset-left, 0px)); }
+:root { --acc: var(--oly-accent, #4a96c8); --st: var(--oly-st, env(safe-area-inset-top, 0px)); --sr: var(--oly-sr, env(safe-area-inset-right, 0px)); --sb: var(--oly-sb, env(safe-area-inset-bottom, 0px)); --sl: var(--oly-sl, env(safe-area-inset-left, 0px)); }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html { background: var(--ag-night, #14110e); }
-body { margin: 0; min-height: var(--oly-vh, 100vh); overflow-x: hidden; font: 500 15px/1.45 var(--ag-sans, -apple-system, system-ui, sans-serif); color: var(--ag-text, #f3ece0); }
+body { margin: 0; min-height: var(--oly-vh, 100vh); overflow-x: hidden; font: 500 15px/1.45 var(--ag-sans, -apple-system, system-ui, sans-serif); color: var(--ag-text, #e0ebf3); }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
-:focus-visible { outline: 2px solid var(--ag-gold, #c8a24a); outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--ag-gold, #4a96c8); outline-offset: 2px; }
 [hidden] { display: none !important; }
 #app { position: relative; z-index: 1; max-width: 640px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: calc(var(--st) + 14px) calc(var(--sr) + 16px) calc(176px + var(--sb)) calc(var(--sl) + 16px); }
 html.framed #app { padding-top: 12px; }
@@ -29,11 +29,11 @@ html.framed #app { padding-top: 12px; }
 .kv dt { color: var(--ag-soft); } .kv dd { margin: 0; text-align: right; font-family: var(--ag-num); font-variant-numeric: tabular-nums; font-weight: 600; }
 .kv.wide { grid-template-columns: minmax(84px, 34%) minmax(0, 1fr); } .kv.wide dt { overflow-wrap: anywhere; } .kv.wide dd { text-align: left; overflow-wrap: anywhere; white-space: pre-wrap; font-weight: 500; }
 .pill { display: inline-flex; align-items: center; min-height: 26px; padding: 0 10px; border-radius: 999px; font: 700 12px var(--ag-sans); border: 1px solid var(--ag-line); color: var(--ag-soft); background: var(--oly-th-n5, #1f2124); white-space: nowrap; }
-.pill.ok { color: var(--ag-olive-text, #a0ac6e); border-color: #4c5530; } .pill.warn { color: var(--ag-sun); border-color: #6e5424; } .pill.bad { color: var(--ag-terra-text, #e08a6b); border-color: #6e3424; } .pill.info { color: #7fa7c2; border-color: #2f4a5c; }
+.pill.ok { color: var(--ag-olive-text, #a0ac6e); border-color: #4c5530; } .pill.warn { color: var(--ag-sun); border-color: #7c4616; } .pill.bad { color: var(--ag-terra-text, #e08a6b); border-color: #6e3424; } .pill.info { color: #7fa7c2; border-color: #2f4a5c; }
 .pills { display: flex; flex-wrap: wrap; gap: 6px; }
 .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 16px; border-radius: var(--ag-radius-s, 12px); border: 1px solid var(--ag-line); background: var(--ag-raise); color: var(--ag-text); font: 600 15px var(--ag-sans); }
 .btn[aria-pressed="true"], .btn.on { border-color: var(--ag-gold); color: var(--ag-gold); background: var(--oly-th-n6, #232629); }
-.btn.primary { background: linear-gradient(180deg, #d4b05a, var(--ag-gold)); color: #1b1610; border-color: #e2c47a; }
+.btn.primary { background: linear-gradient(180deg, #5aa3d4, var(--ag-gold)); color: #1b1610; border-color: #7ab8e2; }
 .btn[disabled] { opacity: .5; cursor: default; }
 .seg { display: flex; flex-wrap: wrap; gap: 8px; }
 .seg.col { display: grid; grid-template-columns: minmax(0, 1fr); }
@@ -53,8 +53,8 @@ details > summary { min-height: 44px; display: flex; align-items: center; cursor
 .chart { display: block; width: 100%; height: auto; border-radius: var(--ag-radius-s, 12px); background: var(--oly-th-n5, #1f2124); border: 1px solid var(--ag-line); }
 .chart text { fill: #9a8f7d; font-size: 9px; }
 .chart .axis { stroke: #3a3228; stroke-width: .8; } .chart .zero { stroke: #6b5f4d; stroke-width: .8; }
-.chart .bar { fill: #c8a24a; } .chart .bar.up { fill: #7f8a52; } .chart .bar.down { fill: #c96a4a; }
-.chart .ln { fill: none; stroke: #c8a24a; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; } .chart .dot { fill: #c8a24a; }
+.chart .bar { fill: #4a96c8; } .chart .bar.up { fill: #7f8a52; } .chart .bar.down { fill: #c96a4a; }
+.chart .ln { fill: none; stroke: #4a96c8; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; } .chart .dot { fill: #4a96c8; }
 .lad { width: 100%; border-collapse: collapse; font-size: 14px; }
 .lad th { text-align: left; font-weight: 600; color: var(--ag-muted); font-size: 12px; padding: 4px 8px 4px 0; white-space: nowrap; }
 .lad td { padding: 7px 8px 7px 0; border-top: 1px solid var(--ag-line); font-family: var(--ag-num); font-variant-numeric: tabular-nums; vertical-align: top; overflow-wrap: anywhere; }
@@ -62,14 +62,14 @@ details > summary { min-height: 44px; display: flex; align-items: center; cursor
 .tbox { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
 
 /* PINAKES */
-.hero { border-color: #4a3d28; }
-.stage { position: relative; width: 100%; height: 240px; border-radius: var(--ag-radius-s, 12px); background: radial-gradient(ellipse at 50% 30%, #2d261c, var(--oly-th-n5, #1f2124) 75%); overflow: hidden; touch-action: manipulation; }
+.hero { border-color: #283c4a; }
+.stage { position: relative; width: 100%; height: 240px; border-radius: var(--ag-radius-s, 12px); background: radial-gradient(ellipse at 50% 30%, #1c262d, var(--oly-th-n5, #1f2124) 75%); overflow: hidden; touch-action: manipulation; }
 .stage canvas, .stage .fallback { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.fallback .body { fill: #d8cdb8; fill-opacity: .2; stroke: #9c6b3c; stroke-width: 1.2; }
-.fallback .drawer { fill: #e6dcc6; fill-opacity: .16; stroke: #9c6b3c; stroke-width: 1; }
-.fallback .drawer.on { fill: #c8a24a; fill-opacity: .3; stroke: #c8a24a; stroke-width: 1.6; }
-.fallback .lab { fill: #efe6d2; } .fallback .knob { fill: #c8a24a; } .fallback .cardline { stroke: #efe6d2; stroke-width: 1.4; }
-.fallback text { fill: #2a2217; font-size: 8.5px; font-weight: 700; } .fallback text.cnt { fill: #cfc4b2; font-size: 8px; font-weight: 600; }
+.fallback .body { fill: #b8cbd8; fill-opacity: .2; stroke: #9c6b3c; stroke-width: 1.2; }
+.fallback .drawer { fill: #c6d9e6; fill-opacity: .16; stroke: #9c6b3c; stroke-width: 1; }
+.fallback .drawer.on { fill: #4a96c8; fill-opacity: .3; stroke: #4a96c8; stroke-width: 1.6; }
+.fallback .lab { fill: #d2e3ef; } .fallback .knob { fill: #4a96c8; } .fallback .cardline { stroke: #d2e3ef; stroke-width: 1.4; }
+.fallback text { fill: #17222a; font-size: 8.5px; font-weight: 700; } .fallback text.cnt { fill: #b2c3cf; font-size: 8px; font-weight: 600; }
 #districts .btn { padding: 0 12px; font-size: 14px; gap: 6px; } #districts .btn small { font: 600 12px var(--ag-num); color: var(--ag-muted); }
 .tlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .tlist li { min-width: 0; display: flex; gap: 8px; }

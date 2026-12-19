@@ -25,15 +25,15 @@ const str = (v, n) => String(v == null ? '' : v).replace(/>=/g, '≥').replace(/
 export const PILLAR_IDS = ['lit', 'atlas', 'blitz', 'of'].filter((id) => id !== 'blitz' || !(globalThis.OLY_HIDDEN ? globalThis.OLY_HIDDEN.has('blitz') : typeof document !== 'undefined'));
 const hidB = () => (globalThis.OLY_HIDDEN ? globalThis.OLY_HIDDEN.has('blitz') : typeof document !== 'undefined');   // fix-blitzpublic 2026-12-03: nothing said = BLITZ hidden (engine/hidden_bots.DEFAULT; the site is public)
 export const LOBES = [
-  { id: 'lit', kind: 'strategy', pillar: true, name: 'LIT', sub: 'Zlarior · pillar 1 of 4 · Builder 50K + 25K #2', bot: 'lit', color: '#f1c14b', pos: [-.55, .42, .45] },
+  { id: 'lit', kind: 'strategy', pillar: true, name: 'LIT', sub: 'Zlarior · pillar 1 of 4 · Builder 50K + 25K #2', bot: 'lit', color: '#4baff1', pos: [-.55, .42, .45] },
   { id: 'atlas', kind: 'pillar', pillar: true, name: 'ATLAS', sub: 'pillar 2 of 4 · EMA + MACD + S/R on the funded 25K', bot: 'atlas', color: '#77db89', pos: [.55, .42, .45] },
   { id: 'blitz', kind: 'pillar', pillar: true, name: 'BLITZ', sub: 'pillar 3 of 4 · the scalper: built, switched OFF', bot: 'blitz', color: '#9d59ee', pos: [-.55, -.16, -.45] },
   { id: 'of', kind: 'pillar', pillar: true, name: 'POSEIDON', sub: 'pillar 4 of 4 · collecting ticks', bot: null, color: '#c9a7ff', pos: [.55, -.16, -.45] },
   { id: 'ema', kind: 'strategy', name: 'ATLAS EMA', sub: 'London trend pullback (ATLAS)', bot: 'atlas', lobe: { id: 'ema', name: 'EMA' }, strat: 'EMA', color: '#77db89', pos: [.95, .2, .12] },
   { id: 'macd', kind: 'strategy', name: 'ATLAS MACD', sub: 'Divergence at a sweep (ATLAS)', bot: 'atlas', lobe: { id: 'macd', name: 'MACD' }, strat: 'MACD', color: '#a6f0b4', pos: [.6, .7, .02] },
   { id: 'sr', kind: 'strategy', name: 'ATLAS S/R', sub: 'Day level sweep + reclaim (ATLAS)', bot: 'atlas', lobe: { id: 'sr', name: 'S/R' }, strat: 'S/R', color: '#4fbf9a', pos: [.28, .18, .92] },
-  { id: 'lab', kind: 'lab', name: 'Strategy Lab', color: '#f1c14b', pos: [0, -.3, .8] },   // the popular strategies tested (labNeurons)
-  { id: 'r_money', kind: 'research', name: 'Rapid + fleet money', fam: 3, color: '#f1c14b', pos: [.35, .55, -.95] },
+  { id: 'lab', kind: 'lab', name: 'Strategy Lab', color: '#4baff1', pos: [0, -.3, .8] },   // the popular strategies tested (labNeurons)
+  { id: 'r_money', kind: 'research', name: 'Rapid + fleet money', fam: 3, color: '#4baff1', pos: [.35, .55, -.95] },
   { id: 'r_kalshi', kind: 'research', name: 'Kalshi', fam: 4, color: '#9d59ee', pos: [-.35, .55, -.95] },
   { id: 'r_web', kind: 'research', name: 'Websites + calls', fam: 5, color: '#9d59ee', pos: [-.95, .25, -.05] },
   { id: 'r_ops', kind: 'research', name: 'Ops', fam: 6, color: '#77db89', pos: [0, -.25, -1.15] },
@@ -246,7 +246,7 @@ export function placeLabels(items, box, gap = 2) {
 }
 
 /* ---------------- the Strategy Lab cluster (cities/lab-data.json, tools/build_strategy_lab.py) ---------------- */
-export const VERDICT_COLOR = { adopted: '#f1c14b', open: '#77db89', live: '#f1c14b', paper: '#77db89', promising: '#77db89', rejected: '#8a6bbd' };   // dim violet: visible on the cortex, never brighter than a live / mint one
+export const VERDICT_COLOR = { adopted: '#4baff1', open: '#77db89', live: '#4baff1', paper: '#77db89', promising: '#77db89', rejected: '#8a6bbd' };   // dim violet: visible on the cortex, never brighter than a live / mint one
 export const VERDICT_WORD = { adopted: 'Adopted', open: 'Open', live: 'Live', paper: 'Paper', promising: 'Promising', rejected: 'Rejected' };
 const lastSpan = (r) => { const sp = arr(r && r.spans); return sp[sp.length - 1] || {}; };
 /** the lab rows, best first: live, then paper / promising, then rejected; inside each by the last span's $/month */
@@ -271,7 +271,7 @@ export function labCounts(lab) {
 }
 
 /* ---------------- today: every bot's thinking in time order (the PC glance) ---------------- */
-const BOT_COLOR = { lit: '#f1c14b', atlas: '#77db89', rapid: '#9d59ee', rapid2: '#9d59ee' };
+const BOT_COLOR = { lit: '#4baff1', atlas: '#77db89', rapid: '#9d59ee', rapid2: '#9d59ee' };
 const ATLAS_LOBE = [['ema', /^\s*EMA\b/i], ['macd', /^\s*MACD\b/i], ['sr', /^\s*S\/R\b/i]];
 /** [{ hm, bot, name, lobe, color, text }] oldest first: the ext "glog" (8 a bot) when it came, else the glance's 4 a bot */
 export function today(glance, lite) {

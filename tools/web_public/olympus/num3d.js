@@ -131,10 +131,10 @@
     if (el && el.classList) { el.classList.remove('n3-ring'); void el.offsetWidth; el.classList.add('n3-ring'); }
     if (off()) return;
     var cx = r.left + r.width / 2, cy = r.top + r.height / 2, N = Math.min(110, o.count || 90), P = [], i;
-    var cols = ['#7a7d80', '#f1c14b', '#77db89', '#ffffff', '#acafb2'];
+    var cols = ['#7a7d80', '#4baff1', '#77db89', '#ffffff', '#acafb2'];
     for (i = 0; i < N; i++) {
       var a = -Math.PI / 2 + (Math.random() - .5) * 2.6, sp = 5 + Math.random() * 9, coin = i % 4 === 0;
-      P.push({ x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 2, w: coin ? 9 : 6 + Math.random() * 6, h: coin ? 9 : 10 + Math.random() * 8, ph: Math.random() * 6.28, sp: .15 + Math.random() * .25, rot: Math.random() * 6.28, vr: (Math.random() - .5) * .35, c: coin ? '#f1c14b' : cols[i % cols.length], coin: coin });
+      P.push({ x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 2, w: coin ? 9 : 6 + Math.random() * 6, h: coin ? 9 : 10 + Math.random() * 8, ph: Math.random() * 6.28, sp: .15 + Math.random() * .25, rot: Math.random() * 6.28, vr: (Math.random() - .5) * .35, c: coin ? '#4baff1' : cols[i % cols.length], coin: coin });
     }
     var cv = burst; if (!cv) { cv = burst = doc.createElement('canvas'); cv.className = 'n3-burst'; cv.setAttribute('aria-hidden', 'true'); doc.body.appendChild(cv); }
     var W = innerWidth, H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; var g = cv.getContext('2d'); if (!g) { cv.remove(); burst = null; return; }
@@ -145,7 +145,7 @@
         var p = P[k]; p.vy += .32; p.vx *= .985; p.x += p.vx; p.y += p.vy; p.rot += p.vr; p.ph += p.sp;
         var al = Math.max(0, 1 - Math.max(0, t - 1500) / 800); if (al <= 0) continue; var fl = Math.cos(p.ph);
         g.save(); g.translate(p.x, p.y); g.rotate(p.rot); g.globalAlpha = al * (.55 + .45 * Math.abs(fl)); g.fillStyle = p.c;
-        if (p.coin) { g.scale(Math.max(.12, Math.abs(fl)), 1); g.beginPath(); g.arc(0, 0, p.w / 2, 0, 6.283); g.fill(); g.lineWidth = 1.2; g.strokeStyle = '#fff3c4'; g.stroke(); }
+        if (p.coin) { g.scale(Math.max(.12, Math.abs(fl)), 1); g.beginPath(); g.arc(0, 0, p.w / 2, 0, 6.283); g.fill(); g.lineWidth = 1.2; g.strokeStyle = '#c4e7ff'; g.stroke(); }
         else { g.scale(1, Math.max(.15, Math.abs(fl))); g.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); }
         g.restore();
       }

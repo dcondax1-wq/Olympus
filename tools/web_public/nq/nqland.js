@@ -14,7 +14,7 @@ import * as THREE from '../jarvis/three.module.min.js';
 // night-nq-main 2026-11-27: the colours are Olympus Night (violet ridge, lavender up, deep violet down, gold open beacon; no cyan). Was (owner 2026-11-20 15:15 ET) the NQ terminal look: a navy night, the ridge cyan (up) / blue / violet (down), the light trail + goal arc cyan (GOLD keeps its
 // name: the accent), beacons green (a win) / red (a loss) / bright cyan (open): green and red only where it is $
 const BG = 0x000000, GOLD = new THREE.Color('#7a7d81'), UP = new THREE.Color('#cfd2d6'), UPG = new THREE.Color('#7a7d81'), DN = new THREE.Color('#3c3f43');
-const WIN = new THREE.Color('#77db89'), LOSS = new THREE.Color('#ef4444'), OPEN = new THREE.Color('#f1c14b');
+const WIN = new THREE.Color('#77db89'), LOSS = new THREE.Color('#ef4444'), OPEN = new THREE.Color('#4baff1');
 const W = 12, HMAX = 2.6, ROWS = 14, DEPTH = 3.2;
 let R = null;
 

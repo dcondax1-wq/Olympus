@@ -26,7 +26,7 @@ def test_static():
     js, core, scene, html = (AK.read(os.path.join(d, n)) for n in ("mint.js", "mintcore.js", "mintscene.js", "index.html"))
     check("a. the only browser storage is the estimate history under one key (mint.hist.v1), wrapped in try / catch, nothing else", js.count("localStorage.") == 2 and "mint.hist.v1" in js and not re.search(r"sessionStorage|indexedDB", js + core + scene) and js.count("try {") >= 2)
     check("a. the 3D scene is its own optional module (mintscene.js) loaded by the page, never imported by mint.js, so no WebGL means the 2D pillars stay", "mintscene.js" in html and "mintscene" not in js.split("// ----")[0].split("import")[1] and "MINT3D" in js)
-    check("a. the scene uses the local three.js only, warm AGORA colours, no bloom, no neon, no network", "../jarvis/three.module.min.js" in scene and not re.search(r"https?://|Bloom|UnrealBloom", scene) and "0xc8a24a" in scene.lower())
+    check("a. the scene uses the local three.js only, warm AGORA colours, no bloom, no neon, no network", "../jarvis/three.module.min.js" in scene and not re.search(r"https?://|Bloom|UnrealBloom", scene) and "0x4a96c8" in scene.lower())
     fx = json.load(open(os.path.join(d, "fixture.json"), encoding="utf-8"))
     check("a. the fixture: five streams in order, all sample, estimates labelled, 'not real' in the note", [s["id"] for s in fx["streams"]] == IDS and all(s["status"] == "sample" for s in fx["streams"]) and fx["label"] == "ESTIMATE" and fx["demo"] is True, fx.get("note"))
     ids = re.findall(r'id="(\w+)"', html)

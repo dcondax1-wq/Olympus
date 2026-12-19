@@ -1,6 +1,6 @@
 /* ATLAS Strategy City in AGORA (docs/DESIGN_AGORA.md, owner 2026-11-09): a small marble town at dawn. Three columns are the three strategies;
    the small buildings are scenery only. Warm stone, bronze, gold, olive, terracotta. No neon, no glow, no night sky. CSS 3D only; nothing moves on its own (the camera glides only when moved). */
-:root{color-scheme:dark;--bg:#14110e;--panel:#1d1914;--raise:#26211b;--line:#3a3228;--ink:#f3ece0;--soft:#cfc4b2;--muted:#a39883;--gold:#c8a24a;--gold2:#e0c27a;--bronze:#9c6b3c;--olive:#7f8a52;--terra:#c96a4a;
+:root{color-scheme:dark;--bg:#14110e;--panel:#1d1914;--raise:#26211b;--line:#3a3228;--ink:#e0ebf3;--soft:#b2c3cf;--muted:#a39883;--gold:#4a96c8;--gold2:#7ab7e0;--bronze:#9c6b3c;--olive:#7f8a52;--terra:#c96a4a;
   --serif:Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif;--sans:-apple-system,'SF Pro Text',system-ui,'Helvetica Neue',Arial,sans-serif}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -28,16 +28,16 @@ main{max-width:900px;margin:auto;padding:0 16px 48px}
 .metrics strong{font:700 18px 'SF Pro Rounded',var(--sans);font-variant-numeric:tabular-nums;margin-top:3px}
 
 /* the town */
-.world{position:relative;height:470px;margin-top:8px;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:linear-gradient(180deg,#3a3a52 0%,#8a6a55 55%,#d9a55c 100%);box-shadow:0 6px 18px rgba(0,0,0,.35)}
-.sky{position:absolute;inset:0;pointer-events:none;background:linear-gradient(#3b3b57,#8c6b5a 62%,#dba85f)}
-.moon{position:absolute;right:20%;top:12%;width:56px;aspect-ratio:1;border-radius:50%;background:#f3d9a0}
+.world{position:relative;height:470px;margin-top:8px;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:linear-gradient(180deg,#3a3a52 0%,#8a6a55 55%,#5ca7d9 100%);box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.sky{position:absolute;inset:0;pointer-events:none;background:linear-gradient(#3b3b57,#8c6b5a 62%,#5fa9db)}
+.moon{position:absolute;right:20%;top:12%;width:56px;aspect-ratio:1;border-radius:50%;background:#a0d2f3}
 .halo,.starfield{display:none}
 .scene{position:absolute;inset:0;perspective:1000px;overflow:hidden;outline:none;cursor:grab;touch-action:pan-y}
 .scene:active{cursor:grabbing}
 .scene:focus-visible{outline:2px solid var(--gold);outline-offset:-5px}
 .city{position:absolute;left:50%;top:56%;width:560px;height:560px;transform-style:preserve-3d;transform:translate(-50%,-50%) translate3d(var(--pan,0px),0,var(--zoom,0px)) rotateX(62deg) rotateZ(var(--yaw,-22deg)) scale(.68);transition:transform .42s ease}
-.floor{position:absolute;inset:0;border:1px solid #cdbb98;border-radius:42px;background:repeating-linear-gradient(0deg,#14110e10 0 1px,transparent 1px 45px),repeating-linear-gradient(90deg,#14110e10 0 1px,transparent 1px 45px),radial-gradient(#d8cdb6,#a89a80 78%);box-shadow:0 0 0 20px #5a4d3a}
-.road{position:absolute;background:#b9a98a}
+.floor{position:absolute;inset:0;border:1px solid #98b8cd;border-radius:42px;background:repeating-linear-gradient(0deg,#14110e10 0 1px,transparent 1px 45px),repeating-linear-gradient(90deg,#14110e10 0 1px,transparent 1px 45px),radial-gradient(#b6cad8,#a89a80 78%);box-shadow:0 0 0 20px #5a4d3a}
+.road{position:absolute;background:#8aa6b9}
 .road-a{height:16px;left:8%;right:8%;top:50%}
 .road-b{width:16px;top:8%;bottom:8%;left:50%}
 .blocks{position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 40px,#8d84721c 40px 47px,transparent 47px 80px);mask-image:radial-gradient(circle,transparent 0 32%,#000 49%,transparent 70%);opacity:.8}
@@ -45,10 +45,10 @@ main{max-width:900px;margin:auto;padding:0 16px 48px}
 /* scenery: small marble houses, never trades */
 .city-lights{position:absolute;inset:0;transform-style:preserve-3d;pointer-events:none}
 .city-light{position:absolute;width:var(--w);height:var(--h);transform-style:preserve-3d;transform:translateZ(2px) rotateX(-62deg) rotateY(25deg);opacity:var(--alpha,.9)}
-.city-light i{position:absolute;display:block;border:1px solid #8d8472;background-color:#e4dac6;background-image:repeating-linear-gradient(90deg,transparent 0 5px,#b8ac95 5px 6px)}
+.city-light i{position:absolute;display:block;border:1px solid #8d8472;background-color:#c6d8e4;background-image:repeating-linear-gradient(90deg,transparent 0 5px,#b8ac95 5px 6px)}
 .city-light .front{inset:0;transform:translateZ(calc(var(--d) / 2))}
 .city-light .side{width:var(--d);height:100%;right:0;transform:rotateY(90deg) translateZ(calc(var(--d) / 2));filter:brightness(.72)}
-.city-light .roof{width:100%;height:var(--d);top:0;transform:rotateX(90deg) translateZ(calc(var(--d) / 2));background:linear-gradient(135deg,#d9cfbd,var(--c))}
+.city-light .roof{width:100%;height:var(--d);top:0;transform:rotateX(90deg) translateZ(calc(var(--d) / 2));background:linear-gradient(135deg,#bdced9,var(--c))}
 .city-light.form-1 .front{clip-path:polygon(12% 0,88% 0,100% 100%,0 100%)}
 .city-light.form-1 .side{clip-path:polygon(0 0,100% 10%,100% 100%,0 100%)}
 .city-light.form-2 .front{border-top:3px solid var(--c)}
@@ -58,7 +58,7 @@ main{max-width:900px;margin:auto;padding:0 16px 48px}
 /* the capital: a taller marble column with a gold cap */
 .capital-core{position:absolute;left:220px;top:228px;width:120px;height:124px;transform-style:preserve-3d;pointer-events:none;z-index:3}
 .capital-tower{--depth:70px;position:absolute;left:18px;top:-158px;width:82px;height:234px;transform-style:preserve-3d;transform:rotateX(-62deg) rotateY(25deg)}
-.capital-tower i{position:absolute;display:block;border:1px solid #8d8472;background-color:#ece3d0;background-image:repeating-linear-gradient(90deg,transparent 0 9px,#c9bda4 9px 11px)}
+.capital-tower i{position:absolute;display:block;border:1px solid #8d8472;background-color:#d0e1ec;background-image:repeating-linear-gradient(90deg,transparent 0 9px,#a4bac9 9px 11px)}
 .capital-tower .front{inset:0;transform:translateZ(calc(var(--depth) / 2));clip-path:polygon(18% 0,82% 0,100% 100%,0 100%)}
 .capital-tower .side{right:0;width:var(--depth);height:100%;transform:rotateY(90deg) translateZ(calc(var(--depth) / 2));filter:brightness(.7);clip-path:polygon(0 0,82% 16%,100% 100%,0 100%)}
 .capital-tower .roof{top:0;width:100%;height:var(--depth);transform:rotateX(90deg) translateZ(calc(var(--depth) / 2));background:var(--gold)}
@@ -67,23 +67,23 @@ main{max-width:900px;margin:auto;padding:0 16px 48px}
 
 /* three roads of light become three plain bronze paths */
 .route-glow{position:absolute;inset:17% 2% 10%;width:96%;height:73%;pointer-events:none;overflow:visible}
-.route-glow path{fill:none;stroke-width:1.5;stroke-linecap:round;opacity:.5;stroke-dasharray:3 6;stroke:#f3ece0}
+.route-glow path{fill:none;stroke-width:1.5;stroke-linecap:round;opacity:.5;stroke-dasharray:3 6;stroke:#e0ebf3}
 .mini-map{display:none}
 
 /* the three strategy districts: a marble column, one accent each */
 .district{--c:var(--gold);position:absolute;width:125px;height:125px;border:0;background:transparent;color:var(--ink);transform-style:preserve-3d;cursor:pointer;padding:0;outline-offset:6px}
-.district.ema{--c:#c8a24a;left:12%;top:17%}
+.district.ema{--c:#4a96c8;left:12%;top:17%}
 .district.macd{--c:#c96a4a;right:12%;top:15%}
 .district.reclaim{--c:#7f8a52;left:40%;bottom:11%}
 .district[aria-pressed=true] .plaza{border-color:var(--c);box-shadow:0 0 0 3px var(--c)}
 .district:focus-visible{outline:3px solid var(--c)}
 .tower{position:absolute;left:30px;top:-52px;width:65px;height:120px;transform-style:preserve-3d;transform:rotateX(-62deg) rotateY(26deg);pointer-events:none}
-.tower .face{position:absolute;display:block;border:1px solid #8d8472;background:repeating-linear-gradient(90deg,#efe6d3 0 9px,#cfc3aa 10px 12px,#efe6d3 13px 22px)}
+.tower .face{position:absolute;display:block;border:1px solid #8d8472;background:repeating-linear-gradient(90deg,#d3e4ef 0 9px,#aac0cf 10px 12px,#d3e4ef 13px 22px)}
 .tower .front{width:65px;height:118px;transform:translateZ(26px);border-top:6px solid var(--c)}
 .tower .side{width:52px;height:118px;transform:rotateY(90deg) translateZ(39px);filter:brightness(.7);border-top:6px solid var(--c)}
 .tower .roof{width:65px;height:52px;transform:rotateX(90deg) translateZ(26px);background:var(--c)}
 .tower .spire{position:absolute;left:31px;top:-30px;height:32px;border-left:3px solid var(--c)}
-.plaza{position:absolute;inset:0;display:flex;align-items:center;justify-content:end;flex-direction:column;border:1px solid #8d8472;border-radius:14px;background:radial-gradient(circle at center,#e9dfc9,#cdbf9f 70%);transform:translateZ(4px)}
+.plaza{position:absolute;inset:0;display:flex;align-items:center;justify-content:end;flex-direction:column;border:1px solid #8d8472;border-radius:14px;background:radial-gradient(circle at center,#c9dce9,#9fbbcd 70%);transform:translateZ(4px)}
 .plaza b,.plaza small{transform:rotateZ(22deg);color:#2a2118}
 .plaza b{font:700 20px 'SF Pro Rounded',var(--sans)}
 .plaza small{font:700 12px var(--sans);margin-bottom:8px}
@@ -131,16 +131,16 @@ html[data-lite=true] .moon{display:none}
    (composited once). The sun sits low behind the moon's corner: faces lit from above and fading to a darker foot (ambient occlusion at
    the base), soft contact shadows under the capital and the three plazas, a warm halo round the low sun, haze over the far side of town
    (aerial perspective) and a shade at the near edge. LITE keeps the halo and haze off. */
-.halo{display:block;position:absolute;right:calc(20% - 70px);top:calc(12% - 70px);width:196px;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,rgba(255,226,160,.42),rgba(255,196,120,.14) 55%,transparent)}
-.moon{z-index:1;box-shadow:0 0 0 1px rgba(255,236,190,.5),inset -8px -6px 0 rgba(214,170,110,.35)}
+.halo{display:block;position:absolute;right:calc(20% - 70px);top:calc(12% - 70px);width:196px;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,rgba(160,217,255,.42),rgba(255,196,120,.14) 55%,transparent)}
+.moon{z-index:1;box-shadow:0 0 0 1px rgba(190,229,255,.5),inset -8px -6px 0 rgba(110,172,214,.35)}
 .world::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;
   background:linear-gradient(180deg,transparent 0%,transparent 24%,rgba(232,178,112,.2) 36%,transparent 54%,transparent 80%,rgba(20,14,10,.3) 100%)}
 .controls,.mini-map{z-index:2}
-.floor{background:radial-gradient(60% 60% at 46% 52%,transparent 55%,rgba(60,44,28,.22)),repeating-linear-gradient(0deg,#14110e10 0 1px,transparent 1px 45px),repeating-linear-gradient(90deg,#14110e10 0 1px,transparent 1px 45px),radial-gradient(#ddd2bb,#a89a80 78%)}
+.floor{background:radial-gradient(60% 60% at 46% 52%,transparent 55%,rgba(60,44,28,.22)),repeating-linear-gradient(0deg,#14110e10 0 1px,transparent 1px 45px),repeating-linear-gradient(90deg,#14110e10 0 1px,transparent 1px 45px),radial-gradient(#bbcfdd,#a89a80 78%)}
 .city-light i{background-image:linear-gradient(180deg,rgba(255,246,226,.2),transparent 45%,rgba(46,32,18,.3)),repeating-linear-gradient(90deg,transparent 0 5px,#b8ac95 5px 6px)}
-.city-light .roof{background:linear-gradient(135deg,#efe4cf,var(--c))}
-.tower .face:not(.roof){background:linear-gradient(180deg,rgba(255,246,226,.24),transparent 40%,rgba(46,32,18,.32)),repeating-linear-gradient(90deg,#efe6d3 0 9px,#cfc3aa 10px 12px,#efe6d3 13px 22px)}
-.capital-tower i{background-image:linear-gradient(180deg,rgba(255,246,226,.24),transparent 40%,rgba(46,32,18,.32)),repeating-linear-gradient(90deg,transparent 0 9px,#c9bda4 9px 11px)}
+.city-light .roof{background:linear-gradient(135deg,#cfe2ef,var(--c))}
+.tower .face:not(.roof){background:linear-gradient(180deg,rgba(255,246,226,.24),transparent 40%,rgba(46,32,18,.32)),repeating-linear-gradient(90deg,#d3e4ef 0 9px,#aac0cf 10px 12px,#d3e4ef 13px 22px)}
+.capital-tower i{background-image:linear-gradient(180deg,rgba(255,246,226,.24),transparent 40%,rgba(46,32,18,.32)),repeating-linear-gradient(90deg,transparent 0 9px,#a4bac9 9px 11px)}
 .capital-core::before{content:"";position:absolute;left:-6px;top:6px;width:150px;height:118px;border-radius:50%;transform:translate(26px,-30px) rotate(-18deg);background:radial-gradient(closest-side,rgba(38,24,12,.5),rgba(38,24,12,.18) 60%,transparent)}
 .plaza{box-shadow:0 10px 22px rgba(38,24,12,.38),inset 0 2px 0 rgba(255,250,236,.55),inset 0 -10px 18px rgba(90,66,40,.25)}
 .district[aria-pressed=true] .plaza{box-shadow:0 0 0 3px var(--c),0 10px 22px rgba(38,24,12,.38),inset 0 2px 0 rgba(255,250,236,.55)}

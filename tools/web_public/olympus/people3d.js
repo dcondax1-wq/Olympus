@@ -19,7 +19,7 @@ export function spec(id, over) {
   return C.spec(C.isObj(id) ? id : { id: String(id || 'someone'), kind: String(id || '').split(':')[0] }, over);
 }
 
-const INK = '#2a2019', IVORY = '#f6efe2', BRONZE = '#b98a4a', GOLD = '#d9b25a', TERRA = '#c96a4a', SANDAL = '#6b4a2a', LEATHER = '#7a5230', WOOD = '#8a5a32', IRON = '#5c574f', LEAF = '#8f9a4a', MOUTH = '#5a2a22', TONGUE = '#c46a5c';
+const INK = '#2a2019', IVORY = '#e2eef6', BRONZE = '#4a8db9', GOLD = '#5aa6d9', TERRA = '#c96a4a', SANDAL = '#6b4a2a', LEATHER = '#7a5230', WOOD = '#8a5a32', IRON = '#5c574f', LEAF = '#8f9a4a', MOUTH = '#5a2a22', TONGUE = '#c46a5c';
 // the skeleton in the bind pose (standing, feet at y = 0, facing +z; +x is the figure's "R" side as in v1)
 const HEAD = { y: 0.755, rx: 0.212, ry: 0.205, rz: 0.198 }, NECK_Y = 0.565, HIP_Y = 0.27, SHO_Y = 0.505, UPPER = 0.115, FORE = 0.105, LEG_X = 0.066, THIGH = 0.125;
 const R = 0.21;
@@ -46,7 +46,7 @@ function gradient(THREE) {
 const RIM_GLSL = 'float rimD = 1.0 - clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0);\noutgoingLight += uRim * smoothstep(0.58, 0.92, rimD) * (0.35 + 0.65 * diffuseColor.rgb);\n#include <opaque_fragment>';
 function toonMaterial(THREE, extra) {
   const m = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: gradient(THREE) });
-  const rim = { value: new THREE.Color('#ffd7a0').multiplyScalar(0.32) };
+  const rim = { value: new THREE.Color('#a0d9ff').multiplyScalar(0.32) };
   m.userData.rim = rim;
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uRim = rim;
@@ -209,7 +209,7 @@ function gen(THREE, s, L, ctx) {
     H('a:laurel', () => [sphere(THREE, 1, 6, 4), new THREE.Matrix4().compose(new THREE.Vector3(...v.p), new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.3, a + side * 0.9, side * 0.6)), new THREE.Vector3(0.036, 0.012, 0.017))], k % 2 ? GOLD : LEAF);
   }
   H('a:helmet', () => [sphere(THREE, 1, d.hw, Math.max(5, d.hh >> 1), 0, Math.PI * 2, 0, Math.PI * 0.6), M(THREE, 0, 0.004, -0.008, -0.3, 0, 0, HEAD.rx * 1.12, HEAD.ry * 1.1, HEAD.rz * 1.12)], BRONZE);
-  if (!lo) H('a:helmet', () => [new THREE.TorusGeometry(HEAD.rx * 1.12, 0.012, 4, d.hw, Math.PI * 2), M(THREE, 0, 0.012, -0.012, Math.PI / 2 - 0.3, 0, 0, 1, HEAD.rz / HEAD.rx, 1)], '#8e6a36');
+  if (!lo) H('a:helmet', () => [new THREE.TorusGeometry(HEAD.rx * 1.12, 0.012, 4, d.hw, Math.PI * 2), M(THREE, 0, 0.012, -0.012, Math.PI / 2 - 0.3, 0, 0, 1, HEAD.rz / HEAD.rx, 1)], '#366b8e');
   H('a:helmet', () => [new THREE.TorusGeometry(HEAD.ry * 1.05, 0.034, lo ? 3 : 5, lo ? 9 : 16, Math.PI * 1.05), M(THREE, 0, 0.065, -0.03, 0, Math.PI / 2, -0.02, 1, 1.05, 0.42)], TERRA);
   if (!lo) for (const e of [-1, 1]) H('a:helmet', () => [sphere(THREE, 0.07, d.small, d.smallH), M(THREE, e * HEAD.rx * 0.98, -0.07, 0.03, 0, 0, e * -0.15, 0.32, 1.1, 0.9)], BRONZE);
   // ---- body accessories
@@ -218,7 +218,7 @@ function gen(THREE, s, L, ctx) {
   if (!lo) add('a:key', () => [new THREE.TorusGeometry(0.026, 0.008, 4, 10), M(THREE, -0.085 * fat, 0.37, 0.11 * fat)], 'hips', GOLD);
   if (!lo) add('a:key', () => [new THREE.BoxGeometry(0.01, 0.06, 0.01), M(THREE, -0.085 * fat, 0.33, 0.11 * fat)], 'hips', GOLD);
   add('a:owl', () => [sphere(THREE, 0.05, d.small, d.smallH), M(THREE, 0, 0, 0, 0, 0, 0, 0.92, 1.12, 0.88)], 'p_owl', '#9c6b3c');
-  add('a:owl', () => [sphere(THREE, 0.034, d.small, d.smallH), M(THREE, 0, -0.012, 0.022, 0, 0, 0, 1, 1.1, 0.7)], 'p_owl', '#d9c08a');
+  add('a:owl', () => [sphere(THREE, 0.034, d.small, d.smallH), M(THREE, 0, -0.012, 0.022, 0, 0, 0, 1, 1.1, 0.7)], 'p_owl', '#8ab9d9');
   if (!lo) for (const e of [-1, 1]) { add('a:owl', () => [new THREE.CircleGeometry(0.016, 8), M(THREE, e * 0.018, 0.018, 0.046)], 'p_owl', IVORY, { face: true }); add('a:owl', () => [new THREE.CircleGeometry(0.008, 6), M(THREE, e * 0.018, 0.018, 0.048)], 'p_owl', INK, { face: true }); add('a:owl', () => [new THREE.ConeGeometry(0.012, 0.025, 4), M(THREE, e * 0.026, 0.05, -0.004, 0, 0, -e * 0.3)], 'p_owl', '#8a5a32'); }
   if (!lo) add('a:owl', () => [new THREE.ConeGeometry(0.008, 0.018, 4), M(THREE, 0, 0.002, 0.05, Math.PI / 2)], 'p_owl', GOLD);
   // ---- props in the hands (each on its own bone: shown and hidden by the pose)
@@ -226,11 +226,11 @@ function gen(THREE, s, L, ctx) {
   P('a:hammer', 'p_hammer', () => [new THREE.CylinderGeometry(0.01, 0.011, 0.2, 6), M(THREE, 0, 0, 0.07, Math.PI / 2)], WOOD);
   P('a:hammer', 'p_hammer', () => [new THREE.CylinderGeometry(0.03, 0.03, 0.1, 8), M(THREE, 0, 0, 0.17, 0, 0, Math.PI / 2)], IRON);
   P('a:torch', 'p_torch', () => [new THREE.CylinderGeometry(0.013, 0.01, 0.2, 6), M(THREE, 0, 0, 0.06, Math.PI / 2)], WOOD);
-  P('a:torch', 'p_torch', () => [new THREE.ConeGeometry(0.034, 0.1, 7), M(THREE, 0, 0, 0.2, Math.PI / 2)], '#e0b060');
+  P('a:torch', 'p_torch', () => [new THREE.ConeGeometry(0.034, 0.1, 7), M(THREE, 0, 0, 0.2, Math.PI / 2)], '#60ade0');
   if (!lo) P('a:torch', 'p_torch', () => [new THREE.ConeGeometry(0.02, 0.06, 6), M(THREE, 0, 0, 0.21, Math.PI / 2)], TERRA);
-  P('a:scroll', 'p_scroll', () => [new THREE.CylinderGeometry(0.024, 0.024, 0.16, 8), M(THREE, 0, 0, 0.02, 0, 0, Math.PI / 2)], '#e9dfc9');
+  P('a:scroll', 'p_scroll', () => [new THREE.CylinderGeometry(0.024, 0.024, 0.16, 8), M(THREE, 0, 0, 0.02, 0, 0, Math.PI / 2)], '#c9dce9');
   if (!lo) for (const e of [-1, 1]) P('a:scroll', 'p_scroll', () => [new THREE.CylinderGeometry(0.012, 0.012, 0.02, 6), M(THREE, e * 0.09, 0, 0.02, 0, 0, Math.PI / 2)], WOOD);
-  P('a:lantern', 'p_lantern', () => [new THREE.CylinderGeometry(0.03, 0.034, 0.07, 6), M(THREE, 0, -0.07, 0.0)], '#f0d79a');
+  P('a:lantern', 'p_lantern', () => [new THREE.CylinderGeometry(0.03, 0.034, 0.07, 6), M(THREE, 0, -0.07, 0.0)], '#9acef0');
   P('a:lantern', 'p_lantern', () => [new THREE.ConeGeometry(0.04, 0.035, 6), M(THREE, 0, -0.02, 0.0)], BRONZE);
   if (!lo) P('a:lantern', 'p_lantern', () => [new THREE.CylinderGeometry(0.04, 0.036, 0.012, 6), M(THREE, 0, -0.108, 0.0)], BRONZE);
   if (ctx.work) {
@@ -244,8 +244,8 @@ function gen(THREE, s, L, ctx) {
     P('w:quill', 'p_quill', () => [new THREE.ConeGeometry(0.005, 0.03, 4), M(THREE, 0, -0.03, 0, Math.PI)], INK);
     P('w:tablet', 'p_tablet', () => [new THREE.BoxGeometry(0.16, 0.012, 0.115), M(THREE, 0, 0, 0)], WOOD);
     P('w:tablet', 'p_tablet', () => [new THREE.BoxGeometry(0.135, 0.004, 0.09), M(THREE, 0, 0.007, 0)], '#3d3226');
-    P('w:scrollOpen', 'p_scrollOpen', () => [new THREE.BoxGeometry(0.2, 0.13, 0.004), M(THREE, 0, 0, 0)], '#efe5cf');
-    for (const e of [-1, 1]) P('w:scrollOpen', 'p_scrollOpen', () => [new THREE.CylinderGeometry(0.014, 0.014, 0.16, 8), M(THREE, e * 0.105, 0, 0.004)], '#e0d4b8');
+    P('w:scrollOpen', 'p_scrollOpen', () => [new THREE.BoxGeometry(0.2, 0.13, 0.004), M(THREE, 0, 0, 0)], '#cfe2ef');
+    for (const e of [-1, 1]) P('w:scrollOpen', 'p_scrollOpen', () => [new THREE.CylinderGeometry(0.014, 0.014, 0.16, 8), M(THREE, e * 0.105, 0, 0.004)], '#b8d0e0');
     for (let i = 0; i < 4; i++) P('w:scrollOpen', 'p_scrollOpen', () => [new THREE.BoxGeometry(0.13 - (i % 2) * 0.04, 0.007, 0.002), M(THREE, -0.01, 0.035 - i * 0.024, 0.004)], '#9a8f7d');
     P('w:scales', 'p_scales', () => [new THREE.CylinderGeometry(0.006, 0.006, 0.16, 5), M(THREE, 0, 0.06, 0)], BRONZE);
     P('w:scales', 'p_beam', () => [new THREE.CylinderGeometry(0.006, 0.006, 0.2, 5), M(THREE, 0, 0, 0, 0, 0, Math.PI / 2)], BRONZE);
@@ -254,7 +254,7 @@ function gen(THREE, s, L, ctx) {
     P('w:telescope', 'p_telescope', () => [new THREE.CylinderGeometry(0.02, 0.03, 0.26, 8), M(THREE, 0, 0, 0.06, Math.PI / 2)], BRONZE);
     P('w:telescope', 'p_telescope', () => [new THREE.CylinderGeometry(0.033, 0.033, 0.03, 8), M(THREE, 0, 0, 0.18, Math.PI / 2)], WOOD);
     P('w:slate', 'p_slate', () => [new THREE.BoxGeometry(0.15, 0.012, 0.105), M(THREE, 0, 0, 0)], BRONZE);
-    P('w:slate', 'p_slate', () => [new THREE.BoxGeometry(0.13, 0.004, 0.085), M(THREE, 0, 0.007, 0)], '#e8dcbf');
+    P('w:slate', 'p_slate', () => [new THREE.BoxGeometry(0.13, 0.004, 0.085), M(THREE, 0, 0.007, 0)], '#bfd8e8');
     for (let i = 0; i < 3; i++) P('w:slate', 'p_slate', () => [new THREE.BoxGeometry(0.09 - i * 0.02, 0.002, 0.008), M(THREE, -0.01, 0.01, -0.025 + i * 0.022)], '#9c6b3c');
     P('w:crate', 'p_crate', () => [new THREE.BoxGeometry(0.22, 0.15, 0.15), M(THREE, 0, 0, 0)], WOOD);
     for (const e of [-1, 1]) P('w:crate', 'p_crate', () => [new THREE.BoxGeometry(0.228, 0.025, 0.158), M(THREE, 0, e * 0.05, 0)], '#6b4426');

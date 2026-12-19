@@ -12,7 +12,7 @@
  * taken on that same scale (4 of 124). A missing source = its part left out and "waiting for data" in the caption.
  * Motion: sparks run down the hairs and along the lines, the ropes shimmer and sway, glints chase round the pink frames, the camera pushes in. */
 const MONO = 'ui-monospace, "SF Mono", Menlo, Consolas, monospace';
-const TONE = { '': '#c3cad8', up: '#3fe6cf', down: '#ff5ea3', acc: '#ff5ea3', gold: '#ffc247', dim: '#7b869a' };
+const TONE = { '': '#c3cad8', up: '#3fe6cf', down: '#ff5ea3', acc: '#ff5ea3', gold: '#47b5ff', dim: '#7b869a' };
 const num = (x) => (typeof x === 'number' && Number.isFinite(x) ? x : null);
 /* which card's numbers feed which (source -> target); the picked path (pink lines) runs levels / regime -> scan -> rule -> pace */
 const EDGES = [
@@ -517,7 +517,7 @@ function funnel(D) {
 }
 /** the node cards, in pipeline order (column-major: what the bot sees -> its rules -> what it did). Values only from D. */
 function cardData(D, H, bars, f) {
-  const out = [], P = '#ff4f9a', T = '#35e0c8', G = '#ffc247', W = '#c3cad8';
+  const out = [], P = '#ff4f9a', T = '#35e0c8', G = '#47b5ff', W = '#c3cad8';
   const M = (v) => (v >= 1e6 ? (v / 1e6).toFixed(2) + 'M' : v >= 1e3 ? (v / 1e3).toFixed(1) + 'K' : String(Math.round(v)));
   if (bars.length) {
     let hi = -Infinity, lo = Infinity, vol = 0, pk = bars[0], up = 0;

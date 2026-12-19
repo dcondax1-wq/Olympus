@@ -2,7 +2,7 @@
 
 A real 3D render (three.js, the vendored tools/web_public/jarvis/three.module.min.js) in headless Chromium: a polished gold temple
 (stepped base, eight fluted columns, a bevelled pediment) lit by a warm key and a violet rim, standing in a violet glow on near-black,
-with a soft reflection on a glass floor. Owner's colours: black #050308, violet #9d59ee, gold #f1c14b.
+with a soft reflection on a glass floor. Owner's colours: black #050308, violet #9d59ee, gold #4baff1.
 
     python tools/make_icon3d.py                       # write the icon set (the 'temple' look)
     python tools/make_icon3d.py --variant orb         # the other look (a violet planet with a gold ring)
@@ -37,7 +37,7 @@ html, body { margin: 0; background: #000; }
 #i { position: relative; width: 1024px; height: 1024px; overflow: hidden;
   background: radial-gradient(62% 58% at 50% 44%, #3a1a66 0%, #1d0d36 34%, #0b0614 64%, #050308 100%); }
 #i::after { content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: radial-gradient(70% 40% at 50% 104%, rgba(241, 193, 75, .10), transparent 70%), radial-gradient(120% 120% at 50% 50%, transparent 62%, rgba(0, 0, 0, .55) 100%); }
+  background: radial-gradient(70% 40% at 50% 104%, rgba(75, 175, 241, .10), transparent 70%), radial-gradient(120% 120% at 50% 50%, transparent 62%, rgba(0, 0, 0, .55) 100%); }
 canvas { position: absolute; inset: 0; width: 1024px; height: 1024px; }
 </style></head><body><div id="i"><canvas id="c" width="2048" height="2048"></canvas></div>
 <script type="module">
@@ -54,22 +54,22 @@ const cam = new T.PerspectiveCamera(26, 1, 0.1, 100);
 const env = new T.Scene();
 env.add(new T.Mesh(new T.SphereGeometry(20, 32, 16), new T.MeshBasicMaterial({ color: 0x140a24, side: T.BackSide })));
 const panel = (w, h, col, x, y, z, k) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(col).multiplyScalar(k), side: T.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); env.add(m); };
-panel(9, 5, 0xfff1d6, -5, 9, 6, 3.2);
+panel(9, 5, 0xd6efff, -5, 9, 6, 3.2);
 panel(10, 14, 0x8a4ae8, 11, 1, 2, 1.1);
 panel(6, 10, 0x7a3fd0, -11, 0, -4, 0.8);
-panel(16, 4, 0xf1c14b, 0, -9, 4, 0.7);       // the floor bounce: warm, so the capitals' undersides stay gold
+panel(16, 4, 0x4baff1, 0, -9, 4, 0.7);       // the floor bounce: warm, so the capitals' undersides stay gold
 panel(10, 12, 0x6a3ae8, 12, 1, -9, 0.75);     // the right faces: a violet sheen instead of brown
-panel(16, 8, 0xffd9a0, 4, 9, -14, 1.1);      // the roof's right slope
-panel(10, 1.2, 0xf1c14b, 0, -2, 12, 1.6);
+panel(16, 8, 0xa0d9ff, 4, 9, -14, 1.1);      // the roof's right slope
+panel(10, 1.2, 0x4baff1, 0, -2, 12, 1.6);
 panel(4, 3, 0xffffff, 3, 6, 10, 2.2);
-panel(16, 7, 0xffcf7a, -2, 3, 15, 1.6);     // behind the camera: the front faces read gold, not brown
-panel(14, 14, 0xffe2a8, 0, 15, 0, 1.0);      // above: the steps' tops
+panel(16, 7, 0x7acaff, -2, 3, 15, 1.6);     // behind the camera: the front faces read gold, not brown
+panel(14, 14, 0xa8dcff, 0, 15, 0, 1.0);      // above: the steps' tops
 panel(2.5, 9, 0xffffff, -9, 3, 9, 2.0);      // a tall strip: a crisp highlight down the columns
 const pm = new T.PMREMGenerator(r); scene.environment = pm.fromScene(env, 0.02).texture;
 
-const gold = new T.MeshPhysicalMaterial({ color: 0xf3c35a, metalness: 1, roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.1, envMapIntensity: 1.25 });
-const goldDark = new T.MeshPhysicalMaterial({ color: 0xd9a443, metalness: 1, roughness: 0.3, clearcoat: 0.8, clearcoatRoughness: 0.15, envMapIntensity: 1.0 });
-const key = new T.DirectionalLight(0xfff0d0, 2.2); key.position.set(-3, 5, 6); scene.add(key);
+const gold = new T.MeshPhysicalMaterial({ color: 0x5ab6f3, metalness: 1, roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.1, envMapIntensity: 1.25 });
+const goldDark = new T.MeshPhysicalMaterial({ color: 0x439dd9, metalness: 1, roughness: 0.3, clearcoat: 0.8, clearcoatRoughness: 0.15, envMapIntensity: 1.0 });
+const key = new T.DirectionalLight(0xd0ecff, 2.2); key.position.set(-3, 5, 6); scene.add(key);
 const rim = new T.DirectionalLight(0xa86bff, 2.2); rim.position.set(4, 2, -5); scene.add(rim);
 const rim2 = new T.DirectionalLight(0x9d59ee, 1.6); rim2.position.set(-5, 1, -3); scene.add(rim2);
 scene.add(new T.AmbientLight(0x2a1640, 0.6));

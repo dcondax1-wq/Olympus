@@ -1,8 +1,8 @@
 /* OLYMPUS BTN3D (night-fx3d 2026-12-07): the global 3D layer for buttons, chips and cards (olympus/btn3d.js). Palette OLYMPUS NIGHT:
-   violet #7a7d80, gold #f1c14b, lavender #ced1d4, mint #77db89 on black. Transforms / opacity only: never a size or layout change.
+   violet #7a7d80, gold #4baff1, lavender #ced1d4, mint #77db89 on black. Transforms / opacity only: never a size or layout change.
    Tokens at zero specificity (a page's own --b3d-* wins). Reduced motion and html[data-b3d="still"] (3D Off) stop every animation. */
 :where(:root) {
-  --b3d-violet: #7a7d80; --b3d-gold: #f1c14b; --b3d-lav: #ced1d4; --b3d-mint: #77db89;
+  --b3d-violet: #7a7d80; --b3d-gold: #4baff1; --b3d-lav: #ced1d4; --b3d-mint: #77db89;
   --b3d-spring: cubic-bezier(.34, 1.56, .64, 1);
 }
 /* a real spring where the browser has linear() (Safari 17.2+, Chrome 113+): one overshoot, a small settle */
@@ -17,13 +17,13 @@
 .b3d-glare {
   position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 1; overflow: hidden; opacity: 0;
   transition: opacity .22s ease-out; mix-blend-mode: screen;
-  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, .34), rgba(241, 193, 75, .16) 24%, rgba(122, 125, 128, .12) 46%, transparent 70%);
-  box-shadow: 0 0 0 1px rgba(122, 125, 128, .6), 0 0 16px rgba(122, 125, 128, .45), 0 0 30px rgba(241, 193, 75, .16);
+  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, .34), rgba(75, 175, 241, .16) 24%, rgba(122, 125, 128, .12) 46%, transparent 70%);
+  box-shadow: 0 0 0 1px rgba(122, 125, 128, .6), 0 0 16px rgba(122, 125, 128, .45), 0 0 30px rgba(75, 175, 241, .16);
 }
 .b3d-glare.on { opacity: 1; transition-duration: .08s; }
 .b3d-glare::after {
   content: ""; position: absolute; inset: -30% -70%; pointer-events: none; transform: translateX(-72%);
-  background: linear-gradient(105deg, transparent 38%, rgba(241, 193, 75, .32) 46%, rgba(255, 255, 255, .38) 50%, rgba(122, 125, 128, .3) 54%, transparent 62%);
+  background: linear-gradient(105deg, transparent 38%, rgba(75, 175, 241, .32) 46%, rgba(255, 255, 255, .38) 50%, rgba(122, 125, 128, .3) 54%, transparent 62%);
 }
 .b3d-glare.on::after { animation: b3d-sweep .72s cubic-bezier(.2, .7, .3, 1) forwards; }
 @keyframes b3d-sweep { to { transform: translateX(72%); } }
@@ -35,7 +35,7 @@
 .b3d-ring {
   position: absolute; inset: -2px; border-radius: inherit; padding: 2px; pointer-events: none; opacity: .92;
   background: conic-gradient(from var(--b3d-a, 0deg), var(--b3d-violet), var(--b3d-gold) 16%, rgba(122, 125, 128, .12) 34%,
-    var(--b3d-violet) 50%, var(--b3d-lav) 60%, rgba(241, 193, 75, .18) 78%, var(--b3d-violet));
+    var(--b3d-violet) 50%, var(--b3d-lav) 60%, rgba(75, 175, 241, .18) 78%, var(--b3d-violet));
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
 }
@@ -53,7 +53,7 @@ html:is([data-b3d="ultra"], [data-b3d="high"]) .b3d-flip { animation: b3d-flip .
 .b3d-amb {
   position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; display: block;
   background: radial-gradient(70% 45% at 28% 18%, rgba(122, 125, 128, .3), transparent 70%),
-    radial-gradient(55% 35% at 78% 76%, rgba(241, 193, 75, .12), transparent 70%), #000;
+    radial-gradient(55% 35% at 78% 76%, rgba(75, 175, 241, .12), transparent 70%), #000;
 }
 body[data-fx-ambient] { background-color: transparent; }
 html:has(> body[data-fx-ambient]) { background-color: #000; }

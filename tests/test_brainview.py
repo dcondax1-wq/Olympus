@@ -59,7 +59,7 @@ def static_checks():
         hide = []
     low = (html + js + css).lower()
     check("a. no hidden bot named in the page", not any(h in low for h in hide))
-    check("a. the colours: gold / mint present, no violet chrome (owner 12-15: no purple), no brown or olive", all(c in js for c in ("#f1c14b", "#77db89"))
+    check("a. the colours: gold / mint present, no violet chrome (owner 12-15: no purple), no brown or olive", all(c in js for c in ("#4baff1", "#77db89"))
           and "#9d59ee" not in css and "157, 89, 238" not in css and not re.search(r"#(8b4513|a0522d|808000|6b8e23|556b2f)", (js + css).lower()))
     tmp = tempfile.mkdtemp(prefix="brainview-privacy-")
     try:

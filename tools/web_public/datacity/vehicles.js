@@ -80,7 +80,7 @@ export class Cars {
   constructor(L, U, quality) {
     const rnd = mulberry(5), segs = L.streets.filter((s) => Math.hypot(s[2] - s[0], s[3] - s[1]) > 14);
     const n = CARS.hq, seg = new Float32Array(n * 4), car = new Float32Array(n * 3), col = new Float32Array(n * 3), c = new THREE.Color();
-    const pal = [(NEON ? 0xff4d6d : 0xce8841), (NEON ? 0x3fd8ff : 0xd39556), (NEON ? 0xffc94a : 0xd39556), (NEON ? 0xe9ecf6 : 0xb2cadc), (NEON ? 0xa68bff : 0xcdbf9f), (NEON ? 0x39e59a : 0x9bab62), (NEON ? 0xff9f43 : 0xd1904e)];
+    const pal = [(NEON ? 0xff4d6d : 0xce8841), (NEON ? 0x3fd8ff : 0xd39556), (NEON ? 0x4ab7ff : 0xd39556), (NEON ? 0xe9ecf6 : 0xb2cadc), (NEON ? 0xa68bff : 0x9fbbcd), (NEON ? 0x39e59a : 0x9bab62), (NEON ? 0xff9f43 : 0xd1904e)];
     for (let i = 0; i < n; i++) {
       let s = segs[Math.floor(rnd() * segs.length)];
       if (rnd() < 0.5) s = [s[2], s[3], s[0], s[1]];
@@ -184,7 +184,7 @@ export class Flyers {
     const dt = new THREE.DataTexture(tex, PATH_SAMPLES, np, THREE.RGBAFormat, THREE.FloatType);
     dt.minFilter = dt.magFilter = THREE.NearestFilter; dt.needsUpdate = true;
     const n = FLYERS.hq, fly = new Float32Array(n * 4), col = new Float32Array(n * 3), c = new THREE.Color();
-    const pal = [(NEON ? 0x3fd8ff : 0xd39556), (NEON ? 0xffc94a : 0xd39556), (NEON ? 0xff4d9a : 0xcc8073), (NEON ? 0xa68bff : 0xcdbf9f), (NEON ? 0x39e59a : 0x9bab62)];
+    const pal = [(NEON ? 0x3fd8ff : 0xd39556), (NEON ? 0x4ab7ff : 0xd39556), (NEON ? 0xff4d9a : 0xcc8073), (NEON ? 0xa68bff : 0x9fbbcd), (NEON ? 0x39e59a : 0x9bab62)];
     for (let i = 0; i < n; i++) {
       fly.set([i % np, rnd(), (0.0022 + rnd() * 0.003) * (rnd() < 0.5 ? 1 : -1), 0.9 + rnd() * 0.5], i * 4);
       c.setHex(pal[Math.floor(rnd() * pal.length)]); col.set([c.r, c.g, c.b], i * 3);
@@ -218,7 +218,7 @@ export class Airships {
       ${FOG}
       void main(){ vec3 base = mix(vec3(0.10,0.12,0.2), vec3(0.62,0.66,0.74), uDay) * (0.5 + 0.5 * max(vN.y, 0.0));
         float band = step(0.9, fract(vL.x * 0.35)) * 0.5;
-        vec3 col = base + vec3(${NEON ? '0.2' : '0.90'}, ${NEON ? '0.7' : '0.65'}, ${NEON ? '1.0' : '0.35'}) * band * (1.0 - uDay * 0.6) + vec3(1.0, 0.8, 0.4) * step(vL.y, -1.5) * 1.5;
+        vec3 col = base + vec3(${NEON ? '0.2' : '0.90'}, ${NEON ? '0.7' : '0.65'}, ${NEON ? '1.0' : '0.35'}) * band * (1.0 - uDay * 0.6) + vec3(0.40, 0.76, 1.00) * step(vL.y, -1.5) * 1.5;
         col += vec3(1.0, 0.15, 0.15) * step(5.2, vL.x) * (0.5 + 0.5 * sin(uTime * 3.0)) * 1.2;
         gl_FragColor = vec4(mix(col, uFog, fogAmount(vFD, 30.0)), 1.0); }`,
       uniforms: pick(U, 'uTime', 'uFog', 'uFogD', 'uHaze', 'uDay') });
@@ -264,7 +264,7 @@ ${FOG}
 void main(){
   float win = step(abs(vL.y - 0.05), 0.12) * step(abs(vN.y), 0.5) * step(abs(fract(vL.x * 2.2) - 0.5), 0.34);
   vec3 col = mix(vec3(0.7, 0.75, 0.85), vec3(0.9, 0.92, 0.96), uDay) * (0.35 + 0.5 * max(vN.y, 0.0) + 0.15 * abs(vN.z));
-  col = mix(col, vec3(1.0, 0.86, 0.5) * 1.5, win);
+  col = mix(col, vec3(0.50, 0.80, 1.00) * 1.5, win);
   col += vec3(${NEON ? '0.1' : '0.95'}, ${NEON ? '0.8' : '0.70'}, ${NEON ? '1.0' : '0.35'}) * step(abs(vL.y + 0.18), 0.04) * 1.4;
   col += vec3(1.0, 0.95, 0.8) * step(0.95, vL.x * sign(vN.x + 0.001)) * step(0.5, abs(vN.x)) * 1.5;
   gl_FragColor = vec4(mix(col, uFog, fogAmount(vFD, ${RAIL_Y}.0)), 1.0);

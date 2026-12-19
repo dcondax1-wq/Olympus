@@ -50,7 +50,7 @@ export class Streams {
       arcs.push({ a: V(town.x, 7, town.z), c: V(town.x * 0.46, 84 + (town.id % 3) * 7, town.z * 0.46), b: tower, col, speed: 0.72 + (town.id % 4) * 0.12, dir: 1, big: 1 });
     }
     const tp = lm.spots.temple;
-    if (tp) arcs.push({ a: V(tp.x, tp.h, tp.z), c: V(tp.x * 0.5, 120, tp.z * 0.5), b: tower, col: (NEON ? 0xffc94a : 0xd39556), speed: 0.9, dir: 1, big: 1 });
+    if (tp) arcs.push({ a: V(tp.x, tp.h, tp.z), c: V(tp.x * 0.5, 120, tp.z * 0.5), b: tower, col: (NEON ? 0x4ab7ff : 0xd39556), speed: 0.9, dir: 1, big: 1 });
     this.arcs = arcs;
     // the arc lines: static, one LineSegments draw
     const lp = [], lc = [], col = new THREE.Color(), q = new THREE.Vector3();

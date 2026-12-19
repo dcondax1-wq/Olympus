@@ -706,7 +706,7 @@
     // 3. colour + type + depth
     var co = section(root, 'eye', 'Colour + type', 'Black depths, violet glow, gold accents, mint up, red down.');
     var sw = el('div', 'xl-sws');
-    [['bg0', '#000000'], ['glass', '#16131e'], ['line', '#3e255e'], ['violet', '#9d59ee'], ['lav', '#dacbf0'], ['gold', '#f1c14b'], ['up', '#77db89'], ['dn', '#ff6b81'], ['muted', '#9d95b0']]
+    [['bg0', '#000000'], ['glass', '#16131e'], ['line', '#3e255e'], ['violet', '#9d59ee'], ['lav', '#dacbf0'], ['gold', '#4baff1'], ['up', '#77db89'], ['dn', '#ff6b81'], ['muted', '#9d95b0']]
       .forEach(function (c) { var b = el('div', 'xl-sw'); var chip = el('i', 'xl-swc'); chip.style.background = c[1]; b.appendChild(chip); b.appendChild(el('b', '', c[0])); b.appendChild(el('span', 'x-num', c[1])); sw.appendChild(b); });
     co.appendChild(card({ title: 'Palette', icon: 'sparkle', body: [sw] }).el);
     co.appendChild(card({ title: 'Type', icon: 'journal', body: [el('div', 'x-k', 'Label · small caps'), el('h1', 'x-h1', 'Display 32'), el('p', 'x-h2', 'Title 18'), el('p', 'x-p', 'Body 15: max 12 words a card.'), el('p', 'x-num xl-tnum', '$1,111.11  $8,888.88  -$404.00')] }).el);

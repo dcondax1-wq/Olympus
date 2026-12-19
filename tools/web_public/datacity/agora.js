@@ -2,10 +2,10 @@
 // olive and terracotta, and every district is filed under a plain theme (hour, setup, weekday, month, mood) for the district index.
 // Pure (no DOM, no three.js).
 export const SECTION_AGORA = {
-  times: '#c8a24a', confluences: '#b07a45', week: '#8f9a5c', seasons: '#c96a4a', volatility: '#6f93ab',
-  gaps: '#e0b060', orange: '#a8744a', esnq: '#b9a98c', while: '#cfc4b2', harbor: '#c8a24a',
+  times: '#4a96c8', confluences: '#b07a45', week: '#8f9a5c', seasons: '#c96a4a', volatility: '#6f93ab',
+  gaps: '#60ade0', orange: '#a8744a', esnq: '#8ca7b9', while: '#b2c3cf', harbor: '#4a96c8',
 };
-const SPARE = ['#c8a24a', '#9c6b3c', '#7f8a52', '#c96a4a', '#b9a98c', '#e0b060'];
+const SPARE = ['#4a96c8', '#9c6b3c', '#7f8a52', '#c96a4a', '#8ca7b9', '#60ade0'];
 // the theme of a district, in the owner's words: by hour, by setup, by weekday, by month, by market mood
 export const THEMES = [
   { key: 'hour', name: 'By hour', keys: ['times', 'orange'], blurb: 'Which time of day an idea works' },

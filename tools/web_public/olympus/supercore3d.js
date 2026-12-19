@@ -6,7 +6,7 @@
 // dispose() frees every geometry / material / texture and releases the WebGL context (forceContextLoss): the Home keeps no context.
 import * as THREE from '../jarvis/three.module.min.js';
 
-const VIOLET = new THREE.Color('#7a7d80'), GOLD = new THREE.Color('#f1c14b'), MINT = new THREE.Color('#77db89'), LINE = new THREE.Color('#3b3e41');
+const VIOLET = new THREE.Color('#7a7d80'), GOLD = new THREE.Color('#4baff1'), MINT = new THREE.Color('#77db89'), LINE = new THREE.Color('#3b3e41');
 
 const BOX_V = `
 attribute float aWake;

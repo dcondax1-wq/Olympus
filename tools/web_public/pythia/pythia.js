@@ -11,7 +11,7 @@ const NS = 'http://www.w3.org/2000/svg';
 const sv = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; return e; };
 const S = { data: null, home: null, now: 0, today: '', start: '', cal: [], sel: 0, wheel: null, flat: false, ready: false };
 const RM = () => { try { return O ? O.reduced() : !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (_) { return false; } };
-const COLORS = { high: '#c96a4a', med: '#e0b060', low: '#7f8a52', calm: '#9c6b3c', closed: '#4b7a99' };
+const COLORS = { high: '#c96a4a', med: '#60ade0', low: '#7f8a52', calm: '#9c6b3c', closed: '#4b7a99' };
 
 async function getJSON(url, ms) {
   const ac = typeof AbortController === 'function' ? new AbortController() : null, timer = ac ? setTimeout(() => ac.abort(), ms || 6000) : 0;
@@ -69,13 +69,13 @@ function renderNext() {
 
 function renderFlat() {
   const svg = $('flat'); clear(svg); const N = S.cal.length, cx = 160, cy = 108;
-  svg.appendChild(sv('ellipse', { cx, cy: cy + 12, rx: 140, ry: 64, fill: '#9c6b3c' })); svg.appendChild(sv('ellipse', { cx, cy, rx: 132, ry: 62, fill: '#e8e1d2' }));
+  svg.appendChild(sv('ellipse', { cx, cy: cy + 12, rx: 140, ry: 64, fill: '#9c6b3c' })); svg.appendChild(sv('ellipse', { cx, cy, rx: 132, ry: 62, fill: '#d2dfe8' }));
   S.cal.forEach((d, i) => {
     const a = (i / N) * Math.PI * 2, x = cx + Math.sin(a) * 92, y = cy - Math.cos(a) * 38, hgt = { high: 46, med: 30, low: 18, calm: 7, closed: 12 }[d.risk] || 7;
-    if (i === 0) svg.appendChild(sv('ellipse', { cx: x, cy: y + 2, rx: 13, ry: 5, fill: 'none', stroke: '#c8a24a', 'stroke-width': 2 }));
+    if (i === 0) svg.appendChild(sv('ellipse', { cx: x, cy: y + 2, rx: 13, ry: 5, fill: 'none', stroke: '#4a96c8', 'stroke-width': 2 }));
     svg.appendChild(sv('rect', { x: x - 6, y: y - hgt + (i === S.sel ? -6 : 0), width: 12, height: hgt, rx: 3, fill: COLORS[d.risk] || COLORS.calm, opacity: i === S.sel ? '1' : '.9' }));
   });
-  svg.appendChild(sv('circle', { cx, cy, r: 8, fill: '#c8a24a' }));
+  svg.appendChild(sv('circle', { cx, cy, r: 8, fill: '#4a96c8' }));
 }
 async function startWheel() {
   const q = new URLSearchParams(location.search).get('q'), canvas = $('stage');

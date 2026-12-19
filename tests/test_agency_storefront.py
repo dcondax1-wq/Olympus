@@ -385,7 +385,7 @@ def part_a(tmp: Path):
     check("a. the keyboard focus ring shows everywhere (3:1): the brand colour on light sections, the on-dark brand colour on dark ones",
           not ring and ".sec-dark :focus-visible, .cta-final :focus-visible, .foot :focus-visible { outline-color: var(--brand-on-dark); }" in css_src, ring)
     lowc = []
-    for hx in ("#FFD400", "#7C3AED", "#00A3A3", "#E11D48", "#111111", "#F5F5F5", "#3B82F6"):
+    for hx in ("#0099FF", "#7C3AED", "#00A3A3", "#E11D48", "#111111", "#F5F5F5", "#3B82F6"):
         b = build.parse_brand(hx)
         pal = {**pres[b["preset"]], **b["custom"]}
         for a1, b1 in [("--brand-ink", "--brand"), ("--brand-ink", "--brand-hover"), ("--brand-text", "--bg"), ("--brand-text", "--bg-2"),

@@ -24,7 +24,7 @@
   var BASE = me && me.src ? me.src.replace(/[^\/]*$/, '') : '../olympus/';
   var NS = 'http://www.w3.org/2000/svg';
   var DEF = { base: '#000000', 'card-a': '#121518', 'card-b': '#020204', warm: '#231d16', line: '#2f3235', 'line-2': '#35383b', 'line-3': '#3b3e41',
-    glow: '#7a7d80', hi: '#ced1d4', dim: '#3d4043', gold: '#f1c14b', 'gold-text': '#ebbf4f', 'gold-muted': '#ac8a36', good: '#77db89',
+    glow: '#7a7d80', hi: '#ced1d4', dim: '#3d4043', gold: '#4baff1', 'gold-text': '#4fadeb', 'gold-muted': '#367dac', good: '#77db89',
     'good-line': '#557b61', bad: '#ef4444', text: '#e7eaed', muted: '#84878a' };
   function reduced() { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
   function saveData() { try { var c = navigator.connection || {}; return !!c.saveData || /(^|-)(2g)$/.test(String(c.effectiveType || '')); } catch (e) { return false; } }

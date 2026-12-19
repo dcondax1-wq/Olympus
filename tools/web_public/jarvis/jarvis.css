@@ -7,11 +7,11 @@
 /* ---- themes (the old app's own colour tokens) */
 :root, :root[data-theme="agora"] {
   --bg: var(--oly-th-n3, #101214); --bg2: var(--oly-th-n4, #17191c); --pr: var(--oly-th-n4-rgb, 23, 25, 28); --txt: var(--oly-th-n37, #f3f3f5); --mut: var(--oly-th-n22, #9398a0); --dim: var(--oly-th-n5, #1f2124); --dim2: var(--oly-th-n8, #2c2f33); --dim3: var(--oly-th-a2, #333539);
-  --c: var(--oly-th-a8, #d7dbe1); --c2: var(--oly-th-a5, #585b60); --c3: var(--oly-th-warn, #f1c14b); --cr: var(--oly-th-a8-rgb, 215, 219, 225); --cr2: var(--oly-th-a5-rgb, 88, 91, 96); --cr3: var(--oly-th-a13-rgb, 227, 229, 234); --tint: var(--oly-th-a14, #e4e7eb);
-  --neb1: var(--oly-th-a5-rgb, 88, 91, 96); --neb2: var(--oly-th-warn-rgb, 241, 193, 75); --neb3: var(--oly-th-info-rgb, 75, 122, 153); 
+  --c: var(--oly-th-a8, #d7dbe1); --c2: var(--oly-th-a5, #585b60); --c3: var(--oly-th-warn, #f1984b); --cr: var(--oly-th-a8-rgb, 215, 219, 225); --cr2: var(--oly-th-a5-rgb, 88, 91, 96); --cr3: var(--oly-th-a13-rgb, 227, 229, 234); --tint: var(--oly-th-a14, #e4e7eb);
+  --neb1: var(--oly-th-a5-rgb, 88, 91, 96); --neb2: var(--oly-th-warn-rgb, 241, 152, 75); --neb3: var(--oly-th-info-rgb, 75, 122, 153); 
 }
 :root {
-  --ok: var(--oly-th-g6, #77db89); --bad: var(--oly-th-r8, #e39a94); --warn: var(--oly-th-warn, #f1c14b);
+  --ok: var(--oly-th-g6, #77db89); --bad: var(--oly-th-r8, #e39a94); --warn: var(--oly-th-warn, #f1984b);
   --fh: var(--oly-th-display, Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif);
   --fb: var(--oly-th-body, -apple-system, "SF Pro Text", system-ui, "Helvetica Neue", Arial, sans-serif);
   --fm: var(--oly-th-num, "SF Pro Rounded", -apple-system, system-ui, sans-serif);
@@ -552,20 +552,20 @@ html[data-fx="off"] .og-t, html[data-fx="off"] .og-ic, html[data-fx="off"] .og-v
 /* ---- OLYMPUS light themes (Athena; ../olympus/themes.js scheme 'light')
    The palette itself comes from the theme (painted on <html>); these are the few places the dark HUD hard-codes black or white:
    a marble page, white glass panels, ink text, soft shadows. The text pairs are WCAG AA (tests/test_olympus_themes.py). */
-html[data-oly-scheme="light"] { color-scheme: light; --ok: var(--oly-th-g8, #77db89); --warn: var(--oly-th-warn, #f1c14b); --bad: var(--oly-th-r10, #e39a94); }
+html[data-oly-scheme="light"] { color-scheme: light; --ok: var(--oly-th-g8, #77db89); --warn: var(--oly-th-warn, #f1984b); --bad: var(--oly-th-r10, #e39a94); }
 html[data-oly-scheme="light"] body { background: radial-gradient(ellipse at 50% 30%, var(--bg2) 0%, var(--bg) 70%) var(--bg); }
 html[data-oly-scheme="light"] .bar { background: linear-gradient(180deg, rgba(255,255,255,.95), rgba(var(--pr), .86)); box-shadow: 0 8px 24px rgba(var(--oly-th-n37-rgb, 243, 243, 245),.12); }
 html[data-oly-scheme="light"] .pm[aria-current="page"], html[data-oly-scheme="light"] .btn.solid, html[data-oly-scheme="light"] .seg3 button[aria-pressed="true"] {
   color: var(--oly-th-n3, #101214); background: linear-gradient(180deg, var(--c), var(--c2)); text-shadow: none; }
 html[data-oly-scheme="light"] .title { text-shadow: none; }
 html[data-oly-scheme="light"] .says, html[data-oly-scheme="light"] .msg.j, html[data-oly-scheme="light"] .qt { color: var(--txt); }
-html[data-oly-scheme="light"] .pline.ok { color: var(--oly-th-g8, #77db89); } html[data-oly-scheme="light"] .pline.warn { color: var(--oly-th-warn, #f1c14b); } html[data-oly-scheme="light"] .pline.bad { color: var(--oly-th-r10, #e39a94); }
+html[data-oly-scheme="light"] .pline.ok { color: var(--oly-th-g8, #77db89); } html[data-oly-scheme="light"] .pline.warn { color: var(--oly-th-warn, #f1984b); } html[data-oly-scheme="light"] .pline.bad { color: var(--oly-th-r10, #e39a94); }
 html[data-oly-scheme="light"] .kv div, html[data-oly-scheme="light"] .pill, html[data-oly-scheme="light"] .link-f input,
 html[data-oly-scheme="light"] .sheet-in input[type="text"], html[data-oly-scheme="light"] .sheet-in input[type="url"], html[data-oly-scheme="light"] .sheet-in input[type="password"],
 html[data-oly-scheme="light"] .sheet-in input[type="search"], html[data-oly-scheme="light"] .sheet-in select, html[data-oly-scheme="light"] .row-t input[type="checkbox"] { background: rgba(var(--oly-th-n37-rgb, 243, 243, 245),.07); }
 html[data-oly-scheme="light"] .sysbar, html[data-oly-scheme="light"] .stodo, html[data-oly-scheme="light"] .srow { background: rgba(255,255,255,.72); }
 html[data-oly-scheme="light"] .sysdots i.off { background: var(--oly-th-n8, #2c2f33); color: var(--oly-th-n24, #a2a7af); } html[data-oly-scheme="light"] .sysdots i { color: var(--oly-th-n3, #101214); }
-html[data-oly-scheme="light"] .stodo.warn { color: var(--oly-th-warn, #f1c14b); } html[data-oly-scheme="light"] .stodo.bad { color: var(--oly-th-r10, #e39a94); background: rgba(var(--oly-th-r1-rgb, 64, 46, 46),.8); }
+html[data-oly-scheme="light"] .stodo.warn { color: var(--oly-th-warn, #f1984b); } html[data-oly-scheme="light"] .stodo.bad { color: var(--oly-th-r10, #e39a94); background: rgba(var(--oly-th-r1-rgb, 64, 46, 46),.8); }
 html[data-oly-scheme="light"] .key, html[data-oly-scheme="light"] .btn { box-shadow: 0 2px 0 rgba(var(--cr2), .25), 0 6px 14px rgba(var(--oly-th-n37-rgb, 243, 243, 245),.14), inset 0 1px 0 rgba(255,255,255,.8); }
 html[data-oly-scheme="light"] .dock { box-shadow: 0 4px 14px rgba(0,0,0,.32); }
 html[data-oly-scheme="light"] .ask input { background: rgba(var(--oly-th-n37-rgb, 243, 243, 245),.07); box-shadow: 0 4px 14px rgba(0,0,0,.32); }
@@ -582,7 +582,7 @@ html[data-oly-scheme="light"] .core-slot { border-radius: 50%; background: radia
    no glow. These rules come last on purpose; the old HUD rules above are neutralised (clip-path / glow / tracked capitals) and
    what is only decoration is hidden. Every colour is a token (--c gold, --c2 bronze, --txt ivory, --mut muted, --ok olive, --bad terracotta). */
 body { background: radial-gradient(120% 70% at 50% -8%, var(--oly-th-n5, #1f2124) 0%, var(--bg2) 38%, var(--bg) 78%) fixed, var(--bg); font-family: var(--fb); }
-.bgfx { background: radial-gradient(ellipse at 50% -6%, rgba(var(--oly-th-warn-rgb, 241, 193, 75),.20) 0%, rgba(var(--oly-th-a5-rgb, 88, 91, 96),.10) 34%, transparent 62%); }
+.bgfx { background: radial-gradient(ellipse at 50% -6%, rgba(var(--oly-th-warn-rgb, 241, 152, 75),.20) 0%, rgba(var(--oly-th-a5-rgb, 88, 91, 96),.10) 34%, transparent 62%); }
 h1, h2, h3, .title, .sheet-in h2 { text-transform: none; font-family: var(--fh); }
 /* top bar: a quiet marble strip, the current mode a gold pill */
 .bar { background: rgba(var(--oly-th-n4-rgb, 23, 25, 28),.96); border-bottom: 1px solid var(--dim2); box-shadow: 0 2px 10px rgba(0,0,0,.35); -webkit-backdrop-filter: none; backdrop-filter: none; }
@@ -616,7 +616,7 @@ h1, h2, h3, .title, .sheet-in h2 { text-transform: none; font-family: var(--fh);
 .kbox em { font: 500 15px/1.3 var(--fm); color: var(--oly-th-n30, #c8ccd2); white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
 .sysbar { min-height: 46px; border-radius: 12px; border: 1px solid var(--dim2); background: var(--bg2); font: 500 15px/1.3 var(--fb); padding: 6px 12px; }
 .sysbar b { font: 700 13px var(--fb); letter-spacing: .02em; }
-.sysbar.ok { border-color: rgba(var(--oly-th-g6-rgb, 119, 219, 137),.6); } .sysbar.warn { border-color: rgba(var(--oly-th-warn-rgb, 241, 193, 75),.6); } .sysbar.bad { border-color: rgba(var(--oly-th-r7-rgb, 205, 134, 127),.8); background: rgba(var(--oly-th-r7-rgb, 205, 134, 127),.12); }
+.sysbar.ok { border-color: rgba(var(--oly-th-g6-rgb, 119, 219, 137),.6); } .sysbar.warn { border-color: rgba(var(--oly-th-warn-rgb, 241, 152, 75),.6); } .sysbar.bad { border-color: rgba(var(--oly-th-r7-rgb, 205, 134, 127),.8); background: rgba(var(--oly-th-r7-rgb, 205, 134, 127),.12); }
 .sysdots i { color: var(--oly-th-n3, #101214); }
 /* the core becomes a bronze orb with a gold ring: no HUD, no neon */
 .stagebox { margin: 0; padding: 10px 0 8px; }
@@ -675,7 +675,7 @@ html[data-vpending="1"]:not([data-state="speaking"]) .vstop::after { content: "T
 .badge { border-radius: 999px; font: 600 13px var(--fb); letter-spacing: 0; padding: 3px 10px; }
 .stodo { border-radius: 12px; } .stodo small { font: 600 13px var(--fb); }
 .srow { border-radius: 12px; min-height: 50px; } .srow .sn b { font: 600 14px var(--fb); } .srow .sn small { font: 500 13px var(--fb); } .srow .sv { font: 600 15px var(--fm); }
-.srow.bad { border-color: rgba(var(--oly-th-r7-rgb, 205, 134, 127),.7); } .srow.warn { border-color: rgba(var(--oly-th-warn-rgb, 241, 193, 75),.55); }
+.srow.bad { border-color: rgba(var(--oly-th-r7-rgb, 205, 134, 127),.7); } .srow.warn { border-color: rgba(var(--oly-th-warn-rgb, 241, 152, 75),.55); }
 .stodo.bad, .sysbar.bad { background: rgba(var(--oly-th-r7-rgb, 205, 134, 127),.13); }
 .smark { border-color: rgba(var(--oly-th-g6-rgb, 119, 219, 137),.7); background: rgba(var(--oly-th-g6-rgb, 119, 219, 137),.14); color: var(--oly-th-n32, #d4d7dc); }
 .msg { border-radius: 16px; clip-path: none; border: 1px solid var(--dim2); background: var(--dim); }
@@ -717,8 +717,8 @@ html[data-state] .dock { box-shadow: 0 -4px 18px rgba(0,0,0,.4); }
 .sat.warn i { border-color: var(--warn); background: var(--bg2); } .sat.bad i { border-color: var(--bad); background: var(--bad); color: var(--oly-th-n37, #f3f3f5); } .sat.off i { border-color: var(--dim3); background: var(--dim); color: var(--mut); }
 /* the entrance card (Atlas) and the apps grid: calm marble tiles, grouped Trading / Life / Money */
 .hub-gate { border: 1px solid var(--dim2); border-radius: 18px; margin: 4px 0 6px; min-height: 0; padding: 18px 18px 16px; background: linear-gradient(180deg, var(--oly-th-n5, #1f2124), var(--bg2)); box-shadow: 0 6px 18px rgba(0,0,0,.35); }
-.hub-gate::before { opacity: .5; background-image: radial-gradient(circle, rgba(var(--oly-th-warn-rgb, 241, 193, 75),.7) 1px, transparent 1.5px); background-size: 59px 61px; background-position: 14px 20px; -webkit-mask-image: linear-gradient(180deg, #000, transparent 70%); mask-image: linear-gradient(180deg, #000, transparent 70%); }
-.hub-gate::after { border-color: rgba(var(--oly-th-warn-rgb, 241, 193, 75),.28); box-shadow: none; }
+.hub-gate::before { opacity: .5; background-image: radial-gradient(circle, rgba(var(--oly-th-warn-rgb, 241, 152, 75),.7) 1px, transparent 1.5px); background-size: 59px 61px; background-position: 14px 20px; -webkit-mask-image: linear-gradient(180deg, #000, transparent 70%); mask-image: linear-gradient(180deg, #000, transparent 70%); }
+.hub-gate::after { border-color: rgba(var(--oly-th-warn-rgb, 241, 152, 75),.28); box-shadow: none; }
 .hub-gate-kicker { font: 600 14px/1.2 var(--fb); letter-spacing: 0; color: var(--c3); }
 .hub-gate h2 { font: 600 clamp(26px, 7.4vw, 32px)/1.1 var(--fh); letter-spacing: 0; color: var(--txt); max-width: 100%; }
 .hub-gate-copy { font: 500 15px/1.45 var(--fb); color: var(--oly-th-n30, #c8ccd2); max-width: 100%; }
@@ -866,7 +866,7 @@ html .sysbar #syst { white-space: normal; overflow: visible; text-overflow: clip
   background: linear-gradient(180deg, rgba(var(--pr), .30) 0, rgba(var(--pr), 0) 56px, rgba(var(--pr), 0) calc(var(--court-h) - 60px), rgba(var(--pr), .90) var(--court-h), rgba(var(--pr), .92) 100%); }
 .court { position: relative; height: var(--court-h); margin: 0 calc(-1 * var(--gxr)) 8px calc(-1 * var(--gx)); display: grid; grid-template-rows: minmax(0, 1fr) 44px; }
 .court-art { position: relative; min-height: 0; overflow: hidden; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: end; padding-top: 10px;
-  background: linear-gradient(180deg, var(--oly-th-n8, #2c2f33) 0%, var(--oly-th-n11, #42464b) 48%, var(--oly-th-a7, #afb2b8) 84%, var(--oly-th-warn, #f1c14b) 100%); transition: opacity .45s ease-out; }
+  background: linear-gradient(180deg, var(--oly-th-n8, #2c2f33) 0%, var(--oly-th-n11, #42464b) 48%, var(--oly-th-a7, #afb2b8) 84%, var(--oly-th-warn, #f1984b) 100%); transition: opacity .45s ease-out; }
 html[data-bg3d="on"][data-court="3d"] .court-art { opacity: 0; }                  /* the 3D courtyard is up: the painting steps aside, the rail stays */
 .court-art .c-defs { position: absolute; }
 .court-art .c-sun { position: absolute; right: 16%; bottom: -22px; width: 64px; height: 64px; border-radius: 50%; background: var(--oly-th-a13, #e3e5ea); opacity: .6; }
@@ -1047,26 +1047,26 @@ html:root[data-scheme="light"] { color-scheme: light;
   --oly-th-r8: #b5242b !important; --oly-th-r8-rgb: 181,36,43 !important; --oly-th-r9: #b5242b !important; --oly-th-r9-rgb: 181,36,43 !important; --oly-th-r10: #b5242b !important;
   --oly-th-r11: #a7242c !important;
   --oly-th-r12: #8e222a !important;
-  --oly-th-r13: #752029 !important; --oly-th-r14: #671f28 !important; --oly-th-r15: #671f28 !important; --oly-th-warn: #8a6100 !important; --oly-th-warn-rgb: 138,97,0 !important;
+  --oly-th-r13: #752029 !important; --oly-th-r14: #671f28 !important; --oly-th-r15: #671f28 !important; --oly-th-warn: #8a4000 !important; --oly-th-warn-rgb: 138,64,0 !important;
   --oly-th-info: #3d78a4 !important; --oly-th-info-rgb: 61, 120, 164 !important; --oly-th-infot: #2b5f86 !important; --oly-th-infot-rgb: 43, 95, 134 !important;
   --oly-th-ring: #0b5e97 !important;
   --oly-th-shadow: 0 6px 18px rgba(12, 20, 30, .10) !important;
   --oly-th-e1: 0 1px 0 rgba(255, 255, 255, .5) inset, 0 1px 2px rgba(12, 20, 30, .08), 0 2px 6px rgba(12, 20, 30, .06) !important;
   --oly-th-e2: 0 1px 0 rgba(255, 255, 255, .5) inset, 0 1px 2px rgba(12, 20, 30, .08), 0 6px 16px rgba(12, 20, 30, .08), 0 14px 32px rgba(12, 20, 30, .06) !important;
   --oly-th-e3: 0 1px 0 rgba(255, 255, 255, .5) inset, 0 2px 4px rgba(12, 20, 30, .10), 0 12px 28px rgba(12, 20, 30, .12), 0 28px 60px rgba(12, 20, 30, .10) !important;
-  --oly-th-gold: #8a6100 !important;
+  --oly-th-gold: #00538a !important;
   --bg: #f3f6f9 !important; --bg2: #ffffff !important; --pr: 255,255,255 !important; --txt: #0c141e !important; --mut: #535d6b !important;
   --dim: #ffffff !important; --dim2: #d0d8e1 !important; --dim3: #b9c3cf !important;
-  --c: #0b5e97 !important; --c2: #4f7fa6 !important; --c3: #8a6100 !important; --cr: 11,94,151 !important; --cr2: 79,127,166 !important; --cr3: 11,64,102 !important;
+  --c: #0b5e97 !important; --c2: #4f7fa6 !important; --c3: #00538a !important; --cr: 11,94,151 !important; --cr2: 79,127,166 !important; --cr3: 11,64,102 !important;
   --tint: #0c395b !important; --neb1: 114,162,195 !important; --neb2: 138,97,0 !important; --neb3: 61,120,164 !important; --grid: .03 !important; --scan: 0 !important;
-  --ok: #15803d !important; --bad: #b5242b !important; --warn: #8a6100 !important;
+  --ok: #15803d !important; --bad: #b5242b !important; --warn: #8a4000 !important;
   --jl-sh1: 0 1px 2px rgba(15,23,42,.06), 0 4px 14px rgba(15,23,42,.06);
   --jl-sh2: 0 1px 2px rgba(15,23,42,.07), 0 10px 28px rgba(15,23,42,.10);
   --jl-field: #f3f6f9; --jl-edge: #8b97a7;
   --thm-ink: #0c2f4f; --thm-line: #c3ccd7; --thm-bg: rgba(255,255,255,.92); --thm-focus: #0b5e97; }
 /* the switch itself (both modes): the end of the modes row; once gate-nav.js puts its Home / Go to row on top of the bar, the top right corner of
    that row (Go to moves 50 px left for it: nothing overlaps). Its colours match Go to: */
-:root { --thm-ink: var(--oly-th-n37, #f3f3f5); --thm-line: var(--oly-th-n8, #2c2f33); --thm-bg: rgba(var(--oly-th-n4-rgb, 23, 25, 28), .82); --thm-focus: var(--c3, #f1c14b); }
+:root { --thm-ink: var(--oly-th-n37, #f3f3f5); --thm-line: var(--oly-th-n8, #2c2f33); --thm-bg: rgba(var(--oly-th-n4-rgb, 23, 25, 28), .82); --thm-focus: var(--c3, #4baff1); }
 .bar .thm-slot { flex: none; }
 .bar:has(> .gn-row) .thm-slot { position: absolute; z-index: 41; top: env(safe-area-inset-top, 0px); right: max(8px, env(safe-area-inset-right, 0px)); }
 .bar:has(.thm-btn) > .gn-row { margin-right: 50px; }
@@ -1074,7 +1074,7 @@ html:root[data-scheme="light"] { color-scheme: light;
 /* the page and the sky: daylight, the dark sky poster / 3D sky / stars stay away (backdrop.js does not draw in light mode) */
 html:root[data-scheme="light"] body { background: linear-gradient(180deg, #f8fafc 0%, #eef2f6 100%) fixed, #f3f6f9; }
 html:root[data-scheme="light"] .bgfx { background: radial-gradient(ellipse at 18% 10%, rgba(11,94,151,.08) 0%, transparent 52%), radial-gradient(ellipse at 86% 26%, rgba(13,116,144,.06) 0%, transparent 48%),
-  radial-gradient(ellipse at 50% 108%, rgba(138,97,0,.05) 0%, transparent 56%), linear-gradient(180deg, #f8fafc 0%, #edf1f6 100%) !important; }
+  radial-gradient(ellipse at 50% 108%, rgba(0,83,138,.05) 0%, transparent 56%), linear-gradient(180deg, #f8fafc 0%, #edf1f6 100%) !important; }
 html:root[data-scheme="light"] .bgfx > :is(.jposter, canvas), html:root[data-scheme="light"] .bgfx::before, html:root[data-scheme="light"] .bgfx::after { display: none !important; }
 html:root[data-scheme="light"][data-switcher="module"]:not([data-mode="jarvis"]) body { background: var(--app-bg, #f3f6f9); }
 
@@ -1122,8 +1122,8 @@ html:root[data-scheme="light"] .dockfade::after { background: rgba(248,250,252,.
 html:root[data-scheme="light"] .seg3 button[aria-pressed="true"] { color: #fff; background: linear-gradient(180deg, #1a6aa3, #0b5e97); text-shadow: none; }
 
 /* AGORA's painted courtyard (the AGORA look): a daylight sky over the doorways */
-html:root[data-scheme="light"] .court-art { background: linear-gradient(180deg, #e3edf6 0%, #cfdfee 52%, #e8dcbc 100%); }
-html:root[data-scheme="light"] .court-art .c-sun { background: #f2d98c; opacity: .8; }
+html:root[data-scheme="light"] .court-art { background: linear-gradient(180deg, #e3edf6 0%, #cfdfee 52%, #bcd6e8 100%); }
+html:root[data-scheme="light"] .court-art .c-sun { background: #8cc9f2; opacity: .8; }
 html:root[data-scheme="light"] .court-art .d-f { fill: #3f5a74; } html:root[data-scheme="light"] .court-art .d-g { fill: #0b5e97; }
 html:root[data-scheme="light"] .court-rail { background: #fff; border-top-color: rgba(11,94,151,.25); }
 html:root[data-scheme="light"] .hero { background: linear-gradient(180deg, rgba(255,255,255,.30) 0, rgba(255,255,255,0) 56px, rgba(255,255,255,0) calc(var(--court-h) - 60px), rgba(248,250,252,.92) var(--court-h), rgba(248,250,252,.94) 100%); }
@@ -1134,7 +1134,7 @@ html:root[data-scheme="light"] .ptr { background: rgba(248,250,252,.96); }
 /* focus you can see on white */
 html:root[data-scheme="light"] :is(button, a, input, select, [tabindex]):focus-visible { outline-color: #0b5e97; }
 /* the AI-voice download pill ("Getting Jarvis's voice ready ... %": jarvis/neural-voice.js paints it inline, dark): a white pill, gold hairline, ink type */
-html:root[data-scheme="light"] #nvStatus { background: rgba(255, 255, 255, .96) !important; color: #0c141e !important; border-color: rgba(138, 97, 0, .55) !important;
+html:root[data-scheme="light"] #nvStatus { background: rgba(255, 255, 255, .96) !important; color: #0c141e !important; border-color: rgba(0, 83, 138, .55) !important;
   box-shadow: 0 1px 2px rgba(15, 23, 42, .08), 0 6px 18px -6px rgba(15, 23, 42, .22) !important; }
 /* the plan card's close (assist-ui.js dims it to .56 of ink) and the timeline's past rows (.78 of the muted ink): a darker ink on white (AA 5.3:1+) */
 html:root[data-scheme="light"] .jx-plan .h button { opacity: 1; }
@@ -1148,10 +1148,10 @@ html:root[data-scheme="light"] .vm { color-scheme: dark; --txt: #e7eaed; --mut: 
 /* the one-time welcome card (welcome.js, its own dark literals): a white card on a soft ink scrim, ink type, the gold a dark gold, the main step blue */
 html:root[data-scheme="light"] .olw .bd { background: rgba(12, 20, 30, .30); }
 html:root[data-scheme="light"] .olw .box { background: #ffffff; border-color: #d3dbe4; color: #0c141e; box-shadow: 0 -12px 36px rgba(15, 40, 70, .16); }
-html:root[data-scheme="light"] .olw .step { color: #8a6100; } html:root[data-scheme="light"] .olw h2 { color: #0c141e; border-bottom-color: #8a6100; }
+html:root[data-scheme="light"] .olw .step { color: #00538a; } html:root[data-scheme="light"] .olw h2 { color: #0c141e; border-bottom-color: #00538a; }
 html:root[data-scheme="light"] .olw p.tx { color: #334155; } html:root[data-scheme="light"] .olw .note { color: #4a5769; }
 html:root[data-scheme="light"] .olw .skip { border-color: #c3ccd7; color: #334155; }
-html:root[data-scheme="light"] .olw .pk { border-color: #c3ccd7; background: #ffffff; color: #0c141e; } html:root[data-scheme="light"] .olw .pk i { color: #8a6100; }
-html:root[data-scheme="light"] .olw .pk[aria-pressed="true"] { border-color: #8a6100; background: #fbf6ea; } html:root[data-scheme="light"] .olw .pk[aria-pressed="true"]::after { color: #8a6100; }
+html:root[data-scheme="light"] .olw .pk { border-color: #c3ccd7; background: #ffffff; color: #0c141e; } html:root[data-scheme="light"] .olw .pk i { color: #00538a; }
+html:root[data-scheme="light"] .olw .pk[aria-pressed="true"] { border-color: #00538a; background: #fbf6ea; } html:root[data-scheme="light"] .olw .pk[aria-pressed="true"]::after { color: #00538a; }
 html:root[data-scheme="light"] .olw .btn { border-color: #c3ccd7; background: #ffffff; color: #0c141e; } html:root[data-scheme="light"] .olw .btn.go { background: #0b5e97; border-color: #0b5e97; color: #ffffff; }
-html:root[data-scheme="light"] .olw .dots i { background: #c3ccd7; } html:root[data-scheme="light"] .olw .dots i.on { background: #8a6100; } html:root[data-scheme="light"] .olw :focus-visible { outline-color: #0b5e97; }
+html:root[data-scheme="light"] .olw .dots i { background: #c3ccd7; } html:root[data-scheme="light"] .olw .dots i.on { background: #00538a; } html:root[data-scheme="light"] .olw :focus-visible { outline-color: #0b5e97; }

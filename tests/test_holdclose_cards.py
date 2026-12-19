@@ -65,7 +65,7 @@ def part_a():
     check("a. NQ home: #hcCard / #payRing / #missCard hidden mounts + hcmodel.js then hccards.js after load + hccards.css",
           all(f'id="{i}"' in home for i in ("hcCard", "payRing", "missCard")) and home.index("hcmodel.js?v=") < home.index("hccards.js?v=") and "hccards.css?v=" in home)
     css = AK.read(os.path.join(NQ, "hccards.css"))
-    check("a. hccards.css: NQ Summit (#0f1012, gold #f1c14b, mint #77db89; no violet)", all(c in css for c in ("#0f1012", "#f1c14b", "#77db89", "#050307")) and not any(v in css.lower() for v in ("#9d59ee", "#3e255e", "#4d2e76", "#16131e")))
+    check("a. hccards.css: NQ Summit (#0f1012, gold #4baff1, mint #77db89; no violet)", all(c in css for c in ("#0f1012", "#4baff1", "#77db89", "#050307")) and not any(v in css.lower() for v in ("#9d59ee", "#3e255e", "#4d2e76", "#16131e")))
     mj = AK.read(os.path.join(WEB, "main.js"))
     check("a. main.js Remote: Flatten + Stop now gated (RC_GATED), the JSON hidden until 'Close anyway', table + hcmodel loaded",
           "const RC_GATED = ['flatten', 'stopnow']" in mj and "Close anyway first" in mj and "nq/holdclose_table.json" in mj and "RCTL.sure = false" in mj)

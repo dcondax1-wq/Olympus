@@ -7,13 +7,13 @@
 import * as THREE from '../jarvis/three.module.min.js';
 import { createStage, shaftGeo, latheGeo, boxGeo, mergeParts, flameMesh, mat4 } from '../olympus/hero-stage.js';
 
-const WARM = new THREE.Color('#e7eaee'), SHADE = new THREE.Color('#54575b'), GOLD = 0xf1c14b;   // owner 2026-11-20: the NQ terminal look (Olympus Night: a bright gold flame on violet-lit marble)
+const WARM = new THREE.Color('#e7eaee'), SHADE = new THREE.Color('#54575b'), GOLD = 0x4baff1;   // owner 2026-11-20: the NQ terminal look (Olympus Night: a bright gold flame on violet-lit marble)
 const R0 = 0.42, SH = 3.7, GAP = 2.75;
 let R = null;
 // night-nq-main 2026-11-27: OLYMPUS NIGHT sky (black, a violet horizon glow, stars; no dusk brown), lit by the palette's own gradient
 // (no HDR download: -293 KB on a desktop too)
 const NIGHT = { top: '#000000', mid: '#0f1012', horizon: '#2f3236', glow: '#7a7d81', hills: '#060709', hills2: '#0f1012', fog: '#0f1012',
-  key: '#dee1e5', rim: '#f1c14b', hemiTop: '#bfc2c6', hemiBot: '#050608', exposure: 1.0, stars: true };
+  key: '#dee1e5', rim: '#4baff1', hemiTop: '#bfc2c6', hemiBot: '#050608', exposure: 1.0, stars: true };
 
 function apply(u, c) { u.lit = !!(c && c.lit); }
 
@@ -56,7 +56,7 @@ function mount(box, cols) {
     return { userData: u, position: { x: xs[i] } };
   });
   H.blobs(xs.map((x) => [x, 0, 0.85, 1, top + 0.012]), { opacity: 0.5 });
-  const embers = H.motes({ n: 40, center: [0, top + SH + 1.6, 0.2], box: [GAP * 2 + 2, 2.6, 2], color: '#f1c14b', size: 4, alpha: 0.55 });
+  const embers = H.motes({ n: 40, center: [0, top + SH + 1.6, 0.2], box: [GAP * 2 + 2, 2.6, 2], color: '#4baff1', size: 4, alpha: 0.55 });
   const tint = () => { groups.forEach((g, i) => { const c = SHADE.clone().lerp(WARM, g.userData.k); parts.shaft.setColorAt(i, c); parts.base.setColorAt(i, c); parts.cap.setColorAt(i, c); }); for (const k of ['shaft', 'base', 'cap']) if (parts[k].instanceColor) parts[k].instanceColor.needsUpdate = true; };
   tint();
   R = { H, groups, parts, dead: false };

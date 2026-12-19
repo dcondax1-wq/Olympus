@@ -55,7 +55,7 @@ def static() -> None:
                                 "textSprite: textSprite", "ringGauge: ringGauge", "burst: burst", "ribbon: ribbon", "stats: function")))
     check("a. DPR capped at 2; context loss handled; views watched (IntersectionObserver) and the hidden tab stops the loop",
           "Math.min(dp, 2)" in js and "webglcontextlost" in js and "webglcontextrestored" in js and "IntersectionObserver" in js and "visibilitychange" in js)
-    check("a. palette only: violet / gold / mint / red, no cyan", "#9d59ee" in js and "#f1c14b" in js and "#77db89" in js
+    check("a. palette only: violet / gold / mint / red, no cyan", "#9d59ee" in js and "#4baff1" in js and "#77db89" in js
           and not re.search(r"cyan|#0ff\b|#00ffff|#22d3ee", js + css, re.I))
     check("a. the lab says DEMO", lab.count("DEMO") >= 4)
 
@@ -171,7 +171,7 @@ def browser() -> None:
         p.wait_for_function("document.getElementById('vHolo').__nqgl.frames > 1", timeout=15000)
         vis = p.evaluate("""(async () => { const el = document.createElement('div'); el.style.cssText = 'position:fixed;left:0;top:0;width:200px;height:150px'; document.body.appendChild(el);
           let mesh, child; const h = NQX.gl.view(el, c => { mesh = new c.THREE.Mesh(new c.THREE.BoxGeometry(1, 1, 1), new c.THREE.MeshBasicMaterial({ color: 0x9d59ee }));
-            child = new c.THREE.LineSegments(new c.THREE.EdgesGeometry(mesh.geometry), new c.THREE.LineBasicMaterial({ color: 0xf1c14b })); mesh.add(child);
+            child = new c.THREE.LineSegments(new c.THREE.EdgesGeometry(mesh.geometry), new c.THREE.LineBasicMaterial({ color: 0x4baff1 })); mesh.add(child);
             const sp = c.h.glowSprite('gold', 0.5); mesh.add(sp); c.scene.add(mesh); return {}; });
           for (let i = 0; i < 80 && !(el.__nqgl && el.__nqgl.frames > 0); i++) await new Promise(r => setTimeout(r, 100));
           const out = [el.__nqgl.frames, mesh.visible, child.visible]; h.remove(); el.remove(); return out; })()""")

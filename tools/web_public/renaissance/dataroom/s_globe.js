@@ -28,7 +28,7 @@ const DEG = Math.PI / 180, DAY = 86400;
 const SESS = [
   { k: 'asia', name: 'Asia', col: 0xff5f86, a: 1080, len: 540, cities: [0, 1, 2], shell: 1.03 },
   { k: 'london', name: 'London', col: 0x63ff9c, a: 180, len: 390, cities: [3, 4], shell: 1.0 },
-  { k: 'ny', name: 'New York', col: 0xfff1dc, a: 570, len: 450, cities: [5, 6], shell: 0.97 },
+  { k: 'ny', name: 'New York', col: 0xdcf1ff, a: 570, len: 450, cities: [5, 6], shell: 0.97 },
 ];
 const CITY = [
   { n: 'Tokyo', lat: 35.68, lon: 139.69 }, { n: 'Hong Kong', lat: 22.32, lon: 114.17 }, { n: 'Sydney', lat: -33.87, lon: 151.21 },
@@ -36,7 +36,7 @@ const CITY = [
   { n: 'New York', lat: 40.71, lon: -74.01 }, { n: 'Chicago', lat: 41.88, lon: -87.63 },
   { n: 'Washington', lat: 38.9, lon: -77.04 },
 ];
-const CREAM = 0xf3ead6, PINK = 0xff3d9e, WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const CREAM = 0xd6e7f3, PINK = 0xff3d9e, WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 /* ---------------------------------------------------------------- New York clock without Date (pure arithmetic, DST rule of the US) */
 function civ(y, m, d) { y -= m <= 2 ? 1 : 0; const era = Math.floor(y / 400), yoe = y - era * 400, doy = Math.floor((153 * (m + (m > 2 ? -3 : 9)) + 2) / 5) + d - 1; return era * 146097 + yoe * 365 + Math.floor(yoe / 4) - Math.floor(yoe / 100) + doy - 719468; }

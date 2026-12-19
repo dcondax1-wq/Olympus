@@ -2,7 +2,7 @@
    from the design lane's tokens (--x-*, x-design.css) with the owner's palette as the fallback. */
 .nqx-cockpit {
   --xc-card: var(--x-card-a, #16131e); --xc-line: var(--x-line, #3e255e); --xc-line2: var(--x-line-2, #4d2e76);
-  --xc-glow: var(--x-violet, #9d59ee); --xc-gold: var(--x-gold, #f1c14b); --xc-good: var(--x-up, #77db89); --xc-bad: var(--x-dn, #ff6b81);
+  --xc-glow: var(--x-violet, #9d59ee); --xc-gold: var(--x-gold, #4baff1); --xc-good: var(--x-up, #77db89); --xc-bad: var(--x-dn, #ff6b81);
   --xc-text: var(--x-text, #f2eefb); --xc-dim: var(--x-soft, #b7abcc); --xc-mute: var(--x-muted, #8a7fa0);
   --xc-num: var(--x-data, var(--x-display, var(--oly-num, "SF Pro Rounded", -apple-system, system-ui, sans-serif)));
   --xc-ease: var(--x-ease, cubic-bezier(.2, .8, .2, 1));
@@ -76,11 +76,11 @@
 .xc-rail { position: absolute; left: 9%; width: 3px; margin-left: -1px; border-radius: 3px; transition: top .5s var(--xc-ease), height .5s var(--xc-ease); }
 .xc-rail.pos { background: var(--xc-good); box-shadow: 0 0 12px var(--xc-good); } .xc-rail.neg { background: var(--xc-bad); box-shadow: 0 0 12px var(--xc-bad); }
 .xc-bead { position: absolute; left: 9%; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; z-index: 2;
-  background: radial-gradient(circle at 35% 30%, #fff6d6, var(--xc-gold) 45%, #a5781a); box-shadow: 0 0 0 4px rgba(241, 193, 75, .18), 0 0 22px var(--xc-gold);
+  background: radial-gradient(circle at 35% 30%, #d6efff, var(--xc-gold) 45%, #1a6da5); box-shadow: 0 0 0 4px rgba(75, 175, 241, .18), 0 0 22px var(--xc-gold);
   transition: top .5s var(--xc-ease); animation: xc-beat 1.8s var(--xc-ease) infinite; }
 .xc-bead.stale { background: radial-gradient(circle at 35% 30%, #ddd, var(--xc-mute)); box-shadow: none; animation: none; }
 .xc-btag { position: absolute; left: calc(6px + 3%); margin-top: -36px; height: 22px; padding: 0 7px; display: inline-flex; align-items: center; z-index: 3;
-  border-radius: 999px; font-size: 11px; font-weight: 800; color: #1a1204; background: var(--xc-gold); box-shadow: 0 0 14px rgba(241, 193, 75, .55); transition: top .5s var(--xc-ease); white-space: nowrap; }
+  border-radius: 999px; font-size: 11px; font-weight: 800; color: #1a1204; background: var(--xc-gold); box-shadow: 0 0 14px rgba(75, 175, 241, .55); transition: top .5s var(--xc-ease); white-space: nowrap; }
 .xc-btag.stale { background: var(--xc-mute); box-shadow: none; }
 .xc-labels { position: absolute; inset: 0 8px 0 auto; width: 46%; }
 .xc-lab { position: absolute; top: 0; right: 0; left: 0; height: 30px; display: grid; grid-template-columns: auto 1fr; grid-template-rows: 15px 15px; column-gap: 8px;
@@ -112,7 +112,7 @@
 .xc-ring-track { fill: none; stroke: rgba(157, 89, 238, .4); stroke-width: 8; }
 .xc-ring-arc { fill: none; stroke: url(#xcRingG); stroke-width: 8; stroke-linecap: round; transition: stroke-dashoffset .8s var(--xc-ease); }
 .xc-ring-mid { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-.xc-ring-mid b { font-size: 30px; line-height: 1; font-weight: 800; color: var(--xc-gold); text-shadow: 0 0 18px rgba(241, 193, 75, .45); }
+.xc-ring-mid b { font-size: 30px; line-height: 1; font-weight: 800; color: var(--xc-gold); text-shadow: 0 0 18px rgba(75, 175, 241, .45); }
 .xc-ring-mid small { margin-top: 4px; max-width: 84px; text-align: center; font-size: 9px; line-height: 1.2; letter-spacing: .12em; text-transform: uppercase; color: var(--xc-mute); }
 .xc-wait-t { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
 .xc-wait-h { font-size: 21px; line-height: 1.15; font-weight: 800; }
@@ -132,17 +132,17 @@
 .xc-skel .xc-sk { height: 16px; margin: 10px 0; border-radius: 8px; background: linear-gradient(90deg, #1f1a2b, #2b2340, #1f1a2b); background-size: 200% 100%; animation: xc-shim 1.4s infinite linear; }
 .xc-skel .xc-sk:nth-child(2) { height: 58px; width: 55%; } .xc-skel .xc-sk:nth-child(3) { height: 200px; }
 @keyframes xc-shim { to { background-position: -200% 0; } }
-@keyframes xc-beat { 50% { box-shadow: 0 0 0 8px rgba(241, 193, 75, .08), 0 0 30px var(--xc-gold); } }
+@keyframes xc-beat { 50% { box-shadow: 0 0 0 8px rgba(75, 175, 241, .08), 0 0 30px var(--xc-gold); } }
 /* ===== v7 "OLYMPUS 3000": the holographic targeting HUD ===== */
 .nqx-cockpit { --xc-mono: var(--x-data, var(--x-mono, "JetBrains Mono", "Space Mono", ui-monospace, monospace)); }
 .xc-holo { overflow: visible; }
 .xc-holo::after { content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; pointer-events: none; z-index: 2;   /* the light tracing the card edge */
-  background: conic-gradient(from var(--xc-a, 0deg), transparent 0 70%, rgba(157, 89, 238, .9) 80%, rgba(241, 193, 75, .95) 86%, transparent 92%);
+  background: conic-gradient(from var(--xc-a, 0deg), transparent 0 70%, rgba(157, 89, 238, .9) 80%, rgba(75, 175, 241, .95) 86%, transparent 92%);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
   animation: xc-edge 6s linear infinite; opacity: .85; }
 @property --xc-a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
 @keyframes xc-edge { to { --xc-a: 360deg; } }
-.xc-brk { position: absolute; width: 16px; height: 16px; pointer-events: none; z-index: 3; border: 0 solid var(--xc-gold); opacity: .9; filter: drop-shadow(0 0 4px rgba(241, 193, 75, .7)); }
+.xc-brk { position: absolute; width: 16px; height: 16px; pointer-events: none; z-index: 3; border: 0 solid var(--xc-gold); opacity: .9; filter: drop-shadow(0 0 4px rgba(75, 175, 241, .7)); }
 .xc-brk.tl { top: 6px; left: 6px; border-top-width: 2px; border-left-width: 2px; border-top-left-radius: 6px; }
 .xc-brk.tr { top: 6px; right: 6px; border-top-width: 2px; border-right-width: 2px; border-top-right-radius: 6px; }
 .xc-brk.bl { bottom: 6px; left: 6px; border-bottom-width: 2px; border-left-width: 2px; border-bottom-left-radius: 6px; }
@@ -158,16 +158,16 @@
 .xc-flat.is-open .xc-standby { color: var(--xc-good); text-shadow: 0 0 8px rgba(119, 219, 137, .7); }
 /* the energy meter: stop | entry | target, the charge from the entry to the price */
 .xc-meter { margin-top: 10px; }
-.xc-m-bar { position: relative; height: 14px; border-radius: 999px; overflow: visible; background: linear-gradient(90deg, rgba(255, 107, 129, .14), rgba(157, 89, 238, .14) 20%, rgba(241, 193, 75, .16));
+.xc-m-bar { position: relative; height: 14px; border-radius: 999px; overflow: visible; background: linear-gradient(90deg, rgba(255, 107, 129, .14), rgba(157, 89, 238, .14) 20%, rgba(75, 175, 241, .16));
   box-shadow: inset 0 0 0 1px rgba(157, 89, 238, .35), inset 0 0 12px rgba(0, 0, 0, .6); }
 .xc-m-risk { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px 0 0 999px; background: repeating-linear-gradient(135deg, rgba(255, 107, 129, .22) 0 4px, transparent 4px 8px); }
 .xc-m-chg { position: absolute; top: 2px; bottom: 2px; border-radius: 999px; transition: left .5s var(--xc-ease), width .5s var(--xc-ease); }
 .xc-m-chg.pos { background: linear-gradient(90deg, rgba(119, 219, 137, .55), var(--xc-good)); box-shadow: 0 0 14px rgba(119, 219, 137, .8); }
 .xc-m-chg.neg { background: linear-gradient(90deg, var(--xc-bad), rgba(255, 107, 129, .55)); box-shadow: 0 0 14px rgba(255, 107, 129, .8); }
 .xc-m-ent { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--xc-text); opacity: .8; }
-.xc-m-tick { position: absolute; top: 3px; bottom: 3px; width: 1px; background: rgba(241, 193, 75, .35); }
+.xc-m-tick { position: absolute; top: 3px; bottom: 3px; width: 1px; background: rgba(75, 175, 241, .35); }
 .xc-m-mk { position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; transition: left .5s var(--xc-ease);
-  background: radial-gradient(circle at 35% 30%, #fff6d6, var(--xc-gold) 50%, #a5781a); box-shadow: 0 0 0 3px rgba(241, 193, 75, .25), 0 0 16px var(--xc-gold); }
+  background: radial-gradient(circle at 35% 30%, #d6efff, var(--xc-gold) 50%, #1a6da5); box-shadow: 0 0 0 3px rgba(75, 175, 241, .25), 0 0 16px var(--xc-gold); }
 .xc-m-ends { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; margin-top: 8px; align-items: end; }
 .xc-m-ends > span { display: flex; flex-direction: column; min-width: 0; }
 .xc-m-ends small { font-family: var(--xc-mono); font-size: 10px; letter-spacing: .1em; color: var(--xc-mute); white-space: nowrap; }
@@ -179,7 +179,7 @@
 .xc-ring-out { fill: none; stroke: rgba(157, 89, 238, .35); stroke-width: 1; stroke-dasharray: 2 5; }
 .xc-ring-tick { stroke: var(--xc-gold); stroke-width: 2; opacity: .8; }
 .xc-ring-sweep { transform-origin: 66px 66px; animation: xc-spin 4s linear infinite; }
-.xc-ring-sweep line { stroke: rgba(241, 193, 75, .55); stroke-width: 1.5; }
+.xc-ring-sweep line { stroke: rgba(75, 175, 241, .55); stroke-width: 1.5; }
 @keyframes xc-spin { to { transform: rotate(360deg); } }
 .xc-last-hd.xc-micro .xc-why { font-family: var(--x-font, system-ui); text-transform: none; letter-spacing: 0; }
 @media (prefers-reduced-motion: reduce) {
@@ -196,8 +196,8 @@ html.sun .xc-card { background: #000; box-shadow: none; }
 /* ===== v8 "OLYMPUS BEYOND": the trade in a time x price space ===== */
 .xc-css3d { inset: 14px 53% 14px 6px; }
 .xc-trail { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 1; }
-.xc-trail polyline { fill: none; stroke: var(--xc-gold); stroke-width: 1.6; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; filter: drop-shadow(0 0 3px rgba(241, 193, 75, .9)); }
-.xc-trail polyline.g { stroke: rgba(241, 193, 75, .25); stroke-width: 7; filter: none; }
+.xc-trail polyline { fill: none; stroke: var(--xc-gold); stroke-width: 1.6; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; filter: drop-shadow(0 0 3px rgba(75, 175, 241, .9)); }
+.xc-trail polyline.g { stroke: rgba(75, 175, 241, .25); stroke-width: 7; filter: none; }
 .xc-live.is-neg .xc-trail polyline { stroke: var(--xc-bad); filter: drop-shadow(0 0 3px rgba(255, 107, 129, .9)); } .xc-live.is-neg .xc-trail polyline.g { stroke: rgba(255, 107, 129, .25); }
 .xc-plane { left: 0; }
 .xc-bead { transition: top .5s var(--xc-ease), left .5s var(--xc-ease); }
@@ -206,9 +206,9 @@ html.sun .xc-card { background: #000; box-shadow: none; }
 .xc-replay { position: relative; margin-top: 8px; height: 64px; }
 .xc-replay svg { width: 100%; height: 56px; overflow: visible; }
 .xc-replay .ent { stroke: rgba(242, 238, 251, .3); stroke-width: 1; stroke-dasharray: 3 4; vector-effect: non-scaling-stroke; }
-.xc-replay .ln { fill: none; stroke: var(--xc-gold); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linejoin: round; filter: drop-shadow(0 0 4px rgba(241, 193, 75, .8));
+.xc-replay .ln { fill: none; stroke: var(--xc-gold); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linejoin: round; filter: drop-shadow(0 0 4px rgba(75, 175, 241, .8));
   stroke-dasharray: 1; stroke-dashoffset: 0; animation: xc-draw 1.6s var(--xc-ease) 1 both; }
-.xc-replay .g { fill: none; stroke: rgba(241, 193, 75, .22); stroke-width: 8; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.xc-replay .g { fill: none; stroke: rgba(75, 175, 241, .22); stroke-width: 8; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
 .xc-replay.pos .ln { stroke: var(--xc-good); filter: drop-shadow(0 0 4px rgba(119, 219, 137, .8)); } .xc-replay.pos .g { stroke: rgba(119, 219, 137, .2); }
 .xc-replay.neg .ln { stroke: var(--xc-bad); filter: drop-shadow(0 0 4px rgba(255, 107, 129, .8)); } .xc-replay.neg .g { stroke: rgba(255, 107, 129, .2); }
 .xc-replay .in { fill: var(--xc-text); } .xc-replay .out { fill: var(--xc-gold); filter: drop-shadow(0 0 5px var(--xc-gold)); }

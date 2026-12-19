@@ -7,12 +7,12 @@ import { glowTexture, glowSprite, labelSprite, setLabel, hex } from './glow.js';
 import { Y_MAX } from './layers.js';
 
 const CLOCK_Y = -Y_MAX - 2, CLOCK_R = [7.4, 8.3];
-const STAR = { done: 0xebd092, now: 0xebc262, todo: 0x66593a, skip: 0x6a453a };
+const STAR = { done: 0x92c7eb, now: 0x62b4eb, todo: 0x3a5466, skip: 0x6a453a };
 
 /** The weather's colours: calm teal at a low VIX, violet in between, magenta / red when fear is high. */
 export function weatherOf(w) {
   const vix = w && w.vix && w.vix.vix, reg = (w && w.regime) || {};
-  const pal = vix == null ? [0xf1c14b, 0xf1c14b] : vix < 15 ? [0x9aaa62, 0xf1c14b] : vix < 21 ? [0xf1c14b, 0xf1c14b]
+  const pal = vix == null ? [0x4baff1, 0x4baff1] : vix < 15 ? [0x9aaa62, 0x4baff1] : vix < 21 ? [0x4baff1, 0x4baff1]
     : vix < 28 ? [0xe0a060, 0xc0603f] : [0xc0603f, 0x8a3a2a];
   const vol = reg.vol || (w && w.atr != null ? 'normal' : 'quiet');
   return { a: pal[0], b: pal[1], intensity: vol === 'high' ? 1.0 : vol === 'quiet' ? 0.45 : 0.72,
@@ -64,7 +64,7 @@ const CLOCK_FRAG = `uniform float uNow; varying vec2 vP; varying float vR;
     float tick = smoothstep(0.8, 0.0, abs(mod(m, 60.0) - 30.0) - 29.0);
     float rim = smoothstep(0.86, 0.95, vR) * lit;
     float a = 0.16 + 0.34 * kz + 0.75 * sweep + 0.25 * tick;
-    vec3 col = c * a + vec3(1.0, 0.84, 0.45) * rim * (0.55 + 0.45 * sweep) + vec3(1.0) * needle * 1.6;
+    vec3 col = c * a + vec3(0.45, 0.78, 1.00) * rim * (0.55 + 0.45 * sweep) + vec3(1.0) * needle * 1.6;
     float edge = smoothstep(0.0, 0.08, vR) * smoothstep(1.0, 0.97, vR);
     gl_FragColor = vec4(col * edge, 1.0);
   }`;
@@ -196,11 +196,11 @@ export class Sky {
       this.dial.add(l);
     }
     for (const [m, txt] of [[120, '02:00'], [570, '09:30'], [930, '15:30']]) {
-      const [x, z] = at(m, CLOCK_R[0] - 0.7), l = labelSprite(T, txt, '#ebd093', 0.46);
+      const [x, z] = at(m, CLOCK_R[0] - 0.7), l = labelSprite(T, txt, '#93c8eb', 0.46);
       l.position.set(x, 0.15, -z);
       this.dial.add(l);
     }
-    this.clock.add(this.dial, glowSprite(T, 0xebbf59, 7, 0.25));
+    this.clock.add(this.dial, glowSprite(T, 0x59b1eb, 7, 0.25));
     this.g.add(this.clock);
   }
 
@@ -256,11 +256,11 @@ export class Sky {
     S.states.forEach((st, i) => {
       S.stars[i].s.material.color.setHex(STAR[st] ?? STAR.todo);
       S.stars[i].core.material.opacity = st === 'todo' || st === 'skip' ? 0.15 : 0.95;
-      setLabel(S.labels[i], S.labels[i].userData.label.text, st === 'now' ? '#ebd18e' : st === 'done' ? '#d8dbdf' : '#8c7e5d');
+      setLabel(S.labels[i], S.labels[i].userData.label.text, st === 'now' ? '#8ec6eb' : st === 'done' ? '#d8dbdf' : '#8c7e5d');
       S.labels[i].visible = !this.lite || st === 'now';
       if (i < S.states.length - 1) {
         const on = (st === 'done' || st === 'now') && (S.states[i + 1] === 'done' || S.states[i + 1] === 'now');
-        tmp.setHex(on ? 0xebd092 : 0x35383c);
+        tmp.setHex(on ? 0x92c7eb : 0x35383c);
         C.setXYZ(i * 2, tmp.r, tmp.g, tmp.b);
         C.setXYZ(i * 2 + 1, tmp.r, tmp.g, tmp.b);
       }

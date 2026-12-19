@@ -12,6 +12,6 @@
 .records .listrow{gap:12px;align-items:baseline}
 .records .listrow span{min-width:0;overflow-wrap:anywhere}
 .records .listrow small{text-align:right;flex-shrink:0;max-width:55%}
-.st-ok{color:#75b69d}.st-bad{color:#e08a8a}.st-warn{color:#d9c07a}.st-unknown{color:#858b96}
+.st-ok{color:#75b69d}.st-bad{color:#e08a8a}.st-warn{color:#e5a66e}.st-unknown{color:#858b96}
 .brand{text-decoration:none}
 #graph [role=button]:focus:not(:focus-visible){outline:none}

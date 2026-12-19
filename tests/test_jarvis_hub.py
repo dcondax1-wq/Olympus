@@ -332,10 +332,10 @@ def part_a():
           and css_nc.count("-webkit-backdrop-filter") >= css_nc.count(" backdrop-filter") - css_nc.count("-webkit-backdrop-filter"), "")
     check("a. reduced motion respected, animations pause while hidden, dark before the stylesheet loads",
           "prefers-reduced-motion" in css and ".paused" in css and "visibilitychange" in page and "html,body{background:#0e0f11" in page.replace(" ", ""))   # graphite (2026-12-15)
-    check("a. the Renaissance look (owner 2026-12-15; was AGORA): ONE theme, Agora by name, whatever an old copy saved; its tokens (graphite #101214, silver #d7dbe1 / #585b60, gold #f1c14b, text #f3f3f5 / #9398a0); the neon themes, the HUD ring, the grid floor, the globe and the scanlines are gone",
+    check("a. the Renaissance look (owner 2026-12-15; was AGORA): ONE theme, Agora by name, whatever an old copy saved; its tokens (graphite #101214, silver #d7dbe1 / #585b60, gold #4baff1, text #f3f3f5 / #9398a0); the neon themes, the HUD ring, the grid floor, the globe and the scanlines are gone",
           "d.setAttribute('data-theme', 'agora')" in page and 'data-theme="agora"' in css
           # 2026-11-14 (team T2, the 32 looks): each Agora token is a look slot whose fallback is the Agora value (the default stays byte-identical)
-          and all(re.search(re.escape(k) + r": (?:var\(--oly-th-[\w-]+, )?" + re.escape(v), css) for k, v in (("--bg", "#101214"), ("--c", "#d7dbe1"), ("--c2", "#585b60"), ("--c3", "#f1c14b"), ("--txt", "#f3f3f5"), ("--mut", "#9398a0")))
+          and all(re.search(re.escape(k) + r": (?:var\(--oly-th-[\w-]+, )?" + re.escape(v), css) for k, v in (("--bg", "#101214"), ("--c", "#d7dbe1"), ("--c2", "#585b60"), ("--c3", "#4baff1"), ("--txt", "#f3f3f5"), ("--mut", "#9398a0")))
           and not any(x in css for x in ('data-theme="reactor', 'data-theme="eclipse"', 'data-theme="tokyo"', 'data-theme="aurora"', '.hudring', '.bgglobe', '.floor {', '.scan {', 'glowT', '#a855f7', '#22d3ee'))
           and 'class="hudring"' not in page and 'id="bgglobe"' not in page and 'class="scan"' not in page and "rawSet('jtheme', k)" in page)
     check("a. no Orbitron / Rajdhani is loaded (the woff2 files stay on disk), an Inter heading font (no serif, owner 2026-12-15), no clipped corners; the old fonts keep their licence file",

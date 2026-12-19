@@ -1,9 +1,9 @@
-/* MOTION3D (day-olymp3d 2026-12-07, motion3d.js). NQ Summit colours since day-skin-trading 2026-12-15 (greys, gold #f1c14b, mint #77db89, red #ff5d73).
+/* MOTION3D (day-olymp3d 2026-12-07, motion3d.js). NQ Summit colours since day-skin-trading 2026-12-15 (greys, gold #4baff1, mint #77db89, red #ff5d73).
    Transform / opacity only for everything that moves (60 fps on an iPhone: no layout, no paint loops); loops run only on
    .m3-in (on screen) and stop while the page is hidden (html.m3-hidden). html.m3-still (reduced motion / 3D Off) = nothing moves. */
 
 /* ---------- 3D numbers: layered depth, the rolling digits are a ::after over the real (final) text */
-.m3-3d { text-shadow: 0 1px 0 #c99a2e, 0 2px 0 #9c7421, 0 3px 0 #6d5016, 0 4px 0 rgba(0, 0, 0, .5), 0 6px 8px rgba(0, 0, 0, .65); }
+.m3-3d { text-shadow: 0 1px 0 #2e8bc9, 0 2px 0 #216b9c, 0 3px 0 #164a6d, 0 4px 0 rgba(0, 0, 0, .5), 0 6px 8px rgba(0, 0, 0, .65); }
 .m3-cnt { position: relative; display: inline-block; }
 .m3-cnt.m3-run { -webkit-text-fill-color: transparent; }
 .m3-cnt.m3-run::after { content: attr(data-m3-show); position: absolute; left: 0; top: 0; white-space: nowrap; -webkit-text-fill-color: currentColor;
@@ -13,7 +13,7 @@
 .m3-glass { position: relative; isolation: isolate; }
 .m3-glass > .m3-sheen { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; z-index: 0; }
 .m3-glass > .m3-sheen > i { position: absolute; top: -20%; bottom: -20%; left: 0; width: 38%; opacity: 0;
-  background: linear-gradient(100deg, transparent 0%, rgba(207, 210, 214, .02) 30%, rgba(241, 193, 75, .10) 50%, rgba(207, 210, 214, .02) 70%, transparent 100%);
+  background: linear-gradient(100deg, transparent 0%, rgba(207, 210, 214, .02) 30%, rgba(75, 175, 241, .10) 50%, rgba(207, 210, 214, .02) 70%, transparent 100%);
   transform: translate3d(-120%, 0, 0) skewX(-14deg); will-change: transform; }
 .m3-glass.m3-in > .m3-sheen > i { animation: m3-sweep 9s cubic-bezier(.45, .05, .35, 1) 1.2s infinite; }
 @keyframes m3-sweep { 0% { transform: translate3d(-120%, 0, 0) skewX(-14deg); opacity: 0; } 8% { opacity: 1; } 42% { transform: translate3d(330%, 0, 0) skewX(-14deg); opacity: 1; }
@@ -42,7 +42,7 @@ html.m3-on .m3-in .tdc-fill::after { animation: m3-shim 3.2s ease-in-out 1.4s in
 .m3-head { position: absolute; inset: 0; pointer-events: none; transform: translate3d(calc((var(--v, 0) - 1) * 100%), 0, 0); transition: transform 1.1s cubic-bezier(.2, .8, .2, 1); }
 .m3-head::after { content: ''; position: absolute; right: -5px; top: 50%; width: 10px; height: 10px; margin-top: -5px; border-radius: 50%;
   background: radial-gradient(circle, #fff 0 22%, rgba(119, 219, 137, .9) 40%, rgba(119, 219, 137, 0) 72%); }
-.tdc-bar.amber .m3-head::after { background: radial-gradient(circle, #fff 0 22%, rgba(245, 165, 36, .9) 40%, rgba(245, 165, 36, 0) 72%); }
+.tdc-bar.amber .m3-head::after { background: radial-gradient(circle, #fff 0 22%, rgba(245, 134, 36, .9) 40%, rgba(245, 134, 36, 0) 72%); }
 .tdc-bar.red .m3-head::after { background: radial-gradient(circle, #fff 0 22%, rgba(239, 68, 68, .9) 40%, rgba(239, 68, 68, 0) 72%); }
 .tdc-bar.none .m3-head { display: none; }
 html.m3-on .tdc-bar { overflow: visible; }
@@ -58,14 +58,14 @@ html.m3-on .m3-in .tdc-room.wait::before { animation: m3-blink 1.8s ease-in-out 
 
 /* ---------- the breathing price tag (over the chart box, left of the price scale) */
 .m3-px { position: absolute; top: 8px; right: 66px; z-index: 5; pointer-events: none; display: inline-flex; align-items: center; gap: 5px; min-height: 26px; padding: 0 10px; border-radius: 999px; white-space: nowrap;
-  font: 800 12.5px/1 var(--ag-sans, system-ui, sans-serif); font-variant-numeric: tabular-nums; color: #f1c14b; border: 1px solid rgba(241, 193, 75, .55);
-  background: linear-gradient(180deg, rgba(241, 193, 75, .16), rgba(241, 193, 75, .04)); box-shadow: 0 2px 0 rgba(0, 0, 0, .5), 0 6px 14px -6px rgba(241, 193, 75, .6); }
-.m3-px b { text-shadow: 0 1px 0 #6d5016; }
+  font: 800 12.5px/1 var(--ag-sans, system-ui, sans-serif); font-variant-numeric: tabular-nums; color: #4baff1; border: 1px solid rgba(75, 175, 241, .55);
+  background: linear-gradient(180deg, rgba(75, 175, 241, .16), rgba(75, 175, 241, .04)); box-shadow: 0 2px 0 rgba(0, 0, 0, .5), 0 6px 14px -6px rgba(75, 175, 241, .6); }
+.m3-px b { text-shadow: 0 1px 0 #164a6d; }
 .m3-px small { font-weight: 600; font-size: 11px; color: #c6c9cd; }
 .m3-px::before { content: ''; position: absolute; inset: -1px; border-radius: inherit; box-shadow: none; opacity: 0; pointer-events: none; }
 .m3-px.m3-in::before { animation: m3-breathe 3.6s ease-in-out infinite; }
 @keyframes m3-breathe { 0%, 100% { opacity: .1; } 50% { opacity: .9; } }
-.m3-pxd { width: 7px; height: 7px; border-radius: 50%; background: #f1c14b; box-shadow: none; }
+.m3-pxd { width: 7px; height: 7px; border-radius: 50%; background: #4baff1; box-shadow: none; }
 .m3-px[data-dir="up"] .m3-pxd { background: #77db89; box-shadow: none; } .m3-px[data-dir="dn"] .m3-pxd { background: #ff5d73; box-shadow: none; }
 .m3-px::after { content: ''; position: absolute; inset: 0; border-radius: inherit; opacity: 0; pointer-events: none; }
 .m3-px.up::after { background: rgba(119, 219, 137, .45); animation: m3-flash 1.2s ease-out; }
@@ -81,18 +81,18 @@ html.m3-on .m3-in .tdc-room.wait::before { animation: m3-blink 1.8s ease-in-out 
 .m3-frame.m3-in > .m3-scan { animation: m3-scan 6.5s linear infinite; }
 @keyframes m3-scan { 0% { transform: translate3d(0, -100%, 0); opacity: 0; } 10% { opacity: 1; } 85% { opacity: 1; } 100% { transform: translate3d(0, 290%, 0); opacity: 0; } }
 .m3-frame > .m3-par { position: absolute; left: -10%; right: -10%; top: -30%; height: 160%; pointer-events: none; z-index: 3;
-  background: radial-gradient(60% 30% at 70% 30%, rgba(241, 193, 75, .07), transparent 70%), radial-gradient(50% 25% at 20% 70%, rgba(122, 125, 129, .09), transparent 70%);
+  background: radial-gradient(60% 30% at 70% 30%, rgba(75, 175, 241, .07), transparent 70%), radial-gradient(50% 25% at 20% 70%, rgba(122, 125, 129, .09), transparent 70%);
   will-change: transform; }
 
 /* ---------- the "Next trade" line + the bots' thoughts: depth, and the newest row slides in */
-html.m3-on #chartCard .lcnext { box-shadow: 0 2px 0 rgba(0, 0, 0, .5), 0 10px 22px -12px rgba(241, 193, 75, .55); }
+html.m3-on #chartCard .lcnext { box-shadow: 0 2px 0 rgba(0, 0, 0, .5), 0 10px 22px -12px rgba(75, 175, 241, .55); }
 #chartCard .lcnext .lcold, #chartCard .lcold { color: #929599; font-weight: 600; }
 
 /* ---------- the activity strip */
 .m3-tick { display: flex; align-items: center; gap: 8px; height: 36px; margin: 0 0 12px; padding: 0 0 0 10px; border-radius: 12px; overflow: hidden;
   border: 1px solid #2f3236; background: linear-gradient(180deg, #121519, #0f1012); box-shadow: 0 2px 0 rgba(0, 0, 0, .5), 0 10px 24px -14px rgba(0, 0, 0, .6); color: #e8ebef; }
 .m3-tick[hidden] { display: none; }
-.m3-tl { flex: 0 0 auto; font: 800 11px/1 var(--ag-sans, system-ui, sans-serif); letter-spacing: .08em; text-transform: uppercase; color: #f1c14b; }
+.m3-tl { flex: 0 0 auto; font: 800 11px/1 var(--ag-sans, system-ui, sans-serif); letter-spacing: .08em; text-transform: uppercase; color: #4baff1; }
 .m3-tl::before { content: ''; display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: #77db89; box-shadow: none; vertical-align: 1px; }
 .m3-tv { position: relative; flex: 1 1 auto; min-width: 0; height: 100%; overflow: hidden;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 18px, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(90deg, transparent, #000 18px, #000 calc(100% - 24px), transparent); }

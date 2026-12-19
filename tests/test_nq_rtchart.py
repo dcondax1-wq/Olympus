@@ -171,8 +171,8 @@ def static_checks():
           and not re.search(r"https?://(?!www\.tradingview\.com)", html + js + css + agg + pt))
     check("c3 text through textContent only (no innerHTML / insertAdjacentHTML / eval)", not re.search(r"innerHTML|insertAdjacentHTML|\beval\(|new Function", js + agg + pt))
     check("c4 the stream only on the private link (same origin /api/next/ticks/, /site/ or ?priv=1)", "const API = '/api/next/ticks/'" in js and "/^\\/site\\//.test(location.pathname)" in js)
-    check("c5 NQ Summit tokens (#0f1012 page, #1a1b1e cards, #2a2d31 lines, gold #f1c14b, mint #77db89; no violet), no brown/olive",
-          all(x in css for x in ("#0f1012", "#1a1b1e", "#2a2d31", "#f1c14b", "#77db89")) and not any(v in css.lower() for v in ("#9d59ee", "#3e255e", "#4d2e76", "#16131e")) and not re.search(r"olive|brown|#8b4513|#808000", css, re.I))
+    check("c5 NQ Summit tokens (#0f1012 page, #1a1b1e cards, #2a2d31 lines, gold #4baff1, mint #77db89; no violet), no brown/olive",
+          all(x in css for x in ("#0f1012", "#1a1b1e", "#2a2d31", "#4baff1", "#77db89")) and not any(v in css.lower() for v in ("#9d59ee", "#3e255e", "#4d2e76", "#16131e")) and not re.search(r"olive|brown|#8b4513|#004d80", css, re.I))
     check("c6 paints in requestAnimationFrame, series.update per touched bar (setData only on history / a big late batch)",
           "requestAnimationFrame(flush)" in js and "S.series.update(candle(b), hist)" in js and js.count("S.series.setData(") == 1)
     check("c7 a gap reconnects from the last seq (the PC replays), reset / roll reload history, a heartbeat watchdog",

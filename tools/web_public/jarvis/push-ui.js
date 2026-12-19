@@ -281,11 +281,11 @@
     s.id = 'pushCss';
     s.textContent = '.push-host{margin:0 var(--gxr,16px) 0 var(--gx,16px)}'
       + 'html:root[data-jlook="classic"] .home-in[data-home="v2"] > .push-host{order:1;margin-top:8px}'
-      + '.pushc{border:1px solid rgba(200,162,74,.55);border-radius:14px;padding:12px 14px;background:rgba(29,25,20,.9);color:#f3ece0;font:15px/1.35 -apple-system,system-ui,sans-serif}'
-      + '.pushc b{display:block;font-weight:650;font-size:16px}.pushc .pushc-s{display:block;margin-top:3px;color:#cfc4b2;font-size:14px}'
-      + '.pushc .pushc-n{display:block;margin-top:6px;color:#e9d9a8;font-size:13px}.pushc .pushc-b{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}'
-      + '.pushc button{min-height:44px;padding:0 16px;border-radius:11px;border:0;background:#c8a24a;color:#14110e;font:700 15px -apple-system,system-ui,sans-serif;cursor:pointer}'
-      + '.pushc button.alt{background:transparent;border:1px solid #c8a24a;color:#f3ece0}.pushc button[disabled]{opacity:.55}'
+      + '.pushc{border:1px solid rgba(74,150,200,.55);border-radius:14px;padding:12px 14px;background:rgba(29,25,20,.9);color:#e0ebf3;font:15px/1.35 -apple-system,system-ui,sans-serif}'
+      + '.pushc b{display:block;font-weight:650;font-size:16px}.pushc .pushc-s{display:block;margin-top:3px;color:#b2c3cf;font-size:14px}'
+      + '.pushc .pushc-n{display:block;margin-top:6px;color:#a8cfe9;font-size:13px}.pushc .pushc-b{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}'
+      + '.pushc button{min-height:44px;padding:0 16px;border-radius:11px;border:0;background:#4a96c8;color:#14110e;font:700 15px -apple-system,system-ui,sans-serif;cursor:pointer}'
+      + '.pushc button.alt{background:transparent;border:1px solid #4a96c8;color:#e0ebf3}.pushc button[disabled]{opacity:.55}'
       + '.pushc[data-state="on"]{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 8px 6px 14px}'
       + '.pushc[data-state="on"] .pushc-b{margin-top:0;flex:none}.pushc[data-state="on"] .pushc-s{display:none}';
     document.head.appendChild(s);

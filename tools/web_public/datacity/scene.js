@@ -275,8 +275,8 @@ export class CityScene {
     const M = new THREE.Matrix4(), bake = (g, m, extra) => { const local = g.attributes.position.array.slice(); g.applyMatrix4(m); extra(g, local); return g; };
     const tint = (hex) => (g) => { const c = new THREE.Color(hex), n = g.attributes.position.count, a = new Float32Array(n * 3);
       for (let i = 0; i < n; i++) a.set([c.r, c.g, c.b], i * 3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); };
-    const base = mergeSimple([bake(new THREE.CylinderGeometry(15, 20, 1.7, 16), M.makeTranslation(0, 0.2, 0), tint(NEON ? 0x162d4e : 0xb8a584)),
-                              bake(new THREE.CylinderGeometry(10.2, 13.5, 1.4, 12), M.makeTranslation(0, 1.6, 0), tint(NEON ? 0x244c68 : 0xcdbd9a))]);
+    const base = mergeSimple([bake(new THREE.CylinderGeometry(15, 20, 1.7, 16), M.makeTranslation(0, 0.2, 0), tint(NEON ? 0x162d4e : 0x84a3b8)),
+                              bake(new THREE.CylinderGeometry(10.2, 13.5, 1.4, 12), M.makeTranslation(0, 1.6, 0), tint(NEON ? 0x244c68 : 0x9ab9cd))]);
     this.tower.add(new THREE.Mesh(base, new THREE.MeshBasicMaterial({ vertexColors: true })));
     const keep = (g, local) => g.setAttribute('aL', new THREE.BufferAttribute(local, 3));
     const parts = [bake(new THREE.CylinderGeometry(2.4, 5.4, 72, 10, 1), M.makeTranslation(0, 38, 0), keep),
@@ -290,7 +290,7 @@ export class CityScene {
     const ringGeo = [[0.9, 19], [14, 8.2], [37, 6.6], [62, 5.1], [78, 4.2], [94, 3.4]].map(([y, r]) => { const g = new THREE.TorusGeometry(r, y < 2 ? 0.18 : 0.11, 6, 64); g.rotateX(Math.PI / 2); g.translate(0, y, 0); return g; });
     const merged = mergeSimple(ringGeo);
     this.tower.add(new THREE.Mesh(merged, new THREE.MeshBasicMaterial({ color: COLORS.lit, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false })));
-    const name = textSprite2(NEON ? [['CITY CAPITAL', '#ffd36b', 0.86, 112], ['LIT · ZLARIOR', '#7fe9ff', 1.0, 103]] : [['City Capital', '#d79e64', 0.86, 112], ['LIT · Zlarior', '#ddac7b', 1.0, 103]]);
+    const name = textSprite2(NEON ? [['CITY CAPITAL', '#6bc4ff', 0.86, 112], ['LIT · ZLARIOR', '#7fe9ff', 1.0, 103]] : [['City Capital', '#d79e64', 0.86, 112], ['LIT · Zlarior', '#ddac7b', 1.0, 103]]);
     this.towerName = name;
     this.towerTitle = null;
     this.tower.add(name);
@@ -306,7 +306,7 @@ export class CityScene {
       this.scene.add(s);
       this.nameSprites.push(s);
     }
-    const disc = textSprite('DISCOVERIES', (NEON ? '#ffe08a' : '#ddac7b'), 0.8);
+    const disc = textSprite('DISCOVERIES', (NEON ? '#8ad0ff' : '#ddac7b'), 0.8);
     disc.position.set(0, 6, -22);
     this.scene.add(disc);
     this.nameSprites.push(disc);                     // the phone hides it with the district names when far (one draw call less)

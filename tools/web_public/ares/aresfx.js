@@ -16,12 +16,12 @@ function bannerTexture() {
   const c = document.createElement('canvas'); c.width = 128; c.height = 256;
   const x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, 256);
   g.addColorStop(0, '#663727'); g.addColorStop(1, '#361d15'); x.fillStyle = g; x.fillRect(0, 0, 128, 256);
-  x.strokeStyle = '#c8a24a'; x.lineWidth = 6; x.strokeRect(6, 6, 116, 244);
-  x.strokeStyle = '#c8a24a'; x.lineWidth = 7; x.lineCap = 'round';
+  x.strokeStyle = '#4a96c8'; x.lineWidth = 6; x.strokeRect(6, 6, 116, 244);
+  x.strokeStyle = '#4a96c8'; x.lineWidth = 7; x.lineCap = 'round';
   x.beginPath(); x.moveTo(64, 40); x.lineTo(64, 200); x.stroke();                                // the spear
-  x.beginPath(); x.moveTo(64, 28); x.lineTo(50, 56); x.lineTo(78, 56); x.closePath(); x.fillStyle = '#c8a24a'; x.fill();
+  x.beginPath(); x.moveTo(64, 28); x.lineTo(50, 56); x.lineTo(78, 56); x.closePath(); x.fillStyle = '#4a96c8'; x.fill();
   x.beginPath(); x.moveTo(34, 150); x.lineTo(94, 150); x.stroke();                               // the crossbar
-  x.fillStyle = '#c8a24a'; x.font = '700 46px Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif'; x.textAlign = 'center'; x.fillText('Α', 64, 232);
+  x.fillStyle = '#4a96c8'; x.font = '700 46px Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif'; x.textAlign = 'center'; x.fillText('Α', 64, 232);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 const BVS = `uniform float uTime; uniform float uPh; varying vec2 vUv; varying float vShade;
@@ -63,8 +63,8 @@ export function dressRoom(room) {
     const fl = AT.polishedFloor({ size: 70, color: '#13100c', y: -0.37, roughness: 0.28, metalness: 0.5, env: 0.55 }); S.add(fl.object); list.push(fl);
     const ap = AT.contactAO({ radius: 4.7, depth: 4.7, strength: 0.85 }); ap.object.position.set(0, -0.36, 0); S.add(ap.object); list.push(ap);
     for (let i = 0; i < 4; i++) { const a = Math.PI / 4 + (i * Math.PI) / 2, ao = AT.contactAO({ radius: 0.6, strength: 0.7 }); ao.object.position.set(Math.cos(a) * 4.5, -0.355, Math.sin(a) * 4.5); S.add(ao.object); list.push(ao); }
-    const em = AT.embers({ count: 90, origin: [torches[0][0], torches[0][1] + 0.05, torches[0][2]], spread: [0.2, 0, 0.2], rise: 2.4, colors: ['#f0dca0', '#e0a060', '#c96a4a'], size: 5, wind: 0.2, seed: 5 }); S.add(em.object); list.push(em);
-    const em2 = AT.embers({ count: 90, origin: [torches[1][0], torches[1][1] + 0.05, torches[1][2]], spread: [0.2, 0, 0.2], rise: 2.4, colors: ['#f0dca0', '#e0a060', '#c96a4a'], size: 5, wind: -0.2, seed: 9 }); S.add(em2.object); list.push(em2);
+    const em = AT.embers({ count: 90, origin: [torches[0][0], torches[0][1] + 0.05, torches[0][2]], spread: [0.2, 0, 0.2], rise: 2.4, colors: ['#a0d0f0', '#e0a060', '#c96a4a'], size: 5, wind: 0.2, seed: 5 }); S.add(em.object); list.push(em);
+    const em2 = AT.embers({ count: 90, origin: [torches[1][0], torches[1][1] + 0.05, torches[1][2]], spread: [0.2, 0, 0.2], rise: 2.4, colors: ['#a0d0f0', '#e0a060', '#c96a4a'], size: 5, wind: -0.2, seed: 9 }); S.add(em2.object); list.push(em2);
     extra.at = list; AT.setQuality(list, lite ? 'low' : 'high'); room.dirty = true;
   } catch (e) { /* the plain room */ } }, 900);
   const fx = FX();

@@ -6,7 +6,7 @@ import { fmtUsd, fmtR, fmtPx, dayLabel, hhmm, heldLabel, exitLabel, outcomeOf } 
 import { setupOf } from './library.js';
 
 const CARD = { w: 1080, h: 1350 };
-const TONE = { win: '#7f8a52', loss: '#ff6b7f', be: '#c9a06a' };
+const TONE = { win: '#7f8a52', loss: '#ff6b7f', be: '#6aa3c9' };
 const DISPLAY = "Inter, system-ui, sans-serif", UI = "Inter, system-ui, sans-serif";
 
 export function drawCard(canvas, tr) {

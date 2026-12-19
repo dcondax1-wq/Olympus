@@ -61,9 +61,9 @@ export const THEME = pickTheme();
    it; the intro reads its real background from the framing page when it can, so the last frame always equals the page). */
 const PALETTES = {
   light: { bg: '#FAFAFA', surface: '#FFFFFF', surface2: '#F3F4F5', text: '#111111', text2: '#60656C', border: '#E1E3E6', hair: '#ECEDEF',
-    accent: '#326D98', accentL: '#E4EEF8', accentT: '#24557A', glow: '#4F8FC4', shadow: 'rgba(16,16,16,', green: '#538365', amber: '#B58A42' },
+    accent: '#326D98', accentL: '#E4EEF8', accentT: '#24557A', glow: '#4F8FC4', shadow: 'rgba(16,16,16,', green: '#538365', amber: '#D27625' },
   dark: { bg: '#0B0B0C', surface: '#161618', surface2: '#1E1F22', text: '#F2F2F3', text2: '#A3A8AF', border: '#2A2C30', hair: '#222326',
-    accent: '#6FA8D8', accentL: '#16283A', accentT: '#9CC4E6', glow: '#7FB6E6', shadow: 'rgba(0,0,0,', green: '#7FB894', amber: '#D2A863' },
+    accent: '#6FA8D8', accentL: '#16283A', accentT: '#9CC4E6', glow: '#7FB6E6', shadow: 'rgba(0,0,0,', green: '#7FB894', amber: '#E19654' },
 };
 export const PAL = Object.assign({}, PALETTES[THEME]);
 (function readParentBg() {

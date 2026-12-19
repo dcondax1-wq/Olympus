@@ -9,14 +9,14 @@ import * as THREE from '../jarvis/three.module.min.js';
 import { createRenderer } from '../olympus/render.js';
 import { dress, shaftGeo, latheGeo, boxGeo, mergeParts, mat4 } from '../olympus/hero-stage.js';
 
-const GOLD = '#c8a24a', BRONZE = '#9c6b3c';
+const GOLD = '#4a96c8', BRONZE = '#9c6b3c';
 const MAXH = 2.3, R0 = 0.24;
 
 function createRack(canvas, opts) {
   const o = opts || {}, O = window.OLYMPUS || null, RM = o.reduced === true;
   const scene = new THREE.Scene(); scene.background = new THREE.Color('#1a140e');
   const camera = new THREE.PerspectiveCamera(30, 1.6, 0.1, 80);
-  const rc = createRenderer({ canvas, scene, camera, maxDpr: 1.5, tint: GOLD, theme: { sky: '#2b2018', fog: '#2a2018', emissive: GOLD, bloom: '#e0b060', accent: GOLD }, bloom: { strength: 0.2, radius: 0.4, threshold: 1.0 } });
+  const rc = createRenderer({ canvas, scene, camera, maxDpr: 1.5, tint: GOLD, theme: { sky: '#2b2018', fog: '#2a2018', emissive: GOLD, bloom: '#60ade0', accent: GOLD }, bloom: { strength: 0.2, radius: 0.4, threshold: 1.0 } });
   const lite = rc.quality() === 'low' || rc.quality() === 'off';
   const D = dress({ rc, scene, camera, palette: 'hall', hdri: 'golden', envI: 0.8, sunDir: [-0.45, 0.7, 0.6], key: 2.4, rim: 0.9, shadowExt: 5, sky: { sunX: 0.5, sunY: 0.55, temple: false, cypress: false, disc: false }, fogNear: 12, fogFar: 30 });
   const { kit, B } = D;
@@ -31,9 +31,9 @@ function createRack(canvas, opts) {
   const capG = mergeParts([[latheGeo([[R0 * 0.82, 0], [R0 * 1.02, 0.05], [R0 * 1.26, 0.1], [R0 * 1.34, 0.12], [0.0001, 0.12]], geo ? 12 : 22)], [boxGeo(R0 * 2.7, 0.07, R0 * 2.7), mat4(0, 0.155, 0)]]);
   const scrollG = mergeParts([[new THREE.CylinderGeometry(0.11, 0.11, 0.62, geo ? 10 : 16), mat4(0, 0, 0, 0, 1, 0, Math.PI / 2)],
     [new THREE.CylinderGeometry(0.035, 0.035, 0.76, 8), mat4(0, 0, 0, 0, 1, 0, Math.PI / 2)]]);
-  const shafts = new THREE.InstancedMesh(shaftGeo({ h: 1, r: R0, flutes: 16, lite: geo, rows: 1 }), kit.mat('marble', { color: '#efe8da' }), N);
+  const shafts = new THREE.InstancedMesh(shaftGeo({ h: 1, r: R0, flutes: 16, lite: geo, rows: 1 }), kit.mat('marble', { color: '#dae7ef' }), N);
   const caps = new THREE.InstancedMesh(capG, kit.mat('gold'), N);
-  const scrolls = new THREE.InstancedMesh(scrollG, kit.mat('cloth', { color: '#e3cf9c' }), N);
+  const scrolls = new THREE.InstancedMesh(scrollG, kit.mat('cloth', { color: '#9cc7e3' }), N);
   [shafts, caps, scrolls].forEach((m) => { m.frustumCulled = false; D.shade(m); scene.add(m); });
   const ring = new THREE.Mesh(new THREE.TorusGeometry(R0 * 1.55, 0.03, 8, 32).rotateX(Math.PI / 2), kit.mat('gold')); ring.visible = false; scene.add(ring);
   const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, N * GAP + 0.1, 12).rotateZ(Math.PI / 2), kit.mat('gold')); rail.position.set(0, top + 0.5, -0.62); scene.add(rail);

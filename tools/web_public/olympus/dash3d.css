@@ -1,6 +1,6 @@
 /* OLYMPUS DASH 3D (olympus/dash3d.js, night-dash3dB 2026-12-07): the hosts, the caption, the 2D pictures. OLYMPUS NIGHT: black, violet #7a7d80,
-   gold #f1c14b, mint #77db89. The stage keeps its height before anything loads (no layout shift); 390 px first, 44 px taps. */
-.d3-host { --d3v: #7a7d80; --d3g: #f1c14b; --d3m: #77db89; --d3ink: #e7eaed; --d3mut: #9ea1a4; position: relative; display: block; margin: 12px 0; border-radius: 22px;
+   gold #4baff1, mint #77db89. The stage keeps its height before anything loads (no layout shift); 390 px first, 44 px taps. */
+.d3-host { --d3v: #7a7d80; --d3g: #4baff1; --d3m: #77db89; --d3ink: #e7eaed; --d3mut: #9ea1a4; position: relative; display: block; margin: 12px 0; border-radius: 22px;
   background: radial-gradient(120% 90% at 50% 0%, rgba(122, 125, 128, .16), rgba(0, 0, 0, 0) 60%), #050308; border: 1px solid #212427; overflow: hidden; contain: layout paint; }
 .d3-stage { position: relative; height: var(--d3h, 300px); }
 .d3-city .d3-stage { --d3h: clamp(300px, 86vw, 420px); }
@@ -9,7 +9,7 @@
 .d3-emblem { margin: 8px 0 12px; }
 .d3-emblem .d3-stage { --d3h: 150px; }
 .d3-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; -webkit-tap-highlight-color: transparent; }
-.d3-host::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(241, 193, 75, .55), transparent); pointer-events: none; }
+.d3-host::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(75, 175, 241, .55), transparent); pointer-events: none; }
 .d3-sum { min-height: 2.7em; margin: 0; padding: 8px 14px 0; color: var(--d3mut); font: 500 .8125rem/1.35 -apple-system, system-ui, sans-serif; }
 .d3-cap { display: none; align-items: center; flex-wrap: wrap; gap: 2px 10px; padding: 8px 14px 12px; color: var(--d3ink); font: 400 .875rem/1.35 -apple-system, system-ui, sans-serif; }
 .d3-cap[data-on] { display: flex; }

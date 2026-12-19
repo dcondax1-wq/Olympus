@@ -58,10 +58,10 @@ export class FallbackCity {
     sky.addColorStop(0, '#0f1012'); sky.addColorStop(.55, '#2d3034'); sky.addColorStop(1, '#0f1012');
     c.fillStyle = sky; c.fillRect(0, 0, W, H);
     const halo = c.createRadialGradient(W * .53, H * .42, 4, W * .53, H * .42, W * .55);
-    halo.addColorStop(0, 'rgba(225,183,86,.22)'); halo.addColorStop(1, 'rgba(35, 38, 42, 0)');
+    halo.addColorStop(0, 'rgba(86,169,225,.22)'); halo.addColorStop(1, 'rgba(35, 38, 42, 0)');
     c.fillStyle = halo; c.fillRect(0, 0, W, H);
     c.save(); c.translate(cx, cy);
-    c.strokeStyle = 'rgba(232,189,88,.16)'; c.lineWidth = 1;
+    c.strokeStyle = 'rgba(88,174,232,.16)'; c.lineWidth = 1;
     for (let i = -18; i < 19; i++) {
       c.beginPath(); c.moveTo(-W, i * scale * .55); c.lineTo(W, i * scale * .55); c.stroke();
     }
@@ -69,7 +69,7 @@ export class FallbackCity {
     // Footprint roads frame the city and lead to the market observatory.
     for (let i = 0; i < 11; i++) {
       const a = project(7, i), b = project(8, i);
-      c.strokeStyle = 'rgba(235,193,97,.18)';
+      c.strokeStyle = 'rgba(97,180,235,.18)';
       c.lineWidth = Math.max(2, scale * .26);
       c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke();
     }
@@ -86,7 +86,7 @@ export class FallbackCity {
       c.lineTo(x + size * 1.8, top); c.lineTo(x + size * .8, top + size * .33);
       c.closePath(); c.fill();
       const face = c.createLinearGradient(x, top, x + size * 2, y);
-      face.addColorStop(0, b.light > .86 ? '#5c5034' : '#33363a');
+      face.addColorStop(0, b.light > .86 ? '#344c5c' : '#33363a');
       face.addColorStop(1, '#15181c');
       c.fillStyle = face;
       c.beginPath(); c.moveTo(x, top); c.lineTo(x + size * .8, top + size * .33);
@@ -107,7 +107,7 @@ export class FallbackCity {
     }
     // Decorative skyways sit above the roofline; market routes below use
     // separate world levels and cannot be confused with these fixed arcs.
-    for (const [color, lift, z] of [['rgba(235,142,60,.72)', 62, 2], ['rgba(206,227,102,.66)', 82, 5], ['rgba(235,201,121,.55)', 47, 8]]) {
+    for (const [color, lift, z] of [['rgba(235,142,60,.72)', 62, 2], ['rgba(206,227,102,.66)', 82, 5], ['rgba(121,189,235,.55)', 47, 8]]) {
       const a = project(1, z), b = project(13, z);
       c.strokeStyle = color; c.lineWidth = 1.6; c.beginPath();
       for (let k = 0; k <= 32; k++) {
@@ -117,17 +117,17 @@ export class FallbackCity {
       c.stroke();
     }
     const core = project(7, 5), glow = c.createRadialGradient(core.x, core.y - 25, 2, core.x, core.y - 25, scale * 5);
-    glow.addColorStop(0, 'rgba(235,192,93,.43)'); glow.addColorStop(1, 'rgba(210,171,80,0)');
+    glow.addColorStop(0, 'rgba(93,178,235,.43)'); glow.addColorStop(1, 'rgba(80,158,210,0)');
     c.fillStyle = glow; c.fillRect(core.x - scale * 5, core.y - scale * 5, scale * 10, scale * 10);
-    c.strokeStyle = '#ebcf8e'; c.lineWidth = 2;
+    c.strokeStyle = '#8ec6eb'; c.lineWidth = 2;
     c.beginPath(); c.ellipse(core.x, core.y, scale * 1.6, scale * .55, 0, 0, Math.PI * 2); c.stroke();
-    c.strokeStyle = '#ebc774'; c.lineWidth = 3;
+    c.strokeStyle = '#74bbeb'; c.lineWidth = 3;
     c.beginPath(); c.moveTo(core.x, core.y); c.lineTo(core.x, core.y - scale * 6); c.stroke();
     const levels = beaconLevels(this.world, this.mode);
     levels.forEach((l, i) => {
       const p = project(3 + i * 3, 2 + (i % 2) * 7);
       const lift = 16 + i * 7;
-      c.strokeStyle = l.dist >= 0 ? '#ebc775' : '#ebbe98';
+      c.strokeStyle = l.dist >= 0 ? '#75bceb' : '#ebbe98';
       // Read-only light conduits keep the observatory and the open level
       // pillars connected even when WebGL is unavailable.
       c.lineWidth = 1.5;
@@ -138,7 +138,7 @@ export class FallbackCity {
       c.fillStyle = c.strokeStyle;
       c.beginPath(); c.arc(p.x, p.y - lift, 3.5, 0, Math.PI * 2); c.fill();
     });
-    c.fillStyle = 'rgba(235,213,161,.85)';
+    c.fillStyle = 'rgba(161,205,235,.85)';
     c.font = '600 11px Inter, system-ui, -apple-system, sans-serif';
     c.textAlign = 'center';
     c.fillText(this.mode === 'stale' ? 'ORACLE · LAST SEEN' : this.mode === 'demo' ? 'ORACLE · REPLAY' : 'ORACLE · DELPHI', core.x, core.y - scale * 7);

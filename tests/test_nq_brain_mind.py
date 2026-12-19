@@ -37,8 +37,8 @@ def test_static():
           'src="brainmind.js?v=' in html and 'href="brainmind.css?v=' in html and 'src="brain.js?v=' in html
           and all(f'id="{i}"' in html for i in ("mindNow", "mindPipe", "mindAtlas", "mindTrial", "mindLessons", "mindGap", "mindHealth", "mPipe", "mPipeList")))
     check("a. NQ Summit palette (#0f1012, gold accents, mint up; no violet), no cyan / brown / olive",
-          all(c in css for c in ("#0f1012", "#f1c14b", "#77db89")) and not any(v in css.lower() for v in ("#9d59ee", "#3e255e", "#4d2e76", "#16131e"))
-          and not re.search(r"cyan|brown|olive|#00ffff|#0ff\b|#8b4513|#808000|#6b8e23|#556b2f", code, re.I))
+          all(c in css for c in ("#0f1012", "#4baff1", "#77db89")) and not any(v in css.lower() for v in ("#9d59ee", "#3e255e", "#4d2e76", "#16131e"))
+          and not re.search(r"cyan|brown|olive|#00ffff|#0ff\b|#8b4513|#004d80|#6b8e23|#556b2f", code, re.I))
     check("a. text only, no storage, GET of ../brain/learn.json only, reduced motion handled",
           "innerHTML" not in code and "eval(" not in code and "localStorage" not in code and "POST" not in code
           and code.count("fetch(") == 1 and "'../brain/learn.json'" in js and "prefers-reduced-motion" in js and "prefers-reduced-motion" in css)

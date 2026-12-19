@@ -1,8 +1,8 @@
 /* PANTHEON in the AGORA look (docs/DESIGN_AGORA.md): warm marble, bronze and gold, serif headings, calm. Tokens come from ../olympus/agora.css. */
 :root {
   --bg: #14110e; --bg2: #0e0c09; --panel: rgba(29, 25, 20, .94); --line: #3a3228;
-  --text: #f3ece0; --dim: #cfc4b2; --muted: #9a8f7d; --gold: #c8a24a; --marble: #e8dfcf;
-  --on: #9bab63; --off: #d0715a; --mid: #e0b060; --caution: #6f9bb8; --aegean: #6f9bb8;
+  --text: #e0ebf3; --dim: #b2c3cf; --muted: #9a8f7d; --gold: #4a96c8; --marble: #cfdee8;
+  --on: #9bab63; --off: #d0715a; --mid: #e29c5e; --caution: #6f9bb8; --aegean: #6f9bb8;
   --serif: Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif;
   --sans: -apple-system, 'SF Pro Text', system-ui, 'Helvetica Neue', Arial, sans-serif;
   --num: 'SF Pro Rounded', -apple-system, system-ui, sans-serif;
@@ -35,7 +35,7 @@ h1::after { content: ""; display: block; width: 56px; height: 2px; margin-top: 6
 .hudrow .council { margin-top: 0; width: auto; flex: 1 1 auto; min-width: 0; }
 .deskbtn { pointer-events: auto; flex: none; width: 68px; min-height: 56px; border-radius: 16px; display: grid; place-items: center; align-content: center; gap: 0; padding: 4px 6px; border-color: var(--gold); }
 .deskbtn span { font: 600 12px var(--sans); color: var(--dim); } .deskbtn b { font: 600 17px/1.1 var(--serif); color: var(--gold); }
-.deskbtn[aria-expanded="true"] { background: #2a2217; }
+.deskbtn[aria-expanded="true"] { background: #17222a; }
 .glance { margin: 8px 0 0; font-size: 14px; color: var(--dim); }
 .glance[hidden] { display: none; }
 .glance b { color: var(--text); font-family: var(--num); font-variant-numeric: tabular-nums; }
@@ -54,7 +54,7 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
   border-left: 3px solid var(--c, var(--gold)); background: var(--panel); }
 .god .n { font: 600 13px var(--serif); color: var(--c, var(--gold)); }
 .god .v { font: 700 15px/1.15 var(--num); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.god.sel { background: #2a2217; border-color: var(--gold); }
+.god.sel { background: #17222a; border-color: var(--gold); }
 
 /* ---------------- cards (between the header and the bottom 172 px) */
 .card { position: fixed; left: calc(12px + var(--sl)); right: calc(12px + var(--sr)); top: calc(196px + var(--st));
@@ -71,7 +71,7 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .read i { font-style: normal; font-size: 15px; font-weight: 600; color: var(--dim); }
 .lean { display: inline-block; padding: 3px 11px; border-radius: 999px; font: 600 13px var(--sans); }
 .lean.on { background: rgba(127, 138, 82, .22); color: var(--on); } .lean.off { background: rgba(192, 96, 63, .2); color: var(--off); }
-.lean.mid { background: rgba(224, 176, 96, .16); color: var(--mid); } .lean.caution { background: rgba(75, 122, 153, .22); color: var(--aegean); }
+.lean.mid { background: rgba(226, 156, 94, .16); color: var(--mid); } .lean.caution { background: rgba(75, 122, 153, .22); color: var(--aegean); }
 .lean.dead { background: rgba(255, 255, 255, .07); color: var(--dim); }
 .pct { position: relative; height: 8px; border-radius: 4px; margin: 10px 0 2px; background: linear-gradient(90deg, #3a3228, var(--bronze, #9c6b3c)); }
 .pct em { position: absolute; top: -4px; width: 4px; height: 16px; margin-left: -2px; border-radius: 2px; background: var(--c, var(--gold)); }
@@ -128,7 +128,7 @@ h3 { font: 600 16px var(--serif); color: var(--gold); margin: 16px 0 6px; }
 .gchart .gx { stroke: var(--muted); stroke-width: 1; }
 .greadout { margin: 4px 0 8px; font-size: 14px; color: var(--dim); min-height: 1.3em; }
 .plus { margin: 0 0 8px; }
-.note-card { padding: 12px 14px; border-radius: 14px; border: 1px solid #5a4a2c; background: #2a2217; }
+.note-card { padding: 12px 14px; border-radius: 14px; border: 1px solid #2c485a; background: #17222a; }
 .note-card b { display: block; margin-bottom: 4px; color: var(--mid); font: 600 16px var(--serif); }
 .note-card p { margin: 0 0 4px; font-size: 14.5px; }
 .plus .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
@@ -157,12 +157,12 @@ h3 { font: 600 16px var(--serif); color: var(--gold); margin: 16px 0 6px; }
 #desk .plus { margin: 0 0 14px; }
 #desk h3 { margin: 14px 0 8px; font: 600 17px var(--serif); color: var(--gold); }
 .dline { margin: 0 0 8px; padding: 10px 12px; border-radius: 12px; background: #221d17; font-size: 14.5px; line-height: 1.4; }
-.dline.warn { background: #2f2616; color: #ecc98a; } .dline.ok { background: #1f2218; }
+.dline.warn { background: #3b210a; color: #ecb88a; } .dline.ok { background: #1f2218; }
 .evs, .gl, .fr { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .evs li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 8px; padding: 8px 12px; border-radius: 12px; background: #221d17; border-left: 3px solid var(--muted); }
 .evs li.in { border-left-color: var(--mid); } .evs li b { font-weight: 600; overflow-wrap: anywhere; } .evs li span { font: 600 14px var(--num); } .evs small { grid-column: 1 / -1; color: var(--dim); font-size: 13px; }
 .gl li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 4px 6px 4px 12px; border-radius: 12px; background: #221d17; border-left: 3px solid var(--c, var(--gold)); }
-.gl li.on { background: #2a2217; } .gt { min-width: 0; display: grid; } .gt b { font: 600 15px var(--serif); color: var(--c, var(--gold)); } .gt small { color: var(--dim); font-size: 13px; overflow-wrap: anywhere; }
+.gl li.on { background: #17222a; } .gt { min-width: 0; display: grid; } .gt b { font: 600 15px var(--serif); color: var(--c, var(--gold)); } .gt small { color: var(--dim); font-size: 13px; overflow-wrap: anywhere; }
 .fol { min-width: 96px; font-size: 14px; } .fol[aria-pressed="true"] { border-color: var(--gold); color: var(--gold); }
 .meter { display: grid; gap: 4px; margin: 0 0 12px; } .meter b { font-size: 14px; } .meter small { color: var(--dim); font-size: 13px; line-height: 1.4; }
 .mbar { position: relative; height: 16px; border-radius: 8px; background: #2b251d; }
@@ -180,16 +180,16 @@ h3 { font: 600 16px var(--serif); color: var(--gold); margin: 16px 0 6px; }
 /* ================================================================ PANTHEON v2 (designqa 2026-11-19, owner: "nothing 2000's looking")
    The hall stays. The god chips lose their coloured side stripe: each is a raised tile with a dot in the god's colour; the verdict card and the
    desk button get the AGORA lit-edge surface; the open card a deeper lift. No glow, transform-only press. */
-.god { position: relative; border-left: 1px solid rgba(243, 236, 224, .1); border-color: rgba(243, 236, 224, .1); border-radius: 14px; padding: 6px 14px 6px 12px; min-height: 52px;
-  background: linear-gradient(180deg, rgba(51, 43, 34, .96), rgba(33, 28, 22, .96)); box-shadow: 0 1px 0 rgba(255, 240, 214, .05) inset, 0 4px 12px rgba(0, 0, 0, .35); }
+.god { position: relative; border-left: 1px solid rgba(224, 235, 243, .1); border-color: rgba(224, 235, 243, .1); border-radius: 14px; padding: 6px 14px 6px 12px; min-height: 52px;
+  background: linear-gradient(180deg, rgba(51, 43, 34, .96), rgba(33, 28, 22, .96)); box-shadow: 0 1px 0 rgba(214, 239, 255, .05) inset, 0 4px 12px rgba(0, 0, 0, .35); }
 .god .n { display: inline-flex; align-items: center; gap: 6px; font: 600 13px/1.2 var(--serif); }
 .god .n::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--c, var(--gold)); }
-.god.sel { border-color: rgba(200, 162, 74, .6); background: linear-gradient(180deg, #3a3020, #2a2217); }
-.council, .deskbtn { border-color: rgba(243, 236, 224, .1); background: linear-gradient(180deg, rgba(51, 43, 34, .95), rgba(33, 28, 22, .95)); box-shadow: 0 1px 0 rgba(255, 240, 214, .05) inset, 0 6px 16px rgba(0, 0, 0, .35); }
-.deskbtn { border-color: rgba(200, 162, 74, .45); }
-.tag { display: inline-flex; align-items: center; gap: 5px; color: var(--ag-sun, #e0b060); background: rgba(224, 176, 96, .1); border: 1px solid rgba(224, 176, 96, .36); }
+.god.sel { border-color: rgba(74, 150, 200, .6); background: linear-gradient(180deg, #20303a, #17222a); }
+.council, .deskbtn { border-color: rgba(224, 235, 243, .1); background: linear-gradient(180deg, rgba(51, 43, 34, .95), rgba(33, 28, 22, .95)); box-shadow: 0 1px 0 rgba(214, 239, 255, .05) inset, 0 6px 16px rgba(0, 0, 0, .35); }
+.deskbtn { border-color: rgba(74, 150, 200, .45); }
+.tag { display: inline-flex; align-items: center; gap: 5px; color: var(--ag-sun, #60ade0); background: rgba(96, 173, 224, .1); border: 1px solid rgba(96, 173, 224, .36); }
 .tag::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-.card { border-radius: 22px; border-color: rgba(243, 236, 224, .08); background: linear-gradient(180deg, #2c251c, #1e1914 40%); box-shadow: var(--ag-e3, 0 12px 28px rgba(0, 0, 0, .34)); }
+.card { border-radius: 22px; border-color: rgba(224, 235, 243, .08); background: linear-gradient(180deg, #2c251c, #1e1914 40%); box-shadow: var(--ag-e3, 0 12px 28px rgba(0, 0, 0, .34)); }
 :is(.god, .council, .deskbtn) { transition: scale 200ms var(--ag-ease, ease-out); } :is(.god, .council, .deskbtn):active { scale: .97; }
 @media (prefers-reduced-motion: reduce) { :is(.god, .council, .deskbtn) { transition: none; } :is(.god, .council, .deskbtn):active { scale: 1; } }
 .tag[hidden] { display: none; }
@@ -198,7 +198,7 @@ h3 { font: 600 16px var(--serif); color: var(--gold); margin: 16px 0 6px; }
    header and dock stayed warm brown. Under the night look: black, violet outlines + glow, bright gold, mint / red signals. The 3D hall is untouched. */
 html[data-oly-theme="night"] {
   --bg: #000000; --bg2: #000000; --panel: rgba(9, 12, 15, .94); --line: #2f3235;
-  --text: #e7eaed; --dim: #c2c5c8; --muted: #898c8f; --gold: #f1c14b; --marble: #e0e3e6; --on: #77db89; --off: #ef5a5a; --mid: #f1c14b;
+  --text: #e7eaed; --dim: #c2c5c8; --muted: #898c8f; --gold: #4baff1; --marble: #e0e3e6; --on: #77db89; --off: #ef5a5a; --mid: #4baff1;
 }
 html[data-oly-theme="night"] body { background: radial-gradient(120% 55% at 50% 0%, #121518 0%, transparent 60%), linear-gradient(180deg, #010407 0%, #06090c 55%, #000000 100%); }
 html[data-oly-theme="night"] .hud { background: linear-gradient(180deg, rgba(0, 0, 0, .92) 0%, rgba(0, 0, 0, .7) 68%, rgba(0, 0, 0, 0) 100%); }

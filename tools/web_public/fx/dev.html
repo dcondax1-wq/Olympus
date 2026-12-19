@@ -74,7 +74,7 @@ function ribbon(nser, span, seed = 5) {
   let days = (D.results?.days || []).map((d) => [d[0], d[1]]);
   if (span !== 'all') days = days.filter((d) => d[0].startsWith(span || '2026'));
   const variant = days.map(([dt, p]) => [dt, p ? Math.round(p * (R() < 0.12 ? 0 : 0.75 + R() * 0.7) + (R() - 0.5) * 30) : 0]);
-  const s = [{ label: 'Full risk up to a 30-pt stop', color: '#22d3ee', days: variant }, { label: 'Baseline', color: '#ffd98a', days }];
+  const s = [{ label: 'Full risk up to a 30-pt stop', color: '#22d3ee', days: variant }, { label: 'Baseline', color: '#8ad0ff', days }];
   return { series: s.slice(0, nser) };
 }
 // ---------------------------------------------------------------- the rest

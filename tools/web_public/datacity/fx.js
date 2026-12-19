@@ -207,7 +207,7 @@ export class Beam {
       uniforms: { ...pick(U, 'uTime', 'uDay', 'uHaze'), uGain: { value: 1 }, uFlip: { value: 0 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }), 1);
     this.mesh.frustumCulled = false;
     this.mesh.renderOrder = 7;
-    this.ring = new THREE.Mesh(new THREE.RingGeometry(1.6, 2.1, 48), new THREE.MeshBasicMaterial({ color: (NEON ? 0xffe08a : 0xddac7b), transparent: true,
+    this.ring = new THREE.Mesh(new THREE.RingGeometry(1.6, 2.1, 48), new THREE.MeshBasicMaterial({ color: (NEON ? 0x8ad0ff : 0xddac7b), transparent: true,
       opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }));
     this.ring.rotation.x = -Math.PI / 2;
     this.ring.renderOrder = 7;
@@ -276,7 +276,7 @@ export class Billboards {
     let y = 82;
     for (const line of wrap(g, it.lines.join(' '), 468).slice(0, 4)) { g.fillText(line, 22, y); y += 30; }
     g.font = (NEON ? '800 34px Orbitron, Rajdhani, system-ui, sans-serif' : '800 34px Georgia, Georgia, system-ui, sans-serif');
-    g.fillStyle = it.color || (NEON ? '#ffe08a' : '#ddac7b');
+    g.fillStyle = it.color || (NEON ? '#8ad0ff' : '#ddac7b');
     g.fillText(it.big || '', 22, 230);
     b.tex.needsUpdate = true;
     b.mat.uniforms.uTint.value.set(it.color || (NEON ? '#3fd8ff' : '#d39556'));

@@ -49,7 +49,8 @@ def main(argv=None) -> int:
             for h in ids:
                 pg = ctx.new_page()
                 pg.goto(base + "renaissance/hubs/%s.html" % h, wait_until="load")
-                pg.add_style_tag(content=HIDE)
+                # the Scout page itself wears .hub-scout (the other hubs' Scout strip): keep it on its own poster (day-1219-gold)
+                pg.add_style_tag(content=HIDE.replace(".hub-scout,", "") if h == "scout" else HIDE)
                 big = h in WIDE
                 if big:                           # the hive: a 2x2 wall of pages, shot at twice the size, scaled down
                     pg.set_viewport_size({"width": 720, "height": 794})

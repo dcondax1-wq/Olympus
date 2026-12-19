@@ -36,8 +36,8 @@
 .nqm-switch { display: grid; gap: 6px; }
 .nqm-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-radius: 14px; background: #0b0910; border: 1px solid #3e255e; }
 .nqm-seg button { min-height: 44px; border: 0; border-radius: 10px; background: transparent; color: #b9b0c9; font: 600 14px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; letter-spacing: .02em; cursor: pointer; }
-.nqm-seg button[aria-pressed=true] { background: #16131e; color: #f1c14b; box-shadow: inset 0 0 0 1px #4d2e76, 0 0 14px rgba(157, 89, 238, .35); }
-.nqm-seg button:focus-visible { outline: 2px solid #f1c14b; outline-offset: 2px; }
+.nqm-seg button[aria-pressed=true] { background: #16131e; color: #4baff1; box-shadow: inset 0 0 0 1px #4d2e76, 0 0 14px rgba(157, 89, 238, .35); }
+.nqm-seg button:focus-visible { outline: 2px solid #4baff1; outline-offset: 2px; }
 .nqm-why { font: 500 12px/1.3 system-ui, -apple-system, sans-serif; color: #8d84a0; padding: 0 4px; }
 
 /* LOW: no motion, no tilt, no blur (the costliest paint on a phone); everything still shows, nothing is blank */

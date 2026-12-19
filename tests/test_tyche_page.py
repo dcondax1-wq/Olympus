@@ -575,7 +575,7 @@ def v3_checks(br, origin, vw):
         window.applyTheme({ accent: '#ff00aa', text: 'x;y' }); const g = s.getPropertyValue('--gold').trim(), t = s.getPropertyValue('--text').trim();
         window.applyTheme(null); return [a.getAttribute('href'), Math.round(r.height), g, t, s.getPropertyValue('--gold').trim(), window.tyche.intro]; }""")
     check(f"d. {tag}: the link to the Kalshi page (44 px), applyTheme (hex only, null = Tyche's gold), the intro camera move done",
-          lk[0] == "../kalshi/" and lk[1] >= 44 and lk[2] == "#ff00aa" and lk[3] == "#f3ece0" and lk[4] == "#c8a24a" and lk[5] == 1, lk)     # AGORA ivory text and gold (tyche.css :root)
+          lk[0] == "../kalshi/" and lk[1] >= 44 and lk[2] == "#ff00aa" and lk[3] == "#e0ebf3" and lk[4] == "#4a96c8" and lk[5] == 1, lk)     # AGORA ivory text and gold (tyche.css :root)
     shot(p, f"v3-scales-{tag}")
     _bank_checks(p, tag, j)
     errs = real_errors(log)

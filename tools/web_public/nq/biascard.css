@@ -1,5 +1,5 @@
 /* BIAS MACHINE card (OLYMPUS NIGHT). 390 px first, all text >= 12 px. */
-.bm{--bm-gold:#f1c14b;--bm-rose:#ff7a93;--bm-violet:#7a7d81;--bm-mint:#77db89;background:#121519;border:1px solid #2f3236;border-radius:16px;padding:14px;margin:12px 0;box-shadow:0 0 18px rgba(0, 0, 0, .18);color:#eef1f5;font:14px/1.45 system-ui,-apple-system,sans-serif}
+.bm{--bm-gold:#4baff1;--bm-rose:#ff7a93;--bm-violet:#7a7d81;--bm-mint:#77db89;background:#121519;border:1px solid #2f3236;border-radius:16px;padding:14px;margin:12px 0;box-shadow:0 0 18px rgba(0, 0, 0, .18);color:#eef1f5;font:14px/1.45 system-ui,-apple-system,sans-serif}
 .bm h2{margin:0;font-size:17px;letter-spacing:.04em}
 .bm-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .bm-day{font-size:13px;color:#b2b5b9}

@@ -16,8 +16,8 @@
   'use strict';
   if (root.OLYMPUS_POLIS_LIFE) return;
   var doc = root.document, NS = 'http://www.w3.org/2000/svg';
-  var C = { night: '#14110e', panel: '#1d1914', raise: '#26211b', line: '#3a3228', text: '#f3ece0', soft: '#cfc4b2', muted: '#a89c88',
-    gold: '#c8a24a', bronze: '#9c6b3c', olive: '#7f8a52', terra: '#c96a4a', aegean: '#4b7a99', sun: '#e0b060', oliveText: '#a0ac6e', terraText: '#e08a6b',
+  var C = { night: '#14110e', panel: '#1d1914', raise: '#26211b', line: '#3a3228', text: '#e0ebf3', soft: '#b2c3cf', muted: '#a89c88',
+    gold: '#4a96c8', bronze: '#9c6b3c', olive: '#7f8a52', terra: '#c96a4a', aegean: '#4b7a99', sun: '#60ade0', oliveText: '#a0ac6e', terraText: '#e08a6b',
     glaze: '#1c130e', clay: '#c4683f', clayHi: '#e09a68' };
   var uid = 0, MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -99,19 +99,19 @@
     var d = S('defs', null, svg), p;
     grad(d, 'pl-clay-win', 'r', [['0', '#eba476'], ['0.38', '#d07a4b'], ['0.78', '#a24f2e'], ['1', '#6d321d']], { cx: '0.34', cy: '0.36', r: '0.78' });
     grad(d, 'pl-clay-loss', 'r', [['0', '#6a5141'], ['0.45', '#3f2f25'], ['1', '#1a1310']], { cx: '0.34', cy: '0.36', r: '0.8' });
-    grad(d, 'pl-clay-flat', 'r', [['0', '#f0dcb4'], ['0.45', '#d2b483'], ['0.85', '#9d7b50'], ['1', '#75593a']], { cx: '0.34', cy: '0.36', r: '0.8' });
+    grad(d, 'pl-clay-flat', 'r', [['0', '#b4d8f0'], ['0.45', '#83b2d2'], ['0.85', '#9d7b50'], ['1', '#75593a']], { cx: '0.34', cy: '0.36', r: '0.8' });
     grad(d, 'pl-glaze', 'l', [['0', '#3a2a20'], ['0.35', '#1f1510'], ['1', '#0f0a08']], { x1: '0', y1: '0', x2: '1', y2: '0' });
     grad(d, 'pl-shine', 'l', [['0', '#fff6e8', 0], ['0.5', '#fff6e8', 0.42], ['1', '#fff6e8', 0]], { x1: '0', y1: '0', x2: '0', y2: '1' });
-    grad(d, 'pl-marble', 'l', [['0', '#f6f1e8'], ['0.42', '#e6dfd2'], ['0.78', '#c7beb0'], ['1', '#9e9586']], { x1: '0', y1: '0', x2: '1', y2: '0.25' });
-    grad(d, 'pl-marble-v', 'l', [['0', '#efe9df'], ['1', '#bdb3a4']], { x1: '0', y1: '0', x2: '0', y2: '1' });
+    grad(d, 'pl-marble', 'l', [['0', '#e8f0f6'], ['0.42', '#d2dee6'], ['0.78', '#c7beb0'], ['1', '#9e9586']], { x1: '0', y1: '0', x2: '1', y2: '0.25' });
+    grad(d, 'pl-marble-v', 'l', [['0', '#dfe9ef'], ['1', '#bdb3a4']], { x1: '0', y1: '0', x2: '0', y2: '1' });
     grad(d, 'pl-niche', 'r', [['0', '#3b3127'], ['0.6', '#251e18'], ['1', '#15110d']], { cx: '0.5', cy: '0.3', r: '0.8' });
     grad(d, 'pl-bark', 'l', [['0', '#8a7560'], ['0.35', '#64533f'], ['0.75', '#45382b'], ['1', '#2e251c']], { x1: '0', y1: '0', x2: '1', y2: '0' });
     grad(d, 'pl-soil', 'r', [['0', '#5a4630'], ['0.7', '#3a2d20'], ['1', '#2a2018', 0]], { cx: '0.5', cy: '0.35', r: '0.6' });
     grad(d, 'pl-wood', 'l', [['0', '#8a5f3a'], ['0.3', '#6e4a2b'], ['0.7', '#5a3b22'], ['1', '#3a2716']], { x1: '0', y1: '0', x2: '0', y2: '1' });
-    grad(d, 'pl-gold', 'l', [['0', '#f1d58a'], ['0.45', '#c8a24a'], ['1', '#8d6c25']], { x1: '0', y1: '0', x2: '1', y2: '1' });
+    grad(d, 'pl-gold', 'l', [['0', '#8ac8f1'], ['0.45', '#4a96c8'], ['1', '#25638d']], { x1: '0', y1: '0', x2: '1', y2: '1' });
     grad(d, 'pl-bronze', 'l', [['0', '#c89060'], ['0.5', '#9c6b3c'], ['1', '#5e3d20']], { x1: '0', y1: '0', x2: '1', y2: '1' });
-    grad(d, 'pl-flame', 'l', [['0', '#fff1c4'], ['0.35', '#f2c35e'], ['0.75', '#e0803c'], ['1', '#b2482a']], { x1: '0', y1: '1', x2: '0', y2: '0' });
-    grad(d, 'pl-glow', 'r', [['0', '#f2c35e', 0.38], ['1', '#f2c35e', 0]], { cx: '0.5', cy: '0.5', r: '0.5' });
+    grad(d, 'pl-flame', 'l', [['0', '#c4e7ff'], ['0.35', '#5eb7f2'], ['0.75', '#e0803c'], ['1', '#b2482a']], { x1: '0', y1: '1', x2: '0', y2: '0' });
+    grad(d, 'pl-glow', 'r', [['0', '#5eb7f2', 0.38], ['1', '#5eb7f2', 0]], { cx: '0.5', cy: '0.5', r: '0.5' });
     grad(d, 'pl-terra-disc', 'r', [['0', '#e29a68'], ['0.6', '#c96a42'], ['1', '#8e4426']], { cx: '0.4', cy: '0.35', r: '0.75' });
     p = S('pattern', { id: 'pl-mea-dark', width: 8, height: 8, patternUnits: 'userSpaceOnUse' }, d); meanderTile(p, C.glaze);
     p = S('pattern', { id: 'pl-mea-clay', width: 8, height: 8, patternUnits: 'userSpaceOnUse' }, d); meanderTile(p, '#c87a4f');
@@ -210,7 +210,7 @@
     var hs = { fill: 'none', stroke: dark ? '#2b1f18' : C.glaze, 'stroke-width': 2.6, 'stroke-linecap': 'round' };
     S('path', merge(hs, { d: 'M37.4,12.6 C45.6,10 50.8,13.4 48.8,21.6 C48.2,25 46.8,28.4 45.6,31.4' }), svg);
     S('path', merge(hs, { d: 'M22.6,12.6 C14.4,10 9.2,13.4 11.2,21.6 C11.8,25 13.2,28.4 14.4,31.4' }), svg);
-    S('path', { d: 'M38.2,12.2 C45,10.4 49,13.4 47.6,20.4', fill: 'none', stroke: '#fff3df', 'stroke-opacity': 0.22, 'stroke-width': 0.6, 'stroke-linecap': 'round' }, svg);
+    S('path', { d: 'M38.2,12.2 C45,10.4 49,13.4 47.6,20.4', fill: 'none', stroke: '#dff2ff', 'stroke-opacity': 0.22, 'stroke-width': 0.6, 'stroke-linecap': 'round' }, svg);
     S('path', { d: AMPH, fill: 'url(#pl-clay-' + res + ')' }, svg);
     var g = S('g', { 'clip-path': 'url(#' + id + ')' }, svg);
     var ink = dark ? '#b8643e' : C.glaze, red = dark ? '#7a3a24' : '#7e2a1d';
@@ -239,7 +239,7 @@
     S('ellipse', { cx: 21.5, cy: 33.8, rx: 5, ry: 1.3, fill: '#fff6e8', opacity: dark ? 0.12 : 0.2, transform: 'rotate(-18 21.5 33.8)' }, g);
     S('path', { d: 'M52.6,40 C55,50 53,64 44,77', fill: 'none', stroke: '#000', 'stroke-opacity': 0.3, 'stroke-width': 4 }, g);
     S('path', { d: AMPH, fill: 'none', stroke: '#140d09', 'stroke-width': 0.7, 'stroke-opacity': 0.85 }, svg);
-    S('path', { d: 'M20.2,4.3 L39.8,4.3', stroke: '#fff3df', 'stroke-opacity': 0.35, 'stroke-width': 0.6, fill: 'none' }, svg);
+    S('path', { d: 'M20.2,4.3 L39.8,4.3', stroke: '#dff2ff', 'stroke-opacity': 0.35, 'stroke-width': 0.6, fill: 'none' }, svg);
     return svg;
   }
   function merge(a, b) { var o = {}, k; for (k in a) if (a.hasOwnProperty(k)) o[k] = a[k]; for (k in b) if (b.hasOwnProperty(k)) o[k] = b[k]; return o; }
@@ -262,7 +262,7 @@
     var i, x, y;
     for (i = 0; i < 9; i++) {                 // grass tufts
       x = 22 + R() * 156; y = 192 + R() * 14;
-      S('path', { d: 'M' + x + ',' + y + ' l-2.4,-5 M' + x + ',' + y + ' l0.4,-6.4 M' + x + ',' + y + ' l3,-4.6', stroke: thirsty ? '#8a7f55' : '#6d7a42', 'stroke-width': 0.9, 'stroke-linecap': 'round', fill: 'none', opacity: 0.85 }, svg);
+      S('path', { d: 'M' + x + ',' + y + ' l-2.4,-5 M' + x + ',' + y + ' l0.4,-6.4 M' + x + ',' + y + ' l3,-4.6', stroke: thirsty ? '#55758a' : '#6d7a42', 'stroke-width': 0.9, 'stroke-linecap': 'round', fill: 'none', opacity: 0.85 }, svg);
     }
     for (i = 0; i < 4; i++) S('ellipse', { cx: 30 + R() * 140, cy: 198 + R() * 10, rx: 2 + R() * 2.4, ry: 1.2 + R(), fill: '#6e6150', opacity: 0.8 }, svg);
     if (thirsty) for (i = 0; i < 4; i++) { x = 60 + R() * 80; y = 200 + R() * 6; S('path', { d: 'M' + x + ',' + y + ' l6,1.4 l3,-2 l5,1.2', stroke: '#2a1f16', 'stroke-width': 0.7, fill: 'none' }, svg); }
@@ -273,7 +273,7 @@
       S('rect', { x: 112, y: baseY - H0 - 14, width: 3.2, height: H0 + 16, rx: 1, fill: 'url(#pl-wood)' }, treeG);
       var top = [baseX + 2, baseY - H0];
       S('path', { d: 'M' + baseX + ',' + baseY + ' C' + (baseX - 3) + ',' + (baseY - H0 * 0.4) + ' ' + (baseX + 5) + ',' + (baseY - H0 * 0.7) + ' ' + top[0] + ',' + top[1], stroke: '#5d4b39', 'stroke-width': 3.4, fill: 'none', 'stroke-linecap': 'round' }, layerTrunk);
-      S('path', { d: 'M' + (baseX + 1) + ',' + (baseY - H0 * 0.55) + ' L113,' + (baseY - H0 * 0.6) + ' M' + (baseX + 2) + ',' + (baseY - H0 * 0.85) + ' L113,' + (baseY - H0 * 0.88), stroke: '#b7a47c', 'stroke-width': 1.1, fill: 'none' }, treeG);
+      S('path', { d: 'M' + (baseX + 1) + ',' + (baseY - H0 * 0.55) + ' L113,' + (baseY - H0 * 0.6) + ' M' + (baseX + 2) + ',' + (baseY - H0 * 0.85) + ' L113,' + (baseY - H0 * 0.88), stroke: '#7c9fb7', 'stroke-width': 1.1, fill: 'none' }, treeG);
       branch(top[0], top[1], -0.5, 16, 2, 1); branch(top[0], top[1], 0.55, 15, 2, 1); branch(top[0] - 1, top[1] + 8, -1.1, 12, 1.6, 0);
       tips.push([top[0], top[1] - 4, 11]);
     } else {
@@ -301,9 +301,9 @@
     // foliage: a dark mass behind every cluster, then the leaves: narrow pointed olive leaves, dark grey-green tops and silver undersides
     // (lit from the upper left). Leaves of one colour are ONE path (a few nodes per tree, not thousands).
     var dens = (lt ? 0.5 : 1) * (thirsty ? 0.6 : 1), DARK = thirsty ? ['#7d7550', '#6b6545', '#5f5a3e'] : ['#45512b', '#55633a', '#63723f', '#3b4626'],
-      SILV = thirsty ? ['#b3a978', '#a29a6c'] : ['#9aa57f', '#b2b996', '#c4c9ab', '#8a9670'];
+      SILV = thirsty ? ['#789bb3', '#6c8ca2'] : ['#9aa57f', '#b2b996', '#c4c9ab', '#8a9670'];
     for (i = 0; i < tips.length; i++) {
-      S('ellipse', { cx: tips[i][0], cy: tips[i][1] + 1, rx: tips[i][2] * 1.12, ry: tips[i][2] * 0.86, fill: thirsty ? '#4d4930' : '#2e3922', opacity: 0.6 }, layerBack);
+      S('ellipse', { cx: tips[i][0], cy: tips[i][1] + 1, rx: tips[i][2] * 1.12, ry: tips[i][2] * 0.86, fill: thirsty ? '#30414d' : '#2e3922', opacity: 0.6 }, layerBack);
       S('ellipse', { cx: tips[i][0] - tips[i][2] * 0.25, cy: tips[i][1] - tips[i][2] * 0.2, rx: tips[i][2] * 0.8, ry: tips[i][2] * 0.6, fill: thirsty ? '#6b6545' : '#4a5833', opacity: 0.45 }, layerBack);
     }
     var leaves = 0, bucket = {}, cols = [], minY = 999, minX = 999, maxX = -999;
@@ -329,7 +329,7 @@
       var cx0 = (minX + maxX) / 2, rx0 = (maxX - minX) / 2 * 0.92, top0 = minY + 4, bot0 = 0;
       for (i = 0; i < tips.length; i++) bot0 = Math.max(bot0, tips[i][1] + tips[i][2] * 0.5);
       var ry0 = (bot0 - top0) / 2, cy0 = top0 + ry0;
-      layerBack.insertBefore(S('ellipse', { cx: cx0.toFixed(1), cy: cy0.toFixed(1), rx: rx0.toFixed(1), ry: (ry0 * 0.92).toFixed(1), fill: thirsty ? '#4d4930' : '#2c3720', opacity: 0.85 }), layerBack.firstChild);
+      layerBack.insertBefore(S('ellipse', { cx: cx0.toFixed(1), cy: cy0.toFixed(1), rx: rx0.toFixed(1), ry: (ry0 * 0.92).toFixed(1), fill: thirsty ? '#30414d' : '#2c3720', opacity: 0.85 }), layerBack.firstChild);
       var nf = Math.round(rx0 * ry0 * 0.1 * dens);
       for (i = 0; i < nf; i++) {
         var fa = R() * Math.PI * 2, fr = Math.sqrt(R()), fx = cx0 + Math.cos(fa) * fr * rx0, fy = cy0 + Math.sin(fa) * fr * ry0 * 0.9;
@@ -349,7 +349,7 @@
       if (rv < 0.25) oGreen += e; else if (rv < 0.62) oPurple += e; else oDark += e;
       glint += 'M' + (x - 0.9).toFixed(1) + ',' + (y - 1.3).toFixed(1) + 'a0.8,0.8 0 1,0 0.01,0Z';
     }
-    if (oGreen) S('path', { d: oGreen, fill: '#848235', stroke: '#2e2a12', 'stroke-width': 0.35 }, layerFruit);
+    if (oGreen) S('path', { d: oGreen, fill: '#356484', stroke: '#12232e', 'stroke-width': 0.35 }, layerFruit);
     if (oPurple) S('path', { d: oPurple, fill: '#4a2c45', stroke: '#1a1316', 'stroke-width': 0.35 }, layerFruit);
     if (oDark) S('path', { d: oDark, fill: '#2b2129', stroke: '#120d10', 'stroke-width': 0.35 }, layerFruit);
     if (glint) S('path', { d: glint, fill: '#fff6e8', opacity: 0.55 }, layerFruit);
@@ -445,7 +445,7 @@
     S('ellipse', { cx: cx, cy: cy, rx: rx, ry: ry, fill: 'none', stroke: 'url(#pl-gold)', 'stroke-width': 1.1 }, g);
     for (i = 0; i < 14; i++) {
       a = i / 14 * Math.PI * 2; x = cx + Math.cos(a) * rx; y = cy + Math.sin(a) * ry;
-      S('ellipse', { cx: x.toFixed(2), cy: y.toFixed(2), rx: 2.1, ry: 0.9, fill: i % 2 ? '#e8c873' : '#b08a35', transform: 'rotate(' + (a * 180 / Math.PI + 60).toFixed(0) + ' ' + x.toFixed(2) + ' ' + y.toFixed(2) + ')' }, g);
+      S('ellipse', { cx: x.toFixed(2), cy: y.toFixed(2), rx: 2.1, ry: 0.9, fill: i % 2 ? '#73b9e8' : '#357fb0', transform: 'rotate(' + (a * 180 / Math.PI + 60).toFixed(0) + ' ' + x.toFixed(2) + ' ' + y.toFixed(2) + ')' }, g);
     }
   }
   function head(g, cp, cx, cy, bun) {
@@ -623,11 +623,11 @@
     var box = H('div', 'pl-hb', null, el), icon = S('svg', { viewBox: '0 0 48 48', 'class': 'pl-salpinx', 'aria-hidden': 'true' }, box);
     S('circle', { cx: 24, cy: 24, r: 23, fill: 'url(#pl-bronze)' }, icon);
     S('circle', { cx: 24, cy: 24, r: 20.6, fill: '#2a2119' }, icon);
-    S('path', { d: 'M7,26.4 L30,23.2 L30,25.6 L7,27.8 Z', fill: 'url(#pl-gold)', stroke: '#6b4f1c', 'stroke-width': 0.5 }, icon);
-    S('path', { d: 'M29.4,23.3 C33,22.4 36.4,19.8 38.6,16.4 C40.6,21.4 40.8,27 39,32 C36.6,29 33,26.6 29.4,25.5 Z', fill: 'url(#pl-gold)', stroke: '#6b4f1c', 'stroke-width': 0.6 }, icon);
-    S('ellipse', { cx: 38.8, cy: 24.2, rx: 1.3, ry: 7.7, fill: '#8d6c25', transform: 'rotate(-6 38.8 24.2)' }, icon);
-    S('rect', { x: 15, y: 24.4, width: 2.2, height: 3.6, rx: 0.6, fill: '#8d6c25', transform: 'rotate(-8 16 26)' }, icon);
-    S('path', { d: 'M5.4,25.6 L8.6,25.2 L8.8,28.2 L5.6,28.4 Z', fill: '#8d6c25' }, icon);
+    S('path', { d: 'M7,26.4 L30,23.2 L30,25.6 L7,27.8 Z', fill: 'url(#pl-gold)', stroke: '#1c4b6b', 'stroke-width': 0.5 }, icon);
+    S('path', { d: 'M29.4,23.3 C33,22.4 36.4,19.8 38.6,16.4 C40.6,21.4 40.8,27 39,32 C36.6,29 33,26.6 29.4,25.5 Z', fill: 'url(#pl-gold)', stroke: '#1c4b6b', 'stroke-width': 0.6 }, icon);
+    S('ellipse', { cx: 38.8, cy: 24.2, rx: 1.3, ry: 7.7, fill: '#25638d', transform: 'rotate(-6 38.8 24.2)' }, icon);
+    S('rect', { x: 15, y: 24.4, width: 2.2, height: 3.6, rx: 0.6, fill: '#25638d', transform: 'rotate(-8 16 26)' }, icon);
+    S('path', { d: 'M5.4,25.6 L8.6,25.2 L8.8,28.2 L5.6,28.4 Z', fill: '#25638d' }, icon);
     S('path', { d: 'M17,30 C22,36 28,36 31,31', fill: 'none', stroke: '#c96a4a', 'stroke-width': 1.1, 'stroke-linecap': 'round' }, icon);
     S('path', { d: 'M30.6,31.2 l2.6,3.4 l-3.6,0.4', fill: '#c96a4a' }, icon);
     var txt = H('div', 'pl-hb-text', null, box), kick = H('p', 'pl-kicker', '', txt), cry = H('p', 'pl-cry', '', txt), plain = H('p', 'pl-plain', '', txt);
@@ -663,15 +663,15 @@
     var o = (d && d.oracle) || null, top = H('div', 'pl-or-top', null, el), art = S('svg', { viewBox: '0 0 80 96', 'class': 'pl-tripod' + (still(opts) ? '' : ' pl-move'), 'aria-hidden': 'true' }, top);
     // the Pythia's tripod with its bowl, and smoke rising
     var sm = S('g', { 'class': 'pl-smoke' }, art);
-    S('path', { d: 'M40,40 C34,32 46,26 39,18 C34,12 42,6 40,1', fill: 'none', stroke: '#cfc4b2', 'stroke-width': 2.2, 'stroke-linecap': 'round', opacity: 0.35 }, sm);
-    S('path', { d: 'M44,40 C50,33 40,27 46,19 C50,14 45,8 48,3', fill: 'none', stroke: '#cfc4b2', 'stroke-width': 1.4, 'stroke-linecap': 'round', opacity: 0.25 }, sm);
+    S('path', { d: 'M40,40 C34,32 46,26 39,18 C34,12 42,6 40,1', fill: 'none', stroke: '#b2c3cf', 'stroke-width': 2.2, 'stroke-linecap': 'round', opacity: 0.35 }, sm);
+    S('path', { d: 'M44,40 C50,33 40,27 46,19 C50,14 45,8 48,3', fill: 'none', stroke: '#b2c3cf', 'stroke-width': 1.4, 'stroke-linecap': 'round', opacity: 0.25 }, sm);
     S('ellipse', { cx: 40, cy: 44, rx: 22, ry: 5, fill: 'url(#pl-gold)' }, art);
     S('path', { d: 'M18,44 C20,54 30,58 40,58 C50,58 60,54 62,44 Z', fill: 'url(#pl-bronze)', stroke: '#4a3018', 'stroke-width': 0.6 }, art);
-    S('path', { d: 'M24,50 C30,53 50,53 56,50', fill: 'none', stroke: '#e2b878', 'stroke-width': 0.6, opacity: 0.7 }, art);
+    S('path', { d: 'M24,50 C30,53 50,53 56,50', fill: 'none', stroke: '#78b8e2', 'stroke-width': 0.6, opacity: 0.7 }, art);
     S('path', { d: 'M26,56 L14,92 M40,58 L40,94 M54,56 L66,92', stroke: 'url(#pl-bronze)', 'stroke-width': 2.4, 'stroke-linecap': 'round' }, art);
-    S('path', { d: 'M20,74 C30,70 50,70 60,74', fill: 'none', stroke: '#8d6c25', 'stroke-width': 1.2 }, art);
+    S('path', { d: 'M20,74 C30,70 50,70 60,74', fill: 'none', stroke: '#25638d', 'stroke-width': 1.2 }, art);
     S('ellipse', { cx: 40, cy: 44, rx: 18, ry: 3.2, fill: '#4a3424' }, art);
-    S('ellipse', { cx: 40, cy: 43.4, rx: 10, ry: 1.6, fill: '#f2c35e', opacity: 0.5 }, art);
+    S('ellipse', { cx: 40, cy: 43.4, rx: 10, ry: 1.6, fill: '#5eb7f2', opacity: 0.5 }, art);
     var hd = H('div', 'pl-or-head', null, top);
     H('p', 'pl-kicker', (o && o.speaker && o.speaker.name ? o.speaker.name + ', the Pythia' : 'The Pythia') + ' · Oracle of the day', hd);
     H('h2', 'pl-title', 'The oracle speaks', hd);
@@ -745,7 +745,7 @@
         var fl = S('g', { 'class': 'pl-flame' + (inRun && last ? ' pl-flame-lead' : ''), transform: 'translate(' + fx.toFixed(1) + ',' + fy.toFixed(1) + ')' }, svg);
         S('circle', { cx: 0, cy: -5, r: inRun ? 11 : 7, fill: 'url(#pl-glow)' }, fl);
         S('path', { d: 'M0,1 C-4.4,-2 -3.6,-7 0,-12.6 C1.2,-8.6 4.6,-6.4 3.4,-2 C2.8,0 1.6,1 0,1 Z', fill: 'url(#pl-flame)' }, fl);
-        S('path', { d: 'M0,0 C-1.6,-1.6 -1.4,-4 0,-6.4 C0.8,-4.4 1.8,-3 1.2,-1 Z', fill: '#fff1c4', opacity: 0.85 }, fl);
+        S('path', { d: 'M0,0 C-1.6,-1.6 -1.4,-4 0,-6.4 C0.8,-4.4 1.8,-3 1.2,-1 Z', fill: '#c4e7ff', opacity: 0.85 }, fl);
       } else {
         var sm = S('g', { 'class': 'pl-smoke' }, svg);
         S('path', { d: 'M' + fx.toFixed(1) + ',' + fy.toFixed(1) + ' c-3,-4 3,-7 0,-11 c-2,-3 1,-5 0,-7', fill: 'none', stroke: '#3a2e26', 'stroke-width': 1.2, 'stroke-linecap': 'round', opacity: 0.6 }, sm);
@@ -1004,7 +1004,7 @@
       '.pl-btn:focus-visible,.pl-fest:focus-visible,.pl-jar:focus-visible,.pl-facts summary:focus-visible{outline:2px solid var(--oly-th-a8, #d7dbe1);outline-offset:2px}',
       '.pl-chip{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid var(--oly-th-n8, #2c2f33);color:var(--oly-th-n30, #c8ccd2)}',
       '.pl-chip-funded,.pl-chip-record{color:var(--oly-th-n3, #101214);background:linear-gradient(135deg,var(--oly-th-a12, #e1e4e8),var(--oly-th-a8, #d7dbe1));border-color:var(--oly-th-a4, #3a3b3f)}.pl-chip-paper{color:var(--oly-th-n30, #c8ccd2);border-style:dashed}.pl-chip-eval{color:var(--oly-th-n37, #f3f3f5);border-color:var(--oly-th-a5, #585b60)}',
-      '.pl-tag{display:inline-block;margin:4px 0 0;font-size:12px}.pl-warn{color:var(--oly-th-warn, #f1c14b)}',
+      '.pl-tag{display:inline-block;margin:4px 0 0;font-size:12px}.pl-warn{color:var(--oly-th-warn, #f1984b)}',
       /* herald */
       '.pl-herald{background:linear-gradient(100deg,var(--oly-th-n6, #232629) 0%,var(--oly-th-n5, #1f2124) 60%,var(--oly-th-n4, #17191c) 100%);border-color:var(--oly-th-a2, #333539);padding-bottom:8px}',
       '.pl-herald:before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,var(--oly-th-a4, #3a3b3f),var(--oly-th-a12, #e1e4e8),var(--oly-th-a8, #d7dbe1),var(--oly-th-a4, #3a3b3f))}',
@@ -1062,7 +1062,7 @@
       /* placed in an app (data-polis-life): one of the page's AGORA v2 cards, same radius, edge, shadow and title size as its neighbours */
       '.pl-placed{margin:0;border-radius:20px;border-color:rgba(var(--oly-th-n37-rgb, 243, 243, 245),.075);box-shadow:var(--ag-e2,0 6px 18px rgba(0,0,0,.35));padding:16px 16px 14px}',
       '.pl-placed.pl-herald{border-color:rgba(var(--oly-th-a8-rgb, 215, 219, 225),.32)}.pl-placed .pl-title{font-size:var(--ag-fs-h3,18px)}.pl-placed .pl-head{margin-bottom:12px}',
-      '.pl-placed.pl-stoic{padding:12px}.pl-placed .pl-demo{color:var(--oly-th-warn, #f1c14b);margin-top:10px}',
+      '.pl-placed.pl-stoic{padding:12px}.pl-placed .pl-demo{color:var(--oly-th-warn, #f1984b);margin-top:10px}',
       '@media (max-width:360px){.pl-hall{grid-template-columns:repeat(2,minmax(0,1fr))}}',
       '@media (prefers-reduced-motion:reduce){.pl-piece *{animation:none!important;transition:none!important}}',
       'html[data-oly-lite="1"] .pl-piece *{animation:none!important}'

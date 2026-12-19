@@ -152,7 +152,7 @@ export async function makeShareImage(b) {
   x.fillStyle = pill; x.font = `800 38px ${mono}`; x.fillText(L.verdict, 112, 435);
   // the three bars
   const hi = Math.max(10, ...L.bars.map(([, v]) => Math.abs(v))), base = 880;
-  x.strokeStyle = 'rgba(243, 236, 224,.25)'; x.lineWidth = 2; x.beginPath(); x.moveTo(84, base); x.lineTo(W - 84, base); x.stroke();
+  x.strokeStyle = 'rgba(224, 235, 243,.25)'; x.lineWidth = 2; x.beginPath(); x.moveTo(84, base); x.lineTo(W - 84, base); x.stroke();
   L.bars.forEach(([name, v], i) => {
     const bx = 120 + i * 300, h = Math.max(6, (Math.abs(v) / hi) * 260), up = v >= 0;
     x.fillStyle = up ? '#9bab63' : '#c96a4a'; x.fillRect(bx, up ? base - h : base, 200, h);
@@ -161,7 +161,7 @@ export async function makeShareImage(b) {
   });
   x.fillStyle = 'rgba(155, 171, 99,.6)'; x.font = `500 26px ${mono}`; x.fillText('$ PER TRADE, ONE MICRO, AFTER COSTS', 84, 1040);
   // the plain-words sentence, wrapped
-  x.fillStyle = '#f3ece0'; x.font = `500 34px ${mono}`;
+  x.fillStyle = '#e0ebf3'; x.font = `500 34px ${mono}`;
   const words = L.text.split(' '); let line = '', y = 1110;
   for (const w of words) { const t = line ? line + ' ' + w : w; if (x.measureText(t).width > W - 168 && line) { x.fillText(line, 84, y); line = w; y += 46; if (y > 1230) { line += '...'; break; } } else line = t; }
   if (y <= 1260) x.fillText(line, 84, y);

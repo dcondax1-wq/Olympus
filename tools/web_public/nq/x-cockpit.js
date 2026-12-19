@@ -437,7 +437,7 @@ function stage(c, M) {
 }
 
 // ---- the 3D view in NQX.gl's shared context (gl lane: nq/x-gl.js). Any failure keeps the CSS 3D ladder. --------------------------------
-const COL = { stop: '#ff6b81', bestop: '#77db89', entry: '#f2eefb', be: '#77db89', target: '#f1c14b' };
+const COL = { stop: '#ff6b81', bestop: '#77db89', entry: '#f2eefb', be: '#77db89', target: '#4baff1' };
 // ---- v8 "OLYMPUS BEYOND": the trade in a time x price space. The real price path since the entry (the chart post's 5-min closes + the live
 // price) is replayed as a glowing light trail; stop and target are light walls across the whole span (the stop's curtain hangs down, the
 // target's rises), the entry is a translucent position plane, the bead + targeting reticle ride the end of the trail. Still view: it draws on
@@ -483,9 +483,9 @@ function gl3d(st, c) {
         g.__line = line; g.__wall = wall; g.__pl = g.children.find((o) => o !== line && o !== wall && o.isMesh) || null; add(g); return g;
       });
       // the trail (the real path) + a soft glow tube under it, rebuilt when the path changes
-      const trailMat = basic('#f1c14b', 1), glowMat = basic('#f1c14b', 0.22);
+      const trailMat = basic('#4baff1', 1), glowMat = basic('#4baff1', 0.22);
       let trail = null, tglow = null, pathKey = '';
-      const bead = add(new T.Group()), core = new T.Mesh(new T.SphereGeometry(0.07, 24, 16), new T.MeshBasicMaterial({ color: new T.Color('#f1c14b') })); bead.add(core);
+      const bead = add(new T.Group()), core = new T.Mesh(new T.SphereGeometry(0.07, 24, 16), new T.MeshBasicMaterial({ color: new T.Color('#4baff1') })); bead.add(core);
       const halo = H && H.glowSprite ? H.glowSprite('gold', 0.8) : null; if (halo) bead.add(halo);
       const ret = new T.Group(); ret.scale.setScalar(1.25); bead.add(ret);
       ret.add(new T.Mesh(new T.RingGeometry(0.3, 0.315, 64), basic('#9d59ee', 0.35)));
@@ -493,7 +493,7 @@ function gl3d(st, c) {
       let arc = null;
       const setArc = (f) => { if (er) { er.set(Math.max(0, f)); if (er.setColor) er.setColor(f >= 0 ? 'gold' : '#ff6b81'); return; }
         if (arc) { ret.remove(arc); arc.geometry.dispose(); } const k = Math.max(0.001, Math.min(1, f));
-        arc = new T.Mesh(new T.RingGeometry(0.296, 0.33, 64, 1, Math.PI / 2, -k * Math.PI * 2), basic(f >= 0 ? '#f1c14b' : '#ff6b81', 0.95)); ret.add(arc); };
+        arc = new T.Mesh(new T.RingGeometry(0.296, 0.33, 64, 1, Math.PI / 2, -k * Math.PI * 2), basic(f >= 0 ? '#4baff1' : '#ff6b81', 0.95)); ret.add(arc); };
       const inner = new T.Group(); ret.add(inner);
       for (let i = 0; i < 4; i++) inner.add(new T.Mesh(new T.RingGeometry(0.19, 0.2, 24, 1, i * Math.PI / 2 + 0.25, Math.PI / 2 - 0.5), basic('#f2eefb', 0.55)));
       // gl v8 particles, bound to a REAL event only: the fill. A trade opened <= 5 min ago gets one burst of order streaks along its trail
@@ -518,10 +518,10 @@ function gl3d(st, c) {
             tglow = add(new T.Mesh(new T.TubeGeometry(curve, seg, 0.04, 6, false), glowMat));
           }
         }
-        trailMat.color.set(stale ? '#8a7fa0' : c.openUsd != null && c.openUsd < 0 ? '#ff6b81' : '#f1c14b'); glowMat.color.copy(trailMat.color);
+        trailMat.color.set(stale ? '#8a7fa0' : c.openUsd != null && c.openUsd < 0 ? '#ff6b81' : '#f1984b'); glowMat.color.copy(trailMat.color);
         const end = pts.length ? pts[pts.length - 1] : null;
         if (end) { goal = end; if (!cur) cur = end.clone(); bead.visible = true; } else bead.visible = false;
-        core.material.color.set(stale ? '#8a7fa0' : '#f1c14b'); if (halo) halo.visible = !stale; setArc(frac);
+        core.material.color.set(stale ? '#8a7fa0' : '#f1984b'); if (halo) halo.visible = !stale; setArc(frac);
         const fk = 'fill:' + c.key;
         if (em && pts.length >= 2 && !BURST.has(fk) && Date.now() / 1000 - c.t <= FRESH_EVENT_S && !reduced()) {
           BURST.add(fk); const a = pts[0], b = pts[pts.length - 1];
@@ -641,7 +641,7 @@ function tradeCard(c, M, demo) {
 function ring(frac) {
   const sz = 132, r = 52, C = 2 * Math.PI * r, s = sv('svg', { viewBox: `0 0 ${sz} ${sz}`, class: 'xc-ring', 'aria-hidden': 'true' });
   const defs = sv('defs', {}), gr = sv('linearGradient', { id: 'xcRingG', x1: '0', y1: '0', x2: '1', y2: '1' });
-  gr.appendChild(sv('stop', { offset: '0', 'stop-color': '#9d59ee' })); gr.appendChild(sv('stop', { offset: '1', 'stop-color': '#f1c14b' })); defs.appendChild(gr); s.appendChild(defs);
+  gr.appendChild(sv('stop', { offset: '0', 'stop-color': '#9d59ee' })); gr.appendChild(sv('stop', { offset: '1', 'stop-color': '#4baff1' })); defs.appendChild(gr); s.appendChild(defs);
   const c0 = sz / 2;
   s.appendChild(sv('circle', { cx: c0, cy: c0, r: 62, class: 'xc-ring-out' }));                        // the standby scope: outer hairline + 4 crosshair ticks
   for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; s.appendChild(sv('line', { x1: c0 + Math.cos(a) * 58, y1: c0 + Math.sin(a) * 58, x2: c0 + Math.cos(a) * 65, y2: c0 + Math.sin(a) * 65, class: 'xc-ring-tick' })); }

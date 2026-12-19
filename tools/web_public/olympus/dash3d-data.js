@@ -10,7 +10,7 @@
 //   tiles(doc)            the Jarvis home tiles (#hfirst): label, tone, the app each one opens
 // Pure helpers (fresh, height, level, ageWords) are exported for tests/test_dash3d.py (node).
 
-export const COLORS = { violet: '#7a7d80', gold: '#f1c14b', mint: '#77db89', red: '#ff6b5e', grey: '#66696c', ink: '#e7eaed' };
+export const COLORS = { violet: '#7a7d80', gold: '#4baff1', mint: '#77db89', red: '#ff6b5e', grey: '#66696c', ink: '#e7eaed' };
 const LEVEL = { ok: 'mint', good: 'mint', warn: 'gold', bad: 'red', stale: 'grey', off: 'grey' };
 export const level = (lv) => LEVEL[String(lv || '').toLowerCase()] || 'grey';
 export const levelColor = (lv) => COLORS[level(lv)];

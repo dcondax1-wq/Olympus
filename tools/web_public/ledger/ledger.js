@@ -224,8 +224,8 @@ function barsChart(rows) {
     if (dn[i] > 0) svg.append(sv('rect', { x: x + w / 2, y: sc(0), width: w / 2 - 1, height: Math.max(1, sc(-dn[i]) - sc(0)), rx: 2, fill: '#c96a4a' }));
     svg.append(sv('text', { x: padL + i * bw + bw / 2, y: H - 6, 'text-anchor': 'middle' }, C.monthName(r.ym)));
   });
-  svg.append(sv('polyline', { points: rows.map((r, i) => `${padL + i * bw + bw / 2},${sc(r.cum)}`).join(' '), fill: 'none', stroke: '#c8a24a', 'stroke-width': 2, 'stroke-linejoin': 'round' }));
-  rows.forEach((r, i) => svg.append(sv('circle', { cx: padL + i * bw + bw / 2, cy: sc(r.cum), r: 2.6, fill: '#c8a24a' })));
+  svg.append(sv('polyline', { points: rows.map((r, i) => `${padL + i * bw + bw / 2},${sc(r.cum)}`).join(' '), fill: 'none', stroke: '#4a96c8', 'stroke-width': 2, 'stroke-linejoin': 'round' }));
+  rows.forEach((r, i) => svg.append(sv('circle', { cx: padL + i * bw + bw / 2, cy: sc(r.cum), r: 2.6, fill: '#4a96c8' })));
   return svg;
 }
 function heatChart(map, today) {
@@ -263,7 +263,7 @@ function calGrid(month, m) {
 }
 function cashView() {
   const m = S.model, t = m.totals, out = [];
-  const leg = h('div', 'legend'); [['#7f8a52', 'money in'], ['#c96a4a', 'money out'], ['#c8a24a', 'running total']].forEach(([c, l]) => { const s = h('span'); const i = h('i'); i.style.background = c; s.append(i, document.createTextNode(l)); leg.append(s); });
+  const leg = h('div', 'legend'); [['#7f8a52', 'money in'], ['#c96a4a', 'money out'], ['#4a96c8', 'running total']].forEach(([c, l]) => { const s = h('span'); const i = h('i'); i.style.background = c; s.append(i, document.createTextNode(l)); leg.append(s); });
   out.push(card('Monthly waterfall', barsChart(m.months), leg, h('p', '', 'Each month: what came in, what went out, and the running total of your net profit. Kalshi counts by the bot\'s own daily results.')));
   const map = C.daily(m.list, m.feed, C.addDays(m.today, -98), m.today);
   out.push(card('Cash flow by day', heatChart(map, m.today), h('p', '', 'Green = more came in than went out that day, red = the opposite. Empty = nothing happened. Last 14 weeks.')));
@@ -272,7 +272,7 @@ function cashView() {
   const nav = h('div', 'mnav'), prev = h('button', 'btn sm', '‹'), next = h('button', 'btn sm', '›'), lab = h('b', '', `${C.monthName(cm).replace("'", '20')}`.replace(/(\w{3}) 20(\d\d)/, (a, b, c) => `${b} 20${c}`));
   prev.type = 'button'; prev.dataset.act = 'cal'; prev.dataset.d = '-1'; prev.setAttribute('aria-label', 'Previous month'); next.type = 'button'; next.dataset.act = 'cal'; next.dataset.d = '1'; next.setAttribute('aria-label', 'Next month'); nav.append(prev, lab, next);
   const pc = card('Payout calendar', nav, calGrid(cm, m), h('div', 'legend', null));
-  const lg2 = pc.lastChild; for (const [c, l] of [['rgba(224, 176, 96,.6)', 'requested'], ['rgba(224, 176, 96,.6)', 'received'], ['rgba(75, 122, 153,.8)', 'a repeating cost is due']]) { const s = h('span'); const i = h('i'); i.style.background = c; s.append(i, document.createTextNode(l)); lg2.append(s); }
+  const lg2 = pc.lastChild; for (const [c, l] of [['rgba(96, 173, 224,.6)', 'requested'], ['rgba(96, 173, 224,.6)', 'received'], ['rgba(75, 122, 153,.8)', 'a repeating cost is due']]) { const s = h('span'); const i = h('i'); i.style.background = c; s.append(i, document.createTextNode(l)); lg2.append(s); }
   if (pay.pending.length) pc.append(kv(pay.pending.map((p) => [`${acctName(p.acct)} · asked ${p.date}`, `${C.money(p.amount)} · waiting ${p.waiting} day${p.waiting === 1 ? '' : 's'}`, p.waiting > 7 ? 'neg' : ''])), h('p', '', 'MFFU\'s payout time is not in the rulebook, so Ledger only shows how long each request has waited. Check your MFFU dashboard if it feels long.'));
   else pc.append(h('p', '', pay.requested.length ? 'No payout is waiting: every request has a matching payout received.' : 'No payout requested yet.'));
   const plans = pay.plans;

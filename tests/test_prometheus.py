@@ -463,10 +463,10 @@ def _upgrade_checks(p):
     p.wait_for_timeout(300)
     check("f. Hall: a tap on a row opens that creature's card", p.is_visible("#card") and f"#{rows[1]}" in p.inner_text("#card-h"))
     p.click("#cardX")
-    got = p.evaluate("""() => { applyTheme({ accent: '#33ccff', '--gold': '#ffee00' }); const cs = getComputedStyle(document.documentElement);
+    got = p.evaluate("""() => { applyTheme({ accent: '#33ccff', '--gold': '#0099ff' }); const cs = getComputedStyle(document.documentElement);
         return [cs.getPropertyValue('--fire').trim(), cs.getPropertyValue('--gold').trim()]; }""")
-    check("f. applyTheme(tokens): the page's colours follow the theme", got == ["#33ccff", "#ffee00"], got)
-    p.evaluate("applyTheme({ accent: '#ff7a1a', '--gold': '#ffc24a' })")
+    check("f. applyTheme(tokens): the page's colours follow the theme", got == ["#33ccff", "#0099ff"], got)
+    p.evaluate("applyTheme({ accent: '#ff7a1a', '--gold': '#4ab7ff' })")
     ctx = p.context.browser.new_context(viewport={"width": 390, "height": 844})
     ctx.add_init_script(THEME_STUB % "true")
     q = ctx.new_page()

@@ -1,5 +1,5 @@
-/* STRATEGIES HUB (day-strathub 2026-12-02). OLYMPUS NIGHT: black, cards #121519, violet outlines + #7a7d81 glow, gold #f1c14b accents, mint #77db89 up. */
-:root{--bg:#0f1012;--card:#1a1b1e;--card2:#1a1b1e;--line:#2a2d31;--line2:#34373c;--glow:#7a7d81;--gold:#f1c14b;--mint:#77db89;--red:#ff6b81;--fg:#eef0f3;--mut:#a7acb3;--grey:#696c70}
+/* STRATEGIES HUB (day-strathub 2026-12-02). OLYMPUS NIGHT: black, cards #121519, violet outlines + #7a7d81 glow, gold #4baff1 accents, mint #77db89 up. */
+:root{--bg:#0f1012;--card:#1a1b1e;--card2:#1a1b1e;--line:#2a2d31;--line2:#34373c;--glow:#7a7d81;--gold:#4baff1;--mint:#77db89;--red:#ff6b81;--fg:#eef0f3;--mut:#a7acb3;--grey:#696c70}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 -apple-system,system-ui,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%;overflow-x:hidden}
 body{background:#0f1012}
@@ -71,7 +71,7 @@ h4{margin:12px 0 6px;font-size:12px;color:var(--gold);text-transform:uppercase;l
 /* footer */
 .foot{color:var(--mut);font-size:13px;margin-top:16px}
 .foot p{margin:6px 0}
-.banner{padding:10px 12px;border-radius:12px;border:1px solid rgba(241,193,75,.4);color:var(--gold);font-weight:600;background:rgba(241,193,75,.06)}
+.banner{padding:10px 12px;border-radius:12px;border:1px solid rgba(75,175,241,.4);color:var(--gold);font-weight:600;background:rgba(75,175,241,.06)}
 .paper{color:var(--fg)}
 .foot a{color:var(--gold);display:inline-flex;align-items:center;min-height:44px;padding:0 6px}
 @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}

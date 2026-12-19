@@ -396,7 +396,7 @@
   var ARENAS = [
     { id: 'nq', name: 'Trading', front: 'nq', line: 'The NQ bots: accounts now, the chart, every trade, risk', icon: 'Ν', tone: '#9d59ee',
       hubs: ['bots', 'today'], apps: ['today'], not: ['inbox', 'compass', 'stoa', 'hestia', 'helios', 'herald', 'pythia', 'oracle', 'pantheon', 'brain', 'pheme', 'delphi', 'forum'] },
-    { id: 'money', name: 'Money', front: 'business', frontPath: 'business/mffu.html', line: 'My MFFU accounts, payouts, real cash, taxes, the plan', icon: '$', tone: '#f1c14b',
+    { id: 'money', name: 'Money', front: 'business', frontPath: 'business/mffu.html', line: 'My MFFU accounts, payouts, real cash, taxes, the plan', icon: '$', tone: '#4baff1',
       hubs: ['money', 'plan'], not: ['agency', 'planner'] },
     { id: 'markets', name: 'Markets & Brain', front: 'spot-market', line: 'Market Brain, the morning brief, news days, the bots’ brains', icon: '◎', tone: '#77db89',
       hubs: [], apps: ['helios', 'herald', 'delphi', 'forum', 'pythia', 'pheme', 'oracle', 'pantheon', 'brain'] },
@@ -405,7 +405,7 @@
       hubs: ['jarvis', 'me'], apps: ['inbox', 'compass', 'stoa', 'hestia', 'planner'] },
     { id: 'data', name: 'Cities & Research', front: 'cities', frontPath: 'cities/world/index.html', line: 'The 3D cities and everything we ever tested', icon: '◈', tone: '#9d59ee',
       hubs: ['worlds', 'research'], not: ['kalshicity', 'tyche'] },
-    { id: 'agency', name: 'Websites', front: 'agency', line: 'The website business: leads, the site factory, the caller portal', icon: 'Ε', tone: '#f1c14b', hubs: [], apps: ['agency'] },
+    { id: 'agency', name: 'Websites', front: 'agency', line: 'The website business: leads, the site factory, the caller portal', icon: 'Ε', tone: '#4baff1', hubs: [], apps: ['agency'] },
     { id: 'else', name: 'Settings & Help', front: '', line: 'Look, the PC, help, the manual and the labs', icon: '⚙', tone: '#898497', hubs: ['settings'] }
   ];
   var AR = {}, ARN = {};

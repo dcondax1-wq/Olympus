@@ -32,21 +32,21 @@ export function materials({ lite = false, kit = null } = {}) {
   const phys = (c, rough, metal, extra) => { const m = new THREE.MeshPhysicalMaterial(Object.assign({ color: c, roughness: rough, metalness: metal || 0 }, extra)); list.push(m); return m; };
   const own = (m) => { list.push(m); return m; };
   const M = {};
-  M.marble = hd ? (kit && kit.marble ? own(kit.marble({ color: '#e9e3d5', vein: '#8d8272', gold: false, scale: 1.1 })) : phys('#e9e3d5', 0.34, 0, { clearcoat: 0.4, clearcoatRoughness: 0.2 })) : std('#d3cab6', 0.6);
+  M.marble = hd ? (kit && kit.marble ? own(kit.marble({ color: '#d5e1e9', vein: '#8d8272', gold: false, scale: 1.1 })) : phys('#d5e1e9', 0.34, 0, { clearcoat: 0.4, clearcoatRoughness: 0.2 })) : std('#b6c7d3', 0.6);
   M.stone = hd ? phys('#b4ab98', 0.5, 0, { clearcoat: 0.15 }) : std('#a39a86', 0.75);
   M.bronze = hd ? (kit && kit.metal ? own(kit.metal({ kind: 'gold', color: '#b98147', roughness: 0.5, envMapIntensity: 2.4, clearcoat: 0.1 })) : phys('#b98147', 0.5, 1, { clearcoat: 0.1, envMapIntensity: 2.4 })) : std('#a8743c', 0.5, 0.45);
-  M.gold = hd ? (kit && kit.metal ? own(kit.metal({ kind: 'gold', color: '#c8a24a', roughness: 0.36, envMapIntensity: 1.15, clearcoat: 0.12 })) : phys('#c8a24a', 0.36, 1, { clearcoat: 0.12, envMapIntensity: 1.15 })) : std('#c8a24a', 0.4, 0.45);
+  M.gold = hd ? (kit && kit.metal ? own(kit.metal({ kind: 'gold', color: '#4a96c8', roughness: 0.36, envMapIntensity: 1.15, clearcoat: 0.12 })) : phys('#4a96c8', 0.36, 1, { clearcoat: 0.12, envMapIntensity: 1.15 })) : std('#4a96c8', 0.4, 0.45);
   M.terra = hd ? phys('#a6573a', 0.62, 0, { clearcoat: 0.18, clearcoatRoughness: 0.5 }) : std('#b4552f', 0.7);
   M.bronze.side = THREE.DoubleSide; M.gold.side = THREE.DoubleSide;     // thin dishes, bowls and shells are seen from both sides
   M.ink = std('#2b2118', 0.7);                      // the dark of black-figure pottery, mortar lines and carved marks
   M.olive = std('#7f8a52', 0.7);
   M.wood = std('#7b5a3a', 0.72, 0, { side: THREE.DoubleSide });
-  M.cloth = std('#e6d7b2', 0.85, 0, { side: THREE.DoubleSide });      // sails and parchment
+  M.cloth = std('#b2d1e6', 0.85, 0, { side: THREE.DoubleSide });      // sails and parchment
   M.water = hd ? phys('#4b7a99', 0.22, 0, { clearcoat: 0.6 }) : std('#4b7a99', 0.45);
   M.glass = std('#d8e4e6', 0.12, 0, { transparent: true, opacity: 0.26, side: THREE.DoubleSide, depthWrite: false });
-  M.sand = std('#d9b36a', 0.9);
+  M.sand = std('#6aadd9', 0.9);
   M.flame = own(new THREE.MeshBasicMaterial({ color: new THREE.Color('#ff9a3c').multiplyScalar(hd ? 1.5 : 1), side: THREE.DoubleSide }));
-  M.flameCore = own(new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffd78a').multiplyScalar(hd ? 1.6 : 1), side: THREE.DoubleSide }));
+  M.flameCore = own(new THREE.MeshBasicMaterial({ color: new THREE.Color('#8ad0ff').multiplyScalar(hd ? 1.6 : 1), side: THREE.DoubleSide }));
   M.tile = std('#ffffff', 0.5);
   M.coal = std('#4a2418', 0.9, 0, hd ? { emissive: new THREE.Color('#8a3410'), emissiveIntensity: 0.6 } : {});
   M.lite = lite;
@@ -237,7 +237,7 @@ function owl(c) {
   mesh(g, box(0.3, 0.55, 0.07), M.wood, 0, 0.82, -0.34, -0.3);                                              // tail
   if (!lite) {
     const f = [];
-    for (let r = 0; r < 3; r++) for (let i = 0; i < 5 - (r % 2); i++) f.push({ p: [(i - (4 - (r % 2)) / 2) * 0.15, 1.0 + r * 0.17, 0.355 - r * 0.005], s: [0.075, 0.08, 0.03], c: r % 2 ? '#d9cdb0' : '#ffffff' });
+    for (let r = 0; r < 3; r++) for (let i = 0; i < 5 - (r % 2); i++) f.push({ p: [(i - (4 - (r % 2)) / 2) * 0.15, 1.0 + r * 0.17, 0.355 - r * 0.005], s: [0.075, 0.08, 0.03], c: r % 2 ? '#b0c9d9' : '#ffffff' });
     instanced(g, sph(1, 8, 6), M.marble, f);
   }
 }
@@ -807,7 +807,7 @@ function mosaic(c) {
   const { g, M, lite } = c, n = lite ? 7 : 13, size = 2.2, tile = size / n;
   mesh(g, box(2.7, 0.3, 2.7), M.stone, 0, 0.15, 0);
   mesh(g, box(2.5, 0.08, 2.5), M.marble, 0, 0.34, 0);
-  const pal = ['#d9b05a', '#b4552f', '#efe7d6', '#2b2118', '#7f8a52'], list = [], m = (n - 1) / 2;
+  const pal = ['#5aa6d9', '#b4552f', '#d6e5ef', '#2b2118', '#7f8a52'], list = [], m = (n - 1) / 2;
   for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
     const d = Math.max(Math.abs(i - m), Math.abs(j - m)), diag = Math.abs(Math.abs(i - m) - Math.abs(j - m)) < 0.5;
     list.push({ p: [(i - m) * tile, 0.4, (j - m) * tile], c: d === 0 ? pal[0] : diag && d < m ? pal[0] : pal[(d + 1) % 5] });
@@ -931,7 +931,7 @@ export function bake(g, o) {
   };
   g.traverse((m) => {
     if (!m.isMesh || (m.material && m.material.transparent)) return;
-    const c0 = m.material && m.material.color ? m.material.color : cc.set('#c8a24a');
+    const c0 = m.material && m.material.color ? m.material.color : cc.set('#4a96c8');
     if (m.isInstancedMesh) {
       for (let i = 0; i < m.count; i++) {
         m.getMatrixAt(i, m4); m4.premultiply(m.matrixWorld);
@@ -969,7 +969,7 @@ export function pedestal({ lite = false, radius = 1.5, M = null } = {}) {
 }
 /** warm light for a shape scene (colour temperature about 3000 K): a sun-side key, a soft fill, no coloured rim lights */
 export function warmLights(scene, { lite = false } = {}) {
-  const hemi = new THREE.HemisphereLight(0xfff0d8, 0x4a3a2a, lite ? 1.1 : 0.55), key = new THREE.DirectionalLight(0xffd9a6, lite ? 1.8 : 2.6), fill = new THREE.DirectionalLight(0xe9d6bd, 0.55);
+  const hemi = new THREE.HemisphereLight(0xd8efff, 0x4a3a2a, lite ? 1.1 : 0.55), key = new THREE.DirectionalLight(0xa6dbff, lite ? 1.8 : 2.6), fill = new THREE.DirectionalLight(0xbdd7e9, 0.55);
   key.position.set(3.2, 5.5, 4); fill.position.set(-4, 2, -3);
   scene.add(hemi, key, fill);
   return { hemi, key, fill, remove() { scene.remove(hemi, key, fill); } };

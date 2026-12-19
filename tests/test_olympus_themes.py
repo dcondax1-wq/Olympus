@@ -74,7 +74,7 @@ const area = {};
 // r. what an older version saved on this phone: a pick, its marks, a mix, the Gate's favourites, the grain layer, head copies of old looks
 const seed = { 'olympus.theme': 'marble', 'olympus.theme.v': '2', 'olympus.theme.night': '1', 'olympus.theme.night.v': '2',
   'olympus.themeMix': JSON.stringify({ district: { trading: 'amber' }, app: { nq: 'terminal' }, of: { nq: 'trading' } }), 'olympus.theme.fav': '["aurora","editorial"]',
-  'olympus.grain': '1', 'olympus.theme.look.page.marble': '{"id":"marble","scheme":"light","vars":{"--oly-th-n3":"#f4efe6"}}',
+  'olympus.grain': '1', 'olympus.theme.look.page.marble': '{"id":"marble","scheme":"light","vars":{"--oly-th-n3":"#e6eef4"}}',
   'olympus.theme.look.stage.marble': '{"id":"marble","scheme":"dark","vars":{"--oly-th-n3":"#1a1a1a"}}', 'olympus.theme.look.page.night': '{"id":"night","scheme":"dark","vars":{"--oly-th-n3":"#0e0f11"}}',
   'olympus.theme.paint.page.nq': '{"id":"marble","vars":{}}', 'olympus.theme.paint': '{"id":"editorial","vars":{}}', 'olympus.theme.noblur': '1', 'jfx': 'high', 'ren.theme': 'light' };
 const R = load(seed, '/nq/'), r = {};
@@ -94,7 +94,7 @@ const J = load({ 'olympus.theme': 'athena', 'olympus.theme.v': '2' }, '/jarvis/'
 r.jarvis = [J.T.id(), J.ls['olympus.theme'] || null];
 process.stdout.write(JSON.stringify({ TOKENS: T.TOKENS, JARVIS: T.JARVIS, GRID: T.GRID, STYLE: T.STYLE, list: T.list(), all: [T.get('agora'), T.get('night')],
   old: OLD.map((id) => T.get(id).id), here: [T.id(), T.global()], area, r,
-  mix0: T.mix('#7fe9ff', '#ff0000', 0), mixN: T.mix(0x02030a, '#ff0000', 0), harm0: T.harmonise('#ffcf5a', '#4da3ff', 0) }));
+  mix0: T.mix('#7fe9ff', '#ff0000', 0), mixN: T.mix(0x02030a, '#ff0000', 0), harm0: T.harmonise('#5abdff', '#4da3ff', 0) }));
 """
 
 
@@ -181,10 +181,10 @@ def test_static(data):
     check("a. the default's tokens are olympus.css's own values (glass, line, text, dim, shadow), mix 0 and harmony 0",
           all(d0[k] == v for k, v in kit.items()) and d0["accent"] == "#d6dae0" and d0["mix"] == 0 and d0["harmony"] == 0, (kit, d0))
     check("a. a 0 blend returns the colour untouched, same type (the default leaves every scene and accent as it was)",
-          data["mix0"] == "#7fe9ff" and data["mixN"] == 0x02030a and data["harm0"] == "#ffcf5a", data["mix0"])
+          data["mix0"] == "#7fe9ff" and data["mixN"] == 0x02030a and data["harm0"] == "#5abdff", data["mix0"])
     acc = {a: v["tokens"]["accent"] for a, v in data["area"].items()}
     check("a. each area wears its own Renaissance accent: neutral silver, trading NQ Summit gold, money mint, plan blue, kalshi teal, websites indigo",
-          acc == {"neutral": "#d6dae0", "trading": "#f1c14b", "money": "#77db89", "plan": "#6fa6d6", "kalshi": "#3fd3a0", "web": "#9d97f4"}, acc)
+          acc == {"neutral": "#d6dae0", "trading": "#4baff1", "money": "#77db89", "plan": "#6fa6d6", "kalshi": "#3fd3a0", "web": "#9d97f4"}, acc)
     for app in APPS:
         html = read(WEB, app, "index.html")
         i_th, i_js = html.find('<script src="../olympus/themes.js?v=o13"></script>'), html.find(f'../olympus/olympus.js?v=o39" data-app="{app}"')
@@ -515,9 +515,9 @@ def test_night_default(br, origin):
 SEED = {"olympus.theme": "marble", "olympus.theme.v": "2", "olympus.theme.night": "1", "olympus.theme.night.v": "2",
         "olympus.themeMix": json.dumps({"district": {"money": "stocks"}, "app": {"hub": "aurora", "ledger": "editorial"}, "of": {"ledger": "money"}}),
         "olympus.theme.fav": json.dumps(["aurora", "editorial"]), "olympus.grain": "1",
-        "olympus.theme.look.page.marble": json.dumps({"id": "marble", "scheme": "light", "style": "marble", "vars": {"--oly-th-n3": "#f4efe6", "--ag-night": "#f4efe6"}}),
+        "olympus.theme.look.page.marble": json.dumps({"id": "marble", "scheme": "light", "style": "marble", "vars": {"--oly-th-n3": "#e6eef4", "--ag-night": "#e6eef4"}}),
         "olympus.theme.look.page.aurora": json.dumps({"id": "aurora", "scheme": "dark", "style": "aurora", "vars": {"--oly-th-n3": "#0d1020"}}),
-        "olympus.theme.paint": json.dumps({"id": "editorial", "vars": {"--oly-th-n3": "#f6f1e7"}})}
+        "olympus.theme.paint": json.dumps({"id": "editorial", "vars": {"--oly-th-n3": "#e7f0f6"}})}
 
 
 def test_retired_browser(br, origin):
@@ -537,7 +537,7 @@ def test_retired_browser(br, origin):
     old = [k for k in o["keys"] if k in OLD_KEYS or (re.match(r"olympus\.theme\.(look|paint)", k) and not k.endswith(".night") and not re.search(r"\.night$|paint\.(page|stage)\.", k))]
     check("r. an old pick saved on the phone (Marble White, a mix with Glass Aurora / Editorial, the grain layer, the Gate's favourites): the first page clears every key,"
           " wears Renaissance (no old style, no grain layer, the graphite page) and offers only Renaissance",
-          o["theme"] == "night" and o["style"] in (None, "night") and not o["grain"] and not old and o["list"] == ["night"] and o["night"].lower() != "#f4efe6", o)
+          o["theme"] == "night" and o["style"] in (None, "night") and not o["grain"] and not old and o["list"] == ["night"] and o["night"].lower() != "#e6eef4", o)
     for name, path in (("hub", "/hub/index.html?h=money"), ("dashboard", "/"), ("kalshi", "/kalshi/")):
         try:
             p.goto(origin + path, wait_until="load")

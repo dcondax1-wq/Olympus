@@ -78,8 +78,8 @@
     return t.map(function (p) { var dx = cx - p[0], dy = cy - p[1], l = Math.hypot(dx, dy); return [p[0] + dx / l * d * 2.1, p[1] + dy / l * d * 2.1]; });
   }
   // gold leaf: rim (the bevel), face, column (a cylinder), the opening's bevel
-  var GOLD = { rim: [0, '#fff4d4', 0.16, '#e9c477', 0.55, '#a8762a', 1, '#4a2e0b'], face: [0, '#fbe3a6', 0.22, '#f0c873', 0.5, '#d29e45', 0.82, '#a87529', 1, '#c18f3e'],
-    col: [0, '#5e3d10', 0.12, '#a87a30', 0.3, '#f6dc9a', 0.4, '#ffeec4', 0.52, '#e2b55e', 0.78, '#a27026', 1, '#553608'], hole: [0, '#3c2507', 0.45, '#7a5119', 1, '#f2d38c'] };
+  var GOLD = { rim: [0, '#d4eeff', 0.16, '#77bbe9', 0.55, '#2a76a8', 1, '#4a2e0b'], face: [0, '#a6d9fb', 0.22, '#73bef0', 0.5, '#459ad2', 0.82, '#2975a8', 1, '#3e8dc1'],
+    col: [0, '#103f5e', 0.12, '#3078a8', 0.3, '#9ad1f6', 0.4, '#c4e7ff', 0.52, '#5eade2', 0.78, '#2670a2', 1, '#083655'], hole: [0, '#3c2507', 0.45, '#19537a', 1, '#8cc9f2'] };
   function temple(g, X, Y, k) {
     var b = 2.4, P = GOLD;
     tri(g, PED, X, Y); g.fillStyle = lin(g, 0, Y(226), 0, Y(392), P.rim); g.fill();
@@ -94,7 +94,7 @@
         for (var q = 1; q < 4; q++) {                                   // three flutes: a groove and its lit lip
           var fx = x0 + w * q / 4;
           g.fillStyle = 'rgba(58,36,8,' + (q === 1 ? 0.22 : 0.3) + ')'; g.fillRect(fx - 0.4, y0 + bb, 0.8, hh - 2 * bb);
-          g.fillStyle = 'rgba(255,240,205,' + (q === 1 ? 0.3 : 0.16) + ')'; g.fillRect(fx + 0.4, y0 + bb, 0.5, hh - 2 * bb);
+          g.fillStyle = 'rgba(205,235,255,' + (q === 1 ? 0.3 : 0.16) + ')'; g.fillRect(fx + 0.4, y0 + bb, 0.5, hh - 2 * bb);
         }
         g.fillStyle = lin(g, 0, y0, 0, y0 + hh, [0, 'rgba(40,24,4,.45)', 0.08, 'rgba(40,24,4,0)', 0.9, 'rgba(40,24,4,0)', 1, 'rgba(40,24,4,.35)']);
         g.fillRect(x0, y0, w, hh);
@@ -157,7 +157,7 @@
           out.push([x0 + c * cw, yy, ww, wh, hot ? 'rgba(255,246,226,1)' : rgba(col, a), floor ? fg : Math.floor(r() * G), hot]);
         }
       }
-      if (!i && lobby) out.push([p[0] + 1, p[1] + p[3] - lobby, p[2] - 2, lobby - 0.5, 'rgba(255,214,160,.5)', 0, false]);
+      if (!i && lobby) out.push([p[0] + 1, p[1] + p[3] - lobby, p[2] - 2, lobby - 0.5, 'rgba(160,217,255,.5)', 0, false]);
     }
   }
   // the lights of one layer drawn into G canvases (one per group, each cropped to its own windows): their opacity is the switch
@@ -317,12 +317,12 @@
     for (var lx = 10; lx < vw; lx += 34) {
       stg.fillStyle = '#1a1e2a'; stg.fillRect(lx - 0.4, gn - 20, 0.8, 11); stg.fillRect(lx - 0.4, gn - 20, 3, 0.8);
       blob(lmg, lx + 2.5, gn - 4.5, 15, 3.2, [0, 'rgba(255,180,107,.4)', 1, 'rgba(255,170,100,0)']);
-      blob(lmg, lx + 2.5, gn - 19.5, 5, 5, [0, 'rgba(255,236,200,1)', 0.25, 'rgba(255,190,120,.6)', 1, 'rgba(255,170,100,0)']);
+      blob(lmg, lx + 2.5, gn - 19.5, 5, 5, [0, 'rgba(200,233,255,1)', 0.25, 'rgba(255,190,120,.6)', 1, 'rgba(255,170,100,0)']);
     }
     var traffic = el('div', '', 'position:absolute;left:0;top:0;width:100%;height:100%', L3), cars = [];
     for (var ti = 0; ti < 14; ti++) {
       var rgt = ti % 2 === 0, tl = 26 + R() * 46, tyy = gn - (rgt ? 6.2 : 3.4), dur = 1500 + R() * 1400;
-      var bg = rgt ? 'linear-gradient(90deg,rgba(255,50,40,0),rgba(255,64,48,.55) 70%,#ff8a6a)' : 'linear-gradient(90deg,#fff8ec,rgba(255,236,205,.6) 30%,rgba(255,230,190,0))';
+      var bg = rgt ? 'linear-gradient(90deg,rgba(255,50,40,0),rgba(255,64,48,.55) 70%,#ff8a6a)' : 'linear-gradient(90deg,#fff8ec,rgba(205,235,255,.6) 30%,rgba(190,229,255,0))';
       var car = el('i', '', 'position:absolute;left:0;top:' + tyy.toFixed(1) + 'px;width:' + tl.toFixed(0) + 'px;height:1.6px;border-radius:1px;background:' + bg, traffic);
       cars.push([car, rgt, tl, dur, -R() * dur]);
     }
@@ -369,13 +369,13 @@
     var wx0 = ax - (wordU / 2) * u, letters = [], gmask = '', blur = Math.max(6, fs * 0.16);
     var sw = wordU * u + blur * 6, sh = fs + blur * 6, soft = can(hin, wx0 - blur * 3, wy - 0.73 * fs - blur * 3, sw, sh, 0.5), sfg = soft.g;
     var tiny = cnv(null, 0, 0, sw, sh, Math.min(0.2, 3 / blur)), tyg = tiny.g;           // drawn tiny, then smoothed up: a blur in every browser
-    tyg.fillStyle = 'rgba(255,206,130,.9)';
+    tyg.fillStyle = 'rgba(130,205,255,.9)';
     for (var c2 = 0; c2 < word.length; c2++) {
       var G = GL[word[c2]], lx = wx0 + (xs[c2] + G[1]) * u - 2, lw2 = (G[2] - G[1]) * u + 4, lt = wy - 0.73 * fs - 2, lh2 = 0.76 * fs + 4;
       var lc = can(hin, lx, lt, lw2, lh2, dpr), lg2 = lc.g, path = new Path2D(G[3]);
       lg2.translate(-G[1] * u + 2, wy - lt); lg2.scale(u, u);
       lg2.save(); lg2.translate(0, 30); lg2.fillStyle = 'rgba(30,18,4,.85)'; lg2.fill(path); lg2.restore();
-      lg2.fillStyle = lin(lg2, 0, -700, 0, 0, [0, '#fff8e6', 0.2, '#f4e0aa', 0.48, '#dcb468', 0.74, '#b88a3c', 0.92, '#9c7030', 1, '#c9a050']); lg2.fill(path);
+      lg2.fillStyle = lin(lg2, 0, -700, 0, 0, [0, '#fff8e6', 0.2, '#aad6f4', 0.48, '#68aedc', 0.74, '#3c86b8', 0.92, '#30719c', 1, '#5099c9']); lg2.fill(path);
       lg2.save(); lg2.clip(path); lg2.translate(0, 24); lg2.fillStyle = 'rgba(255,250,232,.5)'; lg2.fill(path); lg2.restore();
       letters.push(lc);
       tyg.save(); tyg.translate(blur * 3 + xs[c2] * u, blur * 3 + 0.73 * fs); tyg.scale(u, u); tyg.fill(path); tyg.restore();
@@ -390,12 +390,12 @@
     var fw2 = vw * 0.9, fh2 = 22, flare = can(hin, ax - fw2 / 2, wy - cap * 0.5 - fh2 / 2, fw2, fh2, 0.5), flg = flare.g;
     flg.fillStyle = lin(flg, 0, 0, fw2, 0, [0, 'rgba(160,190,255,0)', 0.4, 'rgba(190,210,255,.28)', 0.5, 'rgba(255,248,232,.9)', 0.6, 'rgba(190,210,255,.28)', 1, 'rgba(160,190,255,0)']);
     flg.fillRect(0, fh2 / 2 - 0.7, fw2, 1.4);
-    blob(flg, fw2 / 2, fh2 / 2, fh2 * 1.4, fh2 / 2, [0, 'rgba(255,246,225,.7)', 0.35, 'rgba(255,220,170,.22)', 1, 'rgba(255,210,150,0)']);
+    blob(flg, fw2 / 2, fh2 / 2, fh2 * 1.4, fh2 / 2, [0, 'rgba(255,246,225,.7)', 0.35, 'rgba(170,221,255,.22)', 1, 'rgba(150,213,255,0)']);
     var rl = el('div', '', 'position:absolute;left:' + (ax - 78) + 'px;top:' + ry + 'px;width:156px;height:7px', hin);
-    var r1 = el('i', '', 'position:absolute;left:0;top:3px;width:70px;height:1px;background:linear-gradient(90deg,rgba(226,182,92,0),#e2b65c);transform-origin:100% 50%', rl);
-    var r2 = el('i', '', 'position:absolute;right:0;top:3px;width:70px;height:1px;background:linear-gradient(90deg,#e2b65c,rgba(226,182,92,0));transform-origin:0 50%', rl);
-    var dm = el('i', '', 'position:absolute;left:75px;top:0.5px;width:6px;height:6px;background:linear-gradient(135deg,#fff0c4,#d9a74e);transform:rotate(45deg)', rl);
-    var tg = el('div', '', 'position:absolute;left:0;right:0;top:' + ty + 'px;text-align:center;font:500 10.5px/1 -apple-system,"SF Pro Text",system-ui,"Inter","Helvetica Neue",Arial,sans-serif;letter-spacing:.42em;padding-left:.42em;color:rgba(236,222,190,.7);white-space:nowrap;text-shadow:0 1px 6px rgba(0,0,0,.6)', hin);
+    var r1 = el('i', '', 'position:absolute;left:0;top:3px;width:70px;height:1px;background:linear-gradient(90deg,rgba(92,172,226,0),#5cace2);transform-origin:100% 50%', rl);
+    var r2 = el('i', '', 'position:absolute;right:0;top:3px;width:70px;height:1px;background:linear-gradient(90deg,#5cace2,rgba(92,172,226,0));transform-origin:0 50%', rl);
+    var dm = el('i', '', 'position:absolute;left:75px;top:0.5px;width:6px;height:6px;background:linear-gradient(135deg,#c4e7ff,#4ea1d9);transform:rotate(45deg)', rl);
+    var tg = el('div', '', 'position:absolute;left:0;right:0;top:' + ty + 'px;text-align:center;font:500 10.5px/1 -apple-system,"SF Pro Text",system-ui,"Inter","Helvetica Neue",Arial,sans-serif;letter-spacing:.42em;padding-left:.42em;color:rgba(190,218,236,.7);white-space:nowrap;text-shadow:0 1px 6px rgba(0,0,0,.6)', hin);
     tg.textContent = 'ZEUS · MONEY · KALSHI';
 
     // ---- the clock: every motion is CSS transform / opacity (run by the compositor)

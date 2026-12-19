@@ -29,7 +29,7 @@ COLS = ("t", "w", "k1", "k2", "d", "cls", "e", "r", "wr", "n", "tpw", "e26", "n2
 FL_FDR, FL_RISE, FL_DECAY, FL_FIRED, FL_ARMED = 1, 2, 4, 8, 16
 SECTION_META = {          # key -> (name on the street sign, what lives there, sign colour)
     "times": ("TIMES", "Every 15-minute slot and session open, long and short, and the hour of the day", "#7fe9ff"),
-    "confluences": ("CONFLUENCES", "Every trigger (sweeps, breaks, FVG, IFVG, CISD, displacement, VWAP, gap fill, news)", "#ffd36b"),
+    "confluences": ("CONFLUENCES", "Every trigger (sweeps, breaks, FVG, IFVG, CISD, displacement, VWAP, gap fill, news)", "#6bc4ff"),
     "week": ("THE WEEK", "Weekday x session, and weekday x every 15-minute slot", "#9ad1ff"),
     "seasons": ("SEASONS", "Month of the year, day and week of the month, month-end and quarter-end, the turn of the month, OpEx week, FOMC week", "#ffb38a"),
     "volatility": ("VOLATILITY", "VIX and VXN levels, the ATR regime, the VIX curve and the VIX trend", "#ff7ad9"),

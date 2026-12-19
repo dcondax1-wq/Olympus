@@ -5,7 +5,7 @@
 
 export const SCALES_X = 13;
 const PIVOT_Y = 1.45, ARM = 2.3, DROP = 1.55, GROUND = -3.2, SKY_Z = 2.6, SKY_H = 2.1;
-const GOLD = '#c8a24a', MINT = '#9bab63', ROSE = '#c96a4a';
+const GOLD = '#4a96c8', MINT = '#9bab63', ROSE = '#c96a4a';
 
 export class Scales {
   constructor(THREE, glow) {
@@ -25,7 +25,7 @@ export class Scales {
     plinth.position.y = GROUND + 0.15;
     const post = new T.Mesh(new T.CylinderGeometry(0.07, 0.1, PIVOT_Y - GROUND, 16), gold);
     post.position.y = (PIVOT_Y + GROUND) / 2;
-    const pivot = new T.Mesh(new T.SphereGeometry(0.17, 20, 14), g.metal('#f0dca0', 0.9));
+    const pivot = new T.Mesh(new T.SphereGeometry(0.17, 20, 14), g.metal('#a0d0f0', 0.9));
     pivot.position.y = PIVOT_Y;
     const finial = g.sprite(GOLD, 1.8, 0.7);
     finial.position.y = PIVOT_Y + 0.05;

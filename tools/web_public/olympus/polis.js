@@ -72,9 +72,9 @@
   function hash(str) { var h = 2166136261, i; str = String(str); for (i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = (h * 16777619) >>> 0; } return h; }
 
   /* shared gold-leaf / metal palettes: many stops so a fill reads as beaten leaf, not flat yellow */
-  var GOLD = [[0, '#6a4b16'], [0.18, '#a97a26'], [0.34, '#e9c86f'], [0.46, '#fff1c4'], [0.56, '#d9b153'], [0.74, '#9c6f22'], [0.88, '#d1a648'], [1, '#7a5718']];
+  var GOLD = [[0, '#16486a'], [0.18, '#2675a9'], [0.34, '#6fb8e9'], [0.46, '#c4e7ff'], [0.56, '#53a3d9'], [0.74, '#226b9c'], [0.88, '#489ad1'], [1, '#18537a']];
   var BRONZE = [[0, '#5a3418'], [0.3, '#9c6b3c'], [0.5, '#d6a46c'], [0.7, '#8a5a2e'], [1, '#4c2a12']];
-  var CLAY = '#c8693a', CLAY_LIGHT = '#dd8c55', CLAY_DARK = '#a9532b', GLAZE = '#17100c', ADDRED = '#8c2f20', ADDWHITE = '#ece0c8';
+  var CLAY = '#c8693a', CLAY_LIGHT = '#dd8c55', CLAY_DARK = '#a9532b', GLAZE = '#17100c', ADDRED = '#8c2f20', ADDWHITE = '#c8deec';
 
   /* ------------------------------------------------------------------ 3. Greek numerals (Ionic / Milesian alphabetic system) */
   var GU = ['', 'α', 'β', 'γ', 'δ', 'ε', 'ϛ', 'ζ', 'η', 'θ'];
@@ -700,7 +700,7 @@
   }
   function meanderRun(n, s) { return 'M0,' + r2(4 * s) + keyD(n, s, 0); }
   P.meanderPath = meanderRun;
-  var COLORS = { gold: null, bronze: '#b07a45', ink: '#cfc4b2', terracotta: '#c96a4a', marble: '#e8e0d2', olive: '#9aa565' };
+  var COLORS = { gold: null, bronze: '#b07a45', ink: '#b2c3cf', terracotta: '#c96a4a', marble: '#d2dfe8', olive: '#9aa565' };
   /** meander(el, {size:18 (band px), color:'gold'|'bronze'|'ink'|'terracotta'|'marble'|'olive'|css, draw:true, live:false, sides:'all'|'band'|'top'|'bottom', inset:4}) */
   function meander(el, opts) {
     opts = opts || {};
@@ -781,10 +781,10 @@
     return { el: el, redraw: function () { draw = !still(); render(el.clientWidth, el.clientHeight); }, stop: function () { if (el._polisMStop) el._polisMStop(); clearSafe(el, 'polis-meander'); } };
   }
   P.meander = meander;
-  /** a meander unit as a CSS background (data URI), for bands that only need to repeat: background: OLYMPUS_POLIS.meanderBg('#c8a24a', 18) */
+  /** a meander unit as a CSS background (data URI), for bands that only need to repeat: background: OLYMPUS_POLIS.meanderBg('#4a96c8', 18) */
   P.meanderBg = function (col, size) {
     var s = (size || 18) / 6, w = 5 * s, h = 6 * s, d = 'M0,' + r2(5 * s) + 'V' + r2(s) + 'H' + r2(4 * s) + 'V' + r2(4 * s) + 'H' + r2(2 * s) + 'V' + r2(3 * s) + 'H' + r2(3 * s) + 'V' + r2(2 * s) + 'H' + r2(s) + 'V' + r2(5 * s) + 'H' + r2(5 * s);
-    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + r2(w) + '" height="' + r2(h) + '"><path d="' + d + '" fill="none" stroke="' + (col || '#c8a24a') + '" stroke-width="' + r2(s * 0.62) + '"/></svg>';
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + r2(w) + '" height="' + r2(h) + '"><path d="' + d + '" fill="none" stroke="' + (col || '#4a96c8') + '" stroke-width="' + r2(s * 0.62) + '"/></svg>';
     return 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '") repeat-x 0 50% / ' + r2(w) + 'px ' + r2(h) + 'px';
   };
 
@@ -792,7 +792,7 @@
   var ORDERS = { doric: 1, ionic: 1, corinthian: 1 };
   P.orderFor = function (rank) { return rank === 'record' ? 'corinthian' : (rank === 'good' ? 'ionic' : 'doric'); };
   function marbleGrad(id, horiz) {
-    return grad(id, [[0, '#8c8274'], [0.18, '#cfc6b5'], [0.38, '#f6f0e4'], [0.5, '#fffaf0'], [0.68, '#ddd3c1'], [0.88, '#a59b8a'], [1, '#7c7264']], { a: horiz === false ? { x1: 0, y1: 0, x2: 0, y2: 1 } : { x1: 0, y1: 0, x2: 1, y2: 0 } });
+    return grad(id, [[0, '#8c8274'], [0.18, '#cfc6b5'], [0.38, '#e4eff6'], [0.5, '#fffaf0'], [0.68, '#c1d2dd'], [0.88, '#a59b8a'], [1, '#7c7264']], { a: horiz === false ? { x1: 0, y1: 0, x2: 0, y2: 1 } : { x1: 0, y1: 0, x2: 1, y2: 0 } });
   }
   function goldGrad(id, a) { return grad(id, GOLD, { a: a || { x1: 0, y1: 0, x2: 1, y2: 1 } }); }
   function capitalSVG(order, W0) {
@@ -813,7 +813,7 @@
       body += tag('rect', { x: r2(vr), y: r2(vy - vr), width: r2(W0 - 2 * vr), height: r2(vr * 1.5), fill: m });
       var eggs = '', ne = 4;
       for (i = 0; i < ne; i++) { var ex = vr * 1.3 + (W0 - vr * 2.6) * (i + 0.5) / ne; eggs += ellD(ex, vy - vr * 0.1, (W0 - vr * 2.6) / ne * 0.34, vr * 0.46); }
-      body += tag('path', { d: eggs, fill: '#efe7d8', stroke: ink, 'stroke-width': 0.5 });
+      body += tag('path', { d: eggs, fill: '#d8e6ef', stroke: ink, 'stroke-width': 0.5 });
       [[vr * 1.02, -1], [W0 - vr * 1.02, 1]].forEach(function (v) {
         var sp = '', t, x0 = v[0], k = v[1];
         for (t = 0; t <= 2.6 * Math.PI; t += 0.16) { var rr = vr * 0.92 * (1 - t / (2.9 * Math.PI)), a = -Math.PI / 2 + t; sp += (t ? 'L' : 'M') + pt(x0 + k * rr * Math.cos(a), vy + rr * Math.sin(a)); }
@@ -836,7 +836,7 @@
             'C' + pt(x + wid * 0.4, y - hh * 0.66) + ' ' + pt(x + wid * 0.3, y - hh * 0.6) + ' ' + pt(xr - wid * 0.05, y - hh * 0.4) + 'C' + pt(xr, y - hh * 0.2) + ' ' + pt(xr, y - hh * 0.1) + ' ' + pt(xr, y) + 'Z';
           l += 'M' + pt(x, y - hh * 0.92) + 'Q' + pt(x - wid * 0.05, y - hh * 0.4) + ' ' + pt(x, y) + 'M' + pt(x - wid * 0.28, y - hh * 0.5) + 'L' + pt(x - wid * 0.05, y - hh * 0.3) + 'M' + pt(x + wid * 0.28, y - hh * 0.5) + 'L' + pt(x + wid * 0.05, y - hh * 0.3);
         }
-        return tag('path', { d: o, fill: cls, stroke: '#7d6a45', 'stroke-width': 0.45 }) + tag('path', { d: l, fill: 'none', stroke: '#6d5a36', 'stroke-width': 0.5, opacity: 0.8 });
+        return tag('path', { d: o, fill: cls, stroke: '#45677d', 'stroke-width': 0.45 }) + tag('path', { d: l, fill: 'none', stroke: '#36576d', 'stroke-width': 0.5, opacity: 0.8 });
       }
       body += acanthus(H * 0.74, H * 0.4, 3, W0 * 0.26, gd);
       body += acanthus(H, H * 0.38, 4, W0 * 0.2, m);
@@ -860,7 +860,7 @@
   }
   function entabSVG(order, w, colW) {
     var id = uid('e'), m = 'url(#' + id + 'm)', mv = 'url(#' + id + 'v)', gd = 'url(#' + id + 'g)', ink = '#6f6556', H = order === 'doric' ? 30 : (order === 'ionic' ? 28 : 32), body = '', i, n;
-    var defs = marbleGrad(id + 'm', false) + grad(id + 'v', [[0, '#f8f2e6'], [1, '#c9bfae']], { a: { x1: 0, y1: 0, x2: 0, y2: 1 } }) + goldGrad(id + 'g', { x1: 0, y1: 0, x2: 1, y2: 0.2 });
+    var defs = marbleGrad(id + 'm', false) + grad(id + 'v', [[0, '#e6f1f8'], [1, '#c9bfae']], { a: { x1: 0, y1: 0, x2: 0, y2: 1 } }) + goldGrad(id + 'g', { x1: 0, y1: 0, x2: 1, y2: 0.2 });
     body += tag('rect', { x: 0, y: 0, width: w, height: 6, fill: mv });
     body += tag('rect', { x: 0, y: 5.4, width: w, height: 1.2, fill: ink, opacity: 0.45 });
     if (order === 'doric') {
@@ -869,7 +869,7 @@
       var span = (w - colW) / n, tw = 9.6, gl = '';
       for (i = 0; i <= n; i++) {
         var tx = colW / 2 + i * span - tw / 2;
-        body += tag('rect', { x: r2(tx), y: 6.6, width: tw, height: 12.4, fill: '#d8cfbd' });
+        body += tag('rect', { x: r2(tx), y: 6.6, width: tw, height: 12.4, fill: '#bdcdd8' });
         gl += 'M' + pt(tx + 3.2, 7.4) + 'V18.2M' + pt(tx + 6.4, 7.4) + 'V18.2';
         if (i < n) body += tag('rect', { x: r2(tx + tw + 3), y: 8.4, width: r2(span - tw - 6), height: 8.8, rx: 1.2, fill: '#fbf6ec', opacity: 0.5 });
       }
@@ -879,10 +879,10 @@
     } else if (order === 'ionic') {
       var den = '';
       for (i = 2; i < w - 4; i += 5.6) den += 'M' + pt(i, 7) + 'h3.2v4.6h-3.2Z';
-      body += tag('rect', { x: 0, y: 6.6, width: w, height: 5.4, fill: '#ece4d4' });
+      body += tag('rect', { x: 0, y: 6.6, width: w, height: 5.4, fill: '#d4e2ec' });
       body += tag('path', { d: den, fill: '#bdb2a0' });
       body += tag('rect', { x: 2, y: 12, width: w - 4, height: 6, fill: mv });
-      body += tag('rect', { x: 3, y: 18, width: w - 6, height: 5, fill: '#e6ddcc' });
+      body += tag('rect', { x: 3, y: 18, width: w - 6, height: 5, fill: '#ccdce6' });
       body += tag('rect', { x: 4, y: 23, width: w - 8, height: 5, fill: m });
       body += tag('path', { d: 'M3,18H' + (w - 3) + 'M4,23H' + (w - 4), stroke: ink, 'stroke-width': 0.6, opacity: 0.55 });
     } else {
@@ -893,7 +893,7 @@
       body += tag('path', { d: dt, stroke: gd, 'stroke-width': 1 });
       var den2 = '';
       for (i = 2; i < w - 4; i += 5) den2 += 'M' + pt(i, 15) + 'h3v4h-3Z';
-      body += tag('rect', { x: 1, y: 14.6, width: w - 2, height: 5, fill: '#ece4d4' });
+      body += tag('rect', { x: 1, y: 14.6, width: w - 2, height: 5, fill: '#d4e2ec' });
       body += tag('path', { d: den2, fill: '#b5aa97' });
       body += tag('rect', { x: 2, y: 19.6, width: w - 4, height: 6, fill: mv });
       body += tag('rect', { x: 3, y: 25.6, width: w - 6, height: 6.4, fill: m });
@@ -907,7 +907,7 @@
     body += tag('rect', { x: 0, y: 4.6, width: w, height: 4.4, fill: m, opacity: 0.92 });
     body += tag('rect', { x: 0, y: 9, width: w, height: 4, fill: m, opacity: 0.82 });
     body += tag('path', { d: 'M2,4.6H' + (w - 2) + 'M0,9H' + w, stroke: '#5f5547', 'stroke-width': 0.7, opacity: 0.7 });
-    return { h: H, svg: '<svg xmlns="' + NS + '" viewBox="0 0 ' + w + ' ' + H + '" width="' + w + '" height="' + H + '" preserveAspectRatio="none" aria-hidden="true" focusable="false"><defs>' + grad(id + 'm', [[0, '#f4eee2'], [1, '#bcb2a1']], { a: { x1: 0, y1: 0, x2: 0, y2: 1 } }) + '</defs>' + body + '</svg>' };
+    return { h: H, svg: '<svg xmlns="' + NS + '" viewBox="0 0 ' + w + ' ' + H + '" width="' + w + '" height="' + H + '" preserveAspectRatio="none" aria-hidden="true" focusable="false"><defs>' + grad(id + 'm', [[0, '#e2edf4'], [1, '#bcb2a1']], { a: { x1: 0, y1: 0, x2: 0, y2: 1 } }) + '</defs>' + body + '</svg>' };
   }
   function columnFrame(el, opts) {
     opts = opts || {};
@@ -1028,8 +1028,8 @@
   }
   /* palettes: quiet = a backdrop for text (low contrast, warm dark stones); dense = richer, for under a hero */
   var MOS = {
-    quiet: { field: ['#211b15', '#241d16', '#1e1914', '#272018'], gold: ['#5e4b2c', '#6a5532'], terra: ['#5a3022', '#643628'], sea: ['#1e2c33', '#22333b', '#1b282f'], ivory: ['#4a4237', '#544a3d'], black: ['#16120e'], dol: ['#857a68', '#7a705f', '#8f846f'] },
-    dense: { field: ['#2c241b', '#30271d', '#28211a', '#342a1f'], gold: ['#a8843f', '#c29a4c', '#8f6e33'], terra: ['#9a4b32', '#ad573b', '#87412c'], sea: ['#2f5468', '#376179', '#284a5c'], ivory: ['#d8ccb6', '#cbbfa8', '#e2d7c2'], black: ['#18130f'], dol: ['#e2d7c2', '#d6c9b0', '#ece2cf'] }
+    quiet: { field: ['#211b15', '#241d16', '#1e1914', '#272018'], gold: ['#2c4a5e', '#32546a'], terra: ['#5a3022', '#643628'], sea: ['#1e2c33', '#22333b', '#1b282f'], ivory: ['#4a4237', '#544a3d'], black: ['#16120e'], dol: ['#857a68', '#7a705f', '#8f846f'] },
+    dense: { field: ['#2c241b', '#30271d', '#28211a', '#342a1f'], gold: ['#3f7ea8', '#4c93c2', '#336a8f'], terra: ['#9a4b32', '#ad573b', '#87412c'], sea: ['#2f5468', '#376179', '#284a5c'], ivory: ['#b6cad8', '#a8bdcb', '#c2d5e2'], black: ['#18130f'], dol: ['#c2d5e2', '#b0c7d6', '#cfe0ec'] }
   };
   function paintMosaic(g, w, h, pattern, dense, opts, lite, dprNow) {
     var pal = dense ? MOS.dense : MOS.quiet, T = opts.tile || (lite ? (dense ? 8 : 10) : (dense ? 6 : 8)), rnd = prng(hash(pattern + w + 'x' + h));
@@ -1116,13 +1116,13 @@
         g.moveTo(-s2 + (rnd() - 0.5) * jit, -s2 + (rnd() - 0.5) * jit); g.lineTo(s2 + (rnd() - 0.5) * jit, -s2 + (rnd() - 0.5) * jit);
         g.lineTo(s2 + (rnd() - 0.5) * jit, s2 + (rnd() - 0.5) * jit); g.lineTo(-s2 + (rnd() - 0.5) * jit, s2 + (rnd() - 0.5) * jit);
         g.closePath(); g.fill();
-        if (!lite) { g.fillStyle = 'rgba(255,240,215,' + (dense ? 0.08 : 0.035) + ')'; g.fillRect(-s2, -s2, s2 * 2, Math.max(0.8, T * 0.14)); }
+        if (!lite) { g.fillStyle = 'rgba(215,239,255,' + (dense ? 0.08 : 0.035) + ')'; g.fillRect(-s2, -s2, s2 * 2, Math.max(0.8, T * 0.14)); }
         g.restore();
       }
     }
     if (pattern === 'dolphins') g.setTransform(dprNow, 0, 0, dprNow, 0, 0);
     var vg = g.createRadialGradient(w / 2, h * 0.35, Math.min(w, h) * 0.1, w / 2, h * 0.5, Math.max(w, h) * 0.75);
-    vg.addColorStop(0, 'rgba(255,214,150,' + (dense ? 0.1 : 0.05) + ')'); vg.addColorStop(1, 'rgba(10,8,6,' + (dense ? 0.35 : 0.5) + ')');
+    vg.addColorStop(0, 'rgba(150,213,255,' + (dense ? 0.1 : 0.05) + ')'); vg.addColorStop(1, 'rgba(10,8,6,' + (dense ? 0.35 : 0.5) + ')');
     g.fillStyle = vg; g.fillRect(0, 0, w, h);
   }
   P.mosaic = mosaic;
@@ -1257,7 +1257,7 @@
       function atClock(min) { return mid + min * 6e4; }
       var rs = sunRiseSet(atClock(12 * 60), loc.lat, loc.lon);
       var s = '', i, defs = '';
-      defs += grad(id + 'f', [[0, '#f7f1e6'], [0.7, '#e4dccd'], [1, '#c7bdab']], { radial: true, a: { cx: '42%', cy: '36%', r: '72%' } });
+      defs += grad(id + 'f', [[0, '#e6f0f7'], [0.7, '#cddbe4'], [1, '#c7bdab']], { radial: true, a: { cx: '42%', cy: '36%', r: '72%' } });
       defs += grad(id + 'b', BRONZE, { a: { x1: 0, y1: 0, x2: 1, y2: 1 } });
       defs += goldGrad(id + 'g');
       defs += grad(id + 'n', [[0, '#25324a', 0.62], [1, '#121a29', 0.8]], { radial: true, a: { cx: '50%', cy: '50%', r: '50%' } });
@@ -1267,7 +1267,7 @@
       var mUrl = MARBLE.light || marble('light');
       if (mUrl) defs += '<pattern id="' + id + 'p" patternUnits="userSpaceOnUse" width="160" height="160"><image href="' + mUrl + '" width="160" height="160" opacity="0.9"/></pattern>';
       s += tag('circle', { cx: C, cy: C, r: R + 8, fill: 'url(#' + id + 'b)' });
-      s += tag('circle', { cx: C, cy: C, r: R + 7.2, fill: 'none', stroke: '#f1d9a8', 'stroke-width': 0.8, opacity: 0.4 });
+      s += tag('circle', { cx: C, cy: C, r: R + 7.2, fill: 'none', stroke: '#a8d4f1', 'stroke-width': 0.8, opacity: 0.4 });
       s += tag('circle', { cx: C, cy: C, r: R, fill: mUrl ? 'url(#' + id + 'p)' : 'url(#' + id + 'f)' });
       s += tag('circle', { cx: C, cy: C, r: R, fill: 'url(#' + id + 'f)', opacity: mUrl ? 0.55 : 1 });
       var day = null;
@@ -1281,7 +1281,7 @@
           var sa = as + rr2() * ((ar - as + 360) % 360), sr = 22 + rr2() * 64, q = xy(sa, sr);
           stars += circD(q[0], q[1], 0.35 + rr2() * 0.6);
         }
-        s += tag('path', { d: stars, fill: '#efe6cf', opacity: 0.7 });
+        s += tag('path', { d: stars, fill: '#cfe2ef', opacity: 0.7 });
       }
       SESSIONS.forEach(function (se) {
         var a0 = ang(atClock(se.a)), a1 = ang(atClock(se.b));
@@ -1305,7 +1305,7 @@
       s += tag('circle', { cx: C, cy: C, r: R - 6, fill: 'none', stroke: '#6b5f4e', 'stroke-width': 0.7 });
       s += lab;
       if (day) {
-        [['rise', day.ar], ['set', day.as]].forEach(function (x) { var q = xy(x[1], R - 38); s += tag('circle', { cx: r2(q[0]), cy: r2(q[1]), r: 2.2, fill: '#e0b060', stroke: '#7a5a22', 'stroke-width': 0.6 }); });
+        [['rise', day.ar], ['set', day.as]].forEach(function (x) { var q = xy(x[1], R - 38); s += tag('circle', { cx: r2(q[0]), cy: r2(q[1]), r: 2.2, fill: '#60ade0', stroke: '#22577a', 'stroke-width': 0.6 }); });
       }
       s += '<g class="polis-sd-hand" style="transform-origin:' + C + 'px ' + C + 'px">' +
         tag('path', { 'class': 'polis-sd-shadow', d: 'M' + (C - 6) + ',' + (C + 2) + 'L' + (C - 1.4) + ',' + (C - R + 14) + 'Q' + C + ',' + (C - R + 11) + ' ' + (C + 1.4) + ',' + (C - R + 14) + 'L' + (C + 6) + ',' + (C + 2) + 'Z', fill: 'url(#' + id + 'sh)', filter: 'url(#' + id + 'bl)' }) +
@@ -1314,7 +1314,7 @@
         tag('path', { 'class': 'polis-sd-moon', d: 'M' + (C - 3) + ',' + (C - R + 16) + 'a4.2,4.2 0 1,0 5.6,5.4a3.4,3.4 0 1,1 -5.6,-5.4Z', fill: '#e8ecf0', opacity: 0 }) + '</g>';
       s += tag('circle', { cx: C, cy: C, r: 9, fill: 'url(#' + id + 'b)' });
       s += tag('path', { d: 'M' + C + ',' + (C - 8) + 'L' + (C + 5.6) + ',' + (C + 5) + 'L' + (C - 5.6) + ',' + (C + 5) + 'Z', fill: 'url(#' + id + 'g)', stroke: '#5a3a18', 'stroke-width': 0.5 });
-      s += tag('circle', { cx: C - 2, cy: C - 2, r: 2, fill: '#fff6dc', opacity: 0.55 });
+      s += tag('circle', { cx: C - 2, cy: C - 2, r: 2, fill: '#dcf1ff', opacity: 0.55 });
       var label = 'Sundial: the shadow follows the real sun over New York. Gold arc New York session, blue Asia, olive London.';
       holder.innerHTML = '<svg xmlns="' + NS + '" viewBox="0 0 220 220" role="img" aria-label="' + esc(label) + '"><defs>' + defs + '</defs>' + s + '</svg>';
       face = { day: day };
@@ -1382,10 +1382,10 @@
   }
   function lampSVG(id) {
     var defs = grad(id + 'c', [[0, '#e7a36d'], [0.35, '#c8703f'], [0.75, '#94471f'], [1, '#5e2c12']], { a: { x1: 0.2, y1: 0, x2: 0.5, y2: 1 } }) +
-      grad(id + 'f1', [[0, '#fff6d6'], [0.35, '#ffd98a'], [0.75, '#f0a53e'], [1, '#c8642a', 0]], { radial: true, a: { cx: '50%', cy: '78%', r: '70%' } }) +
-      grad(id + 'f2', [[0, '#ffffff'], [0.5, '#fff1c2'], [1, '#ffd27a', 0]], { radial: true, a: { cx: '50%', cy: '80%', r: '60%' } }) +
-      grad(id + 'h', [[0, '#ffd690', 0.42], [0.5, '#e0a050', 0.12], [1, '#e0a050', 0]], { radial: true, a: { cx: '50%', cy: '50%', r: '50%' } }) +
-      grad(id + 't', [[0, '#ffe2b0', 0.55], [1, '#ffe2b0', 0]], { a: { x1: 1, y1: 0, x2: 0.3, y2: 0.8 } });
+      grad(id + 'f1', [[0, '#d6efff'], [0.35, '#8ad0ff'], [0.75, '#3ea9f0'], [1, '#c8642a', 0]], { radial: true, a: { cx: '50%', cy: '78%', r: '70%' } }) +
+      grad(id + 'f2', [[0, '#ffffff'], [0.5, '#c2e7ff'], [1, '#7acaff', 0]], { radial: true, a: { cx: '50%', cy: '80%', r: '60%' } }) +
+      grad(id + 'h', [[0, '#90d3ff', 0.42], [0.5, '#e0a050', 0.12], [1, '#e0a050', 0]], { radial: true, a: { cx: '50%', cy: '50%', r: '50%' } }) +
+      grad(id + 't', [[0, '#b0dfff', 0.55], [1, '#b0dfff', 0]], { a: { x1: 1, y1: 0, x2: 0.3, y2: 0.8 } });
     var dots = '', i;
     for (i = 0; i < 11; i++) { var a = Math.PI * (1.08 + i * 0.084); dots += circD(78 + 34 * Math.cos(a), 63 + 9 * Math.sin(a) - 2, 1.15); }
     return '<svg xmlns="' + NS + '" viewBox="0 0 160 104" aria-hidden="true" focusable="false"><defs>' + defs + '</defs>' +
@@ -1422,17 +1422,17 @@
     if (gold) {
       defs += grad(id + 'g', GOLD, { a: { x1: 0, y1: 0, x2: 1, y2: 1 } });
       defs += grad(id + 'gs', GOLD, { a: { gradientUnits: 'userSpaceOnUse', x1: 0, y1: 0, x2: 120, y2: 120 } });
-      leafFill = 'url(#' + id + 'g)'; stemCol = 'url(#' + id + 'gs)'; ribCol = '#7a5718'; fruitFill = 'url(#' + id + 'g)';
+      leafFill = 'url(#' + id + 'g)'; stemCol = 'url(#' + id + 'gs)'; ribCol = '#18537a'; fruitFill = 'url(#' + id + 'g)';
       ribbonFill = 'url(#' + id + 'rb)';
       defs += grad(id + 'rb', [[0, '#b2442c'], [0.5, '#8c2f20'], [1, '#5e1c12']], { a: { x1: 0, y1: 0, x2: 1, y2: 1 } });
       defs += grad(id + 'sw', [[0, '#fff', 0], [0.42, '#fff', 0], [0.5, '#fff', 0.85], [0.58, '#fff', 0], [1, '#fff', 0]], { a: { x1: 0, y1: 0, x2: 1, y2: 0.5 } });
       defs += tag('clipPath', { id: id + 'k' }, tag('path', { d: parts.leaves.join('') }));
     } else if (kind === 'olive') {
       defs += grad(id + 'o', [[0, '#d3d9ad'], [0.45, '#97a466'], [1, '#5e6a3e']], { a: { x1: 0, y1: 0, x2: 1, y2: 1 } });
-      leafFill = 'url(#' + id + 'o)'; stemCol = '#6d5a3a'; ribCol = '#d6dcb6'; fruitFill = '#3c3a2a'; ribbonFill = '#8c2f20';
+      leafFill = 'url(#' + id + 'o)'; stemCol = '#3a596d'; ribCol = '#d6dcb6'; fruitFill = '#3c3a2a'; ribbonFill = '#8c2f20';
     } else {
       defs += grad(id + 'o', [[0, '#9fb070'], [0.5, '#5f7a3e'], [1, '#3d5228']], { a: { x1: 0, y1: 0, x2: 1, y2: 1 } });
-      leafFill = 'url(#' + id + 'o)'; stemCol = '#5a4a2c'; ribCol = '#c7d3a0'; fruitFill = '#2f3a52'; ribbonFill = '#8c2f20';
+      leafFill = 'url(#' + id + 'o)'; stemCol = '#2c485a'; ribCol = '#c7d3a0'; fruitFill = '#2f3a52'; ribbonFill = '#8c2f20';
     }
     var leaves = '', i, n = parts.leaves.length;
     for (i = 0; i < n; i++) leaves += tag('path', { d: parts.leaves[i], fill: leafFill, 'class': 'polis-leaf', style: '--i:' + i + ';--n:' + n });

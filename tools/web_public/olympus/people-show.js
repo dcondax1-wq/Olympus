@@ -115,7 +115,7 @@ function columnsSvg(ch) {                                     // the mini card: 
   const s = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', class: 'pp-chart', preserveAspectRatio: 'xMidYMid meet' });
   const t = sv('title', {}); t.textContent = ch.title + ': ' + bars.map((b) => b.label + ' ' + b.text).join(', '); s.appendChild(t);
   bars.forEach((b, i) => { const y1 = 2 + ((hi - b.v) / span) * (H - 4), x = gap + i * (bw + gap) + (W - n * (bw + gap) - gap) / 2; s.appendChild(sv('rect', { x, y: Math.min(y0, y1), width: bw, height: Math.max(2, Math.abs(y1 - y0)), rx: 3, fill: b.v < base ? '#c96a4a' : '#8fa05a' })); });
-  s.appendChild(sv('line', { x1: 0, x2: W, y1: y0, y2: y0, stroke: '#6b5a40', 'stroke-width': 1 }));
+  s.appendChild(sv('line', { x1: 0, x2: W, y1: y0, y2: y0, stroke: '#405a6b', 'stroke-width': 1 }));
   return s;
 }
 function chartSvg(ch, mini) {
@@ -124,7 +124,7 @@ function chartSvg(ch, mini) {
   const vs = bars.map((b) => b.v), base = ch.base != null ? ch.base : 0, lo = Math.min(base, ...vs), hi = Math.max(base, ...vs), span = hi - lo || 1, x0 = LW + ((base - lo) / span) * plot;
   const s = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', class: 'pp-chart', preserveAspectRatio: 'xMinYMin meet' });
   const t = sv('title', {}); t.textContent = ch.title + ': ' + bars.map((b) => b.label + ' ' + b.text).join(', '); s.appendChild(t);
-  s.appendChild(sv('line', { x1: x0, x2: x0, y1: 0, y2: H, stroke: '#6b5a40', 'stroke-width': 1 }));
+  s.appendChild(sv('line', { x1: x0, x2: x0, y1: 0, y2: H, stroke: '#405a6b', 'stroke-width': 1 }));
   bars.forEach((b, i) => {
     const y = i * rowH + 3, x1 = LW + ((b.v - lo) / span) * plot, left = Math.min(x0, x1), w = Math.max(2, Math.abs(x1 - x0));
     const lab = sv('text', { x: LW - 6, y: y + rowH / 2 + 4, 'text-anchor': 'end', class: 'pp-chl' }); lab.textContent = short(b.label, mini ? 10 : 16); s.appendChild(lab);

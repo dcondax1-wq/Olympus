@@ -18,7 +18,7 @@
 (function (g) {
   'use strict';
   var DOORS = [
-    { id: 'zeus', title: 'ZEUS Trading', line: 'Zlarior and ATLAS: accounts, live bots, trades, brain, rules, payouts', colour: '#c8a24a',
+    { id: 'zeus', title: 'ZEUS Trading', line: 'Zlarior and ATLAS: accounts, live bots, trades, brain, rules, payouts', colour: '#4a96c8',
       home: 'hub/zeus.html',   // the door's landing (night-zeushub 2026-11-18): live accounts, today, the big buttons; the Doors page links it first
       items: [
         { label: 'My accounts', greek: 'Business · My Accounts', href: 'business/accounts.html', app: 'business', words: 'accounts evals funded mffu builder 50k 25k rapid balance pass target floor' },
@@ -44,7 +44,7 @@
         { label: 'Websites: your web business HQ', greek: 'Agency', href: 'agency/', app: 'agency', words: 'website websites web 3d site sites marketing leads audit proposal proposals clients agency design build retainer care plan more work side income' },   // day-web-hub 2026-11-20: replaces 'More work' (business/work.html still in Business), the door stays at 8
       ],
       ids: ['business', 'widget', 'ledger', 'hera', 'plutus', 'chrysos', 'oikos', 'agency', 'mercury', 'mint', 'mintcity', 'harmonia', 'hermes', 'argo', 'arbiter'] },
-    { id: 'kalshi', title: 'Kalshi', line: 'The Kalshi bot and its edges. Paused: paper only, no real bets', colour: '#b5a642',
+    { id: 'kalshi', title: 'Kalshi', line: 'The Kalshi bot and its edges. Paused: paper only, no real bets', colour: '#4287b5',
       items: [
         { label: 'Kalshi bot', greek: 'Kalshi', href: 'kalshi/', app: 'kalshi', words: 'kalshi bot balance bets open p&l paused rewards' },
         { label: 'Kalshi desk', greek: 'Dionysus', href: 'dionysus/', app: 'dionysus', words: 'kalshi desk k8 today guard what if scan suggestions sibyl picks kalshi city edges' },

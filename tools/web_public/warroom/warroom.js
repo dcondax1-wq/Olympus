@@ -196,7 +196,7 @@ function drawChart(M) {
     ctx.fillStyle = col; const lab = l.label.length > 26 ? l.label.slice(0, 25) + '…' : l.label; ctx.fillText(lab, 8, yy - 3);
   }
   const ly = y(ch.last);                                                // the last price tag
-  ctx.fillStyle = '#f1c14b'; ctx.fillRect(W - R, ly - 8, R - 2, 16); ctx.fillStyle = '#000'; ctx.font = 'bold 10px -apple-system, Segoe UI, Roboto, sans-serif'; ctx.fillText(C.px(ch.last), W - R + 3, ly + 3.5);
+  ctx.fillStyle = '#4baff1'; ctx.fillRect(W - R, ly - 8, R - 2, 16); ctx.fillStyle = '#000'; ctx.font = 'bold 10px -apple-system, Segoe UI, Roboto, sans-serif'; ctx.fillText(C.px(ch.last), W - R + 3, ly + 3.5);
   cv.setAttribute('aria-label', `${ch.text} Last price ${C.px(ch.last)}. ${ch.levels.length} levels and trade lines drawn.`);
 }
 

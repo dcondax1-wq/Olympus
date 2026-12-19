@@ -2,8 +2,8 @@ import { store } from './util.js';
 
 // [id, name, mode, description, swatches: page, surface, accent, up, down, ink, display font]
 export const SKINS = [
-  ['obsidian', 'AGORA', 'dark', 'Marble, bronze and gold on warm night. The OLYMPUS look, the default.', ['#14110e', '#1d1914', '#c8a24a', '#7f8a52', '#c96a4a', '#f3ece0'], 'Iowan Old Style'],
-  ['gold', 'Gold Rush', 'dark', 'Black and gold with gilded numbers and a wide wordmark.', ['#070604', '#110e08', '#e6b450', '#e6b450', '#6b5a3a', '#fbf3e0'], 'Unbounded'],
+  ['obsidian', 'AGORA', 'dark', 'Marble, bronze and gold on warm night. The OLYMPUS look, the default.', ['#14110e', '#1d1914', '#4a96c8', '#7f8a52', '#c96a4a', '#e0ebf3'], 'Iowan Old Style'],
+  ['gold', 'Gold Rush', 'dark', 'Black and gold with gilded numbers and a wide wordmark.', ['#070604', '#110e08', '#50aae6', '#50aae6', '#3a576b', '#e0f0fb'], 'Unbounded'],
   ['carbon', 'Carbon', 'dark', 'Graphite monochrome, grotesk type. Nothing loud.', ['#0e0e0f', '#161618', '#f5f5f5', '#e8e8e8', '#5a5a60', '#f5f5f5'], 'Space Grotesk'],
   ['arctic', 'Arctic', 'light', 'Crisp icy light theme.', ['#e6eff8', '#fbfdff', '#0077ff', '#0f9d58', '#e0353b', '#0a1726'], 'Oxanium'],
   ['swiss', 'Swiss', 'light', 'White paper, black ink, international orange. Flat.', ['#f6f6f4', '#ffffff', '#ff4f00', '#111111', '#ff4f00', '#111111'], 'Space Grotesk'],

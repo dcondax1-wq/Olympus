@@ -74,7 +74,7 @@ export class FlatStage {
       const x0 = Math.max(16, this._x(tr.entry.t));
       line(this._y(tr.entry.px), '#e8f3ff', x0, 'ENTRY');
       line(this._y(stopAt(tr, T)), '#ff3b5c', x0, 'STOP');
-      line(this._y(tr.target), '#ffc65a', x0, 'TARGET');
+      line(this._y(tr.target), '#5abdff', x0, 'TARGET');
     }
     const st = this.st || { done: 0, forming: -1 };
     const w = Math.max(1.5, (this._x(tr.tStart + B.s) - this._x(tr.tStart)) * 0.66);

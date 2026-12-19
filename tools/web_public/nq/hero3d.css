@@ -1,8 +1,8 @@
-/* HERO 3D (fx10 hero3d): the WebGL hero's box, HUD and CSS fallback. Owner palette: black, violet #7a7d81, gold #f1c14b, mint #77db89, red for the stop. */
-.h3d { --h3-v: #7a7d81; --h3-g: #f1c14b; --h3-m: #77db89; --h3-r: #ef5a6a; position: relative; box-sizing: border-box; width: 100%; height: 300px; margin: 0 0 12px;
+/* HERO 3D (fx10 hero3d): the WebGL hero's box, HUD and CSS fallback. Owner palette: black, violet #7a7d81, gold #4baff1, mint #77db89, red for the stop. */
+.h3d { --h3-v: #7a7d81; --h3-g: #4baff1; --h3-m: #77db89; --h3-r: #ef5a6a; position: relative; box-sizing: border-box; width: 100%; height: 300px; margin: 0 0 12px;
   border-radius: 22px; overflow: hidden; isolation: isolate; color: #e7eaee; touch-action: pan-y; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none;
   background: radial-gradient(120% 80% at 50% 0%, rgba(122, 125, 129, .28), transparent 62%), linear-gradient(180deg, #0f1012, #000);
-  border: 1px solid rgba(122, 125, 129, .5); box-shadow: 0 0 0 1px rgba(241, 193, 75, .06) inset, 0 20px 50px -26px rgba(0, 0, 0, .8); }
+  border: 1px solid rgba(122, 125, 129, .5); box-shadow: 0 0 0 1px rgba(75, 175, 241, .06) inset, 0 20px 50px -26px rgba(0, 0, 0, .8); }
 .h3d *, .h3d *::before, .h3d *::after { box-sizing: border-box; }
 .h3d[data-hero3d="bg"] { position: absolute; inset: 0; height: auto; margin: 0; border: 0; border-radius: inherit; box-shadow: none; background: none; z-index: -1; pointer-events: none; }
 .h3d-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; animation: h3d-in .9s ease-out both; }
@@ -18,11 +18,11 @@
 .h3d-hint.gone { opacity: 0; }
 .h3d-bot { display: flex; justify-content: center; gap: 8px; pointer-events: auto; }
 .h3d-chip { min-height: 44px; min-width: 44px; padding: 0 16px; border-radius: 99px; border: 1px solid rgba(122, 125, 129, .55); background: rgba(15, 16, 18, .7); color: #c8cbcf; font: 600 13px/1 system-ui, sans-serif; cursor: pointer; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
-.h3d-chip.on { color: #0f1012; background: linear-gradient(180deg, #ffd96e, var(--h3-g)); border-color: var(--h3-g); box-shadow: none; }
+.h3d-chip.on { color: #0f1012; background: linear-gradient(180deg, #6ec5ff, var(--h3-g)); border-color: var(--h3-g); box-shadow: none; }
 .h3d-chip:focus-visible { outline: 2px solid var(--h3-g); outline-offset: 2px; }
 /* fallback: the same closes as a drawn glow line (no WebGL / slow phone / 3D off) */
 .h3d-fb { position: absolute; inset: 0; padding: 36px 8px 8px; } .h3d-fb svg { width: 100%; height: 100%; display: block; overflow: visible; }
-.h3d-fb-area { fill: rgba(122, 125, 129, .22); } .h3d-fb-line { fill: none; stroke: var(--h3-g); stroke-width: 2; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 6px rgba(241, 193, 75, .8)); }
+.h3d-fb-area { fill: rgba(122, 125, 129, .22); } .h3d-fb-line { fill: none; stroke: var(--h3-g); stroke-width: 2; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 6px rgba(75, 175, 241, .8)); }
 @media (prefers-reduced-motion: reduce) { .h3d-cv { animation: none; } .h3d-hint { transition: none; } }
 @media (min-width: 700px) { .h3d { height: 380px; } }
 /* integrator (fx10): on the NQ page the hero sits inside the Today deck's stage (behind the money), above the old floor */

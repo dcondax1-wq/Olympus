@@ -71,7 +71,7 @@ export function bronze({ color = '#b07a3c', patina = 0.4, repeat = [1, 1], rough
     for (let i = 0; i < 90; i++) { g.fillStyle = shade(base, 0.7 + r() * 0.6); g.globalAlpha = 0.18; g.beginPath(); g.ellipse(r() * n, r() * n, 6 + r() * 30, 3 + r() * 14, r() * 3, 0, 6.3); g.fill(); }
     g.globalAlpha = 1;
     for (let i = 0; i < 160 * patina; i++) { g.fillStyle = `rgba(${52 + r() * 30 | 0},${128 + r() * 50 | 0},${110 + r() * 30 | 0},${0.1 + r() * 0.25})`; g.beginPath(); g.ellipse(r() * n, r() * n, 2 + r() * 16, 1 + r() * 8, r() * 3, 0, 6.3); g.fill(); }
-    g.strokeStyle = 'rgba(255,235,190,.07)'; for (let i = 0; i < 60; i++) { const y = r() * n; g.beginPath(); g.moveTo(0, y); g.lineTo(n, y + (r() - 0.5) * 4); g.stroke(); }
+    g.strokeStyle = 'rgba(190,229,255,.07)'; for (let i = 0; i < 60; i++) { const y = r() * n; g.beginPath(); g.moveTo(0, y); g.lineTo(n, y + (r() - 0.5) * 4); g.stroke(); }
   }, { repeat, srgb: true });
   const rmap = canvasTex('bronzeR' + patina, 128, (g, n, r) => {
     g.fillStyle = '#777'; g.fillRect(0, 0, n, n);
@@ -108,7 +108,7 @@ export function basalt({ color = '#15181b', glow = '#ff5a1e', repeat = [3, 3], i
 
 // ------------------------------------------------------------------ the crowd
 /** rings: [{ r, y, n, tilt? }]  spectators on circles facing the centre. Returns { group, update(t, dt), cheer(k), setLite(b), count, tris(), dispose() }; detail: 'low' (default, 40 tris a spectator) | 'full' (216) */
-export function crowd(scene, { rings = [], palette = ['#a33a3a', '#2f5d8a', '#c9a24a', '#474a4d', '#3a7a55', '#d8d2c4', '#8a4a2a'], seed = 7, center = [0, 0, 0], detail = 'low', density = 1 } = {}) {
+export function crowd(scene, { rings = [], palette = ['#a33a3a', '#2f5d8a', '#4a96c9', '#474a4d', '#3a7a55', '#d8d2c4', '#8a4a2a'], seed = 7, center = [0, 0, 0], detail = 'low', density = 1 } = {}) {
   const r = rng(seed), uni = { uTime: { value: 0 }, uCheer: { value: 0 } };
   const patch = (mat, arms) => {
     mat.onBeforeCompile = (sh) => {
@@ -177,7 +177,7 @@ export function crowd(scene, { rings = [], palette = ['#a33a3a', '#2f5d8a', '#c9
 }
 
 // ------------------------------------------------------------------ banners
-export function banners(scene, { items = [], w = 1.5, h = 4, glyph = 'Α', color = '#8a1f2a', trim = '#d8a84a' } = {}) {
+export function banners(scene, { items = [], w = 1.5, h = 4, glyph = 'Α', color = '#8a1f2a', trim = '#4a9fd8' } = {}) {
   const tex = canvasTex('banner' + color + trim + glyph, 256, (g, n) => {
     g.fillStyle = color; g.fillRect(0, 0, n, n);
     const gr = g.createLinearGradient(0, 0, 0, n); gr.addColorStop(0, 'rgba(255,255,255,.08)'); gr.addColorStop(1, 'rgba(0,0,0,.35)'); g.fillStyle = gr; g.fillRect(0, 0, n, n);
@@ -195,7 +195,7 @@ export function banners(scene, { items = [], w = 1.5, h = 4, glyph = 'Α', color
   mat.customProgramCacheKey = () => 'oly-banner';
   const geo = new THREE.PlaneGeometry(w, h, 6, 14); geo.translate(0, -h / 2, 0);
   const rod = new THREE.CylinderGeometry(0.05, 0.05, w + 0.3, 8); rod.rotateZ(Math.PI / 2);
-  const rodMat = bronze({ color: '#b5873c', patina: 0.15 });
+  const rodMat = bronze({ color: '#3c85b5', patina: 0.15 });
   const group = new THREE.Group();
   for (const it of items) {
     const b = new THREE.Mesh(geo, mat), r = new THREE.Mesh(rod, rodMat), g = new THREE.Group();
@@ -258,7 +258,7 @@ export function gear({ teeth = 16, r = 1, depth = 0.18, thick = 0.16, hole = 0.2
   }
   const geo = new THREE.ExtrudeGeometry(s, { depth: thick, bevelEnabled: true, bevelThickness: 0.025, bevelSize: 0.025, bevelSegments: 1, curveSegments: 6 });
   geo.translate(0, 0, -thick / 2);
-  return new THREE.Mesh(geo, material || bronze({ color: '#c79a48', patina: 0.12, rough: 0.34 }));
+  return new THREE.Mesh(geo, material || bronze({ color: '#4894c7', patina: 0.12, rough: 0.34 }));
 }
 
 // ------------------------------------------------------------------ an eye with real materials (Argus)

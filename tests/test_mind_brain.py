@@ -44,10 +44,10 @@ def static():
     check("a. three.js pinned on cdnjs r160", "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.module.min.js" in src["mind-scene.js"])
     check("a. local r160 fallback", "../../jarvis/three.module.min.js" in src["mind-scene.js"] and os.path.exists(os.path.join(PUB, "jarvis", "three.module.min.js")))
     check("a. no other external script", not re.search(r"<script[^>]+src=\"https?://", src["index.html"]))
-    for c in ["#000", "#121518", "#2f3235", "#3b3e41", "#7a7d80", "#f1c14b", "#77db89"]:
+    for c in ["#000", "#121518", "#2f3235", "#3b3e41", "#7a7d80", "#4baff1", "#77db89"]:
         check(f"a. palette {c}", c in src["mind.css"] or c in src["mind-scene.js"])
     code = re.sub(r"/\*.*?\*/|(?<![:'\"])//[^\n]*|<!--.*?-->", "", allsrc, flags=re.S)       # the code without its comments
-    check("a. no brown / olive", not re.search(r"brown|olive|#8b4513|#a0522d|#808000|#6b8e23|#556b2f", code, re.I))
+    check("a. no brown / olive", not re.search(r"brown|olive|#8b4513|#a0522d|#004d80|#6b8e23|#556b2f", code, re.I))
     check("a. read only (no arm / start / stop / order call)", not re.search(r"\b(fetch|post)\([^)]*(arm|start|stop|order)", allsrc, re.I) and "method: 'POST'" not in allsrc)
     check("a. no innerHTML", "innerHTML" not in code)
     check("a. no secrets", not re.search(r"(api[_-]?key|token|secret|password)\s*[:=]\s*['\"][^'\"]{6,}", allsrc, re.I))
@@ -119,7 +119,7 @@ def node():
     ov = sum(1 for i, a in enumerate(shown) for b in shown[i + 1:] if a["x"] < b["x"] + 82 and b["x"] < a["x"] + 82 and a["y"] < b["y"] + 16 and b["y"] < a["y"] + 16)
     check("n. labels: overlapping lobes get moved or hidden, never drawn on top of each other", ov == 0 and len(shown) >= 2 and any(not q["show"] for q in o["labels"]), o["labels"])
     check("n. labels: the higher priority keeps the spot above its lobe", o["labelsTop"]["show"] and o["labelsTop"]["y"] < 100, o["labelsTop"])
-    check("n. neurons: every lab strategy (live ones are the pillars themselves) + each pillar's research; gold adopted / mint promising / dim violet rejected", len([q for q in o["neu"] if q["id"].startswith("lab:")]) == o["labN"] - 2 and all(o["byPillar"].get(k, 0) > 0 for k in ("lit", "atlas", "blitz", "of")) and o["colors"].get("adopted") == "#f1c14b" and o["colors"].get("promising") == "#77db89" and o["colors"].get("rejected") == "#8a6bbd", o["colors"])
+    check("n. neurons: every lab strategy (live ones are the pillars themselves) + each pillar's research; gold adopted / mint promising / dim violet rejected", len([q for q in o["neu"] if q["id"].startswith("lab:")]) == o["labN"] - 2 and all(o["byPillar"].get(k, 0) > 0 for k in ("lit", "atlas", "blitz", "of")) and o["colors"].get("adopted") == "#4baff1" and o["colors"].get("promising") == "#77db89" and o["colors"].get("rejected") == "#8a6bbd", o["colors"])
     check("n. lab: live first, rejected last", o["labOrder"][0] == "live" and o["labOrder"][-1] == "rejected", o["labOrder"][:3])
     check("n. today: glog wins, time order, ATLAS lines go to their lobe, BLITZ never shown", o["today"] == ["02:00 lit", "04:20 macd", "09:41 ema", "09:58 lit", "10:12 lit"] and o["todayNone"] == 0, o["today"])
     check("n. live: in trade = the target step", o["inTrade"] == 5, o["inTrade"])

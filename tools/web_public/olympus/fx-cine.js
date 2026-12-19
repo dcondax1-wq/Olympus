@@ -32,8 +32,8 @@ export const TIER = Object.freeze({
 export const POOL = Object.freeze({ particles: 2000, burst: 420 });
 /** AGORA colours the pieces use (the tests check none is neon) */
 export const COLORS = Object.freeze({
-  gold: '#c8a24a', bronze: '#9c6b3c', olive: '#7f8a52', terracotta: '#c96a4a', aegean: '#4b7a99', sunrise: '#e0b060', ivory: '#f3ece0',
-  ember: '#ff8a3a', emberCool: '#9c3a1a', smoke: '#5a4a3e', sand: '#d6bf8c', spray: '#efe9dc', firefly: '#e8cf7a', bird: '#3a2e24', dust: '#ffe2b0',
+  gold: '#4a96c8', bronze: '#9c6b3c', olive: '#7f8a52', terracotta: '#c96a4a', aegean: '#4b7a99', sunrise: '#60ade0', ivory: '#e0ebf3',
+  ember: '#ff8a3a', emberCool: '#9c3a1a', smoke: '#5a4a3e', sand: '#8cb8d6', spray: '#dce7ef', firefly: '#7abce8', bird: '#3a2e24', dust: '#b0dfff',
 });
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -50,9 +50,9 @@ const KEYS = [
   [300, 'night', 30, '#c3cbe0', 0.26, '#5a5a78', '#2a2018', 0.55, '#151826', '#323538', 1, 1.6],
   [362, 'dawn', 3, '#ffae78', 0.55, '#c7a2a0', '#4a3426', 0.72, '#4a4a6e', '#e8a27c', 0.3, 1.3],
   [425, 'golden', 11, '#ffc890', 0.92, '#f0d2b0', '#5a4630', 0.92, '#7a8fb0', '#f2c08c', 0, 1.0],
-  [540, 'day', 44, '#fff0d8', 1.15, '#dfe4e8', '#7a6648', 1.05, '#6f93bd', '#dcdcd4', 0, 0.8],
-  [900, 'day', 44, '#fff0d8', 1.15, '#dfe4e8', '#7a6648', 1.05, '#6f93bd', '#dcdcd4', 0, 0.8],
-  [1020, 'golden', 12, '#ffc488', 1.0, '#f2d6b0', '#5a4630', 1.0, '#6f86ad', '#f6c48a', 0, 1.0],
+  [540, 'day', 44, '#d8efff', 1.15, '#dfe4e8', '#48667a', 1.05, '#6f93bd', '#dcdcd4', 0, 0.8],
+  [900, 'day', 44, '#d8efff', 1.15, '#dfe4e8', '#48667a', 1.05, '#6f93bd', '#dcdcd4', 0, 0.8],
+  [1020, 'golden', 12, '#ffc488', 1.0, '#b0d8f2', '#5a4630', 1.0, '#6f86ad', '#f6c48a', 0, 1.0],
   [1112, 'dusk', 1.5, '#ff9a5a', 0.6, '#b88a8a', '#3a2a22', 0.74, '#3b3d62', '#e08a62', 0.3, 1.3],
   [1200, 'night', 30, '#c3cbe0', 0.26, '#5a5a78', '#2a2018', 0.55, '#151826', '#323538', 1, 1.6],
   [1440, 'night', 30, '#c3cbe0', 0.26, '#5a5a78', '#2a2018', 0.55, '#151826', '#323538', 1, 1.6],
@@ -213,8 +213,8 @@ function buildSea(h, o) {
   const size = o.size || 260, seg = h.T.sea, center = v3(o.center, [0, 0, 0]);
   const fog = h.scene.fog;
   const u = { uTime: { value: 0 }, uAmp: { value: o.amplitude || 1 }, uGlitter: { value: h.tier === 'off' ? 0.4 : 1 },
-    uDeep: { value: C(o.deep || '#1f4a5e') }, uShallow: { value: C(o.shallow || '#3f7480') }, uSky: { value: C('#e6c79c') }, uSun: { value: C('#ffd9a0') },
-    uSunDir: { value: new THREE.Vector3(-0.6, 0.3, -0.7) }, uFog: { value: C(fog && fog.color ? '#' + fog.color.getHexString() : '#e8cfa4') },
+    uDeep: { value: C(o.deep || '#1f4a5e') }, uShallow: { value: C(o.shallow || '#3f7480') }, uSky: { value: C('#9cc8e6') }, uSun: { value: C('#a0d9ff') },
+    uSunDir: { value: new THREE.Vector3(-0.6, 0.3, -0.7) }, uFog: { value: C(fog && fog.color ? '#' + fog.color.getHexString() : '#a4cde8') },
     uFogD: { value: o.fogDensity || (fog && fog.density ? fog.density : 0.004) } };
   const mat = new THREE.ShaderMaterial({ uniforms: u, vertexShader: SEA_VS, fragmentShader: SEA_FS, fog: false, defines: { OCT: 2 } });
   const geo = new THREE.PlaneGeometry(size, size, seg, seg); geo.rotateX(-Math.PI / 2);
@@ -317,7 +317,7 @@ function buildParticles(h, kind, o) {
   const add = kind === 'dust' || kind === 'fireflies' || kind === 'embers';
   const D = {
     dust: { box: [16, 7, 12], center: [0, 3, 0], vel: [0.06, 0.05, 0.03], size: 0.06, c1: COLORS.dust, c2: COLORS.dust },
-    sand: { box: [120, 6, 80], center: [0, 2, 0], vel: [9, 0.4, 2.5], size: 0.22, c1: COLORS.sand, c2: '#b89a68' },
+    sand: { box: [120, 6, 80], center: [0, 2, 0], vel: [9, 0.4, 2.5], size: 0.22, c1: COLORS.sand, c2: '#6898b8' },
     spray: { box: [60, 1, 6], center: [0, 0, 0], vel: [0.6, 0, 0], size: 0.2, c1: COLORS.spray, c2: COLORS.spray },
     fireflies: { box: [22, 4, 16], center: [0, 1.6, 0], vel: [0, 0, 0], size: 0.12, c1: COLORS.firefly, c2: COLORS.sunrise },
     embers: { box: [1, 1, 1], center: [0, 0, 0], vel: [0, 0, 0], size: 0.07, c1: COLORS.ember, c2: COLORS.emberCool },
@@ -406,7 +406,7 @@ function buildRays(h, o, sunDir) {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   g.setAttribute('aEx', new THREE.Float32BufferAttribute(ex, 2)); g.setIndex(idx);
-  const u = { uT: { value: 0 }, uK: { value: o.strength === undefined ? 0.13 : o.strength }, uColor: { value: C(o.color || '#ffd9a0') } };
+  const u = { uT: { value: 0 }, uK: { value: o.strength === undefined ? 0.13 : o.strength }, uColor: { value: C(o.color || '#a0d9ff') } };
   const m = new THREE.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, fog: false,
     vertexShader: 'attribute vec2 aEx; varying vec2 vUv; varying vec2 vEx; void main() { vUv = uv; vEx = aEx; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
     fragmentShader: RAY_FS });
@@ -459,9 +459,9 @@ void main() {
   ${OUT}
 }`;
 const KINDS = {
-  sparks: { add: true, n: 46, shape: 0, life: [0.35, 0.8], speed: [3.5, 7.5], up: 2.2, grav: 9.8, drag: 1.6, size: [0.04, 0.08], cols: ['#ffd9a0', '#ffb060', COLORS.ember] },
+  sparks: { add: true, n: 46, shape: 0, life: [0.35, 0.8], speed: [3.5, 7.5], up: 2.2, grav: 9.8, drag: 1.6, size: [0.04, 0.08], cols: ['#a0d9ff', '#ffb060', COLORS.ember] },
   embers: { add: true, n: 26, shape: 0, life: [0.8, 1.6], speed: [0.6, 1.6], up: 2.2, grav: -1.2, drag: 0.8, size: [0.05, 0.09], cols: [COLORS.ember, '#ffb060'] },
-  coins: { add: false, n: 22, shape: 1, life: [1.1, 1.7], speed: [2.2, 4.2], up: 4.6, grav: 9.8, drag: 0.4, size: [0.16, 0.22], cols: [COLORS.gold, '#e0b860', '#b8903a'] },
+  coins: { add: false, n: 22, shape: 1, life: [1.1, 1.7], speed: [2.2, 4.2], up: 4.6, grav: 9.8, drag: 0.4, size: [0.16, 0.22], cols: [COLORS.gold, '#60ade0', '#3a86b8'] },
   laurel: { add: false, n: 34, shape: 2, life: [2.2, 3.2], speed: [1.2, 2.6], up: 2.6, grav: 1.4, drag: 1.8, size: [0.16, 0.24], cols: [COLORS.olive, '#9aa060', COLORS.gold] },
   confetti: { add: false, n: 48, shape: 3, life: [1.8, 2.8], speed: [2.4, 4.6], up: 4.0, grav: 3.2, drag: 1.5, size: [0.1, 0.16],
     cols: [COLORS.gold, COLORS.terracotta, COLORS.olive, COLORS.aegean, COLORS.ivory, COLORS.sunrise] },
@@ -556,7 +556,7 @@ function buildSun(h, o) {
   const found = findLights(h.scene);
   let sun = o.sunLight || found.sun, hemi = o.hemiLight || found.hemi;
   if (!sun) { sun = new THREE.DirectionalLight('#ffc488', 2.2); sun.position.set(-8, 6, -6); h.add(sun); if (sun.target) h.add(sun.target); }
-  if (!hemi) { hemi = new THREE.HemisphereLight('#f2d6b0', '#5a4630', 0.9); h.add(hemi); }
+  if (!hemi) { hemi = new THREE.HemisphereLight('#b0d8f2', '#5a4630', 0.9); h.add(hemi); }
   // the scene's own tuning is the golden-hour reference: the clock scales it, never replaces it
   const ref = { sunI: sun.intensity, sunC: sun.color.clone(), hemiI: hemi.intensity, sky: hemi.color.clone(), ground: hemi.groundColor.clone(),
     pos: sun.position.clone(), castShadow: sun.castShadow };
@@ -587,7 +587,7 @@ function buildSun(h, o) {
         sun.color.copy(ref.sunC).lerp(C(L.sun), 0.65);
         hemi.intensity = ref.hemiI * L.hemiI;
         hemi.color.copy(ref.sky).lerp(C(L.sky), 0.6); hemi.groundColor.copy(ref.ground).lerp(C(L.ground), 0.5);
-        if (o.neutral) { hemi.color.lerp(C('#f2efe8'), o.neutral); sun.color.lerp(C('#fff2e0'), o.neutral * 0.6); }   // neutral: calm a too-orange room (faces)
+        if (o.neutral) { hemi.color.lerp(C('#e8eef2'), o.neutral); sun.color.lerp(C('#e0f3ff'), o.neutral * 0.6); }   // neutral: calm a too-orange room (faces)
       }
       if (shadowOn && r) r.shadowMap.needsUpdate = true;
     },

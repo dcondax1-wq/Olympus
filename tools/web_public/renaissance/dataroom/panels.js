@@ -8,7 +8,7 @@
  *   scene.add(wall.group); wall.update(t); wall.layout() on resize; wall.dispose()
  * x, y, w, h are design pixels on a 390 x 844 phone screen (origin = screen centre, y up); tone = 'up' | 'down' | 'acc' | 'gold' | ''. */
 const MONO = 'ui-monospace, "SF Mono", Menlo, Consolas, monospace';
-const TONE = { up: '#3ee08f', down: '#ff4d6d', acc: '#38e8ff', gold: '#ffc24a', dim: '#6f8389', '': '#e3eef1' };
+const TONE = { up: '#3ee08f', down: '#ff4d6d', acc: '#38e8ff', gold: '#4ab7ff', dim: '#6f8389', '': '#e3eef1' };
 
 export function drawCard(o, k) {
   const S = 2 * k, W = Math.max(8, Math.round(o.w)), Hh = Math.max(8, Math.round(o.h));

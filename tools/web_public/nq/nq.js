@@ -89,11 +89,11 @@ function renderFallback() {
   svg.appendChild(sv('rect', { x: 26, y: base + 9, width: W - 52, height: 7, rx: 3, fill: '#8e9195' }));
   cols.forEach((c, i) => {
     const x = gap + i * (w + gap), lit = c.lit, mid = x + w / 2;
-    svg.appendChild(sv('rect', { x: x + 6, y: 46, width: w - 12, height: base - 46, fill: lit ? '#f3e2b8' : '#cdd0d4', rx: 2 }));
+    svg.appendChild(sv('rect', { x: x + 6, y: 46, width: w - 12, height: base - 46, fill: lit ? '#b8dbf3' : '#cdd0d4', rx: 2 }));
     for (const dx of [14, 23, 32]) svg.appendChild(sv('rect', { x: x + dx - 1, y: 46, width: 1.6, height: base - 46, fill: '#9ea1a5', opacity: 0.5 }));
     svg.appendChild(sv('rect', { x, y: 36, width: w, height: 10, rx: 2, fill: lit ? '#7a7d81' : '#44474b' }));
     svg.appendChild(sv('path', { d: `M${mid - 11} 36c2-6 20-6 22 0z`, fill: '#8c9199' }));
-    if (lit) { const f = sv('path', { d: `M${mid} 6c-8 8 0 12-5 22h10c-3-8 3-11-5-22z`, fill: '#f1c14b', class: 'flame' }); f.dataset.key = c.key; svg.appendChild(f); }
+    if (lit) { const f = sv('path', { d: `M${mid} 6c-8 8 0 12-5 22h10c-3-8 3-11-5-22z`, fill: '#4baff1', class: 'flame' }); f.dataset.key = c.key; svg.appendChild(f); }
   });
 }
 function renderScene() {

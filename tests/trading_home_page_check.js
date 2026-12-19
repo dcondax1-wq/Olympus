@@ -66,7 +66,7 @@ const check = (n, c, i) => out.push((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : '   
     const gold = await pg.evaluate(() => getComputedStyle(document.querySelector('li.row[data-id="ready"] .t')).color);
     const ov5 = await pg.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     check('j8. phone 390x844: NOT READY line first, gold, first blocker + fix shown, no sideways scroll',
-      t5.length === 6 && /NOT READY for 02:00: PC clock 25 s behind/.test(t5[0]) && /Sync now/.test(t5[0]) && gold === 'rgb(241, 193, 75)' && ov5 <= 0 && !errs.length, [t5.length, gold, ov5, errs]);
+      t5.length === 6 && /NOT READY for 02:00: PC clock 25 s behind/.test(t5[0]) && /Sync now/.test(t5[0]) && gold === 'rgb(75, 175, 241)' && ov5 <= 0 && !errs.length, [t5.length, gold, ov5, errs]);
     await ctx.close();
     ({ pg, errs, ctx } = await open({ ...mk(true, 'LIVE', true), rd: { s: 'ok', w: '02:00' } }));
     const t6 = await pg.$$eval('li.row', (a) => a.map((x) => x.innerText));

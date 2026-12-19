@@ -317,10 +317,10 @@ def selftest():
         print(("[PASS] " if ok else "[FAIL] ") + name + ("" if ok else f"  -> {str(info)[:300]}"))
         if not ok:
             bad.append(name)
-    src = "export const BUILT_INS = Object.freeze([\n  app('zenith', 'Zenith', 'trading', '#a855f7', 'NQ bots \\u00b7 Zlarior', { url: '../' }),\n  app('pheme', 'Pheme', 'trading', '#c8a24a', \"The word on the street: releases, and NQ's past moves on them\", { glyph: 'X' }),\n  app('plan', 'Planner', 'life', '#fff', 'Day plan', {}),\n])"
+    src = "export const BUILT_INS = Object.freeze([\n  app('zenith', 'Zenith', 'trading', '#a855f7', 'NQ bots \\u00b7 Zlarior', { url: '../' }),\n  app('pheme', 'Pheme', 'trading', '#4a96c8', \"The word on the street: releases, and NQ's past moves on them\", { glyph: 'X' }),\n  app('plan', 'Planner', 'life', '#fff', 'Day plan', {}),\n])"
     a = parse_apps(src)
     ck("apps.js rows: ids, names, groups, escaped and double-quoted subs", [x[0] for x in a] == ["zenith", "pheme", "plan"] and a[0][3] == "NQ bots · Zlarior" and a[1][3].startswith("The word on the street") and a[2][2] == "life", a)
-    z = parse_zones("const zones = [\n { id:'zeus', title:'ZEUS Trading', colour:'#c8a24a', note:'x', ids:['zenith','oracle'] },\n { id:'money', title:'Money', colour:'#1', note:'y', ids:['hera'] },\n { id:'more', title:'More', colour:'#2', note:'z', ids:[] }\n];")
+    z = parse_zones("const zones = [\n { id:'zeus', title:'ZEUS Trading', colour:'#4a96c8', note:'x', ids:['zenith','oracle'] },\n { id:'money', title:'Money', colour:'#1', note:'y', ids:['hera'] },\n { id:'more', title:'More', colour:'#2', note:'z', ids:[] }\n];")
     ck("zones: id, title, ids", z == [("zeus", "ZEUS Trading", ["zenith", "oracle"]), ("money", "Money", ["hera"]), ("more", "More", [])], z)
     ck("door: listed, else by group (money -> Money, trading -> ZEUS Trading, life -> More)", zone_of("zenith", "trading", z) == "ZEUS Trading" and zone_of("new", "money", z) == "Money" and zone_of("new", "life", z) == "More" and zone_of("new", "trading", z) == "ZEUS Trading")
     ck("8 words: longer sentences are cut, trailing punctuation dropped, short ones kept", words8("The word on the street: releases, and NQ's past moves on them") == "The word on the street: releases, and NQ's" and words8("Day plan") == "Day plan" and words8("") == "")

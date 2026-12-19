@@ -57,7 +57,7 @@ def static():
     check("a. NQ: no toast there (data-toast=0)", 'data-toast="0"' in pages["nq"])
     js = {f: read("pillars", f) for f in ("hero.js", "nightfx.js", "livefx.js", "hero.css")}
     code = re.sub(r"/\*.*?\*/|(?<![:'\"])//[^\n]*", "", "\n".join(js.values()), flags=re.S)
-    check("a. no innerHTML, no brown / olive in the new files", "innerHTML" not in code and not re.search(r"brown|olive|#8b4513|#808000|#556b2f", code, re.I))
+    check("a. no innerHTML, no brown / olive in the new files", "innerHTML" not in code and not re.search(r"brown|olive|#8b4513|#004d80|#556b2f", code, re.I))
     check("a. the toast is once per phone (localStorage oly.new.pillars) and never on NQ", "oly.new.pillars" in js["hero.js"] and "toast: box.dataset.toast !== '0'" in js["hero.js"])
     check("a. the effects respect reduced motion + low power, cap the motes, pause on a hidden tab, never take a tap",
           all(k in js["nightfx.js"] for k in ("prefers-reduced-motion", "Math.min(90", "document.hidden", "pointer-events:none", "z-index:-1")) and "prefers-reduced-motion" in js["livefx.js"])

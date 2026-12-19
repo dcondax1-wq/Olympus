@@ -18,7 +18,7 @@
      Claude then builds the results in. Static: no network, nothing stored but which cards are ticked (localStorage). -->
 <style>
 /* Bridge in AGORA (docs/DESIGN_AGORA.md, owner 2026-11-09): marble, bronze, gold, olive, terracotta; serif headings; no neon, no glow, no aurora. */
-:root { --bg: #14110e; --panel: #1d1914; --raise: #26211b; --card: #1d1914; --line: #3a3228; --ink: #f3ece0; --soft: #cfc4b2; --mut: #a39883; --vio: #e0c27a; --gold: #c8a24a; --bronze: #9c6b3c; --ok: #9aa664; --bad: #d97a58; --aegean: #4b7a99;
+:root { --bg: #14110e; --panel: #1d1914; --raise: #26211b; --card: #1d1914; --line: #3a3228; --ink: #e0ebf3; --soft: #b2c3cf; --mut: #a39883; --vio: #7ab7e0; --gold: #4a96c8; --bronze: #9c6b3c; --ok: #9aa664; --bad: #d97a58; --aegean: #4b7a99;
   --serif: Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif; --sans: -apple-system, 'SF Pro Text', system-ui, 'Helvetica Neue', Arial, sans-serif; --num: 'SF Pro Rounded', -apple-system, system-ui, sans-serif; color-scheme: dark; }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: radial-gradient(120% 70% at 50% -10%, #2a2118 0%, var(--bg) 62%) fixed, var(--bg); color: var(--ink);
@@ -37,7 +37,7 @@ h1::after { content: ""; display: block; width: 56px; height: 2px; margin-top: 1
 .top { display: flex; gap: 10px; align-items: baseline; justify-content: space-between; }
 .t { font: 600 18px/1.25 var(--serif); letter-spacing: .005em; }
 .tag { font: 600 13px/1 var(--sans); padding: 6px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--soft); white-space: nowrap; background: transparent; }
-.tag.codex { color: var(--gold); border-color: rgba(200, 162, 74, .45); }
+.tag.codex { color: var(--gold); border-color: rgba(74, 150, 200, .45); }
 .tag.easy { color: var(--ok); } .tag.hard { color: var(--bad); }
 .why { color: var(--mut); }
 .to { font-size: 15px; }
@@ -60,7 +60,7 @@ a { color: var(--gold); }
 .n, .n2, .num { font: 700 15px var(--num); color: #1b1610; background: var(--gold); border-radius: 50%; width: 30px; height: 30px; display: grid; place-items: center; flex: none; }
 .st { font: 600 19px/1.25 var(--serif); }
 .step.ok .st { color: var(--ok); }
-.big-btn, .btn { min-height: 56px; width: 100%; font-size: 18px; background: linear-gradient(180deg, #d4b05a, var(--gold)); color: #1b1610; border: 1px solid #e2c47a; border-radius: 14px; font-weight: 700; }
+.big-btn, .btn { min-height: 56px; width: 100%; font-size: 18px; background: linear-gradient(180deg, #5aa3d4, var(--gold)); color: #1b1610; border: 1px solid #7ab8e2; border-radius: 14px; font-weight: 700; }
 .btn { display: grid; place-items: center; text-decoration: none; font: 700 18px var(--sans); }
 .big-btn:active, .btn:active { background: var(--bronze); }
 .live { color: var(--ok); font-weight: 600; }
@@ -71,7 +71,7 @@ a { color: var(--gold); }
 .stages { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .stages button { min-height: 48px; font-size: 15px; padding: 0 4px; white-space: nowrap; }
 .stages button b { display: inline-grid; place-items: center; width: 24px; height: 24px; margin-right: 6px; border-radius: 50%; background: var(--bronze); color: var(--ink); font: 700 13px var(--num); }
-.stages button b { background: #7a5230; color: #f3ece0; }
+.stages button b { background: #7a5230; color: #e0ebf3; }
 .stages button[aria-pressed="true"], .tabs button[aria-selected="true"] { background: var(--gold); color: #1b1610; border-color: var(--gold); }
 .stages button[aria-pressed="true"] b { background: #1b1610; color: var(--gold); }
 .tstep { border-top: 1px solid var(--line); padding-top: 14px; display: grid; gap: 10px; }
@@ -118,17 +118,17 @@ details.fc .to, details.fc .files, details.fc .ingest { margin-top: 6px; }
 .courier-copy h2 { margin: 0; font: 600 21px/1.25 var(--serif); letter-spacing: .005em; }
 .courier-copy p { margin: 0; color: var(--soft); }
 .arch { position: absolute; left: 50%; bottom: 8px; width: 120px; height: 62px; transform: translateX(-50%); border: 3px solid var(--bronze); border-bottom: 0; border-radius: 60px 60px 0 0; }
-.gate { position: absolute; inset: 0; border-radius: 56px 56px 0 0; background: linear-gradient(180deg, rgba(224, 176, 96, .22), rgba(156, 107, 60, .08)); overflow: hidden; }
+.gate { position: absolute; inset: 0; border-radius: 56px 56px 0 0; background: linear-gradient(180deg, rgba(96, 173, 224, .22), rgba(156, 107, 60, .08)); overflow: hidden; }
 .gate i { display: none; }
 .bridge-line { position: absolute; left: 4%; right: 4%; bottom: 8px; height: 6px; border-radius: 3px; background: linear-gradient(90deg, #5a4d3a, var(--bronze) 20%, var(--gold) 50%, var(--bronze) 80%, #5a4d3a); }
 .packet { position: absolute; left: 12%; bottom: 18px; width: 14px; height: 18px; border-radius: 3px; background: var(--ink); border: 1px solid var(--gold); }
 .city-a, .city-b { position: absolute; bottom: 8px; display: flex; align-items: end; gap: 4px; height: 58px; }
 .city-a { left: 0; } .city-b { right: 0; }
-.city-a i, .city-b i { display: block; width: 10px; height: var(--h); background: linear-gradient(180deg, #d9cfbd, #8d8472); border-radius: 2px 2px 0 0; }
+.city-a i, .city-b i { display: block; width: 10px; height: var(--h); background: linear-gradient(180deg, #bdced9, #8d8472); border-radius: 2px 2px 0 0; }
 .safe { display: flex; flex-wrap: wrap; gap: 8px; }
 .safe span { min-height: 32px; display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border: 1px solid var(--line); border-radius: 999px; color: var(--soft); font: 600 13px/1.2 var(--sans); }
 .safe span i { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); }
-.glossary { border: 1px solid var(--line); border-radius: 12px; background: rgba(200, 162, 74, .05); padding: 0 12px; }
+.glossary { border: 1px solid var(--line); border-radius: 12px; background: rgba(74, 150, 200, .05); padding: 0 12px; }
 .glossary summary { min-height: 44px; display: flex; align-items: center; color: var(--gold); font-weight: 600; }
 .glossary p { margin: 0 0 12px; color: var(--soft); font-size: 15px; }
 @media (max-width: 560px) { body > .w { padding-left: 14px; padding-right: 14px; } .tabs { gap: 4px; } }
@@ -140,7 +140,7 @@ details.fc .to, details.fc .files, details.fc .ingest { margin-top: 6px; }
 <script src="../olympus/gate-nav.js?v=g27" defer></script><!-- ORGANIZE 2026-11-21: back + Home + arena breadcrumb on every page -->
 </head>
 <body>
-<!-- archived:start --><aside data-archived="jarvis" role="note" aria-label="Archived page" style="position:sticky;top:0;z-index:2147483000;display:flex;align-items:center;gap:8px;margin:0;padding:env(safe-area-inset-top,0px) 12px 0;box-sizing:border-box;width:100%;min-height:44px;background:var(--oly-th-n5,#1f2124);color:var(--oly-th-n30,#c8ccd2);border-bottom:1px solid rgba(255,255,255,.08);font:500 12.5px/1.25 Inter,-apple-system,system-ui,'Helvetica Neue',Arial,sans-serif;letter-spacing:0;text-align:left"><span style="min-width:0">Archived<span data-age></span></span><a href="../jarvis/" style="margin-left:auto;flex:none;display:inline-flex;align-items:center;min-height:44px;min-width:44px;justify-content:flex-end;color:var(--oly-th-a11,#dfe2e7);font-weight:600;text-decoration:none;padding:0 2px;white-space:nowrap">Jarvis &rarr;</a><script>(function(){var b=document.currentScript.parentNode,h=document.documentElement,d=document.body;try{var y=function(e){return getComputedStyle(e).overflowY};if(d&&(y(h)==='hidden'||y(d)==='hidden')){h.insertBefore(b,d);b.style.position='fixed';b.style.left='0';b.style.right='0';var ov=b.getAttribute('data-overlay');var fit=function(){var H=b.offsetHeight;if(ov){h.style.setProperty(ov,H+'px');return;}h.style.paddingTop=H+'px';h.style.boxSizing='border-box';d.style.transform='translateZ(0)';d.style.height=d.style.minHeight=d.style.maxHeight=(innerHeight-H)+'px';if(getComputedStyle(d).position==='fixed')d.style.top=H+'px';};fit();addEventListener('resize',fit);}}catch(e){}var s=b.getAttribute('data-src'),o=b.querySelector('[data-age]');if(!o)return;if(/[?&#]demo(=1)?(&|$)/.test(location.search)||/^#demo\b/.test(location.hash)){o.textContent=' · sample data';return;}if(!s||!window.fetch)return;var go=function(){fetch(s,{cache:'force-cache'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j!=='object')return;var v=j.upto||j.asof||j.as_of||j.built||j.updated||j.date||j.generated_at||j.t,ms=null;if(typeof v==='number')ms=v<1e12?v*1000:v;else if(typeof v==='string'){var m=v.match(/^(\d{4})-(\d\d)-(\d\d)(?:[ T](\d\d):(\d\d))?/);if(m)ms=new Date(+m[1],m[2]-1,+m[3],+(m[4]||12),+(m[5]||0)).getTime();}if(!ms||!isFinite(ms))return;var n=Math.floor((Date.now()-ms)/864e5),w=new Date(ms).toLocaleDateString('en-US',{month:'short',day:'numeric'});o.textContent=' · data '+w+(n<1?', today':n===1?', 1 day old':', '+n+' days old');if(n>2)o.style.color='var(--oly-th-warn,#f1c14b)';}).catch(function(){});};if(document.readyState==='complete')setTimeout(go,1500);else addEventListener('load',function(){setTimeout(go,1500);});})();</script></aside><!-- archived:end -->
+<!-- archived:start --><aside data-archived="jarvis" role="note" aria-label="Archived page" style="position:sticky;top:0;z-index:2147483000;display:flex;align-items:center;gap:8px;margin:0;padding:env(safe-area-inset-top,0px) 12px 0;box-sizing:border-box;width:100%;min-height:44px;background:var(--oly-th-n5,#1f2124);color:var(--oly-th-n30,#c8ccd2);border-bottom:1px solid rgba(255,255,255,.08);font:500 12.5px/1.25 Inter,-apple-system,system-ui,'Helvetica Neue',Arial,sans-serif;letter-spacing:0;text-align:left"><span style="min-width:0">Archived<span data-age></span></span><a href="../jarvis/" style="margin-left:auto;flex:none;display:inline-flex;align-items:center;min-height:44px;min-width:44px;justify-content:flex-end;color:var(--oly-th-a11,#dfe2e7);font-weight:600;text-decoration:none;padding:0 2px;white-space:nowrap">Jarvis &rarr;</a><script>(function(){var b=document.currentScript.parentNode,h=document.documentElement,d=document.body;try{var y=function(e){return getComputedStyle(e).overflowY};if(d&&(y(h)==='hidden'||y(d)==='hidden')){h.insertBefore(b,d);b.style.position='fixed';b.style.left='0';b.style.right='0';var ov=b.getAttribute('data-overlay');var fit=function(){var H=b.offsetHeight;if(ov){h.style.setProperty(ov,H+'px');return;}h.style.paddingTop=H+'px';h.style.boxSizing='border-box';d.style.transform='translateZ(0)';d.style.height=d.style.minHeight=d.style.maxHeight=(innerHeight-H)+'px';if(getComputedStyle(d).position==='fixed')d.style.top=H+'px';};fit();addEventListener('resize',fit);}}catch(e){}var s=b.getAttribute('data-src'),o=b.querySelector('[data-age]');if(!o)return;if(/[?&#]demo(=1)?(&|$)/.test(location.search)||/^#demo\b/.test(location.hash)){o.textContent=' · sample data';return;}if(!s||!window.fetch)return;var go=function(){fetch(s,{cache:'force-cache'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j!=='object')return;var v=j.upto||j.asof||j.as_of||j.built||j.updated||j.date||j.generated_at||j.t,ms=null;if(typeof v==='number')ms=v<1e12?v*1000:v;else if(typeof v==='string'){var m=v.match(/^(\d{4})-(\d\d)-(\d\d)(?:[ T](\d\d):(\d\d))?/);if(m)ms=new Date(+m[1],m[2]-1,+m[3],+(m[4]||12),+(m[5]||0)).getTime();}if(!ms||!isFinite(ms))return;var n=Math.floor((Date.now()-ms)/864e5),w=new Date(ms).toLocaleDateString('en-US',{month:'short',day:'numeric'});o.textContent=' · data '+w+(n<1?', today':n===1?', 1 day old':', '+n+' days old');if(n>2)o.style.color='var(--oly-th-warn,#f1984b)';}).catch(function(){});};if(document.readyState==='complete')setTimeout(go,1500);else addEventListener('load',function(){setTimeout(go,1500);});})();</script></aside><!-- archived:end -->
 <div class="w">
   <a class="home" href="../jarvis/" id="homeLink">&#8592; Back to Olympus</a>
   <div><div class="e">Olympus · Claude and ChatGPT</div><h1>Bridge</h1></div>
@@ -161,7 +161,7 @@ details.fc .to, details.fc .files, details.fc .ingest { margin-top: 6px; }
   </nav>
   <section class="wiz" id="wiz" data-stage="connect" aria-label="Connect ChatGPT">
     <div class="wh">
-      <svg class="ring" viewBox="0 0 44 44" width="64" height="64" aria-hidden="true"><circle cx="22" cy="22" r="18" fill="none" stroke="rgba(200,162,74,.22)" stroke-width="5"/><circle id="ringArc" cx="22" cy="22" r="18" fill="none" stroke="#c8a24a" stroke-width="5" stroke-linecap="round" stroke-dasharray="113.1" stroke-dashoffset="113.1" transform="rotate(-90 22 22)"/></svg>
+      <svg class="ring" viewBox="0 0 44 44" width="64" height="64" aria-hidden="true"><circle cx="22" cy="22" r="18" fill="none" stroke="rgba(74,150,200,.22)" stroke-width="5"/><circle id="ringArc" cx="22" cy="22" r="18" fill="none" stroke="#4a96c8" stroke-width="5" stroke-linecap="round" stroke-dasharray="113.1" stroke-dashoffset="113.1" transform="rotate(-90 22 22)"/></svg>
       <div><div class="e">Connect ChatGPT (once)</div><div class="big" id="ringTxt">Connected 0/3</div></div>
     </div>
     <div class="step" id="s1">
@@ -263,7 +263,7 @@ if (!window.BRIDGE_STATUS_LINE) window.BRIDGE_STATUS_LINE = function () {
 <script>
 (function () {
   var REPO = 'demetrades2000-coder/nq-liquidity-engine';
-  var CTX = 'Context: I am building OLYMPUS, a set of phone web apps (three.js, calm classical Greek AGORA look: marble, bronze, gold #c8a24a, olive and terracotta on warm near-black #14110e, no neon, no sci-fi). ';
+  var CTX = 'Context: I am building OLYMPUS, a set of phone web apps (three.js, calm classical Greek AGORA look: marble, bronze, gold #4a96c8, olive and terracotta on warm near-black #14110e, no neon, no sci-fi). ';
   // the jobs: id, title, tool (chatgpt = images / writing; codex = a pull request on the repo), why it matters, where it goes, the prompt
   var JOBS = [
     { id: 'icons', t: '14 app icons', tool: 'chatgpt', why: 'One look for the orb, the grid and the home screen.',

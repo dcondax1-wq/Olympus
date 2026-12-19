@@ -1,21 +1,21 @@
 /* e6-prop 2026-12-03: the Payout readiness card (NQ Accounts, "pr") + the red order-problem banner (NQ home, "op"). prcore.js draws both.
-   OLYMPUS NIGHT: black, cards #121519, violet #2f3236 / #3c3f43 / glow #7a7d81, gold #f1c14b, mint #77db89. */
+   OLYMPUS NIGHT: black, cards #121519, violet #2f3236 / #3c3f43 / glow #7a7d81, gold #4baff1, mint #77db89. */
 .pr-card { margin: 0 0 12px; padding: 14px 16px; border-radius: 16px; background: #121519; border: 1px solid #3c3f43; box-shadow: 0 0 18px rgba(0, 0, 0, .22); color: #eef1f5; min-width: 0; }
 .pr-card[data-level="bad"] { border-color: #ff5d6c; box-shadow: none; }
-.pr-card[data-level="warn"] { border-color: #f1c14b; box-shadow: none; }
+.pr-card[data-level="warn"] { border-color: #f1984b; box-shadow: none; }
 .pr-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .pr-h { margin: 0; font-size: 1rem; font-weight: 600; color: #eef0f3; letter-spacing: 0; }
 .pr-sum { font-size: .82rem; font-weight: 700; color: #77db89; }
-.pr-sum.warn { color: #f1c14b; } .pr-sum.bad { color: #ff5d6c; }
+.pr-sum.warn { color: #f1984b; } .pr-sum.bad { color: #ff5d6c; }
 .pr-list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
 .pr-row { display: grid; gap: 2px; padding: 8px 10px; border-radius: 12px; background: #0f1012; border: 1px solid #2f3236; border-left: 4px solid #77db89; min-width: 0; }
-.pr-row[data-lv="warn"] { border-left-color: #f1c14b; } .pr-row[data-lv="bad"] { border-left-color: #ff5d6c; }
+.pr-row[data-lv="warn"] { border-left-color: #f1984b; } .pr-row[data-lv="bad"] { border-left-color: #ff5d6c; }
 .pr-nm { font-size: .86rem; color: #eef1f5; }
 .pr-ln { font-size: .84rem; line-height: 1.35; color: #77db89; overflow-wrap: anywhere; }
-.pr-row[data-lv="warn"] .pr-ln { color: #f1c14b; } .pr-row[data-lv="bad"] .pr-ln { color: #ff8a96; }
+.pr-row[data-lv="warn"] .pr-ln { color: #f1984b; } .pr-row[data-lv="bad"] .pr-ln { color: #ff8a96; }
 .pr-age { margin: 8px 0 0; font-size: .78rem; color: #9fa2a6; }
 .opb { margin: 0 0 12px; padding: 12px 14px; border-radius: 14px; border: 2px solid #ff5d6c; background: linear-gradient(160deg, #3a0d16, #1a0a10); box-shadow: none; color: #ffe3e6; min-width: 0; }
 .opb p { margin: 0; overflow-wrap: anywhere; }
 .opb-t { font-weight: 800; font-size: 1rem; color: #fff; }
 .opb-x { margin-top: 6px !important; font-size: .88rem; line-height: 1.35; }
-.opb-n { margin-top: 8px !important; font-size: .8rem; color: #f1c14b; }
+.opb-n { margin-top: 8px !important; font-size: .8rem; color: #4baff1; }

@@ -38,12 +38,12 @@ scene.fog = new THREE.FogExp2(0x070614, 0.025);
 // the same scene, the old way: one flat material per part, a hemisphere light, nothing else
 const plain = (c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.6 });
 const M = flat
-  ? { marble: plain(0xe9e6df), gold: plain(0xe8b650), chrome: plain(0xcfd3da), glass: plain(0x9fdcff), neon: plain(0xa855f7), beam: null }
+  ? { marble: plain(0xe9e6df), gold: plain(0x50abe8), chrome: plain(0xcfd3da), glass: plain(0x9fdcff), neon: plain(0xa855f7), beam: null }
   : { marble: marble({ gold: true }), gold: metal({ kind: 'gold' }), chrome: metal({ kind: 'chrome' }), glass: glass({ color: '#cfe8ff', rim: '#7fa6bd' }),
       neon: neon({ color: '#9c6b3c', intensity: 4 }) };
 
 scene.add(new THREE.HemisphereLight(0xd6dcff, 0x2a2440, flat ? 1.4 : 0.35));
-const key = new THREE.DirectionalLight(0xfff1dc, flat ? 1.2 : 2.2); key.position.set(4, 8, 6); scene.add(key);
+const key = new THREE.DirectionalLight(0xdcf1ff, flat ? 1.2 : 2.2); key.position.set(4, 8, 6); scene.add(key);
 const glow = new THREE.PointLight(0xa855f7, flat ? 0 : 30, 12, 2); glow.position.set(0, 2.2, 0); scene.add(glow);
 
 const floor = new THREE.Mesh(new THREE.CircleGeometry(9, 96), flat ? plain(0x2a2640) : metal({ kind: 'gunmetal', roughness: 0.22 }));
@@ -61,7 +61,7 @@ for (let i = 0; i < 6; i++) {
   const emb = new THREE.Mesh(new THREE.OctahedronGeometry(0.22), M.gold); emb.position.y = 4.05; c.add(emb); cols.push(emb);
 }
 const orb = new THREE.Mesh(new THREE.SphereGeometry(1, 64, 40), M.glass); orb.position.y = 2.2; scene.add(orb);
-const core = new THREE.Mesh(new THREE.IcosahedronGeometry(0.42, 3), flat ? plain(0xffffff) : neon({ color: '#c9a06a', intensity: 6 }));
+const core = new THREE.Mesh(new THREE.IcosahedronGeometry(0.42, 3), flat ? plain(0xffffff) : neon({ color: '#6aa3c9', intensity: 6 }));
 core.position.y = 2.2; scene.add(core);
 const chrome = new THREE.Mesh(new THREE.TorusKnotGeometry(0.5, 0.14, 160, 20), M.chrome); chrome.position.set(1.4, 0.7, 3.2); scene.add(chrome);
 const ped = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 1, 1.2, 48), flat ? M.marble : fresnelRim(marble(), { color: '#9c6b3c', strength: 1.2 }));
@@ -69,7 +69,7 @@ ped.position.y = 0.6; scene.add(ped);
 
 const anim = [];
 if (!flat) {
-  const beam = energyBeam({ color: '#c9a06a', length: 9, radius: 0.09 }); beam.position.y = 3.1; scene.add(beam); anim.push(beam);
+  const beam = energyBeam({ color: '#6aa3c9', length: 9, radius: 0.09 }); beam.position.y = 3.1; scene.add(beam); anim.push(beam);
   const neb = nebula({ radius: 34, size: 46 }); scene.add(neb); anim.push(neb);
   const stars = starfield({ count: 1400, radius: 120 }); scene.add(stars); anim.push(stars);
 }

@@ -17,7 +17,7 @@
 .gw-star { flex: none; display: grid; place-items: center; width: 48px; height: 52px; color: var(--text3); }
 .gw-star svg { width: 21px; height: 21px; }
 .gw-star[aria-pressed='true'] { color: var(--gold); }
-.gw-star[aria-pressed='true'] svg path { fill: rgba(241, 193, 75, .85); }
+.gw-star[aria-pressed='true'] svg path { fill: rgba(75, 175, 241, .85); }
 
 .gw-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .gw-chip { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 22px; background: var(--glass); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
@@ -50,7 +50,7 @@
 /* the portal */
 .gw-portal { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; background: rgba(4, 7, 10, 0); transition: background .3s; cursor: pointer; }
 .gw-portal i { width: 40vmax; height: 40vmax; border-radius: 50%; transform: scale(.05); opacity: 0;
-  background: radial-gradient(circle, rgba(255, 240, 205, .95) 0%, rgba(241, 193, 75, .7) 12%, rgba(122, 125, 128, .85) 34%, rgba(42, 45, 48, .95) 58%, rgba(4, 7, 10, 1) 72%);
+  background: radial-gradient(circle, rgba(205, 235, 255, .95) 0%, rgba(75, 175, 241, .7) 12%, rgba(122, 125, 128, .85) 34%, rgba(42, 45, 48, .95) 58%, rgba(4, 7, 10, 1) 72%);
   transition: transform .34s cubic-bezier(.5, 0, .75, 0), opacity .12s; }
 .gw-portal.on { background: rgba(4, 7, 10, .55); }
 .gw-portal.on i { transform: scale(4); opacity: 1; }

@@ -278,7 +278,7 @@ def build() -> dict:
         x["gate"] = gates.get(x["id"], "")
         x["prior"] = str(pri.get(x["id"]) or "")
     pillars = [
-        {"id": "lit", "name": "LIT", "alias": "Zlarior", "color": "#f1c14b", "bot": "lit", "state": "live",
+        {"id": "lit", "name": "LIT", "alias": "Zlarior", "color": "#4baff1", "bot": "lit", "state": "live",
          "status": "On the PC bot: MFFU Builder 50K eval + Builder 25K #2 eval",
          "edge": (f"Sweep, inducement, CISD; stop 1 tick beyond the sweep, one VIX-band target. PF {pf(lit, '2026 H1')} / {pf(lit, '2026 H2')} "
                   f"in the 2026 halves, {pf(lit, '2021-25')} over 2021-25 (barely positive before 2026)."),

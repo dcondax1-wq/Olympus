@@ -1,11 +1,11 @@
 /* DASH v5 lane "chart" (2026-12-03): the pro NQ chart (x-chart.js). OLYMPUS NIGHT: black, violet outlines + glow, gold accents, mint up,
    red down. Every rule is scoped under .xch so nothing else on the page changes. Phone first (390 px): every control >= 44 px tall. */
-.xch { --x-bg: #07050b; --x-card: #16131e; --x-line: #3e255e; --x-line2: #4d2e76; --x-glow: #9d59ee; --x-gold: #f1c14b; --x-mint: #77db89; --x-red: #ff5d73;
+.xch { --x-bg: #07050b; --x-card: #16131e; --x-line: #3e255e; --x-line2: #4d2e76; --x-glow: #9d59ee; --x-gold: #4baff1; --x-mint: #77db89; --x-red: #ff5d73;
   --x-ink: #ebe9f1; --x-mute: #9a95a8; color: var(--x-ink); font: 600 13px/1.35 var(--ag-sans, system-ui, -apple-system, sans-serif); }
 .xch-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
 .xch-seg { display: inline-flex; padding: 3px; border-radius: 13px; background: var(--x-card); border: 1px solid var(--x-line); box-shadow: 0 0 14px rgba(157, 89, 238, 0.14); }
 .xch-tf { min-width: 50px; min-height: 44px; border: 0; border-radius: 10px; background: transparent; color: var(--x-mute); font: 800 14px/1 inherit; font-family: inherit; cursor: pointer; touch-action: manipulation; }
-.xch-tf[aria-pressed="true"] { color: #000; background: linear-gradient(180deg, #f7d77a, var(--x-gold)); box-shadow: 0 0 14px rgba(241, 193, 75, 0.45); }
+.xch-tf[aria-pressed="true"] { color: #000; background: linear-gradient(180deg, #7ac5f7, var(--x-gold)); box-shadow: 0 0 14px rgba(75, 175, 241, 0.45); }
 .xch-tf.na { opacity: 0.45; text-decoration: line-through; text-decoration-thickness: 1px; }
 .xch-tf:focus-visible, .xch-live:focus-visible, .xch-chip:focus-visible, .xch-cv:focus-visible { outline: 2px solid var(--x-gold); outline-offset: 2px; }
 .xch-age { flex: 1 1 140px; min-width: 0; padding: 5px 10px; border-radius: 999px; border: 1px solid currentColor; background: rgba(7, 5, 12, 0.7);
@@ -20,7 +20,7 @@
 .xch-ages { font-size: 10px; font-weight: 600; color: var(--x-mute); letter-spacing: 0.02em; }
 .xch-age.none { color: var(--x-mute); }
 .xch-live { min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--x-gold); background: rgba(7, 5, 12, 0.85); color: var(--x-gold);
-  font: 800 14px/1 inherit; font-family: inherit; box-shadow: 0 0 16px rgba(241, 193, 75, 0.3); cursor: pointer; touch-action: manipulation; }
+  font: 800 14px/1 inherit; font-family: inherit; box-shadow: 0 0 16px rgba(75, 175, 241, 0.3); cursor: pointer; touch-action: manipulation; }
 .xch-live[hidden] { display: none; }
 .xch-box { position: relative; height: 400px; min-height: 300px; border-radius: 16px; overflow: hidden; background: var(--x-bg);
   border: 1px solid var(--x-line); box-shadow: 0 0 0 1px rgba(77, 46, 118, 0.35) inset, 0 0 28px rgba(157, 89, 238, 0.18); }
@@ -43,15 +43,15 @@
 .xch-tog::-webkit-scrollbar { display: none; }
 .xch-chip { flex: 1 1 auto; min-width: max-content; min-height: 44px; padding: 0 9px; font-size: 12.5px !important; border-radius: 999px; border: 1px solid var(--x-line); background: var(--x-card); color: var(--x-mute);
   font: 700 13px/1 inherit; font-family: inherit; cursor: pointer; touch-action: manipulation; }
-.xch-chip[aria-pressed="true"] { color: var(--x-gold); border-color: var(--x-gold); background: linear-gradient(180deg, rgba(241, 193, 75, 0.12), rgba(241, 193, 75, 0.03)); }
+.xch-chip[aria-pressed="true"] { color: var(--x-gold); border-color: var(--x-gold); background: linear-gradient(180deg, rgba(75, 175, 241, 0.12), rgba(75, 175, 241, 0.03)); }
 .xch-foot { margin: 8px 2px 0; color: var(--x-mute); font-size: 12px; font-weight: 600; }
 @keyframes xchBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
 @media (prefers-reduced-motion: reduce) { .xch-age.live::before { animation: none; } }
 
 /* ---- DASH v6 (2026-12-03): glass head, sliding segment thumb, the 3D depth stage (CSS only: no WebGL context) ---- */
 .xch-seg { position: relative; }
-.xch-thumb { position: absolute; left: 3px; top: 3px; bottom: 3px; width: 0; border-radius: 10px; background: linear-gradient(180deg, #f7d77a, var(--x-gold));
-  box-shadow: 0 0 16px rgba(241, 193, 75, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.45); transition: transform 260ms cubic-bezier(.2,.8,.2,1), width 260ms; z-index: 0; }
+.xch-thumb { position: absolute; left: 3px; top: 3px; bottom: 3px; width: 0; border-radius: 10px; background: linear-gradient(180deg, #7ac5f7, var(--x-gold));
+  box-shadow: 0 0 16px rgba(75, 175, 241, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.45); transition: transform 260ms cubic-bezier(.2,.8,.2,1), width 260ms; z-index: 0; }
 .xch-tf { position: relative; z-index: 1; }
 .xch-tf[aria-pressed="true"] { background: transparent; box-shadow: none; color: #000; }
 .xch-3d { flex: 0 0 auto; min-width: 56px; min-height: 44px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--x-line2); background: linear-gradient(180deg, rgba(157, 89, 238, 0.16), rgba(157, 89, 238, 0.04));
@@ -97,7 +97,7 @@
 .xch-3d { min-width: 0; padding: 0 10px; }
 
 /* critic r1: the segment thumb in the dock's family (violet fill, gold top hairline), no glow box */
-.xch-thumb { background: linear-gradient(180deg, rgba(157, 89, 238, 0.55), rgba(157, 89, 238, 0.32)); box-shadow: inset 0 1px 0 var(--x-gold, #f1c14b), 0 0 0 1px rgba(157, 89, 238, 0.45); }
+.xch-thumb { background: linear-gradient(180deg, rgba(157, 89, 238, 0.55), rgba(157, 89, 238, 0.32)); box-shadow: inset 0 1px 0 var(--x-gold, #4baff1), 0 0 0 1px rgba(157, 89, 238, 0.45); }
 .xch-tf[aria-pressed="true"] { color: #fff; }
 /* motion r3: no layout shift after mount. The footer reserves its two lines; the chip row keeps its space while loading */
 .xch-foot { min-height: 34px; height: 34px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 17px; }   /* fixed: no shift when the words change */

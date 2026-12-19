@@ -227,8 +227,8 @@
 
   // ---------------------------------------------------------------- goldFlash: a number that changes catches the light (2026-11-11)
   FX.sheet('text-agora', [
-    '@keyframes oly-fx-gold { 0% { color: inherit; transform: none; } 22% { color: var(--gold-c, #e0c070); transform: translateY(-1px) scale(1.035); } 100% { color: inherit; transform: none; } }',
-    '@keyframes oly-fx-gold-lite { 0% { color: inherit; } 25% { color: var(--gold-c, #e0c070); } 100% { color: inherit; } }',
+    '@keyframes oly-fx-gold { 0% { color: inherit; transform: none; } 22% { color: var(--gold-c, #70b3e0); transform: translateY(-1px) scale(1.035); } 100% { color: inherit; transform: none; } }',
+    '@keyframes oly-fx-gold-lite { 0% { color: inherit; } 25% { color: var(--gold-c, #70b3e0); } 100% { color: inherit; } }',
     '.oly-fx-gold { display: inline-block; animation: oly-fx-gold .9s cubic-bezier(.2, .8, .2, 1) 1; }',
     '.oly-fx-gold.lite { animation-name: oly-fx-gold-lite; animation-duration: .6s; }',
   ].join('\n'));
@@ -239,7 +239,7 @@
       var last = el.textContent, timer = 0;
       var flash = function (down) {
         el.classList.remove('oly-fx-gold'); void el.offsetWidth;
-        el.style.setProperty('--gold-c', down && o.direction ? '#c96a4a' : '#e0c070');
+        el.style.setProperty('--gold-c', down && o.direction ? '#c96a4a' : '#70b3e0');
         el.classList.add('oly-fx-gold'); if (ctx.tier === 'low') el.classList.add('lite');
         if (timer) clearTimeout(timer);
         timer = setTimeout(function () { timer = 0; el.classList.remove('oly-fx-gold', 'lite'); }, 950);

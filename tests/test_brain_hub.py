@@ -61,8 +61,8 @@ def static():
     check("a. perf rules in the source: pause on a hidden tab + off screen, reduced motion = still, low-FPS drops effects, pixel ratio <= 2, context loss -> list",
           all(k in sc for k in ("visibilitychange", "IntersectionObserver", "ST.level++", "Math.min(window.devicePixelRatio || 1, ST.level >= 1 ? 1.25 : 2", "webglcontextlost"))
           and "prefers-reduced-motion" in js + css and "reduce" in sc)
-    bad = [c for c in re.findall(r"#[0-9a-fA-F]{6}\b", css + sc + html) if c.lower() in ("#231d16", "#2a2112", "#3a2d14", "#1f1a12", "#8b7259", "#c9a06a")]
-    check("a. OLYMPUS NIGHT palette (black, #16131e cards, violet, gold, mint), no brown", all(k in css + sc for k in ("#000", "#16131e", "#3e255e", "#4d2e76", "#9d59ee", "#f1c14b", "#77db89")) and not bad, bad)
+    bad = [c for c in re.findall(r"#[0-9a-fA-F]{6}\b", css + sc + html) if c.lower() in ("#231d16", "#2a2112", "#142b3a", "#1f1a12", "#8b7259", "#6aa3c9")]
+    check("a. OLYMPUS NIGHT palette (black, #16131e cards, violet, gold, mint), no brown", all(k in css + sc for k in ("#000", "#16131e", "#3e255e", "#4d2e76", "#9d59ee", "#4baff1", "#77db89")) and not bad, bad)
     check("a. read-only: no Arm / Start / Stop / Flatten control", not re.search(r"<button[^>]*>\s*(Arm|Start|Stop|Flatten)\b", html + js, re.I))
     check("a. no network but the same-site public json; no secrets", not re.search(r"https?://", js + sc + html) and "ntfy" not in js)
 

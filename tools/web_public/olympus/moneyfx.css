@@ -1,10 +1,10 @@
 /* MONEY FX look (day-archive 2026-11-20): Board, Ledger and Hera in OLYMPUS NIGHT (owner 16:00 ET, the Jarvis switcher's colours):
-   black base, violet glass cards (#121518 -> #020204, outlines #2f3235 / #3b3e41, glow #7a7d80, lavender #ced1d4), bright gold #f1c14b only
+   black base, violet glass cards (#121518 -> #020204, outlines #2f3235 / #3b3e41, glow #7a7d80, lavender #ced1d4), bright gold #4baff1 only
    as small accents (pressed chips, CTA), mint #77db89 profit, red #ef4444 loss. Fixed boxes for the payout vault and ring (no layout
    shift when the 3D arrives). Loaded last, after the page CSS and nq/nqtheme.css. */
 html:not([data-oly-scheme="light"]) {
   --mfx-card: linear-gradient(180deg, #121518, #020204); --mfx-line: #2f3235; --mfx-line-hi: #3b3e41; --mfx-glow: 122, 125, 128;
-  --mfx-gold: #f1c14b; --mfx-text: #e7eaed; --mfx-mute: #84878a;
+  --mfx-gold: #4baff1; --mfx-text: #e7eaed; --mfx-mute: #84878a;
 }
 html:not([data-oly-scheme="light"]) body { background: #000 !important; }
 html:not([data-oly-scheme="light"]) :is(.ag-card, .card) { background: var(--mfx-card) !important; border: 1px solid var(--mfx-line) !important;
@@ -22,13 +22,13 @@ html[data-oly-scheme="light"] .mfx-vault { background: radial-gradient(120% 90% 
 html[data-oly-scheme="light"] .mfx-ring { background: radial-gradient(circle, #ffffff 60%, transparent 61%), conic-gradient(rgba(122, 125, 128, .2) 0 100%); }
 html[data-oly-scheme="light"] .mfx-ring b { color: #14171a; }
 /* pressed chips + CTAs: a small bright gold on black (never brown / olive fills) */
-html:not([data-oly-scheme="light"]) :is(button, .btn, .chip, .seg button)[aria-pressed="true"] { background: rgba(241, 193, 75, .12) !important; color: #f1c14b !important; border-color: #f1c14b !important; box-shadow: 0 0 14px rgba(241, 193, 75, .18) !important; }
+html:not([data-oly-scheme="light"]) :is(button, .btn, .chip, .seg button)[aria-pressed="true"] { background: rgba(75, 175, 241, .12) !important; color: #4baff1 !important; border-color: #4baff1 !important; box-shadow: 0 0 14px rgba(75, 175, 241, .18) !important; }
 html:not([data-oly-scheme="light"]) :is(.btn:not(.primary), button.refresh, #refresh) { background: #070a0d !important; color: #e7eaed !important; border-color: #3b3e41 !important; }
-html:not([data-oly-scheme="light"]) .btn.primary { background: #f1c14b !important; color: #000 !important; border-color: #f1c14b !important; }
+html:not([data-oly-scheme="light"]) .btn.primary { background: #4baff1 !important; color: #000 !important; border-color: #4baff1 !important; }
 /* the kit / NQ accent tokens -> NIGHT (does not wait for nq/nqtheme.css to be re-pointed): violet glow, lavender highlight, mint profit */
 html:not([data-oly-scheme="light"]) {
   --oly-accent: #7a7d80 !important; --oly-accent-rgb: 122, 125, 128 !important;
-  --ag-gold: #ced1d4 !important; --ag-gold-hi: #f1c14b !important; --ag-gold-rgb: 206, 209, 212 !important; --ag-line-gold: rgba(122, 125, 128, .32) !important; --ag-on-gold: #000 !important;
+  --ag-gold: #ced1d4 !important; --ag-gold-hi: #4baff1 !important; --ag-gold-rgb: 206, 209, 212 !important; --ag-line-gold: rgba(122, 125, 128, .32) !important; --ag-on-gold: #000 !important;
   --ag-sun: #7a7d80 !important; --ag-sun-rgb: 122, 125, 128 !important; --acc: #7a7d80 !important; --nq-cyan: #7a7d80; --nq-cyan-hi: #ced1d4; --nq-blue: #3b3e41;
   --ag-olive: #77db89 !important; --ag-olive-text: #77db89 !important; --ag-olive-rgb: 119, 219, 137 !important;
   --ag-night: #000 !important; --ag-panel: #070a0d !important; --ag-raise: #121518 !important; --ag-line: #2f3235 !important;

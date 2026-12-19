@@ -6,7 +6,7 @@ twowords.js + twowords.css, the bots' live cards in ren-live.js (model.cards, mo
 a. static: the page (data-ag-nonav, charset, viewport-fit=cover, base.css then twowords.css, names.js + ren-live.js + twowords.js, the shared
    5-tab bar with Trading current, the Summit mountain behind the first screen (owner's pick 6, 2026-12-13), Inter 200 for the word, every trading door under "Show me everything": Bots HQ,
    ../nq/, brains, market, order flow, payouts, the chart, the MFFU center, journal, oracle); no hard-coded $ amount; the module: text only
-   (no innerHTML), no outside host, no hidden bot named; the CSS: the gray tokens, glass $ cards, gold #f1c14b + mint, text >= 12 px.
+   (no innerHTML), no outside host, no hidden bot named; the CSS: the gray tokens, glass $ cards, gold #4baff1 + mint, text >= 12 px.
 b. node (twowords.js on ren-live.js's model, the PC post laid over home.json by pc_feed.js, a fixed Thursday 11:35 ET): the five words and
    every Wait reason (no report, stale report with its age, bot down / off / silent, weekend, switched off, not armed, before 2 AM),
    In only with a position, Done after its trade or after 15:30 / its window, Ready only with the sweep AND the trap, Watch on a sweep;
@@ -77,8 +77,8 @@ def static():
           and all(f"export function {f}(" in js for f in ("wordOf", "stepOfText", "levelsOf", "moneyOf", "footerOf", "othersOf", "prevDay", "ydayOf", "tradingDate"))
           and "export function dayOf(" not in js and not re.search(r"\bm\.at\b", js), hosts)
     sizes = [int(x) for x in re.findall(r"font-size:\s*(\d+)px", css)]
-    check("a. twowords.css: the Summit look (#0f1012 page, #2a2d31 lines, the grayscale mountain, glass $ cards), gold #f1c14b accents (the step, the Trading tab) + mint #77db89 (to payout), no text under 12 px, no brown / olive",
-          all(c in css for c in ("#0f1012", "#2a2d31", "#f1c14b", "#77db89", ".tw-summit img", "grayscale(1)", "backdrop-filter: blur(12px)", ".tw-money .cell")) and min(sizes) >= 12 and not re.search(r"#(8b5a2b|a0522d|6b8e23|808000|556b2f)", css, re.I), min(sizes))
+    check("a. twowords.css: the Summit look (#0f1012 page, #2a2d31 lines, the grayscale mountain, glass $ cards), gold #4baff1 accents (the step, the Trading tab) + mint #77db89 (to payout), no text under 12 px, no brown / olive",
+          all(c in css for c in ("#0f1012", "#2a2d31", "#4baff1", "#77db89", ".tw-summit img", "grayscale(1)", "backdrop-filter: blur(12px)", ".tw-money .cell")) and min(sizes) >= 12 and not re.search(r"#(8b5a2b|a0522d|6b8e23|808000|556b2f)", css, re.I), min(sizes))
     rl = read("ren-live.js")
     check("a. ren-live.js: the bots' live cards (model.cards from the live report first), the accounts' newest trades (model.at) and yesterday's $ (model.yday)",
           "out.cards = { lit: cardOf('lit'), atlas: cardOf('atlas') }" in rl and "out.at = " in rl and "out.yday = " in rl and "isObj(lb[k]) ? lb[k] : lite ? {} : obj(hb[k])" in rl)

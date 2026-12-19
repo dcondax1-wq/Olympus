@@ -1,5 +1,5 @@
 /* NQ Week in Review (day-weekreview 2026-11-27): OLYMPUS NIGHT: black, cards #121519, violet outlines + glow, gold accents, mint up. 390x844 first. */
-:root { --bg: #0f1012; --card: #1a1b1e; --card2: #1a1b1e; --line: #2a2d31; --line2: #34373c; --glow: #7a7d81; --gold: #f1c14b; --mint: #77db89; --red: #ff6b7a;
+:root { --bg: #0f1012; --card: #1a1b1e; --card2: #1a1b1e; --line: #2a2d31; --line2: #34373c; --glow: #7a7d81; --gold: #4baff1; --mint: #77db89; --red: #ff6b7a;
   --ink: #eef1f5; --dim: #abaeb2; --faint: #818488; color-scheme: dark; }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--ink); }
@@ -19,7 +19,7 @@ small { font-size: 12px; color: var(--dim); }
 .wk-top .wk-chip { order: 3; }
 .wk-chip::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--faint); flex: none; }
 .wk-chip[data-level="ok"]::before { background: var(--mint); box-shadow: none; }
-.wk-chip[data-level="warn"] { color: var(--gold); border-color: rgba(241, 193, 75, .45); } .wk-chip[data-level="warn"]::before { background: var(--gold); }
+.wk-chip[data-level="warn"] { color: var(--gold); border-color: rgba(241, 152, 75, .45); } .wk-chip[data-level="warn"]::before { background: var(--gold); }
 .wk-chip[data-level="bad"] { color: var(--red); border-color: rgba(255, 107, 122, .5); } .wk-chip[data-level="bad"]::before { background: var(--red); }
 
 .wk-picker { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 8px; margin: 0 -16px; padding-left: 16px; padding-right: 16px; scrollbar-width: none; -webkit-overflow-scrolling: touch; scroll-snap-type: x proximity; }
@@ -78,7 +78,7 @@ details.wk-acc > :last-child, details.wk-twin > :last-child { margin-bottom: 12p
 .wk-trade.up { border-left-color: var(--mint); } .wk-trade.dn { border-left-color: var(--red); } .wk-trade.flat { border-left-color: var(--gold); }
 .wk-t-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; } .wk-t-usd { font-weight: 800; font-variant-numeric: tabular-nums; }
 .wk-t-when, .wk-t-px { margin-top: 2px; font-size: 12px; color: var(--dim); overflow-wrap: anywhere; } .wk-t-why { margin-top: 6px; font-size: 14px; }
-.wk-tag { display: inline-block; margin-top: 6px; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; color: var(--gold); border: 1px solid rgba(241, 193, 75, .4); }
+.wk-tag { display: inline-block; margin-top: 6px; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; color: var(--gold); border: 1px solid rgba(75, 175, 241, .4); }
 
 .wk-why { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }
 .wk-why-top { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; } .wk-n { color: var(--gold); font-weight: 800; }
@@ -94,7 +94,7 @@ details.wk-acc > :last-child, details.wk-twin > :last-child { margin-bottom: 12p
 .wk-meter-f { display: block; height: 100%; background: linear-gradient(90deg, var(--glow), var(--gold)); box-shadow: none; }
 .wk-of { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
 
-.wk-grade { border-color: var(--line2); box-shadow: 0 0 0 1px rgba(241, 193, 75, .15) inset, 0 10px 30px rgba(0, 0, 0, .55), 0 0 34px rgba(0, 0, 0, .22); }
+.wk-grade { border-color: var(--line2); box-shadow: 0 0 0 1px rgba(75, 175, 241, .15) inset, 0 10px 30px rgba(0, 0, 0, .55), 0 0 34px rgba(0, 0, 0, .22); }
 .wk-grade-top { display: flex; align-items: center; gap: 16px; margin-bottom: 8px; }
 .wk-grade-l { font-size: 64px; line-height: 1; font-weight: 800; color: var(--gold); text-shadow: none; min-width: 56px; text-align: center; }
 .wk-grade-e { font-size: 28px; } .wk-grade-say { font-size: 15px; }

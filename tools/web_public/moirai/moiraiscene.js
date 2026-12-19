@@ -3,7 +3,7 @@
 // createLoom(canvas, { O }) -> { set({ pass, bust, open }), radii(), frames(), dispose() } or null when WebGL is not available (the page then draws three flat bars)
 import * as THREE from '../jarvis/three.module.min.js';
 
-const COLORS = { pass: '#7f8a52', bust: '#c96a4a', open: '#c8a24a' };
+const COLORS = { pass: '#7f8a52', bust: '#c96a4a', open: '#4a96c8' };
 export const threadRadius = (share) => 0.05 + 0.34 * Math.sqrt(Math.max(0, Math.min(1, share || 0)));
 
 export function createLoom(canvas, { O = null } = {}) {
@@ -14,10 +14,10 @@ export function createLoom(canvas, { O = null } = {}) {
   const lite = () => { try { return !!(O && O.lite && O.lite()); } catch (_) { return false; } };
   renderer.setClearColor(0x000000, 0); renderer.outputColorSpace = THREE.SRGBColorSpace;
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(34, 1, 0.1, 60);
-  scene.add(new THREE.HemisphereLight('#f0dcb4', '#3a2c1e', 0.9));
-  const sun = new THREE.DirectionalLight('#ffd9a0', 1.5); sun.position.set(-4, 6, 6); scene.add(sun);
+  scene.add(new THREE.HemisphereLight('#b4d8f0', '#3a2c1e', 0.9));
+  const sun = new THREE.DirectionalLight('#a0d9ff', 1.5); sun.position.set(-4, 6, 6); scene.add(sun);
   const group = new THREE.Group(); scene.add(group);
-  const marble = new THREE.MeshStandardMaterial({ color: '#d8cdb8', roughness: 0.4, metalness: 0.05 });
+  const marble = new THREE.MeshStandardMaterial({ color: '#b8cbd8', roughness: 0.4, metalness: 0.05 });
   const bronze = new THREE.MeshStandardMaterial({ color: '#9c6b3c', roughness: 0.45, metalness: 0.7 });
   const spindle = new THREE.Mesh(new THREE.LatheGeometry([[0.05, 0], [0.16, 0.4], [0.12, 1.2], [0.1, 3], [0.12, 4.8], [0.16, 5.6], [0.05, 6]].map(([r, y]) => new THREE.Vector2(r, y)), 28), marble); group.add(spindle);
   const whorl = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.45, 0.16, 36), bronze); whorl.position.y = 0.6; group.add(whorl);

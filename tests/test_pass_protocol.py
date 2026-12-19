@@ -182,7 +182,7 @@ def part_f():
     html = open(os.path.join(WEB, "business", "pass.html"), encoding="utf-8").read()
     check("f2 text only: no innerHTML / insertAdjacentHTML / document.write", not re.search(r"innerHTML|insertAdjacentHTML|document\.write", js + html))
     check("f3 GET only: no POST / method:", "POST" not in js and "method:" not in js)
-    check("f4 Olympus night colors", all(c in html for c in ("#000", "#16131e", "#3e255e", "#9d59ee", "#f1c14b", "#77db89")))
+    check("f4 Olympus night colors", all(c in html for c in ("#000", "#16131e", "#3e255e", "#9d59ee", "#4baff1", "#77db89")))
 
 
 def part_g():

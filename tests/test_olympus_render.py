@@ -359,7 +359,7 @@ def test_materials(br, origin):
       const add = (name, obj) => { const o = obj.isMaterial ? new T.Mesh(new T.SphereGeometry(0.3, 16, 12), obj) : obj; g.add(o); out.push(name); };
       add('marble', M.marble({ gold: true })); for (const k of ['gold', 'chrome', 'gunmetal']) add(k, M.metal({ kind: k }));
       add('glass', M.glass()); add('glass-transmission', M.glass({ transmission: true })); add('neon', M.neon());
-      add('rim', M.fresnelRim(new T.MeshStandardMaterial(), { color: '#ff0' })); add('nebula', M.nebula()); add('stars', M.starfield({ count: 200 }));
+      add('rim', M.fresnelRim(new T.MeshStandardMaterial(), { color: '#0099ff' })); add('nebula', M.nebula()); add('stars', M.starfield({ count: 200 }));
       add('beam', M.energyBeam()); g.position.set(0, 2, 4); L.scene.add(g);
       g.traverse((o) => { if (o.update) o.update(1, 1); });
       L.rc.render();

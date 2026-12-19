@@ -81,8 +81,8 @@ def test_static():
           and _ver(html, "trading.js") >= 29 and _ver(html, "trading.css") >= 11)   # night-1217: at least the e5 bump (was ==, went stale at v30)
     block = css[css.find("e5-leakcard"):]
     cols = set(c.lower() for c in re.findall(r"#[0-9a-fA-F]{3,6}\b", block))
-    check("b. card colours = graphite (black cards #121518, grey #2f3235 / #3b3e41 / #7a7d80, gold #f1c14b, mint #77db89; no brown)",
-          {"#121518", "#2f3235", "#7a7d80", "#f1c14b", "#77db89"} <= cols and not cols & {"#211c16", "#6e5424", "#4c5530", "#a0ac6e"}, cols)
+    check("b. card colours = graphite (black cards #121518, grey #2f3235 / #3b3e41 / #7a7d80, gold #4baff1, mint #77db89; no brown)",
+          {"#121518", "#2f3235", "#7a7d80", "#4baff1", "#77db89"} <= cols and not cols & {"#211c16", "#24506e", "#4c5530", "#a0ac6e"}, cols)
     lj = os.path.join(WEB, "trading", "leaks.json")
     raw = AK.read(lj) if os.path.exists(lj) else ""
     check("b. leaks.json in the repo has no account id / e-mail", not re.search(r"MFFU[A-Z0-9]{6,}|@[a-z0-9-]+\.[a-z]", raw), "id or e-mail found")

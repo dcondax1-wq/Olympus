@@ -42,7 +42,7 @@ def static():
     code = mv + hc + hj
     check("a. no innerHTML / eval / storage / POST in the new code", not re.search(r"innerHTML|eval\(|new Function|localStorage|method:\s*['\"]POST", code))
     # 12-15 the owner retired the violet OLYMPUS NIGHT look (Renaissance area looks, no purple backgrounds): gold + green stay, violet is gone
-    check("a. the Renaissance money look in the new CSS: gold / green, no violet, no cyan / brown", "#9d59ee" not in mh.lower() and "#f1c14b" in mh and "#77db89" in mh
+    check("a. the Renaissance money look in the new CSS: gold / green, no violet, no cyan / brown", "#9d59ee" not in mh.lower() and "#4baff1" in mh and "#77db89" in mh
           and not re.search(r"cyan|brown|olive|#5fd0c9", mh[mh.index("MONEY VIEW"):] + read("trading", "trading.css")[read("trading", "trading.css").index("STRATEGY HEALTH"):], re.I))
     check("a. mffu.html loads moneyview.js before mffu.js; mffu.js reads forecast.json + payday.json and draws the gauges", mh.index("moneyview.js") < mh.index("mffu.js?v=")
           and "getJSON('forecast.json')" in mj and "moneyView(a, now)" in mj)

@@ -2,7 +2,7 @@
 // a refresh), its element glows once (gold up, a soft red down, violet otherwise) and the live dots breathe. It never rewrites the text
 // (screen readers and tests read the real number at once). Off with reduced motion. watch(root) -> { stop(), pulses() }.
 const RX = /[$]\s?-?[\d,]+|[+-]?\d+(?:\.\d+)?\s?(?:%|R\b)/;
-const CSS = `@keyframes lfxUp{0%{text-shadow:0 0 0 rgba(241,193,75,0)}30%{text-shadow:0 0 14px rgba(241,193,75,.95)}100%{text-shadow:0 0 0 rgba(241,193,75,0)}}
+const CSS = `@keyframes lfxUp{0%{text-shadow:0 0 0 rgba(75,175,241,0)}30%{text-shadow:0 0 14px rgba(75,175,241,.95)}100%{text-shadow:0 0 0 rgba(75,175,241,0)}}
 @keyframes lfxDn{0%{text-shadow:0 0 0 rgba(255,107,138,0)}30%{text-shadow:0 0 14px rgba(255,107,138,.9)}100%{text-shadow:0 0 0 rgba(255,107,138,0)}}
 @keyframes lfxEq{0%{text-shadow:0 0 0 rgba(122,125,128,0)}30%{text-shadow:0 0 12px rgba(122,125,128,.9)}100%{text-shadow:0 0 0 rgba(122,125,128,0)}}
 .lfx-up{animation:lfxUp .9s ease-out}.lfx-dn{animation:lfxDn .9s ease-out}.lfx-eq{animation:lfxEq .9s ease-out}

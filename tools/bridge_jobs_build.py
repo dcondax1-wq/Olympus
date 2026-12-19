@@ -14,7 +14,7 @@ import os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "tools", "web_public", "bridge", "jobs.json")
-CTX = ("Context: I am building OLYMPUS, a set of phone web apps (three.js, calm classical Greek AGORA look: marble, bronze, gold #c8a24a, olive and terracotta "
+CTX = ("Context: I am building OLYMPUS, a set of phone web apps (three.js, calm classical Greek AGORA look: marble, bronze, gold #4a96c8, olive and terracotta "
        "on warm near-black #14110e; no neon, no sci-fi). I am 18 and use an iPhone. Use plain words.")
 CAPS = "File limits: PNG / WebP up to 5 MB each, SVG up to 200 KB, JSON up to 1 MB, Markdown / text up to 200 KB, JS up to 100 KB."
 
@@ -45,7 +45,7 @@ J = [
      "Make a seamless tileable PBR set of black marble with thin branching gold veins, 1024x1024: albedo, normal, roughness (veins slightly rougher), ambient occlusion. Evenly lit, no text, no baked shadows."),
     ("tex-gold-brushed", "textures", "Brushed gold", "Brushed gold metal maps with a long horizontal grain", 7, "easy",
      ["gold-albedo.png", "gold-normal.png", "gold-roughness.png"],
-     "Make a seamless tileable brushed gold metal set, 1024x1024: albedo (warm #e0b030 tones), normal (fine horizontal brushing), roughness (greyscale, medium-low). Evenly lit, no text, no reflections of a room."),
+     "Make a seamless tileable brushed gold metal set, 1024x1024: albedo (warm #309ae0 tones), normal (fine horizontal brushing), roughness (greyscale, medium-low). Evenly lit, no text, no reflections of a room."),
     ("tex-bronze-aged", "textures", "Aged bronze", "Bronze with green-blue patina in the cracks", 7, "easy",
      ["bronze-albedo.png", "bronze-normal.png", "bronze-roughness.png"],
      "Make a seamless tileable aged bronze set, 1024x1024: albedo (warm bronze with verdigris in the recesses), normal (hammered, shallow), roughness (greyscale, patina rougher). Evenly lit, no text."),
@@ -209,7 +209,7 @@ J = [
      "Write three alternative designs for the Jarvis home screen (phone portrait, iPhone 390x844, calm classical Greek AGORA look, dark warm): for each, a layout described top to bottom with sizes in px, the colours (hex), the type (Iowan Old Style / Palatino serif for headings, system sans for text, SF Pro Rounded for numbers), what animates and how (duration, easing), what a tap does, and what shows when there is no data. Words only, no images."),
     ("ui-mock-cards", "mockup", "Card system brief", "A written design system for cards, chips and buttons", 8, "medium",
      ["cards.md"],
-     "Write a one-page design brief for a set of reusable phone UI parts (marble card, chip, big button, ring gauge, tab bar, toast, bottom sheet): sizes, radii, borders, shadows, colours (hex) for the AGORA theme (ivory #f3ece0, gold #c8a24a, bronze #9c6b3c, olive #7f8a52, terracotta #c96a4a), states (idle, pressed, disabled, loading), and motion. Include exact CSS custom properties as a small code block."),
+     "Write a one-page design brief for a set of reusable phone UI parts (marble card, chip, big button, ring gauge, tab bar, toast, bottom sheet): sizes, radii, borders, shadows, colours (hex) for the AGORA theme (ivory #e0ebf3, gold #4a96c8, bronze #9c6b3c, olive #7f8a52, terracotta #c96a4a), states (idle, pressed, disabled, loading), and motion. Include exact CSS custom properties as a small code block."),
     ("ui-mock-onboarding", "mockup", "Onboarding flow brief", "A three-screen wizard for a new user", 7, "easy",
      ["onboarding-flow.md"],
      "Write a design brief for a three-screen onboarding wizard of a phone app (connect, teach, first job): screen by screen layout, copy (max 12 words per line), the one big button each, what the progress ring does, the success moment (confetti? sparks? sound?) and how it fails gently."),

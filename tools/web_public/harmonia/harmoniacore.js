@@ -18,7 +18,7 @@ export const STREAMS = {
 };
 export const SID = ['chrysos', 'mercury', 'sibyl', 'oikos', 'arbiter'];
 export const LEVELS = { high: 70, mid: 40 };      // the share of the monthly estimate that depends on NQ: 70% and up is a strong warning, 40% and up a warning
-export const COLORS = { nq: '#c8a24a', kalshi: '#4b7a99', none: '#7f8a52', other: '#9c6b3c' };
+export const COLORS = { nq: '#4a96c8', kalshi: '#4b7a99', none: '#7f8a52', other: '#9c6b3c' };
 
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 export const num = (v) => { const x = typeof v === 'string' ? parseFloat(v.replace(/[$,\s]/g, '')) : v; return typeof x === 'number' && Number.isFinite(x) ? x : null; };

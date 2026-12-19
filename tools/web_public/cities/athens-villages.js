@@ -134,14 +134,14 @@ export const SOURCES = {
 };
 // the 24 apps that have no temple of their own get a hamlet (a village with a small hall); [id, name, group, colour, one plain line]
 export const ANNEX = [
-  ['kronos', 'Kronos', 'money', '#c8a24a', 'The calendar of money: daily P&L'], ['sibyl', 'Sibyl', 'money', '#c8a24a', 'Prediction-market picks after fees (paper)'], ['chrysos', 'Chrysos', 'money', '#c8a24a', 'Prop-firm fleet planner'],
-  ['mercury', 'Mercury', 'money', '#c8a24a', 'Deal watcher: sales, codes, resets'], ['mint', 'Mint', 'money', '#c8a24a', 'The money machine: five streams'], ['oikos', 'Oikos', 'money', '#c8a24a', 'The household: leaks and buckets'],
-  ['arbiter', 'Arbiter', 'money', '#c8a24a', 'Paper spreads and funding'], ['argo', 'Argo', 'money', '#4b7a99', 'Money goals as islands'],
-  ['pythia', 'Pythia', 'trading', '#e0b060', 'The risk calendar: next 14 days'], ['stoa', 'Stoa', 'trading', '#c8a24a', 'What needs you right now'], ['aegis', 'Aegis', 'trading', '#c8a24a', 'Risk guard'],
-  ['kratos', 'Kratos', 'trading', '#c8a24a', 'Discipline score per day'], ['kairos', 'Kairos', 'trading', '#c8a24a', 'The bots\' day on a ring'], ['compass', 'Compass', 'trading', '#c8a24a', 'The next best action'],
-  ['pheme', 'Pheme', 'trading', '#c8a24a', 'Releases and past NQ moves'], ['helios', 'Helios', 'trading', '#c8a24a', 'The morning briefing'], ['moirai', 'Moirai', 'trading', '#c8a24a', 'Eval pass odds, simulated'],
-  ['lyceum', 'Lyceum', 'life', '#c8a24a', 'The school: rules quiz and habits'], ['nike', 'Nike', 'life', '#c8a24a', 'The trophy hall'], ['epilogue', 'Epilogue', 'life', '#c8a24a', 'Your week in 60 seconds'], ['gallery', 'Agora Gallery', 'life', '#c8a24a', 'Every 3D shape of the Agora'],
-  ['mintcity', 'Mint City', 'money', '#c8a24a', 'The five money machines as a city'], ['harmonia', 'Harmonia', 'money', '#c8a24a', 'What leans on the NQ bots'],
+  ['kronos', 'Kronos', 'money', '#4a96c8', 'The calendar of money: daily P&L'], ['sibyl', 'Sibyl', 'money', '#4a96c8', 'Prediction-market picks after fees (paper)'], ['chrysos', 'Chrysos', 'money', '#4a96c8', 'Prop-firm fleet planner'],
+  ['mercury', 'Mercury', 'money', '#4a96c8', 'Deal watcher: sales, codes, resets'], ['mint', 'Mint', 'money', '#4a96c8', 'The money machine: five streams'], ['oikos', 'Oikos', 'money', '#4a96c8', 'The household: leaks and buckets'],
+  ['arbiter', 'Arbiter', 'money', '#4a96c8', 'Paper spreads and funding'], ['argo', 'Argo', 'money', '#4b7a99', 'Money goals as islands'],
+  ['pythia', 'Pythia', 'trading', '#60ade0', 'The risk calendar: next 14 days'], ['stoa', 'Stoa', 'trading', '#4a96c8', 'What needs you right now'], ['aegis', 'Aegis', 'trading', '#4a96c8', 'Risk guard'],
+  ['kratos', 'Kratos', 'trading', '#4a96c8', 'Discipline score per day'], ['kairos', 'Kairos', 'trading', '#4a96c8', 'The bots\' day on a ring'], ['compass', 'Compass', 'trading', '#4a96c8', 'The next best action'],
+  ['pheme', 'Pheme', 'trading', '#4a96c8', 'Releases and past NQ moves'], ['helios', 'Helios', 'trading', '#4a96c8', 'The morning briefing'], ['moirai', 'Moirai', 'trading', '#4a96c8', 'Eval pass odds, simulated'],
+  ['lyceum', 'Lyceum', 'life', '#4a96c8', 'The school: rules quiz and habits'], ['nike', 'Nike', 'life', '#4a96c8', 'The trophy hall'], ['epilogue', 'Epilogue', 'life', '#4a96c8', 'Your week in 60 seconds'], ['gallery', 'Agora Gallery', 'life', '#4a96c8', 'Every 3D shape of the Agora'],
+  ['mintcity', 'Mint City', 'money', '#4a96c8', 'The five money machines as a city'], ['harmonia', 'Harmonia', 'money', '#4a96c8', 'What leans on the NQ bots'],
 ];
 export const DISTRICT_NAME = { trading: 'Agora', research: 'Acropolis', money: 'Harbour', life: 'Academy' };
 

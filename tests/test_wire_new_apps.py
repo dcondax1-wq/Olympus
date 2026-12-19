@@ -42,15 +42,15 @@ def run(*args):
 # ------------------------------------------------------------------------------------------------ a small repo with the same anchors
 APPS_JS = """const BUILT_INS = [
   app('planner', 'Planner', 'life', '#7fa7c2', 'Day and week plan', { glyph: 'Π' }),
-  app('pnyx', 'Pnyx', 'money', '#c8a24a', 'Prop-firm rules and risk calculator: stop to micros', { glyph: 'Π' }),
-  app('clio', 'Clio', 'trading', '#d8c9a8', 'The research library: every study in plain words', { glyph: 'Κ' }),
-  app('atlas', 'Atlas', 'life', '#efc979', 'A fast map', { glyph: '\\u25c8' }),
+  app('pnyx', 'Pnyx', 'money', '#4a96c8', 'Prop-firm rules and risk calculator: stop to micros', { glyph: 'Π' }),
+  app('clio', 'Clio', 'trading', '#a8c5d8', 'The research library: every study in plain words', { glyph: 'Κ' }),
+  app('atlas', 'Atlas', 'life', '#79c0ef', 'A fast map', { glyph: '\\u25c8' }),
 ];
 """
 OLYMPUS_JS = """(function () {
   var APPS = {
-    datacity: ['Data City', 'Δ', '#4f8cff'], pnyx: ['Pnyx', 'Π', '#c8a24a'],
-    atlas: ['Atlas', '◈', '#efc979']
+    datacity: ['Data City', 'Δ', '#4f8cff'], pnyx: ['Pnyx', 'Π', '#4a96c8'],
+    atlas: ['Atlas', '◈', '#79c0ef']
   };
   // ---- ambience
   var AMBIENT = { pnyx: 'coins', clio: 'scroll', datacity: 'city',
@@ -100,10 +100,10 @@ SFX_JS = """  var BEDS = {
 REL = {"apps": W.FILES["apps"], "olympus": W.FILES["olympus"], "build": W.FILES["build"], "sw": W.FILES["sw"], "intro": W.FILES["intro"], "trans": W.FILES["trans"]}
 BODY = {"apps": APPS_JS, "olympus": OLYMPUS_JS, "build": BUILD_PY, "sw": SW_JS, "intro": INTRO_JS, "trans": TRANS_JS}
 LIST = {"apps": [
-    {"id": "pnyx", "name": "Pnyx", "group": "money", "accent": "#c8a24a", "glyph": "Π", "description": "Prop-firm rules and risk calculator: stop to micros", "ambient": "coins", "flavour": ["columns", "Count the risk", "tap"], "transition": {"kind": "columns", "ms": 1000, "n": 5}},
-    {"id": "mint", "name": "Mint", "group": "money", "accent": "#c8a24a", "glyph": "M", "description": "The money machine: five streams", "ambient": "coins", "flavour": ["columns", "Strike the coin", "tap"], "transition": {"kind": "columns", "ms": 1000, "n": 5}},
-    {"id": "mintcity", "name": "Mint City", "group": "money", "accent": "#c8a24a", "glyph": "MC", "description": "The five money machines as a marble city", "ambient": "coins", "flavour": ["columns", "Raise the city", "tick"], "transition": {"kind": "columns", "ms": 1000, "n": 5}},
-    {"id": "stoa", "name": "Stoa", "group": "trading", "accent": "#c8a24a", "glyph": "Σ", "description": "The colonnade: what needs you right now", "ambient": "chimes", "flavour": ["rings", "Light the columns", "tick"], "transition": {"kind": "sunburst", "ms": 1000}},
+    {"id": "pnyx", "name": "Pnyx", "group": "money", "accent": "#4a96c8", "glyph": "Π", "description": "Prop-firm rules and risk calculator: stop to micros", "ambient": "coins", "flavour": ["columns", "Count the risk", "tap"], "transition": {"kind": "columns", "ms": 1000, "n": 5}},
+    {"id": "mint", "name": "Mint", "group": "money", "accent": "#4a96c8", "glyph": "M", "description": "The money machine: five streams", "ambient": "coins", "flavour": ["columns", "Strike the coin", "tap"], "transition": {"kind": "columns", "ms": 1000, "n": 5}},
+    {"id": "mintcity", "name": "Mint City", "group": "money", "accent": "#4a96c8", "glyph": "MC", "description": "The five money machines as a marble city", "ambient": "coins", "flavour": ["columns", "Raise the city", "tick"], "transition": {"kind": "columns", "ms": 1000, "n": 5}},
+    {"id": "stoa", "name": "Stoa", "group": "trading", "accent": "#4a96c8", "glyph": "Σ", "description": "The colonnade: what needs you right now", "ambient": "chimes", "flavour": ["rings", "Light the columns", "tick"], "transition": {"kind": "sunburst", "ms": 1000}},
     {"id": "nike", "name": "Nike", "group": "life", "accent": "#4b7a99", "glyph": "Ν", "description": "Don't stop: the trophy hall", "ambient": "chimes", "flavour": ["rings", "Count your wins", "tap"], "transition": {"kind": "tiles", "ms": 800}},
 ]}
 
@@ -186,7 +186,7 @@ def test_synthetic():
     check("b. --apply writes the six files and says the sw.js cache is the lead's job", code == 0 and "wrote 6 file(s)" in out and "bump the sw.js CACHE" in out, (code, out, err))
     check("b. apps.js: the four rows sit before the clio row, in the files' format, Pnyx / Planner / Atlas untouched, a title with an apostrophe uses double quotes",
           after["apps"].index("app('mint',") < after["apps"].index("app('clio',") and after["apps"].count("app('pnyx',") == 1 and "app('nike', 'Nike', 'life', '#4b7a99', \"Don't stop: the trophy hall\", { glyph: 'Ν' })," in after["apps"] and after["apps"].endswith("];\n"), after["apps"])
-    check("b. olympus.js: the new APPS entries and AMBIENT beds are added, the old ones stay, no duplicate of Pnyx", "mint: ['Mint', 'M', '#c8a24a']," in after["olympus"] and "{ mint: 'coins', mintcity: 'coins', stoa: 'chimes', nike: 'chimes', pnyx: 'coins'" in after["olympus"] and after["olympus"].count("pnyx:") == 2, after["olympus"])
+    check("b. olympus.js: the new APPS entries and AMBIENT beds are added, the old ones stay, no duplicate of Pnyx", "mint: ['Mint', 'M', '#4a96c8']," in after["olympus"] and "{ mint: 'coins', mintcity: 'coins', stoa: 'chimes', nike: 'chimes', pnyx: 'coins'" in after["olympus"] and after["olympus"].count("pnyx:") == 2, after["olympus"])
     check("b. build tuple and OTHER_APPS get the ids at the end; the sw.js CACHE line is NOT touched; the trailing comment stays",
           '"clio", "mint", "mintcity", "stoa", "nike"):' in after["build"] and "'clio/', 'mint/', 'mintcity/', 'stoa/', 'nike/']; // own folders" in after["sw"] and "const CACHE = 'le-dash-v100';" in after["sw"], (after["build"], after["sw"]))
     check("b. FLAVOUR and REGISTRY: rows added in the files' own layout (REGISTRY columns aligned like the old rows)",
@@ -212,7 +212,7 @@ def test_synthetic():
     t = text(root2, "apps")
     check("b. when a folder appears later, the next run adds just that app and leaves the rest alone", "app('stoa'," in t and "app('nike'," not in t and only_insertions(s0, t) and t.count("app('mint',") == 1, out)
     # a partly wired app: in apps.js already, missing elsewhere
-    part = dict(BODY, apps=APPS_JS.replace("  app('clio',", "  app('mint', 'Mint', 'money', '#c8a24a', 'The money machine: five streams', { glyph: 'M' }),\n  app('clio',"))
+    part = dict(BODY, apps=APPS_JS.replace("  app('clio',", "  app('mint', 'Mint', 'money', '#4a96c8', 'The money machine: five streams', { glyph: 'M' }),\n  app('clio',"))
     root3 = make_root(bodies=part)
     code, out, err = run("--root", root3, "--apply")
     check("b. an app already in one file is only added to the files that miss it (apps.js keeps ONE Mint row, the others get it)", text(root3, "apps").count("app('mint',") == 1 and "mint: ['Mint'" in text(root3, "olympus") and "'mint/'" in text(root3, "sw"), out)

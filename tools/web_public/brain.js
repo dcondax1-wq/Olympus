@@ -262,7 +262,7 @@
     }
     if (g.rd && (g.rd.s === 'ok' || g.rd.s === 'warn' || g.rd.s === 'no')) {     // READY (mint) / NOT READY (gold): engine/readiness, day-ready 2026-11-22
       const no = g.rd.s === 'no', ok = g.rd.s === 'ok';
-      const rb = mk('div', 'card', null); rb.setAttribute('data-ready', g.rd.s); rb.style.cssText = 'border:1px solid ' + (no ? '#f1c14b' : '#77db89') + ';color:' + (no ? '#f1c14b' : '#77db89') + ';font-weight:700';
+      const rb = mk('div', 'card', null); rb.setAttribute('data-ready', g.rd.s); rb.style.cssText = 'border:1px solid ' + (no ? '#4baff1' : '#77db89') + ';color:' + (no ? '#4baff1' : '#77db89') + ';font-weight:700';
       add(rb, mk('span', null, ok ? 'READY' + (g.rd.w ? ' for ' + g.rd.w : '') : (no ? 'NOT READY' : 'READY, 1 to watch') + (g.rd.b ? ': ' + g.rd.b : '')));
       root.appendChild(rb);
     }

@@ -26,7 +26,7 @@
   --o-accent-ink: var(--oly-th-a11, #dfe2e7);
   --o-good: var(--oly-th-g9, #84de94);
   --o-bad: var(--oly-th-r9, #e39a94);
-  --o-warn: var(--oly-th-warn, #f1c14b);
+  --o-warn: var(--oly-th-warn, #f1984b);
   /* type: SF on the iPhone; the display serif for page titles only */
   --o-font: -apple-system, "SF Pro Text", system-ui, "Helvetica Neue", Arial, sans-serif;
   --o-font-display: var(--oly-th-display, Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif);

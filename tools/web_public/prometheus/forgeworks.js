@@ -74,7 +74,7 @@ export function buildWorks(THREE, scene, o) {
       void main() { vec2 q = vUv * vec2(6.0, 3.0) + vec2(uT * 0.18, 0.0);
         float n = fbm(q + vec2(fbm(q * 1.3 - uT * 0.25) * 2.2, fbm(q * 0.9 + uT * 0.2) * 1.4));
         float crust = smoothstep(0.34 - 0.2 * uStrike, 0.62, n);                         // low = cool dark crust, high = open metal
-        vec3 cool = vec3(0.10, 0.03, 0.02), mid = vec3(1.0, 0.28, 0.04), hot = vec3(1.0, 0.82, 0.38), white = vec3(1.0, 0.97, 0.8);
+        vec3 cool = vec3(0.10, 0.03, 0.02), mid = vec3(1.0, 0.28, 0.04), hot = vec3(0.38, 0.75, 1.00), white = vec3(1.0, 0.97, 0.8);
         vec3 c = mix(cool, mid, crust); c = mix(c, hot, smoothstep(0.55, 0.8, n + uStrike * 0.25)); c = mix(c, white, smoothstep(0.8, 1.0, n + uStrike * 0.5));
         float rim = pow(1.0 - abs(vN.z), 2.0);
         gl_FragColor = vec4(c * (0.5 + 2.4 * crust * (0.6 + uHeat) + 1.6 * uStrike) + vec3(1.0, 0.4, 0.1) * rim * 0.5 * crust, 1.0); }` });
@@ -113,7 +113,7 @@ export function buildWorks(THREE, scene, o) {
     fragmentShader: `uniform float uT; uniform float uHeat; varying vec2 vUv; ${NOISE}
       void main(){ float n = fbm(vec2(vUv.x * 4.0, vUv.y * 3.0 - uT * 0.9)); float up = 1.0 - vUv.y;
         float arc = smoothstep(0.0, 0.12, vUv.x) * smoothstep(1.0, 0.88, vUv.x) * smoothstep(0.0, 0.1, vUv.y);
-        vec3 c = mix(vec3(1.0, 0.2, 0.03), vec3(1.0, 0.8, 0.35), pow(up, 1.6) * n * 1.6);
+        vec3 c = mix(vec3(1.0, 0.2, 0.03), vec3(0.35, 0.74, 1.00), pow(up, 1.6) * n * 1.6);
         gl_FragColor = vec4(c * (0.6 + 1.7 * n) * (0.7 + uHeat) * arc * (0.35 + 0.65 * up), 1.0); }` }));
   mouth.position.set(0, 1.5, 0.12); arch.add(mouth);
   const fire = new THREE.PointLight(0xff7a22, lite ? 0 : 16, 14, 1.7); fire.position.set(0, 1.6, 0.8); arch.add(fire);
@@ -138,7 +138,7 @@ export function buildWorks(THREE, scene, o) {
   function sparkBurst() {
     const FX = window.OLYMPUS_FX;
     if (!FX || !FX.sparkleBurst || lite) return;
-    try { const v = world(new THREE.Vector3(0.1, 1.5, 0.4)); const e = FX.sparkleBurst(scene, { position: [v.x, v.y, v.z], color: '#ffb44a' }); if (e && e.stop) setTimeout(() => { try { e.stop(); } catch (_) { /* gone */ } }, 1200); } catch (_) { /* optional */ }
+    try { const v = world(new THREE.Vector3(0.1, 1.5, 0.4)); const e = FX.sparkleBurst(scene, { position: [v.x, v.y, v.z], color: '#4ab7ff' }); if (e && e.stop) setTimeout(() => { try { e.stop(); } catch (_) { /* gone */ } }, 1200); } catch (_) { /* optional */ }
   }
 
   /** the OLYMPUS effects, each optional: embers rising from the furnace mouth and the ingot, the heat haze over the hearth, smoke along the floor, light shafts */
@@ -150,7 +150,7 @@ export function buildWorks(THREE, scene, o) {
     add('embers', scene, { center: [m.x, m.y, m.z], count: lite ? 80 : 220 });
     add('heatShimmer', scene, { position: [m.x, 0.2, m.z], height: 4 });
     add('volumetricFog', scene, { size: R * 2.6, density: 0.3, color: '#7a5a3a' });
-    add('godRays', scene, { position: [px * 0.3, 14, pz * 0.3], intensity: 0.4, color: '#ffd9a0' });
+    add('godRays', scene, { position: [px * 0.3, 14, pz * 0.3], intensity: 0.4, color: '#a0d9ff' });
     void a;
     return fxNames;
   }

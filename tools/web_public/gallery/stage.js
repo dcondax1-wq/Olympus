@@ -18,14 +18,14 @@ const reduced = () => { try { return matchMedia('(prefers-reduced-motion: reduce
 function webglOK() {
   try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (_) { return false; }
 }
-const AGORA = { sky: '#3a2f22', fog: '#14110e', emissive: '#c8a24a', bloom: '#e0b060', accent: '#c8a24a' };      // the kit's colours for the reflections: warm, never violet
+const AGORA = { sky: '#3a2f22', fog: '#14110e', emissive: '#4a96c8', bloom: '#60ade0', accent: '#4a96c8' };      // the kit's colours for the reflections: warm, never violet
 const WIDE = { pillarbar: 1, temple: 1, trireme: 1, scroll: 1, stoa: 1, mosaic: 1, vaultdoor: 1, goldbars: 1, dolphin: 1, fountain: 1, chariot: 1, bow: 0 };
 const sizeOf = (id) => (WIDE[id] ? 2.7 : 2.3);
 
 function start() {
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(34, 1, 0.1, 120);
   const forced = ['high', 'low'].indexOf(q.get('q')) >= 0 ? q.get('q') : undefined;
-  const rc = createRenderer({ canvas, scene, camera, quality: forced, env: 'night', tint: '#c8a24a', theme: AGORA, alpha: true, exposure: 1, maxDpr: 2,
+  const rc = createRenderer({ canvas, scene, camera, quality: forced, env: 'night', tint: '#4a96c8', theme: AGORA, alpha: true, exposure: 1, maxDpr: 2,
     bloom: { strength: 0.2, radius: 0.5, threshold: 0.98 }, onQuality: () => { if (api.mode === 'auto') requality(); } });
   let mode = q.get('mode') === 'high' || q.get('mode') === 'lite' ? q.get('mode') : 'auto';
   const mats = {};

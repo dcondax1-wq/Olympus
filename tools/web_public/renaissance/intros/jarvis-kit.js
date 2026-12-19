@@ -215,8 +215,8 @@ html.standalone, html.standalone body { background: ${PAGE_BG[THEME]}; }
 .jt-n { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 17px; font-weight: 600; letter-spacing: .04em; color: #d8f4ff; }
 .jt-l { font-family: 'JOrbitron', 'Inter', sans-serif; font-size: 13px; font-weight: 600; letter-spacing: .2em; color: #e8f8ff; text-shadow: 0 0 10px rgba(95, 214, 255, .6); }
 .jt-hi { color: #cfefff; letter-spacing: .22em; }
-.jt-gold { color: #f6cf62; text-shadow: 0 0 10px rgba(241, 193, 75, .55); }
-.caret::after { content: ''; display: inline-block; width: .5em; height: 1em; margin-left: .18em; vertical-align: -.14em; background: #f1c14b; }
+.jt-gold { color: #62bbf6; text-shadow: 0 0 10px rgba(75, 175, 241, .55); }
+.caret::after { content: ''; display: inline-block; width: .5em; height: 1em; margin-left: .18em; vertical-align: -.14em; background: #4baff1; }
 #jxWipe { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: ${PAGE_BG.light}; }
 #jxWipe.hole { inset: auto; background: transparent; box-shadow: 0 0 0 200vmax ${PAGE_BG.light}; }
 .jx-btn { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom, 0px) + 22px); z-index: 5; min-width: 96px; min-height: 44px;
@@ -224,7 +224,7 @@ html.standalone, html.standalone body { background: ${PAGE_BG[THEME]}; }
   font: 600 15px/1 'JRajdhani', 'Inter', system-ui, sans-serif; letter-spacing: .16em; text-transform: uppercase; cursor: pointer;
   -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 @media (min-width: 700px) and (min-aspect-ratio: 1/1) { .jx-btn { left: auto; right: calc(env(safe-area-inset-right, 0px) + 24px); transform: none; } }
-.jx-btn:focus-visible { outline: 2px solid #f1c14b; outline-offset: 3px; }
+.jx-btn:focus-visible { outline: 2px solid #4baff1; outline-offset: 3px; }
 #jxAgain { display: none; }
 html.ended #jxAgain { display: block; }
 html.rec .jx-btn { display: none !important; }
@@ -428,7 +428,7 @@ export async function run(def) {
 /** The HUD's still rings at unit radius (jarvis/hud.js layout: ticks 0.955 with gold every 45th, trace 0.985, 12 segments 0.843, grid
  *  0.22-0.62, the four live tracks 0.70, the core's ten cells + gold ring). One mesh; uniforms uRing / uCore = brightness 0..1. */
 K.hudRings = () => {
-  const ICE = '#5fd6ff', DEEP = '#2aa8ff', GOLD = '#f1c14b', TAU = K.TAU, col = (h, k) => new THREE.Color(h).multiplyScalar(k);
+  const ICE = '#5fd6ff', DEEP = '#2aa8ff', GOLD = '#4baff1', TAU = K.TAU, col = (h, k) => new THREE.Color(h).multiplyScalar(k);
   const P = [], I = [], C = [], A = []; let nv = 0;
   const put = (s, c, core) => { for (const v of s.P) P.push(v); for (const i of s.I) I.push(nv + i); for (let j = 0; j < s.n; j++) { C.push(c.r, c.g, c.b); A.push(core); } nv += s.n; };
   for (let i = 0; i < 180; i++) { const a = i / 180 * TAU, long = i % 15 === 0, gold = i % 45 === 0, ro = 0.955, ri = ro - (long ? 0.05 : 0.022), wA = long ? 0.0062 : 0.0034; put(K.arcStrip(ri, ro, a - wA, a + wA, 1), gold ? col(GOLD, 1.8) : col(ICE, long ? 1.0 : 0.45), 0); }

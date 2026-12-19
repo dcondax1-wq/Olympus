@@ -171,10 +171,10 @@ export function planWorld(w, opts) {
       beams.push([p.x, kindTop, p.z, 1.0, 140, 3.2, 0.21 + r() * 0.1, r() * 6.28, hue, pi]);
     } else if (p.kind === 'hub' && p.state === 'decide') {
       // a Research Hub card waiting for the owner's answer: a beacon (a ring and a searchlight) that pulses until it is answered
-      rings.push([p.x, kindTop + 2.5, p.z, 3.2, 1, 0.6, 0.18, 0, hex('#f1c14b'), 1.8, pi]);
-      beams.push([p.x, kindTop, p.z, 1.0, 120, 2.2, 0.0, r() * 6.28, hex('#f1c14b'), pi]);
+      rings.push([p.x, kindTop + 2.5, p.z, 3.2, 1, 0.6, 0.18, 0, hex('#4baff1'), 1.8, pi]);
+      beams.push([p.x, kindTop, p.z, 1.0, 120, 2.2, 0.0, r() * 6.28, hex('#4baff1'), pi]);
     } else if (p.kind === 'account' && p.state !== 'planned') {
-      rings.push([p.x, kindTop + 2.2, p.z, 3.4, p.progress != null ? clamp(p.progress, 0.02, 1) : 0.02, 0.0, 0.3, 0, hex('#ffd27a'), 1.6, pi]);
+      rings.push([p.x, kindTop + 2.2, p.z, 3.4, p.progress != null ? clamp(p.progress, 0.02, 1) : 0.02, 0.0, 0.3, 0, hex('#7acaff'), 1.6, pi]);
     } else if (p.kind === 'app' && p.href === 'hub/zeus.html') {
       rings.push([p.x, kindTop + 3, p.z, 5.5, 1, -0.4, 0.14, 0.18, hue, 1.8, pi]);
       beams.push([p.x, kindTop, p.z, 1.0, 160, 3.0, 0.17, 1.3, hue, pi], [p.x, kindTop, p.z, 1.0, 150, 3.0, -0.19, 4.1, hue, pi]);
@@ -222,7 +222,7 @@ export function planWorld(w, opts) {
     }
   }
   // the Gate on the plaza: the tallest spire of the city, four searchlights and three crown rings (place index N = 'the plaza')
-  const gold = hex('#ffd890');
+  const gold = hex('#90d3ff');
   const gr = rng(7);
   stack(N, 0, 0, 5.2, 5.2, 46, 0.5, S.CROWN, 0.7, gold, 0, 0, gr, 2);
   for (const [k, rad, y] of [[0, 8, 41], [1, 12.5, 33]]) rings.push([0, y, 0, rad, 1, (k % 2 ? -1 : 1) * (0.12 + k * 0.05), 0.08 + k * 0.03, 0.05 * k, gold, 1.0 - k * 0.25, N]);

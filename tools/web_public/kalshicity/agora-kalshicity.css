@@ -1,35 +1,35 @@
 /* Kalshi City in the AGORA look (docs/DESIGN_AGORA.md): marble panels, bronze lines, serif headings, warm lantern gold. The edges, Lab, what-if and lessons cards are unchanged. */
-:root{--k-bg:#14110e;--k-mint:#d8b25a;--k-mint-rgb:216,178,90;--k-good:#9bab62;--k-bad:#d0714f;--k-warn:#e0b060;--k-gold:#e0b060;--k-dim2:#8e9194;
---oly-display:var(--ag-serif);--oly-ui:var(--ag-sans);--oly-accent:#c8a24a;--oly-text:#f3ece0;--oly-dim:#cfc4b2;--oly-line:#3a3228;--oly-glass:rgba(29,25,20,.93);--oly-glass2:rgba(33,28,22,.96)}
+:root{--k-bg:#14110e;--k-mint:#e09452;--k-mint-rgb:224,148,82;--k-good:#9bab62;--k-bad:#d0714f;--k-warn:#e29c5e;--k-gold:#e29c5e;--k-dim2:#8e9194;
+--oly-display:var(--ag-serif);--oly-ui:var(--ag-sans);--oly-accent:#4a96c8;--oly-text:#e0ebf3;--oly-dim:#b2c3cf;--oly-line:#3a3228;--oly-glass:rgba(29,25,20,.93);--oly-glass2:rgba(33,28,22,.96)}
 html,body{background:#14110e;font-family:var(--ag-sans)}
 html[data-noscene] body{background:radial-gradient(ellipse at 50% 60%,#2a2118 0%,#14110e 62%)}
 *{letter-spacing:.005em!important;text-shadow:none!important}
-.brand h1{font:600 24px/1.1 var(--ag-serif);color:#f3ece0;text-transform:none}
-.brand .sub{font:500 13px/1.2 var(--ag-sans);text-transform:none;color:#cfc4b2}
+.brand h1{font:600 24px/1.1 var(--ag-serif);color:#e0ebf3;text-transform:none}
+.brand .sub{font:500 13px/1.2 var(--ag-sans);text-transform:none;color:#b2c3cf}
 .tag{font:600 12px/1 var(--ag-sans);text-transform:none;background:rgba(29,25,20,.93)}
-.tag.demo{color:#1b1610;background:#e0b060;border-color:#e0b060}
-.help-btn{font:700 17px/1 var(--ag-serif);color:#e0b060;border-color:#3a3228;background:rgba(29,25,20,.93)}
+.tag.demo{color:#1b1610;background:#60ade0;border-color:#60ade0}
+.help-btn{font:700 17px/1 var(--ag-serif);color:#60ade0;border-color:#3a3228;background:rgba(29,25,20,.93)}
 .verdict,.city-insights,.network-panel,.district-control,.city-mini,.pair,.sheet,.dock,.ticker{background:linear-gradient(180deg,#26211b,#1d1914)!important;border-color:#3a3228!important;box-shadow:0 6px 18px rgba(0,0,0,.4)!important}
 .network-panel-head h2,.world-card strong{font:600 16px/1.25 var(--ag-serif);text-transform:none}
-.sheet h3{font:600 15px/1.3 var(--ag-serif);text-transform:none;color:#e0b060}
-.mini-title,.district-control label{font:600 13px/1.3 var(--ag-serif);text-transform:none;color:#e0b060}
-.odd .k,.pcard .k{text-transform:none;font:600 13px/1.2 var(--ag-sans);color:#cfc4b2}
+.sheet h3{font:600 15px/1.3 var(--ag-serif);text-transform:none;color:#60ade0}
+.mini-title,.district-control label{font:600 13px/1.3 var(--ag-serif);text-transform:none;color:#60ade0}
+.odd .k,.pcard .k{text-transform:none;font:600 13px/1.2 var(--ag-sans);color:#b2c3cf}
 .odd b,.verdict .v{font-family:var(--ag-num)}
 .chip,.dock button,.network-toggle,.network-links a{text-transform:none;font:600 14px/1.2 var(--ag-sans);border-color:#3a3228}
-.dock button[aria-pressed="true"],.chip.ico[aria-pressed="true"]{background:#c8a24a!important;color:#1b1610!important;border-color:#e2c47a!important;box-shadow:none!important}
-.network-links a[aria-current="page"]{border-color:#c8a24a;color:#e0b060}
+.dock button[aria-pressed="true"],.chip.ico[aria-pressed="true"]{background:#4a96c8!important;color:#1b1610!important;border-color:#7ab8e2!important;box-shadow:none!important}
+.network-links a[aria-current="page"]{border-color:#4a96c8;color:#60ade0}
 .world-card{background:linear-gradient(180deg,#2a241c,#211c16)!important;border-color:#3a3228!important}
-button:focus-visible{outline-color:#e0b060}
+button:focus-visible{outline-color:#60ade0}
 
-.dock .cams button,.dock .pills button,.district-control select,.city-mapbar button{background:#2a241c!important;border-color:#3a3228!important;color:#f3ece0!important}
-.dock .cams button[aria-pressed="true"]{background:#c8a24a!important;color:#1b1610!important}
+.dock .cams button,.dock .pills button,.district-control select,.city-mapbar button{background:#2a241c!important;border-color:#3a3228!important;color:#e0ebf3!important}
+.dock .cams button[aria-pressed="true"]{background:#4a96c8!important;color:#1b1610!important}
 .city-mini svg{background:radial-gradient(circle,#2a2118,#1a1510)}
 .sheet h2{font:600 19px/1.25 var(--ag-serif);text-transform:none}
 @media (max-width:480px){.district-control p{display:none}}
 .world-card[hidden]{display:none}
-.world-find{width:100%;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #3a3228;background:#14110e;color:#f3ece0;font:16px var(--ag-sans);margin:6px 0 4px}
-.world-key{margin:4px 0 8px;font-size:13px;line-height:1.4;color:#cfc4b2}
-.world-bands{color:#cfc4b2}
+.world-find{width:100%;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #3a3228;background:#14110e;color:#e0ebf3;font:16px var(--ag-sans);margin:6px 0 4px}
+.world-key{margin:4px 0 8px;font-size:13px;line-height:1.4;color:#b2c3cf}
+.world-bands{color:#b2c3cf}
 /* cities pass 2026-11-18: on a phone the panels left the city a thin strip. The district switcher and the network map share one
    short row (the map a small tile), so the 3D city gets about 90 px more of the screen; every tap target stays 44 px. */
 @media (max-width:480px){
@@ -47,18 +47,18 @@ button:focus-visible{outline-color:#e0b060}
    2. The archive banner: one short line + two 44 px links (today's bot K8, the Kalshi desk). */
 *,*::before,*::after,*::backdrop{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .top,.help-btn,.chip,.tag{background-color:#1d1914}
-.archive-line b{color:#e0b060;font-weight:700}
-.archive-banner{display:flex;align-items:center;gap:6px;padding:4px 4px 4px 10px;border-radius:14px;border:1px solid rgba(224,176,96,.45);background:linear-gradient(180deg,#2b2416,#211c13);box-shadow:0 6px 18px rgba(0,0,0,.4)}
-.archive-banner p{flex:1 1 auto;min-width:0;margin:0;font:600 13px/1.25 var(--ag-sans);color:#f3ece0}
-.archive-banner b{color:#f3ece0;font-weight:600}
-.arch-btn{display:inline-flex;align-items:center;justify-content:center;flex:none;white-space:nowrap;min-height:44px;min-width:44px;padding:0 10px;border-radius:10px;border:1px solid #3a3228;background:#2a241c;color:#f3ece0;font:600 13px/1.2 var(--ag-sans);text-decoration:none}
-.arch-btn.primary{background:#c8a24a;color:#1b1610;border-color:#e2c47a}
-.arch-btn:focus-visible{outline:2px solid #e0b060;outline-offset:2px}
+.archive-line b{color:#60ade0;font-weight:700}
+.archive-banner{display:flex;align-items:center;gap:6px;padding:4px 4px 4px 10px;border-radius:14px;border:1px solid rgba(96,173,224,.45);background:linear-gradient(180deg,#16232b,#211c13);box-shadow:0 6px 18px rgba(0,0,0,.4)}
+.archive-banner p{flex:1 1 auto;min-width:0;margin:0;font:600 13px/1.25 var(--ag-sans);color:#e0ebf3}
+.archive-banner b{color:#e0ebf3;font-weight:600}
+.arch-btn{display:inline-flex;align-items:center;justify-content:center;flex:none;white-space:nowrap;min-height:44px;min-width:44px;padding:0 10px;border-radius:10px;border:1px solid #3a3228;background:#2a241c;color:#e0ebf3;font:600 13px/1.2 var(--ag-sans);text-decoration:none}
+.arch-btn.primary{background:#4a96c8;color:#1b1610;border-color:#7ab8e2}
+.arch-btn:focus-visible{outline:2px solid #60ade0;outline-offset:2px}
 /* 3D on tap (2026-11-20): the page opens in 2D; this row starts the 3D city */
 .city3d{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}.city3d[hidden]{display:none}
-.show3d{flex:1 1 180px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #e2c47a;background:#c8a24a;color:#1b1610;font:700 14px/1.2 var(--ag-sans);cursor:pointer}
-.show3d:disabled{background:#2a241c;color:#cfc3ad;border-color:#3a3228;cursor:default}.show3d:focus-visible{outline:2px solid #e0b060;outline-offset:2px}
-.remember3d{display:inline-flex;align-items:center;gap:8px;min-height:44px;font:600 13px/1.2 var(--ag-sans);color:#f3ece0;cursor:pointer}.remember3d input{width:22px;height:22px;margin:0;accent-color:#c8a24a}
+.show3d{flex:1 1 180px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #7ab8e2;background:#4a96c8;color:#1b1610;font:700 14px/1.2 var(--ag-sans);cursor:pointer}
+.show3d:disabled{background:#2a241c;color:#adc1cf;border-color:#3a3228;cursor:default}.show3d:focus-visible{outline:2px solid #60ade0;outline-offset:2px}
+.remember3d{display:inline-flex;align-items:center;gap:8px;min-height:44px;font:600 13px/1.2 var(--ag-sans);color:#e0ebf3;cursor:pointer}.remember3d input{width:22px;height:22px;margin:0;accent-color:#4a96c8}
 #to2d[hidden]{display:none}
 /* the 2D page is now the first screen: on tall phones the atlas caption flows under the map (it was fixed over the district switch and the 3D button) */
 @media (max-width:520px) and (min-height:720px){html[data-noscene=atlas] .kc-atlas-caption{position:relative;bottom:auto;max-height:none;margin:14px 16px 0}}

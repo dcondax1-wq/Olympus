@@ -8,7 +8,7 @@
 import * as THREE from '../jarvis/three.module.min.js';
 import { createStage, mat4 } from '../olympus/hero-stage.js';
 
-const GOLD = 0xe0b060, TERRA = 0xc96a4a;
+const GOLD = 0x60ade0, TERRA = 0xc96a4a;
 const GAP = 2.2, CH = 3.4;
 let R = null;
 
@@ -16,8 +16,8 @@ function apply(g, c) { const u = g.userData; u.lit = !!(c && c.lit); u.tone = c 
 
 /** the names under the columns, cut into the top step: one painted strip */
 function nameStrip(g, w, h, names) {
-  g.fillStyle = '#e6dccb'; g.fillRect(0, 0, w, h);
-  g.fillStyle = 'rgba(120,100,70,0.12)'; for (let i = 0; i < 300; i++) g.fillRect((i * 97) % w, (i * 41) % h, 3, 1);
+  g.fillStyle = '#cbdbe6'; g.fillRect(0, 0, w, h);
+  g.fillStyle = 'rgba(70,100,120,0.12)'; for (let i = 0; i < 300; i++) g.fillRect((i * 97) % w, (i * 41) % h, 3, 1);
   g.fillStyle = '#5a3a22'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '600 ' + Math.round(h * 0.5) + 'Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif';
   names.forEach((s, i) => g.fillText(String(s || '').toUpperCase(), ((i + 0.5) * w) / names.length, h * 0.55));
 }
@@ -32,21 +32,21 @@ function mount(box, cols) {
   H.ground({ mat: 'paving', color: '#93826a' });
   // the stylobate: three steps, the top one carries the names
   const sh = 0.17, steps = 3, D0 = 3.1, top = steps * sh;
-  B.steps({ x: 0, z: 0, w: W, d: D0, n: steps, h: top, run: 0.3, mat: 'marble:uv', color: '#d9cfbd' });
+  B.steps({ x: 0, z: 0, w: W, d: D0, n: steps, h: top, run: 0.3, mat: 'marble:uv', color: '#bdced9' });
   kit.painted('paint:names', 1024, 64, (g, w, h) => nameStrip(g, w, h, list.map((c) => c.label || c.id)), { rough: 0.7 });
   const strip = new THREE.PlaneGeometry(W, sh * 0.8); B.add('paint:names', strip, mat4(0, top - sh / 2, D0 / 2 + 0.004));
   // the columns, the entablature, the roof
   const xs = []; for (let i = 0; i < n; i++) xs.push((i - (n - 1) / 2) * GAP);
   const zc = 0.75;
-  xs.forEach((x) => B.column({ x, y: top, z: zc, h: CH, r: 0.3, flutes: 20, color: '#ece4d5' }));
-  B.entablature({ x: 0, y: top + CH, z: zc - 0.35, w: W + 0.3, d: 1.5, ah: 0.36, fh: 0.38, ch: 0.14, bay: GAP / 2, color: '#e8e0d0', metope: '#b5563c', triglyph: '#3d4152' });
-  B.roof({ x: 0, y: top + CH + 0.88, z: -0.55, w: W + 0.5, d: 3.4, h: 0.9, over: 0.25, color: '#b3633a', pedColor: '#e6ddcc' });
+  xs.forEach((x) => B.column({ x, y: top, z: zc, h: CH, r: 0.3, flutes: 20, color: '#d5e3ec' }));
+  B.entablature({ x: 0, y: top + CH, z: zc - 0.35, w: W + 0.3, d: 1.5, ah: 0.36, fh: 0.38, ch: 0.14, bay: GAP / 2, color: '#d0dee8', metope: '#b5563c', triglyph: '#3d4152' });
+  B.roof({ x: 0, y: top + CH + 0.88, z: -0.55, w: W + 0.5, d: 3.4, h: 0.9, over: 0.25, color: '#b3633a', pedColor: '#ccdce6' });
   // the back wall: stone plinth, oxblood dado, plaster, a key band under the beams
   const zb = -1.3;
-  B.box('ashlar:uv', 0, top + 0.18, zb, W + 0.2, 0.36, 0.3, 0, '#c4b398');
+  B.box('ashlar:uv', 0, top + 0.18, zb, W + 0.2, 0.36, 0.3, 0, '#98b2c4');
   B.box('plaster:uv', 0, top + 0.36 + 0.5, zb, W + 0.2, 1.0, 0.28, 0, '#7a3122');
-  B.box('plaster:uv', 0, top + 1.36 + (CH - 1.36 + 0.4) / 2, zb, W + 0.2, CH - 1.36 + 0.4, 0.28, 0, '#d6c39f');
-  H.paint('meander', { bg: '#e2d2b0', fg: '#7a3122', tag: 'w' });
+  B.box('plaster:uv', 0, top + 1.36 + (CH - 1.36 + 0.4) / 2, zb, W + 0.2, CH - 1.36 + 0.4, 0.28, 0, '#9fc0d6');
+  H.paint('meander', { bg: '#b0cee2', fg: '#7a3122', tag: 'w' });
   const band = new THREE.PlaneGeometry(W + 0.2, 0.28); { const uv = band.getAttribute('uv'); for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * (W + 0.2) / (0.28 * 8)); }
   B.add('paint:meanderw', band, mat4(0, top + 1.36 + 0.12, zb + 0.145));
   // braziers in front of every column (bronze tripods; the coals glow only when lit)

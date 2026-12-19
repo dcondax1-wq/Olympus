@@ -21,7 +21,7 @@ void main() {
 def('godRays', 'volumetric light shafts falling from a source (soft additive cones that sway)', (t, o, ctx) => {
   const p = parts(t, o), n = ctx.count(o.count || 9, 6, 3), r = rng(o.seed || 4), L = o.length || 15;
   const src = vec(o.position, [0, 14, -4]), group = new THREE.Group(), mats = [];
-  const col = new THREE.Color(o.color || '#' + pal().bloom.clone().lerp(new THREE.Color('#fff4d6'), 0.55).getHexString());
+  const col = new THREE.Color(o.color || '#' + pal().bloom.clone().lerp(new THREE.Color('#d6efff'), 0.55).getHexString());
   for (let i = 0; i < n; i++) {
     const rad = L * (0.07 + 0.1 * r()), geo = new THREE.ConeGeometry(rad, L, ctx.pick(32, 24, 14), 1, true);
     geo.translate(0, -L / 2, 0);
@@ -178,7 +178,7 @@ def('starWarp', 'stars stream past the camera as streaks (hyperspace); speed() c
 
 // ------------------------------------------------------------------ lens flare
 def('lensFlare', 'a bright glare with a chain of ghost rings across the screen (pass opts.camera or a { scene, camera } target for the ghosts)', (t, o, ctx) => {
-  const p = parts(t, o), src = vec(o.position, [6, 9, -10]), col = new THREE.Color(o.color || '#ffe6b0'), g = new THREE.Group();
+  const p = parts(t, o), src = vec(o.position, [6, 9, -10]), col = new THREE.Color(o.color || '#b0dfff'), g = new THREE.Group();
   const glow = glowTexture(), ring = glowTexture('ring'), streak = glowTexture('streak');
   ctx.add(() => { glow.dispose(); ring.dispose(); streak.dispose(); });
   const mk = (map, size, k, c) => {
@@ -187,7 +187,7 @@ def('lensFlare', 'a bright glare with a chain of ghost rings across the screen (
   };
   const core = mk(glow, 0.42, 2.4), halo = mk(glow, 1.2, 0.55);
   const streakS = mk(streak, 1.6, 1.1); streakS.scale.set(1.6, 0.12, 1);
-  const stops = [0.65, 0.3, -0.25, -0.6, -1.0, -1.5].slice(0, ctx.pick(6, 4, 2)), cs = ['#7fa6bd', '#e08a6b', '#aaffd0', '#ffd890', '#7fa6bd', '#ffffff'];
+  const stops = [0.65, 0.3, -0.25, -0.6, -1.0, -1.5].slice(0, ctx.pick(6, 4, 2)), cs = ['#7fa6bd', '#e08a6b', '#aaffd0', '#90d3ff', '#7fa6bd', '#ffffff'];
   const ghosts = stops.map((k, i) => ({ k, s: mk(i % 2 ? ring : glow, 0.12 + 0.14 * ((i * 5) % 4) / 3, 0.5, new THREE.Color(cs[i % cs.length])) }));
   g.userData.sprites = [core, halo, streakS].concat(ghosts.map((x) => x.s));
   ctx.scene(p.scene, g);

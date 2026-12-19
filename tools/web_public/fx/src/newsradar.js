@@ -21,8 +21,8 @@ import { THREE, Q, glowTexture, POINT_FRAG, count, Hud, addBackdrop, addNebula, 
 
 const KIND = {
   fomc: { col: '#ff2bd6', css: '#ff7ad9', label: 'FOMC' },
-  cpi: { col: '#ffb347', css: '#ffc46b', label: 'CPI' },
-  pce: { col: '#ffb347', css: '#ffc46b', label: 'PCE' },
+  cpi: { col: '#47b5ff', css: '#6bc4ff', label: 'CPI' },
+  pce: { col: '#47b5ff', css: '#6bc4ff', label: 'PCE' },
   nfp: { col: '#22d3ee', css: '#67e8f9', label: 'NFP' },
   claims: { col: '#22d3ee', css: '#67e8f9', label: 'claims' },
   gdp: { col: '#ff7a59', css: '#ff9f85', label: 'GDP' },
@@ -191,7 +191,7 @@ const CSS = `.fxh-newsradar .fxh-leg span{pointer-events:auto;cursor:pointer;pad
 .fxn-cap{font-size:8.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:rgba(214,218,250,.62);text-shadow:0 0 6px #07080c}
 .fxn-cap b{color:inherit;font-weight:800}
 .fxn-big{margin-top:4px;font-size:30px;font-weight:800;letter-spacing:-.01em;color:#fff;font-variant-numeric:tabular-nums;text-shadow:0 0 16px rgba(5,3,14,.95),0 0 4px rgba(5,3,14,.95),0 0 26px rgba(0,0,0,.6)}
-.fxn-big.now{color:#ffd36b;text-shadow:0 0 18px rgba(255,180,60,.55),0 0 4px rgba(5,3,14,.95)}
+.fxn-big.now{color:#6bc4ff;text-shadow:0 0 18px rgba(60,177,255,.55),0 0 4px rgba(5,3,14,.95)}
 .fxn-big.none{font-size:22px;color:rgba(214,218,250,.55)}
 .fxn-sub{margin-top:5px;font-size:11px;font-weight:700;color:rgba(232,234,255,.92);text-shadow:0 0 8px rgba(5,3,14,.95),0 0 3px rgba(5,3,14,.95);overflow:hidden;text-overflow:ellipsis}
 .fxn-sub em{font-style:normal;font-weight:600;color:rgba(188,192,236,.66)}
@@ -224,7 +224,7 @@ export class NewsRadar extends Hud {
     this.dust = addDust(S, u, { n: count(Q.phone ? 650 : 800, 300), box: [4, 2, 3], cy: 0.6, seed: 77 });
     this.dU = { uR: u.uR, uHub: u.uHub, uBeam: u.uBeam, uNowA: { value: 0 }, uTime: u.uTime, uMotion: u.uMotion, uIn: { value: 0 }, uAlert: { value: 0 },
       uCol: { value: new THREE.Color('#6f7cff') }, uBeamCol: { value: new THREE.Color('#5ee8ff') }, uKzCol: { value: new THREE.Color('#2ee59d') },
-      uSesCol: { value: new THREE.Color('#8b5cf6') }, uAlertCol: { value: new THREE.Color('#ffb347') },
+      uSesCol: { value: new THREE.Color('#8b5cf6') }, uAlertCol: { value: new THREE.Color('#47b5ff') },
       uKz: { value: [new THREE.Vector2(), new THREE.Vector2(), new THREE.Vector2(), new THREE.Vector2()] }, uKzN: { value: 0 }, uSes: { value: new THREE.Vector2() }, uHasSes: { value: 0 } };
     this.disc = new THREE.Mesh(new THREE.PlaneGeometry(R * 2.6, R * 2.6), additive(DISC_V, DISC_F, this.dU, { side: THREE.DoubleSide }));
     this.disc.rotation.x = -Math.PI / 2; this.disc.renderOrder = 2; S.add(this.disc);

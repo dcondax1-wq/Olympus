@@ -243,7 +243,7 @@ export function gradeLut(gr, tex) {
 /** the theme's 3D colours, or the defaults of the OLYMPUS violet night (an app's own tint leads when the theme is default) */
 export function palette(theme, tint) {
   const t = theme || {};
-  return { sky: t.sky || '#080b0e', fog: t.fog || '#04050c', emissive: t.emissive || tint || '#9c6b3c', bloom: t.bloom || '#c9a06a',
+  return { sky: t.sky || '#080b0e', fog: t.fog || '#04050c', emissive: t.emissive || tint || '#9c6b3c', bloom: t.bloom || '#6aa3c9',
     accent: t.accent || tint || '#9c6b3c' };
 }
 

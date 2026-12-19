@@ -10,17 +10,17 @@
      (olympus/people.js, people3d.js); not an app. ?person=<id> ?pose=<pose> ?expr=<expression> ?mouth=<viseme> ?still=1 (one frame, no animation) ?lite=1 -->
 <link rel="stylesheet" href="agora.css?v=a13">
 <style>
-  html { background: #14110e; } body { margin: 0; padding: 14px 14px 60px; font: 500 14px/1.4 -apple-system, system-ui, sans-serif; color: #f3ece0; }
+  html { background: #14110e; } body { margin: 0; padding: 14px 14px 60px; font: 500 14px/1.4 -apple-system, system-ui, sans-serif; color: #e0ebf3; }
   h1 { font: 600 24px Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif; margin: 0 0 4px; } h2 { font: 600 17px Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif; margin: 18px 0 8px; }
-  p { margin: 0 0 8px; color: #cfc4b2; }
+  p { margin: 0 0 8px; color: #b2c3cf; }
   .stage { position: relative; }
   canvas { display: block; width: 100%; border-radius: 16px; border: 1px solid #3a3228; background: #2a2118; touch-action: none; }
   #turn { height: 420px; } #line { height: 380px; }
   .who { display: flex; align-items: center; gap: 10px; margin: 10px 0 6px; } .who b { font: 600 17px Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif; } .who small { display: block; color: #9a8f7d; font-size: 12px; }
   .who .nav { margin-left: auto; display: flex; gap: 6px; }
   .row { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 4px; } .row > span { width: 100%; color: #9a8f7d; font-size: 12px; }
-  button.b { min-height: 44px; min-width: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid #3a3228; background: #1d1914; color: #f3ece0; font: 500 14px -apple-system, system-ui, sans-serif; cursor: pointer; }
-  button.b[aria-pressed="true"] { border-color: #c8a24a; background: #26211b; color: #e0c27a; }
+  button.b { min-height: 44px; min-width: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid #3a3228; background: #1d1914; color: #e0ebf3; font: 500 14px -apple-system, system-ui, sans-serif; cursor: pointer; }
+  button.b[aria-pressed="true"] { border-color: #4a96c8; background: #26211b; color: #7ab7e0; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
   .cell { display: grid; justify-items: center; gap: 4px; padding: 8px 4px; min-height: 44px; border-radius: 14px; border: 1px solid #3a3228; background: #1d1914; color: inherit; font: inherit; cursor: pointer; text-align: center; }
   .cell b { font-size: 13px; } .cell small { font-size: 11px; color: #9a8f7d; }
@@ -60,13 +60,13 @@ const $ = (id) => document.getElementById(id);
 const st = { seated: q.get('seated') === '1', close: q.get('close') === '1', i: Math.max(0, all.findIndex((p) => p.id === q.get('person'))), pose: POSE_NAMES.indexOf(q.get('pose')) >= 0 ? q.get('pose') : 'idle', expr: EXPRESSIONS.indexOf(q.get('expr')) >= 0 ? q.get('expr') : null, talk: false, look: true, spin: !still, fig: null, mouth: q.get('mouth'), mouthUntil: 0 };
 const info = { turn: {}, line: {}, rig: rigStatus() };
 function btn(row, label, on, pressed) { const b = document.createElement('button'); b.className = 'b'; b.type = 'button'; b.textContent = label; if (pressed != null) b.setAttribute('aria-pressed', String(!!pressed)); b.addEventListener('click', on); $(row).appendChild(b); return b; }
-function lights(scene) { scene.add(new THREE.HemisphereLight('#fbf3e6', '#4a3d30', 1.25)); const sun = new THREE.DirectionalLight('#fff0dc', 2.2); sun.position.set(2.5, 4, 3.5); scene.add(sun); const back = new THREE.DirectionalLight('#c9d6e0', 0.6); back.position.set(-3, 2.5, -3); scene.add(back); }
+function lights(scene) { scene.add(new THREE.HemisphereLight('#fbf3e6', '#4a3d30', 1.25)); const sun = new THREE.DirectionalLight('#dcf1ff', 2.2); sun.position.set(2.5, 4, 3.5); scene.add(sun); const back = new THREE.DirectionalLight('#c9d6e0', 0.6); back.position.set(-3, 2.5, -3); scene.add(back); }
 function renderer(canvas) { const r = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'low-power' }); r.setPixelRatio(Math.min(2, devicePixelRatio || 1)); r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.ACESFilmicToneMapping; return r; }
 let turn = null, line = null;
 try {
   // ---- the turntable
   const r = renderer($('turn')), scene = new THREE.Scene(); scene.background = new THREE.Color('#2e241b'); lights(scene);
-  const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.6, 0.06, 40), new THREE.MeshStandardMaterial({ color: '#d9cfbb', roughness: 0.85 })); disc.position.y = -0.03; scene.add(disc);
+  const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.6, 0.06, 40), new THREE.MeshStandardMaterial({ color: '#bbcdd9', roughness: 0.85 })); disc.position.y = -0.03; scene.add(disc);
   const holder = new THREE.Group(); scene.add(holder);
   const cam = new THREE.PerspectiveCamera(30, 1, 0.1, 30), me = new THREE.Vector3();
   let angle = 0, drag = null;
@@ -104,7 +104,7 @@ try {
   turn = { frame, set, angle: (a) => { angle = a; }, step: (dt) => { if (st.spin && !reduced) angle += dt * 0.5; } };
   // ---- the lineup: everyone as one crowd, and a few close-ups at work in front
   const r2 = renderer($('line')), s2 = new THREE.Scene(); s2.background = new THREE.Color('#3a2c1e'); s2.fog = new THREE.Fog('#3a2c1e', 9, 22); lights(s2);
-  const floor = new THREE.Mesh(new THREE.CircleGeometry(16, 48), new THREE.MeshStandardMaterial({ color: '#cdbf9f', roughness: 0.95 })); floor.rotation.x = -Math.PI / 2; s2.add(floor);
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(16, 48), new THREE.MeshStandardMaterial({ color: '#9fbbcd', roughness: 0.95 })); floor.rotation.x = -Math.PI / 2; s2.add(floor);
   const cam2 = new THREE.PerspectiveCamera(34, 1, 0.1, 60);
   const front = people.slice(0, 6); const heroes = front.map((p, i) => { const f = figure(THREE, spec(p.id), { lite }); f.position.set((i - 2.5) * 0.66, 0, 1.25 - Math.abs(i - 2.5) * 0.12); f.rotation.y = -(i - 2.5) * 0.08; play(f, WORK_POSES[p.kind] || 'idle'); s2.add(f); return f; });
   const rest = all.filter((p) => !front.includes(p)), crowd = figureInstanced(THREE, rest.map((p) => spec(p.id)), { lite: true });

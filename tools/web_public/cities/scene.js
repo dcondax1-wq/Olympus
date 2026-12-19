@@ -41,11 +41,11 @@ const col3 = (hex) => new THREE.Color(hex);
 const AGORA_SKY = {
   dusk: { top: '#2a2a56', mid: '#7a6490', low: '#f4a868', ground: '#8c7660', stars: 0.4 },
   dawn: { top: '#2a2540', mid: '#8a5a62', low: '#f0b27a', ground: '#2c2118', stars: 0.2 },
-  day: { top: '#4f7fa3', mid: '#9fc0cf', low: '#f3dcae', ground: '#7a6a55', stars: 0 },
+  day: { top: '#4f7fa3', mid: '#9fc0cf', low: '#aed7f3', ground: '#7a6a55', stars: 0 },
 };
 
 /** A palette colour pulled toward bronze and gold, so no accent is neon. */
-export const warmHex = (hex) => '#' + col3(hex).lerp(col3('#d8b25a'), 0.5).multiplyScalar(0.92).getHexString();
+export const warmHex = (hex) => '#' + col3(hex).lerp(col3('#5aa6d8'), 0.5).multiplyScalar(0.92).getHexString();
 
 /** A unit box without its bottom: x, z in -0.5..0.5, y in 0..1 (10 triangles). */
 export function unitBox5() {
@@ -104,7 +104,7 @@ export class Stage {
     const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
     this.U = {
       uTime: { value: 0 }, uFog: { value: new THREE.Color(0x070a1c) }, uFogD: { value: 0.002 }, uDay: { value: 0 }, uGrow: { value: 1 }, uBobAmp: { value: 0 },
-      uWinTint: { value: new THREE.Color(1, 0.84, 0.55) }, uAccent: { value: new THREE.Color(0xc8a24a) }, uPR: { value: 1 }, uSel: { value: 0 },
+      uWinTint: { value: new THREE.Color(1, 0.84, 0.55) }, uAccent: { value: new THREE.Color(0x4a96c8) }, uPR: { value: 1 }, uSel: { value: 0 },
       uTop: { value: new THREE.Color(0x15121f) }, uMid: { value: new THREE.Color(0x3a2a3e) }, uLow: { value: new THREE.Color(0xb8704a) }, uStars: { value: 0.6 },
       uKind: { value: 0 }, uSun: { value: v3(-0.4, 0.55, -0.5) }, uFlash: { value: 0 }, uGround: { value: new THREE.Color(0x06101a) }, uCam: { value: v3(0, 0, 0) }, uPbr: { value: 1 },
     };
@@ -171,7 +171,7 @@ export class Stage {
   /** a burst of sparks at a world point (a record building): off / reduced tier draws none */
   fireworks(x, y, z, hex) {
     if (this.rc.quality() === 'off' || !this.fw) return false;
-    const F = this.fw, k = F.i++ % F.B, r = rng((Date.now() & 0xffff) + k * 977), c = col3(hex || '#ffd95a'), w = col3(0xffffff).lerp(c, 0.45);
+    const F = this.fw, k = F.i++ % F.B, r = rng((Date.now() & 0xffff) + k * 977), c = col3(hex || '#5abdff'), w = col3(0xffffff).lerp(c, 0.45);
     const now = this.U.uTime.value;
     for (let j = 0; j < F.M; j++) {
       const n = k * F.M + j, a = r() * Math.PI * 2, e = Math.acos(2 * r() - 1), sp = 14 + r() * 26;
@@ -223,20 +223,20 @@ export class Stage {
     const AG = AGORA_SKY[kind === 'day' ? 'day' : kind === 'dawn' ? 'dawn' : 'dusk'];
     const sk = { kind: kind === 'day' ? 'day' : kind === 'dawn' ? 'dawn' : 'dusk', top: AG.top, mid: AG.mid, low: AG.low, stars: AG.stars };
     if (own) for (const k of ['top', 'mid', 'low']) sk[k] = '#' + col3(AG[k]).lerp(col3(own[k]), 0.12).getHexString();
-    const pal = spec ? spec.palette : hubPal || { accent: '#c8a24a', ground: '#1c1610', fog: '#1a1420' };
+    const pal = spec ? spec.palette : hubPal || { accent: '#4a96c8', ground: '#1c1610', fog: '#1a1420' };
     U.uTop.value.set(sk.top); U.uMid.value.set(sk.mid); U.uLow.value.set(sk.low); U.uStars.value = sk.stars; U.uKind.value = SKY_KIND[sk.kind] ?? 1;
     U.uSun.value.set(...(SUN[sk.kind] || SUN.dusk));
     U.uDay.value = DAYF[sk.kind] ?? 0;
     const f = col3(sk.kind === 'day' ? sk.mid : '#8a7298').lerp(col3(sk.low), 0.32);
     U.uFog.value.copy(f); this.scene.fog.color.copy(f);
-    U.uGround.value.set(AG.ground).lerp(col3(pal.ground), 0.1); U.uAccent.value.set('#c8a24a');
+    U.uGround.value.set(AG.ground).lerp(col3(pal.ground), 0.1); U.uAccent.value.set('#4a96c8');
     U.uWinTint.value.setRGB(1, 0.8, 0.5);
     this.rc.setBloom({ strength: sk.kind === 'day' ? 0.1 : 0.2, tint: 0xffffff });
     this.setWeather(spec ? spec.weather : 'fog');
     U.uPbr.value = { ultra: 1, high: 0.8, low: 0.5, off: 0 }[this.rc.quality()] ?? 0.7;
     this.lights[0].color.set(sk.kind === 'day' ? 0xdfeaf2 : 0xffd8a8); this.lights[0].groundColor.set(sk.kind === 'day' ? 0x6a5a44 : 0x2a1c10);
     this.lights[0].intensity = sk.kind === 'day' ? 1.5 : 1.3;
-    this.lights[1].color.set(sk.kind === 'day' ? 0xfff0d0 : 0xffcf9a);
+    this.lights[1].color.set(sk.kind === 'day' ? 0xd0ecff : 0xffcf9a);
     this.lights[1].intensity = sk.kind === 'day' ? 2.0 : 1.1;
   }
 
@@ -295,9 +295,9 @@ export class Stage {
     const aura = new THREE.Points(gg, new THREE.ShaderMaterial({ vertexShader: SH.GLOW_VS, fragmentShader: SH.GLOW_FS, uniforms: this.pick('uPR', 'uTime'), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
     aura.frustumCulled = false; aura.renderOrder = 4;
     // selection ring + beam
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(1, 0.012, 8, 72), new THREE.MeshBasicMaterial({ color: 0xffd95a, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(1, 0.012, 8, 72), new THREE.MeshBasicMaterial({ color: 0x5abdff, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
     ring.rotation.x = Math.PI / 2; ring.visible = false; ring.frustumCulled = false;
-    const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.5, 1, 14, 1, true), new THREE.MeshBasicMaterial({ color: 0xffd95a, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, side: THREE.DoubleSide }));
+    const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.5, 1, 14, 1, true), new THREE.MeshBasicMaterial({ color: 0x5abdff, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, side: THREE.DoubleSide }));
     beam.visible = false; beam.frustumCulled = false;
     this.hubG.add(slab, minis, routes, flights, aura, ring, beam);
     dispose.push(sg, slab.material, mg, minis.material, lg, routes.material, fg, flights.material, gg, aura.material, ring.geometry, ring.material, beam.geometry, beam.material);
@@ -401,8 +401,8 @@ export class Stage {
     const metropolis = buildMetropolis(city, spec, this.box5, this.buildMat(true), this.tier(), still);
     this.cityG.add(metropolis.group);
     // selection: a beam + ring on the chosen building
-    const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 1, 12, 1, true), new THREE.MeshBasicMaterial({ color: 0xffd95a, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, side: THREE.DoubleSide }));
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(1, 0.05, 8, 40), new THREE.MeshBasicMaterial({ color: 0xffd95a, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+    const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 1, 12, 1, true), new THREE.MeshBasicMaterial({ color: 0x5abdff, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, side: THREE.DoubleSide }));
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(1, 0.05, 8, 40), new THREE.MeshBasicMaterial({ color: 0x5abdff, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
     ring.rotation.x = Math.PI / 2;
     beam.visible = ring.visible = false; beam.frustumCulled = ring.frustumCulled = false;
     this.cityG.add(beam, ring);

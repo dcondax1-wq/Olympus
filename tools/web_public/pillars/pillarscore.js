@@ -135,7 +135,7 @@ export function pillar(p, ctx) {
 
 /** the bare four pillars (no numbers): what the NQ strip needs for its chips, so the NQ page fetches no extra data file */
 export const PILLAR_BASE = [
-  { id: 'lit', name: 'LIT', alias: 'Zlarior', color: '#f1c14b', bot: 'lit', state: 'live', status: 'On the PC bot' },
+  { id: 'lit', name: 'LIT', alias: 'Zlarior', color: '#4baff1', bot: 'lit', state: 'live', status: 'On the PC bot' },
   { id: 'atlas', name: 'ATLAS', alias: 'EMA · MACD · S/R', color: '#77db89', bot: 'atlas', state: 'live', status: 'On the PC bot' },
   { id: 'blitz', name: 'BLITZ', alias: 'the scalper', color: '#7a7d80', bot: 'blitz', state: 'off', status: 'Paper, hidden; built and OFF' },
   { id: 'of', name: 'POSEIDON', alias: 'ticks', color: '#b4b7ba', bot: null, state: 'notready', status: 'Not ready', study_days: 60 },

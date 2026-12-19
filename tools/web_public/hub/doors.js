@@ -7,7 +7,7 @@
   'use strict';
   var d = document, D = window.OLYMPUS_DOORS, APPS = (window.OLYMPUS_APPS_LIST || []).filter(function (a) { return a && a.id; });
   var out = d.getElementById('out'), q = d.getElementById('q'), KEY = 'olympus.doors.last';
-  var INK = { zeus: '#c8a24a', money: '#a0ac6e', kalshi: '#c9b94e', more: '#d1a06a' };       // text-safe on the dark panels
+  var INK = { zeus: '#4a96c8', money: '#a0ac6e', kalshi: '#4e98c9', more: '#d1a06a' };       // text-safe on the dark panels
   if (!D || !out) return;
   // the owner's order + retired apps (2026-11-20; the same lists as olympus/gate-catalog.js FIRST / RETIRED, tests.test_nav_pages checks they match):
   // retired apps never show here (not in a door, the Archive fold or the search); their URLs still open
@@ -23,7 +23,7 @@
   function href(p) { return '../' + (p || 'index.html'); }
   function appHref(a) { return href(a.path === '' ? 'index.html' : a.path); }
   function row(label, sub, to, door) {
-    var r = el('a', 'dr-row'); r.href = to; r.style.setProperty('--dc', INK[door] || '#c8a24a');
+    var r = el('a', 'dr-row'); r.href = to; r.style.setProperty('--dc', INK[door] || '#4a96c8');
     var t = el('span'); t.appendChild(el('b', '', label)); if (sub) t.appendChild(el('small', '', sub));
     r.appendChild(t); var go = el('i', '', '›'); go.setAttribute('aria-hidden', 'true'); r.appendChild(go);
     return r;

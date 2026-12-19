@@ -372,7 +372,7 @@
 
   // ------------------------------------------------------------------------------------------------ 3D: the rack in the shared engine
   // NQX.gl.view(el, setup) (lane gl): ONE WebGL context for the page; we never make our own. setup gets {scene, camera, THREE, el, quality}.
-  var HEX = { mint: 0x77db89, gold: 0xf1c14b, red: 0xff5a6e, grey: 0x4a4458, violet: 0x9d59ee };
+  var HEX = { mint: 0x77db89, gold: 0x4baff1, red: 0xff5a6e, grey: 0x4a4458, violet: 0x9d59ee };
   function hx(c, d) { var m = /^#?([0-9a-f]{6})$/i.exec(String(c || '')); return m ? parseInt(m[1], 16) : typeof c === 'number' ? c : d; }
   function rackScene(getUnits, onDrawn, getPulse) {   // onDrawn: called once, on the first real frame (critic r2: no reserved gap until 3D draws)
     return function (o) {

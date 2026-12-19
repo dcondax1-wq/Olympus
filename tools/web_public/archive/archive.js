@@ -11,7 +11,7 @@ const NS = 'http://www.w3.org/2000/svg';
 const sv = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; return e; };
 const S = { data: null, v: null, rack: null, flat: false, ready: false, shards: 0, shardsDone: 0, f: { q: '', family: 'all', verdict: -1, years: 'any', min: {}, maxF10: null }, sort: 'pm', shown: 30, cmp: [], shelf: -1, shelfList: [] };
 const RM = () => { try { return O ? O.reduced() : !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (_) { return false; } };
-const VCOL = ['#c8a24a', '#c96a4a', '#7f8a52'];
+const VCOL = ['#4a96c8', '#c96a4a', '#7f8a52'];
 
 async function getJSON(url, ms) {
   const ac = typeof AbortController === 'function' ? new AbortController() : null, timer = ac ? setTimeout(() => ac.abort(), ms || 8000) : 0;
@@ -28,8 +28,8 @@ function renderFlat() {
   svg.setAttribute('viewBox', `0 0 ${W} ${Math.max(60, sh.length * rowH + 8)}`);
   sh.forEach((s, i) => {
     const y = 6 + i * rowH; const g = sv('g', { 'data-shelf': String(i) });
-    g.appendChild(sv('rect', { x: 0, y: y - 2, width: W, height: rowH - 2, rx: 4, fill: i === S.shelf ? '#2a2217' : '#1f1a14' }));
-    g.appendChild(sv('text', { x: 6, y: y + 11, 'font-size': 10, fill: '#cfc4b2' }, s.name.slice(0, 18)));
+    g.appendChild(sv('rect', { x: 0, y: y - 2, width: W, height: rowH - 2, rx: 4, fill: i === S.shelf ? '#17222a' : '#1f1a14' }));
+    g.appendChild(sv('text', { x: 6, y: y + 11, 'font-size': 10, fill: '#b2c3cf' }, s.name.slice(0, 18)));
     s.books.forEach((b, k) => g.appendChild(sv('rect', { x: 112 + k * 70, y: y + 14 - Math.max(2, b.h * 14), width: Math.max(2, b.h * 62), height: Math.max(2, b.h * 14), rx: 2, fill: VCOL[[0, 2, 1][k]] })));
     svg.appendChild(g);
   });

@@ -70,7 +70,7 @@ function theatre(S, G, L) {
 
 function agora(S, G, L) {
   const y = groundY(L.x, L.z) + .02;
-  S.box(L.x, y, L.z, 170, .35, 124, PAL.paving); S.box(L.x, y + .35, L.z, 164, .12, 118, '#cdbd9c');
+  S.box(L.x, y, L.z, 170, .35, 124, PAL.paving); S.box(L.x, y + .35, L.z, 164, .12, 118, '#9cb9cd');
   S.box(L.x, y + .1, L.z + 30, 6, .4, 70, PAL.stone);        // the sacred way across the square
   const r = rng(hash32('agora'));
   for (let i = 0; i < 26; i += S.lite ? 2 : 1) {
@@ -264,7 +264,7 @@ function streets(S, G) {
 
 /** a pale paved court under every lot (so the grid reads) */
 function courts(S, plan, taken) {
-  for (const l of plan.lots) if (l.free && (!S.lite || taken.has(l))) S.box(l.x, .02, l.z, 23, .18, 23, taken.has(l) ? PAL.paving : '#b9aa8c');
+  for (const l of plan.lots) if (l.free && (!S.lite || taken.has(l))) S.box(l.x, .02, l.z, 23, .18, 23, taken.has(l) ? PAL.paving : '#8ca7b9');
 }
 
 export function buildStatic(plan, lite = false) {

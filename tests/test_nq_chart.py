@@ -325,7 +325,7 @@ def test_page(shots=False):
                 three: !!window.NQCHART3D || [...document.scripts].some((x) => /nqchart3d/.test(x.src)), btn: document.querySelector('#chart3dBtn').textContent,
                 pressed: document.querySelector('#chart3dBtn').getAttribute('aria-pressed') }; }""")
             check("c. the glow-up: a soft grey area under the day's closes, the last price as a GOLD tag + a pulsing dot on the newest close; 3D not fetched until asked; the toggle says 3D",
-                  g["area"] == 180 and g["tag"] == 1 and g["tagCol"].lower() == "#f1c14b" and g["pulse"] and not g["three"] and g["btn"] == "3D" and g["pressed"] == "false", g)
+                  g["area"] == 180 and g["tag"] == 1 and g["tagCol"].lower() == "#4baff1" and g["pulse"] and not g["three"] and g["btn"] == "3D" and g["pressed"] == "false", g)
             p.locator("#chart3dBtn").click()
             try:
                 p.wait_for_function("window.NQCHART.S.mounted3d || (window.NQCHART3D && !window.NQCHART.S.view3d)", timeout=30000)

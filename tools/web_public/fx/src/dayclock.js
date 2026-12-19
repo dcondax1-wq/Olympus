@@ -33,10 +33,10 @@ const TAU = Math.PI * 2, TILT = -0.55;
 const TR0 = 1.0, TR1 = 1.09, TRM = 1.045, W0 = 1.15, W1 = 1.27, S0 = 1.34, S1 = 1.57, SM = 1.455, BZ0 = 1.64, BZ1 = 1.74, RL = 1.95, NB = 1.21;
 const MAXB = 10, MAXW = 3, MAXK = 8, MAXT = 4;
 const KIND = { asia: 0, london: 1, pre: 2, ny: 3, rth: 4, other: 5 };
-const KCOL = ['#8b5cf6', '#22d3ee', '#ffb347', '#ff9b5c', '#6d7cff', '#c3c6e6'];
-const KCSS = ['#b49bff', '#67e8f9', '#ffc777', '#ffb27a', '#9aa5ff', '#d6d9f5'];
-const GOOD = '#2ee59d', BAD = '#ff2bd6', OPEN = '#22d3ee', AMBER = '#ffb347', CSS_GOOD = '#4ef0b0', CSS_BAD = '#ff7ad9';
-const IMPC = { high: '#ff5a7a', medium: '#ffb347', low: '#b9b4ff' };
+const KCOL = ['#8b5cf6', '#22d3ee', '#47b5ff', '#ff9b5c', '#6d7cff', '#c3c6e6'];
+const KCSS = ['#b49bff', '#67e8f9', '#77c9ff', '#ffb27a', '#9aa5ff', '#d6d9f5'];
+const GOOD = '#2ee59d', BAD = '#ff2bd6', OPEN = '#22d3ee', AMBER = '#ff9d47', CSS_GOOD = '#4ef0b0', CSS_BAD = '#ff7ad9';
+const IMPC = { high: '#ff5a7a', medium: '#47b5ff', low: '#b9b4ff' };
 const _v = new THREE.Vector3(), _w = new THREE.Vector3(), _m = new THREE.Matrix4(), _c = new THREE.Color();
 const pad2 = (n) => String(n).padStart(2, '0');
 const hm = (m) => `${pad2(Math.floor(((m % 1440) + 1440) % 1440 / 60))}:${pad2(Math.round(((m % 60) + 60) % 60))}`;
@@ -193,7 +193,7 @@ const CSS = `.fxd-c{position:absolute;left:0;top:0;text-align:center;white-space
 .fxd-ph{font-size:20px;font-weight:800;letter-spacing:-.01em;color:#fff;text-shadow:0 0 16px rgba(5,3,14,.95),0 0 4px rgba(5,3,14,.95)}
 .fxd-sub{margin-top:3px;font-size:9.5px;font-weight:700;letter-spacing:.03em;color:rgba(214,218,250,.66);text-shadow:0 0 6px #07080c}
 .fxd-win{display:inline-block;margin:6px 0 6px;font-size:9px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;padding:3px 7px;border-radius:99px;border:1px solid currentColor;text-shadow:none;background:rgba(7,8,12,.45)}
-.fxd-win.on{color:#4ef0b0;box-shadow:0 0 12px rgba(46,229,157,.35)}.fxd-win.off{color:rgba(188,192,236,.7)}.fxd-win.done{color:#ffc777}
+.fxd-win.on{color:#4ef0b0;box-shadow:0 0 12px rgba(46,229,157,.35)}.fxd-win.off{color:rgba(188,192,236,.7)}.fxd-win.done{color:#77c9ff}
 .fxd-next{font-size:10.5px;font-weight:700;color:rgba(214,218,250,.82);text-shadow:0 0 8px rgba(5,3,14,.95),0 0 3px rgba(5,3,14,.95)}
 .fxd-cd{margin-top:3px;font-size:15px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums;text-shadow:0 0 12px rgba(5,3,14,.95),0 0 3px rgba(5,3,14,.95)}
 .fxh-dayclock .fxh-l.fixl{transform:none!important;left:10px;right:auto;top:auto;bottom:12px}.fxh-dayclock .fxh-l.fix{bottom:12px}
@@ -342,7 +342,7 @@ export class DayClock extends Hud {
     });
     for (const x of trades) items.push({ key: 't|' + x.t.t, kind: 'trade', row: x.t, ang: x.a0, rad: TRM, z: 0.1, size: 0.16 + 0.16 * Math.sqrt(Math.abs(x.pnl) / maxP),
       col: x.open ? OPEN : x.pnl >= 0 ? GOOD : BAD, css: x.open ? '#67e8f9' : x.pnl >= 0 ? CSS_GOOD : CSS_BAD, x });
-    if (sa != null) items.push({ key: 's|' + st.t, kind: 'setup', row: st, ang: sa, rad: TRM, z: 0.14, size: 0.17, col: AMBER, css: '#ffc777' });
+    if (sa != null) items.push({ key: 's|' + st.t, kind: 'setup', row: st, ang: sa, rad: TRM, z: 0.14, size: 0.17, col: AMBER, css: '#ffb677' });
     for (const b of boxes) items.push({ key: 'b|' + b.key, kind: 'box', row: b.raw, box: b, ang: (turnOfMin(b.a) + this.arcLen(b) / 2) % 1, rad: SM, z: 0.02, size: 0, col: KCOL[b.kind], css: KCSS[b.kind], pickOnly: true });
     this.items = items;
     const next = [], keep = new Set();

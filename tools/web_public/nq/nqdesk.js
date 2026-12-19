@@ -801,11 +801,11 @@ export function heroScene(canvas, getBars) {
       const up = cl[cl.length - 1] >= cl[0];
       const fill = ctx.createLinearGradient(0, top, 0, bot + h * 0.04); fill.addColorStop(0, up ? 'rgba(119, 219, 137, .20)' : 'rgba(239, 68, 68, .16)'); fill.addColorStop(1, 'rgba(122, 125, 129, 0)');
       ctx.globalAlpha = 0.8; ctx.beginPath(); ctx.moveTo(pts[0][0], bot + h * 0.04); for (const p of pts) ctx.lineTo(p[0], p[1]); ctx.lineTo(pts[pts.length - 1][0], bot + h * 0.04); ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); ctx.globalAlpha = 1;
-      ctx.save(); ctx.shadowColor = 'rgba(241, 193, 75, .8)'; ctx.shadowBlur = 14; ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(241, 193, 75, .85)';
+      ctx.save(); ctx.shadowColor = 'rgba(75, 175, 241, .8)'; ctx.shadowBlur = 14; ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(75, 175, 241, .85)';
       ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.stroke(); ctx.restore();
       const L = pts[pts.length - 1], pulse = still ? 0.6 : 0.5 + 0.5 * Math.sin(t * 2.4);
-      ctx.fillStyle = `rgba(241, 193, 75, ${0.25 + 0.35 * pulse})`; ctx.beginPath(); ctx.arc(L[0], L[1], 6 + 6 * pulse, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#f1c14b'; ctx.beginPath(); ctx.arc(L[0], L[1], 3, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = `rgba(75, 175, 241, ${0.25 + 0.35 * pulse})`; ctx.beginPath(); ctx.arc(L[0], L[1], 6 + 6 * pulse, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#4baff1'; ctx.beginPath(); ctx.arc(L[0], L[1], 3, 0, Math.PI * 2); ctx.fill();
     }
     // depth motes (nearer = bigger, faster, more parallax)
     for (const m of S2.motes) {

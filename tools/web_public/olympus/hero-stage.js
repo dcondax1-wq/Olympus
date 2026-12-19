@@ -29,11 +29,11 @@ export const VERSION = 'hero-stage 1 (2026-11-11)';
 
 /** the skies: top of the sky, the band at the horizon, the sun's glow, the far hills, the ground fog, the key light */
 export const PALETTES = Object.freeze({
-  dusk: { top: '#1c1510', mid: '#5a3a24', horizon: '#d7955a', glow: '#ffd59a', hills: '#4a3424', hills2: '#6e4a30', fog: '#7a5236', key: '#ffd2a0', rim: '#9fb3d8', hemiTop: '#ffe2bc', hemiBot: '#3a2a1c', exposure: 1.0 },
-  golden: { top: '#3d4a5e', mid: '#a88466', horizon: '#f1c68e', glow: '#fff0c8', hills: '#7a6450', hills2: '#a08468', fog: '#cfa478', key: '#ffe0b0', rim: '#b8c8e8', hemiTop: '#fff0d8', hemiBot: '#5a4632', exposure: 1.0 },
-  hall: { top: '#120d09', mid: '#2e2116', horizon: '#5c4128', glow: '#c99a5a', hills: null, hills2: null, fog: '#2a1e14', key: '#ffd6a6', rim: '#8aa0c8', hemiTop: '#f2dcc0', hemiBot: '#2a1e14', exposure: 1.05 },
-  night: { top: '#0b0f1c', mid: '#1c2438', horizon: '#4a4a5c', glow: '#cfd8f0', hills: '#141a26', hills2: '#1e2534', fog: '#1e2434', key: '#c8d4f0', rim: '#e0b070', hemiTop: '#a8b8e0', hemiBot: '#1a1810', exposure: 1.0, stars: true },
-  sea: { top: '#2c3a52', mid: '#8c7c78', horizon: '#f0c494', glow: '#fff0cc', hills: '#5a5a62', hills2: null, fog: '#b89878', key: '#ffe2b8', rim: '#a8c0e8', hemiTop: '#f8ecd8', hemiBot: '#3a4a58', exposure: 1.0, sea: '#3e5a6e' },
+  dusk: { top: '#1c1510', mid: '#5a3a24', horizon: '#d7955a', glow: '#9ad7ff', hills: '#4a3424', hills2: '#6e4a30', fog: '#7a5236', key: '#ffd2a0', rim: '#9fb3d8', hemiTop: '#bce4ff', hemiBot: '#3a2a1c', exposure: 1.0 },
+  golden: { top: '#3d4a5e', mid: '#a88466', horizon: '#f1c68e', glow: '#c8e9ff', hills: '#7a6450', hills2: '#a08468', fog: '#cfa478', key: '#b0dfff', rim: '#b8c8e8', hemiTop: '#d8efff', hemiBot: '#5a4632', exposure: 1.0 },
+  hall: { top: '#120d09', mid: '#2e2116', horizon: '#5c4128', glow: '#5a9dc9', hills: null, hills2: null, fog: '#2a1e14', key: '#ffd6a6', rim: '#8aa0c8', hemiTop: '#f2dcc0', hemiBot: '#2a1e14', exposure: 1.05 },
+  night: { top: '#0b0f1c', mid: '#1c2438', horizon: '#4a4a5c', glow: '#cfd8f0', hills: '#141a26', hills2: '#1e2534', fog: '#1e2434', key: '#c8d4f0', rim: '#70b3e0', hemiTop: '#a8b8e0', hemiBot: '#1a1810', exposure: 1.0, stars: true },
+  sea: { top: '#2c3a52', mid: '#8c7c78', horizon: '#f0c494', glow: '#ccebff', hills: '#5a5a62', hills2: null, fog: '#b89878', key: '#b8e3ff', rim: '#a8c0e8', hemiTop: '#d8ebf8', hemiBot: '#3a4a58', exposure: 1.0, sea: '#3e5a6e' },
 });
 
 const isLiteTier = (t) => t === 'low' || t === 'off';
@@ -73,7 +73,7 @@ export function paintSky(g, w, h, pal, o) {
   const sky = g.createLinearGradient(0, 0, 0, hz);
   sky.addColorStop(0, P.top); sky.addColorStop(0.55, P.mid); sky.addColorStop(1, P.horizon);
   g.fillStyle = sky; g.fillRect(0, 0, w, hz + 2);
-  if (P.stars) { g.fillStyle = 'rgba(240,236,220,0.8)'; for (let i = 0; i < 140; i++) { const x = R() * w, y = R() * hz * 0.8, s = R() < 0.1 ? 1.6 : 0.8; g.globalAlpha = 0.25 + R() * 0.6; g.fillRect(x, y, s, s); } g.globalAlpha = 1; }
+  if (P.stars) { g.fillStyle = 'rgba(220,232,240,0.8)'; for (let i = 0; i < 140; i++) { const x = R() * w, y = R() * hz * 0.8, s = R() < 0.1 ? 1.6 : 0.8; g.globalAlpha = 0.25 + R() * 0.6; g.fillRect(x, y, s, s); } g.globalAlpha = 1; }
   // the sun (or moon) glow
   const sx = w * (opt.sunX ?? 0.66), sy = hz * (opt.sunY ?? 0.78), sr = Math.max(w, h) * 0.55;
   const glow = g.createRadialGradient(sx, sy, 0, sx, sy, sr);
@@ -81,7 +81,7 @@ export function paintSky(g, w, h, pal, o) {
   g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.55; g.fillStyle = glow; g.fillRect(0, 0, w, h); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
   if (opt.disc !== false) { g.fillStyle = P.glow; g.globalAlpha = 0.85; g.beginPath(); g.arc(sx, sy, Math.max(4, w * 0.028), 0, Math.PI * 2); g.fill(); g.globalAlpha = 1; }
   // thin clouds
-  g.fillStyle = 'rgba(255,236,210,0.07)';
+  g.fillStyle = 'rgba(210,237,255,0.07)';
   for (let i = 0; i < 7; i++) { const cy = hz * (0.25 + R() * 0.5), cx = R() * w; g.beginPath(); g.ellipse(cx, cy, w * (0.12 + R() * 0.2), h * 0.008 + R() * h * 0.01, 0, 0, Math.PI * 2); g.fill(); }
   // the far hills, then the near range with a temple and cypresses
   const ridge = (base, amp, col, seed) => {
@@ -89,13 +89,13 @@ export function paintSky(g, w, h, pal, o) {
     let y = base; for (let x = 0; x <= w + 8; x += 8) { y += (r() - 0.5) * amp * 0.5; y = clamp(y, base - amp, base + amp * 0.3); g.lineTo(x, y); }
     g.lineTo(w, h); g.closePath(); g.fill(); return r;
   };
-  if (P.sea) { g.fillStyle = P.sea; g.fillRect(0, hz - 1, w, h - hz + 1); g.fillStyle = 'rgba(255,230,190,0.18)'; for (let i = 0; i < 40; i++) { const y = hz + (h - hz) * R() * 0.6; g.fillRect(sx - w * 0.15 + R() * w * 0.3, y, 10 + R() * 30, 1.2); } }
+  if (P.sea) { g.fillStyle = P.sea; g.fillRect(0, hz - 1, w, h - hz + 1); g.fillStyle = 'rgba(190,229,255,0.18)'; for (let i = 0; i < 40; i++) { const y = hz + (h - hz) * R() * 0.6; g.fillRect(sx - w * 0.15 + R() * w * 0.3, y, 10 + R() * 30, 1.2); } }
   ridge(hz - h * 0.035, h * 0.05, P.hills2, (opt.seed || 11) + 3);
   if (P.hills && opt.temple !== false) {
     // a small temple on the near hill, lit from the side
     const tx = w * (opt.templeX ?? 0.22), ty = hz - h * 0.03, tw = w * 0.11, th = tw * 0.42;
     g.fillStyle = P.hills; g.beginPath(); g.ellipse(tx, ty + h * 0.02, tw * 1.4, h * 0.04, 0, Math.PI, 0); g.fill();
-    g.fillStyle = 'rgba(255,226,180,0.55)';
+    g.fillStyle = 'rgba(180,225,255,0.55)';
     g.fillRect(tx - tw / 2, ty - th * 0.18, tw, th * 0.12);
     for (let i = 0; i < 6; i++) g.fillRect(tx - tw / 2 + tw * 0.04 + (i * tw * 0.92) / 5 - tw * 0.02, ty - th * 0.06 - th * 0.62, tw * 0.04, th * 0.62);
     g.fillRect(tx - tw * 0.54, ty - th * 0.8, tw * 1.08, th * 0.1);
@@ -116,7 +116,7 @@ export function paintSky(g, w, h, pal, o) {
 
 /** a running Greek key (meander): dark key on a light field (or the colours given), tiles every h px along x */
 export function paintMeander(g, w, h, o) {
-  const opt = o || {}, bg = opt.bg || '#e6d8bb', fg = opt.fg || '#7a3a22';
+  const opt = o || {}, bg = opt.bg || '#bbd5e6', fg = opt.fg || '#7a3a22';
   g.fillStyle = bg; g.fillRect(0, 0, w, h);
   const u = h / 10; g.fillStyle = fg; g.fillRect(0, 0, w, u * 0.8); g.fillRect(0, h - u * 0.8, w, u * 0.8);
   g.strokeStyle = fg; g.lineWidth = u * 0.95; g.lineCap = 'square'; g.lineJoin = 'miter';
@@ -130,9 +130,9 @@ export function paintMeander(g, w, h, o) {
 export function paintEggDart(g, w, h, o) {
   const opt = o || {}; g.fillStyle = opt.bg || '#3a2a1a'; g.fillRect(0, 0, w, h);
   for (let x = 0; x < w; x += h) {
-    const eg = g.createLinearGradient(x, 0, x + h, h); eg.addColorStop(0, '#f2d58a'); eg.addColorStop(1, '#8a6420');
+    const eg = g.createLinearGradient(x, 0, x + h, h); eg.addColorStop(0, '#8ac8f2'); eg.addColorStop(1, '#20608a');
     g.fillStyle = eg; g.beginPath(); g.ellipse(x + h * 0.38, h * 0.5, h * 0.24, h * 0.36, 0, 0, Math.PI * 2); g.fill();
-    g.fillStyle = '#e8c870'; g.beginPath(); g.moveTo(x + h * 0.82, h * 0.15); g.lineTo(x + h * 0.88, h * 0.5); g.lineTo(x + h * 0.82, h * 0.85); g.lineTo(x + h * 0.76, h * 0.5); g.fill();
+    g.fillStyle = '#70b8e8'; g.beginPath(); g.moveTo(x + h * 0.82, h * 0.15); g.lineTo(x + h * 0.88, h * 0.5); g.lineTo(x + h * 0.82, h * 0.85); g.lineTo(x + h * 0.76, h * 0.5); g.fill();
   }
 }
 /** a black-figure amphora skin for a LatheGeometry (u around, v from the foot to the lip): terracotta, black foot and neck, rays at the
@@ -162,19 +162,19 @@ export function paintAmphora(g, w, h) {
 export function paintCoin(g, w, h, o) {
   const opt = o || {}, cx = w / 2, cy = h / 2, r = w / 2;
   const base = g.createRadialGradient(cx - r * 0.3, cy - r * 0.3, r * 0.1, cx, cy, r);
-  base.addColorStop(0, opt.hi || '#fff0b8'); base.addColorStop(0.6, opt.mid || '#d8b050'); base.addColorStop(1, opt.lo || '#7a5a18');
+  base.addColorStop(0, opt.hi || '#b8e3ff'); base.addColorStop(0.6, opt.mid || '#50a2d8'); base.addColorStop(1, opt.lo || '#18537a');
   g.fillStyle = base; g.fillRect(0, 0, w, h);
-  g.strokeStyle = 'rgba(70,45,10,0.6)'; g.lineWidth = r * 0.05; g.beginPath(); g.arc(cx, cy, r * 0.86, 0, Math.PI * 2); g.stroke();
+  g.strokeStyle = 'rgba(10,46,70,0.6)'; g.lineWidth = r * 0.05; g.beginPath(); g.arc(cx, cy, r * 0.86, 0, Math.PI * 2); g.stroke();
   // the owl: body, two big eyes, ears, an olive sprig
-  g.fillStyle = 'rgba(80,52,12,0.55)';
+  g.fillStyle = 'rgba(12,53,80,0.55)';
   g.beginPath(); g.ellipse(cx, cy + r * 0.12, r * 0.3, r * 0.42, 0, 0, Math.PI * 2); g.fill();
-  g.fillStyle = 'rgba(255,240,190,0.55)';
+  g.fillStyle = 'rgba(190,229,255,0.55)';
   for (const s of [-1, 1]) { g.beginPath(); g.arc(cx + s * r * 0.13, cy - r * 0.12, r * 0.11, 0, Math.PI * 2); g.fill(); }
-  g.fillStyle = 'rgba(60,40,8,0.8)'; for (const s of [-1, 1]) { g.beginPath(); g.arc(cx + s * r * 0.13, cy - r * 0.12, r * 0.045, 0, Math.PI * 2); g.fill(); }
-  g.fillStyle = 'rgba(80,52,12,0.55)'; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(cx + s * r * 0.08, cy - r * 0.3); g.lineTo(cx + s * r * 0.26, cy - r * 0.42); g.lineTo(cx + s * r * 0.24, cy - r * 0.22); g.fill(); }
-  g.strokeStyle = 'rgba(80,52,12,0.6)'; g.lineWidth = r * 0.03; g.beginPath(); g.moveTo(cx + r * 0.35, cy - r * 0.45); g.quadraticCurveTo(cx + r * 0.55, cy - r * 0.2, cx + r * 0.5, cy + r * 0.1); g.stroke();
-  g.fillStyle = 'rgba(80,52,12,0.5)'; for (let i = 0; i < 4; i++) { g.beginPath(); g.ellipse(cx + r * (0.4 + i * 0.03), cy - r * (0.35 - i * 0.12), r * 0.06, r * 0.025, 0.8, 0, Math.PI * 2); g.fill(); }
-  g.font = 'bold ' + Math.round(r * 0.22) + 'Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif'; g.textAlign = 'center'; g.fillStyle = 'rgba(70,45,10,0.6)'; g.fillText('ΑΘΕ', cx - r * 0.42, cy + r * 0.55);
+  g.fillStyle = 'rgba(8,39,60,0.8)'; for (const s of [-1, 1]) { g.beginPath(); g.arc(cx + s * r * 0.13, cy - r * 0.12, r * 0.045, 0, Math.PI * 2); g.fill(); }
+  g.fillStyle = 'rgba(12,53,80,0.55)'; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(cx + s * r * 0.08, cy - r * 0.3); g.lineTo(cx + s * r * 0.26, cy - r * 0.42); g.lineTo(cx + s * r * 0.24, cy - r * 0.22); g.fill(); }
+  g.strokeStyle = 'rgba(12,53,80,0.6)'; g.lineWidth = r * 0.03; g.beginPath(); g.moveTo(cx + r * 0.35, cy - r * 0.45); g.quadraticCurveTo(cx + r * 0.55, cy - r * 0.2, cx + r * 0.5, cy + r * 0.1); g.stroke();
+  g.fillStyle = 'rgba(12,53,80,0.5)'; for (let i = 0; i < 4; i++) { g.beginPath(); g.ellipse(cx + r * (0.4 + i * 0.03), cy - r * (0.35 - i * 0.12), r * 0.06, r * 0.025, 0.8, 0, Math.PI * 2); g.fill(); }
+  g.font = 'bold ' + Math.round(r * 0.22) + 'Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif'; g.textAlign = 'center'; g.fillStyle = 'rgba(10,46,70,0.6)'; g.fillText('ΑΘΕ', cx - r * 0.42, cy + r * 0.55);
 }
 
 // ------------------------------------------------------------------ geometry
@@ -205,7 +205,7 @@ export function flameMesh(o) {
   outer.geometry.scale(0.22, 0.5, 0.22); outer.geometry.translate(0, 0.38, 0); g.add(outer);
   const pos = outer.geometry.getAttribute('position');
   for (let i = 0; i < pos.count; i++) { const y = pos.getY(i), k = clamp((y - 0.1) / 0.8, 0, 1); pos.setX(i, pos.getX(i) * (1 - k * 0.75)); pos.setZ(i, pos.getZ(i) * (1 - k * 0.75)); }
-  const inner = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 8), new THREE.MeshBasicMaterial({ color: C('#fff1c4').multiplyScalar(1.2), depthWrite: false, toneMapped: false }));
+  const inner = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 8), new THREE.MeshBasicMaterial({ color: C('#c4e7ff').multiplyScalar(1.2), depthWrite: false, toneMapped: false }));
   inner.geometry.scale(0.1, 0.26, 0.1); inner.geometry.translate(0, 0.24, 0); g.add(inner);
   g.scale.setScalar(opt.size ?? 1);
   return g;
@@ -293,8 +293,8 @@ export function dress(opts) {
         const g = bandGeo(r + 0.012, y0 + dh * 0.22, dh * 0.56, seg, false); uvScaleGeo(g, 1 / (dh * 0.56 * 8), 1 / (dh * 0.56));
         B.add('paint:meander' + (p.bandTag || ''), g, mat4(x, 0, z));
       }
-      B.add(mat, new THREE.CylinderGeometry(r, r, dh, seg, 1, false), mat4(x, y0 + dh / 2, z), p.color || '#e4dccd');
-      B.add(mat, new THREE.CylinderGeometry(r + 0.06, r + 0.04, 0.07, seg), mat4(x, y0 + dh + 0.035, z), p.capColor || '#efe8dc');
+      B.add(mat, new THREE.CylinderGeometry(r, r, dh, seg, 1, false), mat4(x, y0 + dh / 2, z), p.color || '#cddbe4');
+      B.add(mat, new THREE.CylinderGeometry(r + 0.06, r + 0.04, 0.07, seg), mat4(x, y0 + dh + 0.035, z), p.capColor || '#dce7ef');
       if (p.fillet !== false) B.add('gold', new THREE.TorusGeometry(r + 0.065, 0.022, 6, seg), mat4(x, y0 + dh + 0.075, z, 0, 1, Math.PI / 2));
       return y0 + dh + 0.07;                          // the top surface
     },
@@ -303,13 +303,13 @@ export function dress(opts) {
       const p = po || {}, w = p.w ?? 4, d = p.d ?? 2.4, n = p.steps ?? 2, sh = p.stepH ?? 0.16, run = p.run ?? 0.28, x = p.x || 0, z = p.z || 0, mat = (p.mat || 'marble') + ':uv';
       for (let i = 0; i < n; i++) B.add(mat, boxGeo(w + (n - i) * run * 2, sh, d + (n - i) * run * 2), mat4(x, (p.y || 0) + sh * (i + 0.5), z), p.stepColor || '#cfc5b4');
       const y0 = (p.y || 0) + n * sh, dh = p.drum ?? 0.45;
-      B.add(mat, boxGeo(w, dh, d), mat4(x, y0 + dh / 2, z), p.color || '#e4dccd');
+      B.add(mat, boxGeo(w, dh, d), mat4(x, y0 + dh / 2, z), p.color || '#cddbe4');
       if (p.band !== false) {
         D.paint('meander', { bg: p.bandBg, fg: p.bandFg, tag: p.bandTag });
         const g = new THREE.PlaneGeometry(w * 0.96, dh * 0.5); uvScaleGeo(g, (w * 0.96) / (dh * 0.5 * 8), 1);
         B.add('paint:meander' + (p.bandTag || ''), g, mat4(x, y0 + dh / 2, z + d / 2 + 0.006));
       }
-      B.add(mat, boxGeo(w + 0.1, 0.07, d + 0.1), mat4(x, y0 + dh + 0.035, z), p.capColor || '#efe8dc');
+      B.add(mat, boxGeo(w + 0.1, 0.07, d + 0.1), mat4(x, y0 + dh + 0.035, z), p.capColor || '#dce7ef');
       return y0 + dh + 0.07;
     },
     /** a gold laurel wreath standing (facing +z) or lying (flat: true) */
@@ -335,7 +335,7 @@ export function dress(opts) {
       for (let i = 0; i < n; i++) { pos[i * 3] = c[0] + (R() - 0.5) * box[0]; pos[i * 3 + 1] = c[1] + (R() - 0.5) * box[1]; pos[i * 3 + 2] = c[2] + (R() - 0.5) * box[2]; ph[i] = R() * 6.28; }
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('ph', new THREE.BufferAttribute(ph, 1));
       const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false,
-        uniforms: { uT: { value: 0 }, uC: { value: C(m.color || '#ffe2b0') }, uS: { value: (m.size ?? 5) * Math.min(2, window.devicePixelRatio || 1) }, uA: { value: m.alpha ?? 0.5 } },
+        uniforms: { uT: { value: 0 }, uC: { value: C(m.color || '#b0dfff') }, uS: { value: (m.size ?? 5) * Math.min(2, window.devicePixelRatio || 1) }, uA: { value: m.alpha ?? 0.5 } },
         vertexShader: 'attribute float ph; uniform float uT, uS; varying float vA; void main() { vec3 p = position; p.x += sin(uT * 0.21 + ph) * 0.35; p.y += sin(uT * 0.13 + ph * 1.7) * 0.4; p.z += cos(uT * 0.17 + ph) * 0.3;'
           + ' vec4 mv = modelViewMatrix * vec4(p, 1.0); gl_Position = projectionMatrix * mv; gl_PointSize = min(uS * 1.6, uS * (8.0 / max(1.0, -mv.z))); vA = 0.45 + 0.55 * sin(uT * 0.7 + ph * 3.0); }',
         fragmentShader: 'uniform vec3 uC; uniform float uA; varying float vA; void main() { vec2 d = gl_PointCoord - 0.5; float k = smoothstep(0.5, 0.0, length(d)); gl_FragColor = vec4(uC * k * uA * vA, 1.0); }' });
@@ -348,7 +348,7 @@ export function dress(opts) {
       outerG.scale(0.22, 0.5, 0.22); outerG.translate(0, 0.38, 0); innerG.scale(0.1, 0.26, 0.1); innerG.translate(0, 0.24, 0);
       for (const g of [outerG, innerG]) { const p = g.getAttribute('position'); for (let i = 0; i < p.count; i++) { const y = p.getY(i), k = clamp((y - 0.1) / 0.8, 0, 1); p.setX(i, p.getX(i) * (1 - k * 0.75)); p.setZ(i, p.getZ(i) * (1 - k * 0.75)); } }
       const om = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.88, depthWrite: false, toneMapped: false, fog: false });
-      const im = new THREE.MeshBasicMaterial({ color: C('#fff1c4').multiplyScalar(1.15), depthWrite: false, toneMapped: false, fog: false });
+      const im = new THREE.MeshBasicMaterial({ color: C('#c4e7ff').multiplyScalar(1.15), depthWrite: false, toneMapped: false, fog: false });
       const outer = new THREE.InstancedMesh(outerG, om, n), inner = new THREE.InstancedMesh(innerG, im, n);
       const gp = new Float32Array(n * 3), gk = new Float32Array(n);
       const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.BufferAttribute(gp, 3)); gg.setAttribute('k', new THREE.BufferAttribute(gk, 1));
@@ -380,13 +380,13 @@ export function dress(opts) {
         if (l.plate !== false) {
           const rr = Hh * 0.22; g.fillStyle = l.bg || 'rgba(34,24,15,0.82)'; g.beginPath();
           g.moveTo(rr, 2); g.lineTo(W - rr, 2); g.quadraticCurveTo(W - 2, 2, W - 2, rr); g.lineTo(W - 2, Hh - rr); g.quadraticCurveTo(W - 2, Hh - 2, W - rr, Hh - 2); g.lineTo(rr, Hh - 2); g.quadraticCurveTo(2, Hh - 2, 2, Hh - rr); g.lineTo(2, rr); g.quadraticCurveTo(2, 2, rr, 2); g.closePath(); g.fill();
-          g.strokeStyle = l.edge || 'rgba(200,162,74,0.75)'; g.lineWidth = 3; g.stroke();
+          g.strokeStyle = l.edge || 'rgba(74,150,200,0.75)'; g.lineWidth = 3; g.stroke();
         }
-        g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = l.color || '#f0d48a';
+        g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = l.color || '#8ac7f0';
         const fs = sub ? Hh * 0.42 : Hh * 0.56; g.font = (l.weight || '600') + ' ' + Math.round(fs) + 'Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif';
         let size = fs; while (g.measureText(String(s)).width > W * 0.88 && size > 10) { size -= 2; g.font = (l.weight || '600') + ' ' + Math.round(size) + 'Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif'; }
         g.fillText(String(s), W / 2, sub ? Hh * 0.38 : Hh / 2 + 2);
-        if (sub) { g.fillStyle = l.subColor || 'rgba(236,220,188,0.85)'; g.font = Math.round(Hh * 0.24) + 'Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif'; g.fillText(String(sub), W / 2, Hh * 0.76); }
+        if (sub) { g.fillStyle = l.subColor || 'rgba(188,217,236,0.85)'; g.font = Math.round(Hh * 0.24) + 'Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif'; g.fillText(String(sub), W / 2, Hh * 0.76); }
         tex.needsUpdate = true;
       };
       draw(text, l.sub);

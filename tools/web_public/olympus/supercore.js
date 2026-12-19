@@ -289,7 +289,7 @@
     }
     var gc = d.createElement('canvas'); gc.width = g.width; gc.height = g.height;   // the gold word, made once
     var gx2 = gc.getContext('2d'); gx2.drawImage(g, 0, 0); gx2.globalCompositeOperation = 'source-in';
-    var gr = gx2.createLinearGradient(0, 0, 0, g.height); gr.addColorStop(0.2, '#ffe39a'); gr.addColorStop(0.55, '#f1c14b'); gr.addColorStop(0.9, '#c8902c');
+    var gr = gx2.createLinearGradient(0, 0, 0, g.height); gr.addColorStop(0.2, '#9ad7ff'); gr.addColorStop(0.55, '#4baff1'); gr.addColorStop(0.9, '#2c8ac8');
     gx2.fillStyle = gr; gx2.fillRect(0, 0, g.width, g.height);
     return { img: g, gold: gc, w: g.width, h: g.height, fs: fs };
   }

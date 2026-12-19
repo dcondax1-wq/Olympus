@@ -1,21 +1,21 @@
 /* JARVIS FX (day-jarvis 2026-11-20, owner via lead: "It needs some 3D, it needs some effects"), in OLYMPUS NIGHT: the switcher's own colours,
    which the owner picked for the whole site ("Whatever these colors are I like"): black, violet outlines #2f3235 / #35383b / #3b3e41, the
-   violet ring #7a7d80, the bright gold accent #f1c14b / #ebbf4f, mint #77db89 for a gain.
+   violet ring #7a7d80, the bright gold accent #4baff1 / #4fadeb, mint #77db89 for a gain.
    Loaded after the first paint (media=print swap), so the start is unchanged. Only transform and opacity animate; no blur over content;
    reduced motion = everything still. Pairs with jfx.js (number roll-ups, the finger tilt on the switcher's cards).
      ZEUS      the accounts card: the kit's glass (olympus/dashfx: near-black violet, the travelling violet / gold edge), the title bright gold
      cards     the KALSHI / NQ tiles, bot cards and tiles: black glass with a violet outline and a glow that breathes, a 3D press
      switcher  unchanged (the palette's source); its cards lean in 3D under the finger with a glare (jfx.js) */
-:root { --jfx-cy: var(--dfx-gold, #f1c14b); --jfx-vi: var(--dfx-glow, #7a7d80); --jfx-up: var(--dfx-good, #77db89); --jfx-dn: var(--dfx-bad, #ef4444); }
+:root { --jfx-cy: var(--dfx-gold, #4baff1); --jfx-vi: var(--dfx-glow, #7a7d80); --jfx-up: var(--dfx-good, #77db89); --jfx-dn: var(--dfx-bad, #ef4444); }
 
 /* ---------------------------------------------------------------- ZEUS, the accounts card: the kit's glass (olympus/dashfx.css, data-dfx="glass" set by
    jfx.js: near-black violet card, deep violet outline, the travelling violet / gold edge light); here only what is ZEUS's own */
 html:root[data-oly-page="jarvis"] .zeus-card[data-dfx] { border-top-width: 1px; }
 html:root[data-oly-page="jarvis"] .zeus-card > * { position: relative; z-index: 1; }
 html:root[data-oly-page="jarvis"] .zeus-card.bad { border-color: #ef4444; box-shadow: 0 0 0 1px rgba(239,68,68,.3), 0 10px 32px rgba(239,68,68,.16); }
-html:root[data-oly-page="jarvis"] .zeus-t { color: var(--dfx-gold, #f1c14b); text-shadow: 0 0 14px rgba(122,125,128,.55); }
+html:root[data-oly-page="jarvis"] .zeus-t { color: var(--dfx-gold, #4baff1); text-shadow: 0 0 14px rgba(122,125,128,.55); }
 html:root[data-oly-page="jarvis"] .zeus-row { border-top-color: rgba(53,56,59,.7); }
-html:root[data-oly-page="jarvis"] .zeus-n small.passed { color: #000; background: var(--dfx-gold, #f1c14b); border-color: var(--dfx-gold, #f1c14b); }
+html:root[data-oly-page="jarvis"] .zeus-n small.passed { color: #000; background: var(--dfx-gold, #4baff1); border-color: var(--dfx-gold, #4baff1); }
 html:root[data-oly-page="jarvis"] .zeus-n small.eval, html:root[data-oly-page="jarvis"] .zeus-n small.plan { color: var(--dfx-hi, #ced1d4); }
 html:root[data-oly-page="jarvis"] .zeus-n, html:root[data-oly-page="jarvis"] .zeus-b { color: var(--dfx-text, #e7eaed); }
 html:root[data-oly-page="jarvis"] .zeus-d.pos, html:root[data-oly-page="jarvis"] .zeus-b.pos { color: var(--jfx-up); text-shadow: 0 0 12px rgba(119,219,137,.35); }
@@ -68,8 +68,8 @@ html:root[data-oly-scheme="light"][data-oly-page="jarvis"] .zeus-d.neg, html:roo
    The same cards in daylight: white glass, a slate hairline, a soft shadow, the breathing glow a faint blue tint, the travelling edge a thin ink line;
    the kit's glass (dashfx --dfx-*, the ZEUS card) repainted for this page only; ink text, green / red / gold that stay >= 4.5:1 on white. */
 html:root[data-scheme="light"][data-oly-page="jarvis"] {
-  --dfx-base: #f3f6f9; --dfx-card-a: #ffffff; --dfx-card-b: #f6f8fb; --dfx-warm: #f7f1e1; --dfx-line: #d3dbe4; --dfx-line-2: #c3ccd7; --dfx-line-3: #b9c3cf;
-  --dfx-glow: #0b5e97; --dfx-hi: #1f4e79; --dfx-dim: #c8d0da; --dfx-gold: #8a6100; --dfx-gold-text: #7a5600; --dfx-gold-muted: #8a6d2a;
+  --dfx-base: #f3f6f9; --dfx-card-a: #ffffff; --dfx-card-b: #f6f8fb; --dfx-warm: #e1eef7; --dfx-line: #d3dbe4; --dfx-line-2: #c3ccd7; --dfx-line-3: #b9c3cf;
+  --dfx-glow: #0b5e97; --dfx-hi: #1f4e79; --dfx-dim: #c8d0da; --dfx-gold: #00538a; --dfx-gold-text: #00497a; --dfx-gold-muted: #2a648a;
   --dfx-good: #15803d; --dfx-good-line: #7fb08f; --dfx-bad: #b5242b; --dfx-text: #0c141e; --dfx-muted: #4a5769; }
 html:root[data-scheme="light"][data-oly-page="jarvis"] :is(.hc-bot, #hfirst .tile, .tiles .tile, .hsec .kbox[type]) {
   background: radial-gradient(120% 70% at 50% -20%, rgba(11,94,151,.06), transparent 62%), linear-gradient(180deg, #ffffff, #f7f9fc);
@@ -87,13 +87,13 @@ html:root[data-scheme="light"][data-oly-page="jarvis"] .zeus-go:active { backgro
 html:root[data-scheme="light"][data-oly-page="jarvis"] .zeus-row { border-top-color: #e2e7ee; }
 html:root[data-scheme="light"][data-oly-page="jarvis"] .zeus-pc { color: #116a33; } html:root[data-scheme="light"][data-oly-page="jarvis"] .zeus-dot { background: #15803d; }
 html:root[data-scheme="light"][data-oly-page="jarvis"] .zeus-pc.wait { color: #4a5769; } html:root[data-scheme="light"][data-oly-page="jarvis"] .zeus-pc.wait .zeus-dot { background: #8b95a2; }
-html:root[data-scheme="light"][data-oly-page="jarvis"] .zeus-n small.passed { color: #fff; background: #8a6100; border-color: #8a6100; }
+html:root[data-scheme="light"][data-oly-page="jarvis"] .zeus-n small.passed { color: #fff; background: #00538a; border-color: #00538a; }
 html:root[data-scheme="light"][data-oly-page="jarvis"] .zeus-n small.funded { color: #3f6212; }
 /* the edge chip inside ZEUS (../edge_chip.js paints it for a dark card: black 22 % + a white hairline): a light field, ink type, the dots deep */
 html:root[data-scheme="light"][data-oly-page="jarvis"] .edge-chip button { background: #f3f6f9; border-color: #c3ccd7; color: #0c141e; }
-html:root[data-scheme="light"][data-oly-page="jarvis"] .edge-chip button.good { border-color: rgba(21,128,61,.5); } html:root[data-scheme="light"][data-oly-page="jarvis"] .edge-chip button.warn { border-color: rgba(138,97,0,.55); } html:root[data-scheme="light"][data-oly-page="jarvis"] .edge-chip button.bad { border-color: rgba(181,36,43,.55); }
+html:root[data-scheme="light"][data-oly-page="jarvis"] .edge-chip button.good { border-color: rgba(21,128,61,.5); } html:root[data-scheme="light"][data-oly-page="jarvis"] .edge-chip button.warn { border-color: rgba(138,64,0,.55); } html:root[data-scheme="light"][data-oly-page="jarvis"] .edge-chip button.bad { border-color: rgba(181,36,43,.55); }
 html:root[data-scheme="light"][data-oly-page="jarvis"] .edge-chip .ec-dot { background: #6b7686; } html:root[data-scheme="light"][data-oly-page="jarvis"] :is(.edge-chip .good .ec-dot, .edge-chip .ec-dot.good) { background: #15803d; }
-html:root[data-scheme="light"][data-oly-page="jarvis"] :is(.edge-chip .warn .ec-dot, .edge-chip .ec-dot.warn) { background: #8a6100; } html:root[data-scheme="light"][data-oly-page="jarvis"] :is(.edge-chip .bad .ec-dot, .edge-chip .ec-dot.bad) { background: #b5242b; }
+html:root[data-scheme="light"][data-oly-page="jarvis"] :is(.edge-chip .warn .ec-dot, .edge-chip .ec-dot.warn) { background: #8a4000; } html:root[data-scheme="light"][data-oly-page="jarvis"] :is(.edge-chip .bad .ec-dot, .edge-chip .ec-dot.bad) { background: #b5242b; }
 html:root[data-scheme="light"][data-oly-page="jarvis"] .edge-chip .ec-help { background: #f3f6f9; color: #0c141e; }
 /* the motion kit (olympus/motion3d.css: dark literals, repainted here for this page): ink numbers without the gold extrusion, no dark underline
    below the cards, the light sweep a faint blue, the LIVE ring green, the system log a white terminal (log text 6.9:1+, green / red / gold >= 4.6:1) */
@@ -106,9 +106,9 @@ html:root[data-scheme="light"][data-oly-page="jarvis"] .ox-skel > .ox-sk { backg
 html:root[data-scheme="light"][data-oly-page="jarvis"] .ox-skel > .ox-sk::after { background: linear-gradient(90deg, transparent, rgba(255,255,255,.75), transparent); }
 html:root[data-scheme="light"][data-oly-page="jarvis"] .ox-tick { border-color: #d3dbe4; background: linear-gradient(180deg, #ffffff, #f6f8fb); color: #0c141e;
   box-shadow: 0 1px 2px rgba(15,23,42,.06), 0 8px 20px -12px rgba(15,23,42,.18); }
-html:root[data-scheme="light"][data-oly-page="jarvis"] .ox-tl { color: #8a6100; } html:root[data-scheme="light"][data-oly-page="jarvis"] .ox-tl::before { background: #15803d; box-shadow: none; }
+html:root[data-scheme="light"][data-oly-page="jarvis"] .ox-tl { color: #00538a; } html:root[data-scheme="light"][data-oly-page="jarvis"] .ox-tl::before { background: #15803d; box-shadow: none; }
 html:root[data-scheme="light"][data-oly-page="jarvis"] .ox-ti { color: #334155; } html:root[data-scheme="light"][data-oly-page="jarvis"] .ox-ti time { color: #4a5769; } html:root[data-scheme="light"][data-oly-page="jarvis"] .ox-ti::before { color: #6b7686; }
-html:root[data-scheme="light"][data-oly-page="jarvis"] .ox-ti.up { color: #15803d; } html:root[data-scheme="light"][data-oly-page="jarvis"] .ox-ti.dn { color: #b5242b; } html:root[data-scheme="light"][data-oly-page="jarvis"] .ox-ti.pc { color: #8a6100; } html:root[data-scheme="light"][data-oly-page="jarvis"] .ox-ti.none { color: #4a5769; }
+html:root[data-scheme="light"][data-oly-page="jarvis"] .ox-ti.up { color: #15803d; } html:root[data-scheme="light"][data-oly-page="jarvis"] .ox-ti.dn { color: #b5242b; } html:root[data-scheme="light"][data-oly-page="jarvis"] .ox-ti.pc { color: #00538a; } html:root[data-scheme="light"][data-oly-page="jarvis"] .ox-ti.none { color: #4a5769; }
 
 @media (prefers-reduced-motion: reduce) {
   html:root[data-oly-page="jarvis"] .hc-bot::after, html:root[data-oly-page="jarvis"] .hsec .kbox[type]::after { animation: none; opacity: .7; }

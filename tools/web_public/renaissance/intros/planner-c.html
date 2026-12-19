@@ -39,20 +39,20 @@ const FS_PAPER = `precision highp float; varying vec2 vUv;
   }`;
 
 boot({
-  id: 'planner-c', dur: DUR, bloom: false, startBg: DARK ? '#0A0A0B' : '#F3F1EC', fonts: [font(200, 150), font(300, 40, true), font(400, 40, true)],
+  id: 'planner-c', dur: DUR, bloom: false, startBg: DARK ? '#0A0A0B' : '#ECF0F3', fonts: [font(200, 150), font(300, 40, true), font(400, 40, true)],
   async build(ctx) {
     const scene = new THREE.Scene(); ctx.scene = scene;
     const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 10); cam.position.z = 1; ctx.camera = cam;
     const col = (h) => new THREE.Color(h);
     const pM = new THREE.ShaderMaterial({ vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy*2., 0., 1.); }`, fragmentShader: FS_PAPER, depthTest: false, depthWrite: false,
-      uniforms: { uRes: { value: new THREE.Vector2(ctx.w, ctx.h) }, uT: { value: 0 }, uPaper: { value: col(DARK ? '#111114' : '#F0ECE4') }, uShade: { value: col(DARK ? '#3A3B42' : '#A89F8C') },
+      uniforms: { uRes: { value: new THREE.Vector2(ctx.w, ctx.h) }, uT: { value: 0 }, uPaper: { value: col(DARK ? '#111114' : '#E4EBF0') }, uShade: { value: col(DARK ? '#3A3B42' : '#A89F8C') },
         uLight: { value: col(DARK ? '#18202B' : '#FFF9EC').multiplyScalar(DARK ? 0.45 : 0.12) }, uBg: { value: col(PAL.bg) }, uK: { value: 0 }, uFib: { value: DARK ? 0.12 : 0.16 }, uL: { value: new THREE.Vector2(0.3, 0.75) } } });
     const paper = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), pM); paper.frustumCulled = false; scene.add(paper);
     /* dust in the light (seeded, drifting by t only) */
     const rnd = ctx.rng(171217), N = ctx.lite ? 50 : 110, dp = new Float32Array(N * 3), seeds = [];
     for (let i = 0; i < N; i++) seeds.push([rnd() * 2 - 1, rnd() * 2 - 1, rnd(), rnd()]);
     const dg = new THREE.BufferGeometry(); dg.setAttribute('position', new THREE.BufferAttribute(dp, 3));
-    const dM = new THREE.PointsMaterial({ map: glowTex(), size: 5 * Math.min(2, ctx.dpr), sizeAttenuation: false, color: col(DARK ? '#9FB7D0' : '#C9B994'), transparent: true, opacity: 0, depthTest: false, depthWrite: false });
+    const dM = new THREE.PointsMaterial({ map: glowTex(), size: 5 * Math.min(2, ctx.dpr), sizeAttenuation: false, color: col(DARK ? '#9FB7D0' : '#94B4C9'), transparent: true, opacity: 0, depthTest: false, depthWrite: false });
     const dust = new THREE.Points(dg, dM); dust.frustumCulled = false; scene.add(dust);
 
     /* the words, measured per letter (the pen writes one letter after another; kerning comes from the prefix widths) */

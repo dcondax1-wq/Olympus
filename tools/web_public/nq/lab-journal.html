@@ -2,6 +2,8 @@
 <html lang="en" data-theme="dark" data-ag-nonav>
 <head>
 <meta charset="utf-8">
+<script>/* RETIRED (owner 2026-12-19, "no gold, new pages"): this old page opens its current one for a person. Its own tests (navigator.webdriver) still load it. Guard: tests/test_no_gold.py */
+(function(){try{if(window.top!==window||navigator.webdriver)return;location.replace('../renaissance/trading.html'+location.hash);}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#000000">
@@ -19,7 +21,7 @@
 <script src="../pc_feed.js?v=n11"></script>
 </head>
 <body>
-<p class="lab">LAB · lane journal · <a href="?demo=1" style="color:#f1c14b;display:inline-flex;align-items:center;min-height:44px;min-width:44px">demo</a> · <a href="?" style="color:#f1c14b;display:inline-flex;align-items:center;min-height:44px;min-width:44px">real</a></p>
+<p class="lab">LAB · lane journal · <a href="?demo=1" style="color:#4baff1;display:inline-flex;align-items:center;min-height:44px;min-width:44px">demo</a> · <a href="?" style="color:#4baff1;display:inline-flex;align-items:center;min-height:44px;min-width:44px">real</a></p>
 <div id="journal"></div>
 <script type="module">
   import './x-journal.js?v=6';   // x-design.* (lane design, branch dash-design) is optional: without it the module keeps its own look

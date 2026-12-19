@@ -10,7 +10,7 @@ export const H = 3600000, D = 24 * H;
 export const KINDS = ['builder', 'scanner', 'bot', 'mind', 'keeper', 'champion'];
 export const TEMPERS = ['calm', 'blunt', 'curious', 'wry'];
 export const STATUS_WORD = { working: 'Working', idle: 'Idle', stale: 'Stale', failed: 'Failed', sample: 'Sample data' };
-export const STATUS_COLOUR = { working: '#8fa05a', idle: '#4b7a99', stale: '#e0b060', failed: '#c96a4a', sample: '#b8ad98' };
+export const STATUS_COLOUR = { working: '#8fa05a', idle: '#4b7a99', stale: '#e29c5e', failed: '#c96a4a', sample: '#b8ad98' };
 
 export const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 export const arr = (v) => (Array.isArray(v) ? v : []);
@@ -122,9 +122,9 @@ export function filterPeople(list, f) {
 
 // ------------------------------------------------------------------------------------------------ the look
 export const SKINS = ['#f1cfa9', '#e8b98d', '#d9a273', '#c48a5c', '#a36d45', '#7d5233'];
-export const HAIRS = ['#2a2019', '#4a3323', '#6f4a2c', '#8a4b2a', '#b98a4a', '#d9c08a', '#8c867c', '#e6e0d2'];
+export const HAIRS = ['#2a2019', '#4a3323', '#6f4a2c', '#8a4b2a', '#4a8db9', '#8ab9d9', '#8c867c', '#d2dee6'];
 export const HAIR_STYLES = ['short', 'curly', 'bun', 'long', 'bob', 'wavy', 'topknot', 'bald'];
-export const OUTFITS = ['#c8a24a', '#7f8a52', '#c96a4a', '#4b7a99', '#e9dfc9', '#9c6b3c', '#a9764c', '#8fa07a', '#d9b25a', '#b5563c'];
+export const OUTFITS = ['#4a96c8', '#7f8a52', '#c96a4a', '#4b7a99', '#c9dce9', '#9c6b3c', '#a9764c', '#8fa07a', '#5aa6d9', '#b5563c'];
 export const EYES = ['dot', 'oval', 'wide', 'smile'];
 export const BROWS = ['flat', 'arched', 'slant', 'thick'];
 export const MOUTHS = ['smile', 'grin', 'small', 'flat'];
@@ -170,7 +170,7 @@ export function drawLook(s) {
   const garb = a === 'helmet' ? 'armour' : a === 'hammer' || a === 'torch' ? 'apron' : a === 'laurel' ? (g0 < 0.5 ? 'armour' : 'toga') : a === 'scroll' || a === 'owl' ? 'toga' : a === 'pouch' || a === 'key' ? 'cloak' : ['chiton', 'chiton', 'cloak', 'toga', 'apron'][Math.floor(g0 * 5)];
   const beard = f.beard || 'none', keys = [].concat(CUT_KEYS[cut] || [], GARB_KEYS[garb], ACC_KEYS[a] || [], beard === 'short' ? ['b:short'] : beard === 'full' ? ['b:full'] : beard === 'moustache' ? ['b:mous'] : [], f.glasses ? ['glasses'] : []);
   const es = EYE_SHAPES[f.eyes] || EYE_SHAPES.dot, iris = f.eyes === 'wide' ? IRISES[Math.floor(r() * IRISES.length) % IRISES.length] : '#2e2016';
-  const light = s.hair === '#e6e0d2' || s.hair === '#d9c08a' || s.hair === '#b98a4a';
+  const light = s.hair === '#d2dee6' || s.hair === '#8ab9d9' || s.hair === '#4a8db9';
   return { cut, garb, keys, eye: { ...es, iris }, eyeX: 0.335, eyeY: -0.03, browThick: f.brows === 'thick' ? 0.05 : 0.034, browArch: f.brows === 'arched' ? 0.03 : f.brows === 'flat' ? 0.006 : 0.014, browSlant: f.brows === 'slant' ? 0.12 : 0,
     browCol: light ? '#8a7a5a' : shade(s.hair, -0.3), blush: mix(s.skin, '#c96a4a', 0.42), lidBias: f.eyes === 'smile' ? 0.38 : 0, beard, freckles: !!f.freckles };
 }
@@ -209,7 +209,7 @@ export function faceOf(s, opts) {
 
 const N = (tag, attrs, children) => ({ tag, attrs: attrs || {}, children: children || [] });
 const f1 = (v) => Math.round(v * 10) / 10;
-const INKC = '#2a2019', IVC = '#f6efe2';
+const INKC = '#2a2019', IVC = '#e2eef6';
 /** a closed path through points [[x, y], ...] with smooth (quadratic midpoint) corners */
 function blob(pts) { let d = 'M' + f1((pts[0][0] + pts[1][0]) / 2) + ' ' + f1((pts[0][1] + pts[1][1]) / 2); for (let i = 1; i <= pts.length; i++) { const p = pts[i % pts.length], nx = pts[(i + 1) % pts.length]; d += 'Q' + f1(p[0]) + ' ' + f1(p[1]) + ' ' + f1((p[0] + nx[0]) / 2) + ' ' + f1((p[1] + nx[1]) / 2); } return d + 'Z'; }
 const ellD = (cx, cy, rx, ry) => `M${f1(cx - rx)} ${f1(cy)}a${f1(rx)} ${f1(ry)} 0 1 0 ${f1(rx * 2)} 0a${f1(rx)} ${f1(ry)} 0 1 0 ${f1(-rx * 2)} 0Z`;
@@ -230,20 +230,20 @@ export function portraitTree(sp, opts) {
   if (cut === 'bob') g.push(N('path', ink({ d: `M${50 - rx - 3} ${cy - 4}C${50 - rx - 6} ${top - 8} ${50 + rx + 6} ${top - 8} ${50 + rx + 3} ${cy - 4}L${50 + rx + 3} ${cy + 15}Q${50 + rx - 4} ${cy + 19} ${50 + rx - 8} ${cy + 14}L${50 - rx + 8} ${cy + 14}Q${50 - rx + 4} ${cy + 19} ${50 - rx - 3} ${cy + 15}Z`, fill: hairD })));
   if (cut === 'ponytail') g.push(N('path', ink({ d: `M${50 + rx - 4} ${cy - 10}C${50 + rx + 12} ${cy - 6} ${50 + rx + 12} ${cy + 22} ${50 + rx + 4} ${cy + 32}C${50 + rx} ${cy + 22} ${50 + rx + 2} ${cy} ${50 + rx - 6} ${cy - 4}Z`, fill: s.hair })));
   if (cut === 'bun') { g.push(N('circle', ink({ cx: 50, cy: top - 4, r: 9.5, fill: s.hair }))); g.push(N('path', { d: `M42 ${f1(top + 2.5)}Q50 ${f1(top + 5.5)} 58 ${f1(top + 2.5)}`, fill: 'none', stroke: s.accent, 'stroke-width': 2.4, 'stroke-linecap': 'round' })); }
-  if (cut === 'topknot') { g.push(N('ellipse', ink({ cx: 50, cy: top - 6, rx: 6.5, ry: 8.5, fill: s.hair }))); g.push(N('rect', ink({ x: 45.5, y: f1(top - 0.5), width: 9, height: 4, rx: 1.5, fill: '#d9b25a', 'stroke-width': 1.2 }))); }
+  if (cut === 'topknot') { g.push(N('ellipse', ink({ cx: 50, cy: top - 6, rx: 6.5, ry: 8.5, fill: s.hair }))); g.push(N('rect', ink({ x: 45.5, y: f1(top - 0.5), width: 9, height: 4, rx: 1.5, fill: '#5aa6d9', 'stroke-width': 1.2 }))); }
   // shoulders and the garb
   const shw = s.build === 'broad' ? 41 : s.build === 'slim' ? 34 : s.build === 'round' ? 40 : 37.5, by = 74;
   const bodyD = `M${50 - shw} 102C${50 - shw} ${by + 6} ${50 - shw / 2} ${by - 2} 50 ${by - 2}C${50 + shw / 2} ${by - 2} ${50 + shw} ${by + 6} ${50 + shw} 102Z`;
   g.push(N('path', ink({ d: bodyD, fill: s.outfit })));
   g.push(N('path', { d: `M${50 + shw} 102C${50 + shw} ${by + 9} ${50 + shw / 2 + 3} ${by + 2} ${50 + shw / 2 - 1} ${by}L${50 + shw / 2 - 7} 102Z`, fill: outD }));
   const gb = L.garb;
-  if (gb === 'cloak') { g.push(N('path', ink({ d: `M${50 - shw} 102C${50 - shw} ${by + 5} ${50 - shw / 2} ${by - 3} 50 ${by - 3}C${50 + shw / 2} ${by - 3} ${50 + shw} ${by + 5} ${50 + shw} 102L${50 + shw - 9} 102C${50 + shw - 12} ${by + 10} 58 ${by + 4} 50 ${by + 9}C42 ${by + 4} ${50 - shw + 12} ${by + 10} ${50 - shw + 9} 102Z`, fill: s.accent }))); g.push(N('circle', ink({ cx: 50, cy: by + 8, r: 3.2, fill: '#d9b25a', 'stroke-width': 1.1 }))); }
+  if (gb === 'cloak') { g.push(N('path', ink({ d: `M${50 - shw} 102C${50 - shw} ${by + 5} ${50 - shw / 2} ${by - 3} 50 ${by - 3}C${50 + shw / 2} ${by - 3} ${50 + shw} ${by + 5} ${50 + shw} 102L${50 + shw - 9} 102C${50 + shw - 12} ${by + 10} 58 ${by + 4} 50 ${by + 9}C42 ${by + 4} ${50 - shw + 12} ${by + 10} ${50 - shw + 9} 102Z`, fill: s.accent }))); g.push(N('circle', ink({ cx: 50, cy: by + 8, r: 3.2, fill: '#5aa6d9', 'stroke-width': 1.1 }))); }
   if (gb === 'apron') { g.push(N('path', ink({ d: `M37 102L39 ${by + 8}Q50 ${by + 11} 61 ${by + 8}L63 102Z`, fill: '#7a5230' }))); g.push(N('path', { d: `M39 ${by + 8}L36 ${by - 1}M61 ${by + 8}L64 ${by - 1}`, stroke: '#7a5230', 'stroke-width': 2.6, 'stroke-linecap': 'round', fill: 'none' })); }
-  if (gb === 'armour') { g.push(N('path', ink({ d: `M${50 - shw + 6} 102C${50 - shw + 6} ${by + 8} 42 ${by + 2} 50 ${by + 2}C58 ${by + 2} ${50 + shw - 6} ${by + 8} ${50 + shw - 6} 102Z`, fill: '#b98a4a' }))); g.push(N('path', { d: `M42 ${by + 15}Q50 ${by + 19} 58 ${by + 15}M50 ${by + 6}L50 102`, stroke: '#8e6a36', 'stroke-width': 1.5, fill: 'none' })); for (const e of [-1, 1]) g.push(N('path', ink({ d: ellD(50 + e * (shw - 5), by + 9, 7.5, 6), fill: '#b98a4a' }))); }
+  if (gb === 'armour') { g.push(N('path', ink({ d: `M${50 - shw + 6} 102C${50 - shw + 6} ${by + 8} 42 ${by + 2} 50 ${by + 2}C58 ${by + 2} ${50 + shw - 6} ${by + 8} ${50 + shw - 6} 102Z`, fill: '#4a8db9' }))); g.push(N('path', { d: `M42 ${by + 15}Q50 ${by + 19} 58 ${by + 15}M50 ${by + 6}L50 102`, stroke: '#366b8e', 'stroke-width': 1.5, fill: 'none' })); for (const e of [-1, 1]) g.push(N('path', ink({ d: ellD(50 + e * (shw - 5), by + 9, 7.5, 6), fill: '#4a8db9' }))); }
   if (gb === 'toga') g.push(N('path', ink({ d: `M${50 - shw / 2 - 4} ${by + 1}C${50 - shw / 2} ${by + 12} 56 ${by + 22} ${50 + shw / 2 + 4} 102L${50 + shw / 2 - 8} 102C52 ${by + 24} ${50 - shw / 2 + 4} ${by + 14} ${50 - shw / 2 - 4} ${by + 8}Z`, fill: shade(s.accent, 0.06) })));
   // neck
   g.push(N('path', ink({ d: `M43.5 ${cy + 16}L43 ${by + 3}Q50 ${by + 8} 57 ${by + 3}L56.5 ${cy + 16}Z`, fill: skinD })));
-  if (gb === 'chiton' || gb === 'apron') g.push(N('circle', ink({ cx: 50 + shw / 2 - 1, cy: by + 5, r: 2.8, fill: '#d9b25a', 'stroke-width': 1.1 })));
+  if (gb === 'chiton' || gb === 'apron') g.push(N('circle', ink({ cx: 50 + shw / 2 - 1, cy: by + 5, r: 2.8, fill: '#5aa6d9', 'stroke-width': 1.1 })));
   // the head (tilted with the expression), ears, the cel shadow
   const hg = [];
   for (const e of [-1, 1]) hg.push(N('path', ink({ d: ellD(50 + e * (rx + 0.6), cy + 2.5, 4, 5.4), fill: skinD, 'stroke-width': 1.5 })));
@@ -302,22 +302,22 @@ export function portraitTree(sp, opts) {
   if (cut === 'shaved' || cut === 'bald') for (const e of [-1, 1]) hg.push(N('path', { d: `M${50 + e * rx} ${cy - 6}q${e * 2} 6 ${e * -1} 11`, fill: 'none', stroke: s.hair, 'stroke-width': cut === 'shaved' ? 4 : 3, 'stroke-linecap': 'round' }));
   if (cut === 'helmet') {
     hg.push(N('path', ink({ d: `M38 ${top - 2}C40 ${top - 14} 60 ${top - 14} 62 ${top - 2}C57 ${top - 6} 43 ${top - 6} 38 ${top - 2}Z`, fill: '#c96a4a' })));
-    hg.push(N('path', ink({ d: `M${50 - rx - 2.5} ${cy + 8}C${50 - rx - 5} ${top - 8} ${50 + rx + 5} ${top - 8} ${50 + rx + 2.5} ${cy + 8}L${50 + rx - 3} ${cy + 8}L${50 + rx - 4} ${cy - 3}C${50 + rx - 9} ${hl - 2} ${50 - rx + 9} ${hl - 2} ${50 - rx + 4} ${cy - 3}L${50 - rx + 3} ${cy + 8}Z`, fill: '#b98a4a' })));
-    hg.push(N('path', { d: `M${50 - rx + 2} ${top + 4}C44 ${top - 2} 56 ${top - 2} ${50 + rx - 2} ${top + 4}`, fill: 'none', stroke: '#d9b25a', 'stroke-width': 1.8, 'stroke-linecap': 'round' }));
+    hg.push(N('path', ink({ d: `M${50 - rx - 2.5} ${cy + 8}C${50 - rx - 5} ${top - 8} ${50 + rx + 5} ${top - 8} ${50 + rx + 2.5} ${cy + 8}L${50 + rx - 3} ${cy + 8}L${50 + rx - 4} ${cy - 3}C${50 + rx - 9} ${hl - 2} ${50 - rx + 9} ${hl - 2} ${50 - rx + 4} ${cy - 3}L${50 - rx + 3} ${cy + 8}Z`, fill: '#4a8db9' })));
+    hg.push(N('path', { d: `M${50 - rx + 2} ${top + 4}C44 ${top - 2} 56 ${top - 2} ${50 + rx - 2} ${top + 4}`, fill: 'none', stroke: '#5aa6d9', 'stroke-width': 1.8, 'stroke-linecap': 'round' }));
   }
   if (s.accessory === 'laurel') for (let side = -1; side <= 1; side += 2) for (let i = 0; i < 5; i++) {
     const a = (Math.PI / 180) * (200 + i * 16), x = 50 + side * Math.cos(a) * -(rx + 2), y = cy - 5 + Math.sin(a) * 25;
-    hg.push(N('ellipse', ink({ cx: f1(x), cy: f1(y), rx: 5, ry: 2.4, fill: i % 2 ? '#d9b25a' : '#8f9a4a', 'stroke-width': 0.9, transform: `rotate(${f1(side * (-62 + i * 16))} ${f1(x)} ${f1(y)})` })));
+    hg.push(N('ellipse', ink({ cx: f1(x), cy: f1(y), rx: 5, ry: 2.4, fill: i % 2 ? '#5aa6d9' : '#8f9a4a', 'stroke-width': 0.9, transform: `rotate(${f1(side * (-62 + i * 16))} ${f1(x)} ${f1(y)})` })));
   }
   g.push(N('g', roll ? { transform: `rotate(${roll} 50 ${f1(cy + 20)})` } : {}, hg));
   // the accessory of the kind, in front
   const ac = s.accessory;
-  if (ac === 'owl') { g.push(N('path', ink({ d: ellD(80, 74, 8.5, 10), fill: '#9c6b3c' }))); g.push(N('path', { d: ellD(80, 77, 5, 6), fill: '#d9c08a' })); g.push(N('path', ink({ d: 'M72.5 66l3 -5l3 4ZM87.5 66l-3 -5l-3 4Z', fill: '#9c6b3c', 'stroke-width': 1 }))); for (const e of [-1, 1]) { g.push(N('circle', { cx: 80 + e * 3.4, cy: 70.5, r: 3.1, fill: IVC })); g.push(N('circle', { cx: 80 + e * 3.1, cy: 70.7, r: 1.5, fill: INKC })); } g.push(N('path', { d: 'M78.8 73.4L81.2 73.4L80 76Z', fill: '#d9b25a' })); }
+  if (ac === 'owl') { g.push(N('path', ink({ d: ellD(80, 74, 8.5, 10), fill: '#9c6b3c' }))); g.push(N('path', { d: ellD(80, 77, 5, 6), fill: '#8ab9d9' })); g.push(N('path', ink({ d: 'M72.5 66l3 -5l3 4ZM87.5 66l-3 -5l-3 4Z', fill: '#9c6b3c', 'stroke-width': 1 }))); for (const e of [-1, 1]) { g.push(N('circle', { cx: 80 + e * 3.4, cy: 70.5, r: 3.1, fill: IVC })); g.push(N('circle', { cx: 80 + e * 3.1, cy: 70.7, r: 1.5, fill: INKC })); } g.push(N('path', { d: 'M78.8 73.4L81.2 73.4L80 76Z', fill: '#5aa6d9' })); }
   if (ac === 'hammer') { g.push(N('rect', ink({ x: 14, y: 68, width: 3.6, height: 26, rx: 1.6, fill: '#8a5a32', 'stroke-width': 1.1, transform: 'rotate(-18 16 80)' }))); g.push(N('rect', ink({ x: 5.5, y: 62.5, width: 17, height: 9, rx: 2.4, fill: '#8c867c', 'stroke-width': 1.2, transform: 'rotate(-18 16 80)' }))); }
-  if (ac === 'pouch') { g.push(N('path', ink({ d: 'M72 83C68 97 92 97 88 83C86 79 74 79 72 83Z', fill: '#7a5230' }))); g.push(N('path', { d: 'M74 81.2L86 81.2', stroke: '#e9dfc9', 'stroke-width': 1.5, 'stroke-linecap': 'round' })); g.push(N('circle', ink({ cx: 80, cy: 88, r: 3.4, fill: '#d9b25a', 'stroke-width': 1 }))); }
-  if (ac === 'scroll') { g.push(N('rect', ink({ x: 9, y: 76, width: 22, height: 13, rx: 2, fill: '#e9dfc9', 'stroke-width': 1.1, transform: 'rotate(-12 20 82)' }))); g.push(N('path', { d: 'M14 81L26 78.6M14.6 84.6L24 82.8', stroke: '#9a8f7d', 'stroke-width': 1.1, 'stroke-linecap': 'round', fill: 'none', transform: 'rotate(-12 20 82)' })); }
-  if (ac === 'key') { g.push(N('path', ink({ d: 'M74 78h12v13q-6 4 -12 0Z', fill: '#f0d79a', 'stroke-width': 1.2 }))); g.push(N('path', ink({ d: 'M73 78l7 -5l7 5Z', fill: '#b98a4a', 'stroke-width': 1.1 }))); g.push(N('path', { d: 'M80 72v-4', stroke: '#b98a4a', 'stroke-width': 1.6, 'stroke-linecap': 'round' })); }
-  if (ac === 'torch') { g.push(N('rect', ink({ x: 16, y: 74, width: 4.4, height: 24, rx: 2, fill: '#8a5a32', 'stroke-width': 1.1 }))); g.push(N('path', ink({ d: 'M18.2 60C24 67 24.5 72 18.2 75.5C11.9 72 12.4 67 18.2 60Z', fill: '#e0b060', 'stroke-width': 1.1 }))); g.push(N('path', { d: 'M18.2 66C21 69.5 21 72.4 18.2 74.4C15.4 72.4 15.4 69.5 18.2 66Z', fill: '#c96a4a' })); }
+  if (ac === 'pouch') { g.push(N('path', ink({ d: 'M72 83C68 97 92 97 88 83C86 79 74 79 72 83Z', fill: '#7a5230' }))); g.push(N('path', { d: 'M74 81.2L86 81.2', stroke: '#c9dce9', 'stroke-width': 1.5, 'stroke-linecap': 'round' })); g.push(N('circle', ink({ cx: 80, cy: 88, r: 3.4, fill: '#5aa6d9', 'stroke-width': 1 }))); }
+  if (ac === 'scroll') { g.push(N('rect', ink({ x: 9, y: 76, width: 22, height: 13, rx: 2, fill: '#c9dce9', 'stroke-width': 1.1, transform: 'rotate(-12 20 82)' }))); g.push(N('path', { d: 'M14 81L26 78.6M14.6 84.6L24 82.8', stroke: '#9a8f7d', 'stroke-width': 1.1, 'stroke-linecap': 'round', fill: 'none', transform: 'rotate(-12 20 82)' })); }
+  if (ac === 'key') { g.push(N('path', ink({ d: 'M74 78h12v13q-6 4 -12 0Z', fill: '#9acef0', 'stroke-width': 1.2 }))); g.push(N('path', ink({ d: 'M73 78l7 -5l7 5Z', fill: '#4a8db9', 'stroke-width': 1.1 }))); g.push(N('path', { d: 'M80 72v-4', stroke: '#4a8db9', 'stroke-width': 1.6, 'stroke-linecap': 'round' })); }
+  if (ac === 'torch') { g.push(N('rect', ink({ x: 16, y: 74, width: 4.4, height: 24, rx: 2, fill: '#8a5a32', 'stroke-width': 1.1 }))); g.push(N('path', ink({ d: 'M18.2 60C24 67 24.5 72 18.2 75.5C11.9 72 12.4 67 18.2 60Z', fill: '#60ade0', 'stroke-width': 1.1 }))); g.push(N('path', { d: 'M18.2 66C21 69.5 21 72.4 18.2 74.4C15.4 72.4 15.4 69.5 18.2 66Z', fill: '#c96a4a' })); }
   const eyeClip = (e) => N('clipPath', { id: id + (e < 0 ? 'l' : 'r') }, [N('path', { d: ellD(50 + e * ex, ey, erx, ery) })]);
   return N('svg', { xmlns: 'http://www.w3.org/2000/svg', viewBox: '0 0 100 100', width: o.size || 44, height: o.size || 44, role: 'img', 'aria-label': o.label || 'portrait' },
     [N('defs', {}, [N('clipPath', { id }, [N('circle', { cx: 50, cy: 50, r: 50 })]), N('clipPath', { id: id + 'h' }, [N('path', { d: headD })]), eyeClip(-1), eyeClip(1)]), N('g', { 'clip-path': `url(#${id})` }, g), N('circle', { cx: 50, cy: 50, r: 48.6, fill: 'none', stroke: o.ring || '#9c6b3c', 'stroke-width': 2.8 })]);

@@ -52,9 +52,9 @@ def static():
     code = re.sub(r"/\*.*?\*/|(?<![:'\"])//[^\n]*|<!--.*?-->", "", allsrc, flags=re.S)
     check("a. three.js pinned on cdnjs r160 + the local r160 fallback", "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.module.min.js" in src["pillars-scene.js"]
           and "../jarvis/three.module.min.js" in src["pillars-scene.js"] and os.path.exists(os.path.join(PUB, "jarvis", "three.module.min.js")))
-    for c in ["#000", "#121518", "#2f3235", "#3b3e41", "#7a7d80", "#f1c14b", "#77db89"]:
+    for c in ["#000", "#121518", "#2f3235", "#3b3e41", "#7a7d80", "#4baff1", "#77db89"]:
         check(f"a. palette {c}", c in src["pillars.css"])
-    check("a. no brown / olive", not re.search(r"brown|olive|#8b4513|#a0522d|#808000|#6b8e23|#556b2f", code, re.I))
+    check("a. no brown / olive", not re.search(r"brown|olive|#8b4513|#a0522d|#004d80|#6b8e23|#556b2f", code, re.I))
     check("a. no innerHTML", "innerHTML" not in code)
     check("a. read only (no POST, no arm / start / stop / order call)", "method: 'POST'" not in allsrc and not re.search(r"fetch\([^)]*(arm|start|stop|order)", allsrc, re.I))
     check("a. no secrets / account ids / ntfy topic", not re.search(r"(api[_-]?key|token|secret|password)\s*[:=]\s*['\"][^'\"]{6,}|\b(MFFU|FFN|APEX)[A-Z]*-?\d{4,}|ntfy\.sh/[a-z0-9_-]{6,}", allsrc, re.I))

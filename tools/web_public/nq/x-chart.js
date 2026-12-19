@@ -9,11 +9,11 @@ import * as B from './nqbars.js?v=b4';
 
 const NS = (window.NQX = window.NQX || {});
 const POLL_MS = 120000, MIN_BW = 2.2, MAX_BW = 46, PAD_R = 4, LONG_MS = 380, MV_PX = 8;
-const C = { bg: '#07050b', grid: 'rgba(157,89,238,0.10)', axis: '#9a95a8', ink: '#ebe9f1', up: '#77db89', dn: '#ff5d73', gold: '#f1c14b',
-  violet: '#9d59ee', line: '#3e255e', old: '#6e6680', news: 'rgba(157,89,238,0.10)', newsE: '#f1c14b' };   // design: gold only at full alpha (low alpha over violet looks muddy)
-const ACOL = { gold: '#f1c14b', lav: '#c9a7ff', mauve: '#e08fe0', rose: '#ff8fa3', amber: '#ffb347', sky: '#9fb2ff' };
+const C = { bg: '#07050b', grid: 'rgba(157,89,238,0.10)', axis: '#9a95a8', ink: '#ebe9f1', up: '#77db89', dn: '#ff5d73', gold: '#4baff1',
+  violet: '#9d59ee', line: '#3e255e', old: '#6e6680', news: 'rgba(157,89,238,0.10)', newsE: '#4baff1' };   // design: gold only at full alpha (low alpha over violet looks muddy)
+const ACOL = { gold: '#f1984b', lav: '#c9a7ff', mauve: '#e08fe0', rose: '#ff8fa3', amber: '#ff9d47', sky: '#9fb2ff' };
 const SESS_TINT = { asia: 'rgba(157,89,238,0.075)', london: 'rgba(218,203,240,0.05)', ny: 'rgba(119,219,137,0.04)' };
-const SESS_INK = { asia: '#b48cf2', london: '#d9b24a', ny: '#6fc781' };
+const SESS_INK = { asia: '#b48cf2', london: '#4aa0d9', ny: '#6fc781' };
 const MICRO_USD = 2;                      // MNQ: $2 a point per micro (the bots trade micros; nqbars.js lists "N micros")
 let FF = 'system-ui, -apple-system, sans-serif', FN = 'ui-monospace, SFMono-Regular, Menlo, monospace';   // v7: data in mono             // canvas font: design v6 --x-display (Space Grotesk) when the page has it
 const RM = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -518,7 +518,7 @@ function mount(root, ctx) {
     g.save(); g.globalCompositeOperation = 'lighter'; g.translate(x, y); g.scale(2, 1);
     const hg = g.createRadialGradient(0, 0, 0, 0, 0, r); hg.addColorStop(0, 'rgba(255,170,80,0.34)'); hg.addColorStop(0.45, 'rgba(255,77,106,0.16)'); hg.addColorStop(1, 'rgba(255,77,106,0)');
     g.fillStyle = hg; g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2); g.fill(); g.restore();
-    g.save(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = 'rgba(241,193,75,0.28)'; g.lineWidth = 1;
+    g.save(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = 'rgba(75,175,241,0.28)'; g.lineWidth = 1;
     for (let k = 1; k <= 3; k += 1) { const yy = y - side * (6 + k * 6); g.beginPath();
       for (let dx = -r * 1.4; dx <= r * 1.4; dx += 3) { const yv = yy + Math.sin(dx / 5 + k * 1.7) * 1.6; if (dx === -r * 1.4) g.moveTo(x + dx, yv); else g.lineTo(x + dx, yv); }
       g.globalAlpha = 0.9 - k * 0.25; g.stroke(); }

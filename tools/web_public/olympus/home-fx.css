@@ -16,9 +16,9 @@ html.hfx .g-main, html.hfx .dr-main { position: relative; z-index: 1; }
 
 /* ---------------------------------------------------------------- title */
 html.hfx .g-title, html.hfx .dr-title { position: relative; }
-.hfx-l { display: inline-block; background: linear-gradient(180deg, var(--o-ink, #f1f2f4) 28%, color-mix(in srgb, var(--o-accent-ink, #dac08b) 78%, var(--o-ink, #f1f2f4)) 100%);
+.hfx-l { display: inline-block; background: linear-gradient(180deg, var(--o-ink, #f1f2f4) 28%, color-mix(in srgb, var(--o-accent-ink, #8bbada) 78%, var(--o-ink, #f1f2f4)) 100%);
   -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
-html[data-oly-scheme="light"] .hfx-l { background: linear-gradient(180deg, var(--o-ink, #1d1a15) 40%, color-mix(in srgb, var(--o-accent, #a8812f) 70%, var(--o-ink, #1d1a15)) 100%);
+html[data-oly-scheme="light"] .hfx-l { background: linear-gradient(180deg, var(--o-ink, #1d1a15) 40%, color-mix(in srgb, var(--o-accent, #2f78a8) 70%, var(--o-ink, #1d1a15)) 100%);
   -webkit-background-clip: text; background-clip: text; }
 html.hfx .g-main .g-title::after { transform-origin: 0 50%; }
 html.hfx .g-sub, html.hfx .dr-sub { text-shadow: 0 1px 12px var(--o-bg, #0e0f11); }
@@ -47,7 +47,7 @@ html.hfx .hfx-press { transform: scale(.962); transition-duration: 110ms; }
 html.hfx .hfx-press .hfx-lit { opacity: 1; transition-duration: 90ms; }
 html.hfx .hfx-glint::after { animation: hfx-glint 760ms cubic-bezier(.2, .7, .2, 1) both; }
 @keyframes hfx-glint { 0% { opacity: 0; transform: translate3d(-120%, 0, 0); } 18% { opacity: 1; } 100% { opacity: 0; transform: translate3d(260%, 0, 0); } }
-html[data-oly-scheme="light"].hfx :is(.g-dr, .dr-door) { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 12px 24px -16px rgba(60, 40, 10, .35);
+html[data-oly-scheme="light"].hfx :is(.g-dr, .dr-door) { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 12px 24px -16px rgba(10, 40, 60, .35);
   background: radial-gradient(130% 110% at 0% 0%, color-mix(in srgb, var(--dc, #d6dae0) 16%, transparent), transparent 58%), var(--o-surface, #fff); }
 html[data-oly-scheme="light"] .hfx-glyph { opacity: .16; }
 
@@ -70,7 +70,7 @@ html.hfx .g-now[data-state="on"]::before { content: ""; position: absolute; left
 .hfx-ring .hfx-rt { stroke: var(--o-line-2, #2a2d31); }
 .hfx-ring .hfx-rv { stroke: var(--o-accent, #d6dae0); stroke-linecap: round; }
 .hfx-ring[data-win="open"] .hfx-rv { stroke: var(--o-good, #b6c17d); }
-.hfx-ring .hfx-rd { fill: var(--o-accent-ink, #dac08b); stroke: none; }
+.hfx-ring .hfx-rd { fill: var(--o-accent-ink, #8bbada); stroke: none; }
 html.hfx a.g-fact[data-win]::after { display: none; }   /* the ring takes the chevron's corner */
 html.hfx a.g-fact[data-win] .g-fl { padding-right: 28px; }
 html.hfx .g-fv { font-variant-numeric: tabular-nums; }

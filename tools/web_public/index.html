@@ -30,7 +30,7 @@
   --page: var(--oly-th-n3, #101214); --surface: var(--oly-th-n4, #17191c); --surface-2: var(--oly-th-n5, #1f2124); --surface-3: var(--oly-th-n6, #232629);
   --ink: var(--oly-th-n37, #f3f3f5); --ink-2: var(--oly-th-n30, #c8ccd2); --muted: var(--oly-th-n22, #9398a0);
   --line: rgba(var(--oly-th-a11-rgb, 223, 226, 231),.16); --hover: rgba(var(--oly-th-n37-rgb, 243, 243, 245),.06);
-  --accent: var(--oly-th-a8, #d7dbe1); --accent-2: var(--oly-th-a5, #585b60); --good: var(--oly-th-g8, #77db89); --good-ink: var(--oly-th-g9, #84de94); --bad: var(--oly-th-r9, #e39a94); --warn: var(--oly-th-warn, #f1c14b); --gold: var(--oly-th-a8, #d7dbe1);
+  --accent: var(--oly-th-a8, #d7dbe1); --accent-2: var(--oly-th-a5, #585b60); --good: var(--oly-th-g8, #77db89); --good-ink: var(--oly-th-g9, #84de94); --bad: var(--oly-th-r9, #e39a94); --warn: var(--oly-th-warn, #f1984b); --gold: var(--oly-th-a8, #d7dbe1);
   --bsl: var(--oly-th-r8, #e39a94); --ssl: var(--oly-th-info, #4b7a99);
   --r: var(--oly-th-radius, 16px); --gutter: 16px; --side: 248px;
   --sans: var(--oly-th-body, -apple-system, "SF Pro Text", system-ui, "Helvetica Neue", Arial, sans-serif); --mono: var(--oly-th-num, "SF Pro Rounded", -apple-system, system-ui, sans-serif);
@@ -1116,7 +1116,7 @@ a.lnk { color: var(--accent-2); text-decoration: underline; text-decoration-colo
   --o-accent-ink: var(--oly-th-a11, #dfe2e7);
   --o-good: var(--oly-th-g9, #84de94);
   --o-bad: var(--oly-th-r9, #e39a94);
-  --o-warn: var(--oly-th-warn, #f1c14b);
+  --o-warn: var(--oly-th-warn, #f1984b);
   --o-font: -apple-system, "SF Pro Text", system-ui, "Helvetica Neue", Arial, sans-serif;
   --o-font-display: var(--oly-th-display, Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif);
   --o-font-num: "SF Pro Rounded", -apple-system, system-ui, sans-serif;
@@ -1169,7 +1169,7 @@ html[data-oly-scheme="light"] {
 <!-- deep space (2026-10-29): the static CSS sky paints at once; the WebGL scene (fx.js, space.js) fades in over it -->
 <div class="space-css" aria-hidden="true"><i class="sc-stars"></i><i class="sc-stars sc-b"></i><i class="sc-mw"></i><i class="sc-sun"></i><i class="sc-moon"></i><i class="sc-earth"></i></div>
 <!-- the intro (2026-10-30): first open of the day only, skippable (tap / any key / Skip), never with reduced motion -->
-<div id="splash" aria-hidden="true"><canvas id="spCv"></canvas><div class="sp-orbs"><i style="--c:#7a7d80;--a0:0deg;--dl:0s"></i><i style="--c:#3b3e41;--a0:120deg;--dl:.1s"></i><i style="--c:#f1c14b;--a0:240deg;--dl:.2s"></i></div>
+<div id="splash" aria-hidden="true"><canvas id="spCv"></canvas><div class="sp-orbs"><i style="--c:#7a7d80;--a0:0deg;--dl:0s"></i><i style="--c:#3b3e41;--a0:120deg;--dl:.1s"></i><i style="--c:#4baff1;--a0:240deg;--dl:.2s"></i></div>
   <div class="sp-in"><img src="zenith-icon.webp?v=1" alt="" width="132" height="132" decoding="async">
   <div class="sp-t">Zenith</div><div class="sp-s">Zlarior · ATLAS · NQ futures · read-only</div><div class="sp-line" id="spLine"></div><div class="sp-bar"><i></i></div></div>
   <button type="button" class="sp-skip" id="spSkip">Skip</button></div>
@@ -1192,7 +1192,7 @@ html[data-oly-scheme="light"] {
     <section class="phero" id="pillarsHero" data-auto="home" aria-label="The Pillars: LIT, ATLAS, POSEIDON (order flow)"><!-- day-pillars2 2026-11-24: the Four Pillars hero (pillars/hero.css + hero.js) -->
       <div class="ph-head"><b>The Pillars<small>LIT · ATLAS · POSEIDON</small></b><a class="ph-open" href="pillars/">Open</a></div>
       <div class="ph-stage" aria-hidden="true"></div>
-      <nav class="ph-chips" aria-label="The pillars"><a class="pc" data-p="lit" href="pillars/#lit" style="--c:#f1c14b"><b>LIT</b><span><i class="ok"></i>LIVE</span><small>Zlarior</small></a><a class="pc" data-p="atlas" href="pillars/#atlas" style="--c:#77db89"><b>ATLAS</b><span><i class="ok"></i>LIVE</span><small>EMA · MACD · S/R</small></a><a class="pc" data-p="of" href="pillars/#of" style="--c:#b4b7ba"><b>POSEIDON</b><span><i class="warn"></i>NOT READY</span><small>ticks</small></a></nav>
+      <nav class="ph-chips" aria-label="The pillars"><a class="pc" data-p="lit" href="pillars/#lit" style="--c:#f1984b"><b>LIT</b><span><i class="ok"></i>LIVE</span><small>Zlarior</small></a><a class="pc" data-p="atlas" href="pillars/#atlas" style="--c:#77db89"><b>ATLAS</b><span><i class="ok"></i>LIVE</span><small>EMA · MACD · S/R</small></a><a class="pc" data-p="of" href="pillars/#of" style="--c:#b4b7ba"><b>POSEIDON</b><span><i class="warn"></i>NOT READY</span><small>ticks</small></a></nav>
     </section>
     <section class="zn-nq" id="znNq" aria-label="NQ bots: reporting" data-level="ok"><div class="zn-nq-w"><b class="zn-nq-t">Zlarior and ATLAS on one page</b><span class="zn-nq-x">Status, drawdown left, today, the last trades.</span></div><a class="zn-nq-a" href="nq/" id="znNqLink" aria-label="Open the new NQ page">Open the new NQ page</a><script>/* day-arenas 2026-11-20 (DESIGN): the NQ strip is in the page from the first frame (the NQ note script fills it; it landed at 5.4 s above Home: a 0.06-0.08 layout shift) */if (/^#\/(?!today\b)[a-z]/.test(location.hash)) document.currentScript.parentNode.hidden = true;</script></section>
     <main class="page" id="page"><div class="skel"></div><div class="skel"></div><div class="skel"></div></main>

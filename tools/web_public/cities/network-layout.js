@@ -75,12 +75,12 @@ export function planCityNetwork(specs, groups, hqId = 'trades-city') {
         y: central ? 0 : capital ? 0.15 : ((hash32(`${spec.id}:y`) % 5) - 2) * 0.12,
         R, seed, hq: central, capital,
         top: spec.palette.ground,
-        rim: central ? '#ffd878' : spec.palette.accent,
+        rim: central ? '#78c9ff' : spec.palette.accent,
       };
       extent = Math.max(extent, Math.hypot(x - cx, z - cz) + R);
     });
 
-    const group = groups[key] || [key, '#c9a06a'];
+    const group = groups[key] || [key, '#6aa3c9'];
     outDistricts.push({
       key, name: group[0], color: group[1], x: cx, z: cz,
       r: Math.max(48, extent), count: ids.length,

@@ -35,7 +35,7 @@ ET = ZoneInfo("America/New_York")
 COLS = ["src", "day", "t", "xt", "side", "e", "sl", "tg", "x", "k", "usd", "r", "q", "acct", "tag", "why"]
 V = 1
 ROOMS = {
-    "lit": {"name": "Zlarior", "alias": "LIT", "paper": False, "color": "#f1c14b",
+    "lit": {"name": "Zlarior", "alias": "LIT", "paper": False, "color": "#4baff1",
             "what": "Sweep, inducement, CISD: a stop 1 tick beyond the sweep, one VIX-band target. Live on the Zlarior evals."},
     "atlas": {"name": "ATLAS", "alias": "ATLAS", "paper": False, "color": "#b48cf2",
               "what": "Three members (London EMA pullback, MACD divergence at a sweep, NY sweep-and-reclaim of S/R). Live on the ATLAS funded 25K."},

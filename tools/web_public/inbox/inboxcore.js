@@ -9,11 +9,11 @@ export const CACHE_KEY = 'inbox.cache.v1';    // { t, feeds: { name: json } }: t
 
 // the sources: id, name, glyph, colour (the app's own), where "Open" goes
 export const SOURCES = [
-  { id: 'bots', name: 'Bots', icon: '◎', color: '#c8a24a', href: '../' },
+  { id: 'bots', name: 'Bots', icon: '◎', color: '#4a96c8', href: '../' },
   { id: 'argus', name: 'Argus', icon: 'Α', color: '#4b7a99', href: '../argus/' },
   { id: 'kalshi', name: 'Kalshi', icon: 'K', color: '#c96a4a', href: '../kalshi/' },
   { id: 'bridge', name: 'Bridge', icon: 'Β', color: '#7f8a52', href: '../bridge/' },
-  { id: 'mind', name: 'Jarvis learned', icon: 'Ω', color: '#e0b060', href: '../jarvis/' },
+  { id: 'mind', name: 'Jarvis learned', icon: 'Ω', color: '#60ade0', href: '../jarvis/' },
   { id: 'arena', name: 'Arena', icon: 'Α', color: '#9c6b3c', href: '../arena/' },
   { id: 'system', name: 'System', icon: '⚙', color: '#9a8f7d', href: '../argus/' },
 ];

@@ -1,6 +1,6 @@
 /* CINEMA (owner 12-06 picked look A): the NQ home's first screen = one 3D film set. cinema.js draws it; markup #cine in nq/index.html.
-   NQ Summit (day-skin-trading 2026-12-15): near-black, greys, gold #f1c14b, mint #77db89. The 3D scene is behind; every number is real HTML on top. */
-.cine{--cv:#7a7d81;--cg:#f1c14b;--cm:#77db89;--cr:#ff5d6c;--ci:#eff2f6;--cmu:rgba(229, 232, 236, .6);--cl:rgba(255,255,255,.09);
+   NQ Summit (day-skin-trading 2026-12-15): near-black, greys, gold #4baff1, mint #77db89. The 3D scene is behind; every number is real HTML on top. */
+.cine{--cv:#7a7d81;--cg:#4baff1;--cm:#77db89;--cr:#ff5d6c;--ci:#eff2f6;--cmu:rgba(229, 232, 236, .6);--cl:rgba(255,255,255,.09);
   position:relative;display:block;box-sizing:border-box;height:min(780px,calc(100svh - 140px));min-height:560px;margin:0 -16px 18px;overflow:hidden;
   background:#030406;color:var(--ci);border-radius:0 0 28px 28px;isolation:isolate;touch-action:pan-y;
   font-family:"SF Pro Display",ui-rounded,system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
@@ -37,7 +37,7 @@
 .cine-tag{position:absolute;left:0;top:0;transform:translate(-9999px,0);white-space:nowrap;font-size:12px;font-weight:600;letter-spacing:.04em;line-height:1;
   padding:6px 9px;border-radius:8px;background:rgba(15, 16, 18, .66);border:1px solid var(--cl);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:opacity .5s}
 .cine-tag small{font-size:11px;opacity:.65;margin-right:6px;letter-spacing:.14em;font-weight:600}
-.cine-tag.t{color:var(--cg);border-color:rgba(241,193,75,.4)}
+.cine-tag.t{color:var(--cg);border-color:rgba(75,175,241,.4)}
 .cine-tag.s{color:var(--cr);border-color:rgba(255,93,108,.4)}
 .cine-tag.e{color:#cdd0d4;border-color:rgba(122, 125, 129, .45)}
 .cine-tag.n{color:#06150a;background:var(--cm);border-color:var(--cm);box-shadow:none}
@@ -60,7 +60,7 @@
 .cine-tn b{color:var(--ci)}.cine-tn .long{color:var(--cm)}.cine-tn .short{color:var(--cr)}
 .cine-tp{font-size:24px;font-weight:500;letter-spacing:-.02em;color:var(--cm)}.cine-tp.neg{color:var(--cr)}
 .cine-rail{position:relative;height:6px;margin:14px 0 9px;border-radius:6px;
-  background:linear-gradient(90deg,rgba(255,93,108,.6) 0,rgba(255,93,108,.15) var(--e,20%),rgba(122, 125, 129, .3) var(--e,20%),rgba(119,219,137,.3) 70%,rgba(241,193,75,.65) 100%)}
+  background:linear-gradient(90deg,rgba(255,93,108,.6) 0,rgba(255,93,108,.15) var(--e,20%),rgba(122, 125, 129, .3) var(--e,20%),rgba(119,219,137,.3) 70%,rgba(75,175,241,.65) 100%)}
 .cine-rail i{position:absolute;top:50%;width:14px;height:14px;border-radius:50%;transform:translate(-50%,-50%);left:var(--n,50%);
   background:var(--cm);box-shadow:0 0 0 4px rgba(119,219,137,.18);transition:left 1s cubic-bezier(.2,.8,.2,1)}
 .cine-rail i.neg{background:var(--cr);box-shadow:0 0 0 4px rgba(255,93,108,.18)}
@@ -72,7 +72,7 @@
 .cine-bot{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--cmu);min-width:0}
 .cine-bot b{flex:0 0 auto;font-size:11px;font-weight:700;letter-spacing:.12em;padding:5px 8px;border-radius:7px;background:rgba(255,255,255,.06);color:var(--ci)}
 .cine-bot b[data-tone=hot]{background:rgba(119,219,137,.16);color:var(--cm)}
-.cine-bot b[data-tone=warm]{background:rgba(241,193,75,.14);color:var(--cg)}
+.cine-bot b[data-tone=warm]{background:rgba(75,175,241,.14);color:var(--cg)}
 .cine-bot b[data-tone=up]{color:var(--cm)}.cine-bot b[data-tone=down]{color:var(--cr)}
 .cine-bot span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* the accounts rail */
@@ -118,7 +118,7 @@
 /* the zoom button (fly into the price) */
 .cine-fly{position:relative;display:inline-block;margin-top:14px;min-height:44px;padding:0 14px;border-radius:99px;font:inherit;font-size:12px;font-weight:700;letter-spacing:.1em;
   color:var(--ci);background:rgba(122, 125, 129, .18);border:1px solid rgba(122, 125, 129, .5);cursor:pointer;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-.cine-fly[aria-pressed=true]{background:rgba(241,193,75,.16);border-color:rgba(241,193,75,.55);color:var(--cg)}
+.cine-fly[aria-pressed=true]{background:rgba(75,175,241,.16);border-color:rgba(75,175,241,.55);color:var(--cg)}
 .cine.zoom .cine-fly{opacity:0;pointer-events:none}
 .cine-honest{position:absolute;left:18px;right:18px;bottom:270px;font-size:13px;color:var(--cmu);margin:0}
 @media (prefers-reduced-motion:reduce){.cine *{transition:none!important;animation:none!important}}

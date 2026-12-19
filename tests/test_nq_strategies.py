@@ -93,7 +93,7 @@ def static():
         check(f"a. {f}: no cyan / brown", not re.search(r"#0ff\b|#00ffff|cyan|#8b4513|olive|brown", src, re.I))
     css = open(os.path.join(NQ, "strategies.css"), encoding="utf-8").read()
     check("a. strategies.css: NQ Summit (#0f1012, gold, mint; no violet), reduced motion, 44 px room links",
-          all(c in css for c in ("#0f1012", "#f1c14b", "#77db89")) and not any(v in css.lower() for v in ("#9d59ee", "#3e255e", "#4d2e76", "#16131e")) and "prefers-reduced-motion" in css and "min-height:44px" in css)
+          all(c in css for c in ("#0f1012", "#4baff1", "#77db89")) and not any(v in css.lower() for v in ("#9d59ee", "#3e255e", "#4d2e76", "#16131e")) and "prefers-reduced-motion" in css and "min-height:44px" in css)
     h = open(os.path.join(NQ, "strategies.html"), encoding="utf-8").read()
     check("a. strategies.html: nqfeed right after pc_feed, core before page script, nqnav dock, SAMPLE banner, as-of, paper line",
           '<script src="../pc_feed.js"></script><script src="nqfeed.js?v=3"></script>' in h and h.index("strategies_core.js") < h.index("strategies.js?v=")

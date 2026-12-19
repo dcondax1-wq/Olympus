@@ -22,7 +22,7 @@
     atlas25: { name: 'ATLAS 25K', bot: 'ATLAS', botName: 'ATLAS', color: '#77db89', only: true },
     z25k2: { name: 'Zlarior 25K #2', bot: 'LIT', botName: 'Zlarior', color: '#c9a7f5' },
     rapid: { name: 'Rapid EOD 25K', bot: 'LIT', botName: 'Zlarior', color: '#dacbf0' },
-    rapid2: { name: 'Rapid EOD 25K #2', bot: 'LIT', botName: 'Zlarior', color: '#f1c14b' },
+    rapid2: { name: 'Rapid EOD 25K #2', bot: 'LIT', botName: 'Zlarior', color: '#4baff1' },
     rapid3: { name: 'Rapid EOD 25K #3', bot: 'LIT', botName: 'Zlarior', color: '#e8a0c8' }
   };
   var DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -647,7 +647,7 @@
       var svg = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, 'class': 'xp-poster', 'aria-hidden': 'true' });
       var defs = sv('defs', {});
       var g1 = sv('linearGradient', { id: 'xpRibF', x1: 0, y1: 0, x2: 0, y2: 1 });
-      g1.appendChild(sv('stop', { offset: '0', 'stop-color': '#f1c14b', 'stop-opacity': '.55' })); g1.appendChild(sv('stop', { offset: '1', 'stop-color': '#9d59ee', 'stop-opacity': '.05' }));
+      g1.appendChild(sv('stop', { offset: '0', 'stop-color': '#4baff1', 'stop-opacity': '.55' })); g1.appendChild(sv('stop', { offset: '1', 'stop-color': '#9d59ee', 'stop-opacity': '.05' }));
       var g2 = sv('linearGradient', { id: 'xpRibB', x1: 0, y1: 0, x2: 0, y2: 1 });
       g2.appendChild(sv('stop', { offset: '0', 'stop-color': '#9d59ee', 'stop-opacity': '.45' })); g2.appendChild(sv('stop', { offset: '1', 'stop-color': '#9d59ee', 'stop-opacity': '0' }));
       var fl = sv('filter', { id: 'xpGlow', x: '-20%', y: '-50%', width: '140%', height: '200%' }); fl.appendChild(sv('feGaussianBlur', { stdDeviation: '3' }));
@@ -688,7 +688,7 @@
         var W = 7.2, HH = 2.3, Z = 0.8;
         function X(i) { return -W / 2 + (n <= 1 ? W / 2 : i * W / (n - 1)); }
         function Y(x) { return (x - lo) / (hi - lo) * HH - HH / 2 - 0.1; }
-        var gold = new T.Color(C.gold || '#f1c14b'), red = new T.Color(C.red || '#ff5a6e'), vio = new T.Color(C.violet || '#9d59ee');
+        var gold = new T.Color(C.gold || '#4baff1'), red = new T.Color(C.red || '#ff5a6e'), vio = new T.Color(C.violet || '#9d59ee');
         var ddMin = Math.min.apply(null, [-1].concat(pts.map(function (p) { return p.dd; })));
         var pos = [], col = [], idx = [], floor = -HH / 2 - 0.35;
         pts.forEach(function (p, i) {

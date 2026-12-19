@@ -5,7 +5,7 @@
 <title>OLYMPUS Sound Lab</title>
 <link rel="stylesheet" href="agora.css?v=a13">
 <style>
-:root{--bg:#14110e;--panel:#1d1914;--raise:#26211b;--line:#3a3228;--text:#f3ece0;--soft:#cfc4b2;--muted:#9a8f7d;--gold:#c8a24a;--bronze:#9c6b3c;--olive:#7f8a52}
+:root{--bg:#14110e;--panel:#1d1914;--raise:#26211b;--line:#3a3228;--text:#e0ebf3;--soft:#b2c3cf;--muted:#9a8f7d;--gold:#4a96c8;--bronze:#9c6b3c;--olive:#7f8a52}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--text)}
 body{padding:16px 16px calc(28px + env(safe-area-inset-bottom));font:16px/1.4 -apple-system,'SF Pro Text',system-ui,sans-serif;max-width:720px;margin:0 auto}
@@ -19,7 +19,7 @@ h2{font:600 18px Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Ar
 button{-webkit-tap-highlight-color:transparent;min-height:48px;border:1px solid var(--line);background:var(--raise);color:var(--text);border-radius:12px;font:600 15px -apple-system,system-ui,sans-serif;padding:6px 10px;cursor:pointer;touch-action:manipulation;transition:background .25s ease-out,border-color .25s ease-out}
 button small{display:block;font-weight:400;font-size:11px;color:var(--muted)}
 button:active{background:#33291d}
-button[aria-pressed="true"]{border-color:var(--gold);color:var(--gold);background:#2a2217}
+button[aria-pressed="true"]{border-color:var(--gold);color:var(--gold);background:#17222a}
 button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .row{display:flex;gap:8px;flex-wrap:wrap}
 .row>button{flex:1 1 120px}
@@ -166,10 +166,10 @@ table.m td:first-child,table.m th:first-child{text-align:left}
   function draw() {
     var w = cv.width, c = w / 2; g.clearRect(0, 0, w, w);
     g.strokeStyle = '#3a3228'; g.lineWidth = 2; [0.33, 0.66, 0.98].forEach(function (k) { g.beginPath(); g.arc(c, c, c * k, 0, 7); g.stroke(); });
-    g.fillStyle = '#c8a24a'; g.beginPath(); g.arc(c, c, 14, 0, 7); g.fill();
+    g.fillStyle = '#4a96c8'; g.beginPath(); g.arc(c, c, 14, 0, 7); g.fill();
     g.beginPath(); g.moveTo(c, c - 34); g.lineTo(c - 10, c - 16); g.lineTo(c + 10, c - 16); g.fill();
     var now = Date.now(); marks = marks.filter(function (m) { return now - m.t < 900; });
-    marks.forEach(function (m) { g.globalAlpha = 1 - (now - m.t) / 900; g.fillStyle = '#cfc4b2'; g.beginPath(); g.arc(m.x, m.y, 10 + (now - m.t) / 30, 0, 7); g.fill(); });
+    marks.forEach(function (m) { g.globalAlpha = 1 - (now - m.t) / 900; g.fillStyle = '#b2c3cf'; g.beginPath(); g.arc(m.x, m.y, 10 + (now - m.t) / 30, 0, 7); g.fill(); });
     g.globalAlpha = 1; if (marks.length) requestAnimationFrame(draw);
   }
   function placeAt(px, py) {

@@ -30,9 +30,9 @@
   // the nine apps: name, glyph and colour exactly as Jarvis's switcher shows them (jarvis/apps.js BUILT_INS)
   var APPS = {
     datacity: ['Data City', 'Δ', '#4b7a99'], mind: ['Mind', 'Ω', '#7f8a52'], tree: ['Daphne', 'Ψ', '#7f8a52'],
-    oracle: ['Oracle', 'Θ', '#7fa6bd'], odeon: ['Odeon', 'Ξ', '#ff6b7f'], fates: ['Fates', 'Φ', '#ffcf5a'],
-    hermes: ['Hermes', 'Η', '#f7c948'], prometheus: ['Prometheus', 'Π', '#ff7a1a'], tyche: ['Tyche', 'Τ', '#c9a06a'],
-    pantheon: ['Pantheon', 'Σ', '#f2d68a'], arena: ['Arena', 'Α', '#ffb547'],
+    oracle: ['Oracle', 'Θ', '#7fa6bd'], odeon: ['Odeon', 'Ξ', '#ff6b7f'], fates: ['Fates', 'Φ', '#5abdff'],
+    hermes: ['Hermes', 'Η', '#48b1f7'], prometheus: ['Prometheus', 'Π', '#ff7a1a'], tyche: ['Tyche', 'Τ', '#6aa3c9'],
+    pantheon: ['Pantheon', 'Σ', '#8ac8f2'], arena: ['Arena', 'Α', '#47b5ff'],
   };
   // each app's own CSS tokens -> the theme token they take under any theme but the default (bg = the app's own page colour
   // blended toward the theme's by its 'mix', so every app keeps a trace of its own sky)

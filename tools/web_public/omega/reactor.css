@@ -9,14 +9,14 @@
 .rx-sub { margin: 4px 2px 12px; font-size: 13.5px; line-height: 1.45; }
 html[data-mode='terminal'] .rx-sub { margin-top: 0; }
 
-.rx-ring { fill: none; stroke: rgba(241,193,75,.42); stroke-width: 1.2; }
+.rx-ring { fill: none; stroke: rgba(75,175,241,.42); stroke-width: 1.2; }
 .rx-ring.in { stroke: rgba(171,174,177,.22); stroke-width: 1; stroke-dasharray: 2 4; }
-.rx-tick { stroke: rgba(241,193,75,.45); stroke-width: 1; }
-.rx-tick.big { stroke: rgba(255,227,154,.9); stroke-width: 1.6; }
-.rx-hl { font: 600 9.5px/1 var(--f-ui); letter-spacing: .12em; text-transform: uppercase; fill: rgba(255,227,154,.85); paint-order: stroke; stroke: rgba(4,7,10,.85); stroke-width: 3px; }
+.rx-tick { stroke: rgba(75,175,241,.45); stroke-width: 1; }
+.rx-tick.big { stroke: rgba(154,215,255,.9); stroke-width: 1.6; }
+.rx-hl { font: 600 9.5px/1 var(--f-ui); letter-spacing: .12em; text-transform: uppercase; fill: rgba(154,215,255,.85); paint-order: stroke; stroke: rgba(4,7,10,.85); stroke-width: 3px; }
 .rx-lab { font: 600 11px/1 var(--f-ui); fill: #eff2f5; paint-order: stroke; stroke: rgba(4,7,10,.9); stroke-width: 3.5px; }
-.rx-hand { stroke: var(--gold-hi); stroke-width: 1.6; stroke-linecap: round; filter: drop-shadow(0 0 3px rgba(241,193,75,.9)); }
-.rx-hand-d { fill: var(--gold-hi); filter: drop-shadow(0 0 4px rgba(241,193,75,1)); }
+.rx-hand { stroke: var(--gold-hi); stroke-width: 1.6; stroke-linecap: round; filter: drop-shadow(0 0 3px rgba(75,175,241,.9)); }
+.rx-hand-d { fill: var(--gold-hi); filter: drop-shadow(0 0 4px rgba(75,175,241,1)); }
 .rx-core { mix-blend-mode: screen; transform-box: fill-box; transform-origin: center; }
 html:not(.oly-off):not(.oly-lite) .rx-core { animation: rxPulse calc(5s - 2.2s * var(--k, 0)) ease-in-out infinite; }
 @keyframes rxPulse { 0%, 100% { opacity: .75; transform: scale(.97); } 50% { opacity: 1; transform: scale(1.03); } }
@@ -24,8 +24,8 @@ html:not(.oly-off):not(.oly-lite) .rx-core { animation: rxPulse calc(5s - 2.2s *
 .rx-n .hit { fill: transparent; }
 .rx-n .dot { fill: #686b6e; stroke: rgba(4,7,10,.8); stroke-width: 1; }
 .rx-n .halo { fill: none; stroke: rgba(255,255,255,.12); stroke-width: 1; }
-.rx-n.ok .dot { fill: var(--gold-hi); filter: drop-shadow(0 0 4px rgba(241,193,75,.95)); }
-.rx-n.ok .halo { stroke: rgba(241,193,75,.5); }
+.rx-n.ok .dot { fill: var(--gold-hi); filter: drop-shadow(0 0 4px rgba(75,175,241,.95)); }
+.rx-n.ok .halo { stroke: rgba(75,175,241,.5); }
 .rx-n.aging .dot { fill: var(--violet-hi); filter: drop-shadow(0 0 3px rgba(171,174,177,.8)); }
 .rx-n.stale .dot { fill: #3a2730; stroke: var(--red); stroke-width: 1.6; }
 .rx-n.stale .halo { stroke: rgba(242,106,121,.35); }
@@ -42,7 +42,7 @@ html:not(.oly-off):not(.oly-lite) .rx-n.next .halo { animation: rxNext 2.4s ease
 .rx-job { width: 100%; border: 0; text-align: left; color: inherit; font: inherit; cursor: pointer; }
 .rx-job .o-fresh, .o-rows .o-row > .o-fresh { flex: none; max-width: 46%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rx-dot { flex: none; width: 9px; height: 9px; border-radius: 50%; background: #686b6e; }
-.rx-dot.ok { background: var(--gold-hi); box-shadow: 0 0 8px rgba(241,193,75,.8); }
+.rx-dot.ok { background: var(--gold-hi); box-shadow: 0 0 8px rgba(75,175,241,.8); }
 .rx-dot.aging { background: var(--violet-hi); }
 .rx-dot.stale { background: var(--red); box-shadow: 0 0 8px rgba(242,106,121,.6); }
 .rx-dot.none, .rx-dot.wait, .rx-dot.nolog { background: transparent; box-shadow: inset 0 0 0 1.5px rgba(239,242,245,.5); }
@@ -84,7 +84,7 @@ html:not(.oly-off):not(.oly-lite) .rx-n.next .halo { animation: rxNext 2.4s ease
 .rx-step b { display: block; font-size: 22px; font-weight: 650; font-variant-numeric: tabular-nums; color: #fff; }
 .rx-step span { display: block; margin-top: 2px; font-size: 12px; font-weight: 600; color: var(--violet-hi); }
 .rx-step small { display: block; margin-top: 2px; font-size: 10.5px; color: var(--text3); }
-.rx-step.live { background: rgba(241,193,75,.10); box-shadow: inset 0 0 0 1px rgba(241,193,75,.35); }
+.rx-step.live { background: rgba(75,175,241,.10); box-shadow: inset 0 0 0 1px rgba(75,175,241,.35); }
 .rx-step.live span { color: var(--gold-hi); }
 .rx-arrow { flex: none; align-self: center; width: 10px; height: 10px; border-top: 1.6px solid var(--gold); border-right: 1.6px solid var(--gold); transform: rotate(45deg); margin: 0 2px 0 -2px; }
 .rx-flow-k { margin: 10px 0 0; font-size: 12.5px; color: var(--text2); line-height: 1.45; }

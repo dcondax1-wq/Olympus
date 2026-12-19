@@ -13,10 +13,10 @@ import { createRenderer } from '../olympus/render.js';
 import * as M from '../olympus/materials.js';
 import * as SC from '../olympus/scenery.js';
 import { dress } from './dress.js';
-const AG_THEME = { sky: '#3a2c1e', fog: '#2a2118', emissive: '#c8a24a', bloom: '#c8a24a', accent: '#c8a24a' };   // AGORA: warm dusk, no violet rims
+const AG_THEME = { sky: '#3a2c1e', fog: '#2a2118', emissive: '#4a96c8', bloom: '#4a96c8', accent: '#4a96c8' };   // AGORA: warm dusk, no violet rims
 
-const TONES = { plan: '#e0b060', soft: '#e0b060', break: '#e0b060' };
-const GOLD = '#e0b060';
+const TONES = { plan: '#60ade0', soft: '#60ade0', break: '#60ade0' };
+const GOLD = '#60ade0';
 const hdr = (c, k) => new THREE.Color(c).multiplyScalar(k);
 const MAXF = 64;
 
@@ -35,21 +35,21 @@ export function createUnderworld(canvas, { O = null } = {}) {
 
   // ---- light: a cold violet sky and warm embers from below
   scene.add(new THREE.HemisphereLight('#4b7a99', '#1b1713', 0.55));
-  const key = new THREE.DirectionalLight('#e0b060', 0.7); key.position.set(-6, 16, 8); scene.add(key);
+  const key = new THREE.DirectionalLight('#60ade0', 0.7); key.position.set(-6, 16, 8); scene.add(key);
   const e1 = new THREE.PointLight('#c96a4a', 55, 34, 1.5); e1.position.set(0, 1.6, 0); scene.add(e1);
-  const e2 = new THREE.PointLight('#e0b060', 30, 30, 1.6); e2.position.set(-8, 1.2, -6); scene.add(e2);
+  const e2 = new THREE.PointLight('#60ade0', 30, 30, 1.6); e2.position.set(-8, 1.2, -6); scene.add(e2);
   const e3 = new THREE.PointLight('#4b7a99', 26, 30, 1.6); e3.position.set(8, 1.2, 7); scene.add(e3);
   const selLight = new THREE.PointLight(GOLD, 0, 14, 1.8); selLight.position.set(0, 2, 0); scene.add(selLight);
 
   // ---- the sky of the underworld and the arena
   const stars = M.starfield({ count: 700, radius: 160, size: 1.8, color: '#c96a4a' }); scene.add(stars);
-  const neb = M.nebula({ colors: ['#c96a4a', '#e0b060', '#3d342b'], count: 6, radius: 90, size: 100, opacity: 0.16 }); neb.position.y = 12; scene.add(neb);
+  const neb = M.nebula({ colors: ['#c96a4a', '#60ade0', '#3d342b'], count: 6, radius: 90, size: 100, opacity: 0.16 }); neb.position.y = 12; scene.add(neb);
   const floor = new THREE.Mesh(new THREE.CircleGeometry(15, 64), M.metal({ kind: 'gunmetal', color: '#1d1915', roughness: 0.32, clearcoat: 1, envMapIntensity: 0.55 }));
   floor.rotation.x = -Math.PI / 2; scene.add(floor);
   try { floor.material = SC.basalt({ color: '#221d18', glow: '#c96a4a', repeat: [1.5, 1.5], intensity: 0.85, veins: 4 }); } catch (e) { /* the plain obsidian stays */ }
   const outer = new THREE.Mesh(new THREE.RingGeometry(15, 90, 64), new THREE.MeshStandardMaterial({ color: '#13100d', roughness: 0.9, metalness: 0.1 }));
   outer.rotation.x = -Math.PI / 2; outer.position.y = -0.02; scene.add(outer);
-  for (const [r, k, c] of [[4.5, 1.4, '#c96a4a'], [9, 1.6, '#e0b060'], [14.7, 2.4, '#4b7a99']]) {
+  for (const [r, k, c] of [[4.5, 1.4, '#c96a4a'], [9, 1.6, '#60ade0'], [14.7, 2.4, '#4b7a99']]) {
     const ring = new THREE.Mesh(new THREE.RingGeometry(r - 0.04, r + 0.04, 96), M.neon({ color: c, intensity: k, fog: true }));
     ring.rotation.x = -Math.PI / 2; ring.position.y = 0.012; scene.add(ring);
   }
@@ -84,20 +84,20 @@ export function createUnderworld(canvas, { O = null } = {}) {
 
   // ---- the fallen: four instanced parts + the ember pools
   const bodyMat = M.metal({ kind: 'gold', color: '#9c6b3c', roughness: 0.42, clearcoat: 0.4 });
-  const headMat = M.metal({ kind: 'gold', color: '#c8a24a', roughness: 0.3, clearcoat: 0.6 });
+  const headMat = M.metal({ kind: 'gold', color: '#4a96c8', roughness: 0.3, clearcoat: 0.6 });
   const shieldMat = M.metal({ kind: 'chrome', color: '#888178', roughness: 0.28 });
   const spearMat = new THREE.MeshStandardMaterial({ color: '#4e4236', roughness: 0.7, metalness: 0.2 });
   const body = new THREE.InstancedMesh(new THREE.CapsuleGeometry(0.3, 0.95, 4, 10), bodyMat, MAXF);
   const head = new THREE.InstancedMesh(new THREE.SphereGeometry(0.25, 14, 10), headMat, MAXF);
   const shield = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.52, 0.52, 0.07, 18), shieldMat, MAXF);
   const spear = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.035, 0.035, 1.9, 6), spearMat, MAXF);
-  const poolGeo = new THREE.CircleGeometry(1.35, 28), poolMat = new THREE.MeshBasicMaterial({ color: 0xf3ece0, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, map: (() => {
+  const poolGeo = new THREE.CircleGeometry(1.35, 28), poolMat = new THREE.MeshBasicMaterial({ color: 0xe0ebf3, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, map: (() => {
     const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
     r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.45, 'rgba(255,255,255,.4)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })() });
   const pool = new THREE.InstancedMesh(poolGeo, poolMat, MAXF);
   try {                                                  // real armour: aged bronze, a steel shield, an ember rim on the bronze (they glow where they lie)
-    body.material = SC.bronze({ color: '#9c6b3c', patina: 0.25, rough: 0.5 }); head.material = SC.bronze({ color: '#c8a24a', patina: 0.1, rough: 0.34 });
+    body.material = SC.bronze({ color: '#9c6b3c', patina: 0.25, rough: 0.5 }); head.material = SC.bronze({ color: '#4a96c8', patina: 0.1, rough: 0.34 });
     shield.material = SC.bronze({ color: '#9c9589', patina: 0, kind: 'steel', rough: 0.3 });
     M.fresnelRim(body.material, { color: '#c96a4a', power: 2.4, strength: 1.5 }); M.fresnelRim(shield.material, { color: '#c96a4a', power: 3, strength: 1 });
   } catch (e) { /* the plain metal stays */ }
@@ -132,7 +132,7 @@ export function createUnderworld(canvas, { O = null } = {}) {
       placePart(pool, i, 0, 0.03, 0, -Math.PI / 2, 0, 0, 1, 1, 1);
       const bright = f.week !== false;
       c.set(TONES[f.tone] || TONES.plan).multiplyScalar(bright ? 2.4 : 0.55); pool.setColorAt(i, c);
-      c.set('#f3ece0').multiplyScalar(bright ? 1 : 0.38); for (const m of [body, head, shield, spear]) m.setColorAt(i, c);
+      c.set('#e0ebf3').multiplyScalar(bright ? 1 : 0.38); for (const m of [body, head, shield, spear]) m.setColorAt(i, c);
     });
     for (const m of parts) {
       m.count = figs.length; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; m.boundingSphere = null; m.computeBoundingSphere();

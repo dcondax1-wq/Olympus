@@ -59,7 +59,7 @@ html.dr-reeling, html.dr-reeling body { touch-action: manipulation; }
 .dr-num.is-up b { color: #3dff8f; } .dr-num.is-down b { color: #ff5c5c; } .dr-num.is-acc b { color: var(--dr-acc); }
 .dr-asof { margin: 8px 0 0; font: 500 12px/16px var(--hud-mono); color: #a0a0a0; }
 .dr-scene.is-cyan { --dr-acc: #38e8ff; } .dr-scene.is-pink { --dr-acc: #ff4f9a; } .dr-scene.is-green { --dr-acc: #3dff8f; }
-.dr-scene.is-gold { --dr-acc: #ffc247; } .dr-scene.is-red { --dr-acc: #ff5c5c; } .dr-scene.is-white { --dr-acc: #f4f6f8; }
+.dr-scene.is-gold { --dr-acc: #47b5ff; } .dr-scene.is-red { --dr-acc: #ff5c5c; } .dr-scene.is-white { --dr-acc: #f4f6f8; }
 
 /* projected labels (scenes place them; core moves them every frame) */
 .dr-labels { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }

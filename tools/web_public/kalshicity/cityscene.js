@@ -34,7 +34,7 @@ const hdr = (c, k) => new THREE.Color(c).multiplyScalar(k);
 const lerpC = (a, b, t) => a.clone().lerp(b, t);
 const sstep = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const C = (hex) => new THREE.Color(hex);
-const SKY = { nTop: C('#2a2a56'), nMid: C('#5c5f62'), nHor: C('#e0906a'), dTop: C('#4f7fa3'), dMid: C('#9fc0cf'), dHor: C('#f3dcae'), tw: C('#e08a50'), grey: C('#566070') };
+const SKY = { nTop: C('#2a2a56'), nMid: C('#5c5f62'), nHor: C('#e0906a'), dTop: C('#4f7fa3'), dMid: C('#9fc0cf'), dHor: C('#aed7f3'), tw: C('#e08a50'), grey: C('#566070') };
 
 // ------------------------------------------------------------------ the building shader (a MeshStandardMaterial plus windows, roof glow, rise and crumble)
 const U = { uTime: { value: 0 }, uAnimT: { value: 0 }, uNight: { value: 1 }, uWinGain: { value: 1.7 }, uRoofGain: { value: 2.4 } };
@@ -88,7 +88,7 @@ function buildingMaterial() {
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         vec3 civic = mix(vec3(1.0, 0.56, 0.20), vec3(1.0, 0.72, 0.38), step(0.42, vArch.z));
         civic = mix(civic, vec3(0.78, 0.86, 0.48), step(0.78, vArch.z));
-        vec3 winc = mix(civic, mix(vec3(1.0, 0.78, 0.42), vec3(0.85, 0.32, 0.20), isLoss), real);
+        vec3 winc = mix(civic, mix(vec3(0.42, 0.77, 1.00), vec3(0.85, 0.32, 0.20), isLoss), real);
         totalEmissiveRadiance += winc * inWin * lit * uWinGain * mix(0.48, 0.92, hs) * mix(0.35, 1.0, uNight) * mix(0.42, 1.0, real);
         float roof = vTop * 0.45 + (1.0 - vTop) * smoothstep(0.94, 1.0, vRoof);
         totalEmissiveRadiance += vStat * (roof * uRoofGain + 0.1) * vInfo.x * real;
@@ -117,7 +117,7 @@ export function createCity(canvas, { O = null, model, layout, sound = () => fals
   const camera = new THREE.PerspectiveCamera(58, 1, 0.5, 2600);
   let lite = false, dirty = true, qcb = null, pickCb = null, drawn = 0, frames = 0, stopped = false, raf = 0, tier = TIERS.low, last = performance.now() / 1000, t0 = last;
   let hourOverride = null, hour = 21, hourAt = -9, selected = null, mode = 'orbit', flash = 0, nextFlash = 6, L = layout, M0 = model;
-  const rc = createRenderer({ canvas, scene, camera, env: 'night', tint: '#d8b25a', exposure: 1.15, maxDpr: 1.75, bloom: { strength: 0.28, radius: 0.25, threshold: 1.35 },
+  const rc = createRenderer({ canvas, scene, camera, env: 'night', tint: '#5aa6d8', exposure: 1.15, maxDpr: 1.75, bloom: { strength: 0.28, radius: 0.25, threshold: 1.35 },
     onQuality: (l) => { lite = l === 'low' || l === 'off'; applyTier(); dirty = true; if (qcb) qcb(l); } });
   lite = rc.quality() === 'low' || rc.quality() === 'off';
   // the look pass (olympus/look.js, 2026-11-18 cities pass): a night grade in the ONE finish pass (0 draw calls); no depth of field (signs stay sharp)
@@ -138,7 +138,7 @@ export function createCity(canvas, { O = null, model, layout, sound = () => fals
   const orb = new THREE.Mesh(new THREE.SphereGeometry(30, 12, 8), new THREE.MeshBasicMaterial({ color: hdr('#e0b487', 3), fog: false })); orb.frustumCulled = false; scene.add(orb);
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(4200, 4200), M.metal({ kind: 'gunmetal', color: '#14110e', roughness: 0.42, clearcoat: 0.6, envMapIntensity: 0.4 }));
   ground.rotation.x = -Math.PI / 2; ground.position.y = -0.05; scene.add(ground);
-  const grid = new THREE.GridHelper(2400, 400, 0x6b5a42, 0x6b5a42); grid.material.transparent = true; grid.material.opacity = 0.12; grid.position.y = 0.02; scene.add(grid);
+  const grid = new THREE.GridHelper(2400, 400, 0x425b6b, 0x425b6b); grid.material.transparent = true; grid.material.opacity = 0.12; grid.position.y = 0.02; scene.add(grid);
 
   // ---- the world (rebuilt when the layout changes)
   const world = new THREE.Group(); scene.add(world);
@@ -364,7 +364,7 @@ export function createCity(canvas, { O = null, model, layout, sound = () => fals
     pos.forEach((q, i) => {
       const d = L.districts.find((x) => x.key === q.market);
       m.makeTranslation(-15 + (i + 0.5) * (30 / Math.max(6, pos.length)), 0.5, 2.2 + (i % 2) * 2.6); ships.setMatrixAt(i, m);
-      ships.setColorAt(i, c.set(d ? d.color : '#c8a24a'));
+      ships.setColorAt(i, c.set(d ? d.color : '#4a96c8'));
     });
     ships.count = pos.length; if (ships.instanceColor) ships.instanceColor.needsUpdate = true; ships.instanceMatrix.needsUpdate = true;
     ships.frustumCulled = false; g.add(ships);
@@ -374,9 +374,9 @@ export function createCity(canvas, { O = null, model, layout, sound = () => fals
   function buildLandmarks() {
     const bk = M0.book, mint = '#9fae68';
     const g = new THREE.Group();
-    const steel = M.metal({ kind: 'chrome', color: '#cfc4b2', roughness: 0.18, envMapIntensity: 1.2 });
+    const steel = M.metal({ kind: 'chrome', color: '#b2c3cf', roughness: 0.18, envMapIntensity: 1.2 });
     const base = new THREE.Mesh(new THREE.CylinderGeometry(4.4, 5.2, 2.2, 20), steel); base.position.y = 1.1;
-    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 3.0, 30, 16), M.glass({ color: '#d9ccb4', rim: mint, rimStrength: 1.6, iridescence: 0.5, opacity: 0.38 })); shaft.position.y = 17;
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 3.0, 30, 16), M.glass({ color: '#b4cad9', rim: mint, rimStrength: 1.6, iridescence: 0.5, opacity: 0.38 })); shaft.position.y = 17;
     const spire = new THREE.Mesh(new THREE.ConeGeometry(0.9, 11, 12), steel); spire.position.y = 38.5;
     g.add(base, shaft, spire);
     ring1 = new THREE.Group();
@@ -401,11 +401,11 @@ export function createCity(canvas, { O = null, model, layout, sound = () => fals
 
     obs = new THREE.Group();
     const ob = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 2.1, 7, 18), steel); ob.position.y = 3.5;
-    const od = new THREE.Mesh(new THREE.SphereGeometry(2.0, 14, 6, 0, Math.PI * 2, 0, Math.PI / 2), M.glass({ color: '#d9ccb4', rim: '#b9a98c', opacity: 0.5 })); od.position.y = 7;
-    const tele = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, 3.4), M.neon({ color: '#b9a98c', intensity: 2.4 })); tele.position.set(0, 8.1, 0.8); tele.rotation.x = -0.6;
+    const od = new THREE.Mesh(new THREE.SphereGeometry(2.0, 14, 6, 0, Math.PI * 2, 0, Math.PI / 2), M.glass({ color: '#b4cad9', rim: '#8ca7b9', opacity: 0.5 })); od.position.y = 7;
+    const tele = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, 3.4), M.neon({ color: '#8ca7b9', intensity: 2.4 })); tele.position.set(0, 8.1, 0.8); tele.rotation.x = -0.6;
     obs.add(ob, od); obs.userData.tele = tele; obs.add(tele);
     const today = M0.log.some((x) => x.d === M0.day && (x.kind === 'learned' || x.kind === 'changed'));
-    if (today) { const b2 = M.energyBeam({ length: 50, radius: 0.2, color: '#b9a98c', intensity: 1.2 }); b2.position.y = 8; obs.add(b2); obs.userData.beam = b2; }
+    if (today) { const b2 = M.energyBeam({ length: 50, radius: 0.2, color: '#8ca7b9', intensity: 1.2 }); b2.position.y = 8; obs.add(b2); obs.userData.beam = b2; }
     obs.position.set(-11, 0.3, -9); world.add(obs);
 
     lighthouse = new THREE.Group();
@@ -446,7 +446,7 @@ export function createCity(canvas, { O = null, model, layout, sound = () => fals
     });
     if (!pts.length) return;
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
-    scaffold = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: hdr('#b9a98c', 2.2), fog: true })); scaffold.frustumCulled = false; world.add(scaffold);
+    scaffold = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: hdr('#8ca7b9', 2.2), fog: true })); scaffold.frustumCulled = false; world.add(scaffold);
   }
 
   // ---- the equity skyway: a glowing ribbon winding up round Downtown, green where the bankroll rose, red where it fell
@@ -478,7 +478,7 @@ export function createCity(canvas, { O = null, model, layout, sound = () => fals
       vertexShader: `uniform float uTime; uniform float uI; uniform vec3 uO; attribute float aSeed; attribute float aEnd; varying float vA;
         void main() { vec3 p = position; p.y = mod(p.y - uTime * (52.0 + aSeed * 26.0), 80.0); p.xz = mod(p.xz - uO.xz + 70.0, 140.0) - 70.0 + uO.xz; p.y -= aEnd * 1.7; p.x += aEnd * 0.3;
           vA = step(aSeed, uI) * (0.18 + 0.5 * aSeed) * (1.0 - aEnd * 0.8); gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0); }`,
-      fragmentShader: 'varying float vA; void main() { gl_FragColor = vec4(vec3(0.85, 0.78, 0.65) * vA * 1.4, 1.0); }' }));
+      fragmentShader: 'varying float vA; void main() { gl_FragColor = vec4(vec3(0.65, 0.77, 0.85) * vA * 1.4, 1.0); }' }));
     rain.frustumCulled = false; world.add(rain);
     const dying = L.buildings.filter((b) => b.mode === 2).slice(0, 12);
     if (dying.length) {
@@ -526,14 +526,14 @@ export function createCity(canvas, { O = null, model, layout, sound = () => fals
     scene.fog.color.copy(u.uHor.value).multiplyScalar(0.75);
     const paused = M0.regime.paused ? 1.4 : 1, ext = L.extent;
     scene.fog.density = (0.0016 * 240 / Math.max(240, ext * 1.2)) * W.fog * paused * (1 + 0.4 * day) * (rig.mode === 'map' ? 0.3 : 1);
-    hemi.color.copy(lerpC(C('#cbb89a'), C('#e8dcc0'), day)); hemi.intensity = 0.55 + 0.7 * day;
+    hemi.color.copy(lerpC(C('#9ab7cb'), C('#c0d8e8'), day)); hemi.intensity = 0.55 + 0.7 * day;
     // the sun by day, the moon by night, on a fixed arc over the city
     const ph = ((h >= 6 && h <= 18) ? (h - 6) / 12 : (((h + 6) % 24) / 12)) * Math.PI, el = Math.sin(ph);
     const dir = new THREE.Vector3(Math.cos(ph) * 0.9, el * 0.8 + 0.1, -0.45).normalize();
     skySt = { tw, day, sun: [dir.x * 300, dir.y * 300, dir.z * 300], hour: h };
     ground.material.roughness = 0.42 - 0.32 * Math.min(1, W.rain); ground.material.clearcoat = 0.6 + 0.4 * Math.min(1, W.rain);   // wet streets shine
-    sun.position.copy(dir).multiplyScalar(300); sun.color.copy(day > 0.3 ? C('#e2b88d') : C('#c9b58f')); sun.intensity = (day > 0.2 ? 0.7 + 1.3 * day : 0.45) * (1 - grey * 0.5) * (0.4 + 0.6 * el);
-    orb.position.copy(dir).multiplyScalar(1250); orb.material.color.copy(day > 0.3 ? hdr('#e0b487', 3) : hdr('#e8dcc0', 1.7)); orb.scale.setScalar(day > 0.3 ? 1.0 : 0.7); orb.visible = grey < 0.7;
+    sun.position.copy(dir).multiplyScalar(300); sun.color.copy(day > 0.3 ? C('#e2b88d') : C('#8fb2c9')); sun.intensity = (day > 0.2 ? 0.7 + 1.3 * day : 0.45) * (1 - grey * 0.5) * (0.4 + 0.6 * el);
+    orb.position.copy(dir).multiplyScalar(1250); orb.material.color.copy(day > 0.3 ? hdr('#e0b487', 3) : hdr('#c0d8e8', 1.7)); orb.scale.setScalar(day > 0.3 ? 1.0 : 0.7); orb.visible = grey < 0.7;
     stars.material.uniforms.uColor.value.setScalar(Math.max(0, 1 - day * 1.6) * (1 - grey * 0.7) * 0.9);
     stars.visible = rc.quality() !== 'off' && day < 0.6;
     U.uNight.value = 1 - 0.85 * day;

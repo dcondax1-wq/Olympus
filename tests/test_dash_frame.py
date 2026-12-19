@@ -72,7 +72,7 @@ def static() -> None:
     check("a. text only through textContent, same-origin reads only, sessionStorage only (no localStorage)",
           "innerHTML" not in js and "insertAdjacentHTML" not in js and "localStorage" not in js and "w.location.origin" in js)
     check("a. OLYMPUS NIGHT colours, no cyan/brown/olive; motion only under no-preference; sticky without a scrolling parent (clip)",
-          all(c in css for c in ("#000", "#16131e", "#3e255e", "#4d2e76", "#9d59ee", "#f1c14b", "#77db89"))
+          all(c in css for c in ("#000", "#16131e", "#3e255e", "#4d2e76", "#9d59ee", "#4baff1", "#77db89"))
           and not re.search(r"#0ff\b|#00ffff|cyan|olive|brown", css, re.I)
           and "prefers-reduced-motion: no-preference" in css and "overflow-x: clip" in css)
     check("a. v6: ONE WebGL context (x-gl's): no old 3D loaders (lazy3d land / bots) on the deck; no Pillars 3D strip; x-gl.css in the head (its layers out of the flow); no sound engine on load",

@@ -153,7 +153,7 @@ const CSS = `.fxw-c{position:absolute;left:0;top:0;text-align:center;white-space
 .fxw-meter i{display:block;width:13px;height:5px;border-radius:3px;background:rgba(150,140,220,.16);border:1px solid transparent;box-sizing:border-box}
 .fxw-meter i.tgt{border-color:rgba(167,139,250,.5)}
 .fxw-meter i.on{background:#2ee5c8;box-shadow:0 0 8px #2ee5c8}
-.fxw-meter i.on.over{background:#ffb347;box-shadow:0 0 8px #ffb347}
+.fxw-meter i.on.over{background:#47b5ff;box-shadow:0 0 8px #47b5ff}
 .fxw-sub{font-size:11px;font-weight:700;color:rgba(214,218,250,.8);text-shadow:0 0 8px rgba(5,3,14,.95),0 0 3px rgba(5,3,14,.95)}
 .fxw-sub b{color:#eef0fb}
 .fxw-left{margin-top:4px;font-size:10px;font-weight:600;letter-spacing:.02em;color:rgba(188,192,236,.66);text-shadow:0 0 6px #07080c}
@@ -404,7 +404,7 @@ export class WeekRing extends Hud {
     if (!I || !I.has) { this.meterEl.innerHTML = ''; this.subEl.innerHTML = ''; this.leftEl.textContent = ''; this.hint.textContent = ''; return; }
     const { n, lo, hi } = I, pills = Math.min(8, Math.max(hi, n, 1));
     this.meterEl.innerHTML = Array.from({ length: pills }, (_, k) => `<i class="${k < n ? 'on' : ''}${k + 1 >= lo && k + 1 <= hi ? ' tgt' : ''}${k + 1 > hi ? ' over' : ''}"></i>`).join('');
-    const st = n < lo ? ['rgba(214,218,250,.7)', `${lo - n} to go`] : n <= hi ? [CSS_GOOD, 'on target'] : ['#ffb347', 'over target'];
+    const st = n < lo ? ['rgba(214,218,250,.7)', `${lo - n} to go`] : n <= hi ? [CSS_GOOD, 'on target'] : ['#47b5ff', 'over target'];
     this.subEl.innerHTML = `<b>${n}</b> of ${lo}-${hi} trades · <span style="color:${st[0]}">${st[1]}</span>`;
     this.leftEl.textContent = (I.today >= 0 ? DOW[I.today] + ' · ' : '') + I.left;
     this.hint.textContent = n ? `${n} trade${n === 1 ? '' : 's'} this week · tap a pearl` : 'no trades yet this week';

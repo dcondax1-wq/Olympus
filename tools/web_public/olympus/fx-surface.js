@@ -148,7 +148,7 @@ void main() {
 def('lavaCracks', 'a dark crust with glowing lava cracks that flow and pulse (HDR, so the cracks bloom)', (t, o, ctx) => {
   const p = parts(t, o), size = o.size || 30;
   const mat = new THREE.ShaderMaterial({ fog: false, defines: noiseDefs(ctx),
-    uniforms: { uTime: { value: 0 }, uPower: { value: o.intensity || 0.7 }, uHot: { value: new THREE.Color(o.hot || '#ffd27a') }, uMid: { value: new THREE.Color(o.color || '#ff3d0a') } },
+    uniforms: { uTime: { value: 0 }, uPower: { value: o.intensity || 0.7 }, uHot: { value: new THREE.Color(o.hot || '#7acaff') }, uMid: { value: new THREE.Color(o.color || '#ff3d0a') } },
     vertexShader: PLAIN_VS, fragmentShader: LFS });
   const m = new THREE.Mesh(floorGeo(size), mat); m.position.copy(vec(o.position, [0, 0.01, 0]));
   ctx.scene(p.scene, m);
@@ -293,7 +293,7 @@ def('lightTrails', 'streaks of light sliding past like traffic or data (GPU quad
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('aSeed', new THREE.BufferAttribute(aSeed, 4)); geo.setAttribute('aQ', new THREE.BufferAttribute(aQ, 3)); geo.setIndex(idx);
   const mat = new THREE.ShaderMaterial(Object.assign({ side: THREE.DoubleSide, fog: false,
-    uniforms: { uTime: { value: 0 }, uArea: { value: vec(o.area, [44, 7, 14]) }, uC1: { value: new THREE.Color(o.color || '#' + pl.bloom.getHexString()) }, uC2: { value: new THREE.Color(o.color2 || '#ffcf8a') } },
+    uniforms: { uTime: { value: 0 }, uArea: { value: vec(o.area, [44, 7, 14]) }, uC1: { value: new THREE.Color(o.color || '#' + pl.bloom.getHexString()) }, uC2: { value: new THREE.Color(o.color2 || '#8ad0ff') } },
     vertexShader: TVS, fragmentShader: TFS }, ADD));
   const m = new THREE.Mesh(geo, mat); m.frustumCulled = false; m.position.copy(vec(o.position, [0, 3.5, -3]));
   ctx.scene(p.scene, m);

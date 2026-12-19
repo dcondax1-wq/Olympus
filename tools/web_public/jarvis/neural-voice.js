@@ -169,7 +169,7 @@ export function createStatusLine(doc) {
     el = d.createElement('div');
     el.id = 'nvStatus'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite'); el.hidden = true;
     el.style.cssText = 'position:fixed;left:50%;top:calc(env(safe-area-inset-top, 0px) + 8px);transform:translateX(-50%);z-index:2147483000;max-width:calc(100vw - 32px);'
-      + 'box-sizing:border-box;padding:7px 14px;border-radius:999px;background:rgba(12,11,16,.88);color:#f3ead4;border:1px solid rgba(200,162,74,.55);'
+      + 'box-sizing:border-box;padding:7px 14px;border-radius:999px;background:rgba(12,11,16,.88);color:#d4e7f3;border:1px solid rgba(74,150,200,.55);'
       + 'font:600 12px/1.35 -apple-system,system-ui,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.35);pointer-events:none;text-align:center;opacity:0;transition:opacity .25s';
     d.body.appendChild(el);
     return el;

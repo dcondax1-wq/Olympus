@@ -13,7 +13,7 @@ const W = 5.2, H = 2.6, R = 0.3, DAYS = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT
 const st = { H: null, paper: null, ribbon: null, rollL: null, rollR: null, knots: [], k: 0, t0: 0, still: false, dead: false, ready: false, days: 0 };
 
 function paintPaper(g, w, h) {
-  const pg = g.createLinearGradient(0, 0, 0, h); pg.addColorStop(0, '#efe2c2'); pg.addColorStop(0.5, '#f5ead0'); pg.addColorStop(1, '#e6d4ac'); g.fillStyle = pg; g.fillRect(0, 0, w, h);
+  const pg = g.createLinearGradient(0, 0, 0, h); pg.addColorStop(0, '#c2ddef'); pg.addColorStop(0.5, '#d0e6f5'); pg.addColorStop(1, '#accfe6'); g.fillStyle = pg; g.fillRect(0, 0, w, h);
   g.fillStyle = 'rgba(140,100,50,0.07)'; for (let i = 0; i < 1600; i++) g.fillRect((i * 97) % w, (i * 61) % h, 8, 1);
   g.strokeStyle = 'rgba(120,80,30,0.45)'; g.lineWidth = 3; g.strokeRect(20, 18, w - 40, h - 36);
   g.fillStyle = '#4a3218'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '600 ' + Math.round(h * 0.085) + 'Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif';
@@ -28,17 +28,17 @@ function build() {
     sway: 0.06, swayPeriod: 40, sunDir: [-0.45, 0.6, 0.7], key: 2.3, shadowExt: 5, sky: { sunX: 0.5, sunY: 0.5, temple: false, cypress: false, disc: false } });
   if (!Hs) throw new Error('no WebGL');
   const { kit, B } = Hs, scene = Hs.scene;
-  Hs.key.color.setHex(0xffd7a0);                                    // the warm (about 3000 K) key light
+  Hs.key.color.setHex(0xa0d9ff);                                    // the warm (about 3000 K) key light
   scene.fog = new THREE.Fog(scene.fog.color.getHex(), 9, 20);
   // the desk: a marble top on the ground plane behind the scroll, a bronze lamp, an inkwell and a reed pen
   const y0 = -H / 2 - 0.36;
-  B.box('marble:uv', 0, y0 - 0.1, -0.3, W + 2.6, 0.2, 2.2, 0, '#e2d8c6');
+  B.box('marble:uv', 0, y0 - 0.1, -0.3, W + 2.6, 0.2, 2.2, 0, '#c6d7e2');
   B.box('wood:uv', 0, y0 - 0.65, -0.3, W + 2.3, 0.9, 1.9, 0, '#5e3f26');
   B.lathe('bronze', [[0.0001, 0], [0.16, 0], [0.12, 0.05], [0.06, 0.1], [0.24, 0.16], [0.3, 0.2], [0.26, 0.24], [0.0001, 0.22]], W / 2 + 0.75, y0, -0.6, 1, 20);
   B.lathe('ink', [[0.0001, 0], [0.13, 0], [0.15, 0.1], [0.12, 0.2], [0.06, 0.22], [0.06, 0.26], [0.0001, 0.26]], -W / 2 - 0.75, y0, -0.5, 1, 18, '#2a1e18');
-  B.add('wood', new THREE.CylinderGeometry(0.012, 0.012, 0.8, 6), mat4(-W / 2 - 0.68, y0 + 0.5, -0.5, 0, 1, 0.5, -0.35), '#c8b088');
+  B.add('wood', new THREE.CylinderGeometry(0.012, 0.012, 0.8, 6), mat4(-W / 2 - 0.68, y0 + 0.5, -0.5, 0, 1, 0.5, -0.35), '#88aec8');
   Hs.build(Hs.root);
-  const marble = kit.mat('marble', { color: '#efe8da' }), gold = new THREE.MeshStandardMaterial({ color: 0xc8a24a, roughness: 0.3, metalness: 0.9, envMapIntensity: 1.7 });
+  const marble = kit.mat('marble', { color: '#dae7ef' }), gold = new THREE.MeshStandardMaterial({ color: 0x4a96c8, roughness: 0.3, metalness: 0.9, envMapIntensity: 1.7 });
   const bronze = kit.mat('bronze');
   const sheet = kit.painted('paint:week', 1024, 512, paintPaper, { rough: 0.8, side: THREE.DoubleSide });
   // the paper: a plane that grows from the left roll to the right (its texture is cropped, never squashed)

@@ -17,7 +17,7 @@ import { UnrealBloomPass } from '../olympus/three-addons/UnrealBloomPass.js';
 
 THREE.ColorManagement.enabled = false;            // the palette's hex values are used as written (this page has no other three.js user)
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const PAL = { violet: 0x9d59ee, vhi: 0xc29bff, gold: 0xf1c14b, ghi: 0xffe39a, red: 0xf26a79, grey: 0x6f6779, white: 0xf4f1f8, deep: 0x2a1450 };
+const PAL = { violet: 0x9d59ee, vhi: 0xc29bff, gold: 0x4baff1, ghi: 0x9ad7ff, red: 0xf26a79, grey: 0x6f6779, white: 0xf4f1f8, deep: 0x2a1450 };
 const ST = {   // node colour / halo / scale / pulse by data state
   live: { c: PAL.ghi, h: PAL.violet, o: 1, ho: 0.85, s: 1, p: 1 },
   alert: { c: PAL.red, h: PAL.red, o: 1, ho: 0.9, s: 1.1, p: 1.8 },
@@ -80,7 +80,7 @@ function crystal(mode, fold) {
           vein = 0.8 * pow(abs(sin(vO.y * 52.0 + snoise(vO * 2.0) * 1.2)), 18.0);
         #endif
         float sh = 0.62 + 0.38 * sin(uT * 0.7 + vO.x * 2.6 + vO.y * 1.7);
-        vec3 col = uD * 0.2 + uV * (0.07 + 0.95 * fr) + uG * vec3(1.0, 0.82, 0.42) * vein * (1.35 * sh) * uLit + vec3(0.9, 0.85, 1.0) * pow(fr, 6.0) * 0.3;
+        vec3 col = uD * 0.2 + uV * (0.07 + 0.95 * fr) + uG * vec3(0.42, 0.77, 1.00) * vein * (1.35 * sh) * uLit + vec3(0.9, 0.85, 1.0) * pow(fr, 6.0) * 0.3;
         gl_FragColor = vec4(col * face, 1.0);
       }`,
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,

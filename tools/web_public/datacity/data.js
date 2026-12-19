@@ -54,7 +54,7 @@ function fromRow(row, ix, D) {
            fdr: !!(fl & F.fdr), tr: trendOf(fl, F), td: fl & F.fired ? 2 : fl & F.armed ? 1 : 0, compact: true };
 }
 
-const DEFAULT_SECTIONS = { times: ['TIMES', (NEON ? '#7fe9ff' : '#c8a24a')], confluences: ['CONFLUENCES', (NEON ? '#ffd36b' : '#b07a45')], while: ['WHILE-STATES', (NEON ? '#e9ecf6' : '#cfc4b2')] };
+const DEFAULT_SECTIONS = { times: ['TIMES', (NEON ? '#7fe9ff' : '#4a96c8')], confluences: ['CONFLUENCES', (NEON ? '#6bc4ff' : '#b07a45')], while: ['WHILE-STATES', (NEON ? '#e9ecf6' : '#b2c3cf')] };
 
 /** Normalise one plug-in district (see the contract above); null when it is not usable. */
 export function pluginSection(p, i = 0) {

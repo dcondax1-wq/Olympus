@@ -586,7 +586,7 @@ SMALL = """async (o) => {
   const cv = document.createElement('canvas'); cv.id = 'small'; cv.style.cssText = 'position:absolute;left:0;top:0;width:160px;height:90px;inset:auto';
   document.body.appendChild(cv);
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(50, 16 / 9, 0.1, 10); cam.position.z = 3;
-  scene.add(new T.Mesh(new T.BoxGeometry(1, 1, 1), new T.MeshStandardMaterial({ color: '#c8a24a', roughness: 0.4 })));
+  scene.add(new T.Mesh(new T.BoxGeometry(1, 1, 1), new T.MeshStandardMaterial({ color: '#4a96c8', roughness: 0.4 })));
   scene.add(new T.HemisphereLight('#fff', '#333', 2));
   const rc = createRenderer({ canvas: cv, scene, camera: cam, maxDpr: 2, env: 'none' });
   let frames = 0; const tick = () => { frames++; }; rc.start(tick);

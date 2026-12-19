@@ -29,7 +29,7 @@ export function passClock(w) {
       <div class="split" data-z="2">${cell('Needed a session', need != null ? d0(need) : '—')}${cell('Your pace', pace != null ? usd(pace, { cents: false }) : '—', pace != null ? tone(pace) : '')}${cell(finish ? 'At this pace' : 'Session', finish ? `${finish} more` : S != null && s != null ? `${s} of ${S}` : '—')}</div>
       <p class="fact">${esc(verdict)}</p>
       ${odds ? `<p class="note">Backtest at the live sizing: the median pass takes ${esc(odds.pass_med)} sessions; ${esc(odds.p10)}% pass within 2 weeks, ${esc(odds.f10)}% fail.</p>` : '<p class="note">A pace, not a promise: eval days are few.</p>'}`,
-    enter(el, fx) { if (done) fx.burst('confetti', 70, { colors: ['#6f9bb8', '#c8a24a', '#f3ece0'] }); },
+    enter(el, fx) { if (done) fx.burst('confetti', 70, { colors: ['#6f9bb8', '#4a96c8', '#e0ebf3'] }); },
     share: () => ({ kicker: 'Evals · pass clock', title: done ? 'Target reached' : 'Still to bank', big: usd(Math.max(0, e.to_target), { cents: false }), tone: ahead === false ? 'down' : 'up', lines: [verdict] }),
   };
 }
@@ -72,7 +72,7 @@ export function weekdays(w) {
   const mx = Math.max(1, ...rows.map((r) => Math.abs(r.net)));
   const bars = rows.map((r, i) => `<div class="dbar ${tone(r.net)}" style="--h:${Math.max(4, Math.abs(r.net) / mx * 100).toFixed(1)}%;--i:${i}"><i></i><b>${esc(r.n)}</b></div>`).join('');
   return {
-    id: 'weekdays', name: 'Weekdays', colors: ['#080705', '#412d19', '#c8a24a'], mode: 4, ms: 7500,
+    id: 'weekdays', name: 'Weekdays', colors: ['#080705', '#412d19', '#4a96c8'], mode: 4, ms: 7500,
     html: `${kick('All time · by weekday')}${kt(best && best.net > 0 ? `${best.long} pays` : 'Which weekday pays')}
       <div class="hero" data-z="3">${best ? `<span class="count xl ${tone(best.net)}" data-fmt="usd0" data-to="${esc(best.net)}">${esc(usd(0))}</span><p class="sub">${esc(best.long)}, the best weekday (${esc(plural(best.days, 'day'))})</p>` : ''}</div>
       <div class="bars" aria-label="P&amp;L by weekday">${bars}</div>
@@ -120,7 +120,7 @@ export function weekRank(w, p) {
   const weeks = [...m.entries()], mine = m.get(cur), better = weeks.filter(([k, v]) => k !== cur && mine > v).length, others = weeks.length - 1;
   const avg = weeks.filter(([k]) => k !== cur).reduce((a, [, v]) => a + v, 0) / others, rank = weeks.filter(([, v]) => v > mine).length + 1;
   return {
-    id: 'weekrank', name: 'This week vs the rest', colors: ['#100d09', '#41472a', '#c8a24a'], mode: 2, ms: 7500,
+    id: 'weekrank', name: 'This week vs the rest', colors: ['#100d09', '#41472a', '#4a96c8'], mode: 2, ms: 7500,
     html: `${kick('This week · against every week so far')}${kt(rank === 1 ? 'Your best week yet' : `Week ${rank} of ${weeks.length}`)}
       <div class="hero" data-z="3"><span class="count xl ${tone(mine)}" data-fmt="usd0" data-to="${esc(mine)}">${esc(usd(0, { cents: false }))}</span><p class="sub">${esc(`better than ${better} of ${plural(others, 'other week')}`)}</p></div>
       <div class="split" data-z="2"><div><small>Average week</small><b class="${tone(avg)}">${esc(usd(avg, { cents: false }))}</b></div><div><small>This week</small><b class="${tone(mine)}">${esc(usd(mine, { cents: false }))}</b></div><div><small>Difference</small><b class="${tone(mine - avg)}">${esc(usd(mine - avg, { cents: false }))}</b></div></div>

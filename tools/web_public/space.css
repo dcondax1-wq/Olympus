@@ -21,9 +21,9 @@
 .space-css .sc-mw { left: -40vmax; top: -10vmax; width: 180vmax; height: 34vmax; transform: rotate(-24deg); filter: blur(18px); opacity: .55;
   background: radial-gradient(50% 50% at 50% 50%, rgba(214,196,255,.20), rgba(120,140,230,.08) 45%, transparent 70%); }
 .space-css .sc-sun { right: 14vw; top: 13vh; width: 2px; height: 2px; border-radius: 50%; background: #fff;
-  box-shadow: 0 0 2vmin 1.2vmin #fff, 0 0 7vmin 3vmin rgba(255,226,186,.5), 0 0 26vmin 10vmin rgba(255,190,140,.14); }
+  box-shadow: 0 0 2vmin 1.2vmin #fff, 0 0 7vmin 3vmin rgba(186,227,255,.5), 0 0 26vmin 10vmin rgba(255,190,140,.14); }
 .space-css .sc-moon { right: calc(14vw - 1.6vmin); top: calc(13vh - 1.4vmin); width: 3.6vmin; height: 3.6vmin; border-radius: 50%;
-  background: radial-gradient(circle at 40% 40%, #0b0d14, #020306 70%); box-shadow: 0 0 .5vmin .1vmin rgba(255,240,220,.65), 0 0 3vmin rgba(200,220,255,.25); }
+  background: radial-gradient(circle at 40% 40%, #0b0d14, #020306 70%); box-shadow: 0 0 .5vmin .1vmin rgba(220,241,255,.65), 0 0 3vmin rgba(200,220,255,.25); }
 .space-css .sc-earth { left: 50%; bottom: -150vw; width: 230vw; height: 230vw; margin-left: -110vw; border-radius: 50%;
   background:
     radial-gradient(circle at 62% 9%, rgba(0,0,0,.72) 0, rgba(0,0,0,.45) 3.5%, rgba(0,0,0,0) 8.5%),

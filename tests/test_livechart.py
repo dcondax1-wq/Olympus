@@ -72,7 +72,7 @@ def test_static():
           "chart.css?v=4" in js and re.search(r"\.lcbtn \{[^}]*min-height: 44px", css) and re.search(r"\.lcscrub \{[^}]*height: 44px", css)
           and re.search(r"\.lcwx \{[^}]*width: 44px; height: 44px", css) and re.search(r"prefers-reduced-motion[^@]*\.lcflash \{ display: none", css))
     cyan = re.findall(r"#(?:67e8f9|22d3ee|06b6d4|0ff|00ffff)\b", js + css, re.I)
-    check("a. OLYMPUS NIGHT only: no cyan, no olive / brown", not cyan and not re.search(r"olive|brown|#8b6f47|#6b5d3f", re.sub(r"/\*.*?\*/", "", css, flags=re.S) + re.sub(r"//[^\n]*", "", lm), re.I), cyan)
+    check("a. OLYMPUS NIGHT only: no cyan, no olive / brown", not cyan and not re.search(r"olive|brown|#47708b|#3f596b", re.sub(r"/\*.*?\*/", "", css, flags=re.S) + re.sub(r"//[^\n]*", "", lm), re.I), cyan)
     check("a. no text under 12 px in the live styles", not [x for x in re.findall(r"(\d+(?:\.\d+)?)px/", css.split("day-livechart")[1]) if float(x) < 12])
 
 

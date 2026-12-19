@@ -40,7 +40,7 @@
     ' vec3 c=vec3(0.);',
     ' c+=vec3(.616,.349,.933)*smoothstep(.35,.95,f)*.55;',                            // violet #7a7d80
     ' c+=vec3(.16,.06,.31)*smoothstep(.15,.7,f)*.9;',                                // deep violet
-    ' c+=vec3(.945,.757,.294)*pow(smoothstep(.62,1.,f*w.x+.15),3.)*.45;',              // gold #f1c14b, a few bright folds
+    ' c+=vec3(0.29, 0.69, 0.95)*pow(smoothstep(.62,1.,f*w.x+.15),3.)*.45;',              // gold #4baff1, a few bright folds
     ' c*=1.-.55*length(uv*.8);',
     ' vec2 g=floor(gl_FragCoord.xy/3.);float s=h(g);',                                // stars: sparse, twinkling
     ' c+=vec3(.86,.8,.94)*step(.996,s)*(.5+.5*sin(uT*2.+s*80.));',

@@ -1,7 +1,7 @@
 /* ZENITH morning briefing (Omega, helper VAULT, 2026-12-08). The owner's hall: the statue above four chambers (money, market, system,
    research); the briefing sits on the marble floor below. */
 .bz-band { height: 420px; }
-.bz-lead { padding: 14px 16px; box-shadow: inset 0 0 0 1px rgba(241,193,75,.26), 0 16px 40px rgba(0,0,0,.5), 0 0 50px rgba(122,125,128,.10); }
+.bz-lead { padding: 14px 16px; box-shadow: inset 0 0 0 1px rgba(75,175,241,.26), 0 16px 40px rgba(0,0,0,.5), 0 0 50px rgba(122,125,128,.10); }
 .bz-lh { margin: 0; font: 600 11px/1.2 var(--f-ui); letter-spacing: .2em; text-transform: uppercase; color: var(--gold); }
 .bz-line { margin: 6px 0 0; font-size: 17px; line-height: 1.38; color: var(--text); font-weight: 500; }
 .bz-list { display: grid; gap: 10px; margin-top: 12px; }
@@ -20,8 +20,8 @@
 .bz-ev2 { display: block; font-size: 13.5px; }
 .bz-imp { display: inline-block; min-width: 52px; padding: 1px 6px; border-radius: 8px; font-size: 10px; letter-spacing: .06em; text-transform: uppercase; font-weight: 650; text-align: center;
   background: rgba(239,242,245,.06); color: var(--text2); vertical-align: 1px; }
-.bz-imp.hi { background: rgba(242,106,121,.16); color: var(--red); } .bz-imp.md { background: rgba(241,193,75,.12); color: var(--gold); }
-.bz-pri { display: block; } .bz-pri b { display: inline-grid; place-items: center; width: 20px; height: 20px; margin-right: 6px; border-radius: 10px; background: rgba(241,193,75,.14); color: var(--gold-hi); font-size: 11px; }
+.bz-imp.hi { background: rgba(242,106,121,.16); color: var(--red); } .bz-imp.md { background: rgba(75,175,241,.12); color: var(--gold); }
+.bz-pri { display: block; } .bz-pri b { display: inline-grid; place-items: center; width: 20px; height: 20px; margin-right: 6px; border-radius: 10px; background: rgba(75,175,241,.14); color: var(--gold-hi); font-size: 11px; }
 .bz-f { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 10px; padding-top: 8px; box-shadow: inset 0 1px 0 var(--hair); }
 .bz-f .o-fresh { height: 22px; font-size: 11px; }
 .bz-src { color: var(--text3); font-size: 11px; overflow-wrap: anywhere; }

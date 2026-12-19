@@ -18,13 +18,13 @@
 .dl .bq i { right: 0; background: rgba(119, 219, 137, .28); } .dl .aq i { left: 0; background: rgba(255, 93, 115, .28); }
 .dl .bq em, .dl .aq em { position: relative; font-style: normal; padding: 0 4px; }
 .dl .px { text-align: center; color: var(--ink); border-radius: 4px; }
-.dl[data-last] .px { background: rgba(241, 193, 75, .2); color: var(--gold); box-shadow: 0 0 10px rgba(241, 193, 75, .25); }
+.dl[data-last] .px { background: rgba(75, 175, 241, .2); color: var(--gold); box-shadow: 0 0 10px rgba(75, 175, 241, .25); }
 .dl .tv { text-align: right; color: var(--dim); }
 .dl[data-best] { border-top: 1px dashed var(--line2); }
 .tape { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1px; max-height: 300px; overflow-y: auto; font: 600 12.5px/1.5 var(--mono); font-variant-numeric: tabular-nums; }
 .tape li { display: grid; grid-template-columns: 74px 1fr 52px 40px; gap: 6px; padding: 1px 4px; border-radius: 4px; }
 .tape li[data-side="1"] { color: var(--mint); } .tape li[data-side="-1"] { color: var(--red); } .tape li[data-side="0"] { color: var(--dim); }
-.tape li[data-large] { background: rgba(241, 193, 75, .12); font-weight: 800; }
+.tape li[data-large] { background: rgba(75, 175, 241, .12); font-weight: 800; }
 .tape li span:nth-child(3), .tape li span:nth-child(4) { text-align: right; }
 .rsv { font: 800 11px/1 var(--mono); padding: 3px 6px; border-radius: 6px; border: 1px solid var(--line2); margin-left: 6px; }
 .hl li[data-s="rej"]::before { background: var(--red); } .hl li[data-s="cand"]::before { background: var(--gold); }

@@ -15,7 +15,7 @@ import { THREE, Q, glowTexture, POINT_FRAG, count, rng, Hud, addBackdrop, addNeb
 
 const STEPS = ['Sweep', 'IFVG', 'Order', 'Trade', 'Done'];
 const DESC = { sweep: 'a liquidity pool was run', ifvg: 'IFVG / CISD trigger in a killzone', order: 'limit order working', trade: 'managing the trade', done: 'one trade a day: finished' };
-const COLS = ['#ff4fd8', '#a855f7', '#22d3ee', '#2ee59d', '#ffd36b'];
+const COLS = ['#ff4fd8', '#a855f7', '#22d3ee', '#2ee59d', '#6bc4ff'];
 const YN = 0.5, M = 160;
 const _v = new THREE.Vector3(), _c = new THREE.Color(), _c2 = new THREE.Color(), GREY = new THREE.Color('#8a84b8');
 // colour of step i of n: the five-colour ramp, sampled

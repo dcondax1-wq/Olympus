@@ -4,7 +4,7 @@
  * Draw calls: a cortex point cloud (two hemispheres with folds), one halo point set for the lobes, one InstancedMesh of lobe cores,
  * synapse lines + travelling pulses, a folded cortex surface (gyri / sulci, key + back + rim light, far side fades). Low power (few cores / little memory / ?lite=1 / slow frames): half the
  * points, pixel ratio 1, no pulses, 30 fps. Paused on a hidden tab. Reduced motion: no auto-turn, frames drawn on interaction only.
- * Colours: OLYMPUS NIGHT (black, violet #3e255e/#4d2e76, glow #9d59ee, gold #f1c14b, mint #77db89). Read only. */
+ * Colours: OLYMPUS NIGHT (black, violet #3e255e/#4d2e76, glow #9d59ee, gold #4baff1, mint #77db89). Read only. */
 export const THREE_CDN = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.module.min.js';
 const THREE_LOCAL = '../../jarvis/three.module.min.js';
 
@@ -21,7 +21,7 @@ void main(){ vec4 mv = modelViewMatrix * vec4(position,1.0); gl_Position = proje
  float tw = uLow > .5 ? 1.0 : .7 + .3 * sin(uT * 1.3 + aPh * 6.283);
  float near = uFocus * exp(-pow(distance(position, uFP) * 2.6, 2.0));
  float dep = clamp(1.0 - (-mv.z - uZ) * .42, .22, 1.35);
- vA = (aA * tw * (1.0 - uFocus * .45) + near * .8) * dep; vC = mix(aC, vec3(1.0,.93,.72), near * .6);
+ vA = (aA * tw * (1.0 - uFocus * .45) + near * .8) * dep; vC = mix(aC, vec3(0.72, 0.89, 1.00), near * .6);
  gl_PointSize = max(1.0, aSize * uPx * (1.0 + near) / max(.1, -mv.z)); }`;
 const FS_PTS = `precision mediump float; varying vec3 vC; varying float vA; void main(){ vec2 d = gl_PointCoord - .5; float r = dot(d,d) * 4.0; if (r > 1.0) discard;
  float g = pow(1.0 - r, 2.0); gl_FragColor = vec4(vC * (.55 + g), g * vA); }`;
@@ -36,7 +36,7 @@ void main(){ vec3 n = normalize(vN); float ndv = abs(dot(n, vV)); float rim = po
  float key = max(dot(n, normalize(vec3(-.45,.75,.55))), 0.0); float back = pow(max(dot(n, normalize(vec3(.3,.2,-1.0))), 0.0), 2.0);
  float crest = smoothstep(.15, .95, vR);
  vec3 base = mix(vec3(.05,.025,.09), vec3(.30,.18,.46), crest) * (.35 + .9 * key);
- vec3 col = base + vec3(.62,.35,.93) * rim * 1.35 + vec3(.95,.76,.3) * back * .22 * crest;
+ vec3 col = base + vec3(.62,.35,.93) * rim * 1.35 + vec3(0.30, 0.69, 0.95) * back * .22 * crest;
  gl_FragColor = vec4(col * vD, (.20 + .38 * crest * key + rim * .55) * vD); }`;
 // gyri: a ridged, domain-warped sine field (0 = deep in a sulcus, 1 = on a crest)
 function ridge(x, y, z) {
@@ -68,7 +68,7 @@ export async function create(canvas, lobes, cfg) {
 
   // ---- the cortex: points on two folded hemispheres, a midline fissure, a stem ----
   const NA = low ? 1400 : 3200, ap = new Float32Array(NA * 3), aC = new Float32Array(NA * 3), aS = new Float32Array(NA), aA = new Float32Array(NA), aP = new Float32Array(NA);
-  const violet = new THREE.Color('#9d59ee'), deep = new THREE.Color('#4d2e76'), gold = new THREE.Color('#f1c14b'), mint = new THREE.Color('#77db89');
+  const violet = new THREE.Color('#9d59ee'), deep = new THREE.Color('#4d2e76'), gold = new THREE.Color('#4baff1'), mint = new THREE.Color('#77db89');
   for (let i = 0; i < NA; i++) {
     let x, y, z;
     if (i < NA * .94) {
@@ -180,7 +180,7 @@ export async function create(canvas, lobes, cfg) {
     lg.attributes.aA.needsUpdate = true;
   }
   const NP = low || reduce ? 0 : Math.min(60, pairs.length * 2), pp = new Float32Array(Math.max(1, NP) * 3), pc = new Float32Array(Math.max(1, NP) * 3), ps = new Float32Array(Math.max(1, NP)), pa = new Float32Array(Math.max(1, NP)), pph = new Float32Array(Math.max(1, NP));
-  const pulse = []; for (let k = 0; k < NP; k++) { const c = new THREE.Color(R() < .5 ? '#f1c14b' : '#ffffff'); pc.set([c.r, c.g, c.b], k * 3); ps[k] = .5; pa[k] = .9; pulse.push({ c: Math.floor(R() * curves.length), u: R(), v: .12 + R() * .25 }); }
+  const pulse = []; for (let k = 0; k < NP; k++) { const c = new THREE.Color(R() < .5 ? '#4baff1' : '#ffffff'); pc.set([c.r, c.g, c.b], k * 3); ps[k] = .5; pa[k] = .9; pulse.push({ c: Math.floor(R() * curves.length), u: R(), v: .12 + R() * .25 }); }
   const pg = new THREE.BufferGeometry();
   pg.setAttribute('position', new THREE.BufferAttribute(pp, 3)); pg.setAttribute('aC', new THREE.BufferAttribute(pc, 3));
   pg.setAttribute('aSize', new THREE.BufferAttribute(ps, 1)); pg.setAttribute('aA', new THREE.BufferAttribute(pa, 1)); pg.setAttribute('aPh', new THREE.BufferAttribute(pph, 1));

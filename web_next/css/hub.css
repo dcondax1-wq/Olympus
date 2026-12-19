@@ -102,7 +102,7 @@
 .hb-roll { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; } .hb-roll .nx-kv { flex: 1 1 260px; }
 .hb-learn { display: grid; grid-template-columns: minmax(280px, 1fr) minmax(280px, 1.2fr); gap: 18px; align-items: start; }
 .hb-diag { max-width: 560px; background: color-mix(in srgb, var(--surface-2) 50%, transparent); border-radius: 14px; border: 1px solid var(--nx-line); }
-.hb-diag .lv { stroke: var(--gold, #e8c56b); stroke-dasharray: 4 3; } .hb-diag .idm { stroke: var(--muted); stroke-dasharray: 2 3; }
+.hb-diag .lv { stroke: var(--gold, #6bb6e8); stroke-dasharray: 4 3; } .hb-diag .idm { stroke: var(--muted); stroke-dasharray: 2 3; }
 .hb-diag .w { stroke: var(--ink-2); stroke-width: 1; } .hb-diag rect.u { fill: var(--good); } .hb-diag rect.d { fill: var(--bad); }
 .hb-diag .ring { fill: none; stroke: var(--warn); stroke-width: 1.4; } .hb-diag .cisd { stroke: var(--accent); stroke-width: 1.4; }
 .hb-diag .stop { stroke: var(--bad); stroke-width: 1.2; } .hb-diag .tgt { stroke: var(--good); stroke-width: 1.4; } .hb-diag .arr { fill: none; stroke: var(--accent); stroke-width: 1.5; }

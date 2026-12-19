@@ -54,7 +54,7 @@
 /* charts (ob2ui.js SVG): bars in the panel's accent, mono ticks, a square tooltip */
 .mh .chart rect[fill="#4aa85f"] { fill: var(--hud-accent); }
 .mh .chart rect { rx: 0; ry: 0; }
-.mh .chart line[stroke="#f1c14b"] { stroke: var(--hud-text); }
+.mh .chart line[stroke="#af47f5"] { stroke: var(--hud-text); }
 .mh .chart text[style*="f1c14b"] { fill: var(--hud-text) !important; }
 .mh .chart .ax { stroke: var(--hud-line2); }
 .mh .chart .axl, .mh .chart .vl { font-family: var(--hud-mono); font-size: 9.5px; letter-spacing: -.03em; }

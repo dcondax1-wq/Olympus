@@ -12,7 +12,7 @@ import { RoomEnvironment } from './three-addons/RoomEnvironment.js';
 export function mount(host, o) {
   let renderer;
   try { renderer = new THREE.WebGLRenderer({ antialias: o.tier !== 'low', alpha: true, powerPreference: 'low-power' }); } catch (e) { return null; }
-  const T = Object.assign({ base: '#000000', cyan: '#7a7d80', blue: '#3b3e41', violet: '#f1c14b', steel: '#898c8f' }, o.theme || {});   // OLYMPUS NIGHT defaults (nqfx.js passes its theme)
+  const T = Object.assign({ base: '#000000', cyan: '#7a7d80', blue: '#3b3e41', violet: '#4baff1', steel: '#898c8f' }, o.theme || {});   // OLYMPUS NIGHT defaults (nqfx.js passes its theme)
   const col = (c) => new THREE.Color(c);
   const pick = o.pick || ((u, h, l) => h), low = o.tier === 'low', reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, pick(2, 1.5, 1)));

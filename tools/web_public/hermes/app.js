@@ -217,7 +217,7 @@ async function onShareWeek(btn) {
   btn.disabled = true;
   setPaused(true);
   try {
-    const blob = await renderWeekPNG(S.w, S.key, ['#19140e', '#6f9bb8', '#c8a24a']);
+    const blob = await renderWeekPNG(S.w, S.key, ['#19140e', '#6f9bb8', '#4a96c8']);
     S.lastShare = { type: blob.type, size: blob.size, card: 'week', key: S.key };
     dispatchEvent(new CustomEvent('hermes:share', { detail: S.lastShare }));
     const how = await share(blob, `olympus-wrapped-${S.key}.png`);

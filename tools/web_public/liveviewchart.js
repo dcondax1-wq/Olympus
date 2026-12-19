@@ -346,7 +346,7 @@ export function drawChart(cv, d, o) {
       if (m.t < bars[i0][0] - secs || m.t > bars[i1][0] + secs || !inY(m.price)) continue;
       const x = xt(m.t), y = Y(m.price);
       if (m.kind === 'setup') {
-        const col = { armed: C.lit, tapped: C.lit, filled: C.good, no_fill: '#f59e0b', rejected: C.muted, blocked: C.muted }[m.status] || C.muted;
+        const col = { armed: C.lit, tapped: C.lit, filled: C.good, no_fill: '#0b97f5', rejected: C.muted, blocked: C.muted }[m.status] || C.muted;
         g.save(); g.fillStyle = C.setupFill; g.strokeStyle = col; g.lineWidth = 2; if (glow) { g.shadowColor = col; g.shadowBlur = 8; }
         g.beginPath(); g.arc(x, y, 4.5, 0, Math.PI * 2); g.fill(); g.stroke(); g.restore();
         if (m.status === 'rejected' || m.status === 'blocked') { g.strokeStyle = col; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x - 3, y - 3); g.lineTo(x + 3, y + 3); g.moveTo(x + 3, y - 3); g.lineTo(x - 3, y + 3); g.stroke(); }

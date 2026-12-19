@@ -60,17 +60,17 @@ export class FortuneScene {
 
   lights() {
     const T = this.T;
-    this.scene.add(new T.HemisphereLight('#f3ece0', '#19140f', 1.5));
-    const key = new T.DirectionalLight('#f0dca0', 2.4);
+    this.scene.add(new T.HemisphereLight('#e0ebf3', '#19140f', 1.5));
+    const key = new T.DirectionalLight('#a0d0f0', 2.4);
     key.position.set(4, 10, 8);
     this.scene.add(key);
-    const hub = new T.PointLight('#c8a24a', 40, 16, 1.6);
+    const hub = new T.PointLight('#4a96c8', 40, 16, 1.6);
     hub.position.set(0, 1.2, 0);
     this.scene.add(hub);
     const mint = new T.PointLight('#9bab63', 26, 18, 1.6);
     mint.position.set(-6, 2, 4);
     this.scene.add(mint);
-    const scl = new T.PointLight('#f0dca0', 30, 16, 1.6);
+    const scl = new T.PointLight('#a0d0f0', 30, 16, 1.6);
     scl.position.set(SCALES_X, 4, 4);
     this.scene.add(scl);
   }
@@ -80,15 +80,15 @@ export class FortuneScene {
     const T = this.T, room = new T.Scene(), box = new T.BoxGeometry(1, 1, 1);
     const panel = (c, x, y, z, s) => { const m = new T.Mesh(box, new T.MeshBasicMaterial({ color: c })); m.position.set(x, y, z); m.scale.set(...s); room.add(m); };
     room.background = new T.Color('#100d0a');
-    panel('#c8a24a', 0, 6, 0, [10, 0.2, 10]);
-    panel('#f3ece0', -6, 1, -2, [0.2, 4, 6]);
+    panel('#4a96c8', 0, 6, 0, [10, 0.2, 10]);
+    panel('#e0ebf3', -6, 1, -2, [0.2, 4, 6]);
     panel('#9bab63', 6, 0, 2, [0.2, 3, 5]);
     panel('#e0a060', 0, -1, -6, [8, 2, 0.2]);
     panel('#201a12', 0, -5, 0, [12, 0.2, 12]);
     // a ring of eight warm softboxes overhead and two cool strips: the coins and the wheel's gold catch moving highlights
     for (let i = 0; i < 8; i++) {
       const a = (i / 8) * Math.PI * 2;
-      panel(i % 2 ? '#f3ece0' : '#f0dca0', Math.cos(a) * 4.2, 4.4, Math.sin(a) * 4.2, [1.4, 0.12, 0.5]);
+      panel(i % 2 ? '#e0ebf3' : '#a0d0f0', Math.cos(a) * 4.2, 4.4, Math.sin(a) * 4.2, [1.4, 0.12, 0.5]);
     }
     panel('#9bab63', -4.5, 2.5, 4.5, [0.12, 0.35, 5]);
     panel('#b08064', 4.8, -0.5, -4, [0.12, 0.25, 4]);
@@ -110,7 +110,7 @@ export class FortuneScene {
     this.scene.add(floor);
     this.dust = g.points(lite ? 380 : 1100, lite ? 0.09 : 0.07, 0.8);
     const p = this.dust.geometry.attributes.position.array, c = this.dust.geometry.attributes.color.array;
-    const tones = ['#c8a24a', '#9bab63', '#f3ece0', '#e0a060'].map((x) => new T.Color(x));
+    const tones = ['#4a96c8', '#9bab63', '#e0ebf3', '#e0a060'].map((x) => new T.Color(x));
     for (let i = 0; i < p.length / 3; i++) {
       p.set([-14 + Math.random() * 42, -8 + Math.random() * 17, -14 + Math.random() * 22], i * 3);
       const k = tones[i % 7 === 0 ? 1 : i % 5 === 0 ? 2 : i % 3 === 0 ? 3 : 0];

@@ -232,7 +232,7 @@ function towerMaterial(shared, win) {
           col += vec3(1.0, 0.46, 0.14) * 0.12 * exp(-vW.y / 18.0);            // the street light on the lower floors
           // the crown: an uplit band at the top of the taller towers (blue / white / gold)
           float crown = pow(smoothstep(vH * 0.9, vH, vP.y), 4.0) * step(120.0, vH) * step(0.6, vSeed.y);
-          vec3 cc = vSeed.x < 0.45 ? vec3(0.35, 0.6, 1.0) : vSeed.x < 0.8 ? vec3(0.85, 0.9, 1.0) : vec3(1.0, 0.72, 0.35);
+          vec3 cc = vSeed.x < 0.45 ? vec3(0.35, 0.6, 1.0) : vSeed.x < 0.8 ? vec3(0.85, 0.9, 1.0) : vec3(0.35, 0.74, 1.00);
           col += cc * crown * 0.28;
           // the frame edges catch a little light (setback ledges read)
           col += vec3(0.25, 0.32, 0.5) * 0.03 * smoothstep(0.92, 1.0, fract(vP.y / 3.85));
@@ -284,7 +284,7 @@ function groundMaterial(shared) {
         col += sodium * (glowX * majX + glowZ * majZ) * 0.12;
         // the central avenue (x = 0) to the Gateway: a wide bright road with a gold median
         float ca = abs(p.x), onAve = step(uGateZ - 40.0, p.y);
-        col += onAve * (sodium * exp(-pow(max(ca - 12.0, 0.0), 2.0) / 90.0) * 0.5 + vec3(1.0, 0.75, 0.35) * lineGlow(ca, 0.8, aa) * 0.5);
+        col += onAve * (sodium * exp(-pow(max(ca - 12.0, 0.0), 2.0) / 90.0) * 0.5 + vec3(0.35, 0.74, 1.00) * lineGlow(ca, 0.8, aa) * 0.5);
         col += onAve * amber * exp(-(pow(ca - 18.0, 2.0) + pow(abs(fract(p.y / 26.0) - 0.5) * 26.0, 2.0)) / 3.0) * 0.9;
         // the two boulevards (the V)
         float d0 = segD(p, uD0.xy, uD0.zw), d1 = segD(p, uD1.xy, uD1.zw), dd = min(d0, d1);
@@ -442,7 +442,7 @@ function emissive(color, k, opts) {
 /** dark brushed metal with a cold rim + gold bands (the vault, the reactor hall, the ring's frame) */
 function metal(shared, band, bandK) {
   return new THREE.ShaderMaterial({
-    uniforms: Object.assign({ uBand: { value: new THREE.Color(band || 0xffc25a) }, uBandK: { value: bandK == null ? 1.2 : bandK } }, shared.fog),
+    uniforms: Object.assign({ uBand: { value: new THREE.Color(band || 0x5abdff) }, uBandK: { value: bandK == null ? 1.2 : bandK } }, shared.fog),
     vertexShader: /* glsl */`varying vec3 vW; varying vec3 vN; varying vec3 vL; void main() { vL = position; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; vN = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * viewMatrix * w; }`,
     fragmentShader: /* glsl */`
       uniform vec3 uBand; uniform float uBandK; varying vec3 vW; varying vec3 vN; varying vec3 vL;
@@ -487,9 +487,9 @@ function buildLandmarks(ctx) {
     const fins = new THREE.LineSegments(fg, new THREE.LineBasicMaterial({ color: new THREE.Color(0x8fc3ff).multiplyScalar(1.6), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
     fins.position.set(p.x, 0, p.z); g.add(fins);
     const crown = [];
-    for (let i = 0; i < 3; i++) { const r = new THREE.Mesh(new THREE.TorusGeometry(19 - i * 2.6, 1.1, 6, 48), emissive(0xffc469, 2.4)); r.rotation.x = Math.PI / 2; r.position.set(p.x, 400 + i * 22, p.z); g.add(r); crown.push(r); }
-    const sp = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 2.2, 70, 6), emissive(0xffe6b0, 1.8)); sp.position.set(p.x, 505, p.z); g.add(sp);
-    const bc = sprite(glow, 0xffd27a, 90, 1.4); bc.position.set(p.x, 545, p.z); g.add(bc);
+    for (let i = 0; i < 3; i++) { const r = new THREE.Mesh(new THREE.TorusGeometry(19 - i * 2.6, 1.1, 6, 48), emissive(0x69c3ff, 2.4)); r.rotation.x = Math.PI / 2; r.position.set(p.x, 400 + i * 22, p.z); g.add(r); crown.push(r); }
+    const sp = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 2.2, 70, 6), emissive(0xb0dfff, 1.8)); sp.position.set(p.x, 505, p.z); g.add(sp);
+    const bc = sprite(glow, 0x7acaff, 90, 1.4); bc.position.set(p.x, 545, p.z); g.add(bc);
     const halo = sprite(glow, 0x6fa8ff, 420, 0.35); halo.position.set(p.x, 300, p.z); g.add(halo);
     add('titan', g); hitBox('titan', p.x, 260, p.z, 110, 540, 110);
     L.titan = { group: g, crown, beacon: bc, halo }; }
@@ -530,24 +530,24 @@ function buildLandmarks(ctx) {
 
   // AEGIS: the vault. A 16-sided fortress with gold bands and a giant round door facing the avenue
   { const p = LANDMARKS.aegis, g = new THREE.Group();
-    const body = new THREE.Mesh(prism(70, 76, 128, 16, 0, 0), metal(shared, 0xffbf4d, 1.1)); body.position.set(p.x, 0, p.z); g.add(body);
-    const cap = new THREE.Mesh(prism(52, 70, 18, 16, 128, 0), metal(shared, 0xffbf4d, 0.0)); cap.position.set(p.x, 0, p.z); g.add(cap);
-    const crownR = new THREE.Mesh(new THREE.TorusGeometry(70.5, 1.3, 6, 64), emissive(0xffc45e, 2.2)); crownR.rotation.x = Math.PI / 2; crownR.position.set(p.x, 128, p.z); g.add(crownR);
-    const crownR2 = new THREE.Mesh(new THREE.TorusGeometry(52.5, 0.9, 6, 64), emissive(0xffd890, 1.8)); crownR2.rotation.x = Math.PI / 2; crownR2.position.set(p.x, 146, p.z); g.add(crownR2);
-    const hatch = new THREE.Mesh(new THREE.CircleGeometry(26, 48), emissive(0xffcf7a, 0.9)); hatch.rotation.x = -Math.PI / 2; hatch.position.set(p.x, 146.5, p.z); g.add(hatch);
+    const body = new THREE.Mesh(prism(70, 76, 128, 16, 0, 0), metal(shared, 0x4db8ff, 1.1)); body.position.set(p.x, 0, p.z); g.add(body);
+    const cap = new THREE.Mesh(prism(52, 70, 18, 16, 128, 0), metal(shared, 0x4db8ff, 0.0)); cap.position.set(p.x, 0, p.z); g.add(cap);
+    const crownR = new THREE.Mesh(new THREE.TorusGeometry(70.5, 1.3, 6, 64), emissive(0x5ebfff, 2.2)); crownR.rotation.x = Math.PI / 2; crownR.position.set(p.x, 128, p.z); g.add(crownR);
+    const crownR2 = new THREE.Mesh(new THREE.TorusGeometry(52.5, 0.9, 6, 64), emissive(0x90d3ff, 1.8)); crownR2.rotation.x = Math.PI / 2; crownR2.position.set(p.x, 146, p.z); g.add(crownR2);
+    const hatch = new THREE.Mesh(new THREE.CircleGeometry(26, 48), emissive(0x7acaff, 0.9)); hatch.rotation.x = -Math.PI / 2; hatch.position.set(p.x, 146.5, p.z); g.add(hatch);
     const hs = []; for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; hs.push(p.x + Math.cos(a) * 26, 147, p.z + Math.sin(a) * 26, p.x + Math.cos(a) * 52, 147, p.z + Math.sin(a) * 52); }
     const hg = new THREE.BufferGeometry(); hg.setAttribute('position', new THREE.Float32BufferAttribute(hs, 3));
-    g.add(new THREE.LineSegments(hg, new THREE.LineBasicMaterial({ color: new THREE.Color(0xffc45e).multiplyScalar(1.4), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })));
+    g.add(new THREE.LineSegments(hg, new THREE.LineBasicMaterial({ color: new THREE.Color(0x5ebfff).multiplyScalar(1.4), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })));
     const door = new THREE.Group(); door.position.set(p.x - 20, 66, p.z + 66); door.rotation.y = -0.28;
-    const rim = new THREE.Mesh(new THREE.TorusGeometry(40, 3.6, 10, 64), emissive(0xffc45e, 1.9)); door.add(rim);
-    const rim2 = new THREE.Mesh(new THREE.TorusGeometry(30, 1.4, 8, 64), emissive(0xffd88f, 1.4)); door.add(rim2);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(40, 3.6, 10, 64), emissive(0x5ebfff, 1.9)); door.add(rim);
+    const rim2 = new THREE.Mesh(new THREE.TorusGeometry(30, 1.4, 8, 64), emissive(0x8fd2ff, 1.4)); door.add(rim2);
     const wheel = new THREE.Group();
-    for (let i = 0; i < 8; i++) { const s = new THREE.Mesh(new THREE.BoxGeometry(1.6, 52, 1.6), emissive(0xffcf75, 1.2)); s.rotation.z = (i / 8) * Math.PI; wheel.add(s); }
-    const hub = new THREE.Mesh(new THREE.CylinderGeometry(7, 7, 3, 24), emissive(0xffe2a8, 2.2)); hub.rotation.x = Math.PI / 2; wheel.add(hub);
+    for (let i = 0; i < 8; i++) { const s = new THREE.Mesh(new THREE.BoxGeometry(1.6, 52, 1.6), emissive(0x75c8ff, 1.2)); s.rotation.z = (i / 8) * Math.PI; wheel.add(s); }
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(7, 7, 3, 24), emissive(0xa8dcff, 2.2)); hub.rotation.x = Math.PI / 2; wheel.add(hub);
     door.add(wheel);
     const inner = new THREE.Mesh(new THREE.CircleGeometry(39, 48), emissive(0x1a1208, 1.0)); inner.position.z = -0.6; door.add(inner);
     g.add(door);
-    const gl1 = sprite(glow, 0xffc260, 230, 0.6); gl1.position.set(door.position.x, door.position.y, door.position.z + 6); g.add(gl1);
+    const gl1 = sprite(glow, 0x60bfff, 230, 0.6); gl1.position.set(door.position.x, door.position.y, door.position.z + 6); g.add(gl1);
     add('aegis', g); hitBox('aegis', p.x, 70, p.z, 170, 150, 170);
     L.aegis = { group: g, door, wheel, rim, glow: gl1, body, hatch, crownR }; }
 
@@ -559,13 +559,13 @@ function buildLandmarks(ctx) {
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
       uniforms: { uK: { value: 1 } },
       vertexShader: /* glsl */`varying float vY; void main() { vY = position.y / 900.0 + 0.5; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-      fragmentShader: /* glsl */`uniform float uK; varying float vY; void main() { float a = pow(1.0 - vY, 3.0) * uK; gl_FragColor = vec4(vec3(1.0, 0.82, 0.5) * a * 0.7, 1.0);
+      fragmentShader: /* glsl */`uniform float uK; varying float vY; void main() { float a = pow(1.0 - vY, 3.0) * uK; gl_FragColor = vec4(vec3(0.50, 0.80, 1.00) * a * 0.7, 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`,
     }));
     colm.position.set(p.x, 120 + 450, p.z); g.add(colm);
-    const gl1 = sprite(glow, 0xffcc7a, 200, 0.7); gl1.position.set(p.x, 128, p.z); g.add(gl1);
+    const gl1 = sprite(glow, 0x7acaff, 200, 0.7); gl1.position.set(p.x, 128, p.z); g.add(gl1);
     add('athena', g); hitBox('athena', p.x, 70, p.z, 200, 160, 160);
     L.athena = { group: g, column: colm, glow: gl1 }; }
 
@@ -593,11 +593,11 @@ function buildLandmarks(ctx) {
   // GATEWAY: the giant ring at the end of the avenue, standing in the bay, a light filling it
   { const p = LANDMARKS.gateway, g = new THREE.Group(); g.position.set(p.x, 0, p.z);
     const R0 = 150;
-    const frame = new THREE.Mesh(new THREE.TorusGeometry(R0, 12, 16, 96), metal(shared, 0xffd27a, 0.0)); frame.position.y = R0 + 18; g.add(frame);
-    const lip = new THREE.Mesh(new THREE.TorusGeometry(R0 - 11, 2.2, 8, 96), emissive(0xffd890, 2.4)); lip.position.y = frame.position.y; g.add(lip);
+    const frame = new THREE.Mesh(new THREE.TorusGeometry(R0, 12, 16, 96), metal(shared, 0x7acaff, 0.0)); frame.position.y = R0 + 18; g.add(frame);
+    const lip = new THREE.Mesh(new THREE.TorusGeometry(R0 - 11, 2.2, 8, 96), emissive(0x90d3ff, 2.4)); lip.position.y = frame.position.y; g.add(lip);
     const lip2 = new THREE.Mesh(new THREE.TorusGeometry(R0 + 12.5, 1.2, 8, 96), emissive(0x7fb6ff, 1.6)); lip2.position.y = frame.position.y; g.add(lip2);
     const ticks = new THREE.Group(); ticks.position.y = frame.position.y;
-    for (let i = 0; i < 24; i++) { const a = (i / 24) * Math.PI * 2, t = new THREE.Mesh(new THREE.BoxGeometry(3, 10, 5), emissive(0xffe1a3, 2.0)); t.position.set(Math.cos(a) * (R0 + 1), Math.sin(a) * (R0 + 1), 12); t.rotation.z = a + Math.PI / 2; ticks.add(t); }
+    for (let i = 0; i < 24; i++) { const a = (i / 24) * Math.PI * 2, t = new THREE.Mesh(new THREE.BoxGeometry(3, 10, 5), emissive(0xa3daff, 2.0)); t.position.set(Math.cos(a) * (R0 + 1), Math.sin(a) * (R0 + 1), 12); t.rotation.z = a + Math.PI / 2; ticks.add(t); }
     g.add(ticks);
     const portal = new THREE.Mesh(new THREE.CircleGeometry(R0 - 12, 96), new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
@@ -608,16 +608,16 @@ function buildLandmarks(ctx) {
           float sw = 0.5 + 0.5 * sin(a * 5.0 + r * 14.0 - uTime * 1.3);
           float sw2 = 0.5 + 0.5 * sin(a * 9.0 - r * 22.0 + uTime * 0.9);
           float core = exp(-r * r * 16.0), edge = smoothstep(0.75, 1.0, r);
-          vec3 col = vec3(1.0, 0.86, 0.6) * core * 0.75 + vec3(0.42, 0.62, 1.0) * (sw * 0.22 + sw2 * 0.1) * (1.0 - r * 0.7) + vec3(0.65, 0.5, 1.0) * edge * 0.3;
+          vec3 col = vec3(0.60, 0.84, 1.00) * core * 0.75 + vec3(0.42, 0.62, 1.0) * (sw * 0.22 + sw2 * 0.1) * (1.0 - r * 0.7) + vec3(0.65, 0.5, 1.0) * edge * 0.3;
           gl_FragColor = vec4(col * uK * (1.0 - smoothstep(0.96, 1.0, r)), 1.0);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
         }`,
     }));
     portal.position.y = frame.position.y; g.add(portal);
-    const pyl = metal(shared, 0xffd27a, 0.9);
+    const pyl = metal(shared, 0x7acaff, 0.9);
     for (const sx of [-1, 1]) { const b = new THREE.Mesh(new THREE.BoxGeometry(26, 70, 40), pyl); b.position.set(sx * (R0 * 0.55), 35, 0); g.add(b); }
-    const gl1 = sprite(glow, 0xffe2b0, 420, 0.28); gl1.position.set(0, frame.position.y, 4); g.add(gl1);
+    const gl1 = sprite(glow, 0xb0dfff, 420, 0.28); gl1.position.set(0, frame.position.y, 4); g.add(gl1);
     add('gateway', g); hitBox('gateway', p.x, 170, p.z, 340, 340, 80);
     L.gateway = { group: g, portal, lip, ticks, glow: gl1 }; }
 

@@ -4,29 +4,29 @@
 import { rng, hash32 } from './util.js';
 
 export const GROUPS = [
-  { key: 'trading', name: 'Trading', tint: '#d8b25a', blurb: 'The Agora: where the bots trade' },
+  { key: 'trading', name: 'Trading', tint: '#5aa6d8', blurb: 'The Agora: where the bots trade' },
   { key: 'money', name: 'Money', tint: '#cf9150', blurb: 'The Harbour: ships carry the payouts' },
   { key: 'research', name: 'Research', tint: '#6fa0c0', blurb: 'The Acropolis and the Library' },
   { key: 'life', name: 'Life', tint: '#9ba85f', blurb: 'Gymnasium, stadium and theatre' },
-  { key: 'civic', name: 'City works', tint: '#b9a98e', blurb: 'Walls, aqueduct, bridges, lighthouse' },
+  { key: 'civic', name: 'City works', tint: '#8ea8b9', blurb: 'Walls, aqueduct, bridges, lighthouse' },
 ];
 
 // The 40 Olympus apps, in their district: [id, name, colour, one plain line].
 export const APPS = {
   trading: [['zenith', 'Zenith', '#9c6b3c', 'NQ bots, Zlarior, ATLAS, BLITZ'], ['oracle', 'Oracle', '#7fb0a3', 'The market radar, live'], ['odeon', 'Odeon', '#d77a7a', 'Every trade, replayed in 3D'],
-    ['fates', 'Fates', '#ffcf5a', 'Pass odds for each eval'], ['ares', 'Ares', '#c8402e', 'The war room: GO, WAIT or HALT'], ['forum', 'Forum', '#8f9f3c', 'Morning briefing at the NY hour'],
+    ['fates', 'Fates', '#5abdff', 'Pass odds for each eval'], ['ares', 'Ares', '#c8402e', 'The war room: GO, WAIT or HALT'], ['forum', 'Forum', '#8f9f3c', 'Morning briefing at the NY hour'],
     ['nemesis', 'Nemesis', '#b55c66', 'The fallen trades: what went wrong'], ['chronos', 'Chronos', '#d4a574', 'Time and the session clock'], ['journal', 'Mnemosyne', '#e08a6b', 'A 10-second trade journal'],
-    ['hestia', 'Hestia', '#c8a24a', 'Today at home: what to do now'], ['demeter', 'Demeter', '#9aa564', 'Account health and payout rules'], ['apollo', 'Apollo', '#e0b060', 'Your weekly review, one rule'],
-    ['delphi', 'Delphi', '#e0b060', 'The briefing: plan, target, go / no-go'], ['hephaestus', 'Hephaestus', '#c7773f', 'The forge: tune the dials']],
+    ['hestia', 'Hestia', '#4a96c8', 'Today at home: what to do now'], ['demeter', 'Demeter', '#9aa564', 'Account health and payout rules'], ['apollo', 'Apollo', '#60ade0', 'Your weekly review, one rule'],
+    ['delphi', 'Delphi', '#60ade0', 'The briefing: plan, target, go / no-go'], ['hephaestus', 'Hephaestus', '#c7773f', 'The forge: tune the dials']],
   research: [['observatory', 'Observatory', '#a9bfd0', 'Data health and research evidence'], ['tree', 'Daphne', '#6b9068', 'The strategy tree search'], ['prometheus', 'Prometheus', '#ff7a1a', 'The Forge: strategies tested'],
-    ['pantheon', 'Pantheon', '#f2d68a', 'The data gods: rates, liquidity, fear'], ['labyrinth', 'Labyrinth', '#a8765a', 'The risk maze: size your eval'], ['argus', 'Argus', '#3f8a8a', 'The hundred eyes: what to fix'],
-    ['clio', 'Clio', '#d8c9a8', 'The research library in plain words'], ['athena', 'Athena', '#7f8a52', 'The library: strategy, rules, quiz'], ['datacity', 'Data City', '#5f8ea6', 'Every combo tested, as a city'],
+    ['pantheon', 'Pantheon', '#8ac8f2', 'The data gods: rates, liquidity, fear'], ['labyrinth', 'Labyrinth', '#a8765a', 'The risk maze: size your eval'], ['argus', 'Argus', '#3f8a8a', 'The hundred eyes: what to fix'],
+    ['clio', 'Clio', '#a8c5d8', 'The research library in plain words'], ['athena', 'Athena', '#7f8a52', 'The library: strategy, rules, quiz'], ['datacity', 'Data City', '#5f8ea6', 'Every combo tested, as a city'],
     ['mind', 'Mind', '#d9b8a8', 'Your vault as a living 3D brain'], ['cities', 'Cities', '#b88a50', 'A world of city islands']],
-  money: [['kalshicity', 'Kalshi City', '#b5a642', 'The Kalshi bot as a night city'], ['ledger', 'Ledger', '#c2b280', 'Real money: fees, payouts, net'], ['hera', 'Hera', '#c96a4a', 'The 12-month money plan'],
-    ['dionysus', 'Dionysus', '#b77a8a', 'The Kalshi desk. Suggestions only'], ['pnyx', 'Pnyx', '#c8a24a', 'Prop-firm rules and risk calculator'], ['kalshi', 'Kalshi', '#8fa07a', 'Kalshi bot, from your PC'],
-    ['tyche', 'Tyche', '#cf8f7a', 'The Kalshi bets as a fortune wheel'], ['hermes', 'Hermes', '#f7c948', 'OLYMPUS Wrapped: your money'], ['plutus', 'Plutus', '#a9b84f', 'The money plan: accounts, payouts']],
+  money: [['kalshicity', 'Kalshi City', '#4287b5', 'The Kalshi bot as a night city'], ['ledger', 'Ledger', '#80a8c2', 'Real money: fees, payouts, net'], ['hera', 'Hera', '#c96a4a', 'The 12-month money plan'],
+    ['dionysus', 'Dionysus', '#b77a8a', 'The Kalshi desk. Suggestions only'], ['pnyx', 'Pnyx', '#4a96c8', 'Prop-firm rules and risk calculator'], ['kalshi', 'Kalshi', '#8fa07a', 'Kalshi bot, from your PC'],
+    ['tyche', 'Tyche', '#cf8f7a', 'The Kalshi bets as a fortune wheel'], ['hermes', 'Hermes', '#48b1f7', 'OLYMPUS Wrapped: your money'], ['plutus', 'Plutus', '#a9b84f', 'The money plan: accounts, payouts']],
   life: [['inbox', 'Inbox', '#9aa3a8', 'Everything that needs a look'], ['settings', 'Settings', '#a39883', 'Look, voice, storage, the tour'], ['bridge', 'Bridge', '#8c7a5a', 'Link ChatGPT: 3 steps'],
-    ['planner', 'Planner', '#7fa7c2', 'Day and week plan'], ['arena', 'Arena', '#ffb547', 'Olympian ranks: XP for discipline'], ['atlas', 'Atlas', '#efc979', 'A fast map of every dashboard']],
+    ['planner', 'Planner', '#7fa7c2', 'Day and week plan'], ['arena', 'Arena', '#47b5ff', 'Olympian ranks: XP for discipline'], ['atlas', 'Atlas', '#79c0ef', 'A fast map of every dashboard']],
 };
 
 // The big monuments. r = footprint radius (keeps houses clear). app = the Olympus app its card opens.

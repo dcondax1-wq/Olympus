@@ -25,7 +25,7 @@ export const UNIT = 0.44;
 const SEAT_BUTT = 0.226;      // where the seat is, in figure units above the feet, for a seated person (the hall's couches; same as figure v2)
 
 // ------------------------------------------------------------------------------------------------ colours
-const INK = '#2a2019', IVORY = '#efe6d3', BRONZE = '#b5874a', GOLD = '#d4ad55', LEATHER = '#8a6440', SANDAL = '#7a5a3a', WOOD = '#8a5a32', IRON = '#4f4a44', LEAF = '#7f8a45', TERRA = '#b5563c', WAX = '#4a3a2a', FEATHER = '#f3ede0', FLAME = '#ffbf5a';
+const INK = '#2a2019', IVORY = '#d3e4ef', BRONZE = '#4a8ab5', GOLD = '#55a1d4', LEATHER = '#8a6440', SANDAL = '#7a5a3a', WOOD = '#8a5a32', IRON = '#4f4a44', LEAF = '#7f8a45', TERRA = '#b5563c', WAX = '#4a3a2a', FEATHER = '#e0ebf3', FLAME = '#5abdff';
 function lin(THREE, hex) { return new THREE.Color(hex); }      // THREE.Color.set converts sRGB hex to the renderer's linear working space
 function shadeHex(hex, k) { const n = parseInt(String(hex).slice(1), 16), f = (c) => Math.max(0, Math.min(255, Math.round(k < 0 ? c * (1 + k) : c + (255 - c) * k))); return '#' + ((1 << 24) | (f(n >> 16) << 16) | (f((n >> 8) & 255) << 8) | f(n & 255)).toString(16).slice(1); }
 /** the per-person colour of each slot (linear THREE.Color), from the spec and look; metal bronze (gold for champions and the Mind) */
@@ -216,13 +216,13 @@ function propGeo(THREE, name, pal, s) {
   const cyl = (rt, rb, h, seg) => new THREE.CylinderGeometry(rt, rb, h, seg || 10), box = (x, y, z) => new THREE.BoxGeometry(x, y, z), sph = (r, w, h) => new THREE.SphereGeometry(r, w || 10, h || 8);
   switch (name) {
     case 'hammer': case 'whammer': { const k = name === 'whammer' ? 1.15 : 0.95; add(cyl(0.028 * k, 0.032 * k, 0.5 * k), M(0, 0.12 * k, 0), WOOD); add(box(0.11 * k, 0.12 * k, 0.24 * k), M(0, 0.39 * k, 0.03 * k), IRON, 1); add(cyl(0.036 * k, 0.036 * k, 0.04 * k, 8), M(0, -0.14 * k, 0), pal.metal, 1); break; }
-    case 'torch': add(cyl(0.03, 0.026, 0.5), M(0, 0.15, 0), WOOD); add(cyl(0.05, 0.035, 0.08), M(0, 0.42, 0), pal.metal, 1); add(new THREE.ConeGeometry(0.07, 0.2, 8), M(0, 0.55, 0), FLAME); add(sph(0.055, 8, 6), M(0, 0.49, 0), '#ffd27a'); break;
-    case 'quill': add(cyl(0.006, 0.01, 0.3, 5), M(0, 0.12, 0), '#d8cbb0'); add(sph(1, 8, 6), M(0, 0.22, 0.012, 0, 0, 0, 0.035, 0.13, 0.008), FEATHER); break;
+    case 'torch': add(cyl(0.03, 0.026, 0.5), M(0, 0.15, 0), WOOD); add(cyl(0.05, 0.035, 0.08), M(0, 0.42, 0), pal.metal, 1); add(new THREE.ConeGeometry(0.07, 0.2, 8), M(0, 0.55, 0), FLAME); add(sph(0.055, 8, 6), M(0, 0.49, 0), '#7acaff'); break;
+    case 'quill': add(cyl(0.006, 0.01, 0.3, 5), M(0, 0.12, 0), '#b0c8d8'); add(sph(1, 8, 6), M(0, 0.22, 0.012, 0, 0, 0, 0.035, 0.13, 0.008), FEATHER); break;
     case 'coin': add(cyl(0.05, 0.05, 0.012, 14), M(0, 0.05, 0, Math.PI / 2, 0, 0), GOLD, 1); break;
     case 'telescope': add(cyl(0.045, 0.055, 0.42, 12), M(0, 0.16, 0), pal.metal, 1); add(cyl(0.06, 0.06, 0.05, 12), M(0, 0.36, 0), pal.metal, 1); add(cyl(0.05, 0.05, 0.06, 12), M(0, -0.04, 0), LEATHER); break;
     case 'cup': add(new THREE.LatheGeometry([[0.0, 0], [0.05, 0.0], [0.03, 0.03], [0.03, 0.06], [0.12, 0.1], [0.13, 0.13], [0.0, 0.13]].map((p) => new THREE.Vector2(p[0], p[1])), 14), M(0.0, 0.05, 0.1, -Math.PI / 2, 0, 0), TERRA); break;
     case 'scroll': add(cyl(0.05, 0.05, 0.3, 12), M(0, 0.1, 0), IVORY); for (const e of [-1, 1]) add(sph(0.04, 8, 6), M(0, 0.1 + e * 0.17, 0), WOOD); add(cyl(0.052, 0.052, 0.03, 12), M(0, 0.1, 0), pal.accent); break;
-    case 'lantern': add(cyl(0.022, 0.022, 0.9, 6), M(0, 0.25, 0), WOOD); add(box(0.15, 0.18, 0.15), M(0, 0.78, 0), '#ffd27a'); for (const y of [0.68, 0.88]) add(box(0.19, 0.03, 0.19), M(0, y, 0), pal.metal, 1); add(new THREE.ConeGeometry(0.12, 0.1, 4), M(0, 0.94, 0, 0, Math.PI / 4, 0), pal.metal, 1); break;
+    case 'lantern': add(cyl(0.022, 0.022, 0.9, 6), M(0, 0.25, 0), WOOD); add(box(0.15, 0.18, 0.15), M(0, 0.78, 0), '#7acaff'); for (const y of [0.68, 0.88]) add(box(0.19, 0.03, 0.19), M(0, y, 0), pal.metal, 1); add(new THREE.ConeGeometry(0.12, 0.1, 4), M(0, 0.94, 0, 0, Math.PI / 4, 0), pal.metal, 1); break;
     case 'tablet': add(box(0.3, 0.02, 0.22), M(0, 0.08, 0.05, 0, 0, Math.PI / 2), WOOD); add(box(0.26, 0.024, 0.18), M(0, 0.08, 0.052, 0, 0, Math.PI / 2), WAX); break;
     case 'slate': add(box(0.34, 0.025, 0.26), M(0, 0.1, 0.04, 0, 0, Math.PI / 2), '#3d3a36'); add(box(0.36, 0.02, 0.28), M(-0.004, 0.1, 0.04, 0, 0, Math.PI / 2), WOOD); break;
     case 'scales': {
@@ -235,14 +235,14 @@ function propGeo(THREE, name, pal, s) {
       for (const e of [-1, 1]) for (const f of [-1, 1]) add(sph(0.03, 6, 5), M(e * 0.24, y + f * 0.17 * Math.cos(0.5), z - f * 0.17 * Math.sin(0.5) * -1, 0, 0, 0), WOOD);
       for (let i = 0; i < 4; i++) add(box(0.3 - (i % 2) * 0.08, 0.012, 0.004), M(-0.02, y + 0.08 - i * 0.05, z + 0.012, -0.5, 0, 0), '#8a7a62'); break;
     }
-    case 'crate': add(box(0.52, 0.36, 0.38), M(0, -0.12, 0.42), WOOD); for (const x of [-0.2, 0.2]) add(box(0.06, 0.38, 0.4), M(x, -0.12, 0.42), '#6b4a2a'); add(sph(0.07, 8, 6), M(0.08, 0.08, 0.42), lin(THREE, '#9c3b2f')); add(sph(0.06, 8, 6), M(-0.06, 0.07, 0.38), lin(THREE, '#c8a24a')); break;
+    case 'crate': add(box(0.52, 0.36, 0.38), M(0, -0.12, 0.42), WOOD); for (const x of [-0.2, 0.2]) add(box(0.06, 0.38, 0.4), M(x, -0.12, 0.42), '#6b4a2a'); add(sph(0.07, 8, 6), M(0.08, 0.08, 0.42), lin(THREE, '#9c3b2f')); add(sph(0.06, 8, 6), M(-0.06, 0.07, 0.38), lin(THREE, '#4a96c8')); break;
     case 'anvil': add(box(0.36, 0.1, 0.2), M(0, 0.5, 0.7), IRON, 1); add(new THREE.ConeGeometry(0.1, 0.18, 4), M(0.24, 0.5, 0.7, 0, Math.PI / 4, -Math.PI / 2, 1, 1, 0.6), IRON, 1); add(box(0.14, 0.3, 0.14), M(0, 0.3, 0.7), IRON, 1); add(cyl(0.2, 0.24, 0.16, 10), M(0, 0.08, 0.7), WOOD); break;
     case 'owl': {      // on the left shoulder (the person's +x), facing forward
-      const x = 0.52, y = 0.3, z = -0.06, br = lin(THREE, '#8a6a48'), cream = lin(THREE, '#e9dcc0');
+      const x = 0.52, y = 0.3, z = -0.06, br = lin(THREE, '#8a6a48'), cream = lin(THREE, '#c0d9e9');
       add(sph(0.12, 12, 10), M(x, y, z, 0, 0, 0, 1, 1.15, 0.95), br); add(sph(0.075, 10, 8), M(x, y + 0.02, z + 0.06, 0, 0, 0, 1, 1.2, 0.7), cream);
       add(sph(0.1, 12, 10), M(x, y + 0.17, z + 0.01), br);
       for (const e of [-1, 1]) { add(sph(0.038, 10, 8), M(x + e * 0.042, y + 0.18, z + 0.085, 0, 0, 0, 1, 1, 0.5), GOLD); add(sph(0.018, 8, 6), M(x + e * 0.042, y + 0.18, z + 0.103), INK); add(new THREE.ConeGeometry(0.025, 0.06, 4), M(x + e * 0.06, y + 0.27, z, 0, 0, -e * 0.3), br); add(sph(0.06, 8, 6), M(x + e * 0.1, y - 0.01, z - 0.01, 0, 0, e * 0.2, 0.45, 1.1, 0.9), lin(THREE, '#6f5238')); }
-      add(new THREE.ConeGeometry(0.018, 0.04, 4), M(x, y + 0.15, z + 0.1, Math.PI / 2 + 0.3, 0, 0), lin(THREE, '#d9a441')); break;
+      add(new THREE.ConeGeometry(0.018, 0.04, 4), M(x, y + 0.15, z + 0.1, Math.PI / 2 + 0.3, 0, 0), lin(THREE, '#419cd9')); break;
     }
     case 'laurel': {      // a wreath of leaves around the head, above the brows
       const N = 22, y = 0.6, rx = 0.47, rz = 0.49;

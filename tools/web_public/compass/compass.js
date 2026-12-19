@@ -36,7 +36,7 @@ function renderFlat(deg) {
   [[0, P.F.gold], [90, P.F.bronze], [180, P.F.bronze], [270, P.F.bronze]].forEach(([a, col]) => svg.appendChild(sv('path', { d: 'M100 12 L112 78 L100 100 L88 78 Z', fill: col, stroke: '#4a3018', 'stroke-width': 0.8, transform: `rotate(${a} 100 100)` })));
   [['N', 100, 24], ['E', 178, 104], ['S', 100, 184], ['W', 22, 104]].forEach(([t, x, y]) => svg.appendChild(sv('text', { x, y, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 700, fill: '#5a4326' }, t)));
   const g = sv('g', { class: 'needle', style: `transform: rotate(${deg}deg)` }); g.dataset.deg = String(deg);
-  g.appendChild(sv('path', { d: 'M100 22 L108 100 L100 108 L92 100 Z', fill: '#e0b868', stroke: '#7a5a22', 'stroke-width': 1.5 }));
+  g.appendChild(sv('path', { d: 'M100 22 L108 100 L100 108 L92 100 Z', fill: '#68b0e0', stroke: '#22577a', 'stroke-width': 1.5 }));
   g.appendChild(sv('path', { d: 'M100 178 L108 100 L100 92 L92 100 Z', fill: '#c96a4a', stroke: '#7a3a24', 'stroke-width': 1.5 }));
   g.appendChild(sv('circle', { cx: 100, cy: 100, r: 7, fill: P.F.coin, stroke: '#4a3a28', 'stroke-width': 2 }));
   svg.appendChild(g);

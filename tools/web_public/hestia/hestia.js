@@ -44,11 +44,11 @@ function renderAnswer(m) {
 
 function dayLine(sess) {
   const svg = $('line'); clear(svg);
-  const X = (mod) => 10 + (mod / 1440) * 340, seg = [[0, 120, '#3a3228', 'Overnight'], [120, 480, '#c8a24a', 'London'], [480, 930, '#7f8a52', 'New York'], [930, 970, '#e0b060', 'Wind-down'], [970, 1440, '#2b251d', 'Closed']];
+  const X = (mod) => 10 + (mod / 1440) * 340, seg = [[0, 120, '#3a3228', 'Overnight'], [120, 480, '#4a96c8', 'London'], [480, 930, '#7f8a52', 'New York'], [930, 970, '#60ade0', 'Wind-down'], [970, 1440, '#2b251d', 'Closed']];
   for (const [a, b, fill] of seg) svg.appendChild(sv('rect', { x: X(a), y: 22, width: X(b) - X(a), height: 14, rx: 3, fill, opacity: sess.id === 'closed' ? 0.45 : 1 }));
-  for (const [mod, lab] of C.MARKS) { svg.appendChild(sv('line', { x1: X(mod), x2: X(mod), y1: 18, y2: 40, stroke: '#f3ece0', 'stroke-width': 1, opacity: 0.55 })); svg.appendChild(sv('text', { x: X(mod), y: 54, 'text-anchor': 'middle', fill: '#cfc4b2', 'font-size': 11 }, lab)); }
+  for (const [mod, lab] of C.MARKS) { svg.appendChild(sv('line', { x1: X(mod), x2: X(mod), y1: 18, y2: 40, stroke: '#e0ebf3', 'stroke-width': 1, opacity: 0.55 })); svg.appendChild(sv('text', { x: X(mod), y: 54, 'text-anchor': 'middle', fill: '#b2c3cf', 'font-size': 11 }, lab)); }
   const nx = X(sess.et.mod);
-  svg.appendChild(sv('path', { d: `M${nx - 6} 8 L${nx + 6} 8 L${nx} 19 Z`, fill: '#f3ece0' }));
+  svg.appendChild(sv('path', { d: `M${nx - 6} 8 L${nx + 6} 8 L${nx} 19 Z`, fill: '#e0ebf3' }));
   svg.setAttribute('aria-label', `New York day from midnight: London 02:00 to 08:00, New York to 15:30, flat by 16:10. It is ${sess.et.hhmm} now.`);
 }
 

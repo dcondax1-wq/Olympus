@@ -106,7 +106,7 @@ def part_a():
         bad = {k: (BK.contrast(v[3], v[4]), BK.contrast(v[4], v[0])) for k, v in BK.PALETTES.items()
                if BK.contrast(v[3], v[4]) < 7 or BK.contrast(v[4], v[0]) < 4.5}
         check("a. every palette: text on paper >= 7:1 and paper on the brand colour >= 4.5:1", not bad, bad)
-        cp = [BK.custom_palette(c) for c in ("#ffcc00", "#3fa9f5", "#e91e63", "#222222", "#7fff00")]
+        cp = [BK.custom_palette(c) for c in ("#0099ff", "#3fa9f5", "#e91e63", "#222222", "#7fff00")]
         check("a. a palette built from a client's colour is readable (paper on primary >= 4.5:1, ink on paper >= 7:1)",
               all(BK.contrast(p[4], p[0]) >= 4.5 and BK.contrast(p[3], p[4]) >= 7 for p in cp), cp)
         check("a. every industry maps to a real mark and palette", all((m == "monogram" or m in BK.MARKS) and p in BK.PALETTES and f in BK.FONT_INFO
@@ -168,13 +168,13 @@ def part_b():
         check("b. the GBP checklist deliverable is written (md + html) with all 18 lines and the honest-rules line",
               len(files) == 2 and md.count("\n| ") >= 18 and "No one can promise a ranking" in md)
         rc = GP.main(["order", "--gig", "review-booster", "--name", "Rivera Plumbing", "--category", "plumber", "--city", "Fort Collins, CO",
-                      "--phone", "(970) 555-0142", "--review-url", "https://g.page/r/example/review", "--colors", "#14213D,#D4A24C,nothex", "--price", "60",
+                      "--phone", "(970) 555-0142", "--review-url", "https://g.page/r/example/review", "--colors", "#14213D,#4C9ED4,nothex", "--price", "60",
                       "--out", os.path.join(tmp, "ord")])
         cl = json.load(open(os.path.join(tmp, "ord", "client.json"), encoding="utf-8"))
         shared = {"id", "name", "trade", "city", "phone", "email", "site_url", "demo_url", "status", "package", "setup_usd", "monthly_usd", "notes"}
         check("b. order writes lead.json (B1) and client.json in the shared client record B4/B5 read (+ review_url, valid brand colours only)",
               rc == 0 and os.path.exists(os.path.join(tmp, "ord", "lead.json")) and shared <= set(cl) and cl["id"] == "rivera-plumbing"
-              and cl["review_url"].endswith("/review") and cl["brand_colors"] == ["#14213D", "#D4A24C"] and cl["setup_usd"] == 60.0, cl)
+              and cl["review_url"].endswith("/review") and cl["brand_colors"] == ["#14213D", "#4C9ED4"] and cl["setup_usd"] == 60.0, cl)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     st = GP.tool_status()

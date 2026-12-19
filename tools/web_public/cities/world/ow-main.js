@@ -120,7 +120,7 @@ function skyLine() {
 function pressDistrict(id) { for (const b of d.querySelectorAll('.dch')) b.setAttribute('aria-pressed', String(b.dataset.d === id)); }
 
 // ------------------------------------------------------------------------------------------------ the card
-const STATE_C = { decide: '#f1c14b', live: '#ffc65a', app: '#ffd98a', bright: '#7ee08a', growing: '#62e8ff', testing: '#ffb347', planned: '#ffb347', ruin: '#ff7a5e', data: '#8fb4ff', paused: '#9aa3c0' };
+const STATE_C = { decide: '#4baff1', live: '#5abdff', app: '#8ad0ff', bright: '#7ee08a', growing: '#62e8ff', testing: '#47b5ff', planned: '#47b5ff', ruin: '#ff7a5e', data: '#8fb4ff', paused: '#9aa3c0' };
 function place(i) { return S.world.places[i]; }
 function districtOf(id) { return (S.world.districts || []).find((x) => x.id === id) || null; }
 function quarterName(p) { const dd = districtOf(p.district); const q = dd && (dd.quarters || []).find((x) => x.id === p.quarter); return q ? q.name : p.quarter; }
@@ -150,7 +150,7 @@ function openPlace(i, o) {
   const dd = districtOf(p.district);
   const chips = el('div', 'chips');
   const st = p.district === 'kalshi' && p.kind !== 'app' && p.state !== 'ruin' ? 'paused' : p.state;
-  const c1 = el('span', 'chip', C.STATE_WORD[st] || st); c1.style.setProperty('--c', STATE_C[st] || '#ffc65a');
+  const c1 = el('span', 'chip', C.STATE_WORD[st] || st); c1.style.setProperty('--c', STATE_C[st] || '#5abdff');
   const c2 = el('span', 'chip ghost', `${dd ? DSHORT[dd.id] || dd.name : ''} › ${quarterName(p)}`);
   chips.append(c1, c2);
   body.append(chips, el('p', 'line', p.line || ''));
@@ -295,7 +295,7 @@ function onFrame() {
 }
 // cities3 2026-11-20: the district billboards = real text pinned over the ZEUS (NQ), Kalshi bot and Business (Money) towers, live numbers from
 // the PC feed and kalshi.json (C.billboards). Three projections a frame; transform only (no layout); hidden off screen or under the top bar.
-const BILLS = [['nq', 'hub/zeus.html', '#ffc65a'], ['kalshi', 'kalshi/', '#7aa7ff'], ['money', 'business/', '#5fe0a0']];
+const BILLS = [['nq', 'hub/zeus.html', '#5abdff'], ['kalshi', 'kalshi/', '#7aa7ff'], ['money', 'business/', '#5fe0a0']];
 function billBox() {
   let box = $('#bills');
   if (box) return box;
@@ -348,7 +348,7 @@ function chooseLabelSet() {
   if (S.sel >= 0) { const p = ps[S.sel]; add('p' + S.sel, p.x, p.top + 2, p.z, p.name, 'sel', p.raw.hue); }
   if (pose.dist > R * 1.5) {
     for (const dd of w.districts || []) add('d' + dd.id, dd.x, 30, dd.z, dd.name, 'dist', dd.hue);
-    add('gate', 0, 52, 0, 'Home · the Gate', 'q', '#ffd890');
+    add('gate', 0, 52, 0, 'Home · the Gate', 'q', '#90d3ff');
   } else {
     const near = (p) => Math.hypot(p.x - pose.tx, p.z - pose.tz);
     const rank = (p) => (p.kind === 'bot' ? 0 : p.raw.href === 'hub/zeus.html' ? 0.5 : p.kind === 'account' ? 1 : p.kind === 'app' ? (p.raw.shortcut ? 2 : 3) : 5) + near(p) / (pose.dist * 0.9);
@@ -371,7 +371,7 @@ function placeLabels() {
     const q = sc.project(c.x, c.y, c.z);
     if (!q.front) { e.style.display = 'none'; continue; }
     if (e.dataset.key !== c.key) {
-      e.dataset.key = c.key; e.className = c.cls || ''; e.textContent = ''; e.style.setProperty('--c', c.c || '#ffc65a');
+      e.dataset.key = c.key; e.className = c.cls || ''; e.textContent = ''; e.style.setProperty('--c', c.c || '#5abdff');
       if (c.cls === 'app') { const p = S.plan.places[+c.key.slice(1)]; if (p && p.raw.glyph) e.append(el('b', '', p.raw.glyph)); }
       e.append(d.createTextNode(c.text));
     }
@@ -417,7 +417,7 @@ function keySheet() {
   const w = S.world, c = w.counts || {};
   b.append(el('p', 'line', w.about || ''));
   const ul = el('ul', 'key');
-  const sw = { 'Gold crown': '#ffc65a', 'Bright tower': '#7ee08a', Scaffold: '#ffb347', Ruin: '#ff6b4a', Vault: '#ffd27a' };
+  const sw = { 'Gold crown': '#5abdff', 'Bright tower': '#7ee08a', Scaffold: '#47b5ff', Ruin: '#ff6b4a', Vault: '#7acaff' };
   for (const [k, v] of w.legend || []) { const li = el('li'); const i = el('i'); i.style.setProperty('--k', sw[k] || '#888'); li.append(i, el('b', '', k), el('span', '', v)); ul.append(li); }
   b.append(ul);
   const g = el('div', 'facts'); g.style.marginTop = '10px';
@@ -612,7 +612,7 @@ function renderFlat() {
       const order = { live: 0, decide: 1, testing: 2, ruin: 3 };
       const hl = el('ul', 'hublist');
       for (const p of hub.slice().sort((a, b) => (order[a.state] ?? 9) - (order[b.state] ?? 9))) {
-        const li = el('li'); li.style.setProperty('--c', STATE_C[p.state] || '#ffc65a');
+        const li = el('li'); li.style.setProperty('--c', STATE_C[p.state] || '#5abdff');
         const money = (p.facts || []).find((f) => f[0] === '$ a month');
         li.append(el('b', '', p.name), el('small', '', `${C.STATE_WORD[p.state] || p.state}${money ? ' · ' + money[1] : ''} · ${p.why || p.line || ''}`));
         if (p.href) { const a = el('a', '', 'Read'); a.href = ROOT + p.href; li.append(a); }

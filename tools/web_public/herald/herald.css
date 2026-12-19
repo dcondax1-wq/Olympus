@@ -1,12 +1,12 @@
 /* AGORA app base (docs/DESIGN_AGORA.md, olympus/agora.css): marble cards, serif headings, gold rule. Only layout lives here; every colour is an --ag-* token.
    Safe areas on every edge; the page ends 176 px above the bottom (Jarvis's orb owns the bottom-right corner); every tap target is at least 44 px; no sideways scroll at 375 px. */
-:root { --acc: var(--oly-accent, #c8a24a); --st: var(--oly-st, env(safe-area-inset-top, 0px)); --sr: var(--oly-sr, env(safe-area-inset-right, 0px)); --sb: var(--oly-sb, env(safe-area-inset-bottom, 0px)); --sl: var(--oly-sl, env(safe-area-inset-left, 0px)); --ink: #f3ece0; --rule: #4a3f30; }
+:root { --acc: var(--oly-accent, #4a96c8); --st: var(--oly-st, env(safe-area-inset-top, 0px)); --sr: var(--oly-sr, env(safe-area-inset-right, 0px)); --sb: var(--oly-sb, env(safe-area-inset-bottom, 0px)); --sl: var(--oly-sl, env(safe-area-inset-left, 0px)); --ink: #e0ebf3; --rule: #4a3f30; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html { background: var(--ag-night, #14110e); }
-body { margin: 0; min-height: var(--oly-vh, 100vh); overflow-x: hidden; font: 500 15px/1.45 var(--ag-sans, -apple-system, system-ui, sans-serif); color: var(--ag-text, #f3ece0); }
+body { margin: 0; min-height: var(--oly-vh, 100vh); overflow-x: hidden; font: 500 15px/1.45 var(--ag-sans, -apple-system, system-ui, sans-serif); color: var(--ag-text, #e0ebf3); }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
-:focus-visible { outline: 2px solid var(--ag-gold, #c8a24a); outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--ag-gold, #4a96c8); outline-offset: 2px; }
 [hidden] { display: none !important; }
 #app { position: relative; z-index: 1; max-width: 1040px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: calc(var(--st) + 14px) calc(var(--sr) + 16px) calc(176px + var(--sb)) calc(var(--sl) + 16px); }
 html.framed #app { padding-top: 12px; }
@@ -23,9 +23,9 @@ html.framed #app { padding-top: 12px; }
 .note { margin: 0; font-size: 13px; color: var(--ag-muted); overflow-wrap: anywhere; }
 .small { margin: 6px 0 0; font-size: 12.5px; color: var(--ag-muted); overflow-wrap: anywhere; }
 .pill { display: inline-flex; align-items: center; min-height: 26px; padding: 0 10px; border-radius: 999px; font: 700 12px var(--ag-sans); border: 1px solid var(--ag-line); color: var(--ag-soft); background: #211c16; white-space: nowrap; }
-.pill.ok { color: var(--ag-olive-text, #a0ac6e); border-color: #4c5530; } .pill.warn { color: var(--ag-sun); border-color: #6e5424; } .pill.bad { color: var(--ag-terra-text, #e08a6b); border-color: #6e3424; }
+.pill.ok { color: var(--ag-olive-text, #a0ac6e); border-color: #4c5530; } .pill.warn { color: var(--ag-sun); border-color: #7c4616; } .pill.bad { color: var(--ag-terra-text, #e08a6b); border-color: #6e3424; }
 .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 16px; border-radius: var(--ag-radius-s, 12px); border: 1px solid var(--ag-line); background: var(--ag-raise); color: var(--ag-text); font: 600 15px var(--ag-sans); }
-.btn[aria-pressed="true"] { border-color: var(--ag-gold); color: var(--ag-gold); background: #2a2217; }
+.btn[aria-pressed="true"] { border-color: var(--ag-gold); color: var(--ag-gold); background: #17222a; }
 .btn[disabled] { opacity: .45; cursor: default; }
 .seg { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; } .row h2 { margin: 0; }
@@ -35,11 +35,11 @@ textarea { width: 100%; min-height: 44px; padding: 10px 12px; border-radius: var
 .foot { margin: 4px 0 0; font-size: 12px; color: var(--ag-muted); }
 
 /* HERALD: the newsstand */
-.hero { border-color: #4a3d28; }
-.stage { position: relative; width: 100%; height: 240px; border-radius: var(--ag-radius-s, 12px); background: radial-gradient(ellipse at 50% 30%, #2d261c, #1d1914 75%); overflow: hidden; }
+.hero { border-color: #283c4a; }
+.stage { position: relative; width: 100%; height: 240px; border-radius: var(--ag-radius-s, 12px); background: radial-gradient(ellipse at 50% 30%, #1c262d, #1d1914 75%); overflow: hidden; }
 .stage canvas, .stage .fallback { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.fallback .sheet { fill: #efe6d2; } .fallback .rod { fill: #9c6b3c; } .fallback .cap { fill: #c8a24a; } .fallback .frame { fill: none; stroke: #9c6b3c; stroke-width: 1; }
-.fallback text { fill: #2a2217; font-family: var(--ag-serif); font-weight: 600; font-size: 15px; } .fallback text.k { fill: #7a5a2c; font-family: var(--ag-sans); font-size: 9px; }
+.fallback .sheet { fill: #d2e3ef; } .fallback .rod { fill: #9c6b3c; } .fallback .cap { fill: #4a96c8; } .fallback .frame { fill: none; stroke: #9c6b3c; stroke-width: 1; }
+.fallback text { fill: #17222a; font-family: var(--ag-serif); font-weight: 600; font-size: 15px; } .fallback text.k { fill: #2c5b7a; font-family: var(--ag-sans); font-size: 9px; }
 .nav { justify-content: space-between; } .nav .when { flex: 1; text-align: center; font-size: 13px; color: var(--ag-soft); min-width: 0; }
 
 /* the paper: ivory ink on night, a real newspaper grid that falls to one column on a phone */
@@ -64,7 +64,7 @@ textarea { width: 100%; min-height: 44px; padding: 10px 12px; border-radius: var
 .story .sf { display: block; margin-top: 5px; font: italic 500 15px/1.4 var(--ag-serif); color: var(--ag-soft); }
 .story .first { display: block; margin-top: 6px; font: 500 15px/1.5 var(--ag-serif); color: var(--ink); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .story .more { display: block; margin-top: 6px; font: 600 13px var(--ag-sans); color: var(--ag-gold); }
-.mark { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; border: 1px solid #6e5424; color: var(--ag-sun); font: 700 11px var(--ag-sans); vertical-align: middle; }
+.mark { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; border: 1px solid #24506e; color: var(--ag-sun); font: 700 11px var(--ag-sans); vertical-align: middle; }
 .boxes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 14px; margin-top: 4px; }
 .box { padding: 12px 12px 14px; border: 1px solid var(--rule); border-top: 3px double var(--rule); min-width: 0; }
 .box h3 { font-size: 18px; margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--rule); }
@@ -83,7 +83,7 @@ textarea { width: 100%; min-height: 44px; padding: 10px 12px; border-radius: var
 .opt.right { border-color: #4c5530; color: var(--ag-olive-text, #a0ac6e); } .opt.wrong { border-color: #6e3424; color: var(--ag-terra-text, #e08a6b); }
 .quiz .why { margin: 6px 0 0; font-size: 13px; color: var(--ag-soft); }
 .iv { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 10px; padding: 10px 0; border-bottom: 1px dotted var(--rule); } .iv:last-child { border-bottom: 0; }
-.iv .face { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #2a2217; border: 1px solid var(--ag-bronze); color: var(--ag-gold); font: 700 15px var(--ag-serif); overflow: hidden; }
+.iv .face { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #17222a; border: 1px solid var(--ag-bronze); color: var(--ag-gold); font: 700 15px var(--ag-serif); overflow: hidden; }
 .iv .face svg { width: 44px; height: 44px; display: block; }
 .iv .who b { font: 700 15px var(--ag-serif); } .iv .who span { display: block; font-size: 12.5px; color: var(--ag-muted); }
 .iv dl { margin: 6px 0 0; } .iv dt { font: italic 600 14px var(--ag-serif); color: var(--ag-soft); margin-top: 6px; } .iv dd { margin: 2px 0 0; font: 500 14.5px/1.45 var(--ag-serif); overflow-wrap: anywhere; }

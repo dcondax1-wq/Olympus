@@ -125,7 +125,7 @@ function pipeCanvas(P) {
     for (let k = 0; k < 2; k++) {
       g.beginPath();
       for (let y = top; y <= bot; y += 6) { const x = cx + (k ? 1 : -1) * wOf(y); y === top ? g.moveTo(x, y) : g.lineTo(x, y); }
-      const gr = g.createLinearGradient(0, top, 0, bot); gr.addColorStop(0, 'rgba(122, 125, 129, .85)'); gr.addColorStop(1, 'rgba(241,193,75,.75)');
+      const gr = g.createLinearGradient(0, top, 0, bot); gr.addColorStop(0, 'rgba(122, 125, 129, .85)'); gr.addColorStop(1, 'rgba(75,175,241,.75)');
       g.strokeStyle = gr; g.lineWidth = 2; g.shadowColor = '#7a7d81'; g.shadowBlur = 14; g.stroke(); g.shadowBlur = 0;
     }
     STATIONS.forEach((st, i) => {
@@ -135,11 +135,11 @@ function pipeCanvas(P) {
         g.strokeStyle = taken ? 'rgba(119,219,137,.9)' : 'rgba(122, 125, 129, .55)';
         g.lineWidth = taken ? 2.4 : 1.3; g.shadowColor = taken ? '#77db89' : '#7a7d81'; g.shadowBlur = 10; g.stroke(); g.shadowBlur = 0;
       }
-      g.fillStyle = taken ? '#77db89' : live ? '#f1c14b' : '#cfd2d6'; g.font = `${taken ? 700 : 600} 12px system-ui, sans-serif`; g.textAlign = 'left';
+      g.fillStyle = taken ? '#77db89' : live ? '#4baff1' : '#cfd2d6'; g.font = `${taken ? 700 : 600} 12px system-ui, sans-serif`; g.textAlign = 'left';
       const n = P.cnt[st.step] || 0;
       g.fillText(taken ? `TAKEN ${n.toLocaleString('en-US')}` : st.gate, 10, y - 4);
       if (!taken) { g.fillStyle = 'rgba(159, 162, 166, .9)'; g.font = '12px system-ui, sans-serif'; g.fillText(`-${n.toLocaleString('en-US')}`, 10, y + 11); }
-      if (live) { g.fillStyle = '#f1c14b'; g.font = '700 12px system-ui, sans-serif'; g.textAlign = 'right'; g.fillText('NOW', W - 10, y - 4); }
+      if (live) { g.fillStyle = '#4baff1'; g.font = '700 12px system-ui, sans-serif'; g.textAlign = 'right'; g.fillText('NOW', W - 10, y - 4); }
     });
     g.fillStyle = 'rgba(207, 210, 214, .9)'; g.font = '600 12px system-ui, sans-serif'; g.textAlign = 'center';
     g.fillText(`${(P.total || 0).toLocaleString('en-US')} setups since 2021 enter here`, cx, 18);
@@ -155,7 +155,7 @@ function pipeCanvas(P) {
     if (P.live != null && P.live >= 0 && P.live < n) {
       const y = yOf(P.live), w = wOf(y);
       g.beginPath(); g.ellipse(cx, y, w, w * 0.22, 0, 0, Math.PI * 2);
-      g.strokeStyle = 'rgba(241,193,75,.95)'; g.lineWidth = 2.4; g.shadowColor = '#f1c14b'; g.shadowBlur = 22 + 8 * Math.sin(t / 300); g.stroke(); g.shadowBlur = 0;
+      g.strokeStyle = 'rgba(75,175,241,.95)'; g.lineWidth = 2.4; g.shadowColor = '#4baff1'; g.shadowBlur = 22 + 8 * Math.sin(t / 300); g.stroke(); g.shadowBlur = 0;
     }
     // particles
     for (const p of S.parts) {
@@ -180,7 +180,7 @@ function pipeCanvas(P) {
     latest.forEach((r, k) => {
       const m = per[r.i], ang = Math.PI * (0.15 + 0.7 * ((r.k - 0.5) / m)) + (REDUCE || L ? 0 : t / 9000);
       const w = wOf(yOf(r.i)), x = cx - Math.cos(ang) * w * 0.82, y = yOf(r.i) + Math.sin(ang) * w * 0.22 * 0.82;
-      g.beginPath(); g.arc(x, y, 5.5, 0, Math.PI * 2); g.fillStyle = '#f1c14b'; g.shadowColor = '#f1c14b'; g.shadowBlur = 16 + (REDUCE ? 0 : 6 * Math.sin(t / 400 + k)); g.fill(); g.shadowBlur = 0;
+      g.beginPath(); g.arc(x, y, 5.5, 0, Math.PI * 2); g.fillStyle = '#4baff1'; g.shadowColor = '#4baff1'; g.shadowBlur = 16 + (REDUCE ? 0 : 6 * Math.sin(t / 400 + k)); g.fill(); g.shadowBlur = 0;
       g.fillStyle = '#000'; g.font = '700 7px system-ui, sans-serif'; g.textAlign = 'center'; g.fillText(r.side[0], x, y + 2.5);
     });
     S.drawn++;

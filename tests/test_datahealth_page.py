@@ -128,7 +128,7 @@ def part_b():
     check("b. GET only", "method: \"GET\"" in js and not re.search(r"method:\s*\"(POST|PUT|DELETE)", js))
     check("b. no external script / CDN", not re.search(r"src=\"https?:", html))
     css = open(os.path.join(WEB, "nq", "datahealth.css"), encoding="utf-8").read()
-    check("b. NQ Summit colours (2026-12-15): #0f1012, gold, mint; no violet", all(c in css for c in ("#0f1012", "#f1c14b", "#77db89")) and not any(v in css.lower() for v in ("#9d59ee", "#3e255e", "#4d2e76", "#16131e")))
+    check("b. NQ Summit colours (2026-12-15): #0f1012, gold, mint; no violet", all(c in css for c in ("#0f1012", "#4baff1", "#77db89")) and not any(v in css.lower() for v in ("#9d59ee", "#3e255e", "#4d2e76", "#16131e")))
 
 
 class _Quiet(http.server.SimpleHTTPRequestHandler):

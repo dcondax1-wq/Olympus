@@ -42,8 +42,8 @@ export class Polis {
     this.group.scale.setScalar(CITY_SCALE);
     this.group.position.y = FLOOR * (1 - CITY_SCALE); // keep the terraces at their authored floor
     scene.add(this.group);
-    const stone = M.marble({ color: '#24272b', vein: '#64573a', scale: 0.14, roughness: 0.56 });
-    const metal = M.metal({ kind: 'gold', color: '#a88a5a', roughness: 0.33 });
+    const stone = M.marble({ color: '#24272b', vein: '#3a5364', scale: 0.14, roughness: 0.56 });
+    const metal = M.metal({ kind: 'gold', color: '#5a89a8', roughness: 0.33 });
     const light = M.neon({ color: '#dee1e5', intensity: 2.5, fog: true });
     // Three stepped districts make the buildings sit on a visible piece of terrain.
     this.terraces = [0, 1, 2].map((i) => {
@@ -89,7 +89,7 @@ export class Polis {
       o.scale.set(w, h, d); o.updateMatrix(); this.nightBlocks.setMatrixAt(bs(i), o.matrix);
       o.position.y = FLOOR + h + 0.24; o.scale.set(w * 1.03, 1, d * 1.03);         // the 0.24 slab's top face
       o.updateMatrix(); this.nightRoofs.setMatrixAt(bs(i), o.matrix);
-      const lit = hash(i + 401) < 0.22 ? '#aabb54' : hash(i + 403) < 0.05 ? '#c39f4a' : '#e7812e';
+      const lit = hash(i + 401) < 0.22 ? '#aabb54' : hash(i + 403) < 0.05 ? '#4a93c3' : '#e7812e';
       this.nightRoofs.setColorAt(bs(i), new T.Color(lit));
     }
     this.nightBlocks.instanceMatrix.needsUpdate = this.nightRoofs.instanceMatrix.needsUpdate = true;
@@ -107,7 +107,7 @@ export class Polis {
       o.rotation.set(0, -a, 0);
       o.position.set(x, FLOOR + 0.24, z);                                           // the 0.24 slab's top face
       o.scale.set(w * 1.48, 1, w * 1.28); o.updateMatrix(); this.parcels.setMatrixAt(ts(i), o.matrix);
-      const lit = hash(i + 55) < 0.18 ? '#9bab4d' : hash(i + 56) < 0.08 ? '#b99746' : '#a95322';
+      const lit = hash(i + 55) < 0.18 ? '#9bab4d' : hash(i + 56) < 0.08 ? '#468bb9' : '#a95322';
       this.parcels.setColorAt(ts(i), new T.Color(lit));
       o.position.set(x, FLOOR + h / 2, z);
       o.scale.set(w, h, w * 0.82); o.updateMatrix(); this.towers.setMatrixAt(ts(i), o.matrix);
@@ -117,7 +117,7 @@ export class Polis {
       o.scale.set(w * 0.8, 1.8, w * 0.8); o.updateMatrix(); this.roofs.setMatrixAt(ts(i), o.matrix);
       // Three small lit floors read as a dense night city from the phone camera.
       // These are decorative: tower count and color never encode market results.
-      const windowColor = new T.Color(hash(i + 31) < 0.18 ? '#d0e567' : hash(i + 32) < 0.08 ? '#ebca7f' : '#eb8f3d');
+      const windowColor = new T.Color(hash(i + 31) < 0.18 ? '#d0e567' : hash(i + 32) < 0.08 ? '#7fc0eb' : '#eb8f3d');
       for (let j = 0; j < WINDOWS; j++) {
         o.position.set(x + Math.cos(a) * w * 0.43, FLOOR + h * (0.28 + j * 0.22), z + Math.sin(a) * w * 0.43);
         o.scale.set(w * 0.44, 0.65, 1); o.updateMatrix();                            // the fin's side face (it was 0.16 thick)
@@ -135,7 +135,7 @@ export class Polis {
     this.parcels.instanceColor.needsUpdate = true;
     this.beacons = [];
     this.activeBeacons = 0;
-    const beaconMat = M.neon({ color: '#ebc775', intensity: 3, fog: true });
+    const beaconMat = M.neon({ color: '#75bceb', intensity: 3, fog: true });
     for (let i = 0; i < BEACONS; i++) {
       const a = i * Math.PI * 2 / BEACONS + 0.32, r = 91;
       const column = new T.Mesh(new T.CylinderGeometry(0.18, 0.7, 43, 8), beaconMat.clone());
@@ -148,8 +148,8 @@ export class Polis {
         new T.Vector3(0, FLOOR + 0.5, 0),
         new T.Vector3(Math.cos(a) * r * 0.55, FLOOR + 0.5, Math.sin(a) * r * 0.55),
         new T.Vector3(column.position.x, FLOOR + 0.5, column.position.z),
-      ]), new T.LineBasicMaterial({ color: '#ebc775', transparent: true, opacity: 0.48, depthWrite: false }));
-      const pad = new T.Mesh(new T.RingGeometry(2.6, 3.8, 24), M.neon({ color: '#ebc775', intensity: 1.8, opacity: 0.62, fog: true }));
+      ]), new T.LineBasicMaterial({ color: '#75bceb', transparent: true, opacity: 0.48, depthWrite: false }));
+      const pad = new T.Mesh(new T.RingGeometry(2.6, 3.8, 24), M.neon({ color: '#75bceb', intensity: 1.8, opacity: 0.62, fog: true }));
       pad.rotation.x = -Math.PI / 2;
       pad.position.set(column.position.x, FLOOR + 0.18, column.position.z);
       this.group.add(column, crown, route, pad);
@@ -166,7 +166,7 @@ export class Polis {
     this.group.add(this.paths);
     // Elevated district loops echo Data City's colored night routes. They are
     // decorative connections, never level, signal, or order paths.
-    this.skyways = ['#eb8f3d', '#d0e567', '#ebca7f'].map((color, district) => {
+    this.skyways = ['#eb8f3d', '#d0e567', '#7fc0eb'].map((color, district) => {
       const r = 89 + district * 31, y = FLOOR + 20 + district * 4;
       const points = Array.from({ length: 96 }, (_, k) => {
         const a = k * Math.PI * 2 / 96;
@@ -207,9 +207,9 @@ export class Polis {
       if (active) {
         const side = levels[i].dist >= 0 ? 1 : -1;
         column.scale.y = 0.48 + Math.min(0.52, Math.abs(levels[i].dist || 0) / 150);
-        column.material.color.set(side > 0 ? '#ebc775' : '#ebbe98').multiplyScalar(3);
-        route.material.color.set(side > 0 ? '#ebc775' : '#ebbe98');
-        pad.material.color.set(side > 0 ? '#ebc775' : '#ebbe98').multiplyScalar(1.8);
+        column.material.color.set(side > 0 ? '#75bceb' : '#ebbe98').multiplyScalar(3);
+        route.material.color.set(side > 0 ? '#75bceb' : '#ebbe98');
+        pad.material.color.set(side > 0 ? '#75bceb' : '#ebbe98').multiplyScalar(1.8);
       }
     });
   }

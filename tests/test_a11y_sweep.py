@@ -52,7 +52,7 @@ GOOD = HEAD + """<style>
  html { font-size: 100%; }
  body { margin: 0; background: #111; color: #eee; font-size: 1rem; padding-bottom: 80px; }
  button { min-width: 2.75rem; min-height: 2.75rem; font-size: 1rem; background: #333; color: #fff; border: 0; }
- button:focus-visible { outline: 3px solid #c8a24a; }
+ button:focus-visible { outline: 3px solid #4a96c8; }
  .bar { position: fixed; left: 0; right: 0; bottom: 0; padding-bottom: env(safe-area-inset-bottom); background: #222; }
  .up { color: #4caf50; }
  @media (prefers-reduced-motion: no-preference) { .spin { animation: spin 2s linear infinite; } }

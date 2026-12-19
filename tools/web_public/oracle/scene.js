@@ -36,7 +36,7 @@ export class Scene {
     this.camera = new THREE.PerspectiveCamera(50, 1, 0.1, 800);
     // the OLYMPUS render core (docs/OLYMPUS_RENDER.md): ACES + sRGB, the environment light, bloom, 4x MSAA on HD, FXAA on LITE. 'display'
     // space: the glow shaders keep the colours they were tuned in. The pixel size comes from resize() (the band logic below).
-    this.rc = createRenderer({ canvas, scene: this.scene, camera: this.camera, space: 'display', env: 'night', tint: '#f1c14b', theme: { sky: '#383b3f', fog: '#1d2024', emissive: '#f1c14b', bloom: '#f1c14b', accent: '#f1c14b' }, autoSize: false,
+    this.rc = createRenderer({ canvas, scene: this.scene, camera: this.camera, space: 'display', env: 'night', tint: '#4baff1', theme: { sky: '#383b3f', fog: '#1d2024', emissive: '#4baff1', bloom: '#4baff1', accent: '#4baff1' }, autoSize: false,
       fitCamera: false, adapt: false, maxDpr: 1.75, exposure: 1, bloom: { strength: 0.24, radius: 0.55, threshold: 0.9 },
       grade: { vignette: 0.34, grain: 0.03 } });
     this.renderer = this.rc.renderer;

@@ -24,8 +24,8 @@ const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'], ND = 5, CAP = 24 * ND;
 const KZ = [[9.5, 11.5], [13.5, 15.5]];                  // killzones in ET hours (the default zones)
 const RISE = 1, MOVE = 2, SINK = 4;
 const C = { good: new THREE.Color('#2ee59d'), mid: new THREE.Color('#8b5cf6'), bad: new THREE.Color('#ff2bd6'),
-  gold: new THREE.Color('#ffd98a'), red: new THREE.Color('#ff5a7a'), none: new THREE.Color('#c4b5fd') };
-const CSS = { good: '#4ef0b0', bad: '#ff7ad9', gold: '#ffe7a8', red: '#ff8a9e', kz: '#5eead4', none: '#c4b5fd' };
+  gold: new THREE.Color('#8ad0ff'), red: new THREE.Color('#ff5a7a'), none: new THREE.Color('#c4b5fd') };
+const CSS = { good: '#4ef0b0', bad: '#ff7ad9', gold: '#a8dcff', red: '#ff8a9e', kz: '#5eead4', none: '#c4b5fd' };
 const _v = new THREE.Vector3(), _v2 = new THREE.Vector2(), _m = new THREE.Matrix4(), _c = new THREE.Color(), _k = new THREE.Color();
 const hhmm = (h) => String(h).padStart(2, '0') + ':00';
 // average R -> colour: magenta (-1R) .. neutral violet (0) .. green (+1R), saturating beyond

@@ -1,7 +1,7 @@
 /* OLYMPUS HQ (day-olyworld 2026-12-07): black, metal, blue, violet, gold. The scene is the canvas; everything here is the glass on top. */
 :root {
-  --wd-bg: #03050a; --wd-ink: #eaf0ff; --wd-dim: #9aa8c6; --wd-gold: #ffcf7a; --wd-blue: #6fb2ff; --wd-violet: #a48bff;
-  --wd-glass: rgba(8, 12, 24, 0.62); --wd-line: rgba(150, 180, 255, 0.18); --wd-up: #7df0b4; --wd-down: #ff7a7a; --wd-warn: #ffbf5a;
+  --wd-bg: #03050a; --wd-ink: #eaf0ff; --wd-dim: #9aa8c6; --wd-gold: #7acaff; --wd-blue: #6fb2ff; --wd-violet: #a48bff;
+  --wd-glass: rgba(8, 12, 24, 0.62); --wd-line: rgba(150, 180, 255, 0.18); --wd-up: #7df0b4; --wd-down: #ff7a7a; --wd-warn: #ffa75a;
   --wd-safe-t: env(safe-area-inset-top, 0px); --wd-safe-b: env(safe-area-inset-bottom, 0px);
 }
 html, body { margin: 0; height: 100%; background: var(--wd-bg); color: var(--wd-ink); overflow: hidden; overscroll-behavior: none;
@@ -82,7 +82,7 @@ html.wd-intro-on .wd-legend, html.wd-intro-on .wd-tags { opacity: 0; }
 
 /* the portal: a ring of light opens from the landmark and swallows the screen */
 .wd-portal { position: absolute; inset: 0; z-index: 9; pointer-events: none; opacity: 0;
-  background: radial-gradient(circle at var(--px, 50%) var(--py, 50%), #fff7e6 0, #ffd58a 6%, rgba(120, 160, 255, 0.95) 14%, #070b18 32%, #020308 60%);
+  background: radial-gradient(circle at var(--px, 50%) var(--py, 50%), #fff7e6 0, #8ad0ff 6%, rgba(120, 160, 255, 0.95) 14%, #070b18 32%, #020308 60%);
   clip-path: circle(0% at var(--px, 50%) var(--py, 50%)); -webkit-clip-path: circle(0% at var(--px, 50%) var(--py, 50%)); }
 .wd-portal.on { opacity: 1; animation: wdPortal 0.62s cubic-bezier(0.7, 0, 0.3, 1) forwards; }
 @keyframes wdPortal { from { clip-path: circle(0% at var(--px, 50%) var(--py, 50%)); -webkit-clip-path: circle(0% at var(--px, 50%) var(--py, 50%)); }

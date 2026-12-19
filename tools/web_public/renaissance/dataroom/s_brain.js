@@ -162,7 +162,7 @@ function infoCard(THREE, H, row, deg, folder, k) {
   if (parts[0]) kv('NOTE', parts[0]);
   if (parts.length > 1) kv('HOLDS', parts.slice(1, 4).join(' · '), '#cdb8aa');
   g.font = `500 6px ${MONO}`; g.fillStyle = '#8f7c71'; g.fillText('LINKS', 8, y);
-  g.font = `600 7.5px ${MONO}`; g.fillStyle = '#ffc247'; g.textAlign = 'right'; g.fillText(fit(g, `${deg} links · ${folder}`, W - 50), W - 8, y); g.textAlign = 'left';
+  g.font = `600 7.5px ${MONO}`; g.fillStyle = '#47b5ff'; g.textAlign = 'right'; g.fillText(fit(g, `${deg} links · ${folder}`, W - 50), W - 8, y); g.textAlign = 'left';
   g.fillStyle = 'rgba(214,96,62,.85)'; g.fillRect(8, Hh - 6, W * 0.42, 1.5);
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.minFilter = THREE.LinearFilter; tex.generateMipmaps = false;
   return { tex, W, Hh };
@@ -243,7 +243,7 @@ export default {
           float sharp = exp(-r * r * 4.5);
           float disc = smoothstep(1., .5, r) * (.8 + .2 * smoothstep(.3, .9, r));
           float a = mix(sharp, disc * .55, vB) * vA;
-          vec3 c = mix(vC, vec3(dot(vC, vec3(.42, .4, .18))) * vec3(1.06, .9, .84), vB * .4);   /* out of focus: paler, like the reference's bokeh */
+          vec3 c = mix(vC, vec3(dot(vC, vec3(0.18, 0.33, 0.42))) * vec3(1.06, .9, .84), vB * .4);   /* out of focus: paler, like the reference's bokeh */
           c += vec3(.95, .8, .7) * pow(sharp, 5.) * (1. - vB) * .3;                               /* in focus: a cream core */
           gl_FragColor = vec4(c * a, a); }`,
       vertexColors: true, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending,
@@ -540,7 +540,7 @@ export default {
         const h = ctx.label(txt, { cls: q ? 'is-dim' : '' });
         if (q === 0 && h.el) {                                      // the loaded node: the reference's gold-framed tag
           const s = h.el.querySelector('span');
-          if (s) { s.style.color = '#ffd27a'; s.style.background = 'rgba(22,13,4,.8)'; s.style.border = '1px solid rgba(255,194,71,.78)'; s.style.boxShadow = '0 0 10px rgba(255,170,60,.25)'; }
+          if (s) { s.style.color = '#7acaff'; s.style.background = 'rgba(22,13,4,.8)'; s.style.border = '1px solid rgba(71,181,255,.78)'; s.style.boxShadow = '0 0 10px rgba(255,170,60,.25)'; }
         }
         L.push({ q, h, left: false, wpx: txt.length * 7.3 + 26 });
       }

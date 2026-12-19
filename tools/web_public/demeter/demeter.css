@@ -1,12 +1,12 @@
 /* AGORA app base (docs/DESIGN_AGORA.md, olympus/agora.css): marble cards, serif headings, gold rule. Only layout lives here; every colour is an --ag-* token.
    Safe areas on every edge; the page ends 176 px above the bottom (Jarvis's orb owns the bottom-right corner); every tap target is at least 44 px; no sideways scroll at 375 px. */
-:root { --acc: var(--oly-accent, #c8a24a); --st: var(--oly-st, env(safe-area-inset-top, 0px)); --sr: var(--oly-sr, env(safe-area-inset-right, 0px)); --sb: var(--oly-sb, env(safe-area-inset-bottom, 0px)); --sl: var(--oly-sl, env(safe-area-inset-left, 0px)); }
+:root { --acc: var(--oly-accent, #4a96c8); --st: var(--oly-st, env(safe-area-inset-top, 0px)); --sr: var(--oly-sr, env(safe-area-inset-right, 0px)); --sb: var(--oly-sb, env(safe-area-inset-bottom, 0px)); --sl: var(--oly-sl, env(safe-area-inset-left, 0px)); }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html { background: var(--ag-night, #14110e); }
-body { margin: 0; min-height: var(--oly-vh, 100vh); overflow-x: hidden; font: 500 15px/1.45 var(--ag-sans, -apple-system, system-ui, sans-serif); color: var(--ag-text, #f3ece0); }
+body { margin: 0; min-height: var(--oly-vh, 100vh); overflow-x: hidden; font: 500 15px/1.45 var(--ag-sans, -apple-system, system-ui, sans-serif); color: var(--ag-text, #e0ebf3); }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
-:focus-visible { outline: 2px solid var(--ag-gold, #c8a24a); outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--ag-gold, #4a96c8); outline-offset: 2px; }
 [hidden] { display: none !important; }
 #app { position: relative; z-index: 1; max-width: 640px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: calc(var(--st) + 14px) calc(var(--sr) + 16px) calc(176px + var(--sb)) calc(var(--sl) + 16px); }
 html.framed #app { padding-top: 12px; }
@@ -31,9 +31,9 @@ html.framed #app { padding-top: 12px; }
 .kv { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; margin: 0; font-size: 14px; }
 .kv dt { color: var(--ag-soft); } .kv dd { margin: 0; text-align: right; font-family: var(--ag-num); font-variant-numeric: tabular-nums; font-weight: 600; }
 .pill { display: inline-flex; align-items: center; min-height: 26px; padding: 0 10px; border-radius: 999px; font: 700 12px var(--ag-sans); border: 1px solid var(--ag-line); color: var(--ag-soft); background: var(--ag-s1, #211c16); }
-.pill.ok { color: var(--ag-olive-text); border-color: #4c5530; } .pill.warn { color: var(--ag-sun); border-color: #6e5424; } .pill.bad { color: var(--ag-terra-text); border-color: #6e3424; } .pill.info { color: var(--ag-aegean-text, #7fa7c2); border-color: #2f4a5c; }
+.pill.ok { color: var(--ag-olive-text); border-color: #4c5530; } .pill.warn { color: var(--ag-sun); border-color: #7c4616; } .pill.bad { color: var(--ag-terra-text); border-color: #6e3424; } .pill.info { color: var(--ag-aegean-text, #7fa7c2); border-color: #2f4a5c; }
 .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 16px; border-radius: var(--ag-radius-s, 12px); border: 1px solid var(--ag-line); background: var(--ag-raise); color: var(--ag-text); font: 600 15px var(--ag-sans); }
-.btn[aria-pressed="true"], .btn.on { border-color: var(--ag-gold); color: var(--ag-gold); background: var(--ag-s3, #2a2217); }
+.btn[aria-pressed="true"], .btn.on { border-color: var(--ag-gold); color: var(--ag-gold); background: var(--ag-s3, #17222a); }
 .seg { display: flex; flex-wrap: wrap; gap: 8px; }
 .ag-bar { height: 10px; } .ag-bar.red > i { background: linear-gradient(90deg, #7a3a24, var(--ag-terra)); } .ag-bar.green > i { background: linear-gradient(90deg, #5a6338, var(--ag-olive)); } .ag-bar.amber > i { background: linear-gradient(90deg, #9c6b3c, var(--ag-sun)); }
 .ag-bar > i { transition: width var(--ag-d3, 340ms) var(--ag-ease, ease-out); }
@@ -50,7 +50,7 @@ html[data-oly-lite="1"] .ag-card { box-shadow: none; }
 .pill { white-space: nowrap; }
 .pick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .pickbtn { display: grid; justify-items: center; gap: 0; min-height: 44px; padding: 8px 4px 10px; border-radius: 14px; border: 1px solid var(--ag-line); background: var(--ag-s1, #211c16); color: var(--ag-text); text-align: center; }
-.pickbtn[aria-pressed="true"] { border-color: var(--ag-gold); background: var(--ag-s3, #2a2217); box-shadow: inset 0 0 0 1px var(--ag-gold); }
+.pickbtn[aria-pressed="true"] { border-color: var(--ag-gold); background: var(--ag-s3, #17222a); box-shadow: inset 0 0 0 1px var(--ag-gold); }
 .pickbtn b { font: 700 15px var(--ag-serif); } .pickbtn .note { font-size: 12px; }
 .dial { display: block; width: 100%; height: auto; } .dial.small { max-width: 110px; }
 .dialbox { max-width: 320px; width: 100%; margin: 0 auto; }
@@ -67,5 +67,5 @@ html[data-oly-lite="1"] .ag-card { box-shadow: none; }
 html:not(.framed) #app { padding-bottom: calc(96px + var(--sb)); }
 /* day-arenas 2026-11-20: the dial follows the look (light themes: ink on paper) */
 svg.dial > path:first-child { stroke: var(--ag-s4, #2b251d); }
-svg.dial > text:nth-of-type(1) { fill: var(--ag-text, #f3ece0); }
-svg.dial > text:nth-of-type(2) { fill: var(--ag-soft, #cfc4b2); }
+svg.dial > text:nth-of-type(1) { fill: var(--ag-text, #e0ebf3); }
+svg.dial > text:nth-of-type(2) { fill: var(--ag-soft, #b2c3cf); }

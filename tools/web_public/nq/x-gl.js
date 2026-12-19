@@ -22,7 +22,7 @@
   var me = d.currentScript;
   var base = (function () { try { return new w.URL('./', me && me.src ? me.src : w.location.href).href; } catch (e) { return ''; } })();
   var THREE_URL = (me && me.getAttribute('data-three')) || base + '../jarvis/three.module.min.js';
-  var C = { violet: '#9d59ee', violetDeep: '#3e255e', violetMid: '#4d2e76', gold: '#f1c14b', mint: '#77db89', red: '#ff4d6a', white: '#f6f1ff', card: '#16131e', black: '#000000' };
+  var C = { violet: '#9d59ee', violetDeep: '#3e255e', violetMid: '#4d2e76', gold: '#4baff1', mint: '#77db89', red: '#ff4d6a', white: '#f6f1ff', card: '#16131e', black: '#000000' };
   var RANK = { off: 0, low: 1, high: 2 };
 
   function lsGet(k) { try { return w.localStorage.getItem(k); } catch (e) { return null; } }
@@ -823,11 +823,11 @@
         '  float n1 = texture2D(uNeb, uv * 0.7 + vec2(uTime * 0.002, 0.0)).r, n2 = texture2D(uNeb, uv * 1.6 - vec2(uTime * 0.003, 0.0) + n1 * 0.3).g;',
         '  float neb = smoothstep(0.45, 1.0, n1 * 0.6 + n2 * 0.55) * smoothstep(-0.05, 0.25, y);',
         '  vec3 col = mix(vec3(0.05, 0.02, 0.10), vec3(0.008, 0.004, 0.02), smoothstep(0.0, 0.7, y));',
-        '  col += vec3(0.62, 0.35, 0.93) * neb * 0.32 + vec3(0.95, 0.76, 0.3) * pow(neb, 4.0) * 0.12;',
+        '  col += vec3(0.62, 0.35, 0.93) * neb * 0.32 + vec3(0.30, 0.69, 0.95) * pow(neb, 4.0) * 0.12;',
         '  col += vec3(0.40, 0.18, 0.70) * exp(-abs(y) * 9.0) * 0.55;',                       // horizon band
         '  float s = max(dot(d, uSun), 0.0);',
         '  float rays = 0.6 + 0.4 * sin(atan(d.y - uSun.y, d.x - uSun.x) * 22.0 + uTime * 0.15);',
-        '  col += vec3(0.95, 0.70, 0.35) * pow(s, 1400.0) * 0.6 + vec3(0.95, 0.65, 0.4) * pow(s, 120.0) * 0.14 + vec3(0.62, 0.35, 0.93) * pow(s, 14.0) * 0.16 * rays;',   // a low sun + faint god-rays
+        '  col += vec3(0.35, 0.71, 0.95) * pow(s, 1400.0) * 0.6 + vec3(0.95, 0.65, 0.4) * pow(s, 120.0) * 0.14 + vec3(0.62, 0.35, 0.93) * pow(s, 14.0) * 0.16 * rays;',   // a low sun + faint god-rays
         '  vec3 g = floor(d * 220.0); float h = hash(g);',
         '  col += vec3(0.9, 0.85, 1.0) * step(0.9975, h) * (0.5 + 0.5 * sin(uTime * (1.0 + h * 3.0) + h * 50.0)) * smoothstep(0.0, 0.2, y) * 1.4;',
         '  float au = texture2D(uNeb, vec2(uv.x * 0.5 + uTime * 0.004, 0.3)).g;',   // aurora curtains: the sky is never a void
@@ -843,7 +843,7 @@
       transparent: true, depthWrite: false, blending: T.AdditiveBlending,
       uniforms: { uP: { value: 0 } },
       vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-      fragmentShader: 'uniform float uP; varying vec2 vUv; void main(){ float x = 1.0 - vUv.x; vec3 c = x < uP ? vec3(0.95, 0.76, 0.29) * 1.6 : vec3(0.45, 0.25, 0.75) * 0.45; float head = exp(-abs(x - uP) * 90.0); gl_FragColor = vec4(c + vec3(1.0, 0.9, 0.6) * head * 2.5, 1.0); }'
+      fragmentShader: 'uniform float uP; varying vec2 vUv; void main(){ float x = 1.0 - vUv.x; vec3 c = x < uP ? vec3(0.29, 0.69, 0.95) * 1.6 : vec3(0.45, 0.25, 0.75) * 0.45; float head = exp(-abs(x - uP) * 90.0); gl_FragColor = vec4(c + vec3(0.60, 0.84, 1.00) * head * 2.5, 1.0); }'
     }));
     A.arc.position.set(0, -6, -95); sc.add(A.arc);
     A.bead = H.glowSprite('gold', 2.6); A.bead.material.opacity = 0.75; sc.add(A.bead);
@@ -1273,7 +1273,7 @@
     var NOISE = [
       'float h3(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }',
       'float n3(vec3 x){ vec3 i = floor(x); vec3 f = fract(x); f = f * f * (3.0 - 2.0 * f);',
-      '  return mix(mix(mix(h3(i), h3(i + vec3(1.0, 0.0, 0.0)), f.x), mix(h3(i + vec3(0.0, 1.0, 0.0)), h3(i + vec3(1.0, 1.0, 0.0)), f.x), f.y),',
+      '  return mix(mix(mix(h3(i), h3(i + vec3(1.0, 0.0, 0.0)), f.x), mix(h3(i + vec3(0.0, 1.0, 0.0)), h3(i + vec3(0.00, 0.60, 1.00)), f.x), f.y),',
       '             mix(mix(h3(i + vec3(0.0, 0.0, 1.0)), h3(i + vec3(1.0, 0.0, 1.0)), f.x), mix(h3(i + vec3(0.0, 1.0, 1.0)), h3(i + vec3(1.0, 1.0, 1.0)), f.x), f.y), f.z); }',
       'float fbm3(vec3 p){ float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a * n3(p); p *= 2.03; a *= 0.5; } return s; }'
     ].join('\n');
@@ -1338,7 +1338,7 @@
           'void main(){',
           '  float fr = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 2.0);',
           '  float scan = smoothstep(0.42, 0.5, fract(vW.y * uL - uTime * 0.6)) * 0.35 + smoothstep(0.97, 1.0, fract(vW.y * 0.35 - uTime * 0.25)) * 0.9;',
-          '  vec3 iri = mix(uC, mix(vec3(0.47, 0.86, 0.54), vec3(0.95, 0.76, 0.29), fr), fr * 0.45);',
+          '  vec3 iri = mix(uC, mix(vec3(0.47, 0.86, 0.54), vec3(0.29, 0.69, 0.95), fr), fr * 0.45);',
           '  gl_FragColor = vec4(iri * (0.22 + fr * 1.3 + scan * 0.35), (0.16 + fr * 0.7 + scan * 0.2) * uO);',
           '}'].join('\n'),
         transparent: true, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide
@@ -1449,7 +1449,7 @@
        em.burst(n, overrides) -> ms until the last one fades (c.invalidate(ms) in still views); em.rate = per second (continuous).
        Motion lives in the vertex shader (start pos + velocity + gravity, by age): the CPU writes only the newly emitted slots. */
     var PRESETS = {
-      money: { color: 'gold', color2: '#fff3c4', size: 0.13, life: 1.8, speed: 1.4, spread: 0.35, dir: [0, 1, 0], gravity: [0, -0.9, 0], drag: 0.4 },
+      money: { color: 'gold', color2: '#c4e7ff', size: 0.13, life: 1.8, speed: 1.4, spread: 0.35, dir: [0, 1, 0], gravity: [0, -0.9, 0], drag: 0.4 },
       orders: { color: 'mint', color2: 'violet', size: 0.09, life: 1.1, speed: 3.2, spread: 0.08, dir: [1, 0, 0], gravity: [0, 0, 0], drag: 0.1 },
       liquidity: { color: 'violet', color2: 'mint', size: 0.18, life: 4.5, speed: 0.25, spread: 1, dir: [0, 1, 0], gravity: [0, 0.05, 0], drag: 0.6 }
     };

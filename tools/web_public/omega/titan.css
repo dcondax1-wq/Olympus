@@ -5,7 +5,7 @@
 /* ---------- the price ---------- */
 .t-quote { position: relative; margin: 6px 0 0; padding: 12px 14px 12px; border-radius: var(--r); cursor: pointer;
   background: linear-gradient(180deg, rgba(4,7,10,.62), rgba(7,10,13,.42)); backdrop-filter: blur(8px) saturate(1.2); -webkit-backdrop-filter: blur(8px) saturate(1.2);
-  box-shadow: inset 0 1px 0 rgba(241,193,75,.16), inset 0 0 0 1px rgba(122,125,128,.14), 0 14px 34px rgba(0,0,0,.35); }
+  box-shadow: inset 0 1px 0 rgba(75,175,241,.16), inset 0 0 0 1px rgba(122,125,128,.14), 0 14px 34px rgba(0,0,0,.35); }
 .t-q-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .t-sym { font-size: 11px; letter-spacing: .22em; text-transform: uppercase; color: var(--gold); text-shadow: 0 1px 2px #000, 0 0 12px rgba(0,0,0,.9); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .t-q-px { margin: 4px 0 2px; font: 600 50px/1 var(--f-ui); letter-spacing: -.02em; color: #fff; font-variant-numeric: tabular-nums;
@@ -43,7 +43,7 @@ html.oly-full .t-hud .pulse { animation: tPulse 2.4s ease-in-out infinite; }
 .t-rib i { display: block; height: 100%; }
 .t-rib i.asia { background: linear-gradient(90deg, rgba(122,125,128,.45), rgba(122,125,128,.30)); }
 .t-rib i.london { background: linear-gradient(90deg, rgba(80,220,255,.32), rgba(80,220,255,.22)); }
-.t-rib i.ny { background: linear-gradient(90deg, rgba(241,193,75,.42), rgba(241,193,75,.26)); }
+.t-rib i.ny { background: linear-gradient(90deg, rgba(75,175,241,.42), rgba(75,175,241,.26)); }
 .t-rib i.closed { background: repeating-linear-gradient(135deg, rgba(155,158,161,.18) 0 3px, rgba(155,158,161,.05) 3px 6px); }
 .t-rib i.cur { box-shadow: inset 0 0 0 1px rgba(255,255,255,.35); }
 .t-rib-wrap { position: relative; }
@@ -53,12 +53,12 @@ html.oly-full .t-hud .pulse { animation: tPulse 2.4s ease-in-out infinite; }
 .t-rib-lab span:first-child { transform: none; }
 
 /* ---------- chart ---------- */
-.t-chart { padding: 6px 4px 10px; overflow: hidden; background: rgba(5,8,11,.88); box-shadow: inset 0 1px 0 rgba(241,193,75,.14), inset 0 0 0 1px rgba(122,125,128,.12), 0 16px 40px rgba(0,0,0,.45); }
+.t-chart { padding: 6px 4px 10px; overflow: hidden; background: rgba(5,8,11,.88); box-shadow: inset 0 1px 0 rgba(75,175,241,.14), inset 0 0 0 1px rgba(122,125,128,.12), 0 16px 40px rgba(0,0,0,.45); }
 .t-chart-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 8px 0 6px; }
 .t-tf { display: inline-flex; gap: 2px; }
 .t-tf button, .t-reset { min-height: 44px; min-width: 44px; padding: 0 4px; display: inline-flex; align-items: center; justify-content: center; }
 .t-tf button span, .t-reset span { display: inline-block; padding: 5px 11px; border-radius: 13px; font-size: 12.5px; color: var(--text2); font-variant-numeric: tabular-nums; }
-.t-tf button[aria-pressed='true'] span { background: linear-gradient(180deg, rgba(241,193,75,.24), rgba(241,193,75,.08)); color: var(--gold-hi); box-shadow: inset 0 0 0 1px var(--hair2); }
+.t-tf button[aria-pressed='true'] span { background: linear-gradient(180deg, rgba(75,175,241,.24), rgba(75,175,241,.08)); color: var(--gold-hi); box-shadow: inset 0 0 0 1px var(--hair2); }
 .t-reset { font-size: 12.5px; color: var(--text2); padding: 0 10px; }
 .t-stale { display: flex; align-items: center; gap: 8px; margin: 0 6px 6px; padding: 7px 10px; border-radius: 10px; font-size: 12px; color: #d1d4d7;
   background: repeating-linear-gradient(135deg, rgba(155,158,161,.16) 0 6px, rgba(155,158,161,.09) 6px 12px); box-shadow: inset 0 0 0 1px rgba(155,158,161,.22); }
@@ -96,7 +96,7 @@ html.oly-full .t-hud .pulse { animation: tPulse 2.4s ease-in-out infinite; }
 .t-risk-row .t div { font-size: 14px; }
 .t-meter { position: relative; height: 4px; margin-top: 7px; border-radius: 2px; background: rgba(255,255,255,.07); overflow: hidden; }
 .t-meter i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 2px; background: linear-gradient(90deg, var(--violet), var(--violet-hi)); }
-.t-meter.warn i { background: linear-gradient(90deg, #B98A21, var(--gold)); }
+.t-meter.warn i { background: linear-gradient(90deg, #B96821, var(--gold)); }
 .t-meter.bad i { background: linear-gradient(90deg, #B4404F, var(--red)); }
 .t-risk-row .r { text-align: right; flex: none; min-width: 92px; }
 .t-risk-row .r b { display: block; font-size: 15px; }

@@ -3,7 +3,7 @@
  * .nqn-tab rules stay for the v5 lab frame (x-frame.js). Every motion is off under prefers-reduced-motion. */
 :root {
   --nqn-bg: rgba(15, 16, 18, .82); --nqn-card: #1a1b1e; --nqn-line: #2a2d31; --nqn-line2: rgba(255, 255, 255, .12); --nqn-glow: #a7acb3;
-  --nqn-gold: #f1c14b; --nqn-mint: #77db89; --nqn-red: #e0918a; --nqn-text: #eef0f3; --nqn-dim: #a7acb3;
+  --nqn-gold: #4baff1; --nqn-mint: #77db89; --nqn-red: #e0918a; --nqn-text: #eef0f3; --nqn-dim: #a7acb3;
   --nqnav-h: calc(60px + env(safe-area-inset-bottom, 0px));
 }
 
@@ -88,7 +88,7 @@ html.nqnav-on body { --nqnav-pill-room: 18px; }
 .nqn-btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
 .nqn-btn { flex: 1 1 140px; min-height: 44px; border-radius: 12px; border: 1px solid var(--nqn-line2); background: rgba(26, 27, 30, .58); color: var(--nqn-text);
   font: 600 14px/1 "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; cursor: pointer; }
-.nqn-btn.gold { background: rgba(241, 193, 75, .1); color: var(--nqn-gold); border-color: rgba(241, 193, 75, .5); box-shadow: none; }
+.nqn-btn.gold { background: rgba(75, 175, 241, .1); color: var(--nqn-gold); border-color: rgba(75, 175, 241, .5); box-shadow: none; }
 .nqn-note { margin: 12px 0 0; color: var(--nqn-dim); font-size: 12.5px; }
 
 /* pull-to-refresh */
@@ -112,7 +112,7 @@ html.nqnav-on body { --nqnav-pill-room: 18px; }
 .nqn-chip b { color: var(--nqn-gold); }
 .nqn-chip.off { border-color: rgba(224, 145, 138, .55); }
 .nqn-chip button { min-width: 44px; min-height: 44px; border-radius: 10px; border: 1px solid var(--nqn-line2); background: rgba(26, 27, 30, .58); color: var(--nqn-text); font: 600 13px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; cursor: pointer; }
-.nqn-chip button.gold { background: rgba(241, 193, 75, .1); color: var(--nqn-gold); border-color: rgba(241, 193, 75, .5); padding: 0 12px; }
+.nqn-chip button.gold { background: rgba(75, 175, 241, .1); color: var(--nqn-gold); border-color: rgba(75, 175, 241, .5); padding: 0 12px; }
 @media (prefers-reduced-motion: no-preference) { .nqn-chip { animation: nqn-up .3s cubic-bezier(.2, .9, .25, 1) both; } }
 
 /* the haptic switch (iOS 18 Safari ticks on a switch toggle): never seen */

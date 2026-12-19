@@ -2,7 +2,7 @@
    OLYMPUS NIGHT tokens from nqtheme.css + the four below. Light scheme + prefers-reduced-motion handled. Source of truth: this file. */
 :root{--hx-line2:#3c3f43;--hx-deep:#040507;--hx-faint:#7a7d81;--hx-lav:#b4b7bb}
 .hx{position:relative;overflow:hidden;isolation:isolate;margin:10px 0 14px;border-radius:24px;border:1px solid var(--hx-line2);
-background:radial-gradient(120% 70% at 50% 0%,rgba(122, 125, 129, .30),transparent 60%),radial-gradient(80% 60% at 100% 100%,rgba(241,193,75,.08),transparent 60%),var(--hx-deep);
+background:radial-gradient(120% 70% at 50% 0%,rgba(122, 125, 129, .30),transparent 60%),radial-gradient(80% 60% at 100% 100%,rgba(75,175,241,.08),transparent 60%),var(--hx-deep);
 box-shadow:0 0 0 1px rgba(0, 0, 0, .10) inset,0 24px 60px rgba(0,0,0,.7),0 0 60px rgba(0, 0, 0, .18);perspective:1100px;}
 .hx::before{content:'';position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,var(--ag-gold) 30%,var(--nq-cyan) 70%,transparent);opacity:.7;z-index:2;}
 .hx-scene{position:absolute;inset:0;width:100%;height:100%;z-index:0;opacity:.95;pointer-events:none;}
@@ -31,7 +31,7 @@ box-shadow:0 14px 30px rgba(0,0,0,.55),0 0 0 1px rgba(0, 0, 0, .08) inset,0 0 22
 .hx-acc-top{display:flex;align-items:center;gap:6px;min-width:0;}
 .hx-acc-nm{font-size:13.5px;color:var(--ag-text);line-height:1.2;min-width:0;overflow-wrap:anywhere;}
 .hx-acc-top{align-items:flex-start;} .hx-acc-top .dk-dot{margin-top:3px;flex:none;}
-.hx-acc-st{margin-left:auto;flex:none;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ag-gold);border:1px solid rgba(241,193,75,.35);padding:1px 6px;border-radius:99px;}
+.hx-acc-st{margin-left:auto;flex:none;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ag-gold);border:1px solid rgba(75,175,241,.35);padding:1px 6px;border-radius:99px;}
 .hx-bal{display:grid;gap:0;min-width:0;}
 .hx-bal-v{font-size:22px;font-weight:800;line-height:1.1;color:var(--ag-text);letter-spacing:-.02em;font-feature-settings:"tnum" 1;overflow-wrap:anywhere;}
 .hx-bal-k{font-size:12px;color:var(--hx-faint);}
@@ -43,7 +43,7 @@ box-shadow:0 14px 30px rgba(0,0,0,.55),0 0 0 1px rgba(0, 0, 0, .08) inset,0 0 22
 .hx-gl{display:flex;align-items:baseline;justify-content:space-between;gap:6px;min-width:0;}
 .hx-gl b{font-size:14px;color:var(--ag-text);font-feature-settings:"tnum" 1;}
 .hx-gl .hx-pct{font-size:12px;font-weight:800;color:var(--ag-muted);font-variant-numeric:tabular-nums;}
-.hx-rmnote{display:block;flex-basis:100%;margin-top:2px;font-size:12px;line-height:1.3;color:var(--gold,#f1c14b);}   /* find-site-openroom: "open trade -$438 counted" */
+.hx-rmnote{display:block;flex-basis:100%;margin-top:2px;font-size:12px;line-height:1.3;color:var(--gold,#4baff1);}   /* find-site-openroom: "open trade -$438 counted" */
 .hx-bar{height:6px;border-radius:6px;background:rgba(122, 125, 129, .14);overflow:hidden;}
 .hx-bar.slim{height:5px;}
 .hx-fill{display:block;height:100%;border-radius:inherit;background:var(--nq-cyan);box-shadow:0 0 8px rgba(0, 0, 0, .55);transition:width 1s cubic-bezier(.2,.8,.2,1);}
@@ -61,7 +61,7 @@ box-shadow:0 14px 30px rgba(0,0,0,.55),0 0 0 1px rgba(0, 0, 0, .08) inset,0 0 22
 .hx-bot-h b{font-size:14px;color:var(--ag-text);}
 .hx-bot-w{font-size:12px;font-weight:900;letter-spacing:.1em;color:var(--nq-cyan-hi);}
 .hx-bot-l{margin:4px 0 0;font-size:12.5px;color:var(--ag-soft);line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
-.hx-bot.tone-hot{border-color:rgba(241,193,75,.6);box-shadow:none;} .hx-bot.tone-hot .hx-bot-w{color:var(--ag-gold);}
+.hx-bot.tone-hot{border-color:rgba(75,175,241,.6);box-shadow:none;} .hx-bot.tone-hot .hx-bot-w{color:var(--ag-gold);}
 .hx-bot.tone-warm{border-color:var(--hx-line2);box-shadow:0 0 22px rgba(0, 0, 0, .25);} .hx-bot.tone-warm .hx-bot-w{color:var(--hx-lav);}
 .hx-bot.tone-up .hx-bot-w{color:var(--ag-good);} .hx-bot.tone-down .hx-bot-w{color:var(--ag-bad);} .hx-bot.tone-off{opacity:.75;} .hx-bot.tone-off .hx-bot-w{color:var(--ag-muted);}
 @media (prefers-reduced-motion:no-preference){
@@ -125,7 +125,7 @@ main#app{--ag-fs-cap:12px}
 .hx-big{font-weight:800;letter-spacing:-.035em;font-feature-settings:"tnum" 1,"lnum" 1;line-height:.92}
 .hx-big.up{background:linear-gradient(180deg,#d6ffe0 0%,#77db89 55%,#3fae55 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 22px rgba(119,219,137,.35))}
 .hx-big.down{background:linear-gradient(180deg,#ffd4d4 0%,#f87171 60%,#dc2626 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 22px rgba(239,68,68,.3))}
-.hx-big.flat{background:linear-gradient(180deg,#fff1c4 0%,#f1c14b 60%,#f1c14b 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.hx-big.flat{background:linear-gradient(180deg,#c4e7ff 0%,#4baff1 60%,#4baff1 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 .hx-age{font-size:12.5px;letter-spacing:.02em}
 .hx-clock b{font-size:13px;letter-spacing:.14em;text-transform:uppercase}
 .hx-acc{padding:var(--hx-s3) var(--hx-s3) var(--hx-s3);gap:var(--hx-s2)}
@@ -134,7 +134,7 @@ main#app{--ag-fs-cap:12px}
 .hx-bot-h b{font-size:15px;letter-spacing:.02em}
 .hx-bot-w{font-size:12px;letter-spacing:.16em}
 @media (min-width:760px){.hx-in{padding:var(--hx-s6) var(--hx-s6) var(--hx-s5);gap:var(--hx-s5)}.hx-big{font-size:clamp(64px,7vw,96px)}}
-.hx::after{content:'';position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgba(207, 210, 214, .16) 48%,rgba(241,193,75,.14) 52%,transparent 65%);transform:translateX(-120%);opacity:0}
+.hx::after{content:'';position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgba(207, 210, 214, .16) 48%,rgba(75,175,241,.14) 52%,transparent 65%);transform:translateX(-120%);opacity:0}
 @media (prefers-reduced-motion:no-preference){
   .hx.hx-enter::after{animation:hx-sweep 1.4s cubic-bezier(.2,.7,.2,1) .15s both}
   .hx.hx-enter .hx-acc{animation:hx-rise .75s cubic-bezier(.2,.8,.2,1) both,hx-float 7s ease-in-out 1.2s infinite}
@@ -157,9 +157,9 @@ main#app{--ag-fs-cap:12px}
 .hx-ti.sun{width:12px;height:12px;border:2px solid var(--ag-gold);border-radius:50%;background:none}
 /* day-cardfx 12-01: "📸 Share today's P&L" (owner: "a button on the main screen"): static in the hero's tools row, own full row on a phone;
    a green day (sharebtn.js sets data-day="green") fills it gold: colour only, never a size change. #app #hero: beats agora's main#app .btn */
-#app #hero .btn.hx-share{text-decoration:none;justify-content:center;border-color:rgba(241,193,75,.75);color:var(--ag-gold);background:linear-gradient(180deg,rgba(241,193,75,.14),rgba(122, 125, 129, .10));box-shadow:inset 0 0 0 1px rgba(0, 0, 0, .25)}
+#app #hero .btn.hx-share{text-decoration:none;justify-content:center;border-color:rgba(75,175,241,.75);color:var(--ag-gold);background:linear-gradient(180deg,rgba(75,175,241,.14),rgba(122, 125, 129, .10));box-shadow:inset 0 0 0 1px rgba(0, 0, 0, .25)}
 #app #hero .btn.hx-share:hover,#app #hero .btn.hx-share:focus-visible{box-shadow:inset 0 0 0 1px rgba(0, 0, 0, .4)}
-#app #hero .btn.hx-share[data-day="green"]{background:linear-gradient(180deg,#f6d36e,#f1c14b);color:#0f1012;border-color:#f1c14b;box-shadow:none}
+#app #hero .btn.hx-share[data-day="green"]{background:linear-gradient(180deg,#6ec0f6,#4baff1);color:#0f1012;border-color:#4baff1;box-shadow:none}
 .hx-cam{font-size:18px;line-height:1;letter-spacing:0}
 @media (max-width:520px){#app #hero .btn.hx-share{flex:1 1 100%;min-height:48px}}
 .hx-brief{margin:0;padding:10px 12px;border-radius:14px;border:1px solid var(--hx-line2);background:rgba(4, 5, 7, .8);font-size:14px;line-height:1.45;color:var(--ag-soft)}
@@ -182,7 +182,7 @@ main#app{--ag-fs-cap:12px}
 #pillarsStrip.phero .ph-chips{margin-top:10px}
 #pillarsStrip.phero .ph-head b{font:600 12px/1.2 "Inter",system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.2em;color:#8c9199;text-shadow:none}
 #pillarsStrip.phero .ph-head small{color:#8c9199}
-#pillarsStrip.phero .ph-open{font:600 13px/1 "Inter",system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:0;color:#f1c14b;background:rgba(241,193,75,.12);border:1px solid rgba(241,193,75,.45);box-shadow:none}
+#pillarsStrip.phero .ph-open{font:600 13px/1 "Inter",system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:0;color:#4baff1;background:rgba(75,175,241,.12);border:1px solid rgba(75,175,241,.45);box-shadow:none}
 #pillarsStrip.phero .ph-brain{color:#eef0f3;background:rgba(255,255,255,.04);border-color:#2a2d31}
 #pillarsStrip.phero .pc{background:#141518;border:1px solid #2a2d31;box-shadow:inset 0 -2px 0 var(--c);-webkit-backdrop-filter:none;backdrop-filter:none;color:#eef0f3}
 #pillarsStrip.phero .pc b{font-family:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:600;letter-spacing:.02em;text-shadow:none}
@@ -190,5 +190,5 @@ main#app{--ag-fs-cap:12px}
 #pillarsStrip.phero .pc[data-p="of"]{--c:#a7acb3 !important}
 #pillarsStrip.phero .pc i{background:#6c7179;box-shadow:none}
 #pillarsStrip.phero .pc i.ok{background:#77db89}
-#pillarsStrip.phero .pc i.warn{background:#f1c14b}
+#pillarsStrip.phero .pc i.warn{background:#f1984b}
 #pillarsStrip.phero .pc i.off{background:#3a3d42}

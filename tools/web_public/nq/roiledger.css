@@ -1,4 +1,4 @@
-/* Accounts ROI ledger (h6-roi 2026-12-02) on nq/roi.html: OLYMPUS NIGHT (#000, cards #121519, violet #2f3236 / #3c3f43 glow #7a7d81, gold #f1c14b, mint #77db89). Text >= 12 px. */
+/* Accounts ROI ledger (h6-roi 2026-12-02) on nq/roi.html: OLYMPUS NIGHT (#000, cards #121519, violet #2f3236 / #3c3f43 glow #7a7d81, gold #4baff1, mint #77db89). Text >= 12 px. */
 .lg { margin: 14px 0; }
 .lg-h { margin: 0 0 8px; font-size: 20px; font-weight: 600; color: #eef0f3; }
 .lg-next { padding: 12px 14px; border-radius: 16px; border: 1px solid #3c3f43; background: #121519; box-shadow: 0 0 22px rgba(0, 0, 0, .22); }
@@ -7,7 +7,7 @@
 .lg-row.fund { border-color: #77db89; box-shadow: none; }
 .lg-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .lg-head h3 { margin: 0; font-size: 17px; color: #eef1f5; }
-.lg-stage { font-size: 12px; font-weight: 800; padding: 3px 9px; border-radius: 999px; border: 1px solid #3c3f43; color: #f1c14b; }
+.lg-stage { font-size: 12px; font-weight: 800; padding: 3px 9px; border-radius: 999px; border: 1px solid #3c3f43; color: #4baff1; }
 .lg-row.fund .lg-stage { color: #000; background: #77db89; border-color: #77db89; }
 .lg-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
 .lg-kv { padding: 6px 8px; border-radius: 10px; background: #0f1012; border: 1px solid #2f3236; min-width: 0; }

@@ -18,7 +18,7 @@ import { THREE, Q, glowTexture, POINT_FRAG, count, rng, Hud, addBackdrop, addNeb
 
 const RINGS = [{ r0: 1.5, r1: 1.66, seg: 40 }, { r0: 1.24, r1: 1.37, seg: 32 }, { r0: 1.0, r1: 1.08, seg: 24 }];
 const HEALTH = [[0, '#ff2b55'], [0.35, '#ff8a3d'], [0.62, '#a855f7'], [1, '#2ee5c8']];
-const GOLD = new THREE.Color('#ffd36b'), RED = new THREE.Color('#ff2b55');
+const GOLD = new THREE.Color('#6bc4ff'), RED = new THREE.Color('#ff2b55');
 const _c = new THREE.Color(), _c2 = new THREE.Color(), _v = new THREE.Vector3();
 function healthColor(h, out) {
   for (let i = 1; i < HEALTH.length; i++) if (h <= HEALTH[i][0]) { const [a, ca] = HEALTH[i - 1], [b, cb] = HEALTH[i]; return out.set(ca).lerp(_c2.set(cb), (h - a) / (b - a)); }
@@ -146,7 +146,7 @@ export class Reactor extends Hud {
     cage.renderOrder = 4; this.cage = cage; this.g.add(cage);
     // rings
     this.rings = RINGS.map((R, i) => {
-      const U = { uR0: { value: R.r0 }, uR1: { value: R.r1 }, uFrac: { value: 0 }, uNeg: { value: 0 }, uCol: { value: new THREE.Color(['#2ee59d', '#ff2bd6', '#ffb347'][i]) },
+      const U = { uR0: { value: R.r0 }, uR1: { value: R.r1 }, uFrac: { value: 0 }, uNeg: { value: 0 }, uCol: { value: new THREE.Color(['#2ee59d', '#ff2bd6', '#47b5ff'][i]) },
         uNegCol: { value: new THREE.Color(['#ff2bd6', '#ff2bd6', '#2ee59d'][i]) }, uTrack: { value: new THREE.Color(['#5b8cff', '#a855f7', '#8b5cf6'][i]) }, uSeg: { value: R.seg },
         uTime: u.uTime, uMotion: u.uMotion, uFlash: { value: 0 }, uA: { value: 1 } };
       const m = new THREE.Mesh(new THREE.RingGeometry(R.r0, R.r1, 192, 1), additive(RING_V, RING_F, U, { side: THREE.DoubleSide })); m.renderOrder = 5 + i; m.userData.U = U; this.g.add(m); return m;
@@ -230,16 +230,16 @@ export class Reactor extends Hud {
   writeHtml() {
     const I = this.info, W = this.want;
     if (!I || !Number.isFinite(I.bal)) { this.chip.innerHTML = ''; this.stats.innerHTML = ''; return; }
-    const stCol = I.pass ? '#ffd36b' : I.fail ? '#ff5a7a' : I.stopped ? '#ffb347' : /open|live|active|running|progress/i.test(I.status) || !I.status ? '#67e8f9' : '#c4b5fd';
+    const stCol = I.pass ? '#6bc4ff' : I.fail ? '#ff5a7a' : I.stopped ? '#47b5ff' : /open|live|active|running|progress/i.test(I.status) || !I.status ? '#67e8f9' : '#c4b5fd';
     this.chip.innerHTML = (I.locked ? '<em>floor locked</em>' : '') + `<b style="color:${stCol}">${esc((I.status || 'OPEN').toUpperCase().slice(0, 14))}</b>`;
     const prof = I.bal - I.start, toGo = Math.max(0, I.target - I.bal), cushion = I.bal - I.floor;
-    this.subEl.innerHTML = I.pass ? '<span style="color:#ffd36b">target reached</span>'
+    this.subEl.innerHTML = I.pass ? '<span style="color:#6bc4ff">target reached</span>'
       : `<span style="color:${prof >= 0 ? '#4ef0b0' : '#ff7ad9'}">${fmtUsd(prof)}</span> <span style="color:rgba(214,218,250,.6)">· ${pct(W.prog * 100)} to target</span>`;
     const dayTxt = I.dayPnl < 0 ? fmtUsd(I.dayPnl) : I.dayPnl > 0 ? fmtUsd(I.dayPnl) : '$0';
     this.stats.innerHTML = [
       ['#2ee59d', 'target', I.pass ? 'reached' : fmtUsd(toGo, false) + ' to go', 'of ' + fmtUsd(I.target, false), false],
       ['#ff2bd6', 'cushion', fmtUsd(cushion, false), 'above ' + fmtUsd(I.floor, false) + (I.locked ? ' (locked)' : ''), W.cush < 0.25 && !I.pass],
-      [I.dayPnl > 0 ? '#2ee59d' : '#ffb347', 'today', dayTxt, I.dayPnl < 0 ? 'of ' + fmtUsd(-I.dayLimit) + ' limit' : 'limit ' + fmtUsd(-I.dayLimit), W.day > 0.7],
+      [I.dayPnl > 0 ? '#2ee59d' : '#47b5ff', 'today', dayTxt, I.dayPnl < 0 ? 'of ' + fmtUsd(-I.dayLimit) + ' limit' : 'limit ' + fmtUsd(-I.dayLimit), W.day > 0.7],
     ].map(([c, k, b, e, warn]) => `<div class="fxr-row${warn ? ' warn' : ''}"><i style="background:${c};box-shadow:0 0 8px ${c}"></i><span>${k}</span><b>${b}</b><em>${esc(e)}</em></div>`).join('');
   }
 
@@ -283,7 +283,7 @@ export class Reactor extends Hud {
     r1.uFrac.value = c.cush; r1.uCol.value.set('#ff2bd6').lerp(GOLD, pass * 0.6);
     const danger1 = c.cush < 0.25 && pass < 0.5 && this.hasData ? 1 : 0;
     r1.uFlash.value = danger1 && !red ? 0.6 * Math.max(0, Math.sin(lt * 6)) : 0;
-    r2.uFrac.value = c.day; r2.uNeg.value = c.dayWin; r2.uCol.value.set('#ffb347').lerp(_c.set('#ff2b55'), clamp((c.day - 0.5) / 0.5, 0, 1));
+    r2.uFrac.value = c.day; r2.uNeg.value = c.dayWin; r2.uCol.value.set('#47b5ff').lerp(_c.set('#ff2b55'), clamp((c.day - 0.5) / 0.5, 0, 1));
     r2.uFlash.value = c.day > 0.7 && !red ? 0.6 * Math.max(0, Math.sin(lt * 7)) : 0;
     for (const U of [r0, r1, r2]) U.uA.value = (this.hasData ? 1 : 0.45) * (1 - fail * 0.5);
     // ring heads

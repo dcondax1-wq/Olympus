@@ -33,9 +33,9 @@ export const dec = (x, k) => { if (num(x) === null) return 'n/a'; const p = Math
 export const pct = (x) => (num(x) === null ? 'n/a' : dec(x, 1) + '%');
 
 // ------------------------------------------------------------------------------------------------ the family crest
-const CREST = { 'LIT research': '#c8a24a', 'LIT headquarters': '#e0b060', ATLAS: '#4b7a99', BLITZ: '#c96a4a', risk: '#b4552f', filters: '#7f8a52', management: '#9c6b3c', sessions: '#b98a6a', timing: '#8a7a5a',
-  targets: '#a6573a', stops: '#8c4a3a', bias: '#6f8296', winrate: '#a9b07a', baseline: '#e9e3d5', 'other tests': '#9a8f7d', LIT: '#c8a24a' };
-const CREST_SPARE = ['#c8a24a', '#7f8a52', '#c96a4a', '#4b7a99', '#9c6b3c', '#e0b060'];
+const CREST = { 'LIT research': '#4a96c8', 'LIT headquarters': '#60ade0', ATLAS: '#4b7a99', BLITZ: '#c96a4a', risk: '#b4552f', filters: '#7f8a52', management: '#9c6b3c', sessions: '#b98a6a', timing: '#8a7a5a',
+  targets: '#a6573a', stops: '#8c4a3a', bias: '#6f8296', winrate: '#a9b07a', baseline: '#d5e1e9', 'other tests': '#9a8f7d', LIT: '#4a96c8' };
+const CREST_SPARE = ['#4a96c8', '#7f8a52', '#c96a4a', '#4b7a99', '#9c6b3c', '#60ade0'];
 /** the colour of a family's helmet crest: a fixed warm colour for each known family, a stable pick for an unknown one */
 export function crest(family) {
   const f = String(family || '');

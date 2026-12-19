@@ -43,8 +43,8 @@ def read(rel):
 def static():
     css = read("ob2.css")
     # owner 2026-12-15: the violet OLYMPUS NIGHT is retired; ob2 is graphite (same contrast), gold + mint accents, no purple, no brown / olive
-    check("a. ob2.css: the graphite tokens (black #000, cards #121518, grey outlines #2f3235 / #3b3e41, glow #7a7d80, gold #f1c14b, mint #77db89), no violet, no brown / olive",
-          all(c in css.lower() for c in ("#000", "#121518", "#2f3235", "#3b3e41", "#7a7d80", "#f1c14b", "#77db89"))
+    check("a. ob2.css: the graphite tokens (black #000, cards #121518, grey outlines #2f3235 / #3b3e41, glow #7a7d80, gold #4baff1, mint #77db89), no violet, no brown / olive",
+          all(c in css.lower() for c in ("#000", "#121518", "#2f3235", "#3b3e41", "#7a7d80", "#4baff1", "#77db89"))
           and not re.search(r"#(16131e|3e255e|4d2e76|9d59ee)", css, re.I)
           and not re.search(r"#(8b5a2b|a0522d|6b8e23|808000|556b2f)", css, re.I))
     for rel in PAGES:
@@ -67,8 +67,8 @@ def static():
                                    'id="hBots"', 'id="hDecide"', 'id="hToday"', 'id="hNext"', 'id="hMerc"', 'id="hRec"', 'id="hWins"', 'id="hAct"', 'href="money.html#freedom"', 'href="activity.html"'))
           and home.count('<li class="is-') == 5 and home.find('id="h8Tl"') < home.find('id="h8Acc"') < home.find('id="h8Need"') < home.find('id="money"'))
     h8 = read("home8.css")
-    check("a. home8.css: the owner's gray look on Home only (html.h8: bg #0e0f11, cards #16181b / #1b1d20, borders #2a2d31 / #34373c, text #f1f2f4, gold #f1c14b, mint #77db89), no violet card, no brown / olive",
-          all(c in h8.lower() for c in ("#0e0f11", "#16181b", "#1b1d20", "#2a2d31", "#34373c", "#f1f2f4", "#a1a6ae", "#7d838c", "#d6dae0", "#f1c14b", "#77db89"))
+    check("a. home8.css: the owner's gray look on Home only (html.h8: bg #0e0f11, cards #16181b / #1b1d20, borders #2a2d31 / #34373c, text #f1f2f4, gold #4baff1, mint #77db89), no violet card, no brown / olive",
+          all(c in h8.lower() for c in ("#0e0f11", "#16181b", "#1b1d20", "#2a2d31", "#34373c", "#f1f2f4", "#a1a6ae", "#7d838c", "#d6dae0", "#4baff1", "#77db89"))
           and "html.h8 body.ob2" in h8 and 'class="h8"' in home and not re.search(r"#(8b5a2b|a0522d|6b8e23|808000|556b2f|16131e|9d59ee)", h8, re.I))
     rl = read("ren-live.js")
     check("a. ren-live.js: 'Recurring' is no longer a hard-coded $0 (null until the owner enters subscriptions)",

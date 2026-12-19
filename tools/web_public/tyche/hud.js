@@ -209,7 +209,7 @@ export class Hud {
     this.setView(this.view);
     if (!o) return;
     set('s-title', o.title);
-    $('s-dot').style.color = this.colors.get(o.category) || '#c8a24a';
+    $('s-dot').style.color = this.colors.get(o.category) || '#4a96c8';
     const side = $('s-side');
     side.textContent = (o.side || '—').toUpperCase();
     side.className = 'side' + (o.side === 'no' || o.side === 'down' ? ' no' : '');

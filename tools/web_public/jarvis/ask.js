@@ -84,23 +84,23 @@
   // ---------------------------------------------------------------------------------------------- the look (self-contained; the kit may restyle)
   const CSS = `
 .oly-ask-btn{position:fixed;left:calc(12px + env(safe-area-inset-left,0px));bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:2147483000;width:44px;height:44px;border-radius:50%;
- border:1px solid var(--oly-ask-accent,#c8a24a);background:var(--oly-ask-bg,rgba(20,16,10,.88));color:var(--oly-ask-accent,#dcbd6e);display:grid;place-items:center;padding:0;cursor:pointer;
+ border:1px solid var(--oly-ask-accent,#4a96c8);background:var(--oly-ask-bg,rgba(20,16,10,.88));color:var(--oly-ask-accent,#6eb0dc);display:grid;place-items:center;padding:0;cursor:pointer;
  box-shadow:0 4px 14px rgba(0,0,0,.45);-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .oly-ask-btn{transition:opacity .2s ease,transform .2s ease}.oly-ask-btn.oly-ask-away{opacity:0;transform:translateY(10px);pointer-events:none}
 @media (prefers-reduced-motion:reduce){.oly-ask-btn{transition:none}}
-.oly-ask-btn:focus-visible{outline:2px solid var(--oly-ask-accent,#dcbd6e);outline-offset:3px}
+.oly-ask-btn:focus-visible{outline:2px solid var(--oly-ask-accent,#6eb0dc);outline-offset:3px}
 .oly-ask-btn svg{width:22px;height:22px}
 .oly-ask-back{position:fixed;inset:0;z-index:2147483001;background:rgba(0,0,0,.45)}
-.oly-ask-sheet{position:fixed;left:0;right:0;bottom:0;z-index:2147483002;max-height:82vh;overflow:auto;overscroll-behavior:contain;background:var(--oly-ask-bg,#17130e);color:var(--oly-ask-text,#f3ece0);
- border-top:1px solid var(--oly-ask-accent,#c8a24a);border-radius:16px 16px 0 0;padding:14px 16px calc(16px + env(safe-area-inset-bottom,0px));font:500 16px/1.4 system-ui,-apple-system,sans-serif}
+.oly-ask-sheet{position:fixed;left:0;right:0;bottom:0;z-index:2147483002;max-height:82vh;overflow:auto;overscroll-behavior:contain;background:var(--oly-ask-bg,#17130e);color:var(--oly-ask-text,#e0ebf3);
+ border-top:1px solid var(--oly-ask-accent,#4a96c8);border-radius:16px 16px 0 0;padding:14px 16px calc(16px + env(safe-area-inset-bottom,0px));font:500 16px/1.4 system-ui,-apple-system,sans-serif}
 .oly-ask-sheet h2{margin:0 0 10px;font:700 17px/1.2 system-ui,-apple-system,sans-serif;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .oly-ask-x{min-width:44px;min-height:44px;border:0;background:transparent;color:inherit;font-size:22px;cursor:pointer}
 .oly-ask-chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 10px}
-.oly-ask-chips button{min-height:44px;min-width:0;padding:6px 8px;border-radius:12px;border:1px solid var(--oly-ask-accent,#c8a24a);background:transparent;color:inherit;font:600 15px/1.1 system-ui,-apple-system,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.oly-ask-chips button{min-height:44px;min-width:0;padding:6px 8px;border-radius:12px;border:1px solid var(--oly-ask-accent,#4a96c8);background:transparent;color:inherit;font:600 15px/1.1 system-ui,-apple-system,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
 .oly-ask-form{display:flex;gap:8px;margin:0 0 10px}
-.oly-ask-form input{flex:1;min-width:0;min-height:44px;border-radius:12px;border:1px solid rgba(243,236,224,.25);background:rgba(0,0,0,.3);color:inherit;padding:0 12px;font:16px system-ui,-apple-system,sans-serif}
-.oly-ask-form button,.oly-ask-open{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--oly-ask-accent,#c8a24a);background:var(--oly-ask-accent,#c8a24a);color:#17130e;font:700 15px system-ui,-apple-system,sans-serif;cursor:pointer}
-.oly-ask-open{display:inline-flex;align-items:center;text-decoration:none;background:transparent;color:var(--oly-ask-accent,#dcbd6e)}
+.oly-ask-form input{flex:1;min-width:0;min-height:44px;border-radius:12px;border:1px solid rgba(224,235,243,.25);background:rgba(0,0,0,.3);color:inherit;padding:0 12px;font:16px system-ui,-apple-system,sans-serif}
+.oly-ask-form button,.oly-ask-open{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--oly-ask-accent,#4a96c8);background:var(--oly-ask-accent,#4a96c8);color:#17130e;font:700 15px system-ui,-apple-system,sans-serif;cursor:pointer}
+.oly-ask-open{display:inline-flex;align-items:center;text-decoration:none;background:transparent;color:var(--oly-ask-accent,#6eb0dc)}
 .oly-ask-out{white-space:pre-line;margin:0 0 6px;min-height:1.4em}
 .oly-ask-src{margin:0 0 12px;font-size:13px;opacity:.75}
 @media (prefers-reduced-motion:no-preference){.oly-ask-sheet{animation:olyAskUp .18s ease-out}@keyframes olyAskUp{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}}`;

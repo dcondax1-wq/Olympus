@@ -2,6 +2,8 @@
 <html lang="en" data-ag-nonav>
 <head>
 <meta charset="utf-8">
+<script>/* RETIRED (owner 2026-12-19, "no gold, new pages"): this old page opens its current one for a person. Its own tests (navigator.webdriver) still load it. Guard: tests/test_no_gold.py */
+(function(){try{if(window.top!==window||navigator.webdriver)return;location.replace('../renaissance/trading.html'+location.hash);}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>NQ motion lab</title>
 <meta name="robots" content="noindex">
@@ -12,16 +14,16 @@
 <style>
   html, body { background: #000; color: #ece6f7; }
   body { margin: 0; padding: 16px; font: 500 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; display: grid; gap: 14px; }
-  h1 { margin: 0; font-size: 20px; color: #f1c14b; letter-spacing: .02em; } h1 small { color: #9d59ee; font-size: 12px; margin-left: 6px; }
+  h1 { margin: 0; font-size: 20px; color: #4baff1; letter-spacing: .02em; } h1 small { color: #9d59ee; font-size: 12px; margin-left: 6px; }
   .card { background: #16131e; border: 1px solid #3e255e; border-radius: 20px; padding: 16px; box-shadow: 0 0 24px rgba(157, 89, 238, .14), inset 0 1px 0 rgba(255, 255, 255, .04); position: relative; overflow: hidden; }
   .card h2 { margin: 0 0 8px; font: 700 11px/1 system-ui, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #8d84a0; }
   .card.nqm-tilt::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at var(--nqm-gx, 50%) var(--nqm-gy, 50%), rgba(157, 89, 238, .18), transparent 60%); }
   .big { font: 800 44px/1 system-ui, -apple-system, sans-serif; font-variant-numeric: tabular-nums; color: #fff; }
   .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
-  .btn { min-height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid #4d2e76; background: #0b0910; color: #f1c14b; font: 600 14px/1 system-ui, sans-serif; }
-  .ball { width: 44px; height: 44px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #f1c14b, #9d59ee); box-shadow: 0 0 18px rgba(157, 89, 238, .5); }
+  .btn { min-height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid #4d2e76; background: #0b0910; color: #4baff1; font: 600 14px/1 system-ui, sans-serif; }
+  .ball { width: 44px; height: 44px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #4baff1, #9d59ee); box-shadow: 0 0 18px rgba(157, 89, 238, .5); }
   .track { height: 44px; margin-top: 8px; }
-  .demo { color: #f1c14b; font: 700 10px/1 system-ui, sans-serif; letter-spacing: .14em; border: 1px solid #4d2e76; border-radius: 6px; padding: 3px 6px; }
+  .demo { color: #4baff1; font: 700 10px/1 system-ui, sans-serif; letter-spacing: .14em; border: 1px solid #4d2e76; border-radius: 6px; padding: 3px 6px; }
 </style>
 </head>
 <body>

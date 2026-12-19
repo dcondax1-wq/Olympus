@@ -24,14 +24,14 @@ const KELVIN = { 3500: [1, .769, .537], 3000: [1, .706, .42], 2700: [1, .663, .3
 const lerp = (a, b, t) => a + (b - a) * t;
 const mixC = (a, b, t) => new THREE.Color(a).lerp(new THREE.Color(b), t);
 const SKY = { // zenith, mid, horizon
-  day: ['#6f9bb8', '#cdbf9a', '#f3dba8'], dusk: ['#3a3452', '#9a5b62', '#f0a366'],
+  day: ['#6f9bb8', '#9ab9cd', '#a8d5f3'], dusk: ['#3a3452', '#9a5b62', '#f0a366'],
 };
 
 function terrain(tier) {
   const edges = []; for (let x = WORLD.x0; x < WORLD.x1;) { edges.push(x); const ax = Math.abs(x); x += ax < 640 ? (tier === 'low' ? 24 : 16) : ax < 820 ? (tier === 'low' ? 80 : 40) : 130; } edges.push(WORLD.x1);
   const nx = edges.length, pos = new Float32Array(nx * nx * 3), col = new Float32Array(nx * nx * 3), idx = [];
   const C = (h) => new THREE.Color(h);
-  const paved = C('#b6a687'), dust = C('#a49c6a'), olive = C('#8d9158'), rock = C('#b3a283'), top = C('#dccda9'), sand = C('#d9c796'), sea = C('#7a9892'), farRock = C('#8a7c68'), hill = C('#bfae85');
+  const paved = C('#87a3b6'), dust = C('#6a8da4'), olive = C('#8d9158'), rock = C('#83a0b3'), top = C('#a9c8dc'), sand = C('#96bed9'), sea = C('#7a9892'), farRock = C('#8a7c68'), hill = C('#85a8bf');
   const tmp = new THREE.Color(), r = rng(hash32('terrain'));
   for (let j = 0; j < nx; j++) for (let i = 0; i < nx; i++) {
     const x = edges[i], z = edges[j], y = groundY(x, z), k = (j * nx + i) * 3;
@@ -90,9 +90,9 @@ export class Athens {
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(52, 1, 1.5, 4200);
     this.u = { uTime: { value: 0 } };
-    this.hemi = new THREE.HemisphereLight('#cfe0ea', '#8a7658', 1.0); this.sun = new THREE.DirectionalLight('#ffc489', 2.4);
+    this.hemi = new THREE.HemisphereLight('#cfe0ea', '#58768a', 1.0); this.sun = new THREE.DirectionalLight('#ffc489', 2.4);
     this.scene.add(this.hemi, this.sun, this.sun.target);
-    this.scene.fog = new THREE.FogExp2('#e8d2a4', .0004);
+    this.scene.fog = new THREE.FogExp2('#a4cde8', .0004);
     this.cam = { tx: -20, ty: 8, tz: 40, yaw: 2.55, pitch: .5, dist: 980 };
     this.mode = this.reduced ? 'day' : 'auto'; this.autoT0 = performance.now(); this.live = null; this.shipAnch = [];
     this.fly = null; this.tour = null; this.anchors = []; this.sel = null; this.frameCount = 0; this.calls = 0;
@@ -119,7 +119,7 @@ export class Athens {
     // terrain
     const tm = this.ek.mat('ground', { lambert: true, vertexColors: true, color: '#ffffff', scale: 0.09 }); const ter = new THREE.Mesh(own(terrain(this.tierName)), tm); scene.add(ter);
     // water: the sea and the river share one material
-    this.wU = { uTime: this.u.uTime, uDeep: { value: new THREE.Color('#2f5f78') }, uShallow: { value: new THREE.Color('#5c97a2') }, uSun: { value: new THREE.Color('#ffd9a0') }, uSky: { value: new THREE.Color('#d8c9a5') }, uFog: { value: new THREE.Color('#e8d2a4') }, uSunDir: { value: new THREE.Vector3(0, .5, -.8) }, uFogD: { value: .0004 }, uMove: { value: this.reduced ? 0 : 1 }, uShimmer: { value: this.ambient ? 1 : 0 } };
+    this.wU = { uTime: this.u.uTime, uDeep: { value: new THREE.Color('#2f5f78') }, uShallow: { value: new THREE.Color('#5c97a2') }, uSun: { value: new THREE.Color('#a0d9ff') }, uSky: { value: new THREE.Color('#a5c4d8') }, uFog: { value: new THREE.Color('#a4cde8') }, uSunDir: { value: new THREE.Vector3(0, .5, -.8) }, uFogD: { value: .0004 }, uMove: { value: this.reduced ? 0 : 1 }, uShimmer: { value: this.ambient ? 1 : 0 } };
     const wm = own(new THREE.ShaderMaterial({ vertexShader: WATER_VS, fragmentShader: WATER_FS, uniforms: this.wU, transparent: true }));
     const sea = new THREE.Mesh(own(new THREE.PlaneGeometry(7000, 2600).rotateX(-Math.PI / 2)), wm); sea.position.set(0, -.25, 1490); scene.add(sea);
     const curve = new THREE.CatmullRomCurve3(RIVER.map(([x, z]) => new THREE.Vector3(x, 0, z)), false, 'centripetal'), N = 90, rp = [], ri = [];
@@ -128,7 +128,7 @@ export class Athens {
     // monuments in two draws
     const built = buildStatic(plan, this.tierName === 'low'); this.tris = built.tris;
     const sm = this.ek.mat('marble', { lambert: true, vertexColors: true, color: '#ffffff', side: THREE.DoubleSide, dual: 'roof', scale: 0.32, scale2: 0.5 });       // scans: stone + roof tiles (env-kit)
-    const mm = own(this.tierName === 'low' ? new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }) : new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 70, specular: new THREE.Color('#f0d9a0'), side: THREE.DoubleSide }));
+    const mm = own(this.tierName === 'low' ? new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }) : new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 70, specular: new THREE.Color('#f0c5a0'), side: THREE.DoubleSide }));
     scene.add(new THREE.Mesh(own(built.stone), sm), new THREE.Mesh(own(built.metal), mm));
     this.houses(own, sm);
     this.trees(own, sm);
@@ -139,7 +139,7 @@ export class Athens {
     for (const a of plan.apps) this.anchors.push({ kind: 'app', id: a.id, appId: a.id, name: a.name, group: a.group, x: a.x, y: a.top || 12, z: a.z, colour: a.colour, blurb: a.blurb });
     for (const l of plan.landmarks) this.anchors.push({ kind: 'landmark', id: l.id, appId: l.app || null, name: l.name, group: l.group, x: l.x, y: l.top || 14, z: l.z, blurb: l.blurb, major: true });
     // selection ring + beam
-    const rm = new THREE.MeshBasicMaterial({ color: '#e8bb55', transparent: true, opacity: .9, depthWrite: false, fog: false }), bm = new THREE.MeshBasicMaterial({ color: '#e8bb55', transparent: true, opacity: .22, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false });
+    const rm = new THREE.MeshBasicMaterial({ color: '#55ade8', transparent: true, opacity: .9, depthWrite: false, fog: false }), bm = new THREE.MeshBasicMaterial({ color: '#55ade8', transparent: true, opacity: .22, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false });
     this.ring = new THREE.Mesh(own(new THREE.TorusGeometry(1, .04, 6, 40).rotateX(Math.PI / 2)), rm); this.beam = new THREE.Mesh(own(new THREE.CylinderGeometry(1, 1, 1, 12, 1, true).translate(0, .5, 0)), bm);
     this.ring.visible = this.beam.visible = false; this.ring.frustumCulled = this.beam.frustumCulled = false; scene.add(this.ring, this.beam); own(rm); own(bm);
   }
@@ -182,7 +182,7 @@ export class Athens {
     const S = new Batch();
     S.box(0, 0, 0, 3.2, 1.7, 12, PAL.timber); S.put(unit.cone(5), 0, .6, 6, 1.6, 4, 1.1, PAL.timber, 0, Math.PI / 2); S.box(0, 1.3, -6.4, 2.6, 2.4, 1.1, PAL.timberD || PAL.timber);
     S.box(0, 1.7, 0, 2.6, .35, 10.5, PAL.sand); S.cyl(0, 1.7, 1.5, .18, 9.4, PAL.bronzeD, 5); S.box(0, 6.8, 1.5, 6.2, .22, .22, PAL.timber);
-    S.box(0, 3.1, 1.5, 5.6, 3.8, .14, '#efe5cf'); S.box(0, 4.6, 1.56, 5.6, .5, .14, PAL.terra);
+    S.box(0, 3.1, 1.5, 5.6, 3.8, .14, '#cfe2ef'); S.box(0, 4.6, 1.56, 5.6, .5, .14, PAL.terra);
     for (let i = 0; i < 5; i++) for (const e of [-1, 1]) S.put(unit.box(), e * 1.9, .7, -3.6 + i * 1.8, .14, .14, 3, PAL.timber, 0, 0, e * .5);
     S.cone(0, 1.7, 7.7, .4, 1.2, PAL.gold, 5);
     this.shipGeo = own(S.geometry()); const n = this.plan.ships.length;
@@ -221,9 +221,9 @@ export class Athens {
     this.lamps = pt(lp, this.T.lamps, 4.5, .95); this.windows = pt(wp, this.T.windows, 2.4, .9);
     // the lighthouse beacon: a warm glow and a slow turning beam, visible at dusk
     const L = plan.landmarks.find((l) => l.id === 'lighthouse'), b = L.beacon || [L.x, 55, L.z];
-    const bm = own(new THREE.MeshBasicMaterial({ color: '#ffc46a', transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false }));
+    const bm = own(new THREE.MeshBasicMaterial({ color: '#6ac3ff', transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false }));
     this.beacon = new THREE.Mesh(own(new THREE.ConeGeometry(16, 150, 14, 1, true).rotateZ(Math.PI / 2).translate(75, 0, 0)), bm); this.beacon.position.set(...b); this.beacon.frustumCulled = false; this.beacon.userData.max = .22; this.scene.add(this.beacon);
-    const gm = own(new THREE.PointsMaterial({ map: tex, color: '#ffd27a', size: 30, sizeAttenuation: true, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+    const gm = own(new THREE.PointsMaterial({ map: tex, color: '#7acaff', size: 30, sizeAttenuation: true, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
     const gg = own(new THREE.BufferGeometry()); gg.setAttribute('position', new THREE.Float32BufferAttribute(b, 3)); this.glow = new THREE.Points(gg, gm); this.glow.userData.max = .8; this.scene.add(this.glow);
   }
 
@@ -235,7 +235,7 @@ export class Athens {
     this.birds = new THREE.InstancedMesh(g, own(new THREE.MeshBasicMaterial({ color: '#3a2e22', side: THREE.DoubleSide, fog: false })), 14); this.birds.frustumCulled = false; this.scene.add(this.birds);
     this.birdD = new THREE.Object3D();
     const N = 24, sg = own(new THREE.BufferGeometry()); sg.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(N * 3), 3));
-    this.smoke = new THREE.Points(sg, own(new THREE.PointsMaterial({ map: this.tex, color: '#d9cfbf', size: 9, sizeAttenuation: true, transparent: true, opacity: .32, depthWrite: false, fog: true })));
+    this.smoke = new THREE.Points(sg, own(new THREE.PointsMaterial({ map: this.tex, color: '#bfcfd9', size: 9, sizeAttenuation: true, transparent: true, opacity: .32, depthWrite: false, fog: true })));
     this.smoke.frustumCulled = false; this.scene.add(this.smoke); this.smokeSrc = [[-2, 150], [38, 188], [64, 216], [-20, 120]];
   }
   lifeTick(t) {
@@ -261,7 +261,7 @@ export class Athens {
   snapshot() {
     this.renderCurrent(); const c = document.createElement('canvas'); c.width = this.canvas.width; c.height = this.canvas.height; const x = c.getContext('2d'); x.drawImage(this.canvas, 0, 0);
     const f = Math.max(14, Math.round(c.width * .034)); x.font = `600 ${f}px "Iowan Old Style","Palatino Linotype",Georgia,serif`; x.textAlign = 'right'; x.textBaseline = 'bottom';
-    x.shadowColor = 'rgba(20,17,14,.7)'; x.shadowBlur = f * .3; x.fillStyle = 'rgba(243,236,224,.92)'; x.fillText('OLYMPUS \u00b7 Athens', c.width - f * .7, c.height - f * .6);
+    x.shadowColor = 'rgba(20,17,14,.7)'; x.shadowBlur = f * .3; x.fillStyle = 'rgba(224,235,243,.92)'; x.fillText('OLYMPUS \u00b7 Athens', c.width - f * .7, c.height - f * .6);
     return c;
   }
 
@@ -283,9 +283,9 @@ export class Athens {
     this.needPts = this.needBeams = null;
     if (glow.length) {
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(glow.flatMap((a) => [a.x, a.y + 4, a.z]), 3));
-      this.needPts = new THREE.Points(g, new THREE.PointsMaterial({ map: tex, color: '#ffd27a', size: 30, sizeAttenuation: true, transparent: true, opacity: .8, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+      this.needPts = new THREE.Points(g, new THREE.PointsMaterial({ map: tex, color: '#7acaff', size: 30, sizeAttenuation: true, transparent: true, opacity: .8, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
       this.needPts.frustumCulled = false; scene.add(this.needPts);
-      const bg = new THREE.CylinderGeometry(.6, 1.5, 30, 8, 1, true).translate(0, 15, 0), bm = new THREE.MeshBasicMaterial({ color: '#ffc861', transparent: true, opacity: .26, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false });
+      const bg = new THREE.CylinderGeometry(.6, 1.5, 30, 8, 1, true).translate(0, 15, 0), bm = new THREE.MeshBasicMaterial({ color: '#61c0ff', transparent: true, opacity: .26, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false });
       this.needBeams = new THREE.InstancedMesh(bg, bm, glow.length); const d = new THREE.Object3D();
       glow.forEach((a, i) => { d.position.set(a.x, groundY(a.x, a.z) + 6, a.z); d.updateMatrix(); this.needBeams.setMatrixAt(i, d.matrix); this.needBeams.instanceMatrix.needsUpdate = true; });
       this.needBeams.frustumCulled = false; scene.add(this.needBeams);
@@ -295,7 +295,7 @@ export class Athens {
     if (!this.pillar) {
       this.pillar = new THREE.Mesh(new THREE.BoxGeometry(3, 1, 3).translate(0, .5, 0), new THREE.MeshLambertMaterial({ color: col })); this.dispose_.push(this.pillar.geometry, this.pillar.material);
       this.pillar.position.set(30, groundY(30, -37) + .4, -37); scene.add(this.pillar);
-      const base = new THREE.Mesh(new THREE.BoxGeometry(5, .8, 5).translate(0, .4, 0), new THREE.MeshLambertMaterial({ color: '#d2c6ae' })); base.position.set(30, groundY(30, -37), -37); scene.add(base); this.dispose_.push(base.geometry, base.material);
+      const base = new THREE.Mesh(new THREE.BoxGeometry(5, .8, 5).translate(0, .4, 0), new THREE.MeshLambertMaterial({ color: '#ecbd94' })); base.position.set(30, groundY(30, -37), -37); scene.add(base); this.dispose_.push(base.geometry, base.material);
       this.pillarAnchor = { kind: 'pillar', id: 'pnl', name: "Today's pillar", group: 'trading', x: 30, y: 12, z: -37, major: true, appId: 'hestia', blurb: '' };
       this.anchors.push(this.pillarAnchor);
     }
@@ -328,10 +328,10 @@ export class Athens {
     const sunC = k(KELVIN[3500]).lerp(k(KELVIN[2700]), t), elev = lerp(.82, .17, t), az = lerp(-.5, -1.1, t);
     const dir = new THREE.Vector3(Math.sin(az) * Math.cos(elev), Math.sin(elev), -Math.cos(az) * Math.cos(elev)).normalize();
     this.sun.color.copy(sunC); this.sun.intensity = lerp(2.9, 2.2, t); this.sun.position.copy(dir).multiplyScalar(900); this.sun.target.position.set(0, 0, 0);
-    this.hemi.color.copy(mixC('#dfe6e8', '#8a7aa0', t)); this.hemi.groundColor.copy(mixC('#b39a72', '#6a5448', t)); this.hemi.intensity = lerp(1.4, 1.2, t);
+    this.hemi.color.copy(mixC('#dfe6e8', '#8a7aa0', t)); this.hemi.groundColor.copy(mixC('#7299b3', '#6a5448', t)); this.hemi.intensity = lerp(1.4, 1.2, t);
     const top = mixC(SKY.day[0], SKY.dusk[0], t), mid = mixC(SKY.day[1], SKY.dusk[1], t), hor = mixC(SKY.day[2], SKY.dusk[2], t);
     this.skyU.uTop.value.copy(top); this.skyU.uMid.value.copy(mid); this.skyU.uHor.value.copy(hor); this.skyU.uSun.value.copy(sunC); this.skyU.uSunDir.value.copy(dir);
-    this.scene.fog.color.copy(mixC('#e8d2a4', '#c88a68', t)); this.scene.fog.density = lerp(.00042, .00052, t);
+    this.scene.fog.color.copy(mixC('#a4cde8', '#c88a68', t)); this.scene.fog.density = lerp(.00042, .00052, t);
     const w = this.wU; w.uFog.value.copy(this.scene.fog.color); w.uFogD.value = this.scene.fog.density; w.uSky.value.copy(hor.clone().lerp(mid, .3)); w.uSun.value.copy(sunC); w.uSunDir.value.copy(dir);
     w.uDeep.value.copy(mixC('#2f5f78', '#2a3a58', t)); w.uShallow.value.copy(mixC('#5c97a2', '#5a6f86', t));
     const night = Math.max(0, (t - .25) / .75);

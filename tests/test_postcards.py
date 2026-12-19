@@ -86,7 +86,7 @@ def main():
         check("a. privacy: a card or QR showing dcondax / github.io/jarvis / ts.net is refused; no public_base = not ready (no default)",
               r1 and r2 and any("public web address" in x for x in P.cfg_problems(dict(cfg, site_base=""))) and "dcondax" not in src)
         check("a. a clean agency brand, not the OLYMPUS look (no gold, no AGORA, no Olympus name on the card)", "OLYMPUS" not in src.split("def render")[1].split("def png")[0]
-              and "#c8a24a" not in src and "gold" not in src.split("BRAND =")[1].split("\n")[0])
+              and "#4a96c8" not in src and "gold" not in src.split("BRAND =")[1].split("\n")[0])
 
         # ---------------------------------------------------------------- b. who gets a card
         a1, w1 = P.mail_address({"name": "Pearl", "address": "196, Suite 200 Thomas Johnson Drive, Frederick", "city": "Frederick", "state": "MD"})

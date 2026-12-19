@@ -118,7 +118,7 @@ export function buildMetropolis(city, spec, box, material, tier = 'high', still 
   rows.forEach((b, i) => { ps.set([b.x, b.z, b.w, b.d], i * 4);
     const flick=b.seed*17-Math.floor(b.seed*17),lit=.2+(b.seed*43-Math.floor(b.seed*43))*.62;
     hy.set([b.h, 0, b.hq?1:b.infill?.12+.18*flick:.08+.28*flick, b.hq?.92:lit], i * 4);
-    const base=b.hq?rgb('#ffd36b'):b.infill?amber:accent;
+    const base=b.hq?rgb('#ffb06b'):b.infill?amber:accent;
     color.set(base.map((c,j)=>c*(.72+.18*flick)+(b.infill?accent[j]:.08)*.18),i*3);seed[i]=b.seed; });
   const attribute = (name, a, size) => geometry.setAttribute(name, new THREE.InstancedBufferAttribute(a, size));
   attribute('aPosSize', ps, 4); attribute('aHY', hy, 4); attribute('aColor', color, 3); attribute('aSeed', seed, 1);
@@ -186,7 +186,7 @@ export function buildMetropolis(city, spec, box, material, tier = 'high', still 
   const clock = { value: 0 }, flightMaterial = new THREE.ShaderMaterial({
     uniforms: { uTime: clock }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     vertexShader: `attribute vec4 aOrbit; uniform float uTime; varying float vRoad; void main(){float a=aOrbit.y+uTime*aOrbit.z;vRoad=step(aOrbit.w,0.);vec3 p=vec3(cos(a)*aOrbit.x,aOrbit.w+sin(a*3.)*3.,sin(a)*aOrbit.x);if(vRoad>.5){float travel=mod(uTime*aOrbit.z+position.x,aOrbit.x*2.)-aOrbit.x;p=aOrbit.w<-1.5?vec3(travel,.7,aOrbit.y):vec3(aOrbit.y,.7,travel);}vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;gl_PointSize=clamp(950./max(1.,-mv.z),2.,5.);}`,
-    fragmentShader: `varying float vRoad; void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(mix(vec3(.68,.89,1.),vec3(1.,.78,.4),vRoad),(1.-smoothstep(.1,.5,d))*.85);}`,
+    fragmentShader: `varying float vRoad; void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(mix(vec3(.68,.89,1.),vec3(0.40, 0.76, 1.00),vRoad),(1.-smoothstep(.1,.5,d))*.85);}`,
   });
   const aircraft = new THREE.Points(flightGeometry, flightMaterial); aircraft.visible = flights; aircraft.frustumCulled = false; group.add(aircraft);
   const towerTriangles = shell.index.count / 3;

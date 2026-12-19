@@ -23,7 +23,7 @@ function style() {
   background:rgba(var(--oly-th-n37-rgb, 239,238,235),.06);border:1px solid rgba(var(--oly-th-n37-rgb, 239,238,235),.12);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);text-align:left}
 .jx-pro[hidden],.jx-obs[hidden]{display:none}
 .jx-pro[data-level=bad]{border-color:rgba(var(--oly-th-r9-rgb, 207,132,110),.55);background:rgba(var(--oly-th-r3-rgb, 117,57,39),.28)}
-.jx-pro[data-level=warn]{border-color:rgba(var(--oly-th-a8-rgb, 213,174,74),.5);background:rgba(var(--oly-th-a2-rgb, 109,56,26),.25)}
+.jx-pro[data-level=warn]{border-color:rgba(var(--oly-th-a8-rgb, 222,138,65),.5);background:rgba(var(--oly-th-a2-rgb, 109,56,26),.25)}
 .jx-pro .t{flex:1;font:inherit;font-size:14px;line-height:1.35;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer}
 .jx-pro .t small{display:block;opacity:.7;font-size:13px;margin-top:2px}
 .jx-pro .x{font:inherit;font-size:18px;line-height:1;color:inherit;opacity:.7;background:none;border:0;padding:2px 4px;cursor:pointer}

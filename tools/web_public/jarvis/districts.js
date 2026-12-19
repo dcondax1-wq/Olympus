@@ -9,11 +9,11 @@
 // The Atlas page keeps its own copy of the lists (its tests pin them); tests.test_jarvis_home_agora checks the two stay equal
 // (Atlas calls the Money district 'risk').
 export const DISTRICTS = [
-  { id: 'market', title: 'Market', colour: '#c8a24a', tint: '#d9b25a', ids: ['zenith', 'oracle', 'ares', 'forum', 'chronos', 'cities', 'odeon', 'pantheon', 'delphi', 'kronos'] },
+  { id: 'market', title: 'Market', colour: '#4a96c8', tint: '#5aa6d9', ids: ['zenith', 'oracle', 'ares', 'forum', 'chronos', 'cities', 'odeon', 'pantheon', 'delphi', 'kronos'] },
   { id: 'research', title: 'Research', colour: '#4b7a99', tint: '#7fa3b8', ids: ['datacity', 'observatory', 'tree', 'prometheus', 'hephaestus', 'nemesis', 'clio', 'fates', 'moirai'] },
   { id: 'money', title: 'Money', colour: '#7f8a52', tint: '#a3ad6a', ids: ['ledger', 'hera', 'plutus', 'pnyx', 'demeter', 'labyrinth', 'kalshi', 'kalshicity', 'tyche', 'dionysus', 'hermes', 'mint', 'mintcity', 'mercury', 'chrysos', 'sibyl', 'oikos', 'arbiter', 'aegis'] },
   { id: 'command', title: 'Command', colour: '#c96a4a', tint: '#c98a6a', ids: ['hestia', 'inbox', 'argus', 'bridge', 'settings', 'atlas', 'stoa', 'kratos', 'argo'] },
-  { id: 'life', title: 'Life', colour: '#9c6b3c', tint: '#e0b060', ids: ['planner', 'mind', 'arena', 'journal', 'athena', 'apollo', 'lyceum', 'nike', 'epilogue', 'gallery'] },
+  { id: 'life', title: 'Life', colour: '#9c6b3c', tint: '#60ade0', ids: ['planner', 'mind', 'arena', 'journal', 'athena', 'apollo', 'lyceum', 'nike', 'epilogue', 'gallery'] },
 ];
 const BY_GROUP = { trading: 'market', money: 'money', life: 'life' };
 export function districtOf(app) {

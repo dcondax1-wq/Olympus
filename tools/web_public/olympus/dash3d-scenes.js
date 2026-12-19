@@ -1,6 +1,6 @@
 // OLYMPUS DASH 3D scenes (tools/web_public/olympus/dash3d-scenes.js, night-dash3dB 2026-12-07). ES module, three r160 (../jarvis/three.module.min.js),
 // imported ONLY by olympus/dash3d.js after the first paint, when its host nears the screen and the look allows 3D. OLYMPUS NIGHT: black, violet
-// #7a7d80 glow, gold #f1c14b, mint #77db89. Every number drawn comes from dash3d-data.js (the JSON / the numbers the page already has).
+// #7a7d80 glow, gold #4baff1, mint #77db89. Every number drawn comes from dash3d-data.js (the JSON / the numbers the page already has).
 //
 //   mount(el, ctx) -> { info(), dispose() } | null (no WebGL context: the loader draws the 2D picture)
 //   one renderer per host (alpha, low-power, pixel ratio <= 1.75, 2 on ULTRA); the loop sleeps while the host is off screen, the tab is hidden or
@@ -199,7 +199,7 @@ async function city(el, ctx) {
   if (!K) return null;
   const { scene, camera, root } = K;
   scene.add(new THREE.HemisphereLight(0xb9a6ff, 0x120a1c, 1.1));
-  const sun = new THREE.DirectionalLight(0xffe2a8, 1.3); sun.position.set(5, 9, 4); scene.add(sun);
+  const sun = new THREE.DirectionalLight(0xa8dcff, 1.3); sun.position.set(5, 9, 4); scene.add(sun);
   camera.position.set(0, 8.4, 14.6); camera.lookAt(0, 0.6, 0);
   const D = await DATA.feeds(ctx.base);
   if (!D.rows.length) { caption(el, { title: 'No feeds', line: D.err || 'No status card could be read.' }); }
@@ -223,7 +223,7 @@ async function city(el, ctx) {
       const gx = (j % cols) - (cols - 1) / 2, gz = Math.floor(j / cols) - (Math.ceil(list.length / cols) - 1) / 2;
       spots.push({ r, x: cx + gx * gap, z: cz + gz * gap, h: r.h, cur: ctx.still ? r.h : 0.01 });
     });
-    const tag = label(name, { h: 0.34, color: C.gold, line: 'rgba(241,193,75,.6)' });
+    const tag = label(name, { h: 0.34, color: C.gold, line: 'rgba(75,175,241,.6)' });
     tag.position.set(cx * 1.12, 1.1 + Math.ceil(list.length / cols) * 0.1, cz * 1.12); root.add(tag);
   });
   const place = () => {

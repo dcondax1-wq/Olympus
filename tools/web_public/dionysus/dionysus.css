@@ -1,12 +1,12 @@
 /* AGORA app base (docs/DESIGN_AGORA.md, olympus/agora.css): marble cards, serif headings, gold rule. Only layout lives here; every colour is an --ag-* token.
    Safe areas on every edge; the page ends 176 px above the bottom (Jarvis's orb owns the bottom-right corner); every tap target is at least 44 px; no sideways scroll at 375 px. */
-:root { --acc: var(--oly-accent, #c8a24a); --st: var(--oly-st, env(safe-area-inset-top, 0px)); --sr: var(--oly-sr, env(safe-area-inset-right, 0px)); --sb: var(--oly-sb, env(safe-area-inset-bottom, 0px)); --sl: var(--oly-sl, env(safe-area-inset-left, 0px)); }
+:root { --acc: var(--oly-accent, #4a96c8); --st: var(--oly-st, env(safe-area-inset-top, 0px)); --sr: var(--oly-sr, env(safe-area-inset-right, 0px)); --sb: var(--oly-sb, env(safe-area-inset-bottom, 0px)); --sl: var(--oly-sl, env(safe-area-inset-left, 0px)); }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html { background: var(--ag-night, #14110e); }
-body { margin: 0; min-height: var(--oly-vh, 100vh); overflow-x: hidden; font: 500 0.9375rem/1.45 var(--ag-sans, -apple-system, system-ui, sans-serif); color: var(--ag-text, #f3ece0); }
+body { margin: 0; min-height: var(--oly-vh, 100vh); overflow-x: hidden; font: 500 0.9375rem/1.45 var(--ag-sans, -apple-system, system-ui, sans-serif); color: var(--ag-text, #e0ebf3); }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
-:focus-visible { outline: 2px solid var(--ag-gold, #c8a24a); outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--ag-gold, #4a96c8); outline-offset: 2px; }
 [hidden] { display: none !important; }
 #app { position: relative; z-index: 1; max-width: 640px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: calc(var(--st) + 14px) calc(var(--sr) + 16px) calc(176px + var(--sb)) calc(var(--sl) + 16px); }
 html.framed #app { padding-top: 12px; }
@@ -31,9 +31,9 @@ html.framed #app { padding-top: 12px; }
 .kv { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; margin: 0; font-size: 0.875rem; }
 .kv dt { color: var(--ag-soft); } .kv dd { margin: 0; text-align: right; font-family: var(--ag-num); font-variant-numeric: tabular-nums; font-weight: 600; }
 .pill { display: inline-flex; align-items: center; min-height: 26px; padding: 0 10px; border-radius: 999px; font: 700 0.75rem var(--ag-sans); border: 1px solid var(--ag-line); color: var(--ag-soft); background: #211c16; }
-.pill.ok { color: var(--ag-olive); border-color: #4c5530; } .pill.warn { color: var(--ag-sun); border-color: #6e5424; } .pill.bad { color: var(--ag-terra); border-color: #6e3424; } .pill.info { color: #7fa7c2; border-color: #2f4a5c; }
+.pill.ok { color: var(--ag-olive); border-color: #4c5530; } .pill.warn { color: var(--ag-sun); border-color: #7c4616; } .pill.bad { color: var(--ag-terra); border-color: #6e3424; } .pill.info { color: #7fa7c2; border-color: #2f4a5c; }
 .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 16px; border-radius: var(--ag-radius-s, 12px); border: 1px solid var(--ag-line); background: var(--ag-raise); color: var(--ag-text); font: 600 0.9375rem var(--ag-sans); }
-.btn[aria-pressed="true"], .btn.on { border-color: var(--ag-gold); color: var(--ag-gold); background: #2a2217; }
+.btn[aria-pressed="true"], .btn.on { border-color: var(--ag-gold); color: var(--ag-gold); background: #17222a; }
 .seg { display: flex; flex-wrap: wrap; gap: 8px; }
 .ag-bar { height: 10px; } .ag-bar.red > i { background: linear-gradient(90deg, #7a3a24, var(--ag-terra)); } .ag-bar.green > i { background: linear-gradient(90deg, #5a6338, var(--ag-olive)); } .ag-bar.amber > i { background: linear-gradient(90deg, #9c6b3c, var(--ag-sun)); }
 .ag-bar > i { transition: width .45s ease-out; }
@@ -51,7 +51,7 @@ html[data-oly-lite="1"] .ag-card { box-shadow: none; }
 .hero { border-color: #5a3a36; }
 .big { margin: 0; font-size: clamp(36px, 11vw, 46px); line-height: 1; color: var(--ag-text); }
 .banner { margin: 0; padding: 10px 12px; border-radius: 12px; background: #211c16; border: 1px dashed var(--ag-bronze); font-size: 0.8125rem; color: var(--ag-soft); }
-#guardCard[data-level="bad"] { border-color: #6e3424; } #guardCard[data-level="warn"] { border-color: #6e5424; } #guardCard[data-level="ok"] { border-color: #4c5530; }
+#guardCard[data-level="bad"] { border-color: #6e3424; } #guardCard[data-level="warn"] { border-color: #7c4616; } #guardCard[data-level="ok"] { border-color: #4c5530; }
 .gt { margin: 0; font: 600 1.25rem var(--ag-serif); }
 .sub3 { margin: 4px 0 0; font: 600 0.9375rem var(--ag-serif); color: var(--ag-soft); }
 .plain { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; font-size: 0.875rem; color: var(--ag-soft); }
@@ -76,12 +76,12 @@ html:not(.framed) #app { padding-bottom: calc(96px + var(--sb)); }
 .k8wl i { width: 20px; height: 20px; border-radius: 5px; display: inline-flex; align-items: center; justify-content: center; font: 700 0.6875rem/1 var(--ag-sans); font-style: normal; color: #14110e; background: var(--ag-terra-text, #e08a6b); }
 .k8wl i.w { background: var(--ag-olive-text, #a0ac6e); }
 .k8pool { margin: 6px 0 4px; font-size: 0.875rem; color: var(--ag-soft); } .k8pool b { font-family: var(--ag-num); }
-.k8pool b.ok { color: var(--ag-olive-text, #a0ac6e); } .k8pool b.watch { color: var(--ag-sun, #e0b060); } .k8pool b.off { color: var(--ag-terra-text, #e08a6b); }
+.k8pool b.ok { color: var(--ag-olive-text, #a0ac6e); } .k8pool b.watch { color: var(--ag-sun, #60ade0); } .k8pool b.off { color: var(--ag-terra-text, #e08a6b); }
 /* merged cards (day-kalshi 2026-11-20): the fee table, the ruin list, the old bot's lessons, Sibyl's picks, the words, the archive links */
 .ftab { width: 100%; border-collapse: collapse; font-size: 0.875rem; font-variant-numeric: tabular-nums; }
 .ftab th, .ftab td { padding: 7px 6px; text-align: right; border-bottom: 1px solid var(--ag-line); } .ftab th:first-child, .ftab td:first-child { text-align: left; }
 .ftab th { font: 600 0.75rem var(--ag-sans); color: var(--ag-muted); } .ftab td { font-family: var(--ag-num); color: var(--ag-text); }
-.ftab tr.k8 td { color: var(--ag-sun, #e0b060); font-weight: 700; }
+.ftab tr.k8 td { color: var(--ag-sun, #60ade0); font-weight: 700; }
 .plain li.bad b { color: var(--ag-terra-text, #e08a6b); } .plain li.ok b { color: var(--ag-olive-text, #a0ac6e); }
 .dots li { background: none; border: 0; padding: 0 0 0 14px; position: relative; } .dots li::before { content: '·'; position: absolute; left: 2px; }
 .words { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; margin: 4px 0 0; font-size: 0.875rem; }
@@ -106,8 +106,8 @@ main#app .tile span { font-size: .9375rem; }
 
 /* ================================================================================================ TERMINAL look, "OLYMPUS NIGHT" (day-kalshi FX 2026-11-20, owner: "it needs some 3D, some effects")
    Dionysus only (this sheet is loaded by this page alone; agora.css / olympus.css untouched). Black base #000; cards #121518 -> #020204 with a thin
-   violet gradient edge (#2f3235 / #35383b / #3b3e41) and a soft violet #7a7d80 light; lavender #ced1d4 highlights; bright gold #f1c14b ONLY for small
-   active / call-to-action / live accents (text gold #ebbf4f); mint #77db89 only for a win, red #ef4444 only for a loss; text #e7eaed, muted #84878a.
+   violet gradient edge (#2f3235 / #35383b / #3b3e41) and a soft violet #7a7d80 light; lavender #ced1d4 highlights; bright gold #4baff1 ONLY for small
+   active / call-to-action / live accents (text gold #4fadeb); mint #77db89 only for a win, red #ef4444 only for a loss; text #e7eaed, muted #84878a.
    3D: a still perspective grid under the page and a press tilt on cards. Motion (the hero sheen, today's win pulse) only under
    prefers-reduced-motion: no-preference; the effects themselves (number roll, win sparks) come from olympus/nqfx.js after the first paint. */
 html:root[data-theme="agora"] {
@@ -116,9 +116,9 @@ html:root[data-theme="agora"] {
   --ag-text: #e7eaed; --ag-soft: #c3c6c9; --ag-muted: #84878a;
   --ag-gold: #7a7d80; --ag-gold-hi: #ced1d4; --ag-gold-rgb: 122, 125, 128; --ag-bronze: #3b3e41; --ag-aegean: #7a7d80; --ag-aegean-text: #ced1d4; --ag-aegean-rgb: 122, 125, 128;
   --ag-olive: #77db89; --ag-olive-text: #77db89; --ag-olive-rgb: 119, 219, 137; --ag-terra: #ef4444; --ag-terra-text: #f87171; --ag-terra-rgb: 239, 68, 68;
-  --ag-sun: #ebbf4f; --ag-sun-rgb: 241, 193, 75; --ag-on-gold: #000000;
+  --ag-sun: #4fadeb; --ag-sun-rgb: 75, 175, 241; --ag-on-gold: #000000;
   --ag-shadow: 0 8px 24px rgba(0, 0, 0, .6);
-  --dx-violet: #7a7d80; --dx-lav: #ced1d4; --dx-gold: #f1c14b; --dx-gold-t: #ebbf4f; --dx-win: #77db89; --dx-loss: #ef4444; --dx-tile: #0a0d10;
+  --dx-violet: #7a7d80; --dx-lav: #ced1d4; --dx-gold: #4baff1; --dx-gold-t: #4fadeb; --dx-win: #77db89; --dx-loss: #ef4444; --dx-tile: #0a0d10;
   --dx-card: linear-gradient(180deg, #121518, #020204);
   --dx-edge: linear-gradient(135deg, #3b3e41, #2f3235 45%, #35383b);
   --dx-light: 0 10px 30px rgba(0, 0, 0, .7), 0 0 22px rgba(122, 125, 128, .14), 0 0 44px rgba(122, 125, 128, .07);
@@ -156,7 +156,7 @@ html[data-oly-lite="1"] main#app .card.hero::after { display: none; }
 /* the numbers: lavender -> violet ink, tabular, a little light */
 main#app .big { background: linear-gradient(90deg, #e7eaed, #ced1d4 40%, #7a7d80); -webkit-background-clip: text; background-clip: text; color: transparent; font-variant-numeric: tabular-nums;
   filter: drop-shadow(0 0 14px rgba(122, 125, 128, .35)); }
-.ag-title { color: #e7eaed; } .ag-title::after { background: linear-gradient(90deg, #f1c14b, #7a7d80 45%, rgba(122, 125, 128, 0)); width: 64px; }
+.ag-title { color: #e7eaed; } .ag-title::after { background: linear-gradient(90deg, #4baff1, #7a7d80 45%, rgba(122, 125, 128, 0)); width: 64px; }
 .card h2 { color: #e7eaed; letter-spacing: .01em; }
 .brand img { box-shadow: 0 0 0 1px #3b3e41, 0 0 18px rgba(122, 125, 128, .3); }
 /* surfaces that were warm brown: night tiles with a faint violet edge */
@@ -164,21 +164,21 @@ main#app .big { background: linear-gradient(90deg, #e7eaed, #ced1d4 40%, #7a7d80
 .tile { box-shadow: inset 0 1px 0 rgba(206, 209, 212, .06); }
 .dots li { background: none; }
 .banner { border: 1px dashed #3b3e41; }
-.tag.demo { color: #000000; background: #f1c14b; }
+.tag.demo { color: #000000; background: #4baff1; }
 .pill.ok { color: #77db89; border-color: rgba(119, 219, 137, .45); } .pill.bad { color: #f87171; border-color: rgba(239, 68, 68, .45); }
-.pill.warn { color: #ebbf4f; border-color: rgba(241, 193, 75, .45); } .pill.info { color: #ced1d4; border-color: #3b3e41; }
+.pill.warn { color: #eb984f; border-color: rgba(241, 152, 75, .45); } .pill.info { color: #ced1d4; border-color: #3b3e41; }
 .btn { background: #0e1114; border-color: #35383b; color: #e7eaed; box-shadow: 0 0 14px rgba(122, 125, 128, .1); }
-.lnk .btn { border-color: rgba(241, 193, 75, .55); color: #ebbf4f; }   /* the one call to action per card: a small gold accent */
-.btn[aria-pressed="true"], .btn.on, .ag-chip[aria-pressed="true"] { border-color: #f1c14b; color: #ebbf4f; background: #14171a; box-shadow: 0 0 16px rgba(122, 125, 128, .25); }
+.lnk .btn { border-color: rgba(75, 175, 241, .55); color: #4fadeb; }   /* the one call to action per card: a small gold accent */
+.btn[aria-pressed="true"], .btn.on, .ag-chip[aria-pressed="true"] { border-color: #4baff1; color: #4fadeb; background: #14171a; box-shadow: 0 0 16px rgba(122, 125, 128, .25); }
 :focus-visible { outline-color: #7a7d80; }
 /* K8: the W / L chips are little 3D keys (top light, bottom shade); today's win glows mint */
 .k8wl i { color: #000000; background: linear-gradient(180deg, #f87171, #dc2626); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 2px 0 #7f1d1d; }
 .k8wl i.w { background: linear-gradient(180deg, #9be8a8, #77db89 55%, #4fb866); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 2px 0 #2f6b3b; }
 .k8leg { border-top-color: rgba(122, 125, 128, .2); }
 .k8pool b { display: inline-block; min-width: 3.4ch; text-align: right; font-variant-numeric: tabular-nums; }
-.k8pool b.ok { color: #77db89; } .k8pool b.watch { color: #ebbf4f; } .k8pool b.off { color: #f87171; }
-.ftab tr.k8 td { color: #ebbf4f; } .ftab th, .ftab td { border-bottom-color: #2f3235; }
-.sblock.watch h3 { color: #ebbf4f; }
+.k8pool b.ok { color: #77db89; } .k8pool b.watch { color: #4fadeb; } .k8pool b.off { color: #f87171; }
+.ftab tr.k8 td { color: #4fadeb; } .ftab th, .ftab td { border-bottom-color: #2f3235; }
+.sblock.watch h3 { color: #4fadeb; }
 /* the shared header's "Go to" button and the page icon in the same night / violet (this page only) */
 html[data-theme="agora"] .gn-go { background: rgba(6, 9, 12, .88); border-color: #35383b; }
 /* found on the way (2026-11-20): framed in Jarvis, agora.css's ask-button rule (body.oly-has-ask #app: 72 px) beat the 176 px seat, so the last links sat under the orb */

@@ -1,6 +1,6 @@
 /* UPDATES, DASH v8 (lane system): the owner's "spot that tells me if something's wrong". OLYMPUS NIGHT: violet rim, gold accents,
    mint ok, red bad, gold warn. Design tokens (--x-*) win when x-design.css is on the page. Motion: opacity / transform only. */
-.xu-card,.xu-feed{--ok:var(--x-up,#77db89);--warn:var(--x-gold,#f1c14b);--bad:var(--x-dn,#ff6b81);--info:var(--x-violet,#9d59ee);--mut:var(--x-muted,#a79fba);--fg:var(--x-text,#f2eefb);
+.xu-card,.xu-feed{--ok:var(--x-up,#77db89);--warn:var(--x-gold,#f1984b);--bad:var(--x-dn,#ff6b81);--info:var(--x-violet,#9d59ee);--mut:var(--x-muted,#a79fba);--fg:var(--x-text,#f2eefb);
   font:15px/1.4 var(--x-font,-apple-system,system-ui,sans-serif);color:var(--fg)}
 .xu-card *,.xu-feed *{box-sizing:border-box}
 .xu-it.ok,.xu-card.ok,.xu-feed.ok,.xu-sum.ok{--c:var(--ok)}.xu-it.info{--c:var(--info)}.xu-it.warn,.xu-card.warn,.xu-sum.warn{--c:var(--warn)}.xu-it.bad,.xu-card.bad,.xu-sum.bad{--c:var(--bad)}.xu-card.none,.xu-sum.none{--c:var(--mut)}

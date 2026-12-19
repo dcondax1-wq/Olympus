@@ -1,5 +1,5 @@
 /* DATA HEALTH (h5-datahealth 2026-12-02, styles from pchealth.css). OLYMPUS NIGHT: black, cards #121519, violet outlines + #7a7d81 glow, gold accents, mint up. */
-:root{--bg:#0f1012;--card:#1a1b1e;--card2:#1a1b1e;--line:#2a2d31;--line2:#34373c;--glow:#7a7d81;--gold:#f1c14b;--mint:#77db89;--red:#ff6b81;--fg:#eef0f3;--mut:#a7acb3;--grey:#696c70}
+:root{--bg:#0f1012;--card:#1a1b1e;--card2:#1a1b1e;--line:#2a2d31;--line2:#34373c;--glow:#7a7d81;--gold:#4baff1;--mint:#77db89;--red:#ff6b81;--fg:#eef0f3;--mut:#a7acb3;--grey:#696c70}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 -apple-system,system-ui,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%;overflow-x:hidden}
 body{background:#0f1012}
@@ -28,7 +28,7 @@ ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 li.ck{position:relative;display:grid;grid-template-columns:18px 1fr;gap:2px 12px;padding:13px 14px;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:0 8px 20px rgba(0,0,0,.5);transform-style:preserve-3d;transition:transform .25s ease,box-shadow .25s ease;animation:rise .45s ease both;animation-delay:calc(var(--i,0) * 40ms)}
 li.ck:hover{transform:perspective(700px) translateZ(8px) rotateX(3deg);box-shadow:0 14px 28px rgba(0,0,0,.6),0 0 18px rgba(0, 0, 0, .35)}
 li.ck.red{border-color:rgba(255,107,129,.55);box-shadow:0 8px 20px rgba(0,0,0,.5)}
-li.ck.amber{border-color:rgba(241,193,75,.5);box-shadow:0 8px 20px rgba(0,0,0,.5)}
+li.ck.amber{border-color:rgba(241,152,75,.5);box-shadow:0 8px 20px rgba(0,0,0,.5)}
 li.ck.green{border-color:var(--line2)}
 li.ck.grey{opacity:.82}
 .dot{width:14px;height:14px;border-radius:50%;margin-top:5px;background:var(--grey);box-shadow:0 0 0 3px rgba(0, 0, 0, .18)}
@@ -46,7 +46,7 @@ li.ck.grey{opacity:.82}
 @keyframes sheen{0%,70%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
 @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.hero{transform:none}li.ck:hover{transform:none}}
-.old{margin:0 0 12px;padding:10px 12px;border-radius:12px;border:1px solid rgba(241,193,75,.5);background:#101317;color:var(--gold);font-weight:700}
+.old{margin:0 0 12px;padding:10px 12px;border-radius:12px;border:1px solid rgba(75,175,241,.5);background:#101317;color:var(--gold);font-weight:700}
 .kv{grid-column:2;display:flex;flex-wrap:wrap;gap:4px 14px;color:var(--mut);font-size:14px;margin-top:4px}
 .kv b{color:var(--fg);font-weight:700}
 .gl{grid-column:2;margin:6px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}

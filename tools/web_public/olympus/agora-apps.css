@@ -7,7 +7,7 @@
   --oly-track-label: .02em; --oly-track-name: .02em;
   --oly-bg: var(--oly-th-n3, #101214); --oly-bg2: var(--oly-th-n4, #17191c); --oly-text: var(--oly-th-n37, #f3f3f5); --oly-dim: var(--oly-th-n30, #c8ccd2);
   --oly-glass: rgba(var(--oly-th-n4-rgb, 23, 25, 28), .94); --oly-glass2: rgba(var(--oly-th-n5-rgb, 31, 33, 36), .97); --oly-line: var(--oly-th-n8, #2c2f33); --oly-edge: rgba(var(--oly-th-a8-rgb, 215, 219, 225), .28);
-  --oly-good: var(--oly-th-g6, #77db89); --oly-bad: var(--oly-th-r8, #e39a94); --oly-warn: var(--oly-th-warn, #f1c14b);
+  --oly-good: var(--oly-th-g6, #77db89); --oly-bad: var(--oly-th-r8, #e39a94); --oly-warn: var(--oly-th-warn, #f1984b);
   --oly-shadow: 0 6px 18px rgba(0, 0, 0, .35);
 }
 :root:where(:not([data-oly-theme]), [data-oly-theme="agora"]) { --oly-accent: var(--oly-th-a8, #d7dbe1) !important; --oly-accent-rgb: var(--oly-th-a8-rgb, 215, 219, 225) !important; }   /* pinned on the default only; another theme keeps the accent the kit painted */

@@ -12,8 +12,8 @@ Aristos Berenike Kyros Damaris Euandros Phoibe Glaukos Helike Ibykos Kassandra L
 export const greekName = (key) => FIRST[hash32('who:' + key) % FIRST.length];
 
 // the look: a friendly toy-like character. Plain data, seeded by the id (olympus/people3d.js spec() wins when it is loaded).
-const SKIN = ['#f1c9a5', '#e2b08a', '#c98f66', '#a9714b', '#f6d7b8', '#8a5a3c'], HAIR = ['#2e2018', '#5a3a22', '#8a5a2c', '#c9a15a', '#d8d2c8', '#3a3a3e', '#7a2e1c'];
-const OUTFIT = ['#c8a24a', '#7f8a52', '#c96a4a', '#4b7a99', '#f3ece0', '#9c6b3c'], STYLES = ['short', 'bun', 'long', 'bald', 'curly'];
+const SKIN = ['#f1c9a5', '#e2b08a', '#c98f66', '#a9714b', '#f6d7b8', '#8a5a3c'], HAIR = ['#2e2018', '#5a3a22', '#8a5a2c', '#5a9dc9', '#d8d2c8', '#3a3a3e', '#7a2e1c'];
+const OUTFIT = ['#4a96c8', '#7f8a52', '#c96a4a', '#4b7a99', '#e0ebf3', '#9c6b3c'], STYLES = ['short', 'bun', 'long', 'bald', 'curly'];
 let spec3d = null;
 /** optional: the shared 3D look kit. Never throws; without it our own seeded look is used. */
 /** the shared People kit (olympus/people.js sets window.OLYMPUS_PEOPLE) and its 3D look (people3d.js), both optional: loaded once, never throws.
@@ -29,7 +29,7 @@ export function loadKit(base = import.meta.url, ms = 1500) {
 export async function loadLook(base = import.meta.url) { try { const m = await import(new URL('../olympus/people3d.js', base).href); if (m && typeof m.spec === 'function') spec3d = m.spec; } catch (e) { spec3d = null; } return !!spec3d; }
 export function lookOf(id, kind = '') {
   const r = rng(hash32('look:' + id)), own = { skin: SKIN[Math.floor(r() * SKIN.length)], hair: HAIR[Math.floor(r() * HAIR.length)], hairStyle: STYLES[Math.floor(r() * STYLES.length)], outfit: OUTFIT[Math.floor(r() * OUTFIT.length)], height: .92 + r() * .2, kind };
-  if (kind === 'keeper') own.outfit = '#f3ece0'; if (kind === 'builder') own.outfit = '#c8a24a';
+  if (kind === 'keeper') own.outfit = '#e0ebf3'; if (kind === 'builder') own.outfit = '#4a96c8';
   if (spec3d) { try { const s = spec3d(id); if (s && s.skin && s.hair && s.outfit) return { ...own, skin: s.skin, hair: s.hair, outfit: s.outfit, hairStyle: s.hairStyle || own.hairStyle, height: s.height || own.height, shared: true }; } catch (e) { /* our own look */ } }
   return own;
 }

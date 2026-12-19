@@ -44,7 +44,7 @@ const CSS = `
 .jportal-fade { position: fixed; inset: 0; z-index: 9000; pointer-events: none; background: radial-gradient(circle at 50% 46%, var(--jp-c) 0%, #02020a 62%);
   opacity: .55; transition: opacity .2s ease-out; }
 .jportal-name { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%) scale(.82); text-align: center; pointer-events: none;
-  font: 600 13px/1.4 "Georgia", "Georgia", system-ui, sans-serif; letter-spacing: .05em; color: #f3ece0; opacity: 0;
+  font: 600 13px/1.4 "Georgia", "Georgia", system-ui, sans-serif; letter-spacing: .05em; color: #e0ebf3; opacity: 0;
   text-shadow: none; animation: jportal-name ${DURATION}ms cubic-bezier(.3, .7, .2, 1) forwards; }
 .jportal-name b { display: block; font-size: 34px; letter-spacing: .05em; margin-bottom: 6px; }
 @keyframes jportal-name { 0% { opacity: 0; transform: translateY(-50%) scale(.7); } 30% { opacity: 1; } 62% { opacity: 1; transform: translateY(-50%) scale(1.02); }

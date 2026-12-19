@@ -9,12 +9,12 @@
 :root[data-skin="obsidian"] {
   color-scheme: dark;
   --page: #14110e; --surface: #1d1914; --surface-2: #26211b; --surface-3: #302a22;
-  --ink: #f3ece0; --ink-2: #cfc4b2; --muted: #9a8f7d; --grid: #221d17; --grid-line: rgba(200, 162, 74, .04); --axis: #3a3228;
-  --border: rgba(200, 162, 74, .16);
-  --accent: #c8a24a; --accent-2: #9c6b3c; --accent-ink: #1b1610; --glow: rgba(200, 162, 74, .12);
-  --ssl: #4b7a99; --bsl: #c96a4a; --amt: #9c6b3c; --fvg: #7f8a52; --gold: #c8a24a;
-  --good: #7f8a52; --good-ink: #a0ac6e; --bad: #c96a4a; --warn: #e0b060; --serious: #c96a4a;
-  --edge: rgba(243, 236, 224, .06); --glass: 62%;
+  --ink: #e0ebf3; --ink-2: #b2c3cf; --muted: #9a8f7d; --grid: #221d17; --grid-line: rgba(74, 150, 200, .04); --axis: #3a3228;
+  --border: rgba(74, 150, 200, .16);
+  --accent: #4a96c8; --accent-2: #9c6b3c; --accent-ink: #1b1610; --glow: rgba(74, 150, 200, .12);
+  --ssl: #4b7a99; --bsl: #c96a4a; --amt: #9c6b3c; --fvg: #7f8a52; --gold: #4a96c8;
+  --good: #7f8a52; --good-ink: #a0ac6e; --bad: #c96a4a; --warn: #e29c5e; --serious: #c96a4a;
+  --edge: rgba(224, 235, 243, .06); --glass: 62%;
   --shadow: 0 6px 18px rgba(0, 0, 0, .35);
   --candle-up: #7f8a52; --candle-down: #c96a4a;
   --r: 16px;
@@ -168,12 +168,12 @@ kbd, .nx-search kbd { font: 600 10.5px var(--mono); padding: 3px 6px; border-rad
 .nx .btn:active, .nx-sheet .btn:active { transform: translateY(1px) scale(.985); }
 .nx .btn.ghost { background: transparent; box-shadow: none; border-color: var(--nx-line); }
 .nx .btn.ghost:hover { background: var(--nx-hover); border-color: color-mix(in srgb, var(--accent) 35%, transparent); }
-.nx .btn.primary, .nx-sheet .btn.primary { color: #f3ece0; border-color: transparent;
+.nx .btn.primary, .nx-sheet .btn.primary { color: #e0ebf3; border-color: transparent;
   background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 88%, #fff 12%), var(--accent) 45%, color-mix(in srgb, var(--accent) 70%, var(--accent-2) 30%));
   box-shadow: inset 0 1px 0 rgba(255,255,255,.28), 0 6px 22px color-mix(in srgb, var(--accent) 38%, transparent); }
 .nx .btn.primary:hover, .nx-sheet .btn.primary:hover { box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 0 0 1px color-mix(in srgb, var(--accent) 60%, transparent), 0 10px 30px color-mix(in srgb, var(--accent) 45%, transparent); filter: brightness(1.06); }
 .nx .btn.buy { color: #04140c; background: linear-gradient(180deg, color-mix(in srgb, var(--good) 85%, #fff), var(--good)); border-color: transparent; }
-.nx .btn.sell, .nx .btn.danger { color: #f3ece0; background: linear-gradient(180deg, color-mix(in srgb, var(--bad) 85%, #fff), var(--bad)); border-color: transparent; }
+.nx .btn.sell, .nx .btn.danger { color: #e0ebf3; background: linear-gradient(180deg, color-mix(in srgb, var(--bad) 85%, #fff), var(--bad)); border-color: transparent; }
 .nx .btn.sm { min-height: 32px; padding: 0 11px; font-size: 12px; border-radius: 9px; gap: 6px; }
 .nx .btn.sm .ico { width: 15px; height: 15px; }
 .nx .btn.icon, .nx .btn.nx-iconly { min-width: 38px; padding: 0 9px; }
@@ -652,7 +652,7 @@ kbd, .nx-search kbd { font: 600 10.5px var(--mono); padding: 3px 6px; border-rad
 .nx-oracle .hero3d { position: relative; height: 300px; background: radial-gradient(90% 80% at 50% 40%, #2c0a52, #0e0420 55%, #030107); overflow: hidden; touch-action: pan-y; }
 .nx-oracle .hero3d .fx-canvas { position: absolute; inset: 0; display: block; }
 .nx-oracle .hero-tag { position: absolute; left: 14px; top: 12px; z-index: 2; padding: 5px 10px; border-radius: 99px; font: 650 10.5px var(--sans); letter-spacing: .05em;
-  color: #f5e9ff; background: rgba(12,6,24,.55); border: 1px solid rgba(201,160,106,.22); pointer-events: none; }
+  color: #f5e9ff; background: rgba(12,6,24,.55); border: 1px solid rgba(106,163,201,.22); pointer-events: none; }
 .nx-oracle-t { padding: 22px 28px; display: flex; flex-direction: column; justify-content: center; gap: 6px; min-width: 0; }
 .nx-oracle-t h2 { margin: 2px 0; font-size: 28px; font-weight: 750; letter-spacing: -.025em; }
 .nx-oracle-t p { margin: 0; }
@@ -1042,7 +1042,7 @@ kbd, .nx-search kbd { font: 600 10.5px var(--mono); padding: 3px 6px; border-rad
 .bc-dot.r { background: var(--bad); box-shadow: 0 0 0 4px color-mix(in srgb, var(--bad) 18%, transparent), 0 0 12px var(--bad); }
 .bc-badge { display: inline-flex; align-items: center; height: 18px; padding: 0 7px; border-radius: 6px; font: 750 10px var(--sans); letter-spacing: .05em; font-style: normal; vertical-align: 2px;
   color: var(--ink-2); background: var(--surface-3); }
-.bc-badge.sim { color: #0b1020; background: var(--accent-2); } .bc-badge.live { color: #f3ece0; background: var(--bad); box-shadow: 0 0 12px color-mix(in srgb, var(--bad) 55%, transparent); }
+.bc-badge.sim { color: #0b1020; background: var(--accent-2); } .bc-badge.live { color: #e0ebf3; background: var(--bad); box-shadow: 0 0 12px color-mix(in srgb, var(--bad) 55%, transparent); }
 .bc-badge.paper { color: var(--ink); background: var(--surface-3); }
 
 /* status strip */
@@ -1091,7 +1091,7 @@ kbd, .nx-search kbd { font: 600 10.5px var(--mono); padding: 3px 6px; border-rad
 .bc-go span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .bc-go b { font: 850 21px/1 var(--sans); letter-spacing: .06em; }
 .bc-go em { font: 600 12px/1.25 var(--sans); font-style: normal; opacity: .78; }
-.bc-go.live { color: #f3ece0; background: linear-gradient(135deg, var(--bad), color-mix(in srgb, var(--bad) 55%, var(--serious))); box-shadow: 0 14px 40px color-mix(in srgb, var(--bad) 35%, transparent); }
+.bc-go.live { color: #e0ebf3; background: linear-gradient(135deg, var(--bad), color-mix(in srgb, var(--bad) 55%, var(--serious))); box-shadow: 0 14px 40px color-mix(in srgb, var(--bad) 35%, transparent); }
 .bc-go.stop { color: var(--ink); background: linear-gradient(135deg, var(--surface-3), var(--surface-2)); box-shadow: 0 0 0 1px var(--nx-line) inset; }
 .bc-go.stop::after { display: none; }
 .bc-go:disabled { cursor: not-allowed; filter: grayscale(.85) brightness(.6); box-shadow: none; transform: none; }
@@ -1116,7 +1116,7 @@ kbd, .nx-search kbd { font: 600 10.5px var(--mono); padding: 3px 6px; border-rad
 /* safety */
 .bc-safe { display: flex; flex-direction: column; gap: var(--bc-s3); }
 .bc-kill { position: relative; overflow: hidden; height: 64px; border: 0; border-radius: 16px; cursor: pointer; user-select: none; touch-action: none; -webkit-user-select: none;
-  color: #f3ece0; background: repeating-linear-gradient(135deg, #b3133a 0 14px, #9a0f31 14px 28px); box-shadow: 0 0 0 1px rgba(255,255,255,.1) inset, 0 12px 34px color-mix(in srgb, var(--bad) 30%, transparent); }
+  color: #e0ebf3; background: repeating-linear-gradient(135deg, #b3133a 0 14px, #9a0f31 14px 28px); box-shadow: 0 0 0 1px rgba(255,255,255,.1) inset, 0 12px 34px color-mix(in srgb, var(--bad) 30%, transparent); }
 .bc-kill-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: rgba(0,0,0,.42); }
 .bc-kill-t { position: relative; display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
 .bc-kill-t .ico { width: 22px; height: 22px; } .bc-kill-t b { font: 850 16px var(--sans); letter-spacing: .05em; } .bc-kill-t em { font-style: normal; font-size: 11.5px; opacity: .8; }

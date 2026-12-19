@@ -30,7 +30,7 @@
 <script type="module">
 import { run, K } from './jarvis-kit.js';
 
-const ICE = '#5fd6ff', DEEP = '#2aa8ff', GOLD = '#f1c14b', MINT = '#77db89', RED = '#ff6b6b', WHITE = '#e8fbff';
+const ICE = '#5fd6ff', DEEP = '#2aa8ff', GOLD = '#4baff1', MINT = '#77db89', RED = '#ff6b6b', WHITE = '#e8fbff';
 const LEN = 4.2;
 
 run({
@@ -292,7 +292,7 @@ run({
         if (!s) { e.style.opacity = '0'; e._op = '0'; return; }       // (the kit's place() caches what it wrote)
         const lit = Math.exp(-Math.max(0, t - at - 0.28) * 3);
         ctx.place(e, lx, safeTop + 6 + i * 20, { ax: 0, ay: 0, a: (k > 0 ? 0.78 + lit * 0.22 : 0) * out });
-        e.style.color = i === 0 ? '#f6cf62' : '';
+        e.style.color = i === 0 ? '#62bbf6' : '';
       });
       const kk = K.smooth(t, 0.55, 1.0) * (1 - K.smooth(t, 1.9, 2.3));
       ctx.place(tK, T.cx, T.bootY - 22, { a: kk, s: 1 + 0.04 * (1 - kk), blur: (1 - kk) * 4 });

@@ -88,13 +88,13 @@ function renderBand() {
 function renderFlat() {
   const svg = $('flat'), d = S.v.dial, ang = C.shadowAngle(S.hour); clear(svg);
   const defs = sv('defs'), g = sv('radialGradient', { id: 'kd', cx: '40%', cy: '35%', r: '75%' });
-  g.appendChild(sv('stop', { offset: '0', 'stop-color': '#f1ebdd' })); g.appendChild(sv('stop', { offset: '1', 'stop-color': '#a89f8c' })); defs.appendChild(g); svg.appendChild(defs);
+  g.appendChild(sv('stop', { offset: '0', 'stop-color': '#dde9f1' })); g.appendChild(sv('stop', { offset: '1', 'stop-color': '#a89f8c' })); defs.appendChild(g); svg.appendChild(defs);
   svg.appendChild(sv('ellipse', { cx: 160, cy: 130, rx: 128, ry: 62, fill: '#9c6b3c' })); svg.appendChild(sv('ellipse', { cx: 160, cy: 122, rx: 120, ry: 56, fill: 'url(#kd)' }));
-  for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; svg.appendChild(sv('line', { x1: 160 + Math.sin(a) * 96, y1: 122 - Math.cos(a) * 44, x2: 160 + Math.sin(a) * 108, y2: 122 - Math.cos(a) * 50, stroke: '#c8a24a', 'stroke-width': i % 3 === 0 ? 3 : 1.5 })); }
+  for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; svg.appendChild(sv('line', { x1: 160 + Math.sin(a) * 96, y1: 122 - Math.cos(a) * 44, x2: 160 + Math.sin(a) * 108, y2: 122 - Math.cos(a) * 50, stroke: '#4a96c8', 'stroke-width': i % 3 === 0 ? 3 : 1.5 })); }
   const L = d.shadow * 52, ex = 160 + Math.sin(ang + Math.PI / 2 - Math.PI / 2) * L * 1.5, ey = 122 + Math.cos(ang) * L * 0.7;
-  const col = d.tone === 'gain' ? '#7f8a52' : d.tone === 'loss' ? '#c96a4a' : '#c8a24a';
+  const col = d.tone === 'gain' ? '#7f8a52' : d.tone === 'loss' ? '#c96a4a' : '#4a96c8';
   svg.appendChild(sv('line', { x1: 160, y1: 122, x2: Math.round(ex), y2: Math.round(ey), stroke: '#0c0906', 'stroke-width': 9, 'stroke-linecap': 'round', opacity: '.6' })); svg.appendChild(sv('circle', { cx: Math.round(ex), cy: Math.round(ey), r: 6, fill: col }));
-  svg.appendChild(sv('path', { d: 'M160 40l7 82h-14z', fill: '#9c6b3c' })); svg.appendChild(sv('circle', { cx: 160, cy: 122, r: 7, fill: '#c8a24a' }));
+  svg.appendChild(sv('path', { d: 'M160 40l7 82h-14z', fill: '#9c6b3c' })); svg.appendChild(sv('circle', { cx: 160, cy: 122, r: 7, fill: '#4a96c8' }));
 }
 async function startDial() {
   const q = new URLSearchParams(location.search).get('q'), canvas = $('stage');

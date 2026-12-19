@@ -139,12 +139,12 @@
   const ICONS = {
     BTC: ['#f7931a', '<path d="M9 7.5h4a2 2 0 0 1 0 4H9m0 0h4.4a2.1 2.1 0 0 1 0 4.2H9M9 7.5v8.2M11 6v1.5M13.4 6v1.5M11 15.8v1.7M13.4 15.8v1.7" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>'],
     ETH: ['#4b7a99', '<path d="M12 4.6 7.2 12.2l4.8 2.8 4.8-2.8zM7.2 13.7 12 20.4l4.8-6.7-4.8 2.8z" fill="#fff" fill-opacity=".92"/>'],
-    DOGE: ['#c9a227', '<path d="M8.4 7h3.3a5 5 0 0 1 0 10H8.4zM6.9 12h7" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'],
+    DOGE: ['#2788c9', '<path d="M8.4 7h3.3a5 5 0 0 1 0 10H8.4zM6.9 12h7" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'],
     XRP: ['#2b3a4a', '<path d="m6.8 7.4 5.2 4.6 5.2-4.6M6.8 16.6l5.2-4.6 5.2 4.6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'],
-    SOL: ['#6b5a8e', '<path d="M8.4 8h9.2M6.4 12h9.2M8.4 16h9.2" fill="none" stroke="#e0c27a" stroke-width="2" stroke-linecap="round"/>'],
-    HYPE: ['#3d6b5c', '<path d="M8.2 7.5v9M15.8 7.5v9M8.2 12h7.6" fill="none" stroke="#f3ece0" stroke-width="2" stroke-linecap="round"/>'],
-    BNB: ['#d8a516', '<path d="m12 6.2 1.9 1.9L12 10 10.1 8.1zM7.6 10.6l1.9 1.9-1.9 1.9-1.9-1.9zM16.4 10.6l1.9 1.9-1.9 1.9-1.9-1.9zM12 15l1.9 1.9L12 18.8l-1.9-1.9z" fill="#fff"/>'],
-    GOLD: ['#b8891a', '<path d="M6.2 16.4h11.6l-1.5-4.2H7.7zM9.4 12.2l.9-3.2h3.4l.9 3.2" fill="none" stroke="#fff3c4" stroke-width="1.6" stroke-linejoin="round"/>'],
+    SOL: ['#6b5a8e', '<path d="M8.4 8h9.2M6.4 12h9.2M8.4 16h9.2" fill="none" stroke="#7ab7e0" stroke-width="2" stroke-linecap="round"/>'],
+    HYPE: ['#3d6b5c', '<path d="M8.2 7.5v9M15.8 7.5v9M8.2 12h7.6" fill="none" stroke="#e0ebf3" stroke-width="2" stroke-linecap="round"/>'],
+    BNB: ['#168ad8', '<path d="m12 6.2 1.9 1.9L12 10 10.1 8.1zM7.6 10.6l1.9 1.9-1.9 1.9-1.9-1.9zM16.4 10.6l1.9 1.9-1.9 1.9-1.9-1.9zM12 15l1.9 1.9L12 18.8l-1.9-1.9z" fill="#fff"/>'],
+    GOLD: ['#1a79b8', '<path d="M6.2 16.4h11.6l-1.5-4.2H7.7zM9.4 12.2l.9-3.2h3.4l.9 3.2" fill="none" stroke="#c4e7ff" stroke-width="1.6" stroke-linejoin="round"/>'],
     SILVER: ['#7d8794', '<path d="M6.2 16.4h11.6l-1.5-4.2H7.7zM9.4 12.2l.9-3.2h3.4l.9 3.2" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>'],
   };
   const CAT_ASSET = { Bitcoin: 'BTC', Ethereum: 'ETH', Dogecoin: 'DOGE', Solana: 'SOL', Gold: 'GOLD', Silver: 'SILVER' };
@@ -1025,7 +1025,7 @@
   // ================================================================== 2026-11-04 "every view looks sick": the verdict, the heat map,
   // the strategy race and battle, the risk-of-ruin gauge with its Monte Carlo fan, the timeline, the rest-state explainer. Everything is
   // worked out from the numbers the bot sends (never invented), drawn as SVG / HTML, and drawn once per update (no per-frame work).
-  const PALETTE = ['#c8a24a', '#4b7a99', '#9aa664', '#d97a58', '#9c6b3c', '#b9a8d0'];
+  const PALETTE = ['#4a96c8', '#4b7a99', '#9aa664', '#d97a58', '#9c6b3c', '#b9a8d0'];
   const stratName = (t) => (t.strategy != null && String(t.strategy) ? String(t.strategy) : t.book != null ? String(t.book) : '');
 
   // ---- the verdict: one plain sentence at the top, then the reasons, each linked to the numbers behind it

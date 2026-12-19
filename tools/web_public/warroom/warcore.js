@@ -19,7 +19,7 @@ export const px = (v) => (num(v) === null ? '-' : num(v).toLocaleString('en-US',
 export const pts = (v) => (num(v) === null ? '-' : Math.abs(num(v)).toLocaleString('en-US', { maximumFractionDigits: 1 }));
 export const usd = (v, sign) => { const n = num(v); if (n === null) return '-'; const r = Math.sign(n) * Math.round(Math.abs(n)), a = '$' + Math.abs(r).toLocaleString('en-US'); return r < 0 ? '-' + a : sign && r > 0 ? '+' + a : a; };
 const MNQ = 2;                                     // $ a point a micro
-export const COLORS = { lit: '#f1c14b', atlas: '#77db89', blitz: '#7a7d80', of: '#6fb7ff' };
+export const COLORS = { lit: '#4baff1', atlas: '#77db89', blitz: '#7a7d80', of: '#6fb7ff' };
 export const PC_OK_S = 20 * 60, PC_OLD_S = 60 * 60;   // the PC posts every 15 minutes (pc_feed.js FRESH_S)
 
 // ------------------------------------------------------------------------------------------------ time (New York)

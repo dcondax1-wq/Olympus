@@ -52,16 +52,16 @@ function renderHero() {
 function renderFallback() {
   const svg = $('fallback'); clear(svg);
   const n = S.cols.length, W = 360, base = 128, w = 34, gap = (W - n * w) / (n + 1);
-  svg.appendChild(sv('rect', { x: 10, y: base, width: W - 20, height: 8, rx: 3, fill: '#cfc4b2' }));
+  svg.appendChild(sv('rect', { x: 10, y: base, width: W - 20, height: 8, rx: 3, fill: '#b2c3cf' }));
   svg.appendChild(sv('rect', { x: 20, y: base + 8, width: W - 40, height: 6, rx: 3, fill: '#9a8f7d' }));
   svg.appendChild(sv('rect', { x: 10, y: 22, width: W - 20, height: 7, rx: 2, fill: '#a99f8d' }));
   S.cols.forEach((c, i) => {
     const x = gap + i * (w + gap), lit = c.lit;
-    svg.appendChild(sv('rect', { x: x + 4, y: 29, width: w - 8, height: base - 29, fill: lit ? '#f3e2b8' : '#d8cfbd', rx: 2 }));
+    svg.appendChild(sv('rect', { x: x + 4, y: 29, width: w - 8, height: base - 29, fill: lit ? '#b8dbf3' : '#bdcdd8', rx: 2 }));
     for (const dx of [10, 17, 24]) svg.appendChild(sv('rect', { x: x + dx - 1, y: 29, width: 1.5, height: base - 29, fill: '#a99f8d', opacity: 0.5 }));
-    svg.appendChild(sv('rect', { x, y: 20, width: w, height: 9, rx: 2, fill: lit ? '#e0b060' : '#bdb3a0' }));
-    if (lit) svg.appendChild(sv('path', { d: `M${x + w / 2} 4c-5 5 0 8-3 12h6c-2-5 2-7-3-12z`, fill: c.tone === 'bad' ? '#c96a4a' : '#e0b060' }));
-    svg.appendChild(sv('text', { x: x + w / 2, y: base + 28, 'text-anchor': 'middle', fill: lit ? '#e0b060' : '#cfc4b2', 'font-size': 10.5, 'font-weight': lit ? 700 : 500 }, c.label));
+    svg.appendChild(sv('rect', { x, y: 20, width: w, height: 9, rx: 2, fill: lit ? '#60ade0' : '#bdb3a0' }));
+    if (lit) svg.appendChild(sv('path', { d: `M${x + w / 2} 4c-5 5 0 8-3 12h6c-2-5 2-7-3-12z`, fill: c.tone === 'bad' ? '#c96a4a' : '#60ade0' }));
+    svg.appendChild(sv('text', { x: x + w / 2, y: base + 28, 'text-anchor': 'middle', fill: lit ? '#60ade0' : '#b2c3cf', 'font-size': 10.5, 'font-weight': lit ? 700 : 500 }, c.label));
   });
 }
 

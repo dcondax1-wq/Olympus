@@ -5,7 +5,7 @@
    like a floor (volume or bar-size columns rise, glowing price trail, entry / stop / target as glowing walls). Pure canvas 2D: no WebGL needed. */
 (function () {
   'use strict';
-  var GOLD = '#f1c14b', MINT = '#77db89', RED = '#ff5d73', VIO = '#7a7d81', LAV = '#cfd2d6', MUTE = '#929599', PT = 20;   // NQ: $20 a point
+  var GOLD = '#4baff1', MINT = '#77db89', RED = '#ff5d73', VIO = '#7a7d81', LAV = '#cfd2d6', MUTE = '#929599', PT = 20;   // NQ: $20 a point
   var MAXTILT = 0.86, MINSPAN = 10, FONT = '600 12px system-ui, -apple-system, sans-serif';
   var reduce = false;
   try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { /* motion on */ }
@@ -273,10 +273,10 @@
     var s = me.scrub, ln = C[n - 1], tipOn = false;
     if (s >= 0 && s < n) {
       var fs = F(s), cc = C[s]; q = me.proj(fs, 0, 0, cs); q2 = me.proj(fs, 1, 0, cs); var pc = me.proj(fs, me.vy(cc.close), 0, cs);
-      var cx = g.createLinearGradient(0, q2[1], 0, q[1]); cx.addColorStop(0, 'rgba(241,193,75,0)'); cx.addColorStop(.5, 'rgba(241,193,75,.85)'); cx.addColorStop(1, 'rgba(241,193,75,.15)');
+      var cx = g.createLinearGradient(0, q2[1], 0, q[1]); cx.addColorStop(0, 'rgba(75,175,241,0)'); cx.addColorStop(.5, 'rgba(75,175,241,.85)'); cx.addColorStop(1, 'rgba(75,175,241,.15)');
       g.strokeStyle = cx; g.lineWidth = 1.5; g.beginPath(); g.moveTo(q[0], q[1]); g.lineTo(q2[0], q2[1]); g.stroke();
-      var h0 = me.proj(0, me.vy(cc.close), 0, cs), h1 = me.proj(1, me.vy(cc.close), 0, cs); g.strokeStyle = 'rgba(241,193,75,.45)'; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(h0[0], h0[1]); g.lineTo(h1[0], h1[1]); g.stroke(); g.setLineDash([]);
-      g.save(); g.globalCompositeOperation = 'lighter'; var rg = g.createRadialGradient(pc[0], pc[1], 0, pc[0], pc[1], 26); rg.addColorStop(0, 'rgba(241,193,75,.7)'); rg.addColorStop(1, 'rgba(241,193,75,0)'); g.fillStyle = rg; g.beginPath(); g.arc(pc[0], pc[1], 26, 0, 6.3); g.fill(); g.restore();
+      var h0 = me.proj(0, me.vy(cc.close), 0, cs), h1 = me.proj(1, me.vy(cc.close), 0, cs); g.strokeStyle = 'rgba(75,175,241,.45)'; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(h0[0], h0[1]); g.lineTo(h1[0], h1[1]); g.stroke(); g.setLineDash([]);
+      g.save(); g.globalCompositeOperation = 'lighter'; var rg = g.createRadialGradient(pc[0], pc[1], 0, pc[0], pc[1], 26); rg.addColorStop(0, 'rgba(75,175,241,.7)'); rg.addColorStop(1, 'rgba(75,175,241,0)'); g.fillStyle = rg; g.beginPath(); g.arc(pc[0], pc[1], 26, 0, 6.3); g.fill(); g.restore();
       g.fillStyle = '#fff'; g.beginPath(); g.arc(pc[0], pc[1], 3.5, 0, 6.3); g.fill();
       me.fillTip(cc, s > 0 ? C[s - 1] : null, pc); tipOn = true;
     }

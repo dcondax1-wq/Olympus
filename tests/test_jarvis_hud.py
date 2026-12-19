@@ -6,7 +6,7 @@
 
 a. static: hud.js is one ES module (mountHud + dataOf), no import, no library, no outside host, no innerHTML, no shadowBlur; it pauses when the
    page is hidden / the HUD is off screen and honours prefers-reduced-motion; hud.css: ice blue #5fd6ff / #2aa8ff on black with the gold
-   #f1c14b accent, no text under 12 px; no film / comic names or logos anywhere in the HUD; Jarvis loads hud.css without blocking the first paint
+   #4baff1 accent, no text under 12 px; no film / comic names or logos anywhere in the HUD; Jarvis loads hud.css without blocking the first paint
    and hud.js / answers.js only by import() (not eager JS); more.html keeps fullscreen.js, the 5-tab bar, and loads the HUD + the engine.
 b. browser, the full JARVIS at 390 x 844 on a FIXTURE PC report: the HUD is the first thing on the screen with its canvas drawing, the live
    numbers in its panels (Zlarior 50K $49,193 / $3,807 to pass / $1,025 room, ATLAS +$401 / $949 to the first payout, 2/3 armed, today
@@ -41,8 +41,8 @@ def static():
     check("a. hud.js: one frame loop that stops when hidden / off screen (visibilitychange + IntersectionObserver), <= 30 fps, prefers-reduced-motion = a still frame",
           "requestAnimationFrame" in js and "document.hidden" in js and "IntersectionObserver" in js and "prefers-reduced-motion" in js and "now - last >= 32" in js)
     sizes = [int(x) for x in re.findall(r"font-size:\s*(\d+)px", css)]
-    check("a. hud.css: ice blue #5fd6ff / #2aa8ff on black, the gold #f1c14b accent, text >= 12 px, reduced motion stops the caret",
-          all(c in css for c in ("#5fd6ff", "#2aa8ff", "#f1c14b", "background: #000")) and sizes and min(sizes) >= 12 and "prefers-reduced-motion" in css, min(sizes) if sizes else None)
+    check("a. hud.css: ice blue #5fd6ff / #2aa8ff on black, the gold #4baff1 accent, text >= 12 px, reduced motion stops the caret",
+          all(c in css for c in ("#5fd6ff", "#2aa8ff", "#4baff1", "background: #000")) and sizes and min(sizes) >= 12 and "prefers-reduced-motion" in css, min(sizes) if sizes else None)
     check("a. original artwork: no film / comic names or logos in the HUD files", not NAMES.search(js + css))
     check("a. jarvis/index.html: the HUD host first on the home (room held from the first frame), hud.css not render-blocking, hud.js + answers.js by import() only",
           'id="jhudHost"' in ix and 'href="hud.css?v=2" media="print"' in ix and re.search(r"import\('\./hud\.js(\?v=\w+)?'\)", ix) and re.search(r"load\('answers', '\./answers\.js(\?v=\w+)?'", ix)

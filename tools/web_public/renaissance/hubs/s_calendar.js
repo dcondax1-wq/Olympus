@@ -80,7 +80,7 @@ const hub = {
     const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 500);
     const ang = (ms) => ((ms - start) / (days * DAY)) * Math.PI * 2;          // 0 = top of the dial, clockwise
     const at = (a, r, y = 0) => new THREE.Vector3(Math.sin(a) * r, y, -Math.cos(a) * r);
-    const GOLD = 0xe9c98b, tags = [];
+    const GOLD = 0x8be9ad, tags = [];
 
     /* a dark room with a warm pool of light under the dial */
     scene.add(new THREE.Mesh(new THREE.SphereGeometry(240, 32, 16), new THREE.ShaderMaterial({
@@ -103,36 +103,36 @@ const hub = {
       vertexShader: 'varying vec2 vU; void main(){ vU = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
       fragmentShader: `uniform float uA; varying vec2 vU; void main(){ float r = length(vU);
         float g = smoothstep(0.03, 0.0, abs(fract(r / 0.9) - 0.5) - 0.48) * 0.08 + smoothstep(0.05, 0.0, abs(r - ${(R - 1.9).toFixed(2)})) * 0.16;
-        gl_FragColor = vec4(vec3(0.95,0.8,0.55) * g * uA, 1.0); }`,
+        gl_FragColor = vec4(vec3(0.55, 0.95, 0.70) * g * uA, 1.0); }`,
     }));
     eng.rotation.x = -Math.PI / 2; eng.position.y = 0.011; scene.add(eng);
     const metal = new THREE.MeshStandardMaterial({ color: GOLD, metalness: 1, roughness: 0.28 });
     const bezel = new THREE.Mesh(new THREE.TorusGeometry(R + 0.68, 0.11, 16, 160), metal); bezel.rotation.x = Math.PI / 2; scene.add(bezel);
-    const hubM = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.62, 0.36, 48), new THREE.MeshStandardMaterial({ color: 0x6e5c3c, metalness: 1, roughness: 0.5, envMapIntensity: 0.5 })); hubM.position.y = 0.18; scene.add(hubM);
+    const hubM = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.62, 0.36, 48), new THREE.MeshStandardMaterial({ color: 0x3c6e4e, metalness: 1, roughness: 0.5, envMapIntensity: 0.5 })); hubM.position.y = 0.18; scene.add(hubM);
 
     /* one tick a day: Mondays long and bright, weekends dim */
-    const ticks = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0.9, roughness: 0.3, emissive: 0x2a2010 }), days);
+    const ticks = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0.9, roughness: 0.3, emissive: 0x102a1a }), days);
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), c = new THREE.Color(), up = new THREE.Vector3(0, 1, 0);
     for (let i = 0; i < days; i++) {
       const p = etParts(start + i * DAY + 12 * 3600e3), dow = WD.indexOf(p.weekday), mon = dow === 1, we = dow === 0 || dow === 6;
       const a = ang(start + i * DAY), L = mon ? 0.95 : 0.5;
       q.setFromAxisAngle(up, -a); m4.compose(at(a, R - 0.1 - L / 2, 0.06), q, new THREE.Vector3(mon ? 0.09 : 0.05, 0.06, L)); ticks.setMatrixAt(i, m4);
-      c.set(we ? 0x4a4030 : mon ? 0xfff1d6 : GOLD); ticks.setColorAt(i, c);
-      if (mon && i > 1) tags.push({ el: ctx.tag('<i>' + H.md(iso(p)) + '</i>', '#B9A27A'), p: at(a, R + 1.3, 0.1), hide: true });
+      c.set(we ? 0x304a3a : mon ? 0xd6ffe5 : GOLD); ticks.setColorAt(i, c);
+      if (mon && i > 1) tags.push({ el: ctx.tag('<i>' + H.md(iso(p)) + '</i>', '#7AB991'), p: at(a, R + 1.3, 0.1), hide: true });
     }
     ticks.instanceColor.needsUpdate = true; scene.add(ticks);
 
     /* now: the hand */
     const now0 = Date.now(), aNow = ang(now0);
-    const hand = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.05, R - 0.9), new THREE.MeshBasicMaterial({ color: 0xfff6e6 }));
+    const hand = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.05, R - 0.9), new THREE.MeshBasicMaterial({ color: 0xe6fff0 }));
     hand.geometry.translate(0, 0, -(R - 0.9) / 2 - 0.5); hand.position.y = 0.12; hand.rotation.y = -aNow; scene.add(hand);
-    const tip = new THREE.Sprite(new THREE.SpriteMaterial({ map: ctx.glowTexture(), color: 0xfff1d6, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+    const tip = new THREE.Sprite(new THREE.SpriteMaterial({ map: ctx.glowTexture(), color: 0xd6ffe5, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
     tip.position.copy(at(aNow, R - 0.4, 0.14)); tip.scale.setScalar(1.1); scene.add(tip);
-    tags.push({ el: ctx.tag('<b>Now</b>', '#FFF1D6'), p: at(aNow, 2.6, 0.2), hide: true });
+    tags.push({ el: ctx.tag('<b>Now</b>', '#D6FFE5'), p: at(aNow, 2.6, 0.2), hide: true });
 
     /* the seconds ring: one turn a minute, real time */
-    const sec = new THREE.Mesh(new THREE.TorusGeometry(1.25, 0.02, 8, 96), new THREE.MeshBasicMaterial({ color: 0x6b5a3c })); sec.rotation.x = Math.PI / 2; sec.position.y = 0.06; scene.add(sec);
-    const secDot = new THREE.Sprite(new THREE.SpriteMaterial({ map: ctx.glowTexture(), color: 0xffe3b0, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); secDot.scale.setScalar(0.55); scene.add(secDot);
+    const sec = new THREE.Mesh(new THREE.TorusGeometry(1.25, 0.02, 8, 96), new THREE.MeshBasicMaterial({ color: 0x3c6b4d })); sec.rotation.x = Math.PI / 2; sec.position.y = 0.06; scene.add(sec);
+    const secDot = new THREE.Sprite(new THREE.SpriteMaterial({ map: ctx.glowTexture(), color: 0xb0ffcd, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); secDot.scale.setScalar(0.55); scene.add(secDot);
 
     /* the releases: moons on pillars of light */
     let sel = -1;
@@ -142,21 +142,21 @@ const hub = {
       const pil = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, Hh, 8, 1, true), new THREE.ShaderMaterial({
         transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uA: { value: 0 } },
         vertexShader: 'varying float vY; void main(){ vY = uv.y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-        fragmentShader: 'uniform float uA; varying float vY; void main(){ float a = (0.25 + 0.75 * vY) * uA; gl_FragColor = vec4(vec3(1.0,0.86,0.6) * a, a); }',
+        fragmentShader: 'uniform float uA; varying float vY; void main(){ float a = (0.25 + 0.75 * vY) * uA; gl_FragColor = vec4(vec3(0.60, 1.00, 0.75) * a, a); }',
       }));
       pil.position.copy(base).setY(Hh / 2); scene.add(pil);
-      const moon = new THREE.Mesh(new THREE.SphereGeometry(nx ? 0.42 : 0.3, 48, 32), new THREE.MeshStandardMaterial({ color: 0x1a140c, metalness: 0.4, roughness: 0.35, emissive: nx ? 0xffe2b0 : 0xc79a5a, emissiveIntensity: 0 }));
+      const moon = new THREE.Mesh(new THREE.SphereGeometry(nx ? 0.42 : 0.3, 48, 32), new THREE.MeshStandardMaterial({ color: 0x0c1a12, metalness: 0.4, roughness: 0.35, emissive: nx ? 0xb0ffcd : 0x5ac782, emissiveIntensity: 0 }));
       moon.position.copy(base).setY(Hh); scene.add(moon);
-      const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: ctx.glowTexture(), color: nx ? 0xffd9a0 : 0xb98a4a, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
+      const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: ctx.glowTexture(), color: nx ? 0xa0ffc3 : 0x4ab973, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
       halo.position.copy(moon.position); scene.add(halo);
-      const orbit = nx ? new THREE.Mesh(new THREE.TorusGeometry(0.85, 0.012, 6, 96), new THREE.MeshBasicMaterial({ color: 0xffe2b0, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })) : null;
+      const orbit = nx ? new THREE.Mesh(new THREE.TorusGeometry(0.85, 0.012, 6, 96), new THREE.MeshBasicMaterial({ color: 0xb0ffcd, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })) : null;
       if (orbit) { orbit.position.copy(moon.position); orbit.rotation.set(1.2, 0.3, 0); scene.add(orbit); }
-      const foot = new THREE.Sprite(new THREE.SpriteMaterial({ map: ctx.glowTexture(), color: 0xffc77a, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
+      const foot = new THREE.Sprite(new THREE.SpriteMaterial({ map: ctx.glowTexture(), color: 0x7affab, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
       foot.position.copy(base).setY(0.05); scene.add(foot);
-      tags.push({ el: ctx.tag('<b>' + H.md(e.date) + '</b> <i>' + short(e.title) + '</i>', nx ? '#FFE2B0' : '#C9A26A', Math.sin(a) > 0.2 ? 'r' : ''), p: moon.position.clone().add(new THREE.Vector3(0, 1.05, 0)), hide: true });
+      tags.push({ el: ctx.tag('<b>' + H.md(e.date) + '</b> <i>' + short(e.title) + '</i>', nx ? '#B0FFCD' : '#6AC98D', Math.sin(a) > 0.2 ? 'r' : ''), p: moon.position.clone().add(new THREE.Vector3(0, 1.05, 0)), hide: true });
       moons.push({ pil, moon, halo, orbit, foot, next: nx, i });
       const dd = Math.round((etMs(e.date, '00:00') - start) / DAY);
-      picks.push({ p: moon.position, kick: nx ? 'Next release' : 'Release', title: short(e.title), color: nx ? '#FFE2B0' : '#C9A26A', i,
+      picks.push({ p: moon.position, kick: nx ? 'Next release' : 'Release', title: short(e.title), color: nx ? '#B0FFCD' : '#6AC98D', i,
         rows: [['Day', wd(e.date) + ' ' + H.md(e.date)], ['Time', clock(e.time) + ' ET'], ['From today', dd <= 0 ? 'today' : dd === 1 ? 'tomorrow' : dd + ' days']],
         note: why(e.title) });
     });
@@ -172,7 +172,7 @@ const hub = {
         fragmentShader: `uniform float uT; uniform float uA; uniform float uL; varying vec2 vUv; void main(){
           float s = vUv.x * uL; float dash = smoothstep(0.55, 0.0, abs(fract(s / 1.4 - uT * 0.35) - 0.5) * 2.0 - 0.15);
           float a = (0.25 + 0.75 * dash) * uA * (0.55 + 0.45 * vUv.x);
-          gl_FragColor = vec4(vec3(1.0,0.82,0.52) * a, a); }`,
+          gl_FragColor = vec4(vec3(0.52, 1.00, 0.69) * a, a); }`,
       }));
       scene.add(flow);
     }
@@ -188,7 +188,7 @@ const hub = {
           float trail = exp(-d * 2.2) * 0.42 + smoothstep(0.035, 0.0, d) * 0.7;
           float e = smoothstep(0.7, 1.6, r) * smoothstep(${(R - 0.35).toFixed(2)}, ${(R - 1.3).toFixed(2)}, r);
           float rp = 0.0; if (uHasN > 0.5) { float q = length(vU - uN); for (int k = 0; k < 2; k++) { float ph = fract(uT * 0.32 + float(k) * 0.5); rp += exp(-pow((q - ph * 4.5) * 5.0, 2.0)) * (1.0 - ph) * 0.9; } }
-          gl_FragColor = vec4(vec3(1.0, 0.82, 0.52) * (trail * e + rp * smoothstep(${(R - 0.35).toFixed(2)}, ${(R - 0.9).toFixed(2)}, r)) * uA, 1.0); }`,
+          gl_FragColor = vec4(vec3(0.45, 1.0, 0.62) * (trail * e + rp * smoothstep(${(R - 0.35).toFixed(2)}, ${(R - 0.9).toFixed(2)}, r)) * uA, 1.0); }`,
     }));
     radar.rotation.x = -Math.PI / 2; radar.position.y = 0.035; scene.add(radar);
 

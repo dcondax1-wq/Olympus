@@ -119,8 +119,8 @@ export const BEARD_SET = ['none', 'short', 'full', 'moustache'];
 export const CARRY = ['none', 'laurel', 'scroll', 'hammer', 'pouch', 'key', 'torch', 'owl', 'helmet'];
 export const WORD = { none: 'None', short: 'Short', curly: 'Curly', bun: 'Bun', long: 'Long', bob: 'Bob', wavy: 'Wavy', topknot: 'Top knot', bald: 'Bald', slim: 'Slim', round: 'Round', broad: 'Broad', dot: 'Dots', oval: 'Ovals', wide: 'Wide', smile: 'Smiling',
   flat: 'Flat', arched: 'Arched', slant: 'Stern', thick: 'Thick', grin: 'Grin', small: 'Small', full: 'Full', moustache: 'Moustache', laurel: 'Laurel', scroll: 'Scroll', hammer: 'Hammer', pouch: 'Coin pouch', key: 'Key', torch: 'Torch', owl: 'Owl', helmet: 'Helmet' };
-export const COLOUR_NAME = { '#f1cfa9': 'Light', '#e8b98d': 'Fair', '#d9a273': 'Tan', '#c48a5c': 'Bronze', '#a36d45': 'Brown', '#7d5233': 'Deep brown', '#2a2019': 'Black', '#4a3323': 'Dark brown', '#6f4a2c': 'Chestnut', '#8a4b2a': 'Auburn', '#b98a4a': 'Sand',
-  '#d9c08a': 'Blond', '#8c867c': 'Grey', '#e6e0d2': 'White', '#c8a24a': 'Gold', '#7f8a52': 'Olive', '#c96a4a': 'Terracotta', '#4b7a99': 'Aegean blue', '#e9dfc9': 'Ivory', '#9c6b3c': 'Bronze', '#a9764c': 'Clay', '#8fa07a': 'Sage', '#d9b25a': 'Sun gold', '#b5563c': 'Brick' };
+export const COLOUR_NAME = { '#f1cfa9': 'Light', '#e8b98d': 'Fair', '#d9a273': 'Tan', '#c48a5c': 'Bronze', '#a36d45': 'Brown', '#7d5233': 'Deep brown', '#2a2019': 'Black', '#4a3323': 'Dark brown', '#6f4a2c': 'Chestnut', '#8a4b2a': 'Auburn', '#4a8db9': 'Sand',
+  '#8ab9d9': 'Blond', '#8c867c': 'Grey', '#d2dee6': 'White', '#4a96c8': 'Gold', '#7f8a52': 'Olive', '#c96a4a': 'Terracotta', '#4b7a99': 'Aegean blue', '#c9dce9': 'Ivory', '#9c6b3c': 'Bronze', '#a9764c': 'Clay', '#8fa07a': 'Sage', '#5aa6d9': 'Sun gold', '#b5563c': 'Brick' };
 export function getLook(spec, key) { return key.indexOf('face.') === 0 ? (spec.face || {})[key.slice(5)] : spec[key]; }
 /** a new look object with one choice changed (the stored form: flat keys + face{}) */
 export function setLook(look, key, value) {

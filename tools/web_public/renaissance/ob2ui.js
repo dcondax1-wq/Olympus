@@ -79,8 +79,8 @@ export function barsWithLine(host, rows, line, o) {
     hit.addEventListener('mouseleave', () => { tip.hidden = true; }); hit.addEventListener('blur', () => { tip.hidden = true; });
   });
   if (line > 0) {
-    sv('line', { x1: 0, x2: W, y1: y(line), y2: y(line), stroke: '#f1c14b', 'stroke-width': '1.5', 'stroke-dasharray': '4 4' }, svg);
-    sv('text', { x: W - 2, y: y(line) - 5, 'text-anchor': 'end', class: 'vl', style: 'fill:#f1c14b' }, svg).textContent = opt.lineLabel || short(line);
+    sv('line', { x1: 0, x2: W, y1: y(line), y2: y(line), stroke: '#af47f5', 'stroke-width': '1.5', 'stroke-dasharray': '4 4' }, svg);
+    sv('text', { x: W - 2, y: y(line) - 5, 'text-anchor': 'end', class: 'vl', style: 'fill:#af47f5' }, svg).textContent = opt.lineLabel || short(line);
   }
   return svg;
 }

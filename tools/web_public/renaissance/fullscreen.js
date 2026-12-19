@@ -37,7 +37,7 @@
       st.textContent = '#a2hs{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 84px);z-index:70;max-width:460px;margin:0 auto;'
         + 'display:flex;align-items:center;gap:10px;padding:10px 10px 10px 14px;border-radius:16px;background:#121518;color:#eceff2;'
         + 'border:1px solid #3b3e41;box-shadow:0 0 18px rgba(122,125,128,.35),0 10px 30px rgba(0,0,0,.5);font:500 13px/1.35 Inter,-apple-system,system-ui,sans-serif}'
-        + '#a2hs b{color:#f1c14b;font-weight:600}#a2hs svg{flex:none;color:#f1c14b}#a2hs span{flex:1}'
+        + '#a2hs b{color:#4baff1;font-weight:600}#a2hs svg{flex:none;color:#4baff1}#a2hs span{flex:1}'
         + '#a2hs button{flex:none;width:32px;height:32px;border:0;border-radius:10px;background:rgba(122,125,128,.18);color:#eceff2;font:600 16px/1 system-ui;cursor:pointer}';
       document.head.appendChild(st);
       var d = document.createElement('div');

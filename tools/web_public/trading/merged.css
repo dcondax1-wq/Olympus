@@ -11,6 +11,6 @@
 .mg-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; font-size: 13px; color: var(--ag-soft); }
 .mg-bar i { grid-column: 1 / -1; display: block; height: 6px; width: var(--w, 0); border-radius: 999px; background: var(--ag-terra-text, #c0603c); opacity: .75; transform-origin: left; animation: mg-grow .8s ease both; }
 .mg-bar small { color: var(--ag-text); font-weight: 600; }
-.mg-more { display: inline-flex; align-items: center; min-height: 44px; color: var(--ag-gold, #c8a24a); font-weight: 700; text-decoration: none; justify-self: start; }
+.mg-more { display: inline-flex; align-items: center; min-height: 44px; color: var(--ag-gold, #4a96c8); font-weight: 700; text-decoration: none; justify-self: start; }
 @keyframes mg-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @media (prefers-reduced-motion: reduce) { .mg-bar i { animation: none; } }

@@ -23,10 +23,10 @@ import { createRenderer } from '../olympus/render.js';   // the OLYMPUS render c
 let R = null;
 const PT = 0.52;                     // the top of a district platform (the buildings stand on it)
 // colours per palette key of the plan: walls and plinths (plaster / marble), roofs (clay tiles), metal landmarks (gold / bronze)
-const STONE = { marble: '#eee7da', terra: '#c98a62', olive: '#6f7c46', aegean: '#4f7f9e', gold: '#e2c27a', bronze: '#b08a62' };
-const ROOF = { terra: '#a65a32', gold: '#c48a3e', bronze: '#7a5a44', marble: '#b9a48c', olive: '#6f7c46', aegean: '#4f7f9e' };
-const METAL = { gold: '#d4ae58', bronze: '#9c6b3c' };
-const MEAN = { plaster: '#d8cdbb', marble: '#d8cfbf', roof: '#a65a32' };          // the scans' mean colours (env-kit TEX): an instance tint = colour / mean
+const STONE = { marble: '#dae6ee', terra: '#c98a62', olive: '#6f7c46', aegean: '#4f7f9e', gold: '#7ab8e2', bronze: '#b08a62' };
+const ROOF = { terra: '#a65a32', gold: '#3e8ec4', bronze: '#7a5a44', marble: '#b9a48c', olive: '#6f7c46', aegean: '#4f7f9e' };
+const METAL = { gold: '#58a2d4', bronze: '#9c6b3c' };
+const MEAN = { plaster: '#bbccd8', marble: '#bfced8', roof: '#a65a32' };          // the scans' mean colours (env-kit TEX): an instance tint = colour / mean
 const FAR = { stone: STONE, roof: ROOF, metal: METAL };
 
 function webgl() { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (_) { return false; } }
@@ -112,15 +112,15 @@ function buildSet() {
   D.ground({ mat: 'paving', color: '#b4a68c', r: 160 });
   // the agora: three marble steps, the key band, a gold fillet; a square marble pedestal for the column
   R.plaza = D.plinth({ r: 7.4, steps: 3, stepH: 0.22, run: 0.55, drum: 0.45 });
-  B.add('marble:uv', boxGeo(4.4, 1.2, 4.4), mat4(0, R.plaza + 0.6, 0), '#e8e0d0');
-  B.add('marble:uv', boxGeo(4.7, 0.16, 4.7), mat4(0, R.plaza + 1.28, 0), '#f0e9dc');
+  B.add('marble:uv', boxGeo(4.4, 1.2, 4.4), mat4(0, R.plaza + 0.6, 0), '#d0dee8');
+  B.add('marble:uv', boxGeo(4.7, 0.16, 4.7), mat4(0, R.plaza + 1.28, 0), '#dce8f0');
   for (const s of [-1, 1]) { B.add('gold', boxGeo(4.46, 0.07, 0.07), mat4(0, R.plaza + 1.0, s * 2.2)); B.add('gold', boxGeo(0.07, 0.07, 4.46), mat4(s * 2.2, R.plaza + 1.0, 0)); }
   R.pedTop = R.plaza + 1.36;
   // the five avenues (cobbles with sandstone kerbs) and the district platforms (one marble step, the key band, a gold fillet)
   for (let i = 0; i < 5; i++) {
     const c = C.districtCenter(i, 5), len = C.RING - 7.4 - 10.6 + 3, mid = 7.4 + len / 2 - 1.5, a = Math.atan2(c.x, c.z), ux = Math.sin(a), uz = Math.cos(a);
     B.add('cobble:uv', boxGeo(3.2, 0.1, len), mat4(ux * mid, 0.05, uz * mid, a), '#a69882');
-    for (const s of [-1, 1]) B.add('ashlar:uv', boxGeo(0.35, 0.22, len), mat4(ux * mid + uz * s * 1.75, 0.11, uz * mid - ux * s * 1.75, a), '#d6c8ae');
+    for (const s of [-1, 1]) B.add('ashlar:uv', boxGeo(0.35, 0.22, len), mat4(ux * mid + uz * s * 1.75, 0.11, uz * mid - ux * s * 1.75, a), '#aec6d6');
     D.plinth({ x: c.x, z: c.z, r: 10.6, steps: 1, stepH: 0.2, run: 0.6, drum: 0.25, bandTag: '' });
     // two bronze braziers at the head of each avenue, on the agora's lowest step
     for (const s of [-1, 1]) B.brazier({ x: ux * 9.3 + uz * s * 2.4, z: uz * 9.3 - ux * s * 2.4, h: 1.1, r: 0.3 });
@@ -154,7 +154,7 @@ function build(plan) {
   });
   // the outer town: whitewashed houses (plaster) and their clay-tile roofs, two instanced draws
   const fill = new THREE.Group(), walls = new THREE.InstancedMesh(R.geoms.box, R.mats.plaster, plan.filler.length), roofs = new THREE.InstancedMesh(R.geoms.roof, R.mats.roof, plan.filler.length);
-  const WHITE = ['#efe8db', '#e9dfcc', '#f3ede2', '#dccbb0', '#e6d6bd'];
+  const WHITE = ['#dbe7ef', '#ccdde9', '#e2ecf3', '#b0cadc', '#bdd6e6'];
   plan.filler.forEach((b, i) => {
     walls.setMatrixAt(i, mat4(b.x, b.y, b.z, b.ry, [b.sx, b.sy, b.sz])); walls.setColorAt(i, tintOf(b.c === 'terra' ? '#d7a77e' : WHITE[i % WHITE.length], MEAN.plaster));
     const rh = 0.5 + b.sx * 0.18; roofs.setMatrixAt(i, mat4(b.x, b.sy + rh / 2, b.z, b.ry, [b.sx + 0.35, rh, b.sz + 0.35])); roofs.setColorAt(i, tintOf(i % 5 === 0 ? '#7e3e22' : '#a04f2a', MEAN.roof));
@@ -221,7 +221,7 @@ function mount(box, plan, opts) {
   let rc, renderer;
   try {
     const canvas = document.createElement('canvas');
-    rc = createRenderer({ canvas, scene, camera, maxDpr: tier0 === 'high' ? 2 : 1.5, env: 'none', exposure: 1.02, tint: '#c8a24a',
+    rc = createRenderer({ canvas, scene, camera, maxDpr: tier0 === 'high' ? 2 : 1.5, env: 'none', exposure: 1.02, tint: '#4a96c8',
       bloom: { strength: 0.14, radius: 0.35, threshold: 1.15 }, grade: { grain: 0.012, vignette: 0.18 } });
     renderer = rc.renderer;
   } catch (_) { try { if (rc) rc.dispose(); } catch (e) { /* nothing */ } return false; }

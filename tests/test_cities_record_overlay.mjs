@@ -8,7 +8,7 @@ assert.ok(code, 'record celebration must remain present');
 const calls = { fireworks: 0, sparkle: 0, toast: 0, sound: 0 };
 const S = { cur: {
   city: { n: 1, x: [0], h: [20], z: [0], item: [0] },
-  spec: { palette: { accent: '#ffcf5a' } },
+  spec: { palette: { accent: '#5abdff' } },
   ds: { items: [{ id: 'source record' }], label: () => 'source record' },
 }, stage: { fireworks: () => calls.fireworks++, project: () => ({ x: 200, y: 100, on: true }) } };
 const win = { OLYMPUS_FX: { sparkleBurst: () => calls.sparkle++, toast: () => calls.toast++ } };

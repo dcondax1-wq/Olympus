@@ -37,9 +37,9 @@ REPLAYS = os.path.join(ROOT, "research", "lab", "replays.json")
 
 # the app's dark theme (tools/web_public/index.html :root)
 C = {"page": "#07080c", "panel": "#0d1016", "grid": "#1a1f2b", "ink": "#eef1f8", "ink2": "#a9b1c3", "muted": "#6f788b",
-     "up": "#2ebd8f", "dn": "#f0506e", "good": "#2ee59d", "bad": "#ff5a7a", "warn": "#f7b955", "gold": "#f2c35b",
+     "up": "#2ebd8f", "dn": "#f0506e", "good": "#2ee59d", "bad": "#ff5a7a", "warn": "#f7a155", "gold": "#f2a15b",
      "accent": "#6d7cff", "teal": "#3ee0c8", "bsl": "#ff9b5c", "ssl": "#6d9bff", "entry": "#d7dbe6"}
-BOX_C = {"Asia": "#6d7cff", "London": "#f7b955", "NY": "#3ee0c8"}
+BOX_C = {"Asia": "#6d7cff", "London": "#55b6f7", "NY": "#3ee0c8"}
 EXIT_C = {"TARGET": C["good"], "STOP": C["bad"], "BE": C["ink2"], "EOD": C["warn"], "TIME": C["warn"], "CUT_T15": C["warn"]}
 plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 7.5, "axes.edgecolor": C["grid"], "text.color": C["ink"],
                      "axes.labelcolor": C["ink2"], "xtick.color": C["muted"], "ytick.color": C["muted"]})

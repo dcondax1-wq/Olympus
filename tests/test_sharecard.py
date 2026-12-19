@@ -119,7 +119,7 @@ def main():
     check("a. read only: no innerHTML / storage / POST; no outside URL", not re.search(r"innerHTML|localStorage|sessionStorage|sendBeacon|method:\s*'POST'|https?://", js))
     sizes = [float(x) for x in re.findall(r"font-size:\s*([\d.]+)px", css)]
     check("a. NQ Summit look (2026-12-15: #0f1012, gold, mint; no violet) + >= 12 px + 44 px controls",
-          all(c in css for c in ("#0f1012", "#f1c14b", "#77db89")) and "#9d59ee" not in css and min(sizes) >= 12 and "min-height: 44px" in css, sizes)
+          all(c in css for c in ("#0f1012", "#4baff1", "#77db89")) and "#9d59ee" not in css and min(sizes) >= 12 and "min-height: 44px" in css, sizes)
     html = AK.read(os.path.join(NQ, "share.html")); idx = AK.read(os.path.join(NQ, "index.html")); hcss = AK.read(os.path.join(NQ, "nqhero.css"))
     check("d. PRIME is the default: share.js opts + the first pressed style button; 4 styles", "style: 'prime'" in AK.read(os.path.join(NQ, "share.js"))
           and re.search(r'<button type="button" data-v="prime" aria-pressed="true">Prime</button><button type="button" data-v="neon" aria-pressed="false">', html)

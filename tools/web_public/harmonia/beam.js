@@ -15,8 +15,8 @@ export function createBeam(canvas, opts) {
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(32, 1.3, 0.1, 60);
     scene.background = new THREE.Color('#2a2118');
-    rc = createRenderer({ canvas, scene, camera, maxDpr: 2, tint: '#c8a24a', env: 'night',
-      theme: { sky: '#3a2c1c', fog: '#2a2118', emissive: '#c8a24a', bloom: '#e0b060', accent: '#c8a24a' }, bloom: { strength: 0.2, radius: 0.5, threshold: 1.0 } });
+    rc = createRenderer({ canvas, scene, camera, maxDpr: 2, tint: '#4a96c8', env: 'night',
+      theme: { sky: '#3a2c1c', fog: '#2a2118', emissive: '#4a96c8', bloom: '#60ade0', accent: '#4a96c8' }, bloom: { strength: 0.2, radius: 0.5, threshold: 1.0 } });
     const q = rc.quality();
     if (q === 'low' || q === 'off') { rc.dispose(); return { ok: false, mode: 'lite', reason: 'quality ' + q }; }
     return build(rc, scene, camera, canvas, o);
@@ -32,7 +32,7 @@ function build(rc, scene, camera, canvas, o) {
   const { kit, B } = D;
   D.ground({ mat: 'paving', color: '#8a7860', r: 28 });
   const top = D.plinth({ r: 1.05, steps: 2, stepH: 0.12, run: 0.24, drum: 0.26 });
-  B.column({ x: 0, y: top, z: 0, h: 3.3 - top - 0.18, r: 0.2, flutes: 18, color: '#ece4d5', base: true });
+  B.column({ x: 0, y: top, z: 0, h: 3.3 - top - 0.18, r: 0.2, flutes: 18, color: '#d5e3ec', base: true });
   D.laurel({ x: 0, y: top + 0.02, z: 0.75, r: 0.36, flat: true, gap: 0.9, leaves: 20, mat: 'gold' });
   D.build(scene);
   const bronze = kit.mat('bronze'), gold = kit.mat('gold');

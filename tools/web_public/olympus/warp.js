@@ -53,12 +53,12 @@
 
   // ------------------------------------------------------------------------------------------------ the worlds
   var FAM = {
-    home:   { a: '#f6d78b', b: '#fff4d8', k: '#120c05', label: 'Home' },
-    zeus:   { a: '#ffcf5c', b: '#9ad8ff', k: '#04070e', label: 'ZEUS Trading' },
-    money:  { a: '#f2c65a', b: '#bfd66e', k: '#080a03', label: 'Money' },
-    kalshi: { a: '#ffb347', b: '#a6a9ac', k: '#06090c', label: 'Kalshi' },
-    city:   { a: '#ffd57e', b: '#62d2e8', k: '#02080d', label: 'The cities' },
-    lab:    { a: '#e9d3a3', b: '#86b9dc', k: '#060910', label: 'More' }
+    home:   { a: '#8bcbf6', b: '#d8efff', k: '#120c05', label: 'Home' },
+    zeus:   { a: '#5cbeff', b: '#9ad8ff', k: '#04070e', label: 'ZEUS Trading' },
+    money:  { a: '#5ab5f2', b: '#bfd66e', k: '#080a03', label: 'Money' },
+    kalshi: { a: '#47b5ff', b: '#a6a9ac', k: '#06090c', label: 'Kalshi' },
+    city:   { a: '#7ecbff', b: '#62d2e8', k: '#02080d', label: 'The cities' },
+    lab:    { a: '#a3cde9', b: '#86b9dc', k: '#060910', label: 'More' }
   };
   var DOOR = {        // olympus/doors.js DOORS[].ids (tests.test_warp keeps this copy equal to it)
     zeus: 'zenith nq board why trading aegis pnyx demeter labyrinth fates moirai odeon nemesis kronos apollo journal kratos epilogue ares argus oracle pantheon pythia pheme kairos chronos forum delphi',
@@ -202,7 +202,7 @@
   // the streaks are the city's own lights (2026-11-20, the revamp-cities look): sodium street light, white head lights, warm homes, cool
   // offices, a few red tail lights, and the destination world's two colours. Thin and tapered (a dim tail, a hot head), drawn in a few
   // batched paths per frame (one per colour and depth), never a gradient per streak: cheap on a phone's canvas
-  var CITY = ['#ffb46b', '#fff3e0', '#ffcf8f', '#cfe3ff', '#ff4a3a'], CW = [0.24, 0.14, 0.2, 0.24, 0.05];
+  var CITY = ['#ffb46b', '#e0f3ff', '#8fd2ff', '#cfe3ff', '#ff4a3a'], CW = [0.24, 0.14, 0.2, 0.24, 0.05];
   function scene(dest, o, lite) {
     var F = FAM[dest.fam] || FAM.lab, c = o.c || F.a, rnd = prng(o.seed || 7), n = lite ? 70 : 150, cols = CITY.concat([c, F.b]), wts = CW.concat([0.08, 0.05]);
     var s = { stars: [], extra: [], bolts: [], boltAt: -1, F: F, c: c, rnd: rnd, fam: dest.fam, lite: lite, cols: cols, rgb: [], geo: new Float32Array(n * 6) };
@@ -300,7 +300,7 @@
         r1 = Fz * 1.4 / C.z; if (r1 > diag) continue;
         x = vx + Math.cos(C.a) * r1; y = vy + Math.sin(C.a) * r1; q = (C.r + 5 * (1 - C.z)) * dpr; var sq = Math.abs(Math.cos(C.ph + C.spin * t / 1000));
         g.fillStyle = rgba(s.c, 0.6 * env); g.beginPath(); g.ellipse(x, y, Math.max(0.5, q * sq), q, C.a, 0, TAU); g.fill();
-        g.fillStyle = rgba('#fff7d6', 0.5 * env * sq); g.fillRect(x - q * 1.6, y - 0.4 * dpr, q * 3.2, 0.8 * dpr);
+        g.fillStyle = rgba('#d6efff', 0.5 * env * sq); g.fillRect(x - q * 1.6, y - 0.4 * dpr, q * 3.2, 0.8 * dpr);
       }
     } else if (s.fam === 'kalshi') {
       for (j = 0; j < 3; j++) {
@@ -331,7 +331,7 @@
     } else if (s.fam === 'home') {                               // returning: the light falls into Jarvis's gold orb
       r1 = (0.03 + 0.13 * easeOut(p)) * diag;
       // drawn every frame over a fading trail ('lighter'): low alphas, or the orb piles up into a white disc (phone QA 2026-11-19)
-      var orb = g.createRadialGradient(vx, vy, 0, vx, vy, r1); orb.addColorStop(0, rgba('#fff4e0', 0.3 * env)); orb.addColorStop(0.25, rgba(s.c, 0.2 * env)); orb.addColorStop(0.55, rgba(s.c, 0.08 * env)); orb.addColorStop(1, rgba(s.c, 0));
+      var orb = g.createRadialGradient(vx, vy, 0, vx, vy, r1); orb.addColorStop(0, rgba('#e0f3ff', 0.3 * env)); orb.addColorStop(0.25, rgba(s.c, 0.2 * env)); orb.addColorStop(0.55, rgba(s.c, 0.08 * env)); orb.addColorStop(1, rgba(s.c, 0));
       g.fillStyle = orb; g.beginPath(); g.arc(vx, vy, r1, 0, TAU); g.fill();
       g.strokeStyle = rgba(F.b, 0.45 * env); g.lineWidth = 1.1 * dpr; g.beginPath(); g.arc(vx, vy, r1 * 0.72, 0, TAU); g.stroke();
     }

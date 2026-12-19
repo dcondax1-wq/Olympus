@@ -104,7 +104,7 @@ export function voyage(world, key = 'today', n = 6) {
 
 // ------------------------------------------------------------------ one polis
 export const LOT = 11, STREET = 8, DGAP = 13, MAX_DISTRICTS = 6, MAX_VILLAGES = 10, VILLAGE_MAX = 36;
-const D_TINT = ['#c8a24a', '#7f8a52', '#c96a4a', '#4b7a99', '#9c6b3c', '#b9a98e'];
+const D_TINT = ['#4a96c8', '#7f8a52', '#c96a4a', '#4b7a99', '#9c6b3c', '#8ea8b9'];
 
 export function planPolis(polis) {
   const r = rng(hash32('polis:' + polis.id)), rows = polis.rows || [];

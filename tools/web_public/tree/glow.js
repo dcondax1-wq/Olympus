@@ -21,7 +21,7 @@ void main() {
 }`;
 const FLY_FS = 'varying float vA; varying float vHue;\n'
   + 'void main() { vec2 d = gl_PointCoord - 0.5; float r = dot(d, d) * 4.0; float k = max(0.0, 1.0 - r); k *= k;\n'
-  + '  vec3 col = mix(vec3(0.35, 1.0, 0.62), vec3(1.0, 0.82, 0.38), step(0.82, vHue));\n'
+  + '  vec3 col = mix(vec3(0.35, 1.0, 0.62), vec3(0.38, 0.75, 1.00), step(0.82, vHue));\n'
   + '  gl_FragColor = vec4(col * 1.7 * k * vA, k * vA); }';
 
 export async function startGlow(stage, glCanvas, { onState } = {}) {

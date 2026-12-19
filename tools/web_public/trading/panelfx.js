@@ -87,7 +87,7 @@
     lines.sort(function (a, b) { return b.getTotalLength() - a.getTotalLength(); });
     lines.slice(0, 12).forEach(function (p) { if (!p.classList.contains('pfx-line')) { p.classList.add('pfx-line'); st.charts += 1; } });   // 12 at most: a glow filter costs GPU on a phone
     var N = W.OLYMPUS_NQFX;
-    if (lines.length && N && N.trail && !reduced() && !lines[0].__pfxTrail) { lines[0].__pfxTrail = 1; try { N.trail(lines[0], { seconds: 3.2, color: '#f1c14b' }); } catch (e) { /* the glow stays */ } }
+    if (lines.length && N && N.trail && !reduced() && !lines[0].__pfxTrail) { lines[0].__pfxTrail = 1; try { N.trail(lines[0], { seconds: 3.2, color: '#4baff1' }); } catch (e) { /* the glow stays */ } }
   }
 
   // ---------------------------------------------------------------- numbers roll up once, when first seen

@@ -35,43 +35,43 @@
 <script>/* OLYMPUS NIGHT from the first frame while nothing is chosen (kit, day-arenas 2026-11-20) */(function(){try{var ls=window.localStorage,v=ls.getItem('olympus.theme'),d=document.documentElement,k,on=window.__olyPaint||[];if((v&&v!=='agora')||ls.getItem('olympus.theme.night')==='1'||ls.getItem('olympus.themeMix')||(window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches))return;var c=JSON.parse(ls.getItem('olympus.theme.look.page.night')||'null');if(!c||!c.vars)return;for(k in c.vars){d.style.setProperty(k,c.vars[k]);on.push(k);}d.setAttribute('data-oly-theme','night');d.setAttribute('data-oly-scheme','dark');if(c.style)d.setAttribute('data-oly-style',c.style);window.__olyPaint=on;}catch(e){}})();</script>
 <link rel="stylesheet" href="../olympus/agora.css?v=a13">
 <style>
-html, body { background: var(--ag-night, #14110e); color: var(--ag-text, #f3ece0); margin: 0; }
+html, body { background: var(--ag-night, #14110e); color: var(--ag-text, #e0ebf3); margin: 0; }
 body { font: 400 var(--ag-fs-body, .9375rem)/1.45 var(--ag-sans, -apple-system, system-ui, sans-serif); -webkit-text-size-adjust: 100%; overflow-x: hidden; }
 .su-main { max-width: 640px; margin: 0 auto; padding: calc(12px + env(safe-area-inset-top, 0px)) 16px calc(32px + env(safe-area-inset-bottom, 0px)); box-sizing: border-box; }
 .su-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-.su-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 12px; color: var(--ag-soft, #cfc4b2); text-decoration: none; border: 1px solid var(--ag-line, #3a3228); }
-.su-title { margin: 14px 0 2px; font: 700 var(--ag-fs-h1, 1.875rem)/1.1 var(--ag-serif, Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif); color: var(--ag-gold-hi, #dcbd6e); }
-.su-sub { margin: 0 0 10px; color: var(--ag-soft, #cfc4b2); }
+.su-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 12px; color: var(--ag-soft, #b2c3cf); text-decoration: none; border: 1px solid var(--ag-line, #3a3228); }
+.su-title { margin: 14px 0 2px; font: 700 var(--ag-fs-h1, 1.875rem)/1.1 var(--ag-serif, Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif); color: var(--ag-gold-hi, #6eb0dc); }
+.su-sub { margin: 0 0 10px; color: var(--ag-soft, #b2c3cf); }
 .su-tabs { display: flex; gap: 8px; margin: 4px 0 6px; }
-.su-tabs button { flex: 1 1 0; min-height: 44px; border-radius: 999px; border: 1px solid var(--ag-line, #3a3228); background: var(--ag-s1, #1b1713); color: var(--ag-soft, #cfc4b2); font: 600 .9375rem var(--ag-sans, system-ui); cursor: pointer; }
-.su-tabs button[aria-pressed="true"] { background: var(--ag-gold, #c8a24a); border-color: var(--ag-gold, #c8a24a); color: var(--ag-on-gold, #1b1610); }
+.su-tabs button { flex: 1 1 0; min-height: 44px; border-radius: 999px; border: 1px solid var(--ag-line, #3a3228); background: var(--ag-s1, #1b1713); color: var(--ag-soft, #b2c3cf); font: 600 .9375rem var(--ag-sans, system-ui); cursor: pointer; }
+.su-tabs button[aria-pressed="true"] { background: var(--ag-gold, #4a96c8); border-color: var(--ag-gold, #4a96c8); color: var(--ag-on-gold, #1b1610); }
 .su-count { margin: 2px 2px 8px; color: var(--ag-muted, #a89c88); font-size: var(--ag-fs-foot, .8125rem); min-height: 1.2em; }
-.su-day { margin: 18px 2px 8px; font: 700 1.0625rem/1.2 var(--ag-serif, Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif); color: var(--ag-gold-hi, #dcbd6e); }
+.su-day { margin: 18px 2px 8px; font: 700 1.0625rem/1.2 var(--ag-serif, Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif); color: var(--ag-gold-hi, #6eb0dc); }
 .su-list { display: grid; gap: 8px; min-height: 60vh; }
-.su-item { padding: 12px 14px; border-radius: 14px; background: var(--ag-s2, #221d17); border: 1px solid var(--ag-line, #3a3228); border-left: 3px solid var(--ag-gold, #c8a24a); }
+.su-item { padding: 12px 14px; border-radius: 14px; background: var(--ag-s2, #221d17); border: 1px solid var(--ag-line, #3a3228); border-left: 3px solid var(--ag-gold, #4a96c8); }
 .su-item.you, .su-item.yes { border-left-color: var(--ag-terra-text, #e08a6b); }
 .su-item.tested { border-left-color: var(--ag-line, #3a3228); }
 .su-item h3 { margin: 6px 0 0; font: 700 var(--ag-fs-lead, 1.0625rem)/1.25 var(--ag-serif, Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif); overflow-wrap: anywhere; }
-.su-tag { display: inline-block; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--ag-line, #3a3228); color: var(--ag-soft, #cfc4b2); font: 600 .75rem/1.5 var(--ag-sans, system-ui); }
+.su-tag { display: inline-block; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--ag-line, #3a3228); color: var(--ag-soft, #b2c3cf); font: 600 .75rem/1.5 var(--ag-sans, system-ui); }
 .su-item.you .su-tag, .su-item.yes .su-tag { border-color: var(--ag-terra-text, #e08a6b); color: var(--ag-terra-text, #e08a6b); }
-.su-item.site .su-tag { border-color: var(--ag-gold, #c8a24a); color: var(--ag-gold-hi, #dcbd6e); }
-.su-money { margin: 6px 0 0; padding: 6px 10px; border-radius: 10px; background: var(--ag-s1, #1b1713); color: var(--ag-text, #f3ece0); font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.su-what { margin: 6px 0 0; color: var(--ag-soft, #cfc4b2); overflow-wrap: anywhere; }
+.su-item.site .su-tag { border-color: var(--ag-gold, #4a96c8); color: var(--ag-gold-hi, #6eb0dc); }
+.su-money { margin: 6px 0 0; padding: 6px 10px; border-radius: 10px; background: var(--ag-s1, #1b1713); color: var(--ag-text, #e0ebf3); font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.su-what { margin: 6px 0 0; color: var(--ag-soft, #b2c3cf); overflow-wrap: anywhere; }
 .su-go { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; margin-top: 10px; padding: 0 12px; border-radius: 12px; box-sizing: border-box;
-  text-decoration: none; color: var(--ag-gold-hi, #dcbd6e); border: 1px solid var(--ag-gold, #c8a24a); font: 700 .9375rem var(--ag-sans, system-ui); }
+  text-decoration: none; color: var(--ag-gold-hi, #6eb0dc); border: 1px solid var(--ag-gold, #4a96c8); font: 700 .9375rem var(--ag-sans, system-ui); }
 .su-go span { min-width: 0; overflow-wrap: anywhere; }
-.su-empty { margin: 14px 2px; color: var(--ag-soft, #cfc4b2); }
+.su-empty { margin: 14px 2px; color: var(--ag-soft, #b2c3cf); }
 .su-foot { margin-top: 26px; color: var(--ag-muted, #a89c88); font-size: var(--ag-fs-foot, .8125rem); text-align: center; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 .su-step { margin: 0; padding-left: 22px; }
 .su-step li { margin: 6px 0; overflow-wrap: anywhere; }
 .su-apps { display: grid; gap: 8px; margin-top: 8px; }
 .su-app { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 4px 12px; align-items: center; padding: 10px 12px; border-radius: 12px; background: var(--ag-s1, #1b1713); border: 1px solid var(--ag-line, #3a3228); }
-.su-app i { grid-row: span 2; width: 52px; height: 52px; border-radius: 13px; display: flex; align-items: center; justify-content: center; font: 700 1.5rem/1 var(--ag-serif, Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif); font-style: normal; color: #1b1610; background: var(--ac, #c8a24a); }
+.su-app i { grid-row: span 2; width: 52px; height: 52px; border-radius: 13px; display: flex; align-items: center; justify-content: center; font: 700 1.5rem/1 var(--ag-serif, Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif); font-style: normal; color: #1b1610; background: var(--ac, #4a96c8); }
 .su-app b { font: 700 1rem/1.2 var(--ag-sans, system-ui); }
 .su-app .su-row { display: flex; gap: 8px; flex-wrap: wrap; }
 .su-app .su-row a, .su-app .su-row button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 12px; border-radius: 10px;
-  border: 1px solid var(--ag-gold, #c8a24a); background: transparent; color: var(--ag-gold-hi, #dcbd6e); font: 700 .9375rem var(--ag-sans, system-ui); text-decoration: none; cursor: pointer; }
+  border: 1px solid var(--ag-gold, #4a96c8); background: transparent; color: var(--ag-gold-hi, #6eb0dc); font: 700 .9375rem var(--ag-sans, system-ui); text-decoration: none; cursor: pointer; }
 .su-note { margin: 8px 0 0; color: var(--ag-muted, #a89c88); font-size: .9375rem; }
 .su-done { margin: 8px 0 0; padding: 8px 10px; border-radius: 10px; background: var(--ag-s1, #1b1713); color: var(--ag-olive-text, #a0ac6e); font-weight: 600; }
 </style>
@@ -100,11 +100,11 @@ body { font: 400 var(--ag-fs-body, .9375rem)/1.45 var(--ag-sans, -apple-system, 
     <h3 id="appsH">The main apps as their own icons</h3>
     <p class="su-what">Each of these has its own icon and opens straight to itself. For each: tap <b>Copy its link</b>, paste it in Safari, then Share, Add to Home Screen, Add. Put them in one row like a dock.</p>
     <div class="su-apps">
-        <div class="su-app" data-app="nq"><i style="--ac:#c8a24a" aria-hidden="true">Ν</i><b>NQ bot</b><span>Zlarior and ATLAS right now: accounts, open trade, today’s $</span>
+        <div class="su-app" data-app="nq"><i style="--ac:#4a96c8" aria-hidden="true">Ν</i><b>NQ bot</b><span>Zlarior and ATLAS right now: accounts, open trade, today’s $</span>
           <div class="su-row" style="grid-column: 2"><a href="../nq/">Open</a><button type="button" data-copy="nq/">Copy its link</button></div></div>
         <div class="su-app" data-app="kalshi"><i style="--ac:#8fa07a" aria-hidden="true">K</i><b>Kalshi</b><span>The K8 clock bets, balance, today</span>
           <div class="su-row" style="grid-column: 2"><a href="../kalshi/">Open</a><button type="button" data-copy="kalshi/">Copy its link</button></div></div>
-        <div class="su-app" data-app="jarvis"><i style="--ac:#c9a45c" aria-hidden="true">◉</i><b>Jarvis</b><span>Ask anything; the Allow notifications card is here</span>
+        <div class="su-app" data-app="jarvis"><i style="--ac:#5c9dc9" aria-hidden="true">◉</i><b>Jarvis</b><span>Ask anything; the Allow notifications card is here</span>
           <div class="su-row" style="grid-column: 2"><a href="../jarvis/">Open</a><button type="button" data-copy="jarvis/">Copy its link</button></div></div>
         <div class="su-app" data-app="agency"><i style="--ac:#d08c4a" aria-hidden="true">Ε</i><b>Websites</b><span>Your website business HQ</span>
           <div class="su-row" style="grid-column: 2"><a href="../agency/">Open</a><button type="button" data-copy="agency/">Copy its link</button></div></div>

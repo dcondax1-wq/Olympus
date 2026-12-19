@@ -30,7 +30,7 @@
   --wc-border: #E1E3E6; --wc-hair: #ECEDEF; --wc-track: #E6E8EB; --wc-box: #60656C; --wc-field: #868C95;
   --wc-blue: #326D98; --wc-blue-l: #E4EEF8; --wc-blue-t: #24557A; --wc-on-blue: #FFFFFF; --wc-blue-line: #C9DBEC; --wc-blue-i: var(--wc-blue);
   --wc-green: #538365; --wc-green-t: #3F6B4F; --wc-green-l: #E7F0EA;
-  --wc-amber: #B58A42; --wc-amber-t: #7A5A22; --wc-amber-l: #F6EEDF;
+  --wc-amber: #D27625; --wc-amber-t: #854A17; --wc-amber-l: #F9EADC;
   --wc-red: #B85C5C; --wc-red-t: #A04848; --wc-red-l: #F8ECEC;
   /* a ticked box / done badge (white tick on it), the selected part of a segmented switch */
   --wc-done: var(--wc-green-t); --wc-raise: var(--wc-surface);
@@ -46,9 +46,9 @@
   --wc-focus-ring: var(--wc-blue);
   --thm-ink: var(--wc-text); --thm-line: transparent; --thm-bg: transparent; --thm-focus: var(--wc-focus-ring);
   /* calendar categories (colour bars, >= 3:1 on white) */
-  --c-work: #326D98; --c-business: #23476A; --c-personal: #538365; --c-fitness: #9A7334; --c-trading: #101010; --c-economic: #B85C5C; --c-deadlines: #60656C;
+  --c-work: #326D98; --c-business: #23476A; --c-personal: #538365; --c-fitness: #34719A; --c-trading: #101010; --c-economic: #B85C5C; --c-deadlines: #60656C;
   --c-appointments: #326D98; --c-focus: #1F4F75; --c-research: #4F7EA6; --c-meetings: #2B5D86; --c-travel: #7C8490; --c-breaks: #7C8490; --c-sleep: #5D6670; --c-fixed: #7C8490;
-  --c-sage: #538365; --c-slate: #326D98; --c-lilac: #4F7EA6; --c-apricot: #9A7334; --c-ochre: #9A7334; --c-rose: #B85C5C;
+  --c-sage: #538365; --c-slate: #326D98; --c-lilac: #4F7EA6; --c-apricot: #34719A; --c-ochre: #34719A; --c-rose: #B85C5C;
   /* plan.css tokens, re-pointed to the theme above (the shared sheet, forms and the older views follow it) */
   --bg: var(--wc-bg); --surface: var(--wc-surface); --surface2: var(--wc-surface2); --surface3: var(--wc-hair); --line: var(--wc-border); --line2: #D3D6DA;
   --text: var(--wc-text); --muted: var(--wc-text2); --faint: #6B7077;
@@ -79,7 +79,7 @@
   --wc-border: #2B2F34; --wc-hair: #25282C; --wc-track: #26292E; --wc-box: #8C939C; --wc-field: #666D76;
   --wc-blue: #3B7BB0; --wc-blue-l: #162A3B; --wc-blue-t: #8EC1EC; --wc-on-blue: #FFFFFF; --wc-blue-line: #24435E; --wc-blue-i: #5B98CE;
   --wc-green: #47905F; --wc-green-t: #7BC794; --wc-green-l: #14261B;
-  --wc-amber: #C99A4E; --wc-amber-t: #DDB062; --wc-amber-l: #2A2114;
+  --wc-amber: #DC863B; --wc-amber-t: #E29B5D; --wc-amber-l: #351E09;
   --wc-red: #CF6464; --wc-red-t: #EE9894; --wc-red-l: #2F1A1B;
   --wc-done: var(--wc-green); --wc-raise: #2F3338; --wc-focus-ring: var(--wc-blue-i);
   /* night only: a lifted layer (the toast) and its edge, also the edge of the sheet and of a selected segment */
@@ -90,9 +90,9 @@
   --wc-hero-glow: rgba(91, 152, 206, .17); --wc-hero-trk: #2A2E35; --wc-hero-lit: rgba(255, 255, 255, .10); --wc-hero-sh: rgba(0, 0, 0, .8);
   --wc-sheen: rgba(255, 255, 255, .055); --wc-bead-rim: #24557A; --wc-glow1: .2; --wc-glow2: .09; --wc-ind: #1B3044; --wc-ind-line: #2C4C69;
   /* calendar categories (colour bars, >= 3:1 on the cards) */
-  --c-work: #5A97CB; --c-business: #86A4C4; --c-personal: #5FAA7B; --c-fitness: #C79A55; --c-trading: #C4C9D0; --c-economic: #D57474; --c-deadlines: #9AA1AA;
+  --c-work: #5A97CB; --c-business: #86A4C4; --c-personal: #5FAA7B; --c-fitness: #5599C7; --c-trading: #C4C9D0; --c-economic: #D57474; --c-deadlines: #9AA1AA;
   --c-appointments: #5A97CB; --c-focus: #4C89C0; --c-research: #86B6DF; --c-meetings: #6CA3D3; --c-travel: #8E96A1; --c-breaks: #8E96A1; --c-sleep: #7A838E; --c-fixed: #8E96A1;
-  --c-sage: #5FAA7B; --c-slate: #5A97CB; --c-lilac: #86B6DF; --c-apricot: #C79A55; --c-ochre: #C79A55; --c-rose: #D57474;
+  --c-sage: #5FAA7B; --c-slate: #5A97CB; --c-lilac: #86B6DF; --c-apricot: #5599C7; --c-ochre: #5599C7; --c-rose: #D57474;
   /* plan.css names that are not plain aliases: the outline grey, placeholders, the accent as ink (text and rings; fills use --deep) */
   --line2: #4A5057; --faint: #8A919A; --accent: var(--wc-blue-t); --p3: var(--wc-blue-t);
   --scrim: rgba(0, 0, 0, .62); --tint: 12%; --tint-ev: 15%;

@@ -292,7 +292,7 @@ void main(){ vec3 p = (aD.xyz - .5) * vec3(16., 9., 16.);
   p.y = mod(p.y + 4.5 + uTime * (.03 + aD.w * .05), 9.) - 4.5; p.x += sin(uTime * .2 + aD.w * 20.) * .3; p.z += cos(uTime * .17 + aD.w * 13.) * .3;
   vec4 mv = modelViewMatrix * vec4(p, 1.); gl_Position = projectionMatrix * mv;
   vA = (.22 + .2 * sin(uTime * (.7 + aD.w) + aD.x * 40.)) * smoothstep(4.5, 3., abs(p.y)) * smoothstep(1.2, 2.6, length(p));
-  vC = aD.w > .85 ? vec3(.95, .76, .29) : aD.w > .6 ? vec3(.79, .65, 1.) : vec3(.55, .32, .9);
+  vC = aD.w > .85 ? vec3(0.29, 0.69, 0.95) : aD.w > .6 ? vec3(.79, .65, 1.) : vec3(.55, .32, .9);
   gl_PointSize = clamp((.025 + aD.w * .03) * uPx * 9. / max(.1, -mv.z), 1., 14.); }`;
 const DUST_FS = `varying float vA; varying vec3 vC; void main(){ float d = length(gl_PointCoord - .5) * 2.; float a = exp(-d * d * 4.) * vA; gl_FragColor = vec4(vC * a, a); }`;
 // post: a fullscreen triangle; bright pass, 4-level blur chain, add, ACES, vignette, a whisper of chromatic fringe, grain

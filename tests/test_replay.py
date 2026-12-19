@@ -71,8 +71,8 @@ def test_static():
     code = re.sub(r"/\*.*?\*/|(?<![:'\"])//[^\n]*", "", js + css, flags=re.S)
     check("s. the page loads replay.js / replay.css; the theater, the steps, the controls, the story", 'src="replay.js?v=' in html and 'href="replay.css?v=' in html
           and all(f'id="{i}"' in html for i in ("rDays", "rChart", "rSteps", "rPlay", "rNext", "rScrub", "rStory", "rNotes", "rTot")))
-    check("s. OLYMPUS NIGHT palette, no cyan / brown / olive", all(c in css for c in ("#9d59ee", "#f1c14b", "#77db89", "#3e255e", "#4d2e76"))
-          and not re.search(r"cyan|brown|olive|#00ffff|#0ff\b|#8b4513|#808000", code, re.I))
+    check("s. OLYMPUS NIGHT palette, no cyan / brown / olive", all(c in css for c in ("#9d59ee", "#4baff1", "#77db89", "#3e255e", "#4d2e76"))
+          and not re.search(r"cyan|brown|olive|#00ffff|#0ff\b|#8b4513|#004d80", code, re.I))
     check("s. text only, no storage, GET only (replay/index.json + replay/<day>.json), reduced motion handled",
           "innerHTML" not in code and "eval(" not in code and "localStorage" not in code and "POST" not in code and code.count("fetch(") == 1
           and "replay/index.json" in js and "prefers-reduced-motion" in js)

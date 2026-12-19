@@ -1,7 +1,7 @@
 /* ODEON: the trade library, the numbers on the stage, the comparison (2026-11-04). Same tokens as odeon.css; every tap is 44 px. */
 .reel-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
 .reel-actions .btn { flex: 1 1 0; min-width: 96px; }
-.reel-actions .btn[aria-pressed='true'] { background: rgba(255, 181, 71, 0.18); border-color: rgba(255, 181, 71, 0.6); color: #f3ece0; }
+.reel-actions .btn[aria-pressed='true'] { background: rgba(71, 181, 255, 0.18); border-color: rgba(71, 181, 255, 0.6); color: #e0ebf3; }
 .more { display: grid; gap: 2px; }
 .chips.mini { gap: 6px; margin-bottom: 4px; align-items: center; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
 .chips.mini::-webkit-scrollbar { display: none; }
@@ -14,14 +14,14 @@
 .hb b { text-align: center; font: 700 11px var(--display); color: var(--dim); }
 .hb i { align-self: end; justify-self: center; width: 62%; min-height: 2px; border-radius: 4px 4px 1px 1px; background: var(--c, #8a9a5a);  opacity: 0.85; }
 .hb span { text-align: center; font: 600 9.5px/1.15 var(--ui, system-ui); color: var(--dim); overflow-wrap: anywhere; }
-.hb.t-loss { --c: #d06a48; } .hb.t-be { --c: #b8a07c; } .hb.t-win { --c: #8a9a5a; }
+.hb.t-loss { --c: #d06a48; } .hb.t-be { --c: #7ca0b8; } .hb.t-win { --c: #8a9a5a; }
 .hb[aria-pressed='true'] { border-color: var(--c); background: rgba(255, 255, 255, 0.08); }
 .hb:focus-visible { outline: 2px solid var(--cyan, #7fa6bd); outline-offset: 1px; }
-.reels.comparing .reel { outline: 1px dashed rgba(255, 181, 71, 0.5); outline-offset: -3px; }
-.reel[data-pick] { outline: 2px solid #ffb547; outline-offset: -2px; }
-.reel[data-pick='A'] { outline-color: #c8a24a; }
-.reel[data-pick]::after { content: attr(data-pick); position: absolute; top: 8px; right: 8px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font: 800 13px var(--display); color: #04070a; background: #ffb547; z-index: 3; }
-.reel[data-pick='A']::after { background: #c8a24a; }
+.reels.comparing .reel { outline: 1px dashed rgba(71, 181, 255, 0.5); outline-offset: -3px; }
+.reel[data-pick] { outline: 2px solid #47b5ff; outline-offset: -2px; }
+.reel[data-pick='A'] { outline-color: #4a96c8; }
+.reel[data-pick]::after { content: attr(data-pick); position: absolute; top: 8px; right: 8px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font: 800 13px var(--display); color: #04070a; background: #47b5ff; z-index: 3; }
+.reel[data-pick='A']::after { background: #4a96c8; }
 /* the trade's numbers on the stage */
 .onstage { display: flex; gap: 6px; margin-top: 6px; max-width: 100%; }
 .onstage .os-c { flex: 1 1 0; min-width: 0; display: grid; gap: 0; padding: 3px 8px; border-radius: 10px; border: 1px solid var(--line); background: rgba(20, 17, 14, 0.62);
@@ -29,14 +29,14 @@
 .onstage i { font: 700 9.5px var(--display); text-transform: none; color: var(--dim); font-style: normal; }
 .onstage b { font: 700 14px var(--display); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .onstage[data-sign='up'] .os-c:first-child b { color: #8a9a5a; } .onstage[data-sign='down'] .os-c:first-child b { color: #d06a48; }
-.onstage[data-live='true'] .os-c:first-child { border-color: rgba(200, 162, 74, 0.55);  }
+.onstage[data-live='true'] .os-c:first-child { border-color: rgba(74, 150, 200, 0.55);  }
 /* the comparison sheet */
 .compare { inset: 0; padding: calc(var(--sat) + 12px) calc(var(--gut) + var(--sar)) calc(var(--sab) + 24px) calc(var(--gut) + var(--sal)); z-index: 35; animation: sheetin 0.3s ease-out; }
 .cmp-heads { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
 .cmp-h { display: grid; gap: 2px; padding: 8px 10px; border-radius: 12px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.04); }
 .cmp-h b { font: 800 14px var(--display); } .cmp-h span { color: var(--dim); font-size: 13px; }
-.cmp-h.a { border-color: rgba(200, 162, 74, 0.6); } .cmp-h.a b { color: #c8a24a; }
-.cmp-h.b { border-color: rgba(255, 181, 71, 0.6); } .cmp-h.b b { color: #ffb547; }
+.cmp-h.a { border-color: rgba(74, 150, 200, 0.6); } .cmp-h.a b { color: #4a96c8; }
+.cmp-h.b { border-color: rgba(71, 181, 255, 0.6); } .cmp-h.b b { color: #47b5ff; }
 .cmp-canvas { width: 100%; height: 180px; display: block; border-radius: 12px; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--line); }
 .cmp-table { width: 100%; border-collapse: collapse; margin: 10px 0 4px; font-size: 14px; font-variant-numeric: tabular-nums; }
 .cmp-table th { text-align: left; font-weight: 600; color: var(--dim); padding: 7px 4px; width: 38%; }

@@ -87,7 +87,7 @@
     const Y = (v) => T + (H - T - B) * (1 - (v - lo) / (hi - lo));
     const up = vs[n - 1] >= vs[0], c1 = up ? '163,174,107' : '224,121,90';   // AGORA v2: olive up, terracotta down (was neon mint / pink)
     // the grid: three quiet lines
-    ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(207,196,178,.08)';
+    ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(178,195,207,.08)';
     for (let g = 1; g <= 3; g++) { const y = T + (H - T - B) * g / 4; ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(W - R, y); ctx.stroke(); }
     // the drawdown floor: a red band below the line, the line dashed with a glow
     if (floor != null) {
@@ -114,7 +114,7 @@
     if (!lite) { ctx.save(); path(); ctx.strokeStyle = lg; ctx.lineWidth = 6; ctx.globalAlpha = .16; ctx.stroke(); ctx.restore(); }
     path(); ctx.strokeStyle = lg; ctx.lineWidth = 2.4; ctx.stroke();
     // the day dots
-    if (n <= 40) { ctx.fillStyle = 'rgba(243,236,224,.8)'; for (let i = 1; i < n - 1; i++) { ctx.beginPath(); ctx.arc(X(i), Y(vs[i]), 2, 0, 6.3); ctx.fill(); } }
+    if (n <= 40) { ctx.fillStyle = 'rgba(224,235,243,.8)'; for (let i = 1; i < n - 1; i++) { ctx.beginPath(); ctx.arc(X(i), Y(vs[i]), 2, 0, 6.3); ctx.fill(); } }
     // the labels of the two lines
     ctx.font = '600 11px -apple-system, system-ui, sans-serif'; ctx.textBaseline = 'bottom';
     if (floor != null) { ctx.fillStyle = 'rgba(224,138,107,.95)'; ctx.textAlign = 'right'; ctx.textBaseline = 'top'; ctx.fillText('Drawdown floor ' + usd(floor), W - R - 2, Math.min(H - 14, Y(floor) + 4)); }
@@ -123,7 +123,7 @@
     if (hover != null) {
       const i = Math.max(0, Math.min(n - 1, Math.round(((hover - L) / (W - L - R)) * (n - 1))));
       hx = X(i); hy = Y(vs[i]);
-      ctx.strokeStyle = 'rgba(243,236,224,.35)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(hx, T); ctx.lineTo(hx, H - B); ctx.stroke();
+      ctx.strokeStyle = 'rgba(224,235,243,.35)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(hx, T); ctx.lineTo(hx, H - B); ctx.stroke();
       ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(hx, hy, 4, 0, 6.3); ctx.fill();
       return { i, p: pts[i], x: hx, y: hy };
     }

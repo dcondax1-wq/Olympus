@@ -28,10 +28,10 @@ const KF = [
   [240, '#0e0c16', '#2a1e20', '#8a5230', 1.0, 0.5, 1.0],
   [330, '#332a21', '#6b4a52', '#e0a060', 0.5, 0.45, 1.0],     // pre-dawn: indigo to amber
   [390, '#584839', '#c8845e', '#f0b870', 0.2, 0.35, 1.02],    // dawn, 6:30
-  [480, '#826a53', '#e8b890', '#ffd9a0', 0.05, 0.3, 1.05],    // pre-market morning, 8:00
-  [570, '#836c54', '#a6bcc8', '#ffe7b8', 0.02, 0.25, 1.05],   // the open, 9:30
-  [720, '#8b7259', '#a3bccb', '#fff0cc', 0.02, 0.2, 1.05],    // midday
-  [900, '#7e6750', '#b3b3b0', '#ffe2a8', 0.02, 0.25, 1.05],   // afternoon
+  [480, '#826a53', '#e8b890', '#a0d9ff', 0.05, 0.3, 1.05],    // pre-market morning, 8:00
+  [570, '#836c54', '#a6bcc8', '#b8e3ff', 0.02, 0.25, 1.05],   // the open, 9:30
+  [720, '#8b7259', '#a3bccb', '#ccebff', 0.02, 0.2, 1.05],    // midday
+  [900, '#7e6750', '#b3b3b0', '#a8dcff', 0.02, 0.25, 1.05],   // afternoon
   [960, '#6d5945', '#d29a70', '#ffbe70', 0.1, 0.3, 1.03],     // the close, 16:00
   [1050, '#4f4133', '#c27a62', '#f09a58', 0.25, 0.4, 1.0],    // dusk, 17:30
   [1110, '#332a21', '#6a4458', '#d08a5a', 0.5, 0.45, 1.0],    // 18:30, the Globex evening
@@ -90,8 +90,8 @@ export function findVix(f) {
 }
 
 // ------------------------------------------------------------------------------------------------ the reactor: state, voice, mode
-export const STATE_TINT = { idle: null, listening: '#c96a4a', thinking: '#e0b060', speaking: null, alert: '#c96a4a' };
-export const MODE_TINT = { auto: null, trading: '#8b7259', research: '#9c8f6a', business: '#e0b060', life: '#b8714a' };
+export const STATE_TINT = { idle: null, listening: '#c96a4a', thinking: '#60ade0', speaking: null, alert: '#c96a4a' };
+export const MODE_TINT = { auto: null, trading: '#8b7259', research: '#9c8f6a', business: '#60ade0', life: '#b8714a' };
 export const modeTint = (m) => (Object.prototype.hasOwnProperty.call(MODE_TINT, m) ? MODE_TINT[m] : null);
 // the energy 0..1 the world should have now
 export function reactFor(state, level) {
@@ -136,7 +136,7 @@ export function attach(ext) {
   const discMat = (c) => new T.ShaderMaterial({ uniforms: { uC: { value: new T.Color(c) }, uI: { value: 1 } }, transparent: true, depthWrite: false, blending: T.AdditiveBlending, fog: false,
     vertexShader: 'varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
     fragmentShader: 'uniform vec3 uC; uniform float uI; varying vec2 vU; void main(){ float d = length(vU - 0.5) * 2.0; float core = smoothstep(0.34, 0.26, d); float halo = pow(max(0.0, 1.0 - d), 2.6);\n gl_FragColor = vec4(uC * (core * 1.35 + halo * 0.55) * uI, 1.0); }' });
-  const sun = new T.Mesh(discGeo, discMat('#ffe3a8')), moon = new T.Mesh(discGeo, discMat('#efe3c8'));
+  const sun = new T.Mesh(discGeo, discMat('#a8dcff')), moon = new T.Mesh(discGeo, discMat('#c8dfef'));
   const sunR = new T.Mesh(discGeo, sun.material), moonR = new T.Mesh(discGeo, moon.material);   // the reflections share the material
   for (const d of [sun, moon, sunR, moonR]) { d.scale.setScalar(26); d.renderOrder = -50; d.frustumCulled = false; scene.add(d); }
   moon.scale.setScalar(18); moonR.scale.setScalar(18);
@@ -145,7 +145,7 @@ export function attach(ext) {
   const shaftN = 7, shafts = [];
   const shaftGeo = new T.PlaneGeometry(1, 1);
   for (let i = 0; i < shaftN; i++) {
-    const m = new T.Mesh(shaftGeo, new T.ShaderMaterial({ uniforms: { uC: { value: new T.Color('#ffd9a0') }, uI: { value: 0.12 }, uT: { value: 0 }, uSeed: { value: i * 0.77 } },
+    const m = new T.Mesh(shaftGeo, new T.ShaderMaterial({ uniforms: { uC: { value: new T.Color('#a0d9ff') }, uI: { value: 0.12 }, uT: { value: 0 }, uSeed: { value: i * 0.77 } },
       transparent: true, depthWrite: false, blending: T.AdditiveBlending, fog: false,
       vertexShader: 'varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
       fragmentShader: `uniform vec3 uC; uniform float uI, uT, uSeed; varying vec2 vU;
@@ -158,7 +158,7 @@ export function attach(ext) {
   const moteN = 150, motePos = new Float32Array(moteN * 3), moteSeed = new Float32Array(moteN);
   for (let i = 0; i < moteN; i++) { motePos.set([(Math.random() - 0.5) * 30, -2 + Math.random() * 12, -2 - Math.random() * 30], i * 3); moteSeed[i] = Math.random(); }
   const moteGeo = new T.BufferGeometry(); moteGeo.setAttribute('position', new T.BufferAttribute(motePos, 3)); moteGeo.setAttribute('aSeed', new T.BufferAttribute(moteSeed, 1));
-  const moteU = { uT: { value: 0 }, uPix: { value: 1 }, uC: { value: new T.Color('#ffe9c0') }, uI: { value: 0.4 } };
+  const moteU = { uT: { value: 0 }, uPix: { value: 1 }, uC: { value: new T.Color('#c0e6ff') }, uI: { value: 0.4 } };
   const motes = new T.Points(moteGeo, new T.ShaderMaterial({ uniforms: moteU, transparent: true, depthWrite: false, blending: T.AdditiveBlending, fog: false,
     vertexShader: `attribute float aSeed; uniform float uT, uPix; varying float vA;
       void main(){ vec3 p = position; p.y = -2.0 + mod(p.y + 2.0 + uT * (0.12 + aSeed * 0.2), 12.0); p.x += sin(uT * 0.2 + aSeed * 30.0) * 0.8;
@@ -176,8 +176,8 @@ export function attach(ext) {
   const flipY = (y) => 2 * FLOOR_Y - y;
   if (!soft && ext.columns && ext.capitals) {
     // the reflections are drawn bright and flat (a mirror image is dim anyway once the glass floor has dimmed it); fog still fades the far ones
-    const mc = new T.InstancedMesh(ext.columns.geometry, new T.MeshBasicMaterial({ color: col('#eadfca'), fog: true }), ext.columns.count);
-    const mp = new T.InstancedMesh(ext.capitals.geometry, new T.MeshBasicMaterial({ color: col('#f6d890'), fog: true }), ext.capitals.count);
+    const mc = new T.InstancedMesh(ext.columns.geometry, new T.MeshBasicMaterial({ color: col('#caddea'), fog: true }), ext.columns.count);
+    const mp = new T.InstancedMesh(ext.capitals.geometry, new T.MeshBasicMaterial({ color: col('#90cdf6'), fog: true }), ext.capitals.count);
     const m4 = new T.Matrix4(), v3 = new T.Vector3();
     for (const [src, dst] of [[ext.columns, mc], [ext.capitals, mp]]) {
       for (let i = 0; i < src.count; i++) { src.getMatrixAt(i, m4); v3.setFromMatrixPosition(m4); m4.setPosition(v3.x, flipY(v3.y), v3.z); dst.setMatrixAt(i, m4); }
@@ -198,7 +198,7 @@ export function attach(ext) {
     rainPos.set([x, y, z, x, y, z], i * 6); rainEnd[i * 2] = 0; rainEnd[i * 2 + 1] = 1; rainSeed[i * 2] = sd; rainSeed[i * 2 + 1] = sd;
   }
   const rainGeo = new T.BufferGeometry(); rainGeo.setAttribute('position', new T.BufferAttribute(rainPos, 3)); rainGeo.setAttribute('aEnd', new T.BufferAttribute(rainEnd, 1)); rainGeo.setAttribute('aSeed', new T.BufferAttribute(rainSeed, 1));
-  const rainU = { uT: { value: 0 }, uC: { value: new T.Color('#b9a98a') }, uI: { value: 0.4 } };
+  const rainU = { uT: { value: 0 }, uC: { value: new T.Color('#8aa6b9') }, uI: { value: 0.4 } };
   const rain = new T.LineSegments(rainGeo, new T.ShaderMaterial({ uniforms: rainU, transparent: true, depthWrite: false, blending: T.AdditiveBlending, fog: false,
     vertexShader: `attribute float aEnd, aSeed; uniform float uT; varying float vA;
       void main(){ vec3 p = position; float fall = mod(p.y - uT * (16.0 + aSeed * 8.0), 16.0); p.y = fall - 2.6 + aEnd * 0.9; p.x += aEnd * 0.12; vA = 0.3 + 0.7 * aSeed;
@@ -207,14 +207,14 @@ export function attach(ext) {
   rain.frustumCulled = false; rain.renderOrder = 4; rain.visible = false; scene.add(rain);
 
   // --- the shockwave under the core: one ring, thrown when she starts a word
-  const wave = new T.Mesh(new T.RingGeometry(0.92, 1, 96), new T.MeshBasicMaterial({ color: col('#c8a24a'), transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, fog: false, side: T.DoubleSide }));
+  const wave = new T.Mesh(new T.RingGeometry(0.92, 1, 96), new T.MeshBasicMaterial({ color: col('#4a96c8'), transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, fog: false, side: T.DoubleSide }));
   wave.rotation.x = -Math.PI / 2; wave.position.set(0, FLOOR_Y + 0.03, -30); wave.renderOrder = 5; wave.visible = false; wave.frustumCulled = false; scene.add(wave);
   const waveRise = new T.Mesh(new T.RingGeometry(0.97, 1, 96), wave.material);          // the same wave in the sky behind the core
   waveRise.position.set(0, 2.2, -26); waveRise.renderOrder = 5; waveRise.visible = false; waveRise.frustumCulled = false; scene.add(waveRise);
   let waveAge = 9, wavePrevLevel = 0, waveState = 'idle';
 
   // --- the clock, the weather and the reactor: refreshed about every 1.5 s (never per frame)
-  const base = { exposure: ext.baseExposure || 0.8, fogDensity: 0.03, lampI: 22, lampC: col('#e0b060'), poolC: new T.Color(), beamI: 0.12 };
+  const base = { exposure: ext.baseExposure || 0.8, fogDensity: 0.03, lampI: 22, lampC: col('#60ade0'), poolC: new T.Color(), beamI: 0.12 };
   const tmpC = new T.Color(), tmpC2 = new T.Color();
   let skyNow = null, slowWall = 0, lastSlow = -9, flash = 0, nextFlash = 6 + Math.random() * 8, clockAt = 0;
   const ET = (ms) => {
@@ -264,7 +264,7 @@ export function attach(ext) {
     // the shafts: fan from the light toward the floor in front of the temple
     // the shafts live in one plane 20 units out (the visible half-width there is about 5, the half-height 11); the light is projected into it
     const PK = 20 / 150, lx = light.x * 32 * PK, ly = camera.position.y + (FLOOR_Y + 3 + Math.max(0, light.y) * 52 - camera.position.y) * PK, lz = -20;
-    const n = lite() ? 3 : shaftN, shaftC = skyNow.sunUp ? skyNow.glow : mix3(hex('#d8c8a0'), skyNow.glow, 0.25);
+    const n = lite() ? 3 : shaftN, shaftC = skyNow.sunUp ? skyNow.glow : mix3(hex('#a0c2d8'), skyNow.glow, 0.25);
     shafts.forEach((m, i) => {
       m.visible = i < n && skyNow.rays * (1 - 0.6 * w.haze) > 0.04;
       const spread = (i - (n - 1) / 2) * (lite() ? 3.4 : 2.1), tx = lx * 0.3 + spread, ty = camera.position.y - 10, dx = tx - lx, dy = ty - ly, L = Math.hypot(dx, dy);
@@ -489,7 +489,7 @@ function mountConstellation(home, ext) {
       // a star out beyond the orb, on its own line: the constellation's far end
       const fx = p.x + ux * (22 + 6 * Math.sin(t * 0.6 + i)), fy = p.y + uy * (22 + 6 * Math.sin(t * 0.6 + i)), tw = 0.5 + 0.5 * Math.sin(t * 1.9 + i * 2.3);
       g.strokeStyle = `rgba(${c},0.45)`; g.lineWidth = 1; g.beginPath(); g.moveTo(p.x + ux * 16, p.y + uy * 16); g.lineTo(fx, fy); g.stroke();
-      g.fillStyle = day ? `rgba(12,47,79,${0.45 + 0.3 * tw})` : `rgba(243,236,224,${0.45 + 0.3 * tw})`; g.beginPath(); g.arc(fx, fy, 1.4 + tw * 0.6, 0, 6.2832); g.fill();
+      g.fillStyle = day ? `rgba(12,47,79,${0.45 + 0.3 * tw})` : `rgba(224,235,243,${0.45 + 0.3 * tw})`; g.beginPath(); g.arc(fx, fy, 1.4 + tw * 0.6, 0, 6.2832); g.fill();
     });
     g.globalCompositeOperation = 'source-over';
     drawn++; home.constellation = pts.length; home.constellationDraws = drawn;

@@ -29,7 +29,7 @@ main{max-width:760px;margin:0 auto;padding:0 16px 24px}
 .lead{margin:0;color:var(--soft);font-size:17px;max-width:34em}
 .hero-actions{display:flex;gap:10px;flex-wrap:wrap}
 .primary,.secondary{min-height:48px;padding:0 20px;border-radius:12px;display:inline-flex;align-items:center;gap:8px;font:600 16px var(--sans);text-decoration:none;cursor:pointer}
-.primary{background:linear-gradient(180deg,#d4b05a,var(--gold));color:var(--oly-th-n3, #101214);border:1px solid #e2c47a}
+.primary{background:linear-gradient(180deg,#5aa3d4,var(--gold));color:var(--oly-th-n3, #101214);border:1px solid #7ab8e2}
 .secondary{background:var(--raise);color:var(--ink);border:1px solid var(--line)}
 
 /* the overview is one quiet line of numbers, not a panel */
@@ -98,26 +98,26 @@ footer{max-width:760px;margin:0 auto;padding:12px 16px calc(env(safe-area-inset-
 .at-intro.leave{opacity:0;pointer-events:none}
 .at-intro-ring{display:none}
 .at-intro-city{display:flex;align-items:flex-end;justify-content:center;gap:6px;height:130px}
-.at-intro-city i{display:block;width:12px;background:linear-gradient(180deg,#d9cfbd,#8d8472);border-radius:3px 3px 0 0}
+.at-intro-city i{display:block;width:12px;background:linear-gradient(180deg,#bdced9,#8d8472);border-radius:3px 3px 0 0}
 .at-intro-glyph{display:none}
 .at-intro strong{font:600 clamp(26px,8vw,40px)/1.1 var(--serif);letter-spacing:.01em}
 .at-intro-line{color:var(--soft);font-size:17px}
-.at-intro button{margin-top:18px;min-height:48px;padding:0 22px;border-radius:12px;border:1px solid #e2c47a;background:linear-gradient(180deg,#d4b05a,var(--gold));color:var(--oly-th-n3, #101214);font:700 16px var(--sans)}
+.at-intro button{margin-top:18px;min-height:48px;padding:0 22px;border-radius:12px;border:1px solid #7ab8e2;background:linear-gradient(180deg,#5aa3d4,var(--gold));color:var(--oly-th-n3, #101214);font:700 16px var(--sans)}
 .at-intro button:focus-visible{outline:2px solid var(--gold2);outline-offset:4px}
 .at-intro.brief .at-intro-city{display:none}
 @media(prefers-reduced-motion:reduce){.at-intro{display:none}html{scroll-behavior:auto}.at-intro *{animation:none!important;transition:none!important}}
 
 /* Organize (2026-11-10): district colours, the needs-me strip, pinned row and the one-screen map */
-.district-jump button:nth-child(1){border-top:3px solid #c8a24a}.district-jump button:nth-child(2){border-top:3px solid #4b7a99}.district-jump button:nth-child(3){border-top:3px solid #7f8a52}
+.district-jump button:nth-child(1){border-top:3px solid #4a96c8}.district-jump button:nth-child(2){border-top:3px solid #4b7a99}.district-jump button:nth-child(3){border-top:3px solid #7f8a52}
 .district-jump button:nth-child(4){border-top:3px solid #c96a4a}.district-jump button:nth-child(5){border-top:3px solid #9c6b3c}
 .zone-head h3{color:var(--ink);padding-bottom:6px;border-bottom:2px solid var(--zc,var(--line))}   /* the door colour is the rule under it: gold text failed AA on a light look */
 .card{border-left:3px solid var(--zc,var(--line))}
 .needs{min-height:144px;box-sizing:border-box;padding:14px;border:1px solid var(--line);border-left:3px solid #7f8a52;border-radius:14px;background:var(--panel)}
-.needs[data-level=warn]{border-left-color:#e0b060}.needs[data-level=bad]{border-left-color:#c96a4a}
+.needs[data-level=warn]{border-left-color:#e29c5e}.needs[data-level=bad]{border-left-color:#c96a4a}
 .needs h2{margin:0 0 2px;font:600 18px var(--serif)}.needs p{margin:0;color:var(--soft);font-size:15px}
 .needs-list{display:grid;gap:8px;margin-top:10px}.needs-list:empty{display:none}
 .need{display:grid;gap:1px;min-height:48px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--raise);color:var(--ink);text-decoration:none}
-.need.warn{border-color:#e0b060}.need.bad{border-color:#c96a4a}.need strong{font:600 16px var(--serif)}.need small{color:var(--soft);font-size:14px}
+.need.warn{border-color:#e29c5e}.need.bad{border-color:#c96a4a}.need strong{font:600 16px var(--serif)}.need small{color:var(--soft);font-size:14px}
 .viewbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:6px 0 4px}
 .mapbtn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--bronze);background:var(--raise);color:var(--gold2);font:600 15px var(--sans);cursor:pointer}
 .mapbtn[aria-pressed=true]{background:var(--gold);color:var(--oly-th-n3, #101214)}

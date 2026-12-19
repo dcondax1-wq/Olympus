@@ -1,7 +1,7 @@
 /* Brain view (renaissance/brainview.html), day-brainview 2026-12-14. Olympus Night: black, cards #111214, grey hairlines (no purple, owner 12-15), gold accents,
    tiny system-monospace labels (SF Mono on an iPhone). Full screen, portrait phone first (390 x 844); a wide screen gets the list on the left. */
 :root {
-  --bg: #000; --card: #111214; --line: #2c2d31; --line2: #3a3b40; --glow: #e8ecf2; --gold: #f1c14b; --mint: #77db89;
+  --bg: #000; --card: #111214; --line: #2c2d31; --line2: #3a3b40; --glow: #e8ecf2; --gold: #4baff1; --mint: #77db89;
   --ink: #f1edf8; --dim: #9c93ad; --faint: #7a708f;
   --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, "JetBrains Mono", "DejaVu Sans Mono", Consolas, monospace;
   --st: env(safe-area-inset-top, 0px); --sb: env(safe-area-inset-bottom, 0px);
@@ -33,14 +33,14 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .bv-btn { position: relative; min-height: 44px; display: grid; place-items: center; padding: 0 2px; }
 .bv-btn span { display: block; white-space: nowrap; padding: 6px 9px; font: 600 10px/1 var(--mono); color: #f4f0fb; letter-spacing: .02em;
   border: 1px solid rgba(236, 236, 238, .62); background: rgba(0, 0, 0, .6); }
-.bv-btn[aria-pressed="true"] span { border-color: var(--gold); color: var(--gold); box-shadow: 0 0 12px rgba(241, 193, 75, .25); }
+.bv-btn[aria-pressed="true"] span { border-color: var(--gold); color: var(--gold); box-shadow: 0 0 12px rgba(75, 175, 241, .25); }
 .bv-btn:active span { background: rgba(255, 255, 255, .2); }
 
 /* growth: the date of the newest note and the count */
 .bv-hud { position: absolute; left: 0; right: 0; top: calc(var(--st) + 62px); z-index: 2; display: flex; flex-direction: column;
   align-items: center; gap: 2px; pointer-events: none; transition: opacity .3s; }
 .bv-hud[hidden] { display: flex; opacity: 0; }
-.bv-hud-date { font: 700 13px/1.2 var(--mono); color: var(--gold); letter-spacing: .06em; text-shadow: 0 0 10px rgba(241, 193, 75, .45); }
+.bv-hud-date { font: 700 13px/1.2 var(--mono); color: var(--gold); letter-spacing: .06em; text-shadow: 0 0 10px rgba(75, 175, 241, .45); }
 .bv-hud-n { font: 500 9.5px/1.2 var(--mono); color: #d9d2e8; letter-spacing: .04em; }
 
 /* the groups with their real counts (bottom on a phone, left on a wide screen) */

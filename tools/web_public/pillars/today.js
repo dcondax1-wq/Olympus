@@ -13,7 +13,7 @@ const CSS = `.g-today{display:flex;gap:4px;overflow-x:auto;overflow-y:hidden;scr
 .g-today a>span{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:99px;font:600 11px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
  white-space:nowrap;background:rgba(18,21,24,.82);border:1px solid #2f3235;font-variant-numeric:tabular-nums}
 .g-today a small{font:inherit;font-weight:500;color:#9fa2a5}
-.g-today a.k>span{border-color:#f1c14b;color:#f1c14b;box-shadow:0 0 10px rgba(241,193,75,.22)} .g-today a.k b{color:inherit}
+.g-today a.k>span{border-color:#4baff1;color:#4baff1;box-shadow:0 0 10px rgba(75,175,241,.22)} .g-today a.k b{color:inherit}
 .g-today .ok{color:#77db89}.g-today .bad{color:#ff6b8a}.g-today a.op>span{border-color:#77db89}.g-today a.nx>span{border-color:#7a7d80;box-shadow:0 0 10px rgba(122,125,128,.25)}`;
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; };
 const link = (href, cls, label, kids) => { const a = el('a', cls); a.href = new URL(href, BASE).href; a.setAttribute('aria-label', label); const s = el('span'); s.append(...kids); a.append(s); return a; };   // a 44 px tap target, the pill inside

@@ -194,7 +194,7 @@ def main() -> int:
                   all(w in t for w in ("BotFather", "/newbot", "Olympus Alerts", "ends in <code>bot</code>", "long-press it",
                                        'type="password"', 'autocomplete="off"', ">Connect<", "tap START", "https://t.me/BotFather")))
             check("a. the page: Olympus Night (black, #16131e cards, violet lines, gold, mint), 44 px taps, phone width",
-                  all(w in t for w in ("--bg:#000", "#16131e", "#3e255e", "#4d2e76", "#9d59ee", "#f1c14b", "#77db89", "min-height:44px",
+                  all(w in t for w in ("--bg:#000", "#16131e", "#3e255e", "#4d2e76", "#9d59ee", "#4baff1", "#77db89", "min-height:44px",
                                        "min-height:48px", "width=device-width", "max-width:560px")))
             check("a. the page carries every plain reason + fix", all(v[0] in t and v[1] in t for v in AL.REASONS.values()))
             st = status()

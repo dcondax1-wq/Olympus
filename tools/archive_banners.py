@@ -100,7 +100,7 @@ JS = ("(function(){var b=document.currentScript.parentNode,h=document.documentEl
       "if(m)ms=new Date(+m[1],m[2]-1,+m[3],+(m[4]||12),+(m[5]||0)).getTime();}if(!ms||!isFinite(ms))return;"
       "var n=Math.floor((Date.now()-ms)/864e5),w=new Date(ms).toLocaleDateString('en-US',{month:'short',day:'numeric'});"
       "o.textContent=' · data '+w+(n<1?', today':n===1?', 1 day old':', '+n+' days old');"
-      "if(n>2)o.style.color='var(--oly-th-warn,#f1c14b)';}).catch(function(){});};"
+      "if(n>2)o.style.color='var(--oly-th-warn,#f1984b)';}).catch(function(){});};"
       "if(document.readyState==='complete')setTimeout(go,1500);else addEventListener('load',function(){setTimeout(go,1500);});})();")
 
 

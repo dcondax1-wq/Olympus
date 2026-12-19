@@ -54,8 +54,8 @@ def part_a():
           'id="prCard"' in acc and acc.index("nqfeed.js") < acc.index("prcore.js") and 'id="opBanner" role="alert" hidden' in home
           and home.index("nqfeed.js") < home.index("prcore.js"))
     css = AK.read(os.path.join(NQ, "prop.css"))
-    check("a. prop.css: NQ Summit (#0f1012, gold #f1c14b, mint #77db89; no violet), no brown / olive",
-          all(c in css for c in ("#0f1012", "#f1c14b", "#77db89")) and not any(v in css.lower() for v in ("#9d59ee", "#3e255e", "#4d2e76", "#16131e")) and not re.search(r"olive|brown|marble", css, re.I))
+    check("a. prop.css: NQ Summit (#0f1012, gold #4baff1, mint #77db89; no violet), no brown / olive",
+          all(c in css for c in ("#0f1012", "#4baff1", "#77db89")) and not any(v in css.lower() for v in ("#9d59ee", "#3e255e", "#4d2e76", "#16131e")) and not re.search(r"olive|brown|marble", css, re.I))
 
 
 HARNESS = r"""
@@ -128,7 +128,7 @@ def part_c():
                              col: rows.map((r) => getComputedStyle(r.querySelector('.pr-ln')).color), w: b.getBoundingClientRect().width }; }""")
                 check(f"c. {w} px Accounts: the Payout readiness card, 5 rows coloured red / gold / mint by lv",
                       o["n"] == 5 and o["lv"] == "bad" and o["lvs"] == ["bad", "warn", "ok", "ok", "ok"] and "Payout readiness" in o["txt"]
-                      and o["col"][2] == "rgb(119, 219, 137)" and o["col"][1] == "rgb(241, 193, 75)", o)
+                      and o["col"][2] == "rgb(119, 219, 137)" and o["col"][1] == "rgb(75, 175, 241)", o)
                 check(f"c. {w} px Accounts: taps >= 44 px, no sideways scroll, nothing off the site, no console error",
                       not AK.taps(p) and AK.no_sideways(p) and not off and not errs, (AK.taps(p)[:4], off[:3], errs[:3]))
                 ctx.close()
