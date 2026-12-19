@@ -3,6 +3,7 @@ the size data.html's tiles declare). The page chrome (top bar, sheet, hint, labe
 
     python -X utf8 tools/hubs/hub_posters.py liquidity,gamma,twins,scout        # needs Playwright (python) + Chromium
     python -X utf8 tools/hubs/hub_posters.py all --wait 7000
+    python -X utf8 tools/hubs/hub_posters.py earnings,rates                     # hubs 09 + 10 (day-1219-newhubs)
 
 Local only (a picture of the site's own market files); no account file is read.
 """
@@ -18,8 +19,8 @@ import threading
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 WEB = os.path.join(ROOT, "tools", "web_public")
-WAIT = {"scout": 15000}                    # the scout poster: the crawler mid-table (boxed figures, the green row bar)
-HUBS = ["terrain", "vol", "calendar", "brain", "liquidity", "gamma", "twins", "scout"]
+WAIT = {"scout": 15000, "earnings": 6500, "rates": 7500}                    # the scout poster: the crawler mid-table (boxed figures, the green row bar)
+HUBS = ["terrain", "vol", "calendar", "brain", "liquidity", "gamma", "twins", "scout", "earnings", "rates"]
 HIDE = (".hub-top,.hub-sheet,.hub-hint,.hub-fallback,.hub-tags,.cr-hud,.cr-say,.cr-sheet,.cr-fail{display:none!important}"
         ".hub-stage::after{display:none}")
 

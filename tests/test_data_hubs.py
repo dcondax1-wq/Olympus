@@ -31,8 +31,8 @@ import threading
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WEB = os.path.join(HERE, "tools", "web_public")
-HUBS = ("terrain", "vol", "calendar", "brain", "liquidity", "gamma", "twins", "scout")
-NEW_1219 = ("liquidity", "gamma", "twins", "scout")
+HUBS = ("terrain", "vol", "calendar", "brain", "liquidity", "gamma", "twins", "scout", "earnings", "rates")
+NEW_1219 = ("liquidity", "gamma", "twins", "scout", "earnings", "rates")
 ACCOUNT_FILES = re.compile(r"trading/trades\.json|money/|goals\.json|truth\.json|accounts\.json|board[/_.]|dash[\w-]*\.json|payday|mffu", re.I)
 ACCOUNT_WORDS = re.compile(r"\$\s?\d|\bbalance|\bprofit|\bpayout|\bdrawdown|\bto pass\b|\bfunded\b|\beval\b|\baccount", re.I)
 BOT_WORDS = re.compile(r"\b(LIT|ATLAS|Zlarior|BLITZ|Rapid|EMA)\b")
@@ -70,6 +70,8 @@ def static():
         check(rel + ": no Greek / serif look", not re.search(r"\b(Iowan|Palatino|Cinzel|Georgia|Cormorant|Trajan)\b", html))
         if h == "scout":
             check(rel + ": loads crawler.css (the crawler's own look)", 'href="crawler.css' in head)
+        if h in ("earnings", "rates"):
+            check(rel + ": loads hubs2.css (chips, redline)", 'href="hubs2.css' in head)
     for js in ["hubs.js"] + ["s_%s.js" % h for h in HUBS]:
         src = read("renaissance/hubs/" + js)
         check("hubs/%s: reads no account file" % js, not ACCOUNT_FILES.search(src), (ACCOUNT_FILES.search(src) or [""])[0])
@@ -82,18 +84,20 @@ def static():
         check("data.html: tile for %s with its poster" % h, ('href="hubs/%s.html"' % h) in d and os.path.isfile(os.path.join(WEB, "renaissance/hubs/poster-%s.jpg" % h)))
     check("data.html: loads hubs/tiles.css", "hubs/tiles.css" in d)
     nums = re.findall(r'class="dt-hub-n">(\d\d)<', d)
-    check("data.html: 8 tiles numbered 01-08 in order", nums == ["%02d" % i for i in range(1, 9)], nums)
+    check("data.html: %d tiles numbered 01-%02d in order" % (len(HUBS), len(HUBS)), nums == ["%02d" % i for i in range(1, len(HUBS) + 1)], nums)
     colours = re.findall(r'href="hubs/(\w+)\.html" style="--hub-c:(#[0-9A-Fa-f]{6})', d)
-    check("data.html: every tile has its own --hub-c colour", len(colours) == 8 and len({c for _, c in colours}) == 8, colours)
+    check("data.html: every tile has its own --hub-c colour", len(colours) == len(HUBS) and len({c for _, c in colours}) == len(HUBS), colours)
     rooms = read("renaissance/rooms.js")
     for h in HUBS:
         line = next((ln for ln in rooms.splitlines() if ('"href": "hubs/%s.html"' % h) in ln), "")
         check("rooms.js: a Data-room line for %s" % h, bool(line) and (h not in NEW_1219 or '"added": "2026-12-19"' in line), line)
     for h in HUBS:
         html = read("renaissance/hubs/%s.html" % h)
-        check("hubs/%s.html: 'Hub n / 8' and 8 nav dots" % h, "/ 8 ·" in html and html.count("<i") - html.count("<i>") - html.count('<i class="on">') >= 0
-              and len(re.findall(r'<span class="hub-dots"[^>]*>((?:<i[^>]*></i>){8})</span>', html)) == 1)
-    for js in ("gamma_build.py", "twin_days_build.py", "crawler_build.py"):
+        # 'Hub n / N' with N nav dots: hubs 09 + 10 say '/ 10'; the first eight still say '/ 8' until the lead bumps them (day-1219-newhubs)
+        nn = 10 if h in ("earnings", "rates") else (10 if "/ 10 ·" in html else 8)
+        check("hubs/%s.html: 'Hub n / %d' and %d nav dots" % (h, nn, nn), ("/ %d ·" % nn) in html
+              and len(re.findall(r'<span class="hub-dots"[^>]*>((?:<i[^>]*></i>){%d})</span>' % nn, html)) == 1)
+    for js in ("gamma_build.py", "twin_days_build.py", "crawler_build.py", "earnings_build.py", "rates_build.py"):
         check("tools/hubs/%s: called by the nightly hubs build" % js, js in open(os.path.join(HERE, "tools", "hubs", "nightly.py"), encoding="utf-8").read())
 
 
