@@ -1520,7 +1520,10 @@ The long list moved on 2026-11-18 to `docs/TESTED_AND_REJECTED.md` (heading "## 
   (starts run_bot.ps1 when the server is down, waits up to 5 min, opens `/?page=start`); the server's autostart resumes the
   bot through the opt-in (`autoresume.resume_live`, waits 30 min for NinjaTrader CONNECTED; after that "Start trading"
   resumes it without the phrase). NinjaTrader connects by itself only with Connections > Configure > "Connect on startup".
-  Desktop: two icons, **LE START** (START_DASHBOARD.bat = the Start page) and **LE STOP BOT**; make_shortcuts.ps1 deletes
+  Desktop: three icons, **LE START** (START_DASHBOARD.bat = the Start page), **LE STOP BOT** and **Olympus** (12-19: the phone
+  site's Home full screen: Edge/Chrome `--app=<Home> --start-fullscreen` with its own profile folder `%LOCALAPPDATA%\Olympus\app`,
+  because an Edge already running in the background drops `--start-fullscreen`; no browser = no icon, exit 0; icon
+  `scripts/olympus.ico`); make_shortcuts.ps1 deletes
   the older LE START BOT / LE UPDATE / LE DASHBOARD / LE HEALTH CHECK (the .bat files stay). The server runs
   `go.ensure_shortcuts` at start (Windows, once per `SHORTCUTS_V`, mark `data/shortcuts.json`), so an update brings the new
   icons and Startup shortcuts without a click. Tests: test_win_scripts (pwsh sandbox: 2 icons, old ones removed),

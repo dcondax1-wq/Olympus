@@ -1,8 +1,13 @@
 <#
-Desktop icons for the owner (2026-10-26: "start from the dashboard only"): two icons.
+Desktop icons for the owner (2026-10-26: "start from the dashboard only"; 2026-12-19: + Olympus full screen): three icons.
   LE START     opens the dashboard's Start page (START_DASHBOARD.bat starts the bot server first when it is not running);
                the page's one "Start trading" button does every step (update, NinjaTrader, live bars, Sim test, start)
   LE STOP BOT  stops the bot and the dashboard (asks first)
+  Olympus      (owner 12-19: "how do I get olympus as full screen?") the phone site's Home in its own window, full screen
+               (F11 leaves it): Edge (Chrome when there is no Edge) --app=<Home> --start-fullscreen with ITS OWN profile folder
+               %LOCALAPPDATA%\Olympus\app. Without that folder Windows hands the click to the Edge already running in the
+               background (Startup boost), which drops --start-fullscreen (tested 12-19 on Chromium: an already running browser
+               opened a normal window, its own folder opened full screen). No browser found = no icon, never an error.
 The older icons it made before (LE START BOT, LE UPDATE, LE DASHBOARD, LE HEALTH CHECK) are removed: the Start page does
 what they did. The .bat files stay in the project folder. Safe to run again: it replaces what it made.
 
@@ -60,4 +65,44 @@ foreach ($it in $items) {
     $s.Description = $it.Tip
     $s.Save()
     Write-Host "[OK]  $($it.Name) is on the desktop"
+}
+
+# Olympus: the phone site full screen in its own window (see the top). A missing browser or icon file never stops this script
+# (engine/go.py ensure_shortcuts runs it after an update and wants exit 0).
+$olyUrl = 'https://dcondax1-wq.github.io/renaissance/home.html'
+$olyLnk = Join-Path $Desktop 'Olympus.lnk'
+if ($Remove) {
+    if ($DryRun) { Write-Host "would delete $olyLnk" }
+    else { Remove-Item -LiteralPath $olyLnk -ErrorAction SilentlyContinue; Write-Host "removed Olympus" }
+}
+else {
+    $browser = $null
+    $bases = @(${env:ProgramFiles(x86)}, $env:ProgramFiles, $env:LOCALAPPDATA) | Where-Object { $_ }
+    foreach ($rel in @('Microsoft\Edge\Application\msedge.exe', 'Google\Chrome\Application\chrome.exe')) {
+        foreach ($b in $bases) {
+            if (-not $browser -and (Test-Path -LiteralPath "$b\$rel")) { $browser = "$b\$rel" }
+        }
+    }
+    if (-not $browser -or -not $env:LOCALAPPDATA) {
+        Write-Host "[..]  Olympus icon skipped: no Edge or Chrome found (open $olyUrl and press F11)"
+    }
+    else {
+        $olyDir = Join-Path $env:LOCALAPPDATA 'Olympus\app'
+        $olyArgs = "--app=$olyUrl --start-fullscreen --user-data-dir=`"$olyDir`" --no-first-run --no-default-browser-check"
+        if ($DryRun) { Write-Host "would create $olyLnk -> $browser $olyArgs" }
+        else {
+            try {
+                $s = $shell.CreateShortcut($olyLnk)
+                $s.TargetPath = $browser
+                $s.Arguments = $olyArgs
+                $s.WorkingDirectory = Split-Path -Parent $browser
+                $ico = Join-Path $Root 'scripts\olympus.ico'
+                if (Test-Path -LiteralPath $ico) { $s.IconLocation = "$ico,0" } else { $s.IconLocation = "$browser,0" }
+                $s.Description = 'Olympus full screen (F11 leaves full screen)'
+                $s.Save()
+                Write-Host "[OK]  Olympus is on the desktop (opens full screen; F11 leaves it)"
+            }
+            catch { Write-Host "[..]  Olympus icon skipped: $($_.Exception.Message)" }
+        }
+    }
 }

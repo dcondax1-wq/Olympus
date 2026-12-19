@@ -513,13 +513,14 @@ def update(py=sys.executable) -> bool:
 
 
 def shortcut():
-    """The desktop icons (scripts/make_shortcuts.ps1: LE START + LE STOP BOT, Windows only; replaces the icons it made
-    before)."""
+    """The desktop icons (scripts/make_shortcuts.ps1: LE START + LE STOP BOT + Olympus full screen, Windows only; replaces
+    the icons it made before)."""
     if os.name == "nt":
         subprocess.run(_ps(os.path.join(ROOT, "scripts", "make_shortcuts.ps1")), cwd=ROOT, capture_output=True)
 
 
-SHORTCUTS_V = 2          # the icon set of scripts/make_shortcuts.ps1 (2 = LE START + LE STOP BOT, 2026-10-26)
+SHORTCUTS_V = 3          # the icon set of scripts/make_shortcuts.ps1 (2 = LE START + LE STOP BOT, 2026-10-26;
+                         # 3 = + Olympus: the phone site full screen in its own window, owner 2026-12-19)
 SHORTCUTS_MARK = os.path.join(ROOT, "data", "shortcuts.json")     # gitignored
 
 

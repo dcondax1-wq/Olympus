@@ -502,7 +502,7 @@ MORE_TOOLS = (
     ("21", "Clock fix: undo (right-click > Run as administrator)", "tools/bat/FIX_CLOCK_OFF.bat"),
     ("22", "Bot lite (little memory)", "tools/bat/BOT_LITE.bat"),
     ("23", "No chart mode (NinjaTrader feed add-on)", "tools/bat/NO_CHART_MODE.bat"),
-    ("24", "Desktop icons (LE START, LE STOP BOT)", "tools/bat/SETUP_SHORTCUTS.bat"),
+    ("24", "Desktop icons (LE START, LE STOP BOT, Olympus)", "tools/bat/SETUP_SHORTCUTS.bat"),
     ("25", "Open the dashboard (LE START)", "START_DASHBOARD.bat"),
     ("26", "One time setup (new PC)", "tools/bat/ONE_TIME_SETUP.bat"),
     ("27", "Fresh start on the main PC", "tools/bat/FRESH_START.bat"),

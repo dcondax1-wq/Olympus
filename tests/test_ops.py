@@ -676,6 +676,12 @@ def main() -> int:
               all(x in sc for x in ("'LE START'", "START_DASHBOARD.bat", "'LE STOP BOT'", "STOP_BOT.bat", "$retired"))
               and all(x in sc for x in ("'LE UPDATE'", "'LE DASHBOARD'", "'LE HEALTH CHECK'", "'LE START BOT'"))
               and "GetFolderPath('Desktop')" in sc and "File = 'UPDATE.bat'" not in sc)
+        check("shortcuts: Olympus = the phone site full screen (own profile folder: a running Edge drops --start-fullscreen), "
+              "no browser = skipped without an error, its icon file is there",
+              all(x in sc for x in ("'Olympus.lnk'", "--app=$olyUrl --start-fullscreen --user-data-dir=",
+                                    "https://dcondax1-wq.github.io/renaissance/home.html", "msedge.exe", "chrome.exe",
+                                    "Olympus icon skipped", "scripts\\olympus.ico"))
+              and os.path.getsize(os.path.join(ROOT, "scripts", "olympus.ico")) > 1000)
         check("START_DASHBOARD.bat opens the Start page and waits up to 5 min for the server (logon)",
               "/?page=start" in sd and "lss 150" in sd)
         it = read("scripts/install_ops_task.ps1")
