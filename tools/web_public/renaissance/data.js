@@ -267,4 +267,40 @@ function dtWave() {
   try { dtW = HUD.wave(cv, { color: c }); dtWc = c; } catch (e) { dtW = null; }
 }
 new MutationObserver(() => { if (dtWc && HUD) dtWave(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-scheme'] });
+/* BEFORE THE BELL (day-1219-scoutweb3d): nq/hubs/bell.json, written at 8:00 AM ET by the Scout build (overnight NQ move in points, today's
+   releases with ET times, how wide NQ's range ran on days like this + n). Older than today, missing or unreadable: the ready line. Text only. */
+const BELL_WAIT = 'Before the bell: ready at 8:00 AM ET';
+function etDay(d) { try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d || new Date()); } catch (e) { return ''; } }
+const bnum = (x) => (typeof x === 'number' && isFinite(x) ? x : typeof x === 'string' && x.trim() !== '' && isFinite(+x) ? +x : null);
+export function bellLines(b, today) {
+  if (!b || typeof b !== 'object') return null;
+  const day = String(b.for || b.date || b.asof || b.d || b.day || '').slice(0, 10), t0 = today || etDay();
+  const lim = new Date(t0 + 'T12:00:00Z'); lim.setUTCDate(lim.getUTCDate() + 4);                // today, or the next session day (a weekend is up to 3 days off)
+  if (!day || day < t0 || day > lim.toISOString().slice(0, 10)) return null;                   // not for today: stale
+  if (Array.isArray(b.lines) && b.lines.length) return b.lines.slice(0, 4).map((l) => (Array.isArray(l) ? [String(l[0]), String(l[1])] : ['', String(l)]));   // the build's own phone-ready lines
+  const out = [];
+  const ov = b.overnight, pts = bnum(b.overnight_pts ?? b.overnight_points ?? (ov && typeof ov === 'object' ? (ov.pts ?? ov.points ?? ov.move) : ov));
+  if (pts != null) out.push(['Overnight', 'NQ ' + (pts > 0 ? '+' : pts < 0 ? '\u2212' : '') + Math.abs(Math.round(pts)).toLocaleString('en-US') + ' points']);
+  const rel = Array.isArray(b.releases) ? b.releases : Array.isArray(b.events) ? b.events : null;
+  if (rel) {
+    const r = rel.map((e) => ({ t: String((e && (e.time_et || e.time || e.t)) || ''), n: String((e && (e.name || e.title || e.label || e.what)) || (typeof e === 'string' ? e : '')) })).filter((e) => e.n);
+    if (!r.length) out.push(['Releases', 'none today']);
+    else { r.slice(0, 2).forEach((e, k) => out.push([k ? '' : 'Today', (e.t ? e.t.replace(/\s*ET$/i, '') + ' ET ' : '') + e.n])); }
+    if (r.length > 2 && out.length > 0) out[out.length - 1][1] += ' (+' + (r.length - 2) + ' more)';
+  }
+  const rg = b.range || b.range_x || b.similar, x = bnum(rg && typeof rg === 'object' ? (rg.x ?? rg.mult ?? rg.ratio ?? rg.times) : rg), n = bnum(rg && typeof rg === 'object' ? (rg.n ?? rg.days) : b.n);
+  if (x != null) out.push(['Like today', "NQ's range ran about " + (Math.round(x * 10) / 10) + 'x normal' + (n != null ? ' (' + Math.round(n) + ' days)' : '')]);
+  return out.length ? out.slice(0, 4) : null;
+}
+async function bell() {
+  const sec = $('#dtBell'), ul = $('#dtBellL'); if (!sec || !ul) return;
+  let lines = null;
+  try { lines = bellLines(await getJSON('../nq/hubs/bell.json'), etDay()); } catch (e) { lines = null; }
+  ul.textContent = '';
+  if (!lines) { ul.append(h('li', { class: 'dt-bell-wait', text: BELL_WAIT })); sec.dataset.state = 'wait'; return; }
+  lines.forEach(([k, v]) => ul.append(k ? h('li', {}, h('b', { text: k }), h('span', { text: v })) : h('li', {}, h('b', { text: '' }), h('span', { text: v }))));
+  sec.dataset.state = 'ready'; const tm = $('#dtBellT'); if (tm) tm.textContent = 'today';
+}
+bell();
+
 start();

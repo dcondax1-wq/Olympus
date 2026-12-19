@@ -19,7 +19,7 @@
 <link rel="stylesheet" href="base.css">
 <link rel="stylesheet" href="obsidian.css">
 <link rel="stylesheet" href="hud.css?v=2">
-<link rel="stylesheet" href="data.css?v=7">
+<link rel="stylesheet" href="data.css?v=8">
 <link rel="stylesheet" href="emblem.css?v=2">
 <link rel="stylesheet" href="hubs/tiles.css?v=1"><!-- the Data hubs row (day-1218-hubs) -->
 <style>/* the Data tab's intro (owner 12-17: "when I go into the trading data I want the reel to play as the intro ... Don't make me just
@@ -98,6 +98,13 @@ html.oly-intro-on::after { display: none !important; }
     <p class="t-body muted" id="dtLead">Everything Olympus knows, in one place.</p>
   </section>
 
+  <!-- BEFORE THE BELL (day-1219-scoutweb3d, owner 12-19): four lines the Scout writes at 8:00 AM ET (nq/hubs/bell.json): the overnight NQ move,
+       today's releases with ET times, how wide NQ's range ran on days like this. Before it is written, or when it is older than today: the ready line. -->
+  <section class="dt-bell" id="dtBell" aria-labelledby="dtBellH" data-state="loading">
+    <div class="dt-bell-head"><h2 id="dtBellH">Before the bell</h2><span class="dt-bell-time" id="dtBellT">8:00 AM ET</span></div>
+    <ul class="dt-bell-lines" id="dtBellL"><li class="dt-bell-wait">Before the bell: ready at 8:00 AM ET</li></ul>
+  </section>
+
   <!-- DATA HUBS (day-1218-hubs, owner 12-18: "After the data intro I want multiple data hubs ... Each data hub should look unique"): the
        first thing after the intro reel. Four full-screen 3D hubs on the site's own market and research files; no account numbers. -->
   <section class="dt-hubs" aria-labelledby="dtHubsH">
@@ -167,7 +174,7 @@ html.oly-intro-on::after { display: none !important; }
   </ul>
 </nav>
 <script src="hud.js?v=4" defer></script>
-<script type="module" src="data.js?v=3"></script>
+<script type="module" src="data.js?v=4"></script>
 <script src="../olympus/meter.js" async></script><!-- day-1215-meter: phone meter (?meter=1, two-finger hold 1.5 s, More > Settings) -->
 <script src="emblem.js?v=2" defer></script><!-- the Olympus emblem in the header (owner 12-17 "Add everything") -->
 </body>
