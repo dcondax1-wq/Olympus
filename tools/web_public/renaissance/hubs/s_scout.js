@@ -183,7 +183,7 @@ const hub = {
             nLinksShown = L.length;
             L.forEach((l, j) => { const a = P[l[0]].mesh.position, b = P[l[1]].mesh.position; lp.set([a.x, a.y, a.z, b.x, b.y, b.z], j * 6); lc.set([l[2].r, l[2].g, l[2].b, l[2].r, l[2].g, l[2].b], j * 6); });
             lg.attributes.position.needsUpdate = true; lg.attributes.color.needsUpdate = true; lg.setDrawRange(0, L.length * 2);
-            put('links', String(L.length));
+            put('links', String(L.length)); put('linksK', L.length === 1 ? 'Link found' : 'Links found');
           }
           lm.opacity = 0.8 * (fade ? fk : 1) * (foundPh ? 0.75 + 0.25 * Math.sin(t * 3) : 1);
         }
