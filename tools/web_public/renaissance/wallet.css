@@ -2,7 +2,7 @@
    colors we have"). Six cards stacked on black, each overlapping so its top strip shows (icon, name, one live line). One card design for
    all six: credit-card shape, a deep gradient of the area colour on black, a soft glow edge, a slow sheen, a line icon, Inter.
    Colours (no gold: hue 34-60 is banned): Trading ice blue, Data mint, JARVIS periwinkle, Planner orange, Money neon purple, Agency
-   coral pink. Light mode (theme.js html[data-scheme="light"]): a light page, the cards stay deep (real cards), dark ink in the lists.
+   coral pink, Personal lime (owner 12-19, the 7th card). Light mode (theme.js html[data-scheme="light"]): a light page, the cards stay deep (real cards), dark ink in the lists.
    Motion: transform / opacity only, ~320 ms spring-like; reduced motion = instant, no sheen. wallet.js does the layout. */
 
 @media (prefers-reduced-motion: no-preference) {
@@ -86,8 +86,9 @@ body.w-searching .w-stack { display: none; }
 .w-card[data-id="planner"] { --rgb: 255 138 76; --tint: #FFD3BC; --ink-c: #B04714; }
 .w-card[data-id="money"]   { --rgb: 177 140 255; --tint: #E0D3FF; --ink-c: #6B3FD6; }
 .w-card[data-id="agency"]  { --rgb: 255 111 174; --tint: #FFCDE2; --ink-c: #B3256A; }
+.w-card[data-id="personal"] { --rgb: 163 230 53; --tint: #E3F7BF; --ink-c: #4D7C0F; }
 .w-res li[data-id="trading"] { --rgb: 75 175 241; } .w-res li[data-id="data"] { --rgb: 61 220 151; } .w-res li[data-id="jarvis"] { --rgb: 124 140 255; }
-.w-res li[data-id="planner"] { --rgb: 255 138 76; } .w-res li[data-id="money"] { --rgb: 177 140 255; } .w-res li[data-id="agency"] { --rgb: 255 111 174; }
+.w-res li[data-id="planner"] { --rgb: 255 138 76; } .w-res li[data-id="money"] { --rgb: 177 140 255; } .w-res li[data-id="agency"] { --rgb: 255 111 174; } .w-res li[data-id="personal"] { --rgb: 163 230 53; }
 
 /* the card face: one design for all six */
 .w-face {

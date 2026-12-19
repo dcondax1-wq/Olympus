@@ -9,9 +9,9 @@ opens one (an 'Open <area>' button + every page of that area from rooms.js, THE 
 
 a. static: theme.js in <head> before the CSS + one [data-theme-slot]; one bot light + botlight.js; the phone meter; ren-live.js?v=d11;
    wallet.css?v= / wallet.js?v= (module); the forge intro kept; rooms.js loaded; no home5 / Deck loaded (deck.js = the retired stub);
-   the 6 area colours in wallet.css; no gold (no hue 34-60); reduced motion; transitions only on transform / opacity / visibility;
-   sans only; today.html kept and linked; rooms.js = the 6 areas in the wallet's order.
-b. browser 402x874, the PC's report from a fixture: 0 errors; 6 cards in order with their names; the fixture's live lines and numbers;
+   the 7 area colours in wallet.css; no gold (no hue 34-60); reduced motion; transitions only on transform / opacity / visibility;
+   sans only; today.html kept and linked; rooms.js = the 7 areas in the wallet's order.
+b. browser 402x874, the PC's report from a fixture: 0 errors; 7 cards in order with their names; the fixture's live lines and numbers;
    the closed stack fits one screen, every strip >= 56 px showing and hittable; a tap on each card opens it (state, 'Open <area>' to its
    tab, its rooms.js pages, #<id> in the address) and a tap on the stack below closes it; Esc closes; home.html#money opens Money on
    load; 'Find anything' finds Payouts and clearing it brings the stack back; every tap target >= 44 px; no sideways scroll; the light /
@@ -38,10 +38,10 @@ REN = os.path.join(WEB, "renaissance")
 check = AK.check
 NOW = int(time.time()) - 30
 PROTO = ("2,745", "26,731", "Maple Falls", "Hollow Creek")
-IDS = ["trading", "data", "jarvis", "planner", "money", "agency"]
-NAMES = ["Trading", "Data", "JARVIS", "Planner", "Money", "Agency"]
-HREFS = {"trading": "trading.html", "data": "data.html", "jarvis": "more.html", "planner": "planner.html", "money": "money.html", "agency": "agency.html"}
-RGB = {"trading": "75 175 241", "data": "61 220 151", "jarvis": "124 140 255", "planner": "255 138 76", "money": "177 140 255", "agency": "255 111 174"}
+IDS = ["trading", "data", "jarvis", "planner", "money", "agency", "personal"]   # Personal: the 7th card (owner 12-19)
+NAMES = ["Trading", "Data", "JARVIS", "Planner", "Money", "Agency", "Personal"]
+HREFS = {"trading": "trading.html", "data": "data.html", "jarvis": "more.html", "planner": "planner.html", "money": "money.html", "agency": "agency.html", "personal": "personal.html"}
+RGB = {"trading": "75 175 241", "data": "61 220 151", "jarvis": "124 140 255", "planner": "255 138 76", "money": "177 140 255", "agency": "255 111 174", "personal": "163 230 53"}
 VW, VH = 402, 874   # iPhone 16 Pro / 17
 
 
@@ -104,7 +104,7 @@ def static():
           not re.search(r'(src|href)="(home5|deck)\.(js|css)', h) and "h5list" not in h and "HOME5" not in h
           and not os.path.exists(os.path.join(REN, "deck.css")) and len(stub) < 1500 and "RETIRED" in stub and "location.replace('home.html?t='" in stub)
     got = {i: (re.search(r'\.w-card\[data-id="%s"\]\s*\{\s*--rgb:\s*(\d+ \d+ \d+);' % i, css) or [None, None])[1] for i in IDS}
-    check("a. wallet.css: the 6 area colours (Trading ice blue, Data mint, JARVIS periwinkle, Planner orange, Money neon purple, Agency coral pink)",
+    check("a. wallet.css: the 7 area colours (Trading ice blue, Data mint, JARVIS periwinkle, Planner orange, Money neon purple, Agency coral pink, Personal lime)",
           got == RGB, got)
     gold = [x for x in hues(css + head) if 34 <= x[1] <= 60]
     check("a. no gold: no colour with a hue of 34-60 in wallet.css / Home's head", not gold, gold[:6])
@@ -114,16 +114,16 @@ def static():
           trans and not badt and "@media (prefers-reduced-motion: reduce)" in css
           and "transition: none !important" in css.split("@media (prefers-reduced-motion: reduce)")[-1], badt)
     check("a. sans only (Inter / system), no serif anywhere on Home", not re.search(r"(?<!sans-)serif", css + h.replace("sans-serif", "")))
-    check("a. wallet.js: data from the live model / agency bot file / planner tasks on this phone, text only (no innerHTML), the six ids in order, window.WALLET",
+    check("a. wallet.js: data from the live model / agency bot file / planner tasks on this phone, text only (no innerHTML), the seven ids in order, window.WALLET",
           "addEventListener('ren:data'" in js and "agency_bot.json" in js and "'ren.planner.tasks'" in js and "innerHTML" not in js
-          and "const IDS = ['trading', 'data', 'jarvis', 'planner', 'money', 'agency'];" in js and "W.WALLET = {" in js)
+          and "const IDS = ['trading', 'data', 'jarvis', 'planner', 'money', 'agency', 'personal'];" in js and "W.WALLET = {" in js)
     t = rd("today.html")
     check("a. the classic Home lives on as today.html (its Home tab goes to home.html), and Home links to it",
           'href="home.html"' in t and 'href="today.html"' in h)
     R, rows = room_rows()
     real = lambda u: os.path.exists(os.path.normpath(os.path.join(REN, u.split("#")[0], "index.html" if u.split("#")[0].endswith("/") else "")))
     hrefs = [it["href"] for r in R.values() for it in r["items"]]
-    check(f"a. rooms.js = the wallet's 6 areas in the same order, each opening on its main page ({len(hrefs)} pages, each a real file)",
+    check(f"a. rooms.js = the wallet's 7 areas in the same order, each opening on its main page ({len(hrefs)} pages, each a real file)",
           list(R) == IDS and [R[i]["name"] for i in IDS] == NAMES and all(R[i]["items"][0]["href"].split("#")[0] == HREFS[i] for i in IDS)
           and all(real(u) for u in hrefs), (list(R), [u for u in hrefs if not real(u)]))
 
@@ -234,7 +234,7 @@ def browser():
                   not pe and not offs and p.mocked, (pe[:3], offs[:3], bool(p.mocked)))
             C = p.evaluate(CARDS)
             B = {c["id"]: c for c in C}
-            check("b. 6 cards in order (Trading, Data, JARVIS, Planner, Money, Agency), each with its name, all closed",
+            check("b. 7 cards in order (Trading, Data, JARVIS, Planner, Money, Agency, Personal), each with its name, all closed",
                   [c["id"] for c in C] == IDS and [c["name"] for c in C] == NAMES and all(c["exp"] == "false" for c in C), [(c["id"], c["name"]) for c in C])
             check("b. each card's 'Open <area>' goes to its tab", all(B[i]["href"] == HREFS[i] for i in IDS if i in B), [(c["id"], c["href"]) for c in C])
             check("b. Trading = '3 armed \u00b7 flat', today's $ from the PC (+$125 today), green dot",
@@ -355,8 +355,8 @@ def browser():
             y0 = p.evaluate("document.querySelector('#card-agency .w-face').getBoundingClientRect().top")
             p.wait_for_timeout(settle)
             y1 = p.evaluate("document.querySelector('#card-agency .w-face').getBoundingClientRect().top")
-            check("b. reduced motion: 0 page errors, 6 cards, no sideways scroll, no slide (an open is instant)",
-                  not [x for x in errs if "Failed to load" not in x] and len(p.evaluate(CARDS)) == 6 and AK.no_sideways(p)
+            check("b. reduced motion: 0 page errors, 7 cards, no sideways scroll, no slide (an open is instant)",
+                  not [x for x in errs if "Failed to load" not in x] and len(p.evaluate(CARDS)) == len(IDS) and AK.no_sideways(p)
                   and td.split(",")[0].strip() == "0s" and abs(y0 - y1) < 1 and p.evaluate("window.WALLET.state()") == "agency", (errs[:3], td, y0, y1))
             ctx.close()
     finally:

@@ -1,6 +1,6 @@
 /* THE ONE MAP (owner 2026-12-19: "it's going to get a lot very quick on this dashboard ... I need like 3 things that's really
    going to help us stay organized, whether it's table contents"). Organizing idea 1 of 3: every page of Olympus has exactly ONE
-   home, in one of 6 areas (order = Home's 6 cards: Trading, Data, JARVIS, Planner, Money, Agency). Home, "Find anything" and any
+   home, in one of 7 areas (order = Home's 7 cards: Trading, Data, JARVIS, Planner, Money, Agency, Personal). Home, "Find anything" and any
    later menu read this list. Plain-words copy of it: docs/WHERE_EVERYTHING_IS.md (keep the two in step).
    tests/test_rooms_map.py fails when an app page has no home here, a link here is dead or a redirect stub, or a page sits in two areas.
 
@@ -75,6 +75,14 @@
       { "t": "Audits", "d": "What a lead's site gets wrong", "href": "../agency/audit/" },
       { "t": "Call script", "d": "What to say on a call", "href": "../agency/call.html" },
       { "t": "Website expert", "d": "Answers on sites and SEO", "href": "../agency/expert/" }
+    ] },
+    { "id": "personal", "name": "Personal", "items": [
+      { "t": "Personal", "d": "Your schedule, bills, dates, links", "href": "personal.html", "added": "2026-12-19" },
+      { "t": "Work schedule", "d": "Shifts, next one counting down", "href": "personal.html#work" },
+      { "t": "Bills", "d": "What is due this week, monthly total", "href": "personal.html#bills" },
+      { "t": "Important dates", "d": "Licence, insurance, birthdays", "href": "personal.html#dates" },
+      { "t": "Security check", "d": "2-step and passwords, account by account", "href": "personal.html#security" },
+      { "t": "Lock and backup", "d": "Passcode lock, move data to the PC", "href": "personal.html#backup" }
     ] }
   ]/*END ROOMS*/;
 

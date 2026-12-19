@@ -30,9 +30,9 @@ from tests import agora_kit as AK  # noqa: E402
 WEB = AK.WEB
 REN = os.path.join(WEB, "renaissance")
 check = AK.check
-ORDER = ["trading", "data", "jarvis", "planner", "money", "agency"]
-NAMES = ["Trading", "Data", "JARVIS", "Planner", "Money", "Agency"]
-FIRST = {"trading": "trading.html", "money": "money.html", "data": "data.html", "planner": "planner.html", "agency": "agency.html", "jarvis": "more.html"}
+ORDER = ["trading", "data", "jarvis", "planner", "money", "agency", "personal"]   # Personal: owner 12-19, the 7th card
+NAMES = ["Trading", "Data", "JARVIS", "Planner", "Money", "Agency", "Personal"]
+FIRST = {"trading": "trading.html", "money": "money.html", "data": "data.html", "planner": "planner.html", "agency": "agency.html", "jarvis": "more.html", "personal": "personal.html"}
 NOT_PAGES = {"home.html", "index.html", "_tabbar.html"}   # Home itself (the 6 cards), the app's redirect, a shared snippet
 # Detail pages (paths under the site, like the map's files): reached from their parent page, so they need no row of their own.
 KNOWN_DETAIL = {
@@ -91,7 +91,7 @@ def static():
     s = open(os.path.join(REN, "rooms.js"), encoding="utf-8").read()
     R = rooms()
     items = [(r["id"], it) for r in R for it in r.get("items", [])]
-    check("a. rooms.js: the 6 areas in order (Trading, Data, JARVIS, Planner, Money, Agency), strict JSON between the markers",
+    check("a. rooms.js: the 7 areas in order (Trading, Data, JARVIS, Planner, Money, Agency, Personal), strict JSON between the markers",
           [r.get("id") for r in R] == ORDER and [r.get("name") for r in R] == NAMES, [r.get("id") for r in R])
     bad = [it for _, it in items if not (it.get("t") and it.get("d") and it.get("href")) or len(it.get("d", "")) > 48 or len(it.get("t", "")) > 22]
     check(f"a. every page ({len(items)}) has a name (<= 22 chars), one plain line (<= 48 chars) and a link", items and not bad, bad[:4])
@@ -104,7 +104,7 @@ def static():
     stubs = [it["href"] for _, it in items if os.path.isfile(file_of(it["href"])) and is_stub(file_of(it["href"]))]
     check("b. no redirect stub in the map (a retired page that only bounces elsewhere)", not stubs, stubs)
     rids = [rid for rid, _ in items]
-    check("c. every row sits in one of the 6 areas", items and all(r in ORDER for r in rids), sorted(set(rids) - set(ORDER)))
+    check("c. every row sits in one of the 7 areas", items and all(r in ORDER for r in rids), sorted(set(rids) - set(ORDER)))
     where = {}
     for rid, it in items:
         where.setdefault(file_of(it["href"]), set()).add(rid)
