@@ -91,6 +91,11 @@ const o = {
   stale: m(core({ reporter: rep({ problems: ['feed_stale'] }) }), 60), closedStale: m(core({ reporter: rep({ market_open: false, problems: ['feed_stale'] }) }), 60),
   offLate: m(core({ reporter: rep({ nc: 0 }) }), 30 * 60), wait: m(null, 0),
 };
+const nt3 = { t: now, a: [['6016', 'mffu50k_eval', 'F'], ['6019', 'b25k_2', 'F'], ['6018', 'atlas', 'F']] };
+const nt5 = { t: now, a: [...nt3.a, ['6020', 'rapid', 'F'], ['6021', 'rapid2', 'F']] };
+o.ntLost = m(B.slim(core({ nt: nt3 })), 180); o.ntAll = m(B.slim(core({ nt: nt5 })), 180);
+o.ntIds = B.slim(core({ nt: nt3 })).nti;
+o.lostRows = B.detail({ core: B.slim(core({ nt: nt3 })), heardT: now - 60, ext: {}, mode: 'live' }, now).rows.filter((r) => /Rapid|ATLAS/.test(r.k)).map((r) => [r.k, r.v, r.lvl]);
 const st = { core: null, heardT: 0, ext: {} };
 const msg = (id, t, j) => ({ id, time: t, event: 'message', message: JSON.stringify(j) });
 const f1 = B.fold(st, msg('a', now - 900, core({ t: now - 905 })), core({ t: now - 905 }), now);
@@ -156,6 +161,14 @@ def node_part():
           and "+$605" in rows["Last trade"]["v"] and "SHORT closed" in rows["Last trade"]["v"] and "Bot running (PC server started)" in rows["Last restart"]["v"]
           and rows["PC power"]["v"] == "charger in · battery 100%" and rows["Last sleep / restart"]["v"].startswith("the PC went to sleep")
           and rows["Next check-in"]["v"].startswith("by ") and "in 9 min" in rows["Next check-in"]["v"], o["detail"])
+    check("b. finder 12-19: NinjaTrader's own account list (the post's nt rows, ids only): 5/5 armed but only 3 listed = amber "
+          "'Bot ON · 2 not in NinjaTrader' naming both Rapids; all 5 listed = green '5/5 armed'; the Rapid rows say NOT in NinjaTrader",
+          o["ntLost"]["lvl"] == "warn" and o["ntLost"]["text"] == "Bot ON · 2 not in NinjaTrader · heard 3 min ago"
+          and "does not list Rapid EOD 25K and Rapid EOD 25K #2" in o["ntLost"]["aria"]
+          and o["ntAll"]["lvl"] == "ok" and o["ntAll"]["text"] == "Bot ON · 5/5 armed · heard 3 min ago"
+          and o["ntIds"] == ["mffu50k_eval", "b25k_2", "atlas"]
+          and ["ATLAS 25K", "running · armed", "ok"] in o["lostRows"]
+          and sum(1 for r in o["lostRows"] if r[1].startswith("armed · NOT in NinjaTrader") and r[2] == "late") == 2, (o["ntLost"], o["ntAll"], o["ntIds"], o["lostRows"]))
     check("b. account names in the owner's order", o["accts"] == ["Zlarior 50K", "Zlarior 25K #2", "ATLAS 25K", "Rapid EOD 25K", "Rapid EOD 25K #2"], o["accts"])
 
 

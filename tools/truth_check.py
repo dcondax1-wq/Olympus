@@ -242,10 +242,21 @@ def feed_checks(site: str, now: float, feed_file: str | None = None) -> dict:
     biz = _d(F.get("business/accounts.json"))
     planned = {r.get("key"): r for r in _l(biz.get("accounts")) if isinstance(r, dict)}
     ntl = _l(_d(_d(L).get("nt")).get("a"))
+    k7r = {str(r.get("id")): r for r in _l(_d(_d(L).get("k7")).get("a")) if isinstance(r, dict) and r.get("id")}
     for k, spec in ACCTS.items():
         if k in T and T[k].get("src") == "life" and ntl and not any(isinstance(r, list) and len(r) > 1 and r[1] in spec["pc"] for r in ntl):
+            c7 = _d(next((k7r[p] for p in spec["pc"] if p in k7r), None))
+            lf = str(c7.get("lf") or "")[:10] if c7.get("base") == "fill" else ""
             if k in NOT_BOUGHT:
                 flag("info", "PC status post", f"{spec['name']}: not bought (owner 12-07); its PC slot is still set up, nothing can trade there")
+            elif lf:
+                # finder 12-19 18:30 ET: both Rapids last filled 12-15 (keep-alive), then NinjaTrader reopened listing only 3 accounts:
+                # an account that HAS traded and is gone from NinjaTrader's list (Account.All) = its connection is off; the keep-alive's
+                # 1-micro trade cannot reach it, so the 7-day clock is at risk (was an 'info' line saying "never traded")
+                hard = str(c7.get("hard") or "")[:10]
+                flag("warn", "PC status post", f"{spec['name']}: NinjaTrader does not list this account now (it last filled {lf}): "
+                     "no trade can reach it" + (f"; MFFU's last day for a trade is {hard}" if hard else "")
+                     + ": check NinjaTrader's Accounts tab / its connection")
             else:
                 flag("info", "PC status post", f"{spec['name']}: NinjaTrader shows no account behind this slot (never traded): nothing can trade there; "
                      "if it was bought, NinjaTrader can't see it")

@@ -190,6 +190,26 @@ import(process.argv[3]).then((D) => {
           o.get("la") == o.get("ld") == ["ok", "ok", "warn", "bad", "bad", "bad"] and o["lim"][0] == o["lim"][1] == [1200, 3600]
           and o["lim"][2] == o["lim"][3] and o["lim"][4] == o["lim"][5] and o["none"] == ["age unknown", "warn"], o)
 
+    # finder 2026-12-19 18:30 ET: both Rapids last filled 12-15 (the keep-alive), then NinjaTrader reopened listing only 3 accounts.
+    # An account that HAS traded and is gone from NinjaTrader's list = a 'warn' (no trade can reach it; MFFU's last day named), not
+    # the old 'info' line "never traded"; a slot that never traded keeps the info line; the not-bought slot keeps its own line.
+    with tempfile.TemporaryDirectory() as td:
+        P0 = json.load(open(os.path.join(FX, "pc_post.json"), encoding="utf-8"))
+        P0.setdefault("life", {}).setdefault("acc", {}).update({"rapid": {"label": "Rapid EOD 25K", "stage": "eval", "bal": 25230.58},
+                                                                 "rapid2": {"label": "Rapid EOD 25K #2", "stage": "eval", "bal": 24888.86}})
+        P0["nt"] = {"t": P0["reporter"]["t"], "a": [["6016", "mffu50k_eval", "F", None, None, None, None]]}
+        P0["k7"] = {"a": [{"id": "rapid", "lf": "2026-12-15", "base": "fill", "hard": "2026-12-22"},
+                          {"id": "rapid2", "base": "start"}]}
+        pf = os.path.join(td, "post.json")
+        json.dump(P0, open(pf, "w", encoding="utf-8"))
+        Rk = TC.feed_checks(os.path.join(FX, "site"), now, pf)
+        wr = [p["what"] for p in Rk["problems"] if p["where"] == "PC status post" and "Rapid EOD 25K:" in p["what"]]
+        nr = [p["what"] for p in Rk["info"] if p["where"] == "PC status post" and "Rapid EOD 25K #2:" in p["what"]]
+    check("e. a Rapid that last filled 12-15 and is gone from NinjaTrader's list = a warn naming the fill day and MFFU's last day (12-22); "
+          "one that never traded keeps the info line",
+          len(wr) == 1 and "does not list this account now (it last filled 2026-12-15)" in wr[0] and "2026-12-22" in wr[0]
+          and len(nr) == 1 and "never traded" in nr[0], (wr, nr))
+
 
 if __name__ == "__main__":
     main()

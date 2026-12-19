@@ -1,13 +1,5 @@
-/* BOT LIGHT (night-botlight 2026-12-13, owner: "I need a way to see at all times whether it's on, not just every hour or every time it
- * checks in"). One pill under the header of every Olympus page (a <div data-botlight> placeholder + this one script, its CSS inside):
- *   green "Bot ON · 5/5 armed · heard 3 min ago" | amber "Late · last heard 22 min ago" (a check-in overdue: the post's nx + 5 min) |
- *   red "Bot OFF · <why>" (the latest post says stopped / bot server down / NinjaTrader closed or disconnected / nothing armed) or
- *   "Not heard for 40+ min". Amber also for "some accounts not armed" and "bars stale" (the bot runs but cannot enter).
- * LIVE: it listens to ntfy's stream of the public status topic (status_feed.json; GET /json kept open, since = the last post it has), so a
- * post flips the light the second it lands; when the stream drops it checks every 60 s and retries the stream; nothing runs while the
- * page is hidden (resumes on show). The PC (tools/pc_report.py) posts every 15 min (10 min in RTH) and at once on a change (stop / start,
- * armed, NinjaTrader, bars), and its stopping bot's last post carries "stop". Tap = the detail sheet.
- * Same trust rule as pc_feed.js: with status_feed.json's pinned key (vk) only posts signed by it (or a key it handed over) count.
+/* BOT LIGHT (night-botlight 2026-12-13): one pill under the header of every Olympus page (a <div data-botlight> placeholder + this
+ * script, its CSS inside): green ON / amber late or a warn / red OFF or not heard, from the PC's ntfy status posts. Notes: docs/BOTLIGHT.md.
  * Text only (textContent), storage in try / catch. window.BOTLIGHT = { model, detail, ... }; node tests: module.exports (no DOM). */
 (function (root) {
   'use strict';
@@ -17,6 +9,7 @@
   const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
   const NAMES = { lit: '%B 50K', b25k_2: '%B 25K #2', atlas: 'ATLAS 25K', rapid: 'Rapid EOD 25K', rapid2: 'Rapid EOD 25K #2', rapid3: 'Rapid EOD 25K #3' };
   const ORDER = ['lit', 'b25k_2', 'atlas', 'rapid', 'rapid2', 'rapid3'];
+  const NT_ID = { lit: ['mffu50k_eval', 'lit'] };   // "ar" key -> NinjaTrader row id
   const PW = { s: 'went to sleep', w: 'woke up', x: 'restarted without a clean shutdown', u: 'was restarted', d: 'was shut down', b: 'started up', a0: 'was unplugged (on battery)', a1: 'was plugged back in' };
   const botName = () => { try { return (root.OLYMPUS_NAMES && root.OLYMPUS_NAMES.bot) || 'Zlarior'; } catch (e) { return 'Zlarior'; } };
   const nameOf = (id) => String(NAMES[id] || id).replace('%B', botName());
@@ -59,6 +52,9 @@
     const age = Math.max(0, now - heardT), nx = num(core.nx) && core.nx > 0 ? Math.min(core.nx, 3600) : NX_DEF;
     const acc = accounts(core), on = acc.filter((a) => a.on), armed = on.filter((a) => a.armed);
     const arm = acc.length ? `${armed.length}/${on.length} armed` : '';
+    // 12-19: an armed account NinjaTrader does not list (its "nt" rows) cannot get a trade (docs/BOTLIGHT.md); no rows = no word
+    const nti = Array.isArray(core.nti) && core.nti.length ? core.nti.map(String) : null;
+    const lost = nti ? armed.filter((a) => !(NT_ID[a.id] || [a.id]).some((i) => nti.includes(i))) : [];
     const stopped = Array.isArray(core.stop) && num(core.stop[0]);
     const off = [];
     if (stopped) off.push('stopped');                                    // the PC's own words are in the sheet
@@ -70,7 +66,7 @@
     else if (on.length && !armed.length) off.push(`${arm}`);
     const late = age > nx + GRACE_S, silent = age >= SILENT_S;
     const stale = rp.market_open === true && (probs.includes('feed_stale') || String(obj(core.pc_verdict).code) === 'FEED');
-    const due = heardT + nx, base = { has: true, age, nx, due, over: Math.max(0, now - due), acc, arm, stale, late, silent, stopped: !!stopped, off };
+    const due = heardT + nx, base = { has: true, age, nx, due, over: Math.max(0, now - due), acc, arm, stale, late, silent, stopped: !!stopped, off, lost: lost.map((a) => a.id) };
     if (silent && Array.isArray(offDays) && offDays.map(String).includes(etDay(now))) {
       return { ...base, lvl: 'idle', word: 'PC off', text: `PC off today (your choice) · last heard ${ago(age)}`, why: ['planned off'], planned: true,
         aria: `The PC is off today on purpose (your choice). Last heard from it ${ago(age)}. Tap for details.` };
@@ -92,11 +88,12 @@
       aria: `Late: the PC's check-in is overdue. Last heard ${ago(age)}. Tap for details.` };
     const warn = [];
     if (on.length && armed.length < on.length) warn.push(arm);
+    if (lost.length) warn.push(`${lost.length} not in NinjaTrader`);
     if (stale) warn.push('bars stale');
     const heard = `heard ${ago(age)}`;
     const text = ['Bot ON', ...(warn.length ? warn : arm ? [arm] : []), heard].join(' · ');
     return { ...base, lvl: warn.length ? 'warn' : 'ok', word: 'Bot ON', text, why: warn,
-      aria: `Bot ON${arm ? `, ${armed.length} of ${on.length} accounts armed` : ''}${stale ? ', but the price bars are stale' : ''}. Heard from the PC ${ago(age)}. Tap for details.` };
+      aria: `Bot ON${arm ? `, ${armed.length} of ${on.length} accounts armed` : ''}${lost.length ? `, but NinjaTrader does not list ${lost.map((a) => a.name).join(' and ')}: no trade can reach ${lost.length > 1 ? 'them' : 'it'}` : ''}${stale ? ', but the price bars are stale' : ''}. Heard from the PC ${ago(age)}. Tap for details.` };
   }
 
   const usd = (v) => (num(v) == null ? '' : (v < 0 ? '−' : '+') + '$' + Math.abs(Math.round(v)).toLocaleString('en-US'));
@@ -118,8 +115,12 @@
     const ntV = rp.nt === false ? 'closed' : rp.nt === true ? `open · ${nc === 1 ? 'connected' : nc === 0 ? 'NOT connected' : 'connection: no word'}` : 'no word';
     rows.push({ k: 'NinjaTrader', v: ntV, lvl: rp.nt === false || nc === 0 ? 'bad' : rp.nt && nc === 1 ? 'ok' : '' });
     const halted = m.stopped || obj(core.pc).running === false || rp.server === false;   // the bot is not running: no account trades
-    for (const a of m.acc) rows.push({ k: a.name, v: !a.on ? 'off' : halted ? (a.armed ? 'armed, but the bot is stopped' : 'NOT armed') : a.armed ? 'running · armed' : 'running · NOT armed',
-      lvl: !a.on ? '' : halted ? 'late' : a.armed ? 'ok' : 'late' });
+    const lostIds = Array.isArray(m.lost) ? m.lost : [];
+    for (const a of m.acc) {
+      const gone = !halted && a.armed && lostIds.includes(a.id);
+      rows.push({ k: a.name, v: !a.on ? 'off' : halted ? (a.armed ? 'armed, but the bot is stopped' : 'NOT armed') : gone ? 'armed · NOT in NinjaTrader: check its connection' : a.armed ? 'running · armed' : 'running · NOT armed',
+        lvl: !a.on ? '' : halted ? 'late' : gone ? 'late' : a.armed ? 'ok' : 'late' });
+    }
     if (!m.acc.length) rows.push({ k: 'Accounts', v: 'no word in this post', lvl: '' });
     if (num(core.price)) {
       const pa = num(core.t) ? now - core.t : null;
@@ -155,6 +156,8 @@
     o.pc = { running: pc.running, model_state: pc.model_state };
     o.reporter = { t: rp.t, server: rp.server, nt: rp.nt, nc: rp.nc, market_open: rp.market_open, problems: Array.isArray(rp.problems) ? rp.problems.slice(0, 8) : [] };
     o.pc_verdict = { code: obj(j.pc_verdict).code };
+    const nta = Array.isArray(obj(j.nt).a) ? obj(j.nt).a.filter((r) => Array.isArray(r) && r.length > 1) : null;
+    if (nta && nta.length) o.nti = nta.map((r) => (r[1] == null ? '' : String(r[1]).slice(0, 24))).slice(0, 8);
     return o;
   }
   /** fold one ntfy message ({id, time, event, message}) into st; true when the light may have changed */
