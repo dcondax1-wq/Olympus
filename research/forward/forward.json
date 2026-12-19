@@ -1,6 +1,6 @@
 {
  "v": 1,
- "built": "2026-12-18 01:59 UTC",
+ "built": "2026-12-19 01:59 UTC",
  "design": "research/forward/DESIGN.md",
  "fwd_from": "2026-11-23",
  "data_end": "2026-12-16",
@@ -461,7 +461,7 @@
   "later_need": 15,
   "line": "Order flow ladder step 0 (paper forward): watching. 0 / 30 forward trades, +0.00R avg (needs >= +0.20R). Forward so far: 0 trades, 0 won, +0.0R (1 micro $+0).",
   "sources": [],
-  "built": "2026-12-18 01:59 UTC"
+  "built": "2026-12-19 02:00 UTC"
  },
  "of_confluence": {
   "fwd_from": "2026-11-28",

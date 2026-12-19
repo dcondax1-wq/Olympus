@@ -1,9 +1,9 @@
 {
  "v": 1,
  "kind": "econ-calendar",
- "built": "2026-12-17 21:02 ET",
- "from": "2026-12-17",
- "to": "2026-12-30",
+ "built": "2026-12-18 21:03 ET",
+ "from": "2026-12-18",
+ "to": "2026-12-31",
  "tz": "ET",
  "sources": {
   "events_csv": {
@@ -22,10 +22,9 @@
    "url": "https://www.census.gov/economic-indicators/calendar-listview.html"
   },
   "forexfactory": {
-   "ok": false,
-   "rows": 0,
-   "url": "https://nfs.faireconomy.media/ff_calendar_thisweek.json",
-   "error": "HTTPError: HTTP Error 429: Too Many Requests"
+   "ok": true,
+   "rows": 7,
+   "url": "https://nfs.faireconomy.media/ff_calendar_thisweek.json"
   },
   "claims_derived": {
    "ok": true,
@@ -34,12 +33,20 @@
  },
  "events": [
   {
-   "date": "2026-12-17",
-   "time": "08:30",
-   "title": "Jobless claims (weekly)",
-   "kind": "claims",
+   "date": "2026-12-18",
+   "time": "10:00",
+   "title": "Revised UoM Consumer Sentiment",
+   "kind": "other",
    "impact": "medium",
-   "src": "DOL weekly schedule (derived: every Thursday, Wednesday on a holiday)"
+   "src": "ForexFactory week calendar"
+  },
+  {
+   "date": "2026-12-18",
+   "time": "10:00",
+   "title": "Revised UoM Inflation Expectations",
+   "kind": "other",
+   "impact": "medium",
+   "src": "ForexFactory week calendar"
   },
   {
    "date": "2026-12-18",
@@ -64,6 +71,14 @@
    "kind": "fomc_minutes",
    "impact": "high",
    "src": "federalreserve.gov calendar"
+  },
+  {
+   "date": "2026-12-31",
+   "time": "08:30",
+   "title": "Jobless claims (weekly)",
+   "kind": "claims",
+   "impact": "medium",
+   "src": "DOL weekly schedule (derived: every Thursday, Wednesday on a holiday)"
   }
  ],
  "note": "US events that move NQ. High = CPI, jobs report, FOMC, retail sales, GDP / PCE, the Fed Chair. Times ET."
