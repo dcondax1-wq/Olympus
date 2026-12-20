@@ -1,0 +1,12 @@
+{"v": 1, "asof": "2026-12-20T21:00:00-05:00", "total": 412,
+ "areas": [{"id": "markets", "label": "Markets", "n": 131, "new7": 9}, {"id": "trading", "label": "Trading", "n": 88, "new7": 4},
+           {"id": "research", "label": "Research", "n": 104, "new7": 6}, {"id": "business", "label": "Business", "n": 52, "new7": 2},
+           {"id": "system", "label": "System", "n": 37, "new7": 1}],
+ "newest": [{"area": "markets", "text": "NQ swept the overnight high before the open on 3 of the last 5 days.", "from": "Market terrain", "day": "2026-12-19"},
+            {"area": "research", "text": "Fed days moved NQ about twice as much from 2 to 4 PM as other days.", "from": "Rates and Fed", "day": "2026-12-18"},
+            {"area": "business", "text": "Two new website leads came in this week.", "from": "Agency", "day": "2026-12-18"},
+            {"area": "system", "text": "Bad text with a $500 amount never shows.", "from": "Test", "day": "2026-12-17"}],
+ "lessons": [{"text": "Fed days move NQ more in the afternoon.", "day": "2026-12-18"},
+             {"text": "A big overnight sweep often fills before 10 AM.", "day": "2026-12-17"},
+             {"text": "Earnings nights move NQ more than other nights.", "day": "2026-12-16"}],
+ "headline": "Olympus learned 22 new things this week, most of them about the markets."}

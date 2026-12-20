@@ -11,11 +11,11 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olympus">
 <meta name="theme-color" content="#000000">
-<title>Scout · the Hive · Data hubs</title>
+<title>Scout · the spider wall · Data hubs</title>
 <link rel="stylesheet" href="../base.css">
 <link rel="stylesheet" href="../obsidian.css">
 <link rel="stylesheet" href="hubs.css?v=5">
-<link rel="stylesheet" href="crawler.css?v=7">
+<link rel="stylesheet" href="crawler.css?v=8">
 <link rel="stylesheet" href="web3d.css?v=1">
 <script src="../../olympus/perf.js?v=p4"></script><!-- OlyPerf: tier, dpr cap, the one shared frame loop -->
 <script type="module" src="strip.js?v=1"></script><!-- day-1220-hubs-rates: the shared hub strip (freshness, what it means) -->
@@ -29,7 +29,7 @@
      row it extracts, an observation pops when it learns one. It never reads an account file. Data: nq/hubs/crawler.json
      (tools/hubs/crawler_build.py, nightly). -->
 <body class="t-obsidian hub hub-scout hub-crawl cr-hive" style="--hub-acc: #FF3D7F; --hub-acc-l: #C2185B">
-<canvas id="crawl" role="img" aria-label="The hive: up to eight spiders read documents at once, each species its own kind of page (filings, the Fed, yields, the NQ week, jobs and inflation, earnings releases, Fed speeches, Treasury auctions). Small spiders carry each fact along the gaps to the vault; silk links facts that relate across pages; the queen in the middle shows the next release. Tap a page to follow one."></canvas>
+<canvas id="crawl" role="img" aria-label="The spider wall: up to eight spiders read documents at once, each species its own kind of page (filings, the Fed, yields, the NQ week, jobs and inflation, earnings releases, Fed speeches, Treasury auctions). Small spiders carry each fact along the gaps to the obsidian stone; silk links facts that relate across pages; the queen in the middle shows the next release. Tap a page to follow one."></canvas>
 <p class="cr-fail" id="crFail" hidden></p>
 <header class="hub-top">
   <a class="hub-back" href="../data.html" aria-label="Back to Data"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Data</a>
@@ -42,8 +42,8 @@
   <p class="cr-say" id="crSay" aria-live="polite"></p>
   <ul class="cr-lines" id="crLines" aria-label="What each spider is doing"></ul>
   <div class="cr-pillrow">
-  <button class="cr-vault-b" id="crVaultB" type="button" aria-haspopup="dialog" aria-controls="crVault" aria-expanded="false" hidden><svg viewBox="0 0 40 44" aria-hidden="true"><path d="M20 3l16 9.5v19L20 41 4 31.5v-19z"/><path d="M20 13l8 4.7v9.6L20 32l-8-4.7v-9.6z"/></svg><b id="crVaultN">0</b><span id="crVaultK">collected</span></button>
-  <button class="w3-b3d" id="crWeb3d" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Open the 3D web of the vault"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.2"/><circle cx="4.5" cy="6" r="1.5"/><circle cx="19.5" cy="7" r="1.5"/><circle cx="6" cy="19" r="1.5"/><circle cx="19" cy="18" r="1.5"/><path d="M12 12L4.5 6M12 12l7.5-5M12 12L6 19M12 12l7 6M4.5 6l1.5 13M19.5 7l-.5 11"/></svg>3D web</button>
+  <button class="cr-ob-b" id="crObB" type="button" aria-haspopup="dialog" aria-controls="crOb" aria-expanded="false" hidden><canvas class="cr-ob-c" id="crObC" aria-hidden="true"></canvas><span class="cr-ob-t"><b id="crObN">0</b><span id="crObK">Olympus knows</span></span></button>
+  <button class="w3-b3d" id="crWeb3d" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Open the 3D web of everything the Scout knows"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.2"/><circle cx="4.5" cy="6" r="1.5"/><circle cx="19.5" cy="7" r="1.5"/><circle cx="6" cy="19" r="1.5"/><circle cx="19" cy="18" r="1.5"/><path d="M12 12L4.5 6M12 12l7.5-5M12 12L6 19M12 12l7 6M4.5 6l1.5 13M19.5 7l-.5 11"/></svg>3D web</button>
   <p class="cr-pill" id="crPill"><b id="crDoc">SCOUT</b><span><b id="crFig">0</b> <i id="crFigK">figures</i></span><span><b id="crObs">0</b> <i id="crObsK">observations</i></span></p>
   <button class="cr-b cr-ico cr-hive-only" id="crReplay" type="button" aria-pressed="false" aria-label="Time-lapse: replay the day fast"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 7v5l3 2"/></svg></button>
   <button class="cr-b cr-ico cr-hive-only" id="crRecB" type="button" aria-haspopup="dialog" aria-label="Spider records"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg></button>
@@ -56,7 +56,7 @@
     <button class="cr-b cr-ask cr-hive-only" id="crAsk2" type="button" aria-haspopup="dialog">Ask</button>
   </div>
   <div class="cr-row cr-focus-only">
-    <button class="cr-b cr-hiveb" id="crHiveB" type="button" aria-label="Back to the hive: every spider at once">Hive</button>
+    <button class="cr-b cr-hiveb" id="crHiveB" type="button" aria-label="Back to the wall: every spider at once">All</button>
     <button class="cr-b cr-jump" id="crJump" type="button">Jump to statements</button>
     <button class="cr-b cr-ask" id="crAsk" type="button" aria-haspopup="dialog">Ask</button>
   </div>
@@ -82,25 +82,35 @@
     <ol class="cr-recl" id="crRecL"></ol>
   </div>
 </section>
-<section class="cr-sheet cr-vault" id="crVault" role="dialog" aria-modal="true" aria-labelledby="crVaultT" hidden>
-  <div class="cr-in cr-vin" id="crVaultIn">
+<section class="cr-sheet cr-ob" id="crOb" role="dialog" aria-modal="true" aria-labelledby="crObT" hidden>
+  <div class="cr-in cr-obin" id="crObIn">
     <i class="cr-vgrab" aria-hidden="true"></i>
-    <div class="cr-vmain" id="crVaultMain">
-      <div class="cr-top cr-vtop"><h2 id="crVaultT"><svg class="cr-vhex" viewBox="0 0 40 44" aria-hidden="true"><path d="M20 3l16 9.5v19L20 41 4 31.5v-19z"/></svg>The vault</h2><span class="cr-vlive" id="crVaultLive" hidden></span><button class="cr-x" id="crVaultX" type="button" aria-label="Close the vault">×</button></div>
-      <p class="cr-vsub" id="crVaultSub"></p>
-      <div class="cr-vcomb"><svg class="cr-vgraph" id="crVaultG" role="img" aria-label="The hive: one cell per fact the Scout collected"></svg></div>
-      <div class="cr-vtabs" id="crVaultF" role="group" aria-label="Show"></div>
-      <div class="cr-vread" id="crVaultPick"></div>
+    <div class="cr-obmain" id="crObMain">
+      <div class="cr-top cr-obtop"><h2 id="crObT">The Obsidian</h2><span class="cr-vlive" id="crObLive" hidden></span><button class="cr-x" id="crObX" type="button" aria-label="Close the Obsidian">×</button></div>
+      <p class="cr-obsub">Everything Olympus learns, from trading, the markets, research and the business, is kept in this stone.</p>
+      <div class="cr-obstage"><canvas class="cr-obstone" id="crObStone" role="img" aria-label="The obsidian stone, turning. Every fact is a small light inside it: tap one to read it, drag to turn the stone."></canvas>
+        <p class="cr-obnum"><b id="crObTotal">0</b><span id="crObTotalK">things Olympus knows</span></p></div>
+      <p class="cr-obhead" id="crObHead"></p>
+      <p class="cr-obstale" id="crObStale" hidden></p>
+      <ul class="cr-obareas" id="crObAreas" aria-label="What Olympus has learned, by area" hidden></ul>
+      <section class="cr-obcard cr-oblessons" id="crObLessons" aria-labelledby="crObLessT"><h3 id="crObLessT">3 lessons this week</h3><ol id="crObLessonsL"></ol></section>
+      <section class="cr-obcard cr-obnew" id="crObNew" aria-labelledby="crObNewT" hidden><h3 id="crObNewT">Newest learnings</h3><ol id="crObNewL"></ol></section>
+      <details class="cr-obcard cr-obsched" id="crObSched"><summary><span class="cr-obsk">When the spiders read next</span><span class="cr-obss" id="crObSchedS"></span><span class="cr-obsb" id="crObSchedB" hidden></span></summary>
+        <div id="crObBlocked"></div><ul class="cr-obsl" id="crObSchedL"></ul></details>
     </div>
-    <div class="cr-vside" id="crVaultSide">
-      <p class="cr-vlh" id="crVaultLH"></p>
-      <ol class="cr-vlist" id="crVaultL"></ol>
-      <p class="cr-vwhere">Where it comes from: each night the Scout reads company filings, the Fed, Treasury yields and NQ futures bars, and keeps every fact here, its memory. Ask answers from it. Copy or save it to drop it into Obsidian: the [[links]] and #tags draw it in the graph. Nothing here trades.</p>
-      <div class="cr-vrow"><button class="cr-b cr-vcopy" id="crVaultCopy" type="button">Copy for Obsidian</button><button class="cr-b cr-vsave" id="crVaultDl" type="button">Save as .md</button></div>
+    <div class="cr-obside" id="crObSide">
+      <div class="cr-obfh"><h3>The Scout's facts</h3><button class="cr-b cr-obread" id="crObRead" type="button" aria-pressed="false" aria-label="Reading mode: bigger text">Aa<span> Reading mode</span></button></div>
+      <div class="cr-vtabs" id="crObF" role="group" aria-label="Show"></div>
+      <div class="cr-vread" id="crObPick" aria-live="polite"></div>
+      <p class="cr-vlh" id="crObLH"></p>
+      <ol class="cr-vlist" id="crObL"></ol>
+      <p class="cr-vwhere">Where it comes from: each night the spiders read company filings, the Fed, Treasury yields and NQ futures bars and keep every fact here. 'Used by' shows which Data hubs and JARVIS answer with it. Copy or save it to drop it into Obsidian: the [[links]] and #tags draw it in the graph. Nothing here trades.</p>
+      <a class="cr-obbrain" id="crObBrain" href="../brainview.html">Open the full brain<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+      <div class="cr-vrow"><button class="cr-b cr-vcopy" id="crObCopy" type="button">Copy for Obsidian</button><button class="cr-b cr-vsave" id="crObDl" type="button">Save as .md</button></div>
     </div>
   </div>
 </section>
-<script type="module" src="s_scout.js?v=10"></script>
+<script type="module" src="s_scout.js?v=11"></script>
 <script type="module">/* the 3D web loads only on tap (hubs/s_web3d.js) */
 const b = document.getElementById('crWeb3d');
 if (b) b.addEventListener('click', async () => { b.setAttribute('aria-expanded', 'true'); try { (await import('./s_web3d.js?v=2')).open(); } catch (e) { b.setAttribute('aria-expanded', 'false'); } });

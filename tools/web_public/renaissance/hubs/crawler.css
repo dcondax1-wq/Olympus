@@ -123,106 +123,138 @@ body.cr-hive .cr-focus-only, body.cr-focus .cr-hive-only, body.cr-focus .cr-line
 body.cr-hive .cr-hud { gap: 6px; padding-top: 18px; }
 @media (prefers-reduced-motion: reduce) { .cr-say { transition: none; } .cr-pill.is-bump { animation: none; } .cr-live.is-on i, .cr-status::after { animation: none; } }
 
-/* the vault (owner 12-19): bottom-left hex with the count (beside the pill on a phone, the screen's corner on a PC); sparks land in it */
+/* THE OBSIDIAN (day-1220-scout; owner 12-20: the obsidian keeps everything Olympus learns). Bottom-left: the stone (a canvas drawn by
+   s_stone.js at the device's pixel ratio) + the count; beside the counts pill on a phone, the screen's corner on a PC. Sparks land in it. */
 .cr-pillrow { width: 100%; display: flex; justify-content: center; align-items: center; gap: 8px; }
-.cr-vault-b { flex: none; display: inline-flex; align-items: center; gap: 6px;
-  min-height: 44px; min-width: 44px; padding: 0 10px 0 6px; box-sizing: border-box; border-radius: 14px; border: 1px solid var(--cr-line);
-  background: var(--cr-btn); color: var(--cr-head); cursor: pointer; font: 700 13px/1 var(--hub-mono); }
-.cr-vault-b[hidden] { display: none; }
-.cr-vault-b svg { width: 22px; height: 24px; fill: none; stroke: var(--cr-violet); stroke-width: 2.4; stroke-linejoin: round; filter: drop-shadow(0 0 5px var(--cr-violet)); }
-.cr-vault-b svg path + path { stroke-width: 1.6; opacity: .7; }
-.cr-vault-b span { font: 500 9px/1 var(--hub-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--cr-dim); }
-.cr-vault-b:focus-visible { outline: 2px solid var(--cr-violet); outline-offset: 2px; }
-.cr-vault-b.is-bump { animation: crVaultBump .5s ease-out; }
-@keyframes crVaultBump { 35% { transform: scale(1.12); box-shadow: 0 0 22px var(--cr-violet); } }
-@media (max-width: 639px) { .cr-vault-b span { display: none; } }
+.cr-ob-b { flex: none; display: inline-flex; align-items: center; gap: 4px; position: relative;
+  min-height: 44px; min-width: 44px; padding: 0 12px 0 2px; box-sizing: border-box; border-radius: 14px; border: 1px solid var(--cr-line);
+  background: var(--cr-btn); color: var(--cr-head); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.cr-ob-b[hidden] { display: none; }
+.cr-ob-b::before { content: ""; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none;
+  box-shadow: inset 0 0 0 1px rgba(155, 107, 255, .35), 0 0 18px -6px rgba(155, 107, 255, .55); }
+.cr-ob-c { flex: none; display: block; width: 42px; height: 42px; margin: -2px 0; }
+.cr-ob-t { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.cr-ob-t b { font: 700 15px/1 var(--hub-mono); letter-spacing: -.01em; color: var(--cr-head); }
+.cr-ob-t span { font: 600 8.5px/1 var(--hub-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--cr-dim); white-space: nowrap; }
+.cr-ob-b:focus-visible { outline: 2px solid var(--cr-violet); outline-offset: 2px; }
+@media (hover: hover) { .cr-ob-b:hover::before { box-shadow: inset 0 0 0 1px rgba(155, 107, 255, .6), 0 0 26px -6px rgba(155, 107, 255, .8); } }
 @media (min-width: 900px) {
-  .cr-vault-b { position: fixed; left: 24px; bottom: 24px; padding: 10px 16px 10px 12px; gap: 10px; font-size: 20px; border-radius: 16px; }
-  .cr-vault-b svg { width: 30px; height: 33px; }
-  .cr-vault-b span { font-size: 10px; }
-  .cr-vault-b.is-bump { animation-name: crVaultBumpD; }
+  .cr-ob-b { position: fixed; left: 24px; bottom: 24px; padding: 6px 20px 6px 6px; gap: 8px; border-radius: 20px; }
+  .cr-ob-c { width: 68px; height: 68px; margin: 0; }
+  .cr-ob-t b { font-size: 26px; }
+  .cr-ob-t span { font-size: 10px; }
 }
-@keyframes crVaultBumpD { 35% { transform: scale(1.1); box-shadow: 0 0 26px var(--cr-violet); } }
-/* THE VAULT = THE HIVE (rebuilt 12-19 PM, owner: "the vault looks poorly made ... improve that to its best ability"). Phone: a
-   full-height sheet that slides up over the dimmed page; PC (900 px+): one wide panel, the hive left, the facts right. One honeycomb
-   cell per fact in its spider's colour (the crawler's own tokens, light + dark), the count in the core, each source's name on the rim. */
-.cr-vault .sp-all, .cr-vault .sp-runner { --sp: var(--cr-violet); --c: var(--cr-violet); }
-.cr-vault .sp-scout { --sp: var(--cr-cyan); --c: var(--cr-cyan); }
-.cr-vault .sp-jumper { --sp: var(--cr-jump); --c: var(--cr-jump); }
-.cr-vault .sp-weaver { --sp: var(--cr-gold); --c: var(--cr-gold); }
-.cr-vault .sp-hunter { --sp: var(--cr-hunter); --c: var(--cr-hunter); }
-.cr-vault .sp-diver { --sp: var(--cr-diver); --c: var(--cr-diver); }
-.cr-vault .sp-sentinel { --sp: var(--cr-sentinel); --c: var(--cr-sentinel); }
-.cr-vault .sp-courier { --sp: var(--cr-courier); --c: var(--cr-courier); }
-.cr-sheet.cr-vault { z-index: 7; background: rgba(0, 0, 0, 0.62); opacity: 0; transition: opacity .26s ease; }
-:root[data-theme="light"] .cr-sheet.cr-vault { background: rgba(24, 22, 18, 0.34); }
-.cr-sheet.cr-vault.is-open { opacity: 1; }
-.cr-vault .cr-in.cr-vin { position: relative; max-width: 640px; height: calc(100vh - 10px); height: calc(100dvh - env(safe-area-inset-top, 0px) - 10px);
-  max-height: none; padding: 0; border-radius: 24px 24px 0 0; background: var(--cr-card); -webkit-backdrop-filter: none; backdrop-filter: none;
-  box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.42); transform: translateY(102%); transition: transform .44s cubic-bezier(.22, 1, .36, 1); }
-.cr-sheet.cr-vault.is-open .cr-vin { transform: none; }
+
+/* THE OBSIDIAN sheet. Phone: a full-height sheet that slides up over the dimmed page (pull down to close); PC (900 px+): one wide panel,
+   the stone + what Olympus learned on the left, the Scout's facts on the right. Black card in dark, white in light; violet only as
+   light, lines and glow. */
+.cr-ob .sp-all, .cr-ob .sp-runner { --sp: var(--cr-violet); --c: var(--cr-violet); }
+.cr-ob .sp-scout { --sp: var(--cr-cyan); --c: var(--cr-cyan); }
+.cr-ob .sp-jumper { --sp: var(--cr-jump); --c: var(--cr-jump); }
+.cr-ob .sp-weaver { --sp: var(--cr-gold); --c: var(--cr-gold); }
+.cr-ob .sp-hunter { --sp: var(--cr-hunter); --c: var(--cr-hunter); }
+.cr-ob .sp-diver { --sp: var(--cr-diver); --c: var(--cr-diver); }
+.cr-ob .sp-sentinel { --sp: var(--cr-sentinel); --c: var(--cr-sentinel); }
+.cr-ob .sp-courier { --sp: var(--cr-courier); --c: var(--cr-courier); }
+.cr-sheet.cr-ob { z-index: 7; background: rgba(0, 0, 0, 0.72); opacity: 0; transition: opacity .26s ease; }
+:root[data-theme="light"] .cr-sheet.cr-ob { background: rgba(14, 12, 22, 0.4); }
+.cr-sheet.cr-ob.is-open { opacity: 1; }
+.cr-ob .cr-in.cr-obin { position: relative; max-width: 640px; height: calc(100vh - 10px); height: calc(100dvh - env(safe-area-inset-top, 0px) - 10px);
+  max-height: none; padding: 0; border-radius: 26px 26px 0 0; background: var(--cr-card); -webkit-backdrop-filter: none; backdrop-filter: none;
+  box-shadow: 0 -1px 0 rgba(155, 107, 255, .45), 0 -24px 70px rgba(0, 0, 0, 0.5); transform: translateY(102%); transition: transform .44s cubic-bezier(.22, 1, .36, 1); }
+.cr-sheet.cr-ob.is-open .cr-obin { transform: none; }
 .cr-vgrab { position: absolute; z-index: 3; top: 7px; left: 50%; width: 38px; height: 5px; margin-left: -19px; border-radius: 3px; background: var(--cr-line); }
-.cr-vmain { padding: 18px 18px 0; }
-.cr-vside { padding: 0 18px; }
-.cr-vtop h2 { display: flex; align-items: center; gap: 10px; font-size: 22px; line-height: 28px; letter-spacing: -.02em; }
-.cr-vhex { flex: none; width: 19px; height: 21px; fill: none; stroke: var(--cr-violet); stroke-width: 3; stroke-linejoin: round; filter: drop-shadow(0 0 6px var(--cr-violet)); }
-.cr-vsub { margin: 2px 0 0; font: 400 13px/20px -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; color: var(--cr-dim); letter-spacing: 0; }
-.cr-vsub b { color: var(--cr-head); font-weight: 600; }
+.cr-obmain { padding: 18px 18px 0; }
+.cr-obside { padding: 0 18px; }
+.cr-obtop h2 { flex: none; font-size: 22px; line-height: 28px; letter-spacing: -.02em; }
+.cr-obsub { margin: 2px 0 0; font: 400 13px/19px -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; color: var(--cr-dim); }
 .cr-vlive { flex: none; margin: 0 auto 0 2px; padding: 0 9px; border-radius: 999px; font: 700 9.5px/22px var(--hub-mono); letter-spacing: .1em;
   text-transform: uppercase; color: var(--cr-violet); box-shadow: inset 0 0 0 1px var(--cr-violet); }
 .cr-vlive[hidden] { display: none; }
-.cr-vtop h2 { flex: none; }
-/* the hive */
-.cr-vcomb { position: relative; margin: 8px -4px 2px; }
-.cr-vcomb::before { content: ""; position: absolute; left: 20%; right: 20%; top: 16%; bottom: 16%; border-radius: 50%; background: var(--cr-violet);
-  opacity: .16; filter: blur(44px); pointer-events: none; }
-:root[data-theme="light"] .cr-vcomb::before { opacity: .1; }
-.cr-vgraph { position: relative; display: block; width: 100%; height: auto; max-height: 56vh; overflow: visible; color: var(--cr-violet); cursor: pointer;
-  touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
-.cr-vgraph .vc, .cr-vgraph .ve, .cr-vgraph .vl, .cr-vgraph .vh { transform-box: fill-box; transform-origin: 50% 50%; }
-.cr-vgraph .vc { fill: var(--c); fill-opacity: var(--fo, .3); stroke: var(--c); stroke-opacity: .75; stroke-width: .7; transition: opacity .3s ease, fill-opacity .2s ease; }
-:root[data-theme="light"] .cr-vgraph .vc { stroke-opacity: .9; }
-.cr-vgraph .vc.is-src { fill-opacity: .68; stroke-opacity: 1; }
-.cr-vgraph .vc.is-got { fill-opacity: .95; stroke-opacity: 1; filter: url(#crVGlow); }
-.cr-vgraph .vc.is-off { opacity: .1; }
-.cr-vgraph .ve { fill: none; stroke: var(--cr-line); stroke-width: .6; stroke-dasharray: 2 1.6; }
-.cr-vgraph .vkh { fill: url(#crVCore); stroke: var(--cr-violet); stroke-width: 1; filter: url(#crVGlow); }
-.cr-vgraph .vkn { fill: #FFFFFF; font: 800 8px/1 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; text-anchor: middle; dominant-baseline: central;
-  letter-spacing: -.02em; pointer-events: none; }
-.cr-vgraph .vl { fill: var(--c); fill-opacity: .78; font: 700 5.2px/1 var(--hub-mono); letter-spacing: .08em; dominant-baseline: central; pointer-events: none;
-  transition: fill-opacity .2s ease, opacity .3s ease; }
-.cr-vgraph .vl.is-src { fill-opacity: 1; font-weight: 800; }
-.cr-vgraph .vl.is-off { opacity: .14; }
-.cr-vgraph .vh { fill: var(--c); stroke: var(--cr-head); stroke-width: 1.1; opacity: 0; pointer-events: none; filter: url(#crVGlow); }
-:root[data-theme="light"] .cr-vgraph .vh { stroke-width: .8; stroke-opacity: .8; }
-.cr-vgraph .vh.is-on { opacity: 1; transform: scale(1.24); animation: crVPop .34s cubic-bezier(.2, .9, .3, 1.35); }
-@keyframes crVPop { from { opacity: .4; transform: scale(.85); } }
-/* every open: the hive fills from the core outward; cells caught live this visit breathe */
-.cr-sheet.cr-vault.is-open .vc, .cr-sheet.cr-vault.is-open .ve, .cr-sheet.cr-vault.is-open .vl, .cr-sheet.cr-vault.is-open .vk {
-  animation: crVIn .5s cubic-bezier(.2, .8, .2, 1) var(--d, 0ms) backwards; }
-.cr-sheet.cr-vault.is-open .vc.is-got { animation: crVIn .5s cubic-bezier(.2, .8, .2, 1) var(--d, 0ms) backwards, crVGot 2.6s ease-in-out 1.2s infinite; }
-@keyframes crVIn { from { opacity: 0; transform: scale(.25); } }
-@keyframes crVGot { 50% { fill-opacity: .5; } }
-/* filters with counts */
-.cr-vtabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 6px 0 14px; }
-.cr-vtabs button { display: inline-flex; align-items: center; gap: 7px; min-height: 38px; padding: 0 13px 0 11px; border-radius: 999px; border: 1px solid var(--cr-rule);
-  background: transparent; color: var(--cr-dim); font: 600 13px/1 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; cursor: pointer;
-  -webkit-tap-highlight-color: transparent; transition: color .2s ease, border-color .2s ease, background-color .2s ease; }
-.cr-vtabs i, .cr-vrh i, .cr-vgh i { flex: none; width: 9px; height: 10px; background: var(--sp); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+/* the stone, large */
+.cr-obstage { position: relative; margin: 4px -18px 0; }
+.cr-obstone { display: block; width: 100%; height: 240px; cursor: grab; touch-action: pan-y; }
+.cr-obstone:active { cursor: grabbing; }
+.cr-obnum { position: relative; margin: -6px 0 0; display: flex; flex-direction: column; align-items: center; gap: 4px; pointer-events: none; }
+.cr-obnum b { font: 800 44px/1 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; letter-spacing: -.035em; color: var(--cr-head);
+  font-variant-numeric: tabular-nums; text-shadow: 0 0 28px rgba(155, 107, 255, .45); }
+:root[data-theme="light"] .cr-obnum b { text-shadow: none; }
+.cr-obnum span { font: 600 10px/14px var(--hub-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--cr-dim); }
+.cr-obhead { margin: 14px 0 0; text-align: center; font: 500 15px/22px -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; color: var(--cr-ink); }
+.cr-obstale { margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; font: 500 13px/19px -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  color: var(--cr-ink); background: var(--cr-btn); box-shadow: inset 3px 0 0 #E8833A; }
+.cr-obstale[hidden] { display: none; }
+/* the areas of everything Olympus has learned */
+.cr-obareas { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 18px 0 0; padding: 0; }
+.cr-obareas[hidden] { display: none; }
+.cr-obareas li { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 2px 8px; padding: 12px 14px; border-radius: 16px;
+  background: var(--cr-btn); box-shadow: inset 0 0 0 1px var(--cr-rule); }
+.cr-obareas li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.cr-obareas span { font: 600 13px/18px -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; color: var(--cr-head); }
+.cr-obareas b { font: 700 20px/1 var(--hub-mono); color: var(--cr-head); font-variant-numeric: tabular-nums; }
+.cr-obareas em { grid-column: 1 / -1; font: 500 11px/15px var(--hub-mono); font-style: normal; color: var(--cr-violet); }
+.cr-obcard { margin: 14px 0 0; padding: 14px 16px 12px; border-radius: 18px; background: var(--cr-btn); box-shadow: inset 0 0 0 1px var(--cr-rule); }
+.cr-obcard[hidden] { display: none; }
+.cr-obcard h3, .cr-obfh h3 { margin: 0; font: 700 10px/14px var(--hub-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--cr-dim); }
+.cr-obk { display: block; font: 600 9.5px/14px var(--hub-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--cr-dim); }
+/* 3 lessons this week */
+.cr-oblessons ol { list-style: none; margin: 8px 0 0; padding: 0; }
+.cr-oblessons li { display: grid; grid-template-columns: 26px 1fr; gap: 2px 10px; padding: 10px 0; border-top: 1px solid var(--cr-rule); }
+.cr-oblessons li:first-child { border-top: 0; }
+.cr-oblessons i { grid-row: span 3; width: 24px; height: 24px; border-radius: 50%; font: 700 12px/24px var(--hub-mono); font-style: normal; text-align: center;
+  color: var(--cr-violet); box-shadow: inset 0 0 0 1.5px var(--cr-violet), 0 0 12px -3px var(--cr-violet); }
+.cr-oblessons p, .cr-obnew p { margin: 0; font: 500 15px/22px -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; color: var(--cr-head); }
+.cr-obwhy { font: 400 13px/19px -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; color: var(--cr-ink); }
+.cr-obnew ol { list-style: none; margin: 8px 0 0; padding: 0; }
+.cr-obnew li { padding: 10px 0; border-top: 1px solid var(--cr-rule); }
+.cr-obnew li:first-child { border-top: 0; }
+.cr-obnew .cr-obk { margin: 0 0 3px; color: var(--cr-violet); }
+/* when the spiders read next + blocked sites */
+.cr-obsched summary { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-height: 30px; cursor: pointer; list-style: none; }
+.cr-obsched summary::-webkit-details-marker { display: none; }
+.cr-obsched summary::after { content: ""; margin-left: auto; width: 8px; height: 8px; border: solid var(--cr-dim); border-width: 0 2px 2px 0; transform: rotate(45deg) translateY(-3px); transition: transform .2s ease; }
+.cr-obsched[open] summary::after { transform: rotate(-135deg); }
+.cr-obsk { font: 700 10px/14px var(--hub-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--cr-dim); width: 100%; }
+.cr-obss { font: 600 14px/20px -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; color: var(--cr-head); }
+.cr-obsb { padding: 0 8px; border-radius: 999px; font: 700 9.5px/20px var(--hub-mono); letter-spacing: .08em; text-transform: uppercase; color: #E8833A; box-shadow: inset 0 0 0 1px #E8833A; }
+.cr-obsb[hidden] { display: none; }
+.cr-obblk { margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; font: 400 13px/19px -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  color: var(--cr-ink); background: var(--cr-card); box-shadow: inset 3px 0 0 #E8833A; }
+.cr-obblk b { color: var(--cr-head); font-weight: 600; }
+.cr-obsl { list-style: none; margin: 8px 0 0; padding: 0; }
+.cr-obsl li { display: grid; grid-template-columns: 10px auto 1fr; align-items: baseline; gap: 2px 8px; padding: 9px 0; border-top: 1px solid var(--cr-rule); }
+.cr-obsl i { width: 8px; height: 8px; border-radius: 50%; background: var(--sp); box-shadow: 0 0 8px var(--sp); align-self: center; }
+.cr-obsl b { font: 700 13px/18px -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; color: var(--cr-head); }
+.cr-obsl em { justify-self: end; font: 600 11.5px/18px var(--hub-mono); font-style: normal; color: var(--cr-head); white-space: nowrap; }
+.cr-obsr { grid-column: 2 / -1; grid-row: 2; font: 400 12.5px/18px -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; color: var(--cr-dim); }
+.cr-obsl li.is-blocked em { color: #E8833A; }
+/* the Scout's facts */
+.cr-obfh { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 26px 0 10px; }
+.cr-obread { min-height: 36px; padding: 0 12px; border-radius: 999px; font: 700 13px/1 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
+.cr-obread span { font-weight: 500; }
+.cr-obread[aria-pressed="true"] { color: var(--cr-violet); border-color: var(--cr-violet); box-shadow: inset 0 0 0 1px var(--cr-violet); }
+.cr-vtabs { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 6px; margin: 0 0 12px; }
+.cr-vtabs button { display: inline-flex; align-items: center; gap: 7px; min-height: 38px; padding: 0 13px 0 11px; border-radius: 999px; border: 1px solid var(--cr-line);
+  background: transparent; color: var(--cr-ink); font: 600 13px/1 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; cursor: pointer; }
+.cr-vtabs i, .cr-vrh i, .cr-vgh i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--sp); box-shadow: 0 0 8px -1px var(--sp); }
 .cr-vtabs b { font: 600 11px/1 var(--hub-mono); color: var(--cr-dim); }
 .cr-vtabs button[aria-pressed="true"] { color: var(--cr-head); border-color: var(--sp); background: var(--cr-btn); box-shadow: inset 0 0 0 1px var(--sp); }
 .cr-vtabs button[aria-pressed="true"] b { color: var(--sp); }
 .cr-vtabs button:focus-visible { outline: 2px solid var(--sp); outline-offset: 2px; }
-/* the fact being read */
-.cr-vread { margin: 0 0 4px; padding: 14px 16px 15px; border-radius: 18px; background: var(--cr-btn); min-height: 66px; box-sizing: border-box; }
+.cr-vread { margin: 0 0 4px; padding: 14px 16px 15px; border-radius: 18px; background: var(--cr-btn); min-height: 66px; box-sizing: border-box; box-shadow: inset 0 0 0 1px var(--cr-rule); }
 .cr-vrh { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.cr-vrh i { width: 10px; height: 11px; }
 .cr-vrh b { flex: none; font: 700 11px/16px var(--hub-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--sp); }
 .cr-vrh span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 12px/16px -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; color: var(--cr-dim); }
 .cr-vrh em { flex: none; margin-left: auto; font: 700 9.5px/16px var(--hub-mono); font-style: normal; letter-spacing: .1em; text-transform: uppercase; color: var(--sp); }
 .cr-vrh em.is-hint { color: var(--cr-dim); font-weight: 500; }
 .cr-vread p { margin: 7px 0 0; font: 500 17px/24px -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; letter-spacing: -.01em; color: var(--cr-head); }
 .cr-vread p.cr-vnone { margin: 0; font-size: 15px; color: var(--cr-dim); }
+/* 'used by': which Data hubs and JARVIS answer with this fact */
+.cr-vread p.cr-obused { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 10px 0 0; font-size: 12px; line-height: 16px; }
+.cr-obusedk { font: 700 9.5px/16px var(--hub-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--cr-dim); }
+.cr-obtag { padding: 2px 9px; border-radius: 999px; font: 600 11.5px/16px -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; color: var(--cr-head); box-shadow: inset 0 0 0 1px var(--cr-line); }
+.cr-obtag.is-j { color: var(--cr-cyan); box-shadow: inset 0 0 0 1px var(--cr-cyan); }
+.cr-obmini { flex: none; margin-left: auto; align-self: center; padding: 1px 7px; border-radius: 999px; font: 600 9.5px/14px var(--hub-mono); letter-spacing: .04em; color: var(--cr-dim); box-shadow: inset 0 0 0 1px var(--cr-rule); white-space: nowrap; }
 /* every fact, grouped by source */
 .cr-vlh { margin: 22px 0 0; font: 600 10px/14px var(--hub-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--cr-dim); }
 .cr-vlist { list-style: none; margin: 8px 0 0; padding: 0; }
@@ -241,36 +273,50 @@ body.cr-hive .cr-hud { gap: 6px; padding-top: 18px; }
 .cr-vfacts .is-pick button::before { opacity: 1; }
 .cr-vfacts button:focus-visible { outline: 2px solid var(--sp); outline-offset: -2px; }
 @media (hover: hover) { .cr-vfacts button:hover { color: var(--cr-head); } }
+/* reading mode (phone default): bigger text, a comfortable line length, more air between facts */
+.cr-ob.is-reading .cr-vread { padding: 18px 20px 19px; }
+.cr-ob.is-reading .cr-vread p { font-size: 21px; line-height: 31px; max-width: 34em; }
+.cr-ob.is-reading .cr-vread p.cr-obused { font-size: 13px; line-height: 18px; }
+.cr-ob.is-reading .cr-vfacts button { font-size: 18px; line-height: 27px; padding: 11px 12px; max-width: 38em; }
+.cr-ob.is-reading .cr-vfacts button::before { margin-top: 10.5px; width: 7px; height: 7px; }
+.cr-ob.is-reading .cr-oblessons p, .cr-ob.is-reading .cr-obnew p { font-size: 18px; line-height: 26px; }
+.cr-ob.is-reading .cr-vgh b { font-size: 16px; }
 .cr-vwhere { margin: 16px 0 4px; font: 400 12px/18px -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; color: var(--cr-dim); }
+.cr-obbrain { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 12px 0 0; min-height: 52px; padding: 0 16px; border-radius: 16px;
+  font: 600 15px/1 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; color: var(--cr-head); text-decoration: none; background: var(--cr-btn);
+  box-shadow: inset 0 0 0 1px rgba(155, 107, 255, .55), 0 0 22px -10px rgba(155, 107, 255, .9); }
+.cr-obbrain svg { width: 18px; height: 18px; color: var(--cr-violet); }
+.cr-obbrain:focus-visible { outline: 2px solid var(--cr-violet); outline-offset: 2px; }
 /* the two ways out to Obsidian, kept in reach at the bottom */
 .cr-vrow { position: sticky; bottom: 0; z-index: 2; display: flex; gap: 10px; margin: 4px -18px 0; padding: 22px 18px calc(env(safe-area-inset-bottom, 0px) + 14px);
   background: linear-gradient(180deg, transparent 0, var(--cr-card) 22px); }
 .cr-vrow .cr-b { flex: 1 1 0; min-height: 48px; border-radius: 14px; font: 600 15px/1 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; letter-spacing: 0; }
-.cr-vrow .cr-vcopy { background: var(--cr-violet); border-color: transparent; color: var(--cr-card); box-shadow: 0 10px 26px -12px var(--cr-violet); }
+.cr-vrow .cr-vcopy { background: var(--cr-btn); border-color: var(--cr-violet); color: var(--cr-head); box-shadow: inset 0 0 0 1px var(--cr-violet), 0 0 24px -8px var(--cr-violet); }
 .cr-vrow .cr-b:focus-visible { outline: 2px solid var(--cr-violet); outline-offset: 2px; }
 @media (min-width: 900px) {
-  .cr-sheet.cr-vault { align-items: center; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  .cr-sheet.cr-ob { align-items: center; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
   .cr-vgrab { display: none; }
-  .cr-vault .cr-in.cr-vin { display: grid; grid-template-columns: minmax(460px, 56%) 1fr; width: min(1180px, calc(100vw - 64px)); max-width: none;
-    height: min(820px, calc(100vh - 72px)); overflow: hidden; border: 1px solid var(--cr-line); border-radius: 26px; box-shadow: 0 40px 120px rgba(0, 0, 0, 0.55);
+  .cr-ob .cr-in.cr-obin { display: grid; grid-template-columns: minmax(460px, 52%) 1fr; width: min(1280px, calc(100vw - 64px)); max-width: none;
+    height: min(880px, calc(100vh - 72px)); overflow: hidden; border: 1px solid var(--cr-line); border-radius: 28px;
+    box-shadow: 0 0 0 1px rgba(155, 107, 255, .25), 0 40px 120px rgba(0, 0, 0, 0.6), 0 0 80px -30px rgba(155, 107, 255, .5);
     transform: translateY(18px) scale(.985); opacity: 0; transition: transform .4s cubic-bezier(.22, 1, .36, 1), opacity .26s ease; }
-  .cr-sheet.cr-vault.is-open .cr-vin { transform: none; opacity: 1; }
-  .cr-vmain { display: flex; flex-direction: column; min-height: 0; padding: 28px 30px 26px; overflow: auto; border-right: 1px solid var(--cr-rule); }
-  .cr-vcomb { flex: 1 1 auto; min-height: 0; margin: 10px 0 6px; }
-  .cr-vgraph { height: 100%; max-height: none; }
-  .cr-vside { display: flex; flex-direction: column; min-height: 0; padding: 0 30px; overflow: auto; overscroll-behavior: contain; }
-  .cr-vlh { margin-top: 34px; }
-  .cr-vtop .cr-x { position: absolute; z-index: 4; top: 18px; right: 18px; }
+  .cr-sheet.cr-ob.is-open .cr-obin { transform: none; opacity: 1; }
+  .cr-obmain { min-height: 0; padding: 28px 30px 26px; overflow: auto; overscroll-behavior: contain; border-right: 1px solid var(--cr-rule); }
+  .cr-obside { display: flex; flex-direction: column; min-height: 0; padding: 0 30px; overflow: auto; overscroll-behavior: contain; }
+  .cr-obtop .cr-x { position: absolute; z-index: 4; top: 18px; right: 18px; }
+  .cr-obstage { margin: 6px -30px 0; }
+  .cr-obnum b { font-size: 56px; }
+  .cr-obareas { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .cr-obareas li { grid-template-columns: 1fr; padding: 12px 12px 11px; }
+  .cr-obareas li:last-child:nth-child(odd) { grid-column: auto; }
+  .cr-obareas b { font-size: 24px; order: -1; }
+  .cr-obfh { margin-top: 28px; padding-right: 52px; }
+  .cr-obside > * { flex: none; }
   .cr-vrow { margin: auto -30px 0; padding: 22px 30px 24px; }
-  .cr-vwhere { margin-bottom: 8px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .cr-vault .cr-in.cr-vin { transition: opacity .2s ease; }
-  .cr-sheet.cr-vault.is-open .vc, .cr-sheet.cr-vault.is-open .ve, .cr-sheet.cr-vault.is-open .vl, .cr-sheet.cr-vault.is-open .vk,
-  .cr-sheet.cr-vault.is-open .vc.is-got { animation: crVFade .4s ease var(--d, 0ms) backwards; }
-  .cr-vgraph .vh.is-on { animation: none; }
+  .cr-ob .cr-in.cr-obin { transition: opacity .2s ease; }
 }
-@keyframes crVFade { from { opacity: 0; } }
 
 /* the 12-19 wave: wall dots (phone / tablet swipe between walls of 4), the time-lapse bar, Replay + Records buttons, the records sheet */
 .cr-wdots { display: flex; justify-content: center; gap: 4px; margin: -4px 0 -2px; }
