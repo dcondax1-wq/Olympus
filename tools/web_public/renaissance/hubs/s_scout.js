@@ -1301,7 +1301,8 @@ function etWhen(ms) {
   try {
     const f = (d, o) => new Intl.DateTimeFormat('en-US', Object.assign({ timeZone: 'America/New_York' }, o)).format(d);
     const ymd = { year: 'numeric', month: '2-digit', day: '2-digit' }, d = new Date(ms), same = f(d, ymd) === f(new Date(), ymd);
-    return (same ? '' : f(d, { weekday: 'short' }) + ' ') + f(d, { hour: 'numeric', minute: '2-digit' }).replace(':00', '').replace(/\s+/g, '').replace(/(AM|PM)$/, (m) => m.toLowerCase()) + ' ET';
+    const far = ms - Date.now() > 6 * 864e5;   // a weekday alone reads as THIS week (Sun 12-20: 'Wed 2pm' for the Wed 12-30 minutes): name the date
+    return (same ? '' : f(d, far ? { month: 'short', day: 'numeric' } : { weekday: 'short' }) + ' ') + f(d, { hour: 'numeric', minute: '2-digit' }).replace(':00', '').replace(/\s+/g, '').replace(/(AM|PM)$/, (m) => m.toLowerCase()) + ' ET';
   } catch (e) { return ''; }
 }
 function queenText() {

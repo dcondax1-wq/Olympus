@@ -149,7 +149,7 @@ export async function makeShareImage(F, id) {
     x.fillStyle = ICE; x.font = `600 24px ${mono}`; x.fillText(FMT.usd(live), bx + 145, base + 54);
     x.fillStyle = 'rgba(224,235,243,.7)'; x.font = `600 28px ${mono}`; x.fillText(name, bx + 95, base + 100); x.textAlign = 'left';
   });
-  x.fillStyle = 'rgba(224,235,243,.6)'; x.font = `500 24px ${mono}`; x.fillText('$ a month · gold = this creature · ivory = live LIT', 84, 1010);
+  x.fillStyle = 'rgba(224,235,243,.6)'; x.font = `500 24px ${mono}`; x.fillText('$ a month · green / red = this creature (beats / trails live) · light blue = live LIT', 84, 1010);
   // the overfitting meter
   const m = L.meter;
   x.fillStyle = 'rgba(255,255,255,.12)'; x.fillRect(84, 1064, 912, 26);

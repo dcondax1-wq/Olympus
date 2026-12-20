@@ -283,7 +283,7 @@ function drawTape(M) {
   }
   box.append(svg);
   document.getElementById('tapeNote').textContent = pts.length
-    ? `${pts.length} sweep${pts.length > 1 ? 's' : ''}: gold diamond = paper trade taken, green = absorbed, red = not absorbed; size = volume at the level.`
+    ? `${pts.length} sweep${pts.length > 1 ? 's' : ''}: blue diamond = paper trade taken, green = absorbed, red = not absorbed; size = volume at the level.`
     : (M.state === 'live' && M.levels.length ? 'No level swept yet today.' : 'The sweeps of a day show here.');
 }
 
