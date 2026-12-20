@@ -1,8 +1,8 @@
 {
  "v": 1,
  "kind": "agency-bot",
- "made": "2026-12-19T03:15:43Z",
- "day": "2026-12-19",
+ "made": "2026-12-20T03:16:03Z",
+ "day": "2026-12-20",
  "version": "1.0",
  "area": {
   "id": "frederick",
@@ -39,12 +39,12 @@
   },
   "eligible": 41388,
   "site": {
-   "none": 28020,
-   "down": 68,
+   "none": 28018,
+   "down": 92,
    "weak": 39,
-   "dated": 49,
-   "ok": 467,
-   "unknown": 12745
+   "dated": 56,
+   "ok": 485,
+   "unknown": 12698
   },
   "trades": {
    "remodeling / trades": 7782,
@@ -62,9 +62,9 @@
   },
   "checked_tonight": {
    "tried": 60,
-   "up": 7,
-   "down": 37,
-   "unclear": 16,
+   "up": 23,
+   "down": 24,
+   "unclear": 13,
    "guessed": {
     "tried": 40,
     "found": 2
@@ -838,6 +838,46 @@
    "next": "Read the draft. Tap Approve or Skip."
   },
   {
+   "id": "ovt-ea87cf2c-6c3f-44a7-8b99-",
+   "name": "Robert Eichner Co",
+   "town": "Frederick",
+   "trade": "HVAC",
+   "site": "down",
+   "score": 145,
+   "stage": "drafted",
+   "channel": "call",
+   "made": "2026-12-17",
+   "ready": false,
+   "package": "Starter site",
+   "website": "http://www.roberteichnerco.com/",
+   "why": [
+    "Their website did not load (the address no longer points to a website): they paid for a site once and lost it",
+    "High-ticket trade (HVAC): one job pays for the site",
+    "A phone number to call"
+   ],
+   "next": "Read the draft. Tap Approve or Skip."
+  },
+  {
+   "id": "ovt-255b37ef-ff1f-46f0-869d-",
+   "name": "Wood & Whitacre Contracting LLC",
+   "town": "Frederick",
+   "trade": "roofing",
+   "site": "down",
+   "score": 145,
+   "stage": "drafted",
+   "channel": "call",
+   "made": "2026-12-17",
+   "ready": false,
+   "package": "Starter site",
+   "website": "http://wood-whitacreroofing.com/",
+   "why": [
+    "Their website did not load (the address no longer points to a website): they paid for a site once and lost it",
+    "High-ticket trade (roofing): one job pays for the site",
+    "A phone number to call"
+   ],
+   "next": "Read the draft. Tap Approve or Skip."
+  },
+  {
    "id": "ovt-bb094822-04b8-4c77-bd74-",
    "name": "Kalani Roofing & Construction",
    "town": "Damascus",
@@ -953,46 +993,6 @@
    "why": [
     "Their website did not load (the address no longer points to a website): they paid for a site once and lost it",
     "High-ticket trade (HVAC): one job pays for the site",
-    "A phone number to call"
-   ],
-   "next": "Read the draft. Tap Approve or Skip."
-  },
-  {
-   "id": "ovt-ea87cf2c-6c3f-44a7-8b99-",
-   "name": "Robert Eichner Co",
-   "town": "Frederick",
-   "trade": "HVAC",
-   "site": "unknown",
-   "score": 124,
-   "stage": "drafted",
-   "channel": "call",
-   "made": "2026-12-17",
-   "ready": false,
-   "package": "Starter site",
-   "website": "http://www.roberteichnerco.com/",
-   "why": [
-    "Has a website we could not check yet",
-    "High-ticket trade (HVAC): one job pays for the site",
-    "A phone number to call"
-   ],
-   "next": "Read the draft. Tap Approve or Skip."
-  },
-  {
-   "id": "ovt-255b37ef-ff1f-46f0-869d-",
-   "name": "Wood & Whitacre Contracting LLC",
-   "town": "Frederick",
-   "trade": "roofing",
-   "site": "unknown",
-   "score": 124,
-   "stage": "drafted",
-   "channel": "call",
-   "made": "2026-12-17",
-   "ready": false,
-   "package": "Starter site",
-   "website": "http://wood-whitacreroofing.com/",
-   "why": [
-    "Has a website we could not check yet",
-    "High-ticket trade (roofing): one job pays for the site",
     "A phone number to call"
    ],
    "next": "Read the draft. Tap Approve or Skip."
