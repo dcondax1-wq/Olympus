@@ -16,12 +16,37 @@
 <link rel="stylesheet" href="../base.css">
 <link rel="stylesheet" href="../obsidian.css">
 <link rel="stylesheet" href="hubs.css?v=4">
+<style>/* day-1220-hubs-events: the verdict key and the search (this hub only) */
+.br-key { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 10px 0 0; padding: 0; list-style: none; }
+.br-key[hidden] { display: none; }
+.br-key li { display: inline-flex; align-items: center; gap: 5px; font: 500 10px/14px var(--hub-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--hub-dim); }
+.br-key i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); box-shadow: 0 0 6px var(--c); }
+.br-key b { color: var(--hub-ink); font-weight: 600; }
+.br-search { position: relative; display: flex; align-items: center; gap: 8px; margin: 10px 0 0; }
+.br-search input { flex: 1 1 auto; min-width: 0; height: 40px; box-sizing: border-box; padding: 0 12px 0 34px; border-radius: 12px; border: 1px solid var(--hub-hair2);
+  background: transparent; color: var(--hub-ink); font: 400 15px/20px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-appearance: none; appearance: none; }
+.br-search input::placeholder { color: var(--hub-faint); }
+.br-search input:focus-visible { outline: 2px solid var(--hub-acc); outline-offset: 1px; }
+.br-search svg { position: absolute; left: 11px; width: 16px; height: 16px; color: var(--hub-dim); pointer-events: none; }
+.br-search output { flex: 0 0 auto; font: 500 10px/14px var(--hub-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--hub-acc-ink); }
+.br-res { display: grid; gap: 2px; margin: 6px 0 0; }
+.br-res[hidden] { display: none; }
+.br-hit { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 4px 6px; border: 0; border-radius: 8px; background: transparent; color: var(--hub-ink); text-align: left; cursor: pointer;
+  font: 500 13px/17px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; }
+.br-hit:hover, .br-hit:focus-visible { background: var(--hub-hair); outline: none; }
+.br-hit i { flex: 0 0 8px; height: 8px; border-radius: 50%; }
+.br-hit span { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.br-hit small { flex: 0 0 auto; font: 500 10px/14px var(--hub-mono); color: var(--hub-dim); }
+.br-stale { margin: 8px 0 0; font: 400 12px/17px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--hub-ink); }
+.br-stale[hidden] { display: none; }
+@media (max-height: 700px) { .br-key { display: none; } }
+</style>
 <script src="../../olympus/perf.js?v=p4"></script><!-- OlyPerf: tier, dpr cap, the WebGL budget, the one shared frame loop -->
 </head>
 <!-- DATA HUB 4 (day-1218-hubs, owner 12-18: "After the data intro I want multiple data hubs ... Each data hub should look unique").
      The research memory graph (renaissance/kgraph.json) as a 3D spiral galaxy of notes placed by date (not the Brain view sphere). -->
 <body class="t-obsidian hub hub-brain" style="--hub-acc: #6CF2D2; --hub-acc-l: #0F7660">
-<div class="hub-stage"><canvas id="hubGl" role="img" aria-label="3D galaxy: every note of the research memory as a star, placed by its date, with its links"></canvas></div>
+<div class="hub-stage"><canvas id="hubGl" role="img" aria-label="3D galaxy: every note of the research memory as a star, placed by its date and coloured by its verdict, a line through the findings behind the live strategy, and a comet carrying what was learned this week"></canvas></div>
 <div class="hub-tags" id="hubTags" aria-hidden="true"></div>
 <p class="hub-fallback" id="hubFallback"></p>
 <header class="hub-top">
@@ -29,12 +54,25 @@
   <span class="hub-where"><b>Hub 4</b> / 10 · Research memory</span>
   <span class="thm-slot" data-theme-slot></span>
 </header>
-<p class="hub-hint" id="hubHint">Drag to turn · tap a star for its note</p>
+<p class="hub-hint" id="hubHint">Drag to turn · tap a star or the comet</p>
 <section class="hub-sheet" aria-label="What you are looking at">
   <div class="hub-card">
     <p class="hub-kick"><b>Research memory</b> · <span data-k="asof">—</span></p>
     <div class="hub-row"><h1>Research galaxy</h1><p class="hub-big"><span data-k="big">—</span><small>notes</small></p></div>
-    <p class="hub-cap">Every star is a note in the research memory, placed by its date: oldest near the core, newest at the rim. Rules, lessons and strategies have no date and form the bright core. Faint lines are the links between notes.</p>
+    <p class="hub-cap">Every star is a note in the research memory, placed by its date: oldest near the core, newest at the rim. Research stars wear their verdict. The green line of light joins the findings the live strategy is built on; the comet carries what was learned this week. Rules and lessons have no date and form the bright core.</p>
+    <ul class="br-key" id="brKey" hidden aria-label="Star colours">
+      <li style="--c:#57E389"><i></i>Kept <b data-k="v-kept">—</b></li>
+      <li style="--c:#6CB8FF"><i></i>Testing <b data-k="v-testing">—</b></li>
+      <li style="--c:#FF5470"><i></i>Rejected <b data-k="v-rejected">—</b></li>
+      <li style="--c:#8FA3B8"><i></i>Notes <b data-k="v-note">—</b></li>
+    </ul>
+    <form class="br-search" role="search" onsubmit="return false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <input id="brQ" type="search" enterkeyhint="search" autocomplete="off" placeholder="Search the research (try: news, stops, VIX)" aria-label="Search the research">
+      <output data-k="found" aria-live="polite"></output>
+    </form>
+    <div class="br-res" id="brRes" hidden></div>
+    <p class="br-stale" data-k="stale" hidden></p>
     <ul class="hub-stats">
       <li class="c-a"><b data-k="links">—</b><span>Links</span></li>
       <li><b data-k="research">—</b><span>Research notes</span></li>
@@ -47,6 +85,6 @@
     </nav>
   </div>
 </section>
-<script type="module" src="s_brain.js?v=8"></script>
+<script type="module" src="s_brain.js?v=9"></script>
 </body>
 </html>

@@ -1,0 +1,480 @@
+{
+ "id": "events",
+ "title": "Event clock",
+ "asof": "2026-12-20T10:09 ET",
+ "from": "2026-12-20",
+ "to": "2027-01-23",
+ "headline": "Next big US release: Core PCE Price Index m/m, Wed Dec 23 at 8:30 AM ET; the busiest day of the next 7 is Wed Dec 23 (2 big, 0 medium, 6 small).",
+ "feed": {
+  "ok": true,
+  "rows": 16,
+  "asof": "2026-12-20 10:09 ET"
+ },
+ "sources": {
+  "events_csv": true,
+  "federal_reserve": true,
+  "census": true,
+  "forexfactory": true,
+  "claims_derived": true
+ },
+ "events": [
+  {
+   "date": "2026-12-22",
+   "time": "08:15",
+   "title": "ADP Weekly Employment Change",
+   "impact": "low",
+   "kind": "other",
+   "src": "feed",
+   "lines": [
+    {
+     "t": "ADP Weekly Employment Change",
+     "f": "",
+     "p": "1.3K",
+     "a": ""
+    }
+   ]
+  },
+  {
+   "date": "2026-12-22",
+   "time": "10:00",
+   "title": "CB Consumer Confidence",
+   "impact": "medium",
+   "kind": "other",
+   "src": "feed",
+   "lines": [
+    {
+     "t": "CB Consumer Confidence",
+     "f": "101.6",
+     "p": "103.3",
+     "a": ""
+    }
+   ]
+  },
+  {
+   "date": "2026-12-22",
+   "time": "10:00",
+   "title": "Richmond Manufacturing Index",
+   "impact": "low",
+   "kind": "other",
+   "src": "feed",
+   "lines": [
+    {
+     "t": "Richmond Manufacturing Index",
+     "f": "4",
+     "p": "3",
+     "a": ""
+    }
+   ]
+  },
+  {
+   "date": "2026-12-22",
+   "time": "16:30",
+   "title": "API Weekly Statistical Bulletin",
+   "impact": "low",
+   "kind": "other",
+   "src": "feed"
+  },
+  {
+   "date": "2026-12-23",
+   "time": "08:30",
+   "title": "Core PCE Price Index m/m",
+   "impact": "high",
+   "kind": "pce",
+   "src": "feed",
+   "lines": [
+    {
+     "t": "Core PCE Price Index m/m",
+     "f": "0.2%",
+     "p": "0.3%",
+     "a": ""
+    },
+    {
+     "t": "Personal Income m/m",
+     "f": "0.3%",
+     "p": "0.7%",
+     "a": ""
+    }
+   ]
+  },
+  {
+   "date": "2026-12-23",
+   "time": "08:30",
+   "title": "Final GDP q/q",
+   "impact": "high",
+   "kind": "gdp",
+   "src": "feed",
+   "lines": [
+    {
+     "t": "Final GDP q/q",
+     "f": "4.3%",
+     "p": "4.3%",
+     "a": ""
+    },
+    {
+     "t": "Final GDP Price Index q/q",
+     "f": "1.9%",
+     "p": "1.9%",
+     "a": ""
+    }
+   ]
+  },
+  {
+   "date": "2026-12-23",
+   "time": "08:30",
+   "title": "Core Durable Goods Orders m/m",
+   "impact": "low",
+   "kind": "other",
+   "src": "feed",
+   "lines": [
+    {
+     "t": "Core Durable Goods Orders m/m",
+     "f": "0.4%",
+     "p": "0.5%",
+     "a": ""
+    }
+   ]
+  },
+  {
+   "date": "2026-12-23",
+   "time": "08:30",
+   "title": "Durable Goods Orders m/m",
+   "impact": "low",
+   "kind": "other",
+   "src": "feed",
+   "lines": [
+    {
+     "t": "Durable Goods Orders m/m",
+     "f": "-0.5%",
+     "p": "0.2%",
+     "a": ""
+    }
+   ]
+  },
+  {
+   "date": "2026-12-23",
+   "time": "08:30",
+   "title": "Personal Spending m/m",
+   "impact": "low",
+   "kind": "other",
+   "src": "feed",
+   "lines": [
+    {
+     "t": "Personal Spending m/m",
+     "f": "0.3%",
+     "p": "0.3%",
+     "a": ""
+    }
+   ]
+  },
+  {
+   "date": "2026-12-23",
+   "time": "10:00",
+   "title": "New Home Sales",
+   "impact": "low",
+   "kind": "other",
+   "src": "feed",
+   "lines": [
+    {
+     "t": "New Home Sales",
+     "f": "655K",
+     "p": "701K",
+     "a": ""
+    }
+   ]
+  },
+  {
+   "date": "2026-12-23",
+   "time": "10:30",
+   "title": "Crude Oil Inventories",
+   "impact": "low",
+   "kind": "other",
+   "src": "feed",
+   "lines": [
+    {
+     "t": "Crude Oil Inventories",
+     "f": "",
+     "p": "-2.1M",
+     "a": ""
+    }
+   ]
+  },
+  {
+   "date": "2026-12-23",
+   "time": "12:00",
+   "title": "Natural Gas Storage",
+   "impact": "low",
+   "kind": "other",
+   "src": "feed",
+   "lines": [
+    {
+     "t": "Natural Gas Storage",
+     "f": "",
+     "p": "-55B",
+     "a": ""
+    }
+   ]
+  },
+  {
+   "date": "2026-12-24",
+   "time": "08:30",
+   "title": "Jobless claims (weekly)",
+   "impact": "medium",
+   "kind": "claims",
+   "src": "official",
+   "lines": [
+    {
+     "t": "Unemployment Claims",
+     "f": "190K",
+     "p": "181K",
+     "a": ""
+    }
+   ],
+   "react": "claims"
+  },
+  {
+   "date": "2026-12-30",
+   "time": "14:00",
+   "title": "FOMC minutes",
+   "impact": "high",
+   "kind": "fomc_minutes",
+   "src": "official"
+  },
+  {
+   "date": "2026-12-31",
+   "time": "08:30",
+   "title": "Jobless claims (weekly)",
+   "impact": "medium",
+   "kind": "claims",
+   "src": "official",
+   "react": "claims"
+  },
+  {
+   "date": "2027-01-07",
+   "time": "08:30",
+   "title": "Jobless claims (weekly)",
+   "impact": "medium",
+   "kind": "claims",
+   "src": "official",
+   "react": "claims"
+  },
+  {
+   "date": "2027-01-08",
+   "time": "08:30",
+   "title": "Non-Farm Payrolls (jobs report)",
+   "impact": "high",
+   "kind": "nfp",
+   "src": "official",
+   "react": "nfp"
+  },
+  {
+   "date": "2027-01-13",
+   "time": "08:30",
+   "title": "CPI (consumer inflation)",
+   "impact": "high",
+   "kind": "cpi",
+   "src": "official",
+   "react": "cpi"
+  },
+  {
+   "date": "2027-01-14",
+   "time": "08:30",
+   "title": "Jobless claims (weekly)",
+   "impact": "medium",
+   "kind": "claims",
+   "src": "official",
+   "react": "claims"
+  },
+  {
+   "date": "2027-01-14",
+   "time": "08:30",
+   "title": "PPI (producer inflation)",
+   "impact": "medium",
+   "kind": "ppi",
+   "src": "official",
+   "react": "ppi"
+  },
+  {
+   "date": "2027-01-15",
+   "time": "08:30",
+   "title": "Retail sales (Dec, advance)",
+   "impact": "high",
+   "kind": "retail",
+   "src": "official"
+  },
+  {
+   "date": "2027-01-21",
+   "time": "08:30",
+   "title": "Jobless claims (weekly)",
+   "impact": "medium",
+   "kind": "claims",
+   "src": "official",
+   "react": "claims"
+  }
+ ],
+ "week": [
+  {
+   "date": "2026-12-20",
+   "wd": "Sun",
+   "high": 0,
+   "medium": 0,
+   "low": 0,
+   "load": 0.0,
+   "top": ""
+  },
+  {
+   "date": "2026-12-21",
+   "wd": "Mon",
+   "high": 0,
+   "medium": 0,
+   "low": 0,
+   "load": 0.0,
+   "top": ""
+  },
+  {
+   "date": "2026-12-22",
+   "wd": "Tue",
+   "high": 0,
+   "medium": 1,
+   "low": 3,
+   "load": 0.56,
+   "top": "CB Consumer Confidence"
+  },
+  {
+   "date": "2026-12-23",
+   "wd": "Wed",
+   "high": 2,
+   "medium": 0,
+   "low": 6,
+   "load": 1.0,
+   "top": "Core PCE Price Index m/m"
+  },
+  {
+   "date": "2026-12-24",
+   "wd": "Thu",
+   "high": 0,
+   "medium": 1,
+   "low": 0,
+   "load": 0.22,
+   "top": "Jobless claims (weekly)"
+  },
+  {
+   "date": "2026-12-25",
+   "wd": "Fri",
+   "high": 0,
+   "medium": 0,
+   "low": 0,
+   "load": 0.0,
+   "top": "",
+   "holiday": "Bank Holiday"
+  },
+  {
+   "date": "2026-12-26",
+   "wd": "Sat",
+   "high": 0,
+   "medium": 0,
+   "low": 0,
+   "load": 0.0,
+   "top": ""
+  }
+ ],
+ "reactions": {
+  "cpi": {
+   "name": "CPI",
+   "n": 37,
+   "m5": 75,
+   "p5": 163,
+   "m60": 69,
+   "p60": 157,
+   "cont": 27,
+   "hold": 54,
+   "fade": 19,
+   "settle": 35
+  },
+  "nfp": {
+   "name": "Jobs report",
+   "n": 38,
+   "m5": 62,
+   "p5": 97,
+   "m60": 62,
+   "p60": 134,
+   "cont": 37,
+   "hold": 29,
+   "fade": 34,
+   "settle": 48
+  },
+  "ppi": {
+   "name": "PPI",
+   "n": 37,
+   "m5": 48,
+   "p5": 82,
+   "m60": 57,
+   "p60": 92,
+   "cont": 51,
+   "hold": 38,
+   "fade": 11,
+   "settle": 20
+  },
+  "fomc": {
+   "name": "Fed decision",
+   "n": 42,
+   "m5": 49,
+   "p5": 86,
+   "m60": 83,
+   "p60": 199,
+   "cont": 48,
+   "hold": 19,
+   "fade": 33,
+   "settle": 132
+  },
+  "fomc_pc": {
+   "name": "Fed press conference",
+   "n": 42,
+   "m5": 32,
+   "p5": 63,
+   "m60": 96,
+   "p60": 260,
+   "cont": 40,
+   "hold": 12,
+   "fade": 48,
+   "settle": 105
+  },
+  "claims": {
+   "name": "Jobless claims",
+   "n": 243,
+   "m5": 13,
+   "p5": 29,
+   "m60": 30,
+   "p60": 62,
+   "cont": 49,
+   "hold": 14,
+   "fade": 37,
+   "settle": 10
+  },
+  "ism_m": {
+   "name": "ISM manufacturing",
+   "n": 61,
+   "m5": 23,
+   "p5": 38,
+   "m60": 64,
+   "p60": 120,
+   "cont": 48,
+   "hold": 10,
+   "fade": 43,
+   "settle": 5
+  },
+  "ism_s": {
+   "name": "ISM services",
+   "n": 61,
+   "m5": 31,
+   "p5": 62,
+   "m60": 64,
+   "p60": 111,
+   "cont": 48,
+   "hold": 21,
+   "fade": 31,
+   "settle": 5
+  }
+ },
+ "react_src": "NQ futures 1m/5m bars at past releases (nq/hubs/news.json, 2026-12-18T23:29 ET)",
+ "note": "Times ET. Impact: high = can swing NQ hard, medium = often moves it, low = rarely. Forecast and previous come from a free week calendar; it has no actual figure."
+}
