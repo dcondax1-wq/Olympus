@@ -53,3 +53,8 @@ Start of the sequence: the first fresh-window trade (Oct 17) for the replay; the
 It is a WARNING: it switches nothing. Output: key "own_alarm" in research/lab/edge_health.json (no account ids).
 
 Variant count for this lane: 0 trading variants (nothing here is a trading rule); 6 descriptive hypotheses + 1 causal re-run (H6).
+
+## Addendum (2026-12-20, before the H6 runs): H6 for ATLAS too
+research/writeups/lit-final.md already found LIT 2026 on 5m only = +$6.6k vs +$38.9k with 1m. H6 is re-run on today's bars per
+window, and the same switch is applied to ATLAS: engine/second.run per 2026 session with one_min=None (5m only) vs with the 1m bars,
+the 3 members' raw trades (no LIT-opposite book rule), R per trade. Same reading: 2026 on 5m vs 2021-25 (5m) vs 2026 with 1m.
