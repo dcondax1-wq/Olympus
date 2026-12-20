@@ -1,4 +1,9 @@
-"""Shared NQ/ES research harness (paper research only). pandas + numpy, stdlib stats.
+"""Shared research harness (paper research only). pandas + numpy, stdlib stats.
+
+tools/quant/harness.py = the 2026-12-07 shared kit (research/handoff/2026-12-07/quant/harness.py), same API, plus (lane
+day-1220-quant-markets): ANY instrument of tools/quant/instruments.json (tick, $ per point, MFFU commission, cash session for
+the rth column, flat time via flat_mod(sym)), data read from the repo's data/ (env QUANT_DATA overrides), the FRESH window
+2026-10-17..2026-12-17 as its own period, and current_daily() built from the bots' ledgers in research/handoff/2026-10-25.
 
     import sys; sys.path.insert(0, QUANT); import harness as H
     b   = H.load_bars("NQ", "5m")                 # ET index, rth/session/day/seg columns
@@ -21,20 +26,68 @@ from statistics import NormalDist
 import numpy as np
 import pandas as pd
 
-DATA = os.environ.get("QUANT_DATA") or os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "data")
 QUANT = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(QUANT))
+DATA = os.environ.get("QUANT_DATA") or os.path.join(ROOT, "data")
+LEDGERS = os.path.join(ROOT, "research", "handoff", "2026-10-25")
 ET = "America/New_York"
-TICK = 0.25
-PV = {"NQ": 2.0, "MNQ": 2.0, "ES": 5.0, "MES": 5.0}      # $ per point per MICRO (MNQ / MES)
-COMM = 1.90                                              # $ round trip per micro
+TICK = 0.25                                              # NQ / ES; other markets: tick_of(sym)
+PV = {"NQ": 2.0, "MNQ": 2.0, "ES": 5.0, "MES": 5.0}      # $ per point per MICRO (MNQ / MES); other markets: pv_of(sym)
+COMM = 1.90                                              # $ round trip per micro (MNQ / MES); other markets: comm_of(sym)
 SLIP_TICKS = 1                                           # per side, every fill (entry and exit)
-# 2026-12-20 quant program: the four standard periods (the fresh window Oct 17 - Dec 17 was never used by any fit).
 PERIODS = [("2021-10..2025-12", "2021-10-01", "2025-12-31"), ("2026H1", "2026-01-01", "2026-06-30"),
            ("2026Jul1-Oct16", "2026-07-01", "2026-10-16"), ("FRESH Oct17-Dec17", "2026-10-17", "2026-12-17")]
+END = "2026-12-17"
 OLD_PERIODS = [("2021-10..2024-12", "2021-10-01", "2024-12-31"), ("2025", "2025-01-01", "2025-12-31"),
-               ("2026H1", "2026-01-01", "2026-06-30"), ("2026Jul-Dec4", "2026-07-01", "2026-12-04")]
+               ("2026H1", "2026-01-01", "2026-06-30"), ("2026Jul-Dec4", "2026-07-01", "2026-12-04")]   # the 12-07 kit's periods (kept for old scripts)
 SURVIVE_PF = 1.15
 _N = NormalDist()
+
+
+# ============================================================================================ instruments
+def _inst(sym):
+    try:
+        from tools.quant import instruments as I
+    except ImportError:                                  # run from inside tools/quant
+        import instruments as I
+    try:
+        return I.get(sym)
+    except KeyError:
+        return None
+
+
+def data_sym(sym: str) -> str:
+    """data/<prefix>_<tf>.csv prefix: MNQ -> NQ, MES -> ES, GC / MGC -> MGC, CL -> MCL, 6E / M6E -> 6E, ZN -> ZN ..."""
+    if sym in ("NQ", "ES"):
+        return sym
+    m = _inst(sym)
+    return m.data if m else sym
+
+
+def tick_of(sym):
+    m = _inst(sym)
+    return m.tick if m else TICK
+
+
+def pv_of(sym):
+    m = _inst(sym)
+    return PV.get(sym) or (m.pv if m else 2.0)
+
+
+def comm_of(sym):
+    m = _inst(sym)
+    return COMM if (m is None or m.comm is None) else m.comm
+
+
+def flat_mod(sym):
+    """The research flat time (ET minutes): equity / FX 15:55 (the bots), gold 13:25, crude 14:25 (5 min before the settle)."""
+    m = _inst(sym)
+    return m.flat if m else 955
+
+
+def rth_of(sym):
+    m = _inst(sym)
+    return tuple(m.rth) if m else (570, 960)
 
 
 # ============================================================================================ data
@@ -51,7 +104,8 @@ def load_bars(sym: str = "NQ", tf: str = "5m") -> pd.DataFrame:
     Columns: open high low close volume t (epoch s), day (CME trading date as naive Timestamp: 18:00 ET starts the next day),
     rth (bar starts 09:30 <= t < 16:00 ET), session ("RTH"/"ETH"), mod (minute of day ET), seg (roll segment id).
     Daily files: index = the date (midnight ET), rth True. Do NOT mutate the returned frame (cached): .copy() first."""
-    sym = {"MNQ": "NQ", "MES": "ES"}.get(sym, sym)
+    r0, r1 = rth_of(sym)
+    sym = data_sym(sym)
     df = pd.read_csv(os.path.join(DATA, f"{sym}_{tf}.csv"))
     t = df["time"].astype(np.int64).to_numpy()
     if tf == "1d":   # stamped 00:00 UTC of the trading day
@@ -66,7 +120,7 @@ def load_bars(sym: str = "NQ", tf: str = "5m") -> pd.DataFrame:
         mod = idx.hour * 60 + idx.minute
         out["mod"] = mod
         out["day"] = (idx + pd.Timedelta(hours=6)).tz_localize(None).normalize()   # 18:00 ET -> next trading day (naive Timestamp)
-        out["rth"] = (mod >= 570) & (mod < 960)
+        out["rth"] = (mod >= r0) & (mod < r1)                      # the market's cash / pit session
         out["session"] = np.where(out["rth"], "RTH", "ETH")
     out["seg"] = np.searchsorted(_rolls(sym), t, side="right")
     out.index.name = "et"
@@ -104,7 +158,7 @@ _ARR = {}
 
 
 def arrays(sym):
-    s = {"MNQ": "NQ", "MES": "ES"}.get(sym, sym)
+    s = data_sym(sym)
     if s not in _ARR:
         _ARR[s] = _arrays(s)
     return _ARR[s]
@@ -122,7 +176,7 @@ def _ts(x):
     return int(ts.timestamp())
 
 
-def simulate(sig: pd.DataFrame, sym: str = "NQ", slip_ticks: int = SLIP_TICKS, comm: float = COMM,
+def simulate(sig: pd.DataFrame, sym: str = "NQ", slip_ticks: int = SLIP_TICKS, comm: float | None = None,
              eod_mod: int = 16 * 60 + 55, one_at_a_time: bool = False) -> pd.DataFrame:
     """Event backtest on 5m bars.
     sig columns:
@@ -138,8 +192,9 @@ def simulate(sig: pd.DataFrame, sym: str = "NQ", slip_ticks: int = SLIP_TICKS, c
     fill bar of a limit entry only the stop is checked. Every fill pays slip_ticks; comm per micro round trip.
     Never across a roll seam (forced exit "ROLL"). Returns one row per filled trade."""
     T, O, Hh, L, C, SEG, MOD, DAY = arrays(sym)
-    pv = PV[sym]
-    slip = slip_ticks * TICK
+    pv = pv_of(sym)
+    comm = comm_of(sym) if comm is None else comm
+    slip = slip_ticks * tick_of(sym)
     n = len(T)
     s = sig.reset_index(drop=True)
     times = np.array([_ts(x) for x in s["time"]], np.int64)
@@ -256,16 +311,20 @@ def _dd(x):
     return float((np.maximum.accumulate(np.r_[0.0, eq])[1:] - eq).max())
 
 
-def stats(tr: pd.DataFrame, col: str = "usd", periods=PERIODS) -> pd.DataFrame:
+def stats(tr: pd.DataFrame, col: str = "usd", periods=PERIODS, sym: str | None = None) -> pd.DataFrame:
     """Per-period table: trades, trades/wk, win%, PF, net $, $/month, max DD $ (closed-trade, within the period), avg R.
     Plus ALL row; attrs: worst_year, worst_year_usd, survivor (net > 0 and PF >= 1.15 in every period)."""
     if len(tr) == 0:
         return pd.DataFrame()
     d = pd.to_datetime(pd.Series(tr["day"]).astype(str))
     out = []
-    first = d.min()
-    for name, a, z in list(periods) + [("ALL", "2021-10-01", "2026-12-17")]:
-        A, Z = max(pd.Timestamp(a), pd.Timestamp("2021-10-18")), pd.Timestamp(z)
+    # sym given: a period starts no earlier than the market's first bar (ES from 2025-04-14), so trades/week and $/month are
+    # per covered week / month
+    first_day = pd.Timestamp(load_bars(sym, "5m")["day"].min()) if sym else pd.Timestamp("2021-10-18")
+    for name, a, z in list(periods) + [("ALL", "2021-10-01", END)]:
+        A, Z = max(pd.Timestamp(a), pd.Timestamp("2021-10-18"), first_day), pd.Timestamp(z)
+        if Z < A:
+            A = Z
         m = ((d >= A) & (d <= Z)).to_numpy()
         x = tr.loc[m, col].to_numpy(float)
         days = (Z - A).days + 1
@@ -280,18 +339,19 @@ def stats(tr: pd.DataFrame, col: str = "usd", periods=PERIODS) -> pd.DataFrame:
     df.attrs["worst_year_usd"] = round(float(yr.min()), 0)
     p = df.loc[[n for n, _, _ in periods]]
     df.attrs["survivor_periods"] = bool(((p["net$"] > 0) & (p["PF"] >= SURVIVE_PF)).all())
+    df.attrs["empty_periods"] = [n for n in p.index if p.loc[n, "trades"] == 0]   # no trades (or no data) = not passed
     return df
 
 
-def report(tr, col="usd", title=""):
-    s = stats(tr, col)
+def report(tr, col="usd", title="", sym=None):
+    s = stats(tr, col, sym=sym)
     if s.empty:
         return f"{title}: no trades"
     return (f"{title}\n{s.to_string()}\nby year: {s.attrs['by_year']}  worst year {s.attrs['worst_year']} "
             f"({s.attrs['worst_year_usd']:+.0f}$)  all-periods net>0 & PF>={SURVIVE_PF}: {s.attrs['survivor_periods']}")
 
 
-def daily(tr, col="usd", sym="NQ", start="2021-10-18", end="2026-12-17"):
+def daily(tr, col="usd", sym="NQ", start="2021-10-18", end=END):
     """Daily P&L series over EVERY trading day of the data (zeros on no-trade days), indexed by trading date."""
     b = load_bars(sym, "5m")
     days = pd.Index(sorted(set(b["day"])))
@@ -300,17 +360,34 @@ def daily(tr, col="usd", sym="NQ", start="2021-10-18", end="2026-12-17"):
     return s.reindex(days, fill_value=0.0)
 
 
+@functools.lru_cache(maxsize=1)
 def current_daily():
-    """The current bots' daily $ (current_daily.csv: lit_usd, atlas_usd ...) for correlation / combine checks."""
-    df = pd.read_csv(os.path.join(os.environ.get("QUANT_CURRENT", QUANT), "current_daily.csv"), parse_dates=["date"])
-    return df.set_index("date")
+    """The current bots' daily $ for correlation / combine checks, columns lit_usd, atlas_usd, indexed by trading date
+    (zeros on no-trade days), 2021-10-19..2026-10-16: LIT = COMPLETE_TRADE_LEDGER (T-2026 + REF-2021-25 rows, LIT rule size)
+    and ATLAS = ATLAS_TRADE_LEDGER book ALONE_USD500 (research/handoff/2026-10-25). A current_daily.csv next to this file wins."""
+    p = os.path.join(QUANT, "current_daily.csv")
+    if os.path.exists(p):
+        return pd.read_csv(p, parse_dates=["date"]).set_index("date")
+    lit = pd.read_csv(os.path.join(LEDGERS, "COMPLETE_TRADE_LEDGER.csv"), usecols=["trade_id", "entry_fill_at", "net_pnl"])
+    lit = lit[lit["trade_id"].str.match(r"^(T-2026|REF-)")]
+    ld = lit.groupby(pd.to_datetime(lit["entry_fill_at"].str[:10]))["net_pnl"].sum()
+    at = pd.read_csv(os.path.join(LEDGERS, "ATLAS_TRADE_LEDGER.csv"), usecols=["day", "pnl", "book"])
+    ad = at[at["book"] == "ALONE_USD500"].groupby(pd.to_datetime(at["day"]))["pnl"].sum()
+    days = pd.Index(sorted(set(load_bars("NQ", "5m")["day"])))
+    days = days[(days >= pd.Timestamp("2021-10-19")) & (days <= pd.Timestamp("2026-10-16"))]
+    out = pd.DataFrame({"lit_usd": ld.reindex(days, fill_value=0.0), "atlas_usd": ad.reindex(days, fill_value=0.0)})
+    out["bots_usd"] = out["lit_usd"] + out["atlas_usd"]
+    out.index.name = "date"
+    return out
 
 
 def corr_with_current(dly: pd.Series):
     c = current_daily()
     j = c.join(dly.rename("new"), how="inner")
     j = j[j.index <= max(c.index)]
-    return {k: round(float(j["new"].corr(j[k])), 3) for k in ("lit_usd", "atlas_usd")}
+    out = {k: round(float(j["new"].corr(j[k])), 3) for k in ("lit_usd", "atlas_usd", "bots_usd") if k in j}
+    out["days"] = int(len(j))
+    return out
 
 
 # ============================================================================================ placebo / deflation
@@ -396,11 +473,11 @@ def verdict(sig, sym="NQ", n_variants=1, n_placebo=200, sim_kw=None, title=""):
     """One call for a lane: sim + period table + both placebos + deflated Sharpe + survivor flag (prints, returns dict)."""
     sim_kw = sim_kw or {}
     tr = simulate(sig, sym, **sim_kw)
-    st = stats(tr)
+    st = stats(tr, sym=sym)
     pd_ = placebo(sig, sym, n_placebo, "direction", sim_kw=sim_kw)
     pt_ = placebo(sig, sym, n_placebo, "time", sim_kw=sim_kw)
     ds = deflated_sharpe(daily(tr, sym=sym), n_variants)
     ok = bool(st.attrs.get("survivor_periods")) and pd_["p"] < 0.05 and pt_["p"] < 0.05 and ds.get("dsr", 0) >= 0.95
-    print(report(tr, title=title))
+    print(report(tr, title=title, sym=sym))
     print("placebo direction", pd_, "\nplacebo time", pt_, "\ndeflated Sharpe", ds, "\nSURVIVOR:", ok)
     return {"trades": tr, "stats": st, "placebo_dir": pd_, "placebo_time": pt_, "dsr": ds, "survivor": ok}
