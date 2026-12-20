@@ -82,6 +82,9 @@ _backtest = the bot's rules replayed on futures data (costs in); paper / live = 
 
 ## Tested and rejected
 
+> [!failure]- 2026-12-20 day-1220-quant-levels: "LIT / ATLAS fail in 2021-25 because the ...
+> 2026-12-20 day-1220-quant-levels: "LIT / ATLAS fail in 2021-25 because the VIX-band target was computed on back-adjusted (too high) prices" - REJECTED as the explanation. True-level band (adjusted 18:00 open - the NQ_rolls offset): LIT 2021-25 PF 1.00 -> 0.97, -$126 -> -$3,373 (net > 0 in 2 of 4 years); 2026 H1 +$32.1k -> +$33.5k, Jul-Oct +$9.9k -> +$9.8k. ATLAS 2021-25 PF 1.11 -> 1.12, +$21.4k -> +$22.9k, max DD $17.6k -> $12.5k; 2026 unchanged. 5 pre-registered variants, $1.90 + 1 tick. The back-adjustment distorts only the band (+25-31% in 2021-23); fixing it is a research correction, not an edge. research/quant/levels/RESULT.md
+
 > [!failure]- 2026-12-20 DAY quant-edge: "2026 works because a fixed cost is a smaller share ...
 > 2026-12-20 DAY quant-edge: "2026 works because a fixed cost is a smaller share at NQ 28k" (H1; monthly mean R vs costs in R, 2021-11..2026-12, Spearman + 2,000 permutations, Holm 10): costs fell only 0.036 -> 0.029R (LIT) and 0.052 -> 0.033R (ATLAS) a trade, against a 0.7-0.8R gap in mean R; gross R (before costs) is +0.04..+0.34 in 2021-25 years vs +0.67 / +0.84 in 2026. ATLAS rho -0.41 (Holm p 0.009) is the stop size in points showing through, not the commission. Not the reason.
 

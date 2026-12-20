@@ -71,8 +71,9 @@ _Built 2026-11-19 01:42, research/anatomy/explain.json._
 
 ## Rejected idea families
 
-218 entries from docs/TESTED_AND_REJECTED.md, newest first.
+219 entries from docs/TESTED_AND_REJECTED.md, newest first.
 
+- **2026-12-20 day-1220-quant-levels: "LIT / ATLAS fail in 2021-25 because the ...** · [[Zlarior (LIT)]], [[ATLAS]]
 - **2026-12-20 DAY quant-edge: edge alarm v1, a 6-bin "trade shape" SPRT on each ...**
 - **2026-12-20 DAY quant-edge: "2026 works because a fixed cost is a smaller share ...** · [[Zlarior (LIT)]]
 - **2026-12-20 DAY quant-edge: volatility level in % / VIX / VXN, ...**

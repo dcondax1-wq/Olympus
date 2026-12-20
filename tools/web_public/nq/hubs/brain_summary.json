@@ -1,7 +1,7 @@
 {
  "v": 1,
  "asof": "2026-12-19T16:16:40-05:00",
- "total": 1457,
+ "total": 1458,
  "areas": [
   {
    "id": "markets",
@@ -18,7 +18,7 @@
   {
    "id": "research",
    "label": "Research",
-   "n": 358,
+   "n": 359,
    "new7": 7
   },
   {
@@ -122,5 +122,5 @@
    "day": "2026-12-19"
   }
  ],
- "headline": "Olympus' brain: 1,457 linked notes, 38 new this week. Latest: The 10-year has moved +79 basis points since January 2026."
+ "headline": "Olympus' brain: 1,458 linked notes, 38 new this week. Latest: The 10-year has moved +79 basis points since January 2026."
 }

@@ -7,8 +7,8 @@ type: "family"
 
 # Research family: other
 
-> [!abstract] 153 write-ups
-> adopt-candidate 16, finding 14, info 17, promising 14, rejected 39, research 53
+> [!abstract] 154 write-ups
+> adopt-candidate 16, finding 14, info 17, promising 14, rejected 39, research 54
 
 | Date | Write-up | Verdict |
 |---|---|---|
@@ -163,6 +163,7 @@ type: "family"
 | 2026-10-17 | [[leakage-check\|Leakage check]] | finding |
 | 2026-10-17 | [[eval-game\|The eval game]] | finding |
 |  | [[day-1220-quant-money\|How much can we make a month from January?]] | research |
+|  | [[day-1220-quant-levels\|Were the old backtests aiming at the wrong target?]] | research |
 |  | [[day-1220-quant-events\|Do the bots trade worse on CPI / Fed / jobs / earnings days?]] | research |
 |  | [[day-1220-quant-edge\|Does the edge still hold?]] | research |
 

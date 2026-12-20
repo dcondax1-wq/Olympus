@@ -64,6 +64,9 @@ _backtest = the bot's rules replayed on futures data (costs in); paper / live = 
 
 ## Tested and rejected
 
+> [!failure]- 2026-12-20 day-1220-quant-levels: "LIT / ATLAS fail in 2021-25 because the ...
+> 2026-12-20 day-1220-quant-levels: "LIT / ATLAS fail in 2021-25 because the VIX-band target was computed on back-adjusted (too high) prices" - REJECTED as the explanation. True-level band (adjusted 18:00 open - the NQ_rolls offset): LIT 2021-25 PF 1.00 -> 0.97, -$126 -> -$3,373 (net > 0 in 2 of 4 years); 2026 H1 +$32.1k -> +$33.5k, Jul-Oct +$9.9k -> +$9.8k. ATLAS 2021-25 PF 1.11 -> 1.12, +$21.4k -> +$22.9k, max DD $17.6k -> $12.5k; 2026 unchanged. 5 pre-registered variants, $1.90 + 1 tick. The back-adjustment distorts only the band (+25-31% in 2021-23); fixing it is a research correction, not an edge. research/quant/levels/RESULT.md
+
 > [!failure]- 2026-12-20 day-1220-quant-money, ATLAS at FULL eval size on the 50K next to ...
 > 2026-12-20 day-1220-quant-money, ATLAS at FULL eval size on the 50K next to LIT (plan C, same run): Jan-Mar $7,041 / $5,496 / $1,019 / -$125 vs today $6,704 / $5,213 / $865 / -$98; 50K passes faster (median 4 vs 7-9 sessions) but funded blow-up within 6 months 77.2% vs 70.2% in the fresh market (gate: <= +5 points) and 2021-25 worst 5% -$740 vs -$556. REJECTED (risk gate). Re-confirms 12-07 "C = not better money".
 
