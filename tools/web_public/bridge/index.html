@@ -14,7 +14,7 @@
 <title>Bridge · OLYMPUS</title>
 <link rel="icon" href="../jarvis/icon-192.png?v=j10">
 <!-- BRIDGE (2026-11-03, owner: "a clear way we can connect you and ChatGPT"): every job for ChatGPT as a card with a ready
-     prompt (Copy) and where its result goes (handoff/inbox/<id>/ in nq-liquidity-engine, by Codex PR or a GitHub upload).
+     prompt (Copy) and where its result goes (handoff/inbox/<id>/ in dcondax1-wq/Olympus, branch pc, by Codex PR or a GitHub upload).
      Claude then builds the results in. Static: no network, nothing stored but which cards are ticked (localStorage). -->
 <style>
 /* Bridge in AGORA (docs/DESIGN_AGORA.md, owner 2026-11-09): marble, bronze, gold, olive, terracotta; serif headings; no neon, no glow, no aurora. */
@@ -166,7 +166,7 @@ details.fc .to, details.fc .files, details.fc .ingest { margin-top: 6px; }
     </div>
     <div class="step" id="s1">
       <label class="tk"><input type="checkbox" data-step="1"><span class="n">1</span><span class="st">Let ChatGPT see your GitHub</span></label>
-      <p>Tap the button. In ChatGPT tap <b>Connect to GitHub</b>, sign in, and say yes to the folder named <code>nq-liquidity-engine</code>. ChatGPT signs in by itself: never give anyone a password or a key. Cannot find it? In ChatGPT tap <b>Settings</b>, then <b>Apps</b> (also called Connectors), then <b>GitHub</b>.</p>
+      <p>Tap the button. In ChatGPT tap <b>Connect to GitHub</b>, sign in, and say yes to the folder named <code>Olympus</code>. ChatGPT signs in by itself: never give anyone a password or a key. Cannot find it? In ChatGPT tap <b>Settings</b>, then <b>Apps</b> (also called Connectors), then <b>GitHub</b>.</p>
       <div class="row"><a class="btn" id="open1" href="https://chatgpt.com/codex" target="_blank" rel="noopener">Open ChatGPT</a></div>
     </div>
     <div class="step" id="s2">
@@ -213,21 +213,21 @@ details.fc .to, details.fc .files, details.fc .ingest { margin-top: 6px; }
   </section>
   <script type="text/plain" id="onboardText">You are my build partner for OLYMPUS, my trading dashboards and Jarvis assistant. Claude (in Claude Code) does the
 engine, tests and publishing. You do creative and bulk work. We stay synced through one GitHub repo:
-demetrades2000-coder/nq-liquidity-engine (connect GitHub in ChatGPT / use Codex).
+dcondax1-wq/Olympus, branch pc (connect GitHub in ChatGPT / use Codex; the old nq-liquidity-engine repo is retired).
 
 Every time before you start:
 1. Read `handoff/SYNC.md` (the shared board: what is done, what is yours, what is Claude's, what is blocked).
 2. Read `handoff/inbox/README.md` and the newest job on https://dcondax1-wq.github.io/bridge/ .
 
 Rules:
-- Only add files under `handoff/inbox/<task-id>/` (open a pull request on branch `chatgpt/<task-id>`). Never edit the bots,
+- Only add files under `handoff/inbox/<task-id>/` (open a pull request from branch `chatgpt/<task-id>` into `pc`). Never edit the bots,
   `live_model*.json`, `engine/`, `.github/`, or any existing app.
 - No secrets, keys or logins anywhere. Plain files only: images (png/webp), JSON, SVG, text, small JS modules.
 - Paper trading only. Never anything that places or arms real orders.
 - When you finish, add one line to `handoff/inbox/<task-id>/DONE.md`: what you made, file list, anything Claude must wire.
 - If blocked, write `handoff/inbox/<task-id>/QUESTION.md` instead of guessing.
 
-Style of the owner: 18, iPhone, wants it premium and calm (classical Greece: marble, bronze, gold, olive; serif headings; NO neon, NO glow, NO sci-fi / cyber look), plain words.</script>
+Style of the owner (2026-12-20): iPhone app, today's look: black obsidian cards, neon purple only as lines, glow and accent on Home and money, ice blue on trading, a light/dark button on every page; NO gold, NO Greek or classical theme, NO serif fonts, NO purple backgrounds; plain words.</script>
   <nav class="tabs" role="tablist" aria-label="Bridge">
     <button type="button" role="tab" id="tab-jobs" data-tab="jobs" aria-selected="true">Jobs</button>
     <button type="button" role="tab" id="tab-lib" data-tab="lib" aria-selected="false">Library</button>
@@ -262,7 +262,7 @@ if (!window.BRIDGE_STATUS_LINE) window.BRIDGE_STATUS_LINE = function () {
 </script>
 <script>
 (function () {
-  var REPO = 'demetrades2000-coder/nq-liquidity-engine';
+  var REPO = 'dcondax1-wq/Olympus';
   var CTX = 'Context: I am building OLYMPUS, a set of phone web apps (three.js, calm classical Greek AGORA look: marble, bronze, gold #4a96c8, olive and terracotta on warm near-black #14110e, no neon, no sci-fi). ';
   // the jobs: id, title, tool (chatgpt = images / writing; codex = a pull request on the repo), why it matters, where it goes, the prompt
   var JOBS = [
@@ -295,7 +295,7 @@ if (!window.BRIDGE_STATUS_LINE) window.BRIDGE_STATUS_LINE = function () {
       p: 'Give me exact step-by-step instructions (for someone who is not a coder) to sync my Obsidian vault to a PRIVATE GitHub repo called obsidian-vault using the Obsidian Git community plugin, on both iPhone and Windows. Then suggest a folder layout: Daily, Notes, Trading, Gym, Goals, OLYMPUS. Then how to make a fine-grained GitHub token with Contents read/write on only that repo.' },
     { id: 'ascend', t: 'Finish Ascend', tool: 'chatgpt', why: 'Your looksmaxing dashboard, inside Jarvis.',
       to: 'send the live link to Claude',
-      p: 'Finish my Ascend (looksmaxing / self-improvement) dashboard and host it free (Netlify or Vercel). Follow this spec for it to plug into my hub app: https://github.com/' + REPO + '/blob/main/docs/JARVIS_APPS.md . Calm classical Greek AGORA look (marble, bronze, gold, olive; no neon), phone first, a jarvis.json live card with a theme colour.' },
+      p: 'Finish my Ascend (looksmaxing / self-improvement) dashboard and host it free (Netlify or Vercel). Follow this spec for it to plug into my hub app: https://github.com/' + REPO + '/blob/pc/docs/JARVIS_APPS.md . Calm classical Greek AGORA look (marble, bronze, gold, olive; no neon), phone first, a jarvis.json live card with a theme colour.' },
     { id: 'codex-portal', t: 'Polish one app with ChatGPT', tool: 'codex', why: 'More apps upgraded without spending Claude usage.',
       to: 'a pull request on ' + REPO + ' (branch chatgpt/<app>)',
       p: 'Repo ' + REPO + '. Read docs/OLYMPUS_RENDER.md and docs/OLYMPUS_DESIGN.md. Pick ONE app folder under tools/web_public/ (start with tyche/, then oracle/, fates/, mind/, arena/) and move its three.js scene onto the shared render core in tools/web_public/olympus/render.js and materials.js (tone mapping, environment light, bloom, real materials). Keep the app working on iPhone at 60 fps, keep its tests passing (tests/test_<app>*.py), touch only that app folder and its test, and open a pull request on a branch chatgpt/<app>. Do not touch engine/, live_model*.json or anything trading-related.' },
@@ -406,7 +406,7 @@ if (!window.BRIDGE_STATUS_LINE) window.BRIDGE_STATUS_LINE = function () {
   /* ---- Test the link: everything here stays on the phone. ChatGPT is asked to read the LINK WORD line of handoff/SYNC.md in the repo and answer
      "LINK OK <word>"; only a ChatGPT that can really see the repo knows the word. The check is a pure function (no request, nothing sent). ---- */
   var WORD = 'KESTREL';                           // must be the LINK WORD line of handoff/SYNC.md (tests/test_bridge_page.py checks it)
-  var TEST_MSG = 'Link test. Please open my GitHub repo demetrades2000-coder/nq-liquidity-engine, read the file handoff/SYNC.md, and find the line that starts with LINK WORD. ' +
+  var TEST_MSG = 'Link test. Please open my GitHub repo dcondax1-wq/Olympus on branch pc, read the file handoff/SYNC.md, and find the line that starts with LINK WORD. ' +
     'Then answer with ONE line only, exactly: LINK OK followed by that word. Nothing else, no other words.';
   var SECRET = /gh[pousr]_[A-Za-z0-9]{20,}|github_pat_|\bsk-[A-Za-z0-9_-]{16,}|-----BEGIN|AKIA[0-9A-Z]{12,}|password\s*[:=]|\btoken\s*[:=]/i;
   function checkLink(raw) {

@@ -1,0 +1,48 @@
+# The quant program (started 2026-12-20)
+
+Owner 2026-12-20: "Your goal, in addition with ChatGPT, is to become a quant ... Find more than just lit and atlas ... It's not a
+goal, it's a job." This page is the job description, the pipeline and the scoreboard. Paper only: research never changes the bots;
+a survivor becomes a yes/no card and only the owner's yes changes live (protocol: `.claude/skills/strategy-test/SKILL.md`).
+
+## Where we stand (honest)
+- Proven edges: LIT (liquidity-sweep reversal) and ATLAS (London EMA pullback + MACD divergence at a sweep). Both made almost all
+  their money in 2026; in 2021-25 conditions an eval passes about 1 time in 4 instead of 9 in 10
+  (`research/handoff/2026-12-07/quant/FINAL_REPORT.md`).
+- Already tested on NQ since October, all rejected: over 100 ideas (66 in the 12-07 round, 22 famous published strategies, 12
+  pro-trader rules, factory and idea-mill batches, regime / order-flow / ML filters). Simple one-market NQ rules are mined out;
+  `docs/TESTED_AND_REJECTED.md` is the list. Re-testing them wastes the owner's money.
+- So the new ground is: the fresh data window (Oct 17-Dec 17, never used by any fit), event days, markets that do not move with
+  the Nasdaq (needs one TradingView export), the money plan, and ChatGPT's sourced ideas.
+
+## Pipeline (every idea, same way)
+1. Intake: ChatGPT (Bridge Library "Quant research", `handoff/CHATGPT_QUANT_BRIEF.md`), the owner, the lanes, the finder rounds.
+2. Check: `python tools/mnemosyne.py search <words>` + `docs/TESTED_AND_REJECTED.md`; already rejected = stop, say where.
+3. Pre-register: the variants in `research/quant/<lane>/PREREG.md`, committed before any run; count every variant.
+4. Test: futures data only, costs in ($1.90 / micro round trip + 1 tick every fill), four periods (2021-10..2025-12, 2026 Jan-Jun,
+   Jul 1-Oct 16, fresh Oct 17-Dec 17), placebo (random side, random time), deflated Sharpe, eval pass odds and days at the real
+   prices (Builder 50K $91.80, 25K $63 / $43).
+5. Verdict: survivor = net > 0 and PF >= 1.15 in every period, both placebo p < 0.05, DSR >= 0.95, 2-4 trades/week -> yes/no card.
+   Otherwise a dated line in `docs/TESTED_AND_REJECTED.md` + a write-up in `research/writeups/`.
+6. Owner yes -> live change protocol (both live_model files, lit_losses, model_versions, test_lit_live, ninjatrader selftest),
+   never 01:50-16:00 ET.
+
+## Lanes (cloud helpers, research only)
+| Lane (branch) | Question | Started |
+|---|---|---|
+| day-1220-quant-edge | Does the edge still hold on fresh data? Why 2026? An alarm on the bots' own results that says fast when the edge dies | 12-20 |
+| day-1220-quant-events | LIT / ATLAS on CPI, jobs, FOMC days vs normal days (the queued "event test") + up to 4 new event strategies | 12-20 |
+| day-1220-quant-markets | Gold, crude, 10-year, euro, Russell, Dow: contract table, importer, harness, pre-registered tests, the export ask | 12-20 |
+| day-1220-quant-money | January money plan: Monte Carlo of today's accounts vs +1/+2/+3 evals, 2026 vs 2021-25 conditions, worst case in $ | 12-20 |
+
+## ChatGPT pairing
+- ChatGPT FINDS and DOCUMENTS ideas with sources (it does not backtest): the brief lists our data, the rules, everything already
+  rejected and the exact answer format, so its ideas arrive testable and new.
+- The owner copies a job from the Bridge page (Library, "Quant research": new ideas / other markets / event days) or the brief,
+  pastes it into ChatGPT, then pastes ChatGPT's answer to Claude (or ChatGPT saves it as `handoff/inbox/<job id>/IDEAS.md`).
+- Claude screens every idea (step 2), runs the new ones through the pipeline and reports: survivors as yes/no cards, the rest as
+  rejected lines, each with $.
+
+## Scoreboard
+| Date | Ideas in | Already tested | Run | Survivors | Live changes |
+|---|---|---|---|---|---|
+| 2026-12-20 | 4 lanes started | - | - | - | none |

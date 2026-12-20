@@ -14,15 +14,16 @@ import os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "tools", "web_public", "bridge", "jobs.json")
-CTX = ("Context: I am building OLYMPUS, a set of phone web apps (three.js, calm classical Greek AGORA look: marble, bronze, gold #4a96c8, olive and terracotta "
-       "on warm near-black #14110e; no neon, no sci-fi). I am 18 and use an iPhone. Use plain words.")
+CTX = ("Context: I am building OLYMPUS, a set of phone web apps (three.js; today's look, 2026-12-20: black obsidian cards, neon purple "
+       "accents on Home and money pages, ice blue on trading pages, a light/dark button on every page; no gold, no Greek or classical theme, "
+       "no serif fonts, no purple backgrounds). I use an iPhone. Use plain words.")
 CAPS = "File limits: PNG / WebP up to 5 MB each, SVG up to 200 KB, JSON up to 1 MB, Markdown / text up to 200 KB, JS up to 100 KB."
 
 CATS = [
     ("textures", "Textures and skies"), ("art", "App icons and splash art"), ("logo", "Logos and glyphs"), ("sound", "Sound-design briefs"),
     ("copy", "Copywriting"), ("lore", "Lore and story"), ("obsidian", "Obsidian vault"), ("strategy", "Strategy brainstorms"),
     ("research", "Research summaries"), ("fixtures", "Test data"), ("docs", "Docs polish"), ("mockup", "UI mockups"), ("names", "Names and taglines"),
-    ("money", "Money and prop firms"),
+    ("money", "Money and prop firms"), ("quant", "Quant research"),
 ]
 APPS = "Jarvis, Zenith, Oracle, Odeon, Fates, Data City, Daphne, Prometheus, Pantheon, Mind, Arena, Kalshi, Tyche, Hermes, Plutus, Ares, Athena, Forum, Labyrinth, Argus, Nemesis, Chronos, Hephaestus, Bridge"
 
@@ -33,6 +34,20 @@ MONEY = ("Money job. Rules: research and plain-words explanation only; this is n
          "invent a number, a code or a rule. Never ask me for passwords, API keys, account numbers, SSN, ID or bank details, and never put any in a file. Nothing here places or "
          "arms an order (paper only). Plain words, short sentences, tables where they help.\n\nThe task: ")
 MONEY_TAX = MONEY.replace("The task: ", "Tax topics: I am a US person; rules differ by state and by year, so say which tax year you mean and give the question to ask a CPA wherever the answer depends on my situation.\n\nThe task: ")
+
+# the quant jobs (2026-12-20, owner: "become a quant ... I will pair ChatGPT up into finding research to do"): the prompt is the brief in
+# handoff/CHATGPT_QUANT_BRIEF.md (everything below its first '---' line), so the Bridge and the brief never drift apart.
+BRIEF = os.path.join(ROOT, "handoff", "CHATGPT_QUANT_BRIEF.md")
+
+
+def quant_brief(path: str = BRIEF) -> str:
+    try:
+        with open(path, encoding="utf-8") as fh:
+            text = fh.read()
+    except OSError:
+        return ""
+    return text.split("\n---\n", 1)[1].strip() if "\n---\n" in text else ""
+
 
 # (id, cat, title, makes, minutes, difficulty, files, body)
 J = [
@@ -284,8 +299,22 @@ J = [
     ("money-business-setup", "money", "Business setup questions", "Do I need an LLC, an EIN or a separate bank account? Questions for a CPA", 8, "easy",
      ["business-setup-questions.md"],
      MONEY_TAX + "I am 18 and may earn payouts from prop firms. Write a plain-words guide to the questions to ask a CPA (and, where it fits, a lawyer) about: whether to keep trading income as a sole proprietor, when an LLC or an EIN could make sense, a separate bank account for payouts and fees, how a firm usually pays and what form it sends, state registration, and what to do about estimated taxes. business-setup-questions.md = 20 questions with a one-line 'why this matters' each and a 'what to bring to the CPA' checklist. Never ask me for or write my SSN, ID or bank details."),
+    # ---------------------------------------------------------------- quant research (2026-12-20: ChatGPT finds sourced ideas, Claude tests them)
+    ("quant-ideas-new", "quant", "New strategy ideas with sources", "5-10 testable ideas that are not on our rejected list, each with a source", 20, "hard",
+     ["IDEAS.md"],
+     "This job: look across all four areas and give the 5 to 10 best ideas, best first."),
+    ("quant-other-markets", "quant", "Edges in gold, crude, bonds, euro", "Documented intraday effects in markets that do not move with the Nasdaq", 20, "hard",
+     ["IDEAS.md"],
+     "This job: only area 1 (other markets): micro gold MGC, micro crude MCL, the micro 10-year and micro euro M6E. For each market also give its "
+     "regular session times in New York time and its scheduled reports (day and time)."),
+    ("quant-events", "quant", "Event-day effects", "Documented intraday effects around US data releases and market-structure flows", 15, "hard",
+     ["IDEAS.md"],
+     "This job: only area 2 (scheduled US releases) and area 3 (0DTE options and dealer hedging, the closing auction, index and ETF flows, roll weeks)."),
 ]
 INGEST = {
+    "quant-ideas-new": "python tools/bridge_ingest.py previews IDEAS.md. Claude checks every idea against MNEMOSYNE and the rejected list, pre-registers the new ones and backtests them with costs; results go to research/quant/.",
+    "quant-other-markets": "python tools/bridge_ingest.py previews IDEAS.md. Claude adds each market idea to the markets queue (research/quant/markets/); it runs once the owner's TradingView export of that market lands.",
+    "quant-events": "python tools/bridge_ingest.py previews IDEAS.md. Claude checks each idea against the rejected list and the event-day lane, then backtests the new ones on the event calendar (research/quant/events/).",
     "money-prop-compare": "python tools/bridge_ingest.py lists prop-firms.md and prop-firms.json under Deliveries (text only, never run). Claude reads the json, checks each row against the firm's page, and updates the prop-firm prices and rules in docs/ (the owner's real prices stay as they are).",
     "money-discount-codes": "python tools/bridge_ingest.py previews discount-codes.md. Claude re-checks every code that is not marked UNVERIFIED and quotes only checked ones, next to the owner's real prices.",
     "money-payout-rules": "python tools/bridge_ingest.py previews both files. Claude compares them with the MFFU payout rules already in docs/ and turns the checklist into the pre-payout checklist.",
@@ -308,7 +337,7 @@ INGEST = {
     "money-business-setup": "python tools/bridge_ingest.py previews the questions. Claude adds them to the CPA question page; the owner decides after he has talked to a CPA.",
 }
 
-RULES = ("How to deliver (the OLYMPUS sync rules): only add files under handoff/inbox/{id}/ (open a pull request on branch chatgpt/{id}); never edit the "
+RULES = ("How to deliver (the OLYMPUS sync rules): only add files under handoff/inbox/{id}/ (open a pull request from branch chatgpt/{id} into branch pc of dcondax1-wq/Olympus); never edit the "
          "bots, live_model*.json, engine/, .github/ or any existing app; no secrets, keys, tokens or logins anywhere; plain files only (PNG / WebP, SVG, JSON, "
          "Markdown, text; no scripts); paper trading only, nothing that places or arms real orders. When finished, add one line to handoff/inbox/{id}/DONE.md: "
          "what you made, the file list, and anything Claude must wire. If you are blocked, write handoff/inbox/{id}/QUESTION.md instead of guessing. "
@@ -319,7 +348,8 @@ def jobs():
     out = []
     for (jid, cat, title, makes, minutes, diff, files, body) in J:
         files = list(files)
-        prompt = f"Job {jid}. {CTX}\n\n{body}\n\nFiles to deliver (exact names): {', '.join(files)}.\n\n{RULES.format(id=jid)}"
+        head = quant_brief() if cat == "quant" else CTX
+        prompt = f"Job {jid}. {head}\n\n{body}\n\nFiles to deliver (exact names): {', '.join(files)}.\n\n{RULES.format(id=jid)}"
         job = {"id": jid, "cat": cat, "title": title, "makes": makes, "tool": "chatgpt", "prompt": prompt, "files": files + ["DONE.md"],
                "lands": f"handoff/inbox/{jid}/", "minutes": minutes, "difficulty": diff}
         if jid in INGEST:

@@ -275,6 +275,8 @@ def part_browser():
             p3.wait_for_function("document.querySelectorAll('#delList .card').length > 0")
             check("d. #deliveries opens that tab; one delivery card per valid id (a hostile id is dropped), the tab says 'Deliveries 1'", p3.evaluate("document.querySelectorAll('#delList .card').length") == 1
                   and p3.inner_text("#tab-del") == "Deliveries 1" and p3.evaluate("document.getElementById('p-del').hidden") is False)
+            p3.wait_for_selector("#delList img", state="attached")
+            p3.locator("#delList img").first.scroll_into_view_if_needed()   # thumbnails are loading=lazy: a phone loads them as they scroll in
             p3.wait_for_function("document.querySelector('#delList img') && document.querySelector('#delList img').complete")
             check("d. image thumbnails load from deliveries/<id>/<name>; a hostile file name is not made into an image", p3.evaluate("document.querySelectorAll('#delList img').length") == 1
                   and "deliveries/tex-marble-white/marble-white-albedo.png" in p3.get_attribute("#delList img", "src") and p3.evaluate("document.querySelector('#delList img').naturalWidth") == 1)
@@ -362,9 +364,9 @@ def part_link(br, url):
     p.click("#copyTest")
     clip = p.evaluate("navigator.clipboard.readText()")
     check("d. 'Copy the test message' copies a message that names handoff/SYNC.md, the LINK WORD line and the one-line answer 'LINK OK <word>' (and not the word itself)",
-          "handoff/SYNC.md" in clip and "LINK WORD" in clip and "LINK OK" in clip and "KESTREL" not in clip and "demetrades2000-coder/nq-liquidity-engine" in clip, clip[:100])
+          "handoff/SYNC.md" in clip and "LINK WORD" in clip and "LINK OK" in clip and "KESTREL" not in clip and "dcondax1-wq/Olympus" in clip and "branch pc" in clip and "nq-liquidity-engine" not in clip, clip[:100])
     reqs.clear()
-    p.on("request", lambda r: reqs.append(r.url))
+    p.on("request", lambda r: None if "icon" in r.url.split("?")[0].rsplit("/", 1)[-1] else reqs.append(r.url))   # the browser may fetch the tab icon late: not a send
 
     def res(text):
         p.fill("#linkIn", text)
