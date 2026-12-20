@@ -352,13 +352,22 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--check", action="store_true", help="exit 1 when trades.json would change")
     ap.add_argument("--out", default=OUT)
-    ap.add_argument("--fetch", action="store_true", help="first git fetch olympus data and copy the day folders to data/pc_days/")
+    ap.add_argument("--fetch", action="store_true", help="first make the PC's last 5 finished sessions complete in data/pc_days/ (asks the PC "
+                    "over ntfy for a missing / mid-session / incomplete day: tools/live_trades.fetch_days)")
     ap.add_argument("--pc", action="store_true", help="read the PC's newest status post for each eval account's balance truth (on with --fetch)")
     ap.add_argument("--pc-days", default=None, help=argparse.SUPPRESS)
     ap.add_argument("--pc-post", default=None, help=argparse.SUPPRESS)       # tests: a merged status post file instead of the network
     a = ap.parse_args(argv)
-    if a.fetch:
-        print(LT.fetch_days()[1])
+    post = None
+    if a.fetch and a.pc_days is None:
+        # day-1220-dataflow: the PC's newest status post names each account's last fill day; a finished session whose folder is missing,
+        # was packed mid-session or lacks such a fill is asked from the PC again before the rebuild (tools/live_trades.fetch_days)
+        try:
+            from tools import truth_check as TC
+            post, _why = TC.pc_post(_load(os.path.join(ROOT, "tools", "web_public", "status_feed.json"), {}) or {})
+        except Exception:  # noqa: BLE001 - offline: the day folders are checked on their own
+            post = None
+        print(LT.fetch_days(fills=LT.pc_fills(post))[1])
     text = dump(build(a.pc_days))
     old_live = [t for t in ((_load(a.out, {}) or {}).get("trades") or []) if t.get("src") == "live"]
     if a.pc_days is None and old_live:
@@ -374,6 +383,14 @@ def main(argv=None) -> int:
         ob = (_load(a.out, {}) or {}).get("data_branch") or None
         if ob and (not b.get("data_branch") or str(ob.get("to") or "") > str(b["data_branch"].get("to") or "")):
             b["data_branch"] = ob                          # no newer PC day folders here: keep what the file already knew
+            text = dump(b)
+        elif ob and b.get("data_branch") and str(ob.get("from") or "9") < str(b["data_branch"].get("from") or ""):
+            # day-1220-dataflow: this container holds only the last few PC days: the file's span stays from its first day (a pull of
+            # 5 days said "days 5 from 12-14" over 58 days of history)
+            nb = b["data_branch"]
+            extra = sum(1 for d in nb.get("bars") or [] if d > str(ob.get("to") or ""))
+            b["data_branch"] = {**nb, "from": ob["from"], "days": int(ob.get("days") or 0) + max(extra, 1 if nb.get("to", "") > ob.get("to", "") else 0),
+                                "bars": sorted(set(ob.get("bars") or []) | set(nb.get("bars") or []))[-60:]}
             text = dump(b)
         if lost:
             for t in lost:
@@ -396,7 +413,7 @@ def main(argv=None) -> int:
     if a.pc_post:
         pt = pc_truth(_load(a.pc_post, None))
     elif a.fetch or a.pc:
-        pt = pc_truth()
+        pt = pc_truth(post) if post else pc_truth()
     old_pt = (_load(a.out, {}) or {}).get("pc_truth")
     if pt is None and isinstance(old_pt, dict) and old_pt.get("a"):
         pt = old_pt

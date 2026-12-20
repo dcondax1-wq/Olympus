@@ -43,7 +43,11 @@ Same as kalshi-am with `--run pm` (windows 16:00 and 16:45 ET); the table adds w
 3. `pip install -q numba` if missing, then `python -X utf8 tools/market_learn_weekly.py --nightly --ideamill 200 --forecast --health --litlearn`.
 4. `python -X utf8 tools/forward_paper.py`.
 5. `python -X utf8 tools/build_brain_learn.py` and `python -X utf8 tools/build_money_health.py`.
-6. NQ site data: `python -X utf8 tools/trading_export.py --fetch` (check no real account last-4 / id lands in it: public repo), then
+6. NQ site data: `python -X utf8 tools/trading_export.py --fetch` (check no real account last-4 / id lands in it: public repo; day-1220-dataflow:
+   --fetch now asks the PC again for any of the last 5 finished sessions whose day folder is missing, was packed mid-session, or lacks a
+   fill the PC's status post reports, up to ~9 min; its first line says which days and the result: say it in the reply), then
+   `python -X utf8 tools/missed_ledger.py` (day-1220-dataflow: every backtest signal -> taken / why not + $ from the new trades.json; ~5 s;
+   learn_night's livegap step is skipped below, so it had stopped at 12-14), then
    `python -X utf8 tools/learn_night.py --fetch --skip pull,backfill,oos,ofgrad,livegap,costs,anatomy,lab,learned,decide,hub,blitz,forward,oflearn,brain`
    (night-1217: the "edge" step runs again: ATLAS replay on the new bars -> stored run atlas_fresh_fixed -> tools/edge_health.py ->
    tools/web_public/edge.json; ~1 min, needs numba from step 3; skipped here before, nothing else rebuilt edge.json, so it went 2+ days stale),
@@ -55,10 +59,12 @@ Same as kalshi-am with `--run pm` (windows 16:00 and 16:45 ET); the table adds w
    tools/hubs/rates_build.py` (data hub 10 Rates & Fed: Treasury curve, FOMC calendar + statement redline, NQ on Fed days ->
    nq/hubs/rates.json; ~5 s) (each: if it fails, note it and go on; never fake data).
 7. `python -X utf8 tools/build_brain_hub.py`, `python -X utf8 tools/build_research_hub.py`, and `python -X utf8 tools/prometheus_nightly.py` if it exists.
+   Then `python -X utf8 tools/obsidian_brain.py` (day-1220-dataflow: the ZEUS Brain vault's Day / Week / Account notes from tonight's
+   trades.json; step 6 skips learn_night's own `brain` step, so without this the vault only moved at landings and missed 12-16..12-18).
 8. Park the data/*.csv that step 1's --commit-data did NOT commit (start section), then commit only research/learn/*, research/ideamill/*, research/livegap/*,
-   research/forecast/*, research/health/*, research/forward/*, tools/web_public/brain/learn.json, tools/web_public/trading/bands.json,
+   research/forecast/*, research/health/*, research/forward/*, research/missedledger/ledger.json, tools/web_public/nq/missed_ledger.json, tools/web_public/brain/learn.json, tools/web_public/trading/bands.json,
    the edge step's files (research/lab/edge_health.json, tools/web_public/edge.json, research/runs/atlas_fresh_fixed.json,
-   research/runs/index.json, research/second/atlas_more_fresh.json),
+   research/runs/index.json, research/second/atlas_more_fresh.json), `vault/` (step 7's ZEUS Brain rebuild),
    tools/web_public/business/forecast.json, tools/web_public/aegis/data/*.json (not *.fixture.json), the hub files step 7 rebuilt, and
    the files step 6 changed under tools/web_public/ (nq/*.json, nq/hubs/liquidity.json, nq/hubs/crawler.json, nq/hubs/earnings.json, nq/hubs/rates.json, trading/*.json; never a
    bot file, never live_model*) as "Nightly learning <ET date>", and push with `python tools/ship.py` (if ship stops on a stale hub file, rebuild it as

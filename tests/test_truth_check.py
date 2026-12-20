@@ -228,9 +228,60 @@ def shut_hours():
           set(TC.SESSION_FEEDS) == {"home.json", "data.json", "nq/brief.json", "edge.json"} and "pc" not in TC.SESSION_FEEDS, TC.SESSION_FEEDS)
 
 
+def dataflow_ages():
+    """day-1220-dataflow: every nq/hubs/*.json (crawler too), trades.json's LIVE part and the vault's newest Day note have an age check"""
+    import datetime as _dt
+    import tempfile
+    from zoneinfo import ZoneInfo
+    et = ZoneInfo("America/New_York")
+    ts = lambda *a: _dt.datetime(*a, tzinfo=et).timestamp()  # noqa: E731
+    now = ts(2026, 12, 22, 10, 0)                         # a Tuesday morning
+    A = lambda s: TC.any_age(now, s)  # noqa: E731
+    check("f. any_age reads every stamp shape the hub builders write (-05:00, -0500, Z, ' ET', ' UTC', a bare day = its end)",
+          abs(A("2026-12-22T09:00:00-05:00") - 3600) < 1 and abs(A("2026-12-22T09:00:00-0500") - 3600) < 1
+          and abs(A("2026-12-22T14:00:00Z") - 3600) < 1 and abs(A("2026-12-22T09:00 ET") - 3600) < 1
+          and abs(A("2026-12-22 14:00 UTC") - 3600) < 1 and abs(A("2026-12-21") - (10 * 3600 + 60)) < 1 and A("soon") is None,
+          [A(x) for x in ("2026-12-22T09:00:00-05:00", "2026-12-22T09:00:00-0500", "2026-12-22T14:00:00Z", "2026-12-22T09:00 ET", "2026-12-21")])
+    check("f. hub_age: 'built' when 'asof' is only a data day (gamma, twin_days); scores.json = its newest graded day",
+          abs(TC.hub_age({"asof": "2026-12-18", "built": "2026-12-22 14:00 UTC"}, "nq/hubs/gamma.json", now) - 3600) < 1
+          and abs(TC.hub_age({"days": [{"day": "2026-12-18"}, {"day": "2026-12-21"}]}, "nq/hubs/scores.json", now) - (10 * 3600 + 60)) < 1)
+    check("f. every hub file in tools/web_public/nq/hubs is checked (crawler.json and orderflow.json among them)",
+          "nq/hubs/crawler.json" in TC.HUBS and "nq/hubs/orderflow.json" in TC.HUBS and "nq/hubs/index.json" in TC.HUBS, TC.HUBS)
+    with tempfile.TemporaryDirectory() as td:
+        site = os.path.join(td, "site")
+        shutil.copytree(os.path.join(FX, "site"), site)
+        os.makedirs(os.path.join(site, "nq", "hubs"), exist_ok=True)
+        for p in TC.HUBS:
+            json.dump({"id": p, "asof": "2026-12-21T23:30:00-05:00"}, open(os.path.join(site, p), "w"))
+        json.dump({"id": "orderflow", "asof": "2026-11-26T23:55:00-05:00"}, open(os.path.join(site, "nq/hubs/orderflow.json"), "w"))
+        os.remove(os.path.join(site, "nq/hubs/crawler.json"))
+        tj = json.load(open(os.path.join(site, "trading", "trades.json"), encoding="utf-8")) if os.path.exists(os.path.join(site, "trading", "trades.json")) else {}
+        tj["upto"] = {**(tj.get("upto") or {}), "live_lit": "2026-12-15", "live_atlas": "2026-12-15"}
+        tj["data_branch"] = {"from": "2026-09-27", "to": "2026-12-17", "days": 57}
+        os.makedirs(os.path.join(site, "trading"), exist_ok=True)
+        json.dump(tj, open(os.path.join(site, "trading", "trades.json"), "w"))
+        post = json.load(open(os.path.join(FX, "pc_post.json"), encoding="utf-8"))
+        post["k7"] = {"a": [{"id": "lit", "lf": "2026-12-17", "base": "fill"}]}
+        post["reporter"]["t"] = now - 300
+        pf = os.path.join(td, "post.json")
+        json.dump(post, open(pf, "w", encoding="utf-8"))
+        R = TC.feed_checks(site, now, pf)
+    pr = {}
+    for p in R["problems"]:
+        pr[(p["where"], p["level"])] = (pr.get((p["where"], p["level"])) or "") + " | " + p["what"]
+    check("f. a 26-day-old orderflow.json is a warn that names the owner's one step (engine.ofgitpush --signin)",
+          "ofgitpush --signin" in pr.get(("nq/hubs/orderflow.json", "warn"), ""), pr)
+    check("f. a missing hub file (crawler.json) is 'bad: could not load'; a fresh hub (dayplan) is not flagged",
+          ("nq/hubs/crawler.json", "bad") in pr and not any(w == "nq/hubs/dayplan.json" for w, _l in pr), pr)
+    check("f. trades.json whose data branch reaches 12-17 but whose live trades stop at 12-15 while the PC filled on 12-17: a warn "
+          "(the 12-18 miss: it was called current)", "the PC filled a trade on 2026-12-17" in pr.get(("trading/trades.json", "warn"), ""), pr)
+    check("f. the vault's newest Day note has an age (repo vault/)", "vault Day note" in R["ages"], R["ages"])
+
+
 if __name__ == "__main__":
     main()
     shut_hours()
+    dataflow_ages()
     n, ok = len(RES), sum(RES)
     print(f"\n{ok}/{n} passed")
     sys.exit(0 if ok == n else 1)

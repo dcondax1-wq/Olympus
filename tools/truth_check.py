@@ -3,7 +3,7 @@ account shows the same $ everywhere").
 
 Read only. It never posts, places, arms or writes outside its report. Two passes:
   1. feeds: the published site's JSON (home.json, data.json, trades.json, payday.json, fleet_plan.json, brief.json, edge.json, k8.json, decisions.json,
-     news_week.json, accounts.json) + the PC's 15-minute status post (ntfy, decoded with tools/pc_feed.py) = the TRUTH per account
+     news_week.json, accounts.json, every nq/hubs/*.json incl. crawler.json; day-1220-dataflow) + the vault's newest Day note (repo) + the PC's 15-minute status post (ntfy, decoded with tools/pc_feed.py) = the TRUTH per account
      (balance, room, to pass / to payout, today, last trade). Flags: a feed that carries other numbers under a real account id, a feed older
      than its stated age, a planned account the PC does not list, the last trade missing from a file.
   2. pages (--pages, Chromium): every visible app of the doors at 390 x 844, after its feeds load: any $ that looks like a balance or a room
@@ -59,6 +59,67 @@ MAX_AGE = {"pc": 20 * 60, "home.json": 6 * 3600, "data.json": 26 * 3600, "nq/bri
 # finder 12-20: feeds that only move with a trading session get the CME's shut hours on top of their allowance (a Sunday-morning round
 # called edge.json and home.json stale though no session had traded since Friday's close)
 SESSION_FEEDS = ("home.json", "data.json", "nq/brief.json", "edge.json")
+# day-1220-dataflow: every data hub file (nq/hubs/*.json, the nightly tools/hubs/nightly.py + the hub builders), the crawler, the live part of
+# trades.json and the ZEUS Brain vault's newest Day note have an age check too (docs/DATA_FLOW.md lists each one's builder and max age).
+# All of them move with the trading week, so the CME's shut hours (closed_s) are added to their allowance like the SESSION_FEEDS.
+HUB_DIR = os.path.join(ROOT, "tools", "web_public", "nq", "hubs")
+try:
+    HUBS = sorted("nq/hubs/" + f for f in os.listdir(HUB_DIR) if f.endswith(".json"))
+except OSError:
+    HUBS = []
+HUB_MAX_S = 30 * 3600                     # a nightly hub: one night's run (~23:30 ET) + slack
+HUB_MAX = {"nq/hubs/earnings.json": 3 * 86400, "nq/hubs/rates.json": 3 * 86400,     # the earnings / rates hubs move a few times a week
+           "nq/hubs/scores.json": 8 * 86400}                                         # the hub scorecard adds a graded day now and then
+WHY_OLD = {"nq/hubs/orderflow.json": "the PC's nightly order-flow push (branch of-store) was never switched on: "
+                                     "python -X utf8 -m engine.ofgitpush --signin on the PC, once (docs/DATA_PIPE.md)"}
+VAULT_DAYS = os.path.join(ROOT, "vault", "ZEUS Brain", "Days")
+VAULT_MAX_S = 30 * 3600
+AGE_FEEDS = SESSION_FEEDS + tuple(HUBS) + ("trading/trades.json", "vault Day note")
+
+
+def any_age(now: float, s) -> float | None:
+    """now - the time a stamp names; reads every stamp shape the hub builders write: ISO with an offset ('-05:00', '-0500', 'Z'),
+    'YYYY-MM-DDTHH:MM[:SS] ET', 'YYYY-MM-DD HH:MM UTC', a bare day (its end, 23:59 ET). None when it is not a time."""
+    if s is None:
+        return None
+    t = str(s).strip()
+    try:
+        from zoneinfo import ZoneInfo
+        et = ZoneInfo("America/New_York")
+        m = re.fullmatch(r"(\d{4}-\d{2}-\d{2})", t)
+        if m:
+            return now - dt.datetime.combine(dt.date.fromisoformat(t), dt.time(23, 59), et).timestamp()
+        m = re.fullmatch(r"(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2}(?::\d{2})?)\s*(ET|UTC)", t)
+        if m:
+            x = dt.datetime.fromisoformat(f"{m.group(1)}T{m.group(2)}")
+            return now - x.replace(tzinfo=et if m.group(3) == "ET" else dt.timezone.utc).timestamp()
+        t = re.sub(r"([+-]\d{2})(\d{2})$", r"\1:\2", t.replace("Z", "+00:00"))
+        x = dt.datetime.fromisoformat(t)
+        return now - (x if x.tzinfo else x.replace(tzinfo=et)).timestamp()
+    except (TypeError, ValueError):
+        return None
+
+
+def hub_age(j, path: str, now: float) -> float | None:
+    """The age of one hub file: its build time ('built' when 'asof' is only a data day: gamma, twin_days), else 'asof', else its newest
+    graded day (scores.json)."""
+    j = j if isinstance(j, dict) else {}
+    a = str(j.get("asof") or "")
+    if j.get("built") and (not a or re.fullmatch(r"\d{4}-\d{2}-\d{2}", a)):
+        return any_age(now, j["built"])
+    if a:
+        return any_age(now, a)
+    days = [str(d.get("day")) for d in (j.get("days") or []) if isinstance(d, dict) and d.get("day")]
+    return any_age(now, max(days)) if days else any_age(now, j.get("built") or j.get("made"))
+
+
+def vault_age(now: float, days_dir: str = VAULT_DAYS) -> tuple:
+    """(age, newest day) of the ZEUS Brain vault's newest Day note (vault/ZEUS Brain/Days/Day YYYY-MM-DD.md); (None, None) without one."""
+    try:
+        ds = sorted(m.group(1) for f in os.listdir(days_dir) for m in [re.fullmatch(r"Day (\d{4}-\d{2}-\d{2})\.md", f)] if m)
+    except OSError:
+        return None, None
+    return (any_age(now, ds[-1]), ds[-1]) if ds else (None, None)
 
 
 def closed_s(t0: float, t1: float) -> float:
@@ -381,11 +442,18 @@ def feed_checks(site: str, now: float, feed_file: str | None = None) -> dict:
             return now - dt.datetime.fromisoformat(str(s)[:10] + "T23:59:00+00:00").timestamp()
         except (TypeError, ValueError):
             return None
-    trades_age = day_age(_d(tj.get("data_branch")).get("to")) if tj.get("data_branch") else None
+    # day-1220-dataflow: the age of trades.json = its newest LIVE trade day (upto.live_*), not the data branch's newest day folder: on 12-18
+    # the folders reached 12-17 while the live rows stopped at 12-15, and this check called the file current
+    live_to = max([str(v) for k, v in _d(tj.get("upto")).items() if str(k).startswith("live_") and v] or [""]) or None
+    trades_to = live_to or (_d(tj.get("data_branch")).get("to") if tj.get("data_branch") else None)
+    trades_age = day_age(trades_to) if trades_to else None
     fills = [str(r.get("lf")) for r in _l(_d(_d(L).get("k7")).get("a")) if isinstance(r, dict) and r.get("lf")] + \
         [str(row["last"]["day"]) for row in T.values() if _d(row.get("last")).get("day")]
-    if trades_age is not None and fills and str(_d(tj.get("data_branch")).get("to") or "") >= max(fills):
+    if trades_age is not None and fills and str(trades_to or "") >= max(fills):
         trades_age = 0.0                     # lead 12-07: every day the PC filled is in the file: nothing newer to add (no trade since)
+    elif trades_age is not None and fills and str(trades_to or "") < max(fills):
+        flag("warn", "trading/trades.json", f"the PC filled a trade on {max(fills)} but the file's newest live trade is {trades_to}: "
+             "the nightly rebuild did not get the PC's newer trades (docs/DATA_FLOW.md, live trades)", str(trades_to), max(fills))
     ages = {"home.json": iso_age(h.get("built")), "data.json": iso_age(_d(F.get("data.json")).get("built")),
             "nq/brief.json": iso_age(_d(F.get("nq/brief.json")).get("built_at")), "edge.json": iso_age(_d(F.get("edge.json")).get("built")),
             "kalshi/k8.json": (now - _f(_d(F.get("kalshi/k8.json")).get("t"))) if _f(_d(F.get("kalshi/k8.json")).get("t")) else
@@ -394,15 +462,27 @@ def feed_checks(site: str, now: float, feed_file: str | None = None) -> dict:
             "business/payday.json": day_age(_d(F.get("business/payday.json")).get("date")),
             "business/fleet_plan.json": day_age(_d(F.get("business/fleet_plan.json")).get("date")),
             "nq/news_week.json": day_age(_d(F.get("nq/news_week.json")).get("built"))}
+    lim = dict(MAX_AGE)
+    for p in HUBS:                           # day-1220-dataflow: every data hub file, the crawler included
+        j, e = get(site, p)
+        errs[p] = e
+        ages[p] = hub_age(j, p, now) if j is not None else None
+        lim[p] = HUB_MAX.get(p, HUB_MAX_S)
+    if os.path.isdir(VAULT_DAYS):            # the ZEUS Brain vault lives in the repo (vault/), not on the site
+        va, vd = vault_age(now)
+        ages["vault Day note"] = va
+        lim["vault Day note"] = VAULT_MAX_S
+        if vd:
+            info.append({"level": "info", "where": "vault Day note", "what": f"newest Day note: Day {vd}", "wrong": "", "right": ""})
     for p, a in ages.items():
         if errs.get(p):
             flag("bad", p, f"could not load: {errs[p]}")
         elif a is None:
             flag("info", p, "no build time in the file")
-        elif a > MAX_AGE.get(p, 86400) + (closed_s(now - a, now) if p in SESSION_FEEDS else 0):
-            shut = closed_s(now - a, now) if p in SESSION_FEEDS else 0
-            flag("warn", p, f"{age_words(a)} old (allowed {age_words(MAX_AGE.get(p, 86400))}"
-                 + (f" + {age_words(shut)} the market was shut" if shut else "") + ")")
+        elif a > lim.get(p, 86400) + (closed_s(now - a, now) if p in AGE_FEEDS else 0):
+            shut = closed_s(now - a, now) if p in AGE_FEEDS else 0
+            flag("warn", p, f"{age_words(a)} old (allowed {age_words(lim.get(p, 86400))}"
+                 + (f" + {age_words(shut)} the market was shut" if shut else "") + ")" + (f": {WHY_OLD[p]}" if p in WHY_OLD else ""))
     for s in _l(_d(_d(F.get("nq/brief.json")).get("data")).get("stale")):
         flag("info", "nq/brief.json data.stale", str(s))
     eh = _d(_d(F.get("edge.json")).get("eh"))
