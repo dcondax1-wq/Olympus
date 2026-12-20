@@ -238,7 +238,7 @@ export function analyze(I) {
   const rows = arr(obj(L.k7).a).filter((r) => isObj(r) && r.id && DAY.test(String(r.hard || '').slice(0, 10)))
     .map((r) => ({ id: K7AR[r.id] || String(r.id), nm: r.nm, hard: String(r.hard).slice(0, 10), act: DAY.test(String(r.act || '')) ? String(r.act) : '',
       lf: r.base === 'fill' && DAY.test(String(r.lf || '')) ? String(r.lf) : '', on: r.on === true ? true : r.on === false ? false : null }))
-    .filter((r) => (acc.length ? acc.some((a) => a.id === r.id) : !/blitz/i.test(r.id)));
+    .filter((r) => (acc.length ? acc.some((a) => a.id === r.id) : !(typeof BL.hidden === 'function' && BL.hidden(r.id))));
   const k7Near = (id) => rows.some((r) => r.id === id && dayDiff(today, r.hard) <= 3);
   if (live) {
     for (const a of acc) {
@@ -489,7 +489,7 @@ function defBotlight() {
     blP = new Promise((ok) => {
       try {
         const s = document.createElement('script');
-        s.src = SITE + 'renaissance/botlight.js?v=8'; s.defer = true;
+        s.src = SITE + 'renaissance/botlight.js?v=9'; s.defer = true;
         s.onload = () => ok(window.BOTLIGHT || null); s.onerror = () => ok(null);
         document.head.appendChild(s);
       } catch (_) { ok(null); }

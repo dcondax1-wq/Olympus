@@ -204,7 +204,7 @@
     } catch (e) { return false; }
   }
 
-  const API = { model, detail, fold, slim, accounts, verify, ago, NOTE, GRACE_S, SILENT_S, NX_DEF };
+  const API = { model, detail, fold, slim, accounts, verify, ago, hidden, NOTE, GRACE_S, SILENT_S, NX_DEF };
   if (typeof module !== 'undefined' && module.exports) { module.exports = API; return; }
   root.BOTLIGHT = API;
   if (typeof document === 'undefined') return;

@@ -408,6 +408,9 @@ export function createConnect(opts) {
     return reply('liquidity', parts.join(' ') + oldNote(w, 'this map'), fromOf('Liquidity map (NQ futures volume + stop pools)', w), ['liquidity', 'market']);
   };
 
+  /* a hidden bot's row: the bot light's own rule (window.OLY_HIDDEN, else its default), never a name written here; no bot light loaded = keep it */
+  const hiddenRow = (r) => { try { const B = globalThis.BOTLIGHT; if (B && typeof B.hidden === 'function') return [r.id, ...String(r.nm || '').split(/\s+/)].some((k) => k && B.hidden(String(k))); } catch (e) { /* keep it */ } return false; };
+
   /* the order-flow brain: the last full session's read (real NQ aggressor flow) */
   A.orderflow = async () => {
     const F = await load('orderflow');
@@ -593,7 +596,7 @@ export function createConnect(opts) {
     const m = W ? obj(W.m) : {}, raw = W ? obj(W.raw) : {}, lite = isObj(raw.lite) ? raw.lite : isObj(raw.k7) ? raw : {};
     const k7 = obj(lite.k7), have = new Set(arr(m.accounts).map((a) => String(obj(a).id)));
     const marks = obj(sjson(KEYS.manual));
-    let rows = arr(k7.a).filter((r) => isObj(r) && okDay(r.hard) && !/blitz/i.test(`${r.id} ${r.nm}`))
+    let rows = arr(k7.a).filter((r) => isObj(r) && okDay(r.hard) && !hiddenRow(r))
       .filter((r) => !have.size || have.has(K7ID[r.id] || String(r.id)))
       .map((r) => {
         const key = K7ID[r.id] || '', mk = okDay(marks[key]) ? marks[key] : '', lf = okDay(r.lf) ? r.lf : '';
