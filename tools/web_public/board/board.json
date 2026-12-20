@@ -1,7 +1,7 @@
 {
  "v": 1,
  "kind": "olympus-board",
- "t": 1797737319,
+ "t": 1797749911,
  "src": "cloud",
  "pc": {
   "t": null,
@@ -31,7 +31,7 @@
    "target_balance": 53000.0,
    "chip": "eval",
    "plan_only": false,
-   "age_s": 181961
+   "age_s": 194553
   },
   {
    "key": "atlas",
@@ -58,7 +58,7 @@
    ],
    "chip": "funded",
    "plan_only": false,
-   "age_s": 181961
+   "age_s": 194553
   },
   {
    "key": "rapid1",
@@ -85,7 +85,7 @@
    "target_balance": 26500.0,
    "chip": "eval",
    "plan_only": false,
-   "age_s": 181955
+   "age_s": 194547
   },
   {
    "key": "rapid2",
@@ -107,7 +107,7 @@
    "target_balance": 26500.0,
    "chip": "eval",
    "plan_only": false,
-   "age_s": 181955
+   "age_s": 194547
   },
   {
    "key": "fresh25",
@@ -129,10 +129,17 @@
    "target_balance": 26500.0,
    "chip": "eval",
    "plan_only": false,
-   "age_s": 181955
+   "age_s": 194547
   }
  ],
  "events": [
+  {
+   "id": "c537937b7249",
+   "t": 1797749911,
+   "kind": "claude_note",
+   "text": "JARVIS finished (phases 2-5), live 12-20 ~02:05 ET, le-public-v376: the JARVIS tab answers from every data hub, Scout, Before the bell, the 7-day clocks and the money plan with a From line; Personal + Google stay on the phone; fix-it mode ('why aren't the Rapids trading?') gives the cause, the fix a",
+   "src": "claude"
+  },
   {
    "id": "3451f3c65fa9",
    "t": 1797737319,
