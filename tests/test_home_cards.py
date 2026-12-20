@@ -7,7 +7,7 @@ opens one (an 'Open <area>' button + every page of that area from rooms.js, THE 
     python -X utf8 -m tests.test_home_cards        (~1 min; a local copy of the site, the PC's report from a fixture, no network)
     HOME_SHOTS=<dir> ...                            also saves 402x874 screenshots (dark, open card, search, light, bot down)
 
-a. static: theme.js in <head> before the CSS + one [data-theme-slot]; one bot light + botlight.js; the phone meter; ren-live.js?v=d11;
+a. static: theme.js in <head> before the CSS + one [data-theme-slot]; one bot light + botlight.js; the phone meter; ren-live.js?v=d12;
    wallet.css?v= / wallet.js?v= (module); the forge intro kept; rooms.js loaded; no home5 / Deck loaded (deck.js = the retired stub);
    the 7 area colours in wallet.css; no gold (no hue 34-60); reduced motion; transitions only on transform / opacity / visibility;
    sans only; today.html kept and linked; rooms.js = the 7 areas in the wallet's order.
@@ -41,7 +41,7 @@ PROTO = ("2,745", "26,731", "Maple Falls", "Hollow Creek")
 IDS = ["trading", "data", "jarvis", "planner", "money", "agency", "personal"]   # Personal: the 7th card (owner 12-19)
 NAMES = ["Trading", "Data", "JARVIS", "Planner", "Money", "Agency", "Personal"]
 HREFS = {"trading": "trading.html", "data": "data.html", "jarvis": "more.html", "planner": "planner.html", "money": "money.html", "agency": "agency.html", "personal": "personal.html"}
-RGB = {"trading": "75 175 241", "data": "61 220 151", "jarvis": "124 140 255", "planner": "255 138 76", "money": "177 140 255", "agency": "255 111 174", "personal": "163 230 53"}
+RGB = {"trading": "75 175 241", "data": "61 220 151", "jarvis": "124 140 255", "planner": "255 138 76", "money": "177 140 255", "agency": "255 111 174", "personal": "230 57 70"}   # Personal deep red (owner 12-19: "I don't like light colors like that": lime -> red)
 VW, VH = 402, 874   # iPhone 16 Pro / 17
 
 
@@ -92,9 +92,9 @@ def static():
     th, css1 = head.find('<script src="theme.js?v='), head.find('rel="stylesheet"')
     check("a. home.html: theme.js in <head> before any stylesheet, one [data-theme-slot] in the header, lang + data-ren-early kept",
           0 < th < css1 and h.count("data-theme-slot") == 1 and re.search(r'<html[^>]*\blang="en"[^>]*\bdata-ren-early', h), (th, css1))
-    check("a. home.html: one bot light + one botlight.js, the phone meter, ren-live.js?v=d11, wallet.css?v= / wallet.js?v= (module), the emblem",
+    check("a. home.html: one bot light + one botlight.js, the phone meter, ren-live.js?v=d12, wallet.css?v= / wallet.js?v= (module), the emblem",
           h.count("data-botlight") == 1 and h.count('<script src="botlight.js?v=') == 1 and '<script src="../olympus/meter.js" async></script>' in h
-          and '<script type="module" src="ren-live.js?v=d11"></script>' in h and re.search(r'href="wallet\.css\?v=\d+"', h)
+          and '<script type="module" src="ren-live.js?v=d12"></script>' in h and re.search(r'href="wallet\.css\?v=\d+"', h)
           and re.search(r'<script type="module" src="wallet\.js\?v=\d+"></script>', h) and "data-emblem" in h)
     check("a. home.html: the app-open intro kept (#forge cover + forge.js right after it), rooms.js (THE ONE MAP) loaded, the wallet box + its close stack",
           'id="forge"' in h and re.search(r'<script src="forge\.js\?v=\d+"></script>', h) and re.search(r'<script src="rooms\.js\?v=\d+" defer></script>', h)
@@ -104,7 +104,7 @@ def static():
           not re.search(r'(src|href)="(home5|deck)\.(js|css)', h) and "h5list" not in h and "HOME5" not in h
           and not os.path.exists(os.path.join(REN, "deck.css")) and len(stub) < 1500 and "RETIRED" in stub and "location.replace('home.html?t='" in stub)
     got = {i: (re.search(r'\.w-card\[data-id="%s"\]\s*\{\s*--rgb:\s*(\d+ \d+ \d+);' % i, css) or [None, None])[1] for i in IDS}
-    check("a. wallet.css: the 7 area colours (Trading ice blue, Data mint, JARVIS periwinkle, Planner orange, Money neon purple, Agency coral pink, Personal lime)",
+    check("a. wallet.css: the 7 area colours (Trading ice blue, Data mint, JARVIS periwinkle, Planner orange, Money neon purple, Agency coral pink, Personal deep red)",
           got == RGB, got)
     gold = [x for x in hues(css + head) if 34 <= x[1] <= 60]
     check("a. no gold: no colour with a hue of 34-60 in wallet.css / Home's head", not gold, gold[:6])

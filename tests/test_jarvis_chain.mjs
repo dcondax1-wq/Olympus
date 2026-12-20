@@ -172,6 +172,18 @@ check('f. the chain names no outside host but the free key pages (Groq, Gemini, 
 check('f. read only: no order / arm / innerHTML words in the chain', !/innerHTML|placeOrder|\barm\(|\/api\/(arm|order)/.test(src));
 check('f. the page loads the chain and its key field is a password field with nothing in it', /import\("\.\.\/jarvis\/chain\.js\?v=\d+"\)/.test(more) && /<input id="bkey" type="password"[^>]*>/.test(more) && !/<input id="bkey"[^>]*value=/.test(more));
 
+// h. 12-19: the bot server up with NinjaTrader closed is never 'LIVE' (the HUD tile, the greeting, the headline Brief me reads)
+const RL = await import(pathToFileURL(path.join(WEB, 'renaissance', 'ren-live.js')).href);
+const HUD = await import(pathToFileURL(path.join(WEB, 'jarvis', 'hud.js')).href);
+const NOW = 1798000000;
+const world = (rep) => RL.model({ home: {}, lite: { t: NOW - 60, pc: { running: true }, reporter: { t: NOW - 60, server: true, ...rep }, ar: { lit: [1, 1], atlas: [1, 1] } }, money: null, dec: null, news: null, off: { days: [] }, board: null, bars: [], feedOk: true }, NOW);
+const shut = world({ nt: false, market_open: false, problems: ['nt_down'] }), hs = HUD.dataOf(shut), bs = hs.arcs.find((a) => a.k === 'b');
+check('h. NinjaTrader closed, market shut: HUD "NT CLOSED" in grey, greeting and headline say no trades, never "live"', bs.big === 'NT CLOSED' && bs.tone === 'off' && /NinjaTrader is closed/.test(hs.boot) && /NinjaTrader is closed/.test(shut.headline) && !/live/i.test(shut.headline + hs.boot) && shut.pc.label === 'NinjaTrader closed', { bs, boot: hs.boot, head: shut.headline });
+const open = world({ nt: false, market_open: true, problems: ['nt_down'] }), bo = HUD.dataOf(open).arcs.find((a) => a.k === 'b');
+check('h. NinjaTrader closed, market open: the tile is red and the headline says the bots cannot trade', bo.big === 'NT CLOSED' && bo.tone === 'bad' && /cannot trade/.test(open.headline), { bo, head: open.headline });
+const fine = world({ nt: true, market_open: true, problems: [] }), hf = HUD.dataOf(fine), bf = hf.arcs.find((a) => a.k === 'b');
+check('h. NinjaTrader open: unchanged ("LIVE", "Bots are live and flat.", "All systems online.")', bf.big === 'LIVE' && bf.tone === 'ok' && fine.headline.startsWith('Bots are live and flat.') && /All systems online\.$/.test(hf.boot), { bf, head: fine.headline, boot: hf.boot });
+
 const ok = results.filter(Boolean).length;
 console.log(`\n${ok}/${results.length} passed`);
 process.exit(ok === results.length ? 0 : 1);

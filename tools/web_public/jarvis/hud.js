@@ -49,15 +49,17 @@ export function dataOf(m) {
   // 12-18 (owner: no old 'HEADS UP, no signal from the PC' alarm): a planned PC-off day (pc_off.json, ren-live's pc.planned) reads calm grey
   // 'PC OFF' / 'PC off (your choice)', never the red DOWN; a DOWN / OFF report from the PC itself still reads DOWN (ren-live decides)
   const down = pc.state === 'down', planned = down && pc.planned === true, armTxt = num(arm.n) != null && num(arm.of) ? `${arm.n}/${arm.of} armed` : 'armed: no word';
-  arcs.push({ k: 'b', label: 'BOTS', v: num(arm.n) != null && num(arm.of) ? clamp(arm.n / arm.of, 0, 1) : pc.state === 'flat' || pc.state === 'trade' ? 1 : 0,
-    big: planned ? 'PC OFF' : down ? 'DOWN' : pc.state === 'trade' ? 'IN TRADE' : pc.state === 'flat' ? 'LIVE' : '—', sub: down ? String(pc.label || 'PC silent') : armTxt,
-    tone: planned ? 'off' : down ? 'bad' : pc.state === 'none' ? 'off' : 'ok' });
+  // 12-19: the bot server up with NinjaTrader shut is not 'LIVE' (no order can reach MFFU): grey on a shut market / day off, red otherwise
+  const ntOff = !down && pc.state === 'flat' && pc.nt === false;
+  arcs.push({ k: 'b', label: 'BOTS', v: ntOff ? 0 : num(arm.n) != null && num(arm.of) ? clamp(arm.n / arm.of, 0, 1) : pc.state === 'flat' || pc.state === 'trade' ? 1 : 0,
+    big: planned ? 'PC OFF' : down ? 'DOWN' : pc.state === 'trade' ? 'IN TRADE' : ntOff ? 'NT CLOSED' : pc.state === 'flat' ? 'LIVE' : '—', sub: down ? String(pc.label || 'PC silent') : armTxt,
+    tone: planned ? 'off' : down ? 'bad' : ntOff ? (pc.marketOpen === false || pc.offDay === true ? 'off' : 'bad') : pc.state === 'none' ? 'off' : 'ok' });
   const lw = isObj(M.cards) && isObj(M.cards.lit) && M.cards.lit.window ? M.cards.lit.window : null, ev = Array.isArray(M.events) ? M.events.find((e) => e && e.kind === 'news') : null;
   const nextTxt = lw && lw.open ? String(lw.text).replace(/^entry window /, '').replace(/ ET$/, ' ET') : ev ? `${String(ev.title).replace(/\s*\(.*\)$/, '').slice(0, 22)} ${ev.dayLc === 'today' ? ev.at : ev.wd + ' ' + ev.at}` : lw ? String(lw.text).replace(/^next entry window /, '') : '—';
   arcs.push({ k: 'n', label: lw && lw.open ? 'WINDOW OPEN' : 'NEXT', v: lw && lw.open ? 1 : 0.35, big: M.today && M.today.text && M.today.text !== '-' ? M.today.text : '—', sub: `today · ${nextTxt}`.slice(0, 44), tone: 'ice' });
   const h = (() => { try { return +new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', hour12: false }).format(new Date()) % 24; } catch (e) { return new Date().getHours(); } })();
   const greet = h < 5 ? 'Good evening' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
-  const boot = !M.has ? `${greet}. Waiting for the PC's first report.` : planned ? `${greet}. PC off today (your choice): the bots rest.` : down ? `${greet}. ${pc.label || 'PC silent'}: check the PC.` : pc.age != null && pc.age > 20 * 60 ? `${greet}. Systems online · PC report is ${Math.round(pc.age / 60)} min old.` : `${greet}. All systems online.`;
+  const boot = !M.has ? `${greet}. Waiting for the PC's first report.` : planned ? `${greet}. PC off today (your choice): the bots rest.` : down ? `${greet}. ${pc.label || 'PC silent'}: check the PC.` : ntOff ? `${greet}. NinjaTrader is closed: no trades${pc.marketOpen === false ? ' (market shut)' : ''}.` : pc.age != null && pc.age > 20 * 60 ? `${greet}. Systems online · PC report is ${Math.round(pc.age / 60)} min old.` : `${greet}. All systems online.`;
   const px = M.nq && num(M.nq.price) != null ? M.nq.price : null;
   return { arcs, boot, price: px != null ? px.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—', level: down && !planned ? 'bad' : 'ok', has: !!M.has };
 }

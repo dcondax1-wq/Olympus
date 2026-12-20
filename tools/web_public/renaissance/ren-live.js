@@ -121,12 +121,18 @@ export function model(raw, nowS) {
     sub = `${v.label ? v.label.toLowerCase().replace(/^\w/, (c) => c.toUpperCase()) : 'No word'}${heardT ? ' · last heard ' + ago(now - heardT) : ''}`;
   } else if (open.length || (position && position !== false)) { state = 'trade'; label = 'In a trade'; sub = 'Live on the PC'; }
   else if (pcT) { state = 'flat'; label = 'Live · flat'; sub = String(lp.model_state || pc.model_state || 'Scanning for a setup'); }
+  /* 12-19 (JARVIS said 'BOTS LIVE' and 'Bots are live and flat' with NinjaTrader closed): the bot server can run while NinjaTrader is shut;
+     the PC's own reporter says so (nt false / nt_down), then no trade can happen: say it, never 'live' */
+  const rep0 = obj(obj(lite).reporter), ntClosed = rep0.nt === false || arr(rep0.problems).map(String).includes('nt_down');
+  const mktOpen = typeof rep0.market_open === 'boolean' ? rep0.market_open : null, offDay = arr(obj(R.off).days).map(String).includes(et(now).day);
+  if (state === 'flat' && ntClosed) { label = 'NinjaTrader closed'; sub = mktOpen === false ? 'Market shut · no trades' : 'Bot server on · no trades until NinjaTrader is open'; }
   /* 12-18 (owner: tired of 'the PC hasn't reported'): a day he switched the PC off on purpose (pc_off.json, added only on his word) reads
      calm 'PC off (your choice)', never the red silent alarm. A DOWN / OFF report from the PC itself still wins: then the PC is on. */
   const planned = state === 'down' && v.code !== 'DOWN' && v.code !== 'OFF' && arr(obj(R.off).days).map(String).includes(et(now).day);
   if (planned) { label = 'PC off (your choice)'; sub = `Off today on purpose${heardT ? ' · last heard ' + ago(now - heardT) : ''}`; }
   out.pc = { state, label, sub, planned, code: v.code || '', reason: String(v.reason || ''), t: pcT, heardT, age: heardT ? now - heardT : null,
-    price: num(obj(lite).price), modelState: String(lp.model_state || pc.model_state || '') };
+    price: num(obj(lite).price), modelState: String(lp.model_state || pc.model_state || ''),
+    nt: rep0.nt === true ? true : ntClosed ? false : null, marketOpen: mktOpen, offDay };
   out.ops = ops(lite, out.pc, now);
   /* accounts */
   out.accounts = accountsOf(h, lite);
@@ -225,7 +231,7 @@ export function model(raw, nowS) {
   /* the one-line headline for the greeting */
   const nx = out.events.find((e) => e.kind === 'news');
   out.headline = [
-    planned ? 'PC off today (your choice): the bots are not trading.' : state === 'down' ? `${label}: ${v.code === 'DOWN' ? 'at the PC, double-click BOTS_BACK.bat (Telegram /restart cannot reach a stopped server)' : 'check the PC'}.` : state === 'trade' ? 'A bot is in a trade right now.' : state === 'flat' ? 'Bots are live and flat.' : 'Waiting for the PC.',
+    planned ? 'PC off today (your choice): the bots are not trading.' : state === 'down' ? `${label}: ${v.code === 'DOWN' ? 'at the PC, double-click BOTS_BACK.bat (Telegram /restart cannot reach a stopped server)' : 'check the PC'}.` : state === 'trade' ? 'A bot is in a trade right now.' : state === 'flat' ? (ntClosed ? (mktOpen === false ? 'NinjaTrader is closed (market shut): no trades.' : 'NinjaTrader is closed on the PC: the bots cannot trade until it is open.') : 'Bots are live and flat.') : 'Waiting for the PC.',
     nx ? `${nx.title.replace(/\s*\(.*\)$/, '').replace(/ \+ projections/, '')} ${nx.dayLc} at ${nx.at}.` : '',
   ].filter(Boolean).join(' ');
   return out;

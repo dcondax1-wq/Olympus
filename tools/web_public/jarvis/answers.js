@@ -94,7 +94,7 @@ async function getJSON(path, ms) {
   return p;
 }
 let renP = null;
-const ren = () => { if (!renP) renP = (typeof window !== 'undefined' && window.REN && window.REN.model ? Promise.resolve(window.REN) : import('../renaissance/ren-live.js?v=d11').catch(() => null)); return renP; };
+const ren = () => { if (!renP) renP = (typeof window !== 'undefined' && window.REN && window.REN.model ? Promise.resolve(window.REN) : import('../renaissance/ren-live.js?v=d12').catch(() => null)); return renP; };
 /** the dashboards' live model + the raw PC post: the copy the page already holds (<= 2 min old), else a fresh load */
 async function live() {
   const R = await ren(); if (!R || !R.last) return null;
@@ -546,7 +546,7 @@ A.bots = async (q) => {
     const ks = who ? [who] : ['lit', 'atlas'];
     return done(ks.map((k) => `${nm(k)}: ${cards[k].waiting || 'no word'}`).join(' ') + age, link('bots'));
   }
-  const st = m.pc.state === 'down' && m.pc.planned ? 'PC off today (your choice): the bots are not trading, no alarm.' : m.pc.state === 'down' ? `${m.pc.label}: at the PC, double-click BOTS_BACK.bat.` : m.pc.state === 'trade' ? 'A bot is in a trade right now.' : m.pc.state === 'flat' ? 'The bots are running, live and flat.' : 'No word from the PC yet.';
+  const st = m.pc.state === 'down' && m.pc.planned ? 'PC off today (your choice): the bots are not trading, no alarm.' : m.pc.state === 'down' ? `${m.pc.label}: at the PC, double-click BOTS_BACK.bat.` : m.pc.state === 'trade' ? 'A bot is in a trade right now.' : m.pc.state === 'flat' ? (m.pc.nt === false ? 'NinjaTrader is closed on the PC, so the bots cannot trade until it is open.' : 'The bots are running, live and flat.') : 'No word from the PC yet.';
   return done(`${st} ${m.ops && m.ops.has ? m.ops.text + '.' : ''} ${armLine()}${age}`.replace(/\s+/g, ' '), L);
 };
 
