@@ -1,0 +1,2122 @@
+{
+"id":"research",
+"title":"Research galaxy",
+"asof":"2026-12-20T10:20 ET",
+"headline":"309 research write-ups: 49 kept, 90 rejected, 18 still being tested. 57% of tested ideas failed the proof. this week: edge tests.",
+"counts":{
+"kept":49,
+"testing":18,
+"rejected":90,
+"note":152
+},
+"findings":[
+{
+"id":"67aaaeea",
+"d":"2026-11-03",
+"v":"testing",
+"s":"The lam 0.5 table sits on a better pass / fail frontier than every room-share setting, and on the real 2026 order it cuts 2-week fails from 16-23% to 1-5% with the same pass rate."
+},
+{
+"id":"83b37558",
+"d":"2026-11-03",
+"v":"note",
+"t":"FATES",
+"s":"New page tools/web public/fates/ and engine tools/fates/."
+},
+{
+"id":"2200aad5",
+"d":"2026-11-03",
+"v":"kept",
+"t":"The money plan on today's settings",
+"s":"Today - the live strategy on the 50K, the second strategy on one 25K, the other 25K off. The three bots' daily results are uncorrelated, while the live strategy copies move together."
+},
+{
+"id":"2965a078",
+"d":"2026-11-03",
+"v":"kept",
+"t":"Night R&D 2026-11-03",
+"s":"The second strategy stays on its 25K. Slippage - the live strategy and the second strategy survive +4 ticks a round trip."
+},
+{
+"id":"c221f321",
+"d":"2026-11-03",
+"v":"rejected",
+"t":"PROMETHEUS",
+"s":"It found big H1 gains, and none of it survives. On 2026 H2 every champion makes LESS than live, and on 2021-25 every champion is worse too. H1 rank predicts H2 rank only weakly."
+},
+{
+"id":"e7b332d8",
+"d":"2026-11-03",
+"v":"note",
+"t":"How much slippage each bot survives",
+"s":"Its 2021-25 reference is break-even and turns negative at +1 tick. the second strategy's 2021-25 edge holds to +4 ticks and is gone at +8. The PC already measures the real slippage per bot."
+},
+{
+"id":"62a4db0f",
+"d":"2026-11-03",
+"v":"rejected",
+"t":"DAPHNE strategy-tree search",
+"s":"80 root rules grow a tree of up to 5 extra conditions each. Best-first branch-and-bound with an exact bound, trained on 2021-11 to 2024-12, tested on 2025-01 to 2026-10, with a placebo search on shuffled conditions."
+},
+{
+"id":"5714bbf5",
+"d":"2026-11-04",
+"v":"note",
+"t":"The second strategy round 3"
+},
+{
+"id":"a08928df",
+"d":"2026-11-04",
+"v":"note",
+"s":"Data: the public feed. Numbers regenerate with."
+},
+{
+"id":"b36fd9fb",
+"d":"2026-11-04",
+"v":"rejected",
+"t":"The live strategy ideas night",
+"s":"16 new ideas for the live strategy written down with a reason, then run as 165 versions on the exact live trades, CME NQ futures, true 1m bars in 2026, costs in."
+},
+{
+"id":"ff91c5d1",
+"d":"2026-11-04",
+"v":"note",
+"t":"The live strategy ideas round 2",
+"s":"Scale-in at the live strategy size re-measured with a bootstrap over sessions and over weeks and with only the best 1, 2 or 3 trades removed."
+},
+{
+"id":"fe91c43e",
+"d":"2026-11-04",
+"v":"note",
+"t":"The live strategy ideas round 3 (48 versions of 10 new ideas",
+"s":"Part B is research round 3 on the exact live the live strategy trades, judged Jan-Jun pick / Jul-Oct check, costs in."
+},
+{
+"id":"78e52b13",
+"d":"2026-11-04",
+"v":"note",
+"t":"Money roadmap",
+"s":"Research and display only. Nothing live was touched. Two versions of every number: Jan-Jun 2026 and Jul-Oct 2026. H2 is the conservative one: quote H2."
+},
+{
+"id":"485b4851",
+"d":"2026-11-04",
+"v":"note",
+"t":"Second strategies night",
+"s":"Part 3 - the Plutus is checked against the current numbers."
+},
+{
+"id":"f300210c",
+"d":"2026-11-15",
+"v":"kept",
+"t":"The second strategy deep edge",
+"s":"Team E-the second strategy. All 13 lifecycle variants lift the slot in both halves."
+},
+{
+"id":"9e69049a",
+"d":"2026-11-15",
+"v":"rejected",
+"t":"The live strategy deep edge",
+"s":"Past the S2 size tilts. Every 2026 live the live strategy trade broken down by 44 setup facts. No single fact has a bin that loses in both halves."
+},
+{
+"id":"cbd67001",
+"d":"2026-11-15",
+"v":"testing",
+"t":"S2 edge",
+"s":"Find what other bots have that we don't\". Picked on Jan-Jun 2026, checked on Jul-Oct 2026, 2021-25 a reference only. Calendar rules and NQ-vs-ES relative strength never gain in both halves or are chance."
+},
+{
+"id":"6e1fce7b",
+"d":"2026-11-14",
+"v":"kept",
+"s":"Every rule now maps to a profile field the fleet guard enforces. the missing ones were added OFF by default. Daily correlation 0.94: one bad week hits both. Keep both on today's live sizing."
+},
+{
+"id":"3cea81e8",
+"d":"2026-11-14",
+"v":"note",
+"t":"Affiliate income"
+},
+{
+"id":"fd048321",
+"d":"2026-10-22",
+"v":"note",
+"t":"What an AI trading bot needs that ours lacked",
+"s":"11 were already there, 7 were missing or partial. No trading change - the live strategy replay 120/120 identical."
+},
+{
+"id":"9da323de",
+"d":"2026-10-23",
+"v":"rejected",
+"t":"NQ around the clock",
+"s":"Find more setups with the same or higher win rate.\" The CME NQ day was split into 10 windows and mapped."
+},
+{
+"id":"c474ae57",
+"d":"2026-11-26",
+"v":"note",
+"t":"Alloc",
+"s":"Design pre-registered."
+},
+{
+"id":"44c07092",
+"d":"2026-11-28",
+"v":"testing",
+"t":"Allstrats"
+},
+{
+"id":"8ae07b13",
+"d":"2026-10-30",
+"v":"kept",
+"s":"20 hypotheses were written down first, then tested with costs in on CME NQ futures, random controls, neighbours and per-year checks. 2-week pass / fail 47.9 / 23.5, 36.2 / 21.7, 24.7 / 48.4 in H1 / H2 / 2021-25."
+},
+{
+"id":"d8a154ad",
+"d":"2026-10-24",
+"v":"rejected",
+"t":"The second strategy chatgpt breakouts",
+"s":"All 10 were built exactly as specified on CME NQ1! checked for look-ahead. only 5 of the 10 H1 picks are positive in H2, what chance gives. A01 does not reproduce Tsai et al."
+},
+{
+"id":"ed43eebe",
+"d":"2026-10-23",
+"v":"rejected",
+"t":"The second strategy",
+"s":"That covers 34 confluence facts x 2 directions x 5 rules x 4 scopes, 153 risk / sizing changes, 38 exit / stop / entry re-runs of the members' own research code, a 1m confirmation entry and 58 combinations."
+},
+{
+"id":"5f9167f5",
+"d":"2026-11-20",
+"v":"note",
+"t":"The second strategy with split costs",
+"s":"Every the second strategy study today charged the resting stop the same 10 ticks as the late market entry. Room 60% vs 40% at stop 1 / 2 / 3: 40% stays safer every time."
+},
+{
+"id":"85be752d",
+"d":"2026-10-30",
+"v":"testing",
+"t":"The second strategy edge, day session",
+"s":"12 random-time twins of the hunts pass 0 times. a second path set and every year 2022-25 agree. the real calendar path is flat in H2."
+},
+{
+"id":"517b9379",
+"d":"2026-11-20",
+"v":"rejected",
+"t":"The second strategy edge at real fills",
+"s":"Passes - E3, after 2 losing the second strategy trades in a row trade 1 micro until the next winner. Holds on a second set of random paths. neighbours behave monotonically. ES versions of all 3 legs lose in 2026."
+},
+{
+"id":"1c859b76",
+"d":"2026-11-20",
+"v":"note",
+"t":"The second strategy real fills",
+"s":"The second strategy enters with a MARKET order at the 5m open right after its signal bar closes. the order leaves 3-5 s after the open. Its 3 real fills were 10 / 12 / 16 ticks past that open."
+},
+{
+"id":"93d8bdcd",
+"d":"2026-11-24",
+"v":"note"
+},
+{
+"id":"6219da4f",
+"d":"2026-10-31",
+"v":"rejected",
+"s":"Picked on 2026 H1, checked on H2 and 2021-25, random 1-a-day control, neighbours max 3 / max 4, 4 path seeds."
+},
+{
+"id":"f91762bd",
+"d":"2026-10-26",
+"v":"kept"
+},
+{
+"id":"afd0f91f",
+"d":"2026-11-18",
+"v":"rejected",
+"t":"The second strategy health",
+"s":"The second strategy's edge light went AMBER. At a fixed size those 40 sessions were still +8.0R and the equity was only 1R under its high - the second strategy made less, it did not lose."
+},
+{
+"id":"56e70d32",
+"d":"2026-11-18",
+"v":"rejected",
+"t":"The second strategy new members",
+"s":"29 pre-declared versions in 5 families, 5m NQ1! Two families have a Jan-Jun pick - both lose Jul-Oct alone. Sign-flip p 0.12 / 1.0 vs the 0.0059 bar."
+},
+{
+"id":"a27ce7c2",
+"d":"2026-11-19",
+"v":"kept",
+"t":"The second strategy more money",
+"s":"Design pre-registered and committed before any run. Thin-room sit-outs and a tier-1 news exit lose Jul-Oct money."
+},
+{
+"id":"be43cd4f",
+"d":"2026-11-17",
+"v":"note",
+"t":"The second strategy revive",
+"s":"At a fixed risk the same 24 trades are +8.0R, PF 1.89. The R that is missing comes from the VIX regime - Sep 1 - Oct 16 had 0 sessions with VIX = 18, so the VIX-band targets shrank and the second strategy's best bucket."
+},
+{
+"id":"44414b2f",
+"d":"2026-11-20",
+"v":"note",
+"t":"The second strategy risk real fills",
+"s":"Trading 1 micro for 5 weeks also passes."
+},
+{
+"id":"e70ab757",
+"d":"2026-10-25",
+"v":"testing",
+"t":"The second strategy v2"
+},
+{
+"id":"4575c778",
+"d":"2026-10-30",
+"v":"rejected",
+"t":"The second strategy per-member trading windows and limit entries",
+"s":"Enter on a limit at a better price for 15 / 30 minutes, else skip or else market, with true 1m fills in 2026, the stop at the same protected level and size following the smaller stop."
+},
+{
+"id":"cb17b3cc",
+"d":"2026-10-22",
+"v":"kept",
+"t":"The second strategy",
+"s":"358 tweaks were tested and picked on H1, checked on H2. Only 5 different ones beat today in both halves, about what chance gives, and none is a plateau - the best, S/R entries only until 11:00, wins H1 only by skipping."
+},
+{
+"id":"fe77307b",
+"d":"2026-11-26",
+"v":"note",
+"t":"The second strategy v2"
+},
+{
+"id":"41af7486",
+"d":"2026-11-26",
+"v":"note",
+"t":"The second strategy fill forensics + the cheapest entry",
+"s":"The pre-registration is."
+},
+{
+"id":"60fbf1c9",
+"d":"2026-10-27",
+"v":"rejected",
+"t":"B-holds vs the live strategy priority",
+"s":"The live rule closed the second strategy at market and the live strategy was stopped. Over the backtest this kind of clash is rare - 9 times in 2026 and 35 times in 2021-25."
+},
+{
+"id":"6a2bd117",
+"d":"2026-11-24",
+"v":"note",
+"t":"The BAD case"
+},
+{
+"id":"082c99cb",
+"d":"2026-11-26",
+"v":"note",
+"t":"Batch 5"
+},
+{
+"id":"919c81f2",
+"d":"2026-10-17",
+"v":"note",
+"t":"Bias, filters and timing",
+"s":"Two simple biases separate trades in both periods: fading yesterday's candle and trading on the side of last week's midpoint. As filters or score points they cut trades below 2 a week and the replacement trades lose."
+},
+{
+"id":"70806a5f",
+"d":"2026-10-30",
+"v":"note"
+},
+{
+"id":"afce7c73",
+"d":"2026-10-29",
+"v":"kept",
+"s":"Structure stops make less than today in H1 and 2021-25. Opening drive, London continuation, retest limit entries and 15m / 1h structure filters: none."
+},
+{
+"id":"39d64cd5",
+"d":"2026-10-30",
+"v":"rejected",
+"s":"Before costs ES is PF 1.21 / 1.28 / 1.11, still weaker than NQ. ES fails the PF 1.1 test in every span, so the NQ + ES 25K was not built. Only 18 months of ES data - a caveat."
+},
+{
+"id":"9c1555ac",
+"d":"2026-11-27",
+"v":"rejected",
+"s":"The best 2021-25 figure gives up 2026 money and is not significant."
+},
+{
+"id":"eda89065",
+"d":"2026-11-18",
+"v":"rejected",
+"s":"A trade not at +0.5R by minute 10 ends near 0R in 2026 and -0.18R in 2021-25, one at +0.5R makes +0.5-0.7R. later band breaks beat first breaks in all 3 spans. no check time, side or VIX band is bad in all 3."
+},
+{
+"id":"36703377",
+"d":"2026-10-31",
+"v":"rejected",
+"s":"Trades after a loss average +0.14R / +0.08R / +0.07R, after a win +0.22R / +0.31R / -0.02R: the sign flips in 2021-25."
+},
+{
+"id":"2be67e98",
+"d":"2026-11-26",
+"v":"note",
+"s":"My port of the executor matches it trade for trade. Spans: Jan-Jun 2026, Jul 1 - Nov 20 2026, 2021-11 to 2025."
+},
+{
+"id":"5f4d0345",
+"d":"2026-11-18",
+"v":"note",
+"t":"Bot gap",
+"s":"ZEUS already has the bot-safety set and Zenith's Scorecard has most journal numbers."
+},
+{
+"id":"64cbfeb0",
+"d":"2026-11-16",
+"v":"kept",
+"s":"Smaller are slower: rejected."
+},
+{
+"id":"e0cc5765",
+"d":"2026-11-17",
+"v":"kept",
+"s":"Bigger room shares pass 1-3 sessions sooner but 60-session fails jump to 7-21%. First-hit does nothing. The 20-micro cap never binds. the room share and the \"one winner\" size bind."
+},
+{
+"id":"479f7347",
+"d":"2026-11-26",
+"v":"note",
+"t":"Business planner",
+"s":"Markets: 2026-like 2021-25-like 25% mix turns bad after 3 months."
+},
+{
+"id":"f65ca788",
+"d":"2026-10-17",
+"v":"note",
+"t":"Calendar and seasonality",
+"s":"Across 36 calendar factors nothing holds in both 2026 and 2021-25 beyond what chance produces. a random group of the same size does as well 15% of the time. Keep trading every day at the normal size."
+},
+{
+"id":"eeffc2f1",
+"d":"2026-11-20",
+"v":"note",
+"t":"How we get website clients without cold calls",
+"s":"Plan everything out\". Answer - mail every business a personal postcard with a QR code to the website we ALREADY built for it."
+},
+{
+"id":"02501e29",
+"d":"2026-11-20",
+"v":"note",
+"t":"Cold calling, done legally",
+"s":"Maryland bans AUTOMATED or AI-voice sales calls without signed consent, but a real person dialing by hand is legal."
+},
+{
+"id":"4b074615",
+"d":"2026-10-21",
+"v":"note",
+"t":"What other trading bots and trader tools do better than ours",
+"s":"It is weaker in four areas. Alerts never escalate: a critical alert is sent once, cannot be acknowledged and has no levels. Nothing checks the cloud monitor itself, or that the PC and the cloud run the same rules."
+},
+{
+"id":"ed09120c",
+"d":"2026-11-26",
+"v":"note",
+"t":"Research-engine fix",
+"s":"A real rule is unchanged."
+},
+{
+"id":"4ac79ed9",
+"d":"2026-11-21",
+"v":"note",
+"t":"The Corvette plan",
+"s":"Income model + car timeline."
+},
+{
+"id":"a848649c",
+"d":"2026-10-17",
+"v":"kept",
+"t":"Cross-market and regime context",
+"s":"VIX level and change, the VXN/VIX ratio, dealer gamma, NQ-vs-ES relative strength, SMT divergence and the shape of the entry day do not split trades in a way that holds in both 2026 and 2021-25."
+},
+{
+"id":"ccf3bcc1",
+"d":"2026-10-23",
+"v":"note",
+"t":"Official data only",
+"s":"Every price file is now TradingView CME exports and VIX / VXN come from CBOE's own files."
+},
+{
+"id":"714c3722",
+"d":"2026-11-03",
+"v":"note",
+"t":"Olympus Data City",
+"s":"Tools/datacity turns CME NQ1! 5m 2021-11 - 2026-10 plus the PC's NinjaTrader bars to 2026-11-02 into 375,079 events, each a mini-backtest."
+},
+{
+"id":"3250f871",
+"d":"2026-11-26",
+"v":"note",
+"t":"Day-type classifier + playbook routing",
+"s":"Question: our bots lose most on the wrong DAY TYPE. Can a causal day-type call, known at decision time, route each bot to its good days? Rules written first."
+},
+{
+"id":"a866c708",
+"d":"2026-11-24",
+"v":"note",
+"t":"Dead hours per pillar",
+"s":"Trades = each pillar's own backtest. Windows picked on 2021-11 to 2024 only, then scored untouched on 2025, Jan-Jun 2026, Jul-Oct 2026. Placebo = 2,000 random windows of the same length inside the book's hours."
+},
+{
+"id":"a5009027",
+"d":"2026-10-30",
+"v":"rejected",
+"t":"Discretion score",
+"s":"A combined pre-trade quality score was fit on 2026 H1 only, frozen, and used as a size rule on 2026 H2 and 2021-25 untouched, against 200 / 40 fits on shuffled outcomes."
+},
+{
+"id":"bc4f6090",
+"d":"2026-10-26",
+"v":"testing",
+"t":"A strategy uncorrelated with the live strategy",
+"s":"After reading the rejected list, two untested families were built on CME NQ1! The IB family is dead. The noise-area family is real - the paper's own rule, untouched, makes money in every span but trades 5.5 a week."
+},
+{
+"id":"595056a0",
+"d":"2026-11-17",
+"v":"rejected",
+"t":"Edge stopped working switch",
+"s":"Each strategy watches its own record of finished trades and cuts its size to x0.5 / x0.25 / paper while the record drifts, restoring as soon as the rule clears."
+},
+{
+"id":"69f17a00",
+"d":"2026-11-22",
+"v":"note",
+"t":"Edge hunt lane A",
+"s":"14 variants tried, 0 positive in both 2026 halves. Every trend-following variant made money Jan-Jun 2026 and lost it Jul-Oct. the two failed-IB-break fades did the exact opposite."
+},
+{
+"id":"4196a487",
+"d":"2026-11-22",
+"v":"kept",
+"t":"Edge hunt lane B",
+"s":"128 pre-logged variants on CME NQ1! The gamma day-type switch fails in both 2026 halves and 2021-24. VIX term structure and VXN-VIX spread do not predict next-day direction."
+},
+{
+"id":"18e06ca2",
+"d":"2026-11-22",
+"v":"note",
+"t":"Edge hunt lane C",
+"s":"Headline: nothing wins. No calendar window beats costs in both 2026 halves AND 2021-25 with a result that survives a permutation test."
+},
+{
+"id":"bd53f78a",
+"d":"2026-11-22",
+"v":"rejected",
+"t":"Edge hunt lane D",
+"s":"31 pre-registered versions. One size rule clears the money gate but is leverage, not skill. every re-entry version loses in 2021-25 or in 2026 H1."
+},
+{
+"id":"153d8f8e",
+"d":"2026-11-17",
+"v":"note",
+"t":"Edge health, 2026-11-17",
+"s":"A GREEN / AMBER / RED light from the live strategy's last 40 sessions against the 2026 Jan-Jun and 2021-25 spreads. GREEN on Nov 17 on data 11 days old. the 3 newest weeks made about -1R to -1.8R."
+},
+{
+"id":"874a25ea",
+"d":"2026-11-21",
+"v":"rejected",
+"t":"Edge2",
+"s":"Stop entries 12 ticks / 5 min and 20 ticks / 10 min skip the signals that never continue, and those skipped signals lose in EVERY year."
+},
+{
+"id":"151e4bc1",
+"d":"2026-11-30",
+"v":"note",
+"t":"EMPIRE breakout result",
+"s":"No variant makes money in all three spans."
+},
+{
+"id":"e9f1614b",
+"d":"2026-11-26",
+"v":"note",
+"t":"The live strategy entry refinement on 1m bars",
+"s":"Engine = engine/the live strategy.run x with the live params. Only the price where the 5m-CISD limit \"taps\" or fills changes. Stop, size, target and costs are unchanged."
+},
+{
+"id":"35a57cd2",
+"d":"2026-11-13",
+"v":"rejected",
+"t":"Es and sessions",
+"s":"Team E3 ran the proven the live strategy and the three the second strategy members unchanged on CME ES1!, with only the point settings scaled by the ES/NQ price ratio, traded as MES."
+},
+{
+"id":"47a4a777",
+"d":"2026-10-26",
+"v":"kept",
+"s":"The 2-week pass/fail is unchanged, slow passes fall, fails within 20 sessions rise 3-4 points. Resets are no better and lose in 2021-25 - keep \"no reset\"."
+},
+{
+"id":"a6b7358c",
+"d":"2026-10-17",
+"v":"note"
+},
+{
+"id":"40be0738",
+"d":"2026-11-13",
+"v":"note"
+},
+{
+"id":"ce4fc270",
+"d":"2026-10-17",
+"v":"rejected",
+"s":"None beats fixed sizing robustly."
+},
+{
+"id":"25d07e35",
+"d":"2026-11-26",
+"v":"note",
+"t":"Evalsizer",
+"s":"Check: T0 reproduces badcase."
+},
+{
+"id":"2af958b0",
+"d":"2026-11-26",
+"v":"note",
+"t":"Entry execution policy for the live strategy and the second strategy",
+"s":"The pre-registered rules are applied mechanically by -."
+},
+{
+"id":"49aad4e6",
+"d":"2026-11-26",
+"v":"note",
+"t":"Execution",
+"s":"Question: most of our pain comes from running through NinjaTrader's GUI and a file bridge on one Windows PC."
+},
+{
+"id":"c0f839ee",
+"d":"2026-11-26",
+"v":"note",
+"t":"Exit + backtest realism",
+"s":"No strategy, size, cost constant or live file changed."
+},
+{
+"id":"ea44fba9",
+"d":"2026-11-21",
+"v":"note",
+"t":"The 90-day money machine",
+"s":"Lead \"the biggest lever may be SCALE\"."
+},
+{
+"id":"70bafee6",
+"d":"2026-11-17",
+"v":"note",
+"t":"Fleet plan",
+"s":"Re-buy = the research slot logic."
+},
+{
+"id":"01b39464",
+"d":"2026-11-20",
+"v":"note",
+"t":"Fleet plan to June 2027"
+},
+{
+"id":"03b3978a",
+"d":"2026-11-22",
+"v":"note",
+"t":"Fleet plan"
+},
+{
+"id":"33d5d27b",
+"d":"2026-11-22",
+"v":"rejected",
+"t":"Fleet v2"
+},
+{
+"id":"ad66138a",
+"d":"2026-11-26",
+"v":"note",
+"t":"Forward-paper harness",
+"s":"Ideas used to die in backtests or sit as \"paper lead / watch\" lines nobody re-checked. now scores each watched lead every night on sessions it has never seen, against its OWN backtest band."
+},
+{
+"id":"367e99ad",
+"d":"2026-11-23 (night, run 2026-11-24 early ET)",
+"v":"note",
+"t":"The four pillars",
+"s":"The live strategy GREEN but no edge in 2021-25. the second strategy GREEN at real fills, 2021-25 PF 0.82. ORDER FLOW - recorder built, never compiled, 0 tick days."
+},
+{
+"id":"9af0502d",
+"d":"2026-10-25",
+"v":"kept"
+},
+{
+"id":"8c8cb5bd",
+"d":"2026-11-17",
+"v":"note",
+"t":"Funded25 the live strategy the second strategy"
+},
+{
+"id":"ad88a1c4",
+"d":"2026-11-21",
+"v":"rejected",
+"t":"Thanksgiving week, roll weeks, Dec 15",
+"s":"Lead question for the next 6 weeks. the live strategy roll window and holiday-thin days were already rejected - shown only. the second strategy roll weeks Jan-Jun PF 8.9."
+},
+{
+"id":"c134f55c",
+"d":"2026-10-23",
+"v":"rejected",
+"t":"HQ bias",
+"s":"This study tried a top-down draw-on-liquidity strategy. A daily or weekly bias, read from the higher-time-frame draw, sets the trade's DIRECTION and its TARGET."
+},
+{
+"id":"bc67e2ca",
+"d":"2026-10-23",
+"v":"rejected",
+"t":"HQ continuation",
+"s":"The setup - the London or NY session breaks its opening structure with a leg of k ATR, then the FIRST pullback into the leg's FVG / order block / 50%, a 5m trigger back in the trend, a structural stop and the next."
+},
+{
+"id":"2a320d62",
+"d":"2026-10-24",
+"v":"rejected",
+"t":"HQ habits",
+"s":"None of them makes money that holds up. News blackout touches only 1-3 of the 120 trades in 2026 and none in Jul-Oct, because the live strategy enters mostly 02:00-08:00."
+},
+{
+"id":"96d6e88e",
+"d":"2026-10-23",
+"v":"kept",
+"t":"HQ the live strategy",
+"s":"Three things were tested on today's live the live strategy. Exits, 93 variants on the engine's own trades, re-walked exit for exit. That includes the partial at 1R that could not be measured before."
+},
+{
+"id":"9d7d90e4",
+"d":"2026-10-23",
+"v":"rejected",
+"t":"High-probability mean reversion at exhaustion",
+"s":"The overnight / London / Asia range swept on BOTH sides, then a rejection, to the range middle. a move = 1.5-4 ATR from VWAP into an untaken PDH/PDL, PWH/PWL or PMH/PML, then a rejection."
+},
+{
+"id":"1c9f0c15",
+"d":"2026-11-20",
+"v":"note",
+"t":"The huge idea check",
+"s":"The market is crowded and affiliate money is thin. Website retainers stay the surer path. New idea B: sell our rules guard as a NinjaTrader 8 add-on that enforces the rules inside the platform."
+},
+{
+"id":"c878bb9f",
+"d":"2026-11-25",
+"v":"note",
+"t":"ICT lab 2026-11-25",
+"s":"Paper research, futures data only. Rules written before the run. the live strategy = live replay at real 50K size. standalones at the live strategy size."
+},
+{
+"id":"121f38c6",
+"d":"2026-11-25",
+"v":"note",
+"t":"ICT lab proof 2026-11-25",
+"s":"Engine = +, 1,000 Monte Carlo paths per span, seeds as. Multipliers floor to whole micros, never below 1. Nothing in the live models changed."
+},
+{
+"id":"49a9f267",
+"d":"2026-11-25",
+"v":"note",
+"t":"ICT lab round 2",
+"s":"Rules pre-registered in before the run. Same data, sizes, costs and views as round 1."
+},
+{
+"id":"d6e97f4c",
+"d":"2026-11-25",
+"v":"note",
+"t":"IDEA MILL",
+"s":"Protocol written first."
+},
+{
+"id":"bb6cd104",
+"d":"2026-11-25",
+"v":"note",
+"t":"IDEA MILL v3"
+},
+{
+"id":"854937e3",
+"d":"2026-10-17",
+"v":"note",
+"t":"Intraday anatomy",
+"s":"What the trade is made of does. CISD triggers beat IFVG triggers in both periods, 30-40 pt stops and equal-highs/lows targets lose money in both. Halving the 30-40 pt stops is the one clean small win."
+},
+{
+"id":"0af8dc6e",
+"d":"2026-11-18",
+"v":"rejected",
+"s":"Do not put money in."
+},
+{
+"id":"e7206d38",
+"d":"2026-11-13",
+"v":"rejected",
+"s":"No orders, no keys, nothing on the VM touched. Earlier no-edge work was not redone: crypto, daily index ranges and the archived NWS forecast for weather, the bot's own bets."
+},
+{
+"id":"b3897f41",
+"d":"2026-11-13",
+"v":"rejected",
+"s":"Research only, paper only. Not redone: teams A, B, C, the 2026-11-04 study, and team K1's angles."
+},
+{
+"id":"e29cfb12",
+"d":"2026-11-17",
+"v":"rejected",
+"s":"No paper rule file was written. A live check showed it was a timing mistake: it used a Polymarket price that is only published about a minute later. Done honestly, the same trade loses 9%."
+},
+{
+"id":"3f355f1b",
+"d":"2026-11-17",
+"v":"note",
+"s":"I wrote one weak paper rule. The rewards program is the first idea in five teams with a plausible positive number."
+},
+{
+"id":"6770aa55",
+"d":"2026-11-19",
+"v":"rejected"
+},
+{
+"id":"9223f8bc",
+"d":"2026-11-19",
+"v":"rejected",
+"s":"\"Sure things\" priced 90-99c win most of the time. I tested every category earlier teams had not touched, from 2 hours to 60 days before the market's scheduled close."
+},
+{
+"id":"14b133a1",
+"d":"2026-12-07",
+"v":"note",
+"s":"Per leg on its own: gold 05:15 +15.5 / +19.7 / -1.9. Silver 05:15 stays paper."
+},
+{
+"id":"fcbf9192",
+"d":"2026-11-21",
+"v":"note",
+"s":"Safe: one real hole, now fixed. That bet wasn't counted by the day / week / peak stops, and a restart in the same 45 seconds could buy the same market twice. Now every bet is saved before it is sent."
+},
+{
+"id":"bc389f4f",
+"d":"2026-11-20",
+"v":"note",
+"s":"At most 3 bets a day."
+},
+{
+"id":"16026ca9",
+"d":"2026-11-19",
+"v":"note",
+"s":"What his bot does. Each one lives exactly 15 minutes. His bot buys one side 20 seconds after a market opens, at fixed clock times, every weekday, 05:15 - 05:30 ET: gold and silver DOWN."
+},
+{
+"id":"993d15bb",
+"d":"2026-11-18",
+"v":"note",
+"s":"The Nov 17 programs the paper test watched have been paid out."
+},
+{
+"id":"6f3efc2e",
+"d":"2026-11-19",
+"v":"note",
+"s":"I could not find a fake edge."
+},
+{
+"id":"f35a12a3",
+"d":"2026-11-17",
+"v":"note"
+},
+{
+"id":"495dd4dd",
+"d":"2026-11-10",
+"v":"rejected"
+},
+{
+"id":"465dd024",
+"d":"2026-11-10",
+"v":"rejected",
+"s":"Scripts, data and results are in."
+},
+{
+"id":"475dd1b7",
+"d":"2026-11-11",
+"v":"rejected",
+"s":"No orders were placed. The live bot, the server, the keys and were not touched. Sibyl is unchanged because nothing passed, so there is nothing to feed it."
+},
+{
+"id":"545c7db4",
+"d":"2026-11-20",
+"v":"note",
+"t":"Keep the most, part 2",
+"s":"Health cover for 2027 - Maryland Health Connection open enrollment Nov 1 2026 - Jan 15 2027, enroll by Dec 31 for Jan 1."
+},
+{
+"id":"1ad95f95",
+"d":"2026-11-20",
+"v":"note",
+"t":"Keep the most",
+"s":"Live gains are 60/40 federally with no SE tax but ordinary in Maryland."
+},
+{
+"id":"2e5d71fd",
+"d":"2026-11-27",
+"v":"note",
+"t":"Lane A stress test, 2026-11-27",
+"s":"Data: 51 real NQ tick-summary days 2026-09-27..11-26. The re-simulator reproduces the paper bot's R on 93 of 93 signals. These are the SAME days look 1 found the candidate on: a stress test, not proof."
+},
+{
+"id":"09b8253a",
+"d":"2026-11-26",
+"v":"note",
+"t":"Order latency",
+"s":"Why: the second strategy's 3 real entries filled 9 / 11 / 15 ticks worse than the model, and the second strategy needs ≤ 3 ticks to keep its 2021-25 edge."
+},
+{
+"id":"2abc5a1c",
+"d":"2026-10-17",
+"v":"note",
+"t":"Leakage check",
+"s":"Switching off the trade memory and the exit learner gives exactly the same 768 trades as the live strategy, so every result in this research is leak-free as it stands."
+},
+{
+"id":"44fc7435",
+"d":"2026-10-18",
+"v":"kept",
+"t":"The live strategy on the 1-minute chart",
+"s":"On the exact live the live strategy signals, 153 variants were tested, picked on Jan-Jun and checked on Jul-Oct. 1m entry filters all lose money in both halves."
+},
+{
+"id":"90a227cf",
+"d":"2026-10-23",
+"v":"kept",
+"t":"The live strategy ablation",
+"s":"Every rule of the live the live strategy was taken away alone, a greedy \"minimal the live strategy\" dropped whatever cost nothing in 2026 H1, 22 numeric knobs got a sensitivity map, a sampled Shapley split shows who."
+},
+{
+"id":"58cc5ad9",
+"d":"2026-10-18",
+"v":"rejected",
+"t":"The live strategy advanced report ch.7 audit and experiment 5",
+"s":"On the 120 the live strategy trades of 2026 they barely do. With 1m bars the entry is at a bar's open, so no stop or breakeven exit shares a bar with the target."
+},
+{
+"id":"2e7f2c16",
+"d":"2026-10-18",
+"v":"rejected",
+"t":"The live strategy advanced report ch2-4",
+"s":"Four variants improve both halves. three are lone points whose neighbours fail, and the best one changes only 2 trades per half. Carrying Asia theses into the 02:00 order window helps Jul-Oct and hurts Jan-Jun."
+},
+{
+"id":"816f8f4a",
+"d":"2026-10-18",
+"v":"kept",
+"t":"The live strategy advanced management",
+"s":"It removes about 1 recovery for every 7 full losses it saves, which is below the 13% break-even recovery rate, and without it 2-week fails jump."
+},
+{
+"id":"8735fafe",
+"d":"2026-10-18",
+"v":"rejected",
+"t":"The live strategy all hours",
+"s":"30 variants on the exact live the live strategy, picked on Jan-Jun 2026 and checked on Jul-Oct. Nothing passes both halves. Asia setups on their own lose money in Jan-Jun. The 15:30-16:00 extension changes nothing."
+},
+{
+"id":"6fa01147",
+"d":"2026-10-20",
+"v":"rejected",
+"t":"The live strategy batch 3a",
+"s":"13 setup-quality ideas were tested on today's live the live strategy trades and on the adopt-candidate combo, as size tilts, fitted size weights, filters and, for equal highs/lows, as extra the live strategy levels."
+},
+{
+"id":"70a012da",
+"d":"2026-10-20",
+"v":"kept",
+"t":"The live strategy batch 3b",
+"s":"Ten new ideas were tested as size tilts or management tweaks on today's live the live strategy and on the adopt-candidate combo. None passed the strict test on both references."
+},
+{
+"id":"8a73e79d",
+"d":"2026-10-20",
+"v":"rejected",
+"t":"The live strategy with bias and discretion",
+"s":"Twelve daily-bias methods were tested, all read before the entry: the HTF draw to PDH/PDL/PWH/PWL, the previous day's close, premium/discount, Power of 3 / AMD, the ICT weekly profile, the midnight / 08:30 / 09:30 /."
+},
+{
+"id":"94520330",
+"d":"2026-10-19",
+"v":"kept",
+"t":"The live strategy big ideas",
+"s":"Four ideas never tested on the live strategy were scored by the the live strategy rule."
+},
+{
+"id":"b031c0e3",
+"d":"2026-10-19",
+"v":"kept",
+"s":"Rules were re-checked on 2026-10-19. Its weak spot is different. It passes 54% / 48% in 2 weeks, 79% / 77% in the end, and is dead in 10 sessions 11% / 4%."
+},
+{
+"id":"75cf7922",
+"d":"2026-10-24",
+"v":"rejected",
+"t":"ChatGPT's 20 the live strategy filters and the VXN / VIX9D target band",
+"s":"All 66 versions were run on the live the live strategy exactly as specified. Nothing is worth adopting. Two versions pass the paper rule, but they are no-ops. A random-skip placebo matches both 28-38% of the time."
+},
+{
+"id":"f2f1b5ca",
+"d":"2026-11-27",
+"v":"rejected",
+"t":"The live strategy drought Oct 15",
+"s":"For you: the few the live strategy trades lately are the market, not a broken bot. trades come back as volatility calms, as after April 2025."
+},
+{
+"id":"33519143",
+"d":"2026-10-30",
+"v":"kept",
+"t":"The live strategy edge night",
+"s":"17 new ideas for the live strategy were written down with why each could add money, then run as 210 versions on the exact live trades, CME NQ1! futures, true 1m bars in 2026, 5m in 2021-25, costs in."
+},
+{
+"id":"51d65937",
+"d":"2026-11-20",
+"v":"rejected",
+"t":"The live strategy edge 2026-11-20",
+"s":"It is the second ES switch in two days with the same shape, worth tracking forward on paper, never live from this."
+},
+{
+"id":"67ead27a",
+"d":"2026-10-18",
+"v":"rejected",
+"t":"The live strategy entry precision",
+"s":"Today's entry is still the best. No variant is better in both halves."
+},
+{
+"id":"717afa42",
+"d":"2026-11-20",
+"v":"rejected",
+"s":"Room 0.2 less again. the light is GREEN today, so a pause would not even start. The 25K 2 almost never blows on any variant. The cold run is normal the live strategy variance."
+},
+{
+"id":"2fed4cc7",
+"d":"2026-10-18",
+"v":"testing",
+"t":"The live strategy experiments",
+"s":"About 150 variants of the live strategy final were tested on 2026 CME NQ1! Each was picked on Jan-Jun and checked on Jul-Oct, with 2021-25 as a reference."
+},
+{
+"id":"9a026ef3",
+"d":"2026-10-18",
+"v":"testing",
+"t":"The live strategy final",
+"s":"The four the live strategy studies were merged into one strategy and judged on 2026 only, picked on Jan-Jun and checked on Jul-Oct."
+},
+{
+"id":"7bcdf761",
+"d":"2026-11-26",
+"v":"note",
+"t":"How fragile is the live strategy ? Robustness & fragility audit",
+"s":"Plan written before the runs. Engine = engine/the live strategy.run x, live params."
+},
+{
+"id":"b168fa8c",
+"d":"2026-10-20",
+"v":"kept",
+"s":"Where a best-day rule applies, the adds are trimmed so the day's win stays inside the cap. The 6 months lose money in 5.2% of paths. On 2021-25 every mix loses money."
+},
+{
+"id":"6f9683f7",
+"d":"2026-10-19",
+"v":"kept",
+"s":"Rules were re-checked on 2026-10-19 for the firms whose rules let this bot run. The 6 months lose money in 3.1% and 5.2% of the paths. On 2021-25 every plan and every combination loses money."
+},
+{
+"id":"c509253c",
+"d":"2026-10-18",
+"v":"kept",
+"s":"The best-day cap is the lever that matters."
+},
+{
+"id":"f321bc6d",
+"d":"2026-10-20",
+"v":"rejected",
+"t":"The live strategy gap audit",
+"s":"All 36 the live strategy write-ups, the report-2 inventory and the 584 the live strategy runs were read and turned into one table of the ideas already tested. None passes every gate."
+},
+{
+"id":"4f8c2993",
+"d":"2026-10-18",
+"v":"testing",
+"t":"The live strategy higher-time-frame confluences",
+"s":"Every 2026 the live strategy setup got 42 causal HTF facts, read as 49 HTF confluences plus 26 the live strategy facts."
+},
+{
+"id":"02e780f1",
+"d":"2026-11-18",
+"v":"rejected",
+"t":"The live strategy ideas night 2",
+"s":"New tool runs both on ONE Monte Carlo. the joint risk is waiting, not failing."
+},
+{
+"id":"8f3dc848",
+"d":"2026-10-18",
+"v":"note",
+"t":"The live strategy launch audit",
+"s":"End-to-end launch check of the the live strategy bot before the 18:00 ET Sunday open. Paper - ready tonight."
+},
+{
+"id":"857769dc",
+"d":"2026-10-18",
+"v":"note",
+"t":"The live strategy learning loop",
+"s":"Every finished the live strategy trade now goes into a journal with its 50 entry facts, the outcome, MFE/MAE and a loss cause code."
+},
+{
+"id":"bac1ae5c",
+"d":"2026-11-26",
+"v":"note",
+"t":"The live strategy learns from live",
+"s":"Every the live strategy setup the bot sees is now recorded: how far it got through the 10 steps, why it stopped, and what it made or would have made."
+},
+{
+"id":"c535e6fc",
+"d":"2026-10-18",
+"v":"note",
+"t":"The live strategy live fills",
+"s":"No backtest matches live exactly, so this is the most realistic model we can defend, plus a tool that measures the real fills. Order handling costs little. The real problem is timing."
+},
+{
+"id":"06da426f",
+"d":"2026-10-18",
+"v":"kept",
+"t":"The live strategy loss learning",
+"s":"One rule holds in both halves. It cut 13 trades in 2026, all of them would-be full stop-outs, at about -0.45R instead of -1R, and touched no winner. 2-week pass H1 52.9% - 57.1% and H2 50.7% - 52.2%."
+},
+{
+"id":"eec749ee",
+"d":"2026-10-18",
+"v":"kept",
+"t":"The live strategy losses",
+"s":"Every 2026 trade of the live strategy final was taken apart. 59 stop-outs carry 97% of the lost dollars. They are trades that never worked, not shake-outs."
+},
+{
+"id":"e9de249b",
+"d":"2026-10-20",
+"v":"rejected",
+"t":"The live strategy market context",
+"s":"2,520 context variants were tested on today's live the live strategy trades and on the adopt-candidate combo."
+},
+{
+"id":"0911ebc6",
+"d":"2026-11-27",
+"v":"rejected",
+"t":"The live strategy wide-stop setups on MES",
+"s":"For you: no MES workaround for the wide-stop drought. all 3 versions rejected."
+},
+{
+"id":"e8d31399",
+"d":"2026-10-19",
+"v":"note",
+"s":"The 50% best-day rule needs 3 winning days and the 30% rule needs 4. the live strategy makes about 0.8 winners a week. the median pass takes 22-27 and 41-43 sessions. The news rule costs much less than feared."
+},
+{
+"id":"66b566bc",
+"d":"2026-10-19",
+"v":"kept",
+"t":"The live strategy money batch 2",
+"s":"Seven money ideas, judged by the the live strategy rule. Side finding: scored with the true worst open price, the scale in candidate's H1 2-week fails are 7.6%, not 10.1%. rejected as too thin."
+},
+{
+"id":"5da83c59",
+"d":"2026-10-22",
+"v":"rejected",
+"t":"The live strategy more entries",
+"s":"None passes every gate. the PC route for it was fixed on 2026-10-22. 13 of 498 variants add money in both halves on both views, far fewer than chance would give: most extra the live strategy trades cost money."
+},
+{
+"id":"b99f60c8",
+"d":"2026-11-19",
+"v":"rejected",
+"t":"The live strategy more money",
+"s":"After reading the tested-and-rejected list, 9 genuinely new single versions were written down and committed before any run, in two batches. two more real misses on Nov 10-11 while the PC was silent."
+},
+{
+"id":"f202282d",
+"d":"2026-10-19",
+"v":"rejected",
+"t":"The live strategy more setups a week",
+"s":"1h setups never fit the 80-pt stop. Re-arming missed fills, longer limits and looser filters all lose in at least one half."
+},
+{
+"id":"93b438a0",
+"d":"2026-10-19",
+"v":"rejected",
+"t":"The live strategy new entries and confluences",
+"s":"No new entry type adds money in both halves next to today's the live strategy. SMC inducement into a 15m/1h order block gives 13 trades in 2026 and loses in Jan-Jun."
+},
+{
+"id":"cde7e924",
+"d":"2026-10-18",
+"v":"rejected",
+"t":"The live strategy order blocks",
+"s":"It was put into the live the live strategy trade in every role - point of interest, entry, target, obstacle, and as a source of new trades - and scored with both live sizes, picked on Jan-Jun 2026 and checked on."
+},
+{
+"id":"1b9b6fc2",
+"d":"2026-10-18",
+"v":"note",
+"t":"The live strategy playbook",
+"s":"It gives the 10 steps of a trade, the report's before/after-trade checklists and its reasons to skip, each marked with whether the bot applies it, what cancels a setup, the session clocks, a short glossary and what the."
+},
+{
+"id":"5a77501c",
+"d":"2026-10-18",
+"v":"note",
+"s":"Plans with one pass 0-7%. rules read through search results on 2026-10-18 and partly unconfirmed."
+},
+{
+"id":"e371c800",
+"d":"2026-11-17",
+"v":"rejected",
+"t":"The live strategy regime sizing",
+"s":"Each live the live strategy trade tagged with the regime known before the session - SqueezeMetrics GEX sign and level, VIX level and 1-day change, VXN minus VIX, VIX/VIX3M, the prior NQ session's range percentile."
+},
+{
+"id":"90e92f9c",
+"d":"2026-10-18",
+"v":"note",
+"t":"The live strategy report coverage",
+"s":"260 are in the bot, 67 were tested and rejected, 7 were tested as evidence or are neutral, 22 are missing, and 80 are context only. A second pass tested the 38 variants the first pass had not run."
+},
+{
+"id":"9f4d72e7",
+"d":"2026-10-18",
+"v":"rejected",
+"t":"The live strategy report tests",
+"s":"Most of them were already in the live strategy or had been tested before. The 16 rule ideas that were new became 44 variants, tested on 2026 CME NQ futures, each picked on Jan-Jun and checked on Jul-Oct."
+},
+{
+"id":"39d9881f",
+"d":"2026-10-21",
+"v":"rejected",
+"t":"The live strategy + retail tools as confluence and size",
+"s":"This study used them only as a filter or a size change on the 120 trades the live strategy already takes in 2026. 63 retail facts were built, all from bars closed before the entry."
+},
+{
+"id":"9e426ba7",
+"d":"2026-10-21",
+"v":"rejected",
+"t":"The live strategy retail entries",
+"s":"As extra sweep levels, S/R clusters, round numbers and S/D zone edges add only 0-6 trades a half: the live strategy's own levels already cover them. Built default off. live loop parity 147/147 with it on."
+},
+{
+"id":"ad85b05a",
+"d":"2026-10-28",
+"v":"rejected",
+"t":"The live strategy reversal exits",
+"s":"The first real live the live strategy trade went 0.95R in our favour, then four big green 1m candles took it to the full stop. None makes more money in both halves of 2026, so nothing changes in the bot."
+},
+{
+"id":"77467523",
+"d":"2026-10-20",
+"v":"kept",
+"t":"The live strategy risk and money",
+"s":"Start-day rules do not hold - the cold-stretch rule looks huge in 2026 but rests on 2-4 episodes and reverses in 2021-25. R-based loss stops cut trades below 2 a week or lose passes."
+},
+{
+"id":"133d28f0",
+"d":"2026-10-21",
+"v":"note",
+"t":"The live strategy performance checks",
+"s":"Seven read-only checks from the competitor-features list now run on the live the live strategy and show on a new Performance page."
+},
+{
+"id":"1f5af79c",
+"d":"2026-11-17",
+"v":"rejected",
+"t":"The live strategy smart entries",
+"s":"Limit fills only when price trades through by 1 tick and the fill bar gets no target / breakeven credit. None is better in both halves. Waiting 5-15 minutes for the trade to prove itself misses the fast runners."
+},
+{
+"id":"23c68240",
+"d":"2026-10-18",
+"v":"note",
+"t":"The live strategy built as its own strategy, head to head with the Liquidity Eng",
+"s":"5m data and backtested as a pure the live strategy strategy. Taken raw, the live strategy breaks even."
+},
+{
+"id":"d4d08a96",
+"d":"2026-10-23",
+"v":"rejected",
+"t":"The live strategy Advanced Knowledge Supplement",
+"s":"Everything else costs money. Live the live strategy stays as it is."
+},
+{
+"id":"3eee2ea3",
+"d":"2026-10-18",
+"v":"kept",
+"t":"The live strategy tight stops and bigger size",
+"s":"Tighter stops do not help. The 1m protected-swing stop looks great in Jan-Jun only because the size rule then risks about 2.7 times more money. Skipping wide stops leaves 0.1-1.2 trades a week."
+},
+{
+"id":"ede366c8",
+"d":"2026-10-21",
+"v":"note",
+"t":"The live strategy trade intelligence",
+"s":"Every the live strategy trade now carries ~60 facts - 57 known at entry and 11 outcomes. Each entry fact is split in terciles set on 2026 H1 and checked on H2."
+},
+{
+"id":"9575e876",
+"d":"2026-10-18",
+"v":"testing",
+"t":"The live strategy trade selection",
+"s":"Every the live strategy setup of 2026 was collected with 50 features known at the decision moment. The model has no skill out of sample, and the data-mined grade only works on the half it was picked on."
+},
+{
+"id":"9a739969",
+"d":"2026-10-18",
+"v":"kept",
+"s":"The new idea is \"one winner passes\" sizing. A safer option passes 53% / 51% with only 3-8% failing. No config gets past about 55-59%."
+},
+{
+"id":"3c236dbb",
+"d":"2026-10-18",
+"v":"rejected",
+"t":"The live strategy untested bias and regime ideas",
+"s":"Same setups, entries, stops and targets. only which setups are taken or the size changes. Big-tech earnings days could not be tested."
+},
+{
+"id":"bafac136",
+"d":"2026-10-18",
+"v":"kept",
+"t":"The live strategy untested entry ideas",
+"s":"Three are rejected - a buy-stop above the 1m CISD candle, chasing a missed limit on a 1m pullback, and ES SMT as a size boost, a filter or an early 1m trigger."
+},
+{
+"id":"fc6b1857",
+"d":"2026-10-18",
+"v":"rejected",
+"t":"The live strategy untested stop ideas",
+"s":"Each was picked on Jan-Jun 2026 and checked on Jul-Oct 2026. None made more money in both halves, so nothing changes in the bot. The live stop stays."
+},
+{
+"id":"a078635c",
+"d":"2026-10-18",
+"v":"kept",
+"t":"The live strategy untested target and exit ideas",
+"s":"58 variants of the live the live strategy trade were tested on CME NQ1! Same setups, same entries, same stops. only the target or the exit changes."
+},
+{
+"id":"9b12e3cd",
+"d":"2026-11-24",
+"v":"note",
+"t":"The live strategy in high-VIX falling markets",
+"s":"Lead's question after the live audit: the live strategy had 0 real winners in its 7 twin trades Oct 19 - Nov 20 while NQ fell 31k - 25k. Rules written first."
+},
+{
+"id":"6a7eddfa",
+"d":"2026-11-17",
+"v":"rejected",
+"t":"The live strategy walk-forward re-tuning",
+"s":"Test - does a the live strategy that re-tunes itself make money in the old years too? Each point is a full backtest with costs. Monthly / 12 months / net-minus-DD was named the main one before looking."
+},
+{
+"id":"d07ab8b9",
+"d":"2026-11-26",
+"v":"note",
+"t":"The live strategy's Asia slot at real Asia costs"
+},
+{
+"id":"467db8e0",
+"d":"2026-10-25",
+"v":"note",
+"t":"Live learning",
+"s":"Built in three parts. Execution learning from the real NinjaTrader fills - entry and stop slippage, latency, the commission really booked - with ONE automatic effect behind a switch that can only make sizing more."
+},
+{
+"id":"092f506b",
+"d":"2026-11-21",
+"v":"note",
+"t":"Live vs model, every real trade so far",
+"s":"Every real trade the cloud can see reconciled against its model. Entries - the second strategy +9 / +11 / +15 ticks, the live strategy +3. R - the second strategy -1.01, 1.06, +6.88 - +6.84, 1.01, 1.15."
+},
+{
+"id":"10dfef8c",
+"d":"2026-11-24",
+"v":"note",
+"t":"Live vs backtest",
+"s":"READ-ONLY RESEARCH: no bot, live file or setting changed. Bars reach Fri Nov 20. Nov 23-24 are not in the cloud."
+},
+{
+"id":"4a467486",
+"d":"2026-10-17",
+"v":"note",
+"t":"Loss anatomy",
+"s":"In 2021-25 the losses gave back 92% of what the winners made. The leaks are long cold streaks, not big single losses."
+},
+{
+"id":"0d55e40e",
+"d":"2026-10-17",
+"v":"note",
+"s":"No loss-cut rule makes a big, proven difference. Its neighbours agree, but the trades it shrinks are not worse than average, so it is a small safety rule, not an edge."
+},
+{
+"id":"234b0316",
+"d":"2026-10-17",
+"v":"note",
+"t":"Managing the trade",
+"s":"With the sizing research's quarter size in cold streaks it is clean."
+},
+{
+"id":"f49d2b01",
+"d":"2026-10-23",
+"v":"rejected",
+"t":"Meta-labeling",
+"s":"From ~45-100 facts known at the fill, small models learn the chance of a win in a purged, embargoed month-by-month walk-forward, and a model frozen before July 2026 predicts 2026 H2. The model only changes size."
+},
+{
+"id":"8f353744",
+"d":"2026-11-17",
+"v":"note",
+"s":"Missing: no guard for the 2% CME price-limit rule."
+},
+{
+"id":"2bdf74ed",
+"d":"2026-10-18",
+"v":"note",
+"s":"The bot breaks no rule. Five gaps to fix. The 7-day inactivity rule: the live strategy went 7+ days without a trade 3 times in 2026, and nothing warns you. That is a pause, not a fail."
+},
+{
+"id":"34bb3cb9",
+"d":"2026-11-13",
+"v":"kept",
+"t":"The millionaire plan"
+},
+{
+"id":"7f89ef49",
+"d":"2026-10-29",
+"v":"note",
+"t":"Mind",
+"s":"Can think for itself.\" remembers every historical setup of each bot with the features the live bot can compute, and for a live setup shows the nearest past setups."
+},
+{
+"id":"5de6f16e",
+"d":"2026-11-27",
+"v":"note",
+"t":"Every live-vs-twin gap, Oct 23"
+},
+{
+"id":"f8009522",
+"d":"2026-10-26",
+"v":"kept",
+"t":"MNQ feed vs NQ backtest",
+"s":"The live strategy is backtested on NQ1!, the PC decides on NinjaTrader MNQ. The PC's MNQ bars equal TradingView MNQ1! on 95% of bars but are within a tick of NQ1! a vendor-noise control changes nothing."
+},
+{
+"id":"71c98fb5",
+"d":"2026-11-27",
+"v":"note",
+"t":"Missed-money audit",
+"s":"For you: the Nov 27 miss was a torn-state hold that never cleared. the fix and a missed-trade alarm are on, so until it lands on the PC a restart can repeat it."
+},
+{
+"id":"bb807fb1",
+"d":"2026-11-20",
+"v":"note",
+"t":"Money ideas",
+"s":"Holiday codes are usually worse than CLUB 40%."
+},
+{
+"id":"3610de6e",
+"d":"2026-10-17",
+"v":"note"
+},
+{
+"id":"6d7223d8",
+"d":"2026-11-25",
+"v":"note",
+"t":"More trades",
+"s":"Grid pre-registered before any run. Same engine the bot runs, futures bars only, costs in, stops / size / target unchanged."
+},
+{
+"id":"cbb3edb7",
+"d":"2026-11-17",
+"v":"note",
+"t":"More work next to the bots",
+"s":"Eight free or nearly free ways to earn next to the bots, ranked: websites for local shops and Google Business Profile fixes first, then one narrow freelance lane, delivery as the sure floor, AI training tasks,."
+},
+{
+"id":"6ecf4432",
+"d":"2026-10-17",
+"v":"note",
+"t":"Moving averages as confluence"
+},
+{
+"id":"64cbdc6a",
+"d":"2026-11-17",
+"v":"rejected",
+"t":"New-strategy hunt",
+"s":"Four new families on CME NQ1! 5m RTH, 354 cells counted, hypotheses fixed before the run - LSQ lunch-range squeeze - PM break, FAV failed auction at the prior session's value-area edge, D80 Dalton's 80% rule, LXF."
+},
+{
+"id":"db7ea713",
+"d":"2026-11-26",
+"v":"note",
+"t":"News-day playbook",
+"s":"A stress run at 12 + 4 ticks. Calendar coverage: FOMC complete 2021-26. CPI / PPI complete from 2024, only 3 each in 2023, none in 2021-22. NFP 2021-23 gaps filled by the first-Friday rule."
+},
+{
+"id":"0eb44408",
+"d":"2026-12-02",
+"v":"note",
+"t":"Tier-1 news days",
+"s":"Re-checked here: the live strategy 638 trades with 0 mismatches."
+},
+{
+"id":"f499e94c",
+"d":"2026-11-20",
+"v":"rejected",
+"t":"Newstrat ict smt",
+"s":"Every SMT set loses money in all three periods: SMT used as the trigger has no edge, on NQ or on ES. MES is not cleaner."
+},
+{
+"id":"e25a82ba",
+"d":"2026-11-24",
+"v":"note",
+"t":"Do the time windows add money?",
+"s":"The live strategy from the stored all-hours runs, now scored on 2021-25 too."
+},
+{
+"id":"ff7d48fb",
+"d":"2026-11-13",
+"v":"kept",
+"t":"NQ edge sprint",
+"s":"Futures, costs in, the live strategy picked on Jan-Jun 2026 and checked on Jul-Oct, 2021-25 as the reference. the second strategy on the v2 / atx gates. a second Monte Carlo draw agrees."
+},
+{
+"id":"29c8a7d7",
+"d":"2026-11-20",
+"v":"note",
+"t":"NQ live bot reliability",
+"s":"Every cause was traced in the code. New alarms - bot on but not polling / feed 2 bars behind - phone push within 2 minutes. MISSED TRADE with its reason at once."
+},
+{
+"id":"e88ba568",
+"d":"2026-11-13",
+"v":"kept",
+"t":"Nq new strategies",
+"s":"Each hypothesis was written before the run, with a new angle against the rejected list."
+},
+{
+"id":"01f42b48",
+"d":"2026-11-20",
+"v":"note",
+"t":"NQ bot speed and fills",
+"s":"The ledger's 3-5 s stamp is taken after the fill + bracket. Patch 1 -68 ms, patch 2 -193 ms, together 493 - 219 ms median, identical decisions. Fast entry ON - same trades, order 2 s earlier."
+},
+{
+"id":"c74b1b05",
+"d":"2026-11-27",
+"v":"note",
+"t":"Lane A",
+"s":"The plan was written before the run. Data: 51 real NQ tick-summary days and NinjaTrader 1-minute bars. The two price feeds differ by at most 2 ticks a day. Signals: 93 lane A signals."
+},
+{
+"id":"967d7f06",
+"d":"2026-11-22",
+"v":"note"
+},
+{
+"id":"80911fa9",
+"d":"2026-11-19",
+"v":"note",
+"s":"160 rows x 3 periods = 480 results. 54 rows judged against today's setup."
+},
+{
+"id":"5d139ea6",
+"d":"2026-11-19",
+"v":"note",
+"s":"I don't want bullshit results\". No row passes all 5. 8 pass the first 4. two post-hoc combinations with it are listed, not adopted."
+},
+{
+"id":"a5c0003c",
+"d":"2026-11-19",
+"v":"note",
+"t":"Red team",
+"s":"Own simulator written from + the live engine sizing functions, not the study's helpers. Same headline within Monte Carlo noise."
+},
+{
+"id":"6148b833",
+"d":"2026-11-23",
+"v":"rejected",
+"t":"Order flow",
+"s":"We own zero tick / bid-ask / footprint data, only OHLCV bars. A read-only tick recorder and an importer for NinjaTrader's free historical ticks are on for red-team."
+},
+{
+"id":"43f4b7e7",
+"d":"2026-11-27",
+"v":"note",
+"t":"NQ order flow lane A",
+"s":"The later-in-day trades lose. For you: the honest lane A number is the lower one. it is still positive but unproven until the forward paper gate says so."
+},
+{
+"id":"6e7cfcc0",
+"d":"2026-11-28",
+"v":"note",
+"t":"NQ order flow lane A",
+"s":"The year of new tick days never reached the cloud, so lane A has no out-of-sample score yet."
+},
+{
+"id":"751ba864",
+"d":"2026-11-23",
+"v":"rejected",
+"t":"Order-flow program",
+"s":"Ten order-flow topics pro NQ traders use are written up below as testable rules, each with the data it needs. Six new bar-data tests ran with pre-set rules and costs in. All six fail."
+},
+{
+"id":"d1d028af",
+"d":"2026-11-27",
+"v":"rejected",
+"t":"NQ order flow v5",
+"s":"None of 8 order-flow families has a YES after review. For you: no new money from order flow yet."
+},
+{
+"id":"653cbc67",
+"d":"2026-11-24",
+"v":"note",
+"t":"Ownacct",
+"s":"I think the props are gonna hold us up in the long run\". 1 tick of slippage on stop / time / flat exits. Fixed-fractional risk on the month-start equity, size follows the stop, whole micros only. Futures data only."
+},
+{
+"id":"f636bfd5",
+"d":"2026-10-17",
+"v":"note",
+"t":"Parameter robustness",
+"s":"Mostly a plateau, with one ridge. The lock has 17 of 55 rolling 6-month windows negative and a longest flat stretch of 68 weeks."
+},
+{
+"id":"4b761fa6",
+"d":"2026-11-23",
+"v":"note",
+"t":"Payday check",
+"s":"Never requests, arms or trades."
+},
+{
+"id":"9ad8d872",
+"d":"2026-11-20",
+"v":"note",
+"t":"Payday plan",
+"s":"The first one is almost always the second strategy's 25K. nearest miss = the second strategy on the live strategy's 50K NOW instead of after the pass."
+},
+{
+"id":"eb7f0ce9",
+"d":"2026-11-17",
+"v":"kept",
+"s":"Waiting for best day <= 40% is the worst."
+},
+{
+"id":"3b58d6cc",
+"d":"2026-10-26",
+"v":"kept"
+},
+{
+"id":"6b2da6b8",
+"d":"2026-11-28",
+"v":"note",
+"s":"Consistency is not what blocks the second strategy, the buffer is, and the only lever left is trading days."
+},
+{
+"id":"263e2780",
+"d":"2026-11-26",
+"v":"note",
+"s":"What decides the money is whether the market stays 2026-like or goes back to 2021-25."
+},
+{
+"id":"14ab2dbe",
+"d":"2026-11-22",
+"v":"note",
+"t":"Plan ranking",
+"s":"1,000 paths a market, every plan on the same paths."
+},
+{
+"id":"e8ae385f",
+"d":"2026-11-23",
+"v":"note",
+"t":"Popular classic NQ / ES strategies, as the textbook states them"
+},
+{
+"id":"63dc93bf",
+"d":"2026-11-23",
+"v":"rejected",
+"t":"Popular ICT / SMC strategies on CME NQ, run exactly as taught",
+"s":"Ten famous ICT/SMC NQ day-trading setups coded once from their public textbook rules, pre-registered before any run, no tuning. None has an edge after a 10-way multiple-testing correction."
+},
+{
+"id":"72238402",
+"d":"2026-11-24",
+"v":"note",
+"t":"24-hour coverage + a walk-forward portfolio of everything built"
+},
+{
+"id":"2b498366",
+"d":"2026-11-20",
+"v":"rejected",
+"t":"Premarket brief",
+"s":"Two day-bias rules were pre-registered before measuring. Neither beats a coin in all three periods, so the brief shows the call as context only."
+},
+{
+"id":"5a792eb8",
+"d":"2026-11-24",
+"v":"rejected",
+"t":"Pro / institutional edges",
+"s":"Plain answer: none of the five makes money in all three periods. Every \"works in 2026 Jan-Jun\" cell loses in Jul-Oct and in 2021-25."
+},
+{
+"id":"0396da5a",
+"d":"2026-10-20",
+"v":"note",
+"s":"Every code comes from a third-party affiliate or coupon site. affiliate codes run 5-55%. Verify every code at checkout."
+},
+{
+"id":"cb2b802e",
+"d":"2026-10-20",
+"v":"note",
+"s":"The live strategy fit per plan comes from."
+},
+{
+"id":"fe6dfa6f",
+"d":"2026-11-17",
+"v":"rejected",
+"t":"Famous published strategies on CME NQ",
+"s":"Gao intraday momentum, pre-FOMC drift, turn of the month, overnight drift, Connors RSI, time-series momentum, Crabel NR7 / NR4. None makes money in all three spans with a t-stat above 1.2 except chance-level cells."
+},
+{
+"id":"c2d7f730",
+"d":"2026-10-23",
+"v":"rejected",
+"t":"Quant anomalies on CME NQ",
+"s":"31 variants, all fixed before the run. None is real on NQ 2021-26 - 2 of 31 pass a 5% placebo test in 2021-24, none survives the family-wise check, and both fade out of sample."
+},
+{
+"id":"baafbec7",
+"d":"2026-11-22",
+"v":"note",
+"t":"Rank-and-rent and pay-per-booked-job for Maryland trades",
+"s":"Rank-and-rent is weak for us - Google's own rules list lead-generation companies as ineligible for a Business Profile, so the Maps spot is the part we cannot safely own."
+},
+{
+"id":"0acf80e6",
+"d":"2026-11-17",
+"v":"note",
+"s":"Same tooling as, new driver, results, 1,000 6-month paths per half."
+},
+{
+"id":"acd8d16d",
+"d":"2026-11-21",
+"v":"note"
+},
+{
+"id":"96dae242",
+"d":"2026-11-20",
+"v":"note"
+},
+{
+"id":"1217d55d",
+"d":"2026-11-16",
+"v":"note",
+"s":"Three new levers on top of, on the same trades, costs and Monte Carlo paths. but P drops from 2.3% / 7.6% to 0.2% / 1.4-1.6% and P rises from 46% / 37% to 62-64% / 46%."
+},
+{
+"id":"773cce8f",
+"d":"2026-11-18",
+"v":"note",
+"t":"Rapid25 the live strategy lane",
+"s":"Costs 60-session fails 1.3 / 1.4% vs 0.3 / 0.7%. letting the day break 30% and the live strategy off are both clearly worse."
+},
+{
+"id":"a15efeae",
+"d":"2026-11-21",
+"v":"note",
+"t":"Rapid25 pass",
+"s":"No variant met the pre-set bar."
+},
+{
+"id":"f2c2b664",
+"d":"2026-11-22",
+"v":"rejected",
+"t":"Rapid25 slot",
+"s":"Three of the four candidates were already tested and were not re-invented - the second strategy only and 1 micro banking at the day's room, full size + bank, letting the day break 30%."
+},
+{
+"id":"42a9f42d",
+"d":"2026-11-20",
+"v":"note",
+"t":"Rapid50 ready",
+"s":"Money book.next buy's ranking re-set to the real-fill values."
+},
+{
+"id":"c7cd3af5",
+"d":"2026-11-20",
+"v":"note",
+"t":"Red team of tonight's live code",
+"s":"Independent second pair of eyes on git log to. the hourly self-heal resetting / moving files in the trading hours and with a trade open. designed rule holds ringing as MISSED TRADE at 03:00 ET."
+},
+{
+"id":"857fc7af",
+"d":"2026-11-20",
+"v":"note",
+"t":"Red team 2 of the live bot",
+"s":"New engine/fast alarm halt open rings the phone from 10 min before the halt or 4 min."
+},
+{
+"id":"2d8a6eb9",
+"d":"2026-11-20",
+"v":"rejected",
+"t":"Regime guard",
+"s":"None of the signals is more common in 2021-25 than in 2026: the 2021-25 vs 2026 gap is not a market weather these signals see. Each one hurts the live strategy somewhere."
+},
+{
+"id":"2b8a6b93",
+"d":"2026-11-22",
+"v":"rejected",
+"t":"Regime guard round 3",
+"s":"No pre-trade market signal separates the losing 2021-25 years from 2026. every guard costs 2026 money."
+},
+{
+"id":"902e3a71",
+"d":"2026-11-26",
+"v":"note",
+"t":"Is there a trustworthy market is 2026-like switch?"
+},
+{
+"id":"543a446e",
+"d":"2026-10-22",
+"v":"note",
+"t":"Retail strategies on their own",
+"s":"13,320 versions were tested as standalone NQ strategies on real CME NQ1! 5m data, with costs, structural stops, picked on 2021-11..2024-12 and checked untouched on 2025 and 2026."
+},
+{
+"id":"44b42ccf",
+"d":"2026-10-17",
+"v":"note",
+"t":"Risk and sizing",
+"s":"Less risk drops below 2 setups a week. The changes that help both periods size down specific losing trades: quarter size in cold streaks, half size on late entries."
+},
+{
+"id":"bc731393",
+"d":"2026-10-17",
+"v":"kept",
+"t":"Risk summary",
+"s":"Recommendation: quarter size in cold streaks and half size on late entries."
+},
+{
+"id":"a2aeab7e",
+"d":"2026-11-17",
+"v":"kept",
+"t":"Rule-native search",
+"s":"Base rows are today's plan. Tested: the live strategy second smaller target, 50% at 1 / 2 / 3R or 33% at 2R, everywhere or only where the consistency rule bites. the second strategy half off at 1R or a fixed 1R."
+},
+{
+"id":"fb68f2a7",
+"d":"2026-10-22",
+"v":"kept",
+"t":"The scaling plan"
+},
+{
+"id":"fad8ad46",
+"d":"2026-10-28",
+"v":"rejected",
+"t":"Scalp mean reversion",
+"s":"Mean-reversion fades were tested on CME NQ1!"
+},
+{
+"id":"3a27ea1f",
+"d":"2026-10-28",
+"v":"testing",
+"t":"Scalp momentum",
+"s":"10 momentum / breakout / continuation families were tested on CME NQ1! costs in, picked on 2026 Jan-Jun, checked on Jul-Oct, 2021-25 on 5m as a second check."
+},
+{
+"id":"94503edd",
+"d":"2026-10-28",
+"v":"testing",
+"s":"Picked on 2026 H1, checked on H2, 2021-25 on 5m bars as the reference."
+},
+{
+"id":"2a0861ac",
+"d":"2026-10-22",
+"v":"kept",
+"s":"Scored on both plan sizes with the plan's own rules and the size the bot routes, picked on 2026 H1, checked on H2. Honest catch - a 2026 bet. Built in the bot, OFF."
+},
+{
+"id":"90ca6045",
+"d":"2026-10-22",
+"v":"testing",
+"t":"Second strategy next to the live strategy",
+"s":"5m bars, with costs. Parameters were picked on 2026 H1 and checked untouched on H2. Stop 1 tick beyond the sweep wick, target = the live strategy's VIX band, BE + 1.25 at 1R."
+},
+{
+"id":"583bad59",
+"d":"2026-10-22",
+"v":"testing",
+"t":"Second strategy next to the live strategy",
+"s":"221,184 versions of two families were tested on CME NQ1! Picking on H1 did predict H2 better than chance for this family. Supply/demand - no version holds: the H1 picks lose in H2."
+},
+{
+"id":"090d6496",
+"d":"2026-10-22",
+"v":"testing",
+"t":"The live strategy + the second strategies"
+},
+{
+"id":"97e60802",
+"d":"2026-10-22",
+"v":"note",
+"t":"Second prelaunch",
+"s":"1) Stress test - each strategy re-run by its own research code on worse data. Price noise of +/-1 tick keeps about 87-104% of the 2026 money. 0-3 ticks of extra slippage keeps 97-99%."
+},
+{
+"id":"095175dd",
+"d":"2026-10-22",
+"v":"note",
+"t":"Second route",
+"s":"The the live strategy-priority close adds the H1 fails."
+},
+{
+"id":"71fb2ef1",
+"d":"2026-10-22",
+"v":"testing",
+"t":"A second strategy next to the live strategy",
+"s":"In the support/resistance family 201,908 versions were scored. One survives - the NY sweep-and-reclaim of the day's levels. about 1.1-1.6 trades a week. daily correlation with the live strategy -0.05 in 2026."
+},
+{
+"id":"b1ffa7ee",
+"d":"2026-11-20",
+"v":"note",
+"t":"Security check",
+"s":"Read-only check of the public site, the public ntfy status channel, the phone remote, the private Tailscale pages and the repo history. A web page in the PC's browser can start, stop or kill the real bot."
+},
+{
+"id":"aa1416dc",
+"d":"2026-11-18",
+"v":"rejected",
+"t":"Setup grade",
+"s":"A = fewer warnings than a typical setup, B = typical, C = more. Checks, weights and the cut fixed on Jan-Jun 2026 only. judged untouched on Jul-Oct 2026 and 2021-25, costs in, day / slot left free after a skip."
+},
+{
+"id":"ad9710f0",
+"d":"2026-11-28",
+"v":"rejected",
+"t":"Setup grades",
+"s":"For you: the grade only works on the months it was fitted on, so betting bigger on 'good' setups is betting bigger on noise. keep today's size."
+},
+{
+"id":"a435e837",
+"d":"2026-10-24",
+"v":"kept",
+"t":"Sizing cap invariant",
+"s":"Pre-launch audit. Now the micros are computed after all caps. if not even 1 micro fits, the entry is skipped. the 1-micro minimum-days trade - room, soft daily loss and the weekly loss budget."
+},
+{
+"id":"c656897c",
+"d":"2026-11-20",
+"v":"note",
+"t":"Skeptic the second strategy streak",
+"s":"Holds on 2 more seeds and lowers the loss odds in every 2021-25 year. the effect leans on losses arriving in bunches."
+},
+{
+"id":"87b92d5f",
+"d":"2026-11-20",
+"v":"note",
+"t":"Skeptic live patches",
+"s":"Exact fix given. the second strategy slip patch: loss1 only grows, PLANS key per plan, no crash path."
+},
+{
+"id":"c2f77a96",
+"d":"2026-11-16",
+"v":"testing",
+"s":"The live strategy keeps its live size. Costs are in, and every mix runs on the same Monte Carlo paths as the live strategy alone. That is still about a month, not 2 weeks."
+},
+{
+"id":"c18f2192",
+"d":"2026-10-23",
+"v":"note",
+"t":"STOP-HUNT audit",
+"s":"An adversarial check of the two stop-hunt leads before anyone trusts them, 7 checks. The code is honest. An independent rewrite reproduces every trade, there is no look-ahead, and costs hurt only a little."
+},
+{
+"id":"791e91c4",
+"d":"2026-10-23",
+"v":"testing",
+"t":"STOP-HUNT family",
+"s":"Wait for them to be hunted, a resweep or an inducement, then a strong candle toward the draw on liquidity, with the live strategy's 55% win rate or better."
+},
+{
+"id":"b53e4d18",
+"d":"2026-11-24",
+"v":"rejected",
+"t":"Stops x targets x TIME",
+"s":"\"19 pre-registered variants on the exact live the live strategy trades."
+},
+{
+"id":"a9ec0a22",
+"d":"2026-10-17",
+"v":"rejected",
+"t":"Stops",
+"s":"Today's stop is the best of 19 variants. Wider buffers, volatility-scaled buffers, other min/max limits and stops beyond the gap all lose money in 2026, 2021-25 or both. no stop change is recommended."
+},
+{
+"id":"be67cfbd",
+"d":"2026-10-17",
+"v":"note",
+"t":"Stress tests of the locked strategy",
+"s":"Filling one bar late loses about half of 2021-25."
+},
+{
+"id":"02f35fcd",
+"d":"2026-11-24",
+"v":"note",
+"t":"Market structure",
+"s":"There's more to trading than the classic strategies. Give it one last push, then we keep what's good.\" PAPER RESEARCH ONLY: no live file, sizing or arming changed."
+},
+{
+"id":"edf60082",
+"d":"2026-10-29",
+"v":"kept",
+"t":"Trade like a person",
+"s":"Nothing beats the live rules in both halves of 2026 on both sizings, so nothing changes. The new discretion advisor scores every live and paper trade with these rules in dollars from now on."
+},
+{
+"id":"88f674e1",
+"d":"2026-10-17",
+"v":"rejected",
+"t":"Targets",
+"s":"Today's target is the best of 15 variants. exiting in front of the pool changes almost nothing."
+},
+{
+"id":"ac187b4f",
+"d":"2026-11-17",
+"v":"note",
+"t":"Taxes",
+"s":"Pay quarterly with 1040-ES."
+},
+{
+"id":"86733354",
+"d":"2026-11-19",
+"v":"rejected",
+"t":"Third strategy hunt",
+"s":"Lead order - a NEW third NQ strategy that adds money without overlapping the live strategy or the second strategy, ideally at other times or in another way, high win rate and good PF."
+},
+{
+"id":"8c94ea7c",
+"d":"2026-10-17",
+"v":"kept",
+"t":"Trade construction",
+"s":"One change is worth making, together with the sizing change: on trending days move the stop to breakeven at +3R instead of +1R. Stops, targets, the other exits, filters and timing are already at their best."
+},
+{
+"id":"f7b63943",
+"d":"2026-10-17",
+"v":"rejected",
+"t":"Unexpected factors",
+"s":"33 unusual conditions knowable at entry were ranked on 2021-25."
+},
+{
+"id":"b230d603",
+"d":"2026-10-25",
+"v":"kept",
+"t":"Uprisk",
+"s":"Risk per trade is not what holds it back. The one sizing lever that pays is the winner cap, the cap that keeps a day's best win small for the 50% rule."
+},
+{
+"id":"4e2fa52c",
+"d":"2026-10-17",
+"v":"note",
+"t":"VWAP and volume profile as confluence",
+"s":"None of 24 VWAP and volume-profile ideas made the live strategy better in both 2026 and 2021-25 when used to size trades up or down."
+},
+{
+"id":"dda28bb1",
+"d":"2026-11-20",
+"v":"note",
+"t":"The website business for local businesses",
+"s":"Day-web-research, 2026-11-20. Research only: public web sources, cited at the bottom. Most price figures come from vendors who sell the thing, so every number here is a range and an ESTIMATE."
+},
+{
+"id":"e6b78c07",
+"d":"2026-10-17",
+"v":"note",
+"t":"What to expect",
+"s":"The locked strategy wins 1 trade in 4-5 and loses or scratches the rest, so long runs without a winner are normal: 33 trades in a row without a win happened once, and 2026 had 16."
+},
+{
+"id":"e4391ca5",
+"d":"2026-11-18",
+"v":"note",
+"t":"Why we win, why we lose",
+"s":"And why they win. Losers mostly never worked. real shake-outs are rare. nothing known at the entry separates losers from winners better than chance."
+},
+{
+"id":"092833b4",
+"d":"2026-10-18",
+"v":"kept",
+"t":"Win rate and more trades",
+"s":"More trades from new windows or second trades lose money in 2021-25 every time, even at a quarter size. The things that raise the win rate earn less money or cut trades below 2 a week."
+},
+{
+"id":"3082d5d1",
+"d":"2026-11-18",
+"v":"rejected",
+"t":"ZEUS Lab",
+"s":"Ten genuinely untested the live strategy ideas, one pre-declared version each, run through the ZEUS Lab's full proof. none goes to shadow."
+}
+],
+"live":[
+"44fc7435",
+"816f8f4a",
+"06da426f",
+"eec749ee",
+"3eee2ea3",
+"bafac136",
+"94520330",
+"70a012da",
+"96d6e88e",
+"90a227cf"
+],
+"week":[
+{
+"d":"2026-12-17",
+"t":"Edge tests",
+"s":"Minis rescue nothing. Look deeper: the only NQ effect above costs in every span is the opening drive and it LOSES on ES in 2026.",
+"v":"rejected"
+},
+{
+"id":"0eb44408",
+"d":"2026-12-02",
+"t":"Tier-1 news days",
+"s":"Re-checked here: the live strategy 638 trades with 0 mismatches.",
+"v":"note",
+"older":true
+},
+{
+"id":"151e4bc1",
+"d":"2026-11-30",
+"t":"EMPIRE breakout result",
+"s":"No variant makes money in all three spans.",
+"v":"note",
+"older":true
+},
+{
+"id":"ad9710f0",
+"d":"2026-11-28",
+"t":"Setup grades",
+"s":"For you: the grade only works on the months it was fitted on, so betting bigger on 'good' setups is betting bigger on noise. keep today's size.",
+"v":"rejected",
+"older":true
+}
+],
+"week_newest":false,
+"note":"Kept = passed the proof (tested on one half of the data, checked on the other, costs in); testing = promising, still being checked; rejected = failed the proof; note = a finding or background."
+}
