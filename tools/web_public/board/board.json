@@ -1,7 +1,7 @@
 {
  "v": 1,
  "kind": "olympus-board",
- "t": 1797749911,
+ "t": 1797784305,
  "src": "cloud",
  "pc": {
   "t": null,
@@ -31,7 +31,7 @@
    "target_balance": 53000.0,
    "chip": "eval",
    "plan_only": false,
-   "age_s": 194553
+   "age_s": 228947
   },
   {
    "key": "atlas",
@@ -58,7 +58,7 @@
    ],
    "chip": "funded",
    "plan_only": false,
-   "age_s": 194553
+   "age_s": 228947
   },
   {
    "key": "rapid1",
@@ -85,7 +85,7 @@
    "target_balance": 26500.0,
    "chip": "eval",
    "plan_only": false,
-   "age_s": 194547
+   "age_s": 228941
   },
   {
    "key": "rapid2",
@@ -107,7 +107,7 @@
    "target_balance": 26500.0,
    "chip": "eval",
    "plan_only": false,
-   "age_s": 194547
+   "age_s": 228941
   },
   {
    "key": "fresh25",
@@ -129,10 +129,17 @@
    "target_balance": 26500.0,
    "chip": "eval",
    "plan_only": false,
-   "age_s": 194547
+   "age_s": 228941
   }
  ],
  "events": [
+  {
+   "id": "1ba9633b972c",
+   "t": 1797784305,
+   "kind": "claude_note",
+   "text": "12-20 ~12:00 ET: all 10 data hubs upgraded and live; Scout honeycomb replaced by the Obsidian stone; event-day test found no edge. Alarm (no change made): LIT replay Oct 17-Dec 17 had 0 real winners in 12 trades (-$1,673 at $250 a trade) while ATLAS made +$5,231; being checked. Your step: put both R",
+   "src": "claude"
+  },
   {
    "id": "c537937b7249",
    "t": 1797749911,
