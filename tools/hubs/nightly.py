@@ -48,7 +48,8 @@ ET = ZoneInfo("America/New_York")
 DATA_HUBS = [("gamma", "gamma_build.py"), ("twin_days", "twin_days_build.py"), ("crawler", "crawler_build.py"), ("bell", "bell_build.py"),
              ("earnings", "earnings_build.py"), ("rates", "rates_build.py"),
              ("terrain", "terrain_vol_build.py"), ("vol", "terrain_vol_build.py"),
-             ("events", "events_build.py"), ("research", "research_build.py")]   # the Data page's hubs (terrain + vol: one builder, --out picks; events / research: day-1220-hubs-events)
+             ("events", "events_build.py"), ("research", "research_build.py"),
+             ("liq_walls", "liq_walls_build.py")]   # the Data page's hubs (terrain + vol: one builder, --out picks; events / research: day-1220-hubs-events; liq_walls: day-1220-hubs-liquidity, the walls' touch history from data/NQ_5m.csv)
 IDS = ["dayplan", "news", "liquidity", "twins", "intermarket", "orderflow", "edge"]      # the order nq/hubs/index.json has
 SCORES_KEEP = 120
 LIMITS = {"pull": 1500, "ofrestore": 600, "hub": 900, "grade": 900, "detail": 900, "leaks": 600}                          # seconds per child
