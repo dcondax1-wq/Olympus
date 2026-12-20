@@ -342,6 +342,18 @@ def cloud_tests():
     check("j. light: some armed + stale bars = warn; none armed = bad",
           part["lvl"] == "warn" and part["why"] == ["1/2 armed", "bars stale"] and none["lvl"] == "bad" and "0/2 armed" in none["why"], (part, none))
     check("j. light: no post = wait", PF.light(None, now)["lvl"] == "wait" and PF.light({}, now)["lvl"] == "wait")
+    # finder 12-19: NinjaTrader's own account list (the post's nt rows) without two armed Rapids = warn naming them; the 50K's 'lit' = its
+    # 'mffu50k_eval' row; every armed account listed = ok; no nt rows = no word (ok)
+    ar5 = {"lit": [1, 1], "b25k_2": [1, 1], "atlas": [1, 1], "rapid": [1, 1], "rapid2": [1, 1]}
+    nt3 = {"t": now, "a": [["6016", "mffu50k_eval", "F"], ["6019", "b25k_2", "F"], ["6018", "atlas", "F"]]}
+    rp1 = {"t": now - 60, "nt": True, "nc": 1, "server": True}
+    lost = PF.light({"t": now - 60, "reporter": rp1, "pc": {"running": True}, "ar": ar5, "nt": nt3}, now)
+    full = PF.light({"t": now - 60, "reporter": rp1, "pc": {"running": True}, "ar": ar5,
+                     "nt": {"t": now, "a": nt3["a"] + [["6020", "rapid", "F"], ["6021", "rapid2", "F"]]}}, now)
+    nont = PF.light({"t": now - 60, "reporter": rp1, "pc": {"running": True}, "ar": ar5}, now)
+    check("j. light: armed but not in NinjaTrader's own list = warn '2 not in NinjaTrader (rapid, rapid2)'; all listed / no rows = ok '5/5 armed'",
+          lost["lvl"] == "warn" and lost["why"] == ["2 not in NinjaTrader (rapid, rapid2)"] and full["lvl"] == "ok" and full["text"].startswith("Bot ON | 5/5 armed")
+          and nont["lvl"] == "ok", (lost, full, nont))
     from tools import board as BD
     b = BD.gather(offline=False, hb={"present": False, "reason": "test"}, now=now,
                   lite={"kind": "le-live", "t": now - 60, "reporter": {"t": now - 60}, "pc": {"running": False}, "stop": [now - 60, "STOP_BOT"], "ar": ar})

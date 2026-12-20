@@ -150,6 +150,11 @@ def light(lite, now) -> dict:
         return {**base, "lvl": "bad", "text": f"Not heard for {age // 60} min (the PC posts every {nx // 60} min)", "why": ["not heard"]}
     if late:
         return {**base, "lvl": "late", "text": f"Late: {heard}, the next post was due {(age - nx) // 60} min ago", "why": ["late"]}
-    warn = ([arm] if on and len(armed) < len(on) else []) + (["bars stale"] if stale else [])
+    # 12-19 finder: an armed account NinjaTrader's own list (the post's "nt" rows, by PC id) does not have cannot get a trade (the site's
+    # botlight.js does the same, docs/BOTLIGHT.md); no rows = no word. The 50K's "ar" key is its bot's ('lit'), its row 'mffu50k_eval'.
+    nti = [str(r[1]) for r in (_d(j.get("nt")).get("a") or []) if isinstance(r, list) and len(r) > 1 and r[1]]
+    lost = [a[0] for a in armed if nti and not any(i in nti for i in ({"lit": ("mffu50k_eval", "lit")}.get(a[0]) or (a[0],)))]
+    warn = ([arm] if on and len(armed) < len(on) else []) + ([f"{len(lost)} not in NinjaTrader ({', '.join(lost)})"] if lost else []) \
+        + (["bars stale"] if stale else [])
     return {**base, "lvl": "warn" if warn else "ok", "text": " | ".join(["Bot ON"] + (warn or ([arm] if arm else [])) + [heard]),
             "why": warn}
