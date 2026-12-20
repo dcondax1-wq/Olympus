@@ -44,6 +44,9 @@ Don't edit notes inside `ZEUS Brain/`: they are rebuilt every night.
 | Days → Day ... | the daily note: what each bot did, every trade, the day's lessons, the news, the research |
 | ZEUS Lessons → Lesson ... | each loss reason, recounted on every build, with examples and "would skipping pay?" |
 | ZEUS Decisions → Decide ... | each Decide card with its $ a month and Claude's recommendation |
+| ZEUS Markets → Scout ... / Hub ... | what Olympus learned about the market: the crawler's facts per source (Fed, yields, filings, NQ ...), each Data hub's stats |
+| ZEUS Findings → Findings ... | the finder loop's log by day: what it fixed, refuted, carded or found |
+| ZEUS Business → Machine ... | the money machines, more work, the agency, the decisions |
 | ZEUS Dataview | live tables, only if you add the free Dataview plugin (everything else reads fine without it) |
 
 ## Optional: the PC route
@@ -61,5 +64,11 @@ the Git plugin. Don't put the vault in iCloud on Windows: Obsidian's own help wa
   `.claude_read.json` (read marker). Never the owner's notes.
 - Phone notes: `python tools/board.py read` shows them; `python tools/board.py note "..." --answers all --obsidian-answered`
   marks them read (or `python tools/obsidian_push.py --mark-read`).
-- Builder: `tools/obsidian_brain.py` + `tools/obsidian_more.py` (deterministic, no clock; `--check` for stale).
-- Tests: `python -X utf8 -m tests.test_obsidian_push` and `python -X utf8 -m tests.test_obsidian_brain` (area pc).
+- Builder: `tools/obsidian_brain.py` + `tools/obsidian_more.py` + `tools/obsidian_world.py` (deterministic, no clock; `--check` for
+  stale, the public summary included). obsidian_world (day-1220-brain) adds Markets/ (Scout facts per source from
+  `nq/hubs/crawler.json`, kept in `research/zeus/scout_memory.json` so nothing the crawler forgets is lost; one note per Data hub),
+  Findings/ (`research/findings/LEDGER.md` by day) and Business/ (`docs/MONEY_MACHINES.md`, `business/work.json`, the agency, counts
+  only), and writes the PUBLIC `tools/web_public/nq/hubs/brain_summary.json` from the same build (no $, account words, bot names,
+  URLs: `obsidian_world.leaks` refuses to write one). Jarvis answers "what have we learned (about X)" / "what's in the obsidian"
+  from it (`jarvis/connect.js`, intent c_brain). The cloud night (learn_night) and `tools/ship.py` rebuild both.
+- Tests: `python -X utf8 -m tests.test_obsidian_push`, `tests.test_obsidian_brain` and `tests.test_obsidian_world` (area pc).

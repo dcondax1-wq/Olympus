@@ -35,7 +35,8 @@ Steps (each soft and its own process with a time limit: one failing never stops 
              band -> research/forward/forward.json + one journal.jsonl line per rule per week; promote / demote flags only
   + payday   tools/money/payday_plan.py --asof live --only plan (1,000 runs, ~1 min) + tools/nqdash_export.py: the first-payout forecast
              from tonight's board (every real account the PC reports, Rapid EOD 25K #2 included) -> business/payday.json (night-payday)
-  + brain    tools/obsidian_brain.py: rebuild the ZEUS Brain vault (vault/: new days, trades, research, lessons, links); --skip brain
+  + brain    tools/obsidian_brain.py: rebuild the ZEUS Brain vault (vault/: new days, trades, research, lessons, markets, findings, business,
+             links) + tools/web_public/nq/hubs/brain_summary.json from the same build (tools/obsidian_world.py); --skip brain
   + obsidian tools/obsidian_push.py: push the same brain to the owner's private obsidian-vault repo (his iPhone); soft; --skip obsidian
   7 report   before / after -> research/learn/night_cloud.json (gitignored) + the printed table
 Research only: never trades, never touches live_model*.json (hashed before / after, a change is reported loudly).
@@ -378,8 +379,11 @@ def run(a, runner=None, say=print, root: str = ROOT, days_dir: str = PC_DAYS, ca
         try:                                   # ZEUS Brain (tools/obsidian_brain.py): rebuild vault/ with tonight's days, research, lessons
             from tools import obsidian_brain
             obsidian_brain.snapshot_reviews(root)   # night-reds3: the pulled reviews become tracked text, so vault/ rebuilds the same anywhere
+            from tools import obsidian_world
+            obsidian_world.snapshot_scout(root)     # day-1220-brain: the Scout facts are kept even when the crawler forgets them
             br = obsidian_brain.build(os.path.join(root, "vault"), root=root)
-            res["brain"] = {"ok": True, "notes": br["notes"], "wrote": len(br["wrote"]), "removed": len(br["removed"])}
+            summ = obsidian_world.write_summary(root, br["summary"])   # the same build -> nq/hubs/brain_summary.json (public: counts + plain words)
+            res["brain"] = {"ok": True, "notes": br["notes"], "wrote": len(br["wrote"]), "removed": len(br["removed"]), "summary": bool(summ)}
         except Exception as e:  # noqa: BLE001
             res["brain"] = {"ok": False, "why": f"{e.__class__.__name__}: {e}"[:200]}
     if ("obsidian" not in skip and (res.get("brain") or {}).get("ok") and os.path.abspath(root) == os.path.abspath(ROOT)

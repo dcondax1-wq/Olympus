@@ -337,6 +337,28 @@ const C1 = createConnect({ getJSON: async (p) => { cnt[p] = (cnt[p] || 0) + 1; r
 await C1.ask("what's the day plan"); await C1.ask('how big a day is expected'); await C1.ask('gap fill odds'); await C1.facts(); await C1.facts();
 ok(cnt['nq/hubs/dayplan.json'] === 1 && Object.values(cnt).every((n) => n === 1), 'cache: each file fetched once a minute at most (3 asks + 2 facts)', cnt);
 
+/* ================================================================== J2. the Obsidian brain (day-1220-brain: nq/hubs/brain_summary.json) */
+const BS = J('nq/hubs/brain_summary.json');
+for (const q of ['what have we learned', "what's in the obsidian", 'what have we learned about the fed', 'what has Olympus learned about yields', 'what does the obsidian know', 'how many notes'])
+  ok(match(q) === 'c_brain', `brain: "${q}" goes to the brain answer`, match(q));
+for (const q of ['what have you learned about me', 'is obsidian connected', 'what did i write about drawdown', 'connect my obsidian', 'what did scout learn', "what's in my notes"])
+  ok(match(q) !== 'c_brain', `brain: "${q}" stays with its own module`, match(q));
+r = keep(await R.ask('what have we learned'));
+ok(r.intent === 'c_brain' && r.text.includes(BS.total.toLocaleString('en-US')) && /^ZEUS Brain, the Obsidian \(brain_summary\.json\) · built /.test(r.from)
+  && r.links.some((l) => /graph\.html$/.test(l.href)) && !r.private, 'brain: the summary (notes in the brain, by area) with its From line and the graph link', r);
+ok(BS.areas.every((a) => r.text.includes(a.label.toLowerCase() + ' ' + a.n)), 'brain: every area with its count', r.text);
+const fedItem = BS.newest.find((x) => /Scout: Fed$/.test(x.from));
+r = keep(await R.ask('what have we learned about the fed'));
+ok(/^What Olympus learned about fed: /.test(r.text) && (!fedItem || r.text.includes(fedItem.text.replace(/\.$/, ''))) && !/Tesla/.test(r.text), 'brain: "about X" keeps to the items about X', r.text);
+r = keep(await R.ask('what have we learned about pickleball'));
+ok(/^Nothing about pickleball in the newest things the brain learned\./.test(r.text), 'brain: an unknown topic says so (no made-up answer)', r.text);
+r = keep(await R.ask('what have we learned about trading'));
+ok(!BS.lessons.length || r.text.includes(BS.lessons[0].text.replace(/\.$/, '').slice(0, 40)), 'brain: "about trading" gives the lessons', r.text);
+const RB = createConnect({ getJSON: async (p) => (p === 'nq/hubs/brain_summary.json' ? null : disk(p)), storage: mkStore(), now: () => NOW, model: async () => null });
+r = keep(await RB.ask("what's in the obsidian"));
+ok(r.nodata === true && /brain_summary\.json did not load/.test(r.text), 'brain: a missing summary is said plainly', r.text);
+ok(!/\$|\b(Zlarior|LIT|ATLAS|BLITZ)\b|\b(eval|funded|payout|balance)s?\b/i.test(ALL.filter((x) => x.intent === 'c_brain').map((x) => x.text).join(' ')), 'brain: no $, bot or account words in its answers');
+
 /* ================================================================== K. every answer: links, privacy, numbers, voice */
 const KEEPF = /^(renaissance|nq|journal|ledger|planner|jarvis|business|settings|kalshi|agency|alerts|widget|pc|aether)$/, SHELLS = /^(gate|hub|atlas|omega|world)$/;
 function oldScreen(p) {                                   // tests/test_no_old_nav.py old_screen()
