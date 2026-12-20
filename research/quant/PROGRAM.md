@@ -47,8 +47,12 @@ a survivor becomes a yes/no card and only the owner's yes changes live (protocol
 |---|---|---|---|---|---|
 | 2026-12-20 | 4 lanes started | - | - | - | none |
 | 2026-12-20 pm | 4 lanes done | events rechecked on a complete calendar | 8 bot variants + 4 event rules (events), 1 ES trial of 43 pre-registered (markets), 7 money plans (money), alarm designs (edge) | 0 | none |
+| 2026-12-20 late | levels lane done | back-adjusted VIX band (lead finding 12-20) | 5 pre-registered variants (LIT/ATLAS true band, true band + 5m) | 0 | none (nightly LIT refresh parity fixed) |
 
 ### What the 12-20 lanes taught (facts for every future test)
+- data/NQ_*.csv are additively back-adjusted to the newest contract (data/NQ_rolls.json). Anything that scales with the
+  price level (the VIX band = VIX x price, % moves) must use the true level: `tools/quant/true_levels.py`. Fixing it does NOT
+  rescue 2021-25 (LIT -$3,373 PF 0.97; ATLAS +$22,876 PF 1.12, DD $12.5k). `research/quant/levels/RESULT.md`.
 - LIT's 2026 edge needs the 1-minute bars: on 5-minute bars alone its Jan-Jun drops from +$32,285 to +$5,290. 2021-25 has no 1m
   bars, so "LIT loses in 2021-25" was a test of a 5m bot, not the live one (ATLAS is like for like). `research/quant/edge/RESULT.md`.
 - Fresh window Oct 17-Dec 17 (never used to fit): LIT 12 trades, 0 real winners, -$1,490 at $800 risk; ATLAS +$5,231 at $250 a trade.

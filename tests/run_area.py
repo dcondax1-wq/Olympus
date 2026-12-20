@@ -949,6 +949,7 @@ AREAS["trading"].append("data_flow"); AREAS["board"].append("data_flow")   # day
 AREAS["nq"] += ["terrain_vol_build"]   # day-1220-hubs-terrain: hubs 01 Market terrain + 02 Volatility weather builder (+ their page parts)
 AREAS["kit"].append("edge_alarm")   # day-1220-quant-edge: the bots' own-results edge alarm (tools/quant/edge_alarm.py, edge_health own_alarm; ~2 s, no data)
 AREAS["kit"] += ["quant_events", "quant_markets", "quant_money_plan"]   # day-1220 quant lanes: events study, markets pipeline, January money plan (offline, seconds)
+AREAS["kit"] += ["true_levels", "refresh_backtests"]   # day-1220-quant-levels: true (unadjusted) levels kit + roll-aware LIT/ATLAS refresh parity
 
 
 if __name__ == "__main__":
