@@ -2,8 +2,13 @@
 nq/hubs/liq_walls.json), fixtures only, a few seconds. Plus the gamma extras of tools/hubs/gamma_build.py (regime words, streak, flip
 risk, next-day NQ range, DIX 5 vs 20 days, headline).
 
-    python -X utf8 -m tests.test_hub_liq_walls
+    python -X utf8 -m tests.test_hub_liq_walls            fixtures + the two pages' static parts (seconds)
+    python -X utf8 -m tests.test_hub_liq_walls --browser  + Chromium at 402 x 874 (take the browser lock: flock /tmp/olympus_browser.lock)
 """
+import functools
+import http.server
+import re
+import threading
 import datetime as dt
 import json
 import os
@@ -97,6 +102,94 @@ def gamma(tmp):
     check("gamma+: no NQ bars -> still builds, no next_range", rc2 == 0 and "next_range" not in d2 and d2["headline"], list(d2))
 
 
+HUBS = os.path.join(HERE, "tools", "web_public", "renaissance", "hubs")
+WEB = os.path.join(HERE, "tools", "web_public")
+
+
+def rd(name):
+    with open(os.path.join(HUBS, name), encoding="utf-8") as fh:
+        return fh.read()
+
+
+def static():
+    lq, gm = rd("s_liquidity.js"), rd("s_gamma.js")
+    for h in ("liquidity.html", "gamma.html"):
+        check(h + ": loads liqgam.css (its extra sheet parts)", 'href="liqgam.css' in rd(h))
+    check("s_liquidity: reads nq/hubs/liq_walls.json (maybe: missing = plain message)", "maybe('../../nq/hubs/liq_walls.json')" in lq and "wall history not built yet" in lq)
+    check("s_liquidity: (a) walls ripple when price comes near (uNr)", "uniform float uNr" in lq and "uNr: { value: 0 }" in lq and "NEAR = adr * 0.08" in lq)
+    check("s_liquidity: (b) motes drift toward the Draw on the GPU", "uDY" in lq and "dpts.frustumCulled = false" in lq)
+    check("s_liquidity: (c) touch odds per wall kind (liq_walls + liquidity.json kinds)", "function odds(" in lq and "touched on " in lq and "kinds[l.kind]" in lq)
+    check("s_liquidity: (d) distance to each wall in points (tags + list)", "H.int(pl.dist) + ' pts'" in lq and "H.int(p.dist) + ' pts'" in lq)
+    check("s_liquidity: (e) Asia -> London -> New York replay scrub", "label: 'Replay the session'" in lq and "'Asia'" in lq and "'London'" in lq and "'New York'" in lq)
+    check("s_liquidity: data names reach the 3D labels escaped", "esc(draw.name)" in lq and "esc(pl.label)" in lq)
+    check("s_gamma: (a) flip-line cliff, (b) streak glow, (c) next-day range, (d) DIX 5 vs 20, (e) regime words",
+          all(x in gm for x in ("rimM", "uniform float uSt", "g.next_range", "dx.d5", "g.regime")))
+    check("s_gamma: facts are DOM text (no innerHTML from the file)", "function facts(" in gm and "innerHTML" not in gm.split("function facts(")[1].split("\n}\n")[0])
+    for js in ("s_liquidity.js", "s_gamma.js"):
+        src = re.sub(r"/\*.*?\*/", "", rd(js), flags=re.S)
+        check(js + ": no URL text, no Math.random", not re.search(r"https?://", src) and "Math.random" not in src)
+
+
+class Quiet(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+
+
+def browser():
+    from playwright.sync_api import sync_playwright
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=WEB))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    base = "http://127.0.0.1:%d/renaissance/hubs/" % srv.server_address[1]
+    try:
+        with sync_playwright() as p:
+            b = p.chromium.launch(args=["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"])
+            for missing in (False, True):
+                ctx = b.new_context(viewport={"width": 402, "height": 874}, device_scale_factor=2, is_mobile=True, has_touch=True)
+                pg = ctx.new_page()
+                errs = []
+                pg.on("pageerror", lambda e: errs.append(str(e)))
+                pg.on("console", lambda m: errs.append(m.text) if m.type == "error" and "liq_walls.json" not in m.text and "404" not in m.text else None)
+                if missing:
+                    pg.route("**/liq_walls.json*", lambda r: r.fulfill(status=404, body="no"))
+                pg.goto(base + "liquidity.html", wait_until="load")
+                pg.wait_for_function("window.HUB && window.HUB.ready && window.HUB.frames > 20", timeout=45000)
+                pg.wait_for_timeout(3000)
+                r = pg.evaluate("""() => ({ walls: document.querySelectorAll('.lq-walls li').length, head: (document.querySelector('.lq-walls-k') || {}).textContent || '',
+                    tags: [...document.querySelectorAll('.hub-tag')].map((t) => t.textContent).join(' | '), scrub: !!document.querySelector('.hub-scrub input'),
+                    sw: document.documentElement.scrollWidth })""")
+                if not missing:
+                    check("liquidity page: 0 errors", not errs, "; ".join(errs)[:300])
+                    check("liquidity page: six walls listed with points and odds", r["walls"] == 6 and re.search(r"\d+ pts.*hit \d+%", r["tags"]), r)
+                    check("liquidity page: the replay slider is there", r["scrub"])
+                    k = pg.evaluate("() => HUB.replay(10)")
+                    pg.wait_for_timeout(600)
+                    t = pg.evaluate("() => [...document.querySelectorAll('.hub-tag')].map((t) => t.textContent).join(' | ')")
+                    check("liquidity page: replay moves price to an ET time of the session", k == 10 and re.search(r"Price [\d,.]+ · \w", t), t[:200])
+                    pg.evaluate("() => HUB.replay(-1)")
+                    check("liquidity page: no sideways scroll at 402", r["sw"] <= 403, r["sw"])
+                else:
+                    check("liquidity page: no wall history file -> a plain message, the map still draws", "not built yet" in r["head"] and r["walls"] == 6, r["head"])
+                ctx.close()
+            ctx = b.new_context(viewport={"width": 402, "height": 874}, device_scale_factor=2, is_mobile=True, has_touch=True)
+            pg = ctx.new_page()
+            errs = []
+            pg.on("pageerror", lambda e: errs.append(str(e)))
+            pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
+            pg.goto(base + "gamma.html", wait_until="load")
+            pg.wait_for_function("window.HUB && window.HUB.ready && window.HUB.frames > 20", timeout=45000)
+            pg.wait_for_timeout(4500)
+            r = pg.evaluate("""() => ({ facts: [...document.querySelectorAll('.gm-facts li')].map((l) => l.textContent), one: HUB.one || '',
+                tags: [...document.querySelectorAll('.hub-tag')].map((t) => t.textContent).join(' | '), sw: document.documentElement.scrollWidth })""")
+            check("gamma page: 0 errors", not errs, "; ".join(errs)[:300])
+            check("gamma page: next day / flip line / streak / dark pools facts", len(r["facts"]) == 4 and "pts" in r["facts"][0] and "bn" in r["facts"][1], r["facts"])
+            check("gamma page: regime in plain words in the Today line", re.search(r"Dealers (calm moves down|make moves bigger)", r["one"]), r["one"])
+            check("gamma page: flip line and streak labels in 3D", "Flip line" in r["tags"] and "in a row" in r["tags"], r["tags"][:300])
+            check("gamma page: no sideways scroll at 402", r["sw"] <= 403, r["sw"])
+            b.close()
+    finally:
+        srv.shutdown()
+
+
 def main():
     tmp = tempfile.mkdtemp()
     try:
@@ -104,6 +197,9 @@ def main():
         gamma(tmp)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
+    static()
+    if "--browser" in sys.argv:
+        browser()
     print(f"\n{sum(RES)}/{len(RES)} passed")
     return 0 if all(RES) else 1
 

@@ -2,21 +2,45 @@
  * nightly by tools/hubs/gamma_build.py from data/GEX_1d.csv) as a living surface: oldest day at the back, today at the front. Its height is
  * that day's gamma; where gamma is positive the field is calm glass (dealers damp moves), where it turns negative it is a storm of chop
  * with bright crests (dealers chase moves). A glass sheet is the zero line. Today is a pulse that ripples out from the front edge. Above the
- * right edge floats the dark-pool index (DIX) as a ribbon of beads. Market data only, never an account. Focal point: today's pulse. */
+ * right edge floats the dark-pool index (DIX) as a ribbon of beads. Market data only, never an account. Focal point: today's pulse.
+ * day-1220-hubs-liquidity (owner 12-20 "make each one look better with more information"): the flip line (zero gamma) is a cliff edge at
+ * the front with how far today sits above / below it and how often a reading like today's flipped within a week; the run of days in
+ * today's regime glows (the streak); the sheet says in plain words what dealers do today, the next-day NQ range after similar readings
+ * (gamma.json next_range, NQ futures bars) and the dark-pool index 5-day vs 20-day average (gamma.json dix). */
 import { boot, json, put, H, THREE } from './hubs.js?v=6';
 
 const W = 14, D = 22;               // field width (x) and depth (z: days)
+
+/* the plain facts under the reading (DOM text only, never markup from the file) */
+function facts(g, L) {
+  const card = document.querySelector('.hub-card'), anchor = card && (card.querySelector('.hub-scrub') || card.querySelector('.hub-stats'));
+  if (!card || card.querySelector('.gm-facts')) return;
+  const ul = document.createElement('ul'); ul.className = 'gm-facts';
+  const row = (k, big, rest, warn) => { const li = document.createElement('li'); if (warn) li.className = 'is-warn'; const a = document.createElement('span'); a.textContent = k;
+    const p = document.createElement('p'), b = document.createElement('b'); b.textContent = big; p.append(b, document.createTextNode(rest)); li.append(a, p); ul.appendChild(li); };
+  const nr = g.next_range, fl = g.flip, st = g.streak, dx = g.dix, pos = L[1] >= 0;
+  if (nr) row('Next day', H.int(nr.lo) + '–' + H.int(nr.hi) + ' pts', 'NQ\u2019s usual range after ' + H.int(nr.n) + ' similar days (typical day ' + H.int(nr.all_mid) + ')');
+  else row('Next day', '—', 'no NQ futures bars to compare yet');
+  if (fl) row('Flip line', H.pts(Math.abs(L[1]), 1) + ' bn ' + (pos ? 'above' : 'below'),
+    fl.week != null ? 'zero; flipped within a week ' + Math.round(fl.week * 100) + '% of similar days' : 'zero: below it dealers chase moves', !pos || (fl.week != null && fl.week >= 0.25));
+  if (st) row('Streak', st.days + (st.days === 1 ? ' day' : ' days'), st.sign + ' in a row' + (st.days === 1 ? ' (it just flipped)' : ''));
+  if (dx) row('Dark pools', H.pts(dx.d5 * 100, 1) + '% vs ' + H.pts(dx.d20 * 100, 1) + '%', '5 vs 20-day buying: ' + (dx.d5 > dx.d20 + 0.005 ? 'more than usual' : dx.d5 < dx.d20 - 0.005 ? 'less than usual' : 'normal'));
+  else row('Dark pools', '—', 'the gamma file carries no dark-pool index');
+  if (anchor) card.insertBefore(ul, anchor); else card.appendChild(ul);
+  document.body.classList.add('has-facts');
+}
 
 const hub = {
   id: 'gamma', still: 8, clear: 0x010302,
   bloom: { strength: 0.9, radius: 0.55, threshold: 0.4 },
   orbit: { yaw: 0.32, pitch: 0.4, dist: 27, minPitch: 0.08, maxPitch: 1.25, drift: 0.12 },
   scout: { match: /^NQ WEEK/, prefer: /2% down day/i },
-  one({ rows }) {                                           // day-1219-hubplus: today in one line
+  one({ g, rows }) {                                        // day-1219-hubplus: today in one line
     const L = rows[rows.length - 1], pct = Math.round((100 * rows.filter((r) => r[1] < L[1]).length) / rows.length);
-    const prev = rows[rows.length - 2], flip = prev && (prev[1] >= 0) !== (L[1] >= 0);
-    return 'Gamma ' + (L[1] >= 0 ? '+' : '') + H.pts(L[1], 1) + ' bn, higher than ' + pct + '% of ' + rows.length + ' days' + (flip ? ' (it just flipped ' + (L[1] >= 0 ? 'positive' : 'negative') + ')' : '')
-      + (L[1] >= 0 ? ': dealers damp moves, so calmer two-way trade is the base case.' : ': dealers chase moves, so expect bigger swings.');
+    const st = g.streak && g.streak.days, sg = L[1] >= 0 ? 'positive' : 'negative';
+    const say = (g.regime && g.regime.say) || (L[1] >= 0 ? 'Dealers calm moves down' : 'Dealers make moves bigger');
+    return say + (L[1] >= 0 ? ' (they sell rallies and buy dips). ' : ' (they chase the move). ') + 'Gamma ' + (L[1] >= 0 ? '+' : '') + H.pts(L[1], 1) + ' bn, higher than ' + pct + '% of ' + rows.length + ' days'
+      + (st ? ', ' + (st === 1 ? 'the first day ' + sg : st + ' days in a row ' + sg) : '') + '.';
   },
   async data() {
     const g = await json('../../nq/hubs/gamma.json');
@@ -26,7 +50,10 @@ const hub = {
   },
   text({ g, rows }) {
     const L = rows[rows.length - 1], pos = L[1] >= 0;
+    const age = Math.floor((Date.now() - Date.parse(L[0])) / 864e5);
     put('span', H.md(L[0]));
+    if (age > 4) { const k = document.querySelector('.hub-kick'); if (k) { const o = document.createElement('span'); o.className = 'gm-old'; o.textContent = ' · ' + age + ' days old'; k.appendChild(o); } }
+    facts(g, L);
     put('big', (L[1] >= 0 ? '+' : '') + H.pts(L[1], 1) + ' bn');
     put('cap', pos ? 'Positive gamma: big players damp moves. Calm glass is positive gamma, a storm is negative; the front edge is today.'
       : 'Negative gamma: moves get bigger. Calm glass is positive gamma, a storm is negative; the front edge is today.');
@@ -36,7 +63,7 @@ const hub = {
     put('pct', pct >= 0.5 ? 'Top ' + Math.max(1, Math.round((1 - pct) * 100)) + '%' : 'Bottom ' + Math.max(1, Math.round(pct * 100)) + '%'); put('pctK', 'Of ' + rows.length + ' days');
     put('neg', rows.filter((r) => r[1] < 0).length + ' of ' + rows.length);
   },
-  build(ctx, { rows }) {
+  build(ctx, { g, rows }) {
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 400);
     const n = rows.length, gs = rows.map((r) => r[1]);
@@ -60,7 +87,9 @@ const hub = {
     const gAt = (z) => { const f = H.clamp((z + D / 2) / D, 0, 1) * (n - 1), i = Math.floor(f), k = f - i, e = k * k * (3 - 2 * k); return H.lerp(norm(sm[i]), norm(sm[Math.min(n - 1, i + 1)]), e); };
     for (let v = 0; v < nv; v++) { const z = pos.getZ(v); aG[v] = gAt(z); aS[v] = (gAt(z + 0.05) - gAt(z - 0.05)) / 0.1; aDay[v] = (z + D / 2) / D; }
     geo.setAttribute('aG', new THREE.BufferAttribute(aG, 1)); geo.setAttribute('aS', new THREE.BufferAttribute(aS, 1)); geo.setAttribute('aDay', new THREE.BufferAttribute(aDay, 1));
-    const U = { uT: { value: 0 }, uA: { value: 0 }, uHS: { value: HS }, uFront: { value: D / 2 }, uP: { value: 0 }, uRev: { value: 0 } };
+    const stDays = (g.streak && g.streak.days) || 0, posNow = gs[n - 1] >= 0;
+    const U = { uT: { value: 0 }, uA: { value: 0 }, uHS: { value: HS }, uFront: { value: D / 2 }, uP: { value: 0 }, uRev: { value: 0 },
+      uSt: { value: Math.max(0.012, Math.min(1, stDays / Math.max(1, n - 1))) }, uSO: { value: 0 }, uSC: { value: new THREE.Color(posNow ? 0xc6ff5a : 0xff7a3d) } };
     const field = new THREE.Mesh(geo, new THREE.ShaderMaterial({
       uniforms: U, transparent: true, depthWrite: true, side: THREE.DoubleSide,
       vertexShader: `uniform float uT; uniform float uHS; uniform float uFront; uniform float uP; uniform float uRev;
@@ -91,7 +120,7 @@ const hub = {
           vec4 wp = modelMatrix * vec4(p, 1.0); vW = wp.xyz;
           gl_Position = projectionMatrix * viewMatrix * wp;
         }`,
-      fragmentShader: `uniform float uA; uniform float uT; varying float vG; varying vec3 vN; varying vec3 vW; varying float vCrest; varying float vDay; varying float vPulse;
+      fragmentShader: `uniform float uA; uniform float uT; uniform float uSt; uniform float uSO; uniform vec3 uSC; varying float vG; varying vec3 vN; varying vec3 vW; varying float vCrest; varying float vDay; varying float vPulse;
         void main(){
           vec3 n = normalize(vN); vec3 V = normalize(cameraPosition - vW);
           if (dot(n, V) < 0.0) n = -n;
@@ -107,6 +136,9 @@ const hub = {
           float lines = smoothstep(0.92, 1.0, abs(sin(vDay * 3.14159 * 12.0))) * 0.08;
           col += vec3(0.6, 1.0, 0.35) * lines * (1.0 - storm);
           col += vec3(0.78, 1.0, 0.36) * vPulse * 0.9;
+          /* the streak: the run of days in today's regime glows, a slow wave running toward today */
+          float sb = smoothstep(1.0 - uSt - 0.012, 1.0 - uSt + 0.004, vDay);
+          col += uSC * sb * uSO * (0.32 + 0.22 * sin(uT * 3.0 - vDay * 60.0));
           float fade = smoothstep(0.0, 0.12, vDay);
           gl_FragColor = vec4(col * uA * (0.25 + 0.75 * fade), 1.0);
         }`,
@@ -144,9 +176,27 @@ const hub = {
     const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, Math.abs(yT) + 3.2, 6, 1, true), new THREE.MeshBasicMaterial({ color: tc, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
     stem.position.set(0, yT + 0.25 + (Math.abs(yT) + 3.2) / 2 - 0.1, zT); scene.add(stem);
 
+    /* day-1220: the flip line = zero gamma, a cliff edge across the front: a bright rim on the zero sheet, a curtain of light falling from
+       it (the drop into negative gamma) and a dashed measure from today's reading down (or up) to it */
+    const zF = D / 2 + 0.45, warnC = 0xff7a3d;
+    const rimM = new THREE.MeshBasicMaterial({ color: warnC, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
+    const rim = new THREE.Mesh(new THREE.BoxGeometry(W + 1.2, 0.035, 0.035), rimM); rim.position.set(0, 0, zF); scene.add(rim);
+    const curM = new THREE.ShaderMaterial({
+      uniforms: { uT: U.uT, uO: { value: 0 }, uC: { value: new THREE.Color(warnC) } }, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
+      vertexShader: 'varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+      fragmentShader: 'uniform float uT; uniform float uO; uniform vec3 uC; varying vec2 vU; void main(){ float d = 1.0 - vU.y; float fall = 0.55 + 0.45 * sin(d * 18.0 + uT * 3.0 + sin(vU.x * 40.0) * 0.6); float e = smoothstep(0.0, 0.06, vU.x) * smoothstep(1.0, 0.94, vU.x); gl_FragColor = vec4(uC * exp(-d * 3.2) * fall * e * 0.45 * uO, 1.0); }',
+    });
+    const cur = new THREE.Mesh(new THREE.PlaneGeometry(W + 1.2, 1.8), curM); cur.position.set(0, -0.9, zF); scene.add(cur);
+    const yT0 = norm(L[1]) * HS, mx = W / 2 - 1.1;
+    const msG = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(mx, yT0, zF), new THREE.Vector3(mx, 0, zF)]);
+    const msM = new THREE.LineDashedMaterial({ color: 0xffffff, dashSize: 0.12, gapSize: 0.09, transparent: true, opacity: 0, depthWrite: false });
+    const ms = new THREE.Line(msG, msM); ms.computeLineDistances(); scene.add(ms);
+    const flipW = g.flip && g.flip.week != null ? ' · flips in a week ' + Math.round(g.flip.week * 100) + '%' : '';
     let imin = 0, imax = 0; gs.forEach((g, i) => { if (g < gs[imin]) imin = i; if (g > gs[imax]) imax = i; });
     const tags = [
-      { el: ctx.tag('<b>Today</b> <i>' + (L[1] >= 0 ? '+' : '') + H.pts(L[1], 1) + ' bn · ' + (L[1] >= 0 ? 'calm' : 'stormy') + '</i>', '#' + new THREE.Color(tc).getHexString(), 'r'), p: new THREE.Vector3(0, yT + 3.3, zT), hide: true },
+      { el: ctx.tag('<b>Today</b> <i>' + (L[1] >= 0 ? '+' : '') + H.pts(L[1], 1) + ' bn · ' + (L[1] >= 0 ? 'dealers calm moves' : 'dealers make moves bigger') + '</i>', '#' + new THREE.Color(tc).getHexString(), 'r'), p: new THREE.Vector3(0, yT + 3.3, zT), hide: true },
+      { el: ctx.tag('<b>Flip line</b> <i>' + H.pts(Math.abs(L[1]), 1) + ' bn ' + (L[1] >= 0 ? 'above' : 'below') + flipW + '</i>', '#ff9a5c', ''), p: new THREE.Vector3(mx, Math.min(0, yT0) - 0.25, zF), hide: true },
+      { el: ctx.tag('<b>' + stDays + (stDays === 1 ? ' day' : ' days') + '</b> <i>in a row ' + (posNow ? 'positive' : 'negative') + '</i>', '#' + new THREE.Color(tc).getHexString(), 'r'), p: new THREE.Vector3(-W / 2, norm(L[1]) * HS + 0.1, D / 2 - U.uSt.value * D), hide: true },
       { el: ctx.tag('<b>DIX</b> <i>' + H.pts(L[2] * 100, 1) + '% · dark-pool index</i>', '#e9fff0', 'r'), p: new THREE.Vector3(xR, dixY(L[2]) + 0.25, zT), hide: true },
       { el: ctx.tag('<i>Lowest ' + H.pts(gs[imin], 1) + ' bn · ' + H.md(rows[imin][0]) + '</i>', '#ff7a3d', ''), p: new THREE.Vector3(-W / 2, norm(gs[imin]) * HS, zOf(imin)), hide: true },
       { el: ctx.tag('<i>' + n + ' days ago</i>', '#9fe8b0', ''), p: new THREE.Vector3(-W / 2, 0.2, -D / 2), hide: true },
@@ -172,9 +222,9 @@ const hub = {
       on: (i, held) => { setLane(held ? i : -1); if (ctx.redraw) ctx.redraw(); } });
 
     return {
-      scene, camera, target: new THREE.Vector3(0, -0.2, 0.5), tags, picks,
+      scene, camera, target: new THREE.Vector3(0, -0.2, 1.8), tags, picks,
       onPick: (it) => { setLane(it ? it.i : -1); if (it && sc) sc.value(it.i); },
-      fit: (a) => (a < 0.7 ? 1.3 : a < 1.1 ? 1.0 : 0.82),
+      fit: (a) => (a < 0.7 ? 1.3 : a < 1.1 ? 1.0 : 0.95),
       shift: (a) => (a < 0.8 ? 0.15 : 0),
       update(t) {
         U.uT.value = t; U.uA.value = H.ease(t / 1.4);
@@ -185,6 +235,8 @@ const hub = {
         const b = 0.5 + 0.5 * Math.sin(t * 2.6);
         beacon.material.opacity = q * (0.7 + 0.3 * b); beacon.scale.setScalar(1.1 + 0.35 * b);
         stem.material.opacity = 0.5 * q;
+        const c = H.smooth(3.0, 4.2, t), cb = 0.75 + 0.25 * Math.sin(t * 2.2);
+        rimM.opacity = c * cb; curM.uniforms.uO.value = c; msM.opacity = 0.7 * c; U.uSO.value = H.smooth(3.2, 4.4, t);
         laneM.opacity = sel >= 0 ? 0.75 + 0.25 * Math.sin(t * 4) : 0;
         for (const g of tags) g.hide = t < 3.4;
       },
