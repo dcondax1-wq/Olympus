@@ -7,7 +7,7 @@
  * London, New York, closed: its own horizon colour, a soft sun / moon and the key light), the expected-range corridor on the front ridge
  * (nq/hubs/terrain.json band: price x VXN / 100 / sqrt(252) from the VXN close the evening before), flags for the overnight high / low
  * and the opening range (9:30 -> 10:00 AM ET), and the weekday-norms strip in the sheet (terrain.json norms, NQ futures bars). */
-import { boot, json, maybe, put, H, THREE } from './hubs.js?v=6';
+import { boot, json, maybe, put, H, THREE } from './hubs.js?v=7';
 
 const WX = 150, GAP = 26, SIG = 9, F = 3, RISE = 58;
 const SIDE = { buy: '#5EE6D0', sell: '#FF7A8C', mid: '#EAF0F4' };

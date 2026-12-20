@@ -9,7 +9,7 @@
  * of the NQ reports that week), each chip with its next date, the report card (next date + before / after the bell from the SEC filing
  * times, about how much of the NQ it is, the last 8 reports as mini bars = NQ's next-day move, a dot = earnings per share vs the same
  * quarter a year earlier from SEC XBRL), and a plain line on how much the 8 weigh. Built with textContent, never markup from data. */
-import { boot, json, put, H, THREE } from './hubs.js?v=6';
+import { boot, json, put, H, THREE } from './hubs.js?v=7';
 
 const R = 8.2, DAYS = 91, TAU = Math.PI * 2;
 /* angle a (0 = today, nearest the camera; clockwise seen from above) at radius r -> world x, z */

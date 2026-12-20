@@ -6,6 +6,10 @@
   fomc    every FOMC decision day 2021 -> next year from the Fed's meeting calendar page (federalreserve.gov/monetarypolicy/
           fomccalendars.htm; notation votes skipped), so the page can count down to the NEXT decision; the latest statement against the
           one before it as a redline (word by word: added / removed), from the Fed's press feed (the parser crawler_build.py uses).
+  real    TIPS real yields (Treasury's daily real yield curve CSV, 5 -> 30 years; day-1220-hubs-rates): the 10-year after inflation and
+          the inflation the market prices in (10-year breakeven = nominal - real).
+  note    2s10s in plain words (inverted / steepening / flattening / steady over a month, bull or bear), "headline" (one sentence for
+          the hub strip) and "story" ('the curve says ...'); fomc.next_at (2 PM ET of the next decision, for the live countdown).
   nq      NQ futures on each past decision day from the NQ 1-hour bars in data/ (futures only, never Yahoo / CFD): 14:00 ET (the
           statement) -> 16:00 ET, its range, and -> 16:00 ET the next trading day; points and %.
 
@@ -48,6 +52,10 @@ MAT_Y = [1 / 12, 0.25, 0.5, 1, 2, 3, 5, 7, 10, 20, 30]
 KEEP_DAYS = 260
 UST_URL = ("https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/"
            "{y}/all?type=daily_treasury_yield_curve&field_tdr_date_value={y}&page&_format=csv")
+REAL_URL = ("https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/"
+            "{y}/all?type=daily_treasury_real_yield_curve&field_tdr_date_value={y}&page&_format=csv")
+REAL_MAT = ["5 YR", "7 YR", "10 YR", "20 YR", "30 YR"]
+REAL_Y = [5, 7, 10, 20, 30]
 CAL_URL = "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
 FEED_URL = "https://www.federalreserve.gov/feeds/press_monetary.xml"
 MONTHS = {m: i for i, m in enumerate(["January", "February", "March", "April", "May", "June", "July", "August", "September",
@@ -100,6 +108,136 @@ def curve_summary(rows: list) -> dict:
             "inv_days": inv, "streak": streak, "s210_min": min(s210), "s210_max": max(s210),
             "bp10_wk": round((last[i10] - wk[i10]) * 100), "bp10_mo": round((last[i10] - mo[i10]) * 100),
             "bp2_wk": round((last[i2] - wk[i2]) * 100)}
+
+
+# ---------------------------------------------------------------- TIPS real yields (day-1220-hubs-rates)
+def read_real(texts: list) -> list:
+    """Treasury real yield curve CSV texts (TIPS, 5 / 7 / 10 / 20 / 30 years) -> [[iso, r5, r7, r10, r20, r30]] oldest first.
+    A row needs the 10-year; another blank cell takes the nearest maturity."""
+    by = {}
+    for txt in texts:
+        for r in csv.DictReader(io.StringIO(txt)):
+            try:
+                m, d, y = r["Date"].split("/")
+                iso = f"{y}-{int(m):02d}-{int(d):02d}"
+            except (KeyError, ValueError, AttributeError):
+                continue
+            row = []
+            for k in REAL_MAT:
+                try:
+                    row.append(round(float(r[k]), 3))
+                except (KeyError, TypeError, ValueError):
+                    row.append(None)
+            if row[2] is None:
+                continue
+            for j in range(len(row)):
+                if row[j] is None:
+                    row[j] = next(row[k] for k in sorted(range(len(row)), key=lambda k: abs(k - j)) if row[k] is not None)
+            by[iso] = row
+    return [[k] + by[k] for k in sorted(by)]
+
+
+def real_summary(real: list, curve: list) -> dict | None:
+    """today's 10-year real yield, the inflation the market prices in (10-year nominal - real = breakeven), their 1-month moves"""
+    if not real or not curve:
+        return None
+    nom = {r[0]: r[1 + MAT.index("10 Yr")] for r in curve}
+    both = [(r[0], r[3], nom[r[0]]) for r in real if r[0] in nom]
+    if not both:
+        return None
+    d, r10, n10 = both[-1]
+    mo = both[-22] if len(both) > 22 else both[0]
+    return {"d": d, "r10": r10, "be10": round(n10 - r10, 3), "r10_mo": round((r10 - mo[1]) * 100),
+            "be10_mo": round(((n10 - r10) - (mo[2] - mo[1])) * 100), "r5": real[-1][1], "r30": real[-1][5]}
+
+
+# ---------------------------------------------------------------- the curve in plain words (day-1220-hubs-rates)
+def curve_note(rows: list) -> dict:
+    """2s10s in plain words: inverted / steepening / flattening / steady over the last month, and whether the short or the long end
+    did it (bull = yields falling, bear = yields rising)."""
+    i2, i10 = 1 + MAT.index("2 Yr"), 1 + MAT.index("10 Yr")
+    last = rows[-1]
+    mo = rows[-22] if len(rows) > 22 else rows[0]
+    q = rows[-64] if len(rows) > 64 else rows[0]
+    s_now = round((last[i10] - last[i2]) * 100)
+    d1m = s_now - round((mo[i10] - mo[i2]) * 100)
+    d3m = s_now - round((q[i10] - q[i2]) * 100)
+    m2, m10 = round((last[i2] - mo[i2]) * 100), round((last[i10] - mo[i10]) * 100)
+    if s_now < 0:
+        state = "inverted"
+    elif d1m >= 5:
+        state = "steepening"
+    elif d1m <= -5:
+        state = "flattening"
+    else:
+        state = "steady"
+    kind = ""
+    if state in ("steepening", "flattening") or (state == "inverted" and abs(d1m) >= 5):
+        steeper = d1m > 0
+        # who moved more: the 2-year (short end, follows the Fed) or the 10-year (long end, growth + inflation + supply)
+        if abs(m2) >= abs(m10):
+            kind = ("bull" if m2 < 0 else "bear") + (" steepener" if steeper else " flattener")
+        else:
+            kind = ("bear" if m10 > 0 else "bull") + (" steepener" if steeper else " flattener")
+    if state == "inverted":
+        text = (f"Inverted: the 2-year pays {abs(s_now)} bp more than the 10-year. Markets expect rate cuts ahead; in the past an "
+                "inverted curve came before slower growth.")
+    elif state == "steepening":
+        text = f"Steepening: the gap between the 10-year and the 2-year grew {d1m} bp in a month (now {s_now} bp)."
+    elif state == "flattening":
+        text = f"Flattening: the gap between the 10-year and the 2-year shrank {abs(d1m)} bp in a month (now {s_now} bp)."
+    else:
+        text = f"Steady: the 10-year pays {s_now} bp more than the 2-year, about the same as a month ago."
+    why = {"bull steepener": "Short rates fell faster: markets lean toward Fed cuts.",
+           "bear steepener": "Long rates rose faster: investors want more to lend for 10 years (growth, inflation or heavy borrowing).",
+           "bull flattener": "Long rates fell faster: markets lean toward slower growth ahead.",
+           "bear flattener": "Short rates rose faster: markets lean toward a tighter Fed."}.get(kind, "")
+    return {"state": state, "kind": kind, "s210": s_now, "bp_1m": d1m, "bp_3m": d3m, "bp2_1m": m2, "bp10_1m": m10,
+            "text": text, "why": why}
+
+
+def _md(iso: str) -> str:
+    try:
+        d = dt.date.fromisoformat(iso[:10])
+    except (TypeError, ValueError):
+        return ""
+    return d.strftime("%b ") + str(d.day)
+
+
+def curve_story(summary: dict, note: dict, real: dict | None, nxt: str | None, nq: dict, today: dt.date) -> tuple:
+    """-> (headline: one plain sentence for today, story: 2-3 short sentences 'the curve says ...'). Market data only."""
+    shape = {"inverted": "inverted", "steepening": "upward and steepening", "flattening": "upward but flattening",
+             "steady": "upward and steady"}[note["state"]]
+    lean = {"bull steepener": "markets lean toward Fed cuts", "bear steepener": "investors want more to lend for 10 years",
+            "bull flattener": "markets lean toward slower growth ahead", "bear flattener": "markets lean toward a tighter Fed"}.get(
+        note.get("kind"), "markets expect rate cuts ahead" if note["state"] == "inverted" else "no big shift in what markets expect")
+    head = f"The yield curve is {shape}: {lean}"
+    if nxt:
+        dd = (dt.date.fromisoformat(nxt) - today).days
+        head += "; the Fed decides today at 2 PM ET." if dd == 0 else f"; next Fed decision {_md(nxt)}."
+    else:
+        head += "."
+    say = {"inverted": f"short-term money pays more than 10-year money ({abs(note['s210'])} bp), the classic warning sign for growth.",
+           "steepening": f"long-term rates are pulling away from short-term ones: the 10-year over the 2-year gap grew {note['bp_1m']} bp in a "
+                         f"month, to {note['s210']} bp.",
+           "flattening": f"the gap between the 10-year and the 2-year is closing: down {abs(note['bp_1m'])} bp in a month, to {note['s210']} bp.",
+           "steady": f"little change: the 10-year pays {note['s210']} bp over the 2-year, about where it was a month ago."}[note["state"]]
+    story = ["The curve says " + say]
+    if note.get("why"):
+        story.append(note["why"])
+    if real:
+        story.append(f"After inflation the 10-year pays {real['r10']:.2f}%; the market prices in about {real['be10']:.2f}% inflation a year "
+                     f"for the next 10 years.")
+    if nq.get("abs_mv") and (nq.get("base") or {}).get("abs_mv"):
+        x = nq["abs_mv"] / nq["base"]["abs_mv"]
+        story.append(f"On Fed days NQ futures moved about {nq['abs_mv']:.0f} points from 2 to 4 PM ET, {x:.1f}x a normal afternoon.")
+    return head, " ".join(story[:4])
+
+
+def fomc_at(iso: str) -> str:
+    """the 2:00 PM ET statement time of a decision day, ISO with its ET offset (for the live countdown)"""
+    d = dt.date.fromisoformat(iso)
+    return dt.datetime(d.year, d.month, d.day, 14, 0, tzinfo=ET).isoformat()
 
 
 # ---------------------------------------------------------------- the FOMC calendar
@@ -245,6 +383,7 @@ def build(old: dict | None, offline: bool = False, now: dt.datetime | None = Non
     curve = old.get("curve") or []
     cal = (old.get("fomc") or {}).get("days") or []
     st = {k: (old.get("fomc") or {}).get(k) for k in ("latest", "prev", "red", "range", "action")}
+    real = (old.get("real") or {}).get("rows") or []
     if not offline:
         try:
             texts = []
@@ -258,6 +397,18 @@ def build(old: dict | None, offline: bool = False, now: dt.datetime | None = Non
             sources["curve"] = "ok"
         except Exception as e:  # noqa: BLE001 - one source failing never stops the rest
             sources["curve"] = f"kept old ({e})"[:160]
+        try:
+            texts = []
+            for yy in (today.year - 1, today.year):
+                texts.append(fetcher(REAL_URL.format(y=yy)).decode("utf-8", "replace"))
+                time.sleep(0.25)
+            rr = read_real(texts)
+            if len(rr) < 30:
+                raise ValueError(f"only {len(rr)} real-yield days")
+            real = rr[-KEEP_DAYS:]
+            sources["real"] = "ok"
+        except Exception as e:  # noqa: BLE001
+            sources["real"] = f"kept old ({e})"[:160]
         try:
             days = fomc_calendar(fetcher(CAL_URL).decode("utf-8", "replace"))
             if len(days) < 6:
@@ -283,7 +434,7 @@ def build(old: dict | None, offline: bool = False, now: dt.datetime | None = Non
         except Exception as e:  # noqa: BLE001
             sources["statement"] = f"kept old ({e})"[:160]
     else:
-        sources = {"curve": "offline (kept)", "calendar": "offline (kept)", "statement": "offline (kept)"}
+        sources = {"curve": "offline (kept)", "real": "offline (kept)", "calendar": "offline (kept)", "statement": "offline (kept)"}
     bars = bars if bars is not None else E.read_1h()
     ix = E.index_et(bars)
     moves = fomc_moves(bars, ix, cal, today)
@@ -300,8 +451,20 @@ def build(old: dict | None, offline: bool = False, now: dt.datetime | None = Non
            "sources": sources}
     if moves:
         out["nq"]["abs_mv"] = round(statistics.fmean(abs(m["mv"]) for m in moves), 1)
+        out["nq"]["med_mv"] = round(statistics.median(abs(m["mv"]) for m in moves), 1)
         out["nq"]["rng"] = round(statistics.fmean(m["rng"] for m in moves), 1)
         out["nq"]["up"] = sum(1 for m in moves if m["mv"] > 0)
+    # day-1220-hubs-rates: the live countdown's target, the next few decisions, TIPS real yields, the curve in plain words
+    if nxt:
+        out["fomc"]["next_at"] = fomc_at(nxt)
+        out["fomc"]["upcoming"] = [d for d in cal if d >= today.isoformat()][:4]
+    if real:
+        out["real"] = {"mats": REAL_MAT, "mat_y": REAL_Y, "rows": real, "summary": real_summary(real, curve)}
+    if curve:
+        out["data_day"] = curve[-1][0]                       # the market day the curve is from (the hub strip's freshness dot)
+        note = curve_note(curve)
+        out["note"] = note
+        out["headline"], out["story"] = curve_story(out["summary"], note, (out.get("real") or {}).get("summary"), nxt, out["nq"], today)
     return out
 
 

@@ -7,7 +7,7 @@
  * chips); a scrub chart in the sheet (touch and drag on the phone, the mouse on a PC) moves a light across every path in 3D and reads
  * the half hour; the verdict bar (up / flat / down next session); each twin's date with that day's releases (data/news/events.csv +
  * the heavyweights' report dates); the hit rate with the last 20 calls (the builder's walk-forward score). Data text goes in as text. */
-import { boot, json, put, H, THREE } from './hubs.js?v=6';
+import { boot, json, put, H, THREE } from './hubs.js?v=7';
 
 const X0 = -6, X1 = 0, X2 = 6;          // the last session runs X0 -> X1, the next one X1 -> X2
 const YS = 3.4;                               // one day-range = 3.4 units

@@ -4,8 +4,12 @@
  * heat = the yield, a contour every quarter point. Today's curve is a lit tube along the front with its key yields. On the right a wall
  * holds the 2s10s spread over the same days (above the zero line blue, an inverted curve glows red). Fed decision days cross the surface
  * as scan lines with NQ futures' 2 PM -> 4 PM move. Above it all float the latest FOMC statement's changed sentences against the one
- * before as redline cards (added green, removed red strike). Market data only, never an account; no $ figure. */
-import { boot, json, put, H, THREE } from './hubs.js?v=6';
+ * before as redline cards (added green, removed red strike). Market data only, never an account; no $ figure.
+ * day-1220-hubs-rates: a smoother surface (light 5-day smoothing behind the front + a monotone cubic across maturities), a glowing 'today'
+ * tube with a light running along it, TIPS real yields as a teal curtain under today's curve (its height = the inflation priced in),
+ * the 2s10s in plain words (inverted / steepening / flattening), a live countdown to the next Fed statement (2 PM ET) with NQ's usual
+ * 2-4 PM move on Fed days, and 'the curve says ...' as the Today line. */
+import { boot, json, put, H, THREE } from './hubs.js?v=7';
 
 const W = 12, D = 18, HS = 4.2, DOC = document;
 const MLAB = ['1M', '3M', '6M', '1Y', '2Y', '3Y', '5Y', '7Y', '10Y', '20Y', '30Y'];
@@ -59,12 +63,33 @@ function card(ws, kind, head0) {
   return { t, a: c.width / c.height };
 }
 
+/* the live countdown to the next Fed statement (2:00 PM ET on the decision day, rates.json fomc.next_at): one text node, once a second,
+   only while the page shows (no layout read, nothing drawn) */
+let cdT = 0;
+function countdown(f) {
+  const at = Date.parse((f && f.next_at) || ''); if (!isFinite(at)) return;
+  const el = DOC.querySelector('[data-k="fedK"]'); if (!el) return;
+  const tick = () => {
+    if (DOC.hidden) return;
+    const s = Math.round((at - Date.now()) / 1000);
+    if (s <= -7200) { el.textContent = 'Fed decided today · 2 PM ET'; return; }
+    if (s <= 0) { el.textContent = 'Fed statement out · NQ\'s big window now'; return; }
+    const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), x = s % 60, p2 = (v) => String(v).padStart(2, '0');
+    el.textContent = 'Next Fed decision · in ' + (d ? d + 'd ' : '') + p2(h) + ':' + p2(m) + ':' + p2(x);
+    if (window.HUB) window.HUB.countdown = el.textContent;
+  };
+  clearInterval(cdT); tick(); cdT = setInterval(tick, 1000);
+  DOC.addEventListener('visibilitychange', tick);
+}
+
 const hub = {
   id: 'rates', still: 9, clear: 0x01030a,
   bloom: { strength: 0.85, radius: 0.5, threshold: 0.42 },
   orbit: { yaw: -0.55, pitch: 0.42, dist: 27, minPitch: 0.06, maxPitch: 1.3, drift: 0.12 },
   scout: { match: /^UST YIELDS/, prefer: /10-year Treasury/i },
   one({ r, today }) {                                       // day-1219-hubfix: today in one line, from the curve on the page
+    const st = typeof r.story === 'string' ? (/^.*?\.(?=\s|$)/.exec(r.story) || [''])[0] : '';
+    if (st.length > 30) return st;                            // day-1220-hubs-rates: 'the curve says ...' (rates_build.curve_story)
     const s = r.summary || {}, f = r.fomc || {}, dd = f.next ? dayN(f.next) - dayN(today) : null;
     return H.md(s.d) + ': 10-year ' + H.pts(s.y10, 2) + '%, ' + sbp(s.bp10_wk) + ' on the week; the curve is '
       + (s.inverted ? 'inverted (2s10s ' + sbp(s.s210) + ')' : 'upward (2s10s ' + sbp(s.s210) + ')')
@@ -80,13 +105,21 @@ const hub = {
     const s = r.summary || {}, f = r.fomc || {}, nq = r.nq || {};
     put('span', H.md(s.d));
     put('big', H.pts(s.y10, 2) + '%'); put('bigK', '10-year · ' + sbp(s.bp10_wk) + ' this week');
-    put('s210', sbp(s.s210)); put('s210K', s.inverted ? '2s10s · inverted' : '2s10s spread');
+    const note = r.note || {}, rs = (r.real || {}).summary || null;
+    put('s210', sbp(s.s210)); put('s210K', '2s10s · ' + (note.state || (s.inverted ? 'inverted' : 'upward')));
     const dd = f.next ? dayN(f.next) - dayN(today) : null;
-    put('fed', f.next ? H.md(f.next) : '—'); put('fedK', f.next ? 'Next Fed decision · ' + (dd <= 0 ? 'today' : 'in ' + dd + ' d') : 'Next Fed decision');
-    put('nqf', nq.rng ? H.int(nq.rng) + ' pts' : '—');
-    put('nqfK', nq.base && nq.base.rng ? 'NQ range 2-4 PM Fed days · ' + H.int(nq.base.rng) + ' other days' : 'NQ range 2-4 PM, Fed days');
+    put('fed', f.next ? H.md(f.next) + ' · 2 PM' : '—'); put('fedK', f.next ? 'Next Fed decision · ' + (dd <= 0 ? 'today' : 'in ' + dd + ' d') : 'Next Fed decision');
+    countdown(f);
+    put('nqf', nq.abs_mv ? '±' + H.int(nq.abs_mv) + ' pts' : '—');
+    put('nqfK', nq.base && nq.base.abs_mv ? 'NQ 2-4 PM, Fed days · ±' + H.int(nq.base.abs_mv) + ' normal' : 'NQ 2-4 PM, Fed days');
+    put('r10', rs ? H.pts(rs.r10, 2) + '%' : '—'); put('r10K', '10-yr after inflation');
+    put('be10', rs ? H.pts(rs.be10, 2) + '%' : '—'); put('be10K', 'Inflation priced in');
+    put('s3m', sbp(s.s3m10)); put('s3mK', '3-mo to 10-yr gap' + (s.s3m10 < 0 ? ' · inverted' : ''));
+    for (const k of ['cap', 'red']) {                              // a phone folds these to one line: a tap opens them
+      const e = DOC.querySelector('[data-k="' + k + '"]'); if (e && !e.dataset.fold) { e.dataset.fold = '1'; e.addEventListener('click', () => e.classList.toggle('is-open')); }
+    }
     const slope = s.inverted ? 'inverted: the 2-year pays more than the 10-year (' + sbp(s.s210) + ')' : 'upward: the 10-year pays ' + sbp(s.s210).replace('+', '') + ' over the 2-year';
-    put('cap', 'Back = a year ago, front = today; left 1 month to right 30 years; higher and hotter = higher yield; blue lines = Fed days. The curve is ' + slope + '.');
+    put('cap', 'Back = a year ago, front = today (the bright tube); left 1 month to right 30 years; higher and hotter = higher yield; blue lines = Fed days; teal = yields after inflation. The curve is ' + slope + '.');
     const el = DOC.querySelector('[data-k="red"]');
     if (el && f.red && f.latest) {
       const n = f.red.n || {}, ch = (n.chg || 0) + (n.add || 0) + (n.del || 0);
@@ -111,6 +144,10 @@ const hub = {
     const n = rows.length, nm = 11;
     let ymin = Infinity, ymax = -Infinity;
     rows.forEach((rw) => rw.slice(1).forEach((v) => { ymin = Math.min(ymin, v); ymax = Math.max(ymax, v); }));
+    /* TIPS: today's real yields (5 / 7 / 10 / 20 / 30 years) sit at their maturities on the same yield scale */
+    const RJ = [6, 7, 8, 9, 10], rrow = ((r.real || {}).rows || []).slice(-1)[0];
+    const realT = rrow && rrow.length === 6 && rrow.slice(1).every((v) => isFinite(v)) ? rrow.slice(1) : null;
+    if (realT) realT.forEach((v) => { ymin = Math.min(ymin, v); });
     ymin = Math.floor(ymin * 2) / 2; ymax = Math.ceil(ymax * 2) / 2;
     const yOf = (v) => (v - ymin) / Math.max(0.25, ymax - ymin) * HS;
     const xOf = (j) => -W / 2 + j / (nm - 1) * W, zOf = (i) => -D / 2 + (n === 1 ? 1 : i / (n - 1)) * D;
@@ -124,14 +161,30 @@ const hub = {
     })));
 
     /* the surface: one vertex per (day, maturity) blend; yield and inversion per vertex, contours + heat in the shader */
-    const sx = ctx.lite ? 44 : 80, sz = ctx.lite ? 130 : 220;
+    const sx = ctx.lite ? 60 : 120, sz = ctx.lite ? 150 : 260;
     const geo = new THREE.PlaneGeometry(W, D, sx, sz); geo.rotateX(-Math.PI / 2);
     const pos = geo.attributes.position, nv = pos.count, aY = new Float32Array(nv), aInv = new Float32Array(nv), aDay = new Float32Array(nv);
+    /* day-1220-hubs-rates, smoother: the day-to-day jitter is smoothed (a 5-day binomial, fading out over the last 4 days so the front
+       edge is today's real curve, the one the tube draws); across maturities a monotone cubic (no overshoot past a real yield) */
+    const sm = rows.map((rw, i) => rw.slice(1).map((v, j) => {
+      let a = 0, w = 0;
+      for (let k = -2; k <= 2; k++) { const q = rows[H.clamp(i + k, 0, n - 1)][1 + j], c = [1, 4, 6, 4, 1][k + 2]; a += q * c; w += c; }
+      return H.lerp(a / w, v, H.smooth(n - 5, n - 1, i));
+    }));
+    const slopes = sm.map((ys) => {                            // Fritsch-Carlson slopes per day, unit spacing
+      const d = ys.slice(1).map((v, j) => v - ys[j]), m = new Array(nm);
+      m[0] = d[0]; m[nm - 1] = d[nm - 2];
+      for (let j = 1; j < nm - 1; j++) m[j] = d[j - 1] * d[j] <= 0 ? 0 : (2 * d[j - 1] * d[j]) / (d[j - 1] + d[j]);
+      return m;
+    });
+    const cub = (i, fj) => {
+      const j = Math.min(nm - 2, Math.floor(fj)), t = fj - j, ys = sm[i], m = slopes[i], t2 = t * t, t3 = t2 * t;
+      return (2 * t3 - 3 * t2 + 1) * ys[j] + (t3 - 2 * t2 + t) * m[j] + (-2 * t3 + 3 * t2) * ys[j + 1] + (t3 - t2) * m[j + 1];
+    };
     const yAt = (x, z) => {
-      const fj = H.clamp((x + W / 2) / W, 0, 1) * (nm - 1), j = Math.min(nm - 2, Math.floor(fj)), kj = fj - j;
+      const fj = H.clamp((x + W / 2) / W, 0, 1) * (nm - 1);
       const fi = H.clamp((z + D / 2) / D, 0, 1) * (n - 1), i = Math.min(n - 2, Math.floor(fi)), ki = fi - i;
-      const a = H.lerp(rows[i][1 + j], rows[i][2 + j], kj), b = H.lerp(rows[i + 1][1 + j], rows[i + 1][2 + j], kj);
-      return { v: H.lerp(a, b, ki), inv: H.lerp(rows[i][1 + i10] - rows[i][1 + i2], rows[i + 1][1 + i10] - rows[i + 1][1 + i2], ki) };
+      return { v: H.lerp(cub(i, fj), cub(i + 1, fj), ki), inv: H.lerp(rows[i][1 + i10] - rows[i][1 + i2], rows[i + 1][1 + i10] - rows[i + 1][1 + i2], ki) };
     };
     for (let k = 0; k < nv; k++) { const q = yAt(pos.getX(k), pos.getZ(k)); aY[k] = q.v; aInv[k] = q.inv < 0 ? Math.min(1, -q.inv * 4) : 0; pos.setY(k, yOf(q.v)); aDay[k] = (pos.getZ(k) + D / 2) / D; }
     geo.computeVertexNormals();
@@ -175,9 +228,48 @@ const hub = {
     /* today's curve: a lit tube along the front edge, a bead per maturity */
     const L = rows[n - 1], fz = D / 2 + 0.02;
     const cp = L.slice(1).map((v, j) => new THREE.Vector3(xOf(j), yOf(v) + 0.05, fz));
-    const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(cp), 120, 0.06, 8, false),
-      new THREE.MeshBasicMaterial({ color: 0xcfe2ff, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
-    scene.add(tube);
+    /* the 'today' tube: the same monotone cubic as the surface's front edge, a white-hot core inside a blue halo, a light running along it */
+    const tp = []; for (let k = 0; k <= 160; k++) { const fj = k / 160 * (nm - 1); tp.push(new THREE.Vector3(-W / 2 + fj / (nm - 1) * W, yOf(cub(n - 1, fj)) + 0.05, fz)); }
+    const tcurve = new THREE.CatmullRomCurve3(tp), TU = { uT: U.uT, uA: { value: 0 } };
+    const tubeMat = (core) => new THREE.ShaderMaterial({
+      uniforms: TU, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      vertexShader: 'varying vec2 vUv; varying vec3 vN; varying vec3 vW; void main(){ vUv = uv; vN = normalize(normalMatrix * normal); vec4 wp = modelMatrix * vec4(position,1.0); vW = wp.xyz; gl_Position = projectionMatrix * viewMatrix * wp; }',
+      fragmentShader: `uniform float uT; uniform float uA; varying vec2 vUv; varying vec3 vN; varying vec3 vW;
+        void main(){ float run = fract(uT * 0.16); float d = abs(vUv.x - run); float pulse = exp(-d * d * 900.0);
+          float rim = ${core ? '1.0' : 'pow(1.0 - abs(dot(normalize(vN), normalize(cameraPosition - vW))), 1.6)'};
+          vec3 c = ${core ? 'mix(vec3(0.82,0.9,1.0), vec3(1.0), pulse)' : 'mix(vec3(0.18,0.42,1.0), vec3(0.75,0.88,1.0), pulse)'};
+          gl_FragColor = vec4(c * rim * uA * (${core ? '0.95 + 0.9 * pulse' : '0.35 + 1.1 * pulse'}), 1.0); }`,
+    });
+    const tube = new THREE.Mesh(new THREE.TubeGeometry(tcurve, 240, 0.045, 10, false), tubeMat(true));
+    const halo = new THREE.Mesh(new THREE.TubeGeometry(tcurve, 240, 0.17, 14, false), tubeMat(false));
+    tube.renderOrder = 3; halo.renderOrder = 2; scene.add(halo); scene.add(tube);
+    /* hairlines from each key yield down to the floor, so the tube reads as a curve standing at the front */
+    const drop = []; cp.forEach((v) => drop.push(v.x, 0, v.z, v.x, v.y, v.z));
+    const dg = new THREE.BufferGeometry(); dg.setAttribute('position', new THREE.Float32BufferAttribute(drop, 3));
+    const dropM = new THREE.LineBasicMaterial({ color: 0x6f9be8, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
+    scene.add(new THREE.LineSegments(dg, dropM));
+
+    /* TIPS: today's real yields as a teal line under today's curve, the gap between them a curtain (the inflation the market prices in) */
+    let realM = null, curM = null;
+    if (realT) {
+      const rp = realT.map((v, k) => new THREE.Vector3(xOf(RJ[k]), yOf(v) + 0.03, fz + 0.02));
+      const rc = new THREE.CatmullRomCurve3(rp).getPoints(60);
+      realM = new THREE.LineBasicMaterial({ color: 0x3fe0c5, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
+      scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(rc), realM));
+      const cv = [], cc = [];
+      for (let k = 0; k < 40; k++) {
+        const a = k / 40, b = (k + 1) / 40, fa = 6 + a * 4, fb = 6 + b * 4;
+        const xa = -W / 2 + fa / (nm - 1) * W, xb = -W / 2 + fb / (nm - 1) * W;
+        const ra = new THREE.CatmullRomCurve3(rp).getPoint(a).y, rb = new THREE.CatmullRomCurve3(rp).getPoint(b).y;
+        const na = yOf(cub(n - 1, fa)) + 0.05, nb = yOf(cub(n - 1, fb)) + 0.05;
+        cv.push(xa, ra, fz + 0.01, xa, na, fz + 0.01, xb, nb, fz + 0.01, xa, ra, fz + 0.01, xb, nb, fz + 0.01, xb, rb, fz + 0.01);
+        const lo = [0.02, 0.35, 0.3], hi = [0.05, 0.12, 0.3];
+        cc.push(...lo, ...hi, ...hi, ...lo, ...hi, ...lo);
+      }
+      const cg = new THREE.BufferGeometry(); cg.setAttribute('position', new THREE.Float32BufferAttribute(cv, 3)); cg.setAttribute('color', new THREE.Float32BufferAttribute(cc, 3));
+      curM = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+      scene.add(new THREE.Mesh(cg, curM));
+    }
     const bp = new THREE.BufferGeometry(); bp.setAttribute('position', new THREE.Float32BufferAttribute(cp.flatMap((v) => [v.x, v.y, v.z]), 3));
     const beads = new THREE.Points(bp, new THREE.PointsMaterial({ size: 0.55, map: glow, color: 0x9cc2ff, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
     scene.add(beads);
@@ -227,13 +319,16 @@ const hub = {
     const tc = (j, side) => tags.push({ el: ctx.tag('<b>' + MLAB[j] + '</b> <i>' + H.pts(L[1 + j], 2) + '%</i>', '#cfe2ff', side), p: cp[j].clone().add(new THREE.Vector3(0, 0.45, 0)), hide: true });
     tc(1, ''); tc(4, ''); tc(8, 'r'); tc(10, 'r');
     const s = r.summary || {};
-    tags.push({ el: ctx.tag('<b>2s10s</b> <i>' + sbp(s.s210) + (s.inverted ? ' · inverted' : '') + '</i>', s.inverted ? '#ff5a64' : '#9cc2ff', 'r'), p: new THREE.Vector3(xw, ySp(sp[n - 1]) + 0.35, D / 2), hide: true });
+    const st = (r.note && r.note.state) || (s.inverted ? 'inverted' : '');
+    tags.push({ el: ctx.tag('<b>2s10s</b> <i>' + sbp(s.s210) + (st ? ' · ' + st : '') + '</i>', s.inverted ? '#ff5a64' : '#9cc2ff', 'r'), p: new THREE.Vector3(xw, ySp(sp[n - 1]) + 0.35, D / 2), hide: true });
+    const rsum = (r.real || {}).summary;
+    if (realT && rsum) tags.push({ el: ctx.tag('<b>Real 10Y</b> <i>' + H.pts(realT[2], 2) + '% · inflation ' + H.pts(rsum.be10, 2) + '%</i>', '#3fe0c5', ''), p: new THREE.Vector3(xOf(8), yOf(realT[2]) - 0.35, fz), hide: true });
     tags.push({ el: ctx.tag('<i>A year ago · ' + H.md(d0) + '</i>', '#7f9fd8', ''), p: new THREE.Vector3(-W / 2, yOf(rows[0][1]) + 0.3, -D / 2), hide: true });
 
     /* the redline cards: the latest statement's changed sentences, floating over the back of the surface */
     const narrow = (innerWidth / Math.max(1, innerHeight)) < 0.8;
-    const changed = changedOf(f.red).slice(0, narrow ? 2 : 3);
-    const cards = []; let yTop = narrow ? 7.2 : 6.8;
+    const changed = changedOf(f.red).slice(0, narrow ? 1 : 2);       // a phone: the biggest change only, clear of the top strips
+    const cards = []; let yTop = narrow ? 1.6 : 6.8;
     if (!changed.length && f.latest) changed.push({ k: 'chg', w: [['=', 'No wording change in the Fed statement of ' + H.md(f.latest) + ' against ' + H.md(f.prev) + '.']] });
     changed.forEach((x, k) => {
       const cv = card(x.w, x.k, f.latest ? ('FED ' + H.md(f.latest) + ' VS ' + H.md(f.prev)).toUpperCase() : ''), sw = narrow ? 8.4 : 6.6, sh = sw / cv.a;
@@ -255,12 +350,13 @@ const hub = {
     return {
       scene, camera, target: TG, tags,
       fit: (a) => (a < 0.6 ? 1.45 : a < 0.8 ? 1.22 : a < 1.2 ? 1.0 : 0.8),
-      shift: (a) => (a < 0.8 ? 0.17 : 0),
+      shift: (a) => (a < 0.6 ? 0.3 : a < 0.8 ? 0.17 : 0),            // a tall phone: the front (today's tube) clears the taller sheet
       update(t, dt, cam) {
         U.uT.value = t; U.uA.value = H.ease(t / 1.2);
         U.uRev.value = H.lerp(-0.1, 1.12, H.ease(t / 3.0));
         const q = H.smooth(2.4, 3.4, t);
-        tube.material.opacity = q * (0.85 + 0.15 * Math.sin(t * 2.4)); beads.material.opacity = q; ghost.material.opacity = 0.55 * H.smooth(1.0, 2.0, t);
+        TU.uA.value = q; beads.material.opacity = q; dropM.opacity = 0.32 * q;
+        if (realM) { const qr = H.smooth(3.0, 4.0, t); realM.opacity = 0.95 * qr; curM.opacity = 0.75 * qr; } ghost.material.opacity = 0.55 * H.smooth(1.0, 2.0, t);
         wallM.opacity = 0.9 * H.smooth(1.5, 2.8, t); slM.opacity = H.smooth(1.5, 2.8, t); zl.material.opacity = 0.6 * H.smooth(1.5, 2.8, t);
         fedM.opacity = (0.35 + 0.25 * Math.sin(t * 1.7)) * H.smooth(2.6, 3.4, t);
         em.opacity = 0.6 * H.smooth(1, 3, t);

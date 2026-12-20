@@ -5,7 +5,7 @@
  * moons near the rim (low: one a day, holding that day's small releases). The inner heat ring has one wedge per coming day, brighter the
  * more that day carries. The bright hand is now; a stream of light runs from now to the next big release while the sheet counts down
  * live (real seconds). Look: black glass dial, mint metal, cool white light. Focal point: the next big moon. */
-import { boot, json, maybe, put, H, THREE } from './hubs.js?v=6';
+import { boot, json, maybe, put, H, THREE } from './hubs.js?v=7';
 import { RoomEnvironment } from '../../olympus/three-addons/RoomEnvironment.js';
 
 const R = 7, DAY = 86400e3;

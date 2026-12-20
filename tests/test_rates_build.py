@@ -10,6 +10,9 @@ no network, no data files.
   e. build(): each failed source keeps its last good part ("kept old"); --offline fetches nothing; the next decision is the first
      calendar day from today
   f. the output carries no $ amount, account word or bot name; the committed rates.json (if any) passes the same and has id "rates"
+  h. day-1220-hubs-rates: TIPS real yields (Treasury's real yield curve CSV) -> rows + the 10-year real yield and breakeven; the 2s10s
+     in plain words (inverted / steepening / flattening / steady, bull or bear); "headline" + "story" (plain sentences, no $ / account /
+     bot word); fomc.next_at = 2 PM ET of the next decision; data_day = the curve's last day; a failed real fetch keeps the old rows
   g. static: a generic User-Agent, only treasury.gov + federalreserve.gov, never an account file, never the bot
 
   python -X utf8 -m tests.test_rates_build        # < 1 s
@@ -48,6 +51,20 @@ def csv_text(days, y2=4.0, y10=4.2, blank=False):
         out.append(f"{d.month:02d}/{d.day:02d}/{d.year}," + ",".join(cells))
     out.append("12/31/2026,4.0,,,,,,,,,,,,")                               # a short row
     return "\n".join(out[:1] + list(reversed(out[1:])))                    # the Treasury file is newest first
+
+
+RHEAD = 'Date,"5 YR","7 YR","10 YR","20 YR","30 YR"'
+
+
+def real_text(days, r10=1.8, blank=False):
+    out = [RHEAD]
+    for k, d in enumerate(days):
+        cells = [f"{x:.2f}" for x in (1.5, 1.6, r10 + 0.005 * k, 2.0, 2.1)]
+        if blank and k == 0:
+            cells[1] = ""
+        out.append(f"{d.month:02d}/{d.day:02d}/{d.year}," + ",".join(cells))
+    out.append("12/31/2026,1.5,1.6,,2.0,2.1")                                # no 10-year: dropped
+    return "\n".join(out[:1] + list(reversed(out[1:])))
 
 
 def a_curve():
@@ -133,6 +150,7 @@ def e_build():
     days = [dt.date(2025, 12, 1) + dt.timedelta(days=i) for i in range(400) if (dt.date(2025, 12, 1) + dt.timedelta(days=i)).weekday() < 5]
     days = [x for x in days if x <= dt.date(2026, 12, 18)]
     t25 = csv_text([x for x in days if x.year == 2025]); t26 = csv_text([x for x in days if x.year == 2026])
+    r25 = real_text([x for x in days if x.year == 2025]); r26 = real_text([x for x in days if x.year == 2026])
     feed = ("<rss><item><title>Federal Reserve issues FOMC statement</title><link><![CDATA[https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm]]></link></item>"
             "<item><title>Federal Reserve issues FOMC statement</title><link>https://www.federalreserve.gov/newsevents/pressreleases/monetary20261028a.htm</link></item></rss>")
     page = lambda paras: ('<div id="article">' + "".join(f"<p>{p}</p>" for p in paras) + "<p>For media inquiries, call.</p></div>")
@@ -140,6 +158,8 @@ def e_build():
 
     def fetcher(url):
         calls.append(url)
+        if "daily_treasury_real_yield_curve" in url:
+            return (r25 if "/2025/" in url else r26).encode()
         if "daily-treasury-rates" in url:
             return (t25 if "/2025/" in url else t26).encode()
         if "fomccalendars" in url:
@@ -160,7 +180,7 @@ def e_build():
         off = R.build(res, offline=True, now=NOW, fetcher=lambda u: (_ for _ in ()).throw(AssertionError("fetched offline")), bars=bars)
     finally:
         _t.sleep = sl
-    check("e. every source ok, only the expected hosts", all(v == "ok" for v in res["sources"].values()) and len(calls) == 6, (res["sources"], calls))
+    check("e. every source ok, only the expected hosts", all(v == "ok" for v in res["sources"].values()) and len(calls) == 8, (res["sources"], calls))
     check("e. curve kept to the last 260 sessions, newest last", len(res["curve"]) == min(260, len(days)) and res["curve"][-1][0] == "2026-12-18", len(res["curve"]))
     check("e. the next decision: the first calendar day from today", res["fomc"]["next"] == "2027-01-27", res["fomc"]["next"])
     check("e. the statement redline + range + action", res["fomc"]["latest"] == "2026-12-09" and res["fomc"]["prev"] == "2026-10-28"
@@ -169,7 +189,43 @@ def e_build():
     check("e. a failed fetch keeps every last good part", all(v.startswith("kept old") for v in bad["sources"].values())
           and bad["curve"] == res["curve"] and bad["fomc"]["red"] == res["fomc"]["red"] and bad["fomc"]["days"] == res["fomc"]["days"], bad["sources"])
     check("e. --offline fetches nothing", all(v.startswith("offline") for v in off["sources"].values()) and off["curve"] == res["curve"])
+    check("h. real yields kept to 260 sessions, newest last, with a summary", len(res["real"]["rows"]) == min(260, len(days))
+          and res["real"]["rows"][-1][0] == "2026-12-18" and res["real"]["summary"]["r10"] == res["real"]["rows"][-1][3], res.get("real", {}).get("summary"))
+    rs = res["real"]["summary"]
+    check("h. breakeven = nominal 10-year - real 10-year", abs(rs["be10"] - (res["summary"]["y10"] - rs["r10"])) < 1e-6, rs)
+    check("h. a failed real fetch keeps the old rows", bad["real"]["rows"] == res["real"]["rows"] and bad["sources"]["real"].startswith("kept old"), bad["sources"])
+    check("h. next_at = 2 PM ET on the next decision day", res["fomc"]["next_at"] == "2027-01-27T14:00:00-05:00" and res["fomc"]["upcoming"][0] == "2027-01-27", res["fomc"].get("next_at"))
+    check("h. data_day = the curve's last day", res["data_day"] == "2026-12-18", res.get("data_day"))
+    check("h. headline + story: plain sentences", isinstance(res.get("headline"), str) and res["headline"].startswith("The yield curve is ")
+          and res["headline"].endswith(".") and res["story"].startswith("The curve says ") and "Jan 27" in res["headline"], (res.get("headline"), res.get("story")))
     return res
+
+
+def h_notes():
+    base = dt.date(2026, 9, 1)
+    days = [base + dt.timedelta(days=i) for i in range(120) if (base + dt.timedelta(days=i)).weekday() < 5]
+
+    def rows(f2, f10):
+        return [[d.isoformat()] + [4.0, 4.0, 4.0, 4.0, f2(k), 4.0, 4.0, 4.0, f10(k), 4.5, 4.6] for k, d in enumerate(days)]
+    n = len(days)
+    st = R.curve_note(rows(lambda k: 4.0, lambda k: 4.2 + (0.003 * (k - (n - 22)) if k >= n - 22 else 0)))
+    check("h. 10-year up faster: steepening, bear steepener", st["state"] == "steepening" and st["kind"] == "bear steepener" and st["bp_1m"] >= 5, st)
+    fl = R.curve_note(rows(lambda k: 4.0, lambda k: 4.3 - (0.004 * (k - (n - 22)) if k >= n - 22 else 0)))
+    check("h. 10-year down faster: flattening, bull flattener", fl["state"] == "flattening" and fl["kind"] == "bull flattener", fl)
+    bs = R.curve_note(rows(lambda k: 4.0 - (0.005 * (k - (n - 22)) if k >= n - 22 else 0), lambda k: 4.2))
+    check("h. 2-year down faster: steepening, bull steepener", bs["state"] == "steepening" and bs["kind"] == "bull steepener", bs)
+    iv = R.curve_note(rows(lambda k: 4.6, lambda k: 4.2))
+    check("h. 2-year above the 10-year: inverted", iv["state"] == "inverted" and iv["s210"] == -40 and "Inverted" in iv["text"], iv)
+    sd = R.curve_note(rows(lambda k: 4.0, lambda k: 4.2))
+    check("h. no change: steady", sd["state"] == "steady" and sd["kind"] == "", sd)
+    summ = R.curve_summary(rows(lambda k: 4.6, lambda k: 4.2))
+    head, story = R.curve_story(summ, iv, {"r10": 1.9, "be10": 2.3}, "2027-01-27", {"abs_mv": 150.0, "base": {"abs_mv": 60.0}}, dt.date(2027, 1, 27))
+    check("h. inverted story + Fed-day headline", "inverted" in head and "the Fed decides today" in head and "2.5x" in story and "1.90%" in story, (head, story))
+    txt = head + " " + story + " " + " ".join(x["text"] + x["why"] for x in (st, fl, bs, iv, sd))
+    check("h. notes carry no $ amount, account word or bot name", not BANNED.search(txt), (BANNED.search(txt) or [""])[0])
+    rr = R.read_real([real_text(days[:5], blank=True)])
+    check("h. real CSV: oldest first, a row without the 10-year dropped, a blank cell takes the nearest maturity",
+          [r[0] for r in rr] == [d.isoformat() for d in days[:5]] and rr[0][2] in (1.5, 1.8) and all(len(r) == 6 for r in rr), rr[:2])
 
 
 def f_clean(res):
@@ -193,7 +249,7 @@ def g_static():
 
 
 def main():
-    a_curve(); b_calendar(); c_redline(); d_moves(); res = e_build(); f_clean(res); g_static()
+    a_curve(); b_calendar(); c_redline(); d_moves(); res = e_build(); f_clean(res); h_notes(); g_static()
     print(f"{sum(RES)}/{len(RES)} passed")
     return 0 if all(RES) else 1
 

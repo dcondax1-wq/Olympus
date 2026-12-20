@@ -6,7 +6,7 @@
  * nightly, fresh CBOE closes) first: the storm's density follows the VXN LEVEL (not only its place in 30 days), today's expected move in
  * points, the fear curve VIX9D -> VIX -> VIX3M in plain words, a 5-day outlook (calm / breezy / stormy from the level + that day's
  * high-impact events) and the usual NQ day range when VXN was near today's level. markets_daily.json stays the fallback. */
-import { boot, maybe, put, H, THREE } from './hubs.js?v=6';
+import { boot, maybe, put, H, THREE } from './hubs.js?v=7';
 
 /* ---- day-1220: the sheet's extras (vol.json). Text only: every value goes in with textContent / SVG attributes. */
 const DOC = document, SVGNS = ['http', '://www.w3.org/2000/svg'].join('');   // hub JS carries no literal web address (tests.test_data_hubs)
