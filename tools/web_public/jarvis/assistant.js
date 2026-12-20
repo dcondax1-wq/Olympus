@@ -237,7 +237,7 @@ export function parseMath(raw) {
 }
 
 // ------------------------------------------------------------------------------------------------ offline lines (no smart key)
-const KEY_HINT = 'Open chat on any topic needs the free smart key: ⋯ → AI key (3 steps, free Groq key, no card).';
+const KEY_HINT = 'Open chat on any topic needs the smart brain: tap the brain line at the top of JARVIS, then the AI key (3 steps, free Groq key, no card).';
 const FEEL_LINES = [
   [/\b(stress(ed|ful)?|anxious|anxiety|overwhelm(ed)?|worried|nervous|scared)\b/, "That sounds heavy. One thing at a time: what's the one thing that would make today easier? Tell me and I'll put it on your list."],
   [/\b(tired|exhausted|burn(t|ed) out|sleepy)\b/, "Then rest counts as progress today. Want me to remind you to be in bed by 11?"],
@@ -475,7 +475,7 @@ export function createAssistant(opts) {
     const t = String(q || raw || '').toLowerCase(), line = offlineLine(t);
     if (line && /988/.test(line)) return { text: line, speak: line, intent: 'assistant_care' };
     const can = 'Without it I still do the weather, time zones, units, definitions and Wikipedia, your notes, reminders, to-dos and maths, and your bots.';
-    return { text: lines(line, `${KEY_HINT} ${line ? '' : can}`.trim()), speak: line || 'Open chat needs the free smart key. Tap the three dots, then AI key.', intent: line ? 'assistant_feel' : 'assistant_offline' };
+    return { text: lines(line, `${KEY_HINT} ${line ? '' : can}`.trim()), speak: line || 'Open chat needs the smart brain. Tap the brain line at the top of JARVIS.', intent: line ? 'assistant_feel' : 'assistant_offline' };
   }
   function learn(text) {
     const t = str(text, 300).replace(/^(he|his|the owner)\b/i, (w) => (w.toLowerCase() === 'his' ? 'my' : 'I')).replace(/\bhis\b/gi, 'my').replace(/\bhe\b/gi, 'I').replace(/\bI is\b/g, 'I am').replace(/\bI has\b/g, 'I have');

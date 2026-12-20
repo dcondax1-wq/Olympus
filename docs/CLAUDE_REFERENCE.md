@@ -879,6 +879,15 @@ The long list moved on 2026-11-18 to `docs/TESTED_AND_REJECTED.md` (heading "## 
   grid `#bizchips` in the HTML (first paint). Phone speed: the 3D sky (backdrop.js) and the 3D core wait for 6 s after the start
   + 2.5 s without input on a coarse-pointer phone (re-checked before each heavy step), the sky is never built with effects off,
   app status cards load 6 per idle slice, the star loop's layout read is once a second.
+- **JARVIS = the JARVIS tab, `renaissance/more.html` (since 12-18; the old shell `jarvis/` forwards a person there). Its AI brain (owner
+  12-19 "I want jarvis back. Our smart jarvis we had"): `jarvis/chain.js` (`window.JARVIS_SMART`) = the old hub's order on the new page:
+  `answers.js` (the dashboards' exact numbers + Open links) -> `biz.js` (the business feeds) -> `brain.js` (every feed via `data.js`, the
+  assistant, the tools, the Planner TAB's day via `renaissance/plancore.js`, and SMART MODE on the owner's own free key in localStorage
+  `jarvis.smart`, Groq default / Gemini / OpenRouter). With smart mode on, an open question (advice, a why, a fix: `wantsBrain`) goes to
+  the brain first. The page: status pill + the key card (Test, Save = test first, a refused key is never kept, Turn off, Forget key),
+  the chips from `brain.suggestions()` ("Brief me" first), the earlier answers (sessionStorage `jarvis.chat.v1`). Read only. Tests:
+  `tests/test_jarvis_chain.mjs` (node) + `tests.test_jarvis_chain` (browser, fake Groq). Next phases: connect the new data (Scout, hubs,
+  bot light), fix-it mode, deep mode in the Claude app, fold Aether in.
 - **Jarvis v2 (2026-11-01 sprint, owner: "the same sick looking Jarvis with all the features it had before ... switch
   between that mode, zenith mode"):** it rebuilds the owner's old PC voice assistant on the phone (spec, look and features:
   `docs/JARVIS_OLD_LOOK.md`). Modules in `tools/web_public/jarvis/`:

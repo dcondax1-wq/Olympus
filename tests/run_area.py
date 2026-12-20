@@ -85,6 +85,8 @@ AREAS["olympus"].append("home_cards")   # owner 2026-12-19: Home = the Wallet, 6
 AREAS["olympus"].append("rooms_map")   # owner 2026-12-19 "table contents": THE ONE MAP (renaissance/rooms.js) - every app page one home, Home's Everything drawn from it (static, < 1 s)
 AREAS["olympus"].append("personal")   # owner 2026-12-19: Home's 7th card, Personal (renaissance/personal.*: shifts -> Planner, bills, dates, lock, backup; static + browser ~1 min)
 AREAS["olympus"].append("no_old_nav")   # day-1218-oldstuff (owner 12-18 "get rid of all this old stuff"): no way from the current app into an old screen; JARVIS = more.html (voice, ?ask=); old shells forward a person (browser, ~2 min)
+AREAS["jarvis"].append("jarvis_chain")    # owner 12-19 "I want jarvis back": the JARVIS tab's AI brain (jarvis/chain.js: answers -> biz -> brain + smart mode on his own free key; browser, fake Groq, ~1 min)
+AREAS["olympus"].append("jarvis_chain")
 AREAS["olympus"].append("archive_banners")  # day-archive 2026-11-20: the "Archived · data <date>, N days old -> live app" strip on every archived page (tools/archive_banners.py)
 AREAS["olympus"].append("olympus_nav")     # day-a11y 2026-11-21 ORGANIZE: link crawler (no 404), every app <= 2 taps from Home, Home > arena > app on every page, retired -> replacement
 AREAS["olympus"].append("home_six")        # day-a11y 2026-11-22: the app opens on the 6 main dashboards (gate/), More hides the rest, the installed app's launch lands on Home

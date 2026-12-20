@@ -56,6 +56,36 @@
   :root[data-theme="light"] .jvh .muted, :root[data-theme="light"] .jvh .t-body, :root[data-theme="light"] .jvh .ask input { color: #E4DCF2; }
   :root[data-theme="light"] .jvh .ask input::placeholder { color: #B1A9C4; }
   :root[data-theme="light"] .jvh .mic { color: #0B0D10; }   /* the dark glyph on the ice-blue mic, as at night */
+  /* THE BRAIN (owner 2026-12-19 "I want jarvis back. Our smart jarvis we had"): ../jarvis/chain.js answers (the dashboards, the business feeds,
+     the brain + smart mode with his own free key). The status line, the free-key card and the earlier answers, in the HUD's ice blue on black. */
+  .jvh .brow { display: flex; justify-content: center; }
+  .jvh .bpill { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid rgba(95, 214, 255, .3); background: rgba(42, 168, 255, .06); color: #bfeeff; font: inherit; font-size: 14px; cursor: pointer; }
+  .jvh .bpill i { width: 8px; height: 8px; border-radius: 50%; background: #6f8894; flex: none; }
+  .jvh .bpill[data-s="smart"] i { background: #5fd6ff; box-shadow: 0 0 8px #2aa8ff; }
+  .jvh .bpill[data-s="err"] i { background: #ff6b6b; }
+  .jvh .bpill:focus-visible, .jvh .bbtns button:focus-visible, .jvh .bcard a:focus-visible, .jvh .bcard input:focus-visible { outline: 2px solid #5fd6ff; outline-offset: 2px; }
+  .jvh .bcard { display: grid; gap: 10px; border: 1px solid rgba(95, 214, 255, .25); border-radius: 16px; padding: 14px; background: #03090d; color: #d8f4ff; text-align: left; }
+  .jvh .bcard[hidden], .jvh .jhist[hidden], .jvh .bbtns button[hidden] { display: none; }
+  .jvh .bcard h3 { margin: 0; font-size: 16px; font-weight: 600; color: #d8f4ff; }
+  .jvh .bcard p { margin: 0; color: #bfdbe6; }
+  .jvh .bcard ol { margin: 0; padding-left: 20px; color: #bfdbe6; font-size: 14px; line-height: 1.5; }
+  .jvh .bcard a { color: #8ee6ff; text-underline-offset: 2px; }
+  .jvh .bcard input { width: 100%; box-sizing: border-box; min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid rgba(95, 214, 255, .35); background: #000; color: #e9f8ff; font: inherit; font-size: 16px; }
+  .jvh .bcard input::placeholder { color: #6f8894; }
+  .jvh .bbtns { display: flex; gap: 8px; flex-wrap: wrap; }
+  .jvh .bbtns button { min-height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid rgba(95, 214, 255, .35); background: transparent; color: #bfeeff; font: inherit; font-size: 15px; cursor: pointer; }
+  .jvh .bbtns button.pri { border: 0; background: linear-gradient(180deg, #8ee6ff, #2aa8ff); color: #031018; font-weight: 600; }
+  .jvh .bbtns button:disabled { opacity: .55; cursor: default; }
+  .jvh .bmsg { min-height: 1.3em; }
+  .jvh .bmsg[data-ok="1"] { color: #8ee6ff; }
+  .jvh .bmsg[data-ok="0"] { color: #ffb0a8; }
+  .jvh .bnote { color: #8fb3c2; }
+  .jvh .jhist { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; text-align: left; }
+  .jvh .jhist li { border-left: 2px solid rgba(95, 214, 255, .3); padding: 2px 0 2px 10px; }
+  .jvh .jhist b { display: block; font-weight: 500; font-size: 13px; color: #7fb6cc; }
+  .jvh .jhist span { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-line; font-size: 14px; color: #cfe9f3; }
+  .jvh .jhist li.open span { -webkit-line-clamp: unset; display: block; }
+  :root[data-theme="light"] .jvh .bcard p, :root[data-theme="light"] .jvh .bnote { color: #bfdbe6; }
 </style>
 </head>
 <body class="t-obsidian">
@@ -94,6 +124,22 @@
       <span class="t-body" id="ansa">I answer from the same live files your dashboards read.</span>
       <span class="jlinks" id="ansLinks"></span>
     </div>
+    <div class="brow"><button class="bpill" type="button" id="bpill" data-s="load" aria-expanded="false" aria-controls="bcard"><i aria-hidden="true"></i><span id="btxt">Brain starting…</span></button></div>
+    <div class="bcard" id="bcard" hidden>
+      <h3>JARVIS's AI brain</h3>
+      <p class="t-small" id="bnow">JARVIS answers from your dashboards and its own rules. Add a free AI key and it also answers open questions, gives advice and helps with fixes.</p>
+      <ol>
+        <li>Open <a href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer">console.groq.com/keys</a> and sign in with Google. Free, no card.</li>
+        <li>Tap <b>Create API Key</b>, name it JARVIS, then copy it.</li>
+        <li>Paste it below, tap <b>Test</b>, then <b>Save</b>.</li>
+      </ol>
+      <label class="sr-only" for="bkey">AI key</label>
+      <input id="bkey" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Paste the key (gsk_… or AIza…)">
+      <div class="bbtns"><button type="button" id="btest">Test</button><button type="button" class="pri" id="bsave">Save</button><button type="button" id="bonoff" hidden>Turn off</button><button type="button" id="bforget" hidden>Forget key</button></div>
+      <p class="t-small bmsg" id="bmsg" role="status"></p>
+      <p class="t-small bnote">Or Google's free Gemini key: <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">aistudio.google.com/apikey</a> (starts with AIza). The key stays on this phone only and goes only to that AI company. JARVIS reads your dashboards; it never trades, arms or changes a bot.</p>
+    </div>
+    <ol class="jhist" id="hist" aria-label="Earlier answers" hidden></ol>
   </section>
 
   <section class="stack rise" aria-labelledby="th">
@@ -182,20 +228,133 @@ try { const h = mountHud(document.getElementById('jhud'), { compact: true }); if
     });
   }
   function done() { box.dataset.n = String(+(box.dataset.n || 0) + 1); if (window.__jhud) window.__jhud.setState("idle"); }
-  /* spoken = asked by voice (the mic) or by a Siri shortcut (?ask=): the answer is also read aloud, unless the speaker is off */
-  function show(q, kind, spoken) {
-    var my = ++seq, E = window.JARVIS_ANSWERS;
+  /* THE BRAIN (owner 2026-12-19 "I want jarvis back. Our smart jarvis we had"): ../jarvis/chain.js = the old JARVIS's order on this page:
+     the dashboards' answers (answers.js), the business feeds (biz.js), then the brain (brain.js: every feed, the assistant, the tools, and
+     smart mode with his own free key, localStorage 'jarvis.smart', this phone only). Loaded at once; until it is there the dashboards answer. */
+  var bp = null;
+  function brainGo() { if (!bp) bp = import("../jarvis/chain.js?v=1").then(function (m) { pill(); return m; }, function () { return null; }); return bp; }
+  function J1() { return window.JARVIS_SMART || null; }
+  function st() { var J = J1(); try { return J ? J.status() : null; } catch (e) { return null; } }
+  /* the earlier answers (this visit, kept for the session on this phone only): newest first, 5 shown, a tap opens one in full */
+  var HKEY = "jarvis.chat.v1", H = [], shown = false;
+  try { H = JSON.parse(sessionStorage.getItem(HKEY) || "[]"); if (!Array.isArray(H)) H = []; } catch (e) { H = []; }
+  function renderHist() {
+    var L = $("hist"), from = shown ? 1 : 0; L.textContent = "";
+    H.slice(from, from + 5).forEach(function (h) {
+      if (!h || typeof h.q !== "string" || typeof h.a !== "string") return;
+      var li = document.createElement("li"), b = document.createElement("b"), s = document.createElement("span");
+      b.textContent = h.q; s.textContent = h.a; li.appendChild(b); li.appendChild(s);
+      li.addEventListener("click", function () { li.classList.toggle("open"); });
+      L.appendChild(li);
+    });
+    L.hidden = !L.children.length;
+  }
+  function remember(q, a) {
+    H.unshift({ q: String(q).slice(0, 200), a: String(a).slice(0, 1500) }); H = H.slice(0, 6); shown = true;
+    try { sessionStorage.setItem(HKEY, JSON.stringify(H)); } catch (e) { /* not kept */ }
+    renderHist();
+  }
+  renderHist();
+  /* the brain's control replies: true = this one is not read aloud */
+  function control(c) {
+    if (c === "ai_setup") { openCard(true); return false; }
+    if (c === "mute") { try { localStorage.setItem("jarvis.speak", "off"); } catch (e) { /* not kept */ } hush(); return true; }
+    if (c === "unmute") { try { localStorage.setItem("jarvis.speak", "on"); } catch (e) { /* not kept */ } return false; }
+    if (c === "stop") { hush(); if (rec) stop(); return true; }
+    return false;
+  }
+  /* spoken = asked by voice (the mic) or by a Siri shortcut (?ask=): the answer is also read aloud, unless the speaker is off.
+     brief = the "Brief me" chip (the brain's morning briefing) */
+  function show(q, kind, spoken, brief) {
+    var my = ++seq, J = J1(), E = window.JARVIS_ANSWERS;
     $("ansq").textContent = q; links([]);
-    if (!E) { var a0 = old(q, kind || route(q)); if (spoken && a0) say(a0); done(); return; }
+    if (!J && !E) { var a0 = old(q, kind || route(q)); if (a0) remember(q, a0); if (spoken && a0) say(a0); done(); return; }
     $("ansa").textContent = "Thinking…"; if (window.__jhud) window.__jhud.setState("thinking");
-    E.ask(q).then(function (r) {
+    var p = J ? (brief ? J.briefing() : J.ask(q, { voice: !!spoken })) : E.ask(q);
+    p.then(function (r) {
       if (my !== seq) return;
-      $("ansa").textContent = r && r.text ? r.text : "I could not answer that one.";
+      var text = r && r.text ? r.text : "I could not answer that one.";
+      $("ansa").textContent = text;
       links(r && r.links);
-      if (spoken && r && (r.say || r.text)) { say(r.say || r.text); done(); return; }
+      remember(q, text);
+      var quiet = r && r.control ? control(r.control) : false;
+      if (J) { pill(); chips(); }
+      if (spoken && !quiet && r && (r.say || r.text)) { say(r.say || r.text); done(); return; }
       if (window.__jhud) { window.__jhud.setState("speaking"); setTimeout(function () { if (my === seq) done(); else box.dataset.n = String(+(box.dataset.n || 0) + 1); }, 900); } else done();
     }, function () { if (my !== seq) return; var a1 = old(q, kind || route(q)); if (spoken && a1) say(a1); done(); });
   }
+  /* the brain's status line and its card (Test / Save / Turn off / Forget key): the key is checked before it is kept, a refused one never is */
+  var NAMES = { groq: "Groq", gemini: "Gemini", openrouter: "OpenRouter", anthropic: "Anthropic" };
+  function pill() {
+    var s = st(), sm = (s && s.smart) || {}, nm = NAMES[sm.provider] || "AI";
+    var k = !s || s.brain === "loading" ? ["load", "Brain starting…"]
+      : s.brain === "offline" ? ["err", "Answers offline · check the signal"]
+      : s.brain !== "brain" ? ["basic", "Dashboard answers only · the brain did not load"]
+      : sm.active && s.error ? ["err", "AI brain: " + s.error]
+      : sm.active ? ["smart", "Smart brain on · " + nm]
+      : sm.hasKey ? ["basic", "AI brain off · tap to turn on"]
+      : ["basic", "Basic brain · connect the free AI"];
+    $("bpill").dataset.s = k[0]; $("btxt").textContent = k[1];
+    card();
+  }
+  function card() {
+    var s = st(), sm = (s && s.smart) || {}, nm = NAMES[sm.provider] || "AI";
+    $("bnow").textContent = sm.active ? "Smart brain on: open questions, advice and fixes go to " + nm + (sm.model ? " (" + sm.model + ")" : "") + " with your own key. Account numbers still come straight from your dashboards."
+      : sm.hasKey ? "Your " + nm + " key is saved, but the AI brain is off. JARVIS answers from your dashboards and its own rules."
+      : "JARVIS answers from your dashboards and its own rules. Add a free AI key and it also answers open questions, gives advice and helps with fixes.";
+    $("bonoff").hidden = !sm.hasKey; $("bonoff").textContent = sm.on ? "Turn off" : "Turn on";
+    $("bforget").hidden = !sm.hasKey;
+  }
+  function openCard(on) {
+    var c = $("bcard"), open = on == null ? c.hidden : !!on;
+    c.hidden = !open; $("bpill").setAttribute("aria-expanded", open ? "true" : "false");
+    if (open) card();
+  }
+  function msg(t, ok) { var m = $("bmsg"); m.textContent = t || ""; if (ok == null) m.removeAttribute("data-ok"); else m.dataset.ok = ok ? "1" : "0"; }
+  function busyB(on) { ["btest", "bsave", "bonoff", "bforget"].forEach(function (id) { $(id).disabled = !!on; }); }
+  $("bpill").addEventListener("click", function () { openCard(); });
+  $("btest").addEventListener("click", function () {
+    var J = J1(), key = $("bkey").value.trim(), sm = (st() || {}).smart || {};
+    if (!J) { msg("The brain is still loading. Try again in a moment.", false); return; }
+    if (!key && !sm.hasKey) { msg("Paste a key first.", false); return; }
+    busyB(true); msg("Testing…");
+    J.testKey(key ? { key: key } : {}).then(function (r) {
+      busyB(false);
+      msg(r && r.ok ? "Works: " + (NAMES[r.provider] || "the AI") + " answered in " + (r.ms != null ? (r.ms / 1000).toFixed(1) + " s" : "time") + "." : (r && r.error) || "The test did not work.", !!(r && r.ok));
+    });
+  });
+  $("bsave").addEventListener("click", function () {
+    var J = J1(), key = $("bkey").value.trim(), sm = (st() || {}).smart || {};
+    if (!J) { msg("The brain is still loading. Try again in a moment.", false); return; }
+    if (!key) { if (sm.hasKey) { J.setSmart({ on: true }); msg("Smart brain on.", true); pill(); } else msg("Paste a key first.", false); return; }
+    busyB(true); msg("Checking the key…");
+    J.testKey({ key: key }).then(function (r) {
+      busyB(false);
+      if (r && !r.ok && /refused|paste a key/i.test(String(r.error || ""))) { msg(r.error, false); return; }
+      J.setSmart({ key: key, on: true }); $("bkey").value = "";
+      msg(r && r.ok ? "Saved on this phone. Smart brain on (" + (NAMES[r.provider] || "AI") + ")." : "Saved. The test did not finish (" + ((r && r.error) || "no answer") + "); JARVIS tries it on your next question.", !!(r && r.ok));
+      pill(); chips();
+    });
+  });
+  $("bonoff").addEventListener("click", function () {
+    var J = J1(); if (!J) return;
+    var on = !!((st() || {}).smart || {}).on; J.setSmart({ on: !on });
+    msg(on ? "AI brain off. Dashboard answers only." : "Smart brain on.", true); pill();
+  });
+  $("bforget").addEventListener("click", function () { var J = J1(); if (!J) return; J.forgetKey(); msg("Key removed from this phone.", true); pill(); });
+  /* the chips follow the brain (what needs him first, "Brief me" first) */
+  function chips() {
+    var J = J1(), s = st(); if (!J || !s || s.brain !== "brain") return;
+    var list = []; try { list = J.suggestions(); } catch (e) { list = []; }
+    if (!list || !list.length) return;
+    var S = $("sugg"); S.textContent = "";
+    list.slice(0, 5).forEach(function (t) {
+      var b = document.createElement("button"); b.type = "button"; b.textContent = t;
+      b.addEventListener("click", function () { if (rec) stop(); show(t, null, false, /^brief me$/i.test(t)); });
+      S.appendChild(b);
+    });
+  }
+  addEventListener("jarvis:smart", function () { pill(); chips(); });
   /* VOICE (owner 2026-12-18: "get rid of all this old stuff": the old JARVIS screen is retired, so its voice lives here). The mic listens once
      with the phone's own speech recognition (Safari / Chrome: webkitSpeechRecognition, nothing sent anywhere by this page), then asks like a
      typed question. Answers to spoken questions are read aloud with JARVIS's voice (../jarvis/tts.js: the owner's pick, the phone's voices,
@@ -257,6 +416,7 @@ try { const h = mountHud(document.getElementById('jhud'), { compact: true }); if
   /* more.html?q=<text> (the Agency tab's AI Assistant box) and more.html?ask=<text> (Siri shortcuts and every old "Open Jarvis" link: the old
      JARVIS screen forwards jarvis/?ask=X here): asked once at load, the address cleaned; an ?ask= answer is also read aloud (as before) */
   function ready() {
+    if (box.dataset.ready) return;
     box.dataset.ready = "1";
     try {
       var u = new URL(location.href), spoken = u.searchParams.has("ask"), raw = spoken ? u.searchParams.get("ask") : u.searchParams.get("q");
@@ -265,7 +425,9 @@ try { const h = mountHud(document.getElementById('jhud'), { compact: true }); if
       if (q) { $("q").value = q; show(q, null, spoken); }
     } catch (e) { /* an odd address: nothing asked */ }
   }
-  if (window.JARVIS_ANSWERS) ready(); else { addEventListener("jarvis:answers", ready, { once: true }); setTimeout(function () { if (!box.dataset.ready) ready(); }, 6000); }
+  /* the brain first (a Siri ?ask= gets the smart answer), else the dashboards' answers (answers.js), else the offline six after 6 s */
+  brainGo().then(function (m) { if (m || window.JARVIS_ANSWERS) ready(); else addEventListener("jarvis:answers", ready, { once: true }); });
+  setTimeout(ready, 6000);
   $("nb").addEventListener("click", function () { window.OLYMPUS_NAMES.edit("bot"); });
   $("na").addEventListener("click", function () { window.OLYMPUS_NAMES.edit("agency"); });
   $("nm").addEventListener("click", function () { window.OLYMPUS_NAMES.edit("me"); });

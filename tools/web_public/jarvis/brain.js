@@ -1105,7 +1105,7 @@ export function createBrain(opts) {
   function planAnswer(q, V) {
     const p = V.plan;
     setCtx('plan', ALL, false, false, V);
-    if (!p) return { text: 'I cannot see your Planner here yet. Open it once inside Jarvis (connect its sync if it asks) and I will read your day.', speak: 'I cannot see your Planner yet. Open it once inside Jarvis.', intent: 'plan' };
+    if (!p) return { text: 'I cannot see your Planner here yet. Add a task or an event in the Planner tab and I will read your day.', speak: 'I cannot see your Planner yet. Open it once inside Jarvis.', intent: 'plan' };
     if (/\btomorrow|next week|this weekend|on (monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/.test(q)) return { text: 'I only see today\'s plan from here. Say "open planner" for the rest of the week.', intent: 'plan' };
     if (/\bprojects?\b/.test(q)) {
       const names = V.apps.filter((a) => a.id !== 'home').map((a) => a.name);
@@ -1460,7 +1460,7 @@ export function createBrain(opts) {
     } else out.push(`Market: ${V.mtext}.`);
     // the plan
     const p = V.plan;
-    if (!p) { out.push('Plan: I cannot see your Planner yet (open it once inside Jarvis).'); say.push('I cannot see your Planner yet.'); }
+    if (!p) { out.push('Plan: I cannot see your Planner yet (add a task or an event in the Planner tab).'); say.push('I cannot see your Planner yet.'); }
     else if (!p.ev.length && !p.tasks.length) { out.push('Plan: nothing on today.'); say.push('Nothing on your plan today.'); }
     else {
       const evs = p.ev.slice(0, 4).map((x) => `${x.allDay ? 'all day' : hm(x.start)} ${x.title}`);

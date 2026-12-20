@@ -1,0 +1,177 @@
+// JARVIS's smart chain (tools/web_public/jarvis/chain.js, owner 2026-12-19 "I want jarvis back. Our smart jarvis we had"), in node with stub
+// modules: the old hub's order (answers.js -> biz.js -> brain.js), "no data here" falls through, "pardon me" = the closest pages, an app the
+// brain wants = an "Open <page>" link to the CURRENT page, every module optional, and the real modules load and answer.
+//     node tests/test_jarvis_chain.mjs
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import path from 'node:path';
+import fs from 'node:fs';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const WEB = path.join(ROOT, 'tools', 'web_public');
+const C = await import(pathToFileURL(path.join(WEB, 'jarvis', 'chain.js')).href);
+const results = [];
+const check = (name, ok, detail) => { results.push(!!ok); console.log((ok ? 'PASS ' : 'FAIL ') + name + (ok ? '' : '  -> ' + JSON.stringify(detail).slice(0, 600))); };
+
+const PAGES = { trading: ['renaissance/trading.html', 'Trading'], planner: ['renaissance/planner.html', 'Planner'], payouts: ['nq/payouts.html', 'Payouts'],
+  mffu: ['renaissance/mffu.html', 'MFFU center'], home: ['renaissance/home.html', 'Home'] };
+const calls = [];
+const stubData = { getFacts: () => ({ now: new Date() }), refresh: () => { calls.push('refresh'); return Promise.resolve({}); }, plannerDay: () => null,
+  refreshLive: () => Promise.resolve(), refreshKalshi: () => Promise.resolve(), kalshiView: () => null };
+const stubAnswers = {
+  PAGES,
+  createAnswers: () => ({
+    match: (q) => (/accounts/.test(q) ? 'accounts' : /^open /.test(q) ? 'nav' : /calendar/.test(q) ? 'week' : null),
+    ask: async (q) => {
+      calls.push('answers:' + q);
+      if (/accounts/.test(q)) return { text: 'Zlarior 50K $51,456.', links: [{ href: 'https://example.invalid/x', label: 'Elsewhere' }, { href: pathToFileURL(path.join(WEB, 'renaissance/mffu.html')).href, label: 'MFFU center' }], intent: 'accounts' };
+      if (/^open /.test(q)) return { text: 'Here is Planner.', links: [{ href: pathToFileURL(path.join(WEB, 'renaissance/planner.html')).href, label: 'Planner' }], intent: 'nav' };
+      if (/calendar/.test(q)) return { text: 'No calendar file here.', nodata: true, intent: 'week' };
+      if (/vwap/.test(q)) return { text: 'Closest matches: VWAP filter test (research): rejected.', links: [], intent: 'search' };
+      if (/blorp/.test(q)) return { text: 'I do not have that one yet.', links: [{ href: pathToFileURL(path.join(WEB, 'renaissance/home.html')).href, label: 'Home' }], intent: 'search' };
+      return { text: 'Closest matches: Payouts.', links: [{ href: pathToFileURL(path.join(WEB, 'nq/payouts.html')).href, label: 'Payouts' }], intent: 'search' };
+    },
+    search: async (q) => (/blorp/.test(q) ? [] : [{ title: 'hit' }]),
+  }),
+};
+const stubBiz = { match: (q) => (/payout/.test(q) ? 'payout' : null), ask: async (q) => { calls.push('biz:' + q); return { text: 'First payout in about 6 days.', speak: 'About six days.', intent: 'biz_payout' }; } };
+let smartState = { on: false, provider: 'groq', model: 'm', hasKey: false, active: false };
+const stubBrain = { createBrain: (deps) => ({
+  deps,
+  ask: async (q) => {
+    calls.push('brain:' + q);
+    if (/zenith/.test(q)) return { text: 'ATLAS is flat today.', speak: 'Flat.', open: 'zenith', intent: 'status' };
+    if (/javascript/.test(q)) return { text: 'x', links: [{ href: 'javascript:alert(1)', label: 'bad' }], intent: 'status' };
+    if (/mystery|calendar/.test(q)) return { text: 'Pardon me?', intent: 'fallback' };
+    if (/vwap|blorp/.test(q)) return { text: 'Open chat needs the smart brain: tap the brain line at the top of JARVIS.', intent: 'assistant_offline' };
+    if (/smart/.test(q)) return { text: 'A smart answer.', intent: 'smart', smart: true };
+    if (/broken key/.test(q)) return { text: 'Local answer.\n(Smart mode is unavailable: Groq refused this key.)', intent: 'status', smartError: 'Groq refused this key' };
+    return { text: 'The brain says hi.', intent: 'chat' };
+  },
+  briefing: async () => ({ text: 'Good evening. All five accounts are flat.', speak: 'All flat.', intent: 'briefing' }),
+  suggestions: () => ['Is everything OK?', 'Open Zenith', 'Good morning', 'Brief me', 'How are the bots?'],
+  get smart() { return smartState; },
+  setSmart: (x) => { if (x.key) smartState = { ...smartState, hasKey: true, provider: /^AIza/.test(x.key) ? 'gemini' : 'groq' }; if (typeof x.on === 'boolean') smartState.on = x.on; smartState.active = smartState.on && smartState.hasKey; return smartState; },
+  testKey: async (x) => (/bad/.test(x.key || '') ? { ok: false, provider: 'groq', error: 'Groq refused this key: copy it again' } : { ok: true, provider: 'groq', ms: 420 }),
+  forgetKey: () => { smartState = { ...smartState, hasKey: false, on: false, active: false }; return smartState; },
+}) };
+const stubAssistant = { createAssistant: () => ({ handle: () => null }) };
+const stubTools = { createTools: () => ({ run: () => null }) };
+const mods = { data: stubData, answers: stubAnswers, biz: stubBiz, brain: stubBrain, assistant: stubAssistant, tools: stubTools };
+
+// a. the order
+const J = C.createJarvis({ mods });
+await J.ready;
+check('a. every module handed in: the brain is up', J.status().brain === 'brain', J.status());
+let r = await J.ask('how are my accounts');
+check("a. the dashboards' own answer first (answers.js), with only this site's links", r.src === 'answers' && /51,456/.test(r.text) && r.links.length === 1 && /mffu\.html$/.test(r.links[0].href) && !calls.some((c) => c.startsWith('brain:')), r);
+calls.length = 0;
+r = await J.ask('when is my first payout');
+check('a. a business question: biz.js answers ($ first), with the page the number comes from', r.src === 'biz' && /6 days/.test(r.text) && r.say === 'About six days.' && r.links.length === 1 && /payouts\.html$/.test(r.links[0].href) && calls.includes('refresh'), { r, calls });
+calls.length = 0;
+r = await J.ask('is atlas ok on zenith');
+check('a. the brain: an app it wants becomes an "Open Trading" link (the current page, never the old Zenith root)', r.src === 'brain' && r.links.length === 1 && /renaissance\/trading\.html$/.test(r.links[0].href) && r.links[0].label === 'Trading', r);
+r = await J.ask('open the planner');
+check('a. "open X": the link to the current page (answers.js nav), no jump', r.src === 'answers' && r.intent === 'nav' && /planner\.html$/.test(r.links[0].href), r);
+calls.length = 0;
+r = await J.ask('my calendar this week');
+check('a. "no data here" (answers.js nodata) lets the brain try; the brain\'s "pardon me" then keeps the dashboards\' line', r.src === 'search' || (r.src === 'answers' && /No calendar/.test(r.text)), { r, calls });
+r = await J.ask('a mystery question');
+check('a. the brain\'s "pardon me" = the closest pages instead (answers.js search)', r.src === 'search' && /Closest/.test(r.text) && r.links.length === 1, r);
+r = await J.ask('what did we test about vwap');
+check('a. no key: a research question gets the research hits (even with no page link), not the "connect the AI" line', r.src === 'search' && /VWAP/.test(r.text), r);
+r = await J.ask('blorp zzz qqq');
+check('a. no key and nothing found: the brain\'s own line (how to turn on the smart brain), not "I do not have that one"', r.src === 'brain' && /smart brain/.test(r.text), r);
+r = await J.ask('javascript link please');
+check('a. a link that is not this site (javascript:, another host) is never shown', r.links.length === 0, r);
+r = await J.ask('');
+check('a. an empty question: a short how-to, no module asked', /Ask me anything/.test(r.text), r);
+
+// b. smart mode through the chain
+r = await J.ask('give me a smart answer');
+check('b. a smart answer is marked smart', r.smart === true && r.smartError === '', r);
+r = await J.ask('broken key test');
+check('b. a refused key: the local answer + the reason, and the status line carries it', r.smartError === 'Groq refused this key' && J.status().error === 'Groq refused this key', { r, st: J.status() });
+let t = await J.testKey({ key: 'gsk_bad' });
+check('b. testKey passes the brain\'s verdict through (a refused key says so)', t.ok === false && /refused/.test(t.error), t);
+t = await J.testKey({ key: 'gsk_good' });
+check('b. testKey ok', t.ok === true && t.provider === 'groq', t);
+let s = J.setSmart({ key: 'gsk_good', on: true });
+check('b. setSmart: the key kept (by the brain), smart mode on, the old error cleared', s.smart.active === true && s.smart.provider === 'groq' && s.error === '', s);
+const W = (q) => C.wantsBrain(q);
+const openQs = ['what do you think I should focus on this week', 'Why no trade?', 'What should I do now?', 'how can I make more money with the agency',
+  'help me fix the PC', 'should I take the ATLAS payout now', 'give me some ideas for the agency', 'what is the best way to grow the business this month'];
+const numQs = ['how are my accounts', 'How close is ATLAS to payout?', 'any trades today', "what's on this week", 'room left on zlarior', 'open the planner', 'payout'];
+check('b. an open question (advice, a why, a fix) is told apart from a number question', openQs.every(W) && !numQs.some(W),
+  { open: openQs.filter((q) => !W(q)), num: numQs.filter(W) });
+calls.length = 0;
+r = await J.ask('what do you think about my accounts');
+check('b. smart mode on + an open question: the brain hears it first (not the dashboards\' accounts line)', r.src === 'brain' && calls.filter((c) => c !== 'refresh')[0] === 'brain:what do you think about my accounts', { r, calls });
+calls.length = 0;
+r = await J.ask('how are my accounts');
+check('b. smart mode on + a number question: still the dashboards\' exact answer', r.src === 'answers' && /51,456/.test(r.text) && !calls.some((c) => c.startsWith('brain:')), { r, calls });
+r = await J.ask('why is this a mystery');
+check('b. smart first, but the brain\'s "pardon me" falls through to the dashboards\' search', r.src === 'search', r);
+s = J.forgetKey();
+check('b. forgetKey: no key, smart mode off', s.smart.hasKey === false && s.smart.active === false, s);
+
+// c. briefing + suggestions
+r = await J.briefing();
+check('c. "Brief me" = the brain\'s briefing', r.src === 'brain' && /five accounts/.test(r.text), r);
+const sg = J.suggestions();
+check('c. the chips: "Brief me" first, no "Open <old app>" chip, no duplicate, at most 6', sg[0] === 'Brief me' && !sg.some((x) => /^open\b/i.test(x)) && new Set(sg).size === sg.length && sg.length <= 6 && sg.includes('Is everything OK?'), sg);
+
+// d. every module optional
+const J2 = C.createJarvis({ mods: { data: null, answers: stubAnswers, biz: null, brain: null, assistant: null, tools: null } });
+await J2.ready;
+r = await J2.ask('a mystery question');
+check('d. no brain (it did not load): the dashboards\' search still answers, the status says so', J2.status().brain === 'answers' && r.src === 'search', { r, st: J2.status() });
+const J3 = C.createJarvis({ mods: { data: null, answers: null, biz: null, brain: null, assistant: null, tools: null }, storage: { getItem: () => JSON.stringify({ on: true, provider: 'gemini', keys: { gemini: 'AIza-x' } }) } });
+await J3.ready;
+r = await J3.ask('anything');
+check('d. nothing loaded: an honest offline line, never a crash; the saved key is still read for the status line', J3.status().brain === 'offline' && r.src === 'offline' && /cannot reach/.test(r.text) && J3.status().smart.active === true && J3.status().smart.provider === 'gemini', { r, st: J3.status() });
+const slow = { ...stubBrain, createBrain: () => ({ ...stubBrain.createBrain(), ask: () => { throw new Error('boom'); } }) };
+const J4 = C.createJarvis({ mods: { ...mods, brain: slow } });
+await J4.ready;
+r = await J4.ask('a brain question');
+check('d. a brain that throws: the chain still answers (never a crash)', typeof r.text === 'string' && r.text.length > 0, r);
+
+// e. the real modules (the same files the page loads) load in node and answer a local question
+const J5 = C.createJarvis();
+await J5.ready;
+check('e. the real modules all load (data, answers, biz, brain, assistant, tools)', J5.status().brain === 'brain', J5.status());
+r = await J5.ask('what is 12 times 7');
+check('e. the real brain answers a local question (the assistant\'s maths: no key, no network)', /84/.test(r.text) && r.src === 'brain', r);
+r = await J5.ask('open the planner');
+check('e. the real answers.js: "open the planner" -> the current Planner page', /renaissance\/planner\.html$/.test((r.links[0] || {}).href || ''), r);
+
+// g. the Planner TAB's day for the brain (renaissance/plancore.js todaySummary): his real tasks and events, not "I cannot see your Planner"
+const PC = await import(pathToFileURL(path.join(WEB, 'renaissance', 'plancore.js')).href);
+const nyToday = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+const store = (o) => ({ getItem: (k) => (k in o ? o[k] : null) });
+const tabStore = store({ 'ren.planner.tasks': JSON.stringify([{ text: 'Call the MFFU desk about the Rapids', due: nyToday, status: 'today' }, { text: 'Old done task', done: true, due: nyToday }]),
+  'ren.planner.v2': JSON.stringify({ events: [{ title: 'Dentist', day: nyToday, start: '', end: '' }] }) });
+const day = C.plannerFromTab(PC, tabStore);
+check('g. the Planner tab\'s day: today\'s open task and his all-day event, the done one left out', day && day.day === nyToday && day.source === 'planner-tab'
+  && day.tasks.map((t) => t.title).join('|') === 'Call the MFFU desk about the Rapids' && day.ev.some((e) => e.title === 'Dentist' && e.allDay), day);
+check('g. never used on this phone (no keys) = no day (the brain says so), junk = no day, never a throw',
+  C.plannerFromTab(PC, store({})) === null && C.plannerFromTab(PC, store({ 'ren.planner.tasks': '{bad json' })) === null && C.plannerFromTab(null, tabStore) === null);
+const J6 = C.createJarvis({ storage: tabStore });
+await J6.ready;
+const f6 = J6.facts();
+check('g. the brain\'s facts carry the Planner tab\'s day when the Planner wrote no summary of today', f6 && f6.planner && f6.planner.source === 'planner-tab' && f6.planner.tasks.length === 1, f6 && f6.planner);
+r = await J6.ask("what's on today");
+check("g. \"what's on today\" through the chain names the tab's task (no 'cannot see your Planner')", !/cannot see your Planner/i.test(r.text), r);
+
+// f. static: the page's answers.js tag = the chain's (one copy of the module on the page), no outside host but the free key pages
+const src = fs.readFileSync(path.join(WEB, 'jarvis', 'chain.js'), 'utf8');
+const more = fs.readFileSync(path.join(WEB, 'renaissance', 'more.html'), 'utf8');
+const tagPage = (more.match(/\.\.\/jarvis\/answers\.js\?v=([\w.-]+)/) || [])[1], tagChain = (C.PATHS.answers.match(/\?v=([\w.-]+)/) || [])[1];
+check('f. the page and the chain load the same answers.js (one window.JARVIS_ANSWERS)', tagPage && tagPage === tagChain, { tagPage, tagChain });
+const hosts = [...new Set((src.match(/https:\/\/[a-z0-9.-]+/g) || []))].sort();
+check('f. the chain names no outside host but the free key pages (Groq, Gemini, OpenRouter)', hosts.join(' ') === 'https://aistudio.google.com https://console.groq.com https://openrouter.ai', hosts);
+check('f. read only: no order / arm / innerHTML words in the chain', !/innerHTML|placeOrder|\barm\(|\/api\/(arm|order)/.test(src));
+check('f. the page loads the chain and its key field is a password field with nothing in it', /import\("\.\.\/jarvis\/chain\.js\?v=\d+"\)/.test(more) && /<input id="bkey" type="password"[^>]*>/.test(more) && !/<input id="bkey"[^>]*value=/.test(more));
+
+const ok = results.filter(Boolean).length;
+console.log(`\n${ok}/${results.length} passed`);
+process.exit(ok === results.length ? 0 : 1);

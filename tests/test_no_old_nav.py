@@ -93,7 +93,7 @@ check("a. no current page (renaissance/) links to the old JARVIS shell (../jarvi
 # the current pages and the modules More uses, resolved from its file, must not be an old screen (bare '../' = a base URL, not a link)
 REL = re.compile(r"""["'`(]((?:\.\./)+[a-z][a-z0-9_-]*/(?:[a-z0-9_-]+/)*[a-z0-9_.-]*(?:[?#][^"'`\s)]*)?)["'`)]""")
 scan = [os.path.relpath(os.path.join(dp, fn), WEB).replace(os.sep, "/") for dp, _, fs in os.walk(os.path.join(WEB, "renaissance"))
-        for fn in fs if fn.endswith((".html", ".js"))] + ["jarvis/answers.js", "jarvis/ask.js", "jarvis/push-ui.js", "jarvis/hud.js", "olympus/olympus.js"]
+        for fn in fs if fn.endswith((".html", ".js"))] + ["jarvis/answers.js", "jarvis/ask.js", "jarvis/push-ui.js", "jarvis/hud.js", "jarvis/chain.js", "olympus/olympus.js"]
 bad = []
 for rel in scan:
     txt = read(rel)
