@@ -27,13 +27,14 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VAULT = os.path.join(ROOT, "vault", "ZEUS Brain")
 OUT = os.path.join(ROOT, "tools", "web_public", "renaissance", "kgraph.json")
-LAYOUT_VERSION = "kg-9"          # bump when the layout or the row format changes: --check then says stale
+LAYOUT_VERSION = "kg-10"          # bump when the layout or the row format changes: --check then says stale
 SEED = 1214
 
 # the sidebar's groups, in its order: (key, label, vault folder or None for the ZEUS *.md hubs at the top)
 GROUPS = [("hub", "Hubs", None), ("strategy", "Strategies", "Strategies"), ("account", "Accounts", "Accounts"),
           ("lesson", "Lessons", "Lessons"), ("rule", "Rules", "Rules"), ("decide", "Decisions", "Decide"),
           ("family", "Research families", "Families"), ("research", "Research", "Research"), ("news", "News", "News"),
+          ("markets", "Markets", "Markets"), ("finding", "Findings", "Findings"), ("business", "Business", "Business"),
           ("month", "Months", "Months"), ("week", "Weeks", "Weeks"), ("day", "Days", "Days"), ("trade", "Trades", "Trades"),
           ("app", "Apps", "Apps")]
 FOLDER_GROUP = {f: i for i, (_k, _l, f) in enumerate(GROUPS) if f}

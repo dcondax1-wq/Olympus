@@ -582,6 +582,15 @@ def part_i(tmp):
           and abs(res["drift_s"] - 2.0) < 0.1, (took, res))
 
 
+def part_j():
+    """day-1220-brain: the night rebuilds the vault AND the public brain summary from the same build (Scout facts kept first)."""
+    src = open(os.path.join(ROOT, "tools", "learn_night.py"), encoding="utf-8").read()
+    i_snap, i_build, i_sum = src.find("obsidian_world.snapshot_scout(root)"), src.find('obsidian_brain.build(os.path.join(root, "vault"), root=root)'), \
+        src.find('obsidian_world.write_summary(root, br["summary"])')
+    check("j. the night keeps the Scout facts, rebuilds vault/, then writes brain_summary.json from the same build (soft, --skip brain)",
+          0 < i_snap < i_build < i_sum and '"brain" not in skip' in src, (i_snap, i_build, i_sum))
+
+
 def main():
     tmp = tempfile.mkdtemp(prefix="le_learn_")
     try:
@@ -594,6 +603,7 @@ def main():
         part_g(tmp, dd_c)
         part_h()
         part_i(tmp)
+        part_j()
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     print(f"\nZEUS learned + learn night: {sum(RES)}/{len(RES)} " + ("ALL PASS" if all(RES) else "FAILED"))

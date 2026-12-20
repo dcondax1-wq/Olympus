@@ -27,6 +27,9 @@ const GSTYLE = {
   family: { c: '#bdeef8', i: 'M12 5a2 2 0 1 0 0 .1M6 18a2 2 0 1 0 0 .1M18 18a2 2 0 1 0 0 .1M12 7v4M12 11l-5 5M12 11l5 5' },
   research: { c: '#a9bdf0', i: 'M9.5 4h5M10.5 4v5.5L6 18a1.4 1.4 0 0 0 1.2 2h9.6a1.4 1.4 0 0 0 1.2-2l-4.5-8.5V4' },
   news: { c: '#c2cdf2', i: 'M5 6h11v12H6a1 1 0 0 1-1-1zM16 9h3v8a1 1 0 0 1-1 1h-2M8 9h5M8 12h5M8 15h3' },
+  markets: { c: '#9fd8f0', i: 'M4 18h16M6 15l4-5 3 3 5-6' },
+  finding: { c: '#b8c6f5', i: 'M10.5 5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11M14.5 14.5L19 19' },
+  business: { c: '#c6d2f6', i: 'M4 8h16v11H4zM9 8V5h6v3M4 13h16' },
   month: { c: '#c0eef7', i: 'M5 6h14v13H5zM5 10h14M9 4v4M15 4v4' },
   week: { c: '#ace6f4', i: 'M5 6h14v13H5zM5 10h14M8 14h8' },
   day: { c: '#94dcee', i: 'M5 6h14v13H5zM5 10h14M11 14h2v2h-2z' },
@@ -684,7 +687,7 @@ const VIEWS = {
   hubs: { name: 'Hubs (20+ links)', groups: null, pred: (i) => S.deg[i] >= 20 },
   recent: { name: `Last ${RECENT_DAYS} days`, groups: null, pred: (i) => (S.date[i] && S.date[i] >= S.cut) || S.deg[i] >= 60 },
   trades: { name: 'Trades and days', groups: ['hub', 'strategy', 'account', 'lesson', 'news', 'month', 'week', 'day', 'trade'], pred: null },
-  research: { name: 'Research', groups: ['hub', 'strategy', 'account', 'rule', 'decide', 'family', 'research'], pred: null },
+  research: { name: 'Research', groups: ['hub', 'strategy', 'account', 'rule', 'decide', 'family', 'research', 'finding', 'markets'], pred: null },
 };
 function setTab(v, quiet) {
   S.view = v;

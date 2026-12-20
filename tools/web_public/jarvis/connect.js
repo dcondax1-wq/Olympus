@@ -4,6 +4,7 @@
  *                           twins + twin_days, edge, news (news reactions), earnings (Earnings radar), rates (Rates & Fed)
  *   the spiders' memory     nq/hubs/crawler.json (Scout: facts with their source, catches, the next thing it reads)
  *   before the bell         nq/hubs/bell.json (the 8:00 AM ET card: overnight NQ move, releases, days like this)
+ *   the Obsidian brain      nq/hubs/brain_summary.json (ZEUS Brain, tools/obsidian_world.py: notes per area, the newest things learned, lessons)
  *   the 7-day clocks        the PC's k7 block through the live model (renaissance/ren-live.js), as the MFFU center shows it
  *   the money plan          business/plan.json (the Money plan page: 1,000 simulated runs, pass chances, $ a month, first payout)
  *   Personal (PRIVATE)      localStorage 'ren.personal.v1' (renaissance/personal.js: shifts, bills, dates, notes), read only
@@ -44,7 +45,7 @@ export const FILES = {
   gamma: 'nq/hubs/gamma.json', liquidity: 'nq/hubs/liquidity.json', orderflow: 'nq/hubs/orderflow.json', intermarket: 'nq/hubs/intermarket.json',
   twins: 'nq/hubs/twins.json', twin_days: 'nq/hubs/twin_days.json', edge: 'nq/hubs/edge.json', news: 'nq/hubs/news.json',
   earnings: 'nq/hubs/earnings.json', rates: 'nq/hubs/rates.json', crawler: 'nq/hubs/crawler.json', bell: 'nq/hubs/bell.json',
-  plan: 'business/plan.json',
+  plan: 'business/plan.json', brain: 'nq/hubs/brain_summary.json',
 };
 /* this phone's keys (read only) */
 export const KEYS = {
@@ -64,7 +65,7 @@ export const PAGES = {
   personal: ['renaissance/personal.html', 'Personal'], work: ['renaissance/personal.html#work', 'Work schedule'],
   bills: ['renaissance/personal.html#bills', 'Bills'], dates: ['renaissance/personal.html#dates', 'Important dates'],
   notes: ['renaissance/personal.html#notes', 'Notes'], google: ['renaissance/personal.html#pGoogle', 'Personal: Google'],
-  planner: ['renaissance/planner.html', 'Planner'],
+  planner: ['renaissance/planner.html', 'Planner'], graph: ['renaissance/graph.html', 'Knowledge graph'],
 };
 const link = (id) => (PAGES[id] ? { href: SITE + PAGES[id][0], label: PAGES[id][1] } : null);
 
@@ -179,6 +180,11 @@ const INTENTS = [
     + '|\\b(when|what) (does|do|is|are) my (licen[cs]e|registration|insurance|passport|lease)\\b').test(n)],
   ['personal', (n) => R('\\bpersonal (notes?|card|page|tab|summary|stuff|info|strip|today)\\b|\\bnotes? (on|in) (my )?personal\\b'
     + '|\\bwhere (is|are|did i put|did i leave|do i keep) (my|the) (spare )?(keys?|car title|title|warranty|papers|documents|passport|birth certificate|social security card)\\b').test(n)],
+  ['brain', (n) => !/\babout (me|you|myself|yourself)\b|\bmy (notes|vault|obsidian)\b|\b(connected|linked|synced|connect|sync|link)\b/.test(n)
+    && (/\bwhat (have|did|has) (we|olympus|you|the brain|zeus|jarvis|the obsidian) (learn|learned|learnt)\b|\bwhat (have|has) (we|olympus) (figured out|found out)\b/.test(n)
+      || /\b(whats|what is|what are|anything) in (the |our )?(obsidian|zeus brain|vault|second brain)\b|\b(obsidian|zeus brain|second brain) (summary|stats|notes|headline)\b/.test(n)
+      || /\bwhat (does|do) (the obsidian|olympus|zeus brain) know\b|\bhow (big|large) is (the )?(obsidian|zeus brain)\b|\bhow many notes\b/.test(n)
+      || /\b(lessons|things) (we|olympus) (have |has )?learned\b|\bwhat (have we|has olympus) learned\b/.test(n))],
   ['clock', (n) => !/\brules?\b/.test(n) && R('\\b(7|seven) ?-?day clocks?\\b|\\bkeep ?-?alive\\b|\\binactivity clocks?\\b|\\bmffu clocks?\\b|\\blast (day|chance) to trade\\b'
     + '|\\bwhen must ([a-z0-9#]+ ){0,5}trade\\b|\\bwhen (does|do|should|will|has|have) ([a-z0-9#]+ ){0,5}(need to|have to|has to|got to) trade\\b'
     + '|\\b(need|needs|must|have|has) to trade by\\b|\\bwhich accounts? (need|needs|must|have|has) to trade\\b').test(n)],
@@ -529,6 +535,37 @@ export function createConnect(opts) {
     return reply('rates', parts.filter(Boolean).join(' ') + oldNote(w, 'the rates file'), fromOf('Rates & Fed (Treasury curve + Fed calendar)', w), ['rates', 'data']);
   };
 
+  /* the Obsidian brain (ZEUS Brain): what Olympus learned, from its public summary (counts + plain sentences; no $, no account words) */
+  const AREA_RX = { markets: /\b(markets?|nq|fed|yields?|rates|cpi|jobs|earnings|filings|hubs?|scout|news|auctions?|treasury)\b/, trading: /\b(trading|trades?|bots?|strateg(y|ies)|losses|losing)\b/,
+    research: /\b(research|findings?|finder|ideas?|tests?|rejected)\b/, business: /\b(business|money machines?|agency|work|side hustles?)\b/, system: /\b(system|apps?|olympus itself)\b/ };
+  A.brain = async (q, n) => {
+    const B = await load('brain');
+    if (!B) return missing('brain', 'the Obsidian brain summary', FILES.brain, ['graph', 'scout'], 'ZEUS Brain summary');
+    const w = when(B.asof), t = today(), areas = arr(B.areas).filter(isObj), news = arr(B.newest).filter((x) => isObj(x) && x.text), les = arr(B.lessons).filter((x) => isObj(x) && x.text);
+    const clean = (s) => txt(String(s || '').replace(/https?:\/\/\S+/g, ''), 240);
+    const m = / (?:about|on|regarding|with) (?:the |our )?(.+?) $/.exec(n), topic = m ? m[1].trim() : '';
+    const parts = [];
+    if (topic && !/^(it|that|this|everything|all|so far|lately|recently|this week|today)$/.test(topic)) {
+      const words = topic.split(' ').filter((x) => x.length >= 3 && !/^(the|and|what|have|has|our|from|for|its|with)$/.test(x));
+      const area = Object.keys(AREA_RX).find((k) => AREA_RX[k].test(' ' + topic + ' '));
+      const has = (x) => words.some((wd) => (String(x.text) + ' ' + String(x.from || '')).toLowerCase().indexOf(wd.replace(/s$/, '')) >= 0);
+      let got = news.filter(has).concat(les.filter(has));           // the topic's own words first; else everything of its area
+      const generic = /^(the )?(markets?|market data|trading|trades|the bots|research|findings|business|money|side business|system)$/.test(topic);
+      if (!got.length && area && generic) got = area === 'trading' ? les : news.filter((x) => x.area === area);
+      const A1 = area ? areas.find((a) => a.id === area) : null;
+      if (got.length) parts.push(`What Olympus learned about ${txt(topic, 40)}: ${got.slice(0, 4).map((x) => `${clean(x.text).replace(/\.$/, '')}${okDay(x.day) ? ` (${x.from ? txt(x.from, 40) + ', ' : ''}${dname(x.day, t)})` : ''}`).join('; ')}.`);
+      else parts.push(`Nothing about ${txt(topic, 40)} in the newest things the brain learned.`);
+      if (A1) parts.push(`${txt(A1.label, 20)} holds ${plural(num(A1.n) || 0, 'note')} in the brain, ${num(A1.new7) || 0} new this week.`);
+    } else {
+      parts.push(clean(B.headline) || `The brain holds ${plural(num(B.total) || 0, 'note')}.`);
+      if (areas.length) parts.push(`By area: ${areas.map((a) => `${txt(a.label, 20).toLowerCase()} ${num(a.n) || 0}${num(a.new7) ? ` (${a.new7} new)` : ''}`).join(', ')}.`);
+      const fresh = news.slice(0, 3).map((x) => clean(x.text).replace(/\.$/, ''));
+      if (fresh.length && !/\bwhats in\b|\bwhat is in\b|\bhow (big|large|many)\b/.test(n)) parts.push(`Newest: ${fresh.join('; ')}.`);
+      if (les.length) parts.push(`Top lesson: ${clean(les[0].text)}`);
+    }
+    return reply('brain', parts.join(' ') + oldNote(w, 'the brain summary'), fromOf('ZEUS Brain, the Obsidian (brain_summary.json)', w, { verb: 'built' }), ['graph', 'scout']);
+  };
+
   /* Scout: the spiders' memory (facts with their source and the day first seen) */
   const facts0 = (C, rx) => arr(C.memory).filter((m) => isObj(m) && m.t && rx.test(String(m.src || '')));
   const fdate = (m) => (okDay(m.first) ? m.first : okDay(m.d) ? m.d : '');
@@ -857,7 +894,7 @@ export function createConnect(opts) {
     ['Liquidity', 'liquidity', ' liquidity '], ['Gamma', 'gamma', ' gamma '], ['Cross-market', 'intermarket', ' regime '], ['Twin days', 'twins', ' twin days '],
     ['Edge', 'edge', ' edge hub '], ['News reactions', 'news', ' news reactions '], ['Order flow', 'orderflow', ' order flow read '],
     ['Earnings', 'earnings', ' earnings '], ['Rates & Fed', 'rates', ' yield curve '], ['Scout', 'scout', ' what did the spiders find '],
-    ['Before the bell', 'bell', ' before the bell '], ['7-day clocks', 'clock', ' 7 day clock '], ['Money plan', 'plan', ' money plan ']];
+    ['Before the bell', 'bell', ' before the bell '], ['Obsidian brain', 'brain', ' whats in the obsidian '], ['7-day clocks', 'clock', ' 7 day clock '], ['Money plan', 'plan', ' money plan ']];
   const PRIV = [['Work shifts', 'work', ' next shift '], ['Bills', 'bills', ' bills '], ['Important dates', 'dates', ' important dates '], ['Google calendar', 'gcal', ' google calendar ']];
   async function facts(fo) {
     const x = isObj(fo) ? fo : {}, list = FACTS.concat(x.personal === true ? PRIV : []);

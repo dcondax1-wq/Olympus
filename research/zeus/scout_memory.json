@@ -1,0 +1,645 @@
+{
+ "v": 1,
+ "note": "the Scout crawler's facts, kept by tools/obsidian_world.snapshot_scout (the brain's memory)",
+ "facts": {
+  "aapl-2026-09-26-buy": {
+   "id": "aapl-2026-09-26-buy",
+   "first": "2026-12-19",
+   "d": "2026-12-19",
+   "k": "business",
+   "src": "AAPL 10-K",
+   "t": "Buybacks 86.4 bn in the fiscal year: 0.7x its net income.",
+   "v": "0.7x buybacks"
+  },
+  "aapl-2026-09-26-eps": {
+   "id": "aapl-2026-09-26-eps",
+   "first": "2026-12-19",
+   "d": "2026-12-19",
+   "k": "business",
+   "src": "AAPL 10-K",
+   "t": "Earnings per share 8.98, up 20% on the year.",
+   "v": "EPS +20%"
+  },
+  "aapl-2026-09-26-gm": {
+   "id": "aapl-2026-09-26-gm",
+   "first": "2026-12-19",
+   "d": "2026-12-19",
+   "k": "business",
+   "src": "AAPL 10-K",
+   "t": "Gross margin 48.8%, up 1.9 points on the year.",
+   "v": "48.8% margin"
+  },
+  "aapl-2026-09-26-net": {
+   "id": "aapl-2026-09-26-net",
+   "first": "2026-12-19",
+   "d": "2026-12-19",
+   "k": "business",
+   "src": "AAPL 10-K",
+   "t": "Net debt 11.5 bn: long-term debt above cash and securities.",
+   "v": "11.5 bn net debt"
+  },
+  "aapl-2026-09-26-om": {
+   "id": "aapl-2026-09-26-om",
+   "first": "2026-12-19",
+   "d": "2026-12-19",
+   "k": "business",
+   "src": "AAPL 10-K",
+   "t": "Operating margin 33%, against 32% a year ago.",
+   "v": "33% operating"
+  },
+  "aapl-2026-09-26-rev": {
+   "id": "aapl-2026-09-26-rev",
+   "first": "2026-12-19",
+   "d": "2026-12-19",
+   "k": "business",
+   "src": "AAPL 10-K",
+   "t": "Apple revenue 478.8 bn, up 15% on the year.",
+   "v": "+15% y/y"
+  },
+  "amzn-2026-09-30-eps": {
+   "id": "amzn-2026-09-30-eps",
+   "first": "2026-12-19",
+   "d": "2026-12-19",
+   "k": "business",
+   "src": "AMZN 10-Q",
+   "t": "Earnings per share 1.89, down 3% on the year.",
+   "v": "EPS -3%"
+  },
+  "amzn-2026-09-30-gm": {
+   "id": "amzn-2026-09-30-gm",
+   "first": "2026-12-19",
+   "d": "2026-12-19",
+   "k": "business",
+   "src": "AMZN 10-Q",
+   "t": "Gross margin 53.2%, up 2.4 points on the year.",
+   "v": "53.2% margin"
+  },
+  "amzn-2026-09-30-net": {
+   "id": "amzn-2026-09-30-net",
+   "first": "2026-12-19",
+   "d": "2026-12-19",
+   "k": "business",
+   "src": "AMZN 10-Q",
+   "t": "Net debt 58.9 bn: long-term debt above cash and securities.",
+   "v": "58.9 bn net debt"
+  },
+  "amzn-2026-09-30-om": {
+   "id": "amzn-2026-09-30-om",
+   "first": "2026-12-19",
+   "d": "2026-12-19",
+   "k": "business",
+   "src": "AMZN 10-Q",
+   "t": "Operating margin 14%, against 10% a year ago.",
+   "v": "14% operating"
+  },
+  "amzn-2026-09-30-rev": {
+   "id": "amzn-2026-09-30-rev",
+   "first": "2026-12-19",
+   "d": "2026-12-19",
+   "k": "business",
+   "src": "AMZN 10-Q",
+   "t": "Amazon revenue 201.9 bn, up 12% on the year.",
+   "v": "+12% y/y"
+  },
+  "auction-10y": {
+   "id": "auction-10y",
+   "first": "2026-12-19",
+   "d": "2026-12-19",
+   "k": "money",
+   "src": "AUCTIONS",
+   "t": "The 10-year auction on Aug 12, 2026 cleared at 4.683% with a bid-to-cover of 2.53, 21 basis points above the one before.",
+   "v": "2026-08-12:4.683"
+  },
+  "auction-2y": {
+   "id": "auction-2y",
+   "first": "2026-12-19",
+   "d": "2026-12-19",
+   "k": "money",
+   "src": "AUCTIONS",
+   "t": "The 2-year auction on Sep 22, 2026 cleared at 4.787% with a bid-to-cover of 2.63, 58 basis points above the one before.",
+   "v": "2026-09-22:4.787"
+  },
+  "auction-30y": {
+   "id": "auction-30y",
+   "first": "2026-12-19",
+   "d": "2026-12-19",
+   "k": "money",
+   "src": "AUCTIONS",
+   "t": "The 30-year auction on Aug 13, 2026 cleared at 5.216% with a bid-to-cover of 2.39, 17 basis points above the one before.",
+   "v": "2026-08-13:5.216"
+  },
+  "avgo-2026-11-01-eps": {
+   "id": "avgo-2026-11-01-eps",
+   "first": "2026-12-19",
+   "d": "2026-12-19",
+   "k": "business",
+   "src": "AVGO 10-K",
+   "t": "Earnings per share 9.31, up 95% on the year.",
+   "v": "EPS +95%"
+  },
+  "avgo-2026-11-01-gm": {
+   "id": "avgo-2026-11-01-gm",
+   "first": "2026-12-19",
+   "d": "2026-12-19",
+   "k": "business",
+   "src": "AVGO 10-K",
+   "t": "Gross margin 68.5%, up 0.8 points on the year.",
+   "v": "68.5% margin"
+  },
+  "avgo-2026-11-01-net": {
+   "id": "avgo-2026-11-01-net",
+   "first": "2026-12-19",
+   "d": "2026-12-19",
+   "k": "business",
+   "src": "AVGO 10-K",
+   "t": "Net debt 28.6 bn: long-term debt above cash.",
+   "v": "28.6 bn net debt"
+  },
+  "avgo-2026-11-01-om": {
+   "id": "avgo-2026-11-01-om",
+   "first": "2026-12-19",
+   "d": "2026-12-19",
+   "k": "business",
+   "src": "AVGO 10-K",
+   "t": "Operating margin 51%, against 40% a year ago.",
+   "v": "51% operating"
+  },
+  "avgo-2026-11-01-rev": {
+   "id": "avgo-2026-11-01-rev",
+   "first": "2026-12-19",
+   "d": "2026-12-19",
+   "k": "business",
+   "src": "AVGO 10-K",
+   "t": "Broadcom revenue 106.5 bn, up 67% on the year.",
+   "v": "+67% y/y"
+  },
+  "earn-aapl": {
+   "id": "earn-aapl",
+   "first": "2026-12-19",
+   "d": "2026-12-19",
+   "k": "business",
+   "src": "EARNINGS",
+   "t": "Apple filed its earnings release on Nov 2, 2026.",
+   "v": "2026-11-02"
+  },
+  "earn-amzn": {
+   "id": "earn-amzn",
+   "first": "2026-12-19",
+   "d": "2026-12-19",
+   "k": "business",
+   "src": "EARNINGS",
+   "t": "Amazon filed its earnings release on Oct 29, 2026.",
+   "v": "2026-10-29"
+  },
+  "earn-avgo": {
+   "id": "earn-avgo",
+   "first": "2026-12-19",
+   "d": "2026-12-19",
+   "k": "business",
+   "src": "EARNINGS",
+   "t": "Broadcom filed its earnings release on Dec 9, 2026.",
+   "v": "2026-12-09"
+  },
+  "earn-googl": {
+   "id": "earn-googl",
+   "first": "2026-12-19",
+   "d": "2026-12-19",
+   "k": "business",
+   "src": "EARNINGS",
+   "t": "Alphabet filed its earnings release on Oct 28, 2026.",
+   "v": "2026-10-28"
+  },
+  "earn-meta": {
+   "id": "earn-meta",
+   "first": "2026-12-19",
+   "d": "2026-12-19",
+   "k": "business",
+   "src": "EARNINGS",
+   "t": "Meta filed its earnings release on Oct 21, 2026.",
+   "v": "2026-10-21"
+  },
+  "earn-msft": {
+   "id": "earn-msft",
+   "first": "2026-12-19",
+   "d": "2026-12-19",
+   "k": "business",
+   "src": "EARNINGS",
+   "t": "Microsoft filed its earnings release on Oct 28, 2026.",
+   "v": "2026-10-28"
+  },
+  "earn-nvda": {
+   "id": "earn-nvda",
+   "first": "2026-12-19",
+   "d": "2026-12-19",
+   "k": "business",
+   "src": "EARNINGS",
+   "t": "NVIDIA filed its earnings release on Nov 17, 2026.",
+   "v": "2026-11-17"
+  },
+  "earn-tsla": {
+   "id": "earn-tsla",
+   "first": "2026-12-19",
+   "d": "2026-12-19",
+   "k": "business",
+   "src": "EARNINGS",
+   "t": "Tesla filed its earnings release on Oct 21, 2026.",
+   "v": "2026-10-21"
+  },
+  "fed-minutes": {
+   "id": "fed-minutes",
+   "first": "2026-12-19",
+   "d": "2026-12-19",
+   "k": "money",
+   "src": "FED SPEAK",
+   "t": "FOMC minutes of the October 27-28, 2026 meeting came out Nov 18, 2026.",
+   "v": "2026-11-18"
+  },
+  "fed-speech-2026-12-15-bowman": {
+   "id": "fed-speech-2026-12-15-bowman",
+   "first": "2026-12-19",
+   "d": "2026-12-19",
+   "k": "money",
+   "src": "FED SPEAK",
+   "t": "Bowman spoke on Dec 15, 2026: Introductory Remarks.",
+   "v": "https://www.federalreserve.gov/newsevents/speech/bowman20261215a.htm"
+  },
+  "fed-speech-2026-12-16-bowman": {
+   "id": "fed-speech-2026-12-16-bowman",
+   "first": "2026-12-19",
+   "d": "2026-12-19",
+   "k": "money",
+   "src": "FED SPEAK",
+   "t": "Bowman spoke on Dec 16, 2026: Cross Currents in the U.S. Economy and Outlook for Monetary Policy.",
+   "v": "https://www.federalreserve.gov/newsevents/speech/bowman20261216a.htm"
+  },
+  "fed-speech-2026-12-18-bowman": {
+   "id": "fed-speech-2026-12-18-bowman",
+   "first": "2026-12-19",
+   "d": "2026-12-19",
+   "k": "money",
+   "src": "FED SPEAK",
+   "t": "Bowman spoke on Dec 18, 2026: Opening Remarks.",
+   "v": "https://www.federalreserve.gov/newsevents/speech/bowman20261218a.htm"
+  },
+  "fomc-2026-12-09-gone": {
+   "id": "fomc-2026-12-09-gone",
+   "first": "2026-12-19",
+   "d": "2026-12-19",
+   "k": "money",
+   "src": "FOMC",
+   "t": "Dropped since Oct 28, 2026: “The accumulation of more information will help the Committee determine the policy stance appropriate to ensure a timely return of inflation to the Committee's 2 percent goal.”",
+   "v": "dropped"
+  },
+  "fomc-2026-12-09-new3ab9b8": {
+   "id": "fomc-2026-12-09-new3ab9b8",
+   "first": "2026-12-19",
+   "d": "2026-12-19",
+   "k": "money",
+   "src": "FOMC",
+   "t": "New this time: “Today's policy action will help support a timely return of inflation to the Committee's 2 percent goal.”",
+   "v": "new wording"
+  },
+  "fomc-2026-12-09-range": {
+   "id": "fomc-2026-12-09-range",
+   "first": "2026-12-19",
+   "d": "2026-12-19",
+   "k": "money",
+   "src": "FOMC",
+   "t": "The Fed raised rates by 1/4 point: the funds target is now 4 to 4-1/4 percent (Dec 9, 2026).",
+   "v": "4 to 4-1/4%"
+  },
+  "fomc-2026-12-09-vote": {
+   "id": "fomc-2026-12-09-vote",
+   "first": "2026-12-19",
+   "d": "2026-12-19",
+   "k": "money",
+   "src": "FOMC",
+   "t": "The vote was 12 to 0, nobody against.",
+   "v": "12-0 vote"
+  },
+  "googl-2026-09-30-eps": {
+   "id": "googl-2026-09-30-eps",
+   "first": "2026-12-19",
+   "d": "2026-12-19",
+   "k": "business",
+   "src": "GOOGL 10-Q",
+   "t": "Earnings per share 2.12, down 26% on the year.",
+   "v": "EPS -26%"
+  },
+  "googl-2026-09-30-gm": {
+   "id": "googl-2026-09-30-gm",
+   "first": "2026-12-19",
+   "d": "2026-12-19",
+   "k": "business",
+   "src": "GOOGL 10-Q",
+   "t": "Gross margin 59.7%, up 0.1 points on the year.",
+   "v": "59.7% margin"
+  },
+  "googl-2026-09-30-net": {
+   "id": "googl-2026-09-30-net",
+   "first": "2026-12-19",
+   "d": "2026-12-19",
+   "k": "business",
+   "src": "GOOGL 10-Q",
+   "t": "Net cash 140.0 bn: cash and securities above long-term debt.",
+   "v": "140.0 bn net cash"
+  },
+  "googl-2026-09-30-om": {
+   "id": "googl-2026-09-30-om",
+   "first": "2026-12-19",
+   "d": "2026-12-19",
+   "k": "business",
+   "src": "GOOGL 10-Q",
+   "t": "Operating margin 32%, against 31% a year ago.",
+   "v": "32% operating"
+  },
+  "googl-2026-09-30-rev": {
+   "id": "googl-2026-09-30-rev",
+   "first": "2026-12-19",
+   "d": "2026-12-19",
+   "k": "business",
+   "src": "GOOGL 10-Q",
+   "t": "Alphabet revenue 127.6 bn, up 25% on the year.",
+   "v": "+25% y/y"
+  },
+  "meta-2026-09-30-eps": {
+   "id": "meta-2026-09-30-eps",
+   "first": "2026-12-19",
+   "d": "2026-12-19",
+   "k": "business",
+   "src": "META 10-Q",
+   "t": "Earnings per share 3.83, up 265% on the year.",
+   "v": "EPS +265%"
+  },
+  "meta-2026-09-30-gm": {
+   "id": "meta-2026-09-30-gm",
+   "first": "2026-12-19",
+   "d": "2026-12-19",
+   "k": "business",
+   "src": "META 10-Q",
+   "t": "Gross margin 79.3%, down 2.7 points on the year.",
+   "v": "79.3% margin"
+  },
+  "meta-2026-09-30-net": {
+   "id": "meta-2026-09-30-net",
+   "first": "2026-12-19",
+   "d": "2026-12-19",
+   "k": "business",
+   "src": "META 10-Q",
+   "t": "Net cash 1.5 bn: cash and securities above long-term debt.",
+   "v": "1.5 bn net cash"
+  },
+  "meta-2026-09-30-om": {
+   "id": "meta-2026-09-30-om",
+   "first": "2026-12-19",
+   "d": "2026-12-19",
+   "k": "business",
+   "src": "META 10-Q",
+   "t": "Operating margin 20%, against 40% a year ago.",
+   "v": "20% operating"
+  },
+  "meta-2026-09-30-rev": {
+   "id": "meta-2026-09-30-rev",
+   "first": "2026-12-19",
+   "d": "2026-12-19",
+   "k": "business",
+   "src": "META 10-Q",
+   "t": "Meta revenue 64.6 bn, up 26% on the year.",
+   "v": "+26% y/y"
+  },
+  "msft-2026-09-30-buy": {
+   "id": "msft-2026-09-30-buy",
+   "first": "2026-12-19",
+   "d": "2026-12-19",
+   "k": "business",
+   "src": "MSFT 10-Q",
+   "t": "Buybacks 4.4 bn so far this fiscal year: 0.1x its net income.",
+   "v": "0.1x buybacks"
+  },
+  "msft-2026-09-30-eps": {
+   "id": "msft-2026-09-30-eps",
+   "first": "2026-12-19",
+   "d": "2026-12-19",
+   "k": "business",
+   "src": "MSFT 10-Q",
+   "t": "Earnings per share 4.92, up 32% on the year.",
+   "v": "EPS +32%"
+  },
+  "msft-2026-09-30-gm": {
+   "id": "msft-2026-09-30-gm",
+   "first": "2026-12-19",
+   "d": "2026-12-19",
+   "k": "business",
+   "src": "MSFT 10-Q",
+   "t": "Gross margin 67.8%, down 1.3 points on the year.",
+   "v": "67.8% margin"
+  },
+  "msft-2026-09-30-net": {
+   "id": "msft-2026-09-30-net",
+   "first": "2026-12-19",
+   "d": "2026-12-19",
+   "k": "business",
+   "src": "MSFT 10-Q",
+   "t": "Net cash 33.4 bn: cash and securities above long-term debt.",
+   "v": "33.4 bn net cash"
+  },
+  "msft-2026-09-30-om": {
+   "id": "msft-2026-09-30-om",
+   "first": "2026-12-19",
+   "d": "2026-12-19",
+   "k": "business",
+   "src": "MSFT 10-Q",
+   "t": "Operating margin 50%, against 49% a year ago.",
+   "v": "50% operating"
+  },
+  "msft-2026-09-30-rev": {
+   "id": "msft-2026-09-30-rev",
+   "first": "2026-12-19",
+   "d": "2026-12-19",
+   "k": "business",
+   "src": "MSFT 10-Q",
+   "t": "Microsoft revenue 92.3 bn, up 19% on the year.",
+   "v": "+19% y/y"
+  },
+  "nq-after-down2": {
+   "id": "nq-after-down2",
+   "first": "2026-12-19",
+   "d": "2026-12-19",
+   "k": "trading",
+   "src": "NQ WEEK",
+   "t": "After a 2% down day, NQ closed higher the next session 53% of the time (104 cases since 2021).",
+   "v": "53"
+  },
+  "nq-after-up2": {
+   "id": "nq-after-up2",
+   "first": "2026-12-19",
+   "d": "2026-12-19",
+   "k": "trading",
+   "src": "NQ WEEK",
+   "t": "After a 2% up day, NQ closed higher again 59% of the time (87 cases).",
+   "v": "59"
+  },
+  "nq-cluster": {
+   "id": "nq-cluster",
+   "first": "2026-12-19",
+   "d": "2026-12-19",
+   "k": "trading",
+   "src": "NQ WEEK",
+   "t": "Wide days cluster: after a 1.5x-wide day, the next day stayed wider than normal 63% of the time (175 cases).",
+   "v": "63"
+  },
+  "nq-vxn-range": {
+   "id": "nq-vxn-range",
+   "first": "2026-12-19",
+   "d": "2026-12-19",
+   "k": "trading",
+   "src": "NQ WEEK",
+   "t": "Volatility sets the day: with VXN at 23.5 (Dec 18 close), NQ's next day has averaged about 460 points of range at today's price (under 18: 340; above 25: 805).",
+   "v": "460"
+  },
+  "nq-week-2026-12-18": {
+   "id": "nq-week-2026-12-18",
+   "first": "2026-12-19",
+   "d": "2026-12-19",
+   "k": "trading",
+   "src": "NQ WEEK",
+   "t": "This week NQ went up 5.7%, and its days ran 1.1x as wide as the 60-day normal (845 points a day).",
+   "v": "1.1x range"
+  },
+  "nq-weekday": {
+   "id": "nq-weekday",
+   "first": "2026-12-19",
+   "d": "2026-12-19",
+   "k": "trading",
+   "src": "NQ WEEK",
+   "t": "Widest weekday: Thursday, about 615 points at today's price; quietest: Monday, about 525.",
+   "v": "Thursday"
+  },
+  "nvda-2026-10-25-buy": {
+   "id": "nvda-2026-10-25-buy",
+   "first": "2026-12-19",
+   "d": "2026-12-19",
+   "k": "business",
+   "src": "NVDA 10-Q",
+   "t": "Buybacks 61.2 bn so far this fiscal year: 0.3x its net income.",
+   "v": "0.3x buybacks"
+  },
+  "nvda-2026-10-25-eps": {
+   "id": "nvda-2026-10-25-eps",
+   "first": "2026-12-19",
+   "d": "2026-12-19",
+   "k": "business",
+   "src": "NVDA 10-Q",
+   "t": "Earnings per share 2.70, up 108% on the year.",
+   "v": "EPS +108%"
+  },
+  "nvda-2026-10-25-gm": {
+   "id": "nvda-2026-10-25-gm",
+   "first": "2026-12-19",
+   "d": "2026-12-19",
+   "k": "business",
+   "src": "NVDA 10-Q",
+   "t": "Gross margin 74.8%, up 1.4 points on the year.",
+   "v": "74.8% margin"
+  },
+  "nvda-2026-10-25-om": {
+   "id": "nvda-2026-10-25-om",
+   "first": "2026-12-19",
+   "d": "2026-12-19",
+   "k": "business",
+   "src": "NVDA 10-Q",
+   "t": "Operating margin 67%, against 63% a year ago.",
+   "v": "67% operating"
+  },
+  "nvda-2026-10-25-rev": {
+   "id": "nvda-2026-10-25-rev",
+   "first": "2026-12-19",
+   "d": "2026-12-19",
+   "k": "business",
+   "src": "NVDA 10-Q",
+   "t": "NVIDIA revenue 115.8 bn, up 103% on the year.",
+   "v": "+103% y/y"
+  },
+  "tsla-2026-09-30-eps": {
+   "id": "tsla-2026-09-30-eps",
+   "first": "2026-12-19",
+   "d": "2026-12-19",
+   "k": "business",
+   "src": "TSLA 10-Q",
+   "t": "Earnings per share 0.22, down 44% on the year.",
+   "v": "EPS -44%"
+  },
+  "tsla-2026-09-30-gm": {
+   "id": "tsla-2026-09-30-gm",
+   "first": "2026-12-19",
+   "d": "2026-12-19",
+   "k": "business",
+   "src": "TSLA 10-Q",
+   "t": "Gross margin 19.6%, up 1.6 points on the year.",
+   "v": "19.6% margin"
+  },
+  "tsla-2026-09-30-net": {
+   "id": "tsla-2026-09-30-net",
+   "first": "2026-12-19",
+   "d": "2026-12-19",
+   "k": "business",
+   "src": "TSLA 10-Q",
+   "t": "Net cash 37.5 bn: cash and securities above long-term debt.",
+   "v": "37.5 bn net cash"
+  },
+  "tsla-2026-09-30-om": {
+   "id": "tsla-2026-09-30-om",
+   "first": "2026-12-19",
+   "d": "2026-12-19",
+   "k": "business",
+   "src": "TSLA 10-Q",
+   "t": "Operating margin 3%, against 6% a year ago.",
+   "v": "3% operating"
+  },
+  "tsla-2026-09-30-rev": {
+   "id": "tsla-2026-09-30-rev",
+   "first": "2026-12-19",
+   "d": "2026-12-19",
+   "k": "business",
+   "src": "TSLA 10-Q",
+   "t": "Tesla revenue 28.0 bn, flat on the year.",
+   "v": "flat y/y"
+  },
+  "ust-10y-2026-12-18": {
+   "id": "ust-10y-2026-12-18",
+   "first": "2026-12-19",
+   "d": "2026-12-19",
+   "k": "money",
+   "src": "UST YIELDS",
+   "t": "10-year Treasury 4.98%, up 10 basis points on the week.",
+   "v": "+10 bp"
+  },
+  "ust-curve-2026-12-18": {
+   "id": "ust-curve-2026-12-18",
+   "first": "2026-12-19",
+   "d": "2026-12-19",
+   "k": "money",
+   "src": "UST YIELDS",
+   "t": "Yield curve normal: 10-year minus 2-year is +0.17 points.",
+   "v": "+0.17 curve"
+  },
+  "ust-nq-link": {
+   "id": "ust-nq-link",
+   "first": "2026-12-19",
+   "d": "2026-12-19",
+   "k": "money",
+   "src": "UST YIELDS",
+   "t": "Rates and NQ: when the 10-year fell 5+ bp, NQ averaged -0.59% that day; when it rose 5+ bp, -0.07% (123 days).",
+   "v": "-0.59/-0.07"
+  },
+  "ust-ytd-2026": {
+   "id": "ust-ytd-2026",
+   "first": "2026-12-19",
+   "d": "2026-12-19",
+   "k": "money",
+   "src": "UST YIELDS",
+   "t": "The 10-year has moved +79 basis points since January 2026.",
+   "v": "79"
+  }
+ }
+}

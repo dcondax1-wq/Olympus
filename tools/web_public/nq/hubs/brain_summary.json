@@ -1,0 +1,126 @@
+{
+ "v": 1,
+ "asof": "2026-12-19T16:16:40-05:00",
+ "total": 1449,
+ "areas": [
+  {
+   "id": "markets",
+   "label": "Markets",
+   "n": 35,
+   "new7": 19
+  },
+  {
+   "id": "trading",
+   "label": "Trading",
+   "n": 1004,
+   "new7": 11
+  },
+  {
+   "id": "research",
+   "label": "Research",
+   "n": 353,
+   "new7": 7
+  },
+  {
+   "id": "business",
+   "label": "Business",
+   "n": 45,
+   "new7": 0
+  },
+  {
+   "id": "system",
+   "label": "System",
+   "n": 12,
+   "new7": 0
+  }
+ ],
+ "newest": [
+  {
+   "area": "research",
+   "text": "The finder loop logged 1 entry: 1 fixed.",
+   "from": "Finder loop ledger",
+   "day": "2026-12-20"
+  },
+  {
+   "area": "research",
+   "text": "The finder loop logged 5 entries: 3 fixed, 1 new idea.",
+   "from": "Finder loop ledger",
+   "day": "2026-12-19"
+  },
+  {
+   "area": "markets",
+   "text": "The 10-year has moved +79 basis points since January 2026.",
+   "from": "Scout: Yields",
+   "day": "2026-12-19"
+  },
+  {
+   "area": "markets",
+   "text": "Tesla revenue 28.0 bn, flat on the year.",
+   "from": "Scout: Filings",
+   "day": "2026-12-19"
+  },
+  {
+   "area": "markets",
+   "text": "Widest weekday: Thursday, about 615 points at today's price; quietest: Monday, about 525.",
+   "from": "Scout: NQ",
+   "day": "2026-12-19"
+  },
+  {
+   "area": "markets",
+   "text": "The vote was 12 to 0, nobody against.",
+   "from": "Scout: Fed",
+   "day": "2026-12-19"
+  },
+  {
+   "area": "markets",
+   "text": "Bowman spoke on Dec 18, 2026: Opening Remarks.",
+   "from": "Scout: Fed talk",
+   "day": "2026-12-19"
+  },
+  {
+   "area": "markets",
+   "text": "Next big one: Jobless claims Thu 08:30 ET - 4 times in 5 NQ runs less than 130 pts within the hour; size it, don't guess its direction.",
+   "from": "Data hub: News reactions",
+   "day": "2026-12-18"
+  },
+  {
+   "area": "markets",
+   "text": "Dealers lean lower: 27,879.25 (prior-day VWAP) is the most likely visit at 43%. Distance and volatility decide it, not the level type. No level reliably stops price: first touches reject about 45% of the time.",
+   "from": "Data hub: Liquidity map",
+   "day": "2026-12-18"
+  },
+  {
+   "area": "markets",
+   "text": "The bot's memory finds the past trades most like today's, but it does NOT pick winners: in honest walk-forward tests the twins' average did not rank the live strategy or the second strategy trades, so read it as...",
+   "from": "Data hub: Twins (trade memory)",
+   "day": "2026-12-18"
+  },
+  {
+   "area": "markets",
+   "text": "4 of 5 twins went down the next session",
+   "from": "Data hub: Twin days",
+   "day": "2026-12-18"
+  },
+  {
+   "area": "markets",
+   "text": "Fri 18 Dec NY: expect a ~460-pt day: 91% the overnight high gets taken, 51% the low, gap fill 75%; which side goes first and trend-vs-rotation have no edge (coin flip).",
+   "from": "Data hub: Day plan",
+   "day": "2026-12-18"
+  }
+ ],
+ "lessons": [
+  {
+   "text": "It never worked: less than +0.5R in our favour before the stop. 192 of the 2026 losing trades had this reason.",
+   "day": "2026-12-19"
+  },
+  {
+   "text": "Late: the day had already moved 1 daily ATR or more before the entry. 81 of the 2026 losing trades had this reason.",
+   "day": "2026-12-19"
+  },
+  {
+   "text": "It worked (+0.5R or more), then turned and lost. 80 of the 2026 losing trades had this reason.",
+   "day": "2026-12-19"
+  }
+ ],
+ "headline": "Olympus' brain: 1,449 linked notes, 37 new this week. Latest: The 10-year has moved +79 basis points since January 2026."
+}

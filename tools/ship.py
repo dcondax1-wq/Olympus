@@ -90,9 +90,10 @@ def vault_sync() -> bool:
     if b.returncode != 0:
         print(f"  [..] vault rebuild failed: {(b.stdout + b.stderr).strip()[-200:]}")
         return False
-    if not sh("git", "status", "--porcelain", "--", "vault", check=False):
+    paths = ["vault", "tools/web_public/nq/hubs/brain_summary.json", "research/zeus/scout_memory.json"]   # day-1220-brain: the same build's
+    if not sh("git", "status", "--porcelain", "--", *paths, check=False):                                    # public summary + kept Scout facts
         return False
-    sh("git", "add", "-A", "--", "vault")
+    sh("git", "add", "-A", "--", *paths)
     sh("git", "commit", "-q", "-m", "vault: rebuilt for this landing (tools/obsidian_brain.py)")
     print("  [OK] vault/ was stale: rebuilt and committed")
     return True

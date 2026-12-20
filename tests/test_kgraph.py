@@ -278,9 +278,18 @@ def browser_checks(d):
                 if name == "phone":
                     p.click(".kg-close")
                     p.wait_for_timeout(300)
-                target = sorted(range(len(n)), key=lambda i: -n[i][3])[3]
-                pos = p.evaluate("KGRAPH.screenOf(%s)" % json.dumps(n[target][0]))
+                # a big dot the finger can reach: inside the canvas and not under the top bar / buttons (wave-1220: the bigger brain
+                # put the 4th-largest dot under the phone's header, where a real tap hits the header, as it should)
                 box = p.locator("#kgGL").bounding_box()
+                target, pos = None, None
+                for i in sorted(range(len(n)), key=lambda i: -n[i][3])[3:60]:
+                    q = p.evaluate("KGRAPH.screenOf(%s)" % json.dumps(n[i][0]))
+                    if q and 8 < q["x"] < box["width"] - 8 and 8 < q["y"] < box["height"] - 8 and p.evaluate(
+                            "([x, y]) => { const e = document.elementFromPoint(x, y); return !!e && e.id === 'kgGL'; }",
+                            [box["x"] + q["x"], box["y"] + q["y"]]):
+                        target, pos = i, q
+                        break
+                target = sorted(range(len(n)), key=lambda i: -n[i][3])[3] if target is None else target
                 hit = None
                 if pos and 0 < pos["x"] < box["width"] and 0 < pos["y"] < box["height"]:
                     p.mouse.click(box["x"] + pos["x"], box["y"] + pos["y"])
