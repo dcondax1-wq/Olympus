@@ -1,0 +1,477 @@
+{
+ "built": "2026-12-20T15:54:03+00:00",
+ "data_to": "2026-12-17",
+ "size": "LIT: base rule $800 risk up to a 20-pt stop (max 40 micros); ATLAS: fixed $250 a trade. Costs in (1 tick + commission).",
+ "windows": {
+  "LIT": {
+   "2021-11..2025-12": {
+    "trades": 512,
+    "per_week": 2.31,
+    "win_pct": 53.9,
+    "pf": 1.02,
+    "net_usd": 1803,
+    "usd_month": 34,
+    "max_dd_usd": 19345,
+    "avg_r": 0.02,
+    "sum_r": 10.3
+   },
+   "2026 Jan-Jun": {
+    "trades": 80,
+    "per_week": 3.1,
+    "win_pct": 58.8,
+    "pf": 4.79,
+    "net_usd": 32285,
+    "usd_month": 5256,
+    "max_dd_usd": 2196,
+    "avg_r": 0.766,
+    "sum_r": 61.31
+   },
+   "2026 Jul 1-Oct 16": {
+    "trades": 40,
+    "per_week": 2.56,
+    "win_pct": 50.0,
+    "pf": 2.92,
+    "net_usd": 9968,
+    "usd_month": 2684,
+    "max_dd_usd": 1396,
+    "avg_r": 0.749,
+    "sum_r": 29.98
+   },
+   "FRESH Oct 17-Dec 17": {
+    "trades": 12,
+    "per_week": 1.36,
+    "win_pct": 33.3,
+    "pf": 0.02,
+    "net_usd": -1490,
+    "usd_month": -711,
+    "max_dd_usd": 1491,
+    "avg_r": -0.558,
+    "sum_r": -6.69
+   }
+  },
+  "ATLAS": {
+   "2021-11..2025-12": {
+    "trades": 1125,
+    "per_week": 5.07,
+    "win_pct": 37.2,
+    "pf": 1.09,
+    "net_usd": 15162,
+    "usd_month": 287,
+    "max_dd_usd": 12430,
+    "avg_r": 0.054,
+    "sum_r": 60.62
+   },
+   "2026 Jan-Jun": {
+    "trades": 112,
+    "per_week": 4.34,
+    "win_pct": 54.5,
+    "pf": 3.02,
+    "net_usd": 25737,
+    "usd_month": 4190,
+    "max_dd_usd": 1533,
+    "avg_r": 0.919,
+    "sum_r": 102.95
+   },
+   "2026 Jul 1-Oct 16": {
+    "trades": 51,
+    "per_week": 3.27,
+    "win_pct": 56.9,
+    "pf": 2.73,
+    "net_usd": 8228,
+    "usd_month": 2215,
+    "max_dd_usd": 1224,
+    "avg_r": 0.645,
+    "sum_r": 32.91
+   },
+   "FRESH Oct 17-Dec 17": {
+    "trades": 32,
+    "per_week": 3.64,
+    "win_pct": 37.5,
+    "pf": 2.02,
+    "net_usd": 5231,
+    "usd_month": 2497,
+    "max_dd_usd": 1303,
+    "avg_r": 0.654,
+    "sum_r": 20.92
+   }
+  }
+ },
+ "live_upto": {
+  "live_atlas": "2026-12-15",
+  "live_lit": "2026-12-15"
+ },
+ "live_vs_replay": {
+  "LIT": {
+   "window": [
+    "2026-10-17",
+    "2026-12-15"
+   ],
+   "live_signals": 4,
+   "replay_trades": 11,
+   "matched": 4,
+   "same_dir": 4,
+   "mean_r_gap_live_minus_replay": -0.003,
+   "median_r_gap": -0.005,
+   "sum_r_live_matched": -3.06,
+   "sum_r_replay_matched": -3.05,
+   "sum_r_live_all": -3.06,
+   "sum_r_replay_all": -6.2,
+   "pairs": [
+    {
+     "day": "2026-10-28",
+     "live_min": 463,
+     "replay_min": 463,
+     "same_dir": true,
+     "r_live": -1.03,
+     "r_replay": -1.022,
+     "r_gap": -0.008,
+     "exit_live": "STOP",
+     "exit_replay": "STOP"
+    },
+    {
+     "day": "2026-11-16",
+     "live_min": 676,
+     "replay_min": 676,
+     "same_dir": true,
+     "r_live": -1.01,
+     "r_replay": -1.015,
+     "r_gap": 0.005,
+     "exit_live": "STOP",
+     "exit_replay": "STOP"
+    },
+    {
+     "day": "2026-12-03",
+     "live_min": 569,
+     "replay_min": 569,
+     "same_dir": true,
+     "r_live": -1.02,
+     "r_replay": -1.018,
+     "r_gap": -0.002,
+     "exit_live": "STOP",
+     "exit_replay": "STOP"
+    },
+    {
+     "day": "2026-12-15",
+     "live_min": 685,
+     "replay_min": 685,
+     "same_dir": true,
+     "r_live": 0.0,
+     "r_replay": 0.008,
+     "r_gap": -0.008,
+     "exit_live": "BE",
+     "exit_replay": "BE"
+    }
+   ],
+   "live_not_in_replay": [],
+   "replay_not_in_live": [
+    {
+     "day": "2026-10-26",
+     "dir": -1,
+     "r_replay": 0.004,
+     "exit": "BE"
+    },
+    {
+     "day": "2026-10-27",
+     "dir": -1,
+     "r_replay": -1.014,
+     "exit": "STOP"
+    },
+    {
+     "day": "2026-11-03",
+     "dir": 1,
+     "r_replay": 0.203,
+     "exit": "TIME"
+    },
+    {
+     "day": "2026-11-10",
+     "dir": 1,
+     "r_replay": -1.017,
+     "exit": "STOP"
+    },
+    {
+     "day": "2026-11-11",
+     "dir": -1,
+     "r_replay": -0.315,
+     "exit": "CUT_T15"
+    },
+    {
+     "day": "2026-12-01",
+     "dir": 1,
+     "r_replay": -1.019,
+     "exit": "STOP"
+    },
+    {
+     "day": "2026-12-02",
+     "dir": 1,
+     "r_replay": 0.006,
+     "exit": "BE"
+    }
+   ]
+  },
+  "ATLAS": {
+   "window": [
+    "2026-10-17",
+    "2026-12-15"
+   ],
+   "live_signals": 8,
+   "replay_trades": 30,
+   "matched": 8,
+   "same_dir": 8,
+   "mean_r_gap_live_minus_replay": -0.291,
+   "median_r_gap": 0.024,
+   "sum_r_live_matched": 10.43,
+   "sum_r_replay_matched": 12.76,
+   "sum_r_live_all": 10.44,
+   "sum_r_replay_all": 23.01,
+   "pairs": [
+    {
+     "day": "2026-11-06",
+     "live_min": 540,
+     "replay_min": 540,
+     "same_dir": true,
+     "r_live": -0.98,
+     "r_replay": -1.029,
+     "r_gap": 0.049,
+     "exit_live": "STOP",
+     "exit_replay": "STOP"
+    },
+    {
+     "day": "2026-11-17",
+     "live_min": 800,
+     "replay_min": 800,
+     "same_dir": true,
+     "r_live": 6.59,
+     "r_replay": 6.927,
+     "r_gap": -0.337,
+     "exit_live": "TARGET",
+     "exit_replay": "TARGET"
+    },
+    {
+     "day": "2026-11-18",
+     "live_min": 590,
+     "replay_min": 590,
+     "same_dir": true,
+     "r_live": -0.92,
+     "r_replay": -1.044,
+     "r_gap": 0.124,
+     "exit_live": "STOP",
+     "exit_replay": "STOP"
+    },
+    {
+     "day": "2026-12-02",
+     "live_min": 450,
+     "replay_min": 450,
+     "same_dir": true,
+     "r_live": 8.03,
+     "r_replay": 7.955,
+     "r_gap": 0.075,
+     "exit_live": "TARGET",
+     "exit_replay": "TARGET"
+    },
+    {
+     "day": "2026-12-04",
+     "live_min": 915,
+     "replay_min": 915,
+     "same_dir": true,
+     "r_live": 0.128,
+     "r_replay": 1.987,
+     "r_gap": -1.859,
+     "exit_live": "STOP (MOVED ",
+     "exit_replay": "TARGET"
+    },
+    {
+     "day": "2026-12-09",
+     "live_min": 485,
+     "replay_min": 485,
+     "same_dir": true,
+     "r_live": -0.956,
+     "r_replay": -1.02,
+     "r_gap": 0.064,
+     "exit_live": "STOP",
+     "exit_replay": "STOP"
+    },
+    {
+     "day": "2026-12-09",
+     "live_min": 870,
+     "replay_min": 870,
+     "same_dir": true,
+     "r_live": -1.457,
+     "r_replay": -1.016,
+     "r_gap": -0.441,
+     "exit_live": "STOP",
+     "exit_replay": "STOP"
+    },
+    {
+     "day": "2026-12-15",
+     "live_min": 530,
+     "replay_min": 530,
+     "same_dir": true,
+     "r_live": 0.0,
+     "r_replay": 0.001,
+     "r_gap": -0.001,
+     "exit_live": "BE",
+     "exit_replay": "BE"
+    }
+   ],
+   "live_not_in_replay": [],
+   "replay_not_in_live": [
+    {
+     "day": "2026-10-20",
+     "dir": -1,
+     "r_replay": 5.893,
+     "exit": "TARGET"
+    },
+    {
+     "day": "2026-10-21",
+     "dir": 1,
+     "r_replay": -1.026,
+     "exit": "STOP"
+    },
+    {
+     "day": "2026-10-21",
+     "dir": 1,
+     "r_replay": -1.028,
+     "exit": "STOP"
+    },
+    {
+     "day": "2026-10-22",
+     "dir": 1,
+     "r_replay": -1.022,
+     "exit": "STOP"
+    },
+    {
+     "day": "2026-10-23",
+     "dir": -1,
+     "r_replay": 0.001,
+     "exit": "BE"
+    },
+    {
+     "day": "2026-10-26",
+     "dir": -1,
+     "r_replay": -1.029,
+     "exit": "STOP"
+    },
+    {
+     "day": "2026-10-27",
+     "dir": 1,
+     "r_replay": 7.973,
+     "exit": "TARGET"
+    },
+    {
+     "day": "2026-10-28",
+     "dir": 1,
+     "r_replay": -1.04,
+     "exit": "STOP"
+    },
+    {
+     "day": "2026-11-03",
+     "dir": -1,
+     "r_replay": -1.025,
+     "exit": "STOP"
+    },
+    {
+     "day": "2026-11-03",
+     "dir": -1,
+     "r_replay": 1.975,
+     "exit": "TARGET"
+    },
+    {
+     "day": "2026-11-10",
+     "dir": 1,
+     "r_replay": -1.025,
+     "exit": "STOP"
+    },
+    {
+     "day": "2026-11-11",
+     "dir": -1,
+     "r_replay": -1.017,
+     "exit": "STOP"
+    },
+    {
+     "day": "2026-11-12",
+     "dir": -1,
+     "r_replay": -1.019,
+     "exit": "STOP"
+    },
+    {
+     "day": "2026-11-13",
+     "dir": 1,
+     "r_replay": -1.032,
+     "exit": "STOP"
+    },
+    {
+     "day": "2026-11-13",
+     "dir": 1,
+     "r_replay": 0.001,
+     "exit": "BE"
+    },
+    {
+     "day": "2026-11-17",
+     "dir": 1,
+     "r_replay": -1.022,
+     "exit": "STOP"
+    },
+    {
+     "day": "2026-11-20",
+     "dir": -1,
+     "r_replay": 6.763,
+     "exit": "TARGET"
+    },
+    {
+     "day": "2026-11-27",
+     "dir": 1,
+     "r_replay": 1.988,
+     "exit": "TARGET"
+    },
+    {
+     "day": "2026-11-30",
+     "dir": -1,
+     "r_replay": -1.03,
+     "exit": "STOP"
+    },
+    {
+     "day": "2026-11-30",
+     "dir": -1,
+     "r_replay": -1.017,
+     "exit": "STOP"
+    },
+    {
+     "day": "2026-12-01",
+     "dir": 1,
+     "r_replay": 0.001,
+     "exit": "BE"
+    },
+    {
+     "day": "2026-12-08",
+     "dir": 1,
+     "r_replay": -1.015,
+     "exit": "STOP"
+    }
+   ]
+  }
+ },
+ "live_windows": {
+  "LIT": {
+   "trades": 4,
+   "per_week": 0.48,
+   "win_pct": 0.0,
+   "pf": 0.0,
+   "net_usd": -3,
+   "usd_month": -2,
+   "max_dd_usd": 3,
+   "avg_r": -0.765,
+   "sum_r": -3.06
+  },
+  "ATLAS": {
+   "trades": 8,
+   "per_week": 0.95,
+   "win_pct": 37.5,
+   "pf": 3.42,
+   "net_usd": 10,
+   "usd_month": 5,
+   "max_dd_usd": 2,
+   "avg_r": 1.304,
+   "sum_r": 10.44
+  }
+ }
+}

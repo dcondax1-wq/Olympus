@@ -1,0 +1,279 @@
+{
+ "v": 1,
+ "what": "edge alarm reference (v2 mean-R SPRT; v1 bin shares kept as shape_v1_rejected): 2026 Jan 1-Oct 16 (edge) vs 2021-11..2025-12 (no edge) + simulated error rates",
+ "cap": [
+  -1.5,
+  8.0
+ ],
+ "bins": {
+  "edges": [
+   -0.75,
+   -0.15,
+   0.15,
+   1.5,
+   4.0
+  ],
+  "names": [
+   "stop-out",
+   "partial loss",
+   "breakeven",
+   "small win",
+   "2-4R win",
+   "big win"
+  ]
+ },
+ "bots": {
+  "LIT": {
+   "n_edge": 120,
+   "n_noedge": 512,
+   "trades_per_week_2026": 2.9,
+   "mean_r_edge": 0.761,
+   "mean_r_noedge": 0.02,
+   "A": 4.25,
+   "model": {
+    "kind": "mean",
+    "m1": 0.7607,
+    "m0": 0.0201,
+    "sd": 1.7564,
+    "slope": 0.240082,
+    "mid": 0.390435,
+    "kl_edge": 0.0889,
+    "kl_noedge": 0.0889
+   },
+   "calibration": {
+    "A": 4.25,
+    "iid": {
+     "sprt_when_2026_edge": {
+      "says_edge": 0.779,
+      "says_noedge_WRONG": 0.105,
+      "undecided_after_100": 0.115,
+      "median_trades_to_decide": 32.0
+     },
+     "sprt_when_2021_25": {
+      "says_noedge": 0.844,
+      "says_edge_WRONG": 0.053,
+      "undecided_after_100": 0.103,
+      "median_trades_to_decide": 37.0
+     },
+     "cusum_h": 6.25,
+     "cusum_false_alarm_per_100_when_2026": 0.092,
+     "cusum_detects_2021_25_within_100": 0.814,
+     "cusum_median_delay_trades": 51.0
+    },
+    "block5": {
+     "sprt_when_2026_edge": {
+      "says_edge": 0.783,
+      "says_noedge_WRONG": 0.098,
+      "undecided_after_100": 0.119,
+      "median_trades_to_decide": 32.0
+     },
+     "sprt_when_2021_25": {
+      "says_noedge": 0.833,
+      "says_edge_WRONG": 0.041,
+      "undecided_after_100": 0.127,
+      "median_trades_to_decide": 37.0
+     },
+     "cusum_h": 6.0,
+     "cusum_false_alarm_per_100_when_2026": 0.1,
+     "cusum_detects_2021_25_within_100": 0.821,
+     "cusum_median_delay_trades": 50.0
+    }
+   },
+   "shape_v1_rejected": {
+    "model": {
+     "p_edge": [
+      0.3175,
+      0.119,
+      0.3016,
+      0.0397,
+      0.0714,
+      0.1508
+     ],
+     "p_noedge": [
+      0.4363,
+      0.0193,
+      0.3784,
+      0.0444,
+      0.0714,
+      0.0502
+     ],
+     "llr": [
+      -0.318,
+      1.8192,
+      -0.2268,
+      -0.1124,
+      0.0,
+      1.1
+     ],
+     "kl_edge": 0.2086,
+     "kl_noedge": 0.1392
+    },
+    "calibration": {
+     "A": 2.1972245773362196,
+     "iid": {
+      "sprt_when_2026_edge": {
+       "says_edge": 0.742,
+       "says_noedge_WRONG": 0.258,
+       "undecided_after_100": 0.0,
+       "median_trades_to_decide": 9.0
+      },
+      "sprt_when_2021_25": {
+       "says_noedge": 0.945,
+       "says_edge_WRONG": 0.056,
+       "undecided_after_100": 0.0,
+       "median_trades_to_decide": 11.0
+      },
+      "cusum_h": 8.0,
+      "cusum_false_alarm_per_100_when_2026": 0.096,
+      "cusum_detects_2021_25_within_100": 0.984,
+      "cusum_median_delay_trades": 46.0
+     },
+     "block5": {
+      "sprt_when_2026_edge": {
+       "says_edge": 0.776,
+       "says_noedge_WRONG": 0.224,
+       "undecided_after_100": 0.0,
+       "median_trades_to_decide": 8.0
+      },
+      "sprt_when_2021_25": {
+       "says_noedge": 0.959,
+       "says_edge_WRONG": 0.042,
+       "undecided_after_100": 0.0,
+       "median_trades_to_decide": 12.0
+      },
+      "cusum_h": 7.25,
+      "cusum_false_alarm_per_100_when_2026": 0.093,
+      "cusum_detects_2021_25_within_100": 0.993,
+      "cusum_median_delay_trades": 43.0
+     }
+    }
+   }
+  },
+  "ATLAS": {
+   "n_edge": 163,
+   "n_noedge": 1125,
+   "trades_per_week_2026": 3.94,
+   "mean_r_edge": 0.834,
+   "mean_r_noedge": 0.054,
+   "A": 2.75,
+   "model": {
+    "kind": "mean",
+    "m1": 0.8335,
+    "m0": 0.0539,
+    "sd": 2.0781,
+    "slope": 0.180528,
+    "mid": 0.443707,
+    "kl_edge": 0.0704,
+    "kl_noedge": 0.0704
+   },
+   "calibration": {
+    "A": 2.75,
+    "iid": {
+     "sprt_when_2026_edge": {
+      "says_edge": 0.849,
+      "says_noedge_WRONG": 0.091,
+      "undecided_after_100": 0.06,
+      "median_trades_to_decide": 28.0
+     },
+     "sprt_when_2021_25": {
+      "says_noedge": 0.889,
+      "says_edge_WRONG": 0.085,
+      "undecided_after_100": 0.026,
+      "median_trades_to_decide": 27.0
+     },
+     "cusum_h": 4.25,
+     "cusum_false_alarm_per_100_when_2026": 0.094,
+     "cusum_detects_2021_25_within_100": 0.935,
+     "cusum_median_delay_trades": 41.0
+    },
+    "block5": {
+     "sprt_when_2026_edge": {
+      "says_edge": 0.844,
+      "says_noedge_WRONG": 0.099,
+      "undecided_after_100": 0.057,
+      "median_trades_to_decide": 27.0
+     },
+     "sprt_when_2021_25": {
+      "says_noedge": 0.917,
+      "says_edge_WRONG": 0.064,
+      "undecided_after_100": 0.019,
+      "median_trades_to_decide": 29.0
+     },
+     "cusum_h": 4.5,
+     "cusum_false_alarm_per_100_when_2026": 0.086,
+     "cusum_detects_2021_25_within_100": 0.928,
+     "cusum_median_delay_trades": 44.0
+    }
+   },
+   "shape_v1_rejected": {
+    "model": {
+     "p_edge": [
+      0.3787,
+      0.0651,
+      0.1834,
+      0.0533,
+      0.2071,
+      0.1124
+     ],
+     "p_noedge": [
+      0.5385,
+      0.084,
+      0.1777,
+      0.0248,
+      0.1194,
+      0.0557
+     ],
+     "llr": [
+      -0.352,
+      -0.255,
+      0.0316,
+      0.766,
+      0.551,
+      0.7023
+     ],
+     "kl_edge": 0.0898,
+     "kl_noedge": 0.0815
+    },
+    "calibration": {
+     "A": 2.1972245773362196,
+     "iid": {
+      "sprt_when_2026_edge": {
+       "says_edge": 0.838,
+       "says_noedge_WRONG": 0.161,
+       "undecided_after_100": 0.002,
+       "median_trades_to_decide": 17.0
+      },
+      "sprt_when_2021_25": {
+       "says_noedge": 0.901,
+       "says_edge_WRONG": 0.096,
+       "undecided_after_100": 0.003,
+       "median_trades_to_decide": 17.0
+      },
+      "cusum_h": 5.0,
+      "cusum_false_alarm_per_100_when_2026": 0.091,
+      "cusum_detects_2021_25_within_100": 0.948,
+      "cusum_median_delay_trades": 42.0
+     },
+     "block5": {
+      "sprt_when_2026_edge": {
+       "says_edge": 0.882,
+       "says_noedge_WRONG": 0.114,
+       "undecided_after_100": 0.004,
+       "median_trades_to_decide": 19.0
+      },
+      "sprt_when_2021_25": {
+       "says_noedge": 0.918,
+       "says_edge_WRONG": 0.077,
+       "undecided_after_100": 0.004,
+       "median_trades_to_decide": 18.0
+      },
+      "cusum_h": 4.5,
+      "cusum_false_alarm_per_100_when_2026": 0.087,
+      "cusum_detects_2021_25_within_100": 0.963,
+      "cusum_median_delay_trades": 37.0
+     }
+    }
+   }
+  }
+ }
+}
