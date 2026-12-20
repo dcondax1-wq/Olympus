@@ -286,7 +286,7 @@ try { const h = mountHud(document.getElementById('jhud'), { compact: true }); if
      the dashboards' answers (answers.js), the business feeds (biz.js), then the brain (brain.js: every feed, the assistant, the tools, and
      smart mode with his own free key, localStorage 'jarvis.smart', this phone only). Loaded at once; until it is there the dashboards answer. */
   var bp = null;
-  function brainGo() { if (!bp) bp = import("../jarvis/chain.js?v=3").then(function (m) { pill(); return m; }, function () { return null; }); return bp; }
+  function brainGo() { if (!bp) bp = import("../jarvis/chain.js?v=4").then(function (m) { pill(); return m; }, function () { return null; }); return bp; }
   function J1() { return window.JARVIS_SMART || null; }
   function st() { var J = J1(); try { return J ? J.status() : null; } catch (e) { return null; } }
   /* the earlier answers (this visit, kept for the session on this phone only): newest first, 5 shown, a tap opens one in full */

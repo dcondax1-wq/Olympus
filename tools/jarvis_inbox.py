@@ -1,7 +1,7 @@
 """JARVIS phone requests (fix-it mode, Phase 3, 2026-12-20; owner: "why aren't the Rapids trading?").
 
 On the phone, JARVIS runs the bot light's checks (tools/web_public/jarvis/fixit.js) and one tap ("Send to Claude") posts the request to a
-free public ntfy topic (tools/web_public/jarvis/inbox.json): {"kind": "jarvis-req", "v": 1, "t", "text" (<= 400), "codes": [...],
+free public ntfy topic (tools/web_public/jarvis/fixit_feed.json): {"kind": "jarvis-req", "v": 1, "t", "text" (<= 400), "codes": [...],
 "page": "jarvis"}, at most 5 a day. Claude's check round (about every 3 hours) reads them here, from `python tools/board.py read`
 (board_lines) or by hand:
 
@@ -27,7 +27,7 @@ import urllib.error
 import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-INBOX = os.path.join(ROOT, "tools", "web_public", "jarvis", "inbox.json")
+INBOX = os.path.join(ROOT, "tools", "web_public", "jarvis", "fixit_feed.json")
 UA = "olympus-jarvis-inbox/1"
 HEAD = "PHONE REQUESTS (JARVIS, unverified: anyone can post to this topic)"
 TOPIC_RX = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
@@ -63,7 +63,7 @@ def http_get(url, timeout=20, limit=1_000_000) -> tuple:
 
 
 def cfg(path: str = INBOX) -> dict:
-    """{"ntfy", "topic"} from inbox.json; topic '' when the file is missing or wrong."""
+    """{"ntfy", "topic"} from fixit_feed.json; topic '' when the file is missing or wrong."""
     try:
         with open(path, encoding="utf-8") as fh:
             d = json.load(fh)
@@ -142,7 +142,7 @@ def fetch(since: str = "72h", get=None, path: str = INBOX) -> tuple:
     try:
         c = cfg(path)
         if not (c["ntfy"] and c["topic"]):
-            return [], "inbox not set: tools/web_public/jarvis/inbox.json"
+            return [], "inbox not set: tools/web_public/jarvis/fixit_feed.json"
         since = str(since or "72h").strip()
         since = since if SINCE_RX.match(since) else "72h"
         st, txt = (get or http_get)(f"{c['ntfy']}/{c['topic']}/json?poll=1&since={since}")

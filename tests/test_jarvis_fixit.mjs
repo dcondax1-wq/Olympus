@@ -7,7 +7,7 @@
 //    day off, PC silent, bot down, all fine, 7-day last day (keep-alive off / on / past the cut-off), an account on but not armed, bars stale,
 //    NinjaTrader disconnected, room near the floor, PC late, no report, no bot light, the page's live light newer than the post
 // c. send(): one POST to the ntfy inbox, 5 a day, the same text within 1 h = dup, nothing private in the body, failures not counted
-// d. static: no outside host but ntfy.sh, no innerHTML, no arm / order / sizing action in the module or in any reply, inbox.json
+// d. static: no outside host but ntfy.sh, no innerHTML, no arm / order / sizing action in the module or in any reply, fixit_feed.json
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -21,7 +21,7 @@ const BL = require(path.join(WEB, 'renaissance', 'botlight.js'));
 const FX = await import(pathToFileURL(path.join(WEB, 'jarvis', 'fixit.js')).href);
 const REN = await import(pathToFileURL(path.join(WEB, 'renaissance', 'ren-live.js')).href);
 const SRC = fs.readFileSync(path.join(WEB, 'jarvis', 'fixit.js'), 'utf8');
-const INBOX = JSON.parse(fs.readFileSync(path.join(WEB, 'jarvis', 'inbox.json'), 'utf8'));
+const INBOX = JSON.parse(fs.readFileSync(path.join(WEB, 'jarvis', 'fixit_feed.json'), 'utf8'));
 
 const results = [];
 const check = (name, ok, detail) => { results.push(!!ok); console.log((ok ? 'PASS ' : 'FAIL ') + name + (ok ? '' : '  -> ' + JSON.stringify(detail).slice(0, 900))); };
@@ -280,10 +280,10 @@ check('a. whoOf(): Rapids = both Rapids (+ #3 when it exists), "Rapid #2", ATLAS
   const f3 = await evil.F.send('to another host', []);
   check('c. an inbox on any host but https://ntfy.sh is refused (nothing posted)', f3.ok === false && calls.length === n0, f3);
   const served = [];
-  const fileFetch = async (url, init) => { served.push(url); if (/inbox\.json$/.test(url)) return { ok: true, json: async () => INBOX }; return okFetch(url, init); };
+  const fileFetch = async (url, init) => { served.push(url); if (/fixit_feed\.json$/.test(url)) return { ok: true, json: async () => INBOX }; return okFetch(url, init); };
   const def = world(MON10, post(MON10), { fetch: fileFetch });
-  const f4 = await def.F.send('with the real inbox.json', ['all_ok']);
-  check('c. default inbox = ./inbox.json next to fixit.js: posts to its real topic', f4.ok && served[0] === pathToFileURL(path.join(WEB, 'jarvis', 'inbox.json')).href && calls[calls.length - 1].url === `https://ntfy.sh/${INBOX.topic}`, { f4, served, last: calls[calls.length - 1].url });
+  const f4 = await def.F.send('with the real fixit_feed.json', ['all_ok']);
+  check('c. default inbox = ./fixit_feed.json next to fixit.js: posts to its real topic', f4.ok && served[0] === pathToFileURL(path.join(WEB, 'jarvis', 'fixit_feed.json')).href && calls[calls.length - 1].url === `https://ntfy.sh/${INBOX.topic}`, { f4, served, last: calls[calls.length - 1].url });
   const broken = { getItem: () => { throw new Error('private'); }, setItem: () => { throw new Error('private'); } };
   const priv = world(MON10, post(MON10), { fetch: okFetch, storage: broken, inbox: { ntfy: 'https://ntfy.sh', topic: 'fixture-jarvis-inbox-0123456789abcdef' } });
   for (let i = 0; i < 6; i++) await priv.F.send('private mode ' + i, []);
@@ -309,7 +309,7 @@ check('d. findings: one per problem (the same code is never repeated for the sam
 check('d. every reply: intent fixit, text + say + from, findings {code, level, who, text, fix} with known codes and levels, request null or {text <= 400, codes}',
   replies.every((r) => r.intent === 'fixit' && r.text && r.say && r.from && Array.isArray(r.findings) && r.findings.every((f) => FX.CODES[f.code] && /^(bad|warn|info|ok)$/.test(f.level)
     && JSON.stringify(Object.keys(f)) === '["code","level","who","text","fix"]') && (r.request === null || (r.request.text.length <= 400 && Array.isArray(r.request.codes)))), '');
-check('d. inbox.json: the free ntfy.sh, topic olympus-jarvis-inbox-<16 hex>, a note that says anyone can post (unverified)',
+check('d. fixit_feed.json: the free ntfy.sh, topic olympus-jarvis-inbox-<16 hex>, a note that says anyone can post (unverified)',
   INBOX.ntfy === 'https://ntfy.sh' && /^olympus-jarvis-inbox-[0-9a-f]{16}$/.test(INBOX.topic) && /unverified/.test(INBOX.note) && /anyone can post/.test(INBOX.note), INBOX);
 
 const passed = results.filter(Boolean).length;

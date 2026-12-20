@@ -5,7 +5,7 @@
 a. tools/jarvis_inbox.py (what Claude's check round reads from `python tools/board.py read`): ntfy's poll answer -> the valid
    'jarvis-req' requests, newest first, the text one clean line; invalid JSON, the wrong kind / version, oversized posts, attachments and
    bad codes are dropped; a network error / HTTP error / a crashing getter = an empty list and a note, never an exception; the GET is
-   {ntfy}/{topic}/json?poll=1&since=72h on the topic in tools/web_public/jarvis/inbox.json; the block says "unverified"; the CLI.
+   {ntfy}/{topic}/json?poll=1&since=72h on the topic in tools/web_public/jarvis/fixit_feed.json; the block says "unverified"; the CLI.
 b. node: tests/test_jarvis_fixit.mjs (tools/web_public/jarvis/fixit.js: match(), diagnose() on made-up PC posts with the bot light's own
    functions, send() with a fake fetch, the static guards). Skipped (not failed) on a machine without node.
 """
@@ -71,7 +71,7 @@ r = JI.read("72h", getter(200, good, seen))
 check("a. valid requests: both read, newest first (ntfy's time), text / codes / page / the phone's t kept, note ''",
       isinstance(r, list) and [x["id"] for x in r] == ["a2", "a1"] and r[1]["text"] == REAL and r[1]["codes"] == ["nt_missing", "k7_unreachable"]
       and r[0]["page"] == "jarvis" and r[1]["t"] == T1 and r[0]["time"] == T2 and r.note == "", r)
-check("a. the GET: {ntfy}/{topic}/json?poll=1&since=72h on the topic in tools/web_public/jarvis/inbox.json (olympus-jarvis-inbox-<16 hex>)",
+check("a. the GET: {ntfy}/{topic}/json?poll=1&since=72h on the topic in tools/web_public/jarvis/fixit_feed.json (olympus-jarvis-inbox-<16 hex>)",
       seen == [f"https://ntfy.sh/{TOPIC}/json?poll=1&since=72h"] and re.fullmatch(r"olympus-jarvis-inbox-[0-9a-f]{16}", TOPIC or ""), (seen, TOPIC))
 seen2 = []
 JI.read("12h", getter(200, [], seen2))
@@ -131,7 +131,7 @@ finally:
     del os.environ["LE_PR_NO_NET"]
 check("a. LE_PR_NO_NET=1 = no network at all (the same switch as tools/pc_silent_check.py)", nn == [] and nn.note == "inbox not reachable: network off", nn.note)
 missing = JI.fetch("72h", getter(200, good), path=os.path.join(ROOT, "tests", "no_such_inbox.json"))
-check("a. no inbox.json = an empty list and 'inbox not set'", missing == ([], "inbox not set: tools/web_public/jarvis/inbox.json"), missing)
+check("a. no fixit_feed.json = an empty list and 'inbox not set'", missing == ([], "inbox not set: tools/web_public/jarvis/fixit_feed.json"), missing)
 
 NOW = T2 + 2 * 3600
 lines = JI.board_lines(get=getter(200, good), now=NOW)
@@ -162,7 +162,7 @@ check("a. CLI: `python tools/jarvis_inbox.py read` prints the heading and 'none'
       cli.returncode == 0 and cli.stdout.splitlines()[:2] == [JI.HEAD, "  none (inbox not reachable: network off)"]
       and cj.returncode == 0 and cjd.get("requests") == [] and cjd.get("unverified") is True, (cli.returncode, cli.stdout, cli.stderr[-400:], cj.stdout[:300]))
 src = open(os.path.join(ROOT, "tools", "jarvis_inbox.py"), encoding="utf-8").read()
-check("a. read only: no POST / PUT / DELETE, no outside host but the inbox's ntfy (from inbox.json)",
+check("a. read only: no POST / PUT / DELETE, no outside host but the inbox's ntfy (from fixit_feed.json)",
       not re.search(r"method=|http_post|urlopen\([^)]*data=|\.post\(", src) and not re.search(r"https?://(?!ntfy\.sh|\[A-Za)", src), "")
 
 # ------------------------------------------------------------------ b. node: the phone half
@@ -178,6 +178,17 @@ else:
     fails = [ln for ln in out.splitlines() if ln.startswith("FAIL ")]
     check(f"b. node tests/test_jarvis_fixit.mjs: {m.group(0) if m else 'no summary'} (match, diagnose on made-up PC posts, send limits, static guards)",
           node.returncode == 0 and m and m.group(1) == m.group(2) and not fails, "\n".join(fails) or out[-1500:])
+
+# lead 12-20: the first publish held jarvis/inbox.json back (that name is on the private list), so the live Send had no inbox:
+# the topic file must be one the publish keeps (tools/site_privacy.private_file says None for it, by name and by content).
+try:
+    sys.path.insert(0, ROOT)
+    from tools import site_privacy as _SP
+    _rel = "jarvis/fixit_feed.json"
+    _why = _SP.private_file(_rel, open(os.path.join(ROOT, "tools", "web_public", *_rel.split("/")), "rb").read())
+    check("e. the topic file publishes: site_privacy keeps tools/web_public/jarvis/fixit_feed.json (not a private name or content)", _why is None, _why)
+except Exception as _e:  # noqa: BLE001
+    check("e. the topic file publishes: site_privacy keeps tools/web_public/jarvis/fixit_feed.json", False, repr(_e))
 
 passed = sum(results)
 print(f"{passed}/{len(results)} passed")

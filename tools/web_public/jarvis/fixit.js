@@ -1,7 +1,7 @@
 /* JARVIS FIX-IT MODE (Phase 3, 2026-12-20; owner: "why aren't the Rapids trading?"). JARVIS runs the SAME checks as the bot light
  * (renaissance/botlight.js model() + accounts(), reused here, never copied), adds the PC report's 7-day clocks and the room to each floor,
  * and says the cause and the fix in plain words, with the $ at stake. One tap can send the request to Claude: a free ntfy inbox topic
- * (jarvis/inbox.json, public: Claude treats every request as unverified); Claude's next check round (about every 3 hours) reads it with
+ * (jarvis/fixit_feed.json, public: Claude treats every request as unverified); Claude's next check round (about every 3 hours) reads it with
  * tools/jarvis_inbox.py from `python tools/board.py read`.
  *   createFixit(opts?) -> F
  *   F.match(q) -> boolean            troubleshooting questions only (instant, no data); plain status / number questions stay with answers.js
@@ -12,7 +12,7 @@
  *   F.sentToday() -> { n, left, max, last }   (last = epoch ms of the newest send, or null)
  *   opts (browser defaults; node tests hand them in): feed() -> the PC's newest lite post (PC_FEED.fetchLatest), model() -> { m, raw } (the
  *   ren-live model, read the way jarvis/answers.js reads it), botlight (window.BOTLIGHT; loaded once when the page has none), now() -> epoch
- *   s | ms | Date, storage (localStorage), fetch, inbox ({ ntfy, topic } or a function giving it; default ./inbox.json)
+ *   s | ms | Date, storage (localStorage), fetch, inbox ({ ntfy, topic } or a function giving it; default ./fixit_feed.json)
  * Read only: nothing here arms, sizes, places or cancels an order; its one POST goes to the inbox topic. JARVIS never tells the owner to arm
  * an account or change sizing (those stay his). Text only (the page renders it with textContent). Plain ES2020 (Safari 15+), no lookbehind.
  * Tests: node tests/test_jarvis_fixit.mjs (python -X utf8 -m tests.test_jarvis_inbox runs it too). */
@@ -568,7 +568,7 @@ export function createFixit(opts) {
     let ib = o.inbox;
     try {
       if (typeof ib === 'function') ib = await within(Promise.resolve().then(ib), 5000);
-      else if (!isObj(ib) && fetchFn) { const r = await within(fetchFn(new URL('./inbox.json', import.meta.url).href, { cache: 'no-cache' }), 6000); ib = r && r.ok ? await within(r.json(), 3000) : null; }
+      else if (!isObj(ib) && fetchFn) { const r = await within(fetchFn(new URL('./fixit_feed.json', import.meta.url).href, { cache: 'no-cache' }), 6000); ib = r && r.ok ? await within(r.json(), 3000) : null; }
     } catch (_) { ib = null; }
     if (!isObj(ib) || !TOPIC_RX.test(String(ib.topic || ''))) return null;
     const base = String(ib.ntfy || 'https://ntfy.sh').replace(/\/+$/, '');
