@@ -6,7 +6,14 @@ The stored research files are never rewritten (other tools read them as they are
 A refresh is used only when its PARITY holds: the re-run over the stored file's dates must give the stored trades again.
   LIT    tools/lit_final.run(live_model.json "lit", sessions = every weekday with bars in data/NQ_5m.csv from the stored replay's first
          session; lit_final.SESS is a cached list that ends 2026-10-16, so it is not used) -> tools/export_backtest.lit_row, the
-         research/lab/backtest_live.json shape. Parity: every stored trade (to its last day) byte-identical.
+         research/lab/backtest_live.json shape. Parity: every stored trade (to its last day) byte-identical, ROLL-AWARE (lane
+         day-1220-quant-levels): data/NQ_*.csv is back-adjusted to the newest contract, so a roll after the stored file was built
+         lifts every old price by one uniform offset (the gaps of the rolls added since) and, through the VIX band (VIX % x the
+         18:00 open), moves targets. The re-run therefore computes the band at the stored file's anchor (meta "vix_band" "true" =
+         from the true open, anchor-free; otherwise the band of the first meta "rolls_known" rolls, inferred from meta "built"
+         when absent) and compares price fields (and the prices in the report text) minus that uniform offset.
+         --rebase-true: rebuilds the stored span with the TRUE-level band into research/quant/levels/backtest_live_true.json (never
+         over the stored file) with before/after numbers; copying it over research/lab/backtest_live.json is the lead's call.
   ATLAS  engine/second.run (the live paper code, as tools/atlas_more.py fresh) cut at 17:00 ET of each session from 5 sessions before the
          stored book's end to the newest bar, the three members (EMA / MACD / S-R). The book = research/anatomy/trades_atlas.json's
          rule (tools/atlas.account_units): every member trade, skipped when LIT holds the opposite side, closed at LIT's opposite
@@ -19,6 +26,7 @@ A refresh is used only when its PARITY holds: the re-run over the stored file's 
 POSEIDON has no backtest to refresh: its rows are the real-tick paper signals (research/orderflow/*, rebuilt by the order-flow jobs).
 
     python -X utf8 tools/refresh_backtests.py [lit atlas blitz] [--check]     (learn_night's nqsite step runs it, then build_strats)
+    python -X utf8 tools/refresh_backtests.py --rebase-true                   (LIT stored span, true-level band -> research/quant/levels/)
 Research only: nothing here touches live_model*.json, second_model.json or any engine file.
 """
 from __future__ import annotations
@@ -60,28 +68,105 @@ def _canon(x):
 
 
 # ------------------------------------------------------------------------------------------------ LIT
-def lit():
-    from engine import lit as L
+LIT_PRICE_KEYS = ("entry", "stop", "target", "exit_price", "sweep_ext", "cisd_level")
+_PX = __import__("re").compile(r"(?<![$+\-\d,])(\d{1,3}(?:,\d{3})+\.\d{2})")
+
+
+def _shift_px(x, off):
+    """x with every price (>= 1,000, 2 decimals, not a $ amount) in its text lowered by off."""
+    if not off:
+        return x
+    if isinstance(x, str):
+        return _PX.sub(lambda m: f"{float(m.group(1).replace(',', '')) - off:,.2f}", x)
+    if isinstance(x, list):
+        return [_shift_px(v, off) for v in x]
+    if isinstance(x, dict):
+        return {k: _shift_px(v, off) for k, v in x.items()}
+    return x
+
+
+def rebase_row(r, off):
+    """A re-run LIT row in the stored file's price space (prices - off; R, $, times untouched)."""
+    if not off:
+        return r
+    o = dict(r)
+    for k in LIT_PRICE_KEYS:
+        if isinstance(o.get(k), (int, float)) and not isinstance(o.get(k), bool):
+            o[k] = round(float(o[k]) - off, 2)
+    if "report" in o:
+        o["report"] = _shift_px(o["report"], off)
+    return o
+
+
+def lit_anchor(meta):
+    """(band mode for tools/quant/true_levels, uniform price offset since the stored file was built, rolls_known)."""
+    from tools.quant import true_levels as TL
+    R = TL.rolls()
+    known = meta.get("rolls_known")
+    if known is None:
+        built = dt.datetime.strptime(meta["built"][:16], "%Y-%m-%d %H:%M").replace(tzinfo=ET)
+        known = TL.n_rolls_before(int(built.timestamp()), R)
+    off = round(sum(float(r["gap"]) for r in R[int(known):]), 2)
+    mode = "true" if meta.get("vix_band") == "true" else ("anchor", int(known))
+    return mode, off, int(known)
+
+
+def _lit_rows(mode, first):
     from tools import export_backtest as EB
     from tools import lit_final as F
-    lm = _load("live_model.json")
-    P = {**L.DEFAULTS, **(lm.get("lit") or {})}
-    bt = _load("research/lab/backtest_live.json")
-    stored, end = bt["trades"], bt["trades"][-1]["day"]
-    first = (bt.get("meta", {}).get("data") or {}).get("first_session") or stored[0]["day"]
+    from tools.quant import true_levels as TL
+    P, lm = TL.lit_params()
     M, C = F.market(P["ref"], P["extra_boxes"])
-    sess = sorted({str(d) for d, w in zip(M.dates, M.dow) if w < 5 and str(d) >= first})
-    T = sorted(F.run(P, sess), key=lambda t: t["entry_t"])
+    T, sess = TL.run_lit(mode, first=first)
     cand = {(z["i"], z["dir"]): z for z in C}
     rows = [EB.lit_row(t, cand[(t["i"], t["dir"])], P, lm.get("label") or "LIT") for t in T]
     for r in rows:
         r.pop("low", None)
-    old = [r for r in rows if r["day"] <= end]
+    return rows, sess, P
+
+
+def lit():
+    bt = _load("research/lab/backtest_live.json")
+    stored, end = bt["trades"], bt["trades"][-1]["day"]
+    first = (bt.get("meta", {}).get("data") or {}).get("first_session") or stored[0]["day"]
+    mode, off, known = lit_anchor(bt.get("meta", {}))
+    rows, sess, P = _lit_rows(mode, first)
+    old = [rebase_row(r, off) for r in rows if r["day"] <= end]
     ok = _canon(old) == _canon(stored)
     new = [r for r in rows if r["day"] > end]
     return {"v": V, "s": "lit", "ok": ok, "stored_end": end, "data_to": sess[-1], "sessions": len(sess),
-            "parity": {"stored": len(stored), "rerun_to_stored_end": len(old), "identical": ok, "params_match": bt["meta"]["params"] == json.loads(_canon(P))},
+            "parity": {"stored": len(stored), "rerun_to_stored_end": len(old), "identical": ok, "params_match": bt["meta"]["params"] == json.loads(_canon(P)),
+                       "band": mode if mode == "true" else f"anchor {known} rolls", "price_offset": off},
             "n_new": len(new), "usd_new": round(sum(r["pnl"] for r in new), 2), "trades": new if ok else []}
+
+
+def _sum(rows):
+    p = [float(r["pnl"]) for r in rows]
+    gl = -sum(x for x in p if x < 0)
+    return {"n": len(p), "net": round(sum(p), 2), "pf": round(sum(x for x in p if x > 0) / gl, 2) if gl else None,
+            "sum_r": round(sum(float(r["r"]) for r in rows), 2)}
+
+
+def rebase_true(out=os.path.join(ROOT, "research", "quant", "levels", "backtest_live_true.json")):
+    """The stored LIT span re-run with the TRUE-level VIX band, today's prices, meta vix_band "true" + rolls_known: after it
+    is copied over research/lab/backtest_live.json, later rolls only shift prices (the parity above takes that off)."""
+    from tools.quant import true_levels as TL
+    bt = _load("research/lab/backtest_live.json")
+    stored, end = bt["trades"], bt["trades"][-1]["day"]
+    first = (bt.get("meta", {}).get("data") or {}).get("first_session") or stored[0]["day"]
+    rows, sess, P = _lit_rows("true", first)
+    rows = [r for r in rows if r["day"] <= end]
+    meta = {**bt["meta"], "built": dt.datetime.now(ET).strftime("%Y-%m-%d %H:%M"), "vix_band": "true", "rolls_known": len(TL.rolls()),
+            "vix_band_note": "VIX band from the TRUE 18:00 open (adjusted open - the NQ_rolls.json offset; tools/quant/true_levels.py); prices in the newest contract's back-adjusted space",
+            "rebased_from": bt["meta"].get("built")}
+    obj = {**bt, "meta": meta, "trades": rows}
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    with open(out, "w", encoding="utf-8") as fh:
+        json.dump(obj, fh, indent=1, default=lambda o: o.item() if hasattr(o, "item") else str(o))
+    by = {}
+    for nm, rr in (("before", stored), ("after", rows)):
+        by[nm] = {"all": _sum(rr), **{y: _sum([r for r in rr if r["day"][:4] == y]) for y in ("2021", "2022", "2023", "2024", "2025", "2026")}}
+    return {"out": os.path.relpath(out, ROOT), "stored_end": end, "summary": by}
 
 
 # ------------------------------------------------------------------------------------------------ ATLAS
@@ -89,7 +174,9 @@ KEYS = {"ema_lon_vix": "EMA", "macd_sweep": "MD", "sr_nyreclaim": "SR"}
 FILES = {"EMA": "ema_best", "MD": "md_best", "SR": "sr_best"}
 
 
-def _replay_atlas(days):
+def _replay_atlas(days, anchor=None):
+    """anchor = None: today's bars; ("anchor", n): bars put back in the price space of the first n rolls of data/NQ_rolls.json
+    (adjusted - the gaps of the later rolls), the space an older stored book was built in (roll-aware parity)."""
     import numpy as np
     import pandas as pd
     from engine import second
@@ -99,6 +186,14 @@ def _replay_atlas(days):
     df5 = df5[df5["time"] >= cut0].reset_index(drop=True)
     b1, _ = load_ltf("NQ", load("NQ", "5m"))
     b1 = b1.slice(int(np.searchsorted(b1.t, int(df5["time"].min()))), len(b1))
+    if anchor is not None:
+        from tools.quant import true_levels as TL
+        off5 = TL.offsets(df5["time"].values, anchor)
+        df5 = df5.copy()
+        for k in ("open", "high", "low", "close"):
+            df5[k] = df5[k].values - off5
+        off1 = TL.offsets(b1.t, anchor)
+        b1 = _shift_bars(b1, off1)
     T5 = df5["time"].values
     cfg = second.load_cfg()
     cfg = {**cfg, "strategies": {k: {**v, "on": True} for k, v in cfg["strategies"].items() if k in KEYS}}
@@ -115,6 +210,12 @@ def _replay_atlas(days):
                 if t["day"] == d and t.get("exit_t"):
                     got[KEYS[k]].append(t)
     return got, errs
+
+
+def _shift_bars(b, off):
+    """engine.data.Bars with o/h/l/c lowered by off (a new object; the cached bars are not touched)."""
+    import dataclasses
+    return dataclasses.replace(b, o=b.o - off, h=b.h - off, l=b.l - off, c=b.c - off)
 
 
 def _close_at(ts):
@@ -143,14 +244,27 @@ def atlas(lit_rows=None):
     before = [d for d in alld if d <= end][-5:]
     days = before + [d for d in alld if d > end]
     got, errs = _replay_atlas(days)
-    parity = {}
-    ok = True
-    for m, f in FILES.items():
-        st = {(int(t["entry_t"]), int(t["dir"])): t for t in _load(f"research/second/{f}.json")["trades"] if t["day"] in before}
-        g = {(int(t["entry_t"]), int(t["dir"])): t for t in got.get(m, []) if t["day"] in before}
-        same = sum(1 for k in set(st) & set(g) if int(st[k]["exit_t"]) == int(g[k]["exit_t"]))
-        parity[m] = {"stored": len(st), "replay": len(g), "same_entry_and_exit": same}
-        ok = ok and same == len(st) == len(g)
+
+    def check(got):
+        parity, ok = {}, True
+        for m, f in FILES.items():
+            st = {(int(t["entry_t"]), int(t["dir"])): t for t in _load(f"research/second/{f}.json")["trades"] if t["day"] in before}
+            g = {(int(t["entry_t"]), int(t["dir"])): t for t in got.get(m, []) if t["day"] in before}
+            same = sum(1 for k in set(st) & set(g) if int(st[k]["exit_t"]) == int(g[k]["exit_t"]))
+            parity[m] = {"stored": len(st), "replay": len(g), "same_entry_and_exit": same}
+            ok = ok and same == len(st) == len(g)
+        return parity, ok
+    parity, ok = check(got)
+    if not ok:                         # a roll since the stored book was built: re-check the overlap days in its price space
+        from tools.quant import true_levels as TL
+        R = TL.rolls()
+        t_end = int(dt.datetime.combine(dt.date.fromisoformat(end), dt.time(17, 0), ET).timestamp())
+        for known in range(TL.n_rolls_before(t_end, R), len(R)):
+            g2, _ = _replay_atlas(before, ("anchor", known))
+            p2, ok2 = check(g2)
+            if ok2:
+                parity, ok = {**p2, "anchor_rolls": known, "price_offset": round(sum(float(r["gap"]) for r in R[known:]), 2)}, True
+                break
     # the book on the new days: every member trade; LIT's opposite open trade skips it, LIT's opposite entry closes it
     lit_t = collections.defaultdict(list)
     for t in _load("research/lab/backtest_live.json")["trades"] + list(lit_rows or []):
@@ -240,7 +354,12 @@ def blitz(lit_rows=None, atlas_rows=None):
 
 
 def main(argv=None) -> int:
-    args = [a for a in (argv if argv is not None else sys.argv[1:]) if not a.startswith("--")]
+    argv = list(argv if argv is not None else sys.argv[1:])
+    if "--rebase-true" in argv:
+        o = rebase_true()
+        print(json.dumps(o, indent=1))
+        return 0
+    args = [a for a in argv if not a.startswith("--")]
     want = args or ["lit", "atlas", "blitz"]
     t0, out, rc = time.time(), {}, 0
     if "lit" in want or "atlas" in want or "blitz" in want:
