@@ -1,7 +1,7 @@
 {
  "v": 1,
  "kind": "olympus-board",
- "t": 1797784305,
+ "t": 1797785755,
  "src": "cloud",
  "pc": {
   "t": null,
@@ -31,7 +31,7 @@
    "target_balance": 53000.0,
    "chip": "eval",
    "plan_only": false,
-   "age_s": 228947
+   "age_s": 230397
   },
   {
    "key": "atlas",
@@ -58,7 +58,7 @@
    ],
    "chip": "funded",
    "plan_only": false,
-   "age_s": 228947
+   "age_s": 230397
   },
   {
    "key": "rapid1",
@@ -85,7 +85,7 @@
    "target_balance": 26500.0,
    "chip": "eval",
    "plan_only": false,
-   "age_s": 228941
+   "age_s": 230391
   },
   {
    "key": "rapid2",
@@ -107,7 +107,7 @@
    "target_balance": 26500.0,
    "chip": "eval",
    "plan_only": false,
-   "age_s": 228941
+   "age_s": 230391
   },
   {
    "key": "fresh25",
@@ -129,10 +129,17 @@
    "target_balance": 26500.0,
    "chip": "eval",
    "plan_only": false,
-   "age_s": 228941
+   "age_s": 230391
   }
  ],
  "events": [
+  {
+   "id": "6ed37a8f2511",
+   "t": 1797785755,
+   "kind": "claude_note",
+   "text": "Levels lane landed (no live change): LIT/ATLAS targets re-tested on true prices; 2021-25 still flat for LIT (-$3,373 PF 0.97), ATLAS +$22,876 PF 1.12; LIT 2-week pass on the 50K 40.8% - 42.8%. Nightly LIT backtest refresh fixed (roll-aware).",
+   "src": "claude"
+  },
   {
    "id": "1ba9633b972c",
    "t": 1797784305,
