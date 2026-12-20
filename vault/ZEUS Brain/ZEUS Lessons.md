@@ -71,8 +71,16 @@ _Built 2026-11-19 01:42, research/anatomy/explain.json._
 
 ## Rejected idea families
 
-210 entries from docs/TESTED_AND_REJECTED.md, newest first.
+218 entries from docs/TESTED_AND_REJECTED.md, newest first.
 
+- **2026-12-20 DAY quant-edge: edge alarm v1, a 6-bin "trade shape" SPRT on each ...**
+- **2026-12-20 DAY quant-edge: "2026 works because a fixed cost is a smaller share ...** · [[Zlarior (LIT)]]
+- **2026-12-20 DAY quant-edge: volatility level in % / VIX / VXN, ...**
+- **2026-12-20 DAY quant-edge: H6 data artefact. LIT on 5m-only execution** · [[Zlarior (LIT)]]
+- **2026-12-20 QUANT-MARKETS ES dry run: live LIT** · [[Zlarior (LIT)]]
+- **2026-12-20 day-1220-quant-money, more Builder evals for January ...**
+- **2026-12-20 day-1220-quant-money, ATLAS at FULL eval size on the 50K next to ...** · [[Zlarior (LIT)]], [[ATLAS]]
+- **2026-12-20 day-1220-quant-money, LIT only on the evals** · [[Zlarior (LIT)]], [[ATLAS]], [[50K combo]]
 - **2026-12-20 Event days with a COMPLETE bar-verified calendar, LIT + ATLAS ...** · [[Zlarior (LIT)]], [[ATLAS]]
 - **2026-12-20 Event-day strategies, 4 pre-registered, 1 MNQ, costs in, flat 15:55 ...**
 - **2026-12-17 NIGHT own-signal regime switch on tonight's regime-flipping rules ...**
@@ -286,6 +294,7 @@ _Built 2026-11-19 01:42, research/anatomy/explain.json._
 
 ## Rejected in the write-ups
 
+- 2026-12-20 [[day-1220-quant-markets|New markets]] ([[Family quant|quant]])
 - 2026-11-28 [[setup-grades-2026-11-28|Setup grades A+/A/B/C + conviction sizing for LIT, ATLAS, BLITZ]] ([[Family other|other]])
 - 2026-11-27 [[orderflow-v5-2026-11-27|NQ order flow v5]] ([[Family lit|lit]])
 - 2026-11-27 [[lit-mes-2026-11-27|LIT wide-stop setups on MES]] ([[Family lit|lit]])

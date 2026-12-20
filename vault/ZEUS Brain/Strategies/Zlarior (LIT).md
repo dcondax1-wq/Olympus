@@ -82,6 +82,21 @@ _backtest = the bot's rules replayed on futures data (costs in); paper / live = 
 
 ## Tested and rejected
 
+> [!failure]- 2026-12-20 DAY quant-edge: "2026 works because a fixed cost is a smaller share ...
+> 2026-12-20 DAY quant-edge: "2026 works because a fixed cost is a smaller share at NQ 28k" (H1; monthly mean R vs costs in R, 2021-11..2026-12, Spearman + 2,000 permutations, Holm 10): costs fell only 0.036 -> 0.029R (LIT) and 0.052 -> 0.033R (ATLAS) a trade, against a 0.7-0.8R gap in mean R; gross R (before costs) is +0.04..+0.34 in 2021-25 years vs +0.67 / +0.84 in 2026. ATLAS rho -0.41 (Holm p 0.009) is the stop size in points showing through, not the commission. Not the reason.
+
+> [!failure]- 2026-12-20 DAY quant-edge: H6 data artefact. LIT on 5m-only execution
+> 2026-12-20 DAY quant-edge: H6 data artefact. LIT on 5m-only execution (today's bars, live params, tf 5m): 2021-25 +0.02R / +$2,304, 2026 Jan-Jun +0.13R / +$5,290 (vs +0.77R / +$32,285 with 1m), Jul-Oct +0.30R / +$1,532 (vs +$9,968), fresh -0.51R / -$443. About 85% of LIT's 2026 edge comes with the 1m entry/management and 2021-25 has no 1m bars: the "LIT loses in 2021-25" base rate is a 5m bot, not the live bot. ATLAS's three members give identical trades with and without 1m bars in 2026 (their live path is 5m), so ATLAS's 2026-vs-2021-25 gap is like for like. Not a rule, a fact for every future 2021-25 comparison of LIT.
+
+> [!failure]- 2026-12-20 QUANT-MARKETS ES dry run: live LIT
+> 2026-12-20 QUANT-MARKETS ES dry run: live LIT (engine/lit.py via engine/lit_markets.use, MES $5/pt, $1.90 + 1 tick, points x k 0.18 = ES/NQ 5m ATR, ES 5m only, 1 variant of 43 pre-registered in research/quant/markets/PREREG.md), per 1 MES: 2025 Apr-Dec 83 tr PF 0.68 -$749 | 2026 Jan-Jun 45 tr PF 0.75 -$299 | Jul 1-Oct 16 31 tr PF 1.21 +$171 | FRESH Oct 17-Dec 17 9 tr PF 0.48 -$178; at LIT's $800 rule -$13,053, max DD -$22,007; placebo p 0.62 (direction) / 0.85 (time), DSR 0.001; own Builder 50K 2-week pass 3.3% (H1); daily $ corr with LIT 0.13 (ES vs NQ price 0.94). REJECTED (third time, after E3 and lit-mes V3): LIT has no edge on ES; it was the pipeline test for the new markets, not a ...
+
+> [!failure]- 2026-12-20 day-1220-quant-money, ATLAS at FULL eval size on the 50K next to ...
+> 2026-12-20 day-1220-quant-money, ATLAS at FULL eval size on the 50K next to LIT (plan C, same run): Jan-Mar $7,041 / $5,496 / $1,019 / -$125 vs today $6,704 / $5,213 / $865 / -$98; 50K passes faster (median 4 vs 7-9 sessions) but funded blow-up within 6 months 77.2% vs 70.2% in the fresh market (gate: <= +5 points) and 2021-25 worst 5% -$740 vs -$556. REJECTED (risk gate). Re-confirms 12-07 "C = not better money".
+
+> [!failure]- 2026-12-20 day-1220-quant-money, LIT only on the evals
+> 2026-12-20 day-1220-quant-money, LIT only on the evals (combo ATLAS x0.5 lane off, plan A-LIT, same run): Jan-Mar $4,364 / $4,021 / $609 / $14 vs today $6,704 / $5,213 / $865 / -$98; in the fresh market LIT-only evals never pass (0% in 6 months, LIT 1 win in 12 trades). REJECTED: keep the live combo lane.
+
 > [!failure]- 2026-12-20 Event days with a COMPLETE bar-verified calendar, LIT + ATLAS ...
 > 2026-12-20 Event days with a COMPLETE bar-verified calendar, LIT + ATLAS (`research/quant/events/RESULT.md`, PREREG 9decace4; CPI / NFP / PPI 2021-11..2023-09 rebuilt from BLS schedules, 68 of 69 dates confirmed on the 08:30 bar; 60 CPI / 61 NFP / 59 PPI / 42 FOMC days; $/mo at $250 a trade, 2021-25 / Jan-Jun / Jul 1-Oct 16 / fresh Oct 17-Dec 17): LIT avg R event vs normal days -0.10 / +0.47 / -0.09 / -0.68 vs +0.04 / +0.83 / +0.92 / -0.61 (p 0.12, not proven). LIT V1 skip event days $77 / $2,550 / $2,140 / -$572 vs live $36 / $2,845 / $2,096 / -$822; V2 no entries +-15 min = no-op (1 trade in 2026); V3 half size $57 / $2,697 / $2,118 / -$697; V4 only after the release bar = V1 in 2026. ...
 

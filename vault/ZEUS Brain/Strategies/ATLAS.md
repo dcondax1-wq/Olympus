@@ -64,6 +64,12 @@ _backtest = the bot's rules replayed on futures data (costs in); paper / live = 
 
 ## Tested and rejected
 
+> [!failure]- 2026-12-20 day-1220-quant-money, ATLAS at FULL eval size on the 50K next to ...
+> 2026-12-20 day-1220-quant-money, ATLAS at FULL eval size on the 50K next to LIT (plan C, same run): Jan-Mar $7,041 / $5,496 / $1,019 / -$125 vs today $6,704 / $5,213 / $865 / -$98; 50K passes faster (median 4 vs 7-9 sessions) but funded blow-up within 6 months 77.2% vs 70.2% in the fresh market (gate: <= +5 points) and 2021-25 worst 5% -$740 vs -$556. REJECTED (risk gate). Re-confirms 12-07 "C = not better money".
+
+> [!failure]- 2026-12-20 day-1220-quant-money, LIT only on the evals
+> 2026-12-20 day-1220-quant-money, LIT only on the evals (combo ATLAS x0.5 lane off, plan A-LIT, same run): Jan-Mar $4,364 / $4,021 / $609 / $14 vs today $6,704 / $5,213 / $865 / -$98; in the fresh market LIT-only evals never pass (0% in 6 months, LIT 1 win in 12 trades). REJECTED: keep the live combo lane.
+
 > [!failure]- 2026-12-20 Event days with a COMPLETE bar-verified calendar, LIT + ATLAS ...
 > 2026-12-20 Event days with a COMPLETE bar-verified calendar, LIT + ATLAS (`research/quant/events/RESULT.md`, PREREG 9decace4; CPI / NFP / PPI 2021-11..2023-09 rebuilt from BLS schedules, 68 of 69 dates confirmed on the 08:30 bar; 60 CPI / 61 NFP / 59 PPI / 42 FOMC days; $/mo at $250 a trade, 2021-25 / Jan-Jun / Jul 1-Oct 16 / fresh Oct 17-Dec 17): LIT avg R event vs normal days -0.10 / +0.47 / -0.09 / -0.68 vs +0.04 / +0.83 / +0.92 / -0.61 (p 0.12, not proven). LIT V1 skip event days $77 / $2,550 / $2,140 / -$572 vs live $36 / $2,845 / $2,096 / -$822; V2 no entries +-15 min = no-op (1 trade in 2026); V3 half size $57 / $2,697 / $2,118 / -$697; V4 only after the release bar = V1 in 2026. ...
 

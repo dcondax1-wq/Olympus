@@ -18,6 +18,9 @@ _No period table published for this one yet; see the write-ups._
 
 ## Tested and rejected
 
+> [!failure]- 2026-12-20 day-1220-quant-money, LIT only on the evals
+> 2026-12-20 day-1220-quant-money, LIT only on the evals (combo ATLAS x0.5 lane off, plan A-LIT, same run): Jan-Mar $4,364 / $4,021 / $609 / $14 vs today $6,704 / $5,213 / $865 / -$98; in the fresh market LIT-only evals never pass (0% in 6 months, LIT 1 win in 12 trades). REJECTED: keep the live combo lane.
+
 > [!failure]- 2026-12-11 WAVE 1211 eval-speed
 > 2026-12-11 WAVE 1211 eval-speed (`research/wave1211/eval-speed/`, DESIGN 38a585d0, 11 plans x 9 combos, Bonferroni 90): keep two_week room_f 0.4; bigger / fixed / sprint / fail-fast sizing add 15-25 pts of fails and lose in 2021-25. Only E7 (LIT 50K anti-martingale 30% room, x2 after a win capped 80%) survives 2026 (10-day pass 36->49%) but 2021-25 30-day fails 2->8%: owner yes/no, not adopted.
 
