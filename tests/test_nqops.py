@@ -60,6 +60,34 @@ def test_clock7():
     check("a. the heartbeat's keep-alive block: a newer kept fill moves the clock (ATLAS 11-21 -> 11-28), the switches read ON / OFF",
           r2["atlas"]["lf"] == "2026-11-21" and r2["atlas"]["hard"] == "2026-11-28" and r2["mffu50k_eval"]["on"] is True and r2["atlas"]["on"] is False, r2)
     check("a. plain line", C.line(z).startswith("Zlarior 50K: last fill Mon 11-16, MFFU last day Mon 11-23 (2 days)"), C.line(z))
+    # day-1220-k7eve: 18:00-24:00 ET is already the NEXT trading day, its keep-alive window still ahead (Sun 12-20 evening the
+    # Rapids, last fill Tue 12-15, showed "acts Tue 12-22" = MFFU's literal last day; the keep-alive's own day is Mon 12-21)
+    ev = C.row("rapid", "Rapid EOD 25K", "2026-12-15", None, ts(2026, 12, 20, 18, 45))
+    am = C.row("rapid", "Rapid EOD 25K", "2026-12-15", None, ts(2026, 12, 21, 10, 0))
+    gone = C.row("rapid", "Rapid EOD 25K", "2026-12-15", None, ts(2026, 12, 21, 16, 30))
+    check("a. evening: Sun 18:45 ET names Mon 12-21 (not Tue 12-22); Mon 10:00 the same; Mon 16:30 (window gone) the next session",
+          ev["act"] == "2026-12-21" and am["act"] == "2026-12-21" and gone["act"] == "2026-12-22" and ev["hard"] == "2026-12-22", (ev, am, gone))
+    from engine import keepalive as K
+
+    def oracle(base, now):   # independent: a session is usable while its window END is still ahead in real time
+        today, out = dt.date.fromisoformat(K.trading_day(now)), []
+        def ok(d):
+            w = K.window(d)
+            return bool(w) and (dt.datetime.combine(d, dt.time(0), ET) + dt.timedelta(minutes=w[1])).timestamp() > now
+        d = today
+        while d <= base + dt.timedelta(days=6):
+            out += [d] if ok(d) else []
+            d += dt.timedelta(days=1)
+        full = [x for x in out if K.window(x) == K.FULL_WINDOW]
+        if full or out:
+            return (full or out)[-1 if full else 0].isoformat()
+        nxt = next((today + dt.timedelta(days=i) for i in range(14) if ok(today + dt.timedelta(days=i))), None)
+        return nxt.isoformat() if nxt else None
+    miss = [(t, b) for t in range(ts(2026, 12, 14, 0), ts(2027, 1, 5, 0), 1800) for b in range(9)
+            for base in [dt.date.fromisoformat(K.trading_day(t)) - dt.timedelta(days=b)]
+            if C.row("rapid", "R", base.isoformat(), None, t)["act"] != oracle(base, t)]
+    check("a. act day = an independent oracle every 30 min Dec 14 - Jan 4 (Christmas Eve half day, Christmas, New Year), 9 fills each",
+          not miss, miss[:3])
     check("a. never raises / None on junk", C.build(None) is None and C.build({"a": [3, {"id": "x"}]}) is None and C.from_post("x") is None)
 
 

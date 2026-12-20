@@ -95,8 +95,12 @@ def row(aid: str, name: str, last_fill, start, now, on=None) -> dict | None:
     ses = sessions_left(today, hard)
     act = None
     try:
-        from .keepalive import plan
-        act = plan(base.isoformat(), now).get("act_day") if lim == LIMIT_DAYS else None   # the keep-alive is MFFU-only
+        from .keepalive import ET, plan
+        # 18:00-24:00 ET already belongs to the NEXT trading day, whose keep-alive window is still ahead, but plan() reads that
+        # day as shut (its ET date has not come yet) and named the session after it (Sun 12-20 evening: the Rapids showed "acts
+        # Tue 12-22" while the keep-alive's own day was Mon 12-21). Ask as of that trading day's midnight: daytime is unchanged.
+        t_act = max(int(now), int(_dt.datetime.combine(today, _dt.time(0), ET).timestamp()))
+        act = plan(base.isoformat(), t_act).get("act_day") if lim == LIMIT_DAYS else None   # the keep-alive is MFFU-only
     except Exception:
         act = None
     return {"id": str(aid), "nm": str(name or aid)[:40], "lf": lf, "base": kind, **({"lim": lim} if lim != LIMIT_DAYS else {}), "dl": dl.isoformat(), "hard": hard.isoformat(),
