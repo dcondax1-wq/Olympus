@@ -46,3 +46,17 @@ a survivor becomes a yes/no card and only the owner's yes changes live (protocol
 | Date | Ideas in | Already tested | Run | Survivors | Live changes |
 |---|---|---|---|---|---|
 | 2026-12-20 | 4 lanes started | - | - | - | none |
+| 2026-12-20 pm | 4 lanes done | events rechecked on a complete calendar | 8 bot variants + 4 event rules (events), 1 ES trial of 43 pre-registered (markets), 7 money plans (money), alarm designs (edge) | 0 | none |
+
+### What the 12-20 lanes taught (facts for every future test)
+- LIT's 2026 edge needs the 1-minute bars: on 5-minute bars alone its Jan-Jun drops from +$32,285 to +$5,290. 2021-25 has no 1m
+  bars, so "LIT loses in 2021-25" was a test of a 5m bot, not the live one (ATLAS is like for like). `research/quant/edge/RESULT.md`.
+- Fresh window Oct 17-Dec 17 (never used to fit): LIT 12 trades, 0 real winners, -$1,490 at $800 risk; ATLAS +$5,231 at $250 a trade.
+  Bad luck that deep happens about 1 time in 70 if LIT still trades like 2026. The own-results alarm (`tools/quant/edge_alarm.py`,
+  edge_health "own_alarm") needs ~18 more LIT trades to call it. Warning only; pausing LIT in a slump was rejected 12-15.
+- What lines up with 2026: daily range in POINTS (265 -> 438) and the overnight share of the day's range (58% -> 68%). Not VIX,
+  not 0DTE, not sweep-reversal rates, not costs.
+- Money (Jul-Oct-like market): today's 3 accounts make about $1,100 in January, $5,200 Jan-Mar. More evals add nothing (MFFU's
+  funded seats are full). Saving the 2 Rapids is worth about +$2,300 Jan-Mar. `research/quant/money/JANUARY.md`.
+- Other markets: pipeline built (gold, crude, euro, small caps, Dow; `tools/quant/markets_run.py all`), waiting on the TradingView
+  exports (`research/quant/markets/EXPORT_HOWTO.md`). LIT on ES rejected a third time (-$1,056 per MES over 20 months).
