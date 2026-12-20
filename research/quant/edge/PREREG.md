@@ -58,3 +58,8 @@ Variant count for this lane: 0 trading variants (nothing here is a trading rule)
 research/writeups/lit-final.md already found LIT 2026 on 5m only = +$6.6k vs +$38.9k with 1m. H6 is re-run on today's bars per
 window, and the same switch is applied to ATLAS: engine/second.run per 2026 session with one_min=None (5m only) vs with the 1m bars,
 the 3 members' raw trades (no LIT-opposite book rule), R per trade. Same reading: 2026 on 5m vs 2021-25 (5m) vs 2026 with 1m.
+
+## Addendum 2 (2026-12-20, before the H1-H5 run): predicted signs (monthly mean R vs factor)
+H1 cost share in R: negative. H2 range % / ATR pts / VIX / VXN: positive. H3 sweep-reverses-by-close share: positive. H4 RTH trend
+efficiency: positive; 30-min lag-1 autocorrelation: positive. H5 overnight share of the day's range: positive; |gap| %: two-sided.
+Engine cost used for gross R: (commission $1.40 + 2 x 1 tick) per micro = 1.2 pts / risk pts.
