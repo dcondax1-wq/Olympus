@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="../base.css">
 <link rel="stylesheet" href="../obsidian.css">
 <link rel="stylesheet" href="hubs.css?v=4">
+<link rel="stylesheet" href="tv.css?v=1">
 <script src="../../olympus/perf.js?v=p4"></script><!-- OlyPerf: tier, dpr cap, the WebGL budget, the one shared frame loop -->
 </head>
 <!-- DATA HUB 2 (day-1218-hubs, owner 12-18: "After the data intro I want multiple data hubs ... Each data hub should look unique").
@@ -34,12 +35,21 @@
   <div class="hub-card">
     <p class="hub-kick"><b>CBOE</b> · daily closes · <span data-k="asof">—</span></p>
     <div class="hub-row"><h1>Volatility weather</h1><p class="hub-big"><span data-k="big">—</span><small data-k="bigK">VXN · Nasdaq</small></p></div>
-    <p class="hub-cap" data-k="cap">Nasdaq volatility as weather: clear when VXN is low, a storm with lightning when it is high. The rings are the last 30 closes of VIX (inner) and VXN (outer).</p>
+    <p class="hub-cap" data-k="cap">Nasdaq volatility as weather: clear when VXN is low, a storm with lightning when it is high. The rings are the last 30 closes of VIX (inner) and VXN (outer). VXN is the options market's fear gauge for the Nasdaq 100: the higher it is, the bigger NQ's daily swings tend to be.</p>
     <ul class="hub-stats">
-      <li class="c-a"><b data-k="vix">—</b><span data-k="vixK">VIX</span></li>
-      <li><b data-k="vix3m">—</b><span>VIX 3-month</span></li>
-      <li><b data-k="move">—</b><span>NQ day move</span></li>
+      <li class="c-a"><b data-k="move">—</b><span data-k="moveK">Expected move today</span></li>
+      <li><b data-k="usual">—</b><span>Usual day range</span></li>
+      <li><b data-k="vix">—</b><span data-k="vixK">VIX</span></li>
     </ul>
+    <div class="tv-box" id="tvTerm" hidden>
+      <p class="tv-h"><span><b>Fear curve</b> VIX 9 days → 3 months</span><em data-k="termK"></em></p>
+      <div class="tv-term" id="tvTermRow"><svg viewBox="0 0 112 40" aria-hidden="true"></svg><p><b data-k="termW"></b><span data-k="termL"></span></p></div>
+    </div>
+    <div class="tv-box" id="tvFc" hidden>
+      <p class="tv-h"><span><b>5-day outlook</b></span><em data-k="fcK"></em></p>
+      <ul class="tv-fc" id="tvFcRow"></ul>
+      <p class="tv-line" data-k="usualLine"></p>
+    </div>
     <nav class="hub-nav" aria-label="Data hubs">
       <a href="terrain.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Market</a>
       <span class="hub-dots" aria-hidden="true"><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
@@ -47,6 +57,6 @@
     </nav>
   </div>
 </section>
-<script type="module" src="s_vol.js?v=7"></script>
+<script type="module" src="s_vol.js?v=8"></script>
 </body>
 </html>
