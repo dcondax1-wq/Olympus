@@ -533,6 +533,45 @@ def main():
     else:
         check("g. committed crawler.json exists", False, path)
 
+    # o. day-1220-scout: the spider schedule (when each runs next) and blocked sources in plain words
+    sat = dt.datetime(2026, 12, 19, 16, 16, tzinfo=C.ET)
+    check("o. next run: Saturday -> Monday 20:47 ET; Monday 20:00 -> the same night; Friday 21:00 -> Monday",
+          C.next_night(sat).isoformat()[:16] == "2026-12-21T20:47" and C.next_night(dt.datetime(2026, 12, 21, 20, 0, tzinfo=C.ET)).isoformat()[:16] == "2026-12-21T20:47"
+          and C.next_night(dt.datetime(2026, 12, 18, 21, 0, tzinfo=C.ET)).isoformat()[:16] == "2026-12-21T20:47")
+    srcs = {"nq": "ok", "fomc": "ok", "sec-nvda": "ok", "sec-msft": "kept old (HTTP Error 403: Forbidden)",
+            "hunter": "kept old (BLS: Request could not be serviced, as the daily threshold for total number of requests)"}
+    sched = [{"t": "2026-12-30T14:00:00-05:00", "what": "FOMC minutes", "spider": "sentinel", "kind": "FOMC-min"}]
+    sps, blk = C.spider_runs(sat, srcs, [{"id": "sec-nvda", "fetched": "2026-12-19"}], sched, {"blocked": [{"id": "hunter", "since": "2026-12-17"}]})
+    ids = [x["id"] for x in sps]
+    check("o. spider_runs: all 8 spiders, each with its next run, what it reads and how often",
+          ids == ["scout", "jumper", "weaver", "runner", "hunter", "diver", "sentinel", "courier"]
+          and all(x["next"].startswith("2026-12-21T20:47") and x["reads"] and x["every"] == "weeknights 8:47 PM ET" for x in sps), sps[:2])
+    by = {x["id"]: x for x in sps}
+    check("o. the scout names the next companies in turn (NVDA read last, so not first); the sentinel names its release",
+          len(by["scout"]["next_what"].split(", ")) == C.PER_NIGHT and "NVDA" not in by["scout"]["next_what"]
+          and by["sentinel"]["next_what"] == "FOMC minutes", (by["scout"].get("next_what"), by["sentinel"].get("next_what")))
+    bb = {b["id"]: b for b in blk}
+    check("o. blocked: the hunter (daily limit, since kept from the old file) and the scout's one refused filing, in plain words",
+          set(bb) == {"hunter", "scout"} and bb["hunter"]["why"] == "the site's free daily limit was used up" and bb["hunter"]["since"] == "2026-12-17"
+          and bb["scout"]["why"] == "the site refused the visit" and bb["scout"]["what"] == "Microsoft filings (SEC)"
+          and by["hunter"]["last"] == "blocked" and by["runner"]["last"] == "ok", blk)
+    check("o. blocked words never carry a URL, a $ or an account word",
+          not any(re.search(r"https?:|\$|account|profit", json.dumps(b)) for b in blk))
+    check("o. plain_why: timeouts, missing pages and anything else in words", C.plain_why("timed out") == "the site did not answer in time"
+          and C.plain_why("HTTP Error 404: Not Found") == "the page was not there" and C.plain_why("weird") == "the page could not be read")
+    res_o = C.build({}, offline=True, now=sat, bars=[], vxn={})
+    check("o. build() writes spiders + blocked into the file", isinstance(res_o.get("spiders"), list) and len(res_o["spiders"]) == 8 and isinstance(res_o.get("blocked"), list))
+    import tempfile as _tf
+    with _tf.TemporaryDirectory() as td:
+        outp = os.path.join(td, "crawler.json")
+        none = C.brain_hint(outp)
+        with open(os.path.join(td, "brain_summary.json"), "w", encoding="utf-8") as fh:
+            json.dump({"v": 1, "asof": "2026-12-20T21:00:00-05:00", "total": 412, "areas": []}, fh)
+        hint = C.brain_hint(outp)
+        res_b = C.build({}, offline=True, now=sat, bars=[], vxn={}, out_path=outp)
+    check("o. brain hint: none without brain_summary.json (the page then never asks for it: no 404), file + total + asof with it",
+          none is None and hint == {"file": "brain_summary.json", "asof": "2026-12-20T21:00:00-05:00", "total": 412} and res_b.get("brain") == hint, hint)
+
     # h. static
     src = open(os.path.join(ROOT, "tools", "hubs", "crawler_build.py"), encoding="utf-8").read()
     code = re.sub(r'"""[\s\S]*?"""', "", src)

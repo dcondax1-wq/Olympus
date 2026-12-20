@@ -117,12 +117,12 @@ def static():
         src = read("renaissance/hubs/s_%s.js" % h)
         check("hubs/s_%s.js: a Scout feed and a one-line takeaway" % h, re.search(r"\bscout: \{", src) and re.search(r"\bone\(", src))
     check("hubs.js: tags under the 'drag to turn' hint wait (keep-out box)", "function hintBox" in rt and "is-under" in rt)
-    # owner 12-19 PM: "the vault looks poorly made" -> the hive (one SVG cell per fact, read card, grouped list, swipe down to close)
+    # owner 12-20: the honeycomb vault is gone -> THE OBSIDIAN (a stone, its sheet, Obsidian buttons; full checks in tests/test_scout_obsidian.py)
     sc, sh = read("renaissance/hubs/s_scout.js"), read("renaissance/hubs/scout.html")
-    check("scout.html: the vault is the hive (SVG comb, live chip, read card, Obsidian buttons)",
-          all(x in sh for x in ('<svg class="cr-vgraph" id="crVaultG"', 'id="crVaultLive"', 'id="crVaultPick"', 'id="crVaultCopy"', 'id="crVaultDl"')))
-    check("s_scout.js: hive layout, tap/point pick, swipe down to close",
-          all(x in sc for x in ("function vaultSpots", "function vaultPick", "function vaultNear", "'touchmove'")))
+    check("scout.html: the vault is THE OBSIDIAN (stone canvas, live chip, read card, Obsidian buttons)",
+          all(x in sh for x in ('id="crObC"', 'id="crObStone"', 'id="crObLive"', 'id="crObPick"', 'id="crObCopy"', 'id="crObDl"')))
+    check("s_scout.js + s_obsidian.js: the stone, tap/point pick, swipe down to close",
+          "function obFrame" in sc and all(x in read("renaissance/hubs/s_obsidian.js") for x in ("function pick", "stoneNear", "'touchmove'")))
     # the 12-19 wave (research/handoff/2026-12-19/scout_ideas.html): colony, cross-page silk, queen, big catch, time-lapse + records,
     # data-driven species (8, keyed by a doc's `spider`), up to 8 pages (PC 4x2; phone / tablet walls of 4, swiped, dots under the wall)
     check("s_scout.js: the colony (gutter graph, beads, small spiders carry facts to the vault entry, scatter from a finger)",

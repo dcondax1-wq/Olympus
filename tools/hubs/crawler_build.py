@@ -14,7 +14,8 @@ What it reads (free, public, no key, no account, no paid service):
             before (what is new, what was dropped); the US Treasury daily par yield curve (home.treasury.gov CSV).
   trading   NQ futures daily bars (data/NQ_1d.csv: the PC / TradingView futures exports, never Yahoo / CFD) and VXN
             (data/VXN_1d.csv): the week in numbers + lessons measured on every session since 2021, re-measured every night.
-Writes one JSON {"id": "crawler", "asof", "docs": [...], "memory": [...], "learned": {...}, "sources": {...}}. Each doc is a list of
+Writes one JSON {"id": "crawler", "asof", "docs": [...], "memory": [...], "learned": {...}, "sources": {...}, "spiders": [...] (each
+spider's next run), "blocked": [...] (sources it could not reach, in plain words)}. Each doc is a list of
 blocks the page draws as a filing (h heading, u unit line, p paragraph, tab table, o observation). Observations go into "memory":
 new ones are added, a lesson whose number moved is marked "was" (the page shows it adapting). A source that fails keeps its last
 good doc from the old file. Never reads an account file; nothing here imports the bot. Run nightly by tools/hubs/nightly.py
@@ -1349,7 +1350,7 @@ SPIDER_SOURCES = {"hunter", "diver", "sentinel", "courier"}
 
 def build(old: dict | None, offline: bool = False, all_cos: bool = False, now: dt.datetime | None = None,
           fetcher=fetch, bars: list | None = None, vxn: dict | None = None, only: set | None = None,
-          events: list | None = None, news: list | None = None, earnings: list | None = None) -> dict:
+          events: list | None = None, news: list | None = None, earnings: list | None = None, out_path: str = OUT) -> dict:
     """only = the sources to refresh now ({"nq","fomc","ust","sec","hunter","diver","sentinel","courier"}); None = all (the nightly)."""
     now = now or dt.datetime.now(ET)
     today = now.date().isoformat()
@@ -1453,9 +1454,109 @@ def build(old: dict | None, offline: bool = False, all_cos: bool = False, now: d
                        for i in old.get("schedule", []) if i.get("spider") == "courier" and i["t"][:10] >= today]
     schedule = build_schedule(now, 14, events, news, earnings, auctions_up)
     catches = make_catches({d["id"]: d for d in out_docs}, facts, now.date())
+    all_sources = {**{k: v for k, v in (old.get("sources") or {}).items() if only is not None}, **sources}
+    spiders, blocked = spider_runs(now, all_sources, out_docs, schedule, old)
     return {"id": "crawler", "asof": now.isoformat(timespec="seconds"), "docs": out_docs, "memory": memory, **extra,
-            "sources": {**{k: v for k, v in (old.get("sources") or {}).items() if only is not None}, **sources},
-            "schedule": schedule, "catches": catches, "facts": facts}
+            "sources": all_sources, "schedule": schedule, "catches": catches, "facts": facts,
+            "spiders": spiders, "blocked": blocked, "brain": brain_hint(out_path)}
+
+
+# ---------------------------------------------------------------- the spider schedule + blocked sources (day-1220-scout)
+# The page shows when each spider runs next and, in plain words, which site the crawler could not reach last night.
+NIGHT_DAYS, NIGHT_AT = (0, 1, 2, 3, 4), (20, 47)        # the runner's nightly-learning job: weeknights 20:47 ET (research/runner/JOBS.md)
+NIGHT_EVERY = "weeknights 8:47 PM ET"
+SPIDER_OF = {"nq": "runner", "fomc": "jumper", "ust": "weaver", "hunter": "hunter", "diver": "diver", "sentinel": "sentinel", "courier": "courier"}
+SPIDER_INFO = {   # id -> (name, what it reads in plain words)
+    "scout": ("Scout", "company filings (SEC)"), "jumper": ("Jumper", "the Fed statement"), "weaver": ("Weaver", "Treasury yields"),
+    "runner": ("Runner", "the NQ futures week"), "hunter": ("Hunter", "jobs and inflation (Bureau of Labor Statistics)"),
+    "diver": ("Diver", "earnings releases (SEC 8-K)"), "sentinel": ("Sentinel", "Fed speeches and minutes"),
+    "courier": ("Courier", "Treasury auctions"),
+}
+
+
+def next_night(now: dt.datetime) -> dt.datetime:
+    """the next nightly run (weeknights 20:47 ET) strictly after now"""
+    now = now.astimezone(ET)
+    d = now.date()
+    for i in range(8):
+        day = d + dt.timedelta(days=i)
+        t = dt.datetime(day.year, day.month, day.day, NIGHT_AT[0], NIGHT_AT[1], tzinfo=ET)
+        if day.weekday() in NIGHT_DAYS and t > now:
+            return t
+    return now + dt.timedelta(days=1)
+
+
+def plain_why(err: str) -> str:
+    """a fetch error in words a non-trader understands (never a URL)"""
+    e = str(err or "").lower()
+    if "threshold" in e or "limit" in e or "429" in e or "too many" in e:
+        return "the site's free daily limit was used up"
+    if "403" in e or "forbidden" in e or "refused" in e or "denied" in e:
+        return "the site refused the visit"
+    if "404" in e or "not found" in e:
+        return "the page was not there"
+    if "timed out" in e or "timeout" in e:
+        return "the site did not answer in time"
+    if "name or service" in e or "getaddrinfo" in e or "unreachable" in e or "connection" in e:
+        return "no connection to the site"
+    if "no fomc" in e or "no " in e[:3]:
+        return "nothing new was posted"
+    return "the page could not be read"
+
+
+def spider_runs(now: dt.datetime, sources: dict, docs: list, schedule: list, old: dict | None = None) -> tuple[list, list]:
+    """(spiders, blocked): each spider's next run + what it looks at next, and the sources it could not reach (kept their last copy)."""
+    old = old or {}
+    nxt = next_night(now).isoformat(timespec="minutes")
+    today = now.astimezone(ET).date().isoformat()
+    fetched = {d.get("id"): d.get("fetched", "") for d in docs if isinstance(d, dict)}
+    turn = sorted(COS, key=lambda c: fetched.get(f"sec-{c[0].lower()}", ""))[:PER_NIGHT]
+    state = {}
+    for k, v in (sources or {}).items():
+        sp = "scout" if k.startswith("sec-") else SPIDER_OF.get(k)
+        if not sp:
+            continue
+        bad = str(v).startswith("kept old")
+        if bad or sp not in state:
+            state[sp] = (k, str(v)) if bad else state.get(sp, (k, "ok"))
+    soon = {}
+    for it in schedule or []:
+        sp = it.get("spider")
+        if sp and sp not in soon and it.get("t", "") >= now.isoformat(timespec="seconds")[:16]:
+            soon[sp] = {"what": it.get("what", ""), "t": it.get("t", "")}
+    spiders = []
+    for sp, (name, reads) in SPIDER_INFO.items():
+        row = {"id": sp, "name": name, "reads": reads, "next": nxt, "every": NIGHT_EVERY,
+               "last": "blocked" if sp in state and state[sp][1].startswith("kept old") else "ok"}
+        if sp == "scout":
+            row["next_what"] = ", ".join(t for t, _ in turn)
+        elif sp in soon:
+            row["next_what"] = soon[sp]["what"]
+            row["release"] = soon[sp]["t"]
+        spiders.append(row)
+    was = {b.get("id"): b for b in (old.get("blocked") or []) if isinstance(b, dict)}
+    blocked = []
+    for sp, (k, v) in state.items():
+        if not v.startswith("kept old"):
+            continue
+        name, reads = SPIDER_INFO[sp]
+        what = reads if not k.startswith("sec-") else f"{NAMES.get(k[4:].upper(), k[4:].upper())} filings (SEC)"
+        since = (was.get(sp) or {}).get("since") or today
+        blocked.append({"id": sp, "name": name, "what": what, "why": plain_why(v), "since": since})
+    return spiders, blocked
+
+
+def brain_hint(out_path: str = OUT) -> dict | None:
+    """the Olympus-wide brain summary (nq/hubs/brain_summary.json, written by the brain builder) next to crawler.json: the page fetches it
+    only when this says it is there (a missing file would be a 404 on the public page); None when it is missing or not readable"""
+    j = _load(os.path.join(os.path.dirname(os.path.abspath(out_path)), "brain_summary.json"))
+    if not isinstance(j, dict) or j.get("v") != 1:
+        return None
+    try:
+        total = max(0, int(j.get("total") or 0))
+    except (TypeError, ValueError):
+        total = 0
+    return {"file": "brain_summary.json", "asof": str(j.get("asof", ""))[:25], "total": total}
 
 
 def due_sources(now: dt.datetime, events: list | None = None, news: list | None = None, earnings: list | None = None) -> set:
@@ -1500,6 +1601,7 @@ def main(argv=None) -> int:
     ap.add_argument("--wake", action="store_true", help="refresh only the sources due now (per the release schedule) and exit fast")
     ap.add_argument("--only", default="", help="comma list of sources to refresh (nq,fomc,ust,sec,hunter,diver,sentinel,courier)")
     ap.add_argument("--bell-only", action="store_true", help="write only the Before-the-bell card (--out = its file)")
+    ap.add_argument("--annotate", action="store_true", help="no fetch: add the spider schedule + blocked sources to the file as it is")
     ap.add_argument("--ping", action="store_true", help="phone-ping new big catches to the private topic in LE_NTFY_TOPIC (never printed)")
     a = ap.parse_args(argv)
     if a.bell_only:
@@ -1513,6 +1615,16 @@ def main(argv=None) -> int:
     old = _load(a.out) if os.path.exists(a.out) else None
     old = old if isinstance(old, dict) else None
     now = dt.datetime.now(ET)
+    if a.annotate:
+        if not old:
+            print("crawler: nothing to annotate", file=sys.stderr)
+            return 1
+        at = dt.datetime.fromisoformat(old["asof"]) if old.get("asof") else now
+        old["spiders"], old["blocked"] = spider_runs(at, old.get("sources") or {}, old.get("docs") or [], old.get("schedule") or [], old)
+        old["brain"] = brain_hint(a.out)
+        _write_json(a.out, old)
+        print(f"crawler: annotated {len(old['spiders'])} spiders, {len(old['blocked'])} blocked")
+        return 0
     only = {x.strip() for x in a.only.split(",") if x.strip()} or None
     if a.wake:
         due = due_sources(now)
@@ -1522,7 +1634,7 @@ def main(argv=None) -> int:
         only = (only or set()) | due
         only &= {"nq", "fomc", "ust", "sec", "hunter", "diver", "sentinel", "courier"}
     fetcher = Polite(fresh=a.wake or bool(only))
-    res = build(old, offline=a.offline, all_cos=a.all, now=now, fetcher=fetcher, only=only)
+    res = build(old, offline=a.offline, all_cos=a.all, now=now, fetcher=fetcher, only=only, out_path=a.out)
     if not res["docs"]:
         print("crawler: no document built, nothing written", file=sys.stderr)
         return 1
