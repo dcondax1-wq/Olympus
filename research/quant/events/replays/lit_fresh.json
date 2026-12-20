@@ -1,1 +1,135 @@
-{"v":1,"s":"lit","ok":false,"stored_end":"2026-10-14","data_to":"2026-12-18","sessions":1323,"parity":{"stored":631,"rerun_to_stored_end":632,"identical":false,"params_match":true},"n_new":13,"usd_new":-1645.4,"trades":[],"built":"2026-12-20 15:52 UTC"}
+{
+ "s": "lit",
+ "stored_end": "2026-10-14",
+ "data_to": "2026-12-18",
+ "params_match": true,
+ "parity_diff": {
+  "only_rerun": [
+   [
+    "2022-09-09",
+    1662731700,
+    "LONG"
+   ],
+   [
+    "2022-10-31",
+    1667235600,
+    "SHORT"
+   ]
+  ],
+  "only_stored": [
+   [
+    "2022-09-09",
+    1662740700,
+    "SHORT"
+   ]
+  ],
+  "same_key_diff_r": 29
+ },
+ "n_new": 13,
+ "trades": [
+  {
+   "day": "2026-10-26",
+   "entry_t": 1793018220,
+   "side": "SHORT",
+   "r": 0.004,
+   "pnl": 0.6,
+   "exit": "BE"
+  },
+  {
+   "day": "2026-10-27",
+   "entry_t": 1793095920,
+   "side": "SHORT",
+   "r": -1.014,
+   "pnl": -137.4,
+   "exit": "STOP"
+  },
+  {
+   "day": "2026-10-28",
+   "entry_t": 1793173380,
+   "side": "SHORT",
+   "r": -1.022,
+   "pnl": -347.6,
+   "exit": "STOP"
+  },
+  {
+   "day": "2026-11-03",
+   "entry_t": 1793738340,
+   "side": "LONG",
+   "r": 0.203,
+   "pnl": 27.6,
+   "exit": "TIME"
+  },
+  {
+   "day": "2026-11-10",
+   "entry_t": 1794299580,
+   "side": "LONG",
+   "r": -1.017,
+   "pnl": -230.8,
+   "exit": "STOP"
+  },
+  {
+   "day": "2026-11-11",
+   "entry_t": 1794387360,
+   "side": "SHORT",
+   "r": -0.315,
+   "pnl": -41.9,
+   "exit": "CUT_T15"
+  },
+  {
+   "day": "2026-11-16",
+   "entry_t": 1794827760,
+   "side": "LONG",
+   "r": -1.015,
+   "pnl": -128.9,
+   "exit": "STOP"
+  },
+  {
+   "day": "2026-12-01",
+   "entry_t": 1796133840,
+   "side": "LONG",
+   "r": -1.019,
+   "pnl": -304.2,
+   "exit": "STOP"
+  },
+  {
+   "day": "2026-12-02",
+   "entry_t": 1796207640,
+   "side": "LONG",
+   "r": 0.006,
+   "pnl": 1.2,
+   "exit": "BE"
+  },
+  {
+   "day": "2026-12-03",
+   "entry_t": 1796290140,
+   "side": "LONG",
+   "r": -1.018,
+   "pnl": -211.8,
+   "exit": "STOP"
+  },
+  {
+   "day": "2026-12-15",
+   "entry_t": 1797333900,
+   "side": "LONG",
+   "r": 0.008,
+   "pnl": 3.0,
+   "exit": "BE"
+  },
+  {
+   "day": "2026-12-17",
+   "entry_t": 1797491400,
+   "side": "SHORT",
+   "r": -0.495,
+   "pnl": -119.8,
+   "exit": "CUT_T15"
+  },
+  {
+   "day": "2026-12-18",
+   "entry_t": 1797598800,
+   "side": "SHORT",
+   "r": -1.012,
+   "pnl": -155.4,
+   "exit": "STOP"
+  }
+ ]
+}
