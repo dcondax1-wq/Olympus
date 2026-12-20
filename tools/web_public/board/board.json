@@ -1,7 +1,7 @@
 {
  "v": 1,
  "kind": "olympus-board",
- "t": 1797716905,
+ "t": 1797737319,
  "src": "cloud",
  "pc": {
   "t": null,
@@ -31,7 +31,7 @@
    "target_balance": 53000.0,
    "chip": "eval",
    "plan_only": false,
-   "age_s": 161547
+   "age_s": 181961
   },
   {
    "key": "atlas",
@@ -58,7 +58,7 @@
    ],
    "chip": "funded",
    "plan_only": false,
-   "age_s": 161547
+   "age_s": 181961
   },
   {
    "key": "rapid1",
@@ -85,7 +85,7 @@
    "target_balance": 26500.0,
    "chip": "eval",
    "plan_only": false,
-   "age_s": 161541
+   "age_s": 181955
   },
   {
    "key": "rapid2",
@@ -107,7 +107,7 @@
    "target_balance": 26500.0,
    "chip": "eval",
    "plan_only": false,
-   "age_s": 161541
+   "age_s": 181955
   },
   {
    "key": "fresh25",
@@ -129,10 +129,17 @@
    "target_balance": 26500.0,
    "chip": "eval",
    "plan_only": false,
-   "age_s": 161541
+   "age_s": 181955
   }
  ],
  "events": [
+  {
+   "id": "3451f3c65fa9",
+   "t": 1797737319,
+   "kind": "claude_note",
+   "text": "JARVIS back (Phase 1, le-public-v374 / jarvis-v152): the JARVIS tab answers through the full brain (accounts, bots, payouts, planner, research). Open chat needs the free AI key: tap 'Basic brain · connect the free AI'. Fixed: the HUD and Brief me said 'live' with NinjaTrader closed; now 'NT CLOSED /",
+   "src": "claude"
+  },
   {
    "id": "37cbd795359f",
    "t": 1797716905,
