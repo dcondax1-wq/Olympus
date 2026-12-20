@@ -7,7 +7,7 @@ Paper research only. Nothing live changed. Full numbers: `research/quant/edge/RE
 | What | Result |
 |---|---|
 | ATLAS, fresh Oct 17 - Dec 17 (never used by any fit) | Still trading like 2026: 32 trades, PF 2.02, +$5,231 at $250 a trade (+$2,497/month; +$687/month per micro) |
-| LIT, fresh Oct 17 - Dec 17 | Worst stretch in its 2026 record: 12 trades, 4 wins, PF 0.02, -$1,490 at base size (-$711/month; -$357/month per micro), 1.4 trades a week instead of 3 |
+| LIT, fresh Oct 17 - Dec 17 | Worst stretch in its 2026 record: 12 trades, 0 real winners (7 stops, 2 cuts, 3 breakevens), PF 0.02, -$1,490 at base size (-$711/month; -$357/month per micro), 1.4 trades a week instead of 3 |
 | Live vs replay (public trades file, to 12-15) | Every live trade was also a replay trade, same minute, same side. LIT fills = backtest (-0.003R). ATLAS: one hand-moved stop on 12-04 cost 1.86R (~$465 at $250); one 0.44R slippage on 12-09 |
 | Why 2026 #1 | LIT's 2026 edge is mostly its 1-minute entry. On 5m bars only, LIT's Jan-Jun drops from +$32.3k to +$5.3k. 2021-25 has no 1m data, so "LIT loses in 2021-25" is not a fair test of today's LIT |
 | Why 2026 #2 | NQ moves 65% more points a day (438 vs 265) but the same in % (1.6%). The bots' rules are in points, tuned at NQ 25-30k |

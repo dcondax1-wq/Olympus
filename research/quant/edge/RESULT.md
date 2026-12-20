@@ -12,11 +12,13 @@ Size: LIT at its base rule ($800 risk up to a 20-pt stop, max 40 micros), ATLAS 
 | LIT | 2021-11..2025-12 | 2.31 | 53.9 | 1.02 | +1,803 | +34 | 19,345 | +0.02 | +15 |
 | LIT | 2026 Jan-Jun (pick) | 3.10 | 58.8 | 4.79 | +32,285 | +5,256 | 2,196 | +0.77 | +666 |
 | LIT | 2026 Jul 1-Oct 16 (check) | 2.56 | 50.0 | 2.92 | +9,968 | +2,684 | 1,396 | +0.75 | +777 |
-| LIT | **FRESH Oct 17-Dec 17** | **1.36** | **33.3** | **0.02** | **-1,490** | **-711** | 1,491 | **-0.56** | **-357** |
+| LIT | **FRESH Oct 17-Dec 17** | **1.36** | **33.3 (0 real winners)** | **0.02** | **-1,490** | **-711** | 1,491 | **-0.56** | **-357** |
 | ATLAS | 2021-11..2025-12 | 5.07 | 37.2 | 1.09 | +15,162 | +287 | 12,430 | +0.05 | +132 |
 | ATLAS | 2026 Jan-Jun | 4.34 | 54.5 | 3.02 | +25,737 | +4,190 | 1,533 | +0.92 | +1,329 |
 | ATLAS | 2026 Jul 1-Oct 16 | 3.27 | 56.9 | 2.73 | +8,228 | +2,215 | 1,224 | +0.65 | +955 |
 | ATLAS | **FRESH Oct 17-Dec 17** | **3.64** | 37.5 | **2.02** | **+5,231** | **+2,497** | 1,303 | **+0.65** | **+687** |
+
+LIT fresh trades: 0 real winners in 12 (7 stops, 2 fifteen-minute cuts, 3 breakeven / time exits at +0.004..+0.2R); the 33% "win" is those tiny breakevens. Confirmed independently by the day-1220-quant-events lane.
 
 How unusual is the fresh window (12 / 32 trades resampled 20,000 times from each era's trades):
 - LIT -6.7R in 12 trades: 1.4% chance if it still trades like 2026, 7.6% if it trades like 2021-25. Worse than both.
