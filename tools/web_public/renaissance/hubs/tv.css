@@ -32,8 +32,8 @@
 .tv-wd.is-today span b { color: var(--hub-ink); font-weight: 600; }
 .tv-wd.is-today .bar { fill: color-mix(in srgb, var(--hub-acc) 40%, transparent); }
 :where(:root[data-theme="light"]) .tv-wd .now { stroke: #101318; }
-:where(:root[data-theme="light"]) .tv-wd .bar { fill: color-mix(in srgb, var(--hub-acc-l, #101318) 20%, transparent); }
-:where(:root[data-theme="light"]) .tv-wd.is-today .bar { fill: color-mix(in srgb, var(--hub-acc-l, #101318) 32%, transparent); }
+:where(:root[data-theme="light"]) .tv-wd .bar { fill: rgba(16, 19, 24, 0.1); }
+:where(:root[data-theme="light"]) .tv-wd.is-today .bar { fill: rgba(16, 19, 24, 0.18); }
 :where(:root[data-theme="light"]) .tv-wd .trk { fill: rgba(16, 19, 24, 0.05); }
 :where(:root[data-theme="light"]) .tv-wd .med { stroke: var(--hub-acc-l, #101318); }
 
