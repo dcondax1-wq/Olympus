@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="../obsidian.css">
 <link rel="stylesheet" href="hubs.css?v=4">
 <link rel="stylesheet" href="hubs2.css?v=1">
+<link rel="stylesheet" href="earnings.css?v=1"><!-- day-1220-hubs-twins: season band, chips with dates, the report card -->
 <script src="../../olympus/perf.js?v=p4"></script><!-- OlyPerf: tier, dpr cap, the WebGL budget, the one shared frame loop -->
 </head>
 <!-- DATA HUB 9 (day-1219-newhubs, owner 12-19: "Lock in with all of the data ports ... get more data hubs").
@@ -38,6 +39,11 @@
     <p class="hub-kick"><b>8 NQ heavyweights</b> · SEC 8-K · <span data-k="span">—</span></p>
     <div class="hub-row"><h1>Earnings radar</h1><p class="hub-big"><span data-k="big">—</span><small data-k="bigK">to the next print (expected)</small></p></div>
     <p class="hub-cap" data-k="cap"></p>
+    <div class="er-season" id="erSeason">
+      <p class="er-k"><span>Report season · next 13 weeks</span><span class="er-w" id="erWeight"></span></p>
+      <div class="er-band" id="erBand" role="img" aria-label="Which weeks carry the biggest Nasdaq companies' reports"></div>
+      <p class="er-bandk" id="erBandK"></p>
+    </div>
     <div class="er-chips" id="erChips" role="group" aria-label="Pick a company"></div>
     <div class="er-sel" id="erSel" hidden></div>
     <ul class="hub-stats">
@@ -52,6 +58,6 @@
     </nav>
   </div>
 </section>
-<script type="module" src="s_earnings.js?v=6"></script>
+<script type="module" src="s_earnings.js?v=7"></script>
 </body>
 </html>

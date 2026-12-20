@@ -28,7 +28,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 SRC = os.path.join(ROOT, "data", "NQ_15m.csv")
 OUT = os.path.join(ROOT, "tools", "web_public", "nq", "hubs", "twin_days.json")
+EVENTS = os.path.join(ROOT, "data", "news", "events.csv")          # FOMC / CPI / jobs / PPI ... (engine/news_official.py, official sites)
+EARN = os.path.join(ROOT, "tools", "web_public", "nq", "hubs", "earnings.json")   # the 8 heavyweights' report dates (earnings_build.py)
 ET = ZoneInfo("America/New_York")
+FLAT = 0.1                       # a next session that moved less than a tenth of a normal day's range is "flat"
 STEPS = 46                       # 30-min closes in a 23-hour session (18:00 -> 17:00 ET)
 ATR_N = 20
 
@@ -97,9 +100,11 @@ def twins_for(i: int, sess: list, sh: list, k: int) -> list:
     return c[:k]
 
 
-def score(sess: list, sh: list, k: int, since: str = "2022-01-01") -> dict:
-    """Walk-forward: twins' majority next-session direction vs the real one."""
+def score(sess: list, sh: list, k: int, since: str = "2022-01-01", recent_n: int = 20) -> dict:
+    """Walk-forward: twins' majority next-session direction vs the real one. Also: the last `recent_n` calls one by one, the last 60,
+    and the rate by how strongly the twins agreed (5-0, 4-1, 3-2 for k = 5)."""
     hits = tries = up = 0
+    rows, agree = [], {}
     for i in range(ATR_N + 60, len(sess) - 1):
         if sess[i]["d"] < since or not sh[i] or not sh[i + 1]:
             continue
@@ -108,16 +113,63 @@ def score(sess: list, sh: list, k: int, since: str = "2022-01-01") -> dict:
             continue
         ups = sum(1 for _, j in tw if sess[j + 1]["c"] > sess[j + 1]["o"])
         real = sess[i + 1]["c"] > sess[i + 1]["o"]
+        call = ups * 2 > k
         tries += 1
         up += real
-        hits += (ups * 2 > k) == real
+        hits += call == real
+        key = f"{max(ups, k - ups)}-{min(ups, k - ups)}"
+        a = agree.setdefault(key, [0, 0])
+        a[0] += call == real
+        a[1] += 1
+        rows.append({"d": sess[i + 1]["d"], "call": "up" if call else "down", "real": "up" if real else "down", "right": call == real})
+    last60 = rows[-60:]
     return {"hits": hits, "tries": tries, "always_up": up, "since": since,
+            "last60": [sum(r["right"] for r in last60), len(last60)], "recent": rows[-recent_n:],
+            "agree": {kk: agree[kk] for kk in sorted(agree, reverse=True)},
             "what": "Walk-forward since " + since[:4] + ": the twins' majority (next session up or down) vs what happened; only "
                     "sessions before each day were candidates. 'Always up' is the naive call."}
 
 
-def build(sess: list, k: int = 5, do_score: bool = True) -> dict:
+def read_events(path: str = EVENTS, earn_path: str = EARN) -> dict:
+    """date -> short plain names of that day's scheduled releases (official calendar + the 8 heavyweights' reports). {} when missing."""
+    out: dict = {}
+
+    def add(d, name):
+        lst = out.setdefault(d, [])
+        if name not in lst:
+            lst.append(name)
+    try:
+        with open(path, newline="", encoding="utf-8") as fh:
+            for r in csv.DictReader(fh):
+                d, ev = (r.get("date") or "").strip(), (r.get("event") or "").strip()
+                if not d or not ev or (r.get("impact") or "high").strip().lower() != "high":
+                    continue
+                add(d, short_event(ev))
+    except OSError:
+        pass
+    try:
+        with open(earn_path, encoding="utf-8") as fh:
+            for c in json.load(fh).get("cos", []):
+                for iso in c.get("releases") or []:
+                    add(iso[:10], f"{c.get('tick')} report")
+    except (OSError, ValueError, AttributeError):
+        pass
+    return out
+
+
+def short_event(ev: str) -> str:
+    e = ev.lower()
+    for key, name in (("fomc minutes", "Fed minutes"), ("fomc", "Fed decision"), ("non-farm", "Jobs report"), ("payroll", "Jobs report"),
+                      ("core cpi", "CPI"), ("cpi", "CPI"), ("ppi", "PPI"), ("pce", "PCE"), ("gdp", "GDP"), ("ism", "ISM"),
+                      ("unemployment claims", "Jobless claims"), ("jolts", "Job openings"), ("retail sales", "Retail sales")):
+        if key in e:
+            return name
+    return ev.split("(")[0].strip()[:28]
+
+
+def build(sess: list, k: int = 5, do_score: bool = True, events: dict | None = None) -> dict:
     sh = shapes(sess)
+    events = read_events() if events is None else events
     i = len(sess) - 1
     while i > ATR_N and not sh[i]:
         i -= 1
@@ -132,8 +184,13 @@ def build(sess: list, k: int = 5, do_score: bool = True) -> dict:
         twins.append({"d": sess[j]["d"], "sim": round(max(0.0, 1 - d / 0.8) * 100), "rms": round(d, 3),
                       "path": [round(x, 3) for x in sh[j]["v"]],
                       "next_d": nx["d"], "next": [round(x, 3) for x in nv],
-                      "next_move": round(nv[-1], 3), "next_hi": round(max(nv), 3), "next_lo": round(min(nv), 3)})
+                      "next_move": round(nv[-1], 3), "next_hi": round(max(nv), 3), "next_lo": round(min(nv), 3),
+                      "dow": dt.date.fromisoformat(sess[j]["d"]).strftime("%a"),
+                      "day_pts": round(sess[j]["c"] - sess[j]["o"]), "day_rng": round(sess[j]["h"] - sess[j]["l"]),
+                      "events": events.get(sess[j]["d"], [])[:4], "next_events": events.get(nx["d"], [])[:4],
+                      "next_dir": "flat" if abs(nv[-1]) < FLAT else ("up" if nv[-1] > 0 else "down")})
     ups = sum(1 for t in twins if t["next_move"] > 0)
+    bar = {x: sum(1 for t in twins if t["next_dir"] == x) for x in ("up", "flat", "down")}
     moves = sorted(t["next_move"] for t in twins)
     med = moves[len(moves) // 2]
     s = sess[i]
@@ -141,15 +198,29 @@ def build(sess: list, k: int = 5, do_score: bool = True) -> dict:
         "id": "twin_days", "v": 1, "asof": s["d"], "built": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
         "src": "data/NQ_15m.csv (CME NQ1! futures)", "unit": "path = 30-min closes minus the session open, in 20-session average ranges",
         "today": {"d": s["d"], "atr": round(atr, 2), "open": s["o"], "close": s["c"], "move": round(me["v"][-1], 3),
-                  "path": [round(x, 3) for x in me["v"]]},
+                  "path": [round(x, 3) for x in me["v"]], "events": events.get(s["d"], [])[:4]},
         "twins": twins,
-        "verdict": {"up": ups, "n": len(twins), "median_move": med, "median_pts": round(med * atr),
+        "verdict": {"up": ups, "n": len(twins), "median_move": med, "median_pts": round(med * atr), "bar": bar, "flat_under": FLAT,
                     "say": (f"{ups} of {len(twins)} twins went up the next session" if ups * 2 > len(twins)
                             else f"{len(twins) - ups} of {len(twins)} twins went down the next session")},
     }
     if do_score:
         out["score"] = score(sess, sh, k)
+    out["headline"] = headline(out)
     return out
+
+
+def headline(d: dict) -> str:
+    """One plain sentence for the shared strip: what the twins say today and how much to trust it."""
+    v, sc = d["verdict"], d.get("score") or {}
+    b, n = v["bar"], v["n"]
+    lead = max(("up", "down", "flat"), key=lambda x: (b[x], x == "flat"))
+    said = (f"{b[lead]} of {n} look-alike days " + {"up": "rose", "down": "fell", "flat": "went nowhere"}[lead] + " the next session")
+    if b[lead] * 2 <= n:
+        said = f"The {n} look-alike days were mixed ({b['up']} up, {b['down']} down, {b['flat']} flat) the next session"
+    if sc.get("tries"):
+        return said + f"; their calls have been right {round(100 * sc['hits'] / sc['tries'])}% of the time, about a coin flip, so context only."
+    return said + "; context only."
 
 
 def main(argv=None) -> int:

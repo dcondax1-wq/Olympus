@@ -1,0 +1,62 @@
+/* Hub 07 Twin days, the sheet's own parts (day-1220-hubs-twins, owner 12-20 "make each one look better with more information"):
+   the scrub chart (touch / mouse drag reads any half hour), the verdict bar (up / flat / down next session), the last 20 calls as dots,
+   and one chip per twin (its date, how alike, that day's releases, what came next; brighter = more alike). Silver accent, cyan up, pink
+   down, as in the 3D view; darker inks in light mode. */
+.hub-twins { --tw-up: #6FE8FF; --tw-dn: #FF6FAE; --tw-fl: #A3AAB6; --tw-now: #EEF1F5; }
+:where(:root[data-theme="light"]) .hub-twins { --tw-up: #087C9C; --tw-dn: #C21E6A; --tw-fl: #5E6673; --tw-now: #101318; }
+
+.tw-chart { position: relative; margin: 10px 0 0; }
+.tw-svg { display: block; width: 100%; height: 76px; touch-action: none; cursor: crosshair; border-radius: 8px;
+  background: linear-gradient(90deg, transparent 49.8%, var(--hub-hair) 49.8%, var(--hub-hair) 50.2%, transparent 50.2%); }
+.tw-svg path { fill: none; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }
+.tw-svg .zero { stroke: var(--hub-hair2); stroke-width: 1; stroke-dasharray: 2 3; }
+.tw-svg .now { stroke: var(--tw-now); stroke-width: 2; }
+.tw-svg .now-g { stroke: var(--tw-now); stroke-width: 6; opacity: .14; }
+.tw-svg .gh { stroke: var(--tw-now); stroke-width: 1; }
+.tw-svg .up { stroke: var(--tw-up); }
+.tw-svg .down { stroke: var(--tw-dn); }
+.tw-svg .flat { stroke: var(--tw-fl); }
+.tw-svg .cur { stroke: var(--hub-ink); stroke-width: 1; opacity: 0; }
+.tw-svg circle { opacity: 0; stroke: none; }
+.tw-svg.is-scrub .cur, .tw-svg.is-scrub circle { opacity: 1; }
+.tw-svg circle.up { fill: var(--tw-up); } .tw-svg circle.down { fill: var(--tw-dn); } .tw-svg circle.flat { fill: var(--tw-fl); } .tw-svg circle.now { fill: var(--tw-now); }
+.tw-svg.has-pick path.tw-t:not(.is-pick) { opacity: .18 !important; }
+.tw-read { margin: 4px 0 0; min-height: 16px; font: 500 10px/16px var(--hub-mono); letter-spacing: .04em; color: var(--hub-dim);
+  white-space: nowrap; overflow: hidden; font-variant-numeric: tabular-nums; }
+.tw-read b { color: var(--hub-ink); font-weight: 600; }
+
+.tw-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 8px 0 0; }
+.tw-verdict, .tw-hit { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.tw-k { font: 500 9px/12px var(--hub-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--hub-dim); }
+.tw-vk { font: 500 10px/13px var(--hub-mono); letter-spacing: .02em; color: var(--hub-ink); font-variant-numeric: tabular-nums; }
+.tw-vbar { display: flex; height: 8px; border-radius: 4px; overflow: hidden; gap: 2px; }
+.tw-vbar i { display: block; height: 100%; border-radius: 2px; transition: flex-grow .6s ease; }
+.tw-vbar i.up { background: var(--tw-up); box-shadow: 0 0 8px var(--tw-up); }
+.tw-vbar i.flat { background: var(--tw-fl); }
+.tw-vbar i.down { background: var(--tw-dn); box-shadow: 0 0 8px var(--tw-dn); }
+.tw-dots { display: flex; gap: 3px; height: 8px; align-items: center; }
+.tw-dots i { flex: 1 1 0; max-width: 8px; height: 8px; border-radius: 50%; box-sizing: border-box; background: var(--hub-hair2); transform: scale(.6); }
+.tw-dots i.ok { transform: none; background: var(--hub-acc-ink); box-shadow: 0 0 6px color-mix(in srgb, var(--hub-acc) 60%, transparent); }
+
+.tw-list { display: flex; gap: 6px; margin: 10px -16px 0; padding: 2px 16px 4px; overflow-x: auto; scroll-snap-type: x mandatory;
+  scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+.tw-list::-webkit-scrollbar { display: none; }
+.tw-chip { flex: 0 0 auto; width: 118px; scroll-snap-align: start; display: flex; flex-direction: column; gap: 2px; padding: 6px 8px 7px;
+  border-radius: 10px; border: 1px solid var(--hub-hair); background: transparent; color: var(--hub-ink); text-align: left; cursor: pointer;
+  font: 500 10px/13px var(--hub-mono); -webkit-tap-highlight-color: transparent;
+  box-shadow: inset 0 0 calc(6px + 10px * var(--g, .5)) color-mix(in srgb, var(--tw-c) calc(6% + 22% * var(--g, .5)), transparent); }
+.tw-chip b { font-weight: 600; font-size: 11px; letter-spacing: .02em; display: flex; align-items: center; gap: 5px; }
+.tw-chip b::before { content: ""; flex: 0 0 auto; width: 7px; height: 7px; border-radius: 50%; background: var(--tw-c);
+  opacity: calc(.45 + .55 * var(--g, .5)); box-shadow: 0 0 calc(3px + 9px * var(--g, .5)) var(--tw-c); }
+.tw-chip .s { color: var(--hub-dim); letter-spacing: .04em; }
+.tw-chip .e { color: var(--hub-ink); overflow: hidden; white-space: nowrap; }
+.tw-chip .n { color: var(--tw-c); font-weight: 600; }
+.tw-chip[aria-pressed="true"] { border-color: var(--tw-c); background: color-mix(in srgb, var(--tw-c) 12%, transparent); }
+.tw-chip:active { transform: scale(.97); }
+.tw-chip:focus-visible { outline: 2px solid var(--hub-acc); outline-offset: 2px; }
+
+/* the phone: the chart, bars and chips take the long caption's place (the chart says the same thing, live) */
+@media (max-width: 899px) { body.hub-twins .hub-card .hub-cap, body.hub-twins.has-one .hub-card .hub-cap.is-open { display: none; } }
+@media (max-height: 760px) { .hub-twins .tw-row { display: none; } .tw-svg { height: 60px; } }
+@media (min-width: 900px) { .tw-svg { height: 96px; } .tw-chip { width: 124px; } }
+@media (prefers-reduced-motion: reduce) { .tw-vbar i { transition: none; } }
