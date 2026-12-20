@@ -153,8 +153,16 @@ def t_lit_port_plumbing():
         check("es dry run stored", r["trades"] > 50 and "placebo_direction" in r and "corr_daily_vs_bots" in r)
 
 
+def t_atlas_parity():
+    """ATLAS port with the stored ES settings reproduces research/second/atlas_es_trades.json trade for trade."""
+    from tools.quant import atlas_port as AP
+    r = AP.parity()
+    check("atlas port parity on ES", all(v["stored"] == v["now"] == v["same"] > 50 for v in r.values()), str(r))
+
+
 if __name__ == "__main__":
-    for f in (t_instruments, t_names, t_harness, t_importer_synthetic, t_roll_finder_real, t_release_rule, t_lit_port_plumbing):
+    for f in (t_instruments, t_names, t_harness, t_importer_synthetic, t_roll_finder_real, t_release_rule, t_lit_port_plumbing,
+              t_atlas_parity):
         try:
             f()
         except Exception as e:  # noqa: BLE001
