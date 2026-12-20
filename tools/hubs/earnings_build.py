@@ -49,6 +49,8 @@ COS = [("NVDA", 1045810), ("MSFT", 789019), ("AAPL", 320193), ("AMZN", 1018724),
 NAMES = {"NVDA": "NVIDIA", "MSFT": "Microsoft", "AAPL": "Apple", "AMZN": "Amazon", "AVGO": "Broadcom", "META": "Meta",
          "GOOGL": "Alphabet", "TSLA": "Tesla"}
 YEARS = 3
+WEIGHTS = os.path.join(HERE, "ndx_weights.json")      # hand-kept approximate Nasdaq-100 weights (no free automatic source reachable)
+EPS_URL = "https://data.sec.gov/api/xbrl/companyconcept/CIK{cik:010d}/us-gaap/EarningsPerShareDiluted.json"
 MIN_GAP_DAYS = 45            # two 2.02 filings closer than this: the later one is the quarter's print (TSLA files deliveries as 2.02 too)
 
 
@@ -200,18 +202,101 @@ def baseline(bars: dict, ix: dict, skip: set, since: dt.date) -> dict:
     return {"n": len(pts), "abs_pts": round(statistics.fmean(pts), 1), "abs_pct": round(statistics.fmean(pcts), 3)}
 
 
+# ---------------------------------------------------------------- SEC: earnings per share per quarter (XBRL)
+def _days(a: str, b: str) -> int:
+    return (dt.date.fromisoformat(b) - dt.date.fromisoformat(a)).days
+
+
+def quarters(concept: dict) -> list:
+    """SEC companyconcept EarningsPerShareDiluted -> [{"end", "eps", "q4": bool}] one per fiscal quarter, oldest first.
+    3-month facts as filed (the latest filing wins, so split-restated values replace old ones); a Q4 = the full year minus the
+    three quarters inside it (marked q4: SEC has no separate Q4 figure)."""
+    rows = (concept.get("units") or {}).get("USD/shares") or []
+    q, fy = {}, {}
+    for r in rows:
+        try:
+            st, en, v, fl = r["start"], r["end"], float(r["val"]), r.get("filed") or ""
+            n = _days(st, en)
+        except (KeyError, TypeError, ValueError):
+            continue
+        box = q if 80 <= n <= 100 else fy if 350 <= n <= 380 else None
+        if box is None:
+            continue
+        k = (st, en)
+        if k not in box or fl >= box[k][1]:
+            box[k] = (v, fl)
+    out = {en: {"end": en, "eps": round(v, 4), "q4": False} for (st, en), (v, _) in q.items()}
+    for (st, en), (v, _) in fy.items():
+        if en in out:
+            continue
+        inside = [qv for (qs, qe), (qv, _) in q.items() if qs >= st and qe < en]
+        if len(inside) == 3:
+            out[en] = {"end": en, "eps": round(v - sum(inside), 4), "q4": True}
+    return [out[k] for k in sorted(out)]
+
+
+def eps_for(release_day: str, qs: list):
+    """The quarter a release reports (the latest quarter end 10-80 days before it) + EPS vs the same quarter a year earlier."""
+    cand = [x for x in qs if 10 <= _days(x["end"], release_day) <= 80]
+    if not cand:
+        return None
+    cur = cand[-1]
+    prev = next((x for x in qs if 350 <= _days(x["end"], cur["end"]) <= 380), None)
+    out = {"q_end": cur["end"], "eps": cur["eps"], "derived": cur["q4"]}
+    if prev is not None:
+        out["eps_prev"] = prev["eps"]
+        out["grew"] = cur["eps"] > prev["eps"]
+        if prev["eps"] > 0:
+            out["yoy_pct"] = round((cur["eps"] / prev["eps"] - 1) * 100, 1)
+    return out
+
+
+def bell_of(rel: list) -> dict:
+    """before / after the cash session, from the SEC acceptance times on file, + the usual time (median, ET)."""
+    mins = sorted(int(x[11:13]) * 60 + int(x[14:16]) for x in rel if len(x) >= 16)
+    if not mins:
+        return {"bell": None, "usual_at": None}
+    m = mins[len(mins) // 2]
+    return {"bell": "after" if m >= 16 * 60 else "before" if m < 9 * 60 + 30 else "during", "usual_at": f"{m // 60:02d}:{m % 60:02d}"}
+
+
+def read_weights(path: str = WEIGHTS) -> dict:
+    try:
+        with open(path, encoding="utf-8") as fh:
+            d = json.load(fh)
+        return {"asof": d.get("asof"), "w": {k: float(v) for k, v in (d.get("weights") or {}).items()}}
+    except (OSError, ValueError, AttributeError, TypeError):
+        return {"asof": None, "w": {}}
+
+
+def season(cos: list, today: dt.date, weeks: int = 13) -> list:
+    """The next 13 weeks (Monday-start): which heavyweights are expected to report in each, and their combined NQ weight."""
+    mon = today - dt.timedelta(days=today.weekday())
+    out = []
+    for k in range(weeks):
+        a = mon + dt.timedelta(days=7 * k)
+        b = a + dt.timedelta(days=6)
+        ts = [c for c in cos if c.get("next") and a.isoformat() <= c["next"] <= b.isoformat()]
+        out.append({"wk": a.isoformat(), "ticks": [c["tick"] for c in ts],
+                    "weight": round(sum(c.get("weight") or 0 for c in ts), 1)})
+    return out
+
+
 # ---------------------------------------------------------------- build
-def company(tick: str, rel: list, bars: dict, ix: dict, today: dt.date) -> dict:
+def company(tick: str, rel: list, bars: dict, ix: dict, today: dt.date, qs: list | None = None) -> dict:
     hist = []
     for iso in rel:
         t = dt.datetime.fromisoformat(iso)
         r = reaction(bars, ix, t.date())
         if r:
             r["at"] = t.strftime("%H:%M")
+            e = eps_for(t.date().isoformat(), qs or [])
+            if e:
+                r["eps"] = e
             hist.append(r)
     nxt, basis = next_expected(rel, today)
     out = {"tick": tick, "name": NAMES[tick], "prints": len(hist), "releases": rel, "hist": hist, "next": nxt, "next_basis": basis,
-           "next_label": "expected"}
+           "next_label": "expected", **bell_of(rel)}
     if hist:
         out["abs_pts"] = round(statistics.fmean(abs(h["mv"]) for h in hist), 1)
         out["abs_pct"] = round(statistics.fmean(abs(h["pct"]) for h in hist), 3)
@@ -228,6 +313,8 @@ def build(old: dict | None, offline: bool = False, now: dt.datetime | None = Non
     today = now.date()
     old = old or {}
     old_rel = {c.get("tick"): c.get("releases") or [] for c in old.get("cos", []) if isinstance(c, dict)}
+    old_q = {c.get("tick"): c.get("quarters") or [] for c in old.get("cos", []) if isinstance(c, dict)}
+    qs: dict = {}
     bars = bars if bars is not None else read_1h()
     ix = index_et(bars)
     sources, rel = {}, {}
@@ -252,7 +339,27 @@ def build(old: dict | None, offline: bool = False, now: dt.datetime | None = Non
         except Exception as e:  # noqa: BLE001 - one company failing never stops the rest
             rel[tick] = old_rel.get(tick, []); sources[tick] = f"kept old ({e})"[:160]
         time.sleep(0.25)
-    cos = [company(t, rel[t], bars, ix, today) for t, _ in COS if rel.get(t)]
+        try:                                                            # earnings per share per quarter (SEC XBRL)
+            got_q = quarters(json.loads(fetcher(EPS_URL.format(cik=cik)).decode("utf-8")))
+            if len(got_q) < 4:
+                raise ValueError(f"only {len(got_q)} quarters")
+            qs[tick] = got_q
+        except Exception as e:  # noqa: BLE001
+            qs[tick] = old_q.get(tick, []); sources[tick] += f"; eps kept old ({e})"[:120]
+        time.sleep(0.25)
+    for tick, _ in COS:
+        if offline:
+            qs[tick] = old_q.get(tick, [])
+    wt = read_weights()
+    cos = []
+    for t, _ in COS:
+        if not rel.get(t):
+            continue
+        c = company(t, rel[t], bars, ix, today, qs.get(t))
+        c["quarters"] = qs.get(t, [])[-12:]
+        if t in wt["w"]:
+            c["weight"] = wt["w"][t]
+        cos.append(c)
     skip = set()
     for c in cos:
         for h in c["hist"]:
@@ -269,10 +376,32 @@ def build(old: dict | None, offline: bool = False, now: dt.datetime | None = Non
                "last": {"tick": next(c["tick"] for c in cos if last in c["hist"]), **last} if last else None}
     if summary["abs_pct"] and base.get("abs_pct"):
         summary["x_base"] = round(summary["abs_pct"] / base["abs_pct"], 2)
+    summary["weight"] = round(sum(c.get("weight") or 0 for c in cos), 1) if wt["w"] else None
+    summary["weight_asof"] = wt["asof"]
+    summary["season"] = season(cos, today)
+    eh = [h["eps"] for c in cos for h in c["hist"][-8:] if h.get("eps") and "grew" in h["eps"]]
+    summary["eps_grew"] = [sum(1 for e in eh if e["grew"]), len(eh)]
     bar_last = dt.datetime.fromtimestamp(bars["t"][-1], UTC).astimezone(ET).date().isoformat() if bars["t"] else None
-    return {"id": "earnings", "asof": now.isoformat(timespec="seconds"), "src": "SEC EDGAR 8-K item 2.02 + NQ futures 1h bars",
+    return {"id": "earnings", "headline": headline(summary, cos, today), "asof": now.isoformat(timespec="seconds"), "src": "SEC EDGAR 8-K item 2.02 + NQ futures 1h bars",
             "window": "16:00 ET release day -> 16:00 ET next trading day", "bars_to": bar_last, "cos": cos, "summary": summary,
             "sources": sources}
+
+
+def headline(s: dict, cos: list, today: dt.date) -> str:
+    """One plain sentence for the shared strip."""
+    nx = s.get("next")
+    w = s.get("weight")
+    lead = "These 8 companies are about " + (f"{round(w)}% of the NQ" if w else "half of the NQ")
+    if nx:
+        same = [c["tick"] for c in cos if c.get("next") == nx["d"]]
+        days = (dt.date.fromisoformat(nx["d"]) - today).days
+        when = "today" if days <= 0 else f"in {days} days"
+        lead += f"; next up {', '.join(same)} around {dt.date.fromisoformat(nx['d']).strftime('%b')} {int(nx['d'][8:])} ({when}, expected)"
+    if s.get("x_base"):
+        lead += f", and NQ moves about {s['x_base']:.1f}x a normal night the day after one of their reports."
+    else:
+        lead += "."
+    return lead
 
 
 def main(argv=None) -> int:

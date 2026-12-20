@@ -4,7 +4,11 @@
  * confirmed), its size = how far NQ futures moved on average the session after its prints (nq/hubs/earnings.json, built nightly by
  * tools/hubs/earnings_build.py from SEC 8-K item 2.02 release times + NQ 1h bars). A sweep arm circles; each body pings as it passes.
  * The soonest print stands in a light column. Tap a body (or its chip) for its history: a ring of bars around it, one per print
- * (green NQ up, red down, height = points). NQ points and % only, never a company $ figure; never an account file. */
+ * (green NQ up, red down, height = points). NQ points and % only, never a company $ figure; never an account file.
+ * day-1220-hubs-twins (owner 12-20 "make each one look better with more information"): a season heat band (13 weeks, brighter = more
+ * of the NQ reports that week), each chip with its next date, the report card (next date + before / after the bell from the SEC filing
+ * times, about how much of the NQ it is, the last 8 reports as mini bars = NQ's next-day move, a dot = earnings per share vs the same
+ * quarter a year earlier from SEC XBRL), and a plain line on how much the 8 weigh. Built with textContent, never markup from data. */
 import { boot, json, put, H, THREE } from './hubs.js?v=6';
 
 const R = 8.2, DAYS = 91, TAU = Math.PI * 2;
@@ -36,11 +40,40 @@ function countdown() {
   put('big', d + 'd ' + p2(hh) + ':' + p2(mm) + ':' + p2(ss));
 }
 
-function bars(c) {             /* the history as a small bar strip: one bar per print, up green / down red, height = |points| */
-  const h = c.hist.slice(-12), mx = Math.max(1, ...h.map((x) => Math.abs(x.mv))), w = 100 / Math.max(1, h.length);
-  return '<svg class="er-bars" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="20" x2="100" y2="20" />' +
-    h.map((x, i) => { const v = Math.abs(x.mv) / mx * 19; return '<rect class="' + (x.mv >= 0 ? 'up' : 'dn') + '" x="' + (i * w + w * 0.18).toFixed(2) + '" y="' + (x.mv >= 0 ? 20 - v : 20).toFixed(2) +
-      '" width="' + (w * 0.64).toFixed(2) + '" height="' + Math.max(0.6, v).toFixed(2) + '" />'; }).join('') + '</svg>';
+const el = (tag, cls, text) => { const e = DOC.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const clock = (hm) => { const m = /^(\d\d):(\d\d)/.exec(hm || ''); if (!m) return ''; const h = +m[1]; return (h % 12 || 12) + ':' + m[2] + (h < 12 ? ' AM' : ' PM'); };
+const bellTxt = (c) => (c.bell === 'after' ? 'After the close' : c.bell === 'before' ? 'Before the open' : c.bell === 'during' ? 'During the session' : 'Time not known')
+  + (c.usual_at ? ', SEC filing about ' + clock(c.usual_at) + ' ET' : '');
+
+/* the report card: the last 8 reports as mini bars (NQ's next-day move, up green / down red, height = %), a dot each for earnings per
+   share vs the same quarter a year earlier (filled = grew, ring = shrank, dotted = not on file) */
+function card(c, wAsof) {
+  const box = el('div', 'er-card');
+  const h = el('p', 'er-card-h'), nm = el('span'); nm.append(el('b', null, c.tick), ' ' + c.name); h.append(nm);
+  h.append(el('span', null, c.weight ? 'about ' + H.pts(c.weight, 1) + '% of NQ' : ''));
+  box.appendChild(h);
+  const days = c.ahead;
+  box.appendChild(el('p', 'er-card-n', 'Next report ' + (c.next ? H.md(c.next) + (days != null ? ' (in ' + days + ' d)' : '') + ', expected' : 'not known') + ' · ' + bellTxt(c) + '.'));
+  const hs = c.hist.slice(-8), mx = Math.max(0.5, ...hs.map((x) => Math.abs(x.pct)));
+  const mini = el('div', 'er-mini');
+  for (const x of hs) {
+    const m = el('div', 'er-m'), bx = el('span', 'bx'), bar = el('span', 'bar ' + (x.pct >= 0 ? 'up' : 'dn')), k = Math.max(0.04, Math.abs(x.pct) / mx) * 50;
+    bar.style.height = k.toFixed(1) + '%'; bar.style[x.pct >= 0 ? 'bottom' : 'top'] = '50%';
+    bx.appendChild(bar);
+    const e = x.eps, dot = el('span', 'eps' + (!e || e.grew == null ? ' na' : e.grew ? ' g' : ''));
+    m.append(bx, dot, el('small', null, (x.pct >= 0 ? '+' : '−') + H.pts(Math.abs(x.pct), 1) + '%'), el('small', null, H.md(x.d)));
+    m.title = H.md(x.d) + ': NQ ' + sgn(x.mv) + ' pts next day' + (e && e.grew != null ? '; earnings per share ' + (e.grew ? 'up' : 'down') + ' vs a year earlier' + (e.yoy_pct != null ? ' (' + (e.yoy_pct >= 0 ? '+' : '−') + H.pts(Math.abs(e.yoy_pct), 0) + '%)' : '') : '');
+    m.setAttribute('aria-label', m.title);
+    mini.appendChild(m);
+  }
+  box.appendChild(mini);
+  const grew = hs.filter((x) => x.eps && x.eps.grew).length, known = hs.filter((x) => x.eps && x.eps.grew != null).length, upN = hs.filter((x) => x.mv > 0).length;
+  const leg = el('p', 'er-leg');
+  leg.append(el('i'), 'earnings per share up on the year', ' · ', el('i', 'o'), 'down · bars: NQ the next day. ');
+  leg.append((known ? 'Earnings grew in ' + grew + ' of ' + known + '; ' : '') + 'NQ rose after ' + upN + ' of ' + hs.length + '.');
+  box.appendChild(leg);
+  void wAsof;
+  return box;
 }
 
 function select(i) {
@@ -48,16 +81,39 @@ function select(i) {
   DOC.querySelectorAll('.er-chip').forEach((b, k) => b.setAttribute('aria-pressed', String(k === ST.sel)));
   const box = DOC.getElementById('erSel');
   if (box) {
-    if (ST.sel < 0) { box.hidden = true; box.innerHTML = ''; }
-    else {
-      const c = ST.cos[ST.sel], L = c.hist[c.hist.length - 1];
-      box.hidden = false;
-      box.innerHTML = '<p class="er-sel-h"><b>' + c.tick + '</b> ' + c.name + ' · ' + c.prints + ' prints · NQ up after ' + c.up + '</p>' + bars(c) +
-        '<p class="er-sel-l">Avg next-day NQ move <b>±' + H.pts(c.abs_pct, 2) + '%</b> (' + H.int(c.abs_pts) + ' pts) · last ' + H.md(L.d) + ' ' + sgn(L.mv) + ' pts · next ' +
-        (c.next ? H.md(c.next) + ' (expected)' : '—') + '</p>';
-    }
+    box.textContent = '';
+    if (ST.sel < 0) box.hidden = true;
+    else { box.hidden = false; box.appendChild(card(ST.cos[ST.sel], ST.wAsof)); }
   }
   if (ST.api) ST.api(ST.sel);
+}
+
+/* the season heat band: 13 weeks from this Monday; each week glows by how much of the NQ is expected to report in it */
+function band(e, cos, today) {
+  const box = DOC.getElementById('erBand'); if (!box) return;
+  const s = e.summary || {}, mon = dayN(today) - ((new Date(today + 'T12:00:00Z').getUTCDay() + 6) % 7);
+  const weeks = [];
+  for (let k = 0; k < 13; k++) weeks.push({ a: mon + 7 * k, ticks: [], w: 0 });
+  for (const c of cos) {
+    if (!c.next) continue;
+    const k = Math.floor((dayN(c.next) - mon) / 7);
+    if (k >= 0 && k < 13) { weeks[k].ticks.push(c.tick); weeks[k].w += c.weight || 0; }
+  }
+  const mx = Math.max(1, ...weeks.map((w) => w.w));
+  const iso = (n) => new Date(n * 864e5).toISOString().slice(0, 10);
+  weeks.forEach((w, k) => {
+    const i = el('i', k === 0 ? 'now' : ''); i.style.setProperty('--h', (w.w / mx).toFixed(2));
+    if (w.ticks.length) i.appendChild(el('b', null, String(w.ticks.length)));
+    i.title = 'Week of ' + H.md(iso(w.a)) + ': ' + (w.ticks.length ? w.ticks.join(', ') + ' (about ' + H.pts(w.w, 0) + '% of NQ)' : 'no heavyweight report expected');
+    box.appendChild(i);
+  });
+  const hot = weeks.reduce((a, w) => (w.w > a.w ? w : a), weeks[0]);
+  const k2 = DOC.getElementById('erBandK');
+  if (k2) { k2.append(el('span', null, 'Now'), el('span', null, hot.w ? 'Busiest: week of ' + H.md(iso(hot.a)) + ' (' + hot.ticks.length + ')' : ''), el('span', null, H.md(iso(mon + 84)))); }
+  const W = s.weight;
+  const wEl = DOC.getElementById('erWeight');
+  if (wEl && W) wEl.textContent = 'These 8 ≈ ' + H.pts(W, 0) + '% of NQ';
+  box.setAttribute('aria-label', 'Report season: ' + weeks.filter((w) => w.ticks.length).map((w) => 'week of ' + H.md(iso(w.a)) + ' ' + w.ticks.join(' ')).join('; '));
 }
 
 const hub = {
@@ -80,12 +136,14 @@ const hub = {
     for (const c of cos) c.ahead = c.next ? Math.max(0, dayN(c.next) - dayN(today)) : null;
     return { e, cos, today };
   },
-  text({ e, cos }) {
-    ST.cos = cos;
+  text({ e, cos, today }) {
+    ST.cos = cos; ST.wAsof = (e.summary || {}).weight_asof;
+    try { band(e, cos, today); } catch (x) { /* the band is extra: the rest of the sheet still reads */ }
     const s = e.summary || {}, up = cos.filter((c) => c.next).sort((a, b) => a.next.localeCompare(b.next));
     ST.next = up[0] || null;
     const same = up.filter((c) => ST.next && c.next === ST.next.next).map((c) => c.tick);
-    put('span', s.prints + ' prints');
+    const old = e.bars_to ? dayN(today) - dayN(e.bars_to) : 0;
+    put('span', s.prints + ' reports' + (old > 5 ? ' · data ' + old + ' days old' : ''));
     put('bigK', ST.next ? same.join(' · ') + ' · ' + H.md(ST.next.next) + ' (expected)' : 'next print');
     countdown(); ST.tick = setInterval(countdown, 1000);
     const x = s.x_base ? H.pts(s.x_base, 1) + '×' : '';
@@ -96,8 +154,13 @@ const hub = {
     const L = s.last; put('last', L ? L.tick + ' ' + sgn(L.mv) : '—'); put('lastK', L ? 'Last print · ' + H.md(L.d) + ' · pts' : 'Last print');
     const row = DOC.getElementById('erChips');
     if (row) {
-      row.innerHTML = cos.map((c, i) => '<button type="button" class="er-chip" aria-pressed="false" style="--c:' + COLS[i % 8] + '"><b>' + c.tick + '</b></button>').join('');
-      row.querySelectorAll('.er-chip').forEach((b, i) => b.addEventListener('click', () => select(i)));
+      row.textContent = '';
+      cos.forEach((c, i) => {
+        const b = el('button', 'er-chip'); b.type = 'button'; b.setAttribute('aria-pressed', 'false'); b.style.setProperty('--c', COLS[i % 8]);
+        b.append(el('b', null, c.tick), el('span', 'd', c.next ? H.md(c.next) : '—'));
+        b.setAttribute('aria-label', c.name + ', next report ' + (c.next ? H.md(c.next) + ' expected, ' + (c.bell === 'after' ? 'after the close' : c.bell === 'before' ? 'before the open' : '') : 'not known'));
+        b.addEventListener('click', () => select(i)); row.appendChild(b);
+      });
     }
   },
   build(ctx, { cos }) {
@@ -184,7 +247,7 @@ const hub = {
         b.position.set(PX(aa, rr), 0, PZ(aa, rr)); b.rotation.y = aa;
         b.scale.set(0.16, 0.08 + Math.abs(h.mv) / ptsMax * 3.2, 0.16); hist.add(b);
       });
-      const tg = { el: ctx.tag('<b>' + c.tick + '</b> <i>±' + H.pts(c.abs_pct, 1) + '% · ' + (c.next ? H.md(c.next) : '—') + '</i>', COLS[ci % 8], x < -0.5 ? 'r' : ''),
+      const tg = { el: ctx.tag('<b>' + String(c.tick).replace(/[^A-Z.]/g, '') + '</b> <i>±' + H.pts(c.abs_pct, 1) + '% · ' + (c.next ? H.md(c.next) : '—') + '</i>', COLS[ci % 8], x < -0.5 ? 'r' : ''),
         p: new THREE.Vector3(x, y + size + 0.35, z), hide: true };
       tags.push(tg);
       bodies.push({ ci, a, g, core, halo, stem, foot, ping, hist, size, y, last: 0, tg });

@@ -1,0 +1,5 @@
+{
+  "what": "Approximate share of the Nasdaq-100 (the index NQ futures track) for the 8 heavyweights on the Earnings radar, in percent, rounded. Alphabet = both share classes (GOOGL + GOOG). A free automatic source for the weights is not reachable from the build machine (the index sites block automated reads), so this is a hand-kept reference: update the numbers and 'asof' from the Nasdaq-100 factsheet when they drift. The page labels it 'about' and shows the date.",
+  "asof": "2025-12-01",
+  "weights": {"NVDA": 9.5, "MSFT": 8.5, "AAPL": 8.0, "AMZN": 5.5, "AVGO": 5.5, "META": 3.8, "GOOGL": 6.2, "TSLA": 3.3}
+}

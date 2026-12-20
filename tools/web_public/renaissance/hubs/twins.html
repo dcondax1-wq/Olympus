@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="../base.css">
 <link rel="stylesheet" href="../obsidian.css">
 <link rel="stylesheet" href="hubs.css?v=4">
+<link rel="stylesheet" href="twins.css?v=1"><!-- day-1220-hubs-twins: scrub chart, verdict bar, hit dots, twin chips -->
 <script src="../../olympus/perf.js?v=p4"></script><!-- OlyPerf: tier, dpr cap, the WebGL budget, the one shared frame loop -->
 </head>
 <!-- DATA HUB 7 (day-1219-hubs, owner 12-19: "add like 4 more and improve the ones we have").
@@ -36,6 +37,15 @@
     <p class="hub-kick"><b>NQ1!</b> · 30-min shape · <span data-k="span">—</span></p>
     <div class="hub-row"><h1>Twin days</h1><p class="hub-big"><span data-k="big">—</span><small data-k="bigK">twins went up next</small></p></div>
     <p class="hub-cap" data-k="cap"></p>
+    <div class="tw-chart" id="twChart">
+      <svg class="tw-svg" id="twSvg" viewBox="0 0 400 92" preserveAspectRatio="none" role="img" aria-label="The last session and its twins as price paths; touch and drag to read any half hour"></svg>
+      <p class="tw-read" id="twRead" aria-live="polite">Touch and drag the paths to read any half hour</p>
+    </div>
+    <div class="tw-row">
+      <div class="tw-verdict"><span class="tw-k">Next session</span><span class="tw-vbar" id="twVbar" aria-hidden="true"></span><span class="tw-vk" id="twVk"></span></div>
+      <div class="tw-hit"><span class="tw-k">Last 20 calls</span><span class="tw-dots" id="twDots" aria-hidden="true"></span><span class="tw-vk" id="twHitK"></span></div>
+    </div>
+    <div class="tw-list" id="twList" role="group" aria-label="The twin days: tap one to light its path"></div>
     <ul class="hub-stats">
       <li class="c-a"><b data-k="med">—</b><span data-k="medK">Typical next move</span></li>
       <li><b data-k="best">—</b><span data-k="bestK">Closest twin</span></li>
@@ -48,6 +58,6 @@
     </nav>
   </div>
 </section>
-<script type="module" src="s_twins.js?v=7"></script>
+<script type="module" src="s_twins.js?v=8"></script>
 </body>
 </html>
