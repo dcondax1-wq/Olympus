@@ -10,7 +10,8 @@ Read only: nothing here trades, sizes or routes.
   pair(rows)             ledger rows -> closed live trades (entry row placed OK + its exit row), one dict each, sorted
   load(pc_days)          every closed live trade of every pulled day; [] when there is no data/pc_days yet (the branch is new)
   bars_paths(pc_days)    the 1m bar files of every pulled day (NQ chart first, else MNQ), for Odeon's replay tape
-  fetch_days(remote)     git fetch <remote> data + copy the day folders (tools/data_pull, no bar import) -> (ok, note)
+  stale_days(pc_days)    day-1220-dataflow: the last finished sessions whose folder is missing, packed mid-session, or lacks a fill the PC reports
+  fetch_days()           ask the PC again (tools/data_pull.py --latest --no-import) for the stale days -> (ok, note); the old `data` branch is gone
 Privacy: an account is its key + the last 4 digits only (a4); balances are not in the trade rows. tests/test_trading_page.py.
 """
 from __future__ import annotations
@@ -209,16 +210,89 @@ def bar_days(pc_days: str = PC_DAYS) -> set:
     return {os.path.basename(os.path.dirname(os.path.dirname(p))) for p in bars_paths(pc_days)}
 
 
-def fetch_days(remote: str = "olympus", out_dir: str = PC_DAYS) -> tuple:
-    """git fetch <remote> data, then copy its day folders to out_dir (no bar import: tools/data_pull.py does that). Never raises."""
+BOT_KEYS = ("z50k", "z25k2", "atlas25f")       # the accounts the LIT / ATLAS bots trade (a Rapid keep-alive fill is not a bot trade)
+
+
+def _manifest(pc_days: str, day: str) -> dict | None:
     try:
-        from tools import data_pull
-        ok, err = data_pull.fetch(remote)
-        if not ok:
-            return False, f"no branch data on {remote} yet ({err or 'fetch failed'}): LIVE rows come from the PC feed and the old heartbeat only"
-        c, o, _e = data_pull.git(["rev-parse", "FETCH_HEAD"])
-        ref = o.strip() if c == 0 and o.strip() else "FETCH_HEAD"
-        got = data_pull.copy_days(ref, out_dir)
-        return True, f"branch data: {len(data_pull.list_days(ref))} days, {len(got)} new copied"
+        with open(os.path.join(pc_days, day, "manifest.json"), encoding="utf-8") as fh:
+            m = json.load(fh)
+        return m if isinstance(m, dict) else None
+    except (OSError, ValueError):
+        return None
+
+
+def finished_sessions(now=None, n: int = 5) -> list:
+    """The last n FINISHED CME sessions (weekdays; today's counts once 17:05 ET passed), oldest first."""
+    d = dt.datetime.fromtimestamp(int(now or dt.datetime.now().timestamp()), ET)
+    day = d.date() if d.weekday() < 5 and (d.hour, d.minute) >= (17, 5) else d.date() - dt.timedelta(days=1)
+    out = []
+    while len(out) < n:
+        if day.weekday() < 5:
+            out.append(day.isoformat())
+        day -= dt.timedelta(days=1)
+    return sorted(out)
+
+
+def stale_days(pc_days: str = PC_DAYS, now=None, fills=None, n: int = 5) -> list:
+    """day-1220-dataflow: the days of the last n finished sessions the cloud must ask the PC for again: no folder, a folder packed while
+    the session still ran (manifest "partial": its trades stop where the pack was made), or a day the PC itself says a bot account filled
+    on (fills = {(account key, day)}, from its status post) whose folder has no closed live trade for that account. 2026-12-17: the three
+    ATLAS MACD stop-outs (-$98.90 each) were on the PC but never reached trades.json, which stopped at 12-15 for 5 days."""
+    want = finished_sessions(now, n)
+    have = {(t["ak"], t["day"]) for t in load(pc_days)} if os.path.isdir(pc_days) else set()
+    out = []
+    for d in want:
+        m = _manifest(pc_days, d)
+        if m is None or m.get("partial"):
+            out.append(d)
+        elif any(day == d and ak in BOT_KEYS and (ak, d) not in have for ak, day in (fills or ())):
+            out.append(d)
+    return out
+
+
+def pc_fills(L: dict | None) -> set:
+    """{(account key, day)} the PC's status post names as its accounts' last fill day (k7 "lf"); empty without a post. Never raises."""
+    out = set()
+    try:
+        for r in ((L or {}).get("k7") or {}).get("a") or []:
+            if isinstance(r, dict) and r.get("id") and r.get("lf"):
+                k = acct_key(r["id"])
+                if k:
+                    out.add((k, str(r["lf"])[:10]))
+        for r in (((L or {}).get("x") or {}).get("mf") or {}).get("a") or []:   # the ext post's per-account card: "lt" = last trade day
+            if isinstance(r, dict) and r.get("id") and r.get("lt"):
+                k = acct_key(r["id"])
+                if k:
+                    out.add((k, str(r["lt"])[:10]))
+    except Exception:  # noqa: BLE001
+        pass
+    return out
+
+
+def fetch_days(remote: str = "olympus", out_dir: str = PC_DAYS, now=None, fills=None, wait: float = 9, ask=None) -> tuple:
+    """Make the PC's last finished sessions complete in out_dir before a rebuild. Never raises.
+    day-1220-dataflow: this used to `git fetch <remote> data`, a branch that does not exist (the PC's git push is off, engine/datafeed.py),
+    so `trading_export.py --fetch` (the nightly's step 6) never refreshed anything and a day folder packed mid-session, or a day the
+    nightly pull missed, stayed as it was. Now: stale_days() -> ONE ask to the PC over ntfy (tools/data_pull.py --latest --since <the
+    oldest stale day> --no-import: day folders only, the price files are the pull's job) -> the folders are rewritten from its answer.
+    ask = a test double (since, out_dir, wait) -> (rc, text)."""
+    try:
+        st = stale_days(out_dir, now, fills)
+        if not st:
+            return True, f"PC days: the last {len(finished_sessions(now))} finished sessions are complete in {os.path.relpath(out_dir, ROOT)}"
+        if ask is None:
+            def ask(since, od, w):
+                import subprocess
+                import sys
+                p = subprocess.run([sys.executable, "-X", "utf8", os.path.join(ROOT, "tools", "data_pull.py"), "--latest", "--since", since,
+                                    "--no-import", "--no-battery", "--no-context", "--out", od, "--wait", str(w)],
+                                   cwd=ROOT, capture_output=True, text=True, timeout=int(w * 60) + 900)
+                return p.returncode, (p.stdout + p.stderr).strip()
+        rc, txt = ask(st[0], out_dir, wait)
+        last = (txt.splitlines() or [""])[-1][:200]
+        left = stale_days(out_dir, now, fills)
+        return rc == 0 and not left, (f"PC days: asked the PC again from {st[0]} (stale: {', '.join(st)}): rc {rc}, {last}"
+                                      + (f"; still stale: {', '.join(left)}" if left else "; now complete"))
     except Exception as e:  # noqa: BLE001
-        return False, f"data branch not read ({e.__class__.__name__})"
+        return False, f"PC days not refreshed ({e.__class__.__name__}: {str(e)[:120]})"
