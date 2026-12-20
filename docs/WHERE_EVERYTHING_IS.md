@@ -46,7 +46,7 @@ A new page = one line in rooms.js and one line here (`tests/test_rooms_map.py` c
 - All settings - looks, alerts, the PC link - ../settings/
 - iPhone widget - your accounts on the phone's Home Screen - ../widget/
 - Old Home - the previous Home: today's timeline and panels - today.html
-- Assistant preview - a new voice assistant, being tried - ../aether/
+- JARVIS Deep (outside the site: in the Claude app) - big questions and strategy, free on your Claude plan; linked from the JARVIS page's Tools
 
 ## Planner
 - Today - today's plan and focus - planner.html#daily

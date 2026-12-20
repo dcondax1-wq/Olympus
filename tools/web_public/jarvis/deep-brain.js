@@ -1,15 +1,17 @@
-/* AETHER brain, part 1: answers worked out from the owner's own Olympus data (the same live model every Olympus screen uses,
- * renaissance/ren-live.js). Free, instant, no AI service. Pure functions (tests run them in node).
- * Rules (AETHER spec section 4): numbers come from the records, never invented; each answer names its sources and how old they are;
- * sim/eval profit is never called money; anything the data cannot answer returns null and goes to Claude (part 2, in aether.js),
- * on the owner's own Claude plan, with this same data attached. */
+/* JARVIS deep brain (2026-12-20, owner: "finish Jarvis"; Phase 4-5 of the JARVIS plan): the useful parts of the retired AETHER preview,
+ * now JARVIS's. Pure functions (node tests run them), no network, no AI service:
+ *  - route / answer: narrow questions answered straight from the live model every Olympus screen uses (renaissance/ren-live.js), with
+ *    the sources and their age;
+ *  - packet: everything the model knows as plain facts with sources (no ids, no secrets), for Claude to answer open questions from;
+ *  - searchKnow / readKnow: keyword search and reading over the Olympus docs (embedded in JARVIS Deep, the Claude-app page);
+ *  - RULES + handoffUrl: the "Think deeper with Claude" hand-off from the website (claude.ai on the owner's own plan, data attached).
+ * Rules: numbers come from the records, never invented; sim/eval profit is never called money; JARVIS never trades, arms or sizes. */
 
-const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 const arr = (x) => (Array.isArray(x) ? x : []);
 const cut = (s, n) => { s = String(s || ''); return s.length > n ? s.slice(0, n - 1).replace(/\s+\S*$/, '') + '…' : s; };
 const clean = (t) => String(t || '').replace(/\s*\(.*\)$/, '');
 
-/** which kind of question this is (null = not one the data answers directly) */
+/** which kind of question this is (null = not one the records answer directly) */
 export function route(q) {
   const x = String(q || '').toLowerCase();
   if (!x.trim()) return null;
@@ -41,13 +43,13 @@ function src(m, R, which) {
   return which.map((k) => S[k]).filter(Boolean);
 }
 
-/** the answer for one question: { text, kind, sources } or null when the data cannot answer it */
+/** the answer for one question: { text, kind, sources } or null when the records cannot answer it */
 export function answer(q, m, R, names) {
   const kind = route(q);
   if (!kind) return null;
   if (!m || !m.pc) return { kind, text: 'Your Olympus data is still loading. Ask again in a few seconds.', sources: [] };
   const bot = (names && names.bot) || 'Zlarior';
-  const down = m.pc.state === 'down' && !m.pc.planned;   // 12-18: a planned PC-off day (pc_off.json) is no 'Heads up' alarm and no restart advice
+  const down = m.pc.state === 'down' && !m.pc.planned;   // a planned PC-off day (pc_off.json) is no alarm and no restart advice
   const pcLine = down ? ` Heads up: ${m.pc.label}. At the PC, double-click BOTS_BACK.bat.` : '';
   const out = (text, which) => ({ kind, text, sources: src(m, R, which) });
   if (kind === 'attention') {
@@ -102,7 +104,7 @@ export function answer(q, m, R, names) {
   return null;
 }
 
-/** everything AETHER knows right now, as plain facts with sources, for Claude to answer open questions from (no ids, no secrets) */
+/** everything JARVIS knows right now, as plain facts with sources, for Claude to answer open questions from (no ids, no secrets) */
 export function packet(m, R, names) {
   if (!m || !m.pc) return 'Olympus data: not loaded yet.';
   const bot = (names && names.bot) || 'Zlarior';
@@ -118,11 +120,11 @@ export function packet(m, R, names) {
   for (const e of arr(m.events).slice(0, 8)) L.push(`Event: ${e.title} ${e.dayWord || ''} ${e.at || ''}.`);
   const D = m.decisions || { n: 0, top: [] };
   L.push(`Open decisions: ${D.n}.` + arr(D.top).map((d) => ` "${cut(d.q, 160)}"`).join(''));
-  L.push('Account rules: MFFU sim-funded accounts start at $0; ATLAS (25K funded) first payout $250 at $1,350, then up to $1,000 at $2,100, at most 5 sim payouts. The bot trades on paper/eval accounts the owner arms himself; AETHER never places trades.');
+  L.push('Account rules: MFFU sim-funded accounts start at $0; ATLAS (25K funded) first payout $250 at $1,350, then up to $1,000 at $2,100, at most 5 sim payouts. The bots trade eval/sim accounts the owner arms himself; JARVIS never places trades, arms a bot or changes sizing.');
   return L.join('\n');
 }
 
-/* -------- the Olympus docs (rules, plans, strategy, agency, how things work), embedded in the Claude-app build of AETHER.
+/* -------- the Olympus docs (rules, plans, strategy, the agency, how things work), embedded in JARVIS Deep (the Claude-app page).
    know = [{d: doc path, h: heading, x: text}]. Plain keyword search with rarer words weighted higher; no network, no guessing. */
 const STOP = new Set('the and for with that this what when where which who how why are was were you your our his her its can could should would will from into about have has had not but all any one get got does did out just than then them they there their more most much many some also only very'.split(' '));
 const words = (s) => (String(s || '').toLowerCase().match(/[a-z0-9$][a-z0-9$.%-]*[a-z0-9%]|[a-z0-9]/g) || []).filter((w) => w.length > 2 && !STOP.has(w));
@@ -155,4 +157,28 @@ export function readKnow(doc, heading, know, max = 6000) {
   if (!hit.length) return 'No such doc or section. Use search_olympus_docs first; it lists the doc paths and headings.';
   let out = ''; for (const s of hit) { const part = `## ${s.h} (${s.d})\n${s.x}\n\n`; if (out.length + part.length > max) { out += part.slice(0, Math.max(0, max - out.length)); break; } out += part; }
   return out.trim();
+}
+
+/* -------- Claude on the owner's own plan: the standing rules, and the website's hand-off link (claude.ai, the question + the data) */
+export const RULES = 'You are JARVIS, the assistant inside Olympus, the owner\'s trading-and-business app. He is not a coder and reads on his phone: '
+  + 'answer in plain words, short (under 150 words unless he asks for more), dollars not jargon, and end with the one next step when there is one. '
+  + 'Use ONLY the Olympus data given for any fact about his accounts, bots, money or calendar, and say how old it is; if the data does not have it, say so. Never invent numbers. '
+  + 'You cannot place trades, arm or disarm a bot, change sizing or strategy, spend money or contact anyone: if asked, say the owner does that himself (live money and strategy changes need his yes; strategy changes need proof on both 2026 halves and 2021-25). '
+  + 'Sim/eval profit is not real money until MFFU pays it out. MFFU sim-funded accounts start at $0. '
+  + 'For rules, plans, strategy, tested-and-rejected ideas, payouts, the agency or how Olympus works, search the Olympus docs first when you have the tools, and name the doc you used. '
+  + 'For general questions (markets, ideas, how-to) answer from your own knowledge and say it is general.';
+
+/** claude.ai/new?q=... with the rules, the live facts (capped) and the question: free on the owner's Claude plan, opens in a new chat.
+ *  extra = more public facts (the data hubs); never private ones (Personal, Google: those stay on the phone). */
+export function handoffUrl(q, m, R, names, extra) {
+  let data = packet(m, R, names).slice(0, 4500) + (extra ? '\n' + String(extra).slice(0, 1500) : '');
+  const ask = String(q || '').slice(0, 600);
+  let url = '';
+  // a web address over ~8 KB can be refused before Claude sees it: the data part shrinks until the whole link fits in 7,000 characters
+  for (let i = 0; i < 10; i++) {
+    url = 'https://claude.ai/new?q=' + encodeURIComponent(`${RULES}\n\n${data}\n\nQuestion: ${ask}`);
+    if (url.length <= 7000 || data.length < 300) break;
+    data = data.slice(0, Math.floor(data.length * 0.75)).replace(/\s+\S*$/, '') + ' …';
+  }
+  return url;
 }

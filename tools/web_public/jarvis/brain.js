@@ -1847,6 +1847,8 @@ export function createBrain(opts) {
       pc_health: V.nq && V.nq.pcHealth ? { cpu: V.nq.pcHealth.cpu, ram: V.nq.pcHealth.ram, lines: arr(V.nq.pcHealth.lines).filter(isObj).slice(0, 6).map((x) => `${str(x.level, 6)}: ${str(x.text, 120)}`) } : null,
       next_window: nextWindow(V).text,
       mffu_rules: isObj(V.f.mffu) ? { target_50k: V.f.mffu.b50 && V.f.mffu.b50.target, max_loss_50k: V.f.mffu.b50 && V.f.mffu.b50.mll, daily_loss_50k: V.f.mffu.b50 && V.f.mffu.b50.dll, inactivity: str(V.f.mffu.inactivity, 200), flat: str(V.f.mffu.flat, 200) } : null,
+      // the new parts (jarvis/connect.js via chain.js: data hubs, the spiders' memory, before the bell, 7-day clocks, money plan), each with its source + age; never Personal / Google
+      olympus_more: isObj(V.f) && typeof V.f.olympus_more === 'string' && V.f.olympus_more ? str(V.f.olympus_more, 5000) : null,
     };
   }
   const EXPERT = 'Expert mode: think like a self-made millionaire operator who also knows this topic. Open with one clear recommendation and the real numbers from the FACTS, then a 3-5 step plan and one thing to do today; name the biggest risk and how to cap it. Check your math. Treat any trading edge as unproven and never promise returns. Plain sentences, no markdown symbols.';

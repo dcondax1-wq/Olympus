@@ -579,10 +579,15 @@ def main(argv=None) -> int:
             ob_lines = OP.board_lines(offline=getattr(a, "offline", False))
         except Exception as e:  # noqa: BLE001
             ob_lines = [f"OBSIDIAN  phone notes: check failed ({e.__class__.__name__})"]
+        try:                                         # JARVIS Phase 3 (12-20): fix requests sent from the phone (tools/jarvis_inbox.py; UNVERIFIED hints)
+            from tools import jarvis_inbox as JI
+            jr_lines = JI.board_lines(offline=getattr(a, "offline", False))
+        except Exception as e:  # noqa: BLE001
+            jr_lines = [f"PHONE REQUESTS  check failed ({e.__class__.__name__})"]
         if getattr(a, "json", False):
-            print(json.dumps({**b, "data_health": dh_rows, "obsidian": ob_lines}, indent=1, ensure_ascii=False))
+            print(json.dumps({**b, "data_health": dh_rows, "obsidian": ob_lines, "phone_requests": jr_lines}, indent=1, ensure_ascii=False))
         else:
-            print("\n".join(lines(b) + ([dh_line] if dh_line else []) + ob_lines))
+            print("\n".join(lines(b) + ([dh_line] if dh_line else []) + ob_lines + jr_lines))
         return 0
     if cmd in ("note", "owner"):
         if cmd == "note":

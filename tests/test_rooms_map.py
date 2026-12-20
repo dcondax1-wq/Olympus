@@ -33,11 +33,12 @@ check = AK.check
 ORDER = ["trading", "data", "jarvis", "planner", "money", "agency", "personal"]   # Personal: owner 12-19, the 7th card
 NAMES = ["Trading", "Data", "JARVIS", "Planner", "Money", "Agency", "Personal"]
 FIRST = {"trading": "trading.html", "money": "money.html", "data": "data.html", "planner": "planner.html", "agency": "agency.html", "jarvis": "more.html", "personal": "personal.html"}
-NOT_PAGES = {"home.html", "index.html", "_tabbar.html"}   # Home itself (the 6 cards), the app's redirect, a shared snippet
+NOT_PAGES = {"home.html", "index.html", "_tabbar.html",   # Home itself (the 6 cards), the app's redirect, a shared snippet
+             "personal_google_dev.html"}   # the Google sign-in test bench (tests/test_personal_google.py), not a page he opens
 # Detail pages (paths under the site, like the map's files): reached from their parent page, so they need no row of their own.
 KNOWN_DETAIL = {
-    # none today: every renaissance/*.html and hubs/*.html page has its own row. Add "renaissance/x.html": "why" here when a
-    # page is only ever opened from its parent (the parent must link to it).
+    # Add "renaissance/x.html": "why" here when a page is only ever opened from its parent (the parent must link to it).
+    "renaissance/google-setup.html": "the Google setup guide: opened from the Personal page's Google card ('Setup guide', personal_google.js)",
 }
 DOC = os.path.join(ROOT, "docs", "WHERE_EVERYTHING_IS.md")
 

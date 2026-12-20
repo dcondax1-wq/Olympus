@@ -56,7 +56,7 @@ const stubBrain = { createBrain: (deps) => ({
 }) };
 const stubAssistant = { createAssistant: () => ({ handle: () => null }) };
 const stubTools = { createTools: () => ({ run: () => null }) };
-const mods = { data: stubData, answers: stubAnswers, biz: stubBiz, brain: stubBrain, assistant: stubAssistant, tools: stubTools };
+const mods = { data: stubData, answers: stubAnswers, biz: stubBiz, brain: stubBrain, assistant: stubAssistant, tools: stubTools, connect: null, fixit: null };
 
 // a. the order
 const J = C.createJarvis({ mods });
@@ -121,11 +121,11 @@ const sg = J.suggestions();
 check('c. the chips: "Brief me" first, no "Open <old app>" chip, no duplicate, at most 6', sg[0] === 'Brief me' && !sg.some((x) => /^open\b/i.test(x)) && new Set(sg).size === sg.length && sg.length <= 6 && sg.includes('Is everything OK?'), sg);
 
 // d. every module optional
-const J2 = C.createJarvis({ mods: { data: null, answers: stubAnswers, biz: null, brain: null, assistant: null, tools: null } });
+const J2 = C.createJarvis({ mods: { data: null, answers: stubAnswers, biz: null, brain: null, assistant: null, tools: null, connect: null, fixit: null } });
 await J2.ready;
 r = await J2.ask('a mystery question');
 check('d. no brain (it did not load): the dashboards\' search still answers, the status says so', J2.status().brain === 'answers' && r.src === 'search', { r, st: J2.status() });
-const J3 = C.createJarvis({ mods: { data: null, answers: null, biz: null, brain: null, assistant: null, tools: null }, storage: { getItem: () => JSON.stringify({ on: true, provider: 'gemini', keys: { gemini: 'AIza-x' } }) } });
+const J3 = C.createJarvis({ mods: { data: null, answers: null, biz: null, brain: null, assistant: null, tools: null, connect: null, fixit: null }, storage: { getItem: () => JSON.stringify({ on: true, provider: 'gemini', keys: { gemini: 'AIza-x' } }) } });
 await J3.ready;
 r = await J3.ask('anything');
 check('d. nothing loaded: an honest offline line, never a crash; the saved key is still read for the status line', J3.status().brain === 'offline' && r.src === 'offline' && /cannot reach/.test(r.text) && J3.status().smart.active === true && J3.status().smart.provider === 'gemini', { r, st: J3.status() });
@@ -143,6 +143,54 @@ r = await J5.ask('what is 12 times 7');
 check('e. the real brain answers a local question (the assistant\'s maths: no key, no network)', /84/.test(r.text) && r.src === 'brain', r);
 r = await J5.ask('open the planner');
 check('e. the real answers.js: "open the planner" -> the current Planner page', /renaissance\/planner\.html$/.test((r.links[0] || {}).href || ''), r);
+check('e. the real connect.js (Phase 2) and fixit.js (Phase 3) load too', !!J5.connect && typeof J5.connect.ask === 'function' && !!J5.fixit && typeof J5.fixit.diagnose === 'function', { c: !!J5.connect, f: !!J5.fixit });
+
+// i. Phase 2 + 3 (owner 12-20 "Start phase 2 finish Jarvis"): fix-it mode first, then the new parts (each with where its numbers came from);
+//    Personal + Google answers stay on this phone (never the AI); smart mode's facts carry the new parts (never Personal)
+const stubConnect = { match: () => null, createConnect: () => ({
+  match: (q) => (/gamma/.test(q) ? 'c_gamma' : /shift/.test(q) ? 'c_work' : /bell card/.test(q) ? 'c_bell' : null),
+  ask: async (q) => {
+    calls.push('connect:' + q);
+    if (/gamma/.test(q)) return { text: 'Gamma flip at 21,400.', say: 'Gamma flips at twenty-one four hundred.', intent: 'c_gamma', from: 'Gamma field · 2 h ago', private: false, links: [] };
+    if (/shift/.test(q)) return { text: 'Your next shift is Mon 9 AM.', intent: 'c_work', from: 'Personal · this phone', private: true };
+    return { text: 'No bell card yet.', intent: 'c_bell', nodata: true, from: 'Before the bell · missing' };
+  },
+  facts: async (o) => 'Gamma field (2 h ago): flip 21,400.' + (o && o.personal ? ' Personal: shift Mon 9 AM.' : ''),
+}) };
+const stubFixit = { createFixit: () => ({
+  match: (q) => /^why .*(trading|trade)/.test(q),
+  diagnose: async (q) => (/nochecks/.test(q)
+    ? { text: 'I cannot run the bot checks right now.', intent: 'fixit', from: 'no checks ran', findings: [{ code: 'no_checks', level: 'warn', who: 'JARVIS', text: 'The bot light did not load.', fix: '' }], request: null }
+    : { text: 'The Rapids are armed but NinjaTrader does not list them.', intent: 'fixit', from: 'PC report 3 min ago · same checks as the bot light',
+      findings: [{ code: 'nt_missing', level: 'bad', who: 'Rapid EOD 25K', text: 'Not in NinjaTrader.', fix: 'In NinjaTrader: connect the Rapid login.' }, { code: 'pc_ok', level: 'ok', who: 'PC', text: 'Heard on time.', fix: '' }],
+      request: { text: 'JARVIS fix request: Rapid EOD 25K not in NinjaTrader.', codes: ['nt_missing', 'bad code!'] } }),
+  send: async () => ({ ok: true }), sentToday: () => ({ n: 0, left: 5, max: 5, last: null }),
+}) };
+const J7 = C.createJarvis({ mods: { ...mods, connect: stubConnect, fixit: stubFixit } });
+await J7.ready;
+r = await J7.ask("why aren't the rapids trading");
+check('i. fix-it first: the findings, the request Claude gets, where it came from', r.src === 'fixit' && r.findings.length === 2 && r.findings[0].code === 'nt_missing' && r.request && r.request.codes[0] === 'nt_missing' && /bot light/.test(r.from) && J7.fixit && typeof J7.fixit.send === 'function', r);
+calls.length = 0;
+r = await J7.ask('why not trading nochecks');
+check('i. no check could run (the bot light did not load): the order below answers, never a dead end', r.src === 'brain' && calls.includes('brain:why not trading nochecks'), { r, calls });
+r = await J7.ask('what is the gamma flip');
+check('i. a new part (a data hub): connect answers, with where its numbers came from', r.src === 'connect' && /21,400/.test(r.text) && r.from === 'Gamma field · 2 h ago' && r.private === false && /twenty-one/.test(r.say), r);
+r = await J7.ask('when is my next shift');
+check('i. Personal: answered on this phone and marked private (no "Think deeper", never the AI)', r.src === 'connect' && r.private === true && /Mon 9 AM/.test(r.text), r);
+calls.length = 0;
+r = await J7.ask('bell card today');
+check('i. a new part with no file yet: "no data" lets the others answer (the brain here)', r.src === 'brain' && calls.includes('connect:bell card today'), { r, calls });
+smartState = { ...smartState, on: true, hasKey: true, active: true };
+calls.length = 0;
+r = await J7.ask('should i swap my next shift');
+check('i. smart mode on + a Personal open question: answered here, the AI never hears it', r.src === 'connect' && r.private === true && !calls.some((c) => c.startsWith('brain:')), { r, calls });
+calls.length = 0;
+r = await J7.ask('what do you think about the gamma flip');
+const f7 = J7.facts();
+check("i. smart mode on + an open question on a new part: the AI first, the new parts in its facts (never Personal)", r.src === 'brain' && calls[calls.length - 1] === 'brain:what do you think about the gamma flip'
+  && f7 && /21,400/.test(f7.olympus_more || '') && !/Personal/.test(f7.olympus_more || ''), { r, calls, more: f7 && f7.olympus_more });
+smartState = { ...smartState, on: false, active: false };
+check('i. the chain never sends a private answer to the AI: PRIVATE_C names Personal + Google', ['c_gcal', 'c_gmail', 'c_work', 'c_bills', 'c_dates', 'c_personal'].every((x) => C.PRIVATE_C.test(x)) && !C.PRIVATE_C.test('c_gamma') && !C.PRIVATE_C.test('c_clock'));
 
 // g. the Planner TAB's day for the brain (renaissance/plancore.js todaySummary): his real tasks and events, not "I cannot see your Planner"
 const PC = await import(pathToFileURL(path.join(WEB, 'renaissance', 'plancore.js')).href);

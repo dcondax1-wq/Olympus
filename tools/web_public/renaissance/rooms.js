@@ -51,8 +51,7 @@
       { "t": "Night report", "d": "What the night shift did", "href": "night.html" },
       { "t": "All settings", "d": "Looks, alerts, the PC link", "href": "../settings/" },
       { "t": "iPhone widget", "d": "Your accounts on the Home Screen", "href": "../widget/", "added": "2026-12-19" },
-      { "t": "Old Home", "d": "The previous Home: today's timeline", "href": "today.html" },
-      { "t": "Assistant preview", "d": "A new voice assistant, being tried", "href": "../aether/" }
+      { "t": "Old Home", "d": "The previous Home: today's timeline", "href": "today.html" }
     ] },
     { "id": "planner", "name": "Planner", "items": [
       { "t": "Today", "d": "Today's plan and focus", "href": "planner.html#daily" },

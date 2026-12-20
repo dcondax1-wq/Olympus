@@ -14,6 +14,8 @@ c. the key card: a refused key is said and NOT kept; a good key is tested, kept 
    says "Smart brain on · Groq", an open question gets the model's answer, the key goes only to api.groq.com (as the Bearer token); Turn off /
    Forget key work.
 d. Siri / ?ask=: more.html?ask=... is answered through the brain and the address is cleaned.
+e. Phases 2 + 3 (12-20): fix-it mode's card (the bot light's checks: findings + fix + the request Claude gets; Send is never tapped here) and the
+   "From: ..." line under a data hub answer.
 """
 from __future__ import annotations
 
@@ -91,6 +93,24 @@ try:
         check("b. 'Brief me' briefs from the PC report (the brain's briefing reads the live feed on this page)", len(brief) > 20 and "cannot reach" not in brief, brief[:300])
         small = [x for x in p.evaluate(AK.TAPS) if any(k in x for k in ("bpill", "btest", "bsave", "bkey", "bonoff", "bforget"))]
         check("b. no sideways scroll; the brain's controls are >= 44 px", p.evaluate(AK.SIDEWAYS) and not small, small)
+
+        # e. Phases 2 + 3 on the page (owner 12-20 "Start phase 2 finish Jarvis"): fix-it mode's card + the "From:" line under answers.
+        #    The fixture post has ATLAS switched on but not armed (ar atlas [1, 0]), Fri 09:47 ET (market open). Send is never tapped here.
+        FIX = """() => { const g = (id) => document.getElementById(id); return { hidden: g('fix').hidden, req: g('fix').hidden ? '' : g('fixReq').textContent,
+          send: !g('fix').hidden && !g('fixSend').disabled, from: g('ansFrom').hidden ? '' : g('ansFrom').textContent }; }"""
+        r5 = p.evaluate(ASK, "why isn't ATLAS trading?")
+        fx = p.evaluate(FIX)
+        check("e. fix-it mode: 'why isn't ATLAS trading?' runs the bot light's checks: the answer names ATLAS (on, not armed) with the fix and says where it came from",
+              "ATLAS" in r5["text"] and "armed" in r5["text"] and fx["from"].startswith("From: ") and "bot light" in fx["from"], {"r": r5, "fx": fx})
+        check("e. the fix-it card: the exact request Claude gets (names ATLAS) above one Send to Claude button (>= 44 px), no sideways scroll",
+              not fx["hidden"] and fx["req"].startswith("What Claude gets: JARVIS fix request") and "ATLAS" in fx["req"] and fx["send"]
+              and p.evaluate(AK.SIDEWAYS) and not [x for x in p.evaluate(AK.TAPS) if "fixSend" in x], fx)
+        if SHOTS:
+            p.screenshot(path=os.path.join(SHOTS, "jarvis_fixit_card.png"), full_page=True)
+        r6 = p.evaluate(ASK, "what does the gamma hub say")
+        fx2 = p.evaluate(FIX)
+        check("e. a data hub question: the hub's answer with 'From: <the hub> ...'; the fix-it card hides again",
+              fx2["from"].startswith("From: ") and fx2["hidden"] and r6["text"] and "cannot reach" not in r6["text"], {"r": r6, "fx": fx2})
 
         # c. the key card
         p.click("#bpill")

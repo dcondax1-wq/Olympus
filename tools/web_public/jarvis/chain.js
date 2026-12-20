@@ -23,7 +23,7 @@ const within = (p, ms) => Promise.race([Promise.resolve(p).catch(() => null), ne
 
 // the modules, at the same addresses as the old hub's (one copy of each in the phone's cache)
 export const PATHS = { data: './data.js', answers: './answers.js?v=11', biz: './biz.js?v=b14', brain: './brain.js', assistant: './assistant.js', tools: './tools.js',
-  plancore: '../renaissance/plancore.js' };
+  plancore: '../renaissance/plancore.js', connect: './connect.js?v=1', fixit: './fixit.js?v=1' };
 const OK = {
   plancore: (m) => typeof m.todaySummary === 'function' && typeof m.normTasks === 'function',
   data: (m) => typeof m.getFacts === 'function' && typeof m.refresh === 'function',
@@ -32,7 +32,11 @@ const OK = {
   brain: (m) => typeof m.createBrain === 'function',
   assistant: (m) => typeof m.createAssistant === 'function',
   tools: (m) => typeof m.createTools === 'function',
+  connect: (m) => typeof m.createConnect === 'function',          // Phase 2: the new parts (hubs, spiders, bell, 7-day clocks, money plan, Personal, Google)
+  fixit: (m) => typeof m.createFixit === 'function',              // Phase 3: fix-it mode (the bot light's checks, the fix, a request to Claude)
 };
+// the new parts' answers that stay on this phone (Personal, Google): never sent to smart mode, never in the AI's facts
+export const PRIVATE_C = /^c_(gcal|gmail|work|bills|dates|personal)$/;
 const NAMES = Object.keys(PATHS);
 // a module whose download failed is tried once more after a moment, under a new address (a browser keeps a failed import for the old one)
 function load(name) {
@@ -113,6 +117,7 @@ export function createJarvis(opts) {
   const given = isObj(o.mods) ? o.mods : null;
   const get = (name) => (given && name in given ? Promise.resolve(given[name] && OK[name](given[name]) ? given[name] : null) : load(name));
   let D = null, A = null, AM = null, Biz = null, brain = null, bizDeps = null, state = 'loading', lastSmartError = '';
+  let Con = null, Fix = null, more = '', moreT = 0;               // connect.js, fixit.js; more = connect's facts block for the smart brain (no Personal)
   const pageLink = (id) => { const P = AM && isObj(AM.PAGES) ? AM.PAGES : null, p = P && Array.isArray(P[id]) ? P[id] : null; return p ? { href: SITE + p[0], label: str(p[1], 40) } : null; };
   // the PC's own feed (../pc_feed.js, loaded by the page's ren-live.js) before the first read, so data.js asks it first (2.5 s at most)
   const feedWait = (ms) => new Promise((ok) => {
@@ -144,10 +149,14 @@ export function createJarvis(opts) {
           if (t) f.planner = t;
         }
       } catch (_) { /* data.js's own day */ }
+      if (isObj(f) && more) f.olympus_more = more;                // the new parts (sources + ages) for smart mode; Personal + Google never
       return f;
     };
     J.facts = D ? facts : null;
     if (D) bizDeps = { facts, refreshLive: D.refreshLive, refreshKalshi: D.refreshKalshi, kalshiView: D.kalshiView };
+    try { Con = m.connect ? m.connect.createConnect(isObj(o.connectOpts) ? o.connectOpts : {}) : null; } catch (_) { Con = null; }
+    try { Fix = m.fixit ? m.fixit.createFixit(isObj(o.fixitOpts) ? o.fixitOpts : {}) : null; } catch (_) { Fix = null; }
+    J.connect = Con; J.fixit = Fix;
     let assistant = null, tools = null;
     try { assistant = m.assistant ? m.assistant.createAssistant() : null; } catch (_) { assistant = null; }
     try { tools = m.tools ? m.tools.createTools({ geo }) : null; } catch (_) { tools = null; }
@@ -160,6 +169,7 @@ export function createJarvis(opts) {
     }
     state = brain ? 'brain' : A || Biz ? 'answers' : 'offline';
     if (D && typeof document !== 'undefined') refresh(0);           // the page: today's numbers now (node tests: only when asked)
+    if (typeof document !== 'undefined') warmMore();
     return J;
   });
 
@@ -172,8 +182,19 @@ export function createJarvis(opts) {
     if (!links.length && src === 'biz' && r && typeof r.intent === 'string') { const k = r.intent.replace(/^biz_/, ''); const l = BIZ[k] ? pageLink(BIZ[k]) : null; if (l) links.push(l); }
     links = links.filter((l) => okLink(l.href)).slice(0, 3);
     if (r && r.smartError) lastSmartError = str(r.smartError, 160); else if (r && r.smart) lastSmartError = '';
+    const findings = r && Array.isArray(r.findings) ? r.findings.filter(isObj).slice(0, 12)
+      .map((x) => ({ code: str(x.code, 40), level: str(x.level, 8), who: str(x.who, 60), text: str(x.text, 400), fix: str(x.fix, 500) })) : [];
+    const request = r && isObj(r.request) && typeof r.request.text === 'string' && r.request.text
+      ? { text: str(r.request.text, 1500), codes: Array.isArray(r.request.codes) ? r.request.codes.map((c) => str(c, 40)).filter(Boolean).slice(0, 12) : [] } : null;
     return { text, say: str((r && (r.say || r.speak)) || text, 900), links, intent: str(r && r.intent, 40) || src, src,
-      smart: !!(r && r.smart), smartError: r && r.smartError ? str(r.smartError, 160) : '', control: r && typeof r.control === 'string' ? r.control : '' };
+      smart: !!(r && r.smart), smartError: r && r.smartError ? str(r.smartError, 160) : '', control: r && typeof r.control === 'string' ? r.control : '',
+      from: str(r && r.from, 160), private: !!(r && r.private), findings, request };
+  }
+  // connect's facts block (every new part, sources + ages, no Personal / Google) for smart mode: kept for 2 min, read again in the background
+  function warmMore() {
+    if (!Con || typeof Con.facts !== 'function' || Date.now() - moreT < 120e3) return Promise.resolve(more);
+    moreT = Date.now();
+    return within(Promise.resolve().then(() => Con.facts()), 8000).then((x) => { if (typeof x === 'string' && x) more = str(x, 5000); return more; });
   }
   const offline = () => norm({ text: 'I cannot reach my answers right now. Check the signal and ask again in a moment.', intent: 'offline' }, 'offline');
   const smartActive = () => { try { const s = brain && brain.smart; return !!(s && s.active); } catch (_) { return false; } };
@@ -182,15 +203,41 @@ export function createJarvis(opts) {
     const text = str(text0, 600), voice = !!(isObj(opt) && opt.voice);
     if (!text) return norm({ text: 'Ask me anything: your accounts, the bots, payouts, the planner, the market or the agency.', intent: 'empty' }, 'empty');
     await within(ready, 6000);
-    let noData = null, navA = null;
-    // 0. smart mode on + an open question (advice, a plan, a fix): the brain first; its "pardon me" falls through to the order below
-    if (brain && smartActive() && wantsBrain(text)) {
+    let noData = null, navA = null, fixLast = null;
+    // 0a. fix-it mode (Phase 3): "why aren't the Rapids trading?" runs the bot light's own checks: the cause, the fix, the $ at stake, a request
+    //     Claude can pick up. When no check could run (the bot light did not load) the order below answers and this is the last line.
+    try {
+      if (Fix && Fix.match(text)) {
+        const r = await within(Fix.diagnose(text), 15e3);
+        if (r && typeof r.text === 'string' && r.text) {
+          const none = !Array.isArray(r.findings) || !r.findings.length || r.findings.every((x) => isObj(x) && x.code === 'no_checks');
+          if (!none) return norm(r, 'fixit');
+          fixLast = r;
+        }
+      }
+    } catch (_) { /* the order below answers */ }
+    // 0b. the new parts (Phase 2: hubs, spiders, bell, 7-day clocks, money plan, Personal, Google), each with where its numbers came from.
+    //     Personal + Google stay on this phone: answered here, never smart mode.
+    let cid = null;
+    try { cid = Con ? Con.match(text) : null; } catch (_) { cid = null; }
+    const conAsk = async () => {
       try {
-        await within(refresh(50e3), 4000);
+        const r = await within(Con.ask(text), 12e3);
+        if (r && typeof r.text === 'string' && r.text) { if (!r.nodata) return norm(Object.assign({}, r, { private: !!r.private || PRIVATE_C.test(cid) }), 'connect'); if (!noData) noData = r; }
+      } catch (_) { /* the order below answers */ }
+      return null;
+    };
+    if (cid && PRIVATE_C.test(cid)) { const r = await conAsk(); if (r) return r; }
+    // 0. smart mode on + an open question (advice, a plan, a fix): the brain first; its "pardon me" falls through to the order below
+    if (brain && smartActive() && wantsBrain(text) && !(cid && PRIVATE_C.test(cid))) {
+      try {
+        await within(Promise.all([refresh(50e3), warmMore()]), 4000);
         const r = await within(Promise.resolve().then(() => brain.ask(text, { voice })), 25e3);
         if (r && typeof r.text === 'string' && r.text && FALLBACK_INTENTS.indexOf(r.intent) < 0) return norm(r, 'brain');
       } catch (_) { /* the order below answers */ }
     }
+    // 1a. the new parts' answer (not private: asked above), when the question is about one of them
+    if (cid && !PRIVATE_C.test(cid)) { const r = await conAsk(); if (r) return r; }
     // 1. the dashboards' own answers (answers.js) for what they own; "no data here" lets biz.js and the brain try first
     try {
       const id = A ? A.match(text) : null;
@@ -223,7 +270,7 @@ export function createJarvis(opts) {
         if (s && s.text) return norm(s, 'search');
       }
     } catch (_) { /* the last line */ }
-    return noData ? norm(noData, 'answers') : offline();
+    return noData ? norm(noData, noData.intent && /^c_/.test(noData.intent) ? 'connect' : 'answers') : fixLast ? norm(fixLast, 'fixit') : offline();
   }
   async function briefing() {
     await within(ready, 6000);

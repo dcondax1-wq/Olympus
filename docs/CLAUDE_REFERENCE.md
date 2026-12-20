@@ -886,8 +886,19 @@ The long list moved on 2026-11-18 to `docs/TESTED_AND_REJECTED.md` (heading "## 
   `jarvis.smart`, Groq default / Gemini / OpenRouter). With smart mode on, an open question (advice, a why, a fix: `wantsBrain`) goes to
   the brain first. The page: status pill + the key card (Test, Save = test first, a refused key is never kept, Turn off, Forget key),
   the chips from `brain.suggestions()` ("Brief me" first), the earlier answers (sessionStorage `jarvis.chat.v1`). Read only. Tests:
-  `tests/test_jarvis_chain.mjs` (node) + `tests.test_jarvis_chain` (browser, fake Groq). Next phases: connect the new data (Scout, hubs,
-  bot light), fix-it mode, deep mode in the Claude app, fold Aether in.
+  `tests/test_jarvis_chain.mjs` (node) + `tests.test_jarvis_chain` (browser, fake Groq).
+  Phases 2-5 (12-20, owner "Start phase 2 finish Jarvis"): the order is now `fixit.js` FIRST (troubleshooting questions: the bot light's
+  own checks via window.BOTLIGHT + the PC post + the 7-day clocks: findings worst first, the fix in plain words, the $ at stake, and a
+  `request` for Claude; a result with only `no_checks` falls through) -> `connect.js` (the new parts: data hubs nq/hubs/*.json, Scout's
+  memory, Before the bell, the 7-day clocks, the money plan; Personal + Google = `PRIVATE_C` in chain.js: answered on the phone, never
+  smart mode, never in the AI's facts) -> smart mode for open questions (its FACTS carry connect's block as `olympus_more`) -> answers.js
+  -> biz.js -> brain.js. Every reply may carry `from` (the page shows "From: ..."). The fix-it card on more.html: "Send to Claude" POSTs
+  to the free PUBLIC ntfy inbox (`jarvis/inbox.json`, 5 a day, text scrubbed of ids/keys); `python tools/board.py read` shows them as
+  PHONE REQUESTS (`tools/jarvis_inbox.py`): UNVERIFIED hints (anyone can post): check the PC report yourself, do only safe fixes, anything
+  live / strategy / sizing needs his yes in chat; ntfy keeps them ~12 h (the 6:41 AM + 3-hourly rounds read them in time). Deep mode:
+  "Think deeper with Claude" under answers (claude.ai/new?q=..., `jarvis/deep-brain.js` handoffUrl; hidden on private answers) and
+  JARVIS Deep in the Claude app (docs/JARVIS_DEEP.md; its Send goes to this lead session through the Claude Code Remote connector).
+  Aether retired 12-20 (aether/ = a redirect to the JARVIS tab).
 - **Jarvis v2 (2026-11-01 sprint, owner: "the same sick looking Jarvis with all the features it had before ... switch
   between that mode, zenith mode"):** it rebuilds the owner's old PC voice assistant on the phone (spec, look and features:
   `docs/JARVIS_OLD_LOOK.md`). Modules in `tools/web_public/jarvis/`:

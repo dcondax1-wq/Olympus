@@ -913,7 +913,10 @@ AREAS["pc"].append("botlight_pc")        # night-botlight: nx / nc / stop, light
 AREAS["board"].append("botlight_pc")
 AREAS["olympus"].append("pc_off_site")    # lead 12-18: planned PC-off days read grey "PC off (your choice)" (pc_off.json site copy = research/livegap copy)
 
-AREAS["olympus"] += ["aether"]   # 12-14 AETHER: pixel parity with the package baselines + live brain/telemetry on fixture data
+AREAS["olympus"] += ["jarvis_deep"]   # 12-20 JARVIS Deep (Claude-app page, deep brain) + AETHER retired (redirect only); static + node, ~5 s
+AREAS["jarvis"].append("jarvis_deep")
+AREAS["jarvis"].append("jarvis_connect")    # JARVIS Phase 2 (12-20): connect.js, the new parts with their sources (node, ~5 s)
+AREAS["jarvis"].append("jarvis_inbox")      # JARVIS Phase 3 (12-20): fixit.js (the bot light's checks in plain words) + the free phone->Claude inbox (node + python, ~3 s)
 AREAS["olympus"].append("kgraph")   # day-kgraph 2026-12-14: the Knowledge Graph (renaissance/graph.html + kgraph.json from tools/kgraph_build.py; browser, ~2 min)
 SLOW.add("kgraph")
 AREAS["olympus"].append("weekly_command")  # day-wcmd 2026-12-14: Weekly Command planner (renaissance/planner.html + wc*.js, refs 01-04; browser)

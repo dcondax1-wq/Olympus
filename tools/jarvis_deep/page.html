@@ -1,0 +1,170 @@
+<title>JARVIS Deep</title>
+<meta name="claude:search" content="JARVIS Deep: a private assistant console for the Olympus trading and business app. Ask by text or voice and Claude answers from a snapshot of the app's data and its docs, naming its sources, and a request can be handed to the builder after a confirm. A black and ice-blue console with a ring emblem, an ask box, preset questions, an answer card and a live status table. Also called an AI assistant, chat console or trading copilot.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f5f8,#000);--card:light-dark(#fff,#05090d);--ink:light-dark(#08131c,#e3f5ff);--mut:light-dark(#4a5c6b,#8fb2c4);--line:light-dark(#d2dde7,rgba(95,214,255,.2));--acc:light-dark(#07679f,#5fd6ff);--acc2:light-dark(#0a80c2,#2aa8ff);--on:light-dark(#fff,#00121b);--soft:light-dark(#e5f0f7,rgba(42,168,255,.08));--ok:light-dark(#10744a,#45d29a);--bad:light-dark(#b42318,#ff7b72);--off:light-dark(#65727e,#7f8d98);--glow:light-dark(rgba(10,128,194,.10),rgba(42,168,255,.20))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1120px;margin:0 auto}
+button,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.hero{margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 18px);background:radial-gradient(120% 70% at 50% 0%,var(--glow),transparent 70%),var(--bg);border-bottom:1px solid var(--line)}
+claude-header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-height:44px;--claude-color:var(--ink);--claude-background:var(--soft);--claude-radius:12px;--claude-font-family:Inter,system-ui,sans-serif}
+.brand{font-weight:700;font-size:17px;letter-spacing:.01em;margin-right:auto}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:32px;padding:4px 12px;border:1px solid var(--line);border-radius:999px;font-size:13px;color:var(--mut);background:var(--card)}
+.chip::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--off)}
+.chip[data-k=ok]::before{background:var(--ok)}.chip[data-k=bad]::before{background:var(--bad)}.chip[data-k=busy]::before{background:var(--acc)}
+.top{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;margin-top:20px}
+@media(min-width:760px){.top{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}}
+.askp{display:grid;gap:14px}
+.title{display:flex;align-items:center;gap:16px}
+.ring{width:84px;height:84px;flex:none}
+.ring circle,.ring path{fill:none;stroke:var(--acc)}
+.ring .spin{transform-origin:50px 50px}
+:root[data-busy="1"] .ring .spin{animation:spin 2.4s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){:root[data-busy="1"] .ring .spin{animation:none}}
+h1{font-size:clamp(30px,6vw,46px);line-height:1.05;margin:0;font-weight:700;letter-spacing:-.02em}
+.lede{margin:0;color:var(--mut);font-size:15px}
+form{display:grid;gap:10px}
+textarea{width:100%;min-height:96px;resize:vertical;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--card);font-size:16px;line-height:1.45}
+textarea::placeholder{color:var(--mut)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{min-height:44px;padding:0 18px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:15px}
+.btn.pri{background:var(--acc2);border-color:var(--acc2);color:var(--on)}
+.btn:disabled{opacity:.55;cursor:default}
+.icon{width:44px;padding:0;display:inline-grid;place-items:center}
+.icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.icon[aria-pressed=true]{background:var(--acc2);color:var(--on);border-color:var(--acc2)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font-size:14px;text-align:left}
+.load{min-height:1.4em;margin:0;color:var(--mut);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px}
+.ans{display:grid;gap:10px}
+.ans .q{font-weight:600;font-size:17px;margin:0}
+.ans .how{font-size:13px;color:var(--acc);margin:0}
+.ans .a{white-space:pre-wrap;margin:0;font-size:16px}
+.src{margin:0;font-size:13px;color:var(--mut)}
+.confirm{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:12px}
+.confirm textarea{min-height:140px;font-size:15px}
+.confirm p{margin:0;font-size:14px;color:var(--mut)}
+.stale{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0;font-size:14px;color:var(--mut)}
+h2{font-size:clamp(22px,3.4vw,30px);line-height:1.1;margin:0 0 14px;letter-spacing:-.01em}
+h3{font-size:15px;margin:0 0 8px;color:var(--mut);font-weight:600}
+.now .grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+@media(min-width:760px){.now .grid{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}}
+.bot{display:grid;gap:4px;border-left:4px solid var(--off);padding-left:14px;margin-bottom:12px}
+.bot[data-k=ok]{border-color:var(--ok)}.bot[data-k=bad]{border-color:var(--bad)}
+.bot b{font-size:20px}.bot span{color:var(--mut);font-size:14px}
+.head{margin:0 0 14px;font-size:15px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--mut);font-weight:600;padding:8px 6px;border-bottom:1px solid var(--line)}
+td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+ol.ev,ol.hist{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+ol.ev li{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px;font-size:15px}
+ol.ev li b{color:var(--acc);font-weight:600}
+ol.ev li.own b{color:var(--ink)}
+.dec{margin:14px 0 0;font-size:15px}
+ol.hist li{display:grid;gap:2px;border-bottom:1px solid var(--line);padding-bottom:10px}
+ol.hist button{border:0;background:none;padding:6px 0;text-align:left;font-weight:600;font-size:16px;min-height:44px}
+ol.hist span{color:var(--mut);font-size:14px}
+.foot{color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
+.foot p{margin:0 0 6px;max-width:70ch}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--mut)}.stack td.n{text-align:start}.stack td:first-child{font-weight:600}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+
+<section class="band hero">
+  <div class="wrap">
+    <claude-header><span class="brand">JARVIS Deep</span><span class="chip" id="st" data-k="busy" role="status">Starting…</span></claude-header>
+    <div class="top">
+      <div class="askp">
+        <div class="title">
+          <svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" stroke-width="1" opacity=".35"/><g class="spin"><circle cx="50" cy="50" r="38" stroke-width="3" stroke-dasharray="58 22" stroke-linecap="round"/></g><circle cx="50" cy="50" r="26" stroke-width="1.5" opacity=".6"/><circle cx="50" cy="50" r="12" stroke-width="2.5"/><path d="M50 4v8M50 88v8M4 50h8M88 50h8" stroke-width="1.5" opacity=".5"/></svg>
+          <h1>Ask anything about Olympus</h1>
+        </div>
+        <p class="lede" id="asof">Loading your Olympus data…</p>
+        <form id="f">
+          <label class="sr" for="q">Your question</label>
+          <textarea id="q" name="q" rows="3" enterkeyhint="send" placeholder="Strategy, rules, payouts, why a bot isn't trading…"></textarea>
+          <div class="row">
+            <button class="btn pri" id="ask" type="submit">Ask</button>
+            <button class="btn icon" id="mic" type="button" aria-label="Ask by voice" aria-pressed="false" hidden><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
+            <button class="btn" id="stop" type="button" hidden>Stop</button>
+            <button class="btn" id="newt" type="button">New topic</button>
+          </div>
+        </form>
+        <div class="chips" id="chips" aria-label="Quick questions">
+          <button type="button" data-q="Brief me: what happened and what is next?">Brief me</button>
+          <button type="button" data-q="What needs me today?">What needs me today?</button>
+          <button type="button" data-q="Why aren't the Rapids trading?">Why aren't the Rapids trading?</button>
+          <button type="button" data-q="How far is each account from its next goal, and what is the fastest safe path?">Path to each goal</button>
+          <button type="button" data-q="Plan my strategy week: what should we test next and why? Check the tested-and-rejected list first." data-deep="1">Plan my strategy week</button>
+        </div>
+        <p class="load" id="load" aria-live="polite"></p>
+      </div>
+      <article class="card ans" id="ans" aria-live="polite" hidden>
+        <p class="how" id="ahow"></p>
+        <p class="q" id="aq"></p>
+        <p class="a" id="aa"></p>
+        <p class="src" id="asrc" hidden></p>
+        <div class="row">
+          <button class="btn" id="speak" type="button" hidden>Read aloud</button>
+          <button class="btn" id="deeper" type="button" hidden>Think deeper</button>
+          <button class="btn" id="send" type="button" hidden>Send to Claude Code</button>
+          <button class="btn" id="copy" type="button" hidden>Copy</button>
+        </div>
+        <div class="confirm" id="confirm" hidden>
+          <label for="ctext"><b>Request for Claude Code</b></label>
+          <p id="chow"></p>
+          <textarea id="ctext"></textarea>
+          <div class="row"><button class="btn pri" id="csend" type="button">Send to Claude Code</button><button class="btn" id="ccancel" type="button">Cancel</button></div>
+          <p id="cmsg" role="status"></p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="band now" aria-labelledby="nh">
+  <div class="wrap">
+    <h2 id="nh">Your Olympus right now</h2>
+    <p class="stale" id="stale" hidden>This snapshot is more than 12 hours old. <button class="btn" id="refresh" type="button">Ask Claude Code to refresh it</button></p>
+    <div class="grid">
+      <div class="card">
+        <div class="bot" id="bot"><b id="botl">Waiting for data</b><span id="bots"></span></div>
+        <p class="head" id="head"></p>
+        <div class="tw" id="accw" hidden><table class="stack"><thead><tr><th>Account</th><th class="n">Balance</th><th class="n">Room</th><th class="n">Next goal</th></tr></thead><tbody id="acc"></tbody></table></div>
+      </div>
+      <div class="card">
+        <div id="evw" hidden><h3>Coming up</h3><ol class="ev" id="ev"></ol></div>
+        <p class="dec" id="dec"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="histw" aria-labelledby="hh" hidden>
+  <div class="wrap">
+    <h2 id="hh">Asked on this device</h2>
+    <ol class="hist" id="hist"></ol>
+    <div class="row" style="margin-top:12px"><button class="btn" id="forget" type="button">Forget this list</button></div>
+  </div>
+</section>
+
+<footer class="band foot">
+  <div class="wrap">
+    <p>JARVIS reads a snapshot of your Olympus data and docs. It never trades, arms a bot, changes sizing or spends money: those stay yours.</p>
+    <p>Answers use your own Claude plan. Requests sent to Claude Code are fixes only until you say yes in chat.</p>
+  </div>
+</footer>
+<script>window.JARVIS_DEEP_CFG = /*CFG*/{}/*END CFG*/;</script>
+<!--BUNDLE-->

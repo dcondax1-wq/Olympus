@@ -31,6 +31,11 @@
   .jvh .answer { background: #03090d; border-color: rgba(95, 214, 255, .25); }
   .jvh .answer .q { color: #7fb6cc; }
   .jvh #ansa { white-space: pre-line; }
+  /* Phase 2: where the numbers came from; Phase 3: the fix-it card (the request Claude gets, shown before one tap sends it) */
+  .jvh .afrom { display: block; margin-top: 6px; font-size: 13px; color: #7fb6cc; }
+  .jvh .afrom[hidden], .jvh .fix[hidden], .jvh .fix .bmsg:empty { display: none; }
+  .jvh .fix { display: grid; gap: 10px; margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(95, 214, 255, .18); text-align: left; }
+  .jvh .fix .req { margin: 0; font-size: 13px; color: #9fc4d3; border: 1px dashed rgba(95, 214, 255, .3); border-radius: 12px; padding: 8px 10px; overflow-wrap: anywhere; }
   /* VOICE (owner 2026-12-18: one JARVIS, in this look): the mic listens here, never a jump to the old JARVIS screen */
   .jvh .mic { cursor: pointer; transition: box-shadow .2s ease, transform .2s ease; }
   .jvh .mic:active { transform: scale(.96); }
@@ -122,7 +127,14 @@
     <div class="answer" id="ans" aria-live="polite">
       <span class="q" id="ansq">Ask me about your bots, accounts, money, the planner or the agency.</span>
       <span class="t-body" id="ansa">I answer from the same live files your dashboards read.</span>
+      <span class="afrom" id="ansFrom" hidden></span>
+      <div class="fix" id="fix" hidden>
+        <p class="req" id="fixReq"></p>
+        <div class="bbtns"><button type="button" class="pri" id="fixSend">Send to Claude</button></div>
+        <p class="t-small bmsg" id="fixMsg" role="status"></p>
+      </div>
       <span class="jlinks" id="ansLinks"></span>
+      <span class="jlinks"><a class="jlink" id="ansDeep" href="https://claude.ai/new" target="_blank" rel="noopener noreferrer" title="Opens Claude with this question and your live data (free on your plan)" hidden>Think deeper with Claude</a></span>
     </div>
     <div class="brow"><button class="bpill" type="button" id="bpill" data-s="load" aria-expanded="false" aria-controls="bcard"><i aria-hidden="true"></i><span id="btxt">Brain starting…</span></button></div>
     <div class="bcard" id="bcard" hidden>
@@ -151,7 +163,7 @@
       <a href="../ledger/"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M14.8 9.2c-.5-.9-1.5-1.4-2.8-1.4-1.6 0-2.8.8-2.8 2.1 0 3 5.8 1.5 5.8 4.3 0 1.3-1.2 2.1-2.9 2.1-1.4 0-2.5-.6-3-1.6M12 6v1.8M12 16.3V18"/></svg></span><span class="t"><b>Money &amp; taxes</b><span>Payouts, costs, receipts</span></span><span class="r tnum" data-live="money.net"></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
       <a href="../kalshi/"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M4 18 9 11l4 4 7-9"/></svg></span><span class="t"><b>Kalshi</b><span>The Kalshi bot</span></span><span class="r tnum"></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
       <a href="night.html"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5Z"/></svg></span><span class="t"><b>Night report</b><span>What changed overnight + money ideas</span></span><span class="r tnum"></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
-      <a href="../aether/"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 14 9l5.5 2-5.5 2-2 5.5-2-5.5-5.5-2L10 9Z"/></svg></span><span class="t"><b>New assistant (preview)</b><span>Voice and answers, not live yet</span></span><span class="r tnum"></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+      <a href="https://claude.ai/artifact/9njgMMnBdsWzm8eZLwXTVk" target="_blank" rel="noopener noreferrer" id="deepLink"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.2"/></svg></span><span class="t"><b>JARVIS Deep</b><span>Big questions in the Claude app · free on your plan</span></span><span class="r tnum"></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
     </div>
   </section>
 
@@ -228,11 +240,53 @@ try { const h = mountHud(document.getElementById('jhud'), { compact: true }); if
     });
   }
   function done() { box.dataset.n = String(+(box.dataset.n || 0) + 1); if (window.__jhud) window.__jhud.setState("idle"); }
+  /* Phase 4 (owner 12-20 "finish Jarvis"): any answer can go deeper. "Think deeper with Claude" opens claude.ai on his own plan with the
+     question + the live data (../jarvis/deep-brain.js handoffUrl: the rules, the model's facts, capped). Never under a private answer
+     (Personal, Google: those stay on this phone). JARVIS Deep (the Claude-app page) is in Tools. */
+  var dbp = null;
+  function deep(q, r) {
+    var a = $("ansDeep"); a.hidden = true;
+    if (!q || (r && r.private)) return;
+    if (!dbp) dbp = import("../jarvis/deep-brain.js?v=1").catch(function () { dbp = null; return null; });
+    var my = seq;
+    dbp.then(function (D) {
+      if (!D || my !== seq) return;
+      var R = window.REN, m = R && R.last ? R.last.m : null;
+      var said = r && typeof r.text === "string" && r.text ? "What JARVIS answered" + (r.from ? " (from " + r.from + ")" : "") + ": " + r.text.slice(0, 1200) : "";
+      try { a.href = D.handoffUrl(q, m, R, window.OLYMPUS_NAMES || {}, said); a.hidden = false; } catch (e) { /* no link */ }
+    });
+  }
+  /* Phase 2 (owner 12-20 "connected to everything"): every answer says where its numbers came from (reply.from: the file and its age) */
+  function from(r) { var f = $("ansFrom"), t = r && typeof r.from === "string" ? r.from.trim() : ""; f.textContent = t ? "From: " + t : ""; f.hidden = !t; }
+  /* Phase 3 FIX-IT MODE ("why aren't the Rapids trading?"): ../jarvis/fixit.js runs the bot light's own checks; the answer says the cause,
+     the fix and the $ at stake, and when something needs Claude this card shows the exact request, sent on one tap (a free inbox Claude
+     reads every check round, about every 3 hours; 5 a day from this phone). JARVIS never arms an account or changes sizing: those stay his. */
+  var fixReq = null;
+  function fmsg(t, ok) { var m = $("fixMsg"); m.textContent = t || ""; if (ok == null) m.removeAttribute("data-ok"); else m.dataset.ok = ok ? "1" : "0"; }
+  function fixit(r) {
+    var card2 = $("fix"), b = $("fixSend"); fmsg("");
+    fixReq = r && r.src === "fixit" && r.request && r.request.text ? r.request : null;
+    if (!fixReq) { card2.hidden = true; return; }
+    $("fixReq").textContent = "What Claude gets: " + fixReq.text;
+    b.disabled = false; b.textContent = "Send to Claude";
+    var J = J1(), F = J && J.fixit;
+    try { var t = F && F.sentToday ? F.sentToday() : null; if (t && t.left <= 0) { b.disabled = true; fmsg("Already " + t.max + " requests today, the most one day takes. Claude still reads the ones sent.", false); } } catch (e) { /* the send says */ }
+    card2.hidden = false;
+  }
+  $("fixSend").addEventListener("click", function () {
+    var J = J1(), F = J && J.fixit, b = $("fixSend");
+    if (!fixReq || !F || typeof F.send !== "function") { fmsg("Fix-it mode is still loading. Try again in a moment.", false); return; }
+    b.disabled = true; fmsg("Sending…");
+    F.send(fixReq.text, fixReq.codes).then(function (x) {
+      if (x && x.ok) { b.textContent = "Sent"; fmsg(x.dup ? "Already sent in the last hour: Claude has it." : "Sent. Claude reads it on the next check round (about every 3 hours) and fixes what it safely can.", true); return; }
+      b.disabled = false; fmsg((x && x.error) || "It did not send. Try again in a moment.", false);
+    }, function () { b.disabled = false; fmsg("It did not send. Try again in a moment.", false); });
+  });
   /* THE BRAIN (owner 2026-12-19 "I want jarvis back. Our smart jarvis we had"): ../jarvis/chain.js = the old JARVIS's order on this page:
      the dashboards' answers (answers.js), the business feeds (biz.js), then the brain (brain.js: every feed, the assistant, the tools, and
      smart mode with his own free key, localStorage 'jarvis.smart', this phone only). Loaded at once; until it is there the dashboards answer. */
   var bp = null;
-  function brainGo() { if (!bp) bp = import("../jarvis/chain.js?v=2").then(function (m) { pill(); return m; }, function () { return null; }); return bp; }
+  function brainGo() { if (!bp) bp = import("../jarvis/chain.js?v=3").then(function (m) { pill(); return m; }, function () { return null; }); return bp; }
   function J1() { return window.JARVIS_SMART || null; }
   function st() { var J = J1(); try { return J ? J.status() : null; } catch (e) { return null; } }
   /* the earlier answers (this visit, kept for the session on this phone only): newest first, 5 shown, a tap opens one in full */
@@ -267,7 +321,7 @@ try { const h = mountHud(document.getElementById('jhud'), { compact: true }); if
      brief = the "Brief me" chip (the brain's morning briefing) */
   function show(q, kind, spoken, brief) {
     var my = ++seq, J = J1(), E = window.JARVIS_ANSWERS;
-    $("ansq").textContent = q; links([]);
+    $("ansq").textContent = q; links([]); $("ansDeep").hidden = true; from(null); fixit(null);
     if (!J && !E) { var a0 = old(q, kind || route(q)); if (a0) remember(q, a0); if (spoken && a0) say(a0); done(); return; }
     $("ansa").textContent = "Thinking…"; if (window.__jhud) window.__jhud.setState("thinking");
     var p = J ? (brief ? J.briefing() : J.ask(q, { voice: !!spoken })) : E.ask(q);
@@ -275,7 +329,7 @@ try { const h = mountHud(document.getElementById('jhud'), { compact: true }); if
       if (my !== seq) return;
       var text = r && r.text ? r.text : "I could not answer that one.";
       $("ansa").textContent = text;
-      links(r && r.links);
+      links(r && r.links); deep(q, r); from(r); fixit(r);
       remember(q, text);
       var quiet = r && r.control ? control(r.control) : false;
       if (J) { pill(); chips(); }
