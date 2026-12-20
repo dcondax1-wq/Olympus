@@ -211,8 +211,26 @@ import(process.argv[3]).then((D) => {
           and len(nr) == 1 and "never traded" in nr[0], (wr, nr))
 
 
+def shut_hours():
+    """finder 12-20: a session feed (edge.json, home.json ...) is not stale over a weekend or a CME holiday: those hours never count"""
+    import datetime as _dt
+    from zoneinfo import ZoneInfo
+    et = ZoneInfo("America/New_York")
+    ts = lambda *a: _dt.datetime(*a, tzinfo=et).timestamp()  # noqa: E731
+    sat = TC.closed_s(ts(2026, 12, 18, 21, 0), ts(2026, 12, 20, 9, 30))       # Fri 21:00 -> Sun 09:30: all of it shut
+    wk = TC.closed_s(ts(2026, 12, 21, 9, 0), ts(2026, 12, 22, 9, 0))          # Mon -> Tue: none shut
+    full = TC.closed_s(ts(2026, 12, 18, 16, 0), ts(2026, 12, 21, 9, 0))       # Fri 16:00 -> Mon 09:00: Fri 17:00 -> Sun 18:00 = 49 h
+    xmas = TC.closed_s(ts(2026, 12, 24, 23, 0), ts(2026, 12, 26, 1, 0))       # Christmas (Fri Dec 25): its whole day, then the weekend
+    check("e. closed_s: Fri 21:00 -> Sun 09:30 ET all shut (36.5 h); a Mon -> Tue weekday 0; Fri 16:00 -> Mon 09:00 counts 49 h",
+          abs(sat - 36.5 * 3600) < 1 and wk == 0 and abs(full - 49 * 3600) < 1, (sat / 3600, wk, full / 3600))
+    check("e. closed_s: Christmas Fri Dec 25 is shut all day (24 h) and runs into the weekend close", xmas >= 24 * 3600, xmas / 3600)
+    check("e. the session feeds that get the shut hours: home.json, data.json, nq/brief.json, edge.json (not the PC report)",
+          set(TC.SESSION_FEEDS) == {"home.json", "data.json", "nq/brief.json", "edge.json"} and "pc" not in TC.SESSION_FEEDS, TC.SESSION_FEEDS)
+
+
 if __name__ == "__main__":
     main()
+    shut_hours()
     n, ok = len(RES), sum(RES)
     print(f"\n{ok}/{n} passed")
     sys.exit(0 if ok == n else 1)

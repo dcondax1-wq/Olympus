@@ -56,6 +56,44 @@ MAX_AGE = {"pc": 20 * 60, "home.json": 6 * 3600, "data.json": 26 * 3600, "nq/bri
            "trading/trades.json": 3 * 86400, "business/payday.json": 8 * 86400,   # payday: a weekly 1,000-run forecast (day-alarms 12-15), not a daily feed
            "business/fleet_plan.json": 30 * 86400,   # fleet plan: monthly (tools/freshness.SLA)
            "nq/news_week.json": 3 * 86400}
+# finder 12-20: feeds that only move with a trading session get the CME's shut hours on top of their allowance (a Sunday-morning round
+# called edge.json and home.json stale though no session had traded since Friday's close)
+SESSION_FEEDS = ("home.json", "data.json", "nq/brief.json", "edge.json")
+
+
+def closed_s(t0: float, t1: float) -> float:
+    """Seconds of [t0, t1] (unix) when the CME is shut: the weekend (Fri 17:00 -> Sun 18:00 ET) and full-closure holidays (whole ET
+    day, engine/cme_calendar). A session feed cannot move then, so these hours never count toward its age. Never raises."""
+    try:
+        from zoneinfo import ZoneInfo
+        et = ZoneInfo("America/New_York")
+        try:
+            from engine import cme_calendar as _cme
+        except Exception:  # noqa: BLE001
+            _cme = None
+        spans, d = [], dt.datetime.fromtimestamp(t0, et).date() - dt.timedelta(days=3)
+        end = dt.datetime.fromtimestamp(t1, et).date() + dt.timedelta(days=1)
+        while d <= end:
+            if d.weekday() == 4:
+                spans.append((dt.datetime.combine(d, dt.time(17, 0), et).timestamp(),
+                              dt.datetime.combine(d + dt.timedelta(days=2), dt.time(18, 0), et).timestamp()))
+            if d.weekday() < 5 and _cme is not None:
+                try:
+                    if _cme.full_closure(d):
+                        spans.append((dt.datetime.combine(d, dt.time(0, 0), et).timestamp(),
+                                      dt.datetime.combine(d + dt.timedelta(days=1), dt.time(0, 0), et).timestamp()))
+                except Exception:  # noqa: BLE001
+                    pass
+            d += dt.timedelta(days=1)
+        tot, last = 0.0, t0                       # the union of the shut spans inside [t0, t1] (a Friday holiday overlaps the weekend)
+        for a, b in sorted(spans):
+            a, b = max(a, last), min(b, t1)
+            if b > a:
+                tot += b - a
+                last = b
+        return tot
+    except Exception:  # noqa: BLE001
+        return 0.0
 
 
 def _d(x):
@@ -361,8 +399,10 @@ def feed_checks(site: str, now: float, feed_file: str | None = None) -> dict:
             flag("bad", p, f"could not load: {errs[p]}")
         elif a is None:
             flag("info", p, "no build time in the file")
-        elif a > MAX_AGE.get(p, 86400):
-            flag("warn", p, f"{age_words(a)} old (allowed {age_words(MAX_AGE.get(p, 86400))})")
+        elif a > MAX_AGE.get(p, 86400) + (closed_s(now - a, now) if p in SESSION_FEEDS else 0):
+            shut = closed_s(now - a, now) if p in SESSION_FEEDS else 0
+            flag("warn", p, f"{age_words(a)} old (allowed {age_words(MAX_AGE.get(p, 86400))}"
+                 + (f" + {age_words(shut)} the market was shut" if shut else "") + ")")
     for s in _l(_d(_d(F.get("nq/brief.json")).get("data")).get("stale")):
         flag("info", "nq/brief.json data.stale", str(s))
     eh = _d(_d(F.get("edge.json")).get("eh"))
