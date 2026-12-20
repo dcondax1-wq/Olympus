@@ -210,6 +210,23 @@ import(process.argv[3]).then((D) => {
           len(wr) == 1 and "does not list this account now (it last filled 2026-12-15)" in wr[0] and "2026-12-22" in wr[0]
           and len(nr) == 1 and "never traded" in nr[0], (wr, nr))
 
+    # finder 2026-12-20 18:30 ET: the PC's own verdict FEED STALE (no live bars since the Sunday open, price frozen) was in the post
+    # while this check listed only the Rapids. Market open + FEED = a 'bad' line; the same verdict with the market shut says nothing.
+    with tempfile.TemporaryDirectory() as td:
+        got = {}
+        for mo in (True, False):
+            P1 = json.load(open(os.path.join(FX, "pc_post.json"), encoding="utf-8"))
+            P1["pc_verdict"] = {"code": "FEED", "label": "FEED STALE", "level": "bad",
+                                "reason": "FEED STALE: no fresh NinjaTrader bars (last 1-minute bar 2 days old), no new entries."}
+            P1.setdefault("reporter", {}).update({"market_open": mo, "problems": ["feed_stale"]})
+            pf = os.path.join(td, f"post_{mo}.json")
+            json.dump(P1, open(pf, "w", encoding="utf-8"))
+            Rf = TC.feed_checks(os.path.join(FX, "site"), now, pf)
+            got[mo] = [p for p in Rf["problems"] if p["where"] == "PC status post" and "no live bars" in p["what"]]
+    check("g. the PC's FEED STALE verdict with the market open = a 'bad' line (no entry on any account); market shut = nothing",
+          len(got[True]) == 1 and got[True][0]["level"] == "bad" and "2 days old" in got[True][0]["what"] and not got[False],
+          {k: [p["what"][:80] for p in v] for k, v in got.items()})
+
 
 def shut_hours():
     """finder 12-20: a session feed (edge.json, home.json ...) is not stale over a weekend or a CME holiday: those hours never count"""

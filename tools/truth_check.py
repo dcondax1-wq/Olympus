@@ -337,6 +337,12 @@ def feed_checks(site: str, now: float, feed_file: str | None = None) -> dict:
         a = now - (T[next(iter(T))]["t"] if T else (_f(L.get("t")) or now))
         if a > MAX_AGE["pc"]:
             flag("warn", "PC status post", f"the PC's report is {age_words(a)} old (it posts every 15 min)")
+        # finder 12-20 18:30 ET: the PC's own verdict FEED STALE (no live NinjaTrader bars, price frozen at the Friday value since the
+        # Sun 18:00 open) sat in the post while this check listed only the Rapids: no bars = no entry on ANY account. Market hours only.
+        pv, rep = _d(L.get("pc_verdict")), _d(L.get("reporter"))
+        if rep.get("market_open") is True and (str(pv.get("code") or "") == "FEED" or "feed_stale" in _l(rep.get("problems"))):
+            flag("bad", "PC status post", "no live bars from NinjaTrader: the bot can take NO new entry on any account ("
+                 + (str(pv.get("reason") or "FEED STALE")[:160]) + ")")
     # every planned account on the PC
     biz = _d(F.get("business/accounts.json"))
     planned = {r.get("key"): r for r in _l(biz.get("accounts")) if isinstance(r, dict)}
