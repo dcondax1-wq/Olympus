@@ -127,7 +127,8 @@ def browser():
         with sync_playwright() as p:
             b = p.chromium.launch()
             ctx = b.new_context(viewport={"width": 402, "height": 874}, device_scale_factor=3, is_mobile=True, has_touch=True)
-            pg, errs, cerrs = page(ctx)
+            # a. the Scout alone: the real crawler.json minus its brain hint (the live file has one once the vault is built)
+            pg, errs, cerrs = page(ctx, crawl={k: v for k, v in crawler.items() if k != "brain"})
             st = pg.evaluate(lit_js, "crObC")
             check("phone: the corner stone draws at 3x pixels (lit)", st["n"] > 40 and abs(st["w"] - round(st["cw"] * 3)) <= 1, st)
             n = pg.evaluate("() => document.getElementById('crObN').textContent")

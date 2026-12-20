@@ -209,7 +209,7 @@ def browser():
                     else:
                         check(tag + ": strip at the top of the plain-words card", r["inCard"], r)
                         check(tag + ": the card stays below the top bar and the Scout strip", r["card"] and r["top"] and r["card"]["t"] >= r["top"]["b"] - 1
-                              and (not r["scout"] or r["card"]["t"] >= r["scout"]["b"]), (r["card"], r["top"], r["scout"]))
+                              and not overlap(r["card"], r["scout"]), (r["card"], r["top"], r["scout"]))   # PC: side by side is fine
                     hit = [o["k"] for o in r["own"] if overlap(r["strip"], o["r"])]
                     check(tag + ": strip covers none of the hub's own controls", not hit, hit)
                     if hub in GRADED and st.get("right"):

@@ -64,6 +64,9 @@ _backtest = the bot's rules replayed on futures data (costs in); paper / live = 
 
 ## Tested and rejected
 
+> [!failure]- 2026-12-20 Event days with a COMPLETE bar-verified calendar, LIT + ATLAS ...
+> 2026-12-20 Event days with a COMPLETE bar-verified calendar, LIT + ATLAS (`research/quant/events/RESULT.md`, PREREG 9decace4; CPI / NFP / PPI 2021-11..2023-09 rebuilt from BLS schedules, 68 of 69 dates confirmed on the 08:30 bar; 60 CPI / 61 NFP / 59 PPI / 42 FOMC days; $/mo at $250 a trade, 2021-25 / Jan-Jun / Jul 1-Oct 16 / fresh Oct 17-Dec 17): LIT avg R event vs normal days -0.10 / +0.47 / -0.09 / -0.68 vs +0.04 / +0.83 / +0.92 / -0.61 (p 0.12, not proven). LIT V1 skip event days $77 / $2,550 / $2,140 / -$572 vs live $36 / $2,845 / $2,096 / -$822; V2 no entries +-15 min = no-op (1 trade in 2026); V3 half size $57 / $2,697 / $2,118 / -$697; V4 only after the release bar = V1 in 2026. ...
+
 > [!failure]- 2026-12-15 NIGHT esmarket: ES
 > 2026-12-15 NIGHT esmarket: ES (MES) as a second market for the SAME LIT / ATLAS rules, data to 2026-12-11 (`research/night-1215/esmarket/RESULT.md`, pre-registered DESIGN.md 1bebe5b2 (it said Dec 3; files reach Dec 11); E3 own-account test not repeated, only refreshed): ES LIT H1 / Jul-Dec 11 / 2025 Apr-Dec -$2,930 / +$10,593 / -$15,823, ES ATLAS -$6,116 / +$1,823 (stress -$1,805) / -$2,717. Overlap 2026: same direction on 66% (LIT) / 70% (ATLAS) of shared days, daily corr 0.14 (noise 0.13). Same account: NQ+ES LIT 50K -$6,479 H1 / -$11,619 2025, DD 2-3x; ATLAS NQ+ES one book 25K -$23,104 / -$4,670 / -$1,541; one position per market -$6,116 / +$1,823 / -$2,717, DD 3x, worst day -$2,086, ...
 

@@ -31,7 +31,7 @@ const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const DUE_MIN = 20 * 60 + 30;          // a session's files are due once the nightly build has run (it starts 19:25 ET)
 
 const BAD = /\$\s?\d|\bbalance|\bprofit|\bpayout|\bdrawdown|\bto pass\b|\bfunded\b|\beval\b|\baccount/i;
-const BOTS = /\b(LIT|ATLAS|Zlarior|BLITZ|Rapid|EMA)\b/;
+const BOTS = /\b(LIT|ATLAS|Zlarior|Rapid|EMA)\b/;   // the hidden bot is never named here: the public build already scrubs it from the data
 /** a text the strip may show (null when it carries an account word, a $ amount or a bot name) */
 export function stripSafe(s) { s = String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); return !s || BAD.test(s) || BOTS.test(s) ? null : s; }
 

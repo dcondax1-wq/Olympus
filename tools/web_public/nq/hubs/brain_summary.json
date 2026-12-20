@@ -1,24 +1,24 @@
 {
  "v": 1,
  "asof": "2026-12-19T16:16:40-05:00",
- "total": 1449,
+ "total": 1453,
  "areas": [
   {
    "id": "markets",
    "label": "Markets",
    "n": 35,
-   "new7": 19
+   "new7": 17
   },
   {
    "id": "trading",
    "label": "Trading",
-   "n": 1004,
-   "new7": 11
+   "n": 1007,
+   "new7": 14
   },
   {
    "id": "research",
    "label": "Research",
-   "n": 353,
+   "n": 354,
    "new7": 7
   },
   {
@@ -91,20 +91,20 @@
   },
   {
    "area": "markets",
+   "text": "Gamma is positive (+8.5 bn), 2 days in a row: dealers calm moves down; after readings like this NQ's next day usually ranged 236 to 401 points.",
+   "from": "Data hub: Gamma field",
+   "day": "2026-12-18"
+  },
+  {
+   "area": "markets",
    "text": "The bot's memory finds the past trades most like today's, but it does NOT pick winners: in honest walk-forward tests the twins' average did not rank the live strategy or the second strategy trades, so read it as...",
    "from": "Data hub: Twins (trade memory)",
    "day": "2026-12-18"
   },
   {
    "area": "markets",
-   "text": "4 of 5 twins went down the next session",
+   "text": "The 5 look-alike days were mixed (1 up, 2 down, 2 flat) the next session; their calls have been right 51% of the time, about a coin flip, so context only.",
    "from": "Data hub: Twin days",
-   "day": "2026-12-18"
-  },
-  {
-   "area": "markets",
-   "text": "Fri 18 Dec NY: expect a ~460-pt day: 91% the overnight high gets taken, 51% the low, gap fill 75%; which side goes first and trend-vs-rotation have no edge (coin flip).",
-   "from": "Data hub: Day plan",
    "day": "2026-12-18"
   }
  ],
@@ -114,13 +114,13 @@
    "day": "2026-12-19"
   },
   {
-   "text": "Late: the day had already moved 1 daily ATR or more before the entry. 81 of the 2026 losing trades had this reason.",
+   "text": "It worked (+0.5R or more), then turned and lost. 83 of the 2026 losing trades had this reason.",
    "day": "2026-12-19"
   },
   {
-   "text": "It worked (+0.5R or more), then turned and lost. 80 of the 2026 losing trades had this reason.",
+   "text": "Late: the day had already moved 1 daily ATR or more before the entry. 81 of the 2026 losing trades had this reason.",
    "day": "2026-12-19"
   }
  ],
- "headline": "Olympus' brain: 1,449 linked notes, 37 new this week. Latest: The 10-year has moved +79 basis points since January 2026."
+ "headline": "Olympus' brain: 1,453 linked notes, 38 new this week. Latest: The 10-year has moved +79 basis points since January 2026."
 }

@@ -221,11 +221,12 @@ def browser():
                   any(t.startswith("Expected") for t in r["tags"]) and any("Overnight high" in t for t in r["tags"])
                   and any("Opening range" in t for t in r["tags"]), r["tags"])
             check("terrain: no sideways scroll, no $ / account word / bot name", r["sw"] <= 403 and not BAD.search(r["txt"]) and not BOTS.search(r["txt"]))
-            pts = pg.evaluate("() => HUB.pickables()")
+            # read the point and tap it in ONE call (the camera keeps turning), newest picks first (the corridor / flags come last)
+            n = pg.evaluate("() => HUB.pickables().length")
             opened = False
-            for x, y in pts:
-                pg.evaluate("([x, y]) => HUB.tapAt(x, y)", [x, y])
-                k = pg.evaluate("() => { const d = document.querySelector('.hub-detail'); return d && !d.hidden ? d.querySelector('.hub-detail-k').textContent : '' }")
+            for i in range(n):
+                k = pg.evaluate("""(i) => { const p = HUB.pickables(), q = p[p.length - 1 - i]; if (!q) return '';
+                    HUB.tapAt(q[0], q[1]); const d = document.querySelector('.hub-detail'); return d && !d.hidden ? d.querySelector('.hub-detail-k').textContent : '' }""", i)
                 if k.startswith("Expected range") or k.startswith("Flag") or k.startswith("Opening range"):
                     opened = True
                     break

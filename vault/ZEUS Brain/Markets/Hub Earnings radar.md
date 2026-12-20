@@ -5,7 +5,7 @@ tags:
   - hub/earnings
 type: "hub"
 hub: "earnings"
-date: "2026-12-19"
+date: "2026-12-20"
 ---
 
 # Data hub: Earnings radar
@@ -26,6 +26,9 @@ date: "2026-12-19"
 | GOOGL | 12 | 1.398 | 5 | 2027-02-03 | 2024-07-23 |
 | TSLA | 12 | 1.2 | 7 | 2027-01-27 | 2026-10-21 |
 
-_As of 2026-12-19T11:28:17-05:00._
+> [!info] Headline
+> These 8 companies are about 50% of the NQ; next up MSFT, META, TSLA around Jan 27 (in 38 days, expected), and NQ moves about 1.4x a normal night the day after one of their reports.
+
+_As of 2026-12-20T10:13:38-05:00._
 
 Back to [[ZEUS Markets]] · [[ZEUS Home]]

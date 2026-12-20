@@ -7,8 +7,8 @@ type: "family"
 
 # Research family: other
 
-> [!abstract] 150 write-ups
-> adopt-candidate 16, finding 14, info 17, promising 14, rejected 39, research 50
+> [!abstract] 151 write-ups
+> adopt-candidate 16, finding 14, info 17, promising 14, rejected 39, research 51
 
 | Date | Write-up | Verdict |
 |---|---|---|
@@ -162,5 +162,6 @@ type: "family"
 | 2026-10-17 | [[parameter-robustness\|Parameter robustness]] | finding |
 | 2026-10-17 | [[leakage-check\|Leakage check]] | finding |
 | 2026-10-17 | [[eval-game\|The eval game]] | finding |
+|  | [[day-1220-quant-events\|Do the bots trade worse on CPI / Fed / jobs / earnings days?]] | research |
 
 Back to [[ZEUS Home]] · [[ZEUS Lessons]]

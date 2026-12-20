@@ -71,8 +71,10 @@ _Built 2026-11-19 01:42, research/anatomy/explain.json._
 
 ## Rejected idea families
 
-208 entries from docs/TESTED_AND_REJECTED.md, newest first.
+210 entries from docs/TESTED_AND_REJECTED.md, newest first.
 
+- **2026-12-20 Event days with a COMPLETE bar-verified calendar, LIT + ATLAS ...** · [[Zlarior (LIT)]], [[ATLAS]]
+- **2026-12-20 Event-day strategies, 4 pre-registered, 1 MNQ, costs in, flat 15:55 ...**
 - **2026-12-17 NIGHT own-signal regime switch on tonight's regime-flipping rules ...**
 - **2026-12-17 NIGHT helper CANDIDATES v2.1 testable now ...**
 - **2026-12-17 NIGHT the inventory's last NQ gaps ...**
