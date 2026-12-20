@@ -15,6 +15,7 @@ import * as THREE from '../../jarvis/three.module.min.js';
 import { EffectComposer } from '../../olympus/three-addons/EffectComposer.js';
 import { RenderPass } from '../../olympus/three-addons/RenderPass.js';
 import { UnrealBloomPass } from '../../olympus/three-addons/UnrealBloomPass.js';
+import { strip } from './strip.js?v=1';             // day-1220-hubs-rates: the shared strip (freshness, how right, what it means)
 export { THREE };
 
 THREE.ColorManagement.enabled = false;            // colours are display values, written as they are (as brainview.js)
@@ -90,6 +91,7 @@ export function boot(mod) {
     if (mod.text) { try { mod.text(data); } catch (e) { /* the sheet keeps its plain words */ } }
     if (mod.one) { try { oneLine(mod.one(data)); } catch (e) { /* no takeaway: the sheet still reads */ } }      // day-1219-hubplus
     if (mod.scout) scoutStrip(mod.scout);
+    strip(mod.id);                                                      // day-1220-hubs-rates: freshness dot, 'how right', 'what it means'
     const ctx = (P() && P().gl) ? P().gl(canvas, { antialias: false, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: false })
       : (canvas.getContext('webgl2') || canvas.getContext('webgl'));
     if (!ctx) { fail('3D is resting on this phone right now'); W.HUB.ready = true; return; }

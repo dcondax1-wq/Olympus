@@ -166,3 +166,65 @@ body.has-scout .hub-hint { top: calc(env(safe-area-inset-top, 0px) + 128px); }
 }
 /* a big PC screen (the owner opens Olympus full screen): the glass panels grow with it, the 3D view keeps every pixel */
 @media (min-width: 1600px) and (min-height: 900px) { .hub-top, .hub-sheet, a.hub-scout, .hub-detail, .hub-hint { zoom: 1.3; } }
+
+/* ---- day-1220-hubs-rates: the shared strip at the top of every hub's card (strip.js): freshness dot, 'how right', 'what it means' ---- */
+.hub-strip { margin: -4px 0 8px; --fr-c: #8A93A0; }
+.hub-strip-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.hub-fresh, .hub-right { display: inline-flex; align-items: center; gap: 5px; min-height: 24px; box-sizing: border-box; padding: 0 8px 0 7px; border-radius: 999px;
+  font: 500 9px/12px var(--hub-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--hub-dim); border: 1px solid var(--hub-hair); background: transparent; white-space: nowrap; }
+.hub-fresh i { width: 6px; height: 6px; border-radius: 50%; flex: 0 0 auto; background: var(--fr-c); }
+.hub-fresh.is-fresh { --fr-c: #2FD47F; }
+.hub-fresh.is-aging { --fr-c: #FF9A3C; }
+.hub-fresh.is-stale { --fr-c: #FF4D5A; color: var(--hub-ink); border-color: color-mix(in srgb, #FF4D5A 45%, transparent); }
+.hub-fresh.is-fresh i, .hub-fresh.is-aging i, .hub-fresh.is-stale i { box-shadow: 0 0 7px var(--fr-c); }
+.hub-fresh.is-closed, .hub-fresh.is-none { --fr-c: #8A93A0; }          /* weekend / CME holiday: calm grey, not a warning */
+.hub-right { position: relative; cursor: pointer; color: var(--hub-ink); border-color: color-mix(in srgb, var(--hub-acc) 40%, transparent); -webkit-tap-highlight-color: transparent; }
+.hub-right b { font-weight: 600; color: var(--hub-acc-ink); }
+.hub-right span { color: var(--hub-dim); }
+.hub-right::after { content: ""; position: absolute; inset: -9px -4px; }        /* a 44 px touch target around the 26 px chip */
+.hub-right:active { transform: scale(.98); }
+.hub-right:focus-visible { outline: 2px solid var(--hub-acc); outline-offset: 2px; }
+.hub-strip.is-open .hub-right { background: color-mix(in srgb, var(--hub-acc) 14%, transparent); }
+.hub-right-list { margin: 8px 0 0; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--hub-hair); max-height: 34vh; overflow-y: auto; overscroll-behavior: contain; }
+.hub-right-list[hidden] { display: none; }
+.hub-right-k, .hub-right-h { margin: 0; font: 500 10px/14px var(--hub-mono); letter-spacing: .04em; color: var(--hub-dim); }
+.hub-right-h { margin-top: 4px; color: var(--hub-ink); }
+.hub-right-list ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 4px; }
+.hub-right-list li { display: grid; grid-template-columns: 4.6em 1fr; column-gap: 8px; font: 400 12px/16px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--hub-ink); }
+.hub-right-list li b { font: 600 9px/16px var(--hub-mono); letter-spacing: .1em; text-transform: uppercase; }
+.hub-right-list li.is-hit b { color: #2FD47F; }
+.hub-right-list li.is-miss b { color: #FF6B76; }
+.hub-right-list li em { grid-column: 2; font-style: normal; font: 400 11px/15px var(--hub-mono); color: var(--hub-dim); }
+.hub-means { margin: 7px 0 0; font: 400 12.5px/17px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--hub-ink); cursor: pointer; }
+.hub-means b { margin-right: 2px; font: 600 9px/12px var(--hub-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--hub-acc-ink); vertical-align: 1px; }
+:where(:root[data-theme="light"]) .hub-fresh.is-fresh { --fr-c: #0E8A4A; }
+:where(:root[data-theme="light"]) .hub-fresh.is-aging { --fr-c: #B85600; }
+:where(:root[data-theme="light"]) .hub-fresh.is-stale { --fr-c: #C4162A; }
+:where(:root[data-theme="light"]) .hub-fresh.is-closed, :where(:root[data-theme="light"]) .hub-fresh.is-none { --fr-c: #6B7380; }
+:where(:root[data-theme="light"]) .hub-right-list li.is-hit b { color: #0E8A4A; }
+:where(:root[data-theme="light"]) .hub-right-list li.is-miss b { color: #B3162A; }
+/* a phone: the 'what it means' line folds to 2 lines (a tap opens it), so the 3D view keeps its room */
+@media (max-width: 899px) {
+  .hub-means { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .hub-means.is-open { display: block; }
+}
+@media (max-height: 700px) { .hub-means { -webkit-line-clamp: 1; } }
+/* the Scout has no card: the strip sits inside its top bar, under the hub name (the reading wall and its controls stay clear); the
+   'what it means' line opens as a glass note under the bar on a tap of the dot */
+.hub-strip.is-head { display: flex; justify-content: center; margin: 2px 0 0; text-transform: none; letter-spacing: 0; }
+.hub-strip.is-head .hub-fresh { min-height: 0; padding: 0; border: 0; font-size: 8.5px; line-height: 11px; }
+.hub-strip.is-head .hub-fresh i { width: 5px; height: 5px; }
+.hub-strip.is-head.has-means .hub-fresh { cursor: pointer; }
+.hub-strip.is-head .hub-means { position: fixed; z-index: 6; left: 50%; transform: translateX(-50%); top: calc(env(safe-area-inset-top, 0px) + 62px);
+  width: calc(100% - 24px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)); max-width: 480px; box-sizing: border-box; margin: 0; padding: 8px 12px;
+  border-radius: 12px; text-align: left; background: var(--hub-glass); border: 1px solid var(--hub-hair); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  display: none; -webkit-line-clamp: unset; }
+.hub-strip.is-head.is-means .hub-means { display: block; }
+/* day-1220-hubs-rates: Rates & Fed only: TIPS numbers in the curtain's teal; on a phone the statement redline folds to 2 lines (a tap opens it) */
+.hub-rates .hub-stats .c-t b { color: #3FE0C5; }
+:where(:root[data-theme="light"]) .hub-rates .hub-stats .c-t b { color: #0B7F6E; }
+@media (max-width: 899px) {
+  .hub-rates .rt-red:not(:empty), body.hub-rates.has-one .hub-cap { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; cursor: pointer; }
+  .hub-rates .rt-red.is-open, body.hub-rates.has-one .hub-cap.is-open { display: block; }
+  .hub-rates .hub-stats { row-gap: 10px; }
+}
