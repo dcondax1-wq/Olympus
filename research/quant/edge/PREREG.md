@@ -63,3 +63,14 @@ the 3 members' raw trades (no LIT-opposite book rule), R per trade. Same reading
 H1 cost share in R: negative. H2 range % / ATR pts / VIX / VXN: positive. H3 sweep-reverses-by-close share: positive. H4 RTH trend
 efficiency: positive; 30-min lag-1 autocorrelation: positive. H5 overnight share of the day's range: positive; |gap| %: two-sided.
 Engine cost used for gross R: (commission $1.40 + 2 x 1 tick) per micro = 1.2 pts / risk pts.
+
+## Addendum 3 (2026-12-20, after the v1 alarm run, before v2): v1 FAILED, v2 defined
+v1 (6-bin shape SPRT) failed its own calibration: LIT said "2021-25" on 22-26% of paths drawn from 2026 trades (target 10%), and on
+the fresh window it moved TOWARD "edge" on a -6.7R run (the "partial loss" bin = the 15-minute cut, which only exists on 1m days,
+so the bins detect 1m execution, not money) while ATLAS +20.9R (PF 2.0) read "2021-25" (more stop-outs, bigger winners).
+v1 is kept in the report as a rejected design and not used.
+v2 (the one used): Gaussian SPRT on net R per trade, r capped to [-1.5, 8]. H1 mean = the bot's 2026 Jan 1-Oct 16 mean R,
+H0 mean = its 2021-11..2025-12 mean R, sigma = pooled sd. Per-trade LLR = (m1 - m0) / s^2 x (r - (m0 + m1) / 2): linear in R, so
+it is about money. Boundaries +-A with A the smallest value on the grid 1.0..6.0 (step 0.25) where, in the cross-fit block-5
+simulation, both wrong-decision rates are <= 10% within 100 trades; CUSUM h the same way as v1. Tuned on the backtest
+simulation only, never on the fresh window or live trades.
