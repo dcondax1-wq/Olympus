@@ -21,7 +21,9 @@ Steps (each one in its own child process with a time limit; one failing never st
   4b. datahubs  tools/hubs/gamma_build.py + twin_days_build.py (day-1219-hubs): the Data hubs' own files (nq/hubs/gamma.json,
              nq/hubs/twin_days.json) from data/GEX_1d.csv and data/NQ_15m.csv; tools/hubs/crawler_build.py (owner 12-19, Scout the
              crawler): nq/hubs/crawler.json from free public pages (SEC company facts, the Fed's FOMC statement, Treasury yields) +
-             data/NQ_1d.csv / VXN_1d.csv; it reads its old file for memory, 3 companies a night. A failed one keeps its old file;
+             data/NQ_1d.csv / VXN_1d.csv; it reads its old file for memory, 3 companies a night; tools/hubs/terrain_vol_build.py
+             (day-1220-hubs-terrain): nq/hubs/terrain.json + vol.json (expected range, weekday norms, VIX term structure, 5-day
+             vol forecast) from data/NQ_5m.csv + CBOE's free daily files. A failed one keeps its old file;
              not in "failed".
   5. index   nq/hubs/index.json: the 7 hub ids (fixed order, what market.html reads), asof, and "nightly" = each step's status.
 Read-only on trading: it reads data/ and writes only data/ (step 1), tools/web_public/nq/hubs/*.json and trading/leaks.json.
@@ -44,7 +46,8 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 HUBS_DIR = os.path.join(ROOT, "tools", "web_public", "nq", "hubs")
 ET = ZoneInfo("America/New_York")
 DATA_HUBS = [("gamma", "gamma_build.py"), ("twin_days", "twin_days_build.py"), ("crawler", "crawler_build.py"), ("bell", "bell_build.py"),
-             ("earnings", "earnings_build.py"), ("rates", "rates_build.py")]   # the Data page's hubs
+             ("earnings", "earnings_build.py"), ("rates", "rates_build.py"),
+             ("terrain", "terrain_vol_build.py"), ("vol", "terrain_vol_build.py")]   # the Data page's hubs (terrain + vol: one builder, --out picks)
 IDS = ["dayplan", "news", "liquidity", "twins", "intermarket", "orderflow", "edge"]      # the order nq/hubs/index.json has
 SCORES_KEEP = 120
 LIMITS = {"pull": 1500, "ofrestore": 600, "hub": 900, "grade": 900, "detail": 900, "leaks": 600}                          # seconds per child

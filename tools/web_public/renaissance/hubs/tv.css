@@ -1,0 +1,92 @@
+/* Data hubs 01 Market terrain + 02 Volatility weather (day-1220-hubs-terrain): the parts of the sheet only these two hubs have.
+   Terrain: the session chip in the kick line, the weekday-norms strip. Vol: the term-structure row and the 5-day forecast strip.
+   Same look as hubs.css: hairline glass, system mono labels, the hub's own accent; light mode turns the glass white (the 3D stays dark).
+   Every value is written with textContent / SVG attributes by the scene module, never as markup. */
+
+/* ---- the session chip (terrain): a soft dot in the session's own light + the name + the ET clock */
+.tv-sess { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; color: var(--hub-ink); }
+.tv-sess i { width: 7px; height: 7px; border-radius: 50%; background: var(--sess-c, var(--hub-acc)); box-shadow: 0 0 8px var(--sess-c, var(--hub-acc)); }
+.tv-sess[data-sess="closed"] i { box-shadow: none; opacity: .7; }
+
+/* ---- small section heads inside the card */
+.tv-h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0; font: 500 9px/12px var(--hub-mono); letter-spacing: .12em;
+  text-transform: uppercase; color: var(--hub-dim); }
+.tv-h b { color: var(--hub-acc-ink); font-weight: 600; letter-spacing: .08em; }
+.tv-h em { font-style: normal; letter-spacing: .04em; text-transform: none; color: var(--hub-faint); white-space: nowrap; }
+.tv-box { margin: 10px 0 0; padding: 10px 0 0; border-top: 1px solid var(--hub-hair); }
+.tv-box[hidden] { display: none; }
+.tv-line { margin: 4px 0 0; font: 500 12px/17px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--hub-dim); }
+.tv-line b { color: var(--hub-ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* ---- weekday norms (terrain): five columns, the usual range (middle half) as a soft bar, the median as a tick, today as a bright mark */
+.tv-norms { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 6px; }
+.tv-wd { position: relative; min-width: 0; display: flex; flex-direction: column; align-items: stretch; gap: 3px; }
+.tv-wd svg { display: block; width: 100%; height: 28px; border-radius: 4px; }
+.tv-wd .trk { fill: color-mix(in srgb, var(--hub-ink) 5%, transparent); }
+.tv-wd .bar { fill: color-mix(in srgb, var(--hub-acc) 30%, transparent); }
+.tv-wd .med { stroke: var(--hub-acc); stroke-width: 2; }
+.tv-wd .now { stroke: #EAF6FF; stroke-width: 2; }
+.tv-wd span { display: flex; justify-content: space-between; gap: 2px; font: 500 9px/11px var(--hub-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--hub-faint); }
+.tv-wd span b { font-weight: 500; color: var(--hub-dim); font-variant-numeric: tabular-nums; letter-spacing: 0; }
+.tv-wd.is-today span { color: var(--hub-acc-ink); }
+.tv-wd.is-today span b { color: var(--hub-ink); font-weight: 600; }
+.tv-wd.is-today .bar { fill: color-mix(in srgb, var(--hub-acc) 40%, transparent); }
+:where(:root[data-theme="light"]) .tv-wd .now { stroke: #101318; }
+:where(:root[data-theme="light"]) .tv-wd .bar { fill: rgba(16, 19, 24, 0.1); }
+:where(:root[data-theme="light"]) .tv-wd.is-today .bar { fill: rgba(16, 19, 24, 0.18); }
+:where(:root[data-theme="light"]) .tv-wd .trk { fill: rgba(16, 19, 24, 0.05); }
+:where(:root[data-theme="light"]) .tv-wd .med { stroke: var(--hub-acc-l, #101318); }
+
+/* ---- term structure (vol): a three-point curve 9 days -> 1 month -> 3 months, the shape in plain words */
+.tv-term { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 10px; align-items: center; margin-top: 6px; }
+.tv-term svg { display: block; width: 112px; height: 40px; overflow: visible; }
+.tv-term .ln { fill: none; stroke: var(--term-c, var(--hub-acc)); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.tv-term .dt { fill: var(--term-c, var(--hub-acc)); }
+.tv-term .ax { stroke: var(--hub-hair2); stroke-width: 1; }
+.tv-term text { font: 500 8px var(--hub-mono); fill: var(--hub-faint); letter-spacing: .04em; }
+.tv-term .v { fill: var(--hub-ink); font-size: 9px; }
+.tv-term p { margin: 0; font: 500 12px/16px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--hub-dim); }
+.tv-term p b { display: block; color: var(--term-c, var(--hub-acc-ink)); font-weight: 600; }
+.tv-term[data-shape="contango"] { --term-c: #7FE3C4; }
+.tv-term[data-shape="backwardation"] { --term-c: #FF7A8C; }
+.tv-term[data-shape="mixed"] { --term-c: #FFC27A; }
+:where(:root[data-theme="light"]) .tv-term[data-shape="contango"] { --term-c: #0B7A5A; }
+:where(:root[data-theme="light"]) .tv-term[data-shape="backwardation"] { --term-c: #B3162A; }
+:where(:root[data-theme="light"]) .tv-term[data-shape="mixed"] { --term-c: #9A4A0B; }
+
+/* ---- the 5-day forecast (vol): one cell per session, an icon, the day, the word, the event */
+.tv-fc { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin: 6px 0 0; padding: 0; list-style: none; }
+.tv-fc li { min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 2px 5px; border-radius: 10px;
+  border: 1px solid var(--hub-hair); text-align: center; }
+.tv-fc li.is-stormy { border-color: color-mix(in srgb, #FF7A8C 55%, transparent); background: color-mix(in srgb, #FF7A8C 9%, transparent); }
+.tv-fc li.is-breezy { border-color: color-mix(in srgb, var(--hub-acc) 40%, transparent); }
+.tv-fc li.is-closed { opacity: .6; }
+.tv-fc svg { width: 24px; height: 20px; display: block; overflow: visible; }
+.tv-fc svg * { fill: none; stroke: var(--fc-c, var(--hub-acc)); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.tv-fc svg .fill { fill: var(--fc-c, var(--hub-acc)); stroke: none; }
+.tv-fc li.is-calm { --fc-c: #7FE3C4; }
+.tv-fc li.is-breezy { --fc-c: var(--hub-acc); }
+.tv-fc li.is-stormy { --fc-c: #FF8A9A; }
+.tv-fc li.is-closed { --fc-c: var(--hub-faint); }
+.tv-fc b { font: 600 10px/13px var(--hub-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--hub-ink); }
+.tv-fc span { font: 500 9px/12px var(--hub-mono); letter-spacing: .04em; color: var(--fc-c, var(--hub-dim)); }
+.tv-fc em { font: 500 9px/12px var(--hub-mono); font-style: normal; letter-spacing: .02em; color: var(--hub-faint); white-space: nowrap; overflow: hidden;
+  text-overflow: ellipsis; max-width: 100%; }
+:where(:root[data-theme="light"]) .tv-fc li.is-calm { --fc-c: #0B7A5A; }
+:where(:root[data-theme="light"]) .tv-fc li.is-stormy { --fc-c: #B3162A; }
+:where(:root[data-theme="light"]) .tv-fc li.is-breezy { --fc-c: var(--hub-acc-l, #1D5FA8); }
+
+.tv-old { color: #FFB86B; }
+:where(:root[data-theme="light"]) .tv-old { color: #9A4A0B; }
+
+/* a phone: the 'how to read' caption folds to one line (a tap opens it), the long sentences go (the strip heads carry the numbers) */
+@media (max-width: 899px) {
+  body.has-one.hub-terrain .hub-cap:not(.is-open), body.has-one.hub-vol .hub-cap:not(.is-open) { -webkit-line-clamp: 1; }
+  .tv-line { display: none; }
+  .tv-fc li { padding: 4px 2px; }
+  .tv-term svg { height: 36px; }
+  .tv-box { margin-top: 8px; padding-top: 8px; }
+}
+/* a short phone: the extra lines fold first, the strips stay */
+@media (max-height: 760px) { .tv-line { display: none; } }
+@media (max-height: 680px) { .tv-box.tv-fold { display: none; } }

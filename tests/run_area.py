@@ -944,6 +944,7 @@ AREAS["money"].append("money_live"); AREAS["board"].append("money_live")   # day
 AREAS["olympus"].append("depth")   # (was below the main call, so it never ran; moved up day-1219-newhubs) day 2026-12-18: renaissance/depth.js, 3D settle + press on six dashboards, no colour (browser, ~30 s)
 AREAS["nq"] += ["earnings_build", "rates_build"]   # day-1219-newhubs: data hubs 09 Earnings radar + 10 Rates & Fed builders (offline fixtures)
 AREAS["trading"].append("data_flow"); AREAS["board"].append("data_flow")   # day-1220-dataflow: every page data file has a builder row in docs/DATA_FLOW.md + the PC-days refresh (tools/data_flow.py, live_trades.fetch_days)
+AREAS["nq"] += ["terrain_vol_build"]   # day-1220-hubs-terrain: hubs 01 Market terrain + 02 Volatility weather builder (+ their page parts)
 
 
 if __name__ == "__main__":
