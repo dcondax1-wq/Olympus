@@ -6,6 +6,7 @@ It changes nothing in the bots and never touches live_model*.json. It answers on
   python tools/edge_health.py                 # -> research/lab/edge_health.json (+ the Business card via tools/biz_publish.py)
   python tools/edge_health.py --fetch         # first refresh VIX (CBOE's own daily file, free) and the heartbeat branch bars
   python tools/edge_health.py --print         # the plain table only
+  python tools/edge_health.py --own-alarm     # only the bots' OWN-results alarm (tools/quant/edge_alarm.py) -> "own_alarm" in the JSON
   python tools/edge_health.py --pc            # the PC's daily run (tools/pc_report.py starts it after 17:00 ET): data/edge/tiny.json
                                               # -> the PC status key "eh" (<= 120 bytes); the cloud run writes tools/web_public/edge.json
 
@@ -564,8 +565,37 @@ def build(fetch_vix=False, today=None, fetch_git=None):
                     "note": "A warning, not a switch: the bots trade the same either way. GREEN = LIT's last 40 sessions look like 2026, "
                             "RED = like 2021-25 (about $0). Past weeks do not forecast the next ones; it says what the market has been.",
                     "atlas": full["atlas"]["card"]}
+    full["own_alarm"] = own_alarm(T, AT)
     full["tiny"] = tiny(full)
     return full
+
+
+def own_alarm(T=None, AT=None, start="2026-10-17") -> dict:
+    """the bots' OWN-results alarm (tools/quant/edge_alarm.py, 2026-12-20): SPRT + CUSUM on net R per trade, 2026 backtest vs 2021-25
+    backtest. On the backtest replay of the live settings from `start` (T = LIT run_x trades, AT = the ATLAS fixed-size run) and on
+    the public live trades file. A WARNING only; bot names only, no account ids."""
+    try:
+        from tools.quant import edge_alarm as EA
+        ref = EA.load_ref()
+        out = {"live_public": EA.status_block(EA.live_seqs(), ref, "tools/web_public/trading/trades.json src=live (real fills)")}
+        if T is not None and AT is not None:
+            seqs = {"LIT": [(str(t["day"]), float(t["r"])) for t in T if str(t["day"]) >= start],
+                    "ATLAS": [(str(t["day"]), float(t["r"])) for t in AT if str(t["day"]) >= start]}
+        else:
+            seqs = EA.replay_seqs(start)
+        out["replay"] = EA.status_block(seqs, ref, f"backtest replay of the live settings from {start}")
+        return out
+    except Exception as e:                      # the alarm never stops the edge light
+        return {"error": str(e)[:200]}
+
+
+def attach_own_alarm(path: str = OUT) -> dict:
+    """write only the "own_alarm" block into the existing research/lab/edge_health.json (no rebuild of the rest)"""
+    with open(path, encoding="utf-8") as fh:
+        full = json.load(fh)
+    full["own_alarm"] = own_alarm()
+    _write_json(path, full, indent=1)
+    return full["own_alarm"]
 
 
 # ------------------------------------------------------------------------------------------------ the tiny result (PC status, site)
@@ -656,7 +686,14 @@ def main(argv=None):
     ap.add_argument("--pc", action="store_true", help="the PC's daily run (pc_report hook): VIX from CBOE, the PC's own bars, "
                                                      "-> data/edge/ (tiny.json = the status 'eh'); no git")
     ap.add_argument("--no-site", action="store_true", help="do not write tools/web_public/edge.json")
+    ap.add_argument("--own-alarm", action="store_true", help="only refresh the bots' own-results alarm block in --out (fast)")
     a = ap.parse_args(argv)
+    if a.own_alarm:
+        o = attach_own_alarm(a.out)
+        for k in ("replay", "live_public"):
+            for bot, b in ((o.get(k) or {}).get("bots") or {}).items():
+                print(f"{k:12s} {bot:6s} {b['verdict']}: {b['line']}")
+        return 0
     if a.pc:
         try:                                                 # research only, low priority: never in the bot's way
             os.nice(10) if os.name != "nt" else None

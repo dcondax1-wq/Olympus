@@ -1,0 +1,150 @@
+{
+ "replay_fresh": {
+  "what": "Edge alarm on the bots' OWN trades (SPRT + CUSUM on net R per trade, 2026 backtest mean vs 2021-25 backtest mean). A WARNING only: it switches nothing.",
+  "source": "backtest replay of the live settings, 2026-10-17 on",
+  "alpha": 0.1,
+  "beta": 0.1,
+  "bots": {
+   "LIT": {
+    "verdict": "too early to tell",
+    "line": "12 trades: not enough yet. About 79 more trades (~28 weeks) to confirm the 2026 edge if it trades like 2026, or about 18 more (~7 weeks) to call it 2021-25-like if it trades like that.",
+    "from": "2026-10-26",
+    "A": 4.25,
+    "trades": 12,
+    "sum_r": -6.69,
+    "llr_sum": -2.732,
+    "sprt": {
+     "decision": null,
+     "at": null,
+     "sum": -2.732
+    },
+    "cusum": {
+     "alarm": false,
+     "at": null,
+     "s": 2.732,
+     "h": 6.0,
+     "alarm_text": "no CUSUM alarm"
+    },
+    "more_trades_to_confirm_edge": 79,
+    "more_trades_to_call_2021_25": 18,
+    "bins": {
+     "stop-out": 6,
+     "partial loss": 2,
+     "breakeven": 3,
+     "small win": 1,
+     "2-4R win": 0,
+     "big win": 0
+    },
+    "warning_only": true,
+    "to": "2026-12-17"
+   },
+   "ATLAS": {
+    "verdict": "too early to tell",
+    "line": "32 trades: not enough yet. About 22 more trades (~6 weeks) to confirm the 2026 edge if it trades like 2026, or about 57 more (~15 weeks) to call it 2021-25-like if it trades like that.",
+    "from": "2026-10-20",
+    "A": 2.75,
+    "trades": 32,
+    "sum_r": 20.92,
+    "llr_sum": 1.214,
+    "sprt": {
+     "decision": null,
+     "at": null,
+     "sum": 1.214
+    },
+    "cusum": {
+     "alarm": false,
+     "at": null,
+     "s": 1.408,
+     "h": 4.5,
+     "alarm_text": "no CUSUM alarm"
+    },
+    "more_trades_to_confirm_edge": 22,
+    "more_trades_to_call_2021_25": 57,
+    "bins": {
+     "stop-out": 20,
+     "partial loss": 0,
+     "breakeven": 4,
+     "small win": 0,
+     "2-4R win": 3,
+     "big win": 5
+    },
+    "warning_only": true,
+    "to": "2026-12-17"
+   }
+  }
+ },
+ "live_public": {
+  "what": "Edge alarm on the bots' OWN trades (SPRT + CUSUM on net R per trade, 2026 backtest mean vs 2021-25 backtest mean). A WARNING only: it switches nothing.",
+  "source": "tools/web_public/trading/trades.json src=live (real fills)",
+  "alpha": 0.1,
+  "beta": 0.1,
+  "bots": {
+   "LIT": {
+    "verdict": "too early to tell",
+    "line": "4 trades: not enough yet. About 61 more trades (~22 weeks) to confirm the 2026 edge if it trades like 2026, or about 36 more (~13 weeks) to call it 2021-25-like if it trades like that.",
+    "from": "2026-10-28",
+    "A": 4.25,
+    "trades": 4,
+    "sum_r": -3.06,
+    "llr_sum": -1.11,
+    "sprt": {
+     "decision": null,
+     "at": null,
+     "sum": -1.11
+    },
+    "cusum": {
+     "alarm": false,
+     "at": null,
+     "s": 1.11,
+     "h": 6.0,
+     "alarm_text": "no CUSUM alarm"
+    },
+    "more_trades_to_confirm_edge": 61,
+    "more_trades_to_call_2021_25": 36,
+    "bins": {
+     "stop-out": 3,
+     "partial loss": 0,
+     "breakeven": 1,
+     "small win": 0,
+     "2-4R win": 0,
+     "big win": 0
+    },
+    "warning_only": true,
+    "to": "2026-12-15"
+   },
+   "ATLAS": {
+    "verdict": "too early to tell",
+    "line": "8 trades: not enough yet. About 22 more trades (~6 weeks) to confirm the 2026 edge if it trades like 2026, or about 57 more (~15 weeks) to call it 2021-25-like if it trades like that.",
+    "from": "2026-11-06",
+    "A": 2.75,
+    "trades": 8,
+    "sum_r": 10.44,
+    "llr_sum": 1.238,
+    "sprt": {
+     "decision": null,
+     "at": null,
+     "sum": 1.238
+    },
+    "cusum": {
+     "alarm": false,
+     "at": null,
+     "s": 0.733,
+     "h": 4.5,
+     "alarm_text": "no CUSUM alarm"
+    },
+    "more_trades_to_confirm_edge": 22,
+    "more_trades_to_call_2021_25": 57,
+    "bins": {
+     "stop-out": 4,
+     "partial loss": 0,
+     "breakeven": 2,
+     "small win": 0,
+     "2-4R win": 0,
+     "big win": 2
+    },
+    "warning_only": true,
+    "to": "2026-12-15"
+   }
+  }
+ }
+}

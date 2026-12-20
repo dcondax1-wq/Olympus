@@ -943,6 +943,7 @@ AREAS["money"].append("money_live"); AREAS["board"].append("money_live")   # day
 
 AREAS["olympus"].append("depth")   # (was below the main call, so it never ran; moved up day-1219-newhubs) day 2026-12-18: renaissance/depth.js, 3D settle + press on six dashboards, no colour (browser, ~30 s)
 AREAS["nq"] += ["earnings_build", "rates_build"]   # day-1219-newhubs: data hubs 09 Earnings radar + 10 Rates & Fed builders (offline fixtures)
+AREAS["kit"].append("edge_alarm")   # day-1220-quant-edge: the bots' own-results edge alarm (tools/quant/edge_alarm.py, edge_health own_alarm; ~2 s, no data)
 
 
 if __name__ == "__main__":
