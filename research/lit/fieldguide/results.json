@@ -1,0 +1,526 @@
+{
+ "prereg": "cc657d3b",
+ "variants": {
+  "L0 live LIT": {
+   "2021-25": {
+    "n": 512,
+    "per_wk": 2.36,
+    "win": 26.6,
+    "pf": 1.03,
+    "net": 1607,
+    "per_mo": 31,
+    "dd": 10776,
+    "lose_run": 10
+   },
+   "2026H1": {
+    "n": 80,
+    "per_wk": 3.12,
+    "win": 26.2,
+    "pf": 3.12,
+    "net": 15194,
+    "per_mo": 2493,
+    "dd": 1939,
+    "lose_run": 7
+   },
+   "2026Jul-Oct16": {
+    "n": 40,
+    "per_wk": 2.56,
+    "win": 37.5,
+    "pf": 2.62,
+    "net": 7436,
+    "per_mo": 2002,
+    "dd": 1282,
+    "lose_run": 4
+   },
+   "FRESH Oct17-Dec18": {
+    "n": 13,
+    "per_wk": 1.44,
+    "win": 7.7,
+    "pf": 0.03,
+    "net": -1941,
+    "per_mo": -906,
+    "dd": 1941,
+    "lose_run": 4
+   },
+   "eval_2026H1": {
+    "pass10": 41.4,
+    "fail10": 0.0,
+    "pass_ever60": 79.7,
+    "med_days": 10.0,
+    "usd_per_pass": 115.0
+   },
+   "eval_2026H2": {
+    "pass10": 42.3,
+    "fail10": 0.0,
+    "pass_ever60": 93.6,
+    "med_days": 12.0,
+    "usd_per_pass": 98.0
+   },
+   "eval_2021_25": {
+    "pass10": 10.8,
+    "fail10": 0.0,
+    "pass_ever60": 38.7,
+    "med_days": 21.0,
+    "usd_per_pass": 237.0
+   }
+  },
+  "O1 live LIT + 4H bias": {
+   "2021-25": {
+    "n": 232,
+    "per_wk": 1.07,
+    "win": 26.7,
+    "pf": 1.08,
+    "net": 2362,
+    "per_mo": 46,
+    "dd": 3908,
+    "lose_run": 13
+   },
+   "2026H1": {
+    "n": 39,
+    "per_wk": 1.52,
+    "win": 28.2,
+    "pf": 4.16,
+    "net": 9972,
+    "per_mo": 1636,
+    "dd": 1163,
+    "lose_run": 5
+   },
+   "2026Jul-Oct16": {
+    "n": 17,
+    "per_wk": 1.09,
+    "win": 35.3,
+    "pf": 2.25,
+    "net": 2775,
+    "per_mo": 747,
+    "dd": 1538,
+    "lose_run": 3
+   },
+   "FRESH Oct17-Dec18": {
+    "n": 5,
+    "per_wk": 0.56,
+    "win": 0.0,
+    "pf": 0.0,
+    "net": -767,
+    "per_mo": -358,
+    "dd": 767,
+    "lose_run": 2
+   },
+   "eval_2026H1": {
+    "pass10": 33.6,
+    "fail10": 0.0,
+    "pass_ever60": 69.5,
+    "med_days": 11.0,
+    "usd_per_pass": 132.0
+   },
+   "eval_2026H2": {
+    "pass10": 24.4,
+    "fail10": 0.0,
+    "pass_ever60": 75.6,
+    "med_days": 21.0,
+    "usd_per_pass": 121.0
+   },
+   "eval_2021_25": {
+    "pass10": 8.1,
+    "fail10": 0.0,
+    "pass_ever60": 31.4,
+    "med_days": 24.0,
+    "usd_per_pass": 293.0
+   }
+  },
+  "T1 textbook LIT": {
+   "2021-25": {
+    "n": 129,
+    "per_wk": 0.59,
+    "win": 30.2,
+    "pf": 1.09,
+    "net": 2220,
+    "per_mo": 43,
+    "dd": 4918,
+    "lose_run": 15
+   },
+   "2026H1": {
+    "n": 16,
+    "per_wk": 0.62,
+    "win": 37.5,
+    "pf": 1.42,
+    "net": 1097,
+    "per_mo": 180,
+    "dd": 1285,
+    "lose_run": 5
+   },
+   "2026Jul-Oct16": {
+    "n": 10,
+    "per_wk": 0.64,
+    "win": 0.0,
+    "pf": 0.0,
+    "net": -2593,
+    "per_mo": -698,
+    "dd": 2593,
+    "lose_run": 10
+   },
+   "FRESH Oct17-Dec18": {
+    "n": 4,
+    "per_wk": 0.44,
+    "win": 25.0,
+    "pf": 1.21,
+    "net": 165,
+    "per_mo": 77,
+    "dd": 769,
+    "lose_run": 3
+   },
+   "eval_2026H1": {
+    "pass10": 3.9,
+    "fail10": 0.0,
+    "pass_ever60": 47.7,
+    "med_days": 30.0,
+    "usd_per_pass": 193.0
+   },
+   "eval_2026H2": {
+    "pass10": 0.0,
+    "fail10": 0.0,
+    "pass_ever60": 0.0,
+    "med_days": null,
+    "usd_per_pass": null
+   },
+   "eval_2021_25": {
+    "pass10": 7.4,
+    "fail10": 0.0,
+    "pass_ever60": 28.8,
+    "med_days": 22.5,
+    "usd_per_pass": 319.0
+   },
+   "placebo_dir": {
+    "mode": "direction",
+    "metric": "net",
+    "actual": 1035.9,
+    "null_mean": -216.68,
+    "null_p95": 3438.9,
+    "p": 0.3035,
+    "n": 200
+   }
+  },
+  "T2 textbook, RBOS entry": {
+   "2021-25": {
+    "n": 235,
+    "per_wk": 1.08,
+    "win": 30.6,
+    "pf": 1.16,
+    "net": 6610,
+    "per_mo": 128,
+    "dd": 6506,
+    "lose_run": 17
+   },
+   "2026H1": {
+    "n": 27,
+    "per_wk": 1.05,
+    "win": 25.9,
+    "pf": 0.73,
+    "net": -1379,
+    "per_mo": -226,
+    "dd": 2093,
+    "lose_run": 7
+   },
+   "2026Jul-Oct16": {
+    "n": 17,
+    "per_wk": 1.09,
+    "win": 11.8,
+    "pf": 0.19,
+    "net": -3133,
+    "per_mo": -844,
+    "dd": 3133,
+    "lose_run": 10
+   },
+   "FRESH Oct17-Dec18": {
+    "n": 9,
+    "per_wk": 1.0,
+    "win": 44.4,
+    "pf": 2.37,
+    "net": 1740,
+    "per_mo": 812,
+    "dd": 1013,
+    "lose_run": 4
+   },
+   "eval_2026H1": {
+    "pass10": 0.0,
+    "fail10": 0.0,
+    "pass_ever60": 0.0,
+    "med_days": null,
+    "usd_per_pass": null
+   },
+   "eval_2026H2": {
+    "pass10": 0.0,
+    "fail10": 0.0,
+    "pass_ever60": 28.2,
+    "med_days": 34.5,
+    "usd_per_pass": 325.0
+   },
+   "eval_2021_25": {
+    "pass10": 8.2,
+    "fail10": 0.0,
+    "pass_ever60": 34.5,
+    "med_days": 22.0,
+    "usd_per_pass": 266.0
+   },
+   "placebo_dir": {
+    "mode": "direction",
+    "metric": "net",
+    "actual": 1564.8,
+    "null_mean": -315.3,
+    "null_p95": 3244.75,
+    "p": 0.2139,
+    "n": 200
+   }
+  },
+  "T3 textbook, no bias": {
+   "2021-25": {
+    "n": 296,
+    "per_wk": 1.36,
+    "win": 30.7,
+    "pf": 1.21,
+    "net": 11467,
+    "per_mo": 222,
+    "dd": 6322,
+    "lose_run": 13
+   },
+   "2026H1": {
+    "n": 37,
+    "per_wk": 1.45,
+    "win": 18.9,
+    "pf": 0.54,
+    "net": -3537,
+    "per_mo": -580,
+    "dd": 3943,
+    "lose_run": 11
+   },
+   "2026Jul-Oct16": {
+    "n": 27,
+    "per_wk": 1.73,
+    "win": 18.5,
+    "pf": 0.54,
+    "net": -2610,
+    "per_mo": -703,
+    "dd": 3630,
+    "lose_run": 14
+   },
+   "FRESH Oct17-Dec18": {
+    "n": 9,
+    "per_wk": 1.0,
+    "win": 22.2,
+    "pf": 0.91,
+    "net": -169,
+    "per_mo": -79,
+    "dd": 1286,
+    "lose_run": 5
+   },
+   "eval_2026H1": {
+    "pass10": 3.9,
+    "fail10": 0.0,
+    "pass_ever60": 26.6,
+    "med_days": 18.0,
+    "usd_per_pass": 346.0
+   },
+   "eval_2026H2": {
+    "pass10": 2.6,
+    "fail10": 0.0,
+    "pass_ever60": 3.8,
+    "med_days": 2.0,
+    "usd_per_pass": 2387.0
+   },
+   "eval_2021_25": {
+    "pass10": 17.5,
+    "fail10": 0.0,
+    "pass_ever60": 43.0,
+    "med_days": 14.0,
+    "usd_per_pass": 214.0
+   },
+   "placebo_dir": {
+    "mode": "direction",
+    "metric": "net",
+    "actual": 802.4,
+    "null_mean": -1168.45,
+    "null_p95": 5325.93,
+    "p": 0.3085,
+    "n": 200
+   }
+  },
+  "L0-5m live LIT, 5m entries only": {
+   "2021-25": {
+    "n": 511,
+    "per_wk": 2.35,
+    "win": 53.8,
+    "pf": 1.05,
+    "net": 2858,
+    "per_mo": 55,
+    "dd": 10364,
+    "lose_run": 10
+   },
+   "2026H1": {
+    "n": 54,
+    "per_wk": 2.11,
+    "win": 51.9,
+    "pf": 1.26,
+    "net": 1696,
+    "per_mo": 278,
+    "dd": 2792,
+    "lose_run": 5
+   },
+   "2026Jul-Oct16": {
+    "n": 23,
+    "per_wk": 1.47,
+    "win": 39.1,
+    "pf": 1.48,
+    "net": 1700,
+    "per_mo": 458,
+    "dd": 1121,
+    "lose_run": 3
+   },
+   "FRESH Oct17-Dec18": {
+    "n": 6,
+    "per_wk": 0.67,
+    "win": 50.0,
+    "pf": 0.0,
+    "net": -757,
+    "per_mo": -353,
+    "dd": 758,
+    "lose_run": 1
+   }
+  }
+ },
+ "skips": {
+  "T1": {
+   "bias": 399,
+   "no FVG": 382,
+   "no 2R pool": 60,
+   "stop": 32
+  },
+  "T2": {
+   "bias": 548,
+   "no 2R pool": 181,
+   "stop": 121
+  },
+  "T3": {
+   "no FVG": 382,
+   "no 2R pool": 94,
+   "stop": 32
+  }
+ },
+ "fresh_12": [
+  {
+   "day": "2026-10-26",
+   "live": "SHORT BE +0.00R",
+   "bias4h": -1,
+   "O1 live LIT + 4H bias": "kept",
+   "T1 textbook LIT": "no trade",
+   "T2 textbook, RBOS entry": "no trade",
+   "T3 textbook, no bias": "no trade"
+  },
+  {
+   "day": "2026-10-27",
+   "live": "SHORT STOP -1.02R",
+   "bias4h": 1,
+   "O1 live LIT + 4H bias": "skipped",
+   "T1 textbook LIT": "no trade",
+   "T2 textbook, RBOS entry": "L TARGET +2.59R",
+   "T3 textbook, no bias": "no trade"
+  },
+  {
+   "day": "2026-10-28",
+   "live": "SHORT STOP -1.03R",
+   "bias4h": 1,
+   "O1 live LIT + 4H bias": "skipped",
+   "T1 textbook LIT": "no trade",
+   "T2 textbook, RBOS entry": "no trade",
+   "T3 textbook, no bias": "S STOP -1.04R"
+  },
+  {
+   "day": "2026-11-03",
+   "live": "LONG TIME +0.20R",
+   "bias4h": -1,
+   "O1 live LIT + 4H bias": "skipped",
+   "T1 textbook LIT": "no trade",
+   "T2 textbook, RBOS entry": "no trade",
+   "T3 textbook, no bias": "no trade"
+  },
+  {
+   "day": "2026-11-10",
+   "live": "LONG STOP -1.02R",
+   "bias4h": 1,
+   "O1 live LIT + 4H bias": "kept",
+   "T1 textbook LIT": "no trade",
+   "T2 textbook, RBOS entry": "no trade",
+   "T3 textbook, no bias": "no trade"
+  },
+  {
+   "day": "2026-11-11",
+   "live": "SHORT CUT_T15 -0.32R",
+   "bias4h": 1,
+   "O1 live LIT + 4H bias": "skipped",
+   "T1 textbook LIT": "no trade",
+   "T2 textbook, RBOS entry": "no trade",
+   "T3 textbook, no bias": "no trade"
+  },
+  {
+   "day": "2026-11-16",
+   "live": "LONG STOP -1.02R",
+   "bias4h": -1,
+   "O1 live LIT + 4H bias": "skipped",
+   "T1 textbook LIT": "no trade",
+   "T2 textbook, RBOS entry": "no trade",
+   "T3 textbook, no bias": "no trade"
+  },
+  {
+   "day": "2026-12-01",
+   "live": "LONG STOP -1.02R",
+   "bias4h": 1,
+   "O1 live LIT + 4H bias": "kept",
+   "T1 textbook LIT": "no trade",
+   "T2 textbook, RBOS entry": "no trade",
+   "T3 textbook, no bias": "no trade"
+  },
+  {
+   "day": "2026-12-02",
+   "live": "LONG BE +0.00R",
+   "bias4h": 1,
+   "O1 live LIT + 4H bias": "kept",
+   "T1 textbook LIT": "no trade",
+   "T2 textbook, RBOS entry": "L TARGET +2.18R",
+   "T3 textbook, no bias": "no trade"
+  },
+  {
+   "day": "2026-12-03",
+   "live": "LONG STOP -1.02R",
+   "bias4h": 1,
+   "O1 live LIT + 4H bias": "kept",
+   "T1 textbook LIT": "no trade",
+   "T2 textbook, RBOS entry": "no trade",
+   "T3 textbook, no bias": "no trade"
+  },
+  {
+   "day": "2026-12-15",
+   "live": "LONG BE +0.00R",
+   "bias4h": -1,
+   "O1 live LIT + 4H bias": "skipped",
+   "T1 textbook LIT": "S STOP -1.02R",
+   "T2 textbook, RBOS entry": "S STOP -1.01R",
+   "T3 textbook, no bias": "S STOP -1.02R"
+  },
+  {
+   "day": "2026-12-17",
+   "live": "SHORT CUT_T15 -0.50R",
+   "bias4h": 1,
+   "O1 live LIT + 4H bias": "skipped",
+   "T1 textbook LIT": "no trade",
+   "T2 textbook, RBOS entry": "no trade",
+   "T3 textbook, no bias": "no trade"
+  },
+  {
+   "day": "2026-12-18",
+   "live": "SHORT STOP -1.02R",
+   "bias4h": 1,
+   "O1 live LIT + 4H bias": "skipped",
+   "T1 textbook LIT": "no trade",
+   "T2 textbook, RBOS entry": "no trade",
+   "T3 textbook, no bias": "no trade"
+  }
+ ]
+}

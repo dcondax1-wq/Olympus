@@ -1,0 +1,169 @@
+{
+ "prereg": "26cd2d75",
+ "variants": {
+  "O2 N=2": {
+   "2021-25": {
+    "n": 435,
+    "per_wk": 2.0,
+    "win": 25.1,
+    "pf": 0.96,
+    "net": -2239,
+    "per_mo": -43,
+    "dd": 9566,
+    "lose_run": 11
+   },
+   "2026H1": {
+    "n": 68,
+    "per_wk": 2.66,
+    "win": 25.0,
+    "pf": 2.94,
+    "net": 12512,
+    "per_mo": 2053,
+    "dd": 1682,
+    "lose_run": 7
+   },
+   "2026Jul-Oct16": {
+    "n": 34,
+    "per_wk": 2.18,
+    "win": 38.2,
+    "pf": 2.57,
+    "net": 6198,
+    "per_mo": 1669,
+    "dd": 1465,
+    "lose_run": 4
+   },
+   "FRESH Oct17-Dec18": {
+    "n": 10,
+    "per_wk": 1.11,
+    "win": 10.0,
+    "pf": 0.03,
+    "net": -1431,
+    "per_mo": -668,
+    "dd": 1432,
+    "lose_run": 3
+   },
+   "eval_2026H1": {
+    "pass10": 39.8,
+    "fail10": 0.0,
+    "pass_ever60": 77.3,
+    "med_days": 10.0,
+    "usd_per_pass": 119.0
+   },
+   "eval_2026H2": {
+    "pass10": 38.5,
+    "fail10": 0.0,
+    "pass_ever60": 88.5,
+    "med_days": 13.0,
+    "usd_per_pass": 104.0
+   },
+   "eval_2021_25": {
+    "pass10": 9.7,
+    "fail10": 0.0,
+    "pass_ever60": 32.8,
+    "med_days": 20.0,
+    "usd_per_pass": 280.0
+   },
+   "fresh_skipped": [
+    "2026-11-10 LONG STOP -1.02R",
+    "2026-11-16 LONG STOP -1.01R",
+    "2026-12-02 LONG BE +0.01R"
+   ],
+   "fresh_kept": [
+    "2026-10-26 SHORT BE +0.00R",
+    "2026-10-27 SHORT STOP -1.01R",
+    "2026-10-28 SHORT STOP -1.02R",
+    "2026-11-03 LONG TIME +0.20R",
+    "2026-11-11 SHORT CUT_T15 -0.32R",
+    "2026-12-01 LONG STOP -1.02R",
+    "2026-12-03 LONG STOP -1.02R",
+    "2026-12-15 LONG BE +0.01R",
+    "2026-12-17 SHORT CUT_T15 -0.49R",
+    "2026-12-18 SHORT STOP -1.01R"
+   ]
+  },
+  "O2 N=1 (sensitivity)": {
+   "2021-25": {
+    "n": 466,
+    "per_wk": 2.14,
+    "win": 25.8,
+    "pf": 0.93,
+    "net": -3862,
+    "per_mo": -75,
+    "dd": 10866,
+    "lose_run": 11
+   },
+   "2026H1": {
+    "n": 72,
+    "per_wk": 2.81,
+    "win": 27.8,
+    "pf": 3.34,
+    "net": 15657,
+    "per_mo": 2569,
+    "dd": 1939,
+    "lose_run": 7
+   },
+   "2026Jul-Oct16": {
+    "n": 37,
+    "per_wk": 2.37,
+    "win": 40.5,
+    "pf": 2.86,
+    "net": 7813,
+    "per_mo": 2104,
+    "dd": 1282,
+    "lose_run": 4
+   },
+   "FRESH Oct17-Dec18": {
+    "n": 11,
+    "per_wk": 1.22,
+    "win": 9.1,
+    "pf": 0.03,
+    "net": -1687,
+    "per_mo": -787,
+    "dd": 1687,
+    "lose_run": 4
+   }
+  },
+  "O2 N=3 (sensitivity)": {
+   "2021-25": {
+    "n": 402,
+    "per_wk": 1.85,
+    "win": 25.1,
+    "pf": 0.99,
+    "net": -676,
+    "per_mo": -13,
+    "dd": 7624,
+    "lose_run": 9
+   },
+   "2026H1": {
+    "n": 62,
+    "per_wk": 2.42,
+    "win": 25.8,
+    "pf": 2.96,
+    "net": 11627,
+    "per_mo": 1907,
+    "dd": 1941,
+    "lose_run": 7
+   },
+   "2026Jul-Oct16": {
+    "n": 32,
+    "per_wk": 2.05,
+    "win": 37.5,
+    "pf": 2.72,
+    "net": 6365,
+    "per_mo": 1714,
+    "dd": 1208,
+    "lose_run": 4
+   },
+   "FRESH Oct17-Dec18": {
+    "n": 9,
+    "per_wk": 1.0,
+    "win": 11.1,
+    "pf": 0.04,
+    "net": -1176,
+    "per_mo": -549,
+    "dd": 1176,
+    "lose_run": 2
+   }
+  }
+ }
+}
