@@ -100,7 +100,8 @@ def main() -> int:
                                                                                      "engine/ofbackfill.py", "engine/of1m.py",
                                                                                      # 2026-12-15: the data-side recorders / pushers (DOM recorder, order-flow push,
                                                                                      # Wall Street pack); none is imported by server.py / engine/live.py / lit_live.py
-                                                                                     "engine/depthrec.py", "engine/ofgitpush.py", "engine/xmkt.py")   # the data-feed child (its own process); night-1215-ofdata: of1m (autopilot + that child)
+                                                                                     "engine/depthrec.py", "engine/ofgitpush.py", "engine/xmkt.py",
+                                                                                     "tools/export_all.py")   # day-1221-exportall: EXPORT_ALL's own process (read-only reader of the tick store), imported by nothing in the bot   # the data-feed child (its own process); night-1215-ofdata: of1m (autopilot + that child)
              and not os.path.relpath(p, ROOT).replace(os.sep, "/").startswith("tests/")]   # tests, the owner's one OF line and the OF paper bot (its own process) are not the bot
     # the one allowed caller: tools/pc_report.py STARTS `python -m engine.tickrec autopilot` as its own process (no import)
     rp = os.path.join(ROOT, "tools", "pc_report.py")

@@ -2142,7 +2142,7 @@ def tick(now=None, ctx=None, state=None, sender=None, state_path: str = STATE_PA
                     out.append({"key": "chronos", "pid": pid})
             except Exception as e:
                 ops_log(f"chronos hook failed: {e.__class__.__name__}")
-            try:                         # day-1221-exportall: finishes EXPORT_ALL.bat's queued work (only after the owner's click),
+            try:                         # day-1221-exportall: finishes tools/bat/EXPORT_ALL.bat's queued work (only after the owner's click),
                 from . import export_hook    # outside 01:50-16:00 ET, hourly; LE_EXPORT_ALL=0 off (tools/export_all.py)
                 pid = export_hook.maybe_run(now=now)
                 if pid:

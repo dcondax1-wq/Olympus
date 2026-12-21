@@ -50,11 +50,11 @@ Lands in gitignored folders: `data/nt_hist/`, `data/nt_hist_es/`, `data/ticks/` 
 
 ## If something fails (the window says which, with one thing to do)
 
-- **Sign-in**: run EXPORT_ALL.bat again at the PC and finish the GitHub window as dcondax1-wq.
+- **Sign-in**: run tools/bat/EXPORT_ALL.bat again at the PC and finish the GitHub window as dcondax1-wq.
 - **Add-on did not compile** (NinjaTrader may not compile by itself): it was removed again, nothing else changed. Click again in the
   evening; when asked, press F5 in NinjaTrader (New > NinjaScript Editor). Or the manual export: DATA_REQUEST.md section 2
   (Tools > Historical Data > Export, files into `data\nt_hist\`); the click then uploads them.
-- **Under 3 GB free**: MAKE_ROOM.bat (menu M) first.
+- **Under 3 GB free**: tools/bat/MAKE_ROOM.bat (menu M) first.
 - **"the data repo is PUBLIC"**: make it private on GitHub (Settings > Danger zone > Change visibility), click again.
 
 Tests: `python -X utf8 -m tests.test_export_all` (area pc; stub NinjaTrader, fake git remote, fake GitHub API, mono for the C# driver).

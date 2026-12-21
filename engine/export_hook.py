@@ -2,7 +2,7 @@
 
 Called from engine/ops_checks.py every 5 minutes; stdlib only and cheap. It starts ONE detached below-normal-priority child
 `python -X utf8 tools/export_all.py run --from-hook --quiet` (no window) when:
-  - the owner pressed EXPORT_ALL.bat at least once (data/export_all/state.json "clicked"): never starts by itself before that;
+  - the owner pressed tools/bat/EXPORT_ALL.bat at least once (data/export_all/state.json "clicked"): never starts by itself before that;
   - outside 01:50-16:00 ET on a weekday (any time Saturday / Sunday): the bot trades in that window;
   - something is still queued / waiting, or (all done) once a day after 17:30 ET to add the new day;
   - at most once every 55 minutes, one child at a time (lock with the child's pid, stale after 3 h).

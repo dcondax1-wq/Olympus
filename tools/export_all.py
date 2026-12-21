@@ -466,12 +466,12 @@ def stage_auth(ctx, s) -> tuple:
                 + " (pick the browser, or 'device code' and type the code it shows on github.com/login/device).")
         tok, src, why = credential(ctx, True)
     if not tok:
-        return "fail", "No GitHub sign-in on this PC yet: run EXPORT_ALL.bat again at the PC and finish the GitHub window"
+        return "fail", "No GitHub sign-in on this PC yet: run tools/bat/EXPORT_ALL.bat again at the PC and finish the GitHub window"
     ctx.token = tok
     st, j = ctx.api("GET", "/user")
     if st != 200 or not isinstance(j, dict):
         ctx.token = None
-        return "fail", f"GitHub refused the saved sign-in ({st}): run EXPORT_ALL.bat again at the PC and sign in"
+        return "fail", f"GitHub refused the saved sign-in ({st}): run tools/bat/EXPORT_ALL.bat again at the PC and sign in"
     if str(j.get("login", "")).lower() != OWNER:
         ctx.token = None
         return "fail", "Signed in as another GitHub account (not " + OWNER + "): nothing pushed. Sign in as " + OWNER
@@ -1079,7 +1079,7 @@ def out_dir(ctx) -> str:
 
 def can_write(ctx) -> str | None:
     if ctx.free(ctx.work) < MIN_FREE_GB:
-        return f"under {MIN_FREE_GB:.0f} GB free on the drive: run MAKE_ROOM.bat (menu M) first"
+        return f"under {MIN_FREE_GB:.0f} GB free on the drive: run tools/bat/MAKE_ROOM.bat (menu M) first"
     if _pushed_bytes(ctx) + dir_bytes(out_dir(ctx)) > TOTAL_BUDGET:
         return "the 1.5 GB budget is full"
     if dir_bytes(ctx.work) > TOTAL_BUDGET + 600 * 1024 * 1024:     # staging + caches: never more than this on the PC
@@ -1377,7 +1377,7 @@ def stage_push(ctx, s) -> tuple:
     if g:
         return "queued", g
     if not ctx.token and ctx.real_remote:
-        return "queued", "needs the GitHub sign-in (run EXPORT_ALL.bat at the PC)"
+        return "queued", "needs the GitHub sign-in (run tools/bat/EXPORT_ALL.bat at the PC)"
     if (s["stages"].get("repo") or {}).get("st") != "done":
         return "queued", "needs the private data repo"
     if not ensure_stage(ctx):
@@ -1415,7 +1415,7 @@ def stage_push(ctx, s) -> tuple:
             batch.append(todo.pop(0))
             size += batch[-1][3]
         if ctx.free(ctx.work) < MIN_FREE_GB + 2 * size / 1e9:     # the staging copy + the pack: never below 3 GB free
-            return "fail", f"under {MIN_FREE_GB:.0f} GB free would be left: run MAKE_ROOM.bat (menu M), the upload continues after"
+            return "fail", f"under {MIN_FREE_GB:.0f} GB free would be left: run tools/bat/MAKE_ROOM.bat (menu M), the upload continues after"
         if not os.path.isdir(os.path.join(ctx.work, "stage.git")):    # emptied after the last batch: the remote tip again (trees)
             if not ensure_stage(ctx):
                 return "fail", "git could not make the local staging copy"
