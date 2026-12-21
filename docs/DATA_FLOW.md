@@ -62,7 +62,7 @@ JARVIS brain (`tools/web_public/jarvis/connect.js`) loads, with its builder: `py
 
 ## Every data file a page loads (generated)
 
-249 files. Builder = the script that writes it (found by search); where = the runner that starts that builder (blank = by hand / a helper session: no schedule names it). Pages = up to 3 readers.
+250 files. Builder = the script that writes it (found by search); where = the runner that starts that builder (blank = by hand / a helper session: no schedule names it). Pages = up to 3 readers.
 
 | file (site path) | builder | where it runs | read by |
 |---|---|---|---|
@@ -254,6 +254,7 @@ JARVIS brain (`tools/web_public/jarvis/connect.js`) loads, with its builder: `py
 | `nq/roi_ledger.json` | `tools/roi_build.py` | cloud night: tools/learn_night.py | nq/roiledger.js, nq/x-accounts.js |
 | `nq/strategies.json` | `tools/olympus_map_build.py` | - | nq/strategies.js |
 | `nq/thoughts/index.json` | `tools/nq_thoughts.py` | cloud night: tools/learn_night.py | nq/story.js |
+| `nq/trainer/index.json` | `tools/replay_build.py` | - | nq/trainer.js |
 | `nq/updates.json` | `tools/gh_publish.py` | GitHub Actions (NOT running: workflows only run from main); cloud night: tools/hubs/nightly.py; site publish: tools/build_web_dashboard.py | gate/omega-home.js, nq/x-updates.js, omega/briefing.js +5 |
 | `nq/week_review.json` | `tools/week_review.py` | cloud night: tools/learn_night.py | nq/pnl.js, nq/week.js, nq/x-journal.js +7 |
 | `nq/weekahead.json` | `tools/weekahead.py` | cloud night: tools/learn_night.py | nq/weekahead.js, nq/x-market.js, nq/x-ports.js |

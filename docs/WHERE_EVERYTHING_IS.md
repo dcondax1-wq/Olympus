@@ -17,6 +17,7 @@ A new page = one line in rooms.js and one line here (`tests/test_rooms_map.py` c
 - Bot brains - every rule each bot checks, live - ../nq/brains.html
 - Trade journal - every trade, with the chart - ../journal/
 - Replay - watch a trading day play back, decision by decision - ../nq/replay.html
+- Replay trainer - call past NQ sessions bar by bar, scored in $, with LIT's real trades as a quiz - ../nq/trainer.html
 - Week in review - the bots' week: trades and what they made - ../nq/week.html
 - Alerts - the last 50 bot notices - ../nq/alerts.html
 - PC health - is the trading PC on and posting - ../nq/pchealth.html
