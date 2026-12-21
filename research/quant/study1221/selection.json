@@ -1,0 +1,637 @@
+[
+ {
+  "bot": "LIT",
+  "signal": "gex_z",
+  "n_pick": 80,
+  "terciles": [
+   -0.5548,
+   0.298
+  ],
+  "pick_avgR": {
+   "0": 1.015,
+   "1": 0.53,
+   "2": 0.746
+  },
+  "verdict": "no filter (no losing third in pick)"
+ },
+ {
+  "bot": "LIT",
+  "signal": "gex_neg",
+  "n_pick": 80,
+  "terciles": [
+   0.0,
+   0.0
+  ],
+  "pick_avgR": {
+   "2": 0.766
+  },
+  "verdict": "no filter (no losing third in pick)"
+ },
+ {
+  "bot": "LIT",
+  "signal": "gex_chg",
+  "n_pick": 80,
+  "terciles": [
+   -0.2011,
+   0.1756
+  ],
+  "pick_avgR": {
+   "0": 0.819,
+   "1": 0.169,
+   "2": 1.29
+  },
+  "verdict": "no filter (no losing third in pick)"
+ },
+ {
+  "bot": "LIT",
+  "signal": "dix",
+  "n_pick": 80,
+  "terciles": [
+   0.4424,
+   0.4557
+  ],
+  "pick_avgR": {
+   "0": 0.506,
+   "1": 1.141,
+   "2": 0.666
+  },
+  "verdict": "no filter (no losing third in pick)"
+ },
+ {
+  "bot": "LIT",
+  "signal": "vix",
+  "n_pick": 80,
+  "terciles": [
+   16.8833,
+   18.9033
+  ],
+  "pick_avgR": {
+   "0": 0.693,
+   "1": 0.653,
+   "2": 0.949
+  },
+  "verdict": "no filter (no losing third in pick)"
+ },
+ {
+  "bot": "LIT",
+  "signal": "vix_chg",
+  "n_pick": 80,
+  "terciles": [
+   -0.0201,
+   0.0199
+  ],
+  "pick_avgR": {
+   "0": 0.611,
+   "1": 1.028,
+   "2": 0.669
+  },
+  "verdict": "no filter (no losing third in pick)"
+ },
+ {
+  "bot": "LIT",
+  "signal": "vxn_vix",
+  "n_pick": 80,
+  "terciles": [
+   4.32,
+   5.65
+  ],
+  "pick_avgR": {
+   "0": 1.294,
+   "1": 0.522,
+   "2": 0.474
+  },
+  "verdict": "no filter (no losing third in pick)"
+ },
+ {
+  "bot": "LIT",
+  "signal": "vix9d_vix",
+  "n_pick": 80,
+  "terciles": [
+   0.8508,
+   0.9417
+  ],
+  "pick_avgR": {
+   "0": 0.808,
+   "1": 0.633,
+   "2": 0.853
+  },
+  "verdict": "no filter (no losing third in pick)"
+ },
+ {
+  "bot": "LIT",
+  "signal": "vix_vix3m",
+  "n_pick": 80,
+  "terciles": [
+   0.8443,
+   0.8938
+  ],
+  "pick_avgR": {
+   "0": 0.951,
+   "1": 0.524,
+   "2": 0.815
+  },
+  "verdict": "no filter (no losing third in pick)"
+ },
+ {
+  "bot": "LIT",
+  "signal": "vvix",
+  "n_pick": 80,
+  "terciles": [
+   95.1433,
+   103.4033
+  ],
+  "pick_avgR": {
+   "0": 1.053,
+   "1": 0.083,
+   "2": 1.138
+  },
+  "verdict": "no filter (no losing third in pick)"
+ },
+ {
+  "bot": "LIT",
+  "signal": "skew",
+  "n_pick": 80,
+  "terciles": [
+   141.0033,
+   145.02
+  ],
+  "pick_avgR": {
+   "0": 0.842,
+   "1": 1.192,
+   "2": 0.281
+  },
+  "verdict": "no filter (no losing third in pick)"
+ },
+ {
+  "bot": "LIT",
+  "signal": "vix1d_vix",
+  "n_pick": 80,
+  "terciles": [
+   0.6914,
+   0.8088
+  ],
+  "pick_avgR": {
+   "0": 0.627,
+   "1": 0.51,
+   "2": 1.153
+  },
+  "verdict": "no filter (no losing third in pick)"
+ },
+ {
+  "bot": "LIT",
+  "signal": "cot_lev_chg",
+  "n_pick": 80,
+  "terciles": [
+   -0.0171,
+   0.0155
+  ],
+  "pick_avgR": {
+   "0": 0.674,
+   "1": 1.282,
+   "2": 0.414
+  },
+  "verdict": "no filter (no losing third in pick)"
+ },
+ {
+  "bot": "LIT",
+  "signal": "cot_am_chg",
+  "n_pick": 80,
+  "terciles": [
+   -0.0017,
+   0.0065
+  ],
+  "pick_avgR": {
+   "0": 0.59,
+   "1": 1.349,
+   "2": 0.397
+  },
+  "verdict": "no filter (no losing third in pick)"
+ },
+ {
+  "bot": "LIT",
+  "signal": "es_rel",
+  "n_pick": 80,
+  "terciles": [
+   -0.0008,
+   0.0023
+  ],
+  "pick_avgR": {
+   "0": 0.685,
+   "1": 0.562,
+   "2": 1.044
+  },
+  "verdict": "no filter (no losing third in pick)"
+ },
+ {
+  "bot": "LIT",
+  "signal": "y10_chg",
+  "n_pick": 80,
+  "terciles": [
+   -0.01,
+   0.02
+  ],
+  "pick_avgR": {
+   "0": 1.211,
+   "1": 0.363,
+   "2": 0.732
+  },
+  "verdict": "no filter (no losing third in pick)"
+ },
+ {
+  "bot": "LIT",
+  "signal": "curve",
+  "n_pick": 80,
+  "terciles": [
+   0.5,
+   0.61
+  ],
+  "pick_avgR": {
+   "0": 0.708,
+   "1": 0.882,
+   "2": 0.7
+  },
+  "verdict": "no filter (no losing third in pick)"
+ },
+ {
+  "bot": "LIT",
+  "signal": "nq_ret1",
+  "n_pick": 80,
+  "terciles": [
+   -0.003,
+   0.0063
+  ],
+  "pick_avgR": {
+   "0": 0.974,
+   "1": -0.137,
+   "2": 1.428
+  },
+  "skip_third": 1,
+  "P3": {
+   "trades": 40,
+   "skipped": 14,
+   "net_before": 9968,
+   "net_after": 4815,
+   "pf_before": 2.92,
+   "pf_after": 2.3,
+   "usd_per_month": -1472,
+   "p_random_skip": 0.711,
+   "better": false,
+   "eval_before": [
+    94.9,
+    12
+   ],
+   "eval_after": [
+    null,
+    null
+   ]
+  },
+  "P4": {
+   "trades": 12,
+   "skipped": 1,
+   "net_before": -1490,
+   "net_after": -1491,
+   "pf_before": 0.02,
+   "pf_after": 0.02,
+   "usd_per_month": 0,
+   "p_random_skip": 0.874,
+   "better": false,
+   "eval_before": [
+    0.0,
+    null
+   ],
+   "eval_after": [
+    null,
+    null
+   ]
+  },
+  "verdict": "rejected (fails a check span)"
+ },
+ {
+  "bot": "LIT",
+  "signal": "range_ratio",
+  "n_pick": 80,
+  "terciles": [
+   0.835,
+   1.0941
+  ],
+  "pick_avgR": {
+   "0": 0.792,
+   "1": 0.568,
+   "2": 0.932
+  },
+  "verdict": "no filter (no losing third in pick)"
+ },
+ {
+  "bot": "LIT",
+  "signal": "on_share",
+  "n_pick": 80,
+  "terciles": [
+   0.572,
+   0.7646
+  ],
+  "pick_avgR": {
+   "0": 1.149,
+   "1": 0.055,
+   "2": 1.068
+  },
+  "verdict": "no filter (no losing third in pick)"
+ },
+ {
+  "bot": "ATLAS",
+  "signal": "gex_z",
+  "n_pick": 112,
+  "terciles": [
+   -0.4958,
+   0.2767
+  ],
+  "pick_avgR": {
+   "0": 1.015,
+   "1": 1.019,
+   "2": 0.729
+  },
+  "verdict": "no filter (no losing third in pick)"
+ },
+ {
+  "bot": "ATLAS",
+  "signal": "gex_neg",
+  "n_pick": 112,
+  "terciles": [
+   0.0,
+   0.0
+  ],
+  "pick_avgR": {
+   "2": 0.919
+  },
+  "verdict": "no filter (no losing third in pick)"
+ },
+ {
+  "bot": "ATLAS",
+  "signal": "gex_chg",
+  "n_pick": 112,
+  "terciles": [
+   -0.1039,
+   0.2576
+  ],
+  "pick_avgR": {
+   "0": 1.508,
+   "1": 0.051,
+   "2": 1.163
+  },
+  "verdict": "no filter (no losing third in pick)"
+ },
+ {
+  "bot": "ATLAS",
+  "signal": "dix",
+  "n_pick": 112,
+  "terciles": [
+   0.4423,
+   0.4566
+  ],
+  "pick_avgR": {
+   "0": 1.373,
+   "1": 0.788,
+   "2": 0.605
+  },
+  "verdict": "no filter (no losing third in pick)"
+ },
+ {
+  "bot": "ATLAS",
+  "signal": "vix",
+  "n_pick": 112,
+  "terciles": [
+   17.36,
+   19.31
+  ],
+  "pick_avgR": {
+   "0": 0.799,
+   "1": 1.097,
+   "2": 0.862
+  },
+  "verdict": "no filter (no losing third in pick)"
+ },
+ {
+  "bot": "ATLAS",
+  "signal": "vix_chg",
+  "n_pick": 112,
+  "terciles": [
+   -0.0338,
+   0.0184
+  ],
+  "pick_avgR": {
+   "0": 0.523,
+   "1": 0.843,
+   "2": 1.371
+  },
+  "verdict": "no filter (no losing third in pick)"
+ },
+ {
+  "bot": "ATLAS",
+  "signal": "vxn_vix",
+  "n_pick": 112,
+  "terciles": [
+   4.24,
+   5.41
+  ],
+  "pick_avgR": {
+   "0": 0.393,
+   "1": 1.31,
+   "2": 1.051
+  },
+  "verdict": "no filter (no losing third in pick)"
+ },
+ {
+  "bot": "ATLAS",
+  "signal": "vix9d_vix",
+  "n_pick": 112,
+  "terciles": [
+   0.8681,
+   0.9428
+  ],
+  "pick_avgR": {
+   "0": 0.856,
+   "1": 0.754,
+   "2": 1.135
+  },
+  "verdict": "no filter (no losing third in pick)"
+ },
+ {
+  "bot": "ATLAS",
+  "signal": "vix_vix3m",
+  "n_pick": 112,
+  "terciles": [
+   0.8507,
+   0.904
+  ],
+  "pick_avgR": {
+   "0": 0.698,
+   "1": 0.911,
+   "2": 1.142
+  },
+  "verdict": "no filter (no losing third in pick)"
+ },
+ {
+  "bot": "ATLAS",
+  "signal": "vvix",
+  "n_pick": 112,
+  "terciles": [
+   97.18,
+   104.15
+  ],
+  "pick_avgR": {
+   "0": 1.202,
+   "1": 0.398,
+   "2": 1.15
+  },
+  "verdict": "no filter (no losing third in pick)"
+ },
+ {
+  "bot": "ATLAS",
+  "signal": "skew",
+  "n_pick": 112,
+  "terciles": [
+   141.51,
+   145.3
+  ],
+  "pick_avgR": {
+   "0": 1.223,
+   "1": 1.303,
+   "2": 0.249
+  },
+  "verdict": "no filter (no losing third in pick)"
+ },
+ {
+  "bot": "ATLAS",
+  "signal": "vix1d_vix",
+  "n_pick": 112,
+  "terciles": [
+   0.69,
+   0.8308
+  ],
+  "pick_avgR": {
+   "0": 0.223,
+   "1": 0.98,
+   "2": 1.539
+  },
+  "verdict": "no filter (no losing third in pick)"
+ },
+ {
+  "bot": "ATLAS",
+  "signal": "cot_lev_chg",
+  "n_pick": 112,
+  "terciles": [
+   -0.0171,
+   0.0155
+  ],
+  "pick_avgR": {
+   "0": 0.04,
+   "1": 1.51,
+   "2": 1.069
+  },
+  "verdict": "no filter (no losing third in pick)"
+ },
+ {
+  "bot": "ATLAS",
+  "signal": "cot_am_chg",
+  "n_pick": 112,
+  "terciles": [
+   -0.0035,
+   0.005
+  ],
+  "pick_avgR": {
+   "0": 1.101,
+   "1": 1.232,
+   "2": 0.48
+  },
+  "verdict": "no filter (no losing third in pick)"
+ },
+ {
+  "bot": "ATLAS",
+  "signal": "es_rel",
+  "n_pick": 112,
+  "terciles": [
+   -0.0006,
+   0.0034
+  ],
+  "pick_avgR": {
+   "0": 0.921,
+   "1": 1.019,
+   "2": 0.818
+  },
+  "verdict": "no filter (no losing third in pick)"
+ },
+ {
+  "bot": "ATLAS",
+  "signal": "y10_chg",
+  "n_pick": 112,
+  "terciles": [
+   -0.02,
+   0.02
+  ],
+  "pick_avgR": {
+   "0": 1.143,
+   "1": 0.525,
+   "2": 1.117
+  },
+  "verdict": "no filter (no losing third in pick)"
+ },
+ {
+  "bot": "ATLAS",
+  "signal": "curve",
+  "n_pick": 112,
+  "terciles": [
+   0.51,
+   0.6
+  ],
+  "pick_avgR": {
+   "0": 1.452,
+   "1": 0.699,
+   "2": 0.615
+  },
+  "verdict": "no filter (no losing third in pick)"
+ },
+ {
+  "bot": "ATLAS",
+  "signal": "nq_ret1",
+  "n_pick": 112,
+  "terciles": [
+   -0.0017,
+   0.0093
+  ],
+  "pick_avgR": {
+   "0": 1.346,
+   "1": 0.912,
+   "2": 0.521
+  },
+  "verdict": "no filter (no losing third in pick)"
+ },
+ {
+  "bot": "ATLAS",
+  "signal": "range_ratio",
+  "n_pick": 112,
+  "terciles": [
+   0.8142,
+   1.1441
+  ],
+  "pick_avgR": {
+   "0": 1.263,
+   "1": 0.396,
+   "2": 1.095
+  },
+  "verdict": "no filter (no losing third in pick)"
+ },
+ {
+  "bot": "ATLAS",
+  "signal": "on_share",
+  "n_pick": 112,
+  "terciles": [
+   0.5242,
+   0.7317
+  ],
+  "pick_avgR": {
+   "0": 1.229,
+   "1": 1.195,
+   "2": 0.349
+  },
+  "verdict": "no filter (no losing third in pick)"
+ }
+]

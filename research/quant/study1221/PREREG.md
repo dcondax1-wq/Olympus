@@ -71,3 +71,8 @@ eval pass odds (eval_sim) with / without. Candidates become proposal cards only 
 ## Outputs
 RESULT.md (owner-readable tables, $), cards/ (one per survivor), dated lines in docs/TESTED_AND_REJECTED.md, scoreboard row in
 research/quant/PROGRAM.md. One command: python -X utf8 research/quant/study1221/run_all.py
+
+## Addendum A (2026-12-21, after step 4's rule found no losing third in 2026 Jan-Jun for any signal; before running this)
+Diagnostic only (cannot create a candidate): Spearman IC of each signal vs the trade's R, per bot and span (P1, P2, P3, P4), n per
+cell. A signal is called "separates winners" only if the IC has the same sign in P1, P2 and P3 with |IC| >= 0.10 in P2 and P3.
+Reported in RESULT.md step 4 as a second table; anything flagged would need its own pre-registered filter test later.
