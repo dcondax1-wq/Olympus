@@ -71,7 +71,7 @@ _Built 2026-11-19 01:42, research/anatomy/explain.json._
 
 ## Rejected idea families
 
-246 entries from docs/TESTED_AND_REJECTED.md, newest first.
+252 entries from docs/TESTED_AND_REJECTED.md, newest first.
 
 - **2026-12-21 FOUNDRY cross-market / relative value**
 - **2026-12-21 FOUNDRY auction D80 80% rule**
@@ -85,6 +85,12 @@ _Built 2026-11-19 01:42, research/anatomy/explain.json._
 - **2026-12-21 FOUNDRY auction IBN Narrow IB -> range extension ...**
 - **2026-12-21 FOUNDRY auction IBW Wide IB -> contained day, fade the break ...**
 - **2026-12-21 FOUNDRY auction ONI Overnight inventory correction ...**
+- **2026-12-21 FOUNDRY mean reversion / VWAP, 10 published rules as written, no ...**
+- **2026-12-21 FOUNDRY calendar C1 macro announcement-day premium**
+- **2026-12-21 FOUNDRY calendar C2 VIX term-structure backwardation long ...**
+- **2026-12-21 FOUNDRY calendar C3 variance risk premium long ...**
+- **2026-12-21 FOUNDRY calendar C4 night after a down RTH day**
+- **2026-12-21 FOUNDRY calendar C5 Halloween indicator**
 - **2026-12-21 Our LIT, skip a minor-only sweep** · [[Zlarior (LIT)]]
 - **2026-12-21 Textbook LIT** · [[Zlarior (LIT)]]
 - **2026-12-21 Textbook LIT entering at the RBOS close** · [[Zlarior (LIT)]]
@@ -322,6 +328,7 @@ _Built 2026-11-19 01:42, research/anatomy/explain.json._
 
 ## Rejected in the write-ups
 
+- 2026-12-21 [[foundry-calendar-2026-12-21|Foundry calendar / events / volatility regimes]] ([[Family other|other]])
 - 2026-12-20 [[day-1220-quant-markets|New markets]] ([[Family quant|quant]])
 - 2026-11-28 [[setup-grades-2026-11-28|Setup grades A+/A/B/C + conviction sizing for LIT, ATLAS, BLITZ]] ([[Family other|other]])
 - 2026-11-27 [[orderflow-v5-2026-11-27|NQ order flow v5]] ([[Family lit|lit]])

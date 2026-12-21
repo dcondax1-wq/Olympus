@@ -1,7 +1,7 @@
 {
  "v": 1,
  "asof": "2026-12-20T22:35:49-05:00",
- "total": 1464,
+ "total": 1466,
  "areas": [
   {
    "id": "markets",
@@ -18,7 +18,7 @@
   {
    "id": "research",
    "label": "Research",
-   "n": 362,
+   "n": 364,
    "new7": 8
   },
   {
@@ -37,7 +37,7 @@
  "newest": [
   {
    "area": "research",
-   "text": "The finder loop logged 3 entries.",
+   "text": "The finder loop logged 4 entries.",
    "from": "Finder loop ledger",
    "day": "2026-12-21"
   },
@@ -122,5 +122,5 @@
    "day": "2026-12-20"
   }
  ],
- "headline": "Olympus' brain: 1,464 linked notes, 43 new this week. Latest: Next big one: Jobless claims Thu 08:30 ET - 4 times in 5 NQ runs less than 130 pts within the hour; size it, don't guess its direction."
+ "headline": "Olympus' brain: 1,466 linked notes, 43 new this week. Latest: Next big one: Jobless claims Thu 08:30 ET - 4 times in 5 NQ runs less than 130 pts within the hour; size it, don't guess its direction."
 }
