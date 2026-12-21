@@ -446,6 +446,19 @@ def credential(ctx, interactive: bool) -> tuple:
     return None, "", "no GitHub sign-in on this PC yet"
 
 
+def _reject(ctx, tok) -> None:
+    """Tell GCM a saved sign-in is dead (it forgets it), so the next interactive fill opens the GitHub window. Never raises."""
+    if ctx._credential is not None:
+        return
+    try:
+        env = dict(os.environ, GIT_TERMINAL_PROMPT="0", GCM_INTERACTIVE="never")
+        from engine.heartbeat import _run_cmd
+        _run_cmd([ctx.git_bin, "credential", "reject"],
+                 inp=f"protocol=https\nhost=github.com\nusername={OWNER}\npassword={tok}\n\n".encode(), timeout=60, env=env)
+    except Exception:  # noqa: BLE001
+        pass
+
+
 def _approve(ctx, tok) -> None:
     """Tell GCM the sign-in worked (it keeps it). Never raises."""
     if ctx._credential is not None:
@@ -469,6 +482,19 @@ def stage_auth(ctx, s) -> tuple:
         return "fail", "No GitHub sign-in on this PC yet: run tools/bat/EXPORT_ALL.bat again at the PC and finish the GitHub window"
     ctx.token = tok
     st, j = ctx.api("GET", "/user")
+    if (st != 200 or not isinstance(j, dict)) and ctx.interactive:
+        # 2026-12-21 17:15 ET: a DEAD saved sign-in (GitHub said 401) was found first, so the window above never opened, and the
+        # owner's menu-14 sign-in could not replace it (it fetches the PUBLIC code repo: GitHub asks no login). At the PC: forget
+        # the dead one and open the GitHub window now.
+        if src == "gcm":
+            _reject(ctx, tok)
+        ctx.say(f"  [..]   The saved GitHub sign-in is old (GitHub said {st}): a GitHub window opens now. Sign in as " + OWNER
+                + " (pick the browser, or 'device code' and type the code it shows on github.com/login/device).")
+        tok2, src2, _why2 = credential(ctx, True)
+        if tok2 and tok2 != tok:
+            tok, src = tok2, src2
+            ctx.token = tok
+            st, j = ctx.api("GET", "/user")
     if st != 200 or not isinstance(j, dict):
         ctx.token = None
         return "fail", f"GitHub refused the saved sign-in ({st}): run tools/bat/EXPORT_ALL.bat again at the PC and sign in"

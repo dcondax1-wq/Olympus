@@ -542,6 +542,28 @@ def t_repo_api(tmp):
     ctx3 = mkctx(tmp, c, work=os.path.join(tmp, "w_api3"), api=api, credential=lambda inter: (None, "", "none"))
     st, why = EX.stage_auth(ctx3, EX.load_state(ctx3))
     check("k6. no sign-in and not at the PC (hook) -> fail with the one step, no window opened", st == "fail" and "EXPORT_ALL.bat" in why, why)
+    # k6b (12-21 17:15 ET on the PC): a DEAD saved sign-in (401) at the PC -> the window opens and the fresh one is used;
+    # in the hidden hook the same dead one -> fail with the one step (no window)
+    dead, fresh = "ghp_" + "d" * 36, "ghp_" + "f" * 36
+    asked = []
+
+    def cred(inter):
+        asked.append(inter)
+        return (fresh if inter else dead), "gcm", ""
+
+    def api401(method, path, body, token):
+        if path == "/user":
+            return (200, {"login": EX.OWNER}) if token == fresh else (401, {})
+        return api(method, path, body, token)
+    ctx6 = mkctx(tmp, c, work=os.path.join(tmp, "w_api6b"), api=api401, credential=cred, interactive=True)
+    st, why = EX.stage_auth(ctx6, EX.load_state(ctx6))
+    check("k6b. dead saved sign-in AT the PC -> the GitHub window opens, the fresh sign-in is used -> done",
+          st == "done" and ctx6.token == fresh and asked == [False, True], (st, why, asked))
+    asked.clear()
+    ctx7 = mkctx(tmp, c, work=os.path.join(tmp, "w_api6c"), api=api401, credential=cred)
+    st, why = EX.stage_auth(ctx7, EX.load_state(ctx7))
+    check("k6c. the same dead sign-in in the hidden hook -> fail with the one step, no window, no token kept",
+          st == "fail" and "EXPORT_ALL.bat" in why and asked == [False] and ctx7.token is None, (st, why, asked))
     e = mkctx(tmp, c, work=os.path.join(tmp, "w_api4"), remote_url=os.path.join(tmp, "some_remote.git"))
     e.token = "ghp_" + "z" * 36
     env = e.git_env()
