@@ -21,10 +21,10 @@ type: "markets"
 
 ## The Data hubs (what each learned)
 
-- [[Hub News reactions|News reactions]] (as of 2026-12-18)
+- [[Hub News reactions|News reactions]] (as of 2026-12-20)
 - [[Hub Liquidity map|Liquidity map]] (as of 2026-12-18)
 - [[Hub Gamma field|Gamma field]] (as of 2026-12-18)
-- [[Hub Twins (trade memory)|Twins (trade memory)]] (as of 2026-12-18)
+- [[Hub Twins (trade memory)|Twins (trade memory)]] (as of 2026-12-20)
 - [[Hub Twin days|Twin days]] (as of 2026-12-18)
 - [[Hub Day plan|Day plan]] (as of 2026-12-18)
 - [[Hub Grades (how the hubs did)|Grades (how the hubs did)]] (as of 2026-12-18)
@@ -32,7 +32,7 @@ type: "markets"
 - [[Hub Earnings radar|Earnings radar]] (as of 2026-12-20)
 - [[Hub Cross-market and regime|Cross-market and regime]] (as of 2026-12-18)
 - [[Hub Edge (setup context)|Edge (setup context)]] (as of 2026-12-18)
-- [[Hub Order flow|Order flow]] (as of 2026-11-26)
-- [[Hub Before the bell|Before the bell]] (as of 2026-12-19)
+- [[Hub Order flow|Order flow]] (as of 2026-12-16)
+- [[Hub Before the bell|Before the bell]] (as of 2026-12-20)
 
 Release types: [[ZEUS News]] · Back to [[ZEUS Home]]

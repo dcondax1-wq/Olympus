@@ -1,13 +1,13 @@
 {
  "v": 1,
- "asof": "2026-12-19T16:16:40-05:00",
+ "asof": "2026-12-20T21:44:14-05:00",
  "total": 1458,
  "areas": [
   {
    "id": "markets",
    "label": "Markets",
    "n": 35,
-   "new7": 17
+   "new7": 20
   },
   {
    "id": "trading",
@@ -19,7 +19,7 @@
    "id": "research",
    "label": "Research",
    "n": 359,
-   "new7": 7
+   "new7": 8
   },
   {
    "id": "business",
@@ -45,6 +45,18 @@
    "area": "research",
    "text": "New research: New markets (rejected).",
    "from": "Research write-ups",
+   "day": "2026-12-20"
+  },
+  {
+   "area": "markets",
+   "text": "Next big one: Jobless claims Thu 08:30 ET - 4 times in 5 NQ runs less than 130 pts within the hour; size it, don't guess its direction.",
+   "from": "Data hub: News reactions",
+   "day": "2026-12-20"
+  },
+  {
+   "area": "markets",
+   "text": "The bot's memory finds the past trades most like today's, but it does NOT pick winners: in honest walk-forward tests the twins' average did not rank the live strategy or the second strategy trades, so read it as...",
+   "from": "Data hub: Twins (trade memory)",
    "day": "2026-12-20"
   },
   {
@@ -85,12 +97,6 @@
   },
   {
    "area": "markets",
-   "text": "Next big one: Jobless claims Thu 08:30 ET - 4 times in 5 NQ runs less than 130 pts within the hour; size it, don't guess its direction.",
-   "from": "Data hub: News reactions",
-   "day": "2026-12-18"
-  },
-  {
-   "area": "markets",
    "text": "Dealers lean lower: 27,879.25 (prior-day VWAP) is the most likely visit at 43%. Distance and volatility decide it, not the level type. No level reliably stops price: first touches reject about 45% of the time.",
    "from": "Data hub: Liquidity map",
    "day": "2026-12-18"
@@ -100,27 +106,21 @@
    "text": "Gamma is positive (+8.5 bn), 2 days in a row: dealers calm moves down; after readings like this NQ's next day usually ranged 236 to 401 points.",
    "from": "Data hub: Gamma field",
    "day": "2026-12-18"
-  },
-  {
-   "area": "markets",
-   "text": "The bot's memory finds the past trades most like today's, but it does NOT pick winners: in honest walk-forward tests the twins' average did not rank the live strategy or the second strategy trades, so read it as...",
-   "from": "Data hub: Twins (trade memory)",
-   "day": "2026-12-18"
   }
  ],
  "lessons": [
   {
    "text": "It never worked: less than +0.5R in our favour before the stop. 192 of the 2026 losing trades had this reason.",
-   "day": "2026-12-19"
+   "day": "2026-12-20"
   },
   {
    "text": "It worked (+0.5R or more), then turned and lost. 83 of the 2026 losing trades had this reason.",
-   "day": "2026-12-19"
+   "day": "2026-12-20"
   },
   {
    "text": "Late: the day had already moved 1 daily ATR or more before the entry. 81 of the 2026 losing trades had this reason.",
-   "day": "2026-12-19"
+   "day": "2026-12-20"
   }
  ],
- "headline": "Olympus' brain: 1,458 linked notes, 38 new this week. Latest: The 10-year has moved +79 basis points since January 2026."
+ "headline": "Olympus' brain: 1,458 linked notes, 42 new this week. Latest: Next big one: Jobless claims Thu 08:30 ET - 4 times in 5 NQ runs less than 130 pts within the hour; size it, don't guess its direction."
 }

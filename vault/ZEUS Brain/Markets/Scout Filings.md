@@ -80,8 +80,4 @@ date: "2026-12-19"
 > Fast growth at an NQ heavyweight can move the whole index.
 > Seen 2026-12-16
 
-> [!tip] NVIDIA revenue grew 103% on the year in its latest filing.
-> Fast growth at an NQ heavyweight can move the whole index.
-> Seen 2026-12-09
-
 Back to [[ZEUS Markets]] · [[ZEUS Home]]

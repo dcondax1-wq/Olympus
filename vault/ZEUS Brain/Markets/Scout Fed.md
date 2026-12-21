@@ -29,10 +29,4 @@ date: "2026-12-19"
 - **FOMC**: The Fed raised rates by 1/4 point: the funds target is now 4 to 4-1/4 percent (Dec 9, 2026). _(4 to 4-1/4%)_
 - **FOMC**: The vote was 12 to 0, nobody against. _(12-0 vote)_
 
-## Catches (what changed)
-
-> [!tip] Fed statement wording changed: 1 new line, 1 dropped (Dec 9, 2026).
-> The Fed signals a turn in the words before it does in the rate.
-> Seen 2026-12-09
-
 Back to [[ZEUS Markets]] · [[ZEUS Home]]

@@ -5,7 +5,7 @@ tags:
   - hub/news
 type: "hub"
 hub: "news"
-date: "2026-12-18"
+date: "2026-12-20"
 ---
 
 # Data hub: News reactions
@@ -49,13 +49,13 @@ date: "2026-12-18"
 | ISM manufacturing: first 5-min move by 60 min | continues 48% / holds 10% / fades 43%; settles ~5 min (p80 35); both-way sweep 16%; day range 0.99x ATR | 61 |
 | ISM services (dates by rule): median first move | 1m 41 (2026, n 11) / 5m 31 / 15m 37 / 60m 64 pts (= 0.11 ATR at 15m; $74/MNQ) | 61 |
 | ISM services: first 5-min move by 60 min | continues 48% / holds 21% / fades 31%; settles ~5 min (p80 20); both-way sweep 10%; day range 0.98x ATR | 61 |
-| Does the first 5-min move tell you where it is at 60 min? (Holm over 8 kinds) | CPI continues 27% vs 52% on plain days (Holm p 0.023). Everything else: a coin flip like any other hour. | 561 |
-| Plain day at 08:15 (baseline) | 15m 10 / 60m 25 pts; continues 52% / fades 37%; both-way sweep 31%; day range 0.87x ATR | 468 |
-| Plain day at 08:30 (baseline) | 15m 16 / 60m 26 pts; continues 52% / fades 34%; both-way sweep 28%; day range 0.87x ATR | 468 |
-| Plain day at 09:45 (baseline) | 15m 29 / 60m 61 pts; continues 51% / fades 39%; both-way sweep 25%; day range 0.87x ATR | 468 |
-| Plain day at 10:00 (baseline) | 15m 27 / 60m 55 pts; continues 53% / fades 34%; both-way sweep 11%; day range 0.87x ATR | 468 |
-| Plain day at 14:00 (baseline) | 15m 14 / 60m 26 pts; continues 48% / fades 41%; both-way sweep 23%; day range 0.88x ATR | 449 |
-| Plain day at 14:30 (baseline) | 15m 13 / 60m 26 pts; continues 50% / fades 40%; both-way sweep 23%; day range 0.88x ATR | 449 |
+| Does the first 5-min move tell you where it is at 60 min? (Holm over 8 kinds) | CPI continues 27% vs 53% on plain days (Holm p 0.022). Everything else: a coin flip like any other hour. | 561 |
+| Plain day at 08:15 (baseline) | 15m 10 / 60m 25 pts; continues 52% / fades 37%; both-way sweep 31%; day range 0.87x ATR | 469 |
+| Plain day at 08:30 (baseline) | 15m 16 / 60m 26 pts; continues 53% / fades 34%; both-way sweep 28%; day range 0.87x ATR | 469 |
+| Plain day at 09:45 (baseline) | 15m 29 / 60m 61 pts; continues 51% / fades 39%; both-way sweep 25%; day range 0.87x ATR | 469 |
+| Plain day at 10:00 (baseline) | 15m 27 / 60m 55 pts; continues 53% / fades 34%; both-way sweep 11%; day range 0.87x ATR | 469 |
+| Plain day at 14:00 (baseline) | 15m 14 / 60m 26 pts; continues 48% / fades 41%; both-way sweep 23%; day range 0.88x ATR | 450 |
+| Plain day at 14:30 (baseline) | 15m 13 / 60m 26 pts; continues 50% / fades 40%; both-way sweep 23%; day range 0.88x ATR | 450 |
 | LIT backtest on high-impact days (since 2022-05-04, costs in) | win 58%, +0.03R, $+43/trade, PF 1.26 | 73 |
 | LIT backtest on other days (since 2021-11-09, costs in) | win 54%, +0.18R, $+75/trade, PF 1.42 | 558 |
 | ATLAS backtest on high-impact days (since 2021-11-03, costs in) | win 39%, -0.01R, $-2/trade, PF 0.99 | 146 |
@@ -69,7 +69,7 @@ date: "2026-12-18"
 
 _Method: Event study on NQ 1m/5m futures bars at every dated US release in the repo calendar (Oct 2021 ->); bands = walk-forward percentiles of prior same-kind runs / sqrt(ATR14) x sqrt(today's ATR14)._
 
-_As of 2026-12-18T23:29 ET._
+_As of 2026-12-20T21:42 ET._
 
 Each release type also has its own note: [[ZEUS News]].
 
