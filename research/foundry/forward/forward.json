@@ -1,0 +1,140 @@
+{
+ "id": "foundry_forward",
+ "start": "2026-12-22",
+ "data_complete_through": "2026-12-18",
+ "asof": "2026-12-21T14:39:36+00:00",
+ "risk_usd": 250.0,
+ "costs": "$1.90 per micro round trip + 1 tick slippage every fill (each lane's own simulator)",
+ "decision": {
+  "card_at": 40,
+  "yes_if": "net > 0 AND PF >= 1.15 AND forward random-side placebo p < 0.10 (same simulator, 1000 draws)",
+  "net_min": 0.0,
+  "pf_min": 1.15,
+  "placebo_p_max": 0.1,
+  "early_reject": {
+   "min_trades": 20,
+   "net_at_or_below": -2000.0
+  },
+  "deadline": "2027-12-31",
+  "deadline_min_trades": 30,
+  "after": "PASS -> a yes/no card for the owner via the lead (paper first; never a live change by itself). FAIL -> rejected for good (docs/TESTED_AND_REJECTED.md line), never re-tuned or re-tested on the same idea."
+ },
+ "sim_sha256": "81628e917fbf3409e559dac8895387b27cba4ae5f84c4d26371af8eb4eb40e1f",
+ "forward_trades": 0,
+ "status": "waiting for the first forward trade",
+ "strategies": [
+  {
+   "id": "AMD",
+   "name": "ICT Power of Three / AMD (5m)",
+   "lane": "ict",
+   "source": "ICT 'Power of Three' (accumulation-manipulation-distribution)",
+   "prereg_commit": "7bd18bf6",
+   "params": {
+    "deadline": 660
+   },
+   "rule_sha256": "9feb6175439212fdf416a21474bf1e2acbf04fa54114c3d6091eaf89edcde8cb",
+   "forward_trades": 0,
+   "wins": 0,
+   "net_usd": 0.0,
+   "pf": null,
+   "pf_all_wins": false,
+   "placebo_p_side": null,
+   "status": "RUNNING",
+   "why": "0 of 40 forward trades",
+   "rate_per_week": {
+    "2021_25": 1.76,
+    "2026": 0.82
+   },
+   "weeks_to_card": {
+    "at_2021_25_rate": 22.7,
+    "at_2026_rate": 48.8
+   },
+   "trades": []
+  },
+  {
+   "id": "ACDA",
+   "name": "Fisher ACD A trade (opening range)",
+   "lane": "orb",
+   "source": "M. Fisher, The Logical Trader (2002)",
+   "prereg_commit": "54fe96c0",
+   "params": {
+    "a_frac": 0.1
+   },
+   "rule_sha256": "6418e18aea7a710d965a0bcce613138918ff3e56a4f2545cf8e16f787c4e95b3",
+   "forward_trades": 0,
+   "wins": 0,
+   "net_usd": 0.0,
+   "pf": null,
+   "pf_all_wins": false,
+   "placebo_p_side": null,
+   "status": "RUNNING",
+   "why": "0 of 40 forward trades",
+   "rate_per_week": {
+    "2021_25": 4.25,
+    "2026": 3.84
+   },
+   "weeks_to_card": {
+    "at_2021_25_rate": 9.4,
+    "at_2026_rate": 10.4
+   },
+   "trades": []
+  },
+  {
+   "id": "OD",
+   "name": "Dalton Open-Drive",
+   "lane": "auction",
+   "source": "Dalton, Mind over Markets: open types (open-drive)",
+   "prereg_commit": "98a17de7",
+   "params": {
+    "param": 0.1
+   },
+   "rule_sha256": "5acb04d8f40aebb6da23eb888e4750fcaf719d3095f9f310708ce6edbd654d76",
+   "forward_trades": 0,
+   "wins": 0,
+   "net_usd": 0.0,
+   "pf": null,
+   "pf_all_wins": false,
+   "placebo_p_side": null,
+   "status": "RUNNING",
+   "why": "0 of 40 forward trades",
+   "rate_per_week": {
+    "2021_25": 0.82,
+    "2026": 0.78
+   },
+   "weeks_to_card": {
+    "at_2021_25_rate": 48.8,
+    "at_2026_rate": 51.3
+   },
+   "trades": []
+  },
+  {
+   "id": "N4",
+   "name": "Raschke trend day after the first hour",
+   "lane": "trend",
+   "source": "Linda Raschke trend-day rules (LBR Group)",
+   "prereg_commit": "f9bf2e17",
+   "params": {
+    "k": 0.15
+   },
+   "rule_sha256": "57a18954da49b9f52f04c33336a2b3c3a714d3ae2cbfd9fa2dc309251c2fe15c",
+   "forward_trades": 0,
+   "wins": 0,
+   "net_usd": 0.0,
+   "pf": null,
+   "pf_all_wins": false,
+   "placebo_p_side": null,
+   "status": "RUNNING",
+   "why": "0 of 40 forward trades",
+   "rate_per_week": {
+    "2021_25": 0.72,
+    "2026": 0.68
+   },
+   "weeks_to_card": {
+    "at_2021_25_rate": 55.6,
+    "at_2026_rate": 58.8
+   },
+   "trades": []
+  }
+ ],
+ "orders": "never: paper log only"
+}
