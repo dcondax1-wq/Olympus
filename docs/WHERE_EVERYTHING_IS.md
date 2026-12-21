@@ -57,7 +57,7 @@ A new page = one line in rooms.js and one line here (`tests/test_rooms_map.py` c
 
 ## Money
 - Money - real money, cash flow, expenses - money.html
-- Portfolio - the paper book of research ideas from the spiders, vs QQQ (research, not advice) - portfolio.html
+- Spider Picks - stocks the spiders back: buy zone, stop, target, weight and the exact data why; every pick followed in the background vs NQ - portfolio.html
 - Payouts - each funded account's payout line - ../nq/payouts.html
 - Money plan - from evals to the next payout - ../business/plan.html
 - Ledger - payouts, costs, receipts - ../ledger/

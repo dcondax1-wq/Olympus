@@ -57,9 +57,9 @@ Same as kalshi-am with `--run pm` (windows 16:00 and 16:45 ET); the table adds w
    keeps its last doc), `python -X utf8 tools/hubs/earnings_build.py` (data hub 09 Earnings radar: SEC 8-K item 2.02 release times of
    the 8 NQ heavyweights + NQ's next-day move from the NQ 1h bars -> nq/hubs/earnings.json; ~5 s) and `python -X utf8
    tools/hubs/rates_build.py` (data hub 10 Rates & Fed: Treasury curve, FOMC calendar + statement redline, NQ on Fed days ->
-   nq/hubs/rates.json; ~5 s), then `python -X utf8 tools/money/portfolio.py` (owner 12-21, the Portfolio card: the paper book from
-   the spiders' graded signals nq/hubs/spider_signals.json + the hubs above + end-of-day closes -> nq/hubs/portfolio.json; ~5 s; research,
-   not advice) (each: if it fails, note it and go on; never fake data).
+   nq/hubs/rates.json; ~5 s), then `python -X utf8 tools/money/portfolio.py` (owner 12-21, Spider Picks: real tickers with levels from
+   the spiders' graded signals nq/hubs/spider_signals.json + the stock lab + the hubs above, every pick followed vs NQ -> nq/hubs/portfolio.json;
+   ~5 s; never places orders) (each: if it fails, note it and go on; never fake data).
 7. `python -X utf8 tools/build_brain_hub.py`, `python -X utf8 tools/build_research_hub.py`, and `python -X utf8 tools/prometheus_nightly.py` if it exists.
    Then `python -X utf8 tools/obsidian_brain.py` (day-1220-dataflow: the ZEUS Brain vault's Day / Week / Account notes from tonight's
    trades.json; step 6 skips learn_night's own `brain` step, so without this the vault only moved at landings and missed 12-16..12-18).

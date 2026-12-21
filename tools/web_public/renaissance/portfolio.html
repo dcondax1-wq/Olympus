@@ -13,69 +13,75 @@
 <script src="fullscreen.js?v=8" defer></script>
 <meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark light">
-<meta name="description" content="Paper portfolio: 4-8 research ideas from the spiders' graded signals, against QQQ. Research, not advice.">
-<title>Portfolio · Olympus</title>
+<meta name="description" content="Spider Picks: stocks the spiders back, with buy zone, stop, target and the exact data behind each pick. Picks can lose money; every pick has a stop.">
+<title>Spider Picks · Olympus</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="portfolio.css?v=1">
+<link rel="stylesheet" href="portfolio.css?v=2">
 </head>
-<!-- PORTFOLIO (owner 2026-12-21: "I want a portfolio card on the main screen. Make it look good, clean, everything the spyders learn should
-     be pushed to give the best investments for the time possible"). A PAPER book: nq/hubs/portfolio.json from tools/money/portfolio.py
-     (nightly, tools/hubs/nightly.py), built only from the spiders' graded signals + the hubs. One big number, the line vs the benchmark,
-     then the ideas; what it watches, closed ideas, what the spiders learned. Percentages only. Paper portfolio · research, not advice. -->
+<!-- SPIDER PICKS (owner 2026-12-21: "the stocks I need to be good ... It shouldn't be paper ... I need accurate data of what the spiders
+     are thinking"). nq/hubs/portfolio.json from tools/money/portfolio.py (nightly): real tickers with a buy zone, stop, target, horizon,
+     weight (max 10%) and the risk to the stop, WHY with the exact data; what each spider is thinking even when it does not count yet;
+     every pick followed on paper in the background as proof (vs NQ futures). We never place orders. Percentages only. -->
 <body data-page="portfolio">
 <main class="pf" id="main">
   <header class="pf-top">
     <a class="pf-back" href="home.html#money" aria-label="Back to Home">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Home</span>
     </a>
-    <h1 class="pf-title">Portfolio</h1>
+    <h1 class="pf-title">Spider Picks</h1>
     <span class="thm-slot" data-theme-slot></span>
   </header>
-  <p class="pf-honest" id="pfHonest">Paper portfolio · research, not advice</p>
+  <p class="pf-honest" id="pfRisk">Picks can lose money; every pick has a stop</p>
 
   <div class="pf-grid">
     <div class="pf-col">
       <section class="card pf-hero" aria-labelledby="pfLab">
-        <div class="lab" id="pfLab">Paper book</div>
+        <div class="lab" id="pfLab">Today</div>
         <div class="pf-big"><span class="pf-num" id="pfNum">-</span><span class="pf-vs" id="pfVs"></span></div>
-        <p class="pf-note" id="pfNote">Loading the paper book…</p>
-        <div class="pf-chart" id="pfChart"></div>
-        <div class="pf-legend" aria-hidden="true"><span><i></i>Paper book</span><span><i class="b"></i><span id="pfBench">benchmark</span></span></div>
+        <p class="pf-note" id="pfNote">Loading the spiders' picks…</p>
         <div class="pf-stats" id="pfStats"></div>
       </section>
-      <section class="card" aria-labelledby="pfIdeasH">
-        <h2 id="pfIdeasH">Ideas<small id="pfIdeasN"></small></h2>
+      <section class="card" id="pfPicksCard" aria-labelledby="pfIdeasH">
+        <h2 id="pfIdeasH">Picks<small id="pfIdeasN"></small></h2>
         <ul class="pf-ideas" id="pfIdeas"></ul>
+      </section>
+      <section class="card" id="pfWatchCard" aria-labelledby="pfWatchH" hidden>
+        <h2 id="pfWatchH">What the spiders are thinking<small>not counted yet</small></h2>
+        <ul class="rows" id="pfWatch"></ul>
       </section>
     </div>
     <div class="pf-col">
-      <section class="card" id="pfWatchCard" aria-labelledby="pfWatchH" hidden>
-        <h2 id="pfWatchH">Watching<small>not enough evidence yet</small></h2>
-        <ul class="rows" id="pfWatch"></ul>
+      <section class="card" aria-labelledby="pfTrackH">
+        <h2 id="pfTrackH">Proof: every pick followed<small>in the background</small></h2>
+        <p class="pf-track" id="pfTrack"></p>
+        <div class="pf-chart pf-chart-sm" id="pfChart"></div>
+        <div class="pf-legend" aria-hidden="true"><span><i></i>Every pick, followed</span><span><i class="b"></i>NQ futures</span></div>
+        <p class="tiny" id="pfTrackNote" style="margin:8px 0 0"></p>
+        <ul class="rows" id="pfClosed" style="margin-top:6px"></ul>
       </section>
-      <section class="card" aria-labelledby="pfClosedH">
-        <h2 id="pfClosedH">Track record</h2>
-        <p class="tiny" id="pfRec" style="margin:0 0 8px"></p>
-        <ul class="rows" id="pfClosed"></ul>
-      </section>
-      <section class="card" aria-labelledby="pfLessonsH">
-        <h2 id="pfLessonsH">What the spiders learned</h2>
-        <ul class="lessons" id="pfLessons"></ul>
+      <section class="card" id="pfLabCard" aria-labelledby="pfLabH">
+        <h2 id="pfLabH">Stock lab<small id="pfLabS"></small></h2>
+        <p class="tiny" id="pfLabNote" style="margin:0 0 6px"></p>
+        <ul class="rows" id="pfFactors"></ul>
       </section>
       <section class="card" id="pfGradesCard" aria-labelledby="pfGradesH" hidden>
         <h2 id="pfGradesH">The spiders' graded records</h2>
         <ul class="rows" id="pfGrades"></ul>
       </section>
+      <section class="card" aria-labelledby="pfLessonsH">
+        <h2 id="pfLessonsH">What the spiders learned</h2>
+        <ul class="lessons" id="pfLessons"></ul>
+      </section>
     </div>
   </div>
   <footer class="pf-foot">
-    <span>Paper portfolio · research, not advice. Paper results, end-of-day prices, no promise of any return.</span>
+    <span>Picks can lose money; every pick has a stop. We never place orders or connect a broker: you decide and buy in your own account. End-of-day prices only.</span>
     <span id="pfMethod"></span>
     <span id="pfAsof"></span>
   </footer>
 </main>
-<script src="portfolio.js?v=1" defer></script>
+<script src="portfolio.js?v=2" defer></script>
 </body>
 </html>

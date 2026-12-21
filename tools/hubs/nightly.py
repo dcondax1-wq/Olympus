@@ -24,8 +24,8 @@ Steps (each one in its own child process with a time limit; one failing never st
              data/NQ_1d.csv / VXN_1d.csv; it reads its old file for memory, 3 companies a night; tools/hubs/terrain_vol_build.py
              (day-1220-hubs-terrain): nq/hubs/terrain.json + vol.json (expected range, weekday norms, VIX term structure, 5-day
              vol forecast) from data/NQ_5m.csv + CBOE's free daily files. A failed one keeps its old file;
-             not in "failed". Last, tools/money/portfolio.py (owner 12-21): the paper portfolio nq/hubs/portfolio.json from the
-             spiders' graded signals (nq/hubs/spider_signals.json) + the hubs rebuilt above + end-of-day closes; research, not advice.
+             not in "failed". Last, tools/money/portfolio.py (owner 12-21): Spider Picks nq/hubs/portfolio.json from the
+             spiders' graded signals (nq/hubs/spider_signals.json), the stock lab and the hubs rebuilt above; it never places orders.
   5. index   nq/hubs/index.json: the 7 hub ids (fixed order, what market.html reads), asof, and "nightly" = each step's status.
 Read-only on trading: it reads data/ and writes only data/ (step 1), tools/web_public/nq/hubs/*.json and trading/leaks.json.
 Nothing here imports the bot, arms, routes, or touches control/ or live_model*.json (tests/test_hubs_nightly.py checks it).

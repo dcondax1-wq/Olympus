@@ -1,6 +1,6 @@
 /* HOME extras (owner 2026-12-21): the Chart button beside 'Find anything' (THE one chart = nq/terminal.html, the Quant Terminal) and
    the Portfolio card above the wallet (pfcard.js reads nq/hubs/portfolio.json). Same card language as the wallet (wallet.css): deep
-   card on black, a thin glowing edge, Inter; Portfolio wears the Home / money neon purple, the Chart button the trading ice blue.
+   card on black, a thin glowing edge, Inter; Spider Picks wears the Home / money neon purple, the Chart button the trading ice blue.
    Light mode (theme.js html[data-scheme="light"]): the card stays deep like the wallet's cards. No gold. Transform / opacity only. */
 /* room for the card without pushing the wallet off one 402x874 screen: the date under the name, a 58 px peek (strips stay >= 56) */
 :root { --peek: 58px; }
@@ -28,14 +28,17 @@ html[data-scheme="light"] .w-chart { color: #1C6FA6; background: rgb(75 175 241 
   background: rgb(var(--rgb) / .16); box-shadow: inset 0 0 0 1px rgb(var(--rgb) / .55); }
 .pfc-hd { min-width: 0; }
 .pfc-t { display: block; font: 650 18px/1.2 var(--font); letter-spacing: -0.01em; }
-.pfc-h { display: block; font-size: 11px; color: rgb(255 255 255 / .66); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.pfc-spark { width: 60px; height: 32px; display: block; overflow: visible; }
+.pfc-h { display: block; font-size: 10.5px; color: rgb(255 255 255 / .66); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pfc-spark { width: 44px; height: 30px; display: block; overflow: visible; }
 .pfc-spark .p { fill: none; stroke: #C084FC; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; filter: drop-shadow(0 0 4px rgb(192 132 252 / .7)); }
 .pfc-spark .b { fill: none; stroke: rgb(255 255 255 / .42); stroke-width: 1.3; stroke-dasharray: 3 3; }
 .pfc-l { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 13.5px; color: rgb(255 255 255 / .9); }
 .pfc-l span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pfc-l b { font-weight: 650; }
 .pfc-l b.pos { color: #7BE7B0; } .pfc-l b.neg { color: #FF9C91; }
+.pfc-tr { flex: none; margin-left: auto; font-style: normal; font-size: 12px; color: rgb(255 255 255 / .7); white-space: nowrap; }
+.pfc-tr:empty { display: none; }
+.pfc-tr:not(:empty) + .ico { margin-left: 0; }
 .pfc-l .ico { width: 16px; height: 16px; margin-left: auto; color: rgb(var(--rgb) / .9); flex: none; }
 html[data-scheme="light"] .pfc { box-shadow: inset 0 0 0 1px rgb(var(--rgb) / .6), inset 0 1px 0 rgb(255 255 255 / .14), 0 8px 22px -10px rgb(var(--rgb) / .6); }
 body.w-searching .pfc { display: none; }

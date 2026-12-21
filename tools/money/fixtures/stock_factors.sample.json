@@ -1,0 +1,53 @@
+{
+ "v": 1,
+ "id": "stock_factors",
+ "asof": "2026-12-20T23:00:00Z",
+ "status": "pending_prices",
+ "universe": 453,
+ "_note": "SAMPLE for tools/money/portfolio.py tests only (the stock lab's shape). Not a real test result.",
+ "why_pending": "prices for 0 of 455 tickers so far",
+ "factors": [
+  {
+   "id": "mom_12_1",
+   "name": "12-1 month momentum",
+   "oos_years": 8,
+   "hit_rate": 0.58,
+   "annual_excess_pct": 4.1,
+   "sharpe": 0.52,
+   "n": 96,
+   "verdict": "works",
+   "weight": 1.0,
+   "paper": "Fama-French momentum factor, Jegadeesh & Titman (1993)"
+  },
+  {
+   "id": "insider",
+   "name": "Insider cluster buying (Form 4)",
+   "oos_years": 0,
+   "hit_rate": null,
+   "annual_excess_pct": null,
+   "sharpe": null,
+   "n": 0,
+   "verdict": "no edge",
+   "weight": 0,
+   "tested": false
+  }
+ ],
+ "ranks": [
+  {
+   "ticker": "MSFT",
+   "score": 0.82,
+   "top_factors": [
+    "mom_12_1"
+   ],
+   "why": "Up 31% over the last 12 months excluding the last one: top 10% of the S&P 500."
+  },
+  {
+   "ticker": "GFS",
+   "score": 0.4,
+   "top_factors": [
+    "insider"
+   ],
+   "why": "2 insiders bought within 30 days."
+  }
+ ]
+}

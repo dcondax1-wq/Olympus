@@ -62,7 +62,7 @@
     ] },
     { "id": "money", "name": "Money", "items": [
       { "t": "Money", "d": "Real money, cash flow, expenses", "href": "money.html" },
-      { "t": "Portfolio", "d": "Paper ideas from the spiders, vs QQQ", "href": "portfolio.html", "added": "2026-12-21" },
+      { "t": "Spider Picks", "d": "Stocks the spiders back: buy, stop, why", "href": "portfolio.html", "added": "2026-12-21" },
       { "t": "Payouts", "d": "Each funded account's payout line", "href": "../nq/payouts.html" },
       { "t": "Money plan", "d": "From evals to the next payout", "href": "../business/plan.html" },
       { "t": "Ledger", "d": "Payouts, costs, receipts", "href": "../ledger/" },

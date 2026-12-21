@@ -1,6 +1,7 @@
-/* HOME: the Portfolio card above the wallet (owner 2026-12-21: "I want a portfolio card on the main screen. Make it look good, clean").
-   Reads nq/hubs/portfolio.json (tools/money/portfolio.py, nightly): its live line ("7 ideas · paper +1.2% vs QQQ +1.2% since Dec 1"),
-   a small line of the paper book vs the benchmark, and the honesty line. Tap = renaissance/portfolio.html. Text as text only.
+/* HOME: the Spider Picks card above the wallet (owner 2026-12-21: "a portfolio card on the main screen ... I need accurate data of what
+   the spiders are thinking"). Reads nq/hubs/portfolio.json (tools/money/portfolio.py, nightly): the picks line ("3 picks · NVDA, AVGO, NQ"
+   or "No pick yet · 8 signals watched"), the background proof line under it and a small line of every pick followed vs NQ futures.
+   Tap = renaissance/portfolio.html. Text as text only.
    No file = "waiting for data". window.PFCARD = { ready, line } for the tests. */
 (function () {
   'use strict';
@@ -8,28 +9,36 @@
   var state = { ready: false, line: '' };
   window.PFCARD = { ready: function () { return state.ready; }, line: function () { return state.line; } };
   if (!box) return;
-  var lineEl = D.getElementById('pfcLine'), spark = D.getElementById('pfcSpark');
+  var lineEl = D.getElementById('pfcLine'), spark = D.getElementById('pfcSpark'), trackEl = D.getElementById('pfcTrack');
+  var sgn = function (v) { return (v > 0.05 ? '+' : v < -0.05 ? '\u2212' : '') + Math.abs(v).toFixed(1) + '%'; };
   var num = function (v) { return typeof v === 'number' && isFinite(v) ? v : null; };
 
   function setLine(d) {
-    var s = d.summary || {}, p = num(s.paper_pct);
-    lineEl.textContent = '';
+    var s = d.summary || {}, picks = d.picks || [];
+    var old = lineEl.querySelector('span'); if (old) old.remove();   /* keep the proof slot and the chevron */
     var t = D.createElement('span');
-    var m = /^(.*?paper )([+\u2212-]?[\d.]+%)(.*)$/.exec(s.line || '');
-    if (m && p != null) {   /* the paper % in colour, the rest as written */
-      t.appendChild(D.createTextNode(m[1]));
-      var b = D.createElement('b'); b.textContent = m[2]; b.className = p > 0.005 ? 'pos' : p < -0.005 ? 'neg' : ''; t.appendChild(b);
-      t.appendChild(D.createTextNode(m[3]));
-    } else t.textContent = s.line || 'Not enough evidence yet';
+    if (picks.length) {   /* "3 picks · NVDA buy, ..." with the first tickers bold */
+      t.appendChild(D.createTextNode(picks.length + (picks.length === 1 ? ' pick \u00b7 ' : ' picks \u00b7 ')));
+      picks.slice(0, 3).forEach(function (p, i) {
+        if (i) t.appendChild(D.createTextNode(', '));
+        var b = D.createElement('b'); b.textContent = p.ticker; b.className = p.direction === 'long' ? 'pos' : 'neg'; t.appendChild(b);
+      });
+      if (picks.length > 3) t.appendChild(D.createTextNode(' +' + (picks.length - 3)));
+    } else t.textContent = s.line || 'No pick yet';
     lineEl.insertBefore(t, lineEl.firstChild);
+    var tr = d.track || {};
+    if (trackEl && num(tr.followed_pct) != null && num(tr.bench_pct) != null) {   /* the background proof, short: followed vs NQ */
+      trackEl.textContent = sgn(tr.followed_pct) + ' vs NQ ' + sgn(tr.bench_pct);
+      trackEl.title = tr.line || '';
+    }
     state.line = s.line || '';
-    box.setAttribute('aria-label', 'Portfolio: ' + (s.line || 'not enough evidence yet') + '. Paper portfolio, research, not advice. Tap to open.');
+    box.setAttribute('aria-label', 'Spider Picks: ' + (s.line || 'no pick yet') + '. ' + ((d.track && d.track.line) || '') + '. Picks can lose money; every pick has a stop. Tap to open.');
   }
 
   function drawSpark(curve) {
     spark.textContent = '';
     if (!curve || curve.length < 2) return;
-    var W = 60, H = 32, ys = [];
+    var W = 44, H = 30, ys = [];
     curve.forEach(function (r) { ys.push(r[1], r[2]); });
     var lo = Math.min.apply(null, ys), hi = Math.max.apply(null, ys); if (hi - lo < 0.2) { hi += 0.1; lo -= 0.1; }
     var path = function (k) { return curve.map(function (r, i) { return (i ? 'L' : 'M') + (W * i / (curve.length - 1)).toFixed(1) + ' ' + (2 + (H - 4) * (1 - (r[k] - lo) / (hi - lo))).toFixed(1); }).join(' '); };
