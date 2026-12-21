@@ -1,0 +1,1729 @@
+{
+ "lane": "orderflow",
+ "mode": "synth",
+ "prereg": "336b1732b",
+ "variants_total": 33,
+ "days": 60,
+ "first": "2026-06-01",
+ "last": "2026-08-21",
+ "es_days": 60,
+ "strategies": [
+  {
+   "id": "S01",
+   "name": "DIV CVD divergence at a new session high/low",
+   "source": "Valtos (Orderflows) delta divergence; Axia Futures footprint course",
+   "family": "orderflow",
+   "params": {
+    "G": 15
+   },
+   "neighbours": [
+    {
+     "G": 10
+    },
+    {
+     "G": 20
+    }
+   ],
+   "variants": 3,
+   "periods": [
+    {
+     "name": "OF-A 2026-06-01..2026-07-10",
+     "days": 30,
+     "trades": 24,
+     "per_week": 4.0,
+     "pf": 0.25,
+     "net": -3693.0,
+     "usd_month": -2585.0,
+     "max_dd": -4001.0,
+     "win_pct": 16.7,
+     "mean_r": -0.672
+    },
+    {
+     "name": "OF-B 2026-07-13..2026-08-21",
+     "days": 30,
+     "trades": 29,
+     "per_week": 4.83,
+     "pf": 0.37,
+     "net": -3677.0,
+     "usd_month": -2574.0,
+     "max_dd": -3849.0,
+     "win_pct": 20.7,
+     "mean_r": -0.543
+    },
+    {
+     "name": "2026H1",
+     "days": 22,
+     "trades": 17,
+     "per_week": 3.86,
+     "pf": 0.15,
+     "net": -3122.0,
+     "usd_month": -2980.0,
+     "max_dd": -3122.0,
+     "win_pct": 11.8,
+     "mean_r": -0.796
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "days": 38,
+     "trades": 36,
+     "per_week": 4.74,
+     "pf": 0.4,
+     "net": -4248.0,
+     "usd_month": -2348.0,
+     "max_dd": -4340.0,
+     "win_pct": 22.2,
+     "mean_r": -0.51
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "days": 0,
+     "trades": 0,
+     "per_week": 0.0,
+     "pf": 0.0,
+     "net": 0.0,
+     "usd_month": 0.0,
+     "max_dd": 0.0,
+     "win_pct": 0.0,
+     "mean_r": 0.0
+    },
+    {
+     "name": "2021-10..2025-12",
+     "note": "n/a: no order flow exists before the PC's tick year"
+    }
+   ],
+   "data": "NQ 2026-06-01..2026-08-21, 60 days, step 1m",
+   "neighbour_results": [
+    {
+     "G": 10,
+     "name": "all",
+     "days": 60,
+     "trades": 54,
+     "per_week": 4.5,
+     "pf": 0.23,
+     "net": -8744.0,
+     "usd_month": -3060.0,
+     "max_dd": -8744.0,
+     "win_pct": 14.8,
+     "mean_r": -0.706
+    },
+    {
+     "G": 20,
+     "name": "all",
+     "days": 60,
+     "trades": 48,
+     "per_week": 4.0,
+     "pf": 0.31,
+     "net": -6643.0,
+     "usd_month": -2325.0,
+     "max_dd": -6734.0,
+     "win_pct": 18.8,
+     "mean_r": -0.604
+    }
+   ],
+   "es": {
+    "name": "ES 2026-06-01..2026-08-21",
+    "days": 60,
+    "trades": 49,
+    "per_week": 4.08,
+    "pf": 0.33,
+    "net": -6972.0,
+    "usd_month": -2440.0,
+    "max_dd": -7025.0,
+    "win_pct": 24.5,
+    "mean_r": -0.578
+   },
+   "placebo_p_side": 0.7143,
+   "placebo_p_time": 0.619,
+   "dsr": 0.0,
+   "month_share_max": null,
+   "eval": {
+    "p50k": 0.0,
+    "days50k": null,
+    "p25k": 0.0,
+    "days25k": null,
+    "note": "$250 a trade, closed-trade P&L, rolling start on every used day; 50K $91.80, 25K $63"
+   },
+   "corr_live": {
+    "lit_usd": -0.008,
+    "atlas_usd": 0.001,
+    "bots_usd": -0.001,
+    "days": 60
+   },
+   "all": {
+    "name": "all",
+    "days": 60,
+    "trades": 53,
+    "per_week": 4.42,
+    "pf": 0.31,
+    "net": -7370.0,
+    "usd_month": -2579.0,
+    "max_dd": -7461.0,
+    "win_pct": 18.9,
+    "mean_r": -0.602
+   },
+   "verdict": "FAIL",
+   "why": "OF-A net $-3,693 PF 0.25; OF-B net $-3,677 PF 0.37; 2026H1 net $-3,122 PF 0.15; 2026Jul1-Oct16 net $-4,248 PF 0.4; placebo side p 0.7143 / time p 0.619; DSR 0.0; ES net $-6,972; neighbour net <= 0 (10: $-8,744, 20: $-6,643); month share None; 4.42 trades/week"
+  },
+  {
+   "id": "S02",
+   "name": "ABS absorption at the session extreme",
+   "source": "Axia Futures absorption; Jigsaw Trading",
+   "family": "orderflow",
+   "params": {
+    "mult": 2.0
+   },
+   "neighbours": [
+    {
+     "mult": 1.5
+    },
+    {
+     "mult": 2.5
+    }
+   ],
+   "variants": 3,
+   "periods": [
+    {
+     "name": "OF-A 2026-06-01..2026-07-10",
+     "days": 30,
+     "trades": 0,
+     "per_week": 0.0,
+     "pf": 0.0,
+     "net": 0.0,
+     "usd_month": 0.0,
+     "max_dd": 0.0,
+     "win_pct": 0.0,
+     "mean_r": 0.0
+    },
+    {
+     "name": "OF-B 2026-07-13..2026-08-21",
+     "days": 30,
+     "trades": 0,
+     "per_week": 0.0,
+     "pf": 0.0,
+     "net": 0.0,
+     "usd_month": 0.0,
+     "max_dd": 0.0,
+     "win_pct": 0.0,
+     "mean_r": 0.0
+    },
+    {
+     "name": "2026H1",
+     "days": 22,
+     "trades": 0,
+     "per_week": 0.0,
+     "pf": 0.0,
+     "net": 0.0,
+     "usd_month": 0.0,
+     "max_dd": 0.0,
+     "win_pct": 0.0,
+     "mean_r": 0.0
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "days": 38,
+     "trades": 0,
+     "per_week": 0.0,
+     "pf": 0.0,
+     "net": 0.0,
+     "usd_month": 0.0,
+     "max_dd": 0.0,
+     "win_pct": 0.0,
+     "mean_r": 0.0
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "days": 0,
+     "trades": 0,
+     "per_week": 0.0,
+     "pf": 0.0,
+     "net": 0.0,
+     "usd_month": 0.0,
+     "max_dd": 0.0,
+     "win_pct": 0.0,
+     "mean_r": 0.0
+    },
+    {
+     "name": "2021-10..2025-12",
+     "note": "n/a: no order flow exists before the PC's tick year"
+    }
+   ],
+   "data": "NQ 2026-06-01..2026-08-21, 60 days, step 1m",
+   "neighbour_results": [
+    {
+     "mult": 1.5,
+     "name": "all",
+     "days": 60,
+     "trades": 1,
+     "per_week": 0.08,
+     "pf": 0.0,
+     "net": -250.0,
+     "usd_month": -88.0,
+     "max_dd": -250.0,
+     "win_pct": 0.0,
+     "mean_r": -1.037
+    },
+    {
+     "mult": 2.5,
+     "name": "all",
+     "days": 60,
+     "trades": 0,
+     "per_week": 0.0,
+     "pf": 0.0,
+     "net": 0.0,
+     "usd_month": 0.0,
+     "max_dd": 0.0,
+     "win_pct": 0.0,
+     "mean_r": 0.0
+    }
+   ],
+   "es": {
+    "name": "ES 2026-06-01..2026-08-21",
+    "days": 60,
+    "trades": 0,
+    "per_week": 0.0,
+    "pf": 0.0,
+    "net": 0.0,
+    "usd_month": 0.0,
+    "max_dd": 0.0,
+    "win_pct": 0.0,
+    "mean_r": 0.0
+   },
+   "placebo_p_side": 1.0,
+   "placebo_p_time": 1.0,
+   "dsr": null,
+   "month_share_max": null,
+   "eval": {
+    "p50k": null,
+    "days50k": null,
+    "p25k": null,
+    "days25k": null,
+    "note": "$250 a trade, closed-trade P&L, rolling start on every used day; 50K $91.80, 25K $63"
+   },
+   "corr_live": {
+    "lit_usd": null,
+    "atlas_usd": null,
+    "bots_usd": null,
+    "days": 60
+   },
+   "all": {
+    "name": "all",
+    "days": 60,
+    "trades": 0,
+    "per_week": 0.0,
+    "pf": 0.0,
+    "net": 0.0,
+    "usd_month": 0.0,
+    "max_dd": 0.0,
+    "win_pct": 0.0,
+    "mean_r": 0.0
+   },
+   "verdict": "FAIL",
+   "why": "OF-A net $0 PF 0.0; OF-B net $0 PF 0.0; 2026H1 net $0 PF 0.0; 2026Jul1-Oct16 net $0 PF 0.0; placebo side p 1.0 / time p 1.0; DSR None; ES net $0; neighbour net <= 0 (1.5: $-250, 2.5: $0); month share None; 0.0 trades/week"
+  },
+  {
+   "id": "S03",
+   "name": "STK stacked imbalances 3x300% continuation",
+   "source": "NinjaTrader 8 Volumetric diagonal imbalance; Jigsaw / Axia 3 stacked at 300%",
+   "family": "orderflow",
+   "params": {
+    "R": 3.0
+   },
+   "neighbours": [
+    {
+     "R": 2.5
+    },
+    {
+     "R": 3.5
+    }
+   ],
+   "variants": 3,
+   "periods": [
+    {
+     "name": "OF-A 2026-06-01..2026-07-10",
+     "days": 30,
+     "trades": 30,
+     "per_week": 5.0,
+     "pf": 0.77,
+     "net": -1131.0,
+     "usd_month": -792.0,
+     "max_dd": -1751.0,
+     "win_pct": 33.3,
+     "mean_r": -0.144
+    },
+    {
+     "name": "OF-B 2026-07-13..2026-08-21",
+     "days": 30,
+     "trades": 30,
+     "per_week": 5.0,
+     "pf": 0.8,
+     "net": -1006.0,
+     "usd_month": -704.0,
+     "max_dd": -2769.0,
+     "win_pct": 33.3,
+     "mean_r": -0.134
+    },
+    {
+     "name": "2026H1",
+     "days": 22,
+     "trades": 22,
+     "per_week": 5.0,
+     "pf": 0.73,
+     "net": -1015.0,
+     "usd_month": -969.0,
+     "max_dd": -1751.0,
+     "win_pct": 31.8,
+     "mean_r": -0.177
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "days": 38,
+     "trades": 38,
+     "per_week": 5.0,
+     "pf": 0.82,
+     "net": -1122.0,
+     "usd_month": -620.0,
+     "max_dd": -2769.0,
+     "win_pct": 34.2,
+     "mean_r": -0.118
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "days": 0,
+     "trades": 0,
+     "per_week": 0.0,
+     "pf": 0.0,
+     "net": 0.0,
+     "usd_month": 0.0,
+     "max_dd": 0.0,
+     "win_pct": 0.0,
+     "mean_r": 0.0
+    },
+    {
+     "name": "2021-10..2025-12",
+     "note": "n/a: no order flow exists before the PC's tick year"
+    }
+   ],
+   "data": "NQ 2026-06-01..2026-08-21, 60 days, step 1m",
+   "neighbour_results": [
+    {
+     "R": 2.5,
+     "name": "all",
+     "days": 60,
+     "trades": 60,
+     "per_week": 5.0,
+     "pf": 0.56,
+     "net": -4860.0,
+     "usd_month": -1701.0,
+     "max_dd": -5579.0,
+     "win_pct": 26.7,
+     "mean_r": -0.329
+    },
+    {
+     "R": 3.5,
+     "name": "all",
+     "days": 60,
+     "trades": 60,
+     "per_week": 5.0,
+     "pf": 0.97,
+     "net": -299.0,
+     "usd_month": -105.0,
+     "max_dd": -2118.0,
+     "win_pct": 38.3,
+     "mean_r": -0.014
+    }
+   ],
+   "es": {
+    "name": "ES 2026-06-01..2026-08-21",
+    "days": 60,
+    "trades": 60,
+    "per_week": 5.0,
+    "pf": 0.63,
+    "net": -4023.0,
+    "usd_month": -1408.0,
+    "max_dd": -5100.0,
+    "win_pct": 31.7,
+    "mean_r": -0.284
+   },
+   "placebo_p_side": 0.0952,
+   "placebo_p_time": 0.0476,
+   "dsr": 0.002,
+   "month_share_max": null,
+   "eval": {
+    "p50k": 0.0,
+    "days50k": null,
+    "p25k": 5.8,
+    "days25k": 9,
+    "note": "$250 a trade, closed-trade P&L, rolling start on every used day; 50K $91.80, 25K $63"
+   },
+   "corr_live": {
+    "lit_usd": 0.028,
+    "atlas_usd": 0.077,
+    "bots_usd": 0.075,
+    "days": 60
+   },
+   "all": {
+    "name": "all",
+    "days": 60,
+    "trades": 60,
+    "per_week": 5.0,
+    "pf": 0.79,
+    "net": -2137.0,
+    "usd_month": -748.0,
+    "max_dd": -3803.0,
+    "win_pct": 33.3,
+    "mean_r": -0.139
+   },
+   "verdict": "FAIL",
+   "why": "OF-A net $-1,131 PF 0.77; OF-B net $-1,006 PF 0.8; 2026H1 net $-1,015 PF 0.73; 2026Jul1-Oct16 net $-1,122 PF 0.82; placebo side p 0.0952 / time p 0.0476; DSR 0.002; ES net $-4,023; neighbour net <= 0 (2.5: $-4,860, 3.5: $-299); month share None; 5.0 trades/week"
+  },
+  {
+   "id": "S04",
+   "name": "EXH exhaustion print / finished auction",
+   "source": "Valtos exhaustion print; Dalton / Steidlmayer finished auction",
+   "family": "orderflow",
+   "params": {
+    "X": 9
+   },
+   "neighbours": [
+    {
+     "X": 6
+    },
+    {
+     "X": 12
+    }
+   ],
+   "variants": 3,
+   "periods": [
+    {
+     "name": "OF-A 2026-06-01..2026-07-10",
+     "days": 30,
+     "trades": 29,
+     "per_week": 4.83,
+     "pf": 0.31,
+     "net": -4074.0,
+     "usd_month": -2852.0,
+     "max_dd": -4074.0,
+     "win_pct": 17.2,
+     "mean_r": -0.6
+    },
+    {
+     "name": "OF-B 2026-07-13..2026-08-21",
+     "days": 30,
+     "trades": 28,
+     "per_week": 4.67,
+     "pf": 0.24,
+     "net": -4587.0,
+     "usd_month": -3211.0,
+     "max_dd": -4762.0,
+     "win_pct": 14.3,
+     "mean_r": -0.697
+    },
+    {
+     "name": "2026H1",
+     "days": 22,
+     "trades": 22,
+     "per_week": 5.0,
+     "pf": 0.25,
+     "net": -3515.0,
+     "usd_month": -3356.0,
+     "max_dd": -3515.0,
+     "win_pct": 13.6,
+     "mean_r": -0.669
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "days": 38,
+     "trades": 35,
+     "per_week": 4.61,
+     "pf": 0.29,
+     "net": -5145.0,
+     "usd_month": -2843.0,
+     "max_dd": -5145.0,
+     "win_pct": 17.1,
+     "mean_r": -0.635
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "days": 0,
+     "trades": 0,
+     "per_week": 0.0,
+     "pf": 0.0,
+     "net": 0.0,
+     "usd_month": 0.0,
+     "max_dd": 0.0,
+     "win_pct": 0.0,
+     "mean_r": 0.0
+    },
+    {
+     "name": "2021-10..2025-12",
+     "note": "n/a: no order flow exists before the PC's tick year"
+    }
+   ],
+   "data": "NQ 2026-06-01..2026-08-21, 60 days, step 1m",
+   "neighbour_results": [
+    {
+     "X": 6,
+     "name": "all",
+     "days": 60,
+     "trades": 56,
+     "per_week": 4.67,
+     "pf": 0.44,
+     "net": -5938.0,
+     "usd_month": -2078.0,
+     "max_dd": -5938.0,
+     "win_pct": 23.2,
+     "mean_r": -0.456
+    },
+    {
+     "X": 12,
+     "name": "all",
+     "days": 60,
+     "trades": 58,
+     "per_week": 4.83,
+     "pf": 0.37,
+     "net": -7266.0,
+     "usd_month": -2543.0,
+     "max_dd": -7266.0,
+     "win_pct": 20.7,
+     "mean_r": -0.532
+    }
+   ],
+   "es": {
+    "name": "ES 2026-06-01..2026-08-21",
+    "days": 60,
+    "trades": 31,
+    "per_week": 2.58,
+    "pf": 0.63,
+    "net": -2047.0,
+    "usd_month": -716.0,
+    "max_dd": -2289.0,
+    "win_pct": 35.5,
+    "mean_r": -0.269
+   },
+   "placebo_p_side": 0.9524,
+   "placebo_p_time": 0.9048,
+   "dsr": 0.0,
+   "month_share_max": null,
+   "eval": {
+    "p50k": 0.0,
+    "days50k": null,
+    "p25k": 0.0,
+    "days25k": null,
+    "note": "$250 a trade, closed-trade P&L, rolling start on every used day; 50K $91.80, 25K $63"
+   },
+   "corr_live": {
+    "lit_usd": -0.17,
+    "atlas_usd": 0.037,
+    "bots_usd": -0.019,
+    "days": 60
+   },
+   "all": {
+    "name": "all",
+    "days": 60,
+    "trades": 57,
+    "per_week": 4.75,
+    "pf": 0.28,
+    "net": -8660.0,
+    "usd_month": -3031.0,
+    "max_dd": -8660.0,
+    "win_pct": 15.8,
+    "mean_r": -0.648
+   },
+   "verdict": "FAIL",
+   "why": "OF-A net $-4,074 PF 0.31; OF-B net $-4,587 PF 0.24; 2026H1 net $-3,515 PF 0.25; 2026Jul1-Oct16 net $-5,145 PF 0.29; placebo side p 0.9524 / time p 0.9048; DSR 0.0; ES net $-2,047; neighbour net <= 0 (6: $-5,938, 12: $-7,266); month share None; 4.75 trades/week"
+  },
+  {
+   "id": "S05",
+   "name": "CVDC CVD confirms the breakout",
+   "source": "Axia Futures / Valtos CVD trend confirmation",
+   "family": "orderflow",
+   "params": {
+    "frac": 0.25
+   },
+   "neighbours": [
+    {
+     "frac": 0.15
+    },
+    {
+     "frac": 0.35
+    }
+   ],
+   "variants": 3,
+   "periods": [
+    {
+     "name": "OF-A 2026-06-01..2026-07-10",
+     "days": 30,
+     "trades": 10,
+     "per_week": 1.67,
+     "pf": 1.73,
+     "net": 848.0,
+     "usd_month": 593.0,
+     "max_dd": -552.0,
+     "win_pct": 50.0,
+     "mean_r": 0.34
+    },
+    {
+     "name": "OF-B 2026-07-13..2026-08-21",
+     "days": 30,
+     "trades": 13,
+     "per_week": 2.17,
+     "pf": 0.31,
+     "net": -1868.0,
+     "usd_month": -1307.0,
+     "max_dd": -2283.0,
+     "win_pct": 15.4,
+     "mean_r": -0.601
+    },
+    {
+     "name": "2026H1",
+     "days": 22,
+     "trades": 7,
+     "per_week": 1.59,
+     "pf": 2.28,
+     "net": 901.0,
+     "usd_month": 860.0,
+     "max_dd": -463.0,
+     "win_pct": 57.1,
+     "mean_r": 0.531
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "days": 38,
+     "trades": 16,
+     "per_week": 2.11,
+     "pf": 0.4,
+     "net": -1921.0,
+     "usd_month": -1061.0,
+     "max_dd": -2336.0,
+     "win_pct": 18.8,
+     "mean_r": -0.508
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "days": 0,
+     "trades": 0,
+     "per_week": 0.0,
+     "pf": 0.0,
+     "net": 0.0,
+     "usd_month": 0.0,
+     "max_dd": 0.0,
+     "win_pct": 0.0,
+     "mean_r": 0.0
+    },
+    {
+     "name": "2021-10..2025-12",
+     "note": "n/a: no order flow exists before the PC's tick year"
+    }
+   ],
+   "data": "NQ 2026-06-01..2026-08-21, 60 days, step 1m",
+   "neighbour_results": [
+    {
+     "frac": 0.15,
+     "name": "all",
+     "days": 60,
+     "trades": 16,
+     "per_week": 1.33,
+     "pf": 0.67,
+     "net": -885.0,
+     "usd_month": -310.0,
+     "max_dd": -2134.0,
+     "win_pct": 31.2,
+     "mean_r": -0.24
+    },
+    {
+     "frac": 0.35,
+     "name": "all",
+     "days": 60,
+     "trades": 37,
+     "per_week": 3.08,
+     "pf": 0.83,
+     "net": -989.0,
+     "usd_month": -346.0,
+     "max_dd": -3066.0,
+     "win_pct": 32.4,
+     "mean_r": -0.113
+    }
+   ],
+   "es": {
+    "name": "ES 2026-06-01..2026-08-21",
+    "days": 60,
+    "trades": 30,
+    "per_week": 2.5,
+    "pf": 0.77,
+    "net": -1082.0,
+    "usd_month": -379.0,
+    "max_dd": -2220.0,
+    "win_pct": 36.7,
+    "mean_r": -0.153
+   },
+   "placebo_p_side": 0.4762,
+   "placebo_p_time": 0.1905,
+   "dsr": 0.0037,
+   "month_share_max": null,
+   "eval": {
+    "p50k": 0.0,
+    "days50k": null,
+    "p25k": 0.0,
+    "days25k": null,
+    "note": "$250 a trade, closed-trade P&L, rolling start on every used day; 50K $91.80, 25K $63"
+   },
+   "corr_live": {
+    "lit_usd": -0.06,
+    "atlas_usd": -0.031,
+    "bots_usd": -0.045,
+    "days": 60
+   },
+   "all": {
+    "name": "all",
+    "days": 60,
+    "trades": 23,
+    "per_week": 1.92,
+    "pf": 0.74,
+    "net": -1020.0,
+    "usd_month": -357.0,
+    "max_dd": -2432.0,
+    "win_pct": 30.4,
+    "mean_r": -0.192
+   },
+   "verdict": "FAIL",
+   "why": "OF-B net $-1,868 PF 0.31; 2026Jul1-Oct16 net $-1,921 PF 0.4; placebo side p 0.4762 / time p 0.1905; DSR 0.0037; ES net $-1,082; neighbour net <= 0 (0.15: $-885, 0.35: $-989); month share None; 1.92 trades/week"
+  },
+  {
+   "id": "S06",
+   "name": "OFI order-flow imbalance burst (book)",
+   "source": "Cont, Kukanov & Stoikov (2014) J. Fin. Econometrics",
+   "family": "orderflow",
+   "params": {
+    "z": 2.0
+   },
+   "neighbours": [
+    {
+     "z": 1.5
+    },
+    {
+     "z": 2.5
+    }
+   ],
+   "variants": 3,
+   "periods": [
+    {
+     "name": "OF-A 2026-06-01..2026-07-10",
+     "days": 30,
+     "trades": 30,
+     "per_week": 5.0,
+     "pf": 0.59,
+     "net": -1117.0,
+     "usd_month": -782.0,
+     "max_dd": -2025.0,
+     "win_pct": 36.7,
+     "mean_r": -0.157
+    },
+    {
+     "name": "OF-B 2026-07-13..2026-08-21",
+     "days": 30,
+     "trades": 28,
+     "per_week": 4.67,
+     "pf": 0.16,
+     "net": -3115.0,
+     "usd_month": -2180.0,
+     "max_dd": -3152.0,
+     "win_pct": 21.4,
+     "mean_r": -0.462
+    },
+    {
+     "name": "2026H1",
+     "days": 22,
+     "trades": 22,
+     "per_week": 5.0,
+     "pf": 0.35,
+     "net": -1525.0,
+     "usd_month": -1455.0,
+     "max_dd": -2025.0,
+     "win_pct": 27.3,
+     "mean_r": -0.288
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "days": 38,
+     "trades": 36,
+     "per_week": 4.74,
+     "pf": 0.34,
+     "net": -2707.0,
+     "usd_month": -1496.0,
+     "max_dd": -3408.0,
+     "win_pct": 30.6,
+     "mean_r": -0.314
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "days": 0,
+     "trades": 0,
+     "per_week": 0.0,
+     "pf": 0.0,
+     "net": 0.0,
+     "usd_month": 0.0,
+     "max_dd": 0.0,
+     "win_pct": 0.0,
+     "mean_r": 0.0
+    },
+    {
+     "name": "2021-10..2025-12",
+     "note": "n/a: no order flow exists before the PC's tick year"
+    }
+   ],
+   "data": "NQ 2026-06-01..2026-08-21, 60 days, step 1m",
+   "neighbour_results": [
+    {
+     "z": 1.5,
+     "name": "all",
+     "days": 60,
+     "trades": 60,
+     "per_week": 5.0,
+     "pf": 0.36,
+     "net": -4632.0,
+     "usd_month": -1621.0,
+     "max_dd": -4668.0,
+     "win_pct": 33.3,
+     "mean_r": -0.319
+    },
+    {
+     "z": 2.5,
+     "name": "all",
+     "days": 60,
+     "trades": 45,
+     "per_week": 3.75,
+     "pf": 0.28,
+     "net": -4141.0,
+     "usd_month": -1449.0,
+     "max_dd": -4375.0,
+     "win_pct": 31.1,
+     "mean_r": -0.388
+    }
+   ],
+   "es": {
+    "name": "ES 2026-06-01..2026-08-21",
+    "days": 60,
+    "trades": 60,
+    "per_week": 5.0,
+    "pf": 0.23,
+    "net": -5701.0,
+    "usd_month": -1995.0,
+    "max_dd": -5738.0,
+    "win_pct": 21.7,
+    "mean_r": -0.388
+   },
+   "placebo_p_side": 0.381,
+   "placebo_p_time": 0.1429,
+   "dsr": 0.0,
+   "month_share_max": null,
+   "eval": {
+    "p50k": 0.0,
+    "days50k": null,
+    "p25k": 0.0,
+    "days25k": null,
+    "note": "$250 a trade, closed-trade P&L, rolling start on every used day; 50K $91.80, 25K $63"
+   },
+   "corr_live": {
+    "lit_usd": -0.086,
+    "atlas_usd": -0.202,
+    "bots_usd": -0.2,
+    "days": 60
+   },
+   "all": {
+    "name": "all",
+    "days": 60,
+    "trades": 58,
+    "per_week": 4.83,
+    "pf": 0.34,
+    "net": -4232.0,
+    "usd_month": -1481.0,
+    "max_dd": -4269.0,
+    "win_pct": 29.3,
+    "mean_r": -0.304
+   },
+   "verdict": "FAIL",
+   "why": "OF-A net $-1,117 PF 0.59; OF-B net $-3,115 PF 0.16; 2026H1 net $-1,525 PF 0.35; 2026Jul1-Oct16 net $-2,707 PF 0.34; placebo side p 0.381 / time p 0.1429; DSR 0.0; ES net $-5,701; neighbour net <= 0 (1.5: $-4,632, 2.5: $-4,141); month share None; 4.83 trades/week"
+  },
+  {
+   "id": "S07",
+   "name": "BKI 5-level book imbalance before a move",
+   "source": "Gould & Bonart (2016); Cartea, Donnelly & Jaimungal (2018)",
+   "family": "orderflow",
+   "params": {
+    "th": 0.3
+   },
+   "neighbours": [
+    {
+     "th": 0.2
+    },
+    {
+     "th": 0.4
+    }
+   ],
+   "variants": 3,
+   "periods": [
+    {
+     "name": "OF-A 2026-06-01..2026-07-10",
+     "days": 30,
+     "trades": 9,
+     "per_week": 1.5,
+     "pf": 1.25,
+     "net": 313.0,
+     "usd_month": 219.0,
+     "max_dd": -497.0,
+     "win_pct": 44.4,
+     "mean_r": 0.131
+    },
+    {
+     "name": "OF-B 2026-07-13..2026-08-21",
+     "days": 30,
+     "trades": 4,
+     "per_week": 0.67,
+     "pf": 0.48,
+     "net": -396.0,
+     "usd_month": -277.0,
+     "max_dd": -767.0,
+     "win_pct": 25.0,
+     "mean_r": -0.398
+    },
+    {
+     "name": "2026H1",
+     "days": 22,
+     "trades": 7,
+     "per_week": 1.59,
+     "pf": 1.17,
+     "net": 168.0,
+     "usd_month": 160.0,
+     "max_dd": -497.0,
+     "win_pct": 42.9,
+     "mean_r": 0.091
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "days": 38,
+     "trades": 6,
+     "per_week": 0.79,
+     "pf": 0.75,
+     "net": -251.0,
+     "usd_month": -139.0,
+     "max_dd": -767.0,
+     "win_pct": 33.3,
+     "mean_r": -0.175
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "days": 0,
+     "trades": 0,
+     "per_week": 0.0,
+     "pf": 0.0,
+     "net": 0.0,
+     "usd_month": 0.0,
+     "max_dd": 0.0,
+     "win_pct": 0.0,
+     "mean_r": 0.0
+    },
+    {
+     "name": "2021-10..2025-12",
+     "note": "n/a: no order flow exists before the PC's tick year"
+    }
+   ],
+   "data": "NQ 2026-06-01..2026-08-21, 60 days, step 1m",
+   "neighbour_results": [
+    {
+     "th": 0.2,
+     "name": "all",
+     "days": 60,
+     "trades": 55,
+     "per_week": 4.58,
+     "pf": 0.72,
+     "net": -2540.0,
+     "usd_month": -889.0,
+     "max_dd": -4573.0,
+     "win_pct": 32.7,
+     "mean_r": -0.194
+    },
+    {
+     "th": 0.4,
+     "name": "all",
+     "days": 60,
+     "trades": 0,
+     "per_week": 0.0,
+     "pf": 0.0,
+     "net": 0.0,
+     "usd_month": 0.0,
+     "max_dd": 0.0,
+     "win_pct": 0.0,
+     "mean_r": 0.0
+    }
+   ],
+   "es": {
+    "name": "ES 2026-06-01..2026-08-21",
+    "days": 60,
+    "trades": 13,
+    "per_week": 1.08,
+    "pf": 1.86,
+    "net": 1184.0,
+    "usd_month": 414.0,
+    "max_dd": -543.0,
+    "win_pct": 61.5,
+    "mean_r": 0.371
+   },
+   "placebo_p_side": 0.2381,
+   "placebo_p_time": 0.1905,
+   "dsr": 0.0155,
+   "month_share_max": null,
+   "eval": {
+    "p50k": null,
+    "days50k": null,
+    "p25k": null,
+    "days25k": null,
+    "note": "$250 a trade, closed-trade P&L, rolling start on every used day; 50K $91.80, 25K $63"
+   },
+   "corr_live": {
+    "lit_usd": 0.058,
+    "atlas_usd": 0.164,
+    "bots_usd": 0.159,
+    "days": 60
+   },
+   "all": {
+    "name": "all",
+    "days": 60,
+    "trades": 13,
+    "per_week": 1.08,
+    "pf": 0.96,
+    "net": -83.0,
+    "usd_month": -29.0,
+    "max_dd": -767.0,
+    "win_pct": 38.5,
+    "mean_r": -0.032
+   },
+   "verdict": "FAIL",
+   "why": "OF-B net $-396 PF 0.48; 2026Jul1-Oct16 net $-251 PF 0.75; placebo side p 0.2381 / time p 0.1905; DSR 0.0155; neighbour net <= 0 (0.2: $-2,540, 0.4: $0); month share None; 1.08 trades/week"
+  },
+  {
+   "id": "S08",
+   "name": "PULL offers pulled at a breakout (DOM)",
+   "source": "Jigsaw Trading DOM pulling & stacking",
+   "family": "orderflow",
+   "params": {
+    "mult": 2.0
+   },
+   "neighbours": [
+    {
+     "mult": 1.5
+    },
+    {
+     "mult": 2.5
+    }
+   ],
+   "variants": 3,
+   "periods": [
+    {
+     "name": "OF-A 2026-06-01..2026-07-10",
+     "days": 30,
+     "trades": 13,
+     "per_week": 2.17,
+     "pf": 1.72,
+     "net": 1018.0,
+     "usd_month": 712.0,
+     "max_dd": -766.0,
+     "win_pct": 46.2,
+     "mean_r": 0.327
+    },
+    {
+     "name": "OF-B 2026-07-13..2026-08-21",
+     "days": 30,
+     "trades": 12,
+     "per_week": 2.0,
+     "pf": 1.67,
+     "net": 997.0,
+     "usd_month": 698.0,
+     "max_dd": -991.0,
+     "win_pct": 50.0,
+     "mean_r": 0.361
+    },
+    {
+     "name": "2026H1",
+     "days": 22,
+     "trades": 9,
+     "per_week": 2.05,
+     "pf": 1.69,
+     "net": 656.0,
+     "usd_month": 626.0,
+     "max_dd": -539.0,
+     "win_pct": 44.4,
+     "mean_r": 0.326
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "days": 38,
+     "trades": 16,
+     "per_week": 2.11,
+     "pf": 1.7,
+     "net": 1358.0,
+     "usd_month": 751.0,
+     "max_dd": -991.0,
+     "win_pct": 50.0,
+     "mean_r": 0.352
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "days": 0,
+     "trades": 0,
+     "per_week": 0.0,
+     "pf": 0.0,
+     "net": 0.0,
+     "usd_month": 0.0,
+     "max_dd": 0.0,
+     "win_pct": 0.0,
+     "mean_r": 0.0
+    },
+    {
+     "name": "2021-10..2025-12",
+     "note": "n/a: no order flow exists before the PC's tick year"
+    }
+   ],
+   "data": "NQ 2026-06-01..2026-08-21, 60 days, step 1m",
+   "neighbour_results": [
+    {
+     "mult": 1.5,
+     "name": "all",
+     "days": 60,
+     "trades": 37,
+     "per_week": 3.08,
+     "pf": 1.02,
+     "net": 112.0,
+     "usd_month": 39.0,
+     "max_dd": -1490.0,
+     "win_pct": 35.1,
+     "mean_r": 0.015
+    },
+    {
+     "mult": 2.5,
+     "name": "all",
+     "days": 60,
+     "trades": 8,
+     "per_week": 0.67,
+     "pf": 0.57,
+     "net": -622.0,
+     "usd_month": -218.0,
+     "max_dd": -1053.0,
+     "win_pct": 25.0,
+     "mean_r": -0.334
+    }
+   ],
+   "es": {
+    "name": "ES 2026-06-01..2026-08-21",
+    "days": 60,
+    "trades": 22,
+    "per_week": 1.83,
+    "pf": 0.95,
+    "net": -159.0,
+    "usd_month": -56.0,
+    "max_dd": -1368.0,
+    "win_pct": 40.9,
+    "mean_r": -0.028
+   },
+   "placebo_p_side": 0.0952,
+   "placebo_p_time": 0.0476,
+   "dsr": 0.1784,
+   "month_share_max": 0.772,
+   "eval": {
+    "p50k": 100.0,
+    "days50k": 49,
+    "p25k": 100.0,
+    "days25k": 27,
+    "note": "$250 a trade, closed-trade P&L, rolling start on every used day; 50K $91.80, 25K $63"
+   },
+   "corr_live": {
+    "lit_usd": -0.109,
+    "atlas_usd": 0.088,
+    "bots_usd": 0.043,
+    "days": 60
+   },
+   "all": {
+    "name": "all",
+    "days": 60,
+    "trades": 25,
+    "per_week": 2.08,
+    "pf": 1.7,
+    "net": 2014.0,
+    "usd_month": 705.0,
+    "max_dd": -991.0,
+    "win_pct": 48.0,
+    "mean_r": 0.343
+   },
+   "verdict": "FAIL",
+   "why": "placebo side p 0.0952 / time p 0.0476; DSR 0.1784; ES net $-159; neighbour net <= 0 (1.5: $112, 2.5: $-622); month share 0.772"
+  },
+  {
+   "id": "S09",
+   "name": "WALL big resting order holds (iceberg/wall)",
+   "source": "Christensen & Woodmansey (2013) J. of Trading; Jigsaw / Bookmap",
+   "family": "orderflow",
+   "params": {
+    "mult": 4.0
+   },
+   "neighbours": [
+    {
+     "mult": 3.0
+    },
+    {
+     "mult": 5.0
+    }
+   ],
+   "variants": 3,
+   "periods": [
+    {
+     "name": "OF-A 2026-06-01..2026-07-10",
+     "days": 30,
+     "trades": 0,
+     "per_week": 0.0,
+     "pf": 0.0,
+     "net": 0.0,
+     "usd_month": 0.0,
+     "max_dd": 0.0,
+     "win_pct": 0.0,
+     "mean_r": 0.0
+    },
+    {
+     "name": "OF-B 2026-07-13..2026-08-21",
+     "days": 30,
+     "trades": 0,
+     "per_week": 0.0,
+     "pf": 0.0,
+     "net": 0.0,
+     "usd_month": 0.0,
+     "max_dd": 0.0,
+     "win_pct": 0.0,
+     "mean_r": 0.0
+    },
+    {
+     "name": "2026H1",
+     "days": 22,
+     "trades": 0,
+     "per_week": 0.0,
+     "pf": 0.0,
+     "net": 0.0,
+     "usd_month": 0.0,
+     "max_dd": 0.0,
+     "win_pct": 0.0,
+     "mean_r": 0.0
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "days": 38,
+     "trades": 0,
+     "per_week": 0.0,
+     "pf": 0.0,
+     "net": 0.0,
+     "usd_month": 0.0,
+     "max_dd": 0.0,
+     "win_pct": 0.0,
+     "mean_r": 0.0
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "days": 0,
+     "trades": 0,
+     "per_week": 0.0,
+     "pf": 0.0,
+     "net": 0.0,
+     "usd_month": 0.0,
+     "max_dd": 0.0,
+     "win_pct": 0.0,
+     "mean_r": 0.0
+    },
+    {
+     "name": "2021-10..2025-12",
+     "note": "n/a: no order flow exists before the PC's tick year"
+    }
+   ],
+   "data": "NQ 2026-06-01..2026-08-21, 60 days, step 1m",
+   "neighbour_results": [
+    {
+     "mult": 3.0,
+     "name": "all",
+     "days": 60,
+     "trades": 0,
+     "per_week": 0.0,
+     "pf": 0.0,
+     "net": 0.0,
+     "usd_month": 0.0,
+     "max_dd": 0.0,
+     "win_pct": 0.0,
+     "mean_r": 0.0
+    },
+    {
+     "mult": 5.0,
+     "name": "all",
+     "days": 60,
+     "trades": 0,
+     "per_week": 0.0,
+     "pf": 0.0,
+     "net": 0.0,
+     "usd_month": 0.0,
+     "max_dd": 0.0,
+     "win_pct": 0.0,
+     "mean_r": 0.0
+    }
+   ],
+   "es": {
+    "name": "ES 2026-06-01..2026-08-21",
+    "days": 60,
+    "trades": 0,
+    "per_week": 0.0,
+    "pf": 0.0,
+    "net": 0.0,
+    "usd_month": 0.0,
+    "max_dd": 0.0,
+    "win_pct": 0.0,
+    "mean_r": 0.0
+   },
+   "placebo_p_side": 1.0,
+   "placebo_p_time": 1.0,
+   "dsr": null,
+   "month_share_max": null,
+   "eval": {
+    "p50k": null,
+    "days50k": null,
+    "p25k": null,
+    "days25k": null,
+    "note": "$250 a trade, closed-trade P&L, rolling start on every used day; 50K $91.80, 25K $63"
+   },
+   "corr_live": {
+    "lit_usd": null,
+    "atlas_usd": null,
+    "bots_usd": null,
+    "days": 60
+   },
+   "all": {
+    "name": "all",
+    "days": 60,
+    "trades": 0,
+    "per_week": 0.0,
+    "pf": 0.0,
+    "net": 0.0,
+    "usd_month": 0.0,
+    "max_dd": 0.0,
+    "win_pct": 0.0,
+    "mean_r": 0.0
+   },
+   "verdict": "FAIL",
+   "why": "OF-A net $0 PF 0.0; OF-B net $0 PF 0.0; 2026H1 net $0 PF 0.0; 2026Jul1-Oct16 net $0 PF 0.0; placebo side p 1.0 / time p 1.0; DSR None; ES net $0; neighbour net <= 0 (3.0: $0, 5.0: $0); month share None; 0.0 trades/week"
+  },
+  {
+   "id": "S10",
+   "name": "BLK follow the big trades",
+   "source": "Tape reading large-lot following (Jigsaw Large Trades, Bookmap)",
+   "family": "orderflow",
+   "params": {
+    "pct": 99.0
+   },
+   "neighbours": [
+    {
+     "pct": 98.0
+    },
+    {
+     "pct": 99.5
+    }
+   ],
+   "variants": 3,
+   "periods": [
+    {
+     "name": "OF-A 2026-06-01..2026-07-10",
+     "days": 30,
+     "trades": 22,
+     "per_week": 3.67,
+     "pf": 0.34,
+     "net": -2999.0,
+     "usd_month": -2100.0,
+     "max_dd": -2999.0,
+     "win_pct": 18.2,
+     "mean_r": -0.558
+    },
+    {
+     "name": "OF-B 2026-07-13..2026-08-21",
+     "days": 30,
+     "trades": 25,
+     "per_week": 4.17,
+     "pf": 0.9,
+     "net": -400.0,
+     "usd_month": -280.0,
+     "max_dd": -1242.0,
+     "win_pct": 36.0,
+     "mean_r": -0.049
+    },
+    {
+     "name": "2026H1",
+     "days": 22,
+     "trades": 15,
+     "per_week": 3.41,
+     "pf": 0.39,
+     "net": -1851.0,
+     "usd_month": -1767.0,
+     "max_dd": -1852.0,
+     "win_pct": 20.0,
+     "mean_r": -0.504
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "days": 38,
+     "trades": 32,
+     "per_week": 4.21,
+     "pf": 0.72,
+     "net": -1548.0,
+     "usd_month": -855.0,
+     "max_dd": -2054.0,
+     "win_pct": 31.2,
+     "mean_r": -0.185
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "days": 0,
+     "trades": 0,
+     "per_week": 0.0,
+     "pf": 0.0,
+     "net": 0.0,
+     "usd_month": 0.0,
+     "max_dd": 0.0,
+     "win_pct": 0.0,
+     "mean_r": 0.0
+    },
+    {
+     "name": "2021-10..2025-12",
+     "note": "n/a: no order flow exists before the PC's tick year"
+    }
+   ],
+   "data": "NQ 2026-06-01..2026-08-21, 60 days, step 1m",
+   "neighbour_results": [
+    {
+     "pct": 98.0,
+     "name": "all",
+     "days": 60,
+     "trades": 56,
+     "per_week": 4.67,
+     "pf": 0.49,
+     "net": -5485.0,
+     "usd_month": -1920.0,
+     "max_dd": -5661.0,
+     "win_pct": 23.2,
+     "mean_r": -0.408
+    },
+    {
+     "pct": 99.5,
+     "name": "all",
+     "days": 60,
+     "trades": 33,
+     "per_week": 2.75,
+     "pf": 0.28,
+     "net": -5073.0,
+     "usd_month": -1776.0,
+     "max_dd": -5556.0,
+     "win_pct": 15.2,
+     "mean_r": -0.63
+    }
+   ],
+   "es": {
+    "name": "ES 2026-06-01..2026-08-21",
+    "days": 60,
+    "trades": 42,
+    "per_week": 3.5,
+    "pf": 0.53,
+    "net": -3668.0,
+    "usd_month": -1284.0,
+    "max_dd": -4756.0,
+    "win_pct": 31.0,
+    "mean_r": -0.355
+   },
+   "placebo_p_side": 0.6667,
+   "placebo_p_time": 0.381,
+   "dsr": 0.0003,
+   "month_share_max": null,
+   "eval": {
+    "p50k": 0.0,
+    "days50k": null,
+    "p25k": 0.0,
+    "days25k": null,
+    "note": "$250 a trade, closed-trade P&L, rolling start on every used day; 50K $91.80, 25K $63"
+   },
+   "corr_live": {
+    "lit_usd": 0.192,
+    "atlas_usd": 0.145,
+    "bots_usd": 0.182,
+    "days": 60
+   },
+   "all": {
+    "name": "all",
+    "days": 60,
+    "trades": 47,
+    "per_week": 3.92,
+    "pf": 0.6,
+    "net": -3400.0,
+    "usd_month": -1190.0,
+    "max_dd": -3793.0,
+    "win_pct": 27.7,
+    "mean_r": -0.287
+   },
+   "verdict": "FAIL",
+   "why": "OF-A net $-2,999 PF 0.34; OF-B net $-400 PF 0.9; 2026H1 net $-1,851 PF 0.39; 2026Jul1-Oct16 net $-1,548 PF 0.72; placebo side p 0.6667 / time p 0.381; DSR 0.0003; ES net $-3,668; neighbour net <= 0 (98.0: $-5,485, 99.5: $-5,073); month share None"
+  },
+  {
+   "id": "S11",
+   "name": "IBOF failed IB break with trapped aggressors",
+   "source": "Trader Dale, Order Flow: Trading Setups; Dalton, Mind Over Markets",
+   "family": "orderflow",
+   "params": {
+    "N": 5
+   },
+   "neighbours": [
+    {
+     "N": 3
+    },
+    {
+     "N": 10
+    }
+   ],
+   "variants": 3,
+   "periods": [
+    {
+     "name": "OF-A 2026-06-01..2026-07-10",
+     "days": 30,
+     "trades": 5,
+     "per_week": 0.83,
+     "pf": 0.0,
+     "net": -1261.0,
+     "usd_month": -883.0,
+     "max_dd": -1261.0,
+     "win_pct": 0.0,
+     "mean_r": -1.044
+    },
+    {
+     "name": "OF-B 2026-07-13..2026-08-21",
+     "days": 30,
+     "trades": 4,
+     "per_week": 0.67,
+     "pf": 2.24,
+     "net": 626.0,
+     "usd_month": 438.0,
+     "max_dd": -505.0,
+     "win_pct": 50.0,
+     "mean_r": 0.623
+    },
+    {
+     "name": "2026H1",
+     "days": 22,
+     "trades": 4,
+     "per_week": 0.91,
+     "pf": 0.0,
+     "net": -1007.0,
+     "usd_month": -962.0,
+     "max_dd": -1007.0,
+     "win_pct": 0.0,
+     "mean_r": -1.047
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "days": 38,
+     "trades": 5,
+     "per_week": 0.66,
+     "pf": 1.49,
+     "net": 372.0,
+     "usd_month": 206.0,
+     "max_dd": -505.0,
+     "win_pct": 40.0,
+     "mean_r": 0.292
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "days": 0,
+     "trades": 0,
+     "per_week": 0.0,
+     "pf": 0.0,
+     "net": 0.0,
+     "usd_month": 0.0,
+     "max_dd": 0.0,
+     "win_pct": 0.0,
+     "mean_r": 0.0
+    },
+    {
+     "name": "2021-10..2025-12",
+     "note": "n/a: no order flow exists before the PC's tick year"
+    }
+   ],
+   "data": "NQ 2026-06-01..2026-08-21, 60 days, step 1m",
+   "neighbour_results": [
+    {
+     "N": 3,
+     "name": "all",
+     "days": 60,
+     "trades": 7,
+     "per_week": 0.58,
+     "pf": 0.9,
+     "net": -129.0,
+     "usd_month": -45.0,
+     "max_dd": -999.0,
+     "win_pct": 28.6,
+     "mean_r": -0.093
+    },
+    {
+     "N": 10,
+     "name": "all",
+     "days": 60,
+     "trades": 10,
+     "per_week": 0.83,
+     "pf": 0.56,
+     "net": -877.0,
+     "usd_month": -307.0,
+     "max_dd": -1261.0,
+     "win_pct": 20.0,
+     "mean_r": -0.375
+    }
+   ],
+   "es": {
+    "name": "ES 2026-06-01..2026-08-21",
+    "days": 60,
+    "trades": 12,
+    "per_week": 1.0,
+    "pf": 0.96,
+    "net": -58.0,
+    "usd_month": -20.0,
+    "max_dd": -879.0,
+    "win_pct": 58.3,
+    "mean_r": -0.012
+   },
+   "placebo_p_side": 0.619,
+   "placebo_p_time": 0.2857,
+   "dsr": 0.0069,
+   "month_share_max": null,
+   "eval": {
+    "p50k": null,
+    "days50k": null,
+    "p25k": 0.0,
+    "days25k": null,
+    "note": "$250 a trade, closed-trade P&L, rolling start on every used day; 50K $91.80, 25K $63"
+   },
+   "corr_live": {
+    "lit_usd": 0.036,
+    "atlas_usd": -0.005,
+    "bots_usd": 0.006,
+    "days": 60
+   },
+   "all": {
+    "name": "all",
+    "days": 60,
+    "trades": 9,
+    "per_week": 0.75,
+    "pf": 0.64,
+    "net": -635.0,
+    "usd_month": -222.0,
+    "max_dd": -1261.0,
+    "win_pct": 22.2,
+    "mean_r": -0.303
+   },
+   "verdict": "FAIL",
+   "why": "OF-A net $-1,261 PF 0.0; 2026H1 net $-1,007 PF 0.0; placebo side p 0.619 / time p 0.2857; DSR 0.0069; ES net $-58; neighbour net <= 0 (3: $-129, 10: $-877); month share None; 0.75 trades/week"
+  }
+ ],
+ "status": "PENDING: the pre-registered test runs on data/of_private"
+}
