@@ -18,6 +18,8 @@ Steps (each one in its own child process with a time limit; one failing never st
              added to nq/hubs/scores.json (history: one row a day, newest last, 120 days, re-grading a day replaces its row),
              with tools/hubs/score_detail.py's per-hub detail (hits, tries, Brier / error and its baseline) as row["detail"].
   4. leaks   tools/leak_ledger.py when it is in this checkout (branch find-leak-ledger) -> trading/leaks.json.
+  4a. f7     tools/f7_paper.py (day-1221-f7track): the F7 VIX1D/VIX overnight long PAPER ledger (research/quant/f7_paper/ledger.json):
+             tonight's signal from data/ (VIX, VIX1D, NQ daily), earlier signals graded on the NQ 5m bars. No orders; not in "failed".
   4b. datahubs  tools/hubs/gamma_build.py + twin_days_build.py (day-1219-hubs): the Data hubs' own files (nq/hubs/gamma.json,
              nq/hubs/twin_days.json) from data/GEX_1d.csv and data/NQ_15m.csv; tools/hubs/crawler_build.py (owner 12-19, Scout the
              crawler): nq/hubs/crawler.json from free public pages (SEC company facts, the Fed's FOMC statement, Treasury yields) +
@@ -63,7 +65,7 @@ DATA_HUBS = [("gamma", "gamma_build.py"), ("twin_days", "twin_days_build.py"), (
              ("portfolio", os.path.join("..", "money", "portfolio.py"))]   # the Data page's hubs (terrain + vol: one builder, --out picks; events / research: day-1220-hubs-events; liq_walls: day-1220-hubs-liquidity, the walls' touch history from data/NQ_5m.csv)
 IDS = ["dayplan", "news", "liquidity", "twins", "intermarket", "orderflow", "edge"]      # the order nq/hubs/index.json has
 SCORES_KEEP = 120
-LIMITS = {"stocks": 4200, "pull": 1500, "ofrestore": 600, "hub": 900, "grade": 900, "detail": 900, "leaks": 600}                          # seconds per child
+LIMITS = {"stocks": 4200, "pull": 1500, "ofrestore": 600, "hub": 900, "grade": 900, "detail": 900, "leaks": 600, "f7": 600}                          # seconds per child
 
 
 def _now_et(now=None) -> dt.datetime:
@@ -272,6 +274,10 @@ def nightly(pull=True, only=None, day=None, hubs_dir: str = HUBS_DIR, runner=Non
         say(f"leak ledger: {'ok' if r['ok'] else 'FAILED'} ({r.get('tail')})")
     else:
         st["steps"]["leaks"] = {"ok": None, "tail": "tools/leak_ledger.py not in this checkout"}
+    if (not only or "f7" in only) and os.path.exists(os.path.join(ROOT, "tools", "f7_paper.py")):
+        r = child([os.path.join("tools", "f7_paper.py")], LIMITS["f7"])   # day-1221-f7track: F7 paper ledger (no orders)
+        st["steps"]["f7_paper"] = {k: r.get(k) for k in ("ok", "s", "tail")}
+        say(f"F7 paper: {'ok' if r['ok'] else 'FAILED'} ({r.get('tail')})")
     if not only or "datahubs" in only:
         dh = {}
         for hid, script in DATA_HUBS:

@@ -54,6 +54,8 @@ def fake_child(hubs_dir, log, pull_ok=True, grade_fix=None, restore_ok=True, det
             return {"ok": True, "rc": 0, "s": 0, "tail": "graded"}
         if name == "leak_ledger.py":
             return {"ok": True, "rc": 0, "s": 0, "tail": "leaks.json"}
+        if name == "f7_paper.py":
+            return {"ok": True, "rc": 0, "s": 0, "tail": "F7 paper: +1 night(s)"}
         if name == "of_backfill.py":
             ok = restore_ok and args[1:] == ["--restore-only"]           # never an ask to the PC, never a push
             return {"ok": ok, "rc": 0 if ok else 1, "s": 0, "tail": "57 order-flow days here" if ok else "branch of-store missing"}
@@ -133,7 +135,7 @@ def main() -> int:
         st = N.nightly(pull=True, hubs_dir=hd, runner=runner(hd, log), child=fake_child(hd, log, grade_fix=grade("2026-12-02", 7, 10)),
                        now=NOW, leaks_script=ls, say=out.append)
         check("a. steps in order: pull, order-flow restore, the 7 hubs (index order), grade, score detail, leak ledger",
-              log == ["data_pull.py", "of_backfill.py", *N.IDS, "grade_all.py", "score_detail.py", "leak_ledger.py", "gamma_build.py",
+              log == ["data_pull.py", "of_backfill.py", *N.IDS, "grade_all.py", "score_detail.py", "leak_ledger.py", "f7_paper.py", "gamma_build.py",
                      "twin_days_build.py", "crawler_build.py", "spider_calls.py", "bell_build.py", "earnings_build.py", "rates_build.py",
                      "terrain_vol_build.py", "terrain_vol_build.py", "events_build.py", "research_build.py", "liq_walls_build.py",
                      "portfolio.py",
@@ -182,6 +184,12 @@ def main() -> int:
         check("c. pull down + grade failing: every hub still built, index written, ok = False",
               all(h in log2 for h in N.IDS) and not st2["ok"] and st2["steps"]["grade"]["ok"] is False
               and json.load(open(os.path.join(hd, "index.json")))["nightly"]["ok"] is False, st2)
+        log5 = []
+        fc = fake_child(hd, log5, grade_fix=grade("2026-12-02", 7, 10))
+        st5 = N.nightly(pull=False, hubs_dir=hd, runner=runner(hd, log5, broken=()), now=NOW, leaks_script="", say=out.append,
+                        child=lambda a, t: {"ok": False, "rc": 1, "s": 0, "tail": "boom"} if a[0].endswith("f7_paper.py") else fc(a, t))
+        check("h. F7 paper step (tools/f7_paper.py) failing stops nothing: hubs, grade and data hubs still run, not in failed",
+              "gamma_build.py" in log5 and st5["steps"]["f7_paper"]["ok"] is False and st5["ok"] and st5["failed"] == [], st5["steps"].get("f7_paper"))
         check("c. no leak_ledger.py in the checkout: skipped, said so", "leak_ledger.py" not in log2
               and "not in this checkout" in st2["steps"]["leaks"]["tail"], st2["steps"]["leaks"])
         sc2 = json.load(open(os.path.join(hd, "scores.json")))

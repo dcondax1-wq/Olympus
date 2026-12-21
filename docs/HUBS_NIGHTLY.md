@@ -7,7 +7,7 @@ importer needs: fixed on e5-datapath).
 
 | When (ET)        | Where | Command                                                         | Writes                                  |
 |------------------|-------|-----------------------------------------------------------------|-----------------------------------------|
-| 19:25 weekdays   | cloud | `python -X utf8 tools/hubs/nightly.py` then commit data/ + hubs, `python tools/gh_publish.py` | data/*.csv, nq/hubs/*.json, scores.json, trading/leaks.json |
+| 19:25 weekdays   | cloud | `python -X utf8 tools/hubs/nightly.py` then commit data/ + hubs, `python tools/gh_publish.py` | data/*.csv, nq/hubs/*.json, scores.json, trading/leaks.json, research/quant/f7_paper/ledger.json (F7 paper, day-1221) |
 | 02:12 weekdays   | cloud | `python -X utf8 tools/hubs/presession.py --cut london` then `python tools/gh_publish.py` | nq/hubs/dayplan.json + index asof |
 | 09:27 weekdays   | cloud | `python -X utf8 tools/hubs/presession.py --cut ny` then `python tools/gh_publish.py`     | nq/hubs/dayplan.json + index asof |
 

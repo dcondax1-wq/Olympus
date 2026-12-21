@@ -957,6 +957,7 @@ AREAS["nq"] += ["terrain_vol_build"]   # day-1220-hubs-terrain: hubs 01 Market t
 AREAS["kit"].append("edge_alarm")   # day-1220-quant-edge: the bots' own-results edge alarm (tools/quant/edge_alarm.py, edge_health own_alarm; ~2 s, no data)
 AREAS["kit"] += ["quant_events", "quant_markets", "quant_money_plan"]   # day-1220 quant lanes: events study, markets pipeline, January money plan (offline, seconds)
 AREAS["kit"] += ["true_levels", "refresh_backtests"]   # day-1220-quant-levels: true (unadjusted) levels kit + roll-aware LIT/ATLAS refresh parity
+AREAS["nq"].append("f7_paper")   # day-1221-f7track: F7 VIX1D/VIX overnight long PAPER ledger (tools/f7_paper.py; parity with study1221, pending, idempotent; ~2 s, real data/, no network)
 
 
 if __name__ == "__main__":
