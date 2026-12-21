@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="hubs.css?v=5">
 <link rel="stylesheet" href="crawler.css?v=8">
 <link rel="stylesheet" href="web3d.css?v=1">
+<link rel="stylesheet" href="grades.css?v=2"><!-- night-1221-spiders: the spiders' report card (s_grades.js) -->
 <script src="../../olympus/perf.js?v=p4"></script><!-- OlyPerf: tier, dpr cap, the one shared frame loop -->
 <script type="module" src="strip.js?v=1"></script><!-- day-1220-hubs-rates: the shared hub strip (freshness, what it means) -->
 </head>
@@ -44,6 +45,7 @@
   <div class="cr-pillrow">
   <button class="cr-ob-b" id="crObB" type="button" aria-haspopup="dialog" aria-controls="crOb" aria-expanded="false" hidden><canvas class="cr-ob-c" id="crObC" aria-hidden="true"></canvas><span class="cr-ob-t"><b id="crObN">0</b><span id="crObK">Olympus knows</span></span></button>
   <button class="w3-b3d" id="crWeb3d" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Open the 3D web of everything the Scout knows"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.2"/><circle cx="4.5" cy="6" r="1.5"/><circle cx="19.5" cy="7" r="1.5"/><circle cx="6" cy="19" r="1.5"/><circle cx="19" cy="18" r="1.5"/><path d="M12 12L4.5 6M12 12l7.5-5M12 12L6 19M12 12l7 6M4.5 6l1.5 13M19.5 7l-.5 11"/></svg>3D web</button>
+  <button class="cr-grb" id="crGrB" type="button" aria-haspopup="dialog" aria-controls="crGr" aria-expanded="false" hidden>Grades <b id="crGrN">0</b></button>
   <p class="cr-pill" id="crPill"><b id="crDoc">SCOUT</b><span><b id="crFig">0</b> <i id="crFigK">figures</i></span><span><b id="crObs">0</b> <i id="crObsK">observations</i></span></p>
   <button class="cr-b cr-ico cr-hive-only" id="crReplay" type="button" aria-pressed="false" aria-label="Time-lapse: replay the day fast"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 7v5l3 2"/></svg></button>
   <button class="cr-b cr-ico cr-hive-only" id="crRecB" type="button" aria-haspopup="dialog" aria-label="Spider records"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg></button>
@@ -82,6 +84,20 @@
     <ol class="cr-recl" id="crRecL"></ol>
   </div>
 </section>
+<section class="cr-sheet cr-gr" id="crGr" role="dialog" aria-modal="true" aria-labelledby="crGrT" hidden>
+  <div class="cr-in">
+    <div class="cr-top"><h2 id="crGrT">What the spiders learned this week</h2><button class="cr-x" id="crGrX" type="button" aria-label="Close">×</button></div>
+    <p class="cr-learned" id="crGrSub">Every spider makes a dated call; each is graded when its time is up.</p>
+    <ol class="gr-less" id="crGrLess"></ol>
+    <h3 class="gr-h">What each spider thinks now</h3>
+    <ul class="gr-think" id="crGrThink" aria-label="Each spider: what it read last, the number behind it, its newest call and record"></ul>
+    <h3 class="gr-h">Each spider's grade</h3>
+    <ul class="gr-tab" id="crGrTab" aria-label="Each spider: share of calls right, graded calls, weight"></ul>
+    <h3 class="gr-h" id="crGrOpenH" hidden>Calls still open</h3>
+    <ul class="gr-open" id="crGrOpen"></ul>
+    <p class="gr-foot">Right = NQ futures moved the called way by the end of the call (NQ futures closes; single stocks when a free price file answers). Weight = the record, pulled toward 50 until a spider has 20 graded calls. Rules are fixed in advance and only use what was public on the call's date. Research only: nothing here trades.</p>
+  </div>
+</section>
 <section class="cr-sheet cr-ob" id="crOb" role="dialog" aria-modal="true" aria-labelledby="crObT" hidden>
   <div class="cr-in cr-obin" id="crObIn">
     <i class="cr-vgrab" aria-hidden="true"></i>
@@ -110,7 +126,8 @@
     </div>
   </div>
 </section>
-<script type="module" src="s_scout.js?v=12"></script>
+<script type="module" src="s_scout.js?v=13"></script>
+<script type="module" src="s_grades.js?v=4"></script><!-- night-1221-spiders: grades + lessons from nq/hubs/spider_signals.json -->
 <script type="module">/* the 3D web loads only on tap (hubs/s_web3d.js) */
 const b = document.getElementById('crWeb3d');
 if (b) b.addEventListener('click', async () => { b.setAttribute('aria-expanded', 'true'); try { (await import('./s_web3d.js?v=2')).open(); } catch (e) { b.setAttribute('aria-expanded', 'false'); } });

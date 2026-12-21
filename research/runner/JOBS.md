@@ -54,7 +54,10 @@ Same as kalshi-am with `--run pm` (windows 16:00 and 16:45 ET); the table adds w
    then `python -X utf8 tools/econ_calendar.py`, `python -X utf8 tools/data_health.py --page`, `python -X utf8 tools/premarket_brief.py`,
    `python -X utf8 tools/hubs/build_liquidity.py`, `python -X utf8 tools/hubs/crawler_build.py` (owner 12-19, Scout the crawler: reads
    SEC company facts, the Fed's FOMC statement, Treasury yields + NQ/VXN lessons into nq/hubs/crawler.json; ~10 s; a failed source
-   keeps its last doc), `python -X utf8 tools/hubs/earnings_build.py` (data hub 09 Earnings radar: SEC 8-K item 2.02 release times of
+   keeps its last doc; night-1221: also CFTC positioning, Form 4 insider buys, the risk gauge and CBOE put/call, histories cached in
+   research/spiders/cache/), then `python -X utf8 tools/hubs/spider_calls.py` (night-1221 learning loop: every spider's dated call ->
+   research/spiders/calls.jsonl append-only, graded vs the NQ futures closes -> nq/hubs/spider_signals.json + research/spiders/grades.json;
+   ~2 s), `python -X utf8 tools/hubs/earnings_build.py` (data hub 09 Earnings radar: SEC 8-K item 2.02 release times of
    the 8 NQ heavyweights + NQ's next-day move from the NQ 1h bars -> nq/hubs/earnings.json; ~5 s) and `python -X utf8
    tools/hubs/rates_build.py` (data hub 10 Rates & Fed: Treasury curve, FOMC calendar + statement redline, NQ on Fed days ->
    nq/hubs/rates.json; ~5 s), then `python -X utf8 tools/money/portfolio.py` (owner 12-21, Spider Picks: real tickers with levels from
@@ -68,7 +71,8 @@ Same as kalshi-am with `--run pm` (windows 16:00 and 16:45 ET); the table adds w
    the edge step's files (research/lab/edge_health.json, tools/web_public/edge.json, research/runs/atlas_fresh_fixed.json,
    research/runs/index.json, research/second/atlas_more_fresh.json), `vault/` (step 7's ZEUS Brain rebuild),
    tools/web_public/business/forecast.json, tools/web_public/aegis/data/*.json (not *.fixture.json), the hub files step 7 rebuilt, and
-   the files step 6 changed under tools/web_public/ (nq/*.json, nq/hubs/liquidity.json, nq/hubs/crawler.json, nq/hubs/earnings.json, nq/hubs/rates.json, nq/hubs/portfolio.json, trading/*.json; never a
+   research/spiders/ (calls.jsonl, grades.json, cache/*.json: the spiders' learning loop, night-1221),
+   the files step 6 changed under tools/web_public/ (nq/*.json, nq/hubs/liquidity.json, nq/hubs/crawler.json, nq/hubs/spider_signals.json, nq/hubs/earnings.json, nq/hubs/rates.json, nq/hubs/portfolio.json, trading/*.json; never a
    bot file, never live_model*) as "Nightly learning <ET date>", and push with `python tools/ship.py` (if ship stops on a stale hub file, rebuild it as
    it says, commit, ship again; never ship with smoke red).
 9. Reply starts with `SHIPPED <commit>` or `NOT SHIPPED: <why>`, then one line: new journal lines, livegap differences

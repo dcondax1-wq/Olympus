@@ -1,0 +1,42 @@
+| bot | signal | skip third | check spans: $ / month gained (p vs random skip) | fresh $/mo | verdict |
+|---|---|---|---|---|---|
+| LIT | gex_z | - | - | - | no filter (no losing third in pick) |
+| LIT | gex_neg | - | - | - | no filter (no losing third in pick) |
+| LIT | gex_chg | - | - | - | no filter (no losing third in pick) |
+| LIT | dix | - | - | - | no filter (no losing third in pick) |
+| LIT | vix | - | - | - | no filter (no losing third in pick) |
+| LIT | vix_chg | - | - | - | no filter (no losing third in pick) |
+| LIT | vxn_vix | - | - | - | no filter (no losing third in pick) |
+| LIT | vix9d_vix | - | - | - | no filter (no losing third in pick) |
+| LIT | vix_vix3m | - | - | - | no filter (no losing third in pick) |
+| LIT | vvix | - | - | - | no filter (no losing third in pick) |
+| LIT | skew | - | - | - | no filter (no losing third in pick) |
+| LIT | vix1d_vix | - | - | - | no filter (no losing third in pick) |
+| LIT | cot_lev_chg | - | - | - | no filter (no losing third in pick) |
+| LIT | cot_am_chg | - | - | - | no filter (no losing third in pick) |
+| LIT | es_rel | - | - | - | no filter (no losing third in pick) |
+| LIT | y10_chg | - | - | - | no filter (no losing third in pick) |
+| LIT | curve | - | - | - | no filter (no losing third in pick) |
+| LIT | nq_ret1 | mid | P3: -1,472 (p 0.711, PF 2.92->2.3) | +0 | rejected (fails a check span) |
+| LIT | range_ratio | - | - | - | no filter (no losing third in pick) |
+| LIT | on_share | - | - | - | no filter (no losing third in pick) |
+| ATLAS | gex_z | - | - | - | no filter (no losing third in pick) |
+| ATLAS | gex_neg | - | - | - | no filter (no losing third in pick) |
+| ATLAS | gex_chg | - | - | - | no filter (no losing third in pick) |
+| ATLAS | dix | - | - | - | no filter (no losing third in pick) |
+| ATLAS | vix | - | - | - | no filter (no losing third in pick) |
+| ATLAS | vix_chg | - | - | - | no filter (no losing third in pick) |
+| ATLAS | vxn_vix | - | - | - | no filter (no losing third in pick) |
+| ATLAS | vix9d_vix | - | - | - | no filter (no losing third in pick) |
+| ATLAS | vix_vix3m | - | - | - | no filter (no losing third in pick) |
+| ATLAS | vvix | - | - | - | no filter (no losing third in pick) |
+| ATLAS | skew | - | - | - | no filter (no losing third in pick) |
+| ATLAS | vix1d_vix | - | - | - | no filter (no losing third in pick) |
+| ATLAS | cot_lev_chg | - | - | - | no filter (no losing third in pick) |
+| ATLAS | cot_am_chg | - | - | - | no filter (no losing third in pick) |
+| ATLAS | es_rel | - | - | - | no filter (no losing third in pick) |
+| ATLAS | y10_chg | - | - | - | no filter (no losing third in pick) |
+| ATLAS | curve | - | - | - | no filter (no losing third in pick) |
+| ATLAS | nq_ret1 | - | - | - | no filter (no losing third in pick) |
+| ATLAS | range_ratio | - | - | - | no filter (no losing third in pick) |
+| ATLAS | on_share | - | - | - | no filter (no losing third in pick) |

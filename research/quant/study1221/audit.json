@@ -1,0 +1,211 @@
+[
+ {
+  "series": "NQ_1m",
+  "first": "2025-12-28",
+  "last": "2026-12-18",
+  "rows": 348079,
+  "missing_weekdays": 0,
+  "gaps_gt_3d": 0,
+  "dup_stamps": 0,
+  "bad_step": 0,
+  "quirks": "1-minute only from 2025-12-29 (2021-25 has no 1m: LIT 2021-25 runs on 5m)"
+ },
+ {
+  "series": "NQ_5m",
+  "first": "2021-10-17",
+  "last": "2026-12-18",
+  "rows": 366649,
+  "missing_weekdays": 4,
+  "gaps_gt_3d": 8,
+  "dup_stamps": 0,
+  "bad_step": 0,
+  "quirks": "additively back-adjusted (NQ_rolls.json): % of price needs true_levels; after 2026-10-16 rows are MNQ from the PC (MNQ wicks, 5.5x volume)"
+ },
+ {
+  "series": "NQ_15m",
+  "first": "2021-10-17",
+  "last": "2026-12-18",
+  "rows": 122217,
+  "missing_weekdays": 4,
+  "gaps_gt_3d": 8,
+  "dup_stamps": 0,
+  "bad_step": 0,
+  "quirks": "additively back-adjusted (NQ_rolls.json): % of price needs true_levels; after 2026-10-16 rows are MNQ from the PC (MNQ wicks, 5.5x volume)"
+ },
+ {
+  "series": "NQ_1h",
+  "first": "2021-10-17",
+  "last": "2026-12-18",
+  "rows": 30566,
+  "missing_weekdays": 4,
+  "gaps_gt_3d": 8,
+  "dup_stamps": 0,
+  "bad_step": 0,
+  "quirks": "additively back-adjusted (NQ_rolls.json): % of price needs true_levels; after 2026-10-16 rows are MNQ from the PC (MNQ wicks, 5.5x volume)"
+ },
+ {
+  "series": "NQ_1d",
+  "first": "2021-10-17",
+  "last": "2026-12-17",
+  "rows": 1338,
+  "missing_weekdays": 12,
+  "gaps_gt_3d": 0,
+  "dup_stamps": 0,
+  "bad_step": 0,
+  "quirks": "additively back-adjusted (NQ_rolls.json): % of price needs true_levels; after 2026-10-16 rows are MNQ from the PC (MNQ wicks, 5.5x volume); zero-range days 0; built from 1h after 2026-10-16"
+ },
+ {
+  "series": "ES_5m",
+  "first": "2025-04-13",
+  "last": "2026-12-18",
+  "rows": 118518,
+  "missing_weekdays": 4,
+  "gaps_gt_3d": 2,
+  "dup_stamps": 0,
+  "bad_step": 0,
+  "quirks": "starts 2025-04-14 only; 2026-10-19..22 missing; after 2026-10-16 PC rows"
+ },
+ {
+  "series": "ES_15m",
+  "first": "2025-04-13",
+  "last": "2026-12-18",
+  "rows": 39506,
+  "missing_weekdays": 4,
+  "gaps_gt_3d": 2,
+  "dup_stamps": 0,
+  "bad_step": 0,
+  "quirks": "starts 2025-04-14 only; 2026-10-19..22 missing; after 2026-10-16 PC rows"
+ },
+ {
+  "series": "ES_1h",
+  "first": "2025-04-13",
+  "last": "2026-12-18",
+  "rows": 9881,
+  "missing_weekdays": 4,
+  "gaps_gt_3d": 2,
+  "dup_stamps": 0,
+  "bad_step": 0,
+  "quirks": "starts 2025-04-14 only; 2026-10-19..22 missing; after 2026-10-16 PC rows"
+ },
+ {
+  "series": "ES_1d",
+  "first": "2025-04-13",
+  "last": "2026-12-16",
+  "rows": 432,
+  "missing_weekdays": 7,
+  "gaps_gt_3d": 1,
+  "dup_stamps": 0,
+  "bad_step": 0,
+  "quirks": "starts 2025-04-14 only; 2026-10-19..22 missing; after 2026-10-16 PC rows"
+ },
+ {
+  "series": "GEX",
+  "first": "2011-05-02",
+  "last": "2026-12-18",
+  "rows": 3933,
+  "missing_weekdays": 147,
+  "gaps_gt_3d": 1,
+  "dup_stamps": 0,
+  "bad_step": 0,
+  "quirks": ""
+ },
+ {
+  "series": "VIX",
+  "first": "2021-10-15",
+  "last": "2026-12-18",
+  "rows": 1303,
+  "missing_weekdays": 48,
+  "gaps_gt_3d": 0,
+  "dup_stamps": 0,
+  "bad_step": 0,
+  "quirks": ""
+ },
+ {
+  "series": "VXN",
+  "first": "2021-10-18",
+  "last": "2026-12-18",
+  "rows": 1299,
+  "missing_weekdays": 51,
+  "gaps_gt_3d": 0,
+  "dup_stamps": 0,
+  "bad_step": 0,
+  "quirks": ""
+ },
+ {
+  "series": "CBOE_vol",
+  "first": "2015-01-02",
+  "last": "2026-12-18",
+  "rows": 3009,
+  "missing_weekdays": 112,
+  "gaps_gt_3d": 0,
+  "dup_stamps": 0,
+  "bad_step": 0,
+  "quirks": "; NaN {'vix1d': 1854, 'skew': 4}"
+ },
+ {
+  "series": "COT TFF (NQ)",
+  "first": "2023-10-31",
+  "last": "2026-11-17",
+  "rows": 160,
+  "missing_weekdays": null,
+  "gaps_gt_3d": null,
+  "dup_stamps": 0,
+  "bad_step": 0,
+  "quirks": "weekly as-of Tuesday, released Friday: usable from Monday; starts 2023-10 (no 2021-23)"
+ },
+ {
+  "series": "US Treasury par curve",
+  "first": "2025-12-05",
+  "last": "2026-12-18",
+  "rows": 260,
+  "missing_weekdays": null,
+  "gaps_gt_3d": null,
+  "dup_stamps": 0,
+  "bad_step": 0,
+  "quirks": "only the last ~12 months are stored (hub rates.json); not a full history"
+ },
+ {
+  "series": "events.csv (CPI/NFP/PPI/FOMC)",
+  "first": "2021-01-27",
+  "last": "2027-12-15",
+  "rows": 294,
+  "missing_weekdays": null,
+  "gaps_gt_3d": null,
+  "dup_stamps": 0,
+  "bad_step": 0,
+  "quirks": "CPI/NFP only from 2023-09 here; the complete bar-verified calendar is research/quant/events/calendar_verified.csv"
+ },
+ {
+  "series": "econ_calendar.json",
+  "first": "2026-12-02",
+  "last": "2026-12-15",
+  "rows": null,
+  "missing_weekdays": null,
+  "gaps_gt_3d": null,
+  "dup_stamps": 0,
+  "bad_step": 0,
+  "quirks": "a 2-week forward calendar, not history"
+ },
+ {
+  "series": "hub grade history (scores.json)",
+  "first": "2026-12-02",
+  "last": "2026-12-18",
+  "rows": 6,
+  "missing_weekdays": null,
+  "gaps_gt_3d": null,
+  "dup_stamps": 0,
+  "bad_step": 0,
+  "quirks": "6 graded days: far below any test floor (n >= 60)"
+ },
+ {
+  "series": "data/pc_days (PC order flow)",
+  "first": null,
+  "last": null,
+  "rows": 0,
+  "missing_weekdays": null,
+  "gaps_gt_3d": null,
+  "dup_stamps": 0,
+  "bad_step": 0,
+  "quirks": "NOT in the cloud repo (private PC data; built nightly on the PC by engine/of1m.py)"
+ }
+]

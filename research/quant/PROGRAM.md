@@ -48,6 +48,14 @@ a survivor becomes a yes/no card and only the owner's yes changes live (protocol
 | 2026-12-20 | 4 lanes started | - | - | - | none |
 | 2026-12-20 pm | 4 lanes done | events rechecked on a complete calendar | 8 bot variants + 4 event rules (events), 1 ES trial of 43 pre-registered (markets), 7 money plans (money), alarm designs (edge) | 0 | none |
 | 2026-12-20 late | levels lane done | back-adjusted VIX band (lead finding 12-20) | 5 pre-registered variants (LIT/ATLAS true band, true band + 5m) | 0 | none (nightly LIT refresh parity fixed) |
+| 2026-12-21 night | quant study (night-1221-quantstudy): data audit, 20 signals x next-day direction / range, 5 new families, 40 bot filters | F1-F5 checked against the rejected list first (GEX gates, ES lead-lag, COT, regime sizing skipped) | 5 strategies + 1 post-hoc + 40 filters | 0 (1 paper lead: F7 VIX1D/VIX overnight long, PF 1.50 / 1.98 / 3.58 / 1.23, p 0.005, 1-2 trades/wk) | none |
+
+### What the 12-21 quant study taught
+- Of 20 daily series, only VIX1D / VIX predicts next-day NQ DIRECTION (IC +0.11, all periods +, Holm 0.04), and only overnight
+  (17:00 -> 09:30). 13 series predict next-day RANGE (term structure, VVIX, GEX, prior move): sizing info, not direction.
+- No signal separates LIT / ATLAS winners from losers in all spans: don't gate the bots on market gauges.
+- data/pc_days (order flow) is PC-only: order-flow strategy tests must run on the PC or need those days exported.
+  `research/quant/study1221/RESULT.md`.
 
 ### What the 12-20 lanes taught (facts for every future test)
 - data/NQ_*.csv are additively back-adjusted to the newest contract (data/NQ_rolls.json). Anything that scales with the

@@ -104,11 +104,11 @@
   "auction-10y": {
    "id": "auction-10y",
    "first": "2026-12-19",
-   "d": "2026-12-19",
+   "d": "2026-12-20",
    "k": "money",
    "src": "AUCTIONS",
-   "t": "The 10-year auction on Aug 12, 2026 cleared at 4.683% with a bid-to-cover of 2.53, 21 basis points above the one before.",
-   "v": "2026-08-12:4.683"
+   "t": "The 10-year auction on Oct 7, 2026 cleared at 5.300% with a bid-to-cover of 2.77, 47 basis points above the one before.",
+   "v": "2026-10-07:5.300"
   },
   "auction-2y": {
    "id": "auction-2y",
@@ -122,11 +122,11 @@
   "auction-30y": {
    "id": "auction-30y",
    "first": "2026-12-19",
-   "d": "2026-12-19",
+   "d": "2026-12-20",
    "k": "money",
    "src": "AUCTIONS",
-   "t": "The 30-year auction on Aug 13, 2026 cleared at 5.216% with a bid-to-cover of 2.39, 17 basis points above the one before.",
-   "v": "2026-08-13:5.216"
+   "t": "The 30-year auction on Oct 8, 2026 cleared at 5.618% with a bid-to-cover of 2.54, 31 basis points above the one before.",
+   "v": "2026-10-08:5.618"
   },
   "avgo-2026-11-01-eps": {
    "id": "avgo-2026-11-01-eps",
@@ -172,6 +172,60 @@
    "src": "AVGO 10-K",
    "t": "Broadcom revenue 106.5 bn, up 67% on the year.",
    "v": "+67% y/y"
+  },
+  "bls-core-yoy": {
+   "id": "bls-core-yoy",
+   "first": "2026-12-20",
+   "d": "2026-12-20",
+   "k": "money",
+   "src": "BLS",
+   "t": "Core CPI (food and energy left out) ran 2.9% y/y in Nov 2026, against 2.6% a month earlier.",
+   "v": "2.9"
+  },
+  "bls-cpi-yoy": {
+   "id": "bls-cpi-yoy",
+   "first": "2026-12-20",
+   "d": "2026-12-20",
+   "k": "money",
+   "src": "BLS",
+   "t": "Consumer prices (CPI) rose 3.7% over the year to Nov 2026, against 3.7% a month earlier.",
+   "v": "3.7"
+  },
+  "bls-payrolls": {
+   "id": "bls-payrolls",
+   "first": "2026-12-20",
+   "d": "2026-12-20",
+   "k": "money",
+   "src": "BLS",
+   "t": "Payrolls fell by 6 thousand jobs in Nov 2026, against +144 thousand the month before.",
+   "v": "-6"
+  },
+  "bls-unemp": {
+   "id": "bls-unemp",
+   "first": "2026-12-20",
+   "d": "2026-12-20",
+   "k": "money",
+   "src": "BLS",
+   "t": "The unemployment rate was 4.0% in Nov 2026, against 4.1% the month before.",
+   "v": "4.0"
+  },
+  "cot-am-net": {
+   "id": "cot-am-net",
+   "first": "2026-12-20",
+   "d": "2026-12-20",
+   "k": "trading",
+   "src": "COT",
+   "t": "Asset managers are net long 71,798 contracts, -7,062 on the week.",
+   "v": "71798"
+  },
+  "cot-lev-net": {
+   "id": "cot-lev-net",
+   "first": "2026-12-20",
+   "d": "2026-12-20",
+   "k": "trading",
+   "src": "COT",
+   "t": "Hedge funds (leveraged funds) are net long 6,566 Nasdaq-100 E-mini contracts (+9,739 on the week): more net long than 96% of the last 3 years.",
+   "v": "6566"
   },
   "earn-aapl": {
    "id": "earn-aapl",
@@ -317,6 +371,15 @@
    "t": "The vote was 12 to 0, nobody against.",
    "v": "12-0 vote"
   },
+  "gauge-score": {
+   "id": "gauge-score",
+   "first": "2026-12-20",
+   "d": "2026-12-20",
+   "k": "trading",
+   "src": "RISK GAUGE",
+   "t": "The risk gauge reads 77 of 100: risk-on (VIX term ratio 0.86).",
+   "v": "77"
+  },
   "googl-2026-09-30-eps": {
    "id": "googl-2026-09-30-eps",
    "first": "2026-12-19",
@@ -361,6 +424,15 @@
    "src": "GOOGL 10-Q",
    "t": "Alphabet revenue 127.6 bn, up 25% on the year.",
    "v": "+25% y/y"
+  },
+  "insider-breadth": {
+   "id": "insider-breadth",
+   "first": "2026-12-20",
+   "d": "2026-12-20",
+   "k": "business",
+   "src": "FORM 4",
+   "t": "0 Nasdaq-100 companies and 4 companies overall had 2+ insiders buying on the open market in the last 30 days.",
+   "v": "0/4"
   },
   "meta-2026-09-30-eps": {
    "id": "meta-2026-09-30-eps",
@@ -559,6 +631,15 @@
    "src": "NVDA 10-Q",
    "t": "NVIDIA revenue 115.8 bn, up 103% on the year.",
    "v": "+103% y/y"
+  },
+  "pc-equity": {
+   "id": "pc-equity",
+   "first": "2026-12-20",
+   "d": "2026-12-20",
+   "k": "trading",
+   "src": "PUT/CALL",
+   "t": "Equity put/call 5-day average 0.62: higher than 63% of the last 120 days (normal).",
+   "v": "0.62"
   },
   "tsla-2026-09-30-eps": {
    "id": "tsla-2026-09-30-eps",

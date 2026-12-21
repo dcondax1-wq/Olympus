@@ -1,0 +1,116 @@
+{
+ "name": "F7 VIX1D/VIX overnight long (post-hoc)",
+ "stats": [
+  {
+   "period": "2021-10..2025-12",
+   "trades": 221,
+   "tr_wk": 1.01,
+   "win%": 60.2,
+   "PF": 1.5,
+   "net$": 11144.0,
+   "$/mo": 221.0,
+   "maxDD$": 5563.0,
+   "avgR": 0.176
+  },
+  {
+   "period": "2026H1",
+   "trades": 47,
+   "tr_wk": 1.82,
+   "win%": 53.2,
+   "PF": 1.98,
+   "net$": 6854.0,
+   "$/mo": 1153.0,
+   "maxDD$": 1669.0,
+   "avgR": 0.247
+  },
+  {
+   "period": "2026Jul1-Oct16",
+   "trades": 16,
+   "tr_wk": 1.04,
+   "win%": 75.0,
+   "PF": 3.58,
+   "net$": 4360.0,
+   "$/mo": 1229.0,
+   "maxDD$": 636.0,
+   "avgR": 0.539
+  },
+  {
+   "period": "FRESH Oct17-Dec17",
+   "trades": 28,
+   "tr_wk": 3.16,
+   "win%": 50.0,
+   "PF": 1.23,
+   "net$": 1917.0,
+   "$/mo": 941.0,
+   "maxDD$": 3135.0,
+   "avgR": 0.13
+  },
+  {
+   "period": "ALL",
+   "trades": 312,
+   "tr_wk": 1.16,
+   "win%": 59.0,
+   "PF": 1.62,
+   "net$": 24275.0,
+   "$/mo": 392.0,
+   "maxDD$": 5563.0,
+   "avgR": 0.201
+  }
+ ],
+ "by_year": {
+  "2023": 1723.0,
+  "2024": 6502.0,
+  "2025": 2919.0,
+  "2026": 13131.0
+ },
+ "survivor_periods": true,
+ "placebo_dir": {
+  "mode": "direction",
+  "metric": "net",
+  "actual": 24275.11,
+  "null_mean": 2779.11,
+  "null_p95": 14819.06,
+  "p": 0.005,
+  "n": 200
+ },
+ "placebo_time": {
+  "mode": "time",
+  "metric": "net",
+  "actual": 24275.11,
+  "null_mean": 602.18,
+  "null_p95": 11046.5,
+  "p": 0.005,
+  "n": 200
+ },
+ "dsr": {
+  "sr_daily": 0.084,
+  "sr_annual": 1.33,
+  "sr0_daily": 0.0399,
+  "skew": 2.32,
+  "kurt": 28.78,
+  "T": 1337,
+  "n_variants": 8,
+  "dsr": 0.9593
+ },
+ "evals": {
+  "2021-10..2025-12": {
+   "starts": 1087,
+   "pass": 90.8,
+   "med_days": 152
+  },
+  "2026H1": {
+   "starts": 128,
+   "pass": 100.0,
+   "med_days": 37
+  },
+  "2026Jul1-Oct16": {
+   "starts": 57,
+   "pass": 100.0,
+   "med_days": 30
+  },
+  "FRESH Oct17-Dec17": {
+   "starts": 0
+  }
+ },
+ "status": "PAPER LEAD at most (post-hoc)"
+}
