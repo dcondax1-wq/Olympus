@@ -1,0 +1,316 @@
+{
+ "v": 1,
+ "id": "spider_signals",
+ "asof": "2026-12-20T22:35:56-05:00",
+ "signals": [
+  {
+   "id": "94d40f2bfd72",
+   "spider": "scout",
+   "asset": "NVDA",
+   "kind": "revenue",
+   "direction": "up",
+   "horizon_days": 60,
+   "strength": 85,
+   "why": "NVDA revenue grew 103% on the year in its latest filing.",
+   "source": "data.sec.gov",
+   "date": "2026-12-20",
+   "weight": 50.0,
+   "score": 42.5,
+   "graded": false
+  },
+  {
+   "id": "ded6a71b321f",
+   "spider": "scout",
+   "asset": "AVGO",
+   "kind": "revenue",
+   "direction": "up",
+   "horizon_days": 60,
+   "strength": 78,
+   "why": "AVGO revenue grew 67% on the year in its latest filing.",
+   "source": "data.sec.gov",
+   "date": "2026-12-19",
+   "weight": 50.0,
+   "score": 39.0,
+   "graded": false
+  },
+  {
+   "id": "be07e14e2f6a",
+   "spider": "scout",
+   "asset": "GOOGL",
+   "kind": "revenue",
+   "direction": "up",
+   "horizon_days": 60,
+   "strength": 58,
+   "why": "GOOGL revenue grew 25% on the year in its latest filing.",
+   "source": "data.sec.gov",
+   "date": "2026-12-19",
+   "weight": 50.0,
+   "score": 29.0,
+   "graded": false
+  },
+  {
+   "id": "a57924a75821",
+   "spider": "scout",
+   "asset": "META",
+   "kind": "revenue",
+   "direction": "up",
+   "horizon_days": 60,
+   "strength": 58,
+   "why": "META revenue grew 26% on the year in its latest filing.",
+   "source": "data.sec.gov",
+   "date": "2026-12-19",
+   "weight": 50.0,
+   "score": 29.0,
+   "graded": false
+  },
+  {
+   "id": "3ce9c0cd9e75",
+   "spider": "runner",
+   "asset": "NQ",
+   "kind": "stretch",
+   "direction": "down",
+   "horizon_days": 3,
+   "strength": 46,
+   "why": "NQ moved +8.0% in 3 sessions, more than twice its usual swing: a snap-back down is the call.",
+   "source": "data/NQ_1d.csv",
+   "date": "2026-12-18",
+   "weight": 51.2,
+   "score": 23.6,
+   "graded": true
+  },
+  {
+   "id": "1f6eac1a167e",
+   "spider": "tracker",
+   "asset": "NQ",
+   "kind": "am_flow",
+   "direction": "down",
+   "horizon_days": 5,
+   "strength": 43,
+   "why": "Asset managers cut 7,062 net Nasdaq-100 E-mini contracts in the week to Dec 16: big money is moving out.",
+   "source": "cftc.gov",
+   "date": "2026-12-18",
+   "weight": 64.6,
+   "score": 27.8,
+   "graded": true
+  }
+ ],
+ "grades": {
+  "weaver": {
+   "n": 76,
+   "hits": 43,
+   "hit_rate": 56.6,
+   "weight": 56.6,
+   "avg_move": 0.55,
+   "base": 49.6,
+   "edge": 7.0
+  },
+  "runner": {
+   "n": 164,
+   "hits": 85,
+   "hit_rate": 51.8,
+   "weight": 51.8,
+   "avg_move": 0.15,
+   "base": 50.8,
+   "edge": 1.0
+  },
+  "hunter": {
+   "n": 39,
+   "hits": 23,
+   "hit_rate": 59.0,
+   "weight": 59.0,
+   "avg_move": 1.84,
+   "base": 52.6,
+   "edge": 6.4
+  },
+  "courier": {
+   "n": 17,
+   "hits": 8,
+   "hit_rate": 47.1,
+   "weight": 47.5,
+   "avg_move": -1.6,
+   "base": 51.6,
+   "edge": -4.5
+  },
+  "tracker": {
+   "n": 100,
+   "hits": 56,
+   "hit_rate": 56.0,
+   "weight": 56.0,
+   "avg_move": 0.14,
+   "base": 49.9,
+   "edge": 6.1
+  },
+  "mole": {
+   "n": 6,
+   "hits": 5,
+   "hit_rate": 83.3,
+   "weight": 60.0,
+   "avg_move": 1.0,
+   "base": 59.2,
+   "edge": 24.2
+  },
+  "spinner": {
+   "n": 19,
+   "hits": 13,
+   "hit_rate": 68.4,
+   "weight": 67.5,
+   "avg_move": 2.43,
+   "base": 55.7,
+   "edge": 12.7
+  },
+  "watcher": {
+   "n": 19,
+   "hits": 6,
+   "hit_rate": 31.6,
+   "weight": 32.5,
+   "avg_move": -0.7,
+   "base": 50.9,
+   "edge": -19.3
+  },
+  "scout": {
+   "n": 0,
+   "hits": 0,
+   "hit_rate": null,
+   "weight": 50.0
+  },
+  "jumper": {
+   "n": 0,
+   "hits": 0,
+   "hit_rate": null,
+   "weight": 50.0
+  },
+  "diver": {
+   "n": 0,
+   "hits": 0,
+   "hit_rate": null,
+   "weight": 50.0
+  },
+  "sentinel": {
+   "n": 0,
+   "hits": 0,
+   "hit_rate": null,
+   "weight": 50.0
+  }
+ },
+ "lessons": [
+  "One call reached its end this week: Runner's trend call was wrong (-5.7% its way).",
+  "Tracker's asset-manager flow calls were right 65% of 65 times, 15 points better than always betting on the drift (average +0.60% their way): trusted more.",
+  "Tracker's hedge-fund crowding calls were right only 40% of 35 times, 10 points worse than always betting on the drift: trusted less."
+ ],
+ "kinds": {
+  "runner:trend": {
+   "n": 121,
+   "hits": 63,
+   "hit_rate": 52.1,
+   "weight": 52.1,
+   "avg_move": 0.04,
+   "base": 51.0,
+   "edge": 1.0
+  },
+  "tracker:am_flow": {
+   "n": 65,
+   "hits": 42,
+   "hit_rate": 64.6,
+   "weight": 64.6,
+   "avg_move": 0.6,
+   "base": 49.6,
+   "edge": 15.0
+  },
+  "tracker:lev_crowd": {
+   "n": 35,
+   "hits": 14,
+   "hit_rate": 40.0,
+   "weight": 40.0,
+   "avg_move": -0.7,
+   "base": 50.5,
+   "edge": -10.5
+  },
+  "hunter:core_cpi": {
+   "n": 39,
+   "hits": 23,
+   "hit_rate": 59.0,
+   "weight": 59.0,
+   "avg_move": 1.84,
+   "base": 52.6,
+   "edge": 6.4
+  },
+  "runner:stretch": {
+   "n": 43,
+   "hits": 22,
+   "hit_rate": 51.2,
+   "weight": 51.2,
+   "avg_move": 0.46,
+   "base": 50.3,
+   "edge": 0.9
+  },
+  "spinner:vix_term": {
+   "n": 19,
+   "hits": 13,
+   "hit_rate": 68.4,
+   "weight": 67.5,
+   "avg_move": 2.43,
+   "base": 55.7,
+   "edge": 12.7
+  },
+  "courier:auction": {
+   "n": 17,
+   "hits": 8,
+   "hit_rate": 47.1,
+   "weight": 47.5,
+   "avg_move": -1.6,
+   "base": 51.6,
+   "edge": -4.5
+  },
+  "weaver:yield_jump": {
+   "n": 76,
+   "hits": 43,
+   "hit_rate": 56.6,
+   "weight": 56.6,
+   "avg_move": 0.55,
+   "base": 49.6,
+   "edge": 7.0
+  },
+  "mole:insider_breadth": {
+   "n": 6,
+   "hits": 5,
+   "hit_rate": 83.3,
+   "weight": 60.0,
+   "avg_move": 1.0,
+   "base": 59.2,
+   "edge": 24.2
+  },
+  "watcher:fear": {
+   "n": 19,
+   "hits": 6,
+   "hit_rate": 31.6,
+   "weight": 32.5,
+   "avg_move": -0.7,
+   "base": 50.9,
+   "edge": -19.3
+  }
+ },
+ "units": "hit_rate, weight, base, edge in percent (0-100); avg_move in percent of price, in the call's direction",
+ "counts": {
+  "logged": 451,
+  "added": 451,
+  "graded": 440,
+  "pending": 5,
+  "ungraded": 6,
+  "backfill": 445
+ },
+ "note": "single-stock calls stay ungraded: Stooq: no CSV (the site refused the visit)",
+ "names": {
+  "scout": "Scout",
+  "jumper": "Jumper",
+  "weaver": "Weaver",
+  "runner": "Runner",
+  "hunter": "Hunter",
+  "diver": "Diver",
+  "sentinel": "Sentinel",
+  "courier": "Courier",
+  "tracker": "Tracker",
+  "mole": "Mole",
+  "spinner": "Spinner",
+  "watcher": "Watcher"
+ }
+}

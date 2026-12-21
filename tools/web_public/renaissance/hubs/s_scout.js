@@ -45,6 +45,11 @@ const SPECIES = {
   diver: { name: 'Diver', col: 'diver', scale: 0.92, pace: 0.8, gait: 'dive', kk: 80, legT: 0.9, lp: 0.9, reads: 'earnings releases', grp: 'earnings' },
   sentinel: { name: 'Sentinel', col: 'sentinel', scale: 1.05, pace: 1.5, gait: 'look', kk: 26, legT: 1.4, lp: 1.05, reads: 'Fed speeches', grp: 'Fed' },
   courier: { name: 'Courier', col: 'courier', scale: 0.74, pace: 0.45, gait: 'dash', kk: 120, legT: 0.5, lp: 0.9, reads: 'Treasury auctions', grp: 'yields' },
+  // night-1221-spiders (tools/hubs/spiders_more.py): colours in grades.css
+  tracker: { name: 'Tracker', col: 'tracker', scale: 0.9, pace: 0.7, gait: 'walk', kk: 110, legT: 0.8, lp: 1, reads: 'futures positioning', grp: 'NQ' },
+  mole: { name: 'Mole', col: 'mole', scale: 0.8, pace: 0.9, gait: 'dive', kk: 60, legT: 0.9, lp: 0.85, reads: 'insider buying', grp: 'earnings' },
+  spinner: { name: 'Spinner', col: 'spinner', scale: 1, pace: 1.2, gait: 'look', kk: 40, legT: 1.2, lp: 1, reads: 'the risk gauge', grp: 'NQ' },
+  watcher: { name: 'Watcher', col: 'watcher', scale: 0.84, pace: 0.65, gait: 'stalk', kk: 140, legT: 0.65, lp: 0.95, reads: 'put/call ratios', grp: 'NQ' },
 };
 const KINDS = Object.keys(SPECIES);
 function spOfDoc(d) {
@@ -67,7 +72,8 @@ function palette() {
   const p = {};
   S.light = D.documentElement.getAttribute('data-theme') === 'light';
   for (const k of ['bg', 'card', 'ink', 'head', 'dim', 'rule', 'mark', 'pink', 'pinkfill', 'pinkink', 'blue', 'cyan', 'body', 'green', 'greenink',
-    'teal', 'jump', 'gold', 'violet', 'red', 'redfill', 'shadow', 'silk', 'hunter', 'diver', 'sentinel', 'courier']) p[k] = v(k) || '#888';
+    'teal', 'jump', 'gold', 'violet', 'red', 'redfill', 'shadow', 'silk', 'hunter', 'diver', 'sentinel', 'courier',
+    'tracker', 'mole', 'spinner', 'watcher']) p[k] = v(k) || '#888';
   return p;
 }
 
@@ -306,7 +312,7 @@ function nextDoc(R) {
 function firstDocs(np) {
   const by = {}, out = [];
   for (const d of S.docs) (by[spOfDoc(d)] = by[spOfDoc(d)] || []).push(d);
-  const order = ['scout', 'jumper', 'weaver', 'runner', 'hunter', 'diver', 'sentinel', 'courier'].filter((k) => by[k]);
+  const order = ['scout', 'jumper', 'weaver', 'runner', 'hunter', 'diver', 'sentinel', 'courier', 'tracker', 'mole', 'spinner', 'watcher'].filter((k) => by[k]);
   for (let r = 0; out.length < np && r < S.docs.length; r++) for (const k of order) if (by[k][r] && out.length < np) out.push(by[k][r]);
   return out;
 }
@@ -1790,8 +1796,9 @@ function probe() {
    the first tap): the stone large and turning, what Olympus learned by area, 3 lessons this week, the spider schedule + blocked sites,
    the Scout's facts by source with 'used by' tags, reading mode, Copy for Obsidian / Save as .md, Open the full brain. */
 const VAULT = { got: new Set() };                       // facts caught live this visit (by id)
-const VGROUP = { all: 'All', scout: 'Filings', jumper: 'Fed', weaver: 'Yields', runner: 'NQ', hunter: 'Jobs, CPI', diver: 'Earnings', sentinel: 'Fed talk', courier: 'Auctions' };
-const VORDER = ['scout', 'diver', 'jumper', 'sentinel', 'weaver', 'courier', 'hunter', 'runner'];
+const VGROUP = { all: 'All', scout: 'Filings', jumper: 'Fed', weaver: 'Yields', runner: 'NQ', hunter: 'Jobs, CPI', diver: 'Earnings', sentinel: 'Fed talk', courier: 'Auctions',
+  tracker: 'Positioning', mole: 'Insiders', spinner: 'Risk gauge', watcher: 'Put/call' };
+const VORDER = ['scout', 'diver', 'mole', 'jumper', 'sentinel', 'weaver', 'courier', 'hunter', 'runner', 'tracker', 'spinner', 'watcher'];
 const OB = { M: null, cv: null, g: null, w: 0, h: 0, dpr: 1, yaw: 0.5, glow: 0.4, rect: null, mod: null, loading: false, brain: null, knows: 0, sheet: false };
 function spOf(m) {
   const s = String((m && m.src) || ''), d = S.docs.find((x) => x.short === s);

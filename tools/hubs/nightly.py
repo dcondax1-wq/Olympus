@@ -21,7 +21,10 @@ Steps (each one in its own child process with a time limit; one failing never st
   4b. datahubs  tools/hubs/gamma_build.py + twin_days_build.py (day-1219-hubs): the Data hubs' own files (nq/hubs/gamma.json,
              nq/hubs/twin_days.json) from data/GEX_1d.csv and data/NQ_15m.csv; tools/hubs/crawler_build.py (owner 12-19, Scout the
              crawler): nq/hubs/crawler.json from free public pages (SEC company facts, the Fed's FOMC statement, Treasury yields) +
-             data/NQ_1d.csv / VXN_1d.csv; it reads its old file for memory, 3 companies a night; tools/hubs/terrain_vol_build.py
+             data/NQ_1d.csv / VXN_1d.csv; it reads its old file for memory, 3 companies a night (night-1221: + CFTC positioning,
+             Form 4 insider buys, the risk gauge, CBOE put/call via tools/hubs/spiders_more.py, histories cached in research/spiders/
+             cache/); then tools/hubs/spider_calls.py: every spider's dated call -> research/spiders/calls.jsonl (append-only), graded
+             against the NQ futures closes -> nq/hubs/spider_signals.json (open calls, grades, lessons); tools/hubs/terrain_vol_build.py
              (day-1220-hubs-terrain): nq/hubs/terrain.json + vol.json (expected range, weekday norms, VIX term structure, 5-day
              vol forecast) from data/NQ_5m.csv + CBOE's free daily files. A failed one keeps its old file;
              not in "failed".
@@ -45,7 +48,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 HUBS_DIR = os.path.join(ROOT, "tools", "web_public", "nq", "hubs")
 ET = ZoneInfo("America/New_York")
-DATA_HUBS = [("gamma", "gamma_build.py"), ("twin_days", "twin_days_build.py"), ("crawler", "crawler_build.py"), ("bell", "bell_build.py"),
+DATA_HUBS = [("gamma", "gamma_build.py"), ("twin_days", "twin_days_build.py"), ("crawler", "crawler_build.py"),
+             ("spider_signals", "spider_calls.py"),   # night-1221-spiders: right after the crawler (it reads the caches the crawler just refreshed)
+             ("bell", "bell_build.py"),
              ("earnings", "earnings_build.py"), ("rates", "rates_build.py"),
              ("terrain", "terrain_vol_build.py"), ("vol", "terrain_vol_build.py"),
              ("events", "events_build.py"), ("research", "research_build.py"),
