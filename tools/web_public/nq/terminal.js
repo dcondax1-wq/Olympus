@@ -112,14 +112,14 @@
     if (!this.yAuto) return;
     var lo = Infinity, hi = -Infinity, o = this.opt;
     for (var i = a; i <= b; i++) { var bar = V[i]; if (!bar) continue; if (bar.l < lo) lo = bar.l; if (bar.h > hi) hi = bar.h; }
-    var cells = Math.max(10, Math.floor(this.L.mh / 15));
-    if (o.focus && S.last != null && (hi - lo) / S.bucket > cells) {   // the footprint panel: a price window around the last price when the bars do not fit (numbers stay readable)
-      var half = cells * S.bucket / 2, mid = this.fx == null ? S.last : this.fx;
-      if (S.last > mid + half * 0.7 || S.last < mid - half * 0.7) mid = S.last;
+    var cells = Math.max(10, Math.floor(this.L.mh / (o.focus ? 15 : 13))), fpz = o.focus || (S.tog.fp && this.sp >= 62);
+    if (fpz && S.last != null && (hi - lo) / S.bucket > cells) {   // footprint zoom: a price window of readable cells around the action (drag to scroll)
+      var half = cells * S.bucket / 2, lb = V[V.length - 1], anchor = b >= V.length - 1 ? Math.max(S.last - half * 0.6, Math.min(S.last + half * 0.6, (lb.h + lb.l) / 2)) : (lo + hi) / 2, mid = this.fx == null ? anchor : this.fx;
+      if (!this.fxUser && (anchor > mid + half * 0.7 || anchor < mid - half * 0.7)) mid = anchor;
       this.fx = mid; lo = mid - half; hi = mid + half;
-    }
+    } else if (!o.focus) { this.fx = null; this.fxUser = false; }
     if (!isFinite(lo)) { lo = (S.last || 100) - 10; hi = (S.last || 100) + 10; }
-    var pad = o.focus ? 0 : (hi - lo) * 0.07 + S.tick * 4;
+    var pad = this.fx != null && fpz ? 0 : (hi - lo) * 0.07 + S.tick * 4;
     this.yLo = lo - pad; this.yHi = hi + pad;
   };
 
@@ -129,7 +129,7 @@
     var rg = this.range(V), a = rg[0], b = rg[1]; this.fitY(V, a, b);
     var sp = this.sp, bk = S.bucket, cellH = bk * L.mh / (this.yHi - this.yLo), self = this;
     var fpOn = S.tog.fp && sp >= (o.focus ? 8 : 16), nums = fpOn && sp >= 62 && cellH >= 9.5;
-    x.save(); x.beginPath(); x.rect(0, 0, L.pw, L.ph); x.clip();
+    x.save(); x.beginPath(); x.rect(0, 0, L.pw, L.top + L.mh + 2); x.clip();
 
     // grid
     var pStep = niceStep((this.yHi - this.yLo) / Math.max(2, L.mh / 64)), p0 = Math.ceil(this.yLo / pStep) * pStep;
@@ -255,8 +255,13 @@
       }
     }
 
+    // the last price line
+    if (S.last != null) s.dash(this.yOf(S.last), 0, L.pw, S.lastSide < 0 ? P.down : S.lastSide > 0 ? P.up : P.ice, 2, 2);
+    x.restore();
+
     // volume + delta sub-pane
     if (o.vol && L.vh > 10) {
+      x.save(); x.beginPath(); x.rect(0, L.vt - 4, L.pw, L.vh + 4); x.clip();
       s.hl(L.vt - 3, 0, L.pw, P.line);
       var mv = 1; for (i = a; i <= b; i++) mv = Math.max(mv, V[i].v || 0);
       var hasV = mv > 1;
@@ -267,11 +272,9 @@
         if (sp >= 40 && Bv.v) { x.font = P.font(9.5, 600); x.textAlign = 'center'; x.fillStyle = Bv.d >= 0 ? P.up : P.down; x.fillText(T.signed(Bv.d), xv, L.vt + 4); }
       }
       x.font = P.font(9.5, 600); x.textAlign = 'left'; x.fillStyle = P.dim; x.fillText(hasV ? 'VOL · Δ' : 'VOL: footprint bars only', 6, L.vt + 4);
+      x.restore();
     }
 
-    // the last price line
-    if (S.last != null) s.dash(this.yOf(S.last), 0, L.pw, S.lastSide < 0 ? P.down : S.lastSide > 0 ? P.up : P.ice, 2, 2);
-    x.restore();
 
     // ---- price axis
     x.fillStyle = P.panel; x.fillRect(L.pw, 0, L.aw, s.h); s.vl(L.pw, 0, s.h, P.line);
@@ -367,7 +370,7 @@
         else {
           self.off = Math.max(-(n - 3), Math.min(self.L.pw / self.sp * 0.7, d.off - dx / self.sp));
           if (!self.opt.focus && Math.abs(dy) > 14 && !d.touch) { self.yAuto = false; }
-          if (!self.yAuto || self.opt.focus) { var pp = (d.hi - d.lo) / self.L.mh * dy; self.yLo = d.lo + pp; self.yHi = d.hi + pp; if (self.opt.focus) self.fx = (self.yLo + self.yHi) / 2; }
+          if (!self.yAuto || self.opt.focus || self.fx != null) { var pp = (d.hi - d.lo) / self.L.mh * dy; self.yLo = d.lo + pp; self.yHi = d.hi + pp; if (self.fx != null) { self.fx = (self.yLo + self.yHi) / 2; if (Math.abs(dy) > 6) self.fxUser = true; } }
         }
         if (d.touch) self.hover = null; else self.hover = p;
         self.s.dirty = true; if (self.o) self.o.dirty = true; syncFlow(); return;
@@ -396,7 +399,7 @@
     this.off = Math.max(-(n - 3), Math.min(L.pw / sp * 0.7, this.off));
     this.s.dirty = true; if (this.o) this.o.dirty = true; syncFlow();
   };
-  Chart.prototype.reset = function () { this.sp = this.opt.sp0(); this.off = 0; this.yAuto = true; this.fx = null; this.s.dirty = true; if (this.o) this.o.dirty = true; syncFlow(); };
+  Chart.prototype.reset = function () { this.sp = this.opt.sp0(); this.off = 0; this.yAuto = true; this.fx = null; this.fxUser = false; this.s.dirty = true; if (this.o) this.o.dirty = true; syncFlow(); };
 
   var cutAt = 0, cutV = 25;
   /** the 98th percentile of the recent print sizes (recomputed at most twice a second) */
