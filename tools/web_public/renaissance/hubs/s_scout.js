@@ -57,7 +57,7 @@ function spOfDoc(d) {
   if (d.spider != null) return SPECIES[d.spider] ? d.spider : 'scout';
   return d.id === 'fomc' ? 'jumper' : d.id === 'ust' ? 'weaver' : d.id === 'nq-week' ? 'runner' : 'scout';
 }
-const MAXP = 8;                                          // pages on the wall at most (PC 4x2; phone / tablet: walls of 4, swiped)
+const MAXP = 12;                                         // pages on the wall at most (PC 4x3 = every species once, owner 12-21; phone / tablet: walls of 4, swiped)
 const cv = $('crawl'), ctx = cv.getContext('2d');
 const mc = D.createElement('canvas').getContext('2d');
 const S = {
