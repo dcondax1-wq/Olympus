@@ -112,3 +112,32 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+def addendum_a():
+    """PREREG addendum A: IC of each signal vs trade R per bot and span (diagnostic)."""
+    tr = pd.read_csv(os.path.join(ROOT, "research", "quant", "edge", "trades_all.csv.gz"))
+    tr = tr[tr["bot"].isin(["LIT", "ATLAS"])].copy()
+    sig = daily()[SIGNALS].copy()
+    sig.index = sig.index.strftime("%Y-%m-%d")
+    tr = tr.join(sig, on="day")
+    out, md = [], ["| bot | signal | IC vs trade R: P1 / P2 / P3 / fresh (n) | separates? |", "|---|---|---|---|"]
+    for bot in ("LIT", "ATLAS"):
+        b = tr[tr["bot"] == bot]
+        for s in SIGNALS:
+            cells = {}
+            for k in ("P1", "P2", "P3", "P4"):
+                u = span(b, k)[[s, "r"]].dropna()
+                cells[k] = (float(u[s].rank().corr(u["r"].rank())) if len(u) >= 15 else np.nan, int(len(u)))
+            ics = [cells[k][0] for k in ("P1", "P2", "P3")]
+            sep = all(np.isfinite(ics)) and len({np.sign(v) for v in ics}) == 1 and min(abs(ics[1]), abs(ics[2])) >= 0.10
+            out.append({"bot": bot, "signal": s, "cells": cells, "separates": bool(sep)})
+            md.append(f"| {bot} | {s} | " + " / ".join("-" if not np.isfinite(v) else f"{v:+.2f} ({n})" for v, n in cells.values())
+                      + f" | {'YES' if sep else 'no'} |")
+    json.dump(out, open(os.path.join(HERE, "selection_ic.json"), "w"), indent=1)
+    open(os.path.join(HERE, "selection_ic.md"), "w").write("\n".join(md) + "\n")
+    print("\n".join(md))
+
+
+if __name__ == "__main__" and "--ic" in sys.argv:
+    addendum_a()

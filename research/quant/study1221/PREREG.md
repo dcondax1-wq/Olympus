@@ -76,3 +76,10 @@ research/quant/PROGRAM.md. One command: python -X utf8 research/quant/study1221/
 Diagnostic only (cannot create a candidate): Spearman IC of each signal vs the trade's R, per bot and span (P1, P2, P3, P4), n per
 cell. A signal is called "separates winners" only if the IC has the same sign in P1, P2 and P3 with |IC| >= 0.10 in P2 and P3.
 Reported in RESULT.md step 4 as a second table; anything flagged would need its own pre-registered filter test later.
+
+## Addendum B (2026-12-21, POST-HOC, written after seeing that VIX1D/VIX's next-day IC sits in the overnight leg: IC +0.10 overnight
+vs +0.03 RTH; top third +46 pts overnight vs about -10 otherwise). One variant, F7: on trading day D whose D-1 VIX1D/VIX is in the
+top third of its trailing 250 days (same walk-forward percentile as F5), buy 1 MNQ at the 18:00 ET Globex open that starts day D,
+stop 0.5 x ATR14, exit at the 09:30 ET open. Long only (the bottom third shows no short edge). Variant count for DSR becomes 8.
+Because the overnight leg was chosen after looking (including at the fresh window inside the step-2 IC), F7 can be at most a
+PAPER LEAD tonight, never a survivor card; a real test needs forward days after 2026-12-18.
