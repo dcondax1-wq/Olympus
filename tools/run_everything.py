@@ -235,18 +235,15 @@ def _check(post, now, off_days, hide, code=None) -> dict:
             need("connect", "; ".join(why))
         else:                                       # every account listed, yet no bars: the chart's feed script
             need("reload", "no live data with every account listed")
-    nt3 = _l(_d(L.get("ck")).get("nt"))
-    out["autostart"] = (bool(nt3[2]) if len(nt3) > 2 and nt3[2] is not None else None)
+    # 'Connect on startup' is never an ask (owner 2026-12-15 screenshot + 2026-12-21 "It's not there I'm telling you"): his
+    # NinjaTrader has no Connections > Configure (MFFU runs on the Simulation connection, which comes up with NinjaTrader's own
+    # login). The PC's config.xml flag reads a connection he cannot see or tick, so it is neither printed nor clicked.
+    out["autostart"] = None
     code = _d(code)
-    if code.get("sim_fix") is False:                # old PC code counts the Simulation connection: not a real ask
-        out["autostart"] = None
     if code.get("days") is not None and code["days"] >= BEHIND_DAYS and (code.get("behind") or 0) > 0:
         out["issues"].append(f"the PC runs code from {code['days']:.0f} days ago ({code['behind']} updates waiting; the daily "
                              "auto-update has not run)")
         clicks.append(CLICK["update"])
-    if out["autostart"] is False:
-        out["issues"].append("'Connect on startup' is OFF: the next NinjaTrader restart leaves real connections off again")
-        clicks.append(CLICK["autostart"])
     if stale and CLICK["connect"] in clicks and CLICK["reload"] not in clicks:
         clicks.insert(clicks.index(CLICK["connect"]) + 1, "If the price is still frozen 5 minutes later: " + CLICK["reload"][0].lower() + CLICK["reload"][1:])
     out["next"], out["then"] = (clicks[0], clicks[1:]) if clicks else ("", [])

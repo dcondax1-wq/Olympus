@@ -21,7 +21,7 @@ the only live actions. Reply rules as CLAUDE.md: one short table, $ where it mat
    "say done". Do not list every later click unless he asks; the tool orders them worst first:
    PC silent -> tools\bat\BOTS_BACK.bat; NinjaTrader closed -> tools\bat\BOTS_BACK.bat; no live data or an account missing -> NinjaTrader Connections ->
    click every connection not connected; listed but still frozen -> right-click the MNQ 5-minute chart -> Reload NinjaScript;
-   'Connect on startup' OFF -> Connections -> Configure -> tick it on every connection (once).
+   Never ask for 'Connect on startup': his NinjaTrader has no Connections > Configure (owner 12-15 screenshot, 12-21 "It's not there").
 3. After his "done": the PC posts every ~15 min. Run `python3 tools/run_everything.py` again on the next post (check the post time
    in its first line moved) and give the next click, until ALL GREEN. An account on but not armed: say so; arming is his phrase.
    A red 7-day clock on an account NinjaTrader cannot reach: 1 MNQ by hand, in and out, before 4:05 PM ET on its last day.

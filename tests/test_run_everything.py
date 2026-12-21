@@ -68,8 +68,8 @@ def test_cases():
     acc = {a["key"]: a for a in r["accounts"]}
     check("a. the one next click = NinjaTrader Connections (brings back the data and both Rapids)",
           r["next"] == R.CLICK["connect"] and not r["green"], r["next"])
-    check("a. then Reload NinjaScript if still frozen, then the 'Connect on startup' tick (in that order)",
-          len(r["then"]) == 2 and "Reload NinjaScript" in r["then"][0] and r["then"][1] == R.CLICK["autostart"], r["then"])
+    check("a. then Reload NinjaScript if still frozen; never a 'Connect on startup' tick (his NinjaTrader has no Configure)",
+          len(r["then"]) == 1 and "Reload NinjaScript" in r["then"][0] and R.CLICK["autostart"] not in r["then"], r["then"])
     check("a. both Rapids read 'NOT in NinjaTrader', the other three yes; data FROZEN at the price",
           acc["rapid"]["listed"] is False and acc["rapid2"]["listed"] is False and acc["lit"]["listed"] and acc["atlas"]["listed"]
           and acc["b25k_2"]["listed"] and r["data"].startswith("FROZEN at 28128.5"), (acc, r["data"]))
@@ -90,8 +90,8 @@ def test_cases():
     c = copy.deepcopy(b)
     c["pc_verdict"], c["reporter"]["problems"] = {"code": "OK"}, []
     rc = run(c)
-    check("c. only 'Connect on startup' off -> that tick is the one click", rc["next"] == R.CLICK["autostart"] and not rc["then"]
-          and not rc["green"], rc)
+    check("c. only 'Connect on startup' read off -> ALL GREEN, no click (owner 12-21: the box is not in his NinjaTrader)",
+          rc["green"] and rc["next"] == "" and not rc["then"] and "Connect on startup" not in R.render(rc), rc)
     d = copy.deepcopy(c)
     d["ck"]["nt"] = [1, 1, 1]
     rd = run(d)
@@ -128,10 +128,10 @@ def test_cases():
     check("g. old PC code: no 'Connect on startup' ask, ONE UPDATE.bat click with the days and updates waiting",
           old["autostart"] is None and R.CLICK["autostart"] not in [old["next"]] + old["then"] and R.CLICK["update"] in [old["next"]] + old["then"]
           and any("5 days ago (655 updates waiting" in i for i in old["issues"]), old)
-    check("g. current PC code: the real 'Connect on startup' ask stays, no update click", new["autostart"] is False
-          and R.CLICK["autostart"] in [new["next"]] + new["then"] and R.CLICK["update"] not in [new["next"]] + new["then"], new)
-    check("g. unknown PC code (git cannot tell): behaves as before (ask kept, no update click)", unk["autostart"] is False
-          and R.CLICK["update"] not in [unk["next"]] + unk["then"], unk)
+    check("g. current PC code: no 'Connect on startup' ask either, no update click", new["autostart"] is None
+          and R.CLICK["autostart"] not in [new["next"]] + new["then"] and R.CLICK["update"] not in [new["next"]] + new["then"], new)
+    check("g. unknown PC code (git cannot tell): no ask, no update click", unk["autostart"] is None
+          and R.CLICK["autostart"] not in [unk["next"]] + unk["then"] and R.CLICK["update"] not in [unk["next"]] + unk["then"], unk)
     check("g. BOTS_BACK is named by its real place (tools\\bat, or TRADE_HOME M -> 7), not 'on the desktop'",
           "on the desktop" not in R.CLICK["pc"] + R.CLICK["bot"] and "tools\\bat\\BOTS_BACK.bat" in R.CLICK["bot"])
     ci = R.code_info("zzz-not-a-sha")
