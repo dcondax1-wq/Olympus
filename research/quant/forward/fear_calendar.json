@@ -1,0 +1,43 @@
+{
+ "id": "fear_calendar_forward",
+ "start": "2026-12-22",
+ "card_at": 25,
+ "asof": "2026-12-21T04:19:25+00:00",
+ "status": "waiting for the first forward trade",
+ "forward_trades": 0,
+ "net_usd_1_micro": 0,
+ "legs": [
+  {
+   "leg": "F7 overnight on NQ",
+   "sym": "NQ",
+   "forward_trades": 0,
+   "wins": 0,
+   "net_usd_1_micro": 0,
+   "trades": []
+  },
+  {
+   "leg": "F7 overnight on ES",
+   "sym": "ES",
+   "forward_trades": 0,
+   "wins": 0,
+   "net_usd_1_micro": 0,
+   "trades": []
+  },
+  {
+   "leg": "Turn of month on NQ",
+   "sym": "NQ",
+   "forward_trades": 0,
+   "wins": 0,
+   "net_usd_1_micro": 0,
+   "trades": []
+  }
+ ],
+ "tonight": {
+  "asof": "2026-12-17",
+  "vix1d_vix": 0.966,
+  "rank": 0.84,
+  "f7_night": true
+ },
+ "orders": "never: paper log only",
+ "rules": "frozen 2026-12-21 (FEAR_CALENDAR_LEAD.md)"
+}
