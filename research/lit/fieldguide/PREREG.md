@@ -55,3 +55,19 @@ instead that day.
 ## Verdict rule (fixed now)
 Candidate only if it beats L0 (net $ at $250 risk) in BOTH 2026 halves AND is not worse than L0 in 2021-25 and fresh, with
 2-4 trades/week. Otherwise REJECTED, dated line in docs/TESTED_AND_REJECTED.md.
+
+## ADDENDUM 2026-12-21 (after T1-T3/O1 had run; committed BEFORE O2 runs). Variant total now **5**
+**O2, suggested by the 12-21 chart autopsy, POST-HOC** (research/lit/autopsy/RESULT.md: 10-28, 12-01, 12-03 swept minor pools with a
+major pool unswept just beyond, were stopped by the deeper sweep, then the target traded). Textbook: the first small pool is the
+inducement; wait for the major pool.
+- Source trades: the same live LIT rows as L0 (1m entries 2026, 5m entries 2021-25).
+- **Major pool** = PDH/PDL, PWH/PWL, prior month H/L, Asia H/L (18:00-00:00), London H/L (02:00-05:00). A trade whose swept labels
+  include any of 'prior day/week/month high/low', 'Asia high/low', 'Asia 18-00 high/low', 'London high/low' is a major sweep: kept.
+- Otherwise (minor only: equal highs/lows, Frankfurt, Tokyo, London 03-04, NY sub-boxes, premarket, opening gaps): **skip** if a major
+  pool, finished before the entry and not traded through between its finish and the entry, lies beyond the sweep extreme within
+  **N = 2 ATR** (14-bar 5m ATR at the entry bar). Why 2: teachers give no number; our sweep must run 0.5 ATR and our inducement sits
+  within 1 ATR, so a pool within 2 ATR is the next pool of the same push. Disclosed: the 12-03 example (PDL ~100 pts below) was known
+  before choosing. N = 1 and 3 are reported as sensitivity only, never for the verdict.
+- Sub-variant "wait for the major pool's sweep and take that one": NOT run. It needs new setup detection inside engine/lit.py
+  (off-limits to helpers); the closest test, re-entry after a re-sweep, was already rejected (PF ~0, autopsy table).
+- Same verdict rule as above.
