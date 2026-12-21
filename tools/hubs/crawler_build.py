@@ -705,6 +705,12 @@ def hunter_facts(rows: dict, today: str, old: dict | None = None) -> dict:
         r = rows[k]
         ym = max(r)
         a, b = _yoy(r, ym), _yoy(r, _prev_ym(ym))
+        p = _prev_ym(ym)
+        for _ in range(3):                      # night-1221: a month BLS never published (Oct 2025, the shutdown) -> the one before it
+            if b is not None:
+                break
+            p = _prev_ym(p)
+            b = _yoy(r, p)
         if a is None or b is None:
             raise ValueError(f"BLS: not enough {k} history")
         out[k] = {"ym": f"{ym[0]}-{ym[1]:02d}", "yoy": a, "prior": b}
