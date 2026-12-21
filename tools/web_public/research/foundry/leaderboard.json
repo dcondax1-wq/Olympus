@@ -1,0 +1,27 @@
+{
+ "generated": "2026-12-21 14:25 UTC",
+ "tested": 0,
+ "survived": 0,
+ "n_variants_total": 0,
+ "lanes": [],
+ "notes": [],
+ "rules": {
+  "periods": "net > 0 and PF >= 1.15 in every period",
+  "placebo_side": "random-side placebo p < 0.05 after Holm (wave-wide)",
+  "placebo_time": "random-time placebo p < 0.05 after Holm (wave-wide)",
+  "dsr": "deflated Sharpe >= 0.95 with n_variants = the wave total",
+  "es": "same rules on ES: net > 0 over 2021-25",
+  "neighbours": "both neighbours net > 0 in 2021-25",
+  "month_share": "no single month > 40% of total profit",
+  "trades_week": "2-4 trades a week (or marked as a filter / add-on)",
+  "prop_fit": "prop numbers shown (max DD, 50K / 25K pass odds + days, correlation with LIT / ATLAS)"
+ },
+ "periods": [
+  "2021-10..2025-12",
+  "2026H1",
+  "2026Jul1-Oct16",
+  "FRESH Oct17-Dec17"
+ ],
+ "survivors": [],
+ "misses": []
+}

@@ -1,0 +1,89 @@
+[
+ {
+  "id": "rev-1",
+  "name": "RSI(2) reversion (Connors)",
+  "source": "Connors & Alvarez 2009",
+  "family": "revert",
+  "data": "NQ 5m",
+  "params": {
+   "or_min": 30
+  },
+  "neighbours": [
+   {
+    "params": {
+     "or_min": 15
+    },
+    "net_2021_25": 2000
+   },
+   {
+    "params": {
+     "or_min": 45
+    },
+    "net_2021_25": 1500
+   }
+  ],
+  "variants": 3,
+  "periods": [
+   {
+    "name": "2021-10..2025-12",
+    "trades": 200,
+    "per_week": 3.0,
+    "pf": 0.95,
+    "net": -500,
+    "usd_month": -41.666666666666664,
+    "max_dd": 1500,
+    "win_pct": 45
+   },
+   {
+    "name": "2026H1",
+    "trades": 40,
+    "per_week": 3.0,
+    "pf": 1.2,
+    "net": 300,
+    "usd_month": 25.0,
+    "max_dd": 1500,
+    "win_pct": 45
+   },
+   {
+    "name": "2026Jul1-Oct16",
+    "trades": 40,
+    "per_week": 3.0,
+    "pf": 1.2,
+    "net": 200,
+    "usd_month": 16.666666666666668,
+    "max_dd": 1500,
+    "win_pct": 45
+   },
+   {
+    "name": "FRESH Oct17-Dec17",
+    "trades": 40,
+    "per_week": 3.0,
+    "pf": 1.2,
+    "net": 100,
+    "usd_month": 8.333333333333334,
+    "max_dd": 1500,
+    "win_pct": 45
+   }
+  ],
+  "es": {
+   "net_2021_25": 1200
+  },
+  "placebo_p_side": 0.03,
+  "placebo_p_time": 0.2,
+  "dsr": 0.4,
+  "dsr_detail": null,
+  "month_share_max": 0.12,
+  "eval": {
+   "p50k": 0.55,
+   "days50k": 18,
+   "p25k": 0.5,
+   "days25k": 15
+  },
+  "corr_live": {
+   "lit_usd": 0.05
+  },
+  "verdict": "FAIL",
+  "why": "2021-25 lost; Zlarior account",
+  "why2": "Zlarior account $500 live"
+ }
+]
