@@ -500,3 +500,12 @@ oauth_token.json
 
 # stock lab caches (tools/stocks): raw prices + SEC extracts, never committed
 data/stocks_cache/
+# day-1221-exportall: EXPORT_ALL's local staging (tools/export_all.py), the NinjaTrader 1-minute history it assembles, and the
+# cloud copy of the PRIVATE data repo (tools/data_pull_private.py): market data stays out of this public repo
+data/export_all/
+data/export_all_tiny.json
+data/nt_hist/
+data/nt_hist_es/
+data/ltf/NQNT_1m.csv
+data/private/
+data/of_private/

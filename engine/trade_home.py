@@ -531,6 +531,7 @@ MORE_TOOLS = (
     ("50", "ATLAS late entry OFF", "tools/bat/LATE_ENTRY_OFF.bat"),
     ("51", "PC makeover: faster, sharp text, dark look, new wallpaper, tidy files", "tools/bat/PC_MAKEOVER.bat"),   # owner 2026-12-20
     ("52", "Undo PC makeover", "tools/bat/UNDO_PC_MAKEOVER.bat"),
+    ("55", "Export ALL market data to the cloud (one click, safe any time)", "tools/bat/EXPORT_ALL.bat"),   # day-1221-exportall (53/54 = LIT pause / resume, day-1221-litpause)
 )
 
 
