@@ -39,7 +39,8 @@ function fill() {
   const T = $('crGrTab');
   T.textContent = '';
   const rows = Object.keys(NAMES).map((k) => [k, (J.grades || {})[k] || { n: 0 }]);
-  rows.sort((a, b) => (b[1].n ? 1 : 0) - (a[1].n ? 1 : 0) || (b[1].weight || 0) - (a[1].weight || 0));
+  const tier = (g) => (g.n >= 20 ? 2 : g.n ? 1 : 0);             // a full record first, then the few, then the not-yet-graded
+  rows.sort((a, b) => tier(b[1]) - tier(a[1]) || (b[1].weight || 0) - (a[1].weight || 0));
   for (const [k, g] of rows) {
     const [cls, why] = verdict(g), li = el('li', `gr-row gr-${cls} sp-${k}`);
     const nm = el('div', 'gr-nm');
