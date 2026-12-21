@@ -476,6 +476,7 @@ if __name__ == "__main__":
         if "--evals" in sys.argv:      # recompute the prop-fit numbers from the saved trades (no strategy re-run)
             for r in res:
                 tr = pd.read_csv(os.path.join(HERE, f"trades_{r['id']}_NQ.csv"))
+                tr["day"] = pd.to_datetime(tr["day"])
                 r["eval"] = evals(tr)
                 r["dsr_detail"] = H.deflated_sharpe(H.daily(tr, sym="NQ"), N_VARIANTS)
                 r["es"]["net_2021_25"] = r["es"]["periods"][0]["net"] if r["es"]["periods"] else 0.0

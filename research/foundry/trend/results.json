@@ -235,7 +235,14 @@
   "verdict": "FAIL",
   "why": "periods 2021-10..2025-12, 2026H1, FRESH Oct17-Dec17; placebo side p 0.5473; placebo time p 0.5473; DSR 0.0128; month share None",
   "dsr_detail": {
-   "dsr": NaN
+   "sr_daily": -0.007,
+   "sr_annual": -0.11,
+   "sr0_daily": 0.0541,
+   "skew": 0.13,
+   "kurt": 72.63,
+   "T": 1337,
+   "n_variants": 24,
+   "dsr": 0.0128
   },
   "role": "strategy"
  },
@@ -430,7 +437,14 @@
   "verdict": "FAIL",
   "why": "periods 2021-10..2025-12, 2026H1, 2026Jul1-Oct16, FRESH Oct17-Dec17; placebo side p 1.0; placebo time p 0.8507; DSR 0.0; ES 2025 net <= 0; a neighbour loses 2021-25; month share None",
   "dsr_detail": {
-   "dsr": NaN
+   "sr_daily": -0.0254,
+   "sr_annual": -0.4,
+   "sr0_daily": 0.0541,
+   "skew": -29.51,
+   "kurt": 1017.34,
+   "T": 1337,
+   "n_variants": 24,
+   "dsr": 0.0
   },
   "role": "strategy"
  },
@@ -669,7 +683,14 @@
   "verdict": "FAIL",
   "why": "periods 2021-10..2025-12, 2026H1, 2026Jul1-Oct16, FRESH Oct17-Dec17; placebo side p 0.6965; placebo time p 0.9303; DSR 0.0047; ES 2025 net <= 0; a neighbour loses 2021-25; month share None",
   "dsr_detail": {
-   "dsr": NaN
+   "sr_daily": -0.0216,
+   "sr_annual": -0.34,
+   "sr0_daily": 0.0541,
+   "skew": 5.45,
+   "kurt": 179.77,
+   "T": 1337,
+   "n_variants": 24,
+   "dsr": 0.0047
   },
   "role": "strategy"
  },
@@ -912,7 +933,14 @@
   "verdict": "FAIL",
   "why": "periods 2021-10..2025-12, 2026H1, FRESH Oct17-Dec17; placebo side p 0.592; placebo time p 0.7512; DSR 0.0051; ES 2025 net <= 0; a neighbour loses 2021-25; month share None",
   "dsr_detail": {
-   "dsr": NaN
+   "sr_daily": -0.0172,
+   "sr_annual": -0.27,
+   "sr0_daily": 0.0541,
+   "skew": 1.72,
+   "kurt": 39.44,
+   "T": 1337,
+   "n_variants": 24,
+   "dsr": 0.0051
   },
   "role": "strategy"
  },
@@ -1152,7 +1180,14 @@
   "verdict": "FAIL",
   "why": "periods 2026H1; placebo time p 0.0697; DSR 0.4637; ES 2025 net <= 0; a neighbour loses 2021-25",
   "dsr_detail": {
-   "dsr": NaN
+   "sr_daily": 0.0517,
+   "sr_annual": 0.82,
+   "sr0_daily": 0.0541,
+   "skew": 0.81,
+   "kurt": 23.04,
+   "T": 1337,
+   "n_variants": 24,
+   "dsr": 0.4637
   },
   "role": "strategy"
  },
@@ -1392,7 +1427,14 @@
   "verdict": "FAIL",
   "why": "periods 2021-10..2025-12, 2026H1, 2026Jul1-Oct16, FRESH Oct17-Dec17; placebo side p 0.204; placebo time p 0.1095; DSR 0.0886; ES 2025 net <= 0; month share 0.679",
   "dsr_detail": {
-   "dsr": NaN
+   "sr_daily": 0.0175,
+   "sr_annual": 0.28,
+   "sr0_daily": 0.0541,
+   "skew": 0.76,
+   "kurt": 7.74,
+   "T": 1337,
+   "n_variants": 24,
+   "dsr": 0.0886
   },
   "role": "strategy"
  }
