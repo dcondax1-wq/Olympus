@@ -25,7 +25,7 @@
     rec: [], done: [], forming: null, V: [], vw: [], prof: null, cvd: [], imb: [],
     last: null, lastSide: 0, open: null, tape: [], tapeMin: 1, book: null, books: [], tickVol: {},
     levels: [], room: null, regime: null, draws: null, econ: null, days: null, gex: null, lite: null, liteAt: 0,
-    tog: { fp: true, heat: true, vwap: true, prof: true, lv: true },
+    tog: { fp: true, heat: true, vwap: true, prof: true, lv: true }, v3d: false, view3d: 'skyline',
     note: '', asofT: null, derivedAt: 0, needDerived: true,
     R: { i: 0, clock: 0, speed: 30, playing: true, prints: [], k: 0, hold: 0 },
     live: { stateFails: 0, fpFails: 0, tapeFails: 0, tapeOff: false, seen: [], since: 0, sbars: [], fp: [], t: null },
@@ -33,10 +33,10 @@
   var SPEEDS = [10, 30, 60, 120, 300];
   var START_HM = '11:05';
   var STATS = { frames: 0, draws: 0, ms: 0, max: 0, slow: 0 };
-  window.__tq = { S: S, stats: STATS, PUBLIC_PRICES: PUBLIC_PRICES };
+  window.__tq = { S: S, stats: STATS, PUBLIC_PRICES: PUBLIC_PRICES, ver: 0 };
 
-  try { var saved = JSON.parse(localStorage.getItem(LS) || 'null'); if (saved && saved.tog) Object.keys(S.tog).forEach(function (k) { if (typeof saved.tog[k] === 'boolean') S.tog[k] = saved.tog[k]; }); if (saved && [5, 15, 60].indexOf(saved.tf) >= 0) S.tf = saved.tf; } catch (e) { /* private mode */ }
-  function keep() { try { localStorage.setItem(LS, JSON.stringify({ tog: S.tog, tf: S.tf })); } catch (e) { /* private mode */ } }
+  try { var saved = JSON.parse(localStorage.getItem(LS) || 'null'); if (saved && saved.tog) Object.keys(S.tog).forEach(function (k) { if (typeof saved.tog[k] === 'boolean') S.tog[k] = saved.tog[k]; }); if (saved && [5, 15, 60].indexOf(saved.tf) >= 0) S.tf = saved.tf; if (saved && typeof saved.v3d === 'boolean') S.v3d = saved.v3d; if (saved && /^(skyline|canyon|terrain)$/.test(saved.view3d)) S.view3d = saved.view3d; } catch (e) { /* private mode */ }
+  function keep() { try { localStorage.setItem(LS, JSON.stringify({ tog: S.tog, tf: S.tf, v3d: S.v3d, view3d: S.view3d })); } catch (e) { /* private mode */ } }
 
   // ------------------------------------------------------------------ palette (from the CSS tokens: dark / light)
   var P = {}, HEAT = [];
@@ -572,7 +572,7 @@
     S.vw = T.vwap(S.V, S.bucket); S.cvd = T.cvd(S.V);
     S.prof = T.profile(bars, S.bucket);
     S.imb = S.V.map(function (b) { return b.cells.length ? T.imbalances(b.cells, S.bucket) : null; });
-    S.needDerived = false; S.derivedAt = performance.now();
+    S.needDerived = false; S.derivedAt = performance.now(); window.__tq.ver++;
     dirtyAll();
   }
   function dirtyAll() { [mainS, overS, fpS, fpO, domS, tapeS, flowS].forEach(function (s) { if (s) s.dirty = true; }); }
@@ -809,14 +809,53 @@
     }
     if (S.needDerived && ts - S.derivedAt > 90) derive();
     var t0 = performance.now(), drew = false;
-    if (mainS.dirty) { mainS.dirty = false; main.draw(); overS.dirty = true; drew = true; }
-    if (overS.dirty) { overS.dirty = false; main.drawOver(); drew = true; }
+    if (F3 && F3.on) F3.tick(ts);   // 3D Flow showing: the 2D chart waits (stays dirty) until Chart is picked again
+    else {
+      if (mainS.dirty) { mainS.dirty = false; main.draw(); overS.dirty = true; drew = true; pulseAt(); }
+      if (overS.dirty) { overS.dirty = false; main.drawOver(); drew = true; }
+    }
     if (visible.fp && fpS.dirty) { fpS.dirty = false; fpv.draw(); drew = true; }
     if (visible.flow && flowS.dirty) { flowS.dirty = false; drawFlow(flowS); drew = true; }
     if (visible.dom && domS.dirty) { domS.dirty = false; drawDom(domS); drew = true; }
     if (visible.tape && tapeS.dirty) { tapeS.dirty = false; drawTape(tapeS); drew = true; }
     if (drew) { var ms = performance.now() - t0; STATS.draws++; STATS.ms += ms; if (ms > STATS.max) STATS.max = ms; if (ms > 16) STATS.slow++; }
     words(false);
+  }
+
+  // the last price breathes on the 2D chart: a CSS ring on a small dot (no extra canvas work), placed after each chart draw
+  var pulseEl = null, pulseK = '';
+  function pulseAt() {
+    pulseEl = pulseEl || $('pulse'); var L = main.L, n = S.V.length;
+    if (!pulseEl || S.last == null || !n || !L || !L.pw) { if (pulseEl) pulseEl.hidden = true; return; }
+    var x = main.xOf(n - 1, n), y = main.yOf(S.last), ok = x > 0 && x < L.pw && y > L.top && y < L.top + L.mh;
+    pulseEl.hidden = !ok; if (!ok) return;
+    var k = Math.round(x) + ',' + Math.round(y) + ',' + S.lastSide; if (k === pulseK) return; pulseK = k;
+    pulseEl.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)';
+    pulseEl.setAttribute('data-side', S.lastSide < 0 ? 'down' : S.lastSide > 0 ? 'up' : 'flat');
+  }
+
+  // ================================================================== 3D FLOW (flow3d.js, loaded with import() the first time it is opened)
+  var F3 = null, f3Loading = false, noteTm = 0;
+  function note3d(msg) { var n = $('chartNote'); n.textContent = msg; n.hidden = false; clearTimeout(noteTm); noteTm = setTimeout(function () { n.hidden = true; }, 6000); }
+  function paintView() {
+    document.querySelectorAll('.tq-view button').forEach(function (b) { b.setAttribute('aria-pressed', String((b.getAttribute('data-view') === '3d') === S.v3d)); });
+    $('app').classList.toggle('is3d', S.v3d && !!F3);
+  }
+  function fail3d(why) { S.v3d = false; if (F3) F3.hide(); paintView(); dirtyAll(); main.lk = ''; note3d(why); }
+  function set3d(on, user) {
+    S.v3d = !!on; if (user) keep();
+    if (!S.v3d) { if (F3) F3.hide(); paintView(); dirtyAll(); main.lk = ''; return; }
+    if (F3) { F3.show(S.view3d); paintView(); return; }
+    if (f3Loading) return; f3Loading = true; paintView();
+    import('./flow3d.js?v=1').then(function (m) {
+      f3Loading = false;
+      if (!m.supported()) return fail3d('3D Flow needs WebGL, which this browser has switched off: showing the chart.');
+      F3 = m.mount(document.querySelector('.tq-chart'), { S: S, T: T, reduced: REDUCED,
+        onView: function (v) { S.view3d = v; keep(); }, onFail: fail3d });
+      if (!F3) return fail3d('3D Flow could not start the graphics (WebGL): showing the chart.');
+      if (S.v3d) F3.show(S.view3d); else F3.hide();
+      paintView();
+    }).catch(function () { f3Loading = false; fail3d('3D Flow did not load (offline?): showing the chart.'); });
   }
 
   // ================================================================== controls
@@ -837,6 +876,7 @@
     document.querySelectorAll('.tq-filt button').forEach(function (b) {
       b.addEventListener('click', function () { S.tapeMin = +b.getAttribute('data-min'); document.querySelectorAll('.tq-filt button').forEach(function (z) { z.setAttribute('aria-pressed', String(z === b)); }); tapeS.dirty = true; });
     });
+    document.querySelectorAll('.tq-view button').forEach(function (b) { b.addEventListener('click', function () { set3d(b.getAttribute('data-view') === '3d', true); }); });
     $('pp').addEventListener('click', function () { S.R.playing = !S.R.playing; $('pp').textContent = S.R.playing ? '❚❚' : '▶'; $('pp').setAttribute('aria-label', S.R.playing ? 'Pause' : 'Play'); });
     $('spd').addEventListener('click', function () { var i = SPEEDS.indexOf(S.R.speed); S.R.speed = SPEEDS[(i + 1) % SPEEDS.length]; $('spd').textContent = S.R.speed + '×'; });
     var sc = $('scrub');
@@ -893,7 +933,8 @@
     fpv = new Chart(fpS, null, { vol: false, heat: false, prof: false, vwap: true, lv: true, focus: true, pad: 0.4, timeH: 20, minSp: 40, maxSp: 400,
       sp0: function () { return Math.max(110, (fpS.w - 60) / 2.4); } });
     fpv.bind($('cFp'));
-    wire(); applyPhone(); fpv.sp = fpv.opt.sp0();
+    wire(); applyPhone(); fpv.sp = fpv.opt.sp0(); paintView();
+    if (S.v3d) set3d(true, false);
     requestAnimationFrame(frame);
     // the bots' public status words (the shared NQ feed: the same post every NQ page reads)
     try { if (window.NQ_FEED && window.NQ_FEED.subscribe) window.NQ_FEED.subscribe(function (j) { S.lite = j; S.liteAt = +j.t || 0; bots(); }); } catch (e) { /* no feed */ }

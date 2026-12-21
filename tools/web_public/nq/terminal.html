@@ -16,7 +16,7 @@
 <!-- QUANT TERMINAL (night-1221-quantview, owner 12-20: "a massive quant trading view ... black background with quant, order flow, DOM, all of it").
      Read only: market data and the bots' public status words; nothing here places, sizes or changes a trade. Everything drawn on canvas
      (one requestAnimationFrame loop, paused while the tab is hidden); text set with textContent only. Rules + numbers: tqcore.js. -->
-<link rel="stylesheet" href="terminal.css?v=1">
+<link rel="stylesheet" href="terminal.css?v=2">
 <script src="../pc_feed.js?v=n14"></script><script src="nqfeed.js?v=3"></script>
 </head>
 <body class="tq">
@@ -41,6 +41,10 @@
       <button type="button" data-t="prof" aria-pressed="true" title="Session volume profile: VPOC, value area high / low">Profile</button>
       <button type="button" data-t="lv" aria-pressed="true" title="LIT levels: prior day, overnight, opening range, sweep marks">Levels</button>
     </div>
+    <div class="tq-view" role="group" aria-label="Chart or 3D flow">
+      <button type="button" data-view="2d" aria-pressed="true" title="The 2D chart: candles, footprint, VWAP, profile">Chart</button>
+      <button type="button" data-view="3d" aria-pressed="false" title="3D Flow: Skyline, Canyon and Terrain views of the same order flow">3D Flow</button>
+    </div>
     <div class="tq-mode">
       <span class="tq-badge" id="badge" data-mode="loading" role="status">Loading</span>
       <span class="tq-asof" id="asof"></span>
@@ -56,6 +60,7 @@
   <section class="tq-chart" aria-label="NQ chart">
     <canvas id="cMain"></canvas><canvas id="cOver" class="tq-over"></canvas>
     <div class="tq-legend" id="legend"></div>
+    <i class="tq-pulse" id="pulse" aria-hidden="true" hidden></i>
     <div class="tq-note" id="chartNote" hidden></div>
   </section>
 
@@ -104,6 +109,6 @@
   <p class="tq-foot" id="foot">Market data only: nothing on this page places, sizes or changes a trade.</p>
 </div>
 <script src="tqcore.js?v=1"></script>
-<script src="terminal.js?v=1"></script>
+<script src="terminal.js?v=2"></script>
 </body>
 </html>
