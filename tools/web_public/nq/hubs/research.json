@@ -1,13 +1,13 @@
 {
 "id":"research",
 "title":"Research galaxy",
-"asof":"2026-12-20T10:20 ET",
-"headline":"309 research write-ups: 49 kept, 90 rejected, 18 still being tested. 57% of tested ideas failed the proof. this week: edge tests.",
+"asof":"2026-12-20T21:44 ET",
+"headline":"314 research write-ups: 49 kept, 91 rejected, 18 still being tested. 58% of tested ideas failed the proof. this week: new markets.",
 "counts":{
 "kept":49,
 "testing":18,
-"rejected":90,
-"note":152
+"rejected":91,
+"note":156
 },
 "findings":[
 {
@@ -452,6 +452,39 @@
 "v":"note",
 "t":"Olympus Data City",
 "s":"Tools/datacity turns CME NQ1! 5m 2021-11 - 2026-10 plus the PC's NinjaTrader bars to 2026-11-02 into 375,079 events, each a mini-backtest."
+},
+{
+"id":"d7830cef",
+"d":"",
+"v":"note",
+"t":"Does the edge still hold?",
+"s":"Plan written before the runs."
+},
+{
+"id":"45a22163",
+"d":"",
+"v":"note",
+"t":"Do the bots trade worse on CPI / Fed / jobs / earnings days?"
+},
+{
+"id":"0c9efa75",
+"d":"",
+"v":"note",
+"t":"Were the old backtests aiming at the wrong target?",
+"s":"Short answer: yes, a little, and fixing it changes nothing important. the live strategy still loses in 2021-25, the second strategy is still thin there, 2026 is still the good year. The live bots were never affected."
+},
+{
+"id":"2a2c257f",
+"d":"2026-12-20",
+"v":"rejected",
+"t":"New markets",
+"s":"The whole chain for a second, non-Nasdaq market is built and tested. it needs one TradingView export for recent weeks and the NinjaTrader 1-minute exports for the full proof."
+},
+{
+"id":"f11d5656",
+"d":"",
+"v":"note",
+"t":"How much can we make a month from January?"
 },
 {
 "id":"3250f871",
@@ -2087,6 +2120,13 @@
 ],
 "week":[
 {
+"id":"2a2c257f",
+"d":"2026-12-20",
+"t":"New markets",
+"s":"The whole chain for a second, non-Nasdaq market is built and tested. it needs one TradingView export for recent weeks and the NinjaTrader 1-minute exports for the full proof.",
+"v":"rejected"
+},
+{
 "d":"2026-12-17",
 "t":"Edge tests",
 "s":"Minis rescue nothing. Look deeper: the only NQ effect above costs in every span is the opening drive and it LOSES on ES in 2026.",
@@ -2106,14 +2146,6 @@
 "t":"EMPIRE breakout result",
 "s":"No variant makes money in all three spans.",
 "v":"note",
-"older":true
-},
-{
-"id":"ad9710f0",
-"d":"2026-11-28",
-"t":"Setup grades",
-"s":"For you: the grade only works on the months it was fitted on, so betting bigger on 'good' setups is betting bigger on noise. keep today's size.",
-"v":"rejected",
 "older":true
 }
 ],

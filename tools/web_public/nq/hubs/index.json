@@ -8,74 +8,142 @@
   "orderflow",
   "edge"
  ],
- "asof": "2026-12-18T23:31:53-05:00",
+ "asof": "2026-12-20T21:44:14-05:00",
  "nightly": {
-  "started": "2026-12-18T23:29:44-05:00",
+  "started": "2026-12-20T21:41:53-05:00",
   "steps": {
    "ofrestore": {
     "ok": true,
     "rc": 0,
-    "s": 2.2,
-    "tail": "store: 0 day(s) restored from branch of-store, 0 seeded from branch of-days; 53 order-flow days here"
+    "s": 4.2,
+    "tail": "store: 0 day(s) restored from branch of-store, 0 seeded from branch of-days; 56 order-flow days here"
    },
    "hubs": {
     "dayplan": {
      "ok": true,
-     "s": 9.0,
-     "changed": false,
-     "tail": "dayplan: 2026-12-18 09:25 ET (NY)  6286 bytes -> tools/web_public/nq/hubs/dayplan.json"
+     "s": 7.5,
+     "changed": true,
+     "tail": "dayplan: 2026-12-18 09:25 ET (NY)  6334 bytes -> tools/web_public/nq/hubs/dayplan.json"
     },
     "news": {
      "ok": true,
-     "s": 19.0,
+     "s": 16.0,
      "changed": true,
-     "tail": "wrote tools/web_public/nq/hubs/news.json (20275 bytes)"
+     "tail": "wrote tools/web_public/nq/hubs/news.json (20271 bytes)"
     },
     "liquidity": {
      "ok": true,
-     "s": 14.8,
+     "s": 12.2,
      "changed": false,
      "tail": "liquidity hub -> tools/web_public/nq/hubs/liquidity.json (17.5 KB): Dealers lean lower: 27,879.25 (prior-day VWAP) is the most likely visit at 43%. Distance and"
     },
     "twins": {
      "ok": true,
-     "s": 2.3,
+     "s": 2.4,
      "changed": true,
      "tail": "twins hub -> tools/web_public/nq/hubs/twins.json (3181 bytes): The bot's memory finds the past trades most like today's, but it does NOT pick winners: in"
     },
     "intermarket": {
      "ok": true,
-     "s": 10.6,
+     "s": 9.1,
      "changed": false,
      "tail": "}"
     },
     "orderflow": {
      "ok": true,
-     "s": 7.1,
-     "changed": false,
-     "tail": "Wed Nov 25: passive buyers (responsive buying from below value), closed BELOW yesterday's value (VAL 26131.00). Tape patterns: 0 of 9 predict the next hour bett"
+     "s": 6.8,
+     "changed": true,
+     "tail": "Wed Dec 16: passive buyers (initiative buying), closed ABOVE yesterday's value (VAH 26375.25). Tape patterns: 0 of 9 predict the next hour better than the clock"
     },
     "edge": {
      "ok": true,
-     "s": 0.5,
+     "s": 0.7,
      "changed": false,
-     "tail": "edge hub -> /home/user/olympus/tools/web_public/nq/hubs/edge.json (3468 bytes): Context ranks setups (ATLAS top-third trades won 2.2x as often as the bottom thi"
+     "tail": "edge hub -> /home/user/Olympus/tools/web_public/nq/hubs/edge.json (3468 bytes): Context ranks setups (ATLAS top-third trades won 2.2x as often as the bottom thi"
     }
    },
    "grade": {
     "ok": true,
-    "s": 27.6,
+    "s": 24.3,
     "text": "2026-12-18: the brain called 8 of 13 right (44 of 65 proven calls right over 6 day(s))",
     "tail": "2026-12-18: the brain called 8 of 13 right -> tools/web_public/nq/hubs/today_grade.json"
    },
    "leaks": {
     "ok": true,
-    "s": 0.1,
+    "s": 0.5,
     "tail": "wrote research/leaks/ledger.json + tools/web_public/trading/leaks.json"
+   },
+   "datahubs": {
+    "gamma": {
+     "ok": true,
+     "s": 0.1,
+     "changed": true,
+     "tail": "gamma: 250 days to 2026-12-18, GEX 8.51 bn (positive), DIX 0.471"
+    },
+    "twin_days": {
+     "ok": true,
+     "s": 3.1,
+     "changed": true,
+     "tail": "twin days: 2026-12-18 -> twins 2026-01-09, 2022-03-22, 2022-03-18, 2023-11-20, 2023-12-11; 4 of 5 twins went down the next session; walk-forward 645/1253 (alway"
+    },
+    "crawler": {
+     "ok": true,
+     "s": 11.4,
+     "changed": true,
+     "tail": "crawler: 14 docs, 71 observations, memory 71 (0 updated today); 1 releases ahead, 1 catches; sources {'nq': 'ok', 'fomc': 'ok', 'ust': 'ok', 'sec-nvda': 'ok', '"
+    },
+    "bell": {
+     "ok": true,
+     "s": 0.2,
+     "changed": true,
+     "tail": "bell: NQ overnight: -164 points (-0.59%), 27,696.25 to 27,532.00, into 12-18 08:00 ET (the latest bars on file; today's are not in yet). | No big releases today"
+    },
+    "earnings": {
+     "ok": true,
+     "s": 6.3,
+     "changed": true,
+     "tail": "earnings: 8 companies, 97 prints, avg |NQ move| 1.324% vs 0.943% other nights; next {'tick': 'MSFT', 'd': '2027-01-27', 'label': 'expected'}; sources {'NVDA': '"
+    },
+    "rates": {
+     "ok": true,
+     "s": 2.8,
+     "changed": true,
+     "tail": "rates: 260 curve days to 2026-12-18, 10y 4.98% 2s10s 17 bp; FOMC next 2027-01-27, latest 2026-12-09 vs 2026-10-28; NQ 24 decision days; sources {'curve': 'ok', "
+    },
+    "terrain": {
+     "ok": true,
+     "s": 1.4,
+     "changed": true,
+     "tail": "terrain: Expected range next session: plus or minus 417 points (from VXN 23.5); Friday Dec 18 moved 767 points, wider than a usual Friday (473). -> tools/web_pu"
+    },
+    "vol": {
+     "ok": true,
+     "s": 1.4,
+     "changed": true,
+     "tail": "vol: VXN 23.5 (normal for NQ, higher than 56% of days since 2021): the options market expects about plus or minus 417 points next session; the curve is calm (co"
+    },
+    "events": {
+     "ok": true,
+     "s": 0.4,
+     "changed": true,
+     "tail": "events.json: 22 releases 2026-12-20 -> 2027-01-23, feed ok; Next big US release: Core PCE Price Index m/m, Wed Dec 23 at 8:30 AM ET; the busiest day of the next"
+    },
+    "research": {
+     "ok": true,
+     "s": 0.8,
+     "changed": true,
+     "tail": "research.json: 314 findings, 10 on the live path, 4 this week; 314 research write-ups: 49 kept, 91 rejected, 18 still being tested. 58% of tested ideas failed t"
+    },
+    "liq_walls": {
+     "ok": true,
+     "s": 1.0,
+     "changed": true,
+     "tail": "liq_walls: 1338 sessions to 2026-12-18: A wall of resting stops within a quarter of a day's range was traded through the next session 82% of the time; one more "
+    }
    }
   },
   "ok": true,
   "failed": [],
-  "finished": "2026-12-18T23:31:53-05:00"
+  "finished": "2026-12-20T21:44:14-05:00"
  }
 }

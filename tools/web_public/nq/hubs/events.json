@@ -1,14 +1,14 @@
 {
  "id": "events",
  "title": "Event clock",
- "asof": "2026-12-20T10:09 ET",
+ "asof": "2026-12-20T21:44 ET",
  "from": "2026-12-20",
  "to": "2027-01-23",
  "headline": "Next big US release: Core PCE Price Index m/m, Wed Dec 23 at 8:30 AM ET; the busiest day of the next 7 is Wed Dec 23 (2 big, 0 medium, 6 small).",
  "feed": {
   "ok": true,
   "rows": 16,
-  "asof": "2026-12-20 10:09 ET"
+  "asof": "2026-12-20 21:44 ET"
  },
  "sources": {
   "events_csv": true,
@@ -475,6 +475,6 @@
    "settle": 5
   }
  },
- "react_src": "NQ futures 1m/5m bars at past releases (nq/hubs/news.json, 2026-12-18T23:29 ET)",
+ "react_src": "NQ futures 1m/5m bars at past releases (nq/hubs/news.json, 2026-12-20T21:42 ET)",
  "note": "Times ET. Impact: high = can swing NQ hard, medium = often moves it, low = rarely. Forecast and previous come from a free week calendar; it has no actual figure."
 }

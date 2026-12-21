@@ -1,7 +1,7 @@
 {
  "id": "news",
  "title": "News reactions",
- "asof": "2026-12-18T23:29 ET",
+ "asof": "2026-12-20T21:42 ET",
  "headline": "Next big one: Jobless claims Thu 08:30 ET - 4 times in 5 NQ runs less than 130 pts ($260 per MNQ) within the hour; size it, don't guess its direction.",
  "today": [
   {
@@ -98,38 +98,38 @@
   },
   {
    "k": "Does the first 5-min move tell you where it is at 60 min? (Holm over 8 kinds)",
-   "v": "CPI continues 27% vs 52% on plain days (Holm p 0.023). Everything else: a coin flip like any other hour.",
+   "v": "CPI continues 27% vs 53% on plain days (Holm p 0.022). Everything else: a coin flip like any other hour.",
    "n": 561
   },
   {
    "k": "Plain day at 08:15 (baseline)",
    "v": "15m 10 / 60m 25 pts; continues 52% / fades 37%; both-way sweep 31%; day range 0.87x ATR",
-   "n": 468
+   "n": 469
   },
   {
    "k": "Plain day at 08:30 (baseline)",
-   "v": "15m 16 / 60m 26 pts; continues 52% / fades 34%; both-way sweep 28%; day range 0.87x ATR",
-   "n": 468
+   "v": "15m 16 / 60m 26 pts; continues 53% / fades 34%; both-way sweep 28%; day range 0.87x ATR",
+   "n": 469
   },
   {
    "k": "Plain day at 09:45 (baseline)",
    "v": "15m 29 / 60m 61 pts; continues 51% / fades 39%; both-way sweep 25%; day range 0.87x ATR",
-   "n": 468
+   "n": 469
   },
   {
    "k": "Plain day at 10:00 (baseline)",
    "v": "15m 27 / 60m 55 pts; continues 53% / fades 34%; both-way sweep 11%; day range 0.87x ATR",
-   "n": 468
+   "n": 469
   },
   {
    "k": "Plain day at 14:00 (baseline)",
    "v": "15m 14 / 60m 26 pts; continues 48% / fades 41%; both-way sweep 23%; day range 0.88x ATR",
-   "n": 449
+   "n": 450
   },
   {
    "k": "Plain day at 14:30 (baseline)",
    "v": "15m 13 / 60m 26 pts; continues 50% / fades 40%; both-way sweep 23%; day range 0.88x ATR",
-   "n": 449
+   "n": 450
   },
   {
    "k": "LIT backtest on high-impact days (since 2022-05-04, costs in)",
@@ -587,179 +587,179 @@
  },
  "baseline": {
   "08:15": {
-   "n": 468,
+   "n": 469,
    "mv1": {
-    "n": 129,
-    "med_pts": 4.5,
-    "p80_pts": 10.9,
+    "n": 130,
+    "med_pts": 4.4,
+    "p80_pts": 10.7,
     "med_atr": 0.008,
-    "exc_med_u": 0.3369,
-    "exc_p80_u": 0.5968
+    "exc_med_u": 0.3368,
+    "exc_p80_u": 0.5943
    },
    "mv5": {
-    "n": 468,
+    "n": 469,
     "med_pts": 6.0,
     "p80_pts": 13.0,
     "med_atr": 0.017,
     "exc_med_u": 0.5523,
-    "exc_p80_u": 0.9462
+    "exc_p80_u": 0.945
    },
    "mv15": {
-    "n": 468,
+    "n": 469,
     "med_pts": 10.5,
     "p80_pts": 22.9,
     "med_atr": 0.029,
-    "exc_med_u": 1.0078,
-    "exc_p80_u": 1.6805
+    "exc_med_u": 1.0069,
+    "exc_p80_u": 1.68
    },
    "mv60": {
-    "n": 468,
+    "n": 469,
     "med_pts": 24.8,
     "p80_pts": 48.9,
     "med_atr": 0.069,
-    "exc_med_u": 2.35,
-    "exc_p80_u": 3.5821
+    "exc_med_u": 2.3466,
+    "exc_p80_u": 3.5781
    },
    "cont": {
-    "n": 461,
-    "continues": 52.3,
+    "n": 462,
+    "continues": 52.2,
     "holds": 10.8,
-    "fades": 36.9
+    "fades": 37.0
    },
    "settle_med": 0.0,
    "settle_p80": 15.0,
    "day_x_med": 0.87,
-   "sweep2": 31.2
+   "sweep2": 31.1
   },
   "08:30": {
-   "n": 468,
+   "n": 469,
    "mv1": {
-    "n": 129,
+    "n": 130,
     "med_pts": 6.5,
-    "p80_pts": 12.9,
+    "p80_pts": 12.8,
     "med_atr": 0.012,
-    "exc_med_u": 0.4493,
-    "exc_p80_u": 0.7417
+    "exc_med_u": 0.4488,
+    "exc_p80_u": 0.7411
    },
    "mv5": {
-    "n": 468,
+    "n": 469,
     "med_pts": 9.2,
-    "p80_pts": 21.7,
+    "p80_pts": 21.6,
     "med_atr": 0.025,
-    "exc_med_u": 0.8125,
-    "exc_p80_u": 1.4348
+    "exc_med_u": 0.8117,
+    "exc_p80_u": 1.4341
    },
    "mv15": {
-    "n": 468,
+    "n": 469,
     "med_pts": 16.0,
     "p80_pts": 34.4,
     "med_atr": 0.044,
-    "exc_med_u": 1.3177,
-    "exc_p80_u": 2.3823
+    "exc_med_u": 1.3133,
+    "exc_p80_u": 2.3762
    },
    "mv60": {
-    "n": 468,
-    "med_pts": 26.4,
-    "p80_pts": 55.4,
+    "n": 469,
+    "med_pts": 26.5,
+    "p80_pts": 56.0,
     "med_atr": 0.069,
-    "exc_med_u": 2.4666,
-    "exc_p80_u": 3.7909
+    "exc_med_u": 2.4702,
+    "exc_p80_u": 3.7979
    },
    "cont": {
-    "n": 463,
-    "continues": 52.5,
-    "holds": 13.2,
+    "n": 464,
+    "continues": 52.6,
+    "holds": 13.1,
     "fades": 34.3
    },
    "settle_med": 0.0,
    "settle_p80": 10.0,
    "day_x_med": 0.87,
-   "sweep2": 27.8
+   "sweep2": 27.9
   },
   "09:45": {
-   "n": 468,
+   "n": 469,
    "mv1": {
-    "n": 129,
+    "n": 130,
     "med_pts": 14.5,
-    "p80_pts": 30.3,
-    "med_atr": 0.029,
-    "exc_med_u": 1.0945,
-    "exc_p80_u": 1.6497
+    "p80_pts": 30.0,
+    "med_atr": 0.028,
+    "exc_med_u": 1.1046,
+    "exc_p80_u": 1.6458
    },
    "mv5": {
-    "n": 468,
-    "med_pts": 19.4,
+    "n": 469,
+    "med_pts": 19.2,
     "p80_pts": 39.5,
     "med_atr": 0.052,
-    "exc_med_u": 1.7114,
-    "exc_p80_u": 2.5608
+    "exc_med_u": 1.7112,
+    "exc_p80_u": 2.5541
    },
    "mv15": {
-    "n": 468,
-    "med_pts": 29.1,
-    "p80_pts": 66.6,
+    "n": 469,
+    "med_pts": 29.2,
+    "p80_pts": 66.4,
     "med_atr": 0.083,
-    "exc_med_u": 2.774,
-    "exc_p80_u": 4.2302
+    "exc_med_u": 2.7763,
+    "exc_p80_u": 4.226
    },
    "mv60": {
-    "n": 468,
-    "med_pts": 60.9,
+    "n": 469,
+    "med_pts": 61.0,
     "p80_pts": 122.2,
     "med_atr": 0.169,
-    "exc_med_u": 5.206,
-    "exc_p80_u": 8.1379
+    "exc_med_u": 5.199,
+    "exc_p80_u": 8.1322
    },
    "cont": {
-    "n": 465,
-    "continues": 51.0,
+    "n": 466,
+    "continues": 51.1,
     "holds": 9.9,
     "fades": 39.1
    },
    "settle_med": 0.0,
    "settle_p80": 15.0,
    "day_x_med": 0.87,
-   "sweep2": 25.0
+   "sweep2": 24.9
   },
   "10:00": {
-   "n": 468,
+   "n": 469,
    "mv1": {
-    "n": 129,
+    "n": 130,
     "med_pts": 13.0,
     "p80_pts": 26.6,
     "med_atr": 0.022,
-    "exc_med_u": 0.9671,
-    "exc_p80_u": 1.5873
+    "exc_med_u": 0.9716,
+    "exc_p80_u": 1.5882
    },
    "mv5": {
-    "n": 468,
-    "med_pts": 18.4,
+    "n": 469,
+    "med_pts": 18.5,
     "p80_pts": 37.0,
     "med_atr": 0.049,
-    "exc_med_u": 1.7192,
-    "exc_p80_u": 2.7207
+    "exc_med_u": 1.7208,
+    "exc_p80_u": 2.7189
    },
    "mv15": {
-    "n": 468,
+    "n": 469,
     "med_pts": 27.0,
     "p80_pts": 64.8,
     "med_atr": 0.075,
-    "exc_med_u": 2.6213,
-    "exc_p80_u": 4.351
+    "exc_med_u": 2.6231,
+    "exc_p80_u": 4.3499
    },
    "mv60": {
-    "n": 468,
+    "n": 469,
     "med_pts": 55.2,
-    "p80_pts": 114.2,
+    "p80_pts": 114.4,
     "med_atr": 0.15,
-    "exc_med_u": 4.5642,
-    "exc_p80_u": 7.8952
+    "exc_med_u": 4.572,
+    "exc_p80_u": 7.9732
    },
    "cont": {
-    "n": 465,
-    "continues": 53.1,
-    "holds": 12.5,
-    "fades": 34.4
+    "n": 466,
+    "continues": 53.0,
+    "holds": 12.4,
+    "fades": 34.5
    },
    "settle_med": 0.0,
    "settle_p80": 15.0,
@@ -767,44 +767,44 @@
    "sweep2": 10.9
   },
   "14:00": {
-   "n": 449,
+   "n": 450,
    "mv1": {
-    "n": 124,
+    "n": 125,
     "med_pts": 6.5,
-    "p80_pts": 13.7,
-    "med_atr": 0.012,
-    "exc_med_u": 0.471,
-    "exc_p80_u": 0.7936
+    "p80_pts": 13.6,
+    "med_atr": 0.011,
+    "exc_med_u": 0.4649,
+    "exc_p80_u": 0.7914
    },
    "mv5": {
-    "n": 449,
+    "n": 450,
     "med_pts": 9.2,
     "p80_pts": 17.6,
     "med_atr": 0.024,
-    "exc_med_u": 0.8524,
-    "exc_p80_u": 1.3886
+    "exc_med_u": 0.8506,
+    "exc_p80_u": 1.388
    },
    "mv15": {
-    "n": 449,
+    "n": 450,
     "med_pts": 14.0,
-    "p80_pts": 28.9,
-    "med_atr": 0.036,
-    "exc_med_u": 1.3506,
-    "exc_p80_u": 2.2536
+    "p80_pts": 29.1,
+    "med_atr": 0.037,
+    "exc_med_u": 1.3515,
+    "exc_p80_u": 2.2531
    },
    "mv60": {
-    "n": 449,
-    "med_pts": 26.5,
-    "p80_pts": 56.4,
-    "med_atr": 0.067,
-    "exc_med_u": 2.6069,
-    "exc_p80_u": 4.2716
+    "n": 450,
+    "med_pts": 26.0,
+    "p80_pts": 56.3,
+    "med_atr": 0.066,
+    "exc_med_u": 2.6035,
+    "exc_p80_u": 4.2702
    },
    "cont": {
-    "n": 449,
-    "continues": 48.3,
+    "n": 450,
+    "continues": 48.2,
     "holds": 10.9,
-    "fades": 40.8
+    "fades": 40.9
    },
    "settle_med": 0.0,
    "settle_p80": 15.0,
@@ -812,49 +812,49 @@
    "sweep2": 22.9
   },
   "14:30": {
-   "n": 449,
+   "n": 450,
    "mv1": {
-    "n": 124,
+    "n": 125,
     "med_pts": 5.2,
-    "p80_pts": 11.9,
+    "p80_pts": 11.8,
     "med_atr": 0.01,
-    "exc_med_u": 0.4258,
-    "exc_p80_u": 0.7289
+    "exc_med_u": 0.4257,
+    "exc_p80_u": 0.7284
    },
    "mv5": {
-    "n": 449,
+    "n": 450,
     "med_pts": 8.8,
     "p80_pts": 18.1,
-    "med_atr": 0.024,
-    "exc_med_u": 0.8298,
-    "exc_p80_u": 1.2806
+    "med_atr": 0.023,
+    "exc_med_u": 0.8295,
+    "exc_p80_u": 1.28
    },
    "mv15": {
-    "n": 449,
+    "n": 450,
     "med_pts": 13.0,
-    "p80_pts": 30.6,
+    "p80_pts": 30.4,
     "med_atr": 0.035,
-    "exc_med_u": 1.3373,
-    "exc_p80_u": 2.2291
+    "exc_med_u": 1.3364,
+    "exc_p80_u": 2.229
    },
    "mv60": {
-    "n": 449,
+    "n": 450,
     "med_pts": 25.8,
     "p80_pts": 58.8,
     "med_atr": 0.072,
-    "exc_med_u": 2.5689,
-    "exc_p80_u": 4.3828
+    "exc_med_u": 2.5661,
+    "exc_p80_u": 4.3812
    },
    "cont": {
-    "n": 445,
-    "continues": 49.7,
+    "n": 446,
+    "continues": 49.6,
     "holds": 10.3,
-    "fades": 40.0
+    "fades": 40.1
    },
    "settle_med": 0.0,
    "settle_p80": 20.0,
    "day_x_med": 0.88,
-   "sweep2": 23.2
+   "sweep2": 23.1
   }
  },
  "next": [
