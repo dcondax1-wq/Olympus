@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en" data-oc data-oc-area="trading" class="tq-html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="../renaissance/theme.js?v=2"></script><!-- the light / dark switch (one choice for the whole app), before the CSS: no flash -->
+<title>Quant Terminal</title>
+<meta name="description" content="NQ quant terminal: candles with session VWAP bands, footprint (bid x ask per price) with imbalances, delta and cumulative delta, the session volume profile (VPOC / VAH / VAL), a DOM ladder, time and sales, a liquidity heatmap and the quant strip (levels, regime, dealer gamma, news, what the bots wait for). Replay of the last recorded session on the public site; live on the PC's private link.">
+<meta name="theme-color" content="#05070a">
+<meta name="color-scheme" content="dark light">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<!-- QUANT TERMINAL (night-1221-quantview, owner 12-20: "a massive quant trading view ... black background with quant, order flow, DOM, all of it").
+     Read only: market data and the bots' public status words; nothing here places, sizes or changes a trade. Everything drawn on canvas
+     (one requestAnimationFrame loop, paused while the tab is hidden); text set with textContent only. Rules + numbers: tqcore.js. -->
+<link rel="stylesheet" href="terminal.css?v=1">
+<script src="../pc_feed.js?v=n14"></script><script src="nqfeed.js?v=3"></script>
+</head>
+<body class="tq">
+<div class="tq-app" id="app" data-mode="loading">
+  <header class="tq-top">
+    <a class="tq-back" href="../renaissance/trading.html" aria-label="Back to Trading">&#8592;</a>
+    <div class="tq-brand"><b>Quant Terminal</b><span class="tq-sym">NQ1! <i>CME</i></span></div>
+    <div class="tq-quote" aria-live="off">
+      <b class="tq-last" id="qLast">–</b>
+      <span class="tq-chg" id="qChg"></span>
+    </div>
+    <div class="tq-tf" role="group" aria-label="Time frame">
+      <button type="button" data-tf="1" disabled title="1-minute bars need the live tick feed">1m</button>
+      <button type="button" data-tf="5" aria-pressed="true">5m</button>
+      <button type="button" data-tf="15">15m</button>
+      <button type="button" data-tf="60">1h</button>
+    </div>
+    <div class="tq-tog" role="group" aria-label="Layers">
+      <button type="button" data-t="fp" aria-pressed="true" title="Footprint: bid x ask at each price (zoom in for the numbers)">Footprint</button>
+      <button type="button" data-t="heat" aria-pressed="true" title="Liquidity heatmap underlay">Heatmap</button>
+      <button type="button" data-t="vwap" aria-pressed="true" title="Session VWAP with 1 and 2 standard deviation bands">VWAP</button>
+      <button type="button" data-t="prof" aria-pressed="true" title="Session volume profile: VPOC, value area high / low">Profile</button>
+      <button type="button" data-t="lv" aria-pressed="true" title="LIT levels: prior day, overnight, opening range, sweep marks">Levels</button>
+    </div>
+    <div class="tq-mode">
+      <span class="tq-badge" id="badge" data-mode="loading" role="status">Loading</span>
+      <span class="tq-asof" id="asof"></span>
+    </div>
+    <div class="tq-play" id="play" hidden>
+      <button type="button" id="pp" aria-label="Pause">&#10074;&#10074;</button>
+      <button type="button" id="spd" aria-label="Replay speed">30&times;</button>
+      <input type="range" id="scrub" min="0" max="1" value="0" step="1" aria-label="Replay position">
+    </div>
+    <span class="tq-slot" data-theme-slot></span>
+  </header>
+
+  <section class="tq-chart" aria-label="NQ chart">
+    <canvas id="cMain"></canvas><canvas id="cOver" class="tq-over"></canvas>
+    <div class="tq-legend" id="legend"></div>
+    <div class="tq-note" id="chartNote" hidden></div>
+  </section>
+
+  <nav class="tq-tabs" id="tabs" aria-label="Panels">
+    <button type="button" data-p="dom" aria-selected="true">DOM</button>
+    <button type="button" data-p="tape">Tape</button>
+    <button type="button" data-p="fp">Footprint</button>
+    <button type="button" data-p="flow">Delta</button>
+    <button type="button" data-p="quant">Quant</button>
+  </nav>
+
+  <div class="tq-panes" id="panes">
+    <section class="tq-pane tq-dom" id="p-dom" data-p="dom" aria-label="DOM ladder">
+      <div class="tq-ph"><h2>DOM</h2><span class="tq-sub" id="domSub"></span></div>
+      <div class="tq-cv"><canvas id="cDom"></canvas></div>
+    </section>
+    <section class="tq-pane tq-tape" id="p-tape" data-p="tape" aria-label="Time and sales">
+      <div class="tq-ph"><h2>Time &amp; sales</h2>
+        <div class="tq-filt" role="group" aria-label="Size filter">
+          <button type="button" data-min="1" aria-pressed="true">All</button><button type="button" data-min="5">5+</button><button type="button" data-min="10">10+</button><button type="button" data-min="25">25+</button>
+        </div>
+      </div>
+      <div class="tq-cv"><canvas id="cTape"></canvas></div>
+    </section>
+    <section class="tq-pane tq-fpp" id="p-fp" data-p="fp" aria-label="Footprint">
+      <div class="tq-ph"><h2>Footprint</h2><span class="tq-sub">sell &times; buy per 2 pts</span></div>
+      <div class="tq-cv"><canvas id="cFp"></canvas></div>
+    </section>
+    <section class="tq-pane tq-flow" id="p-flow" data-p="flow" aria-label="Delta and cumulative delta">
+      <div class="tq-ph"><h2>Delta <i>&amp;</i> CVD</h2><span class="tq-sub" id="cvdSub"></span></div>
+      <div class="tq-cv"><canvas id="cCvd"></canvas></div>
+    </section>
+    <section class="tq-pane tq-quant" id="p-quant" data-p="quant" aria-label="Quant strip">
+      <div class="tq-qgrid">
+        <article class="tq-card tq-bot"><h3>Bots</h3><p id="botLine">–</p><small id="botSrc"></small></article>
+        <article class="tq-card"><h3>Session</h3><dl class="tq-kv" id="sess"></dl></article>
+        <article class="tq-card"><h3>Levels</h3><ul class="tq-lv" id="lvList"></ul></article>
+        <article class="tq-card"><h3>Regime</h3><p class="tq-big" id="regime">–</p><small id="regLine"></small><canvas class="tq-spark" id="cAtr" height="34"></canvas></article>
+        <article class="tq-card"><h3>Dealer gamma</h3><p class="tq-big" id="gex">–</p><small id="gexLine"></small></article>
+        <article class="tq-card"><h3>News</h3><ul class="tq-ev" id="evList"></ul></article>
+        <article class="tq-card"><h3>Liquidity draws</h3><ul class="tq-lv" id="drawList"></ul><small id="drawNote"></small></article>
+        <article class="tq-card"><h3>Recorded days</h3><canvas class="tq-spark" id="cDays" height="54"></canvas><small id="daysLine"></small></article>
+      </div>
+    </section>
+  </div>
+  <p class="tq-foot" id="foot">Market data only: nothing on this page places, sizes or changes a trade.</p>
+</div>
+<script src="tqcore.js?v=1"></script>
+<script src="terminal.js?v=1"></script>
+</body>
+</html>
