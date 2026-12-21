@@ -7,7 +7,7 @@ type: "markets"
 # ZEUS Markets
 
 > [!abstract] What Olympus learned about the market
-> 71 Scout facts from 7 sources · 13 Data hubs. Rebuilt every night.
+> 80 Scout facts from 8 sources · 13 Data hubs. Rebuilt every night.
 
 ## Scout, the crawler (one note per source)
 
@@ -15,6 +15,7 @@ type: "markets"
 - [[Scout Fed|Fed]]: 4 facts
 - [[Scout Yields|Yields]]: 4 facts
 - [[Scout NQ|NQ]]: 6 facts
+- [[Scout Jobs and CPI|Jobs and CPI]]: 4 facts
 - [[Scout Earnings|Earnings]]: 8 facts
 - [[Scout Fed talk|Fed talk]]: 4 facts
 - [[Scout Auctions|Auctions]]: 3 facts
