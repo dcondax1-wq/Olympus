@@ -135,7 +135,8 @@ def main() -> int:
         check("a. steps in order: pull, order-flow restore, the 7 hubs (index order), grade, score detail, leak ledger",
               log == ["data_pull.py", "of_backfill.py", *N.IDS, "grade_all.py", "score_detail.py", "leak_ledger.py", "gamma_build.py",
                      "twin_days_build.py", "crawler_build.py", "bell_build.py", "earnings_build.py", "rates_build.py",
-                     "terrain_vol_build.py", "terrain_vol_build.py", "events_build.py", "research_build.py", "liq_walls_build.py"], log)
+                     "terrain_vol_build.py", "terrain_vol_build.py", "events_build.py", "research_build.py", "liq_walls_build.py",
+                     *(["nightly.py"] if os.path.exists(os.path.join(ROOT, "tools", "stocks", "nightly.py")) else [])], log)   # 4c stock lab
         check("g. the Data hubs' files (gamma, twin days, the crawler, earnings, rates) are rebuilt into the hubs folder",
               st["steps"]["datahubs"]["gamma"]["ok"] and json.load(open(os.path.join(hd, "gamma.json")))["id"] == "gamma"
               and st["steps"]["datahubs"]["twin_days"]["ok"] and st["steps"]["datahubs"]["crawler"]["ok"] and st["steps"]["datahubs"]["bell"]["ok"]

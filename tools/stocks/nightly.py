@@ -1,7 +1,8 @@
 """The stock lab's ONE nightly command: prices in, SEC in, every signal re-tested, picks re-ranked, JSON + report re-written,
 every pick logged and graded (the background track record).
 
-    python -X utf8 tools/stocks/nightly.py              full night (Tiingo budget from STOCKS_TIINGO_BUDGET, default 45)
+    python -X utf8 tools/stocks/nightly.py              full night (~15 min on a free Tiingo key: STOCKS_TIINGO_BUDGET single downloads, default 12)
+    python -m tools.stocks.prices --backfill            ONCE, in the background (~9 h on a free key): the 2010-today history
     python -X utf8 tools/stocks/nightly.py --no-fetch   re-rank from the caches only
     python -X utf8 tools/stocks/nightly.py --fixture    synthetic market: exercises everything, writes NOTHING public
 
@@ -200,7 +201,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--no-fetch", action="store_true")
     ap.add_argument("--fixture", action="store_true")
-    ap.add_argument("--budget", type=int, default=int(os.environ.get("STOCKS_TIINGO_BUDGET", "45")))
+    ap.add_argument("--budget", type=int, default=int(os.environ.get("STOCKS_TIINGO_BUDGET", "12")))
     ap.add_argument("--out", default=OUT_JSON)
     a = ap.parse_args(argv)
     t0 = time.time()
@@ -232,8 +233,8 @@ def main(argv=None) -> int:
         if ok:
             from tools.stocks import prices
             try:
-                r = prices.update(tick, max_requests=a.budget, time_limit=3300, log=log)
-                f = prices.fill_latest(tick)
+                f = prices.fill_latest(tick)          # 1 batch request: today's bar for everyone
+                r = prices.update(tick, max_requests=a.budget, time_limit=3300, log=log)   # missing / split / stale ones
                 prices_note = f"Tiingo ok: {r['fetched']} downloaded, {r['left']} still to backfill, {f.get('added', 0)} latest bars"
             except Exception as e:  # noqa: BLE001
                 prices_note = f"Tiingo error: {e}"[:160]
