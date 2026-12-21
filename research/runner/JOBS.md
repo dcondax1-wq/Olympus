@@ -65,7 +65,7 @@ Same as kalshi-am with `--run pm` (windows 16:00 and 16:45 ET); the table adds w
    filings -> every stock signal re-tested walk-forward -> tools/web_public/nq/hubs/stock_factors.json, research/stocks/RESULT.md +
    picks_log.jsonl; ~15 min on a free Tiingo key, run it in the background; research only, never an order), then `python -X utf8 tools/money/portfolio.py` (owner 12-21, Spider Picks: real tickers with levels from
    the spiders' graded signals nq/hubs/spider_signals.json + the stock lab + the hubs above, every pick followed vs NQ -> nq/hubs/portfolio.json;
-   ~5 s; never places orders) (each: if it fails, note it and go on; never fake data).
+   ~5 s; never places orders), then `python -X utf8 tools/f7_paper.py` (day-1221 F7 VIX1D/VIX overnight PAPER track: decides tonight's signal, grades older ones once the bars are in data/ -> research/quant/f7_paper/ledger.json; ~2 s) (each: if it fails, note it and go on; never fake data).
 7. `python -X utf8 tools/build_brain_hub.py`, `python -X utf8 tools/build_research_hub.py`, and `python -X utf8 tools/prometheus_nightly.py` if it exists.
    Then `python -X utf8 tools/obsidian_brain.py` (day-1220-dataflow: the ZEUS Brain vault's Day / Week / Account notes from tonight's
    trades.json; step 6 skips learn_night's own `brain` step, so without this the vault only moved at landings and missed 12-16..12-18).
