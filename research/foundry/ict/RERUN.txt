@@ -1,0 +1,2 @@
+python -X utf8 tools/nt_hist_1m.py build && python -X utf8 research/foundry/ict/run.py --only1m && python -X utf8 research/foundry/ict/report.py
+(1m versions only, same 60-variant count; run.py joins data/ltf/NQNT_1m.csv in front of data/NQ_1m.csv itself, so it works with or without the foundry harness's 1m helpers. SMT 1m stays NOT RUN: no ES 1m data.)
