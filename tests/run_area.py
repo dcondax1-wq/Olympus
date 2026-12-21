@@ -88,6 +88,7 @@ AREAS["olympus"].append("no_old_nav")   # day-1218-oldstuff (owner 12-18 "get ri
 AREAS["jarvis"].append("jarvis_chain")    # owner 12-19 "I want jarvis back": the JARVIS tab's AI brain (jarvis/chain.js: answers -> biz -> brain + smart mode on his own free key; browser, fake Groq, ~1 min)
 AREAS["olympus"].append("jarvis_chain")
 AREAS["olympus"].append("archive_banners")  # day-archive 2026-11-20: the "Archived · data <date>, N days old -> live app" strip on every archived page (tools/archive_banners.py)
+AREAS["stocks"] = ["stocks"]   # night-1221-stocklab: the stock proof machine (tools/stocks, research/stocks/RESULT.md), fixture, ~15 s
 AREAS["olympus"].append("olympus_nav")     # day-a11y 2026-11-21 ORGANIZE: link crawler (no 404), every app <= 2 taps from Home, Home > arena > app on every page, retired -> replacement
 AREAS["olympus"].append("home_six")        # day-a11y 2026-11-22: the app opens on the 6 main dashboards (gate/), More hides the rest, the installed app's launch lands on Home
 AREAS["olympus"].append("dash3d")         # night-dash3dB 2026-12-07: the 3D dashboards (olympus/dash3d*.js: Data City, the Websites funnel, the arena ring, the header emblem) + jarvis/home-motion.js

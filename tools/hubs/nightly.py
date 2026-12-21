@@ -28,7 +28,11 @@ Steps (each one in its own child process with a time limit; one failing never st
              (day-1220-hubs-terrain): nq/hubs/terrain.json + vol.json (expected range, weekday norms, VIX term structure, 5-day
              vol forecast) from data/NQ_5m.csv + CBOE's free daily files. A failed one keeps its old file;
              not in "failed". Last, tools/money/portfolio.py (owner 12-21): Spider Picks nq/hubs/portfolio.json from the
-             spiders' graded signals (nq/hubs/spider_signals.json), the stock lab and the hubs rebuilt above; it never places orders.
+             spiders' graded signals (nq/hubs/spider_signals.json), the stock lab and the hubs rebuilt above; it never places orders;
+             it runs again right after 4c so the stock lab's fresh ranks count.
+  4c. stocks  tools/stocks/nightly.py (night-1221-stocklab): Tiingo prices + SEC filings in, every stock signal re-tested
+             walk-forward, picks re-ranked -> tools/web_public/nq/hubs/stock_factors.json, research/stocks/RESULT.md + picks_log.jsonl.
+             Research only (no orders, no broker); a failure keeps the old file; not in "failed".
   5. index   nq/hubs/index.json: the 7 hub ids (fixed order, what market.html reads), asof, and "nightly" = each step's status.
 Read-only on trading: it reads data/ and writes only data/ (step 1), tools/web_public/nq/hubs/*.json and trading/leaks.json.
 Nothing here imports the bot, arms, routes, or touches control/ or live_model*.json (tests/test_hubs_nightly.py checks it).
@@ -59,7 +63,7 @@ DATA_HUBS = [("gamma", "gamma_build.py"), ("twin_days", "twin_days_build.py"), (
              ("portfolio", os.path.join("..", "money", "portfolio.py"))]   # the Data page's hubs (terrain + vol: one builder, --out picks; events / research: day-1220-hubs-events; liq_walls: day-1220-hubs-liquidity, the walls' touch history from data/NQ_5m.csv)
 IDS = ["dayplan", "news", "liquidity", "twins", "intermarket", "orderflow", "edge"]      # the order nq/hubs/index.json has
 SCORES_KEEP = 120
-LIMITS = {"pull": 1500, "ofrestore": 600, "hub": 900, "grade": 900, "detail": 900, "leaks": 600}                          # seconds per child
+LIMITS = {"stocks": 4200, "pull": 1500, "ofrestore": 600, "hub": 900, "grade": 900, "detail": 900, "leaks": 600}                          # seconds per child
 
 
 def _now_et(now=None) -> dt.datetime:
@@ -276,6 +280,15 @@ def nightly(pull=True, only=None, day=None, hubs_dir: str = HUBS_DIR, runner=Non
             dh[hid] = {k: r.get(k) for k in ("ok", "s", "changed", "kept_old", "tail") if r.get(k) is not None}
             say(f"data hub {hid}: {'ok' if r['ok'] else 'FAILED, old file kept' if r.get('kept_old') else 'FAILED'} ({r.get('tail')})")
         st["steps"]["datahubs"] = dh
+    if (not only or "stocks" in only) and os.path.exists(os.path.join(ROOT, "tools", "stocks", "nightly.py")):
+        r = child([os.path.join("tools", "stocks", "nightly.py")], LIMITS["stocks"])   # night-1221-stocklab: stock picks + their proof
+        st["steps"]["stocks"] = {k: r.get(k) for k in ("ok", "s", "tail")}
+        say(f"stock lab: {'ok' if r['ok'] else 'FAILED, old file kept'} ({r.get('tail')})")
+        if not only or "datahubs" in only:   # Spider Picks again, so tonight's stock lab ranks count (owner 12-21)
+            r = build_hub("portfolio", hubs_dir, lambda h: child([os.path.join("tools", "money", "portfolio.py"), "--out",
+                                                                 os.path.join(hubs_dir, f"{h}.json")], LIMITS["hub"]))
+            st["steps"].setdefault("datahubs", {})["portfolio"] = {k: r.get(k) for k in ("ok", "s", "changed", "kept_old", "tail") if r.get(k) is not None}
+            say(f"spider picks after the stock lab: {'ok' if r['ok'] else 'FAILED, old file kept'} ({r.get('tail')})")
     bad = [k for k, v in hubs.items() if not v.get("ok")]
     st["ok"] = not bad and st["steps"]["grade"]["ok"] and (st["steps"].get("pull") or {"ok": True})["ok"]
     st["failed"] = bad

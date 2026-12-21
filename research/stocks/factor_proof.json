@@ -1,0 +1,613 @@
+{
+ "tests": {
+  "mom_12_1": {
+   "name": "12-1 month momentum",
+   "paper": "Jegadeesh & Titman (1993), J. Finance 48(1); Carhart (1997), J. Finance 52(1)",
+   "cost_pct_per_year": 1.0,
+   "long_only": {
+    "is": {
+     "n_periods": 108,
+     "annual_excess_pct": -0.12,
+     "hit_rate": 0.472,
+     "sharpe": 0.85,
+     "ir": -0.02,
+     "max_dd_pct": -20.6,
+     "mkt_max_dd_pct": -17.7,
+     "cagr_pct": 11.53
+    },
+    "oos": {
+     "n_periods": 94,
+     "annual_excess_pct": -1.55,
+     "hit_rate": 0.489,
+     "sharpe": 0.84,
+     "ir": -0.21,
+     "max_dd_pct": -24.8,
+     "mkt_max_dd_pct": -24.8,
+     "cagr_pct": 14.56
+    },
+    "decades": {
+     "1960s": 4.55,
+     "1970s": 3.1,
+     "1980s": 0.96,
+     "1990s": 3.48,
+     "2000s": -0.32,
+     "2010s": -0.47,
+     "2020s": -1.25
+    },
+    "since_1963": {
+     "n_periods": 760,
+     "annual_excess_pct": 1.44,
+     "hit_rate": 0.555,
+     "sharpe": 0.77,
+     "ir": 0.22,
+     "max_dd_pct": -48.7,
+     "mkt_max_dd_pct": -50.3,
+     "cagr_pct": 12.18
+    },
+    "source": "Fama-French 6_Portfolios_ME_Prior_12_2_CSV 'BIG HiPRIOR'",
+    "vs_nq": {
+     "n_periods": 60,
+     "annual_excess_pct": -2.15,
+     "hit_rate": 0.483,
+     "sharpe": 0.57,
+     "ir": -0.25,
+     "max_dd_pct": -22.0,
+     "mkt_max_dd_pct": -26.1,
+     "cagr_pct": 9.29,
+     "window": "2021-11..2026-11"
+    }
+   },
+   "long_short": {
+    "is": {
+     "n_periods": 108,
+     "annual_excess_pct": 2.01,
+     "hit_rate": 0.528,
+     "sharpe": 0.2,
+     "ir": 0.2,
+     "max_dd_pct": -24.0,
+     "mkt_max_dd_pct": 0.0,
+     "cagr_pct": 1.52
+    },
+    "oos": {
+     "n_periods": 94,
+     "annual_excess_pct": -0.49,
+     "hit_rate": 0.553,
+     "sharpe": -0.03,
+     "ir": -0.03,
+     "max_dd_pct": -29.8,
+     "mkt_max_dd_pct": 0.0,
+     "cagr_pct": -1.72
+    },
+    "since_1963": {
+     "n_periods": 760,
+     "annual_excess_pct": 5.11,
+     "hit_rate": 0.595,
+     "sharpe": 0.35,
+     "ir": 0.35,
+     "max_dd_pct": -61.6,
+     "mkt_max_dd_pct": 0.0,
+     "cagr_pct": 4.07
+    },
+    "source": "Fama-French F-F_Momentum_Factor_CSV 'Mom'"
+   },
+   "dsr": 0.011,
+   "verdict": "no edge",
+   "judged_on": "long-only big caps vs market"
+  },
+  "rev_1m": {
+   "name": "Short-term reversal (1 month)",
+   "paper": "Jegadeesh (1990), J. Finance 45(3); Lehmann (1990), QJE 105(1)",
+   "cost_pct_per_year": 3.6,
+   "long_only": {
+    "is": {
+     "n_periods": 108,
+     "annual_excess_pct": -3.37,
+     "hit_rate": 0.435,
+     "sharpe": 0.52,
+     "ir": -0.51,
+     "max_dd_pct": -30.0,
+     "mkt_max_dd_pct": -17.7,
+     "cagr_pct": 7.59
+    },
+    "oos": {
+     "n_periods": 94,
+     "annual_excess_pct": -4.79,
+     "hit_rate": 0.447,
+     "sharpe": 0.56,
+     "ir": -0.49,
+     "max_dd_pct": -32.2,
+     "mkt_max_dd_pct": -24.8,
+     "cagr_pct": 10.13
+    },
+    "decades": {
+     "1960s": -0.2,
+     "1970s": -0.07,
+     "1980s": -0.4,
+     "1990s": -3.32,
+     "2000s": -3.34,
+     "2010s": -1.97,
+     "2020s": -7.05
+    },
+    "since_1963": {
+     "n_periods": 760,
+     "annual_excess_pct": -2.15,
+     "hit_rate": 0.454,
+     "sharpe": 0.49,
+     "ir": -0.27,
+     "max_dd_pct": -70.4,
+     "mkt_max_dd_pct": -50.3,
+     "cagr_pct": 7.76
+    },
+    "source": "Fama-French 6_Portfolios_ME_Prior_1_0_CSV 'BIG LoPRIOR'",
+    "vs_nq": {
+     "n_periods": 60,
+     "annual_excess_pct": -8.2,
+     "hit_rate": 0.383,
+     "sharpe": 0.24,
+     "ir": -0.61,
+     "max_dd_pct": -31.0,
+     "mkt_max_dd_pct": -26.1,
+     "cagr_pct": 2.86,
+     "window": "2021-11..2026-11"
+    }
+   },
+   "long_short": {
+    "is": {
+     "n_periods": 108,
+     "annual_excess_pct": -4.91,
+     "hit_rate": 0.361,
+     "sharpe": -0.57,
+     "ir": -0.57,
+     "max_dd_pct": -40.9,
+     "mkt_max_dd_pct": 0.0,
+     "cagr_pct": -5.15
+    },
+    "oos": {
+     "n_periods": 94,
+     "annual_excess_pct": -8.82,
+     "hit_rate": 0.34,
+     "sharpe": -0.67,
+     "ir": -0.67,
+     "max_dd_pct": -63.2,
+     "mkt_max_dd_pct": 0.0,
+     "cagr_pct": -9.25
+    },
+    "since_1963": {
+     "n_periods": 760,
+     "annual_excess_pct": -2.36,
+     "hit_rate": 0.436,
+     "sharpe": -0.21,
+     "ir": -0.21,
+     "max_dd_pct": -92.7,
+     "mkt_max_dd_pct": 0.0,
+     "cagr_pct": -2.92
+    },
+    "source": "Fama-French F-F_ST_Reversal_Factor_CSV 'ST_Rev'"
+   },
+   "dsr": 0.001,
+   "verdict": "no edge",
+   "judged_on": "long-only big caps vs market"
+  },
+  "value": {
+   "name": "Value (book-to-market)",
+   "paper": "Fama & French (1992), J. Finance 47(2); Lakonishok, Shleifer & Vishny (1994), J. Finance 49(5)",
+   "cost_pct_per_year": 0.3,
+   "long_only": {
+    "is": {
+     "n_periods": 108,
+     "annual_excess_pct": -2.08,
+     "hit_rate": 0.398,
+     "sharpe": 0.63,
+     "ir": -0.31,
+     "max_dd_pct": -25.0,
+     "mkt_max_dd_pct": -17.7,
+     "cagr_pct": 9.09
+    },
+    "oos": {
+     "n_periods": 94,
+     "annual_excess_pct": 3.52,
+     "hit_rate": 0.521,
+     "sharpe": 0.9,
+     "ir": 0.27,
+     "max_dd_pct": -38.1,
+     "mkt_max_dd_pct": -24.8,
+     "cagr_pct": 19.27
+    },
+    "decades": {
+     "1960s": 2.1,
+     "1970s": 5.55,
+     "1980s": 2.39,
+     "1990s": -1.62,
+     "2000s": 4.53,
+     "2010s": -2.06,
+     "2020s": 4.3
+    },
+    "since_1963": {
+     "n_periods": 760,
+     "annual_excess_pct": 2.07,
+     "hit_rate": 0.505,
+     "sharpe": 0.78,
+     "ir": 0.23,
+     "max_dd_pct": -62.0,
+     "mkt_max_dd_pct": -50.3,
+     "cagr_pct": 12.74
+    },
+    "source": "Fama-French 6_Portfolios_2x3_CSV 'BIG HiBM'",
+    "vs_nq": {
+     "n_periods": 60,
+     "annual_excess_pct": 6.62,
+     "hit_rate": 0.533,
+     "sharpe": 0.99,
+     "ir": 0.35,
+     "max_dd_pct": -15.7,
+     "mkt_max_dd_pct": -26.1,
+     "cagr_pct": 18.98,
+     "window": "2021-11..2026-11"
+    }
+   },
+   "long_short": {
+    "is": {
+     "n_periods": 108,
+     "annual_excess_pct": -2.33,
+     "hit_rate": 0.398,
+     "sharpe": -0.31,
+     "ir": -0.31,
+     "max_dd_pct": -28.5,
+     "mkt_max_dd_pct": 0.0,
+     "cagr_pct": -2.57
+    },
+    "oos": {
+     "n_periods": 94,
+     "annual_excess_pct": 0.64,
+     "hit_rate": 0.436,
+     "sharpe": 0.04,
+     "ir": 0.04,
+     "max_dd_pct": -39.5,
+     "mkt_max_dd_pct": 0.0,
+     "cagr_pct": -0.39
+    },
+    "since_1963": {
+     "n_periods": 760,
+     "annual_excess_pct": 2.98,
+     "hit_rate": 0.526,
+     "sharpe": 0.29,
+     "ir": 0.29,
+     "max_dd_pct": -61.1,
+     "mkt_max_dd_pct": 0.0,
+     "cagr_pct": 2.48
+    },
+    "source": "Fama-French F-F_Research_Data_5_Factors_2x3_CSV 'HML'"
+   },
+   "dsr": 0.173,
+   "verdict": "weak",
+   "judged_on": "long-only big caps vs market"
+  },
+  "quality": {
+   "name": "Profitability / quality",
+   "paper": "Novy-Marx (2013), JFE 108(1); Fama & French (2015), JFE 116(1)",
+   "cost_pct_per_year": 0.3,
+   "long_only": {
+    "is": {
+     "n_periods": 108,
+     "annual_excess_pct": 0.31,
+     "hit_rate": 0.537,
+     "sharpe": 1.01,
+     "ir": 0.12,
+     "max_dd_pct": -14.3,
+     "mkt_max_dd_pct": -17.7,
+     "cagr_pct": 12.28
+    },
+    "oos": {
+     "n_periods": 94,
+     "annual_excess_pct": 1.24,
+     "hit_rate": 0.511,
+     "sharpe": 1.08,
+     "ir": 0.3,
+     "max_dd_pct": -25.0,
+     "mkt_max_dd_pct": -24.8,
+     "cagr_pct": 18.05
+    },
+    "decades": {
+     "1960s": 1.71,
+     "1970s": -1.11,
+     "1980s": 0.37,
+     "1990s": 1.25,
+     "2000s": 1.59,
+     "2010s": 0.57,
+     "2020s": 0.99
+    },
+    "since_1963": {
+     "n_periods": 760,
+     "annual_excess_pct": 0.7,
+     "hit_rate": 0.52,
+     "sharpe": 0.81,
+     "ir": 0.19,
+     "max_dd_pct": -48.0,
+     "mkt_max_dd_pct": -50.3,
+     "cagr_pct": 11.66
+    },
+    "source": "Fama-French 6_Portfolios_ME_OP_2x3_CSV 'BIG HiOP'",
+    "vs_nq": {
+     "n_periods": 60,
+     "annual_excess_pct": 0.06,
+     "hit_rate": 0.467,
+     "sharpe": 0.81,
+     "ir": 0.01,
+     "max_dd_pct": -25.0,
+     "mkt_max_dd_pct": -26.1,
+     "cagr_pct": 12.2,
+     "window": "2021-11..2026-11"
+    }
+   },
+   "long_short": {
+    "is": {
+     "n_periods": 108,
+     "annual_excess_pct": 0.58,
+     "hit_rate": 0.519,
+     "sharpe": 0.11,
+     "ir": 0.11,
+     "max_dd_pct": -13.0,
+     "mkt_max_dd_pct": 0.0,
+     "cagr_pct": 0.44
+    },
+    "oos": {
+     "n_periods": 94,
+     "annual_excess_pct": 1.42,
+     "hit_rate": 0.574,
+     "sharpe": 0.14,
+     "ir": 0.14,
+     "max_dd_pct": -31.9,
+     "mkt_max_dd_pct": 0.0,
+     "cagr_pct": 0.89
+    },
+    "since_1963": {
+     "n_periods": 760,
+     "annual_excess_pct": 2.32,
+     "hit_rate": 0.557,
+     "sharpe": 0.29,
+     "ir": 0.29,
+     "max_dd_pct": -42.3,
+     "mkt_max_dd_pct": 0.0,
+     "cagr_pct": 2.02
+    },
+    "source": "Fama-French F-F_Research_Data_5_Factors_2x3_CSV 'RMW'"
+   },
+   "dsr": 0.197,
+   "verdict": "weak",
+   "judged_on": "long-only big caps vs market"
+  },
+  "investment": {
+   "name": "Low asset growth (investment)",
+   "paper": "Cooper, Gulen & Schill (2008), J. Finance 63(4); Fama & French (2015), JFE 116(1)",
+   "cost_pct_per_year": 0.3,
+   "long_only": {
+    "is": {
+     "n_periods": 108,
+     "annual_excess_pct": -0.03,
+     "hit_rate": 0.556,
+     "sharpe": 0.95,
+     "ir": -0.01,
+     "max_dd_pct": -18.4,
+     "mkt_max_dd_pct": -17.7,
+     "cagr_pct": 11.85
+    },
+    "oos": {
+     "n_periods": 94,
+     "annual_excess_pct": 2.09,
+     "hit_rate": 0.489,
+     "sharpe": 1.16,
+     "ir": 0.26,
+     "max_dd_pct": -19.9,
+     "mkt_max_dd_pct": -24.8,
+     "cagr_pct": 19.1
+    },
+    "decades": {
+     "1960s": -2.41,
+     "1970s": 3.2,
+     "1980s": 4.06,
+     "1990s": -1.81,
+     "2000s": 3.59,
+     "2010s": -0.09,
+     "2020s": 2.48
+    },
+    "since_1963": {
+     "n_periods": 760,
+     "annual_excess_pct": 1.44,
+     "hit_rate": 0.525,
+     "sharpe": 0.86,
+     "ir": 0.25,
+     "max_dd_pct": -49.6,
+     "mkt_max_dd_pct": -50.3,
+     "cagr_pct": 12.48
+    },
+    "source": "Fama-French 6_Portfolios_ME_INV_2x3_CSV 'BIG LoINV'",
+    "vs_nq": {
+     "n_periods": 60,
+     "annual_excess_pct": 3.26,
+     "hit_rate": 0.517,
+     "sharpe": 1.02,
+     "ir": 0.22,
+     "max_dd_pct": -19.9,
+     "mkt_max_dd_pct": -26.1,
+     "cagr_pct": 15.85,
+     "window": "2021-11..2026-11"
+    }
+   },
+   "long_short": {
+    "is": {
+     "n_periods": 108,
+     "annual_excess_pct": -0.06,
+     "hit_rate": 0.5,
+     "sharpe": -0.01,
+     "ir": -0.01,
+     "max_dd_pct": -21.6,
+     "mkt_max_dd_pct": 0.0,
+     "cagr_pct": -0.19
+    },
+    "oos": {
+     "n_periods": 94,
+     "annual_excess_pct": 0.25,
+     "hit_rate": 0.447,
+     "sharpe": 0.03,
+     "ir": 0.03,
+     "max_dd_pct": -29.4,
+     "mkt_max_dd_pct": 0.0,
+     "cagr_pct": -0.2
+    },
+    "since_1963": {
+     "n_periods": 760,
+     "annual_excess_pct": 2.42,
+     "hit_rate": 0.512,
+     "sharpe": 0.34,
+     "ir": 0.34,
+     "max_dd_pct": -29.4,
+     "mkt_max_dd_pct": 0.0,
+     "cagr_pct": 2.19
+    },
+    "source": "Fama-French F-F_Research_Data_5_Factors_2x3_CSV 'CMA'"
+   },
+   "dsr": 0.166,
+   "verdict": "weak",
+   "judged_on": "long-only big caps vs market"
+  },
+  "lowvol": {
+   "name": "Low volatility",
+   "paper": "Ang, Hodrick, Xing & Zhang (2006), J. Finance 61(1); Frazzini & Pedersen (2014), JFE 111(1)",
+   "cost_pct_per_year": 0.6,
+   "long_only": {
+    "is": {
+     "n_periods": 108,
+     "annual_excess_pct": 0.22,
+     "hit_rate": 0.528,
+     "sharpe": 1.19,
+     "ir": 0.04,
+     "max_dd_pct": -10.0,
+     "mkt_max_dd_pct": -17.7,
+     "cagr_pct": 12.42
+    },
+    "oos": {
+     "n_periods": 94,
+     "annual_excess_pct": -2.14,
+     "hit_rate": 0.436,
+     "sharpe": 1.05,
+     "ir": -0.24,
+     "max_dd_pct": -17.8,
+     "mkt_max_dd_pct": -24.8,
+     "cagr_pct": 14.63
+    },
+    "decades": {
+     "1960s": -1.98,
+     "1970s": -1.64,
+     "1980s": 1.46,
+     "1990s": -3.55,
+     "2000s": 2.3,
+     "2010s": -0.19,
+     "2020s": -1.89
+    },
+    "since_1963": {
+     "n_periods": 760,
+     "annual_excess_pct": -0.66,
+     "hit_rate": 0.497,
+     "sharpe": 0.89,
+     "ir": -0.09,
+     "max_dd_pct": -42.9,
+     "mkt_max_dd_pct": -50.3,
+     "cagr_pct": 10.61
+    },
+    "source": "Fama-French Portfolios_Formed_on_VAR_CSV 'Lo 20'",
+    "vs_nq": {
+     "n_periods": 60,
+     "annual_excess_pct": -2.67,
+     "hit_rate": 0.483,
+     "sharpe": 0.81,
+     "ir": -0.16,
+     "max_dd_pct": -13.1,
+     "mkt_max_dd_pct": -26.1,
+     "cagr_pct": 9.73,
+     "window": "2021-11..2026-11"
+    }
+   },
+   "long_short": {
+    "is": {
+     "n_periods": 108,
+     "annual_excess_pct": 8.94,
+     "hit_rate": 0.667,
+     "sharpe": 1.47,
+     "ir": 1.47,
+     "max_dd_pct": -6.1,
+     "mkt_max_dd_pct": 0.0,
+     "cagr_pct": 9.11
+    },
+    "oos": {
+     "n_periods": 94,
+     "annual_excess_pct": 0.58,
+     "hit_rate": 0.479,
+     "sharpe": 0.06,
+     "ir": 0.06,
+     "max_dd_pct": -16.4,
+     "mkt_max_dd_pct": 0.0,
+     "cagr_pct": 0.07
+    },
+    "since_1963": {
+     "n_periods": 760,
+     "annual_excess_pct": 7.71,
+     "hit_rate": 0.609,
+     "sharpe": 0.69,
+     "ir": 0.69,
+     "max_dd_pct": -55.6,
+     "mkt_max_dd_pct": 0.0,
+     "cagr_pct": 7.32
+    },
+    "source": "AQR Betting-Against-Beta-Equity-Factors-Monthly USA"
+   },
+   "dsr": 0.01,
+   "verdict": "no edge",
+   "judged_on": "long-only big caps vs market"
+  },
+  "qmj": {
+   "name": "Quality minus junk (AQR)",
+   "paper": "Asness, Frazzini & Pedersen (2019), Quality Minus Junk, Review of Accounting Studies 24(1)",
+   "cost_pct_per_year": 1.0,
+   "long_short": {
+    "is": {
+     "n_periods": 108,
+     "annual_excess_pct": 2.96,
+     "hit_rate": 0.565,
+     "sharpe": 0.39,
+     "ir": 0.39,
+     "max_dd_pct": -15.8,
+     "mkt_max_dd_pct": 0.0,
+     "cagr_pct": 2.71
+    },
+    "oos": {
+     "n_periods": 94,
+     "annual_excess_pct": -1.05,
+     "hit_rate": 0.468,
+     "sharpe": -0.08,
+     "ir": -0.08,
+     "max_dd_pct": -39.6,
+     "mkt_max_dd_pct": 0.0,
+     "cagr_pct": -1.83
+    },
+    "since_1963": {
+     "n_periods": 760,
+     "annual_excess_pct": 2.17,
+     "hit_rate": 0.514,
+     "sharpe": 0.26,
+     "ir": 0.26,
+     "max_dd_pct": -39.6,
+     "mkt_max_dd_pct": 0.0,
+     "cagr_pct": 1.84
+    },
+    "source": "AQR Quality-Minus-Junk-Factors-Monthly USA"
+   },
+   "dsr": 0.028,
+   "verdict": "no edge",
+   "judged_on": "long-short factor"
+  }
+ },
+ "n_trials": 13,
+ "latest_month": "2026-10",
+ "oos_months": 94,
+ "source": "Kenneth R. French Data Library (CRSP) + AQR data sets"
+}
