@@ -75,7 +75,7 @@ Same as kalshi-am with `--run pm` (windows 16:00 and 16:45 ET); the table adds w
    research/runs/index.json, research/second/atlas_more_fresh.json), `vault/` (step 7's ZEUS Brain rebuild),
    tools/web_public/business/forecast.json, tools/web_public/aegis/data/*.json (not *.fixture.json), the hub files step 7 rebuilt, and
    research/spiders/ (calls.jsonl, grades.json, cache/*.json: the spiders' learning loop, night-1221),
-   research/quant/forward/fear_calendar.json/.md (step 4's forward log), research/stocks/ (RESULT.md, picks_log.jsonl: the stock lab),
+   research/quant/forward/fear_calendar.json/.md (step 4's forward log), research/quant/f7_paper/ledger.json (F7 paper track, from 12-22), research/stocks/ (RESULT.md, picks_log.jsonl: the stock lab),
    tools/web_public/nq/hubs/stock_factors.json,
    the files step 6 changed under tools/web_public/ (nq/*.json, nq/hubs/liquidity.json, nq/hubs/crawler.json, nq/hubs/spider_signals.json, nq/hubs/earnings.json, nq/hubs/rates.json, nq/hubs/portfolio.json, trading/*.json; never a
    bot file, never live_model*) as "Nightly learning <ET date>", and push with `python tools/ship.py` (if ship stops on a stale hub file, rebuild it as
