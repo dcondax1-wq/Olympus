@@ -77,7 +77,8 @@ export const BUILT_INS = Object.freeze([
   app('oracle', 'Oracle', 'trading', '#7fb0a3', 'The market radar, live', { glyph: '\u0398' }),
   app('odeon', 'Odeon', 'trading', '#d77a7a', 'Every trade, replayed in 3D', { glyph: '\u039e' }),
   app('fates', 'Fates', 'trading', '#5abdff', 'Pass odds for each eval', { glyph: '\u03a6' }),
-  app('datacity', 'Data City', 'data', '#5f8ea6', 'Every combo tested, as a city', { glyph: '\u0394' }),
+  // 12-20: 'Combo City' (it was a 2nd 'Data City', the world city's name since 3741d8b59: 'open Data City' could reach only one)
+  app('datacity', 'Combo City', 'data', '#5f8ea6', 'Every combo tested, as a city', { glyph: '\u0394' }),
   app('observatory', 'Observatory', 'trading', '#a9bfd0', 'Data health and research evidence', { glyph: '\u25c9' }),
   app('tree', 'Daphne', 'data', '#6b9068', 'The strategy tree search', { glyph: '\u03a8' }),
   app('prometheus', 'Prometheus', 'data', '#ff7a1a', 'The Forge: strategies tested', { glyph: '\u03a0' }),

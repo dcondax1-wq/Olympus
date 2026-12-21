@@ -11,7 +11,7 @@
   {"id": "oracle", "name": "Oracle", "glyph": "\u0398", "colour": "#7fb0a3", "group": "trading", "groupName": "Trading", "purpose": "The market radar, live", "path": "oracle/", "live": true},
   {"id": "odeon", "name": "Odeon", "glyph": "\u039e", "colour": "#d77a7a", "group": "trading", "groupName": "Trading", "purpose": "Every trade, replayed in 3D", "path": "odeon/", "live": true},
   {"id": "fates", "name": "Fates", "glyph": "\u03a6", "colour": "#5abdff", "group": "trading", "groupName": "Trading", "purpose": "Pass odds for each eval", "path": "fates/", "live": true},
-  {"id": "datacity", "name": "Data City", "glyph": "\u0394", "colour": "#5f8ea6", "group": "data", "groupName": "Data", "purpose": "Every combo tested, as a city", "path": "datacity/", "live": true},
+  {"id": "datacity", "name": "Combo City", "glyph": "\u0394", "colour": "#5f8ea6", "group": "data", "groupName": "Data", "purpose": "Every combo tested, as a city", "path": "datacity/", "live": true},
   {"id": "observatory", "name": "Observatory", "glyph": "\u25c9", "colour": "#a9bfd0", "group": "trading", "groupName": "Trading", "purpose": "Data health and research evidence", "path": "observatory/", "live": true},
   {"id": "tree", "name": "Daphne", "glyph": "\u03a8", "colour": "#6b9068", "group": "data", "groupName": "Data", "purpose": "The strategy tree search", "path": "tree/", "live": true},
   {"id": "prometheus", "name": "Prometheus", "glyph": "\u03a0", "colour": "#ff7a1a", "group": "data", "groupName": "Data", "purpose": "The Forge: strategies tested", "path": "prometheus/", "live": true},

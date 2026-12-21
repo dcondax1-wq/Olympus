@@ -32,7 +32,7 @@
 <script defer src="../olympus/perf.js?v=p3"></script><script src="../olympus/themes.js?v=o14"></script>
 <script>addEventListener("load",function(){var s=document.createElement("script");s.src="../olympus/asof.js?v=1";document.head.appendChild(s)})</script><!-- as-of chips after load (asof.js, eager-JS budget) -->
 <script defer src="../pc_feed.js?v=n14"></script><script defer src="nqfeed.js?v=3"></script><script defer src="prcore.js?v=4"></script><!-- e6-prop: the red order-problem banner ("op" < 24 h) --><script defer src="sharebtn.js?v=5"></script><!-- day-sharecard: "📸 Make Insta card" on green days --><script defer src="../business/payoutcoach.js?v=4"></script><!-- night-feedsB: the PC's status post reader and the payout coach, before the kit (a missing file never trips its "could not load") -->
-<script src="../olympus/olympus.js?v=o40" data-app="nq"></script>
+<script src="../olympus/olympus.js?v=o41" data-app="nq"></script>
 <script>(function () { var t = ''; try { t = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); } catch (e) { /* old browser */ }
   var q = location.search, f = /[?&]intro=(1|again)(&|$)/.test(q), seen = false; try { seen = localStorage.getItem('oly.intro.d.nq') === t || sessionStorage.getItem('oly.intro.nq') === '1'; } catch (e) { /* private mode */ }
   if (f || !(seen || navigator.webdriver || /[?&](intro=0|q=off)(&|$)/.test(q))) { var s = document.createElement('script'); s.src = '../olympus/intro-app.js?v=i17'; document.head.appendChild(s); } })();</script><!-- fix-nqbudget: the daily intro film loads only when it will play (not seen today); its own rules still decide -->

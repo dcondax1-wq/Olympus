@@ -159,7 +159,7 @@ check('router is pure ES, no imports', !/^\s*import\s/m.test(fs.readFileSync(pat
   const { sk, storage } = mkSk(S);
   let r = await sk.handle('show me Athens', null, { now: NOW });
   check('navigate Athens', r.open === 'cities' && r.route === '#athens' && calls.nav.some((x) => x[0] === 'cities' && x[1] === '#athens'));
-  r = await sk.handle('open the research district', null, { now: NOW }); check('atlas district', r.open === 'atlas' && r.route === '#zone=research' && /Data City/.test(r.text), r.text);
+  r = await sk.handle('open the research district', null, { now: NOW }); check('atlas district', r.open === 'atlas' && r.route === '#zone=research' && /Combo City/.test(r.text), r.text);
   r = await sk.handle('start the quiz', null, { now: NOW }); check('quiz opens lyceum', r.open === 'lyceum' && r.route === '#quiz');
   r = await sk.handle('open the war room', null, { now: NOW }); check('war room opens the War Room page (landed 11-24)', r.open === 'warroom', JSON.stringify(r));
   // a write asks first and writes only after yes; since 2026-12-17 into the Weekly Command's stores (ren.planner.tasks + ren.planner.v2)

@@ -65,6 +65,16 @@ for (const q of ['how are my accounts', 'did zeus trade today', 'how much to pas
     check('payout in MFFU terms: ATLAS at +$401, the $1,000 ask at +$2,100 ($1,699 to go), the earliest at +$1,350 ($949 to go)',
       /^ATLAS 25K \(funded\): at \+\$401 \(MFFU counts from \$0\); the \$1,000 ask comes at \+\$2,100 \(\$1,699 to go\)/.test(y2) && /Earliest: \$250 at \+\$1,350 \(\$949 to go\)/.test(y2) && !/25,401|27,100/.test(y2), y2);
   }
+  { // 12-20 finder: with the Rapid EOD rows in the plan, the Builder 25K #2 read as 'Rapid EOD 25K' and the real Rapids were dropped as 'the same account'
+    const L3 = JSON.parse(JSON.stringify(LITE)), b2 = L3.accounts.find((a) => a.id === 'b25k_2');
+    for (const [id, nm, bal] of [['rapid', 'Rapid EOD 25K', 25230.58], ['rapid2', 'Rapid EOD 25K #2', 24888.86]]) {
+      const r = JSON.parse(JSON.stringify(b2)); r.id = id; r.name = nm; r.plan = 'Rapid EOD 25K'; r.eval.balance = bal; L3.accounts.push(r);
+    }
+    const t3 = (await z.answer('how are my accounts', 'how are my accounts', liveOf(L3), T0)).text;
+    check('accounts: the Builder 25K #2 keeps its name and both Rapids get their own rows (Rapid EOD 25K $25,231, Rapid EOD 25K #2 $24,889)',
+      /Zlarior 25K #2 eval: \$25,000/.test(t3) && /Rapid EOD 25K eval: \$25,231/.test(t3) && /Rapid EOD 25K #2 eval: \$24,889/.test(t3)
+      && (t3.match(/Zlarior 50K eval/g) || []).length === 1, t3);
+  }
   check('payout: the evals pass first, with the plan\'s estimate', /Zlarior 50K \(eval\): pass first \(\$3,807 to go\); \S/.test(y) && y.includes('Zlarior 25K #2 (eval): pass first ($1,500 to go)'), y);
   const c = A['is the pc on'].text;
   check('pc: yes, its check-in age, running LIVE, NinjaTrader, no open trade', c === 'Yes: the PC checked in 3 min ago. ZEUS is running (LIVE), NinjaTrader connected, no open trade.', c);

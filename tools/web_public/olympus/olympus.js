@@ -1,7 +1,7 @@
 /* OLYMPUS kit (tools/web_public/olympus/, 2026-11-03; docs/OLYMPUS_DESIGN.md): the small shared layer that makes the nine 3D
  * apps one product. A classic script, loaded in <head> BEFORE the app's modules:
  *   <script src="../olympus/themes.js?v=o14"></script>  (the OLYMPUS themes: optional, just before)
- *   <script src="../olympus/olympus.js?v=o40" data-app="mind"></script>
+ *   <script src="../olympus/olympus.js?v=o41" data-app="mind"></script>
  * It never throws and every app still works when it is missing (each call site reads window.OLYMPUS defensively).
  *
  *   quality  ONE setting for every app and Jarvis: localStorage 'jfx' = ultra | high | low | off (Jarvis's own 3D-effects key,
@@ -58,7 +58,7 @@
     compass: ['Compass', 'C', '#4a96c8'],
     kairos: ['Kairos', 'K', '#4a96c8'],
     mint: ['Mint', 'M', '#4a96c8'], mintcity: ['Mint City', 'MC', '#4a96c8'], mercury: ['Mercury', '☿', '#4a96c8'], chrysos: ['Chrysos', 'X', '#4a96c8'], sibyl: ['Sibyl', 'Σ', '#4a96c8'], oikos: ['Oikos', 'O', '#4a96c8'], arbiter: ['Arbiter', 'Ξ', '#4a96c8'], stoa: ['Stoa', 'Σ', '#4a96c8'], aegis: ['Aegis', 'A', '#4a96c8'], lyceum: ['Lyceum', 'Σ', '#4a96c8'], nike: ['Nike', 'Ν', '#4a96c8'], kronos: ['Kronos', 'K', '#4a96c8'], moirai: ['Moirai', 'M', '#4a96c8'], epilogue: ['Epilogue', 'Ω', '#4a96c8'], argo: ['Argo', 'Α', '#4b7a99'], kratos: ['Kratos', 'K', '#4a96c8'], pythia: ['Pythia', 'Ψ', '#60ade0'], gallery: ['Agora Gallery', 'Γ', '#4a96c8'],
-    datacity: ['Data City', 'Δ', '#5f8ea6'], mind: ['Mind', 'Ω', '#d9b8a8'], tree: ['Daphne', 'Ψ', '#6b9068'],
+    datacity: ['Combo City', 'Δ', '#5f8ea6'], mind: ['Mind', 'Ω', '#d9b8a8'], tree: ['Daphne', 'Ψ', '#6b9068'],
     oracle: ['Oracle', 'Θ', '#7fb0a3'], odeon: ['Odeon', 'Ξ', '#d77a7a'], fates: ['Fates', 'Φ', '#5abdff'],
     hermes: ['Hermes', 'Η', '#48b1f7'], prometheus: ['Prometheus', 'Π', '#ff7a1a'], tyche: ['Tyche', 'Τ', '#cf8f7a'],
     pantheon: ['Pantheon', 'Σ', '#8ac8f2'], arena: ['Arena', 'Α', '#47b5ff'],

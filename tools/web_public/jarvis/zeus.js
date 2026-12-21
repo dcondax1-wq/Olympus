@@ -89,9 +89,18 @@ export const mentionsZeus = (q) => ZEUS_RX.test(String(q || '').toLowerCase());
 // ------------------------------------------------------------------------------------------------ the accounts, one row each
 const sizeOf = (s) => { const m = /\b(25|50|100|150)\s?k\b/i.exec(String(s || '')); return m ? m[1] + 'K' : ''; };
 const stageOf = (x) => { const t = (str(x.status, 30) + ' ' + str(x.stage, 30) + ' ' + str(x.kind, 30) + ' ' + str(x.plan, 60)).toLowerCase(); return /funded/.test(t) ? 'funded' : /passed/.test(t) ? 'passed' : 'eval'; };
-function planRow(plan, key, size, stage) {
+// 12-20 finder: with the Rapid EOD rows in the plan (12-18) the first live 25K eval was 'Rapid EOD 25K', so the feed's Builder 25K #2
+// read as a Rapid and the Rapids were dropped as 'the same account'. A feed account now matches its own kind (Rapid / Builder) and #N.
+const acctKind = (t) => (/rapid/i.test(str(t, 120)) ? 'rapid' : 'builder');
+const numOf = (t) => { const m = /#\s*(\d+)/.exec(str(t, 120)); return m ? Number(m[1]) : 1; };
+function planRow(plan, key, size, stage, hint) {
   const L = arr(isObj(plan) ? plan.accounts : null).filter(isObj);
-  return L.find((p) => p.key === key) || L.find((p) => p.status === 'live' && sizeOf(p.plan) === size && stageOf(p) === stage && p.key !== 'atlas' && p.key !== 'zlarior') || null;
+  const byKey = key ? L.find((p) => p.key === key) : null;
+  if (byKey) return byKey;
+  const c = L.filter((p) => p.status === 'live' && sizeOf(p.plan) === size && stageOf(p) === stage && p.key !== 'atlas' && p.key !== 'zlarior');
+  if (hint == null) return c[0] || null;
+  const k = c.filter((p) => acctKind(str(p.plan, 60) + ' ' + str(p.name, 40)) === acctKind(hint));
+  return k.find((p) => numOf(p.name) === numOf(hint)) || k[0] || null;
 }
 /** the rows: the PC feed's cards (Zlarior, ATLAS) and its other accounts (the new 25K eval), else the published Board's rows */
 export function rowsOf(live, plan, board, opt) {
@@ -102,7 +111,7 @@ export function rowsOf(live, plan, board, opt) {
   const card = (id, key, c) => {
     if (!isObj(c) || c.error || num(c.balance) == null) return;
     const size = sizeOf(c.plan) || (id === 'lit' ? '50K' : '25K'), stage = stageOf(c), p = planRow(plan, key, size, stage);
-    rows.push({ id, key, name: str(c.name, 30) + ' ' + size, size, stage, balance: num(c.balance), today: num(c.today_pnl), room: num(c.room),
+    rows.push({ id, key, card: true, name: str(c.name, 30) + ' ' + size, size, stage, balance: num(c.balance), today: num(c.today_pnl), room: num(c.room),
       to_pass: stage === 'eval' ? num(c.to_target) : 0, target: num(c.target_balance), trades_today: num(c.trades_today), max_day: num(c.max_day),
       window: isObj(c.window) ? str(c.window.text, 80) : '', plan: p, src: 'pc', badge: /^(LIVE|SIM)$/i.test(str(c.badge, 8)) ? str(c.badge, 8).toUpperCase() : '' });
   };
@@ -112,9 +121,9 @@ export function rowsOf(live, plan, board, opt) {
   for (const a of arr(full.accounts).filter(isObj)) {
     const e = isObj(a.eval) ? a.eval : isObj(a.funded) ? a.funded : null;
     if (!e || num(e.balance) == null || (hidden && /blitz|scalp|acct_?c/i.test(str(a.id) + str(a.name)))) continue;
-    const size = sizeOf(a.plan) || sizeOf(a.name), stage = stageOf(a);
-    if (rows.some((r) => r.size === size && r.stage === stage)) continue;            // the same account as a card above
-    const p = planRow(plan, '', size, stage);
+    const size = sizeOf(a.plan) || sizeOf(a.name), stage = stageOf(a), hint = str(a.id, 30) + ' ' + str(a.name, 40) + ' ' + str(a.plan, 40);
+    if (rows.some((r) => (r.card && r.size === size && r.stage === stage && acctKind(hint) === 'builder') || (r.id && r.id === str(a.id, 30)))) continue;   // the same account as a card above (the cards are Builder)
+    const p = planRow(plan, '', size, stage, hint);
     rows.push({ id: str(a.id, 30), key: p ? p.key : '', name: p ? str(p.name, 30) : str(a.name, 40).replace(/^MFFU\s+/i, '').replace(/\bBuilder\s+/i, ''), size, stage,
       balance: num(e.balance), today: num(isObj(a.pnl) ? a.pnl.today : e.today), room: num(e.room), to_pass: stage === 'eval' ? num(e.to_target) : 0,
       target: num(e.target_balance), trades_today: arr(a.trades).length ? null : 0, max_day: null, window: '', plan: p, src: 'pc' });
