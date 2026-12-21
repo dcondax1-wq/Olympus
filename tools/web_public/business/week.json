@@ -1,7 +1,7 @@
 {
  "v": 1,
  "title": "ZEUS this week",
- "built": "2026-12-20 19:07 ET",
+ "built": "2026-12-20 19:20 ET",
  "built_by": "tools/weekly_review.py",
  "week": {
   "from": "2026-12-14",
@@ -10,7 +10,7 @@
   "complete": true,
   "sessions_done": 5
  },
- "pc": "PC last reported Dec 20 19:00 ET",
+ "pc": "PC last reported Dec 20 19:15 ET",
  "accounts": [
   {
    "key": "zlarior",
@@ -18,7 +18,7 @@
    "plan": "MFFU Builder 50K",
    "stage": "eval",
    "end": 51456.04,
-   "src": "PC live, Dec 20 19:00 ET",
+   "src": "PC live, Dec 20 19:14 ET",
    "room": 1376.94,
    "to_pass": 1543.96,
    "trades": null,
@@ -39,7 +39,7 @@
    "plan": "MFFU Builder 25K (funded)",
    "stage": "funded",
    "end": 25532.06,
-   "src": "PC live, Dec 20 19:00 ET",
+   "src": "PC live, Dec 20 19:14 ET",
    "room": 649.1,
    "to_pass": null,
    "trades": null,
@@ -60,7 +60,7 @@
    "plan": "MFFU Rapid EOD 25K",
    "stage": "eval",
    "end": 25230.58,
-   "src": "PC live, Dec 20 19:00 ET",
+   "src": "PC live, Dec 20 19:14 ET",
    "room": null,
    "to_pass": 1269.42,
    "trades": null,
@@ -81,7 +81,7 @@
    "plan": "MFFU Rapid EOD 25K",
    "stage": "eval",
    "end": 24888.86,
-   "src": "PC live, Dec 20 19:00 ET",
+   "src": "PC live, Dec 20 19:14 ET",
    "room": null,
    "to_pass": 1611.14,
    "trades": null,
@@ -102,7 +102,7 @@
    "plan": "MFFU Builder 25K",
    "stage": "eval",
    "end": 25338.18,
-   "src": "PC live, Dec 20 19:00 ET",
+   "src": "PC live, Dec 20 19:14 ET",
    "room": 457.0,
    "to_pass": 1161.82,
    "trades": null,
@@ -169,14 +169,14 @@
  "changes": {
   "n": 200,
   "items": [
+   "JARVIS: the Builder 25K #2 keeps its name and both Rapids get rows; the combos city is 'Combo City'",
    "site data: rebuilt for this ship, hidden bots out of the public copies (tools/ship.py)",
-   "JARVIS search index rebuilt (stale: sources changed), worker jarvis-v155",
    "vault: rebuilt for this landing (tools/obsidian_brain.py)",
+   "site data refreshed by the 19:15 ET publish",
+   "JARVIS search index rebuilt (stale: sources changed), worker jarvis-v155",
    "One message, everything checked: 'Back - run everything'",
    "STATE + ledger: 18:45 post still no live data; the 7-day clock's evening act-day fix",
-   "7-day clock: the evening act day is the keep-alive's own day",
-   "Weekly learning 2026-12-20: no proven change; Kalshi K8 card refreshed",
-   "Finder 18:30: truth check flags the PC's FEED STALE verdict in market hours (no live data since..."
+   "7-day clock: the evening act day is the keep-alive's own day"
   ]
  },
  "next": {
@@ -405,6 +405,6 @@
  "sources": {
   "trades": "none",
   "plan_updated": "2026-12-18",
-  "board_pc": "Dec 20 19:00 ET"
+  "board_pc": "Dec 20 19:15 ET"
  }
 }
