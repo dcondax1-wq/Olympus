@@ -1,0 +1,299 @@
+{
+ "sym": "MES",
+ "k": {
+  "k": 0.181316,
+  "how": "common 2026 Jan-Jun days",
+  "days": 128
+ },
+ "beo": 0.75,
+ "members": {
+  "EMA": {
+   "member": "EMA",
+   "trades": 186,
+   "per_micro": [
+    {
+     "period": "2021-10..2025-12",
+     "trades": 88,
+     "tr_wk": 2.35,
+     "win%": 47.7,
+     "PF": 0.77,
+     "net$": -321.0,
+     "$/mo": -37.0,
+     "maxDD$": 753.0,
+     "avgR": -0.136
+    },
+    {
+     "period": "2026H1",
+     "trades": 61,
+     "tr_wk": 2.36,
+     "win%": 45.9,
+     "PF": 0.68,
+     "net$": -419.0,
+     "$/mo": -71.0,
+     "maxDD$": 561.0,
+     "avgR": -0.008
+    },
+    {
+     "period": "2026Jul1-Oct16",
+     "trades": 34,
+     "tr_wk": 2.2,
+     "win%": 55.9,
+     "PF": 2.53,
+     "net$": 801.0,
+     "$/mo": 226.0,
+     "maxDD$": 161.0,
+     "avgR": 0.514
+    },
+    {
+     "period": "FRESH Oct17-Dec17",
+     "trades": 3,
+     "tr_wk": 0.34,
+     "win%": 33.3,
+     "PF": 0.01,
+     "net$": -86.0,
+     "$/mo": -42.0,
+     "maxDD$": 86.0,
+     "avgR": -0.672
+    },
+    {
+     "period": "ALL",
+     "trades": 186,
+     "tr_wk": 2.12,
+     "win%": 48.4,
+     "PF": 0.99,
+     "net$": -25.0,
+     "$/mo": -1.0,
+     "maxDD$": 1333.0,
+     "avgR": 0.016
+    }
+   ],
+   "placebo_direction": {
+    "mode": "direction",
+    "metric": "net",
+    "actual": -20.3,
+    "null_mean": -838.65,
+    "null_p95": 298.22,
+    "p": 0.1194,
+    "n": 200
+   },
+   "placebo_time": {
+    "mode": "time",
+    "metric": "net",
+    "actual": -20.3,
+    "null_mean": -912.58,
+    "null_p95": 1.43,
+    "p": 0.0597,
+    "n": 200
+   },
+   "dsr": {
+    "sr_daily": -0.0012,
+    "sr_annual": -0.02,
+    "sr0_daily": 0.1067,
+    "skew": 5.03,
+    "kurt": 33.72,
+    "T": 432,
+    "n_variants": 43,
+    "dsr": 0.0127
+   },
+   "corr_daily_vs_bots": {
+    "lit_usd": 0.066,
+    "atlas_usd": 0.242,
+    "bots_usd": 0.223,
+    "days": 392
+   },
+   "survivor": false
+  },
+  "SR": {
+   "member": "SR",
+   "trades": 115,
+   "per_micro": [
+    {
+     "period": "2021-10..2025-12",
+     "trades": 52,
+     "tr_wk": 1.39,
+     "win%": 36.5,
+     "PF": 1.25,
+     "net$": 296.0,
+     "$/mo": 34.0,
+     "maxDD$": 431.0,
+     "avgR": 0.118
+    },
+    {
+     "period": "2026H1",
+     "trades": 32,
+     "tr_wk": 1.24,
+     "win%": 34.4,
+     "PF": 0.79,
+     "net$": -242.0,
+     "$/mo": -41.0,
+     "maxDD$": 441.0,
+     "avgR": -0.014
+    },
+    {
+     "period": "2026Jul1-Oct16",
+     "trades": 23,
+     "tr_wk": 1.49,
+     "win%": 26.1,
+     "PF": 0.59,
+     "net$": -314.0,
+     "$/mo": -88.0,
+     "maxDD$": 402.0,
+     "avgR": -0.274
+    },
+    {
+     "period": "FRESH Oct17-Dec17",
+     "trades": 8,
+     "tr_wk": 0.9,
+     "win%": 37.5,
+     "PF": 1.18,
+     "net$": 59.0,
+     "$/mo": 29.0,
+     "maxDD$": 114.0,
+     "avgR": 0.112
+    },
+    {
+     "period": "ALL",
+     "trades": 115,
+     "tr_wk": 1.31,
+     "win%": 33.9,
+     "PF": 0.94,
+     "net$": -201.0,
+     "$/mo": -10.0,
+     "maxDD$": 821.0,
+     "avgR": 0.002
+    }
+   ],
+   "placebo_direction": {
+    "mode": "direction",
+    "metric": "net",
+    "actual": -246.0,
+    "null_mean": -757.16,
+    "null_p95": 130.56,
+    "p": 0.1791,
+    "n": 200
+   },
+   "placebo_time": {
+    "mode": "time",
+    "metric": "net",
+    "actual": -246.0,
+    "null_mean": -384.09,
+    "null_p95": 522.81,
+    "p": 0.408,
+    "n": 200
+   },
+   "dsr": {
+    "sr_daily": -0.014,
+    "sr_annual": -0.22,
+    "sr0_daily": 0.1067,
+    "skew": 1.39,
+    "kurt": 7.68,
+    "T": 432,
+    "n_variants": 43,
+    "dsr": 0.0065
+   },
+   "corr_daily_vs_bots": {
+    "lit_usd": -0.054,
+    "atlas_usd": -0.001,
+    "bots_usd": -0.031,
+    "days": 392
+   },
+   "survivor": false
+  },
+  "MD": {
+   "member": "MD",
+   "trades": 121,
+   "per_micro": [
+    {
+     "period": "2021-10..2025-12",
+     "trades": 56,
+     "tr_wk": 1.5,
+     "win%": 25.0,
+     "PF": 1.49,
+     "net$": 714.0,
+     "$/mo": 83.0,
+     "maxDD$": 681.0,
+     "avgR": 0.527
+    },
+    {
+     "period": "2026H1",
+     "trades": 30,
+     "tr_wk": 1.16,
+     "win%": 16.7,
+     "PF": 0.98,
+     "net$": -18.0,
+     "$/mo": -3.0,
+     "maxDD$": 564.0,
+     "avgR": -0.025
+    },
+    {
+     "period": "2026Jul1-Oct16",
+     "trades": 25,
+     "tr_wk": 1.62,
+     "win%": 12.0,
+     "PF": 0.66,
+     "net$": -290.0,
+     "$/mo": -82.0,
+     "maxDD$": 659.0,
+     "avgR": -0.09
+    },
+    {
+     "period": "FRESH Oct17-Dec17",
+     "trades": 10,
+     "tr_wk": 1.13,
+     "win%": 20.0,
+     "PF": 1.54,
+     "net$": 198.0,
+     "$/mo": 97.0,
+     "maxDD$": 219.0,
+     "avgR": 0.842
+    },
+    {
+     "period": "ALL",
+     "trades": 121,
+     "tr_wk": 1.38,
+     "win%": 19.8,
+     "PF": 1.17,
+     "net$": 604.0,
+     "$/mo": 30.0,
+     "maxDD$": 1223.0,
+     "avgR": 0.289
+    }
+   ],
+   "placebo_direction": {
+    "mode": "direction",
+    "metric": "net",
+    "actual": 576.95,
+    "null_mean": 73.87,
+    "null_p95": 1083.57,
+    "p": 0.2189,
+    "n": 200
+   },
+   "placebo_time": {
+    "mode": "time",
+    "metric": "net",
+    "actual": 576.95,
+    "null_mean": -449.1,
+    "null_p95": 712.31,
+    "p": 0.0896,
+    "n": 200
+   },
+   "dsr": {
+    "sr_daily": 0.0269,
+    "sr_annual": 0.43,
+    "sr0_daily": 0.1067,
+    "skew": 4.51,
+    "kurt": 27.97,
+    "T": 432,
+    "n_variants": 43,
+    "dsr": 0.039
+   },
+   "corr_daily_vs_bots": {
+    "lit_usd": -0.022,
+    "atlas_usd": 0.147,
+    "bots_usd": 0.102,
+    "days": 392
+   },
+   "survivor": false
+  }
+ }
+}

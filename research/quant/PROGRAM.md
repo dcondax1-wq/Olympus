@@ -49,6 +49,14 @@ a survivor becomes a yes/no card and only the owner's yes changes live (protocol
 | 2026-12-20 pm | 4 lanes done | events rechecked on a complete calendar | 8 bot variants + 4 event rules (events), 1 ES trial of 43 pre-registered (markets), 7 money plans (money), alarm designs (edge) | 0 | none |
 | 2026-12-20 late | levels lane done | back-adjusted VIX band (lead finding 12-20) | 5 pre-registered variants (LIT/ATLAS true band, true band + 5m) | 0 | none (nightly LIT refresh parity fixed) |
 | 2026-12-21 night | quant study (night-1221-quantstudy): data audit, 20 signals x next-day direction / range, 5 new families, 40 bot filters | F1-F5 checked against the rejected list first (GEX gates, ES lead-lag, COT, regime sizing skipped) | 5 strategies + 1 post-hoc + 40 filters | 0 (1 paper lead: F7 VIX1D/VIX overnight long, PF 1.50 / 1.98 / 3.58 / 1.23, p 0.005, 1-2 trades/wk) | none |
+| 2026-12-21 night | beyond-NQ (night-1221-beyond): F7 out of market, LIT/ATLAS on ES, 12 structural flows, other-markets runner | TOM / OpEx / quarter / pre-holiday / Sunday-fade skipped on NQ (only on ES) | 17 + 1 post-hoc | 0 (F7 works on ES too: PF 4.76 / 1.68 / 5.71 / 1.24, p 0.005, but same nights as NQ 0.94; turn of month lead PF 1.29-2.55 NQ, DSR 0.68) | none |
+
+### What the 12-21 beyond-NQ lane taught
+- F7 (VIX1D/VIX overnight long) works unchanged on ES, but ES and NQ nights move 0.94 together: it confirms the signal, it is
+  not a second edge. Its use on ES is size: the 2026 stop is ~$277 a MES vs ~$587 a MNQ (F7 fits a $250 budget only on MES).
+- ES copies of LIT / ATLAS lose or earn ~$0; NQ+ES on one 50K lowers the pass odds. Turn of month is the only calendar flow with
+  life (paper lead with F7: `research/quant/beyond1221/cards/FEAR_CALENDAR_LEAD.md`). New markets: one export list + one runner
+  (`research/quant/beyond1221/EXPORTS.md`, `run_markets.py`). `research/quant/beyond1221/RESULT.md`.
 
 ### What the 12-21 quant study taught
 - Of 20 daily series, only VIX1D / VIX predicts next-day NQ DIRECTION (IC +0.11, all periods +, Holm 0.04), and only overnight
