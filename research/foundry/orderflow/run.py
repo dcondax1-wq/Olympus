@@ -53,18 +53,25 @@ def gauntlet(sid, days, es_days, n_placebo, H):
         t2 = L.run_strategy(days, sid, v)
         nbr.append({pname: v, **L.pstats(t2, "all", len(days))})
     rec["neighbour_results"] = nbr
+    rec["neighbours"] = [{"params": {pname: x[pname]}, "net_2021_25": None, "net_of_year": x["net"], "pf_of_year": x["pf"],
+                          "trades": x["trades"], "note": "2021-25 n/a: no order flow; net_of_year is the gate"} for x in nbr]
     if es_days:
         te = L.run_strategy(es_days, sid)
         rec["es"] = L.pstats(te, f"ES {es_days[0].date}..{es_days[-1].date}", len(es_days))
+        rec["es"].update({"net_2021_25": None, "net_of_year": rec["es"]["net"]})
     else:
-        rec["es"] = {"note": "ES order flow not recorded"}
+        rec["es"] = {"note": "ES order flow not recorded", "net_2021_25": None, "net_of_year": None}
     pd_ = L.placebo(days, tr, "direction", n_placebo) if len(tr) else {"p": 1.0}
     pt_ = L.placebo(days, tr, "time", n_placebo, seed=11) if len(tr) else {"p": 1.0}
     rec["placebo_p_side"], rec["placebo_p_time"] = pd_["p"], pt_["p"]
     dly = L.daily_series(days, tr)
     dsr = H.deflated_sharpe(dly, N_VARIANTS) if H is not None else {"dsr": float("nan")}
     rec["dsr"] = None if not np.isfinite(dsr.get("dsr", np.nan)) else dsr["dsr"]
-    rec["month_share_max"] = L.month_share(tr)
+    rec["dsr_detail"] = dsr
+    raw = L.month_share(tr)
+    rec["month_share_raw"] = raw                              # best month / total net; > 1 when other months lose
+    rec["month_share_max"] = None if raw is None else round(min(1.0, max(0.0, raw)), 3)
+    rec["role"] = "standalone"
     e50 = L.eval_odds(days, tr, 3000.0, 2000.0, 1000.0)
     e25 = L.eval_odds(days, tr, 1500.0, 1000.0, 600.0)
     rec["eval"] = {"p50k": e50["pass_pct"], "days50k": e50["days_med"], "p25k": e25["pass_pct"], "days25k": e25["days_med"],
@@ -92,7 +99,7 @@ def gauntlet(sid, days, es_days, n_placebo, H):
         why.append("ES not recorded")
     if any(x["net"] <= 0 for x in nbr):
         why.append("neighbour net <= 0 (" + ", ".join(f"{x[pname]}: ${x['net']:,.0f}" for x in nbr) + ")")
-    ms = rec["month_share_max"]
+    ms = rec["month_share_raw"]
     if ms is None or ms > 0.40:
         why.append(f"month share {ms}")
     if not (2.0 <= allp["per_week"] <= 4.0):

@@ -124,13 +124,56 @@ def guard(days: list) -> list:
     return out
 
 
+def _via_harness(root, base):
+    """Foundry harness H.load_of(kind, root, start, end) when present (branch day-1221-f-foundry); None -> own reader."""
+    if os.path.abspath(base) != os.path.abspath(PRIV):
+        return None
+    try:
+        import sys as _s
+        _s.path.insert(0, os.path.join(ROOT, "tools", "quant"))
+        import harness as H
+        if not hasattr(H, "load_of"):
+            return None
+        m = H.load_of("m1", root, None, None)
+        if m is None or len(m) == 0 or "t" not in m:
+            return None
+        return {k: H.load_of(k, root, None, None) for k in ("fp1", "bk1")} | {"m1": m}
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def _split_days(frames):
+    out = {}
+    for kind, f in frames.items():
+        if f is None or len(f) == 0 or "t" not in f:
+            continue
+        _, dd, _ = _hm(f["t"].to_numpy(np.int64))
+        for d, g in f.groupby(dd):
+            out.setdefault(d, {})[kind] = g.reset_index(drop=True)
+    return out
+
+
 def load_real(root: str = "NQ", base: str = PRIV) -> list:
+    fr = _via_harness(root, base)
+    if fr is not None:
+        return _build_days(root, _split_days(fr))
     files = sorted(glob.glob(os.path.join(base, "ofx", root, "*", f"{root}_*_m1.csv.gz")))
-    days = []
+    per = {}
     for p in files:
         day = os.path.basename(p).split("_")[1]
-        m = pd.read_csv(p)
-        if m.empty:
+        per[day] = {"m1": pd.read_csv(p)}
+        for kind in ("fp1", "bk1"):
+            q = p.replace("_m1.csv.gz", f"_{kind}.csv.gz")
+            if os.path.exists(q):
+                per[day][kind] = pd.read_csv(q)
+    return _build_days(root, per)
+
+
+def _build_days(root, per: dict) -> list:
+    days = []
+    for day in sorted(per):
+        m = per[day].get("m1")
+        if m is None or m.empty:
             continue
         hm, dd, wd = _hm(m["t"].to_numpy(np.int64))
         keep = _rth(hm) & (dd == day) & (wd < 5)
@@ -140,17 +183,14 @@ def load_real(root: str = "NQ", base: str = PRIV) -> list:
         hm = hm[keep]
         g = lambda c: m[c].to_numpy(float) if c in m else np.zeros(len(m))
         book = None
-        pb = p.replace("_m1.csv.gz", "_bk1.csv.gz")
-        if os.path.exists(pb):
-            b = pd.read_csv(pb)
-            if not b.empty:
-                b = b.set_index("t").reindex(m["t"].to_numpy())
-                book = {c: b[c].to_numpy(float) for c in ("imb", "imb1", "ofi", "pull_a", "pull_b", "stack_a", "stack_b",
-                                                          "amax", "bmax") if c in b}
+        b = per[day].get("bk1")
+        if b is not None and not b.empty:
+            b = b.drop_duplicates("t").set_index("t").reindex(m["t"].to_numpy())
+            book = {c: b[c].to_numpy(float) for c in ("imb", "imb1", "ofi", "pull_a", "pull_b", "stack_a", "stack_b",
+                                                      "amax", "bmax") if c in b}
         fp = {}
-        pf = p.replace("_m1.csv.gz", "_fp1.csv.gz")
-        if os.path.exists(pf):
-            f = pd.read_csv(pf)
+        f = per[day].get("fp1")
+        if f is not None and not f.empty:
             idx = {int(t): i for i, t in enumerate(m["t"].to_numpy(np.int64))}
             for t, g2 in f.groupby("t", sort=True):
                 i = idx.get(int(t))

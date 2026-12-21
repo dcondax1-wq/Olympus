@@ -18,10 +18,24 @@
    },
    "neighbours": [
     {
-     "G": 10
+     "params": {
+      "G": 10
+     },
+     "net_2021_25": null,
+     "net_of_year": -8744.0,
+     "pf_of_year": 0.23,
+     "trades": 54,
+     "note": "2021-25 n/a: no order flow; net_of_year is the gate"
     },
     {
-     "G": 20
+     "params": {
+      "G": 20
+     },
+     "net_2021_25": null,
+     "net_of_year": -6643.0,
+     "pf_of_year": 0.31,
+     "trades": 48,
+     "note": "2021-25 n/a: no order flow; net_of_year is the gate"
     }
    ],
    "variants": 3,
@@ -130,12 +144,26 @@
     "usd_month": -2440.0,
     "max_dd": -7025.0,
     "win_pct": 24.5,
-    "mean_r": -0.578
+    "mean_r": -0.578,
+    "net_2021_25": null,
+    "net_of_year": -6972.0
    },
    "placebo_p_side": 0.7143,
    "placebo_p_time": 0.619,
    "dsr": 0.0,
+   "dsr_detail": {
+    "sr_daily": -0.5532,
+    "sr_annual": -8.78,
+    "sr0_daily": 0.2727,
+    "skew": 1.36,
+    "kurt": 3.21,
+    "T": 60,
+    "n_variants": 33,
+    "dsr": 0.0
+   },
+   "month_share_raw": null,
    "month_share_max": null,
+   "role": "standalone",
    "eval": {
     "p50k": 0.0,
     "days50k": null,
@@ -174,10 +202,24 @@
    },
    "neighbours": [
     {
-     "mult": 1.5
+     "params": {
+      "mult": 1.5
+     },
+     "net_2021_25": null,
+     "net_of_year": -250.0,
+     "pf_of_year": 0.0,
+     "trades": 1,
+     "note": "2021-25 n/a: no order flow; net_of_year is the gate"
     },
     {
-     "mult": 2.5
+     "params": {
+      "mult": 2.5
+     },
+     "net_2021_25": null,
+     "net_of_year": 0.0,
+     "pf_of_year": 0.0,
+     "trades": 0,
+     "note": "2021-25 n/a: no order flow; net_of_year is the gate"
     }
    ],
    "variants": 3,
@@ -286,12 +328,19 @@
     "usd_month": 0.0,
     "max_dd": 0.0,
     "win_pct": 0.0,
-    "mean_r": 0.0
+    "mean_r": 0.0,
+    "net_2021_25": null,
+    "net_of_year": 0.0
    },
    "placebo_p_side": 1.0,
    "placebo_p_time": 1.0,
    "dsr": null,
+   "dsr_detail": {
+    "dsr": null
+   },
+   "month_share_raw": null,
    "month_share_max": null,
+   "role": "standalone",
    "eval": {
     "p50k": null,
     "days50k": null,
@@ -330,10 +379,24 @@
    },
    "neighbours": [
     {
-     "R": 2.5
+     "params": {
+      "R": 2.5
+     },
+     "net_2021_25": null,
+     "net_of_year": -4860.0,
+     "pf_of_year": 0.56,
+     "trades": 60,
+     "note": "2021-25 n/a: no order flow; net_of_year is the gate"
     },
     {
-     "R": 3.5
+     "params": {
+      "R": 3.5
+     },
+     "net_2021_25": null,
+     "net_of_year": -299.0,
+     "pf_of_year": 0.97,
+     "trades": 60,
+     "note": "2021-25 n/a: no order flow; net_of_year is the gate"
     }
    ],
    "variants": 3,
@@ -442,12 +505,26 @@
     "usd_month": -1408.0,
     "max_dd": -5100.0,
     "win_pct": 31.7,
-    "mean_r": -0.284
+    "mean_r": -0.284,
+    "net_2021_25": null,
+    "net_of_year": -4023.0
    },
    "placebo_p_side": 0.0952,
    "placebo_p_time": 0.0476,
    "dsr": 0.002,
+   "dsr_detail": {
+    "sr_daily": -0.1168,
+    "sr_annual": -1.85,
+    "sr0_daily": 0.2727,
+    "skew": 0.7,
+    "kurt": 1.49,
+    "T": 60,
+    "n_variants": 33,
+    "dsr": 0.002
+   },
+   "month_share_raw": null,
    "month_share_max": null,
+   "role": "standalone",
    "eval": {
     "p50k": 0.0,
     "days50k": null,
@@ -486,10 +563,24 @@
    },
    "neighbours": [
     {
-     "X": 6
+     "params": {
+      "X": 6
+     },
+     "net_2021_25": null,
+     "net_of_year": -5938.0,
+     "pf_of_year": 0.44,
+     "trades": 56,
+     "note": "2021-25 n/a: no order flow; net_of_year is the gate"
     },
     {
-     "X": 12
+     "params": {
+      "X": 12
+     },
+     "net_2021_25": null,
+     "net_of_year": -7266.0,
+     "pf_of_year": 0.37,
+     "trades": 58,
+     "note": "2021-25 n/a: no order flow; net_of_year is the gate"
     }
    ],
    "variants": 3,
@@ -598,12 +689,26 @@
     "usd_month": -716.0,
     "max_dd": -2289.0,
     "win_pct": 35.5,
-    "mean_r": -0.269
+    "mean_r": -0.269,
+    "net_2021_25": null,
+    "net_of_year": -2047.0
    },
    "placebo_p_side": 0.9524,
    "placebo_p_time": 0.9048,
    "dsr": 0.0,
+   "dsr_detail": {
+    "sr_daily": -0.6442,
+    "sr_annual": -10.23,
+    "sr0_daily": 0.2727,
+    "skew": 1.74,
+    "kurt": 4.28,
+    "T": 60,
+    "n_variants": 33,
+    "dsr": 0.0
+   },
+   "month_share_raw": null,
    "month_share_max": null,
+   "role": "standalone",
    "eval": {
     "p50k": 0.0,
     "days50k": null,
@@ -642,10 +747,24 @@
    },
    "neighbours": [
     {
-     "frac": 0.15
+     "params": {
+      "frac": 0.15
+     },
+     "net_2021_25": null,
+     "net_of_year": -885.0,
+     "pf_of_year": 0.67,
+     "trades": 16,
+     "note": "2021-25 n/a: no order flow; net_of_year is the gate"
     },
     {
-     "frac": 0.35
+     "params": {
+      "frac": 0.35
+     },
+     "net_2021_25": null,
+     "net_of_year": -989.0,
+     "pf_of_year": 0.83,
+     "trades": 37,
+     "note": "2021-25 n/a: no order flow; net_of_year is the gate"
     }
    ],
    "variants": 3,
@@ -754,12 +873,26 @@
     "usd_month": -379.0,
     "max_dd": -2220.0,
     "win_pct": 36.7,
-    "mean_r": -0.153
+    "mean_r": -0.153,
+    "net_2021_25": null,
+    "net_of_year": -1082.0
    },
    "placebo_p_side": 0.4762,
    "placebo_p_time": 0.1905,
    "dsr": 0.0037,
+   "dsr_detail": {
+    "sr_daily": -0.0902,
+    "sr_annual": -1.43,
+    "sr0_daily": 0.2727,
+    "skew": 0.89,
+    "kurt": 3.62,
+    "T": 60,
+    "n_variants": 33,
+    "dsr": 0.0037
+   },
+   "month_share_raw": null,
    "month_share_max": null,
+   "role": "standalone",
    "eval": {
     "p50k": 0.0,
     "days50k": null,
@@ -798,10 +931,24 @@
    },
    "neighbours": [
     {
-     "z": 1.5
+     "params": {
+      "z": 1.5
+     },
+     "net_2021_25": null,
+     "net_of_year": -4632.0,
+     "pf_of_year": 0.36,
+     "trades": 60,
+     "note": "2021-25 n/a: no order flow; net_of_year is the gate"
     },
     {
-     "z": 2.5
+     "params": {
+      "z": 2.5
+     },
+     "net_2021_25": null,
+     "net_of_year": -4141.0,
+     "pf_of_year": 0.28,
+     "trades": 45,
+     "note": "2021-25 n/a: no order flow; net_of_year is the gate"
     }
    ],
    "variants": 3,
@@ -910,12 +1057,26 @@
     "usd_month": -1995.0,
     "max_dd": -5738.0,
     "win_pct": 21.7,
-    "mean_r": -0.388
+    "mean_r": -0.388,
+    "net_2021_25": null,
+    "net_of_year": -5701.0
    },
    "placebo_p_side": 0.381,
    "placebo_p_time": 0.1429,
    "dsr": 0.0,
+   "dsr_detail": {
+    "sr_daily": -0.4401,
+    "sr_annual": -6.99,
+    "sr0_daily": 0.2727,
+    "skew": 0.44,
+    "kurt": 2.3,
+    "T": 60,
+    "n_variants": 33,
+    "dsr": 0.0
+   },
+   "month_share_raw": null,
    "month_share_max": null,
+   "role": "standalone",
    "eval": {
     "p50k": 0.0,
     "days50k": null,
@@ -954,10 +1115,24 @@
    },
    "neighbours": [
     {
-     "th": 0.2
+     "params": {
+      "th": 0.2
+     },
+     "net_2021_25": null,
+     "net_of_year": -2540.0,
+     "pf_of_year": 0.72,
+     "trades": 55,
+     "note": "2021-25 n/a: no order flow; net_of_year is the gate"
     },
     {
-     "th": 0.4
+     "params": {
+      "th": 0.4
+     },
+     "net_2021_25": null,
+     "net_of_year": 0.0,
+     "pf_of_year": 0.0,
+     "trades": 0,
+     "note": "2021-25 n/a: no order flow; net_of_year is the gate"
     }
    ],
    "variants": 3,
@@ -1066,12 +1241,26 @@
     "usd_month": 414.0,
     "max_dd": -543.0,
     "win_pct": 61.5,
-    "mean_r": 0.371
+    "mean_r": 0.371,
+    "net_2021_25": null,
+    "net_of_year": 1184.0
    },
    "placebo_p_side": 0.2381,
    "placebo_p_time": 0.1905,
    "dsr": 0.0155,
+   "dsr_detail": {
+    "sr_daily": -0.0095,
+    "sr_annual": -0.15,
+    "sr0_daily": 0.2727,
+    "skew": 0.89,
+    "kurt": 5.35,
+    "T": 60,
+    "n_variants": 33,
+    "dsr": 0.0155
+   },
+   "month_share_raw": null,
    "month_share_max": null,
+   "role": "standalone",
    "eval": {
     "p50k": null,
     "days50k": null,
@@ -1110,10 +1299,24 @@
    },
    "neighbours": [
     {
-     "mult": 1.5
+     "params": {
+      "mult": 1.5
+     },
+     "net_2021_25": null,
+     "net_of_year": 112.0,
+     "pf_of_year": 1.02,
+     "trades": 37,
+     "note": "2021-25 n/a: no order flow; net_of_year is the gate"
     },
     {
-     "mult": 2.5
+     "params": {
+      "mult": 2.5
+     },
+     "net_2021_25": null,
+     "net_of_year": -622.0,
+     "pf_of_year": 0.57,
+     "trades": 8,
+     "note": "2021-25 n/a: no order flow; net_of_year is the gate"
     }
    ],
    "variants": 3,
@@ -1222,12 +1425,26 @@
     "usd_month": -56.0,
     "max_dd": -1368.0,
     "win_pct": 40.9,
-    "mean_r": -0.028
+    "mean_r": -0.028,
+    "net_2021_25": null,
+    "net_of_year": -159.0
    },
    "placebo_p_side": 0.0952,
    "placebo_p_time": 0.0476,
    "dsr": 0.1784,
+   "dsr_detail": {
+    "sr_daily": 0.1589,
+    "sr_annual": 2.52,
+    "sr0_daily": 0.2727,
+    "skew": 0.69,
+    "kurt": 2.59,
+    "T": 60,
+    "n_variants": 33,
+    "dsr": 0.1784
+   },
+   "month_share_raw": 0.772,
    "month_share_max": 0.772,
+   "role": "standalone",
    "eval": {
     "p50k": 100.0,
     "days50k": 49,
@@ -1266,10 +1483,24 @@
    },
    "neighbours": [
     {
-     "mult": 3.0
+     "params": {
+      "mult": 3.0
+     },
+     "net_2021_25": null,
+     "net_of_year": 0.0,
+     "pf_of_year": 0.0,
+     "trades": 0,
+     "note": "2021-25 n/a: no order flow; net_of_year is the gate"
     },
     {
-     "mult": 5.0
+     "params": {
+      "mult": 5.0
+     },
+     "net_2021_25": null,
+     "net_of_year": 0.0,
+     "pf_of_year": 0.0,
+     "trades": 0,
+     "note": "2021-25 n/a: no order flow; net_of_year is the gate"
     }
    ],
    "variants": 3,
@@ -1378,12 +1609,19 @@
     "usd_month": 0.0,
     "max_dd": 0.0,
     "win_pct": 0.0,
-    "mean_r": 0.0
+    "mean_r": 0.0,
+    "net_2021_25": null,
+    "net_of_year": 0.0
    },
    "placebo_p_side": 1.0,
    "placebo_p_time": 1.0,
    "dsr": null,
+   "dsr_detail": {
+    "dsr": null
+   },
+   "month_share_raw": null,
    "month_share_max": null,
+   "role": "standalone",
    "eval": {
     "p50k": null,
     "days50k": null,
@@ -1422,10 +1660,24 @@
    },
    "neighbours": [
     {
-     "pct": 98.0
+     "params": {
+      "pct": 98.0
+     },
+     "net_2021_25": null,
+     "net_of_year": -5485.0,
+     "pf_of_year": 0.49,
+     "trades": 56,
+     "note": "2021-25 n/a: no order flow; net_of_year is the gate"
     },
     {
-     "pct": 99.5
+     "params": {
+      "pct": 99.5
+     },
+     "net_2021_25": null,
+     "net_of_year": -5073.0,
+     "pf_of_year": 0.28,
+     "trades": 33,
+     "note": "2021-25 n/a: no order flow; net_of_year is the gate"
     }
    ],
    "variants": 3,
@@ -1534,12 +1786,26 @@
     "usd_month": -1284.0,
     "max_dd": -4756.0,
     "win_pct": 31.0,
-    "mean_r": -0.355
+    "mean_r": -0.355,
+    "net_2021_25": null,
+    "net_of_year": -3668.0
    },
    "placebo_p_side": 0.6667,
    "placebo_p_time": 0.381,
    "dsr": 0.0003,
+   "dsr_detail": {
+    "sr_daily": -0.2189,
+    "sr_annual": -3.47,
+    "sr0_daily": 0.2727,
+    "skew": 0.91,
+    "kurt": 2.17,
+    "T": 60,
+    "n_variants": 33,
+    "dsr": 0.0003
+   },
+   "month_share_raw": null,
    "month_share_max": null,
+   "role": "standalone",
    "eval": {
     "p50k": 0.0,
     "days50k": null,
@@ -1578,10 +1844,24 @@
    },
    "neighbours": [
     {
-     "N": 3
+     "params": {
+      "N": 3
+     },
+     "net_2021_25": null,
+     "net_of_year": -129.0,
+     "pf_of_year": 0.9,
+     "trades": 7,
+     "note": "2021-25 n/a: no order flow; net_of_year is the gate"
     },
     {
-     "N": 10
+     "params": {
+      "N": 10
+     },
+     "net_2021_25": null,
+     "net_of_year": -877.0,
+     "pf_of_year": 0.56,
+     "trades": 10,
+     "note": "2021-25 n/a: no order flow; net_of_year is the gate"
     }
    ],
    "variants": 3,
@@ -1690,12 +1970,26 @@
     "usd_month": -20.0,
     "max_dd": -879.0,
     "win_pct": 58.3,
-    "mean_r": -0.012
+    "mean_r": -0.012,
+    "net_2021_25": null,
+    "net_of_year": -58.0
    },
    "placebo_p_side": 0.619,
    "placebo_p_time": 0.2857,
    "dsr": 0.0069,
+   "dsr_detail": {
+    "sr_daily": -0.0772,
+    "sr_annual": -1.22,
+    "sr0_daily": 0.2727,
+    "skew": 2.18,
+    "kurt": 14.51,
+    "T": 60,
+    "n_variants": 33,
+    "dsr": 0.0069
+   },
+   "month_share_raw": null,
    "month_share_max": null,
+   "role": "standalone",
    "eval": {
     "p50k": null,
     "days50k": null,
