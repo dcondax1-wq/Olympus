@@ -1,0 +1,191 @@
+[
+ {
+  "id": "A1NQ",
+  "name": "turn of month long on NQ (POST-HOC)",
+  "sym": "NQ",
+  "trades": 244,
+  "stats": [
+   {
+    "period": "2021-10..2025-12",
+    "trades": 197,
+    "tr_wk": 0.9,
+    "win%": 53.8,
+    "PF": 1.29,
+    "net$": 7076.0,
+    "$/mo": 140.0,
+    "maxDD$": 2157.0,
+    "avgR": 0.112
+   },
+   {
+    "period": "2026H1",
+    "trades": 24,
+    "tr_wk": 0.93,
+    "win%": 66.7,
+    "PF": 2.55,
+    "net$": 4840.0,
+    "$/mo": 814.0,
+    "maxDD$": 936.0,
+    "avgR": 0.371
+   },
+   {
+    "period": "2026Jul1-Oct16",
+    "trades": 15,
+    "tr_wk": 0.97,
+    "win%": 53.3,
+    "PF": 1.27,
+    "net$": 796.0,
+    "$/mo": 224.0,
+    "maxDD$": 1681.0,
+    "avgR": 0.146
+   },
+   {
+    "period": "FRESH Oct17-Dec17",
+    "trades": 8,
+    "tr_wk": 0.9,
+    "win%": 75.0,
+    "PF": 1.69,
+    "net$": 863.0,
+    "$/mo": 424.0,
+    "maxDD$": 1251.0,
+    "avgR": 0.042
+   },
+   {
+    "period": "ALL",
+    "trades": 244,
+    "tr_wk": 0.91,
+    "win%": 55.7,
+    "PF": 1.43,
+    "net$": 13574.0,
+    "$/mo": 219.0,
+    "maxDD$": 2157.0,
+    "avgR": 0.138
+   }
+  ],
+  "by_year": {
+   "2021": -653.0,
+   "2022": 648.0,
+   "2023": 2262.0,
+   "2024": 633.0,
+   "2025": 4185.0,
+   "2026": 6499.0
+  },
+  "periods_ok": true,
+  "placebo_dir": {
+   "mode": "direction",
+   "metric": "net",
+   "actual": 13574.2,
+   "null_mean": 1908.55,
+   "null_p95": 10549.4,
+   "p": 0.0299,
+   "n": 200
+  },
+  "placebo_time": {
+   "mode": "time",
+   "metric": "net",
+   "actual": 13574.2,
+   "null_mean": -165.1,
+   "null_p95": 9098.27,
+   "p": 0.0149,
+   "n": 200
+  },
+  "dsr": {
+   "sr_daily": 0.0632,
+   "sr_annual": 1.0,
+   "sr0_daily": 0.0507,
+   "skew": 1.72,
+   "kurt": 16.17,
+   "T": 1337,
+   "n_variants": 18,
+   "dsr": 0.6845
+  },
+  "freq_ok": false,
+  "survivor": false,
+  "corr_vs_bots": {
+   "lit_usd": 0.013,
+   "atlas_usd": 0.031,
+   "bots_usd": 0.032,
+   "days": 1292
+  },
+  "evals": {
+   "2021-10..2025-12": {
+    "starts": 1064,
+    "pass": 44.5,
+    "med_days": 100
+   },
+   "2026H1": {
+    "starts": 63,
+    "pass": 100.0,
+    "med_days": 18
+   },
+   "2026Jul1-Oct16": {
+    "starts": 1,
+    "pass": 100.0,
+    "med_days": 24
+   },
+   "FRESH Oct17-Dec17": {
+    "starts": 0
+   }
+  }
+ },
+ {
+  "id": "A2NQ",
+  "name": "every NQ day long 09:30-15:55 (context)",
+  "stats": [
+   {
+    "period": "2021-10..2025-12",
+    "trades": 1071,
+    "tr_wk": 4.88,
+    "win%": 50.9,
+    "PF": 1.12,
+    "net$": 15216.0,
+    "$/mo": 302.0,
+    "maxDD$": 4763.0,
+    "avgR": 0.042
+   },
+   {
+    "period": "2026H1",
+    "trades": 127,
+    "tr_wk": 4.91,
+    "win%": 52.8,
+    "PF": 1.25,
+    "net$": 5462.0,
+    "$/mo": 919.0,
+    "maxDD$": 3754.0,
+    "avgR": 0.099
+   },
+   {
+    "period": "2026Jul1-Oct16",
+    "trades": 78,
+    "tr_wk": 5.06,
+    "win%": 41.0,
+    "PF": 0.81,
+    "net$": -3170.0,
+    "$/mo": -894.0,
+    "maxDD$": 4796.0,
+    "avgR": -0.049
+   },
+   {
+    "period": "FRESH Oct17-Dec17",
+    "trades": 44,
+    "tr_wk": 4.97,
+    "win%": 52.3,
+    "PF": 1.0,
+    "net$": 15.0,
+    "$/mo": 7.0,
+    "maxDD$": 5003.0,
+    "avgR": 0.005
+   },
+   {
+    "period": "ALL",
+    "trades": 1320,
+    "tr_wk": 4.9,
+    "win%": 50.5,
+    "PF": 1.1,
+    "net$": 17522.0,
+    "$/mo": 283.0,
+    "maxDD$": 8387.0,
+    "avgR": 0.041
+   }
+  ]
+ }
+]
