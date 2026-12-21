@@ -1,0 +1,1274 @@
+{
+ "n": {
+  "streak": 13,
+  "h1_win": 18,
+  "h1_loss": 33,
+  "h1_all": 80,
+  "h2_jul_oct": 40,
+  "y2026_pre": 120,
+  "y2126": 511,
+  "y2126_win": 73,
+  "y2126_loss": 231
+ },
+ "bin": [
+  {
+   "key": "with_1h",
+   "label": "with the 1H trend (EMA20>50)",
+   "streak": [
+    5,
+    13
+   ],
+   "h1_win": [
+    9,
+    18
+   ],
+   "h1_loss": [
+    14,
+    33
+   ],
+   "h1_all": [
+    38,
+    80
+   ],
+   "h2_jul_oct": [
+    21,
+    40
+   ],
+   "y2026_pre": [
+    59,
+    120
+   ],
+   "y2126": [
+    239,
+    511
+   ],
+   "y2126_win": [
+    40,
+    73
+   ],
+   "y2126_loss": [
+    117,
+    231
+   ],
+   "p_streak_vs_2026": 0.5818,
+   "p_h1_win_vs_loss": 0.7694,
+   "p_2125_win_vs_loss": 0.5918,
+   "2026_meanR_yes_no": [
+    0.84,
+    0.78
+   ],
+   "2125_meanR_yes_no": [
+    0.02,
+    0.01
+   ]
+  },
+  {
+   "key": "with_4h",
+   "label": "with the 4H trend",
+   "streak": [
+    8,
+    13
+   ],
+   "h1_win": [
+    13,
+    18
+   ],
+   "h1_loss": [
+    15,
+    33
+   ],
+   "h1_all": [
+    46,
+    80
+   ],
+   "h2_jul_oct": [
+    19,
+    40
+   ],
+   "y2026_pre": [
+    65,
+    120
+   ],
+   "y2126": [
+    224,
+    511
+   ],
+   "y2126_win": [
+    38,
+    73
+   ],
+   "y2126_loss": [
+    99,
+    231
+   ],
+   "p_streak_vs_2026": 0.7824,
+   "p_h1_win_vs_loss": 0.0835,
+   "p_2125_win_vs_loss": 0.1794,
+   "2026_meanR_yes_no": [
+    1.2,
+    0.36
+   ],
+   "2125_meanR_yes_no": [
+    0.1,
+    -0.05
+   ]
+  },
+  {
+   "key": "with_daily",
+   "label": "with the daily trend (close vs EMA20)",
+   "streak": [
+    7,
+    13
+   ],
+   "h1_win": [
+    12,
+    18
+   ],
+   "h1_loss": [
+    16,
+    33
+   ],
+   "h1_all": [
+    45,
+    80
+   ],
+   "h2_jul_oct": [
+    15,
+    40
+   ],
+   "y2026_pre": [
+    60,
+    120
+   ],
+   "y2126": [
+    243,
+    511
+   ],
+   "y2126_win": [
+    43,
+    73
+   ],
+   "y2126_loss": [
+    108,
+    231
+   ],
+   "p_streak_vs_2026": 1.0,
+   "p_h1_win_vs_loss": 0.251,
+   "p_2125_win_vs_loss": 0.0812,
+   "2026_meanR_yes_no": [
+    0.97,
+    0.66
+   ],
+   "2125_meanR_yes_no": [
+    0.1,
+    -0.07
+   ]
+  },
+  {
+   "key": "pd_right_side",
+   "label": "long in discount / short in premium of PD range",
+   "streak": [
+    11,
+    13
+   ],
+   "h1_win": [
+    10,
+    18
+   ],
+   "h1_loss": [
+    26,
+    33
+   ],
+   "h1_all": [
+    56,
+    80
+   ],
+   "h2_jul_oct": [
+    24,
+    40
+   ],
+   "y2026_pre": [
+    80,
+    120
+   ],
+   "y2126": [
+    292,
+    511
+   ],
+   "y2126_win": [
+    36,
+    73
+   ],
+   "y2126_loss": [
+    125,
+    231
+   ],
+   "p_streak_vs_2026": 0.2423,
+   "p_h1_win_vs_loss": 0.1117,
+   "p_2125_win_vs_loss": 0.5031,
+   "2026_meanR_yes_no": [
+    0.61,
+    1.22
+   ],
+   "2125_meanR_yes_no": [
+    -0.02,
+    0.07
+   ]
+  },
+  {
+   "key": "pw_right_side",
+   "label": "right side of the prior WEEK range",
+   "streak": [
+    6,
+    13
+   ],
+   "h1_win": [
+    9,
+    18
+   ],
+   "h1_loss": [
+    18,
+    33
+   ],
+   "h1_all": [
+    38,
+    80
+   ],
+   "h2_jul_oct": [
+    22,
+    40
+   ],
+   "y2026_pre": [
+    60,
+    120
+   ],
+   "y2126": [
+    278,
+    511
+   ],
+   "y2126_win": [
+    29,
+    73
+   ],
+   "y2126_loss": [
+    124,
+    231
+   ],
+   "p_streak_vs_2026": 1.0,
+   "p_h1_win_vs_loss": 0.7776,
+   "p_2125_win_vs_loss": 0.0441,
+   "2026_meanR_yes_no": [
+    0.83,
+    0.79
+   ],
+   "2125_meanR_yes_no": [
+    -0.1,
+    0.15
+   ]
+  },
+  {
+   "key": "with_overnight",
+   "label": "with the overnight move (vs 18:00 open)",
+   "streak": [
+    6,
+    13
+   ],
+   "h1_win": [
+    6,
+    18
+   ],
+   "h1_loss": [
+    8,
+    33
+   ],
+   "h1_all": [
+    23,
+    80
+   ],
+   "h2_jul_oct": [
+    18,
+    40
+   ],
+   "y2026_pre": [
+    41,
+    120
+   ],
+   "y2126": [
+    213,
+    511
+   ],
+   "y2126_win": [
+    38,
+    73
+   ],
+   "y2126_loss": [
+    102,
+    231
+   ],
+   "p_streak_vs_2026": 0.3878,
+   "p_h1_win_vs_loss": 0.5253,
+   "p_2125_win_vs_loss": 0.2814,
+   "2026_meanR_yes_no": [
+    0.72,
+    0.86
+   ],
+   "2125_meanR_yes_no": [
+    0.06,
+    -0.02
+   ]
+  },
+  {
+   "key": "swept_asia",
+   "label": "swept an Asia high/low",
+   "streak": [
+    3,
+    13
+   ],
+   "h1_win": [
+    9,
+    18
+   ],
+   "h1_loss": [
+    13,
+    33
+   ],
+   "h1_all": [
+    35,
+    80
+   ],
+   "h2_jul_oct": [
+    9,
+    40
+   ],
+   "y2026_pre": [
+    44,
+    120
+   ],
+   "y2126": [
+    177,
+    511
+   ],
+   "y2126_win": [
+    17,
+    73
+   ],
+   "y2126_loss": [
+    93,
+    231
+   ],
+   "p_streak_vs_2026": 0.3969,
+   "p_h1_win_vs_loss": 0.559,
+   "p_2125_win_vs_loss": 0.0082,
+   "2026_meanR_yes_no": [
+    1.17,
+    0.6
+   ],
+   "2125_meanR_yes_no": [
+    -0.25,
+    0.15
+   ]
+  },
+  {
+   "key": "swept_london",
+   "label": "swept a London high/low",
+   "streak": [
+    8,
+    13
+   ],
+   "h1_win": [
+    9,
+    18
+   ],
+   "h1_loss": [
+    19,
+    33
+   ],
+   "h1_all": [
+    41,
+    80
+   ],
+   "h2_jul_oct": [
+    22,
+    40
+   ],
+   "y2026_pre": [
+    63,
+    120
+   ],
+   "y2126": [
+    284,
+    511
+   ],
+   "y2126_win": [
+    38,
+    73
+   ],
+   "y2126_loss": [
+    124,
+    231
+   ],
+   "p_streak_vs_2026": 0.5873,
+   "p_h1_win_vs_loss": 0.7694,
+   "p_2125_win_vs_loss": 0.8931,
+   "2026_meanR_yes_no": [
+    0.65,
+    0.99
+   ],
+   "2125_meanR_yes_no": [
+    0.05,
+    -0.03
+   ]
+  },
+  {
+   "key": "swept_pd",
+   "label": "swept a PD/PW level",
+   "streak": [
+    0,
+    13
+   ],
+   "h1_win": [
+    1,
+    18
+   ],
+   "h1_loss": [
+    4,
+    33
+   ],
+   "h1_all": [
+    6,
+    80
+   ],
+   "h2_jul_oct": [
+    4,
+    40
+   ],
+   "y2026_pre": [
+    10,
+    120
+   ],
+   "y2126": [
+    46,
+    511
+   ],
+   "y2126_win": [
+    6,
+    73
+   ],
+   "y2126_loss": [
+    23,
+    231
+   ],
+   "p_streak_vs_2026": 0.6187,
+   "p_h1_win_vs_loss": 0.6446,
+   "p_2125_win_vs_loss": 0.8203,
+   "2026_meanR_yes_no": [
+    1.13,
+    0.78
+   ],
+   "2125_meanR_yes_no": [
+    -0.19,
+    0.03
+   ]
+  },
+  {
+   "key": "buildup_only",
+   "label": "swept only equal highs/lows",
+   "streak": [
+    3,
+    13
+   ],
+   "h1_win": [
+    3,
+    18
+   ],
+   "h1_loss": [
+    4,
+    33
+   ],
+   "h1_all": [
+    11,
+    80
+   ],
+   "h2_jul_oct": [
+    8,
+    40
+   ],
+   "y2026_pre": [
+    19,
+    120
+   ],
+   "y2126": [
+    107,
+    511
+   ],
+   "y2126_win": [
+    20,
+    73
+   ],
+   "y2126_loss": [
+    42,
+    231
+   ],
+   "p_streak_vs_2026": 0.4462,
+   "p_h1_win_vs_loss": 0.6864,
+   "p_2125_win_vs_loss": 0.0971,
+   "2026_meanR_yes_no": [
+    0.57,
+    0.86
+   ],
+   "2125_meanR_yes_no": [
+    0.2,
+    -0.04
+   ]
+  },
+  {
+   "key": "target_past_first_liq",
+   "label": "target sits past the first opposing pool",
+   "streak": [
+    12,
+    13
+   ],
+   "h1_win": [
+    17,
+    18
+   ],
+   "h1_loss": [
+    33,
+    33
+   ],
+   "h1_all": [
+    79,
+    80
+   ],
+   "h2_jul_oct": [
+    39,
+    40
+   ],
+   "y2026_pre": [
+    118,
+    120
+   ],
+   "y2126": [
+    491,
+    511
+   ],
+   "y2126_win": [
+    69,
+    73
+   ],
+   "y2126_loss": [
+    223,
+    231
+   ],
+   "p_streak_vs_2026": 0.1963,
+   "p_h1_win_vs_loss": 0.3529,
+   "p_2125_win_vs_loss": 0.491,
+   "2026_meanR_yes_no": [
+    0.82,
+    0.59
+   ],
+   "2125_meanR_yes_no": [
+    0.01,
+    0.18
+   ]
+  },
+  {
+   "key": "news_day",
+   "label": "CPI/FOMC/NFP day",
+   "streak": [
+    2,
+    13
+   ],
+   "h1_win": [
+    2,
+    18
+   ],
+   "h1_loss": [
+    4,
+    33
+   ],
+   "h1_all": [
+    11,
+    80
+   ],
+   "h2_jul_oct": [
+    6,
+    40
+   ],
+   "y2026_pre": [
+    17,
+    120
+   ],
+   "y2126": [
+    42,
+    511
+   ],
+   "y2126_win": [
+    4,
+    73
+   ],
+   "y2126_loss": [
+    17,
+    231
+   ],
+   "p_streak_vs_2026": 0.7055,
+   "p_h1_win_vs_loss": 1.0,
+   "p_2125_win_vs_loss": 0.792,
+   "2026_meanR_yes_no": [
+    0.65,
+    0.84
+   ],
+   "2125_meanR_yes_no": [
+    -0.09,
+    0.02
+   ]
+  },
+  {
+   "key": "tgt_before_stop_nomgmt",
+   "label": "target hit before stop by 16:00 (no BE/cut)",
+   "streak": [
+    0,
+    13
+   ],
+   "h1_win": [
+    15,
+    18
+   ],
+   "h1_loss": [
+    0,
+    33
+   ],
+   "h1_all": [
+    18,
+    80
+   ],
+   "h2_jul_oct": [
+    10,
+    40
+   ],
+   "y2026_pre": [
+    28,
+    120
+   ],
+   "y2126": [
+    78,
+    511
+   ],
+   "y2126_win": [
+    50,
+    73
+   ],
+   "y2126_loss": [
+    0,
+    231
+   ],
+   "p_streak_vs_2026": 0.0483,
+   "p_h1_win_vs_loss": 0.0,
+   "p_2125_win_vs_loss": 0.0,
+   "2026_meanR_yes_no": [
+    4.59,
+    -0.34
+   ],
+   "2125_meanR_yes_no": [
+    2.53,
+    -0.44
+   ]
+  },
+  {
+   "key": "stopped_then_tgt",
+   "label": "stop hit, THEN target (right idea, wrong stop)",
+   "streak": [
+    2,
+    13
+   ],
+   "h1_win": [
+    0,
+    18
+   ],
+   "h1_loss": [
+    5,
+    33
+   ],
+   "h1_all": [
+    14,
+    80
+   ],
+   "h2_jul_oct": [
+    7,
+    40
+   ],
+   "y2026_pre": [
+    21,
+    120
+   ],
+   "y2126": [
+    71,
+    511
+   ],
+   "y2126_win": [
+    0,
+    73
+   ],
+   "y2126_loss": [
+    42,
+    231
+   ],
+   "p_streak_vs_2026": 1.0,
+   "p_h1_win_vs_loss": 0.1477,
+   "p_2125_win_vs_loss": 0.0,
+   "2026_meanR_yes_no": [
+    -0.56,
+    1.1
+   ],
+   "2125_meanR_yes_no": [
+    -0.61,
+    0.11
+   ]
+  },
+  {
+   "key": "ext_retaken_30m",
+   "label": "sweep extreme retaken within 30 min",
+   "streak": [
+    5,
+    13
+   ],
+   "h1_win": [
+    0,
+    18
+   ],
+   "h1_loss": [
+    9,
+    33
+   ],
+   "h1_all": [
+    12,
+    80
+   ],
+   "h2_jul_oct": [
+    5,
+    40
+   ],
+   "y2026_pre": [
+    17,
+    120
+   ],
+   "y2126": [
+    70,
+    511
+   ],
+   "y2126_win": [
+    0,
+    73
+   ],
+   "y2126_loss": [
+    68,
+    231
+   ],
+   "p_streak_vs_2026": 0.0273,
+   "p_h1_win_vs_loss": 0.0187,
+   "p_2125_win_vs_loss": 0.0,
+   "2026_meanR_yes_no": [
+    -0.72,
+    1.06
+   ],
+   "2125_meanR_yes_no": [
+    -1.0,
+    0.18
+   ]
+  },
+  {
+   "key": "trend_day",
+   "label": "trend day (close in top/bottom 20%)",
+   "streak": [
+    10,
+    13
+   ],
+   "h1_win": [
+    7,
+    18
+   ],
+   "h1_loss": [
+    16,
+    33
+   ],
+   "h1_all": [
+    34,
+    80
+   ],
+   "h2_jul_oct": [
+    12,
+    40
+   ],
+   "y2026_pre": [
+    46,
+    120
+   ],
+   "y2126": [
+    271,
+    511
+   ],
+   "y2126_win": [
+    37,
+    73
+   ],
+   "y2126_loss": [
+    140,
+    231
+   ],
+   "p_streak_vs_2026": 0.0073,
+   "p_h1_win_vs_loss": 0.5671,
+   "p_2125_win_vs_loss": 0.1374,
+   "2026_meanR_yes_no": [
+    0.73,
+    0.86
+   ],
+   "2125_meanR_yes_no": [
+    -0.09,
+    0.13
+   ]
+  },
+  {
+   "key": "day_with_trade",
+   "label": "day closed in the trade's direction",
+   "streak": [
+    5,
+    13
+   ],
+   "h1_win": [
+    11,
+    18
+   ],
+   "h1_loss": [
+    16,
+    33
+   ],
+   "h1_all": [
+    40,
+    80
+   ],
+   "h2_jul_oct": [
+    22,
+    40
+   ],
+   "y2026_pre": [
+    62,
+    120
+   ],
+   "y2126": [
+    256,
+    511
+   ],
+   "y2126_win": [
+    61,
+    73
+   ],
+   "y2126_loss": [
+    98,
+    231
+   ],
+   "p_streak_vs_2026": 0.4115,
+   "p_h1_win_vs_loss": 0.558,
+   "p_2125_win_vs_loss": 0.0,
+   "2026_meanR_yes_no": [
+    1.18,
+    0.42
+   ],
+   "2125_meanR_yes_no": [
+    0.43,
+    -0.4
+   ]
+  },
+  {
+   "key": "po3_d",
+   "label": "daily open on the right side (engine po3)",
+   "streak": [
+    9,
+    13
+   ],
+   "h1_win": [
+    12,
+    18
+   ],
+   "h1_loss": [
+    27,
+    33
+   ],
+   "h1_all": [
+    63,
+    80
+   ],
+   "h2_jul_oct": [
+    29,
+    40
+   ],
+   "y2026_pre": [
+    92,
+    120
+   ],
+   "y2126": [
+    410,
+    511
+   ],
+   "y2126_win": [
+    56,
+    73
+   ],
+   "y2126_loss": [
+    178,
+    231
+   ],
+   "p_streak_vs_2026": 0.5167,
+   "p_h1_win_vs_loss": 0.3036,
+   "p_2125_win_vs_loss": 1.0,
+   "2026_meanR_yes_no": [
+    0.75,
+    1.0
+   ],
+   "2125_meanR_yes_no": [
+    0.01,
+    0.02
+   ]
+  },
+  {
+   "key": "how",
+   "label": "high/low-of-week window",
+   "streak": [
+    7,
+    13
+   ],
+   "h1_win": [
+    4,
+    18
+   ],
+   "h1_loss": [
+    12,
+    33
+   ],
+   "h1_all": [
+    29,
+    80
+   ],
+   "h2_jul_oct": [
+    16,
+    40
+   ],
+   "y2026_pre": [
+    45,
+    120
+   ],
+   "y2126": [
+    198,
+    511
+   ],
+   "y2126_win": [
+    36,
+    73
+   ],
+   "y2126_loss": [
+    91,
+    231
+   ],
+   "p_streak_vs_2026": 0.2571,
+   "p_h1_win_vs_loss": 0.3583,
+   "p_2125_win_vs_loss": 0.1374,
+   "2026_meanR_yes_no": [
+    0.86,
+    0.79
+   ],
+   "2125_meanR_yes_no": [
+    0.22,
+    -0.12
+   ]
+  },
+  {
+   "key": "long",
+   "label": "long trade",
+   "streak": [
+    7,
+    13
+   ],
+   "h1_win": [
+    10,
+    18
+   ],
+   "h1_loss": [
+    17,
+    33
+   ],
+   "h1_all": [
+    39,
+    80
+   ],
+   "h2_jul_oct": [
+    16,
+    40
+   ],
+   "y2026_pre": [
+    55,
+    120
+   ],
+   "y2126": [
+    244,
+    511
+   ],
+   "y2126_win": [
+    35,
+    73
+   ],
+   "y2126_loss": [
+    106,
+    231
+   ],
+   "p_streak_vs_2026": 0.5895,
+   "p_h1_win_vs_loss": 1.0,
+   "p_2125_win_vs_loss": 0.7887,
+   "2026_meanR_yes_no": [
+    0.82,
+    0.8
+   ],
+   "2125_meanR_yes_no": [
+    -0.01,
+    0.04
+   ]
+  },
+  {
+   "key": "with_month",
+   "label": "with the 20-session move",
+   "streak": [
+    5,
+    13
+   ],
+   "h1_win": [
+    11,
+    18
+   ],
+   "h1_loss": [
+    17,
+    33
+   ],
+   "h1_all": [
+    45,
+    80
+   ],
+   "h2_jul_oct": [
+    22,
+    40
+   ],
+   "y2026_pre": [
+    67,
+    120
+   ],
+   "y2126": [
+    229,
+    506
+   ],
+   "y2126_win": [
+    36,
+    73
+   ],
+   "y2126_loss": [
+    106,
+    228
+   ],
+   "p_streak_vs_2026": 0.2664,
+   "p_h1_win_vs_loss": 0.5671,
+   "p_2125_win_vs_loss": 0.6883,
+   "2026_meanR_yes_no": [
+    0.86,
+    0.75
+   ],
+   "2125_meanR_yes_no": [
+    0.02,
+    0.02
+   ]
+  }
+ ],
+ "num": [
+  {
+   "key": "stop_pts",
+   "label": "stop (pts)",
+   "streak": 60.5,
+   "h1_win": 41.0,
+   "h1_loss": 46.25,
+   "h1_all": 44.25,
+   "h2_jul_oct": 51.62,
+   "y2026_pre": 45.75,
+   "y2126": 38.25,
+   "y2126_win": 41.75,
+   "y2126_loss": 36.75,
+   "p_streak_perm": 0.0332
+  },
+  {
+   "key": "stop_atr5",
+   "label": "stop (5m ATR)",
+   "streak": 2.05,
+   "h1_win": 2.08,
+   "h1_loss": 2.5,
+   "h1_all": 2.38,
+   "h2_jul_oct": 2.46,
+   "y2026_pre": 2.39,
+   "y2126": 3.16,
+   "y2126_win": 3.25,
+   "y2126_loss": 3.19,
+   "p_streak_perm": 0.1976
+  },
+  {
+   "key": "stop_datr",
+   "label": "stop (daily ATR)",
+   "streak": 0.07,
+   "h1_win": 0.08,
+   "h1_loss": 0.11,
+   "h1_all": 0.1,
+   "h2_jul_oct": 0.1,
+   "y2026_pre": 0.1,
+   "y2126": 0.12,
+   "y2126_win": 0.13,
+   "y2126_loss": 0.12,
+   "p_streak_perm": 0.1342
+  },
+  {
+   "key": "target_R",
+   "label": "target (R)",
+   "streak": 5.69,
+   "h1_win": 6.17,
+   "h1_loss": 5.96,
+   "h1_all": 6.06,
+   "h2_jul_oct": 4.97,
+   "y2026_pre": 5.73,
+   "y2126": 4.68,
+   "y2126_win": 4.02,
+   "y2126_loss": 4.57,
+   "p_streak_perm": 0.9456
+  },
+  {
+   "key": "first_liq_R",
+   "label": "first opposing pool (R)",
+   "streak": 0.5,
+   "h1_win": 0.73,
+   "h1_loss": 0.5,
+   "h1_all": 0.53,
+   "h2_jul_oct": 0.73,
+   "y2026_pre": 0.58,
+   "y2126": 0.48,
+   "y2126_win": 0.54,
+   "y2126_loss": 0.45,
+   "p_streak_perm": 0.5584
+  },
+  {
+   "key": "disp_atr",
+   "label": "displacement (ATR)",
+   "streak": 1.37,
+   "h1_win": 1.1,
+   "h1_loss": 1.08,
+   "h1_all": 1.1,
+   "h2_jul_oct": 1.12,
+   "y2026_pre": 1.1,
+   "y2126": 1.17,
+   "y2126_win": 1.12,
+   "y2126_loss": 1.18,
+   "p_streak_perm": 0.0142
+  },
+  {
+   "key": "depth_atr",
+   "label": "sweep depth (ATR)",
+   "streak": 2.68,
+   "h1_win": 1.79,
+   "h1_loss": 2.58,
+   "h1_all": 2.19,
+   "h2_jul_oct": 2.19,
+   "y2026_pre": 2.19,
+   "y2126": 2.63,
+   "y2126_win": 2.53,
+   "y2126_loss": 2.92,
+   "p_streak_perm": 0.2094
+  },
+  {
+   "key": "mfe_R_16",
+   "label": "best move by 16:00 (R)",
+   "streak": 1.7,
+   "h1_win": 7.91,
+   "h1_loss": 1.1,
+   "h1_all": 4.37,
+   "h2_jul_oct": 3.65,
+   "y2026_pre": 4.37,
+   "y2126": 2.7,
+   "y2126_win": 5.08,
+   "y2126_loss": 1.42,
+   "p_streak_perm": 0.08
+  },
+  {
+   "key": "day_range_datr",
+   "label": "day range / daily ATR",
+   "streak": 0.89,
+   "h1_win": 0.95,
+   "h1_loss": 1.06,
+   "h1_all": 0.99,
+   "h2_jul_oct": 0.87,
+   "y2026_pre": 0.94,
+   "y2126": 0.92,
+   "y2126_win": 0.92,
+   "y2126_loss": 0.94,
+   "p_streak_perm": 0.6818
+  },
+  {
+   "key": "vix",
+   "label": "VIX",
+   "streak": 19.46,
+   "h1_win": 17.23,
+   "h1_loss": 17.93,
+   "h1_all": 17.85,
+   "h2_jul_oct": 15.54,
+   "y2026_pre": 16.82,
+   "y2126": 17.48,
+   "y2126_win": 17.55,
+   "y2126_loss": 17.51,
+   "p_streak_perm": 0.0052
+  },
+  {
+   "key": "month_move_datr",
+   "label": "20-session move in trade dir (daily ATR)",
+   "streak": -1.07,
+   "h1_win": 0.76,
+   "h1_loss": 0.52,
+   "h1_all": 0.56,
+   "h2_jul_oct": 0.18,
+   "y2026_pre": 0.35,
+   "y2126": -0.31,
+   "y2126_win": -0.02,
+   "y2126_loss": -0.27,
+   "p_streak_perm": 0.082
+  }
+ ],
+ "tod": {
+  "streak": {
+   "NY open 08-10": 3,
+   "pre-NY 05-08": 4,
+   "london 02-05": 5,
+   "NY 10-16": 1
+  },
+  "h1_win": {
+   "NY open 08-10": 4,
+   "london 02-05": 8,
+   "pre-NY 05-08": 4,
+   "NY 10-16": 2
+  },
+  "h1_loss": {
+   "london 02-05": 18,
+   "pre-NY 05-08": 11,
+   "NY 10-16": 2,
+   "NY open 08-10": 2
+  },
+  "y2026_pre": {
+   "london 02-05": 64,
+   "NY open 08-10": 16,
+   "pre-NY 05-08": 31,
+   "NY 10-16": 9
+  },
+  "y2126": {
+   "london 02-05": 202,
+   "NY open 08-10": 106,
+   "pre-NY 05-08": 133,
+   "NY 10-16": 70
+  }
+ }
+}
