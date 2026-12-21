@@ -1,4 +1,4 @@
-# Strategy Foundry leaderboard (2026-12-21 14:33 UTC)
+# Strategy Foundry leaderboard (2026-12-21 14:36 UTC)
 
 **69 tested, 0 survived.** 219 variants across 7 lanes (auction, calendar, ict, orb, revert, trend, xmarket); every deflated Sharpe uses that wave total and the placebo p values are Holm-adjusted across every strategy. Research only, $ per 1 micro, costs in. A survivor is not a live change: it becomes a yes/no card.
 
