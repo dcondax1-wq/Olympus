@@ -49,3 +49,11 @@ note, never a stand-alone card.
 
 ## Step 4/5. EXPORTS.md (owner export list + one runner) and IDEAS.md (10 ranked ideas). No test there.
 ## Total variants this lane: 1 + 4 + 12 = 17.
+
+## Addendum A (written after the step 1-3 run, before this run; POST-HOC, labelled as such)
+S4ES (turn of month on ES) passed all four ES periods and both placebos (p 0.01 / 0.01) but DSR 0.49 and 0.8-1.0 trades/wk.
+A reference run of the same rule on NQ (not pre-registered: NQ TOM is in the rejected list, edge C 11-22 with a 1-tick structural
+stop and LIT size, and 12-07 A1 as a 4-day hold) also showed net > 0, PF >= 1.15 in all four NQ periods. Because it was seen
+first it can be a paper lead at most. This addendum runs, once, unchanged:
+- A1 S4 rule on NQ (last trading day + first 3, long 09:30 -> 15:55, stop 0.5 x ATR14) through the full verdict, DSR N = 18.
+- A2 context only: the same long on EVERY NQ day (the plain up-drift), to show how much of A1 is just being long.
