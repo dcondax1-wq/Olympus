@@ -100,7 +100,8 @@ a{color:var(--ice)}
     var rules = lb.rules || {};
     $('tested').textContent = lb.tested; $('survived').textContent = lb.survived; $('variants').textContent = lb.n_variants_total;
     $('honest').textContent = lb.tested + ' tested, ' + lb.survived + ' survived. Every deflated Sharpe uses all ' + lb.n_variants_total +
-      ' variants of the wave; placebo p values are Holm-adjusted across all ' + lb.tested + ' strategies. A survivor is research, not a live change.';
+      ' variants of the wave; placebo p values are Holm-adjusted across all ' + lb.tested + ' strategies. A survivor is research, not a live change.' +
+      ((lb.pending || []).length ? ' ' + lb.pending.length + ' more are pre-registered and waiting for their data (order flow), not counted yet.' : '');
     $('surv').innerHTML = (lb.survivors || []).length ? lb.survivors.map(function (r) { return card(r, true, rules); }).join('') :
       '<p class="note">None yet. Nothing passed every rule' + (lb.tested ? '' : ' (no lane has reported)') + '.</p>';
     $('miss').innerHTML = (lb.misses || []).slice(0, 40).map(function (r) { return card(r, false, rules); }).join('') || '<p class="note">-</p>';

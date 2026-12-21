@@ -71,6 +71,7 @@ def load_lanes(root: str = FOUNDRY) -> tuple[list, list]:
         except (OSError, ValueError) as e:
             notes.append(f"{lane}: results.json unreadable ({e.__class__.__name__})")
             continue
+        pend = isinstance(data, dict) and str(data.get("status") or "").upper().startswith("PENDING")
         if isinstance(data, dict):
             data = data.get("strategies") or data.get("results") or [data]
         for i, s in enumerate(data if isinstance(data, list) else []):
@@ -80,6 +81,8 @@ def load_lanes(root: str = FOUNDRY) -> tuple[list, list]:
             s["lane"] = lane
             s.setdefault("id", f"{lane}-{i + 1}")
             s.setdefault("family", lane)
+            if pend:                                  # lead 12-21: a lane waiting for its data (order flow) is not "tested"
+                s["pending"] = True
             out.append(s)
     return out, notes
 
@@ -190,6 +193,8 @@ def check(s: dict, adj_side, adj_time, dsr_w) -> dict:
 
 def merge(root: str = FOUNDRY) -> dict:
     strats, notes = load_lanes(root)
+    pending = [s for s in strats if s.get("pending")]
+    strats = [s for s in strats if not s.get("pending")]
     n_total = int(sum(int(num(s.get("variants")) or DEFAULT_VARIANTS) for s in strats))
     adj_s = holm([num(s.get("placebo_p_side")) for s in strats])
     adj_t = holm([num(s.get("placebo_p_time")) for s in strats])
@@ -219,6 +224,7 @@ def merge(root: str = FOUNDRY) -> dict:
     lanes = sorted({r["lane"] for r in rows})
     return {"generated": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), "tested": len(rows),
             "survived": len(surv), "n_variants_total": n_total, "lanes": lanes, "notes": notes,
+            "pending": [{"name": s.get("name") or s.get("id"), "lane": s["lane"], "source": s.get("source")} for s in pending],
             "rules": RULES, "periods": PERIODS, "survivors": surv, "misses": miss}
 
 
@@ -232,6 +238,9 @@ def markdown(lb: dict) -> str:
          f"**{lb['tested']} tested, {lb['survived']} survived.** {lb['n_variants_total']} variants across {len(lb['lanes'])} lanes "
          f"({', '.join(lb['lanes']) or 'none yet'}); every deflated Sharpe uses that wave total and the placebo p values are Holm-adjusted "
          "across every strategy. Research only, $ per 1 micro, costs in. A survivor is not a live change: it becomes a yes/no card.", ""]
+    if lb.get("pending"):
+        L += [f"**{len(lb['pending'])} more pre-registered, waiting for their data** (not counted as tested): "
+              + ", ".join(f"{p['name']} ({p['lane']})" for p in lb["pending"]), ""]
     if lb["notes"]:
         L += ["Notes: " + "; ".join(lb["notes"]), ""]
     L += ["## Survivors", ""]
