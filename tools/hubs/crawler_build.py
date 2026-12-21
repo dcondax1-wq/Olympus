@@ -45,6 +45,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 OUT = os.path.join(ROOT, "tools", "web_public", "nq", "hubs", "crawler.json")
 DATA = os.path.join(ROOT, "data")
+if ROOT not in sys.path:                         # tools.hubs.spiders_more when run as a script
+    sys.path.insert(0, ROOT)
 UA = "olympus-scout/1.0 (personal research reader, low volume)"
 ET = ZoneInfo("America/New_York")
 COS = [("NVDA", 1045810), ("MSFT", 789019), ("AAPL", 320193), ("AMZN", 1018724),
@@ -749,10 +751,83 @@ def hunter_doc(f: dict, today: str) -> dict:
             "date": today, "src": "api.bls.gov", "fetched": today, "blocks": _keep(blocks)}
 
 
-def run_hunter(fetcher, today: str, old_facts: dict | None) -> tuple:
-    rows = {k: bls_rows(json.loads(fetcher(BLS_URL.format(sid=sid)).decode("utf-8"))) for k, sid in BLS_SERIES.items()}
-    f = hunter_facts(rows, today, old_facts)
-    return hunter_doc(f, today), f
+BLS_POST = "https://api.bls.gov/publicAPI/v1/timeseries/data/"
+BLS_CACHE = os.path.join(ROOT, "research", "spiders", "cache", "bls.json")
+
+
+def bls_post(url: str, body: dict, timeout: int = 10) -> bytes:
+    req = urllib.request.Request(url, data=json.dumps(body).encode("utf-8"),
+                                 headers={"User-Agent": UA, "Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return r.read()
+
+
+def bls_batch_rows(js: dict) -> dict:
+    """one batched BLS v1 answer (all 4 series) -> {"cpi": {(y, m): v}, ...}"""
+    if js.get("status") != "REQUEST_SUCCEEDED":
+        raise ValueError("BLS: " + str((js.get("message") or [js.get("status")])[0])[:100])
+    by_id = {s.get("seriesID"): s for s in (js.get("Results") or {}).get("series") or []}
+    out = {}
+    for k, sid in BLS_SERIES.items():
+        if sid not in by_id:
+            raise ValueError(f"BLS: {k} missing from the answer")
+        out[k] = bls_rows({"status": "REQUEST_SUCCEEDED", "Results": {"series": [by_id[sid]]}})
+    return out
+
+
+def _rows_to_json(rows: dict) -> dict:
+    return {k: {f"{y}-{m:02d}": v for (y, m), v in r.items()} for k, r in rows.items()}
+
+
+def _rows_from_json(j: dict) -> dict:
+    return {k: {(int(ym[:4]), int(ym[5:7])): float(v) for ym, v in r.items()} for k, r in (j or {}).items()}
+
+
+def run_hunter(fetcher, today: str, old_facts: dict | None, post=None, cache_path: str = "") -> tuple:
+    """BLS hunter (night-1221: the shared cloud address kept hitting BLS's daily request limit with 4 requests a run, and a wake asked
+    again): ONE batched request (4 series, 6 years) at most once a day, cached in research/spiders/cache/bls.json; a day the limit
+    is hit is not asked again; the doc says the date the figures were read ("as of"). The cache also feeds the learning loop."""
+    cache_path = cache_path or BLS_CACHE
+    try:
+        with open(cache_path, encoding="utf-8") as fh:
+            c = json.load(fh)
+    except (OSError, ValueError):
+        c = {}
+    err = ""
+    if c.get("fetched") != today and c.get("tried") != today:
+        y = int(today[:4])
+        try:
+            js = json.loads((post or bls_post)(BLS_POST, {"seriesid": list(BLS_SERIES.values()), "startyear": str(y - 6),
+                                                          "endyear": str(y)}).decode("utf-8"))
+            rows = bls_batch_rows(js)
+            c = {"fetched": today, "rows": _rows_to_json(rows)}
+        except Exception as e:  # noqa: BLE001 - the last good figures stay; not asked again today
+            err = f"{e}"[:120]
+            c = dict(c, tried=today, error=err)
+        try:
+            os.makedirs(os.path.dirname(cache_path), exist_ok=True)
+            with open(cache_path, "w", encoding="utf-8") as fh:
+                json.dump(c, fh, separators=(",", ":"), sort_keys=True)
+        except OSError:
+            pass
+    if not c.get("rows"):
+        raise ValueError(err or "BLS: nothing cached yet")
+    f = hunter_facts(_rows_from_json(c["rows"]), today, old_facts)
+    f["asof"] = c.get("fetched", today)
+    doc = hunter_doc(f, today)
+    doc["asof"] = f["asof"]
+    doc["sub"] += f" \u00b7 as of {short_date(f['asof'])}"
+    if err:                                       # the page still shows the last good figures, with the date they were read
+        raise KeptOld(doc, f, err)
+    return doc, f
+
+
+class KeptOld(Exception):
+    """a source that failed today but has a cached copy: the doc (with its "as of" date) is still drawn"""
+
+    def __init__(self, doc, facts, why):
+        super().__init__(why)
+        self.doc, self.facts = doc, facts
 
 
 # ---- diver: earnings releases (SEC EDGAR 8-K item 2.02, EX-99.1 when it can be read)
@@ -963,7 +1038,9 @@ FD = "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/account
 
 
 def auction_url(term: str, typ: str, n: int = 4) -> str:
-    return (FD + f"auctions_query?filter=security_term:eq:{term},security_type:eq:{typ},inflation_index_security:eq:No"
+    # night-1221: original_security_term, so the monthly reopenings (a "9-Year 10-Month" 10-year) count: by security_term the 10- and
+    # 30-year showed only the quarterly new issues and looked months stale
+    return (FD + f"auctions_query?filter=original_security_term:eq:{term},security_type:eq:{typ},inflation_index_security:eq:No"
             f"&sort=-auction_date&page%5Bsize%5D={n}&fields=auction_date,security_term,high_yield,bid_to_cover_ratio,offering_amt")
 
 
@@ -1346,12 +1423,30 @@ def merge(old: dict | None, docs: list, today: str) -> tuple[list, dict]:
 
 # ---------------------------------------------------------------- build
 SPIDER_SOURCES = {"hunter", "diver", "sentinel", "courier"}
+NEW_SPIDERS = ("tracker", "mole", "spinner", "watcher")          # night-1221 (tools/hubs/spiders_more.py)
+
+
+def _batch_from_gets(fetcher):
+    """a test's GET-only fake fetcher as the batched BLS post: one GET per series, answered as one batch"""
+    def post(url, body, timeout=10):
+        series = []
+        for sid in body.get("seriesid") or []:
+            js = json.loads(fetcher(BLS_URL.format(sid=sid)).decode("utf-8"))
+            if js.get("status") != "REQUEST_SUCCEEDED":
+                return json.dumps(js).encode("utf-8")
+            s0 = js["Results"]["series"][0]
+            series.append(dict(s0, seriesID=sid))
+        return json.dumps({"status": "REQUEST_SUCCEEDED", "Results": {"series": series}}).encode("utf-8")
+    return post
 
 
 def build(old: dict | None, offline: bool = False, all_cos: bool = False, now: dt.datetime | None = None,
           fetcher=fetch, bars: list | None = None, vxn: dict | None = None, only: set | None = None,
-          events: list | None = None, news: list | None = None, earnings: list | None = None, out_path: str = OUT) -> dict:
-    """only = the sources to refresh now ({"nq","fomc","ust","sec","hunter","diver","sentinel","courier"}); None = all (the nightly)."""
+          events: list | None = None, news: list | None = None, earnings: list | None = None, out_path: str = OUT,
+          cache_dir: str | None = None, backfill: bool = False) -> dict:
+    """only = the sources to refresh now ({"nq","fomc","ust","sec","hunter","diver","sentinel","courier","tracker","mole","spinner",
+    "watcher"}); None = all (the nightly). cache_dir = where the spiders' histories are kept (research/spiders/cache when the real
+    fetcher runs; a throwaway folder for a test's fake fetcher, so a test never writes the repo's caches)."""
     now = now or dt.datetime.now(ET)
     today = now.date().isoformat()
     old = old or {}
@@ -1368,6 +1463,10 @@ def build(old: dict | None, offline: bool = False, all_cos: bool = False, now: d
         except Exception as e:  # noqa: BLE001 - one source failing never stops the rest
             sources["nq"] = f"kept old ({e})"[:160]
     auctions_up = None
+    real = fetcher is fetch or isinstance(fetcher, Polite)
+    if cache_dir is None:
+        cache_dir = os.path.join(ROOT, "research", "spiders", "cache") if real else tempfile.mkdtemp(prefix="scout_cache_")
+    hunter_post = getattr(fetcher, "post", None) or (bls_post if real else _batch_from_gets(fetcher))
     if not offline:
         if want("fomc"):
             try:
@@ -1408,8 +1507,12 @@ def build(old: dict | None, offline: bool = False, all_cos: bool = False, now: d
                 time.sleep(0.25)
         if want("hunter"):
             try:
-                docs["bls"], facts["hunter"] = run_hunter(fetcher, today, facts.get("hunter"))
+                docs["bls"], facts["hunter"] = run_hunter(fetcher, today, facts.get("hunter"), post=hunter_post,
+                                                          cache_path=os.path.join(cache_dir, "bls.json"))
                 sources["hunter"] = "ok"
+            except KeptOld as e:                       # BLS limit hit: the cached figures, dated "as of"
+                docs["bls"], facts["hunter"] = e.doc, e.facts
+                sources["hunter"] = f"kept old ({e})"[:160]
             except Exception as e:  # noqa: BLE001 - a failed source keeps its old doc
                 sources["hunter"] = f"kept old ({e})"[:160]
         if want("diver"):
@@ -1436,6 +1539,20 @@ def build(old: dict | None, offline: bool = False, all_cos: bool = False, now: d
                                                 now.date(), now.date() + dt.timedelta(days=14))
             except Exception:  # noqa: BLE001 - the old auction dates stay in the schedule
                 auctions_up = None
+    # night-1221: the four new spiders (tools/hubs/spiders_more.py): CFTC positioning, insider buys, the risk gauge, put/call
+    new = {k for k in NEW_SPIDERS if want(k)}
+    histories = {}
+    if new:
+        try:
+            from tools.hubs import spiders_more as SM
+            nd, ns = SM.refresh_all(fetcher if real else (lambda u, t=10: fetcher(u)), today, [b["d"] for b in bars], cache_dir=cache_dir,
+                                    backfill=backfill, offline=offline, only=new | ({"weaver", "courier"} if only is None else set()))
+            docs.update(nd)
+            sources.update({k: v for k, v in ns.items() if k in NEW_SPIDERS})
+            histories = {k: v for k, v in ns.items() if k not in NEW_SPIDERS}
+        except Exception as e:  # noqa: BLE001 - the new spiders never stop the crawler
+            for k in new:
+                sources[k] = f"kept old ({e})"[:160]
     for k, d in old_docs.items():               # every source not rebuilt tonight keeps its last good doc
         docs.setdefault(k, d)
     out_docs = []
@@ -1458,19 +1575,22 @@ def build(old: dict | None, offline: bool = False, all_cos: bool = False, now: d
     spiders, blocked = spider_runs(now, all_sources, out_docs, schedule, old)
     return {"id": "crawler", "asof": now.isoformat(timespec="seconds"), "docs": out_docs, "memory": memory, **extra,
             "sources": all_sources, "schedule": schedule, "catches": catches, "facts": facts,
-            "spiders": spiders, "blocked": blocked, "brain": brain_hint(out_path)}
+            "spiders": spiders, "blocked": blocked, "brain": brain_hint(out_path), "histories": histories}
 
 
 # ---------------------------------------------------------------- the spider schedule + blocked sources (day-1220-scout)
 # The page shows when each spider runs next and, in plain words, which site the crawler could not reach last night.
 NIGHT_DAYS, NIGHT_AT = (0, 1, 2, 3, 4), (20, 47)        # the runner's nightly-learning job: weeknights 20:47 ET (research/runner/JOBS.md)
 NIGHT_EVERY = "weeknights 8:47 PM ET"
-SPIDER_OF = {"nq": "runner", "fomc": "jumper", "ust": "weaver", "hunter": "hunter", "diver": "diver", "sentinel": "sentinel", "courier": "courier"}
+SPIDER_OF = {"nq": "runner", "fomc": "jumper", "ust": "weaver", "hunter": "hunter", "diver": "diver", "sentinel": "sentinel", "courier": "courier",
+             "tracker": "tracker", "mole": "mole", "spinner": "spinner", "watcher": "watcher"}
 SPIDER_INFO = {   # id -> (name, what it reads in plain words)
     "scout": ("Scout", "company filings (SEC)"), "jumper": ("Jumper", "the Fed statement"), "weaver": ("Weaver", "Treasury yields"),
     "runner": ("Runner", "the NQ futures week"), "hunter": ("Hunter", "jobs and inflation (Bureau of Labor Statistics)"),
     "diver": ("Diver", "earnings releases (SEC 8-K)"), "sentinel": ("Sentinel", "Fed speeches and minutes"),
     "courier": ("Courier", "Treasury auctions"),
+    "tracker": ("Tracker", "futures positioning (CFTC)"), "mole": ("Mole", "insider buying (SEC Form 4)"),
+    "spinner": ("Spinner", "the risk-on / risk-off gauge"), "watcher": ("Watcher", "put/call ratios (CBOE)"),
 }
 
 
@@ -1599,7 +1719,9 @@ def main(argv=None) -> int:
     ap.add_argument("--offline", action="store_true", help="no network: rebuild the NQ doc, keep every fetched doc")
     ap.add_argument("--all", action="store_true", help="fetch every company tonight (first run)")
     ap.add_argument("--wake", action="store_true", help="refresh only the sources due now (per the release schedule) and exit fast")
-    ap.add_argument("--only", default="", help="comma list of sources to refresh (nq,fomc,ust,sec,hunter,diver,sentinel,courier)")
+    ap.add_argument("--only", default="", help="comma list of sources to refresh (nq,fomc,ust,sec,hunter,diver,sentinel,courier,"
+                                               "tracker,mole,spinner,watcher)")
+    ap.add_argument("--backfill", action="store_true", help="first run of the new spiders: 320 put/call days, 24 months of Form 4 buys")
     ap.add_argument("--bell-only", action="store_true", help="write only the Before-the-bell card (--out = its file)")
     ap.add_argument("--annotate", action="store_true", help="no fetch: add the spider schedule + blocked sources to the file as it is")
     ap.add_argument("--ping", action="store_true", help="phone-ping new big catches to the private topic in LE_NTFY_TOPIC (never printed)")
@@ -1632,9 +1754,9 @@ def main(argv=None) -> int:
             print(f"crawler wake: nothing due at {now:%a %H:%M} ET")
             return 0
         only = (only or set()) | due
-        only &= {"nq", "fomc", "ust", "sec", "hunter", "diver", "sentinel", "courier"}
+        only &= {"nq", "fomc", "ust", "sec", "hunter", "diver", "sentinel", "courier", "tracker", "mole", "spinner", "watcher"}
     fetcher = Polite(fresh=a.wake or bool(only))
-    res = build(old, offline=a.offline, all_cos=a.all, now=now, fetcher=fetcher, only=only, out_path=a.out)
+    res = build(old, offline=a.offline, all_cos=a.all, now=now, fetcher=fetcher, only=only, out_path=a.out, backfill=a.backfill)
     if not res["docs"]:
         print("crawler: no document built, nothing written", file=sys.stderr)
         return 1

@@ -198,6 +198,17 @@ def ust_days():
     return out
 
 
+COT_CSV = ('"report_date_as_yyyy_mm_dd","open_interest_all","lev_money_positions_long","lev_money_positions_short",'
+           '"asset_mgr_positions_long","asset_mgr_positions_short"\n'
+           '"2026-12-08T00:00:00.000","293296","49340","50170","114430","32786"\n'
+           '"2026-12-15T00:00:00.000","327560","57598","51032","107690","35892"\n')
+EFTS_JS = {"hits": {"total": {"value": 2}, "hits": [
+    {"_source": {"adsh": "a1", "file_date": "2026-12-10", "display_names": ["Doe Jane  (CIK 0000000011)", "NVIDIA CORP  (NVDA)  (CIK 0001045810)"]}},
+    {"_source": {"adsh": "a2", "file_date": "2026-12-12", "display_names": ["Roe Rick  (CIK 0000000012)", "NVIDIA CORP  (NVDA)  (CIK 0001045810)"]}}]}}
+CBOE_JS = {"ratios": [{"name": "TOTAL PUT/CALL RATIO", "value": "0.80"}, {"name": "EQUITY PUT/CALL RATIO", "value": "0.60"},
+                      {"name": "INDEX PUT/CALL RATIO", "value": "1.10"}]}
+
+
 def fake_fetcher(fail=()):
     pages = {"press_monetary.xml": FEED,
              "monetary20261209a": statement("Inflation has moved up and remains somewhat elevated, the Committee judges."),
@@ -210,7 +221,9 @@ def fake_fetcher(fail=()):
              "xex991.htm": RELEASE, "security_term:eq:2-Year": auc_json([("2026-12-15", "4.100", "2.60"), ("2026-11-17", "4.000", "2.70")]),
              "security_term:eq:10-Year": auc_json([("2026-12-10", "4.300", "2.50"), ("2026-11-12", "null", "2.60"), ("2026-11-10", "4.250", "2.40")]),
              "security_term:eq:30-Year": auc_json([("2026-12-11", "4.800", "2.30")]), "upcoming_auctions": UPCOMING,
-             "companyfacts": json.dumps(company_facts())}
+             "companyfacts": json.dumps(company_facts()),
+             # night-1221: the four new spiders (tools/hubs/spiders_more.py), FRED left out (the build then says VIX term only)
+             "gpe5-46if": COT_CSV, "efts.sec.gov": json.dumps(EFTS_JS), "daily_options": json.dumps(CBOE_JS)}
     calls = []
 
     def f(url, timeout=45):
@@ -340,7 +353,7 @@ def main():
     out = C.build(None, now=NOW, fetcher=fx, bars=bs, vxn=vxn_for(bs))
     check("f. a full build: NQ, the Fed, Treasury and 3 companies, every source ok",
           [x["id"] for x in out["docs"]][:3] == ["nq-week", "fomc", "ust"] and sum(1 for x in out["docs"] if x["id"].startswith("sec-")) == 3
-          and all(v == "ok" for v in out["sources"].values()) and out["id"] == "crawler", out["sources"])
+          and all(v.startswith("ok") for v in out["sources"].values()) and out["id"] == "crawler", out["sources"])
     sec_urls = [u for u in fx.calls if "companyfacts" in u]
     check("f. 3 companies a night (in turn), each from data.sec.gov", len(sec_urls) == C.PER_NIGHT
           and all(u.startswith("https://data.sec.gov/api/xbrl/companyfacts/CIK") for u in sec_urls), sec_urls)
@@ -350,19 +363,21 @@ def main():
     next3 = {u.split("CIK")[1][:10] for u in fx2.calls if "companyfacts" in u}
     check("f. the next night reads the 3 companies not read yet (least recently read first)", first3.isdisjoint(next3) and len(next3) == 3,
           (first3, next3))
-    bad = C.build(out2, now=NOW + dt.timedelta(days=2), fetcher=fake_fetcher(fail=("federalreserve", "treasury", "sec.gov", "bls")), bars=bs,
+    bad = C.build(out2, now=NOW + dt.timedelta(days=2), fetcher=fake_fetcher(fail=("federalreserve", "treasury", "sec.gov", "bls", "cftc", "cboe")), bars=bs,
                   vxn=vxn_for(bs))
     check("f. every fetch failing: each source says 'kept old' and its last good doc stays",
-          all(v.startswith("kept old") for k, v in bad["sources"].items() if k != "nq") and len(bad["docs"]) == len(out2["docs"])
+          all(v.startswith("kept old") for k, v in bad["sources"].items() if k not in ("nq", "spinner")) and len(bad["docs"]) == len(out2["docs"])
           and {x["id"] for x in bad["docs"]} == {x["id"] for x in out2["docs"]}, bad["sources"])
     off = C.build(out2, offline=True, now=NOW + dt.timedelta(days=2), fetcher=fake_fetcher(fail=("http",)), bars=bs, vxn=vxn_for(bs))
-    check("f. --offline: no fetch at all, the NQ doc rebuilt, every fetched doc kept", set(off["sources"]) == {"nq"}
+    check("f. --offline: no fetch at all, the NQ doc rebuilt, every fetched doc kept", set(off["sources"]) <= {"nq"} | set(C.NEW_SPIDERS)
+          and "nq" in off["sources"]
           and len(off["docs"]) == len(out2["docs"]), off["sources"])
 
     # i. the four spiders
     sp = {x["id"]: x for x in out["docs"] if x.get("spider")}
     check("i. a full build makes the four spider documents, each with its `spider` and an observation list",
-          {k: v["spider"] for k, v in sp.items()} == {"bls": "hunter", "earnings-8k": "diver", "fed-speak": "sentinel", "auctions": "courier"}
+          {k: v["spider"] for k, v in sp.items()} == {"bls": "hunter", "earnings-8k": "diver", "fed-speak": "sentinel", "auctions": "courier",
+                                                      "cot": "tracker", "insiders": "mole", "gauge": "spinner", "putcall": "watcher"}
           and all(obs_of(v) for v in sp.values()) and all(out["sources"][k] == "ok" for k in ("hunter", "diver", "sentinel", "courier")), out["sources"])
     hf = out["facts"]["hunter"]
     check("i. hunter: CPI 3.1% y/y vs 2.8%, core 2.9% vs 2.8%, payrolls +64k vs +200k, unemployment 4.1% vs 4.0%; the annual M13 row is ignored",
@@ -543,8 +558,8 @@ def main():
     sched = [{"t": "2026-12-30T14:00:00-05:00", "what": "FOMC minutes", "spider": "sentinel", "kind": "FOMC-min"}]
     sps, blk = C.spider_runs(sat, srcs, [{"id": "sec-nvda", "fetched": "2026-12-19"}], sched, {"blocked": [{"id": "hunter", "since": "2026-12-17"}]})
     ids = [x["id"] for x in sps]
-    check("o. spider_runs: all 8 spiders, each with its next run, what it reads and how often",
-          ids == ["scout", "jumper", "weaver", "runner", "hunter", "diver", "sentinel", "courier"]
+    check("o. spider_runs: all 12 spiders, each with its next run, what it reads and how often",
+          ids == ["scout", "jumper", "weaver", "runner", "hunter", "diver", "sentinel", "courier", "tracker", "mole", "spinner", "watcher"]
           and all(x["next"].startswith("2026-12-21T20:47") and x["reads"] and x["every"] == "weeknights 8:47 PM ET" for x in sps), sps[:2])
     by = {x["id"]: x for x in sps}
     check("o. the scout names the next companies in turn (NVDA read last, so not first); the sentinel names its release",
@@ -560,7 +575,7 @@ def main():
     check("o. plain_why: timeouts, missing pages and anything else in words", C.plain_why("timed out") == "the site did not answer in time"
           and C.plain_why("HTTP Error 404: Not Found") == "the page was not there" and C.plain_why("weird") == "the page could not be read")
     res_o = C.build({}, offline=True, now=sat, bars=[], vxn={})
-    check("o. build() writes spiders + blocked into the file", isinstance(res_o.get("spiders"), list) and len(res_o["spiders"]) == 8 and isinstance(res_o.get("blocked"), list))
+    check("o. build() writes spiders + blocked into the file", isinstance(res_o.get("spiders"), list) and len(res_o["spiders"]) == 12 and isinstance(res_o.get("blocked"), list))
     import tempfile as _tf
     with _tf.TemporaryDirectory() as td:
         outp = os.path.join(td, "crawler.json")
