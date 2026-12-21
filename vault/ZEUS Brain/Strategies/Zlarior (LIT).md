@@ -82,6 +82,21 @@ _backtest = the bot's rules replayed on futures data (costs in); paper / live = 
 
 ## Tested and rejected
 
+> [!failure]- 2026-12-21 Our LIT, skip a minor-only sweep
+> 2026-12-21 Our LIT, skip a minor-only sweep (equal H/L, Frankfurt, Tokyo, London 03-04, NY boxes) when an unswept major pool (PDH/PDL, PWH/PWL, PMH/PML, Asia, London H/L) sits within 2 ATR beyond the extreme (12-21 autopsy idea, post-hoc; `research/lit/fieldguide/`, PREREG addendum 26cd2d75; $250 risk, $/month 2026H1 / Jul-Oct16 / fresh / 2021-25; live LIT +$2,493 / +$2,002 / -$906 / +$31): O2 +$2,053 / +$1,669 / -$668 / -$43, 2.2-2.7 trades/wk, 50K 2-wk pass 40 / 39% (live 41 / 42%); N=1 / 3 same picture; keeps 10-28 / 12-01 / 12-03. REJECTED (worse both 2026 halves and 2021-25).
+
+> [!failure]- 2026-12-21 Textbook LIT
+> 2026-12-21 Textbook LIT (public LIT/SMC/ICT rules, zero tuning: 4H bias, inducement, sweep in London 02-05 / NY 07-10, swing RBOS, FVG entry, opposing pool >= 2R target, 5m) (`research/lit/fieldguide/`, PREREG cc657d3b, 4 variants; $250 risk, costs in; $/month 2026H1 / Jul-Oct16 / fresh Oct17-Dec18 / 2021-25; live LIT +$2,493 / +$2,002 / -$906 / +$31, 3.1 trades/wk, 50K 2-wk pass 41 / 42%): T1 +$180 / -$698 / +$77 / +$43, 0.6 trades/wk, Jul-Oct 10 losses in a row, placebo p 0.30. REJECTED.
+
+> [!failure]- 2026-12-21 Textbook LIT entering at the RBOS close
+> 2026-12-21 Textbook LIT entering at the RBOS close (no FVG retrace) (`research/lit/fieldguide/`, PREREG cc657d3b, 4 variants; $250 risk, costs in; $/month 2026H1 / Jul-Oct16 / fresh Oct17-Dec18 / 2021-25; live LIT +$2,493 / +$2,002 / -$906 / +$31, 3.1 trades/wk, 50K 2-wk pass 41 / 42%): T2 -$226 / -$844 / +$812 / +$128, 1.1 trades/wk, placebo p 0.21. REJECTED (loses both 2026 halves).
+
+> [!failure]- 2026-12-21 Textbook LIT without the HTF bias
+> 2026-12-21 Textbook LIT without the HTF bias (`research/lit/fieldguide/`, PREREG cc657d3b, 4 variants; $250 risk, costs in; $/month 2026H1 / Jul-Oct16 / fresh Oct17-Dec18 / 2021-25; live LIT +$2,493 / +$2,002 / -$906 / +$31, 3.1 trades/wk, 50K 2-wk pass 41 / 42%): T3 -$580 / -$703 / -$79 / +$222 (PF 1.21 2021-25), 1.5 trades/wk, placebo p 0.31. REJECTED (loses both 2026 halves).
+
+> [!failure]- 2026-12-21 Our LIT + 4H structure bias
+> 2026-12-21 Our LIT + 4H structure bias (trade only with the last 4H BOS; re-test of 10-18 with 2021-25 + fresh) (`research/lit/fieldguide/`, PREREG cc657d3b, 4 variants; $250 risk, costs in; $/month 2026H1 / Jul-Oct16 / fresh Oct17-Dec18 / 2021-25; live LIT +$2,493 / +$2,002 / -$906 / +$31, 3.1 trades/wk, 50K 2-wk pass 41 / 42%): O1 +$1,636 / +$747 / -$358 / +$46, 1.1-1.5 trades/wk, 50K 2-wk pass 34 / 24%; skips 8 of 13 fresh trades (6 of 9 losers) but halves 2026. REJECTED (worse both 2026 halves, under 2/wk).
+
 > [!failure]- 2026-12-21 NIGHT beyond-NQ L1 LIT port on ES, live settings scaled, no tuning ...
 > 2026-12-21 NIGHT beyond-NQ L1 LIT port on ES, live settings scaled, no tuning (`research/quant/beyond1221/`, PREREG a3c406d9; 1 micro, $1.90 + 1 tick; P1 2021-25 (ES: 2025 Apr-Dec) / Jan-Jun / Jul-Oct16 / fresh): PF 0.68 / 0.75 / 1.21 / 0.48, -$52 a month per MES (-$648 at LIT size), placebo p 0.62 / 0.85; LIT-NQ + LIT-ES on one 50K: 2-week pass 46% -> 39%, funded $922 -> $443 a month. REJECTED (4th time).
 

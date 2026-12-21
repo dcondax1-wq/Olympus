@@ -71,8 +71,13 @@ _Built 2026-11-19 01:42, research/anatomy/explain.json._
 
 ## Rejected idea families
 
-229 entries from docs/TESTED_AND_REJECTED.md, newest first.
+234 entries from docs/TESTED_AND_REJECTED.md, newest first.
 
+- **2026-12-21 Our LIT, skip a minor-only sweep** · [[Zlarior (LIT)]]
+- **2026-12-21 Textbook LIT** · [[Zlarior (LIT)]]
+- **2026-12-21 Textbook LIT entering at the RBOS close** · [[Zlarior (LIT)]]
+- **2026-12-21 Textbook LIT without the HTF bias** · [[Zlarior (LIT)]]
+- **2026-12-21 Our LIT + 4H structure bias** · [[Zlarior (LIT)]]
 - **2026-12-21 NIGHT beyond-NQ E1 F7 VIX1D/VIX overnight long on ES, unchanged ...**
 - **2026-12-21 NIGHT beyond-NQ L1 LIT port on ES, live settings scaled, no tuning ...** · [[Zlarior (LIT)]]
 - **2026-12-21 NIGHT beyond-NQ A1-A3 ATLAS port on ES** · [[ATLAS]]
