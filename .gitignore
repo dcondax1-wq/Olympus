@@ -497,3 +497,6 @@ _netrc
 data/push*.json
 oauth_token.json
 **/oauth_token.json
+
+# stock lab caches (tools/stocks): raw prices + SEC extracts, never committed
+data/stocks_cache/
