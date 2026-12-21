@@ -466,6 +466,18 @@ def live_footprint(request: Request):
         return J({"bars": [], "error": f"{e.__class__.__name__}"}, 200)
 
 
+@app.get("/api/live/tape")
+def live_tape(request: Request, since: int = 0):
+    """The newest NQ prints + the top-10 book for the Quant Terminal (engine/livetape: market data only; the PC itself or the owner's
+    Tailscale link only; reads the last few hundred KB of the tick recorder's two files, cached 1 s; never a 500)."""
+    try:
+        from engine import livetape as _lt
+        st, body = _lt.serve(request.client.host if request.client else "", request.headers, since)
+        return J(body, st)
+    except Exception as e:                                   # never 500 the terminal over its tape
+        return J({"prints": [], "book": None, "books": [], "error": f"{e.__class__.__name__}"}, 200)
+
+
 @app.get("/api/next/blitz")
 def blitz_view():
     """BLITZ, the scalper (read-only; the PC dashboard's BLITZ page, web_next/js/next/blitz.js): engine/blitz.card of the
