@@ -7,13 +7,15 @@ type: "family"
 
 # Research family: other
 
-> [!abstract] 158 write-ups
-> adopt-candidate 16, finding 14, info 17, promising 14, rejected 40, research 57
+> [!abstract] 160 write-ups
+> adopt-candidate 16, finding 14, info 17, promising 14, rejected 40, research 59
 
 | Date | Write-up | Verdict |
 |---|---|---|
 | 2026-12-21 | [[foundry-xmarket-2026-12-21\|Foundry]] | research |
+| 2026-12-21 | [[foundry-trend-2026-12-21\|Foundry]] | research |
 | 2026-12-21 | [[foundry-revert-2026-12-21\|Foundry]] | research |
+| 2026-12-21 | [[foundry-ict-2026-12-21\|Foundry ICT lane]] | research |
 | 2026-12-21 | [[foundry-calendar-2026-12-21\|Foundry calendar / events / volatility regimes]] | rejected |
 | 2026-12-21 | [[2026-12-21-foundry-auction\|Foundry]] | research |
 | 2026-12-02 | [[newsday-skip-2026-12-02\|Tier-1 news days]] | research |

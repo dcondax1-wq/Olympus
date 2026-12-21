@@ -71,7 +71,7 @@ _Built 2026-11-19 01:42, research/anatomy/explain.json._
 
 ## Rejected idea families
 
-252 entries from docs/TESTED_AND_REJECTED.md, newest first.
+268 entries from docs/TESTED_AND_REJECTED.md, newest first.
 
 - **2026-12-21 FOUNDRY cross-market / relative value**
 - **2026-12-21 FOUNDRY auction D80 80% rule**
@@ -91,6 +91,22 @@ _Built 2026-11-19 01:42, research/anatomy/explain.json._
 - **2026-12-21 FOUNDRY calendar C3 variance risk premium long ...**
 - **2026-12-21 FOUNDRY calendar C4 night after a down RTH day**
 - **2026-12-21 FOUNDRY calendar C5 Halloween indicator**
+- **2026-12-21 FOUNDRY trend N1 Holy Grail 15m**
+- **2026-12-21 FOUNDRY trend N1d Holy Grail on daily bars traded day-flat ...**
+- **2026-12-21 FOUNDRY trend N2 ADX Gapper**
+- **2026-12-21 FOUNDRY trend N3 Momentum Pinball**
+- **2026-12-21 FOUNDRY trend N4 Raschke trend day after the first hour**
+- **2026-12-21 FOUNDRY trend N5 Elder Triple Screen intraday**
+- **2026-12-21 FOUNDRY ICT lane**
+- **2026-12-21 FOUNDRY ICT lane**
+- **2026-12-21 FOUNDRY ICT lane**
+- **2026-12-21 FOUNDRY ICT lane**
+- **2026-12-21 FOUNDRY ICT lane**
+- **2026-12-21 FOUNDRY ICT lane**
+- **2026-12-21 FOUNDRY ICT lane**
+- **2026-12-21 FOUNDRY ICT lane**
+- **2026-12-21 FOUNDRY ICT lane**
+- **2026-12-21 FOUNDRY ICT lane**
 - **2026-12-21 Our LIT, skip a minor-only sweep** · [[Zlarior (LIT)]]
 - **2026-12-21 Textbook LIT** · [[Zlarior (LIT)]]
 - **2026-12-21 Textbook LIT entering at the RBOS close** · [[Zlarior (LIT)]]
