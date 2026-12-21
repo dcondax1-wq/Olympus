@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en" data-oc data-oc-area="trading" class="rt-html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="../renaissance/theme.js?v=2"></script><!-- the light / dark switch (one choice for the whole app), before the CSS: no flash -->
+<title>Replay Trainer</title>
+<meta name="description" content="NQ replay trainer: a past NQ session plays bar by bar, you call Long / Short / Skip with your own stop and target, and it grades every call in R and dollars (1 MNQ and 1 NQ, costs in). Quiz mode pauses where LIT really traded and shows what it did and why. Your scorecard stays on this device.">
+<meta name="theme-color" content="#05070a">
+<meta name="color-scheme" content="dark light">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<!-- REPLAY TRAINER (night-1221-replay, owner: "making me the best I can be"). Past sessions only (tools/replay_build.py -> nq/trainer/).
+     Practice only: nothing here places, sizes or changes a trade. Chart on canvas; text set with textContent only. Numbers: trainercore.js. -->
+<link rel="stylesheet" href="trainer.css?v=1">
+</head>
+<body class="rt">
+<div class="rt-app" id="app" data-state="loading">
+  <header class="rt-top">
+    <a class="rt-back" href="../renaissance/trading.html" aria-label="Back to Trading">&#8592;</a>
+    <div class="rt-brand"><b>Replay Trainer</b><span class="rt-sym">NQ1! <i>5m</i></span></div>
+    <div class="rt-sess">
+      <button type="button" id="prevDay" aria-label="Previous session">&#8249;</button>
+      <select id="day" aria-label="Session"></select>
+      <button type="button" id="nextDay" aria-label="Next session">&#8250;</button>
+      <button type="button" id="rand" title="A random past session">Random</button>
+    </div>
+    <label class="rt-quiz"><input type="checkbox" id="quiz"> <span>Quiz</span></label>
+    <span class="rt-slot" data-theme-slot></span>
+  </header>
+
+  <section class="rt-chart" aria-label="NQ replay chart">
+    <canvas id="cv"></canvas>
+    <div class="rt-legend" id="legend"></div>
+    <div class="rt-note" id="note" hidden></div>
+  </section>
+
+  <aside class="rt-side">
+    <div class="rt-ctl" role="group" aria-label="Playback">
+      <button type="button" id="pp" class="rt-pp" aria-label="Play">&#9654;</button>
+      <button type="button" id="step" aria-label="One bar forward">Step</button>
+      <div class="rt-spd" role="group" aria-label="Speed">
+        <button type="button" data-spd="1" aria-pressed="true">1&times;</button><button type="button" data-spd="2">2&times;</button><button type="button" data-spd="4">4&times;</button>
+      </div>
+      <button type="button" id="ny" title="Jump to 09:25 ET, just before the NY open">NY open</button>
+      <span class="rt-clock" id="clock">–</span>
+    </div>
+
+    <div class="rt-call" id="callBox">
+      <p class="rt-ask" id="ask">Watch it play. Call it whenever you see a setup.</p>
+      <div class="rt-btns" id="btns">
+        <button type="button" class="rt-long" data-call="L">Long</button>
+        <button type="button" class="rt-short" data-call="S">Short</button>
+        <button type="button" class="rt-skip" data-call="X">Skip</button>
+      </div>
+      <div class="rt-plan" id="plan" hidden>
+        <dl class="rt-kv" id="planKv"></dl>
+        <p class="rt-hint">Drag the red stop and green target lines on the chart. Default: 1 tick beyond the last sweep, 2R.</p>
+        <div class="rt-rr" role="group" aria-label="Target in R">
+          <button type="button" data-rr="1">1R</button><button type="button" data-rr="2" aria-pressed="true">2R</button><button type="button" data-rr="3">3R</button><button type="button" data-rr="4">4R</button>
+        </div>
+        <div class="rt-btns">
+          <button type="button" class="rt-go" id="go">Place call</button>
+          <button type="button" class="rt-skip" id="cancel">Cancel</button>
+        </div>
+      </div>
+      <div class="rt-result" id="result" hidden>
+        <p class="rt-verdict" id="verdict"></p>
+        <dl class="rt-kv" id="resKv"></dl>
+        <div class="rt-lit" id="litBox" hidden>
+          <h3>What LIT did</h3>
+          <p id="litHead"></p>
+          <ul id="litWhy"></ul>
+          <p class="rt-dim" id="litEnd"></p>
+        </div>
+        <div class="rt-btns"><button type="button" class="rt-go" id="next">Keep playing</button></div>
+      </div>
+    </div>
+
+    <section class="rt-card" aria-label="Scorecard">
+      <h2>Scorecard <i>this device</i></h2>
+      <div class="rt-stats" id="stats"></div>
+      <canvas id="curve" class="rt-curve" height="70"></canvas>
+      <p class="rt-habit" id="habit"></p>
+      <ul class="rt-setups" id="setups"></ul>
+      <button type="button" class="rt-reset" id="reset">Reset scorecard</button>
+    </section>
+    <p class="rt-foot">Practice on past sessions only: nothing here places, sizes or changes a trade. Fills: next bar open + 1 tick; costs MNQ $1.90, NQ $4.50 round trip; a bar that touches both stop and target counts as stopped.</p>
+  </aside>
+</div>
+<script src="trainercore.js?v=1"></script>
+<script src="trainer.js?v=1"></script>
+</body>
+</html>

@@ -842,6 +842,7 @@ AREAS["privacy"].append("public_post_ids"); AREAS["pc"].append("public_post_ids"
 
 AREAS["nq"].append("orderflow_live")   # h8-ofpage 2026-12-02: Order Flow Live (nq/orderflow-live.*, oflivecore.js, tools/build_of_days.py -> nq/of_days.json)
 AREAS["nq"].append("quant_terminal")   # night-1221-quantview: the Quant Terminal (nq/terminal.*, tqcore.js): static + node + browser 1920x1080 / 402x874 / light / mocked live link (~1 min)
+AREAS["nq"].append("trainer")   # night-1221-replay: the Replay Trainer (nq/trainer.*, trainercore.js, nq/trainer/): static + node + browser 402x874 / 1920x1080 (~40 s)
 AREAS["fleet"] += [x for x in ("rapid25_pair",) if x not in AREAS["fleet"]]   # wave-newaccts 2026-12-02: a 2nd Rapid EOD 25K, named apart everywhere
 
 
