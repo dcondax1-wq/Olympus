@@ -18,6 +18,8 @@ A new page = one line in rooms.js and one line here (`tests/test_rooms_map.py` c
 - Trade journal - every trade, with the chart - ../journal/
 - Replay - watch a trading day play back, decision by decision - ../nq/replay.html
 - Replay trainer - call past NQ sessions bar by bar, scored in $, with LIT's real trades as a quiz - ../nq/trainer.html
+- Strategy tests - public strategies through 4 tests, ranked - ../research/foundry/
+- LIT autopsy - LIT's losing streak, trade by trade on the chart - ../research/litautopsy/
 - Week in review - the bots' week: trades and what they made - ../nq/week.html
 - Alerts - the last 50 bot notices - ../nq/alerts.html
 - PC health - is the trading PC on and posting - ../nq/pchealth.html

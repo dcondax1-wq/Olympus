@@ -24,6 +24,8 @@
       { "t": "Trade journal", "d": "Every trade, with the chart", "href": "../journal/" },
       { "t": "Replay", "d": "Watch a trading day play back", "href": "../nq/replay.html", "added": "2026-12-19" },
       { "t": "Replay trainer", "d": "Call past sessions bar by bar, scored in $", "href": "../nq/trainer.html", "added": "2026-12-21" },
+      { "t": "Strategy tests", "d": "Public strategies through 4 tests, ranked", "href": "../research/foundry/", "added": "2026-12-21" },
+      { "t": "LIT autopsy", "d": "LIT's losing streak, trade by trade on the chart", "href": "../research/litautopsy/", "added": "2026-12-21" },
       { "t": "Week in review", "d": "The bots' week: trades and what they made", "href": "../nq/week.html", "added": "2026-12-19" },
       { "t": "Alerts", "d": "The last 50 bot notices", "href": "../nq/alerts.html" },
       { "t": "PC health", "d": "Is the trading PC on and posting", "href": "../nq/pchealth.html" },
