@@ -1,7 +1,7 @@
 """The spiders' learning loop (night-1221-spiders, owner 12-21: "everything the spyders learn should be pushed to give the best
 investments ... we need to learn. You need to learn").
 
-    python -X utf8 tools/hubs/spider_calls.py                  # calls -> log -> grade -> nq/hubs/spider_signals.json (no fetch but Stooq)
+    python -X utf8 tools/hubs/spider_calls.py                  # calls -> log -> grade -> nq/hubs/spider_signals.json (no fetch but the stock prices)
     python -X utf8 tools/hubs/spider_calls.py --offline        # no network at all (single-stock calls stay ungraded)
     python -X utf8 tools/hubs/spider_calls.py --selftest       # offline fixtures, < 1 s
     python -X utf8 tools/hubs/spider_calls.py --out path.json
@@ -14,8 +14,8 @@ investments ... we need to learn. You need to learn").
 2. LOG. research/spiders/calls.jsonl, append-only (a call id is never written twice, a line is never changed). Public-safe: market
    data and plain words only.
 3. GRADE. When a call's horizon ends: NQ calls against the NQ futures daily closes (data/NQ_1d.csv, back-adjusted, futures only;
-   never Yahoo / CFD); single-stock calls against the stock's daily close from Stooq's free CSV (no key) when it answers, else they
-   stay ungraded and say why. Hit: up = the move was up, down = down, flat = within 1% x sqrt(horizon / 5). Per spider and per
+   never Yahoo / CFD); single-stock calls against the stock's daily close from Tiingo (the proxy adds the owner's key; until there
+   is one they stay ungraded: "waiting for a price source"). Hit: up = the move was up, down = down, flat = within 1% x sqrt(horizon / 5). Per spider and per
    kind: n, hits, hit rate, average move in the call's direction, the base rate (what always calling the drift would have scored on
    the same windows) and the weight = hits shrunk toward 50% while n < 20: (hits + 0.5 k) / (n + k), k = max(0, 20 - n).
 4. FEED. tools/web_public/nq/hubs/spider_signals.json: the open calls (horizon not ended), each spider's grade and up to 3 plain
@@ -73,11 +73,13 @@ def cache_rows(name: str, cache_dir: str = ""):
     return (j or {}).get("rows") if isinstance(j, dict) else None
 
 
-def call(spider, asset, kind, direction, horizon, strength, why, source, date) -> dict:
+def call(spider, asset, kind, direction, horizon, strength, why, source, date, value=None, unit="", ref="") -> dict:
+    """value = the real number behind the call (unit says what it is), ref = the report / filing / bar it came from (lead 12-21:
+    "accurate data of what the spiders are thinking": no made-up or decorative numbers)"""
     cid = hashlib.sha1(f"{spider}|{kind}|{asset}|{date}".encode()).hexdigest()[:12]
     return {"id": cid, "spider": spider, "asset": asset, "kind": kind, "direction": direction, "horizon_days": int(horizon),
             "strength": int(max(0, min(100, round(strength)))), "why": re.sub(r"\s+", " ", why).strip(), "source": source,
-            "date": str(date)[:10]}
+            "date": str(date)[:10], "value": (round(value, 4) if isinstance(value, float) else value), "unit": unit, "ref": str(ref or date)[:60]}
 
 
 def _pct(win: list, x: float) -> float:
@@ -106,17 +108,20 @@ def runner_calls(bars: list) -> list:
             z = abs(r20) / (sd * math.sqrt(20))
             if c[i] > ma and r20 > 0:
                 out.append(call("runner", "NQ", "trend", "up", 5, 40 + 20 * z, f"NQ is above its 50-day average and up {r20 * 100:.1f}% in "
-                                "20 sessions: the trend is up.", "data/NQ_1d.csv", bars[i]["d"]))
+                                "20 sessions: the trend is up.", "data/NQ_1d.csv", bars[i]["d"], r20 * 100, "% NQ 20-session change",
+                                f"NQ close {bars[i]['d']}"))
             elif c[i] < ma and r20 < 0:
                 out.append(call("runner", "NQ", "trend", "down", 5, 40 + 20 * z, f"NQ is below its 50-day average and down {abs(r20) * 100:.1f}% "
-                                "in 20 sessions: the trend is down.", "data/NQ_1d.csv", bars[i]["d"]))
+                                "in 20 sessions: the trend is down.", "data/NQ_1d.csv", bars[i]["d"], r20 * 100,
+                                "% NQ 20-session change", f"NQ close {bars[i]['d']}"))
         r3 = (c[i] - c[i - 3]) / bars[i - 3]["uc"]
         lim = 2 * sd * math.sqrt(3)
         if abs(r3) > lim:
             up = r3 < 0
             out.append(call("runner", "NQ", "stretch", "up" if up else "down", 3, 40 + 25 * (abs(r3) / lim - 1) * 2,
                             f"NQ moved {r3 * 100:+.1f}% in 3 sessions, more than twice its usual swing: a snap-back "
-                            f"{'up' if up else 'down'} is the call.", "data/NQ_1d.csv", bars[i]["d"]))
+                            f"{'up' if up else 'down'} is the call.", "data/NQ_1d.csv", bars[i]["d"], r3 * 100, "% NQ 3-session change",
+                            f"NQ close {bars[i]['d']}"))
     return out
 
 
@@ -129,7 +134,8 @@ def weaver_calls(ust: list) -> list:
             up = ch < 0
             out.append(call("weaver", "NQ", "yield_jump", "up" if up else "down", 5, 40 + (abs(ch) - 20) * 2,
                             f"The 10-year Treasury yield moved {ch:+.0f} basis points in 5 days: {'falling rates help' if up else 'rising rates weigh on'} "
-                            "growth stocks.", "home.treasury.gov", ust[i]["d"]))
+                            "growth stocks.", "home.treasury.gov", ust[i]["d"], round(ch), "bp 10-year 5-day change",
+                            f"Treasury par curve {ust[i]['d']}"))
     return out
 
 
@@ -152,7 +158,7 @@ def hunter_calls(bls: dict) -> list:
         up = a < b
         out.append(call("hunter", "NQ", "core_cpi", "up" if up else "down", 20, 45 + abs(a - b) * 50,
                         f"Core inflation {'cooled' if up else 'heated up'}: {a:.1f}% a year, from {b:.1f}% the month before.",
-                        "api.bls.gov", rel.isoformat()))
+                        "api.bls.gov", rel.isoformat(), round(a, 2), "% core CPI y/y", f"CPI {y}-{m:02d}"))
     return out
 
 
@@ -169,7 +175,8 @@ def courier_calls(auctions: list) -> list:
                 up = diff > 0
                 out.append(call("courier", "NQ", "auction", "up" if up else "down", 5, 40 + (abs(diff) - 0.15) * 150,
                                 f"The {a['term'].lower()} auction drew a bid-to-cover of {a['btc']:.2f} against {avg:.2f} for the last six: "
-                                f"{'strong' if up else 'weak'} demand for bonds.", "fiscaldata.treasury.gov", a["d"]))
+                                f"{'strong' if up else 'weak'} demand for bonds.", "fiscaldata.treasury.gov", a["d"], a["btc"],
+                                "bid-to-cover", f"{a['term']} auction {a['d']}"))
         hist.append(a)
     return out
 
@@ -191,14 +198,16 @@ def tracker_calls(cot: list) -> list:
             up = z > 0
             out.append(call("tracker", "NQ", "am_flow", "up" if up else "down", 5, 40 + (abs(z) - 1) * 25,
                             f"Asset managers {'added' if up else 'cut'} {abs(chg[-1]):,} net Nasdaq-100 E-mini contracts in the week "
-                            "to " + f"{_d(r['d']):%b} {_d(r['d']).day}" + ": big money is moving " + ("in." if up else "out."), "cftc.gov", rel))
+                            "to " + f"{_d(r['d']):%b} {_d(r['d']).day}" + ": big money is moving " + ("in." if up else "out."), "cftc.gov", rel, chg[-1],
+                            "contracts asset-manager net change", f"COT report {r['d']}"))
         win = [x["lev_l"] - x["lev_s"] for x in rows[max(0, i - 155):i + 1]]
         p = _pct(win, win[-1])
         if p >= 90 or p <= 10:
             up = p <= 10
             out.append(call("tracker", "NQ", "lev_crowd", "up" if up else "down", 10, 45 + (abs(p - 50) - 40) * 3,
                             f"Hedge funds are more net {'short' if up else 'long'} than {p if not up else 100 - p:.0f}% of the last "
-                            f"{len(win)} weeks: a crowded bet often unwinds the other way.", "cftc.gov", rel))
+                            f"{len(win)} weeks: a crowded bet often unwinds the other way.", "cftc.gov", rel, win[-1],
+                            "contracts leveraged-fund net", f"COT report {r['d']}"))
     return out
 
 
@@ -216,29 +225,20 @@ def watcher_calls(pc: dict) -> list:
             out.append(call("watcher", "NQ", "fear", "up" if up else "down", 5, 45 + (abs(p - 50) - 40) * 3,
                             f"Equity put/call averaged {a5:.2f} over 5 days, {'higher' if up else 'lower'} than {p if up else 100 - p:.0f}% "
                             f"of the last {len(win)} days: the crowd is {'scared (often near a low)' if up else 'calm (often near a top)'}.",
-                            "cboe.com", s[i][0]))
+                            "cboe.com", s[i][0], round(a5, 3), "equity put/call 5-day average", f"CBOE daily {s[i][0]}"))
     return out
 
 
 def spinner_calls(term: list, fred: dict | None = None) -> list:
-    """VIX at or above 3-month VIX (fear now above fear later) -> NQ up 10 days (stress tends to snap back). Credit (FRED, when it
-    answered): high-yield spread up 0.5+ points in 20 days -> down 10; down 0.5+ -> up 10."""
+    """VIX at or above 3-month VIX (fear now above fear later) -> NQ up 10 days (stress tends to snap back). (FRED's credit spread
+    was dropped 12-21: its site refuses this container.)"""
     out = []
     for r in term or []:
         ratio = r["vix"] / r["vix3m"]
         if ratio >= 1.0:
             out.append(call("spinner", "NQ", "vix_term", "up", 10, 45 + (ratio - 1) * 300,
                             f"VIX {r['vix']:.1f} is at or above 3-month VIX {r['vix3m']:.1f}: short-term fear is extreme, and it tends to fade.",
-                            "cboe.com", r["d"]))
-    hy = (fred or {}).get("BAMLH0A0HYM2") or {}
-    ks = sorted(hy)
-    for i in range(20, len(ks)):
-        ch = hy[ks[i]] - hy[ks[i - 20]]
-        if abs(ch) >= 0.5:
-            up = ch < 0
-            out.append(call("spinner", "NQ", "credit", "up" if up else "down", 10, 45 + (abs(ch) - 0.5) * 40,
-                            f"The high-yield credit spread moved {ch:+.2f} points in 20 days: credit markets are "
-                            f"{'relaxing' if up else 'getting nervous'}.", "fred.stlouisfed.org", ks[i]))
+                            "cboe.com", r["d"], round(ratio, 3), "VIX / 3-month VIX", f"CBOE close {r['d']}"))
     return out
 
 
@@ -262,14 +262,16 @@ def mole_calls(rows: list, today: str) -> list:
                 seen.add(key)
                 out.append(call("mole", g["issuer"], "insider_cluster", "up", 60, 50 + 10 * (g["n"] - 2),
                                 f"{g['n']} different insiders of {g['issuer']} bought shares on the open market within 30 days.",
-                                "efts.sec.gov", g["last"]))
+                                "efts.sec.gov", g["last"], g["n"], "insiders buying in 30 days",
+                                f"Form 4 {g['adsh'][-1]}" if g.get("adsh") else f"Form 4 {g['last']}"))
         n = len(insider_clusters(rows, iso, ndx_only=False))
         if len(counts) >= 26 and (d - first).days > 60:
             med = statistics.median(counts[-26:])
             if n >= 5 and n >= 1.5 * max(med, 1):
                 out.append(call("mole", "NQ", "insider_breadth", "up", 20, 45 + min(40, (n / max(med, 1) - 1.5) * 30),
                                 f"{n} companies had 2+ insiders buying on the open market in 30 days, against a usual {med:.0f}: "
-                                "insiders see value.", "efts.sec.gov", iso))
+                                "insiders see value.", "efts.sec.gov", iso, n, "companies with an insider-buying cluster",
+                                f"Form 4 search to {iso}"))
         counts.append(n)
         d += dt.timedelta(days=7)
     return out
@@ -289,7 +291,8 @@ def crawler_calls(crawler: dict) -> list:
                 out.append(call("jumper", "NQ", "fed_move", "up" if up else "down", 20, 60,
                                 f"The Fed {'cut' if up else 'raised'} its policy rate on {doc.get('date')}: cheaper money helps growth stocks."
                                 if up else f"The Fed raised its policy rate on {doc.get('date')}: dearer money weighs on growth stocks.",
-                                "federalreserve.gov", doc.get("date") or doc.get("fetched")))
+                                "federalreserve.gov", doc.get("date") or doc.get("fetched"), None, "",
+                                f"FOMC statement {doc.get('date')}"))
         elif did.startswith("sec-"):
             tick = did[4:].upper()
             for b in doc.get("blocks", []):
@@ -302,7 +305,8 @@ def crawler_calls(crawler: dict) -> list:
                         up = g >= 20
                         out.append(call("scout", tick, "revenue", "up" if up else "down", 60, 45 + min(40, abs(g) / 2),
                                         f"{tick} revenue {'grew' if up else 'shrank'} {abs(g)}% on the year in its latest filing.",
-                                        "data.sec.gov", doc.get("fetched") or doc.get("date")))
+                                        "data.sec.gov", doc.get("fetched") or doc.get("date"), g, "% revenue y/y",
+                                        f"{doc.get('short') or tick} period {doc.get('date')}"))
     earn = ((crawler or {}).get("facts") or {}).get("earn") or {}
     for tick, e in earn.items():
         g = e.get("growth") if isinstance(e, dict) else None
@@ -311,7 +315,8 @@ def crawler_calls(crawler: dict) -> list:
         if g >= 15 or g <= 0:
             up = g >= 15
             out.append(call("diver", tick, "earnings", "up" if up else "down", 20, 45 + min(40, abs(g) / 2),
-                            f"{tick}'s earnings release showed growth of {g:+.0f}%.", "sec.gov EDGAR", e["filed"]))
+                            f"{tick}'s earnings release showed growth of {g:+.0f}%.", "sec.gov EDGAR", e["filed"], g, "% growth in the release",
+                            f"8-K {e.get('accn') or e['filed']}"))
     return out
 
 
@@ -335,7 +340,7 @@ def all_calls(bars: list, today: str, cache_dir: str = "", crawler: dict | None 
     out += courier_calls(cache_rows("auctions", cache_dir) or [])
     out += tracker_calls(cache_rows("cot_nq", cache_dir) or [])
     out += watcher_calls(cache_rows("putcall", cache_dir) or {})
-    out += spinner_calls(read_vix_term() if term is None else term, cache_rows("fred", cache_dir) or {})
+    out += spinner_calls(read_vix_term() if term is None else term)
     out += mole_calls(cache_rows("insider_buys", cache_dir) or [], today)
     out += crawler_calls(crawler if crawler is not None else (_load(CRAWLER) or {}))
     first = bars[60]["d"] if len(bars) > 60 else today
@@ -372,19 +377,33 @@ def append_log(calls: list, today: str, path: str = LOG) -> int:
 
 
 # ================================================================ grading
-def stooq_closes(tick: str, fetch=None) -> dict:
-    """{date: close} of a US stock from Stooq's free daily CSV (no key). Raises when it does not answer with a CSV."""
-    from tools.hubs.spiders_more import fetch as _fetch
-    raw = (fetch or _fetch)(f"https://stooq.com/q/d/l/?s={tick.lower()}.us&i=d").decode("utf-8", "replace")
-    rd = csv.DictReader(io.StringIO(raw))
-    if not rd.fieldnames or "Close" not in rd.fieldnames:
-        raise ValueError("Stooq: no CSV (the site refused the visit)")
+TIINGO = "https://api.tiingo.com/tiingo/daily/{t}/prices?startDate={s}"
+
+
+def tiingo_closes(tick: str, start: str = "2021-01-01", fetch=None) -> dict:
+    """{date: adjusted close} of a US stock from Tiingo's daily prices. The key is never here: the request carries the placeholder
+    "Authorization: Token PROXY" and the environment's network proxy puts the owner's key in (lead 12-21). No key yet -> 401/403 ->
+    raises, and the single-stock calls stay ungraded ("waiting for a price source")."""
+    import urllib.request
+    url = TIINGO.format(t=tick.lower().replace(".", "-"), s=start)
+    if fetch is None:
+        req = urllib.request.Request(url, headers={"User-Agent": "Olympus-research/1.0", "Authorization": "Token PROXY",
+                                                   "Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=10) as r:
+            raw = r.read()
+    else:
+        raw = fetch(url)
+    rows = json.loads(raw.decode("utf-8"))
+    if not isinstance(rows, list):
+        raise ValueError("Tiingo: no price list")
     out = {}
-    for r in rd:
+    for r in rows:
         try:
-            out[r["Date"][:10]] = float(r["Close"])
+            out[str(r["date"])[:10]] = float(r.get("adjClose") or r["close"])
         except (KeyError, TypeError, ValueError):
             continue
+    if not out:
+        raise ValueError("Tiingo: empty")
     return out
 
 
@@ -431,13 +450,13 @@ def grade_all(calls: list, bars: list, today: str, stock_fetch=None, offline: bo
     if need and not offline:
         for t in need:
             try:
-                s = stooq_closes(t, stock_fetch)
+                s = tiingo_closes(t, fetch=stock_fetch)
                 stocks[t] = [(d, v, v) for d, v in sorted(s.items())]
-            except Exception as e:  # noqa: BLE001 - refused once: do not knock on every ticker
-                note = f"single-stock calls stay ungraded: {e}"[:140]
+            except Exception:  # noqa: BLE001 - refused once (no key yet): do not knock on every ticker, never work around it
+                note = "single-stock calls stay ungraded: waiting for a price source"
                 break
     elif need:
-        note = "single-stock calls stay ungraded (offline)"
+        note = "single-stock calls stay ungraded: waiting for a price source"
     out = {}
     for c in calls:
         series = nq if c["asset"] == "NQ" else stocks.get(c["asset"])
@@ -533,7 +552,7 @@ def build(bars: list, today: str, cache_dir: str = "", log_path: str = LOG, craw
     for c in sorted(open_calls, key=lambda c: (c["date"], c["strength"]), reverse=True):
         w = (kinds.get(f"{c['spider']}:{c['kind']}") or {}).get("weight", grades[c["spider"]]["weight"])
         signals.append({k: c[k] for k in ("id", "spider", "asset", "kind", "direction", "horizon_days", "strength", "why", "source", "date")}
-                       | {"weight": w, "score": round(c["strength"] * (w or 50) / 100, 1),
+                       | {"value": c.get("value"), "unit": c.get("unit", ""), "ref": c.get("ref", c["date"]), "weight": w, "score": round(c["strength"] * (w or 50) / 100, 1),
                           "graded": (graded.get(c["id"]) or {}).get("status") != "ungraded"})
     out = {"v": 1, "id": "spider_signals", "asof": now_iso or dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
            "signals": signals, "grades": grades, "lessons": lessons(logged, graded, summ, today),
@@ -542,9 +561,50 @@ def build(bars: list, today: str, cache_dir: str = "", log_path: str = LOG, craw
                       "pending": sum(1 for g in graded.values() if g.get("status") == "pending"),
                       "ungraded": sum(1 for g in graded.values() if g.get("status") == "ungraded"),
                       "backfill": sum(1 for c in logged if c.get("backfill"))},
-           "note": note, "names": NAMES}
+           "note": note, "names": NAMES,
+           "thinks": thinks(crawler if crawler is not None else (_load(CRAWLER) or {}), logged, graded, grades, today)}
     full = {"asof": out["asof"], "summary": summ, "graded": graded}
     return out, full
+
+
+DOC_SPIDER = {"nq-week": "runner", "fomc": "jumper", "ust": "weaver"}
+
+
+def thinks(crawler: dict, logged: list, graded: dict, grades: dict, today: str) -> list:
+    """What each spider thinks now (lead 12-21: "accurate data of what the spiders are thinking"): per spider, the newest thing it
+    read (an observation from its newest document, with the figure as printed there, the document's date and source) and its newest
+    call with the real number behind it, the report it came from and how it ended. Only numbers that are in the data; no filler."""
+    docs = {}
+    for d in (crawler or {}).get("docs") or []:
+        sp = d.get("spider") or DOC_SPIDER.get(d.get("id"), "scout" if str(d.get("id", "")).startswith("sec-") else "")
+        if sp and (sp not in docs or str(d.get("fetched") or d.get("date") or "") > str(docs[sp].get("fetched") or docs[sp].get("date") or "")):
+            docs[sp] = d
+    last = {}
+    for c in logged:
+        if c["spider"] not in last or (c["date"], c["id"]) > (last[c["spider"]]["date"], last[c["spider"]]["id"]):
+            last[c["spider"]] = c
+    out = []
+    for sp, name in NAMES.items():
+        row = {"spider": sp, "name": name, "n": grades.get(sp, {}).get("n", 0), "hit_rate": grades.get(sp, {}).get("hit_rate")}
+        d = docs.get(sp)
+        if d:
+            ob = next((b for b in d.get("blocks", []) if b.get("t") == "o"), None)
+            if ob and not BANNED.search(ob.get("x", "")):
+                row.update(read=ob["x"], figure=ob.get("a", ""), read_date=str(d.get("asof") or d.get("date") or "")[:10],
+                           source=d.get("src", ""), doc=d.get("short", ""))
+        c = last.get(sp)
+        if c:
+            g = graded.get(c["id"]) or {}
+            row["call"] = {k: c.get(k) for k in ("asset", "kind", "direction", "horizon_days", "strength", "why", "value", "unit", "ref", "date")}
+            row["call"]["status"] = g.get("status", "pending")
+            if g.get("status") == "graded":
+                row["call"].update(hit=g["hit"], ret=g["ret"])
+            elif g.get("status") == "ungraded":
+                row["call"]["note"] = "waiting for a price source"
+        if "read" not in row and "call" not in row:
+            row["read"] = "Nothing read yet."
+        out.append(row)
+    return out
 
 
 def read_bars() -> list:

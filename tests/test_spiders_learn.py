@@ -133,6 +133,14 @@ def main():
         txt = json.dumps(j, ensure_ascii=False)
         check(f"f. {rel}: hub-safe words (no $, account word, bot name, URL)", not HUB_BAD.search(txt), (HUB_BAD.search(txt) or [""])[0])
         check(f"f. {rel}: 1-3 lessons in plain words", 1 <= len(j["lessons"]) <= 3 and all(len(x) > 20 for x in j["lessons"]), j["lessons"])
+    j = json.load(open(os.path.join(ROOT, "tools/web_public/nq/hubs/spider_signals.json"), encoding="utf-8"))
+    check("f. every signal carries its evidence: value + unit + ref (the report / filing / bar), and a date",
+          all("value" in s and "unit" in s and s.get("ref") and s.get("date") for s in j["signals"]), j["signals"][:1])
+    th = {t["spider"]: t for t in j.get("thinks") or []}
+    check("f. 'thinks': one row per spider (12), each with what it read or its newest call, its n and hit rate",
+          len(th) == 12 and all(("read" in t or "call" in t) and "n" in t for t in th.values()), list(th))
+    check("f. single-stock calls say 'waiting for a price source' (no key yet; never worked around)",
+          all(t["call"].get("note") == "waiting for a price source" for t in th.values() if t.get("call", {}).get("status") == "ungraded"))
     log = L.read_log()
     check("f. research/spiders/calls.jsonl: ids unique, every line public-safe", len(log) == len({r["id"] for r in log})
           and not HUB_BAD.search(json.dumps(log)), len(log))
@@ -150,8 +158,8 @@ def main():
     src = open(os.path.join(ROOT, "tools/hubs/spiders_more.py"), encoding="utf-8").read() + open(os.path.join(ROOT, "tools/hubs/spider_calls.py"), encoding="utf-8").read()
     hosts = set(re.findall(r"https://([\w.-]+)/", src))
     check("g. only free public hosts, a generic User-Agent, 10 s timeout, never Yahoo",
-          hosts <= {"publicreporting.cftc.gov", "efts.sec.gov", "fred.stlouisfed.org", "cdn.cboe.com", "home.treasury.gov",
-                    "api.fiscaldata.treasury.gov", "stooq.com"} and M.UA == "Olympus-research/1.0" and M.TIMEOUT == 10 and "yahoo.com" not in src.lower(), hosts)
+          hosts <= {"publicreporting.cftc.gov", "efts.sec.gov", "cdn.cboe.com", "home.treasury.gov",
+                    "api.fiscaldata.treasury.gov", "api.tiingo.com"} and M.UA == "Olympus-research/1.0" and M.TIMEOUT == 10 and "yahoo.com" not in src.lower(), hosts)
     check("g. never an account file, never the bot", not re.search(r"trading/trades|goals\.json|truth\.json|accounts\.json|live_model|"
                                                                     r"import engine|from engine|ninjatrader", src))
     n, ok = len(RES), sum(RES)

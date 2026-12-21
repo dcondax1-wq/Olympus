@@ -34,6 +34,12 @@ body.hub-crawl {
 .gr-bar em { position: relative; display: block; padding: 0 8px; font: 600 10px/18px var(--hub-mono); font-style: normal; color: var(--cr-head); }
 .gr-why { grid-area: why; margin: 2px 0 0; font: 500 11px/15px var(--hub-mono); color: var(--gr-flat); }
 .gr-good .gr-why { color: var(--gr-good); } .gr-bad .gr-why { color: var(--gr-bad); }
+.gr-think { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.gr-th { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--cr-line); border-left: 3px solid var(--sp, var(--cr-cyan)); background: var(--cr-card); }
+.gr-read { margin: 2px 0 0; font: 400 13px/18px -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; color: var(--cr-head); }
+.gr-meta { margin: 2px 0 0; font: 500 11px/15px var(--hub-mono); color: var(--cr-dim); }
+.gr-call { margin: 4px 0 0; font: 600 11px/15px var(--hub-mono); color: var(--cr-ink); }
+.gr-call.gr-up { color: var(--gr-good); } .gr-call.gr-down { color: var(--gr-bad); }
 .gr-open { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .gr-sig { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--cr-line); border-left: 3px solid var(--sp, var(--cr-cyan)); background: var(--cr-card); }
 .gr-st { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
