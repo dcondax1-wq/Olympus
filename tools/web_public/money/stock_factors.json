@@ -1,0 +1,129 @@
+{
+ "v": 1,
+ "id": "stock_factors",
+ "asof": "2026-12-21T03:37:46+00:00",
+ "status": "pending_prices",
+ "universe": 453,
+ "factors": [
+  {
+   "id": "mom_12_1",
+   "name": "12-1 month momentum",
+   "oos_years": 0,
+   "hit_rate": null,
+   "annual_excess_pct": null,
+   "sharpe": null,
+   "n": 0,
+   "verdict": "no edge",
+   "weight": 0,
+   "tested": false,
+   "paper": "Jegadeesh & Titman (1993), Returns to Buying Winners and Selling Losers, J. Finance 48(1)"
+  },
+  {
+   "id": "rev_1w",
+   "name": "Short-term reversal (1 week)",
+   "oos_years": 0,
+   "hit_rate": null,
+   "annual_excess_pct": null,
+   "sharpe": null,
+   "n": 0,
+   "verdict": "no edge",
+   "weight": 0,
+   "tested": false,
+   "paper": "Lehmann (1990), Fads, Martingales and Market Efficiency, QJE 105(1); Jegadeesh (1990), J. Finance 45(3)"
+  },
+  {
+   "id": "pead",
+   "name": "Post-earnings drift (SUE + reaction)",
+   "oos_years": 0,
+   "hit_rate": null,
+   "annual_excess_pct": null,
+   "sharpe": null,
+   "n": 0,
+   "verdict": "no edge",
+   "weight": 0,
+   "tested": false,
+   "paper": "Bernard & Thomas (1989), Post-Earnings-Announcement Drift, J. Accounting Research 27; Chan, Jegadeesh & Lakonishok (1996), Momentum Strategies, J. Finance 51(5)"
+  },
+  {
+   "id": "insider",
+   "name": "Insider cluster buying (Form 4)",
+   "oos_years": 0,
+   "hit_rate": null,
+   "annual_excess_pct": null,
+   "sharpe": null,
+   "n": 0,
+   "verdict": "no edge",
+   "weight": 0,
+   "tested": false,
+   "paper": "Lakonishok & Lee (2001), Are Insider Trades Informative?, RFS 14(1); Cohen, Malloy & Pomorski (2012), Decoding Inside Information, J. Finance 67(3)"
+  },
+  {
+   "id": "quality",
+   "name": "Quality: gross profit / assets",
+   "oos_years": 0,
+   "hit_rate": null,
+   "annual_excess_pct": null,
+   "sharpe": null,
+   "n": 0,
+   "verdict": "no edge",
+   "weight": 0,
+   "tested": false,
+   "paper": "Novy-Marx (2013), The Other Side of Value: The Gross Profitability Premium, JFE 108(1)"
+  },
+  {
+   "id": "value",
+   "name": "Value: earnings + sales yield",
+   "oos_years": 0,
+   "hit_rate": null,
+   "annual_excess_pct": null,
+   "sharpe": null,
+   "n": 0,
+   "verdict": "no edge",
+   "weight": 0,
+   "tested": false,
+   "paper": "Fama & French (1992), The Cross-Section of Expected Stock Returns, J. Finance 47(2); Lakonishok, Shleifer & Vishny (1994), J. Finance 49(5)"
+  },
+  {
+   "id": "lowvol",
+   "name": "Low volatility",
+   "oos_years": 0,
+   "hit_rate": null,
+   "annual_excess_pct": null,
+   "sharpe": null,
+   "n": 0,
+   "verdict": "no edge",
+   "weight": 0,
+   "tested": false,
+   "paper": "Ang, Hodrick, Xing & Zhang (2006), The Cross-Section of Volatility and Expected Returns, J. Finance 61(1); Frazzini & Pedersen (2014), Betting Against Beta, JFE 111(1)"
+  },
+  {
+   "id": "spiders",
+   "name": "Spiders' own calls",
+   "oos_years": 0,
+   "hit_rate": null,
+   "annual_excess_pct": null,
+   "sharpe": null,
+   "n": 0,
+   "verdict": "no edge",
+   "weight": 0,
+   "tested": false,
+   "paper": "in-house spider calls (research/spiders/calls.jsonl)"
+  }
+ ],
+ "ranks": [],
+ "why_pending": "prices for 0 of 455 tickers so far (not fetched (--no-fetch))",
+ "note": "No picks until real prices have tested every signal. 'no edge' here means NOT YET PROVEN.",
+ "track": {
+  "logged": 0,
+  "open": 0,
+  "closed": 0,
+  "wins": 0,
+  "avg_result_pct": null,
+  "since": null
+ },
+ "steps": {
+  "universe": "453 members",
+  "prices": "not fetched (--no-fetch)"
+ },
+ "seconds": 0
+}

@@ -176,7 +176,11 @@ def _iso(s):
 
 def fetch_insiders(ciks: set, force=False) -> int:
     done_p = cpath("sec", "insider_quarters.json")
-    done = set(read_json(done_p, []) if not force else [])
+    st = read_json(done_p, {})
+    st = st if isinstance(st, dict) else {}
+    if not force and not set(ciks) <= set(st.get("ciks", [])):
+        force = True                                    # new companies joined the universe: re-read every quarter
+    done = set([] if force else st.get("quarters", []))
     path = cpath("sec", INSIDER_CSV)
     rows = []
     if os.path.exists(path) and not force:
@@ -208,7 +212,7 @@ def fetch_insiders(ciks: set, force=False) -> int:
             w = csv.writer(fh)
             w.writerow(INSIDER_COLS)
             w.writerows(rows)
-        write_json(done_p, sorted(done))
+        write_json(done_p, {"quarters": sorted(done), "ciks": sorted(ciks)})
     return len(rows)
 
 

@@ -216,7 +216,9 @@ data/money_report/
 # (%USERPROFILE%\.olympus\money\), the phone summary in money_out/ (ignored above)
 data/money_rules.json
 data/money_rules.json.tmp
-tools/web_public/money/
+tools/web_public/money/*
+# ...except the stock lab's public picks file (night-1221-stocklab: picks, levels and % results only, no personal money)
+!tools/web_public/money/stock_factors.json
 docs/reports/money_week_*.md
 # website agency billing (agency/billing, 2026-11-14): the real clients, invoices, payments and business profile, never committed
 data/agency/
