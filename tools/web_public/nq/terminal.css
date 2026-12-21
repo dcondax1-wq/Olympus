@@ -78,6 +78,13 @@ canvas { display: block; }
 .tq-legend .u { color: var(--up); } .tq-legend .d { color: var(--down); } .tq-legend .i { color: var(--ice); }
 .tq-note { z-index: 6; position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); background: var(--panel); border: 1px solid var(--line2); border-radius: 8px; padding: 10px 14px; color: var(--text); max-width: 80%; text-align: center; }
 
+.tq-pulse { position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%; z-index: 1; pointer-events: none; background: var(--ice); box-shadow: 0 0 10px var(--ice); color: var(--ice); }
+.tq-pulse[data-side="up"] { background: var(--up); box-shadow: 0 0 10px var(--up); color: var(--up); }
+.tq-pulse[data-side="down"] { background: var(--down); box-shadow: 0 0 10px var(--down); color: var(--down); }
+.tq-pulse::after { content: ''; position: absolute; inset: -1px; border-radius: 50%; border: 1.5px solid currentColor; animation: tqring 1.8s ease-out infinite; }
+@keyframes tqring { from { transform: scale(1); opacity: .9; } to { transform: scale(3.6); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .tq-pulse::after { animation: none; display: none; } }
+.tq-app.is3d .tq-pulse { display: none; }
 /* ---- 3D FLOW (flow3d.js): always dark, also in light mode (owner rule: 3D views stay dark) */
 .tq-view button[data-view="3d"][aria-pressed="true"] { color: #fff; background: linear-gradient(#0e4a78, #0a3355); box-shadow: inset 0 0 10px rgba(127, 214, 255, .35); }
 .tq-app.is3d #cMain, .tq-app.is3d #cOver, .tq-app.is3d .tq-legend { visibility: hidden; }
@@ -95,7 +102,7 @@ canvas { display: block; }
 .tq-3views button:hover { color: #d6e2ee; }
 .tq-3views button[aria-pressed="true"] { color: #001018; background: #7fd6ff; box-shadow: 0 0 14px rgba(127, 214, 255, .55); }
 .tq-3hud { position: absolute; left: 10px; bottom: 10px; display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 12px; background: rgba(4, 8, 13, .74); border: 1px solid rgba(127, 214, 255, .16); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
-.tq-3ring { width: 46px; height: 46px; flex: none; }
+.tq-3hud canvas.tq-3ring { position: static; inset: auto; width: 46px; height: 46px; flex: none; }
 .tq-3ht b { display: block; font: 700 16px/1.1 var(--mono); }
 .tq-3ht small { display: block; color: #71849a; font: 500 10.5px/1.3 var(--sans); }
 .tq-3meter { height: 5px; width: 180px; border-radius: 4px; background: #ff4a5c; overflow: hidden; margin: 5px 0 3px; }
@@ -163,7 +170,7 @@ canvas { display: block; }
   .tq-app.is3d .tq-chart { height: 56vh; height: 56dvh; }
   .tq-3views { top: 6px; } .tq-3views button { padding: 7px 12px; min-height: 32px; }
   .tq-3hud { left: 8px; right: 8px; bottom: 36px; padding: 6px 10px; gap: 8px; border-radius: 10px; }
-  .tq-3ring { width: 34px; height: 34px; } .tq-3ht { flex: 1; min-width: 0; } .tq-3ht b { font-size: 14px; display: inline; margin-right: 6px; } .tq-3ht small:first-of-type { display: inline; }
+  .tq-3hud canvas.tq-3ring { width: 34px; height: 34px; } .tq-3ht { flex: 1; min-width: 0; } .tq-3ht b { font-size: 14px; display: inline; margin-right: 6px; } .tq-3ht small:first-of-type { display: inline; }
   .tq-3meter { width: 100%; margin: 4px 0 2px; }
   .tq-3line { left: 8px; right: 8px; bottom: 4px; max-width: none; text-align: center; font-size: 9.5px; line-height: 1.25; padding: 2px 6px; }
   .tq-tabs { display: flex; flex: none; background: var(--panel); border-bottom: 1px solid var(--line); }

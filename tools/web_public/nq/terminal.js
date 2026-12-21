@@ -811,7 +811,7 @@
     var t0 = performance.now(), drew = false;
     if (F3 && F3.on) F3.tick(ts);   // 3D Flow showing: the 2D chart waits (stays dirty) until Chart is picked again
     else {
-      if (mainS.dirty) { mainS.dirty = false; main.draw(); overS.dirty = true; drew = true; }
+      if (mainS.dirty) { mainS.dirty = false; main.draw(); overS.dirty = true; drew = true; pulseAt(); }
       if (overS.dirty) { overS.dirty = false; main.drawOver(); drew = true; }
     }
     if (visible.fp && fpS.dirty) { fpS.dirty = false; fpv.draw(); drew = true; }
@@ -820,6 +820,18 @@
     if (visible.tape && tapeS.dirty) { tapeS.dirty = false; drawTape(tapeS); drew = true; }
     if (drew) { var ms = performance.now() - t0; STATS.draws++; STATS.ms += ms; if (ms > STATS.max) STATS.max = ms; if (ms > 16) STATS.slow++; }
     words(false);
+  }
+
+  // the last price breathes on the 2D chart: a CSS ring on a small dot (no extra canvas work), placed after each chart draw
+  var pulseEl = null, pulseK = '';
+  function pulseAt() {
+    pulseEl = pulseEl || $('pulse'); var L = main.L, n = S.V.length;
+    if (!pulseEl || S.last == null || !n || !L || !L.pw) { if (pulseEl) pulseEl.hidden = true; return; }
+    var x = main.xOf(n - 1, n), y = main.yOf(S.last), ok = x > 0 && x < L.pw && y > L.top && y < L.top + L.mh;
+    pulseEl.hidden = !ok; if (!ok) return;
+    var k = Math.round(x) + ',' + Math.round(y) + ',' + S.lastSide; if (k === pulseK) return; pulseK = k;
+    pulseEl.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)';
+    pulseEl.setAttribute('data-side', S.lastSide < 0 ? 'down' : S.lastSide > 0 ? 'up' : 'flat');
   }
 
   // ================================================================== 3D FLOW (flow3d.js, loaded with import() the first time it is opened)

@@ -2,7 +2,7 @@
 // Three views of the SAME numbers the 2D chart draws (window.__tq.S): Skyline (every footprint cell a block, depth = volume,
 // colour = who won it), Canyon (price flows down a river, walls = the resting book on the PC's live link, else traded volume at
 // each price building up through the day), Terrain (the session as a landscape of volume, VWAP a light ribbon over it).
-// Nothing is invented: no example trades, no decorative noise on the data. Read only; text set with textContent only.
+// Nothing is invented: no illustrative trades, no decorative noise on the data. Read only; text set with textContent only.
 // The 3D view always stays dark (owner rule), also in light mode. Rendering runs inside terminal.js' one rAF loop (tick()).
 import * as THREE from '../jarvis/three.module.min.js';
 import { EffectComposer } from '../olympus/three-addons/EffectComposer.js';
@@ -180,7 +180,7 @@ export function mount(host, api) {
     const grid = new THREE.GridHelper(Math.max(80, X(n) - X(0) + 40), 60, 0x0e2a44, 0x07131f); grid.position.set(0, Y(lo) - .5, -2); add(grid);
     dust(0, 0, -2, X(n) - X(0) + 30, 60, 30, PHONE ? 700 : 1400);
     M = { up: V3(0, 1, 0), at: (i, p, h) => V3(X(i), Y(p), .55 + (h || 0)), ringRot: null, plane: 'xy' };
-    return PHONE ? { fov: 50, pos: V3(X(n - 1) + 9, Y(mid) + 8, 60), tgt: V3(X(n * .74), Y(mid) + 1, -4) }
+    return PHONE ? { fov: 50, pos: V3(X(n - 1) + 8, Y(mid) + 3, 66), tgt: V3(X(n * .66), Y(mid) - 4, -4) }
       : { fov: 38, pos: V3(X(n) + 6, Y(mid) + 15, 58), tgt: V3(X(n * .53), Y(mid) - 2, -4) };
   }
 
@@ -413,7 +413,7 @@ export function mount(host, api) {
     const k = c + '|' + bs + '|' + ss + '|' + stB + '|' + stS; if (k === hudKey) return; hudKey = k;
     const tot = bs + ss, share = tot ? bs / tot : .5, col = c >= 0 ? HEX.ice : HEX.red;
     hudN.textContent = T.signed(Math.round(c)); hudN.style.color = col;
-    hudS.textContent = 'CVD · ' + (Math.abs(c) < tot * .004 ? 'balanced' : c > 0 ? 'buyers in control' : 'sellers in control');
+    hudS.textContent = 'CVD · ' + (!tot ? 'no buy / sell split in this feed' : Math.abs(c) < tot * .004 ? 'balanced' : c > 0 ? 'buyers in control' : 'sellers in control');
     ringCol = col; ringTo = Math.min(1, tot ? Math.abs(c) / (tot * .12) : 0); if (REDUCED) { ringF = ringTo; drawRing(); }
     meterI.style.width = (100 * share).toFixed(1) + '%';
     hudM.textContent = 'Buy ' + Math.round(share * 100) + '% · Sell ' + Math.round((1 - share) * 100) + '%' + (stB + stS ? ' · stacks ' + stB + '↑ ' + stS + '↓' : '');

@@ -12,6 +12,10 @@
               time frame / layer toggle / phone tab works, no console error, no sideways scroll, frame time OK (avg draw < 8 ms);
               light mode paints a light page; a mocked PC private link (?priv=1 + /api/live/*) turns LIVE with a book and prints;
               GET only, only to the page's own host
+  d. 3D Flow  flow3d.js (night-1221-flow3d): static (local imports only, loaded with import(), colour management off, the choice saved
+              in olympus.tq.v1); browser with WebGL (SwiftShader) at 1920x1080 and 402x874: Chart -> 3D Flow draws lit WebGL pixels in
+              Skyline, Canyon and Terrain, drag / wheel work, back to Chart redraws the 2D chart, the choice survives a reload, no console
+              error; a browser without WebGL stays on Chart with a note
 Run: python -X utf8 -m tests.test_quant_terminal [--no-browser]
 """
 from __future__ import annotations
@@ -30,7 +34,7 @@ import time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WEB = os.path.join(ROOT, "tools", "web_public")
 NQ = os.path.join(WEB, "nq")
-FILES = ("terminal.html", "terminal.css", "terminal.js", "tqcore.js")
+FILES = ("terminal.html", "terminal.css", "terminal.js", "tqcore.js", "flow3d.js")
 RESULTS = []
 
 
@@ -61,7 +65,7 @@ def test_static():
         check("a. %s exists" % f, os.path.isfile(os.path.join(NQ, f)))
     check("a. the vendored TradingView chart library keeps its NOTICE + LICENSE",
           os.path.isfile(os.path.join(NQ, "vendor", "NOTICE")) and os.path.isfile(os.path.join(NQ, "vendor", "LICENSE")))
-    js = read("terminal.js") + read("tqcore.js")
+    js = read("terminal.js") + read("tqcore.js") + read("flow3d.js")
     check("a. no http(s) address in the new JS (same-site GETs only)", not re.search(r"https?:", js), re.findall(r"https?:\S{0,40}", js)[:3])
     check("a. no innerHTML / outerHTML / eval / new Function / document.write", not re.search(r"\.innerHTML|\.outerHTML|\beval\(|new Function|document\.write", js))
     check("a. GET only: no POST / PUT / DELETE, no sendBeacon", not re.search(r"method\s*:\s*['\"](?:POST|PUT|DELETE|PATCH)|sendBeacon", js, re.I))
@@ -92,6 +96,16 @@ def test_static():
     bgs = re.findall(r"background(?:-color)?\s*:\s*([^;]+);", css)
     purple = [b for b in bgs if re.search(r"#(?:[6-9a-f][0-9a-f])(?:[0-5][0-9a-f])(?:[a-f][0-9a-f])\b", b, re.I) and "var(" not in b]
     check("a. no purple background (purple only as lines: --edge)", not purple and "--edge" in css, purple)
+    f3 = read("flow3d.js")
+    specs = re.findall(r"\bfrom\s+['\"]([^'\"]+)['\"]", f3) + re.findall(r"\bimport\(\s*['\"]([^'\"]+)['\"]", f3 + read("terminal.js"))
+    check("d. flow3d.js imports only local files (three.js + addons from this site, no CDN)",
+          specs and all(x.startswith(("./", "../")) for x in specs) and "../jarvis/three.module.min.js" in specs, specs)
+    check("d. 3D Flow loads with import() only when opened (no <script> tag for it)",
+          "import('./flow3d.js" in read("terminal.js") and "flow3d.js" not in html)
+    check("d. colour management off (hex colours stay true), DPR capped at 2",
+          "THREE.ColorManagement.enabled = false" in f3 and "Math.min(2, window.devicePixelRatio" in f3)
+    check("d. the 3D on/off + view saved inside olympus.tq.v1", re.search(r"JSON\.stringify\(\{ tog: S\.tog, tf: S\.tf, v3d: S\.v3d, view3d: S\.view3d \}\)", read("terminal.js")) is not None)
+    check("d. no made-up trade in 3D (no entry / stop / target example)", not re.search(r"ENTRY|STOP|TARGET|BOT VISION|example", f3))
     check("a. never names the hidden third bot, no account ids, no owner name / email", not re.search(r"blitz|demetr|@gmail|acct[_ -]?\d{3,}", allt, re.I))
 
 
@@ -242,6 +256,91 @@ const base = process.argv[2], out = {};
 """
 
 
+JS3D = r"""
+const { chromium } = require('playwright');
+const base = process.argv[2], out = {};
+const GL = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
+(async () => {
+  const b = await chromium.launch({ args: GL });
+  const ink = (p, id) => p.evaluate((id) => { const c = document.getElementById(id), x = c.getContext('2d'), d = x.getImageData(0, 0, c.width, c.height).data; const seen = new Set(); for (let i = 0; i < d.length; i += 4 * 97) seen.add(d[i] + ',' + d[i + 1] + ',' + d[i + 2]); return seen.size; }, id);
+  for (const [name, vp] of [['pc', { width: 1920, height: 1080 }], ['ph', { width: 402, height: 874 }]]) {
+    const ctx = await b.newContext({ viewport: vp, deviceScaleFactor: 1 });
+    const p = await ctx.newPage(); const errs = []; const o = out[name] = { errs, views: {} };
+    p.on('pageerror', e => errs.push(String(e))); p.on('console', m => { if (m.type() === 'error' && !/favicon|status_feed|ntfy|Failed to load resource/.test(m.text())) errs.push(m.text()); });
+    await p.route(/ntfy\.sh/, r => r.abort());
+    await p.goto(base + '/nq/terminal.html', { waitUntil: 'load' }); await p.waitForTimeout(2600);
+    await p.click('.tq-view button[data-view="3d"]'); await p.waitForTimeout(2500);
+    o.is3d = await p.evaluate(() => document.getElementById('app').classList.contains('is3d'));
+    for (const v of ['skyline', 'canyon', 'terrain']) {
+      await p.click(`.tq-3views button[data-v="${v}"]`); await p.waitForTimeout(1600);
+      await p.evaluate(() => { window.__flow3dInk = null; window.__flow3dProbe = true; }); await p.waitForTimeout(400);
+      o.views[v] = await p.evaluate(() => ({ ink: window.__flow3dInk, st: window.__flow3d, pressed: document.querySelector('.tq-3views button[aria-pressed="true"]').dataset.v, line: document.querySelector('.tq-3line').textContent }));
+    }
+    const r = await p.evaluate(() => { const c = document.querySelector('canvas.tq-gl').getBoundingClientRect(); return [c.left, c.top, c.width, c.height]; });
+    await p.mouse.move(r[0] + r[2] / 2, r[1] + r[3] / 2); await p.mouse.down(); await p.mouse.move(r[0] + r[2] / 2 + 120, r[1] + r[3] / 2 + 30, { steps: 6 }); await p.mouse.up();
+    await p.mouse.wheel(0, 300); await p.waitForTimeout(300);
+    o.saved = await p.evaluate(() => JSON.parse(localStorage.getItem('olympus.tq.v1') || 'null'));
+    await p.reload({ waitUntil: 'load' }); await p.waitForTimeout(3500);
+    o.restored = await p.evaluate(() => ({ is3d: document.getElementById('app').classList.contains('is3d'), view: window.__flow3d && window.__flow3d.view }));
+    await p.click('.tq-view button[data-view="2d"]'); await p.waitForTimeout(800);
+    o.back = await p.evaluate(() => ({ is3d: document.getElementById('app').classList.contains('is3d'), glHidden: document.querySelector('canvas.tq-gl').hidden, mainVis: getComputedStyle(document.getElementById('cMain')).visibility }));
+    o.back.ink = await ink(p, 'cMain');
+    o.sideways = await p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
+    await ctx.close();
+  }
+  await b.close();
+  // no WebGL: stay on Chart with a note
+  const b2 = await chromium.launch({ args: ['--disable-webgl', '--disable-3d-apis'] });
+  const p = await (await b2.newContext({ viewport: { width: 1440, height: 900 } })).newPage(); const errs = [];
+  p.on('pageerror', e => errs.push(String(e)));
+  await p.goto(base + '/nq/terminal.html', { waitUntil: 'load' }); await p.waitForTimeout(2000);
+  await p.click('.tq-view button[data-view="3d"]'); await p.waitForTimeout(1500);
+  out.nogl = await p.evaluate(() => ({ v3d: __tq.S.v3d, is3d: document.getElementById('app').classList.contains('is3d'), note: document.getElementById('chartNote').hidden ? '' : document.getElementById('chartNote').textContent }));
+  out.nogl.errs = errs;
+  await b2.close();
+  console.log(JSON.stringify(out));
+})().catch(e => { console.log(JSON.stringify({ fatal: String(e) })); process.exit(1); });
+"""
+
+
+def test_3d():
+    Handler.log = []
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Handler, directory=WEB))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    base = "http://127.0.0.1:%d" % srv.server_address[1]
+    try:
+        with tempfile.TemporaryDirectory() as td:
+            p = os.path.join(td, "g.js")
+            open(p, "w").write(JS3D)
+            r = subprocess.run(["node", p, base], capture_output=True, text=True, timeout=600, cwd=td)
+    finally:
+        srv.shutdown()
+    try:
+        o = json.loads(r.stdout.strip().splitlines()[-1])
+    except Exception:  # noqa: BLE001
+        check("d. the 3D browser run finished", False, (r.stdout[-300:], r.stderr[-600:]))
+        return
+    if "fatal" in o:
+        check("d. the 3D browser run finished", False, o["fatal"])
+        return
+    for name, label in (("pc", "1920x1080"), ("ph", "402x874")):
+        d = o[name]
+        check("d. %s: Chart -> 3D Flow switches the chart area to WebGL" % label, d["is3d"], d)
+        for v, r_ in d["views"].items():
+            ink = r_["ink"] or {}
+            check("d. %s: %s draws (%s colours, %s/%s lit samples), its button pressed, an honest line" % (label, v, ink.get("colours"), ink.get("lit"), ink.get("n")),
+                  ink.get("view") == v and ink.get("colours", 0) >= 12 and ink.get("lit", 0) >= 0.04 * max(1, ink.get("n", 1)) and r_["pressed"] == v and len(r_["line"]) > 30, r_)
+        check("d. %s: the choice saved in olympus.tq.v1 and restored after a reload" % label,
+              (d["saved"] or {}).get("v3d") is True and (d["saved"] or {}).get("view3d") == "terrain" and d["restored"]["is3d"] and d["restored"]["view"] == "terrain", (d["saved"], d["restored"]))
+        check("d. %s: back to Chart hides the 3D and redraws the 2D chart" % label,
+              not d["back"]["is3d"] and d["back"]["glHidden"] and d["back"]["mainVis"] == "visible" and d["back"]["ink"] > 8, d["back"])
+        check("d. %s: no console / page error in 3D, no sideways scroll" % label, not d["errs"] and not d["sideways"], d["errs"][:3])
+    ng = o["nogl"]
+    check("d. no WebGL: stays on Chart with a note, no error", not ng["v3d"] and not ng["is3d"] and "WebGL" in ng["note"] and not ng["errs"], ng)
+    posts = [x for x in Handler.log if x[0] != "GET"]
+    check("d. 3D run: GET only", not posts, posts[:3])
+
+
 def test_browser():
     Handler.log = []
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Handler, directory=WEB))
@@ -297,6 +396,7 @@ if __name__ == "__main__":
     test_node()
     if "--no-browser" not in sys.argv:
         test_browser()
+        test_3d()
     bad = [n for n, ok in RESULTS if not ok]
     print("\nquant_terminal: %d/%d passed" % (len(RESULTS) - len(bad), len(RESULTS)))
     sys.exit(1 if bad else 0)
