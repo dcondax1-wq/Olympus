@@ -71,7 +71,7 @@ _Built 2026-11-19 01:42, research/anatomy/explain.json._
 
 ## Rejected idea families
 
-268 entries from docs/TESTED_AND_REJECTED.md, newest first.
+275 entries from docs/TESTED_AND_REJECTED.md, newest first.
 
 - **2026-12-21 FOUNDRY cross-market / relative value**
 - **2026-12-21 FOUNDRY auction D80 80% rule**
@@ -107,6 +107,13 @@ _Built 2026-11-19 01:42, research/anatomy/explain.json._
 - **2026-12-21 FOUNDRY ICT lane**
 - **2026-12-21 FOUNDRY ICT lane**
 - **2026-12-21 FOUNDRY ICT lane**
+- **2026-12-21 FOUNDRY ORB**
+- **2026-12-21 FOUNDRY ORB**
+- **2026-12-21 FOUNDRY ORB**
+- **2026-12-21 FOUNDRY ORB**
+- **2026-12-21 FOUNDRY ORB**
+- **2026-12-21 FOUNDRY ORB**
+- **2026-12-21 FOUNDRY order flow, 11 textbook strategies**
 - **2026-12-21 Our LIT, skip a minor-only sweep** · [[Zlarior (LIT)]]
 - **2026-12-21 Textbook LIT** · [[Zlarior (LIT)]]
 - **2026-12-21 Textbook LIT entering at the RBOS close** · [[Zlarior (LIT)]]
