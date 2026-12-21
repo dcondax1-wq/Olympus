@@ -446,6 +446,9 @@ class LiveBot:
         self._open_qty = None
         self._open_adds = []             # LIT scale_in: adds routed to the open position [{"entry_t", "n", "qty", "px", "t"}]
         self._blocked_entries = set()    # entry_t of engine entries we deliberately did not route
+        self._lit_paused = None          # engine/lit_pause (owner 12-21): the pause read this poll (None = LIT trades)
+        self._lit_shadow_seen = set()    # entry_t of shadow LIT entries already logged ("would have traded")
+        self._lit_shadow_done = set()    # entry_t of shadow LIT trades whose would-have $ is logged
         self._flattened = set()          # entry_t of positions the clock-based safety flatten already closed
         self._no_entries_day = None      # trading day a remote "flatten" ended (engine/remote_ctl.py): no new entries that day
         self._state_block_day = None     # night-statesafe: trading day the state file was damaged beyond repair (engine/state_safe)
@@ -1669,6 +1672,22 @@ class LiveBot:
             eng = Engine(base, htf=htf, partner=partner, params=params).run()
             res = eng.result()
         self.state = res["state"]
+        if model == "lit":
+            try:                                          # engine/lit_pause (owner 12-21): LIT in shadow, no new entry routed
+                self._lit_pause_apply(res, sym, now)
+            except Exception as e:                        # fails CLOSED for LIT only: no new LIT entry, ATLAS still trades
+                self._note_error(f"LIT pause check failed ({e.__class__.__name__}: {e}): no new LIT entry this poll")
+                st0 = self.state if isinstance(self.state, dict) else {}
+                for k in ("enter_now", "position"):
+                    x = st0.get(k)
+                    if isinstance(x, dict) and not self._lit_held(x.get("entry_t")):
+                        try:
+                            self._blocked_entries.add(int(x["entry_t"]))
+                        except Exception:
+                            pass
+                        st0[k] = None
+                if st0.get("setups"):
+                    st0["setups"] = {}
         # no Yahoo: a NinjaTrader feed that is down blocks NEW entries at once (no 3-poll grace, nothing to fall back to)
         nt_why = (self.health.get("nt_down") or (self.health.get("nt_down_1m") if model == "lit" else None)) if self.no_yahoo else None
         nt_block = bool(nt_why and mopen and in_entry_window)
@@ -2911,7 +2930,9 @@ class LiveBot:
             self._log(ev["type"], ev["text"], bar_t=ev["t"])
             if ev["type"] in ("sweep", "signal", "entry", "exit"):
                 icon = {"sweep": "🧲", "signal": "🎯", "entry": "🟢" if ev.get("dir", 1) == 1 else "🔴", "exit": "🏁"}[ev["type"]]
-                self._alert(f"{icon} {sym} {ev['type'].upper()}\n{ev['text']}", ev["type"])
+                sh = " (LIT PAUSED - shadow, NOT traded)" if self._lit_paused is not None and (self.state or {}).get("model") == "lit" \
+                    and ev["type"] in ("signal", "entry", "exit") else ""        # owner 12-21: never read as a real LIT trade
+                self._alert(f"{icon} {sym} {ev['type'].upper()}{sh}\n{ev['text']}", ev["type"])
 
     def _eod_summary(self, res, sym, now):
         """Once per session after 16:05 ET."""
@@ -3745,6 +3766,136 @@ class LiveBot:
                 self.fleet.tick(sym, now)
         except Exception as e:
             self._note_error(f"fleet failed: {e.__class__.__name__}: {e}")
+
+    # ------------------------------------------------------------------ LIT pause (engine/lit_pause.py, owner 2026-12-21)
+    def _lit_pause_cfg(self):
+        """The pause dict while LIT is paused, None = LIT trades. The real bot (data/live_state.json) reads ONLY
+        data/lit_pause.json, and a missing / unreadable / odd file = PAUSED (engine/lit_pause.read). A harness (its own
+        state_path) is paused only with cfg "lit_pause": true, so the live = backtest suites keep testing the routing."""
+        from . import lit_pause as _lp
+        if self.state_path != STATE_PATH:
+            if (self.cfg or {}).get("lit_pause") is True:
+                return {"paused": True, "why": "harness cfg lit_pause", "since": None, "source": "cfg"}
+            return None
+        try:
+            r = _lp.read()
+        except Exception as e:                            # never un-paused by an error
+            r = {"paused": True, "why": f"pause check failed ({e.__class__.__name__}): stays paused", "since": None,
+                 "source": "error"}
+        return r if r.get("paused", True) else None
+
+    def _lit_held(self, et_) -> bool:
+        """A LIT entry one of our accounts really holds (routed): the 50K lead (not ATLAS's combo trade) or an extra account's
+        copy (25K #2, the Rapids' / lit25 LIT lanes). Such a trade is still managed to its exit while paused."""
+        try:
+            et_ = int(et_)
+        except (TypeError, ValueError):
+            return False
+        if self._open_routed is not None and not self._open_src and int(self._open_routed) == et_:
+            return True
+        for a in list(getattr(self.accts, "accounts", None) or []):
+            ot = getattr(a, "open_t", None)
+            if ot is not None and int(ot) == et_:
+                return True
+        return False
+
+    def _lit_pause_apply(self, res, sym, now):
+        """LIT paused: the model ran exactly as the backtest (res untouched apart from the state keys below). Its NEW entries
+        (enter_now, a position no account of ours holds) and its armed setups move to state["lit_shadow"], so no account
+        routes them and ATLAS / the combo lanes / the keep-alive / the fleet never see a LIT trade that is not there (they
+        read state position / enter_now / setups for the one-position and no-hedge rules). Every such entry_t is also marked
+        not routed on the lead and on every extra account, so its later model exit sends no flatten (a CLOSEPOSITION there
+        would close ATLAS's combo trade). A LIT position an account holds stays in the state and is managed to its exit."""
+        from . import lit_pause as _lp
+        lp = self._lit_pause_cfg()
+        was = self._lit_paused
+        self._lit_paused = lp
+        st = self.state if isinstance(self.state, dict) else None
+        if lp is None:
+            if was is not None:
+                self._log("system", "LIT RESUMED (data/lit_pause.json paused=false): LIT routes its next entry again")
+            self.health["lit_pause"] = None
+            return
+        if was is None:
+            self._log("risk", f"{_lp.BANNER}: LIT runs in SHADOW, no new LIT entry is routed on any account "
+                              f"({lp.get('source')}: {lp.get('why')}). An open LIT trade is still managed to its exit.")
+        self.health["lit_pause"] = {k: lp.get(k) for k in ("why", "since", "source")}
+        if st is None:
+            return
+        accts = list(getattr(self.accts, "accounts", None) or [])
+
+        def _not_routed(et_):
+            self._blocked_entries.add(et_)
+            for a in accts:
+                if getattr(a, "open_t", None) != et_ and ("entry", et_) not in getattr(a, "seen", set()):
+                    a.blocked.add(et_)
+
+        shadow, held_any = {}, False
+        for k in ("position", "enter_now"):
+            x = st.get(k)
+            if not isinstance(x, dict) or x.get("entry_t") is None:
+                continue
+            et_ = int(x["entry_t"])
+            if self._lit_held(et_):
+                # red team 12-21: held by ONE account (the lead, or one copy) when the pause came: managed there to its exit,
+                # but no account that has not routed it yet may route a NEW copy now (a Rapid lane / the lead in a hedge wait)
+                held_any = True
+                if not (self._open_routed is not None and not self._open_src and int(self._open_routed) == et_):
+                    if ("entry", et_) not in self.seen:
+                        self.seen.add(("entry", et_))
+                        self._blocked_entries.add(et_)
+                        if isinstance(getattr(self, "_hedge_wait", None), dict):
+                            self._hedge_wait.pop(et_, None)
+                for a in accts:
+                    if getattr(a, "open_t", None) != et_ and ("entry", et_) not in getattr(a, "seen", set()):
+                        a.seen.add(("entry", et_))
+                        a.blocked.add(et_)
+                continue
+            shadow[k] = x
+            st[k] = None
+            if ("entry", et_) not in self.seen:
+                _not_routed(et_)
+            if et_ not in self._lit_shadow_seen:
+                self._lit_shadow_seen.add(et_)
+                d = 1 if int(x.get("dir") or 1) == 1 else -1
+                self._log("risk", f"LIT PAUSED (shadow): would have entered {'LONG' if d == 1 else 'SHORT'} {int(x.get('qty') or 0)} "
+                                  f"micros at {_et(et_):%H:%M} ET (entry {float(x.get('entry') or 0):,.2f}, stop "
+                                  f"{float(x.get('stop') or 0):,.2f}, target {float(x.get('target') or 0):,.2f}) - NOT routed")
+        if st.get("setups"):
+            shadow["setups"] = st["setups"]
+            st["setups"] = {}
+        # a shadow trade that ended between polls (never seen as a position / entry): never routed here either
+        done = []
+        for tr in res.get("trades") or []:
+            try:
+                et_ = int(tr["entry_t"])
+            except Exception:
+                continue
+            if self._lit_held(et_) or ("entry", et_) in self.seen and et_ not in self._blocked_entries:
+                continue
+            if int(tr.get("exit_t") or 0) >= int(self.started_at or 0) - 600:
+                _not_routed(et_)
+            if et_ in self._lit_shadow_seen and et_ not in self._lit_shadow_done:
+                self._lit_shadow_done.add(et_)
+                pnl = float(tr.get("pnl") or 0.0)
+                row = {"entry_t": et_, "exit_t": tr.get("exit_t"), "dir": tr.get("dir"), "qty": tr.get("qty"),
+                       "exit": tr.get("exit_reason"), "pnl": round(pnl, 2), "day": trading_day(et_)}
+                done.append(row)
+                self._log("system", f"LIT PAUSED (shadow): the {'LONG' if int(tr.get('dir') or 1) == 1 else 'SHORT'} from "
+                                    f"{_et(et_):%H:%M} ET would have closed {tr.get('exit_reason')} for ${pnl:+,.2f} "
+                                    "(backtest twin, model size) - nothing was traded")
+        if done and self.state_path == STATE_PATH:
+            try:
+                with open(os.path.join(DATA_DIR, "lit_shadow.jsonl"), "a", encoding="utf-8") as fh:
+                    for r in done:
+                        fh.write(json.dumps(r) + "\n")
+            except Exception as e:
+                self._note_error(f"lit_shadow.jsonl not written: {e.__class__.__name__}: {e}")
+        ms = str(st.get("model_state") or "")
+        st["model_state"] = (f"{_lp.TAG} (owner 12-21) - ATLAS trading | "
+                             + ("managing the open LIT trade to its exit: " if held_any else "shadow: ") + ms)
+        st["lit_shadow"] = shadow or None
+        st["lit_pause"] = {k: lp.get(k) for k in ("why", "since", "source")}
 
     def _route_signals(self, res, sym, now, secs):
         """The bot's own account (_route_primary) and, when configured, every extra account at the same time."""

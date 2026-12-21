@@ -177,6 +177,12 @@ def _check(post, now, off_days, hide, code=None) -> dict:
         off.append("NinjaTrader disconnected")
     out["pc"] = (f"PC post {_hm(t)} ({max(0, age) // 60} min old) · " + ("Bot OFF: " + ", ".join(off) if off else "Bot ON")
                  + " · market " + ("open" if mkt is True else "shut" if mkt is False else "unknown"))
+    try:                                            # owner 12-21: LIT paused on purpose (engine/lit_pause) = info, never an issue
+        from engine.lit_pause import BANNER as _LPB, in_post as _lp_in
+        if _lp_in(L):
+            out["lit_paused"] = _LPB
+    except Exception:  # noqa: BLE001
+        pass
     for o in off:
         need("connect" if o == "NinjaTrader disconnected" else "bot", o)
 
@@ -250,6 +256,8 @@ def _check(post, now, off_days, hide, code=None) -> dict:
 
 def render(r: dict) -> str:
     lines = [r.get("pc") or "", "Data: " + (r.get("data") or "?")]
+    if r.get("lit_paused"):
+        lines.append(f"{r['lit_paused']} (intended; resume: tools/bat/LIT_RESUME.bat)")
     if r.get("accounts"):
         lines.append("Accounts:")
         for a in r["accounts"]:

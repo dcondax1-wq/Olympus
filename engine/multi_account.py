@@ -1183,7 +1183,8 @@ class Account:
             self.log("risk", f"{self.price_limit_block(now)}: flattening this funded account")
             self._flatten(sym, "PRICE LIMIT", self.open_t, pnl=self._mark_pnl(pos, st))
         ent = pos or en
-        if ent and ent["entry_t"] >= start - secs and ("entry", ent["entry_t"]) not in self.seen:
+        if ent and ent["entry_t"] >= start - secs and ("entry", ent["entry_t"]) not in self.seen \
+                and not (ent["entry_t"] in self.blocked and self.open_t != ent["entry_t"]):   # LIT pause 12-21: marked not routed
             self.seen.add(("entry", ent["entry_t"]))
             age = now - (ent["entry_t"] + secs)
             why = ctx.get("entry_block") or (f"seen {age // 60} min late" if age > 2 * secs + 60 else None) \

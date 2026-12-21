@@ -500,3 +500,6 @@ oauth_token.json
 
 # stock lab caches (tools/stocks): raw prices + SEC extracts, never committed
 data/stocks_cache/
+data/lit_pause.json
+data/lit_pause.json.tmp
+data/lit_shadow.jsonl

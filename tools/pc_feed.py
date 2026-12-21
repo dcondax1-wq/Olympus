@@ -156,5 +156,10 @@ def light(lite, now) -> dict:
     lost = [a[0] for a in armed if nti and not any(i in nti for i in ({"lit": ("mffu50k_eval", "lit")}.get(a[0]) or (a[0],)))]
     warn = ([arm] if on and len(armed) < len(on) else []) + ([f"{len(lost)} not in NinjaTrader ({', '.join(lost)})"] if lost else []) \
         + (["bars stale"] if stale else [])
-    return {**base, "lvl": "warn" if warn else "ok", "text": " | ".join(["Bot ON"] + (warn or ([arm] if arm else [])) + [heard]),
-            "why": warn}
+    try:                                     # owner 12-21: LIT paused on purpose (engine/lit_pause): a state, not a fault
+        from engine.lit_pause import BANNER as _LPB, in_post as _lp_in
+        lp = [_LPB] if _lp_in(j) else []
+    except Exception:  # noqa: BLE001
+        lp = []
+    return {**base, "lvl": "warn" if warn else "ok", "text": " | ".join(["Bot ON"] + (warn or ([arm] if arm else [])) + lp + [heard]),
+            "why": warn, **({"lit_paused": True} if lp else {})}
