@@ -2,19 +2,19 @@
 tags:
   - zeus/findings
 type: "findings-index"
-entries: 185
+entries: 186
 days: 25
 ---
 
 # ZEUS Findings
 
-> [!abstract] 185 findings over 25 days
+> [!abstract] 186 findings over 25 days
 > The finder loop's memory (research/findings/LEDGER.md): every round, what it found, fixed, refuted or put on a card.
 > FIXED 49 · IDEA 4 · CARD 3 · REFUTED 5 · REJECTED 5 · WATCH 7 · BRANCH 9 · FOUND 31 · OPEN 5 · SKIPPED 22
 
 | Day | Entries | Fixed | Ideas | Cards | Refuted / rejected |
 |---|---|---|---|---|---|
-| [[Findings 2026-12-21\|2026-12-21]] | 1 | 0 | 0 | 0 | 0 |
+| [[Findings 2026-12-21\|2026-12-21]] | 2 | 0 | 0 | 0 | 0 |
 | [[Findings 2026-12-20\|2026-12-20]] | 13 | 4 | 1 | 0 | 0 |
 | [[Findings 2026-12-19\|2026-12-19]] | 5 | 3 | 1 | 0 | 0 |
 | [[Findings 2026-12-18\|2026-12-18]] | 5 | 2 | 0 | 0 | 0 |
