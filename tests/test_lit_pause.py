@@ -161,6 +161,17 @@ def part_c(tmp):
     x.state = _state(et_pos=1766000200)
     x._lit_pause_apply({"state": x.state, "trades": []}, "NQ", 1766000300)
     check("c. a LIT copy only 25K #2 holds (the lead stood down) also stays", bool(x.state["position"]))
+    check("c. red team: ... and the lead may NOT route it now (seen + not routed)", ("entry", 1766000200) in x.seen
+          and 1766000200 in x._blocked_entries)
+    r = _bot(tmp)
+    r.cfg = {"lit_pause": True}
+    r._open_routed, r._open_src = 1766000200, None
+    waiting, holder = _Acc(), _Acc(open_t=1766000200)
+    r.accts = _Router([holder, waiting])
+    r.state = _state(et_pos=1766000200)
+    r._lit_pause_apply({"state": r.state, "trades": []}, "NQ", 1766000300)
+    check("c. red team: the lead holds it, a Rapid lane still waiting for its ATLAS close gets NO new copy",
+          ("entry", 1766000200) in waiting.seen and 1766000200 in waiting.blocked and 1766000200 not in holder.blocked)
     # resume
     u = _bot(tmp)
     u.cfg = {"lit_pause": True}

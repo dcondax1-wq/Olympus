@@ -107,7 +107,8 @@ def set_paused(on: bool, phrase: str = "", path: str | None = None, state_path: 
     if on:
         p = _write({"paused": True, "since": day, "why": WHY_DEFAULT}, path)
         return {"ok": True, "path": p, "say": f"{BANNER}: no new LIT entry on any account from the next poll (an open LIT trade "
-                                              "is still managed to its exit). ATLAS and the keep-alive are unchanged."}
+                                              "is still managed to its exit). ATLAS and the keep-alive are unchanged. Check: within 2 minutes the bot's model line starts "
+                                              "'LIT PAUSED'; if it does not, the PC runs older code: restart the bot (BOTS_BACK)."}
     from .go import live_phrase_ok
     if not live_phrase_ok(phrase):
         return {"ok": False, "error": "the live phrase was not typed: LIT stays PAUSED"}

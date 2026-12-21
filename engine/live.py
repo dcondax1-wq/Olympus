@@ -1673,7 +1673,21 @@ class LiveBot:
             res = eng.result()
         self.state = res["state"]
         if model == "lit":
-            self._lit_pause_apply(res, sym, now)          # engine/lit_pause (owner 12-21): LIT in shadow, no new entry routed
+            try:                                          # engine/lit_pause (owner 12-21): LIT in shadow, no new entry routed
+                self._lit_pause_apply(res, sym, now)
+            except Exception as e:                        # fails CLOSED for LIT only: no new LIT entry, ATLAS still trades
+                self._note_error(f"LIT pause check failed ({e.__class__.__name__}: {e}): no new LIT entry this poll")
+                st0 = self.state if isinstance(self.state, dict) else {}
+                for k in ("enter_now", "position"):
+                    x = st0.get(k)
+                    if isinstance(x, dict) and not self._lit_held(x.get("entry_t")):
+                        try:
+                            self._blocked_entries.add(int(x["entry_t"]))
+                        except Exception:
+                            pass
+                        st0[k] = None
+                if st0.get("setups"):
+                    st0["setups"] = {}
         # no Yahoo: a NinjaTrader feed that is down blocks NEW entries at once (no 3-poll grace, nothing to fall back to)
         nt_why = (self.health.get("nt_down") or (self.health.get("nt_down_1m") if model == "lit" else None)) if self.no_yahoo else None
         nt_block = bool(nt_why and mopen and in_entry_window)
@@ -2916,7 +2930,9 @@ class LiveBot:
             self._log(ev["type"], ev["text"], bar_t=ev["t"])
             if ev["type"] in ("sweep", "signal", "entry", "exit"):
                 icon = {"sweep": "🧲", "signal": "🎯", "entry": "🟢" if ev.get("dir", 1) == 1 else "🔴", "exit": "🏁"}[ev["type"]]
-                self._alert(f"{icon} {sym} {ev['type'].upper()}\n{ev['text']}", ev["type"])
+                sh = " (LIT PAUSED - shadow, NOT traded)" if self._lit_paused is not None and (self.state or {}).get("model") == "lit" \
+                    and ev["type"] in ("signal", "entry", "exit") else ""        # owner 12-21: never read as a real LIT trade
+                self._alert(f"{icon} {sym} {ev['type'].upper()}{sh}\n{ev['text']}", ev["type"])
 
     def _eod_summary(self, res, sym, now):
         """Once per session after 16:05 ET."""
@@ -3821,7 +3837,19 @@ class LiveBot:
                 continue
             et_ = int(x["entry_t"])
             if self._lit_held(et_):
+                # red team 12-21: held by ONE account (the lead, or one copy) when the pause came: managed there to its exit,
+                # but no account that has not routed it yet may route a NEW copy now (a Rapid lane / the lead in a hedge wait)
                 held_any = True
+                if not (self._open_routed is not None and not self._open_src and int(self._open_routed) == et_):
+                    if ("entry", et_) not in self.seen:
+                        self.seen.add(("entry", et_))
+                        self._blocked_entries.add(et_)
+                        if isinstance(getattr(self, "_hedge_wait", None), dict):
+                            self._hedge_wait.pop(et_, None)
+                for a in accts:
+                    if getattr(a, "open_t", None) != et_ and ("entry", et_) not in getattr(a, "seen", set()):
+                        a.seen.add(("entry", et_))
+                        a.blocked.add(et_)
                 continue
             shadow[k] = x
             st[k] = None
