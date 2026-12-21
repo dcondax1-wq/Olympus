@@ -7,11 +7,13 @@ type: "family"
 
 # Research family: other
 
-> [!abstract] 154 write-ups
-> adopt-candidate 16, finding 14, info 17, promising 14, rejected 39, research 54
+> [!abstract] 156 write-ups
+> adopt-candidate 16, finding 14, info 17, promising 14, rejected 39, research 56
 
 | Date | Write-up | Verdict |
 |---|---|---|
+| 2026-12-21 | [[foundry-xmarket-2026-12-21\|Foundry]] | research |
+| 2026-12-21 | [[2026-12-21-foundry-auction\|Foundry]] | research |
 | 2026-12-02 | [[newsday-skip-2026-12-02\|Tier-1 news days]] | research |
 | 2026-11-30 | [[empire-breakout-2026-11-30\|EMPIRE breakout result]] | research |
 | 2026-11-28 | [[setup-grades-2026-11-28\|Setup grades A+/A/B/C + conviction sizing for LIT, ATLAS, BLITZ]] | rejected |

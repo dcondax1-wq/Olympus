@@ -71,8 +71,20 @@ _Built 2026-11-19 01:42, research/anatomy/explain.json._
 
 ## Rejected idea families
 
-234 entries from docs/TESTED_AND_REJECTED.md, newest first.
+246 entries from docs/TESTED_AND_REJECTED.md, newest first.
 
+- **2026-12-21 FOUNDRY cross-market / relative value**
+- **2026-12-21 FOUNDRY auction D80 80% rule**
+- **2026-12-21 FOUNDRY auction VAA Value-area acceptance ...**
+- **2026-12-21 FOUNDRY auction POC POC magnet inside value ...**
+- **2026-12-21 FOUNDRY auction SPF Single-print fill**
+- **2026-12-21 FOUNDRY auction PHL Poor high / low repair ...**
+- **2026-12-21 FOUNDRY auction OD Open-Drive**
+- **2026-12-21 FOUNDRY auction OTD Open-Test-Drive**
+- **2026-12-21 FOUNDRY auction ORR Open-Rejection-Reverse ...**
+- **2026-12-21 FOUNDRY auction IBN Narrow IB -> range extension ...**
+- **2026-12-21 FOUNDRY auction IBW Wide IB -> contained day, fade the break ...**
+- **2026-12-21 FOUNDRY auction ONI Overnight inventory correction ...**
 - **2026-12-21 Our LIT, skip a minor-only sweep** · [[Zlarior (LIT)]]
 - **2026-12-21 Textbook LIT** · [[Zlarior (LIT)]]
 - **2026-12-21 Textbook LIT entering at the RBOS close** · [[Zlarior (LIT)]]
