@@ -1,6 +1,6 @@
 /* HOME: the Spider Picks card above the wallet (owner 2026-12-21: "a portfolio card on the main screen ... I need accurate data of what
    the spiders are thinking"). Reads nq/hubs/portfolio.json (tools/money/portfolio.py, nightly): the picks line ("3 picks · NVDA, AVGO, NQ"
-   or "No pick yet · 8 signals watched"), the background proof line under it and a small line of every pick followed vs NQ futures.
+   or "Not enough evidence yet · 8 signals watched"), the background proof line under it and a small line of every pick followed vs QQQ (NQ futures until QQQ closes come).
    Tap = renaissance/portfolio.html. Text as text only.
    No file = "waiting for data". window.PFCARD = { ready, line } for the tests. */
 (function () {
@@ -27,12 +27,12 @@
     } else t.textContent = s.line || 'No pick yet';
     lineEl.insertBefore(t, lineEl.firstChild);
     var tr = d.track || {};
-    if (trackEl && num(tr.followed_pct) != null && num(tr.bench_pct) != null) {   /* the background proof, short: followed vs NQ */
-      trackEl.textContent = sgn(tr.followed_pct) + ' vs NQ ' + sgn(tr.bench_pct);
+    if (trackEl && num(tr.followed_pct) != null && num(tr.bench_pct) != null) {   /* the background proof, short: followed vs the benchmark */
+      trackEl.textContent = sgn(tr.followed_pct) + ' vs ' + (tr.bench || 'QQQ') + ' ' + sgn(tr.bench_pct);
       trackEl.title = tr.line || '';
     }
     state.line = s.line || '';
-    box.setAttribute('aria-label', 'Spider Picks: ' + (s.line || 'no pick yet') + '. ' + ((d.track && d.track.line) || '') + '. Picks can lose money; every pick has a stop. Tap to open.');
+    box.setAttribute('aria-label', 'Spider Picks: ' + (s.line || 'no pick yet') + '. ' + ((d.track && d.track.line) || '') + '. Picks can lose money · every pick has a stop. Tap to open.');
   }
 
   function drawSpark(curve) {

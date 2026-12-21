@@ -41,7 +41,7 @@ def main():
     d = json.loads(t) if t else {}
     check("b. nq/hubs/portfolio.json: Spider Picks with summary / picks / watching / track / curve, the risk line",
           d.get("id") == "portfolio" and d.get("title") == "Spider Picks" and all(k in d for k in ("summary", "picks", "curve", "track", "watching"))
-          and d.get("risk_line") == "Picks can lose money; every pick has a stop")
+          and d.get("risk_line") == "Picks can lose money \u00b7 every pick has a stop")
     check("b. published file: no $, no Yahoo, no hidden bot, not the sample book", "$" not in t and "yahoo" not in t.lower() and "blitz" not in t.lower() and d.get("book_source") != "sample")
     check("b. 0-8 picks, each with why (n / hit rate or a tested factor), buy zone, stop, target, weight <= 10%, risk to stop",
           len(d.get("picks", [])) <= 8 and all(p.get("evidence") and p.get("wrong_if") and p["stop_pct"] > 0 and p["target_pct"] > 0 and p["buy_within_pct"] > 0
@@ -50,12 +50,12 @@ def main():
     h, js, home, pc, pcss = rd("tools/web_public/renaissance/portfolio.html"), rd("tools/web_public/renaissance/portfolio.js"), rd("tools/web_public/renaissance/home.html"), rd("tools/web_public/renaissance/pfcard.js"), rd("tools/web_public/renaissance/pfcard.css")
     check("c. portfolio.html: theme.js before the CSS, a theme slot, Spider Picks + the risk line, portfolio.js, Inter (no serif)",
           0 < h.find('src="theme.js') < h.find('<link rel="stylesheet" href="portfolio.css') and "data-theme-slot" in h and "Spider Picks" in h
-          and "Picks can lose money; every pick has a stop" in h and "not advice" not in h
+          and "Picks can lose money \u00b7 every pick has a stop" in h and "not advice" not in h
           and 'src="portfolio.js' in h and "serif" not in rd("tools/web_public/renaissance/portfolio.css").replace("sans-serif", "").replace("no serif", ""))
     check("c. portfolio.js / pfcard.js: text as text (no innerHTML), only local data", "innerHTML" not in js + pc and not re.search(r"https?://", (js + pc).replace("http://www.w3.org/2000/svg", "")))
     check("c. Home: the Chart button -> ../nq/terminal.html beside Find anything; the Spider Picks card -> portfolio.html with the risk line, above the wallet",
           'class="w-chart"' in home and 'href="../nq/terminal.html"' in home and 'id="pfcard" href="portfolio.html"' in home
-          and "Picks can lose money; every pick has a stop" in home and ">Spider Picks<" in home and home.find('id="pfcard"') < home.find('id="wstack"') and 'src="pfcard.js' in home and 'href="pfcard.css' in home)
+          and "Picks can lose money \u00b7 every pick has a stop" in home and ">Spider Picks<" in home and home.find('id="pfcard"') < home.find('id="wstack"') and 'src="pfcard.js' in home and 'href="pfcard.css' in home)
     rooms = rd("tools/web_public/renaissance/rooms.js")
     check("c. rooms.js: Spider Picks in Money, NQ chart -> ../nq/terminal.html (one chart entry)", '"href": "portfolio.html"' in rooms and '"t": "NQ chart", "d": "The one chart' in rooms and "index.html#chartCard" not in rooms)
     tr = rd("tools/web_public/renaissance/trading.html")
@@ -63,8 +63,8 @@ def main():
     check("c. the nightly runs portfolio.py (tools/hubs/nightly.py DATA_HUBS, research/runner/JOBS.md), docs/DATA_FLOW.md names it",
           "portfolio.py" in rd("tools/hubs/nightly.py") and "tools/money/portfolio.py" in rd("research/runner/JOBS.md") and "tools/money/portfolio.py" in rd("docs/DATA_FLOW.md"))
     src = rd("tools/money/portfolio.py")
-    check("c. portfolio.py: stdlib urllib, the Olympus-research UA (no browser disguise), 10 s timeout, Tiingo via the proxy token, never Yahoo / Stooq",
-          'UA = "Olympus-research/1.0"' in src and "Mozilla" not in src and '"Authorization": "Token PROXY"' in src and "stooq.com" not in src and "TIMEOUT = 10" in src and not re.search(r"yahoo\.|finance\.yahoo|query\d\.", src.lower()) and "import requests" not in src)
+    check("c. portfolio.py: stdlib urllib, the Olympus-research UA (no browser disguise), 10 s timeout, Tiingo via the proxy token, <= 25 requests 1 s apart, never Yahoo",
+          'UA = "Olympus-research/1.0"' in src and "Mozilla" not in src and '"Authorization": "Token PROXY"' in src and "MAX_REQ, REQ_GAP = 25, 1.0" in src and "TIMEOUT = 10" in src and not re.search(r"yahoo\.|finance\.yahoo|query\d\.", src.lower()) and "import requests" not in src)
     check("c. pfcard.css: no gold (hue 34-60 hex)", not re.search(r"#(?:F5C|D4A|C9A|E6B|FFD7|DAA5|B8860B)", pcss, re.I))
     print(f"\n{sum(RES)}/{len(RES)} passed")
     return 0 if all(RES) else 1

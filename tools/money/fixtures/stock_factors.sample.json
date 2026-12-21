@@ -39,7 +39,21 @@
    "top_factors": [
     "mom_12_1"
    ],
-   "why": "Up 31% over the last 12 months excluding the last one: top 10% of the S&P 500."
+   "why": "Up 31% over the last 12 months excluding the last one: top 10% of the S&P 500.",
+   "buy_zone": 3,
+   "stop": -8,
+   "target": 20,
+   "horizon_days": 63,
+   "conviction": 58,
+   "weight_pct": 6,
+   "evidence": [
+    {
+     "source": "SEC EDGAR 10-Q",
+     "ref": "MSFT 10-Q period 2026-09-30",
+     "date": "2026-10-28",
+     "value": "cloud revenue +39% y/y"
+    }
+   ]
   },
   {
    "ticker": "GFS",

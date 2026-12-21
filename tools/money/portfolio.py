@@ -6,7 +6,7 @@ Real tickers the owner may buy himself in his own brokerage, each with: a buy zo
 a suggested weight (% of an investing account, at most 10% a pick) and the risk to the stop, a conviction 0-100 and WHY, with the exact
 data behind it (spider, source, date, the actual number, the spider's graded hit rate and n, or the stock lab's tested factor record).
 We never place orders and never connect a broker. In the background every pick is followed on paper (end-of-day closes) as proof:
-"Followed every pick since <date>: +x% vs NQ +y%, n picks, win rate z%". Picks can lose money; every pick has a stop.
+"Followed every pick since <date>: +x% vs QQQ +y%, n picks, win rate z%". Picks can lose money · every pick has a stop.
 
     python -X utf8 tools/money/portfolio.py                        real run -> tools/web_public/nq/hubs/portfolio.json
     python -X utf8 tools/money/portfolio.py --fixture --out x.json  offline: the bundled samples + synthetic closes
@@ -20,9 +20,9 @@ Reads
   Missing inputs = "no pick yet", never invented picks; the samples are used only with --fixture.
 Prices (end of day only, never real time, never Yahoo, never a CFD, never a browser disguise or a way around a block)
   NQ / ES = data/NQ_1d.csv, data/ES_1d.csv (TradingView NQ1!/ES1! futures exports) - also the benchmark.
-  stocks / ETFs = Tiingo's free API (api.tiingo.com; the network proxy adds the owner's key: we send "Authorization: Token PROXY");
-  no key / no answer = the pick stays, its price "pending" (an SEC Form 4 price on the signal is shown when there is one).
-  --nasdaq also asks the Nasdaq historical-quotes JSON (off by default: the lead decides). Nothing is cached in git.
+  stocks / ETFs (the picks' own closes + QQQ, the benchmark) = Tiingo's free API (api.tiingo.com; the network proxy adds the owner's key:
+  we send "Authorization: Token PROXY"), then the Nasdaq historical-quotes JSON (honest UA), then Stooq's CSV (now a bot check: fails
+  gracefully). At most 25 requests a night, 1 s apart, 90 days per ticker, nothing cached in git. None = the pick stays, price "pending".
 Rules (all in the file's "method")
   * a spider counts only with a graded record of n >= MIN_N and a hit rate >= MIN_HIT that beats its own base rate; a stock-lab factor
     counts only with verdict "works". Everything else goes to "watching" with its exact numbers.
@@ -43,6 +43,7 @@ import random
 import re
 import sys
 import tempfile
+import time
 import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -50,19 +51,20 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 WEB = os.path.join(ROOT, "tools", "web_public")
 HUBS = os.path.join(WEB, "nq", "hubs")
 OUT = os.path.join(HUBS, "portfolio.json")   # public (tools/web_public/money/ is the owner's private money folder)
-FACTORS = (os.path.join(WEB, "money", "stock_factors.json"), os.path.join(HUBS, "stock_factors.json"))
+FACTORS = (os.path.join(HUBS, "stock_factors.json"), os.path.join(WEB, "money", "stock_factors.json"))   # hubs first: money/ is gitignored
 FIX_SIGNALS = os.path.join(HERE, "fixtures", "spider_signals.sample.json")
 FIX_FACTORS = os.path.join(HERE, "fixtures", "stock_factors.sample.json")
 FIX_TODAY = "2026-12-21"
 
 TITLE = "Spider Picks"
-RISK_LINE = "Picks can lose money; every pick has a stop"
+RISK_LINE = "Picks can lose money \u00b7 every pick has a stop"
 UA = "Olympus-research/1.0"
 TIMEOUT = 10
 MIN_N, MIN_HIT, MIN_CONV = 12, 0.53, 35
 MAX_OPEN, CAP_W, W_PER_CONV, SMALL_N = 8, 10.0, 0.15, 20
 FUTURES = {"NQ": "NQ_1d.csv", "ES": "ES_1d.csv"}
-BENCH = "NQ"
+BENCHES = ("QQQ", "NQ")   # QQQ when its closes come, else NQ futures from data/
+MAX_REQ, REQ_GAP = 25, 1.0   # polite: at most ~25 requests a night, 1 s apart, only the picks' own closes
 NAMES = {"NQ": "Nasdaq-100 (QQQ in a stock account)", "ES": "S&P 500 (SPY in a stock account)", "QQQ": "Nasdaq-100 ETF", "SPY": "S&P 500 ETF",
          "AVGO": "Broadcom", "NVDA": "NVIDIA", "MSFT": "Microsoft", "AAPL": "Apple", "AMZN": "Amazon", "META": "Meta", "GOOGL": "Alphabet",
          "TSLA": "Tesla", "SMH": "Chip makers ETF", "IEF": "7-10 year Treasuries ETF", "TLT": "20+ year Treasuries ETF", "GLD": "Gold ETF",
@@ -140,7 +142,17 @@ def futures_closes(sym: str, data_dir: str) -> dict:
     return out
 
 
+_REQ = {"n": 0, "t": 0.0, "tiingo": True}
+
+
 def _get(url: str, headers=None) -> bytes | None:
+    if _REQ["n"] >= MAX_REQ:
+        return None
+    wait = REQ_GAP - (time.time() - _REQ["t"])
+    if wait > 0:
+        time.sleep(wait)
+    _REQ["n"] += 1
+    _REQ["t"] = time.time()
     try:
         h = {"User-Agent": UA, "Accept": "application/json"}
         h.update(headers or {})
@@ -151,7 +163,9 @@ def _get(url: str, headers=None) -> bytes | None:
 
 
 def tiingo_closes(sym: str, start: str, end: str) -> dict:
-    """Tiingo's free end-of-day API; the network proxy puts the owner's key in place of the dummy token."""
+    """Tiingo's free end-of-day API; the network proxy puts the owner's key in place of the dummy token. No answer once = no key tonight."""
+    if not _REQ["tiingo"]:
+        return {}
     raw = _get(f"https://api.tiingo.com/tiingo/daily/{sym.lower()}/prices?startDate={start}&endDate={end}&format=json",
                {"Authorization": "Token PROXY", "Content-Type": "application/json"})
     out = {}
@@ -161,12 +175,15 @@ def tiingo_closes(sym: str, start: str, end: str) -> dict:
             if c is not None and _d(r.get("date")):
                 out[_d(r["date"])] = float(c)
     except Exception:
-        return {}
+        out = {}
+    if not out:
+        _REQ["tiingo"] = False
     return out
 
 
 def nasdaq_closes(sym: str, start: str, end: str) -> dict:
-    for cls in ("stocks", "etf"):
+    """The Nasdaq historical-quotes JSON, honest UA, one call per ticker (the other asset class only when the first is empty)."""
+    for cls in (("etf", "stocks") if sym in ETFS else ("stocks", "etf")):
         raw = _get(f"https://api.nasdaq.com/api/quote/{sym}/historical?assetclass={cls}&fromdate={start}&todate={end}&limit=500")
         try:
             rows = ((json.loads(raw or b"{}").get("data") or {}).get("tradesTable") or {}).get("rows") or []
@@ -183,6 +200,20 @@ def nasdaq_closes(sym: str, start: str, end: str) -> dict:
     return {}
 
 
+def stooq_closes(sym: str) -> dict:
+    """Stooq's CSV: last fallback. It now answers with a bot check page: that is not a CSV, so it fails gracefully (never worked around)."""
+    raw = _get(f"https://stooq.com/q/d/l/?s={sym.lower()}.us&i=d")
+    out = {}
+    if not raw or not raw[:4].lower().startswith(b"date"):
+        return out
+    for row in csv.DictReader(raw.decode("utf-8", "ignore").splitlines()):
+        try:
+            out[_d(row["Date"])] = float(row["Close"])
+        except Exception:
+            continue
+    return out
+
+
 def synthetic_closes(sym: str, start: str, end: str) -> dict:
     """--fixture only: a seeded random walk (no real stock price series is kept in git)."""
     rnd = random.Random(sum(map(ord, sym)) * 7919)
@@ -197,7 +228,7 @@ def synthetic_closes(sym: str, start: str, end: str) -> dict:
 
 
 class Prices:
-    def __init__(self, fixture: bool, data_dir: str, start: str, end: str, nasdaq=False):
+    def __init__(self, fixture: bool, data_dir: str, start: str, end: str, nasdaq=True):
         self.fixture, self.data_dir, self.start, self.end, self.nasdaq = fixture, data_dir, start, end, nasdaq
         self.cache, self.src = {}, {}
 
@@ -212,6 +243,8 @@ class Prices:
             c, src = tiingo_closes(sym, self.start, self.end), "Tiingo end of day"
             if not c and self.nasdaq:
                 c, src = nasdaq_closes(sym, self.start, self.end), "Nasdaq end of day"
+            if not c:
+                c, src = stooq_closes(sym), "Stooq end of day"
         self.cache[sym], self.src[sym] = c, (src if c else "pending")
         return c
 
@@ -314,6 +347,17 @@ def grade_of(g: dict) -> dict:
     return {"n": n, "hits": hits, "hr": hr, "base": base, "w": w or 0.0, "ok": ok}
 
 
+def _val(s) -> str:
+    v = s.get("value")
+    if v is None or v == "":
+        return ""
+    try:
+        v = f"{float(v):,.4g}" if abs(float(v)) < 1000 else f"{float(v):,.0f}"
+    except (TypeError, ValueError):
+        v = str(v)
+    return no_dollars((v + " " + str(s.get("unit") or "")).strip())
+
+
 def why_not(gr: dict) -> str:
     if gr["n"] < MIN_N:
         return f"not graded enough yet ({gr['n']} graded calls, needs {MIN_N})"
@@ -349,18 +393,21 @@ def factor_line(f: dict) -> str:
 
 
 def candidates(doc, fdoc, today: str):
-    grades = (doc or {}).get("grades") or {}
+    grades, kinds = (doc or {}).get("grades") or {}, (doc or {}).get("kinds") or {}
     by, watch = {}, []
     for s in (doc or {}).get("signals") or []:
         a, d0, dr = str(s.get("asset") or "").upper().strip(), _d(s.get("date")), norm_dir(s.get("direction"))
         if not a or not d0 or not dr or d0 > today:
             continue
-        gr = grade_of(grades.get(s.get("spider")) or {})
+        kg = kinds.get(f"{s.get('spider')}:{s.get('kind')}")   # the call's own kind's record when the spiders keep one
+        gr = grade_of(kg if isinstance(kg, dict) and kg.get("n") else grades.get(s.get("spider")) or {})
+        gr["label"] = (str(s.get("spider")) + " (" + str(s.get("kind")) + ")") if isinstance(kg, dict) and kg.get("n") else str(s.get("spider"))
         if not gr["ok"]:
             if _add_days(d0, int(s.get("horizon_days") or 7)) >= today:   # only what is still live
                 watch.append({"asset": a, "direction": "long" if dr > 0 else "short", "spider": s.get("spider"), "why": no_dollars(s.get("why")),
                               "source": no_dollars(s.get("source")), "date": d0, "price": s.get("price"),
-                              "reason": "not enough evidence yet: " + str(s.get("spider")) + ", " + why_not(gr)})
+                              "reason": "not enough evidence yet: " + gr["label"] + ", " + why_not(gr), "ref": no_dollars(s.get("ref") or ""),
+                              "value": _val(s)})
             continue
         by.setdefault(a, []).append((s, gr, dr, d0))
     picks = []
@@ -374,23 +421,34 @@ def candidates(doc, fdoc, today: str):
         n = sum(int(f.get("n") or 0) for f in fs)
         score = _frac(r.get("score"), 0.5)
         conv = int(round(max(0.0, min(95.0, 100 * hit * min(1.0, math.sqrt(n / 60.0)) * (0.75 + 0.25 * score)))))
+        if r.get("conviction") is not None:
+            conv = int(max(0, min(95, float(r["conviction"]))))
         ev = [{"src": "stock lab", "kind": "factor", "text": factor_line(f), "date": _d(fdoc.get("asof")) or today, "source": no_dollars(f.get("paper") or "walk-forward test"),
                "hit_rate": round(100 * _frac(f.get("hit_rate"), 0)), "n": int(f.get("n") or 0), "hits": None} for f in fs]
+        for e in r.get("evidence") or []:
+            if isinstance(e, dict):
+                ev.append({"src": "stock lab", "kind": "data", "text": no_dollars(str(e.get("value") or "")), "date": _d(e.get("date")) or "",
+                           "source": no_dollars(e.get("source") or ""), "ref": no_dollars(e.get("ref") or ""), "hit_rate": None, "n": None, "hits": None})
         if r.get("why"):
             ev.append({"src": "stock lab", "kind": "rank", "text": no_dollars(r["why"]), "date": _d(fdoc.get("asof")) or today, "source": "SEC EDGAR",
                        "hit_rate": None, "n": None, "hits": None})
         cur = next((p for p in picks if p["asset"] == t and p["dir"] == 1 and p["exit_by"] >= today), None)
-        if cur:   # spiders and the lab agree: the stronger case
+        hd = int(r.get("horizon_days") or 63)
+        lv = {k: abs(float(r[k])) for k in ("buy_zone", "stop", "target") if isinstance(r.get(k), (int, float))}
+        lw = float(r["weight_pct"]) if isinstance(r.get("weight_pct"), (int, float)) else None
+        if cur:   # spiders and the lab agree: the stronger case; the lab's own levels win
             cur["evidence"] += ev
             cur["conviction"] = min(95, max(cur["conviction"], conv) + 5)
             cur["untested"] = cur.get("untested") or pending
+            cur["lab_levels"], cur["lab_weight"] = lv or None, lw
             continue
         if conv < MIN_CONV:
             watch.append({"asset": t, "direction": "long", "spider": "stock lab", "why": ev[0]["text"], "source": ev[0]["source"], "date": ev[0]["date"],
                           "reason": f"not enough evidence yet: conviction {conv} (needs {MIN_CONV})"})
             continue
-        picks.append({"asset": t, "dir": 1, "conviction": conv, "entry_date": _d(fdoc.get("asof")) or today, "exit_by": _add_days(today, 63),
-                      "horizon_days": 63, "evidence": ev, "untested": pending})
+        picks.append({"asset": t, "dir": 1, "conviction": conv, "entry_date": _d(fdoc.get("asof")) or today, "exit_by": _add_days(today, hd),
+                      "horizon_days": hd, "evidence": ev, "untested": pending, "lab_levels": lv or None,
+                      "lab_weight": lw})
     picks.sort(key=lambda x: -x["conviction"])
     return picks, watch
 
@@ -437,7 +495,8 @@ def _group(a, rows, picks, watch):
     backing = min(1.0, math.sqrt(n_tot / 60.0)) * (1.0 - (lo / hi) * 0.5) * min(1.0, 0.75 + 0.25 * len(agree))
     conv = int(round(max(0.0, min(95.0, 100.0 * hit_w * backing))))
     ev = [{"src": str(s.get("spider")), "kind": str(s.get("kind") or ""), "text": no_dollars(s.get("why")), "date": d0,
-           "source": no_dollars(s.get("source")), "hit_rate": round(100 * gr["hr"]), "n": gr["n"], "hits": gr["hits"],
+           "source": no_dollars(s.get("source")), "ref": no_dollars(s.get("ref") or ""), "value": _val(s),
+           "hit_rate": round(100 * gr["hr"]), "n": gr["n"], "hits": gr["hits"], "graded_as": gr.get("label"),
            "base": round(100 * gr["base"]) if gr["base"] is not None else None, "price": s.get("price")}
           for s, gr, _, d0 in sorted(agree, key=lambda r: r[3])]
     item = {"asset": a, "dir": side, "conviction": conv, "entry_date": min(r[3] for r in agree),
@@ -462,6 +521,7 @@ def merge_ledger(old: list, cands: list, today: str, watch: list) -> list:
         if cur and cur["dir"] == c["dir"]:
             cur["exit_by"] = max(cur["exit_by"], c["exit_by"])
             cur["evidence"], cur["untested"] = c["evidence"], c.get("untested", False)
+            cur["lab_levels"], cur["lab_weight"] = c.get("lab_levels"), c.get("lab_weight")
             continue
         if cur:
             cur["exit_date"], cur["closed_why"] = today, "the graded spiders flipped to the other side"
@@ -480,7 +540,7 @@ def weight_of(conv: int) -> float:
     return round(min(CAP_W, conv * W_PER_CONV), 1)
 
 
-def build(fixture=False, signals_path=None, factors_path=None, hubs_dir=HUBS, data_dir=None, old_path=OUT, today=None, nasdaq=False) -> dict:
+def build(fixture=False, signals_path=None, factors_path=None, hubs_dir=HUBS, data_dir=None, old_path=OUT, today=None, nasdaq=True) -> dict:
     data_dir = data_dir or os.path.join(ROOT, "data")
     today = today or (FIX_TODAY if fixture else dt.date.today().isoformat())
     doc = load_signals(signals_path or (FIX_SIGNALS if fixture else os.path.join(hubs_dir, "spider_signals.json")))
@@ -493,8 +553,13 @@ def build(fixture=False, signals_path=None, factors_path=None, hubs_dir=HUBS, da
     led = merge_ledger(old_led, cands, today, watch)
 
     start = min([x["entry_date"] for x in led] or [today])
-    P = Prices(fixture, data_dir, _add_days(start, -100), today, nasdaq=nasdaq)
-    bc = P.closes(BENCH)
+    P = Prices(fixture, data_dir, _add_days(start, -90), today, nasdaq=nasdaq)
+    bench, bc = "NQ", {}
+    for b in BENCHES:
+        bc = P.closes(b)
+        if bc:
+            bench = b
+            break
     last_day = max(bc) if bc else today
     for x in led:
         if not x.get("exit_date") and x["exit_by"] <= last_day:
@@ -536,7 +601,11 @@ def build(fixture=False, signals_path=None, factors_path=None, hubs_dir=HUBS, da
         v = v if v is not None else (0.012 if x["asset"] in ETFS else 0.022)
         hd = x.get("horizon_days") or 7
         lv = levels(v, hd)
-        w = weight_of(x["conviction"])
+        if x.get("lab_levels"):   # the stock lab's own levels win where it gives them
+            lv = {"buy_within_pct": round(x["lab_levels"].get("buy_zone", lv["buy_within_pct"]), 1), "stop_pct": round(x["lab_levels"].get("stop", lv["stop_pct"]), 1),
+                  "target_pct": round(x["lab_levels"].get("target", lv["target_pct"]), 1)}
+            typical = False
+        w = min(CAP_W, x["lab_weight"]) if x.get("lab_weight") else weight_of(x["conviction"])
         long_ = x["dir"] > 0
         risk = []
         if x["asset"] in ("NQ", "ES", "QQQ", "SPY", "SMH", "XLK"):
@@ -550,7 +619,7 @@ def build(fixture=False, signals_path=None, factors_path=None, hubs_dir=HUBS, da
             "direction": "long" if long_ else "short", "action": "Buy" if long_ else "Sell / avoid",
             "horizon": horizon_word(hd), "horizon_days": hd, "conviction": x["conviction"], "weight_pct": w,
             "buy_within_pct": lv["buy_within_pct"], "stop_pct": lv["stop_pct"], "target_pct": lv["target_pct"],
-            "risk_to_stop_pct": round(w * lv["stop_pct"] / 100.0, 2), "levels_from": "a typical move (no price yet)" if typical else "its usual daily move, last 60 sessions",
+            "risk_to_stop_pct": round(w * lv["stop_pct"] / 100.0, 2), "levels_from": "the stock lab" if x.get("lab_levels") else "a typical move (no price yet)" if typical else "its usual daily move, last 60 sessions",
             "evidence": x["evidence"], "untested": bool(x.get("untested")),
             "wrong_if": (f"it closes {lv['stop_pct']}% {'below' if long_ else 'above'} the entry close (the stop), or the backers flip"),
             "risk": "; ".join(risk) or "no hub risk note tonight", "entry_date": x["entry_date"], "entry_ref": x.get("entry_ref"),
@@ -565,11 +634,11 @@ def build(fixture=False, signals_path=None, factors_path=None, hubs_dir=HUBS, da
     fpct = round(curve[-1][1] - 100, 2) if curve else None
     bpct = round(curve[-1][2] - 100, 2) if curve else None
     priced = sum(1 for x in led if x.get("entry_ref"))
-    track = {"since": curve[0][0] if curve else None, "followed_pct": fpct, "bench": BENCH, "bench_pct": bpct, "picks": len(led),
+    track = {"since": curve[0][0] if curve else None, "followed_pct": fpct, "bench": bench, "bench_pct": bpct, "picks": len(led),
              "priced": priced, "closed_n": len(graded), "wins": wins, "win_rate": round(100.0 * wins / len(graded)) if graded else None,
              "avg_pct": round(sum(graded) / len(graded), 2) if graded else None}
     if curve and led:
-        track["line"] = (f"Followed every pick since {_short_date(curve[0][0])}: {sign(fpct)} vs NQ {sign(bpct)}, {len(led)} pick{'s' if len(led) != 1 else ''}"
+        track["line"] = (f"Followed every pick since {_short_date(curve[0][0])}: {sign(fpct)} vs {bench} {sign(bpct)}, {len(led)} pick{'s' if len(led) != 1 else ''}"
                          + (f", win rate {track['win_rate']}% ({len(graded)} closed)" if graded else ", none closed yet"))
     else:
         track["line"] = "Followed in the background from the first pick on"
@@ -582,10 +651,10 @@ def build(fixture=False, signals_path=None, factors_path=None, hubs_dir=HUBS, da
         line = f"{n} pick{'s' if n != 1 else ''} \u00b7 " + ", ".join(p["ticker"] for p in out[:3]) + (f" +{n - 3}" if n > 3 else "")
         status, note = "ok", f"{n} pick{'s' if n != 1 else ''} backed by graded spiders or tested factors; {nw} more watched"
     else:
-        line = f"No pick yet \u00b7 {nw} signal{'s' if nw != 1 else ''} watched" if nw else "No pick yet \u00b7 waiting on the spiders"
+        line = f"Not enough evidence yet \u00b7 {nw} signal{'s' if nw != 1 else ''} watched" if nw else "Not enough evidence yet \u00b7 waiting on the spiders"
         status = "thin"
-        note = ("No pick yet: no spider with a long enough graded record and no tested factor backs one tonight. Below is exactly what each "
-                "spider is thinking and why it does not count yet." if (doc or fdoc) else "No pick yet: the spiders' file is not here yet.")
+        note = ("Not enough evidence yet: no spider with a long enough graded record and no tested factor backs one tonight. Below is exactly what each "
+                "spider is thinking and why it does not count yet." if (doc or fdoc) else "Not enough evidence yet: the spiders' file is not here yet.")
     grades = []
     for k, g in sorted(((doc or {}).get("grades") or {}).items()):
         gr = grade_of(g)
@@ -620,7 +689,7 @@ def build(fixture=False, signals_path=None, factors_path=None, hubs_dir=HUBS, da
                    "stock-lab factor only with the verdict 'works'. Conviction = the backers' weighted hit rate x how much record backs them; a pick "
                    f"needs {MIN_CONV}+. Suggested weight = conviction x {W_PER_CONV}, at most {int(CAP_W)}% of an investing account. Stop = 2x the "
                    "usual move over the first 10 sessions (4-15%), target = 2x the stop, buy within about 3/4 of a usual day's move of the entry close. "
-                   "Every pick is followed on paper at its weight with end-of-day closes, against NQ futures. We never place orders."),
+                   "Every pick is followed on paper at its weight with end-of-day closes, against QQQ (NQ futures until QQQ closes come). We never place orders."),
         "ledger": led,
     }
 
@@ -656,13 +725,13 @@ def selftest() -> int:
         ok("disagreeing spiders go to watching", any(w["asset"] == "AAPL" and "disagree" in w["reason"] for w in d["watching"]))
         ok("ungraded spiders are shown with their numbers in watching", any(w["spider"] == "jumper" and "graded" in w["reason"] for w in d["watching"]))
         ok("a factor pick from the lab says 'not price-tested yet' when the lab is pending", any(p["untested"] for p in d["picks"]) == (d["lab"]["status"] == "pending_prices"))
-        ok("track line: followed every pick vs NQ", d["track"]["line"].startswith("Followed every pick since") and "vs NQ" in d["track"]["line"])
+        ok("track line: followed every pick vs the benchmark", d["track"]["line"].startswith("Followed every pick since") and " vs " in d["track"]["line"])
         p = os.path.join(td, "p.json")
         write(d, p)
         d2 = build(fixture=True, old_path=p)
         ok("a second night keeps the ledger (same entries, same refs)", [x.get("entry_ref") for x in d2["ledger"]] == [x.get("entry_ref") for x in d["ledger"]])
         e = build(fixture=True, signals_path=os.path.join(td, "missing.json"), factors_path=os.path.join(td, "missing.json"), old_path=None)
-        ok("no inputs = no invented picks, says no pick yet", not e["picks"] and e["summary"]["line"].startswith("No pick yet"))
+        ok("no inputs = no invented picks: 'Not enough evidence yet \u00b7 waiting on the spiders'", not e["picks"] and e["summary"]["line"] == "Not enough evidence yet \u00b7 waiting on the spiders")
     print("selftest:", "OK" if not fails else f"{len(fails)} FAILED")
     return 0 if not fails else 1
 
@@ -674,12 +743,12 @@ def main(argv=None) -> int:
     ap.add_argument("--out", default=None, help=f"output path (default {os.path.relpath(OUT, ROOT)}; --fixture prints unless --out)")
     ap.add_argument("--signals", default=None, help="a spider_signals.json path")
     ap.add_argument("--factors", default=None, help="a stock_factors.json path")
-    ap.add_argument("--nasdaq", action="store_true", help="also ask the Nasdaq historical-quotes JSON for stock closes (off by default)")
+    ap.add_argument("--no-nasdaq", action="store_true", help="skip the Nasdaq historical-quotes JSON (Tiingo, then Stooq only)")
     a = ap.parse_args(argv)
     if a.selftest:
         return selftest()
     out = a.out or (None if a.fixture else OUT)
-    doc = build(fixture=a.fixture, signals_path=a.signals, factors_path=a.factors, old_path=out if out and os.path.exists(out) else None, nasdaq=a.nasdaq)
+    doc = build(fixture=a.fixture, signals_path=a.signals, factors_path=a.factors, old_path=out if out and os.path.exists(out) else None, nasdaq=not a.no_nasdaq)
     if out:
         write(doc, out)
         print(f"spider picks: {doc['summary']['line']} | {doc['track']['line']} ({doc['status']}) -> {os.path.relpath(out, ROOT) if out.startswith(ROOT) else out}")
