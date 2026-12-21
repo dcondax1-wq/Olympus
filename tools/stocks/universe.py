@@ -31,12 +31,13 @@ def ticker_map(refresh=False) -> dict:
     return d
 
 
-def _frame(tag: str, year: int, taxonomy="dei"):
-    p = cpath("sec", "frames", f"{tag}_{year}.json.gz")
+def _frame(tag: str, year: int, taxonomy="dei", q=2):
+    """One SEC frame (all filers' value of `tag` at calendar quarter end q of `year`)."""
+    p = cpath("sec", "frames", f"{tag}_{year}{'' if q == 2 else f'q{q}'}.json.gz")
     d = read_json(p)
     if d is None:
         try:
-            raw = sec_json(f"https://data.sec.gov/api/xbrl/frames/{taxonomy}/{tag}/USD/CY{year}Q2I.json")
+            raw = sec_json(f"https://data.sec.gov/api/xbrl/frames/{taxonomy}/{tag}/USD/CY{year}Q{q}I.json")
             d = {str(r["cik"]): [r["val"], r["entityName"], r.get("accn")] for r in raw["data"]}
         except Exception:  # noqa: BLE001
             d = {}
@@ -48,7 +49,15 @@ def float_ranks(top: int = 400) -> dict:
     """{year: [(cik, float_usd, name), ...]} top `top` by sane public float."""
     out = {}
     for y in YEARS:
-        fl, assets = _frame("EntityPublicFloat", y), _frame("Assets", y, "us-gaap")
+        # a company measures its float at the end of ITS fiscal Q2 (Apple: March, Microsoft: December): read all 4 quarters
+        fl, assets = {}, {}
+        for q in (1, 2, 3, 4):
+            for cik, v in _frame("EntityPublicFloat", y, q=q).items():
+                if cik not in fl or (v[0] or 0) > (fl[cik][0] or 0):
+                    fl[cik] = v
+        for q in (4, 2):
+            for cik, v in _frame("Assets", y, "us-gaap", q=q).items():
+                assets.setdefault(cik, v)
         rows = []
         for cik, (val, name, *rest) in fl.items():
             a = (assets.get(cik) or [None])[0]
