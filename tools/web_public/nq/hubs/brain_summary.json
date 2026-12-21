@@ -1,7 +1,7 @@
 {
  "v": 1,
  "asof": "2026-12-20T22:35:49-05:00",
- "total": 1462,
+ "total": 1459,
  "areas": [
   {
    "id": "markets",
@@ -12,13 +12,13 @@
   {
    "id": "trading",
    "label": "Trading",
-   "n": 1009,
+   "n": 1007,
    "new7": 14
   },
   {
    "id": "research",
    "label": "Research",
-   "n": 360,
+   "n": 359,
    "new7": 8
   },
   {
@@ -37,13 +37,7 @@
  "newest": [
   {
    "area": "research",
-   "text": "The finder loop logged 2 entries.",
-   "from": "Finder loop ledger",
-   "day": "2026-12-21"
-  },
-  {
-   "area": "research",
-   "text": "The finder loop logged 13 entries: 4 fixed, 1 new idea.",
+   "text": "The finder loop logged 15 entries: 4 fixed, 1 new idea.",
    "from": "Finder loop ledger",
    "day": "2026-12-20"
   },
@@ -96,6 +90,12 @@
    "day": "2026-12-20"
   },
   {
+   "area": "research",
+   "text": "The finder loop logged 5 entries: 3 fixed, 1 new idea.",
+   "from": "Finder loop ledger",
+   "day": "2026-12-19"
+  },
+  {
    "area": "markets",
    "text": "Dealers lean lower: 27,879.25 (prior-day VWAP) is the most likely visit at 43%. Distance and volatility decide it, not the level type. No level reliably stops price: first touches reject about 45% of the time.",
    "from": "Data hub: Liquidity map",
@@ -122,5 +122,5 @@
    "day": "2026-12-20"
   }
  ],
- "headline": "Olympus' brain: 1,462 linked notes, 43 new this week. Latest: Next big one: Jobless claims Thu 08:30 ET - 4 times in 5 NQ runs less than 130 pts within the hour; size it, don't guess its direction."
+ "headline": "Olympus' brain: 1,459 linked notes, 43 new this week. Latest: Next big one: Jobless claims Thu 08:30 ET - 4 times in 5 NQ runs less than 130 pts within the hour; size it, don't guess its direction."
 }
