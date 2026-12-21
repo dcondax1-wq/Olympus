@@ -253,7 +253,8 @@ def main(argv=None) -> int:
             for t, m in rot:
                 sec_data.fetch_company(int(m["cik"]), force=True)
             n = sec_data.fetch_insiders({int(m["cik"]) for m in mem.values()})
-            steps["sec"] = f"ok ({n} insider buy rows)"
+            rec = sec_data.recent_form4(mem)
+            steps["sec"] = f"ok ({n} insider buy rows; {rec['buys']} new Form 4 buys since {rec['since']})"
         except Exception as e:  # noqa: BLE001
             steps["sec"] = f"error {e}"[:120]
     # 4. test + rank

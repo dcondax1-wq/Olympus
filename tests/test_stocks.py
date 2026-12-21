@@ -44,6 +44,8 @@ class Fundamentals(unittest.TestCase):
         s = F._asof_series(df, pd.DatetimeIndex(["2024-02-19", "2024-02-20", "2024-03-01"]))
         self.assertTrue(pd.isna(s.iloc[0]))                # not known the day before it was filed
         self.assertEqual(s.iloc[1], 5.0)
+        late = F._asof_series(df, pd.DatetimeIndex(["2026-01-01"]))
+        self.assertTrue(pd.isna(late.iloc[0]))             # a company that stopped filing: stale figure dropped
 
     def test_extract_facts(self):
         doc = {"facts": {"us-gaap": {"Revenues": {"units": {"USD": [

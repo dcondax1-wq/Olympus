@@ -224,6 +224,81 @@ def load_insiders():
     return pd.read_csv(path, parse_dates=["filed", "trans_date"])
 
 
+def recent_form4(members: dict, max_docs: int = 1500, log=None) -> dict:
+    """Form 4s newer than SEC's last quarterly data set, straight from each company's filing list (the data sets lag ~3
+    months). Also saves each company's SIC code (sec/sic.json: financials are left out of the quality signal).
+    Parsed accession numbers are remembered, so a night reads only the new ones."""
+    import xml.etree.ElementTree as ET
+    st = read_json(cpath("sec", "insider_quarters.json"), {}) or {}
+    qs = sorted(st.get("quarters", []))
+    if qs:
+        y, q = int(qs[-1][:4]), int(qs[-1][-1])
+        since = dt.date(y + (q == 4), (q % 4) * 3 + 1, 1).isoformat()
+    else:
+        since = (dt.date.today() - dt.timedelta(days=120)).isoformat()
+    seen_p = cpath("sec", "form4_seen.json")
+    seen = set(read_json(seen_p, []) or [])
+    sic = read_json(cpath("sec", "sic.json"), {}) or {}
+    new, docs = [], 0
+    for t, m in sorted(members.items()):
+        cik = int(m["cik"])
+        try:
+            sub = sec_json(f"https://data.sec.gov/submissions/CIK{cik:010d}.json")
+        except Exception:  # noqa: BLE001
+            continue
+        sic[str(cik)] = sub.get("sic")
+        r = sub.get("filings", {}).get("recent", {})
+        for f, d, a, doc in zip(r.get("form", []), r.get("filingDate", []), r.get("accessionNumber", []), r.get("primaryDocument", [])):
+            if f != "4" or d < since or a in seen or docs >= max_docs:
+                continue
+            docs += 1
+            seen.add(a)
+            try:
+                x = sec_get(f"https://www.sec.gov/Archives/edgar/data/{cik}/{a.replace('-', '')}/{doc.split('/')[-1]}")
+                root = ET.fromstring(x)
+            except Exception:  # noqa: BLE001
+                continue
+            try:
+                if int((root.findtext("issuer/issuerCik") or "0").strip()) != cik:
+                    continue
+            except ValueError:
+                continue
+            owner = (root.findtext("reportingOwner/reportingOwnerId/rptOwnerCik") or "?").strip()
+            rel = root.find("reportingOwner/reportingOwnerRelationship")
+            officer = int(rel is not None and any((rel.findtext(k) or "").strip() in ("1", "true") for k in ("isOfficer", "isDirector")))
+            for tr in root.findall("nonDerivativeTable/nonDerivativeTransaction"):
+                if (tr.findtext("transactionCoding/transactionCode") or "").strip() != "P":
+                    continue
+                if (tr.findtext("transactionAmounts/transactionAcquiredDisposedCode/value") or "A").strip() != "A":
+                    continue
+                try:
+                    sh = float(tr.findtext("transactionAmounts/transactionShares/value") or 0)
+                    px = float(tr.findtext("transactionAmounts/transactionPricePerShare/value") or 0)
+                except ValueError:
+                    continue
+                td = (tr.findtext("transactionDate/value") or d)[:10]
+                new.append([d, td, cik, owner, sh, px, round(sh * px, 2), a, officer])
+    write_json(seen_p, sorted(seen))
+    write_json(cpath("sec", "sic.json"), sic)
+    if new:
+        path = cpath("sec", INSIDER_CSV)
+        rows = []
+        if os.path.exists(path):
+            with gzip.open(path, "rt", newline="") as fh:
+                rows = list(csv.reader(fh))[1:]
+        accn = {n[7] for n in new}
+        rows = [r for r in rows if r[7] not in accn] + [[str(x) for x in n] for n in new]
+        with gzip.open(path, "wt", newline="") as fh:
+            w = csv.writer(fh)
+            w.writerow(INSIDER_COLS)
+            w.writerows(rows)
+    return {"since": since, "docs_read": docs, "buys": len(new)}
+
+
+def load_sic() -> dict:
+    return {int(k): (int(v) if str(v or "").isdigit() else None) for k, v in (read_json(cpath("sec", "sic.json"), {}) or {}).items()}
+
+
 def fetch_all(members: dict, insiders=True):
     n_ok = 0
     for i, (t, m) in enumerate(sorted(members.items())):
@@ -231,7 +306,8 @@ def fetch_all(members: dict, insiders=True):
         if i % 50 == 0:
             print(f"  sec {i}/{len(members)} {t}", file=sys.stderr)
     n_ins = fetch_insiders({int(m["cik"]) for m in members.values()}) if insiders else 0
-    return {"companies_ok": n_ok, "insider_rows": n_ins}
+    rec = recent_form4(members) if insiders else {}
+    return {"companies_ok": n_ok, "insider_rows": n_ins, "recent_form4": rec}
 
 
 if __name__ == "__main__":

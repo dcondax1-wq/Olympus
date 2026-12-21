@@ -73,8 +73,11 @@ def instant(rows) -> pd.DataFrame:
     return df.sort_values("end").reset_index(drop=True)
 
 
-def _asof_series(df: pd.DataFrame, dates: pd.DatetimeIndex, col="val") -> pd.Series:
-    """Value known on each date (latest filed <= date; among those the latest period end)."""
+MAX_AGE_DAYS = 500          # a figure older than this (a company that stopped filing) is treated as unknown
+
+
+def _asof_series(df: pd.DataFrame, dates: pd.DatetimeIndex, col="val", max_age=MAX_AGE_DAYS) -> pd.Series:
+    """Value known on each date (latest filed <= date; among those the latest period end); unknown once stale."""
     if df is None or df.empty:
         return pd.Series(float("nan"), index=dates)
     d = df.copy()
@@ -84,7 +87,10 @@ def _asof_series(df: pd.DataFrame, dates: pd.DatetimeIndex, col="val") -> pd.Ser
     d["end_max"] = d["end"].cummax()
     d = d[d["end"] == d["end_max"]]
     s = pd.Series(d[col].values, index=d["filed"].values)
-    return s.reindex(s.index.union(dates)).ffill().reindex(dates)
+    when = pd.Series(d["filed"].values, index=d["filed"].values)
+    v = s.reindex(s.index.union(dates)).ffill().reindex(dates)
+    age = (pd.Series(dates, index=dates) - when.reindex(when.index.union(dates)).ffill().reindex(dates)).dt.days
+    return v.where(age <= max_age)
 
 
 def company_panel(facts: dict, dates: pd.DatetimeIndex) -> dict:

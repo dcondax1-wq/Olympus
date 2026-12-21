@@ -40,8 +40,10 @@ def load_real() -> Data:
     keep = [t for t in tick if t in px.columns]
     facts = {t: sec_data.load_facts(mem[t]["cik"]) for t in keep}
     subs = {t: sec_data.load_subs(mem[t]["cik"]) for t in keep}
-    return Data(px[keep], raw.reindex(columns=keep), hi.reindex(columns=keep), lo.reindex(columns=keep), bench,
-                facts, subs, sec_data.load_insiders(), {t: mem[t]["cik"] for t in keep})
+    d = Data(px[keep], raw.reindex(columns=keep), hi.reindex(columns=keep), lo.reindex(columns=keep), bench,
+             facts, subs, sec_data.load_insiders(), {t: mem[t]["cik"] for t in keep})
+    d.sic = sec_data.load_sic()
+    return d
 
 
 def _dates_with_today(base: pd.DatetimeIndex, last: pd.Timestamp) -> pd.DatetimeIndex:

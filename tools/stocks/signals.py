@@ -56,6 +56,7 @@ class Data:
         self.insiders = insiders                # DataFrame filed, cik, owner, value, accn
         self.tickers = list(px.columns)
         self._fund = {}
+        self.sic = {}                           # cik -> SIC code (financials out of quality)
 
     # ---------- helpers ----------
     def month_ends(self, start="2010-01-01"):
@@ -119,8 +120,13 @@ class Data:
         return -v.reindex(dates, method="ffill")
 
     def sig_quality(self, dates):
+        """Novy-Marx leaves out financials (banks / insurers have no meaningful gross profit): SIC 6000-6799."""
         f = self.fund(dates)
-        return f["ttm_gp"] / f["assets"]
+        q = f["ttm_gp"] / f["assets"]
+        fin = [t for t in self.tickers if 6000 <= (self.sic.get(self.ciks.get(t)) or 0) <= 6799]
+        if fin:
+            q[fin] = np.nan
+        return q
 
     def sig_value(self, dates):
         f = self.fund(dates)
