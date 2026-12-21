@@ -59,6 +59,7 @@ timers changed. Only if you once typed the optional `schtasks ... RUN_MONEY.bat`
 | `NO_CHART_MODE.bat` | `tools\bat\NO_CHART_MODE.bat` | menu M -> 23 |
 | `ONE_TIME_SETUP.bat` | `tools\bat\ONE_TIME_SETUP.bat` | menu M -> 26 |
 | `PC_CARE.bat` | `tools\bat\PC_CARE.bat` | menu 13 |
+| `PC_MAKEOVER.bat` | `tools\bat\PC_MAKEOVER.bat` | menu M -> 51 |
 | `PC_DOCTOR.bat` | `tools\bat\PC_DOCTOR.bat` | menu M -> 2 |
 | `POSTCARD_SETUP.bat` | `tools\bat\POSTCARD_SETUP.bat` | menu M -> 40 |
 | `POSTCARD_STOP.bat` | `tools\bat\POSTCARD_STOP.bat` | menu M -> 41 |
@@ -73,6 +74,7 @@ timers changed. Only if you once typed the optional `schtasks ... RUN_MONEY.bat`
 | `UNDO_BOTS_BACK.bat` | `tools\bat\UNDO_BOTS_BACK.bat` | menu M -> 8 |
 | `UNDO_LIVE_LINK.bat` | `tools\bat\UNDO_LIVE_LINK.bat` | menu M -> 16 |
 | `UNDO_PC_TUNE.bat` | `tools\bat\UNDO_PC_TUNE.bat` | menu M -> 20 |
+| `UNDO_PC_MAKEOVER.bat` | `tools\bat\UNDO_PC_MAKEOVER.bat` | menu M -> 52 |
 | `NO_FLASH.bat` | `tools\bat\NO_FLASH.bat` | menu M -> 45 |
 | `WINDOWS_AUDIT.bat` (new, night-argus) | `tools\bat\WINDOWS_AUDIT.bat` | menu M -> 46 (read only; docs/ARGUS.md) |
 | `PC_SETUP.bat` (new, night-pcsetup) | `tools\bat\PC_SETUP.bat` | menu M -> 47 (fixes; tools/pc_setup.py, docs/PC_SETUP.md) |

@@ -19,7 +19,7 @@ the only live actions. Reply rules as CLAUDE.md: one short table, $ where it mat
 2. Tell him (short table: account | in NinjaTrader | armed | 7-day clock), the money at stake if red (the Rapids' 7-day rule =
    $194.40 of fees; LIT's London window 02:00-08:00 ET holds most of its trades), then ONLY the NEXT CLICK line, word for word, and
    "say done". Do not list every later click unless he asks; the tool orders them worst first:
-   PC silent -> BOTS_BACK.bat; NinjaTrader closed -> BOTS_BACK.bat; no live data or an account missing -> NinjaTrader Connections ->
+   PC silent -> tools\bat\BOTS_BACK.bat; NinjaTrader closed -> tools\bat\BOTS_BACK.bat; no live data or an account missing -> NinjaTrader Connections ->
    click every connection not connected; listed but still frozen -> right-click the MNQ 5-minute chart -> Reload NinjaScript;
    'Connect on startup' OFF -> Connections -> Configure -> tick it on every connection (once).
 3. After his "done": the PC posts every ~15 min. Run `python3 tools/run_everything.py` again on the next post (check the post time

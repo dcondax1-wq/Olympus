@@ -118,6 +118,25 @@ def test_cases():
           any("ATLAS 25K is on but not armed" in i for i in ru["issues"]) and not ru["green"], ru["issues"])
     check("f. a hidden bot's key never becomes an account row", all(a["key"] != "hiddenbot" for a in r["accounts"]), r["accounts"])
 
+    # 2026-12-20: the PC sat on 12-15 code (655 commits) and that code counts NinjaTrader's Simulation connection for 'Connect
+    # on startup' (the owner's NinjaTrader has no Configure for it): old code = no autostart ask, one UPDATE.bat click instead
+    a = copy.deepcopy(d)
+    a["ck"] = {"nt": [1, 1, 0], "up": {"v": "abc1234"}}
+    old = R.check(a, NOW, off_days=(), hide=("hiddenbot",), code={"sha": "abc1234", "days": 5.0, "behind": 655, "sim_fix": False})
+    new = R.check(a, NOW, off_days=(), hide=("hiddenbot",), code={"sha": "abc1234", "days": 0.2, "behind": 3, "sim_fix": True})
+    unk = R.check(a, NOW, off_days=(), hide=("hiddenbot",), code={})
+    check("g. old PC code: no 'Connect on startup' ask, ONE UPDATE.bat click with the days and updates waiting",
+          old["autostart"] is None and R.CLICK["autostart"] not in [old["next"]] + old["then"] and R.CLICK["update"] in [old["next"]] + old["then"]
+          and any("5 days ago (655 updates waiting" in i for i in old["issues"]), old)
+    check("g. current PC code: the real 'Connect on startup' ask stays, no update click", new["autostart"] is False
+          and R.CLICK["autostart"] in [new["next"]] + new["then"] and R.CLICK["update"] not in [new["next"]] + new["then"], new)
+    check("g. unknown PC code (git cannot tell): behaves as before (ask kept, no update click)", unk["autostart"] is False
+          and R.CLICK["update"] not in [unk["next"]] + unk["then"], unk)
+    check("g. BOTS_BACK is named by its real place (tools\\bat, or TRADE_HOME M -> 7), not 'on the desktop'",
+          "on the desktop" not in R.CLICK["pc"] + R.CLICK["bot"] and "tools\\bat\\BOTS_BACK.bat" in R.CLICK["bot"])
+    ci = R.code_info("zzz-not-a-sha")
+    check("g. code_info: a junk sha = {} (unknown), never raises", ci == {}, ci)
+
 
 def test_junk_and_cli():
     ok = True

@@ -306,9 +306,9 @@ def runs(pwsh, strict: bool):
         check(f"main PC: OneDrive, NinjaTrader, the bot, Obsidian, the unknown tool and the machine-wide entries were NOT touched{tag}",
               all(f"{APPROVED}|{n}" not in w["reg"] for n in ("OneDrive", "NinjaTrader", "LiquidityEngineBot", "Obsidian", "MysteryTool", "SecurityHealth", "SupportAssist")))
         check(f"main PC: Discord (already off) is unchanged{tag}", approved(w, "Discord") == off)
-        check(f"main PC: background apps off, transparency off (it was 1), visual effects best performance, window animation off{tag}",
+        check(f"main PC: background apps off, transparency off (it was 1), visual effects custom (sharp text kept), window animation off{tag}",
               w["reg"][CUR + "BackgroundAccessApplications|GlobalUserDisabled"]["v"] == 1 and w["reg"][CUR + "Themes\\Personalize|EnableTransparency"]["v"] == 0
-              and w["reg"][CUR + "Explorer\\VisualEffects|VisualFXSetting"]["v"] == 2 and w["reg"]["HKCU:\\Control Panel\\Desktop\\WindowMetrics|MinAnimate"]["v"] == "0")
+              and w["reg"][CUR + "Explorer\\VisualEffects|VisualFXSetting"]["v"] == 3 and w["reg"]["HKCU:\\Control Panel\\Desktop|FontSmoothing"]["v"] == "2" and w["reg"]["HKCU:\\Control Panel\\Desktop\\WindowMetrics|MinAnimate"]["v"] == "0")
         check(f"main PC: no machine-wide (HKLM) registry value was written{tag}", not [k for k in w["reg"] if k.startswith("HKLM:") and w["reg"][k] != wd["reg"].get(k)])
         check(f"main PC: two search-indexing tasks (SYSTEM, weekdays) and, because it is market time, WSearch is stopped{tag}",
               set(w["tasks"]) == {"LiquidityEngine-IndexPause", "LiquidityEngine-IndexResume"} and "Stop-Service -Name WSearch" in w["tasks"]["LiquidityEngine-IndexPause"]["args"]

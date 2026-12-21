@@ -31,14 +31,41 @@ AR_ID = {"lit": ["mffu50k_eval", "lit"]}          # "ar" key -> the ids NinjaTra
 SILENT_S = 20 * 60                                # the PC posts every ~15 min (botlight: late / silent)
 
 CLICK = {
-    "pc": "Check the PC is on and awake, then double-click BOTS_BACK.bat on the desktop (it opens NinjaTrader, waits for live bars, "
-          "starts the bot). Log in to NinjaTrader if it asks.",
-    "bot": "Double-click BOTS_BACK.bat on the desktop (it opens NinjaTrader if closed, waits for live bars, starts the bot).",
+    "pc": "Check the PC is on and awake, then in the bot folder double-click tools\\bat\\BOTS_BACK.bat (or TRADE_HOME.bat -> M -> 7): "
+          "it opens NinjaTrader, waits for live bars, starts the bot. Log in to NinjaTrader if it asks.",
+    "bot": "In the bot folder double-click tools\\bat\\BOTS_BACK.bat (or TRADE_HOME.bat -> M -> 7): it opens NinjaTrader if closed, "
+           "waits for live bars, starts the bot.",
     "connect": "In NinjaTrader: Connections -> click every connection that is not connected.",
     "reload": "Right-click the MNQ 5-minute chart -> Reload NinjaScript (or remove and re-add LE_BarFeed on it).",
     "autostart": "In NinjaTrader: Connections -> Configure -> tick 'Connect on startup' on every connection -> OK (once; then a "
                  "restart reconnects by itself).",
+    "update": "When no trade is open, double-click UPDATE.bat in the bot folder (about 5 minutes; the bot restarts and re-arms "
+              "itself, as on 12-15).",
 }
+SIM_FIX = "d25a891cb"     # engine/pc_checklist: 'Connect on startup' ignores Simulation / Playback (the owner's MFFU accounts
+                          # run on NinjaTrader's Simulation connection, which has no Configure): older PC code = false alarm
+BEHIND_DAYS = 2           # the PC's code older than this (and newer code waiting) = one UPDATE.bat
+
+
+def code_info(sha) -> dict:
+    """The PC's git commit (ck.up.v) against this checkout's HEAD: {"sha", "days" (age of the PC's commit), "behind"
+    (commits), "sim_fix" (has SIM_FIX)}; {} when git cannot tell (unknown commit, no git)."""
+    import subprocess
+    sha = str(sha or "").strip()
+    if not sha or not all(c in "0123456789abcdef" for c in sha.lower()):
+        return {}
+    def git(*a):
+        return subprocess.run(["git", "-C", ROOT, *a], capture_output=True, text=True, timeout=20)
+    try:
+        t = git("log", "-1", "--format=%ct", sha)
+        if t.returncode != 0 or not t.stdout.strip():
+            return {}
+        n = git("rev-list", "--count", f"{sha}..HEAD")
+        fx = git("merge-base", "--is-ancestor", SIM_FIX, sha)
+        return {"sha": sha, "days": round((time.time() - int(t.stdout.strip())) / 86400, 1),
+                "behind": int(n.stdout.strip() or 0) if n.returncode == 0 else None, "sim_fix": fx.returncode == 0}
+    except Exception:  # noqa: BLE001
+        return {}
 
 
 def _d(x) -> dict:
@@ -96,17 +123,19 @@ def _act(c: dict, now: int):
     return c.get("act")
 
 
-def check(post, now=None, off_days=None, hide=None) -> dict:
+def check(post, now=None, off_days=None, hide=None, code=None) -> dict:
     """Pure: the newest PC post (None = nothing heard in the feed window) -> {"pc", "data", "accounts": [...], "autostart",
-    "issues": [...], "next": the one click (or ""), "then": [later clicks], "green": bool}. Never raises."""
+    "issues": [...], "next": the one click (or ""), "then": [later clicks], "green": bool}. Never raises.
+    code = code_info(the PC's ck.up.v) ({} = unknown): an old PC gets the UPDATE.bat click, and its 'Connect on startup' flag is
+    ignored when its code predates SIM_FIX (the owner's NinjaTrader has no Configure for Simulation)."""
     try:
-        return _check(post, now, off_days, hide)
+        return _check(post, now, off_days, hide, code)
     except Exception as e:  # noqa: BLE001
         return {"pc": f"could not read the PC post ({e.__class__.__name__})", "data": "", "accounts": [], "autostart": None,
                 "issues": ["unreadable post"], "next": CLICK["pc"], "then": [], "green": False}
 
 
-def _check(post, now, off_days, hide) -> dict:
+def _check(post, now, off_days, hide, code=None) -> dict:
     now = int(now or time.time())
     hide = tuple(hide) if hide is not None else _hidden()
     off_days = list(off_days) if off_days is not None else _off_days()
@@ -202,6 +231,13 @@ def _check(post, now, off_days, hide) -> dict:
             need("reload", "no live data with every account listed")
     nt3 = _l(_d(L.get("ck")).get("nt"))
     out["autostart"] = (bool(nt3[2]) if len(nt3) > 2 and nt3[2] is not None else None)
+    code = _d(code)
+    if code.get("sim_fix") is False:                # old PC code counts the Simulation connection: not a real ask
+        out["autostart"] = None
+    if code.get("days") is not None and code["days"] >= BEHIND_DAYS and (code.get("behind") or 0) > 0:
+        out["issues"].append(f"the PC runs code from {code['days']:.0f} days ago ({code['behind']} updates waiting; the daily "
+                             "auto-update has not run)")
+        clicks.append(CLICK["update"])
     if out["autostart"] is False:
         out["issues"].append("'Connect on startup' is OFF: the next NinjaTrader restart leaves real connections off again")
         clicks.append(CLICK["autostart"])
@@ -252,7 +288,7 @@ def main(argv=None) -> int:
         except Exception:  # noqa: BLE001
             cfg = None
         post, _err = T.pc_post(cfg)
-    r = check(post, a.now)
+    r = check(post, a.now, code=code_info(_d(_d(_d(post).get("ck")).get("up")).get("v")))
     print(json.dumps(r, indent=1) if a.json else render(r))
     return 0 if r.get("green") else 1
 

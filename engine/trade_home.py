@@ -529,6 +529,8 @@ MORE_TOOLS = (
     ("48", "Undo PC setup (puts back every setting it changed)", "tools/bat/UNDO_PC_SETUP.bat"),   # night-pcsetup 2026-12-15
     ("49", "ATLAS late entry ON (you type the phrase)", "tools/bat/LATE_ENTRY_ON.bat"),   # owner yes 2026-12-15 (E4)
     ("50", "ATLAS late entry OFF", "tools/bat/LATE_ENTRY_OFF.bat"),
+    ("51", "PC makeover: faster, sharp text, dark look, new wallpaper, tidy files", "tools/bat/PC_MAKEOVER.bat"),   # owner 2026-12-20
+    ("52", "Undo PC makeover", "tools/bat/UNDO_PC_MAKEOVER.bat"),
 )
 
 

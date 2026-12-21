@@ -65,7 +65,7 @@ def menu_files():
 def part_a():
     top = sorted(f for f in os.listdir(ROOT) if f.lower().endswith(".bat"))
     check("a. the top folder holds exactly the 13 kept .bat files", set(top) == KEEP, sorted(set(top) ^ KEEP))
-    check("a. 52 files live in tools/bat/", len(moved()) == 52, len(moved()))   # 2026-12-15: + LATE_ENTRY_ON, LATE_ENTRY_OFF; night-pcsetup: + PC_SETUP, UNDO_PC_SETUP; night-argus: + WINDOWS_AUDIT; day-ops2: + NT_OFF_ONEDRIVE, RESTORE_NEW_PC; day-makeroom: + MAKE_ROOM; day-privaterepo: + GITHUB_TOKEN
+    check("a. 54 files live in tools/bat/", len(moved()) == 54, len(moved()))   # 2026-12-20: + PC_MAKEOVER, UNDO_PC_MAKEOVER; 2026-12-15: + LATE_ENTRY_ON, LATE_ENTRY_OFF; night-pcsetup: + PC_SETUP, UNDO_PC_SETUP; night-argus: + WINDOWS_AUDIT; day-ops2: + NT_OFF_ONEDRIVE, RESTORE_NEW_PC; day-makeroom: + MAKE_ROOM; day-privaterepo: + GITHUB_TOKEN
 
 
 def part_b():

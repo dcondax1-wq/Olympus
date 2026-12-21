@@ -54,6 +54,26 @@ the site page `.../nq-dashboard/pc/`, section "Clean storage": it then fetches `
   < 2 GB, fix "Run tools/bat/CLEAN_STORAGE.bat") rides the normal heartbeat (`pc_health.storage`) and shows on Jarvis' System view.
 - Test: `python -X utf8 -m tests.test_clean_storage`.
 
+## PC MAKEOVER: faster, sharp text, dark look, tidy files (2026-12-20)
+Owner 12-20: "my computer is just very laggy. I don't like the background ... the font's not the best ... Files, settings, display,
+all of that I want fixed." ONE double-click: `tools/bat/PC_MAKEOVER.bat` (TRADE_HOME -> M -> 51; undo: `tools/bat/UNDO_PC_MAKEOVER.bat`,
+M -> 52). Runs `scripts/pc_makeover.ps1`:
+- Speed: PC_CARE with `-Yes` (its own undo: `UNDO_PC_TUNE.bat`).
+- Sharp text: ClearType on at once. ROOT CAUSE of the bad font: PC_CARE set `VisualFXSetting = 2` ("best performance"), which also
+  turns font smoothing off after a sign-out (jagged letters) and thumbnails off. PC_CARE now writes 3 (custom: animations off, text
+  smooth) plus `FontSmoothing 2` / `FontSmoothingType 2`.
+- Look: dark mode, accent from the wallpaper (not on title bars), the Olympus wallpaper (`tools/pc_look/wallpapers/olympus-orbit.jpg`,
+  also `aurora` and `graphite`, 3840x2160, made by `tools/pc_look/make_wallpapers.py`; copies in `%LOCALAPPDATA%\Olympus\wallpaper`),
+  JPEG at full quality, taskbar tidy (search icon, no Task View / Chat / Copilot / Widgets).
+- Screen: the best refresh rate at the current resolution (native resolution too when ONE screen reports its preferred mode); tested
+  first, then 15 seconds to press Y or it goes back. Text size: the screen's pixels per inch -> the Scale that reads best; if Windows
+  differs, Display settings opens at the end with the number.
+- Files: Desktop loose files (1+ day old) -> `Desktop\Files\<type>`, Downloads files 14+ days old -> `Downloads\Sorted\<type>`.
+  Never moved: shortcuts, .bat/.cmd/.ps1/.exe, folders, .csv/.zip/.json/.txt (TradingView exports for `tools/grab_tv_export.py`, the
+  OLYMPUS_BACKUP zip for `tools/update_from_zip.py`). Nothing deleted.
+- Before / after (memory, CPU, disk, days since restart, biggest memory users) + tips; `logs/pc_makeover.json`.
+Undo file: `%LOCALAPPDATA%\Olympus\pc_makeover_state.json` (old value saved before each change). Tests: `tests/test_pc_makeover.py`.
+
 ## PC_CARE: one icon that looks after THIS PC (both computers, 2026-11-04)
 `tools/bat/PC_CARE.bat` (runs `scripts\pc_care.ps1`; downloaded alone it fetches the script from the site's `pc/` page, like CLEAN_STORAGE).
 It finds the role by itself (**bot folder here = MAIN PC**; no bot folder and a Surface, or a small laptop with 8 GB or less = **SURFACE**;

@@ -420,7 +420,11 @@ function Invoke-Effects {
     if ($DryRun) { Say '..' 'Would ask: turn transparency and window animations off?'; return }
     if (-not (Ask-YN 'Turn transparency and window animations off (faster, cooler)? Y or N')) { Say '..' 'Visual effects left as they are'; return }
     [void](Care-Reg 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize' 'EnableTransparency' 0 'DWord' 'Transparency effects off')
-    [void](Care-Reg 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\VisualEffects' 'VisualFXSetting' 2 'DWord' 'Visual effects set to best performance (the rest applies after you sign out and in)')
+    # Custom (3), NOT 'best performance' (2): best performance also switches off font smoothing (jagged text) and thumbnails;
+    # owner 12-20 "the font's not the best". Animations stay off below; sharp ClearType text stays on (it costs nothing).
+    [void](Care-Reg 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\VisualEffects' 'VisualFXSetting' 3 'DWord' 'Visual effects: custom (animations off, sharp text and thumbnails kept)')
+    [void](Care-Reg 'HKCU:\Control Panel\Desktop' 'FontSmoothing' '2' 'String' 'Sharp text (font smoothing) on')
+    [void](Care-Reg 'HKCU:\Control Panel\Desktop' 'FontSmoothingType' 2 'DWord' 'ClearType text on')
     [void](Care-Reg 'HKCU:\Control Panel\Desktop\WindowMetrics' 'MinAnimate' '0' 'String' 'Window minimize / maximize animation off')
     [void](Care-Reg 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' 'TaskbarAnimations' 0 'DWord' 'Taskbar animations off')
 }
