@@ -1,6 +1,6 @@
 # Textbook LIT vs our LIT: RESULT (2026-12-21, research only, no live change)
 
-1. **Verdict: all 4 pre-registered variants FAIL** (PREREG.md, commit cc657d3b). None beats live LIT in both 2026 halves. All trade below 2 a week.
+1. **Verdict: all 5 variants FAIL** (PREREG.md, commit cc657d3b; O2 added post-hoc in addendum 26cd2d75). None beats live LIT in both 2026 halves. All trade below 2 a week.
 2. **Textbook LIT as the teachers write it** (HTF bias, inducement, sweep in the London/NY window, swing RBOS, FVG entry, target the opposing liquidity): 0.6 trades a week. It made +$180/month in Jan-Jun, then **-$698/month Jul-Oct (10 losses in a row)**. Placebo p 0.30 (random direction does as well).
 3. Entering at the break instead of the FVG (T2), or dropping the bias (T3), **loses in both 2026 halves**. T3 is the only one that makes money in 2021-25 (+$222/month, PF 1.21), and it loses $580-$703 a month in 2026.
 4. **Our LIT + 4H trend bias (O1)** skips 8 of the 13 fresh-window trades, including 6 of the 9 losers. Fresh: **-$767 instead of -$1,941**. 2021-25: +$46/month instead of +$31.
@@ -20,6 +20,7 @@
 | **O1 live LIT + 4H bias** | 1.52 | 4.16 / 2.25 / 0 / 1.08 | +1,636 / +747 / -358 / +46 | 1,163 / 1,538 / 3,908 | 13 | 33.6% / 24.4% | - |
 | **T1 textbook LIT** | 0.62 | 1.42 / 0 / 1.21 / 1.09 | +180 / -698 / +77 / +43 | 1,285 / 2,593 / 4,918 | 15 | 3.9% / 0.0% | 0.30 |
 | T2 textbook, entry at the RBOS | 1.05 | 0.73 / 0.19 / 2.37 / 1.16 | -226 / -844 / +812 / +128 | 2,093 / 3,133 / 6,506 | 17 | 0.0% / 0.0% | 0.21 |
+| O2 live LIT, skip minor sweeps with a major pool <= 2 ATR beyond (post-hoc) | 2.66 | 2.94 / 2.57 / 0.03 / 0.96 | +2,053 / +1,669 / -668 / -43 | 1,682 / 1,465 / 9,566 | 11 | 39.8% / 38.5% | - |
 | T3 textbook, no bias | 1.45 | 0.54 / 0.54 / 0.91 / 1.21 | -580 / -703 / -79 / +222 | 3,943 / 3,630 / 6,322 | 13 | 3.9% / 2.6% | 0.31 |
 
 - Win % (no breakevens counted for L0-5m): L0 26% / 38% / 8% / 27%; O1 28 / 35 / 0 / 27; T1 38 / 0 / 25 / 30; T2 26 / 12 / 44 / 31;
@@ -31,6 +32,11 @@
   that the 5m re-sim cannot rebuild, so they have no placebo.
 - Signal funnel (all days 2021-26): T1 265 signals -> 159 fills; first-setup skips: 399 against the bias, 382 no FVG in the break, 60 no 2R
   pool, 32 stop > 125 pts.
+
+**O2 (autopsy idea, "the first small pool is the inducement"):** loses money in both 2026 halves and in 2021-25 compared with live LIT
+(sensitivity N=1: +$2,569 / +$2,104 / -$75; N=3: +$1,907 / +$1,714 / -$13 a month; the verdict uses N=2 only). In the fresh window it
+skips 11-10, 11-16, 12-02 and does NOT skip the autopsy's 10-28 (swept the Asia high = a major pool), 12-01 or 12-03 (no unswept
+major pool within 2 ATR by the bot's own pool map at entry). The "wait for the major sweep" sub-variant needs an engine change and was not run.
 
 ## The 13 fresh-window live LIT trades (Oct 26 - Dec 18; includes live 11-16, 12-03, 12-15)
 
