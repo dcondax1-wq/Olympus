@@ -64,6 +64,9 @@ _backtest = the bot's rules replayed on futures data (costs in); paper / live = 
 
 ## Tested and rejected
 
+> [!failure]- 2026-12-21 NIGHT beyond-NQ A1-A3 ATLAS port on ES
+> 2026-12-21 NIGHT beyond-NQ A1-A3 ATLAS port on ES (EMA / SR / MD, k_of(MES), no tuning) (`research/quant/beyond1221/`, PREREG a3c406d9; 1 micro, $1.90 + 1 tick; P1 2021-25 (ES: 2025 Apr-Dec) / Jan-Jun / Jul-Oct16 / fresh): EMA 0.77 / 0.68 / 2.53 / 0.01, SR 1.25 / 0.79 / 0.59 / 1.18, MD 1.49 / 0.98 / 0.66 / 1.54; -$1 / -$10 / +$30 a month per micro, placebo p >= 0.06, DSR <= 0.04. REJECTED (as 11-30).
+
 > [!failure]- 2026-12-21 NIGHT quant study step 4, market-condition filters for LIT and ...
 > 2026-12-21 NIGHT quant study step 4, market-condition filters for LIT and ATLAS (20 daily signals: GEX z / sign / change, DIX, VIX, VIX change, VXN-VIX, VIX9D/VIX, VIX/VIX3M, VVIX, SKEW, VIX1D/VIX, COT leveraged / asset-manager change, NQ-ES, 10y change, curve, prior return, prior range, overnight share; skip the worst third picked on 2026 Jan-Jun): 40 filters, 0 candidates. In Jan-Jun no third of any signal lost money for either bot (only LIT by prior return: skipping it cost -$1,472/month in Jul-Oct). Diagnostic IC vs trade R: no signal has the same sign in all spans with |IC| >= 0.10. The bots' edge does not depend on any gauge we have; don't gate them on these.
 

@@ -71,8 +71,12 @@ _Built 2026-11-19 01:42, research/anatomy/explain.json._
 
 ## Rejected idea families
 
-225 entries from docs/TESTED_AND_REJECTED.md, newest first.
+229 entries from docs/TESTED_AND_REJECTED.md, newest first.
 
+- **2026-12-21 NIGHT beyond-NQ E1 F7 VIX1D/VIX overnight long on ES, unchanged ...**
+- **2026-12-21 NIGHT beyond-NQ L1 LIT port on ES, live settings scaled, no tuning ...** · [[Zlarior (LIT)]]
+- **2026-12-21 NIGHT beyond-NQ A1-A3 ATLAS port on ES** · [[ATLAS]]
+- **2026-12-21 NIGHT beyond-NQ structural flows**
 - **2026-12-21 NIGHT quant study F1 range-forecast ORB break ...**
 - **2026-12-21 NIGHT quant study F2 range-forecast failed-break fade**
 - **2026-12-21 NIGHT quant study F3 pre-FOMC drift**
