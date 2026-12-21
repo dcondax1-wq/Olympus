@@ -435,8 +435,8 @@ def run_one(sid, name, src, fn, kw, nbrs):
         fails.append("frequency outside 2-4/wk (add-on only)")
     return {"id": sid, "name": name, "source": src, "family": "trend", "data": "NQ/ES 5m TradingView exports, harness",
             "params": kw, "neighbours": nb, "variants": 4, "periods": per,
-            "es": {"periods": pes}, "placebo_p_side": v["placebo_dir"]["p"], "placebo_p_time": v["placebo_time"]["p"],
-            "dsr": v["dsr"].get("dsr"), "month_share_max": msh,
+            "es": {"net_2021_25": pes[0]["net"] if pes else 0.0, "periods": pes}, "placebo_p_side": v["placebo_dir"]["p"], "placebo_p_time": v["placebo_time"]["p"],
+            "dsr": v["dsr"].get("dsr"), "dsr_detail": v["dsr"], "month_share_max": msh, "role": "strategy",
             "eval": ev, "corr_live": corr,
             "by_year": st.attrs.get("by_year"), "all": st.loc["ALL"].to_dict(),
             "verdict": "SURVIVOR" if surv else "FAIL", "why": "; ".join(fails) if fails else "passes every gauntlet line"}
@@ -475,7 +475,11 @@ if __name__ == "__main__":
         res = json.load(open(os.path.join(HERE, "results.json")))
         if "--evals" in sys.argv:      # recompute the prop-fit numbers from the saved trades (no strategy re-run)
             for r in res:
-                r["eval"] = evals(pd.read_csv(os.path.join(HERE, f"trades_{r['id']}_NQ.csv")))
+                tr = pd.read_csv(os.path.join(HERE, f"trades_{r['id']}_NQ.csv"))
+                r["eval"] = evals(tr)
+                r["dsr_detail"] = H.deflated_sharpe(H.daily(tr, sym="NQ"), N_VARIANTS)
+                r["es"]["net_2021_25"] = r["es"]["periods"][0]["net"] if r["es"]["periods"] else 0.0
+                r.setdefault("role", "strategy")
             json.dump(res, open(os.path.join(HERE, "results.json"), "w"), indent=1, default=str)
         write_md(res)
     else:

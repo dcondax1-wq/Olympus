@@ -193,7 +193,8 @@
      "max_dd": 0.0,
      "win_pct": 100.0
     }
-   ]
+   ],
+   "net_2021_25": 363.0
   },
   "placebo_p_side": 0.5473,
   "placebo_p_time": 0.5473,
@@ -232,7 +233,11 @@
    "avgR": -0.054
   },
   "verdict": "FAIL",
-  "why": "periods 2021-10..2025-12, 2026H1, FRESH Oct17-Dec17; placebo side p 0.5473; placebo time p 0.5473; DSR 0.0128; month share None"
+  "why": "periods 2021-10..2025-12, 2026H1, FRESH Oct17-Dec17; placebo side p 0.5473; placebo time p 0.5473; DSR 0.0128; month share None",
+  "dsr_detail": {
+   "dsr": NaN
+  },
+  "role": "strategy"
  },
  {
   "id": "N1d",
@@ -387,7 +392,8 @@
    }
   ],
   "es": {
-   "periods": []
+   "periods": [],
+   "net_2021_25": 0.0
   },
   "placebo_p_side": 1.0,
   "placebo_p_time": 0.8507,
@@ -422,7 +428,11 @@
    "avgR": -0.041
   },
   "verdict": "FAIL",
-  "why": "periods 2021-10..2025-12, 2026H1, 2026Jul1-Oct16, FRESH Oct17-Dec17; placebo side p 1.0; placebo time p 0.8507; DSR 0.0; ES 2025 net <= 0; a neighbour loses 2021-25; month share None"
+  "why": "periods 2021-10..2025-12, 2026H1, 2026Jul1-Oct16, FRESH Oct17-Dec17; placebo side p 1.0; placebo time p 0.8507; DSR 0.0; ES 2025 net <= 0; a neighbour loses 2021-25; month share None",
+  "dsr_detail": {
+   "dsr": NaN
+  },
+  "role": "strategy"
  },
  {
   "id": "N2",
@@ -618,7 +628,8 @@
      "max_dd": 355.0,
      "win_pct": 0.0
     }
-   ]
+   ],
+   "net_2021_25": -11.0
   },
   "placebo_p_side": 0.6965,
   "placebo_p_time": 0.9303,
@@ -656,7 +667,11 @@
    "avgR": -0.24
   },
   "verdict": "FAIL",
-  "why": "periods 2021-10..2025-12, 2026H1, 2026Jul1-Oct16, FRESH Oct17-Dec17; placebo side p 0.6965; placebo time p 0.9303; DSR 0.0047; ES 2025 net <= 0; a neighbour loses 2021-25; month share None"
+  "why": "periods 2021-10..2025-12, 2026H1, 2026Jul1-Oct16, FRESH Oct17-Dec17; placebo side p 0.6965; placebo time p 0.9303; DSR 0.0047; ES 2025 net <= 0; a neighbour loses 2021-25; month share None",
+  "dsr_detail": {
+   "dsr": NaN
+  },
+  "role": "strategy"
  },
  {
   "id": "N3",
@@ -855,7 +870,8 @@
      "max_dd": 266.0,
      "win_pct": 33.3
     }
-   ]
+   ],
+   "net_2021_25": -764.0
   },
   "placebo_p_side": 0.592,
   "placebo_p_time": 0.7512,
@@ -894,7 +910,11 @@
    "avgR": -0.07
   },
   "verdict": "FAIL",
-  "why": "periods 2021-10..2025-12, 2026H1, FRESH Oct17-Dec17; placebo side p 0.592; placebo time p 0.7512; DSR 0.0051; ES 2025 net <= 0; a neighbour loses 2021-25; month share None"
+  "why": "periods 2021-10..2025-12, 2026H1, FRESH Oct17-Dec17; placebo side p 0.592; placebo time p 0.7512; DSR 0.0051; ES 2025 net <= 0; a neighbour loses 2021-25; month share None",
+  "dsr_detail": {
+   "dsr": NaN
+  },
+  "role": "strategy"
  },
  {
   "id": "N4",
@@ -1090,7 +1110,8 @@
      "max_dd": 284.0,
      "win_pct": 71.4
     }
-   ]
+   ],
+   "net_2021_25": -246.0
   },
   "placebo_p_side": 0.0149,
   "placebo_p_time": 0.0697,
@@ -1129,7 +1150,11 @@
    "avgR": 0.112
   },
   "verdict": "FAIL",
-  "why": "periods 2026H1; placebo time p 0.0697; DSR 0.4637; ES 2025 net <= 0; a neighbour loses 2021-25"
+  "why": "periods 2026H1; placebo time p 0.0697; DSR 0.4637; ES 2025 net <= 0; a neighbour loses 2021-25",
+  "dsr_detail": {
+   "dsr": NaN
+  },
+  "role": "strategy"
  },
  {
   "id": "N5",
@@ -1325,7 +1350,8 @@
      "max_dd": 2533.0,
      "win_pct": 24.6
     }
-   ]
+   ],
+   "net_2021_25": -3110.0
   },
   "placebo_p_side": 0.204,
   "placebo_p_time": 0.1095,
@@ -1364,6 +1390,10 @@
    "avgR": 0.037
   },
   "verdict": "FAIL",
-  "why": "periods 2021-10..2025-12, 2026H1, 2026Jul1-Oct16, FRESH Oct17-Dec17; placebo side p 0.204; placebo time p 0.1095; DSR 0.0886; ES 2025 net <= 0; month share 0.679"
+  "why": "periods 2021-10..2025-12, 2026H1, 2026Jul1-Oct16, FRESH Oct17-Dec17; placebo side p 0.204; placebo time p 0.1095; DSR 0.0886; ES 2025 net <= 0; month share 0.679",
+  "dsr_detail": {
+   "dsr": NaN
+  },
+  "role": "strategy"
  }
 ]
