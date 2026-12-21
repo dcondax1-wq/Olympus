@@ -1,0 +1,45 @@
+/* HOME extras (owner 2026-12-21): the Chart button beside 'Find anything' (THE one chart = nq/terminal.html, the Quant Terminal) and
+   the Portfolio card above the wallet (pfcard.js reads nq/hubs/portfolio.json). Same card language as the wallet (wallet.css): deep
+   card on black, a thin glowing edge, Inter; Spider Picks wears the Home / money neon purple, the Chart button the trading ice blue.
+   Light mode (theme.js html[data-scheme="light"]): the card stays deep like the wallet's cards. No gold. Transform / opacity only. */
+/* room for the card without pushing the wallet off one 402x874 screen: the date under the name, a 58 px peek (strips stay >= 56) */
+:root { --peek: 58px; }
+.w-hd { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
+.w-hd .w-date { margin: 1px 0 0; font-size: 12.5px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.w-top { margin-bottom: 8px; }
+.w-find { margin-bottom: 12px; }
+.w-find-row { display: flex; gap: 10px; align-items: stretch; }
+.w-find-row .w-find-box { flex: 1; min-width: 0; }
+.w-chart { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 48px; min-width: 48px; padding: 0 15px; border-radius: 14px; flex: none;
+  color: #CFEAFD; font: 600 15px/1 var(--font); background: rgb(75 175 241 / .14); box-shadow: inset 0 0 0 1px rgb(75 175 241 / .6), 0 0 18px -8px rgb(75 175 241 / .9); }
+.w-chart .ico { width: 20px; height: 20px; }
+.w-chart:active { transform: scale(.97); }
+html[data-scheme="light"] .w-chart { color: #1C6FA6; background: rgb(75 175 241 / .12); box-shadow: inset 0 0 0 1px rgb(28 111 166 / .55); }
+
+.pfc { --rgb: 177 140 255; position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: 12px; row-gap: 6px;
+  align-items: center; margin: 0 0 12px; padding: 10px 14px; border-radius: 18px; color: #FFFFFF; text-decoration: none; overflow: hidden; isolation: isolate;
+  background:
+    radial-gradient(120% 140% at 0% 0%, rgb(var(--rgb) / .42) 0%, rgb(var(--rgb) / .10) 46%, transparent 70%),
+    linear-gradient(160deg, #0E0F15 0%, #050507 100%);
+  box-shadow: inset 0 0 0 1px rgb(var(--rgb) / .55), inset 0 1px 0 rgb(255 255 255 / .12), 0 0 24px -8px rgb(var(--rgb) / .6); }
+.pfc::before { content: ""; position: absolute; inset: 0; z-index: -1; opacity: .5; background: repeating-radial-gradient(circle at 112% 140%, transparent 0 13px, rgb(var(--rgb) / .10) 13px 14px); }
+.pfc:active { transform: scale(.992); }
+.pfc-ic { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 11px; color: #E0D3FF;
+  background: rgb(var(--rgb) / .16); box-shadow: inset 0 0 0 1px rgb(var(--rgb) / .55); }
+.pfc-hd { min-width: 0; }
+.pfc-t { display: block; font: 650 18px/1.2 var(--font); letter-spacing: -0.01em; }
+.pfc-h { display: block; font-size: 10.5px; color: rgb(255 255 255 / .66); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pfc-spark { width: 44px; height: 30px; display: block; overflow: visible; }
+.pfc-spark .p { fill: none; stroke: #C084FC; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; filter: drop-shadow(0 0 4px rgb(192 132 252 / .7)); }
+.pfc-spark .b { fill: none; stroke: rgb(255 255 255 / .42); stroke-width: 1.3; stroke-dasharray: 3 3; }
+.pfc-l { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 13.5px; color: rgb(255 255 255 / .9); }
+.pfc-l span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pfc-l b { font-weight: 650; }
+.pfc-l b.pos { color: #7BE7B0; } .pfc-l b.neg { color: #FF9C91; }
+.pfc-tr { flex: none; margin-left: auto; font-style: normal; font-size: 12px; color: rgb(255 255 255 / .7); white-space: nowrap; }
+.pfc-tr:empty { display: none; }
+.pfc-tr:not(:empty) + .ico { margin-left: 0; }
+.pfc-l .ico { width: 16px; height: 16px; margin-left: auto; color: rgb(var(--rgb) / .9); flex: none; }
+html[data-scheme="light"] .pfc { box-shadow: inset 0 0 0 1px rgb(var(--rgb) / .6), inset 0 1px 0 rgb(255 255 255 / .14), 0 8px 22px -10px rgb(var(--rgb) / .6); }
+body.w-searching .pfc { display: none; }
+@media (prefers-reduced-motion: reduce) { .pfc:active, .w-chart:active { transform: none; } }

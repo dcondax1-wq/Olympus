@@ -159,6 +159,7 @@ AREAS["olympus"].append("fast_tabs")     # 12-13 night: instant tab switches (re
 AREAS["olympus"].append("thermo")        # 12-13 night: payout thermometer v2 (tags never overlap, right step words, liquid on the scale)
 AREAS["olympus"].append("agency_calm")   # 12-13 night: the Agency has no effects; its assistant box asks JARVIS
 AREAS["money"].append("ascend_home")   # the same suite: the money buckets never mixed, Freedom from real income only
+AREAS["money"].append("portfolio")   # owner 2026-12-21: the paper portfolio (tools/money/portfolio.py -> nq/hubs/portfolio.json), its page + Home card + Chart button (static, few s)
 AREAS["olympus"].append("ascend_bots") # day-ascend-bots 2026-12-09: PROJECT ASCEND 3.7 Bots HQ + 3.8 MFFU center (renaissance/bots.html, mffu.html, hqcore.js)
 AREAS["trading"].append("ascend_bots") # the same suite: live trades only, no slot id in trading/trades.json (tools/live_trades + trading_export)
 AREAS["fleet"].append("ascend_bots")   # the same suite: MFFU rules = mffu_rules.json, payout checks, keep-alive clocks

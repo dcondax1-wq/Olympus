@@ -9,8 +9,9 @@ A new page = one line in rooms.js and one line here (`tests/test_rooms_map.py` c
 - Trading - live bots and the NQ price - trading.html
 - MFFU center - every prop account: progress, cushion, payouts - mffu.html
 - Bots HQ - why each bot trades or waits - bots.html
+- NQ chart - THE one chart (Quant Terminal): candles, footprint, DOM, tape - ../nq/terminal.html
 - Live trades - each bot's open trade: entry, stop, target - ../nq/live.html
-- NQ desk - the live chart and both bots, from your PC - ../nq/
+- NQ desk - both bots live, from your PC - ../nq/
 - Activity - what happened, newest first - activity.html
 - Account details - each account's 7-day clock and P&L calendar - ../nq/accounts.html
 - Bot brains - every rule each bot checks, live - ../nq/brains.html
@@ -56,6 +57,7 @@ A new page = one line in rooms.js and one line here (`tests/test_rooms_map.py` c
 
 ## Money
 - Money - real money, cash flow, expenses - money.html
+- Spider Picks - stocks the spiders back: buy zone, stop, target, weight and the exact data why; every pick followed in the background vs NQ - portfolio.html
 - Payouts - each funded account's payout line - ../nq/payouts.html
 - Money plan - from evals to the next payout - ../business/plan.html
 - Ledger - payouts, costs, receipts - ../ledger/
