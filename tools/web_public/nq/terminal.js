@@ -112,8 +112,9 @@
     if (!this.yAuto) return;
     var lo = Infinity, hi = -Infinity, o = this.opt;
     for (var i = a; i <= b; i++) { var bar = V[i]; if (!bar) continue; if (bar.l < lo) lo = bar.l; if (bar.h > hi) hi = bar.h; }
-    if (o.focus && S.last != null) {                       // the footprint panel: a fixed price window around the last price (numbers stay readable)
-      var cells = Math.max(10, Math.floor(this.L.mh / 15)), half = cells * S.bucket / 2, mid = this.fx == null ? S.last : this.fx;
+    var cells = Math.max(10, Math.floor(this.L.mh / 15));
+    if (o.focus && S.last != null && (hi - lo) / S.bucket > cells) {   // the footprint panel: a price window around the last price when the bars do not fit (numbers stay readable)
+      var half = cells * S.bucket / 2, mid = this.fx == null ? S.last : this.fx;
       if (S.last > mid + half * 0.7 || S.last < mid - half * 0.7) mid = S.last;
       this.fx = mid; lo = mid - half; hi = mid + half;
     }
@@ -142,7 +143,7 @@
 
     // heatmap underlay: resting size (live depth) or the traded volume at each price (replay / no depth)
     if (S.tog.heat && o.heat) {
-      x.globalAlpha = fpOn ? 0.42 : 0.9;
+      x.globalAlpha = fpOn ? 0.16 : 0.9;
       if (S.books.length && S.mode === 'live') this.depthHeat(x, V, n);
       else for (i = a; i <= b; i++) {
         var cs2 = V[i].cells, xl = this.xOf(i, n) - sp / 2;
@@ -184,7 +185,7 @@
       for (k = back.length - 1; k >= 0; k--) x.lineTo(back[k][0], back[k][1]);
       if (started) { x.fillStyle = rgba(P.ice, P.light ? 0.06 : 0.045); x.fill(); }
       x.lineWidth = 1; band(2, rgba(P.ice, 0.28), [2, 4]); band(-2, rgba(P.ice, 0.28), [2, 4]); band(1, rgba(P.ice, 0.45), [5, 4]); band(-1, rgba(P.ice, 0.45), [5, 4]);
-      x.lineWidth = 1.6; band(0, P.ice); x.lineWidth = 1;
+      x.lineWidth = 1.6; if (!P.light) { x.shadowColor = P.ice; x.shadowBlur = 6; } band(0, P.ice); x.shadowBlur = 0; x.lineWidth = 1;
     }
 
     // LIT levels + sweep marks
@@ -216,7 +217,7 @@
         for (k = 0; k < B.cells.length; k++) {
           var c = B.cells[k], yT = this.yOf(c[0] + bk), yB = this.yOf(c[0]), hh = Math.max(1, yB - yT - (cellH > 4 ? 1 : 0)), dd = c[1] - c[2];
           if (yB < 0 || yT > L.mh + L.top) continue;
-          x.fillStyle = rgba(dd >= 0 ? P.up : P.down, 0.07 + 0.5 * Math.min(1, Math.abs(dd) / maxAbsD));
+          x.fillStyle = rgba(dd >= 0 ? P.up : P.down, (nums ? 0.07 : 0.14) + 0.55 * Math.min(1, Math.abs(dd) / maxAbsD));
           x.fillRect(cx0, yT, xr - cx0, hh);
           if (c[1] + c[2] > pv) { pv = c[1] + c[2]; poc = [yT, hh]; }
           if (imb.buy[c[0]]) { x.fillStyle = P.up; x.fillRect(xr - 2, yT, 2, hh); }
@@ -236,6 +237,21 @@
         var bw2 = Math.max(1, Math.min(sp * 0.72, sp - 1.5)), yo2 = this.yOf(B.o), yc2 = this.yOf(B.c);
         s.vl(cx, this.yOf(B.h), this.yOf(B.l), cc, sp < 4 ? 1 : 1);
         x.fillStyle = cc; x.fillRect(s.snap(cx - bw2 / 2), Math.min(yo2, yc2), Math.max(1 / s.d, s.snap(bw2)), Math.max(1 / s.d, Math.abs(yc2 - yo2)));
+      }
+    }
+
+    // big prints (the tape's >= 25-lot trades) as bubbles where they traded
+    if (o.vol && sp >= 5 && S.tape.length) {
+      var tfS = S.tf * 60, thr = Math.max(25, S.tapeMin, bigCut()), bi = n - 1, lastT = Infinity;
+      for (var q = S.tape.length - 1, cnt = 0; q >= 0 && cnt < 60; q--) {
+        var pz = S.tape[q]; if (pz.z < thr) continue;
+        if (pz.t > lastT + 1) bi = n - 1; lastT = pz.t;
+        while (bi > 0 && V[bi].t > pz.t) bi--;
+        if (bi < a || bi > b) { if (bi < a) break; continue; }
+        if (pz.t >= V[bi].t + tfS) continue;
+        var bx = this.xOf(bi, n) - sp / 2 + (pz.t - V[bi].t) / tfS * sp, by = this.yOf(pz.px), rr = Math.min(16, 2.5 + Math.sqrt(pz.z) * 0.75);
+        x.beginPath(); x.arc(bx, by, rr, 0, 6.2832);
+        x.fillStyle = rgba(pz.s > 0 ? P.up : P.down, 0.22); x.fill(); x.strokeStyle = rgba(pz.s > 0 ? P.up : P.down, 0.85); x.lineWidth = 1; x.stroke(); cnt++;
       }
     }
 
@@ -318,7 +334,7 @@
   Chart.prototype.legend = function (h) {
     var el = this.opt.legend; if (!el) return; var V = S.V, n = V.length; if (!n) { el.textContent = ''; return; }
     var i = h ? Math.max(0, Math.min(n - 1, Math.round(this.iAt(h.x, n)))) : n - 1, B = V[i], q = S.vw[i];
-    var key = [i, B.c, B.v, S.tf, S.mode].join('|'); if (key === this.lk) return; this.lk = key;
+    var key = [i, B.c, B.v, S.tf, S.mode, S.books.length > 0, phone(), S.tog.heat, S.tog.vwap].join('|'); if (key === this.lk) return; this.lk = key;
     while (el.firstChild) el.removeChild(el.firstChild);
     var add = function (txt, cls) { var sp = document.createElement('span'); if (cls) sp.className = cls; sp.textContent = txt; el.appendChild(sp); return sp; };
     var b0 = add('', ''); var bb = document.createElement('b'); bb.textContent = 'NQ1! · ' + (S.tf === 60 ? '1h' : S.tf + 'm'); b0.appendChild(bb);
@@ -381,6 +397,14 @@
     this.s.dirty = true; if (this.o) this.o.dirty = true; syncFlow();
   };
   Chart.prototype.reset = function () { this.sp = this.opt.sp0(); this.off = 0; this.yAuto = true; this.fx = null; this.s.dirty = true; if (this.o) this.o.dirty = true; syncFlow(); };
+
+  var cutAt = 0, cutV = 25;
+  /** the 98th percentile of the recent print sizes (recomputed at most twice a second) */
+  function bigCut() {
+    var now = performance.now(); if (now - cutAt < 500) return cutV; cutAt = now;
+    var z = S.tape.slice(-1500).map(function (p) { return p.z; }).sort(function (a, b) { return a - b; });
+    cutV = z.length ? z[Math.floor(z.length * 0.98)] : 25; return cutV;
+  }
 
   // ================================================================== DELTA + CVD pane (shares the main chart's time axis)
   function drawFlow(s) {
@@ -698,9 +722,9 @@
     var pr = S.prof, lvw = S.vw.length ? S.vw[S.vw.length - 1] : null, bars = S.done.concat(S.forming ? [S.forming] : []);
     var vol = 0, dl = 0, hi = -Infinity, lo = Infinity, st = 0;
     bars.forEach(function (b) { vol += b.v || 0; dl += b.d || 0; hi = Math.max(hi, b.h); lo = Math.min(lo, b.l); });
-    S.imb.forEach(function (m) { if (m) st += m.buyStacks.length + m.sellStacks.length; });
+    var ib = 0, is = 0; S.imb.forEach(function (m) { if (m) { st += m.buyStacks.length + m.sellStacks.length; ib += Object.keys(m.buy).length; is += Object.keys(m.sell).length; } });
     var rows = [['VWAP', lvw ? T.fmt(lvw.vw) : '–', 'i'], ['± 1 sd', lvw ? T.fmt(lvw.sd, 1) : '–'], ['VPOC', pr && pr.poc != null ? T.fmt(pr.poc) : '–', 'i'], ['VAH / VAL', pr && pr.vah != null ? T.fmt(pr.vah, 0) + ' / ' + T.fmt(pr.val, 0) : '–'],
-      ['Δ / vol', vol ? T.signed(dl) + ' / ' + T.kfmt(vol) : '–', dl >= 0 ? 'u' : 'd'], ['Range', isFinite(hi) ? T.fmt(hi - lo, 2) + ' pts' : '–'], ['Imb. stacks', String(st)]];
+      ['Δ / vol', vol ? T.signed(dl) + ' / ' + T.kfmt(vol) : '–', dl >= 0 ? 'u' : 'd'], ['Range', isFinite(hi) ? T.fmt(hi - lo, 2) + ' pts' : '–'], ['Imbalances', ib + ' buy · ' + is + ' sell' + (st ? ' · ' + st + ' stacked' : '')]];
     var key = JSON.stringify(rows); if (key === sessKey) return; sessKey = key;
     var dlEl = $('sess'); while (dlEl.firstChild) dlEl.removeChild(dlEl.firstChild);
     rows.forEach(function (r) { var dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = r[0]; dd.textContent = r[1]; if (r[2]) dd.className = r[2]; dlEl.appendChild(dt); dlEl.appendChild(dd); });
@@ -710,8 +734,10 @@
   function quant() {
     // levels
     var ul = clear($('lvList'));
-    if (!S.levels.length) li(ul, 'No levels for this day', '');
-    S.levels.forEach(function (l) { li(ul, l.k.toUpperCase() + ' ' + T.fmt(l.px, 2), l.t ? 'swept ' + l.t : l.read || '–', { 'data-hit': l.t ? '1' : '0', title: l.label + ': ' + l.read }); });
+    var lvs = S.levels.length ? S.levels : T.levels(S.room);
+    if (!lvs.length) li(ul, 'No levels published', '');
+    if (!S.levels.length && lvs.length && S.room) li(ul, 'levels of ' + String(S.room.day || ''), '');
+    lvs.forEach(function (l) { li(ul, l.k.toUpperCase() + ' ' + T.fmt(l.px, 2), l.t ? 'swept ' + l.t : l.read || '–', { 'data-hit': l.t ? '1' : '0', title: l.label + ': ' + l.read }); });
     // regime
     var rg = S.regime;
     if (rg) {

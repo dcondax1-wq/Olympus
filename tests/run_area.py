@@ -841,6 +841,7 @@ AREAS["privacy"].append("no_blitz_public"); AREAS["zenith"].append("no_blitz_pub
 AREAS["privacy"].append("public_post_ids"); AREAS["pc"].append("public_post_ids"); AREAS["privacy"].append("no_real_last4")   # lead 2026-12-03: no account last-4 / id on the PUBLIC post (site_privacy.no_last4)   # fix-blitzpublic 2026-12-03: no hidden bot (BLITZ) on the public site
 
 AREAS["nq"].append("orderflow_live")   # h8-ofpage 2026-12-02: Order Flow Live (nq/orderflow-live.*, oflivecore.js, tools/build_of_days.py -> nq/of_days.json)
+AREAS["nq"].append("quant_terminal")   # night-1221-quantview: the Quant Terminal (nq/terminal.*, tqcore.js): static + node + browser 1920x1080 / 402x874 / light / mocked live link (~1 min)
 AREAS["fleet"] += [x for x in ("rapid25_pair",) if x not in AREAS["fleet"]]   # wave-newaccts 2026-12-02: a 2nd Rapid EOD 25K, named apart everywhere
 
 
