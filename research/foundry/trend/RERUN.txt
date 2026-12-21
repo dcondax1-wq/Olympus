@@ -1,0 +1,3 @@
+python -X utf8 research/foundry/trend/run_trend.py
+# optional: --data <folder> points the harness at another data folder; --md --evals rebuilds tables, eval odds and dsr_detail from the saved trades.
+# The 6 rules are 5m stop-entry rules; when the foundry harness gives H.simulate_1m, the stop fills can move to 1m (needs a PREREG addendum first).
