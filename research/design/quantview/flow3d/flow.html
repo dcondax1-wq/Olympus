@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>3D Flow mockup</title>
+<style>
+:root{--ice:#7fd6ff;--ice2:#36a8e6;--up:#22d07d;--down:#ff4a5c;--text:#d6e2ee;--dim:#71849a;--line:rgba(127,214,255,.16);--panel:rgba(4,8,13,.72);
+--mono:ui-monospace,'SF Mono','JetBrains Mono',Menlo,Consolas,monospace;--sans:Inter,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#000;color:var(--text);font:13px/1.35 var(--sans);overflow:hidden}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+.top{position:fixed;left:0;right:0;top:0;z-index:3;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 18px 18px;background:linear-gradient(#000e 55%,#0000)}
+.ttl{font-weight:700;font-size:15px;letter-spacing:.2px}.sym{color:var(--dim);font:600 12px var(--mono)}
+.px{font:700 20px var(--mono);color:#fff;text-shadow:0 0 14px rgba(127,214,255,.55)}.chg{font:600 12px var(--mono);color:var(--down)}
+.seg{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:#05090e}
+.seg b{padding:6px 12px;font:600 12px var(--sans);color:var(--dim)}.seg b.on{background:linear-gradient(#0e4a78,#0a3355);color:#fff;box-shadow:inset 0 0 12px rgba(127,214,255,.35)}
+.chips{display:flex;gap:6px}.chips i{font-style:normal;padding:5px 10px;border-radius:20px;border:1px solid var(--line);color:var(--dim);font:600 11.5px var(--sans)}
+.chips i.on{color:#001018;background:var(--ice);border-color:var(--ice);box-shadow:0 0 16px rgba(127,214,255,.6)}
+.sp{flex:1}.live{font:700 10.5px var(--mono);color:var(--ice);border:1px solid rgba(127,214,255,.4);padding:3px 8px;border-radius:5px;letter-spacing:.8px}
+.lab{position:fixed;z-index:2;font:700 10px var(--mono);padding:2px 6px;border-radius:3px;background:rgba(0,0,0,.66);border:1px solid;white-space:nowrap;transform:translate(0,-50%);pointer-events:none}
+.ax{position:fixed;z-index:2;font:500 10px var(--mono);color:#5d7186;transform:translate(6px,-50%);pointer-events:none}
+.hud{position:fixed;z-index:3;bottom:18px;display:flex;gap:12px;left:18px;right:18px;align-items:flex-end;pointer-events:none}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.card h4{font:700 10px var(--sans);letter-spacing:1.4px;color:var(--dim);margin-bottom:8px}
+.ring{display:flex;gap:12px;align-items:center}.ring .n{font:700 17px var(--mono)}.ring small{display:block;color:var(--dim);font:500 11px var(--sans)}
+.meter{height:6px;border-radius:4px;background:var(--down);overflow:hidden;margin-top:8px;width:190px}.meter i{display:block;height:100%;background:var(--ice)}
+.bot .row{display:flex;justify-content:space-between;gap:18px;font:600 11.5px var(--mono);margin-top:4px}
+.note{position:fixed;z-index:3;right:18px;bottom:18px;font:500 10.5px var(--sans);color:#56687a;text-align:right;max-width:340px}
+@media (max-width:600px){
+ .top{padding:10px 14px 22px;gap:8px 10px}.px{font-size:17px}.seg b{padding:5px 10px}.chips{width:100%}.sp{display:none}
+ .hud{flex-direction:column;align-items:stretch;bottom:34px;left:12px;right:12px;gap:6px}.card{padding:8px 11px}.card h4{margin-bottom:5px}.ring svg{width:40px;height:40px}.ring .n{font-size:15px}.meter{width:100%;margin-top:6px}.bot .row{font-size:10.5px;margin-top:2px}
+ .note{left:12px;right:12px;bottom:10px;text-align:center;max-width:none}
+}
+</style></head><body>
+<canvas id="gl"></canvas>
+<div class="top">
+  <span class="ttl">Quant Terminal</span><span class="sym">NQ1! · CME</span><span class="px" id="px">–</span><span class="chg" id="chg"></span>
+  <span class="sp"></span>
+  <div class="seg"><b>Chart</b><b class="on">3D Flow</b></div>
+  <div class="chips" id="chips"><i data-v="skyline">Skyline</i><i data-v="canyon">Canyon</i><i data-v="terrain">Terrain</i></div>
+  <span class="live">● LIVE</span>
+</div>
+<div class="hud">
+  <div class="card"><h4>ORDER FLOW</h4>
+    <div class="ring"><svg width="54" height="54" viewBox="0 0 54 54"><circle cx="27" cy="27" r="22" fill="none" stroke="#10202e" stroke-width="6"/>
+      <circle id="arc" cx="27" cy="27" r="22" fill="none" stroke="#ff4a5c" stroke-width="6" stroke-linecap="round" transform="rotate(-90 27 27)" style="filter:drop-shadow(0 0 5px #ff4a5c)"/></svg>
+      <div><span class="n" id="cvd">–</span><small>CVD today · sellers in control</small></div></div>
+    <div class="meter"><i id="buy"></i></div>
+  </div>
+  <div class="card bot"><h4>BOT VISION · EXAMPLE</h4>
+    <div class="row"><span style="color:var(--ice)">LIT · ONL sweep</span><span>reclaim = entry</span></div>
+    <div class="row"><span style="color:var(--down)">stop under the sweep</span><span style="color:var(--up)">target VWAP</span></div>
+  </div>
+</div>
+<div class="note">Mockup · recorded Dec 15 session (real footprint volume) · book walls and the bot trade are illustrations</div>
+<script src="nq/tqcore.js"></script>
+<script type="module">
+import * as THREE from './jarvis/three.module.min.js';
+import { EffectComposer } from './olympus/three-addons/EffectComposer.js';
+import { RenderPass } from './olympus/three-addons/RenderPass.js';
+import { UnrealBloomPass } from './olympus/three-addons/UnrealBloomPass.js';
+THREE.ColorManagement.enabled = false;
+const Q = new URLSearchParams(location.search), VIEW = Q.get('v') || 'skyline', W = innerWidth, H = innerHeight, PHONE = W < 600;
+document.querySelectorAll('#chips i').forEach(e => e.classList.toggle('on', e.dataset.v === VIEW));
+const T = window.TQ, st = T.parseStrip(await (await fetch('nq/of_strip.json')).json()), room = await (await fetch('nq/of_room.json')).json();
+const B = st.bars, n = B.length, bk = st.bucket, vw = T.vwap(B, bk), pr = T.profile(B, bk), cv = T.cvd(B);
+let lo = 1e9, hi = -1e9, vmax = 0; B.forEach(b => { lo = Math.min(lo, b.l); hi = Math.max(hi, b.h); b.cells.forEach(c => vmax = Math.max(vmax, c[1] + c[2])); });
+lo -= 12; hi += 12; const mid = (lo + hi) / 2, KY = 42 / (hi - lo);
+const X = i => i - n / 2, Y = p => (p - mid) * KY, last = B[n - 1];
+const ICE = 0x7fd6ff, ICE2 = 0x36a8e6, RED = 0xff4a5c, GRN = 0x22d07d;
+const C = (hex, k = 1) => new THREE.Color(hex).multiplyScalar(k);
+document.getElementById('px').textContent = T.fmt(last.c, 2);
+document.getElementById('chg').textContent = T.signed(+(last.c - B[0].o).toFixed(2)) + ' since the open';
+const cl = cv[n - 1]; document.getElementById('cvd').textContent = T.signed(cl);
+let bs = 0, ss = 0; B.forEach(b => b.cells.forEach(c => { bs += c[1]; ss += c[2]; }));
+document.getElementById('buy').style.width = (100 * bs / (bs + ss)).toFixed(1) + '%';
+document.getElementById('arc').setAttribute('stroke-dasharray', (2 * Math.PI * 22 * Math.min(1, Math.abs(cl) / 4000)).toFixed(1) + ' 999');
+
+const R = new THREE.WebGLRenderer({ canvas: document.getElementById('gl'), antialias: true, powerPreference: 'high-performance' });
+R.setPixelRatio(devicePixelRatio || 1); R.setSize(W, H); R.outputColorSpace = THREE.LinearSRGBColorSpace; R.toneMapping = THREE.NoToneMapping; R.setClearColor(0x000000, 1);
+const scene = new THREE.Scene(); scene.fog = new THREE.FogExp2(0x000000, 0.0065);
+const cam = new THREE.PerspectiveCamera(PHONE ? 52 : 38, W / H, 0.1, 600);
+const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  gr.addColorStop(0, '#fff'); gr.addColorStop(.18, 'rgba(255,255,255,.85)'); gr.addColorStop(.45, 'rgba(255,255,255,.22)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); })();
+const add = (m) => (scene.add(m), m);
+const glow = (pos, s, hex, k = 1, o = 1) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: C(hex, k), transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false })); sp.position.copy(pos); sp.scale.setScalar(s); return add(sp); };
+const tube = (pts, r, hex, k = 1, o = 1) => add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, 'catmullrom', .18), Math.max(60, pts.length * 6), r, 8, false),
+  new THREE.MeshBasicMaterial({ color: C(hex, k), transparent: o < 1, opacity: o, blending: o < 1 ? THREE.AdditiveBlending : THREE.NormalBlending, depthWrite: o >= 1 })));
+const line = (pts, hex, o = 1) => add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: hex, transparent: true, opacity: o, blending: THREE.AdditiveBlending })));
+const box = (w, h, d, pos, hex, k = 1, o = 1) => { const m = add(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial({ color: C(hex, k), transparent: o < 1, opacity: o, blending: o < 1 ? THREE.AdditiveBlending : THREE.NormalBlending, depthWrite: o >= 1 }))); m.position.copy(pos); return m; };
+const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+const labels = []; const label = (text, pos, color, cls = 'lab') => labels.push({ text, pos, color, cls });
+function dust(cx, cy, cz, sx, sy, sz, count = 1400, sz2 = .09) {
+  const g = new THREE.BufferGeometry(), a = new Float32Array(count * 3); let s = 7; const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  for (let i = 0; i < count; i++) { a[i * 3] = cx + (rnd() - .5) * sx; a[i * 3 + 1] = cy + (rnd() - .5) * sy; a[i * 3 + 2] = cz + (rnd() - .5) * sz; }
+  g.setAttribute('position', new THREE.BufferAttribute(a, 3));
+  add(new THREE.Points(g, new THREE.PointsMaterial({ color: C(ICE, .9), size: sz2, transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false })));
+}
+const lvls = (room.levels || []).filter(l => l && l.px > lo + 4 && l.px < hi - 4);
+const big = B.map((b, i) => [Math.abs(b.big || 0), i]).sort((a, z) => z[0] - a[0]).slice(0, 5).map(r => r[1]);
+const ex = (() => { let i = B.findIndex(b => b.hm === '10:20'); if (i < 0) i = 10; const b = B[i]; return { i, entry: b.l + 6, stop: b.l - 0.25, target: vw[i] ? vw[i].vw : b.h }; })();
+
+// ---------------------------------------------------------------- SKYLINE: every footprint cell a block, depth = volume, colour = who won it
+function skyline() {
+  const cells = []; B.forEach((b, i) => b.cells.forEach(c => cells.push([i, c[0], c[1], c[2]])));
+  const g = new THREE.BoxGeometry(.66, bk * KY * .82, 1); g.translate(0, 0, -.5);
+  const im = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({ color: 0xffffff }), cells.length);
+  const M = new THREE.Matrix4(), col = new THREE.Color(), dim = new THREE.Color(0x0b1826), ice = new THREE.Color(ICE), red = new THREE.Color(RED);
+  cells.forEach(([i, p, by, sl], k) => {
+    const v = by + sl, f = Math.sqrt(v / vmax), r = (by - sl) / Math.max(1, v), s = Math.min(1, Math.abs(r) * 2.4);
+    M.makeScale(1, 1, Math.max(.12, f * 10)); M.setPosition(X(i), Y(p + bk / 2), 0); im.setMatrixAt(k, M);
+    col.copy(dim).lerp(r >= 0 ? ice : red, .22 + .78 * s).multiplyScalar(.3 + 1.3 * f);
+    if (Math.abs(r) > .45 && v > vmax * .1) col.multiplyScalar(1.9);
+    im.setColorAt(k, col);
+  });
+  add(im);
+  B.forEach((b, i) => line([V3(X(i), Y(b.l), .05), V3(X(i), Y(b.h), .05)], 0x3a5672, .5));
+  const closes = B.map((b, i) => V3(X(i), Y(b.c), .5));
+  tube(closes, .08, 0xffffff, 1.5); tube(closes, .32, ICE, 1, .16);
+  const vp = []; B.forEach((b, i) => { if (vw[i]) vp.push(V3(X(i), Y(vw[i].vw), .35)); }); tube(vp, .06, ICE2, 1.4);
+  [1, -1].forEach(sd => line(B.map((b, i) => vw[i] ? V3(X(i), Y(vw[i].vw + sd * vw[i].sd), .3) : null).filter(Boolean), ICE2, .35));
+  label('VWAP ' + T.fmt(vw[n - 1].vw, 2), V3(X(n - 1) + 1.2, Y(vw[n - 1].vw), .35), '#36a8e6');
+  if (pr.poc != null) { box(n + 6, .05, .05, V3(0, Y(pr.poc + bk / 2), .25), 0xffffff, 1.3); label('POC ' + T.fmt(pr.poc, 2), V3(X(n - 1) + 1.2, Y(pr.poc + bk / 2), .25), '#f3f8fc');
+    const va = new THREE.Mesh(new THREE.PlaneGeometry(n + 6, (pr.vah - pr.val) * KY), new THREE.MeshBasicMaterial({ color: C(0x0e4a78, 1), transparent: true, opacity: .35, blending: THREE.AdditiveBlending, depthWrite: false }));
+    va.position.set(0, Y((pr.vah + pr.val) / 2), -11); add(va); }
+  for (let p = Math.ceil(lo / 50) * 50; p < hi; p += 50) { line([V3(X(-3), Y(p), -11), V3(X(n + 2), Y(p), -11)], 0x1a3550, .7); label(T.fmt(p, 0), V3(X(n + 2), Y(p), -11), '', 'ax'); }
+  lvls.forEach(l => { const c = l.side === 'high' ? RED : GRN; box(n + 8, .045, .045, V3(1, Y(l.px), .7), c, 1.6);
+    const pl = new THREE.Mesh(new THREE.PlaneGeometry(n + 8, 11), new THREE.MeshBasicMaterial({ color: C(c, .5), transparent: true, opacity: .05, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+    pl.rotation.x = Math.PI / 2; pl.position.set(1, Y(l.px), -4.8); add(pl);
+    label(l.name.toUpperCase() + ' ' + T.fmt(l.px, 2), V3(X(0) - 3.5, Y(l.px), .7), l.side === 'high' ? '#ff4a5c' : '#22d07d'); });
+  big.forEach(i => { const b = B[i], c = (b.big || 0) >= 0 ? ICE : RED; [.7, 1.3, 2.1].forEach((r, k) => { const t = new THREE.Mesh(new THREE.TorusGeometry(r, .035 - k * .008, 8, 64), new THREE.MeshBasicMaterial({ color: C(c, 1.6), transparent: true, opacity: [.95, .5, .22][k], blending: THREE.AdditiveBlending, depthWrite: false })); t.position.set(X(i), Y(b.c), .8); add(t); }); glow(V3(X(i), Y(b.c), .8), 2.2, c, 1.2, .8); });
+  // bot vision (example)
+  const ex0 = X(ex.i), ex1 = X(ex.i + 9);
+  [[ex.entry, ICE, 'ENTRY'], [ex.stop, RED, 'STOP'], [ex.target, GRN, 'TARGET']].forEach(([p, c, t]) => { box(ex1 - ex0, .09, .09, V3((ex0 + ex1) / 2, Y(p), 1.1), c, 1.7); label(t + ' ' + T.fmt(p, 2), V3(ex1 + .6, Y(p), 1.1), '#' + new THREE.Color(c).getHexString()); });
+  const holo = new THREE.Mesh(new THREE.PlaneGeometry(ex1 - ex0, (ex.target - ex.stop) * KY), new THREE.MeshBasicMaterial({ color: C(ICE, .6), transparent: true, opacity: .07, blending: THREE.AdditiveBlending, depthWrite: false }));
+  holo.position.set((ex0 + ex1) / 2, Y((ex.target + ex.stop) / 2), 1.05); add(holo); glow(V3(ex0, Y(ex.entry), 1.1), 2.6, ICE, 1.4);
+  for (let k = 0; k < 7; k++) { const i = n - 1 - k; glow(V3(X(i), Y(B[i].c), .55), k ? 1.6 - k * .18 : 4.2, k ? ICE : 0xffffff, k ? .9 - k * .1 : 1.6, k ? .7 : 1); }
+  const grid = new THREE.GridHelper(n + 40, 60, 0x0e2a44, 0x07131f); grid.position.set(0, Y(lo) - .5, -2); add(grid);
+  dust(0, 0, -2, n + 30, 60, 30);
+  if (PHONE) { cam.position.set(X(n * .86) + 11, Y(mid) + 8, 56); cam.lookAt(X(n * .8), Y(mid) + 1, -4); }
+  else { cam.position.set(X(n) + 6, Y(mid) + 15, 58); cam.lookAt(X(n * .53), Y(mid) - 2, -4); }
+}
+
+// ---------------------------------------------------------------- CANYON: fly down the price river, the order book rises as walls on both sides
+function canyon() {
+  const NP = Math.round((hi - lo) / bk), base = new Float32Array(NP);
+  pr.rows.forEach(r => { const k = Math.round((r[0] - lo) / bk); if (k >= 0 && k < NP) base[k] += r[1] + r[2]; });
+  const sm = Float32Array.from(base, (v, k) => { let s = 0, w = 0; for (let d = -4; d <= 4; d++) { const j = k + d; if (j >= 0 && j < NP) { const g = Math.exp(-d * d / 6); s += base[j] * g; w += g; } } return s / w; });
+  let smax = 0; sm.forEach(v => smax = Math.max(smax, v));
+  const cAt = x => { const f = Math.max(0, Math.min(n - 1, x + n / 2)), i = Math.floor(f), j = Math.min(n - 1, i + 1); return B[i].c + (B[j].c - B[i].c) * (f - i); };
+  const geo = new THREE.PlaneGeometry(n + 10, NP * bk * KY, (n + 10) * 3, NP * 2), pos = geo.attributes.position, cols = new Float32Array(pos.count * 3);
+  const ice = new THREE.Color(ICE), red = new THREE.Color(RED), dk = new THREE.Color(0x02060b), col = new THREE.Color();
+  for (let v = 0; v < pos.count; v++) {
+    const x = pos.getX(v), y = pos.getY(v), p = mid + y / KY, c = cAt(x - 5), k = Math.max(0, Math.min(NP - 1, Math.round((p - lo) / bk)));
+    const round = (Math.abs(p / 50 - Math.round(p / 50)) < .025 ? 1.6 : 0) + (Math.abs(p / 25 - Math.round(p / 25)) < .03 ? .5 : 0);
+    const wob = .75 + .25 * Math.sin(x * .37 + p * .05) * Math.cos(x * .11 - p * .021);
+    const valley = 1 - Math.exp(-Math.pow((p - c) / 14, 2));
+    const h = ((sm[k] / smax) * 7 + round * 2.2) * wob * valley;
+    pos.setZ(v, h); const f = Math.min(1, h / 8);
+    col.copy(dk).lerp(p > c ? red : ice, .15 + .85 * f).multiplyScalar(.16 + .95 * f); cols[v * 3] = col.r; cols[v * 3 + 1] = col.g; cols[v * 3 + 2] = col.b;
+  }
+  pos.needsUpdate = true; geo.setAttribute('color', new THREE.BufferAttribute(cols, 3)); geo.translate(5, 0, 0);
+  add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide })));
+  const wf = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: C(ICE, .5), wireframe: true, transparent: true, opacity: .06, blending: THREE.AdditiveBlending, depthWrite: false })); wf.position.z = .02; add(wf);
+  const river = B.map((b, i) => V3(X(i), Y(b.c), .35)); tube(river, .11, 0xffffff, 1.6); tube(river, .5, ICE, 1, .14);
+  const vp = []; B.forEach((b, i) => { if (vw[i]) vp.push(V3(X(i), Y(vw[i].vw), 1.4)); }); tube(vp, .07, ICE2, 1.5, .9);
+  big.forEach(i => { const b = B[i], c = (b.big || 0) >= 0 ? ICE : RED; [.8, 1.6, 2.6].forEach((r, k) => { const t = new THREE.Mesh(new THREE.RingGeometry(r, r + .06, 64), new THREE.MeshBasicMaterial({ color: C(c, 1.6), transparent: true, opacity: [.9, .45, .2][k], blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); t.position.set(X(i), Y(b.c), .4); add(t); }); });
+  glow(V3(X(n - 1), Y(last.c), .6), 3, 0xffffff, 1.4); glow(V3(X(n - 1), Y(last.c), .6), 6, ICE, .6, .5);
+  for (let k = 1; k < 10; k++) glow(V3(X(n - 1 - k), Y(B[n - 1 - k].c), .5), 1.8 - k * .12, ICE, .9, .6);
+  lvls.forEach(l => { const c = l.side === 'high' ? RED : GRN; box(n + 10, .05, .05, V3(5, Y(l.px), 3.2), c, 1.5); label(l.name.toUpperCase() + ' ' + T.fmt(l.px, 2), V3(X(n * .55), Y(l.px), 3.2), l.side === 'high' ? '#ff4a5c' : '#22d07d'); });
+  label('NQ ' + T.fmt(last.c, 2), V3(X(n - 1) - .5, Y(last.c), 1.6), '#ffffff');
+  label('ASK WALLS · sellers waiting above price', V3(X(n * .62), Y(hi - (hi - lo) * .12), 7), '#ff4a5c'); label('BID WALLS · buyers waiting below', V3(X(n * .3), Y(lo + (hi - lo) * .2), 7), '#7fd6ff');
+  dust(X(n * .3), Y(mid), 9, n * .8, 50, 14, 1600, .06);
+  cam.up.set(0, 0, 1);
+  if (PHONE) { cam.fov = 66; cam.position.set(X(n) + 26, Y(mid), 30); cam.lookAt(X(n * .3), Y(mid), 0); }
+  else { cam.fov = 50; cam.position.set(X(n) + 20, Y(mid) - 2, 22); cam.lookAt(X(n * .22), Y(mid) + 2, 0); }
+  cam.updateProjectionMatrix();
+}
+
+// ---------------------------------------------------------------- TERRAIN: the session as a landscape of volume, VWAP a light ribbon over it
+function terrain() {
+  const NP = Math.round((hi - lo) / bk), V = []; for (let i = 0; i < n; i++) V.push(new Float32Array(NP));
+  B.forEach((b, i) => b.cells.forEach(c => { const k = Math.round((c[0] - lo) / bk); if (k >= 0 && k < NP) V[i][k] = c[1] + c[2]; }));
+  const S = V.map((row, i) => Float32Array.from(row, (v, k) => { let s = 0, w = 0; for (let di = -1; di <= 1; di++) for (let dk = -3; dk <= 3; dk++) { const a = i + di, z = k + dk; if (a >= 0 && a < n && z >= 0 && z < NP) { const g = Math.exp(-(di * di) / 1.2 - (dk * dk) / 4); s += V[a][z] * g; w += g; } } return s / w; }));
+  let m = 0; S.forEach(r => r.forEach(v => m = Math.max(m, v)));
+  const hAt = (i, p) => { const k = Math.max(0, Math.min(NP - 1, Math.round((p - lo) / bk))), ii = Math.max(0, Math.min(n - 1, Math.round(i))); return Math.sqrt(S[ii][k] / m) * 11; };
+  const geo = new THREE.PlaneGeometry(n, NP * bk * KY, n * 2, NP); geo.rotateX(-Math.PI / 2);
+  const pos = geo.attributes.position, cols = new Float32Array(pos.count * 3), col = new THREE.Color();
+  const ramp = [[0, 0x02070d], [.18, 0x051c3d], [.42, 0x0b5fa3], [.7, 0x46c2ff], [1, 0xf3fbff]].map(([t, h]) => [t, new THREE.Color(h)]);
+  for (let v = 0; v < pos.count; v++) {
+    const x = pos.getX(v), z = pos.getZ(v), i = x + n / 2, p = mid - z / KY, h = hAt(i, p); pos.setY(v, h);
+    const f = h / 11; let a = ramp[0], b = ramp[ramp.length - 1]; for (let q = 1; q < ramp.length; q++) if (f <= ramp[q][0]) { a = ramp[q - 1]; b = ramp[q]; break; }
+    col.copy(a[1]).lerp(b[1], (f - a[0]) / Math.max(1e-6, b[0] - a[0])).multiplyScalar(.55 + 1.1 * f); cols[v * 3] = col.r; cols[v * 3 + 1] = col.g; cols[v * 3 + 2] = col.b;
+  }
+  pos.needsUpdate = true; geo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+  add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide })));
+  const wf = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: C(ICE, .55), wireframe: true, transparent: true, opacity: .09, blending: THREE.AdditiveBlending, depthWrite: false })); wf.position.y = .03; add(wf);
+  const path = B.map((b, i) => V3(X(i), hAt(i, b.c) + .45, -Y(b.c))); tube(path, .09, 0xffffff, 1.5); tube(path, .35, ICE, 1, .15);
+  const vp = []; B.forEach((b, i) => { if (vw[i]) vp.push(V3(X(i), hAt(i, vw[i].vw) + 3.2, -Y(vw[i].vw))); }); tube(vp, .1, ICE2, 1.6); tube(vp, .45, ICE2, 1, .12);
+  B.forEach((b, i) => { if (i % 3 === 0 && vw[i]) line([V3(X(i), hAt(i, vw[i].vw) + 3.2, -Y(vw[i].vw)), V3(X(i), hAt(i, vw[i].vw), -Y(vw[i].vw))], ICE2, .25); });
+  if (pr.poc != null) { const pp = []; for (let i = 0; i < n; i++) pp.push(V3(X(i), hAt(i, pr.poc) + .25, -Y(pr.poc + bk / 2))); tube(pp, .05, 0xffffff, 1.2, .8); label('POC ridge ' + T.fmt(pr.poc, 2), V3(X(n - 1) + 1, hAt(n - 1, pr.poc) + .4, -Y(pr.poc)), '#f3f8fc'); }
+  label('VWAP ' + T.fmt(vw[n - 1].vw, 2), vp[vp.length - 1].clone().add(V3(1, 0, 0)), '#36a8e6');
+  lvls.forEach(l => { const c = l.side === 'high' ? RED : GRN; box(n + 4, .05, .05, V3(0, .15, -Y(l.px)), c, 1.6); label(l.name.toUpperCase() + ' ' + T.fmt(l.px, 2), V3(X(0) - 2, .15, -Y(l.px)), l.side === 'high' ? '#ff4a5c' : '#22d07d'); });
+  glow(path[n - 1], 4.5, 0xffffff, 1.6); glow(path[n - 1], 10, ICE, .6, .5);
+  dust(0, 8, 0, n + 20, 24, 60, 1500);
+  if (PHONE) { cam.fov = 56; cam.position.set(X(n) + 22, 30, 16); cam.lookAt(X(n * .55), 0, -2); }
+  else { cam.position.set(X(n) + 20, 30, 44); cam.lookAt(X(n * .42), 0, -3); }
+  cam.updateProjectionMatrix();
+}
+
+({ skyline, canyon, terrain }[VIEW] || skyline)();
+cam.updateProjectionMatrix();
+const comp = new EffectComposer(R, new THREE.WebGLRenderTarget(W * R.getPixelRatio(), H * R.getPixelRatio(), { type: THREE.HalfFloatType, samples: 4 }));
+comp.addPass(new RenderPass(scene, cam));
+comp.addPass(new UnrealBloomPass(new THREE.Vector2(W, H), VIEW === 'terrain' ? .75 : VIEW === 'canyon' ? .6 : 1.0, .55, .42));
+const v = new THREE.Vector3();
+function place() {
+  const used = [];
+  labels.forEach(l => { if (!l.el) { l.el = document.createElement('div'); l.el.className = l.cls; l.el.textContent = l.text; if (l.color) { l.el.style.color = l.color; l.el.style.borderColor = l.color + '88'; } document.body.appendChild(l.el); }
+    v.copy(l.pos).project(cam); const x = (v.x + 1) / 2 * W, y = (1 - v.y) / 2 * H, ok = v.z < 1 && x > 4 && x < W - 30 && y > (PHONE ? 120 : 70) && y < H - (PHONE ? 210 : 110);
+    l.el.style.display = ok ? '' : 'none'; const lx = Math.min(W - l.el.offsetWidth - 6, x), w = l.el.offsetWidth; let ly = y;
+    if (ok) { for (let t = 0; t < 8; t++) { const hit = used.find(u => Math.abs(u.y - ly) < 17 && lx < u.x + u.w && lx + w > u.x); if (!hit) break; ly = hit.y + 17; } used.push({ x: lx, y: ly, w }); }
+    l.el.style.left = lx + 'px'; l.el.style.top = ly + 'px'; });
+}
+let f = 0; (function loop() { comp.render(); place(); if (++f < 4) requestAnimationFrame(loop); else window.READY = true; })();
+</script>
+</body></html>
