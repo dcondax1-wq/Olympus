@@ -5,8 +5,10 @@ every pick logged and graded (the background track record).
     python -m tools.stocks.prices --backfill            ONCE, in the background (~9 h on a free key): the 2010-today history
     python -X utf8 tools/stocks/nightly.py --no-fetch   re-rank from the caches only
     python -X utf8 tools/stocks/nightly.py --fixture    synthetic market: exercises everything, writes NOTHING public
+Without prices (no key yet) it runs tools/stocks/factor_proof.py (Fama-French / AQR series) + tools/stocks/sec_picks.py
+(SEC-only ranking, labelled not price-tested) and keeps status "pending_prices".
 
-Writes: tools/web_public/money/stock_factors.json (public: picks, levels, % results; no price series),
+Writes: tools/web_public/nq/hubs/stock_factors.json (public: picks, levels, % results; no price series),
 research/stocks/RESULT.md, research/stocks/lab_result.json, research/stocks/picks_log.jsonl.
 Research only: never places an order, never talks to a broker. Never raises (a failed step keeps the last good file).
 """
@@ -68,8 +70,8 @@ def grade_log(rows: list, px_of) -> list:
     both on one day: the cautious read), horizon passed = closed at that close. px_of(t) -> DataFrame close/high/low."""
     import pandas as pd
     for r in rows:
-        if r.get("status") != "open":
-            continue
+        if r.get("status") != "open" or not r.get("entry") or r.get("stop") is None or r.get("target") is None:
+            continue                                  # SEC-only pick without a price: graded once prices exist
         df = px_of(r["ticker"])
         if df is None or df.empty:
             continue
@@ -97,10 +99,13 @@ def add_picks(rows: list, ranks: list, asof: str) -> list:
     for p in ranks:
         if p["ticker"] in open_t:
             continue
+        tested = p.get("price_tested", True)
         rows.append({"id": f"{asof}-{p['ticker']}", "logged": _now().isoformat(), "asof": asof, "ticker": p["ticker"],
-                     "entry": p["last"], "buy_zone": p["buy_zone"], "stop": p["stop"], "target": p["target"],
+                     "entry": p.get("last"), "buy_zone": p.get("buy_zone_px", p["buy_zone"]),
+                     "stop": p.get("stop_px") if not tested else p["stop"], "target": p.get("target_px") if not tested else p["target"],
+                     "levels_pct": p.get("levels_pct"), "entry_source": p.get("last_source"), "nq_at_pick": p.get("nq_at_pick"),
                      "horizon_days": p["horizon_days"], "conviction": p["conviction"], "weight_pct": p["weight_pct"],
-                     "score": p["score"], "top_factors": p["top_factors"], "status": "open"})
+                     "score": p["score"], "top_factors": p["top_factors"], "price_tested": tested, "status": "open"})
     return rows
 
 
@@ -122,6 +127,119 @@ def pending_payload(universe_n: int, why: str) -> dict:
             "ranks": [], "why_pending": why,
             "note": "No picks until real prices have tested every signal. 'no edge' here means NOT YET PROVEN.",
             "track": track(read_log())}
+
+
+def nq_last() -> dict | None:
+    p = os.path.join(ROOT, "data", "NQ_1d.csv")
+    try:
+        with open(p, encoding="utf-8") as fh:
+            last = fh.read().strip().splitlines()[-1].split(",")
+        return {"close": float(last[4]), "date": dt.datetime.fromtimestamp(int(last[0]), dt.timezone.utc).date().isoformat()}
+    except (OSError, ValueError, IndexError):
+        return None
+
+
+def proof_factors(proof: dict, weights: dict) -> list:
+    """factor_proof -> the v1 'factors' list (+ extras). Judged on the long-only big-cap leg vs the market, out-of-sample."""
+    from tools.stocks.signals import CITES
+    out = []
+    for sid, t in proof["tests"].items():
+        lo, ls = t.get("long_only") or {}, t.get("long_short") or {}
+        leg = lo or ls
+        o = leg.get("oos", {})
+        out.append({"id": sid, "name": t["name"], "oos_years": round(o.get("n_periods", 0) / 12, 1), "hit_rate": o.get("hit_rate"),
+                    "annual_excess_pct": o.get("annual_excess_pct"), "sharpe": o.get("sharpe"), "n": o.get("n_periods", 0),
+                    "verdict": t.get("verdict", "no edge"), "weight": weights.get(sid, 0), "tested": "error" not in t,
+                    "proof": leg.get("source"), "judged_on": t.get("judged_on"), "dsr": t.get("dsr"),
+                    "is_excess_pct": leg.get("is", {}).get("annual_excess_pct"),
+                    "vs_nq_pct": (lo.get("vs_nq") or {}).get("annual_excess_pct"), "vs_nq_window": (lo.get("vs_nq") or {}).get("window"),
+                    "long_short_oos_pct": ls.get("oos", {}).get("annual_excess_pct"), "decades": lo.get("decades"),
+                    "max_dd_pct": o.get("max_dd_pct"), "cost_pct_per_year": t.get("cost_pct_per_year"), "paper": t.get("paper")})
+    for sid in ("insider", "pead"):
+        out.append({"id": sid, "name": {"insider": "Insider cluster buying (Form 4)", "pead": "Post-earnings drift"}[sid],
+                    "oos_years": 0, "hit_rate": None, "annual_excess_pct": None, "sharpe": None, "n": 0, "verdict": "no edge",
+                    "weight": 0, "tested": False, "paper": CITES[sid],
+                    "note": "no public return series to test it on: needs stock prices; shown as evidence on each pick, not scored"})
+    return out
+
+
+def write_proof_report(payload: dict, proof: dict, info: dict, uni: dict, prices_note: str, path=RESULT_MD):
+    L = ["# Stock lab: what the proof says", "",
+         f"Updated {payload['asof'][:16].replace('T', ' ')} UTC by `python -X utf8 tools/stocks/nightly.py`. "
+         f"Status: **{payload['status']}** (no stock price feed yet: {prices_note}).", "",
+         "Research only, not advice; money put in can be lost. Proof below comes from the academic return series every factor "
+         f"paper uses (Kenneth French's library, built from CRSP, through {proof['latest_month']}; AQR data sets). "
+         "Judged on the BIG-company, long-only side (what you can actually buy) against the whole US market, after costs.", "",
+         "## Signals: out-of-sample 2019 to now (fit years 2010-2018 shown too)", "",
+         "| Signal | 2019-now excess / yr | 2010-18 excess / yr | vs NQ futures / yr | Hit rate | Sharpe | Max DD | Haircut (DSR) | Verdict |",
+         "|---|---|---|---|---|---|---|---|---|"]
+    f2 = lambda x: "-" if x is None else f"{x:+.1f}%"  # noqa: E731
+    for f in payload["factors"]:
+        hr = "-" if f.get("hit_rate") is None else f"{100 * f['hit_rate']:.0f}%"
+        if not f.get("tested"):
+            L.append(f"| {f['name']} | - | - | - | - | - | - | - | not tested here ({f.get('note', '')}) |")
+            continue
+        L.append(f"| {f['name']} | {f2(f['annual_excess_pct'])} | {f2(f.get('is_excess_pct'))} | {f2(f.get('vs_nq_pct'))} | "
+                 f"{hr} | "
+                 f"{f['sharpe'] if f['sharpe'] is not None else '-'} | {f.get('max_dd_pct', '-')}% | {f.get('dsr', 0):.2f} | **{f['verdict']}** |")
+    L += ["", "By decade (big-cap long-only excess vs market, %/yr): " + "; ".join(
+        f"{f['id']} " + " ".join(f"{k}:{v:+.1f}" for k, v in (f.get("decades") or {}).items() if v is not None)
+        for f in payload["factors"] if f.get("decades")), "",
+        "## What this means", ""]
+    tested = [f for f in payload["factors"] if f.get("tested") and f.get("annual_excess_pct") is not None]
+    names = lambda fs: ", ".join(f["name"] for f in fs) or "none"  # noqa: E731
+    works = [f for f in tested if f["verdict"] == "works"]
+    both = [f for f in tested if (f.get("is_excess_pct") or 0) > 0 and f["annual_excess_pct"] > 0]
+    oos_only = [f for f in tested if f["annual_excess_pct"] > 0 and (f.get("is_excess_pct") or 0) <= 0]
+    lost = [f for f in tested if f["annual_excess_pct"] <= 0]
+    wts = (payload.get("model") or {}).get("weights") or {}
+    if works:
+        L.append(f"- **Works (full bar passed):** {names(works)}.")
+    else:
+        L.append(f"- **Nothing clears the full bar.** No factor beat the market after costs in both 2010-18 and 2019-now AND "
+                 f"survived the haircut for {proof['n_trials']} tests. Honest default for most of the money: the index (QQQ / SPY).")
+    L += [f"- **Positive in both halves (weak but steady):** {names(both)}.",
+          f"- **Helped only since 2019 (lost in 2010-18):** {names(oos_only)}: shown as evidence, not scored.",
+          f"- **Lost to the market since 2019 after costs:** {names(lost)}.",
+          f"- Today's ranking uses only factors computable from SEC data that were positive in 2010-18 (no peeking at 2019+): "
+          f"{', '.join(f'{k} {v:.0%}' for k, v in wts.items()) or 'none, so no ranking'}.",
+          "- Insider cluster buying and earnings drift have strong papers but no public return series: they need stock prices "
+          "to be tested here; they appear as evidence on each pick only.", ""]
+    if payload["ranks"]:
+        L += ["## Today's ranking (SEC data only, NOT price-tested yet)", "",
+              f"Score: profitability (gross profit / assets) from SEC filings, among {info.get('big_caps')} big US companies with data "
+              "(financials left out). Levels are % from YOUR entry: buy within 3% of today's price, stop -12%, target +20%, "
+              "about 6 months. Suggested size 4% each (a small satellite next to the index), low conviction.", "",
+              "| # | Stock | Profitability | Other evidence | Price used |", "|---|---|---|---|---|"]
+        for i, p in enumerate(payload["ranks"], 1):
+            ev = p["evidence"]
+            other = "; ".join(e["value"] for e in ev[1:])
+            L.append(f"| {i} | {p['ticker']} ({p.get('name', '')}) | {ev[0]['value']} | {other} | {p.get('last_source') or 'none yet'} |")
+        L += [""]
+    t = payload.get("track") or {}
+    L += ["## Track record", "", f"Every pick is logged in `research/stocks/picks_log.jsonl` ({t.get('logged', 0)} so far, since "
+          f"{t.get('since') or '-'}), with the NQ futures close at the time as a benchmark; graded on stop / target / horizon once prices exist.", "",
+          "## Getting real stock prices (switches the full single-stock tests on)", "",
+          "1. A free Tiingo key added to the environment's network secrets for api.tiingo.com (the code already sends it): "
+          "then run `python -m tools.stocks.prices --backfill` once (~9 h on the free plan) and the nightly does the rest.",
+          "2. TradingView daily exports of the stocks (like the NQ1!/ES1! files in data/).",
+          "3. NinjaTrader's free end-of-day data from the PC (bot-side code, later).", "",
+          "Built and waiting for prices (tested on a synthetic market, tests/test_stocks.py): point-in-time universe from SEC float "
+          f"records ({len(uni.get('members', {}))} companies 2009-2025), walk-forward single-stock tests of 7 signals with costs, "
+          "deflated-Sharpe haircut, combined model, picks with ATR stops, track-record grading.", "",
+          "## Honest caveats", "",
+          "- The academic series are portfolios of ALL big US stocks, value-weighted; our own stock picks hold 10 names, so "
+          "results will be noisier. Costs are estimates (Novy-Marx & Velikov 2016); taxes not in.",
+          "- 2019-now is ~8 years dominated by mega-cap tech: a factor can come back (value did in 2022) or not.",
+          "- The ranking's stop / target / horizon are risk rules, not tested levels: nothing about them has been backtested yet.",
+          "- Profitability per stock is gross profit / assets (Novy-Marx); the French series sorts on operating profit / book "
+          "equity: close siblings, not the same number.", "", "## Papers", ""]
+    L += [f"- **{f['name']}**: {f.get('paper')}" for f in payload["factors"]]
+    L += ["- Costs: Novy-Marx & Velikov (2016), A Taxonomy of Anomalies and Their Trading Costs, RFS 29(1)",
+          "- Haircut: Bailey & Lopez de Prado (2014), The Deflated Sharpe Ratio, J. Portfolio Management 40(5)"]
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write("\n".join(L) + "\n")
 
 
 def write_report(payload: dict, lab: dict | None, uni: dict, prices_note: str, path=RESULT_MD):
@@ -163,7 +281,7 @@ def write_report(payload: dict, lab: dict | None, uni: dict, prices_note: str, p
             for i, p in enumerate(payload["ranks"], 1):
                 L.append(f"| {i} | {p['ticker']} | {p['buy_zone'][0]}-{p['buy_zone'][1]} | {p['stop']} | {p['target']} | "
                          f"{p['horizon_days']} | {p['conviction']} | {p['weight_pct']:.0f}% | {p['why']} |")
-            L += ["", "Evidence per pick (signal values, SEC filing refs, dates) is in `tools/web_public/money/stock_factors.json`.", ""]
+            L += ["", "Evidence per pick (signal values, SEC filing refs, dates) is in `tools/web_public/nq/hubs/stock_factors.json`.", ""]
         if lab:
             L += ["## By year (main variant, total return vs SPY)", ""]
             for sid, r in lab["runs"].items():
@@ -291,18 +409,40 @@ def main(argv=None) -> int:
         except Exception as e:  # noqa: BLE001
             steps["lab"] = f"error {e.__class__.__name__}: {e}"[:160]
             traceback.print_exc()
+    proof = info = None
     if payload is None:
         why = steps.get("lab") or f"prices for {cov['with_prices']} of {len(tick)} tickers so far ({prices_note})"
         old = read_json(a.out)
         if old and old.get("status") == "ok" and "error" in (steps.get("lab") or ""):
             payload = old                                     # keep the last good picks on a crash
         else:
-            payload = pending_payload(len(uni.get("members", {})), why)
+            try:                                              # no prices: academic factor proof + SEC-only ranking
+                from tools.stocks import factor_proof, sec_picks
+                proof = factor_proof.run(log=log)
+                write_json(os.path.join(RESEARCH, "factor_proof.json"), proof, indent=1)
+                ranks, info = sec_picks.picks(uni.get("members", {}), proof, nq_last=nq_last(), use_nasdaq=not a.no_fetch)
+                today = dt.date.today().isoformat()
+                rows = add_picks(read_log(), ranks, today)
+                write_log(rows)
+                payload = {"v": 1, "id": "stock_factors", "asof": _now().isoformat(), "status": "pending_prices",
+                           "universe": len(uni.get("members", {})), "factors": proof_factors(proof, info.get("weights", {})),
+                           "ranks": ranks, "why_pending": why, "track": track(rows),
+                           "model": {"weights": info.get("weights"), "big_caps": info.get("big_caps"), "rule": "weights = in-sample (2010-18) edge of factors computable from SEC data"},
+                           "proof_source": proof["source"], "proof_latest_month": proof["latest_month"], "n_trials": proof["n_trials"],
+                           "note": "Factor proof: Fama-French / AQR portfolios. Picks: SEC data only, NOT price-tested yet. Levels are % from your entry. Research, not advice."}
+                steps["proof"] = f"ok: {sum(f['verdict'] == 'works' for f in payload['factors'])} works, {len(ranks)} SEC-only picks"
+            except Exception as e:  # noqa: BLE001
+                steps["proof"] = f"error {e.__class__.__name__}: {e}"[:160]
+                traceback.print_exc()
+                payload = pending_payload(len(uni.get("members", {})), why)
     payload["steps"] = steps
     payload["seconds"] = round(time.time() - t0)
     write_json(a.out, payload, indent=1)
     try:
-        write_report(payload, lab_res, uni, prices_note)
+        if proof is not None and payload.get("status") == "pending_prices":
+            write_proof_report(payload, proof, info or {}, uni, prices_note)
+        else:
+            write_report(payload, lab_res, uni, prices_note)
     except Exception as e:  # noqa: BLE001
         log(f"report: {e}")
     print(json.dumps({"status": payload["status"], "ranks": len(payload["ranks"]), "steps": steps}))

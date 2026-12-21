@@ -17,7 +17,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 CACHE = os.environ.get("STOCKS_CACHE", os.path.join(ROOT, "data", "stocks_cache"))   # gitignored
 RESEARCH = os.path.join(ROOT, "research", "stocks")
-OUT_JSON = os.path.join(ROOT, "tools", "web_public", "money", "stock_factors.json")
+OUT_JSON = os.path.join(ROOT, "tools", "web_public", "nq", "hubs", "stock_factors.json")   # money/ is private (gitignored)
 UA = "Olympus-research/1.0 research@olympus.invalid"
 TIINGO = "https://api.tiingo.com"
 

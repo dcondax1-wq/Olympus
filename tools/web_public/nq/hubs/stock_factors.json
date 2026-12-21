@@ -1,0 +1,738 @@
+{
+ "v": 1,
+ "id": "stock_factors",
+ "asof": "2026-12-21T04:03:48+00:00",
+ "status": "pending_prices",
+ "universe": 453,
+ "factors": [
+  {
+   "id": "mom_12_1",
+   "name": "12-1 month momentum",
+   "oos_years": 7.8,
+   "hit_rate": 0.489,
+   "annual_excess_pct": -1.55,
+   "sharpe": 0.84,
+   "n": 94,
+   "verdict": "no edge",
+   "weight": 0,
+   "tested": true,
+   "proof": "Fama-French 6_Portfolios_ME_Prior_12_2_CSV 'BIG HiPRIOR'",
+   "judged_on": "long-only big caps vs market",
+   "dsr": 0.011,
+   "is_excess_pct": -0.12,
+   "vs_nq_pct": -2.15,
+   "vs_nq_window": "2021-11..2026-11",
+   "long_short_oos_pct": -0.49,
+   "decades": {
+    "1960s": 4.55,
+    "1970s": 3.1,
+    "1980s": 0.96,
+    "1990s": 3.48,
+    "2000s": -0.32,
+    "2010s": -0.47,
+    "2020s": -1.25
+   },
+   "max_dd_pct": -24.8,
+   "cost_pct_per_year": 1.0,
+   "paper": "Jegadeesh & Titman (1993), J. Finance 48(1); Carhart (1997), J. Finance 52(1)"
+  },
+  {
+   "id": "rev_1m",
+   "name": "Short-term reversal (1 month)",
+   "oos_years": 7.8,
+   "hit_rate": 0.447,
+   "annual_excess_pct": -4.79,
+   "sharpe": 0.56,
+   "n": 94,
+   "verdict": "no edge",
+   "weight": 0,
+   "tested": true,
+   "proof": "Fama-French 6_Portfolios_ME_Prior_1_0_CSV 'BIG LoPRIOR'",
+   "judged_on": "long-only big caps vs market",
+   "dsr": 0.001,
+   "is_excess_pct": -3.37,
+   "vs_nq_pct": -8.2,
+   "vs_nq_window": "2021-11..2026-11",
+   "long_short_oos_pct": -8.82,
+   "decades": {
+    "1960s": -0.2,
+    "1970s": -0.07,
+    "1980s": -0.4,
+    "1990s": -3.32,
+    "2000s": -3.34,
+    "2010s": -1.97,
+    "2020s": -7.05
+   },
+   "max_dd_pct": -32.2,
+   "cost_pct_per_year": 3.6,
+   "paper": "Jegadeesh (1990), J. Finance 45(3); Lehmann (1990), QJE 105(1)"
+  },
+  {
+   "id": "value",
+   "name": "Value (book-to-market)",
+   "oos_years": 7.8,
+   "hit_rate": 0.521,
+   "annual_excess_pct": 3.52,
+   "sharpe": 0.9,
+   "n": 94,
+   "verdict": "weak",
+   "weight": 0,
+   "tested": true,
+   "proof": "Fama-French 6_Portfolios_2x3_CSV 'BIG HiBM'",
+   "judged_on": "long-only big caps vs market",
+   "dsr": 0.173,
+   "is_excess_pct": -2.08,
+   "vs_nq_pct": 6.62,
+   "vs_nq_window": "2021-11..2026-11",
+   "long_short_oos_pct": 0.64,
+   "decades": {
+    "1960s": 2.1,
+    "1970s": 5.55,
+    "1980s": 2.39,
+    "1990s": -1.62,
+    "2000s": 4.53,
+    "2010s": -2.06,
+    "2020s": 4.3
+   },
+   "max_dd_pct": -38.1,
+   "cost_pct_per_year": 0.3,
+   "paper": "Fama & French (1992), J. Finance 47(2); Lakonishok, Shleifer & Vishny (1994), J. Finance 49(5)"
+  },
+  {
+   "id": "quality",
+   "name": "Profitability / quality",
+   "oos_years": 7.8,
+   "hit_rate": 0.511,
+   "annual_excess_pct": 1.24,
+   "sharpe": 1.08,
+   "n": 94,
+   "verdict": "weak",
+   "weight": 1.0,
+   "tested": true,
+   "proof": "Fama-French 6_Portfolios_ME_OP_2x3_CSV 'BIG HiOP'",
+   "judged_on": "long-only big caps vs market",
+   "dsr": 0.197,
+   "is_excess_pct": 0.31,
+   "vs_nq_pct": 0.06,
+   "vs_nq_window": "2021-11..2026-11",
+   "long_short_oos_pct": 1.42,
+   "decades": {
+    "1960s": 1.71,
+    "1970s": -1.11,
+    "1980s": 0.37,
+    "1990s": 1.25,
+    "2000s": 1.59,
+    "2010s": 0.57,
+    "2020s": 0.99
+   },
+   "max_dd_pct": -25.0,
+   "cost_pct_per_year": 0.3,
+   "paper": "Novy-Marx (2013), JFE 108(1); Fama & French (2015), JFE 116(1)"
+  },
+  {
+   "id": "investment",
+   "name": "Low asset growth (investment)",
+   "oos_years": 7.8,
+   "hit_rate": 0.489,
+   "annual_excess_pct": 2.09,
+   "sharpe": 1.16,
+   "n": 94,
+   "verdict": "weak",
+   "weight": 0,
+   "tested": true,
+   "proof": "Fama-French 6_Portfolios_ME_INV_2x3_CSV 'BIG LoINV'",
+   "judged_on": "long-only big caps vs market",
+   "dsr": 0.166,
+   "is_excess_pct": -0.03,
+   "vs_nq_pct": 3.26,
+   "vs_nq_window": "2021-11..2026-11",
+   "long_short_oos_pct": 0.25,
+   "decades": {
+    "1960s": -2.41,
+    "1970s": 3.2,
+    "1980s": 4.06,
+    "1990s": -1.81,
+    "2000s": 3.59,
+    "2010s": -0.09,
+    "2020s": 2.48
+   },
+   "max_dd_pct": -19.9,
+   "cost_pct_per_year": 0.3,
+   "paper": "Cooper, Gulen & Schill (2008), J. Finance 63(4); Fama & French (2015), JFE 116(1)"
+  },
+  {
+   "id": "lowvol",
+   "name": "Low volatility",
+   "oos_years": 7.8,
+   "hit_rate": 0.436,
+   "annual_excess_pct": -2.14,
+   "sharpe": 1.05,
+   "n": 94,
+   "verdict": "no edge",
+   "weight": 0,
+   "tested": true,
+   "proof": "Fama-French Portfolios_Formed_on_VAR_CSV 'Lo 20'",
+   "judged_on": "long-only big caps vs market",
+   "dsr": 0.01,
+   "is_excess_pct": 0.22,
+   "vs_nq_pct": -2.67,
+   "vs_nq_window": "2021-11..2026-11",
+   "long_short_oos_pct": 0.58,
+   "decades": {
+    "1960s": -1.98,
+    "1970s": -1.64,
+    "1980s": 1.46,
+    "1990s": -3.55,
+    "2000s": 2.3,
+    "2010s": -0.19,
+    "2020s": -1.89
+   },
+   "max_dd_pct": -17.8,
+   "cost_pct_per_year": 0.6,
+   "paper": "Ang, Hodrick, Xing & Zhang (2006), J. Finance 61(1); Frazzini & Pedersen (2014), JFE 111(1)"
+  },
+  {
+   "id": "qmj",
+   "name": "Quality minus junk (AQR)",
+   "oos_years": 7.8,
+   "hit_rate": 0.468,
+   "annual_excess_pct": -1.05,
+   "sharpe": -0.08,
+   "n": 94,
+   "verdict": "no edge",
+   "weight": 0,
+   "tested": true,
+   "proof": "AQR Quality-Minus-Junk-Factors-Monthly USA",
+   "judged_on": "long-short factor",
+   "dsr": 0.028,
+   "is_excess_pct": 2.96,
+   "vs_nq_pct": null,
+   "vs_nq_window": null,
+   "long_short_oos_pct": -1.05,
+   "decades": null,
+   "max_dd_pct": -39.6,
+   "cost_pct_per_year": 1.0,
+   "paper": "Asness, Frazzini & Pedersen (2019), Quality Minus Junk, Review of Accounting Studies 24(1)"
+  },
+  {
+   "id": "insider",
+   "name": "Insider cluster buying (Form 4)",
+   "oos_years": 0,
+   "hit_rate": null,
+   "annual_excess_pct": null,
+   "sharpe": null,
+   "n": 0,
+   "verdict": "no edge",
+   "weight": 0,
+   "tested": false,
+   "paper": "Lakonishok & Lee (2001), Are Insider Trades Informative?, RFS 14(1); Cohen, Malloy & Pomorski (2012), Decoding Inside Information, J. Finance 67(3)",
+   "note": "no public return series to test it on: needs stock prices; shown as evidence on each pick, not scored"
+  },
+  {
+   "id": "pead",
+   "name": "Post-earnings drift",
+   "oos_years": 0,
+   "hit_rate": null,
+   "annual_excess_pct": null,
+   "sharpe": null,
+   "n": 0,
+   "verdict": "no edge",
+   "weight": 0,
+   "tested": false,
+   "paper": "Bernard & Thomas (1989), Post-Earnings-Announcement Drift, J. Accounting Research 27; Chan, Jegadeesh & Lakonishok (1996), Momentum Strategies, J. Finance 51(5)",
+   "note": "no public return series to test it on: needs stock prices; shown as evidence on each pick, not scored"
+  }
+ ],
+ "ranks": [
+  {
+   "ticker": "TEAM",
+   "score": 1.0,
+   "top_factors": [
+    "quality"
+   ],
+   "why": "#1 of 155 big US companies on profitability (gross profit / assets, SEC filings). Weak evidence: profitability beat the market in big caps in both 2010-18 and 2019-26 but did not clear the multiple-testing bar. Not price-tested yet.",
+   "buy_zone": "within 3% of today's price",
+   "stop": "-12% from your entry",
+   "target": "+20% from your entry",
+   "horizon_days": 180,
+   "conviction": "low",
+   "weight_pct": 4.0,
+   "levels_pct": {
+    "buy_within_pct": 3.0,
+    "stop_pct": -12.0,
+    "target_pct": 20.0
+   },
+   "price_tested": false,
+   "name": "Atlassian Corporation",
+   "evidence": [
+    {
+     "source": "SEC companyfacts (10-Q/10-K)",
+     "ref": "CIK0001650372",
+     "date": "2026-11-06",
+     "value": "gross profit / assets 1.07 (rank 100/100 of 155 big caps)"
+    },
+    {
+     "source": "SEC companyfacts",
+     "ref": "CIK0001650372",
+     "date": "2026-11-06",
+     "value": "asset growth 1y -4%, revenue growth 1y +27%, earnings / public float +0.3%"
+    },
+    {
+     "source": "SEC 8-K item 2.02 / 10-Q",
+     "ref": "0001650372-26-000049",
+     "date": "2026-11-05",
+     "value": "latest earnings surprise (SUE) +1.4"
+    },
+    {
+     "source": "SEC Form 4 (open-market buys, 90 days)",
+     "ref": "0001666120-26-000058",
+     "date": "2026-12-18",
+     "value": "1 insider(s) bought $48.55M, last at $127.38 on 2026-12-17"
+    }
+   ],
+   "last": 127.38,
+   "last_source": "insider trade price 2026-12-17 (SEC Form 4)",
+   "buy_zone_px": [
+    123.56,
+    128.66
+   ],
+   "stop_px": 112.1,
+   "target_px": 152.86,
+   "nq_at_pick": {
+    "close": 28132.25,
+    "date": "2026-12-18"
+   }
+  },
+  {
+   "ticker": "TPR",
+   "score": 0.9935,
+   "top_factors": [
+    "quality"
+   ],
+   "why": "#2 of 155 big US companies on profitability (gross profit / assets, SEC filings). Weak evidence: profitability beat the market in big caps in both 2010-18 and 2019-26 but did not clear the multiple-testing bar. Not price-tested yet.",
+   "buy_zone": "within 3% of today's price",
+   "stop": "-12% from your entry",
+   "target": "+20% from your entry",
+   "horizon_days": 180,
+   "conviction": "low",
+   "weight_pct": 4.0,
+   "levels_pct": {
+    "buy_within_pct": 3.0,
+    "stop_pct": -12.0,
+    "target_pct": 20.0
+   },
+   "price_tested": false,
+   "name": "Tapestry, Inc.",
+   "evidence": [
+    {
+     "source": "SEC companyfacts (10-Q/10-K)",
+     "ref": "CIK0001116132",
+     "date": "2026-11-05",
+     "value": "gross profit / assets 0.97 (rank 99/100 of 155 big caps)"
+    },
+    {
+     "source": "SEC companyfacts",
+     "ref": "CIK0001116132",
+     "date": "2026-11-05",
+     "value": "asset growth 1y +4%, revenue growth 1y +14%, earnings / public float +6.1%"
+    },
+    {
+     "source": "SEC 8-K item 2.02 / 10-Q",
+     "ref": "0001140361-26-042034",
+     "date": "2026-11-05",
+     "value": "latest earnings surprise (SUE) +0.3"
+    }
+   ],
+   "nq_at_pick": {
+    "close": 28132.25,
+    "date": "2026-12-18"
+   }
+  },
+  {
+   "ticker": "IDXX",
+   "score": 0.9871,
+   "top_factors": [
+    "quality"
+   ],
+   "why": "#3 of 155 big US companies on profitability (gross profit / assets, SEC filings). Weak evidence: profitability beat the market in big caps in both 2010-18 and 2019-26 but did not clear the multiple-testing bar. Not price-tested yet.",
+   "buy_zone": "within 3% of today's price",
+   "stop": "-12% from your entry",
+   "target": "+20% from your entry",
+   "horizon_days": 180,
+   "conviction": "low",
+   "weight_pct": 4.0,
+   "levels_pct": {
+    "buy_within_pct": 3.0,
+    "stop_pct": -12.0,
+    "target_pct": 20.0
+   },
+   "price_tested": false,
+   "name": "IDEXX LABORATORIES INC /DE",
+   "evidence": [
+    {
+     "source": "SEC companyfacts (10-Q/10-K)",
+     "ref": "CIK0000874716",
+     "date": "2026-11-02",
+     "value": "gross profit / assets 0.79 (rank 99/100 of 155 big caps)"
+    },
+    {
+     "source": "SEC companyfacts",
+     "ref": "CIK0000874716",
+     "date": "2026-11-02",
+     "value": "asset growth 1y +9%, revenue growth 1y +12%, earnings / public float +2.8%"
+    },
+    {
+     "source": "SEC 8-K item 2.02 / 10-Q",
+     "ref": "0001104659-26-120892",
+     "date": "2026-11-02",
+     "value": "latest earnings surprise (SUE) +1.9"
+    }
+   ],
+   "nq_at_pick": {
+    "close": 28132.25,
+    "date": "2026-12-18"
+   }
+  },
+  {
+   "ticker": "ADBE",
+   "score": 0.9806,
+   "top_factors": [
+    "quality"
+   ],
+   "why": "#4 of 155 big US companies on profitability (gross profit / assets, SEC filings). Weak evidence: profitability beat the market in big caps in both 2010-18 and 2019-26 but did not clear the multiple-testing bar. Not price-tested yet.",
+   "buy_zone": "within 3% of today's price",
+   "stop": "-12% from your entry",
+   "target": "+20% from your entry",
+   "horizon_days": 180,
+   "conviction": "low",
+   "weight_pct": 4.0,
+   "levels_pct": {
+    "buy_within_pct": 3.0,
+    "stop_pct": -12.0,
+    "target_pct": 20.0
+   },
+   "price_tested": false,
+   "name": "ADOBE INC.",
+   "evidence": [
+    {
+     "source": "SEC companyfacts (10-Q/10-K)",
+     "ref": "CIK0000796343",
+     "date": "2026-09-22",
+     "value": "gross profit / assets 0.77 (rank 98/100 of 155 big caps)"
+    },
+    {
+     "source": "SEC companyfacts",
+     "ref": "CIK0000796343",
+     "date": "2026-09-22",
+     "value": "asset growth 1y +4%, revenue growth 1y +12%, earnings / public float +5.0%"
+    },
+    {
+     "source": "SEC 8-K item 2.02 / 10-Q",
+     "ref": "0000796343-26-000147",
+     "date": "2026-09-10",
+     "value": "latest earnings surprise (SUE) +0.5"
+    }
+   ],
+   "nq_at_pick": {
+    "close": 28132.25,
+    "date": "2026-12-18"
+   }
+  },
+  {
+   "ticker": "CL",
+   "score": 0.9742,
+   "top_factors": [
+    "quality"
+   ],
+   "why": "#5 of 155 big US companies on profitability (gross profit / assets, SEC filings). Weak evidence: profitability beat the market in big caps in both 2010-18 and 2019-26 but did not clear the multiple-testing bar. Not price-tested yet.",
+   "buy_zone": "within 3% of today's price",
+   "stop": "-12% from your entry",
+   "target": "+20% from your entry",
+   "horizon_days": 180,
+   "conviction": "low",
+   "weight_pct": 4.0,
+   "levels_pct": {
+    "buy_within_pct": 3.0,
+    "stop_pct": -12.0,
+    "target_pct": 20.0
+   },
+   "price_tested": false,
+   "name": "COLGATE-PALMOLIVE COMPANY",
+   "evidence": [
+    {
+     "source": "SEC companyfacts (10-Q/10-K)",
+     "ref": "CIK0000021665",
+     "date": "2026-10-30",
+     "value": "gross profit / assets 0.77 (rank 97/100 of 155 big caps)"
+    },
+    {
+     "source": "SEC companyfacts",
+     "ref": "CIK0000021665",
+     "date": "2026-10-30",
+     "value": "asset growth 1y -4%, revenue growth 1y +6%, earnings / public float +2.8%"
+    },
+    {
+     "source": "SEC 8-K item 2.02 / 10-Q",
+     "ref": "0000021665-26-000047",
+     "date": "2026-10-30",
+     "value": "latest earnings surprise (SUE) +0.1"
+    }
+   ],
+   "nq_at_pick": {
+    "close": 28132.25,
+    "date": "2026-12-18"
+   }
+  },
+  {
+   "ticker": "APP",
+   "score": 0.9677,
+   "top_factors": [
+    "quality"
+   ],
+   "why": "#6 of 155 big US companies on profitability (gross profit / assets, SEC filings). Weak evidence: profitability beat the market in big caps in both 2010-18 and 2019-26 but did not clear the multiple-testing bar. Not price-tested yet.",
+   "buy_zone": "within 3% of today's price",
+   "stop": "-12% from your entry",
+   "target": "+20% from your entry",
+   "horizon_days": 180,
+   "conviction": "low",
+   "weight_pct": 4.0,
+   "levels_pct": {
+    "buy_within_pct": 3.0,
+    "stop_pct": -12.0,
+    "target_pct": 20.0
+   },
+   "price_tested": false,
+   "name": "AppLovin Corporation",
+   "evidence": [
+    {
+     "source": "SEC companyfacts (10-Q/10-K)",
+     "ref": "CIK0001751008",
+     "date": "2026-11-04",
+     "value": "gross profit / assets 0.76 (rank 97/100 of 155 big caps)"
+    },
+    {
+     "source": "SEC companyfacts",
+     "ref": "CIK0001751008",
+     "date": "2026-11-04",
+     "value": "asset growth 1y +35%, revenue growth 1y +32%, earnings / public float +4.9%"
+    },
+    {
+     "source": "SEC 8-K item 2.02 / 10-Q",
+     "ref": "0001751008-26-000068",
+     "date": "2026-11-04",
+     "value": "latest earnings surprise (SUE) +6.0"
+    }
+   ],
+   "nq_at_pick": {
+    "close": 28132.25,
+    "date": "2026-12-18"
+   }
+  },
+  {
+   "ticker": "FAST",
+   "score": 0.9613,
+   "top_factors": [
+    "quality"
+   ],
+   "why": "#7 of 155 big US companies on profitability (gross profit / assets, SEC filings). Weak evidence: profitability beat the market in big caps in both 2010-18 and 2019-26 but did not clear the multiple-testing bar. Not price-tested yet.",
+   "buy_zone": "within 3% of today's price",
+   "stop": "-12% from your entry",
+   "target": "+20% from your entry",
+   "horizon_days": 180,
+   "conviction": "low",
+   "weight_pct": 4.0,
+   "levels_pct": {
+    "buy_within_pct": 3.0,
+    "stop_pct": -12.0,
+    "target_pct": 20.0
+   },
+   "price_tested": false,
+   "name": "FASTENAL CO",
+   "evidence": [
+    {
+     "source": "SEC companyfacts (10-Q/10-K)",
+     "ref": "CIK0000815556",
+     "date": "2026-10-19",
+     "value": "gross profit / assets 0.74 (rank 96/100 of 155 big caps)"
+    },
+    {
+     "source": "SEC companyfacts",
+     "ref": "CIK0000815556",
+     "date": "2026-10-19",
+     "value": "asset growth 1y +7%, revenue growth 1y +14%, earnings / public float +2.9%"
+    },
+    {
+     "source": "SEC 8-K item 2.02 / 10-Q",
+     "ref": "0000815556-26-000046",
+     "date": "2026-10-14",
+     "value": "latest earnings surprise (SUE) +0.3"
+    }
+   ],
+   "nq_at_pick": {
+    "close": 28132.25,
+    "date": "2026-12-18"
+   }
+  },
+  {
+   "ticker": "NVDA",
+   "score": 0.9548,
+   "top_factors": [
+    "quality"
+   ],
+   "why": "#8 of 155 big US companies on profitability (gross profit / assets, SEC filings). Weak evidence: profitability beat the market in big caps in both 2010-18 and 2019-26 but did not clear the multiple-testing bar. Not price-tested yet.",
+   "buy_zone": "within 3% of today's price",
+   "stop": "-12% from your entry",
+   "target": "+20% from your entry",
+   "horizon_days": 180,
+   "conviction": "low",
+   "weight_pct": 4.0,
+   "levels_pct": {
+    "buy_within_pct": 3.0,
+    "stop_pct": -12.0,
+    "target_pct": 20.0
+   },
+   "price_tested": false,
+   "name": "NVIDIA CORP",
+   "evidence": [
+    {
+     "source": "SEC companyfacts (10-Q/10-K)",
+     "ref": "CIK0001045810",
+     "date": "2026-12-09",
+     "value": "gross profit / assets 0.73 (rank 95/100 of 155 big caps)"
+    },
+    {
+     "source": "SEC companyfacts",
+     "ref": "CIK0001045810",
+     "date": "2026-12-09",
+     "value": "asset growth 1y +131%, revenue growth 1y +93%, earnings / public float +5.7%"
+    },
+    {
+     "source": "SEC 8-K item 2.02 / 10-Q",
+     "ref": "0001045810-26-000088",
+     "date": "2026-11-17",
+     "value": "latest earnings surprise (SUE) +0.3"
+    }
+   ],
+   "nq_at_pick": {
+    "close": 28132.25,
+    "date": "2026-12-18"
+   }
+  },
+  {
+   "ticker": "YUM",
+   "score": 0.9484,
+   "top_factors": [
+    "quality"
+   ],
+   "why": "#9 of 155 big US companies on profitability (gross profit / assets, SEC filings). Weak evidence: profitability beat the market in big caps in both 2010-18 and 2019-26 but did not clear the multiple-testing bar. Not price-tested yet.",
+   "buy_zone": "within 3% of today's price",
+   "stop": "-12% from your entry",
+   "target": "+20% from your entry",
+   "horizon_days": 180,
+   "conviction": "low",
+   "weight_pct": 4.0,
+   "levels_pct": {
+    "buy_within_pct": 3.0,
+    "stop_pct": -12.0,
+    "target_pct": 20.0
+   },
+   "price_tested": false,
+   "name": "YUM! BRANDS, INC.",
+   "evidence": [
+    {
+     "source": "SEC companyfacts (10-Q/10-K)",
+     "ref": "CIK0001041061",
+     "date": "2026-11-06",
+     "value": "gross profit / assets 0.68 (rank 95/100 of 155 big caps)"
+    },
+    {
+     "source": "SEC companyfacts",
+     "ref": "CIK0001041061",
+     "date": "2026-11-06",
+     "value": "asset growth 1y +22%, revenue growth 1y +9%, earnings / public float +8.4%"
+    },
+    {
+     "source": "SEC 8-K item 2.02 / 10-Q",
+     "ref": "0001041061-26-000195",
+     "date": "2026-11-03",
+     "value": "latest earnings surprise (SUE) +6.9"
+    }
+   ],
+   "nq_at_pick": {
+    "close": 28132.25,
+    "date": "2026-12-18"
+   }
+  },
+  {
+   "ticker": "STX",
+   "score": 0.9419,
+   "top_factors": [
+    "quality"
+   ],
+   "why": "#10 of 155 big US companies on profitability (gross profit / assets, SEC filings). Weak evidence: profitability beat the market in big caps in both 2010-18 and 2019-26 but did not clear the multiple-testing bar. Not price-tested yet.",
+   "buy_zone": "within 3% of today's price",
+   "stop": "-12% from your entry",
+   "target": "+20% from your entry",
+   "horizon_days": 180,
+   "conviction": "low",
+   "weight_pct": 4.0,
+   "levels_pct": {
+    "buy_within_pct": 3.0,
+    "stop_pct": -12.0,
+    "target_pct": 20.0
+   },
+   "price_tested": false,
+   "name": "Seagate Technology Holdings plc",
+   "evidence": [
+    {
+     "source": "SEC companyfacts (10-Q/10-K)",
+     "ref": "CIK0001137789",
+     "date": "2026-10-29",
+     "value": "gross profit / assets 0.67 (rank 94/100 of 155 big caps)"
+    },
+    {
+     "source": "SEC companyfacts",
+     "ref": "CIK0001137789",
+     "date": "2026-10-29",
+     "value": "asset growth 1y +22%, revenue growth 1y +44%, earnings / public float +6.8%"
+    },
+    {
+     "source": "SEC 8-K item 2.02 / 10-Q",
+     "ref": "0001137789-26-000300",
+     "date": "2026-10-27",
+     "value": "latest earnings surprise (SUE) +5.0"
+    }
+   ],
+   "nq_at_pick": {
+    "close": 28132.25,
+    "date": "2026-12-18"
+   }
+  }
+ ],
+ "why_pending": "prices for 0 of 455 tickers so far (not fetched (--no-fetch))",
+ "track": {
+  "logged": 10,
+  "open": 10,
+  "closed": 0,
+  "wins": 0,
+  "avg_result_pct": null,
+  "since": "2026-12-21"
+ },
+ "model": {
+  "weights": {
+   "quality": 1.0
+  },
+  "big_caps": 155,
+  "rule": "weights = in-sample (2010-18) edge of factors computable from SEC data"
+ },
+ "proof_source": "Kenneth R. French Data Library (CRSP) + AQR data sets",
+ "proof_latest_month": "2026-10",
+ "n_trials": 13,
+ "note": "Factor proof: Fama-French / AQR portfolios. Picks: SEC data only, NOT price-tested yet. Levels are % from your entry. Research, not advice.",
+ "steps": {
+  "universe": "453 members",
+  "prices": "not fetched (--no-fetch)",
+  "proof": "ok: 0 works, 10 SEC-only picks"
+ },
+ "seconds": 32
+}

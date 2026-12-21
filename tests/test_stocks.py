@@ -131,15 +131,57 @@ class Pipeline(unittest.TestCase):
         json.dumps(p)
 
     def test_committed_json_is_public_safe(self):
-        path = os.path.join(ROOT, "tools", "web_public", "money", "stock_factors.json")
+        path = os.path.join(ROOT, "tools", "web_public", "nq", "hubs", "stock_factors.json")
         if not os.path.exists(path):
             self.skipTest("not built")
         txt = open(path, encoding="utf-8").read()
         d = json.loads(txt)
         self.assertEqual(d["id"], "stock_factors")
         self.assertIn(d["status"], ("ok", "pending_prices"))
-        self.assertLess(len(txt), 400_000)                              # picks + levels only, never price series
+        self.assertLess(len(txt), 400_000)
+        for r in d["ranks"]:
+            self.assertLessEqual(r["weight_pct"], 10)
+            self.assertTrue(r["evidence"])                              # picks + levels only, never price series
         self.assertNotIn("blitz", txt.lower())
+
+
+class Proof(unittest.TestCase):
+    def test_french_parser(self):
+        import io as _io
+        import zipfile as _zf
+        from tools.stocks import factor_proof as FP
+        csv_txt = "header text\n\n  Value Weighted\n,BIG HiPRIOR,Mkt\n201001,   1.00,  2.00\n201002,  -0.50, -99.99\n\n  Equal\n,BIG HiPRIOR\n201001, 9\n"
+        buf = _io.BytesIO()
+        with _zf.ZipFile(buf, "w") as z:
+            z.writestr("x.csv", csv_txt)
+        orig = FP._get
+        FP._get = lambda url, name: buf.getvalue()
+        try:
+            df = FP.french("whatever")
+        finally:
+            FP._get = orig
+        self.assertEqual(list(df.columns), ["BIG HiPRIOR", "Mkt"])
+        self.assertAlmostEqual(df["BIG HiPRIOR"].iloc[0], 0.01)
+        self.assertTrue(pd.isna(df["Mkt"].iloc[1]))                     # -99.99 = missing
+        self.assertEqual(len(df), 2)                                    # only the first block
+
+    def test_weights_in_sample_only(self):
+        from tools.stocks import sec_picks
+        proof = {"tests": {"quality": {"long_only": {"is": {"annual_excess_pct": 0.3}, "oos": {"annual_excess_pct": 1.2}}},
+                           "value": {"long_only": {"is": {"annual_excess_pct": -2.0}, "oos": {"annual_excess_pct": 3.5}}},
+                           "investment": {"long_only": {"is": {"annual_excess_pct": 0.1}, "oos": {"annual_excess_pct": -9}}}}}
+        w = sec_picks.model_weights(proof)
+        self.assertNotIn("value", w)                                    # great out-of-sample, lost in-sample: no weight
+        self.assertAlmostEqual(w["quality"], 0.75)
+
+    def test_sec_only_pick_logged_not_graded(self):
+        p = {"ticker": "Y", "buy_zone": "within 3% of today's price", "stop": "-12% from your entry", "target": "+20% from your entry",
+             "horizon_days": 180, "conviction": "low", "weight_pct": 4.0, "score": 0.9, "top_factors": ["quality"],
+             "price_tested": False, "levels_pct": {"stop_pct": -12}}
+        rows = nightly.add_picks([], [p], "2026-12-21")
+        self.assertIsNone(rows[0]["entry"])
+        rows = nightly.grade_log(rows, lambda t: (_ for _ in ()).throw(AssertionError("must not read prices")))
+        self.assertEqual(rows[0]["status"], "open")
 
 
 if __name__ == "__main__":

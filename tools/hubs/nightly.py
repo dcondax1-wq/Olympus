@@ -26,7 +26,7 @@ Steps (each one in its own child process with a time limit; one failing never st
              vol forecast) from data/NQ_5m.csv + CBOE's free daily files. A failed one keeps its old file;
              not in "failed".
   4c. stocks  tools/stocks/nightly.py (night-1221-stocklab): Tiingo prices + SEC filings in, every stock signal re-tested
-             walk-forward, picks re-ranked -> tools/web_public/money/stock_factors.json, research/stocks/RESULT.md + picks_log.jsonl.
+             walk-forward, picks re-ranked -> tools/web_public/nq/hubs/stock_factors.json, research/stocks/RESULT.md + picks_log.jsonl.
              Research only (no orders, no broker); a failure keeps the old file; not in "failed".
   5. index   nq/hubs/index.json: the 7 hub ids (fixed order, what market.html reads), asof, and "nightly" = each step's status.
 Read-only on trading: it reads data/ and writes only data/ (step 1), tools/web_public/nq/hubs/*.json and trading/leaks.json.
