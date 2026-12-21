@@ -30,6 +30,7 @@ PAGES = (
     "nq/alerts.html", "nq/brains.html", "nq/market.html", "nq/orderflow.html", "nq/payouts.html", "journal/index.html", "kalshi/index.html",
     "ledger/index.html", "business/taxes.html", "settings/index.html",
     "renaissance/personal.html",   # Personal, the 7th Home card (owner 12-19)
+    "nq/terminal.html",            # Quant Terminal (owner 12-20)
 )
 # full-screen films and the 3D glow scenes stay dark like a cinema screen: the films take ?theme= from the page that frames them, and the
 # Brain view / Knowledge Graph draw additive glow that vanishes on white (a light mode there is a redesign, not a palette)

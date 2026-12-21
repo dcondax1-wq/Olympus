@@ -88,12 +88,12 @@
 
   // ================================================================== THE CHART VIEW (main chart + the phone's footprint panel)
   function Chart(surf, over, o) {
-    this.s = surf; this.o = over; this.opt = o; this.sp = o.sp || 9; this.off = 0; this.yAuto = true; this.yLo = 0; this.yHi = 1; this.hover = null;
+    this.s = surf; this.o = over; this.opt = o; this.sp = o.sp || 9; this.spAuto = true; this.off = 0; this.yAuto = true; this.yLo = 0; this.yHi = 1; this.hover = null;
     this.drag = null; this.ptr = {}; this.L = {};
     if (over) this.bind(over.c);
   }
   Chart.prototype.layout = function () {
-    var s = this.s, o = this.opt, aw = s.w < 520 ? 60 : 74, th = o.timeH == null ? 22 : o.timeH;
+    var s = this.s, o = this.opt, aw = s.w < 520 ? 72 : 76, th = o.timeH == null ? 22 : o.timeH;
     var pw = s.w - aw, ph = s.h - th, vh = o.vol ? Math.round(ph * (s.h < 420 ? 0.16 : 0.14)) : 0;
     var pad = o.pad == null ? 3 : o.pad; if (o.prof && S.tog.prof) pad = Math.max(pad, Math.ceil(this.profW(pw) / this.sp) + 1.5);
     this.L = { aw: aw, pw: pw, ph: ph, th: th, top: 4, mh: ph - vh - (vh ? 6 : 0) - 4, vt: ph - vh, vh: vh, pad: pad };
@@ -124,7 +124,9 @@
   };
 
   Chart.prototype.draw = function () {
-    var s = this.s; if (!s.fit()) return; var x = s.begin(), L = this.layout(), V = S.V, n = V.length, o = this.opt;
+    var s = this.s; if (!s.fit()) return;
+    if (this.spAuto && this.opt.auto && !this.off) this.sp = this.opt.sp0();   // until the owner zooms: the bars fill the width (lead 12-20)
+    var x = s.begin(), L = this.layout(), V = S.V, n = V.length, o = this.opt;
     if (!n) { x.fillStyle = P.dim; x.font = P.font(12); x.textAlign = 'center'; x.fillText(S.mode === 'loading' ? 'Loading the order flow…' : 'No bars to show', s.w / 2, s.h / 2); return; }
     var rg = this.range(V), a = rg[0], b = rg[1]; this.fitY(V, a, b);
     var sp = this.sp, bk = S.bucket, cellH = bk * L.mh / (this.yHi - this.yLo), self = this;
@@ -191,13 +193,17 @@
     // LIT levels + sweep marks
     if (S.tog.lv && o.lv) {
       x.font = P.font(9.5, 600); x.textBaseline = 'middle';
+      var boxes = [], legB = 0, le = o.legend;
+      if (le && le.textContent) { var lr = le.getBoundingClientRect(), cr = s.c.getBoundingClientRect(); legB = lr.bottom - cr.top + 2; }
       for (k = 0; k < S.levels.length; k++) {
         var lv = S.levels[k], yl = this.yOf(lv.px); if (yl < -2 || yl > L.mh + L.top + 2) continue;
         var col = lv.side === 'high' ? rgba(P.down, 0.7) : rgba(P.up, 0.7);
         s.dash(yl, 0, L.pw, col, 9, 4);
-        var lab = lv.k.toUpperCase(), tw = x.measureText(lab).width + 8;
-        x.fillStyle = P.bg; x.fillRect(4, yl - 7, tw, 14); x.strokeStyle = col; x.strokeRect(4.5, yl - 6.5, tw - 1, 13);
-        x.fillStyle = col; x.textAlign = 'left'; x.fillText(lab, 8, yl + 0.5);
+        var lab = lv.k.toUpperCase(), tw = x.measureText(lab).width + 8, ty = Math.max(yl, legB + 7), tx = 4, moved = true;
+        while (moved) { moved = false; for (var q = 0; q < boxes.length; q++) { var bx = boxes[q]; if (Math.abs(bx.y - ty) < 14 && tx < bx.x + bx.w + 3 && tx + tw > bx.x - 3) { tx = bx.x + bx.w + 4; moved = true; } } }
+        boxes.push({ x: tx, y: ty, w: tw });
+        x.fillStyle = P.bg; x.fillRect(tx, ty - 7, tw, 14); x.strokeStyle = col; x.strokeRect(tx + 0.5, ty - 6.5, tw - 1, 13);
+        x.fillStyle = col; x.textAlign = 'left'; x.fillText(lab, tx + 4, ty + 0.5);
         if (lv.t) {
           var at = -1; for (i = 0; i < n; i++) if (V[i].hm <= lv.t) at = i;
           if (at >= a && at <= b) { var mx = this.xOf(at, n); x.strokeStyle = P.ice; x.lineWidth = 1.5; x.beginPath(); x.arc(mx, yl, 5, 0, 7); x.stroke(); x.beginPath(); x.moveTo(mx - 3, yl - 3); x.lineTo(mx + 3, yl + 3); x.moveTo(mx + 3, yl - 3); x.lineTo(mx - 3, yl + 3); x.stroke(); x.lineWidth = 1; }
@@ -282,13 +288,18 @@
     for (p = p0; p <= this.yHi; p += pStep) { var yy2 = this.yOf(p); if (yy2 > 6 && yy2 < L.mh) { s.hl(yy2, L.pw, L.pw + 4, P.line2); x.fillText(T.fmt(p, pStep < 1 ? 2 : pStep < 10 ? 1 : 0).replace(/\.0$/, ''), L.pw + 7, yy2); } }
     x.font = P.font(10, 600);
     var nm = function (y, t, c) { if (y < 8 || y > L.mh) return; x.font = P.font(9, 700); x.textAlign = 'right'; x.fillStyle = c; x.fillText(t, L.pw - 4, y - 7); x.textAlign = 'left'; x.font = P.font(10, 600); };
-    if (S.tog.prof && o.prof && pr && pr.poc != null) { tag(s, this.yOf(pr.vah), T.fmt(pr.vah, 2), rgba(P.edge, 0.95), '#fff', L.pw); nm(this.yOf(pr.vah), 'VAH', P.edge); tag(s, this.yOf(pr.val), T.fmt(pr.val, 2), rgba(P.edge, 0.95), '#fff', L.pw); nm(this.yOf(pr.val), 'VAL', P.edge); tag(s, this.yOf(pr.poc), T.fmt(pr.poc, 2), P.ice3, P.white, L.pw); nm(this.yOf(pr.poc), 'POC', P.ice); }
+    var occ = [], tagAt = function (y) {   // the nearest free spot on the axis (tags are 17 px tall)
+      for (var t = 0; t < 14; t++) { var hit = null; for (var j = 0; j < occ.length; j++) if (Math.abs(occ[j] - y) < 17.5) { hit = occ[j]; break; } if (hit == null) break; y = y >= hit ? hit + 17.5 : hit - 17.5; }
+      occ.push(y); return y;
+    };
+    var ly = null, left = '';
+    if (S.last != null) { ly = this.yOf(S.last); occ.push(ly); left = this.countdown(); if (left && o.vol) occ.push(Math.min(L.mh, ly + 17)); }
+    if (S.tog.prof && o.prof && pr && pr.poc != null) { tag(s, tagAt(this.yOf(pr.poc)), T.fmt(pr.poc, 2), P.ice3, P.white, L.pw); nm(this.yOf(pr.poc), 'POC', P.ice); tag(s, tagAt(this.yOf(pr.vah)), T.fmt(pr.vah, 2), rgba(P.edge, 0.95), '#fff', L.pw); nm(this.yOf(pr.vah), 'VAH', P.edge); tag(s, tagAt(this.yOf(pr.val)), T.fmt(pr.val, 2), rgba(P.edge, 0.95), '#fff', L.pw); nm(this.yOf(pr.val), 'VAL', P.edge); }
     var lvw = S.vw.length ? S.vw[S.vw.length - 1] : null;
-    if (S.tog.vwap && o.vwap && lvw) { tag(s, this.yOf(lvw.vw), T.fmt(lvw.vw, 2), P.ice2, '#fff', L.pw); nm(this.yOf(lvw.vw), 'VWAP', P.ice); }
-    if (S.last != null) {
-      var ly = this.yOf(S.last), lc = S.lastSide < 0 ? P.down : S.lastSide > 0 ? P.up : P.ice2;
+    if (S.tog.vwap && o.vwap && lvw) { tag(s, tagAt(this.yOf(lvw.vw)), T.fmt(lvw.vw, 2), P.ice2, '#fff', L.pw); nm(this.yOf(lvw.vw), 'VWAP', P.ice); }
+    if (ly != null) {
+      var lc = S.lastSide < 0 ? P.down : S.lastSide > 0 ? P.up : P.ice2;
       x.font = P.font(11, 650); tag(s, ly, T.fmt(S.last, 2), lc, '#fff', L.pw);
-      var left = this.countdown();
       if (left && o.vol) { x.font = P.font(9.5, 600); tag(s, Math.min(L.mh, ly + 17), left, P.panel2, P.dim, L.pw); }
     }
     // ---- time axis
@@ -395,11 +406,11 @@
   };
   Chart.prototype.zoomAt = function (xp, f) {
     var n = S.V.length, i = this.iAt(xp, n), sp = Math.max(this.opt.minSp || 1.6, Math.min(this.opt.maxSp || 180, this.sp * f));
-    this.sp = sp; var L = this.L; this.off = (L.pw - L.pad * sp - sp / 2 - xp) / sp - (n - 1 - i);
+    this.sp = sp; this.spAuto = false; var L = this.L; this.off = (L.pw - L.pad * sp - sp / 2 - xp) / sp - (n - 1 - i);
     this.off = Math.max(-(n - 3), Math.min(L.pw / sp * 0.7, this.off));
     this.s.dirty = true; if (this.o) this.o.dirty = true; syncFlow();
   };
-  Chart.prototype.reset = function () { this.sp = this.opt.sp0(); this.off = 0; this.yAuto = true; this.fx = null; this.fxUser = false; this.s.dirty = true; if (this.o) this.o.dirty = true; syncFlow(); };
+  Chart.prototype.reset = function () { this.sp = this.opt.sp0(); this.spAuto = true; this.off = 0; this.yAuto = true; this.fx = null; this.fxUser = false; this.s.dirty = true; if (this.o) this.o.dirty = true; syncFlow(); };
 
   var cutAt = 0, cutV = 25;
   /** the 98th percentile of the recent print sizes (recomputed at most twice a second) */
@@ -873,8 +884,11 @@
   function boot() {
     pal();
     mainS = new Surface($('cMain')); overS = new Surface($('cOver'), true); domS = new Surface($('cDom')); tapeS = new Surface($('cTape')); flowS = new Surface($('cCvd')); fpS = new Surface($('cFp'));
-    main = new Chart(mainS, overS, { vol: true, heat: true, prof: true, vwap: true, lv: true, legend: $('legend'), minSp: 1.6, maxSp: 200,
-      sp0: function () { var w = (mainS.w || 1200) - 80, n = S.V.length || 40, want = S.tf === 60 ? 14 : S.tf === 15 ? 30 : phone() ? 26 : 56; return Math.max(4, Math.min(phone() ? 34 : 48, w / (Math.max(n, want) + 6))); } });
+    main = new Chart(mainS, overS, { vol: true, heat: true, prof: true, vwap: true, lv: true, legend: $('legend'), minSp: 1.6, maxSp: 200, auto: true,
+      sp0: function () {   // fill the width: n bars + the right pad (profile) + a half-slot margin; capped below the footprint-numbers zoom (62)
+        var W = mainS.w || 1200, pw = W - (W < 520 ? 72 : 76), n = S.V.length || 40, pr = S.tog.prof && main ? main.profW(pw) : 0;
+        var sp = pr ? (pw - pr) / (Math.max(n, phone() ? 12 : 16) + 2.6) : pw / (Math.max(n, phone() ? 12 : 16) + 3.6);
+        return Math.max(4, Math.min(phone() ? 34 : 58, sp)); } });
     main.sp = main.opt.sp0();
     fpv = new Chart(fpS, null, { vol: false, heat: false, prof: false, vwap: true, lv: true, focus: true, pad: 0.4, timeH: 20, minSp: 40, maxSp: 400,
       sp0: function () { return Math.max(110, (fpS.w - 60) / 2.4); } });

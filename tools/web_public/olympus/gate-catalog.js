@@ -444,6 +444,7 @@
      (hub/map.html) list them under their group. Row: [id, path from the site root, plain label, one line, group (an ARENAS id), extra search words] */
   var SPOTS = [
     ['spot-chart', 'nq/index.html#chartCard', 'NQ chart', 'The live NQ chart with every bot’s trades on it', 'nq', 'chart candles price levels live nq graph'],
+    ['spot-terminal', 'nq/terminal.html', 'Quant Terminal', 'NQ chart with footprint, DOM, tape and heatmap', 'nq', 'quant terminal chart footprint dom tape heatmap order flow vwap profile cvd'],
     ['spot-live', 'nq/live.html', 'Live trades', 'Where each open trade is at right now', 'nq', 'live open trade position now'],
     ['spot-nqaccts', 'nq/accounts.html', 'NQ accounts wall', 'Each account: balance, room left, today', 'nq', 'accounts balance room drawdown'],
     ['spot-strats', 'nq/strategies.html', 'Strategies', 'LIT, ATLAS and the others: live $ against the backtest', 'nq', 'strategies lit atlas strategy'],

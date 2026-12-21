@@ -57,6 +57,7 @@ Data: apps only read published JSON (and bundled `fixture.json` / demo fallbacks
 | Page | Group | Path | What is there |
 |---|---|---|---|
 | NQ chart | Trading | `nq/index.html#chartCard` | The live NQ chart with every bot’s trades on it |
+| Quant Terminal | Trading | `nq/terminal.html` | NQ terminal: footprint, CVD, profile, DOM, tape, heatmap, quant strip (replay on the site, live on the PC link) |
 | Live trades | Trading | `nq/live.html` | Where each open trade is at right now |
 | NQ accounts wall | Trading | `nq/accounts.html` | Each account: balance, room left, today |
 | Strategies | Trading | `nq/strategies.html` | LIT, ATLAS and the others: live $ against the backtest |
