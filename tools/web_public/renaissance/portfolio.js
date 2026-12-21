@@ -1,6 +1,6 @@
 /* SPIDER PICKS page (owner 2026-12-21: "I need accurate data of what the spiders are thinking"). Draws nq/hubs/portfolio.json
    (tools/money/portfolio.py, nightly): the picks (buy zone, stop, target, horizon, weight, risk to the stop, conviction; tap one for WHY with
-   the exact data), what each spider is thinking even when it does not count yet, the background proof (every pick followed vs NQ futures),
+   the exact data), what each spider is thinking even when it does not count yet, the background proof (every pick followed vs QQQ (NQ futures until QQQ closes come)),
    the stock lab's factor record and the spiders' graded records. Percentages only. Every value from data goes in as text. window.PORTFOLIO. */
 (function () {
   'use strict';
@@ -26,7 +26,7 @@
     var X = function (i) { return pl + (Wd - pl - pr) * i / (curve.length - 1); };
     var Y = function (v) { return pt + (H - pt - pb) * (1 - (v - lo) / (hi - lo)); };
     var s = sv('svg', { viewBox: '0 0 ' + Wd + ' ' + H, preserveAspectRatio: 'none', role: 'img',
-      'aria-label': 'Every pick followed ' + pct(curve[curve.length - 1][1] - 100) + ' vs NQ ' + pct(curve[curve.length - 1][2] - 100) + ' since ' + day(curve[0][0]) });
+      'aria-label': 'Every pick followed ' + pct(curve[curve.length - 1][1] - 100) + ' vs the benchmark ' + pct(curve[curve.length - 1][2] - 100) + ' since ' + day(curve[0][0]) });
     s.appendChild(sv('line', { class: 'zero', x1: pl, x2: Wd - pr, y1: Y(0), y2: Y(0), 'vector-effect': 'non-scaling-stroke' }));
     var path = function (k) { return curve.map(function (r, i) { return (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(r[k] - 100).toFixed(1); }).join(' '); };
     s.appendChild(sv('path', { class: 'ln-b', d: path(2), 'vector-effect': 'non-scaling-stroke' }));
@@ -43,7 +43,7 @@
   function evLine(e) {
     var l = el('li'); l.appendChild(el('b', null, cap(e.src))); l.appendChild(D.createTextNode(': ' + e.text));
     var rec = e.n != null && e.hit_rate != null ? 'Graded ' + (e.hits != null ? e.hits + ' of ' : '') + e.n + (e.hits != null ? '' : ' tests') + ' right ' + e.hit_rate + '%' + (e.base != null ? ' (base rate ' + e.base + '%)' : '') : '';
-    var meta = [rec, day(e.date), e.source, e.price ? 'Form 4 price ' + price(e.price) : ''].filter(Boolean).join(' \u00b7 ');
+    var meta = [e.value ? 'Value ' + e.value : '', rec, day(e.date), e.source, e.ref, e.price ? 'Form 4 price ' + price(e.price) : ''].filter(Boolean).join(' \u00b7 ');
     l.appendChild(el('span', null, meta));
     return l;
   }
@@ -86,7 +86,7 @@
   function render(d) {
     DOC = d;
     var s = d.summary || {}, tr = d.track || {}, picks = d.picks || [];
-    $('#pfRisk').textContent = d.risk_line || 'Picks can lose money; every pick has a stop';
+    $('#pfRisk').textContent = d.risk_line || 'Picks can lose money · every pick has a stop';
     $('#pfNum').textContent = picks.length ? String(picks.length) : 'No pick yet';
     $('#pfNum').className = 'pf-num' + (picks.length ? '' : ' small');
     $('#pfVs').textContent = picks.length ? (picks.length === 1 ? 'pick today' : 'picks today') : '';
@@ -107,12 +107,13 @@
       var li = el('li'); li.appendChild(el('span', null, w.asset + ' \u00b7 ' + (w.direction === 'both sides' ? 'both sides' : w.direction === 'long' ? 'up' : 'down')));
       li.appendChild(el('span', 'r', cap(w.spider || '')));
       li.appendChild(el('span', 'q', w.why || ''));
-      li.appendChild(el('span', 's', [day(w.date), w.source, w.price ? 'Form 4 price ' + price(w.price) : '', w.reason].filter(Boolean).join(' \u00b7 ')));
+      li.appendChild(el('span', 's', [w.value ? 'Value ' + w.value : '', day(w.date), w.source, w.ref, w.price ? 'Form 4 price ' + price(w.price) : '', w.reason].filter(Boolean).join(' \u00b7 ')));
       wl.appendChild(li);
     });
     $('#pfWatchCard').hidden = !(d.watching || []).length;
 
     $('#pfTrack').textContent = tr.line || '';
+    $('#pfBench').textContent = tr.bench === 'NQ' ? 'NQ futures' : (tr.bench || 'QQQ');
     chart($('#pfChart'), d.curve);
     $('#pfTrackNote').textContent = tr.note || '';
     var cl = $('#pfClosed'); cl.textContent = '';

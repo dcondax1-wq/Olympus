@@ -14,7 +14,10 @@
    "strength": 60,
    "why": "NQ futures closed the week near the top of its range while VXN fell; after weeks like this NQ rose the next week more often than not.",
    "source": "data/NQ_1d.csv + VXN",
-   "date": "2026-12-18"
+   "date": "2026-12-18",
+   "ref": "NQ close 2026-12-18",
+   "value": 2.1,
+   "unit": "% weekly change"
   },
   {
    "id": "run-es-1217",
@@ -50,7 +53,10 @@
    "strength": 70,
    "why": "Broadcom revenue grew 67% on the year in its latest filing; earnings per share up 84%.",
    "source": "SEC EDGAR 10-Q",
-   "date": "2026-12-10"
+   "date": "2026-12-10",
+   "ref": "AVGO 10-K period 2026-11-01",
+   "value": 67,
+   "unit": "% revenue y/y"
   },
   {
    "id": "sct-nvda-1202",
@@ -171,7 +177,10 @@
    "why": "2 different insiders of GFS bought shares on the open market within 30 days.",
    "source": "SEC Form 4",
    "date": "2026-12-16",
-   "price": 38.42
+   "price": 38.42,
+   "ref": "Form 4 0001709048-26-000266",
+   "value": 2,
+   "unit": "insiders buying in 30 days"
   }
  ],
  "grades": {
@@ -226,5 +235,14 @@
   "Filing growth at the NQ heavyweights has led the index by a few weeks more often than not.",
   "Fed-statement word changes alone have not been graded enough to trust yet.",
   "Insider sales by themselves called the next 10 days wrong more often than right."
- ]
+ ],
+ "kinds": {
+  "scout:filing": {
+   "n": 30,
+   "hits": 19,
+   "hit_rate": 63.3,
+   "base": 52.0,
+   "weight": 63.3
+  }
+ }
 }
