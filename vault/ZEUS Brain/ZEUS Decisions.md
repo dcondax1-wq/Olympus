@@ -6,76 +6,8 @@ type: "decisions"
 
 # ZEUS Decisions
 
-> [!question] 11 open
+> [!question] 0 open
 > Answer on the Decide card (Business app). A yes means Claude tests it; nothing live changes without proof.
-
-## Open
-
-> [!question] Rapid EOD 50K ($165): buy it with a hard stop of at most 2 re-buys (3 evals in all, max $495 at risk)?
-> **Why:** Best plan in the ranking: daily payouts, 90%, no payout cap. MFFU's own pages (2026-11-22) say the '5 payouts then live' rule is Builder only; a Rapid goes live only at $10,000 in one day or by MFFU's choice.
-> **Impact:** About +$2,282 a month in a Jul-Oct-like market (+$5,001 Jan-Jun-like) over 6 months from one account; first payout ~9 weeks after the buy (median). Same purchase as card buy-rapid50-now, plus the re-buy stop.
-> Added 2026-11-22 · write-up [[plan-ranking-2026-11-22|Plan ranking]] · id `plan-rapid50k-max2-rebuys`
-> Card: [[Decide plan-rapid50k-max2-rebuys|open the card note]]
-
-> [!question] ATLAS on the Builder evals (Zlarior 50K + 25K #2): trade HALF size outside the Silver Bullet hours (3-4, 10-11, 14-15 ET), normal size inside?
-> **Why:** Your ICT idea tested on the real engine (MFFU rules, real fills): ATLAS's trades outside Silver Bullet hours are the weak ones. Halving them cuts eval blow-ups a lot; money stays about the same in 2026.
-> **Impact:** 50K eval fail rate 12% -> 1% (Jan-Jun 2026) and 10% -> 2% (Jul-Oct); 25K pass 81 -> 92% / 60 -> 67%. 2026 $ about flat (-$601 / -$97 over each half); 2021-25 +$20.9k better with the biggest drop -$37.1k -> -$17.9k. Passes are a few days slower. NOT for the Rapid 25K (pass 51% -> 36%).
-> Added 2026-11-25 · id `atlas-sb-half`
-> Card: [[Decide atlas-sb-half|open the card note]]
-
-> [!question] Stop buying NEW evals when LIT's last 40 trades add up to less than 0R, and start again when a free Sim eval (the same bot on NinjaTrader Sim, Builder 50K rules) passes?
-> **Why:** A bad (2021-25-like) market eats eval fees: today's plan loses $667 a year there. This rule stops the buying while the strategy is cold; the accounts you already own keep trading.
-> **Impact:** 12 months, today's 4 accounts + re-buys: 2021-25-like -$667 -> -$202 (cash you may need $2,011 -> $1,357); market turns bad after 3 months +$377; 2026-like -$443 of $38,399 (-1%); 25%-of-2026 mix -$94 of $2,651. Today LIT's last 40 trades = +30R: nothing stops now.
-> Added 2026-11-26 · write-up [[business-planner-2026-11-26|Business planner]] · id `stop-buying-tripwire`
-> Card: [[Decide stop-buying-tripwire|open the card note]]
-
-> [!question] Buy a 2nd Rapid EOD 25K eval ($97.20, LIT + ATLAS) now, AND stop all new eval buys whenever the business (payouts minus fees since today) is $300 under its best, restarting when a free Sim eval ...
-> **Why:** A 2nd Rapid lane pays a lot in a good market but loses fees in a bad one; the $300 stop removes most of that bad-market cost.
-> **Impact:** 12 months (fresh paths): 2026-like $37,598 -> $58,813; market turns bad after 3 months $6,514 -> $9,394; 2021-25-like -$705 -> -$279; 25% mix $2,425 -> $2,480. Keep ~$1,300 cash for fees (p90).
-> Added 2026-11-26 · write-up [[business-planner-2026-11-26|Business planner]] · id `rapid25-second-with-stop`
-> Card: [[Decide rapid25-second-with-stop|open the card note]]
-
-> [!question] Card 2: LIT also trades your funded ATLAS 25K (same 40% risk, never 2 positions at once) - your phrase needed
-> **Why:** ATLAS's funded 25K only trades ATLAS today. Adding LIT fills the days ATLAS has no setup, so payouts come more often.
-> **Impact:** 6 months, all 4 accounts on the same market paths: +$1,099 (Jan-Jun 2026-like) / +$2,097 (Jul-Oct-like) / -$36 (2021-25-like). Chance of no payout in 6 months 8.2% -> 0.6%.
-> Added 2026-11-26 · id `alloc-lit-funded25`
-> Card: [[Decide alloc-lit-funded25|open the card note]]
-
-> [!question] Card 3: ATLAS on the 50K + 25K #2 only from 9:30 AM ET
-> **Why:** Instead of half-size ATLAS on the Zlarior evals: full size, but no ATLAS entry before the 9:30 AM ET open.
-> **Impact:** Zlarior 50K, 6 months vs the half-size combo you already said yes to: Jan-Jun-like +$3,032 vs +$3,118; Jul-Oct-like +$1,274 vs +$2,612; 2021-25-like -$67 vs -$185. Eval lost at least once 19% -> 3.4% (Jan-Jun-like), same ~15% (Jul-Oct-like).
-> Added 2026-11-26 · id `alloc-atlas-from-930`
-> Card: [[Decide alloc-atlas-from-930|open the card note]]
-
-> [!question] Order flow on the practice account (Sim, no real money): yes = text /oflane on in Telegram
-> **Why:** The order-flow bot fades a sweep of yesterday's / overnight / opening-range high or low only when the sweep bar was absorbed. On 43 real trading days (Sep 28 - Nov 25, Monday prior-day fix in), the first trade of each day: 39 trades, 4.5 a week, 51% won, +0.51R a trade, PF 2.40, +$2,931 at 1 micro (about $1,450 a month), worst drawdown $542. Honest catch: the older half was much better than the newer half (+0.91R vs +0.10R a trade), later trades in the same day lose (-$561 to -$834 at 1 micro), it is one 2-month market, and 0 forward days have been scored. 8 more order-flow idea families were tested overnight: no new edge.
-> **Impact:** $0: practice money only. It shows whether the real order path (limit at the level, stop, 2R target, 15:55 close) gets the fills the paper bot assumes. Those Sim fills are what the next step (one small eval test) waits for.
-> Added 2026-11-27 · id `oflane-sim`
-> Card: [[Decide oflane-sim|open the card note]]
-
-> [!question] Buy a Rapid EOD 50K ($165, your CLUB price) now, or wait until LIT is trading like 2026 again?
-> **Why:** It is the best earner per dollar in the plan when LIT trades like 2026, and it loses money when LIT trades like 2025. LIT is in a dry spell now (Zlarior 50K room about $1,300 on Nov 27), so buying today is a bet that 2026 comes back.
-> **Impact:** 6 months, after fees: +$13,100 in a Jul-Oct 2026-like market (pass 91% in about 23 sessions, first payout about 2.2 months), +$29,035 Jan-Jun 2026-like; -$607 in a 2021-25 mix and -$303 in a 2025-like market (pass only 14%, 75% blow, 92% never get paid).
-> Added 2026-11-28 · id `rapid-eod-50k`
-> Card: [[Decide rapid-eod-50k|open the card note]]
-
-> [!question] Funded 50K and funded 25K #2: take the FIRST payout at MFFU's minimum ($500 at $2,600 / $250 at $1,350), like ATLAS?
-> **Why:** You said for ATLAS: take it sooner so we can buy more accounts. Same rule on the next two funded Builders, which trade LIT + ATLAS together: the first request on the first day MFFU allows one, then the max ($2,000 / $1,000). Only 4 payouts per Builder, so one of them is small.
-> **Impact:** As they will trade (LIT + ATLAS): 90 days -$13 / -$44 / +$4 on the 25K #2 and -$24 / -$37 / +$2 on the 50K (Jan-Jun-like / Jul-Oct-like / 2021-25) vs waiting for the max; 12 months about -$90 to -$270 for both in 2026; first cash only 1-3 sessions sooner. Same risk of losing the account. (A LIT-only funded 50K would gain +$52 to +$58 in 90 days.)
-> Added 2026-12-03 · id `first-payout-min-50k-25k2`
-> Card: [[Decide first-payout-min-50k-25k2|open the card note]]
-
-> [!question] ATLAS first payout: wait until $1,600 profit (ask $500) instead of today's $1,350 (ask the $250 minimum)?
-> **Why:** ATLAS is at +$867 (room $984). Today the first payout is asked at $1,350 ($483 to go). Waiting for $1,600 ($733 to go) makes the first request bigger; the later ones are the same.
-> **Impact:** 6 months paid to you: $2,441 -> $2,528 Jul-Oct-like (+$87), $2,583 -> $2,731 Jan-Jun-like (+$147), $268 -> $281 2021-25-like (+$13). First payout within 2 weeks 40% -> 33% (Jul-Oct-like); median wait 14 -> 16 sessions; median first payout to you $495 -> $639.
-> Added 2026-12-07 · id `atlas-first-payout`
-> Card: [[Decide atlas-first-payout|open the card note]]
-
-> [!question] Are these your MFFU purchases since Oct 18? ATLAS Builder 25K Oct 26 $43; Zlarior 25K #2 Nov 18 $63; Rapid EOD 25K Nov 19 $97.20; Rapid EOD 25K #2 Dec 3 $97.20; and NO Rapid EOD 50K bought.
-> **Why:** Only the Builder 50K ($91.80, Oct 19) is in the expense log, so 'Spent' and 'Net' on Home count $91.80. The other four are drafted from STATE and the board; nothing is counted until you say yes.
-> **Impact:** On yes: Spent $91.80 -> $392.20 and Net real money -$91.80 -> -$392.20 (payouts so far $0). No live setting changes.
-> Added 2026-12-07 · id `confirm-purchases`
-> Card: [[Decide confirm-purchases|open the card note]]
 
 ## Yes
 
@@ -139,6 +71,36 @@ type: "decisions"
 > Added 2026-11-20 · write-up [[nq-speed-fills-2026-11-20|NQ bot speed and fills]] · id `fast-entry`
 > Card: [[Decide fast-entry|open the card note]]
 
+> [!success]- Stop buying NEW evals when LIT's last 40 trades add up to less than 0R, and start again when a free Sim eval (the same bot on NinjaTrader Sim, Builder 50K rules) passes?
+> **Why:** A bad (2021-25-like) market eats eval fees: today's plan loses $667 a year there. This rule stops the buying while the strategy is cold; the accounts you already own keep trading.
+> **Impact:** 12 months, today's 4 accounts + re-buys: 2021-25-like -$667 -> -$202 (cash you may need $2,011 -> $1,357); market turns bad after 3 months +$377; 2026-like -$443 of $38,399 (-1%); 25%-of-2026 mix -$94 of $2,651. Today LIT's last 40 trades = +30R: nothing stops now.
+> Added 2026-11-26 · write-up [[business-planner-2026-11-26|Business planner]] · id `stop-buying-tripwire`
+> Card: [[Decide stop-buying-tripwire|open the card note]]
+
+> [!success]- Buy a 2nd Rapid EOD 25K eval ($97.20, LIT + ATLAS) now, AND stop all new eval buys whenever the business (payouts minus fees since today) is $300 under its best, restarting when a free Sim eval ...
+> **Why:** A 2nd Rapid lane pays a lot in a good market but loses fees in a bad one; the $300 stop removes most of that bad-market cost.
+> **Impact:** 12 months (fresh paths): 2026-like $37,598 -> $58,813; market turns bad after 3 months $6,514 -> $9,394; 2021-25-like -$705 -> -$279; 25% mix $2,425 -> $2,480. Keep ~$1,300 cash for fees (p90).
+> Added 2026-11-26 · write-up [[business-planner-2026-11-26|Business planner]] · id `rapid25-second-with-stop`
+> Card: [[Decide rapid25-second-with-stop|open the card note]]
+
+> [!success]- Order flow on the practice account (Sim, no real money): yes = text /oflane on in Telegram
+> **Why:** The order-flow bot fades a sweep of yesterday's / overnight / opening-range high or low only when the sweep bar was absorbed. On 43 real trading days (Sep 28 - Nov 25, Monday prior-day fix in), the first trade of each day: 39 trades, 4.5 a week, 51% won, +0.51R a trade, PF 2.40, +$2,931 at 1 micro (about $1,450 a month), worst drawdown $542. Honest catch: the older half was much better than the newer half (+0.91R vs +0.10R a trade), later trades in the same day lose (-$561 to -$834 at 1 micro), it is one 2-month market, and 0 forward days have been scored. 8 more order-flow idea families were tested overnight: no new edge.
+> **Impact:** $0: practice money only. It shows whether the real order path (limit at the level, stop, 2R target, 15:55 close) gets the fills the paper bot assumes. Those Sim fills are what the next step (one small eval test) waits for.
+> Added 2026-11-27 · id `oflane-sim`
+> Card: [[Decide oflane-sim|open the card note]]
+
+> [!success]- Funded 50K and funded 25K #2: take the FIRST payout at MFFU's minimum ($500 at $2,600 / $250 at $1,350), like ATLAS?
+> **Why:** You said for ATLAS: take it sooner so we can buy more accounts. Same rule on the next two funded Builders, which trade LIT + ATLAS together: the first request on the first day MFFU allows one, then the max ($2,000 / $1,000). Only 4 payouts per Builder, so one of them is small.
+> **Impact:** As they will trade (LIT + ATLAS): 90 days -$13 / -$44 / +$4 on the 25K #2 and -$24 / -$37 / +$2 on the 50K (Jan-Jun-like / Jul-Oct-like / 2021-25) vs waiting for the max; 12 months about -$90 to -$270 for both in 2026; first cash only 1-3 sessions sooner. Same risk of losing the account. (A LIT-only funded 50K would gain +$52 to +$58 in 90 days.)
+> Added 2026-12-03 · id `first-payout-min-50k-25k2`
+> Card: [[Decide first-payout-min-50k-25k2|open the card note]]
+
+> [!success]- Are these your MFFU purchases since Oct 18? ATLAS Builder 25K Oct 26 $43; Zlarior 25K #2 Nov 18 $63; Rapid EOD 25K Nov 19 $97.20; Rapid EOD 25K #2 Dec 3 $97.20; and NO Rapid EOD 50K bought.
+> **Why:** Only the Builder 50K ($91.80, Oct 19) is in the expense log, so 'Spent' and 'Net' on Home count $91.80. The other four are drafted from STATE and the board; nothing is counted until you say yes.
+> **Impact:** On yes: Spent $91.80 -> $392.20 and Net real money -$91.80 -> -$392.20 (payouts so far $0). No live setting changes.
+> Added 2026-12-07 · id `confirm-purchases`
+> Card: [[Decide confirm-purchases|open the card note]]
+
 ## No
 
 > [!failure]- Funded 25K: ask for the full $1,000 payout (at balance $27,100) instead of pinging you at $750?
@@ -152,6 +114,42 @@ type: "decisions"
 > **Impact:** +$117 a month in a Jul-Oct-like market (+$145 Jan-Jun-like, -$34 2021-25-like); first payout about 4 trading days sooner.
 > Added 2026-11-17 · write-up [[funded25-lit-atlas-2026-11-17|ATLAS's funded Builder 25K]] · id `zlarior-funded25`
 > Card: [[Decide zlarior-funded25|open the card note]]
+
+> [!failure]- Rapid EOD 50K ($165): buy it with a hard stop of at most 2 re-buys (3 evals in all, max $495 at risk)?
+> **Why:** Best plan in the ranking: daily payouts, 90%, no payout cap. MFFU's own pages (2026-11-22) say the '5 payouts then live' rule is Builder only; a Rapid goes live only at $10,000 in one day or by MFFU's choice.
+> **Impact:** About +$2,282 a month in a Jul-Oct-like market (+$5,001 Jan-Jun-like) over 6 months from one account; first payout ~9 weeks after the buy (median). Same purchase as card buy-rapid50-now, plus the re-buy stop.
+> Added 2026-11-22 · write-up [[plan-ranking-2026-11-22|Plan ranking]] · id `plan-rapid50k-max2-rebuys`
+> Card: [[Decide plan-rapid50k-max2-rebuys|open the card note]]
+
+> [!failure]- ATLAS on the Builder evals (Zlarior 50K + 25K #2): trade HALF size outside the Silver Bullet hours (3-4, 10-11, 14-15 ET), normal size inside?
+> **Why:** Your ICT idea tested on the real engine (MFFU rules, real fills): ATLAS's trades outside Silver Bullet hours are the weak ones. Halving them cuts eval blow-ups a lot; money stays about the same in 2026.
+> **Impact:** 50K eval fail rate 12% -> 1% (Jan-Jun 2026) and 10% -> 2% (Jul-Oct); 25K pass 81 -> 92% / 60 -> 67%. 2026 $ about flat (-$601 / -$97 over each half); 2021-25 +$20.9k better with the biggest drop -$37.1k -> -$17.9k. Passes are a few days slower. NOT for the Rapid 25K (pass 51% -> 36%).
+> Added 2026-11-25 · id `atlas-sb-half`
+> Card: [[Decide atlas-sb-half|open the card note]]
+
+> [!failure]- Card 2: LIT also trades your funded ATLAS 25K (same 40% risk, never 2 positions at once) - your phrase needed
+> **Why:** ATLAS's funded 25K only trades ATLAS today. Adding LIT fills the days ATLAS has no setup, so payouts come more often.
+> **Impact:** 6 months, all 4 accounts on the same market paths: +$1,099 (Jan-Jun 2026-like) / +$2,097 (Jul-Oct-like) / -$36 (2021-25-like). Chance of no payout in 6 months 8.2% -> 0.6%.
+> Added 2026-11-26 · id `alloc-lit-funded25`
+> Card: [[Decide alloc-lit-funded25|open the card note]]
+
+> [!failure]- Card 3: ATLAS on the 50K + 25K #2 only from 9:30 AM ET
+> **Why:** Instead of half-size ATLAS on the Zlarior evals: full size, but no ATLAS entry before the 9:30 AM ET open.
+> **Impact:** Zlarior 50K, 6 months vs the half-size combo you already said yes to: Jan-Jun-like +$3,032 vs +$3,118; Jul-Oct-like +$1,274 vs +$2,612; 2021-25-like -$67 vs -$185. Eval lost at least once 19% -> 3.4% (Jan-Jun-like), same ~15% (Jul-Oct-like).
+> Added 2026-11-26 · id `alloc-atlas-from-930`
+> Card: [[Decide alloc-atlas-from-930|open the card note]]
+
+> [!failure]- Buy a Rapid EOD 50K ($165, your CLUB price) now, or wait until LIT is trading like 2026 again?
+> **Why:** It is the best earner per dollar in the plan when LIT trades like 2026, and it loses money when LIT trades like 2025. LIT is in a dry spell now (Zlarior 50K room about $1,300 on Nov 27), so buying today is a bet that 2026 comes back.
+> **Impact:** 6 months, after fees: +$13,100 in a Jul-Oct 2026-like market (pass 91% in about 23 sessions, first payout about 2.2 months), +$29,035 Jan-Jun 2026-like; -$607 in a 2021-25 mix and -$303 in a 2025-like market (pass only 14%, 75% blow, 92% never get paid).
+> Added 2026-11-28 · id `rapid-eod-50k`
+> Card: [[Decide rapid-eod-50k|open the card note]]
+
+> [!failure]- ATLAS first payout: wait until $1,600 profit (ask $500) instead of today's $1,350 (ask the $250 minimum)?
+> **Why:** ATLAS is at +$867 (room $984). Today the first payout is asked at $1,350 ($483 to go). Waiting for $1,600 ($733 to go) makes the first request bigger; the later ones are the same.
+> **Impact:** 6 months paid to you: $2,441 -> $2,528 Jul-Oct-like (+$87), $2,583 -> $2,731 Jan-Jun-like (+$147), $268 -> $281 2021-25-like (+$13). First payout within 2 weeks 40% -> 33% (Jul-Oct-like); median wait 14 -> 16 sessions; median first payout to you $495 -> $639.
+> Added 2026-12-07 · id `atlas-first-payout`
+> Card: [[Decide atlas-first-payout|open the card note]]
 
 ## Later
 

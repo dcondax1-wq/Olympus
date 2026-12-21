@@ -1,22 +1,22 @@
 ---
 tags:
   - zeus/decide
-  - decide/open
+  - decide/no
 type: "decide"
 id: "atlas-first-payout"
-status: "open"
+status: "no"
 added: "2026-12-07"
 usd_month: 15
 ---
 
 # Decide: ATLAS first payout: wait until $1,600 profit (ask $500) instead of today's $1,350 (ask the $250 minimum)?
 
-> [!question] OPEN · +$15 a month
+> [!failure] NO · +$15 a month
 > Answer it on the Decide card (Business app): YES / NO / LATER.
 
 |  |  |
 |---|---|
-| Status | open |
+| Status | no |
 | Added | 2026-12-07 |
 | $ a month | +$15 |
 | Changes | YES = the ATLAS first-payout alert line moves from $1,350 to $1,600 (engine/funded_life / account_b first_at_min: push text only, never sizing or an order). The lead wires it after a yes. NO = nothing changes. |

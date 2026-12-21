@@ -1,10 +1,10 @@
 ---
 tags:
   - zeus/decide
-  - decide/open
+  - decide/no
 type: "decide"
 id: "alloc-atlas-from-930"
-status: "open"
+status: "no"
 added: "2026-11-26"
 usd_month: -223
 recommend: "later"
@@ -12,12 +12,12 @@ recommend: "later"
 
 # Decide: Card 3: ATLAS on the 50K + 25K #2 only from 9:30 AM ET
 
-> [!question] OPEN · -$223 a month
+> [!failure] NO · -$223 a month
 > Answer it on the Decide card (Business app): YES / NO / LATER.
 
 |  |  |
 |---|---|
-| Status | open |
+| Status | no |
 | Added | 2026-11-26 |
 | $ a month | -$223 |
 | Claude recommends | later |

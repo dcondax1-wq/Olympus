@@ -1,10 +1,10 @@
 ---
 tags:
   - zeus/decide
-  - decide/open
+  - decide/yes
 type: "decide"
 id: "first-payout-min-50k-25k2"
-status: "open"
+status: "yes"
 added: "2026-12-03"
 usd_month: -27
 recommend: "no"
@@ -12,12 +12,12 @@ recommend: "no"
 
 # Decide: Funded 50K and funded 25K #2: take the FIRST payout at MFFU's minimum ($500 at $2,600 / $250 at $1,350), like ATLAS?
 
-> [!question] OPEN · -$27 a month
+> [!success] YES · -$27 a month
 > Answer it on the Decide card (Business app): YES / NO / LATER.
 
 |  |  |
 |---|---|
-| Status | open |
+| Status | yes |
 | Added | 2026-12-03 |
 | $ a month | -$27 |
 | Claude recommends | no |

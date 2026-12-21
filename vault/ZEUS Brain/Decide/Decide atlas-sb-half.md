@@ -1,10 +1,10 @@
 ---
 tags:
   - zeus/decide
-  - decide/open
+  - decide/no
 type: "decide"
 id: "atlas-sb-half"
-status: "open"
+status: "no"
 added: "2026-11-25"
 usd_month: 0
 recommend: "yes"
@@ -12,12 +12,12 @@ recommend: "yes"
 
 # Decide: ATLAS on the Builder evals (Zlarior 50K + 25K #2): trade HALF size outside the Silver Bullet hours (3-4, 10-11, 14-15 ET), normal size inside?
 
-> [!question] OPEN · $0 a month
+> [!failure] NO · $0 a month
 > Answer it on the Decide card (Business app): YES / NO / LATER.
 
 |  |  |
 |---|---|
-| Status | open |
+| Status | no |
 | Added | 2026-11-25 |
 | $ a month | $0 |
 | Claude recommends | yes |

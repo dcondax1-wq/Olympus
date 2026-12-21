@@ -1,10 +1,10 @@
 ---
 tags:
   - zeus/decide
-  - decide/open
+  - decide/no
 type: "decide"
 id: "plan-rapid50k-max2-rebuys"
-status: "open"
+status: "no"
 added: "2026-11-22"
 usd_month: 2282
 recommend: "yes"
@@ -12,12 +12,12 @@ recommend: "yes"
 
 # Decide: Rapid EOD 50K ($165): buy it with a hard stop of at most 2 re-buys (3 evals in all, max $495 at risk)?
 
-> [!question] OPEN · +$2,282 a month
+> [!failure] NO · +$2,282 a month
 > Answer it on the Decide card (Business app): YES / NO / LATER.
 
 |  |  |
 |---|---|
-| Status | open |
+| Status | no |
 | Added | 2026-11-22 |
 | $ a month | +$2,282 |
 | Claude recommends | yes |

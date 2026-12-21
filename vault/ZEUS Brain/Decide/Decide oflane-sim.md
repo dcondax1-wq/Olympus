@@ -1,10 +1,10 @@
 ---
 tags:
   - zeus/decide
-  - decide/open
+  - decide/yes
 type: "decide"
 id: "oflane-sim"
-status: "open"
+status: "yes"
 added: "2026-11-27"
 usd_month: 0
 recommend: "yes"
@@ -12,12 +12,12 @@ recommend: "yes"
 
 # Decide: Order flow on the practice account (Sim, no real money): yes = text /oflane on in Telegram
 
-> [!question] OPEN · $0 a month
+> [!success] YES · $0 a month
 > Answer it on the Decide card (Business app): YES / NO / LATER.
 
 |  |  |
 |---|---|
-| Status | open |
+| Status | yes |
 | Added | 2026-11-27 |
 | $ a month | $0 |
 | Claude recommends | yes |

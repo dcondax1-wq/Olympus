@@ -1,21 +1,21 @@
 ---
 tags:
   - zeus/decide
-  - decide/open
+  - decide/yes
 type: "decide"
 id: "confirm-purchases"
-status: "open"
+status: "yes"
 added: "2026-12-07"
 ---
 
 # Decide: Are these your MFFU purchases since Oct 18? ATLAS Builder 25K Oct 26 $43; Zlarior 25K #2 Nov 18 $63; Rapid EOD 25K Nov 19 $97.20; Rapid EOD 25K #2 Dec 3 $97.20; and NO Rapid EOD 50K bought.
 
-> [!question] OPEN · no $ estimate
+> [!success] YES · no $ estimate
 > Answer it on the Decide card (Business app): YES / NO / LATER.
 
 |  |  |
 |---|---|
-| Status | open |
+| Status | yes |
 | Added | 2026-12-07 |
 | Changes | YES = Claude adds the 4 drafted rows with tools/business.py add-expense (research/business/expenses.csv) and the money truth counts them. NO = type what differs in a note (a date, a price such as the 25K #2 at $43, the Rapid 25K daily-loss version price, a Rapid EOD 50K that was bought, any reset). |
 

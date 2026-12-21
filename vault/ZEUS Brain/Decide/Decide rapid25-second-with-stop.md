@@ -1,10 +1,10 @@
 ---
 tags:
   - zeus/decide
-  - decide/open
+  - decide/yes
 type: "decide"
 id: "rapid25-second-with-stop"
-status: "open"
+status: "yes"
 added: "2026-11-26"
 usd_month: 238
 recommend: "later"
@@ -12,12 +12,12 @@ recommend: "later"
 
 # Decide: Buy a 2nd Rapid EOD 25K eval ($97.20, LIT + ATLAS) now, AND stop all new eval buys whenever the business (payouts minus fees since today) is $300 under its best, restarting when a free Sim eval ...
 
-> [!question] OPEN · +$238 a month
+> [!success] YES · +$238 a month
 > Answer it on the Decide card (Business app): YES / NO / LATER.
 
 |  |  |
 |---|---|
-| Status | open |
+| Status | yes |
 | Added | 2026-11-26 |
 | $ a month | +$238 |
 | Claude recommends | later |

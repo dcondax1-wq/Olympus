@@ -1,10 +1,10 @@
 ---
 tags:
   - zeus/decide
-  - decide/open
+  - decide/no
 type: "decide"
 id: "rapid-eod-50k"
-status: "open"
+status: "no"
 added: "2026-11-28"
 usd_month: 2183
 recommend: "later"
@@ -12,12 +12,12 @@ recommend: "later"
 
 # Decide: Buy a Rapid EOD 50K ($165, your CLUB price) now, or wait until LIT is trading like 2026 again?
 
-> [!question] OPEN · +$2,183 a month
+> [!failure] NO · +$2,183 a month
 > Answer it on the Decide card (Business app): YES / NO / LATER.
 
 |  |  |
 |---|---|
-| Status | open |
+| Status | no |
 | Added | 2026-11-28 |
 | $ a month | +$2,183 |
 | Claude recommends | later |

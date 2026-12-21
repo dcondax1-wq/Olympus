@@ -1,10 +1,10 @@
 ---
 tags:
   - zeus/decide
-  - decide/open
+  - decide/yes
 type: "decide"
 id: "stop-buying-tripwire"
-status: "open"
+status: "yes"
 added: "2026-11-26"
 usd_month: 31
 recommend: "yes"
@@ -12,12 +12,12 @@ recommend: "yes"
 
 # Decide: Stop buying NEW evals when LIT's last 40 trades add up to less than 0R, and start again when a free Sim eval (the same bot on NinjaTrader Sim, Builder 50K rules) passes?
 
-> [!question] OPEN · +$31 a month
+> [!success] YES · +$31 a month
 > Answer it on the Decide card (Business app): YES / NO / LATER.
 
 |  |  |
 |---|---|
-| Status | open |
+| Status | yes |
 | Added | 2026-11-26 |
 | $ a month | +$31 |
 | Claude recommends | yes |

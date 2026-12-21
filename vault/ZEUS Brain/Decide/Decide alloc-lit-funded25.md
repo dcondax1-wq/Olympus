@@ -1,10 +1,10 @@
 ---
 tags:
   - zeus/decide
-  - decide/open
+  - decide/no
 type: "decide"
 id: "alloc-lit-funded25"
-status: "open"
+status: "no"
 added: "2026-11-26"
 usd_month: 350
 recommend: "later"
@@ -12,12 +12,12 @@ recommend: "later"
 
 # Decide: Card 2: LIT also trades your funded ATLAS 25K (same 40% risk, never 2 positions at once) - your phrase needed
 
-> [!question] OPEN · +$350 a month
+> [!failure] NO · +$350 a month
 > Answer it on the Decide card (Business app): YES / NO / LATER.
 
 |  |  |
 |---|---|
-| Status | open |
+| Status | no |
 | Added | 2026-11-26 |
 | $ a month | +$350 |
 | Claude recommends | later |
