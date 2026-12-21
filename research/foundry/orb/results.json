@@ -12,6 +12,10 @@
   "neighbours": [
    {
     "param": 5.0,
+    "params": {
+     "target R": 5.0
+    },
+    "net_2021_25": 18708.0,
     "periods": [
      {
       "name": "2021-10..2025-12",
@@ -57,6 +61,10 @@
    },
    {
     "param": 15.0,
+    "params": {
+     "target R": 15.0
+    },
+    "net_2021_25": 15989.0,
     "periods": [
      {
       "name": "2021-10..2025-12",
@@ -145,6 +153,7 @@
    }
   ],
   "es": {
+   "net_2021_25": -3393.0,
    "periods": [
     {
      "name": "2021-10..2025-12",
@@ -189,9 +198,19 @@
    ],
    "span_2021_25": "ES 5m exists from 2025-04-14 only"
   },
-  "month_share_max": 1.028,
+  "month_share_max": 1.0,
   "placebo_p_side": 0.4279,
   "placebo_p_time": 0.5224,
+  "dsr_detail": {
+   "sr_daily": 0.0125,
+   "sr_annual": 0.2,
+   "sr0_daily": 0.0567,
+   "skew": 2.65,
+   "kurt": 10.42,
+   "T": 1337,
+   "n_variants": 30,
+   "dsr": 0.0503
+  },
   "dsr": 0.0503,
   "eval": {
    "p50k": 20.3,
@@ -211,7 +230,8 @@
    "days": 1292
   },
   "verdict": "FAIL",
-  "why": "2021-10..2025-12 PF 1.07 net $13433; 2026H1 PF 0.73 net $-5682; FRESH Oct17-Dec17 PF 0.76 net $-2054; placebo p 0.4279/0.5224; DSR 0.0503; ES 2025 net $-3393; month share 1.028; 4.93/wk"
+  "why": "2021-10..2025-12 PF 1.07 net $13433; 2026H1 PF 0.73 net $-5682; FRESH Oct17-Dec17 PF 0.76 net $-2054; placebo p 0.4279/0.5224; DSR 0.0503; ES 2025 net $-3393; month share 1.028; 4.93/wk",
+  "role": "standalone"
  },
  {
   "id": "FIVE",
@@ -226,6 +246,10 @@
   "neighbours": [
    {
     "param": 1.5,
+    "params": {
+     "target R": 1.5
+    },
+    "net_2021_25": -2313.0,
     "periods": [
      {
       "name": "2021-10..2025-12",
@@ -271,6 +295,10 @@
    },
    {
     "param": 3.0,
+    "params": {
+     "target R": 3.0
+    },
+    "net_2021_25": 8149.0,
     "periods": [
      {
       "name": "2021-10..2025-12",
@@ -359,6 +387,7 @@
    }
   ],
   "es": {
+   "net_2021_25": -4859.0,
    "periods": [
     {
      "name": "2021-10..2025-12",
@@ -403,9 +432,19 @@
    ],
    "span_2021_25": "ES 5m exists from 2025-04-14 only"
   },
-  "month_share_max": null,
+  "month_share_max": 1.0,
   "placebo_p_side": 0.8159,
   "placebo_p_time": 0.7562,
+  "dsr_detail": {
+   "sr_daily": -0.0343,
+   "sr_annual": -0.54,
+   "sr0_daily": 0.0567,
+   "skew": 0.75,
+   "kurt": 1.96,
+   "T": 1337,
+   "n_variants": 30,
+   "dsr": 0.0005
+  },
   "dsr": 0.0005,
   "eval": {
    "p50k": 4.5,
@@ -425,7 +464,8 @@
    "days": 1292
   },
   "verdict": "FAIL",
-  "why": "2021-10..2025-12 PF 0.97 net $-4709; 2026H1 PF 0.8 net $-3733; 2026Jul1-Oct16 PF 0.82 net $-1823; FRESH Oct17-Dec17 PF 0.69 net $-2738; placebo p 0.8159/0.7562; DSR 0.0005; ES 2025 net $-4859; neighbour 1.5 2021-25 net $-2313; month share None; 4.94/wk"
+  "why": "2021-10..2025-12 PF 0.97 net $-4709; 2026H1 PF 0.8 net $-3733; 2026Jul1-Oct16 PF 0.82 net $-1823; FRESH Oct17-Dec17 PF 0.69 net $-2738; placebo p 0.8159/0.7562; DSR 0.0005; ES 2025 net $-4859; neighbour 1.5 2021-25 net $-2313; month share None; 4.94/wk",
+  "role": "standalone"
  },
  {
   "id": "CRAB",
@@ -440,6 +480,10 @@
   "neighbours": [
    {
     "param": 5,
+    "params": {
+     "stretch lookback": 5
+    },
+    "net_2021_25": -69207.0,
     "periods": [
      {
       "name": "2021-10..2025-12",
@@ -485,6 +529,10 @@
    },
    {
     "param": 20,
+    "params": {
+     "stretch lookback": 20
+    },
+    "net_2021_25": -65496.0,
     "periods": [
      {
       "name": "2021-10..2025-12",
@@ -573,6 +621,7 @@
    }
   ],
   "es": {
+   "net_2021_25": -6832.0,
    "periods": [
     {
      "name": "2021-10..2025-12",
@@ -617,9 +666,19 @@
    ],
    "span_2021_25": "ES 5m exists from 2025-04-14 only"
   },
-  "month_share_max": null,
+  "month_share_max": 1.0,
   "placebo_p_side": 1.0,
   "placebo_p_time": 1.0,
+  "dsr_detail": {
+   "sr_daily": -0.241,
+   "sr_annual": -3.83,
+   "sr0_daily": 0.0567,
+   "skew": 3.99,
+   "kurt": 32.19,
+   "T": 1337,
+   "n_variants": 30,
+   "dsr": 0.0
+  },
   "dsr": 0.0,
   "eval": {
    "p50k": 0.4,
@@ -639,7 +698,8 @@
    "days": 1292
   },
   "verdict": "FAIL",
-  "why": "2021-10..2025-12 PF 0.55 net $-74649; 2026H1 PF 0.47 net $-8938; 2026Jul1-Oct16 PF 0.36 net $-8028; FRESH Oct17-Dec17 PF 0.26 net $-5866; placebo p 1.0/1.0; DSR 0.0; ES 2025 net $-6832; neighbour 5 2021-25 net $-69207; neighbour 20 2021-25 net $-65496; month share None; 4.65/wk"
+  "why": "2021-10..2025-12 PF 0.55 net $-74649; 2026H1 PF 0.47 net $-8938; 2026Jul1-Oct16 PF 0.36 net $-8028; FRESH Oct17-Dec17 PF 0.26 net $-5866; placebo p 1.0/1.0; DSR 0.0; ES 2025 net $-6832; neighbour 5 2021-25 net $-69207; neighbour 20 2021-25 net $-65496; month share None; 4.65/wk",
+  "role": "standalone"
  },
  {
   "id": "NR7",
@@ -654,6 +714,10 @@
   "neighbours": [
    {
     "param": 5,
+    "params": {
+     "stretch lookback": 5
+    },
+    "net_2021_25": -4025.0,
     "periods": [
      {
       "name": "2021-10..2025-12",
@@ -699,6 +763,10 @@
    },
    {
     "param": 20,
+    "params": {
+     "stretch lookback": 20
+    },
+    "net_2021_25": -4338.0,
     "periods": [
      {
       "name": "2021-10..2025-12",
@@ -787,6 +855,7 @@
    }
   ],
   "es": {
+   "net_2021_25": -1534.0,
    "periods": [
     {
      "name": "2021-10..2025-12",
@@ -831,9 +900,19 @@
    ],
    "span_2021_25": "ES 5m exists from 2025-04-14 only"
   },
-  "month_share_max": null,
+  "month_share_max": 1.0,
   "placebo_p_side": 0.9602,
   "placebo_p_time": 0.99,
+  "dsr_detail": {
+   "sr_daily": -0.0837,
+   "sr_annual": -1.33,
+   "sr0_daily": 0.0567,
+   "skew": 4.47,
+   "kurt": 51.02,
+   "T": 1337,
+   "n_variants": 30,
+   "dsr": 0.0
+  },
   "dsr": 0.0,
   "eval": {
    "p50k": 0.0,
@@ -853,7 +932,8 @@
    "days": 1292
   },
   "verdict": "FAIL",
-  "why": "2021-10..2025-12 PF 0.65 net $-8218; 2026H1 PF 0.38 net $-1216; 2026Jul1-Oct16 PF 0.0 net $-1751; FRESH Oct17-Dec17 PF 0.0 net $-1045; placebo p 0.9602/0.99; DSR 0.0; ES 2025 net $-1534; neighbour 5 2021-25 net $-4025; neighbour 20 2021-25 net $-4338; month share None; 0.72/wk"
+  "why": "2021-10..2025-12 PF 0.65 net $-8218; 2026H1 PF 0.38 net $-1216; 2026Jul1-Oct16 PF 0.0 net $-1751; FRESH Oct17-Dec17 PF 0.0 net $-1045; placebo p 0.9602/0.99; DSR 0.0; ES 2025 net $-1534; neighbour 5 2021-25 net $-4025; neighbour 20 2021-25 net $-4338; month share None; 0.72/wk",
+  "role": "standalone"
  },
  {
   "id": "IDNR4",
@@ -868,6 +948,10 @@
   "neighbours": [
    {
     "param": 5,
+    "params": {
+     "stretch lookback": 5
+    },
+    "net_2021_25": -3180.0,
     "periods": [
      {
       "name": "2021-10..2025-12",
@@ -913,6 +997,10 @@
    },
    {
     "param": 20,
+    "params": {
+     "stretch lookback": 20
+    },
+    "net_2021_25": -5133.0,
     "periods": [
      {
       "name": "2021-10..2025-12",
@@ -1001,6 +1089,7 @@
    }
   ],
   "es": {
+   "net_2021_25": 1025.0,
    "periods": [
     {
      "name": "2021-10..2025-12",
@@ -1045,9 +1134,19 @@
    ],
    "span_2021_25": "ES 5m exists from 2025-04-14 only"
   },
-  "month_share_max": null,
+  "month_share_max": 1.0,
   "placebo_p_side": 0.9801,
   "placebo_p_time": 1.0,
+  "dsr_detail": {
+   "sr_daily": -0.1054,
+   "sr_annual": -1.67,
+   "sr0_daily": 0.0567,
+   "skew": 3.68,
+   "kurt": 76.75,
+   "T": 1337,
+   "n_variants": 30,
+   "dsr": 0.0
+  },
   "dsr": 0.0,
   "eval": {
    "p50k": 0.0,
@@ -1067,7 +1166,8 @@
    "days": 1292
   },
   "verdict": "FAIL",
-  "why": "2021-10..2025-12 PF 0.34 net $-6515; 2026H1 PF 0.0 net $-579; 2026Jul1-Oct16 PF 0.0 net $-947; FRESH Oct17-Dec17 PF 0.47 net $-244; placebo p 0.9801/1.0; DSR 0.0; neighbour 5 2021-25 net $-3180; neighbour 20 2021-25 net $-5133; month share None; 0.26/wk"
+  "why": "2021-10..2025-12 PF 0.34 net $-6515; 2026H1 PF 0.0 net $-579; 2026Jul1-Oct16 PF 0.0 net $-947; FRESH Oct17-Dec17 PF 0.47 net $-244; placebo p 0.9801/1.0; DSR 0.0; neighbour 5 2021-25 net $-3180; neighbour 20 2021-25 net $-5133; month share None; 0.26/wk",
+  "role": "standalone"
  },
  {
   "id": "ACDA",
@@ -1082,6 +1182,10 @@
   "neighbours": [
    {
     "param": 0.075,
+    "params": {
+     "A x ADR30": 0.075
+    },
+    "net_2021_25": 22934.0,
     "periods": [
      {
       "name": "2021-10..2025-12",
@@ -1127,6 +1231,10 @@
    },
    {
     "param": 0.125,
+    "params": {
+     "A x ADR30": 0.125
+    },
+    "net_2021_25": 21972.0,
     "periods": [
      {
       "name": "2021-10..2025-12",
@@ -1215,6 +1323,7 @@
    }
   ],
   "es": {
+   "net_2021_25": -830.0,
    "periods": [
     {
      "name": "2021-10..2025-12",
@@ -1262,6 +1371,16 @@
   "month_share_max": 0.233,
   "placebo_p_side": 0.005,
   "placebo_p_time": 0.005,
+  "dsr_detail": {
+   "sr_daily": 0.0671,
+   "sr_annual": 1.07,
+   "sr0_daily": 0.0567,
+   "skew": 1.98,
+   "kurt": 18.45,
+   "T": 1337,
+   "n_variants": 30,
+   "dsr": 0.6568
+  },
   "dsr": 0.6568,
   "eval": {
    "p50k": 12.0,
@@ -1281,7 +1400,8 @@
    "days": 1292
   },
   "verdict": "FAIL",
-  "why": "2026Jul1-Oct16 PF 0.73 net $-2637; DSR 0.6568; ES 2025 net $-830; 4.25/wk"
+  "why": "2026Jul1-Oct16 PF 0.73 net $-2637; DSR 0.6568; ES 2025 net $-830; 4.25/wk",
+  "role": "standalone"
  },
  {
   "id": "ACDC",
@@ -1296,6 +1416,10 @@
   "neighbours": [
    {
     "param": 0.075,
+    "params": {
+     "A x ADR30": 0.075
+    },
+    "net_2021_25": 2603.0,
     "periods": [
      {
       "name": "2021-10..2025-12",
@@ -1341,6 +1465,10 @@
    },
    {
     "param": 0.125,
+    "params": {
+     "A x ADR30": 0.125
+    },
+    "net_2021_25": 2622.0,
     "periods": [
      {
       "name": "2021-10..2025-12",
@@ -1429,6 +1557,7 @@
    }
   ],
   "es": {
+   "net_2021_25": 886.0,
    "periods": [
     {
      "name": "2021-10..2025-12",
@@ -1476,6 +1605,16 @@
   "month_share_max": 0.304,
   "placebo_p_side": 0.1244,
   "placebo_p_time": 0.0199,
+  "dsr_detail": {
+   "sr_daily": 0.0392,
+   "sr_annual": 0.62,
+   "sr0_daily": 0.0567,
+   "skew": 6.5,
+   "kurt": 86.57,
+   "T": 1337,
+   "n_variants": 30,
+   "dsr": 0.2338
+  },
   "dsr": 0.2338,
   "eval": {
    "p50k": 0.0,
@@ -1495,7 +1634,8 @@
    "days": 1292
   },
   "verdict": "FAIL",
-  "why": "2026H1 PF 1.1 net $196; placebo p 0.1244/0.0199; DSR 0.2338; 0.75/wk"
+  "why": "2026H1 PF 1.1 net $196; placebo p 0.1244/0.0199; DSR 0.2338; 0.75/wk",
+  "role": "standalone"
  },
  {
   "id": "ASIA",
@@ -1510,6 +1650,10 @@
   "neighbours": [
    {
     "param": 0.5,
+    "params": {
+     "target x box": 0.5
+    },
+    "net_2021_25": -4352.0,
     "periods": [
      {
       "name": "2021-10..2025-12",
@@ -1555,6 +1699,10 @@
    },
    {
     "param": 1.5,
+    "params": {
+     "target x box": 1.5
+    },
+    "net_2021_25": -4595.0,
     "periods": [
      {
       "name": "2021-10..2025-12",
@@ -1643,6 +1791,7 @@
    }
   ],
   "es": {
+   "net_2021_25": -4272.0,
    "periods": [
     {
      "name": "2021-10..2025-12",
@@ -1687,9 +1836,19 @@
    ],
    "span_2021_25": "ES 5m exists from 2025-04-14 only"
   },
-  "month_share_max": null,
+  "month_share_max": 1.0,
   "placebo_p_side": 0.4975,
   "placebo_p_time": 0.4179,
+  "dsr_detail": {
+   "sr_daily": -0.0161,
+   "sr_annual": -0.26,
+   "sr0_daily": 0.0567,
+   "skew": 0.11,
+   "kurt": 3.6,
+   "T": 1337,
+   "n_variants": 30,
+   "dsr": 0.0039
+  },
   "dsr": 0.0039,
   "eval": {
    "p50k": 3.7,
@@ -1709,7 +1868,8 @@
    "days": 1292
   },
   "verdict": "FAIL",
-  "why": "2021-10..2025-12 PF 0.96 net $-3362; 2026H1 PF 0.81 net $-3408; 2026Jul1-Oct16 PF 1.07 net $604; placebo p 0.4975/0.4179; DSR 0.0039; ES 2025 net $-4272; neighbour 0.5 2021-25 net $-4352; neighbour 1.5 2021-25 net $-4595; month share None; 4.21/wk"
+  "why": "2021-10..2025-12 PF 0.96 net $-3362; 2026H1 PF 0.81 net $-3408; 2026Jul1-Oct16 PF 1.07 net $604; placebo p 0.4975/0.4179; DSR 0.0039; ES 2025 net $-4272; neighbour 0.5 2021-25 net $-4352; neighbour 1.5 2021-25 net $-4595; month share None; 4.21/wk",
+  "role": "standalone"
  },
  {
   "id": "LOR",
@@ -1724,6 +1884,10 @@
   "neighbours": [
    {
     "param": 15,
+    "params": {
+     "range minutes": 15
+    },
+    "net_2021_25": -21039.0,
     "periods": [
      {
       "name": "2021-10..2025-12",
@@ -1769,6 +1933,10 @@
    },
    {
     "param": 60,
+    "params": {
+     "range minutes": 60
+    },
+    "net_2021_25": 9133.0,
     "periods": [
      {
       "name": "2021-10..2025-12",
@@ -1857,6 +2025,7 @@
    }
   ],
   "es": {
+   "net_2021_25": -4548.0,
    "periods": [
     {
      "name": "2021-10..2025-12",
@@ -1901,9 +2070,19 @@
    ],
    "span_2021_25": "ES 5m exists from 2025-04-14 only"
   },
-  "month_share_max": null,
+  "month_share_max": 1.0,
   "placebo_p_side": 0.3184,
   "placebo_p_time": 0.2637,
+  "dsr_detail": {
+   "sr_daily": -0.0176,
+   "sr_annual": -0.28,
+   "sr0_daily": 0.0567,
+   "skew": 0.69,
+   "kurt": 1.68,
+   "T": 1337,
+   "n_variants": 30,
+   "dsr": 0.0035
+  },
   "dsr": 0.0035,
   "eval": {
    "p50k": 10.1,
@@ -1923,7 +2102,8 @@
    "days": 1292
   },
   "verdict": "FAIL",
-  "why": "2021-10..2025-12 PF 0.93 net $-10787; 2026H1 PF 1.08 net $1315; 2026Jul1-Oct16 PF 1.1 net $967; placebo p 0.3184/0.2637; DSR 0.0035; ES 2025 net $-4548; neighbour 15 2021-25 net $-21039; month share None; 4.92/wk"
+  "why": "2021-10..2025-12 PF 0.93 net $-10787; 2026H1 PF 1.08 net $1315; 2026Jul1-Oct16 PF 1.1 net $967; placebo p 0.3184/0.2637; DSR 0.0035; ES 2025 net $-4548; neighbour 15 2021-25 net $-21039; month share None; 4.92/wk",
+  "role": "standalone"
  },
  {
   "id": "DUAL",
@@ -1938,6 +2118,10 @@
   "neighbours": [
    {
     "param": 0.4,
+    "params": {
+     "K": 0.4
+    },
+    "net_2021_25": 13098.0,
     "periods": [
      {
       "name": "2021-10..2025-12",
@@ -1983,6 +2167,10 @@
    },
    {
     "param": 0.6,
+    "params": {
+     "K": 0.6
+    },
+    "net_2021_25": 7557.0,
     "periods": [
      {
       "name": "2021-10..2025-12",
@@ -2071,6 +2259,7 @@
    }
   ],
   "es": {
+   "net_2021_25": 372.0,
    "periods": [
     {
      "name": "2021-10..2025-12",
@@ -2118,6 +2307,16 @@
   "month_share_max": 0.248,
   "placebo_p_side": 0.01,
   "placebo_p_time": 0.0149,
+  "dsr_detail": {
+   "sr_daily": 0.0515,
+   "sr_annual": 0.82,
+   "sr0_daily": 0.0567,
+   "skew": 2.77,
+   "kurt": 52.54,
+   "T": 1337,
+   "n_variants": 30,
+   "dsr": 0.4198
+  },
   "dsr": 0.4198,
   "eval": {
    "p50k": 0.0,
@@ -2137,6 +2336,7 @@
    "days": 1292
   },
   "verdict": "FAIL",
-  "why": "2026H1 PF 0.88 net $-458; 2026Jul1-Oct16 PF 0.42 net $-990; DSR 0.4198; 1.21/wk"
+  "why": "2026H1 PF 0.88 net $-458; 2026Jul1-Oct16 PF 0.42 net $-990; DSR 0.4198; 1.21/wk",
+  "role": "standalone"
  }
 ]

@@ -1,0 +1,2 @@
+python -X utf8 research/foundry/orb/orb_run.py --tf 1m
+# 1m source: data/nt_hist/<SYM>_1m.csv if present, else H.load_bars(sym, "1m") (foundry harness: full span from data/ltf/NQNT_1m.csv). Writes results_1m.json. No order flow needed.

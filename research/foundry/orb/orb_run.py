@@ -523,10 +523,11 @@ PV_CUR = 2.0
 
 
 def month_share(tr):
+    """best month / total net as a 0-1 fraction (capped at 1.0; 1.0 also when total net <= 0)."""
     if len(tr) == 0 or tr["usd"].sum() <= 0:
-        return None
+        return 1.0
     mo = tr.groupby(tr["day"].dt.to_period("M"))["usd"].sum()
-    return round(float(mo.max() / tr["usd"].sum()), 3)
+    return round(min(1.0, float(mo.max() / tr["usd"].sum())), 3)
 
 
 def run(tf="5m", quick=False, only=None, n_placebo=200):
@@ -551,20 +552,22 @@ def run(tf="5m", quick=False, only=None, n_placebo=200):
         for p in nb:
             trn = frame(fn(m, p), m)
             pn, _ = periods(trn, "NQ")
-            nbs.append({"param": p, "periods": pn})
+            nbs.append({"param": p, "params": {pname: p}, "net_2021_25": pn[0]["net"] if pn else 0.0, "periods": pn})
         es_m = mk["ES"]
         tre = frame(fn(es_m, main), es_m)
         pe, _ = periods(tre, "ES")
         es_ref = pe[0] if pe else {}
-        rec = {"id": sid, "name": name, "source": src, "family": "orb", "status": status, "data": f"NQ/ES {tf} TradingView",
+        rec = {"id": sid, "name": name, "source": src, "family": "orb", "role": "standalone", "status": status, "data": f"NQ/ES {tf} TradingView",
                "params": {pname: main}, "neighbours": nbs, "variants": 3, "periods": per,
-               "es": {"periods": pe, "span_2021_25": "ES 5m exists from 2025-04-14 only"},
+               "es": {"net_2021_25": pe[0]["net"] if pe else 0.0, "periods": pe,
+                      "span_2021_25": "ES 5m exists from 2025-04-14 only"},
                "month_share_max": month_share(tr)}
         if not quick and len(tr):
             rec["placebo_p_side"] = placebo(m, tr, n_placebo, "side")
             rec["placebo_p_time"] = placebo(m, tr, n_placebo, "time")
             dly = H.daily(tr, sym="NQ")
-            rec["dsr"] = H.deflated_sharpe(dly, N_VARIANTS).get("dsr")
+            rec["dsr_detail"] = H.deflated_sharpe(dly, N_VARIANTS)
+            rec["dsr"] = rec["dsr_detail"].get("dsr")
             e50 = eval_odds(tr, 3000, 2000)
             e25 = eval_odds(tr, 1500, 1000)
             e50_26 = eval_odds(tr, 3000, 2000, start="2026-01-01")
@@ -600,7 +603,7 @@ def gauntlet(r):
     for nb in r["neighbours"]:
         if not nb["periods"] or nb["periods"][0]["net"] <= 0:
             why.append(f"neighbour {nb['param']} 2021-25 net ${nb['periods'][0]['net'] if nb['periods'] else 0:.0f}")
-    if r.get("month_share_max") is None or r["month_share_max"] > 0.40:
+    if r["month_share_max"] > 0.40:
         why.append(f"month share {r.get('month_share_max')}")
     pw = per[0]["per_week"] if per else 0
     if not (2 <= pw <= 4):
