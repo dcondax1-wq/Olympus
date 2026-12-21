@@ -533,6 +533,7 @@ MORE_TOOLS = (
     ("52", "Undo PC makeover", "tools/bat/UNDO_PC_MAKEOVER.bat"),
     ("53", "LIT pause (no new LIT entries; ATLAS keeps trading)", "tools/bat/LIT_PAUSE.bat"),   # owner 2026-12-21
     ("54", "LIT resume (you type the phrase; only when flat)", "tools/bat/LIT_RESUME.bat"),
+    ("55", "Export ALL market data to the cloud (one click, safe any time)", "tools/bat/EXPORT_ALL.bat"),   # day-1221-exportall (53/54 = LIT pause / resume, day-1221-litpause)
 )
 
 

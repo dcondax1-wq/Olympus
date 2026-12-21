@@ -135,6 +135,13 @@ If F5 shows a red error mentioning LE_HistoryGuard: delete the file from `AddOns
   datapipe, after the owner's git sign-in). Checked: the export loads through the real `data/import_futures.py` unchanged.
 - **History Guard handoff:** request file `v1 <id>` + `<contract>,<day>` lines; answer = a 1m CSV or a `.none` file.
 
+## 6b. EXPORT ALL (day-1221-exportall)
+
+One click (`tools/bat/EXPORT_ALL.bat`, menu M -> 55, docs/EXPORT_ALL.md) sends all of it to the PRIVATE repo dcondax1-wq/olympus-data:
+installs LE_HistoryGuard with a compile proof (and removes it again without one), asks it for the 1-minute history in BULK mode
+(`le_chronos\bulk_requests.txt`, tagged, lifts the 400-day / 60-line limits, keeps one-at-a-time, the time window and a 3 GB /
+600 MB disk guard), builds order flow per minute and uploads with a manifest. Queued parts run hourly from `engine/export_hook.py`.
+
 ## 7. Rollback
 
 Set `LE_CHRONOS=0` (or remove the hook block in `engine/ops_checks.py`); delete `data\chronos\` and `data\chronos_tiny.json` if

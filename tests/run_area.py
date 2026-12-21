@@ -172,6 +172,7 @@ AREAS["trading"].append("ren_trading") # the same suite: the five words from the
 AREAS["fleet"].append("aegis_reserve")   # night-aegis-fleet 2026-12-10: AEGIS risk-reservation check (research only, not wired)
 AREAS["nq"].append("hub_news")          # brain-news 2026-12-02: news reaction hub (tools/hubs/build_news.py + grade_news.py -> nq/hubs/news.json); its own line
 AREAS["pc"].append("chronos")          # night-chronos 2026-12-10: the archive (tools/chronos.py, engine/chronos_hook.py, LE_HistoryGuard.cs)
+AREAS["pc"].append("export_all")       # day-1221-exportall: EXPORT_ALL.bat (tools/export_all.py, engine/export_hook.py, tools/data_pull_private.py, LE_HistoryGuard bulk mode)
 AREAS["pc"].append("tickrec")          # day-orderflow 2026-11-23: read-only tick recorder (engine/tickrec.py, ninjatrader/LE_TickRec.cs, OFF)
 AREAS["pc"].append("wsbrain")          # day-wsbrain 2026-12-07: Wall Street pack (engine/xmkt.py), LE_DepthRec.cs + engine/depthrec.py, Market Brain brief (engine/wsbrain.py, nq/wsbrief.js)
 AREAS["pc"].append("tickrec_auto_rt")   # red team 2026-11-23: no autopilot start 01:40-16:05 ET, study stopped before 02:00, an unfinished study never counts

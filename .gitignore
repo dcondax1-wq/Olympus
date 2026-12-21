@@ -503,3 +503,18 @@ data/stocks_cache/
 data/lit_pause.json
 data/lit_pause.json.tmp
 data/lit_shadow.jsonl
+# day-1221-exportall: EXPORT_ALL's local staging (tools/export_all.py), the NinjaTrader 1-minute history it assembles, and the
+# cloud copy of the PRIVATE data repo (tools/data_pull_private.py): market data stays out of this public repo
+data/export_all/
+data/export_all_tiny.json
+data/nt_hist/
+data/nt_hist_es/
+data/ltf/NQNT_1m.csv
+data/private/
+data/of_private/
+# day-1221-exportall red team: the PC's 1-minute verdict outputs stay untracked (a tracked copy committed later would stop the
+# PC's fast-forward update when the PC writes its own); results travel through the private repo's verdict/ folder
+research/aegis/litbase/nt_check.json
+research/aegis/litbase/nt_verdict.json
+research/aegis/litbase/nt_NQNT/
+research/aegis/litbase/nt_NQNT_tol1/

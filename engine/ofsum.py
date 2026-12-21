@@ -181,7 +181,7 @@ def block_threshold(day: str, out_root: str = OUT_DEFAULT, metas: dict | None = 
     return v
 
 
-def depth_summary(dp: pd.DataFrame) -> pd.DataFrame:
+def depth_summary(dp: pd.DataFrame, secs: int = 300) -> pd.DataFrame:
     """Top-10 book snapshots (engine.tickrec.read_depth) -> one row per 5m bar: t, n (snapshots), bid5 / ask5 (mean size of the
     top 5 levels each side), imb (mean (bid5 - ask5) / (bid5 + ask5)), bmax / amax (biggest single level seen, an iceberg /
     wall proxy), pull_b / pull_a (a top-3 level at the SAME price shrinks by >= PULL_MIN and >= 50 % between snapshots while
@@ -189,7 +189,7 @@ def depth_summary(dp: pd.DataFrame) -> pd.DataFrame:
     if dp is None or dp.empty:
         return pd.DataFrame()
     t = dp.t_ms.to_numpy(np.int64)
-    bar = (t // 1000) // 300 * 300
+    bar = (t // 1000) // secs * secs                                       # secs=60: tools/export_all's per-minute book (bk1)
     bs = dp[[f"bs{k}" for k in range(1, 11)]].to_numpy(float)
     as_ = dp[[f"as{k}" for k in range(1, 11)]].to_numpy(float)
     bd = dp[[f"bd{k}" for k in range(1, 11)]].to_numpy(int)
