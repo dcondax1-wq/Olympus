@@ -190,11 +190,12 @@ def run_variant(args):
     if main and key != "ES":
         mon = tr.groupby(pd.to_datetime(tr["day"]).dt.to_period("M"))["usd"].sum()
         tot = float(tr["usd"].sum())
-        out["month_share_max"] = round(float(mon.max() / tot), 3) if tot > 0 else None
+        out["month_share_max"] = round(min(1.0, float(mon.max() / tot)), 3) if tot > 0 else None   # >1 (one month > all profit) clipped to 1
         out["placebo_p_side"] = placebo(sig, key, "direction")
         out["placebo_p_time"] = placebo(sig, key, "time")
         dly = daily_of(tr, key, start)
-        out["dsr"] = H.deflated_sharpe(dly, I.N_VARIANTS).get("dsr")
+        out["dsr_detail"] = H.deflated_sharpe(dly, I.N_VARIANTS)
+        out["dsr"] = out["dsr_detail"].get("dsr")
         out["corr_live"] = H.corr_with_current(dly)
         p50, d50 = eval_mc(tr, key, start, 3000, 2000)
         p25, d25 = eval_mc(tr, key, start, 1500, 1000)

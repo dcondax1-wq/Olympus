@@ -43,7 +43,7 @@ def main():
             for v in neigh:
                 r = idx.get((sid, key, v), {})
                 p21 = per(r, PER[0])
-                nb.append({pname: v, "net_2021_25": p21["net"] if p21 and p21["trades"] else None,
+                nb.append({"params": {pname: v}, pname: v, "net_2021_25": p21["net"] if p21 and p21["trades"] else None,
                            "periods": [p for p in r.get("periods", []) if p["name"] in PER]})
             es = idx.get((sid, "ES", pmain)) if key == "NQ" else None
             es_p = per(es, PER[0]) if es else None
@@ -52,7 +52,7 @@ def main():
                    "params": {pname: pmain}, "neighbours": nb, "variants": 3,
                    "periods": [p for p in m["periods"] if p["name"] in PER],
                    "es": ({"net_2021_25": es_p["net"], "pf": es_p["pf"], "trades": es_p["trades"], "periods": es["periods"]} if es_p else None),
-                   "placebo_p_side": m.get("placebo_p_side"), "placebo_p_time": m.get("placebo_p_time"), "dsr": m.get("dsr"),
+                   "role": "standalone", "dsr_detail": m.get("dsr_detail"), "placebo_p_side": m.get("placebo_p_side"), "placebo_p_time": m.get("placebo_p_time"), "dsr": m.get("dsr"),
                    "month_share_max": m.get("month_share_max"), "eval": m.get("eval"), "corr_live": m.get("corr_live"),
                    "signals": m.get("signals"), "fills": m.get("fills")}
             why = []
