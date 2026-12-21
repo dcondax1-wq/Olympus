@@ -51,6 +51,8 @@ timers changed. Only if you once typed the optional `schtasks ... RUN_MONEY.bat`
 | `KEEPALIVE_OFF.bat` | `tools\bat\KEEPALIVE_OFF.bat` | menu M -> 3 |
 | `LATE_ENTRY_OFF.bat` | `tools\bat\LATE_ENTRY_OFF.bat` | menu M -> 50 |
 | `LATE_ENTRY_ON.bat` | `tools\bat\LATE_ENTRY_ON.bat` | menu M -> 49 |
+| `LIT_PAUSE.bat` (owner 12-21) | `tools\bat\LIT_PAUSE.bat` | menu M -> 53 |
+| `LIT_RESUME.bat` (owner 12-21) | `tools\bat\LIT_RESUME.bat` | menu M -> 54 |
 | `NT_OFF_ONEDRIVE.bat` (new, day-ops2) | `tools\bat\NT_OFF_ONEDRIVE.bat` | menu M -> 42 |
 | `RESTORE_NEW_PC.bat` (new, day-ops2) | `tools\bat\RESTORE_NEW_PC.bat` | menu M -> 43 |
 | `LIVE_LINK.bat` | `tools\bat\LIVE_LINK.bat` | menu 11 |

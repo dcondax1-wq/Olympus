@@ -531,6 +531,8 @@ MORE_TOOLS = (
     ("50", "ATLAS late entry OFF", "tools/bat/LATE_ENTRY_OFF.bat"),
     ("51", "PC makeover: faster, sharp text, dark look, new wallpaper, tidy files", "tools/bat/PC_MAKEOVER.bat"),   # owner 2026-12-20
     ("52", "Undo PC makeover", "tools/bat/UNDO_PC_MAKEOVER.bat"),
+    ("53", "LIT pause (no new LIT entries; ATLAS keeps trading)", "tools/bat/LIT_PAUSE.bat"),   # owner 2026-12-21
+    ("54", "LIT resume (you type the phrase; only when flat)", "tools/bat/LIT_RESUME.bat"),
 )
 
 

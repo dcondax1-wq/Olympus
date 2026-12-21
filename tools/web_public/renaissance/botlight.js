@@ -91,7 +91,10 @@
     if (lost.length) warn.push(`${lost.length} not in NinjaTrader`);
     if (stale) warn.push('bars stale');
     const heard = `heard ${ago(age)}`;
-    const text = ['Bot ON', ...(warn.length ? warn : arm ? [arm] : []), heard].join(' · ');
+    // owner 12-21: LIT paused on purpose (engine/lit_pause; the post's model_state starts 'LIT PAUSED'): a state, never a fault
+    const ms = String(core.model_state || obj(core.pc).model_state || '');
+    const lp = ms.startsWith('LIT PAUSED') ? ['LIT paused (owner 12-21) - ATLAS trading'] : [];
+    const text = ['Bot ON', ...(warn.length ? warn : arm ? [arm] : []), ...lp, heard].join(' · ');
     return { ...base, lvl: warn.length ? 'warn' : 'ok', word: 'Bot ON', text, why: warn,
       aria: `Bot ON${arm ? `, ${armed.length} of ${on.length} accounts armed` : ''}${lost.length ? `, but NinjaTrader does not list ${lost.map((a) => a.name).join(' and ')}: no trade can reach ${lost.length > 1 ? 'them' : 'it'}` : ''}${stale ? ', but the price bars are stale' : ''}. Heard from the PC ${ago(age)}. Tap for details.` };
   }

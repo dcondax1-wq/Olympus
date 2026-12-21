@@ -96,6 +96,7 @@ AREAS["olympus"].append("aegis_research")  # night-d-ops 2026-12-10: The Audit +
 AREAS["olympus"].insert(0, "site_sweep")  # night-siteqa 2026-11-20: every href / src of the main pages + doors.js points at a real file (no browser, 1 s); its own line
 AREAS["pc"].append("disk_clean")        # night-clean 2026-11-19: the weekly container clean (tools/disk_clean.py); its own line, no clash with the pc list
 AREAS["pc"].append("run_everything")    # owner 2026-12-20 "one message that will run everything again": tools/run_everything.py (PC post -> accounts, data, THE next click) + .claude/skills/run-everything
+AREAS["pc"].append("lit_pause")         # owner 2026-12-21 "Make that change": LIT paused in shadow (engine/lit_pause.py, data/lit_pause.json; LIT_PAUSE / LIT_RESUME.bat)
 AREAS["pc"].append("pc_makeover")       # owner 2026-12-20 "laggy ... background ... font ... fix it all": scripts/pc_makeover.ps1 + tools/bat/PC_MAKEOVER.bat (static checks)
 AREAS["pc"].append("make_room")       # day-makeroom 2026-12-02: MAKE ROOM (tools/make_room.py, scripts/make_room.ps1, TRADE HOME 15)
 AREAS["pc"].append("account_box")     # 2026-11-20: the Add account box (engine/account_box.py, /add-account/); its own line

@@ -102,7 +102,7 @@ def ref_exit(t):
     return ("TIME" if t["exit"] == "EOD" else t["exit"], int(t["exit_t"]), booked(t))
 
 
-def bot_replay(P, by_day, sessions=("2026-10-13", "2026-10-14", "2026-10-15"), lm_extra=None, on_bot=None):
+def bot_replay(P, by_day, sessions=("2026-10-13", "2026-10-14", "2026-10-15"), lm_extra=None, on_bot=None, paused=False):
     """LiveBot.poll_once with live_model = LIT, PaperAdapter, a frozen clock and a bar source that only shows closed bars
     (tests/test_live_dryrun.Replay). Polls at every 5m close (every minute from 10 min before each entry to 5 min after its
     exit, as the PC bot polls each minute: scale-in adds and 15-minute cuts are decided on 1m closes).
@@ -138,10 +138,29 @@ def bot_replay(P, by_day, sessions=("2026-10-13", "2026-10-14", "2026-10-15"), l
         bot = rp.bot(start_now=t_start)
         if on_bot is not None:                    # e.g. a refusing broker (tests/test_acctb_not_placed.py)
             on_bot(bot)
+        if paused:                                # engine/lit_pause (owner 12-21): LIT in shadow, nothing routed
+            bot.cfg["lit_pause"] = True
         for now in sorted(times):
             rp.poll(bot, now + 3, errors)
             ms.append(bot.health.get("poll_ms") or 0)
         led = bot.ledger
+        if paused:
+            # paused: ZERO routed orders, and the shadow log shows every backtest trade (same entry minute, side, size, $)
+            import re as _re
+            sh_in = [l["text"] for l in bot.log if "LIT PAUSED (shadow): would have entered" in l["text"]]
+            sh_out = [l["text"] for l in bot.log if "LIT PAUSED (shadow): the " in l["text"]]
+            want_in = sorted(f"{'LONG' if t['dir'] == 1 else 'SHORT'} {t['qty']} micros at {pd.Timestamp(int(t['entry_t']), unit='s', tz='UTC').tz_convert('America/New_York'):%H:%M}"
+                             for t in want)
+            got_in = sorted(_re.search(r"would have entered (.+? ET)", x).group(1)[:-3] for x in sh_in)
+            want_usd = sorted(round(booked(t), 2) for t in want)
+            got_usd = sorted(round(float(_re.search(r"for \$([+-][\d,]+\.\d\d)", x).group(1).replace(",", "")), 2) for x in sh_out)
+            routed = [r for r in led if r.get("side") in ("buy", "sell", "exit", "modify")]
+            res = {"sessions": list(sessions), "polls": len(times), "want": len(want), "routed_rows": len(routed),
+                   "shadow_entries": got_in, "want_entries": want_in, "shadow_usd": got_usd, "want_usd": want_usd,
+                   "model_state": (bot.state or {}).get("model_state"), "errors": [e[1] for e in errors[:5]]}
+            res["ok"] = (not routed and got_in == want_in and got_usd == want_usd and not errors
+                         and str(res["model_state"] or "").startswith("LIT PAUSED"))
+            return res
         ent = {r["entry_t"]: r for r in led if r["side"] in ("buy", "sell")}
         exi = {r["entry_t"]: r for r in led if r["side"] == "exit"}
         e_ok = x_ok = 0
@@ -388,12 +407,18 @@ def main():
               f"exits {b['exits_ok']}/{b['want']}, extra routes {b['extra']}, not-routed log lines {len(b['not_routed'])}, "
               f"errors {len(b['errors'])}, mean poll {b['poll_ms']} ms, entry routed {b['entry_route_delay_s']} s after the "
               f"backtest's fill-bar open (polls 3 s after the minute)", flush=True)
+        # ---- 3b. the same sessions with LIT PAUSED (engine/lit_pause, owner 12-21): zero routed orders, identical shadow signals
+        out["paused"] = bot_replay(P, by_day, tuple(bs) if bs else ("2026-10-13", "2026-10-14", "2026-10-15"), paused=True)
+        q = out["paused"]
+        print(f"LiveBot PAUSED on LIT, same sessions: routed rows {q['routed_rows']} (want 0), shadow entries "
+              f"{len(q['shadow_entries'])}/{q['want']} identical {q['shadow_entries'] == q['want_entries']}, shadow $ identical "
+              f"{q['shadow_usd'] == q['want_usd']} {q['shadow_usd']}, errors {len(q['errors'])}: {'OK' if q['ok'] else 'FAIL'}", flush=True)
     out["seconds"] = round(time.time() - t_all)
     if "--quick" not in sys.argv:                                  # the quick run never overwrites the full result
         with open(OUT, "w", encoding="utf-8") as fh:
             json.dump(out, fh, indent=1, default=str)
     ok = out["day_end"]["matched_exits_and_pnl"] == len(REF) and not out["day_end"]["n_extra"] and \
-        (not out.get("intraday") or not out["intraday"]["n_differences"]) and (not out.get("bot") or out["bot"]["ok"]) and \
+        (not out.get("intraday") or not out["intraday"]["n_differences"]) and (not out.get("bot") or out["bot"]["ok"]) and (not out.get("paused") or out["paused"]["ok"]) and \
         (not out.get("phantom") or not out["phantom"]["n_bad"]) and (not out.get("cache") or (not out["cache"]["n_bad"] and out["cache"]["hits"] > 0))
     print("OK" if ok else "DIFFERENCES (see research/lit/live_check.json)")
     sys.exit(0 if ok else 1)
