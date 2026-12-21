@@ -11,7 +11,7 @@ Reads
   tools/web_public/nq/hubs/spider_signals.json (the spiders' contract, v1: signals + graded records + lessons;
       missing = "not enough evidence yet", the sample is never used outside --fixture), earnings.json, rates.json, intermarket.json,
       research.json, edge.json, crawler.json (risk notes and context lines; the hubs carry no graded direction record, so they add no
-      conviction), and its own last tools/web_public/money/portfolio.json (the ledger: ideas are never rewritten once entered).
+      conviction), and its own last tools/web_public/nq/hubs/portfolio.json (the ledger: ideas are never rewritten once entered).
 Prices (end of day only, never real time, never Yahoo, never a CFD)
   NQ / ES  = data/NQ_1d.csv, data/ES_1d.csv (TradingView NQ1!/ES1! futures exports)
   stocks / ETFs = the free Nasdaq historical-quotes JSON (no key), then Stooq's CSV; both fail = the idea stays, price "pending".
@@ -41,7 +41,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 WEB = os.path.join(ROOT, "tools", "web_public")
 HUBS = os.path.join(WEB, "nq", "hubs")
-OUT = os.path.join(WEB, "money", "portfolio.json")
+OUT = os.path.join(HUBS, "portfolio.json")   # public research file (tools/web_public/money/ is gitignored: the owner's private money)
 FIX_SIGNALS = os.path.join(HERE, "fixtures", "spider_signals.sample.json")
 FIX_PRICES = os.path.join(HERE, "fixtures", "prices.sample.json")
 FIX_TODAY = "2026-12-21"
@@ -321,7 +321,7 @@ def _group(a, rows, ideas, watch):
         agree = [r for r in rows if r[2] == side]
         if lo > 0.4 * hi:
             watch.append({"asset": a, "direction": "long" if side > 0 else "short", "spider": ", ".join(sorted({str(r[0].get('spider')) for r in rows})),
-                          "why": "; ".join(no_dollars(r[0].get("why")) for r in rows[:2]), "reason": "not enough evidence yet: the spiders disagree", "date": max(r[3] for r in rows)})
+                          "why": " ".join(no_dollars(r[0].get("why")).strip() for r in rows[:2]), "reason": "not enough evidence yet: the spiders disagree", "date": max(r[3] for r in rows)})
             return
         wsum = sum(float(r[0].get("strength", 0.5) or 0.5) * int(r[1]["n"]) for r in agree) or 1.0
         hit_w = sum(float(r[0].get("strength", 0.5) or 0.5) * int(r[1]["n"]) * float(r[1]["hit_rate"]) for r in agree) / wsum

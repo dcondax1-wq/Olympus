@@ -57,7 +57,9 @@ Same as kalshi-am with `--run pm` (windows 16:00 and 16:45 ET); the table adds w
    keeps its last doc), `python -X utf8 tools/hubs/earnings_build.py` (data hub 09 Earnings radar: SEC 8-K item 2.02 release times of
    the 8 NQ heavyweights + NQ's next-day move from the NQ 1h bars -> nq/hubs/earnings.json; ~5 s) and `python -X utf8
    tools/hubs/rates_build.py` (data hub 10 Rates & Fed: Treasury curve, FOMC calendar + statement redline, NQ on Fed days ->
-   nq/hubs/rates.json; ~5 s) (each: if it fails, note it and go on; never fake data).
+   nq/hubs/rates.json; ~5 s), then `python -X utf8 tools/money/portfolio.py` (owner 12-21, the Portfolio card: the paper book from
+   the spiders' graded signals nq/hubs/spider_signals.json + the hubs above + end-of-day closes -> nq/hubs/portfolio.json; ~5 s; research,
+   not advice) (each: if it fails, note it and go on; never fake data).
 7. `python -X utf8 tools/build_brain_hub.py`, `python -X utf8 tools/build_research_hub.py`, and `python -X utf8 tools/prometheus_nightly.py` if it exists.
    Then `python -X utf8 tools/obsidian_brain.py` (day-1220-dataflow: the ZEUS Brain vault's Day / Week / Account notes from tonight's
    trades.json; step 6 skips learn_night's own `brain` step, so without this the vault only moved at landings and missed 12-16..12-18).
@@ -66,7 +68,7 @@ Same as kalshi-am with `--run pm` (windows 16:00 and 16:45 ET); the table adds w
    the edge step's files (research/lab/edge_health.json, tools/web_public/edge.json, research/runs/atlas_fresh_fixed.json,
    research/runs/index.json, research/second/atlas_more_fresh.json), `vault/` (step 7's ZEUS Brain rebuild),
    tools/web_public/business/forecast.json, tools/web_public/aegis/data/*.json (not *.fixture.json), the hub files step 7 rebuilt, and
-   the files step 6 changed under tools/web_public/ (nq/*.json, nq/hubs/liquidity.json, nq/hubs/crawler.json, nq/hubs/earnings.json, nq/hubs/rates.json, trading/*.json; never a
+   the files step 6 changed under tools/web_public/ (nq/*.json, nq/hubs/liquidity.json, nq/hubs/crawler.json, nq/hubs/earnings.json, nq/hubs/rates.json, nq/hubs/portfolio.json, trading/*.json; never a
    bot file, never live_model*) as "Nightly learning <ET date>", and push with `python tools/ship.py` (if ship stops on a stale hub file, rebuild it as
    it says, commit, ship again; never ship with smoke red).
 9. Reply starts with `SHIPPED <commit>` or `NOT SHIPPED: <why>`, then one line: new journal lines, livegap differences

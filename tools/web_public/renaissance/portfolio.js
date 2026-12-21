@@ -1,4 +1,4 @@
-/* PORTFOLIO page (owner 2026-12-21): draws money/portfolio.json (tools/money/portfolio.py, rebuilt every night from the spiders' graded
+/* PORTFOLIO page (owner 2026-12-21): draws nq/hubs/portfolio.json (tools/money/portfolio.py, rebuilt every night from the spiders' graded
    signals). One big number (the paper book since its first idea), a small line vs the benchmark, the ideas (tap one for its evidence,
    what would prove it wrong and the risk), then what it is watching, closed ideas and what the spiders learned.
    Percentages only, end-of-day prices only. Every value from data goes in as text (no markup from data). window.PORTFOLIO for tests. */
@@ -137,8 +137,8 @@
   }
 
   function load() {
-    var src = (new URLSearchParams(location.search).get('src')) || '../money/portfolio.json';
-    if (!/^(\.\.\/)?[\w./-]+\.json$/.test(src)) src = '../money/portfolio.json';
+    var src = (new URLSearchParams(location.search).get('src')) || '../nq/hubs/portfolio.json';
+    if (!/^(\.\.\/)?[\w./-]+\.json$/.test(src)) src = '../nq/hubs/portfolio.json';
     fetch(src + (src.indexOf('?') < 0 ? '?t=' + Math.floor(Date.now() / 600000) : ''), { cache: 'no-cache' })
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(function (d) { if (!d || d.id !== 'portfolio') throw new Error('shape'); render(d); })

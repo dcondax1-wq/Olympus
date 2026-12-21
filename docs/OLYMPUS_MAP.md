@@ -28,7 +28,7 @@ Data: apps only read published JSON (and bundled `fixture.json` / demo fallbacks
 
 | Group | Front page (the Home card) | Live apps | Pages inside | Its page |
 |---|---|---|---|---|
-| **Trading** | Bots right now (`nq/`) | 15 | 19 | `hub/arena.html?a=nq` |
+| **Trading** | Bots right now (`nq/`) | 15 | 20 | `hub/arena.html?a=nq` |
 | **Money** | All my businesses (`business/`) | 7 | 7 | `hub/arena.html?a=money` |
 | **Markets & Brain** | Market Brain (`nq/market.html`) | 5 | 8 | `hub/arena.html?a=markets` |
 | **Kalshi** | Kalshi bot (`kalshi/`) | 3 | 1 | `hub/arena.html?a=kalshi` |
@@ -42,7 +42,7 @@ Data: apps only read published JSON (and bundled `fixture.json` / demo fallbacks
 | # | Place | Opens |
 |---|---|---|
 | 1 | Bots & accounts | `nq/` |
-| 2 | NQ chart (the one chart, Quant Terminal) | `nq/terminal.html` |
+| 2 | NQ chart | `nq/index.html#chartCard` |
 | 3 | Every trade | `trading/` |
 | 4 | Accounts & payouts | `business/mffu.html` |
 | 5 | Market Brain | `nq/market.html` |
@@ -56,7 +56,8 @@ Data: apps only read published JSON (and bundled `fixture.json` / demo fallbacks
 
 | Page | Group | Path | What is there |
 |---|---|---|---|
-| NQ chart (Quant Terminal) | Trading | `nq/terminal.html` | THE one chart (owner 12-21): candles, footprint, CVD, profile, DOM, tape, heatmap, quant strip (replay on the site, live on the PC link); Home's Chart button opens it |
+| NQ chart | Trading | `nq/index.html#chartCard` | The live NQ chart with every bot’s trades on it |
+| Quant Terminal | Trading | `nq/terminal.html` | NQ chart with footprint, DOM, tape and heatmap |
 | Live trades | Trading | `nq/live.html` | Where each open trade is at right now |
 | NQ accounts wall | Trading | `nq/accounts.html` | Each account: balance, room left, today |
 | Strategies | Trading | `nq/strategies.html` | LIT, ATLAS and the others: live $ against the backtest |
@@ -66,7 +67,6 @@ Data: apps only read published JSON (and bundled `fixture.json` / demo fallbacks
 | Ready board | Trading | `nq/ready.html` | Each paper bot’s progress to going live |
 | Order flow | Trading | `nq/orderflow.html` | POSEIDON: the order-flow bot |
 | PC status (ZEUS) | Trading | `hub/zeus.html` | When the PC last reported, each account, the big buttons |
-| Portfolio | Money | `renaissance/portfolio.html` | Paper portfolio of 4-8 research ideas from the graded spiders, vs QQQ, percentages only (research, not advice; `tools/money/portfolio.py` -> `money/portfolio.json`); Home's Portfolio card opens it |
 | My MFFU Accounts | Money | `business/mffu.html` | Every account, payout and 7-day clock: the main copy |
 | Payout tracker | Money | `nq/payouts.html` | Each payout: asked, paid, next |
 | Payout coach | Money | `business/accounts.html#coach` | What you can ask MFFU for, and when |
@@ -123,7 +123,7 @@ Retired apps are not on Home, in search or in A to Z. Their old links open the r
 | atlascity (`atlascity`) | Cities and Hellas (`cities`) |
 | Bridge (`bridge`) | Jarvis (`jarvis`) |
 | Chronos (`chronos`) | Bots right now (`nq`) |
-| Data City (`datacity`) | Cities and Hellas (`cities`) |
+| Combo City (`datacity`) | Cities and Hellas (`cities`) |
 | Delphi (`delphi`) | Morning briefing (`helios`) |
 | Ergasterion (`ergasterion`) | Jarvis (`jarvis`) |
 | Agora Gallery (`gallery`) | Settings (`settings`) |
@@ -274,7 +274,7 @@ Not on Home, in search (their words find the page that holds them now) or in A t
 | Data City (`cities`) | Cities & Research | data | The 3D city of everything: every app, every | `brain-data.json`, `lab-data.json`, `hub-data.json`, `fixture.json` | `tests.test_cities_page` |
 | Clio (`clio`) | Cities & Research | data | The research library: every study in plain words | `fixture.json`, `../writeups/index.json`, `hub.json`, `../data.json` | `tests.test_clio_page` |
 | Colosseum (`colosseum`) | Cities & Research | data | Where strategies fight: seven rounds on real stored | `extra.json`, `fixture.json`, `../archive/index.json`, `../home.json` | `tests.test_colosseum_page` |
-| Data City (`datacity`) (retired) | Cities & Research | data | Every combo tested, as a city | `fixture.json`, `city.json`, `jarvis.json`, `../data.json`, `../pantheon/pantheon.json` | `tests.test_datacity` |
+| Combo City (`datacity`) (retired) | Cities & Research | data | Every combo tested, as a city | `fixture.json`, `city.json`, `jarvis.json`, `../data.json`, `../pantheon/pantheon.json` | `tests.test_datacity` |
 | Hephaestus (`hephaestus`) (retired) | Cities & Research | trading | The forge: tune the dials | `data.json`, `fixture.json` | `tests.test_hephaestus_page` |
 | Mint City (`mintcity`) (retired) | Cities & Research | money | The five money machines as a marble city | `fixture.json`, `../money/index.json` | `tests.test_mintcity_page` |
 | Observatory (`observatory`) (retired) | Cities & Research | trading | Data health and research evidence | bundled fixture / its own files | covered by `tests.test_olympus_kit` |
