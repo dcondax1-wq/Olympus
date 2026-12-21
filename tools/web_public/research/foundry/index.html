@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script src="../../renaissance/theme.js?v=2"></script><!-- the light / dark switch, before the CSS: no flash -->
+<title>Strategy Foundry</title>
+<meta name="theme-color" content="#07090c">
+<style>
+:root{--bg:#07090c;--card:#0f141a;--line:#1f2a36;--fg:#e6edf3;--mute:#8b9bab;--ice:#7cc8ff;--good:#163a2c;--goodfg:#7be0a8;--bad:#3d1a1d;--badfg:#ff9aa2;--chip:#1a2430;--thm-ink:#7cc8ff;--thm-line:#1f2a36;--thm-bg:#0f141a}
+:root[data-theme="light"]{--bg:#f6f8fa;--card:#ffffff;--line:#d5dde5;--fg:#0d1720;--mute:#55636f;--ice:#0a6fb8;--good:#dff5e8;--goodfg:#11643a;--bad:#fbe3e5;--badfg:#9b1c27;--chip:#eef3f7;--thm-ink:#0a6fb8;--thm-line:#d5dde5;--thm-bg:#ffffff}
+*{box-sizing:border-box}html,body{overflow-x:hidden}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{padding:calc(14px + env(safe-area-inset-top)) 16px 6px;max-width:980px;margin:auto;display:flex;gap:10px;align-items:flex-start}
+header .t{flex:1;min-width:0}h1{font-size:22px;margin:0 0 4px;color:var(--ice)}
+h2{font-size:17px;margin:24px 0 10px;color:var(--ice)}main{max-width:980px;margin:auto;padding:0 16px 60px}
+.note{color:var(--mute);font-size:13px}
+.big{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.stat{flex:1 1 140px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.stat b{display:block;font-size:26px;color:var(--ice);font-variant-numeric:tabular-nums}.stat span{font-size:12.5px;color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:0 0 12px;overflow:hidden}
+.card.s{border-color:var(--ice)}
+summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;gap:10px;align-items:center;min-height:44px}
+summary::-webkit-details-marker{display:none}
+summary .n{flex:1;min-width:0;font-weight:600;overflow-wrap:anywhere}summary .k{font-size:12.5px;color:var(--mute);text-align:right;font-variant-numeric:tabular-nums}
+.body{padding:0 14px 14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chip{font-size:12.5px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;background:var(--chip)}
+.chip.g{background:var(--good);color:var(--goodfg)}.chip.b{background:var(--bad);color:var(--badfg)}
+.tag{font-size:11px;border:1px solid var(--ice);color:var(--ice);border-radius:6px;padding:1px 6px;white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0;font-variant-numeric:tabular-nums}
+td,th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:right;vertical-align:top}td:first-child,th:first-child{text-align:left}
+th{color:var(--mute);font-weight:500}.wrap{overflow-x:auto}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:13px;margin:8px 0}.kv dt{color:var(--mute)}.kv dd{margin:0;overflow-wrap:anywhere}
+.neg{color:var(--badfg)}.pos{color:var(--goodfg)}
+#err{display:none;background:var(--bad);color:var(--badfg);padding:10px 14px;border-radius:12px;margin:12px 0}
+a{color:var(--ice)}
+</style></head><body>
+<header><div class="t"><h1>Strategy Foundry</h1>
+<div class="note">Research only. Published strategies tested with their book parameters, no tuning. $ per 1 micro, costs in ($1.90 + 1 tick a side).</div></div>
+<span data-theme-slot></span></header>
+<main>
+<div id="err"></div>
+<div class="big">
+  <div class="stat"><b id="tested">-</b><span>strategies tested</span></div>
+  <div class="stat"><b id="survived">-</b><span>survived every rule</span></div>
+  <div class="stat"><b id="variants">-</b><span>variants counted (wave-wide correction)</span></div>
+</div>
+<p class="note" id="honest"></p>
+<h2>Survivors</h2>
+<div id="surv"><p class="note">Loading...</p></div>
+<h2>Closest misses</h2>
+<p class="note">Fewest rules failed first; the first rule each one failed is shown.</p>
+<div id="miss"></div>
+<h2>The rules (all must pass)</h2>
+<ol id="rules" class="note"></ol>
+<p class="note" id="gen"></p>
+</main>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function usd(x) { if (x == null || isNaN(x)) return '?'; var v = Math.round(+x); return (v < 0 ? '-$' : '$') + Math.abs(v).toLocaleString('en-US'); }
+  function pct(x) { if (x == null || isNaN(x)) return '?'; return Math.round(+x <= 1 ? +x * 100 : +x) + '%'; }
+  function cls(x) { return x == null ? '' : (+x > 0 ? 'pos' : (+x < 0 ? 'neg' : '')); }
+  function txt(o) {
+    if (o == null) return '';
+    if (typeof o === 'string' || typeof o === 'number') return String(o);
+    if (Array.isArray(o)) return o.map(txt).join('; ');
+    return Object.keys(o).map(function (k) { return k + ' ' + txt(o[k]); }).join(', ');
+  }
+  function periods(r) {
+    var h = '<div class="wrap"><table><tr><th>Period</th><th>Trades</th><th>/wk</th><th>PF</th><th>Net</th><th>$/mo</th><th>Max DD</th><th>Win</th></tr>';
+    (r.periods || []).forEach(function (p) {
+      h += '<tr><td>' + esc(p.name) + '</td><td>' + esc(p.trades) + '</td><td>' + esc(p.per_week) + '</td><td>' + esc(p.pf) +
+        '</td><td class="' + cls(p.net) + '">' + usd(p.net) + '</td><td>' + usd(p.usd_month) + '</td><td>' + usd(p.max_dd) +
+        '</td><td>' + (p.win_pct == null ? '' : esc(p.win_pct) + '%') + '</td></tr>';
+    });
+    return h + '</table></div>';
+  }
+  function card(r, isSurv, rules) {
+    var chips = Object.keys(r.rules || {}).map(function (k) {
+      var x = r.rules[k]; return '<span class="chip ' + (x.ok ? 'g' : 'b') + '" title="' + esc(rules[k] || k) + '">' + (x.ok ? '&#10003; ' : '&#10007; ') + esc(k.replace('_', ' ')) + '</span>';
+    }).join('');
+    var ev = r.eval || {};
+    var kv = [['Source', r.source], ['Family / lane', (r.family || '') + ' / ' + (r.lane || '')], ['Data', r.data],
+      ['Rules', r.rules_text], ['Parameters', txt(r.params)], ['Neighbours', txt(r.neighbours)], ['Variants', r.variants],
+      ['ES', txt(r.es)], ['Placebo p (side / time)', (r.placebo_p_side == null ? '?' : r.placebo_p_side) + ' / ' + (r.placebo_p_time == null ? '?' : r.placebo_p_time) +
+        ' (Holm ' + (r.holm_p_side == null ? '?' : (+r.holm_p_side).toFixed(3)) + ' / ' + (r.holm_p_time == null ? '?' : (+r.holm_p_time).toFixed(3)) + ')'],
+      ['Deflated Sharpe', 'lane ' + (r.dsr_lane == null ? '?' : r.dsr_lane) + ', wave ' + (r.dsr_wave == null ? '?' : r.dsr_wave) + (r.dsr_how === 'approx' ? ' (approx)' : '')],
+      ['Best month share', r.month_share_max == null ? '?' : Math.round(r.month_share_max * (r.month_share_max > 1 ? 1 : 100)) + '%'],
+      ['Prop test 50K', ev.p50k == null ? '?' : pct(ev.p50k) + ' pass odds, ' + esc(ev.days50k) + ' days'],
+      ['Prop test 25K', ev.p25k == null ? '?' : pct(ev.p25k) + ' pass odds, ' + esc(ev.days25k) + ' days'],
+      ['Correlation LIT / ATLAS days', txt(r.corr_live)], ['Lane said', (r.lane_verdict || '?') + (r.lane_why ? ': ' + r.lane_why : '')]];
+    var why = isSurv ? '<span class="tag">SURVIVOR</span>' : '<span class="tag">' + esc((r.failed || []).length) + ' failed</span>';
+    var first = !isSurv && r.first_fail ? '<p class="note">First rule failed: <b>' + esc(rules[r.first_fail] || r.first_fail) + '</b> (' + esc((r.rules[r.first_fail] || {}).why) + ')</p>' : '';
+    return '<details class="card' + (isSurv ? ' s' : '') + '"' + (isSurv ? ' open' : '') + '><summary><span class="n">' + esc(r.name) +
+      '</span><span class="k">2021-25 <span class="' + cls(r.net_2125) + '">' + usd(r.net_2125) + '</span><br>PF ' + esc(r.pf_2125 == null ? '?' : r.pf_2125) +
+      '</span>' + why + '</summary><div class="body">' + first + '<div class="chips">' + chips + '</div>' + periods(r) +
+      '<dl class="kv">' + kv.map(function (p) { return '<dt>' + esc(p[0]) + '</dt><dd>' + esc(p[1] == null || p[1] === '' ? '-' : p[1]) + '</dd>'; }).join('') + '</dl></div></details>';
+  }
+  function render(lb) {
+    var rules = lb.rules || {};
+    $('tested').textContent = lb.tested; $('survived').textContent = lb.survived; $('variants').textContent = lb.n_variants_total;
+    $('honest').textContent = lb.tested + ' tested, ' + lb.survived + ' survived. Every deflated Sharpe uses all ' + lb.n_variants_total +
+      ' variants of the wave; placebo p values are Holm-adjusted across all ' + lb.tested + ' strategies. A survivor is research, not a live change.';
+    $('surv').innerHTML = (lb.survivors || []).length ? lb.survivors.map(function (r) { return card(r, true, rules); }).join('') :
+      '<p class="note">None yet. Nothing passed every rule' + (lb.tested ? '' : ' (no lane has reported)') + '.</p>';
+    $('miss').innerHTML = (lb.misses || []).slice(0, 40).map(function (r) { return card(r, false, rules); }).join('') || '<p class="note">-</p>';
+    $('rules').innerHTML = Object.keys(rules).map(function (k) { return '<li>' + esc(rules[k]) + '</li>'; }).join('');
+    $('gen').textContent = 'Built ' + (lb.generated || '?') + (lb.lanes && lb.lanes.length ? ' from lanes: ' + lb.lanes.join(', ') : '') + '.';
+  }
+  window.FOUNDRY_RENDER = render;
+  fetch('leaderboard.json', {cache: 'no-store'}).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(render).catch(function (e) {
+      $('err').style.display = 'block'; $('err').textContent = 'Could not load the leaderboard (' + e.message + ').'; $('surv').innerHTML = '';
+    });
+})();
+</script>
+</body></html>

@@ -128,3 +128,13 @@ The Agency bot only finds, checks, scores and drafts (docs/AGENCY_BOT.md): it ne
    `python tests/smoke.py` and `python -X utf8 -m tests.test_market_learn`; if green, park data/*.csv and ship with `python tools/ship.py`.
 3. Reply starts with `SHIPPED <commit>` or `NOT SHIPPED: <why>`; then 'Market learning: <pillar> learned <what>, +$X/mo, fails Y% -
    Decide card waiting' or 'Market learning: no proven change this week (N candidates tested)'.
+
+## foundry-nightly (day-1221-f-foundry; lead wires the trigger, e.g. daily 02:13 ET after the PC's export hour)
+Research only: never touches engine/, live_model*.json, sizing or arming. Never push to pc from here: branch `foundry-nightly-<YYYYMMDD>`.
+1. Private data, only if the repo is attached (add_repo dcondax1-wq/olympus-data; refused = skip, say so):
+   `python -X utf8 tools/data_pull_private.py` then `python -X utf8 tools/nt_hist_1m.py build` (NQ 1m 2021-25 -> data/ltf/NQNT_1m.csv)
+   and `python -X utf8 tools/foundry/es_1m.py` (ES -> data/ltf/ESNT_1m.csv). All market data stays gitignored: never commit data/.
+2. `python -X utf8 tools/foundry/run.py --rerun` (re-runs each lane's research/foundry/<lane>/RERUN.txt, then the wave-wide merge).
+3. `python -X utf8 -m tests.test_foundry`; commit ONLY research/foundry/ + tools/web_public/research/foundry/leaderboard.json, push the branch.
+Reply: one table: 1m span (2026-only / 2021-10..now), order flow days, lanes re-run (rc), tested / survived / variants, the top 3
+closest misses with the rule each failed. Say loudly if a SURVIVOR appears (it is a yes/no card for the owner, never a live change).
