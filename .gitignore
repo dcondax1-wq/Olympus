@@ -509,3 +509,9 @@ data/nt_hist_es/
 data/ltf/NQNT_1m.csv
 data/private/
 data/of_private/
+# day-1221-exportall red team: the PC's 1-minute verdict outputs stay untracked (a tracked copy committed later would stop the
+# PC's fast-forward update when the PC writes its own); results travel through the private repo's verdict/ folder
+research/aegis/litbase/nt_check.json
+research/aegis/litbase/nt_verdict.json
+research/aegis/litbase/nt_NQNT/
+research/aegis/litbase/nt_NQNT_tol1/

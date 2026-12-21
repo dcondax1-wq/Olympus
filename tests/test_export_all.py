@@ -226,6 +226,62 @@ def t_install(tmp):
           and "did not write a fresh status line" in why and not os.path.exists(EX.guard_dest(nt)), (st, why))
 
 
+def t_install2(tmp):
+    want = ns_sync.build_id(open(EX.GUARD_SRC, encoding="utf-8").read())
+    check("c8. NinjaScript compiles only while the market is closed: Tue 17:00 yes, Tue 18:30 no (ATLAS evening), Sun 18:00 no, Sat yes",
+          EX.market_closed(TUE_17) and not EX.market_closed(TUE_17 + 5400) and not EX.market_closed(
+              dt.datetime(2026, 12, 20, 18, 0, tzinfo=ET).timestamp()) and EX.market_closed(SAT))
+    c = Clock(dt.datetime(2026, 12, 22, 17, 30, tzinfo=ET).timestamp())
+    nt = os.path.join(tmp, "nt_c9")
+    ctx = mkctx(tmp, c, nt=nt, work=os.path.join(tmp, "w_c9"))
+    touch_status(os.path.join(nt, "le_ticks", "le_tickrec_status.txt"), "abc", c.t)
+    st, why = EX.stage_nt(ctx, EX.load_state(ctx))
+    check("c9. 17:30 ET: not enough closed-market time left for compile + rollback -> queued", st == "queued"
+          and not os.path.exists(EX.guard_dest(nt)), (st, why))
+    # c10: a run cut while waiting (pending saved): the next run removes the file first; a same-build leftover is never 'previous'
+    c = Clock(SAT)
+    nt = os.path.join(tmp, "nt_c10")
+    ctx = mkctx(tmp, c, nt=nt, work=os.path.join(tmp, "w_c10"))
+    os.makedirs(os.path.dirname(EX.guard_dest(nt)), exist_ok=True)
+    shutil.copyfile(EX.GUARD_SRC, EX.guard_dest(nt))
+    s = EX.load_state(ctx)
+    s["nt"] = {"pending": want, "had": False}
+    st, why = EX.stage_nt(ctx, s)
+    check("c10. a cut install (pending, no proof) -> the next run removes the add-on first", st == "fail" and not os.path.exists(EX.guard_dest(nt))
+          and "removed again" in why, (st, why))
+    tick = os.path.join(nt, "le_ticks", "le_tickrec_status.txt")
+    touch_status(tick, "abc", c.t)
+    c.hooks.append(lambda t: touch_status(tick, "abc", t))
+    shutil.copyfile(EX.GUARD_SRC, EX.guard_dest(nt))                    # a leftover of THIS build sits in AddOns
+    ctx.interactive = True
+    s2 = EX.load_state(ctx)
+    st, why = EX.stage_nt(ctx, s2)
+    check("c11. a leftover of the same build is not kept as 'the previous copy': no proof -> deleted", st == "fail"
+          and not os.path.exists(EX.guard_dest(nt)), (st, why))
+
+    def boom(_s):
+        raise KeyboardInterrupt
+    c = Clock(SAT)
+    nt = os.path.join(tmp, "nt_c12")
+    ctx = mkctx(tmp, c, nt=nt, work=os.path.join(tmp, "w_c12"), sleep=boom)
+    touch_status(os.path.join(nt, "le_ticks", "le_tickrec_status.txt"), "abc", c.t)
+    try:
+        EX.stage_nt(ctx, EX.load_state(ctx))
+        hit = False
+    except KeyboardInterrupt:
+        hit = True
+    check("c12. the window closed while waiting (Ctrl+C): the add-on is removed before leaving", hit and not os.path.exists(EX.guard_dest(nt)))
+    ctx = mkctx(tmp, Clock(dt.datetime(2026, 12, 22, 20, 0, tzinfo=ET).timestamp()), work=os.path.join(tmp, "w_c13"))
+    s = EX.load_state(ctx)
+    s["stages"]["hist"] = {"st": "done"}
+    os.makedirs(ctx.hist_nq, exist_ok=True)
+    open(os.path.join(ctx.hist_nq, "NQ_03-26_1m.csv"), "w").write("time\n1\n")
+    ran = []
+    ctx.run_verdict = lambda c_: ran.append(1) or (0, "")
+    st, why = EX.stage_verdict(ctx, s)
+    check("c13. the heavy verdict waits for the closed market too (Tue 20:00 ET -> queued)", st == "queued" and not ran, (st, why))
+
+
 # ------------------------------------------------------------------------------------------------ d. history answers
 def t_hist(tmp):
     c = Clock(SAT)
@@ -374,6 +430,16 @@ def t_push(tmp):
     check("f5. pushed out/ copies are deleted (the history csv stays for nt_hist_1m)",
           not os.path.exists(os.path.join(ctx.work, "out", "ofx", "NQ", "2026-12", "NQ_2026-12-17_m1.csv.gz"))
           and os.path.exists(os.path.join(ctx.hist_nq, "NQ_03-26_1m.csv")))
+    check("f5b. after the push the local staging repo is emptied (no second copy of the data on the PC's disk)",
+          not os.path.isdir(os.path.join(ctx.work, "stage.git")))
+    put_out(ctx, "ofx/NQ/2026-12/NQ_2026-12-18_m1.csv.gz", EX.gz_bytes(b"t,o\n1,2\n"))
+    ctx.free = lambda p: 3.0
+    st, why = EX.stage_push(ctx, s)
+    check("f5c. upload refused when it would leave under 3 GB free (MAKE_ROOM named)", st == "fail" and "MAKE_ROOM" in why, (st, why))
+    ctx.free = lambda p: 100.0
+    EX.stage_push(ctx, s)
+    check("f5d. cloud install skips unsafe manifest paths", not DP.safe_rel("pc_days/../../x") and not DP.safe_rel("/etc/x")
+          and not DP.safe_rel("ofx/C:/x") and DP.safe_rel("ofx/NQ/2026-12/a.csv.gz"))
     n0 = git("--git-dir", rem, "rev-list", "--count", "main").stdout.strip()
     st, why = EX.stage_push(ctx, s)
     check("f6. nothing new -> no new commit", git("--git-dir", rem, "rev-list", "--count", "main").stdout.strip() == n0, why)
@@ -404,7 +470,7 @@ def t_push(tmp):
         es = [k for k in m["files"] if k.startswith("ofx/ES/")]
         check("g2. next run: the rest goes, nothing sent twice", st == "done" and len(es) == 3, (st, why, es))
         # the local staging copy is lost (cleaned / a new PC): continue from what the remote holds
-        shutil.rmtree(os.path.join(ctx.work, "stage.git"))
+        shutil.rmtree(os.path.join(ctx.work, "stage.git"), ignore_errors=True)   # (the push already empties it after each batch)
         os.remove(os.path.join(ctx.work, "pushed.json"))
         put_out(ctx, "ofx/MNQ/2026-12/MNQ_2026-12-17_m1.csv.gz", EX.gz_bytes(b"t,o\n9,9\n"))
         head0 = git("--git-dir", rem, "rev-parse", "main").stdout.strip()
@@ -427,7 +493,7 @@ def t_push(tmp):
     check("h2. installed: data/nt_hist/NQ_03-26_1m.csv (unzipped, nt_hist_1m reads it), ofx under data/of_private",
           os.path.exists(os.path.join(root2, "data", "nt_hist", "NQ_03-26_1m.csv")) and n["hist"] == 1
           and os.path.exists(os.path.join(root2, "data", "of_private", "ofx", "NQ", "2026-12", "NQ_2026-12-17_fp1.csv.gz")), n)
-    check("h3. loaders find the day", DP.days("NQ", base=os.path.join(root2, "data", "of_private")) == ["2026-12-17"]
+    check("h3. loaders find the day", "2026-12-17" in DP.days("NQ", base=os.path.join(root2, "data", "of_private"))
           and DP.load_m1("NQ", "2026-12-17", base=os.path.join(root2, "data", "of_private")) is not None)
     p = os.path.join(clone2, "ofx", "NQ", "2026-12", "NQ_2026-12-17_fp1.csv.gz")
     open(p, "ab").write(b"x")
@@ -559,7 +625,7 @@ def t_misc(tmp):
 def main() -> int:
     tmp = tempfile.mkdtemp(prefix="exportall_t_")
     try:
-        for f in (t_gates, t_request, t_install, t_hist, t_of, t_push, t_repo_api, t_misc):
+        for f in (t_gates, t_request, t_install, t_install2, t_hist, t_of, t_push, t_repo_api, t_misc):
             try:
                 f(tmp)
             except Exception:  # noqa: BLE001

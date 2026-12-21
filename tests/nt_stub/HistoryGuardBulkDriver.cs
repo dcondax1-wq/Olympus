@@ -108,6 +108,20 @@ public static class HistoryGuardBulkDriver
         Run(g, 2);
         st = File.ReadAllText(Path.Combine(lc, "le_historyguard_status.txt"));
         Ok(NinjaTrader.Data.BarsRequest.Log.Count == 3 && st.Contains("state=bulk_full"), "bulk folder cap: bulk_full, nothing asked");
+        // 5. the guard's 10 GB rule does not block bulk (only BulkMinFree does); a piece that times out is asked again
+        SetStatic("BulkMaxBytes", 600L * 1024 * 1024);
+        SetStatic("MinFreeBytes", long.MaxValue);
+        NinjaTrader.Data.BarsRequest.Hang = true;
+        clock = new DateTime(2026, 12, 26, 15, 0, 0, DateTimeKind.Utc);       // Saturday
+        WriteBulk(bp, "b5", new string[] { "MES 12-21,2021-10-17,2021-10-30" }, null);
+        Run(g, 2);
+        int n0 = NinjaTrader.Data.BarsRequest.Log.Count;
+        Ok(n0 == 4, "bulk runs under the guard's 10 GB rule (only its own 3 GB rule applies): " + n0);
+        Run(g, 44);                                                          // > 10 minutes: dropped, back in the queue
+        NinjaTrader.Data.BarsRequest.Hang = false;                            // the re-asked piece hangs too, times out, third try answers
+        Run(g, 46);
+        Ok(NinjaTrader.Data.BarsRequest.Log.Count >= 5 && File.Exists(Path.Combine(bd, "MES_12-21_2021-10-17_2021-10-30_1m.csv")),
+           "a timed-out piece is asked again and answered: " + NinjaTrader.Data.BarsRequest.Log.Count);
         g.Drive(State.Terminated);
         Console.WriteLine(fails == 0 ? "ALL PASS" : fails + " FAILED");
         return fails == 0 ? 0 : 1;

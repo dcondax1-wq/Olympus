@@ -62,7 +62,7 @@ namespace NinjaTrader.NinjaScript.AddOns
 {
     public class LE_HistoryGuard : AddOnBase
     {
-        public const string LE_BUILD = "987a91469d";
+        public const string LE_BUILD = "115f6d4dfa";
         private const string TradingHoursName = "CME US Index Futures ETH";
         private const int MaxRequests = 60;
         private const int MaxAgeDays = 400;
@@ -88,6 +88,7 @@ namespace NinjaTrader.NinjaScript.AddOns
             public DateTime Day;       // the CME trading date (bulk: the first one)
             public DateTime To;        // the last CME trading date (a guard request: = Day)
             public bool Bulk;          // from bulk_requests.txt
+            public int Tries;          // bulk: a timed-out / failed piece goes back to the end of the queue, at most 3 tries
         }
 
         private readonly object Lock = new object();
@@ -515,8 +516,10 @@ namespace NinjaTrader.NinjaScript.AddOns
             {
                 if (!writing && (UtcNow() - inFlightStarted).TotalMinutes > TimeoutMinutes)
                 {
+                    Req stuck = inFlightReq;
                     Drop();                                                     // stuck: forgotten, asked again on a later pass
                     errors++;
+                    Requeue(stuck);
                 }
                 return;
             }
@@ -528,13 +531,13 @@ namespace NinjaTrader.NinjaScript.AddOns
                 state = "waiting_window";
                 return;
             }
-            if (FreeBytes(folder) < MinFreeBytes)
+            if ((UtcNow() - lastSent).TotalSeconds < 5)
+                return;
+            if (queue.Count > 0 && FreeBytes(folder) < MinFreeBytes)          // the guard's own requests: its 10 GB rule
             {
                 state = "low_disk";
                 return;
             }
-            if ((UtcNow() - lastSent).TotalSeconds < 5)
-                return;
             while (queue.Count > 0)
             {
                 Req r = queue[0];
@@ -601,6 +604,7 @@ namespace NinjaTrader.NinjaScript.AddOns
             catch (Exception)
             {
                 errors++;
+                Requeue(r);
                 return;
             }
             inFlight = req;
@@ -621,6 +625,7 @@ namespace NinjaTrader.NinjaScript.AddOns
                 inFlight = null;
                 inFlightReq = null;
                 errors++;
+                Requeue(r);
             }
         }
 
@@ -652,9 +657,16 @@ namespace NinjaTrader.NinjaScript.AddOns
                     return;
                 Drop();
                 if (late || terminated)
+                {
+                    if (!terminated)
+                        Requeue(r);
                     return;                                                     // no answer written: asked again later
+                }
                 if (n < 0)
+                {
                     errors++;
+                    Requeue(r);
+                }
                 else if (n == 0)
                     Mark(r, "v1 no 1-minute bars from the server for this session");
                 else
@@ -726,6 +738,16 @@ namespace NinjaTrader.NinjaScript.AddOns
             else
                 none++;
             try { File.WriteAllText(AnswerBase(r) + ".none", why + " " + UtcNow().ToString("u", CultureInfo.InvariantCulture) + "\n"); } catch (Exception) { }
+        }
+
+        // called under Lock: a bulk piece that got no answer (timeout, error, answered inside the trading window) is asked again later
+        private void Requeue(Req r)
+        {
+            if (r == null || !r.Bulk)
+                return;
+            r.Tries++;
+            if (r.Tries < 3)
+                bulkQueue.Add(r);
         }
 
         // called under Lock

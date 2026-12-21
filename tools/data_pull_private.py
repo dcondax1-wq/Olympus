@@ -100,13 +100,22 @@ def _same(a: str, b: str) -> bool:
         return False
 
 
+def safe_rel(rel: str) -> bool:
+    """A manifest path may only name a file below its own folder (no '..', no absolute / drive parts)."""
+    parts = str(rel).split("/")
+    return bool(rel) and not str(rel).startswith(("/", "\\")) and all(x not in ("", ".", "..") and ":" not in x and "\\" not in x
+                                                                       for x in parts)
+
+
 def install(src: str, man: dict, root: str = ROOT) -> dict:
     """Copy / unpack every manifest file to its research place. Existing tick days are never overwritten. -> counts."""
     n = {"hist": 0, "ticks": 0, "ticks_kept": 0, "pc_days": 0, "other": 0}
     priv = os.path.join(root, "data", "of_private")
     for rel in sorted((man.get("files") or {})):
-        p = os.path.join(src, *rel.split("/"))
         parts = rel.split("/")
+        if not safe_rel(rel):
+            continue
+        p = os.path.join(src, *parts)
         if parts[0] == "hist" and len(parts) == 3 and rel.endswith(".csv.gz"):
             d = os.path.join(root, "data", "nt_hist" if parts[1] == "NQ" else "nt_hist_" + parts[1].lower())
             os.makedirs(d, exist_ok=True)
@@ -193,7 +202,9 @@ def main(argv=None) -> int:
         return 2
     v = verify(src, rows=a.rows)
     print(f"[{'OK' if v['ok'] else 'FIX'}] manifest: {v['files']} files, {len(v['bad'])} bad" + ("" if v["ok"] else ": " + "; ".join(v["bad"][:5])))
-    if a.cmd == "pull":
+    if a.cmd == "pull" and not v["ok"]:
+        print("[FIX] nothing installed: the copy does not match its manifest (run again to re-fetch)")
+    elif a.cmd == "pull":
         n = install(src, v["manifest"])
         print(f"[OK] installed: {n['hist']} history files (data/nt_hist*), {n['ticks']} tick days (data/ticks; {n['ticks_kept']} already "
               f"held), {n['pc_days']} day summaries (data/pc_days), {n['other']} order-flow / bar files (data/of_private)")

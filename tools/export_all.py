@@ -397,7 +397,7 @@ class Lock:
                     alive = bool(_pid_alive(d.get("pid")))
                 except Exception:  # noqa: BLE001
                     pass
-                if self.now() - float(d.get("t") or 0) > 3 * 3600 or not alive:
+                if not alive or self.now() - float(d.get("t") or 0) > 8 * 3600:    # a live holder keeps it (red team)
                     try:
                         os.remove(self.p)
                     except OSError:
@@ -420,17 +420,14 @@ def credential(ctx, interactive: bool) -> tuple:
     window / device code only when interactive and none is saved), then the token file of engine/gh_auth. In memory only."""
     if ctx._credential is not None:
         return ctx._credential(interactive)
-    inp = b"protocol=https\nhost=github.com\n\n"
+    inp = f"protocol=https\nhost=github.com\nusername={OWNER}\n\n".encode()   # the owner's sign-in only, never another saved one
     env = dict(os.environ)
     env["GIT_TERMINAL_PROMPT"] = "1" if interactive else "0"
     env["GCM_INTERACTIVE"] = "auto" if interactive else "never"
     tok = None
     try:
-        if interactive:              # the owner's own console: GCM may open its window (browser or device code)
-            r = subprocess.run([ctx.git_bin, "credential", "fill"], input=inp, capture_output=True, timeout=900, env=env)
-        else:
-            from engine.heartbeat import _run_cmd
-            r = _run_cmd([ctx.git_bin, "credential", "fill"], inp=inp, timeout=60, env=env)
+        from engine.heartbeat import _run_cmd    # holds its timeout on Windows even while GCM keeps the pipes (red team)
+        r = _run_cmd([ctx.git_bin, "credential", "fill"], inp=inp, timeout=900 if interactive else 60, env=env)
         if r.returncode == 0:
             for ln in (r.stdout or b"").decode("utf-8", "replace").splitlines():
                 if ln.startswith("password="):
@@ -553,6 +550,56 @@ def gate(ctx) -> str | None:
     return None
 
 
+def market_closed(now: float) -> bool:
+    """CME index futures closed: weekdays 16:10-17:40 ET (the daily break is 17:00-18:00; no bot entry window then), Friday from
+    16:10 ET, Saturday, Sunday before 17:40 ET. Only then is NinjaScript recompiled (a compile reloads every add-on, LE_Bridge too:
+    red team 2026-12-21, ATLAS has an evening / Asia mode that trades 18:00-02:00 ET)."""
+    e = dt.datetime.fromtimestamp(float(now), ET)
+    m = e.hour * 60 + e.minute
+    wd = e.weekday()
+    if wd == 5:
+        return True
+    if wd == 6:
+        return m < 17 * 60 + 40
+    if wd == 4:
+        return m >= 16 * 60 + 10
+    return 16 * 60 + 10 <= m < 17 * 60 + 40
+
+
+def nt_gate(ctx, room_s: float) -> str | None:
+    """None = a NinjaScript compile (or the heavy verdict) may start now and finish inside the closed market."""
+    now = ctx.now()
+    if not market_closed(now) or not market_closed(now + room_s):
+        return "only while the market is closed (weekdays 16:10-17:40 ET, Friday evening, Saturday, Sunday before 17:40 ET): queued"
+    why = ctx.flat()
+    if why:
+        return "not flat (" + scrub(str(why))[:80] + "): queued"
+    if ctx.left() < room_s:
+        return "not enough time left in this run: queued"
+    return None
+
+
+def _rollback(ctx, rec: dict, want: str) -> str | None:
+    """Take the unproven add-on out again: the owner's OLDER copy goes back (never a copy of this same build), else the file is
+    deleted. -> None when done, else why not."""
+    from engine import ns_sync
+    from engine.fsutil import replace as _rep
+    dst = guard_dest(ctx.nt)
+    prev = os.path.join(ctx.work, GUARD + ".prev")
+    try:
+        ptxt = open(prev, encoding="utf-8", errors="replace").read() if (rec.get("had") and os.path.exists(prev)) else None
+        if ptxt is not None and ns_sync.build_id(ptxt) != want:
+            shutil.copyfile(prev, dst + ".le_new")
+            _rep(dst + ".le_new", dst)
+        elif os.path.exists(dst):
+            os.remove(dst)
+        rec.pop("pending", None)
+        rec.update(failed=want, removed=int(ctx.now()))
+        return None
+    except OSError as e:
+        return e.__class__.__name__
+
+
 def stage_nt(ctx, s) -> tuple:
     from engine import ns_sync
     if not ctx.nt or not os.path.isdir(ctx.nt):
@@ -564,10 +611,17 @@ def stage_nt(ctx, s) -> tuple:
     rec = s.setdefault("nt", {})
     if guard_proof(ctx, want):
         rec.update(proven=want, t=int(ctx.now()))
+        rec.pop("pending", None)
         return "done", "LE_HistoryGuard runs in NinjaTrader (build " + want + ")"
+    if rec.get("pending"):                 # a run that stopped while waiting (window closed, reboot): take the file out FIRST
+        why = _rollback(ctx, rec, rec["pending"])
+        save_state(ctx, s)
+        if why:
+            return "fail", f"an unproven LE_HistoryGuard is still in AddOns and could not be removed ({why}): delete it from AddOns, F5"
+        return "fail", "the last install stopped before its proof: LE_HistoryGuard was removed again; click again in the evening"
     if rec.get("failed") == want and not ctx.interactive:
         return "fail", "LE_HistoryGuard did not compile last time: removed; the hook does not retry (click again to retry)"
-    g = gate(ctx)
+    g = nt_gate(ctx, COMPILE_WAIT_S + ROLLBACK_WAIT_S + 600)
     if g:
         return "queued", g
     before = others_fresh(ctx)
@@ -576,40 +630,46 @@ def stage_nt(ctx, s) -> tuple:
     dst = guard_dest(ctx.nt)
     prev = os.path.join(ctx.work, GUARD + ".prev")
     os.makedirs(ctx.work, exist_ok=True)
-    had = os.path.exists(dst)
-    if had:
-        shutil.copyfile(dst, prev)
-    elif os.path.exists(prev):
+    had = False
+    if os.path.exists(dst):
+        old = open(dst, encoding="utf-8", errors="replace").read()
+        if ns_sync.build_id(old) != want:  # a copy of THIS build is a leftover, never "the previous good copy"
+            shutil.copyfile(dst, prev)
+            had = True
+    if not had and os.path.exists(prev):
         os.remove(prev)
     if ctx.interactive and rec.get("failed"):
         ctx.say("  [..]   Last time NinjaTrader did not compile it by itself. Now, in NinjaTrader: New > NinjaScript Editor > press F5 once.")
+    why = ctx.flat()                       # flat again right before the copy
+    if why:
+        return "queued", "not flat (" + scrub(str(why))[:80] + "): queued"
     t0 = ctx.now()
+    rec.update(pending=want, copied=int(t0), build=want, had=had)
+    save_state(ctx, s)                     # BEFORE the copy: a cut run is rolled back by the next one
     os.makedirs(os.path.dirname(dst), exist_ok=True)
     shutil.copyfile(GUARD_SRC, dst + ".le_new")
     from engine.fsutil import replace as _rep
     _rep(dst + ".le_new", dst)
-    rec.update(copied=int(t0), build=want, had=had)
-    save_state(ctx, s)
-    ctx.say(f"  [..]   History add-on copied into NinjaTrader: waiting up to {COMPILE_WAIT_S // 60} min for it to compile and start ...")
+    ctx.say(f"  [..]   History add-on copied into NinjaTrader: waiting up to {COMPILE_WAIT_S // 60} min for it to compile and start "
+            "(leave this window open) ...")
     end = t0 + COMPILE_WAIT_S
-    while ctx.now() < end:
-        if guard_proof(ctx, want, after=t0 - 1):
-            rec.update(proven=want, t=int(ctx.now()), failed=None)
-            return "done", f"LE_HistoryGuard compiled and runs (build {want}, {int(ctx.now() - t0)} s)"
-        ctx.sleep(10)
+    try:
+        while ctx.now() < end:
+            if guard_proof(ctx, want, after=t0 - 1):
+                rec.update(proven=want, t=int(ctx.now()), failed=None)
+                rec.pop("pending", None)
+                return "done", f"LE_HistoryGuard compiled and runs (build {want}, {int(ctx.now() - t0)} s)"
+            ctx.sleep(10)
+    except BaseException:                  # the window closed / Ctrl+C while waiting: out again before leaving
+        _rollback(ctx, rec, want)
+        save_state(ctx, s)
+        raise
     # no proof: take it out again so a bad compile can never block LE_TickRec / LE_Feed / LE_BarFeed / LE_Bridge
     t1 = ctx.now()
-    try:
-        if had and os.path.exists(prev):
-            shutil.copyfile(prev, dst + ".le_new")
-            _rep(dst + ".le_new", dst)
-        else:
-            os.remove(dst)
-    except OSError as e:
-        rec.update(failed=want)
-        return "fail", f"LE_HistoryGuard did not compile AND could not be removed ({e.__class__.__name__}): delete it from AddOns, F5"
-    rec.update(failed=want, removed=int(t1))
+    why = _rollback(ctx, rec, want)
     save_state(ctx, s)
+    if why:
+        return "fail", f"LE_HistoryGuard did not compile AND could not be removed ({why}): delete it from AddOns, F5"
     end = t1 + ROLLBACK_WAIT_S
     after = {}
     while ctx.now() < end:
@@ -622,8 +682,8 @@ def stage_nt(ctx, s) -> tuple:
         return "fail", ("LE_HistoryGuard did not start within 10 min: removed again, but " + ", ".join(stale)
                         + " did not write a fresh status line after that: check NinjaTrader (New > NinjaScript Editor > F5)")
     return "fail", ("LE_HistoryGuard did not start within 10 min (NinjaTrader may not compile by itself on this PC): removed "
-                    "again; " + ", ".join(sorted(before)) + " run normally. Click again and press F5 in NinjaTrader when asked, "
-                    "or use the manual export (docs/EXPORT_ALL.md)")
+                    "again; " + ", ".join(sorted(before)) + " run normally. Click again in the evening and press F5 in NinjaTrader "
+                    "when asked, or use the manual export (docs/EXPORT_ALL.md)")
 
 
 # ------------------------------------------------------------------------------------------------ 4. the 1-minute history
@@ -676,6 +736,16 @@ def write_bulk(ctx, lines: list) -> bool:
     os.makedirs(os.path.dirname(p), exist_ok=True)
     _write_bytes(p, (f"v1bulk {rid} {bulk_tag(rid, body)}\n" + body + "\n").encode("utf-8"))
     return True
+
+
+def _touch_bulk(ctx) -> None:
+    """The add-on rebuilds its queue when the request file's time changes (it skips what is answered): re-asks dropped pieces."""
+    p = os.path.join(ctx.nt, "le_chronos", "bulk_requests.txt")
+    try:
+        t = ctx.now()
+        os.utime(p, (t, t))
+    except OSError:
+        pass
 
 
 def hist_collect(ctx, lines: list) -> dict:
@@ -735,12 +805,35 @@ def hist_words(rep: dict, root: str = "NQ") -> str:
     return w
 
 
+def retry_nones(ctx, s) -> int:
+    """A '.none' that said 'no bars' (perhaps a passing server hiccup) is asked ONCE more after 3 days; 'unknown contract' stays."""
+    bd = os.path.join(ctx.nt, "le_chronos", "bulk")
+    done = set(s.get("none_retried") or [])
+    n = 0
+    for p in glob.glob(os.path.join(bd, "*.none")):
+        b = os.path.basename(p)
+        try:
+            if b in done or ctx.now() - os.path.getmtime(p) < 3 * 86400 or "no 1-minute bars" not in open(p, errors="replace").read():
+                continue
+            os.remove(p)
+            done.add(b)
+            n += 1
+        except OSError:
+            pass
+    s["none_retried"] = sorted(done)
+    return n
+
+
 def stage_hist(ctx, s) -> tuple:
     if not ctx.nt:
         return "skip", "no NinjaTrader folder on this computer"
+    if in_freeze(ctx.now()):
+        return "queued", "trading hours (01:50-16:00 ET): queued for tonight"
     nt = (s["stages"].get("nt") or {}).get("st")
     lines = bulk_lines()
     if nt == "done":
+        if retry_nones(ctx, s):
+            _touch_bulk(ctx)
         if write_bulk(ctx, lines):
             ctx.say(f"  [OK]   1-minute history asked: {len(lines)} pieces (NQ newest first, then ES); NinjaTrader answers one at a "
                     "time outside 02:00-16:05 ET")
@@ -753,6 +846,9 @@ def stage_hist(ctx, s) -> tuple:
     words = f"{back} of {total} pieces back ({hist_words(rep, 'NQ')})"
     if back >= total:
         return "done", words
+    if nt == "done" and s.get("hist_back_last") == back:
+        _touch_bulk(ctx)                   # no progress since the last run: the add-on re-reads the file (timed-out pieces again)
+    s["hist_back_last"] = back
     if nt != "done":
         return ("fail" if nt == "fail" else "queued"), "waits for the history add-on; " + words
     return "wait", words
@@ -805,7 +901,7 @@ def stage_verdict(ctx, s) -> tuple:
     sig = hashlib.sha256(json.dumps([(os.path.basename(f), os.path.getsize(f)) for f in files]).encode()).hexdigest()[:16]
     if (s.get("verdict") or {}).get("sig") == sig:
         return "done", "verdict: " + s["verdict"]["line"]
-    g = gate(ctx)
+    g = nt_gate(ctx, 3000)                 # heavy backtests: only while the market is closed
     if g:
         return "queued", g
     ctx.say("  [..]   Running the 1-minute check + verdict on this PC (nt_hist_1m.py all, a few minutes) ...")
@@ -984,8 +1080,10 @@ def out_dir(ctx) -> str:
 def can_write(ctx) -> str | None:
     if ctx.free(ctx.work) < MIN_FREE_GB:
         return f"under {MIN_FREE_GB:.0f} GB free on the drive: run MAKE_ROOM.bat (menu M) first"
-    if dir_bytes(out_dir(ctx)) + _pushed_bytes(ctx) > TOTAL_BUDGET:
+    if _pushed_bytes(ctx) + dir_bytes(out_dir(ctx)) > TOTAL_BUDGET:
         return "the 1.5 GB budget is full"
+    if dir_bytes(ctx.work) > TOTAL_BUDGET + 600 * 1024 * 1024:     # staging + caches: never more than this on the PC
+        return "the local staging folder is full: it empties as the upload goes"
     return None
 
 
@@ -1091,6 +1189,12 @@ def stage_raw(ctx, s) -> tuple:
 
 def stage_bars(ctx, s) -> tuple:
     """The PC's bar files (small): CHRONOS export, data/nt_bars, le_feed 1m / 5m, data/xmkt bars. Never accounts.csv."""
+    g = gate(ctx)
+    if g:
+        return "queued", g
+    w = can_write(ctx)
+    if w:
+        return "fail", w
     srcs = []
     srcs += [("chronos", p) for p in glob.glob(os.path.join(ctx.chronos_dir, "export", "*.csv"))
              + glob.glob(os.path.join(ctx.chronos_dir, "export", "*_contracts.json"))]
@@ -1108,17 +1212,23 @@ def stage_bars(ctx, s) -> tuple:
         sig = _sig([p])
         if s["of"].get(key) == sig:
             continue
+        dst = os.path.join(out_dir(ctx), "bars", tag, b + ".gz")
         try:
             if os.path.getsize(p) > 400 * 1024 * 1024:
                 continue
-            raw = open(p, "rb").read()
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            if b.endswith(".json"):
+                _write_bytes(dst, gz_bytes(scrub(open(p, encoding="utf-8", errors="replace").read()).encode("utf-8")))
+            else:                          # streamed (no whole file in memory), level 6
+                with open(p, "rb") as fi, gzip.GzipFile(dst + ".tmp", "wb", compresslevel=6, mtime=0) as fo:
+                    shutil.copyfileobj(fi, fo, 1 << 20)
+                from engine.fsutil import replace as _rep
+                _rep(dst + ".tmp", dst)
         except OSError:
             continue
-        if b.endswith(".json"):
-            raw = scrub(raw.decode("utf-8", "replace")).encode("utf-8")
-        gzb = gz_bytes(raw)
-        if len(gzb) < FILE_MAX:
-            _write_bytes(os.path.join(out_dir(ctx), "bars", tag, b + ".gz"), gzb)
+        if os.path.getsize(dst) >= FILE_MAX:
+            os.remove(dst)
+        else:
             n += 1
         s["of"][key] = sig
     return "done", f"{n} bar files new / changed ({len(srcs)} seen)"
@@ -1198,6 +1308,23 @@ def ensure_stage(ctx) -> bool:
     elif url != ctx.remote_url:
         ctx.git("remote", "set-url", "origin", ctx.remote_url)
     return True
+
+
+def reset_stage(ctx) -> None:
+    """Delete the local staging repo (git marks its objects read-only on Windows: cleared first). pushed.json keeps the tip."""
+    gd = os.path.join(ctx.work, "stage.git")
+
+    def _rw(fn, path, _exc):
+        try:
+            os.chmod(path, 0o666)
+            fn(path)
+        except OSError:
+            pass
+    shutil.rmtree(gd, onerror=_rw)
+    try:
+        os.remove(os.path.join(ctx.work, "push.index"))
+    except OSError:
+        pass
 
 
 def remote_head(ctx) -> tuple:
@@ -1287,6 +1414,14 @@ def stage_push(ctx, s) -> tuple:
         while todo and (not batch or size + todo[0][3] <= BATCH_MAX):
             batch.append(todo.pop(0))
             size += batch[-1][3]
+        if ctx.free(ctx.work) < MIN_FREE_GB + 2 * size / 1e9:     # the staging copy + the pack: never below 3 GB free
+            return "fail", f"under {MIN_FREE_GB:.0f} GB free would be left: run MAKE_ROOM.bat (menu M), the upload continues after"
+        if not os.path.isdir(os.path.join(ctx.work, "stage.git")):    # emptied after the last batch: the remote tip again (trees)
+            if not ensure_stage(ctx):
+                return "fail", "git could not make the local staging copy"
+            ok, parent, man = base_commit(ctx, parent)
+            if not ok:
+                return "fail", "could not read the data repo's current files: retried next run"
         envx = {"GIT_INDEX_FILE": idx}
         try:
             os.remove(idx)
@@ -1331,7 +1466,7 @@ def stage_push(ctx, s) -> tuple:
             s["refused_public"] = int(ctx.now())
             return "fail", why
         ctx.say(f"  [..]   Uploading {len(batch)} files ({size / 1e6:.1f} MB) ...")
-        rc, _o, e = ctx.git("push", "-q", "origin", f"{commit}:refs/heads/main", timeout=3600)
+        rc, _o, e = ctx.git("push", "-q", "origin", f"{commit}:refs/heads/main", timeout=max(300, min(3600, ctx.left())))
         if rc != 0:
             return "fail", "upload cut / refused (" + e[-160:] + "): it continues from here next run"
         parent = commit
@@ -1339,6 +1474,7 @@ def stage_push(ctx, s) -> tuple:
         _write_json(os.path.join(ctx.work, "pushed.json"), {"head": commit, "manifest": man, "t": int(ctx.now())})
         for rel, src, *_r in batch:
             _done_local(ctx, rel, src)
+        reset_stage(ctx)                   # the pushed copies leave the PC's disk (red team: never a second 1.5 GB copy)
         sent += size
         s["push_sent"] = int(s.get("push_sent") or 0) + size
         save_state(ctx, s)
@@ -1464,6 +1600,9 @@ def run(ctx, from_hook: bool = False, wait_min: float = 0.0) -> dict:
         if do("verdict", stage_verdict) == "done" or res.get("hist", ("",))[0] == "done":
             do("push", stage_push)
         s["last_run"] = int(ctx.now())
+        pct = overall_pct(s)
+        s["stale_runs"] = int(s.get("stale_runs") or 0) + 1 if (from_hook and pct == s.get("last_pct")) else 0
+        s["last_pct"] = pct
         if all((s["stages"].get(k) or {}).get("st") in ("done", "skip") for k in STAGES):
             s["all_done"] = int(ctx.now())
         save_state(ctx, s)
@@ -1495,6 +1634,18 @@ def summary_words(s: dict) -> list:
     return out
 
 
+def _below_normal() -> None:
+    """The click runs at below-normal priority too (the hook's child already does): the bot always comes first."""
+    try:
+        if os.name == "nt":
+            import ctypes
+            ctypes.windll.kernel32.SetPriorityClass(ctypes.windll.kernel32.GetCurrentProcess(), 0x00004000)
+        else:
+            os.nice(5)
+    except Exception:  # noqa: BLE001
+        pass
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="tools/export_all.py", description="one-click market data export (docs/EXPORT_ALL.md)")
     ap.add_argument("cmd", choices=["run", "status", "plan", "clean"])
@@ -1509,20 +1660,21 @@ def main(argv=None) -> int:
         print(f"{len(ls)} pieces of <= {CHUNK_DAYS} days ({sum(1 for x in ls if x.startswith('NQ '))} NQ, "
               f"{sum(1 for x in ls if x.startswith('ES '))} ES); first: {ls[0]}; last: {ls[-1]}")
         return 0
-    ctx = Ctx(interactive=a.interactive, budget_s=a.budget or (3000 if a.from_hook else 4 * 3600),
+    ctx = Ctx(interactive=a.interactive, budget_s=a.budget or (3000 if a.from_hook else 3 * 3600),
               say=(lambda t: None) if a.quiet else None)
     if a.cmd == "status":
         print("\n".join(summary_words(load_state(ctx))))
         return 0
     if a.cmd == "clean":
         s = load_state(ctx)
-        if not s.get("all_done"):
-            print("  [..]   Not everything is uploaded yet: nothing removed.")
+        if os.path.isdir(out_dir(ctx)) and any(fn for _d, _n, fn in os.walk(out_dir(ctx))):
+            print("  [..]   Files still wait for the upload: nothing removed.")
             return 1
         for p in (os.path.join(ctx.work, "stage.git"), os.path.join(ctx.work, "gz_cache")):
             shutil.rmtree(p, ignore_errors=True)
         print("  [OK]   Local staging copy removed (the private repo keeps everything; a later run continues from it).")
         return 0
+    _below_normal()
     if a.interactive:
         ctx.say("  EXPORT ALL: market data -> your PRIVATE GitHub repo " + DATA_REPO + ". It never touches an order or the bot.")
     res = run(ctx, from_hook=a.from_hook, wait_min=(a.wait_min if a.wait_min is not None else (30 if a.interactive else 0)))

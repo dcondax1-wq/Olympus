@@ -58,8 +58,9 @@ def due(now: float, st: dict, hk: dict) -> tuple:
         return False, "never clicked"
     if in_freeze(now):
         return False, "trading hours"
-    if now - float(hk.get("last_start") or 0) < GAP_S:
-        return False, "ran in the last 55 minutes"
+    gap = GAP_S if int(st.get("stale_runs") or 0) < 6 else 6 * 3600      # 6 runs without progress: every 6 h instead
+    if now - float(hk.get("last_start") or 0) < gap:
+        return False, "ran recently"
     if st.get("all_done"):
         e = dt.datetime.fromtimestamp(now, ET)
         if now - float(st.get("last_run") or 0) < 20 * 3600 or (e.weekday() < 5 and e.hour * 60 + e.minute < 17 * 60 + 30):
