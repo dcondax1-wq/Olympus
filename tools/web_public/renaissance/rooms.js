@@ -15,8 +15,9 @@
       { "t": "Trading", "d": "Live bots and the NQ price", "href": "trading.html", "live": true },
       { "t": "MFFU center", "d": "Every prop account: progress and payouts", "href": "mffu.html", "live": true },
       { "t": "Bots HQ", "d": "Why each bot trades or waits", "href": "bots.html", "live": true },
+      { "t": "NQ chart", "d": "The one chart: candles, footprint, DOM, tape", "href": "../nq/terminal.html", "added": "2026-12-21" },
       { "t": "Live trades", "d": "Each bot's trade now: entry, stop, target", "href": "../nq/live.html", "live": true },
-      { "t": "NQ desk", "d": "The live chart and both bots, from your PC", "href": "../nq/", "live": true },
+      { "t": "NQ desk", "d": "Both bots live, from your PC", "href": "../nq/", "live": true },
       { "t": "Activity", "d": "What happened, newest first", "href": "activity.html" },
       { "t": "Account details", "d": "Each account: 7-day clock, P&L calendar", "href": "../nq/accounts.html" },
       { "t": "Bot brains", "d": "Every rule each bot checks, live", "href": "../nq/brains.html" },
@@ -61,6 +62,7 @@
     ] },
     { "id": "money", "name": "Money", "items": [
       { "t": "Money", "d": "Real money, cash flow, expenses", "href": "money.html" },
+      { "t": "Portfolio", "d": "Paper ideas from the spiders, vs QQQ", "href": "portfolio.html", "added": "2026-12-21" },
       { "t": "Payouts", "d": "Each funded account's payout line", "href": "../nq/payouts.html" },
       { "t": "Money plan", "d": "From evals to the next payout", "href": "../business/plan.html" },
       { "t": "Ledger", "d": "Payouts, costs, receipts", "href": "../ledger/" },

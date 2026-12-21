@@ -42,7 +42,7 @@ Data: apps only read published JSON (and bundled `fixture.json` / demo fallbacks
 | # | Place | Opens |
 |---|---|---|
 | 1 | Bots & accounts | `nq/` |
-| 2 | NQ chart | `nq/index.html#chartCard` |
+| 2 | NQ chart (the one chart, Quant Terminal) | `nq/terminal.html` |
 | 3 | Every trade | `trading/` |
 | 4 | Accounts & payouts | `business/mffu.html` |
 | 5 | Market Brain | `nq/market.html` |
@@ -56,8 +56,7 @@ Data: apps only read published JSON (and bundled `fixture.json` / demo fallbacks
 
 | Page | Group | Path | What is there |
 |---|---|---|---|
-| NQ chart | Trading | `nq/index.html#chartCard` | The live NQ chart with every bot’s trades on it |
-| Quant Terminal | Trading | `nq/terminal.html` | NQ terminal: footprint, CVD, profile, DOM, tape, heatmap, quant strip (replay on the site, live on the PC link) |
+| NQ chart (Quant Terminal) | Trading | `nq/terminal.html` | THE one chart (owner 12-21): candles, footprint, CVD, profile, DOM, tape, heatmap, quant strip (replay on the site, live on the PC link); Home's Chart button opens it |
 | Live trades | Trading | `nq/live.html` | Where each open trade is at right now |
 | NQ accounts wall | Trading | `nq/accounts.html` | Each account: balance, room left, today |
 | Strategies | Trading | `nq/strategies.html` | LIT, ATLAS and the others: live $ against the backtest |
@@ -67,6 +66,7 @@ Data: apps only read published JSON (and bundled `fixture.json` / demo fallbacks
 | Ready board | Trading | `nq/ready.html` | Each paper bot’s progress to going live |
 | Order flow | Trading | `nq/orderflow.html` | POSEIDON: the order-flow bot |
 | PC status (ZEUS) | Trading | `hub/zeus.html` | When the PC last reported, each account, the big buttons |
+| Portfolio | Money | `renaissance/portfolio.html` | Paper portfolio of 4-8 research ideas from the graded spiders, vs QQQ, percentages only (research, not advice; `tools/money/portfolio.py` -> `money/portfolio.json`); Home's Portfolio card opens it |
 | My MFFU Accounts | Money | `business/mffu.html` | Every account, payout and 7-day clock: the main copy |
 | Payout tracker | Money | `nq/payouts.html` | Each payout: asked, paid, next |
 | Payout coach | Money | `business/accounts.html#coach` | What you can ask MFFU for, and when |

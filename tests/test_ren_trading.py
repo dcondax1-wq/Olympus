@@ -64,7 +64,7 @@ def static():
                                'media="(min-width: 900px)" srcset="assets/olympus-peak-wide.jpg"',
                                'id="twToday"', 'id="twYday"', 'id="twBots"', 'href="#more"', 'Show me everything', 'id="more"', 'id="twOthers"')))
     doors = ('href="bots.html"', 'href="../nq/"', 'href="../nq/brains.html"', 'href="../nq/market.html"', 'href="../nq/orderflow.html"', 'href="../nq/payouts.html"',
-             'href="../nq/index.html#chartCard"', 'href="mffu.html"', 'href="../journal/"', 'href="../nq/live.html"', 'href="../nq/accounts.html"',
+             'href="../nq/terminal.html"', 'href="mffu.html"', 'href="../journal/"', 'href="../nq/live.html"', 'href="../nq/accounts.html"',
              'href="../nq/alerts.html"', 'href="../nq/pchealth.html"')
     check("a. trading.html: every trading door is under 'Show me everything' (Bots HQ, NQ live, brains, market, order flow, payouts, chart, MFFU center, journal, live trades, accounts, alerts, PC health); the retired oracle/ (Archived) is not offered",
           all(d in h[h.find('id="more"'):] for d in doors) and "../oracle/" not in h, [d for d in doors if d not in h[h.find('id="more"'):]] or "../oracle/")

@@ -1,0 +1,33 @@
+{
+  "v": 1,
+  "id": "spider_signals",
+  "asof": "2026-12-20T21:45:00-05:00",
+  "_note": "SAMPLE for tools/money/portfolio.py tests only: the shape the spiders helper writes to tools/web_public/nq/hubs/spider_signals.json. Not real signals.",
+  "signals": [
+    {"id": "run-nq-1218", "spider": "runner", "asset": "NQ", "kind": "momentum", "direction": "long", "horizon_days": 7, "strength": 0.6, "why": "NQ futures closed the week near the top of its range while VXN fell; after weeks like this NQ rose the next week more often than not.", "source": "data/NQ_1d.csv + VXN", "date": "2026-12-18"},
+    {"id": "run-es-1217", "spider": "runner", "asset": "ES", "kind": "momentum", "direction": "long", "horizon_days": 7, "strength": 0.45, "why": "ES futures broke its 20-day high on rising breadth.", "source": "data/ES_1d.csv", "date": "2026-12-17"},
+    {"id": "run-nq-1201", "spider": "runner", "asset": "NQ", "kind": "momentum", "direction": "long", "horizon_days": 7, "strength": 0.5, "why": "NQ futures reclaimed its 50-day average after a 3-week pullback.", "source": "data/NQ_1d.csv", "date": "2026-12-01"},
+    {"id": "sct-avgo-1210", "spider": "scout", "asset": "AVGO", "kind": "filing", "direction": "long", "horizon_days": 60, "strength": 0.7, "why": "Broadcom revenue grew 67% on the year in its latest filing; earnings per share up 84%.", "source": "SEC EDGAR 10-Q", "date": "2026-12-10"},
+    {"id": "sct-nvda-1202", "spider": "scout", "asset": "NVDA", "kind": "filing", "direction": "long", "horizon_days": 60, "strength": 0.55, "why": "NVIDIA's last 10-Q shows data-center revenue still growing faster than the year before.", "source": "SEC EDGAR 10-Q", "date": "2026-12-02"},
+    {"id": "sct-msft-1204", "spider": "scout", "asset": "MSFT", "kind": "filing", "direction": "long", "horizon_days": 40, "strength": 0.45, "why": "Microsoft's cloud segment grew faster than total revenue for the 6th quarter in a row.", "source": "SEC EDGAR 10-Q", "date": "2026-12-04"},
+    {"id": "sct-smh-1203", "spider": "scout", "asset": "SMH", "kind": "filing", "direction": "long", "horizon_days": 20, "strength": 0.4, "why": "Three of the four largest chip makers in the fund reported revenue growth above 30%.", "source": "SEC EDGAR 10-Q", "date": "2026-12-03"},
+    {"id": "wvr-ief-1208", "spider": "weaver", "asset": "IEF", "kind": "rates", "direction": "short", "horizon_days": 20, "strength": 0.5, "why": "The 10-year yield is up 79 basis points this year and rose 10 bp this week; the curve stays upward sloping.", "source": "home.treasury.gov", "date": "2026-12-08"},
+    {"id": "wvr-tlt-1205", "spider": "weaver", "asset": "TLT", "kind": "rates", "direction": "short", "horizon_days": 7, "strength": 0.35, "why": "Long yields rose 3 days in a row into the Fed week.", "source": "home.treasury.gov", "date": "2026-12-05"},
+    {"id": "jmp-nq-1210", "spider": "jumper", "asset": "NQ", "kind": "fed", "direction": "short", "horizon_days": 30, "strength": 0.5, "why": "The Fed statement added a line about sticky inflation.", "source": "federalreserve.gov", "date": "2026-12-10"},
+    {"id": "sct-aapl-1209", "spider": "scout", "asset": "AAPL", "kind": "filing", "direction": "long", "horizon_days": 30, "strength": 0.3, "why": "Apple's services revenue set a record in its latest filing.", "source": "SEC EDGAR 10-K", "date": "2026-12-09"},
+    {"id": "wvr-aapl-1211", "spider": "weaver", "asset": "AAPL", "kind": "rates", "direction": "short", "horizon_days": 30, "strength": 0.45, "why": "Higher long yields have hurt the richest-valued megacaps most this quarter.", "source": "home.treasury.gov", "date": "2026-12-11"},
+    {"id": "ldg-meta-1215", "spider": "ledger", "asset": "META", "kind": "insider", "direction": "short", "horizon_days": 10, "strength": 0.4, "why": "Two directors filed share sales in the same week.", "source": "SEC Form 4", "date": "2026-12-15"}
+  ],
+  "grades": {
+    "runner": {"n": 58, "hits": 33, "hit_rate": 0.569, "weight": 1.0},
+    "scout": {"n": 34, "hits": 21, "hit_rate": 0.618, "weight": 1.0},
+    "weaver": {"n": 41, "hits": 24, "hit_rate": 0.585, "weight": 0.9},
+    "jumper": {"n": 7, "hits": 5, "hit_rate": 0.714, "weight": 0.5},
+    "ledger": {"n": 15, "hits": 7, "hit_rate": 0.467, "weight": 0.3}
+  },
+  "lessons": [
+    "Filing growth at the NQ heavyweights has led the index by a few weeks more often than not.",
+    "Fed-statement word changes alone have not been graded enough to trust yet.",
+    "Insider sales by themselves called the next 10 days wrong more often than right."
+  ]
+}
