@@ -110,7 +110,7 @@ def main():
     print("candidates:", [(r["bot"], r["signal"]) for r in rows if r["verdict"] == "CANDIDATE"])
 
 
-if __name__ == "__main__":
+if __name__ == "__main__" and "--ic" not in sys.argv:
     main()
 
 
