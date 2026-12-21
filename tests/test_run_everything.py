@@ -1,0 +1,143 @@
+"""ONE MESSAGE, EVERYTHING CHECKED (owner 2026-12-20: "when I get back, I need one message that will run everything again").
+
+tools/run_everything.py on synthetic PC posts (no real account ids):
+  a. tonight's case   Sun 12-20 18:45 ET: no live bars + both Rapids not in NinjaTrader + 'Connect on startup' OFF -> the ONE next click
+                      is Connections (it brings back the data and both Rapids), then Reload NinjaScript if still frozen, then the
+                      'Connect on startup' tick; the Rapids' keep-alive day re-counted as Mon 12-21 although the post says Tue 12-22
+  b. every account listed, bars still frozen -> Reload NinjaScript first (the chart's feed script, not a connection)
+  c. only 'Connect on startup' off -> that tick is the one click; d. everything fine -> ALL GREEN, no click
+  e. silent PC: a planned off day -> 'PC off (your choice)', any other day -> BOTS_BACK; NinjaTrader closed -> BOTS_BACK
+  f. an on-but-unarmed account is named (the owner's phrase arms it; never Claude); a hidden bot's key is never printed
+  g. never raises (junk in, a plain line out); the CLI on a saved post prints the click and exits 1 (0 when green)
+
+    python -X utf8 -m tests.test_run_everything
+"""
+from __future__ import annotations
+
+import copy
+import datetime as dt
+import json
+import os
+import subprocess
+import sys
+import tempfile
+from zoneinfo import ZoneInfo
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from tests import agora_kit as AK  # noqa: E402
+from tools import run_everything as R  # noqa: E402
+
+check = AK.check
+ET = ZoneInfo("America/New_York")
+
+
+def ts(y, mo, d, h, mi=0) -> int:
+    return int(dt.datetime(y, mo, d, h, mi, tzinfo=ET).timestamp())
+
+
+NOW = ts(2026, 12, 20, 18, 47)
+T = ts(2026, 12, 20, 18, 45)
+
+
+def k7row(i, nm, lf, hard, left, act):
+    return {"id": i, "nm": nm, "lf": lf, "base": "fill", "dl": hard, "hard": hard, "left": left, "ses": 2, "act": act, "on": True,
+            "lvl": "bad" if left <= 1 else "warn"}
+
+
+BASE = {
+    "t": T, "price": 28128.5,
+    "pc": {"running": True, "t": T},
+    "pc_verdict": {"code": "FEED", "label": "FEED STALE", "reason": "FEED STALE: no fresh NinjaTrader bars (last 1-minute bar 2 days "
+                   "old), no new entries. Re-add LE_BarFeed on the MNQ 5-minute chart."},
+    "reporter": {"server": True, "nt": True, "market_open": True, "problems": ["feed_stale"], "nc": 1},
+    "ar": {"lit": [1, 1], "atlas": [1, 1], "rapid": [1, 1], "rapid2": [1, 1], "b25k_2": [1, 1], "hiddenbot": [1, 0]},
+    "nt": {"a": [["1", "mffu50k_eval", "F"], ["2", "b25k_2", "F"], ["3", "atlas", "F"]]},
+    "ck": {"nt": [1, 1, 0]},
+    "k7": {"a": [k7row("rapid", "Rapid EOD 25K", "2026-12-15", "2026-12-22", 1, "2026-12-22"),
+                 k7row("rapid2", "Rapid EOD 25K #2", "2026-12-15", "2026-12-22", 1, "2026-12-22"),
+                 k7row("mffu50k_eval", "Zlarior 50K", "2026-12-17", "2026-12-24", 3, "2026-12-23")]},
+}
+
+
+def run(post, now=NOW, off=(), hide=("hiddenbot",)):
+    return R.check(post, now, off_days=list(off), hide=hide)
+
+
+def test_cases():
+    r = run(BASE)
+    acc = {a["key"]: a for a in r["accounts"]}
+    check("a. the one next click = NinjaTrader Connections (brings back the data and both Rapids)",
+          r["next"] == R.CLICK["connect"] and not r["green"], r["next"])
+    check("a. then Reload NinjaScript if still frozen, then the 'Connect on startup' tick (in that order)",
+          len(r["then"]) == 2 and "Reload NinjaScript" in r["then"][0] and r["then"][1] == R.CLICK["autostart"], r["then"])
+    check("a. both Rapids read 'NOT in NinjaTrader', the other three yes; data FROZEN at the price",
+          acc["rapid"]["listed"] is False and acc["rapid2"]["listed"] is False and acc["lit"]["listed"] and acc["atlas"]["listed"]
+          and acc["b25k_2"]["listed"] and r["data"].startswith("FROZEN at 28128.5"), (acc, r["data"]))
+    check("a. the Rapids' keep-alive day re-counted with today's clock: Mon 12-21 (the PC's old post said Tue 12-22); MFFU's last day Tue 12-22",
+          "keep-alive Mon 12-21" in acc["rapid"]["clock"] and "last day Tue 12-22 (1 day)" in acc["rapid"]["clock"], acc["rapid"]["clock"])
+    check("a. the Rapids' red clock says a keep-alive cannot reach them (not listed): 1 MNQ by hand by Tue 12-22",
+          sum("Rapid EOD 25K" in i and "1 MNQ by hand" in i for i in r["issues"]) == 2, r["issues"])
+    txt = R.render(r)
+    check("a. the printout: PC line, data, 5 accounts, the click; the hidden bot never printed",
+          txt.count("in NinjaTrader") == 5 and "NEXT CLICK: In NinjaTrader: Connections" in txt and "hiddenbot" not in txt.lower(), txt)
+
+    b = copy.deepcopy(BASE)
+    b["nt"]["a"] += [["4", "rapid", "F"], ["5", "rapid2", "F"]]
+    rb = run(b)
+    check("b. every account listed, bars still frozen -> Reload NinjaScript is the one click (not Connections)",
+          rb["next"] == R.CLICK["reload"] and R.CLICK["connect"] not in rb["then"], (rb["next"], rb["then"]))
+
+    c = copy.deepcopy(b)
+    c["pc_verdict"], c["reporter"]["problems"] = {"code": "OK"}, []
+    rc = run(c)
+    check("c. only 'Connect on startup' off -> that tick is the one click", rc["next"] == R.CLICK["autostart"] and not rc["then"]
+          and not rc["green"], rc)
+    d = copy.deepcopy(c)
+    d["ck"]["nt"] = [1, 1, 1]
+    rd = run(d)
+    check("d. everything fine -> ALL GREEN, no click", rd["green"] and rd["next"] == "" and "ALL GREEN" in R.render(rd), rd)
+
+    s = copy.deepcopy(BASE)
+    s["t"] = s["pc"]["t"] = NOW - 3600
+    off = run(s, off=["2026-12-20"])
+    on = run(s)
+    check("e. a silent PC on a planned off day reads 'PC off today (your choice)'; any other day = BOTS_BACK",
+          off["pc"].startswith("PC off today (your choice)") and on["pc"].startswith("PC SILENT") and on["next"] == R.CLICK["pc"], (off, on))
+    n = copy.deepcopy(d)
+    n["reporter"]["nt"] = False
+    rn = run(n)
+    check("e. NinjaTrader closed -> BOTS_BACK.bat (it opens NinjaTrader and waits for bars)", rn["next"] == R.CLICK["bot"]
+          and "Bot OFF: NinjaTrader closed" in rn["pc"], rn)
+    none = run(None)
+    check("e. nothing heard at all -> PC SILENT + BOTS_BACK", none["pc"].startswith("PC SILENT") and none["next"] == R.CLICK["pc"], none)
+
+    u = copy.deepcopy(d)
+    u["ar"]["atlas"] = [1, 0]
+    ru = run(u)
+    check("f. an on-but-unarmed account is named (the owner's phrase arms it; Claude never does)",
+          any("ATLAS 25K is on but not armed" in i for i in ru["issues"]) and not ru["green"], ru["issues"])
+    check("f. a hidden bot's key never becomes an account row", all(a["key"] != "hiddenbot" for a in r["accounts"]), r["accounts"])
+
+
+def test_junk_and_cli():
+    ok = True
+    for j in (None, "x", 3, [], {"t": "x"}, {"t": NOW, "ar": "x", "nt": {"a": 5}, "k7": {"a": [None, 2]}, "ck": {"nt": "x"}}):
+        try:
+            R.render(R.check(j, NOW))
+        except Exception as e:  # noqa: BLE001
+            ok = False
+            print("raised on", j, e)
+    check("g. never raises on junk", ok)
+    with tempfile.TemporaryDirectory() as td:
+        p = os.path.join(td, "post.json")
+        json.dump(BASE, open(p, "w", encoding="utf-8"))
+        cp = subprocess.run([sys.executable, "-X", "utf8", os.path.join(AK.ROOT, "tools", "run_everything.py"), "--post", p, "--now", str(NOW)],
+                            capture_output=True, text=True, timeout=60)
+        check("g. the CLI on a saved post prints the click and exits 1 (not green)", cp.returncode == 1 and "NEXT CLICK" in cp.stdout,
+              (cp.returncode, cp.stdout[-300:], cp.stderr[-300:]))
+
+
+if __name__ == "__main__":
+    test_cases()
+    test_junk_and_cli()
+    AK.finish()

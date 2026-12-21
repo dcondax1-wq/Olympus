@@ -1,0 +1,35 @@
+---
+name: run-everything
+description: The owner's ONE message when he is back at the PC or wants it all running again ("Back - run everything", "back", "I'm back", "run everything", "turn everything on", "is everything running"). Check the PC, NinjaTrader, the live data, every account and its 7-day clock, do Claude's own part, and give him ONE click at a time until everything is green. Use whenever he says he is back or asks to run everything again.
+---
+
+# Back - run everything (owner 2026-12-20: "when I get back, I need one message that will run everything again")
+
+Goal: every armed account listed in NinjaTrader, live bars, the bot ON and armed, no red 7-day clock, in the fewest owner clicks.
+Paper only for Claude: never arm live, never place or send an order, never send a remote command to the PC unasked; his clicks are
+the only live actions. Reply rules as CLAUDE.md: one short table, $ where it matters, at most 3 steps.
+
+1. Read (one command each):
+   ```bash
+   cd /home/user/olympus && git pull -q https://github.com/dcondax1-wq/Olympus pc
+   python tools/board.py read | head -40                  # owner notes, events, Decide taps
+   python3 tools/run_everything.py                         # the PC's newest post -> PC, data, accounts, THE next click
+   ```
+   `run_everything` exits 0 = ALL GREEN, 1 = something to click. It re-counts the keep-alive day with today's clock.
+2. Tell him (short table: account | in NinjaTrader | armed | 7-day clock), the money at stake if red (the Rapids' 7-day rule =
+   $194.40 of fees; LIT's London window 02:00-08:00 ET holds most of its trades), then ONLY the NEXT CLICK line, word for word, and
+   "say done". Do not list every later click unless he asks; the tool orders them worst first:
+   PC silent -> BOTS_BACK.bat; NinjaTrader closed -> BOTS_BACK.bat; no live data or an account missing -> NinjaTrader Connections ->
+   click every connection not connected; listed but still frozen -> right-click the MNQ 5-minute chart -> Reload NinjaScript;
+   'Connect on startup' OFF -> Connections -> Configure -> tick it on every connection (once).
+3. After his "done": the PC posts every ~15 min. Run `python3 tools/run_everything.py` again on the next post (check the post time
+   in its first line moved) and give the next click, until ALL GREEN. An account on but not armed: say so; arming is his phrase.
+   A red 7-day clock on an account NinjaTrader cannot reach: 1 MNQ by hand, in and out, before 4:05 PM ET on its last day.
+4. Claude's own part, same turn, no owner hands: land any finished helper branch (land-helper skill), ship (`python3 tools/ship.py
+   --no-tests` after the touched tests), publish if site changes wait (publish-site skill, max 6 a day), check the scheduled tasks
+   are on (list_triggers: the finder loop and any check-in he relies on; never delete one, disable instead).
+5. When green: one line ("All green: 5 of 5 in NinjaTrader, live data, next entries 2:00 AM ET LIT / 9:30 AM ET ATLAS"), update
+   STATE.md 'Waiting on the owner' (drop what he fixed), ship.
+
+Truth_check-style reads rewrite generated files: `git checkout -- research/handoff/2026-11-20/olympus2/data/TRUTH.md` before a ship.
+Tests: `python -X utf8 -m tests.test_run_everything` (area pc).
