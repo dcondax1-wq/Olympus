@@ -36,6 +36,31 @@ function fill() {
   const c = J.counts || {};
   $('crGrSub').textContent = `${c.graded || 0} calls graded, ${c.pending || 0} waiting for their end` +
     (c.ungraded ? `, ${c.ungraded} single-stock calls not gradable yet` : '') + `. Updated ${String(J.asof || '').slice(0, 10)}.`;
+  const K = $('crGrThink');
+  K.textContent = '';
+  for (const t of J.thinks || []) {
+    const li = el('li', `gr-th sp-${t.spider}`), top = el('div', 'gr-st');
+    top.appendChild(el('b', '', t.name || NAMES[t.spider] || t.spider));
+    top.appendChild(el('span', '', t.n ? `${t.n} graded \u00b7 ${Math.round(t.hit_rate)}% right` : 'no graded calls yet'));
+    li.appendChild(top);
+    if (t.read) li.appendChild(el('p', 'gr-read', t.read));
+    const meta = [];
+    if (t.figure) meta.push(`figure ${t.figure}`);
+    if (t.read_date) meta.push(t.read_date);
+    if (t.source) meta.push(t.source);
+    if (meta.length) li.appendChild(el('p', 'gr-meta', meta.join(' \u00b7 ')));
+    const c = t.call;
+    if (c) {
+      const arrow = c.direction === 'up' ? '\u2191' : c.direction === 'down' ? '\u2193' : '\u2192';
+      const fmt = (v) => (typeof v === 'number' && !Number.isInteger(v) ? String(Math.round(v * 100) / 100) : String(v));
+      const num = c.value != null && c.value !== '' ? `${fmt(c.value)} ${c.unit || ''}`.trim() : '';
+      const end = c.status === 'graded' ? `${c.hit ? 'right' : 'wrong'} (NQ ${c.ret > 0 ? '+' : ''}${Math.round(c.ret * 10) / 10}%)`
+        : c.status === 'ungraded' ? (c.note || 'waiting for a price source') : 'open';
+      li.appendChild(el('p', `gr-call gr-${c.direction}`, `Last call ${c.date}: ${c.asset} ${arrow} ${c.horizon_days} days` +
+        (num ? ` \u00b7 ${num}` : '') + (c.ref ? ` \u00b7 ${c.ref}` : '') + ` \u00b7 ${end}`));
+    }
+    K.appendChild(li);
+  }
   const T = $('crGrTab');
   T.textContent = '';
   const rows = Object.keys(NAMES).map((k) => [k, (J.grades || {})[k] || { n: 0 }]);

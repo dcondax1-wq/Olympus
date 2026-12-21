@@ -12,9 +12,9 @@ time, a gap per host, 10 s timeout, User-Agent "Olympus-research/1.0", never an 
            ("open market purchase", "purchased in the open market" ...), kept only for Nasdaq-100 issuers; a CLUSTER = 2+ different
            insiders of one company in 30 days. The filings' own XML (www.sec.gov archives) refuses automated visits without an email
            in the User-Agent, so the transaction code and the size cannot be read: the cluster size is the number of insiders.
-  spinner  a risk-on / risk-off gauge: FRED public CSV (fredgraph.csv, no key: high-yield spread, 10y-2y curve, financial
-           conditions) when it answers; otherwise (and for the history) VIX against 3-month VIX from data/VIX_1d.csv +
-           data/CBOE_vol_1d.csv (CBOE's free daily files) and the 10y-2y curve from the Treasury history.
+  spinner  a risk-on / risk-off gauge: VIX against 3-month VIX from data/VIX_1d.csv + data/CBOE_vol_1d.csv (CBOE's free daily
+           files) and the 10y-2y curve from the Treasury history. (FRED refuses this container: dropped 12-21; parse_fred / gauge()'s
+           FRED parts stay for a run where it answers, but nothing fetches it.)
   watcher  CBOE daily put/call ratios (cdn.cboe.com daily market statistics JSON, one small file per trading day, cached forever).
 Plus the histories the learning loop grades older spiders with: Treasury daily curve (weaver), Treasury auction results (courier,
 original term so the monthly reopenings count). BLS (hunter) is cached by crawler_build itself (one batched request a day).
@@ -274,18 +274,19 @@ def refresh_mole(fetcher, today: str, cache_dir: str = "", force: bool = False, 
 
 
 def insider_clusters(rows: list, asof: str, days: int = 30, ndx_only: bool = True) -> list:
-    ndx = set(ndx_ciks().values()) | NDX
     """2+ different insiders filing open-market buys of one issuer in the `days` before asof (inclusive) -> clusters, biggest first."""
+    ndx = set(ndx_ciks().values()) | NDX
     lo = (_d(asof) - dt.timedelta(days=days)).isoformat()
     by: dict = {}
     for r in rows:
         if not (lo < r["d"] <= asof) or (ndx_only and r["issuer"] not in ndx):
             continue
-        g = by.setdefault(r["issuer"], {"issuer": r["issuer"], "owners": set(), "filings": 0, "last": ""})
+        g = by.setdefault(r["issuer"], {"issuer": r["issuer"], "owners": set(), "filings": 0, "last": "", "adsh": []})
         g["owners"].update(r["owners"])
+        g["adsh"].append(r["adsh"])
         g["filings"] += 1
         g["last"] = max(g["last"], r["d"])
-    out = [dict(g, owners=sorted(g["owners"]), n=len(g["owners"])) for g in by.values() if len(g["owners"]) >= 2]
+    out = [dict(g, owners=sorted(g["owners"]), n=len(g["owners"]), adsh=sorted(g["adsh"])) for g in by.values() if len(g["owners"]) >= 2]
     return sorted(out, key=lambda g: (-g["n"], -g["filings"], g["issuer"]))
 
 
@@ -313,7 +314,6 @@ def mole_doc(rows: list, today: str) -> dict:
 
 
 # ================================================================ spinner: risk-on / risk-off gauge
-FRED = "https://fred.stlouisfed.org/graph/fredgraph.csv?id="
 FRED_IDS = ["BAMLH0A0HYM2", "T10Y2Y", "NFCI"]
 
 
@@ -334,10 +334,6 @@ def parse_fred(text: str) -> dict:
     if not any(out.values()):
         raise ValueError("FRED: empty series")
     return out
-
-
-def refresh_fred(fetcher, today: str, cache_dir: str = "", force: bool = False) -> tuple:
-    return _refresh("fred", today, lambda c: parse_fred(fetcher(FRED + ",".join(FRED_IDS)).decode("utf-8", "replace")), cache_dir, force)
 
 
 def read_vix_term(vix_path: str = "", vol_path: str = "") -> list:
@@ -396,7 +392,7 @@ def spinner_doc(g: dict, today: str) -> dict:
               {"t": "p", "x": f"VIX closed at {g['vix']:.2f} against {g['vix3m']:.2f} for 3-month VIX (ratio {g['ratio']:.2f}"
                               f"{': fear now above fear later, a stress sign' if g['ratio'] > 1 else ''})."
                               + (f" The 10-year minus 2-year Treasury spread is {g['curve']:+.2f} points." if g["curve"] is not None else "")
-                              + ("" if g["fred"] else " The St. Louis Fed's free files did not answer, so credit and conditions are left out.")},
+},
               obs("gauge-score", f"The risk gauge reads {g['score']} of 100: {g['label']} (VIX term ratio {g['ratio']:.2f}).",
                   f"gauge {g['score']}", str(g["score"]), f"{g['score']}")]
     return {"id": "gauge", "kind": "trading", "short": "RISK GAUGE", "spider": "spinner", "title": "RISK-ON / RISK-OFF GAUGE",
@@ -540,8 +536,8 @@ def refresh_all(fetcher, today: str, trading_days: list, cache_dir: str = "", ba
             return c, "kept old (offline)"
         return {"rows": fixture(fx) or []}, "kept old (offline, sample)"
     if offline and not sample:                   # offline: only the spiders with a cache rebuild their doc; the rest keep the old one
-        only = {k for k, n in (("tracker", "cot_nq"), ("mole", "insider_buys"), ("watcher", "putcall"), ("spinner", "fred"))
-                if want(k) and load_cache(n, cache_dir).get("rows")}
+        only = {k for k, n in (("tracker", "cot_nq"), ("mole", "insider_buys"), ("watcher", "putcall"))
+                if want(k) and load_cache(n, cache_dir).get("rows")} | ({"spinner"} if want("spinner") else set())
         want = (lambda k: k in only)
     if want("tracker"):
         c, st = cached("cot_nq", "cot_nq.sample.json") if offline else refresh_tracker(fetcher, today, cache_dir)
@@ -558,14 +554,11 @@ def refresh_all(fetcher, today: str, trading_days: list, cache_dir: str = "", ba
             docs["insiders"] = mole_doc(c.get("rows") or [], today)
         except Exception as e:  # noqa: BLE001
             src["mole"] = f"kept old ({e})"[:160]
-    if want("spinner"):
-        fred, st = ({}, "kept old (offline)") if offline else refresh_fred(fetcher, today, cache_dir)
-        fr = (fred or {}).get("rows") if isinstance(fred, dict) else None
-        src["spinner"] = "ok" if st.startswith("ok") else "ok (FRED refused, VIX term only)"
-        src["fred"] = st
+    if want("spinner"):                          # 12-21: FRED refuses this container (403 / timeout): VIX term + the Treasury curve only
         try:
             ust = load_cache("ust", cache_dir).get("rows") or []
-            docs["gauge"] = spinner_doc(gauge(read_vix_term(), fr if isinstance(fr, dict) else None, ust), today)
+            docs["gauge"] = spinner_doc(gauge(read_vix_term(), None, ust), today)
+            src["spinner"] = "ok"
         except Exception as e:  # noqa: BLE001
             src["spinner"] = f"kept old ({e})"[:160]
     if want("watcher"):

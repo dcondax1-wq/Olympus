@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="hubs.css?v=5">
 <link rel="stylesheet" href="crawler.css?v=8">
 <link rel="stylesheet" href="web3d.css?v=1">
-<link rel="stylesheet" href="grades.css?v=1"><!-- night-1221-spiders: the spiders' report card (s_grades.js) -->
+<link rel="stylesheet" href="grades.css?v=2"><!-- night-1221-spiders: the spiders' report card (s_grades.js) -->
 <script src="../../olympus/perf.js?v=p4"></script><!-- OlyPerf: tier, dpr cap, the one shared frame loop -->
 <script type="module" src="strip.js?v=1"></script><!-- day-1220-hubs-rates: the shared hub strip (freshness, what it means) -->
 </head>
@@ -89,6 +89,8 @@
     <div class="cr-top"><h2 id="crGrT">What the spiders learned this week</h2><button class="cr-x" id="crGrX" type="button" aria-label="Close">×</button></div>
     <p class="cr-learned" id="crGrSub">Every spider makes a dated call; each is graded when its time is up.</p>
     <ol class="gr-less" id="crGrLess"></ol>
+    <h3 class="gr-h">What each spider thinks now</h3>
+    <ul class="gr-think" id="crGrThink" aria-label="Each spider: what it read last, the number behind it, its newest call and record"></ul>
     <h3 class="gr-h">Each spider's grade</h3>
     <ul class="gr-tab" id="crGrTab" aria-label="Each spider: share of calls right, graded calls, weight"></ul>
     <h3 class="gr-h" id="crGrOpenH" hidden>Calls still open</h3>
@@ -125,7 +127,7 @@
   </div>
 </section>
 <script type="module" src="s_scout.js?v=13"></script>
-<script type="module" src="s_grades.js?v=2"></script><!-- night-1221-spiders: grades + lessons from nq/hubs/spider_signals.json -->
+<script type="module" src="s_grades.js?v=4"></script><!-- night-1221-spiders: grades + lessons from nq/hubs/spider_signals.json -->
 <script type="module">/* the 3D web loads only on tap (hubs/s_web3d.js) */
 const b = document.getElementById('crWeb3d');
 if (b) b.addEventListener('click', async () => { b.setAttribute('aria-expanded', 'true'); try { (await import('./s_web3d.js?v=2')).open(); } catch (e) { b.setAttribute('aria-expanded', 'false'); } });
