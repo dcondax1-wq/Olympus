@@ -1,9 +1,14 @@
 {
- "generated": "2026-12-21 14:25 UTC",
- "tested": 0,
+ "generated": "2026-12-21 14:28 UTC",
+ "tested": 33,
  "survived": 0,
- "n_variants_total": 0,
- "lanes": [],
+ "n_variants_total": 105,
+ "lanes": [
+  "auction",
+  "calendar",
+  "revert",
+  "xmarket"
+ ],
  "notes": [],
  "rules": {
   "periods": "net > 0 and PF >= 1.15 in every period",
@@ -23,5 +28,8929 @@
   "FRESH Oct17-Dec17"
  ],
  "survivors": [],
- "misses": []
+ "misses": [
+  {
+   "id": "auction-ONI",
+   "name": "Overnight inventory correction",
+   "lane": "auction",
+   "family": "auction",
+   "source": "Dalton MiP / ShadowTrader: one-sided overnight inventory corrects toward settlement",
+   "data": "NQ 5m (TradingView NQ1!), profile from 5m bars",
+   "params": {
+    "main": 0.9
+   },
+   "rules_text": null,
+   "neighbours": [
+    {
+     "param": 0.8,
+     "periods": [
+      {
+       "name": "2021-10..2025-12",
+       "trades": 598,
+       "per_week": 2.73,
+       "pf": 1.03,
+       "net": 2634.0,
+       "usd_month": 52.0,
+       "max_dd": 10849.0,
+       "win_pct": 38.0
+      },
+      {
+       "name": "2026H1",
+       "trades": 71,
+       "per_week": 2.75,
+       "pf": 1.08,
+       "net": 804.0,
+       "usd_month": 135.0,
+       "max_dd": 2168.0,
+       "win_pct": 42.3
+      },
+      {
+       "name": "2026Jul1-Oct16",
+       "trades": 46,
+       "per_week": 2.98,
+       "pf": 0.63,
+       "net": -2597.0,
+       "usd_month": -732.0,
+       "max_dd": 2597.0,
+       "win_pct": 37.0
+      },
+      {
+       "name": "FRESH Oct17-Dec17",
+       "trades": 27,
+       "per_week": 3.05,
+       "pf": 0.67,
+       "net": -1922.0,
+       "usd_month": -944.0,
+       "max_dd": 2563.0,
+       "win_pct": 25.9
+      }
+     ]
+    },
+    {
+     "param": 1.0,
+     "periods": [
+      {
+       "name": "2021-10..2025-12",
+       "trades": 297,
+       "per_week": 1.35,
+       "pf": 1.23,
+       "net": 10050.0,
+       "usd_month": 199.0,
+       "max_dd": 5564.0,
+       "win_pct": 36.0
+      },
+      {
+       "name": "2026H1",
+       "trades": 32,
+       "per_week": 1.24,
+       "pf": 1.59,
+       "net": 2658.0,
+       "usd_month": 447.0,
+       "max_dd": 1867.0,
+       "win_pct": 46.9
+      },
+      {
+       "name": "2026Jul1-Oct16",
+       "trades": 14,
+       "per_week": 0.91,
+       "pf": 0.62,
+       "net": -931.0,
+       "usd_month": -262.0,
+       "max_dd": 1115.0,
+       "win_pct": 28.6
+      },
+      {
+       "name": "FRESH Oct17-Dec17",
+       "trades": 15,
+       "per_week": 1.69,
+       "pf": 1.01,
+       "net": 16.0,
+       "usd_month": 8.0,
+       "max_dd": 1620.0,
+       "win_pct": 33.3
+      }
+     ]
+    }
+   ],
+   "variants": 3,
+   "periods": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 481,
+     "per_week": 2.19,
+     "pf": 1.07,
+     "net": 4666.0,
+     "usd_month": 92.0,
+     "max_dd": 8980.0,
+     "win_pct": 38.0
+    },
+    {
+     "name": "2026H1",
+     "trades": 55,
+     "per_week": 2.13,
+     "pf": 1.36,
+     "net": 2638.0,
+     "usd_month": 444.0,
+     "max_dd": 1594.0,
+     "win_pct": 45.5
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 33,
+     "per_week": 2.14,
+     "pf": 0.58,
+     "net": -2197.0,
+     "usd_month": -619.0,
+     "max_dd": 2528.0,
+     "win_pct": 33.3
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 22,
+     "per_week": 2.48,
+     "pf": 0.69,
+     "net": -1474.0,
+     "usd_month": -724.0,
+     "max_dd": 2093.0,
+     "win_pct": 27.3
+    }
+   ],
+   "es": {
+    "periods": [
+     {
+      "name": "2021-10..2025-12",
+      "trades": 83,
+      "per_week": 2.22,
+      "pf": 1.04,
+      "net": 526.0,
+      "usd_month": 61.0,
+      "max_dd": 4658.0,
+      "win_pct": 37.3
+     },
+     {
+      "name": "2026H1",
+      "trades": 56,
+      "per_week": 2.17,
+      "pf": 0.87,
+      "net": -921.0,
+      "usd_month": -155.0,
+      "max_dd": 2346.0,
+      "win_pct": 44.6
+     },
+     {
+      "name": "2026Jul1-Oct16",
+      "trades": 33,
+      "per_week": 2.14,
+      "pf": 0.45,
+      "net": -2780.0,
+      "usd_month": -784.0,
+      "max_dd": 2780.0,
+      "win_pct": 36.4
+     },
+     {
+      "name": "FRESH Oct17-Dec17",
+      "trades": 18,
+      "per_week": 2.03,
+      "pf": 0.71,
+      "net": -840.0,
+      "usd_month": -412.0,
+      "max_dd": 1482.0,
+      "win_pct": 38.9
+     }
+    ],
+    "trades": 191,
+    "net_2021_25": 526.0,
+    "net_all": -4009.5999999999967,
+    "note": "ES 5m data starts 2025-04-14"
+   },
+   "eval": {
+    "p50k": 0.112,
+    "days50k": 20.0,
+    "p25k": 0.299,
+    "days25k": 15.0
+   },
+   "corr_live": {
+    "lit_usd": -0.005,
+    "atlas_usd": -0.032,
+    "bots_usd": -0.029,
+    "days": 1292
+   },
+   "placebo_p_side": 0.4179,
+   "placebo_p_time": 0.2338,
+   "holm_p_side": 1.0,
+   "holm_p_time": 1.0,
+   "dsr_lane": 0.03,
+   "dsr_wave": 0.0002,
+   "dsr_how": "approx",
+   "month_share_max": 1.542,
+   "role": null,
+   "lane_verdict": "FAIL",
+   "lane_why": "2021-10..2025-12 PF 1.07 net $4,666; 2026Jul1-Oct16 PF 0.58 net $-2,197; FRESH Oct17-Dec17 PF 0.69 net $-1,474; placebo p side 0.4179 / time 0.2338; DSR 0.03; month share 1.542",
+   "rules": {
+    "periods": {
+     "ok": false,
+     "why": "2021-10..2025-12: net $4,666, PF 1.07; 2026Jul1-Oct16: net $-2,197, PF 0.58; FRESH Oct17-Dec17: net $-1,474, PF 0.69"
+    },
+    "placebo_side": {
+     "ok": false,
+     "why": "p 0.4179 -> Holm 1.0000"
+    },
+    "placebo_time": {
+     "ok": false,
+     "why": "p 0.2338 -> Holm 1.0000"
+    },
+    "dsr": {
+     "ok": false,
+     "why": "0.0002"
+    },
+    "es": {
+     "ok": true,
+     "why": "ES 2021-25 net $526"
+    },
+    "neighbours": {
+     "ok": true,
+     "why": "neighbours 2021-25: $2,634, $10,050"
+    },
+    "month_share": {
+     "ok": true,
+     "why": "best month 2% of profit"
+    },
+    "trades_week": {
+     "ok": true,
+     "why": "2.19 trades a week (2021-25)"
+    },
+    "prop_fit": {
+     "ok": true,
+     "why": "shown"
+    }
+   },
+   "failed": [
+    "periods",
+    "placebo_side",
+    "placebo_time",
+    "dsr"
+   ],
+   "verdict": "FAIL",
+   "first_fail": "periods",
+   "net_2125": 4666.0,
+   "pf_2125": 1.07,
+   "disagrees": false
+  },
+  {
+   "id": "C4",
+   "name": "Night after a down day",
+   "lane": "calendar",
+   "family": "calendar",
+   "source": "Kelly & Clark 2011; Branch & Ma 2012",
+   "data": "NQ 5m 2021-10..2026-12 (ES 5m from 2025-04-14)",
+   "params": {
+    "thr": 0.0
+   },
+   "rules_text": null,
+   "neighbours": [
+    {
+     "params": {
+      "thr": -0.1
+     },
+     "variants": 1,
+     "periods": [
+      {
+       "name": "2021-10..2025-12",
+       "trades": 419,
+       "per_week": 1.91,
+       "pf": 1.01,
+       "net": 554.0,
+       "usd_month": 11.0,
+       "max_dd": 6624.0,
+       "win_pct": 50.8
+      },
+      {
+       "name": "2026H1",
+       "trades": 50,
+       "per_week": 1.93,
+       "pf": 1.55,
+       "net": 4491.0,
+       "usd_month": 755.0,
+       "max_dd": 1662.0,
+       "win_pct": 58.0
+      },
+      {
+       "name": "2026Jul1-Oct16",
+       "trades": 36,
+       "per_week": 2.33,
+       "pf": 1.07,
+       "net": 492.0,
+       "usd_month": 139.0,
+       "max_dd": 1477.0,
+       "win_pct": 47.2
+      },
+      {
+       "name": "FRESH Oct17-Dec17",
+       "trades": 17,
+       "per_week": 1.92,
+       "pf": 2.13,
+       "net": 3804.0,
+       "usd_month": 1868.0,
+       "max_dd": 1791.0,
+       "win_pct": 58.8
+      }
+     ]
+    },
+    {
+     "params": {
+      "thr": 0.1
+     },
+     "variants": 1,
+     "periods": [
+      {
+       "name": "2021-10..2025-12",
+       "trades": 561,
+       "per_week": 2.56,
+       "pf": 1.06,
+       "net": 3045.0,
+       "usd_month": 60.0,
+       "max_dd": 6291.0,
+       "win_pct": 50.3
+      },
+      {
+       "name": "2026H1",
+       "trades": 68,
+       "per_week": 2.63,
+       "pf": 1.59,
+       "net": 5948.0,
+       "usd_month": 1000.0,
+       "max_dd": 2380.0,
+       "win_pct": 57.4
+      },
+      {
+       "name": "2026Jul1-Oct16",
+       "trades": 48,
+       "per_week": 3.11,
+       "pf": 1.0,
+       "net": -27.0,
+       "usd_month": -8.0,
+       "max_dd": 2254.0,
+       "win_pct": 47.9
+      },
+      {
+       "name": "FRESH Oct17-Dec17",
+       "trades": 25,
+       "per_week": 2.82,
+       "pf": 1.37,
+       "net": 2473.0,
+       "usd_month": 1214.0,
+       "max_dd": 1983.0,
+       "win_pct": 52.0
+      }
+     ]
+    }
+   ],
+   "variants": 4,
+   "periods": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 497,
+     "per_week": 2.26,
+     "pf": 1.08,
+     "net": 3757.0,
+     "usd_month": 74.0,
+     "max_dd": 5737.0,
+     "win_pct": 50.9
+    },
+    {
+     "name": "2026H1",
+     "trades": 59,
+     "per_week": 2.28,
+     "pf": 1.65,
+     "net": 5823.0,
+     "usd_month": 979.0,
+     "max_dd": 2132.0,
+     "win_pct": 59.3
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 46,
+     "per_week": 2.98,
+     "pf": 1.02,
+     "net": 146.0,
+     "usd_month": 41.0,
+     "max_dd": 1903.0,
+     "win_pct": 47.8
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 22,
+     "per_week": 2.48,
+     "pf": 1.5,
+     "net": 2948.0,
+     "usd_month": 1447.0,
+     "max_dd": 2108.0,
+     "win_pct": 54.5
+    }
+   ],
+   "es": {
+    "periods": [
+     {
+      "name": "2021-10..2025-12",
+      "trades": 81,
+      "per_week": 2.16,
+      "pf": 1.57,
+      "net": 1934.0,
+      "usd_month": 225.0,
+      "max_dd": 1101.0,
+      "win_pct": 59.3
+     },
+     {
+      "name": "2026H1",
+      "trades": 61,
+      "per_week": 2.36,
+      "pf": 1.25,
+      "net": 1322.0,
+      "usd_month": 222.0,
+      "max_dd": 1412.0,
+      "win_pct": 52.5
+     },
+     {
+      "name": "2026Jul1-Oct16",
+      "trades": 42,
+      "per_week": 2.72,
+      "pf": 1.52,
+      "net": 1047.0,
+      "usd_month": 295.0,
+      "max_dd": 692.0,
+      "win_pct": 50.0
+     },
+     {
+      "name": "FRESH Oct17-Dec17",
+      "trades": 19,
+      "per_week": 2.15,
+      "pf": 1.35,
+      "net": 636.0,
+      "usd_month": 312.0,
+      "max_dd": 595.0,
+      "win_pct": 52.6
+     }
+    ],
+    "trades": 203
+   },
+   "eval": {
+    "p50k": 100.0,
+    "days50k": 95,
+    "p25k": 50.8,
+    "days25k": 32
+   },
+   "corr_live": {
+    "lit_usd": -0.0,
+    "atlas_usd": -0.025,
+    "bots_usd": -0.021,
+    "days": 1292
+   },
+   "placebo_p_side": 0.1642,
+   "placebo_p_time": 0.0647,
+   "holm_p_side": 1.0,
+   "holm_p_time": 1.0,
+   "dsr_lane": 0.3318,
+   "dsr_wave": 0.0268,
+   "dsr_how": "approx",
+   "month_share_max": 0.228,
+   "role": null,
+   "lane_verdict": "FAIL",
+   "lane_why": "net<=0 or PF<1.15 in 2021-10..2025-12, 2026Jul1-Oct16; placebo p side 0.1642 / time 0.0647; DSR 0.3318",
+   "rules": {
+    "periods": {
+     "ok": false,
+     "why": "2021-10..2025-12: net $3,757, PF 1.08; 2026Jul1-Oct16: net $146, PF 1.02"
+    },
+    "placebo_side": {
+     "ok": false,
+     "why": "p 0.1642 -> Holm 1.0000"
+    },
+    "placebo_time": {
+     "ok": false,
+     "why": "p 0.0647 -> Holm 1.0000"
+    },
+    "dsr": {
+     "ok": false,
+     "why": "0.0268"
+    },
+    "es": {
+     "ok": true,
+     "why": "ES 2021-25 net $1,934"
+    },
+    "neighbours": {
+     "ok": true,
+     "why": "neighbours 2021-25: $554, $3,045"
+    },
+    "month_share": {
+     "ok": true,
+     "why": "best month 23% of profit"
+    },
+    "trades_week": {
+     "ok": true,
+     "why": "2.26 trades a week (2021-25)"
+    },
+    "prop_fit": {
+     "ok": true,
+     "why": "shown"
+    }
+   },
+   "failed": [
+    "periods",
+    "placebo_side",
+    "placebo_time",
+    "dsr"
+   ],
+   "verdict": "FAIL",
+   "first_fail": "periods",
+   "net_2125": 3757.0,
+   "pf_2125": 1.08,
+   "disagrees": false
+  },
+  {
+   "id": "C1",
+   "name": "Macro announcement-day premium",
+   "lane": "calendar",
+   "family": "calendar",
+   "source": "Savor & Wilson 2013 JFQA; Ai & Bansal 2018",
+   "data": "NQ 5m 2021-10..2026-12 (ES 5m from 2025-04-14)",
+   "params": {
+    "stop": 1.0
+   },
+   "rules_text": null,
+   "neighbours": [
+    {
+     "params": {
+      "stop": 0.75
+     },
+     "variants": 1,
+     "periods": [
+      {
+       "name": "2021-10..2025-12",
+       "trades": 174,
+       "per_week": 0.79,
+       "pf": 1.22,
+       "net": 6595.0,
+       "usd_month": 131.0,
+       "max_dd": 3985.0,
+       "win_pct": 50.6
+      },
+      {
+       "name": "2026H1",
+       "trades": 21,
+       "per_week": 0.81,
+       "pf": 1.15,
+       "net": 776.0,
+       "usd_month": 130.0,
+       "max_dd": 2364.0,
+       "win_pct": 42.9
+      },
+      {
+       "name": "2026Jul1-Oct16",
+       "trades": 12,
+       "per_week": 0.78,
+       "pf": 1.47,
+       "net": 1167.0,
+       "usd_month": 329.0,
+       "max_dd": 1334.0,
+       "win_pct": 58.3
+      },
+      {
+       "name": "FRESH Oct17-Dec17",
+       "trades": 8,
+       "per_week": 0.9,
+       "pf": 0.31,
+       "net": -3593.0,
+       "usd_month": -1764.0,
+       "max_dd": 4822.0,
+       "win_pct": 37.5
+      }
+     ]
+    },
+    {
+     "params": {
+      "stop": 1.25
+     },
+     "variants": 1,
+     "periods": [
+      {
+       "name": "2021-10..2025-12",
+       "trades": 174,
+       "per_week": 0.79,
+       "pf": 1.33,
+       "net": 9557.0,
+       "usd_month": 189.0,
+       "max_dd": 3626.0,
+       "win_pct": 55.7
+      },
+      {
+       "name": "2026H1",
+       "trades": 21,
+       "per_week": 0.81,
+       "pf": 0.87,
+       "net": -858.0,
+       "usd_month": -144.0,
+       "max_dd": 2904.0,
+       "win_pct": 42.9
+      },
+      {
+       "name": "2026Jul1-Oct16",
+       "trades": 12,
+       "per_week": 0.78,
+       "pf": 1.1,
+       "net": 317.0,
+       "usd_month": 89.0,
+       "max_dd": 1891.0,
+       "win_pct": 58.3
+      },
+      {
+       "name": "FRESH Oct17-Dec17",
+       "trades": 8,
+       "per_week": 0.9,
+       "pf": 0.31,
+       "net": -3580.0,
+       "usd_month": -1758.0,
+       "max_dd": 4809.0,
+       "win_pct": 37.5
+      }
+     ]
+    }
+   ],
+   "variants": 4,
+   "periods": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 174,
+     "per_week": 0.79,
+     "pf": 1.33,
+     "net": 9428.0,
+     "usd_month": 187.0,
+     "max_dd": 4578.0,
+     "win_pct": 54.6
+    },
+    {
+     "name": "2026H1",
+     "trades": 21,
+     "per_week": 0.81,
+     "pf": 0.93,
+     "net": -466.0,
+     "usd_month": -78.0,
+     "max_dd": 2929.0,
+     "win_pct": 42.9
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 12,
+     "per_week": 0.78,
+     "pf": 1.13,
+     "net": 423.0,
+     "usd_month": 119.0,
+     "max_dd": 1932.0,
+     "win_pct": 58.3
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 8,
+     "per_week": 0.9,
+     "pf": 0.32,
+     "net": -3365.0,
+     "usd_month": -1652.0,
+     "max_dd": 4595.0,
+     "win_pct": 37.5
+    }
+   ],
+   "es": {
+    "periods": [
+     {
+      "name": "2021-10..2025-12",
+      "trades": 25,
+      "per_week": 0.67,
+      "pf": 1.79,
+      "net": 1329.0,
+      "usd_month": 154.0,
+      "max_dd": 456.0,
+      "win_pct": 64.0
+     },
+     {
+      "name": "2026H1",
+      "trades": 21,
+      "per_week": 0.81,
+      "pf": 0.54,
+      "net": -1622.0,
+      "usd_month": -273.0,
+      "max_dd": 1925.0,
+      "win_pct": 23.8
+     },
+     {
+      "name": "2026Jul1-Oct16",
+      "trades": 12,
+      "per_week": 0.78,
+      "pf": 1.25,
+      "net": 282.0,
+      "usd_month": 80.0,
+      "max_dd": 397.0,
+      "win_pct": 58.3
+     },
+     {
+      "name": "FRESH Oct17-Dec17",
+      "trades": 8,
+      "per_week": 0.9,
+      "pf": 0.17,
+      "net": -1822.0,
+      "usd_month": -894.0,
+      "max_dd": 2133.0,
+      "win_pct": 37.5
+     }
+    ],
+    "trades": 66
+   },
+   "eval": {
+    "p50k": null,
+    "days50k": null,
+    "p25k": 0.0,
+    "days25k": null
+   },
+   "corr_live": {
+    "lit_usd": -0.046,
+    "atlas_usd": -0.003,
+    "bots_usd": -0.024,
+    "days": 1292
+   },
+   "placebo_p_side": 0.3383,
+   "placebo_p_time": 0.1791,
+   "holm_p_side": 1.0,
+   "holm_p_time": 1.0,
+   "dsr_lane": 0.1245,
+   "dsr_wave": 0.0041,
+   "dsr_how": "approx",
+   "month_share_max": 0.297,
+   "role": null,
+   "lane_verdict": "FAIL",
+   "lane_why": "net<=0 or PF<1.15 in 2026H1, 2026Jul1-Oct16, FRESH Oct17-Dec17; placebo p side 0.3383 / time 0.1791; DSR 0.1245; trades/wk 0.8/0.8/0.8/0.9 (filter / add-on, not standalone)",
+   "rules": {
+    "periods": {
+     "ok": false,
+     "why": "2026H1: net $-466, PF 0.93; 2026Jul1-Oct16: net $423, PF 1.13; FRESH Oct17-Dec17: net $-3,365, PF 0.32"
+    },
+    "placebo_side": {
+     "ok": false,
+     "why": "p 0.3383 -> Holm 1.0000"
+    },
+    "placebo_time": {
+     "ok": false,
+     "why": "p 0.1791 -> Holm 1.0000"
+    },
+    "dsr": {
+     "ok": false,
+     "why": "0.0041"
+    },
+    "es": {
+     "ok": true,
+     "why": "ES 2021-25 net $1,329"
+    },
+    "neighbours": {
+     "ok": true,
+     "why": "neighbours 2021-25: $6,595, $9,557"
+    },
+    "month_share": {
+     "ok": true,
+     "why": "best month 30% of profit"
+    },
+    "trades_week": {
+     "ok": false,
+     "why": "0.79 trades a week (2021-25)"
+    },
+    "prop_fit": {
+     "ok": false,
+     "why": "missing: p50k, days50k, days25k"
+    }
+   },
+   "failed": [
+    "periods",
+    "placebo_side",
+    "placebo_time",
+    "dsr",
+    "trades_week",
+    "prop_fit"
+   ],
+   "verdict": "FAIL",
+   "first_fail": "periods",
+   "net_2125": 9428.0,
+   "pf_2125": 1.33,
+   "disagrees": false
+  },
+  {
+   "id": "auction-POC",
+   "name": "POC magnet inside value",
+   "lane": "auction",
+   "family": "auction",
+   "source": "Steidlmayer / Dalton: inside value = balance, rotation to the POC",
+   "data": "NQ 5m (TradingView NQ1!), profile from 5m bars",
+   "params": {
+    "main": 0.25
+   },
+   "rules_text": null,
+   "neighbours": [
+    {
+     "param": 0.15,
+     "periods": [
+      {
+       "name": "2021-10..2025-12",
+       "trades": 109,
+       "per_week": 0.5,
+       "pf": 1.58,
+       "net": 5960.0,
+       "usd_month": 118.0,
+       "max_dd": 2373.0,
+       "win_pct": 56.9
+      },
+      {
+       "name": "2026H1",
+       "trades": 4,
+       "per_week": 0.15,
+       "pf": 1.93,
+       "net": 179.0,
+       "usd_month": 30.0,
+       "max_dd": 191.0,
+       "win_pct": 75.0
+      },
+      {
+       "name": "2026Jul1-Oct16",
+       "trades": 6,
+       "per_week": 0.39,
+       "pf": 1.51,
+       "net": 460.0,
+       "usd_month": 130.0,
+       "max_dd": 506.0,
+       "win_pct": 33.3
+      },
+      {
+       "name": "FRESH Oct17-Dec17",
+       "trades": 5,
+       "per_week": 0.56,
+       "pf": 2.21,
+       "net": 543.0,
+       "usd_month": 267.0,
+       "max_dd": 255.0,
+       "win_pct": 60.0
+      }
+     ]
+    },
+    {
+     "param": 0.35,
+     "periods": [
+      {
+       "name": "2021-10..2025-12",
+       "trades": 67,
+       "per_week": 0.31,
+       "pf": 1.44,
+       "net": 2999.0,
+       "usd_month": 59.0,
+       "max_dd": 1562.0,
+       "win_pct": 53.7
+      },
+      {
+       "name": "2026H1",
+       "trades": 2,
+       "per_week": 0.08,
+       "pf": 0.8,
+       "net": -38.0,
+       "usd_month": -6.0,
+       "max_dd": 191.0,
+       "win_pct": 50.0
+      },
+      {
+       "name": "2026Jul1-Oct16",
+       "trades": 5,
+       "per_week": 0.32,
+       "pf": 1.78,
+       "net": 600.0,
+       "usd_month": 169.0,
+       "max_dd": 506.0,
+       "win_pct": 40.0
+      },
+      {
+       "name": "FRESH Oct17-Dec17",
+       "trades": 4,
+       "per_week": 0.45,
+       "pf": 1.41,
+       "net": 183.0,
+       "usd_month": 90.0,
+       "max_dd": 255.0,
+       "win_pct": 50.0
+      }
+     ]
+    }
+   ],
+   "variants": 3,
+   "periods": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 90,
+     "per_week": 0.41,
+     "pf": 1.8,
+     "net": 6876.0,
+     "usd_month": 136.0,
+     "max_dd": 1620.0,
+     "win_pct": 55.6
+    },
+    {
+     "name": "2026H1",
+     "trades": 4,
+     "per_week": 0.15,
+     "pf": 1.93,
+     "net": 179.0,
+     "usd_month": 30.0,
+     "max_dd": 191.0,
+     "win_pct": 75.0
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 5,
+     "per_week": 0.32,
+     "pf": 1.78,
+     "net": 600.0,
+     "usd_month": 169.0,
+     "max_dd": 506.0,
+     "win_pct": 40.0
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 4,
+     "per_week": 0.45,
+     "pf": 1.41,
+     "net": 183.0,
+     "usd_month": 90.0,
+     "max_dd": 255.0,
+     "win_pct": 50.0
+    }
+   ],
+   "es": {
+    "periods": [
+     {
+      "name": "2021-10..2025-12",
+      "trades": 18,
+      "per_week": 0.48,
+      "pf": 0.52,
+      "net": -1150.0,
+      "usd_month": -134.0,
+      "max_dd": 1551.0,
+      "win_pct": 44.4
+     },
+     {
+      "name": "2026H1",
+      "trades": 8,
+      "per_week": 0.31,
+      "pf": 0.97,
+      "net": -29.0,
+      "usd_month": -5.0,
+      "max_dd": 820.0,
+      "win_pct": 50.0
+     },
+     {
+      "name": "2026Jul1-Oct16",
+      "trades": 5,
+      "per_week": 0.32,
+      "pf": 1.55,
+      "net": 394.0,
+      "usd_month": 111.0,
+      "max_dd": 535.0,
+      "win_pct": 40.0
+     },
+     {
+      "name": "FRESH Oct17-Dec17",
+      "trades": 4,
+      "per_week": 0.45,
+      "pf": 1.62,
+      "net": 119.0,
+      "usd_month": 59.0,
+      "max_dd": 192.0,
+      "win_pct": 75.0
+     }
+    ],
+    "trades": 35,
+    "net_2021_25": -1150.0,
+    "net_all": -665.2500000000003,
+    "note": "ES 5m data starts 2025-04-14"
+   },
+   "eval": {
+    "p50k": 0.048,
+    "days50k": 31.0,
+    "p25k": 0.113,
+    "days25k": 34.0
+   },
+   "corr_live": {
+    "lit_usd": 0.002,
+    "atlas_usd": 0.042,
+    "bots_usd": 0.036,
+    "days": 1292
+   },
+   "placebo_p_side": 0.0796,
+   "placebo_p_time": 0.005,
+   "holm_p_side": 1.0,
+   "holm_p_time": 0.165,
+   "dsr_lane": 0.2433,
+   "dsr_wave": 0.0084,
+   "dsr_how": "approx",
+   "month_share_max": 0.499,
+   "role": null,
+   "lane_verdict": "FAIL",
+   "lane_why": "placebo p side 0.0796 / time 0.005; DSR 0.2433; ES 2025 net $-1,150; month share 0.499; 0.41/wk",
+   "rules": {
+    "periods": {
+     "ok": true,
+     "why": "all 4 periods net > 0, PF >= 1.15"
+    },
+    "placebo_side": {
+     "ok": false,
+     "why": "p 0.0796 -> Holm 1.0000"
+    },
+    "placebo_time": {
+     "ok": false,
+     "why": "p 0.005 -> Holm 0.1650"
+    },
+    "dsr": {
+     "ok": false,
+     "why": "0.0084"
+    },
+    "es": {
+     "ok": false,
+     "why": "ES 2021-25 net $-1,150"
+    },
+    "neighbours": {
+     "ok": true,
+     "why": "neighbours 2021-25: $5,960, $2,999"
+    },
+    "month_share": {
+     "ok": false,
+     "why": "best month 50% of profit"
+    },
+    "trades_week": {
+     "ok": false,
+     "why": "0.41 trades a week (2021-25)"
+    },
+    "prop_fit": {
+     "ok": true,
+     "why": "shown"
+    }
+   },
+   "failed": [
+    "placebo_side",
+    "placebo_time",
+    "dsr",
+    "es",
+    "month_share",
+    "trades_week"
+   ],
+   "verdict": "FAIL",
+   "first_fail": "placebo_side",
+   "net_2125": 6876.0,
+   "pf_2125": 1.8,
+   "disagrees": false
+  },
+  {
+   "id": "auction-OD",
+   "name": "Open-Drive",
+   "lane": "auction",
+   "family": "auction",
+   "source": "Dalton MoM open types: open-drive, invalid on a trade back through the open",
+   "data": "NQ 5m (TradingView NQ1!), profile from 5m bars",
+   "params": {
+    "main": 0.1
+   },
+   "rules_text": null,
+   "neighbours": [
+    {
+     "param": 0.05,
+     "periods": [
+      {
+       "name": "2021-10..2025-12",
+       "trades": 109,
+       "per_week": 0.5,
+       "pf": 1.5,
+       "net": 4851.0,
+       "usd_month": 96.0,
+       "max_dd": 1229.0,
+       "win_pct": 54.1
+      },
+      {
+       "name": "2026H1",
+       "trades": 13,
+       "per_week": 0.5,
+       "pf": 1.04,
+       "net": 94.0,
+       "usd_month": 16.0,
+       "max_dd": 1626.0,
+       "win_pct": 61.5
+      },
+      {
+       "name": "2026Jul1-Oct16",
+       "trades": 8,
+       "per_week": 0.52,
+       "pf": 1.2,
+       "net": 227.0,
+       "usd_month": 64.0,
+       "max_dd": 1133.0,
+       "win_pct": 50.0
+      },
+      {
+       "name": "FRESH Oct17-Dec17",
+       "trades": 5,
+       "per_week": 0.56,
+       "pf": 1.15,
+       "net": 189.0,
+       "usd_month": 93.0,
+       "max_dd": 1252.0,
+       "win_pct": 40.0
+      }
+     ]
+    },
+    {
+     "param": 0.15,
+     "periods": [
+      {
+       "name": "2021-10..2025-12",
+       "trades": 239,
+       "per_week": 1.09,
+       "pf": 1.38,
+       "net": 9022.0,
+       "usd_month": 179.0,
+       "max_dd": 2046.0,
+       "win_pct": 50.2
+      },
+      {
+       "name": "2026H1",
+       "trades": 26,
+       "per_week": 1.01,
+       "pf": 1.18,
+       "net": 625.0,
+       "usd_month": 105.0,
+       "max_dd": 2109.0,
+       "win_pct": 57.7
+      },
+      {
+       "name": "2026Jul1-Oct16",
+       "trades": 17,
+       "per_week": 1.1,
+       "pf": 1.51,
+       "net": 1179.0,
+       "usd_month": 332.0,
+       "max_dd": 841.0,
+       "win_pct": 47.1
+      },
+      {
+       "name": "FRESH Oct17-Dec17",
+       "trades": 9,
+       "per_week": 1.02,
+       "pf": 1.43,
+       "net": 790.0,
+       "usd_month": 388.0,
+       "max_dd": 1252.0,
+       "win_pct": 55.6
+      }
+     ]
+    }
+   ],
+   "variants": 3,
+   "periods": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 179,
+     "per_week": 0.82,
+     "pf": 1.4,
+     "net": 6739.0,
+     "usd_month": 134.0,
+     "max_dd": 2193.0,
+     "win_pct": 50.8
+    },
+    {
+     "name": "2026H1",
+     "trades": 18,
+     "per_week": 0.7,
+     "pf": 1.13,
+     "net": 348.0,
+     "usd_month": 59.0,
+     "max_dd": 1608.0,
+     "win_pct": 55.6
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 12,
+     "per_week": 0.78,
+     "pf": 2.71,
+     "net": 2178.0,
+     "usd_month": 614.0,
+     "max_dd": 652.0,
+     "win_pct": 58.3
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 9,
+     "per_week": 1.02,
+     "pf": 1.43,
+     "net": 790.0,
+     "usd_month": 388.0,
+     "max_dd": 1252.0,
+     "win_pct": 55.6
+    }
+   ],
+   "es": {
+    "periods": [
+     {
+      "name": "2021-10..2025-12",
+      "trades": 23,
+      "per_week": 0.61,
+      "pf": 0.38,
+      "net": -1842.0,
+      "usd_month": -214.0,
+      "max_dd": 1949.0,
+      "win_pct": 26.1
+     },
+     {
+      "name": "2026H1",
+      "trades": 14,
+      "per_week": 0.54,
+      "pf": 1.26,
+      "net": 299.0,
+      "usd_month": 50.0,
+      "max_dd": 975.0,
+      "win_pct": 57.1
+     },
+     {
+      "name": "2026Jul1-Oct16",
+      "trades": 11,
+      "per_week": 0.71,
+      "pf": 1.23,
+      "net": 273.0,
+      "usd_month": 77.0,
+      "max_dd": 880.0,
+      "win_pct": 45.5
+     },
+     {
+      "name": "FRESH Oct17-Dec17",
+      "trades": 9,
+      "per_week": 1.02,
+      "pf": 2.74,
+      "net": 1094.0,
+      "usd_month": 537.0,
+      "max_dd": 337.0,
+      "win_pct": 44.4
+     }
+    ],
+    "trades": 57,
+    "net_2021_25": -1842.0,
+    "net_all": -176.0000000000001,
+    "note": "ES 5m data starts 2025-04-14"
+   },
+   "eval": {
+    "p50k": 0.016,
+    "days50k": 46.0,
+    "p25k": 0.183,
+    "days25k": 45.0
+   },
+   "corr_live": {
+    "lit_usd": -0.004,
+    "atlas_usd": 0.013,
+    "bots_usd": 0.009,
+    "days": 1292
+   },
+   "placebo_p_side": 0.01,
+   "placebo_p_time": 0.0199,
+   "holm_p_side": 0.32,
+   "holm_p_time": 0.6368,
+   "dsr_lane": 0.4815,
+   "dsr_wave": 0.0409,
+   "dsr_how": "approx",
+   "month_share_max": 0.133,
+   "role": null,
+   "lane_verdict": "FAIL",
+   "lane_why": "2026H1 PF 1.13 net $348; DSR 0.4815; ES 2025 net $-1,842; 0.82/wk",
+   "rules": {
+    "periods": {
+     "ok": false,
+     "why": "2026H1: net $348, PF 1.13"
+    },
+    "placebo_side": {
+     "ok": false,
+     "why": "p 0.01 -> Holm 0.3200"
+    },
+    "placebo_time": {
+     "ok": false,
+     "why": "p 0.0199 -> Holm 0.6368"
+    },
+    "dsr": {
+     "ok": false,
+     "why": "0.0409"
+    },
+    "es": {
+     "ok": false,
+     "why": "ES 2021-25 net $-1,842"
+    },
+    "neighbours": {
+     "ok": true,
+     "why": "neighbours 2021-25: $4,851, $9,022"
+    },
+    "month_share": {
+     "ok": true,
+     "why": "best month 13% of profit"
+    },
+    "trades_week": {
+     "ok": false,
+     "why": "0.82 trades a week (2021-25)"
+    },
+    "prop_fit": {
+     "ok": true,
+     "why": "shown"
+    }
+   },
+   "failed": [
+    "periods",
+    "placebo_side",
+    "placebo_time",
+    "dsr",
+    "es",
+    "trades_week"
+   ],
+   "verdict": "FAIL",
+   "first_fail": "periods",
+   "net_2125": 6739.0,
+   "pf_2125": 1.4,
+   "disagrees": false
+  },
+  {
+   "id": "auction-IBW",
+   "name": "Wide IB -> contained day, fade the break",
+   "lane": "auction",
+   "family": "auction",
+   "source": "Dalton MoM day types: wide IB -> normal day, IB holds",
+   "data": "NQ 5m (TradingView NQ1!), profile from 5m bars",
+   "params": {
+    "main": 1.25
+   },
+   "rules_text": null,
+   "neighbours": [
+    {
+     "param": 1.15,
+     "periods": [
+      {
+       "name": "2021-10..2025-12",
+       "trades": 200,
+       "per_week": 0.91,
+       "pf": 1.14,
+       "net": 4979.0,
+       "usd_month": 99.0,
+       "max_dd": 4678.0,
+       "win_pct": 27.0
+      },
+      {
+       "name": "2026H1",
+       "trades": 30,
+       "per_week": 1.16,
+       "pf": 3.69,
+       "net": 12036.0,
+       "usd_month": 2024.0,
+       "max_dd": 997.0,
+       "win_pct": 36.7
+      },
+      {
+       "name": "2026Jul1-Oct16",
+       "trades": 10,
+       "per_week": 0.65,
+       "pf": 3.67,
+       "net": 3245.0,
+       "usd_month": 915.0,
+       "max_dd": 654.0,
+       "win_pct": 30.0
+      },
+      {
+       "name": "FRESH Oct17-Dec17",
+       "trades": 8,
+       "per_week": 0.9,
+       "pf": 0.17,
+       "net": -1355.0,
+       "usd_month": -665.0,
+       "max_dd": 1638.0,
+       "win_pct": 12.5
+      }
+     ]
+    },
+    {
+     "param": 1.35,
+     "periods": [
+      {
+       "name": "2021-10..2025-12",
+       "trades": 116,
+       "per_week": 0.53,
+       "pf": 1.19,
+       "net": 3997.0,
+       "usd_month": 79.0,
+       "max_dd": 4160.0,
+       "win_pct": 25.0
+      },
+      {
+       "name": "2026H1",
+       "trades": 16,
+       "per_week": 0.62,
+       "pf": 2.67,
+       "net": 4114.0,
+       "usd_month": 692.0,
+       "max_dd": 997.0,
+       "win_pct": 37.5
+      },
+      {
+       "name": "2026Jul1-Oct16",
+       "trades": 6,
+       "per_week": 0.39,
+       "pf": 7.09,
+       "net": 3832.0,
+       "usd_month": 1080.0,
+       "max_dd": 252.0,
+       "win_pct": 50.0
+      },
+      {
+       "name": "FRESH Oct17-Dec17",
+       "trades": 7,
+       "per_week": 0.79,
+       "pf": 0.19,
+       "net": -1188.0,
+       "usd_month": -583.0,
+       "max_dd": 1471.0,
+       "win_pct": 14.3
+      }
+     ]
+    }
+   ],
+   "variants": 3,
+   "periods": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 158,
+     "per_week": 0.72,
+     "pf": 1.07,
+     "net": 1992.0,
+     "usd_month": 39.0,
+     "max_dd": 5219.0,
+     "win_pct": 25.3
+    },
+    {
+     "name": "2026H1",
+     "trades": 22,
+     "per_week": 0.85,
+     "pf": 3.02,
+     "net": 6177.0,
+     "usd_month": 1039.0,
+     "max_dd": 1239.0,
+     "win_pct": 40.9
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 8,
+     "per_week": 0.52,
+     "pf": 5.51,
+     "net": 3651.0,
+     "usd_month": 1029.0,
+     "max_dd": 432.0,
+     "win_pct": 37.5
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 8,
+     "per_week": 0.9,
+     "pf": 0.17,
+     "net": -1355.0,
+     "usd_month": -665.0,
+     "max_dd": 1638.0,
+     "win_pct": 12.5
+    }
+   ],
+   "es": {
+    "periods": [
+     {
+      "name": "2021-10..2025-12",
+      "trades": 29,
+      "per_week": 0.77,
+      "pf": 1.65,
+      "net": 3467.0,
+      "usd_month": 403.0,
+      "max_dd": 2241.0,
+      "win_pct": 37.9
+     },
+     {
+      "name": "2026H1",
+      "trades": 27,
+      "per_week": 1.04,
+      "pf": 1.1,
+      "net": 492.0,
+      "usd_month": 83.0,
+      "max_dd": 2360.0,
+      "win_pct": 29.6
+     },
+     {
+      "name": "2026Jul1-Oct16",
+      "trades": 8,
+      "per_week": 0.52,
+      "pf": 0.16,
+      "net": -1709.0,
+      "usd_month": -482.0,
+      "max_dd": 2046.0,
+      "win_pct": 12.5
+     },
+     {
+      "name": "FRESH Oct17-Dec17",
+      "trades": 8,
+      "per_week": 0.9,
+      "pf": 0.3,
+      "net": -1341.0,
+      "usd_month": -658.0,
+      "max_dd": 1702.0,
+      "win_pct": 12.5
+     }
+    ],
+    "trades": 72,
+    "net_2021_25": 3467.0,
+    "net_all": 909.875,
+    "note": "ES 5m data starts 2025-04-14"
+   },
+   "eval": {
+    "p50k": 0.153,
+    "days50k": 32.0,
+    "p25k": 0.211,
+    "days25k": 21.0
+   },
+   "corr_live": {
+    "lit_usd": -0.002,
+    "atlas_usd": 0.062,
+    "bots_usd": 0.051,
+    "days": 1292
+   },
+   "placebo_p_side": 0.4925,
+   "placebo_p_time": 0.0498,
+   "holm_p_side": 1.0,
+   "holm_p_time": 1.0,
+   "dsr_lane": 0.0899,
+   "dsr_wave": 0.0012,
+   "dsr_how": "approx",
+   "month_share_max": 0.657,
+   "role": null,
+   "lane_verdict": "FAIL",
+   "lane_why": "2021-10..2025-12 PF 1.07 net $1,992; FRESH Oct17-Dec17 PF 0.17 net $-1,355; placebo p side 0.4925 / time 0.0498; DSR 0.0899; month share 0.657; 0.72/wk",
+   "rules": {
+    "periods": {
+     "ok": false,
+     "why": "2021-10..2025-12: net $1,992, PF 1.07; FRESH Oct17-Dec17: net $-1,355, PF 0.17"
+    },
+    "placebo_side": {
+     "ok": false,
+     "why": "p 0.4925 -> Holm 1.0000"
+    },
+    "placebo_time": {
+     "ok": false,
+     "why": "p 0.0498 -> Holm 1.0000"
+    },
+    "dsr": {
+     "ok": false,
+     "why": "0.0012"
+    },
+    "es": {
+     "ok": true,
+     "why": "ES 2021-25 net $3,467"
+    },
+    "neighbours": {
+     "ok": true,
+     "why": "neighbours 2021-25: $4,979, $3,997"
+    },
+    "month_share": {
+     "ok": false,
+     "why": "best month 66% of profit"
+    },
+    "trades_week": {
+     "ok": false,
+     "why": "0.72 trades a week (2021-25)"
+    },
+    "prop_fit": {
+     "ok": true,
+     "why": "shown"
+    }
+   },
+   "failed": [
+    "periods",
+    "placebo_side",
+    "placebo_time",
+    "dsr",
+    "month_share",
+    "trades_week"
+   ],
+   "verdict": "FAIL",
+   "first_fail": "periods",
+   "net_2125": 1992.0,
+   "pf_2125": 1.07,
+   "disagrees": false
+  },
+  {
+   "id": "auction-SPF",
+   "name": "Single-print fill",
+   "lane": "auction",
+   "family": "auction",
+   "source": "Dalton MoM: mid-profile single prints = unfinished business, revisited",
+   "data": "NQ 5m (TradingView NQ1!), profile from 5m bars",
+   "params": {
+    "main": 2
+   },
+   "rules_text": null,
+   "neighbours": [
+    {
+     "param": 1,
+     "periods": [
+      {
+       "name": "2021-10..2025-12",
+       "trades": 215,
+       "per_week": 0.98,
+       "pf": 1.18,
+       "net": 5912.0,
+       "usd_month": 117.0,
+       "max_dd": 4113.0,
+       "win_pct": 35.8
+      },
+      {
+       "name": "2026H1",
+       "trades": 24,
+       "per_week": 0.93,
+       "pf": 0.2,
+       "net": -4921.0,
+       "usd_month": -828.0,
+       "max_dd": 5906.0,
+       "win_pct": 16.7
+      },
+      {
+       "name": "2026Jul1-Oct16",
+       "trades": 15,
+       "per_week": 0.97,
+       "pf": 8.88,
+       "net": 18473.0,
+       "usd_month": 5207.0,
+       "max_dd": 1159.0,
+       "win_pct": 33.3
+      },
+      {
+       "name": "FRESH Oct17-Dec17",
+       "trades": 12,
+       "per_week": 1.35,
+       "pf": 0.38,
+       "net": -1371.0,
+       "usd_month": -673.0,
+       "max_dd": 1486.0,
+       "win_pct": 25.0
+      }
+     ]
+    },
+    {
+     "param": 3,
+     "periods": [
+      {
+       "name": "2021-10..2025-12",
+       "trades": 149,
+       "per_week": 0.68,
+       "pf": 0.93,
+       "net": -1828.0,
+       "usd_month": -36.0,
+       "max_dd": 6788.0,
+       "win_pct": 28.9
+      },
+      {
+       "name": "2026H1",
+       "trades": 19,
+       "per_week": 0.73,
+       "pf": 0.27,
+       "net": -3374.0,
+       "usd_month": -567.0,
+       "max_dd": 4614.0,
+       "win_pct": 21.1
+      },
+      {
+       "name": "2026Jul1-Oct16",
+       "trades": 11,
+       "per_week": 0.71,
+       "pf": 10.99,
+       "net": 18297.0,
+       "usd_month": 5157.0,
+       "max_dd": 785.0,
+       "win_pct": 27.3
+      },
+      {
+       "name": "FRESH Oct17-Dec17",
+       "trades": 10,
+       "per_week": 1.13,
+       "pf": 0.36,
+       "net": -1273.0,
+       "usd_month": -625.0,
+       "max_dd": 1388.0,
+       "win_pct": 20.0
+      }
+     ]
+    }
+   ],
+   "variants": 3,
+   "periods": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 188,
+     "per_week": 0.86,
+     "pf": 1.06,
+     "net": 1860.0,
+     "usd_month": 37.0,
+     "max_dd": 5664.0,
+     "win_pct": 33.0
+    },
+    {
+     "name": "2026H1",
+     "trades": 22,
+     "per_week": 0.85,
+     "pf": 0.23,
+     "net": -4158.0,
+     "usd_month": -699.0,
+     "max_dd": 5144.0,
+     "win_pct": 18.2
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 12,
+     "per_week": 0.78,
+     "pf": 9.98,
+     "net": 18112.0,
+     "usd_month": 5105.0,
+     "max_dd": 832.0,
+     "win_pct": 25.0
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 12,
+     "per_week": 1.35,
+     "pf": 0.38,
+     "net": -1371.0,
+     "usd_month": -673.0,
+     "max_dd": 1486.0,
+     "win_pct": 25.0
+    }
+   ],
+   "es": {
+    "periods": [
+     {
+      "name": "2021-10..2025-12",
+      "trades": 29,
+      "per_week": 0.77,
+      "pf": 1.11,
+      "net": 429.0,
+      "usd_month": 50.0,
+      "max_dd": 1456.0,
+      "win_pct": 44.8
+     },
+     {
+      "name": "2026H1",
+      "trades": 19,
+      "per_week": 0.73,
+      "pf": 0.38,
+      "net": -2132.0,
+      "usd_month": -359.0,
+      "max_dd": 3359.0,
+      "win_pct": 26.3
+     },
+     {
+      "name": "2026Jul1-Oct16",
+      "trades": 12,
+      "per_week": 0.78,
+      "pf": 4.31,
+      "net": 7875.0,
+      "usd_month": 2220.0,
+      "max_dd": 1679.0,
+      "win_pct": 25.0
+     },
+     {
+      "name": "FRESH Oct17-Dec17",
+      "trades": 10,
+      "per_week": 1.13,
+      "pf": 0.15,
+      "net": -2100.0,
+      "usd_month": -1031.0,
+      "max_dd": 2484.0,
+      "win_pct": 10.0
+     }
+    ],
+    "trades": 71,
+    "net_2021_25": 429.0,
+    "net_all": 3830.7000000000007,
+    "note": "ES 5m data starts 2025-04-14"
+   },
+   "eval": {
+    "p50k": 0.117,
+    "days50k": 25.0,
+    "p25k": 0.148,
+    "days25k": 19.0
+   },
+   "corr_live": {
+    "lit_usd": -0.024,
+    "atlas_usd": -0.01,
+    "bots_usd": -0.02,
+    "days": 1292
+   },
+   "placebo_p_side": 0.1393,
+   "placebo_p_time": 0.0348,
+   "holm_p_side": 1.0,
+   "holm_p_time": 1.0,
+   "dsr_lane": 0.0303,
+   "dsr_wave": 0.0002,
+   "dsr_how": "approx",
+   "month_share_max": 1.159,
+   "role": null,
+   "lane_verdict": "FAIL",
+   "lane_why": "2021-10..2025-12 PF 1.06 net $1,860; 2026H1 PF 0.23 net $-4,158; FRESH Oct17-Dec17 PF 0.38 net $-1,371; placebo p side 0.1393 / time 0.0348; DSR 0.0303; neighbour 3 2021-25 net <= 0; month share 1.159; 0.86/wk",
+   "rules": {
+    "periods": {
+     "ok": false,
+     "why": "2021-10..2025-12: net $1,860, PF 1.06; 2026H1: net $-4,158, PF 0.23; FRESH Oct17-Dec17: net $-1,371, PF 0.38"
+    },
+    "placebo_side": {
+     "ok": false,
+     "why": "p 0.1393 -> Holm 1.0000"
+    },
+    "placebo_time": {
+     "ok": false,
+     "why": "p 0.0348 -> Holm 1.0000"
+    },
+    "dsr": {
+     "ok": false,
+     "why": "0.0002"
+    },
+    "es": {
+     "ok": true,
+     "why": "ES 2021-25 net $429"
+    },
+    "neighbours": {
+     "ok": false,
+     "why": "neighbours 2021-25: $5,912, $-1,828"
+    },
+    "month_share": {
+     "ok": true,
+     "why": "best month 1% of profit"
+    },
+    "trades_week": {
+     "ok": false,
+     "why": "0.86 trades a week (2021-25)"
+    },
+    "prop_fit": {
+     "ok": true,
+     "why": "shown"
+    }
+   },
+   "failed": [
+    "periods",
+    "placebo_side",
+    "placebo_time",
+    "dsr",
+    "neighbours",
+    "trades_week"
+   ],
+   "verdict": "FAIL",
+   "first_fail": "periods",
+   "net_2125": 1860.0,
+   "pf_2125": 1.06,
+   "disagrees": false
+  },
+  {
+   "id": "XM-S3",
+   "name": "Dow Theory non-confirmation at PDH/PDL",
+   "lane": "xmarket",
+   "family": "cross-market / relative value",
+   "source": "Hamilton 1922; Rhea 1932",
+   "data": "NQ 5m 2021-10+, ES 5m 2025-04-14+, VIX/VXN daily",
+   "params": {
+    "end_mod": 720
+   },
+   "rules_text": null,
+   "neighbours": [
+    {
+     "params": {
+      "end_mod": 660
+     },
+     "periods": [
+      {
+       "name": "2021-10..2025-12",
+       "trades": 43,
+       "per_week": 1.15,
+       "pf": 1.12,
+       "net": 125.0,
+       "usd_month": 15.0,
+       "max_dd": 686.0,
+       "win_pct": 30.2
+      },
+      {
+       "name": "2026H1",
+       "trades": 34,
+       "per_week": 1.31,
+       "pf": 1.82,
+       "net": 1189.0,
+       "usd_month": 200.0,
+       "max_dd": 594.0,
+       "win_pct": 38.2
+      },
+      {
+       "name": "2026Jul1-Oct16",
+       "trades": 23,
+       "per_week": 1.49,
+       "pf": 0.47,
+       "net": -742.0,
+       "usd_month": -209.0,
+       "max_dd": 1033.0,
+       "win_pct": 26.1
+      },
+      {
+       "name": "FRESH Oct17-Dec17",
+       "trades": 6,
+       "per_week": 0.68,
+       "pf": 0.47,
+       "net": -142.0,
+       "usd_month": -70.0,
+       "max_dd": 257.0,
+       "win_pct": 16.7
+      }
+     ]
+    },
+    {
+     "params": {
+      "end_mod": 780
+     },
+     "periods": [
+      {
+       "name": "2021-10..2025-12",
+       "trades": 50,
+       "per_week": 1.34,
+       "pf": 0.88,
+       "net": -164.0,
+       "usd_month": -19.0,
+       "max_dd": 892.0,
+       "win_pct": 28.0
+      },
+      {
+       "name": "2026H1",
+       "trades": 39,
+       "per_week": 1.51,
+       "pf": 1.89,
+       "net": 1333.0,
+       "usd_month": 224.0,
+       "max_dd": 594.0,
+       "win_pct": 41.0
+      },
+      {
+       "name": "2026Jul1-Oct16",
+       "trades": 25,
+       "per_week": 1.62,
+       "pf": 0.52,
+       "net": -703.0,
+       "usd_month": -198.0,
+       "max_dd": 968.0,
+       "win_pct": 28.0
+      },
+      {
+       "name": "FRESH Oct17-Dec17",
+       "trades": 6,
+       "per_week": 0.68,
+       "pf": 0.47,
+       "net": -142.0,
+       "usd_month": -70.0,
+       "max_dd": 257.0,
+       "win_pct": 16.7
+      }
+     ]
+    }
+   ],
+   "variants": 3,
+   "periods": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 48,
+     "per_week": 1.28,
+     "pf": 0.98,
+     "net": -20.0,
+     "usd_month": -2.0,
+     "max_dd": 749.0,
+     "win_pct": 29.2
+    },
+    {
+     "name": "2026H1",
+     "trades": 38,
+     "per_week": 1.47,
+     "pf": 1.92,
+     "net": 1359.0,
+     "usd_month": 229.0,
+     "max_dd": 594.0,
+     "win_pct": 42.1
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 24,
+     "per_week": 1.56,
+     "pf": 0.55,
+     "net": -630.0,
+     "usd_month": -177.0,
+     "max_dd": 968.0,
+     "win_pct": 29.2
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 6,
+     "per_week": 0.68,
+     "pf": 0.47,
+     "net": -142.0,
+     "usd_month": -70.0,
+     "max_dd": 257.0,
+     "win_pct": 16.7
+    }
+   ],
+   "es": {
+    "periods": [
+     {
+      "name": "2021-10..2025-12",
+      "trades": 35,
+      "per_week": 0.94,
+      "pf": 1.12,
+      "net": 50.0,
+      "usd_month": 6.0,
+      "max_dd": 220.0,
+      "win_pct": 34.3
+     },
+     {
+      "name": "2026H1",
+      "trades": 33,
+      "per_week": 1.28,
+      "pf": 1.06,
+      "net": 47.0,
+      "usd_month": 8.0,
+      "max_dd": 333.0,
+      "win_pct": 27.3
+     },
+     {
+      "name": "2026Jul1-Oct16",
+      "trades": 22,
+      "per_week": 1.43,
+      "pf": 1.16,
+      "net": 51.0,
+      "usd_month": 14.0,
+      "max_dd": 148.0,
+      "win_pct": 36.4
+     },
+     {
+      "name": "FRESH Oct17-Dec17",
+      "trades": 13,
+      "per_week": 1.47,
+      "pf": 0.91,
+      "net": -23.0,
+      "usd_month": -12.0,
+      "max_dd": 178.0,
+      "win_pct": 23.1
+     }
+    ]
+   },
+   "eval": {
+    "p50k": 1.3,
+    "days50k": 46.5,
+    "p25k": 14.3,
+    "days25k": 33.0
+   },
+   "corr_live": {
+    "lit_usd": 0.043,
+    "atlas_usd": 0.047,
+    "bots_usd": 0.06,
+    "days": 392
+   },
+   "placebo_p_side": 0.1393,
+   "placebo_p_time": 0.1144,
+   "holm_p_side": 1.0,
+   "holm_p_time": 1.0,
+   "dsr_lane": 0.0613,
+   "dsr_wave": 0.0153,
+   "dsr_how": "exact",
+   "month_share_max": 1.298,
+   "role": null,
+   "lane_verdict": "FAIL",
+   "lane_why": "2021-10..2025-12: 48 trades, PF 0.98, net $-20; 2026Jul1-Oct16: 24 trades, PF 0.55, net $-630; FRESH Oct17-Dec17: 6 trades, PF 0.47, net $-142; PARTIAL: ES starts 2025-04-14, 2021-24 not in the data; placebo side p 0.1393; placebo time p 0.1144; DSR 0.0613; neighbour {'end_mod': 780} 2021-25 net $-164; best month share 1.298; 1.32 trades/week",
+   "rules": {
+    "periods": {
+     "ok": false,
+     "why": "2021-10..2025-12: net $-20, PF 0.98; 2026Jul1-Oct16: net $-630, PF 0.55; FRESH Oct17-Dec17: net $-142, PF 0.47"
+    },
+    "placebo_side": {
+     "ok": false,
+     "why": "p 0.1393 -> Holm 1.0000"
+    },
+    "placebo_time": {
+     "ok": false,
+     "why": "p 0.1144 -> Holm 1.0000"
+    },
+    "dsr": {
+     "ok": false,
+     "why": "0.0153"
+    },
+    "es": {
+     "ok": true,
+     "why": "ES 2021-25 net $50"
+    },
+    "neighbours": {
+     "ok": false,
+     "why": "neighbours 2021-25: $125, $-164"
+    },
+    "month_share": {
+     "ok": true,
+     "why": "best month 1% of profit"
+    },
+    "trades_week": {
+     "ok": false,
+     "why": "1.28 trades a week (2021-25)"
+    },
+    "prop_fit": {
+     "ok": true,
+     "why": "shown"
+    }
+   },
+   "failed": [
+    "periods",
+    "placebo_side",
+    "placebo_time",
+    "dsr",
+    "neighbours",
+    "trades_week"
+   ],
+   "verdict": "FAIL",
+   "first_fail": "periods",
+   "net_2125": -20.0,
+   "pf_2125": 0.98,
+   "disagrees": false
+  },
+  {
+   "id": "XM-S1",
+   "name": "GGR-INTRA pairs (open 2 sigma, close at crossing)",
+   "lane": "xmarket",
+   "family": "cross-market / relative value",
+   "source": "Gatev, Goetzmann & Rouwenhorst 2006, RFS",
+   "data": "NQ 5m 2021-10+, ES 5m 2025-04-14+, VIX/VXN daily",
+   "params": {
+    "k": 2.0
+   },
+   "rules_text": null,
+   "neighbours": [
+    {
+     "params": {
+      "k": 1.5
+     },
+     "periods": [
+      {
+       "name": "2021-10..2025-12",
+       "trades": 43,
+       "per_week": 1.15,
+       "pf": 0.35,
+       "net": -1335.0,
+       "usd_month": -155.0,
+       "max_dd": 1676.0,
+       "win_pct": 9.3
+      },
+      {
+       "name": "2026H1",
+       "trades": 44,
+       "per_week": 1.7,
+       "pf": 0.48,
+       "net": -1023.0,
+       "usd_month": -172.0,
+       "max_dd": 1758.0,
+       "win_pct": 4.5
+      },
+      {
+       "name": "2026Jul1-Oct16",
+       "trades": 24,
+       "per_week": 1.56,
+       "pf": 1.6,
+       "net": 445.0,
+       "usd_month": 125.0,
+       "max_dd": 398.0,
+       "win_pct": 16.7
+      },
+      {
+       "name": "FRESH Oct17-Dec17",
+       "trades": 18,
+       "per_week": 2.03,
+       "pf": 2.99,
+       "net": 2026.0,
+       "usd_month": 995.0,
+       "max_dd": 1018.0,
+       "win_pct": 16.7
+      }
+     ]
+    },
+    {
+     "params": {
+      "k": 2.5
+     },
+     "periods": [
+      {
+       "name": "2021-10..2025-12",
+       "trades": 12,
+       "per_week": 0.32,
+       "pf": 0.31,
+       "net": -289.0,
+       "usd_month": -34.0,
+       "max_dd": 319.0,
+       "win_pct": 8.3
+      },
+      {
+       "name": "2026H1",
+       "trades": 12,
+       "per_week": 0.46,
+       "pf": 3.21,
+       "net": 1045.0,
+       "usd_month": 176.0,
+       "max_dd": 241.0,
+       "win_pct": 16.7
+      },
+      {
+       "name": "2026Jul1-Oct16",
+       "trades": 6,
+       "per_week": 0.39,
+       "pf": 0.0,
+       "net": -206.0,
+       "usd_month": -58.0,
+       "max_dd": 206.0,
+       "win_pct": 0.0
+      },
+      {
+       "name": "FRESH Oct17-Dec17",
+       "trades": 4,
+       "per_week": 0.45,
+       "pf": 0.0,
+       "net": -147.0,
+       "usd_month": -72.0,
+       "max_dd": 147.0,
+       "win_pct": 0.0
+      }
+     ]
+    }
+   ],
+   "variants": 3,
+   "periods": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 26,
+     "per_week": 0.69,
+     "pf": 0.87,
+     "net": -123.0,
+     "usd_month": -14.0,
+     "max_dd": 650.0,
+     "win_pct": 7.7
+    },
+    {
+     "name": "2026H1",
+     "trades": 21,
+     "per_week": 0.81,
+     "pf": 2.55,
+     "net": 952.0,
+     "usd_month": 160.0,
+     "max_dd": 434.0,
+     "win_pct": 23.8
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 12,
+     "per_week": 0.78,
+     "pf": 0.57,
+     "net": -223.0,
+     "usd_month": -63.0,
+     "max_dd": 399.0,
+     "win_pct": 8.3
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 7,
+     "per_week": 0.79,
+     "pf": 0.0,
+     "net": -427.0,
+     "usd_month": -210.0,
+     "max_dd": 427.0,
+     "win_pct": 0.0
+    }
+   ],
+   "es": {
+    "periods": [
+     {
+      "name": "2021-10..2025-12",
+      "trades": 26,
+      "per_week": 0.69,
+      "pf": 1.54,
+      "net": 724.0,
+      "usd_month": 84.0,
+      "max_dd": 569.0,
+      "win_pct": 53.8
+     },
+     {
+      "name": "2026H1",
+      "trades": 21,
+      "per_week": 0.81,
+      "pf": 0.53,
+      "net": -797.0,
+      "usd_month": -134.0,
+      "max_dd": 1017.0,
+      "win_pct": 38.1
+     },
+     {
+      "name": "2026Jul1-Oct16",
+      "trades": 12,
+      "per_week": 0.78,
+      "pf": 0.75,
+      "net": -179.0,
+      "usd_month": -50.0,
+      "max_dd": 381.0,
+      "win_pct": 25.0
+     },
+     {
+      "name": "FRESH Oct17-Dec17",
+      "trades": 7,
+      "per_week": 0.79,
+      "pf": 8.62,
+      "net": 1892.0,
+      "usd_month": 929.0,
+      "max_dd": 248.0,
+      "win_pct": 85.7
+     }
+    ]
+   },
+   "eval": {
+    "p50k": 21.2,
+    "days50k": 26.0,
+    "p25k": 28.2,
+    "days25k": 15.0
+   },
+   "corr_live": {
+    "lit_usd": 0.051,
+    "atlas_usd": -0.057,
+    "bots_usd": -0.016,
+    "days": 392
+   },
+   "placebo_p_side": 0.8905,
+   "placebo_p_time": 0.3532,
+   "holm_p_side": 1.0,
+   "holm_p_time": 1.0,
+   "dsr_lane": 0.0323,
+   "dsr_wave": 0.0068,
+   "dsr_how": "exact",
+   "month_share_max": 3.78,
+   "role": null,
+   "lane_verdict": "FAIL",
+   "lane_why": "2021-10..2025-12: 26 trades, PF 0.87, net $-123; 2026Jul1-Oct16: 12 trades, PF 0.57, net $-223; FRESH Oct17-Dec17: 7 trades, PF 0.0, net $-427; PARTIAL: ES starts 2025-04-14, 2021-24 not in the data; placebo side p 0.8905; placebo time p 0.3532; DSR 0.0323; neighbour {'k': 1.5} 2021-25 net $-1,335; neighbour {'k': 2.5} 2021-25 net $-289; best month share 3.78; 0.75 trades/week",
+   "rules": {
+    "periods": {
+     "ok": false,
+     "why": "2021-10..2025-12: net $-123, PF 0.87; 2026Jul1-Oct16: net $-223, PF 0.57; FRESH Oct17-Dec17: net $-427, PF 0.0"
+    },
+    "placebo_side": {
+     "ok": false,
+     "why": "p 0.8905 -> Holm 1.0000"
+    },
+    "placebo_time": {
+     "ok": false,
+     "why": "p 0.3532 -> Holm 1.0000"
+    },
+    "dsr": {
+     "ok": false,
+     "why": "0.0068"
+    },
+    "es": {
+     "ok": true,
+     "why": "ES 2021-25 net $724"
+    },
+    "neighbours": {
+     "ok": false,
+     "why": "neighbours 2021-25: $-1,335, $-289"
+    },
+    "month_share": {
+     "ok": true,
+     "why": "best month 4% of profit"
+    },
+    "trades_week": {
+     "ok": false,
+     "why": "0.69 trades a week (2021-25)"
+    },
+    "prop_fit": {
+     "ok": true,
+     "why": "shown"
+    }
+   },
+   "failed": [
+    "periods",
+    "placebo_side",
+    "placebo_time",
+    "dsr",
+    "neighbours",
+    "trades_week"
+   ],
+   "verdict": "FAIL",
+   "first_fail": "periods",
+   "net_2125": -123.0,
+   "pf_2125": 0.87,
+   "disagrees": false
+  },
+  {
+   "id": "auction-PHL",
+   "name": "Poor high / low repair",
+   "lane": "auction",
+   "family": "auction",
+   "source": "Dalton MoM: poor (flat, no tail) extreme = unfinished auction, revisited",
+   "data": "NQ 5m (TradingView NQ1!), profile from 5m bars",
+   "params": {
+    "main": 5.0
+   },
+   "rules_text": null,
+   "neighbours": [
+    {
+     "param": 2.5,
+     "periods": [
+      {
+       "name": "2021-10..2025-12",
+       "trades": 55,
+       "per_week": 0.25,
+       "pf": 1.3,
+       "net": 2606.0,
+       "usd_month": 52.0,
+       "max_dd": 2782.0,
+       "win_pct": 30.9
+      },
+      {
+       "name": "2026H1",
+       "trades": 2,
+       "per_week": 0.08,
+       "pf": 0.0,
+       "net": -545.0,
+       "usd_month": -92.0,
+       "max_dd": 545.0,
+       "win_pct": 0.0
+      },
+      {
+       "name": "2026Jul1-Oct16",
+       "trades": 5,
+       "per_week": 0.32,
+       "pf": 0.16,
+       "net": -680.0,
+       "usd_month": -192.0,
+       "max_dd": 814.0,
+       "win_pct": 20.0
+      },
+      {
+       "name": "FRESH Oct17-Dec17",
+       "trades": 2,
+       "per_week": 0.23,
+       "pf": 25.41,
+       "net": 632.0,
+       "usd_month": 310.0,
+       "max_dd": 26.0,
+       "win_pct": 50.0
+      }
+     ]
+    },
+    {
+     "param": 7.5,
+     "periods": [
+      {
+       "name": "2021-10..2025-12",
+       "trades": 185,
+       "per_week": 0.84,
+       "pf": 1.09,
+       "net": 2503.0,
+       "usd_month": 50.0,
+       "max_dd": 4339.0,
+       "win_pct": 33.0
+      },
+      {
+       "name": "2026H1",
+       "trades": 16,
+       "per_week": 0.62,
+       "pf": 0.17,
+       "net": -2576.0,
+       "usd_month": -433.0,
+       "max_dd": 2979.0,
+       "win_pct": 18.8
+      },
+      {
+       "name": "2026Jul1-Oct16",
+       "trades": 11,
+       "per_week": 0.71,
+       "pf": 0.11,
+       "net": -1835.0,
+       "usd_month": -517.0,
+       "max_dd": 1968.0,
+       "win_pct": 18.2
+      },
+      {
+       "name": "FRESH Oct17-Dec17",
+       "trades": 4,
+       "per_week": 0.45,
+       "pf": 1.42,
+       "net": 195.0,
+       "usd_month": 96.0,
+       "max_dd": 256.0,
+       "win_pct": 25.0
+      }
+     ]
+    }
+   ],
+   "variants": 3,
+   "periods": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 118,
+     "per_week": 0.54,
+     "pf": 0.91,
+     "net": -1724.0,
+     "usd_month": -34.0,
+     "max_dd": 4610.0,
+     "win_pct": 28.8
+    },
+    {
+     "name": "2026H1",
+     "trades": 9,
+     "per_week": 0.35,
+     "pf": 0.16,
+     "net": -1773.0,
+     "usd_month": -298.0,
+     "max_dd": 2106.0,
+     "win_pct": 11.1
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 5,
+     "per_week": 0.32,
+     "pf": 0.16,
+     "net": -680.0,
+     "usd_month": -192.0,
+     "max_dd": 814.0,
+     "win_pct": 20.0
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 5,
+     "per_week": 0.56,
+     "pf": 1.51,
+     "net": 238.0,
+     "usd_month": 117.0,
+     "max_dd": 256.0,
+     "win_pct": 40.0
+    }
+   ],
+   "es": {
+    "periods": [
+     {
+      "name": "2021-10..2025-12",
+      "trades": 28,
+      "per_week": 0.75,
+      "pf": 1.06,
+      "net": 265.0,
+      "usd_month": 31.0,
+      "max_dd": 2883.0,
+      "win_pct": 39.3
+     },
+     {
+      "name": "2026H1",
+      "trades": 16,
+      "per_week": 0.62,
+      "pf": 1.36,
+      "net": 912.0,
+      "usd_month": 153.0,
+      "max_dd": 1852.0,
+      "win_pct": 43.8
+     },
+     {
+      "name": "2026Jul1-Oct16",
+      "trades": 10,
+      "per_week": 0.65,
+      "pf": 3.32,
+      "net": 3116.0,
+      "usd_month": 878.0,
+      "max_dd": 1343.0,
+      "win_pct": 50.0
+     },
+     {
+      "name": "FRESH Oct17-Dec17",
+      "trades": 1,
+      "per_week": 0.11,
+      "pf": 0.0,
+      "net": -96.0,
+      "usd_month": -47.0,
+      "max_dd": 96.0,
+      "win_pct": 0.0
+     }
+    ],
+    "trades": 55,
+    "net_2021_25": 265.0,
+    "net_all": 4197.3,
+    "note": "ES 5m data starts 2025-04-14"
+   },
+   "eval": {
+    "p50k": 0.051,
+    "days50k": 31.0,
+    "p25k": 0.07,
+    "days25k": 16.0
+   },
+   "corr_live": {
+    "lit_usd": 0.006,
+    "atlas_usd": 0.018,
+    "bots_usd": 0.018,
+    "days": 1292
+   },
+   "placebo_p_side": 0.7562,
+   "placebo_p_time": 0.4527,
+   "holm_p_side": 1.0,
+   "holm_p_time": 1.0,
+   "dsr_lane": 0.0085,
+   "dsr_wave": 0.0,
+   "dsr_how": "approx",
+   "month_share_max": null,
+   "role": null,
+   "lane_verdict": "FAIL",
+   "lane_why": "2021-10..2025-12 PF 0.91 net $-1,724; 2026H1 PF 0.16 net $-1,773; 2026Jul1-Oct16 PF 0.16 net $-680; placebo p side 0.7562 / time 0.4527; DSR 0.0085; month share None; 0.54/wk",
+   "rules": {
+    "periods": {
+     "ok": false,
+     "why": "2021-10..2025-12: net $-1,724, PF 0.91; 2026H1: net $-1,773, PF 0.16; 2026Jul1-Oct16: net $-680, PF 0.16"
+    },
+    "placebo_side": {
+     "ok": false,
+     "why": "p 0.7562 -> Holm 1.0000"
+    },
+    "placebo_time": {
+     "ok": false,
+     "why": "p 0.4527 -> Holm 1.0000"
+    },
+    "dsr": {
+     "ok": false,
+     "why": "0.0"
+    },
+    "es": {
+     "ok": true,
+     "why": "ES 2021-25 net $265"
+    },
+    "neighbours": {
+     "ok": true,
+     "why": "neighbours 2021-25: $2,606, $2,503"
+    },
+    "month_share": {
+     "ok": false,
+     "why": "not shown"
+    },
+    "trades_week": {
+     "ok": false,
+     "why": "0.54 trades a week (2021-25)"
+    },
+    "prop_fit": {
+     "ok": true,
+     "why": "shown"
+    }
+   },
+   "failed": [
+    "periods",
+    "placebo_side",
+    "placebo_time",
+    "dsr",
+    "month_share",
+    "trades_week"
+   ],
+   "verdict": "FAIL",
+   "first_fail": "periods",
+   "net_2125": -1724.0,
+   "pf_2125": 0.91,
+   "disagrees": false
+  },
+  {
+   "id": "S3",
+   "name": "Opening gap 50% fill",
+   "lane": "revert",
+   "family": "revert",
+   "source": "Scott Andrews, Understanding Gaps (partial-fill odds)",
+   "data": "NQ+ES 5m signals, 5m fills",
+   "params": {
+    "hi": 0.005
+   },
+   "rules_text": null,
+   "neighbours": {
+    "down": {
+     "params": {
+      "hi": 0.0035
+     },
+     "periods": [
+      {
+       "name": "2021-10..2025-12",
+       "trades": 344,
+       "per_week": 1.57,
+       "pf": 0.67,
+       "net": -9515.0,
+       "usd_month": -189.0,
+       "max_dd": 10719.0,
+       "win_pct": 59.9
+      },
+      {
+       "name": "2026H1",
+       "trades": 36,
+       "per_week": 1.39,
+       "pf": 0.68,
+       "net": -948.0,
+       "usd_month": -159.0,
+       "max_dd": 1207.0,
+       "win_pct": 61.1
+      },
+      {
+       "name": "2026Jul1-Oct16",
+       "trades": 18,
+       "per_week": 1.17,
+       "pf": 1.92,
+       "net": 624.0,
+       "usd_month": 176.0,
+       "max_dd": 259.0,
+       "win_pct": 77.8
+      },
+      {
+       "name": "FRESH Oct17-Dec17",
+       "trades": 4,
+       "per_week": 0.45,
+       "pf": 0.18,
+       "net": -480.0,
+       "usd_month": -236.0,
+       "max_dd": 588.0,
+       "win_pct": 25.0
+      }
+     ]
+    },
+    "up": {
+     "params": {
+      "hi": 0.0075
+     },
+     "periods": [
+      {
+       "name": "2021-10..2025-12",
+       "trades": 649,
+       "per_week": 2.96,
+       "pf": 0.81,
+       "net": -9277.0,
+       "usd_month": -184.0,
+       "max_dd": 11489.0,
+       "win_pct": 63.5
+      },
+      {
+       "name": "2026H1",
+       "trades": 67,
+       "per_week": 2.59,
+       "pf": 0.6,
+       "net": -2834.0,
+       "usd_month": -477.0,
+       "max_dd": 3409.0,
+       "win_pct": 56.7
+      },
+      {
+       "name": "2026Jul1-Oct16",
+       "trades": 35,
+       "per_week": 2.27,
+       "pf": 1.83,
+       "net": 1532.0,
+       "usd_month": 432.0,
+       "max_dd": 479.0,
+       "win_pct": 77.1
+      },
+      {
+       "name": "FRESH Oct17-Dec17",
+       "trades": 19,
+       "per_week": 2.15,
+       "pf": 0.97,
+       "net": -56.0,
+       "usd_month": -28.0,
+       "max_dd": 517.0,
+       "win_pct": 63.2
+      }
+     ]
+    }
+   },
+   "variants": 3,
+   "periods": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 490,
+     "per_week": 2.23,
+     "pf": 0.76,
+     "net": -9007.0,
+     "usd_month": -178.0,
+     "max_dd": 10037.0,
+     "win_pct": 62.4
+    },
+    {
+     "name": "2026H1",
+     "trades": 49,
+     "per_week": 1.9,
+     "pf": 0.58,
+     "net": -1907.0,
+     "usd_month": -321.0,
+     "max_dd": 2296.0,
+     "win_pct": 57.1
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 23,
+     "per_week": 1.49,
+     "pf": 1.4,
+     "net": 473.0,
+     "usd_month": 133.0,
+     "max_dd": 440.0,
+     "win_pct": 73.9
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 13,
+     "per_week": 1.47,
+     "pf": 0.42,
+     "net": -940.0,
+     "usd_month": -461.0,
+     "max_dd": 940.0,
+     "win_pct": 46.2
+    }
+   ],
+   "es": {
+    "periods": [
+     {
+      "name": "2021-10..2025-12",
+      "trades": 92,
+      "per_week": 2.46,
+      "pf": 1.02,
+      "net": 105.0,
+      "usd_month": 12.0,
+      "max_dd": 836.0,
+      "win_pct": 69.6
+     },
+     {
+      "name": "2026H1",
+      "trades": 66,
+      "per_week": 2.55,
+      "pf": 0.78,
+      "net": -1033.0,
+      "usd_month": -174.0,
+      "max_dd": 1654.0,
+      "win_pct": 63.6
+     },
+     {
+      "name": "2026Jul1-Oct16",
+      "trades": 43,
+      "per_week": 2.79,
+      "pf": 0.63,
+      "net": -1281.0,
+      "usd_month": -361.0,
+      "max_dd": 1594.0,
+      "win_pct": 58.1
+     },
+     {
+      "name": "FRESH Oct17-Dec17",
+      "trades": 19,
+      "per_week": 2.15,
+      "pf": 0.55,
+      "net": -784.0,
+      "usd_month": -385.0,
+      "max_dd": 914.0,
+      "win_pct": 57.9
+     }
+    ]
+   },
+   "eval": {
+    "p50k": 0.001,
+    "days50k": 119.0,
+    "p25k": 0.013,
+    "days25k": 80.0
+   },
+   "corr_live": {
+    "lit_usd": 0.006,
+    "atlas_usd": 0.027,
+    "bots_usd": 0.025,
+    "days": 1292
+   },
+   "placebo_p_side": 0.592,
+   "placebo_p_time": 0.6866,
+   "holm_p_side": 1.0,
+   "holm_p_time": 1.0,
+   "dsr_lane": 0.0,
+   "dsr_wave": 0.0,
+   "dsr_how": "exact",
+   "month_share_max": null,
+   "role": null,
+   "lane_verdict": "FAIL",
+   "lane_why": "2021-10..2025-12 PF 0.76 net -9007.0; 2026H1 PF 0.58 net -1907.0; FRESH Oct17-Dec17 PF 0.42 net -940.0; placebo side p 0.592; placebo time p 0.6866; DSR 0.0; neighbour {'hi': 0.0035} 2021-25 net -9515.0; neighbour {'hi': 0.0075} 2021-25 net -9277.0; top month share None",
+   "rules": {
+    "periods": {
+     "ok": false,
+     "why": "2021-10..2025-12: net $-9,007, PF 0.76; 2026H1: net $-1,907, PF 0.58; FRESH Oct17-Dec17: net $-940, PF 0.42"
+    },
+    "placebo_side": {
+     "ok": false,
+     "why": "p 0.592 -> Holm 1.0000"
+    },
+    "placebo_time": {
+     "ok": false,
+     "why": "p 0.6866 -> Holm 1.0000"
+    },
+    "dsr": {
+     "ok": false,
+     "why": "0.0"
+    },
+    "es": {
+     "ok": true,
+     "why": "ES 2021-25 net $105"
+    },
+    "neighbours": {
+     "ok": false,
+     "why": "no neighbour results"
+    },
+    "month_share": {
+     "ok": false,
+     "why": "not shown"
+    },
+    "trades_week": {
+     "ok": true,
+     "why": "2.23 trades a week (2021-25)"
+    },
+    "prop_fit": {
+     "ok": true,
+     "why": "shown"
+    }
+   },
+   "failed": [
+    "periods",
+    "placebo_side",
+    "placebo_time",
+    "dsr",
+    "neighbours",
+    "month_share"
+   ],
+   "verdict": "FAIL",
+   "first_fail": "periods",
+   "net_2125": -9007.0,
+   "pf_2125": 0.76,
+   "disagrees": false
+  },
+  {
+   "id": "S6",
+   "name": "Raschke Holy Grail",
+   "lane": "revert",
+   "family": "revert",
+   "source": "Raschke & Connors, Street Smarts (1995)",
+   "data": "NQ+ES 5m signals, 5m fills",
+   "params": {
+    "adx_min": 30
+   },
+   "rules_text": null,
+   "neighbours": {
+    "down": {
+     "params": {
+      "adx_min": 25
+     },
+     "periods": [
+      {
+       "name": "2021-10..2025-12",
+       "trades": 684,
+       "per_week": 3.12,
+       "pf": 0.67,
+       "net": -28972.0,
+       "usd_month": -574.0,
+       "max_dd": 31161.0,
+       "win_pct": 45.9
+      },
+      {
+       "name": "2026H1",
+       "trades": 82,
+       "per_week": 3.17,
+       "pf": 0.86,
+       "net": -1403.0,
+       "usd_month": -236.0,
+       "max_dd": 2389.0,
+       "win_pct": 48.8
+      },
+      {
+       "name": "2026Jul1-Oct16",
+       "trades": 48,
+       "per_week": 3.11,
+       "pf": 0.92,
+       "net": -466.0,
+       "usd_month": -131.0,
+       "max_dd": 1264.0,
+       "win_pct": 43.8
+      },
+      {
+       "name": "FRESH Oct17-Dec17",
+       "trades": 21,
+       "per_week": 2.37,
+       "pf": 1.87,
+       "net": 2278.0,
+       "usd_month": 1119.0,
+       "max_dd": 1380.0,
+       "win_pct": 38.1
+      }
+     ]
+    },
+    "up": {
+     "params": {
+      "adx_min": 35
+     },
+     "periods": [
+      {
+       "name": "2021-10..2025-12",
+       "trades": 334,
+       "per_week": 1.52,
+       "pf": 0.61,
+       "net": -18765.0,
+       "usd_month": -372.0,
+       "max_dd": 21539.0,
+       "win_pct": 41.6
+      },
+      {
+       "name": "2026H1",
+       "trades": 38,
+       "per_week": 1.47,
+       "pf": 1.83,
+       "net": 2664.0,
+       "usd_month": 448.0,
+       "max_dd": 1164.0,
+       "win_pct": 60.5
+      },
+      {
+       "name": "2026Jul1-Oct16",
+       "trades": 26,
+       "per_week": 1.69,
+       "pf": 1.34,
+       "net": 1087.0,
+       "usd_month": 306.0,
+       "max_dd": 1321.0,
+       "win_pct": 42.3
+      },
+      {
+       "name": "FRESH Oct17-Dec17",
+       "trades": 9,
+       "per_week": 1.02,
+       "pf": 2.04,
+       "net": 1187.0,
+       "usd_month": 583.0,
+       "max_dd": 1146.0,
+       "win_pct": 22.2
+      }
+     ]
+    }
+   },
+   "variants": 3,
+   "periods": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 530,
+     "per_week": 2.42,
+     "pf": 0.68,
+     "net": -23702.0,
+     "usd_month": -470.0,
+     "max_dd": 25435.0,
+     "win_pct": 42.1
+    },
+    {
+     "name": "2026H1",
+     "trades": 58,
+     "per_week": 2.24,
+     "pf": 1.08,
+     "net": 550.0,
+     "usd_month": 92.0,
+     "max_dd": 2166.0,
+     "win_pct": 50.0
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 35,
+     "per_week": 2.27,
+     "pf": 1.05,
+     "net": 230.0,
+     "usd_month": 65.0,
+     "max_dd": 1525.0,
+     "win_pct": 40.0
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 17,
+     "per_week": 1.92,
+     "pf": 1.73,
+     "net": 1870.0,
+     "usd_month": 918.0,
+     "max_dd": 1808.0,
+     "win_pct": 29.4
+    }
+   ],
+   "es": {
+    "periods": [
+     {
+      "name": "2021-10..2025-12",
+      "trades": 75,
+      "per_week": 2.0,
+      "pf": 1.58,
+      "net": 5287.0,
+      "usd_month": 614.0,
+      "max_dd": 2567.0,
+      "win_pct": 54.7
+     },
+     {
+      "name": "2026H1",
+      "trades": 57,
+      "per_week": 2.2,
+      "pf": 1.31,
+      "net": 2318.0,
+      "usd_month": 390.0,
+      "max_dd": 2079.0,
+      "win_pct": 47.4
+     },
+     {
+      "name": "2026Jul1-Oct16",
+      "trades": 40,
+      "per_week": 2.59,
+      "pf": 0.89,
+      "net": -596.0,
+      "usd_month": -168.0,
+      "max_dd": 2217.0,
+      "win_pct": 52.5
+     },
+     {
+      "name": "FRESH Oct17-Dec17",
+      "trades": 19,
+      "per_week": 2.15,
+      "pf": 1.72,
+      "net": 1682.0,
+      "usd_month": 826.0,
+      "max_dd": 725.0,
+      "win_pct": 47.4
+     }
+    ]
+   },
+   "eval": {
+    "p50k": 0.081,
+    "days50k": 46.0,
+    "p25k": 0.139,
+    "days25k": 21.0
+   },
+   "corr_live": {
+    "lit_usd": -0.045,
+    "atlas_usd": -0.019,
+    "bots_usd": -0.037,
+    "days": 1292
+   },
+   "placebo_p_side": 0.5274,
+   "placebo_p_time": 0.791,
+   "holm_p_side": 1.0,
+   "holm_p_time": 1.0,
+   "dsr_lane": 0.0007,
+   "dsr_wave": 0.0002,
+   "dsr_how": "exact",
+   "month_share_max": null,
+   "role": null,
+   "lane_verdict": "FAIL",
+   "lane_why": "2021-10..2025-12 PF 0.68 net -23702.0; 2026H1 PF 1.08 net 550.0; 2026Jul1-Oct16 PF 1.05 net 230.0; placebo side p 0.5274; placebo time p 0.791; DSR 0.0007; neighbour {'adx_min': 25} 2021-25 net -28972.0; neighbour {'adx_min': 35} 2021-25 net -18765.0; top month share None",
+   "rules": {
+    "periods": {
+     "ok": false,
+     "why": "2021-10..2025-12: net $-23,702, PF 0.68; 2026H1: net $550, PF 1.08; 2026Jul1-Oct16: net $230, PF 1.05"
+    },
+    "placebo_side": {
+     "ok": false,
+     "why": "p 0.5274 -> Holm 1.0000"
+    },
+    "placebo_time": {
+     "ok": false,
+     "why": "p 0.791 -> Holm 1.0000"
+    },
+    "dsr": {
+     "ok": false,
+     "why": "0.0002"
+    },
+    "es": {
+     "ok": true,
+     "why": "ES 2021-25 net $5,287"
+    },
+    "neighbours": {
+     "ok": false,
+     "why": "no neighbour results"
+    },
+    "month_share": {
+     "ok": false,
+     "why": "not shown"
+    },
+    "trades_week": {
+     "ok": true,
+     "why": "2.42 trades a week (2021-25)"
+    },
+    "prop_fit": {
+     "ok": true,
+     "why": "shown"
+    }
+   },
+   "failed": [
+    "periods",
+    "placebo_side",
+    "placebo_time",
+    "dsr",
+    "neighbours",
+    "month_share"
+   ],
+   "verdict": "FAIL",
+   "first_fail": "periods",
+   "net_2125": -23702.0,
+   "pf_2125": 0.68,
+   "disagrees": false
+  },
+  {
+   "id": "auction-OTD",
+   "name": "Open-Test-Drive",
+   "lane": "auction",
+   "family": "auction",
+   "source": "Dalton MoM open types: test a reference, find no business, drive the other way",
+   "data": "NQ 5m (TradingView NQ1!), profile from 5m bars",
+   "params": {
+    "main": 3
+   },
+   "rules_text": null,
+   "neighbours": [
+    {
+     "param": 2,
+     "periods": [
+      {
+       "name": "2021-10..2025-12",
+       "trades": 144,
+       "per_week": 0.66,
+       "pf": 1.25,
+       "net": 4006.0,
+       "usd_month": 79.0,
+       "max_dd": 2102.0,
+       "win_pct": 45.8
+      },
+      {
+       "name": "2026H1",
+       "trades": 26,
+       "per_week": 1.01,
+       "pf": 0.76,
+       "net": -1091.0,
+       "usd_month": -183.0,
+       "max_dd": 2277.0,
+       "win_pct": 42.3
+      },
+      {
+       "name": "2026Jul1-Oct16",
+       "trades": 12,
+       "per_week": 0.78,
+       "pf": 0.57,
+       "net": -779.0,
+       "usd_month": -220.0,
+       "max_dd": 1002.0,
+       "win_pct": 33.3
+      },
+      {
+       "name": "FRESH Oct17-Dec17",
+       "trades": 5,
+       "per_week": 0.56,
+       "pf": 1.46,
+       "net": 466.0,
+       "usd_month": 229.0,
+       "max_dd": 606.0,
+       "win_pct": 40.0
+      }
+     ]
+    },
+    {
+     "param": 4,
+     "periods": [
+      {
+       "name": "2021-10..2025-12",
+       "trades": 117,
+       "per_week": 0.53,
+       "pf": 1.24,
+       "net": 3061.0,
+       "usd_month": 61.0,
+       "max_dd": 1590.0,
+       "win_pct": 46.2
+      },
+      {
+       "name": "2026H1",
+       "trades": 23,
+       "per_week": 0.89,
+       "pf": 0.5,
+       "net": -2345.0,
+       "usd_month": -394.0,
+       "max_dd": 3356.0,
+       "win_pct": 34.8
+      },
+      {
+       "name": "2026Jul1-Oct16",
+       "trades": 12,
+       "per_week": 0.78,
+       "pf": 0.57,
+       "net": -779.0,
+       "usd_month": -220.0,
+       "max_dd": 1002.0,
+       "win_pct": 33.3
+      },
+      {
+       "name": "FRESH Oct17-Dec17",
+       "trades": 6,
+       "per_week": 0.68,
+       "pf": 1.57,
+       "net": 589.0,
+       "usd_month": 289.0,
+       "max_dd": 606.0,
+       "win_pct": 50.0
+      }
+     ]
+    }
+   ],
+   "variants": 3,
+   "periods": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 134,
+     "per_week": 0.61,
+     "pf": 1.18,
+     "net": 2644.0,
+     "usd_month": 52.0,
+     "max_dd": 1932.0,
+     "win_pct": 45.5
+    },
+    {
+     "name": "2026H1",
+     "trades": 23,
+     "per_week": 0.89,
+     "pf": 0.42,
+     "net": -2819.0,
+     "usd_month": -474.0,
+     "max_dd": 3533.0,
+     "win_pct": 30.4
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 12,
+     "per_week": 0.78,
+     "pf": 0.57,
+     "net": -779.0,
+     "usd_month": -220.0,
+     "max_dd": 1002.0,
+     "win_pct": 33.3
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 6,
+     "per_week": 0.68,
+     "pf": 1.57,
+     "net": 589.0,
+     "usd_month": 289.0,
+     "max_dd": 606.0,
+     "win_pct": 50.0
+    }
+   ],
+   "es": {
+    "periods": [
+     {
+      "name": "2021-10..2025-12",
+      "trades": 26,
+      "per_week": 0.69,
+      "pf": 1.31,
+      "net": 900.0,
+      "usd_month": 105.0,
+      "max_dd": 721.0,
+      "win_pct": 42.3
+     },
+     {
+      "name": "2026H1",
+      "trades": 18,
+      "per_week": 0.7,
+      "pf": 1.3,
+      "net": 525.0,
+      "usd_month": 88.0,
+      "max_dd": 1038.0,
+      "win_pct": 38.9
+     },
+     {
+      "name": "2026Jul1-Oct16",
+      "trades": 8,
+      "per_week": 0.52,
+      "pf": 0.88,
+      "net": -71.0,
+      "usd_month": -20.0,
+      "max_dd": 358.0,
+      "win_pct": 50.0
+     },
+     {
+      "name": "FRESH Oct17-Dec17",
+      "trades": 6,
+      "per_week": 0.68,
+      "pf": 0.75,
+      "net": -219.0,
+      "usd_month": -107.0,
+      "max_dd": 518.0,
+      "win_pct": 16.7
+     }
+    ],
+    "trades": 58,
+    "net_2021_25": 900.0,
+    "net_all": 1135.1999999999996,
+    "note": "ES 5m data starts 2025-04-14"
+   },
+   "eval": {
+    "p50k": 0.0,
+    "days50k": null,
+    "p25k": 0.052,
+    "days25k": 30.0
+   },
+   "corr_live": {
+    "lit_usd": -0.03,
+    "atlas_usd": -0.028,
+    "bots_usd": -0.038,
+    "days": 1292
+   },
+   "placebo_p_side": 0.5373,
+   "placebo_p_time": 0.5423,
+   "holm_p_side": 1.0,
+   "holm_p_time": 1.0,
+   "dsr_lane": 0.0145,
+   "dsr_wave": 0.0001,
+   "dsr_how": "approx",
+   "month_share_max": null,
+   "role": null,
+   "lane_verdict": "FAIL",
+   "lane_why": "2026H1 PF 0.42 net $-2,819; 2026Jul1-Oct16 PF 0.57 net $-779; placebo p side 0.5373 / time 0.5423; DSR 0.0145; month share None; 0.61/wk",
+   "rules": {
+    "periods": {
+     "ok": false,
+     "why": "2026H1: net $-2,819, PF 0.42; 2026Jul1-Oct16: net $-779, PF 0.57"
+    },
+    "placebo_side": {
+     "ok": false,
+     "why": "p 0.5373 -> Holm 1.0000"
+    },
+    "placebo_time": {
+     "ok": false,
+     "why": "p 0.5423 -> Holm 1.0000"
+    },
+    "dsr": {
+     "ok": false,
+     "why": "0.0001"
+    },
+    "es": {
+     "ok": true,
+     "why": "ES 2021-25 net $900"
+    },
+    "neighbours": {
+     "ok": true,
+     "why": "neighbours 2021-25: $4,006, $3,061"
+    },
+    "month_share": {
+     "ok": false,
+     "why": "not shown"
+    },
+    "trades_week": {
+     "ok": false,
+     "why": "0.61 trades a week (2021-25)"
+    },
+    "prop_fit": {
+     "ok": false,
+     "why": "missing: days50k"
+    }
+   },
+   "failed": [
+    "periods",
+    "placebo_side",
+    "placebo_time",
+    "dsr",
+    "month_share",
+    "trades_week",
+    "prop_fit"
+   ],
+   "verdict": "FAIL",
+   "first_fail": "periods",
+   "net_2125": 2644.0,
+   "pf_2125": 1.18,
+   "disagrees": false
+  },
+  {
+   "id": "C3",
+   "name": "Variance risk premium long",
+   "lane": "calendar",
+   "family": "calendar",
+   "source": "Bollerslev, Tauchen & Zhou 2009 RFS",
+   "data": "NQ 5m 2021-10..2026-12 (ES 5m from 2025-04-14)",
+   "params": {
+    "q": 0.6666666666666666
+   },
+   "rules_text": null,
+   "neighbours": [
+    {
+     "params": {
+      "q": 0.6
+     },
+     "variants": 1,
+     "periods": [
+      {
+       "name": "2021-10..2025-12",
+       "trades": 394,
+       "per_week": 1.8,
+       "pf": 1.05,
+       "net": 3069.0,
+       "usd_month": 61.0,
+       "max_dd": 5428.0,
+       "win_pct": 53.3
+      },
+      {
+       "name": "2026H1",
+       "trades": 75,
+       "per_week": 2.9,
+       "pf": 1.41,
+       "net": 7006.0,
+       "usd_month": 1178.0,
+       "max_dd": 2821.0,
+       "win_pct": 53.3
+      },
+      {
+       "name": "2026Jul1-Oct16",
+       "trades": 26,
+       "per_week": 1.69,
+       "pf": 0.77,
+       "net": -2010.0,
+       "usd_month": -567.0,
+       "max_dd": 4117.0,
+       "win_pct": 50.0
+      },
+      {
+       "name": "FRESH Oct17-Dec17",
+       "trades": 21,
+       "per_week": 2.37,
+       "pf": 0.95,
+       "net": -414.0,
+       "usd_month": -203.0,
+       "max_dd": 4345.0,
+       "win_pct": 47.6
+      }
+     ]
+    },
+    {
+     "params": {
+      "q": 0.75
+     },
+     "variants": 1,
+     "periods": [
+      {
+       "name": "2021-10..2025-12",
+       "trades": 225,
+       "per_week": 1.03,
+       "pf": 1.02,
+       "net": 663.0,
+       "usd_month": 13.0,
+       "max_dd": 5853.0,
+       "win_pct": 53.3
+      },
+      {
+       "name": "2026H1",
+       "trades": 54,
+       "per_week": 2.09,
+       "pf": 1.31,
+       "net": 4087.0,
+       "usd_month": 687.0,
+       "max_dd": 2222.0,
+       "win_pct": 51.9
+      },
+      {
+       "name": "2026Jul1-Oct16",
+       "trades": 13,
+       "per_week": 0.84,
+       "pf": 0.65,
+       "net": -1896.0,
+       "usd_month": -535.0,
+       "max_dd": 3281.0,
+       "win_pct": 53.8
+      },
+      {
+       "name": "FRESH Oct17-Dec17",
+       "trades": 19,
+       "per_week": 2.15,
+       "pf": 1.06,
+       "net": 492.0,
+       "usd_month": 241.0,
+       "max_dd": 3606.0,
+       "win_pct": 52.6
+      }
+     ]
+    }
+   ],
+   "variants": 4,
+   "periods": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 338,
+     "per_week": 1.54,
+     "pf": 1.02,
+     "net": 840.0,
+     "usd_month": 17.0,
+     "max_dd": 5796.0,
+     "win_pct": 52.7
+    },
+    {
+     "name": "2026H1",
+     "trades": 68,
+     "per_week": 2.63,
+     "pf": 1.55,
+     "net": 7923.0,
+     "usd_month": 1333.0,
+     "max_dd": 2294.0,
+     "win_pct": 54.4
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 22,
+     "per_week": 1.43,
+     "pf": 0.91,
+     "net": -594.0,
+     "usd_month": -167.0,
+     "max_dd": 4117.0,
+     "win_pct": 54.5
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 21,
+     "per_week": 2.37,
+     "pf": 0.95,
+     "net": -414.0,
+     "usd_month": -203.0,
+     "max_dd": 4345.0,
+     "win_pct": 47.6
+    }
+   ],
+   "es": {
+    "periods": [
+     {
+      "name": "2021-10..2025-12",
+      "trades": 25,
+      "per_week": 0.67,
+      "pf": 0.57,
+      "net": -1671.0,
+      "usd_month": -194.0,
+      "max_dd": 2581.0,
+      "win_pct": 44.0
+     },
+     {
+      "name": "2026H1",
+      "trades": 38,
+      "per_week": 1.47,
+      "pf": 0.92,
+      "net": -475.0,
+      "usd_month": -80.0,
+      "max_dd": 2883.0,
+      "win_pct": 47.4
+     },
+     {
+      "name": "2026Jul1-Oct16",
+      "trades": 17,
+      "per_week": 1.1,
+      "pf": 0.89,
+      "net": -232.0,
+      "usd_month": -65.0,
+      "max_dd": 689.0,
+      "win_pct": 52.9
+     },
+     {
+      "name": "FRESH Oct17-Dec17",
+      "trades": 22,
+      "per_week": 2.48,
+      "pf": 0.76,
+      "net": -1205.0,
+      "usd_month": -592.0,
+      "max_dd": 2411.0,
+      "win_pct": 45.5
+     }
+    ],
+    "trades": 102
+   },
+   "eval": {
+    "p50k": null,
+    "days50k": null,
+    "p25k": 68.0,
+    "days25k": 69
+   },
+   "corr_live": {
+    "lit_usd": 0.014,
+    "atlas_usd": -0.042,
+    "bots_usd": -0.028,
+    "days": 1292
+   },
+   "placebo_p_side": 0.2388,
+   "placebo_p_time": 0.1692,
+   "holm_p_side": 1.0,
+   "holm_p_time": 1.0,
+   "dsr_lane": 0.1128,
+   "dsr_wave": 0.0034,
+   "dsr_how": "approx",
+   "month_share_max": 0.357,
+   "role": null,
+   "lane_verdict": "FAIL",
+   "lane_why": "net<=0 or PF<1.15 in 2021-10..2025-12, 2026Jul1-Oct16, FRESH Oct17-Dec17; placebo p side 0.2388 / time 0.1692; DSR 0.1128; ES 2025 Apr-Dec net -1671.0; trades/wk 1.5/2.6/1.4/2.4 (filter / add-on, not standalone)",
+   "rules": {
+    "periods": {
+     "ok": false,
+     "why": "2021-10..2025-12: net $840, PF 1.02; 2026Jul1-Oct16: net $-594, PF 0.91; FRESH Oct17-Dec17: net $-414, PF 0.95"
+    },
+    "placebo_side": {
+     "ok": false,
+     "why": "p 0.2388 -> Holm 1.0000"
+    },
+    "placebo_time": {
+     "ok": false,
+     "why": "p 0.1692 -> Holm 1.0000"
+    },
+    "dsr": {
+     "ok": false,
+     "why": "0.0034"
+    },
+    "es": {
+     "ok": false,
+     "why": "ES 2021-25 net $-1,671"
+    },
+    "neighbours": {
+     "ok": true,
+     "why": "neighbours 2021-25: $3,069, $663"
+    },
+    "month_share": {
+     "ok": true,
+     "why": "best month 36% of profit"
+    },
+    "trades_week": {
+     "ok": false,
+     "why": "1.54 trades a week (2021-25)"
+    },
+    "prop_fit": {
+     "ok": false,
+     "why": "missing: p50k, days50k"
+    }
+   },
+   "failed": [
+    "periods",
+    "placebo_side",
+    "placebo_time",
+    "dsr",
+    "es",
+    "trades_week",
+    "prop_fit"
+   ],
+   "verdict": "FAIL",
+   "first_fail": "periods",
+   "net_2125": 840.0,
+   "pf_2125": 1.02,
+   "disagrees": false
+  },
+  {
+   "id": "C2",
+   "name": "VIX term-structure backwardation long",
+   "lane": "calendar",
+   "family": "calendar",
+   "source": "Fassas & Hourvouliades 2019 JRFM; Johnson 2017 JFQA",
+   "data": "NQ 5m 2021-10..2026-12 (ES 5m from 2025-04-14)",
+   "params": {
+    "thr": 1.0
+   },
+   "rules_text": null,
+   "neighbours": [
+    {
+     "params": {
+      "thr": 0.95
+     },
+     "variants": 1,
+     "periods": [
+      {
+       "name": "2021-10..2025-12",
+       "trades": 229,
+       "per_week": 1.04,
+       "pf": 0.97,
+       "net": -1491.0,
+       "usd_month": -30.0,
+       "max_dd": 8510.0,
+       "win_pct": 52.4
+      },
+      {
+       "name": "2026H1",
+       "trades": 24,
+       "per_week": 0.93,
+       "pf": 1.62,
+       "net": 4286.0,
+       "usd_month": 721.0,
+       "max_dd": 3371.0,
+       "win_pct": 50.0
+      },
+      {
+       "name": "2026Jul1-Oct16",
+       "trades": 1,
+       "per_week": 0.06,
+       "pf": Infinity,
+       "net": 2051.0,
+       "usd_month": 578.0,
+       "max_dd": 0.0,
+       "win_pct": 100.0
+      },
+      {
+       "name": "FRESH Oct17-Dec17",
+       "trades": 25,
+       "per_week": 2.82,
+       "pf": 1.21,
+       "net": 2333.0,
+       "usd_month": 1145.0,
+       "max_dd": 4774.0,
+       "win_pct": 52.0
+      }
+     ]
+    },
+    {
+     "params": {
+      "thr": 1.05
+     },
+     "variants": 1,
+     "periods": [
+      {
+       "name": "2021-10..2025-12",
+       "trades": 13,
+       "per_week": 0.06,
+       "pf": 1.07,
+       "net": 408.0,
+       "usd_month": 8.0,
+       "max_dd": 3140.0,
+       "win_pct": 38.5
+      },
+      {
+       "name": "2026H1",
+       "trades": 3,
+       "per_week": 0.12,
+       "pf": 1.63,
+       "net": 610.0,
+       "usd_month": 103.0,
+       "max_dd": 967.0,
+       "win_pct": 33.3
+      },
+      {
+       "name": "2026Jul1-Oct16",
+       "trades": 0,
+       "per_week": 0.0,
+       "pf": null,
+       "net": 0.0,
+       "usd_month": 0.0,
+       "max_dd": 0.0,
+       "win_pct": null
+      },
+      {
+       "name": "FRESH Oct17-Dec17",
+       "trades": 5,
+       "per_week": 0.56,
+       "pf": 2.95,
+       "net": 3142.0,
+       "usd_month": 1543.0,
+       "max_dd": 1612.0,
+       "win_pct": 80.0
+      }
+     ]
+    }
+   ],
+   "variants": 4,
+   "periods": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 54,
+     "per_week": 0.25,
+     "pf": 1.01,
+     "net": 243.0,
+     "usd_month": 5.0,
+     "max_dd": 5575.0,
+     "win_pct": 51.9
+    },
+    {
+     "name": "2026H1",
+     "trades": 10,
+     "per_week": 0.39,
+     "pf": 1.32,
+     "net": 860.0,
+     "usd_month": 145.0,
+     "max_dd": 2661.0,
+     "win_pct": 40.0
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 0,
+     "per_week": 0.0,
+     "pf": null,
+     "net": 0.0,
+     "usd_month": 0.0,
+     "max_dd": 0.0,
+     "win_pct": null
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 11,
+     "per_week": 1.24,
+     "pf": 1.06,
+     "net": 401.0,
+     "usd_month": 197.0,
+     "max_dd": 3863.0,
+     "win_pct": 45.5
+    }
+   ],
+   "es": {
+    "periods": [
+     {
+      "name": "2021-10..2025-12",
+      "trades": 3,
+      "per_week": 0.08,
+      "pf": 1.15,
+      "net": 58.0,
+      "usd_month": 7.0,
+      "max_dd": 399.0,
+      "win_pct": 66.7
+     },
+     {
+      "name": "2026H1",
+      "trades": 10,
+      "per_week": 0.39,
+      "pf": 1.32,
+      "net": 459.0,
+      "usd_month": 77.0,
+      "max_dd": 1455.0,
+      "win_pct": 40.0
+     },
+     {
+      "name": "2026Jul1-Oct16",
+      "trades": 0,
+      "per_week": 0.0,
+      "pf": null,
+      "net": 0.0,
+      "usd_month": 0.0,
+      "max_dd": 0.0,
+      "win_pct": null
+     },
+     {
+      "name": "FRESH Oct17-Dec17",
+      "trades": 11,
+      "per_week": 1.24,
+      "pf": 1.05,
+      "net": 142.0,
+      "usd_month": 70.0,
+      "max_dd": 1750.0,
+      "win_pct": 54.5
+     }
+    ],
+    "trades": 24
+   },
+   "eval": {
+    "p50k": null,
+    "days50k": null,
+    "p25k": null,
+    "days25k": null
+   },
+   "corr_live": {
+    "lit_usd": -0.008,
+    "atlas_usd": -0.023,
+    "bots_usd": -0.023,
+    "days": 1292
+   },
+   "placebo_p_side": 0.3184,
+   "placebo_p_time": 0.199,
+   "holm_p_side": 1.0,
+   "holm_p_time": 1.0,
+   "dsr_lane": 0.0409,
+   "dsr_wave": 0.0006,
+   "dsr_how": "approx",
+   "month_share_max": 1.085,
+   "role": null,
+   "lane_verdict": "FAIL",
+   "lane_why": "net<=0 or PF<1.15 in 2021-10..2025-12, 2026Jul1-Oct16, FRESH Oct17-Dec17; placebo p side 0.3184 / time 0.199; DSR 0.0409; neighbour {'thr': 0.95} 2021-25 net -1491; top month share 1.085; trades/wk 0.2/0.4/0.0/1.2 (filter / add-on, not standalone)",
+   "rules": {
+    "periods": {
+     "ok": false,
+     "why": "2021-10..2025-12: net $243, PF 1.01; 2026Jul1-Oct16: no trades/data; FRESH Oct17-Dec17: net $401, PF 1.06"
+    },
+    "placebo_side": {
+     "ok": false,
+     "why": "p 0.3184 -> Holm 1.0000"
+    },
+    "placebo_time": {
+     "ok": false,
+     "why": "p 0.199 -> Holm 1.0000"
+    },
+    "dsr": {
+     "ok": false,
+     "why": "0.0006"
+    },
+    "es": {
+     "ok": true,
+     "why": "ES 2021-25 net $58"
+    },
+    "neighbours": {
+     "ok": false,
+     "why": "neighbours 2021-25: $-1,491, $408"
+    },
+    "month_share": {
+     "ok": true,
+     "why": "best month 1% of profit"
+    },
+    "trades_week": {
+     "ok": false,
+     "why": "0.25 trades a week (2021-25)"
+    },
+    "prop_fit": {
+     "ok": false,
+     "why": "missing: p50k, days50k, p25k, days25k"
+    }
+   },
+   "failed": [
+    "periods",
+    "placebo_side",
+    "placebo_time",
+    "dsr",
+    "neighbours",
+    "trades_week",
+    "prop_fit"
+   ],
+   "verdict": "FAIL",
+   "first_fail": "periods",
+   "net_2125": 243.0,
+   "pf_2125": 1.01,
+   "disagrees": false
+  },
+  {
+   "id": "S10",
+   "name": "Prior-day close magnet",
+   "lane": "revert",
+   "family": "revert",
+   "source": "First-principles: the prior close is the next session's most-referenced price",
+   "data": "NQ+ES 5m signals, 5m fills",
+   "params": {
+    "katr": 0.5
+   },
+   "rules_text": null,
+   "neighbours": {
+    "down": {
+     "params": {
+      "katr": 0.35
+     },
+     "periods": [
+      {
+       "name": "2021-10..2025-12",
+       "trades": 198,
+       "per_week": 0.9,
+       "pf": 0.92,
+       "net": -1810.0,
+       "usd_month": -36.0,
+       "max_dd": 8049.0,
+       "win_pct": 54.0
+      },
+      {
+       "name": "2026H1",
+       "trades": 12,
+       "per_week": 0.46,
+       "pf": 0.37,
+       "net": -955.0,
+       "usd_month": -161.0,
+       "max_dd": 1220.0,
+       "win_pct": 41.7
+      },
+      {
+       "name": "2026Jul1-Oct16",
+       "trades": 13,
+       "per_week": 0.84,
+       "pf": 3.79,
+       "net": 2031.0,
+       "usd_month": 572.0,
+       "max_dd": 548.0,
+       "win_pct": 69.2
+      },
+      {
+       "name": "FRESH Oct17-Dec17",
+       "trades": 11,
+       "per_week": 1.24,
+       "pf": 0.38,
+       "net": -1349.0,
+       "usd_month": -662.0,
+       "max_dd": 1949.0,
+       "win_pct": 36.4
+      }
+     ]
+    },
+    "up": {
+     "params": {
+      "katr": 0.65
+     },
+     "periods": [
+      {
+       "name": "2021-10..2025-12",
+       "trades": 429,
+       "per_week": 1.96,
+       "pf": 0.93,
+       "net": -4553.0,
+       "usd_month": -90.0,
+       "max_dd": 13250.0,
+       "win_pct": 41.0
+      },
+      {
+       "name": "2026H1",
+       "trades": 40,
+       "per_week": 1.55,
+       "pf": 0.65,
+       "net": -1968.0,
+       "usd_month": -331.0,
+       "max_dd": 3114.0,
+       "win_pct": 35.0
+      },
+      {
+       "name": "2026Jul1-Oct16",
+       "trades": 26,
+       "per_week": 1.69,
+       "pf": 6.54,
+       "net": 14752.0,
+       "usd_month": 4158.0,
+       "max_dd": 913.0,
+       "win_pct": 53.8
+      },
+      {
+       "name": "FRESH Oct17-Dec17",
+       "trades": 18,
+       "per_week": 2.03,
+       "pf": 0.34,
+       "net": -2712.0,
+       "usd_month": -1331.0,
+       "max_dd": 3431.0,
+       "win_pct": 27.8
+      }
+     ]
+    }
+   },
+   "variants": 3,
+   "periods": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 328,
+     "per_week": 1.49,
+     "pf": 0.99,
+     "net": -236.0,
+     "usd_month": -5.0,
+     "max_dd": 10232.0,
+     "win_pct": 46.3
+    },
+    {
+     "name": "2026H1",
+     "trades": 28,
+     "per_week": 1.08,
+     "pf": 0.6,
+     "net": -1398.0,
+     "usd_month": -235.0,
+     "max_dd": 2380.0,
+     "win_pct": 35.7
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 17,
+     "per_week": 1.1,
+     "pf": 2.58,
+     "net": 2387.0,
+     "usd_month": 673.0,
+     "max_dd": 736.0,
+     "win_pct": 58.8
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 15,
+     "per_week": 1.69,
+     "pf": 0.23,
+     "net": -2758.0,
+     "usd_month": -1354.0,
+     "max_dd": 2956.0,
+     "win_pct": 26.7
+    }
+   ],
+   "es": {
+    "periods": [
+     {
+      "name": "2021-10..2025-12",
+      "trades": 61,
+      "per_week": 1.63,
+      "pf": 1.09,
+      "net": 706.0,
+      "usd_month": 82.0,
+      "max_dd": 2359.0,
+      "win_pct": 49.2
+     },
+     {
+      "name": "2026H1",
+      "trades": 40,
+      "per_week": 1.55,
+      "pf": 0.83,
+      "net": -839.0,
+      "usd_month": -141.0,
+      "max_dd": 2493.0,
+      "win_pct": 47.5
+     },
+     {
+      "name": "2026Jul1-Oct16",
+      "trades": 26,
+      "per_week": 1.69,
+      "pf": 0.66,
+      "net": -1471.0,
+      "usd_month": -415.0,
+      "max_dd": 2157.0,
+      "win_pct": 34.6
+     },
+     {
+      "name": "FRESH Oct17-Dec17",
+      "trades": 15,
+      "per_week": 1.69,
+      "pf": 0.41,
+      "net": -1139.0,
+      "usd_month": -559.0,
+      "max_dd": 1593.0,
+      "win_pct": 40.0
+     }
+    ]
+   },
+   "eval": {
+    "p50k": 0.086,
+    "days50k": 70.0,
+    "p25k": 0.263,
+    "days25k": 41.0
+   },
+   "corr_live": {
+    "lit_usd": -0.01,
+    "atlas_usd": 0.018,
+    "bots_usd": 0.01,
+    "days": 1292
+   },
+   "placebo_p_side": 0.3035,
+   "placebo_p_time": 0.2886,
+   "holm_p_side": 1.0,
+   "holm_p_time": 1.0,
+   "dsr_lane": 0.0093,
+   "dsr_wave": 0.0024,
+   "dsr_how": "exact",
+   "month_share_max": null,
+   "role": null,
+   "lane_verdict": "FAIL",
+   "lane_why": "2021-10..2025-12 PF 0.99 net -236.0; 2026H1 PF 0.6 net -1398.0; FRESH Oct17-Dec17 PF 0.23 net -2758.0; placebo side p 0.3035; placebo time p 0.2886; DSR 0.0093; neighbour {'katr': 0.35} 2021-25 net -1810.0; neighbour {'katr': 0.65} 2021-25 net -4553.0; top month share None",
+   "rules": {
+    "periods": {
+     "ok": false,
+     "why": "2021-10..2025-12: net $-236, PF 0.99; 2026H1: net $-1,398, PF 0.6; FRESH Oct17-Dec17: net $-2,758, PF 0.23"
+    },
+    "placebo_side": {
+     "ok": false,
+     "why": "p 0.3035 -> Holm 1.0000"
+    },
+    "placebo_time": {
+     "ok": false,
+     "why": "p 0.2886 -> Holm 1.0000"
+    },
+    "dsr": {
+     "ok": false,
+     "why": "0.0024"
+    },
+    "es": {
+     "ok": true,
+     "why": "ES 2021-25 net $706"
+    },
+    "neighbours": {
+     "ok": false,
+     "why": "no neighbour results"
+    },
+    "month_share": {
+     "ok": false,
+     "why": "not shown"
+    },
+    "trades_week": {
+     "ok": false,
+     "why": "1.49 trades a week (2021-25)"
+    },
+    "prop_fit": {
+     "ok": true,
+     "why": "shown"
+    }
+   },
+   "failed": [
+    "periods",
+    "placebo_side",
+    "placebo_time",
+    "dsr",
+    "neighbours",
+    "month_share",
+    "trades_week"
+   ],
+   "verdict": "FAIL",
+   "first_fail": "periods",
+   "net_2125": -236.0,
+   "pf_2125": 0.99,
+   "disagrees": false
+  },
+  {
+   "id": "XM-S2",
+   "name": "ES-confirms-NQ 30-min ORB",
+   "lane": "xmarket",
+   "family": "cross-market / relative value",
+   "source": "Crabel 1990 ORB + Murphy 1991 intermarket confirmation",
+   "data": "NQ 5m 2021-10+, ES 5m 2025-04-14+, VIX/VXN daily",
+   "params": {
+    "orm": 30
+   },
+   "rules_text": null,
+   "neighbours": [
+    {
+     "params": {
+      "orm": 15
+     },
+     "periods": [
+      {
+       "name": "2021-10..2025-12",
+       "trades": 141,
+       "per_week": 3.77,
+       "pf": 0.98,
+       "net": -227.0,
+       "usd_month": -26.0,
+       "max_dd": 2385.0,
+       "win_pct": 61.0
+      },
+      {
+       "name": "2026H1",
+       "trades": 92,
+       "per_week": 3.56,
+       "pf": 1.02,
+       "net": 230.0,
+       "usd_month": 39.0,
+       "max_dd": 3275.0,
+       "win_pct": 58.7
+      },
+      {
+       "name": "2026Jul1-Oct16",
+       "trades": 60,
+       "per_week": 3.89,
+       "pf": 1.06,
+       "net": 354.0,
+       "usd_month": 100.0,
+       "max_dd": 1845.0,
+       "win_pct": 53.3
+      },
+      {
+       "name": "FRESH Oct17-Dec17",
+       "trades": 32,
+       "per_week": 3.61,
+       "pf": 0.74,
+       "net": -1888.0,
+       "usd_month": -927.0,
+       "max_dd": 3495.0,
+       "win_pct": 46.9
+      }
+     ]
+    },
+    {
+     "params": {
+      "orm": 60
+     },
+     "periods": [
+      {
+       "name": "2021-10..2025-12",
+       "trades": 94,
+       "per_week": 2.51,
+       "pf": 1.14,
+       "net": 1063.0,
+       "usd_month": 123.0,
+       "max_dd": 1959.0,
+       "win_pct": 57.4
+      },
+      {
+       "name": "2026H1",
+       "trades": 67,
+       "per_week": 2.59,
+       "pf": 1.14,
+       "net": 1138.0,
+       "usd_month": 191.0,
+       "max_dd": 1870.0,
+       "win_pct": 55.2
+      },
+      {
+       "name": "2026Jul1-Oct16",
+       "trades": 26,
+       "per_week": 1.69,
+       "pf": 0.56,
+       "net": -1944.0,
+       "usd_month": -548.0,
+       "max_dd": 3080.0,
+       "win_pct": 34.6
+      },
+      {
+       "name": "FRESH Oct17-Dec17",
+       "trades": 16,
+       "per_week": 1.81,
+       "pf": 2.34,
+       "net": 2712.0,
+       "usd_month": 1331.0,
+       "max_dd": 1167.0,
+       "win_pct": 62.5
+      }
+     ]
+    }
+   ],
+   "variants": 4,
+   "periods": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 125,
+     "per_week": 3.34,
+     "pf": 0.91,
+     "net": -999.0,
+     "usd_month": -116.0,
+     "max_dd": 3335.0,
+     "win_pct": 57.6
+    },
+    {
+     "name": "2026H1",
+     "trades": 82,
+     "per_week": 3.17,
+     "pf": 1.09,
+     "net": 918.0,
+     "usd_month": 154.0,
+     "max_dd": 3019.0,
+     "win_pct": 56.1
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 43,
+     "per_week": 2.79,
+     "pf": 1.07,
+     "net": 330.0,
+     "usd_month": 93.0,
+     "max_dd": 1278.0,
+     "win_pct": 46.5
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 24,
+     "per_week": 2.71,
+     "pf": 1.97,
+     "net": 3250.0,
+     "usd_month": 1596.0,
+     "max_dd": 981.0,
+     "win_pct": 62.5
+    }
+   ],
+   "es": {
+    "periods": [
+     {
+      "name": "2021-10..2025-12",
+      "trades": 96,
+      "per_week": 2.56,
+      "pf": 0.8,
+      "net": -1137.0,
+      "usd_month": -132.0,
+      "max_dd": 2601.0,
+      "win_pct": 53.1
+     },
+     {
+      "name": "2026H1",
+      "trades": 79,
+      "per_week": 3.06,
+      "pf": 0.93,
+      "net": -351.0,
+      "usd_month": -59.0,
+      "max_dd": 1263.0,
+      "win_pct": 53.2
+     },
+     {
+      "name": "2026Jul1-Oct16",
+      "trades": 34,
+      "per_week": 2.2,
+      "pf": 0.88,
+      "net": -218.0,
+      "usd_month": -62.0,
+      "max_dd": 974.0,
+      "win_pct": 61.8
+     },
+     {
+      "name": "FRESH Oct17-Dec17",
+      "trades": 19,
+      "per_week": 2.15,
+      "pf": 2.07,
+      "net": 998.0,
+      "usd_month": 490.0,
+      "max_dd": 596.0,
+      "win_pct": 68.4
+     }
+    ]
+   },
+   "eval": {
+    "p50k": 11.2,
+    "days50k": 43.0,
+    "p25k": 37.6,
+    "days25k": 25.0
+   },
+   "corr_live": {
+    "lit_usd": 0.023,
+    "atlas_usd": -0.018,
+    "bots_usd": -0.002,
+    "days": 392
+   },
+   "placebo_p_side": 0.2985,
+   "placebo_p_time": 0.0995,
+   "holm_p_side": 1.0,
+   "holm_p_time": 1.0,
+   "dsr_lane": 0.1119,
+   "dsr_wave": 0.0346,
+   "dsr_how": "exact",
+   "month_share_max": 0.513,
+   "role": null,
+   "lane_verdict": "FAIL",
+   "lane_why": "2021-10..2025-12: 125 trades, PF 0.91, net $-999; 2026H1: 82 trades, PF 1.09, net $918; 2026Jul1-Oct16: 43 trades, PF 1.07, net $330; PARTIAL: ES starts 2025-04-14, 2021-24 not in the data; placebo side p 0.2985; placebo time p 0.0995; DSR 0.1119; ES 2025 net $-1,137; neighbour {'orm': 15} 2021-25 net $-227; best month share 0.513",
+   "rules": {
+    "periods": {
+     "ok": false,
+     "why": "2021-10..2025-12: net $-999, PF 0.91; 2026H1: net $918, PF 1.09; 2026Jul1-Oct16: net $330, PF 1.07"
+    },
+    "placebo_side": {
+     "ok": false,
+     "why": "p 0.2985 -> Holm 1.0000"
+    },
+    "placebo_time": {
+     "ok": false,
+     "why": "p 0.0995 -> Holm 1.0000"
+    },
+    "dsr": {
+     "ok": false,
+     "why": "0.0346"
+    },
+    "es": {
+     "ok": false,
+     "why": "ES 2021-25 net $-1,137"
+    },
+    "neighbours": {
+     "ok": false,
+     "why": "neighbours 2021-25: $-227, $1,063"
+    },
+    "month_share": {
+     "ok": false,
+     "why": "best month 51% of profit"
+    },
+    "trades_week": {
+     "ok": true,
+     "why": "3.34 trades a week (2021-25)"
+    },
+    "prop_fit": {
+     "ok": true,
+     "why": "shown"
+    }
+   },
+   "failed": [
+    "periods",
+    "placebo_side",
+    "placebo_time",
+    "dsr",
+    "es",
+    "neighbours",
+    "month_share"
+   ],
+   "verdict": "FAIL",
+   "first_fail": "periods",
+   "net_2125": -999.0,
+   "pf_2125": 0.91,
+   "disagrees": false
+  },
+  {
+   "id": "S2",
+   "name": "Opening gap full fill",
+   "lane": "revert",
+   "family": "revert",
+   "source": "Scott Andrews, Understanding Gaps (fill odds by gap size)",
+   "data": "NQ+ES 5m signals, 5m fills",
+   "params": {
+    "hi": 0.005
+   },
+   "rules_text": null,
+   "neighbours": {
+    "down": {
+     "params": {
+      "hi": 0.0035
+     },
+     "periods": [
+      {
+       "name": "2021-10..2025-12",
+       "trades": 344,
+       "per_week": 1.57,
+       "pf": 0.93,
+       "net": -2397.0,
+       "usd_month": -48.0,
+       "max_dd": 7640.0,
+       "win_pct": 49.4
+      },
+      {
+       "name": "2026H1",
+       "trades": 36,
+       "per_week": 1.39,
+       "pf": 1.05,
+       "net": 186.0,
+       "usd_month": 31.0,
+       "max_dd": 1039.0,
+       "win_pct": 52.8
+      },
+      {
+       "name": "2026Jul1-Oct16",
+       "trades": 18,
+       "per_week": 1.17,
+       "pf": 1.11,
+       "net": 174.0,
+       "usd_month": 49.0,
+       "max_dd": 478.0,
+       "win_pct": 55.6
+      },
+      {
+       "name": "FRESH Oct17-Dec17",
+       "trades": 4,
+       "per_week": 0.45,
+       "pf": 0.38,
+       "net": -364.0,
+       "usd_month": -179.0,
+       "max_dd": 588.0,
+       "win_pct": 25.0
+      }
+     ]
+    },
+    "up": {
+     "params": {
+      "hi": 0.0075
+     },
+     "periods": [
+      {
+       "name": "2021-10..2025-12",
+       "trades": 649,
+       "per_week": 2.96,
+       "pf": 1.0,
+       "net": -102.0,
+       "usd_month": -2.0,
+       "max_dd": 8278.0,
+       "win_pct": 51.0
+      },
+      {
+       "name": "2026H1",
+       "trades": 67,
+       "per_week": 2.59,
+       "pf": 0.83,
+       "net": -1431.0,
+       "usd_month": -241.0,
+       "max_dd": 2842.0,
+       "win_pct": 46.3
+      },
+      {
+       "name": "2026Jul1-Oct16",
+       "trades": 35,
+       "per_week": 2.27,
+       "pf": 1.22,
+       "net": 762.0,
+       "usd_month": 215.0,
+       "max_dd": 1063.0,
+       "win_pct": 57.1
+      },
+      {
+       "name": "FRESH Oct17-Dec17",
+       "trades": 19,
+       "per_week": 2.15,
+       "pf": 0.83,
+       "net": -434.0,
+       "usd_month": -213.0,
+       "max_dd": 890.0,
+       "win_pct": 47.4
+      }
+     ]
+    }
+   },
+   "variants": 3,
+   "periods": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 490,
+     "per_week": 2.23,
+     "pf": 0.94,
+     "net": -2872.0,
+     "usd_month": -57.0,
+     "max_dd": 8058.0,
+     "win_pct": 49.6
+    },
+    {
+     "name": "2026H1",
+     "trades": 49,
+     "per_week": 1.9,
+     "pf": 0.83,
+     "net": -939.0,
+     "usd_month": -158.0,
+     "max_dd": 2482.0,
+     "win_pct": 46.9
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 23,
+     "per_week": 1.49,
+     "pf": 1.18,
+     "net": 389.0,
+     "usd_month": 110.0,
+     "max_dd": 573.0,
+     "win_pct": 56.5
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 13,
+     "per_week": 1.47,
+     "pf": 0.43,
+     "net": -1209.0,
+     "usd_month": -594.0,
+     "max_dd": 1209.0,
+     "win_pct": 30.8
+    }
+   ],
+   "es": {
+    "periods": [
+     {
+      "name": "2021-10..2025-12",
+      "trades": 92,
+      "per_week": 2.46,
+      "pf": 0.89,
+      "net": -1000.0,
+      "usd_month": -116.0,
+      "max_dd": 1526.0,
+      "win_pct": 47.8
+     },
+     {
+      "name": "2026H1",
+      "trades": 66,
+      "per_week": 2.55,
+      "pf": 1.14,
+      "net": 789.0,
+      "usd_month": 133.0,
+      "max_dd": 1739.0,
+      "win_pct": 56.1
+     },
+     {
+      "name": "2026Jul1-Oct16",
+      "trades": 43,
+      "per_week": 2.79,
+      "pf": 0.43,
+      "net": -3215.0,
+      "usd_month": -906.0,
+      "max_dd": 3613.0,
+      "win_pct": 34.9
+     },
+     {
+      "name": "FRESH Oct17-Dec17",
+      "trades": 19,
+      "per_week": 2.15,
+      "pf": 0.7,
+      "net": -649.0,
+      "usd_month": -318.0,
+      "max_dd": 1230.0,
+      "win_pct": 47.4
+     }
+    ]
+   },
+   "eval": {
+    "p50k": 0.016,
+    "days50k": 98.5,
+    "p25k": 0.157,
+    "days25k": 64.0
+   },
+   "corr_live": {
+    "lit_usd": -0.025,
+    "atlas_usd": 0.038,
+    "bots_usd": 0.02,
+    "days": 1292
+   },
+   "placebo_p_side": 0.3682,
+   "placebo_p_time": 0.3731,
+   "holm_p_side": 1.0,
+   "holm_p_time": 1.0,
+   "dsr_lane": 0.0012,
+   "dsr_wave": 0.0002,
+   "dsr_how": "exact",
+   "month_share_max": null,
+   "role": null,
+   "lane_verdict": "FAIL",
+   "lane_why": "2021-10..2025-12 PF 0.94 net -2872.0; 2026H1 PF 0.83 net -939.0; FRESH Oct17-Dec17 PF 0.43 net -1209.0; placebo side p 0.3682; placebo time p 0.3731; DSR 0.0012; ES 2025 net -1000.0; neighbour {'hi': 0.0035} 2021-25 net -2397.0; neighbour {'hi': 0.0075} 2021-25 net -102.0; top month share None",
+   "rules": {
+    "periods": {
+     "ok": false,
+     "why": "2021-10..2025-12: net $-2,872, PF 0.94; 2026H1: net $-939, PF 0.83; FRESH Oct17-Dec17: net $-1,209, PF 0.43"
+    },
+    "placebo_side": {
+     "ok": false,
+     "why": "p 0.3682 -> Holm 1.0000"
+    },
+    "placebo_time": {
+     "ok": false,
+     "why": "p 0.3731 -> Holm 1.0000"
+    },
+    "dsr": {
+     "ok": false,
+     "why": "0.0002"
+    },
+    "es": {
+     "ok": false,
+     "why": "ES 2021-25 net $-1,000"
+    },
+    "neighbours": {
+     "ok": false,
+     "why": "no neighbour results"
+    },
+    "month_share": {
+     "ok": false,
+     "why": "not shown"
+    },
+    "trades_week": {
+     "ok": true,
+     "why": "2.23 trades a week (2021-25)"
+    },
+    "prop_fit": {
+     "ok": true,
+     "why": "shown"
+    }
+   },
+   "failed": [
+    "periods",
+    "placebo_side",
+    "placebo_time",
+    "dsr",
+    "es",
+    "neighbours",
+    "month_share"
+   ],
+   "verdict": "FAIL",
+   "first_fail": "periods",
+   "net_2125": -2872.0,
+   "pf_2125": 0.94,
+   "disagrees": false
+  },
+  {
+   "id": "auction-VAA",
+   "name": "Value-area acceptance",
+   "lane": "auction",
+   "family": "auction",
+   "source": "Dalton MoM: two TPO periods outside value = acceptance, value migrates",
+   "data": "NQ 5m (TradingView NQ1!), profile from 5m bars",
+   "params": {
+    "main": 0.7
+   },
+   "rules_text": null,
+   "neighbours": [
+    {
+     "param": 0.6,
+     "periods": [
+      {
+       "name": "2021-10..2025-12",
+       "trades": 538,
+       "per_week": 2.45,
+       "pf": 0.89,
+       "net": -7971.0,
+       "usd_month": -158.0,
+       "max_dd": 14870.0,
+       "win_pct": 36.8
+      },
+      {
+       "name": "2026H1",
+       "trades": 63,
+       "per_week": 2.44,
+       "pf": 1.07,
+       "net": 553.0,
+       "usd_month": 93.0,
+       "max_dd": 3339.0,
+       "win_pct": 44.4
+      },
+      {
+       "name": "2026Jul1-Oct16",
+       "trades": 48,
+       "per_week": 3.11,
+       "pf": 0.87,
+       "net": -868.0,
+       "usd_month": -245.0,
+       "max_dd": 3031.0,
+       "win_pct": 37.5
+      },
+      {
+       "name": "FRESH Oct17-Dec17",
+       "trades": 23,
+       "per_week": 2.6,
+       "pf": 1.49,
+       "net": 1872.0,
+       "usd_month": 919.0,
+       "max_dd": 1443.0,
+       "win_pct": 52.2
+      }
+     ]
+    },
+    {
+     "param": 0.8,
+     "periods": [
+      {
+       "name": "2021-10..2025-12",
+       "trades": 416,
+       "per_week": 1.9,
+       "pf": 0.92,
+       "net": -4650.0,
+       "usd_month": -92.0,
+       "max_dd": 13334.0,
+       "win_pct": 37.5
+      },
+      {
+       "name": "2026H1",
+       "trades": 55,
+       "per_week": 2.13,
+       "pf": 1.06,
+       "net": 435.0,
+       "usd_month": 73.0,
+       "max_dd": 3425.0,
+       "win_pct": 45.5
+      },
+      {
+       "name": "2026Jul1-Oct16",
+       "trades": 36,
+       "per_week": 2.33,
+       "pf": 0.87,
+       "net": -643.0,
+       "usd_month": -181.0,
+       "max_dd": 1810.0,
+       "win_pct": 38.9
+      },
+      {
+       "name": "FRESH Oct17-Dec17",
+       "trades": 18,
+       "per_week": 2.03,
+       "pf": 1.77,
+       "net": 2316.0,
+       "usd_month": 1137.0,
+       "max_dd": 1443.0,
+       "win_pct": 61.1
+      }
+     ]
+    }
+   ],
+   "variants": 3,
+   "periods": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 480,
+     "per_week": 2.19,
+     "pf": 0.93,
+     "net": -4368.0,
+     "usd_month": -87.0,
+     "max_dd": 11774.0,
+     "win_pct": 37.3
+    },
+    {
+     "name": "2026H1",
+     "trades": 61,
+     "per_week": 2.36,
+     "pf": 1.09,
+     "net": 715.0,
+     "usd_month": 120.0,
+     "max_dd": 3370.0,
+     "win_pct": 44.3
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 42,
+     "per_week": 2.72,
+     "pf": 0.82,
+     "net": -986.0,
+     "usd_month": -278.0,
+     "max_dd": 2018.0,
+     "win_pct": 38.1
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 21,
+     "per_week": 2.37,
+     "pf": 1.66,
+     "net": 2251.0,
+     "usd_month": 1105.0,
+     "max_dd": 1443.0,
+     "win_pct": 57.1
+    }
+   ],
+   "es": {
+    "periods": [
+     {
+      "name": "2021-10..2025-12",
+      "trades": 82,
+      "per_week": 2.19,
+      "pf": 0.42,
+      "net": -7578.0,
+      "usd_month": -880.0,
+      "max_dd": 7936.0,
+      "win_pct": 32.9
+     },
+     {
+      "name": "2026H1",
+      "trades": 65,
+      "per_week": 2.51,
+      "pf": 1.04,
+      "net": 286.0,
+      "usd_month": 48.0,
+      "max_dd": 2752.0,
+      "win_pct": 43.1
+     },
+     {
+      "name": "2026Jul1-Oct16",
+      "trades": 37,
+      "per_week": 2.4,
+      "pf": 0.72,
+      "net": -1277.0,
+      "usd_month": -360.0,
+      "max_dd": 3298.0,
+      "win_pct": 43.2
+     },
+     {
+      "name": "FRESH Oct17-Dec17",
+      "trades": 19,
+      "per_week": 2.15,
+      "pf": 1.71,
+      "net": 1477.0,
+      "usd_month": 725.0,
+      "max_dd": 746.0,
+      "win_pct": 52.6
+     }
+    ],
+    "trades": 203,
+    "net_2021_25": -7578.0,
+    "net_all": -7092.700000000002,
+    "note": "ES 5m data starts 2025-04-14"
+   },
+   "eval": {
+    "p50k": 0.106,
+    "days50k": 29.5,
+    "p25k": 0.187,
+    "days25k": 20.0
+   },
+   "corr_live": {
+    "lit_usd": -0.023,
+    "atlas_usd": 0.05,
+    "bots_usd": 0.03,
+    "days": 1292
+   },
+   "placebo_p_side": 0.398,
+   "placebo_p_time": 0.5572,
+   "holm_p_side": 1.0,
+   "holm_p_time": 1.0,
+   "dsr_lane": 0.0107,
+   "dsr_wave": 0.0,
+   "dsr_how": "approx",
+   "month_share_max": null,
+   "role": null,
+   "lane_verdict": "FAIL",
+   "lane_why": "2021-10..2025-12 PF 0.93 net $-4,368; 2026H1 PF 1.09 net $715; 2026Jul1-Oct16 PF 0.82 net $-986; placebo p side 0.398 / time 0.5572; DSR 0.0107; ES 2025 net $-7,578; neighbour 0.6 2021-25 net <= 0; neighbour 0.8 2021-25 net <= 0; month share None",
+   "rules": {
+    "periods": {
+     "ok": false,
+     "why": "2021-10..2025-12: net $-4,368, PF 0.93; 2026H1: net $715, PF 1.09; 2026Jul1-Oct16: net $-986, PF 0.82"
+    },
+    "placebo_side": {
+     "ok": false,
+     "why": "p 0.398 -> Holm 1.0000"
+    },
+    "placebo_time": {
+     "ok": false,
+     "why": "p 0.5572 -> Holm 1.0000"
+    },
+    "dsr": {
+     "ok": false,
+     "why": "0.0"
+    },
+    "es": {
+     "ok": false,
+     "why": "ES 2021-25 net $-7,578"
+    },
+    "neighbours": {
+     "ok": false,
+     "why": "neighbours 2021-25: $-7,971, $-4,650"
+    },
+    "month_share": {
+     "ok": false,
+     "why": "not shown"
+    },
+    "trades_week": {
+     "ok": true,
+     "why": "2.19 trades a week (2021-25)"
+    },
+    "prop_fit": {
+     "ok": true,
+     "why": "shown"
+    }
+   },
+   "failed": [
+    "periods",
+    "placebo_side",
+    "placebo_time",
+    "dsr",
+    "es",
+    "neighbours",
+    "month_share"
+   ],
+   "verdict": "FAIL",
+   "first_fail": "periods",
+   "net_2125": -4368.0,
+   "pf_2125": 0.93,
+   "disagrees": false
+  },
+  {
+   "id": "S4",
+   "name": "Bollinger Method III W-bottom / M-top",
+   "lane": "revert",
+   "family": "revert",
+   "source": "John Bollinger, Bollinger on Bollinger Bands (2001), 20 / 2.0",
+   "data": "NQ+ES 5m signals, 5m fills",
+   "params": {
+    "k": 2.0
+   },
+   "rules_text": null,
+   "neighbours": {
+    "down": {
+     "params": {
+      "k": 1.5
+     },
+     "periods": [
+      {
+       "name": "2021-10..2025-12",
+       "trades": 834,
+       "per_week": 3.8,
+       "pf": 0.82,
+       "net": -16693.0,
+       "usd_month": -331.0,
+       "max_dd": 17949.0,
+       "win_pct": 47.0
+      },
+      {
+       "name": "2026H1",
+       "trades": 104,
+       "per_week": 4.02,
+       "pf": 1.01,
+       "net": 68.0,
+       "usd_month": 11.0,
+       "max_dd": 2092.0,
+       "win_pct": 51.9
+      },
+      {
+       "name": "2026Jul1-Oct16",
+       "trades": 58,
+       "per_week": 3.76,
+       "pf": 1.45,
+       "net": 1854.0,
+       "usd_month": 522.0,
+       "max_dd": 1256.0,
+       "win_pct": 60.3
+      },
+      {
+       "name": "FRESH Oct17-Dec17",
+       "trades": 33,
+       "per_week": 3.73,
+       "pf": 0.7,
+       "net": -1470.0,
+       "usd_month": -722.0,
+       "max_dd": 1924.0,
+       "win_pct": 39.4
+      }
+     ]
+    },
+    "up": {
+     "params": {
+      "k": 2.5
+     },
+     "periods": [
+      {
+       "name": "2021-10..2025-12",
+       "trades": 608,
+       "per_week": 2.77,
+       "pf": 0.93,
+       "net": -3901.0,
+       "usd_month": -77.0,
+       "max_dd": 5536.0,
+       "win_pct": 48.5
+      },
+      {
+       "name": "2026H1",
+       "trades": 63,
+       "per_week": 2.44,
+       "pf": 0.92,
+       "net": -496.0,
+       "usd_month": -83.0,
+       "max_dd": 1816.0,
+       "win_pct": 54.0
+      },
+      {
+       "name": "2026Jul1-Oct16",
+       "trades": 42,
+       "per_week": 2.72,
+       "pf": 0.61,
+       "net": -2052.0,
+       "usd_month": -578.0,
+       "max_dd": 2694.0,
+       "win_pct": 38.1
+      },
+      {
+       "name": "FRESH Oct17-Dec17",
+       "trades": 23,
+       "per_week": 2.6,
+       "pf": 1.56,
+       "net": 2033.0,
+       "usd_month": 998.0,
+       "max_dd": 2142.0,
+       "win_pct": 60.9
+      }
+     ]
+    }
+   },
+   "variants": 3,
+   "periods": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 838,
+     "per_week": 3.82,
+     "pf": 0.94,
+     "net": -5444.0,
+     "usd_month": -108.0,
+     "max_dd": 7051.0,
+     "win_pct": 47.6
+    },
+    {
+     "name": "2026H1",
+     "trades": 92,
+     "per_week": 3.56,
+     "pf": 0.87,
+     "net": -1352.0,
+     "usd_month": -227.0,
+     "max_dd": 2566.0,
+     "win_pct": 48.9
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 68,
+     "per_week": 4.41,
+     "pf": 1.1,
+     "net": 581.0,
+     "usd_month": 164.0,
+     "max_dd": 1541.0,
+     "win_pct": 52.9
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 34,
+     "per_week": 3.84,
+     "pf": 1.48,
+     "net": 1961.0,
+     "usd_month": 963.0,
+     "max_dd": 2034.0,
+     "win_pct": 55.9
+    }
+   ],
+   "es": {
+    "periods": [
+     {
+      "name": "2021-10..2025-12",
+      "trades": 129,
+      "per_week": 3.45,
+      "pf": 0.82,
+      "net": -2726.0,
+      "usd_month": -317.0,
+      "max_dd": 4475.0,
+      "win_pct": 46.5
+     },
+     {
+      "name": "2026H1",
+      "trades": 97,
+      "per_week": 3.75,
+      "pf": 0.96,
+      "net": -394.0,
+      "usd_month": -66.0,
+      "max_dd": 2263.0,
+      "win_pct": 51.5
+     },
+     {
+      "name": "2026Jul1-Oct16",
+      "trades": 59,
+      "per_week": 3.82,
+      "pf": 0.93,
+      "net": -427.0,
+      "usd_month": -120.0,
+      "max_dd": 2705.0,
+      "win_pct": 50.8
+     },
+     {
+      "name": "FRESH Oct17-Dec17",
+      "trades": 31,
+      "per_week": 3.5,
+      "pf": 0.69,
+      "net": -1101.0,
+      "usd_month": -541.0,
+      "max_dd": 1809.0,
+      "win_pct": 41.9
+     }
+    ]
+   },
+   "eval": {
+    "p50k": 0.163,
+    "days50k": 66.0,
+    "p25k": 0.246,
+    "days25k": 23.0
+   },
+   "corr_live": {
+    "lit_usd": -0.032,
+    "atlas_usd": -0.003,
+    "bots_usd": -0.018,
+    "days": 1292
+   },
+   "placebo_p_side": 0.8308,
+   "placebo_p_time": 0.4627,
+   "holm_p_side": 1.0,
+   "holm_p_time": 1.0,
+   "dsr_lane": 0.0054,
+   "dsr_wave": 0.0013,
+   "dsr_how": "exact",
+   "month_share_max": null,
+   "role": null,
+   "lane_verdict": "FAIL",
+   "lane_why": "2021-10..2025-12 PF 0.94 net -5444.0; 2026H1 PF 0.87 net -1352.0; 2026Jul1-Oct16 PF 1.1 net 581.0; placebo side p 0.8308; placebo time p 0.4627; DSR 0.0054; ES 2025 net -2726.0; neighbour {'k': 1.5} 2021-25 net -16693.0; neighbour {'k': 2.5} 2021-25 net -3901.0; top month share None",
+   "rules": {
+    "periods": {
+     "ok": false,
+     "why": "2021-10..2025-12: net $-5,444, PF 0.94; 2026H1: net $-1,352, PF 0.87; 2026Jul1-Oct16: net $581, PF 1.1"
+    },
+    "placebo_side": {
+     "ok": false,
+     "why": "p 0.8308 -> Holm 1.0000"
+    },
+    "placebo_time": {
+     "ok": false,
+     "why": "p 0.4627 -> Holm 1.0000"
+    },
+    "dsr": {
+     "ok": false,
+     "why": "0.0013"
+    },
+    "es": {
+     "ok": false,
+     "why": "ES 2021-25 net $-2,726"
+    },
+    "neighbours": {
+     "ok": false,
+     "why": "no neighbour results"
+    },
+    "month_share": {
+     "ok": false,
+     "why": "not shown"
+    },
+    "trades_week": {
+     "ok": true,
+     "why": "3.82 trades a week (2021-25)"
+    },
+    "prop_fit": {
+     "ok": true,
+     "why": "shown"
+    }
+   },
+   "failed": [
+    "periods",
+    "placebo_side",
+    "placebo_time",
+    "dsr",
+    "es",
+    "neighbours",
+    "month_share"
+   ],
+   "verdict": "FAIL",
+   "first_fail": "periods",
+   "net_2125": -5444.0,
+   "pf_2125": 0.94,
+   "disagrees": false
+  },
+  {
+   "id": "S7",
+   "name": "Raschke Turtle Soup",
+   "lane": "revert",
+   "family": "revert",
+   "source": "Raschke & Connors, Street Smarts (1995)",
+   "data": "NQ+ES 5m signals, 5m fills",
+   "params": {
+    "look": 20
+   },
+   "rules_text": null,
+   "neighbours": {
+    "down": {
+     "params": {
+      "look": 15
+     },
+     "periods": [
+      {
+       "name": "2021-10..2025-12",
+       "trades": 68,
+       "per_week": 0.31,
+       "pf": 0.82,
+       "net": -2691.0,
+       "usd_month": -53.0,
+       "max_dd": 10667.0,
+       "win_pct": 17.6
+      },
+      {
+       "name": "2026H1",
+       "trades": 9,
+       "per_week": 0.35,
+       "pf": 0.59,
+       "net": -841.0,
+       "usd_month": -141.0,
+       "max_dd": 1537.0,
+       "win_pct": 22.2
+      },
+      {
+       "name": "2026Jul1-Oct16",
+       "trades": 9,
+       "per_week": 0.58,
+       "pf": 5.23,
+       "net": 4227.0,
+       "usd_month": 1191.0,
+       "max_dd": 454.0,
+       "win_pct": 55.6
+      },
+      {
+       "name": "FRESH Oct17-Dec17",
+       "trades": 1,
+       "per_week": 0.11,
+       "pf": 0.0,
+       "net": -732.0,
+       "usd_month": -360.0,
+       "max_dd": 732.0,
+       "win_pct": 0.0
+      }
+     ]
+    },
+    "up": {
+     "params": {
+      "look": 25
+     },
+     "periods": [
+      {
+       "name": "2021-10..2025-12",
+       "trades": 60,
+       "per_week": 0.27,
+       "pf": 0.38,
+       "net": -8340.0,
+       "usd_month": -165.0,
+       "max_dd": 10046.0,
+       "win_pct": 15.0
+      },
+      {
+       "name": "2026H1",
+       "trades": 5,
+       "per_week": 0.19,
+       "pf": 0.8,
+       "net": -232.0,
+       "usd_month": -39.0,
+       "max_dd": 662.0,
+       "win_pct": 20.0
+      },
+      {
+       "name": "2026Jul1-Oct16",
+       "trades": 6,
+       "per_week": 0.39,
+       "pf": 0.61,
+       "net": -366.0,
+       "usd_month": -103.0,
+       "max_dd": 728.0,
+       "win_pct": 33.3
+      },
+      {
+       "name": "FRESH Oct17-Dec17",
+       "trades": 1,
+       "per_week": 0.11,
+       "pf": 0.0,
+       "net": -732.0,
+       "usd_month": -360.0,
+       "max_dd": 732.0,
+       "win_pct": 0.0
+      }
+     ]
+    }
+   },
+   "variants": 3,
+   "periods": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 61,
+     "per_week": 0.28,
+     "pf": 0.4,
+     "net": -7683.0,
+     "usd_month": -152.0,
+     "max_dd": 9489.0,
+     "win_pct": 19.7
+    },
+    {
+     "name": "2026H1",
+     "trades": 6,
+     "per_week": 0.23,
+     "pf": 0.58,
+     "net": -689.0,
+     "usd_month": -116.0,
+     "max_dd": 1141.0,
+     "win_pct": 16.7
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 6,
+     "per_week": 0.39,
+     "pf": 1.1,
+     "net": 69.0,
+     "usd_month": 20.0,
+     "max_dd": 728.0,
+     "win_pct": 50.0
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 1,
+     "per_week": 0.11,
+     "pf": 0.0,
+     "net": -732.0,
+     "usd_month": -360.0,
+     "max_dd": 732.0,
+     "win_pct": 0.0
+    }
+   ],
+   "es": {
+    "periods": [
+     {
+      "name": "2021-10..2025-12",
+      "trades": 11,
+      "per_week": 0.29,
+      "pf": 1.76,
+      "net": 1332.0,
+      "usd_month": 155.0,
+      "max_dd": 864.0,
+      "win_pct": 45.5
+     },
+     {
+      "name": "2026H1",
+      "trades": 8,
+      "per_week": 0.31,
+      "pf": 0.14,
+      "net": -1468.0,
+      "usd_month": -247.0,
+      "max_dd": 1468.0,
+      "win_pct": 25.0
+     },
+     {
+      "name": "2026Jul1-Oct16",
+      "trades": 5,
+      "per_week": 0.32,
+      "pf": 0.09,
+      "net": -1116.0,
+      "usd_month": -314.0,
+      "max_dd": 1224.0,
+      "win_pct": 20.0
+     },
+     {
+      "name": "FRESH Oct17-Dec17",
+      "trades": 3,
+      "per_week": 0.34,
+      "pf": 0.0,
+      "net": -796.0,
+      "usd_month": -391.0,
+      "max_dd": 796.0,
+      "win_pct": 0.0
+     }
+    ]
+   },
+   "eval": {
+    "p50k": 0.002,
+    "days50k": 99.0,
+    "p25k": 0.032,
+    "days25k": 77.0
+   },
+   "corr_live": {
+    "lit_usd": 0.016,
+    "atlas_usd": -0.002,
+    "bots_usd": 0.006,
+    "days": 1292
+   },
+   "placebo_p_side": 0.8607,
+   "placebo_p_time": 0.6965,
+   "holm_p_side": 1.0,
+   "holm_p_time": 1.0,
+   "dsr_lane": 0.0,
+   "dsr_wave": 0.0,
+   "dsr_how": "exact",
+   "month_share_max": null,
+   "role": null,
+   "lane_verdict": "FAIL",
+   "lane_why": "2021-10..2025-12 PF 0.4 net -7683.0; 2026H1 PF 0.58 net -689.0; 2026Jul1-Oct16 PF 1.1 net 69.0; FRESH Oct17-Dec17 PF 0.0 net -732.0; placebo side p 0.8607; placebo time p 0.6965; DSR 0.0; neighbour {'look': 15} 2021-25 net -2691.0; neighbour {'look': 25} 2021-25 net -8340.0; top month share None",
+   "rules": {
+    "periods": {
+     "ok": false,
+     "why": "2021-10..2025-12: net $-7,683, PF 0.4; 2026H1: net $-689, PF 0.58; 2026Jul1-Oct16: net $69, PF 1.1; FRESH Oct17-Dec17: net $-732, PF 0.0"
+    },
+    "placebo_side": {
+     "ok": false,
+     "why": "p 0.8607 -> Holm 1.0000"
+    },
+    "placebo_time": {
+     "ok": false,
+     "why": "p 0.6965 -> Holm 1.0000"
+    },
+    "dsr": {
+     "ok": false,
+     "why": "0.0"
+    },
+    "es": {
+     "ok": true,
+     "why": "ES 2021-25 net $1,332"
+    },
+    "neighbours": {
+     "ok": false,
+     "why": "no neighbour results"
+    },
+    "month_share": {
+     "ok": false,
+     "why": "not shown"
+    },
+    "trades_week": {
+     "ok": false,
+     "why": "0.28 trades a week (2021-25)"
+    },
+    "prop_fit": {
+     "ok": true,
+     "why": "shown"
+    }
+   },
+   "failed": [
+    "periods",
+    "placebo_side",
+    "placebo_time",
+    "dsr",
+    "neighbours",
+    "month_share",
+    "trades_week"
+   ],
+   "verdict": "FAIL",
+   "first_fail": "periods",
+   "net_2125": -7683.0,
+   "pf_2125": 0.4,
+   "disagrees": false
+  },
+  {
+   "id": "S5",
+   "name": "Overnight high/low fade at the open",
+   "lane": "revert",
+   "family": "revert",
+   "source": "Dalton, Mind over Markets / Markets in Profile (overnight inventory)",
+   "data": "NQ+ES 5m signals, 5m fills",
+   "params": {
+    "win": 60
+   },
+   "rules_text": null,
+   "neighbours": {
+    "down": {
+     "params": {
+      "win": 30
+     },
+     "periods": [
+      {
+       "name": "2021-10..2025-12",
+       "trades": 542,
+       "per_week": 2.47,
+       "pf": 0.88,
+       "net": -9322.0,
+       "usd_month": -185.0,
+       "max_dd": 13821.0,
+       "win_pct": 39.5
+      },
+      {
+       "name": "2026H1",
+       "trades": 64,
+       "per_week": 2.48,
+       "pf": 0.95,
+       "net": -394.0,
+       "usd_month": -66.0,
+       "max_dd": 2026.0,
+       "win_pct": 40.6
+      },
+      {
+       "name": "2026Jul1-Oct16",
+       "trades": 36,
+       "per_week": 2.33,
+       "pf": 0.61,
+       "net": -1908.0,
+       "usd_month": -538.0,
+       "max_dd": 2179.0,
+       "win_pct": 36.1
+      },
+      {
+       "name": "FRESH Oct17-Dec17",
+       "trades": 17,
+       "per_week": 1.92,
+       "pf": 2.24,
+       "net": 2550.0,
+       "usd_month": 1252.0,
+       "max_dd": 1596.0,
+       "win_pct": 41.2
+      }
+     ]
+    },
+    "up": {
+     "params": {
+      "win": 90
+     },
+     "periods": [
+      {
+       "name": "2021-10..2025-12",
+       "trades": 755,
+       "per_week": 3.44,
+       "pf": 0.9,
+       "net": -11070.0,
+       "usd_month": -219.0,
+       "max_dd": 12893.0,
+       "win_pct": 40.1
+      },
+      {
+       "name": "2026H1",
+       "trades": 88,
+       "per_week": 3.4,
+       "pf": 1.32,
+       "net": 3424.0,
+       "usd_month": 576.0,
+       "max_dd": 1753.0,
+       "win_pct": 44.3
+      },
+      {
+       "name": "2026Jul1-Oct16",
+       "trades": 51,
+       "per_week": 3.31,
+       "pf": 0.44,
+       "net": -4496.0,
+       "usd_month": -1267.0,
+       "max_dd": 4596.0,
+       "win_pct": 29.4
+      },
+      {
+       "name": "FRESH Oct17-Dec17",
+       "trades": 30,
+       "per_week": 3.39,
+       "pf": 1.58,
+       "net": 2336.0,
+       "usd_month": 1147.0,
+       "max_dd": 1753.0,
+       "win_pct": 40.0
+      }
+     ]
+    }
+   },
+   "variants": 3,
+   "periods": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 675,
+     "per_week": 3.08,
+     "pf": 0.89,
+     "net": -10011.0,
+     "usd_month": -198.0,
+     "max_dd": 11962.0,
+     "win_pct": 40.1
+    },
+    {
+     "name": "2026H1",
+     "trades": 78,
+     "per_week": 3.02,
+     "pf": 1.11,
+     "net": 1119.0,
+     "usd_month": 188.0,
+     "max_dd": 1808.0,
+     "win_pct": 41.0
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 47,
+     "per_week": 3.05,
+     "pf": 0.43,
+     "net": -4256.0,
+     "usd_month": -1200.0,
+     "max_dd": 4355.0,
+     "win_pct": 29.8
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 26,
+     "per_week": 2.94,
+     "pf": 1.41,
+     "net": 1578.0,
+     "usd_month": 775.0,
+     "max_dd": 1753.0,
+     "win_pct": 34.6
+    }
+   ],
+   "es": {
+    "periods": [
+     {
+      "name": "2021-10..2025-12",
+      "trades": 87,
+      "per_week": 2.32,
+      "pf": 0.51,
+      "net": -7905.0,
+      "usd_month": -918.0,
+      "max_dd": 8208.0,
+      "win_pct": 34.5
+     },
+     {
+      "name": "2026H1",
+      "trades": 72,
+      "per_week": 2.78,
+      "pf": 0.8,
+      "net": -2326.0,
+      "usd_month": -391.0,
+      "max_dd": 4094.0,
+      "win_pct": 37.5
+     },
+     {
+      "name": "2026Jul1-Oct16",
+      "trades": 37,
+      "per_week": 2.4,
+      "pf": 0.69,
+      "net": -1923.0,
+      "usd_month": -542.0,
+      "max_dd": 3272.0,
+      "win_pct": 37.8
+     },
+     {
+      "name": "FRESH Oct17-Dec17",
+      "trades": 20,
+      "per_week": 2.26,
+      "pf": 0.66,
+      "net": -1221.0,
+      "usd_month": -599.0,
+      "max_dd": 1939.0,
+      "win_pct": 30.0
+     }
+    ]
+   },
+   "eval": {
+    "p50k": 0.172,
+    "days50k": 45.0,
+    "p25k": 0.233,
+    "days25k": 17.0
+   },
+   "corr_live": {
+    "lit_usd": 0.015,
+    "atlas_usd": 0.045,
+    "bots_usd": 0.044,
+    "days": 1292
+   },
+   "placebo_p_side": 0.8458,
+   "placebo_p_time": 0.4876,
+   "holm_p_side": 1.0,
+   "holm_p_time": 1.0,
+   "dsr_lane": 0.0016,
+   "dsr_wave": 0.0004,
+   "dsr_how": "exact",
+   "month_share_max": null,
+   "role": null,
+   "lane_verdict": "FAIL",
+   "lane_why": "2021-10..2025-12 PF 0.89 net -10011.0; 2026H1 PF 1.11 net 1119.0; 2026Jul1-Oct16 PF 0.43 net -4256.0; placebo side p 0.8458; placebo time p 0.4876; DSR 0.0016; ES 2025 net -7905.0; neighbour {'win': 30} 2021-25 net -9322.0; neighbour {'win': 90} 2021-25 net -11070.0; top month share None",
+   "rules": {
+    "periods": {
+     "ok": false,
+     "why": "2021-10..2025-12: net $-10,011, PF 0.89; 2026H1: net $1,119, PF 1.11; 2026Jul1-Oct16: net $-4,256, PF 0.43"
+    },
+    "placebo_side": {
+     "ok": false,
+     "why": "p 0.8458 -> Holm 1.0000"
+    },
+    "placebo_time": {
+     "ok": false,
+     "why": "p 0.4876 -> Holm 1.0000"
+    },
+    "dsr": {
+     "ok": false,
+     "why": "0.0004"
+    },
+    "es": {
+     "ok": false,
+     "why": "ES 2021-25 net $-7,905"
+    },
+    "neighbours": {
+     "ok": false,
+     "why": "no neighbour results"
+    },
+    "month_share": {
+     "ok": false,
+     "why": "not shown"
+    },
+    "trades_week": {
+     "ok": true,
+     "why": "3.08 trades a week (2021-25)"
+    },
+    "prop_fit": {
+     "ok": true,
+     "why": "shown"
+    }
+   },
+   "failed": [
+    "periods",
+    "placebo_side",
+    "placebo_time",
+    "dsr",
+    "es",
+    "neighbours",
+    "month_share"
+   ],
+   "verdict": "FAIL",
+   "first_fail": "periods",
+   "net_2125": -10011.0,
+   "pf_2125": 0.89,
+   "disagrees": false
+  },
+  {
+   "id": "auction-ORR",
+   "name": "Open-Rejection-Reverse",
+   "lane": "auction",
+   "family": "auction",
+   "source": "Dalton MoM open types: first move rejected back through the open",
+   "data": "NQ 5m (TradingView NQ1!), profile from 5m bars",
+   "params": {
+    "main": 0.1
+   },
+   "rules_text": null,
+   "neighbours": [
+    {
+     "param": 0.05,
+     "periods": [
+      {
+       "name": "2021-10..2025-12",
+       "trades": 156,
+       "per_week": 0.71,
+       "pf": 0.78,
+       "net": -4340.0,
+       "usd_month": -86.0,
+       "max_dd": 5265.0,
+       "win_pct": 32.7
+      },
+      {
+       "name": "2026H1",
+       "trades": 13,
+       "per_week": 0.5,
+       "pf": 0.91,
+       "net": -146.0,
+       "usd_month": -25.0,
+       "max_dd": 700.0,
+       "win_pct": 61.5
+      },
+      {
+       "name": "2026Jul1-Oct16",
+       "trades": 4,
+       "per_week": 0.26,
+       "pf": 1.13,
+       "net": 50.0,
+       "usd_month": 14.0,
+       "max_dd": 328.0,
+       "win_pct": 50.0
+      },
+      {
+       "name": "FRESH Oct17-Dec17",
+       "trades": 6,
+       "per_week": 0.68,
+       "pf": 2.53,
+       "net": 1427.0,
+       "usd_month": 701.0,
+       "max_dd": 934.0,
+       "win_pct": 50.0
+      }
+     ]
+    },
+    {
+     "param": 0.15,
+     "periods": [
+      {
+       "name": "2021-10..2025-12",
+       "trades": 344,
+       "per_week": 1.57,
+       "pf": 0.96,
+       "net": -1753.0,
+       "usd_month": -35.0,
+       "max_dd": 5819.0,
+       "win_pct": 36.3
+      },
+      {
+       "name": "2026H1",
+       "trades": 44,
+       "per_week": 1.7,
+       "pf": 0.72,
+       "net": -1903.0,
+       "usd_month": -320.0,
+       "max_dd": 2966.0,
+       "win_pct": 43.2
+      },
+      {
+       "name": "2026Jul1-Oct16",
+       "trades": 22,
+       "per_week": 1.43,
+       "pf": 0.91,
+       "net": -288.0,
+       "usd_month": -81.0,
+       "max_dd": 1163.0,
+       "win_pct": 40.9
+      },
+      {
+       "name": "FRESH Oct17-Dec17",
+       "trades": 17,
+       "per_week": 1.92,
+       "pf": 1.55,
+       "net": 1684.0,
+       "usd_month": 827.0,
+       "max_dd": 1159.0,
+       "win_pct": 41.2
+      }
+     ]
+    }
+   ],
+   "variants": 3,
+   "periods": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 331,
+     "per_week": 1.51,
+     "pf": 1.08,
+     "net": 3451.0,
+     "usd_month": 68.0,
+     "max_dd": 4142.0,
+     "win_pct": 36.3
+    },
+    {
+     "name": "2026H1",
+     "trades": 37,
+     "per_week": 1.43,
+     "pf": 1.02,
+     "net": 120.0,
+     "usd_month": 20.0,
+     "max_dd": 2325.0,
+     "win_pct": 45.9
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 13,
+     "per_week": 0.84,
+     "pf": 0.37,
+     "net": -1083.0,
+     "usd_month": -305.0,
+     "max_dd": 1134.0,
+     "win_pct": 30.8
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 17,
+     "per_week": 1.92,
+     "pf": 1.7,
+     "net": 2240.0,
+     "usd_month": 1100.0,
+     "max_dd": 1339.0,
+     "win_pct": 41.2
+    }
+   ],
+   "es": {
+    "periods": [
+     {
+      "name": "2021-10..2025-12",
+      "trades": 65,
+      "per_week": 1.74,
+      "pf": 0.81,
+      "net": -1970.0,
+      "usd_month": -229.0,
+      "max_dd": 4793.0,
+      "win_pct": 24.6
+     },
+     {
+      "name": "2026H1",
+      "trades": 40,
+      "per_week": 1.55,
+      "pf": 1.26,
+      "net": 1296.0,
+      "usd_month": 218.0,
+      "max_dd": 2197.0,
+      "win_pct": 37.5
+     },
+     {
+      "name": "2026Jul1-Oct16",
+      "trades": 30,
+      "per_week": 1.94,
+      "pf": 0.98,
+      "net": -80.0,
+      "usd_month": -22.0,
+      "max_dd": 1725.0,
+      "win_pct": 36.7
+     },
+     {
+      "name": "FRESH Oct17-Dec17",
+      "trades": 11,
+      "per_week": 1.24,
+      "pf": 1.25,
+      "net": 364.0,
+      "usd_month": 179.0,
+      "max_dd": 1037.0,
+      "win_pct": 27.3
+     }
+    ],
+    "trades": 147,
+    "net_2021_25": -1970.0,
+    "net_all": 79.09999999999945,
+    "note": "ES 5m data starts 2025-04-14"
+   },
+   "eval": {
+    "p50k": 0.064,
+    "days50k": 38.0,
+    "p25k": 0.248,
+    "days25k": 30.0
+   },
+   "corr_live": {
+    "lit_usd": -0.0,
+    "atlas_usd": -0.01,
+    "bots_usd": -0.009,
+    "days": 1292
+   },
+   "placebo_p_side": 0.398,
+   "placebo_p_time": 0.2438,
+   "holm_p_side": 1.0,
+   "holm_p_time": 1.0,
+   "dsr_lane": 0.0608,
+   "dsr_wave": 0.0006,
+   "dsr_how": "approx",
+   "month_share_max": 0.825,
+   "role": null,
+   "lane_verdict": "FAIL",
+   "lane_why": "2021-10..2025-12 PF 1.08 net $3,451; 2026H1 PF 1.02 net $120; 2026Jul1-Oct16 PF 0.37 net $-1,083; placebo p side 0.398 / time 0.2438; DSR 0.0608; ES 2025 net $-1,970; neighbour 0.05 2021-25 net <= 0; neighbour 0.15 2021-25 net <= 0; month share 0.825; 1.51/wk",
+   "rules": {
+    "periods": {
+     "ok": false,
+     "why": "2021-10..2025-12: net $3,451, PF 1.08; 2026H1: net $120, PF 1.02; 2026Jul1-Oct16: net $-1,083, PF 0.37"
+    },
+    "placebo_side": {
+     "ok": false,
+     "why": "p 0.398 -> Holm 1.0000"
+    },
+    "placebo_time": {
+     "ok": false,
+     "why": "p 0.2438 -> Holm 1.0000"
+    },
+    "dsr": {
+     "ok": false,
+     "why": "0.0006"
+    },
+    "es": {
+     "ok": false,
+     "why": "ES 2021-25 net $-1,970"
+    },
+    "neighbours": {
+     "ok": false,
+     "why": "neighbours 2021-25: $-4,340, $-1,753"
+    },
+    "month_share": {
+     "ok": false,
+     "why": "best month 82% of profit"
+    },
+    "trades_week": {
+     "ok": false,
+     "why": "1.51 trades a week (2021-25)"
+    },
+    "prop_fit": {
+     "ok": true,
+     "why": "shown"
+    }
+   },
+   "failed": [
+    "periods",
+    "placebo_side",
+    "placebo_time",
+    "dsr",
+    "es",
+    "neighbours",
+    "month_share",
+    "trades_week"
+   ],
+   "verdict": "FAIL",
+   "first_fail": "periods",
+   "net_2125": 3451.0,
+   "pf_2125": 1.08,
+   "disagrees": false
+  },
+  {
+   "id": "auction-D80",
+   "name": "80% rule",
+   "lane": "auction",
+   "family": "auction",
+   "source": "Dalton MoM / CBOT Market Profile: open outside value, 2 TPO periods back inside -> far edge",
+   "data": "NQ 5m (TradingView NQ1!), profile from 5m bars",
+   "params": {
+    "main": 0.7
+   },
+   "rules_text": null,
+   "neighbours": [
+    {
+     "param": 0.6,
+     "periods": [
+      {
+       "name": "2021-10..2025-12",
+       "trades": 218,
+       "per_week": 0.99,
+       "pf": 0.99,
+       "net": -107.0,
+       "usd_month": -2.0,
+       "max_dd": 2444.0,
+       "win_pct": 64.2
+      },
+      {
+       "name": "2026H1",
+       "trades": 19,
+       "per_week": 0.73,
+       "pf": 1.31,
+       "net": 393.0,
+       "usd_month": 66.0,
+       "max_dd": 936.0,
+       "win_pct": 73.7
+      },
+      {
+       "name": "2026Jul1-Oct16",
+       "trades": 16,
+       "per_week": 1.04,
+       "pf": 0.91,
+       "net": -96.0,
+       "usd_month": -27.0,
+       "max_dd": 542.0,
+       "win_pct": 68.8
+      },
+      {
+       "name": "FRESH Oct17-Dec17",
+       "trades": 8,
+       "per_week": 0.9,
+       "pf": 0.0,
+       "net": -2170.0,
+       "usd_month": -1065.0,
+       "max_dd": 2170.0,
+       "win_pct": 12.5
+      }
+     ]
+    },
+    {
+     "param": 0.8,
+     "periods": [
+      {
+       "name": "2021-10..2025-12",
+       "trades": 216,
+       "per_week": 0.98,
+       "pf": 0.96,
+       "net": -614.0,
+       "usd_month": -12.0,
+       "max_dd": 3094.0,
+       "win_pct": 53.7
+      },
+      {
+       "name": "2026H1",
+       "trades": 19,
+       "per_week": 0.73,
+       "pf": 0.53,
+       "net": -964.0,
+       "usd_month": -162.0,
+       "max_dd": 984.0,
+       "win_pct": 52.6
+      },
+      {
+       "name": "2026Jul1-Oct16",
+       "trades": 18,
+       "per_week": 1.17,
+       "pf": 1.95,
+       "net": 728.0,
+       "usd_month": 205.0,
+       "max_dd": 564.0,
+       "win_pct": 66.7
+      },
+      {
+       "name": "FRESH Oct17-Dec17",
+       "trades": 7,
+       "per_week": 0.79,
+       "pf": 0.09,
+       "net": -1306.0,
+       "usd_month": -641.0,
+       "max_dd": 1317.0,
+       "win_pct": 28.6
+      }
+     ]
+    }
+   ],
+   "variants": 3,
+   "periods": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 217,
+     "per_week": 0.99,
+     "pf": 0.93,
+     "net": -1033.0,
+     "usd_month": -20.0,
+     "max_dd": 3500.0,
+     "win_pct": 58.1
+    },
+    {
+     "name": "2026H1",
+     "trades": 18,
+     "per_week": 0.7,
+     "pf": 0.79,
+     "net": -268.0,
+     "usd_month": -45.0,
+     "max_dd": 574.0,
+     "win_pct": 55.6
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 16,
+     "per_week": 1.04,
+     "pf": 1.65,
+     "net": 579.0,
+     "usd_month": 163.0,
+     "max_dd": 522.0,
+     "win_pct": 62.5
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 7,
+     "per_week": 0.79,
+     "pf": 0.0,
+     "net": -2170.0,
+     "usd_month": -1066.0,
+     "max_dd": 2170.0,
+     "win_pct": 0.0
+    }
+   ],
+   "es": {
+    "periods": [
+     {
+      "name": "2021-10..2025-12",
+      "trades": 34,
+      "per_week": 0.91,
+      "pf": 1.3,
+      "net": 515.0,
+      "usd_month": 60.0,
+      "max_dd": 897.0,
+      "win_pct": 61.8
+     },
+     {
+      "name": "2026H1",
+      "trades": 16,
+      "per_week": 0.62,
+      "pf": 2.09,
+      "net": 511.0,
+      "usd_month": 86.0,
+      "max_dd": 345.0,
+      "win_pct": 62.5
+     },
+     {
+      "name": "2026Jul1-Oct16",
+      "trades": 12,
+      "per_week": 0.78,
+      "pf": 0.8,
+      "net": -135.0,
+      "usd_month": -38.0,
+      "max_dd": 484.0,
+      "win_pct": 50.0
+     },
+     {
+      "name": "FRESH Oct17-Dec17",
+      "trades": 10,
+      "per_week": 1.13,
+      "pf": 0.98,
+      "net": -19.0,
+      "usd_month": -9.0,
+      "max_dd": 411.0,
+      "win_pct": 40.0
+     }
+    ],
+    "trades": 72,
+    "net_2021_25": 515.0,
+    "net_all": 871.3999999999999,
+    "note": "ES 5m data starts 2025-04-14"
+   },
+   "eval": {
+    "p50k": 0.0,
+    "days50k": null,
+    "p25k": 0.0,
+    "days25k": null
+   },
+   "corr_live": {
+    "lit_usd": 0.02,
+    "atlas_usd": 0.019,
+    "bots_usd": 0.025,
+    "days": 1292
+   },
+   "placebo_p_side": 0.6766,
+   "placebo_p_time": 0.602,
+   "holm_p_side": 1.0,
+   "holm_p_time": 1.0,
+   "dsr_lane": 0.0009,
+   "dsr_wave": 0.0,
+   "dsr_how": "approx",
+   "month_share_max": null,
+   "role": null,
+   "lane_verdict": "FAIL",
+   "lane_why": "2021-10..2025-12 PF 0.93 net $-1,033; 2026H1 PF 0.79 net $-268; FRESH Oct17-Dec17 PF 0.0 net $-2,170; placebo p side 0.6766 / time 0.602; DSR 0.0009; neighbour 0.6 2021-25 net <= 0; neighbour 0.8 2021-25 net <= 0; month share None; 0.99/wk",
+   "rules": {
+    "periods": {
+     "ok": false,
+     "why": "2021-10..2025-12: net $-1,033, PF 0.93; 2026H1: net $-268, PF 0.79; FRESH Oct17-Dec17: net $-2,170, PF 0.0"
+    },
+    "placebo_side": {
+     "ok": false,
+     "why": "p 0.6766 -> Holm 1.0000"
+    },
+    "placebo_time": {
+     "ok": false,
+     "why": "p 0.602 -> Holm 1.0000"
+    },
+    "dsr": {
+     "ok": false,
+     "why": "0.0"
+    },
+    "es": {
+     "ok": true,
+     "why": "ES 2021-25 net $515"
+    },
+    "neighbours": {
+     "ok": false,
+     "why": "neighbours 2021-25: $-107, $-614"
+    },
+    "month_share": {
+     "ok": false,
+     "why": "not shown"
+    },
+    "trades_week": {
+     "ok": false,
+     "why": "0.99 trades a week (2021-25)"
+    },
+    "prop_fit": {
+     "ok": false,
+     "why": "missing: days50k, days25k"
+    }
+   },
+   "failed": [
+    "periods",
+    "placebo_side",
+    "placebo_time",
+    "dsr",
+    "neighbours",
+    "month_share",
+    "trades_week",
+    "prop_fit"
+   ],
+   "verdict": "FAIL",
+   "first_fail": "periods",
+   "net_2125": -1033.0,
+   "pf_2125": 0.93,
+   "disagrees": false
+  },
+  {
+   "id": "XM-S7",
+   "name": "Market and VXN same direction -> fade next day",
+   "lane": "xmarket",
+   "family": "cross-market / relative value",
+   "source": "Connors & Hayward 2004; McMillan VIX divergence",
+   "data": "NQ 5m 2021-10+, VIX/VXN daily",
+   "params": {
+    "thr": 0.025
+   },
+   "rules_text": null,
+   "neighbours": [
+    {
+     "params": {
+      "thr": 0.0
+     },
+     "periods": [
+      {
+       "name": "2021-10..2025-12",
+       "trades": 197,
+       "per_week": 0.9,
+       "pf": 0.71,
+       "net": -6049.0,
+       "usd_month": -120.0,
+       "max_dd": 7396.0,
+       "win_pct": 38.1
+      },
+      {
+       "name": "2026H1",
+       "trades": 25,
+       "per_week": 0.97,
+       "pf": 0.28,
+       "net": -3073.0,
+       "usd_month": -517.0,
+       "max_dd": 3347.0,
+       "win_pct": 36.0
+      },
+      {
+       "name": "2026Jul1-Oct16",
+       "trades": 11,
+       "per_week": 0.71,
+       "pf": 0.17,
+       "net": -1726.0,
+       "usd_month": -486.0,
+       "max_dd": 1769.0,
+       "win_pct": 18.2
+      },
+      {
+       "name": "FRESH Oct17-Dec17",
+       "trades": 5,
+       "per_week": 0.56,
+       "pf": 0.97,
+       "net": -21.0,
+       "usd_month": -10.0,
+       "max_dd": 527.0,
+       "win_pct": 60.0
+      }
+     ]
+    },
+    {
+     "params": {
+      "thr": 0.05
+     },
+     "periods": [
+      {
+       "name": "2021-10..2025-12",
+       "trades": 18,
+       "per_week": 0.08,
+       "pf": 0.22,
+       "net": -2033.0,
+       "usd_month": -40.0,
+       "max_dd": 2058.0,
+       "win_pct": 33.3
+      },
+      {
+       "name": "2026H1",
+       "trades": 2,
+       "per_week": 0.08,
+       "pf": 0.0,
+       "net": -2067.0,
+       "usd_month": -348.0,
+       "max_dd": 2067.0,
+       "win_pct": 0.0
+      },
+      {
+       "name": "2026Jul1-Oct16",
+       "trades": 1,
+       "per_week": 0.06,
+       "pf": 0.0,
+       "net": -200.0,
+       "usd_month": -56.0,
+       "max_dd": 200.0,
+       "win_pct": 0.0
+      },
+      {
+       "name": "FRESH Oct17-Dec17",
+       "trades": 0,
+       "per_week": 0.0,
+       "pf": null,
+       "net": 0.0,
+       "usd_month": 0.0,
+       "max_dd": 0.0,
+       "win_pct": null
+      }
+     ]
+    }
+   ],
+   "variants": 3,
+   "periods": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 54,
+     "per_week": 0.25,
+     "pf": 0.8,
+     "net": -1036.0,
+     "usd_month": -21.0,
+     "max_dd": 3273.0,
+     "win_pct": 37.0
+    },
+    {
+     "name": "2026H1",
+     "trades": 9,
+     "per_week": 0.35,
+     "pf": 0.01,
+     "net": -3001.0,
+     "usd_month": -505.0,
+     "max_dd": 3029.0,
+     "win_pct": 11.1
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 2,
+     "per_week": 0.13,
+     "pf": 0.0,
+     "net": -502.0,
+     "usd_month": -141.0,
+     "max_dd": 502.0,
+     "win_pct": 0.0
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 1,
+     "per_week": 0.11,
+     "pf": Infinity,
+     "net": 503.0,
+     "usd_month": 247.0,
+     "max_dd": 0.0,
+     "win_pct": 100.0
+    }
+   ],
+   "es": {
+    "periods": [
+     {
+      "name": "2021-10..2025-12",
+      "trades": 12,
+      "per_week": 0.32,
+      "pf": 0.51,
+      "net": -497.0,
+      "usd_month": -58.0,
+      "max_dd": 793.0,
+      "win_pct": 41.7
+     },
+     {
+      "name": "2026H1",
+      "trades": 8,
+      "per_week": 0.31,
+      "pf": 0.14,
+      "net": -746.0,
+      "usd_month": -126.0,
+      "max_dd": 762.0,
+      "win_pct": 37.5
+     },
+     {
+      "name": "2026Jul1-Oct16",
+      "trades": 5,
+      "per_week": 0.32,
+      "pf": 0.98,
+      "net": -2.0,
+      "usd_month": -1.0,
+      "max_dd": 50.0,
+      "win_pct": 40.0
+     },
+     {
+      "name": "FRESH Oct17-Dec17",
+      "trades": 1,
+      "per_week": 0.11,
+      "pf": 0.0,
+      "net": -116.0,
+      "usd_month": -57.0,
+      "max_dd": 116.0,
+      "win_pct": 0.0
+     }
+    ]
+   },
+   "eval": {
+    "p50k": 0.3,
+    "days50k": 32.0,
+    "p25k": 5.2,
+    "days25k": 28.5
+   },
+   "corr_live": {
+    "lit_usd": 0.011,
+    "atlas_usd": 0.005,
+    "bots_usd": 0.009,
+    "days": 1292
+   },
+   "placebo_p_side": 0.99,
+   "placebo_p_time": 0.8856,
+   "holm_p_side": 1.0,
+   "holm_p_time": 1.0,
+   "dsr_lane": 0.0014,
+   "dsr_wave": 0.0002,
+   "dsr_how": "exact",
+   "month_share_max": null,
+   "role": null,
+   "lane_verdict": "FAIL",
+   "lane_why": "2021-10..2025-12: 54 trades, PF 0.8, net $-1,036; 2026H1: 9 trades, PF 0.01, net $-3,001; 2026Jul1-Oct16: 2 trades, PF 0.0, net $-502; placebo side p 0.99; placebo time p 0.8856; DSR 0.0014; ES 2025 net $-497; neighbour {'thr': 0.0} 2021-25 net $-6,049; neighbour {'thr': 0.05} 2021-25 net $-2,033; best month share None; 0.24 trades/week",
+   "rules": {
+    "periods": {
+     "ok": false,
+     "why": "2021-10..2025-12: net $-1,036, PF 0.8; 2026H1: net $-3,001, PF 0.01; 2026Jul1-Oct16: net $-502, PF 0.0"
+    },
+    "placebo_side": {
+     "ok": false,
+     "why": "p 0.99 -> Holm 1.0000"
+    },
+    "placebo_time": {
+     "ok": false,
+     "why": "p 0.8856 -> Holm 1.0000"
+    },
+    "dsr": {
+     "ok": false,
+     "why": "0.0002"
+    },
+    "es": {
+     "ok": false,
+     "why": "ES 2021-25 net $-497"
+    },
+    "neighbours": {
+     "ok": false,
+     "why": "neighbours 2021-25: $-6,049, $-2,033"
+    },
+    "month_share": {
+     "ok": false,
+     "why": "not shown"
+    },
+    "trades_week": {
+     "ok": false,
+     "why": "0.25 trades a week (2021-25)"
+    },
+    "prop_fit": {
+     "ok": true,
+     "why": "shown"
+    }
+   },
+   "failed": [
+    "periods",
+    "placebo_side",
+    "placebo_time",
+    "dsr",
+    "es",
+    "neighbours",
+    "month_share",
+    "trades_week"
+   ],
+   "verdict": "FAIL",
+   "first_fail": "periods",
+   "net_2125": -1036.0,
+   "pf_2125": 0.8,
+   "disagrees": false
+  },
+  {
+   "id": "S8",
+   "name": "Raschke Turtle Soup Plus One",
+   "lane": "revert",
+   "family": "revert",
+   "source": "Raschke & Connors, Street Smarts (1995)",
+   "data": "NQ+ES 5m signals, 5m fills",
+   "params": {
+    "look": 20
+   },
+   "rules_text": null,
+   "neighbours": {
+    "down": {
+     "params": {
+      "look": 15
+     },
+     "periods": [
+      {
+       "name": "2021-10..2025-12",
+       "trades": 30,
+       "per_week": 0.14,
+       "pf": 0.36,
+       "net": -2917.0,
+       "usd_month": -58.0,
+       "max_dd": 3554.0,
+       "win_pct": 26.7
+      },
+      {
+       "name": "2026H1",
+       "trades": 1,
+       "per_week": 0.04,
+       "pf": 0.0,
+       "net": -61.0,
+       "usd_month": -10.0,
+       "max_dd": 61.0,
+       "win_pct": 0.0
+      },
+      {
+       "name": "2026Jul1-Oct16",
+       "trades": 3,
+       "per_week": 0.19,
+       "pf": 0.0,
+       "net": -1479.0,
+       "usd_month": -417.0,
+       "max_dd": 1479.0,
+       "win_pct": 0.0
+      },
+      {
+       "name": "FRESH Oct17-Dec17",
+       "trades": 2,
+       "per_week": 0.23,
+       "pf": 0.58,
+       "net": -89.0,
+       "usd_month": -44.0,
+       "max_dd": 212.0,
+       "win_pct": 50.0
+      }
+     ]
+    },
+    "up": {
+     "params": {
+      "look": 25
+     },
+     "periods": [
+      {
+       "name": "2021-10..2025-12",
+       "trades": 20,
+       "per_week": 0.09,
+       "pf": 0.55,
+       "net": -1045.0,
+       "usd_month": -21.0,
+       "max_dd": 1741.0,
+       "win_pct": 35.0
+      },
+      {
+       "name": "2026H1",
+       "trades": 1,
+       "per_week": 0.04,
+       "pf": 0.0,
+       "net": -61.0,
+       "usd_month": -10.0,
+       "max_dd": 61.0,
+       "win_pct": 0.0
+      },
+      {
+       "name": "2026Jul1-Oct16",
+       "trades": 3,
+       "per_week": 0.19,
+       "pf": 0.0,
+       "net": -1479.0,
+       "usd_month": -417.0,
+       "max_dd": 1479.0,
+       "win_pct": 0.0
+      },
+      {
+       "name": "FRESH Oct17-Dec17",
+       "trades": 2,
+       "per_week": 0.23,
+       "pf": 0.58,
+       "net": -89.0,
+       "usd_month": -44.0,
+       "max_dd": 212.0,
+       "win_pct": 50.0
+      }
+     ]
+    }
+   },
+   "variants": 3,
+   "periods": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 22,
+     "per_week": 0.1,
+     "pf": 0.32,
+     "net": -2180.0,
+     "usd_month": -43.0,
+     "max_dd": 2624.0,
+     "win_pct": 27.3
+    },
+    {
+     "name": "2026H1",
+     "trades": 2,
+     "per_week": 0.08,
+     "pf": 10.05,
+     "net": 551.0,
+     "usd_month": 93.0,
+     "max_dd": 61.0,
+     "win_pct": 50.0
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 3,
+     "per_week": 0.19,
+     "pf": 0.0,
+     "net": -1479.0,
+     "usd_month": -417.0,
+     "max_dd": 1479.0,
+     "win_pct": 0.0
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 2,
+     "per_week": 0.23,
+     "pf": 0.58,
+     "net": -89.0,
+     "usd_month": -44.0,
+     "max_dd": 212.0,
+     "win_pct": 50.0
+    }
+   ],
+   "es": {
+    "periods": [
+     {
+      "name": "2021-10..2025-12",
+      "trades": 4,
+      "per_week": 0.11,
+      "pf": 7.54,
+      "net": 450.0,
+      "usd_month": 52.0,
+      "max_dd": 69.0,
+      "win_pct": 75.0
+     },
+     {
+      "name": "2026H1",
+      "trades": 2,
+      "per_week": 0.08,
+      "pf": 0.0,
+      "net": -247.0,
+      "usd_month": -42.0,
+      "max_dd": 247.0,
+      "win_pct": 0.0
+     },
+     {
+      "name": "2026Jul1-Oct16",
+      "trades": 4,
+      "per_week": 0.26,
+      "pf": 3.4,
+      "net": 392.0,
+      "usd_month": 111.0,
+      "max_dd": 164.0,
+      "win_pct": 50.0
+     },
+     {
+      "name": "FRESH Oct17-Dec17",
+      "trades": 3,
+      "per_week": 0.34,
+      "pf": 1.22,
+      "net": 73.0,
+      "usd_month": 36.0,
+      "max_dd": 327.0,
+      "win_pct": 66.7
+     }
+    ]
+   },
+   "eval": {
+    "p50k": 0.0,
+    "days50k": null,
+    "p25k": 0.0,
+    "days25k": null
+   },
+   "corr_live": {
+    "lit_usd": -0.022,
+    "atlas_usd": 0.049,
+    "bots_usd": 0.03,
+    "days": 1292
+   },
+   "placebo_p_side": 0.9701,
+   "placebo_p_time": 0.8955,
+   "holm_p_side": 1.0,
+   "holm_p_time": 1.0,
+   "dsr_lane": 0.0,
+   "dsr_wave": 0.0,
+   "dsr_how": "exact",
+   "month_share_max": null,
+   "role": null,
+   "lane_verdict": "FAIL",
+   "lane_why": "2021-10..2025-12 PF 0.32 net -2180.0; 2026Jul1-Oct16 PF 0.0 net -1479.0; FRESH Oct17-Dec17 PF 0.58 net -89.0; placebo side p 0.9701; placebo time p 0.8955; DSR 0.0; neighbour {'look': 15} 2021-25 net -2917.0; neighbour {'look': 25} 2021-25 net -1045.0; top month share None",
+   "rules": {
+    "periods": {
+     "ok": false,
+     "why": "2021-10..2025-12: net $-2,180, PF 0.32; 2026Jul1-Oct16: net $-1,479, PF 0.0; FRESH Oct17-Dec17: net $-89, PF 0.58"
+    },
+    "placebo_side": {
+     "ok": false,
+     "why": "p 0.9701 -> Holm 1.0000"
+    },
+    "placebo_time": {
+     "ok": false,
+     "why": "p 0.8955 -> Holm 1.0000"
+    },
+    "dsr": {
+     "ok": false,
+     "why": "0.0"
+    },
+    "es": {
+     "ok": true,
+     "why": "ES 2021-25 net $450"
+    },
+    "neighbours": {
+     "ok": false,
+     "why": "no neighbour results"
+    },
+    "month_share": {
+     "ok": false,
+     "why": "not shown"
+    },
+    "trades_week": {
+     "ok": false,
+     "why": "0.1 trades a week (2021-25)"
+    },
+    "prop_fit": {
+     "ok": false,
+     "why": "missing: days50k, days25k"
+    }
+   },
+   "failed": [
+    "periods",
+    "placebo_side",
+    "placebo_time",
+    "dsr",
+    "neighbours",
+    "month_share",
+    "trades_week",
+    "prop_fit"
+   ],
+   "verdict": "FAIL",
+   "first_fail": "periods",
+   "net_2125": -2180.0,
+   "pf_2125": 0.32,
+   "disagrees": false
+  },
+  {
+   "id": "C5",
+   "name": "Halloween indicator (Nov-Apr long)",
+   "lane": "calendar",
+   "family": "calendar",
+   "source": "Bouman & Jacobsen 2002 AER",
+   "data": "NQ 5m 2021-10..2026-12 (ES 5m from 2025-04-14)",
+   "params": {
+    "stop": 1.0
+   },
+   "rules_text": null,
+   "neighbours": [
+    {
+     "params": {
+      "stop": 0.75
+     },
+     "variants": 1,
+     "periods": [
+      {
+       "name": "2021-10..2025-12",
+       "trades": 544,
+       "per_week": 2.48,
+       "pf": 0.95,
+       "net": -4986.0,
+       "usd_month": -99.0,
+       "max_dd": 9444.0,
+       "win_pct": 46.5
+      },
+      {
+       "name": "2026H1",
+       "trades": 84,
+       "per_week": 3.25,
+       "pf": 1.22,
+       "net": 4062.0,
+       "usd_month": 683.0,
+       "max_dd": 5253.0,
+       "win_pct": 50.0
+      },
+      {
+       "name": "2026Jul1-Oct16",
+       "trades": 0,
+       "per_week": 0.0,
+       "pf": null,
+       "net": 0.0,
+       "usd_month": 0.0,
+       "max_dd": 0.0,
+       "win_pct": null
+      },
+      {
+       "name": "FRESH Oct17-Dec17",
+       "trades": 34,
+       "per_week": 3.84,
+       "pf": 0.79,
+       "net": -3785.0,
+       "usd_month": -1859.0,
+       "max_dd": 7677.0,
+       "win_pct": 44.1
+      }
+     ]
+    },
+    {
+     "params": {
+      "stop": 1.25
+     },
+     "variants": 1,
+     "periods": [
+      {
+       "name": "2021-10..2025-12",
+       "trades": 544,
+       "per_week": 2.48,
+       "pf": 0.92,
+       "net": -8459.0,
+       "usd_month": -168.0,
+       "max_dd": 11670.0,
+       "win_pct": 49.6
+      },
+      {
+       "name": "2026H1",
+       "trades": 84,
+       "per_week": 3.25,
+       "pf": 1.26,
+       "net": 4946.0,
+       "usd_month": 832.0,
+       "max_dd": 6159.0,
+       "win_pct": 54.8
+      },
+      {
+       "name": "2026Jul1-Oct16",
+       "trades": 0,
+       "per_week": 0.0,
+       "pf": null,
+       "net": 0.0,
+       "usd_month": 0.0,
+       "max_dd": 0.0,
+       "win_pct": null
+      },
+      {
+       "name": "FRESH Oct17-Dec17",
+       "trades": 34,
+       "per_week": 3.84,
+       "pf": 0.7,
+       "net": -6180.0,
+       "usd_month": -3034.0,
+       "max_dd": 9491.0,
+       "win_pct": 44.1
+      }
+     ]
+    }
+   ],
+   "variants": 4,
+   "periods": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 544,
+     "per_week": 2.48,
+     "pf": 0.95,
+     "net": -5294.0,
+     "usd_month": -105.0,
+     "max_dd": 10983.0,
+     "win_pct": 49.1
+    },
+    {
+     "name": "2026H1",
+     "trades": 84,
+     "per_week": 3.25,
+     "pf": 1.2,
+     "net": 3792.0,
+     "usd_month": 638.0,
+     "max_dd": 6275.0,
+     "win_pct": 52.4
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 0,
+     "per_week": 0.0,
+     "pf": null,
+     "net": 0.0,
+     "usd_month": 0.0,
+     "max_dd": 0.0,
+     "win_pct": null
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 34,
+     "per_week": 3.84,
+     "pf": 0.76,
+     "net": -4466.0,
+     "usd_month": -2193.0,
+     "max_dd": 8384.0,
+     "win_pct": 44.1
+    }
+   ],
+   "es": {
+    "periods": [
+     {
+      "name": "2021-10..2025-12",
+      "trades": 42,
+      "per_week": 1.12,
+      "pf": 0.63,
+      "net": -1872.0,
+      "usd_month": -217.0,
+      "max_dd": 2397.0,
+      "win_pct": 50.0
+     },
+     {
+      "name": "2026H1",
+      "trades": 84,
+      "per_week": 3.25,
+      "pf": 1.02,
+      "net": 189.0,
+      "usd_month": 32.0,
+      "max_dd": 4611.0,
+      "win_pct": 46.4
+     },
+     {
+      "name": "2026Jul1-Oct16",
+      "trades": 0,
+      "per_week": 0.0,
+      "pf": null,
+      "net": 0.0,
+      "usd_month": 0.0,
+      "max_dd": 0.0,
+      "win_pct": null
+     },
+     {
+      "name": "FRESH Oct17-Dec17",
+      "trades": 34,
+      "per_week": 3.84,
+      "pf": 0.67,
+      "net": -2719.0,
+      "usd_month": -1335.0,
+      "max_dd": 4557.0,
+      "win_pct": 47.1
+     }
+    ],
+    "trades": 161
+   },
+   "eval": {
+    "p50k": 0.0,
+    "days50k": null,
+    "p25k": 16.4,
+    "days25k": 15
+   },
+   "corr_live": {
+    "lit_usd": 0.009,
+    "atlas_usd": 0.023,
+    "bots_usd": 0.024,
+    "days": 1292
+   },
+   "placebo_p_side": 0.6418,
+   "placebo_p_time": 0.3881,
+   "holm_p_side": 1.0,
+   "holm_p_time": 1.0,
+   "dsr_lane": 0.0103,
+   "dsr_wave": 0.0001,
+   "dsr_how": "approx",
+   "month_share_max": null,
+   "role": null,
+   "lane_verdict": "FAIL",
+   "lane_why": "net<=0 or PF<1.15 in 2021-10..2025-12, 2026Jul1-Oct16, FRESH Oct17-Dec17; placebo p side 0.6418 / time 0.3881; DSR 0.0103; ES 2025 Apr-Dec net -1872.0; neighbour {'stop': 0.75} 2021-25 net -4986; neighbour {'stop': 1.25} 2021-25 net -8459; top month share None; trades/wk 2.5/3.2/0.0/3.8 (filter / add-on, not standalone)",
+   "rules": {
+    "periods": {
+     "ok": false,
+     "why": "2021-10..2025-12: net $-5,294, PF 0.95; 2026Jul1-Oct16: no trades/data; FRESH Oct17-Dec17: net $-4,466, PF 0.76"
+    },
+    "placebo_side": {
+     "ok": false,
+     "why": "p 0.6418 -> Holm 1.0000"
+    },
+    "placebo_time": {
+     "ok": false,
+     "why": "p 0.3881 -> Holm 1.0000"
+    },
+    "dsr": {
+     "ok": false,
+     "why": "0.0001"
+    },
+    "es": {
+     "ok": false,
+     "why": "ES 2021-25 net $-1,872"
+    },
+    "neighbours": {
+     "ok": false,
+     "why": "neighbours 2021-25: $-4,986, $-8,459"
+    },
+    "month_share": {
+     "ok": false,
+     "why": "not shown"
+    },
+    "trades_week": {
+     "ok": true,
+     "why": "2.48 trades a week (2021-25)"
+    },
+    "prop_fit": {
+     "ok": false,
+     "why": "missing: days50k"
+    }
+   },
+   "failed": [
+    "periods",
+    "placebo_side",
+    "placebo_time",
+    "dsr",
+    "es",
+    "neighbours",
+    "month_share",
+    "prop_fit"
+   ],
+   "verdict": "FAIL",
+   "first_fail": "periods",
+   "net_2125": -5294.0,
+   "pf_2125": 0.95,
+   "disagrees": false
+  },
+  {
+   "id": "S9",
+   "name": "Raschke 80-20",
+   "lane": "revert",
+   "family": "revert",
+   "source": "Raschke & Connors, Street Smarts (1995)",
+   "data": "NQ+ES 5m signals, 5m fills",
+   "params": {
+    "q": 0.2
+   },
+   "rules_text": null,
+   "neighbours": {
+    "down": {
+     "params": {
+      "q": 0.15
+     },
+     "periods": [
+      {
+       "name": "2021-10..2025-12",
+       "trades": 97,
+       "per_week": 0.44,
+       "pf": 0.41,
+       "net": -12219.0,
+       "usd_month": -242.0,
+       "max_dd": 12219.0,
+       "win_pct": 15.5
+      },
+      {
+       "name": "2026H1",
+       "trades": 11,
+       "per_week": 0.43,
+       "pf": 0.0,
+       "net": -2742.0,
+       "usd_month": -461.0,
+       "max_dd": 2742.0,
+       "win_pct": 0.0
+      },
+      {
+       "name": "2026Jul1-Oct16",
+       "trades": 4,
+       "per_week": 0.26,
+       "pf": 0.0,
+       "net": -1135.0,
+       "usd_month": -320.0,
+       "max_dd": 1135.0,
+       "win_pct": 0.0
+      },
+      {
+       "name": "FRESH Oct17-Dec17",
+       "trades": 1,
+       "per_week": 0.11,
+       "pf": 0.0,
+       "net": -133.0,
+       "usd_month": -65.0,
+       "max_dd": 133.0,
+       "win_pct": 0.0
+      }
+     ]
+    },
+    "up": {
+     "params": {
+      "q": 0.25
+     },
+     "periods": [
+      {
+       "name": "2021-10..2025-12",
+       "trades": 207,
+       "per_week": 0.94,
+       "pf": 0.67,
+       "net": -13592.0,
+       "usd_month": -269.0,
+       "max_dd": 20429.0,
+       "win_pct": 18.4
+      },
+      {
+       "name": "2026H1",
+       "trades": 22,
+       "per_week": 0.85,
+       "pf": 0.26,
+       "net": -3739.0,
+       "usd_month": -629.0,
+       "max_dd": 3971.0,
+       "win_pct": 9.1
+      },
+      {
+       "name": "2026Jul1-Oct16",
+       "trades": 9,
+       "per_week": 0.58,
+       "pf": 0.31,
+       "net": -1357.0,
+       "usd_month": -383.0,
+       "max_dd": 1531.0,
+       "win_pct": 22.2
+      },
+      {
+       "name": "FRESH Oct17-Dec17",
+       "trades": 3,
+       "per_week": 0.34,
+       "pf": 0.0,
+       "net": -540.0,
+       "usd_month": -265.0,
+       "max_dd": 540.0,
+       "win_pct": 0.0
+      }
+     ]
+    }
+   },
+   "variants": 3,
+   "periods": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 152,
+     "per_week": 0.69,
+     "pf": 0.79,
+     "net": -6416.0,
+     "usd_month": -127.0,
+     "max_dd": 12087.0,
+     "win_pct": 19.1
+    },
+    {
+     "name": "2026H1",
+     "trades": 16,
+     "per_week": 0.62,
+     "pf": 0.0,
+     "net": -4046.0,
+     "usd_month": -680.0,
+     "max_dd": 4046.0,
+     "win_pct": 0.0
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 6,
+     "per_week": 0.39,
+     "pf": 0.55,
+     "net": -516.0,
+     "usd_month": -145.0,
+     "max_dd": 690.0,
+     "win_pct": 33.3
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 2,
+     "per_week": 0.23,
+     "pf": 0.0,
+     "net": -351.0,
+     "usd_month": -172.0,
+     "max_dd": 351.0,
+     "win_pct": 0.0
+    }
+   ],
+   "es": {
+    "periods": [
+     {
+      "name": "2021-10..2025-12",
+      "trades": 22,
+      "per_week": 0.59,
+      "pf": 0.94,
+      "net": -244.0,
+      "usd_month": -28.0,
+      "max_dd": 2454.0,
+      "win_pct": 27.3
+     },
+     {
+      "name": "2026H1",
+      "trades": 15,
+      "per_week": 0.58,
+      "pf": 0.12,
+      "net": -3326.0,
+      "usd_month": -559.0,
+      "max_dd": 3527.0,
+      "win_pct": 6.7
+     },
+     {
+      "name": "2026Jul1-Oct16",
+      "trades": 3,
+      "per_week": 0.19,
+      "pf": 0.17,
+      "net": -385.0,
+      "usd_month": -108.0,
+      "max_dd": 385.0,
+      "win_pct": 33.3
+     },
+     {
+      "name": "FRESH Oct17-Dec17",
+      "trades": 3,
+      "per_week": 0.34,
+      "pf": 0.0,
+      "net": -814.0,
+      "usd_month": -399.0,
+      "max_dd": 814.0,
+      "win_pct": 0.0
+     }
+    ]
+   },
+   "eval": {
+    "p50k": 0.106,
+    "days50k": 51.0,
+    "p25k": 0.111,
+    "days25k": 36.0
+   },
+   "corr_live": {
+    "lit_usd": -0.016,
+    "atlas_usd": -0.021,
+    "bots_usd": -0.025,
+    "days": 1292
+   },
+   "placebo_p_side": 0.4129,
+   "placebo_p_time": 0.5323,
+   "holm_p_side": 1.0,
+   "holm_p_time": 1.0,
+   "dsr_lane": 0.0045,
+   "dsr_wave": 0.0014,
+   "dsr_how": "exact",
+   "month_share_max": null,
+   "role": null,
+   "lane_verdict": "FAIL",
+   "lane_why": "2021-10..2025-12 PF 0.79 net -6416.0; 2026H1 PF 0.0 net -4046.0; 2026Jul1-Oct16 PF 0.55 net -516.0; FRESH Oct17-Dec17 PF 0.0 net -351.0; placebo side p 0.4129; placebo time p 0.5323; DSR 0.0045; ES 2025 net -244.0; neighbour {'q': 0.15} 2021-25 net -12219.0; neighbour {'q': 0.25} 2021-25 net -13592.0; top month share None",
+   "rules": {
+    "periods": {
+     "ok": false,
+     "why": "2021-10..2025-12: net $-6,416, PF 0.79; 2026H1: net $-4,046, PF 0.0; 2026Jul1-Oct16: net $-516, PF 0.55; FRESH Oct17-Dec17: net $-351, PF 0.0"
+    },
+    "placebo_side": {
+     "ok": false,
+     "why": "p 0.4129 -> Holm 1.0000"
+    },
+    "placebo_time": {
+     "ok": false,
+     "why": "p 0.5323 -> Holm 1.0000"
+    },
+    "dsr": {
+     "ok": false,
+     "why": "0.0014"
+    },
+    "es": {
+     "ok": false,
+     "why": "ES 2021-25 net $-244"
+    },
+    "neighbours": {
+     "ok": false,
+     "why": "no neighbour results"
+    },
+    "month_share": {
+     "ok": false,
+     "why": "not shown"
+    },
+    "trades_week": {
+     "ok": false,
+     "why": "0.69 trades a week (2021-25)"
+    },
+    "prop_fit": {
+     "ok": true,
+     "why": "shown"
+    }
+   },
+   "failed": [
+    "periods",
+    "placebo_side",
+    "placebo_time",
+    "dsr",
+    "es",
+    "neighbours",
+    "month_share",
+    "trades_week"
+   ],
+   "verdict": "FAIL",
+   "first_fail": "periods",
+   "net_2125": -6416.0,
+   "pf_2125": 0.79,
+   "disagrees": false
+  },
+  {
+   "id": "S1",
+   "name": "VWAP 2-SD band fade",
+   "lane": "revert",
+   "family": "revert",
+   "source": "Standard VWAP SD-band reversion (platform VWAP band docs): fade 2 SD, target VWAP, stop 3 SD",
+   "data": "NQ+ES 5m signals, 5m fills",
+   "params": {
+    "k": 2.0
+   },
+   "rules_text": null,
+   "neighbours": {
+    "down": {
+     "params": {
+      "k": 1.5
+     },
+     "periods": [
+      {
+       "name": "2021-10..2025-12",
+       "trades": 930,
+       "per_week": 4.24,
+       "pf": 0.67,
+       "net": -63535.0,
+       "usd_month": -1259.0,
+       "max_dd": 66995.0,
+       "win_pct": 21.4
+      },
+      {
+       "name": "2026H1",
+       "trades": 110,
+       "per_week": 4.25,
+       "pf": 0.89,
+       "net": -2387.0,
+       "usd_month": -401.0,
+       "max_dd": 7342.0,
+       "win_pct": 20.9
+      },
+      {
+       "name": "2026Jul1-Oct16",
+       "trades": 66,
+       "per_week": 4.28,
+       "pf": 0.64,
+       "net": -4269.0,
+       "usd_month": -1203.0,
+       "max_dd": 4456.0,
+       "win_pct": 27.3
+      },
+      {
+       "name": "FRESH Oct17-Dec17",
+       "trades": 39,
+       "per_week": 4.4,
+       "pf": 0.69,
+       "net": -2344.0,
+       "usd_month": -1151.0,
+       "max_dd": 4342.0,
+       "win_pct": 23.1
+      }
+     ]
+    },
+    "up": {
+     "params": {
+      "k": 2.5
+     },
+     "periods": [
+      {
+       "name": "2021-10..2025-12",
+       "trades": 567,
+       "per_week": 2.58,
+       "pf": 0.85,
+       "net": -16862.0,
+       "usd_month": -334.0,
+       "max_dd": 19074.0,
+       "win_pct": 23.5
+      },
+      {
+       "name": "2026H1",
+       "trades": 55,
+       "per_week": 2.13,
+       "pf": 0.73,
+       "net": -2701.0,
+       "usd_month": -454.0,
+       "max_dd": 4176.0,
+       "win_pct": 18.2
+      },
+      {
+       "name": "2026Jul1-Oct16",
+       "trades": 37,
+       "per_week": 2.4,
+       "pf": 0.6,
+       "net": -3013.0,
+       "usd_month": -849.0,
+       "max_dd": 4028.0,
+       "win_pct": 16.2
+      },
+      {
+       "name": "FRESH Oct17-Dec17",
+       "trades": 24,
+       "per_week": 2.71,
+       "pf": 0.98,
+       "net": -95.0,
+       "usd_month": -46.0,
+       "max_dd": 1770.0,
+       "win_pct": 25.0
+      }
+     ]
+    }
+   },
+   "variants": 3,
+   "periods": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 895,
+     "per_week": 4.08,
+     "pf": 0.72,
+     "net": -50224.0,
+     "usd_month": -995.0,
+     "max_dd": 55457.0,
+     "win_pct": 21.8
+    },
+    {
+     "name": "2026H1",
+     "trades": 101,
+     "per_week": 3.91,
+     "pf": 0.71,
+     "net": -5450.0,
+     "usd_month": -916.0,
+     "max_dd": 6529.0,
+     "win_pct": 20.8
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 63,
+     "per_week": 4.08,
+     "pf": 0.57,
+     "net": -5236.0,
+     "usd_month": -1476.0,
+     "max_dd": 5722.0,
+     "win_pct": 20.6
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 34,
+     "per_week": 3.84,
+     "pf": 1.5,
+     "net": 2621.0,
+     "usd_month": 1287.0,
+     "max_dd": 1600.0,
+     "win_pct": 32.4
+    }
+   ],
+   "es": {
+    "periods": [
+     {
+      "name": "2021-10..2025-12",
+      "trades": 148,
+      "per_week": 3.95,
+      "pf": 0.76,
+      "net": -8047.0,
+      "usd_month": -935.0,
+      "max_dd": 12649.0,
+      "win_pct": 27.0
+     },
+     {
+      "name": "2026H1",
+      "trades": 109,
+      "per_week": 4.22,
+      "pf": 0.54,
+      "net": -11669.0,
+      "usd_month": -1962.0,
+      "max_dd": 14095.0,
+      "win_pct": 21.1
+     },
+     {
+      "name": "2026Jul1-Oct16",
+      "trades": 66,
+      "per_week": 4.28,
+      "pf": 0.51,
+      "net": -7893.0,
+      "usd_month": -2225.0,
+      "max_dd": 9131.0,
+      "win_pct": 18.2
+     },
+     {
+      "name": "FRESH Oct17-Dec17",
+      "trades": 32,
+      "per_week": 3.61,
+      "pf": 0.39,
+      "net": -4498.0,
+      "usd_month": -2208.0,
+      "max_dd": 4498.0,
+      "win_pct": 18.8
+     }
+    ]
+   },
+   "eval": {
+    "p50k": 0.094,
+    "days50k": 21.0,
+    "p25k": 0.169,
+    "days25k": 8.0
+   },
+   "corr_live": {
+    "lit_usd": -0.036,
+    "atlas_usd": 0.042,
+    "bots_usd": 0.018,
+    "days": 1292
+   },
+   "placebo_p_side": 0.9701,
+   "placebo_p_time": 0.9303,
+   "holm_p_side": 1.0,
+   "holm_p_time": 1.0,
+   "dsr_lane": 0.0,
+   "dsr_wave": 0.0,
+   "dsr_how": "exact",
+   "month_share_max": null,
+   "role": null,
+   "lane_verdict": "FAIL",
+   "lane_why": "2021-10..2025-12 PF 0.72 net -50224.0; 2026H1 PF 0.71 net -5450.0; 2026Jul1-Oct16 PF 0.57 net -5236.0; placebo side p 0.9701; placebo time p 0.9303; DSR 0.0; ES 2025 net -8047.0; neighbour {'k': 1.5} 2021-25 net -63535.0; neighbour {'k': 2.5} 2021-25 net -16862.0; top month share None",
+   "rules": {
+    "periods": {
+     "ok": false,
+     "why": "2021-10..2025-12: net $-50,224, PF 0.72; 2026H1: net $-5,450, PF 0.71; 2026Jul1-Oct16: net $-5,236, PF 0.57"
+    },
+    "placebo_side": {
+     "ok": false,
+     "why": "p 0.9701 -> Holm 1.0000"
+    },
+    "placebo_time": {
+     "ok": false,
+     "why": "p 0.9303 -> Holm 1.0000"
+    },
+    "dsr": {
+     "ok": false,
+     "why": "0.0"
+    },
+    "es": {
+     "ok": false,
+     "why": "ES 2021-25 net $-8,047"
+    },
+    "neighbours": {
+     "ok": false,
+     "why": "no neighbour results"
+    },
+    "month_share": {
+     "ok": false,
+     "why": "not shown"
+    },
+    "trades_week": {
+     "ok": false,
+     "why": "4.08 trades a week (2021-25)"
+    },
+    "prop_fit": {
+     "ok": true,
+     "why": "shown"
+    }
+   },
+   "failed": [
+    "periods",
+    "placebo_side",
+    "placebo_time",
+    "dsr",
+    "es",
+    "neighbours",
+    "month_share",
+    "trades_week"
+   ],
+   "verdict": "FAIL",
+   "first_fail": "periods",
+   "net_2125": -50224.0,
+   "pf_2125": 0.72,
+   "disagrees": false
+  },
+  {
+   "id": "XM-S4",
+   "name": "Dual momentum NQ vs ES (monthly)",
+   "lane": "xmarket",
+   "family": "cross-market / relative value",
+   "source": "Antonacci 2014 Dual Momentum Investing",
+   "data": "NQ 5m 2021-10+, ES 5m 2025-04-14+, VIX/VXN daily",
+   "params": {
+    "months": 12
+   },
+   "rules_text": null,
+   "neighbours": [
+    {
+     "params": {
+      "months": 9
+     },
+     "periods": [
+      {
+       "name": "2021-10..2025-12",
+       "trades": 0,
+       "per_week": 0.0,
+       "pf": null,
+       "net": 0.0,
+       "usd_month": 0.0,
+       "max_dd": 0.0,
+       "win_pct": null
+      },
+      {
+       "name": "2026H1",
+       "trades": 6,
+       "per_week": 0.23,
+       "pf": 4.08,
+       "net": 7176.0,
+       "usd_month": 1207.0,
+       "max_dd": 1333.0,
+       "win_pct": 50.0
+      },
+      {
+       "name": "2026Jul1-Oct16",
+       "trades": 5,
+       "per_week": 0.32,
+       "pf": 0.49,
+       "net": -3524.0,
+       "usd_month": -993.0,
+       "max_dd": 3524.0,
+       "win_pct": 60.0
+      },
+      {
+       "name": "FRESH Oct17-Dec17",
+       "trades": 3,
+       "per_week": 0.34,
+       "pf": 1.06,
+       "net": 214.0,
+       "usd_month": 105.0,
+       "max_dd": 3791.0,
+       "win_pct": 33.3
+      }
+     ]
+    },
+    {
+     "params": {
+      "months": 15
+     },
+     "periods": [
+      {
+       "name": "2021-10..2025-12",
+       "trades": 0,
+       "per_week": 0.0,
+       "pf": null,
+       "net": 0.0,
+       "usd_month": 0.0,
+       "max_dd": 0.0,
+       "win_pct": null
+      },
+      {
+       "name": "2026H1",
+       "trades": 0,
+       "per_week": 0.0,
+       "pf": null,
+       "net": 0.0,
+       "usd_month": 0.0,
+       "max_dd": 0.0,
+       "win_pct": null
+      },
+      {
+       "name": "2026Jul1-Oct16",
+       "trades": 4,
+       "per_week": 0.26,
+       "pf": 1.39,
+       "net": 1354.0,
+       "usd_month": 382.0,
+       "max_dd": 3490.0,
+       "win_pct": 75.0
+      },
+      {
+       "name": "FRESH Oct17-Dec17",
+       "trades": 3,
+       "per_week": 0.34,
+       "pf": 1.06,
+       "net": 214.0,
+       "usd_month": 105.0,
+       "max_dd": 3791.0,
+       "win_pct": 33.3
+      }
+     ]
+    }
+   ],
+   "variants": 3,
+   "periods": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 0,
+     "per_week": 0.0,
+     "pf": null,
+     "net": 0.0,
+     "usd_month": 0.0,
+     "max_dd": 0.0,
+     "win_pct": null
+    },
+    {
+     "name": "2026H1",
+     "trades": 3,
+     "per_week": 0.12,
+     "pf": 4.73,
+     "net": 4976.0,
+     "usd_month": 837.0,
+     "max_dd": 1333.0,
+     "win_pct": 66.7
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 5,
+     "per_week": 0.32,
+     "pf": 0.7,
+     "net": -2087.0,
+     "usd_month": -588.0,
+     "max_dd": 3490.0,
+     "win_pct": 60.0
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 3,
+     "per_week": 0.34,
+     "pf": 0.05,
+     "net": -2903.0,
+     "usd_month": -1425.0,
+     "max_dd": 2903.0,
+     "win_pct": 33.3
+    }
+   ],
+   "es": {
+    "periods": [
+     {
+      "name": "2021-10..2025-12",
+      "trades": 0,
+      "per_week": 0.0,
+      "pf": null,
+      "net": 0.0,
+      "usd_month": 0.0,
+      "max_dd": 0.0,
+      "win_pct": null
+     },
+     {
+      "name": "2026H1",
+      "trades": 0,
+      "per_week": 0.0,
+      "pf": null,
+      "net": 0.0,
+      "usd_month": 0.0,
+      "max_dd": 0.0,
+      "win_pct": null
+     },
+     {
+      "name": "2026Jul1-Oct16",
+      "trades": 0,
+      "per_week": 0.0,
+      "pf": null,
+      "net": 0.0,
+      "usd_month": 0.0,
+      "max_dd": 0.0,
+      "win_pct": null
+     },
+     {
+      "name": "FRESH Oct17-Dec17",
+      "trades": 3,
+      "per_week": 0.34,
+      "pf": 0.05,
+      "net": -2903.0,
+      "usd_month": -1425.0,
+      "max_dd": 2903.0,
+      "win_pct": 33.3
+     }
+    ]
+   },
+   "eval": {
+    "p50k": 16.8,
+    "days50k": 30.5,
+    "p25k": 34.5,
+    "days25k": 28.0
+   },
+   "corr_live": {
+    "lit_usd": -0.003,
+    "atlas_usd": -0.003,
+    "bots_usd": -0.004,
+    "days": 392
+   },
+   "placebo_p_side": 0.5622,
+   "placebo_p_time": 0.2488,
+   "holm_p_side": 1.0,
+   "holm_p_time": 1.0,
+   "dsr_lane": 0.0261,
+   "dsr_wave": 0.0054,
+   "dsr_how": "exact",
+   "month_share_max": null,
+   "role": null,
+   "lane_verdict": "FAIL",
+   "lane_why": "2021-10..2025-12: 0 trades, PF None, net $0; 2026Jul1-Oct16: 5 trades, PF 0.7, net $-2,087; FRESH Oct17-Dec17: 3 trades, PF 0.05, net $-2,903; PARTIAL: ES starts 2025-04-14, 2021-24 not in the data; placebo side p 0.5622; placebo time p 0.2488; DSR 0.0261; ES 2025 net $0; neighbour {'months': 9} 2021-25 net $0; neighbour {'months': 15} 2021-25 net $0; best month share None; 0.13 trades/week",
+   "rules": {
+    "periods": {
+     "ok": false,
+     "why": "2021-10..2025-12: no trades/data; 2026Jul1-Oct16: net $-2,087, PF 0.7; FRESH Oct17-Dec17: net $-2,903, PF 0.05"
+    },
+    "placebo_side": {
+     "ok": false,
+     "why": "p 0.5622 -> Holm 1.0000"
+    },
+    "placebo_time": {
+     "ok": false,
+     "why": "p 0.2488 -> Holm 1.0000"
+    },
+    "dsr": {
+     "ok": false,
+     "why": "0.0054"
+    },
+    "es": {
+     "ok": false,
+     "why": "ES 2021-25 net $0"
+    },
+    "neighbours": {
+     "ok": false,
+     "why": "neighbours 2021-25: $0, $0"
+    },
+    "month_share": {
+     "ok": false,
+     "why": "not shown"
+    },
+    "trades_week": {
+     "ok": false,
+     "why": "0.0 trades a week (2021-25)"
+    },
+    "prop_fit": {
+     "ok": true,
+     "why": "shown"
+    }
+   },
+   "failed": [
+    "periods",
+    "placebo_side",
+    "placebo_time",
+    "dsr",
+    "es",
+    "neighbours",
+    "month_share",
+    "trades_week"
+   ],
+   "verdict": "FAIL",
+   "first_fail": "periods",
+   "net_2125": 0.0,
+   "pf_2125": null,
+   "disagrees": false
+  },
+  {
+   "id": "auction-IBN",
+   "name": "Narrow IB -> range extension",
+   "lane": "auction",
+   "family": "auction",
+   "source": "Dalton MoM day types: narrow IB -> trend / normal variation (~2x IB)",
+   "data": "NQ 5m (TradingView NQ1!), profile from 5m bars",
+   "params": {
+    "main": 0.75
+   },
+   "rules_text": null,
+   "neighbours": [
+    {
+     "param": 0.65,
+     "periods": [
+      {
+       "name": "2021-10..2025-12",
+       "trades": 155,
+       "per_week": 0.71,
+       "pf": 1.01,
+       "net": 68.0,
+       "usd_month": 1.0,
+       "max_dd": 1675.0,
+       "win_pct": 60.0
+      },
+      {
+       "name": "2026H1",
+       "trades": 6,
+       "per_week": 0.23,
+       "pf": 1.68,
+       "net": 303.0,
+       "usd_month": 51.0,
+       "max_dd": 262.0,
+       "win_pct": 66.7
+      },
+      {
+       "name": "2026Jul1-Oct16",
+       "trades": 14,
+       "per_week": 0.91,
+       "pf": 0.28,
+       "net": -1399.0,
+       "usd_month": -394.0,
+       "max_dd": 1399.0,
+       "win_pct": 21.4
+      },
+      {
+       "name": "FRESH Oct17-Dec17",
+       "trades": 4,
+       "per_week": 0.45,
+       "pf": 0.37,
+       "net": -477.0,
+       "usd_month": -234.0,
+       "max_dd": 759.0,
+       "win_pct": 50.0
+      }
+     ]
+    },
+    {
+     "param": 0.85,
+     "periods": [
+      {
+       "name": "2021-10..2025-12",
+       "trades": 383,
+       "per_week": 1.75,
+       "pf": 0.96,
+       "net": -1031.0,
+       "usd_month": -20.0,
+       "max_dd": 3259.0,
+       "win_pct": 56.4
+      },
+      {
+       "name": "2026H1",
+       "trades": 41,
+       "per_week": 1.59,
+       "pf": 1.88,
+       "net": 2613.0,
+       "usd_month": 439.0,
+       "max_dd": 632.0,
+       "win_pct": 61.0
+      },
+      {
+       "name": "2026Jul1-Oct16",
+       "trades": 34,
+       "per_week": 2.2,
+       "pf": 0.53,
+       "net": -1778.0,
+       "usd_month": -501.0,
+       "max_dd": 1984.0,
+       "win_pct": 41.2
+      },
+      {
+       "name": "FRESH Oct17-Dec17",
+       "trades": 10,
+       "per_week": 1.13,
+       "pf": 1.28,
+       "net": 383.0,
+       "usd_month": 188.0,
+       "max_dd": 690.0,
+       "win_pct": 60.0
+      }
+     ]
+    }
+   ],
+   "variants": 3,
+   "periods": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 273,
+     "per_week": 1.24,
+     "pf": 1.07,
+     "net": 1452.0,
+     "usd_month": 29.0,
+     "max_dd": 1853.0,
+     "win_pct": 58.6
+    },
+    {
+     "name": "2026H1",
+     "trades": 27,
+     "per_week": 1.04,
+     "pf": 1.65,
+     "net": 1374.0,
+     "usd_month": 231.0,
+     "max_dd": 632.0,
+     "win_pct": 63.0
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 25,
+     "per_week": 1.62,
+     "pf": 0.4,
+     "net": -1776.0,
+     "usd_month": -500.0,
+     "max_dd": 1982.0,
+     "win_pct": 32.0
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 9,
+     "per_week": 1.02,
+     "pf": 1.52,
+     "net": 603.0,
+     "usd_month": 296.0,
+     "max_dd": 690.0,
+     "win_pct": 66.7
+    }
+   ],
+   "es": {
+    "periods": [
+     {
+      "name": "2021-10..2025-12",
+      "trades": 60,
+      "per_week": 1.6,
+      "pf": 0.66,
+      "net": -1984.0,
+      "usd_month": -231.0,
+      "max_dd": 2311.0,
+      "win_pct": 50.0
+     },
+     {
+      "name": "2026H1",
+      "trades": 34,
+      "per_week": 1.31,
+      "pf": 0.91,
+      "net": -207.0,
+      "usd_month": -35.0,
+      "max_dd": 1112.0,
+      "win_pct": 52.9
+     },
+     {
+      "name": "2026Jul1-Oct16",
+      "trades": 32,
+      "per_week": 2.07,
+      "pf": 0.57,
+      "net": -971.0,
+      "usd_month": -274.0,
+      "max_dd": 1439.0,
+      "win_pct": 40.6
+     },
+     {
+      "name": "FRESH Oct17-Dec17",
+      "trades": 9,
+      "per_week": 1.02,
+      "pf": 6.27,
+      "net": 913.0,
+      "usd_month": 448.0,
+      "max_dd": 173.0,
+      "win_pct": 88.9
+     }
+    ],
+    "trades": 135,
+    "net_2021_25": -1984.0,
+    "net_all": -2248.6000000000004,
+    "note": "ES 5m data starts 2025-04-14"
+   },
+   "eval": {
+    "p50k": 0.0,
+    "days50k": null,
+    "p25k": 0.004,
+    "days25k": 50.0
+   },
+   "corr_live": {
+    "lit_usd": -0.011,
+    "atlas_usd": -0.01,
+    "bots_usd": -0.014,
+    "days": 1292
+   },
+   "placebo_p_side": 0.1443,
+   "placebo_p_time": 0.0945,
+   "holm_p_side": 1.0,
+   "holm_p_time": 1.0,
+   "dsr_lane": 0.0521,
+   "dsr_wave": 0.0005,
+   "dsr_how": "approx",
+   "month_share_max": 0.428,
+   "role": null,
+   "lane_verdict": "FAIL",
+   "lane_why": "2021-10..2025-12 PF 1.07 net $1,452; 2026Jul1-Oct16 PF 0.4 net $-1,776; placebo p side 0.1443 / time 0.0945; DSR 0.0521; ES 2025 net $-1,984; neighbour 0.85 2021-25 net <= 0; month share 0.428; 1.24/wk",
+   "rules": {
+    "periods": {
+     "ok": false,
+     "why": "2021-10..2025-12: net $1,452, PF 1.07; 2026Jul1-Oct16: net $-1,776, PF 0.4"
+    },
+    "placebo_side": {
+     "ok": false,
+     "why": "p 0.1443 -> Holm 1.0000"
+    },
+    "placebo_time": {
+     "ok": false,
+     "why": "p 0.0945 -> Holm 1.0000"
+    },
+    "dsr": {
+     "ok": false,
+     "why": "0.0005"
+    },
+    "es": {
+     "ok": false,
+     "why": "ES 2021-25 net $-1,984"
+    },
+    "neighbours": {
+     "ok": false,
+     "why": "neighbours 2021-25: $68, $-1,031"
+    },
+    "month_share": {
+     "ok": false,
+     "why": "best month 43% of profit"
+    },
+    "trades_week": {
+     "ok": false,
+     "why": "1.24 trades a week (2021-25)"
+    },
+    "prop_fit": {
+     "ok": false,
+     "why": "missing: days50k"
+    }
+   },
+   "failed": [
+    "periods",
+    "placebo_side",
+    "placebo_time",
+    "dsr",
+    "es",
+    "neighbours",
+    "month_share",
+    "trades_week",
+    "prop_fit"
+   ],
+   "verdict": "FAIL",
+   "first_fail": "periods",
+   "net_2125": 1452.0,
+   "pf_2125": 1.07,
+   "disagrees": false
+  },
+  {
+   "id": "XM-S6",
+   "name": "GGR daily NQ/ES ratio (60-day z)",
+   "lane": "xmarket",
+   "family": "cross-market / relative value",
+   "source": "Gatev, Goetzmann & Rouwenhorst 2006; Vidyamurthy 2004",
+   "data": "NQ 5m 2021-10+, ES 5m 2025-04-14+, VIX/VXN daily",
+   "params": {
+    "k": 2.0
+   },
+   "rules_text": null,
+   "neighbours": [
+    {
+     "params": {
+      "k": 1.5
+     },
+     "periods": [
+      {
+       "name": "2021-10..2025-12",
+       "trades": 4,
+       "per_week": 0.11,
+       "pf": 0.0,
+       "net": -725.0,
+       "usd_month": -84.0,
+       "max_dd": 725.0,
+       "win_pct": 0.0
+      },
+      {
+       "name": "2026H1",
+       "trades": 2,
+       "per_week": 0.08,
+       "pf": 0.0,
+       "net": -518.0,
+       "usd_month": -87.0,
+       "max_dd": 518.0,
+       "win_pct": 0.0
+      },
+      {
+       "name": "2026Jul1-Oct16",
+       "trades": 2,
+       "per_week": 0.13,
+       "pf": 0.0,
+       "net": -1398.0,
+       "usd_month": -394.0,
+       "max_dd": 1398.0,
+       "win_pct": 0.0
+      },
+      {
+       "name": "FRESH Oct17-Dec17",
+       "trades": 1,
+       "per_week": 0.11,
+       "pf": 0.0,
+       "net": -981.0,
+       "usd_month": -482.0,
+       "max_dd": 981.0,
+       "win_pct": 0.0
+      }
+     ]
+    },
+    {
+     "params": {
+      "k": 2.5
+     },
+     "periods": [
+      {
+       "name": "2021-10..2025-12",
+       "trades": 1,
+       "per_week": 0.03,
+       "pf": 0.0,
+       "net": -262.0,
+       "usd_month": -30.0,
+       "max_dd": 262.0,
+       "win_pct": 0.0
+      },
+      {
+       "name": "2026H1",
+       "trades": 1,
+       "per_week": 0.04,
+       "pf": 0.0,
+       "net": -161.0,
+       "usd_month": -27.0,
+       "max_dd": 161.0,
+       "win_pct": 0.0
+      },
+      {
+       "name": "2026Jul1-Oct16",
+       "trades": 1,
+       "per_week": 0.06,
+       "pf": 0.0,
+       "net": -759.0,
+       "usd_month": -214.0,
+       "max_dd": 759.0,
+       "win_pct": 0.0
+      },
+      {
+       "name": "FRESH Oct17-Dec17",
+       "trades": 1,
+       "per_week": 0.11,
+       "pf": 0.0,
+       "net": -904.0,
+       "usd_month": -444.0,
+       "max_dd": 904.0,
+       "win_pct": 0.0
+      }
+     ]
+    }
+   ],
+   "variants": 3,
+   "periods": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 2,
+     "per_week": 0.05,
+     "pf": 0.0,
+     "net": -296.0,
+     "usd_month": -34.0,
+     "max_dd": 296.0,
+     "win_pct": 0.0
+    },
+    {
+     "name": "2026H1",
+     "trades": 1,
+     "per_week": 0.04,
+     "pf": 0.0,
+     "net": -1011.0,
+     "usd_month": -170.0,
+     "max_dd": 1011.0,
+     "win_pct": 0.0
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 2,
+     "per_week": 0.13,
+     "pf": 0.0,
+     "net": -881.0,
+     "usd_month": -248.0,
+     "max_dd": 881.0,
+     "win_pct": 0.0
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 1,
+     "per_week": 0.11,
+     "pf": 0.0,
+     "net": -334.0,
+     "usd_month": -164.0,
+     "max_dd": 334.0,
+     "win_pct": 0.0
+    }
+   ],
+   "es": {
+    "periods": [
+     {
+      "name": "2021-10..2025-12",
+      "trades": 2,
+      "per_week": 0.05,
+      "pf": 0.68,
+      "net": -105.0,
+      "usd_month": -12.0,
+      "max_dd": 326.0,
+      "win_pct": 50.0
+     },
+     {
+      "name": "2026H1",
+      "trades": 3,
+      "per_week": 0.12,
+      "pf": 4.3,
+      "net": 1608.0,
+      "usd_month": 270.0,
+      "max_dd": 487.0,
+      "win_pct": 66.7
+     },
+     {
+      "name": "2026Jul1-Oct16",
+      "trades": 2,
+      "per_week": 0.13,
+      "pf": 0.0,
+      "net": -1101.0,
+      "usd_month": -310.0,
+      "max_dd": 1101.0,
+      "win_pct": 0.0
+     },
+     {
+      "name": "FRESH Oct17-Dec17",
+      "trades": 1,
+      "per_week": 0.11,
+      "pf": Infinity,
+      "net": 991.0,
+      "usd_month": 486.0,
+      "max_dd": 0.0,
+      "win_pct": 100.0
+     }
+    ]
+   },
+   "eval": {
+    "p50k": 0.0,
+    "days50k": null,
+    "p25k": 0.0,
+    "days25k": null
+   },
+   "corr_live": {
+    "lit_usd": 0.005,
+    "atlas_usd": 0.02,
+    "bots_usd": 0.018,
+    "days": 392
+   },
+   "placebo_p_side": 0.005,
+   "placebo_p_time": 0.4378,
+   "holm_p_side": 0.165,
+   "holm_p_time": 1.0,
+   "dsr_lane": 0.0,
+   "dsr_wave": 0.0,
+   "dsr_how": "exact",
+   "month_share_max": null,
+   "role": null,
+   "lane_verdict": "FAIL",
+   "lane_why": "2021-10..2025-12: 2 trades, PF 0.0, net $-296; 2026H1: 1 trades, PF 0.0, net $-1,011; 2026Jul1-Oct16: 2 trades, PF 0.0, net $-881; FRESH Oct17-Dec17: 1 trades, PF 0.0, net $-334; PARTIAL: ES starts 2025-04-14, 2021-24 not in the data; placebo time p 0.4378; DSR 0.0; ES 2025 net $-105; neighbour {'k': 1.5} 2021-25 net $-725; neighbour {'k': 2.5} 2021-25 net $-262; best month share None; 0.07 trades/week",
+   "rules": {
+    "periods": {
+     "ok": false,
+     "why": "2021-10..2025-12: net $-296, PF 0.0; 2026H1: net $-1,011, PF 0.0; 2026Jul1-Oct16: net $-881, PF 0.0; FRESH Oct17-Dec17: net $-334, PF 0.0"
+    },
+    "placebo_side": {
+     "ok": false,
+     "why": "p 0.005 -> Holm 0.1650"
+    },
+    "placebo_time": {
+     "ok": false,
+     "why": "p 0.4378 -> Holm 1.0000"
+    },
+    "dsr": {
+     "ok": false,
+     "why": "0.0"
+    },
+    "es": {
+     "ok": false,
+     "why": "ES 2021-25 net $-105"
+    },
+    "neighbours": {
+     "ok": false,
+     "why": "neighbours 2021-25: $-725, $-262"
+    },
+    "month_share": {
+     "ok": false,
+     "why": "not shown"
+    },
+    "trades_week": {
+     "ok": false,
+     "why": "0.05 trades a week (2021-25)"
+    },
+    "prop_fit": {
+     "ok": false,
+     "why": "missing: days50k, days25k"
+    }
+   },
+   "failed": [
+    "periods",
+    "placebo_side",
+    "placebo_time",
+    "dsr",
+    "es",
+    "neighbours",
+    "month_share",
+    "trades_week",
+    "prop_fit"
+   ],
+   "verdict": "FAIL",
+   "first_fail": "periods",
+   "net_2125": -296.0,
+   "pf_2125": 0.0,
+   "disagrees": false
+  },
+  {
+   "id": "XM-S5",
+   "name": "VXN/VIX ratio stretch -> long NQ next day",
+   "lane": "xmarket",
+   "family": "cross-market / relative value",
+   "source": "Whaley 2000; Connors & Alvarez 2009 VIX stretch",
+   "data": "NQ 5m 2021-10+, VIX/VXN daily",
+   "params": {
+    "z_k": 2.0
+   },
+   "rules_text": null,
+   "neighbours": [
+    {
+     "params": {
+      "z_k": 1.5
+     },
+     "periods": [
+      {
+       "name": "2021-10..2025-12",
+       "trades": 80,
+       "per_week": 0.36,
+       "pf": 0.38,
+       "net": -5671.0,
+       "usd_month": -112.0,
+       "max_dd": 5804.0,
+       "win_pct": 31.2
+      },
+      {
+       "name": "2026H1",
+       "trades": 28,
+       "per_week": 1.08,
+       "pf": 0.5,
+       "net": -2156.0,
+       "usd_month": -363.0,
+       "max_dd": 2903.0,
+       "win_pct": 42.9
+      },
+      {
+       "name": "2026Jul1-Oct16",
+       "trades": 1,
+       "per_week": 0.06,
+       "pf": Infinity,
+       "net": 16.0,
+       "usd_month": 4.0,
+       "max_dd": 0.0,
+       "win_pct": 100.0
+      },
+      {
+       "name": "FRESH Oct17-Dec17",
+       "trades": 1,
+       "per_week": 0.11,
+       "pf": Infinity,
+       "net": 55.0,
+       "usd_month": 27.0,
+       "max_dd": 0.0,
+       "win_pct": 100.0
+      }
+     ]
+    },
+    {
+     "params": {
+      "z_k": 2.5
+     },
+     "periods": [
+      {
+       "name": "2021-10..2025-12",
+       "trades": 5,
+       "per_week": 0.02,
+       "pf": 0.0,
+       "net": -636.0,
+       "usd_month": -13.0,
+       "max_dd": 636.0,
+       "win_pct": 0.0
+      },
+      {
+       "name": "2026H1",
+       "trades": 3,
+       "per_week": 0.12,
+       "pf": 1.41,
+       "net": 97.0,
+       "usd_month": 16.0,
+       "max_dd": 143.0,
+       "win_pct": 33.3
+      },
+      {
+       "name": "2026Jul1-Oct16",
+       "trades": 0,
+       "per_week": 0.0,
+       "pf": null,
+       "net": 0.0,
+       "usd_month": 0.0,
+       "max_dd": 0.0,
+       "win_pct": null
+      },
+      {
+       "name": "FRESH Oct17-Dec17",
+       "trades": 1,
+       "per_week": 0.11,
+       "pf": Infinity,
+       "net": 55.0,
+       "usd_month": 27.0,
+       "max_dd": 0.0,
+       "win_pct": 100.0
+      }
+     ]
+    }
+   ],
+   "variants": 3,
+   "periods": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 25,
+     "per_week": 0.11,
+     "pf": 0.3,
+     "net": -1539.0,
+     "usd_month": -30.0,
+     "max_dd": 1678.0,
+     "win_pct": 32.0
+    },
+    {
+     "name": "2026H1",
+     "trades": 10,
+     "per_week": 0.39,
+     "pf": 0.71,
+     "net": -355.0,
+     "usd_month": -60.0,
+     "max_dd": 870.0,
+     "win_pct": 40.0
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 0,
+     "per_week": 0.0,
+     "pf": null,
+     "net": 0.0,
+     "usd_month": 0.0,
+     "max_dd": 0.0,
+     "win_pct": null
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 1,
+     "per_week": 0.11,
+     "pf": Infinity,
+     "net": 55.0,
+     "usd_month": 27.0,
+     "max_dd": 0.0,
+     "win_pct": 100.0
+    }
+   ],
+   "es": {
+    "periods": [
+     {
+      "name": "2021-10..2025-12",
+      "trades": 6,
+      "per_week": 0.16,
+      "pf": 0.0,
+      "net": -241.0,
+      "usd_month": -28.0,
+      "max_dd": 241.0,
+      "win_pct": 0.0
+     },
+     {
+      "name": "2026H1",
+      "trades": 10,
+      "per_week": 0.39,
+      "pf": 0.69,
+      "net": -100.0,
+      "usd_month": -17.0,
+      "max_dd": 302.0,
+      "win_pct": 40.0
+     },
+     {
+      "name": "2026Jul1-Oct16",
+      "trades": 0,
+      "per_week": 0.0,
+      "pf": null,
+      "net": 0.0,
+      "usd_month": 0.0,
+      "max_dd": 0.0,
+      "win_pct": null
+     },
+     {
+      "name": "FRESH Oct17-Dec17",
+      "trades": 0,
+      "per_week": 0.0,
+      "pf": null,
+      "net": 0.0,
+      "usd_month": 0.0,
+      "max_dd": 0.0,
+      "win_pct": null
+     }
+    ]
+   },
+   "eval": {
+    "p50k": 0.0,
+    "days50k": null,
+    "p25k": 0.0,
+    "days25k": null
+   },
+   "corr_live": {
+    "lit_usd": -0.021,
+    "atlas_usd": -0.023,
+    "bots_usd": -0.029,
+    "days": 1292
+   },
+   "placebo_p_side": 0.8607,
+   "placebo_p_time": 0.8955,
+   "holm_p_side": 1.0,
+   "holm_p_time": 1.0,
+   "dsr_lane": 0.0,
+   "dsr_wave": 0.0,
+   "dsr_how": "exact",
+   "month_share_max": null,
+   "role": null,
+   "lane_verdict": "FAIL",
+   "lane_why": "2021-10..2025-12: 25 trades, PF 0.3, net $-1,539; 2026H1: 10 trades, PF 0.71, net $-355; 2026Jul1-Oct16: 0 trades, PF None, net $0; placebo side p 0.8607; placebo time p 0.8955; DSR 0.0; ES 2025 net $-241; neighbour {'z_k': 1.5} 2021-25 net $-5,671; neighbour {'z_k': 2.5} 2021-25 net $-636; best month share None; 0.13 trades/week",
+   "rules": {
+    "periods": {
+     "ok": false,
+     "why": "2021-10..2025-12: net $-1,539, PF 0.3; 2026H1: net $-355, PF 0.71; 2026Jul1-Oct16: no trades/data"
+    },
+    "placebo_side": {
+     "ok": false,
+     "why": "p 0.8607 -> Holm 1.0000"
+    },
+    "placebo_time": {
+     "ok": false,
+     "why": "p 0.8955 -> Holm 1.0000"
+    },
+    "dsr": {
+     "ok": false,
+     "why": "0.0"
+    },
+    "es": {
+     "ok": false,
+     "why": "ES 2021-25 net $-241"
+    },
+    "neighbours": {
+     "ok": false,
+     "why": "neighbours 2021-25: $-5,671, $-636"
+    },
+    "month_share": {
+     "ok": false,
+     "why": "not shown"
+    },
+    "trades_week": {
+     "ok": false,
+     "why": "0.11 trades a week (2021-25)"
+    },
+    "prop_fit": {
+     "ok": false,
+     "why": "missing: days50k, days25k"
+    }
+   },
+   "failed": [
+    "periods",
+    "placebo_side",
+    "placebo_time",
+    "dsr",
+    "es",
+    "neighbours",
+    "month_share",
+    "trades_week",
+    "prop_fit"
+   ],
+   "verdict": "FAIL",
+   "first_fail": "periods",
+   "net_2125": -1539.0,
+   "pf_2125": 0.3,
+   "disagrees": false
+  }
+ ]
 }
