@@ -586,6 +586,12 @@ def t_misc(tmp):
     started = []
     env1 = {"LE_EXPORT_ALL": "1"}
     check("i6. hook: not clicked -> no child", H.maybe_run(now=SAT, env=env1, work=w, spawn_fn=lambda w_: started.append(1) or 11) is None)
+    check("i6b. the cloud's go file stands in for the click (and only it)", H.due(SAT, {}, {}, go=True)[0] and not H.due(SAT, {}, {})[0]
+          and not H.due(TUE_10, {}, {}, go=True)[0])
+    gor = os.path.join(tmp, "gor")
+    os.makedirs(os.path.join(gor, "config"), exist_ok=True)
+    json.dump({"go": True}, open(os.path.join(gor, "config", "export_all_go.json"), "w"))
+    check("i6c. remote_go reads config/export_all_go.json {go: true} only", H.remote_go(gor) and not H.remote_go(tmp))
     json.dump({"clicked": 1, "stages": {}}, open(os.path.join(w, "state.json"), "w"))
     check("i7. hook: inside 01:50-16:00 ET -> no child", H.maybe_run(now=TUE_10, env=env1, work=w, spawn_fn=lambda w_: 11) is None)
     check("i8. hook: LE_EXPORT_ALL=0 -> no child", H.maybe_run(now=SAT, env={"LE_EXPORT_ALL": "0"}, work=w, spawn_fn=lambda w_: 11) is None)

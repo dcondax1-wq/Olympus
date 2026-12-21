@@ -489,7 +489,7 @@ function defBotlight() {
     blP = new Promise((ok) => {
       try {
         const s = document.createElement('script');
-        s.src = SITE + 'renaissance/botlight.js?v=9'; s.defer = true;
+        s.src = SITE + 'renaissance/botlight.js?v=10'; s.defer = true;
         s.onload = () => ok(window.BOTLIGHT || null); s.onerror = () => ok(null);
         document.head.appendChild(s);
       } catch (_) { ok(null); }

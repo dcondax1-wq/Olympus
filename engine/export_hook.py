@@ -52,9 +52,22 @@ def in_freeze(now: float) -> bool:
     return e.weekday() < 5 and 110 <= m < 960
 
 
-def due(now: float, st: dict, hk: dict) -> tuple:
-    """(due?, why)."""
-    if not st.get("clicked"):
+def remote_go(root: str | None = None) -> bool:
+    """The owner's go sent from the cloud chat instead of the click (owner 2026-12-21 15:40 ET: "i wont be home around 4:30-5 so
+    everything has to happen now find a way"): config/export_all_go.json {"go": true}, shipped to the PC by its auto-update,
+    counts as the EXPORT_ALL.bat click for the hourly hidden runs. Only the PC's own default work folder honours it (tests pass
+    their own folder). The sign-in still needs GitHub's saved login (GITHUB_SIGNIN.bat / the click); without it every stage but
+    the upload runs and the upload waits. Never raises."""
+    try:
+        j = _read(os.path.join(root or ROOT, "config", "export_all_go.json"), {}) or {}
+        return isinstance(j, dict) and j.get("go") is True
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def due(now: float, st: dict, hk: dict, go: bool = False) -> tuple:
+    """(due?, why). go = the cloud's go file (remote_go) stands in for the click."""
+    if not st.get("clicked") and not go:
         return False, "never clicked"
     if in_freeze(now):
         return False, "trading hours"
@@ -115,7 +128,7 @@ def maybe_run(now=None, env=None, work: str | None = None, spawn_fn=None) -> int
         st = _read(os.path.join(w, "state.json"), {}) or {}
         hp = os.path.join(w, "hook.json")
         hk = _read(hp, {}) or {}
-        ok, _why = due(now, st, hk)
+        ok, _why = due(now, st, hk, go=(work is None and remote_go()))
         if not ok:
             return None
         lk = hk.get("running") or {}

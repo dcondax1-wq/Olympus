@@ -1563,6 +1563,11 @@ def run(ctx, from_hook: bool = False, wait_min: float = 0.0) -> dict:
             s["clicked"] = int(ctx.now())
             if (s["stages"].get("nt") or {}).get("st") == "fail":
                 s["stages"].pop("nt", None)
+        if not s.get("clicked") and from_hook and os.path.abspath(ctx.work) == os.path.abspath(os.path.join(ctx.root, "data", "export_all")):
+            from engine import export_hook as _hook
+            if _hook.remote_go(ctx.root):            # owner 2026-12-21: the go from the cloud chat counts as the click
+                s["clicked"] = int(ctx.now())
+                s["clicked_by"] = "cloud go (config/export_all_go.json)"
         if not s.get("clicked"):
             return {"not_clicked": True}
         if from_hook:
