@@ -667,6 +667,24 @@ def build(fixture=False, signals_path=None, factors_path=None, hubs_dir=HUBS, da
         if k not in seen:
             seen.add(k)
             wl.append(w)
+    fv = {f.get("id"): f for f in ((fdoc or {}).get("factors") or []) if isinstance(f, dict)}
+    lab_w = []   # the stock lab's top names that no 'works' factor backs: shown with the lab's own numbers (owner 12-21)
+    for r in ((fdoc or {}).get("ranks") or [])[:5]:
+        t = str(r.get("ticker") or "").upper()
+        if not t or any(p["ticker"] == t for p in out):
+            continue
+        f = fv.get((r.get("top_factors") or [""])[0]) or {}
+        ex = f.get("annual_excess_pct")
+        ev = (r.get("evidence") or [{}])[0] if isinstance((r.get("evidence") or [{}])[0], dict) else {}
+        lab_w.append({"asset": t, "direction": "long", "spider": "stock lab", "why": no_dollars(str(r.get("why") or ""))[:240],
+                      "source": ev.get("source") or "SEC filings", "date": ev.get("date"), "price": None, "ref": ev.get("ref"),
+                      "value": ev.get("value"),
+                      "reason": (f"not enough evidence yet: stock lab, {f.get('name') or 'its factor'} is '{f.get('verdict') or 'untested'}'"
+                                 + (f" ({ex:+.1f}%/yr vs the market 2019-26)" if isinstance(ex, (int, float)) else "")
+                                 + ("; not price-tested yet" if r.get("price_tested") is False else ""))})
+    wl = wl[:max(0, 12 - len(lab_w))] + lab_w
+    if not n and wl:
+        line = f"Not enough evidence yet \u00b7 {len(wl)} signal{'s' if len(wl) != 1 else ''} watched"
     factors = [{"id": f.get("id"), "name": f.get("name"), "verdict": f.get("verdict"), "tested": f.get("tested", f.get("n", 0) > 0),
                 "annual_excess_pct": f.get("annual_excess_pct"), "oos_years": f.get("oos_years"), "n": f.get("n"),
                 "hit_rate": round(100 * _frac(f["hit_rate"])) if f.get("hit_rate") is not None else None}
