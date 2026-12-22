@@ -73,6 +73,9 @@ _backtest = the bot's rules replayed on futures data (costs in); paper / live = 
 > [!failure]- 2026-12-22 FOUNDRY s-atlasx X1 live ATLAS EMA in Asia 18:00-02:00: NOT ...
 > 2026-12-22 FOUNDRY s-atlasx X1 live ATLAS EMA in Asia 18:00-02:00: NOT PORTABLE, the live EMA code (tools/second_ema.candidates, used by engine/second.py) scans setups 01:50-15:35 only; the 01:50-02:00 sliver: 23 trades in 5 years, -$2,037 2021-25. FAIL. ATLAS on ES / NY PM / S/R Asia were already rejected (not re-run).
 
+> [!failure]- 2026-12-22 FOUNDRY wave 2 s-ml ML5 meta-label ATLAS take/skip
+> 2026-12-22 FOUNDRY wave 2 s-ml ML5 meta-label ATLAS take/skip (boosting regressor on trade R, not win/loss) (`research/foundry/s-ml/`, PREREG 0b7d6ca3, de Prado triple barrier + purged monthly walk-forward, 5-day embargo, threshold from inner purged CV on training folds only, features incl. GEX z / DIX / overnight move, 15 variants, $250 risk, costs in; OOS 2021-25 (from late 2022) / 2026H1 / Jul-Oct16 / fresh): filtered vs all ATLAS net -$2,162 vs +$1,683 / +$21,174 vs +$23,822 / +$7,867 vs +$7,597 / +$6,974 vs +$6,714 (fresh to Dec 2), IC 0.06, random-skip p 0.62. REJECTED: a $ label does not fix meta-labeling ATLAS either; 4th rejection, don't redo without order flow.
+
 > [!failure]- 2026-12-21 NIGHT beyond-NQ A1-A3 ATLAS port on ES
 > 2026-12-21 NIGHT beyond-NQ A1-A3 ATLAS port on ES (EMA / SR / MD, k_of(MES), no tuning) (`research/quant/beyond1221/`, PREREG a3c406d9; 1 micro, $1.90 + 1 tick; P1 2021-25 (ES: 2025 Apr-Dec) / Jan-Jun / Jul-Oct16 / fresh): EMA 0.77 / 0.68 / 2.53 / 0.01, SR 1.25 / 0.79 / 0.59 / 1.18, MD 1.49 / 0.98 / 0.66 / 1.54; -$1 / -$10 / +$30 a month per micro, placebo p >= 0.06, DSR <= 0.04. REJECTED (as 11-30).
 

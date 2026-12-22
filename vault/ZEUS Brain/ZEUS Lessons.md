@@ -71,7 +71,7 @@ _Built 2026-11-19 01:42, research/anatomy/explain.json._
 
 ## Rejected idea families
 
-317 entries from docs/TESTED_AND_REJECTED.md, newest first.
+323 entries from docs/TESTED_AND_REJECTED.md, newest first.
 
 - **2026-12-22 FOUNDRY W2 s-volbreak WVBD Williams volatility breakout, single CME ...**
 - **2026-12-22 FOUNDRY W2 s-volbreak NR7D Crabel NR7 breakout, next CME session ...**
@@ -113,6 +113,12 @@ _Built 2026-11-19 01:42, research/anatomy/explain.json._
 - **2026-12-22 FOUNDRY wave 2 s-vwap A2 AVWAP from prior-day low/high: ...**
 - **2026-12-22 FOUNDRY wave 2 s-vwap A3 AVWAP from overnight high/low: acceptance ...**
 - **2026-12-22 FOUNDRY wave 2 s-vwap A4 AVWAP from overnight low/high: ...**
+- **2026-12-22 FOUNDRY wave 2 daily mean reversion, multi-day holds as the sources ...**
+- **2026-12-22 FOUNDRY wave 2 s-ml ML1 daily direction logistic ...**
+- **2026-12-22 FOUNDRY wave 2 s-ml ML2 daily direction boosting ...**
+- **2026-12-22 FOUNDRY wave 2 s-ml ML3 hourly direction logistic**
+- **2026-12-22 FOUNDRY wave 2 s-ml ML4 hourly direction boosting ...**
+- **2026-12-22 FOUNDRY wave 2 s-ml ML5 meta-label ATLAS take/skip** · [[ATLAS]]
 - **2026-12-21 FOUNDRY cross-market / relative value**
 - **2026-12-21 FOUNDRY auction D80 80% rule**
 - **2026-12-21 FOUNDRY auction VAA Value-area acceptance ...**
