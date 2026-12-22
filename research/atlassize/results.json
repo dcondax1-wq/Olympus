@@ -1,0 +1,2206 @@
+{
+ "prereg": "PREREG.md (0e00da76)",
+ "n": 2000,
+ "seed": 22,
+ "factors": [
+  0.5,
+  0.75,
+  1.0
+ ],
+ "cells": {
+  "2026H1|kit": {
+   "sessions": 128,
+   "stream": {
+    "lit": {
+     "trades": 80,
+     "trades_week": 3.12,
+     "pf": 2.72,
+     "net_1mnq": 4754,
+     "usd_month_1mnq": 780,
+     "max_dd_1mnq": 781,
+     "net_base": 35100,
+     "usd_month_base": 5759
+    },
+    "atlas": {
+     "trades": 112,
+     "trades_week": 4.38,
+     "pf": 2.83,
+     "net_1mnq": 8161,
+     "usd_month_1mnq": 1339,
+     "max_dd_1mnq": 714,
+     "net_base": 37339,
+     "usd_month_base": 6126
+    }
+   },
+   "cells": {
+    "B50|0.5": {
+     "pass60": 96.4,
+     "pass20": 80.7,
+     "med_days": 8.0,
+     "fail60": 0.8,
+     "deaths_6mo": 0.01,
+     "net_month": 784,
+     "net_p10_month": 318,
+     "fees_6mo": 187,
+     "evals_bought": 2.04,
+     "usd_per_eval": 2308,
+     "walk": {
+      "trades_week": 6.99,
+      "pf": 3.59,
+      "net_traded": 61449,
+      "net_cash": 5016,
+      "usd_month": 823,
+      "max_dd": 2652,
+      "evals_bought": 2,
+      "eval_deaths": 0,
+      "payouts": 4
+     }
+    },
+    "B50|0.75": {
+     "pass60": 96.5,
+     "pass20": 83.2,
+     "med_days": 7.0,
+     "fail60": 1.4,
+     "deaths_6mo": 0.03,
+     "net_month": 800,
+     "net_p10_month": 318,
+     "fees_6mo": 190,
+     "evals_bought": 2.07,
+     "usd_per_eval": 2317,
+     "walk": {
+      "trades_week": 6.99,
+      "pf": 3.6,
+      "net_traded": 62247,
+      "net_cash": 5016,
+      "usd_month": 823,
+      "max_dd": 2652,
+      "evals_bought": 2,
+      "eval_deaths": 0,
+      "payouts": 4
+     }
+    },
+    "B50|1.0": {
+     "pass60": 92.5,
+     "pass20": 82.5,
+     "med_days": 6.0,
+     "fail60": 6.5,
+     "deaths_6mo": 0.11,
+     "net_month": 811,
+     "net_p10_month": 318,
+     "fees_6mo": 200,
+     "evals_bought": 2.18,
+     "usd_per_eval": 2228,
+     "walk": {
+      "trades_week": 6.99,
+      "pf": 3.62,
+      "net_traded": 63297,
+      "net_cash": 5016,
+      "usd_month": 823,
+      "max_dd": 2652,
+      "evals_bought": 2,
+      "eval_deaths": 0,
+      "payouts": 4
+     }
+    },
+    "B25|0.5": {
+     "pass60": 93.5,
+     "pass20": 80.2,
+     "med_days": 6.0,
+     "fail60": 2.2,
+     "deaths_6mo": 0.03,
+     "net_month": 356,
+     "net_p10_month": 46,
+     "fees_6mo": 102,
+     "evals_bought": 1.9,
+     "usd_per_eval": 1126,
+     "walk": {
+      "trades_week": 5.04,
+      "pf": 4.2,
+      "net_traded": 42478,
+      "net_cash": 1694,
+      "usd_month": 278,
+      "max_dd": 2281,
+      "evals_bought": 2,
+      "eval_deaths": 0,
+      "payouts": 3
+     }
+    },
+    "B25|0.75": {
+     "pass60": 93.2,
+     "pass20": 81.2,
+     "med_days": 6.0,
+     "fail60": 3.8,
+     "deaths_6mo": 0.05,
+     "net_month": 366,
+     "net_p10_month": 149,
+     "fees_6mo": 104,
+     "evals_bought": 1.94,
+     "usd_per_eval": 1129,
+     "walk": {
+      "trades_week": 5.23,
+      "pf": 4.06,
+      "net_traded": 42539,
+      "net_cash": 1694,
+      "usd_month": 278,
+      "max_dd": 2281,
+      "evals_bought": 2,
+      "eval_deaths": 0,
+      "payouts": 3
+     }
+    },
+    "B25|1.0": {
+     "pass60": 86.8,
+     "pass20": 78.7,
+     "med_days": 5.0,
+     "fail60": 12.2,
+     "deaths_6mo": 0.21,
+     "net_month": 367,
+     "net_p10_month": 149,
+     "fees_6mo": 111,
+     "evals_bought": 2.12,
+     "usd_per_eval": 1038,
+     "walk": {
+      "trades_week": 5.23,
+      "pf": 3.99,
+      "net_traded": 42420,
+      "net_cash": 1694,
+      "usd_month": 278,
+      "max_dd": 2281,
+      "evals_bought": 2,
+      "eval_deaths": 0,
+      "payouts": 3
+     }
+    },
+    "R25|0.5": {
+     "pass60": 89.2,
+     "pass20": 29.2,
+     "med_days": 26.0,
+     "fail60": 1.7,
+     "deaths_6mo": 0.03,
+     "net_month": 3258,
+     "net_p10_month": 293,
+     "fees_6mo": 151,
+     "evals_bought": 1.55,
+     "usd_per_eval": 12616,
+     "walk": {
+      "trades_week": 5.12,
+      "pf": 3.83,
+      "net_traded": 21481,
+      "net_cash": 13131,
+      "usd_month": 2154,
+      "max_dd": 1513,
+      "evals_bought": 2,
+      "eval_deaths": 0,
+      "payouts": 4
+     }
+    },
+    "R25|0.75": {
+     "pass60": 88.3,
+     "pass20": 27.6,
+     "med_days": 26.0,
+     "fail60": 3.0,
+     "deaths_6mo": 0.04,
+     "net_month": 3293,
+     "net_p10_month": 380,
+     "fees_6mo": 152,
+     "evals_bought": 1.56,
+     "usd_per_eval": 12639,
+     "walk": {
+      "trades_week": 5.66,
+      "pf": 4.12,
+      "net_traded": 30398,
+      "net_cash": 18335,
+      "usd_month": 3008,
+      "max_dd": 1513,
+      "evals_bought": 2,
+      "eval_deaths": 0,
+      "payouts": 7
+     }
+    },
+    "R25|1.0": {
+     "pass60": 83.1,
+     "pass20": 21.3,
+     "med_days": 29.0,
+     "fail60": 4.0,
+     "deaths_6mo": 0.05,
+     "net_month": 3069,
+     "net_p10_month": 60,
+     "fees_6mo": 149,
+     "evals_bought": 1.53,
+     "usd_per_eval": 12035,
+     "walk": {
+      "trades_week": 5.51,
+      "pf": 4.68,
+      "net_traded": 32319,
+      "net_cash": 19502,
+      "usd_month": 3200,
+      "max_dd": 1610,
+      "evals_bought": 2,
+      "eval_deaths": 0,
+      "payouts": 7
+     }
+    }
+   },
+   "vs_ref": {
+    "B50|0.75": {
+     "gain_month": 16,
+     "p": 0.0,
+     "p_holm": 0.0
+    },
+    "B50|1.0": {
+     "gain_month": 27,
+     "p": 0.0,
+     "p_holm": 0.0
+    },
+    "B25|0.75": {
+     "gain_month": 10,
+     "p": 0.0,
+     "p_holm": 0.0
+    },
+    "B25|1.0": {
+     "gain_month": 12,
+     "p": 0.0,
+     "p_holm": 0.0
+    },
+    "R25|0.5": {
+     "gain_month": 189,
+     "p": 0.0,
+     "p_holm": 0.0
+    },
+    "R25|0.75": {
+     "gain_month": 224,
+     "p": 0.0,
+     "p_holm": 0.0
+    }
+   }
+  },
+  "2026H1|measured": {
+   "sessions": 128,
+   "stream": {
+    "lit": {
+     "trades": 80,
+     "trades_week": 3.12,
+     "pf": 2.72,
+     "net_1mnq": 4754,
+     "usd_month_1mnq": 780,
+     "max_dd_1mnq": 781,
+     "net_base": 35100,
+     "usd_month_base": 5759
+    },
+    "atlas": {
+     "trades": 112,
+     "trades_week": 4.38,
+     "pf": 2.71,
+     "net_1mnq": 7886,
+     "usd_month_1mnq": 1294,
+     "max_dd_1mnq": 729,
+     "net_base": 35524,
+     "usd_month_base": 5828
+    }
+   },
+   "cells": {
+    "B50|0.5": {
+     "pass60": 95.8,
+     "pass20": 79.7,
+     "med_days": 8.0,
+     "fail60": 0.7,
+     "deaths_6mo": 0.01,
+     "net_month": 755,
+     "net_p10_month": 303,
+     "fees_6mo": 188,
+     "evals_bought": 2.04,
+     "usd_per_eval": 2217,
+     "walk": {
+      "trades_week": 7.03,
+      "pf": 3.58,
+      "net_traded": 61973,
+      "net_cash": 5016,
+      "usd_month": 823,
+      "max_dd": 2701,
+      "evals_bought": 2,
+      "eval_deaths": 0,
+      "payouts": 4
+     }
+    },
+    "B50|0.75": {
+     "pass60": 95.8,
+     "pass20": 82.5,
+     "med_days": 7.0,
+     "fail60": 1.9,
+     "deaths_6mo": 0.03,
+     "net_month": 771,
+     "net_p10_month": 318,
+     "fees_6mo": 192,
+     "evals_bought": 2.09,
+     "usd_per_eval": 2217,
+     "walk": {
+      "trades_week": 7.03,
+      "pf": 3.53,
+      "net_traded": 62233,
+      "net_cash": 5016,
+      "usd_month": 823,
+      "max_dd": 2701,
+      "evals_bought": 2,
+      "eval_deaths": 0,
+      "payouts": 4
+     }
+    },
+    "B50|1.0": {
+     "pass60": 91.3,
+     "pass20": 81.5,
+     "med_days": 6.0,
+     "fail60": 7.6,
+     "deaths_6mo": 0.14,
+     "net_month": 782,
+     "net_p10_month": 318,
+     "fees_6mo": 202,
+     "evals_bought": 2.2,
+     "usd_per_eval": 2129,
+     "walk": {
+      "trades_week": 7.03,
+      "pf": 3.53,
+      "net_traded": 63008,
+      "net_cash": 5016,
+      "usd_month": 823,
+      "max_dd": 2701,
+      "evals_bought": 2,
+      "eval_deaths": 0,
+      "payouts": 4
+     }
+    },
+    "B25|0.5": {
+     "pass60": 93.2,
+     "pass20": 80.1,
+     "med_days": 6.0,
+     "fail60": 2.3,
+     "deaths_6mo": 0.03,
+     "net_month": 345,
+     "net_p10_month": 23,
+     "fees_6mo": 102,
+     "evals_bought": 1.91,
+     "usd_per_eval": 1082,
+     "walk": {
+      "trades_week": 5.86,
+      "pf": 4.27,
+      "net_traded": 46472,
+      "net_cash": 2494,
+      "usd_month": 409,
+      "max_dd": 2317,
+      "evals_bought": 2,
+      "eval_deaths": 0,
+      "payouts": 4
+     }
+    },
+    "B25|0.75": {
+     "pass60": 92.4,
+     "pass20": 80.1,
+     "med_days": 6.0,
+     "fail60": 4.3,
+     "deaths_6mo": 0.07,
+     "net_month": 353,
+     "net_p10_month": 142,
+     "fees_6mo": 104,
+     "evals_bought": 1.96,
+     "usd_per_eval": 1079,
+     "walk": {
+      "trades_week": 5.9,
+      "pf": 4.17,
+      "net_traded": 46162,
+      "net_cash": 2494,
+      "usd_month": 409,
+      "max_dd": 2317,
+      "evals_bought": 2,
+      "eval_deaths": 0,
+      "payouts": 4
+     }
+    },
+    "B25|1.0": {
+     "pass60": 85.5,
+     "pass20": 76.8,
+     "med_days": 5.0,
+     "fail60": 13.7,
+     "deaths_6mo": 0.25,
+     "net_month": 356,
+     "net_p10_month": 142,
+     "fees_6mo": 113,
+     "evals_bought": 2.16,
+     "usd_per_eval": 991,
+     "walk": {
+      "trades_week": 5.9,
+      "pf": 4.11,
+      "net_traded": 46270,
+      "net_cash": 2494,
+      "usd_month": 409,
+      "max_dd": 2317,
+      "evals_bought": 2,
+      "eval_deaths": 0,
+      "payouts": 4
+     }
+    },
+    "R25|0.5": {
+     "pass60": 87.6,
+     "pass20": 28.6,
+     "med_days": 26.0,
+     "fail60": 2.1,
+     "deaths_6mo": 0.04,
+     "net_month": 3064,
+     "net_p10_month": 203,
+     "fees_6mo": 155,
+     "evals_bought": 1.59,
+     "usd_per_eval": 11545,
+     "walk": {
+      "trades_week": 5.94,
+      "pf": 4.07,
+      "net_traded": 36359,
+      "net_cash": 28678,
+      "usd_month": 4705,
+      "max_dd": 1609,
+      "evals_bought": 1,
+      "eval_deaths": 0,
+      "payouts": 11
+     }
+    },
+    "R25|0.75": {
+     "pass60": 86.7,
+     "pass20": 25.6,
+     "med_days": 27.0,
+     "fail60": 3.5,
+     "deaths_6mo": 0.04,
+     "net_month": 3080,
+     "net_p10_month": 243,
+     "fees_6mo": 155,
+     "evals_bought": 1.59,
+     "usd_per_eval": 11596,
+     "walk": {
+      "trades_week": 6.37,
+      "pf": 4.08,
+      "net_traded": 43094,
+      "net_cash": 33778,
+      "usd_month": 5542,
+      "max_dd": 1609,
+      "evals_bought": 1,
+      "eval_deaths": 0,
+      "payouts": 14
+     }
+    },
+    "R25|1.0": {
+     "pass60": 81.2,
+     "pass20": 19.6,
+     "med_days": 30.0,
+     "fail60": 4.3,
+     "deaths_6mo": 0.06,
+     "net_month": 2873,
+     "net_p10_month": -16,
+     "fees_6mo": 152,
+     "evals_bought": 1.56,
+     "usd_per_eval": 11053,
+     "walk": {
+      "trades_week": 5.31,
+      "pf": 3.79,
+      "net_traded": 31172,
+      "net_cash": 22750,
+      "usd_month": 3732,
+      "max_dd": 1609,
+      "evals_bought": 2,
+      "eval_deaths": 1,
+      "payouts": 9
+     }
+    }
+   },
+   "vs_ref": {
+    "B50|0.75": {
+     "gain_month": 16,
+     "p": 0.0,
+     "p_holm": 0.0
+    },
+    "B50|1.0": {
+     "gain_month": 27,
+     "p": 0.0,
+     "p_holm": 0.0
+    },
+    "B25|0.75": {
+     "gain_month": 8,
+     "p": 2e-05,
+     "p_holm": 2e-05
+    },
+    "B25|1.0": {
+     "gain_month": 12,
+     "p": 0.0,
+     "p_holm": 0.0
+    },
+    "R25|0.5": {
+     "gain_month": 191,
+     "p": 0.0,
+     "p_holm": 0.0
+    },
+    "R25|0.75": {
+     "gain_month": 207,
+     "p": 0.0,
+     "p_holm": 0.0
+    }
+   }
+  },
+  "2026H2|kit": {
+   "sessions": 83,
+   "stream": {
+    "lit": {
+     "trades": 43,
+     "trades_week": 2.59,
+     "pf": 2.23,
+     "net_1mnq": 2613,
+     "usd_month_1mnq": 661,
+     "max_dd_1mnq": 537,
+     "net_base": 9114,
+     "usd_month_base": 2306
+    },
+    "atlas": {
+     "trades": 54,
+     "trades_week": 3.25,
+     "pf": 3.18,
+     "net_1mnq": 3951,
+     "usd_month_1mnq": 1000,
+     "max_dd_1mnq": 539,
+     "net_base": 8657,
+     "usd_month_base": 2190
+    }
+   },
+   "cells": {
+    "B50|0.5": {
+     "pass60": 93.0,
+     "pass20": 59.4,
+     "med_days": 16.0,
+     "fail60": 0.7,
+     "deaths_6mo": 0.03,
+     "net_month": 566,
+     "net_p10_month": 36,
+     "fees_6mo": 151,
+     "evals_bought": 1.64,
+     "usd_per_eval": 2069,
+     "walk": {
+      "trades_week": 4.22,
+      "pf": 1.67,
+      "net_traded": 6100,
+      "net_cash": -92,
+      "usd_month": -23,
+      "max_dd": 1899,
+      "evals_bought": 1,
+      "eval_deaths": 0,
+      "payouts": 0
+     }
+    },
+    "B50|0.75": {
+     "pass60": 91.8,
+     "pass20": 63.4,
+     "med_days": 14.0,
+     "fail60": 2.6,
+     "deaths_6mo": 0.05,
+     "net_month": 582,
+     "net_p10_month": 36,
+     "fees_6mo": 155,
+     "evals_bought": 1.69,
+     "usd_per_eval": 2072,
+     "walk": {
+      "trades_week": 5.54,
+      "pf": 2.25,
+      "net_traded": 15366,
+      "net_cash": 1908,
+      "usd_month": 483,
+      "max_dd": 2422,
+      "evals_bought": 1,
+      "eval_deaths": 0,
+      "payouts": 2
+     }
+    },
+    "B50|1.0": {
+     "pass60": 89.6,
+     "pass20": 69.0,
+     "med_days": 12.0,
+     "fail60": 6.8,
+     "deaths_6mo": 0.12,
+     "net_month": 602,
+     "net_p10_month": 51,
+     "fees_6mo": 163,
+     "evals_bought": 1.77,
+     "usd_per_eval": 2041,
+     "walk": {
+      "trades_week": 5.6,
+      "pf": 2.32,
+      "net_traded": 17946,
+      "net_cash": 1908,
+      "usd_month": 483,
+      "max_dd": 2422,
+      "evals_bought": 1,
+      "eval_deaths": 0,
+      "payouts": 2
+     }
+    },
+    "B25|0.5": {
+     "pass60": 85.2,
+     "pass20": 70.2,
+     "med_days": 9.0,
+     "fail60": 3.0,
+     "deaths_6mo": 0.06,
+     "net_month": 241,
+     "net_p10_month": -18,
+     "fees_6mo": 94,
+     "evals_bought": 1.72,
+     "usd_per_eval": 840,
+     "walk": {
+      "trades_week": 5.12,
+      "pf": 2.63,
+      "net_traded": 14228,
+      "net_cash": 937,
+      "usd_month": 237,
+      "max_dd": 2004,
+      "evals_bought": 1,
+      "eval_deaths": 0,
+      "payouts": 2
+     }
+    },
+    "B25|0.75": {
+     "pass60": 85.2,
+     "pass20": 72.2,
+     "med_days": 9.0,
+     "fail60": 6.3,
+     "deaths_6mo": 0.12,
+     "net_month": 254,
+     "net_p10_month": -18,
+     "fees_6mo": 98,
+     "evals_bought": 1.82,
+     "usd_per_eval": 839,
+     "walk": {
+      "trades_week": 4.94,
+      "pf": 2.25,
+      "net_traded": 10409,
+      "net_cash": 137,
+      "usd_month": 35,
+      "max_dd": 1670,
+      "evals_bought": 1,
+      "eval_deaths": 0,
+      "payouts": 1
+     }
+    },
+    "B25|1.0": {
+     "pass60": 81.2,
+     "pass20": 72.0,
+     "med_days": 8.0,
+     "fail60": 15.3,
+     "deaths_6mo": 0.26,
+     "net_month": 264,
+     "net_p10_month": -10,
+     "fees_6mo": 105,
+     "evals_bought": 1.97,
+     "usd_per_eval": 802,
+     "walk": {
+      "trades_week": 3.86,
+      "pf": 1.7,
+      "net_traded": 4259,
+      "net_cash": -63,
+      "usd_month": -16,
+      "max_dd": 1193,
+      "evals_bought": 1,
+      "eval_deaths": 0,
+      "payouts": 0
+     }
+    },
+    "R25|0.5": {
+     "pass60": 67.8,
+     "pass20": 12.1,
+     "med_days": 35.0,
+     "fail60": 3.9,
+     "deaths_6mo": 0.08,
+     "net_month": 1007,
+     "net_p10_month": -32,
+     "fees_6mo": 143,
+     "evals_bought": 1.47,
+     "usd_per_eval": 4117,
+     "walk": {
+      "trades_week": 4.28,
+      "pf": 3.01,
+      "net_traded": 8033,
+      "net_cash": 3268,
+      "usd_month": 827,
+      "max_dd": 810,
+      "evals_bought": 1,
+      "eval_deaths": 0,
+      "payouts": 2
+     }
+    },
+    "R25|0.75": {
+     "pass60": 80.9,
+     "pass20": 23.9,
+     "med_days": 28.0,
+     "fail60": 4.0,
+     "deaths_6mo": 0.08,
+     "net_month": 1203,
+     "net_p10_month": -32,
+     "fees_6mo": 150,
+     "evals_bought": 1.55,
+     "usd_per_eval": 4667,
+     "walk": {
+      "trades_week": 5.06,
+      "pf": 2.51,
+      "net_traded": 8139,
+      "net_cash": 2157,
+      "usd_month": 546,
+      "max_dd": 790,
+      "evals_bought": 1,
+      "eval_deaths": 0,
+      "payouts": 1
+     }
+    },
+    "R25|1.0": {
+     "pass60": 74.0,
+     "pass20": 19.9,
+     "med_days": 30.0,
+     "fail60": 4.8,
+     "deaths_6mo": 0.09,
+     "net_month": 1124,
+     "net_p10_month": -32,
+     "fees_6mo": 148,
+     "evals_bought": 1.53,
+     "usd_per_eval": 4417,
+     "walk": {
+      "trades_week": 5.0,
+      "pf": 2.38,
+      "net_traded": 8416,
+      "net_cash": 2157,
+      "usd_month": 546,
+      "max_dd": 944,
+      "evals_bought": 1,
+      "eval_deaths": 0,
+      "payouts": 1
+     }
+    }
+   },
+   "vs_ref": {
+    "B50|0.75": {
+     "gain_month": 16,
+     "p": 0.0,
+     "p_holm": 0.0
+    },
+    "B50|1.0": {
+     "gain_month": 36,
+     "p": 0.0,
+     "p_holm": 0.0
+    },
+    "B25|0.75": {
+     "gain_month": 13,
+     "p": 0.0,
+     "p_holm": 0.0
+    },
+    "B25|1.0": {
+     "gain_month": 23,
+     "p": 0.0,
+     "p_holm": 0.0
+    },
+    "R25|0.5": {
+     "gain_month": -117,
+     "p": 1.0,
+     "p_holm": 1.0
+    },
+    "R25|0.75": {
+     "gain_month": 79,
+     "p": 0.0,
+     "p_holm": 0.0
+    }
+   }
+  },
+  "2026H2|measured": {
+   "sessions": 83,
+   "stream": {
+    "lit": {
+     "trades": 43,
+     "trades_week": 2.59,
+     "pf": 2.23,
+     "net_1mnq": 2613,
+     "usd_month_1mnq": 661,
+     "max_dd_1mnq": 537,
+     "net_base": 9114,
+     "usd_month_base": 2306
+    },
+    "atlas": {
+     "trades": 54,
+     "trades_week": 3.25,
+     "pf": 3.03,
+     "net_1mnq": 3826,
+     "usd_month_1mnq": 968,
+     "max_dd_1mnq": 566,
+     "net_base": 8011,
+     "usd_month_base": 2027
+    }
+   },
+   "cells": {
+    "B50|0.5": {
+     "pass60": 91.5,
+     "pass20": 58.5,
+     "med_days": 16.0,
+     "fail60": 0.8,
+     "deaths_6mo": 0.02,
+     "net_month": 530,
+     "net_p10_month": 36,
+     "fees_6mo": 149,
+     "evals_bought": 1.62,
+     "usd_per_eval": 1964,
+     "walk": {
+      "trades_week": 4.88,
+      "pf": 2.33,
+      "net_traded": 12825,
+      "net_cash": -184,
+      "usd_month": -46,
+      "max_dd": 1921,
+      "evals_bought": 2,
+      "eval_deaths": 0,
+      "payouts": 0
+     }
+    },
+    "B50|0.75": {
+     "pass60": 90.6,
+     "pass20": 62.2,
+     "med_days": 14.0,
+     "fail60": 2.5,
+     "deaths_6mo": 0.07,
+     "net_month": 545,
+     "net_p10_month": 36,
+     "fees_6mo": 155,
+     "evals_bought": 1.69,
+     "usd_per_eval": 1938,
+     "walk": {
+      "trades_week": 4.82,
+      "pf": 2.07,
+      "net_traded": 11598,
+      "net_cash": -184,
+      "usd_month": -46,
+      "max_dd": 1921,
+      "evals_bought": 2,
+      "eval_deaths": 0,
+      "payouts": 0
+     }
+    },
+    "B50|1.0": {
+     "pass60": 88.0,
+     "pass20": 66.9,
+     "med_days": 12.0,
+     "fail60": 8.2,
+     "deaths_6mo": 0.14,
+     "net_month": 566,
+     "net_p10_month": 36,
+     "fees_6mo": 163,
+     "evals_bought": 1.78,
+     "usd_per_eval": 1914,
+     "walk": {
+      "trades_week": 4.82,
+      "pf": 2.05,
+      "net_traded": 11943,
+      "net_cash": -184,
+      "usd_month": -46,
+      "max_dd": 1921,
+      "evals_bought": 2,
+      "eval_deaths": 0,
+      "payouts": 0
+     }
+    },
+    "B25|0.5": {
+     "pass60": 85.2,
+     "pass20": 69.5,
+     "med_days": 9.0,
+     "fail60": 3.1,
+     "deaths_6mo": 0.07,
+     "net_month": 223,
+     "net_p10_month": -18,
+     "fees_6mo": 94,
+     "evals_bought": 1.72,
+     "usd_per_eval": 779,
+     "walk": {
+      "trades_week": 5.12,
+      "pf": 2.55,
+      "net_traded": 13833,
+      "net_cash": 937,
+      "usd_month": 237,
+      "max_dd": 1996,
+      "evals_bought": 1,
+      "eval_deaths": 0,
+      "payouts": 2
+     }
+    },
+    "B25|0.75": {
+     "pass60": 83.8,
+     "pass20": 70.8,
+     "med_days": 9.0,
+     "fail60": 7.6,
+     "deaths_6mo": 0.15,
+     "net_month": 237,
+     "net_p10_month": -18,
+     "fees_6mo": 99,
+     "evals_bought": 1.83,
+     "usd_per_eval": 776,
+     "walk": {
+      "trades_week": 4.94,
+      "pf": 2.14,
+      "net_traded": 9871,
+      "net_cash": 137,
+      "usd_month": 35,
+      "max_dd": 1847,
+      "evals_bought": 1,
+      "eval_deaths": 0,
+      "payouts": 1
+     }
+    },
+    "B25|1.0": {
+     "pass60": 77.8,
+     "pass20": 69.8,
+     "med_days": 8.0,
+     "fail60": 19.1,
+     "deaths_6mo": 0.31,
+     "net_month": 248,
+     "net_p10_month": -10,
+     "fees_6mo": 107,
+     "evals_bought": 2.02,
+     "usd_per_eval": 736,
+     "walk": {
+      "trades_week": 3.25,
+      "pf": 1.35,
+      "net_traded": 1772,
+      "net_cash": -63,
+      "usd_month": -16,
+      "max_dd": 1226,
+      "evals_bought": 1,
+      "eval_deaths": 0,
+      "payouts": 0
+     }
+    },
+    "R25|0.5": {
+     "pass60": 66.6,
+     "pass20": 11.9,
+     "med_days": 35.0,
+     "fail60": 4.2,
+     "deaths_6mo": 0.1,
+     "net_month": 907,
+     "net_p10_month": -32,
+     "fees_6mo": 149,
+     "evals_bought": 1.53,
+     "usd_per_eval": 3559,
+     "walk": {
+      "trades_week": 4.28,
+      "pf": 2.92,
+      "net_traded": 7888,
+      "net_cash": 3235,
+      "usd_month": 818,
+      "max_dd": 835,
+      "evals_bought": 1,
+      "eval_deaths": 0,
+      "payouts": 2
+     }
+    },
+    "R25|0.75": {
+     "pass60": 79.3,
+     "pass20": 23.5,
+     "med_days": 28.5,
+     "fail60": 5.1,
+     "deaths_6mo": 0.1,
+     "net_month": 1079,
+     "net_p10_month": -32,
+     "fees_6mo": 158,
+     "evals_bought": 1.63,
+     "usd_per_eval": 3973,
+     "walk": {
+      "trades_week": 5.06,
+      "pf": 2.41,
+      "net_traded": 7891,
+      "net_cash": 2111,
+      "usd_month": 534,
+      "max_dd": 821,
+      "evals_bought": 1,
+      "eval_deaths": 0,
+      "payouts": 1
+     }
+    },
+    "R25|1.0": {
+     "pass60": 72.3,
+     "pass20": 19.1,
+     "med_days": 30.0,
+     "fail60": 6.7,
+     "deaths_6mo": 0.12,
+     "net_month": 1020,
+     "net_p10_month": -32,
+     "fees_6mo": 155,
+     "evals_bought": 1.59,
+     "usd_per_eval": 3841,
+     "walk": {
+      "trades_week": 4.94,
+      "pf": 2.14,
+      "net_traded": 7093,
+      "net_cash": 2111,
+      "usd_month": 534,
+      "max_dd": 953,
+      "evals_bought": 1,
+      "eval_deaths": 0,
+      "payouts": 1
+     }
+    }
+   },
+   "vs_ref": {
+    "B50|0.75": {
+     "gain_month": 15,
+     "p": 0.0,
+     "p_holm": 0.0
+    },
+    "B50|1.0": {
+     "gain_month": 36,
+     "p": 0.0,
+     "p_holm": 0.0
+    },
+    "B25|0.75": {
+     "gain_month": 14,
+     "p": 0.0,
+     "p_holm": 0.0
+    },
+    "B25|1.0": {
+     "gain_month": 25,
+     "p": 0.0,
+     "p_holm": 0.0
+    },
+    "R25|0.5": {
+     "gain_month": -113,
+     "p": 1.0,
+     "p_holm": 1.0
+    },
+    "R25|0.75": {
+     "gain_month": 60,
+     "p": 0.0,
+     "p_holm": 0.0
+    }
+   }
+  },
+  "2021-25|kit": {
+   "sessions": 1081,
+   "stream": {
+    "lit": {
+     "trades": 511,
+     "trades_week": 2.36,
+     "pf": 1.01,
+     "net_1mnq": 154,
+     "usd_month_1mnq": 3,
+     "max_dd_1mnq": 3229,
+     "net_base": -1372,
+     "usd_month_base": -27
+    },
+    "atlas": {
+     "trades": 1125,
+     "trades_week": 5.2,
+     "pf": 1.17,
+     "net_1mnq": 6993,
+     "usd_month_1mnq": 136,
+     "max_dd_1mnq": 2843,
+     "net_base": 14752,
+     "usd_month_base": 287
+    }
+   },
+   "cells": {
+    "B50|0.5": {
+     "pass60": 29.4,
+     "pass20": 20.3,
+     "med_days": 13.0,
+     "fail60": 45.8,
+     "deaths_6mo": 1.32,
+     "net_month": -37,
+     "net_p10_month": -61,
+     "fees_6mo": 275,
+     "evals_bought": 3.0,
+     "usd_per_eval": -74,
+     "walk": {
+      "trades_week": 3.8,
+      "pf": 0.96,
+      "net_traded": -3987,
+      "net_cash": -1344,
+      "usd_month": -26,
+      "max_dd": 18870,
+      "evals_bought": 19,
+      "eval_deaths": 14,
+      "payouts": 1
+     }
+    },
+    "B50|0.75": {
+     "pass60": 28.9,
+     "pass20": 24.1,
+     "med_days": 8.0,
+     "fail60": 65.8,
+     "deaths_6mo": 2.38,
+     "net_month": -53,
+     "net_p10_month": -92,
+     "fees_6mo": 398,
+     "evals_bought": 4.33,
+     "usd_per_eval": -73,
+     "walk": {
+      "trades_week": 5.56,
+      "pf": 0.93,
+      "net_traded": -13844,
+      "net_cash": -295,
+      "usd_month": -6,
+      "max_dd": 41041,
+      "evals_bought": 25,
+      "eval_deaths": 19,
+      "payouts": 2
+     }
+    },
+    "B50|1.0": {
+     "pass60": 28.8,
+     "pass20": 26.6,
+     "med_days": 6.0,
+     "fail60": 70.8,
+     "deaths_6mo": 3.53,
+     "net_month": -71,
+     "net_p10_month": -122,
+     "fees_6mo": 532,
+     "evals_bought": 5.79,
+     "usd_per_eval": -73,
+     "walk": {
+      "trades_week": 6.73,
+      "pf": 1.03,
+      "net_traded": 10022,
+      "net_cash": 256,
+      "usd_month": 5,
+      "max_dd": 38031,
+      "evals_bought": 19,
+      "eval_deaths": 12,
+      "payouts": 2
+     }
+    },
+    "B25|0.5": {
+     "pass60": 28.4,
+     "pass20": 22.8,
+     "med_days": 8.0,
+     "fail60": 55.3,
+     "deaths_6mo": 1.71,
+     "net_month": -24,
+     "net_p10_month": -39,
+     "fees_6mo": 169,
+     "evals_bought": 3.46,
+     "usd_per_eval": -42,
+     "walk": {
+      "trades_week": 4.41,
+      "pf": 1.15,
+      "net_traded": 21205,
+      "net_cash": 664,
+      "usd_month": 13,
+      "max_dd": 13973,
+      "evals_bought": 12,
+      "eval_deaths": 10,
+      "payouts": 3
+     }
+    },
+    "B25|0.75": {
+     "pass60": 28.6,
+     "pass20": 26.1,
+     "med_days": 5.0,
+     "fail60": 69.2,
+     "deaths_6mo": 2.98,
+     "net_month": -34,
+     "net_p10_month": -54,
+     "fees_6mo": 237,
+     "evals_bought": 5.05,
+     "usd_per_eval": -41,
+     "walk": {
+      "trades_week": 5.52,
+      "pf": 1.0,
+      "net_traded": -167,
+      "net_cash": 249,
+      "usd_month": 5,
+      "max_dd": 28103,
+      "evals_bought": 17,
+      "eval_deaths": 12,
+      "payouts": 2
+     }
+    },
+    "B25|1.0": {
+     "pass60": 27.9,
+     "pass20": 26.9,
+     "med_days": 4.0,
+     "fail60": 72.0,
+     "deaths_6mo": 4.47,
+     "net_month": -45,
+     "net_p10_month": -68,
+     "fees_6mo": 316,
+     "evals_bought": 6.89,
+     "usd_per_eval": -40,
+     "walk": {
+      "trades_week": 6.44,
+      "pf": 1.1,
+      "net_traded": 29380,
+      "net_cash": 922,
+      "usd_month": 18,
+      "max_dd": 26175,
+      "evals_bought": 6,
+      "eval_deaths": 3,
+      "payouts": 3
+     }
+    },
+    "R25|0.5": {
+     "pass60": 7.0,
+     "pass20": 0.7,
+     "med_days": 36.0,
+     "fail60": 71.5,
+     "deaths_6mo": 2.17,
+     "net_month": -26,
+     "net_p10_month": -81,
+     "fees_6mo": 328,
+     "evals_bought": 3.38,
+     "usd_per_eval": -46,
+     "walk": {
+      "trades_week": 5.55,
+      "pf": 0.95,
+      "net_traded": -3353,
+      "net_cash": -2138,
+      "usd_month": -42,
+      "max_dd": 7979,
+      "evals_bought": 22,
+      "eval_deaths": 19,
+      "payouts": 0
+     }
+    },
+    "R25|0.75": {
+     "pass60": 6.2,
+     "pass20": 0.6,
+     "med_days": 36.0,
+     "fail60": 78.4,
+     "deaths_6mo": 2.6,
+     "net_month": -35,
+     "net_p10_month": -81,
+     "fees_6mo": 368,
+     "evals_bought": 3.78,
+     "usd_per_eval": -55,
+     "walk": {
+      "trades_week": 5.23,
+      "pf": 1.0,
+      "net_traded": -153,
+      "net_cash": -2430,
+      "usd_month": -47,
+      "max_dd": 6657,
+      "evals_bought": 25,
+      "eval_deaths": 21,
+      "payouts": 0
+     }
+    },
+    "R25|1.0": {
+     "pass60": 4.5,
+     "pass20": 0.5,
+     "med_days": 33.0,
+     "fail60": 81.0,
+     "deaths_6mo": 2.84,
+     "net_month": -45,
+     "net_p10_month": -97,
+     "fees_6mo": 388,
+     "evals_bought": 4.0,
+     "usd_per_eval": -68,
+     "walk": {
+      "trades_week": 5.3,
+      "pf": 1.01,
+      "net_traded": 794,
+      "net_cash": -2527,
+      "usd_month": -49,
+      "max_dd": 8905,
+      "evals_bought": 26,
+      "eval_deaths": 23,
+      "payouts": 0
+     }
+    }
+   },
+   "vs_ref": {
+    "B50|0.75": {
+     "gain_month": -16,
+     "p": 1.0,
+     "p_holm": 1.0
+    },
+    "B50|1.0": {
+     "gain_month": -34,
+     "p": 1.0,
+     "p_holm": 1.0
+    },
+    "B25|0.75": {
+     "gain_month": -10,
+     "p": 1.0,
+     "p_holm": 1.0
+    },
+    "B25|1.0": {
+     "gain_month": -21,
+     "p": 1.0,
+     "p_holm": 1.0
+    },
+    "R25|0.5": {
+     "gain_month": 19,
+     "p": 0.0,
+     "p_holm": 0.0
+    },
+    "R25|0.75": {
+     "gain_month": 11,
+     "p": 0.00022,
+     "p_holm": 0.0011
+    }
+   }
+  },
+  "2021-25|measured": {
+   "sessions": 1081,
+   "stream": {
+    "lit": {
+     "trades": 511,
+     "trades_week": 2.36,
+     "pf": 1.01,
+     "net_1mnq": 154,
+     "usd_month_1mnq": 3,
+     "max_dd_1mnq": 3229,
+     "net_base": -1372,
+     "usd_month_base": -27
+    },
+    "atlas": {
+     "trades": 1125,
+     "trades_week": 5.2,
+     "pf": 1.1,
+     "net_1mnq": 4237,
+     "usd_month_1mnq": 82,
+     "max_dd_1mnq": 3929,
+     "net_base": -15462,
+     "usd_month_base": -300
+    }
+   },
+   "cells": {
+    "B50|0.5": {
+     "pass60": 26.1,
+     "pass20": 18.9,
+     "med_days": 12.0,
+     "fail60": 51.5,
+     "deaths_6mo": 1.51,
+     "net_month": -42,
+     "net_p10_month": -61,
+     "fees_6mo": 290,
+     "evals_bought": 3.16,
+     "usd_per_eval": -80,
+     "walk": {
+      "trades_week": 4.94,
+      "pf": 1.0,
+      "net_traded": 387,
+      "net_cash": -852,
+      "usd_month": -17,
+      "max_dd": 28087,
+      "evals_bought": 18,
+      "eval_deaths": 13,
+      "payouts": 2
+     }
+    },
+    "B50|0.75": {
+     "pass60": 26.2,
+     "pass20": 22.1,
+     "med_days": 7.0,
+     "fail60": 70.0,
+     "deaths_6mo": 2.75,
+     "net_month": -62,
+     "net_p10_month": -92,
+     "fees_6mo": 433,
+     "evals_bought": 4.71,
+     "usd_per_eval": -79,
+     "walk": {
+      "trades_week": 5.26,
+      "pf": 0.94,
+      "net_traded": -9485,
+      "net_cash": -2721,
+      "usd_month": -53,
+      "max_dd": 26732,
+      "evals_bought": 34,
+      "eval_deaths": 24,
+      "payouts": 1
+     }
+    },
+    "B50|1.0": {
+     "pass60": 26.4,
+     "pass20": 25.2,
+     "med_days": 5.0,
+     "fail60": 73.3,
+     "deaths_6mo": 4.15,
+     "net_month": -85,
+     "net_p10_month": -138,
+     "fees_6mo": 593,
+     "evals_bought": 6.45,
+     "usd_per_eval": -79,
+     "walk": {
+      "trades_week": 6.16,
+      "pf": 0.95,
+      "net_traded": -12239,
+      "net_cash": -2780,
+      "usd_month": -54,
+      "max_dd": 39305,
+      "evals_bought": 39,
+      "eval_deaths": 28,
+      "payouts": 2
+     }
+    },
+    "B25|0.5": {
+     "pass60": 24.9,
+     "pass20": 20.9,
+     "med_days": 7.0,
+     "fail60": 60.0,
+     "deaths_6mo": 1.91,
+     "net_month": -26,
+     "net_p10_month": -39,
+     "fees_6mo": 176,
+     "evals_bought": 3.63,
+     "usd_per_eval": -44,
+     "walk": {
+      "trades_week": 3.92,
+      "pf": 0.91,
+      "net_traded": -6489,
+      "net_cash": -938,
+      "usd_month": -18,
+      "max_dd": 16622,
+      "evals_bought": 26,
+      "eval_deaths": 19,
+      "payouts": 1
+     }
+    },
+    "B25|0.75": {
+     "pass60": 24.8,
+     "pass20": 23.4,
+     "med_days": 5.0,
+     "fail60": 73.8,
+     "deaths_6mo": 3.48,
+     "net_month": -39,
+     "net_p10_month": -54,
+     "fees_6mo": 259,
+     "evals_bought": 5.55,
+     "usd_per_eval": -42,
+     "walk": {
+      "trades_week": 4.5,
+      "pf": 0.92,
+      "net_traded": -6825,
+      "net_cash": -740,
+      "usd_month": -14,
+      "max_dd": 17434,
+      "evals_bought": 40,
+      "eval_deaths": 29,
+      "payouts": 2
+     }
+    },
+    "B25|1.0": {
+     "pass60": 25.0,
+     "pass20": 24.2,
+     "med_days": 4.0,
+     "fail60": 75.0,
+     "deaths_6mo": 5.25,
+     "net_month": -53,
+     "net_p10_month": -75,
+     "fees_6mo": 350,
+     "evals_bought": 7.67,
+     "usd_per_eval": -41,
+     "walk": {
+      "trades_week": 5.48,
+      "pf": 0.98,
+      "net_traded": -3968,
+      "net_cash": -1054,
+      "usd_month": -20,
+      "max_dd": 31314,
+      "evals_bought": 38,
+      "eval_deaths": 29,
+      "payouts": 3
+     }
+    },
+    "R25|0.5": {
+     "pass60": 5.3,
+     "pass20": 0.6,
+     "med_days": 33.5,
+     "fail60": 77.3,
+     "deaths_6mo": 2.57,
+     "net_month": -39,
+     "net_p10_month": -81,
+     "fees_6mo": 364,
+     "evals_bought": 3.75,
+     "usd_per_eval": -62,
+     "walk": {
+      "trades_week": 5.51,
+      "pf": 0.91,
+      "net_traded": -5714,
+      "net_cash": -2041,
+      "usd_month": -40,
+      "max_dd": 9154,
+      "evals_bought": 21,
+      "eval_deaths": 18,
+      "payouts": 0
+     }
+    },
+    "R25|0.75": {
+     "pass60": 4.5,
+     "pass20": 0.5,
+     "med_days": 33.0,
+     "fail60": 83.8,
+     "deaths_6mo": 3.08,
+     "net_month": -51,
+     "net_p10_month": -97,
+     "fees_6mo": 411,
+     "evals_bought": 4.22,
+     "usd_per_eval": -72,
+     "walk": {
+      "trades_week": 5.61,
+      "pf": 0.97,
+      "net_traded": -2265,
+      "net_cash": -2624,
+      "usd_month": -51,
+      "max_dd": 10114,
+      "evals_bought": 27,
+      "eval_deaths": 23,
+      "payouts": 0
+     }
+    },
+    "R25|1.0": {
+     "pass60": 3.5,
+     "pass20": 0.3,
+     "med_days": 33.0,
+     "fail60": 85.4,
+     "deaths_6mo": 3.29,
+     "net_month": -60,
+     "net_p10_month": -97,
+     "fees_6mo": 428,
+     "evals_bought": 4.41,
+     "usd_per_eval": -81,
+     "walk": {
+      "trades_week": 5.1,
+      "pf": 0.97,
+      "net_traded": -2394,
+      "net_cash": -2819,
+      "usd_month": -55,
+      "max_dd": 9635,
+      "evals_bought": 29,
+      "eval_deaths": 26,
+      "payouts": 0
+     }
+    }
+   },
+   "vs_ref": {
+    "B50|0.75": {
+     "gain_month": -20,
+     "p": 1.0,
+     "p_holm": 1.0
+    },
+    "B50|1.0": {
+     "gain_month": -43,
+     "p": 1.0,
+     "p_holm": 1.0
+    },
+    "B25|0.75": {
+     "gain_month": -12,
+     "p": 1.0,
+     "p_holm": 1.0
+    },
+    "B25|1.0": {
+     "gain_month": -27,
+     "p": 1.0,
+     "p_holm": 1.0
+    },
+    "R25|0.5": {
+     "gain_month": 21,
+     "p": 0.0,
+     "p_holm": 0.0
+    },
+    "R25|0.75": {
+     "gain_month": 9,
+     "p": 0.00051,
+     "p_holm": 0.00255
+    }
+   }
+  },
+  "RECENT|kit": {
+   "sessions": 30,
+   "stream": {
+    "lit": {
+     "trades": 7,
+     "trades_week": 1.17,
+     "pf": 0.05,
+     "net_1mnq": -469,
+     "usd_month_1mnq": -328,
+     "max_dd_1mnq": 496,
+     "net_base": -895,
+     "usd_month_base": -626
+    },
+    "atlas": {
+     "trades": 21,
+     "trades_week": 3.5,
+     "pf": 1.73,
+     "net_1mnq": 1060,
+     "usd_month_1mnq": 742,
+     "max_dd_1mnq": 533,
+     "net_base": 7157,
+     "usd_month_base": 5010
+    }
+   },
+   "cells": {
+    "B50|0.5": {
+     "pass60": 59.2,
+     "pass20": 21.8,
+     "med_days": 25.0,
+     "fail60": 0.0,
+     "deaths_6mo": 0.0,
+     "net_month": 69,
+     "net_p10_month": -31,
+     "fees_6mo": 114,
+     "evals_bought": 1.24,
+     "usd_per_eval": 335,
+     "walk": {
+      "trades_week": 4.67,
+      "pf": 1.79,
+      "net_traded": 2170,
+      "net_cash": -92,
+      "usd_month": -64,
+      "max_dd": 1098,
+      "evals_bought": 1,
+      "eval_deaths": 0,
+      "payouts": 0
+     }
+    },
+    "B50|0.75": {
+     "pass60": 66.0,
+     "pass20": 35.6,
+     "med_days": 19.0,
+     "fail60": 0.0,
+     "deaths_6mo": 0.0,
+     "net_month": 92,
+     "net_p10_month": -31,
+     "fees_6mo": 117,
+     "evals_bought": 1.27,
+     "usd_per_eval": 432,
+     "walk": {
+      "trades_week": 3.83,
+      "pf": 2.17,
+      "net_traded": 3220,
+      "net_cash": -92,
+      "usd_month": -64,
+      "max_dd": 1358,
+      "evals_bought": 1,
+      "eval_deaths": 0,
+      "payouts": 0
+     }
+    },
+    "B50|1.0": {
+     "pass60": 66.2,
+     "pass20": 46.5,
+     "med_days": 13.0,
+     "fail60": 3.6,
+     "deaths_6mo": 0.07,
+     "net_month": 107,
+     "net_p10_month": -31,
+     "fees_6mo": 126,
+     "evals_bought": 1.37,
+     "usd_per_eval": 467,
+     "walk": {
+      "trades_week": 3.83,
+      "pf": 2.06,
+      "net_traded": 3568,
+      "net_cash": -92,
+      "usd_month": -64,
+      "max_dd": 1618,
+      "evals_bought": 1,
+      "eval_deaths": 0,
+      "payouts": 0
+     }
+    },
+    "B25|0.5": {
+     "pass60": 36.2,
+     "pass20": 26.6,
+     "med_days": 12.0,
+     "fail60": 0.0,
+     "deaths_6mo": 0.0,
+     "net_month": 7,
+     "net_p10_month": -10,
+     "fees_6mo": 65,
+     "evals_bought": 1.05,
+     "usd_per_eval": 42,
+     "walk": {
+      "trades_week": 1.83,
+      "pf": 0.63,
+      "net_traded": -389,
+      "net_cash": -63,
+      "usd_month": -44,
+      "max_dd": 748,
+      "evals_bought": 1,
+      "eval_deaths": 0,
+      "payouts": 0
+     }
+    },
+    "B25|0.75": {
+     "pass60": 46.0,
+     "pass20": 32.5,
+     "med_days": 11.0,
+     "fail60": 0.0,
+     "deaths_6mo": 0.0,
+     "net_month": 13,
+     "net_p10_month": -10,
+     "fees_6mo": 66,
+     "evals_bought": 1.07,
+     "usd_per_eval": 76,
+     "walk": {
+      "trades_week": 1.83,
+      "pf": 0.7,
+      "net_traded": -346,
+      "net_cash": -63,
+      "usd_month": -44,
+      "max_dd": 760,
+      "evals_bought": 1,
+      "eval_deaths": 0,
+      "payouts": 0
+     }
+    },
+    "B25|1.0": {
+     "pass60": 51.2,
+     "pass20": 35.6,
+     "med_days": 10.0,
+     "fail60": 7.7,
+     "deaths_6mo": 0.13,
+     "net_month": 17,
+     "net_p10_month": -18,
+     "fees_6mo": 72,
+     "evals_bought": 1.21,
+     "usd_per_eval": 82,
+     "walk": {
+      "trades_week": 1.83,
+      "pf": 0.59,
+      "net_traded": -573,
+      "net_cash": -63,
+      "usd_month": -44,
+      "max_dd": 876,
+      "evals_bought": 1,
+      "eval_deaths": 0,
+      "payouts": 0
+     }
+    },
+    "R25|0.5": {
+     "pass60": 4.2,
+     "pass20": 0.1,
+     "med_days": 46.0,
+     "fail60": 0.0,
+     "deaths_6mo": 0.0,
+     "net_month": 26,
+     "net_p10_month": -16,
+     "fees_6mo": 98,
+     "evals_bought": 1.01,
+     "usd_per_eval": 156,
+     "walk": {
+      "trades_week": 3.17,
+      "pf": 1.13,
+      "net_traded": 157,
+      "net_cash": -97,
+      "usd_month": -68,
+      "max_dd": 715,
+      "evals_bought": 1,
+      "eval_deaths": 0,
+      "payouts": 0
+     }
+    },
+    "R25|0.75": {
+     "pass60": 33.2,
+     "pass20": 2.8,
+     "med_days": 37.0,
+     "fail60": 0.0,
+     "deaths_6mo": 0.0,
+     "net_month": 173,
+     "net_p10_month": -16,
+     "fees_6mo": 103,
+     "evals_bought": 1.06,
+     "usd_per_eval": 977,
+     "walk": {
+      "trades_week": 2.33,
+      "pf": 0.58,
+      "net_traded": -486,
+      "net_cash": -97,
+      "usd_month": -68,
+      "max_dd": 832,
+      "evals_bought": 1,
+      "eval_deaths": 0,
+      "payouts": 0
+     }
+    },
+    "R25|1.0": {
+     "pass60": 26.4,
+     "pass20": 1.1,
+     "med_days": 38.0,
+     "fail60": 0.0,
+     "deaths_6mo": 0.0,
+     "net_month": 128,
+     "net_p10_month": -16,
+     "fees_6mo": 102,
+     "evals_bought": 1.05,
+     "usd_per_eval": 733,
+     "walk": {
+      "trades_week": 2.17,
+      "pf": 0.68,
+      "net_traded": -389,
+      "net_cash": -97,
+      "usd_month": -68,
+      "max_dd": 789,
+      "evals_bought": 1,
+      "eval_deaths": 0,
+      "payouts": 0
+     }
+    }
+   },
+   "vs_ref": {
+    "B50|0.75": {
+     "gain_month": 23,
+     "p": 0.0,
+     "p_holm": 0.0
+    },
+    "B50|1.0": {
+     "gain_month": 38,
+     "p": 0.0,
+     "p_holm": 0.0
+    },
+    "B25|0.75": {
+     "gain_month": 6,
+     "p": 0.0,
+     "p_holm": 0.0
+    },
+    "B25|1.0": {
+     "gain_month": 9,
+     "p": 0.0,
+     "p_holm": 0.0
+    },
+    "R25|0.5": {
+     "gain_month": -102,
+     "p": 1.0,
+     "p_holm": 1.0
+    },
+    "R25|0.75": {
+     "gain_month": 45,
+     "p": 0.0,
+     "p_holm": 0.0
+    }
+   }
+  },
+  "RECENT|measured": {
+   "sessions": 30,
+   "stream": {
+    "lit": {
+     "trades": 7,
+     "trades_week": 1.17,
+     "pf": 0.05,
+     "net_1mnq": -469,
+     "usd_month_1mnq": -328,
+     "max_dd_1mnq": 496,
+     "net_base": -895,
+     "usd_month_base": -626
+    },
+    "atlas": {
+     "trades": 21,
+     "trades_week": 3.5,
+     "pf": 1.73,
+     "net_1mnq": 1060,
+     "usd_month_1mnq": 742,
+     "max_dd_1mnq": 533,
+     "net_base": 7157,
+     "usd_month_base": 5010
+    }
+   },
+   "cells": {
+    "B50|0.5": {
+     "pass60": 59.2,
+     "pass20": 21.8,
+     "med_days": 25.0,
+     "fail60": 0.0,
+     "deaths_6mo": 0.0,
+     "net_month": 69,
+     "net_p10_month": -31,
+     "fees_6mo": 114,
+     "evals_bought": 1.24,
+     "usd_per_eval": 335,
+     "walk": {
+      "trades_week": 4.67,
+      "pf": 1.79,
+      "net_traded": 2170,
+      "net_cash": -92,
+      "usd_month": -64,
+      "max_dd": 1098,
+      "evals_bought": 1,
+      "eval_deaths": 0,
+      "payouts": 0
+     }
+    },
+    "B50|0.75": {
+     "pass60": 66.0,
+     "pass20": 35.6,
+     "med_days": 19.0,
+     "fail60": 0.0,
+     "deaths_6mo": 0.0,
+     "net_month": 92,
+     "net_p10_month": -31,
+     "fees_6mo": 117,
+     "evals_bought": 1.27,
+     "usd_per_eval": 432,
+     "walk": {
+      "trades_week": 3.83,
+      "pf": 2.17,
+      "net_traded": 3220,
+      "net_cash": -92,
+      "usd_month": -64,
+      "max_dd": 1358,
+      "evals_bought": 1,
+      "eval_deaths": 0,
+      "payouts": 0
+     }
+    },
+    "B50|1.0": {
+     "pass60": 66.2,
+     "pass20": 46.5,
+     "med_days": 13.0,
+     "fail60": 3.6,
+     "deaths_6mo": 0.07,
+     "net_month": 107,
+     "net_p10_month": -31,
+     "fees_6mo": 126,
+     "evals_bought": 1.37,
+     "usd_per_eval": 467,
+     "walk": {
+      "trades_week": 3.83,
+      "pf": 2.06,
+      "net_traded": 3568,
+      "net_cash": -92,
+      "usd_month": -64,
+      "max_dd": 1618,
+      "evals_bought": 1,
+      "eval_deaths": 0,
+      "payouts": 0
+     }
+    },
+    "B25|0.5": {
+     "pass60": 36.2,
+     "pass20": 26.6,
+     "med_days": 12.0,
+     "fail60": 0.0,
+     "deaths_6mo": 0.0,
+     "net_month": 7,
+     "net_p10_month": -10,
+     "fees_6mo": 65,
+     "evals_bought": 1.05,
+     "usd_per_eval": 42,
+     "walk": {
+      "trades_week": 1.83,
+      "pf": 0.63,
+      "net_traded": -389,
+      "net_cash": -63,
+      "usd_month": -44,
+      "max_dd": 748,
+      "evals_bought": 1,
+      "eval_deaths": 0,
+      "payouts": 0
+     }
+    },
+    "B25|0.75": {
+     "pass60": 46.0,
+     "pass20": 32.5,
+     "med_days": 11.0,
+     "fail60": 0.0,
+     "deaths_6mo": 0.0,
+     "net_month": 13,
+     "net_p10_month": -10,
+     "fees_6mo": 66,
+     "evals_bought": 1.07,
+     "usd_per_eval": 76,
+     "walk": {
+      "trades_week": 1.83,
+      "pf": 0.7,
+      "net_traded": -346,
+      "net_cash": -63,
+      "usd_month": -44,
+      "max_dd": 760,
+      "evals_bought": 1,
+      "eval_deaths": 0,
+      "payouts": 0
+     }
+    },
+    "B25|1.0": {
+     "pass60": 51.2,
+     "pass20": 35.6,
+     "med_days": 10.0,
+     "fail60": 7.7,
+     "deaths_6mo": 0.13,
+     "net_month": 17,
+     "net_p10_month": -18,
+     "fees_6mo": 72,
+     "evals_bought": 1.21,
+     "usd_per_eval": 82,
+     "walk": {
+      "trades_week": 1.83,
+      "pf": 0.59,
+      "net_traded": -573,
+      "net_cash": -63,
+      "usd_month": -44,
+      "max_dd": 876,
+      "evals_bought": 1,
+      "eval_deaths": 0,
+      "payouts": 0
+     }
+    },
+    "R25|0.5": {
+     "pass60": 4.2,
+     "pass20": 0.1,
+     "med_days": 46.0,
+     "fail60": 0.0,
+     "deaths_6mo": 0.0,
+     "net_month": 26,
+     "net_p10_month": -16,
+     "fees_6mo": 98,
+     "evals_bought": 1.01,
+     "usd_per_eval": 156,
+     "walk": {
+      "trades_week": 3.17,
+      "pf": 1.13,
+      "net_traded": 157,
+      "net_cash": -97,
+      "usd_month": -68,
+      "max_dd": 715,
+      "evals_bought": 1,
+      "eval_deaths": 0,
+      "payouts": 0
+     }
+    },
+    "R25|0.75": {
+     "pass60": 33.2,
+     "pass20": 2.8,
+     "med_days": 37.0,
+     "fail60": 0.0,
+     "deaths_6mo": 0.0,
+     "net_month": 173,
+     "net_p10_month": -16,
+     "fees_6mo": 103,
+     "evals_bought": 1.06,
+     "usd_per_eval": 977,
+     "walk": {
+      "trades_week": 2.33,
+      "pf": 0.58,
+      "net_traded": -486,
+      "net_cash": -97,
+      "usd_month": -68,
+      "max_dd": 832,
+      "evals_bought": 1,
+      "eval_deaths": 0,
+      "payouts": 0
+     }
+    },
+    "R25|1.0": {
+     "pass60": 26.4,
+     "pass20": 1.1,
+     "med_days": 38.0,
+     "fail60": 0.0,
+     "deaths_6mo": 0.0,
+     "net_month": 128,
+     "net_p10_month": -16,
+     "fees_6mo": 102,
+     "evals_bought": 1.05,
+     "usd_per_eval": 733,
+     "walk": {
+      "trades_week": 2.17,
+      "pf": 0.68,
+      "net_traded": -389,
+      "net_cash": -97,
+      "usd_month": -68,
+      "max_dd": 789,
+      "evals_bought": 1,
+      "eval_deaths": 0,
+      "payouts": 0
+     }
+    }
+   },
+   "vs_ref": {
+    "B50|0.75": {
+     "gain_month": 23,
+     "p": 0.0,
+     "p_holm": 0.0
+    },
+    "B50|1.0": {
+     "gain_month": 38,
+     "p": 0.0,
+     "p_holm": 0.0
+    },
+    "B25|0.75": {
+     "gain_month": 6,
+     "p": 0.0,
+     "p_holm": 0.0
+    },
+    "B25|1.0": {
+     "gain_month": 9,
+     "p": 0.0,
+     "p_holm": 0.0
+    },
+    "R25|0.5": {
+     "gain_month": -102,
+     "p": 1.0,
+     "p_holm": 1.0
+    },
+    "R25|0.75": {
+     "gain_month": 45,
+     "p": 0.0,
+     "p_holm": 0.0
+    }
+   }
+  }
+ },
+ "decision": {
+  "B50|0.75": {
+   "checks": {
+    "2026H1_better": true,
+    "2026H2_better": true,
+    "2021-25_better": false,
+    "deaths_ok": false,
+    "measured_sign": true
+   },
+   "pass": false
+  },
+  "B50|1.0": {
+   "checks": {
+    "2026H1_better": true,
+    "2026H2_better": true,
+    "2021-25_better": false,
+    "deaths_ok": false,
+    "measured_sign": true
+   },
+   "pass": false
+  },
+  "B25|0.75": {
+   "checks": {
+    "2026H1_better": true,
+    "2026H2_better": true,
+    "2021-25_better": false,
+    "deaths_ok": false,
+    "measured_sign": true
+   },
+   "pass": false
+  },
+  "B25|1.0": {
+   "checks": {
+    "2026H1_better": true,
+    "2026H2_better": true,
+    "2021-25_better": false,
+    "deaths_ok": false,
+    "measured_sign": true
+   },
+   "pass": false
+  },
+  "R25|0.5": {
+   "checks": {
+    "2026H1_better": true,
+    "2026H2_better": false,
+    "2021-25_better": true,
+    "deaths_ok": true,
+    "measured_sign": true
+   },
+   "pass": false
+  },
+  "R25|0.75": {
+   "checks": {
+    "2026H1_better": true,
+    "2026H2_better": true,
+    "2021-25_better": true,
+    "deaths_ok": true,
+    "measured_sign": true
+   },
+   "pass": true
+  },
+  "B50|ref_confirmed": false,
+  "B25|ref_confirmed": false,
+  "R25|ref_confirmed": false
+ },
+ "secs": 21
+}
