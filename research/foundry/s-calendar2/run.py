@@ -1,4 +1,4 @@
-"""Foundry wave 2 lane s-calendar2: the 3 pre-registered rules of PREREG.md (commit 9cb57279), NQ + ES. Paper research only.
+"""Foundry wave 2 lane s-calendar2: the 3 pre-registered rules of PREREG.md (commit 9cb57279) + addendum A T1-T2 (commit bb21371d), NQ + ES. Paper research only.
 -> results.json (wave schema), results.md, trades_<id>_<sym>.csv.
 
     python -X utf8 research/foundry/s-calendar2/run.py            # everything (placebos 200 x 2 per main rule)
@@ -23,7 +23,7 @@ for p in (ROOT, os.path.join(ROOT, "tools", "quant"), os.path.join(ROOT, "resear
 import harness as H  # noqa: E402
 from tools.quant import events_study as EVS  # noqa: E402
 
-N_VARIANTS = 12
+N_VARIANTS = 20                     # 12 (section 2) + 8 (addendum A, bb21371d)
 FAMILY = "s-calendar2"
 QUICK = "--quick" in sys.argv
 RISK = 250.0
@@ -106,6 +106,36 @@ def k3(g, sym, half=7):
     return full_session(g, dist <= half, 1)
 
 
+# ------------------------------------------------------------------------------------------------ addendum A: T1 / T2
+NYSE_HOL = pd.DatetimeIndex(pd.to_datetime("""2021-11-25 2021-12-24 2022-01-17 2022-02-21 2022-04-15 2022-05-30 2022-06-20 2022-07-04
+2022-09-05 2022-11-24 2022-12-26 2023-01-02 2023-01-16 2023-02-20 2023-04-07 2023-05-29 2023-06-19 2023-07-04 2023-09-04 2023-11-23
+2023-12-25 2024-01-01 2024-01-15 2024-02-19 2024-03-29 2024-05-27 2024-06-19 2024-07-04 2024-09-02 2024-11-28 2024-12-25 2025-01-01
+2025-01-09 2025-01-20 2025-02-17 2025-04-18 2025-05-26 2025-06-19 2025-07-04 2025-09-01 2025-11-27 2025-12-25 2026-01-01 2026-01-19
+2026-02-16 2026-04-03 2026-05-25 2026-06-19 2026-07-03 2026-09-07 2026-11-26 2026-12-25""".split()))
+
+
+def nyse_pos(g):
+    d = g.index[~g.index.isin(NYSE_HOL)]
+    ym = d.to_period("M")
+    f = pd.DataFrame(index=d)
+    f["pos"] = f.groupby(ym).cumcount() + 1
+    f["from_end"] = f.groupby(ym).cumcount(ascending=False)
+    f.loc[ym == ym.min(), "pos"] = np.nan
+    f.loc[ym == ym.max(), "from_end"] = np.nan
+    return f.reindex(g.index)
+
+
+def t1(g, sym, last=3):
+    f = nyse_pos(g)
+    return full_session(g, (f["from_end"] == 0) | (f["pos"] <= last), 1)
+
+
+def t2(g, sym, stop=1.0):
+    d = g.index[~g.index.isin(NYSE_HOL)]
+    pre = {d[d < h].max() for h in NYSE_HOL if (d < h).any() and d.min() < h <= g.index.max()}
+    return full_session(g, g.index.isin(list(pre)), 1, stop)
+
+
 RULES = [
     ("K1", "Monthly effect: long trading days -1..+9", "Ariel 1987 JFE 'A monthly effect in stock returns'", k1, {"last": 9},
      [{"last": 8}, {"last": 10}]),
@@ -113,6 +143,10 @@ RULES = [
      "Etula, Rinne, Suominen & Vaittinen 2020 RFS 33(1) 'Dash for cash'", k2, {"shift": 0}, [{"shift": 1}, {"shift": -1}]),
     ("K3", "Lunar cycle: long the new-moon window (+-7 calendar days)", "Dichev & Janes 2003 J. Investing; Yuan, Zheng & Zhu 2006 JEF",
      k3, {"half": 7}, [{"half": 6}, {"half": 8}]),
+    ("T1", "Turn of the month, one session at a time (NYSE days -1..+3)", "Lakonishok & Smidt 1988 RFS", t1, {"last": 3},
+     [{"last": 2}, {"last": 4}]),
+    ("T2", "Pre-holiday, one session (last NYSE day before each holiday)", "Ariel 1990 JF; Lakonishok & Smidt 1988", t2, {"stop": 1.0},
+     [{"stop": 0.75}, {"stop": 1.25}]),
 ]
 
 
