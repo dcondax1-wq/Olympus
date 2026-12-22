@@ -278,7 +278,7 @@
       const bit = (t, c) => { line.appendChild(el('span', c || null, t)); };
       const sep = () => line.appendChild(document.createTextNode(' \u00b7 '));
       bit(a.money.balance != null ? usd(a.money.balance, true) : 'no balance yet', 'al-bal');
-      line.appendChild(document.createTextNode(' \u00b7 today ')); bit(sgn(a.money.today, true), a.money.today > 0 ? 'al-up' : a.money.today < 0 ? 'al-dn' : null);
+      line.appendChild(el('span', 'al-s0', ' \u00b7 ')); line.appendChild(document.createTextNode('today ')); bit(sgn(a.money.today, true), a.money.today > 0 ? 'al-up' : a.money.today < 0 ? 'al-dn' : null);
       if (a.position) { sep(); bit(a.position.side + ' ' + a.position.qty + ' open' + (a.position.pnl_usd != null ? ' ' + sgn(a.position.pnl_usd, true) : ''), 'al-pos'); }
       const gb = goalBit(a); if (gb) { line.appendChild(document.createTextNode(' \u00b7 ')); bit(gb.replace(/^ \u00b7 /, ''), 'al-goal'); }
       if (a.money.room != null) { line.appendChild(document.createTextNode(' \u00b7 room ')); bit(usd(a.money.room), a.money.room < 300 ? 'al-dn' : null); }

@@ -1,7 +1,8 @@
 <!doctype html>
-<html lang="en" data-theme="agora" data-oly-light>
+<html lang="en" data-theme="agora" data-oly-light data-theme-own data-oc data-oc-area="trading">
 <head>
 <meta charset="utf-8">
+<script src="../renaissance/theme.js?v=2"></script><!-- the light / dark switch (one choice for the whole app), before the CSS: no flash -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Trading</title>
 <meta name="description" content="OLYMPUS Trading: every trade in one place. Today per account ($ today, open trade, drawdown left, $ to pass, the 16:10 ET flat time), a calendar of daily $, the last 30 trades, 2026 H1 vs H2 stats, the payout rules check, time-of-day and weekday edges, live vs backtest twin, the equity curve, a deep dive (drawdown, live vs twin in R, R and $ spread, win rate by hour and weekday, streaks, best and worst trades, a trade timeline), and why an order gets rejected.">
@@ -36,12 +37,14 @@
 <script src="../olympus/gate-nav.js?v=g29" defer></script>
 <link rel="prefetch" href="../olympus/sfx.js?v=s4" as="script"><!-- the sound engine (32 KB gzipped) is not in the deferred chain the page waits on: olympus.js loads it after the page has loaded (its sound bed) or on the first cue -->
 <script>(function () { var r = document.documentElement.style; r.setProperty('--oly-accent', '#4a96c8'); r.setProperty('--oly-accent-rgb', '200, 162, 74'); })();</script>
-<link rel="stylesheet" href="trading.css?v=12">
-<link rel="stylesheet" href="../nqdeep.css?v=4">
+<link rel="stylesheet" href="trading.css?v=13">
+<link rel="stylesheet" href="../nqdeep.css?v=4" media="print" onload="this.media='all'"><!-- not render-blocking (12-22): the deep dive sits in a closed fold -->
 <link rel="stylesheet" href="../nq/nqdesk.css?v=16">
 <link rel="stylesheet" href="../nq/payready.css?v=5">
 <link rel="stylesheet" href="merged.css?v=3">
 <link rel="stylesheet" href="../nq/nqtheme.css?v=13"><!-- owner 2026-11-20: the navy trading-terminal look, no gold (loaded last) -->
+<link rel="stylesheet" href="../nq/summit.css">
+<link rel="stylesheet" href="../renaissance/chrome.css?v=2"><!-- design wave 12-22: the Trading chrome (back row, light / dark button, tab bar, light mode); last -->
 </head>
 <body>
 <main id="app">
@@ -57,7 +60,7 @@
   </section>
 
   <section class="ag-card card" id="todayCard" aria-labelledby="todayH">
-    <h2 id="todayH">1. Today</h2>
+    <h2 id="todayH">Today</h2>
     <p class="clock" id="clock"></p>
     <div class="accts" id="accts"></div>
     <p class="note">MFFU rule: be flat by 16:10 ET; no orders 16:10-18:00 ET. LIT itself is flat by 15:55 ET. Holidays can close earlier.</p>
@@ -81,6 +84,56 @@
     <p class="note" id="payReadySrc"></p>
   </section>
 
+
+
+  <section class="ag-card card filters" id="filterCard" aria-label="What to show">
+    <div class="fgroup"><p class="flabel">Bot</p><div class="seg" id="fBot" role="group" aria-label="Bot"></div></div>
+    <div class="fgroup"><p class="flabel">Data</p><div class="seg" id="fSrc" role="group" aria-label="Data source"></div></div>
+    <div class="fgroup" id="fAcctBox" hidden><p class="flabel">Account</p><div class="seg" id="fAcct" role="group" aria-label="LIVE account"></div></div>
+    <p class="note" id="srcNote"></p>
+  </section>
+
+  <section class="ag-card card" id="calCard" aria-labelledby="calH">
+    <div class="row"><h2 id="calH">Calendar</h2><span class="pill" id="calSrc"></span></div>
+    <div class="calnav">
+      <button type="button" class="btn icon" id="calPrev" aria-label="Previous month">&#8249;</button>
+      <p class="calmonth" id="calMonth"></p>
+      <button type="button" class="btn icon" id="calNext" aria-label="Next month">&#8250;</button>
+    </div>
+    <p class="note" id="calSum"></p>
+    <div class="calhead" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span></div>
+    <div class="cal" id="cal" role="grid" aria-label="Daily $ this month"></div>
+    <p class="note">Swipe or use the arrows for another month. Tap a day for its trades. Green = a winning day, red = a losing day; darker = bigger.</p>
+  </section>
+
+  <section class="ag-card card" id="tradesCard" aria-labelledby="tradesH">
+    <div class="row"><h2 id="tradesH">Recent trades</h2><span class="pill" id="tradesSrc"></span></div>
+    <p class="note" id="tradesNote"></p>
+    <ol class="trades" id="trades"></ol>
+  </section>
+
+  <details class="tr-fold" id="foldStats">
+    <summary><span class="tr-fold-t">Stats and payout rules</span><span class="tr-fold-s">Live per account, 2026 H1 vs H2, best-day share</span></summary>
+  <section class="ag-card card" id="statsCard" aria-labelledby="statsH">
+    <div class="row"><h2 id="statsH">Stats: live per account, then 2026 H1 vs H2</h2><span class="pill warn">Backtest, not a promise</span></div>
+    <h3 class="sub3">LIVE per account</h3>
+    <div id="liveStats" class="livestats"></div>
+    <h3 class="sub3">Backtest per bot</h3>
+    <p class="note">H1 = Jan-Jun 2026 (LIT's settings were picked on it). H2 = Jul on (the check). Costs are in.</p>
+    <div id="stats" class="stats"></div>
+  </section>
+
+  <section class="ag-card card" id="rulesCard" aria-labelledby="rulesH">
+    <h2 id="rulesH">Payout rules check</h2>
+    <p class="note">Payout consistency: your best day must not be too big a share of the total profit. Builder funded: at most 50%. Rapid EOD: at most 30%.</p>
+    <div id="rules" class="rulesl"></div>
+    <p class="note" id="rapidText"></p>
+  </section>
+  </details>
+
+
+  <details class="tr-fold" id="foldDeep">
+    <summary><span class="tr-fold-t">Deeper numbers</span><span class="tr-fold-s">Health, leaks, time of day, twin, equity, deep dive</span></summary>
   <!-- LEAK LEDGER (e5-leakcard 2026-12-02, leakcard.js + ./leaks.json from tools/leak_ledger.py): live vs backtest $, this week + since live -->
   <section class="ag-card card" id="leakCard" aria-labelledby="leakH">
     <div class="row"><h2 id="leakH">Leaks vs backtest</h2><span class="pill" id="leakPill"></span></div>
@@ -96,50 +149,8 @@
     <p class="note hsrc" id="healthSrc"></p>
   </section>
 
-  <section class="ag-card card filters" id="filterCard" aria-label="What to show">
-    <div class="fgroup"><p class="flabel">Bot</p><div class="seg" id="fBot" role="group" aria-label="Bot"></div></div>
-    <div class="fgroup"><p class="flabel">Data</p><div class="seg" id="fSrc" role="group" aria-label="Data source"></div></div>
-    <div class="fgroup" id="fAcctBox" hidden><p class="flabel">Account</p><div class="seg" id="fAcct" role="group" aria-label="LIVE account"></div></div>
-    <p class="note" id="srcNote"></p>
-  </section>
-
-  <section class="ag-card card" id="calCard" aria-labelledby="calH">
-    <div class="row"><h2 id="calH">2. Calendar</h2><span class="pill" id="calSrc"></span></div>
-    <div class="calnav">
-      <button type="button" class="btn icon" id="calPrev" aria-label="Previous month">&#8249;</button>
-      <p class="calmonth" id="calMonth"></p>
-      <button type="button" class="btn icon" id="calNext" aria-label="Next month">&#8250;</button>
-    </div>
-    <p class="note" id="calSum"></p>
-    <div class="calhead" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span></div>
-    <div class="cal" id="cal" role="grid" aria-label="Daily $ this month"></div>
-    <p class="note">Swipe or use the arrows for another month. Tap a day for its trades. Green = a winning day, red = a losing day; darker = bigger.</p>
-  </section>
-
-  <section class="ag-card card" id="tradesCard" aria-labelledby="tradesH">
-    <div class="row"><h2 id="tradesH">3. Recent trades</h2><span class="pill" id="tradesSrc"></span></div>
-    <p class="note" id="tradesNote"></p>
-    <ol class="trades" id="trades"></ol>
-  </section>
-
-  <section class="ag-card card" id="statsCard" aria-labelledby="statsH">
-    <div class="row"><h2 id="statsH">4. Stats: LIVE per account, then 2026 H1 vs H2</h2><span class="pill warn">Backtest, not a promise</span></div>
-    <h3 class="sub3">LIVE per account</h3>
-    <div id="liveStats" class="livestats"></div>
-    <h3 class="sub3">Backtest per bot</h3>
-    <p class="note">H1 = Jan-Jun 2026 (LIT's settings were picked on it). H2 = Jul on (the check). Costs are in.</p>
-    <div id="stats" class="stats"></div>
-  </section>
-
-  <section class="ag-card card" id="rulesCard" aria-labelledby="rulesH">
-    <h2 id="rulesH">5. Rules check</h2>
-    <p class="note">Payout consistency: your best day must not be too big a share of the total profit. Builder funded: at most 50%. Rapid EOD: at most 30%.</p>
-    <div id="rules" class="rulesl"></div>
-    <p class="note" id="rapidText"></p>
-  </section>
-
   <section class="ag-card card" id="edgeCard" aria-labelledby="edgeH">
-    <div class="row"><h2 id="edgeH">6. Time of day and weekday</h2><span class="pill" id="edgeSrc"></span></div>
+    <div class="row"><h2 id="edgeH">Time of day and weekday</h2><span class="pill" id="edgeSrc"></span></div>
     <p class="note">Net $ by the hour the trade started (ET) and by weekday. A bar on few trades is luck as much as edge.</p>
     <h3 class="sub3">By hour (ET)</h3>
     <div class="bars" id="hours"></div>
@@ -148,19 +159,19 @@
   </section>
 
   <section class="ag-card card" id="twinCard" aria-labelledby="twinH">
-    <h2 id="twinH">7. Live vs backtest twin</h2>
+    <h2 id="twinH">Live vs backtest twin</h2>
     <p class="note" id="twinNote">Does the live bot do what the backtest says? Each LIVE trade next to the same trade in the backtest (or, after the backtest file ends, the cloud's paper twin). A different size is normal: the eval sizes each trade to the room left.</p>
     <ol class="twins" id="twins"></ol>
   </section>
 
   <section class="ag-card card" id="equityCard" aria-labelledby="equityH">
-    <div class="row"><h2 id="equityH">8. Equity curve</h2><span class="pill" id="eqSrc"></span></div>
+    <div class="row"><h2 id="equityH">Equity curve</h2><span class="pill" id="eqSrc"></span></div>
     <svg class="eq" id="eq" viewBox="0 0 320 150" role="img" aria-label="The running $ per bot"></svg>
     <div class="eqleg" id="eqLeg"></div>
   </section>
 
   <section class="ag-card card" id="deepCard" aria-labelledby="deepH">
-    <div class="row"><h2 id="deepH">9. Deep dive</h2><span class="pill" id="deepSrc"></span></div>
+    <div class="row"><h2 id="deepH">Deep dive</h2><span class="pill" id="deepSrc"></span></div>
     <p class="note">The same choice as the filters above (bot, data, account). Every box says where its numbers come from and how old the newest trade is.</p>
     <div class="nqd" id="deep">
       <div class="nqd-box" id="dUnder"></div>
@@ -173,7 +184,11 @@
       <div class="nqd-box" id="dTime"></div>
     </div>
   </section>
+  </details>
 
+
+  <details class="tr-fold" id="foldReels">
+    <summary><span class="tr-fold-t">Replays and lessons</span><span class="tr-fold-s">Trade reels, why we win and lose</span></summary>
   <!-- round 3 (Odeon + Why merged here): their files load only when these cards come into view -->
   <section class="ag-card card mg-lazy" id="reelsCard" aria-labelledby="reelsH">
     <div class="row"><h2 id="reelsH">Trade reels</h2><span class="pill" id="reelsPill">Replays</span></div>
@@ -187,6 +202,8 @@
     <div id="why"><p class="note">Loading...</p></div>
     <a class="mg-more" href="../why/">The whole study (Why)</a>
   </section>
+  </details>
+
 
   <section class="ag-card card help" id="helpCard" aria-labelledby="helpH">
     <h2 id="helpH">Why was my order rejected?</h2>
@@ -201,6 +218,10 @@
 
   <p class="foot" id="foot">Trading reads the site's own published files and sends nothing. It cannot start, stop or change a bot, and it never places an order. LIVE = the PC's real MFFU trades per account (Zlarior 50K, Zlarior 25K #2, ATLAS funded 25K, later the Rapid 25K; last 4 digits only), from the daily upload and the PC's 15-minute report; PAPER = the cloud's practice twin; BACKTEST = a replay of the rules on past NQ futures bars, not money made. 1R = the $ one trade risks.</p>
 </main>
+<script>/* design wave 12-22: a link to a card inside a fold (#rulesCard, #deepCard ...) opens that fold first */
+(function () { function go() { var h = location.hash.slice(1); if (!h) return; var t = document.getElementById(h); var f = t && t.closest && t.closest('details.tr-fold');
+  if (f && !f.open) { f.open = true; setTimeout(function () { t.scrollIntoView(); }, 60); } }
+  go(); window.addEventListener('hashchange', go); })();</script>
 
 <div class="veil" id="veil" hidden></div>
 <section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetH" hidden>
@@ -213,6 +234,7 @@
 <script type="module" src="trading.js?v=38" async></script><!-- async: runs as soon as it and its data are in, not after every deferred kit script (perf) -->
 <script src="healthcore.js?v=3" defer></script>
 <script src="health.js?v=3" defer></script>
-<script src="panelfx.js?v=6" data-look="night" data-burst="1" defer></script><!-- owner 2026-11-20: 3D + effects, after the content -->
+<script src="../renaissance/chrome.js?v=3" defer></script><!-- the Trading chrome: "‹ Trading" + the light / dark button, the tab bar -->
+<script src="panelfx.js?v=7" data-look="night" data-burst="1" defer></script><!-- owner 2026-11-20: 3D + effects, after the content -->
 </body>
 </html>

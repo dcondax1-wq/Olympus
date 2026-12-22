@@ -48,7 +48,7 @@ def static():
         html = read(page + ("index.html" if page.endswith("/") else ""))
         check(f"a. {page}: no violet aurora (no panelfx.js, no nq/nqtheme.css); its Renaissance area skin skin/{area}.css instead",
               "panelfx.js" not in html and "nqtheme.css" not in html and f'data-rs="{area}"' in html and f"skin/{area}.css" in html)
-    check("a. the effects are grey / light grey (violet retired 2026-12-15) / bright gold (no cyan)", "122, 125, 128" in css and "241, 193, 75" in css and "34, 211, 238" not in css and "34,211,238" not in js)
+    check("a. the effects are grey / light grey / ice blue (violet retired 12-15, gold 12-19; no cyan)", "122, 125, 128" in css and "75, 175, 241" in css and "241, 193, 75" not in css and "241,193,75" not in js and "34, 211, 238" not in css and "34,211,238" not in js)
     check("a. the layer: no network, no storage, no innerHTML", not re.search(r"fetch\(|XMLHttpRequest|localStorage|sessionStorage|innerHTML", js))
     check("a. the layer: reduced motion honoured (JS still frame + CSS)", "prefers-reduced-motion" in js and "prefers-reduced-motion" in css and "st.aurora = 'still'" in js)
     check("a. the aurora is out of the layout before its css lands (inline position:fixed)", "position:fixed" in js)
@@ -88,7 +88,7 @@ def browser():
                     check(f"b. {page}: no page error, the aurora runs behind the cards (fixed canvas, look {look})",
                           not errs and s["aurora"] == "live" and s["look"] == look and p.evaluate("getComputedStyle(document.querySelector('.pfx-aurora')).position") == "fixed", (errs, s))
                     glass = p.evaluate("() => { const c = document.querySelector('main .ag-card, main .card'); return c ? getComputedStyle(c).boxShadow : ''; }")
-                    check(f"b. {page}: cards are glass with a glow", "rgba" in glass and glass != "none", glass)
+                    check(f"b. {page}: cards carry no glow, at most one quiet shadow (design wave 12-22: one ambient effect only)", glass == "none" or glass.count("rgba") <= 1, glass)
                     before = p.evaluate(BOX)
                     p.evaluate("PANELFX.stop(); document.documentElement.classList.remove('pfx'); document.querySelectorAll('.pfx-wait').forEach(c => c.classList.remove('pfx-wait', 'pfx-in'))")
                     p.wait_for_timeout(100)
@@ -97,7 +97,7 @@ def browser():
                     wide = p.evaluate("() => document.documentElement.scrollWidth - innerWidth")
                     check(f"b. {page}: no sideways scroll", wide <= 1, wide)
                     if page == "trading/":
-                        check("b. trading: the chart lines glow (at most 12)", 1 <= s["charts"] <= 12, s)
+                        check("b. trading: at most 12 chart lines marked (no glow drawn since 12-22)", 0 <= s["charts"] <= 12, s)
                     ctx.close()
     finally:
         srv.shutdown()

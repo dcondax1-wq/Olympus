@@ -66,7 +66,7 @@
   <!-- cinema 2026-12-06 (owner picked look A, "I honestly like the look of A"): the ONE Today screen. A 3D film set (cinema.js, three r160 lazy):
        today's NQ ribbon, the open trade's TARGET / ENTRY / STOP light planes, one glass tower per account (tap = the camera flies to it).
        Replaces the dash9 Today deck (#tdeck) and the old hero's money + account rows (same models: window.NQ_DECK, no 2nd feed read). -->
-  <section class="cine" id="cine" aria-labelledby="cineK" data-state="wait" data-tone="none">
+  <section class="cine" id="cine" aria-labelledby="cineK" data-state="wait" data-tone="none" data-oc-keep><!-- data-oc-keep (design wave 12-22): the live film stays dark in light mode, as drawn (its text sat on the black scene, unreadable) -->
     <canvas id="cineGl" aria-hidden="true"></canvas><canvas id="cineFb" aria-hidden="true" hidden></canvas>
     <div class="cine-vig" aria-hidden="true"></div>
     <div class="cine-ui">
