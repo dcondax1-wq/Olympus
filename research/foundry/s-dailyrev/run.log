@@ -1,0 +1,187 @@
+== D1 Connors RSI(2) (long > SMA200 / short < SMA200, exit SMA5)
+D1 NQ main 5
+                   trades  tr_wk   win%    PF    net$   $/mo  maxDD$  avgR
+period                                                                    
+2021-10..2025-12       21   0.10   71.4  2.48  3933.0   78.0  2517.0   NaN
+2026H1                  4   0.15   75.0  0.79  -872.0 -147.0  4182.0   NaN
+2026Jul1-Oct16          4   0.26   50.0  1.84   330.0   93.0   373.0   NaN
+FRESH Oct17-Dec17       1   0.11  100.0   inf  1286.0  631.0     0.0   NaN
+ALL                    30   0.11   70.0  1.65  4677.0   75.0  4182.0   NaN
+by year: {2022: 881.0, 2023: 1517.0, 2024: 1374.0, 2025: 162.0, 2026: 744.0}  worst year 2025 (+162$)  all-periods net>0 & PF>=1.15: False
+D1 NQ MFFU-legal L
+                   trades  tr_wk  win%    PF    net$    $/mo  maxDD$  avgR
+period                                                                    
+2021-10..2025-12       66   0.30  57.6  1.16  1856.0    37.0  4312.0   NaN
+2026H1                 24   0.93  41.7  0.94  -463.0   -78.0  5417.0   NaN
+2026Jul1-Oct16         13   0.84  61.5  1.22   780.0   220.0  1452.0   NaN
+FRESH Oct17-Dec17       6   0.68  66.7  4.98  2200.0  1080.0   441.0   NaN
+ALL                   109   0.40  55.0  1.18  4372.0    71.0  5417.0   NaN
+by year: {2022: 1912.0, 2023: 494.0, 2024: 770.0, 2025: -1319.0, 2026: 2517.0}  worst year 2025 (-1319$)  all-periods net>0 & PF>=1.15: False
+D1 NQ stop S
+                   trades  tr_wk  win%    PF    net$   $/mo  maxDD$   avgR
+period                                                                    
+2021-10..2025-12       21   0.10  19.0  0.41 -2765.0  -55.0  3011.0 -0.487
+2026H1                  4   0.15   0.0  0.00  -897.0 -151.0   897.0 -1.008
+2026Jul1-Oct16          4   0.26   0.0  0.00 -1231.0 -347.0  1231.0 -1.004
+FRESH Oct17-Dec17       1   0.11   0.0  0.00  -223.0 -110.0   223.0 -1.014
+ALL                    30   0.11  13.3  0.28 -5115.0  -83.0  5115.0 -0.643
+by year: {2022: -518.0, 2023: -1243.0, 2024: -1249.0, 2025: 246.0, 2026: -2351.0}  worst year 2026 (-2351$)  all-periods net>0 & PF>=1.15: False
+D1 ES main
+                   trades  tr_wk   win%   PF    net$   $/mo  maxDD$  avgR
+period                                                                   
+2021-10..2025-12        0   0.00    NaN  NaN     0.0    0.0     0.0   NaN
+2026H1                  3   0.12  100.0  inf  1818.0  306.0     0.0   NaN
+2026Jul1-Oct16          1   0.06  100.0  inf   297.0   84.0     0.0   NaN
+FRESH Oct17-Dec17       1   0.11  100.0  inf    37.0   18.0     0.0   NaN
+ALL                     5   0.06  100.0  inf  2152.0  107.0     0.0   NaN
+by year: {2026: 2152.0}  worst year 2026 (+2152$)  all-periods net>0 & PF>=1.15: False
+neighbours {'name': '2021-10..2025-12', 'trades': 9, 'per_week': 0.04, 'pf': 2.37, 'net': 2109.0, 'usd_month': 42.0, 'max_dd': 1530.0, 'win_pct': 77.8} / {'name': '2021-10..2025-12', 'trades': 41, 'per_week': 0.19, 'pf': 2.4, 'net': 8092.0, 'usd_month': 160.0, 'max_dd': 2666.0, 'win_pct': 68.3}
+placebo side {'mode': 'direction', 'metric': 'net', 'actual': 4677.0, 'null_mean': -67.34, 'null_p95': 9687.85, 'p': 0.2189, 'n': 200}
+placebo time {'mode': 'time', 'metric': 'net', 'actual': 4677.0, 'null_mean': -7383.91, 'null_p95': 370.64, 'p': 0.0149, 'n': 200}
+DSR {'sr_daily': 0.0226, 'sr_annual': 0.36, 'sr0_daily': 0.052, 'skew': -14.54, 'kurt': 435.11, 'T': 1337, 'n_variants': 20, 'dsr': 0.1804}
+corr {'lit_usd': 0.009, 'atlas_usd': 0.012, 'bots_usd': 0.014, 'days': 1292}
+month share 0.299
+eval {'p50k': 0.038, 'days50k': 95.0, 'p25k': 0.23, 'days25k': 79.0}
+eval L {'p50k': 0.13, 'days50k': 81.0, 'p25k': 0.34, 'days25k': 48.0}
+VERDICT FAIL: 2026H1 PF 0.79 net -872; FRESH Oct17-Dec17 PF None net +1286; placebo side p 0.2189; DSR 0.1804; ES 2021-25: no ES trades (ES history starts 2025-04, SMA200 not ready)
+
+== D2 Double 7s (long > SMA200, 7-day low close in, 7-day high close out)
+D2 NQ main 7
+                   trades  tr_wk  win%    PF     net$    $/mo  maxDD$  avgR
+period                                                                     
+2021-10..2025-12       36   0.16  72.2  2.13  10708.0   212.0  3706.0   NaN
+2026H1                  6   0.23  66.7  4.21   3057.0   514.0   952.0   NaN
+2026Jul1-Oct16          4   0.26  50.0  0.04  -7948.0 -2240.0  7948.0   NaN
+FRESH Oct17-Dec17       0   0.00   NaN   NaN      0.0     0.0     0.0   NaN
+ALL                    46   0.17  69.6  1.31   5817.0    94.0  7948.0   NaN
+by year: {2023: 272.0, 2024: 7336.0, 2025: 3100.0, 2026: -4891.0}  worst year 2026 (-4891$)  all-periods net>0 & PF>=1.15: False
+D2 NQ MFFU-legal L
+                   trades  tr_wk  win%    PF    net$    $/mo   maxDD$  avgR
+period                                                                     
+2021-10..2025-12      268   1.22  54.5  1.13  5818.0   115.0   5819.0   NaN
+2026H1                 61   2.36  50.8  1.42  6271.0  1055.0   3834.0   NaN
+2026Jul1-Oct16         36   2.33  50.0  0.74 -3373.0  -951.0   4869.0   NaN
+FRESH Oct17-Dec17      30   3.39  50.0  0.64 -6215.0 -3051.0   9180.0   NaN
+ALL                   395   1.47  53.2  1.03  2501.0    40.0  11424.0   NaN
+by year: {2023: -932.0, 2024: 5737.0, 2025: 1013.0, 2026: -3317.0}  worst year 2026 (-3317$)  all-periods net>0 & PF>=1.15: False
+D2 NQ stop S
+                   trades  tr_wk  win%    PF    net$   $/mo  maxDD$   avgR
+period                                                                    
+2021-10..2025-12       36   0.16  13.9  0.74 -1948.0  -39.0  3133.0 -0.287
+2026H1                  6   0.23   0.0  0.00 -2602.0 -438.0  2602.0 -1.004
+2026Jul1-Oct16          4   0.26   0.0  0.00  -806.0 -227.0   806.0 -1.007
+FRESH Oct17-Dec17       0   0.00   NaN   NaN     0.0    0.0     0.0    NaN
+ALL                    46   0.17  10.9  0.51 -5356.0  -86.0  5356.0 -0.443
+by year: {2023: -1966.0, 2024: -12.0, 2025: 29.0, 2026: -3408.0}  worst year 2026 (-3408$)  all-periods net>0 & PF>=1.15: False
+D2 ES main
+                   trades  tr_wk  win%    PF   net$   $/mo  maxDD$  avgR
+period                                                                  
+2021-10..2025-12        0   0.00   NaN   NaN    0.0    0.0     0.0   NaN
+2026H1                  5   0.19  60.0  2.27  914.0  154.0   721.0   NaN
+2026Jul1-Oct16          6   0.39  83.3  0.64 -823.0 -232.0  2272.0   NaN
+FRESH Oct17-Dec17       0   0.00   NaN   NaN    0.0    0.0     0.0   NaN
+ALL                    11   0.13  72.7  1.03   92.0    5.0  2272.0   NaN
+by year: {2026: 92.0}  worst year 2026 (+92$)  all-periods net>0 & PF>=1.15: False
+neighbours {'name': '2021-10..2025-12', 'trades': 44, 'per_week': 0.2, 'pf': 1.83, 'net': 8501.0, 'usd_month': 168.0, 'max_dd': 3703.0, 'win_pct': 72.7} / {'name': '2021-10..2025-12', 'trades': 32, 'per_week': 0.15, 'pf': 3.26, 'net': 13603.0, 'usd_month': 270.0, 'max_dd': 3706.0, 'win_pct': 78.1}
+placebo side {'mode': 'direction', 'metric': 'net', 'actual': 5817.1, 'null_mean': -1236.59, 'null_p95': 15926.95, 'p': 0.2935, 'n': 200}
+placebo time {'mode': 'time', 'metric': 'net', 'actual': 5817.1, 'null_mean': -4977.95, 'null_p95': 7234.83, 'p': 0.0746, 'n': 200}
+DSR {'sr_daily': 0.0153, 'sr_annual': 0.24, 'sr0_daily': 0.052, 'skew': -15.73, 'kurt': 419.4, 'T': 1337, 'n_variants': 20, 'dsr': 0.1164}
+corr {'lit_usd': 0.003, 'atlas_usd': 0.018, 'bots_usd': 0.016, 'days': 1292}
+month share 0.577
+eval {'p50k': 0.195, 'days50k': 81.0, 'p25k': 0.497, 'days25k': 57.0}
+eval L {'p50k': 0.315, 'days50k': 51.0, 'p25k': 0.369, 'days25k': 19.0}
+VERDICT FAIL: 2026Jul1-Oct16 PF 0.04 net -7948; FRESH Oct17-Dec17 PF None net +0; placebo side p 0.2935; placebo time p 0.0746; DSR 0.1164; ES 2021-25: no ES trades (ES history starts 2025-04, SMA200 not ready); top month share 0.577
+
+== D3 3-Day High/Low method (exit SMA5)
+D3 NQ main 3
+                   trades  tr_wk   win%    PF    net$   $/mo  maxDD$  avgR
+period                                                                    
+2021-10..2025-12       27   0.12   63.0  1.20  1154.0   23.0  2647.0   NaN
+2026H1                  1   0.04  100.0   inf   941.0  158.0     0.0   NaN
+2026Jul1-Oct16          3   0.19   33.3  0.18  -324.0  -91.0   394.0   NaN
+FRESH Oct17-Dec17       0   0.00    NaN   NaN     0.0    0.0     0.0   NaN
+ALL                    31   0.11   61.3  1.28  1771.0   29.0  2647.0   NaN
+by year: {2022: -625.0, 2023: -232.0, 2024: 2378.0, 2025: -367.0, 2026: 616.0}  worst year 2022 (-625$)  all-periods net>0 & PF>=1.15: False
+D3 NQ MFFU-legal L
+                   trades  tr_wk   win%     PF    net$   $/mo  maxDD$  avgR
+period                                                                     
+2021-10..2025-12       92   0.42   52.2   0.99  -127.0   -3.0  4503.0   NaN
+2026H1                  1   0.04  100.0    inf   863.0  145.0     0.0   NaN
+2026Jul1-Oct16          9   0.58   55.6   0.70 -1044.0 -294.0  1700.0   NaN
+FRESH Oct17-Dec17       3   0.34   66.7  11.13  1129.0  554.0   111.0   NaN
+ALL                   105   0.39   53.3   1.04   821.0   13.0  4503.0   NaN
+by year: {2022: 911.0, 2023: -966.0, 2024: 1252.0, 2025: -1324.0, 2026: 948.0}  worst year 2025 (-1324$)  all-periods net>0 & PF>=1.15: False
+D3 NQ stop S
+                   trades  tr_wk   win%    PF    net$   $/mo  maxDD$   avgR
+period                                                                     
+2021-10..2025-12       27   0.12   22.2  0.42 -3230.0  -64.0  3451.0 -0.547
+2026H1                  1   0.04  100.0   inf   941.0  158.0     0.0  1.800
+2026Jul1-Oct16          3   0.19    0.0  0.00  -941.0 -265.0   941.0 -1.004
+FRESH Oct17-Dec17       0   0.00    NaN   NaN     0.0    0.0     0.0    NaN
+ALL                    31   0.11   22.6  0.50 -3230.0  -52.0  3451.0 -0.516
+by year: {2022: -1296.0, 2023: -440.0, 2024: -323.0, 2025: -1171.0, 2026: -0.0}  worst year 2022 (-1296$)  all-periods net>0 & PF>=1.15: False
+D3 ES main
+                   trades  tr_wk   win%     PF   net$   $/mo  maxDD$  avgR
+period                                                                    
+2021-10..2025-12        0   0.00    NaN    NaN    0.0    0.0     0.0   NaN
+2026H1                  3   0.12   66.7  30.62  982.0  165.0    33.0   NaN
+2026Jul1-Oct16          1   0.06    0.0   0.00 -164.0  -46.0   164.0   NaN
+FRESH Oct17-Dec17       1   0.11  100.0    inf   12.0    6.0     0.0   NaN
+ALL                     5   0.06   60.0   5.20  829.0   41.0   198.0   NaN
+by year: {2026: 829.0}  worst year 2026 (+829$)  all-periods net>0 & PF>=1.15: False
+neighbours {'name': '2021-10..2025-12', 'trades': 55, 'per_week': 0.25, 'pf': 1.72, 'net': 8162.0, 'usd_month': 162.0, 'max_dd': 2690.0, 'win_pct': 63.6} / {'name': '2021-10..2025-12', 'trades': 16, 'per_week': 0.07, 'pf': 2.48, 'net': 3387.0, 'usd_month': 67.0, 'max_dd': 1682.0, 'win_pct': 68.8}
+placebo side {'mode': 'direction', 'metric': 'net', 'actual': 1770.6, 'null_mean': -469.89, 'null_p95': 4534.75, 'p': 0.2537, 'n': 200}
+placebo time {'mode': 'time', 'metric': 'net', 'actual': 1770.6, 'null_mean': -3719.62, 'null_p95': 4032.65, 'p': 0.1443, 'n': 200}
+DSR {'sr_daily': 0.0149, 'sr_annual': 0.24, 'sr0_daily': 0.052, 'skew': -3.47, 'kurt': 131.62, 'T': 1337, 'n_variants': 20, 'dsr': 0.0938}
+corr {'lit_usd': -0.076, 'atlas_usd': 0.013, 'bots_usd': -0.025, 'days': 1292}
+month share 0.531
+eval {'p50k': 0.003, 'days50k': 94.0, 'p25k': 0.094, 'days25k': 84.0}
+eval L {'p50k': 0.047, 'days50k': 87.5, 'p25k': 0.224, 'days25k': 64.5}
+VERDICT FAIL: 2026H1 PF None net +941; 2026Jul1-Oct16 PF 0.18 net -324; FRESH Oct17-Dec17 PF None net +0; placebo side p 0.2537; placebo time p 0.1443; DSR 0.0938; ES 2021-25: no ES trades (ES history starts 2025-04, SMA200 not ready); top month share 0.531
+
+== D4 IBS < 0.2 long / > 0.8 short, close to next close
+D4 NQ main 0.2
+                   trades  tr_wk  win%    PF     net$    $/mo  maxDD$  avgR
+period                                                                     
+2021-10..2025-12      365   1.66  49.6  1.22  12973.0   257.0  5223.0   NaN
+2026H1                 38   1.47  34.2  0.73  -2670.0  -449.0  7449.0   NaN
+2026Jul1-Oct16         22   1.43  59.1  1.25   2041.0   575.0  3612.0   NaN
+FRESH Oct17-Dec17      12   1.35  41.7  0.58  -2433.0 -1195.0  4098.0   NaN
+ALL                   437   1.62  48.5  1.12   9910.0   160.0  7629.0   NaN
+by year: {2021: 658.0, 2022: 7726.0, 2023: 3518.0, 2024: -3629.0, 2025: 4700.0, 2026: -3063.0}  worst year 2024 (-3629$)  all-periods net>0 & PF>=1.15: False
+D4 NQ MFFU-legal L
+                   trades  tr_wk  win%    PF     net$    $/mo  maxDD$  avgR
+period                                                                     
+2021-10..2025-12      546   2.49  48.5  1.10   8953.0   177.0  8307.0   NaN
+2026H1                 50   1.93  34.0  0.76  -3366.0  -566.0  7372.0   NaN
+2026Jul1-Oct16         34   2.20  50.0  1.16   1605.0   452.0  4409.0   NaN
+FRESH Oct17-Dec17      16   1.81  56.2  1.51   2866.0  1407.0  3669.0   NaN
+ALL                   646   2.40  47.7  1.09  10058.0   162.0  8307.0   NaN
+by year: {2021: -285.0, 2022: 7882.0, 2023: -74.0, 2024: -6351.0, 2025: 7782.0, 2026: 31.0}  worst year 2024 (-6351$)  all-periods net>0 & PF>=1.15: False
+D4 NQ stop S
+                   trades  tr_wk  win%    PF     net$    $/mo   maxDD$   avgR
+period                                                                       
+2021-10..2025-12      532   2.42   9.6  0.79 -26343.0  -522.0  43517.0 -0.174
+2026H1                 49   1.90   8.2  0.33  -6954.0 -1170.0   8818.0 -0.502
+2026Jul1-Oct16         33   2.14   6.1  0.60  -2655.0  -748.0   6041.0 -0.450
+FRESH Oct17-Dec17      17   1.92  17.6  1.50   1519.0   746.0   1208.0 -0.002
+ALL                   631   2.34   9.5  0.76 -34434.0  -555.0  43517.0 -0.209
+by year: {2021: -5277.0, 2022: -6207.0, 2023: -4080.0, 2024: -13080.0, 2025: 2301.0, 2026: -8404.0}  worst year 2024 (-13080$)  all-periods net>0 & PF>=1.15: False
+D4 ES main
+                   trades  tr_wk  win%    PF    net$    $/mo  maxDD$  avgR
+period                                                                    
+2021-10..2025-12       54   1.44  50.0  1.11   446.0    52.0  1048.0   NaN
+2026H1                 37   1.43  35.1  0.46 -3034.0  -510.0  4132.0   NaN
+2026Jul1-Oct16         19   1.23  63.2  1.40   829.0   234.0  1378.0   NaN
+FRESH Oct17-Dec17      10   1.13  40.0  0.09 -2754.0 -1352.0  2929.0   NaN
+ALL                   120   1.37  46.7  0.69 -4513.0  -224.0  6009.0   NaN
+by year: {2025: 446.0, 2026: -4959.0}  worst year 2026 (-4959$)  all-periods net>0 & PF>=1.15: False
+neighbours {'name': '2021-10..2025-12', 'trades': 298, 'per_week': 1.36, 'pf': 1.02, 'net': 1165.0, 'usd_month': 23.0, 'max_dd': 7343.0, 'win_pct': 46.6} / {'name': '2021-10..2025-12', 'trades': 414, 'per_week': 1.89, 'pf': 1.18, 'net': 11955.0, 'usd_month': 237.0, 'max_dd': 6545.0, 'win_pct': 48.6}
+placebo side {'mode': 'direction', 'metric': 'net', 'actual': 9910.2, 'null_mean': -1316.73, 'null_p95': 16739.0, 'p': 0.1443, 'n': 200}
+placebo time {'mode': 'time', 'metric': 'net', 'actual': 9910.2, 'null_mean': -11369.51, 'null_p95': 7109.52, 'p': 0.0398, 'n': 200}
+DSR {'sr_daily': 0.0223, 'sr_annual': 0.35, 'sr0_daily': 0.052, 'skew': 1.05, 'kurt': 31.27, 'T': 1337, 'n_variants': 20, 'dsr': 0.1366}
+corr {'lit_usd': 0.039, 'atlas_usd': 0.018, 'bots_usd': 0.033, 'days': 1292}
+month share 0.421
+eval {'p50k': 0.331, 'days50k': 52.0, 'p25k': 0.404, 'days25k': 20.0}
+eval L {'p50k': 0.329, 'days50k': 41.0, 'p25k': 0.357, 'days25k': 14.0}
+VERDICT FAIL: 2026H1 PF 0.73 net -2670; FRESH Oct17-Dec17 PF 0.58 net -2433; placebo side p 0.1443; DSR 0.1366; top month share 0.421
