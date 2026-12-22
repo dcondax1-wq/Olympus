@@ -1,0 +1,56 @@
+[
+ {
+  "rule": "W1-VAP",
+  "span": "2026-only",
+  "covered_signals": 132,
+  "without_confirm": {
+   "trades": 131,
+   "pf": 1.15,
+   "net": 2532.0,
+   "win_pct": 41.2
+  },
+  "with_vap_confirm": {
+   "trades": 60,
+   "pf": 0.89,
+   "net": -954.0,
+   "win_pct": 36.7
+  },
+  "note": "descriptive only (1m covers 2026 only) unless the full 1m history is present"
+ },
+ {
+  "rule": "W3-VAP",
+  "span": "2026-only",
+  "covered_signals": 77,
+  "without_confirm": {
+   "trades": 75,
+   "pf": 0.72,
+   "net": -2995.0,
+   "win_pct": 26.7
+  },
+  "with_vap_confirm": {
+   "trades": 40,
+   "pf": 0.79,
+   "net": -1145.0,
+   "win_pct": 27.5
+  },
+  "note": "descriptive only (1m covers 2026 only) unless the full 1m history is present"
+ },
+ {
+  "rule": "W5-VAP",
+  "span": "2026-only",
+  "covered_signals": 105,
+  "without_confirm": {
+   "trades": 105,
+   "pf": 1.01,
+   "net": 86.0,
+   "win_pct": 40.0
+  },
+  "with_vap_confirm": {
+   "trades": 97,
+   "pf": 1.08,
+   "net": 1025.0,
+   "win_pct": 42.3
+  },
+  "note": "descriptive only (1m covers 2026 only) unless the full 1m history is present"
+ }
+]

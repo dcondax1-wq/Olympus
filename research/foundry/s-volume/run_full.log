@@ -1,0 +1,11 @@
+W1   2021-10. 546 PF 1.02 $1,269 | 2026H1 60 PF 1.13 $1,035 | 2026Jul1 45 PF 1.09 $468 | FRESH Oc 25 PF 1.43 $1,257 | ES25 $-3,139 | p 0.0647/0.0299 dsr 0.0722 nb [-8080.0, -961.0] -> FAIL
+    {'rule': 'W1-VAP', 'span': '2026-only', 'covered_signals': 132, 'without_confirm': {'trades': 131, 'pf': 1.15, 'net': 2532.0, 'win_pct': 41.2}, 'with_vap_confirm': {'trades': 60, 'pf': 0.89, 'net': -954.0, 'win_pct': 36.7}, 'note': 'descriptive only (1m covers 2026 only) unless the full 1m history is present'}
+W2   2021-10. 11 PF 0.47 $-2,009 | 2026H1 0 PF None $0 | 2026Jul1 1 PF 0.0 $-1,132 | FRESH Oc 0 PF None $0 | ES25 $0 | p 0.7015/0.9303 dsr 0.0 nb [-2566.0, -2606.0] -> FAIL
+W3   2021-10. 241 PF 0.86 $-4,606 | 2026H1 40 PF 0.59 $-2,451 | 2026Jul1 20 PF 0.75 $-695 | FRESH Oc 14 PF 1.15 $250 | ES25 $-758 | p 0.5124/0.8209 dsr 0.0003 nb [-1761.0, -3238.0] -> FAIL
+    {'rule': 'W3-VAP', 'span': '2026-only', 'covered_signals': 77, 'without_confirm': {'trades': 75, 'pf': 0.72, 'net': -2995.0, 'win_pct': 26.7}, 'with_vap_confirm': {'trades': 40, 'pf': 0.79, 'net': -1145.0, 'win_pct': 27.5}, 'note': 'descriptive only (1m covers 2026 only) unless the full 1m history is present'}
+W3D  2021-10. 1 PF inf $591 | 2026H1 0 PF None $0 | 2026Jul1 0 PF None $0 | FRESH Oc 1 PF 0.0 $-787 | ES25 $0 | p None/None dsr None nb [1673.0, 0.0] -> FAIL
+W4   2021-10. 46 PF 1.88 $9,768 | 2026H1 2 PF 0.0 $-1,042 | 2026Jul1 4 PF 0.82 $-248 | FRESH Oc 0 PF None $0 | ES25 $-3,214 | p 0.2786/0.01 dsr 0.1785 nb [195.0, 6306.0] -> FAIL
+W5   2021-10. 498 PF 1.07 $4,155 | 2026H1 62 PF 0.76 $-2,144 | 2026Jul1 25 PF 1.31 $903 | FRESH Oc 15 PF 2.03 $1,549 | ES25 $-1,342 | p 0.1144/0.0746 dsr 0.0848 nb [3375.0, 2960.0] -> FAIL
+    {'rule': 'W5-VAP', 'span': '2026-only', 'covered_signals': 105, 'without_confirm': {'trades': 105, 'pf': 1.01, 'net': 86.0, 'win_pct': 40.0}, 'with_vap_confirm': {'trades': 97, 'pf': 1.08, 'net': 1025.0, 'win_pct': 42.3}, 'note': 'descriptive only (1m covers 2026 only) unless the full 1m history is present'}
+W5D  2021-10. 8 PF 0.21 $-8,220 | 2026H1 1 PF 0.0 $-490 | 2026Jul1 1 PF 0.0 $-605 | FRESH Oc 3 PF 0.51 $-2,402 | ES25 $-2,078 | p 0.9502/1.0 dsr 0.0 nb [384.0, 0.0] -> FAIL
+wrote results.json, vap_2026.json
