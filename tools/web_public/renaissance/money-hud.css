@@ -163,3 +163,72 @@ html.oly-off .mh .hud-scan.is-in .hbar .bar i, html.oly-off .mh .hud-scan.is-in 
 @media (min-width: 700px) { .mh-nums .hud-num b { font-size: 28px; line-height: 32px; } .mh-band { min-height: 140px; } }
 @media (max-width: 359px) { .mh-title { font-size: 22px; line-height: 28px; } }
 
+
+/* CALM PASS (design wave night 12-22, owner 12-21: "over congested ... too many effects ... make it look professional").
+   The same panels, numbers, ids and data; only the look gets quieter: one sans face (Inter, tabular figures) instead of tiny
+   uppercase mono, labels in sentence case at 13 px or more, soft rounded panels with no corner brackets or "> " prompts,
+   grouping by space and hairlines. The cash-flow wave stays the page's ONE ambient effect, faded out behind the title. */
+.mh { --hud-mono: Inter, -apple-system, "SF Pro Text", system-ui, sans-serif; gap: 24px; font-variant-numeric: tabular-nums; }
+.mh .hud-panel { border-radius: 16px; border-color: var(--hud-line); overflow: hidden; }
+.mh .hud-panel::before { display: none; }
+.mh .hud-label, .mh .hud-head .hud-label, .mh-head h2.hud-label, .mh .legend, .mh .hbar, .mh .box .l, .mh table.tbl th,
+.mh .fld label, .mh details.add > summary, .mh .hud-panel .tag2, .mh .hud-panel .btn-gold, .mh .hud-panel .btn-ghost,
+.mh-link, .mh .ring .c span, .mh .chart .axl, .mh .hud-num small {
+  text-transform: none; letter-spacing: 0; }
+.mh .hud-label { font-size: 13px; line-height: 18px; font-weight: 500; color: var(--hud-dim); }
+.mh-head h2.hud-label { font-size: 17px; line-height: 24px; font-weight: 600; color: var(--hud-text); letter-spacing: -.01em; }
+.mh .hud-label b { color: var(--hud-dim); font-weight: 500; }
+.mh .hud-head { min-height: 24px; padding-bottom: 12px; }
+.mh .hud-log::before, .mh .empty2::before { content: none; }
+.mh .hud-log, .mh-stamp { font-size: 13px; line-height: 19px; }
+.mh-pad { padding: 16px 16px 12px; gap: 12px; }
+.mh-body { padding: 16px; gap: 24px; }
+.mh-band { min-height: 112px; padding: 16px 16px 12px; }
+.mh-band .hud-wave { opacity: .55; -webkit-mask-image: linear-gradient(90deg, transparent 0 40%, #000 85%); mask-image: linear-gradient(90deg, transparent 0 40%, #000 85%); }
+.mh-title { font-size: 28px; line-height: 34px; font-weight: 600; letter-spacing: -.02em; }
+.mh .hud-num small { font-size: 13px; line-height: 18px; }
+.mh-nums .hud-num { padding: 12px 12px 16px; gap: 4px; }
+.mh-nums .hud-num:first-child { padding-left: 16px; }
+.mh-nums .hud-num:last-child { padding-right: 16px; }
+.mh-nums .hud-num b { font-weight: 600; letter-spacing: -.02em; }
+.mh-note, .mh .box .n, .mh .rw .tx span, .mh-txt, .mh .part .why, .mh .hud-panel .t-cap { font-size: 13px; line-height: 18px; }
+.mh .box { border: 0; padding: 0; gap: 4px; }
+.mh .box .l { font-size: 13px; line-height: 18px; }
+.mh .box b { font-size: 20px; line-height: 26px; }
+.mh .fig { font-weight: 600; letter-spacing: -.02em; }
+.mh .legend { font-size: 13px; line-height: 18px; }
+.mh .legend i { border-radius: 2px; }
+.mh .chart .axl, .mh .chart .vl { font-size: 11px; }   /* SVG axis ticks under each bar (a chart scale, not reading text) */
+.mh .chart .tip { border-radius: 10px; font-size: 13px; line-height: 18px; }
+.mh table.tbl { font-size: 14px; }
+.mh table.tbl th { font-size: 13px; }
+.mh .hbar { font-size: 13px; line-height: 18px; }
+.mh .hbar .v { font-size: 14px; }
+.mh .hbar .bar, .mh .meter2 { height: 6px; border-radius: 3px; overflow: hidden; background: var(--hud-track); }
+.mh .hbar .bar i, .mh .meter2 i { border-radius: 3px; background: var(--hud-accent); filter: none; }
+.mh .rows .rw { padding: 12px 16px; }
+.mh .rw .tx b { font-size: 15px; line-height: 20px; }
+.mh .rw .vv { font-size: 14px; }
+.mh .rw .dt, .mh .mk { border-radius: 50%; }
+.mh .rw .dt.home, .mh .mk.neg { box-shadow: none; }
+.mh .empty2 { font-size: 13px; line-height: 19px; padding: 12px 16px; }
+.mh .hud-panel .tag2 { border-radius: 999px; font-size: 13px; line-height: 16px; padding: 4px 10px; }
+.mh details.add > summary { padding: 0 16px; font-size: 15px; font-weight: 600; }
+.mh details.add > div { padding: 4px 16px 16px; }
+.mh .fld label { font-size: 13px; line-height: 18px; }
+.mh .fld input, .mh .fld select, .mh-in { border-radius: 10px; }
+.mh .hud-panel .btn-gold, .mh .hud-panel .btn-ghost, .mh .xbtn, .mh .check { border-radius: 12px; }
+.mh .hud-panel .btn-gold, .mh .hud-panel .btn-ghost { font-size: 15px; }
+.mh .hud-panel .t-small { font-size: 14px; line-height: 20px; }
+.mh .simbox { border-radius: 16px; background: transparent; }
+.mh-link { font-size: 13px; }
+.mh .verdict.good { text-shadow: none; }
+.mh #fArc { filter: none; stroke-linecap: round; }
+.mh .ring .c span { font-size: 13px; }
+.mh-band .hud-chip { font-size: 13px; letter-spacing: 0; text-transform: none; border-radius: 999px; }
+.mh-band .hud-chip { height: auto; min-height: 24px; padding: 2px 10px; }
+/* the reveal: a short fade, no flicker or scan line */
+.mh .hud-scan.is-in { animation: mhFade 240ms ease-out both; }
+.mh .hud-scan.is-in::after { display: none; }
+@keyframes mhFade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .mh .hud-scan.is-in { animation: none; } }

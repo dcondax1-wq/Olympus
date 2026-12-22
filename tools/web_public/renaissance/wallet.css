@@ -175,3 +175,14 @@ html[data-scheme="light"] .w-chev { color: var(--ink-c); }
   .w-face::after { animation: none; display: none; }
   .w-go:active { transform: none; }
 }
+
+/* CALM PASS (design wave night 12-22, owner 12-21 "too many effects ... make it look professional"): the cards keep their colour and
+   order; the outer glows go (an edge line and a soft drop shadow are enough), the line pattern is fainter, the slow sheen runs on the
+   front card only (Home's ONE ambient effect), status dots are flat, and no text is under 13 px. */
+.w-face { box-shadow: inset 0 0 0 1px rgb(var(--rgb) / .45), inset 0 1px 0 rgb(255 255 255 / .10), 0 -8px 20px -8px rgb(0 0 0 / .7); }
+html[data-scheme="light"] .w-face { box-shadow: inset 0 0 0 1px rgb(var(--rgb) / .5), inset 0 1px 0 rgb(255 255 255 / .12), 0 6px 16px -10px rgb(0 0 0 / .45); }
+.w-face::before { opacity: .28; }
+@media (prefers-reduced-motion: no-preference) { .w-face::after { animation: none; } #card-trading .w-face::after { animation: w-sheen 12s ease-in-out infinite; } }
+.w-dot.critical, .w-dot.attention, .w-dot.good, .w-dot.info, .w-res .w-rdot { box-shadow: none; }
+.w-hint, .w-foot { font-size: 13px; }
+.w-foot { line-height: 1.45; }
