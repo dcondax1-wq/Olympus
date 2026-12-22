@@ -153,8 +153,8 @@ def browser():
             check("phone: the large stone draws at 3x pixels (lit)", st["n"] > 400 and abs(st["w"] - round(st["cw"] * 3)) <= 1, st)
             check("phone: 3 lessons this week (the Scout's own, no brain yet); no areas block; the count = the Scout's facts",
                   o["lessons"] == 3 and o["areas"] and o["total"] == str(nfacts), o)
-            check("phone: 8 spiders with their next read; the blocked site said in plain words",
-                  o["sched"] == 8 and o["snext"].startswith("Next read") and ("could not reach" in o["blk"]) == bool(crawler.get("blocked")), (o["sched"], o["snext"], o["blk"][:120]))
+            check("phone: 12 spiders with their next read (12 species since 12-21); the blocked site said in plain words",
+                  o["sched"] == 12 and o["snext"].startswith("Next read") and ("could not reach" in o["blk"]) == bool(crawler.get("blocked")), (o["sched"], o["snext"], o["blk"][:120]))
             check("phone: every fact listed by source, 'used by' tags on some, reading mode on by default",
                   o["rows"] == nfacts and o["mini"] >= 5 and o["reading"], o)
             check("phone: 'Open the full brain' goes to the Brain view page", o["brain"] == "../brainview.html")
@@ -205,7 +205,7 @@ def browser():
             pg.tap("#crObB"); pg.wait_for_function("window.SCOUT_OB && SCOUT_OB.open", timeout=15000); pg.wait_for_timeout(1000)
             o = pg.evaluate("() => ({ st: document.getElementById('crObStale'), n: document.querySelectorAll('#crObSchedL li').length })".replace("st: document.getElementById('crObStale')", "st: document.getElementById('crObStale').hidden ? '' : document.getElementById('crObStale').innerText"))
             check("stale crawl (5 days): a plain 'Last read' line", o["st"].startswith("Last read"), o)
-            check("no spiders field: the schedule falls back to the 8 species, no error", o["n"] == 8 and not errs and not cerrs, (o, errs, cerrs))
+            check("no spiders field: the schedule falls back to the 12 species, no error", o["n"] == 12 and not errs and not cerrs, (o, errs, cerrs))
             pg.close()
             ctx.close()
 

@@ -30,6 +30,11 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode: it just starts over */ } },
 };
+/* CALM (design wave 12-22, owner: "The spiders, too many effects"): ONE calm effect on the wall, the big spiders reading their pages.
+ * Off by default: the colony (small spiders, beads, silk paths), cross-page silk, the queen's rings and threads, sparks to the vault,
+ * the silk bursts, glow trails, shadow glows, the pulsing title dot and the turning corner stone. The queen's 'next:' line moves into
+ * the HUD (#crNext). ?fx=1 brings the full show back. */
+const CALM = (() => { try { return !/[?&]fx=1\b/.test(location.search); } catch (e) { return true; } })();
 const REDUCE = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })();
 const PHONE = (() => { try { return matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600; } catch (e) { return false; } })();
 const held = () => D.documentElement.classList.contains('oly-intro-on');
@@ -348,7 +353,7 @@ function focusY(R) { return (R.pane.h - R.top - R.bot) * 0.42 + R.top; }
 
 /* ---------------------------------------------------------------- reading */
 function burst(R, x, y, col, n, sp) {
-  if (S.still) return;
+  if (S.still || CALM) return;
   for (let j = 0; j < n; j++) {
     const a = rnd() * Math.PI * 2, v = (30 + rnd() * 70) * (sp || 1);
     R.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 20, t0: nowS(), life: 0.45 + rnd() * 0.35, col });
@@ -620,10 +625,10 @@ function render(t) {
   if (S.focus >= 0) renderReader(g, S.R[S.focus], t, 0);
   else {
     for (const R of S.R) { const ox = (R.wall - S.wallX) * S.W; if (Math.abs(ox) < S.W - 1) renderReader(g, R, t, ox); }
-    drawColony(g, t);
+    if (!CALM) drawColony(g, t);
   }
   drawCatch(g, t);
-  drawFly(g, t);
+  if (!CALM) drawFly(g, t);
 }
 
 function renderReader(g, R, t, ox) {
@@ -668,7 +673,7 @@ function drawTitle(g, R, t) {
   g.fillStyle = p.card; g.fillRect(0, 0, P.w, h);
   g.globalAlpha = 0.9; g.fillStyle = col; g.fillRect(0, 0, P.w, 2); g.globalAlpha = 1;
   g.fillStyle = p.rule; g.fillRect(0, h - 1, P.w, 1);
-  const pulse = S.run && !S.still ? 0.55 + 0.45 * Math.sin(t * 5 + R.i) : 1;
+  const pulse = S.run && !S.still && !CALM ? 0.55 + 0.45 * Math.sin(t * 5 + R.i) : 1;
   g.globalAlpha = pulse; g.fillStyle = col; g.beginPath(); g.arc(10 * fs, h / 2 + 1, 3.2 * fs, 0, 7); g.fill(); g.globalAlpha = 1;
   const nm = R.spec.name.toUpperCase(), label = docLabel(d), m = metric(R), T = R.tw || (R.tw = { k: '', f1: '', f2: '', f3: '', nw: 0, lw: 0, mw: 0 });
   if (T.k !== label + '|' + m + '|' + fs) {             // fonts + text widths measured when the title changes, not every frame
@@ -788,7 +793,7 @@ function drawPage(g, R, t, v) {
     g.save();
     g.globalAlpha = R.fade * al;
     g.translate(x + w / 2, y + h / 2); g.scale(sc, sc);
-    g.shadowColor = col; g.shadowBlur = 18;
+    if (!CALM) { g.shadowColor = col; g.shadowBlur = 18; }
     g.fillStyle = p.card; rr(g, -w / 2, -h / 2, w, h, 5); g.fill();
     g.shadowBlur = 0; g.lineWidth = 1.6; g.strokeStyle = col; g.stroke(); g.lineWidth = 1;
     g.fillStyle = col; g.fillText(q.l, -w / 2 + 9 * R.fs, h / 2 - (R.framed ? 6 : 8) * R.fs);
@@ -881,7 +886,7 @@ function threads(g, R, t) {
 
 function drawTrail(g, R, col) {
   const tr = R.trail;
-  if (tr.length < 3 || S.still) return;
+  if (tr.length < 3 || S.still || CALM) return;
   g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = col;
   for (let pass = 0; pass < 2; pass++) {
     g.lineWidth = (pass ? 1.2 : 5) * Math.max(0.6, R.s);
@@ -978,7 +983,7 @@ function drawSpider(g, R, t) {
     g.fillStyle = p.body; g.beginPath(); g.arc(15.4 * s, -3.6 * s, 1.5 * s, 0, 7); g.arc(15.4 * s, 3.6 * s, 1.5 * s, 0, 7); g.fill();
     g.globalAlpha = R.fade * 0.7; g.strokeStyle = col; g.beginPath(); g.moveTo(-22 * s, 0); g.lineTo(-4 * s, 0); g.stroke(); g.globalAlpha = R.fade;
   } else if (R.sp === 'weaver') {         // a big round silver abdomen with web bands, small head
-    g.shadowColor = col; g.shadowBlur = S.still ? 0 : 10;
+    g.shadowColor = col; g.shadowBlur = S.still || CALM ? 0 : 10;
     g.beginPath(); g.arc(-17 * s, 0, 17 * s, 0, 7); g.fill(); g.stroke();
     g.shadowBlur = 0;
     g.globalAlpha = R.fade * 0.75;
@@ -1004,6 +1009,10 @@ function drawSpider(g, R, t) {
 /* the observation token: flies from the figure into the learned count */
 function flyToken(R, k) {
   if (S.still || (S.focus >= 0 && S.focus !== R.i)) return;
+  if (CALM) {                          // no spark: the count updates when the spark would have landed (same timing)
+    setTimeout(() => { const pill = $('crPill'); pill.classList.remove('is-bump'); void pill.offsetWidth; pill.classList.add('is-bump'); if (OB.rect) vaultCount(); }, 950);
+    return;
+  }
   const x0 = R.pane.x + k.x + k.w / 2, y0 = R.pane.y + k.y + k.h / 2 - R.view;
   S.fly.push({ x0, y0, t0: nowS(), col: S.pal[R.spec.col] });
   if (S.fly.length > 12) S.fly.shift();
@@ -1311,7 +1320,12 @@ function etWhen(ms) {
     return (same ? '' : f(d, far ? { month: 'short', day: 'numeric' } : { weekday: 'short' }) + ' ') + f(d, { hour: 'numeric', minute: '2-digit' }).replace(':00', '').replace(/\s+/g, '').replace(/(AM|PM)$/, (m) => m.toLowerCase()) + ' ET';
   } catch (e) { return ''; }
 }
-function queenText() {
+function queenText() {             // the next release / crawl: drawn by the queen (?fx=1), else a plain line in the HUD (#crNext)
+  queenCalc();
+  const n = $('crNext');
+  if (n) { const v = CALM ? String(COL.qText || '').replace(/^next: /, 'Next read: ') : ''; if (n.textContent !== v) n.textContent = v; n.hidden = !v; }
+}
+function queenCalc() {
   const now = Date.now(), cut = (s, n) => (s.length > n ? s.slice(0, n - 1).trim() + '\u2026' : s);
   const up = COL.sched.map((x) => ({ x, ms: Date.parse(x.t) })).filter((o) => o.ms > now).sort((a, b) => a.ms - b.ms)[0];
   if (up) { COL.qCol = SPECIES[up.x.spider] ? S.pal[SPECIES[up.x.spider].col] : ''; COL.qText = `next: ${etWhen(up.ms)} ${cut(String(up.x.what || 'crawl'), 26)}`.replace(/\s+/g, ' '); return; }
@@ -1343,14 +1357,14 @@ function drawCatch(g, t) {
   if (age > 4 || !R.doc) { S.catchFx = null; filed(R.sp, ''); return; }
   const ox = S.focus >= 0 ? 0 : (R.wall - S.wallX) * S.W, P = R.pane, x0 = P.x + ox, y0 = P.y;
   const dim = Math.min(1, age / 0.4) * Math.min(1, (3.4 - age) / 0.5);
-  if (dim > 0) {                                                   // the rest of the screen dims around the page
+  if (dim > 0 && !CALM) {                                          // the rest of the screen dims around the page
     g.save(); g.globalAlpha = 0.6 * dim; g.fillStyle = p.bg;
     g.beginPath(); g.rect(0, 0, S.W, S.H); if (g.roundRect) g.roundRect(x0, y0, P.w, P.h, 10); else g.rect(x0, y0, P.w, P.h); g.fill('evenodd');   // one path: the hole stays bright
     g.globalAlpha = dim; g.strokeStyle = col; g.lineWidth = 2; g.shadowColor = col; g.shadowBlur = 16; rr(g, x0, y0, P.w, P.h, 10); g.stroke();
     g.restore();
   }
   const cx = x0 + P.w / 2, cy = y0 + Math.min(P.h / 2, 160);
-  if (age > 0.3 && age < 2.4) {                                    // the silk burst
+  if (age > 0.3 && age < 2.4 && !CALM) {                          // the silk burst
     const u = Math.min(1, (age - 0.3) / 0.6), fade = Math.min(1, (2.4 - age) / 0.6), L = 14 + u * Math.min(P.w, P.h) * 0.6;
     g.lineWidth = 1;
     for (let i = 0; i < 18; i++) {
@@ -1371,7 +1385,7 @@ function drawCatch(g, t) {
     const pop = Math.min(1, (age - 0.5) / 0.25);
     g.save(); g.translate(x, y); g.scale(sc * (0.6 + 0.4 * pop), sc * (0.6 + 0.4 * pop));
     const tw = g.measureText(txt).width + 18, hh = fs + 12;
-    g.shadowColor = col; g.shadowBlur = 22; rr(g, -tw / 2, -hh / 2, tw, hh, hh / 2); g.fillStyle = p.card; g.fill();
+    if (!CALM) { g.shadowColor = col; g.shadowBlur = 22; } rr(g, -tw / 2, -hh / 2, tw, hh, hh / 2); g.fillStyle = p.card; g.fill();
     g.shadowBlur = 0; g.lineWidth = 1.6; g.strokeStyle = col; g.stroke();
     g.fillStyle = p.head; g.textBaseline = 'middle'; g.fillText(txt, -tw / 2 + 9, 0.5);
     if (F.c.why && u === 0) {
@@ -1830,7 +1844,7 @@ function obSize() {                   // the corner stone's canvas: its own box 
 }
 function obFrame(t, dt) {             // the corner stone: turns slowly, its cracks flare when a fact lands, settle after
   const g = OB.g; if (!g || !OB.w) return;
-  OB.yaw += dt * (REDUCE ? 0.12 : 0.32);
+  if (!CALM) OB.yaw += dt * (REDUCE ? 0.12 : 0.32);
   OB.glow += (0.32 - OB.glow) * (1 - Math.exp(-dt * 1.8));
   g.setTransform(OB.dpr, 0, 0, OB.dpr, 0, 0);
   g.clearRect(0, 0, OB.w, OB.h);

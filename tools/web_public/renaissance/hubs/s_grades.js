@@ -98,7 +98,7 @@ function fill() {
   $('crGrN').textContent = c.graded ? String(c.graded) : '0';
   $('crGrB').hidden = false;
   $('crGrB').classList.toggle('is-old', ageDays(J.asof) > 3);
-  $('crGrB').setAttribute('aria-label', `What the spiders learned: ${c.graded || 0} graded calls, ${n} lessons`);
+  $('crGrB').setAttribute('aria-label', `What each spider thinks now: ${c.graded || 0} graded calls, ${n} lessons`);
 }
 
 function open() {

@@ -93,3 +93,11 @@ body.sp {
   .sp-track { scroll-behavior: auto; }
   .sp-heart, .sp-dots button i { transition: none; }
 }
+
+/* CALM (design wave 12-22, owner: "The spiders, too many effects"): the idea's own mockup is the one effect; the page chrome around it
+   is flat: no text glow, no dot glow, no blur over the moving canvas (solid panels instead). */
+.sp-num { text-shadow: none; }
+.sp-dots button[aria-current="true"] i { box-shadow: none; }
+.sp-picks, .sp-card { box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; background: #0B0B10; }
+:root[data-theme="light"] .sp-picks, :root[data-theme="light"] .sp-card { background: #FFFFFF; }
+.sp-src, .sp-ctl { font-size: 13px; letter-spacing: .02em; }
