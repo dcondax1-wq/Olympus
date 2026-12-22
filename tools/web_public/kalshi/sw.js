@@ -9,9 +9,9 @@
 //   (raw.githubusercontent.com / api.github.com) is never touched or cached;
 // - Jarvis's fonts (../jarvis/*.woff2, the page's @font-face) and its three.js (the 3D header, korb.js) are saved here too and
 //   answered from the copy first, so the page keeps its Orbitron / Rajdhani look and its orb offline.
-const CACHE = 'kalshi-k90';                      // = 'kalshi-' + the ?v= of kalshi.css / kalshi.js (index.html, SHELL): a new version, a new cache
+const CACHE = 'kalshi-k91';                      // = 'kalshi-' + the ?v= of kalshi.css / kalshi.js (index.html, SHELL): a new version, a new cache
 const NAV_WAIT_MS = 3500;
-const SHELL = ['./', './index.html', './kalshi.css?v=k90', './kalshi.js?v=k90', './kfx.js?v=k26', './kit.json', '../olympus/warp.css?v=w5', '../olympus/warp.js?v=w5',
+const SHELL = ['./', './index.html', './kalshi.css?v=k91', './kalshi.js?v=k91', './kfx.js?v=k26', './kit.json', '../olympus/warp.css?v=w5', '../olympus/warp.js?v=w5',
   '../renaissance/theme.js?v=2', '../renaissance/chrome.css?v=2', '../renaissance/chrome.js?v=3'];   // the light / dark switch + the new frame (owner 12-18), offline too
 const FONTS = ['../jarvis/orbitron.woff2', '../jarvis/rajdhani-400.woff2', '../jarvis/rajdhani-500.woff2', '../jarvis/rajdhani-600.woff2',
   '../jarvis/rajdhani-700.woff2', '../jarvis/three.module.min.js'];   // + the 3D header's three.js (korb.js): offline, and never a hung fetch
