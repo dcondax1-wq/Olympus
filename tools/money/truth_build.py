@@ -114,8 +114,10 @@ def spent(path: str = EXPENSES, draft_path: str = DRAFT) -> dict:
     for r in _rows(draft_path):
         usd = _f(r.get("amount_usd"))
         st = (r.get("status") or "").strip().lower()
-        if usd is None or st == "confirmed" or _key(r) in seen:
-            continue                                     # already in expenses.csv: never counted twice
+        if usd is None or st.startswith("confirmed") or _key(r) in seen:
+            continue                                     # already in expenses.csv: never counted twice ('confirmed 2026-12-21 (in expenses.csv)' too)
+        if st.startswith("not bought"):
+            continue                                     # the owner answered (12-21: 'not bought (owner confirmed ...)'): never asked again, never spent
         row = {"date": (r.get("date") or "").strip() or None, "what": (r.get("description") or "").strip(), "type": (r.get("type") or "").strip(),
                "usd": round(usd, 2), "status": "draft: owner to confirm" if st.startswith("draft") else "unknown: owner to say if bought",
                "note": (r.get("note") or "").strip()}

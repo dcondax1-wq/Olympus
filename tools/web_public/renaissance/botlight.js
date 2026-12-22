@@ -43,7 +43,7 @@
   function model(core, heardT, nowS, offDays) {
     const now = num(nowS) || Date.now() / 1000;
     if (!isObj(core) || !num(heardT)) {
-      // a planned PC-off day with nothing heard on this phone (ntfy keeps posts 12 h): grey 'PC off today', not 'Checking' forever
+      // a planned PC-off day, nothing heard here (ntfy keeps 12 h): grey 'PC off today', not 'Checking' forever
       if (Array.isArray(offDays) && offDays.map(String).includes(etDay(now))) return { lvl: 'idle', word: 'PC off', text: 'PC off today (your choice)', planned: true,
         aria: 'The PC is off today on purpose (your choice). Tap for details.', why: ['planned off'], has: false };
       return { lvl: 'wait', word: 'Checking', text: 'Checking the bot…', aria: 'Checking whether the bot is on.', why: [], has: false };
@@ -71,8 +71,8 @@
       return { ...base, lvl: 'idle', word: 'PC off', text: `PC off today (your choice) · last heard ${ago(age)}`, why: ['planned off'], planned: true,
         aria: `The PC is off today on purpose (your choice). Last heard from it ${ago(age)}. Tap for details.` };
     }
-    // 12-19 finder round: a planned PC-off day with the PC on but the market shut (Saturday: 'Bot OFF · NinjaTrader closed' in red) cannot
-    // cost a trade: grey 'Bot off today (your choice)' (owner 12-18: no alarms on his off days). Market open or any other day: the red light.
+    // 12-19: a planned PC-off day, PC on, market shut cannot cost a trade: grey 'Bot off today (your choice)' (owner 12-18: no alarms
+    // on his off days). Market open or any other day: the red light.
     if (off.length && rp.market_open === false && Array.isArray(offDays) && offDays.map(String).includes(etDay(now))) {
       return { ...base, lvl: 'idle', word: 'Bot off', text: `Bot off today (your choice) · ${off[0]}`, why: ['planned off', ...off], planned: true, pcOn: true,
         aria: `The bot is off today on purpose (your choice) and the market is closed: ${off.join(', ')}. Last heard from the PC ${ago(age)}. Tap for details.` };
@@ -91,7 +91,7 @@
     if (lost.length) warn.push(`${lost.length} not in NinjaTrader`);
     if (stale) warn.push('bars stale');
     const heard = `heard ${ago(age)}`;
-    // owner 12-21: LIT paused on purpose (engine/lit_pause; the post's model_state starts 'LIT PAUSED'): a state, never a fault
+    // owner 12-21: LIT paused on purpose (engine/lit_pause; model_state starts 'LIT PAUSED'): a state, never a fault
     const ms = String(core.model_state || obj(core.pc).model_state || '');
     const lp = ms.startsWith('LIT PAUSED') ? ['LIT paused (owner 12-21) - ATLAS trading'] : [];
     const text = ['Bot ON', ...(warn.length ? warn : arm ? [arm] : []), ...lp, heard].join(' · ');
@@ -163,7 +163,7 @@
     if (nta && nta.length) o.nti = nta.map((r) => (r[1] == null ? '' : String(r[1]).slice(0, 24))).slice(0, 8);
     return o;
   }
-  /** fold one ntfy message ({id, time, event, message}) into st; true when the light may have changed */
+  /** fold one ntfy message ({id, time, event, message}) into st; true = the light may have changed */
   function fold(st, m, j, nowS) {
     const now = num(nowS) || Date.now() / 1000, t = num(+m.time);
     if (!isObj(j) || !t || t > now + SKEW_S || (num(j.t) && j.t > now + SKEW_S)) return false;
@@ -212,7 +212,7 @@
   root.BOTLIGHT = API;
   if (typeof document === 'undefined') return;
 
-  /* ---------------------------------------------------------------- the page ---------------------------------------------------------------- */
+  /* the page */
   const CSS = `
 [data-botlight]{display:flex;align-items:center;min-height:44px;max-width:100%;position:relative;z-index:2}
 .h8-hero>[data-botlight]{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 54px)}
@@ -341,7 +341,7 @@
   /* ---- the stream ---- */
   const ME = (document.currentScript && document.currentScript.src) || document.baseURI;
   const base = () => `${String(S.feed.ntfy || 'https://ntfy.sh').replace(/\/+$/, '')}/${encodeURIComponent(S.feed.topic)}`;
-  // after the last post this phone has (its id: ntfy keeps 12 h), else the last 70 min (= the core + its ext posts, ~40 KB)
+  // after this phone's last post (its id; ntfy keeps 12 h), else the last 70 min (the core + ext posts, ~40 KB)
   const since = () => (S.id && /^[A-Za-z0-9]{6,20}$/.test(S.id) && nowS() - S.heardT < 4200 ? S.id : '70m');
   function take(m) {   // one ntfy message object, in arrival order (verification is async: a queue keeps the order)
     if (!isObj(m) || (m.event && m.event !== 'message') || typeof m.message !== 'string' || (m.id && S.seen.has(m.id))) return;
@@ -360,8 +360,8 @@
   function stopStream() { if (S.ac) { const ac = S.ac; S.ac = null; try { ac.abort(); } catch (e) { /* done */ } } clearTimeout(S.watch); }
   function stopAll() { stopStream(); clearInterval(S.poll); S.poll = 0; clearTimeout(S.retry); clearInterval(S.tick); S.tick = 0; }
   function arm(ac) { clearTimeout(S.watch); S.watch = setTimeout(() => { if (S.ac === ac) { stopStream(); fallback(); } }, WATCH_MS); }   // ntfy's keepalive is every 45 s
-  /* ntfy's JSON stream (GET <topic>/json, one message a line, kept open; a fetch body reader, so a test's or a proxy's whole answer is
-     simply a stream that ended): the cached posts since the last one this phone has, then each new post the moment the PC sends it */
+  /* ntfy's JSON stream (GET <topic>/json, a message a line, kept open; a whole answer = a stream that ended): the cached posts since
+     this phone's last one, then each new post the moment the PC sends it */
   async function stream() {
     if (!S.feed || document.hidden) return;
     stopStream();
