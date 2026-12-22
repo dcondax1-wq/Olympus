@@ -143,6 +143,7 @@ const SLIM = {
       h2: isObj(j.plan.by_market) && isObj(j.plan.by_market.H2) ? { accounts: arr(j.plan.by_market.H2.accounts).slice(0, 6).map((x) => ({ key: x.key, name: txt(x.name, 40), net_m: num(x.net_m), pass_date: x.pass_date || null, funded_med: x.funded_med || null })),
         fleet: arr(j.plan.by_market.H2.fleet).slice(0, 8).map((x) => ({ month: x.month, net_mean: num(x.net_mean) })) } : null } : null }),
   news: (j) => ({ built: j.built, events: arr(j.events).slice(0, 30) }),
+  playbook: (j) => ({ v: j.v, updated: j.updated, offers: j.offers, niches: j.niches, cards: j.cards, diagnose: j.diagnose }),   // 12-22: about / honest / sources are for the Expert page only (keeps the saved copies under 40 KB)
   events: (j) => ({ updated: j.updated, events: arr(j.events).filter((e) => isObj(e) && /^\d{4}-\d{2}-\d{2}$/.test(e.date || '')).slice(-120).map((e) => ({ date: e.date, time: txt(e.time, 8), title: txt(e.title, 80), impact: txt(e.impact, 6) })) }),
 };
 const mem = {};
