@@ -1,0 +1,580 @@
+[
+ {
+  "id": "X1",
+  "name": "EMA ema_lon_vix in Asia 18:00-02:00",
+  "source": "live ATLAS member (second_model.json, engine/second.py), window moved only",
+  "family": "s-atlasx",
+  "data": "NQ1! TradingView 5m 2021-10..2026-12-17, VIX daily",
+  "params": {
+   "member": "EMA",
+   "window_et": [
+    [
+     1080,
+     1440
+    ],
+    [
+     0,
+     120
+    ]
+   ],
+   "rules": "second_model.json unchanged",
+   "size": "$250 risk"
+  },
+  "neighbours": [
+   {
+    "param": "window 19:00-02:00",
+    "net_2021_25": -2037.0,
+    "periods": [
+     {
+      "name": "2021-10..2025-12",
+      "trades": 15,
+      "per_week": 0.07,
+      "pf": 0.0,
+      "net": -2037.0,
+      "usd_month": -40.0,
+      "max_dd": 2038.0,
+      "win_pct": 46.7
+     },
+     {
+      "name": "2026H1",
+      "trades": 5,
+      "per_week": 0.19,
+      "pf": 0.01,
+      "net": -411.0,
+      "usd_month": -69.0,
+      "max_dd": 414.0,
+      "win_pct": 60.0
+     },
+     {
+      "name": "2026Jul1-Oct16",
+      "trades": 1,
+      "per_week": 0.06,
+      "pf": Infinity,
+      "net": 0.0,
+      "usd_month": 0.0,
+      "max_dd": 0.0,
+      "win_pct": 100.0
+     },
+     {
+      "name": "FRESH Oct17-Dec17",
+      "trades": 2,
+      "per_week": 0.23,
+      "pf": Infinity,
+      "net": 1421.0,
+      "usd_month": 698.0,
+      "max_dd": 0.0,
+      "win_pct": 100.0
+     }
+    ]
+   },
+   {
+    "param": "window 18:00-01:00",
+    "net_2021_25": 0.0,
+    "periods": [
+     {
+      "name": "2021-10..2025-12",
+      "trades": 0,
+      "per_week": 0.0,
+      "pf": null,
+      "net": 0.0,
+      "usd_month": 0.0,
+      "max_dd": 0.0,
+      "win_pct": null
+     },
+     {
+      "name": "2026H1",
+      "trades": 0,
+      "per_week": 0.0,
+      "pf": null,
+      "net": 0.0,
+      "usd_month": 0.0,
+      "max_dd": 0.0,
+      "win_pct": null
+     },
+     {
+      "name": "2026Jul1-Oct16",
+      "trades": 0,
+      "per_week": 0.0,
+      "pf": null,
+      "net": 0.0,
+      "usd_month": 0.0,
+      "max_dd": 0.0,
+      "win_pct": null
+     },
+     {
+      "name": "FRESH Oct17-Dec17",
+      "trades": 0,
+      "per_week": 0.0,
+      "pf": null,
+      "net": 0.0,
+      "usd_month": 0.0,
+      "max_dd": 0.0,
+      "win_pct": null
+     }
+    ]
+   }
+  ],
+  "variants": 9,
+  "periods": [
+   {
+    "name": "2021-10..2025-12",
+    "trades": 15,
+    "per_week": 0.07,
+    "pf": 0.0,
+    "net": -2037.0,
+    "usd_month": -40.0,
+    "max_dd": 2038.0,
+    "win_pct": 46.7
+   },
+   {
+    "name": "2026H1",
+    "trades": 5,
+    "per_week": 0.19,
+    "pf": 0.01,
+    "net": -411.0,
+    "usd_month": -69.0,
+    "max_dd": 414.0,
+    "win_pct": 60.0
+   },
+   {
+    "name": "2026Jul1-Oct16",
+    "trades": 1,
+    "per_week": 0.06,
+    "pf": Infinity,
+    "net": 0.0,
+    "usd_month": 0.0,
+    "max_dd": 0.0,
+    "win_pct": 100.0
+   },
+   {
+    "name": "FRESH Oct17-Dec17",
+    "trades": 2,
+    "per_week": 0.23,
+    "pf": Infinity,
+    "net": 1421.0,
+    "usd_month": 698.0,
+    "max_dd": 0.0,
+    "win_pct": 100.0
+   }
+  ],
+  "pf_2021_25": 0.0,
+  "pf_2026": 3.44,
+  "es": {
+   "net_2021_25": null,
+   "note": "not run: ATLAS on ES rejected 11-13, 11-30, 12-21; ES 5m starts 2025-04-14"
+  },
+  "month_share_max": 1.0,
+  "trades_total": 23,
+  "holds": "evening entry, flat by 15:55 ET the next morning (same CME session, no 17:00 break, no weekend)",
+  "placebo_p_side": 0.3831,
+  "placebo_p_time": 0.1343,
+  "dsr": 0.0374,
+  "eval": {
+   "p50k": 0.0,
+   "days50k": null,
+   "p25k": 0.0,
+   "days25k": null,
+   "p50k_2026": 0.0,
+   "p25k_2026": 0.0,
+   "horizon_sessions": 40,
+   "cost_50k": 91.8,
+   "cost_25k": [
+    63.0,
+    43.0
+   ],
+   "cost_rapid25k": 97.2
+  },
+  "corr_live": {
+   "lit_usd": 0.036,
+   "atlas_usd": 0.029,
+   "bots_usd": 0.041,
+   "days": 1292
+  },
+  "verdict": "FAIL",
+  "why": "2021-10..2025-12 n15 PF 0.0 $-2037; 2026H1 n5 PF 0.01 $-411; 2026Jul1-Oct16 n1 PF inf $0; placebo p side 0.3831 / time 0.1343; DSR 0.0374; ES: ATLAS-on-ES already rejected 3x (no ES data before 2025-04-14); neighbour 2021-25 net <= 0: window 19:00-02:00 $-2037, window 18:00-01:00 $0; best month 100% of profit"
+ },
+ {
+  "id": "X2",
+  "name": "MACD macd_sweep in Asia 18:00-02:00",
+  "source": "live ATLAS member (second_model.json, engine/second.py), window moved only",
+  "family": "s-atlasx",
+  "data": "NQ1! TradingView 5m 2021-10..2026-12-17, VIX daily",
+  "params": {
+   "member": "MD",
+   "window_et": [
+    [
+     1080,
+     1440
+    ],
+    [
+     0,
+     120
+    ]
+   ],
+   "rules": "second_model.json unchanged",
+   "size": "$250 risk"
+  },
+  "neighbours": [
+   {
+    "param": "window 19:00-02:00",
+    "net_2021_25": -14399.0,
+    "periods": [
+     {
+      "name": "2021-10..2025-12",
+      "trades": 331,
+      "per_week": 1.51,
+      "pf": 0.78,
+      "net": -14399.0,
+      "usd_month": -285.0,
+      "max_dd": 20861.0,
+      "win_pct": 10.3
+     },
+     {
+      "name": "2026H1",
+      "trades": 40,
+      "per_week": 1.55,
+      "pf": 0.25,
+      "net": -5295.0,
+      "usd_month": -890.0,
+      "max_dd": 5295.0,
+      "win_pct": 5.0
+     },
+     {
+      "name": "2026Jul1-Oct16",
+      "trades": 31,
+      "per_week": 2.01,
+      "pf": 0.28,
+      "net": -4545.0,
+      "usd_month": -1281.0,
+      "max_dd": 4545.0,
+      "win_pct": 3.2
+     },
+     {
+      "name": "FRESH Oct17-Dec17",
+      "trades": 6,
+      "per_week": 0.68,
+      "pf": 2.07,
+      "net": 990.0,
+      "usd_month": 486.0,
+      "max_dd": 779.0,
+      "win_pct": 16.7
+     }
+    ]
+   },
+   {
+    "param": "window 18:00-01:00",
+    "net_2021_25": -10095.0,
+    "periods": [
+     {
+      "name": "2021-10..2025-12",
+      "trades": 311,
+      "per_week": 1.42,
+      "pf": 0.84,
+      "net": -10095.0,
+      "usd_month": -200.0,
+      "max_dd": 16107.0,
+      "win_pct": 10.9
+     },
+     {
+      "name": "2026H1",
+      "trades": 36,
+      "per_week": 1.39,
+      "pf": 0.27,
+      "net": -4838.0,
+      "usd_month": -814.0,
+      "max_dd": 4838.0,
+      "win_pct": 5.6
+     },
+     {
+      "name": "2026Jul1-Oct16",
+      "trades": 30,
+      "per_week": 1.94,
+      "pf": 0.39,
+      "net": -3665.0,
+      "usd_month": -1033.0,
+      "max_dd": 3665.0,
+      "win_pct": 6.7
+     },
+     {
+      "name": "FRESH Oct17-Dec17",
+      "trades": 6,
+      "per_week": 0.68,
+      "pf": 0.0,
+      "net": -1063.0,
+      "usd_month": -522.0,
+      "max_dd": 1063.0,
+      "win_pct": 0.0
+     }
+    ]
+   }
+  ],
+  "variants": 9,
+  "periods": [
+   {
+    "name": "2021-10..2025-12",
+    "trades": 363,
+    "per_week": 1.65,
+    "pf": 0.82,
+    "net": -12966.0,
+    "usd_month": -257.0,
+    "max_dd": 18633.0,
+    "win_pct": 10.7
+   },
+   {
+    "name": "2026H1",
+    "trades": 43,
+    "per_week": 1.66,
+    "pf": 0.23,
+    "net": -5960.0,
+    "usd_month": -1002.0,
+    "max_dd": 5960.0,
+    "win_pct": 4.7
+   },
+   {
+    "name": "2026Jul1-Oct16",
+    "trades": 33,
+    "per_week": 2.14,
+    "pf": 0.36,
+    "net": -4161.0,
+    "usd_month": -1173.0,
+    "max_dd": 4161.0,
+    "win_pct": 6.1
+   },
+   {
+    "name": "FRESH Oct17-Dec17",
+    "trades": 8,
+    "per_week": 0.9,
+    "pf": 1.49,
+    "net": 633.0,
+    "usd_month": 311.0,
+    "max_dd": 983.0,
+    "win_pct": 12.5
+   }
+  ],
+  "pf_2021_25": 0.82,
+  "pf_2026": 0.39,
+  "es": {
+   "net_2021_25": null,
+   "note": "not run: ATLAS on ES rejected 11-13, 11-30, 12-21; ES 5m starts 2025-04-14"
+  },
+  "month_share_max": 1.0,
+  "trades_total": 447,
+  "holds": "evening entry, flat by 15:55 ET the next morning (same CME session, no 17:00 break, no weekend)",
+  "placebo_p_side": 0.9751,
+  "placebo_p_time": 1.0,
+  "dsr": 0.001,
+  "eval": {
+   "p50k": 9.0,
+   "days50k": 25.0,
+   "p25k": 20.0,
+   "days25k": 7.0,
+   "p50k_2026": 0.0,
+   "p25k_2026": 0.5,
+   "horizon_sessions": 40,
+   "cost_50k": 91.8,
+   "cost_25k": [
+    63.0,
+    43.0
+   ],
+   "cost_rapid25k": 97.2
+  },
+  "corr_live": {
+   "lit_usd": -0.022,
+   "atlas_usd": 0.034,
+   "bots_usd": 0.018,
+   "days": 1292
+  },
+  "verdict": "FAIL",
+  "why": "2021-10..2025-12 n363 PF 0.82 $-12966; 2026H1 n43 PF 0.23 $-5960; 2026Jul1-Oct16 n33 PF 0.36 $-4161; placebo p side 0.9751 / time 1.0; DSR 0.001; ES: ATLAS-on-ES already rejected 3x (no ES data before 2025-04-14); neighbour 2021-25 net <= 0: window 19:00-02:00 $-14399, window 18:00-01:00 $-10095; best month 100% of profit"
+ },
+ {
+  "id": "X3",
+  "name": "EMA ema_lon_vix in NY AM 09:30-12:00",
+  "source": "live ATLAS member (second_model.json, engine/second.py), window moved only",
+  "family": "s-atlasx",
+  "data": "NQ1! TradingView 5m 2021-10..2026-12-17, VIX daily",
+  "params": {
+   "member": "EMA",
+   "window_et": [
+    [
+     570,
+     720
+    ]
+   ],
+   "rules": "second_model.json unchanged",
+   "size": "$250 risk"
+  },
+  "neighbours": [
+   {
+    "param": "window 09:30-11:00",
+    "net_2021_25": -302.0,
+    "periods": [
+     {
+      "name": "2021-10..2025-12",
+      "trades": 175,
+      "per_week": 0.8,
+      "pf": 0.98,
+      "net": -302.0,
+      "usd_month": -6.0,
+      "max_dd": 4134.0,
+      "win_pct": 45.7
+     },
+     {
+      "name": "2026H1",
+      "trades": 19,
+      "per_week": 0.73,
+      "pf": 0.35,
+      "net": -2092.0,
+      "usd_month": -352.0,
+      "max_dd": 2876.0,
+      "win_pct": 15.8
+     },
+     {
+      "name": "2026Jul1-Oct16",
+      "trades": 3,
+      "per_week": 0.19,
+      "pf": 0.0,
+      "net": -142.0,
+      "usd_month": -40.0,
+      "max_dd": 142.0,
+      "win_pct": 66.7
+     },
+     {
+      "name": "FRESH Oct17-Dec17",
+      "trades": 1,
+      "per_week": 0.11,
+      "pf": 0.0,
+      "net": -145.0,
+      "usd_month": -71.0,
+      "max_dd": 145.0,
+      "win_pct": 0.0
+     }
+    ]
+   },
+   {
+    "param": "window 09:30-13:00",
+    "net_2021_25": -3767.0,
+    "periods": [
+     {
+      "name": "2021-10..2025-12",
+      "trades": 245,
+      "per_week": 1.12,
+      "pf": 0.86,
+      "net": -3767.0,
+      "usd_month": -75.0,
+      "max_dd": 7059.0,
+      "win_pct": 43.7
+     },
+     {
+      "name": "2026H1",
+      "trades": 23,
+      "per_week": 0.89,
+      "pf": 0.51,
+      "net": -1808.0,
+      "usd_month": -304.0,
+      "max_dd": 2592.0,
+      "win_pct": 21.7
+     },
+     {
+      "name": "2026Jul1-Oct16",
+      "trades": 9,
+      "per_week": 0.58,
+      "pf": 0.08,
+      "net": -564.0,
+      "usd_month": -159.0,
+      "max_dd": 611.0,
+      "win_pct": 66.7
+     },
+     {
+      "name": "FRESH Oct17-Dec17",
+      "trades": 2,
+      "per_week": 0.23,
+      "pf": 0.98,
+      "net": -2.0,
+      "usd_month": -1.0,
+      "max_dd": 145.0,
+      "win_pct": 50.0
+     }
+    ]
+   }
+  ],
+  "variants": 9,
+  "periods": [
+   {
+    "name": "2021-10..2025-12",
+    "trades": 202,
+    "per_week": 0.92,
+    "pf": 0.95,
+    "net": -1011.0,
+    "usd_month": -20.0,
+    "max_dd": 5687.0,
+    "win_pct": 45.0
+   },
+   {
+    "name": "2026H1",
+    "trades": 21,
+    "per_week": 0.81,
+    "pf": 0.59,
+    "net": -1331.0,
+    "usd_month": -224.0,
+    "max_dd": 2115.0,
+    "win_pct": 23.8
+   },
+   {
+    "name": "2026Jul1-Oct16",
+    "trades": 6,
+    "per_week": 0.39,
+    "pf": 0.0,
+    "net": -379.0,
+    "usd_month": -107.0,
+    "max_dd": 380.0,
+    "win_pct": 66.7
+   },
+   {
+    "name": "FRESH Oct17-Dec17",
+    "trades": 1,
+    "per_week": 0.11,
+    "pf": 0.0,
+    "net": -145.0,
+    "usd_month": -71.0,
+    "max_dd": 145.0,
+    "win_pct": 0.0
+   }
+  ],
+  "pf_2021_25": 0.95,
+  "pf_2026": 0.51,
+  "es": {
+   "net_2021_25": null,
+   "note": "not run: ATLAS on ES rejected 11-13, 11-30, 12-21; ES 5m starts 2025-04-14"
+  },
+  "month_share_max": 1.0,
+  "trades_total": 230,
+  "holds": "intraday, flat 15:55 ET",
+  "placebo_p_side": 0.8905,
+  "placebo_p_time": 0.9403,
+  "dsr": 0.0219,
+  "eval": {
+   "p50k": 0.0,
+   "days50k": null,
+   "p25k": 4.0,
+   "days25k": 18.0,
+   "p50k_2026": 0.0,
+   "p25k_2026": 0.0,
+   "horizon_sessions": 40,
+   "cost_50k": 91.8,
+   "cost_25k": [
+    63.0,
+    43.0
+   ],
+   "cost_rapid25k": 97.2
+  },
+  "corr_live": {
+   "lit_usd": 0.12,
+   "atlas_usd": 0.023,
+   "bots_usd": 0.076,
+   "days": 1292
+  },
+  "verdict": "FAIL",
+  "why": "2021-10..2025-12 n202 PF 0.95 $-1011; 2026H1 n21 PF 0.59 $-1331; 2026Jul1-Oct16 n6 PF 0.0 $-379; FRESH Oct17-Dec17 n1 PF 0.0 $-145; placebo p side 0.8905 / time 0.9403; DSR 0.0219; ES: ATLAS-on-ES already rejected 3x (no ES data before 2025-04-14); neighbour 2021-25 net <= 0: window 09:30-11:00 $-302, window 09:30-13:00 $-3767; best month 100% of profit"
+ }
+]
