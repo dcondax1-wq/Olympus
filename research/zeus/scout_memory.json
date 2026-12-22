@@ -428,11 +428,11 @@
   "insider-breadth": {
    "id": "insider-breadth",
    "first": "2026-12-20",
-   "d": "2026-12-20",
+   "d": "2026-12-21",
    "k": "business",
    "src": "FORM 4",
-   "t": "0 Nasdaq-100 companies and 4 companies overall had 2+ insiders buying on the open market in the last 30 days.",
-   "v": "0/4"
+   "t": "0 Nasdaq-100 companies and 5 companies overall had 2+ insiders buying on the open market in the last 30 days.",
+   "v": "0/5"
   },
   "meta-2026-09-30-eps": {
    "id": "meta-2026-09-30-eps",
@@ -548,7 +548,7 @@
    "d": "2026-12-19",
    "k": "trading",
    "src": "NQ WEEK",
-   "t": "After a 2% up day, NQ closed higher again 59% of the time (87 cases).",
+   "t": "After a 2% up day, NQ closed higher again 59% of the time (88 cases).",
    "v": "59"
   },
   "nq-cluster": {
@@ -566,7 +566,7 @@
    "d": "2026-12-19",
    "k": "trading",
    "src": "NQ WEEK",
-   "t": "Volatility sets the day: with VXN at 23.5 (Dec 18 close), NQ's next day has averaged about 460 points of range at today's price (under 18: 340; above 25: 805).",
+   "t": "Volatility sets the day: with VXN at 22.7 (Dec 21 close), NQ's next day has averaged about 460 points of range at today's price (under 18: 340; above 25: 805).",
    "v": "460"
   },
   "nq-week-2026-12-18": {
@@ -578,13 +578,22 @@
    "t": "This week NQ went up 5.7%, and its days ran 1.1x as wide as the 60-day normal (845 points a day).",
    "v": "1.1x range"
   },
+  "nq-week-2026-12-21": {
+   "id": "nq-week-2026-12-21",
+   "first": "2026-12-21",
+   "d": "2026-12-21",
+   "k": "trading",
+   "src": "NQ WEEK",
+   "t": "This week NQ went up 6.8%, and its days ran 1.0x as wide as the 60-day normal (755 points a day).",
+   "v": "1.0x range"
+  },
   "nq-weekday": {
    "id": "nq-weekday",
    "first": "2026-12-19",
    "d": "2026-12-19",
    "k": "trading",
    "src": "NQ WEEK",
-   "t": "Widest weekday: Thursday, about 615 points at today's price; quietest: Monday, about 525.",
+   "t": "Widest weekday: Thursday, about 620 points at today's price; quietest: Monday, about 525.",
    "v": "Thursday"
   },
   "nvda-2026-10-25-buy": {
@@ -695,6 +704,15 @@
    "t": "10-year Treasury 4.98%, up 10 basis points on the week.",
    "v": "+10 bp"
   },
+  "ust-10y-2026-12-21": {
+   "id": "ust-10y-2026-12-21",
+   "first": "2026-12-21",
+   "d": "2026-12-21",
+   "k": "money",
+   "src": "UST YIELDS",
+   "t": "10-year Treasury 5.02%, up 16 basis points on the week.",
+   "v": "+16 bp"
+  },
   "ust-curve-2026-12-18": {
    "id": "ust-curve-2026-12-18",
    "first": "2026-12-19",
@@ -703,6 +721,15 @@
    "src": "UST YIELDS",
    "t": "Yield curve normal: 10-year minus 2-year is +0.17 points.",
    "v": "+0.17 curve"
+  },
+  "ust-curve-2026-12-21": {
+   "id": "ust-curve-2026-12-21",
+   "first": "2026-12-21",
+   "d": "2026-12-21",
+   "k": "money",
+   "src": "UST YIELDS",
+   "t": "Yield curve normal: 10-year minus 2-year is +0.16 points.",
+   "v": "+0.16 curve"
   },
   "ust-nq-link": {
    "id": "ust-nq-link",
@@ -716,11 +743,11 @@
   "ust-ytd-2026": {
    "id": "ust-ytd-2026",
    "first": "2026-12-19",
-   "d": "2026-12-19",
+   "d": "2026-12-21",
    "k": "money",
    "src": "UST YIELDS",
-   "t": "The 10-year has moved +79 basis points since January 2026.",
-   "v": "79"
+   "t": "The 10-year has moved +83 basis points since January 2026.",
+   "v": "83"
   }
  }
 }
