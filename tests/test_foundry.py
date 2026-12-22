@@ -201,6 +201,10 @@ def test_merge():
         pub = open(paths[2]).read()
         ok("Zlarior" not in pub and "account" not in pub.lower(), "page copy scrubbed (no account words / hidden bot names)")
         ok(json.load(open(paths[1]))["tested"] == 3, "leaderboard.json written")
+        fin = R.finite({"pf": float("inf"), "x": [float("-inf"), float("nan"), 1.5]})
+        ok(fin == {"pf": "inf", "x": ["-inf", None, 1.5]} and json.dumps(fin, allow_nan=False),
+           "inf / nan written as strict JSON (a bare Infinity broke the phone page 12-22)")
+        ok(all("Infinity" not in open(p).read() and "NaN" not in open(p).read() for p in paths[1:]), "no bare Infinity / NaN in either copy")
         cmds = R.rerun_commands(root)
         ok(list(cmds) == ["orb"], f"rerun command found from RERUN.txt ({cmds})")
         log = R.rerun(root)

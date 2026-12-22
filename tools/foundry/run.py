@@ -287,15 +287,26 @@ def scrub(o):
     return o
 
 
+def finite(o):
+    """Strict JSON for the phone page: a bare Infinity / NaN breaks JSON.parse (d-data 12-22: "Could not load the leaderboard")."""
+    if isinstance(o, float) and not math.isfinite(o):
+        return None if o != o else ("inf" if o > 0 else "-inf")
+    if isinstance(o, list):
+        return [finite(x) for x in o]
+    if isinstance(o, dict):
+        return {k: finite(v) for k, v in o.items()}
+    return o
+
+
 def write(lb: dict, root: str = FOUNDRY, web: str | None = WEB) -> list:
     os.makedirs(root, exist_ok=True)
     out = [os.path.join(root, "LEADERBOARD.md"), os.path.join(root, "leaderboard.json")]
     open(out[0], "w", encoding="utf-8").write(markdown(lb))
-    json.dump(lb, open(out[1], "w", encoding="utf-8"), indent=1, default=str)
+    json.dump(finite(lb), open(out[1], "w", encoding="utf-8"), indent=1, default=str, allow_nan=False)
     if web:
         os.makedirs(web, exist_ok=True)
         out.append(os.path.join(web, "leaderboard.json"))
-        json.dump(scrub(lb), open(out[2], "w", encoding="utf-8"), indent=1, default=str)
+        json.dump(finite(scrub(lb)), open(out[2], "w", encoding="utf-8"), indent=1, default=str, allow_nan=False)
     return out
 
 

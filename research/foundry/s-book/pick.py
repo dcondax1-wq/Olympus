@@ -22,7 +22,7 @@ def members(pf_floor=1.15, path=None):
             why[x["id"]] = "no 2021-25 row with >= 50 trades"; continue
         if not p["net"] > 0:
             why[x["id"]] = f"2021-25 net {p['net']}"; continue
-        if not (p["pf"] or 0) >= pf_floor:
+        if not float(p["pf"] or 0) >= pf_floor:   # "inf" is written as text since 12-22
             why[x["id"]] = f"2021-25 PF {p['pf']}"; continue
         nbs = [nb_net(n) for n in (x.get("neighbours") or [])]
         if any(v is None or v <= 0 for v in nbs):
