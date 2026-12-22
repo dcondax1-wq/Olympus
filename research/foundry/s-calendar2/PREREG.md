@@ -52,3 +52,27 @@ Variant count: 3 rules x 3 (main + 2 neighbours) on NQ = 9, + the 3 main rules o
 research/foundry/s-calendar2/run.py -> results.json (wave schema), RESULT.md, trades_<id>_<sym>.csv.
 Re-run on new data (daily holds: the PC's 1m / order-flow pull changes nothing, the fresh window grows):
 `python -X utf8 research/foundry/s-calendar2/run.py`
+
+## 5. ADDENDUM A (2026-12-22, written after the K1-K3 run, BEFORE any run of the rules below; committed alone)
+Lead note 12-22 (from research/lit/mffu_rules.json 'overnight_weekend'): MFFU allows a hold from the 18:00 ET open through the night
+to 16:10 ET the next day (one CME session), no weekend. So the named family is re-cut into single MFFU sessions. Not chosen from any
+K1-K3 result (those are different rules); the K rules stay as pre-registered.
+- Overnight drift 18:00 -> 09:30 unconditional: NOT re-run, already tested in exactly that form twice (12-07 meanrev ON_A long
+  18:00 -> 09:30: PF 0.99 / 1.11 / 1.34 / 0.94, p 0.16 / 0.47; edge hunt C 11-22 "Globex overnight long 18:00-09:25": loses 2026 H2).
+- Multi-session reference forms are already on file (12-07 calendar A1 TOM close d-1..d+3, B2 pre-holiday d-2..d-1); not re-run.
+- Pre-FOMC (F3 is already 14:00 -> 13:55 inside one session) and OPEX week (week holds): already done, not re-run.
+
+New single-session forms (same conventions as section 2: session = 18:00 ET open -> 16:00 bar open, stop 1.0 x ATR14, no target,
+1 micro sim scaled to $250 risk, costs in; fits every MFFU account). NYSE trading days = the NQ day table minus these NYSE holidays
+(fixed list): 2021-11-25, 2021-12-24; 2022-01-17, 02-21, 04-15, 05-30, 06-20, 07-04, 09-05, 11-24, 12-26; 2023-01-02, 01-16, 02-20,
+04-07, 05-29, 06-19, 07-04, 09-04, 11-23, 12-25; 2024-01-01, 01-15, 02-19, 03-29, 05-27, 06-19, 07-04, 09-02, 11-28, 12-25;
+2025-01-01, 01-09, 01-20, 02-17, 04-18, 05-26, 06-19, 07-04, 09-01, 11-27, 12-25; 2026-01-01, 01-19, 02-16, 04-03, 05-25, 06-19,
+07-03, 09-07, 11-26, 12-25.
+
+| id | Source | Rule | Neighbours |
+|---|---|---|---|
+| T1 Turn of the month, one session at a time | Lakonishok & Smidt 1988 RFS (days -1..+3) | LONG the session of each NYSE trading day -1 .. +3 around each month turn (-1 = last trading day of the month), each its own trade, flat 15:55 | window -1..+2 / -1..+4 |
+| T2 Pre-holiday, one session | Ariel 1990 JF; Lakonishok & Smidt 1988 | LONG the session of the last NYSE trading day before each NYSE holiday above | stop 0.75 / 1.25 ATR |
+
+Variants: T1, T2 x 3 on NQ + 2 on ES = 8; lane total now **20**. DSR for T1, T2 AND re-reported K1-K3 uses n = 20 (stricter).
+Same STRONG / WATCH / FAIL tests as section 3.
