@@ -495,14 +495,18 @@ export async function start() {
   scroller.addEventListener('wheel', () => { if (S.reel) endReel(); else if (S.playing) stopPlay(); }, { passive: true });
   const reelBtn = DOC.getElementById('drReel');
   if (reelBtn) reelBtn.addEventListener('click', () => (S.reel ? endReel() : startReel()));
-  /* the intro: the reel plays by itself EVERY time the room opens (the owner 12-17: "I want the reel to play as the intro ... Don't make me
-   * just click a button"), and again when the phone brings the page back from its back/forward cache. ?reel=0, a link to one scene
-   * (#feed) and reduced motion open straight on the feed; three quick taps skip (no Skip on screen, owner 12-18). */
+  /* the intro: the reel plays by itself when the room opens (the owner 12-17: "I want the reel to play as the intro ... Don't make me
+   * just click a button"), ONCE per app open (owner 12-22: "there shouldn't be the animations over and over after I go back and forth,
+   * one time only"; renaissance/once.js key 'reel:dataroom'): a Back, a swipe back, the phone's back/forward cache or a return from a
+   * hub opens straight on the feed (the Reel button still plays it on a tap). Under the Data tab's intro (?intro=1, in its frame) the
+   * Data page has already decided, so it plays. ?reel=0, a link to one scene (#feed) and reduced motion open straight on the feed;
+   * three quick taps skip (no Skip on screen, owner 12-18). */
   const rq = Q.get('reel'), rm = W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (INTRO) DOC.documentElement.classList.add('dr-intro');
-  if (rq === '1' || INTRO || (rq !== '0' && !want && !rm && !S.off)) startReel();
+  if (INTRO) { DOC.documentElement.classList.add('dr-intro'); try { if (W.OlyOnce) W.OlyOnce.mark('reel:dataroom'); } catch (e) { /* */ } }   // the Data intro IS the reel: the room does not replay it
+  const fresh = () => { try { return !W.OlyOnce || W.OlyOnce.first('reel:dataroom'); } catch (e) { return true; } };
+  if (rq === '1' || INTRO || (rq !== '0' && !want && !rm && !S.off && fresh())) startReel();
   if (INTRO && !S.reel) introSay('intro-done');     // no reel here (a still phone, no scenes): give the Data page back at once
-  W.addEventListener('pageshow', (e) => { if (e.persisted && rq !== '0' && !rm && !S.off && !S.reel) startReel(); });
+  W.addEventListener('pagehide', () => { if (S.reel && !INTRO) endReel(); });   // leaving mid-reel: a return shows the feed, not half a reel
   DOC.addEventListener('keydown', (e) => {
     if (S.reel) { endReel(); if (e.key === 'Escape' || e.key === ' ') { e.preventDefault(); return; } }
     if (e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); stopPlay(); go(S.active + 1); }

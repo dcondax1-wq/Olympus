@@ -269,6 +269,7 @@
     if (back) play();                /* the app opened again (Home Screen icon, app switcher, unlocked), or the intro was cut: again */
   });
   var go1 = launch();
+  if (go1 && W.OlyOnce) W.OlyOnce.reset();   /* a real app open (owner 12-22 "one time only"): every film and entrance may play once again */
   note('shown');
   if (go1) play();
 })();

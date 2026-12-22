@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="once.js?v=1"></script><!-- animations one time only per app open (owner 12-22) -->
 <script src="theme.js?v=2"></script><!-- light / dark (owner 2026-12-17): sets data-theme on the page before the first paint; light until he picks dark anywhere -->
 <link rel="manifest" href="manifest.webmanifest?v=2"><!-- full screen from the Home Screen icon (day-w1211-dash-entry): Olympus, start Home, scope = the whole site -->
 <link rel="apple-touch-icon" href="../jarvis/apple-touch-icon.png?v=j10">
@@ -22,7 +23,7 @@
 </head>
 <!-- The agency name lives here only. Change data-agency and every [data-agency-name] follows. -->
 <body class="t-modern" data-agency="Mercury">
-<script src="intro.js?v=3" data-intro="intros/agency-a.html" data-intro-id="agency"></script><!-- the tab's intro (owner 2026-12-17: an intro on every dashboard): The bot's last run, full screen the first time the tab opens after the app starts; tap to skip. The examples: intros/*.html -->
+<script src="intro.js?v=4" data-intro="intros/agency-a.html" data-intro-id="agency"></script><!-- the tab's intro (owner 2026-12-17: an intro on every dashboard): The bot's last run, full screen the first time the tab opens after the app starts; tap to skip. The examples: intros/*.html -->
 <div class="m-shell">
 
   <!-- desktop: slim black icon rail -->

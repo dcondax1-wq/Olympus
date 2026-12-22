@@ -1,6 +1,7 @@
 /* HUD kit motion (day-hud-data 2026-12-16), pairs with hud.css. Classic script, no deps, no library, safe to load twice, never throws.
- * Load it before the page's own script:  <script src="hud.js?v=4" defer></script>  (after ../olympus/perf.js when the page has it).
+ * Load it before the page's own script:  <script src="hud.js?v=5" defer></script>  (after ../olympus/perf.js when the page has it).
  * window.HUD
+ *   calm()                     still(), or this page was already seen in this app open (once.js): one-shots end at once.
  *   still()                    true under prefers-reduced-motion or OlyPerf tier 'off': every effect shows its final state, no loop.
  *   dpr()                      canvas pixel ratio: OlyPerf.dpr() when perf.js is there (2 full / 1.5 lite / 1 off), else min(dpr, 2).
  *   lite()                     OlyPerf says 'lite': draw fewer particles.
@@ -22,6 +23,9 @@
   var RM = w.matchMedia ? w.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
   function PF() { return w.OlyPerf || null; }
   function still() { var p = PF(); return !!(RM.matches || (p && p.tier === 'off')); }
+  // ONE TIME ONLY (owner 12-22): a page already seen in this app open (renaissance/once.js, OlyOnce.instant) shows every scan-in,
+  // roll-up and draw-on finished at once; the endless loops keep going.
+  function calm() { return still() || !!(w.OlyOnce && w.OlyOnce.instant); }
   function lite() { var p = PF(); return !!(p && p.tier === 'lite'); }
   function dpr() { var p = PF(); if (p && p.dpr) { try { return p.dpr(); } catch (e) { /* fall through */ } } return Math.min(w.devicePixelRatio || 1, 2); }
   var raf = (w.requestAnimationFrame || function (f) { return setTimeout(function () { f(performance.now()); }, 16); }).bind(w);
@@ -91,7 +95,7 @@
   function tween(ms, fn, done) {
     var stopped = false, t0 = 0, safety = 0;
     function end() { if (stopped) return; stopped = true; clearTimeout(safety); try { fn(1); } catch (e) { /* final state */ } if (done) done(); }
-    if (still() || d.hidden) { end(); return function () {}; }
+    if (calm() || d.hidden) { end(); return function () {}; }
     safety = setTimeout(end, ms + 1500);                          // a tab hidden mid-way still ends on the final state
     function step(t) {
       if (stopped) return;
@@ -111,7 +115,7 @@
     if (!el || el.__hudRolled) return;
     el.__hudRolled = 1;
     var txt = (el.textContent || '').trim(), m = NUM.exec(txt);
-    if (!m || txt.length > 18 || still()) return;
+    if (!m || txt.length > 18 || calm()) return;
     var target = parseFloat(m[3].replace(/,/g, ''));
     if (!isFinite(target) || target === 0) return;
     var dec = (m[3].split('.')[1] || '').length, comma = m[3].indexOf(',') >= 0, live = el.closest ? el.closest('[aria-live]') : null;
@@ -135,7 +139,7 @@
     root = root || d;
     var els = Array.prototype.slice.call(root.querySelectorAll('.hud-scan'));
     if (root.classList && root.classList.contains('hud-scan')) els.push(root);
-    if (still() || typeof w.IntersectionObserver !== 'function') { els.forEach(function (el) { el.classList.add('is-in'); }); return; }
+    if (calm() || typeof w.IntersectionObserver !== 'function') { els.forEach(function (el) { el.classList.add('is-in'); }); return; }
     if (!rio) rio = new w.IntersectionObserver(function (es) {
       for (var i = 0; i < es.length; i++) if (es[i].isIntersecting) { rio.unobserve(es[i].target); reveal(es[i].target); }
     }, { rootMargin: '0px 0px -6% 0px', threshold: 0.01 });
@@ -260,5 +264,5 @@
     return { stop: stop, draw: draw };
   }
 
-  w.HUD = { still: still, lite: lite, dpr: dpr, loop: loop, visible: visible, tween: tween, roll: roll, observe: observe, spark: spark, wave: wave, fit: fit };
+  w.HUD = { still: still, calm: calm, lite: lite, dpr: dpr, loop: loop, visible: visible, tween: tween, roll: roll, observe: observe, spark: spark, wave: wave, fit: fit };
 })();

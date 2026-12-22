@@ -92,11 +92,12 @@ def static_checks():
     check("a. the scenes' own import tag is past v2 (the money-free scenes reach phones that cached the old ones)",
           (m := re.search(r"import\(`\./\$\{f\}\.js\?v=(\d+)`\)", main)) is not None and int(m.group(1)) >= 3, m and m.group(0))
     check("a. ship.py rebuilds dataroom.json", "tools/dataroom_build.py" in read(ROOT, "tools", "ship.py"))
-    check("a. the Reel is the intro: plays by itself on EVERY open (no once-a-day gate) and on a back/forward return; three quick taps skip it, "
+    check("a. the Reel is the intro: plays by itself on the first open of the app, ONCE (owner 12-22 'one time only': renaissance/once.js "
+          "'reel:dataroom', never again on a Back or a back/forward return); three quick taps skip it, "
           "a touch or swipe does not, and nothing on screen says skip (owner 12-18: the Reel button hides while it plays, never 'Skip')",
-          'id="drReel"' in html and ".dr-reeling" in css and "'dr.reel'" not in core
-          and all(k in core for k in ("function startReel", "function endReel", "S.reel) endReel()", "'pageshow'",
-                                      "if (rq === '1' || INTRO || (rq !== '0' && !want && !rm && !S.off)) startReel();",
+          'id="drReel"' in html and ".dr-reeling" in css and "'dr.reel'" not in core and not re.search(r"pageshow[^\n]*startReel", core)
+          and all(k in core for k in ("function startReel", "function endReel", "S.reel) endReel()", "W.OlyOnce.first('reel:dataroom')",
+                                      "if (rq === '1' || INTRO || (rq !== '0' && !want && !rm && !S.off && fresh())) startReel();",
                                       "if (!S.reel && S.playing) stopPlay();", "taps.length >= 3) { taps = []; endReel(); }", "rb.textContent = 'Reel';"))
           and "'Skip'" not in core and ".dr-reeling .dr-play, .dr-reeling .dr-reel { visibility: hidden; }" in css)
     check("a. quality: every scene draws into a multisampled half-float target (MSAA 4x); a GPU without it, lite or ?msaa=0 go without",
