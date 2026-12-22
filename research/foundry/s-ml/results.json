@@ -1,0 +1,2640 @@
+[
+ {
+  "id": "ML1",
+  "name": "Daily direction, logistic (triple barrier 1 sigma, 09:30 -> 15:55)",
+  "source": "Lopez de Prado, Advances in Financial Machine Learning (2018): triple barrier ptSl [1,1], EWMA vol span 100, purged K-fold + embargo, walk-forward",
+  "family": "s-ml",
+  "data": "NQ 5m 2021-10..2026-12 (harness), VIX/VXN, GEX_1d (D-1)",
+  "params": {
+   "model": "lr",
+   "C": 0.1,
+   "barrier_sigma": 1.0,
+   "thetas": [
+    0.0,
+    0.025,
+    0.05,
+    0.075,
+    0.1
+   ],
+   "embargo_days": 5,
+   "min_train_days": 252,
+   "features": [
+    "r1",
+    "r5",
+    "r20",
+    "on",
+    "onrng",
+    "rng1",
+    "clv1",
+    "vol",
+    "logvix",
+    "dvix",
+    "vxnvix",
+    "gexz",
+    "dix",
+    "ddix",
+    "dow0",
+    "dow1",
+    "dow2",
+    "dow3",
+    "dow4"
+   ]
+  },
+  "neighbours": [
+   {
+    "params": {
+     "C": 0.01
+    },
+    "net_2021_25": -1507.0,
+    "pf_2021_25": 0.9,
+    "periods": [
+     {
+      "name": "2021-10..2025-12",
+      "trades": 162,
+      "per_week": 1.01,
+      "pf": 0.9,
+      "net": -1507.0,
+      "usd_month": -41.0,
+      "max_dd": 3695.0,
+      "win_pct": 50.6
+     },
+     {
+      "name": "2026H1",
+      "trades": 36,
+      "per_week": 1.39,
+      "pf": 2.74,
+      "net": 2565.0,
+      "usd_month": 431.0,
+      "max_dd": 334.0,
+      "win_pct": 63.9
+     },
+     {
+      "name": "2026Jul1-Oct16",
+      "trades": 14,
+      "per_week": 0.91,
+      "pf": 0.49,
+      "net": -863.0,
+      "usd_month": -243.0,
+      "max_dd": 1169.0,
+      "win_pct": 28.6
+     },
+     {
+      "name": "FRESH Oct17-Dec17",
+      "trades": 16,
+      "per_week": 1.81,
+      "pf": 1.35,
+      "net": 426.0,
+      "usd_month": 209.0,
+      "max_dd": 363.0,
+      "win_pct": 50.0
+     }
+    ]
+   },
+   {
+    "params": {
+     "C": 1.0
+    },
+    "net_2021_25": -2100.0,
+    "pf_2021_25": 0.89,
+    "periods": [
+     {
+      "name": "2021-10..2025-12",
+      "trades": 202,
+      "per_week": 1.25,
+      "pf": 0.89,
+      "net": -2100.0,
+      "usd_month": -57.0,
+      "max_dd": 3417.0,
+      "win_pct": 49.0
+     },
+     {
+      "name": "2026H1",
+      "trades": 27,
+      "per_week": 1.04,
+      "pf": 1.06,
+      "net": 175.0,
+      "usd_month": 29.0,
+      "max_dd": 1151.0,
+      "win_pct": 48.1
+     },
+     {
+      "name": "2026Jul1-Oct16",
+      "trades": 11,
+      "per_week": 0.71,
+      "pf": 0.76,
+      "net": -264.0,
+      "usd_month": -74.0,
+      "max_dd": 821.0,
+      "win_pct": 36.4
+     },
+     {
+      "name": "FRESH Oct17-Dec17",
+      "trades": 33,
+      "per_week": 3.73,
+      "pf": 1.3,
+      "net": 883.0,
+      "usd_month": 433.0,
+      "max_dd": 1116.0,
+      "win_pct": 54.5
+     }
+    ]
+   }
+  ],
+  "variants": 3,
+  "periods": [
+   {
+    "name": "2021-10..2025-12",
+    "trades": 241,
+    "per_week": 1.5,
+    "pf": 0.96,
+    "net": -783.0,
+    "usd_month": -21.0,
+    "max_dd": 3678.0,
+    "win_pct": 53.1
+   },
+   {
+    "name": "2026H1",
+    "trades": 41,
+    "per_week": 1.59,
+    "pf": 1.15,
+    "net": 523.0,
+    "usd_month": 88.0,
+    "max_dd": 1151.0,
+    "win_pct": 48.8
+   },
+   {
+    "name": "2026Jul1-Oct16",
+    "trades": 22,
+    "per_week": 1.43,
+    "pf": 0.6,
+    "net": -881.0,
+    "usd_month": -248.0,
+    "max_dd": 1144.0,
+    "win_pct": 31.8
+   },
+   {
+    "name": "FRESH Oct17-Dec17",
+    "trades": 33,
+    "per_week": 3.73,
+    "pf": 1.3,
+    "net": 883.0,
+    "usd_month": 433.0,
+    "max_dd": 1116.0,
+    "win_pct": 54.5
+   }
+  ],
+  "es": {
+   "net_2021_25": 0.0,
+   "periods": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 0,
+     "per_week": 0.0,
+     "pf": null,
+     "net": 0.0,
+     "usd_month": 0.0,
+     "max_dd": 0.0,
+     "win_pct": null
+    },
+    {
+     "name": "2026H1",
+     "trades": 46,
+     "per_week": 1.78,
+     "pf": 0.96,
+     "net": -205.0,
+     "usd_month": -34.0,
+     "max_dd": 1587.0,
+     "win_pct": 54.3
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 35,
+     "per_week": 2.27,
+     "pf": 1.97,
+     "net": 1913.0,
+     "usd_month": 539.0,
+     "max_dd": 715.0,
+     "win_pct": 62.9
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 34,
+     "per_week": 3.84,
+     "pf": 0.82,
+     "net": -652.0,
+     "usd_month": -320.0,
+     "max_dd": 1302.0,
+     "win_pct": 41.2
+    }
+   ],
+   "note": "ES 5m only from 2025-04-14: ES 2021-25 = Apr 14 - Dec 31 2025"
+  },
+  "placebo_p_side": 0.5473,
+  "placebo_p_time": 0.6269,
+  "dsr": 0.0327,
+  "dsr_detail": {
+   "sr_daily": -0.0022,
+   "sr_annual": -0.04,
+   "sr0_daily": 0.0547,
+   "skew": -0.07,
+   "kurt": 4.68,
+   "T": 1046,
+   "n_variants": 15,
+   "dsr": 0.0327
+  },
+  "month_share_max": null,
+  "eval": {
+   "p50k": 0.7,
+   "days50k": 64,
+   "p25k": 15.7,
+   "days25k": 40,
+   "p50k_40d": 0.0,
+   "p25k_40d": 7.9
+  },
+  "corr_live": {
+   "lit_usd": -0.048,
+   "atlas_usd": 0.001,
+   "bots_usd": -0.022,
+   "days": 1002
+  },
+  "oos_start": "2022-12-01",
+  "oos_auc": 0.5045,
+  "oos_hit": 0.5139,
+  "pf_2021_25_all": 0.962,
+  "pf_2026_all": 1.062,
+  "months": 49,
+  "stand_aside_months": 21,
+  "theta_log": [
+   {
+    "month": "2022-12",
+    "theta": null,
+    "inner_usd": -2589.0,
+    "n_train": 266
+   },
+   {
+    "month": "2023-01",
+    "theta": 0.025,
+    "inner_usd": 882.0,
+    "n_train": 287
+   },
+   {
+    "month": "2023-02",
+    "theta": null,
+    "inner_usd": -533.0,
+    "n_train": 308
+   },
+   {
+    "month": "2023-03",
+    "theta": 0.075,
+    "inner_usd": 261.0,
+    "n_train": 328
+   },
+   {
+    "month": "2023-04",
+    "theta": 0.0,
+    "inner_usd": 86.0,
+    "n_train": 351
+   },
+   {
+    "month": "2023-05",
+    "theta": 0.0,
+    "inner_usd": 999.0,
+    "n_train": 370
+   },
+   {
+    "month": "2023-06",
+    "theta": 0.075,
+    "inner_usd": 1478.0,
+    "n_train": 393
+   },
+   {
+    "month": "2023-07",
+    "theta": 0.025,
+    "inner_usd": 1782.0,
+    "n_train": 415
+   },
+   {
+    "month": "2023-08",
+    "theta": 0.025,
+    "inner_usd": 1379.0,
+    "n_train": 436
+   },
+   {
+    "month": "2023-09",
+    "theta": 0.025,
+    "inner_usd": 3135.0,
+    "n_train": 459
+   },
+   {
+    "month": "2023-10",
+    "theta": 0.0,
+    "inner_usd": 1912.0,
+    "n_train": 480
+   },
+   {
+    "month": "2023-11",
+    "theta": null,
+    "inner_usd": -433.0,
+    "n_train": 502
+   },
+   {
+    "month": "2023-12",
+    "theta": 0.1,
+    "inner_usd": 163.0,
+    "n_train": 524
+   },
+   {
+    "month": "2024-01",
+    "theta": 0.05,
+    "inner_usd": 755.0,
+    "n_train": 544
+   },
+   {
+    "month": "2024-02",
+    "theta": 0.025,
+    "inner_usd": 115.0,
+    "n_train": 566
+   },
+   {
+    "month": "2024-03",
+    "theta": null,
+    "inner_usd": -999.0,
+    "n_train": 587
+   },
+   {
+    "month": "2024-04",
+    "theta": null,
+    "inner_usd": -2910.0,
+    "n_train": 607
+   },
+   {
+    "month": "2024-05",
+    "theta": null,
+    "inner_usd": -2431.0,
+    "n_train": 629
+   },
+   {
+    "month": "2024-06",
+    "theta": null,
+    "inner_usd": -2793.0,
+    "n_train": 652
+   },
+   {
+    "month": "2024-07",
+    "theta": null,
+    "inner_usd": -3730.0,
+    "n_train": 672
+   },
+   {
+    "month": "2024-08",
+    "theta": null,
+    "inner_usd": -2279.0,
+    "n_train": 695
+   },
+   {
+    "month": "2024-09",
+    "theta": null,
+    "inner_usd": -3158.0,
+    "n_train": 717
+   },
+   {
+    "month": "2024-10",
+    "theta": null,
+    "inner_usd": -999.0,
+    "n_train": 738
+   },
+   {
+    "month": "2024-11",
+    "theta": 0.1,
+    "inner_usd": 289.0,
+    "n_train": 761
+   },
+   {
+    "month": "2024-12",
+    "theta": null,
+    "inner_usd": -82.0,
+    "n_train": 782
+   },
+   {
+    "month": "2025-01",
+    "theta": 0.1,
+    "inner_usd": 1569.0,
+    "n_train": 803
+   },
+   {
+    "month": "2025-02",
+    "theta": 0.1,
+    "inner_usd": 1802.0,
+    "n_train": 824
+   },
+   {
+    "month": "2025-03",
+    "theta": 0.1,
+    "inner_usd": 3667.0,
+    "n_train": 844
+   },
+   {
+    "month": "2025-04",
+    "theta": 0.1,
+    "inner_usd": 1094.0,
+    "n_train": 865
+   },
+   {
+    "month": "2025-05",
+    "theta": null,
+    "inner_usd": -1791.0,
+    "n_train": 886
+   },
+   {
+    "month": "2025-06",
+    "theta": null,
+    "inner_usd": -2691.0,
+    "n_train": 908
+   },
+   {
+    "month": "2025-07",
+    "theta": null,
+    "inner_usd": -1549.0,
+    "n_train": 929
+   },
+   {
+    "month": "2025-08",
+    "theta": null,
+    "inner_usd": -2896.0,
+    "n_train": 952
+   },
+   {
+    "month": "2025-09",
+    "theta": null,
+    "inner_usd": -2683.0,
+    "n_train": 973
+   },
+   {
+    "month": "2025-10",
+    "theta": null,
+    "inner_usd": -2371.0,
+    "n_train": 995
+   },
+   {
+    "month": "2025-11",
+    "theta": null,
+    "inner_usd": -1371.0,
+    "n_train": 1018
+   },
+   {
+    "month": "2025-12",
+    "theta": null,
+    "inner_usd": -1157.0,
+    "n_train": 1038
+   },
+   {
+    "month": "2026-01",
+    "theta": null,
+    "inner_usd": -1419.0,
+    "n_train": 1060
+   },
+   {
+    "month": "2026-02",
+    "theta": 0.05,
+    "inner_usd": 759.0,
+    "n_train": 1081
+   },
+   {
+    "month": "2026-03",
+    "theta": 0.075,
+    "inner_usd": 710.0,
+    "n_train": 1101
+   },
+   {
+    "month": "2026-04",
+    "theta": 0.075,
+    "inner_usd": 752.0,
+    "n_train": 1123
+   },
+   {
+    "month": "2026-05",
+    "theta": 0.075,
+    "inner_usd": 34.0,
+    "n_train": 1144
+   },
+   {
+    "month": "2026-06",
+    "theta": 0.0,
+    "inner_usd": 4544.0,
+    "n_train": 1165
+   },
+   {
+    "month": "2026-07",
+    "theta": 0.075,
+    "inner_usd": 3831.0,
+    "n_train": 1187
+   },
+   {
+    "month": "2026-08",
+    "theta": 0.075,
+    "inner_usd": 2317.0,
+    "n_train": 1210
+   },
+   {
+    "month": "2026-09",
+    "theta": 0.025,
+    "inner_usd": 4092.0,
+    "n_train": 1231
+   },
+   {
+    "month": "2026-10",
+    "theta": 0.025,
+    "inner_usd": 5114.0,
+    "n_train": 1253
+   },
+   {
+    "month": "2026-11",
+    "theta": 0.025,
+    "inner_usd": 5397.0,
+    "n_train": 1275
+   },
+   {
+    "month": "2026-12",
+    "theta": 0.025,
+    "inner_usd": 3239.0,
+    "n_train": 1296
+   }
+  ],
+  "role": "strategy",
+  "prop_note": "fits every MFFU account (intraday, flat 15:55)",
+  "all": {
+   "trades": 337.0,
+   "tr_wk": 1.25,
+   "win%": 51.3,
+   "PF": 0.99,
+   "net$": -259.0,
+   "$/mo": -4.0,
+   "maxDD$": 3897.0,
+   "avgR": 0.002
+  },
+  "verdict": "FAIL",
+  "why": "periods fail: 2021-10..2025-12 PF 0.96 net -783, 2026Jul1-Oct16 PF 0.6 net -881; placebo side p 0.5473; placebo time p 0.6269; DSR 0.0327; ES Apr-Dec 2025 net +0; a neighbour loses 2021-25: -1507 / -2100; month share None",
+  "rerun": "python -X utf8 research/foundry/s-ml/run_ml.py"
+ },
+ {
+  "id": "ML2",
+  "name": "Daily direction, gradient boosting (triple barrier 1 sigma, 09:30 -> 15:55)",
+  "source": "Lopez de Prado, Advances in Financial Machine Learning (2018): triple barrier ptSl [1,1], EWMA vol span 100, purged K-fold + embargo, walk-forward",
+  "family": "s-ml",
+  "data": "NQ 5m 2021-10..2026-12 (harness), VIX/VXN, GEX_1d (D-1)",
+  "params": {
+   "model": "gb",
+   "max_depth": 3,
+   "barrier_sigma": 1.0,
+   "thetas": [
+    0.0,
+    0.025,
+    0.05,
+    0.075,
+    0.1
+   ],
+   "embargo_days": 5,
+   "min_train_days": 252,
+   "features": [
+    "r1",
+    "r5",
+    "r20",
+    "on",
+    "onrng",
+    "rng1",
+    "clv1",
+    "vol",
+    "logvix",
+    "dvix",
+    "vxnvix",
+    "gexz",
+    "dix",
+    "ddix",
+    "dow0",
+    "dow1",
+    "dow2",
+    "dow3",
+    "dow4"
+   ]
+  },
+  "neighbours": [
+   {
+    "params": {
+     "max_depth": 2
+    },
+    "net_2021_25": -251.0,
+    "pf_2021_25": 0.97,
+    "periods": [
+     {
+      "name": "2021-10..2025-12",
+      "trades": 118,
+      "per_week": 0.73,
+      "pf": 0.97,
+      "net": -251.0,
+      "usd_month": -7.0,
+      "max_dd": 3181.0,
+      "win_pct": 47.5
+     },
+     {
+      "name": "2026H1",
+      "trades": 41,
+      "per_week": 1.59,
+      "pf": 2.09,
+      "net": 2772.0,
+      "usd_month": 466.0,
+      "max_dd": 718.0,
+      "win_pct": 61.0
+     },
+     {
+      "name": "2026Jul1-Oct16",
+      "trades": 32,
+      "per_week": 2.07,
+      "pf": 0.85,
+      "net": -461.0,
+      "usd_month": -130.0,
+      "max_dd": 1664.0,
+      "win_pct": 46.9
+     },
+     {
+      "name": "FRESH Oct17-Dec17",
+      "trades": 13,
+      "per_week": 1.47,
+      "pf": 1.69,
+      "net": 711.0,
+      "usd_month": 349.0,
+      "max_dd": 537.0,
+      "win_pct": 61.5
+     }
+    ]
+   },
+   {
+    "params": {
+     "max_depth": 4
+    },
+    "net_2021_25": -5560.0,
+    "pf_2021_25": 0.7,
+    "periods": [
+     {
+      "name": "2021-10..2025-12",
+      "trades": 178,
+      "per_week": 1.11,
+      "pf": 0.7,
+      "net": -5560.0,
+      "usd_month": -150.0,
+      "max_dd": 6328.0,
+      "win_pct": 41.0
+     },
+     {
+      "name": "2026H1",
+      "trades": 39,
+      "per_week": 1.51,
+      "pf": 0.99,
+      "net": -35.0,
+      "usd_month": -6.0,
+      "max_dd": 1761.0,
+      "win_pct": 46.2
+     },
+     {
+      "name": "2026Jul1-Oct16",
+      "trades": 44,
+      "per_week": 2.85,
+      "pf": 1.2,
+      "net": 663.0,
+      "usd_month": 187.0,
+      "max_dd": 858.0,
+      "win_pct": 52.3
+     },
+     {
+      "name": "FRESH Oct17-Dec17",
+      "trades": 32,
+      "per_week": 3.61,
+      "pf": 0.72,
+      "net": -1025.0,
+      "usd_month": -503.0,
+      "max_dd": 1419.0,
+      "win_pct": 43.8
+     }
+    ]
+   }
+  ],
+  "variants": 3,
+  "periods": [
+   {
+    "name": "2021-10..2025-12",
+    "trades": 144,
+    "per_week": 0.89,
+    "pf": 0.92,
+    "net": -1091.0,
+    "usd_month": -29.0,
+    "max_dd": 3156.0,
+    "win_pct": 45.8
+   },
+   {
+    "name": "2026H1",
+    "trades": 87,
+    "per_week": 3.36,
+    "pf": 1.14,
+    "net": 1033.0,
+    "usd_month": 174.0,
+    "max_dd": 1245.0,
+    "win_pct": 51.7
+   },
+   {
+    "name": "2026Jul1-Oct16",
+    "trades": 16,
+    "per_week": 1.04,
+    "pf": 2.04,
+    "net": 931.0,
+    "usd_month": 262.0,
+    "max_dd": 503.0,
+    "win_pct": 56.2
+   },
+   {
+    "name": "FRESH Oct17-Dec17",
+    "trades": 15,
+    "per_week": 1.69,
+    "pf": 0.86,
+    "net": -239.0,
+    "usd_month": -117.0,
+    "max_dd": 929.0,
+    "win_pct": 46.7
+   }
+  ],
+  "es": {
+   "net_2021_25": -729.0,
+   "periods": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 4,
+     "per_week": 0.11,
+     "pf": 0.05,
+     "net": -729.0,
+     "usd_month": -85.0,
+     "max_dd": 729.0,
+     "win_pct": 25.0
+    },
+    {
+     "name": "2026H1",
+     "trades": 92,
+     "per_week": 3.56,
+     "pf": 0.91,
+     "net": -835.0,
+     "usd_month": -140.0,
+     "max_dd": 1506.0,
+     "win_pct": 46.7
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 51,
+     "per_week": 3.31,
+     "pf": 1.62,
+     "net": 1859.0,
+     "usd_month": 524.0,
+     "max_dd": 522.0,
+     "win_pct": 58.8
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 20,
+     "per_week": 2.26,
+     "pf": 0.65,
+     "net": -807.0,
+     "usd_month": -396.0,
+     "max_dd": 897.0,
+     "win_pct": 30.0
+    }
+   ],
+   "note": "ES 5m only from 2025-04-14: ES 2021-25 = Apr 14 - Dec 31 2025"
+  },
+  "placebo_p_side": 0.3781,
+  "placebo_p_time": 0.3134,
+  "dsr": 0.0574,
+  "dsr_detail": {
+   "sr_daily": 0.006,
+   "sr_annual": 0.09,
+   "sr0_daily": 0.0547,
+   "skew": 0.02,
+   "kurt": 5.65,
+   "T": 1046,
+   "n_variants": 15,
+   "dsr": 0.0574
+  },
+  "month_share_max": 2.112,
+  "eval": {
+   "p50k": 3.1,
+   "days50k": 190,
+   "p25k": 35.7,
+   "days25k": 129,
+   "p50k_40d": 0.0,
+   "p25k_40d": 3.7
+  },
+  "corr_live": {
+   "lit_usd": 0.019,
+   "atlas_usd": 0.037,
+   "bots_usd": 0.039,
+   "days": 1002
+  },
+  "oos_start": "2022-12-01",
+  "oos_auc": 0.4954,
+  "oos_hit": 0.5081,
+  "pf_2021_25_all": 0.918,
+  "pf_2026_all": 1.169,
+  "months": 49,
+  "stand_aside_months": 28,
+  "theta_log": [
+   {
+    "month": "2022-12",
+    "theta": null,
+    "inner_usd": -3567.0,
+    "n_train": 266
+   },
+   {
+    "month": "2023-01",
+    "theta": null,
+    "inner_usd": -3696.0,
+    "n_train": 287
+   },
+   {
+    "month": "2023-02",
+    "theta": null,
+    "inner_usd": -1912.0,
+    "n_train": 308
+   },
+   {
+    "month": "2023-03",
+    "theta": null,
+    "inner_usd": -1489.0,
+    "n_train": 328
+   },
+   {
+    "month": "2023-04",
+    "theta": null,
+    "inner_usd": -971.0,
+    "n_train": 351
+   },
+   {
+    "month": "2023-05",
+    "theta": null,
+    "inner_usd": -4804.0,
+    "n_train": 370
+   },
+   {
+    "month": "2023-06",
+    "theta": null,
+    "inner_usd": -1303.0,
+    "n_train": 393
+   },
+   {
+    "month": "2023-07",
+    "theta": null,
+    "inner_usd": -2950.0,
+    "n_train": 415
+   },
+   {
+    "month": "2023-08",
+    "theta": null,
+    "inner_usd": -2303.0,
+    "n_train": 436
+   },
+   {
+    "month": "2023-09",
+    "theta": null,
+    "inner_usd": -875.0,
+    "n_train": 459
+   },
+   {
+    "month": "2023-10",
+    "theta": null,
+    "inner_usd": -2787.0,
+    "n_train": 480
+   },
+   {
+    "month": "2023-11",
+    "theta": null,
+    "inner_usd": -1712.0,
+    "n_train": 502
+   },
+   {
+    "month": "2023-12",
+    "theta": 0.0,
+    "inner_usd": 2721.0,
+    "n_train": 524
+   },
+   {
+    "month": "2024-01",
+    "theta": 0.1,
+    "inner_usd": 458.0,
+    "n_train": 544
+   },
+   {
+    "month": "2024-02",
+    "theta": 0.0,
+    "inner_usd": 4514.0,
+    "n_train": 566
+   },
+   {
+    "month": "2024-03",
+    "theta": 0.1,
+    "inner_usd": 3249.0,
+    "n_train": 587
+   },
+   {
+    "month": "2024-04",
+    "theta": 0.0,
+    "inner_usd": 4954.0,
+    "n_train": 607
+   },
+   {
+    "month": "2024-05",
+    "theta": 0.05,
+    "inner_usd": 923.0,
+    "n_train": 629
+   },
+   {
+    "month": "2024-06",
+    "theta": 0.05,
+    "inner_usd": 1055.0,
+    "n_train": 652
+   },
+   {
+    "month": "2024-07",
+    "theta": null,
+    "inner_usd": -4318.0,
+    "n_train": 672
+   },
+   {
+    "month": "2024-08",
+    "theta": null,
+    "inner_usd": -4934.0,
+    "n_train": 695
+   },
+   {
+    "month": "2024-09",
+    "theta": null,
+    "inner_usd": -4222.0,
+    "n_train": 717
+   },
+   {
+    "month": "2024-10",
+    "theta": null,
+    "inner_usd": -5164.0,
+    "n_train": 738
+   },
+   {
+    "month": "2024-11",
+    "theta": null,
+    "inner_usd": -3363.0,
+    "n_train": 761
+   },
+   {
+    "month": "2024-12",
+    "theta": null,
+    "inner_usd": -1253.0,
+    "n_train": 782
+   },
+   {
+    "month": "2025-01",
+    "theta": 0.075,
+    "inner_usd": 357.0,
+    "n_train": 803
+   },
+   {
+    "month": "2025-02",
+    "theta": null,
+    "inner_usd": -1494.0,
+    "n_train": 824
+   },
+   {
+    "month": "2025-03",
+    "theta": 0.1,
+    "inner_usd": 191.0,
+    "n_train": 844
+   },
+   {
+    "month": "2025-04",
+    "theta": null,
+    "inner_usd": -2403.0,
+    "n_train": 865
+   },
+   {
+    "month": "2025-05",
+    "theta": null,
+    "inner_usd": -878.0,
+    "n_train": 886
+   },
+   {
+    "month": "2025-06",
+    "theta": null,
+    "inner_usd": -397.0,
+    "n_train": 908
+   },
+   {
+    "month": "2025-07",
+    "theta": null,
+    "inner_usd": -2752.0,
+    "n_train": 929
+   },
+   {
+    "month": "2025-08",
+    "theta": 0.1,
+    "inner_usd": 128.0,
+    "n_train": 952
+   },
+   {
+    "month": "2025-09",
+    "theta": null,
+    "inner_usd": -3701.0,
+    "n_train": 973
+   },
+   {
+    "month": "2025-10",
+    "theta": null,
+    "inner_usd": -5494.0,
+    "n_train": 995
+   },
+   {
+    "month": "2025-11",
+    "theta": null,
+    "inner_usd": -4200.0,
+    "n_train": 1018
+   },
+   {
+    "month": "2025-12",
+    "theta": null,
+    "inner_usd": -323.0,
+    "n_train": 1038
+   },
+   {
+    "month": "2026-01",
+    "theta": null,
+    "inner_usd": -2684.0,
+    "n_train": 1060
+   },
+   {
+    "month": "2026-02",
+    "theta": 0.0,
+    "inner_usd": 303.0,
+    "n_train": 1081
+   },
+   {
+    "month": "2026-03",
+    "theta": 0.05,
+    "inner_usd": 1553.0,
+    "n_train": 1101
+   },
+   {
+    "month": "2026-04",
+    "theta": 0.025,
+    "inner_usd": 5130.0,
+    "n_train": 1123
+   },
+   {
+    "month": "2026-05",
+    "theta": 0.05,
+    "inner_usd": 5805.0,
+    "n_train": 1144
+   },
+   {
+    "month": "2026-06",
+    "theta": 0.0,
+    "inner_usd": 7607.0,
+    "n_train": 1165
+   },
+   {
+    "month": "2026-07",
+    "theta": 0.1,
+    "inner_usd": 9486.0,
+    "n_train": 1187
+   },
+   {
+    "month": "2026-08",
+    "theta": 0.075,
+    "inner_usd": 11515.0,
+    "n_train": 1210
+   },
+   {
+    "month": "2026-09",
+    "theta": 0.1,
+    "inner_usd": 6636.0,
+    "n_train": 1231
+   },
+   {
+    "month": "2026-10",
+    "theta": 0.075,
+    "inner_usd": 10580.0,
+    "n_train": 1253
+   },
+   {
+    "month": "2026-11",
+    "theta": 0.075,
+    "inner_usd": 5416.0,
+    "n_train": 1275
+   },
+   {
+    "month": "2026-12",
+    "theta": 0.1,
+    "inner_usd": 6796.0,
+    "n_train": 1296
+   }
+  ],
+  "role": "strategy",
+  "prop_note": "fits every MFFU account (intraday, flat 15:55)",
+  "all": {
+   "trades": 262.0,
+   "tr_wk": 0.97,
+   "win%": 48.5,
+   "PF": 1.03,
+   "net$": 634.0,
+   "$/mo": 10.0,
+   "maxDD$": 4002.0,
+   "avgR": 0.015
+  },
+  "verdict": "FAIL",
+  "why": "periods fail: 2021-10..2025-12 PF 0.92 net -1091, 2026H1 PF 1.14 net +1033, FRESH Oct17-Dec17 PF 0.86 net -239; placebo side p 0.3781; placebo time p 0.3134; DSR 0.0574; ES Apr-Dec 2025 net -729; a neighbour loses 2021-25: -251 / -5560; month share 2.112",
+  "rerun": "python -X utf8 research/foundry/s-ml/run_ml.py"
+ },
+ {
+  "id": "ML3",
+  "name": "Hourly direction 10:00-15:00, logistic (triple barrier 1 sigma, 60 min)",
+  "source": "Lopez de Prado, Advances in Financial Machine Learning (2018): triple barrier ptSl [1,1], EWMA vol span 100, purged K-fold + embargo, walk-forward",
+  "family": "s-ml",
+  "data": "NQ 5m 2021-10..2026-12 (harness), VIX/VXN, GEX_1d (D-1)",
+  "params": {
+   "model": "lr",
+   "C": 0.1,
+   "barrier_sigma": 1.0,
+   "thetas": [
+    0.0,
+    0.025,
+    0.05,
+    0.075,
+    0.1
+   ],
+   "embargo_days": 5,
+   "min_train_days": 252,
+   "features": [
+    "r1",
+    "r5",
+    "r20",
+    "on",
+    "onrng",
+    "rng1",
+    "clv1",
+    "vol",
+    "logvix",
+    "dvix",
+    "vxnvix",
+    "gexz",
+    "dix",
+    "ddix",
+    "dow0",
+    "dow1",
+    "dow2",
+    "dow3",
+    "dow4",
+    "h30",
+    "h60",
+    "hopen",
+    "hpos",
+    "hrng",
+    "htod"
+   ]
+  },
+  "neighbours": [
+   {
+    "params": {
+     "C": 0.01
+    },
+    "net_2021_25": 1312.0,
+    "pf_2021_25": 1.02,
+    "periods": [
+     {
+      "name": "2021-10..2025-12",
+      "trades": 915,
+      "per_week": 5.54,
+      "pf": 1.02,
+      "net": 1312.0,
+      "usd_month": 35.0,
+      "max_dd": 5216.0,
+      "win_pct": 52.6
+     },
+     {
+      "name": "2026H1",
+      "trades": 45,
+      "per_week": 1.74,
+      "pf": 0.73,
+      "net": -1299.0,
+      "usd_month": -218.0,
+      "max_dd": 2536.0,
+      "win_pct": 42.2
+     },
+     {
+      "name": "2026Jul1-Oct16",
+      "trades": 94,
+      "per_week": 6.09,
+      "pf": 1.38,
+      "net": 2502.0,
+      "usd_month": 705.0,
+      "max_dd": 1097.0,
+      "win_pct": 58.5
+     },
+     {
+      "name": "FRESH Oct17-Dec17",
+      "trades": 102,
+      "per_week": 11.52,
+      "pf": 1.49,
+      "net": 3468.0,
+      "usd_month": 1703.0,
+      "max_dd": 871.0,
+      "win_pct": 60.8
+     }
+    ]
+   },
+   {
+    "params": {
+     "C": 1.0
+    },
+    "net_2021_25": 687.0,
+    "pf_2021_25": 1.01,
+    "periods": [
+     {
+      "name": "2021-10..2025-12",
+      "trades": 831,
+      "per_week": 5.03,
+      "pf": 1.01,
+      "net": 687.0,
+      "usd_month": 18.0,
+      "max_dd": 6950.0,
+      "win_pct": 51.6
+     },
+     {
+      "name": "2026H1",
+      "trades": 35,
+      "per_week": 1.35,
+      "pf": 0.44,
+      "net": -2581.0,
+      "usd_month": -434.0,
+      "max_dd": 2993.0,
+      "win_pct": 40.0
+     },
+     {
+      "name": "2026Jul1-Oct16",
+      "trades": 120,
+      "per_week": 7.78,
+      "pf": 1.34,
+      "net": 2694.0,
+      "usd_month": 759.0,
+      "max_dd": 1368.0,
+      "win_pct": 60.0
+     },
+     {
+      "name": "FRESH Oct17-Dec17",
+      "trades": 95,
+      "per_week": 10.73,
+      "pf": 1.78,
+      "net": 4420.0,
+      "usd_month": 2170.0,
+      "max_dd": 856.0,
+      "win_pct": 66.3
+     }
+    ]
+   }
+  ],
+  "variants": 3,
+  "periods": [
+   {
+    "name": "2021-10..2025-12",
+    "trades": 831,
+    "per_week": 5.03,
+    "pf": 0.96,
+    "net": -2625.0,
+    "usd_month": -69.0,
+    "max_dd": 9249.0,
+    "win_pct": 51.6
+   },
+   {
+    "name": "2026H1",
+    "trades": 34,
+    "per_week": 1.31,
+    "pf": 0.42,
+    "net": -2656.0,
+    "usd_month": -447.0,
+    "max_dd": 3068.0,
+    "win_pct": 38.2
+   },
+   {
+    "name": "2026Jul1-Oct16",
+    "trades": 117,
+    "per_week": 7.58,
+    "pf": 1.34,
+    "net": 2649.0,
+    "usd_month": 747.0,
+    "max_dd": 1205.0,
+    "win_pct": 60.7
+   },
+   {
+    "name": "FRESH Oct17-Dec17",
+    "trades": 95,
+    "per_week": 10.73,
+    "pf": 1.78,
+    "net": 4420.0,
+    "usd_month": 2170.0,
+    "max_dd": 856.0,
+    "win_pct": 66.3
+   }
+  ],
+  "es": {
+   "net_2021_25": 350.0,
+   "periods": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 30,
+     "per_week": 0.8,
+     "pf": 1.22,
+     "net": 350.0,
+     "usd_month": 41.0,
+     "max_dd": 880.0,
+     "win_pct": 43.3
+    },
+    {
+     "name": "2026H1",
+     "trades": 32,
+     "per_week": 1.24,
+     "pf": 0.27,
+     "net": -3287.0,
+     "usd_month": -553.0,
+     "max_dd": 3751.0,
+     "win_pct": 34.4
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 135,
+     "per_week": 8.75,
+     "pf": 0.88,
+     "net": -1314.0,
+     "usd_month": -370.0,
+     "max_dd": 2838.0,
+     "win_pct": 46.7
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 102,
+     "per_week": 11.52,
+     "pf": 1.31,
+     "net": 2258.0,
+     "usd_month": 1109.0,
+     "max_dd": 963.0,
+     "win_pct": 58.8
+    }
+   ],
+   "note": "ES 5m only from 2025-04-14: ES 2021-25 = Apr 14 - Dec 31 2025"
+  },
+  "placebo_p_side": 0.0199,
+  "placebo_p_time": 0.0746,
+  "dsr": 0.0678,
+  "dsr_detail": {
+   "sr_daily": 0.0086,
+   "sr_annual": 0.14,
+   "sr0_daily": 0.0542,
+   "skew": 0.61,
+   "kurt": 10.28,
+   "T": 1068,
+   "n_variants": 15,
+   "dsr": 0.0678
+  },
+  "month_share_max": 1.076,
+  "eval": {
+   "p50k": 38.8,
+   "days50k": 132,
+   "p25k": 26.8,
+   "days25k": 42,
+   "p50k_40d": 4.1,
+   "p25k_40d": 12.9
+  },
+  "corr_live": {
+   "lit_usd": -0.022,
+   "atlas_usd": 0.026,
+   "bots_usd": 0.01,
+   "days": 1024
+  },
+  "oos_start": "2022-11-01",
+  "oos_auc": 0.525,
+  "oos_hit": 0.5216,
+  "pf_2021_25_all": 0.959,
+  "pf_2026_all": 1.246,
+  "months": 50,
+  "stand_aside_months": 14,
+  "theta_log": [
+   {
+    "month": "2022-11",
+    "theta": null,
+    "inner_usd": -1942.0,
+    "n_train": 1277
+   },
+   {
+    "month": "2022-12",
+    "theta": null,
+    "inner_usd": -1448.0,
+    "n_train": 1387
+   },
+   {
+    "month": "2023-01",
+    "theta": null,
+    "inner_usd": -2659.0,
+    "n_train": 1487
+   },
+   {
+    "month": "2023-02",
+    "theta": 0.1,
+    "inner_usd": 482.0,
+    "n_train": 1589
+   },
+   {
+    "month": "2023-03",
+    "theta": 0.1,
+    "inner_usd": 1228.0,
+    "n_train": 1686
+   },
+   {
+    "month": "2023-04",
+    "theta": null,
+    "inner_usd": -943.0,
+    "n_train": 1801
+   },
+   {
+    "month": "2023-05",
+    "theta": 0.1,
+    "inner_usd": 1096.0,
+    "n_train": 1896
+   },
+   {
+    "month": "2023-06",
+    "theta": 0.075,
+    "inner_usd": 4740.0,
+    "n_train": 2011
+   },
+   {
+    "month": "2023-07",
+    "theta": 0.075,
+    "inner_usd": 5860.0,
+    "n_train": 2115
+   },
+   {
+    "month": "2023-08",
+    "theta": 0.075,
+    "inner_usd": 8339.0,
+    "n_train": 2215
+   },
+   {
+    "month": "2023-09",
+    "theta": 0.075,
+    "inner_usd": 5577.0,
+    "n_train": 2330
+   },
+   {
+    "month": "2023-10",
+    "theta": 0.075,
+    "inner_usd": 7354.0,
+    "n_train": 2432
+   },
+   {
+    "month": "2023-11",
+    "theta": 0.05,
+    "inner_usd": 3867.0,
+    "n_train": 2542
+   },
+   {
+    "month": "2023-12",
+    "theta": 0.0,
+    "inner_usd": 5682.0,
+    "n_train": 2649
+   },
+   {
+    "month": "2024-01",
+    "theta": 0.025,
+    "inner_usd": 7976.0,
+    "n_train": 2747
+   },
+   {
+    "month": "2024-02",
+    "theta": 0.025,
+    "inner_usd": 6420.0,
+    "n_train": 2854
+   },
+   {
+    "month": "2024-03",
+    "theta": 0.05,
+    "inner_usd": 8511.0,
+    "n_train": 2956
+   },
+   {
+    "month": "2024-04",
+    "theta": 0.075,
+    "inner_usd": 6284.0,
+    "n_train": 3056
+   },
+   {
+    "month": "2024-05",
+    "theta": 0.1,
+    "inner_usd": 527.0,
+    "n_train": 3166
+   },
+   {
+    "month": "2024-06",
+    "theta": 0.1,
+    "inner_usd": 2398.0,
+    "n_train": 3281
+   },
+   {
+    "month": "2024-07",
+    "theta": 0.1,
+    "inner_usd": 4308.0,
+    "n_train": 3375
+   },
+   {
+    "month": "2024-08",
+    "theta": 0.1,
+    "inner_usd": 2394.0,
+    "n_train": 3485
+   },
+   {
+    "month": "2024-09",
+    "theta": 0.1,
+    "inner_usd": 914.0,
+    "n_train": 3595
+   },
+   {
+    "month": "2024-10",
+    "theta": 0.075,
+    "inner_usd": 790.0,
+    "n_train": 3697
+   },
+   {
+    "month": "2024-11",
+    "theta": null,
+    "inner_usd": -2123.0,
+    "n_train": 3812
+   },
+   {
+    "month": "2024-12",
+    "theta": null,
+    "inner_usd": -2711.0,
+    "n_train": 3917
+   },
+   {
+    "month": "2025-01",
+    "theta": 0.1,
+    "inner_usd": 2219.0,
+    "n_train": 4017
+   },
+   {
+    "month": "2025-02",
+    "theta": 0.05,
+    "inner_usd": 2857.0,
+    "n_train": 4117
+   },
+   {
+    "month": "2025-03",
+    "theta": 0.05,
+    "inner_usd": 1208.0,
+    "n_train": 4214
+   },
+   {
+    "month": "2025-04",
+    "theta": null,
+    "inner_usd": -1539.0,
+    "n_train": 4319
+   },
+   {
+    "month": "2025-05",
+    "theta": 0.1,
+    "inner_usd": 2027.0,
+    "n_train": 4424
+   },
+   {
+    "month": "2025-06",
+    "theta": null,
+    "inner_usd": -267.0,
+    "n_train": 4534
+   },
+   {
+    "month": "2025-07",
+    "theta": 0.1,
+    "inner_usd": 818.0,
+    "n_train": 4633
+   },
+   {
+    "month": "2025-08",
+    "theta": 0.1,
+    "inner_usd": 1395.0,
+    "n_train": 4743
+   },
+   {
+    "month": "2025-09",
+    "theta": 0.1,
+    "inner_usd": 253.0,
+    "n_train": 4848
+   },
+   {
+    "month": "2025-10",
+    "theta": 0.1,
+    "inner_usd": 1078.0,
+    "n_train": 4955
+   },
+   {
+    "month": "2025-11",
+    "theta": null,
+    "inner_usd": -2285.0,
+    "n_train": 5070
+   },
+   {
+    "month": "2025-12",
+    "theta": null,
+    "inner_usd": -1403.0,
+    "n_train": 5170
+   },
+   {
+    "month": "2026-01",
+    "theta": 0.075,
+    "inner_usd": 665.0,
+    "n_train": 5275
+   },
+   {
+    "month": "2026-02",
+    "theta": 0.075,
+    "inner_usd": 1910.0,
+    "n_train": 5375
+   },
+   {
+    "month": "2026-03",
+    "theta": null,
+    "inner_usd": -2316.0,
+    "n_train": 5472
+   },
+   {
+    "month": "2026-04",
+    "theta": null,
+    "inner_usd": -3242.0,
+    "n_train": 5582
+   },
+   {
+    "month": "2026-05",
+    "theta": null,
+    "inner_usd": -1940.0,
+    "n_train": 5687
+   },
+   {
+    "month": "2026-06",
+    "theta": null,
+    "inner_usd": -4303.0,
+    "n_train": 5792
+   },
+   {
+    "month": "2026-07",
+    "theta": 0.025,
+    "inner_usd": 2198.0,
+    "n_train": 5896
+   },
+   {
+    "month": "2026-08",
+    "theta": 0.05,
+    "inner_usd": 2724.0,
+    "n_train": 6008
+   },
+   {
+    "month": "2026-09",
+    "theta": 0.05,
+    "inner_usd": 3294.0,
+    "n_train": 6113
+   },
+   {
+    "month": "2026-10",
+    "theta": 0.075,
+    "inner_usd": 2645.0,
+    "n_train": 6220
+   },
+   {
+    "month": "2026-11",
+    "theta": 0.05,
+    "inner_usd": 2242.0,
+    "n_train": 6330
+   },
+   {
+    "month": "2026-12",
+    "theta": 0.025,
+    "inner_usd": 4960.0,
+    "n_train": 6435
+   }
+  ],
+  "role": "strategy",
+  "prop_note": "fits every MFFU account (intraday, flat 15:55)",
+  "all": {
+   "trades": 1077.0,
+   "tr_wk": 4.0,
+   "win%": 53.5,
+   "PF": 1.02,
+   "net$": 1788.0,
+   "$/mo": 29.0,
+   "maxDD$": 9443.0,
+   "avgR": 0.023
+  },
+  "verdict": "FAIL",
+  "why": "periods fail: 2021-10..2025-12 PF 0.96 net -2625, 2026H1 PF 0.42 net -2656; placebo time p 0.0746; DSR 0.0678; month share 1.076",
+  "rerun": "python -X utf8 research/foundry/s-ml/run_ml.py"
+ },
+ {
+  "id": "ML4",
+  "name": "Hourly direction 10:00-15:00, gradient boosting (triple barrier 1 sigma, 60 min)",
+  "source": "Lopez de Prado, Advances in Financial Machine Learning (2018): triple barrier ptSl [1,1], EWMA vol span 100, purged K-fold + embargo, walk-forward",
+  "family": "s-ml",
+  "data": "NQ 5m 2021-10..2026-12 (harness), VIX/VXN, GEX_1d (D-1)",
+  "params": {
+   "model": "gb",
+   "max_depth": 3,
+   "barrier_sigma": 1.0,
+   "thetas": [
+    0.0,
+    0.025,
+    0.05,
+    0.075,
+    0.1
+   ],
+   "embargo_days": 5,
+   "min_train_days": 252,
+   "features": [
+    "r1",
+    "r5",
+    "r20",
+    "on",
+    "onrng",
+    "rng1",
+    "clv1",
+    "vol",
+    "logvix",
+    "dvix",
+    "vxnvix",
+    "gexz",
+    "dix",
+    "ddix",
+    "dow0",
+    "dow1",
+    "dow2",
+    "dow3",
+    "dow4",
+    "h30",
+    "h60",
+    "hopen",
+    "hpos",
+    "hrng",
+    "htod"
+   ]
+  },
+  "neighbours": [
+   {
+    "params": {
+     "max_depth": 2
+    },
+    "net_2021_25": -372.0,
+    "pf_2021_25": 1.0,
+    "periods": [
+     {
+      "name": "2021-10..2025-12",
+      "trades": 1752,
+      "per_week": 10.6,
+      "pf": 1.0,
+      "net": -372.0,
+      "usd_month": -10.0,
+      "max_dd": 9251.0,
+      "win_pct": 51.8
+     },
+     {
+      "name": "2026H1",
+      "trades": 140,
+      "per_week": 5.41,
+      "pf": 0.96,
+      "net": -376.0,
+      "usd_month": -63.0,
+      "max_dd": 2203.0,
+      "win_pct": 47.9
+     },
+     {
+      "name": "2026Jul1-Oct16",
+      "trades": 112,
+      "per_week": 7.26,
+      "pf": 1.25,
+      "net": 1869.0,
+      "usd_month": 527.0,
+      "max_dd": 1053.0,
+      "win_pct": 53.6
+     },
+     {
+      "name": "FRESH Oct17-Dec17",
+      "trades": 77,
+      "per_week": 8.69,
+      "pf": 1.24,
+      "net": 1544.0,
+      "usd_month": 758.0,
+      "max_dd": 1791.0,
+      "win_pct": 53.2
+     }
+    ]
+   },
+   {
+    "params": {
+     "max_depth": 4
+    },
+    "net_2021_25": 5242.0,
+    "pf_2021_25": 1.05,
+    "periods": [
+     {
+      "name": "2021-10..2025-12",
+      "trades": 1497,
+      "per_week": 9.06,
+      "pf": 1.05,
+      "net": 5242.0,
+      "usd_month": 138.0,
+      "max_dd": 5940.0,
+      "win_pct": 52.4
+     },
+     {
+      "name": "2026H1",
+      "trades": 190,
+      "per_week": 7.35,
+      "pf": 1.01,
+      "net": 166.0,
+      "usd_month": 28.0,
+      "max_dd": 2293.0,
+      "win_pct": 49.5
+     },
+     {
+      "name": "2026Jul1-Oct16",
+      "trades": 108,
+      "per_week": 7.0,
+      "pf": 0.96,
+      "net": -323.0,
+      "usd_month": -91.0,
+      "max_dd": 2105.0,
+      "win_pct": 51.9
+     },
+     {
+      "name": "FRESH Oct17-Dec17",
+      "trades": 87,
+      "per_week": 9.82,
+      "pf": 1.39,
+      "net": 2387.0,
+      "usd_month": 1172.0,
+      "max_dd": 2249.0,
+      "win_pct": 56.3
+     }
+    ]
+   }
+  ],
+  "variants": 3,
+  "periods": [
+   {
+    "name": "2021-10..2025-12",
+    "trades": 1555,
+    "per_week": 9.41,
+    "pf": 0.96,
+    "net": -5408.0,
+    "usd_month": -142.0,
+    "max_dd": 8841.0,
+    "win_pct": 50.5
+   },
+   {
+    "name": "2026H1",
+    "trades": 200,
+    "per_week": 7.73,
+    "pf": 0.91,
+    "net": -1492.0,
+    "usd_month": -251.0,
+    "max_dd": 2823.0,
+    "win_pct": 48.5
+   },
+   {
+    "name": "2026Jul1-Oct16",
+    "trades": 105,
+    "per_week": 6.81,
+    "pf": 1.11,
+    "net": 812.0,
+    "usd_month": 229.0,
+    "max_dd": 1029.0,
+    "win_pct": 54.3
+   },
+   {
+    "name": "FRESH Oct17-Dec17",
+    "trades": 91,
+    "per_week": 10.27,
+    "pf": 1.33,
+    "net": 2219.0,
+    "usd_month": 1090.0,
+    "max_dd": 1577.0,
+    "win_pct": 57.1
+   }
+  ],
+  "es": {
+   "net_2021_25": -47.0,
+   "periods": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 181,
+     "per_week": 4.84,
+     "pf": 1.0,
+     "net": -47.0,
+     "usd_month": -5.0,
+     "max_dd": 2288.0,
+     "win_pct": 52.5
+    },
+    {
+     "name": "2026H1",
+     "trades": 205,
+     "per_week": 7.93,
+     "pf": 1.01,
+     "net": 149.0,
+     "usd_month": 25.0,
+     "max_dd": 2746.0,
+     "win_pct": 52.7
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 51,
+     "per_week": 3.31,
+     "pf": 0.51,
+     "net": -2772.0,
+     "usd_month": -781.0,
+     "max_dd": 2973.0,
+     "win_pct": 41.2
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 75,
+     "per_week": 8.47,
+     "pf": 1.49,
+     "net": 2643.0,
+     "usd_month": 1297.0,
+     "max_dd": 1178.0,
+     "win_pct": 60.0
+    }
+   ],
+   "note": "ES 5m only from 2025-04-14: ES 2021-25 = Apr 14 - Dec 31 2025"
+  },
+  "placebo_p_side": 0.2587,
+  "placebo_p_time": 0.398,
+  "dsr": 0.012,
+  "dsr_detail": {
+   "sr_daily": -0.0149,
+   "sr_annual": -0.24,
+   "sr0_daily": 0.0542,
+   "skew": 0.02,
+   "kurt": 5.73,
+   "T": 1068,
+   "n_variants": 15,
+   "dsr": 0.012
+  },
+  "month_share_max": null,
+  "eval": {
+   "p50k": 27.8,
+   "days50k": 68,
+   "p25k": 28.4,
+   "days25k": 29,
+   "p50k_40d": 5.4,
+   "p25k_40d": 17.9
+  },
+  "corr_live": {
+   "lit_usd": -0.016,
+   "atlas_usd": 0.016,
+   "bots_usd": 0.005,
+   "days": 1024
+  },
+  "oos_start": "2022-11-01",
+  "oos_auc": 0.5228,
+  "oos_hit": 0.5138,
+  "pf_2021_25_all": 0.955,
+  "pf_2026_all": 1.052,
+  "months": 50,
+  "stand_aside_months": 7,
+  "theta_log": [
+   {
+    "month": "2022-11",
+    "theta": 0.075,
+    "inner_usd": 6133.0,
+    "n_train": 1277
+   },
+   {
+    "month": "2022-12",
+    "theta": null,
+    "inner_usd": -2749.0,
+    "n_train": 1387
+   },
+   {
+    "month": "2023-01",
+    "theta": 0.075,
+    "inner_usd": 5880.0,
+    "n_train": 1487
+   },
+   {
+    "month": "2023-02",
+    "theta": 0.1,
+    "inner_usd": 5787.0,
+    "n_train": 1589
+   },
+   {
+    "month": "2023-03",
+    "theta": 0.075,
+    "inner_usd": 7468.0,
+    "n_train": 1686
+   },
+   {
+    "month": "2023-04",
+    "theta": 0.075,
+    "inner_usd": 2443.0,
+    "n_train": 1801
+   },
+   {
+    "month": "2023-05",
+    "theta": null,
+    "inner_usd": -1031.0,
+    "n_train": 1896
+   },
+   {
+    "month": "2023-06",
+    "theta": null,
+    "inner_usd": -1168.0,
+    "n_train": 2011
+   },
+   {
+    "month": "2023-07",
+    "theta": 0.075,
+    "inner_usd": 41.0,
+    "n_train": 2115
+   },
+   {
+    "month": "2023-08",
+    "theta": 0.025,
+    "inner_usd": 6926.0,
+    "n_train": 2215
+   },
+   {
+    "month": "2023-09",
+    "theta": null,
+    "inner_usd": -388.0,
+    "n_train": 2330
+   },
+   {
+    "month": "2023-10",
+    "theta": 0.05,
+    "inner_usd": 1864.0,
+    "n_train": 2432
+   },
+   {
+    "month": "2023-11",
+    "theta": 0.05,
+    "inner_usd": 11205.0,
+    "n_train": 2542
+   },
+   {
+    "month": "2023-12",
+    "theta": 0.025,
+    "inner_usd": 9011.0,
+    "n_train": 2649
+   },
+   {
+    "month": "2024-01",
+    "theta": 0.025,
+    "inner_usd": 7304.0,
+    "n_train": 2747
+   },
+   {
+    "month": "2024-02",
+    "theta": 0.025,
+    "inner_usd": 9148.0,
+    "n_train": 2854
+   },
+   {
+    "month": "2024-03",
+    "theta": 0.075,
+    "inner_usd": 6487.0,
+    "n_train": 2956
+   },
+   {
+    "month": "2024-04",
+    "theta": 0.025,
+    "inner_usd": 9940.0,
+    "n_train": 3056
+   },
+   {
+    "month": "2024-05",
+    "theta": 0.05,
+    "inner_usd": 10700.0,
+    "n_train": 3166
+   },
+   {
+    "month": "2024-06",
+    "theta": 0.075,
+    "inner_usd": 3412.0,
+    "n_train": 3281
+   },
+   {
+    "month": "2024-07",
+    "theta": 0.075,
+    "inner_usd": 7813.0,
+    "n_train": 3375
+   },
+   {
+    "month": "2024-08",
+    "theta": 0.0,
+    "inner_usd": 7494.0,
+    "n_train": 3485
+   },
+   {
+    "month": "2024-09",
+    "theta": 0.05,
+    "inner_usd": 8876.0,
+    "n_train": 3595
+   },
+   {
+    "month": "2024-10",
+    "theta": 0.025,
+    "inner_usd": 5978.0,
+    "n_train": 3697
+   },
+   {
+    "month": "2024-11",
+    "theta": 0.05,
+    "inner_usd": 8029.0,
+    "n_train": 3812
+   },
+   {
+    "month": "2024-12",
+    "theta": 0.1,
+    "inner_usd": 334.0,
+    "n_train": 3917
+   },
+   {
+    "month": "2025-01",
+    "theta": 0.025,
+    "inner_usd": 14527.0,
+    "n_train": 4017
+   },
+   {
+    "month": "2025-02",
+    "theta": 0.025,
+    "inner_usd": 2009.0,
+    "n_train": 4117
+   },
+   {
+    "month": "2025-03",
+    "theta": 0.1,
+    "inner_usd": 2425.0,
+    "n_train": 4214
+   },
+   {
+    "month": "2025-04",
+    "theta": 0.05,
+    "inner_usd": 5640.0,
+    "n_train": 4319
+   },
+   {
+    "month": "2025-05",
+    "theta": null,
+    "inner_usd": -612.0,
+    "n_train": 4424
+   },
+   {
+    "month": "2025-06",
+    "theta": 0.05,
+    "inner_usd": 3302.0,
+    "n_train": 4534
+   },
+   {
+    "month": "2025-07",
+    "theta": null,
+    "inner_usd": -4605.0,
+    "n_train": 4633
+   },
+   {
+    "month": "2025-08",
+    "theta": 0.05,
+    "inner_usd": 1017.0,
+    "n_train": 4743
+   },
+   {
+    "month": "2025-09",
+    "theta": 0.075,
+    "inner_usd": 1259.0,
+    "n_train": 4848
+   },
+   {
+    "month": "2025-10",
+    "theta": 0.1,
+    "inner_usd": 5285.0,
+    "n_train": 4955
+   },
+   {
+    "month": "2025-11",
+    "theta": 0.1,
+    "inner_usd": 738.0,
+    "n_train": 5070
+   },
+   {
+    "month": "2025-12",
+    "theta": 0.05,
+    "inner_usd": 3634.0,
+    "n_train": 5170
+   },
+   {
+    "month": "2026-01",
+    "theta": 0.05,
+    "inner_usd": 11494.0,
+    "n_train": 5275
+   },
+   {
+    "month": "2026-02",
+    "theta": 0.05,
+    "inner_usd": 2969.0,
+    "n_train": 5375
+   },
+   {
+    "month": "2026-03",
+    "theta": null,
+    "inner_usd": -4044.0,
+    "n_train": 5472
+   },
+   {
+    "month": "2026-04",
+    "theta": 0.05,
+    "inner_usd": 8273.0,
+    "n_train": 5582
+   },
+   {
+    "month": "2026-05",
+    "theta": 0.025,
+    "inner_usd": 16615.0,
+    "n_train": 5687
+   },
+   {
+    "month": "2026-06",
+    "theta": 0.1,
+    "inner_usd": 3898.0,
+    "n_train": 5792
+   },
+   {
+    "month": "2026-07",
+    "theta": 0.075,
+    "inner_usd": 4836.0,
+    "n_train": 5896
+   },
+   {
+    "month": "2026-08",
+    "theta": 0.05,
+    "inner_usd": 12844.0,
+    "n_train": 6008
+   },
+   {
+    "month": "2026-09",
+    "theta": 0.075,
+    "inner_usd": 12323.0,
+    "n_train": 6113
+   },
+   {
+    "month": "2026-10",
+    "theta": 0.075,
+    "inner_usd": 8972.0,
+    "n_train": 6220
+   },
+   {
+    "month": "2026-11",
+    "theta": 0.05,
+    "inner_usd": 10132.0,
+    "n_train": 6330
+   },
+   {
+    "month": "2026-12",
+    "theta": 0.075,
+    "inner_usd": 992.0,
+    "n_train": 6435
+   }
+  ],
+  "role": "strategy",
+  "prop_note": "fits every MFFU account (intraday, flat 15:55)",
+  "all": {
+   "trades": 1951.0,
+   "tr_wk": 7.24,
+   "win%": 50.8,
+   "PF": 0.97,
+   "net$": -3869.0,
+   "$/mo": -62.0,
+   "maxDD$": 9473.0,
+   "avgR": 0.008
+  },
+  "verdict": "FAIL",
+  "why": "periods fail: 2021-10..2025-12 PF 0.96 net -5408, 2026H1 PF 0.91 net -1492, 2026Jul1-Oct16 PF 1.11 net +812; placebo side p 0.2587; placebo time p 0.398; DSR 0.012; ES Apr-Dec 2025 net -47; a neighbour loses 2021-25: -372 / +5242; month share None",
+  "rerun": "python -X utf8 research/foundry/s-ml/run_ml.py"
+ },
+ {
+  "id": "ML5",
+  "name": "Meta-label live ATLAS signals (take / skip), boosting regressor on trade R",
+  "source": "Lopez de Prado AFML ch. 3.6 meta-labeling; label = trade R in $ (not win/loss)",
+  "family": "s-ml",
+  "data": "ATLAS book atlas_fresh_fixed (research/wave1211/ml-meta ledger, 2022-01..2026-12-02) + GEX_1d (D-1)",
+  "params": {
+   "model": "gbr",
+   "max_depth": 3,
+   "qs": [
+    0,
+    10,
+    20,
+    30,
+    40
+   ],
+   "embargo_days": 5,
+   "min_train_trades": 150,
+   "features": [
+    "ema9_5m_side",
+    "ema21_5m_side",
+    "ema50_5m_side",
+    "ema200_5m_side",
+    "macd_hist_5m",
+    "ema_stack_5m",
+    "rsi14_5m",
+    "ema9_15m_side",
+    "ema21_15m_side",
+    "ema50_15m_side",
+    "ema200_15m_side",
+    "macd_hist_15m",
+    "ema9_1h_side",
+    "ema21_1h_side",
+    "ema50_1h_side",
+    "ema200_1h_side",
+    "macd_hist_1h",
+    "ema_stack_1h",
+    "rsi14_1h",
+    "ema21_5m_slope",
+    "ema50_1h_slope",
+    "htf_trend_1h",
+    "with_trend",
+    "adx14_5m",
+    "atr14_5m_pts",
+    "macd_div_5m",
+    "atr14_1d_pts",
+    "htf_trend_1d",
+    "vix",
+    "vxn",
+    "dist_pdh_R",
+    "dist_pdl_R",
+    "dist_onh_R",
+    "dist_onl_R",
+    "dist_wkh_R",
+    "dist_wkl_R",
+    "dist_vwap_R",
+    "dist_round100_R",
+    "room_to_next_level_R",
+    "prior_day_range_pts",
+    "gap_pts",
+    "overnight_range_pts",
+    "news_tier1_within_30m",
+    "dow",
+    "hour",
+    "session=asia",
+    "session=london",
+    "session=ny_am",
+    "session=ny_pm",
+    "stop_vs_atr",
+    "risk_pts",
+    "mem_EMA",
+    "mem_MD",
+    "mem_SR",
+    "gexz",
+    "dix",
+    "ddix"
+   ]
+  },
+  "neighbours": [
+   {
+    "params": {
+     "max_depth": 2
+    },
+    "net_total": 40402.0,
+    "unfiltered_total": 39816.0,
+    "net_2021_25": 1752.0,
+    "periods": [
+     {
+      "name": "2021-10..2025-12",
+      "trades": 676,
+      "per_week": 4.0,
+      "pf": 1.02,
+      "net": 1752.0,
+      "usd_month": 45.0,
+      "max_dd": 14830.0,
+      "win_pct": 36.1
+     },
+     {
+      "name": "2026H1",
+      "trades": 100,
+      "per_week": 3.87,
+      "pf": 3.08,
+      "net": 24339.0,
+      "usd_month": 4093.0,
+      "max_dd": 1278.0,
+      "win_pct": 53.0
+     },
+     {
+      "name": "2026Jul1-Oct16",
+      "trades": 45,
+      "per_week": 2.92,
+      "pf": 2.73,
+      "net": 7596.0,
+      "usd_month": 2141.0,
+      "max_dd": 1224.0,
+      "win_pct": 55.6
+     },
+     {
+      "name": "FRESH Oct17-Dec17 (ATLAS ledger to Dec 2)",
+      "trades": 22,
+      "per_week": 3.28,
+      "pf": 3.18,
+      "net": 6714.0,
+      "usd_month": 4349.0,
+      "max_dd": 1303.0,
+      "win_pct": 45.5
+     }
+    ],
+    "skips": 113
+   },
+   {
+    "params": {
+     "max_depth": 4
+    },
+    "net_total": 44286.0,
+    "unfiltered_total": 39816.0,
+    "net_2021_25": 5398.0,
+    "periods": [
+     {
+      "name": "2021-10..2025-12",
+      "trades": 637,
+      "per_week": 3.77,
+      "pf": 1.06,
+      "net": 5398.0,
+      "usd_month": 139.0,
+      "max_dd": 11586.0,
+      "win_pct": 36.4
+     },
+     {
+      "name": "2026H1",
+      "trades": 102,
+      "per_week": 3.94,
+      "pf": 3.09,
+      "net": 24356.0,
+      "usd_month": 4096.0,
+      "max_dd": 1278.0,
+      "win_pct": 53.9
+     },
+     {
+      "name": "2026Jul1-Oct16",
+      "trades": 44,
+      "per_week": 2.85,
+      "pf": 2.89,
+      "net": 7817.0,
+      "usd_month": 2203.0,
+      "max_dd": 1188.0,
+      "win_pct": 56.8
+     },
+     {
+      "name": "FRESH Oct17-Dec17 (ATLAS ledger to Dec 2)",
+      "trades": 22,
+      "per_week": 3.28,
+      "pf": 3.18,
+      "net": 6714.0,
+      "usd_month": 4349.0,
+      "max_dd": 1303.0,
+      "win_pct": 45.5
+     }
+    ],
+    "skips": 151
+   }
+  ],
+  "variants": 3,
+  "periods": [
+   {
+    "name": "2021-10..2025-12",
+    "trades": 645,
+    "per_week": 3.82,
+    "pf": 0.98,
+    "net": -2162.0,
+    "usd_month": -56.0,
+    "max_dd": 16094.0,
+    "win_pct": 35.5
+   },
+   {
+    "name": "2026H1",
+    "trades": 101,
+    "per_week": 3.91,
+    "pf": 2.77,
+    "net": 21174.0,
+    "usd_month": 3561.0,
+    "max_dd": 1278.0,
+    "win_pct": 52.5
+   },
+   {
+    "name": "2026Jul1-Oct16",
+    "trades": 41,
+    "per_week": 2.66,
+    "pf": 2.93,
+    "net": 7867.0,
+    "usd_month": 2217.0,
+    "max_dd": 1224.0,
+    "win_pct": 56.1
+   },
+   {
+    "name": "FRESH Oct17-Dec17 (ATLAS ledger to Dec 2)",
+    "trades": 21,
+    "per_week": 3.13,
+    "pf": 3.47,
+    "net": 6974.0,
+    "usd_month": 4517.0,
+    "max_dd": 1280.0,
+    "win_pct": 47.6
+   }
+  ],
+  "unfiltered_periods": [
+   {
+    "name": "2021-10..2025-12",
+    "trades": 784,
+    "per_week": 4.64,
+    "pf": 1.01,
+    "net": 1683.0,
+    "usd_month": 43.0,
+    "max_dd": 12417.0,
+    "win_pct": 36.6
+   },
+   {
+    "name": "2026H1",
+    "trades": 104,
+    "per_week": 4.02,
+    "pf": 2.95,
+    "net": 23822.0,
+    "usd_month": 4006.0,
+    "max_dd": 1278.0,
+    "win_pct": 52.9
+   },
+   {
+    "name": "2026Jul1-Oct16",
+    "trades": 46,
+    "per_week": 2.98,
+    "pf": 2.73,
+    "net": 7597.0,
+    "usd_month": 2141.0,
+    "max_dd": 1224.0,
+    "win_pct": 56.5
+   },
+   {
+    "name": "FRESH Oct17-Dec17 (ATLAS ledger to Dec 2)",
+    "trades": 22,
+    "per_week": 3.28,
+    "pf": 3.18,
+    "net": 6714.0,
+    "usd_month": 4349.0,
+    "max_dd": 1303.0,
+    "win_pct": 45.5
+   }
+  ],
+  "es": {
+   "net_2021_25": null,
+   "note": "filter on ATLAS (NQ) only"
+  },
+  "placebo_p_side": 0.6217,
+  "placebo_p_time": null,
+  "placebo_note": "random-skip placebo (same skips per month, 2,000 draws)",
+  "dsr": null,
+  "month_share_max": 0.197,
+  "eval": {
+   "p50k": 45.7,
+   "days50k": 22,
+   "p25k": 37.6,
+   "days25k": 7,
+   "p50k_40d": 39.0,
+   "p25k_40d": 37.6
+  },
+  "eval_unfiltered": {
+   "p50k": 48.1,
+   "days50k": 20,
+   "p25k": 38.2,
+   "days25k": 6,
+   "p50k_40d": 41.9,
+   "p25k_40d": 38.0
+  },
+  "corr_live": {
+   "lit_usd": 0.13,
+   "atlas_usd": 0.794,
+   "bots_usd": 0.717,
+   "days": 1042
+  },
+  "oos_start": "2022-10-06",
+  "oos_ic": 0.0571,
+  "role": "filter",
+  "prop_note": "fits every MFFU account (ATLAS is intraday)",
+  "verdict": "FAIL",
+  "why": "filter vs all ATLAS by period net: -2162 vs +1683 / +21174 vs +23822 / +7867 vs +7597 / +6974 vs +6714; total +33853 vs +39816; random-skip p 0.6217; IC 0.0571; skips 148 of 956",
+  "rerun": "python -X utf8 research/foundry/s-ml/run_ml.py ML5"
+ }
+]

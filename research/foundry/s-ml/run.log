@@ -1,0 +1,12 @@
+ES-NQ spread feature OFF (ES intraday only from 2025-04-14), as PREREG says
+== ML1 Daily direction, logistic (triple barrier 1 sigma, 09:30 -> 15:55)  features=19  events=1316
+   AUC 0.5045 hit 0.5139  trades 339  stand-aside months 21/49  verdict FAIL: periods fail: 2021-10..2025-12 PF 0.96 net -783, 2026Jul1-Oct16 PF 0.6 net -881; placebo side p 0.5473; placebo time p 0.6269; DSR 0.0327; ES Apr-Dec 2025 net +0; a neighbour loses 2021-25: -1507 / -2100; month share None
+== ML2 Daily direction, gradient boosting (triple barrier 1 sigma, 09:30 -> 15:55)  features=19  events=1316
+   AUC 0.4954 hit 0.5081  trades 263  stand-aside months 28/49  verdict FAIL: periods fail: 2021-10..2025-12 PF 0.92 net -1091, 2026H1 PF 1.14 net +1033, FRESH Oct17-Dec17 PF 0.86 net -239; placebo side p 0.3781; placebo time p 0.3134; DSR 0.0574; ES Apr-Dec 2025 net -729; a neighbour loses 2021-25: -251 / -5560; month share 2.112
+== ML3 Hourly direction 10:00-15:00, logistic (triple barrier 1 sigma, 60 min)  features=25  events=6530
+   AUC 0.525 hit 0.5216  trades 1085  stand-aside months 14/50  verdict FAIL: periods fail: 2021-10..2025-12 PF 0.96 net -2625, 2026H1 PF 0.42 net -2656; placebo time p 0.0746; DSR 0.0678; month share 1.076
+== ML4 Hourly direction 10:00-15:00, gradient boosting (triple barrier 1 sigma, 60 min)  features=25  events=6530
+   AUC 0.5228 hit 0.5138  trades 1956  stand-aside months 7/50  verdict FAIL: periods fail: 2021-10..2025-12 PF 0.96 net -5408, 2026H1 PF 0.91 net -1492, 2026Jul1-Oct16 PF 1.11 net +812; placebo side p 0.2587; placebo time p 0.398; DSR 0.012; ES Apr-Dec 2025 net -47; a neighbour loses 2021-25: -372 / +5242; month share None
+== ML5 Meta-label live ATLAS signals (take / skip), boosting regressor on trade R  trades=1124  features=57
+   FAIL: filter vs all ATLAS by period net: -2162 vs +1683 / +21174 vs +23822 / +7867 vs +7597 / +6974 vs +6714; total +33853 vs +39816; random-skip p 0.6217; IC 0.0571; skips 148 of 956
+wrote results.json
