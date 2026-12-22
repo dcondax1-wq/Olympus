@@ -1,7 +1,7 @@
 {
  "v": 1,
  "title": "ZEUS this week",
- "built": "2026-12-21 19:11 ET",
+ "built": "2026-12-21 19:14 ET",
  "built_by": "tools/weekly_review.py",
  "week": {
   "from": "2026-12-21",
@@ -200,16 +200,16 @@
   "line": "Edge health: RED · last 40 sessions PF 0.02 vs 2026 H1 3.91 · data to Dec 16"
  },
  "changes": {
-  "n": 123,
+  "n": 124,
   "items": [
+   "JARVIS search index rebuilt before publish",
    "site data: rebuilt for this ship, hidden bots out of the public copies (tools/ship.py)",
    "vault: rebuilt for this landing (tools/obsidian_brain.py)",
    "Finder 18:30 ET: PC took the retry update (sign-in fix in); owner step back to one click",
    "STATE + LEDGER: PC not reading control commands since the 16:14 update; owner step = UPDATE.bat...",
    "EXPORT ALL: a dead saved GitHub sign-in no longer blocks the window at the PC",
    "run_everything: never ask for 'Connect on startup'",
-   "Kalshi cloud paper: 2026-12-21 (21 live-leg bets +$2.83; all legs 35 bets -$9.75)",
-   "LEDGER: 12-21 16:33 ET check"
+   "Kalshi cloud paper: 2026-12-21 (21 live-leg bets +$2.83; all legs 35 bets -$9.75)"
   ]
  },
  "next": {
