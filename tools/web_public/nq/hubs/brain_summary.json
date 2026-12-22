@@ -1,7 +1,7 @@
 {
  "v": 1,
  "asof": "2026-12-21T20:52:41-05:00",
- "total": 1475,
+ "total": 1478,
  "areas": [
   {
    "id": "markets",
@@ -18,7 +18,7 @@
   {
    "id": "research",
    "label": "Research",
-   "n": 369,
+   "n": 372,
    "new7": 16
   },
   {
@@ -43,14 +43,14 @@
   },
   {
    "area": "research",
-   "text": "The finder loop logged 20 entries: 5 fixed.",
-   "from": "Finder loop ledger",
-   "day": "2026-12-21"
+   "text": "New research: Foundry wave 2 (research).",
+   "from": "Research write-ups",
+   "day": "2026-12-22"
   },
   {
    "area": "research",
-   "text": "New research: Foundry (research).",
-   "from": "Research write-ups",
+   "text": "The finder loop logged 20 entries: 5 fixed.",
+   "from": "Finder loop ledger",
    "day": "2026-12-21"
   },
   {
@@ -122,5 +122,5 @@
    "day": "2026-12-21"
   }
  ],
- "headline": "Olympus' brain: 1,475 linked notes, 54 new this week. Latest: Dealers lean lower: 27,975.75 (VWAP -2 sigma) is the most likely visit at 54%. Distance and volatility decide it, not the level type. No level reliably stops price: first touches reject about 45%..."
+ "headline": "Olympus' brain: 1,478 linked notes, 54 new this week. Latest: Dealers lean lower: 27,975.75 (VWAP -2 sigma) is the most likely visit at 54%. Distance and volatility decide it, not the level type. No level reliably stops price: first touches reject about 45%..."
 }
