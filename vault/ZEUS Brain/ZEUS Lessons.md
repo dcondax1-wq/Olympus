@@ -71,7 +71,7 @@ _Built 2026-11-19 01:42, research/anatomy/explain.json._
 
 ## Rejected idea families
 
-315 entries from docs/TESTED_AND_REJECTED.md, newest first.
+317 entries from docs/TESTED_AND_REJECTED.md, newest first.
 
 - **2026-12-22 FOUNDRY W2 s-volbreak WVBD Williams volatility breakout, single CME ...**
 - **2026-12-22 FOUNDRY W2 s-volbreak NR7D Crabel NR7 breakout, next CME session ...**
@@ -95,6 +95,8 @@ _Built 2026-11-19 01:42, research/anatomy/explain.json._
 - **2026-12-22 FOUNDRY s-atlasx X2 live ATLAS MACD** · [[ATLAS]]
 - **2026-12-22 FOUNDRY s-atlasx X3 live ATLAS EMA** · [[ATLAS]]
 - **2026-12-22 FOUNDRY s-atlasx X1 live ATLAS EMA in Asia 18:00-02:00: NOT ...** · [[ATLAS]]
+- **2026-12-22 FOUNDRY W2 T1 turn of the month as single sessions, NYSE days ...**
+- **2026-12-22 FOUNDRY W2 T2 pre-holiday as one session, last NYSE day before each ...**
 - **2026-12-22 FOUNDRY W2 K1 monthly effect, long trading days -1..+9**
 - **2026-12-22 FOUNDRY W2 K2 dash for cash, short the month-end liquidity-sale day ...**
 - **2026-12-22 FOUNDRY W2 K3 lunar cycle, long +-7 calendar days around each new ...**
