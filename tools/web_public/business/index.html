@@ -27,7 +27,7 @@
 <script src="../olympus/gate-nav.js?v=g29" defer></script>
 <link rel="prefetch" href="../olympus/sfx.js?v=s4" as="script"><!-- the sound engine loads after the page (olympus.js) -->
 <script>(function () { var r = document.documentElement.style; r.setProperty('--oly-accent', '#4baff1'); r.setProperty('--oly-accent-rgb', '200, 162, 74'); })();</script>
-<link rel="stylesheet" href="business.css?v=7">
+<link rel="stylesheet" href="business.css?v=8">
 <link rel="stylesheet" href="dashkit.css?v=2fg"><!-- night-revamp-dash: the Money charts + live cards (dashkit.js) -->
 <link rel="stylesheet" href="../olympus/shell.css?v=s8"><!-- day-arenas: the one design layer, loaded last -->
 <link rel="stylesheet" href="../renaissance/skin/money.css?v=2">
@@ -46,18 +46,18 @@
 
   <a class="ag-card card door2 mffu-top" href="mffu.html" style="display:grid;margin:0 0 12px"><h2>My accounts (MFFU view) &rarr;</h2><p class="note">Every MFFU account the way MFFU shows it: status, start date, balance, floor, target, days, payout. Live from your PC.</p></a>
   <nav class="doors" aria-label="Business pages">
-    <a class="ag-card card door2" href="accounts.html"><h2>My Accounts &rarr;</h2><p class="note">Each eval: $ to pass, $ room left, what to buy next.</p></a>
-    <a class="ag-card card door2" href="taxes.html"><h2>Taxes &rarr;</h2><p class="note">What to set aside, and when to pay.</p></a>
-    <a class="ag-card card door2" href="security.html"><h2>Security &rarr;</h2><p class="note">Lock your accounts in 7 steps.</p></a>
-    <a class="ag-card card door2" href="schedule.html"><h2>Work week &rarr;</h2><p class="note">When to check the PC, review, ask for payouts.</p></a>
-    <a class="ag-card card door2" href="week.html"><h2>ZEUS this week &rarr;</h2><p class="note">Friday review: $ per account, Zlarior and ATLAS vs 2026, next week's news and decisions.</p></a>
-    <a class="ag-card card door2" href="handclose.html"><h2>Hand-close cost &rarr;</h2><p class="note">What closing by hand cost or saved you, in $, against the bot's own stop and target.</p></a>
-    <a class="ag-card card door2" href="shadow.html"><h2>Paper shadow &rarr;</h2><p class="note">Forward paper trades of the research strategies, 1 micro each. Real results before any real money.</p></a>
-    <a class="ag-card card door2" href="lab.html"><h2>ZEUS Lab &rarr;</h2><p class="note">Ideas the bots test on their own. Nothing changes without your yes.</p></a>
-    <a class="ag-card card door2" href="goals.html"><h2>Goals &rarr;</h2><p class="note">This week's steps, the money ladder with dates, the rules, your decisions.</p></a>
-    <a class="ag-card card door2" href="plan.html"><h2>Money plan &rarr;</h2><p class="note">Each account: chance to pass and when, the first payout and how much, the next buy, $ a month; every decision in $.</p></a>
-    <a class="ag-card card door2" href="work.html"><h2>More work &rarr;</h2><p class="note">Side income ranked by $ a month, the website plan, scams to skip.</p></a>
-    <a class="ag-card card door2" href="../widget/"><h2>iPhone widget &rarr;</h2><p class="note">Your accounts on the Home Screen (small, medium, large), free. Or the big Glance page.</p></a>
+    <a class="door2" href="accounts.html"><h2>My Accounts &rarr;</h2><p class="note">Each eval: $ to pass, $ room left, what to buy next.</p></a>
+    <a class="door2" href="taxes.html"><h2>Taxes &rarr;</h2><p class="note">What to set aside, and when to pay.</p></a>
+    <a class="door2" href="security.html"><h2>Security &rarr;</h2><p class="note">Lock your accounts in 7 steps.</p></a>
+    <a class="door2" href="schedule.html"><h2>Work week &rarr;</h2><p class="note">When to check the PC, review, ask for payouts.</p></a>
+    <a class="door2" href="week.html"><h2>ZEUS this week &rarr;</h2><p class="note">Friday review: $ per account, Zlarior and ATLAS vs 2026, next week's news and decisions.</p></a>
+    <a class="door2" href="handclose.html"><h2>Hand-close cost &rarr;</h2><p class="note">What closing by hand cost or saved you, in $, against the bot's own stop and target.</p></a>
+    <a class="door2" href="shadow.html"><h2>Paper shadow &rarr;</h2><p class="note">Forward paper trades of the research strategies, 1 micro each. Real results before any real money.</p></a>
+    <a class="door2" href="lab.html"><h2>ZEUS Lab &rarr;</h2><p class="note">Ideas the bots test on their own. Nothing changes without your yes.</p></a>
+    <a class="door2" href="goals.html"><h2>Goals &rarr;</h2><p class="note">This week's steps, the money ladder with dates, the rules, your decisions.</p></a>
+    <a class="door2" href="plan.html"><h2>Money plan &rarr;</h2><p class="note">Each account: chance to pass and when, the first payout and how much, the next buy, $ a month; every decision in $.</p></a>
+    <a class="door2" href="work.html"><h2>More work &rarr;</h2><p class="note">Side income ranked by $ a month, the website plan, scams to skip.</p></a>
+    <a class="door2" href="../widget/"><h2>iPhone widget &rarr;</h2><p class="note">Your accounts on the Home Screen (small, medium, large), free. Or the big Glance page.</p></a>
   </nav>
 
   <section class="ag-card card door" aria-labelledby="doorH">
@@ -85,6 +85,7 @@
     <div id="ready"></div>
   </section>
 
+  <!-- design wave 12-22 (owner 12-21 "over congested"): the long tail folds away; every section, id and number stays inside -->
   <section class="ag-card card" id="hero" aria-labelledby="heroH">
     <div class="row"><h2 id="heroH">Side work, all together</h2><span class="pill warn">ESTIMATE</span></div>
     <p class="big ag-num" id="heroM3">-</p>
@@ -93,6 +94,7 @@
     <p class="note">An estimate is not income. "Real" means money that actually came in.</p>
   </section>
 
+  <details class="ag-card card bizfold" id="bizMore"><summary><span>More: each idea in $, the models, costs, prices, start plan, rules</span></summary>
   <section class="ag-card card" aria-labelledby="tblH">
     <h2 id="tblH">Each idea: $ a month (estimate)</h2>
     <table class="tbl" id="tbl"><thead><tr><th>Idea</th><th class="n">Month 1</th><th class="n">Month 3</th><th class="n">Hours / week</th></tr></thead><tbody></tbody></table>
@@ -136,6 +138,8 @@
     <h2 id="rulesH">Rules we keep</h2>
     <ul id="rules" class="note"></ul>
   </section>
+
+  </details>
 
   <p class="foot">This page only reads. It never trades, posts, emails or calls anyone.</p>
   <nav class="folded" aria-label="Money views folded into Business"><a href="../harmonia/">Harmonia: balance</a><a href="../mint/">Mint: five streams</a></nav>

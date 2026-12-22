@@ -203,3 +203,11 @@ html .oly-ask-btn { bottom: calc(var(--sb, env(safe-area-inset-bottom, 0px)) + 9
    title block: under it again, not behind its text (the light look keeps the vault a dark 3D scene, so the subtitle must not sit on it) */
 html[data-oc]:not(.framed):not([data-oc-framed]) #vault { top: calc(var(--st) + 180px); }
 html[data-oc]:not(.framed):not([data-oc-framed]) #app .hero { margin-top: 252px; }   /* the coin pile stays clear of the hero card */
+
+/* DESIGN WAVE 12-22 (owner 12-21 "make it look professional"): the 3D vault fades out on every side (no hard square edge
+   around the scene), and the page ends with room under the last line so the + button never sits on text. */
+#vault { -webkit-mask-image: radial-gradient(ellipse 34% 38% at 56% 58%, #000 50%, transparent 100%); mask-image: radial-gradient(ellipse 34% 38% at 56% 58%, #000 50%, transparent 100%); }
+/* the scene is drawn dark (3D views stay dark): in light mode it would sit as a black smudge on white, so it steps aside there and the money card moves up */
+html[data-scheme="light"] #vault { display: none; }
+html[data-scheme="light"]:not(#lg-x) #app .hero { margin-top: 16px; }
+#app { padding-bottom: calc(var(--sb, 0px) + 112px); }

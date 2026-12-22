@@ -43,3 +43,15 @@ html[data-scheme="light"] .w-chart { color: #1C6FA6; background: rgb(75 175 241 
 html[data-scheme="light"] .pfc { box-shadow: inset 0 0 0 1px rgb(var(--rgb) / .6), inset 0 1px 0 rgb(255 255 255 / .14), 0 8px 22px -10px rgb(var(--rgb) / .6); }
 body.w-searching .pfc { display: none; }
 @media (prefers-reduced-motion: reduce) { .pfc:active, .w-chart:active { transform: none; } }
+
+/* CALM PASS (design wave night 12-22): no outer glow, a fainter line pattern, a flat sparkline, and the safety line ("picks can lose
+   money") at 13 px and allowed to wrap: never cut off. */
+.pfc { box-shadow: inset 0 0 0 1px rgb(var(--rgb) / .45), inset 0 1px 0 rgb(255 255 255 / .10); padding: 8px 14px; row-gap: 4px; margin-bottom: 8px; }
+html[data-scheme="light"] .pfc { box-shadow: inset 0 0 0 1px rgb(var(--rgb) / .5), inset 0 1px 0 rgb(255 255 255 / .12), 0 6px 16px -10px rgb(0 0 0 / .45); }
+.pfc::before { opacity: .28; }
+.pfc-h { font-size: 13px; line-height: 1.2; white-space: normal; color: rgb(255 255 255 / .72); }
+.pfc-tr { font-size: 13px; }
+.pfc-spark .p { filter: none; }
+.w-chart { box-shadow: inset 0 0 0 1px rgb(75 175 241 / .6); }
+html[data-scheme="light"] .w-chart { box-shadow: inset 0 0 0 1px rgb(28 111 166 / .55); }
+.w-hd .w-date { font-size: 13px; }
