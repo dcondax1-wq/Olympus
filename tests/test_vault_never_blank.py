@@ -50,8 +50,13 @@ def run(pw, args, init=None, wait=6000, block_kit=False, probe=STATE):
             p.route("**/olympus/nqfx.js*", lambda r: r.abort())
         p.goto(f"{ORIGIN}/nq/index.html?at={at}")
         p.wait_for_timeout(2500)
-        p.evaluate("document.getElementById('vaultCard') && document.getElementById('vaultCard').scrollIntoView({block: 'center'})")
+        # 12-22: the cards above fill in after the first scroll and push the vault ~8,000 px down (it was never on screen, so the kit never
+        # came): keep it in view the way a person scrolls to it, then the same wait as before
+        for _ in range(4):
+            p.evaluate("document.getElementById('vaultCard') && document.getElementById('vaultCard').scrollIntoView({block: 'center'})")
+            p.wait_for_timeout(500)
         p.wait_for_timeout(wait)
+        p.evaluate("document.getElementById('vaultCard') && document.getElementById('vaultCard').scrollIntoView({block: 'center'})")
         s = p.evaluate(probe)
         e = [x for x in errs if "WebGL" not in x and "webgl" not in x]
         ctx.close()

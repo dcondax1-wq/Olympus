@@ -104,10 +104,11 @@ def test_core():
     c = {x[0]: x for x in o["cards"]}
     check("b. today's case: 50K $52,079 balance, $921 to pass (69%), ✓ NinjaTrader; room $2,000 kept for the line",
           c["zlarior"][1:8] == ["$52,079", "balance", "$921 to pass", "NinjaTrader", False, 69, "$921"] and c["zlarior"][8] == 2000, c["zlarior"])
-    check("b. ATLAS funded in MFFU's terms: $883 MFFU balance, $1,217 to payout (42% of $2,100)",
-          c["atlas"][1:7] == ["$883", "MFFU balance", "$1,217 to payout", "NinjaTrader", False, 42], c["atlas"])
+    # owner 2026-11-23 (docs/ACCOUNT_RULES.md): the first payout at MFFU's minimum: $250 at $1,350 profit (then $1,000 at $2,100)
+    check("b. ATLAS funded in MFFU's terms: $883 MFFU balance, $467 to payout (65% of the $1,350 first payout)",
+          c["atlas"][1:7] == ["$883", "MFFU balance", "$467 to payout", "NinjaTrader", False, 65], c["atlas"])
     check("b. 25K #2: $618 to pass, no source chip when the PC did not say", c["fresh25"][3] == "$618 to pass" and c["fresh25"][4] == "", c["fresh25"])
-    check("b. the bar's hint says what 100% means", o["hint"][0] == "pass at +$3,000" and o["hint"][1].startswith("payout goal: $2,100 of profit, then ask $1,000"), o["hint"])
+    check("b. the bar's hint says what 100% means", o["hint"][0] == "pass at +$3,000" and o["hint"][1].startswith("payout goal: $1,350 of profit, then ask $250"), o["hint"])   # owner 11-23: first payout $250 at $1,350
     check("b. today in the hero = +$1,016 + $0 + $339 = $1,355", o["today"] == 1355, o["today"])
     check("b. a 5-hour-old report: every card flagged old (shown as 'last known')", o["old"] == [True, True, True], o["old"])
     check("b. words: Target reached / Payout ready / no numbers = no goal, '-' / a funded loss -$113",
@@ -142,11 +143,19 @@ def test_browser():
                 p.wait_for_timeout(1200)
                 s = p.evaluate(SNAP)
                 t = " | ".join(s["text"])
-                check(f"c. {w}: 3 clean cards (balance, today, $ to pass / to payout, room, age), no ring",
-                      s["n"] == 3 and s["rings"] == 0 and "$50,420" in t and "+$312 today" in t and "$2,580 to pass" in t and "$1,890 to payout" in t
+                # 12-22: the owner's two Rapid EOD 25Ks (bought 11-19 / 12-03) are on the plan too: their cards say 'no PC numbers' (no $ made up);
+                # owner 11-23: ATLAS's first payout is at $1,350 ($210 -> $1,140 to go)
+                nums = [x for x in s["text"] if "no PC numbers" not in x]
+                check(f"c. {w}: 3 clean cards with numbers (balance, today, $ to pass / to payout, room, age), the rest 'no PC numbers' with no $, no ring",
+                      len(nums) == 3 and s["n"] >= 3 and all("$" not in x for x in s["text"] if x not in nums) and s["rings"] == 0 and "$50,420" in t and "+$312 today" in t and "$2,580 to pass" in t and "$1,140 to payout" in t
                       and "MFFU balance" in t and "room $1,420" in t, s["text"])
-                check(f"c. {w}: ✓ NinjaTrader on the 2 nt accounts, 'bot's book' on the other; one slim bar per card (<= 6 px)",
-                      s["nt"] == 2 and s["bot"] == 1 and len(s["bars"]) == 3 and 0 < s["barH"] <= 6, (s["nt"], s["bot"], s["bars"], s["barH"]))
+                # cinema look A (nq/cinema.css v6): '#hero .hx-accts{display:none}', the account rows moved out of the first screen; the bar is
+                # only measured where it is drawn, and the hidden case is said out loud (never a silent pass)
+                cine = p.evaluate("getComputedStyle(document.querySelector('#hero .hx-accts')).display === 'none'")
+                if cine:
+                    print(f"  note c. {w}: the account rows are hidden by cinema.css (look A): bar height not measured")
+                check(f"c. {w}: ✓ NinjaTrader on the 2 nt accounts, 'bot's book' on the other; one slim bar per card (<= 6 px where drawn)",
+                      s["nt"] == 2 and s["bot"] == 1 and len(s["bars"]) == 3 and (cine or 0 < s["barH"] <= 6), (s["nt"], s["bot"], s["bars"], s["barH"], cine))
                 bad = [x for x in AK.taps(p) if "hx-" in x or "hero" in x]
                 check(f"c. {w}: no sideways scroll, hero taps >= 44 px, no page error", AK.no_sideways(p) and not bad and not errs, (bad, errs[:3]))
                 ctx.close()
@@ -155,8 +164,8 @@ def test_browser():
             p.wait_for_function("document.querySelectorAll('#hero .hx-acc .hx-bal-v').length >= 3", timeout=60000)
             p.wait_for_timeout(800)
             s = p.evaluate(SNAP)
-            check("c. a 5-hour-silent PC: every card says 'last known' and is dimmed (old numbers never shown as today's)",
-                  s["old"] == 3 and all("last known" in x for x in s["text"]), s["text"])
+            check("c. a 5-hour-silent PC: every card with numbers says 'last known' and is dimmed (old numbers never shown as today's)",
+                  s["old"] == 3 and all("last known" in x for x in s["text"] if "no PC numbers" not in x) and sum("no PC numbers" not in x for x in s["text"]) == 3, s["text"])
             ctx.close()
     finally:
         srv.shutdown()
