@@ -71,8 +71,14 @@ _Built 2026-11-19 01:42, research/anatomy/explain.json._
 
 ## Rejected idea families
 
-275 entries from docs/TESTED_AND_REJECTED.md, newest first.
+281 entries from docs/TESTED_AND_REJECTED.md, newest first.
 
+- **2026-12-22 FOUNDRY W2 s-volbreak WVB Williams volatility breakout, swing ...**
+- **2026-12-22 FOUNDRY W2 s-volbreak NR7S Crabel NR7 breakout, 3-session hold ...**
+- **2026-12-22 FOUNDRY W2 s-volbreak NR4S Crabel NR4 breakout, 3-session hold ...**
+- **2026-12-22 FOUNDRY W2 s-volbreak IDNR4S ID/NR4 breakout, 3-session hold ...**
+- **2026-12-22 FOUNDRY W2 s-volbreak KC10 Keltner 10-day moving-average rule ...**
+- **2026-12-22 FOUNDRY W2 s-volbreak ATRC ATR channel breakout EMA20 +/- 2 ATR10 ...**
 - **2026-12-21 FOUNDRY cross-market / relative value**
 - **2026-12-21 FOUNDRY auction D80 80% rule**
 - **2026-12-21 FOUNDRY auction VAA Value-area acceptance ...**
