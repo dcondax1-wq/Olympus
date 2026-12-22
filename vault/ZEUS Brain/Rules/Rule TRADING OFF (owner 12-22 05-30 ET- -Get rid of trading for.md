@@ -7,9 +7,10 @@ type: "rule"
 # Hard rule: TRADING OFF (owner 12-22 05:30 ET: "Get rid of trading for ...
 
 > [!warning] Never broken
-> **TRADING OFF (owner 12-22 05:30 ET: "Get rid of trading for now. Don't take trades at all"):** remote pause on every account until Tue 01-05 (renew before then while off). Never lift it, never give BOTS_BACK / START BOT as a next click; only his own words turn trading back on.
+> **TRADING OFF (owner 12-22 05:30 ET: "Get rid of trading for now. Don't take trades at all"), EXCEPT the 7-day keep-alive (owner 12-22 ~06:50 ET: "Keep the accounts alive with the keep-alive trades"):** remote pause on every strategy until Tue 01-05 (renew while off). Never lift it for strategies; the bot stays running only for the 1-MNQ keep-alive; only his own words turn trading back on.
 
 ## Touches
 
+- [[ZEUS State]]
 
 [[ZEUS Rules]] · [[ZEUS Home]]
