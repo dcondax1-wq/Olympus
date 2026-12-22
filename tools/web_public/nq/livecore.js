@@ -59,6 +59,12 @@ const addDays = (s, n) => { const d = new Date(s + 'T12:00:00Z'); d.setUTCDate(d
 export function weekStart(s) { if (!/^\d{4}-\d{2}-\d{2}$/.test(String(s))) return ''; const wd = new Date(s + 'T12:00:00Z').getUTCDay(); return addDays(s, -((wd + 6) % 7)); }
 
 // ------------------------------------------------------------------------------------------------ the PC and the bots in plain words
+/** day-1222-f-truth: the owner's entry pause (pc_feed.js lays it in as lite.ep): {until, label, ka} while it runs, else null */
+export function pausedOf(lite, nowS) {
+  const e = obj(obj(lite).ep), now = num(nowS) || Date.now() / 1000;
+  return num(e.until) !== null && now < e.until ? { until: e.until, label: String(e.label || ''), ka: e.ka === true ? true : e.ka === false ? false : null } : null;
+}
+
 export function health(lite, nowS) {
   const L = obj(lite), rep = obj(L.reporter), rt = num(rep.t) ?? num(L.t);
   const ageS = rt === null ? null : Math.max(0, nowS - rt), level = lvlOf(ageS);
@@ -83,13 +89,16 @@ export function health(lite, nowS) {
     for (const g of glance) if (g.id !== 'blitz') bots.push({ id: g.id, name: str(g.name || BOT_NAME[g.id] || g.id, 16), state: g.armed ? 'armed' : g.on ? 'on' : 'off',
       text: g.armed ? `ON, armed${g.mode && /live/i.test(g.mode) ? ' (LIVE)' : ''}` : g.on ? 'ON, NOT armed' : 'OFF' });
   }
+  const ep = pausedOf(lite, nowS);
+  if (ep) for (const b of bots) if (b.state === 'armed') b.text = `running, paused until ${ep.label}`;
+  if (ep) add('ok', `No new trades until ${ep.label} (your call).${ep.ka === true ? ' The 7-day keep-alive (1 MNQ) stays on.' : ''}`);
   for (const b of bots) if (b.state === 'on') add('warn', `${b.name} is running but NOT armed: no orders until you type the phrase on the PC.`);
   const v = obj(L.pc_verdict);
   if (v.level === 'bad' && v.reason) add('bad', v.reason, 200);          // the PC's own verdict says why it is red: say it, not just the label
   const ok = level !== 'bad' && !lines.some((x) => x.level === 'bad');
   const title = level === 'bad' ? (ageS === null ? 'No report from your PC' : `PC silent ${ago(ageS)}`)
-    : !ok ? 'PC needs you' : v.label ? str(v.label, 40) : bots.some((b) => b.state === 'armed') ? 'Bots on and armed' : 'PC on';
-  return { pc, level: lines.some((x) => x.level === 'bad') ? 'bad' : lines.length ? 'warn' : 'ok', title, bots, lines, reason: str(v.reason, 90) };
+    : !ok ? 'PC needs you' : ep ? `Paused until ${ep.label}` : v.label ? str(v.label, 40) : bots.some((b) => b.state === 'armed') ? 'Bots on and armed' : 'PC on';
+  return { pc, level: lines.some((x) => x.level === 'bad') ? 'bad' : lines.some((x) => x.level !== 'ok') ? 'warn' : 'ok', title, bots, lines, reason: str(v.reason, 90), paused: ep };
 }
 
 // ------------------------------------------------------------------------------------------------ the price (the newest of the post / glance / bars)
@@ -375,9 +384,9 @@ export function build(input) {
   const inTrade = new Set(open ? open.accounts.map((a) => a.id) : []);
   const accounts = cards.map((c) => {
     const ids = IDS_OF[c.key] || [String(c.key)], bots = arr(c.bots).filter((b) => b.name !== 'BLITZ');
-    const st = bots.some((b) => b.state === 'armed') ? 'armed' : bots.some((b) => b.state === 'on') ? 'on' : bots.some((b) => b.state === 'off') ? 'off' : 'unknown';
+    const st = bots.some((b) => b.state === 'armed' || b.state === 'paused') ? 'armed' : bots.some((b) => b.state === 'on') ? 'on' : bots.some((b) => b.state === 'off') ? 'off' : 'unknown';
     const p = P.find((x) => x.key === c.key) || {};
-    return { key: c.key, name: c.name, stage: c.stage, state: st, stateText: { armed: 'ARMED', on: 'ON · not armed', off: 'OFF', unknown: 'not reported' }[st],
+    return { key: c.key, name: c.name, stage: c.stage, state: st, stateText: st === 'armed' && H.paused ? 'PAUSED' : { armed: 'ARMED', on: 'ON · not armed', off: 'OFF', unknown: 'not reported' }[st],
       today: c.today, todayLvl: c.todayLvl, balance: c.balance, balanceNote: c.balanceNote, room: c.room, roomOf: c.roomOf, roomFrac: c.roomFrac, roomLvl: c.roomLvl, roomNote: c.roomNote || '',
       goal: c.goal, ageText: c.ageText, ageLvl: c.has ? lvlOf(c.ageS) : 'bad', has: c.has, planned: c.planned, inTrade: ids.some((i) => inTrade.has(i)),
       week: p.week ?? null, month: p.month ?? null, monthN: p.monthN || 0, monthPartial: !!p.monthPartial, bots: bots.map((b) => b.name).join(' + '),

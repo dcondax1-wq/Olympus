@@ -270,7 +270,7 @@ export function createConnect(opts) {
     if (typeof o.model === 'function') return o.model();
     if (typeof window === 'undefined') return null;
     let Rv = window.REN && typeof window.REN.model === 'function' ? window.REN : null;
-    if (!Rv) { try { Rv = await import('../renaissance/ren-live.js?v=d12'); } catch (_) { Rv = null; } if (window.REN && typeof window.REN.model === 'function') Rv = window.REN; }
+    if (!Rv) { try { Rv = await import('../renaissance/ren-live.js?v=d13'); } catch (_) { Rv = null; } if (window.REN && typeof window.REN.model === 'function') Rv = window.REN; }
     if (!Rv || typeof Rv.model !== 'function') return null;
     const L = Rv.last || {}, s = Date.now() / 1000;
     if (L.m && L.raw && s - L.m.now < 120) return { m: L.m, raw: L.raw };

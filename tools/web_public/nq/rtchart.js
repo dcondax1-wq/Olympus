@@ -6,7 +6,7 @@
 //   paint    batched to requestAnimationFrame: series.update() of the touched bars only, never setData per trade
 // Never fake prices: no data = a plain sentence; an old price always shows its time and a STALE / QUIET / OFFLINE badge.
 // Public site (not the private link): no request to any market source at all; the page says where the live chart is.
-import * as L from './livecore.js?v=4e7';
+import * as L from './livecore.js?v=5';
 import * as P from './pricetruth.js?v=1';
 
 const LIB = 'vendor/lightweight-charts.standalone.production.js?v=5.2.1';

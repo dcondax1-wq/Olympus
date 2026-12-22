@@ -61,6 +61,117 @@
     }
     if (used) out.ext_t = Math.round(used);
     keepAliveDays(out);
+    entryPause(out);
+    return out;
+  }
+
+  // day-1222-f-truth (owner 12-22 05:30 ET: "Don't take trades at all", 06:50 ET: "Keep the accounts alive with the keep-alive trades"):
+  // the PC's remote entry pause (engine/entry_pause.py) blocks every strategy entry until its "until"; only the 7-day 1-MNQ keep-alive
+  // may fill. The PC's own verdict / glance / windows still say "TRADING YOUR EVAL" / armed / "next entry window Wed ...", so every page
+  // showed trading. ep = the post's "ep" when present ({until | u: epoch s, label | l, keepalive | ka}), else read from the GUARD event
+  // "new entries paused by you until Tue 05 Jan 00:00 ET" in ab.h / brd.ev. While it runs: out.ep = {until, label, ka, src}, the verdict
+  // says PAUSED, model_state / glance stage + wait / board windows say no new trades until the date. The PC's own words stay in *_pc.
+  const MON = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
+  const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MNAME = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const PAUSE_RX = /paused by you until (?:[A-Za-z]{3} )?(\d{1,2}) ([A-Za-z]{3})(?: (\d{1,2}):(\d{2}))?/;
+  function etOffsetH(y, m, d) {      // New York's UTC offset that day: -4 from the 2nd Sunday of March to the 1st Sunday of November, else -5
+    const nth = (mm, n) => { const f = new Date(Date.UTC(y, mm, 1)).getUTCDay(); return 1 + ((7 - f) % 7) + 7 * (n - 1); };
+    const k = m * 100 + d;
+    return k >= 200 + nth(2, 2) && k < 1000 + nth(10, 1) ? -4 : -5;
+  }
+  // f-bot's model_state (12-22): "Paused until Tue Jan 5 (keep-alive on) | LIT PAUSED ..." (month first)
+  const PAUSE_RX2 = /^Paused until (?:[A-Za-z]{3} )?([A-Za-z]{3}) (\d{1,2})(?: (\d{1,2}):(\d{2}))?/;
+  function pauseFromText(text, refS) {
+    let m = PAUSE_RX.exec(String(text || ''));
+    if (!m) { const k = PAUSE_RX2.exec(String(text || '')); if (k) m = [k[0], k[2], k[1], k[3], k[4]]; }
+    if (!m || MON[m[2].toLowerCase()] == null) return null;
+    const ref = new Date(refS * 1000), mo = MON[m[2].toLowerCase()], d = +m[1], hh = m[3] != null ? +m[3] : 0, mm = m[4] != null ? +m[4] : 0;
+    for (const y of [ref.getUTCFullYear(), ref.getUTCFullYear() + 1]) {
+      const u = Date.UTC(y, mo, d, hh - etOffsetH(y, mo, d), mm) / 1000;
+      if (u > refS - 86400 && u - refS < 40 * 86400) return u;
+    }
+    return null;
+  }
+  function pauseLabel(u) {          // 'Tue Jan 5' (00:00 ET = the start of that day: "until Tue Jan 5")
+    const y = new Date(u * 1000).getUTCFullYear(), off = etOffsetH(y, new Date(u * 1000).getUTCMonth(), new Date(u * 1000).getUTCDate());
+    const e = new Date((u + off * 3600) * 1000);
+    const hm = e.getUTCHours() || e.getUTCMinutes() ? ` ${e.getUTCHours()}:${String(e.getUTCMinutes()).padStart(2, '0')} ET` : '';
+    return `${DOW[e.getUTCDay()]} ${MNAME[e.getUTCMonth()]} ${e.getUTCDate()}${hm}`;
+  }
+  /** the post's ep.until: epoch s, or f-bot's "YYYY-MM-DD" (00:00 ET that day, or its "hm" HH:MM ET for a same-day pause) */
+  function epUntil(v, hm) {
+    if (okN(+v) && String(v).trim() !== '') return +v;
+    const d = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v || '')), h = /^(\d{1,2}):(\d{2})$/.exec(String(hm || ''));
+    if (!d) return null;
+    const y = +d[1], mo = +d[2] - 1, dd = +d[3];
+    return Date.UTC(y, mo, dd, (h ? +h[1] : 0) - etOffsetH(y, mo, dd), h ? +h[2] : 0) / 1000;
+  }
+  function pauseOf(j, nowS) {
+    if (!isObj(j)) return null;
+    const now = okN(+nowS) ? +nowS : Date.now() / 1000, t = okN(+j.t) ? +j.t : now;
+    if (isObj(j.ep) && j.ep.src) return now < +j.ep.until ? j.ep : null;          // already read
+    let until = null, ka = null, src = '';
+    if (isObj(j.ep)) {
+      until = epUntil(j.ep.until != null ? j.ep.until : j.ep.u, j.ep.hm);
+      ka = j.ep.keepalive != null ? j.ep.keepalive === true : j.ep.ka != null ? !!j.ep.ka : null;
+      src = 'ep';
+      if (!okN(until)) return null;                                               // the PC says: no pause (ep present, no until)
+    } else if (j.ep === null || j.ep === false) return null;
+    else {
+      const ev = [];
+      for (const h of isObj(j.ab) && Array.isArray(j.ab.h) ? j.ab.h : []) if (Array.isArray(h)) ev.push([+h[0] || 0, String(h[2] || '')]);
+      for (const h of isObj(j.brd) && Array.isArray(j.brd.ev) ? j.brd.ev : []) if (Array.isArray(h)) ev.push([+h[0] || 0, String(h[3] || '')]);
+      if (typeof j.model_state === 'string') ev.push([t, j.model_state]);   // f-bot's 'Paused until Tue Jan 5 (keep-alive on) | ...'
+      ev.sort((a, b) => b[0] - a[0]);
+      let lifted = false;
+      for (const [et, tx] of ev) {
+        if (/resume_entries (?:done|sent|ok)|entries resumed|pause lifted/i.test(tx)) { lifted = true; break; }   // a newer resume ends it
+        const u = pauseFromText(tx, et || t);
+        if (u) { until = u; src = 'guard'; break; }
+      }
+      // the post keeps only its last few events: a GUARD line that rolled off keeps the pause this phone saw, until its date
+      const MEMO = 'olympus.ep.v1';
+      try {
+        if (typeof localStorage !== 'undefined') {
+          if (lifted) localStorage.removeItem(MEMO);
+          else if (okN(until)) localStorage.setItem(MEMO, JSON.stringify({ until }));
+          else { const m = JSON.parse(localStorage.getItem(MEMO) || 'null'); if (isObj(m) && okN(+m.until) && +m.until > now) { until = +m.until; src = 'guard-memo'; } }
+        }
+      } catch (e) { /* private mode */ }
+    }
+    if (!okN(until) || now >= until) return null;
+    if (ka == null) {                                                             // keep-alive on = the PC's 7-day clock rows say on
+      const k7 = isObj(j.k7) && Array.isArray(j.k7.a) ? j.k7.a : [];
+      ka = k7.length ? k7.some((r) => isObj(r) && r.on === true) : null;
+    }
+    return { until: Math.round(until), label: pauseLabel(until), ka, src };
+  }
+  function pauseWords(ep) {
+    const ka = ep.ka === true ? 'Keep-alive on: 1 MNQ only when an account nears MFFU\'s 7-day limit.' : ep.ka === false ? 'Keep-alive OFF.' : '';
+    return { head: `Paused until ${ep.label}`, line: `No new trades until ${ep.label} (your call).` + (ka ? ' ' + ka : '') };
+  }
+  function entryPause(out, nowS) {
+    const ep = pauseOf(out, nowS);
+    if (!ep) { if (isObj(out.ep) && !out.ep.src) delete out.ep; return out; }
+    out.ep = ep;
+    const w = pauseWords(ep);
+    if (isObj(out.pc_verdict) && out.pc_verdict.code !== 'PAUSED' && !/STOP|OFF|SILENT|DOWN/i.test(String(out.pc_verdict.code || ''))) {
+      out.pc_verdict_pc = copy(out.pc_verdict);
+      out.pc_verdict = { ...out.pc_verdict, code: 'PAUSED', label: `PAUSED UNTIL ${ep.label.toUpperCase()}`, level: 'warn', reason: w.line };
+    }
+    const ms = `ALL ENTRIES PAUSED until ${ep.label} (your call)` + (ep.ka === true ? ' · keep-alive on' : '');
+    if (typeof out.model_state === 'string') { out.model_state_pc = out.model_state; out.model_state = ms; }
+    if (isObj(out.pc)) {
+      if (typeof out.pc.model_state === 'string') out.pc.model_state = ms;
+      const g = isObj(out.pc.glance) && Array.isArray(out.pc.glance.bots) ? out.pc.glance.bots : [];
+      for (const b of g) if (isObj(b)) { b.paused = ep.label; b.stage = w.head; b.wait = w.line; }
+    }
+    if (isObj(out.board)) for (const c of Object.values(out.board)) {
+      if (!isObj(c) || !('window' in c || 'waiting' in c)) continue;
+      c.paused = ep.label;
+      if (isObj(c.window)) c.window = { ...c.window, open: false, text: `no new entries until ${ep.label}` };
+      if (typeof c.waiting === 'string') c.waiting = w.line;
+    }
     return out;
   }
 
@@ -580,11 +691,12 @@
     const nl = { ...live, pc };
     if (age < FRESH_S && isObj(lite.pc_verdict)) nl.pc_verdict = lite.pc_verdict;
     if (isObj(lite.reporter)) nl.reporter = lite.reporter;
-    if (isObj(lite.ar)) nl.ar = { ...lite.ar };   // olyfx 2026-12-07: per account [on, armed]: the ONE armed field every screen counts
+    if (isObj(lite.ar)) nl.ar = { ...lite.ar };
+    if (isObj(lite.ep)) nl.ep = { ...lite.ep };   // day-1222-f-truth: the entry pause (merge / entryPause)   // olyfx 2026-12-07: per account [on, armed]: the ONE armed field every screen counts
     return { ...home, live: nl, board: boardOver(home.board, lite, now) };
   }
 
-  const API = { etFast, openUsd, liveRoom, FRESH_S, EXT_KIND, EXT_MAX_S, parseLatest, merge, keepAliveDays, feedUrls, fetchLatest, mergeBoard, boardOver, weekOf, cmeDay, toLive, overlayHome,
+  const API = { etFast, openUsd, liveRoom, FRESH_S, EXT_KIND, EXT_MAX_S, parseLatest, merge, keepAliveDays, entryPause, pauseOf, pauseWords, feedUrls, fetchLatest, mergeBoard, boardOver, weekOf, cmeDay, toLive, overlayHome,
     atTradesOf, daysOfTrades, accountsOver, eval50, payoutLines, homeOver, verifyText, keepSigned, canVerify, splitSig, feedKeys, keyCandidate, SKEW_S, MFFU, mffuView };
   root.PC_FEED = API;
   if (typeof module !== 'undefined' && module.exports) module.exports = API;

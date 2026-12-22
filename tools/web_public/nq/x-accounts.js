@@ -11,7 +11,7 @@
 // person's name; BLITZ / acctc / acctrb are never shown. Text only through textContent. Sends nothing, stores nothing.
 import * as D from './nqdesk.js?v=19e6m';
 import * as K7 from './clock7.js?v=4';
-import * as A from './acctcore.js?v=11';
+import * as A from './acctcore.js?v=12';
 import * as GM from './goals_model.js?v=1e6m';
 import * as ROI from './roicore.js?v=1e6';
 import { model as payModel, idleText, nice as payNice } from './payready.js?v=10';
@@ -828,7 +828,7 @@ function loadScript(src, test) {
 }
 async function load0(base, feed) {
   const F = isObj(feed) ? feed : {}, u = (p) => new URL(p, base).href;
-  await Promise.all([loadScript(u('../pc_feed.js?v=n14'), () => !!window.PC_FEED), loadScript(u('../business/payoutcoach.js?v=4'), () => !!window.PAYOUT_COACH)]);
+  await Promise.all([loadScript(u('../pc_feed.js?v=n15'), () => !!window.PC_FEED), loadScript(u('../business/payoutcoach.js?v=4'), () => !!window.PAYOUT_COACH)]);
   const lite = F.lite !== undefined ? F.lite : (async () => { const P = window.PC_FEED; if (!P || !P.fetchLatest) return null;
     try { return await Promise.race([P.fetchLatest({ feedUrl: u('../status_feed.json') }), new Promise((r) => setTimeout(() => r(null), 15000))]); } catch (_) { return null; } })();
   if (isObj(F.json)) EARLY = F.json;   // frame's ctx.feed.json: { '../home.json': Promise, ... }

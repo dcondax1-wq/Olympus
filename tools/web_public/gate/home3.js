@@ -30,6 +30,8 @@
     else if (open.length) {
       var o = open[0], p = num(o.pnl);
       out.bots = { v: 'IN A TRADE', s: o.name + ' ' + String(o.side || '').toLowerCase() + (p != null ? ' ' + moneyS(p) : ''), tone: 'live' }; out.level = 'trade';
+    } else if (N.paused && num(N.paused.until) > Date.now() / 1000) {   /* day-1222-f-truth: every strategy paused (your call), the keep-alive only */
+      out.bots = { v: 'Paused', s: 'until ' + N.paused.label + (N.paused.ka === true ? ' · keep-alive on' : '') + (quiet ? ' · PC quiet' : ''), tone: quiet ? 'warn' : '' }; out.level = 'idle';
     } else { out.bots = { v: 'Live · flat', s: (armed ? armed + ' armed, ' : '') + (quiet ? 'PC quiet' : 'scanning'), tone: quiet ? 'warn' : 'up' }; out.level = armed ? 'scan' : 'idle'; }
     var day = 0, has = false;
     cards.forEach(function (c) { var t = num(c.today); if (t != null) { day += t; has = true; } });
@@ -42,7 +44,7 @@
     }
     var inTrade = {}; open.forEach(function (o) { inTrade[o.key] = o; });
     out.cores = cards.map(function (c) {
-      var s = N.running === false || silent ? 'off' : inTrade[c.key] ? 'trade' : c.armed === true ? 'scan' : 'idle';
+      var s = N.running === false || silent ? 'off' : inTrade[c.key] ? 'trade' : c.armed === true && !(out.bots.v === 'Paused') ? 'scan' : 'idle';
       var t = num(c.today);
       return { key: c.key, name: String(c.name || c.key).replace(/\s*\(.*\)$/, '').slice(0, 18), s: s, today: t };
     });

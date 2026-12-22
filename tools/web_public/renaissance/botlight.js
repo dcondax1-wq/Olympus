@@ -36,6 +36,38 @@
     return ids.map((k) => ({ id: k, name: nameOf(k), on: !!ar[k][0], armed: !!ar[k][0] && !!ar[k][1] }));
   }
 
+  // day-1222-f-truth (owner 12-22: no trades until Tue Jan 5, the 7-day keep-alive stays): the PC's remote entry pause. The post's "ep"
+  // ({until | u, label | l, keepalive | ka}) when present, else its GUARD event "new entries paused by you until Tue 05 Jan 00:00 ET"
+  // (ext ab.h / brd.ev, kept in ext.ep by fold). While it runs the light says paused, never "armed" / "ATLAS trading".
+  const MON = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
+  const MNAME = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function pauseText(text, refS) {
+    let m = /paused by you until (?:([A-Za-z]{3}) )?(\d{1,2}) ([A-Za-z]{3})(?: (\d{1,2}):(\d{2}))?/.exec(String(text || ''));
+    if (!m) { const k = /^Paused until (?:([A-Za-z]{3}) )?([A-Za-z]{3}) (\d{1,2})(?: (\d{1,2}):(\d{2}))?/.exec(String(text || '')); if (k) m = [k[0], k[1], k[3], k[2], k[4], k[5]]; }
+    if (!m || MON[m[3].toLowerCase()] == null) return null;
+    const mo = MON[m[3].toLowerCase()], d = +m[2], off = mo >= 3 && mo <= 9 ? 4 : 5;     // ET -> UTC (summer 4, winter 5; Mar / Nov edges 1 h out)
+    for (const y of [new Date(refS * 1000).getUTCFullYear(), new Date(refS * 1000).getUTCFullYear() + 1]) {
+      const u = Date.UTC(y, mo, d, (m[4] != null ? +m[4] : 0) + off, m[5] != null ? +m[5] : 0) / 1000;
+      if (u > refS - 86400 && u - refS < 40 * 86400) return { until: u, label: `${m[1] ? m[1] + ' ' : ''}${MNAME[mo]} ${d}` };
+    }
+    return null;
+  }
+  /** the running pause {until, label, ka} or null: core.ep (the PC's own field, or the one pc_feed read) first, then the ext's GUARD event */
+  function pauseOf(core, ext, nowS) {
+    const c = obj(core), e = obj(c.ep), x = obj(ext);
+    let p = null;
+    if (isObj(c.ep)) {
+      // f-bot 12-22: {"until": "2027-01-05", "ka": true, "hm"?: "HH:MM"} (00:00 ET that day, or hm ET); an epoch still works
+      const v = e.until != null ? e.until : e.u, ds = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v)), hm = /^(\d{1,2}):(\d{2})$/.exec(String(e.hm || ''));
+      const u = ds ? pauseText(`paused by you until ${+ds[3]} ${MNAME[+ds[2] - 1]}${hm ? ` ${hm[1]}:${hm[2]}` : ''}`, Date.UTC(+ds[1], +ds[2] - 1, +ds[3]) / 1000 - 3600) : null;
+      if (u) u.label = `${new Date(Date.UTC(+ds[1], +ds[2] - 1, +ds[3], 12)).toUTCString().slice(0, 3)} ${u.label}${hm ? ` ${e.hm} ET` : ''}`;
+      const ut = u ? u.until : num(+v);
+      if (ut) p = { until: ut, label: (u && u.label) || String(e.label || e.l || '') || clock(ut), ka: e.keepalive != null ? e.keepalive === true : e.ka != null ? !!e.ka : null };
+    } else if (c.ep !== null && c.ep !== false && isObj(x.ep)) p = { ...x.ep };
+    const now = num(nowS) || Date.now() / 1000;
+    return p && num(p.until) && now < p.until ? p : null;
+  }
+
   /** 'YYYY-MM-DD' in New York for epoch seconds ('' when Intl fails) */
   function etDay(t) { try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date(t * 1000)); } catch (e) { return ''; } }
   /** the light from the newest core post. heardT = when ntfy got it (the PC's post time); nowS = now; offDays = pc_off.json's days (the
@@ -93,7 +125,14 @@
     const heard = `heard ${ago(age)}`;
     // owner 12-21: LIT paused on purpose (engine/lit_pause; model_state starts 'LIT PAUSED'): a state, never a fault
     const ms = String(core.model_state || obj(core.pc).model_state || '');
-    const lp = ms.startsWith('LIT PAUSED') ? ['LIT paused (owner 12-21) - ATLAS trading'] : [];
+    const ep = pauseOf(core, { ep: core.epx }, now);
+    if (ep) {                                                            // every strategy paused: no 'armed', no 'ATLAS trading'
+      const w2 = warn.filter((x) => x !== arm), ka = ep.ka === true ? 'keep-alive on' : ep.ka === false ? 'keep-alive OFF' : '';
+      return { ...base, lvl: w2.length ? 'warn' : 'ok', word: 'Bot ON', paused: ep, why: w2,
+        text: ['Bot ON', `paused until ${ep.label}`, ...(ka ? [ka] : []), ...w2, heard].join(' · '),
+        aria: `Bot ON, no new trades until ${ep.label} (your call)${ka ? `, ${ka}` : ''}${lost.length ? `, but NinjaTrader does not list ${lost.map((a) => a.name).join(' and ')}` : ''}${stale ? ', but the price bars are stale' : ''}. Heard from the PC ${ago(age)}. Tap for details.` };
+    }
+    const lp = ms.startsWith('LIT PAUSED') || ms.includes(' | LIT PAUSED') ? ['LIT paused (owner 12-21)'] : [];
     const text = ['Bot ON', ...(warn.length ? warn : arm ? [arm] : []), ...lp, heard].join(' · ');
     return { ...base, lvl: warn.length ? 'warn' : 'ok', word: 'Bot ON', text, why: warn,
       aria: `Bot ON${arm ? `, ${armed.length} of ${on.length} accounts armed` : ''}${lost.length ? `, but NinjaTrader does not list ${lost.map((a) => a.name).join(' and ')}: no trade can reach ${lost.length > 1 ? 'them' : 'it'}` : ''}${stale ? ', but the price bars are stale' : ''}. Heard from the PC ${ago(age)}. Tap for details.` };
@@ -105,11 +144,12 @@
   /** the detail sheet's rows [{k, v, lvl}] from the stored state {core, heardT, ext, mode}. Pure. */
   function detail(st, nowS) {
     const now = num(nowS) || Date.now() / 1000, s = obj(st), core = obj(s.core), rp = obj(core.reporter), x = obj(s.ext);
-    const m = model(s.core, s.heardT, now, s.off), rows = [];
+    const m = model(isObj(s.core) ? { ...s.core, epx: x.ep } : s.core, s.heardT, now, s.off), rows = [];
     if (!m.has) return { m, rows: [m.planned ? { k: 'Today', v: 'PC off on purpose (your choice): no alarm', lvl: '' } : { k: 'PC report', v: 'Nothing heard from the PC yet on this phone.', lvl: 'wait' }] };
     if (m.planned) rows.push({ k: 'Today', v: m.pcOn ? 'Bot off on purpose (your choice), market closed: no alarm' : 'PC off on purpose (your choice): no alarm', lvl: '' });
     rows.push({ k: 'Last heard', v: `${ago(m.age)} (${clock(s.heardT)})`, lvl: m.planned ? '' : m.silent ? 'bad' : m.late ? 'late' : 'ok' });
     rows.push({ k: 'Next check-in', v: m.over > 0 ? `overdue by ${mins(m.over)} (was due ${clock(m.due)})` : `by ${clock(m.due)} (in ${mins(m.due - now)})`, lvl: m.over > GRACE_S ? 'late' : '' });
+    if (m.paused) rows.push({ k: 'Trading', v: `paused until ${m.paused.label} (your call): no new trades${m.paused.ka === true ? ' · the 7-day keep-alive (1 MNQ) stays on' : ''}`, lvl: '' });
     if (m.stopped) rows.push({ k: 'Stopped', v: `${String(core.stop[1] || 'stopped')} · ${clock(core.stop[0])}`, lvl: 'bad' });
     rows.push({ k: 'Bot', v: obj(core.pc).running === false ? 'stopped' : obj(core.pc).running === true ? 'running' : 'no word', lvl: obj(core.pc).running === false ? 'bad' : obj(core.pc).running ? 'ok' : '' });
     rows.push({ k: 'Bot server', v: rp.server === false ? 'not answering' : rp.server ? 'answering' : 'no word', lvl: rp.server === false ? 'bad' : rp.server ? 'ok' : '' });
@@ -121,7 +161,7 @@
     const lostIds = Array.isArray(m.lost) ? m.lost : [];
     for (const a of m.acc) {
       const gone = !halted && a.armed && lostIds.includes(a.id);
-      rows.push({ k: a.name, v: !a.on ? 'off' : halted ? (a.armed ? 'armed, but the bot is stopped' : 'NOT armed') : gone ? 'armed · NOT in NinjaTrader: check its connection' : a.armed ? 'running · armed' : 'running · NOT armed',
+      rows.push({ k: a.name, v: !a.on ? 'off' : halted ? (a.armed ? 'armed, but the bot is stopped' : 'NOT armed') : gone ? 'armed · NOT in NinjaTrader: check its connection' : m.paused ? (a.armed ? 'running · paused (keep-alive only)' : 'running · NOT armed') : a.armed ? 'running · armed' : 'running · NOT armed',
         lvl: !a.on ? '' : halted ? 'late' : gone ? 'late' : a.armed ? 'ok' : 'late' });
     }
     if (!m.acc.length) rows.push({ k: 'Accounts', v: 'no word in this post', lvl: '' });
@@ -132,7 +172,7 @@
     }
     if (rp.market_open === false) rows.push({ k: 'Market', v: 'closed', lvl: '' });
     const ms = String(core.model_state || obj(core.pc).model_state || '').trim();
-    if (ms) rows.push({ k: 'Doing', v: ms.slice(0, 160), lvl: '' });
+    if (ms && !m.paused) rows.push({ k: 'Doing', v: ms.slice(0, 160), lvl: '' });
     const tr = obj(x.tr);
     if (num(tr.entry_t) || num(tr.exit_t)) {
       const open = tr.open || !num(tr.exit_t);
@@ -151,7 +191,7 @@
   const NOTE = 'The PC posts every 15 min (every 10 min 9:25 AM-4:10 PM ET on weekdays) and instantly when the bot stops or starts, an account is armed or disarmed, or NinjaTrader drops. This light listens live, so it is only as fresh as the PC\'s last post: if the PC loses power or internet, it goes Late after the missed check-in and red after 40 min.';
 
   /* ---- the ntfy messages -> state (pure, also in node) ---- */
-  const SLIM = ['t', 'nx', 'stop', 'price', 'psym', 'model_state', 'ar', 'pb', 'pw', 'pulse'];
+  const SLIM = ['t', 'nx', 'stop', 'price', 'psym', 'model_state', 'ar', 'pb', 'pw', 'pulse', 'ep'];
   function slim(j) {
     const o = {};
     for (const k of SLIM) if (j[k] != null) o[k] = j[k];
@@ -163,6 +203,18 @@
     if (nta && nta.length) o.nti = nta.map((r) => (r[1] == null ? '' : String(r[1]).slice(0, 24))).slice(0, 8);
     return o;
   }
+  /** day-1222-f-truth: the GUARD pause event (ab.h in the core post, brd.ev in an ext), newest first, into ext.ep; sticky until its
+   *  date (the post keeps only its last few events) or a newer resume event. k7 rows say whether the keep-alive is on. */
+  function pauseFold(e, xx) {
+    const evs = [...(typeof xx.model_state === 'string' && num(xx.t) ? [[xx.t, xx.model_state]] : []), ...(Array.isArray(obj(xx.ab).h) ? obj(xx.ab).h.map((r) => Array.isArray(r) && [r[0], r[2]]) : []),
+      ...(Array.isArray(obj(xx.brd).ev) ? obj(xx.brd).ev.map((r) => Array.isArray(r) && [r[0], r[3]]) : [])].filter((r) => r && num(r[0])).sort((a, b) => b[0] - a[0]);
+    let p = null, lifted = false;
+    for (const r of evs) { if (/entries resumed|pause lifted|resume_entries (?:done|sent|ok)/i.test(String(r[1]))) { lifted = true; break; } p = pauseText(r[1], r[0]); if (p) break; }
+    if (lifted) delete e.ep;
+    if (p) e.ep = { ...p, ka: isObj(e.ep) && e.ep.ka != null ? e.ep.ka : null };
+    const k7 = Array.isArray(obj(xx.k7).a) ? obj(xx.k7).a : [];
+    if (isObj(e.ep) && k7.length) e.ep.ka = k7.some((r) => isObj(r) && r.on === true);
+  }
   /** fold one ntfy message ({id, time, event, message}) into st; true = the light may have changed */
   function fold(st, m, j, nowS) {
     const now = num(nowS) || Date.now() / 1000, t = num(+m.time);
@@ -170,11 +222,13 @@
     if (j.kind === 'le-live') {
       if (t < (st.heardT || 0)) return false;
       st.core = slim(j); st.heardT = t; st.id = String(m.id || '');
+      pauseFold(st.ext = obj(st.ext), j);
       return true;
     }
     if (j.kind === 'le-live-ext' && t >= ((st.ext && st.ext.t) || 0)) {
       const xx = obj(j.x), e = st.ext = obj(st.ext);
       const brd = obj(xx.brd);
+      pauseFold(e, xx);
       if (Array.isArray(brd.ev)) {
         const ev = brd.ev.filter((r) => Array.isArray(r) && num(r[0]) && /bot_started|self_heal|restart|bot_stopped/.test(String(r[1])));
         if (ev.length || !e.ev) e.ev = ev.slice(0, 3).map((r) => [r[0], String(r[1]).slice(0, 24), String(r[3] || r[1]).slice(0, 80)]);
@@ -290,7 +344,7 @@
     } catch (e) { /* keep */ }
   }
   function render() {
-    const m = model(S.core, S.heardT, nowS(), S.off);
+    const m = model(isObj(S.core) ? { ...S.core, epx: obj(S.ext).ep } : S.core, S.heardT, nowS(), S.off);
     for (const b of pills) {
       b.dataset.lvl = m.lvl; b.dataset.live = S.mode === 'live' ? '1' : '0';
       const parts = m.text.split(' · '), w = b.querySelector('.bl-w'), r = b.querySelector('.bl-r');

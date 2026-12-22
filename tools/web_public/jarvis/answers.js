@@ -94,7 +94,7 @@ async function getJSON(path, ms) {
   return p;
 }
 let renP = null;
-const ren = () => { if (!renP) renP = (typeof window !== 'undefined' && window.REN && window.REN.model ? Promise.resolve(window.REN) : import('../renaissance/ren-live.js?v=d12').catch(() => null)); return renP; };
+const ren = () => { if (!renP) renP = (typeof window !== 'undefined' && window.REN && window.REN.model ? Promise.resolve(window.REN) : import('../renaissance/ren-live.js?v=d13').catch(() => null)); return renP; };
 /** the dashboards' live model + the raw PC post: the copy the page already holds (<= 2 min old), else a fresh load */
 async function live() {
   const R = await ren(); if (!R || !R.last) return null;
@@ -118,7 +118,7 @@ function withPc(R, W) {
   } catch (e) { return W; }
 }
 let truthP = null;
-const truth = () => { if (!truthP) truthP = import('../olympus/truth.js?v=r20').catch(() => null); return truthP; };
+const truth = () => { if (!truthP) truthP = import('../olympus/truth.js?v=r21').catch(() => null); return truthP; };
 /* every account: the dashboards' rows (Zlarior 50K, ATLAS funded, the PC's fleet) + the PC's other real accounts (truth.extraOf: Zlarior 25K #2) */
 async function accountsAll(W) {
   const base = arr(W && W.m && W.m.accounts), T = await truth();
@@ -511,6 +511,9 @@ A.bots = async (q) => {
   const m = W.m, lite = obj(W.raw.lite), bot = names().bot, age = ageNote(m), cards = m.cards, ar = obj(lite.ar);
   const who = ACC_LIT.test(n) && !ACC_ATL.test(n) ? 'lit' : ACC_ATL.test(n) && !ACC_LIT.test(n) ? 'atlas' : '';
   const nm = (k) => (k === 'lit' ? bot : 'ATLAS'), L = link('trading');
+  // day-1222-f-truth: the owner's entry pause (pc_feed.js lite.ep): no strategy trade until its date, the 7-day keep-alive only
+  const ep = isObj(lite.ep) && typeof lite.ep.until === 'number' && Date.now() / 1000 < lite.ep.until ? lite.ep : null;
+  const epLine = ep ? `Trading is paused until ${ep.label} (your call): no new trades on any account${ep.ka === true ? '; the 7-day keep-alive (1 MNQ) stays on' : ''}. ` : '';
   const badge = (k) => String(obj(obj(obj(W.raw.home).board)[k]).badge || '').toUpperCase();
   const armLine = () => {
     const ks = Object.keys(ar).filter((k) => Array.isArray(ar[k]));
@@ -518,6 +521,7 @@ A.bots = async (q) => {
     if (!ks.length) return bd.length ? `The bots' cards say: ${bd.join(', ')} (LIVE = the PC bot on the real eval / funded account). Armed: no word in the PC report.` : 'Armed: no word in the PC report.';
     const label = (k) => (k === 'lit' ? bot : k === 'atlas' ? 'ATLAS' : k === 'b25k_2' ? `${bot} 25K #2` : k);
     const on = ks.filter((k) => ar[k][0]), armed = on.filter((k) => ar[k][1]), off = on.filter((k) => !ar[k][1]);
+    if (ep) return `${epLine}${armed.length} of ${on.length} accounts stay armed for the keep-alive only.`;
     return `${armed.length} of ${on.length} armed${armed.length ? ` (${armed.map(label).join(', ')})` : ''}${off.length ? `; ${off.map(label).join(', ')} ${off.length === 1 ? 'is' : 'are'} not armed` : ''}.`;
   };
   if (has(n, '\\b(armed|live|paper)\\b')) {
@@ -534,6 +538,7 @@ A.bots = async (q) => {
   }
   if (has(n, '\\b(window|stop taking|until|next session|session|trades next|trade next|next trade)\\b')) {
     const ks = who ? [who] : ['lit', 'atlas'];
+    if (ep) return done(epLine.trim() + age, L);
     return done(ks.map((k) => `${nm(k)}: ${cards[k].window ? cards[k].window.text : 'no window in the report'}`).join('. ') + '.' + age, L);
   }
   if (has(n, '\\b(trades?|traded)\\b') && has(n, '\\b(today|how many)\\b') || has(n, '\\bany trades\\b')) {

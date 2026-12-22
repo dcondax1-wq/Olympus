@@ -48,11 +48,11 @@ export function dataOf(m) {
     : { k: 'a', label: 'ATLAS FUNDED', v: 0, big: '—', sub: 'waiting for the PC', tone: 'off' });
   // 12-18 (owner: no old 'HEADS UP, no signal from the PC' alarm): a planned PC-off day (pc_off.json, ren-live's pc.planned) reads calm grey
   // 'PC OFF' / 'PC off (your choice)', never the red DOWN; a DOWN / OFF report from the PC itself still reads DOWN (ren-live decides)
-  const down = pc.state === 'down', planned = down && pc.planned === true, armTxt = num(arm.n) != null && num(arm.of) ? `${arm.n}/${arm.of} armed` : 'armed: no word';
+  const down = pc.state === 'down', planned = down && pc.planned === true, armTxt = arm.paused ? `until ${arm.paused}` : num(arm.n) != null && num(arm.of) ? `${arm.n}/${arm.of} armed` : 'armed: no word';   // day-1222-f-truth: the entry pause (ren-live ops)
   // 12-19: the bot server up with NinjaTrader shut is not 'LIVE' (no order can reach MFFU): grey on a shut market / day off, red otherwise
   const ntOff = !down && pc.state === 'flat' && pc.nt === false;
   arcs.push({ k: 'b', label: 'BOTS', v: ntOff ? 0 : num(arm.n) != null && num(arm.of) ? clamp(arm.n / arm.of, 0, 1) : pc.state === 'flat' || pc.state === 'trade' ? 1 : 0,
-    big: planned ? 'PC OFF' : down ? 'DOWN' : pc.state === 'trade' ? 'IN TRADE' : ntOff ? 'NT CLOSED' : pc.state === 'flat' ? 'LIVE' : '—', sub: down ? String(pc.label || 'PC silent') : armTxt,
+    big: planned ? 'PC OFF' : down ? 'DOWN' : pc.state === 'trade' ? 'IN TRADE' : ntOff ? 'NT CLOSED' : pc.state === 'flat' ? (arm.paused ? 'PAUSED' : 'LIVE') : '—', sub: down ? String(pc.label || 'PC silent') : armTxt,
     tone: planned ? 'off' : down ? 'bad' : ntOff ? (pc.marketOpen === false || pc.offDay === true ? 'off' : 'bad') : pc.state === 'none' ? 'off' : 'ok' });
   const lw = isObj(M.cards) && isObj(M.cards.lit) && M.cards.lit.window ? M.cards.lit.window : null, ev = Array.isArray(M.events) ? M.events.find((e) => e && e.kind === 'news') : null;
   const nextTxt = lw && lw.open ? String(lw.text).replace(/^entry window /, '').replace(/ ET$/, ' ET') : ev ? `${String(ev.title).replace(/\s*\(.*\)$/, '').slice(0, 22)} ${ev.dayLc === 'today' ? ev.at : ev.wd + ' ' + ev.at}` : lw ? String(lw.text).replace(/^next entry window /, '') : '—';

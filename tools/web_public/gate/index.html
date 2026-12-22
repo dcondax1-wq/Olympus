@@ -89,7 +89,7 @@
     if (!again) localStorage.setItem('oly.homefx.day', dk);
   } } catch (e) { /* private mode: plain */ }
   var i = d.createElement('link'); i.rel = 'icon'; i.href = b + 'gate/icon.svg'; h.appendChild(i);
-  ['olympus/themes.js?v=o14', 'pc_feed.js?v=n14', 'olympus/gate-catalog.js?v=nv24', 'olympus/hub-status.js?v=h11', 'age.js?v=1', 'business/payoutcoach.js?v=4', 'gate/gate.js?v=g31', 'olympus/home-fx.js?v=x6', 'olympus/a11y.js'].forEach(function (src) { if (window.OMEGA_IMM && /home-fx\.js/.test(src)) return; var s = d.createElement('script'); s.src = b + src; s.async = false; h.appendChild(s); });
+  ['olympus/themes.js?v=o14', 'pc_feed.js?v=n15', 'olympus/gate-catalog.js?v=nv24', 'olympus/hub-status.js?v=h12', 'age.js?v=1', 'business/payoutcoach.js?v=4', 'gate/gate.js?v=g32', 'olympus/home-fx.js?v=x6', 'olympus/a11y.js'].forEach(function (src) { if (window.OMEGA_IMM && /home-fx\.js/.test(src)) return; var s = d.createElement('script'); s.src = b + src; s.async = false; h.appendChild(s); });
 })();</script>
 <script>/* SUPERCORE (day-supercore, olympus/supercore.js): the opening film, once per New York day (html.hfx-intro) or ?intro=1; a black cover from the first frame, gone in 2.5 s if the film never comes */(function(){try{var d=document,r=d.documentElement,q=location.search,f=/[?&]intro=1(&|$)/.test(q),L=window.localStorage,j=String(L.getItem('jfx')||'').replace(/"/g,'');if(/[?&]intro=0(&|$)/.test(q)||!(f||/(^| )hfx-intro( |$)/.test(r.className))||(navigator.webdriver&&!f)||j==='low'||j==='off'||L.getItem('oly.intro')==='off'||L.getItem('oly.homefx')==='off'||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))return;var c=d.createElement('style');c.textContent='html.sc-on::after{content:"";position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483000;background:#000}';d.head.appendChild(c);r.className+=' sc-on';var s=d.createElement('script');s.src=(window.GATE_BASE||'')+'olympus/supercore.js?v=5';d.head.appendChild(s);setTimeout(function(){if(!window.__olySupercore)r.classList.remove('sc-on');},2500);}catch(e){}})();</script>
 <script>(function () {   /* the Launch card + first-day checklist (gate/launch.js, docs/LAUNCH_DAY.md): only when the PC serves the site (/site/) */
@@ -156,7 +156,7 @@
   var b = window.GATE_BASE || '', d = document, i, a = d.querySelectorAll('#hx [data-hx]'), im = d.querySelectorAll('#hx img[data-hxart]'), px = (window.devicePixelRatio || 1) > 1.5 ? 512 : 256;
   for (i = 0; i < a.length; i++) a[i].setAttribute('href', b + a[i].getAttribute('data-hx'));
   for (i = 0; i < im.length; i++) im[i].setAttribute('src', b + 'omega/art/' + im[i].getAttribute('data-hxart') + '-' + px + '.webp');
-  var s = d.createElement('script'); s.type = 'module'; s.src = b + 'gate/omega-home.js?v=2'; d.body.appendChild(s);
+  var s = d.createElement('script'); s.type = 'module'; s.src = b + 'gate/omega-home.js?v=3'; d.body.appendChild(s);
 })();</script>
 <div class="g-amb" aria-hidden="true"></div><!-- day-olyorg: the session ambient (gate/home3.js) -->
 <main id="gate" class="g-main">
@@ -374,7 +374,7 @@
   var b = window.GATE_BASE || '', d = document;
   var s = d.createElement('script'); s.src = b + 'hub/navfx.js?v=6'; s.defer = true; if (!window.OMEGA_IMM) d.body.appendChild(s);
   var ar = d.createElement('script'); ar.src = b + 'gate/arenas.js?v=10'; ar.defer = true; d.body.appendChild(ar);
-  var h3 = d.createElement('script'); h3.src = b + 'gate/home3.js?v=2'; h3.defer = true; d.body.appendChild(h3);   /* day-olyorg: Right now, the bot cores, the group counts */   /* the 6 arenas' live lines + Everything else */
+  var h3 = d.createElement('script'); h3.src = b + 'gate/home3.js?v=3'; h3.defer = true; d.body.appendChild(h3);   /* day-olyorg: Right now, the bot cores, the group counts */   /* the 6 arenas' live lines + Everything else */
   var dl = d.createElement('link'); dl.rel = 'stylesheet'; dl.href = b + 'olympus/dashfx.css?v=d4'; if (!window.OMEGA_IMM) d.head.appendChild(dl);
   var dx = d.createElement('script'); dx.src = b + 'olympus/dashfx.js?v=d4'; dx.defer = true; if (!window.OMEGA_IMM) d.body.appendChild(dx);   /* DESIGN's glass on the arenas */
   var hw = d.createElement('script'); hw.src = b + 'olympus/fx10.js?v=1'; hw.setAttribute('data-fx', 'homeworld'); hw.setAttribute('data-page', 'gate'); hw.setAttribute('data-v', 'p1'); if (!window.OMEGA_IMM) d.body.appendChild(hw);   /* fx10: the 6 tiles as floating 3D islands, a tap flies in (olympus/homeworld.js, on idle) */

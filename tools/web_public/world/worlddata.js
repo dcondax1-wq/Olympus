@@ -6,7 +6,7 @@
 //   ../research/hub.json: every idea on file and the dated ones (the research activity).
 // No number is invented: a missing source = { wait: true } and the place shows "waiting for data", calm.
 // ES module. model() is pure (tests call it with fixtures); load() fetches (GET only, nothing written).
-import * as T from '../olympus/truth.js?v=r20';
+import * as T from '../olympus/truth.js?v=r21';
 
 /** the landmarks: the world name, the plain job, the page it opens (real, live pages of the site) */
 export const PLACES = [

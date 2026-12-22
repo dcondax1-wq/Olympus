@@ -3,7 +3,7 @@
 // fresh time stamp, and a pathway carries light only while its source region is fresh. The 3D (prometheus-gl.js, three.js r160) loads
 // after the first paint, only in Immersive with WebGL; without it (or on a lost context) the painted brain + tappable lights + the list.
 import { boot, getJSON, fresh, sheet, esc, mode } from './kit.js';
-import { loadPc, loadHub, loadAtomic, brainRegions, PATHS, isLit, ageText, etStamp } from './cortex.js?v=1';
+import { loadPc, loadHub, loadAtomic, brainRegions, PATHS, isLit, ageText, etStamp } from './cortex.js?v=2';
 
 const ORDER = ['prefrontal', 'visual', 'hippo', 'temporal', 'amygdala', 'assoc', 'cerebellum', 'research', 'valid', 'memory'];
 const NAMES = { prefrontal: ['Prefrontal Cortex', 'Decisions'], visual: ['Visual Cortex', 'Market perception'], hippo: ['Hippocampus', 'Market memory'],

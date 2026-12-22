@@ -2,7 +2,7 @@
 // Every experiment is an object you can open: the atomic validation tests (omega/data/atomic.json) and the Research Hub's ideas
 // (research/hub.json, else the same hub under clio/hub.json). Counts are counted from those files, nothing else. No file = "waiting for data".
 import { boot, sheet, esc } from './kit.js';
-import { loadHub, loadAtomic, hubCounts, recentOf, verdictCounts, nTotal, ageText, when, int, usd } from './cortex.js?v=1';
+import { loadHub, loadAtomic, hubCounts, recentOf, verdictCounts, nTotal, ageText, when, int, usd } from './cortex.js?v=2';
 
 const PROG = { atomic: 'Atomic tests', lit: 'LIT · Zlarior', atlas: 'ATLAS', filters: 'Filters', risk: 'Risk & sizing', sessions: 'Sessions', management: 'Management', money: 'Money', ops: 'Operations', kalshi: 'Kalshi' };
 const SHORT = { atomic: 'Atomic', lit: 'LIT', atlas: 'ATLAS', filters: 'Filters', risk: 'Risk', sessions: 'Sessions', management: 'Mgmt', money: 'Money', ops: 'Ops', kalshi: 'Kalshi' };

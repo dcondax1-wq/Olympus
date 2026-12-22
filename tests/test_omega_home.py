@@ -33,7 +33,7 @@ def read(rel):
 
 def hx_block(html):
     """the Immersive part of gate/index.html: the head switch + the #hx markup and its loader"""
-    a, b = html.find("OMEGA HOME (night-omega-home"), html.find("gate/omega-home.js?v=2")
+    a, b = html.find("OMEGA HOME (night-omega-home"), html.find("gate/omega-home.js?v=3")
     m = html.find('<div id="hx"')
     return html[a:a + 3000] + html[m:b + 200] if a >= 0 and m >= 0 and b >= 0 else ""
 

@@ -293,6 +293,9 @@
     // with the owner's phrase; anything else = held); null = the phone cannot tell (no live row)
     out.armed = l && l.badge ? String(l.badge).toUpperCase() === 'LIVE' : null;
     out.running = l && l.running != null ? !!l.running : null;
+    // day-1222-f-truth: the owner's entry pause (pc_feed.js lite.ep): armed for the 7-day keep-alive only, no strategy trade until its date
+    const ep = isObj(ctx.lite) && isObj(ctx.lite.ep) && num(ctx.lite.ep.until) && now < ctx.lite.ep.until ? ctx.lite.ep : null;
+    out.paused = ep ? String(ep.label || '') : null;
     out.rules = rulesOf(out, R, ctx, feed, now);
     return out;
   }

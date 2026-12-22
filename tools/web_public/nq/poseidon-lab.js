@@ -262,7 +262,7 @@
     $('labBucket').addEventListener('change', paint); $('labLarge').addEventListener('change', paint);
     window.addEventListener('resize', schedule);
     // the PC's nightly order-flow verdicts ride the shared status post: loaded on the private link only
-    ['../pc_feed.js?v=n14', 'nqfeed.js?v=3'].reduce(function (p, src) { return p.then(function () { return new Promise(function (res) { var s = document.createElement('script'); s.src = src; s.onload = s.onerror = function () { res(); }; document.head.appendChild(s); }); }); }, Promise.resolve())
+    ['../pc_feed.js?v=n15', 'nqfeed.js?v=3'].reduce(function (p, src) { return p.then(function () { return new Promise(function (res) { var s = document.createElement('script'); s.src = src; s.onload = s.onerror = function () { res(); }; document.head.appendChild(s); }); }); }, Promise.resolve())
       .then(function () { var F = window.NQ_FEED; if (!F) return; var draw = function (j) { if (j && j.ods) research(j.ods); }; try { draw(F.cached()); if (F.on) F.on(draw); } catch (e) { /* none */ } });
     live();
     setTimeout(function () { if (!S.ready) paint(); }, 4000);

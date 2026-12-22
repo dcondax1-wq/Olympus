@@ -465,7 +465,7 @@ function profitOf(L, m, id) {
 
 /* ------------------------------------------------------------------------------------------------ the browser's sources */
 let renP = null;
-const ren = () => { if (!renP) renP = (typeof window !== 'undefined' && window.REN && window.REN.model ? Promise.resolve(window.REN) : import('../renaissance/ren-live.js?v=d12').catch(() => null)); return renP; };
+const ren = () => { if (!renP) renP = (typeof window !== 'undefined' && window.REN && window.REN.model ? Promise.resolve(window.REN) : import('../renaissance/ren-live.js?v=d13').catch(() => null)); return renP; };
 /** the dashboards' live model + its raw sources (home, the PC's lite post, pc_off.json): the page's copy (<= 2 min old), else a fresh load */
 async function defModel() {
   const R = await ren(); if (!R || !R.last) return null;
@@ -489,7 +489,7 @@ function defBotlight() {
     blP = new Promise((ok) => {
       try {
         const s = document.createElement('script');
-        s.src = SITE + 'renaissance/botlight.js?v=11'; s.defer = true;
+        s.src = SITE + 'renaissance/botlight.js?v=12'; s.defer = true;
         s.onload = () => ok(window.BOTLIGHT || null); s.onerror = () => ok(null);
         document.head.appendChild(s);
       } catch (_) { ok(null); }

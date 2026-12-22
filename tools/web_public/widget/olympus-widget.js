@@ -70,7 +70,37 @@
       const t = +((isObj(m.reporter) && m.reporter.t) || m.t || e.time) || 0;
       if (t > bt) { best = m; bt = t; }
     }
-    return best;
+    return pauseOver(best);
+  }
+  // day-1222-f-truth (owner 12-22: no trades until Tue Jan 5, the 7-day keep-alive stays): the PC's entry pause. pc_feed.js's entryPause
+  // when the page has it (Home, Money), else (Scriptable) the GUARD event "paused by you until Tue 05 Jan" in the post's ab.h: the cards'
+  // windows / waiting lines say paused, never "next entry window Wed ...".
+  function pauseOver(m) {
+    if (!isObj(m)) return m;
+    try { if (root && root.PC_FEED && typeof root.PC_FEED.entryPause === 'function') return root.PC_FEED.entryPause(m); } catch (_) { /* the inline one */ }
+    if (m.ep === null) return m;
+    const h = isObj(m.ab) && Array.isArray(m.ab.h) ? m.ab.h : [];
+    const rx = /paused by you until (?:([A-Za-z]{3}) )?(\d{1,2}) ([A-Za-z]{3})/;
+    let hit = null;
+    const ds = isObj(m.ep) ? /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(m.ep.until || '')) : null;   // f-bot's ep {until: 'YYYY-MM-DD', ka}
+    if (ds) { const MN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']; hit = [0, new Date(Date.UTC(+ds[1], +ds[2] - 1, +ds[3], 12)).toUTCString().slice(0, 3), String(+ds[3]), MN[+ds[2] - 1]]; }
+    else if (isObj(m.ep)) return m;
+    if (!hit) { const k = /^Paused until (?:([A-Za-z]{3}) )?([A-Za-z]{3}) (\d{1,2})/.exec(String(m.model_state || '')); if (k) hit = [k[0], k[1], k[3], k[2]]; }
+    for (const r of hit ? [] : h.slice().sort((a, b) => (+(b && b[0]) || 0) - (+(a && a[0]) || 0))) { const x = Array.isArray(r) ? rx.exec(String(r[2] || '')) : null; if (x) { hit = x; break; } }
+    if (!hit) return m;
+    const MON = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'], mo = MON.indexOf(hit[3].toLowerCase());
+    if (mo < 0) return m;
+    const t = +m.t || Date.now() / 1000, y0 = new Date(t * 1000).getUTCFullYear();
+    let until = Date.UTC(y0, mo, +hit[2], 5) / 1000; if (until < t - 86400) until = Date.UTC(y0 + 1, mo, +hit[2], 5) / 1000;
+    if (Date.now() / 1000 >= until) return m;
+    const label = (hit[1] ? hit[1] + ' ' : '') + hit[3].charAt(0).toUpperCase() + hit[3].slice(1).toLowerCase() + ' ' + +hit[2];
+    m.ep = { until, label, ka: null, src: 'guard' };
+    for (const c of Object.values(isObj(m.board) ? m.board : {})) {
+      if (!isObj(c)) continue;
+      if (isObj(c.window)) c.window = { ...c.window, open: false, text: 'no new entries until ' + label };
+      if (typeof c.waiting === 'string') c.waiting = 'No new trades until ' + label + ' (your call).';
+    }
+    return m;
   }
 
   // ------------------------------------------------------------------ one account row, the same shape from either source
