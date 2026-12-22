@@ -120,7 +120,8 @@
     }
     s.appendChild(el('p', 'note', 'Sim profit, not cash: MFFU shows a funded account from $0. ' + H.usd(first.ask) + ' at ' + H.usd(first.at) + ', then up to ' + H.usd(mx.ask) + ' at ' + H.usd(mx.at) + '; you keep 80%.'));
     // motion: the liquid rises once and the number counts up (never with reduced motion)
-    if (known && !still()) {
+    // ONE TIME ONLY (owner 12-22): once per account per app open (renaissance/once.js), never on the 2-min refresh, a Back or a return
+    if (known && !still() && (!window.OlyOnce || (!window.OlyOnce.instant && window.OlyOnce.first('thermo:' + (a.slug || a.name || '')))) ) {
       s.classList.add('th-anim');
       if (bigV != null && bigV > 0) {
         const t0 = performance.now(), D = 1100;

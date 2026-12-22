@@ -1,6 +1,6 @@
 /* DASHBOARD INTROS (owner 2026-12-17: "I also want an intro specific to each dashboard ... we need a really well made one for planner,
  * Jarvis, and trading"). One classic script at the TOP of <body> (not deferred, so the cover is up before the page's first paint):
- *   <script src="intro.js?v=3" data-intro="intros/trading-b.html" data-intro-id="trading"></script>
+ *   <script src="intro.js?v=4" data-intro="intros/trading-b.html" data-intro-id="trading"></script>
  * It plays that intro full screen in a frame over the page the first time the tab opens after the app is launched (sessionStorage;
  * data-intro-every = every open, like the Data room). The intro is one of renaissance/intros/*.html: it posts {dr:'intro-start'} on its
  * first drawn frame and {dr:'intro-done', id} when it ends (the end, three quick taps, Esc, Reduce Motion, no WebGL), both to location.origin.
@@ -26,7 +26,15 @@
   var still = !!(W.OlyPerf && W.OlyPerf.tier === 'off');
   if (q !== '1' && (framed || rm || still || navigator.webdriver || navigator.onLine === false)) return;
   var KEY = 'oly.intro.' + id;
-  if (q !== '1' && !every) { try { if (W.sessionStorage.getItem(KEY)) return; W.sessionStorage.setItem(KEY, '1'); } catch (e) { /* storage blocked: play */ } }
+  /* ONE TIME ONLY (owner 12-22): once per app open through renaissance/once.js (OlyOnce, loaded in <head>), never again on a Back,
+     a swipe back, the tab bar or a return from a hub; the old 'oly.intro.<id>' key is still read so a film seen before this update
+     does not play twice. A page back from the phone's back/forward cache never runs this script again. */
+  if (q !== '1' && !every) {
+    var O = W.OlyOnce, was = false;
+    try { was = !!W.sessionStorage.getItem(KEY); W.sessionStorage.setItem(KEY, '1'); } catch (e) { /* storage blocked */ }
+    if (O) { if (!O.first('intro:' + id) || was) return; }
+    else if (was) return;
+  }
 
   var theme = d.getAttribute('data-scheme') === 'light' ? 'light' : 'dark';
   var css = document.createElement('style');
