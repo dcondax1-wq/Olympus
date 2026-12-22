@@ -24,8 +24,11 @@ own git credentials (the same ones the heartbeat pushes with), reads the file an
   status    push a fresh heartbeat now + a phone notice with the bot's status
   start     Sim / paper ONLY: {"cmd": "start", "account": "Sim101"}. A real account is always refused (MFFU: live trading
             only with the owner present). The start body is built here from scratch: no other field of the command is used.
-  pause     {"cmd": "pause", "until": "HH:MM" | "tomorrow" | "YYYY-MM-DD"}: no NEW entries until then (engine/entry_pause.py,
-            checked in engine/guards.entry_problems); an open trade keeps its stop / target. Only ever blocks.
+  pause     {"cmd": "pause", "until": "HH:MM" | "tomorrow" | "YYYY-MM-DD", "keepalive": true (optional)}: no NEW entries
+            until then (engine/entry_pause.py, checked in engine/guards.entry_problems); an open trade keeps its stop / target.
+            Only ever blocks. "keepalive": true (the JSON bool; "true" as a string or anything else = false) lets ONLY the
+            7-day keep-alive (engine/keepalive.py, 1 MNQ on an account whose MFFU clock is due) through; LIT, ATLAS, the
+            extra accounts, BLITZ and the OF lane stay blocked.
   resume_entries   lift the pause (it does not undo a remote flatten's "no new entry today", nor start a stopped bot)
   present   "I'm at the desk" check-in from the phone ({"hours": N} optional, default 4): one line in data/presence.jsonl
             (engine/presence.py). With the optional presence_required guard (OFF) it lets entries through again.
@@ -291,7 +294,8 @@ def _extras(folder: str, now=None) -> dict:
     try:
         from . import entry_pause
         p = entry_pause.active(now, path=os.path.join(folder, entry_pause.NAME))
-        out["pause"] = {"until": p["until"], "label": p.get("label"), "src": p.get("src")} if p else None
+        out["pause"] = ({"until": p["until"], "label": p.get("label"), "src": p.get("src"), "keepalive": p.get("keepalive") is True}
+                        if p else None)
     except Exception:
         pass
     try:
@@ -738,11 +742,13 @@ class RemoteControl:
         """pause / resume_entries / present: files only (engine/entry_pause.py, engine/presence.py); no order is sent."""
         from . import entry_pause, presence
         if cmd == "pause":
-            r = entry_pause.set_pause(c.get("until"), now, self.pause_path, src="phone", cid=str(c.get("id")))
+            ka = c.get("keepalive") is True              # strict: only the JSON bool true
+            r = entry_pause.set_pause(c.get("until"), now, self.pause_path, src="phone", cid=str(c.get("id")), keepalive=ka)
             if not r.get("ok"):
                 return "refused", f"pause not set: {r.get('error')}"
             open_ = isinstance((getattr(self.bot, "state", None) or {}).get("position"), dict)
-            return "done", (f"no new entries until {r['label']}" + ("; the open trade keeps its stop and target" if open_ else "")
+            return "done", (f"no new entries until {r['label']}" + ("; the 7-day keep-alive still runs" if ka else "")
+                            + ("; the open trade keeps its stop and target" if open_ else "")
                             + ". Send resume_entries to lift it.")
         if cmd == "resume_entries":
             was = entry_pause.clear(self.pause_path, now)

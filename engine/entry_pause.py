@@ -9,8 +9,14 @@ arms or sizes anything.
   until "HH:MM"       the next time it is HH:MM in New York (today if still ahead, else tomorrow)
   until "tomorrow"    until 00:00 ET tonight: no new entry for the rest of today, trading resumes tomorrow
   until "YYYY-MM-DD"  until 00:00 ET on that day (at most 14 days ahead)
-The file: data/entry_pause.json (gitignored) beside data/live_state.json ({"until", "label", "set_t", "src", "id"}); a
-pause that ran out is ignored (and removed on the next check).
+The file: data/entry_pause.json (gitignored) beside data/live_state.json ({"until", "label", "set_t", "src", "id",
+"keepalive"}); a pause that ran out is ignored (and removed on the next check).
+
+  keepalive true      (owner 2026-12-22, "keep the accounts alive with the keep-alive trades"): the pause still blocks EVERY
+                      strategy entry (LIT, ATLAS, the extra accounts, BLITZ, the OF lane: they all read problem() / the file and
+                      never look at this key), but engine/keepalive.py lets its 7-day 1 MNQ through (allows_keepalive). Only a
+                      record whose "keepalive" is exactly true counts; an old file without the key, or any other value = false
+                      (the keep-alive is blocked, as before).
 """
 from __future__ import annotations
 
@@ -92,13 +98,15 @@ def active(now=None, path: str = PATH) -> dict | None:
     return d if d and now < float(d["until"]) else None
 
 
-def set_pause(until, now=None, path: str = PATH, src: str = "pc", cid: str | None = None) -> dict:
-    """{"ok", "until", "label"} or {"ok": False, "error"}."""
+def set_pause(until, now=None, path: str = PATH, src: str = "pc", cid: str | None = None, keepalive: bool = False) -> dict:
+    """{"ok", "until", "label", "keepalive"} or {"ok": False, "error"}. keepalive=True (strictly the bool) lets ONLY the
+    7-day keep-alive (engine/keepalive.py) through; every strategy entry stays blocked."""
     now = time.time() if now is None else now
     u, label = parse_until(until, now)
     if u is None:
         return {"ok": False, "error": label}
-    rec = {"until": int(u), "label": label, "set_t": int(now), "src": str(src)[:12], "id": cid}
+    rec = {"until": int(u), "label": label, "set_t": int(now), "src": str(src)[:12], "id": cid,
+           "keepalive": keepalive is True}
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
     tmp = path + ".tmp"
     with open(tmp, "w", encoding="utf-8") as fh:
@@ -106,6 +114,16 @@ def set_pause(until, now=None, path: str = PATH, src: str = "pc", cid: str | Non
     from .fsutil import replace as _fs_replace   # retried: Windows / OneDrive lock the target a moment
     _fs_replace(tmp, path)
     return {"ok": True, **rec}
+
+
+def allows_keepalive(path: str = PATH, now=None) -> bool:
+    """True only while a pause is ACTIVE and its record says "keepalive": true (the bool). No pause, an expired one, an old
+    file without the key or any other value = False. Read by engine/keepalive._system_block only: no strategy calls this."""
+    try:
+        d = active(now, path)
+        return bool(d) and d.get("keepalive") is True
+    except Exception:  # noqa: BLE001
+        return False
 
 
 def clear(path: str = PATH, now=None) -> bool:
