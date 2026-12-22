@@ -71,8 +71,14 @@ _Built 2026-11-19 01:42, research/anatomy/explain.json._
 
 ## Rejected idea families
 
-295 entries from docs/TESTED_AND_REJECTED.md, newest first.
+315 entries from docs/TESTED_AND_REJECTED.md, newest first.
 
+- **2026-12-22 FOUNDRY W2 s-volbreak WVBD Williams volatility breakout, single CME ...**
+- **2026-12-22 FOUNDRY W2 s-volbreak NR7D Crabel NR7 breakout, next CME session ...**
+- **2026-12-22 FOUNDRY W2 s-volbreak NR4D Crabel NR4 breakout, next CME session ...**
+- **2026-12-22 FOUNDRY W2 s-volbreak IDNR4D ID/NR4 breakout, next CME session only ...**
+- **2026-12-22 FOUNDRY W2 s-volbreak KC10D Keltner 10-day rule signal, one CME ...**
+- **2026-12-22 FOUNDRY W2 s-volbreak ATRCD ATR channel EMA20 +/- 2 ATR10 signal, ...**
 - **2026-12-22 FOUNDRY W2 s-volbreak WVB Williams volatility breakout, swing ...**
 - **2026-12-22 FOUNDRY W2 s-volbreak NR7S Crabel NR7 breakout, 3-session hold ...**
 - **2026-12-22 FOUNDRY W2 s-volbreak NR4S Crabel NR4 breakout, 3-session hold ...**
@@ -92,6 +98,19 @@ _Built 2026-11-19 01:42, research/anatomy/explain.json._
 - **2026-12-22 FOUNDRY W2 K1 monthly effect, long trading days -1..+9**
 - **2026-12-22 FOUNDRY W2 K2 dash for cash, short the month-end liquidity-sale day ...**
 - **2026-12-22 FOUNDRY W2 K3 lunar cycle, long +-7 calendar days around each new ...**
+- **2026-12-22 FOUNDRY wave 2 s-trend C1**
+- **2026-12-22 FOUNDRY wave 2 s-trend C2**
+- **2026-12-22 FOUNDRY wave 2 s-trend C3**
+- **2026-12-22 FOUNDRY wave 2 s-trend C4**
+- **2026-12-22 FOUNDRY wave 2 s-trend C5**
+- **2026-12-22 FOUNDRY wave 2 s-trend C6**
+- **2026-12-22 FOUNDRY wave 2 s-trend C7**
+- **2026-12-22 FOUNDRY wave 2 s-vwap V1 VWAP pullback on a trend day**
+- **2026-12-22 FOUNDRY wave 2 s-vwap V2 VWAP 2-SD band re-entry fade**
+- **2026-12-22 FOUNDRY wave 2 s-vwap A1 AVWAP from prior-day high/low: acceptance ...**
+- **2026-12-22 FOUNDRY wave 2 s-vwap A2 AVWAP from prior-day low/high: ...**
+- **2026-12-22 FOUNDRY wave 2 s-vwap A3 AVWAP from overnight high/low: acceptance ...**
+- **2026-12-22 FOUNDRY wave 2 s-vwap A4 AVWAP from overnight low/high: ...**
 - **2026-12-21 FOUNDRY cross-market / relative value**
 - **2026-12-21 FOUNDRY auction D80 80% rule**
 - **2026-12-21 FOUNDRY auction VAA Value-area acceptance ...**
@@ -368,6 +387,7 @@ _Built 2026-11-19 01:42, research/anatomy/explain.json._
 - **2026-12-10 AEGIS fleet per-signal caps** · [[ATLAS]]
 - **2026-12-15 Regime-gated TREND family**
 - **2026-12-17 Near-floor slow-down** · [[ATLAS]]
+- **2026-12-22 Foundry wave 2 s-volume**
 
 ## Rejected in the write-ups
 

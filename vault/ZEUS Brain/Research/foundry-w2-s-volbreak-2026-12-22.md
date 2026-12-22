@@ -15,7 +15,7 @@ aliases:
 > [!abstract] Verdict: research
 > (no status line)
 
-**Full title:** s-volbreak result (wave 2, 2026-12-22): 0 STRONG, 0 WATCH, 6 FAIL
+**Full title:** s-volbreak result (wave 2, 2026-12-22): swing 0 STRONG / 0 WATCH / 6 FAIL; single-session (MFFU) 0 / 0 / 6 (part 2 below)
 
 ## Summary
 

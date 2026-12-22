@@ -7,13 +7,15 @@ type: "family"
 
 # Research family: other
 
-> [!abstract] 166 write-ups
-> adopt-candidate 16, finding 14, info 17, promising 14, rejected 40, research 65
+> [!abstract] 168 write-ups
+> adopt-candidate 16, finding 14, info 17, promising 14, rejected 40, research 67
 
 | Date | Write-up | Verdict |
 |---|---|---|
 | 2026-12-22 | [[s-calendar2-2026-12-22\|Calendar effects, wave 2]] | research |
 | 2026-12-22 | [[foundry-w2-s-volbreak-2026-12-22\|s-volbreak result]] | research |
+| 2026-12-22 | [[foundry-s-vwap-2026-12-22\|Foundry wave 2]] | research |
+| 2026-12-22 | [[foundry-s-volume-2026-12-22\|Foundry wave 2]] | research |
 | 2026-12-22 | [[foundry-s-trend-2026-12-22\|Foundry wave 2]] | research |
 | 2026-12-22 | [[foundry-s-book-2026-12-22\|Foundry wave 2, s-book]] | research |
 | 2026-12-22 | [[2026-12-22-s-atlasx\|ATLAS members in other sessions]] | research |
