@@ -1305,6 +1305,11 @@ def app_payload(p: dict, now=None) -> dict:
             q = msg_style.styled(dict(q, key=p.get("key") if k in ("fill", "outcome") else q.get("key"),
                                       **({"keepalive": True} if str(p.get("title") or "").startswith("Keep-alive") else {})))
             q["key"] = notify.mask_ids(q.get("key"))
+            if k == "outcome" and (str(p.get("exit") or "").upper() == "KEEP-ALIVE"
+                                   or str(p.get("who") or p.get("title") or "").lower().startswith("keep-alive")):
+                m = notify.exit_message(dict(p), now=now)   # fix wave 12-22: the keep-alive's close, the same words as ntfy
+                if str(m.get("title") or "").startswith("\U0001F504"):
+                    q.update(title=m["title"], body="")     # "🔄 -$3: keep-alive done on Rapid #2, MFFU's 7-day clock starts again."
     except Exception:
         pass
     return q

@@ -314,23 +314,52 @@ def edit(cfg: dict, mid, text: str, png: bytes | None, is_photo: bool) -> bool:
 
 
 # ------------------------------------------------------------------------------------------------ captions
+def _who(name) -> str:
+    """An account's name for a message: no id, no "Keep-alive on " in front (the message says keep-alive once)."""
+    n = clean(name)
+    return re.sub(r"^keep-?alive (?:on )?", "", n, flags=re.I).strip() or n
+
+
+def _accts(names) -> str:
+    names = [_who(n) for n in names]
+    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " + " + names[-1] if names else "your account"
+
+
+def _qty(leg: dict) -> str:
+    q = _f(leg.get("qty"))
+    return f"{int(abs(q)) if q is not None else '?'} {str(leg.get('contract') or 'MNQ').upper()}"
+
+
 def entry_text(g: dict) -> str:
+    """fix wave 12-22 (owner: short, plain, the $ first, the account by its name):
+      🟢 +$675 if it wins, −$267 if it loses: LONG on Zlarior 50K + Zlarior 25K #2
+      Zlarior 50K +$450 / −$178 (4 MNQ)            (one line per account, only when there are 2+)
+      NQ 25,034.25 · stop 25,012 · target 25,090.5
+    The keep-alive: 🔄 Keep-alive on Rapid #2: about −$3 (1 MNQ LONG, closed in a few minutes)."""
     legs = list(_d(g.get("legs")).items())
     side = str(g.get("side") or "").upper()
+    strat = str(g.get("strat") or "")
     lead = _d(legs[0][1]) if legs else {}
-    head = (f"{'🟢' if side == 'LONG' else '🔴'} {g.get('strat')} {side} NQ {px(lead.get('entry'))}"
-            + (f" · stop {px(lead.get('stop'))}" if _f(lead.get("stop")) is not None else "")
-            + (f" · target {px(lead.get('target'))}" if _f(lead.get("target")) is not None else ""))
-    lines, tl, tw = [head], 0.0, 0.0
+    tl = tw = 0.0
+    has_l = has_w = False                          # red team: a missing stop / target is never shown as "$0"
+    rows = []
     for name, leg in legs:
         lo, wi = leg_money(leg)
+        has_l, has_w = has_l or lo is not None, has_w or wi is not None
         tl += lo or 0.0
         tw += wi or 0.0
-        q = _f(leg.get("qty"))
-        lines.append(f"{name} {int(abs(q)) if q is not None else '?'} {str(leg.get('contract') or 'MNQ').upper()}  "
-                     f"{usd(lo)} / {usd(wi)}")
-    if len(legs) > 1:
-        lines.append(f"Total {usd(tl)} / {usd(tw)}")
+        rows.append(f"{_who(name)} {usd(wi)} / {usd(lo) if lo is not None else 'NO STOP'} ({_qty(leg)})")
+    if strat == "KEEP-ALIVE":
+        return (f"🔄 Keep-alive on {_accts([n for n, _l in legs])}: about {usd(tl) if tl else '−$3'} "
+                f"({_qty(lead)} {side}, closed in a few minutes)")[:CAP_MAX]
+    who = _accts([n for n, _l in legs])
+    money = ", ".join(x for x in (f"{usd(tw)} if it wins" if has_w else "", f"{usd(tl)} if it loses" if has_l else "no stop seen yet")
+                      if x)
+    head = (f"{'🟢' if side == 'LONG' else '🔴'} {money}: {side}"
+            f"{' (ATLAS)' if strat == 'ATLAS' and 'atlas' not in who.lower() else ''} on {who}")
+    lines = [head] + (rows if len(legs) > 1 else [])
+    lines.append(f"NQ {px(lead.get('entry'))}" + (f" · stop {px(lead.get('stop'))}" if _f(lead.get("stop")) is not None else "")
+                 + (f" · target {px(lead.get('target'))}" if _f(lead.get("target")) is not None else ""))
     return "\n".join(lines)[:CAP_MAX]
 
 
@@ -344,55 +373,107 @@ def _reason_main(legs: list) -> str:
     return max(sorted(set(rs)), key=rs.count)
 
 
+def _mark(v) -> str:
+    v = _f(v) or 0.0
+    return "✅" if v > 0.5 else "❌" if v < -0.5 else "➖"
+
+
 def result_text(g: dict, names: list | None = None) -> str:
+    """fix wave 12-22: the $ first, then what happened, then each account once:
+      ✅ +$675 won (target), LONG
+      Zlarior 50K +$450 · Zlarior 25K #2 +$225
+    One account = one line: ❌ −$80 lost (stop): ATLAS 25K funded, SHORT. An account still open says so ("so far")."""
     legs = [(n, l) for n, l in _d(g.get("legs")).items() if names is None or n in names]
     closed = [(n, l) for n, l in legs if _d(l).get("closed")]
     tot = sum(_f(l.get("usd")) or 0.0 for _n, l in closed)
     main = _reason_main(closed)
     side = str(g.get("side") or "").upper()
-    head = f"{'✅' if tot > 0 else '❌' if tot < 0 else '➖'} {g.get('strat')} {side} {usd(tot)}".replace("  ", " ")
-    if main:
-        head += f" ({main})"
-    lines = [head]
+    strat = str(g.get("strat") or "")
+    if strat == "KEEP-ALIVE":
+        return (f"🔄 {usd(tot)}: keep-alive done on {_accts([n for n, _l in legs])}, MFFU's 7-day clock starts again")[:CAP_MAX]
+    still = [n for n, l in legs if not _d(l).get("closed")]
+    word = "so far" if still else ("won" if tot > 0.5 else "lost" if tot < -0.5 else "even")
+    why = f" ({main})" if main else ""
+    tag = f"{side}{' (ATLAS)' if strat == 'ATLAS' and not any('atlas' in str(n).lower() for n, _l in legs) else ''}".strip()
+    if len(legs) == 1 and not still:
+        n, l = legs[0]
+        r = str(l.get("reason") or "")
+        why = " (closed by hand)" if _hand(r) else why
+        return f"{_mark(tot)} {usd(tot)} {word}{why}: {_who(n)}{', ' + tag if tag else ''}"[:CAP_MAX]
+    parts = []
     for n, l in legs:
         if not l.get("closed"):
-            lines.append(f"{n} still open")
+            parts.append(f"{_who(n)} still open")
             continue
         r = str(l.get("reason") or "")
-        note = " (closed by hand)" if _hand(r) else (f" ({r})" if r and r != main else "")
-        lines.append(f"{n} {usd(l.get('usd'))}{note}")
-    return "\n".join(lines)[:CAP_MAX]
+        note = " (closed by hand)" if _hand(r) and main != "closed by hand" else (f" ({r})" if r and r != main and not _hand(r) else "")
+        parts.append(f"{_who(n)} {usd(l.get('usd'))}{note}")
+    head = f"{_mark(tot)} {usd(tot)} {word}{why}{', ' + tag if tag else ''}"
+    return (head + "\n" + " · ".join(parts))[:CAP_MAX]
+
+
+def late_text(strat: str, name: str, leg: dict) -> str:
+    """One account closed after its signal's result already went: one short line, the $ first."""
+    r = str(_d(leg).get("reason") or "")
+    note = " (closed by hand)" if _hand(r) else (f" ({r})" if r else "")
+    if strat == "KEEP-ALIVE":
+        return f"🔄 {usd(leg.get('usd'))}: keep-alive done on {_who(name)}"
+    return f"{_mark(leg.get('usd'))} {usd(leg.get('usd'))}{note}: {_who(name)}, closed after the others"
+
+
+def pause_words(now=None) -> str:
+    """"trading paused until Tue Jan 5, keep-alive on" while the owner's entry pause is on (engine/entry_pause), else "". Never
+    raises: any trouble = "" (the message is then the plain one)."""
+    try:
+        from . import alert_bus as AB
+        return AB.pause_words(now)
+    except Exception:
+        return ""
 
 
 def summary_text(ev: dict, what: str) -> str:
-    """The daily recap / weekly result caption: the headline $ + one line per account (+ wins / losses for the week)."""
+    """The daily recap / weekly result caption, the $ first: 📊 +$672 today, 3 trades + one line per account (📅 for the week, with
+    wins / losses). A day with no trade says so, and while trading is paused: "trading paused until Tue Jan 5, keep-alive on"."""
     card = _d(ev.get("card"))
     rows = [r for r in card.get("rows") or [] if isinstance(r, dict)]
+    pw = pause_words()
     if what == "weekly":
         tot = _f(card.get("total"))
         if tot is None:
             tot = sum(_f(r.get("week")) or 0.0 for r in rows)
-        head = f"📅 {str(card.get('title') or 'Week').title()}: {usd(tot)}"
+        span = str(card.get("title") or "").title().replace("Week ", "").strip()
+        head = f"📅 {usd(tot)} this week" + (f" ({span})" if span else "")
         if card.get("wins") is not None or card.get("losses") is not None:
-            head += f" · {int(card.get('wins') or 0)} won / {int(card.get('losses') or 0)} lost"
-        lines = [head] + [f"{clean(r.get('name'))} {usd(r.get('week'))}" for r in rows if _f(r.get("week")) is not None]
-    else:
-        tot = _f(card.get("total"))
-        if tot is None:
-            tot = sum(_f(r.get("today")) or 0.0 for r in rows)
-        n = sum(int(_f(r.get("trades")) or 0) for r in rows)
-        date = str(card.get("date") or "").title() or "Today"
-        if not rows:
+            head += f", {int(card.get('wins') or 0)} won / {int(card.get('losses') or 0)} lost"
+        lines = [head]
+        accts = [f"{_who(r.get('name'))} {usd(r.get('week'))}" for r in rows if _f(r.get("week")) is not None]
+        if accts:
+            lines.append(" · ".join(accts))
+        if pw:
+            lines.append(pw[0].upper() + pw[1:])
+        if not rows and _f(card.get("total")) is None:
             title = str(ev.get("title") or "")
-            return (f"📊 {title}" if title else "📊 Daily recap")[:CAP_MAX]
-        if n == 0 and not any(_f(r.get("today")) for r in rows):
-            return f"📊 {date}: no trades today"
-        lines = [f"📊 {date}: {usd(tot)} · {n} trade{'s' if n != 1 else ''}"]
-        lines += [f"{clean(r.get('name'))} {usd(r.get('today'))}" for r in rows if _f(r.get("today")) is not None]
-    if len(lines) == 1:
-        title = str(ev.get("title") or "")
-        if title and what == "weekly":
-            lines = [f"📅 {title}"]
+            if title:
+                lines = [f"📅 {title}"] + ([pw[0].upper() + pw[1:]] if pw else [])
+        return "\n".join(lines)[:CAP_MAX]
+    tot = _f(card.get("total"))
+    if tot is None:
+        tot = sum(_f(r.get("today")) or 0.0 for r in rows)
+    n = sum(int(_f(r.get("trades")) or 0) for r in rows)
+    date = str(card.get("date") or "").title()
+    if not rows or (n == 0 and not any(_f(r.get("today")) for r in rows)):
+        title = str(ev.get("title") or "").strip()
+        m = re.match(r"^day\s+(.+?)(?::.*)?$", title, re.I)
+        when = date or (m.group(1).strip() if m else "Today")
+        if rows or "no trade" in title.lower() or not title:
+            return f"📊 $0 {('on ' + when) if when != 'Today' else 'today'}: no trades" + (f" ({pw})" if pw else "")
+        return (f"📊 {title}" + (f"\n{pw[0].upper() + pw[1:]}" if pw else ""))[:CAP_MAX]
+    lines = [f"📊 {usd(tot)} {('on ' + date) if date else 'today'}, {n} trade{'s' if n != 1 else ''}"]
+    accts = [f"{_who(r.get('name'))} {usd(r.get('today'))}" for r in rows if _f(r.get("today")) is not None]
+    if accts:
+        lines.append(" · ".join(accts))
+    if pw:
+        lines.append(pw[0].upper() + pw[1:])
     return "\n".join(lines)[:CAP_MAX]
 
 
@@ -600,8 +681,7 @@ def _catch_up(cfg: dict, gid: str):
     for n in missing:
         lo, wi = leg_money(snap["legs"][n])
         q = _f(snap["legs"][n].get("qty"))
-        lines.append(f"➕ {n} joined {snap['strat']} {snap['side']}: {int(abs(q)) if q is not None else '?'} "
-                     f"{snap['legs'][n].get('contract') or 'MNQ'} {usd(lo)} / {usd(wi)}")
+        lines.append(f"➕ {usd(wi)} / {usd(lo)}: {_who(n)} joined the {snap['side']} ({_qty(snap['legs'][n])})")
     rid, why, _p = post(cfg, "\n".join(lines), None, True)
     return rid, why
 
@@ -631,10 +711,7 @@ def exit_(cfg: dict, ev: dict, silent: bool) -> tuple:
         _save(st)
         snap = json.loads(json.dumps(g))
     if late:                                       # the result went already with this account "still open": one short line
-        l = snap["legs"][name]
-        note = " (closed by hand)" if _hand(reason) else (f" ({reason})" if reason else "")
-        rid, why, _p = post(cfg, f"{'✅' if (_f(l.get('usd')) or 0) > 0 else '❌'} {strat} {name} {usd(l.get('usd'))}{note}",
-                            None, silent)
+        rid, why, _p = post(cfg, late_text(strat, name, snap["legs"][name]), None, silent)
         return rid, why
     if not done:
         _arm_timer(cfg, gid)
@@ -707,7 +784,8 @@ def telegram(k: str, cfg: dict, ev: dict, title: str, body: str, silent: bool) -
             gate = _alarm_gate()
             if gate:
                 return f"telegram:skipped ({gate})", "ok"
-            txt = f"🚨 {str(title or 'Bot down with a trade open').strip()}\n{str(body or '').strip()}".strip()
+            head = re.sub(r"^[^\w$+\-−]+", "", str(title or "").strip()) or "Bot down with a trade open"   # one 🚨, never two
+            txt = f"🚨 {head}\n{str(body or '').strip()}".strip()
             rid, why, _p = post(cfg, txt[:1000], None, False)
             if rid:
                 _alarm_mark()

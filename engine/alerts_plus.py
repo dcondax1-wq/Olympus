@@ -323,6 +323,11 @@ def pc_setup_tick(bot, now, send=pc_send, path: str = STATE_PATH) -> list:
                 _PC["prev"] = _read(path).get("setups") or {}
             cis = ((st.get("strategy") or {}).get("params") or {}).get("cisd1m") or 20
             on = bool((getattr(bot, "health", None) or {}).get("market_open", True)) and not getattr(bot, "kill", False)
+            try:                                       # fix wave 12-22: the owner's pause on = no "setup armed" (track only)
+                from . import alert_bus as _AB
+                on = on and not _AB.pause_rec(now)
+            except Exception:
+                pass
             new, pays = setup_step(_PC["prev"], st, now, trades=None, size_fn=pc_size_fn(bot), src="PC", cisd1m=cis, enabled=on)
             changed = new.get("open") != (_PC["prev"] or {}).get("open")
             _PC["prev"] = new

@@ -967,6 +967,7 @@ def deliver(ev: dict, cfg: dict | None = None, path=None, log_path=None, now=Non
                 title, body = msg_style.lines(ev, title, body)
             except Exception:
                 pass
+        title, body = finish(ev, title, body, now)         # fix wave 12-22: pause-aware words
         silent = is_silent(ev, now=now, s=s)
         order = list(ev.get("only") or channels(cfg))
         way = route(ev, s)                                 # w8-tgquiet: Telegram / Discord carry entries, exits and results only
@@ -1189,6 +1190,153 @@ def topic_gate(ev: dict, path=None, now=None) -> str | None:
         return None
 
 
+# ------------------------------------------------------------------------------------------------ the owner's pause (fix wave 12-22)
+# Owner 12-22: "Get rid of trading for now" + "Keep the accounts alive with the keep-alive trades" (engine/entry_pause, keepalive
+# true). While that pause is on, no phone message may sound like the bot is about to trade: a "setup armed" / "entry soon" /
+# "getting closer" notice is dropped (the strategies cannot enter), and the words "the bot enters by itself" / "comes back armed"
+# become the pause's own. The keep-alive's own entry / result, alarms, results and summaries still go (the summaries say "trading
+# paused until Tue Jan 5, keep-alive on"). Read-only: this never sets, lifts or changes the pause.
+SETUP_KEYS = ("armed:", "armed1m:", "expired:", "setup:", "progress:")
+SETUP_WORDS = ("entry soon", "setup armed", "enters by itself", "possible trade forming", "getting closer", "ready to enter")
+TEXT_DUP_S = 10 * 60                 # the same words twice within 10 min (two watchers, two keys) = one message
+
+
+def pause_rec(now=None) -> dict | None:
+    """The owner's active entry pause ({"until", "keepalive", ...}) or None. Never raises (any trouble = None: no pause words)."""
+    try:
+        from . import entry_pause as EP
+        return EP.active(now, path=EP.PATH)
+    except Exception:
+        return None
+
+
+def pause_words(now=None) -> str:
+    """"trading paused until Tue Jan 5, keep-alive on" (a midnight end = that day; else the ET time too), or "" with no pause."""
+    r = pause_rec(now)
+    if not r:
+        return ""
+    try:
+        e = _et(float(r["until"]))
+        when = f"{e:%a} {e:%b} {e.day}" + ("" if (e.hour, e.minute) == (0, 0) else f" {e:%H:%M} ET")
+    except Exception:
+        when = str(r.get("label") or "later")
+    return f"trading paused until {when}" + (", keep-alive on" if r.get("keepalive") is True else "")
+
+
+def _setup_like(ev: dict) -> bool:
+    ev = _d(ev)
+    key = str(ev.get("key") or "").lower()
+    words = f"{str(ev.get('title') or '')} {str(ev.get('body') or '')}".lower()
+    return (str(ev.get("kind") or "") in ("setup", "armed") or ev.get("notify_type") == "setup_progress"
+            or key.startswith(SETUP_KEYS) or any(w in words for w in SETUP_WORDS))
+
+
+def pause_gate(ev: dict, now=None) -> str | None:
+    """"drop" = do not send this while the owner's pause is on (a setup / armed / entry-soon notice; never the keep-alive's own
+    trade, a trade result, an alarm, a test or an answer to the owner). None = send. Never raises."""
+    try:
+        ev = _d(ev)
+        if str(ev.get("kind") or "") in ("test", "remote", "entry", "exit") or str(ev.get("key") or "").startswith("ka:"):
+            return None
+        if ev.get("dual") or chat_class(ev) in ("emergency", "all_clear", "your_call", "result", "asked"):
+            return None                                   # red team: an alarm that mentions "setup armed" is never dropped
+        if _setup_like(ev) and pause_rec(now):
+            return "drop"
+        return None
+    except Exception:
+        return None
+
+
+_PAUSE_SUBS = (
+    (re.compile(r",?\s*the bot (?:is armed and )?enters by itself(?: if [^.;]*)?", re.I), ""),
+    (re.compile(r";?\s*it comes back armed on its own", re.I), "; it comes back on its own"),
+    (re.compile(r"\bready to enter\b", re.I), "no entry while trading is paused"),
+    (re.compile(r"\bis not armed\b(?! \(only matters)", re.I), "is not armed (only matters for its 7-day keep-alive)"),
+)
+
+
+def pause_wording(text: str, now=None) -> str:
+    """While paused: the words that promise an entry are taken out. Unchanged with no pause. Never raises."""
+    try:
+        t = str(text or "")
+        if not t or not pause_rec(now):
+            return t
+        for rx, rep in _PAUSE_SUBS:
+            t = rx.sub(rep, t)
+        return t
+    except Exception:
+        return str(text or "")
+
+
+def finish(ev: dict, title: str, body: str, now=None) -> tuple:
+    """The last touch on a phone message's words while the owner's pause is on: no entry promise (pause_wording), and the day /
+    week recap says "Trading paused until Tue Jan 5, keep-alive on." Trades, tests and answers pass as they are. Never raises."""
+    try:
+        ev = _d(ev)
+        if ev.get("kind") in ("entry", "exit", "test", "remote"):
+            return title, body
+        title, body = pause_wording(title, now), pause_wording(body, now)
+        if ev.get("kind") == "daily" or str(ev.get("key") or "").startswith(("guard:day:", "guard:week:")):
+            pw = pause_words(now)
+            if pw and pw.lower() not in f"{title} {body}".lower():
+                body = (f"{body} " if body else "") + pw[0].upper() + pw[1:] + "."
+        return title, body
+    except Exception:
+        return title, body
+
+
+def _norm_text(ev: dict) -> str:
+    t = f"{str(ev.get('title') or '')} {str(ev.get('body') or '').split('. ')[0]}".lower()
+    t = re.sub(r"\b\d{1,2}:\d{2}(?::\d{2})?\b", "", t)                # a clock time
+    t = re.sub(r"\b\d+(?:\.\d+)?\s*(?:s|sec|min|mins|minutes|h|hours?)\b", "", t)   # "6 min old" vs "8 min old"
+    return re.sub(r"[^a-z0-9$#%+\-]+", " ", t).strip()
+
+
+def _text_release(n: str, path=None) -> None:
+    try:
+        with _LOCK:
+            st = _state(path)
+            if n in _d(st.get("texts")):
+                st["texts"].pop(n, None)
+                _save_state(st, path)
+    except Exception:
+        pass
+
+
+def text_gate(ev: dict, path=None, now=None) -> str | None:
+    """None = send. "same words ..." = the same notice (another key, another watcher) went within TEXT_DUP_S: one message. Trades,
+    results, summaries, the keep-alive, tests and the owner's answers are never held here (their keys already make them once)."""
+    try:
+        ev = _d(ev)
+        if str(ev.get("kind") or "") in ("entry", "exit", "test", "remote", "daily", "channel_down", "tp_alert"):
+            return None
+        key = str(ev.get("key") or "").lower()
+        if key.startswith(("ka:", "guard:day:", "guard:week:", "fill:", "out:", "open:", "close:", "digest:")):
+            return None
+        if ev.get("dual") or not one_message() or chat_class(ev) in ("entry", "exit", "result", "all_clear", "asked", "test",
+                                                                   "emergency", "your_call"):
+            return None                                   # red team: an alarm / your-call is never held here (topic_gate has them)
+        if topic_of(ev)[0] or topic_of(ev)[2]:
+            return None                                   # a known problem topic: topic_gate's own window (a back-to-normal resets it)
+        n = _norm_text(ev)
+        if len(n) < 8:
+            return None
+        t = time.time() if now is None else now
+        with _LOCK:
+            st = _state(path)
+            seen = {k: v for k, v in _d(st.get("texts")).items() if (_f(v) or 0) >= t - TEXT_DUP_S}
+            last = _f(seen.get(n))
+            if last is not None and t - last < TEXT_DUP_S:
+                return f"same words as {int((t - last) // 60)} min ago"
+            seen[n] = t
+            st["texts"] = seen
+            _save_state(st, path, t)
+        ev["_text"] = n
+        return None
+    except Exception:
+        return None
+
+
 def send(ev: dict, on_done=None, cfg: dict | None = None, wait: bool = False, _zero: bool = False) -> str:
     """THE call for every alert: queue one event, return at once ("queued" | "dup" | "off" | "bad"). A daemon thread delivers
     (deliver). on_done(result) runs on that thread after delivery (e.g. notify.instant_record). wait=True = deliver here (a
@@ -1216,6 +1364,11 @@ def send(ev: dict, on_done=None, cfg: dict | None = None, wait: bool = False, _z
         with _LOCK:
             if key and (key in _PENDING or was_sent(key)):
                 return "dup"
+        if pause_gate(ev) == "drop":                       # fix wave 12-22: no "setup armed / entry soon" while trading is paused
+            return "dup"                                   # (a handled outcome for every caller: never retried as a failure)
+        if text_gate(ev):                                  # fix wave 12-22: the same words twice within 10 min = one message
+            digest_add(str(ev.get("title") or ""), str(ev.get("body") or "").split(". ")[0], key=key or str(ev.get("title") or ""))
+            return "dup"
         held = topic_gate(ev)
         if held:                                          # day-notify2: one condition, one message; the repeat waits in the digest
             digest_add(str(ev.get("title") or ""), str(ev.get("body") or "").split(". ")[0], key=key or str(ev.get("title") or ""))
@@ -1230,6 +1383,8 @@ def send(ev: dict, on_done=None, cfg: dict | None = None, wait: bool = False, _z
                 r = deliver(ev, cfg=c)
                 if ev.get("_topic") and not (r or {}).get("ok"):
                     _topic_release(ev["_topic"])           # nothing reached the phone: the next watcher's copy may go
+                if ev.get("_text") and not (r or {}).get("ok"):
+                    _text_release(ev["_text"])             # red team: nothing reached the phone = the same words may go again
             finally:
                 with _LOCK:
                     _PENDING.discard(key)

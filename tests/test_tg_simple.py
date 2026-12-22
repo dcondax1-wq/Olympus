@@ -143,9 +143,9 @@ def t_group4():
         check("entry: 4 accounts -> ONE Telegram message (a photo)", len(sends) == 1 and len(photos) == 1,
               str([c[1] for c in b.net.tg()]))
         cap = caption_of(photos[0]) if photos else ""
-        check("entry caption: headline + each account + total", cap.startswith("🟢 LIT LONG NQ 21,450 · stop 21,430 · target 21,610")
-              and "Zlarior 50K 3 MNQ  −$120 / +$960" in cap and "Rapid 25K #2 2 MNQ  −$80 / +$640" in cap
-              and "Total −$360 / +$2,880" in cap and len(cap) <= 1024, cap)
+        check("entry caption: headline + each account + total", cap.startswith("🟢 +$2,880 if it wins, −$360 if it loses: LONG on Zlarior 50K")
+              and "Zlarior 50K +$960 / −$120 (3 MNQ)" in cap and "Rapid 25K #2 +$640 / −$80 (2 MNQ)" in cap
+              and "NQ 21,450 · stop 21,430 · target 21,610" in cap and len(cap) <= 1024, cap)   # fix wave 12-22: the $ first
         check("entry picture: a PNG in the same message", bool(photos) and png_in(photos[0]))
         check("entry: every account's delivery has a Telegram receipt (no extra ntfy copy)",
               all(r.get("ok") and "telegram" in r["receipts"] and "ntfy" not in r["receipts"] for r in res), str(res))
@@ -156,7 +156,7 @@ def t_group4():
         check("result: 4 closes -> ONE more message", len([c for c in b.net.tg() if c[1].startswith("send")]) == 2, str(len(photos)))
         cap = caption_of(photos[-1]) if len(photos) == 2 else ""
         check("result caption: total, reason, per-account $, a hand close says so",
-              cap.startswith("✅ LIT LONG +$2,560 (target)") and "Rapid 25K #1 +$320 (closed by hand)" in cap
+              cap.startswith("✅ +$2,560 won (target), LONG") and "Rapid 25K #1 +$320 (closed by hand)" in cap
               and "Zlarior 50K +$960" in cap, cap)
         check("result: a picture with it", len(photos) == 2 and png_in(photos[-1]))
         check("result: every close delivered (held ones count, no ntfy copy)", all(r.get("ok") and "ntfy" not in r["receipts"] for r in res2),
@@ -173,7 +173,7 @@ def t_loss_hand():
         deliver_all(b, [ev_exit("Zlarior 50K", -120, "stop", T0 + 600, side="SHORT"),
                         ev_exit("Zlarior 25K", -40, "closed by hand", T0 + 300, side="SHORT")])
         cap = caption_of(b.net.tg("sendPhoto")[-1])
-        check("loss result: ❌, the total, the stop, the hand close", cap.startswith("❌ LIT SHORT −$160") and
+        check("loss result: ❌, the total, the stop, the hand close", cap.startswith("❌ −$160 lost (stop), SHORT") and
               "Zlarior 25K −$40 (closed by hand)" in cap and "Zlarior 50K −$120" in cap, cap)
     finally:
         b.close()
@@ -188,10 +188,10 @@ def t_overdue():
         TS.flush_overdue(b.cfg, now=time.time() + TS.RESULT_WAIT_S + 5)       # e.g. after a restart: the held result is not lost
         cap = caption_of(b.net.tg()[-1]) if len(b.net.tg()) > n0 else ""
         check("an account still open 20 min after the first close: the result goes, it says 'still open'",
-              cap.startswith("✅ LIT LONG +$960") and "Zlarior 25K still open" in cap, cap)
+              cap.startswith("✅ +$960 so far (target), LONG") and "Zlarior 25K still open" in cap, cap)
         AB.deliver(ev_exit("Zlarior 25K", -80, "closed by hand", T0 + 2000), cfg=b.cfg)
         cap = caption_of(b.net.tg()[-1])
-        check("... its close later: one short line", cap.startswith("❌ LIT Zlarior 25K −$80 (closed by hand)"), cap)
+        check("... its close later: one short line", cap.startswith("❌ −$80 (closed by hand): Zlarior 25K"), cap)
     finally:
         b.close()
 
@@ -204,8 +204,8 @@ def t_late():
         AB.deliver(ev_entry("Rapid 25K #1", 2, T0 + 60), cfg=b.cfg)       # after the message went, inside 90 s
         new = b.net.tg()[n0:]
         check("late joiner: the SAME message is edited (no new message)", [c[1] for c in new] == ["editMessageMedia"], str([c[1] for c in new]))
-        check("late joiner: the edited caption lists it + the new total", "Rapid 25K #1 2 MNQ" in caption_of(new[0])
-              and "Total −$280 / +$2,240" in caption_of(new[0]), caption_of(new[0]) if new else "")
+        check("late joiner: the edited caption lists it + the new total", "Rapid 25K #1 +$640 / −$80 (2 MNQ)" in caption_of(new[0])
+              and caption_of(new[0]).startswith("🟢 +$2,240 if it wins, −$280 if it loses"), caption_of(new[0]) if new else "")
     finally:
         b.close()
     b = Box(edit_ok=False)
@@ -214,7 +214,7 @@ def t_late():
         n0 = len(b.net.tg())
         AB.deliver(ev_entry("Rapid 25K #1", 2, T0 + 120), cfg=b.cfg)
         new = [c for c in b.net.tg()[n0:] if c[1].startswith("send")]
-        check("late joiner, Telegram will not edit: ONE short add-on line", len(new) == 1 and caption_of(new[0]).startswith("➕ Rapid 25K #1 joined"),
+        check("late joiner, Telegram will not edit: ONE short add-on line", len(new) == 1 and caption_of(new[0]).startswith("➕ +$640 / −$80: Rapid 25K #1 joined"),
               str([caption_of(c) for c in new]))
     finally:
         b.close()
@@ -226,8 +226,8 @@ def t_atlas():
         deliver_all(b, [ev_entry("Zlarior 50K", 3, T0), ev_entry("ATLAS 25K funded", 1, T0 + 1, entry=21440, stop=21410, target=21500),
                         ev_entry("Zlarior 25K", 2, T0 + 2)])
         caps = [caption_of(c) for c in b.net.tg("sendPhoto")]
-        check("ATLAS: its own message, LIT's accounts in LIT's", len(caps) == 2 and any(c.startswith("🟢 ATLAS LONG") and "Zlarior" not in c
-              for c in caps) and any(c.startswith("🟢 LIT LONG") and "ATLAS" not in c and "Zlarior 25K" in c for c in caps), str(caps))
+        check("ATLAS: its own message, LIT's accounts in LIT's", len(caps) == 2 and any("on ATLAS 25K funded" in c and "Zlarior" not in c
+              for c in caps) and any("on Zlarior 50K + Zlarior 25K" in c and "ATLAS" not in c for c in caps), str(caps))
         check("ATLAS: a strategy of its own", TS.strategy({"account": "ATLAS 25K funded"}) == "ATLAS"
               and TS.strategy({"account": "Zlarior 50K"}) == "LIT" and TS.strategy({"account": "Rapid 25K", "key": "out:1:acctr"}) == "ATLAS")
     finally:
@@ -294,10 +294,11 @@ def t_summaries():
         ph = b.net.tg("sendPhoto")
         cap = caption_of(ph[-1]) if ph else ""
         check("daily recap: ONE photo + caption on Telegram", "telegram" in r["receipts"] and len(ph) == 1 and png_in(ph[0]), str(r))
-        check("daily caption: total, trades, each account, no last-4", cap.startswith("📊 Fri Dec 05: +$1,920 · 3 trades")
+        check("daily caption: total, trades, each account, no last-4", cap.startswith("📊 +$1,920 on Fri Dec 05, 3 trades")
               and "Zlarior 25K +$640" in cap and "4821" not in cap, cap)
         nocard = {"type": "day", "date": "MON DEC 08", "total": 0, "rows": [{"name": "Zlarior 50K", "today": 0, "trades": 0}]}
-        check("daily, no-trade day: one short line", TS.summary_text({"card": nocard}, "daily") == "📊 Mon Dec 08: no trades today")
+        check("daily, no-trade day: one short line", TS.summary_text({"card": nocard}, "daily") == "📊 $0 on Mon Dec 08: no trades",
+              TS.summary_text({"card": nocard}, "daily"))
         wk = {"type": "week", "title": "WEEK DEC 01 - DEC 05", "total": 2400, "rows": [{"name": "Zlarior 50K", "week": 1500},
               {"name": "Rapid 25K #1", "week": 900}], "bots": [{"name": "LIT", "live": 4, "twin": 4, "wins_live": 3, "wins_twin": 3}],
               "daily": [("MON", 200, 200), ("TUE", None, None), ("WED", -280, -280), ("THU", 560, 560), ("FRI", 1920, 1920)],
@@ -307,7 +308,7 @@ def t_summaries():
         ph = b.net.tg("sendPhoto")
         cap = caption_of(ph[-1]) if ph else ""
         check("weekly: ONE photo + caption", "telegram" in r["receipts"] and len(ph) == 2 and png_in(ph[-1]), str(r))
-        check("weekly caption: total, won / lost, each account", cap.startswith("📅 Week Dec 01 - Dec 05: +$2,400 · 3 won / 1 lost")
+        check("weekly caption: total, won / lost, each account", cap.startswith("📅 +$2,400 this week (Dec 01 - Dec 05), 3 won / 1 lost")
               and "Rapid 25K #1 +$900" in cap, cap)
         png = TS.summary_png({"card": day_card}, "daily")
         check("daily picture bytes", isinstance(png, bytes) and png[:4] == b"\x89PNG")

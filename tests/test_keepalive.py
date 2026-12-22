@@ -585,8 +585,8 @@ def t_misc():
           "(keep-alive)' / '1 MNQ · 3:33 PM ET.'", m["title"] == "Keep-alive on Zlarior 50K: closed LONG −$2 (keep-alive)"
           or m["title"] == "Keep-alive on Zlarior 50K: closed LONG -$2 (keep-alive)", m)
     m = notify.exit_message(p, now=t_in + 31, ctx={})
-    check("the phone's exit alert, one sentence (day-onesentence): '🛑 Keep-alive lost -$2.40 on Zlarior 50K (Long 1 MNQ).'",
-          m["title"] == "\U0001F6D1 Keep-alive lost -$2.40 on Zlarior 50K (Long 1 MNQ)." and m["body"] == "", m)
+    check("the phone's exit alert, one line, the $ first (fix wave 12-22): '🔄 -$2.40: keep-alive done on Zlarior 50K ...'",
+          m["title"] == "\U0001F504 -$2.40: keep-alive done on Zlarior 50K, MFFU's 7-day clock starts again." and m["body"] == "", m)
     check("a real-account alert (the phone gets it), never a Sim / paper one", notify.real_trade(p)
           and not notify.real_trade(dict(p, account="Sim101")))
 

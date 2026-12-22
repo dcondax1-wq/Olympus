@@ -925,6 +925,11 @@ def exit_message(p: dict, now=None, s: dict | None = None, ctx: dict | None = No
     night = quiet(now if now is not None else time.time(), s) and not rings("trade_closed", s)
     if _style_on():
         title, body = _styled(dict(p, today=c.get("day")), title, body)
+        if str(p.get("exit") or "").upper() == "KEEP-ALIVE" or str(p.get("who") or "").lower().startswith("keep-alive"):
+            who = re.sub(r"^keep-?alive (?:on )?", "", display_name(p), flags=re.I).strip() or "your account"
+            amt = "$0" if usd is None else (signed(usd) if float(usd).is_integer() else f"{'+' if usd >= 0 else '-'}${abs(usd):,.2f}")
+            title, body = (f"🔄 {amt}: keep-alive done on {who}, MFFU's 7-day clock starts "
+                           f"again."), ""                       # fix wave 12-22: the keep-alive is not a lost trade
     return {"title": mask_ids(title), "body": mask_ids(body), "priority": "low" if night else "default",
             "tags": "white_check_mark" if (usd or 0) > 0 else ("heavy_minus_sign" if usd is not None and abs(usd) < 0.5 else "x")}
 
@@ -1018,7 +1023,10 @@ def problem_message(p: dict, now=None, s: dict | None = None) -> dict:
     soft = bool(p.get("soft"))
     night = quiet(now if now is not None else time.time(), s) and (soft or not rings("problems", s))
     title, body = str(p.get("title") or "Problem"), str(p.get("body") or "")
-    if _style_on():
+    ka = keepalive_sentence(p) if _style_on() else None
+    if ka:                                            # fix wave 12-22: the keep-alive in one short line, the $ first
+        title, body = ka, ""
+    elif _style_on():
         try:                                          # day-onesentence: the one sentence
             from . import msg_style
             title, body = msg_style.lines({"kind": "bot_stopped" if p.get("code") in ("bot_down", "bot_stopped") else "problem",
@@ -1028,6 +1036,65 @@ def problem_message(p: dict, now=None, s: dict | None = None) -> dict:
             pass
     return {"title": mask_ids(title)[:120], "body": mask_ids(body)[:600],
             "priority": "low" if night else ("default" if soft else "high"), "tags": str(p.get("tags") or "rotating_light")}
+
+
+_KA_LABEL = re.compile(r"keep-?alive (?:today )?on ([^:]+?)(?::| did not| blocked|$)", re.I)
+
+
+def _ka_money(rx: str, text: str):
+    m = re.search(rx, text, re.I)
+    return f"-${m.group(1)}" if m else None
+
+
+def keepalive_sentence(p: dict) -> str | None:
+    """fix wave 12-22 (owner: short, plain, the $ first, the account by its name; trading is paused and the 7-day keep-alive is the
+    only trade): the keep-alive's own notices as ONE line that msg_style passes through as it is (emoji first, empty body).
+      ka:entry    🔄 About -$3 (at most -$25): keep-alive on Rapid #2, 1 MNQ LONG, the bot closes it in about 2 min.
+      ka:result   🔄 -$3: keep-alive done on Rapid #2, MFFU's 7-day clock starts again (next one due by 2027-01-05).
+      ka:refused  🚨 Keep-alive on Rapid #2 did not go through (NinjaTrader is not connected): place 1 MNQ by hand before 16:05 ET.
+                  (the reason only when the line stays <= 110 characters: the hand step and the time never get cut)
+    (🔄 = msg_style's own emoji, so the line passes through unchanged.)
+    None = not a keep-alive notice, or its words are not the expected ones (the old styling then, exactly). Never raises."""
+    try:
+        key = str(_d(p).get("key") or "")
+        if not key.startswith("ka:") or str(_d(p).get("code") or "") != "keepalive":
+            return None
+        title, body = str(p.get("title") or ""), str(p.get("body") or "")
+        both = f"{title} {body}"
+        m = _KA_LABEL.search(title)
+        who = mask_ids(m.group(1).strip()) if m else None
+        if not who:
+            return None
+        if key.startswith("ka:entry:"):
+            side = re.search(r"\b(LONG|SHORT)\b", title, re.I)
+            about, worst = _ka_money(r"about -\$(\d+(?:,\d{3})*(?:\.\d+)?)", body), _ka_money(r"at most -\$(\d+(?:,\d{3})*(?:\.\d+)?)", body)
+            mins = re.search(r"in about (\d+) min", body)
+            if not (side and about):
+                return None
+            return (f"🔄 About {about}{f' (at most {worst})' if worst else ''}: keep-alive on {who}, 1 MNQ {side.group(1).upper()}"
+                    f"{f', the bot closes it in about {mins.group(1)} min' if mins else ''}.")
+        if key.startswith("ka:result:"):
+            got = re.search(r"closed (?:LONG |SHORT )?about ([+\-−]?\$\d+(?:,\d{3})*(?:\.\d+)?)", title, re.I)
+            due = re.search(r"due by (\d{4}-\d{2}-\d{2})", body)
+            if not got:
+                return None
+            return (f"🔄 {got.group(1).replace('−', '-')}: keep-alive done on {who}, MFFU's 7-day clock starts again"
+                    f"{f' (next one due by {due.group(1)})' if due else ''}.")
+        if key.startswith("ka:refused:"):
+            why = re.split(r"(?<=[.!?])\s", body.strip(), maxsplit=1)[0].rstrip(".") if body else ""
+            by = re.search(r"before (\d{1,2}:\d{2}) ET", both)
+            why = why if why and len(why) <= 50 and "place" not in why.lower() else ""
+            if why and why.split()[0] in ("The", "A", "An", "It", "No", "Not"):
+                why = why[0].lower() + why[1:]      # "The entry never filled" -> "the entry ..."; a name (NinjaTrader) keeps its case
+            tail = f": place 1 MNQ by hand before {by.group(1) if by else '16:05'} ET."
+            full = f"🚨 Keep-alive on {who} did not go through ({why}){tail}" if why else ""
+            return full if full and len(full) <= 110 else f"🚨 Keep-alive on {who} did not go through{tail}"
+        return None
+    except Exception:
+        return None
+
+
+DUP_WAIT_S = 45.0                    # a dup_of copy waits this long for its trade alert before it goes itself
 
 
 def instant_problem(p: dict, now=None, path=None, cfg=None, poster=None) -> str:
@@ -1053,6 +1120,14 @@ def instant_problem(p: dict, now=None, path=None, cfg=None, poster=None) -> str:
             r = alert_bus.send(alert_bus.from_problem(p, problem_message(p, now=now, s=s)),
                                on_done=lambda res: res.get("ok") and _record_problem(p, key, path, now, count=False))
             return "sent" if r in ("queued", "sent") else f"alert bus: {r}"
+        if poster is None and cfg is None and p.get("dup_of"):
+            # fix wave 12-22: no Telegram / Discord = the keep-alive's close came on the phone TWICE (its trade alert, out:<t>, and
+            # this copy). Now this copy goes only when the trade alert did not reach ntfy within DUP_WAIT_S (never lost, never two)
+            if str(p["dup_of"]) in _d(_instant_state(path).get("keys")):
+                _record_problem(p, key, path, now, count=False)
+                return "already sent"                 # its trade alert carried it (keepalive.ALERT_FINAL word)
+            threading.Thread(target=_dup_later, args=(dict(p), path, now), name="notify-dup", daemon=True).start()
+            return "queued"                       # held: sent only if its trade alert does not arrive (ALERT_FINAL word)
         if poster is None and cfg is None and not p.get("dup_of"):
             # night-notify 2026-11-22: no Telegram / Discord = the private ntfy topic AND the Olympus app (alert_bus.send_critical,
             # the no-secret channels). Before: ntfy only, and a PC without a topic sent the bot-down alarm to NO phone
@@ -1090,6 +1165,23 @@ def instant_problem(p: dict, now=None, path=None, cfg=None, poster=None) -> str:
         return "sent"
     except Exception as e:
         return f"failed: {e.__class__.__name__}"
+
+
+def _dup_later(p: dict, path, now) -> None:
+    """The dup_of copy's wait: its trade alert reached ntfy = recorded, nothing sent; else it goes now (the phone gets it once)."""
+    try:
+        _DUP_SLEEP(DUP_WAIT_S)
+        if str(p.get("dup_of")) in _d(_instant_state(path).get("keys")):
+            _record_problem(p, str(p.get("key") or ""), path, now, count=False)
+            return
+        q = dict(p)
+        q.pop("dup_of", None)
+        instant_problem(q, now=now, path=path)
+    except Exception:
+        pass
+
+
+_DUP_SLEEP = time.sleep              # tests swap it
 
 
 def _bus_on() -> bool:
