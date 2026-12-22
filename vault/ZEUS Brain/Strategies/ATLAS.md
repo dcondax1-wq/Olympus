@@ -64,6 +64,15 @@ _backtest = the bot's rules replayed on futures data (costs in); paper / live = 
 
 ## Tested and rejected
 
+> [!failure]- 2026-12-22 FOUNDRY s-atlasx X2 live ATLAS MACD
+> 2026-12-22 FOUNDRY s-atlasx X2 live ATLAS MACD (macd_sweep, exact rules) moved to Asia 18:00-02:00 (`research/foundry/s-atlasx/`, PREREG aa83511c, 9 variants, $250/trade, costs in; 2021-25 / 2026H1 / Jul-Oct / fresh): PF 0.82 / 0.23 / 0.36 / 1.49, net -$12,966 / -$5,960 / -$4,161 / +$633, win 5-11%, placebo p 0.98 / 1.00, neighbours 19-02 / 18-01 -$14.4k / -$10.1k. FAIL. (first time testable: MACD's 15:55 flat now read as 15:55 of the session)
+
+> [!failure]- 2026-12-22 FOUNDRY s-atlasx X3 live ATLAS EMA
+> 2026-12-22 FOUNDRY s-atlasx X3 live ATLAS EMA (ema_lon_vix) moved to NY AM 09:30-12:00 (same PREREG): PF 0.95 / 0.59 / 0.0 / 0.0, net -$1,011 / -$1,331 / -$379 / -$145, placebo 0.89 / 0.94, neighbours 09:30-11 / 09:30-13 -$302 / -$3,767. FAIL.
+
+> [!failure]- 2026-12-22 FOUNDRY s-atlasx X1 live ATLAS EMA in Asia 18:00-02:00: NOT ...
+> 2026-12-22 FOUNDRY s-atlasx X1 live ATLAS EMA in Asia 18:00-02:00: NOT PORTABLE, the live EMA code (tools/second_ema.candidates, used by engine/second.py) scans setups 01:50-15:35 only; the 01:50-02:00 sliver: 23 trades in 5 years, -$2,037 2021-25. FAIL. ATLAS on ES / NY PM / S/R Asia were already rejected (not re-run).
+
 > [!failure]- 2026-12-21 NIGHT beyond-NQ A1-A3 ATLAS port on ES
 > 2026-12-21 NIGHT beyond-NQ A1-A3 ATLAS port on ES (EMA / SR / MD, k_of(MES), no tuning) (`research/quant/beyond1221/`, PREREG a3c406d9; 1 micro, $1.90 + 1 tick; P1 2021-25 (ES: 2025 Apr-Dec) / Jan-Jun / Jul-Oct16 / fresh): EMA 0.77 / 0.68 / 2.53 / 0.01, SR 1.25 / 0.79 / 0.59 / 1.18, MD 1.49 / 0.98 / 0.66 / 1.54; -$1 / -$10 / +$30 a month per micro, placebo p >= 0.06, DSR <= 0.04. REJECTED (as 11-30).
 
@@ -312,6 +321,7 @@ _backtest = the bot's rules replayed on futures data (costs in); paper / live = 
 
 | Date | Write-up | Verdict |
 |---|---|---|
+| 2026-12-22 | [[2026-12-22-s-atlasx\|ATLAS members in other sessions]] | research |
 | 2026-12-02 | [[newsday-skip-2026-12-02\|Tier-1 news days]] | research |
 | 2026-11-28 | [[setup-grades-2026-11-28\|Setup grades A+/A/B/C + conviction sizing for LIT, ATLAS, BLITZ]] | rejected |
 | 2026-11-28 | [[allstrats-2026-11-28\|All strategies on our 4 accounts]] | promising |
@@ -351,9 +361,8 @@ _backtest = the bot's rules replayed on futures data (costs in); paper / live = 
 | 2026-11-17 | [[atlas-revive-2026-11-17\|ATLAS revive]] | research |
 | 2026-11-16 | [[stack-one-account-2026-11-16\|More strategies on ONE MFFU account]] | promising |
 | 2026-11-16 | [[builder-levers-2026-11-16\|Three MFFU Builder levers for money sooner]] | adopt-candidate |
-| 2026-11-15 | [[2026-11-15-atlas-deep\|ATLAS deep edge]] | adopt-candidate |
 
-... and 35 older (see the families).
+... and 36 older (see the families).
 
 ## Links
 

@@ -71,8 +71,27 @@ _Built 2026-11-19 01:42, research/anatomy/explain.json._
 
 ## Rejected idea families
 
-275 entries from docs/TESTED_AND_REJECTED.md, newest first.
+295 entries from docs/TESTED_AND_REJECTED.md, newest first.
 
+- **2026-12-22 FOUNDRY W2 s-volbreak WVB Williams volatility breakout, swing ...**
+- **2026-12-22 FOUNDRY W2 s-volbreak NR7S Crabel NR7 breakout, 3-session hold ...**
+- **2026-12-22 FOUNDRY W2 s-volbreak NR4S Crabel NR4 breakout, 3-session hold ...**
+- **2026-12-22 FOUNDRY W2 s-volbreak IDNR4S ID/NR4 breakout, 3-session hold ...**
+- **2026-12-22 FOUNDRY W2 s-volbreak KC10 Keltner 10-day moving-average rule ...**
+- **2026-12-22 FOUNDRY W2 s-volbreak ATRC ATR channel breakout EMA20 +/- 2 ATR10 ...**
+- **2026-12-22 FOUNDRY wave 2 s-trend C1**
+- **2026-12-22 FOUNDRY wave 2 s-trend C2**
+- **2026-12-22 FOUNDRY wave 2 s-trend C3**
+- **2026-12-22 FOUNDRY wave 2 s-trend C4**
+- **2026-12-22 FOUNDRY wave 2 s-trend C5**
+- **2026-12-22 FOUNDRY wave 2 s-trend C6**
+- **2026-12-22 FOUNDRY wave 2 s-trend C7**
+- **2026-12-22 FOUNDRY s-atlasx X2 live ATLAS MACD** · [[ATLAS]]
+- **2026-12-22 FOUNDRY s-atlasx X3 live ATLAS EMA** · [[ATLAS]]
+- **2026-12-22 FOUNDRY s-atlasx X1 live ATLAS EMA in Asia 18:00-02:00: NOT ...** · [[ATLAS]]
+- **2026-12-22 FOUNDRY W2 K1 monthly effect, long trading days -1..+9**
+- **2026-12-22 FOUNDRY W2 K2 dash for cash, short the month-end liquidity-sale day ...**
+- **2026-12-22 FOUNDRY W2 K3 lunar cycle, long +-7 calendar days around each new ...**
 - **2026-12-21 FOUNDRY cross-market / relative value**
 - **2026-12-21 FOUNDRY auction D80 80% rule**
 - **2026-12-21 FOUNDRY auction VAA Value-area acceptance ...**
@@ -140,6 +159,7 @@ _Built 2026-11-19 01:42, research/anatomy/explain.json._
 - **2026-12-20 day-1220-quant-money, LIT only on the evals** · [[Zlarior (LIT)]], [[ATLAS]], [[50K combo]]
 - **2026-12-20 Event days with a COMPLETE bar-verified calendar, LIT + ATLAS ...** · [[Zlarior (LIT)]], [[ATLAS]]
 - **2026-12-20 Event-day strategies, 4 pre-registered, 1 MNQ, costs in, flat 15:55 ...**
+- **2026-12-22 s-book**
 - **2026-12-17 NIGHT own-signal regime switch on tonight's regime-flipping rules ...**
 - **2026-12-17 NIGHT helper CANDIDATES v2.1 testable now ...**
 - **2026-12-17 NIGHT the inventory's last NQ gaps ...**
