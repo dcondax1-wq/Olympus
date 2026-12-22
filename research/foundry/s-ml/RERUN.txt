@@ -1,0 +1,2 @@
+python -X utf8 research/foundry/s-ml/run_ml.py
+# needs scikit-learn (pip install scikit-learn). The ES-NQ spread feature turns itself on when data/ltf/ESNT_1m.csv (ES 2021-25) exists.
