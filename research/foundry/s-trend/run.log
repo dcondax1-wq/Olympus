@@ -1,4 +1,68 @@
-C1 FAIL loses in 2021-10..2025-12, 2026H1, 2026Jul1-Oct16, FRESH Oct17-Dec17; placebo side 1.00 / time 0.99; DSR 0.0; ES Apr-Dec 2025 -371.0; a neighbour loses 2021-25
+C1 FAIL loses in 2021-10..2025-12, 2026H1, 2026Jul1-Oct16, FRESH Oct17-Dec17; placebo side 1.00 / time 0.96; DSR 0.0; ES Apr-Dec 2025 -502.0; a neighbour loses 2021-25
+    {'name': '2021-10..2025-12', 'trades': 33, 'per_week': 0.15, 'pf': 0.45, 'net': -2524.0, 'usd_month': -50.0, 'max_dd': 2587.0, 'win_pct': 33.3, 'net_1micro': -10925.0}
+    {'name': '2026H1', 'trades': 5, 'per_week': 0.19, 'pf': 0.0, 'net': -867.0, 'usd_month': -147.0, 'max_dd': 993.0, 'win_pct': 0.0, 'net_1micro': -5300.0}
+    {'name': '2026Jul1-Oct16', 'trades': 4, 'per_week': 0.26, 'pf': 0.17, 'net': -399.0, 'usd_month': -113.0, 'max_dd': 800.0, 'win_pct': 25.0, 'net_1micro': -3718.0}
+    {'name': 'FRESH Oct17-Dec17', 'trades': 0, 'per_week': 0.0, 'pf': None, 'net': 0.0, 'usd_month': 0.0, 'max_dd': 0.0, 'win_pct': None, 'net_1micro': 0.0}
+    {'name': 'ALL', 'trades': 42, 'per_week': 0.16, 'pf': 0.36, 'net': -3790.0, 'usd_month': -61.0, 'max_dd': 3908.0, 'win_pct': 28.6, 'net_1micro': -19943.0}
+    {'name': '2026 all', 'trades': 9, 'per_week': 0.18, 'pf': 0.06, 'net': -1266.0, 'usd_month': -110.0, 'max_dd': 1321.0, 'win_pct': 11.1, 'net_1micro': -9018.0}
+    nb [(15, -2175.0), (25, -388.0)] p 1.0 0.965 dsr 0.0 ES [('2021-10..2025-12', -502.0, 0.33), ('2026H1', -774.0, 0.0), ('2026Jul1-Oct16', -572.0, 0.08), ('FRESH Oct17-Dec17', 945.0, inf), ('ALL', -903.0, 0.58), ('2026 all', -401.0, 0.71)] eval {'p50k': 0.0, 'days50k': None, 'p25k': 0.0, 'days25k': None} corr {'lit_usd': -0.005, 'atlas_usd': 0.024, 'bots_usd': 0.017, 'days': 1292}
+C2 FAIL loses in 2021-10..2025-12, 2026H1, 2026Jul1-Oct16; placebo side 0.66 / time 0.71; DSR 0.002; ES Apr-Dec 2025 -612.0; a neighbour loses 2021-25
+    {'name': '2021-10..2025-12', 'trades': 22, 'per_week': 0.1, 'pf': 0.65, 'net': -1099.0, 'usd_month': -22.0, 'max_dd': 1852.0, 'win_pct': 31.8, 'net_1micro': -6195.0}
+    {'name': '2026H1', 'trades': 4, 'per_week': 0.16, 'pf': 0.87, 'net': -97.0, 'usd_month': -16.0, 'max_dd': 786.0, 'win_pct': 25.0, 'net_1micro': -5.0}
+    {'name': '2026Jul1-Oct16', 'trades': 2, 'per_week': 0.13, 'pf': 0.0, 'net': -440.0, 'usd_month': -125.0, 'max_dd': 696.0, 'win_pct': 0.0, 'net_1micro': -3773.0}
+    {'name': 'FRESH Oct17-Dec17', 'trades': 2, 'per_week': 0.23, 'pf': 3.17, 'net': 420.0, 'usd_month': 210.0, 'max_dd': 498.0, 'win_pct': 50.0, 'net_1micro': 3670.0}
+    {'name': 'ALL', 'trades': 30, 'per_week': 0.11, 'pf': 0.73, 'net': -1217.0, 'usd_month': -20.0, 'max_dd': 2263.0, 'win_pct': 30.0, 'net_1micro': -6303.0}
+    {'name': '2026 all', 'trades': 8, 'per_week': 0.16, 'pf': 0.92, 'net': -117.0, 'usd_month': -10.0, 'max_dd': 1030.0, 'win_pct': 25.0, 'net_1micro': -108.0}
+    nb [(50, -1183.0), (60, -662.0)] p 0.66 0.71 dsr 0.002 ES [('2021-10..2025-12', -612.0, 0.03), ('2026H1', -181.0, 0.71), ('2026Jul1-Oct16', -188.0, 0.0), ('FRESH Oct17-Dec17', -226.0, 0.58), ('ALL', -1207.0, 0.39), ('2026 all', -595.0, 0.55)] eval {'p50k': 0.0, 'days50k': None, 'p25k': 2.6, 'days25k': 334} corr {'lit_usd': -0.007, 'atlas_usd': 0.021, 'bots_usd': 0.014, 'days': 1292}
+C3 FAIL loses in 2026H1, 2026Jul1-Oct16, FRESH Oct17-Dec17; placebo side 0.41 / time 0.60; DSR 0.009; ES Apr-Dec 2025 -385.0; a neighbour loses 2021-25
+    {'name': '2021-10..2025-12', 'trades': 11, 'per_week': 0.05, 'pf': 1.31, 'net': 344.0, 'usd_month': 7.0, 'max_dd': 914.0, 'win_pct': 54.5, 'net_1micro': 2795.0}
+    {'name': '2026H1', 'trades': 3, 'per_week': 0.12, 'pf': 0.81, 'net': -98.0, 'usd_month': -17.0, 'max_dd': 546.0, 'win_pct': 33.3, 'net_1micro': -569.0}
+    {'name': '2026Jul1-Oct16', 'trades': 1, 'per_week': 0.07, 'pf': 0.0, 'net': -203.0, 'usd_month': -58.0, 'max_dd': 303.0, 'win_pct': 0.0, 'net_1micro': -2846.0}
+    {'name': 'FRESH Oct17-Dec17', 'trades': 1, 'per_week': 0.11, 'pf': 0.0, 'net': -66.0, 'usd_month': -33.0, 'max_dd': 267.0, 'win_pct': 0.0, 'net_1micro': -937.0}
+    {'name': 'ALL', 'trades': 16, 'per_week': 0.06, 'pf': 0.99, 'net': -22.0, 'usd_month': -0.0, 'max_dd': 915.0, 'win_pct': 43.8, 'net_1micro': -1558.0}
+    {'name': '2026 all', 'trades': 5, 'per_week': 0.1, 'pf': 0.53, 'net': -366.0, 'usd_month': -32.0, 'max_dd': 546.0, 'win_pct': 20.0, 'net_1micro': -4353.0}
+    nb [(2.5, -79.0), (3.5, 6.0)] p 0.415 0.6 dsr 0.009 ES [('2021-10..2025-12', -385.0, 0.0), ('2026H1', -200.0, 0.48), ('2026Jul1-Oct16', -210.0, 0.0), ('FRESH Oct17-Dec17', -502.0, 0.0), ('ALL', -1296.0, 0.13), ('2026 all', -912.0, 0.17)] eval {'p50k': None, 'days50k': None, 'p25k': 100.0, 'days25k': 465} corr {'lit_usd': -0.004, 'atlas_usd': 0.011, 'bots_usd': 0.007, 'days': 1292}
+C4 FAIL loses in 2021-10..2025-12, FRESH Oct17-Dec17; placebo side 0.18 / time 0.29; DSR 0.034; ES Apr-Dec 2025 -966.0; a neighbour loses 2021-25; one month = 60% of profit
+    {'name': '2021-10..2025-12', 'trades': 31, 'per_week': 0.14, 'pf': 0.94, 'net': -184.0, 'usd_month': -4.0, 'max_dd': 1117.0, 'win_pct': 38.7, 'net_1micro': -2831.0}
+    {'name': '2026H1', 'trades': 2, 'per_week': 0.08, 'pf': inf, 'net': 641.0, 'usd_month': 108.0, 'max_dd': 352.0, 'win_pct': 100.0, 'net_1micro': 10151.0}
+    {'name': '2026Jul1-Oct16', 'trades': 2, 'per_week': 0.13, 'pf': 1739.89, 'net': 664.0, 'usd_month': 189.0, 'max_dd': 339.0, 'win_pct': 50.0, 'net_1micro': 6733.0}
+    {'name': 'FRESH Oct17-Dec17', 'trades': 0, 'per_week': 0.0, 'pf': None, 'net': 0.0, 'usd_month': 0.0, 'max_dd': 419.0, 'win_pct': None, 'net_1micro': 0.0}
+    {'name': 'ALL', 'trades': 35, 'per_week': 0.13, 'pf': 1.37, 'net': 1121.0, 'usd_month': 18.0, 'max_dd': 1159.0, 'win_pct': 42.9, 'net_1micro': 14053.0}
+    {'name': '2026 all', 'trades': 4, 'per_week': 0.08, 'pf': 3418.41, 'net': 1306.0, 'usd_month': 114.0, 'max_dd': 419.0, 'win_pct': 75.0, 'net_1micro': 16884.0}
+    nb [(2.5, -804.0), (3.5, -994.0)] p 0.185 0.295 dsr 0.034 ES [('2021-10..2025-12', -966.0, 0.0), ('2026H1', -79.0, 0.84), ('2026Jul1-Oct16', -703.0, 0.0), ('FRESH Oct17-Dec17', 536.0, inf), ('ALL', -1212.0, 0.44), ('2026 all', -245.0, 0.8)] eval {'p50k': None, 'days50k': None, 'p25k': 16.0, 'days25k': 227} corr {'lit_usd': -0.011, 'atlas_usd': 0.019, 'bots_usd': 0.011, 'days': 1292}
+C5 FAIL loses in 2021-10..2025-12, 2026H1; placebo side 0.60 / time 0.54; DSR 0.003; ES Apr-Dec 2025 -1735.0; a neighbour loses 2021-25
+    {'name': '2021-10..2025-12', 'trades': 208, 'per_week': 0.95, 'pf': 0.96, 'net': -804.0, 'usd_month': -16.0, 'max_dd': 3783.0, 'win_pct': 38.9, 'net_1micro': -5952.0}
+    {'name': '2026H1', 'trades': 23, 'per_week': 0.89, 'pf': 0.58, 'net': -1494.0, 'usd_month': -253.0, 'max_dd': 3161.0, 'win_pct': 17.4, 'net_1micro': -9093.0}
+    {'name': '2026Jul1-Oct16', 'trades': 13, 'per_week': 0.85, 'pf': 1.04, 'net': 59.0, 'usd_month': 17.0, 'max_dd': 1074.0, 'win_pct': 38.5, 'net_1micro': 842.0}
+    {'name': 'FRESH Oct17-Dec17', 'trades': 9, 'per_week': 1.03, 'pf': 1.48, 'net': 294.0, 'usd_month': 147.0, 'max_dd': 734.0, 'win_pct': 55.6, 'net_1micro': 686.0}
+    {'name': 'ALL', 'trades': 253, 'per_week': 0.94, 'pf': 0.93, 'net': -1946.0, 'usd_month': -31.0, 'max_dd': 5643.0, 'win_pct': 37.5, 'net_1micro': -13517.0}
+    {'name': '2026 all', 'trades': 45, 'per_week': 0.9, 'pf': 0.8, 'net': -1141.0, 'usd_month': -99.0, 'max_dd': 3161.0, 'win_pct': 31.1, 'net_1micro': -7565.0}
+    nb [(2.5, 1276.0), (3.5, -3576.0)] p 0.605 0.535 dsr 0.003 ES [('2021-10..2025-12', -1735.0, 0.52), ('2026H1', -1499.0, 0.48), ('2026Jul1-Oct16', -973.0, 0.44), ('FRESH Oct17-Dec17', 220.0, 1.24), ('ALL', -3987.0, 0.56), ('2026 all', -2252.0, 0.59)] eval {'p50k': 0.2, 'days50k': 408, 'p25k': 12.7, 'days25k': 42} corr {'lit_usd': -0.01, 'atlas_usd': 0.063, 'bots_usd': 0.047, 'days': 1292}
+C6 FAIL loses in 2026H1, 2026Jul1-Oct16; placebo side 0.21 / time 0.21; DSR 0.037; ES Apr-Dec 2025 -2071.0; one month = 53% of profit
+    {'name': '2021-10..2025-12', 'trades': 665, 'per_week': 3.03, 'pf': 1.11, 'net': 8219.0, 'usd_month': 163.0, 'max_dd': 5185.0, 'win_pct': 38.3, 'net_1micro': 15383.0}
+    {'name': '2026H1', 'trades': 87, 'per_week': 3.38, 'pf': 0.76, 'net': -2363.0, 'usd_month': -400.0, 'max_dd': 2822.0, 'win_pct': 35.6, 'net_1micro': -4982.0}
+    {'name': '2026Jul1-Oct16', 'trades': 55, 'per_week': 3.6, 'pf': 0.85, 'net': -866.0, 'usd_month': -246.0, 'max_dd': 1833.0, 'win_pct': 38.2, 'net_1micro': -1392.0}
+    {'name': 'FRESH Oct17-Dec17', 'trades': 29, 'per_week': 3.33, 'pf': 1.08, 'net': 239.0, 'usd_month': 120.0, 'max_dd': 1035.0, 'win_pct': 51.7, 'net_1micro': 1292.0}
+    {'name': 'ALL', 'trades': 836, 'per_week': 3.1, 'pf': 1.06, 'net': 5230.0, 'usd_month': 84.0, 'max_dd': 8869.0, 'win_pct': 38.5, 'net_1micro': 10301.0}
+    {'name': '2026 all', 'trades': 171, 'per_week': 3.42, 'pf': 0.84, 'net': -2990.0, 'usd_month': -260.0, 'max_dd': 4154.0, 'win_pct': 39.2, 'net_1micro': -5082.0}
+    nb [(2.5, 760.0), (3.5, 9581.0)] p 0.21 0.21 dsr 0.037 ES [('2021-10..2025-12', -2071.0, 0.84), ('2026H1', -3469.0, 0.62), ('2026Jul1-Oct16', -567.0, 0.88), ('FRESH Oct17-Dec17', -328.0, 0.89), ('ALL', -6435.0, 0.78), ('2026 all', -4364.0, 0.74)] eval {'p50k': 29.4, 'days50k': 74, 'p25k': 31.1, 'days25k': 24} corr {'lit_usd': 0.022, 'atlas_usd': 0.103, 'bots_usd': 0.096, 'days': 1292}
+C7 FAIL loses in 2026H1; placebo side 0.07 / time 0.18; DSR 0.084; ES Apr-Dec 2025 -968.0; one month = 42% of profit
+    {'name': '2021-10..2025-12', 'trades': 185, 'per_week': 0.84, 'pf': 1.34, 'net': 6625.0, 'usd_month': 131.0, 'max_dd': 2765.0, 'win_pct': 43.8, 'net_1micro': 7653.0}
+    {'name': '2026H1', 'trades': 32, 'per_week': 1.24, 'pf': 0.5, 'net': -2197.0, 'usd_month': -372.0, 'max_dd': 3759.0, 'win_pct': 25.0, 'net_1micro': -5858.0}
+    {'name': '2026Jul1-Oct16', 'trades': 11, 'per_week': 0.72, 'pf': 1.51, 'net': 518.0, 'usd_month': 147.0, 'max_dd': 949.0, 'win_pct': 36.4, 'net_1micro': 639.0}
+    {'name': 'FRESH Oct17-Dec17', 'trades': 8, 'per_week': 0.92, 'pf': 1.64, 'net': 361.0, 'usd_month': 180.0, 'max_dd': 698.0, 'win_pct': 62.5, 'net_1micro': 1599.0}
+    {'name': 'ALL', 'trades': 236, 'per_week': 0.88, 'pf': 1.21, 'net': 5306.0, 'usd_month': 86.0, 'max_dd': 6219.0, 'win_pct': 41.5, 'net_1micro': 4033.0}
+    {'name': '2026 all', 'trades': 51, 'per_week': 1.02, 'pf': 0.78, 'net': -1318.0, 'usd_month': -115.0, 'max_dd': 3759.0, 'win_pct': 33.3, 'net_1micro': -3620.0}
+    nb [(15, 9100.0), (25, 7721.0)] p 0.075 0.185 dsr 0.084 ES [('2021-10..2025-12', -968.0, 0.81), ('2026H1', -3750.0, 0.22), ('2026Jul1-Oct16', 474.0, 1.3), ('FRESH Oct17-Dec17', 751.0, 9.94), ('ALL', -3493.0, 0.7), ('2026 all', -2525.0, 0.61)] eval {'p50k': 49.5, 'days50k': 239, 'p25k': 33.4, 'days25k': 68} corr {'lit_usd': -0.042, 'atlas_usd': 0.078, 'bots_usd': 0.045, 'days': 1292}
+C8 WATCH placebo side 0.01 / time 0.06; DSR 0.286; ES Apr-Dec 2025 -7970.0
+    {'name': '2021-10..2025-12', 'trades': 819, 'per_week': 3.73, 'pf': 1.15, 'net': 14064.0, 'usd_month': 279.0, 'max_dd': 7866.0, 'win_pct': 38.1, 'net_1micro': 10449.0}
+    {'name': '2026H1', 'trades': 89, 'per_week': 3.46, 'pf': 1.29, 'net': 2727.0, 'usd_month': 461.0, 'max_dd': 2772.0, 'win_pct': 36.0, 'net_1micro': 3750.0}
+    {'name': '2026Jul1-Oct16', 'trades': 53, 'per_week': 3.47, 'pf': 1.31, 'net': 1815.0, 'usd_month': 516.0, 'max_dd': 2378.0, 'win_pct': 39.6, 'net_1micro': 2544.0}
+    {'name': 'FRESH Oct17-Dec17', 'trades': 32, 'per_week': 3.67, 'pf': 1.39, 'net': 1542.0, 'usd_month': 769.0, 'max_dd': 1718.0, 'win_pct': 46.9, 'net_1micro': 4481.0}
+    {'name': 'ALL', 'trades': 993, 'per_week': 3.69, 'pf': 1.18, 'net': 20148.0, 'usd_month': 325.0, 'max_dd': 8628.0, 'win_pct': 38.3, 'net_1micro': 21224.0}
+    {'name': '2026 all', 'trades': 174, 'per_week': 3.48, 'pf': 1.32, 'net': 6084.0, 'usd_month': 529.0, 'max_dd': 2772.0, 'win_pct': 39.1, 'net_1micro': 10775.0}
+    nb [(15, 11454.0), (25, 14825.0)] p 0.015 0.055 dsr 0.286 ES [('2021-10..2025-12', -7970.0, 0.59), ('2026H1', -2908.0, 0.79), ('2026Jul1-Oct16', -2012.0, 0.75), ('FRESH Oct17-Dec17', 1307.0, 1.67), ('ALL', -11583.0, 0.74), ('2026 all', -3613.0, 0.85)] eval {'p50k': 50.1, 'days50k': 56, 'p25k': 43.6, 'days25k': 19} corr {'lit_usd': 0.04, 'atlas_usd': 0.123, 'bots_usd': 0.122, 'days': 1292}
+C1 REFERENCE multi-day form does not fit MFFU (FAIL): loses in 2021-10..2025-12, 2026H1, 2026Jul1-Oct16, FRESH Oct17-Dec17; placebo side 1.00 / time 0.99; DSR 0.0; ES Apr-Dec 2025 -371.0; a neighbour loses 2021-25
     {'name': '2021-10..2025-12', 'trades': 33, 'per_week': 0.15, 'pf': 0.43, 'net': -2649.0, 'usd_month': -53.0, 'max_dd': 2738.0, 'win_pct': 30.3, 'net_1micro': -12061.0}
     {'name': '2026H1', 'trades': 5, 'per_week': 0.19, 'pf': 0.01, 'net': -838.0, 'usd_month': -142.0, 'max_dd': 1014.0, 'win_pct': 20.0, 'net_1micro': -5020.0}
     {'name': '2026Jul1-Oct16', 'trades': 4, 'per_week': 0.26, 'pf': 0.25, 'net': -339.0, 'usd_month': -96.0, 'max_dd': 734.0, 'win_pct': 25.0, 'net_1micro': -3414.0}
@@ -6,59 +70,59 @@ C1 FAIL loses in 2021-10..2025-12, 2026H1, 2026Jul1-Oct16, FRESH Oct17-Dec17; pl
     {'name': 'ALL', 'trades': 42, 'per_week': 0.16, 'pf': 0.36, 'net': -3826.0, 'usd_month': -62.0, 'max_dd': 4000.0, 'win_pct': 28.6, 'net_1micro': -20495.0}
     {'name': '2026 all', 'trades': 9, 'per_week': 0.18, 'pf': 0.09, 'net': -1177.0, 'usd_month': -102.0, 'max_dd': 1262.0, 'win_pct': 22.2, 'net_1micro': -8434.0}
     nb [(15, -2254.0), (25, -459.0)] p 1.0 0.99 dsr 0.0 ES [('2021-10..2025-12', -371.0, 0.44), ('2026H1', -599.0, 0.21), ('2026Jul1-Oct16', -546.0, 0.15), ('FRESH Oct17-Dec17', 780.0, inf), ('ALL', -735.0, 0.64), ('2026 all', -365.0, 0.74)] eval {'p50k': 0.0, 'days50k': None, 'p25k': 0.0, 'days25k': None} corr {'lit_usd': 0.005, 'atlas_usd': 0.023, 'bots_usd': 0.021, 'days': 1292}
-C2 FAIL loses in 2026H1, 2026Jul1-Oct16; placebo side 0.59 / time 0.57; DSR 0.011; ES Apr-Dec 2025 -132.0; a neighbour loses 2021-25
+C2 REFERENCE multi-day form does not fit MFFU (FAIL): loses in 2026H1, 2026Jul1-Oct16; placebo side 0.59 / time 0.57; DSR 0.005; ES Apr-Dec 2025 -132.0; a neighbour loses 2021-25
     {'name': '2021-10..2025-12', 'trades': 22, 'per_week': 0.1, 'pf': 1.04, 'net': 111.0, 'usd_month': 2.0, 'max_dd': 1738.0, 'win_pct': 36.4, 'net_1micro': 103.0}
     {'name': '2026H1', 'trades': 4, 'per_week': 0.16, 'pf': 0.69, 'net': -233.0, 'usd_month': -39.0, 'max_dd': 813.0, 'win_pct': 25.0, 'net_1micro': -1134.0}
     {'name': '2026Jul1-Oct16', 'trades': 2, 'per_week': 0.13, 'pf': 0.0, 'net': -501.0, 'usd_month': -142.0, 'max_dd': 718.0, 'win_pct': 0.0, 'net_1micro': -4468.0}
     {'name': 'FRESH Oct17-Dec17', 'trades': 2, 'per_week': 0.23, 'pf': 1.61, 'net': 152.0, 'usd_month': 76.0, 'max_dd': 554.0, 'win_pct': 50.0, 'net_1micro': 1400.0}
     {'name': 'ALL', 'trades': 30, 'per_week': 0.11, 'pf': 0.89, 'net': -471.0, 'usd_month': -8.0, 'max_dd': 2259.0, 'win_pct': 33.3, 'net_1micro': -4099.0}
     {'name': '2026 all', 'trades': 8, 'per_week': 0.16, 'pf': 0.61, 'net': -582.0, 'usd_month': -51.0, 'max_dd': 1252.0, 'win_pct': 25.0, 'net_1micro': -4202.0}
-    nb [(50, -123.0), (60, 589.0)] p 0.59 0.575 dsr 0.011 ES [('2021-10..2025-12', -132.0, 0.54), ('2026H1', -267.0, 0.53), ('2026Jul1-Oct16', -85.0, 0.0), ('FRESH Oct17-Dec17', -360.0, 0.28), ('ALL', -844.0, 0.41), ('2026 all', -712.0, 0.38)] eval {'p50k': 0.0, 'days50k': None, 'p25k': 23.6, 'days25k': 375} corr {'lit_usd': -0.009, 'atlas_usd': 0.019, 'bots_usd': 0.012, 'days': 1292}
-C3 FAIL loses in 2026H1, 2026Jul1-Oct16, FRESH Oct17-Dec17; placebo side 0.25 / time 0.08; DSR 0.063; ES Apr-Dec 2025 -187.0; one month = 70% of profit
+    nb [(50, -123.0), (60, 589.0)] p 0.59 0.575 dsr 0.005 ES [('2021-10..2025-12', -132.0, 0.54), ('2026H1', -267.0, 0.53), ('2026Jul1-Oct16', -85.0, 0.0), ('FRESH Oct17-Dec17', -360.0, 0.28), ('ALL', -844.0, 0.41), ('2026 all', -712.0, 0.38)] eval {'p50k': 0.0, 'days50k': None, 'p25k': 23.6, 'days25k': 375} corr {'lit_usd': -0.009, 'atlas_usd': 0.019, 'bots_usd': 0.012, 'days': 1292}
+C3 REFERENCE multi-day form does not fit MFFU (FAIL): loses in 2026H1, 2026Jul1-Oct16, FRESH Oct17-Dec17; placebo side 0.25 / time 0.08; DSR 0.036; ES Apr-Dec 2025 -187.0; one month = 70% of profit
     {'name': '2021-10..2025-12', 'trades': 11, 'per_week': 0.05, 'pf': 3.02, 'net': 1406.0, 'usd_month': 28.0, 'max_dd': 798.0, 'win_pct': 63.6, 'net_1micro': 11352.0}
     {'name': '2026H1', 'trades': 3, 'per_week': 0.12, 'pf': 0.57, 'net': -247.0, 'usd_month': -42.0, 'max_dd': 630.0, 'win_pct': 33.3, 'net_1micro': -2132.0}
     {'name': '2026Jul1-Oct16', 'trades': 1, 'per_week': 0.07, 'pf': 0.0, 'net': -221.0, 'usd_month': -63.0, 'max_dd': 301.0, 'win_pct': 0.0, 'net_1micro': -3103.0}
     {'name': 'FRESH Oct17-Dec17', 'trades': 1, 'per_week': 0.11, 'pf': 0.0, 'net': -124.0, 'usd_month': -62.0, 'max_dd': 316.0, 'win_pct': 0.0, 'net_1micro': -1767.0}
     {'name': 'ALL', 'trades': 16, 'per_week': 0.06, 'pf': 1.51, 'net': 814.0, 'usd_month': 13.0, 'max_dd': 842.0, 'win_pct': 50.0, 'net_1micro': 4350.0}
     {'name': '2026 all', 'trades': 5, 'per_week': 0.1, 'pf': 0.35, 'net': -592.0, 'usd_month': -51.0, 'max_dd': 703.0, 'win_pct': 20.0, 'net_1micro': -7002.0}
-    nb [(2.5, 992.0), (3.5, 935.0)] p 0.25 0.08 dsr 0.063 ES [('2021-10..2025-12', -187.0, 0.2), ('2026H1', -505.0, 0.14), ('2026Jul1-Oct16', -181.0, 0.0), ('FRESH Oct17-Dec17', -516.0, 0.0), ('ALL', -1390.0, 0.09), ('2026 all', -1202.0, 0.07)] eval {'p50k': None, 'days50k': None, 'p25k': 100.0, 'days25k': 625} corr {'lit_usd': -0.008, 'atlas_usd': 0.012, 'bots_usd': 0.006, 'days': 1292}
-C4 FAIL loses in FRESH Oct17-Dec17; placebo side 0.20 / time 0.08; DSR 0.085; ES Apr-Dec 2025 -984.0; a neighbour loses 2021-25; one month = 56% of profit
+    nb [(2.5, 992.0), (3.5, 935.0)] p 0.25 0.08 dsr 0.036 ES [('2021-10..2025-12', -187.0, 0.2), ('2026H1', -505.0, 0.14), ('2026Jul1-Oct16', -181.0, 0.0), ('FRESH Oct17-Dec17', -516.0, 0.0), ('ALL', -1390.0, 0.09), ('2026 all', -1202.0, 0.07)] eval {'p50k': None, 'days50k': None, 'p25k': 100.0, 'days25k': 625} corr {'lit_usd': -0.008, 'atlas_usd': 0.012, 'bots_usd': 0.006, 'days': 1292}
+C4 REFERENCE multi-day form does not fit MFFU (FAIL): loses in FRESH Oct17-Dec17; placebo side 0.20 / time 0.08; DSR 0.051; ES Apr-Dec 2025 -984.0; a neighbour loses 2021-25; one month = 56% of profit
     {'name': '2021-10..2025-12', 'trades': 31, 'per_week': 0.14, 'pf': 1.17, 'net': 563.0, 'usd_month': 11.0, 'max_dd': 1127.0, 'win_pct': 41.9, 'net_1micro': 3678.0}
     {'name': '2026H1', 'trades': 2, 'per_week': 0.08, 'pf': 7.43, 'net': 422.0, 'usd_month': 71.0, 'max_dd': 416.0, 'win_pct': 50.0, 'net_1micro': 6318.0}
     {'name': '2026Jul1-Oct16', 'trades': 2, 'per_week': 0.13, 'pf': inf, 'net': 557.0, 'usd_month': 159.0, 'max_dd': 331.0, 'win_pct': 100.0, 'net_1micro': 5668.0}
     {'name': 'FRESH Oct17-Dec17', 'trades': 0, 'per_week': 0.0, 'pf': None, 'net': 0.0, 'usd_month': 0.0, 'max_dd': 467.0, 'win_pct': None, 'net_1micro': 0.0}
     {'name': 'ALL', 'trades': 35, 'per_week': 0.13, 'pf': 1.47, 'net': 1542.0, 'usd_month': 25.0, 'max_dd': 1127.0, 'win_pct': 45.7, 'net_1micro': 15664.0}
     {'name': '2026 all', 'trades': 4, 'per_week': 0.08, 'pf': 15.93, 'net': 980.0, 'usd_month': 85.0, 'max_dd': 467.0, 'win_pct': 75.0, 'net_1micro': 11986.0}
-    nb [(2.5, -167.0), (3.5, -260.0)] p 0.2 0.08 dsr 0.085 ES [('2021-10..2025-12', -984.0, 0.1), ('2026H1', -252.0, 0.56), ('2026Jul1-Oct16', -673.0, 0.0), ('FRESH Oct17-Dec17', 417.0, inf), ('ALL', -1493.0, 0.36), ('2026 all', -508.0, 0.59)] eval {'p50k': None, 'days50k': None, 'p25k': 10.5, 'days25k': 1250} corr {'lit_usd': -0.007, 'atlas_usd': 0.022, 'bots_usd': 0.015, 'days': 1292}
-C5 FAIL loses in 2021-10..2025-12, 2026H1, 2026Jul1-Oct16, FRESH Oct17-Dec17; placebo side 0.87 / time 0.76; DSR 0.001; ES Apr-Dec 2025 -1876.0; a neighbour loses 2021-25
+    nb [(2.5, -167.0), (3.5, -260.0)] p 0.2 0.08 dsr 0.051 ES [('2021-10..2025-12', -984.0, 0.1), ('2026H1', -252.0, 0.56), ('2026Jul1-Oct16', -673.0, 0.0), ('FRESH Oct17-Dec17', 417.0, inf), ('ALL', -1493.0, 0.36), ('2026 all', -508.0, 0.59)] eval {'p50k': None, 'days50k': None, 'p25k': 10.5, 'days25k': 1250} corr {'lit_usd': -0.007, 'atlas_usd': 0.022, 'bots_usd': 0.015, 'days': 1292}
+C5 REFERENCE multi-day form does not fit MFFU (FAIL): loses in 2021-10..2025-12, 2026H1, 2026Jul1-Oct16, FRESH Oct17-Dec17; placebo side 0.87 / time 0.76; DSR 0.0; ES Apr-Dec 2025 -1876.0; a neighbour loses 2021-25
     {'name': '2021-10..2025-12', 'trades': 208, 'per_week': 0.95, 'pf': 0.86, 'net': -3201.0, 'usd_month': -63.0, 'max_dd': 5091.0, 'win_pct': 35.1, 'net_1micro': -13558.0}
     {'name': '2026H1', 'trades': 23, 'per_week': 0.89, 'pf': 0.6, 'net': -1226.0, 'usd_month': -207.0, 'max_dd': 2609.0, 'win_pct': 17.4, 'net_1micro': -8424.0}
     {'name': '2026Jul1-Oct16', 'trades': 13, 'per_week': 0.85, 'pf': 0.98, 'net': -24.0, 'usd_month': -7.0, 'max_dd': 1026.0, 'win_pct': 38.5, 'net_1micro': 524.0}
     {'name': 'FRESH Oct17-Dec17', 'trades': 9, 'per_week': 1.03, 'pf': 0.69, 'net': -248.0, 'usd_month': -124.0, 'max_dd': 914.0, 'win_pct': 55.6, 'net_1micro': -3376.0}
     {'name': 'ALL', 'trades': 253, 'per_week': 0.94, 'pf': 0.83, 'net': -4698.0, 'usd_month': -76.0, 'max_dd': 7115.0, 'win_pct': 34.4, 'net_1micro': -24833.0}
     {'name': '2026 all', 'trades': 45, 'per_week': 0.9, 'pf': 0.71, 'net': -1497.0, 'usd_month': -130.0, 'max_dd': 2609.0, 'win_pct': 31.1, 'net_1micro': -11276.0}
-    nb [(2.5, -491.0), (3.5, -5561.0)] p 0.87 0.76 dsr 0.001 ES [('2021-10..2025-12', -1876.0, 0.53), ('2026H1', -709.0, 0.65), ('2026Jul1-Oct16', -1326.0, 0.3), ('FRESH Oct17-Dec17', -275.0, 0.74), ('ALL', -4187.0, 0.53), ('2026 all', -2310.0, 0.53)] eval {'p50k': 0.0, 'days50k': None, 'p25k': 8.9, 'days25k': 42} corr {'lit_usd': -0.014, 'atlas_usd': 0.068, 'bots_usd': 0.05, 'days': 1292}
-C6 FAIL loses in 2026H1, 2026Jul1-Oct16; placebo side 0.27 / time 0.28; DSR 0.059; ES Apr-Dec 2025 -1992.0; one month = 53% of profit
+    nb [(2.5, -491.0), (3.5, -5561.0)] p 0.87 0.76 dsr 0.0 ES [('2021-10..2025-12', -1876.0, 0.53), ('2026H1', -709.0, 0.65), ('2026Jul1-Oct16', -1326.0, 0.3), ('FRESH Oct17-Dec17', -275.0, 0.74), ('ALL', -4187.0, 0.53), ('2026 all', -2310.0, 0.53)] eval {'p50k': 0.0, 'days50k': None, 'p25k': 8.9, 'days25k': 42} corr {'lit_usd': -0.014, 'atlas_usd': 0.068, 'bots_usd': 0.05, 'days': 1292}
+C6 REFERENCE multi-day form does not fit MFFU (FAIL): loses in 2026H1, 2026Jul1-Oct16; placebo side 0.27 / time 0.28; DSR 0.033; ES Apr-Dec 2025 -1992.0; one month = 53% of profit
     {'name': '2021-10..2025-12', 'trades': 665, 'per_week': 3.03, 'pf': 1.12, 'net': 8575.0, 'usd_month': 170.0, 'max_dd': 4971.0, 'win_pct': 39.8, 'net_1micro': 17767.0}
     {'name': '2026H1', 'trades': 87, 'per_week': 3.38, 'pf': 0.77, 'net': -2300.0, 'usd_month': -389.0, 'max_dd': 2640.0, 'win_pct': 40.2, 'net_1micro': -4516.0}
     {'name': '2026Jul1-Oct16', 'trades': 55, 'per_week': 3.6, 'pf': 0.76, 'net': -1488.0, 'usd_month': -423.0, 'max_dd': 2328.0, 'win_pct': 36.4, 'net_1micro': -2624.0}
     {'name': 'FRESH Oct17-Dec17', 'trades': 29, 'per_week': 3.33, 'pf': 1.08, 'net': 199.0, 'usd_month': 99.0, 'max_dd': 868.0, 'win_pct': 51.7, 'net_1micro': 1084.0}
     {'name': 'ALL', 'trades': 836, 'per_week': 3.1, 'pf': 1.05, 'net': 4987.0, 'usd_month': 80.0, 'max_dd': 8892.0, 'win_pct': 40.1, 'net_1micro': 11711.0}
     {'name': '2026 all', 'trades': 171, 'per_week': 3.42, 'pf': 0.81, 'net': -3589.0, 'usd_month': -312.0, 'max_dd': 4734.0, 'win_pct': 40.9, 'net_1micro': -6056.0}
-    nb [(2.5, 2781.0), (3.5, 8501.0)] p 0.265 0.285 dsr 0.059 ES [('2021-10..2025-12', -1992.0, 0.85), ('2026H1', -1661.0, 0.81), ('2026Jul1-Oct16', -222.0, 0.95), ('FRESH Oct17-Dec17', -245.0, 0.91), ('ALL', -4120.0, 0.86), ('2026 all', -2128.0, 0.87)] eval {'p50k': 32.7, 'days50k': 86, 'p25k': 29.0, 'days25k': 25} corr {'lit_usd': 0.021, 'atlas_usd': 0.108, 'bots_usd': 0.1, 'days': 1292}
-C7 FAIL loses in 2026H1; placebo side 0.12 / time 0.22; DSR 0.114; ES Apr-Dec 2025 -342.0; one month = 42% of profit
+    nb [(2.5, 2781.0), (3.5, 8501.0)] p 0.265 0.285 dsr 0.033 ES [('2021-10..2025-12', -1992.0, 0.85), ('2026H1', -1661.0, 0.81), ('2026Jul1-Oct16', -222.0, 0.95), ('FRESH Oct17-Dec17', -245.0, 0.91), ('ALL', -4120.0, 0.86), ('2026 all', -2128.0, 0.87)] eval {'p50k': 32.7, 'days50k': 86, 'p25k': 29.0, 'days25k': 25} corr {'lit_usd': 0.021, 'atlas_usd': 0.108, 'bots_usd': 0.1, 'days': 1292}
+C7 REFERENCE multi-day form does not fit MFFU (FAIL): loses in 2026H1; placebo side 0.12 / time 0.22; DSR 0.07; ES Apr-Dec 2025 -342.0; one month = 42% of profit
     {'name': '2021-10..2025-12', 'trades': 185, 'per_week': 0.84, 'pf': 1.34, 'net': 6687.0, 'usd_month': 133.0, 'max_dd': 2961.0, 'win_pct': 45.9, 'net_1micro': 8751.0}
     {'name': '2026H1', 'trades': 32, 'per_week': 1.24, 'pf': 0.43, 'net': -2485.0, 'usd_month': -420.0, 'max_dd': 3499.0, 'win_pct': 28.1, 'net_1micro': -7029.0}
     {'name': '2026Jul1-Oct16', 'trades': 11, 'per_week': 0.72, 'pf': 1.82, 'net': 785.0, 'usd_month': 223.0, 'max_dd': 883.0, 'win_pct': 45.5, 'net_1micro': 1292.0}
     {'name': 'FRESH Oct17-Dec17', 'trades': 8, 'per_week': 0.92, 'pf': 1.01, 'net': 7.0, 'usd_month': 3.0, 'max_dd': 719.0, 'win_pct': 62.5, 'net_1micro': -113.0}
     {'name': 'ALL', 'trades': 236, 'per_week': 0.88, 'pf': 1.19, 'net': 4994.0, 'usd_month': 81.0, 'max_dd': 6093.0, 'win_pct': 44.1, 'net_1micro': 2901.0}
     {'name': '2026 all', 'trades': 51, 'per_week': 1.02, 'pf': 0.71, 'net': -1693.0, 'usd_month': -147.0, 'max_dd': 3499.0, 'win_pct': 37.3, 'net_1micro': -5849.0}
-    nb [(15, 8895.0), (25, 7037.0)] p 0.125 0.22 dsr 0.114 ES [('2021-10..2025-12', -342.0, 0.93), ('2026H1', -3207.0, 0.22), ('2026Jul1-Oct16', 269.0, 1.15), ('FRESH Oct17-Dec17', 533.0, inf), ('ALL', -2746.0, 0.74), ('2026 all', -2404.0, 0.59)] eval {'p50k': 45.8, 'days50k': 227, 'p25k': 31.2, 'days25k': 60} corr {'lit_usd': -0.037, 'atlas_usd': 0.072, 'bots_usd': 0.042, 'days': 1292}
-C8 WATCH DSR 0.49; ES Apr-Dec 2025 -8146.0
+    nb [(15, 8895.0), (25, 7037.0)] p 0.125 0.22 dsr 0.07 ES [('2021-10..2025-12', -342.0, 0.93), ('2026H1', -3207.0, 0.22), ('2026Jul1-Oct16', 269.0, 1.15), ('FRESH Oct17-Dec17', 533.0, inf), ('ALL', -2746.0, 0.74), ('2026 all', -2404.0, 0.59)] eval {'p50k': 45.8, 'days50k': 227, 'p25k': 31.2, 'days25k': 60} corr {'lit_usd': -0.037, 'atlas_usd': 0.072, 'bots_usd': 0.042, 'days': 1292}
+C8 REFERENCE multi-day form does not fit MFFU (WATCH): DSR 0.381; ES Apr-Dec 2025 -8146.0
     {'name': '2021-10..2025-12', 'trades': 819, 'per_week': 3.73, 'pf': 1.18, 'net': 17107.0, 'usd_month': 339.0, 'max_dd': 8125.0, 'win_pct': 37.6, 'net_1micro': 13102.0}
     {'name': '2026H1', 'trades': 89, 'per_week': 3.46, 'pf': 1.36, 'net': 3438.0, 'usd_month': 581.0, 'max_dd': 2469.0, 'win_pct': 37.1, 'net_1micro': 5258.0}
     {'name': '2026Jul1-Oct16', 'trades': 53, 'per_week': 3.47, 'pf': 1.28, 'net': 1695.0, 'usd_month': 482.0, 'max_dd': 2480.0, 'win_pct': 37.7, 'net_1micro': 2479.0}
     {'name': 'FRESH Oct17-Dec17', 'trades': 32, 'per_week': 3.67, 'pf': 1.43, 'net': 1643.0, 'usd_month': 820.0, 'max_dd': 1667.0, 'win_pct': 46.9, 'net_1micro': 4794.0}
     {'name': 'ALL', 'trades': 993, 'per_week': 3.69, 'pf': 1.2, 'net': 23882.0, 'usd_month': 385.0, 'max_dd': 9168.0, 'win_pct': 37.9, 'net_1micro': 25633.0}
     {'name': '2026 all', 'trades': 174, 'per_week': 3.48, 'pf': 1.35, 'net': 6775.0, 'usd_month': 589.0, 'max_dd': 2480.0, 'win_pct': 39.1, 'net_1micro': 12531.0}
-    nb [(15, 15785.0), (25, 17434.0)] p 0.015 0.045 dsr 0.49 ES [('2021-10..2025-12', -8146.0, 0.59), ('2026H1', -1924.0, 0.86), ('2026Jul1-Oct16', -1574.0, 0.81), ('FRESH Oct17-Dec17', 1496.0, 1.77), ('ALL', -10148.0, 0.77), ('2026 all', -2002.0, 0.92)] eval {'p50k': 53.9, 'days50k': 60, 'p25k': 49.7, 'days25k': 18} corr {'lit_usd': 0.037, 'atlas_usd': 0.122, 'bots_usd': 0.119, 'days': 1292}
+    nb [(15, 15785.0), (25, 17434.0)] p 0.015 0.045 dsr 0.381 ES [('2021-10..2025-12', -8146.0, 0.59), ('2026H1', -1924.0, 0.86), ('2026Jul1-Oct16', -1574.0, 0.81), ('FRESH Oct17-Dec17', 1496.0, 1.77), ('ALL', -10148.0, 0.77), ('2026 all', -2002.0, 0.92)] eval {'p50k': 53.9, 'days50k': 60, 'p25k': 49.7, 'days25k': 18} corr {'lit_usd': 0.037, 'atlas_usd': 0.122, 'bots_usd': 0.119, 'days': 1292}

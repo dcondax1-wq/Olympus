@@ -27,9 +27,10 @@ sys.path.insert(0, os.path.join(ROOT, "tools", "quant"))
 import harness as H  # noqa: E402
 
 RISK = 250.0
-N_VARIANTS = 32
+N_VARIANTS = 64                                         # addendum A: 32 session + 32 multi-day
 END = pd.Timestamp(H.END)
 PRICES = {"50K": 91.80, "25K": "63 / 43", "Rapid25K": 97.20}
+PROP_NOTE_S = "fits MFFU: holds overnight inside one CME session, flat 16:00 ET daily, no weekend (half days not modelled)"
 PROP_NOTE = ("needs overnight + weekend holds: no MFFU account allows it (every MFFU plan, eval and sim funded, is intraday "
              "only, flat 16:10 ET)")
 
@@ -386,10 +387,90 @@ def evals(dly):
     return out
 
 
-def run_one(m, sid, p):
+
+# ============================================================================================ session form (addendum A)
+def sess_setup(m):
+    if hasattr(m, "slast"):
+        return
+    hr = m.b.index.hour.to_numpy()
+    m.out = (hr == 16) | (hr == 17)                          # bars outside the MFFU session (flat 16:00 -> 18:00)
+    m.day_of = np.searchsorted(m.days, m.DAY)
+    m.dfirst = np.r_[0, m.day_last[:-1] + 1]
+    ins = np.flatnonzero(~m.out)
+    m.slast = np.array([ins[np.searchsorted(ins, e, side="right") - 1] for e in m.day_last])   # last in-session bar of each day
+    gap = np.zeros(m.n)
+    for d in range(1, len(m.days)):
+        gap[m.dfirst[d]] = m.O[m.dfirst[d]] - m.C[m.slast[d - 1]]
+    m.Gc = np.cumsum(gap)
+
+
+def session_form(m, tr):
+    """System trades -> account trades held only inside a CME session (flat 16:00 ET, re-enter 18:00 if still on)."""
+    sess_setup(m)
+    piece_cost = m.comm + 2 * m.slip * m.pv
+    pnl = np.zeros(len(m.days))
+    rows = []
+    for t in tr.itertuples():
+        qty = RISK / (t.risk_pts * m.pv)
+        d0, d1 = m.day_of[t.j_in], m.day_of[t.j_out]
+        if m.out[t.j_in]:
+            ds, A = d0 + 1, None
+        else:
+            ds, A = d0, t.raw_in
+        if m.out[t.j_out] or t.why == "OPEN@END":
+            de, B = d1, m.C[m.slast[d1]]
+        else:
+            de, B = d1, t.raw_out
+        if ds > de or ds >= len(m.days):
+            continue
+        gross, k = 0.0, 0
+        for d in range(ds, de + 1):
+            a = A if (d == ds and A is not None) else m.O[m.dfirst[d]]
+            b = B if d == de else m.C[m.slast[d]]
+            pts = (b - a) * t.side
+            gross += pts
+            k += 1
+            pnl[d] += (pts * m.pv - piece_cost) * qty
+        usd1 = gross * m.pv - k * piece_cost
+        r = usd1 / (t.risk_pts * m.pv)
+        rows.append(dict(j_in=t.j_in, j_out=t.j_out, side=t.side, risk_pts=t.risk_pts, pieces=k, gross_pts=gross,
+                         move=gross * t.side, usd1=usd1, r=r, usd=r * RISK, why=t.why, hold_bars=t.j_out - t.j_in))
+    st = pd.DataFrame(rows)
+    if len(st):
+        st = finish(m, st)
+    return st, pd.Series(pnl, index=pd.to_datetime(m.days))
+
+
+def placebos_s(m, tr, n=200, seed=7):
+    if len(tr) < 3:
+        return float("nan"), float("nan")
+    sess_setup(m)
+    rng = np.random.default_rng(seed)
+    pc = m.comm + 2 * m.slip * m.pv
+    real = tr["r"].sum()
+    mv, risk, k, side = tr["move"].to_numpy(), tr["risk_pts"].to_numpy(), tr["pieces"].to_numpy(), tr["side"].to_numpy()
+    s = rng.choice([-1, 1], size=(n, len(tr)))
+    p_side = float((((s * mv * m.pv - k * pc) / (risk * m.pv)).sum(1) >= real).mean())
+    hold = np.maximum(tr["hold_bars"].to_numpy(), 1)
+    w = 24 * 20
+    tot = np.zeros(n)
+    for i in range(len(tr)):
+        hi = m.n - 1 - hold[i]
+        if hi <= w:
+            continue
+        a = rng.integers(w, hi, size=n)
+        b = a + hold[i]
+        move = (m.O[b] - m.O[a]) - (m.Gc[b] - m.Gc[a])
+        kk = m.day_of[b] - m.day_of[a] + 1
+        tot += (move * side[i] * m.pv - kk * pc) / (risk[i] * m.pv)
+    return p_side, float((tot >= real).mean())
+
+
+def run_one(m, sid, p, form="md"):
     tr = finish(m, STRATS[sid]["fn"](m, p))
-    dly = mtm_daily(m, tr)
-    return tr, dly
+    if form == "s":
+        return session_form(m, tr)
+    return tr, mtm_daily(m, tr)
 
 
 # ============================================================================================ main
@@ -397,23 +478,24 @@ def main():
     ids = ARGS.only.split(",") if ARGS.only else list(STRATS)
     mk = {s: Mkt(s) for s in ("NQ", "ES")}
     results = []
-    for sid in ids:
+    for sid, form in [(i, f) for f in ("s", "md") for i in ids]:
         S = STRATS[sid]
         m = mk["NQ"]
-        tr, dly = run_one(m, sid, S["main"])
-        tr.drop(columns=[], errors="ignore").to_csv(os.path.join(HERE, f"trades_{sid}_NQ.csv"), index=False)
+        rid = sid + ("s" if form == "s" else "")
+        tr, dly = run_one(m, sid, S["main"], form)
+        tr.to_csv(os.path.join(HERE, f"trades_{rid}_NQ.csv"), index=False)
         per = period_rows(m, tr, dly)
         nbr = []
         for p in S["nb"]:
-            t2, d2 = run_one(m, sid, p)
+            t2, d2 = run_one(m, sid, p, form)
             pr = period_rows(m, t2, d2)
             nbr.append(dict(param=p, periods=pr))
-        ps, pt = placebos(m, tr)
+        ps, pt = placebos_s(m, tr) if form == "s" else placebos(m, tr)
         x = dly[(dly.index >= pd.Timestamp("2021-10-18")) & (dly.index <= END)]
         ds = H.deflated_sharpe(x.to_numpy(), N_VARIANTS)
         esm = mk["ES"]
-        tre, dlye = run_one(esm, sid, S["main"])
-        tre.to_csv(os.path.join(HERE, f"trades_{sid}_ES.csv"), index=False)
+        tre, dlye = run_one(esm, sid, S["main"], form)
+        tre.to_csv(os.path.join(HERE, f"trades_{rid}_ES.csv"), index=False)
         es_per = period_rows(esm, tre, dlye)
         try:
             corr = H.corr_with_current(x.rename("new"))
@@ -422,7 +504,8 @@ def main():
         ev = {} if ARGS.no_evals else evals(dly)
         med_risk_micro = round(float((tr["risk_pts"] * m.pv).median()), 0) if len(tr) else None
         hold_med = float(tr["hold_days"].median()) if len(tr) else None
-        row = dict(id=sid, name=S["name"], source=S["source"], family="s-trend (CTA trend following, multi-day)",
+        row = dict(id=rid, form=("session (MFFU fit, judged)" if form == "s" else "multi-day (reference only, does not fit MFFU)"),
+                   name=S["name"] + (" [session form]" if form == "s" else " [multi-day reference]"), source=S["source"], family="s-trend (CTA trend following)",
                    data=f"NQ 1h full session 2021-10-17..{H.END} (TradingView NQ1!, back-adjusted); ES 1h 2025-04-13..",
                    timeframe=S["tf"], params={S["param"]: S["main"]},
                    neighbours=[{S["param"]: n["param"], "periods": n["periods"]} for n in nbr],
@@ -431,8 +514,11 @@ def main():
                    sr_annual=round(float(ds.get("sr_annual", float("nan"))), 2) if "sr_annual" in ds else None,
                    month_share_max=month_share(tr), eval=ev, corr_live=corr,
                    median_hold_days=hold_med, median_1micro_risk_usd=med_risk_micro,
-                   prop_note=PROP_NOTE, prices=PRICES)
+                   prop_note=PROP_NOTE_S if form == "s" else PROP_NOTE, prices=PRICES,
+                   pieces_per_week=(round(float(tr['pieces'].sum()) / (len(m.days) / 5.0), 2) if form == 's' and len(tr) else None))
         row["verdict"], row["why"] = judge(row)
+        if form == "md":
+            row["verdict"], row["why"] = "REFERENCE", "multi-day form does not fit MFFU (" + row["verdict"] + "): " + row["why"]
         results.append(row)
         print(sid, row["verdict"], row["why"], flush=True)
         for r in per:
@@ -478,7 +564,7 @@ def judge(r):
         why.append(f"one month = {ms:.0%} of profit")
     strong = all_pos and pf_ok and ps < 0.05 and pt < 0.05 and r["dsr"] >= 0.95 and es_ok and nb_ok and ms_ok
     if strong:
-        return "STRONG", "passes every gauntlet rule (but needs overnight holds MFFU does not allow)"
+        return "STRONG", "passes every gauntlet rule"
     a, y = per.get("2021-10..2025-12"), per.get("2026 all")
     watch = (all_pos and a["pf"] is not None and a["pf"] >= 1.10 and y and y["pf"] is not None and y["pf"] >= 1.10
              and min(ps, pt) < 0.10 and nb_ok)
