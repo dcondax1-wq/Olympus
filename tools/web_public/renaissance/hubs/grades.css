@@ -54,3 +54,20 @@ body.hub-crawl {
 @media (max-width: 420px) {
   .gr-row { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "nm hr" "bar bar" "why why"; }
 }
+
+/* CALM (design wave 12-22): "What each spider thinks" is the first thing in the Scout's controls (full width, no glow) and the first
+   section of its sheet; text 13px+, numbers in tabular figures. */
+.cr-grb { order: -1; flex: 1 1 100%; max-width: 560px; justify-content: space-between; min-height: 44px; padding: 0 14px; border-radius: 12px;
+  box-shadow: none; border-color: var(--cr-pink); font: 600 15px/1 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
+.cr-grb b { font-size: 13px; line-height: 18px; padding: 1px 8px; font-variant-numeric: tabular-nums; }
+.gr-h { font-size: 13px; letter-spacing: .04em; margin: 20px 0 8px; }
+.gr-h:first-of-type { margin-top: 8px; }
+.gr-think { gap: 8px; }
+.gr-th { padding: 12px 14px; }
+.gr-st b { font-size: 15px; }
+.gr-read { font-size: 16px; line-height: 22px; margin-top: 4px; }
+.gr-meta, .gr-call, .gr-why, .gr-st span, .gr-nm span, .gr-hr span, .gr-foot { font-size: 13px; line-height: 18px; }
+.gr-call { margin-top: 6px; }
+.gr-bar em { font-size: 12px; }
+.gr-hr b, .gr-st b, .gr-bar em, .gr-call { font-variant-numeric: tabular-nums; }
+.gr-less li { font-size: 15px; line-height: 21px; }

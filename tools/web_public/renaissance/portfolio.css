@@ -127,3 +127,22 @@ html[data-scheme="light"] .pf-chart .ln-p { filter: none; }
 .chip.warn { color: var(--ink-2); box-shadow: inset 0 0 0 1px var(--line); font-style: italic; }
 .rows li .q { grid-column: 1 / -1; color: var(--ink); font-size: 13.5px; }
 .rows li .r.pos { color: var(--pos); }
+
+/* CALM (design wave 12-22, owner: "The spiders, too many effects"): no glows (cards, dot, chart line, conviction bar), flat hairline cards;
+   "What the spiders are thinking" reads first: ticker bold, the spider's own words big, the source line quiet. Text 13px and up. */
+.card { box-shadow: inset 0 0 0 1px var(--line-soft); }
+.pf-hero { box-shadow: inset 0 0 0 1px var(--line); }
+.pf-honest { font-size: 13px; }
+.pf-honest::before { box-shadow: none; }
+.pf-chart .ln-p { filter: none; }
+.conv .bar i { box-shadow: none; }
+.tiny, .pf-legend, .idea .meta, .idea .wt, .conv, .ev li span, .kv div, .rows li .s, .pf-foot, .pf-stat span, .lv span { font-size: 13px; }
+.chip { font-size: 12.5px; }
+.pf-chart .ax { font-size: 12px; }
+.idea .body h3 { font-size: 13px; letter-spacing: .03em; }
+#pfWatch li { gap: 4px 10px; padding: 12px 0; }
+#pfWatch li > span:first-child { font-weight: 650; font-size: 15px; color: var(--ink); }
+#pfWatch li .r { font-weight: 600; color: var(--accent); font-size: 13px; align-self: center; }
+#pfWatch li .q { font-size: 15.5px; line-height: 1.4; }
+#pfWatch li .s { line-height: 1.45; }
+.card h2 small { display: block; margin: 2px 0 0; }
