@@ -46,6 +46,15 @@
   .acct-line .al-bal { font-size: 1.3rem; font-weight: 700; color: #fff; font-variant-numeric: tabular-nums; }
   .acct-line .al-up { color: #77db89; font-weight: 700; } .acct-line .al-dn { color: #ff8a8a; font-weight: 700; }
   .acct-line .al-goal { color: #4baff1; font-weight: 700; } .acct-line .al-pos { color: #4baff1; }
+  /* design wave 12-22: the rows are a quiet list (hairlines, no box inside the card); the balance on its own line, the rest under it */
+  .acct-list { gap: 0; }
+  .acct-list > li + li { border-top: 1px solid rgba(255,255,255,.08); }
+  :root[data-theme="light"] .acct-list > li + li, :root[data-scheme="light"] .acct-list > li + li { border-top-color: rgba(0,0,0,.08); }
+  .acct-row { background: none; border-radius: 0; padding: 12px 0; gap: 4px 8px; }
+  .acct-row > b { font-size: 15px; }
+  .acct-line .al-bal { display: block; font-size: 22px; line-height: 1.25; margin: 0 0 2px; }
+  .acct-line .al-s0 { display: none; }
+  .acct-row .acct-line { font-size: 14px; }
   main#app > header.top { display: flex !important; flex-direction: row !important; justify-content: space-between; align-items: flex-start; gap: 10px; }
   main#app > header.top .refresh { flex: none !important; width: auto !important; padding: 0 16px; margin-top: 6px; }
   .mf-asof { display: block; font-size: .74rem; font-weight: 500; margin-top: 2px; color: #77db89; }
@@ -140,7 +149,7 @@
 <script src="../edge_chip.js?v=3"></script>
 <script src="../nqdeep.js?v=1"></script>
 <script src="moneyview.js?v=2"></script>
-<script src="mffu.js?v=11"></script>
+<script src="mffu.js?v=12"></script>
 <script src="buygate.js?v=1"></script>
 <script src="../olympus/nqfx.js?v=n9" defer></script>
 <script>addEventListener('load',function(){setTimeout(function(){var d=document,l=d.createElement('link'),a=d.createElement('script');l.rel='stylesheet';l.href='../olympus/stage3d.css?v=3';d.head.appendChild(l);a.src='../olympus/stage3d.js?v=p1';a.onload=a.onerror=function(){var b=d.createElement('script');b.src='vault3d.js?v=2';d.body.appendChild(b)};d.body.appendChild(a)},250)})/* night-dash3dA: the 3D vault */</script>

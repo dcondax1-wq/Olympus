@@ -1,5 +1,5 @@
 /* PANEL FX (day-a11y 2026-11-20, owner: "It needs some 3D, it needs some effects"): one small effects layer for Trading, Business and Planner.
- *   <script src="../trading/panelfx.js?v=6" data-look="night" data-burst="1" defer></script>   (it adds panelfx.css itself, after the paint)
+ *   <script src="../trading/panelfx.js?v=7" data-look="night" data-burst="1" defer></script>   (it adds panelfx.css itself, after the paint)
  * What it adds, all AFTER the page has painted (first paint unchanged, nothing changes size: no layout shift):
  *   aurora    a soft particle aurora behind the cards (2D canvas, fixed, 1/3 resolution, ~24 fps, pauses in a hidden tab) once the page has loaded
  *             and the phone is idle; reduced motion / Save-Data / a slow line / small memory = one still frame
@@ -17,8 +17,8 @@
   if (window.PANELFX) return;
   var W = window, D = document, me = D.currentScript;
   var LOOK = (me && me.getAttribute('data-look')) || 'nq', BURST = !!(me && me.getAttribute('data-burst'));
-  // OLYMPUS NIGHT (owner 2026-11-20, the Jarvis switcher's colours, every dashboard): violet glow, lavender light, a few bright-gold motes
-  var COLS = ['122,125,128', '206,209,212', '98,101,104', '241,193,75'];
+  // design wave 12-22: grey, light grey, ice blue; no gold (owner 12-19), no motes (owner 12-21: "too many effects": one calm glow only)
+  var COLS = ['122,125,128', '206,209,212', '75,175,241'];
   var st = { aurora: 'none', rolled: 0, revealed: 0, charts: 0, burst: false, stopped: false, frames: 0 };
   var raf = 0, cv = null, io = null, rio = null, mo = null, stopAur = null;
 
@@ -44,7 +44,7 @@
     function size() { w = Math.max(1, Math.round(innerWidth / S)); h = Math.max(1, Math.round(innerHeight / S)); cv.width = w; cv.height = h; }
     size(); W.addEventListener('resize', function () { size(); if (still) draw(0); });
     var blobs = COLS.slice(0, 3).map(function (c, i) { return { c: c, x: [0.2, 0.8, 0.5][i], y: [0.12, 0.3, 0.75][i], r: [0.55, 0.45, 0.5][i], s: [0.00007, 0.00005, 0.00006][i], p: i * 2.1 }; });
-    var motes = []; for (var i = 0; i < 26; i++) motes.push({ x: Math.random(), y: Math.random(), v: 0.00002 + Math.random() * 0.00004, a: 0.15 + Math.random() * 0.35, c: COLS[i % COLS.length] });
+    var motes = [];   // none since 12-22 (one calm effect)
     function draw(t) {
       g.clearRect(0, 0, w, h);
       g.globalCompositeOperation = 'lighter';
@@ -139,7 +139,7 @@
 
   function start() {
     // the look half (panelfx.css, next to this file) arrives after the first paint too: never render-blocking
-    if (me && me.src && !D.getElementById('pfxCss')) { var l = D.createElement('link'); l.id = 'pfxCss'; l.rel = 'stylesheet'; l.href = me.src.replace(/panelfx\.js[^\/]*$/, 'panelfx.css?v=3'); D.head.appendChild(l); }
+    if (me && me.src && !D.getElementById('pfxCss')) { var l = D.createElement('link'); l.id = 'pfxCss'; l.rel = 'stylesheet'; l.href = me.src.replace(/panelfx\.js[^\/]*$/, 'panelfx.css?v=4'); D.head.appendChild(l); }
     D.documentElement.classList.add('pfx'); D.documentElement.setAttribute('data-pfx-look', LOOK);
     aurora();
     var go = function () { charts(); watch(); burst(); };

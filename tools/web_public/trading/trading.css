@@ -196,3 +196,18 @@ main#app .ag-card .note { font-size: 0.9375rem; }
 .lk-top li { display: flex; justify-content: space-between; gap: 10px; align-items: center; min-height: 32px; padding: 4px 10px; border-radius: 10px; background: #121518; border: 1px solid #2f3235; min-width: 0; }
 .lk-what { font: 600 13px var(--ag-sans); color: #dee1e4; overflow-wrap: anywhere; min-width: 0; }
 .lk-usd { font: 800 14px var(--ag-sans); color: #4baff1; white-space: nowrap; }
+
+/* ---------------------------------------------------------------- design wave 12-22: the deeper cards fold away (one thing first: today,
+   the accounts, the calendar, recent trades; the rest one tap down). A fold is a quiet row with a hairline, not another card. */
+.tr-fold { margin: 16px 0 0; border-top: 1px solid var(--sm-line, #2a2d31); }
+.tr-fold > summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 1fr auto; column-gap: 12px; align-items: center;
+  min-height: 56px; padding: 12px 4px; -webkit-tap-highlight-color: transparent; }
+.tr-fold > summary::-webkit-details-marker { display: none; }
+.tr-fold > summary::after { content: ""; grid-column: 2; grid-row: 1 / span 2; width: 9px; height: 9px; margin-right: 6px;
+  border-right: 2px solid var(--sm-label, #a7acb3); border-bottom: 2px solid var(--sm-label, #a7acb3); transform: rotate(45deg); transition: transform .2s ease; }
+.tr-fold[open] > summary::after { transform: rotate(225deg); }
+.tr-fold-t { font-size: 17px; font-weight: 600; color: var(--sm-text, #eef0f3); }
+.tr-fold-s { grid-column: 1; font-size: 13px; color: var(--sm-label, #a7acb3); margin-top: 4px; }
+.tr-fold > summary:focus-visible { outline: 2px solid var(--sm-gold, #4baff1); outline-offset: 2px; border-radius: 8px; }
+.tr-fold[open] { padding-bottom: 8px; }
+@media (prefers-reduced-motion: reduce) { .tr-fold > summary::after { transition: none; } }
