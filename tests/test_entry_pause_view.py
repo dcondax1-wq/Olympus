@@ -95,6 +95,9 @@ def main() -> int:
         "resumed": {"post": post(ab={"h": [[T0 - 25000, "", GUARD], [T0 - 100, "", "entries resumed by you"]]}), "now": T0 + 60},
         "pc_ep": {"post": post(ep={"until": JAN5 - 86400, "label": "Mon Jan 4", "keepalive": False}), "now": T0 + 60},
         "pc_none": {"post": post(ep={}), "now": T0 + 60},
+        "fbot_ep": {"post": post(ab={"h": []}, ep={"until": "2027-01-05", "ka": True}, model_state="Paused until Tue Jan 5 (keep-alive on) | LIT PAUSED (owner 12-21) | x"), "now": T0 + 60},
+        "fbot_ms": {"post": post(ab={"h": []}, model_state="Paused until Tue Jan 5 (keep-alive on) | LIT PAUSED (owner 12-21) | x"), "now": T0 + 60},
+        "fbot_hm": {"post": post(ab={"h": []}, ep={"until": "2026-12-22", "hm": "18:30", "ka": False}), "now": T0 + 60},
         "rolled": {"post": post(ab={"h": []}), "now": T0 + 60, "ext": {"brd": {"ev": [[T0 - 25000, "guard", "", GUARD]]}}},
     }
     o = run_node(cases)
@@ -107,6 +110,11 @@ def main() -> int:
     check("2a. no pause after its date", o["after"]["ep"] is None, o["after"]["ep"])
     check("2b. a newer resume event ends it", o["resumed"]["ep"] is None, o["resumed"]["ep"])
     check("2c. the PC's own ep wins (its date, keep-alive off)", o["pc_ep"]["ep"] and o["pc_ep"]["ep"]["label"].startswith("Mon Jan 4") and o["pc_ep"]["ep"]["ka"] is False, o["pc_ep"]["ep"])
+    f = o["fbot_ep"]
+    check("2e. f-bot's ep {until: '2027-01-05', ka: true} -> Jan 5 00:00 ET, keep-alive on; the light says it",
+          f["ep"] and f["ep"]["until"] == JAN5 and f["ep"]["ka"] is True and "paused until Tue Jan 5 · keep-alive on" in f["light"], (f["ep"], f["light"]))
+    check("2f. f-bot's model_state 'Paused until Tue Jan 5 ...' alone is enough", o["fbot_ms"]["ep"] and o["fbot_ms"]["ep"]["until"] == JAN5 and "paused until Tue Jan 5" in o["fbot_ms"]["light"], (o["fbot_ms"]["ep"], o["fbot_ms"]["light"]))
+    check("2g. a same-day pause with hm 18:30 ET", o["fbot_hm"]["ep"] and o["fbot_hm"]["ep"]["until"] == 1797982200 and "18:30" in o["fbot_hm"]["ep"]["label"] and o["fbot_hm"]["ep"]["ka"] is False, o["fbot_hm"]["ep"])
     check("2d. an ep with no until = no pause", o["pc_none"]["ep"] is None, o["pc_none"]["ep"])
     check("3a. the bot light: paused + keep-alive on, never armed / ATLAS trading",
           "paused until Tue Jan 5" in p["light"] and "keep-alive on" in p["light"] and "armed" not in p["light"] and "ATLAS trading" not in p["light"], p["light"])

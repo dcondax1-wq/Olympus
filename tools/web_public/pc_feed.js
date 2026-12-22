@@ -79,8 +79,11 @@
     const k = m * 100 + d;
     return k >= 200 + nth(2, 2) && k < 1000 + nth(10, 1) ? -4 : -5;
   }
+  // f-bot's model_state (12-22): "Paused until Tue Jan 5 (keep-alive on) | LIT PAUSED ..." (month first)
+  const PAUSE_RX2 = /^Paused until (?:[A-Za-z]{3} )?([A-Za-z]{3}) (\d{1,2})(?: (\d{1,2}):(\d{2}))?/;
   function pauseFromText(text, refS) {
-    const m = PAUSE_RX.exec(String(text || ''));
+    let m = PAUSE_RX.exec(String(text || ''));
+    if (!m) { const k = PAUSE_RX2.exec(String(text || '')); if (k) m = [k[0], k[2], k[1], k[3], k[4]]; }
     if (!m || MON[m[2].toLowerCase()] == null) return null;
     const ref = new Date(refS * 1000), mo = MON[m[2].toLowerCase()], d = +m[1], hh = m[3] != null ? +m[3] : 0, mm = m[4] != null ? +m[4] : 0;
     for (const y of [ref.getUTCFullYear(), ref.getUTCFullYear() + 1]) {
@@ -95,13 +98,21 @@
     const hm = e.getUTCHours() || e.getUTCMinutes() ? ` ${e.getUTCHours()}:${String(e.getUTCMinutes()).padStart(2, '0')} ET` : '';
     return `${DOW[e.getUTCDay()]} ${MNAME[e.getUTCMonth()]} ${e.getUTCDate()}${hm}`;
   }
+  /** the post's ep.until: epoch s, or f-bot's "YYYY-MM-DD" (00:00 ET that day, or its "hm" HH:MM ET for a same-day pause) */
+  function epUntil(v, hm) {
+    if (okN(+v) && String(v).trim() !== '') return +v;
+    const d = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v || '')), h = /^(\d{1,2}):(\d{2})$/.exec(String(hm || ''));
+    if (!d) return null;
+    const y = +d[1], mo = +d[2] - 1, dd = +d[3];
+    return Date.UTC(y, mo, dd, (h ? +h[1] : 0) - etOffsetH(y, mo, dd), h ? +h[2] : 0) / 1000;
+  }
   function pauseOf(j, nowS) {
     if (!isObj(j)) return null;
     const now = okN(+nowS) ? +nowS : Date.now() / 1000, t = okN(+j.t) ? +j.t : now;
     if (isObj(j.ep) && j.ep.src) return now < +j.ep.until ? j.ep : null;          // already read
     let until = null, ka = null, src = '';
     if (isObj(j.ep)) {
-      until = +(j.ep.until != null ? j.ep.until : j.ep.u);
+      until = epUntil(j.ep.until != null ? j.ep.until : j.ep.u, j.ep.hm);
       ka = j.ep.keepalive != null ? j.ep.keepalive === true : j.ep.ka != null ? !!j.ep.ka : null;
       src = 'ep';
       if (!okN(until)) return null;                                               // the PC says: no pause (ep present, no until)
@@ -110,6 +121,7 @@
       const ev = [];
       for (const h of isObj(j.ab) && Array.isArray(j.ab.h) ? j.ab.h : []) if (Array.isArray(h)) ev.push([+h[0] || 0, String(h[2] || '')]);
       for (const h of isObj(j.brd) && Array.isArray(j.brd.ev) ? j.brd.ev : []) if (Array.isArray(h)) ev.push([+h[0] || 0, String(h[3] || '')]);
+      if (typeof j.model_state === 'string') ev.push([t, j.model_state]);   // f-bot's 'Paused until Tue Jan 5 (keep-alive on) | ...'
       ev.sort((a, b) => b[0] - a[0]);
       let lifted = false;
       for (const [et, tx] of ev) {

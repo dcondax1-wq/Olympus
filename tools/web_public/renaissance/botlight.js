@@ -42,7 +42,8 @@
   const MON = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
   const MNAME = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   function pauseText(text, refS) {
-    const m = /paused by you until (?:([A-Za-z]{3}) )?(\d{1,2}) ([A-Za-z]{3})(?: (\d{1,2}):(\d{2}))?/.exec(String(text || ''));
+    let m = /paused by you until (?:([A-Za-z]{3}) )?(\d{1,2}) ([A-Za-z]{3})(?: (\d{1,2}):(\d{2}))?/.exec(String(text || ''));
+    if (!m) { const k = /^Paused until (?:([A-Za-z]{3}) )?([A-Za-z]{3}) (\d{1,2})(?: (\d{1,2}):(\d{2}))?/.exec(String(text || '')); if (k) m = [k[0], k[1], k[3], k[2], k[4], k[5]]; }
     if (!m || MON[m[3].toLowerCase()] == null) return null;
     const mo = MON[m[3].toLowerCase()], d = +m[2], off = mo >= 3 && mo <= 9 ? 4 : 5;     // ET -> UTC (summer 4, winter 5; Mar / Nov edges 1 h out)
     for (const y of [new Date(refS * 1000).getUTCFullYear(), new Date(refS * 1000).getUTCFullYear() + 1]) {
@@ -56,8 +57,12 @@
     const c = obj(core), e = obj(c.ep), x = obj(ext);
     let p = null;
     if (isObj(c.ep)) {
-      const u = num(+(e.until != null ? e.until : e.u));
-      if (u) p = { until: u, label: String(e.label || e.l || '') || clock(u), ka: e.keepalive != null ? e.keepalive === true : e.ka != null ? !!e.ka : null };
+      // f-bot 12-22: {"until": "2027-01-05", "ka": true, "hm"?: "HH:MM"} (00:00 ET that day, or hm ET); an epoch still works
+      const v = e.until != null ? e.until : e.u, ds = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v)), hm = /^(\d{1,2}):(\d{2})$/.exec(String(e.hm || ''));
+      const u = ds ? pauseText(`paused by you until ${+ds[3]} ${MNAME[+ds[2] - 1]}${hm ? ` ${hm[1]}:${hm[2]}` : ''}`, Date.UTC(+ds[1], +ds[2] - 1, +ds[3]) / 1000 - 3600) : null;
+      if (u) u.label = `${new Date(Date.UTC(+ds[1], +ds[2] - 1, +ds[3], 12)).toUTCString().slice(0, 3)} ${u.label}${hm ? ` ${e.hm} ET` : ''}`;
+      const ut = u ? u.until : num(+v);
+      if (ut) p = { until: ut, label: (u && u.label) || String(e.label || e.l || '') || clock(ut), ka: e.keepalive != null ? e.keepalive === true : e.ka != null ? !!e.ka : null };
     } else if (c.ep !== null && c.ep !== false && isObj(x.ep)) p = { ...x.ep };
     const now = num(nowS) || Date.now() / 1000;
     return p && num(p.until) && now < p.until ? p : null;
@@ -127,7 +132,7 @@
         text: ['Bot ON', `paused until ${ep.label}`, ...(ka ? [ka] : []), ...w2, heard].join(' · '),
         aria: `Bot ON, no new trades until ${ep.label} (your call)${ka ? `, ${ka}` : ''}${lost.length ? `, but NinjaTrader does not list ${lost.map((a) => a.name).join(' and ')}` : ''}${stale ? ', but the price bars are stale' : ''}. Heard from the PC ${ago(age)}. Tap for details.` };
     }
-    const lp = ms.startsWith('LIT PAUSED') ? ['LIT paused (owner 12-21) - ATLAS trading'] : [];
+    const lp = ms.startsWith('LIT PAUSED') || ms.includes(' | LIT PAUSED') ? ['LIT paused (owner 12-21)'] : [];
     const text = ['Bot ON', ...(warn.length ? warn : arm ? [arm] : []), ...lp, heard].join(' · ');
     return { ...base, lvl: warn.length ? 'warn' : 'ok', word: 'Bot ON', text, why: warn,
       aria: `Bot ON${arm ? `, ${armed.length} of ${on.length} accounts armed` : ''}${lost.length ? `, but NinjaTrader does not list ${lost.map((a) => a.name).join(' and ')}: no trade can reach ${lost.length > 1 ? 'them' : 'it'}` : ''}${stale ? ', but the price bars are stale' : ''}. Heard from the PC ${ago(age)}. Tap for details.` };
@@ -201,7 +206,7 @@
   /** day-1222-f-truth: the GUARD pause event (ab.h in the core post, brd.ev in an ext), newest first, into ext.ep; sticky until its
    *  date (the post keeps only its last few events) or a newer resume event. k7 rows say whether the keep-alive is on. */
   function pauseFold(e, xx) {
-    const evs = [...(Array.isArray(obj(xx.ab).h) ? obj(xx.ab).h.map((r) => Array.isArray(r) && [r[0], r[2]]) : []),
+    const evs = [...(typeof xx.model_state === 'string' && num(xx.t) ? [[xx.t, xx.model_state]] : []), ...(Array.isArray(obj(xx.ab).h) ? obj(xx.ab).h.map((r) => Array.isArray(r) && [r[0], r[2]]) : []),
       ...(Array.isArray(obj(xx.brd).ev) ? obj(xx.brd).ev.map((r) => Array.isArray(r) && [r[0], r[3]]) : [])].filter((r) => r && num(r[0])).sort((a, b) => b[0] - a[0]);
     let p = null, lifted = false;
     for (const r of evs) { if (/entries resumed|pause lifted|resume_entries (?:done|sent|ok)/i.test(String(r[1]))) { lifted = true; break; } p = pauseText(r[1], r[0]); if (p) break; }

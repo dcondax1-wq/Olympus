@@ -78,11 +78,15 @@
   function pauseOver(m) {
     if (!isObj(m)) return m;
     try { if (root && root.PC_FEED && typeof root.PC_FEED.entryPause === 'function') return root.PC_FEED.entryPause(m); } catch (_) { /* the inline one */ }
-    if (isObj(m.ep) || m.ep === null) return m;
+    if (m.ep === null) return m;
     const h = isObj(m.ab) && Array.isArray(m.ab.h) ? m.ab.h : [];
     const rx = /paused by you until (?:([A-Za-z]{3}) )?(\d{1,2}) ([A-Za-z]{3})/;
     let hit = null;
-    for (const r of h.slice().sort((a, b) => (+(b && b[0]) || 0) - (+(a && a[0]) || 0))) { const x = Array.isArray(r) ? rx.exec(String(r[2] || '')) : null; if (x) { hit = x; break; } }
+    const ds = isObj(m.ep) ? /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(m.ep.until || '')) : null;   // f-bot's ep {until: 'YYYY-MM-DD', ka}
+    if (ds) { const MN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']; hit = [0, new Date(Date.UTC(+ds[1], +ds[2] - 1, +ds[3], 12)).toUTCString().slice(0, 3), String(+ds[3]), MN[+ds[2] - 1]]; }
+    else if (isObj(m.ep)) return m;
+    if (!hit) { const k = /^Paused until (?:([A-Za-z]{3}) )?([A-Za-z]{3}) (\d{1,2})/.exec(String(m.model_state || '')); if (k) hit = [k[0], k[1], k[3], k[2]]; }
+    for (const r of hit ? [] : h.slice().sort((a, b) => (+(b && b[0]) || 0) - (+(a && a[0]) || 0))) { const x = Array.isArray(r) ? rx.exec(String(r[2] || '')) : null; if (x) { hit = x; break; } }
     if (!hit) return m;
     const MON = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'], mo = MON.indexOf(hit[3].toLowerCase());
     if (mo < 0) return m;
