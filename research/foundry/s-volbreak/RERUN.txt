@@ -1,3 +1,4 @@
 python -X utf8 research/foundry/s-volbreak/run.py
 # when the NT 1-minute 2021-25 history is built (H.span_1m("NQ") != 2026-only):
 python -X utf8 research/foundry/s-volbreak/run.py --tf 1m
+python -X utf8 research/foundry/s-volbreak/run.py --set 2

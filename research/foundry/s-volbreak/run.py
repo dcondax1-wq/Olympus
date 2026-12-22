@@ -3,6 +3,7 @@
     python -X utf8 research/foundry/s-volbreak/run.py            # 5m (default)
     python -X utf8 research/foundry/s-volbreak/run.py --tf 1m    # when the NT 1-minute history is built (H.span_1m)
     python -X utf8 research/foundry/s-volbreak/run.py --quick    # no placebos (smoke)
+    python -X utf8 research/foundry/s-volbreak/run.py --set 2    # PREREG2: single CME session forms (MFFU fit)
 """
 from __future__ import annotations
 
@@ -20,11 +21,13 @@ import harness as H  # noqa: E402
 
 TF = "1m" if "--tf" in sys.argv and sys.argv[sys.argv.index("--tf") + 1] == "1m" else "5m"
 QUICK = "--quick" in sys.argv
-N_VARIANTS = 18
+SET = 2 if "--set" in sys.argv and sys.argv[sys.argv.index("--set") + 1] == "2" else 1
+N_VARIANTS = 36 if SET == 2 else 18                              # PREREG2: 18 new on top of PREREG's 18
 N_PLACEBO = 200
 RISK = 250.0
 TICK = 0.25
-PROP_NOTE = "needs overnight + weekend holds: no MFFU account allows it (intraday only, flat 16:10 ET)"
+PROP_NOTE = ("fits every MFFU account (one CME session 18:00 -> flat 16:05 ET, no weekend)" if SET == 2 else
+             "needs overnight + weekend holds: no MFFU account allows it (intraday only, flat 16:10 ET)")
 SIM = (lambda sig, sym: H.simulate_1m(sig, sym, one_at_a_time=True)) if TF == "1m" else \
       (lambda sig, sym: H.simulate(sig, sym, one_at_a_time=True))
 
@@ -201,6 +204,145 @@ STRATS = [
 ]
 
 
+# ------------------------------------------------------------------------------------------------ PREREG2: single CME session
+_scache = {}
+
+
+def ctx_sess(sym):
+    """Per CME day D (18:00 D-1 -> 16:55 D): trigger-TF bars, the 18:00 open, the 16:05 exit bar, the full-session H / L."""
+    if sym in _scache:
+        return _scache[sym]
+    b = H.load_bars(sym, TF)
+    per = {}
+    for d, g in b.groupby("day"):
+        per[pd.Timestamp(d)] = (g["t"].to_numpy(np.int64), g["open"].to_numpy(float), g["high"].to_numpy(float),
+                                g["low"].to_numpy(float), g["mod"].to_numpy(int))
+    b5 = H.load_bars(sym, "5m")
+    g5 = b5.groupby("day")
+    info = pd.DataFrame({"t0": g5["t"].min(), "o0": g5["open"].first(), "sh": g5["high"].max(), "sl": g5["low"].min()})
+    late = b5[(b5["mod"] >= 965) & (b5["mod"] < 1080)].groupby("day")["t"].min()
+    info["tx"] = late.reindex(info.index)
+    info["tx"] = info["tx"].fillna(g5["t"].max())                # half day: the last bar of the session
+    info.index = pd.to_datetime(info.index)
+    _scache[sym] = (info, per)
+    return _scache[sym]
+
+
+def stop_trigger_sess(per_day, up, dn):
+    """OCO stops over the whole session; trigger bars from 18:00 up to the bar before 15:55 (fill bar <= 15:55)."""
+    if per_day is None:
+        return None
+    t, o, h, l, m = per_day
+    lim = 955 - (step(TF) // 60)
+    for i in range(len(t)):
+        if lim < m[i] < 1080:
+            break                                               # past 15:50 on day D
+        hu = up is not None and h[i] >= up
+        hd = dn is not None and l[i] <= dn
+        if hu and hd:
+            return None
+        if hu or hd:
+            return (1 if hu else -1), int(t[i]) + step(TF)
+    return None
+
+
+def wvbd(sym, k=0.5):
+    info, per = ctx_sess(sym)
+    idx = list(info.index)
+    rows = []
+    for j in range(1, len(idx)):
+        d = idx[j]
+        rng = info["sh"].iloc[j - 1] - info["sl"].iloc[j - 1]
+        op = info["o0"].iloc[j]
+        if not rng > 0:
+            continue
+        up, dn = op + k * rng, op - k * rng
+        tr = stop_trigger_sess(per.get(d), up, dn)
+        if not tr:
+            continue
+        side, ts = tr
+        lvl = up if side == 1 else dn
+        stop = op - side * TICK
+        rows.append({"time": ts, "side": side, "stop": stop, "exit_time": int(info["tx"].iloc[j]), "qty": qty_for(abs(lvl - stop), sym)})
+    return pd.DataFrame(rows)
+
+
+def nr_day(sym, n=7, inside=False):
+    dt, _, _ = ctx(sym)
+    info, per = ctx_sess(sym)
+    idx = list(dt.index)
+    H_, L_ = dt["h"].to_numpy(float), dt["l"].to_numpy(float)
+    R = H_ - L_
+    rows = []
+    for j in range(n - 1, len(idx) - 1):
+        if R[j] > R[j - n + 1:j + 1].min() or not R[j] > 0:
+            continue
+        if inside and not (H_[j] <= H_[j - 1] and L_[j] >= L_[j - 1]):
+            continue
+        d = pd.Timestamp(idx[j + 1])
+        if d not in info.index:
+            continue
+        up, dn = H_[j] + TICK, L_[j] - TICK
+        tr = stop_trigger_sess(per.get(d), up, dn)
+        if not tr:
+            continue
+        side, ts = tr
+        stop = dn if side == 1 else up
+        rows.append({"time": ts, "side": side, "stop": stop, "exit_time": int(info.loc[d, "tx"]), "qty": qty_for(up - dn, sym)})
+    return pd.DataFrame(rows)
+
+
+def _channel_day(sym, upper, lower):
+    dt, _, _ = ctx(sym)
+    info, _ = ctx_sess(sym)
+    C, H_, L_ = dt["c"].to_numpy(float), dt["h"].to_numpy(float), dt["l"].to_numpy(float)
+    idx = list(dt.index)
+    rows = []
+    for j in range(len(C) - 1):
+        if np.isnan(upper[j]) or np.isnan(lower[j]):
+            continue
+        side = 1 if C[j] > upper[j] else (-1 if C[j] < lower[j] else 0)
+        if not side:
+            continue
+        d = pd.Timestamp(idx[j + 1])
+        if d not in info.index:
+            continue
+        stop = (L_[j] - TICK) if side == 1 else (H_[j] + TICK)
+        rows.append({"time": int(info.loc[d, "t0"]), "side": side, "stop": stop, "exit_time": int(info.loc[d, "tx"]),
+                     "qty": qty_for(abs(info.loc[d, "o0"] - stop), sym)})
+    return pd.DataFrame(rows)
+
+
+def kc10d(sym, n=10):
+    dt, _, _ = ctx(sym)
+    tp = (dt["h"] + dt["l"] + dt["c"]) / 3
+    mid = tp.rolling(n).mean()
+    band = (dt["h"] - dt["l"]).rolling(n).mean()
+    return _channel_day(sym, (mid + band).to_numpy(), (mid - band).to_numpy())
+
+
+def atrcd(sym, mult=2.0, n_ema=20, n_atr=10):
+    dt, _, _ = ctx(sym)
+    pc = dt["c"].shift(1)
+    trr = pd.concat([dt["h"] - dt["l"], (dt["h"] - pc).abs(), (dt["l"] - pc).abs()], axis=1).max(axis=1)
+    atr = trr.ewm(alpha=1 / n_atr, adjust=False, min_periods=n_atr).mean()
+    mid = dt["c"].ewm(span=n_ema, adjust=False, min_periods=n_ema).mean()
+    return _channel_day(sym, (mid + mult * atr).to_numpy(), (mid - mult * atr).to_numpy())
+
+
+STRATS2 = [
+    ("WVBD", "Williams volatility breakout, single CME session (18:00 open +/- 0.5 x prior session range)",
+     "Larry Williams, Long-Term Secrets to Short-Term Trading (1999)", wvbd, {"k": 0.5}, [{"k": 0.4}, {"k": 0.6}]),
+    ("NR7D", "Crabel NR7 breakout, next CME session only", "Toby Crabel (1990)", nr_day, {"n": 7}, [{"n": 6}, {"n": 8}]),
+    ("NR4D", "Crabel NR4 breakout, next CME session only", "Toby Crabel (1990)", nr_day, {"n": 4}, [{"n": 3}, {"n": 5}]),
+    ("IDNR4D", "ID/NR4 breakout, next CME session only", "Crabel (1990); Raschke & Connors, Street Smarts (1995)",
+     nr_day, {"n": 4, "inside": True}, [{"n": 3, "inside": True}, {"n": 5, "inside": True}]),
+    ("KC10D", "Keltner 10-day rule signal, one CME session", "Chester Keltner (1960)", kc10d, {"n": 10}, [{"n": 8}, {"n": 12}]),
+    ("ATRCD", "ATR channel EMA20 +/- 2 ATR10 signal, one CME session", "modern Keltner channel", atrcd, {"mult": 2.0},
+     [{"mult": 1.5}, {"mult": 2.5}]),
+]
+
+
 # ------------------------------------------------------------------------------------------------ prop eval
 def eval_odds(tr, target, max_loss, soft, horizon=None):
     """Rolling start every trading day; closed-trade $ (already sized to $250 risk) booked on the EXIT day; EOD trailing floor
@@ -328,7 +470,7 @@ def run_one(sid, name, src, fn, kw, nbrs):
     watch = (nets_ok and (pf_old or 0) >= 1.10 and (pf_26 or 0) >= 1.10 and nb_ok
              and ((ps is not None and ps < 0.10) or (pt is not None and pt < 0.10)))
     verdict = "STRONG" if strong else ("WATCH" if watch else "FAIL")
-    return {"id": sid, "name": name, "source": src, "family": "volatility breakout (swing)", "data": f"NQ/ES {TF} TradingView exports, harness",
+    return {"id": sid, "name": name, "source": src, "family": "volatility breakout (single session)" if SET == 2 else "volatility breakout (swing)", "data": f"NQ/ES {TF} TradingView exports, harness",
             "params": kw, "neighbours": nb, "variants": 3, "periods": per,
             "es": {"net_2021_25": pes[0]["net"] if pes else None, "note": "ES = 2025-04-14..2025-12-31 (all ES 5m there is)", "periods": pes},
             "placebo_p_side": ps, "placebo_p_time": pt, "dsr": ds.get("dsr"), "dsr_detail": ds, "month_share_max": msh,
@@ -339,9 +481,10 @@ def run_one(sid, name, src, fn, kw, nbrs):
 
 
 def main():
-    only = [a for a in sys.argv[1:] if a in {s[0] for s in STRATS}]
-    res = [run_one(*s) for s in STRATS if not only or s[0] in only]
-    suf = ("" if TF == "5m" else "_1m") + ("_quick" if QUICK else "") + ("_" + "_".join(only) if only else "")
+    strats = STRATS2 if SET == 2 else STRATS
+    only = [a for a in sys.argv[1:] if a in {s[0] for s in strats}]
+    res = [run_one(*s) for s in strats if not only or s[0] in only]
+    suf = ("2" if SET == 2 else "") + ("" if TF == "5m" else "_1m") + ("_quick" if QUICK else "") + ("_" + "_".join(only) if only else "")
     json.dump(res, open(os.path.join(HERE, f"results{suf}.json"), "w"), indent=1, default=str)
     for r in res:
         p = r["periods"]
