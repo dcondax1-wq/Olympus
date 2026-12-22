@@ -7,9 +7,10 @@ type: "hub"
 
 # ZEUS Rules
 
-> [!warning] 9 hard rules
+> [!warning] 10 hard rules
 > From CLAUDE.md: every helper reads them before any work.
 
+- [[Rule TRADING OFF (owner 12-22 05-30 ET- -Get rid of trading for|TRADING OFF (owner 12-22 05:30 ET: "Get rid of trading for ...]]: **TRADING OFF (owner 12-22 05:30 ET: "Get rid of trading for now. Don't take trades at all"):** remote pause on every account until Tue 01-05 (renew before then while off). Never ...
 - [[Rule Paper only for Claude|Paper only for Claude]]: **Paper only for Claude:** never arm live, never place real orders; the owner types the live phrase himself.
 - [[Rule No secrets|No secrets]]: **No secrets** in repo or chat. **No paid services.** Treat the owner's name/email/account ids as private.
 - [[Rule Futures data only|Futures data only]]: **Futures data only** (TradingView NQ1!/ES1! exports in `data/`, NinjaTrader bars); never Yahoo, never CFD.
