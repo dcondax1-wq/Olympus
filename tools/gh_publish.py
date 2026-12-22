@@ -59,6 +59,54 @@ def run(*cmd, cwd=None, check=True):
     return subprocess.run(cmd, cwd=cwd, check=check, text=True, capture_output=True)
 
 
+def _git_dir_busy(repo) -> bool:
+    """A rebase / merge left half-done in the Pages clone (12-21: one hung the clone and the next publish pushed nothing)."""
+    g = os.path.join(repo, ".git")
+    return any(os.path.exists(os.path.join(g, x)) for x in ("rebase-merge", "rebase-apply", "MERGE_HEAD"))
+
+
+def clean_clone(repo) -> None:
+    """Abort a rebase / merge an earlier run left in the Pages clone, so this publish starts from a branch, not a detached HEAD."""
+    if os.path.exists(os.path.join(repo, ".git", "rebase-merge")) or os.path.exists(os.path.join(repo, ".git", "rebase-apply")):
+        run("git", "rebase", "--abort", cwd=repo, check=False)
+    if os.path.exists(os.path.join(repo, ".git", "MERGE_HEAD")):
+        run("git", "merge", "--abort", cwd=repo, check=False)
+
+
+def push_site(repo) -> tuple:
+    """Push the new site commit to main -> (ok, why). The site moves on between our build and our push (the watch's
+    nq/updates.json, the Kalshi cloud run's kalshi/cloud_paper.json, another chat's publish): rebase onto it; where both
+    changed a file our commit wins (it is the newer full build), files only the remote has are kept. 2026-12-21: a clash on
+    .olympus_manifest.json left the rebase half-done, HEAD detached on the remote's commit, and the retry pushed THAT commit
+    ("Everything up-to-date") while printing "published": now the push only counts when origin/main holds our commit."""
+    mine = run("git", "rev-parse", "HEAD", cwd=repo).stdout.strip()
+    p = run("git", "-c", "push.negotiate=true", "push", "origin", "HEAD:main", cwd=repo, check=False)
+    if p.returncode:
+        r = run("git", "pull", "--rebase", "-q", "origin", "main", cwd=repo, check=False)
+        if r.returncode and _git_dir_busy(repo):
+            for _ in range(50):                       # one site commit = one rebase step; guard anyway
+                unmerged = run("git", "diff", "--name-only", "--diff-filter=U", cwd=repo).stdout.split()
+                if unmerged:                          # during a rebase "theirs" = the commit being replayed = our build
+                    run("git", "checkout", "--theirs", "--", *unmerged, cwd=repo, check=False)
+                run("git", "add", "-A", cwd=repo, check=False)
+                c = subprocess.run(["git", "rebase", "--continue"], cwd=repo, text=True, capture_output=True,
+                                   env={**os.environ, "GIT_EDITOR": "true"})
+                if c.returncode == 0 or not _git_dir_busy(repo):
+                    break
+        if _git_dir_busy(repo):
+            why = run("git", "status", cwd=repo, check=False).stdout
+            clean_clone(repo)
+            return False, "the rebase onto the newer site could not finish (clone reset to its branch):\n" + why
+        mine = run("git", "rev-parse", "HEAD", cwd=repo).stdout.strip()
+        p = run("git", "-c", "push.negotiate=true", "push", "origin", "HEAD:main", cwd=repo, check=False)
+        if p.returncode:
+            return False, p.stderr
+    run("git", "fetch", "-q", "origin", "main", cwd=repo, check=False)
+    if run("git", "merge-base", "--is-ancestor", mine, "origin/main", cwd=repo, check=False).returncode:
+        return False, "origin/main does not hold the new site commit " + mine[:9]
+    return True, ""
+
+
 def mirror(out, repo, skip=SKIP):
     """out -> repo (keep .git, never runs/): copy only files whose bytes differ, delete only files that are gone. Before
     (2026-11-20) the whole Pages copy was deleted and every file copied again: git then re-hashed ~280 MB of new mtimes on every
@@ -172,6 +220,7 @@ def main(argv=None):
                 with open(p, "w", encoding="utf-8") as fh:
                     json.dump(d, fh, separators=(",", ":"))
                 changed += n
+    clean_clone(REPO)                                 # a half-done rebase from an earlier run (12-21) would pin HEAD
     keep_newer(out, REPO)
     copied, removed = mirror(out, REPO)
     open(os.path.join(REPO, ".nojekyll"), "a").close()
@@ -185,12 +234,9 @@ def main(argv=None):
         return 0
     sha = run("git", "rev-parse", "--short", "HEAD", cwd=ROOT).stdout.strip()
     run("git", "-c", f"user.name={NAME}", "-c", f"user.email={EMAIL}", "commit", "-qm", f"Olympus phone site ({sha})", cwd=REPO)
-    p = run("git", "-c", "push.negotiate=true", "push", "origin", "HEAD:main", cwd=REPO, check=False)
-    if p.returncode:                                  # the site moved on (the watch's nq/updates.json, the Kalshi cloud run's
-        run("git", "pull", "--rebase", "-q", "origin", "main", cwd=REPO, check=False)   # kalshi/cloud_paper.json): rebase, push once more
-        p = run("git", "-c", "push.negotiate=true", "push", "origin", "HEAD:main", cwd=REPO, check=False)
-    if p.returncode:
-        print("[FIX] push failed:\n" + p.stderr[-600:])
+    ok, why = push_site(REPO)
+    if not ok:
+        print("[FIX] push failed:\n" + why[-600:])
         return 1
     os.makedirs(WORK, exist_ok=True)
     with open(log_path, "a", encoding="utf-8") as fh:

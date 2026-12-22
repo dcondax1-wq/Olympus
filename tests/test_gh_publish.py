@@ -34,5 +34,37 @@ src = open(G.__file__, encoding="utf-8").read()
 src_ = src.replace("import engine.nowindow", "")   # night-noflash 2026-12-05: the console-window guard is the one engine import allowed
 check("never touches the bot or live models", "from engine" not in src_ and "import engine" not in src_ and "open(\"live_model" not in src_)
 check("uses pc_publish's privacy-checked folder build", '"--provider", "folder"' in src and "site_privacy.private_file" in src)
+
+# 2026-12-21: two publishes clashed on .olympus_manifest.json; the rebase stopped half-done, HEAD sat on the remote's commit and
+# the retry pushed THAT ("Everything up-to-date") while printing "published". Now: our build wins the clash, remote-only files stay,
+# and success means origin/main holds our commit.
+import subprocess
+def _g(cwd, *a):
+    return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", "-c", "init.defaultBranch=main", *a], cwd=cwd,
+                          text=True, capture_output=True)
+with tempfile.TemporaryDirectory() as t:
+    bare, a, b = (os.path.join(t, x) for x in ("bare.git", "a", "b"))
+    _g(t, "init", "-q", "--bare", bare); _g(t, "clone", "-q", bare, a)
+    for rel, txt in {"m.json": "base", "k.json": "k0"}.items():
+        open(os.path.join(a, rel), "w").write(txt)
+    _g(a, "add", "-A"); _g(a, "commit", "-qm", "base"); _g(a, "push", "-q", "origin", "HEAD:main")
+    _g(t, "clone", "-q", bare, b)
+    open(os.path.join(b, "m.json"), "w").write("other publish"); open(os.path.join(b, "k.json"), "w").write("kalshi run")
+    _g(b, "commit", "-qam", "other"); _g(b, "push", "-q", "origin", "HEAD:main")
+    open(os.path.join(a, "m.json"), "w").write("our newer build")
+    _g(a, "commit", "-qam", "ours")
+    okp, why = G.push_site(a)
+    _g(a, "fetch", "-q", "origin")
+    remote = {f: _g(a, "show", "origin/main:" + f).stdout for f in ("m.json", "k.json")}
+    check("clash: our build wins, the remote-only change stays, the push really landed", okp and remote == {"m.json": "our newer build",
+          "k.json": "kalshi run"} and not G._git_dir_busy(a), (okp, why, remote))
+    # a rebase left half-done by an earlier run is aborted before the next publish
+    _g(b, "pull", "-q", "--no-rebase", "origin", "main")
+    open(os.path.join(b, "m.json"), "w").write("b2"); _g(b, "commit", "-qam", "b2"); _g(b, "push", "-q", "origin", "HEAD:main")
+    open(os.path.join(a, "m.json"), "w").write("a2"); _g(a, "commit", "-qam", "a2")
+    _g(a, "pull", "--rebase", "-q", "origin", "main")
+    busy = G._git_dir_busy(a); G.clean_clone(a)
+    check("a half-done rebase is found and aborted", busy and not G._git_dir_busy(a)
+          and _g(a, "rev-parse", "--abbrev-ref", "HEAD").stdout.strip() == "main")
 print(f"{ok}/{ok + bad} passed")
 sys.exit(1 if bad else 0)
