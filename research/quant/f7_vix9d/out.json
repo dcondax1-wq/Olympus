@@ -1,0 +1,305 @@
+{
+ "vix9d": {
+  "first_eligible": "2022-01-11",
+  "first_trade": "2022-01-11",
+  "periods": {
+   "P0 2021-10..2022-12": {
+    "trades": 131,
+    "tr_wk": 2.58,
+    "PF": 0.79,
+    "net": -3730,
+    "per_mo_250": -180,
+    "maxDD": 6088,
+    "win": 44.3,
+    "months": 11.7,
+    "p_side": 0.8507,
+    "p_night": 0.5224
+   },
+   "2023-2025": {
+    "trades": 224,
+    "tr_wk": 1.43,
+    "PF": 1.04,
+    "net": 950,
+    "per_mo_250": 49,
+    "maxDD": 6339,
+    "win": 53.6,
+    "months": 36,
+    "p_side": 0.4975,
+    "p_night": 0.2736
+   },
+   "2026 Jan-Jun": {
+    "trades": 53,
+    "tr_wk": 2.05,
+    "PF": 1.35,
+    "net": 3279,
+    "per_mo_250": 265,
+    "maxDD": 2018,
+    "win": 54.7,
+    "months": 6,
+    "p_side": 0.3433,
+    "p_night": 0.2935
+   },
+   "2026 Jul1-Oct16": {
+    "trades": 12,
+    "tr_wk": 0.78,
+    "PF": 1.52,
+    "net": 1397,
+    "per_mo_250": 196,
+    "maxDD": 1419,
+    "win": 50.0,
+    "months": 3.5,
+    "p_side": 0.3035,
+    "p_night": 0.2239
+   },
+   "Fresh Oct17-Dec17": {
+    "trades": 38,
+    "tr_wk": 4.29,
+    "PF": 1.29,
+    "net": 2645,
+    "per_mo_250": 541,
+    "maxDD": 4042,
+    "win": 50.0,
+    "months": 2,
+    "p_side": 0.3483,
+    "p_night": 0.1393
+   }
+  },
+  "years": {
+   "2022": {
+    "trades": 131,
+    "tr_wk": 2.58,
+    "PF": 0.79,
+    "net": -3730,
+    "per_mo_250": -180,
+    "maxDD": 6088,
+    "win": 44.3,
+    "p_side": 0.8507,
+    "p_night": 0.5224
+   },
+   "2023": {
+    "trades": 70,
+    "tr_wk": 1.34,
+    "PF": 0.92,
+    "net": -408,
+    "per_mo_250": -15,
+    "maxDD": 1731,
+    "win": 54.3,
+    "p_side": 0.3582,
+    "p_night": 0.1741
+   },
+   "2024": {
+    "trades": 84,
+    "tr_wk": 1.61,
+    "PF": 1.81,
+    "net": 5075,
+    "per_mo_250": 313,
+    "maxDD": 1278,
+    "win": 58.3,
+    "p_side": 0.0746,
+    "p_night": 0.1642
+   },
+   "2025": {
+    "trades": 70,
+    "tr_wk": 1.34,
+    "PF": 0.69,
+    "net": -3716,
+    "per_mo_250": -153,
+    "maxDD": 6209,
+    "win": 47.1,
+    "p_side": 0.9254,
+    "p_night": 0.5323
+   },
+   "2026": {
+    "trades": 103,
+    "tr_wk": 2.05,
+    "PF": 1.34,
+    "net": 7320,
+    "per_mo_250": 291,
+    "maxDD": 4042,
+    "win": 52.4,
+    "p_side": 0.2139,
+    "p_night": 0.0995
+   }
+  },
+  "all_p_side": 0.4179,
+  "all_p_night": 0.0995
+ },
+ "vix1d": {
+  "first_eligible": "2022-08-05",
+  "first_trade": "2023-01-12",
+  "periods": {
+   "P0 2021-10..2022-12": {
+    "trades": 0,
+    "tr_wk": 0.0,
+    "PF": null,
+    "net": 0,
+    "per_mo_250": 0,
+    "maxDD": 0,
+    "win": null,
+    "months": 4.9,
+    "p_side": null,
+    "p_night": null
+   },
+   "2023-2025": {
+    "trades": 221,
+    "tr_wk": 1.41,
+    "PF": 1.5,
+    "net": 11144,
+    "per_mo_250": 270,
+    "maxDD": 5563,
+    "win": 60.2,
+    "months": 36,
+    "p_side": 0.0299,
+    "p_night": 0.0199
+   },
+   "2026 Jan-Jun": {
+    "trades": 47,
+    "tr_wk": 1.82,
+    "PF": 1.98,
+    "net": 6854,
+    "per_mo_250": 483,
+    "maxDD": 1669,
+    "win": 53.2,
+    "months": 6,
+    "p_side": 0.0448,
+    "p_night": 0.0348
+   },
+   "2026 Jul1-Oct16": {
+    "trades": 16,
+    "tr_wk": 1.04,
+    "PF": 3.58,
+    "net": 4360,
+    "per_mo_250": 616,
+    "maxDD": 636,
+    "win": 75.0,
+    "months": 3.5,
+    "p_side": 0.0249,
+    "p_night": 0.0149
+   },
+   "Fresh Oct17-Dec17": {
+    "trades": 28,
+    "tr_wk": 3.16,
+    "PF": 1.23,
+    "net": 1917,
+    "per_mo_250": 456,
+    "maxDD": 3135,
+    "win": 50.0,
+    "months": 2,
+    "p_side": 0.3731,
+    "p_night": 0.2189
+   }
+  },
+  "years": {
+   "2022": {
+    "trades": 0,
+    "tr_wk": 0.0,
+    "PF": null,
+    "net": 0,
+    "per_mo_250": 0,
+    "maxDD": 0,
+    "win": null,
+    "p_side": null,
+    "p_night": null
+   },
+   "2023": {
+    "trades": 59,
+    "tr_wk": 1.13,
+    "PF": 1.44,
+    "net": 1723,
+    "per_mo_250": 182,
+    "maxDD": 1064,
+    "win": 62.7,
+    "p_side": 0.0398,
+    "p_night": 0.0149
+   },
+   "2024": {
+    "trades": 78,
+    "tr_wk": 1.49,
+    "PF": 2.04,
+    "net": 6502,
+    "per_mo_250": 388,
+    "maxDD": 1278,
+    "win": 60.3,
+    "p_side": 0.0398,
+    "p_night": 0.0249
+   },
+   "2025": {
+    "trades": 84,
+    "tr_wk": 1.61,
+    "PF": 1.24,
+    "net": 2919,
+    "per_mo_250": 238,
+    "maxDD": 5563,
+    "win": 58.3,
+    "p_side": 0.1692,
+    "p_night": 0.0896
+   },
+   "2026": {
+    "trades": 91,
+    "tr_wk": 1.81,
+    "PF": 1.77,
+    "net": 13131,
+    "per_mo_250": 517,
+    "maxDD": 3135,
+    "win": 56.0,
+    "p_side": 0.0199,
+    "p_night": 0.0149
+   }
+  },
+  "all_p_side": 0.005,
+  "all_p_night": 0.005
+ },
+ "reproduces_study": true,
+ "overlap": {
+  "2023-2025": {
+   "vix9d": 224,
+   "vix1d": 221,
+   "both": 116,
+   "pct_of_vix1d": 52,
+   "pct_of_vix9d": 52,
+   "net_both": 2279,
+   "net_only9": -1328,
+   "net_only1": 8865
+  },
+  "2026 Jan-Jun": {
+   "vix9d": 53,
+   "vix1d": 47,
+   "both": 29,
+   "pct_of_vix1d": 62,
+   "pct_of_vix9d": 55,
+   "net_both": 5099,
+   "net_only9": -1820,
+   "net_only1": 1755
+  },
+  "2026 Jul1-Oct16": {
+   "vix9d": 12,
+   "vix1d": 16,
+   "both": 6,
+   "pct_of_vix1d": 38,
+   "pct_of_vix9d": 50,
+   "net_both": 2575,
+   "net_only9": -1177,
+   "net_only1": 1786
+  },
+  "Fresh Oct17-Dec17": {
+   "vix9d": 38,
+   "vix1d": 28,
+   "both": 27,
+   "pct_of_vix1d": 96,
+   "pct_of_vix9d": 71,
+   "net_both": 2840,
+   "net_only9": -195,
+   "net_only1": -923
+  },
+  "All 2023-26": {
+   "vix9d": 327,
+   "vix1d": 312,
+   "both": 178,
+   "pct_of_vix1d": 57,
+   "pct_of_vix9d": 54,
+   "net_both": 12792,
+   "net_only9": -4521,
+   "net_only1": 11483
+  }
+ }
+}
