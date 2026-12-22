@@ -961,6 +961,7 @@ AREAS["kit"] += ["quant_events", "quant_markets", "quant_money_plan"]   # day-12
 AREAS["kit"] += ["true_levels", "refresh_backtests"]   # day-1220-quant-levels: true (unadjusted) levels kit + roll-aware LIT/ATLAS refresh parity
 AREAS["foundry"] = ["foundry"]; AREAS["kit"].append("foundry")   # day-1221-f-foundry: harness 1m / order-flow additions (old results identical), tools/foundry/run.py merge + wave-wide correction, the research/foundry page (~1 min)
 AREAS["foundry"].append("foundry_forward")   # day-1221-f-forward: forward paper log of the 4 near-misses (frozen-rule hashes, start-day filter, fixture bars; ~10 s)
+AREAS["foundry"].append("foundry_forward2")   # night-1222-s-trend: wave 2 forward paper log (C8s Turtle 1h session form + WVBD; frozen-rule hashes, start-day filter, fixture bars; ~5 s)
 AREAS["nq"].append("f7_paper")   # day-1221-f7track: F7 VIX1D/VIX overnight long PAPER ledger (tools/f7_paper.py; parity with study1221, pending, idempotent; ~2 s, real data/, no network)
 
 

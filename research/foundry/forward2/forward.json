@@ -1,0 +1,89 @@
+{
+ "id": "foundry_forward2",
+ "start": "2026-12-22",
+ "data_complete_through": "2026-12-21",
+ "asof": "2026-12-22T03:41:09+00:00",
+ "risk_usd": 250.0,
+ "costs": "$1.90 per micro round trip + 1 tick slippage every fill (each lane's own simulator; C8s: every session piece)",
+ "decision": {
+  "card_at": 40,
+  "yes_if": "net > 0 AND PF >= 1.15 AND forward random-side placebo p < 0.10 (same simulator, 1000 draws)",
+  "net_min": 0.0,
+  "pf_min": 1.15,
+  "placebo_p_max": 0.1,
+  "early_reject": {
+   "min_trades": 20,
+   "net_at_or_below": -2000.0
+  },
+  "deadline": "2027-12-31",
+  "deadline_min_trades": 30,
+  "after": "PASS -> a yes/no card for the owner via the lead (paper first; never a live change by itself). FAIL -> rejected for good (docs/TESTED_AND_REJECTED.md line), never re-tuned or re-tested on the same idea."
+ },
+ "sim_sha256": "81628e917fbf3409e559dac8895387b27cba4ae5f84c4d26371af8eb4eb40e1f",
+ "forward_trades": 0,
+ "status": "waiting for the first forward trade",
+ "strategies": [
+  {
+   "id": "C8s",
+   "name": "Turtle System 1 rules on 1h, MFFU session form",
+   "lane": "s-trend",
+   "source": "Curtis Faith, Way of the Turtle (2007); session form = flat 16:00 ET, re-enter 18:00",
+   "prereg_commit": "84f1a39f+e6b20c47",
+   "params": {
+    "tf": "1h",
+    "n_in": 20,
+    "n_out": 10,
+    "skip_winner": true
+   },
+   "rule_sha256": "bd11ccefd192f5ec25da6e3fe22b43eac79227371cde9ae2766e1bd56a7823ea",
+   "forward_trades": 0,
+   "wins": 0,
+   "net_usd": 0.0,
+   "pf": null,
+   "pf_all_wins": false,
+   "placebo_p_side": null,
+   "status": "RUNNING",
+   "why": "0 of 40 forward trades",
+   "prop_note": "fits MFFU (one CME session, flat by 16:05 ET, no weekend)",
+   "rate_per_week": {
+    "2021_25": 3.73,
+    "2026": 3.48
+   },
+   "weeks_to_card": {
+    "at_2021_25_rate": 10.7,
+    "at_2026_rate": 11.5
+   },
+   "trades": []
+  },
+  {
+   "id": "WVBD",
+   "name": "Williams volatility breakout, single CME session",
+   "lane": "s-volbreak",
+   "source": "Larry Williams, Long-Term Secrets to Short-Term Trading (1999)",
+   "prereg_commit": "e2c99411",
+   "params": {
+    "k": 0.5
+   },
+   "rule_sha256": "b17cf18ba906b5ce55ae021b76c03e2cb2fec38bbf8c7732d9bcb4c14ad0bbd7",
+   "forward_trades": 0,
+   "wins": 0,
+   "net_usd": 0.0,
+   "pf": null,
+   "pf_all_wins": false,
+   "placebo_p_side": null,
+   "status": "RUNNING",
+   "why": "0 of 40 forward trades",
+   "prop_note": "fits MFFU (one CME session, flat by 16:05 ET, no weekend)",
+   "rate_per_week": {
+    "2021_25": 3.57,
+    "2026": 3.83
+   },
+   "weeks_to_card": {
+    "at_2021_25_rate": 11.2,
+    "at_2026_rate": 10.4
+   },
+   "trades": []
+  }
+ ],
+ "orders": "never: paper log only"
+}
