@@ -151,7 +151,7 @@ window.addEventListener('error', function (e) {
 <script src="../olympus/quiet-net.js?v=q9" data-fresh="site:kalshi.json" async></script>
 <!-- the PC feed (night A sync): the bots' numbers straight from the PC (ntfy, tools/pc_report.py), the same feed the Gate, the hubs and Zenith use;
      data.js lays it over live.json when it is newer. Async: never waited on by the start (a slow network must not hold Jarvis); the next refresh uses it. -->
-<script src="../pc_feed.js?v=n14" id="pcFeedJs" async></script>
+<script src="../pc_feed.js?v=n15" id="pcFeedJs" async></script>
 <script src="../olympus/themes.js?v=o14" id="olyThemesJs" async></script>
 <script src="../olympus/sfx.js?v=s4" id="olySfxJs" async></script>
 <script src="../olympus/a11y.js" async></script>
@@ -1518,10 +1518,10 @@ ready.vault = Promise.all([load('obsidian', './obsidian.js', (m) => typeof m.cre
     addTodos: (list) => { let n = 0; for (const t of list || []) if (assistant && assistant.addTodo) { assistant.addTodo(t); n++; } return n; },       // "pull my tasks from Obsidian" (memory.js; asks first)
     todos: () => (assistant ? assistant.todos() : []) }); } return vault; }).catch(() => null);
 // the business answers (biz.js, day-jarvis 2026-11-20): accounts, trades, room, payout, news, to-do, Kalshi from the real feeds, before the brain
-ready.biz = load('biz', './biz.js?v=b16', (m) => typeof m.ask === 'function' && typeof m.match === 'function');
+ready.biz = load('biz', './biz.js?v=b17', (m) => typeof m.ask === 'function' && typeof m.match === 'function');
 // the dashboards' answers (night-jarvis 2026-12-13, answers.js): the same files Trading / MFFU / Planner / Agency / Money read, the exact number
 // and a one-tap "Open <page>" link, asked FIRST for what they own; unsure = the search index's top hits instead of "I don't know"
-ready.answers = load('answers', './answers.js?v=11', (m) => typeof m.createAnswers === 'function');
+ready.answers = load('answers', './answers.js?v=12', (m) => typeof m.createAnswers === 'function');
 let jAns = null;
 // the Planner's day through Jarvis's own reader (data.js plannerDay: its 'planner.today.v1' summary when it is today's, else what the Planner
 // saved / synced), so "what's on today" says the same day whichever of answers.js and the brain answers
@@ -3774,7 +3774,7 @@ window.__jarvisReadyMs = Math.round(performance.now());     // when the start fi
 // night-jarvis: the HUD (hud.js) once the start is done; its numbers = the dashboards' live model (answers.js -> renaissance/ren-live.js 'ren:data')
 safe(() => {
   const host = $('#jhudHost'); if (!host) return;
-  import('./hud.js?v=7').then((m) => {
+  import('./hud.js?v=8').then((m) => {
     const h = m.mountHud(host, {}); if (!h) return;
     window.__jhud = h; h.setState(state);
     // keep the HUD's top panels clear of the sticky header + app chips (12-14 landing: the chips covered them)
@@ -3928,7 +3928,7 @@ if ('serviceWorker' in navigator) {
 <script src="./welcome.js?v=w3" defer></script>
 <script type="module" src="./transitions.js?v=t10"></script>
 <script type="module" src="./briefing.js?v=r3"></script>
-<script src="../olympus/zeus_core.js?v=20" defer></script>
+<script src="../olympus/zeus_core.js?v=21" defer></script>
 <script src="../olympus/doors.js?v=d16" defer></script>
 <script type="module" src="./home-cards.js?v=hc3"></script>
 <script src="./home-motion.js?v=m3" defer></script><!-- night-dash3dB 2026-12-07: the home cards float, lean and flip in 3D (no extra WebGL) -->

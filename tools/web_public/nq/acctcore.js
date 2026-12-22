@@ -114,13 +114,15 @@ export function botsOf(card, ids, lite, glance) {
     const g = gl.find((b) => b.id === gid); if (g) return g.armed && g.on && !stopped ? 'armed' : g.on && !stopped ? 'on' : 'off';
     return 'unknown';
   };
-  const s = st();
+  // day-1222-f-truth: the owner's entry pause (pc_feed.js lite.ep): an armed account takes no strategy trade until its date, only the keep-alive
+  const ep = isObj(lite) && isObj(lite.ep) && num(lite.ep.until) !== null && Date.now() / 1000 < lite.ep.until;
+  const s0 = st(), s = ep && s0 === 'armed' ? 'paused' : s0;
   const names = gid === 'atlas' ? ['ATLAS'] : isRapid(card, ids) ? ['LIT', 'ATLAS'] : ['LIT'];
   const out = names.map((n) => ({ name: n, state: s }));
   if (card.stage !== 'Funded' && !(globalThis.OLY_HIDDEN ? globalThis.OLY_HIDDEN.has('blitz') : typeof document !== 'undefined')) out.push({ name: 'BLITZ', state: 'paper' });   // fix-blitzpublic 2026-12-03: hidden (nothing said = hidden)
   return out;
 }
-export const BOT_WORD = { armed: 'ARMED', on: 'ON, not armed', off: 'OFF', unknown: 'not reported', paper: 'paper only' };
+export const BOT_WORD = { armed: 'ARMED', paused: 'PAUSED (keep-alive only)', on: 'ON, not armed', off: 'OFF', unknown: 'not reported', paper: 'paper only' };
 
 function paydayRow(card, ids, payday) {
   const rows = isObj(payday) && isObj(payday.rows) ? payday.rows : {}, m = isObj(rows.H2) ? rows.H2 : isObj(rows[Object.keys(rows)[0]]) ? rows[Object.keys(rows)[0]] : {};
@@ -345,7 +347,8 @@ export function payoutEta(key, acct, biz, payday) {
  *  the PC bot not stopped: the PC pill's and Live's rule). The hidden paper bot is never an account card, so it never counts. */
 export function armedCount(cards) {
   const c = arr(cards).filter(isObj);
-  return { n: c.filter((x) => arr(x.bots).some((b) => isObj(b) && b.state === 'armed')).length, of: c.length };
+  const paused = c.filter((x) => arr(x.bots).some((b) => isObj(b) && b.state === 'paused')).length;   // day-1222-f-truth: the entry pause
+  return { n: c.filter((x) => arr(x.bots).some((b) => isObj(b) && b.state === 'armed')).length, of: c.length, paused };
 }
 export function totals(cards) {
   const live = arr(cards).filter((c) => isObj(c) && c.has);
@@ -394,6 +397,7 @@ export function liveOf(ids, lite) {
   }
   const wait = String(g.wait || '').trim(), stage = String(g.stage || '').trim();
   if (g.on === false) return { state: 'off', icon: '⏸️', line: 'Bot off for this account', pos: null };
+  if (g.paused) return { state: 'wait', icon: '⏸️', line: `Paused until ${g.paused} (your call)${/keep-alive on/i.test(wait) ? ' · keep-alive on' : ''}`, pos: null };   // day-1222-f-truth
   if (stage || /setup forming|armed \((long|short)\)/i.test(wait)) {
     return { state: 'setup', icon: '\u{1F440}', line: (stage ? `Setup forming: ${stage}` : 'Setup forming') + (wait ? ` · ${wait}` : ''), pos: null };
   }

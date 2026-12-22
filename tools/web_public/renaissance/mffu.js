@@ -193,7 +193,7 @@
     for (const c of rows) {
       const w = el('div', 'rw'); w.appendChild(okI(c.lvl === 'bad' || (!c.on && c.daysLeft <= 2) ? false : c.lvl === 'warn' || c.daysLeft <= 2 ? 'warn' : true));
       const tx = el('div', 'tx'); tx.appendChild(el('b', '', c.name));
-      tx.appendChild(el('span', '', 'Last fill ' + (c.last ? H.dayText(c.last, true) : 'none') + ' · MFFU\'s last day ' + H.dayText(c.hard, true) + (c.act ? ' · keep-alive ' + (c.on ? 'on: 1 micro ' + H.dayText(c.act, true) + ' 3:30 PM if still quiet' : 'OFF') : '')));
+      tx.appendChild(el('span', '', 'Last fill ' + (c.last ? H.dayText(c.last, true) : 'none') + ' · MFFU\'s last day ' + H.dayText(c.hard, true) + (c.act ? ' · keep-alive ' + (c.on ? 'on: 1 micro ' + H.dayText(c.act, true) + ' 3:33 PM if still quiet' : 'OFF') : '')));
       w.appendChild(tx); w.appendChild(el('span', 'amt ' + (c.daysLeft <= 1 ? 'neg' : ''), c.daysLeft <= 0 ? 'today' : c.daysLeft + ' d'));
       r.appendChild(w);
     }

@@ -4,7 +4,7 @@
  *   bot's high-impact calendar); the PC's signed NQ 5-minute bars (nq/nqbars.js, verified like the NQ chart).
  * model(raw, nowS) is pure (tests run it in node). load() fetches; fill() writes text only (textContent, never HTML from data).
  * Nothing is invented: a part with no data says "waiting for data"; old data says how old. window.REN = { model, load, fill, last }. */
-import * as T from '../olympus/truth.js?v=r20';
+import * as T from '../olympus/truth.js?v=r21';
 import * as B from '../nq/nqbars.js?v=b4';
 
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
@@ -70,6 +70,12 @@ function accountsOf(h, lite) {
   return out;
 }
 
+/** the running entry pause {until, label, ka} of the PC post (pc_feed.js lays it in as lite.ep), or null */
+export function pausedOf(lite, nowS) {
+  const e = obj(obj(lite).ep), now = num(nowS) || Date.now() / 1000;
+  return num(e.until) && now < e.until ? { until: e.until, label: String(e.label || ''), ka: e.ka === true ? true : e.ka === false ? false : null } : null;
+}
+
 /** OPS at a glance (night-d-intro 2026-12-10): bot running / bars fresh / armed, only from the PC's own live report (pc_feed lite: pc.running,
  *  pc_verdict.code, reporter.nt / market_open / problems, ar = per account [on, armed]). 'Bars fresh' = the PC's reporter raised no FEED STALE /
  *  NinjaTrader-closed flag (it checks the last 1-minute bar every run); nothing here is guessed: no report = 'no word'. */
@@ -86,9 +92,12 @@ export function ops(lite, pc, nowS) {
   else if (rep.market_open === true || rep.nt === true) bars = { lvl: 'ok', text: 'Bars fresh' };
   else bars = { lvl: 'idle', text: 'Bars: no word' };
   const ar = Object.keys(obj(L.ar)).map((k) => L.ar[k]).filter(Array.isArray), on = ar.filter((a) => a[0]).length, armed = ar.filter((a) => a[0] && a[1]).length;
-  const arm = !ar.length ? { n: null, of: null, text: 'Armed: no word' } : { n: armed, of: on, text: !on ? 'No account on' : armed === on ? `${armed} armed` : `${armed} of ${on} armed` };
+  let arm = !ar.length ? { n: null, of: null, text: 'Armed: no word' } : { n: armed, of: on, text: !on ? 'No account on' : armed === on ? `${armed} armed` : `${armed} of ${on} armed` };
+  // day-1222-f-truth: the owner's entry pause (pc_feed.js entryPause -> lite.ep): every strategy off until its date, the keep-alive only
+  const ep = pausedOf(lite, now);
+  if (ep) arm = { ...arm, paused: ep.label, ka: ep.ka, text: `Paused until ${ep.label}` };
   const old = heard != null && heard > 20 * 60;
-  const level = pc && pc.planned ? 'idle' : !bot.ok || bars.lvl === 'bad' ? 'bad' : old || (arm.n != null && arm.n < arm.of) ? 'warn' : 'ok';
+  const level = pc && pc.planned ? 'idle' : !bot.ok || bars.lvl === 'bad' ? 'bad' : old || (!ep && arm.n != null && arm.n < arm.of) ? 'warn' : 'ok';
   const parts = bot.ok ? [bot.text, bars.text, arm.text] : [bot.text];
   if (old) parts.push(`report ${ago(heard)}`);
   return { has: true, level, bot, bars, armed: arm, age: heard, text: parts.join(' · ') };
@@ -120,6 +129,7 @@ export function model(raw, nowS) {
     state = 'down'; label = v.code === 'DOWN' ? 'Bot down on the PC' : v.code === 'OFF' ? 'Bot off' : 'PC silent';
     sub = `${v.label ? v.label.toLowerCase().replace(/^\w/, (c) => c.toUpperCase()) : 'No word'}${heardT ? ' · last heard ' + ago(now - heardT) : ''}`;
   } else if (open.length || (position && position !== false)) { state = 'trade'; label = 'In a trade'; sub = 'Live on the PC'; }
+  else if (pcT && pausedOf(lite, now)) { const ep = pausedOf(lite, now); state = 'flat'; label = `Paused until ${ep.label}`; sub = 'No new trades (your call)' + (ep.ka === true ? ' · keep-alive on' : ''); }
   else if (pcT) { state = 'flat'; label = 'Live · flat'; sub = String(lp.model_state || pc.model_state || 'Scanning for a setup'); }
   /* 12-19 (JARVIS said 'BOTS LIVE' and 'Bots are live and flat' with NinjaTrader closed): the bot server can run while NinjaTrader is shut;
      the PC's own reporter says so (nt false / nt_down), then no trade can happen: say it, never 'live' */
@@ -213,8 +223,11 @@ export function model(raw, nowS) {
   if (k7.length) {
     const hard = k7.map((a) => String(a.hard)).sort()[0], act = k7.map((a) => String(a.act || '')).filter(Boolean).sort()[0] || '';
     const due = k7.filter((a) => String(a.hard) <= hard).length;
-    out.k7 = { n: k7.length, hard, act, on: k7.every((a) => a.on), names: k7.map((a) => String(a.nm || '')) };
-    if (act && act >= today) ev.push({ date: act, time: '15:30', at: '3:30 PM', title: `7-day keep-alive: ${k7.length} account${k7.length === 1 ? '' : 's'} trade 1 micro if still quiet`, kind: 'own' });
+    // day-1222-f-truth: the keep-alive acts 15:33 ET on a full day (engine/keepalive FULL_WINDOW), only on the accounts whose act day it is;
+    // the first deadline counts only the accounts due that day (was: every account, e.g. '5 need a trade by Mon 28' with 3 due Tue 29)
+    const actN = act ? k7.filter((a) => String(a.act || '') === act).length : 0;
+    out.k7 = { n: k7.length, due, hard, act, on: k7.every((a) => a.on), names: k7.map((a) => String(a.nm || '')) };
+    if (act && act >= today) ev.push({ date: act, time: '15:33', at: '3:33 PM', title: `7-day keep-alive: ${actN} account${actN === 1 ? '' : 's'} trade 1 micro if still quiet`, kind: 'own' });
     ev.push({ date: hard, time: '16:00', at: 'by close', title: `7-day rule deadline (${due} account${due === 1 ? '' : 's'})`, kind: 'own' });
   } else out.k7 = null;
   out.events = ev.sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)).slice(0, 8)
@@ -249,7 +262,7 @@ async function getJSON(path, ms) {
 let feedLib = null;
 function pcFeed() {
   if (window.PC_FEED) return Promise.resolve(window.PC_FEED);
-  if (!feedLib) feedLib = new Promise((res) => { const s = document.createElement('script'); s.src = ROOT + 'pc_feed.js?v=n14'; s.async = true; s.onload = () => res(window.PC_FEED || null); s.onerror = () => res(null); document.head.appendChild(s); });
+  if (!feedLib) feedLib = new Promise((res) => { const s = document.createElement('script'); s.src = ROOT + 'pc_feed.js?v=n15'; s.async = true; s.onload = () => res(window.PC_FEED || null); s.onerror = () => res(null); document.head.appendChild(s); });
   return feedLib;
 }
 async function liveBars(feed) {
@@ -339,7 +352,7 @@ export function priorities(m) {
   const P = [];
   if (m.pc.state === 'down' && !m.pc.planned) P.push({ text: m.pc.code === 'DOWN' ? 'Restart the bot: at the PC, double-click BOTS_BACK.bat' : 'Check the PC is on and the bot is running', due: 'Now', hot: true, href: '../nq/' });
   if (m.money.drafts.n) P.push({ text: `Confirm ${m.money.drafts.n} draft expense${m.money.drafts.n === 1 ? '' : 's'} (${usd(m.money.drafts.total)})`, due: 'Today', href: '../ledger/' });
-  if (m.k7 && m.k7.hard) P.push({ text: `7-day rule: ${m.k7.n} accounts need a trade by ${dayWords(m.k7.hard, m.now)}`, due: m.k7.on ? 'Keep-alive on' : 'Check', href: '../renaissance/mffu.html' });
+  if (m.k7 && m.k7.hard) { const n7 = m.k7.due || m.k7.n; P.push({ text: `7-day rule: ${n7} account${n7 === 1 ? '' : 's'} need${n7 === 1 ? 's' : ''} a trade by ${dayWords(m.k7.hard, m.now)}`, due: m.k7.on ? 'Keep-alive on' : 'Check', href: '../renaissance/mffu.html' }); }
   for (const d of m.decisions.top.slice(0, 2)) P.push({ text: d.q.length > 74 ? d.q.slice(0, 72).replace(/\s+\S*$/, '') + '…' : d.q, due: 'Decide', href: '../business/plan.html#decide' });
   return P.slice(0, 5);
 }

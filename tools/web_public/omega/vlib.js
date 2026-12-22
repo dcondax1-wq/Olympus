@@ -150,7 +150,7 @@ export function pcPost(ms) {
     };
     if (window.PC_FEED) { go(); return; }
     try {
-      const s = document.createElement('script'); s.src = new URL('../pc_feed.js?v=n14', import.meta.url).href; s.async = true;
+      const s = document.createElement('script'); s.src = new URL('../pc_feed.js?v=n15', import.meta.url).href; s.async = true;
       s.onload = go; s.onerror = () => res(null); document.head.appendChild(s);
     } catch (e) { res(null); }
   });

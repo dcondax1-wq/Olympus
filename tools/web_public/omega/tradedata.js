@@ -4,7 +4,7 @@
 // Pure parts (session, accounts, bots, aggregate) take plain objects and a clock, so tests run them with fixtures. load() is GET only.
 // Truth rules: every number comes from a published file with its time; a missing one is null and the page says "waiting for data";
 // derived values say how (ESTIMATE when they are not the PC's own number). the hidden paper bot / the unbought Rapid #3 never appear.
-import * as T from '../olympus/truth.js?v=r20';
+import * as T from '../olympus/truth.js?v=r21';
 import * as B from '../nq/nqbars.js?v=b4';
 
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);

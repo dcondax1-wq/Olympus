@@ -123,7 +123,7 @@
     const m = a.money;
     const big = el('div', 'mf-big');
     const tile = (label, v, cls, small) => { const d = el('div'); d.appendChild(el('b', cls || null, v)); d.appendChild(el('span', null, label)); if (small) d.appendChild(el('small', null, small)); big.appendChild(d); };
-    tile(a.funded ? 'Balance (MFFU, from $0)' : 'Balance', usd(m.balance, true), a.funded && m.balance != null ? (m.balance >= 0 ? 'pos' : 'neg') : '', a.funded && m.ledger_balance != null ? 'bot ledger ' + usd(m.ledger_balance, true) : '');
+    tile(a.funded ? 'Balance (MFFU, from $0)' : 'Balance', usd(m.balance, true), a.funded && m.balance != null ? (m.balance >= 0 ? 'pos' : 'neg') : '', '');   // day-1222-f-truth: no 'bot ledger $25,429' under a funded card (MFFU counts from $0; CLAUDE.md)
     tile('Today (closed)', sgn(m.today, true), m.today > 0 ? 'pos' : m.today < 0 ? 'neg' : '', m.open != null ? 'open trade ' + sgn(m.open, true) : '');
     tile(a.funded ? 'Profit since funded' : 'P&L since start', sgn(m.pnl, true), m.pnl > 0 ? 'pos' : m.pnl < 0 ? 'neg' : '');
     tile('Left to max loss', usd(m.room_now != null ? m.room_now : m.room, true), m.room != null && m.mll && m.room < m.mll * 0.25 ? 'neg' : '', m.floor != null ? 'floor ' + usd(m.floor, true) : '');
@@ -282,7 +282,7 @@
       if (a.position) { sep(); bit(a.position.side + ' ' + a.position.qty + ' open' + (a.position.pnl_usd != null ? ' ' + sgn(a.position.pnl_usd, true) : ''), 'al-pos'); }
       const gb = goalBit(a); if (gb) { line.appendChild(document.createTextNode(' \u00b7 ')); bit(gb.replace(/^ \u00b7 /, ''), 'al-goal'); }
       if (a.money.room != null) { line.appendChild(document.createTextNode(' \u00b7 room ')); bit(usd(a.money.room), a.money.room < 300 ? 'al-dn' : null); }
-      line.appendChild(document.createTextNode((a.armed === true ? ' \u00b7 armed' : a.armed === false ? ' \u00b7 NOT armed' : '') + (a.running === false ? ' \u00b7 bot OFF' : '') + ' \u00b7 '));
+      line.appendChild(document.createTextNode((a.armed === true && a.paused ? ' \u00b7 paused until ' + a.paused : a.armed === true ? ' \u00b7 armed' : a.armed === false ? ' \u00b7 NOT armed' : '') + (a.running === false ? ' \u00b7 bot OFF' : '') + ' \u00b7 '));
       bit(watch(a.rules), /BROKEN/.test(watch(a.rules)) ? 'al-dn' : null);
       link.appendChild(line);
       li.appendChild(link);

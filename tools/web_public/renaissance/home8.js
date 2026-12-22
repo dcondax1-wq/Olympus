@@ -70,6 +70,7 @@ export function pill(m) {
   if (!m || !m.has || !o || !o.has) return { text: 'No report yet', lvl: 'wait' };
   if (o.bot && !o.bot.ok) return { text: o.bot.text, lvl: 'bad' };
   const a = o.armed || {};
+  if (a.paused) return { text: `Paused until ${a.paused}`, lvl: 'ok' };   // day-1222-f-truth: the owner's entry pause
   if (a.n == null) return { text: m.pc && m.pc.state === 'trade' ? 'In a trade' : 'Live', lvl: m.pc && m.pc.state === 'trade' ? 'warn' : 'ok' };
   if (!a.of) return { text: 'No account on', lvl: 'warn' };
   return a.n === a.of ? { text: `${a.n} armed`, lvl: 'ok' } : { text: `${a.n} of ${a.of} armed`, lvl: 'warn' };
@@ -112,7 +113,8 @@ export function nowCard(m, P, nowS, bot) {
     return { title: who ? `In a trade · ${who}` : 'In a trade', sub: j(px, old) || 'Live on the PC', tone: 'warn' };
   }
   if (st === 'none') return { title: 'Waiting for the PC report', sub: j(hol, px) || 'Nothing heard from the PC yet', tone: 'wait' };
-  const arm = a.n == null ? '' : !a.of ? 'no account on' : a.n === a.of ? `${a.n} armed` : `${a.n} of ${a.of} armed`;
+  const arm = a.paused ? `paused until ${a.paused}` : a.n == null ? '' : !a.of ? 'no account on' : a.n === a.of ? `${a.n} armed` : `${a.n} of ${a.of} armed`;
+  if (a.paused) return { title: `Paused until ${a.paused}`, sub: j('No new trades (your call)' + (a.ka === true ? ' · keep-alive on' : ''), hol, px, old), tone: 'ok' };
   if (P.mode === 'next') {
     const title = P.phase === 'weekend' ? 'Weekend · market closed' : P.phase === 'reopen' ? 'Futures open again' : 'Session over';
     return { title, sub: j(arm || 'Live', `next London 03:00 ${P.nextDay}`, hol, old), tone: 'ok' };

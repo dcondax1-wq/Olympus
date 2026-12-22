@@ -268,7 +268,7 @@
     var done = false, fin = function () { if (done) return; done = true; cb(w.OLYMPUS_TRUTH || null); };
     w.addEventListener('gate-truth', fin);
     try {
-      var url = new w.URL(base + 'olympus/truth.js?v=r20', w.location.href).href, s = d.createElement('script');
+      var url = new w.URL(base + 'olympus/truth.js?v=r21', w.location.href).href, s = d.createElement('script');
       s.type = 'module';
       s.textContent = 'import * as T from ' + JSON.stringify(url) + '; window.OLYMPUS_TRUTH = T; window.dispatchEvent(new Event("gate-truth"));';
       d.head.appendChild(s);
@@ -363,7 +363,9 @@
         break;
       }
     });
-    return { t: t, pcT: ages.pc.t, pcAge: ages.pc.age, cloudAge: ages.cloud ? ages.cloud.age : null, running: running, accts: accts, cards: cards, armed: armedN, open: open, today: today, win: nextWindow(home, t), truth: !!T, has: true };
+    /* day-1222-f-truth: the PC's entry pause (pc_feed.js entryPause -> live.ep): no new trades until its date, the keep-alive only */
+    var ep = obj(obj(home.live).ep), paused = num(ep.until) != null && ep.until > t ? { until: ep.until, label: String(ep.label || ''), ka: ep.ka === true ? true : ep.ka === false ? false : null } : null;
+    return { t: t, pcT: ages.pc.t, pcAge: ages.pc.age, cloudAge: ages.cloud ? ages.cloud.age : null, running: running, accts: accts, cards: cards, armed: armedN, open: open, today: today, win: nextWindow(home, t), paused: paused, truth: !!T, has: true };
   }
   /* one fact of the grid: a label, the number, one small line; a tap opens the app that holds the detail */
   function fact(box, label, value, sub, cls, to, key) {
@@ -381,6 +383,7 @@
     else if (N.pcAge > STALE_S) st = ['stale', 'bad', 'Old numbers', 'Not hearing from your PC for ' + words + '. These numbers are old.'];
     else if (N.pcAge > FRESH_S) st = ['quiet', 'warn', 'Quiet', 'Last report from your PC ' + words + ' ago. The bots may still be trading.'];
     else if (N.running === false) st = ['stopped', 'warn', 'Stopped', 'Your PC reported ' + words + ' ago: the bots are stopped there.'];
+    else if (N.paused && N.paused.until > nowS()) st = ['on', 'ok', 'Paused', 'No new trades until ' + N.paused.label + ' (your call).' + (N.paused.ka === true ? ' The 7-day keep-alive stays on.' : '') + ' Last report ' + words + ' ago.'];
     else st = ['on', 'ok', 'Bots on', 'The bots are on. Last report ' + words + ' ago.'];
     if (from === 'cache') st[3] = 'No new numbers reached this page. The last ones this phone saw are below.';
     card.setAttribute('data-state', st[0]);
@@ -402,7 +405,9 @@
       fact(dl, old ? 'Last report day' : 'Today', moneyS(N.today), dd.length > 1 ? plural(dd.length, 'account') : 'the eval account', N.today > 0.5 ? 'up' : N.today < -0.5 ? 'down' : '', 'nq/index.html', 'nq');
     }
     var W = N.win || nextWindow({}, nowS());
-    fact(dl, 'Trade window', W.open ? 'Open now' : W.label.replace(/ 02:00-15:30 ET$/, ' 02:00 ET'), W.open ? 'until 15:30 ET' : inWords(W.inS), '', 'nq/index.html', 'nq');
+    var PZ = N.paused && N.paused.until > nowS() ? N.paused : null;
+    if (PZ) fact(dl, 'Trade window', 'Paused', 'no new trades until ' + PZ.label, '', 'nq/index.html', 'nq');
+    else fact(dl, 'Trade window', W.open ? 'Open now' : W.label.replace(/ 02:00-15:30 ET$/, ' 02:00 ET'), W.open ? 'until 15:30 ET' : inWords(W.inS), '', 'nq/index.html', 'nq');
     if (dl.lastChild) { dl.lastChild.setAttribute('data-win', W.open ? 'open' : 'shut'); dl.lastChild.setAttribute('data-ins', String(Math.round(W.inS || 0))); }   /* night-effects: the market-clock ring (olympus/home-fx.js) */
     drawExtra(dl);
     drawNext();
@@ -536,6 +541,7 @@
     out.live = {}; for (k in lv) out.live[k] = lv[k];
     out.live.pc = pc; if (live.pc_verdict) out.live.pc_verdict = live.pc_verdict;
     if (live.ar && typeof live.ar === 'object') out.live.ar = live.ar;   // olyfx: the one armed field
+    if (live.ep && typeof live.ep === 'object') out.live.ep = live.ep;
     if (live.board && !live.board.error) out.board = live.board;
     return out;
   }
@@ -608,7 +614,7 @@
         drawNow(N, fromPc ? 'pc' : 'live');
         drawHubs(N, true);
         drawQuick();
-        var keep = { pcT: N.pcT, pcAge: N.pcAge, running: N.running, accts: N.accts, cards: N.cards, armed: N.armed, today: N.today };
+        var keep = { pcT: N.pcT, pcAge: N.pcAge, running: N.running, accts: N.accts, cards: N.cards, armed: N.armed, today: N.today, paused: N.paused };
         lsSet(LS_NOW, { saved: nowS(), N: keep });
         S.nowDone = true;
       };

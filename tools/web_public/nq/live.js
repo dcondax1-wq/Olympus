@@ -4,9 +4,9 @@
 // the chart is SVG made with createElementNS. Sends nothing, stores nothing. ?at=<ISO time> pins the clock (tests and screenshots only).
 import * as D from './nqdesk.js?v=19e6m';
 import * as K7 from './clock7.js?v=4';
-import * as A from './acctcore.js?v=11';
+import * as A from './acctcore.js?v=12';
 import * as B from './nqbars.js?v=b4';
-import * as L from './livecore.js?v=4e7';
+import * as L from './livecore.js?v=5';
 
 const $ = (id) => document.getElementById(id);
 const S = { home: null, lite: null, biz: null, payday: null, bars: null, feed: null, model: null, ready: false, loaded: false, polls: 0, barsAt: 0, seen: new Set(), fresh: new Map(), seenOnce: false };
@@ -77,6 +77,7 @@ function drawTrade(M) {
     const armed = M.accounts.filter((a) => a.state === 'armed').map((a) => a.name);
     const next = M.setups.find((s) => s.id === 'lit') || M.setups[0];
     $('flatText').textContent = !S.lite ? 'Waiting for the PC\'s report.' : M.ntFlat ? `NinjaTrader: FLAT. ${D.NT_DIFF_LINE}.`
+      : M.health.paused ? `Flat. No new trades until ${M.health.paused.label} (your call)${M.health.paused.ka === true ? '; the 7-day keep-alive stays on' : ''}.`
       : `Flat right now. ${armed.length ? `Armed: ${armed.join(', ')}.` : 'No account is armed.'}${next && next.label ? ` ${next.name} is at step ${next.n ?? '?'}/${next.of}: ${next.label}.` : ''}`;
     $('chart').textContent = ''; $('chartNote').textContent = '';
     return;
@@ -168,7 +169,7 @@ function drawAccounts(M) {
     box.appendChild(c);
   }
   const armed = M.accounts.filter((a) => a.state === 'armed').length;
-  $('acctSum').textContent = `${armed} of ${M.accounts.length} armed`;
+  $('acctSum').textContent = M.health.paused ? `${M.accounts.length} accounts · paused until ${M.health.paused.label}` : `${armed} of ${M.accounts.length} armed`;
 }
 
 function drawSetups(M) {

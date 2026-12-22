@@ -113,12 +113,14 @@
     head(box, '02', 'Status and position', 'hSt');
     const known = v.accounts.filter((a) => a.armed), armed = known.filter((a) => a.armed.on && a.armed.armed);
     const one = v.position.length === 1 ? v.position[0] : null;
+    const L = ctx.lite, ep = L && L.ep && typeof L.ep.until === 'number' && ctx.now < L.ep.until ? L.ep : null;   // day-1222-f-truth: the owner's entry pause
     nums(box, [
-      { v: known.length ? armed.length + '/' + known.length : '-', u: 'armed', s: known.length ? '' : 'unknown', accent: true, roll: true },
+      ep ? { v: 'Paused', u: 'until ' + ep.label, s: ep.ka === true ? 'keep-alive on' : '', accent: true }
+        : { v: known.length ? armed.length + '/' + known.length : '-', u: 'armed', s: known.length ? '' : 'unknown', accent: true, roll: true },
       { v: !v.posKnown ? '-' : !v.position.length ? 'Flat' : one ? one.side.charAt(0) + one.side.slice(1).toLowerCase() + ' ' + one.qty : v.position.length + ' open', u: 'position', s: v.posKnown ? '' : 'unknown' },
       { v: v.last ? H.usd(v.last.usd, true) : '-', u: 'last trade', roll: true },
-    ], 'Armed, position and last trade');
-    accent(box, ctx.feed.down || (known.length && !armed.length) ? 'hud-red' : ctx.feed.state === 'live' && known.length && armed.length === known.length ? 'hud-green' : '');
+    ], ep ? 'Paused, position and last trade' : 'Armed, position and last trade');
+    accent(box, ctx.feed.down || (!ep && known.length && !armed.length) ? 'hud-red' : ep ? '' : ctx.feed.state === 'live' && known.length && armed.length === known.length ? 'hud-green' : '');
     const acc = v.accounts.map((a) => a.name).join(', ') || 'none reported';
     const pos = !v.posKnown ? 'Unknown (NinjaTrader rows not in the PC post)' : v.position.length ? v.position.map((p) => p.name + ': ' + p.side.toLowerCase() + ' ' + p.qty + (p.open != null ? ' (' + H.usd(p.open, true) + ')' : '')).join(' · ') : 'Flat on ' + (v.accounts.length === 1 ? 'its account' : 'all ' + v.accounts.length + ' accounts');
     const last = v.last ? H.when(v.last.xt || v.last.t, ctx.now) + ' · ' + (H.ACCOUNTS[v.last.slug] || {}).name + ' · ' + H.usd(v.last.usd, true) : 'none yet';
@@ -132,11 +134,11 @@
       ['Next window', v.status.win ? v.status.win.text + (v.status.win.src ? ' (' + v.status.win.src + ')' : '') : 'Not published'],
     ]);
     if (v.accounts.length) {                                                         // armed, per account (the same words as the old chips)
-      const list = el('div', 'bh-arm'); list.appendChild(el('span', 'hud-label', 'Armed / account'));
+      const list = el('div', 'bh-arm'); list.appendChild(el('span', 'hud-label', ep ? 'Per account (entries paused)' : 'Armed / account'));
       for (const a of v.accounts) {
         const ok = a.armed && a.armed.on && a.armed.armed, r = el('div', 'bh-arm-r');
         r.appendChild(el('span', 'bh-arm-n', a.name));
-        r.appendChild(chip(a.armed ? (ok ? 'armed' : a.armed.on ? 'on, not armed' : 'off') : 'armed unknown', a.armed ? (ok ? 'is-green' : 'is-red') : 'is-ghost'));
+        r.appendChild(ep && ok ? chip('paused · keep-alive only', 'is-ghost') : chip(a.armed ? (ok ? 'armed' : a.armed.on ? 'on, not armed' : 'off') : 'armed unknown', a.armed ? (ok ? 'is-green' : 'is-red') : 'is-ghost'));
         list.appendChild(r);
       }
       box.appendChild(list);

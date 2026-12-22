@@ -6,7 +6,7 @@ tools/web_public/renaissance/botlight.js (+ one <div data-botlight> and one scri
 
 a. static: every Olympus page (home, trading, planner, agency, more, mffu, money, activity, bots) has the placeholder + the script; the
    script is text only (no innerHTML), storage in try / catch, no outside host but ntfy's default, graphite colors + a light variant
-   on CSS variables ([data-theme=light]), a reduced-motion block, 44 px taps, a VoiceOver label, the honest note; small (<= 34 KB).
+   on CSS variables ([data-theme=light]), a reduced-motion block, 44 px taps, a VoiceOver label, the honest note; small (<= 40 KB).
 b. node: model() = ON / late (nx + 5 min) / not heard (40 min) / OFF (stop, bot stopped, server down, NinjaTrader closed or disconnected,
    nothing armed) / amber (some accounts not armed, bars stale in the session); an old post without nx = 15 min; BLITZ never counted;
    fold(): the newest core wins, an older or future-dated one never does, the ext lends restarts + the last trade + NinjaTrader's
@@ -71,7 +71,8 @@ def static():
     check("a. VoiceOver: the pill is a button with an aria-label + a polite live region; the sheet is a modal dialog with a 44 px close",
           "setAttribute('aria-label', m.aria)" in js and "'aria-live', 'polite'" in js and "'aria-modal', 'true'" in js and "min-width:44px;min-height:44px" in js)
     check("a. the honest note: every 15 min and instantly on a stop / start", "The PC posts every 15 min" in js and "instantly when the bot stops or starts" in js)
-    check("a. small: <= 34 KB (one shared file, its CSS inside)", len(js.encode("utf-8")) <= 34 * 1024, len(js.encode("utf-8")))
+    # day-1222-f-truth: 34 -> 40 KB for the entry pause (the GUARD event read in the core post, sticky until its date; ~4 KB)
+    check("a. small: <= 40 KB (one shared file, its CSS inside)", len(js.encode("utf-8")) <= 40 * 1024, len(js.encode("utf-8")))
 
 
 HARNESS = r"""

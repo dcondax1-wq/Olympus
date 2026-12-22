@@ -84,7 +84,7 @@ function bandOf(id) {
     let live;
     if (M.pc.state === 'down') live = M.pc.label;
     else {
-      const arm = a.n == null ? 'armed: no word' : !a.of ? 'no account on' : a.n === a.of ? a.n + ' armed' : a.n + ' of ' + a.of + ' armed';
+      const arm = a.paused ? 'paused until ' + a.paused : a.n == null ? 'armed: no word' : !a.of ? 'no account on' : a.n === a.of ? a.n + ' armed' : a.n + ' of ' + a.of + ' armed';
       const st = M.pc.state === 'trade' ? 'in a trade' : M.pc.state === 'flat' ? 'flat' : 'no PC report yet';
       live = arm + ' \u00b7 ' + st;
     }

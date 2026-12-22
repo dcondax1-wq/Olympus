@@ -59,7 +59,10 @@ function healthOf(lite, nowS, botId, extra) {
   if (pc.running !== undefined) h.push({ k: 'Bot program', v: pc.running ? 'running' : 'not running', lv: pc.running ? 'ok' : 'bad' });
   if (pc.silent) h.push({ k: 'Silent', v: 'the PC went quiet', lv: 'bad' });
   const ar = isObj(L.ar) && Array.isArray(L.ar[botId]) ? L.ar[botId] : null;
-  if (ar) h.push({ k: 'On / armed', v: `${ar[0] ? 'on' : 'off'} · ${ar[1] ? 'armed' : 'not armed'}`, lv: ar[0] && ar[1] ? 'ok' : 'warn' });
+  // day-1222-f-truth: the owner's entry pause (pc_feed.js lite.ep): armed for the keep-alive only, no strategy entry until its date
+  const ep = isObj(L.ep) && num(L.ep.until) !== null && num(nowS) !== null && nowS < num(L.ep.until) ? L.ep : null;
+  if (ep) h.push({ k: 'Trading', v: `paused until ${str(ep.label, 30)} (your call)${ep.ka === true ? ' · keep-alive on' : ''}`, lv: 'ok' });
+  if (ar) h.push({ k: 'On / armed', v: `${ar[0] ? 'on' : 'off'} · ${ar[1] ? (ep ? 'armed for the keep-alive only' : 'armed') : 'not armed'}`, lv: ar[0] && ar[1] ? 'ok' : 'warn' });
   for (const x of arr(extra)) h.push(x);
   return h;
 }
@@ -130,7 +133,7 @@ function litBrain(src, nowS) {
   if (rm) risk.push({ k: 'Room left', v: usd(rm.room), sub: rm.mll !== null ? `of ${usd(rm.mll)} before the account fails` : '' });
   const nS = X && Array.isArray(X.n) ? X.n : null;
   const health = healthOf(L, nowS, 'lit', [X && X.gd ? { k: 'Blocked by', v: str(X.gd, 90), lv: 'warn' } : null, X && num(L.bx.t) !== null && num(nowS) !== null ? { k: 'Brain numbers', v: ageWords(nowS - num(L.bx.t)), lv: lvOfAge(nowS - num(L.bx.t), 45 * 60, 2 * 3600) } : null].filter(Boolean));
-  return { has: !!(gb || X), on: gb ? gb.on !== false : null, armed: gb ? !!gb.armed : null, mode: gb ? str(gb.mode, 20) : '', stage: str(gb && gb.stage, 40) || (X ? X.st : ''),
+  return { has: !!(gb || X), on: gb ? gb.on !== false : null, armed: gb ? !!gb.armed : null, paused: gb ? str(gb.paused, 30) : '', mode: gb ? str(gb.mode, 20) : '', stage: str(gb && gb.stage, 40) || (X ? X.st : ''),
     flow, now: nowL, levels, thoughts: thoughtsOf(L, 'lit'), skipped, skippedN: nS ? `${nS[0] ?? 0} setups today, ${nS[1] ?? 0} blocked` : '', risk, health, notes };
 }
 
@@ -164,7 +167,7 @@ function atlasBrain(src, nowS) {
   if (gb && num(gb.dll) !== null) risk.push({ k: 'Daily loss limit', v: usd(gb.dll), sub: `${usd(gb.dll_used || 0)} used today` });
   const rm = roomOf(L, 'atlas', gb);
   if (rm) risk.push({ k: 'Room left', v: usd(rm.room), sub: rm.mll !== null ? `of ${usd(rm.mll)}` : '' });
-  return { has: !!(gb || X), on: gb ? gb.on !== false : null, armed: gb ? !!gb.armed : null, mode: gb && /live/i.test(String(gb.mode)) ? 'LIVE' : gb ? 'LIVE' : '', stage: lobes.map((l) => `${l[0]} ${l[1]}`).join(' · '),
+  return { has: !!(gb || X), on: gb ? gb.on !== false : null, armed: gb ? !!gb.armed : null, paused: gb ? str(gb.paused, 30) : '', mode: gb && /live/i.test(String(gb.mode)) ? 'LIVE' : gb ? 'LIVE' : '', stage: lobes.map((l) => `${l[0]} ${l[1]}`).join(' · '),
     flow, now: nowL, levels: [], thoughts: thoughtsOf(L, 'atlas'), skipped, skippedN: ab ? `${ab.hn || 0} skipped today on its account` : '', risk,
     health: healthOf(L, nowS, 'atlas', ab && ab.o ? [{ k: 'Account B', v: 'a position is open', lv: 'warn' }] : []), notes };
 }

@@ -332,6 +332,8 @@
       return { tone: 'trade', head: 'In a trade: ' + p.side.toLowerCase() + ' ' + (p.qty || '') + ' micro' + (p.qty === 1 ? '' : 's') + ' on ' + a.name,
                sub: (p.open != null ? 'Open ' + usd(p.open, true) + ' (NinjaTrader, sim). ' : '') + (open.length > 1 ? open.length + ' accounts hold this signal.' : ''), src };
     }
+    const ep = isObj(L) && isObj(L.ep) && num(L.ep.until) && ctx.now < L.ep.until ? L.ep : null;   // day-1222-f-truth: the owner's entry pause
+    if (ep) return { tone: 'wait', head: 'Paused until ' + ep.label + ' (your call)', sub: 'No new trades on any account until then.' + (ep.ka === true ? ' The 7-day keep-alive (1 MNQ) stays on.' : ''), src };
     if (off.length === accts.length) return { tone: 'warn', head: 'Not armed: the bot is not placing orders', sub: 'The PC says the ' + BOTS[botKey].name + ' lane is ' + (off[0].armed.on ? 'on but not armed' : 'off') + ' on ' + off.map((a) => a.name).join(', ') + '. Only you arm it.', src };
     if (card && card.maxDay && card.tradesToday != null && card.tradesToday >= card.maxDay) return { tone: 'done', head: 'Done for today', sub: card.tradesToday + ' of ' + card.maxDay + ' trade' + (card.maxDay === 1 ? '' : 's') + ' a day already taken. ' + (card.window ? card.window.text.replace(/^next/, 'Next') + '.' : ''), src };
     const ahead = newsAhead(ctx.news, ctx.now, 0).filter((e) => e.today);
