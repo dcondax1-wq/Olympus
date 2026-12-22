@@ -109,3 +109,6 @@ body { font-size: 12px; }
 .bv-tag { font-size: 11px; letter-spacing: .04em; }
 .bv-csum { font-size: 13px; line-height: 1.5; }
 .bv-ctitle { font-size: 15px; }
+/* f-qa 12-22 (iPhone 390 px): the back arrow kept its 44 px (a flex row squeezed it to 34) and the legend filters are 44 px tall on touch */
+.bv-back { flex: none; min-width: 44px; }
+@media (pointer: coarse) { .bv-g { min-height: 44px; } }

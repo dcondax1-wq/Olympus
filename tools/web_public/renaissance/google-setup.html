@@ -14,6 +14,7 @@
 body.t-obsidian{margin:0;color:var(--text);min-height:100vh}
 .gs{max-width:640px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom));display:grid;gap:14px}
 .gs h1{font-size:26px;margin:4px 0 0;font-weight:650}
+.gs .gs-top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
 .gs a.back{display:inline-flex;align-items:center;min-height:44px;color:var(--accent);text-decoration:none;font-weight:600}
 .gs p,.gs li{font-size:16px;line-height:1.5;color:var(--text)}
 .gs .mu{color:var(--muted);font-size:14px}
@@ -29,7 +30,7 @@ body.t-obsidian{margin:0;color:var(--text);min-height:100vh}
 </head>
 <body class="t-obsidian">
 <main class="gs page" id="main">
-<a class="back" href="personal.html">&lsaquo; Personal</a>
+<div class="gs-top"><a class="back" href="personal.html">&lsaquo; Personal</a><span class="thm-slot" data-theme-slot></span></div><!-- f-qa 12-22: the light / dark button sits in this row, not on top of the back link -->
 <h1>Connect Google, step by step</h1>
 <p class="mu">Free. About 10 minutes, once, on your PC. You make your own small Google app so only you can sign in. Your mail and calendar go from Google straight to your phone; nothing is saved on the Olympus site.</p>
 <ol>

@@ -2,7 +2,7 @@
    Dark is the default; [data-scheme="light"] (renaissance/theme.js) gives the light palette. The canvas reads these tokens (trainer.js pal()). */
 :root {
   --bg: #030507; --panel: #080b10; --panel2: #0c1017; --line: #151b24; --line2: #1e2632; --grid: rgba(120, 160, 205, .055);
-  --text: #cfd8e2; --dim: #6c7a89; --faint: #3a4552; --ice: #7fd6ff; --ice2: #36a8e6; --ice3: #0e4a78; --white: #f3f8fc;
+  --text: #cfd8e2; --dim: #7d8b9a; --faint: #3a4552; --ice: #7fd6ff; --ice2: #36a8e6; --ice3: #0e4a78; --white: #f3f8fc;
   --up: #22d07d; --down: #ff4a5c; --upbg: rgba(34, 208, 125, .14); --downbg: rgba(255, 74, 92, .14);
   --lvl: rgba(140, 170, 205, .55); --vwap: #e879c6;
   --mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
@@ -11,8 +11,8 @@
 }
 :root[data-scheme="light"] {
   --bg: #f4f6f9; --panel: #ffffff; --panel2: #f7f9fc; --line: #e1e6ed; --line2: #d3dae3; --grid: rgba(20, 60, 100, .07);
-  --text: #16202b; --dim: #5b6978; --faint: #a7b2bf; --ice: #0a7fc2; --ice2: #0b6aa6; --ice3: #b9e2fb; --white: #0b1520;
-  --up: #0c9a57; --down: #d8293b; --upbg: rgba(12, 154, 87, .12); --downbg: rgba(216, 41, 59, .11);
+  --text: #16202b; --dim: #56636f; --faint: #a7b2bf; --ice: #0870ab; --ice2: #0b6aa6; --ice3: #b9e2fb; --white: #0b1520;
+  --up: #0a7f47; --down: #c8202f; --upbg: rgba(12, 154, 87, .12); --downbg: rgba(216, 41, 59, .11);
   --lvl: rgba(60, 90, 130, .5); --vwap: #b0287f;
   color-scheme: light;
 }
@@ -108,3 +108,13 @@ canvas { display: block; }
 .rt-setups li { display: flex; justify-content: space-between; gap: 8px; } .rt-setups li span:first-child { color: var(--dim); }
 .rt-reset { margin-top: 10px; background: none; border: 0; color: var(--faint); font-size: 11px; cursor: pointer; padding: 4px 0; text-decoration: underline; }
 .rt-foot { margin: 0; padding: 10px; color: var(--faint); font-size: 11px; }
+
+/* f-qa 12-22 (iPhone 390 px): every control is a 44 px target on touch, and the session row fits the screen (it stuck out 3 px = sideways scroll) */
+.rt-sess { min-width: 0; box-sizing: border-box; }
+@media (pointer: coarse) and (max-width: 999px) {
+  .rt-back { width: 44px; height: 44px; }
+  .rt-sess select, .rt-sess button, .rt-ctl button { height: 44px; min-width: 44px; }
+  .rt-spd button, .rt-rr button { height: 44px; min-width: 44px; }
+  .rt-quiz { min-height: 44px; box-sizing: border-box; }
+  .rt-sess select { font: 500 16px var(--sans); }   /* 16 px: iOS does not zoom the page when it opens; sans fits more of the date */
+}

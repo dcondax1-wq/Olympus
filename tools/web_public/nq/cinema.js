@@ -378,7 +378,7 @@
     function size() {
       W = box.clientWidth; H = box.clientHeight; if (!W || !H) return;
       r.setPixelRatio(DPR); r.setSize(W, H, false); cam.aspect = W / H; cam.fov = W / H > 1.2 ? 46 : 56; cam.updateProjectionMatrix(); aim(); if (S.focus < 0 && !S.zoom) fly(-1);
-      tags.forEach(function (o) { o.el._w = o.el._h = 0; }); tBox = null; towers.forEach(function (o) { o.name._w = o.bal._w = o.goal._w = 0; });
+      tags.forEach(function (o) { o.el._w = o.el._h = 0; }); tBox = null; fBox = null; towers.forEach(function (o) { o.name._w = o.bal._w = o.goal._w = 0; });
       kick();
     }
     size(); if (window.ResizeObserver) new ResizeObserver(size).observe(box); else addEventListener('resize', size);
@@ -405,6 +405,16 @@
       if (tBox === null) tBox = tCard && tCard.offsetHeight && tCard.offsetParent ? { l: tCard.offsetLeft, r: tCard.offsetLeft + tCard.offsetWidth, t: tCard.offsetTop - 6 } : false;
       return S.zoom ? false : tBox;
     }
+    // f-qa 12-22 (iPhone 390 px): the ENTRY chip sat on the ZOOM IN button. The button's box (in the tag layer's frame) is read once per
+    // size; a chip that would cover it moves right of it, or below it when there is no room on the right.
+    var flyBtn = q('#cineFly'), fBox = null;
+    function flyBox() {
+      if (fBox === null) {
+        var r = flyBtn && flyBtn.getBoundingClientRect(), o = tagBox && tagBox.getBoundingClientRect();
+        fBox = r && o && r.width ? { l: r.left - o.left, r: r.right - o.left, t: r.top - o.top, b: r.bottom - o.top } : false;
+      }
+      return S.zoom ? false : fBox;
+    }
     function place(e, p, ox, oy, chip) {
       v.copy(p).project(cam);
       if (v.z > 1 || v.x < -1.3 || v.x > 1.3) { e.style.transform = 'translate(-9999px,0)'; return; }
@@ -420,6 +430,12 @@
       for (var n = 0; n < 2; n++) for (var i = 1; i < cs.length; i++) for (var j = 0; j < i; j++) {
         var a = cs[i], b = cs[j]; if (a.x < b.x + b.w && a.x + a.w > b.x && a.y + a.h > b.y - 3 && a.y < b.y + b.h) a.y = b.y - 3 - a.h;
       }
+      var fb = flyBox();
+      if (fb) cs.forEach(function (c) {
+        if (c.x < fb.r + 4 && c.x + c.w > fb.l - 4 && c.y < fb.b + 4 && c.y + c.h > fb.t - 4) {
+          if (fb.r + 6 + c.w <= W - 10) c.x = fb.r + 6; else c.y = fb.b + 6;
+        }
+      });
       cs.forEach(function (c) { c.e.style.transform = 'translate(' + c.x.toFixed(1) + 'px,' + c.y.toFixed(1) + 'px)'; });
     }
     var last = performance.now(), fpsN = 0, fpsT = last, settle = 0, orbit = new T.Vector3(), lastDraw = 0, calm = false;

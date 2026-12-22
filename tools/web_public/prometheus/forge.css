@@ -228,6 +228,6 @@ html[data-fx="low"] .flat-vault::before,html[data-fx="low"] .flat-vault::after,h
 .banner.cand b:first-child { color: #9aa66a; }
 .banner span { font-size: 14px; line-height: 1.4; }
 .banner span b { font: 700 14px var(--num); }
-.banner span b.up { color: #9aa66a; } .banner span b.down { color: #d98a6e; }
+.banner span b.up { color: #9aa66a; } .banner span b.down { color: #eda08a; }
 .tabs { gap: 8px; }
 .tabs button { font-size: 15px; }
