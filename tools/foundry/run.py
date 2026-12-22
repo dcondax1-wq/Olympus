@@ -47,7 +47,7 @@ RULES = {
     "es": "same rules on ES: net > 0 over 2021-25",
     "neighbours": "both neighbours net > 0 in 2021-25",
     "month_share": "no single month > 40% of total profit",
-    "trades_week": "2-4 trades a week (or marked as a filter / add-on)",
+    "trades_week": "trades a week (shown only; any count since owner 12-21)",
     "prop_fit": "prop numbers shown (max DD, 50K / 25K pass odds + days, correlation with LIT / ATLAS)",
 }
 
@@ -181,7 +181,9 @@ def check(s: dict, adj_side, adj_time, dsr_w) -> dict:
     if role in ADDON:
         r["trades_week"] = (True, f"{role}: {tw} a week" if tw is not None else role)
     else:
-        r["trades_week"] = (tw is not None and TPW[0] <= tw <= TPW[1], f"{tw} trades a week (2021-25)" if tw is not None else "not shown")
+        # owner 2026-12-21 22:45 ET: "I don't really care that it has to trade certain amounts. If it's profitable, it's profitable."
+        # The count is shown, never a fail (was TPW 2-4 a week).
+        r["trades_week"] = (True, f"{tw} trades a week (2021-25)" if tw is not None else "not shown")
     ev = s.get("eval") if isinstance(s.get("eval"), dict) else {}
     shown = all(num(ev.get(k)) is not None for k in ("p50k", "days50k", "p25k", "days25k")) and s.get("corr_live") is not None \
         and num(p0.get("max_dd")) is not None

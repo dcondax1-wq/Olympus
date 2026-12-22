@@ -13,7 +13,7 @@ an area; the old long brief is its last section).
 - **No secrets** in repo or chat. **No paid services.** Treat the owner's name/email/account ids as private.
 - **Futures data only** (TradingView NQ1!/ES1! exports in `data/`, NinjaTrader bars); never Yahoo, never CFD.
 - **Strategy changes** only with proof: LIT picked on 2026 Jan-Jun, checked on Jul-Oct (both better); others both 2026 halves
-  and 2021-25; 2-4 trades/week; costs in; report trades/week, PF, net $, $/month, max DD, eval pass/fail speed. Check
+  and 2021-25; any trade count (owner 12-21: "if it's profitable, it's profitable"); costs in; report trades/week, PF, net $, $/month, max DD, eval pass/fail speed. Check
   "Tested and rejected" first. Change `live_model.json` + `live_model_lit.json` together, then `python tools/lit_losses.py live`
   and `python tools/model_versions.py`. Owner-approved sizing: eval two_week room_f 0.4 kept to session 80.
 - **Stops** 1 tick beyond the sweep extreme, size follows the stop; one target (VIX band, banked at 8R).
