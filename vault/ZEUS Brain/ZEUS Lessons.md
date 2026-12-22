@@ -71,8 +71,15 @@ _Built 2026-11-19 01:42, research/anatomy/explain.json._
 
 ## Rejected idea families
 
-323 entries from docs/TESTED_AND_REJECTED.md, newest first.
+330 entries from docs/TESTED_AND_REJECTED.md, newest first.
 
+- **2026-12-22 FOUNDRY wave 2 s-trend C1**
+- **2026-12-22 FOUNDRY wave 2 s-trend C2**
+- **2026-12-22 FOUNDRY wave 2 s-trend C3**
+- **2026-12-22 FOUNDRY wave 2 s-trend C4**
+- **2026-12-22 FOUNDRY wave 2 s-trend C5**
+- **2026-12-22 FOUNDRY wave 2 s-trend C6**
+- **2026-12-22 FOUNDRY wave 2 s-trend C7**
 - **2026-12-22 FOUNDRY W2 s-volbreak WVBD Williams volatility breakout, single CME ...**
 - **2026-12-22 FOUNDRY W2 s-volbreak NR7D Crabel NR7 breakout, next CME session ...**
 - **2026-12-22 FOUNDRY W2 s-volbreak NR4D Crabel NR4 breakout, next CME session ...**
