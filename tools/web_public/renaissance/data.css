@@ -148,3 +148,59 @@ body.dt {
 .dt-bell-lines li b { flex: none; min-width: 92px; font-size: 12px; white-space: nowrap; font-weight: 600; color: var(--bell-ice); }
 .dt-bell-lines li b:empty { display: none; }
 .dt-bell-lines li.dt-bell-wait { color: var(--bell-dim); }
+
+/* ---- night-1222-d-data (design wave, owner 12-21 "over congested ... too many effects ... professional"): the calm pass ----
+   One ambient effect on this screen (the graph's slow drift); the panels no longer flicker / scan in; glows off; nothing under 12px;
+   labels in sentence case; spacing on 4 / 8 / 12 / 16 / 24 / 32. Every number, link and id stays. */
+.dt-page { gap: 24px; }
+.dt-page .hud-scan.is-in { animation: none; }
+.dt-page .hud-scan.is-in::after { animation: none; display: none; }
+.hud-js .dt-page .hud-scan:not(.is-in) { opacity: 1; }
+.dt-page .hud-label { font-size: 12px; line-height: 16px; letter-spacing: .04em; }
+.dt-head { gap: 8px; }
+.dt-head .hud-label { text-transform: none; }
+.dt-head p { font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; line-height: 21px; margin: 0; }
+.dt-ask { font-size: 13px; letter-spacing: .04em; text-transform: none; border-radius: 22px; }
+
+/* Before the bell: no glow, readable time */
+.dt-bell { box-shadow: none; padding: 16px; }
+.dt-bell-head h2 { font-size: 13px; letter-spacing: .06em; text-transform: none; }
+.dt-bell-time { font-size: 12px; line-height: 16px; letter-spacing: .02em; }
+.dt-bell-lines { gap: 8px; }
+.dt-bell-lines li b { font-size: 13px; }
+
+/* hub tiles: no glowing dashes, numbers readable */
+.dt-hubs { gap: 12px; }
+.dt-hubs-head h2 { font-size: 20px; line-height: 24px; }
+.dt-hubs-head .hud-label { text-transform: none; }
+.dt-hubs-grid { gap: 12px; }
+.dt-hub-t { padding: 8px 12px 12px; }
+.dt-hub-t i { box-shadow: none; }
+.dt-hub-n { font-size: 11px; line-height: 14px; letter-spacing: .06em; }
+.dt-hub-t span { font-size: 13px; line-height: 18px; }
+
+/* the Data room row */
+.dt-room { margin: 0; border-radius: 12px; min-height: 56px; padding: 0 16px; }
+.dt-room-k { font-size: 12px; letter-spacing: .06em; text-transform: none; }
+
+/* graph hero, holds, Brain view, sources: quieter labels */
+.dt-spark-row .hud-label, .dt-fresh .hud-label { font-size: 12px; }
+.dt-hero-top { padding: 8px 8px 8px 12px; }
+.dt-hero-txt { padding: 12px; }
+.dt-hold { padding: 12px; }
+.dt-bv-dot { box-shadow: none; }
+:where(:root[data-theme="light"]) .dt-bv-dot { box-shadow: none; }
+.dt-bv-t strong { font-size: 14px; letter-spacing: .02em; text-transform: none; }
+.dt-bv-t span { font-size: 13px; line-height: 18px; }
+.dt-band { min-height: 0; padding: 12px; }
+.dt-band canvas.hud-wave { display: none; }
+.dt-band .t-cap { font-size: 12px; line-height: 16px; max-width: none; }
+.dt-what { font-size: 13px; line-height: 18px; }
+.dt-big span, .dt-stats dt { font-size: 12px; line-height: 16px; letter-spacing: .02em; text-transform: none; }
+.dt-stats dd { font-size: 13px; }
+.dt-line { font-size: 13px; line-height: 18px; }
+.dt-age { font-size: 12px; line-height: 16px; }
+.dt-src { font-size: 12px; line-height: 16px; }
+.dt-foot { font-size: 12px; line-height: 16px; letter-spacing: .02em; text-transform: none; }
+.dt-room-k { white-space: nowrap; flex: 0 0 auto; }
+.dt-room-v { text-align: right; }

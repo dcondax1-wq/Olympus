@@ -98,3 +98,14 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 @media (prefers-reduced-motion: reduce) {
   .bv-card, .bv-list, .bv-hud, .bv-loading { transition: none; }
 }
+
+/* night-1222-d-data (design wave): readable on a phone: nothing under 12px, no glow on the date, labels in sentence case. The 3D view
+   (the one ambient effect) and every control, count and id stay as they were. */
+body { font-size: 12px; }
+.bv-sub, .bv-hud-n, .bv-foot, .bv-cdate, .bv-cmeta, .bv-clinked button, .bv-copen, .bv-loading { font-size: 12px; }
+.bv-btn span { font-size: 12px; padding: 8px 12px; }
+.bv-hud-date { text-shadow: none; }
+.bv-g { font-size: 12px; }
+.bv-tag { font-size: 11px; letter-spacing: .04em; }
+.bv-csum { font-size: 13px; line-height: 1.5; }
+.bv-ctitle { font-size: 15px; }
