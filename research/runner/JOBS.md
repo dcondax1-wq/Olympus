@@ -46,6 +46,8 @@ Same as kalshi-am with `--run pm` (windows 16:00 and 16:45 ET); the table adds w
    Then `python -X utf8 research/foundry/forward/run.py` (day-1221-f-forward: the foundry's 4 near-misses AMD / ACD A / Open-Drive /
    trend day, frozen rules, trades from 2026-12-22 on -> research/foundry/forward/forward.json + FORWARD.md; ~10 s; paper only). Exit 2 =
    a frozen rule was edited: say it loudly in the reply, never re-freeze the hashes. Any strategy at status CARD or REJECTED: say it.
+   Then `python -X utf8 research/foundry/forward2/run.py` (night-1222 wave 2: C8s Turtle 1h session form + WVBD Williams day breakout,
+   same frozen-rule rules, trades from 2026-12-22 on -> research/foundry/forward2/forward.json + FORWARD.md; ~15 s; paper only; exit 2 = same as above).
 5. `python -X utf8 tools/build_brain_learn.py` and `python -X utf8 tools/build_money_health.py`.
 6. NQ site data: `python -X utf8 tools/trading_export.py --fetch` (check no real account last-4 / id lands in it: public repo; day-1220-dataflow:
    --fetch now asks the PC again for any of the last 5 finished sessions whose day folder is missing, was packed mid-session, or lacks a
