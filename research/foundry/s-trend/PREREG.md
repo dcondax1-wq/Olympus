@@ -97,3 +97,28 @@ So every strategy below is the **multi-day, hold-through-the-night** form. Day-f
 `python -X utf8 research/foundry/s-trend/run_strend.py` (all) or `--data <folder>` (sets QUANT_DATA before the harness loads).
 The rules need only 1h bars; when the PC's 2021-25 ES history lands in `data/ES_1h.csv`, the same command re-runs everything
 and the ES check covers 2021-25 in full.
+
+---------------------------------------------------------------------------------------------------------------------------------
+## ADDENDUM A (2026-12-22, lead note; committed BEFORE any session-form run): the JUDGED form is the MFFU-fitting session form
+The lead (session_0157...) confirmed from `research/lit/mffu_rules.json` 'overnight_weekend': MFFU closes every position at 16:10 ET
+and allows no weekend hold, but a position MAY run from the 18:00 ET session open through the night to 16:10 ET (one CME session).
+The multi-day results already run (commit f5bc81b5) become REFERENCE rows only (prop_note: does not fit). The verdicts are made
+on the session form below. Strategy rules and parameters (C1-C8, mains and neighbours) are unchanged.
+
+### Session form "<id>s" (one rule for all 8 strategies)
+- The strategy runs exactly as pre-registered above (its signals, stops and exits = the "system position").
+- The ACCOUNT holds the system position only inside a CME session: it is flat at the close of the last 1h bar that starts before
+  16:00 ET (the 15:00-16:00 bar; = 16:00 ET, before the 16:05 cut) every day incl. Friday, and, if the system position is still
+  open, re-enters the same side at the OPEN of the next session's first 1h bar (18:00 ET; Sunday 18:00 after a weekend).
+- A system entry that happens in the 16:00-17:00 bar (outside the session) is taken at the next 18:00 open. A system exit that
+  happens after the account is already flat for the day closes nothing (the account simply does not re-enter).
+- Each session piece = one round trip: $1.90 + 1 tick slippage on its entry and its exit. Rolls happen while flat: no roll cost.
+- Size: fixed per system trade, $250 / the system trade's initial R (the stop of the system trade; the system's stop / exit
+  level stays the account's protective stop). A system trade's P&L = the sum of its session pieces.
+- Trades/week = system trades; pieces/week also reported. PF / win % per system trade.
+- Placebos for the session form: side = random side per system trade on the same session pieces; time = same side, same
+  holding length in 1h bars, random start bar, P&L = the in-session move (open-to-open minus the 16:00 -> 18:00 gaps crossed)
+  minus one round trip per session crossed.
+- DSR n_variants = **64** (32 session-form runs judged + the 32 multi-day reference runs already made).
+- prop_note for the session form: "fits MFFU: holds overnight inside one CME session, flat 16:00 ET daily, no weekend";
+  half days (13:00 / 13:15 close) are NOT handled by the 1h bars (a few days a year; said in RESULT).
