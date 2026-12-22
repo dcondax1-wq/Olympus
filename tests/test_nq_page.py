@@ -47,7 +47,7 @@ def test_static():
     check("a. the page order: the banner, the three columns, the plan, the bots, the trades, the backtest facts, more",
           html.index('id="banner"') < html.index('id="sceneCard"') < html.index('id="planCard"') < html.index('id="bots"') < html.index('id="tradesCard"') < html.index('id="factsCard"') < html.index('id="moreCard"'))
     check("a. the honest words are on the page: the banner sentence, 'Backtest, not a promise', the 5-step button twice (banner + More), the link to the full dashboard",
-          SILENT in html and SILENT in core and "Backtest, not a promise" in html and html.count("Bring the bots back (3 steps)") == 2 and 'href="../"' in html)
+          SILENT in html and SILENT in core and "Backtest, not a promise" in html and html.count("Bring the bots back (3 steps)") == 2 and 'href="../renaissance/trading.html"' in html)   # 12-18: the full-dashboard link is the new Trading tab, never the old Zenith root (test_no_old_nav)
     check("a. the sheet is a labelled dialog with a Close button; Escape and the veil close it", 'role="dialog"' in html and 'aria-modal="true"' in html and 'id="sheetClose"' in html and "'Escape'" in js and "veil" in js)
     check("a. paper only is said in plain words (never places an order; cannot start, stop or change a bot)", "never places an order" in html and "cannot start, stop or change a bot" in html)
     # phone QA 2026-11-19: a funded account (ATLAS) read "Eval progress: Not yet: need $1,463 more" (its payout line); the status lines above
@@ -248,7 +248,7 @@ def test_page():
             # day-pillars 2026-11-24: the owner made BLITZ one of the FOUR PILLARS (2026-11-23 23:00 ET). It may appear ONLY as its pillar chip in
             # the Four Pillars strip, as "built · OFF" with no number; never anywhere else and never with live BLITZ data while hidden_bots holds it.
             try:
-                p.wait_for_function("() => document.querySelectorAll('#pillarsStrip .pc').length === 4", timeout=8000)
+                p.wait_for_function("() => document.querySelectorAll('#pillarsStrip .pc').length === 3", timeout=8000)   # owner 2026-12-07: BLITZ retired off the pillars (pillarscore SHOW_BLITZ_PILLAR = false): LIT, ATLAS, POSEIDON
             except Exception:  # noqa: BLE001
                 pass
             bz = p.evaluate("""() => { const strip = document.getElementById('pillarsStrip'); const chip = strip && strip.querySelector('.pc[data-p="blitz"]');
@@ -257,9 +257,9 @@ def test_page():
                 return { outside: clone.innerText.includes('BLITZ') || clone.textContent.includes('BLITZ'), chip: chip ? chip.textContent : null, tile: tile ? tile.textContent : null }; }""")
             # day-strats 2026-11-27 (owner via the lead: "complete charts of each strategy: Zlarior, ATLAS, BLITZ and order flow"): the home's
             # 4-room switcher links to BLITZ's PAPER room by name; like the pillar chip it carries no number and no live BLITZ data
-            check("c. DEMO: BLITZ only as its pillar chip ('built · OFF', no $ or number) and its room link ('paper', no $ or number), nowhere else on the page (hidden_bots still holds its data)",
-                  not bz["outside"] and bz["chip"] is not None and "built · OFF" in bz["chip"] and not re.search(r"[$\d]", bz["chip"])
-                  and bz["tile"] is not None and "paper" in bz["tile"] and not re.search(r"[$\d]", bz["tile"]), bz)
+            # owner 2026-12-07: BLITZ retired (2021-25 PF 1.05 fails the proof) -> off the pillars too: no chip, no room link, nowhere on the page
+            check("c. DEMO: BLITZ nowhere on the page: no pillar chip, no room link, no word (hidden_bots still holds its data)",
+                  not bz["outside"] and bz["chip"] is None and bz["tile"] is None and p.evaluate("document.querySelectorAll('#pillarsStrip .pc').length") == 3, bz)
             check("c. DEMO: today's P&L in $ with R, the eval progress, ten trades each with $ (R) and its closing rule, the plan sentence, the three backtest facts under 'Backtest, not a promise'",
                   d["kv"][0] == demo_today() and d["kv"][1].startswith("$2,580 to go to the $3,000 target") and d["dt"][0] == "Today" and len(d["trades"]) == 10 and all(re.search(r"\$[\d,]+ \(~?[+-]?\d+\.\dR\)", x) for x in d["trades"])
                   and len(d["rules"]) == 10 and all(d["rules"]) and "02:00 and 15:30 ET" in d["plan"] and "flat by 15:55 ET" in d["plan"] and d["facts"][0] == "PF 2.91, +$9,919, about $2,670 a month" and len(d["facts"]) == 3

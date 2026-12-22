@@ -159,31 +159,35 @@ def page():
     nav = "".join(f'<button data-f="{s}">{esc(t.split(" (")[0])}</button>' for s, t in SETS)
     doc = f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../../renaissance/theme.js?v=2"></script><!-- the light / dark switch (owner 2026-12-17: every page), before the CSS: no flash -->
 <title>LIT chart autopsy</title>
 <style>
-:root{{--bg:#07090c;--card:#0f141a;--line:#1f2a36;--fg:#e6edf3;--mute:#8b9bab;--ice:#7cc8ff;--good:#163a2c;--bad:#3d1a1d}}
+:root{{--bg:#07090c;--card:#0f141a;--line:#1f2a36;--fg:#e6edf3;--mute:#8b9bab;--ice:#7cc8ff;--good:#163a2c;--bad:#3d1a1d;--chip:#1a2430;--navbg:rgba(7,9,12,.94);--thm-ink:#7cc8ff;--thm-line:#1f2a36;--thm-bg:#0f141a}}
+:root[data-theme="light"]:not([data-oc]){{--bg:#f6f8fa;--card:#ffffff;--line:#d5dde5;--fg:#0d1720;--mute:#55636f;--ice:#0a6fb8;--good:#dff5e8;--bad:#fbe3e5;--chip:#eef3f7;--navbg:rgba(246,248,250,.94);--thm-ink:#0a6fb8;--thm-line:#d5dde5;--thm-bg:#ffffff}}
 *{{box-sizing:border-box}}body{{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}}
 header{{padding:18px 16px 6px;max-width:980px;margin:auto}}h1{{font-size:22px;margin:0 0 6px;color:var(--ice)}}
 h2{{font-size:17px;margin:26px 0 10px;color:var(--ice)}}main{{max-width:980px;margin:auto;padding:0 16px 60px}}
 .note{{color:var(--mute);font-size:13px}}ol{{padding-left:20px}}li{{margin:4px 0}}
-nav{{position:sticky;top:0;z-index:2;background:rgba(7,9,12,.94);backdrop-filter:blur(6px);padding:8px 16px;display:flex;gap:8px;overflow-x:auto;border-bottom:1px solid var(--line)}}
-nav button{{flex:0 0 auto;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:14px;min-height:40px}}
-nav button.on{{border-color:var(--ice);color:var(--ice)}}
+nav.flt{{position:sticky;top:0;z-index:2;background:var(--navbg);backdrop-filter:blur(6px);padding:8px 16px;display:flex;gap:8px;overflow-x:auto;border-bottom:1px solid var(--line)}}
+nav.flt button{{flex:0 0 auto;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:14px;min-height:40px}}
+nav.flt button.on{{border-color:var(--ice);color:var(--ice)}}
 .card{{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:0 0 16px;overflow:hidden}}
 .cap{{padding:12px 14px;font-weight:600}}.card img{{width:100%;height:auto;display:block;background:#0b0f14}}
-.chips{{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px 14px}}.chip{{font-size:12.5px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;background:#1a2430}}
+.chips{{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px 14px}}.chip{{font-size:12.5px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;background:var(--chip)}}
 .chip.g{{background:var(--good)}}.chip.b{{background:var(--bad)}}.live{{font-size:11px;border:1px solid var(--ice);color:var(--ice);border-radius:6px;padding:1px 6px;margin-left:6px}}
 table{{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}}td,th{{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}}
 .wrap{{overflow-x:auto}}
-</style></head><body>
+</style>
+<script src="../../olympus/gate-nav.js?v=g29" defer></script><!-- the way home + the Renaissance frame (research/ is a current app since 12-22) -->
+</head><body>
 <header><h1>LIT chart autopsy</h1><div class="note">Paper research 2026-12-21. Replay of the live LIT settings on the repo's NQ bars; $ at 1 micro unless marked live. Tap a chart to zoom.</div>
 <ol>{top}</ol>
 <div class="wrap"><table><tr><th>Fact</th><th>Streak</th><th>2026 normal</th><th>p</th></tr>{rows}</table></div></header>
-<nav>{nav}<button data-f="all" class="on">All</button></nav>
+<nav class="flt">{nav}<button data-f="all" class="on">All</button></nav>
 <main>{''.join(cards)}</main>
 <script>
-document.querySelectorAll('nav button').forEach(function(b){{b.onclick=function(){{
-var f=b.dataset.f;document.querySelectorAll('nav button').forEach(function(x){{x.classList.toggle('on',x===b)}});
+document.querySelectorAll('nav.flt button').forEach(function(b){{b.onclick=function(){{
+var f=b.dataset.f;document.querySelectorAll('nav.flt button').forEach(function(x){{x.classList.toggle('on',x===b)}});
 document.querySelectorAll('.card').forEach(function(c){{c.style.display=(f==='all'||c.dataset.set===f)?'':'none'}});
 document.querySelectorAll('main h2').forEach(function(h){{h.style.display=(f==='all'||h.id===f)?'':'none'}});window.scrollTo(0,0);}}}});
 </script></body></html>

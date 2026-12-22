@@ -47,7 +47,7 @@ def read(rel):
 
 
 # the folders of the current app (olympus/gate-nav.js KEEP) and the old navigation shells
-KEEP = re.compile(r"^(renaissance|nq|journal|ledger|planner|jarvis|business|settings|kalshi|agency|alerts|widget|pc|aether)$")   # oracle/ retired 12-18
+KEEP = re.compile(r"^(renaissance|nq|journal|ledger|planner|jarvis|business|settings|kalshi|agency|alerts|widget|pc|aether|research)$")   # oracle/ retired 12-18; research/ (Foundry, LIT autopsy) current since 2026-12-22
 # the current tool pages that wear the new frame (renaissance/chrome.js): the KEEP folders but renaissance/ itself (its own frame), the
 # old JARVIS shell, aether/ (a 3D view) and the public client pages (agency demos, audits, showcase, factory, the caller portal)
 FRAMED = re.compile(r"^(nq|journal|ledger|planner|jarvis|business|settings|kalshi|agency|alerts|widget|pc)$")

@@ -18,7 +18,7 @@
   var framed = (function () { try { return w.top !== w; } catch (e) { return true; } })();
   var root = (function () { try { return new w.URL('../', me && me.src ? me.src : w.location.href).href; } catch (e) { return '../'; } })();
   var GATE = root + 'renaissance/home.html';   // RENAISSANCE 12-08: Home = the new Olympus; other old apps open it
-  var KEEP = /^(renaissance|nq|journal|ledger|planner|jarvis|business|settings|kalshi|agency|alerts|widget|pc)$/;   // oracle/ retired 12-18 (Archived): a person goes Home
+  var KEEP = /^(renaissance|nq|journal|ledger|planner|jarvis|business|settings|kalshi|agency|alerts|widget|pc|research)$/;   // research/ = the Foundry + LIT autopsy (current, 12-22); oracle/ retired 12-18 (Archived): a person goes Home
   if (!framed && !/[?&]stay=1/.test(w.location.search || '') && !(w.navigator && w.navigator.webdriver)) {
     var top1 = (w.location.href.indexOf(root) === 0 ? w.location.href.slice(root.length) : '').split(/[\/?#]/)[0];
     if (top1 && !/\./.test(top1) && !KEEP.test(top1)) { try { w.OLYMPUS_GATE_NAV = 1; w.location.replace(GATE + '?from=' + encodeURIComponent(top1)); return; } catch (e) {} }

@@ -53,7 +53,9 @@ def static():
     # day-olyorg 2026-12-07 (owner: "very unorganized"): Home = search, Right now, shortcuts, groups; the hero band moved under the 8 group cards
     check("a. Home: the hero is a band under the 8 group cards (search, Right now and the shortcuts come first)", re.search(r'<nav class="g-agrid".*?</nav>\s*<div class="g-pillars"[^>]*>\s*<section class="phero band"', pages["gate"], re.S) is not None)
     check("a. Zenith: hero.css loads without blocking the first paint; NQ: hero.js brings it (its frame waits hidden until styled)",
-          'hero.css?v=c4" media="print" onload=' in pages["zenith"] and "hero.css" not in pages["nq"] and 'data-toast="0" aria-label="The Four Pillars" hidden>' in pages["nq"])
+          # 12-22: NQ has its own nqhero.css + pillarstrip.css (and a comment naming the Greek pillars/hero.css): what counts is that no link loads pillars/hero.css;
+          # owner 2026-12-07: BLITZ retired off the pillars -> the frame is labelled "The Pillars" (3 of them), not "The Four Pillars"
+          'hero.css?v=c4" media="print" onload=' in pages["zenith"] and not re.search(r'<link[^>]+href="[^"]*pillars/hero\.css', pages["nq"]) and 'data-toast="0" aria-label="The Pillars" hidden>' in pages["nq"])
     check("a. NQ: no toast there (data-toast=0)", 'data-toast="0"' in pages["nq"])
     js = {f: read("pillars", f) for f in ("hero.js", "nightfx.js", "livefx.js", "hero.css")}
     code = re.sub(r"/\*.*?\*/|(?<![:'\"])//[^\n]*", "", "\n".join(js.values()), flags=re.S)
@@ -119,17 +121,19 @@ def browser():
     errs = [e for k in ("gateErrors", "zenErrors", "nqErrors", "pillarsErrors", "accErrors", "brainErrors") for e in (o.get(k) or [])]
     check("b. no page error on Home, Zenith, NQ, Pillars, Accounts, Brain", not errs, errs[:4])
     G = o.get("gate") or {}
-    check("b. Home: the hero band at the top (under the title), live, 3D, 4 chips to their pillars (BLITZ 'built · OFF': the owner's pillar), every tap >= 44 px",
-          G.get("live") == "1" and G.get("top", 999) < 160 and G.get("mode") == "3d" and [c.split("|")[0] for c in G.get("chips", [])] == ["lit", "atlas", "blitz", "of"]
-          and all("#" + c.split("|")[0] == c.split("|")[1] for c in G.get("chips", [])) and G.get("small") == 0, G)
+    # day-olyorg 2026-12-07: the band sits under the 8 group cards (static check above), so its 3D mounts once scrolled to (IntersectionObserver): measured after a scroll;
+    # owner 2026-12-07: BLITZ retired off the pillars -> 3 chips (LIT, ATLAS, POSEIDON)
+    check("b. Home: the hero band (under the groups), live, 3D once on screen, 3 chips to their pillars (BLITZ retired 12-07), every tap >= 44 px",
+          G.get("live") == "1" and G.get("h", 0) > 0 and not G.get("hidden") and o.get("gateMode") == "3d" and [c.split("|")[0] for c in G.get("chips", [])] == ["lit", "atlas", "of"]
+          and all("#" + c.split("|")[0] == c.split("|")[1] for c in G.get("chips", [])) and G.get("small") == 0, (G, o.get("gateMode")))
     check("b. Home: the search and the Right now strip on the first 390 x 844 screen (day-olyorg: the groups follow); no sideways scroll", o.get("gateNow", 999) <= 844 and o.get("gateWide") is False, (o.get("gateNow"), o.get("gateMore")))
     check("b. Home: the 'What's new: The Four Pillars' toast the first time, not the second", (o.get("toast1") or "").startswith("What's new: The Four Pillars") and o.get("toast2") is False, (o.get("toast1"), o.get("toast2")))
     Z = o.get("zen") or {}
-    check("b. Zenith: the big hero on Today (live, 3D, 4 chips), hidden on another route, back on Today",
-          Z.get("live") == "1" and not Z.get("hidden") and Z.get("mode") == "3d" and len(Z.get("chips", [])) == 4 and o.get("zenOther") is True and o.get("zenBack") is False, (Z, o.get("zenOther"), o.get("zenBack")))
+    check("b. Zenith: the big hero on Today (live, 3D, 3 chips: BLITZ retired 12-07), hidden on another route, back on Today",
+          Z.get("live") == "1" and not Z.get("hidden") and Z.get("mode") == "3d" and len(Z.get("chips", [])) == 3 and o.get("zenOther") is True and o.get("zenBack") is False, (Z, o.get("zenOther"), o.get("zenBack")))
     N = o.get("nq") or {}
-    check("b. NQ: the hero (live, 4 chips, taps >= 44 px), no toast, no pillars / lab / insights data file read",
-          N.get("live") == "1" and len(N.get("chips", [])) == 4 and N.get("small") == 0 and o.get("nqToast") is False and o.get("nqData") == [], (N, o.get("nqToast"), o.get("nqData")))
+    check("b. NQ: the hero (live, 3 chips: BLITZ retired 12-07, taps >= 44 px), no toast, no pillars / lab / insights data file read",
+          N.get("live") == "1" and len(N.get("chips", [])) == 3 and N.get("small") == 0 and o.get("nqToast") is False and o.get("nqData") == [], (N, o.get("nqToast"), o.get("nqData")))
     F = o.get("fx") or {}
     check("b. Pillars: the particle field behind the content (z -1, no taps, body transparent), <= 90 motes, drawing; the tabs still take taps",
           F.get("canvas") and F.get("z") == "-1" and F.get("pe") == "none" and (F.get("stats") or {}).get("motes", 99) <= 90 and (F.get("stats") or {}).get("frames", 0) > 10

@@ -11,17 +11,21 @@ const out = {};
     return { top: Math.round(r.top), h: Math.round(r.height), hidden: h.hidden, live: h.dataset.live, mode: st && st.dataset.mode, chips: [...h.querySelectorAll('.pc')].map((a) => a.dataset.p + '|' + a.getAttribute('href').replace(/^.*\/pillars\//, '') + '|' + a.textContent),
       small: [...h.querySelectorAll('a')].filter((a) => { const q = a.getBoundingClientRect(); return q.width && (q.width < 44 || q.height < 44); }).length }; }, sel);
   try {
-    // ---- the Olympus Home (gate): the hero band, the toast once, the 6 dashboards still on the first screen ----
+    // ---- the Olympus Home (gate): the hero band, the toast once, the 6 dashboards still on the first screen (?mode=terminal = the classic Home; 12-22) ----
     let ctx = await ctxOf();
-    let { p, errs } = await go(ctx, '/gate/?fx=3d', 4500);
+    let { p, errs } = await go(ctx, '/gate/?fx=3d&mode=terminal', 4500);
     out.gate = await hero(p, '#pillarsHero');
+    // day-olyorg 12-07: the band is under the groups; its 3D mounts once on screen (IntersectionObserver): scroll to it, read the mode, scroll back
+    await p.evaluate(() => document.getElementById('pillarsHero').scrollIntoView({ block: 'center' })); await p.waitForTimeout(3000);
+    out.gateMode = await p.evaluate(() => { const st = document.querySelector('#pillarsHero .ph-stage'); return st && st.dataset.mode; });
+    await p.evaluate(() => window.scrollTo(0, 0)); await p.waitForTimeout(300);
     out.gateMore = await p.evaluate(() => Math.round(document.getElementById('moreBtn').getBoundingClientRect().bottom));
     out.gateNow = await p.evaluate(() => { const e = document.getElementById('rnow'); return e ? Math.round(e.getBoundingClientRect().bottom) : 999; });   // day-olyorg: the Right now strip
     out.toast1 = await p.evaluate(() => { const t = document.getElementById('pillarsNew'); return t ? t.textContent : null; });
     out.gateWide = await p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
     if (SHOTS) await p.screenshot({ path: SHOTS + '/1_home_hero_toast.png' });
     out.gateErrors = errs; await p.close();
-    ({ p, errs } = await go(ctx, '/gate/?fx=3d', 3000));
+    ({ p, errs } = await go(ctx, '/gate/?fx=3d&mode=terminal', 3000));
     out.toast2 = await p.evaluate(() => !!document.getElementById('pillarsNew'));
     if (SHOTS) await p.screenshot({ path: SHOTS + '/2_home_hero.png' });
     await p.close(); await ctx.close();
