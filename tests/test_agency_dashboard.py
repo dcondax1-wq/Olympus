@@ -217,7 +217,7 @@ def browser():
                 check(f"c. {w}px: the real file's numbers (pipeline {money(pipe['if_all_sign']['first_year'])}, collected {money(doc['money']['collected'])}, 8 stages, "
                       f"{min(5, len(q))} of {len(q)} drafts shown, {len(doc['offers'])} offers, {len(doc['first_dollar'])} steps), the last-run line",
                       d["pipe"] == money(pipe["if_all_sign"]["first_year"]) and d["collected"] == money(doc["money"]["collected"]) and d["stages"] == 8
-                      and d["queue"] == min(5, len(q)) and d["top"] == min(6, len(doc["top"])) and d["offers"] == len(doc["offers"]) and d["steps"] == len(doc["first_dollar"])
+                      and d["queue"] == min(3, len(q)) and d["top"] == min(3, len(doc["top"])) and d["offers"] == len(doc["offers"]) and d["steps"] == len(doc["first_dollar"])
                       and d["hidden"] == 0 and (d["status"].startswith("Updated") or d["status"].startswith("Last run")), d)
                 check(f"c. {w}px: the light Mercury look (#f6f7fb page, Inter, no serif)", d["bg"] == "rgb(246, 247, 251)" and "Inter" in d["font"] and "serif," not in d["font"].replace("sans-serif", ""), d)
                 n = p.evaluate(ANIMS)

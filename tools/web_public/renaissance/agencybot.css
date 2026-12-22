@@ -4,7 +4,7 @@
 
 .ab-page [hidden] { display: none !important; }
 .ab-page .m-subnav a { min-height: 44px; }
-.ab-page .m-over { font-size: 12px; line-height: 16px; letter-spacing: .1em; }
+.ab-page .m-over { font-size: 13px; line-height: 16px; letter-spacing: .06em; }
 .tabbar a { font-size: 12px; }
 .ab-page code { font: 500 13px/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace; background: var(--surface2); border-radius: 6px; padding: 1px 6px; overflow-wrap: anywhere; }
 .m-pill.live { background: #E5F5EC; color: #11643F; }
@@ -65,7 +65,7 @@
 .ab-btn-3 { background: transparent; color: #2453B8; text-decoration: underline; text-underline-offset: 3px; padding: 0 10px; }
 
 /* ---------- small labels (never a tap target) ---------- */
-.ab-chip { display: inline-flex; align-items: center; min-height: 24px; padding: 2px 10px; border-radius: 999px; font-size: 12px; line-height: 16px; font-weight: 600; white-space: nowrap; }
+.ab-chip { display: inline-flex; align-items: center; min-height: 24px; padding: 2px 10px; border-radius: 999px; font-size: 13px; line-height: 16px; font-weight: 600; white-space: nowrap; }
 .ab-chip.blue { background: #E6EFFE; color: #1F4FA3; }
 .ab-chip.red { background: #FDECEC; color: #A12A2A; }
 .ab-chip.orange { background: #FFF1E6; color: #8F3F07; }
@@ -103,7 +103,7 @@
 .ab-lead-meta { font-size: 13px; line-height: 18px; color: var(--muted); }
 .ab-score { min-width: 52px; padding: 4px 8px; border-radius: 10px; display: grid; justify-items: center; background: #E6EFFE; color: #1F4FA3; font-variant-numeric: tabular-nums; }
 .ab-score b { font-size: 16px; line-height: 20px; font-weight: 700; }
-.ab-score small { font-size: 12px; line-height: 14px; font-weight: 600; }
+.ab-score small { font-size: 13px; line-height: 14px; font-weight: 600; }
 .ab-why { margin: 0; padding: 0 0 0 18px; font-size: 13px; line-height: 19px; color: #3F4657; display: grid; gap: 2px; }
 .ab-lead-pkg { font-size: 14px; line-height: 20px; font-variant-numeric: tabular-nums; }
 .ab-lead-pkg b { font-weight: 600; }
