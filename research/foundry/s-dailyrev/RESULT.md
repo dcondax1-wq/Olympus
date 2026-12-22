@@ -44,3 +44,18 @@ but nothing to add). Month share max: D1 0.30, D2 0.58, D3 0.53, D4 0.42.
 
 Re-run (adds ES 2021-25 when the PC history is in `data/ltf/<SYM>NT_1m.csv`):
 `python -X utf8 research/foundry/s-dailyrev/run.py`
+
+## Addendum: judged on the MFFU form (lead note 2026-12-22)
+The lead asked that the judged form be the one that fits MFFU: signal at the 16:00 close, entry at the 18:00 ET session open,
+flat by 15:55 the next session, never over a weekend. That is the L form, which was already in PREREG 875084d4 before any run.
+Its full gauntlet is `judge_L.py` -> `results_L.json`. The L neighbours were added after the run as sensitivity only (+8
+variants, 28 in all, DSR uses 28). The multi-day rows above are now reference rows only (prop_note: does not fit MFFU).
+**Still 0 STRONG / 0 WATCH / 4 FAIL.** prop_note: fits every MFFU account.
+
+| MFFU form | tr/wk | net $ (and $/mo) 2021-25 / 2026H1 / Jul-Oct16 / FRESH | max DD 2021-25 | placebo side / time | DSR | 50K / 25K pass (days) | why FAIL |
+|---|---|---|---|---|---|---|---|
+| D4L IBS | 2.4 | +8,953 (177) / -3,366 / +1,605 / +2,866 (1,407) | $8,307 | 0.21 / 0.040 | 0.09 | 33% (41) / 36% (14) | 2026H1 loses, PF 2021-25 1.10, side placebo |
+| D1L RSI(2) | 0.4 | +1,856 (37) / -463 / +780 / +2,200 | $4,312 | 0.27 / 0.010 | 0.08 | 13% (81) / 34% (48) | 2026H1 loses, neighbour 2 loses 2021-25 |
+| D2L Double 7s | 1.5 | +5,818 (115) / +6,271 / -3,373 / -6,215 | $5,819 | 0.35 / 0.15 | 0.03 | 32% (51) / 37% (19) | loses Jul-Oct and fresh |
+| D3L 3-Day H/L | 0.4 | -127 / +863 / -1,044 / +1,129 | $4,503 | 0.40 / 0.16 | 0.03 | 5% / 22% | loses 2021-25 and Jul-Oct |
+Correlation with live LIT / ATLAS days: -0.08 to +0.02.
