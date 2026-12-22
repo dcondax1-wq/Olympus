@@ -1,0 +1,77 @@
+/* night-1222-d-data (design wave, owner 12-21: "over congested ... too many effects ... make it look professional"): the calm layer for
+   the nine 3D data hubs (NOT the Scout: its own lane). Loaded after hubs.css / hubs2.css / the hub's own sheet. Nothing is removed:
+   every number, line and control stays; the sheet scrolls inside itself on a phone so the 3D view keeps the top half.
+   - one ambient effect per screen = the 3D scene itself; the pulsing dots, glows and the selection pulse stop
+   - no blur over the moving 3D (iPhone 60 fps): solid glass instead of backdrop-filter
+   - type: nothing under 12px, labels in sentence case, tabular numbers; spacing on 4 / 8 / 12 / 16 / 24 */
+
+body.hub {
+  --hub-glass: rgba(8, 10, 13, 0.9);
+  --hub-dim: #AEB5C0;
+}
+:where(:root[data-theme="light"]) body.hub { --hub-glass: rgba(255, 255, 255, 0.95); --hub-dim: #444C59; }
+
+/* solid glass: no blur over the moving 3D view */
+body.hub :is(.hub-back, .hub-card, a.hub-scout, .hub-detail, .hub-hint) { -webkit-backdrop-filter: none; backdrop-filter: none; }
+body.hub .hub-card { box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5); }
+body.hub .hub-back { background: var(--hub-glass); }
+
+/* top bar: where you are, readable */
+body.hub .hub-where { font-size: 12px; line-height: 16px; letter-spacing: .04em; text-transform: none; }
+
+/* the 'Scout found' strip: a quiet line, no glow, no pulse, no slide-in */
+body.hub a.hub-scout { animation: none; box-shadow: inset 2px 0 0 var(--hub-acc); padding: 8px 32px 8px 12px; }
+body.hub .hub-scout-k { font-size: 12px; line-height: 16px; letter-spacing: .02em; text-transform: none; }
+body.hub .hub-scout-k i { animation: none; box-shadow: none; }
+body.hub .hub-scout-t { font-size: 13px; line-height: 18px; }
+body.hub a.hub-scout::after { top: 50%; transform: translateY(-50%); font-size: 16px; }
+
+/* the 'drag to turn' hint */
+body.hub .hub-hint { font-size: 12px; line-height: 16px; letter-spacing: .02em; text-transform: none; }
+
+/* the sheet: one title + one number first, then the lines; small labels in sentence case */
+body.hub .hub-card { padding: 16px 16px 0; }
+body.hub .hub-kick { font-size: 12px; line-height: 16px; letter-spacing: .02em; text-transform: none; }
+body.hub .hub-big small { font-size: 12px; line-height: 16px; letter-spacing: .02em; text-transform: none; }
+body.hub .hub-cap { font-size: 13px; line-height: 20px; }
+body.hub .hub-one { margin-top: 12px; padding: 8px 12px; border-radius: 8px; font-size: 13px; line-height: 20px; }
+body.hub .hub-one b, body.hub .hub-means b { font-size: 12px; letter-spacing: .02em; text-transform: none; margin-right: 6px; }
+body.hub .hub-means { font-size: 13px; line-height: 20px; margin-top: 8px; }
+body.hub .hub-stats { gap: 12px; margin-top: 16px; padding-top: 12px; }
+body.hub .hub-stats b { font-size: 14px; line-height: 20px; }
+body.hub .hub-stats span { font-size: 12px; line-height: 16px; letter-spacing: .01em; text-transform: none; }
+body.hub .hub-scrub-k { font-size: 12px; line-height: 16px; letter-spacing: .02em; text-transform: none; }
+body.hub .hub-scrub output { font-size: 13px; }
+body.hub :is(.hub-fresh, .hub-right) { font-size: 12px; line-height: 16px; letter-spacing: .02em; text-transform: none; }
+body.hub :is(.hub-fresh.is-fresh, .hub-fresh.is-aging, .hub-fresh.is-stale) i { box-shadow: none; }
+body.hub :is(.hub-right-k, .hub-right-h) { font-size: 12px; line-height: 16px; }
+body.hub .hub-right-list li b { font-size: 12px; letter-spacing: .02em; text-transform: none; }
+body.hub .hub-right-list li em { font-size: 12px; }
+body.hub .hub-nav a { font-size: 12px; letter-spacing: .04em; text-transform: none; }
+body.hub .hub-dots i.on { width: 16px; }
+
+/* the detail card a tap opens: no glow pulse on the picked point */
+body.hub .hub-detail { box-shadow: inset 0 2px 0 var(--d-c, var(--hub-acc)), 0 8px 32px rgba(0, 0, 0, 0.5); }
+body.hub .hub-detail-k { font-size: 12px; line-height: 16px; letter-spacing: .02em; text-transform: none; }
+body.hub .hub-detail dt { font-size: 12px; letter-spacing: .02em; text-transform: none; }
+body.hub .hub-detail dd, body.hub .hub-detail-n { font-size: 13px; line-height: 18px; }
+body.hub .hub-sel.is-on { animation: none; box-shadow: 0 0 0 1px rgba(0, 0, 0, .5); }
+
+/* 3D labels: no glow halo, readable size */
+body.hub .hub-tag { font-size: 11px; letter-spacing: .04em; }
+body.hub .hub-tag::before { box-shadow: none; }
+
+/* earnings chips / rates: no glow dots */
+body.hub .er-chip b::before { box-shadow: none; }
+
+/* phone: the sheet keeps to the bottom half and scrolls inside; the hub arrows stay pinned at its foot */
+@media (max-width: 899px) {
+  body.hub .hub-card { max-height: min(54vh, 54dvh); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  body.hub .hub-card::-webkit-scrollbar { display: none; }
+  body.hub .hub-nav { position: sticky; bottom: 0; margin: 8px -16px 0; padding: 0 12px; background: var(--hub-glass); border-top: 1px solid var(--hub-hair); }
+  body.hub .hub-scout-t { -webkit-line-clamp: 1; }
+}
+@media (max-width: 899px) and (max-height: 700px) { body.hub .hub-card { max-height: 50vh; } }
+body.hub .hub-row { min-width: 0; }
+body.hub .hub-big { min-width: 0; flex: 0 1 auto; }
+body.hub .hub-big small { white-space: normal; max-width: 16ch; margin-left: auto; }

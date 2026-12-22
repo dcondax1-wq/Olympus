@@ -252,7 +252,7 @@ async function start() {
     if (HUD) HUD.observe(document);
     $('#dtHeroSub').textContent = 'The graph did not load. Tap to open it full screen.'; D.err = D.err || String(kg.reason);
   }
-  if (HUD) dtWave();                                                              // endless effect 2 of 2: the green wave band
+  // night-1222-d-data: ONE ambient effect per screen (design wave): the hero's slow drift stays, the green particle wave band is off (dtWave kept)
   D.ready = true;
 }
 /* the green wave in the page's own green (--hud-green: neon at night, a deep green on white), redrawn when light / dark flips */

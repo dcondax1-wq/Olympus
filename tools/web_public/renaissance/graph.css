@@ -250,3 +250,6 @@ a { color: var(--accent); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; scroll-behavior: auto !important; }
 }
+
+/* night-1222-d-data (design wave): nothing under 12px on the Knowledge Graph's panes and status line */
+.kg-results .g, .kg-leaf small, .kg-more, .kg-gcount, .kg-legend, .kg-sec-h small, .kg-sec-sub, .kg-stat span, .kg-row small, .kg-ghead { font-size: 12px; }

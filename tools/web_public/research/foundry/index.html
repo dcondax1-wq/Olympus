@@ -109,7 +109,7 @@ a{color:var(--ice)}
     $('gen').textContent = 'Built ' + (lb.generated || '?') + (lb.lanes && lb.lanes.length ? ' from lanes: ' + lb.lanes.join(', ') : '') + '.';
   }
   window.FOUNDRY_RENDER = render;
-  fetch('leaderboard.json', {cache: 'no-store'}).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+  fetch('leaderboard.json', {cache: 'no-store'}).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }).then(function (t) { return JSON.parse(t.replace(/:\s*(-?)Infinity\b/g, ': "$1inf"')); })   /* night-1222-d-data: a PF with no losses is written as a bare Infinity (not valid JSON): read it as 'inf' */
     .then(render).catch(function (e) {
       $('err').style.display = 'block'; $('err').textContent = 'Could not load the leaderboard (' + e.message + ').'; $('surv').innerHTML = '';
     });
