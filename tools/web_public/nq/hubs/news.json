@@ -1,13 +1,13 @@
 {
  "id": "news",
  "title": "News reactions",
- "asof": "2026-12-20T21:42 ET",
- "headline": "Next big one: Jobless claims Thu 08:30 ET - 4 times in 5 NQ runs less than 130 pts ($260 per MNQ) within the hour; size it, don't guess its direction.",
+ "asof": "2026-12-21T21:41 ET",
+ "headline": "Next big one: Jobless claims Thu 08:30 ET - 4 times in 5 NQ runs less than 129 pts ($257 per MNQ) within the hour; size it, don't guess its direction.",
  "today": [
   {
    "k": "Thu Dec 24 08:30 ET - Jobless claims",
-   "v": "15 min: half the time it runs 55+ pts, 4 in 5 under 89; 60 min: 82 / 130 pts",
-   "why": "243 past releases. 60-min run p50 82 pts ($163/MNQ), p80 130 pts ($260/MNQ). First 5-min move continued 49% / faded 37% by 60 min; settles in ~10 min; both sides of the pre-news 30-min range taken 40%; day range 1.04x ATR. Direction: not forecast (no surprise data)."
+   "v": "15 min: half the time it runs 54+ pts, 4 in 5 under 88; 60 min: 81 / 129 pts",
+   "why": "243 past releases. 60-min run p50 81 pts ($162/MNQ), p80 129 pts ($257/MNQ). First 5-min move continued 49% / faded 37% by 60 min; settles in ~10 min; both sides of the pre-news 30-min range taken 40%; day range 1.04x ATR. Direction: not forecast (no surprise data)."
   },
   {
    "k": "Bot news window",
@@ -222,7 +222,7 @@
  },
  "src": "tools/hubs/build_news.py",
  "method": "Event study on NQ 1m/5m futures bars at every dated US release in the repo calendar (Oct 2021 ->); bands = walk-forward percentiles of prior same-kind runs / sqrt(ATR14) x sqrt(today's ATR14).",
- "atr14": 768.0,
+ "atr14": 753.6,
  "kinds": {
   "cpi": {
    "n": 37,
