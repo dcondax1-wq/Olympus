@@ -121,3 +121,5 @@ html:root main#app > #list:empty { min-height: 60vh; }
 .bizfold > .card { margin: 0; }
 .foot { font-size: 13px; }
 @media (prefers-reduced-motion: reduce) { .bizfold > summary::after { transition: none; } }
+/* f-qa 12-22 (iPhone 390 px): the decide card's "Why and the numbers" fold is a 44 px target (it was 40) */
+.dc-more > summary { min-height: 44px; box-sizing: border-box; padding-block: 12px; cursor: pointer; }

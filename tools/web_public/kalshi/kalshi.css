@@ -969,7 +969,7 @@ html.framed .note.sample { top: 56px; }
 .k8e-g span:nth-child(3n) { font-size: 0.75rem; opacity: .75; text-align: right; }
 .k8e-g b { font-variant-numeric: tabular-nums; text-align: right; }
 .k8e-g b.ok, .k8e-v.ok b { color: var(--ok); } .k8e-g b.watch, .k8e-v.watch b { color: var(--warn); } .k8e-g b.off, .k8e-v.off b { color: var(--bad); }
-.k8e-v { margin: 5px 0 2px !important; font-size: 0.8438rem; }
+.k8e-v { margin: 5px 0 2px !important; font-size: 0.8438rem; white-space: normal; overflow-wrap: anywhere; }   /* f-qa 12-22: the status class .off (nowrap, line 84) made "OFF line crossed ..." 632 px wide = sideways scroll */
 .k8e-v b { font: 800 0.875rem/1.2 var(--fh); margin-right: 4px; }
 /* the Kalshi home (2026-11-18): what we tested, the other Kalshi apps, the bar; phone first, rows at least 44 px */
 .khub { display: block; margin-top: 8px; }

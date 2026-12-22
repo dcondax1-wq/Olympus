@@ -258,6 +258,8 @@ def crawl_one(br, base, app, vp, args, shots):
     ctx = br.new_context(viewport={"width": w, "height": h}, device_scale_factor=args.dpr, has_touch=True, is_mobile=bool(args.iphone),
                          **({"reduced_motion": "reduce"} if args.reduced else {}))
     ctx.add_init_script(INIT)
+    if getattr(args, "theme", None):                                          # the one light/dark choice (renaissance/theme.js)
+        ctx.add_init_script("try{localStorage.setItem('ren.theme',%r)}catch(e){}" % args.theme)
     p = ctx.new_page()
     row = {"app": app, "vp": vp, "errors": [], "failed": [], "http": [], "notes": []}
     local_host = re.sub(r"^https?://", "", base).split("/")[0]
@@ -267,7 +269,7 @@ def crawl_one(br, base, app, vp, args, shots):
     p.on("response", lambda r: row["http"].append(f"{r.status} {r.url[:100]}") if r.status >= 400 and "favicon" not in r.url else None)
     if args.offline:
         p.route("**/*", lambda rt: rt.continue_() if local_host in rt.request.url or rt.request.url.startswith(("data:", "blob:")) else rt.abort())
-    url = f"{base}{app}/?" + ("intro=1&" if args.intro else "") + (f"q={args.q}" if args.q else "")
+    url = f"{base}{app}{'' if app.endswith('.html') else '/'}?" + ("intro=1&" if args.intro else "") + (f"q={args.q}" if args.q else "")
     t0 = time.time()
     try:
         p.goto(url, timeout=90000)
@@ -407,6 +409,7 @@ def main(argv=None):
     ap.add_argument("--click-all", action="store_true", help="scroll to and click every visible control (folded sections opened), report the dead ones")
     ap.add_argument("--click-cap", type=int, default=300, help="most controls looked at per round (default 300)")
     ap.add_argument("--wait", type=float, default=6.0, help="seconds to let each app settle")
+    ap.add_argument("--theme", choices=["light", "dark"], help="force the light/dark choice (localStorage ren.theme) before each page loads")
     ap.add_argument("--out", help="folder for table.md and table.json")
     ap.add_argument("--shots", help="folder for one JPEG per run")
     args = ap.parse_args(argv)

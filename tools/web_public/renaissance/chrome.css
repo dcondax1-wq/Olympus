@@ -19,6 +19,13 @@
   --oc-chip: rgba(23, 26, 43, .04); --oc-chip-line: #e5e7ef;
   --thm-ink: #171a2b; --thm-line: #c9cdd9; --thm-bg: rgba(255, 255, 255, .7); --thm-focus: #6259d9;
 }
+/* f-qa 12-22: a page with its own light palette (<html data-oc-native>: Quant Terminal, Replay Trainer) is never shown as its negative:
+   in light it wears the light frame over its own light tokens (before: the page was flipped twice, chart white, panels black, 1.3:1 back link) */
+:root[data-oc][data-oc-native][data-scheme="light"] {
+  --oc-bg: rgba(255, 255, 255, .9); --oc-line: #dfe2e6; --oc-ink: #121417; --oc-soft: #2f3338; --oc-off: #5d6269; --oc-on: #1f78c1;
+  --oc-chip: rgba(18, 20, 23, .04); --oc-chip-line: #d6d9de;
+  --thm-ink: #121417; --thm-line: #b9bdc3; --thm-bg: rgba(255, 255, 255, .75); --thm-focus: #1f78c1;
+}
 :root[data-oc][data-oc-base="light"][data-rs="wc"] {
   --oc-bg: rgba(255, 255, 255, .97); --oc-line: #e1e3e6; --oc-ink: #101010; --oc-soft: #34383d; --oc-off: #60656c; --oc-on: #101010;
   --thm-focus: #101010;
@@ -91,9 +98,9 @@ nav.oc-tabbar a:focus-visible { outline: 2px solid var(--oc-on); outline-offset:
 
 /* ---------------------------------------------------------------- the other scheme: the page as its negative (on screen; paper prints as drawn) */
 @media screen {
-  :root[data-oc]:not([data-oc-base="light"])[data-scheme="light"] { filter: invert(1) hue-rotate(180deg); color-scheme: dark !important; }
-  :root[data-oc][data-oc-base="light"][data-scheme="dark"] { filter: invert(1) hue-rotate(180deg); color-scheme: light !important; }
+  :root[data-oc]:not([data-oc-base="light"]):not([data-oc-native])[data-scheme="light"] { filter: invert(1) hue-rotate(180deg); color-scheme: dark !important; }
+  :root[data-oc][data-oc-base="light"]:not([data-oc-native])[data-scheme="dark"] { filter: invert(1) hue-rotate(180deg); color-scheme: light !important; }
   /* turned back (shown as drawn): pictures, films, canvases, frames, the 3D cards, anything marked data-oc-keep (once: not inside one) */
-  :root[data-oc]:is(:not([data-oc-base="light"])[data-scheme="light"], [data-oc-base="light"][data-scheme="dark"])
+  :root[data-oc]:not([data-oc-native]):is(:not([data-oc-base="light"])[data-scheme="light"], [data-oc-base="light"][data-scheme="dark"])
     :is(img, video, canvas, iframe, object, embed, picture, .d3-host, [data-oc-keep]):not(:is(picture, .d3-host, [data-oc-keep]) *) { filter: invert(1) hue-rotate(180deg) !important; }
 }

@@ -21,7 +21,7 @@ html.wd-boot #wdCanvas { opacity: 0; }
 .wd-title b i { font-style: normal; color: var(--wd-gold); letter-spacing: 0.2em; }
 .wd-title span { display: block; font-size: 12px; color: var(--wd-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
 .wd-title span[data-tone="up"] { color: var(--wd-up); } .wd-title span[data-tone="warn"] { color: var(--wd-warn); } .wd-title span[data-tone="down"] { color: var(--wd-down); }
-.wd-btn { display: inline-flex; align-items: center; gap: 4px; height: 36px; padding: 0 12px; border-radius: 18px; border: 1px solid var(--wd-line);
+.wd-btn { display: inline-flex; align-items: center; gap: 4px; height: 44px; padding: 0 12px; border-radius: 22px; border: 1px solid var(--wd-line);
   background: var(--wd-glass); color: var(--wd-ink); font: 600 13px/1 inherit; font-family: inherit; text-decoration: none; cursor: pointer;
   -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06); }
 .wd-btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
