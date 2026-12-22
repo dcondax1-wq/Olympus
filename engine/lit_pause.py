@@ -131,7 +131,8 @@ def in_post(post) -> bool:
     try:
         p = post if isinstance(post, dict) else {}
         for ms in (p.get("model_state"), (p.get("pc") or {}).get("model_state") if isinstance(p.get("pc"), dict) else None):
-            if isinstance(ms, str) and ms.startswith(TAG):
+            # fix wave 12-22: an active entry pause puts "Paused until ... | " in front (engine/entry_pause.headline)
+            if isinstance(ms, str) and (ms.startswith(TAG) or f" | {TAG}" in ms[:160]):
                 return True
     except Exception:  # noqa: BLE001
         pass

@@ -161,5 +161,12 @@ def light(lite, now) -> dict:
         lp = [_LPB] if _lp_in(j) else []
     except Exception:  # noqa: BLE001
         lp = []
+    try:                                     # fix wave 12-22: the owner's entry pause (post "ep") replaces "LIT paused - ATLAS trading"
+        from engine.entry_pause import from_post as _ep_head
+        eh = _ep_head(j)
+        if eh:
+            lp = [eh]
+    except Exception:  # noqa: BLE001
+        eh = None
     return {**base, "lvl": "warn" if warn else "ok", "text": " | ".join(["Bot ON"] + (warn or ([arm] if arm else [])) + lp + [heard]),
-            "why": warn, **({"lit_paused": True} if lp else {})}
+            "why": warn, **({"lit_paused": True} if lp and not eh else {}), **({"paused": eh} if eh else {})}

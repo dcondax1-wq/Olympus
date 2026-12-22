@@ -227,7 +227,7 @@ def need(b: dict) -> dict | None:
     if nt[0] == 0:
         return {"k": "nt", "t": "NinjaTrader is closed: open it on the PC and log in (self-heal also tries within the hour)"}
     if nt[1] == 0:
-        return {"k": "nt_conn", "t": "NinjaTrader is not connected: Connections > your MFFU connection (tick 'Connect on startup' once)"}
+        return {"k": "nt_conn", "t": "NinjaTrader is not connected: Connections > your MFFU connection"}
     acc = b.get("acc") or []
     bots = {p[0]: p for p in b.get("pl") or []}
     if any(bots.get(p, [None, None])[1] == "on" for p in ("LIT", "ATLAS")):
@@ -247,13 +247,9 @@ def need(b: dict) -> dict | None:
                                      "restart NinjaTrader (it rewrites its position files), or place 1 MNQ by hand"}
     if any(r[3] == 0 for r in acc):
         return {"k": "keepalive", "t": "Keep-alive is off for " + ", ".join(r[0] for r in acc if r[3] == 0) + ": KEEPALIVE_ON.bat on the PC"}
-    if nt[2] == 0:
-        # day-healthqa 2026-11-27: NinjaTrader's 'Connect on startup' read OFF (config.xml) and nothing above needed the owner. Today it is
-        # connected, but after any restart (Windows Update, a crash, self-heal reopening NinjaTrader) it would sit DISCONNECTED: no trade,
-        # and the 7-day keep-alive's order (MFFU closes an account after 7 days without a fill) would not reach MFFU. Last in the list:
-        # only when nothing more urgent is open. None (not readable) says nothing.
-        return {"k": "nt_auto", "t": "NinjaTrader 'Connect on startup' is OFF: Connections > Configure > your MFFU connection > tick "
-                                     "'Connect on startup' > OK (once), so a restart reconnects by itself"}
+    # fix wave 12-22 (LEDGER 12-21 17:10, owner: "It's not there I'm telling you"): the owner's NinjaTrader has no Connections >
+    # Configure (MFFU runs on the Simulation connection), so the old 'Connect on startup' ask (nt[2] == 0) was a click he cannot
+    # make. It is no longer a need; nt[2] stays in the block as information only.
     if b.get("sp") == 0:
         # f1-srvflag 2026-12-02: the port probe failed but the bot's own fresh heartbeat says it runs: nothing to do at the PC
         return {"k": "probe", "t": "PC report can't reach the bot's local page; the bot itself is running (nothing to do unless it stops reporting)"}

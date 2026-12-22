@@ -107,7 +107,7 @@ EXT_LAST = ("hd", "bf", "glog", "bx", "upd")   # hd (night-holdclose, ~120 B): h
 # "zl": ZEUS learned, the nightly line (engine/zeus_learn.read_tiny, <= 220 bytes) -> the ZEUS page's "ZEUS learned" card
 CORE_KEYS = ("eh", "v", "kind", "lite", "src", "t", "every_s", "host", "model_state", "price", "psym", "day_pnl", "pc_verdict", "pc", "reporter",
              "board", "accounts", "trimmed", "wp", "ar", "pulse", "p4", "ab", "df", "nt", "ods", "wb", "cv", "ex", "yd", "pw", "pb",
-             "nx", "stop", "dg")   # wp: the phone app's push set-up (engine/push.app_block: public keys, ~230 bytes)
+             "nx", "stop", "dg", "ep")   # ep (fix wave 12-22): the active entry pause {until, ka}, ~35 B, never cut; wp: the phone app's push set-up (engine/push.app_block: public keys, ~230 bytes)
 # ods (night-of 2026-12-07): POSEIDON drive-stack verdict computed on the PC (engine/of_drivestack, ~140 B) in the CORE: the 2-part ext is
 #   full (tr, pr, bf, upd ... are cut from every post on 12-06), and this is the only road its full-year answer has to the cloud; it is the
 #   FIRST thing _fit_core drops (never a money line)
@@ -958,6 +958,19 @@ def gather(now=None, root: str = ROOT, env=None, http=None, port=PORT_DEFAULT, f
         snap["ag"] = _ag.evaluate(root, snap, now, env=env, write=argus_write)
     except Exception:  # noqa: BLE001
         snap["ag"] = None
+    snap["k7_last"] = None                  # fix wave 12-22: the 7-day clocks this reporter last posted (keepalive_risk's fallback
+    try:                                    # when the bot's heartbeat is gone): data/pc_report/status_ext.json "k7"
+        for e in read_json(os.path.join(root, "data", "pc_report", "status_ext.json"), []) or []:
+            a = _d(_d(_d(e).get("x")).get("k7")).get("a") if isinstance(e, dict) else None
+            if isinstance(a, list) and a:
+                snap["k7_last"] = a
+    except Exception:  # noqa: BLE001
+        snap["k7_last"] = None
+    try:                                    # fix wave 12-22: the owner's ACTIVE entry pause ({"until": "YYYY-MM-DD", "ka": keep-alive on}),
+        from engine import entry_pause as _ep   # the bot's own file (data/entry_pause.json under root); None = no pause
+        snap["ep"] = _ep.post_block(now, os.path.join(root, "data", _ep.NAME))
+    except Exception:  # noqa: BLE001
+        snap["ep"] = None
     return snap
 
 
@@ -1028,6 +1041,13 @@ def verdict_now(snap: dict, base: dict | None) -> dict | None:
     return v
 
 
+def _ep_block(v) -> dict | None:
+    """The post's "ep" block from the snapshot's pause: {"until": "YYYY-MM-DD", "ka": bool} or None (anything else). Pure."""
+    if not isinstance(v, dict) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(v.get("until") or "")):
+        return None
+    return {"until": str(v["until"]), "ka": v.get("ka") is True}
+
+
 def full(snap: dict) -> dict:
     """Everything the site may read from the PC, uncut and before the privacy pass: the core (kind "le-live", lite True, t = the
     bot's own heartbeat time or None, pc, pc_verdict, board.lit / atlas / blitz cards + lines + the last trades, accounts without
@@ -1044,7 +1064,7 @@ def full(snap: dict) -> dict:
            "pc": {k: pc.get(k) for k in ("running", "adapter", "position", "model_state", "host", "model", "present", "t", "age_s", "silent", "every_s",
                                          "glance")
                   if pc.get(k) is not None} if pc else {"present": False},
-           "reporter": {"t": snap["t"], "server": bool(snap.get("server") or snap.get("server_hb")), "nt": snap.get("nt"), "market_open": snap.get("market_open"),
+           "reporter": {"t": snap["t"], "epv": 1, "server": bool(snap.get("server") or snap.get("server_hb")), "nt": snap.get("nt"), "market_open": snap.get("market_open"),
                         "mode": snap.get("mode"), "hb_src": snap.get("hb_src"), "problems": sorted(conditions(snap)),
                         **({"why": str(snap["why"])[:200]} if snap.get("why") and not snap.get("server") else {}),
                         **({"nc": int(bool(_d(snap.get("ck_local")).get("nt_conn")))}       # night-botlight: NinjaTrader connected (1 / 0)
@@ -1322,6 +1342,18 @@ def full(snap: dict) -> dict:
             out[k] = snap[k]
     if snap.get("pulse"):                          # a state-change post (engine/state_pulse.py): when, so readers know it is one
         out["pulse"] = int(snap["pulse"])
+    ep = _ep_block(snap.get("ep"))                 # fix wave 12-22: the active entry pause, and the model line says it (not "ATLAS trading")
+    if ep:
+        out["ep"] = ep
+        try:
+            from engine import entry_pause as _ep
+            h = _ep.headline(ep)
+            for o in (out, _d(out.get("pc"))):
+                ms = str(o.get("model_state") or "").replace(" - ATLAS trading", "")
+                if h and isinstance(o.get("model_state"), str) and not ms.startswith(_ep.HEAD_PREFIX):
+                    o["model_state"] = f"{h} | {ms}"[:200] if ms else h
+        except Exception:  # noqa: BLE001
+            pass
     st = snap.get("stop")                          # night-botlight: the stopping bot's last post ([t, plain why <= 60 chars], pulse_once stopping)
     if isinstance(st, list) and len(st) == 2 and num(st[0]):
         out["stop"] = [int(st[0]), re.sub(r"[^A-Za-z0-9 _.,:()'/+-]", "", str(st[1] or ""))[:60]]
@@ -1468,6 +1500,7 @@ def _fit_core(out: dict, max_bytes: int) -> dict:
                "reporter": out.get("reporter"), **({"wp": out["wp"]} if out.get("wp") else {}),
                **({"ar": out["ar"]} if out.get("ar") else {}), **({"pulse": out["pulse"]} if out.get("pulse") else {}),
                **({"stop": out["stop"]} if out.get("stop") else {}),
+               **({"ep": out["ep"]} if out.get("ep") else {}),
                **({"yd": out["yd"]} if isinstance(out.get("yd"), dict) else {}),
                **({"nt": nt0} if isinstance(nt0, dict) else {}),
                "board": {"t": bb.get("t"), "data_t": bb.get("data_t"),
@@ -2461,6 +2494,82 @@ COND_BACK = {"bot_down": "The bot reports again.", "bot_stopped": "The bot runs 
              "feed_stale": "NinjaTrader bars are fresh again."}
 
 
+KA_RISK_FROM = 12 * 60          # fix wave 12-22: from 12:00 ET on a keep-alive day, a stale feed / closed NinjaTrader = one alert
+KA_NAMES = {"mffu50k_eval": "Zlarior 50K", "lit": "Zlarior 50K", "b25k_2": "Zlarior 25K #2", "atlas": "ATLAS 25K funded",
+            "acct_b": "ATLAS 25K funded", "rapid": "Rapid", "rapid2": "Rapid #2", "rapid3": "Rapid #3"}
+
+
+def _ka_name(r: dict) -> str:
+    """The account's own name (owner's list), never an id: the known names first, else the row's name with ids masked."""
+    aid = str(r.get("id") or "")
+    aid = aid[2:] if aid.startswith("x:") else aid
+    if aid in KA_NAMES:
+        return KA_NAMES[aid]
+    nm = str(r.get("nm") or "")
+    if not nm or nm == aid or nm == r.get("id"):
+        return "one of your accounts"
+    try:
+        from engine import notify
+        return notify.mask_ids(nm)[:40]
+    except Exception:  # noqa: BLE001
+        return "one of your accounts"
+
+
+def keepalive_risk(snap: dict, seen: dict | None = None) -> list:
+    """fix wave 12-22 (owner 12-22: "keep the accounts alive with the keep-alive trades"): from 12:00 ET to the hand-trade time
+    (16:05, a half day earlier), every account whose 7-day keep-alive is due TODAY (engine/clock7 row: "act" or MFFU's "hard"
+    last day is today, and no fill today yet) while NinjaTrader is closed, the price feed is stale or the bot is not reporting:
+    ONE high push per account and day (key "risk:keepalive:<id>:<day>", kind "problems": the same road as every report alert,
+    tools/pc_report._bus_alerts -> engine/alert_bus, after engine/notify.apply) with the exact hand-trade line. Read-only: it
+    places, arms and changes nothing. Never raises; [] when nothing is due."""
+    try:
+        import datetime as _dt
+        from zoneinfo import ZoneInfo
+        from engine import clock7, keepalive as KA, mffu_view
+        now = int(snap.get("t") or time.time())
+        e = _dt.datetime.fromtimestamp(now, ZoneInfo("America/New_York"))
+        day = KA.trading_day(now)
+        if e.date().isoformat() != day or not KA.window(day):      # an evening (next session) / weekend / holiday: nothing
+            return []
+        hb_by = KA.hand_by(day)
+        mod = e.hour * 60 + e.minute
+        if not (KA_RISK_FROM <= mod < hb_by):
+            return []
+        why = []
+        if snap.get("nt") is False:
+            why.append("NinjaTrader is closed")
+        hb_age = snap.get("hb_age")
+        if (not snap.get("server") and not snap.get("server_hb")) or hb_age is None or hb_age > HB_STALE_S:
+            why.append("the bot is not reporting")
+        elif isinstance(snap.get("hb"), dict) and snap["hb"].get("running") is False:
+            why.append("the bot is stopped")      # red team: a stopped bot places no keep-alive (bot_stopped only rings in entry hours)
+        elif snap.get("feed_flag") or (snap.get("bar_age") is not None and snap["bar_age"] > BAR_STALE_S):
+            why.append("the price feed is stale")
+        if not why:
+            return []
+        hb = _d(snap.get("hb"))
+        k7 = clock7.build(mffu_view.compact(snap.get("live")) if isinstance(snap.get("live"), dict) else None,
+                          hb.get("keepalive"), now)
+        rows = _d(k7).get("a") or snap.get("k7_last") or []   # red team: no heartbeat at all = the last posted clocks
+        out = []
+        for r in rows if isinstance(rows, list) else []:
+            if not isinstance(r, dict) or r.get("lim") or r.get("lf") == day or day not in (r.get("act"), r.get("hard")):
+                continue
+            key = f"risk:keepalive:{r.get('id')}:{day}"
+            if key in (seen or {}):
+                continue
+            nm = _ka_name(r)
+            last = "LAST day under MFFU's 7-day rule" if r.get("hard") == day else "keep-alive day (MFFU's 7-day rule)"
+            w = " and ".join(why)
+            out.append({"key": key, "title": f"Keep-alive at risk: {nm}"[:120],
+                        "body": (f"{w[:1].upper() + w[1:]}, and today is {nm}'s {last}. Place 1 MNQ by hand on "
+                                 f"{nm} before {KA._hm(hb_by)} ET (in and out, about -{KA.money(KA.EXPECTED_COST)}).")[:600],
+                        "priority": "high", "tags": "warning", "kind": "problems"})
+        return out
+    except Exception:  # noqa: BLE001
+        return []
+
+
 def events(state: dict, snap: dict) -> tuple:
     """(new state, [push messages]). state: {"seen": {key: t}, "cond": {code: {"since", "alert_t"}}, "seeded": bool}."""
     st = {"seen": dict(_d(state.get("seen"))), "cond": {k: dict(v) for k, v in _d(state.get("cond")).items() if isinstance(v, dict)},
@@ -2551,6 +2660,10 @@ def events(state: dict, snap: dict) -> tuple:
                          "priority": "default" if pay else "high", "tags": "moneybag" if pay else "rotating_light"})
         except Exception:
             continue
+    for m in keepalive_risk(snap, st["seen"]):    # fix wave 12-22: a keep-alive due today with NinjaTrader / the feed / the bot down
+        st["seen"][m["key"]] = now
+        if st["seeded"]:
+            msgs.append(m)
     cond = conditions(snap)
     for code, text in cond.items():
         c = st["cond"].get(code)

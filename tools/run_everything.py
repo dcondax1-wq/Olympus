@@ -183,6 +183,14 @@ def _check(post, now, off_days, hide, code=None) -> dict:
             out["lit_paused"] = _LPB
     except Exception:  # noqa: BLE001
         pass
+    try:                                            # fix wave 12-22: all trading paused by the owner (post "ep"): info, never an issue
+        from engine.entry_pause import from_post as _ep_head
+        eh = _ep_head(L)
+        if eh:
+            out["paused"] = eh
+            out.pop("lit_paused", None)
+    except Exception:  # noqa: BLE001
+        pass
     for o in off:
         need("connect" if o == "NinjaTrader disconnected" else "bot", o)
 
@@ -255,6 +263,8 @@ def render(r: dict) -> str:
     lines = [r.get("pc") or "", "Data: " + (r.get("data") or "?")]
     if r.get("lit_paused"):
         lines.append(f"{r['lit_paused']} (intended; resume: tools/bat/LIT_RESUME.bat)")
+    if r.get("paused"):
+        lines.append(f"{r['paused']}: no strategy trades, by your choice (only your own words turn trading back on)")
     if r.get("accounts"):
         lines.append("Accounts:")
         for a in r["accounts"]:

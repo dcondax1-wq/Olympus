@@ -234,7 +234,8 @@ def test_checklist(tmp):
     check("c. all green: need = None (nothing at the PC)", b.get("need") is None and b["srv"] == 1 and b["nt"] == [1, 1, None], b)
     # day-healthqa 2026-11-27: 'Connect on startup' OFF (nt[2] == 0) is the LAST item: shown only when nothing else is open; None stays quiet
     na = CK.need({"srv": 1, "nt": [1, 1, 0], "acc": [["Zlarior 50K", 1, 1, 1]], "pl": [["LIT", "run", ""]]})
-    check("c. Connect on startup OFF (and nothing else): need = nt_auto with the click path", (na or {}).get("k") == "nt_auto" and "Connect on startup" in na["t"], na)
+    # fix wave 12-22: the owner's NinjaTrader has no Connections > Configure (MFFU on Simulation): never ask for that click
+    check("c. Connect on startup OFF (and nothing else): no need (a click the owner cannot make)", na is None, na)
     nb = CK.need({"srv": 1, "nt": [1, 1, 0], "acc": [["Zlarior 50K", 1, 1, 0]], "pl": [["LIT", "run", ""]]})
     check("c. a keep-alive that is OFF still comes first (Connect on startup is the last item)", (nb or {}).get("k") == "keepalive", nb)
     nc = CK.need({"srv": 1, "nt": [1, 1, None], "acc": [["Zlarior 50K", 1, 1, 1]], "pl": [["LIT", "run", ""]]})
