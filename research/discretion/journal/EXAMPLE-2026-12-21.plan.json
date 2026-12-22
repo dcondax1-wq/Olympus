@@ -1,0 +1,26 @@
+{
+ "date": "2026-12-21",
+ "written_at_et": "2026-12-21 08:45",
+ "read": "EXAMPLE ONLY (made after the day to show the format; not a real call, never counted). Friday Dec 18 (OPEX) ran +544 pts and closed at its high (28,128.50; RTH high 28,134). Overnight held above Friday's high: 27,989 - 28,342.50, last 28,262. Lean long while Friday's high holds; if the overnight low breaks, Friday's run is failing.",
+ "bias": "long",
+ "expected_rth_range_pts": [300, 450],
+ "max_trades": 3,
+ "trades": [
+  {"id": "A_pullback_fri_high", "side": "long",
+   "trigger": {"type": "pullback_to", "level": 28134, "from": "09:30", "until": "11:00"},
+   "stop": 28080, "target": 28330,
+   "why": "First test of Friday's high from above after a trend day: buyers should defend it."},
+  {"id": "B_break_on_high", "side": "long",
+   "trigger": {"type": "break_above", "level": 28342.5, "from": "09:30", "until": "12:00"},
+   "stop": 28290, "target": 28450,
+   "why": "A break of the overnight high keeps Friday's trend going toward the next round number."},
+  {"id": "C_break_on_low", "side": "short",
+   "trigger": {"type": "break_below", "level": 27989, "from": "09:45", "until": "13:00"},
+   "stop": 28045, "target": 27880,
+   "why": "Losing the overnight low means the gap above Friday's high failed: sellers in control."},
+  {"id": "D_reclaim_fri_high", "side": "long",
+   "trigger": {"type": "reclaim_above", "level": 28134, "from": "11:00", "until": "15:00"},
+   "stop": 28060, "target": 28300,
+   "why": "If the morning flush below Friday's high is bought back, a close back above it is the long for the afternoon."}
+ ]
+}

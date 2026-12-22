@@ -1,0 +1,129 @@
+{
+ "date": "2026-12-21",
+ "status": "graded",
+ "rules": "discretion-grade v1 (2026-12-22)",
+ "graded_at_utc": "2026-12-22 11:26",
+ "plan_file": "research/discretion/journal/EXAMPLE-2026-12-21.plan.json",
+ "data": {
+  "bars_file": "data/NQ_1m.csv",
+  "session_bars": 1380,
+  "rth_missing_minutes": 0,
+  "halt_et": null,
+  "last_entry_et": "15:55",
+  "flat_et": "15:55"
+ },
+ "session": {
+  "rth_open": 28262.0,
+  "rth_high": 28333.0,
+  "rth_low": 27970.5,
+  "rth_close": 28185.75,
+  "rth_range_pts": 362.5,
+  "rth_change_pts": -76.25,
+  "direction": "down",
+  "first_bar_et": "09:30",
+  "last_bar_et": "15:59"
+ },
+ "range": {
+  "expected": [
+   300,
+   450
+  ],
+  "actual": 362.5,
+  "verdict": "hit"
+ },
+ "bias": {
+  "called": "long",
+  "direction": "down",
+  "change_pts": -76.25,
+  "verdict": "miss"
+ },
+ "trades": [
+  {
+   "id": "A_pullback_fri_high",
+   "side": "long",
+   "trigger": "pullback_to",
+   "level": 28134.0,
+   "window_et": "09:30-11:00",
+   "stop": 28080.0,
+   "target": 28330.0,
+   "status": "filled",
+   "note": "",
+   "fired_bar_et": "09:39",
+   "entry": 28134.25,
+   "entry_bar_et": "09:39",
+   "entry_at": "intrabar",
+   "exit": 28080.0,
+   "exit_bar_et": "09:49",
+   "exit_reason": "stop",
+   "points": -54.25,
+   "r": -1.0,
+   "pnl_usd": -111.4
+  },
+  {
+   "id": "B_break_on_high",
+   "side": "long",
+   "trigger": "break_above",
+   "level": 28342.5,
+   "window_et": "09:30-12:00",
+   "stop": 28290.0,
+   "target": 28450.0,
+   "status": "not_triggered",
+   "note": ""
+  },
+  {
+   "id": "C_break_on_low",
+   "side": "short",
+   "trigger": "break_below",
+   "level": 27989.0,
+   "window_et": "09:45-13:00",
+   "stop": 28045.0,
+   "target": 27880.0,
+   "status": "filled",
+   "note": "",
+   "fired_bar_et": "10:03",
+   "entry": 27988.75,
+   "entry_bar_et": "10:03",
+   "entry_at": "intrabar",
+   "exit": 28045.0,
+   "exit_bar_et": "10:11",
+   "exit_reason": "stop",
+   "points": -56.25,
+   "r": -1.0,
+   "pnl_usd": -115.4
+  },
+  {
+   "id": "D_reclaim_fri_high",
+   "side": "long",
+   "trigger": "reclaim_above",
+   "level": 28134.0,
+   "window_et": "11:00-15:00",
+   "stop": 28060.0,
+   "target": 28300.0,
+   "status": "filled",
+   "note": "",
+   "fired_bar_et": "11:03",
+   "entry": 28148.75,
+   "entry_bar_et": "11:03",
+   "entry_at": "bar close",
+   "exit": 28060.0,
+   "exit_bar_et": "11:15",
+   "exit_reason": "stop",
+   "points": -88.75,
+   "r": -1.0,
+   "pnl_usd": -180.4
+  }
+ ],
+ "summary": {
+  "listed": 4,
+  "max_trades": 3,
+  "fills": 3,
+  "wins": 0,
+  "losses": 3,
+  "points": -199.25,
+  "net_usd_per_mnq": -407.2
+ },
+ "proof": {
+  "deadline_et": "2026-12-21 09:30",
+  "state": "not_committed"
+ }
+}
