@@ -1,0 +1,2 @@
+python -X utf8 research/foundry/s-momentum/run.py
+# 5m NQ + ES and GEX_1d only; no 1-minute or order flow needed. ES's 2021-25 slot widens by itself when data/ES_5m.csv is extended.
