@@ -71,7 +71,7 @@ _Built 2026-11-19 01:42, research/anatomy/explain.json._
 
 ## Rejected idea families
 
-331 entries from docs/TESTED_AND_REJECTED.md, newest first.
+332 entries from docs/TESTED_AND_REJECTED.md, newest first.
 
 - **2026-12-22 FOUNDRY wave 2 s-trend C1**
 - **2026-12-22 FOUNDRY wave 2 s-trend C2**
@@ -207,6 +207,7 @@ _Built 2026-11-19 01:42, research/anatomy/explain.json._
 - **2026-12-15 NIGHT esmarket: ES** · [[Zlarior (LIT)]], [[ATLAS]]
 - **2026-12-15 NIGHT 1215 sessions, one extra NQ session slot on top of the live ...** · [[Zlarior (LIT)]]
 - **2026-12-15 Edge scan, 5 published intraday edges not tried before ...**
+- **2026-12-22 ATLAS eval size factor on the combo evals** · [[ATLAS]], [[50K combo]]
 - **2026-12-15 night-1215 atlasmore, ATLAS on more accounts from today's real ...** · [[ATLAS]]
 - **2026-12-15 AMT / Market Profile lane**
 - **2026-12-15 NQ fades / absorption WITH walk-forward regime gates ...**

@@ -21,6 +21,9 @@ _No period table published for this one yet; see the write-ups._
 > [!failure]- 2026-12-20 day-1220-quant-money, LIT only on the evals
 > 2026-12-20 day-1220-quant-money, LIT only on the evals (combo ATLAS x0.5 lane off, plan A-LIT, same run): Jan-Mar $4,364 / $4,021 / $609 / $14 vs today $6,704 / $5,213 / $865 / -$98; in the fresh market LIT-only evals never pass (0% in 6 months, LIT 1 win in 12 trades). REJECTED: keep the live combo lane.
 
+> [!failure]- 2026-12-22 ATLAS eval size factor on the combo evals
+> 2026-12-22 ATLAS eval size factor on the combo evals (`research/atlassize/`, PREREG 0e00da76, fresh evals, 2,000 paths, Holm 6, trades to 12-11): Builder 50K x0.75 / x1.0 vs today's x0.5 +$16 / +$27 a month Jan-Jun, +$16 / +$36 Jul-Oct, -$16 / -$34 2021-25, eval deaths in 60 days 0.7% -> 2.6% / 6.8% (Jul-Oct), 46% -> 66% / 71% (2021-25); Builder 25K #2 x0.75 / x1.0 +$10 / +$12, +$13 / +$23, -$10 / -$21, deaths 3% -> 6% / 15% (Jul-Oct). REJECTED (2021-25 worse, more deaths): keep x0.5. PASSED (owner card, not a change): Rapid EOD 25K ATLAS lane x0.75 ($187 vs $250) +$224 / +$79 / +$11 a month, pass in 60 days 83 -> 88% / 74 -> 81% / 4.5 -> 6.2%; walk Jan-Jun lower ($18,335 vs $19,502), gain ...
+
 > [!failure]- 2026-12-11 WAVE 1211 eval-speed
 > 2026-12-11 WAVE 1211 eval-speed (`research/wave1211/eval-speed/`, DESIGN 38a585d0, 11 plans x 9 combos, Bonferroni 90): keep two_week room_f 0.4; bigger / fixed / sprint / fail-fast sizing add 15-25 pts of fails and lose in 2021-25. Only E7 (LIT 50K anti-martingale 30% room, x2 after a win capped 80%) survives 2026 (10-day pass 36->49%) but 2021-25 30-day fails 2->8%: owner yes/no, not adopted.
 

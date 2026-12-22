@@ -6,8 +6,16 @@ type: "decisions"
 
 # ZEUS Decisions
 
-> [!question] 0 open
+> [!question] 1 open
 > Answer on the Decide card (Business app). A yes means Claude tests it; nothing live changes without proof.
+
+## Open
+
+> [!question] When trading is back on: run ATLAS on the two Rapid EOD 25K evals at 3/4 size ($187 risk a trade instead of $250)?
+> **Why:** Pre-registered test 12-22 (research/atlassize/RESULT.md): better in all 3 periods (+$224 / +$79 / +$11 a month vs today, Holm p<0.01), fewer failed evals.
+> **Impact:** Pass within 60 days 83% -> 88% (Jan-Jun) and 74% -> 81% (Jul-Oct); about +$250 per eval bought. Builder 50K / 25K #2 stay at half size (bigger tested worse).
+> Added 2026-12-22 · id `rapid-atlas-075`
+> Card: [[Decide rapid-atlas-075|open the card note]]
 
 ## Yes
 
