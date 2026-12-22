@@ -1671,16 +1671,19 @@ def may_trade_today(C, key, today) -> bool:
 
 def _system_block(bot, g, now) -> str | None:
     """The owner's stops and the entry guards LIT / ATLAS / the extra accounts obey (None = none blocks):
-    the phone / dashboard pause (engine/entry_pause) and the rest of guards._owner_blocks (presence check-in, ai_watch's
+    the phone / dashboard pause (engine/entry_pause; skipped ONLY when that pause was sent with "keepalive": true,
+    entry_pause.allows_keepalive, owner 2026-12-22) and the rest of guards._owner_blocks (presence check-in, ai_watch's
     anomaly pause and combined-loss stop: OFF by default), the remote flatten's "no new entries today"
     (LiveBot._no_entries_day), the PC clock guard (guards.clock_problem), the startup reconcile (guards.startup_problems for
     the bot's own account, AccountB.startup_block), LIT's soft daily loss + the combo day stop on LIT's own account, each
     lane's MFFU lock (lifecycle.block), lock-out and entry block (multi_account Account.entry_block). A check that fails
     blocks (the keep-alive is optional; the owner is told to trade by hand)."""
     today = trading_day(now)
+    ka_ok = False          # owner 2026-12-22: a pause sent with "keepalive": true blocks every strategy but lets THIS through
     try:
         from . import entry_pause
-        p = entry_pause.problem(bot, now)
+        ka_ok = entry_pause.allows_keepalive(entry_pause.path_for(bot), now)
+        p = None if ka_ok else entry_pause.problem(bot, now)
         if p:
             return f"your pause blocks the keep-alive ({p})"
     except Exception as e:  # noqa: BLE001
@@ -1694,7 +1697,14 @@ def _system_block(bot, g, now) -> str | None:
         from . import guards as G
         from . import lifecycle as LC
         c = G.config(bot)
-        ob = G._owner_blocks(bot, c, now)                # the pause again + presence check-in + ai_watch's stops (OFF by default)
+        # the pause again (left out only for a keepalive-flagged pause) + presence check-in + ai_watch's stops (OFF by default)
+        ob = G._owner_blocks(bot, c, now, include_pause=not ka_ok)
+        if ka_ok and not ob:             # red team 12-22: re-read, a pause without the flag may have replaced it meanwhile
+            from . import entry_pause
+            if not entry_pause.allows_keepalive(entry_pause.path_for(bot), now):
+                p = entry_pause.problem(bot, now)
+                if p:
+                    return f"your pause blocks the keep-alive ({p})"
         if ob:
             return "your stop blocks the keep-alive (" + "; ".join(str(x) for x in ob)[:160] + ")"
         cp = G.clock_problem(bot, c)

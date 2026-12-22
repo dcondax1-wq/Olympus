@@ -579,16 +579,19 @@ def entry_problems(bot, ent: dict, action: dict, plan_qty, now: int, c: dict | N
     return out
 
 
-def _owner_blocks(bot, c, now) -> list:
-    """The owner's own pause (always) and the presence check-in guard (OFF by default). Never raises."""
+def _owner_blocks(bot, c, now, include_pause: bool = True) -> list:
+    """The owner's own pause (always) and the presence check-in guard (OFF by default). Never raises.
+    include_pause=False leaves out ONLY the entry pause: engine/keepalive._system_block, and only when that pause says
+    "keepalive": true (entry_pause.allows_keepalive). Every strategy caller uses the default (the pause always counts)."""
     out = []
-    try:
-        from . import entry_pause
-        p = entry_pause.problem(bot, now)
-        if p:
-            out.append(p)
-    except Exception as e:
-        bot._note_error(f"guards: pause check failed: {e.__class__.__name__}")
+    if include_pause is not False:
+        try:
+            from . import entry_pause
+            p = entry_pause.problem(bot, now)
+            if p:
+                out.append(p)
+        except Exception as e:
+            bot._note_error(f"guards: pause check failed: {e.__class__.__name__}")
     if c.get("anomaly_pause") or c.get("combined_loss"):      # engine/ai_watch.py, OFF by default (LIT and account B)
         try:
             from . import ai_watch
