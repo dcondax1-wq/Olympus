@@ -1,0 +1,84 @@
+== WVB Williams volatility breakout, swing (first profitable open)
+WVB NQ ($250 risk sizing)
+                   trades  tr_wk  win%    PF     net$   $/mo  maxDD$   avgR
+period                                                                     
+2021-10..2025-12      760   3.46  46.8  1.20  19543.0  387.0  3511.0  0.136
+2026H1                 88   3.40  37.5  0.87  -2448.0 -412.0  4005.0 -0.054
+2026Jul1-Oct16         57   3.69  36.8  1.25   2733.0  770.0  2763.0  0.089
+FRESH Oct17-Dec17      27   3.05  44.4  0.93   -545.0 -267.0  5336.0  0.028
+ALL                   932   3.46  45.3  1.14  19283.0  311.0  6404.0  0.112
+by year: {2021: -327.0, 2022: 9579.0, 2023: 1102.0, 2024: 1051.0, 2025: 8138.0, 2026: 358.0}  worst year 2021 (-327$)  all-periods net>0 & PF>=1.15: False
+placebo side {'mode': 'direction', 'metric': 'net', 'actual': 19900.6, 'null_mean': 1669.22, 'null_p95': 24954.0, 'p': 0.1095, 'n': 200} 
+placebo time {'mode': 'time', 'metric': 'net', 'actual': 19900.6, 'null_mean': -4691.52, 'null_p95': 15659.45, 'p': 0.0398, 'n': 200} 
+DSR {'sr_daily': 0.0416, 'sr_annual': 0.66, 'sr0_daily': 0.0507, 'skew': 1.92, 'kurt': 13.17, 'T': 1337, 'n_variants': 18, 'dsr': 0.3645}
+== NR7S Crabel NR7 breakout, 3-session hold
+NR7S NQ ($250 risk sizing)
+                   trades  tr_wk  win%    PF    net$   $/mo  maxDD$   avgR
+period                                                                    
+2021-10..2025-12      132   0.60  37.9  1.06  1905.0   38.0  8298.0 -0.020
+2026H1                 11   0.43  18.2  0.38 -2021.0 -340.0  2464.0 -0.623
+2026Jul1-Oct16          8   0.52  62.5  1.93  1196.0  337.0  1164.0  0.142
+FRESH Oct17-Dec17       5   0.56  20.0  0.80  -646.0 -317.0  3168.0 -0.361
+ALL                   156   0.58  37.2  1.01   434.0    7.0  9367.0 -0.065
+by year: {2021: 1991.0, 2022: 1925.0, 2023: 2316.0, 2024: 796.0, 2025: -5124.0, 2026: -1471.0}  worst year 2025 (-5124$)  all-periods net>0 & PF>=1.15: False
+placebo side {'mode': 'direction', 'metric': 'net', 'actual': 434.0, 'null_mean': -4795.93, 'null_p95': 7303.04, 'p': 0.2537, 'n': 200} 
+placebo time {'mode': 'time', 'metric': 'net', 'actual': 434.0, 'null_mean': 3211.6, 'null_p95': 17461.46, 'p': 0.6169, 'n': 200} 
+DSR {'sr_daily': 0.0015, 'sr_annual': 0.02, 'sr0_daily': 0.0507, 'skew': 3.54, 'kurt': 48.41, 'T': 1337, 'n_variants': 18, 'dsr': 0.0357}
+== NR4S Crabel NR4 breakout, 3-session hold
+NR4S NQ ($250 risk sizing)
+                   trades  tr_wk  win%    PF    net$   $/mo   maxDD$   avgR
+period                                                                     
+2021-10..2025-12      207   0.94  41.1  1.06  3084.0   61.0   7561.0  0.011
+2026H1                 21   0.81  28.6  0.79 -1731.0 -291.0   2842.0 -0.274
+2026Jul1-Oct16         13   0.84  38.5  1.04   160.0   45.0   2821.0  0.161
+FRESH Oct17-Dec17      11   1.24  27.3  0.86 -1181.0 -580.0   7247.0 -0.067
+ALL                   252   0.93  39.3  1.00   331.0    5.0  12516.0 -0.009
+by year: {2021: 2373.0, 2022: -563.0, 2023: 621.0, 2024: 5112.0, 2025: -4460.0, 2026: -2752.0}  worst year 2025 (-4460$)  all-periods net>0 & PF>=1.15: False
+placebo side {'mode': 'direction', 'metric': 'net', 'actual': 331.4, 'null_mean': -2596.79, 'null_p95': 15334.26, 'p': 0.3682, 'n': 200} 
+placebo time {'mode': 'time', 'metric': 'net', 'actual': 331.4, 'null_mean': 5065.58, 'null_p95': 19445.33, 'p': 0.7164, 'n': 200} 
+DSR {'sr_daily': 0.0008, 'sr_annual': 0.01, 'sr0_daily': 0.0507, 'skew': 2.35, 'kurt': 30.93, 'T': 1337, 'n_variants': 18, 'dsr': 0.0339}
+== IDNR4S ID/NR4 breakout, 3-session hold
+IDNR4S NQ ($250 risk sizing)
+                   trades  tr_wk  win%     PF    net$    $/mo  maxDD$   avgR
+period                                                                      
+2021-10..2025-12       54   0.25  29.6   0.76 -3585.0   -71.0  7593.0 -0.227
+2026H1                  3   0.12   0.0   0.00 -1028.0  -173.0  1028.0 -1.006
+2026Jul1-Oct16          5   0.32  80.0  28.35  2103.0   593.0    77.0  0.402
+FRESH Oct17-Dec17       4   0.45   0.0   0.00 -3663.0 -1798.0  3663.0 -1.001
+ALL                    66   0.24  30.3   0.69 -6172.0  -100.0  7593.0 -0.262
+by year: {2021: 552.0, 2022: -3594.0, 2023: -1831.0, 2024: 1150.0, 2025: 138.0, 2026: -2587.0}  worst year 2022 (-3594$)  all-periods net>0 & PF>=1.15: False
+placebo side {'mode': 'direction', 'metric': 'net', 'actual': -6172.2, 'null_mean': -659.5, 'null_p95': 8178.05, 'p': 0.8308, 'n': 200} 
+placebo time {'mode': 'time', 'metric': 'net', 'actual': -6172.2, 'null_mean': -1954.51, 'null_p95': 8075.21, 'p': 0.8109, 'n': 200} 
+DSR {'sr_daily': -0.0335, 'sr_annual': -0.53, 'sr0_daily': 0.0507, 'skew': 0.88, 'kurt': 64.02, 'T': 1337, 'n_variants': 18, 'dsr': 0.0013}
+== KC10 Keltner 10-day moving-average rule (daily)
+KC10 NQ ($250 risk sizing)
+                   trades  tr_wk  win%    PF    net$    $/mo   maxDD$   avgR
+period                                                                      
+2021-10..2025-12      116   0.53  31.0  0.92 -3150.0   -62.0   6879.0 -0.044
+2026H1                 17   0.66  11.8  1.12   811.0   136.0   4219.0 -0.333
+2026Jul1-Oct16          6   0.39  16.7  0.27 -2090.0  -589.0   2513.0 -0.376
+FRESH Oct17-Dec17       8   0.90  12.5  0.05 -5544.0 -2722.0   5544.0 -0.786
+ALL                   147   0.55  27.2  0.81 -9972.0  -161.0  13701.0 -0.132
+by year: {2021: -1876.0, 2022: 1267.0, 2023: 4227.0, 2024: -2001.0, 2025: -4766.0, 2026: -6822.0}  worst year 2026 (-6822$)  all-periods net>0 & PF>=1.15: False
+placebo side {'mode': 'direction', 'metric': 'net', 'actual': -9971.8, 'null_mean': -13235.14, 'null_p95': 4570.89, 'p': 0.403, 'n': 200} 
+placebo time {'mode': 'time', 'metric': 'net', 'actual': -9971.8, 'null_mean': 54884.69, 'null_p95': 83078.71, 'p': 1.0, 'n': 200} 
+DSR {'sr_daily': -0.0221, 'sr_annual': -0.35, 'sr0_daily': 0.0507, 'skew': 8.69, 'kurt': 159.69, 'T': 1337, 'n_variants': 18, 'dsr': 0.0078}
+== ATRC ATR channel breakout EMA20 +/- 2 ATR10 (daily)
+ATRC NQ ($250 risk sizing)
+                   trades  tr_wk  win%    PF     net$    $/mo   maxDD$   avgR
+period                                                                       
+2021-10..2025-12       52   0.24  21.2  0.51 -11028.0  -219.0  11657.0 -0.302
+2026H1                  3   0.12  33.3  4.42   5419.0   911.0   1583.0  2.506
+2026Jul1-Oct16          3   0.19   0.0  0.00  -1881.0  -530.0   1881.0 -1.002
+FRESH Oct17-Dec17       6   0.68   0.0  0.00  -7447.0 -3656.0   7447.0 -0.951
+ALL                    64   0.24  18.8  0.55 -14937.0  -241.0  15567.0 -0.264
+by year: {2021: -494.0, 2022: -2152.0, 2023: -636.0, 2024: -6360.0, 2025: -1385.0, 2026: -3910.0}  worst year 2024 (-6360$)  all-periods net>0 & PF>=1.15: False
+placebo side {'mode': 'direction', 'metric': 'net', 'actual': -14937.4, 'null_mean': -7559.23, 'null_p95': 6752.4, 'p': 0.8109, 'n': 200} 
+placebo time {'mode': 'time', 'metric': 'net', 'actual': -14937.4, 'null_mean': 47256.39, 'null_p95': 68570.12, 'p': 1.0, 'n': 200} 
+DSR {'sr_daily': -0.0405, 'sr_annual': -0.64, 'sr0_daily': 0.0507, 'skew': 11.15, 'kurt': 332.41, 'T': 1337, 'n_variants': 18, 'dsr': 0.0041}
+WVB     FAIL   net +19543 / -2448 / +2733 / -545  PF 1.2 / 0.87 / 1.25 / 0.93  p 0.1095/0.0398 dsr 0.3645  | net <= 0 in 2026H1, FRESH Oct17-Dec17; PF < 1.15 in 2026H1, FRESH Oct17-Dec17; placebo side p 0.1095; DSR 0.3645; ES Apr-Dec 2025 net -4515.0
+NR7S    FAIL   net +1905 / -2021 / +1196 / -646  PF 1.06 / 0.38 / 1.93 / 0.8  p 0.2537/0.6169 dsr 0.0357  | net <= 0 in 2026H1, FRESH Oct17-Dec17; PF < 1.15 in 2021-10..2025-12, 2026H1, FRESH Oct17-Dec17; placebo side p 0.2537; placebo time p 0.6169; DSR 0.0357; ES Apr-Dec 2025 net -3384.0; a neighbour loses 2021-25 ({'n': 7, 'hold': 2} -231, {'n': 7, 'hold': 4} +1392); month share 6.494
+NR4S    FAIL   net +3084 / -1731 / +160 / -1181  PF 1.06 / 0.79 / 1.04 / 0.86  p 0.3682/0.7164 dsr 0.0339  | net <= 0 in 2026H1, FRESH Oct17-Dec17; PF < 1.15 in 2021-10..2025-12, 2026H1, 2026Jul1-Oct16, FRESH Oct17-Dec17; placebo side p 0.3682; placebo time p 0.7164; DSR 0.0339; ES Apr-Dec 2025 net -3453.0; a neighbour loses 2021-25 ({'n': 4, 'hold': 2} +1656, {'n': 4, 'hold': 4} -699); month share 9.678
+IDNR4S  FAIL   net -3585 / -1028 / +2103 / -3663  PF 0.76 / 0.0 / 28.35 / 0.0  p 0.8308/0.8109 dsr 0.0013  | net <= 0 in 2021-10..2025-12, 2026H1, FRESH Oct17-Dec17; PF < 1.15 in 2021-10..2025-12, 2026H1, FRESH Oct17-Dec17; placebo side p 0.8308; placebo time p 0.8109; DSR 0.0013; ES Apr-Dec 2025 net -1300.0; a neighbour loses 2021-25 ({'n': 4, 'inside': True, 'hold': 2} -576, {'n': 4, 'inside': True, 'hold': 4} -3276); month share None
+KC10    FAIL   net -3150 / +811 / -2090 / -5544  PF 0.92 / 1.12 / 0.27 / 0.05  p 0.403/1.0 dsr 0.0078  | net <= 0 in 2021-10..2025-12, 2026Jul1-Oct16, FRESH Oct17-Dec17; PF < 1.15 in 2021-10..2025-12, 2026H1, 2026Jul1-Oct16, FRESH Oct17-Dec17; placebo side p 0.403; placebo time p 1.0; DSR 0.0078; ES Apr-Dec 2025 net -4429.0; a neighbour loses 2021-25 ({'n': 8} -5116, {'n': 12} -3212); month share None
+ATRC    FAIL   net -11028 / +5419 / -1881 / -7447  PF 0.51 / 4.42 / 0.0 / 0.0  p 0.8109/1.0 dsr 0.0041  | net <= 0 in 2021-10..2025-12, 2026Jul1-Oct16, FRESH Oct17-Dec17; PF < 1.15 in 2021-10..2025-12, 2026Jul1-Oct16, FRESH Oct17-Dec17; placebo side p 0.8109; placebo time p 1.0; DSR 0.0041; ES Apr-Dec 2025 net -909.0; a neighbour loses 2021-25 ({'mult': 1.5} -11962, {'mult': 2.5} -12440); month share None
