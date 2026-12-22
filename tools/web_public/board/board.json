@@ -1,7 +1,7 @@
 {
  "v": 1,
  "kind": "olympus-board",
- "t": 1797785755,
+ "t": 1797935732,
  "src": "cloud",
  "pc": {
   "t": null,
@@ -31,7 +31,7 @@
    "target_balance": 53000.0,
    "chip": "eval",
    "plan_only": false,
-   "age_s": 230397
+   "age_s": 380374
   },
   {
    "key": "atlas",
@@ -58,7 +58,7 @@
    ],
    "chip": "funded",
    "plan_only": false,
-   "age_s": 230397
+   "age_s": 380374
   },
   {
    "key": "rapid1",
@@ -85,7 +85,7 @@
    "target_balance": 26500.0,
    "chip": "eval",
    "plan_only": false,
-   "age_s": 230391
+   "age_s": 380368
   },
   {
    "key": "rapid2",
@@ -107,7 +107,7 @@
    "target_balance": 26500.0,
    "chip": "eval",
    "plan_only": false,
-   "age_s": 230391
+   "age_s": 380368
   },
   {
    "key": "fresh25",
@@ -129,10 +129,17 @@
    "target_balance": 26500.0,
    "chip": "eval",
    "plan_only": false,
-   "age_s": 230391
+   "age_s": 380368
   }
  ],
  "events": [
+  {
+   "id": "fdc8d3b2d205",
+   "t": 1797935732,
+   "kind": "claude_note",
+   "text": "12-22 05:35 ET: ALL TRADING OFF (owner's words). Remote pause sent: no new trade on any account until Tue Jan 5; re-sent every 10 min until the PC confirms. No order sent. Rapid #2 7-day rule ends today.",
+   "src": "claude"
+  },
   {
    "id": "6ed37a8f2511",
    "t": 1797785755,
@@ -295,7 +302,7 @@
  ],
  "open_notes": [],
  "waiting": [
-  "At the PC (1 min, any time): double-click tools/bat/EXPORT_ALL.bat -> a GitHub window opens -> sign in (sends the order-flow + history data; the PC already has the fix)",
+  "At the PC (1 min, any time): double-click tools/bat/EXPORT_ALL.bat - a GitHub window opens - sign in (sends the order-flow + history data; the PC already has the fix)",
   "Phone alerts from the phone: PC link + :8444/alerts/ - BotFather token - Paste - Connect - START (or ALERTS_SETUP.bat)",
   "Before ATLAS's first payout: free brokerage + Treasury fund for the tax pot; ask parents about HSA / dependent"
  ],

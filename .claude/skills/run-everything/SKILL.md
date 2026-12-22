@@ -9,6 +9,8 @@ Goal: every armed account listed in NinjaTrader, live bars, the bot ON and armed
 Paper only for Claude: never arm live, never place or send an order, never send a remote command to the PC unasked; his clicks are
 the only live actions. Reply rules as CLAUDE.md: one short table, $ where it matters, at most 3 steps.
 
+**TRADING OFF (owner 12-22 05:30 ET):** while STATE.md / CLAUDE.md say trading is off, report status only (PC, accounts, 7-day clocks); never send him to BOTS_BACK / START BOT and never lift the pause. The only clicks: a 1-MNQ keep-alive by hand if he said yes to it.
+
 1. Read (one command each):
    ```bash
    cd /home/user/olympus && git pull -q https://github.com/dcondax1-wq/Olympus pc
