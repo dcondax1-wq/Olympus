@@ -1015,6 +1015,24 @@
    "answer": "yes",
    "owner_words": "Owner 2026-12-21 ~13:05 ET in chat: 'Yes you are correct for the just to confirm. No more evals until we blow one. So yes to anything that makes sense and will help' (answer to Claude's picks: 1-4 yes, 5-10 no, 11 yes).",
    "applied": "4 rows added to research/business/expenses.csv (ATLAS 25K $43, 25K #2 $63, Rapid 25K $97.20, Rapid #2 $97.20); no Rapid 50K bought."
+  },
+  {
+   "id": "rapid-atlas-075",
+   "question": "When trading is back on: run ATLAS on the two Rapid EOD 25K evals at 3/4 size ($187 risk a trade instead of $250)?",
+   "why": "Pre-registered test 12-22 (research/atlassize/RESULT.md): better in all 3 periods (+$224 / +$79 / +$11 a month vs today, Holm p<0.01), fewer failed evals.",
+   "impact": "Pass within 60 days 83% -> 88% (Jan-Jun) and 74% -> 81% (Jul-Oct); about +$250 per eval bought. Builder 50K / 25K #2 stay at half size (bigger tested worse).",
+   "impact_usd": 250,
+   "options": [
+    "yes",
+    "no",
+    "later"
+   ],
+   "status": "open",
+   "source": "research/atlassize/RESULT.md",
+   "applies": "YES = Claude changes the Rapid ATLAS size after hours, only once trading is back on by your words. Nothing changes while trading is OFF.",
+   "added": "2026-12-22",
+   "risk": "On the one real Jan-Jun history it made a bit less ($18.3k vs $19.5k); the gain is pass odds, not raw profit. 2021-25 still loses on Rapid at any size.",
+   "recommend_why": "Claude's pick: yes (small, proven, risk-reducing size cut)."
   }
  ],
  "triage_note": "2026-11-23 triage (research/handoff/2026-11-23/DECISIONS.md): 2 live decisions; 5 merged / retired (status superseded, superseded_by points to the card or study that replaced them), 3 waiting on an outside answer or an account stage, 2 later. Nothing deleted, nothing live changed."
