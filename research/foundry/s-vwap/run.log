@@ -1,0 +1,179 @@
+== V1 VWAP pullback on a trend day (one-sided first hour)
+V1 NQ main {'W': 60}
+                   trades  tr_wk   win%    PF    net$   $/mo  maxDD$   avgR
+period                                                                     
+2021-10..2025-12       66   0.30   25.8  0.56 -5638.0 -112.0  5751.0 -0.283
+2026H1                  8   0.31   37.5  0.94   -77.0  -13.0   636.0  0.092
+2026Jul1-Oct16          6   0.39    0.0  0.00 -1529.0 -431.0  1529.0 -1.061
+FRESH Oct17-Dec17       1   0.11  100.0   inf   352.0  173.0     0.0  2.011
+ALL                    81   0.30   25.9  0.56 -6891.0 -111.0  7243.0 -0.275
+by year: {2021: -244.0, 2022: -2001.0, 2023: -1043.0, 2024: -334.0, 2025: -2015.0, 2026: -1253.0}  worst year 2025 (-2015$)  all-periods net>0 & PF>=1.15: False
+V1 ES main
+                   trades  tr_wk  win%    PF    net$   $/mo  maxDD$   avgR
+period                                                                    
+2021-10..2025-12        9   0.24  11.1  0.20 -1688.0 -196.0  1803.0 -0.762
+2026H1                  8   0.31  37.5  1.05    67.0   11.0   942.0  0.136
+2026Jul1-Oct16          2   0.13   0.0  0.00  -615.0 -173.0   615.0 -1.225
+FRESH Oct17-Dec17       0   0.00   NaN   NaN     0.0    0.0     0.0    NaN
+ALL                    19   0.22  21.1  0.44 -2236.0 -111.0  2352.0 -0.433
+by year: {2025: -1688.0, 2026: -549.0}  worst year 2025 (-1688$)  all-periods net>0 & PF>=1.15: False
+neighbours {"down": [["2021-10..2025-12", 0.77, -5508.0], ["2026H1", 1.22, 513.0], ["2026Jul1-Oct16", 1.13, 160.0], ["FRESH Oct17-Dec17", 1.4, 101.0]], "up": [["2021-10..2025-12", 0.62, -2628.0], ["2026H1", 0.0, -238.0], ["2026Jul1-Oct16", 0.0, -510.0], ["FRESH Oct17-Dec17", null, 352.0]]}
+2026 combined {'trades': 15, 'pf': 0.555, 'net': -1253.1}
+1m check {"span": "2026-only", "periods": [{"name": "2021-10..2025-12", "trades": 0, "per_week": 0.0, "pf": null, "net": 0.0, "usd_month": 0.0, "max_dd": 0.0, "win_pct": null}, {"name": "2026H1", "trades": 9, "per_week": 0.35, "pf": 1.34, "net": 425.0, "usd_month": 72.0, "max_dd": 619.0, "win_pct": 44.4}, {"name": "2026Jul1-Oct16", "trades": 5, "per_week": 0.32, "pf": 0.0, "net": -1256.0, "usd_month": -354.0, "max_dd": 1256.0, "win_pct": 0.0}, {"name": "FRESH Oct17-Dec17", "trades": 1, "per_week": 0.11, "pf": null, "net": 352.0, "usd_month": 173.0, "max_dd": 0.0, "win_pct": 100.0}], "y2026": {"trades": 15, "pf": 0.81, "net": -478.4}}
+placebo side {'mode': 'direction', 'metric': 'net', 'actual': -6890.7, 'null_mean': -5273.71, 'null_p95': -1553.33, 'p': 0.7463, 'n': 200}
+placebo time {'mode': 'time', 'metric': 'net', 'actual': -6890.7, 'null_mean': -3700.18, 'null_p95': 870.97, 'p': 0.8905, 'n': 200}
+DSR {'sr_daily': -0.0677, 'sr_annual': -1.07, 'sr0_daily': 0.0507, 'skew': 0.98, 'kurt': 21.62, 'T': 1337, 'n_variants': 18, 'dsr': 0.0}
+corr {'lit_usd': -0.036, 'atlas_usd': -0.0, 'bots_usd': -0.018, 'days': 1292}
+month share None
+eval {'p50k': 0.0, 'days50k': None, 'p25k': 0.012, 'days25k': 94.5, 'p_rapid25k': 0.009, 'days_rapid25k': 93.0, 'cost_per_pass': {'50k': None, '25k': 5250.0, 'rapid25k': 10800.0}}
+VERDICT FAIL: 2021-10..2025-12 PF 0.56 net -5638.0; 2026H1 PF 0.94 net -77.0; 2026Jul1-Oct16 PF 0.0 net -1529.0; FRESH Oct17-Dec17 PF None net 352.0; placebo side p 0.7463; placebo time p 0.8905; DSR 0.0; ES 2025 net -1688.0; neighbour {'W': 30} 2021-25 net -5508.0; neighbour {'W': 90} 2021-25 net -2628.0; top month share None
+
+== V2 VWAP 2-SD band re-entry fade
+V2 NQ main {'k': 2.0}
+                   trades  tr_wk  win%    PF     net$    $/mo   maxDD$   avgR
+period                                                                       
+2021-10..2025-12     1018   4.64  36.9  0.83 -28403.0  -563.0  29119.0 -0.048
+2026H1                115   4.45  33.9  0.62  -6760.0 -1137.0   7012.0 -0.215
+2026Jul1-Oct16         71   4.60  36.6  0.61  -4204.0 -1185.0   5977.0 -0.208
+FRESH Oct17-Dec17      39   4.40  64.1  2.37   4556.0  2237.0   1431.0  0.627
+ALL                  1243   4.61  37.5  0.82 -34811.0  -562.0  40720.0 -0.052
+by year: {2021: -4116.0, 2022: -3914.0, 2023: -17244.0, 2024: 436.0, 2025: -3565.0, 2026: -6637.0}  worst year 2023 (-17244$)  all-periods net>0 & PF>=1.15: False
+V2 ES main
+                   trades  tr_wk  win%    PF     net$    $/mo   maxDD$   avgR
+period                                                                       
+2021-10..2025-12      175   4.68  41.1  0.77  -7289.0  -847.0   7968.0 -0.071
+2026H1                122   4.72  37.7  0.91  -1962.0  -330.0   8156.0  0.013
+2026Jul1-Oct16         73   4.73  34.2  0.48  -7185.0 -2025.0   7520.0 -0.309
+FRESH Oct17-Dec17      38   4.29  39.5  0.83  -1097.0  -538.0   2691.0  0.003
+ALL                   408   4.66  38.7  0.76 -17532.0  -871.0  18212.0 -0.082
+by year: {2025: -7289.0, 2026: -10820.0}  worst year 2026 (-10820$)  all-periods net>0 & PF>=1.15: False
+neighbours {"down": [["2021-10..2025-12", 0.8, -29997.0], ["2026H1", 0.93, -1078.0], ["2026Jul1-Oct16", 1.08, 782.0], ["FRESH Oct17-Dec17", 0.63, -2051.0]], "up": [["2021-10..2025-12", 0.71, -38759.0], ["2026H1", 0.76, -3457.0], ["2026Jul1-Oct16", 0.51, -4305.0], ["FRESH Oct17-Dec17", 0.46, -2557.0]]}
+2026 combined {'trades': 225, 'pf': 0.8, 'net': -6408.0}
+1m check {"span": "2026-only", "periods": [{"name": "2021-10..2025-12", "trades": 3, "per_week": 0.01, "pf": null, "net": 3505.0, "usd_month": 69.0, "max_dd": 0.0, "win_pct": 100.0}, {"name": "2026H1", "trades": 115, "per_week": 4.45, "pf": 0.62, "net": -7539.0, "usd_month": -1268.0, "max_dd": 8277.0, "win_pct": 29.6}, {"name": "2026Jul1-Oct16", "trades": 68, "per_week": 4.41, "pf": 0.58, "net": -4954.0, "usd_month": -1396.0, "max_dd": 5620.0, "win_pct": 27.9}, {"name": "FRESH Oct17-Dec17", "trades": 39, "per_week": 4.4, "pf": 2.14, "net": 4790.0, "usd_month": 2352.0, "max_dd": 1338.0, "win_pct": 53.8}], "y2026": {"trades": 222, "pf": 0.785, "net": -7703.2}}
+placebo side {'mode': 'direction', 'metric': 'net', 'actual': -35040.67, 'null_mean': -58528.97, 'null_p95': -42923.85, 'p': 0.005, 'n': 200}
+placebo time {'mode': 'time', 'metric': 'net', 'actual': -35040.67, 'null_mean': -40003.35, 'null_p95': -17289.1, 'p': 0.3731, 'n': 200}
+DSR {'sr_daily': -0.0646, 'sr_annual': -1.03, 'sr0_daily': 0.0507, 'skew': 4.1, 'kurt': 32.44, 'T': 1337, 'n_variants': 18, 'dsr': 0.0001}
+corr {'lit_usd': -0.02, 'atlas_usd': -0.022, 'bots_usd': -0.027, 'days': 1292}
+month share None
+eval {'p50k': 0.155, 'days50k': 19.5, 'p25k': 0.195, 'days25k': 9.0, 'p_rapid25k': 0.02, 'days_rapid25k': 28.5, 'cost_per_pass': {'50k': 592.3, '25k': 323.1, 'rapid25k': 4860.0}}
+VERDICT FAIL: 2021-10..2025-12 PF 0.83 net -28403.0; 2026H1 PF 0.62 net -6760.0; 2026Jul1-Oct16 PF 0.61 net -4204.0; placebo time p 0.3731; DSR 0.0001; ES 2025 net -7289.0; neighbour {'k': 1.5} 2021-25 net -29997.0; neighbour {'k': 2.5} 2021-25 net -38759.0; top month share None
+
+== A1 AVWAP from prior-day high/low: acceptance break
+A1 NQ main {'R': 2.0}
+                   trades  tr_wk  win%    PF    net$   $/mo   maxDD$   avgR
+period                                                                     
+2021-10..2025-12      728   3.32  36.5  0.98 -1851.0  -37.0  11930.0  0.043
+2026H1                 77   2.98  36.4  0.98  -186.0  -31.0   4252.0  0.030
+2026Jul1-Oct16         46   2.98  37.0  0.90  -599.0 -169.0   1757.0 -0.062
+FRESH Oct17-Dec17      24   2.71  37.5  0.99   -49.0  -24.0   1162.0  0.037
+ALL                   875   3.25  36.6  0.98 -2686.0  -43.0  11930.0  0.036
+by year: {2021: -129.0, 2022: 2180.0, 2023: -2877.0, 2024: 114.0, 2025: -1139.0, 2026: -834.0}  worst year 2023 (-2877$)  all-periods net>0 & PF>=1.15: False
+A1 ES main
+                   trades  tr_wk  win%    PF     net$   $/mo   maxDD$   avgR
+period                                                                      
+2021-10..2025-12      123   3.29  34.1  0.78  -4704.0 -547.0   8027.0 -0.089
+2026H1                 74   2.86  33.8  0.87  -1606.0 -270.0   4382.0 -0.056
+2026Jul1-Oct16         42   2.72  28.6  0.65  -2729.0 -769.0   4534.0 -0.219
+FRESH Oct17-Dec17      21   2.37  23.8  0.46  -1943.0 -954.0   1943.0 -0.352
+ALL                   260   2.97  32.3  0.76 -10982.0 -545.0  12794.0 -0.122
+by year: {2025: -4704.0, 2026: -6278.0}  worst year 2026 (-6278$)  all-periods net>0 & PF>=1.15: False
+neighbours {"down": [["2021-10..2025-12", 1.03, 3060.0], ["2026H1", 0.84, -1555.0], ["2026Jul1-Oct16", 0.83, -996.0], ["FRESH Oct17-Dec17", 0.99, -47.0]], "up": [["2021-10..2025-12", 1.04, 4448.0], ["2026H1", 1.11, 1145.0], ["2026Jul1-Oct16", 0.74, -1700.0], ["FRESH Oct17-Dec17", 0.85, -537.0]]}
+2026 combined {'trades': 147, 'pf': 0.958, 'net': -834.1}
+1m check {"span": "2026-only", "periods": [{"name": "2021-10..2025-12", "trades": 2, "per_week": 0.01, "pf": 2.14, "net": 227.0, "usd_month": 5.0, "max_dd": 199.0, "win_pct": 50.0}, {"name": "2026H1", "trades": 75, "per_week": 2.9, "pf": 0.96, "net": -414.0, "usd_month": -70.0, "max_dd": 4480.0, "win_pct": 36.0}, {"name": "2026Jul1-Oct16", "trades": 46, "per_week": 2.98, "pf": 0.89, "net": -680.0, "usd_month": -192.0, "max_dd": 1838.0, "win_pct": 37.0}, {"name": "FRESH Oct17-Dec17", "trades": 24, "per_week": 2.71, "pf": 0.98, "net": -81.0, "usd_month": -40.0, "max_dd": 1162.0, "win_pct": 37.5}], "y2026": {"trades": 145, "pf": 0.94, "net": -1174.4}}
+placebo side {'mode': 'direction', 'metric': 'net', 'actual': -2685.5, 'null_mean': -9765.3, 'null_p95': 2114.7, 'p': 0.1791, 'n': 200}
+placebo time {'mode': 'time', 'metric': 'net', 'actual': -2685.5, 'null_mean': -4984.45, 'null_p95': 6380.91, 'p': 0.3731, 'n': 200}
+DSR {'sr_daily': -0.0083, 'sr_annual': -0.13, 'sr0_daily': 0.0507, 'skew': 0.61, 'kurt': 3.17, 'T': 1337, 'n_variants': 18, 'dsr': 0.0157}
+corr {'lit_usd': 0.003, 'atlas_usd': 0.04, 'bots_usd': 0.034, 'days': 1292}
+month share None
+eval {'p50k': 0.186, 'days50k': 60.0, 'p25k': 0.278, 'days25k': 21.0, 'p_rapid25k': 0.264, 'days_rapid25k': 23.0, 'cost_per_pass': {'50k': 493.5, '25k': 226.6, 'rapid25k': 368.2}}
+VERDICT FAIL: 2021-10..2025-12 PF 0.98 net -1851.0; 2026H1 PF 0.98 net -186.0; 2026Jul1-Oct16 PF 0.9 net -599.0; FRESH Oct17-Dec17 PF 0.99 net -49.0; placebo side p 0.1791; placebo time p 0.3731; DSR 0.0157; ES 2025 net -4704.0; top month share None
+
+== A2 AVWAP from prior-day low/high: support/resistance hold
+A2 NQ main {'R': 2.0}
+                   trades  tr_wk  win%    PF     net$   $/mo   maxDD$   avgR
+period                                                                      
+2021-10..2025-12      710   3.24  28.9  0.71 -35487.0 -703.0  40807.0 -0.179
+2026H1                 74   2.86  37.8  1.12   1207.0  203.0   2581.0  0.094
+2026Jul1-Oct16         51   3.31  43.1  1.39   2440.0  688.0   1812.0  0.266
+FRESH Oct17-Dec17      25   2.82  44.0  1.45   1248.0  613.0   1077.0  0.311
+ALL                   860   3.19  30.9  0.78 -30593.0 -494.0  40807.0 -0.115
+by year: {2021: 3003.0, 2022: -10256.0, 2023: -13955.0, 2024: -7157.0, 2025: -7122.0, 2026: 4644.0}  worst year 2023 (-13955$)  all-periods net>0 & PF>=1.15: False
+A2 ES main
+                   trades  tr_wk  win%    PF     net$    $/mo   maxDD$   avgR
+period                                                                       
+2021-10..2025-12      127   3.39  28.3  0.59 -10549.0 -1226.0  11441.0 -0.272
+2026H1                 74   2.86  28.4  0.64  -5082.0  -855.0   6437.0 -0.226
+2026Jul1-Oct16         46   2.98  32.6  0.67  -2895.0  -816.0   4928.0 -0.172
+FRESH Oct17-Dec17      23   2.60  43.5  1.35   1130.0   555.0    991.0  0.266
+ALL                   270   3.08  30.4  0.66 -17396.0  -864.0  19258.0 -0.197
+by year: {2025: -10548.0, 2026: -6847.0}  worst year 2025 (-10548$)  all-periods net>0 & PF>=1.15: False
+neighbours {"down": [["2021-10..2025-12", 0.7, -33289.0], ["2026H1", 1.27, 2328.0], ["2026Jul1-Oct16", 1.22, 1301.0], ["FRESH Oct17-Dec17", 1.25, 637.0]], "up": [["2021-10..2025-12", 0.78, -28056.0], ["2026H1", 1.1, 1108.0], ["2026Jul1-Oct16", 1.24, 1834.0], ["FRESH Oct17-Dec17", 1.91, 2644.0]]}
+2026 combined {'trades': 150, 'pf': 1.256, 'net': 4894.6}
+1m check {"span": "2026-only", "periods": [{"name": "2021-10..2025-12", "trades": 2, "per_week": 0.01, "pf": null, "net": 853.0, "usd_month": 17.0, "max_dd": 0.0, "win_pct": 100.0}, {"name": "2026H1", "trades": 72, "per_week": 2.78, "pf": 0.97, "net": -335.0, "usd_month": -56.0, "max_dd": 2728.0, "win_pct": 34.7}, {"name": "2026Jul1-Oct16", "trades": 51, "per_week": 3.31, "pf": 1.23, "net": 1564.0, "usd_month": 441.0, "max_dd": 1861.0, "win_pct": 41.2}, {"name": "FRESH Oct17-Dec17", "trades": 27, "per_week": 3.05, "pf": 1.45, "net": 1452.0, "usd_month": 713.0, "max_dd": 1653.0, "win_pct": 44.4}], "y2026": {"trades": 150, "pf": 1.13, "net": 2681.3}}
+placebo side {'mode': 'direction', 'metric': 'net', 'actual': -30842.9, 'null_mean': -26129.12, 'null_p95': -14224.25, 'p': 0.7363, 'n': 200}
+placebo time {'mode': 'time', 'metric': 'net', 'actual': -30842.9, 'null_mean': -23380.88, 'null_p95': -8229.17, 'p': 0.7662, 'n': 200}
+DSR {'sr_daily': -0.0937, 'sr_annual': -1.49, 'sr0_daily': 0.0507, 'skew': 0.87, 'kurt': 2.6, 'T': 1337, 'n_variants': 18, 'dsr': 0.0}
+corr {'lit_usd': -0.007, 'atlas_usd': -0.022, 'bots_usd': -0.022, 'days': 1292}
+month share None
+eval {'p50k': 0.052, 'days50k': 58.5, 'p25k': 0.142, 'days25k': 19.0, 'p_rapid25k': 0.129, 'days_rapid25k': 21.0, 'cost_per_pass': {'50k': 1765.4, '25k': 443.7, 'rapid25k': 753.5}}
+VERDICT FAIL: 2021-10..2025-12 PF 0.71 net -35487.0; 2026H1 PF 1.12 net 1207.0; placebo side p 0.7363; placebo time p 0.7662; DSR 0.0; ES 2025 net -10549.0; neighbour {'R': 1.5} 2021-25 net -33289.0; neighbour {'R': 3.0} 2021-25 net -28056.0; top month share None
+
+== A3 AVWAP from overnight high/low: acceptance break
+A3 NQ main {'R': 2.0}
+                   trades  tr_wk  win%    PF    net$    $/mo   maxDD$   avgR
+period                                                                      
+2021-10..2025-12     1013   4.62  35.7  1.00  -695.0   -14.0  11762.0  0.034
+2026H1                117   4.52  37.6  1.01   126.0    21.0   3540.0  0.038
+2026Jul1-Oct16         68   4.41  42.6  1.35  2648.0   746.0   3028.0  0.159
+FRESH Oct17-Dec17      40   4.52  17.5  0.42 -4345.0 -2133.0   4373.0 -0.443
+ALL                  1238   4.59  35.7  0.99 -2265.0   -37.0  11762.0  0.026
+by year: {2021: -824.0, 2022: 718.0, 2023: -6223.0, 2024: 911.0, 2025: 4724.0, 2026: -1101.0}  worst year 2023 (-6223$)  all-periods net>0 & PF>=1.15: False
+A3 ES main
+                   trades  tr_wk  win%    PF     net$    $/mo   maxDD$   avgR
+period                                                                       
+2021-10..2025-12      175   4.68  33.7  0.82  -5322.0  -618.0   7675.0 -0.080
+2026H1                118   4.56  32.2  0.81  -3667.0  -617.0   5291.0 -0.085
+2026Jul1-Oct16         72   4.67  29.2  0.67  -4080.0 -1150.0   4976.0 -0.213
+FRESH Oct17-Dec17      34   3.84  44.1  1.43   1729.0   849.0   1859.0  0.233
+ALL                   399   4.56  33.3  0.83 -11340.0  -563.0  13989.0 -0.079
+by year: {2025: -5322.0, 2026: -6245.0}  worst year 2026 (-6245$)  all-periods net>0 & PF>=1.15: False
+neighbours {"down": [["2021-10..2025-12", 0.99, -769.0], ["2026H1", 0.99, -170.0], ["2026Jul1-Oct16", 1.39, 2647.0], ["FRESH Oct17-Dec17", 0.38, -4434.0]], "up": [["2021-10..2025-12", 1.05, 7396.0], ["2026H1", 1.0, 61.0], ["2026Jul1-Oct16", 1.17, 1485.0], ["FRESH Oct17-Dec17", 0.42, -4384.0]]}
+2026 combined {'trades': 225, 'pf': 0.949, 'net': -1569.9}
+1m check {"span": "2026-only", "periods": [{"name": "2021-10..2025-12", "trades": 3, "per_week": 0.01, "pf": 1.19, "net": 67.0, "usd_month": 1.0, "max_dd": 359.0, "win_pct": 33.3}, {"name": "2026H1", "trades": 117, "per_week": 4.52, "pf": 0.86, "net": -2378.0, "usd_month": -400.0, "max_dd": 5579.0, "win_pct": 34.2}, {"name": "2026Jul1-Oct16", "trades": 66, "per_week": 4.28, "pf": 1.43, "net": 3111.0, "usd_month": 877.0, "max_dd": 2690.0, "win_pct": 43.9}, {"name": "FRESH Oct17-Dec17", "trades": 40, "per_week": 4.52, "pf": 0.53, "net": -3403.0, "usd_month": -1671.0, "max_dd": 3779.0, "win_pct": 22.5}], "y2026": {"trades": 223, "pf": 0.915, "net": -2670.4}}
+placebo side {'mode': 'direction', 'metric': 'net', 'actual': -1796.1, 'null_mean': -6940.31, 'null_p95': 6261.02, 'p': 0.2836, 'n': 200}
+placebo time {'mode': 'time', 'metric': 'net', 'actual': -1796.1, 'null_mean': -8764.06, 'null_p95': 6770.52, 'p': 0.2289, 'n': 200}
+DSR {'sr_daily': -0.006, 'sr_annual': -0.09, 'sr0_daily': 0.0507, 'skew': 0.68, 'kurt': 1.75, 'T': 1337, 'n_variants': 18, 'dsr': 0.0194}
+corr {'lit_usd': -0.011, 'atlas_usd': 0.02, 'bots_usd': 0.012, 'days': 1292}
+month share None
+eval {'p50k': 0.239, 'days50k': 51.5, 'p25k': 0.283, 'days25k': 15.0, 'p_rapid25k': 0.242, 'days_rapid25k': 18.0, 'cost_per_pass': {'50k': 384.1, '25k': 222.6, 'rapid25k': 401.7}}
+VERDICT FAIL: 2021-10..2025-12 PF 1.0 net -695.0; 2026H1 PF 1.01 net 126.0; FRESH Oct17-Dec17 PF 0.42 net -4345.0; placebo side p 0.2836; placebo time p 0.2289; DSR 0.0194; ES 2025 net -5322.0; neighbour {'R': 1.5} 2021-25 net -769.0; top month share None
+
+== A4 AVWAP from overnight low/high: support/resistance hold
+A4 NQ main {'R': 2.0}
+                   trades  tr_wk  win%    PF     net$    $/mo   maxDD$   avgR
+period                                                                       
+2021-10..2025-12      983   4.48  32.2  0.85 -23477.0  -465.0  33825.0 -0.066
+2026H1                109   4.22  29.4  0.69  -5165.0  -869.0   5730.0 -0.170
+2026Jul1-Oct16         66   4.28  31.8  0.83  -1618.0  -456.0   3640.0 -0.069
+FRESH Oct17-Dec17      37   4.18  16.2  0.38  -4159.0 -2042.0   4363.0 -0.485
+ALL                  1195   4.43  31.5  0.82 -34420.0  -555.0  43193.0 -0.089
+by year: {2021: 3665.0, 2022: 2489.0, 2023: -14721.0, 2024: 1154.0, 2025: -16064.0, 2026: -11336.0}  worst year 2025 (-16064$)  all-periods net>0 & PF>=1.15: False
+A4 ES main
+                   trades  tr_wk  win%    PF     net$    $/mo   maxDD$   avgR
+period                                                                       
+2021-10..2025-12      169   4.52  33.7  0.79  -6355.0  -738.0  10154.0 -0.095
+2026H1                115   4.45  26.1  0.59  -8788.0 -1478.0   9492.0 -0.297
+2026Jul1-Oct16         74   4.80  36.5  0.94   -736.0  -207.0   4075.0  0.016
+FRESH Oct17-Dec17      32   3.61  28.1  0.66  -1860.0  -913.0   2111.0 -0.191
+ALL                   390   4.45  31.5  0.75 -17739.0  -881.0  20919.0 -0.141
+by year: {2025: -6355.0, 2026: -11196.0}  worst year 2026 (-11196$)  all-periods net>0 & PF>=1.15: False
+neighbours {"down": [["2021-10..2025-12", 0.81, -26611.0], ["2026H1", 0.74, -4096.0], ["2026Jul1-Oct16", 0.89, -910.0], ["FRESH Oct17-Dec17", 0.52, -2840.0]], "up": [["2021-10..2025-12", 0.91, -14553.0], ["2026H1", 0.76, -4245.0], ["2026Jul1-Oct16", 0.8, -2133.0], ["FRESH Oct17-Dec17", 0.21, -5828.0]]}
+2026 combined {'trades': 212, 'pf': 0.67, 'net': -10942.6}
+1m check {"span": "2026-only", "periods": [{"name": "2021-10..2025-12", "trades": 3, "per_week": 0.01, "pf": 0.91, "net": -39.0, "usd_month": -1.0, "max_dd": 442.0, "win_pct": 33.3}, {"name": "2026H1", "trades": 111, "per_week": 4.29, "pf": 0.72, "net": -4687.0, "usd_month": -788.0, "max_dd": 5252.0, "win_pct": 30.6}, {"name": "2026Jul1-Oct16", "trades": 67, "per_week": 4.34, "pf": 0.63, "net": -4037.0, "usd_month": -1138.0, "max_dd": 4469.0, "win_pct": 26.9}, {"name": "FRESH Oct17-Dec17", "trades": 37, "per_week": 4.18, "pf": 0.48, "net": -3425.0, "usd_month": -1682.0, "max_dd": 4385.0, "win_pct": 18.9}], "y2026": {"trades": 215, "pf": 0.648, "net": -12150.0}}
+placebo side {'mode': 'direction', 'metric': 'net', 'actual': -34813.2, 'null_mean': -22154.96, 'null_p95': -7652.23, 'p': 0.9303, 'n': 200}
+placebo time {'mode': 'time', 'metric': 'net', 'actual': -34813.2, 'null_mean': -19878.92, 'null_p95': -5705.08, 'p': 0.9652, 'n': 200}
+DSR {'sr_daily': -0.0912, 'sr_annual': -1.45, 'sr0_daily': 0.0507, 'skew': 0.82, 'kurt': 1.94, 'T': 1337, 'n_variants': 18, 'dsr': 0.0}
+corr {'lit_usd': 0.014, 'atlas_usd': -0.019, 'bots_usd': -0.009, 'days': 1292}
+month share None
+eval {'p50k': 0.066, 'days50k': 46.0, 'p25k': 0.17, 'days25k': 14.0, 'p_rapid25k': 0.147, 'days_rapid25k': 15.0, 'cost_per_pass': {'50k': 1390.9, '25k': 370.6, 'rapid25k': 661.2}}
+VERDICT FAIL: 2021-10..2025-12 PF 0.85 net -23477.0; 2026H1 PF 0.69 net -5165.0; 2026Jul1-Oct16 PF 0.83 net -1618.0; FRESH Oct17-Dec17 PF 0.38 net -4159.0; placebo side p 0.9303; placebo time p 0.9652; DSR 0.0; ES 2025 net -6355.0; neighbour {'R': 1.5} 2021-25 net -26611.0; neighbour {'R': 3.0} 2021-25 net -14553.0; top month share None
