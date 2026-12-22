@@ -107,7 +107,7 @@ export function fragmentsOf(reply, max) {
     const rest = m[2], a = AMOUNT.exec(rest);
     if (!a) continue;
     const before = rest.slice(0, a.index).split(/\s+/).filter((w) => w && !FILLER.test(w)).slice(-2).join(' ');
-    const after = (/^\s*(?:of |to the |in |a )?([a-z][a-z-]*)/i.exec(rest.slice(a.index + a[0].length)) || [])[1] || '';
+    const after = (/^\s*(?:of \$?\d[\d,]*(?:\.\d+)?\s+|of |to the |in |a )?([a-z][a-z-]*)/i.exec(rest.slice(a.index + a[0].length)) || [])[1] || '';   // '$1,106 of $2,000 drawdown left' -> drawdown
     const ctx = (before || (FILLER.test(after) ? '' : after)).replace(/[,;.]+$/, '').toLowerCase();
     push(ctx ? `${m[1]} · ${ctx}` : m[1], a[0].trim());
   }

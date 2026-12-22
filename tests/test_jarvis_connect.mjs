@@ -349,7 +349,13 @@ ok(r.intent === 'c_brain' && r.text.includes(BS.total.toLocaleString('en-US')) &
 ok(BS.areas.every((a) => r.text.includes(a.label.toLowerCase() + ' ' + a.n)), 'brain: every area with its count', r.text);
 const fedItem = BS.newest.find((x) => /Scout: Fed$/.test(x.from));
 r = keep(await R.ask('what have we learned about the fed'));
-ok(/^What Olympus learned about fed: /.test(r.text) && (!fedItem || r.text.includes(fedItem.text.replace(/\.$/, ''))) && !/Tesla/.test(r.text), 'brain: "about X" keeps to the items about X', r.text);
+// 12-22: brain_summary.json's 'newest' rotates; with no Fed item in it today the honest answer is 'Nothing about fed in the newest ...' (never other topics)
+ok((fedItem ? /^What Olympus learned about fed: /.test(r.text) && r.text.includes(fedItem.text.replace(/\.$/, '')) : /^Nothing about fed in the newest things the brain learned\./.test(r.text)) && !/Tesla/.test(r.text), 'brain: "about X" keeps to the items about X (or says there is none)', r.text);
+const ylItem = BS.newest.find((x) => /Scout: Yields$/.test(x.from));
+if (ylItem) {   // the positive path stays covered whenever a Yields note is among the newest
+  r = keep(await R.ask('what has Olympus learned about yields'));
+  ok(/^What Olympus learned about yields: /.test(r.text) && r.text.includes(ylItem.text.replace(/\.$/, '')) && !/Tesla/.test(r.text), 'brain: "about yields" lists the Yields note', r.text);
+}
 r = keep(await R.ask('what have we learned about pickleball'));
 ok(/^Nothing about pickleball in the newest things the brain learned\./.test(r.text), 'brain: an unknown topic says so (no made-up answer)', r.text);
 r = keep(await R.ask('what have we learned about trading'));

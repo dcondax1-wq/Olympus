@@ -67,7 +67,8 @@ def open_page(br, origin, q, **kw):
     ctx.add_init_script(GL_SPY)
     if real:
         ctx.add_init_script(REAL_PHONE)
-    p.goto(f"{origin}/gate/{q}{'&' if '?' in q else '?'}now={GP.NOW}&mode=terminal")
+    # owner 2026-12-08 (RENAISSANCE): a real phone's /gate/ opens renaissance/home.html; ?stay=1 keeps the old Gate, where the film lives
+    p.goto(f"{origin}/gate/{q}{'&' if '?' in q else '?'}now={GP.NOW}&mode=terminal{'&stay=1' if real else ''}")
     return ctx, p, errs
 
 
@@ -165,7 +166,7 @@ def test_browser():
             first = p.evaluate(STATE)["state"]
             p.keyboard.press("Escape")
             wait_end(p, 8000)
-            p.goto(f"{origin}/gate/?now={GP.NOW}&mode=terminal")
+            p.goto(f"{origin}/gate/?now={GP.NOW}&mode=terminal&stay=1")   # owner 2026-12-08: ?stay=1 keeps the old Gate on a real phone
             p.wait_for_function("window.GATE && window.GATE.ready()", timeout=30000)
             p.wait_for_timeout(600)
             again = p.evaluate(STATE)

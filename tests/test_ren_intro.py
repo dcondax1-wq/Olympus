@@ -61,8 +61,9 @@ def static():
           "addEventListener('pointerdown', tap, true)" in first and "addEventListener('keydown', skip, true)" in first and "e.preventDefault(); e.stopPropagation();" in first
           and "Tap to skip" not in idx and "ri-skip" not in idx and "ri-skip" not in css and "if (taps.length >= 3) skip(); else eatClick();" in first
           and "n - taps[taps.length - 1] > 450" in first and "n - taps[0] > 1000" in first)
-    check("a. pulse.css: graphite (violet retired 2026-12-15) (#121518, #2f3235, #3b3e41, #7a7d80, #4baff1, #77db89, black), film keyframes, a reduced-motion block",
-          all(c in css.lower() for c in ("#121518", "#2f3235", "#3b3e41", "#7a7d80", "#4baff1", "#77db89", "#000")) and "@keyframes riArt" in css
+    # owner 2026-12-17: neon purple on the obsidian Home pages (accent #C084FC, light #7E22CE) replaced the #4baff1 accent
+    check("a. pulse.css: graphite (violet retired 2026-12-15) (#121518, #2f3235, #3b3e41, #7a7d80, neon purple #C084FC / #7E22CE (12-17), #77db89, black), film keyframes, a reduced-motion block",
+          all(c in css.lower() for c in ("#121518", "#2f3235", "#3b3e41", "#7a7d80", "#c084fc", "#7e22ce", "#77db89", "#000")) and "@keyframes riArt" in css
           and "@media (prefers-reduced-motion: reduce)" in css and not re.search(r"#(8b5a2b|a0522d|6b8e23|808000|556b2f)", css, re.I))
     for name, h in (("index.html", idx), ("today.html", home)):   # today.html = the classic Home since the Deck became Home (12-17)
         check(f"a. {name}: pulse.css + pulse.js + ren-live (early draw), the money line slots, Ops -> Bots HQ (bots.html, not the retired aegis/ops.html)",

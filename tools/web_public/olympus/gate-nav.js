@@ -1,6 +1,6 @@
 /* OLYMPUS gate-nav (2026-11-12; v2 2026-11-14, docs/OLYMPUS_IA_V2.md): breadcrumbs back home and a "Go to..." sheet, on any app. One line in the app's <head>,
  * after agora-ui.js (agora-ui.js also adds it by itself to every AGORA-shell app):
- *     <script src="../olympus/gate-nav.js?v=g29" defer></script>
+ *     <script src="../olympus/gate-nav.js?v=g30" defer></script>
  * - Breadcrumbs: Home > Hub > app. The app's existing back link ("< Olympus" from the AGORA shell, or an own "Olympus" link) becomes "< Home" and opens the
  *   home (gate/); then the app's hub (a link to hub/?h=<hub>&t=<its tab>) and the app's plain name. A page with no back link gets a slim row (crumbs on the
  *   left, Go to on the right) above its header: in the page flow, never floating over its content. On a hub page (hub/?h=...): Home > Hub.
@@ -18,7 +18,7 @@
   var framed = (function () { try { return w.top !== w; } catch (e) { return true; } })();
   var root = (function () { try { return new w.URL('../', me && me.src ? me.src : w.location.href).href; } catch (e) { return '../'; } })();
   var GATE = root + 'renaissance/home.html';   // RENAISSANCE 12-08: Home = the new Olympus; other old apps open it
-  var KEEP = /^(renaissance|nq|journal|ledger|planner|jarvis|business|settings|kalshi|agency|alerts|widget|pc)$/;   // oracle/ retired 12-18 (Archived): a person goes Home
+  var KEEP = /^(renaissance|nq|journal|ledger|planner|jarvis|business|settings|kalshi|agency|alerts|widget|pc|research)$/;   // research/ = the Foundry + LIT autopsy (current, 12-22); oracle/ retired 12-18 (Archived): a person goes Home
   if (!framed && !/[?&]stay=1/.test(w.location.search || '') && !(w.navigator && w.navigator.webdriver)) {
     var top1 = (w.location.href.indexOf(root) === 0 ? w.location.href.slice(root.length) : '').split(/[\/?#]/)[0];
     if (top1 && !/\./.test(top1) && !KEEP.test(top1)) { try { w.OLYMPUS_GATE_NAV = 1; w.location.replace(GATE + '?from=' + encodeURIComponent(top1)); return; } catch (e) {} }

@@ -135,8 +135,11 @@ def part_real():
     amts = {round(float(r["amount_usd"]), 2) for r in rows}
     check("b. ASC-002 draft: owner's prices only (91.80 / 63 / 43 / 97.20 / 165), never a list price (153 / 105 / 162 / 275)",
           amts <= OWNER_PRICES and not (amts & LIST_PRICES), amts)
-    check("b. ASC-002 draft: every row is confirmed (already in expenses.csv), 'draft: owner to confirm' or 'unknown: did you buy it?'; nothing asserted",
-          all(r["status"] == "confirmed" or r["status"].startswith(("draft: owner to confirm", "unknown:")) for r in rows) and len(rows) >= 5, [r["status"] for r in rows])
+    # owner 2026-12-21 answered the draft: rows now read 'confirmed <date> (in expenses.csv)' or 'not bought (owner confirmed <date>)'
+    check("b. ASC-002 draft: every row is confirmed (already in expenses.csv), 'not bought' (owner answered), 'draft: owner to confirm' or 'unknown: did you buy it?'; nothing asserted",
+          all(r["status"].startswith(("confirmed", "not bought (owner confirmed", "draft: owner to confirm", "unknown:")) for r in rows) and len(rows) >= 5, [r["status"] for r in rows])
+    check("b. an answered row is never asked again: no 'not bought' row among the questions, no 'confirmed' row among the drafts",
+          not any("Rapid EOD 50K #3" in q.get("what", "") for q in T["spent"].get("questions", [])) and not T["spent"].get("drafts"), (T["spent"].get("questions"), T["spent"].get("drafts")))
     s = json.dumps(T)
     check("b. public-safe: no account key (mffu_...), no email, no BLITZ in the built file",
           "mffu_" not in s and "@" not in s and "blitz" not in s.lower(), re.findall(r"mffu_\w+|\S+@\S+|blitz", s, re.I)[:5])

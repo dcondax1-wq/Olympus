@@ -1030,20 +1030,20 @@
  },
  "edge": {
   "light": "RED",
-  "line": "Edge health: RED · last 40 sessions PF 0.02 vs 2026 H1 3.91 · data to Dec 16",
-  "data_to": "2026-12-16",
-  "sessions_missing": 1,
+  "line": "Edge health: RED · last 40 sessions PF 0.02 vs 2026 H1 3.91 · data to Dec 21",
+  "data_to": "2026-12-21",
+  "sessions_missing": 0,
   "pf40": 0.02,
-  "usd_month40": -719,
-  "tpw40": 1.38,
+  "usd_month40": -979,
+  "tpw40": 1.75,
   "pf40_2026_h1": 3.91,
   "pf40_2021_25": 1.1,
-  "false_alarm_h2_pct": 10.9,
-  "export": "TradingView CME_MINI:NQ1! 1-minute chart (all hours, B-ADJ off), Export chart data from Dec 16 to today, save in data/tv_exports/, then: python data/import_futures.py csv NQ data/tv_exports/<file>.csv (5m and ES1! 5m the same way). Or start the PC bot: its heartbeat pushes the NinjaTrader bars.",
+  "false_alarm_h2_pct": 13.1,
+  "export": "TradingView CME_MINI:NQ1! 1-minute chart (all hours, B-ADJ off), Export chart data from Dec 21 to today, save in data/tv_exports/, then: python data/import_futures.py csv NQ data/tv_exports/<file>.csv (5m and ES1! 5m the same way). Or start the PC bot: its heartbeat pushes the NinjaTrader bars.",
   "note": "A warning, not a switch: the bots trade the same either way. GREEN = LIT's last 40 sessions look like 2026, RED = like 2021-25 (about $0). Past weeks do not forecast the next ones; it says what the market has been.",
   "atlas": {
    "light": "GREEN",
-   "data_to": "2026-12-16",
+   "data_to": "2026-12-21",
    "pf_r40": 2.48,
    "pf_r40_2026_h1": 2.82,
    "pf_r40_2021_25": 1.06,
@@ -1052,6 +1052,6 @@
    "usd_pf40_eval_sized": 2.52
   },
   "source": "tools/edge_health.py -> research/lab/edge_health.json",
-  "built": "2026-12-18T02:00:51+00:00"
+  "built": "2026-12-22T01:55:18+00:00"
  }
 }

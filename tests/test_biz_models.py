@@ -221,6 +221,7 @@ def test_browser():
         with AK.browser() as br:
             ctx, p, errs, seen, off = AK.page(br, origin)
             AK.open_app(p, origin, APP)
+            p.click("#bizMore > summary")   # 12-22: the models, prices and the 7-day plan sit in the "More" fold (details#bizMore): open it like a person
             check("c. DEMO: the tag, the month-3 range, 9 model cards, 9 table rows, 21 ticks, the 3 prices",
                   p.is_visible("#demo") and p.inner_text("#heroM3") == "$0-3,250 a month" and p.locator("#models > section").count() == 9
                   and p.locator("#tbl tbody tr").count() == 9 and p.locator("#week input").count() == 21 and "Starter" in p.inner_text("#prices"), p.inner_text("#status"))
@@ -228,6 +229,7 @@ def test_browser():
             p.locator("#week input").first.dispatch_event("click")   # the AGORA app bar can sit over the row while scrolling
             p.reload()
             AK.open_app(p, origin, APP)
+            p.click("#bizMore > summary")
             check("c. a tick stays after a reload (this browser only)", p.locator("#week input").first.is_checked() and p.inner_text("#weekPill") == "1 done")
             check("c. taps >= 44 px, no sideways scroll at 390 px, nothing fetched off the site, no console error",
                   not AK.taps(p) and AK.no_sideways(p) and not off and not errs, (AK.taps(p)[:4], off[:3], errs[:3]))

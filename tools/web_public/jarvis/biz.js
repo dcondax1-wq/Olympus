@@ -325,7 +325,7 @@ A.room = async (deps, nowD, text) => {
       const v = fundedView(a);
       if (v) return `${a.name} funded: ${usd(v.room)} above its floor (the floor is ${v.floor < 0 ? '-' + usd(-v.floor) : usd(v.floor)} in MFFU terms, ${usd(v.profit)} now; it rises with new highs and stops at +$100)${dllLeft != null ? `; today it can still lose ${usd(dllLeft)} before the daily limit (a pause, never a fail)` : ''}.`;
     }
-    return `${a.name}: ${usd(a.room)} of ${usd(a.mll)} drawdown left${a.openLoss != null ? ` (the open trade's -${usd(-a.openLoss)} counted; ${usd(a.roomClosed)} when flat)` : ''}${pct != null ? ` (${pct}%)` : ''}${dllLeft != null ? `; today it can still lose ${usd(dllLeft)} before the daily limit (a pause, never a fail)` : ''}.${warn}`;
+    return `${a.name}: ${usd(a.room)}${a.mll != null ? ` of ${usd(a.mll)}` : ''} drawdown left${a.openLoss != null ? ` (the open trade's -${usd(-a.openLoss)} counted; ${usd(a.roomClosed)} when flat)` : ''}${pct != null ? ` (${pct}%)` : ''}${dllLeft != null ? `; today it can still lose ${usd(dllLeft)} before the daily limit (a pause, never a fail)` : ''}.${warn}`;
   });
   return { text: rows.join('\n'), src: liveSrc(L, +nowD) };
 };

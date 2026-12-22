@@ -373,7 +373,8 @@ def run_browser(url, shots):
         p.evaluate("core.setTheme('reactor-stark')")
         p.wait_for_timeout(400)
         stark = shot_sig(p)
-        check("c. setTheme also takes the old theme keys ('reactor-stark': gold over blue)", stark["r"] > stark["b"] * 1.2 and stark["g"] > idl["g"],
+        # owner 2026-12-19 no gold anywhere: 'reactor-stark' is ice blue #3db1ff now (core-visual.js), no longer gold over blue
+        check("c. setTheme also takes the old theme keys ('reactor-stark': ice blue since the 12-19 no-gold rule)", stark["b"] > stark["r"] * 1.2 and stark["g"] > idl["g"],
               {k: round(stark[k]) for k in "rgb"})
         p.evaluate("core.setTheme('eclipse'); core.setDesign('singularity')")
         p.wait_for_timeout(600)
@@ -466,6 +467,7 @@ def main():
     tmp = tempfile.mkdtemp(prefix="le_jcore_")
     shutil.copytree(JV, os.path.join(tmp, "jarvis"))
     shutil.copytree(os.path.join(os.path.dirname(JV), "olympus"), os.path.join(tmp, "olympus"))   # the render core (../olympus/)
+    shutil.copytree(os.path.join(os.path.dirname(JV), "renaissance"), os.path.join(tmp, "renaissance"))   # 12-18: gate-nav brings the new frame (../renaissance/chrome.js, theme.js)
     srv = serve(tmp)
     try:
         run_browser(f"http://127.0.0.1:{srv.server_address[1]}/jarvis/", shots)

@@ -48,7 +48,7 @@ def test_browser():
     try:
         with AK.browser() as br:
             ctx, p, errs, seen, off = AK.page(br, origin)
-            p.goto(f"{origin}/gate/?now={GP.NOW}&hfx=1&mode=terminal")
+            p.goto(f"{origin}/gate/?now={GP.NOW}&hfx=1&mode=terminal&oly-tier=full")   # 2026-12-22: OlyPerf calls a 4-core non-Apple test box lite (hero holds still); force the full tier like test_olyfx / test_olympus_render
             p.wait_for_function("window.GATE && window.GATE.ready()", timeout=60000, polling=200)
             mid = p.evaluate("[...document.querySelectorAll('#nowFacts .g-fv, #money .g-mv, #money .g-mtv')].map((e) => e.textContent)")
             p.wait_for_timeout(1600)

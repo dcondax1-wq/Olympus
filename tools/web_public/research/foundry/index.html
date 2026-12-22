@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#07090c">
 <style>
 :root{--bg:#07090c;--card:#0f141a;--line:#1f2a36;--fg:#e6edf3;--mute:#8b9bab;--ice:#7cc8ff;--good:#163a2c;--goodfg:#7be0a8;--bad:#3d1a1d;--badfg:#ff9aa2;--chip:#1a2430;--thm-ink:#7cc8ff;--thm-line:#1f2a36;--thm-bg:#0f141a}
-:root[data-theme="light"]{--bg:#f6f8fa;--card:#ffffff;--line:#d5dde5;--fg:#0d1720;--mute:#55636f;--ice:#0a6fb8;--good:#dff5e8;--goodfg:#11643a;--bad:#fbe3e5;--badfg:#9b1c27;--chip:#eef3f7;--thm-ink:#0a6fb8;--thm-line:#d5dde5;--thm-bg:#ffffff}
+:root[data-theme="light"]:not([data-oc]){--bg:#f6f8fa;--card:#ffffff;--line:#d5dde5;--fg:#0d1720;--mute:#55636f;--ice:#0a6fb8;--good:#dff5e8;--goodfg:#11643a;--bad:#fbe3e5;--badfg:#9b1c27;--chip:#eef3f7;--thm-ink:#0a6fb8;--thm-line:#d5dde5;--thm-bg:#ffffff}
 *{box-sizing:border-box}html,body{overflow-x:hidden}
 body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 header{padding:calc(14px + env(safe-area-inset-top)) 16px 6px;max-width:980px;margin:auto;display:flex;gap:10px;align-items:flex-start}
@@ -31,7 +31,9 @@ th{color:var(--mute);font-weight:500}.wrap{overflow-x:auto}
 .neg{color:var(--badfg)}.pos{color:var(--goodfg)}
 #err{display:none;background:var(--bad);color:var(--badfg);padding:10px 14px;border-radius:12px;margin:12px 0}
 a{color:var(--ice)}
-</style></head><body>
+</style>
+<script src="../../olympus/gate-nav.js?v=g30" defer></script><!-- the way home + the Renaissance frame (research/ is a current app since 12-22) -->
+</head><body>
 <header><div class="t"><h1>Strategy Foundry</h1>
 <div class="note">Research only. Published strategies tested with their book parameters, no tuning. $ per 1 micro, costs in ($1.90 + 1 tick a side).</div></div>
 <span data-theme-slot></span></header>

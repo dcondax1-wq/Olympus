@@ -602,7 +602,9 @@ def part_j(tmp):
             check("j. closing the Council gives the orb its real colour back", p.evaluate("window.__pantheon.preview") is None)
             check("j. no console errors on the Council page", not errs, errs[:3])
             keys = p.evaluate("Object.keys(localStorage)")
-            check("j. this phone stores only 'pantheon.last' and 'pantheon.flips'", sorted(keys) == ["pantheon.flips", "pantheon.last"], keys)
+            # 2026-12-17 owner rule: every page has the shared light/dark button (theme.js 'olympus.theme.*') and gate-nav remembers the app ('gate.recent.v1' / 'gate.pins.v1'); Pantheon itself still keeps only its two keys
+            own = [k for k in keys if not (k.startswith("olympus.theme.") or k in ("gate.recent.v1", "gate.pins.v1"))]
+            check("j. this phone stores only 'pantheon.last' and 'pantheon.flips' (plus the shared theme / Recent keys)", sorted(own) == ["pantheon.flips", "pantheon.last"], keys)
             ctx.close()
             # the flip banner
             errs2 = []
