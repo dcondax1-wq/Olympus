@@ -121,6 +121,11 @@ def version(root: str = ROOT, git=None) -> dict:
             out["p"] = new[:7]
     except Exception:  # noqa: BLE001
         pass
+    try:                                  # fix wave 12-22: WHY no update (on, last result / skip + reason + time, last fetch)
+        from . import autoupdate
+        out.update(autoupdate.why_tiny(os.path.join(root, "data", "autoupdate.json"), root=root))
+    except Exception:  # noqa: BLE001
+        pass
     return out
 
 
@@ -292,7 +297,7 @@ def block(loc: dict | None, glance=None, blitz=None, tr=None, sh=None, nt_runnin
     t = tr if isinstance(tr, dict) else {}
     probe_failed_hb_ok = server is not None and not server and bool(hb_up)   # f1-srvflag: the heartbeat's truth wins over the probe
     b = {"pc": 1, "srv": 1 if probe_failed_hb_ok else _i(server), "sp": 0 if probe_failed_hb_ok else None, "nt": [_i(nt_running), _i(loc.get("nt_conn")), _i(loc.get("nt_auto"))],
-         "acc": [list(r) for r in (loc.get("acc") or [])][:8], "ka": loc.get("ka"), "up": {k: v for k, v in up.items() if v},
+         "acc": [list(r) for r in (loc.get("acc") or [])][:8], "ka": loc.get("ka"), "up": {k: v for k, v in up.items() if v or (k == "on" and v == 0)},
          "tr": [t.get("d", 0), t.get("of", 60), _i(t.get("on"))] if t else None,
          "clk": loc.get("clk"), "kah": loc.get("kah"), "pl": pillars(glance, blitz, tr, running, bp, bl, og),
          "og": og if isinstance(og, dict) else None,   # day-of-ready: POSEIDON graduation progress (engine/of_grad.tiny, <= ~160 B)

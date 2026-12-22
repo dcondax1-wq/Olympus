@@ -260,6 +260,45 @@ def test_checklist():
           and "Connect on startup" not in nc["t"], nc)
 
 
+def test_update_why(tmp):
+    from engine import autoupdate as AU, pc_checklist as CK
+    sp = os.path.join(tmp, "au.json")
+    AU.save_state({"enabled": True, "last": {"t": 100, "mode": "daily", "status": "up_to_date", "reason": "already on the newest"}}, sp)
+
+    class Bot:
+        running, state, cfg = True, {}, {}
+    u = AU.DailyUpdater(Bot(), state_path=sp, clock=lambda: 1000.0)
+    u._skip({"status": "skipped", "mode": "daily", "reason": "not flat: ATLAS has a position open"}, 1000)
+    s, sk = AU.load_state(sp), AU.load_state(AU.skip_path(sp))
+    check("g. a skip the window allowed is saved in its own file (autoupdate.json untouched)",
+          sk.get("reason") == "not flat: ATLAS has a position open" and "last_skip" not in s and s["last"]["status"] == "up_to_date", (s, sk))
+    u._skip({"status": "skipped", "mode": "daily", "reason": "not flat: ATLAS has a position open"}, 1060)
+    check("g. the same reason is not re-written every minute", AU.load_state(AU.skip_path(sp))["t"] == 1000)
+    u._skip({"status": "skipped", "mode": "daily", "reason": "not flat: ATLAS has a position open"}, 1000 + 1800)
+    check("g. ... but refreshed after 30 min", AU.load_state(AU.skip_path(sp))["t"] == 2800)
+    w = AU.why_tiny(sp, root=tmp)
+    check("g. why_tiny: on, newest = the skip, reason, time", w.get("on") == 1 and w.get("r") == "skipped"
+          and w.get("w") == "not flat: ATLAS has a position open" and w.get("c") == 2800, w)
+    AU.save_state({**AU.load_state(sp), "enabled": False}, sp)
+    check("g. auto-update off shows on 0", AU.why_tiny(sp, root=tmp).get("on") == 0)
+    AU.save_state({"enabled": True}, sp)
+    AU.save_state({"t": 3000, "reason": "an open MNQ leg in data/ninjatrader_state_acct12345678.json (protected)"}, AU.skip_path(sp))
+    w2 = AU.why_tiny(sp, root=tmp)
+    check("g. no file name / account id in the reason", "12345678" not in w2.get("w", "") and "ninjatrader_state_" not in w2.get("w", ""), w2)
+    for raw in ("git fetch failed: fatal: Unable to create 'C:/Users/Bob/Olympus/.git/index.lock'",
+                "git fetch failed: remote: https://bob:ghp_abcdefgh123@github.com/x.git", "Zugriff verweigert \u00e9\u00e9\u00e9 : C:\\Users\\Bob"):
+        pr = AU.public_reason(raw)
+        check(f"g. public_reason cuts raw git output ({pr!r})", "Bob" not in pr and "ghp_" not in pr and pr.isascii() and len(pr) <= 70, pr)
+    AU.save_state({"enabled": True, "last": {"t": 1, "status": "failed", "reason": "x"}}, sp)
+    open(sp, "w").write("{broken")
+    check("g. unreadable state: no false 'off'", "on" not in AU.why_tiny(sp, root=tmp))
+    check("g. never raises on junk", isinstance(AU.why_tiny(os.path.join(tmp, "nope.json"), root=tmp), dict))
+    b = CK.block({"up": {"v": "2a44875", "on": 0, "r": "off", "w": "auto-update is off", "c": 9}})
+    check("g. ck.up keeps on 0 + the reason", b["up"] == {"v": "2a44875", "on": 0, "r": "off", "w": "auto-update is off", "c": 9}, b["up"])
+    check("g. ck block still small", len(json.dumps(CK.block({"up": {"v": "2a44875", "on": 1, "r": "skipped", "w": "x" * 70, "c": 1798000000, "f": 1798000000}}),
+                                                  separators=(",", ":"))) <= 600)
+
+
 def main():
     with tempfile.TemporaryDirectory() as tmp:
         test_entry_pause(tmp)
@@ -268,6 +307,7 @@ def main():
         test_keepalive_risk()
         test_live(tmp)
         test_checklist()
+        test_update_why(tmp)
     print(f"\n{sum(RES)}/{len(RES)} passed" + ("" if all(RES) else "  FAILURES"))
     return 0 if all(RES) else 1
 
