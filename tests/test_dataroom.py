@@ -178,12 +178,23 @@ def browser_checks(names):
             p.wait_for_function("window.DR && !window.DR.S.reel", timeout=90000)
             after = p.evaluate("[document.documentElement.classList.contains('dr-reeling'), document.getElementById('drReel').textContent]")
             check("b. the live reel plays every scene, then hands back to the feed", n_reel == len(names) and after == [False, "Reel"], [n_reel, after])
+            # fix wave 12-22 (owner: "one time only"): the reel plays on the FIRST plain open of an app open, not when he comes back to
+            # the room in the same app open; a new app open (renaissance/once.js = sessionStorage, cleared here) plays it again
             opened = []
-            for _ in range(2):                              # a plain open, then the next open: the intro plays both times
-                p.goto(origin + "/renaissance/dataroom.html")
-                p.wait_for_function("window.DR && window.DR.S.reel", timeout=90000)
-                opened.append(p.evaluate("[!!window.DR.S.reel, document.documentElement.classList.contains('dr-reeling'), window.DR.S.msaa]"))
-            check("b. the intro plays by itself on a plain open, and again on the next open", all(o[0] and o[1] for o in opened), opened)
+            p.evaluate("sessionStorage.clear()")
+            p.goto(origin + "/renaissance/dataroom.html")
+            p.wait_for_function("window.DR && window.DR.S.reel", timeout=90000)
+            opened.append(p.evaluate("[!!window.DR.S.reel, document.documentElement.classList.contains('dr-reeling'), window.DR.S.msaa]"))
+            p.goto(origin + "/renaissance/dataroom.html")
+            p.wait_for_function("window.DR && window.DR.S", timeout=90000)
+            p.wait_for_timeout(1500)
+            again = p.evaluate("[!!window.DR.S.reel, document.documentElement.classList.contains('dr-reeling')]")
+            p.evaluate("sessionStorage.clear()")
+            p.goto(origin + "/renaissance/dataroom.html")
+            p.wait_for_function("window.DR && window.DR.S.reel", timeout=90000)
+            opened.append(p.evaluate("[!!window.DR.S.reel, document.documentElement.classList.contains('dr-reeling'), window.DR.S.msaa]"))
+            check("b. the intro plays on the first open of an app open, not again in the same app open, and again on a new app open",
+                  all(o[0] and o[1] for o in opened) and again == [False, False], [opened, again])
             # owner 12-18 "don't have the tap to skip showing ... if I tap 3 times then it skips": no Skip on screen, a tap or a double tap
             # leave the reel playing (this open), three quick taps end it (a fresh open: tapped on the first scene, the lightest here, so this
             # machine's software GL still delivers the taps well under 450 ms apart), and the feed scrolls as before once it is over
@@ -197,6 +208,7 @@ def browser_checks(names):
             p.touchscreen.tap(195, 500)
             p.wait_for_timeout(600)
             still = p.evaluate("!!window.DR.S.reel")
+            p.evaluate("sessionStorage.clear()")             # a new app open: the reel plays again (once.js)
             p.goto(origin + "/renaissance/dataroom.html")
             p.wait_for_function("window.DR && window.DR.S.reel && window.DR.S.reel.t0", timeout=90000)
             p.evaluate("window.__pd = []; document.addEventListener('pointerdown', (e) => window.__pd.push(Math.round(e.timeStamp)), true)")
