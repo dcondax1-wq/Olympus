@@ -7,8 +7,8 @@ type: "family"
 
 # Research family: other
 
-> [!abstract] 170 write-ups
-> adopt-candidate 16, finding 14, info 17, promising 14, rejected 40, research 69
+> [!abstract] 171 write-ups
+> adopt-candidate 16, finding 14, info 17, promising 14, rejected 40, research 70
 
 | Date | Write-up | Verdict |
 |---|---|---|
@@ -17,6 +17,7 @@ type: "family"
 | 2026-12-22 | [[foundry-s-vwap-2026-12-22\|Foundry wave 2]] | research |
 | 2026-12-22 | [[foundry-s-volume-2026-12-22\|Foundry wave 2]] | research |
 | 2026-12-22 | [[foundry-s-trend-2026-12-22\|Foundry wave 2]] | research |
+| 2026-12-22 | [[foundry-s-momentum-2026-12-22\|Foundry wave 2]] | research |
 | 2026-12-22 | [[foundry-s-ml-2026-12-22\|Foundry wave 2, s-ml]] | research |
 | 2026-12-22 | [[foundry-s-dailyrev-2026-12-22\|Foundry wave 2]] | research |
 | 2026-12-22 | [[foundry-s-book-2026-12-22\|Foundry wave 2, s-book]] | research |

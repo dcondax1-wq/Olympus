@@ -1,7 +1,7 @@
 {
  "v": 1,
  "asof": "2026-12-21T20:52:41-05:00",
- "total": 1483,
+ "total": 1484,
  "areas": [
   {
    "id": "markets",
@@ -18,7 +18,7 @@
   {
    "id": "research",
    "label": "Research",
-   "n": 377,
+   "n": 378,
    "new7": 16
   },
   {
@@ -122,5 +122,5 @@
    "day": "2026-12-21"
   }
  ],
- "headline": "Olympus' brain: 1,483 linked notes, 54 new this week. Latest: Dealers lean lower: 27,975.75 (VWAP -2 sigma) is the most likely visit at 54%. Distance and volatility decide it, not the level type. No level reliably stops price: first touches reject about 45%..."
+ "headline": "Olympus' brain: 1,484 linked notes, 54 new this week. Latest: Dealers lean lower: 27,975.75 (VWAP -2 sigma) is the most likely visit at 54%. Distance and volatility decide it, not the level type. No level reliably stops price: first touches reject about 45%..."
 }
