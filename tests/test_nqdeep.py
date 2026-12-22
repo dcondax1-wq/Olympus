@@ -45,7 +45,7 @@ def test_static() -> None:
     r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "nqdash_export.py"), "--check"], capture_output=True, text=True)
     check("a. business/payday.json + nq/news_week.json are current (tools/nqdash_export.py --check)", r.returncode == 0, r.stdout.strip())
     pub = read("business/payday.json") + read("nq/news_week.json")
-    check("a. privacy: the exports hold no account id, balance or email", not re.search(r"@|balance|\b\d{6,}\b|acct_?id", pub, re.I))
+    check("a. privacy: the exports hold no account id, balance or email", not re.search(r"@|\"balance\"|balance\W{0,3}\$?\d|\b\d{6,}\b|acct_?id", pub, re.I))   # a balance key or number; the word in a sentence is fine (12-22)
 
 
 NODE = r"""
