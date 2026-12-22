@@ -154,3 +154,61 @@ def problem(bot, now) -> str | None:
 def line(now=None, path: str = PATH) -> str | None:
     d = active(now, path)
     return f"entries paused until {d.get('label')}" if d else None
+
+
+# ---- fix wave 12-22 (f-bot): the pause as the phone / board say it -------------------------------------------------------
+# The PC's lite post carries the ACTIVE pause as "ep": {"until": "YYYY-MM-DD", "ka": bool} (absent when no pause). "until" is
+# the ET calendar day the pause runs out at 00:00 ET (a "2027-01-05" pause = paused through Mon Jan 4, trading again Tue Jan 5);
+# an "HH:MM" pause that ends later in a day keeps that day. "ka" = the 7-day keep-alive may still trade (record "keepalive" true).
+# Display only: nothing here decides an entry (problem() / allows_keepalive() above do, unchanged).
+HEAD_PREFIX = "Paused until"
+
+
+def post_block(now=None, path: str = PATH) -> dict | None:
+    """{"until": "YYYY-MM-DD", "ka": bool} while a pause is active, else None. Never raises."""
+    try:
+        d = active(now, path)
+        if not d:
+            return None
+        u = dt.datetime.fromtimestamp(int(d["until"]), ET)
+        hm = {"hm": f"{u:%H:%M}"} if (u.hour, u.minute) != (0, 0) else {}    # an "HH:MM" pause keeps its time
+        return {"until": u.date().isoformat(), "ka": d.get("keepalive") is True, **hm}
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def headline(ep) -> str | None:
+    """'Paused until Tue Jan 5 (keep-alive on)' from a post's "ep" block (None when it is not a usable block). Pure."""
+    try:
+        if not isinstance(ep, dict):
+            return None
+        d = dt.date.fromisoformat(str(ep.get("until") or "")[:10])
+        hm = str(ep.get("hm") or "")
+        at = f" {hm} ET" if len(hm) == 5 and hm[2] == ":" and hm.replace(":", "").isdigit() else ""
+        return f"{HEAD_PREFIX} {d:%a} {d:%b} {d.day}{at} ({'keep-alive on' if ep.get('ka') is True else 'keep-alive off'})"
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def _NEW_REPORTER(p) -> bool:
+    """The post came from a reporter that writes "ep" (its reporter block carries "epv": 1). Pure."""
+    return isinstance(p.get("reporter"), dict) and p["reporter"].get("epv") == 1
+
+
+def from_post(post) -> str | None:
+    """The pause headline a PC post carries: its "ep" block, else a model_state that starts with HEAD_PREFIX (a post from a PC
+    whose reporter predates "ep"), else None. Pure, never raises."""
+    try:
+        p = post if isinstance(post, dict) else {}
+        h = headline(p.get("ep"))
+        if h:
+            return h
+        if p.get("reporter") is not None and "ep" not in p and _NEW_REPORTER(p):
+            return None                       # red team: a reporter that knows "ep" left it out = no pause (an old line can lag)
+        pc = p.get("pc") if isinstance(p.get("pc"), dict) else {}
+        for ms in (p.get("model_state"), pc.get("model_state")):
+            if isinstance(ms, str) and ms.startswith(HEAD_PREFIX):
+                return ms.split(" | ")[0][:80]
+    except Exception:  # noqa: BLE001
+        pass
+    return None

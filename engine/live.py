@@ -462,6 +462,8 @@ class LiveBot:
         self._nt_forming = {}            # (sym, secs) -> the same from NinjaTrader's LE_BarFeed open file
         self._provisional = {}           # entry_t -> what was routed for a LIT entry decided on the 1m CISD close
         self._nt_repoll = None           # minute boundary already re-polled for a late NinjaTrader 1m bar
+        self._nt5_repoll = None          # fix wave 12-22: 5m open already caught up for a late NinjaTrader 5m bar (_catch_5m)
+        self._poll_wall0 = None          # wall-clock start of the last poll (a bar file written after it = news for that poll)
         self._eval_prev = {}             # LIT safe_eval / eval / two_week: routed P&L per earlier trading day of the eval (live_state.json)
         self._lit_sizing = None          # live_model.json lit_sizing (or the start cfg's), set on every poll
         self.no_yahoo = pcbars.no_yahoo()  # no Yahoo anywhere (engine/pcbars.py); start() reads the start cfg's "no_yahoo" too
@@ -1577,6 +1579,7 @@ class LiveBot:
         sym, tf = self.cfg["sym"], self.cfg["tf"]
         secs = TF_SECONDS[tf]
         now = int(self.clock())
+        self._poll_wall0 = time.time()                    # fix wave 12-22: bar files written after this are news (_await_nt_bar / _catch_5m)
         lap = _Laps(t0, now, self.clock)                  # night-1215-loopspeed: where the poll's time goes (health["poll_steps"], le-live post)
         self._laps, self._tail_deferred_now = lap, []
         if self.last_poll is not None and now < self.last_poll - 5:
@@ -1625,6 +1628,8 @@ class LiveBot:
         in_entry_window = any(a <= et_mod < z for a, z in windows)
         was_stale = self.health["stale"]
         self.health.update({"data_age_s": int(age), "stale": bool(stale), "market_open": mopen, "last_bar_t": int(df["time"].max())})
+        b5 = int(now - now % 300)                         # fix wave 12-22: this 5m open's bar is not in this poll's bars yet
+        self.health["bar_5m_behind"] = b5 if (secs == 300 and mopen and last_close < b5) else None
         if stale and mopen:
             self.health["stale_polls"] += 1
             if not was_stale:
@@ -1688,6 +1693,10 @@ class LiveBot:
                         st0[k] = None
                 if st0.get("setups"):
                     st0["setups"] = {}
+        try:                                              # fix wave 12-22: the owner's entry pause leads the model line (display only)
+            self._entry_pause_label(now)
+        except Exception as e:
+            self._note_error(f"entry pause label failed ({e.__class__.__name__}: {e})")
         # no Yahoo: a NinjaTrader feed that is down blocks NEW entries at once (no 3-poll grace, nothing to fall back to)
         nt_why = (self.health.get("nt_down") or (self.health.get("nt_down_1m") if model == "lit" else None)) if self.no_yahoo else None
         nt_block = bool(nt_why and mopen and in_entry_window)
@@ -3784,6 +3793,22 @@ class LiveBot:
                  "source": "error"}
         return r if r.get("paused", True) else None
 
+    def _entry_pause_label(self, now):
+        """fix wave 12-22 (owner 12-22: all trading off until Tue Jan 5, keep-alive on): while data/entry_pause.json (this bot's
+        own pause file, engine/entry_pause.path_for) holds an ACTIVE pause, health["ep"] = {"until", "ka"} and the model line
+        starts "Paused until Tue Jan 5 (keep-alive on) | ..." (no "ATLAS trading": ATLAS is paused too). DISPLAY ONLY: the
+        entry block itself stays in engine/guards (entry_pause.problem), untouched; no pause = no change at all."""
+        from . import entry_pause as _ep
+        blk = _ep.post_block(now, _ep.path_for(self))
+        self.health["ep"] = blk
+        st = self.state if isinstance(self.state, dict) else None
+        if not blk or st is None:
+            return
+        h = _ep.headline(blk)
+        ms = str(st.get("model_state") or "").replace(" - ATLAS trading", "")
+        if h and not ms.startswith(_ep.HEAD_PREFIX):
+            st["model_state"] = f"{h} | {ms}" if ms else h
+
     def _lit_held(self, et_) -> bool:
         """A LIT entry one of our accounts really holds (routed): the 50K lead (not ATLAS's combo trade) or an extra account's
         copy (25K #2, the Rapids' / lit25 LIT lanes). Such a trade is still managed to its exit while paused."""
@@ -4511,6 +4536,9 @@ class LiveBot:
         if self.cfg.get("poll_align") is False or ps < 30:
             return ps
         now = float(self.clock())
+        if self._catch_5m(now):
+            return 0.0
+        now = float(self.clock())               # red team: _catch_5m may have waited (to +40 s): the timer reads the clock again
         if self._await_nt_bar(now):
             return 0.0
         try:                                    # engine/fast_entry.py (ON since 2026-12-15): the minute's first poll on NinjaTrader's
@@ -4526,6 +4554,51 @@ class LiveBot:
             self._note_error(f"poll on tick failed: {e.__class__.__name__}: {e}")
         return max(0.0, next_wake(now, self.cfg.get("poll_offsets") or (2.0, 32.0)) - now)
 
+    CATCH_5M_BY_S = 40.0      # fix wave 12-22: a 5m open's bar landing by +40 s is checked at once (ATLAS's limit is 45 s)
+
+    def _catch_5m(self, now, step=0.25):
+        """fix wave 12-22 (the "late: this 5m open was first checked 62 s after it (max 45 s)" holds; docs/CHRONOS_FEED.md):
+        the poll that ran at this 5m open did not have its 5m bar (LE_BarFeed wrote it a moment after that poll read the files)
+        and that poll ran long, so the timer's next slot was +62 s. Now, ONCE per 5m open, poll again at once when NinjaTrader's
+        5m file changed after that poll started (the bar landed during it); else, when the timer's next poll would come after
+        +40 s, wait for the file to change until +40 s (nothing else was due before +62 s) and poll the moment it does.
+        A poll is a pure function of the bars: one more poll is never a second order (signals are deduped, fast_entry relies
+        on the same). NinjaTrader feed only; no bars / no file / an error = the plain timer as before. Never raises."""
+        try:
+            b5 = self.health.get("bar_5m_behind")
+            if self.cfg.get("data_source") != "ninjatrader" or not b5 or self._nt5_repoll == b5 or self._nt_feed is None:
+                return False
+            if now - b5 >= self.CATCH_5M_BY_S or now < b5:
+                return False
+            path = self._nt_feed.file_for(self.cfg.get("sym", "NQ"), 5)
+            if not path:
+                return False
+            try:
+                m0 = os.stat(path).st_mtime
+            except OSError:
+                return False
+            w0 = self._poll_wall0
+            if w0 is not None and m0 > float(w0):
+                self._nt5_repoll = b5
+                return True                              # written after the last poll began: the bar is there now
+            nw = next_wake(now, self.cfg.get("poll_offsets") or (2.0, 32.0))
+            if nw - b5 <= self.CATCH_5M_BY_S:
+                return False                             # the timer's own next poll is in time (the +32 s one)
+            self._nt5_repoll = b5
+            t_end = time.time() + max(0.0, b5 + self.CATCH_5M_BY_S - now)
+            while time.time() < t_end and not self.stop_flag.is_set():
+                if self.stop_flag.wait(step):
+                    return False
+                try:
+                    if os.stat(path).st_mtime != m0:
+                        return True
+                except OSError:
+                    return False
+            return False
+        except Exception as e:
+            self._note_error(f"5m catch-up failed: {e.__class__.__name__}: {e}")
+            return False
+
     def _await_nt_bar(self, now, limit_s=20.0, step=0.25):
         """True (poll again now) once NinjaTrader's 1m file changed after the poll found the minute's bar missing."""
         boundary = int(now // 60 * 60)
@@ -4540,6 +4613,9 @@ class LiveBot:
             m0 = os.stat(path).st_mtime_ns
         except OSError:
             return False
+        w0 = getattr(self, "_poll_wall0", None)          # fix wave 12-22: the bar landed DURING the poll (after it read the file):
+        if w0 is not None and m0 > int(float(w0) * 1e9):  # no further change will come, so the 20 s watch below ran out
+            return True                                   # (docs/CHRONOS_FEED.md gap 2): poll again now, once per minute
         t_end = time.time() + max(0.0, limit_s - (now - boundary))
         while time.time() < t_end and not self.stop_flag.is_set():
             self.stop_flag.wait(step)

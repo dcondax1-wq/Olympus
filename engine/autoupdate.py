@@ -1471,6 +1471,53 @@ def version(cwd: str = ROOT) -> dict:
     return {"sha": _VER["sha"], "branch": _VER["branch"], "source": source(cwd)["label"]}
 
 
+def skip_path(state_path: str = STATE_PATH) -> str:
+    """data/autoupdate_skip.json beside the state file (DailyUpdater._skip's last skipped check)."""
+    base, ext = os.path.splitext(state_path)
+    return base + "_skip" + (ext or ".json")
+
+
+def public_reason(text) -> str:
+    """A reason safe for the PUBLIC post (red team 12-22): ASCII only; raw git output (fatal / error lines, paths with the
+    Windows user name, URLs with a login or token) cut to the words before the first ':'; ids masked. <= 70 chars."""
+    w = str(text or "").encode("ascii", "replace").decode("ascii")
+    if re.search(r"fatal|error|[A-Za-z]:[\\/]|/Users/|/home/|://|@|ghp_|github_pat_|\.git\b", w, re.I):
+        w = w.split(":", 1)[0]
+    w = re.sub(r"(ghp_|github_pat_)\w+", "<token>", w)
+    w = re.sub(r"data/ninjatrader_state_[^ )]*", "an account's NinjaTrader file", w)
+    try:
+        from .notify import mask_ids
+        w = mask_ids(w)
+    except Exception:  # noqa: BLE001
+        pass
+    return re.sub(r"\d{5,}", "#", w)[:70]
+
+
+def why_tiny(path: str = STATE_PATH, root: str = ROOT, now=None) -> dict:
+    """fix wave 12-22: the PC post's ck.up extra keys, why the PC is (not) on new code, <= ~140 bytes, no ids:
+    {"on": 1 | 0 (data/autoupdate.json enabled; LE_AUTOUPDATE=0 / GitHub-free on origin = 0), "r": the newest of the last
+    result / the last skip ("updated", "up_to_date", "skipped", "failed", "rolled_back", "off"), "w": its reason (<= 70
+    chars), "c": its time, "f": the last fetch of the update source (FETCH_HEAD mtime)}. Never raises."""
+    out = {}
+    try:
+        s = load_state(path)
+        if s:                                          # red team: an unreadable / locked file says nothing (never a false "off")
+            out["on"] = int(is_enabled(s, root=root))
+        last = s.get("last") if isinstance(s.get("last"), dict) else {}
+        sk = load_state(skip_path(path))
+        sk = {**sk, "status": "skipped"} if sk else {}
+        pick = sk if float(sk.get("t") or 0) > float(last.get("t") or 0) else last
+        if pick:
+            out.update(r=str(pick.get("status") or "skipped")[:12], w=public_reason(pick.get("reason")), c=int(pick.get("t") or 0))
+        try:
+            out["f"] = int(os.path.getmtime(os.path.join(root, ".git", "FETCH_HEAD")))
+        except OSError:
+            pass
+    except Exception:  # noqa: BLE001
+        pass
+    return out
+
+
 def status(path: str = STATE_PATH) -> dict:
     """The health block's auto_update entry (secret-free)."""
     s = load_state(path)
@@ -1552,15 +1599,15 @@ class DailyUpdater:
             return None
         flat = bot_flat_reason(self.bot)
         if flat:                                       # try again next minute while the window is open
-            return {"status": "skipped", "mode": mode, "reason": f"not flat: {flat}"}
+            return self._skip({"status": "skipped", "mode": mode, "reason": f"not flat: {flat}"}, now)
         if mode == "hourly":
             why = restart_safe_reason(self.bot, optin)
             if why:
-                return {"status": "skipped", "mode": mode, "reason": why}
+                return self._skip({"status": "skipped", "mode": mode, "reason": why}, now)
         else:                                          # daily: an eval without auto-resume updates on Fri / Sat only
             why = live_wait_reason(now, restart_safe_reason(self.bot, optin))
             if why:
-                return {"status": "skipped", "mode": mode, "reason": why}
+                return self._skip({"status": "skipped", "mode": mode, "reason": why}, now)
         self.busy = True
         try:
             file_log(f"{mode} check (server)")
@@ -1581,6 +1628,22 @@ class DailyUpdater:
             return res
         finally:
             self.busy = False
+
+    SKIP_NOTE_S = 1800                                 # a repeated skip reason is re-saved at most every 30 min
+
+    def _skip(self, res: dict, now) -> dict:
+        """fix wave 12-22 (the PC took no code for 12-21 17:24 -> 12-22 evening and nobody could see why): a check that the
+        window allowed but the bot's state skipped (not flat, restart not safe, eval waits for the weekend) was returned and
+        forgotten. Save it as "last_skip" {t, mode, reason} in data/autoupdate.json (a new reason at once, the same one at
+        most every 30 min) so the PC post's ck.up can say why. Changes nothing else; never raises."""
+        try:                                           # red team: its OWN file (data/autoupdate_skip.json), never a read-modify-write
+            sp = skip_path(self.state_path)            # of autoupdate.json (a stale copy could undo the owner's OFF switch)
+            ls = load_state(sp)
+            if ls.get("reason") != res.get("reason") or float(now) - float(ls.get("t") or 0) >= self.SKIP_NOTE_S:
+                save_state({"t": int(now), "mode": res.get("mode"), "reason": str(res.get("reason") or "")[:160]}, sp)
+        except Exception:  # noqa: BLE001
+            pass
+        return res
 
     def _run(self):
         while not self._stop.is_set():
