@@ -413,3 +413,11 @@ body.t-modern ::selection { background: var(--accent2); }
 :root[data-theme="dark"] body.t-modern .m-ask button:hover { background: #7A73E3; }
 /* desktop: the slim rail keeps its night colours; on a black page it needs an edge */
 :root[data-theme="dark"] body.t-modern .m-rail, :root[data-theme="dark"] body.t-modern .m-logo { box-shadow: 0 0 0 1px var(--line), 0 18px 40px -18px rgba(0, 0, 0, .9); }
+
+/* ---------- design wave 12-22 (owner: "over congested ... make it look professional") ----------
+   the four KPI icons: one quiet tint instead of four loud solid discs (purple / blue / green / orange), smaller, so the number is
+   the first thing read; the KPI cards' captions never under 13 px */
+.m-badge, .m-badge.purple, .m-badge.blue, .m-badge.green, .m-badge.orange { width: 32px; height: 32px; border-radius: 10px; margin-bottom: 12px;
+  background: var(--accent2); color: var(--accent-ink); }
+.m-badge svg { width: 18px; height: 18px; }
+.m-kpi-cap, .m-legend .ct, .m-legend .ty, .m-step-d, .m-pkgs .nm span, .m-legend-inline, .m-foot { font-size: 13px; line-height: 18px; }

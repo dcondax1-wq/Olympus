@@ -91,3 +91,11 @@ html:not(.framed) #app { padding-bottom: calc(96px + var(--sb)); }
 /* a11y 2026-11-20 (day-a11y): the AGORA app base (olympus/agora.css:303-350) sets these sentences at 12-14 px with main#app specificity;
    same selectors here (this sheet loads after it) lift them to 15 px, the OLYMPUS BAR body size. Drop when the kit's own sizes are 15 px. */
 main#app > header.top .brand .sub, main#app > #status.note, main#app .ag-card .note, main#app > .foot { font-size: var(--ag-fs-body, .9375rem); }
+
+/* design wave 12-22 (owner: "over congested"): a lead row on a phone is ONE card; Call sits top right inside it, so only the name
+   line makes room for it and the details below use the full width (they wrapped in a narrow column next to a tall button) */
+@media (max-width: 560px) {
+  .list .lrow { position: relative; display: block; }
+  .list .lrow .leadbtn .lt { padding-right: 72px; min-height: 32px; }
+  .list .lrow > .call { position: absolute; top: 6px; right: 6px; min-height: 44px; padding: 0 16px; }
+}

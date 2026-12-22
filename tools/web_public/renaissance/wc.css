@@ -686,3 +686,11 @@ body.wc .bl-pill { box-shadow: 0 0 0 1px var(--wc-border); --bl-line: var(--wc-b
 /* light too (WCAG 1.4.11, a control's edge >= 3:1): the quick-add bar, the search boxes, the side selects and a habit's tick box */
 body.wc .qa:not(:focus-within), body.wc .wd-search:not(:focus-within), body.wc .wc-ph select.side:not(:focus), body.wc .wc-ph .side select:not(:focus) { border-color: var(--wc-field); }
 body.wc .hcheck:not([aria-pressed="true"]) { border-color: var(--wc-field); }
+
+/* ---------- design wave 12-22 (owner: "make it look professional"): small alignment fixes ----------
+   the day arc's start / end hours sit UNDER the arc's ends (the bead at the day start covered "3 AM"); the saved line and the bot pill
+   line up on the page's left edge with the cards (a centred two-line note with its icon off on its own looked loose) */
+.wc-hero-top { margin-bottom: 20px; }
+.wc-arc-l, .wc-arc-r { bottom: -22px; }
+.wc .saved { justify-content: flex-start; align-items: flex-start; text-align: left; padding: 0 4px; }
+.wc .saved svg { flex: none; margin-top: 3px; }

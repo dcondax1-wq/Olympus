@@ -1,0 +1,250 @@
+[
+ {
+  "pg": "jarvis/index.html",
+  "theme": "dark",
+  "sw": 390,
+  "W": 390,
+  "over": [
+   "#apps r=1413",
+   "BUTTON.pm r=418",
+   "BUTTON.pm r=502",
+   "BUTTON.pm r=589",
+   "BUTTON.pm r=692",
+   "BUTTON.pm r=790",
+   "SPAN.ld r=716",
+   "BUTTON.pm r=914"
+  ],
+  "small": 50,
+  "h": 844,
+  "errs": []
+ },
+ {
+  "pg": "jarvis/shortcuts.html",
+  "theme": "dark",
+  "sw": 390,
+  "W": 390,
+  "over": [],
+  "small": 6,
+  "h": 4795,
+  "errs": []
+ },
+ {
+  "pg": "planner/index.html",
+  "theme": "dark",
+  "sw": 390,
+  "W": 390,
+  "over": [
+   "#tab-habits r=454",
+   "#tab-goals r=534",
+   "#tab-notes r=614",
+   "#tab-focus r=696",
+   "#tab-find r=765",
+   "#tab-data r=837"
+  ],
+  "small": 7,
+  "h": 5681,
+  "errs": []
+ },
+ {
+  "pg": "renaissance/planner.html",
+  "theme": "dark",
+  "sw": 390,
+  "W": 390,
+  "over": [
+   "SPAN.wc-hero-sheen r=523"
+  ],
+  "small": 6,
+  "h": 1642,
+  "errs": []
+ },
+ {
+  "pg": "renaissance/agency.html",
+  "theme": "dark",
+  "sw": 390,
+  "W": 390,
+  "over": [
+   "A. r=472",
+   "A. r=556",
+   "A. r=666",
+   "A. r=752",
+   "A. r=847"
+  ],
+  "small": 53,
+  "h": 9095,
+  "errs": []
+ },
+ {
+  "pg": "agency/index.html",
+  "theme": "dark",
+  "sw": 390,
+  "W": 390,
+  "over": [],
+  "small": 12,
+  "h": 7325,
+  "errs": []
+ },
+ {
+  "pg": "agency/call.html",
+  "theme": "dark",
+  "sw": 390,
+  "W": 390,
+  "over": [],
+  "small": 25,
+  "h": 4468,
+  "errs": []
+ },
+ {
+  "pg": "agency/expert/index.html",
+  "theme": "dark",
+  "sw": 390,
+  "W": 390,
+  "over": [],
+  "small": 6,
+  "h": 6477,
+  "errs": []
+ },
+ {
+  "pg": "agency/demos/index.html",
+  "theme": "dark",
+  "sw": 390,
+  "W": 390,
+  "over": [],
+  "small": 0,
+  "h": 4993,
+  "errs": []
+ },
+ {
+  "pg": "agency/portal/index.html",
+  "theme": "dark",
+  "sw": 390,
+  "W": 390,
+  "over": [],
+  "small": 0,
+  "h": 844,
+  "errs": []
+ },
+ {
+  "pg": "jarvis/index.html",
+  "theme": "light",
+  "sw": 390,
+  "W": 390,
+  "over": [
+   "#apps r=1413",
+   "BUTTON.pm r=418",
+   "BUTTON.pm r=502",
+   "BUTTON.pm r=589",
+   "BUTTON.pm r=692",
+   "BUTTON.pm r=790",
+   "SPAN.ld r=716",
+   "BUTTON.pm r=914"
+  ],
+  "small": 50,
+  "h": 844,
+  "errs": []
+ },
+ {
+  "pg": "jarvis/shortcuts.html",
+  "theme": "light",
+  "sw": 390,
+  "W": 390,
+  "over": [],
+  "small": 6,
+  "h": 4795,
+  "errs": []
+ },
+ {
+  "pg": "planner/index.html",
+  "theme": "light",
+  "sw": 390,
+  "W": 390,
+  "over": [
+   "#tab-habits r=454",
+   "#tab-goals r=534",
+   "#tab-notes r=614",
+   "#tab-focus r=696",
+   "#tab-find r=765",
+   "#tab-data r=837"
+  ],
+  "small": 7,
+  "h": 5681,
+  "errs": []
+ },
+ {
+  "pg": "renaissance/planner.html",
+  "theme": "light",
+  "sw": 390,
+  "W": 390,
+  "over": [
+   "SPAN.wc-hero-sheen r=523"
+  ],
+  "small": 6,
+  "h": 1642,
+  "errs": []
+ },
+ {
+  "pg": "renaissance/agency.html",
+  "theme": "light",
+  "sw": 390,
+  "W": 390,
+  "over": [
+   "A. r=472",
+   "A. r=556",
+   "A. r=666",
+   "A. r=752",
+   "A. r=847"
+  ],
+  "small": 53,
+  "h": 9095,
+  "errs": []
+ },
+ {
+  "pg": "agency/index.html",
+  "theme": "light",
+  "sw": 390,
+  "W": 390,
+  "over": [],
+  "small": 12,
+  "h": 7325,
+  "errs": []
+ },
+ {
+  "pg": "agency/call.html",
+  "theme": "light",
+  "sw": 390,
+  "W": 390,
+  "over": [],
+  "small": 25,
+  "h": 4468,
+  "errs": []
+ },
+ {
+  "pg": "agency/expert/index.html",
+  "theme": "light",
+  "sw": 390,
+  "W": 390,
+  "over": [],
+  "small": 6,
+  "h": 6477,
+  "errs": []
+ },
+ {
+  "pg": "agency/demos/index.html",
+  "theme": "light",
+  "sw": 390,
+  "W": 390,
+  "over": [],
+  "small": 0,
+  "h": 4993,
+  "errs": []
+ },
+ {
+  "pg": "agency/portal/index.html",
+  "theme": "light",
+  "sw": 390,
+  "W": 390,
+  "over": [],
+  "small": 0,
+  "h": 844,
+  "errs": []
+ }
+]

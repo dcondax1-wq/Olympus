@@ -140,7 +140,7 @@ window.addEventListener('error', function (e) {
 <!-- JARVIS FX (day-jarvis 2026-11-20, owner: "3D, effects, no gold"): after the first paint, never holding the start -->
 <link rel="stylesheet" href="../olympus/dashfx.css?v=d4" media="print" onload="this.media='all'"><script src="../olympus/dashfx.js?v=d4" async></script><!-- the DESIGN kit (OLYMPUS NIGHT glass); async, never defer: outside Jarvis's saved copy, a slow line must not hold the start -->
 <link rel="stylesheet" id="jfx" href="jfx.css?v=6" media="print" onload="this.media='all'">
-<link rel="stylesheet" id="jhudcss" href="hud.css?v=3" media="print" onload="this.media='all'"><!-- night-jarvis: the holographic HUD (hud.js); not render-blocking --><script src="jfx.js?v=2" async></script>
+<link rel="stylesheet" id="jhudcss" href="hud.css?v=4" media="print" onload="this.media='all'"><!-- night-jarvis: the holographic HUD (hud.js); not render-blocking --><script src="jfx.js?v=2" async></script>
 <!-- quiet-net (night-bugsweep 2026-11-19): Kalshi's state comes from the PC feed first (data.js: when the PC carries Kalshi, kalshi.json
      is not asked at all); the old kalshi-feed repo is on the suspended account and is never asked. data-fresh="site:kalshi.json"
      (night-jarvisfix 2026-11-20): otherwise this site's kalshi.json is asked once per Jarvis load, as data.js promises ("opening Jarvis
@@ -3421,7 +3421,7 @@ const fx = (() => {
   function makeStars() { stars = Array.from({ length: nStars() }, () => ({ x: Math.random(), y: Math.random(), r: Math.random() * 1.2 + .25, p: Math.random() * 6.28, s: .6 + Math.random() * 1.6, c: Math.random() < .3 })); }
   function drawStars(t) {
     const g = starC.getContext('2d'); if (!g) return;
-    const w = starC.width, h = starC.height, tw = level() === 'high' || level() === 'ultra';
+    const w = starC.width, h = starC.height, tw = level() === 'ultra';   // design wave 12-22: the stars twinkle at Ultra only (the HUD is the one ambient motion)
     g.clearRect(0, 0, w, h);
     for (const s of stars) {
       const a = tw ? .25 + .55 * (.5 + .5 * Math.sin(t * .001 * s.s + s.p)) : .45;
@@ -3485,7 +3485,7 @@ const fx = (() => {
   const io = 'IntersectionObserver' in window ? new IntersectionObserver((es) => {
     for (const e of es) if (e.isIntersecting && !seen.has(e.target)) {
       seen.add(e.target);
-      if (level() === 'high' || level() === 'ultra') { const s = document.createElement('i'); s.className = 'sweep'; e.target.appendChild(s); setTimeout(() => s.remove(), 1000); }
+      if (level() === 'ultra') { const s = document.createElement('i'); s.className = 'sweep'; e.target.appendChild(s); setTimeout(() => s.remove(), 1000); }
     }
   }, { threshold: .3 }) : null;
   function adopt() {

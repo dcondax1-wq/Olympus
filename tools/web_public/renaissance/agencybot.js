@@ -6,7 +6,7 @@ import * as C from './agencybotcore.js?v=1';
 
 const $ = (id) => document.getElementById(id);
 let MODEL = null;
-const SHOW = { queue: 5, top: 6 };          // long lists start short (phone first); 'Show all' opens them
+const SHOW = { queue: 3, top: 3 };          // long lists start short (phone first; design wave 12-22: 3 each); 'Show all' opens them
 const OPEN = { queue: false, top: false };
 
 function h(tag, attrs, ...kids) {
