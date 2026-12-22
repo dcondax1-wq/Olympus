@@ -207,7 +207,7 @@
   ]
  ],
  "decisions": [
-  "At the PC: make the GitHub repo olympus private, then double-click tools/bat/GITHUB_SIGNIN.bat",
+  "At the PC (1 min, any time): double-click tools/bat/EXPORT_ALL.bat -> a GitHub window opens -> sign in (sends the order-flow + history data; the PC already has the fix)",
   "Phone alerts from the phone: PC link + :8444/alerts/ -> BotFather token -> Paste -> Connect -> START (or ALERTS_SETUP.bat)",
   "Before ATLAS's first payout: free brokerage + Treasury fund for the tax pot; ask parents about HSA / dependent"
  ],
