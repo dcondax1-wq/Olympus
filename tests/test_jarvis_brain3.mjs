@@ -108,6 +108,9 @@ const appIds = new Set(apps.map((a) => a.id));
   const opens = (id, route) => (r) => !!r && r.open === id && (route == null || (r.route || '') === route);
   const isNull = (r) => r === null;
   const fu = (k) => (r) => !!r && r.followup === k;
+  // 12-22: the index grows (Foundry docs landed 12-22 and took the 2nd 'vwap' hit): "open the second" = the index's own 2nd hit, whatever it is
+  const VW = await mkSk().sk.search('vwap', 3), VW2 = VW[1] || {};
+  check('the 2nd "vwap" hit is a different item from the 1st', VW.length >= 2 && (VW2.route || VW2.open) !== (VW[0].route || VW[0].open), VW.map((x) => x.open + (x.route || '')));
   const SCRIPTS = [
     ['pnl: and yesterday?', [['how am I doing today', all(intent('pnl_today'), has('+$312'))], ['and yesterday?', all(fu('range'), has('Yesterday (Wed Oct 28)', '-$1,136', '2 trades', 'R)'))]]],
     ['pnl: compare with last week', [['how am I doing today', intent('pnl_today')], ['compare with last week', all(fu('compare'), has('This week (Mon Oct 26 to Thu Oct 29)', 'Last week (Mon Oct 19 to Sun Oct 25)', '-$1,964', '-$11', 'Difference'))]]],
@@ -130,7 +133,7 @@ const appIds = new Set(apps.map((a) => a.id));
     ['explain: what about, why, plain, open', [['what is a sweep', all(intent('explain'), has('Sweep:', 'rule 2'))], ['what about CISD', has('CISD:', 'rule 4')], ['why?', has('Because that is how it is written', 'CISD level')], ['explain that in plain words', has('In plain words, CISD')], ['open it', opens('athena')]]],
     ['explain after a number', [['how much drawdown do I have left', intent('drawdown_left')], ['what about the stop?', all(intent('explain'), has('1 tick (0.25 pt) beyond the sweep extreme'))]]],
     // (day-jarvis 2026-11-20: the rebuilt index has 3 write-ups tied on 'vwap'; the one with VWAP first in its title now leads, then the one naming it next)
-    ['search: open it, open the second, what about', [['find vwap', intent('search')], ['open it', opens('archive', '#find=vwap-volume-profile')], ['open the second', opens('archive', '#find=atlas-members-2026-11-18')], ['what about trailing stop', all(intent('search'), has('trail'))], ['open the ninth', has('I only have 5')], ['why?', has('matched your words')]]],
+    ['search: open it, open the second, what about', [['find vwap', intent('search')], ['open it', opens('archive', '#find=vwap-volume-profile')], ['open the second', opens(VW2.open, VW2.route || '')], ['what about trailing stop', all(intent('search'), has('trail'))], ['open the ninth', has('I only have 5')], ['why?', has('matched your words')]]],
     ['search: where is -> open it', [['where is the risk calendar', all(intent('search'), has('Pythia'))], ['open it', opens('pythia')]]],
     ['brief: why, kalshi, money, open it', [['brief me', intent('briefing')], ['why?', intent('next_action')], ['brief me', intent('briefing')], ['what about kalshi', all(intent('briefing'), has('Kalshi bot:'))], ['and money?', all(intent('briefing'), has('Money machines:'))], ['open it', opens('mint')]]],
     ['tour: next, back, open it, stop', [['show me around', all(intent('tour'), has('OLYMPUS in seven stops'))], ['next', all(opens('zenith'), has('Stop 1 of 7'))], ['next', opens('helios')], ['back', opens('zenith')], ['open it', opens('zenith')], ['stop the tour', has('Tour ended')], ['next', isNull]]],

@@ -662,9 +662,9 @@ def part_i(p, harness, oa, tmp):
     t = p.evaluate("""() => ({ rows: A.BUILT_INS.map((b) => ({ id: b.id, name: b.name, group: b.group, accent: b.accent, url: b.url, live: b.live })),
         groups: A.GROUPS.map((g) => g.id), order: A.listApps().map((a) => a.id + ':' + a.group) })""")
     rows = {r["id"]: r for r in t["rows"]}
-    check("i. one table: Data City, Mind and Daphne built in (names, group, colour, ../<id>/, live card) next to Zenith, Kalshi and the Planner (live card since af40226)",
+    check("i. one table: Combo City (datacity), Mind and Daphne built in (names, group, colour, ../<id>/, live card) next to Zenith, Kalshi and the Planner (live card since af40226)",
           all(rows.get(i, {}).get("name") == n and rows[i]["group"] == g and rows[i]["url"] == f"../{i}/" and rows[i]["live"] is True
-              and re.fullmatch(r"#[0-9a-f]{6}", rows[i]["accent"] or "") for i, n, g in (("datacity", "Data City", "data"), ("mind", "Mind", "life"), ("tree", "Daphne", "data")))
+              and re.fullmatch(r"#[0-9a-f]{6}", rows[i]["accent"] or "") for i, n, g in (("datacity", "Combo City", "data"), ("mind", "Mind", "life"), ("tree", "Daphne", "data")))   # lead 12-20: two tiles were both 'Data City'; the combos city tile is 'Combo City' (STATE 12-20)
           and rows["zenith"]["live"] is False and rows["planner"]["live"] is True and rows["kalshi"]["live"] is False
           and t["groups"] == ["trading", "life", "web", "data", "money", "kalshi", "more"] and all(r["group"] in t["groups"] for r in t["rows"]), t["rows"])
     ranks = [t["groups"].index(x.split(":")[1]) for x in t["order"]]
