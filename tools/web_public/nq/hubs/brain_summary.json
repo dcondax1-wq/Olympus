@@ -1,7 +1,7 @@
 {
  "v": 1,
  "asof": "2026-12-21T20:52:41-05:00",
- "total": 1484,
+ "total": 1485,
  "areas": [
   {
    "id": "markets",
@@ -18,7 +18,7 @@
   {
    "id": "research",
    "label": "Research",
-   "n": 378,
+   "n": 379,
    "new7": 16
   },
   {
@@ -35,6 +35,12 @@
   }
  ],
  "newest": [
+  {
+   "area": "research",
+   "text": "The finder loop logged 1 entry.",
+   "from": "Finder loop ledger",
+   "day": "2026-12-22"
+  },
   {
    "area": "research",
    "text": "New research: Calendar effects, wave 2 (research).",
@@ -70,12 +76,6 @@
    "text": "This week NQ went up 6.8%, and its days ran 1.0x as wide as the 60-day normal (755 points a day).",
    "from": "Scout: NQ",
    "day": "2026-12-21"
-  },
-  {
-   "area": "research",
-   "text": "The finder loop logged 15 entries: 4 fixed, 1 new idea.",
-   "from": "Finder loop ledger",
-   "day": "2026-12-20"
   },
   {
    "area": "markets",
@@ -122,5 +122,5 @@
    "day": "2026-12-21"
   }
  ],
- "headline": "Olympus' brain: 1,484 linked notes, 54 new this week. Latest: Dealers lean lower: 27,975.75 (VWAP -2 sigma) is the most likely visit at 54%. Distance and volatility decide it, not the level type. No level reliably stops price: first touches reject about 45%..."
+ "headline": "Olympus' brain: 1,485 linked notes, 54 new this week. Latest: Dealers lean lower: 27,975.75 (VWAP -2 sigma) is the most likely visit at 54%. Distance and volatility decide it, not the level type. No level reliably stops price: first touches reject about 45%..."
 }
