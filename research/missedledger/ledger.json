@@ -1,9 +1,9 @@
 {
- "made": "2026-12-20 10:40 ET",
+ "made": "2026-12-21 20:52 ET",
  "since": "2026-10-19",
- "bars_to": "2026-12-18",
- "live_ledger_to": "2026-12-17",
- "pc_days": 5,
+ "bars_to": "2026-12-21",
+ "live_ledger_to": "2026-12-21",
+ "pc_days": 60,
  "feed_archive": false,
  "causes": {
   "taken": "taken",
@@ -2070,7 +2070,7 @@
    "status": "by_rule",
    "cause": "rule_block",
    "why": "rule block by design (one position / size 0 / limits)",
-   "evidence": "the PC's own record: [Rapid EOD 25K] entry at 02:10 ET at 0 instead of 2: two week: one winner passes: 3 micros x 299.5 pts target covers $1,269; two week: 40% of $845 room -> 2; skip: best-day rule 30%: 1 micro's winner pays more than $428: no trade",
+   "evidence": "ONE POSITION (rule): ATLAS's combo trade from Thu Dec 17 02:00 was still open on the 50K (live row)",
    "live_usd": 0.0,
    "missed_usd": 0.0,
    "rule_usd": 0.0
@@ -2289,9 +2289,9 @@
    "twin_usd": -3.58,
    "size_estimate": true,
    "status": "missed",
-   "cause": "unseen",
-   "why": "no live record in the cloud yet",
-   "evidence": "after the newest live ledger in the cloud (2026-12-17): not a proven miss",
+   "cause": "unknown",
+   "why": "unknown (no record either way)",
+   "evidence": "MISSED: no live row in data/pc_days (the day folder was pulled and has no row: a real miss, cause not recorded)",
    "live_usd": 0.0,
    "missed_usd": -3.58,
    "rule_usd": 0.0
@@ -2311,9 +2311,9 @@
    "qty": 1,
    "twin_usd": -1.79,
    "status": "missed",
-   "cause": "unseen",
-   "why": "no live record in the cloud yet",
-   "evidence": "after the newest live ledger in the cloud (2026-12-17): not a proven miss",
+   "cause": "unknown",
+   "why": "unknown (no record either way)",
+   "evidence": "no live row and no record of why (the PC's day folder for this day is not in the cloud)",
    "live_usd": 0.0,
    "missed_usd": -1.79,
    "rule_usd": 0.0
@@ -2333,9 +2333,9 @@
    "qty": 1,
    "twin_usd": -1.79,
    "status": "missed",
-   "cause": "unseen",
-   "why": "no live record in the cloud yet",
-   "evidence": "after the newest live ledger in the cloud (2026-12-17): not a proven miss",
+   "cause": "unknown",
+   "why": "unknown (no record either way)",
+   "evidence": "no live row and no record of why (the PC's day folder for this day is not in the cloud)",
    "live_usd": 0.0,
    "missed_usd": -1.79,
    "rule_usd": 0.0
@@ -2405,16 +2405,262 @@
    "live_usd": null,
    "missed_usd": 0.0,
    "rule_usd": 0.0
+  },
+  {
+   "bot": "ATLAS",
+   "member": "MACD",
+   "lane": "ATLAS 25K",
+   "main": true,
+   "day": "2026-12-21",
+   "week": "2026-12-21",
+   "when": "Mon Dec 21 03:20",
+   "entry_t": 1797841200,
+   "side": "SHORT",
+   "twin_exit": "STOP",
+   "twin_r": -1.025,
+   "qty": 1,
+   "twin_usd": -100.81,
+   "size_estimate": true,
+   "status": "taken",
+   "cause": null,
+   "why": "taken",
+   "evidence": "live row (trades.json): 1 micros, $-98.9, exit STOP",
+   "live_usd": -98.9,
+   "missed_usd": 0.0,
+   "rule_usd": 0.0,
+   "slip_usd": 1.91
+  },
+  {
+   "bot": "ATLAS",
+   "member": "MACD",
+   "lane": "ATLAS combo on the 25K #2",
+   "main": false,
+   "day": "2026-12-21",
+   "week": "2026-12-21",
+   "when": "Mon Dec 21 03:20",
+   "entry_t": 1797841200,
+   "side": "SHORT",
+   "twin_exit": "STOP",
+   "twin_r": -1.025,
+   "qty": 1,
+   "twin_usd": -100.81,
+   "status": "taken",
+   "cause": null,
+   "why": "taken",
+   "evidence": "live row (trades.json): 1 micros, $-98.9, exit STOP",
+   "live_usd": -98.9,
+   "missed_usd": 0.0,
+   "rule_usd": 0.0,
+   "slip_usd": 1.91
+  },
+  {
+   "bot": "ATLAS",
+   "member": "MACD",
+   "lane": "ATLAS combo on the 50K",
+   "main": false,
+   "day": "2026-12-21",
+   "week": "2026-12-21",
+   "when": "Mon Dec 21 03:20",
+   "entry_t": 1797841200,
+   "side": "SHORT",
+   "twin_exit": "STOP",
+   "twin_r": -1.025,
+   "qty": 2,
+   "twin_usd": -201.62,
+   "status": "taken",
+   "cause": null,
+   "why": "taken",
+   "evidence": "live row (trades.json): 1 micros, $-98.9, exit STOP",
+   "live_usd": -98.9,
+   "missed_usd": 0.0,
+   "rule_usd": 0.0,
+   "slip_usd": 102.72
+  },
+  {
+   "bot": "ATLAS",
+   "member": "MACD",
+   "lane": "ATLAS on Rapid #1",
+   "main": false,
+   "day": "2026-12-21",
+   "week": "2026-12-21",
+   "when": "Mon Dec 21 03:20",
+   "entry_t": 1797841200,
+   "side": "SHORT",
+   "twin_exit": "STOP",
+   "twin_r": -1.025,
+   "qty": 0,
+   "twin_usd": 0.0,
+   "status": "by_rule",
+   "cause": "rule_block",
+   "why": "rule block by design (one position / size 0 / limits)",
+   "evidence": "size 0 by the lane's own rule: $250 risk / $103 a micro -> 2; best-day rule 30%: a winner pays <= $428 -> 0",
+   "live_usd": null,
+   "missed_usd": 0.0,
+   "rule_usd": 0.0
+  },
+  {
+   "bot": "ATLAS",
+   "member": "MACD",
+   "lane": "ATLAS on Rapid #2",
+   "main": false,
+   "day": "2026-12-21",
+   "week": "2026-12-21",
+   "when": "Mon Dec 21 03:20",
+   "entry_t": 1797841200,
+   "side": "SHORT",
+   "twin_exit": "STOP",
+   "twin_r": -1.025,
+   "qty": 0,
+   "twin_usd": 0.0,
+   "status": "by_rule",
+   "cause": "rule_block",
+   "why": "rule block by design (one position / size 0 / limits)",
+   "evidence": "size 0 by the lane's own rule: $250 risk / $103 a micro -> 2; best-day rule 30%: a winner pays <= $428 -> 0",
+   "live_usd": null,
+   "missed_usd": 0.0,
+   "rule_usd": 0.0
+  },
+  {
+   "bot": "ATLAS",
+   "member": "MACD",
+   "lane": "ATLAS on Rapid #3",
+   "main": false,
+   "day": "2026-12-21",
+   "week": "2026-12-21",
+   "when": "Mon Dec 21 03:20",
+   "entry_t": 1797841200,
+   "side": "SHORT",
+   "twin_exit": "STOP",
+   "twin_r": -1.025,
+   "qty": 0,
+   "twin_usd": 0.0,
+   "status": "by_rule",
+   "cause": "rule_block",
+   "why": "rule block by design (one position / size 0 / limits)",
+   "evidence": "size 0 by the lane's own rule: $250 risk / $103 a micro -> 2; best-day rule 30%: a winner pays <= $428 -> 0",
+   "live_usd": null,
+   "missed_usd": 0.0,
+   "rule_usd": 0.0
+  },
+  {
+   "bot": "LIT",
+   "member": "LIT",
+   "lane": "LIT on the 50K",
+   "main": true,
+   "day": "2026-12-21",
+   "week": "2026-12-21",
+   "when": "Mon Dec 21 03:23",
+   "entry_t": 1797841380,
+   "side": "SHORT",
+   "twin_exit": "STOP",
+   "twin_r": -1.005,
+   "qty": 0,
+   "twin_usd": 0.0,
+   "status": "taken",
+   "cause": null,
+   "why": "taken",
+   "evidence": "traded (size): live 1 micros vs twin 0 (the twin's own eval balance, not the account's: check the live state)",
+   "live_usd": null,
+   "missed_usd": 0.0,
+   "rule_usd": 0.0
+  },
+  {
+   "bot": "LIT",
+   "member": "LIT",
+   "lane": "LIT on Rapid #1",
+   "main": false,
+   "day": "2026-12-21",
+   "week": "2026-12-21",
+   "when": "Mon Dec 21 03:23",
+   "entry_t": 1797841380,
+   "side": "SHORT",
+   "twin_exit": "STOP",
+   "twin_r": -1.005,
+   "qty": null,
+   "twin_usd": 0.0,
+   "status": "missed",
+   "cause": "unknown",
+   "why": "unknown (no record either way)",
+   "evidence": "LIT on this lane is not sized by the replay and no live row: not measured",
+   "live_usd": 0.0,
+   "missed_usd": 0.0,
+   "rule_usd": 0.0
+  },
+  {
+   "bot": "LIT",
+   "member": "LIT",
+   "lane": "LIT on Rapid #2",
+   "main": false,
+   "day": "2026-12-21",
+   "week": "2026-12-21",
+   "when": "Mon Dec 21 03:23",
+   "entry_t": 1797841380,
+   "side": "SHORT",
+   "twin_exit": "STOP",
+   "twin_r": -1.005,
+   "qty": null,
+   "twin_usd": 0.0,
+   "status": "missed",
+   "cause": "unknown",
+   "why": "unknown (no record either way)",
+   "evidence": "LIT on this lane is not sized by the replay and no live row: not measured",
+   "live_usd": 0.0,
+   "missed_usd": 0.0,
+   "rule_usd": 0.0
+  },
+  {
+   "bot": "LIT",
+   "member": "LIT",
+   "lane": "LIT on Rapid #3",
+   "main": false,
+   "day": "2026-12-21",
+   "week": "2026-12-21",
+   "when": "Mon Dec 21 03:23",
+   "entry_t": 1797841380,
+   "side": "SHORT",
+   "twin_exit": "STOP",
+   "twin_r": -1.005,
+   "qty": null,
+   "twin_usd": 0.0,
+   "status": "missed",
+   "cause": "unknown",
+   "why": "unknown (no record either way)",
+   "evidence": "LIT on this lane is not sized by the replay and no live row: not measured",
+   "live_usd": 0.0,
+   "missed_usd": 0.0,
+   "rule_usd": 0.0
+  },
+  {
+   "bot": "LIT",
+   "member": "LIT",
+   "lane": "LIT on the 25K #2",
+   "main": false,
+   "day": "2026-12-21",
+   "week": "2026-12-21",
+   "when": "Mon Dec 21 03:23",
+   "entry_t": 1797841380,
+   "side": "SHORT",
+   "twin_exit": "STOP",
+   "twin_r": -1.005,
+   "qty": null,
+   "twin_usd": 0.0,
+   "status": "by_rule",
+   "cause": "rule_block",
+   "why": "rule block by design (one position / size 0 / limits)",
+   "evidence": "the PC's own record: [Rapid EOD 25K #2] entry at 03:23 ET at 0 instead of 2: two week: one winner passes: 3 micros x 348.8 pts target covers $1,611; skip: best-day rule 30%: 1 micro's winner pays more than $428: no trade",
+   "live_usd": 0.0,
+   "missed_usd": 0.0,
+   "rule_usd": 0.0
   }
  ],
  "taken_gap": {
   "main fills / size": {
-   "n": 11,
-   "usd": -99.14
+   "n": 12,
+   "usd": -97.23
   },
   "other lanes fills / size": {
-   "n": 17,
-   "usd": -734.99
+   "n": 19,
+   "usd": -630.36
   },
   "main hand close / moved stop": {
    "n": 1,
@@ -2426,12 +2672,12 @@
   }
  },
  "main": {
-  "signals": 38,
-  "taken": 15,
+  "signals": 40,
+  "taken": 17,
   "by_cause": {
    "taken": {
-    "n": 15,
-    "usd": 1017.09,
+    "n": 17,
+    "usd": 918.19,
     "left": 0.0,
     "dodged": 0.0
    },
@@ -2471,27 +2717,21 @@
     "left": 300.35,
     "dodged": -503.82
    },
-   "unseen": {
-    "n": 1,
-    "usd": -3.58,
-    "left": 0.0,
-    "dodged": -3.58
-   },
    "unknown": {
-    "n": 1,
-    "usd": -167.57,
+    "n": 2,
+    "usd": -171.15,
     "left": 0.0,
-    "dodged": -167.57
+    "dodged": -171.15
    }
   },
-  "real_miss_usd": -469.06,
+  "real_miss_usd": -472.64,
   "left_on_table": 2013.69,
-  "dodged": -2482.75
+  "dodged": -2486.33
  },
  "other_lanes": {
   "taken": {
-   "n": 25,
-   "usd": 673.34,
+   "n": 27,
+   "usd": 475.54,
    "left": 0.0,
    "dodged": 0.0
   },
@@ -2508,22 +2748,16 @@
    "dodged": 0.0
   },
   "rule_block": {
-   "n": 16,
+   "n": 20,
    "usd": 0.0,
    "left": 0.0,
    "dodged": 0.0
   },
-  "unseen": {
-   "n": 2,
-   "usd": -3.58,
-   "left": 0.0,
-   "dodged": -3.58
-  },
   "unknown": {
-   "n": 19,
-   "usd": 166.94,
+   "n": 24,
+   "usd": 163.36,
    "left": 289.2,
-   "dodged": -122.26
+   "dodged": -125.84
   }
  },
  "weeks": {
@@ -2618,15 +2852,22 @@
   "2026-12-14": {
    "signals": 6,
    "taken": 3,
-   "missed_usd": 0.0,
+   "missed_usd": -3.58,
    "by_cause": {
     "rule_block": 2,
-    "unseen": 1
+    "unknown": 1
    },
    "usd_by_cause": {
     "rule_block": 0.0,
-    "unseen": -3.58
+    "unknown": -3.58
    }
+  },
+  "2026-12-21": {
+   "signals": 2,
+   "taken": 2,
+   "missed_usd": 0.0,
+   "by_cause": {},
+   "usd_by_cause": {}
   }
  },
  "live_per_week": {
@@ -2635,7 +2876,8 @@
   "2026-11-16": 3,
   "2026-11-30": 3,
   "2026-12-07": 2,
-  "2026-12-14": 3
+  "2026-12-14": 3,
+  "2026-12-21": 1
  },
  "rates": {
   "2026 Jan-Jun": {

@@ -15,7 +15,7 @@ Every losing trade gets ONE main cause and the checklist flags; each lesson note
 
 | Lesson | Losers in all backtests | Losers 2026 | $ 2026 |
 |---|---|---|---|
-| [[Lesson never worked\|never]] | 1319 | 192 | -$39,592 |
+| [[Lesson never worked\|never]] | 1319 | 195 | -$39,889 |
 | [[Lesson worked then turned\|turned]] | 624 | 83 | -$19,434 |
 | [[Lesson shaken out\|wick]] | 186 | 20 | -$4,902 |
 | [[Lesson news hit\|news]] | 16 | 3 | -$1,143 |

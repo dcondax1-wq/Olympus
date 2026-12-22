@@ -1,6 +1,6 @@
 # Foundry forward log (paper) - waiting for the first forward trade
 
-Forward test of the wave's 4 near-misses on NEW data only: trades on/after **2026-12-22**, data complete through 2026-12-18. Same pre-registered rules, same simulator, costs in, $250 risk a trade. Research only: nothing here trades.
+Forward test of the wave's 4 near-misses on NEW data only: trades on/after **2026-12-22**, data complete through 2026-12-21. Same pre-registered rules, same simulator, costs in, $250 risk a trade. Research only: nothing here trades.
 
 | strategy | lane (PREREG) | forward trades | wins | net $ | PF | placebo p | status | weeks to 40 (2026 rate) |
 |---|---|---|---|---|---|---|---|---|

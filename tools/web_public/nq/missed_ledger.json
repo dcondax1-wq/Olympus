@@ -1,9 +1,9 @@
 {
  "v": 1,
- "made": "2026-12-20 10:40 ET",
+ "made": "2026-12-21 20:52 ET",
  "since": "2026-10-19",
- "bars_to": "2026-12-18",
- "live_ledger_to": "2026-12-17",
+ "bars_to": "2026-12-21",
+ "live_ledger_to": "2026-12-21",
  "what": "Every backtest signal of LIT and ATLAS since Oct 19 on its main lane: taken live or not, why, and the backtest $ at the live size (+ = left on the table, - = a loser dodged). Research only.",
  "causes": {
   "taken": "taken",
@@ -17,15 +17,15 @@
   "unseen": "no live record in the cloud yet",
   "unknown": "unknown (no record either way)"
  },
- "signals": 38,
- "taken": 15,
- "real_miss_usd": -469.06,
+ "signals": 40,
+ "taken": 17,
+ "real_miss_usd": -472.64,
  "left_on_table": 2013.69,
- "dodged": -2482.75,
+ "dodged": -2486.33,
  "by_cause": {
   "taken": {
-   "n": 15,
-   "usd": 1017.09,
+   "n": 17,
+   "usd": 918.19,
    "left": 0.0,
    "dodged": 0.0
   },
@@ -65,17 +65,11 @@
    "left": 300.35,
    "dodged": -503.82
   },
-  "unseen": {
-   "n": 1,
-   "usd": -3.58,
-   "left": 0.0,
-   "dodged": -3.58
-  },
   "unknown": {
-   "n": 1,
-   "usd": -167.57,
+   "n": 2,
+   "usd": -171.15,
    "left": 0.0,
-   "dodged": -167.57
+   "dodged": -171.15
   }
  },
  "weeks": {
@@ -170,25 +164,32 @@
   "2026-12-14": {
    "signals": 6,
    "taken": 3,
-   "missed_usd": 0.0,
+   "missed_usd": -3.58,
    "by_cause": {
     "rule_block": 2,
-    "unseen": 1
+    "unknown": 1
    },
    "usd_by_cause": {
     "rule_block": 0.0,
-    "unseen": -3.58
+    "unknown": -3.58
    }
+  },
+  "2026-12-21": {
+   "signals": 2,
+   "taken": 2,
+   "missed_usd": 0.0,
+   "by_cause": {},
+   "usd_by_cause": {}
   }
  },
  "taken_gap": {
   "main fills / size": {
-   "n": 11,
-   "usd": -99.14
+   "n": 12,
+   "usd": -97.23
   },
   "other lanes fills / size": {
-   "n": 17,
-   "usd": -734.99
+   "n": 19,
+   "usd": -630.36
   },
   "main hand close / moved stop": {
    "n": 1,
@@ -205,7 +206,8 @@
   "2026-11-16": 3,
   "2026-11-30": 3,
   "2026-12-07": 2,
-  "2026-12-14": 3
+  "2026-12-14": 3,
+  "2026-12-21": 1
  },
  "rates": {
   "2026 Jan-Jun": {
@@ -832,9 +834,41 @@
    "qty": 2,
    "twin_usd": -3.58,
    "status": "missed",
-   "cause": "unseen",
+   "cause": "unknown",
    "missed_usd": -3.58,
    "live_usd": 0.0
+  },
+  {
+   "bot": "ATLAS",
+   "member": "MACD",
+   "lane": "ATLAS 25K",
+   "day": "2026-12-21",
+   "when": "Mon Dec 21 03:20",
+   "side": "SHORT",
+   "twin_exit": "STOP",
+   "twin_r": -1.025,
+   "qty": 1,
+   "twin_usd": -100.81,
+   "status": "taken",
+   "cause": null,
+   "missed_usd": 0.0,
+   "live_usd": -98.9
+  },
+  {
+   "bot": "LIT",
+   "member": "LIT",
+   "lane": "LIT on the 50K",
+   "day": "2026-12-21",
+   "when": "Mon Dec 21 03:23",
+   "side": "SHORT",
+   "twin_exit": "STOP",
+   "twin_r": -1.005,
+   "qty": 0,
+   "twin_usd": 0.0,
+   "status": "taken",
+   "cause": null,
+   "missed_usd": 0.0,
+   "live_usd": null
   }
  ]
 }

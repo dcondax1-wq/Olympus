@@ -1,7 +1,7 @@
 {
  "v": 1,
- "asof": "2026-12-20T22:35:49-05:00",
- "total": 1470,
+ "asof": "2026-12-21T20:52:41-05:00",
+ "total": 1473,
  "areas": [
   {
    "id": "markets",
@@ -12,14 +12,14 @@
   {
    "id": "trading",
    "label": "Trading",
-   "n": 1009,
-   "new7": 14
+   "n": 1012,
+   "new7": 17
   },
   {
    "id": "research",
    "label": "Research",
    "n": 368,
-   "new7": 8
+   "new7": 16
   },
   {
    "id": "business",
@@ -48,6 +48,24 @@
    "day": "2026-12-21"
   },
   {
+   "area": "markets",
+   "text": "Dealers lean lower: 27,975.75 (VWAP -2 sigma) is the most likely visit at 54%. Distance and volatility decide it, not the level type. No level reliably stops price: first touches reject about 45% of the time.",
+   "from": "Data hub: Liquidity map",
+   "day": "2026-12-21"
+  },
+  {
+   "area": "markets",
+   "text": "Yield curve normal: 10-year minus 2-year is +0.16 points.",
+   "from": "Scout: Yields",
+   "day": "2026-12-21"
+  },
+  {
+   "area": "markets",
+   "text": "This week NQ went up 6.8%, and its days ran 1.0x as wide as the 60-day normal (755 points a day).",
+   "from": "Scout: NQ",
+   "day": "2026-12-21"
+  },
+  {
    "area": "research",
    "text": "The finder loop logged 15 entries: 4 fixed, 1 new idea.",
    "from": "Finder loop ledger",
@@ -73,7 +91,7 @@
   },
   {
    "area": "markets",
-   "text": "0 Nasdaq-100 companies and 4 companies overall had 2+ insiders buying on the open market in the last 30 days.",
+   "text": "0 Nasdaq-100 companies and 5 companies overall had 2+ insiders buying on the open market in the last 30 days.",
    "from": "Scout: FORM 4",
    "day": "2026-12-20"
   },
@@ -85,24 +103,6 @@
   },
   {
    "area": "markets",
-   "text": "Hedge funds (leveraged funds) are net long 6,566 Nasdaq-100 E-mini contracts (+9,739 on the week): more net long than 96% of the last 3 years.",
-   "from": "Scout: COT",
-   "day": "2026-12-20"
-  },
-  {
-   "area": "markets",
-   "text": "The unemployment rate was 4.0% in Nov 2026, against 4.1% the month before.",
-   "from": "Scout: Jobs and CPI",
-   "day": "2026-12-20"
-  },
-  {
-   "area": "markets",
-   "text": "Dealers lean lower: 27,879.25 (prior-day VWAP) is the most likely visit at 43%. Distance and volatility decide it, not the level type. No level reliably stops price: first touches reject about 45% of the time.",
-   "from": "Data hub: Liquidity map",
-   "day": "2026-12-18"
-  },
-  {
-   "area": "markets",
    "text": "Gamma is positive (+8.5 bn), 2 days in a row: dealers calm moves down; after readings like this NQ's next day usually ranged 236 to 401 points.",
    "from": "Data hub: Gamma field",
    "day": "2026-12-18"
@@ -110,17 +110,17 @@
  ],
  "lessons": [
   {
-   "text": "It never worked: less than +0.5R in our favour before the stop. 192 of the 2026 losing trades had this reason.",
-   "day": "2026-12-20"
+   "text": "It never worked: less than +0.5R in our favour before the stop. 195 of the 2026 losing trades had this reason.",
+   "day": "2026-12-21"
   },
   {
    "text": "It worked (+0.5R or more), then turned and lost. 83 of the 2026 losing trades had this reason.",
-   "day": "2026-12-20"
+   "day": "2026-12-21"
   },
   {
    "text": "Late: the day had already moved 1 daily ATR or more before the entry. 81 of the 2026 losing trades had this reason.",
-   "day": "2026-12-20"
+   "day": "2026-12-21"
   }
  ],
- "headline": "Olympus' brain: 1,470 linked notes, 43 new this week. Latest: Next big one: Jobless claims Thu 08:30 ET - 4 times in 5 NQ runs less than 130 pts within the hour; size it, don't guess its direction."
+ "headline": "Olympus' brain: 1,473 linked notes, 54 new this week. Latest: Dealers lean lower: 27,975.75 (VWAP -2 sigma) is the most likely visit at 54%. Distance and volatility decide it, not the level type. No level reliably stops price: first touches reject about 45%..."
 }

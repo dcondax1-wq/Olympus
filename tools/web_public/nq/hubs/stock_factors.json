@@ -1,7 +1,7 @@
 {
  "v": 1,
  "id": "stock_factors",
- "asof": "2026-12-21T04:03:48+00:00",
+ "asof": "2026-12-22T02:08:07+00:00",
  "status": "pending_prices",
  "universe": 453,
  "factors": [
@@ -282,25 +282,11 @@
      "ref": "0001650372-26-000049",
      "date": "2026-11-05",
      "value": "latest earnings surprise (SUE) +1.4"
-    },
-    {
-     "source": "SEC Form 4 (open-market buys, 90 days)",
-     "ref": "0001666120-26-000058",
-     "date": "2026-12-18",
-     "value": "1 insider(s) bought $48.55M, last at $127.38 on 2026-12-17"
     }
    ],
-   "last": 127.38,
-   "last_source": "insider trade price 2026-12-17 (SEC Form 4)",
-   "buy_zone_px": [
-    123.56,
-    128.66
-   ],
-   "stop_px": 112.1,
-   "target_px": 152.86,
    "nq_at_pick": {
-    "close": 28132.25,
-    "date": "2026-12-18"
+    "close": 28170.5,
+    "date": "2026-12-21"
    }
   },
   {
@@ -344,8 +330,8 @@
     }
    ],
    "nq_at_pick": {
-    "close": 28132.25,
-    "date": "2026-12-18"
+    "close": 28170.5,
+    "date": "2026-12-21"
    }
   },
   {
@@ -389,8 +375,8 @@
     }
    ],
    "nq_at_pick": {
-    "close": 28132.25,
-    "date": "2026-12-18"
+    "close": 28170.5,
+    "date": "2026-12-21"
    }
   },
   {
@@ -434,8 +420,8 @@
     }
    ],
    "nq_at_pick": {
-    "close": 28132.25,
-    "date": "2026-12-18"
+    "close": 28170.5,
+    "date": "2026-12-21"
    }
   },
   {
@@ -479,8 +465,8 @@
     }
    ],
    "nq_at_pick": {
-    "close": 28132.25,
-    "date": "2026-12-18"
+    "close": 28170.5,
+    "date": "2026-12-21"
    }
   },
   {
@@ -524,8 +510,8 @@
     }
    ],
    "nq_at_pick": {
-    "close": 28132.25,
-    "date": "2026-12-18"
+    "close": 28170.5,
+    "date": "2026-12-21"
    }
   },
   {
@@ -569,8 +555,8 @@
     }
    ],
    "nq_at_pick": {
-    "close": 28132.25,
-    "date": "2026-12-18"
+    "close": 28170.5,
+    "date": "2026-12-21"
    }
   },
   {
@@ -614,8 +600,8 @@
     }
    ],
    "nq_at_pick": {
-    "close": 28132.25,
-    "date": "2026-12-18"
+    "close": 28170.5,
+    "date": "2026-12-21"
    }
   },
   {
@@ -659,8 +645,8 @@
     }
    ],
    "nq_at_pick": {
-    "close": 28132.25,
-    "date": "2026-12-18"
+    "close": 28170.5,
+    "date": "2026-12-21"
    }
   },
   {
@@ -704,12 +690,12 @@
     }
    ],
    "nq_at_pick": {
-    "close": 28132.25,
-    "date": "2026-12-18"
+    "close": 28170.5,
+    "date": "2026-12-21"
    }
   }
  ],
- "why_pending": "prices for 0 of 455 tickers so far (not fetched (--no-fetch))",
+ "why_pending": "prices for 0 of 455 tickers so far (Tiingo not answering with data yet (HTTP 403 {\"detail\":\"Invalid token.\"}))",
  "track": {
   "logged": 10,
   "open": 10,
@@ -731,8 +717,9 @@
  "note": "Factor proof: Fama-French / AQR portfolios. Picks: SEC data only, NOT price-tested yet. Levels are % from your entry. Research, not advice.",
  "steps": {
   "universe": "453 members",
-  "prices": "not fetched (--no-fetch)",
+  "prices": "Tiingo not answering with data yet (HTTP 403 {\"detail\":\"Invalid token.\"})",
+  "sec": "ok (17563 insider buy rows; 45 new Form 4 buys since 2026-10-01)",
   "proof": "ok: 0 works, 10 SEC-only picks"
  },
- "seconds": 32
+ "seconds": 975
 }

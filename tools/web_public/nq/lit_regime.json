@@ -1,24 +1,12 @@
 {
- "asof": "2026-12-16",
- "built": "2026-12-19T02:02:48Z",
- "atr_today": 38.2,
+ "asof": "2026-12-21",
+ "built": "2026-12-22T01:56:48Z",
+ "atr_today": 26.4,
  "atr_basis": "median of the last 5 sessions",
  "atr_normal": 25.5,
- "atr_ratio": 1.5,
- "regime": "busy",
+ "atr_ratio": 1.04,
+ "regime": "calm",
  "atr_series": [
-  [
-   "2026-11-19",
-   49.5
-  ],
-  [
-   "2026-11-20",
-   53.3
-  ],
-  [
-   "2026-11-23",
-   38.9
-  ],
   [
    "2026-11-24",
    65.4
@@ -86,15 +74,27 @@
   [
    "2026-12-16",
    30.2
+  ],
+  [
+   "2026-12-17",
+   25.1
+  ],
+  [
+   "2026-12-18",
+   24.8
+  ],
+  [
+   "2026-12-21",
+   24.7
   ]
  ],
  "sessions": 20,
- "candidates": 125,
- "killed_pct": 46.4,
+ "candidates": 123,
+ "killed_pct": 38.2,
  "killed_normal_pct": 24.0,
  "killed_drought_pct": 40.2,
- "trades_20": 4,
- "tpw": 1.0,
+ "trades_20": 7,
+ "tpw": 1.75,
  "design_lo": 2,
  "design_hi": 4,
  "line": "LIT waits for calmer swings; ATLAS carries the accounts meanwhile"

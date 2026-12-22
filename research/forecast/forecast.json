@@ -1,5 +1,5 @@
 {
- "made": "2026-12-19 02:49 UTC",
+ "made": "2026-12-22 01:52 UTC",
  "data_to": "2026-10-16",
  "n_paths": 1000,
  "state_source": "board (PC live)",
@@ -17,29 +17,29 @@
     "LIT"
    ],
    "state": {
-    "balance": 51456.04,
+    "balance": 51350.66,
     "floor": 50079.1,
-    "room": 1376.94,
-    "profit": 1456.04,
-    "sessions_done": 45,
+    "room": 1271.56,
+    "profit": 1350.66,
+    "sessions_done": 46,
     "floor_used": 50079.1,
     "floor_src": "board"
    },
    "2026-like": {
-    "pass_pct": 86.1,
-    "fail_pct": 13.9,
+    "pass_pct": 83.4,
+    "fail_pct": 16.6,
     "open_pct": 0.0,
-    "pass_med_sessions": 7.0,
+    "pass_med_sessions": 8.0,
     "first_payout_med_sessions": 42.0,
-    "first_payout_60_pct": 55.2
+    "first_payout_60_pct": 53.5
    },
    "2021-25-like": {
-    "pass_pct": 41.7,
-    "fail_pct": 58.1,
-    "open_pct": 0.2,
+    "pass_pct": 37.6,
+    "fail_pct": 62.1,
+    "open_pct": 0.3,
     "pass_med_sessions": 13.0,
-    "first_payout_med_sessions": 65.5,
-    "first_payout_60_pct": 3.1
+    "first_payout_med_sessions": 63.0,
+    "first_payout_60_pct": 3.0
    }
   },
   "fresh25": {
@@ -50,29 +50,29 @@
     "LIT"
    ],
    "state": {
-    "balance": 25338.18,
-    "floor": 24881.18,
-    "room": 457.0,
-    "profit": 338.18,
-    "sessions_done": 23,
-    "floor_used": 24881.18,
+    "balance": 25238.8,
+    "floor": 24881.8,
+    "room": 357.0,
+    "profit": 238.8,
+    "sessions_done": 24,
+    "floor_used": 24881.8,
     "floor_src": "board"
    },
    "2026-like": {
-    "pass_pct": 83.8,
-    "fail_pct": 15.7,
-    "open_pct": 0.5,
-    "pass_med_sessions": 16.0,
-    "first_payout_med_sessions": 53.0,
-    "first_payout_60_pct": 40.5
+    "pass_pct": 78.0,
+    "fail_pct": 21.9,
+    "open_pct": 0.1,
+    "pass_med_sessions": 18.0,
+    "first_payout_med_sessions": 55.0,
+    "first_payout_60_pct": 35.9
    },
    "2021-25-like": {
-    "pass_pct": 21.4,
-    "fail_pct": 78.4,
-    "open_pct": 0.2,
-    "pass_med_sessions": 21.5,
-    "first_payout_med_sessions": 74.0,
-    "first_payout_60_pct": 0.8
+    "pass_pct": 14.3,
+    "fail_pct": 85.2,
+    "open_pct": 0.5,
+    "pass_med_sessions": 26.0,
+    "first_payout_med_sessions": 75.0,
+    "first_payout_60_pct": 0.5
    }
   },
   "rapid1": {
@@ -84,28 +84,28 @@
     "ATLAS"
    ],
    "state": {
-    "balance": 25230.58,
-    "floor": 24385.58,
-    "room": 845.0,
-    "profit": 230.58,
-    "sessions_done": 21,
-    "floor_used": 24385.58,
+    "balance": 25238.2,
+    "floor": 24386.2,
+    "room": 852.0,
+    "profit": 238.2,
+    "sessions_done": 22,
+    "floor_used": 24386.2,
     "floor_src": "board"
    },
    "2026-like": {
-    "pass_pct": 96.2,
-    "fail_pct": 3.0,
+    "pass_pct": 96.3,
+    "fail_pct": 2.9,
     "open_pct": 0.8,
     "pass_med_sessions": 29.0,
-    "first_payout_med_sessions": 48.0,
-    "first_payout_60_pct": 55.3
+    "first_payout_med_sessions": 49.0,
+    "first_payout_60_pct": 55.2
    },
    "2021-25-like": {
-    "pass_pct": 10.3,
-    "fail_pct": 89.4,
-    "open_pct": 0.3,
+    "pass_pct": 10.7,
+    "fail_pct": 89.2,
+    "open_pct": 0.1,
     "pass_med_sessions": 26.0,
-    "first_payout_med_sessions": 33.0,
+    "first_payout_med_sessions": 32.5,
     "first_payout_60_pct": 1.2
    }
   },
@@ -122,7 +122,7 @@
     "floor": 24019.86,
     "room": 869.0,
     "profit": -111.14,
-    "sessions_done": 11,
+    "sessions_done": 12,
     "floor_used": 24019.86,
     "floor_src": "board"
    },
@@ -151,33 +151,37 @@
     "ATLAS"
    ],
    "state": {
-    "balance": 25532.06,
+    "balance": 25429.18,
     "floor": 24882.96,
-    "room": 649.1,
-    "profit": 532.06,
+    "room": 546.22,
+    "profit": 429.18,
     "sessions_done": 0,
     "floor_used": 24882.96,
     "floor_src": "board"
    },
    "2026-like": {
-    "first_payout_pct": 75.7,
-    "first_payout_med_sessions": 23.0,
-    "first_payout_60_pct": 65.5,
-    "lost_pct": 17.0
+    "first_payout_pct": 72.1,
+    "first_payout_med_sessions": 25.0,
+    "first_payout_60_pct": 61.0,
+    "lost_pct": 19.2
    },
    "2021-25-like": {
-    "first_payout_pct": 8.2,
-    "first_payout_med_sessions": 11.5,
-    "first_payout_60_pct": 8.1,
-    "lost_pct": 91.8
+    "first_payout_pct": 6.4,
+    "first_payout_med_sessions": 12.0,
+    "first_payout_60_pct": 6.4,
+    "lost_pct": 93.6
    }
   }
  },
  "words": {
-  "zlarior": "Zlarior: pass 86.1% / fail 13.9% in a 2026-like market (median 7.0 sessions), 41.7% / 58.1% in a 2021-25-like one",
-  "fresh25": "Zlarior 25K #2: pass 83.8% / fail 15.7% in a 2026-like market (median 16.0 sessions), 21.4% / 78.4% in a 2021-25-like one",
-  "rapid1": "Rapid EOD 25K: pass 96.2% / fail 3.0% in a 2026-like market (median 29.0 sessions), 10.3% / 89.4% in a 2021-25-like one",
+  "zlarior": "Zlarior: pass 83.4% / fail 16.6% in a 2026-like market (median 8.0 sessions), 37.6% / 62.1% in a 2021-25-like one",
+  "fresh25": "Zlarior 25K #2: pass 78.0% / fail 21.9% in a 2026-like market (median 18.0 sessions), 14.3% / 85.2% in a 2021-25-like one",
+  "rapid1": "Rapid EOD 25K: pass 96.3% / fail 2.9% in a 2026-like market (median 29.0 sessions), 10.7% / 89.2% in a 2021-25-like one",
   "rapid2": "Rapid EOD 25K #2: pass 94.5% / fail 4.1% in a 2026-like market (median 38.0 sessions), 5.7% / 93.8% in a 2021-25-like one",
-  "atlas": "ATLAS: first payout 75.7% within 6 months in a 2026-like market (median 23.0 sessions), 8.2% in a 2021-25-like one"
+  "atlas": "ATLAS: first payout 72.1% within 6 months in a 2026-like market (median 25.0 sessions), 6.4% in a 2021-25-like one"
+ },
+ "changes": {
+  "fresh25": "floor input moved $24,881.18 -> $24,881.80 since the last run (the odds moved with the room, not the market)",
+  "rapid1": "floor input moved $24,385.58 -> $24,386.20 since the last run (the odds moved with the room, not the market)"
  }
 }

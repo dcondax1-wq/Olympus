@@ -1,6 +1,6 @@
 # Stock lab: what the proof says
 
-Updated 2026-12-21 04:03 UTC by `python -X utf8 tools/stocks/nightly.py`. Status: **pending_prices** (no stock price feed yet: not fetched (--no-fetch)).
+Updated 2026-12-22 02:08 UTC by `python -X utf8 tools/stocks/nightly.py`. Status: **pending_prices** (no stock price feed yet: Tiingo not answering with data yet (HTTP 403 {"detail":"Invalid token."})).
 
 Research only, not advice; money put in can be lost. Proof below comes from the academic return series every factor paper uses (Kenneth French's library, built from CRSP, through 2026-10; AQR data sets). Judged on the BIG-company, long-only side (what you can actually buy) against the whole US market, after costs.
 
@@ -35,7 +35,7 @@ Score: profitability (gross profit / assets) from SEC filings, among 155 big US 
 
 | # | Stock | Profitability | Other evidence | Price used |
 |---|---|---|---|---|
-| 1 | TEAM (Atlassian Corporation) | gross profit / assets 1.07 (rank 100/100 of 155 big caps) | asset growth 1y -4%, revenue growth 1y +27%, earnings / public float +0.3%; latest earnings surprise (SUE) +1.4; 1 insider(s) bought $48.55M, last at $127.38 on 2026-12-17 | insider trade price 2026-12-17 (SEC Form 4) |
+| 1 | TEAM (Atlassian Corporation) | gross profit / assets 1.07 (rank 100/100 of 155 big caps) | asset growth 1y -4%, revenue growth 1y +27%, earnings / public float +0.3%; latest earnings surprise (SUE) +1.4 | none yet |
 | 2 | TPR (Tapestry, Inc.) | gross profit / assets 0.97 (rank 99/100 of 155 big caps) | asset growth 1y +4%, revenue growth 1y +14%, earnings / public float +6.1%; latest earnings surprise (SUE) +0.3 | none yet |
 | 3 | IDXX (IDEXX LABORATORIES INC /DE) | gross profit / assets 0.79 (rank 99/100 of 155 big caps) | asset growth 1y +9%, revenue growth 1y +12%, earnings / public float +2.8%; latest earnings surprise (SUE) +1.9 | none yet |
 | 4 | ADBE (ADOBE INC.) | gross profit / assets 0.77 (rank 98/100 of 155 big caps) | asset growth 1y +4%, revenue growth 1y +12%, earnings / public float +5.0%; latest earnings surprise (SUE) +0.5 | none yet |

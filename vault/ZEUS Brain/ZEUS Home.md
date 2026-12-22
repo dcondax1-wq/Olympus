@@ -22,37 +22,37 @@ type: "home"
 
 ## This week
 
-> [!money] [[Week 2026-W52|2026-W52]]: 0 trades · $0
+> [!money] [[Week 2026-W52|2026-W52]]: 3 trades · -$297
 > [[Week 2026-W52|2026-W52]] · [[Week 2026-W51|2026-W51]] · [[Week 2026-W50|2026-W50]] · [[Week 2026-W49|2026-W49]] · [[Week 2026-W48|2026-W48]] · [[Week 2026-W47|2026-W47]] · [[Week 2026-W46|2026-W46]] · [[Week 2026-W45|2026-W45]]
 
 ## Real trades (live + paper)
 
-> [!money] 33 trades · +$673
+> [!money] 36 trades · +$376
+> [[Trade 2026-12-21 0320 ATLAS short live 3|2026-12-21 03:20 ATLAS live]]: -$99 (never)
+> [[Trade 2026-12-21 0320 ATLAS short live 2|2026-12-21 03:20 ATLAS live]]: -$99 (never)
+> [[Trade 2026-12-21 0320 ATLAS short live|2026-12-21 03:20 ATLAS live]]: -$99 (never)
 > [[Trade 2026-12-17 0200 ATLAS short live 3|2026-12-17 02:00 ATLAS live]]: -$99 (turned)
 > [[Trade 2026-12-17 0200 ATLAS short live 2|2026-12-17 02:00 ATLAS live]]: -$99 (turned)
 > [[Trade 2026-12-17 0200 ATLAS short live|2026-12-17 02:00 ATLAS live]]: -$99 (turned)
-> [[Trade 2026-12-15 0625 LIT long live|2026-12-15 06:25 LIT live]]: +$0
-> [[Trade 2026-12-15 0350 ATLAS short live 3|2026-12-15 03:50 ATLAS live]]: +$0
-> [[Trade 2026-12-15 0350 ATLAS short live 2|2026-12-15 03:50 ATLAS live]]: +$0
 
 ## What the losses teach
 
 _2026 losing trades (backtests at account size + paper + live), one main reason each:_
 
-- [[Lesson never worked|never]]: 192 losers, -$39,592. A real stop: the idea was wrong.
+- [[Lesson never worked|never]]: 195 losers, -$39,889. A real stop: the idea was wrong.
 - [[Lesson worked then turned|turned]]: 83 losers, -$19,434. The trade was right for a while.
 - [[Lesson shaken out|wick]]: 20 losers, -$4,902. The stop sits 1 tick beyond the sweep (hard rule).
 - [[Lesson news hit|news]]: 3 losers, -$1,143. Look at the news note of that release type: is the bot worse on those days on BOTH halves of 2026 and 2021-25?
 
 ## More hubs
 
-- [[ZEUS Trades]]: 657 trade notes · [[ZEUS Weeks]]: 52 weekly reviews
+- [[ZEUS Trades]]: 660 trade notes · [[ZEUS Weeks]]: 52 weekly reviews
 - [[ZEUS News]]: 236 releases, 13 types · [[ZEUS Rules]]: 9 hard rules
 - [[ZEUS Dataview]]: live tables if you turn on the Dataview plugin (optional)
 
 ## Markets, findings, business
 
-- [[ZEUS Markets]]: 80 Scout facts (8 sources), 13 Data hubs
+- [[ZEUS Markets]]: 83 Scout facts (8 sources), 13 Data hubs
 - [[ZEUS Findings]]: 202 finder-loop findings over 25 days
 - [[ZEUS Business]]: 5 money machines, the agency, 36 decisions
 
