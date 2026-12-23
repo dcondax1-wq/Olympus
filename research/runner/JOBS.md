@@ -118,7 +118,9 @@ ids dayplan, news, liquidity, twins, intermarket, orderflow, edge.
 3. Improve ONE thing: the hub weakest vs its baseline out of sample; walk-forward only, before/after OOS numbers. Anything that would
    change what the live bot trades is research only (.claude/skills/strategy-test).
 4. Gates: `python tests/smoke.py` and `python tests/run_area.py nq --only <the hub tests>`.
-5. Commit, `git push -u origin hubs-nightly-<YYYYMMDD>`. Reply starts with `SHIPPED <branch> <commit>` or `NOT SHIPPED: <why>`, then
+5. Commit, `git push -u origin hubs-nightly-<YYYYMMDD>`. ALWAYS send the reply with send_message to the lead, also when it shipped
+   (the lead must land the branch: on 12-21 and 12-22 the reply was held back as 'nothing needs a decision' and the phone's hubs sat
+   2.5-6 days stale until the 12-23 finder round landed both). Reply starts with `SHIPPED <branch> <commit>` or `NOT SHIPPED: <why>`, then
    under 150 words: each hub's last-day grade, 20-day hit rate vs baseline, the improvement with OOS numbers (the lead lands it).
 
 ## data-catchup (night-1215-datapull; triggers: weekdays 23:23 ET and 01:23 ET Tue-Sat, Sat 12:23 ET)
