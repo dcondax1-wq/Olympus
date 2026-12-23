@@ -50,6 +50,9 @@ Same as kalshi-am with `--run pm` (windows 16:00 and 16:45 ET); the table adds w
    same frozen-rule rules, trades from 2026-12-22 on -> research/foundry/forward2/forward.json + FORWARD.md; ~15 s; paper only; exit 2 = same as above).
    Then `python -X utf8 research/foundry/s-regime-fwd/forward/run.py` (night-1223 s-regime-fwd: RG-MAIN regime-gated book, 10 frozen hashes,
    trades from 2026-12-23 on; decide at 40 trades: net > 0, PF >= 1.15, random-day placebo p < 0.10; early reject at -$2,000 after 20; paper only).
+   Then `python -X utf8 research/foundry/s-gate-rescore/forward3/run.py` (night-1223: the 4 CG-1 passes IBX s-ibext, PBIB playbook IB 12-14,
+   COMBOA s-combo book A, PBOD playbook open-drive flat VIX; sha-frozen, trades from 2026-12-23 on; paper only). After any
+   `tools/foundry/run.py` run, re-run `python -X utf8 research/foundry/s-gate-rescore/build_board.py` (it restores the CG-1 column).
 5. `python -X utf8 tools/build_brain_learn.py` and `python -X utf8 tools/build_money_health.py`.
 6. NQ site data: `python -X utf8 tools/trading_export.py --fetch` (check no real account last-4 / id lands in it: public repo; day-1220-dataflow:
    --fetch now asks the PC again for any of the last 5 finished sessions whose day folder is missing, was packed mid-session, or lacks a
