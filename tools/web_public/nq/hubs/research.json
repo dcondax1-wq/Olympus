@@ -1,13 +1,13 @@
 {
 "id":"research",
 "title":"Research galaxy",
-"asof":"2026-12-20T21:44 ET",
-"headline":"314 research write-ups: 49 kept, 91 rejected, 18 still being tested. 58% of tested ideas failed the proof. this week: new markets.",
+"asof":"2026-12-22T21:44 ET",
+"headline":"332 research write-ups: 49 kept, 92 rejected, 18 still being tested. 58% of tested ideas failed the proof. this week: the second strategy members in other sessions.",
 "counts":{
 "kept":49,
 "testing":18,
-"rejected":91,
-"note":156
+"rejected":92,
+"note":173
 },
 "findings":[
 {
@@ -125,6 +125,19 @@
 "v":"testing",
 "t":"S2 edge",
 "s":"Find what other bots have that we don't\". Picked on Jan-Jun 2026, checked on Jul-Oct 2026, 2021-25 a reference only. Calendar rules and NQ-vs-ES relative strength never gain in both halves or are chance."
+},
+{
+"id":"7dd63985",
+"d":"2026-12-21",
+"v":"note",
+"t":"Foundry"
+},
+{
+"id":"251299fe",
+"d":"2026-12-22",
+"v":"note",
+"t":"The second strategy members in other sessions",
+"s":"Question: do live the second strategy's exact rules make more money if they also trade Asia / NY AM / NY PM / ES? ES and NY PM copies were already rejected."
 },
 {
 "id":"6e1fce7b",
@@ -672,6 +685,106 @@
 "v":"note",
 "t":"Forward-paper harness",
 "s":"Ideas used to die in backtests or sit as \"paper lead / watch\" lines nobody re-checked. now scores each watched lead every night on sessions it has never seen, against its OWN backtest band."
+},
+{
+"id":"aec6c756",
+"d":"2026-12-21",
+"v":"rejected",
+"t":"Foundry calendar / events / volatility regimes",
+"s":"Announcement-day premium, VIX backwardation long, variance risk premium, night after a down day, Halloween. All are long-only session holds that earn NQ's 2026 up-drift and fail 2021-25 or Jul-Oct."
+},
+{
+"id":"062b0bd2",
+"d":"2026-12-21",
+"v":"note",
+"t":"Foundry ICT lane",
+"s":"What: Silver Bullet, ICT 2022 model, Judas swing, Power of Three/AMD, London killzone reversal, SMT NQ-ES, CISD, Turtle Soup, NY AM reversal."
+},
+{
+"id":"b06655a9",
+"d":"2026-12-21",
+"v":"note",
+"t":"Foundry ORB lane"
+},
+{
+"id":"7900eb82",
+"d":"2026-12-21",
+"v":"note",
+"t":"Foundry order-flow lane",
+"s":"The best-known published order-flow setups were frozen as exact rules and coded on the PC export's 1-minute format. On the only real flow in the cloud none looks good. the fades lose clearly."
+},
+{
+"id":"2d9f0b92",
+"d":"2026-12-21",
+"v":"note",
+"t":"Foundry"
+},
+{
+"id":"a7969e92",
+"d":"2026-12-22",
+"v":"note",
+"t":"Foundry wave 2, s-book"
+},
+{
+"id":"66aa04eb",
+"d":"2026-12-22",
+"v":"note",
+"t":"Foundry wave 2"
+},
+{
+"id":"3b251c4e",
+"d":"2026-12-22",
+"v":"note",
+"t":"Foundry wave 2, s-ml",
+"s":"Lopez de Prado's method by the book on NQ with GEX / DIX / VIX / overnight / intraday features, daily and hourly, plus a take/skip model on live the second strategy's own trades with a money label."
+},
+{
+"id":"602d6d7b",
+"d":"2026-12-22",
+"v":"note",
+"t":"Foundry wave 2",
+"s":"Already rejected and not re-run: Gao plain last-30-min momentum, Baltussen EOD hedging flow, GEX day-type switches."
+},
+{
+"id":"a686ea9a",
+"d":"2026-12-22",
+"v":"note",
+"t":"Foundry wave 2",
+"s":"Turtle 20/55, Clenow 50/100 + ATR trail, Supertrend on daily / 4h / 1h, plus Turtle System 1 rules on 4h and 1h. the pure multi-day form is a reference only. PREREG + addendum A, 64 variants."
+},
+{
+"id":"f82f389b",
+"d":"2026-12-22",
+"v":"note",
+"t":"Foundry wave 2",
+"s":"Lane s-volume, PREREG, code. Best: no demand / no supply 5m positive in all 4 periods but PF 1.02 over 2021-25, neighbours and ES lose. The 1-minute volume-at-price confirm does not help."
+},
+{
+"id":"30119057",
+"d":"2026-12-22",
+"v":"note",
+"t":"Foundry wave 2",
+"s":"6 published VWAP rules, one setting each, written down before any run: trend-day VWAP pullback, VWAP 2-SD band re-entry fade, and Brian Shannon's anchored VWAP from yesterday's high / low and the overnight high / low."
+},
+{
+"id":"e28cdf6f",
+"d":"2026-12-21",
+"v":"note",
+"t":"Foundry",
+"s":"0 survivors of 6 new rules. 7 famous ones were already rejected and not re-run."
+},
+{
+"id":"26a16b2b",
+"d":"2026-12-22",
+"v":"note",
+"t":"S-volbreak result",
+"s":"Plain words: the swing forms of the classic volatility breakouts do not make money on NQ now. Nothing goes to live or to forward paper."
+},
+{
+"id":"0ab9e5e2",
+"d":"2026-12-21",
+"v":"note",
+"t":"Foundry"
 },
 {
 "id":"367e99ad",
@@ -1852,6 +1965,13 @@
 "s":"Base rows are today's plan. Tested: the live strategy second smaller target, 50% at 1 / 2 / 3R or 33% at 2R, everywhere or only where the consistency rule bites. the second strategy half off at 1R or a fixed 1R."
 },
 {
+"id":"03632483",
+"d":"2026-12-22",
+"v":"note",
+"t":"Calendar effects, wave 2",
+"s":"Foundry wave 2 lane s-calendar2. The named family was already rejected in earlier rounds, published multi-day versions included, so only three never-tested calendar effects were run: Ariel 1987 first-half-of-month."
+},
+{
 "id":"fb68f2a7",
 "d":"2026-10-22",
 "v":"kept",
@@ -2120,33 +2240,60 @@
 ],
 "week":[
 {
-"id":"2a2c257f",
-"d":"2026-12-20",
-"t":"New markets",
-"s":"The whole chain for a second, non-Nasdaq market is built and tested. it needs one TradingView export for recent weeks and the NinjaTrader 1-minute exports for the full proof.",
-"v":"rejected"
+"id":"251299fe",
+"d":"2026-12-22",
+"t":"The second strategy members in other sessions",
+"s":"Question: do live the second strategy's exact rules make more money if they also trade Asia / NY AM / NY PM / ES? ES and NY PM copies were already rejected.",
+"v":"note"
 },
 {
-"d":"2026-12-17",
-"t":"Edge tests",
-"s":"Minis rescue nothing. Look deeper: the only NQ effect above costs in every span is the opening drive and it LOSES on ES in 2026.",
-"v":"rejected"
+"id":"a7969e92",
+"d":"2026-12-22",
+"t":"Foundry wave 2, s-book",
+"s":"",
+"v":"note"
 },
 {
-"id":"0eb44408",
-"d":"2026-12-02",
-"t":"Tier-1 news days",
-"s":"Re-checked here: the live strategy 638 trades with 0 mismatches.",
-"v":"note",
-"older":true
+"id":"66aa04eb",
+"d":"2026-12-22",
+"t":"Foundry wave 2",
+"s":"",
+"v":"note"
 },
 {
-"id":"151e4bc1",
-"d":"2026-11-30",
-"t":"EMPIRE breakout result",
-"s":"No variant makes money in all three spans.",
-"v":"note",
-"older":true
+"id":"3b251c4e",
+"d":"2026-12-22",
+"t":"Foundry wave 2, s-ml",
+"s":"Lopez de Prado's method by the book on NQ with GEX / DIX / VIX / overnight / intraday features, daily and hourly, plus a take/skip model on live the second strategy's own trades with a money label.",
+"v":"note"
+},
+{
+"id":"602d6d7b",
+"d":"2026-12-22",
+"t":"Foundry wave 2",
+"s":"Already rejected and not re-run: Gao plain last-30-min momentum, Baltussen EOD hedging flow, GEX day-type switches.",
+"v":"note"
+},
+{
+"id":"a686ea9a",
+"d":"2026-12-22",
+"t":"Foundry wave 2",
+"s":"Turtle 20/55, Clenow 50/100 + ATR trail, Supertrend on daily / 4h / 1h, plus Turtle System 1 rules on 4h and 1h. the pure multi-day form is a reference only. PREREG + addendum A, 64 variants.",
+"v":"note"
+},
+{
+"id":"f82f389b",
+"d":"2026-12-22",
+"t":"Foundry wave 2",
+"s":"Lane s-volume, PREREG, code. Best: no demand / no supply 5m positive in all 4 periods but PF 1.02 over 2021-25, neighbours and ES lose. The 1-minute volume-at-price confirm does not help.",
+"v":"note"
+},
+{
+"id":"30119057",
+"d":"2026-12-22",
+"t":"Foundry wave 2",
+"s":"6 published VWAP rules, one setting each, written down before any run: trend-day VWAP pullback, VWAP 2-SD band re-entry fade, and Brian Shannon's anchored VWAP from yesterday's high / low and the overnight high / low.",
+"v":"note"
 }
 ],
 "week_newest":false,

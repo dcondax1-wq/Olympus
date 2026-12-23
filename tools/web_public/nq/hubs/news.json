@@ -1,13 +1,13 @@
 {
  "id": "news",
  "title": "News reactions",
- "asof": "2026-12-20T21:42 ET",
- "headline": "Next big one: Jobless claims Thu 08:30 ET - 4 times in 5 NQ runs less than 130 pts ($260 per MNQ) within the hour; size it, don't guess its direction.",
+ "asof": "2026-12-22T21:41 ET",
+ "headline": "Next big one: Jobless claims Thu 08:30 ET - 4 times in 5 NQ runs less than 131 pts ($262 per MNQ) within the hour; size it, don't guess its direction.",
  "today": [
   {
    "k": "Thu Dec 24 08:30 ET - Jobless claims",
-   "v": "15 min: half the time it runs 55+ pts, 4 in 5 under 89; 60 min: 82 / 130 pts",
-   "why": "243 past releases. 60-min run p50 82 pts ($163/MNQ), p80 130 pts ($260/MNQ). First 5-min move continued 49% / faded 37% by 60 min; settles in ~10 min; both sides of the pre-news 30-min range taken 40%; day range 1.04x ATR. Direction: not forecast (no surprise data)."
+   "v": "15 min: half the time it runs 55+ pts, 4 in 5 under 89; 60 min: 82 / 131 pts",
+   "why": "243 past releases. 60-min run p50 82 pts ($165/MNQ), p80 131 pts ($262/MNQ). First 5-min move continued 49% / faded 37% by 60 min; settles in ~10 min; both sides of the pre-news 30-min range taken 40%; day range 1.04x ATR. Direction: not forecast (no surprise data)."
   },
   {
    "k": "Bot news window",
@@ -98,38 +98,38 @@
   },
   {
    "k": "Does the first 5-min move tell you where it is at 60 min? (Holm over 8 kinds)",
-   "v": "CPI continues 27% vs 53% on plain days (Holm p 0.022). Everything else: a coin flip like any other hour.",
+   "v": "CPI continues 27% vs 53% on plain days (Holm p 0.021). Everything else: a coin flip like any other hour.",
    "n": 561
   },
   {
    "k": "Plain day at 08:15 (baseline)",
-   "v": "15m 10 / 60m 25 pts; continues 52% / fades 37%; both-way sweep 31%; day range 0.87x ATR",
-   "n": 469
+   "v": "15m 10 / 60m 24 pts; continues 52% / fades 37%; both-way sweep 31%; day range 0.87x ATR",
+   "n": 470
   },
   {
    "k": "Plain day at 08:30 (baseline)",
    "v": "15m 16 / 60m 26 pts; continues 53% / fades 34%; both-way sweep 28%; day range 0.87x ATR",
-   "n": 469
+   "n": 470
   },
   {
    "k": "Plain day at 09:45 (baseline)",
    "v": "15m 29 / 60m 61 pts; continues 51% / fades 39%; both-way sweep 25%; day range 0.87x ATR",
-   "n": 469
+   "n": 470
   },
   {
    "k": "Plain day at 10:00 (baseline)",
-   "v": "15m 27 / 60m 55 pts; continues 53% / fades 34%; both-way sweep 11%; day range 0.87x ATR",
-   "n": 469
+   "v": "15m 27 / 60m 55 pts; continues 53% / fades 35%; both-way sweep 11%; day range 0.87x ATR",
+   "n": 470
   },
   {
    "k": "Plain day at 14:00 (baseline)",
    "v": "15m 14 / 60m 26 pts; continues 48% / fades 41%; both-way sweep 23%; day range 0.88x ATR",
-   "n": 450
+   "n": 451
   },
   {
    "k": "Plain day at 14:30 (baseline)",
    "v": "15m 13 / 60m 26 pts; continues 50% / fades 40%; both-way sweep 23%; day range 0.88x ATR",
-   "n": 450
+   "n": 451
   },
   {
    "k": "LIT backtest on high-impact days (since 2022-05-04, costs in)",
@@ -222,7 +222,7 @@
  },
  "src": "tools/hubs/build_news.py",
  "method": "Event study on NQ 1m/5m futures bars at every dated US release in the repo calendar (Oct 2021 ->); bands = walk-forward percentiles of prior same-kind runs / sqrt(ATR14) x sqrt(today's ATR14).",
- "atr14": 768.0,
+ "atr14": 781.3,
  "kinds": {
   "cpi": {
    "n": 37,
@@ -587,44 +587,44 @@
  },
  "baseline": {
   "08:15": {
-   "n": 469,
+   "n": 470,
    "mv1": {
-    "n": 130,
-    "med_pts": 4.4,
-    "p80_pts": 10.7,
+    "n": 131,
+    "med_pts": 4.2,
+    "p80_pts": 10.5,
     "med_atr": 0.008,
-    "exc_med_u": 0.3368,
-    "exc_p80_u": 0.5943
+    "exc_med_u": 0.3367,
+    "exc_p80_u": 0.5919
    },
    "mv5": {
-    "n": 469,
+    "n": 470,
     "med_pts": 6.0,
     "p80_pts": 13.0,
     "med_atr": 0.017,
-    "exc_med_u": 0.5523,
-    "exc_p80_u": 0.945
+    "exc_med_u": 0.5536,
+    "exc_p80_u": 0.9438
    },
    "mv15": {
-    "n": 469,
+    "n": 470,
     "med_pts": 10.5,
-    "p80_pts": 22.9,
+    "p80_pts": 23.1,
     "med_atr": 0.029,
-    "exc_med_u": 1.0069,
-    "exc_p80_u": 1.68
+    "exc_med_u": 1.0078,
+    "exc_p80_u": 1.6796
    },
    "mv60": {
-    "n": 469,
-    "med_pts": 24.8,
-    "p80_pts": 48.9,
+    "n": 470,
+    "med_pts": 24.5,
+    "p80_pts": 48.8,
     "med_atr": 0.069,
-    "exc_med_u": 2.3466,
-    "exc_p80_u": 3.5781
+    "exc_med_u": 2.3431,
+    "exc_p80_u": 3.5742
    },
    "cont": {
-    "n": 462,
-    "continues": 52.2,
+    "n": 463,
+    "continues": 52.3,
     "holds": 10.8,
-    "fades": 37.0
+    "fades": 36.9
    },
    "settle_med": 0.0,
    "settle_p80": 15.0,
@@ -632,89 +632,89 @@
    "sweep2": 31.1
   },
   "08:30": {
-   "n": 469,
+   "n": 470,
    "mv1": {
-    "n": 130,
+    "n": 131,
     "med_pts": 6.5,
     "p80_pts": 12.8,
     "med_atr": 0.012,
-    "exc_med_u": 0.4488,
-    "exc_p80_u": 0.7411
+    "exc_med_u": 0.4482,
+    "exc_p80_u": 0.7406
    },
    "mv5": {
-    "n": 469,
+    "n": 470,
     "med_pts": 9.2,
-    "p80_pts": 21.6,
+    "p80_pts": 21.8,
     "med_atr": 0.025,
-    "exc_med_u": 0.8117,
-    "exc_p80_u": 1.4341
+    "exc_med_u": 0.8125,
+    "exc_p80_u": 1.4334
    },
    "mv15": {
-    "n": 469,
-    "med_pts": 16.0,
-    "p80_pts": 34.4,
+    "n": 470,
+    "med_pts": 15.9,
+    "p80_pts": 34.3,
     "med_atr": 0.044,
-    "exc_med_u": 1.3133,
-    "exc_p80_u": 2.3762
+    "exc_med_u": 1.3104,
+    "exc_p80_u": 2.3702
    },
    "mv60": {
-    "n": 469,
+    "n": 470,
     "med_pts": 26.5,
-    "p80_pts": 56.0,
+    "p80_pts": 55.8,
     "med_atr": 0.069,
-    "exc_med_u": 2.4702,
-    "exc_p80_u": 3.7979
+    "exc_med_u": 2.4666,
+    "exc_p80_u": 3.7949
    },
    "cont": {
-    "n": 464,
-    "continues": 52.6,
+    "n": 465,
+    "continues": 52.7,
     "holds": 13.1,
-    "fades": 34.3
+    "fades": 34.2
    },
    "settle_med": 0.0,
    "settle_p80": 10.0,
    "day_x_med": 0.87,
-   "sweep2": 27.9
+   "sweep2": 28.1
   },
   "09:45": {
-   "n": 469,
+   "n": 470,
    "mv1": {
-    "n": 130,
+    "n": 131,
     "med_pts": 14.5,
-    "p80_pts": 30.0,
+    "p80_pts": 29.8,
     "med_atr": 0.028,
-    "exc_med_u": 1.1046,
-    "exc_p80_u": 1.6458
+    "exc_med_u": 1.0945,
+    "exc_p80_u": 1.6419
    },
    "mv5": {
-    "n": 469,
-    "med_pts": 19.2,
-    "p80_pts": 39.5,
+    "n": 470,
+    "med_pts": 19.4,
+    "p80_pts": 39.6,
     "med_atr": 0.052,
-    "exc_med_u": 1.7112,
-    "exc_p80_u": 2.5541
+    "exc_med_u": 1.7114,
+    "exc_p80_u": 2.557
    },
    "mv15": {
-    "n": 469,
-    "med_pts": 29.2,
-    "p80_pts": 66.4,
+    "n": 470,
+    "med_pts": 29.4,
+    "p80_pts": 67.0,
     "med_atr": 0.083,
-    "exc_med_u": 2.7763,
-    "exc_p80_u": 4.226
+    "exc_med_u": 2.7788,
+    "exc_p80_u": 4.2391
    },
    "mv60": {
-    "n": 469,
-    "med_pts": 61.0,
+    "n": 470,
+    "med_pts": 60.9,
     "p80_pts": 122.2,
     "med_atr": 0.169,
-    "exc_med_u": 5.199,
-    "exc_p80_u": 8.1322
+    "exc_med_u": 5.206,
+    "exc_p80_u": 8.1264
    },
    "cont": {
-    "n": 466,
-    "continues": 51.1,
-    "holds": 9.9,
-    "fades": 39.1
+    "n": 467,
+    "continues": 51.0,
+    "holds": 10.1,
+    "fades": 39.0
    },
    "settle_med": 0.0,
    "settle_p80": 15.0,
@@ -722,44 +722,44 @@
    "sweep2": 24.9
   },
   "10:00": {
-   "n": 469,
+   "n": 470,
    "mv1": {
-    "n": 130,
+    "n": 131,
     "med_pts": 13.0,
-    "p80_pts": 26.6,
+    "p80_pts": 26.8,
     "med_atr": 0.022,
-    "exc_med_u": 0.9716,
+    "exc_med_u": 0.9761,
     "exc_p80_u": 1.5882
    },
    "mv5": {
-    "n": 469,
-    "med_pts": 18.5,
+    "n": 470,
+    "med_pts": 18.4,
     "p80_pts": 37.0,
     "med_atr": 0.049,
-    "exc_med_u": 1.7208,
-    "exc_p80_u": 2.7189
+    "exc_med_u": 1.7238,
+    "exc_p80_u": 2.7171
    },
    "mv15": {
-    "n": 469,
+    "n": 470,
     "med_pts": 27.0,
     "p80_pts": 64.8,
     "med_atr": 0.075,
-    "exc_med_u": 2.6231,
-    "exc_p80_u": 4.3499
+    "exc_med_u": 2.6213,
+    "exc_p80_u": 4.3487
    },
    "mv60": {
-    "n": 469,
-    "med_pts": 55.2,
-    "p80_pts": 114.4,
+    "n": 470,
+    "med_pts": 55.4,
+    "p80_pts": 114.3,
     "med_atr": 0.15,
-    "exc_med_u": 4.572,
-    "exc_p80_u": 7.9732
+    "exc_med_u": 4.5767,
+    "exc_p80_u": 7.9496
    },
    "cont": {
-    "n": 466,
-    "continues": 53.0,
+    "n": 467,
+    "continues": 52.9,
     "holds": 12.4,
-    "fades": 34.5
+    "fades": 34.7
    },
    "settle_med": 0.0,
    "settle_p80": 15.0,
@@ -767,89 +767,89 @@
    "sweep2": 10.9
   },
   "14:00": {
-   "n": 450,
+   "n": 451,
    "mv1": {
-    "n": 125,
+    "n": 126,
     "med_pts": 6.5,
-    "p80_pts": 13.6,
-    "med_atr": 0.011,
-    "exc_med_u": 0.4649,
-    "exc_p80_u": 0.7914
+    "p80_pts": 13.5,
+    "med_atr": 0.012,
+    "exc_med_u": 0.4611,
+    "exc_p80_u": 0.7891
    },
    "mv5": {
-    "n": 450,
+    "n": 451,
     "med_pts": 9.2,
-    "p80_pts": 17.6,
+    "p80_pts": 17.5,
     "med_atr": 0.024,
-    "exc_med_u": 0.8506,
-    "exc_p80_u": 1.388
+    "exc_med_u": 0.8524,
+    "exc_p80_u": 1.3874
    },
    "mv15": {
-    "n": 450,
+    "n": 451,
     "med_pts": 14.0,
-    "p80_pts": 29.1,
-    "med_atr": 0.037,
-    "exc_med_u": 1.3515,
-    "exc_p80_u": 2.2531
+    "p80_pts": 29.0,
+    "med_atr": 0.036,
+    "exc_med_u": 1.3506,
+    "exc_p80_u": 2.2526
    },
    "mv60": {
-    "n": 450,
-    "med_pts": 26.0,
-    "p80_pts": 56.3,
-    "med_atr": 0.066,
-    "exc_med_u": 2.6035,
-    "exc_p80_u": 4.2702
+    "n": 451,
+    "med_pts": 25.5,
+    "p80_pts": 56.2,
+    "med_atr": 0.065,
+    "exc_med_u": 2.6,
+    "exc_p80_u": 4.2687
    },
    "cont": {
-    "n": 450,
-    "continues": 48.2,
-    "holds": 10.9,
-    "fades": 40.9
+    "n": 451,
+    "continues": 48.1,
+    "holds": 11.1,
+    "fades": 40.8
    },
    "settle_med": 0.0,
    "settle_p80": 15.0,
    "day_x_med": 0.88,
-   "sweep2": 22.9
+   "sweep2": 22.8
   },
   "14:30": {
-   "n": 450,
+   "n": 451,
    "mv1": {
-    "n": 125,
-    "med_pts": 5.2,
+    "n": 126,
+    "med_pts": 5.5,
     "p80_pts": 11.8,
     "med_atr": 0.01,
-    "exc_med_u": 0.4257,
-    "exc_p80_u": 0.7284
+    "exc_med_u": 0.4238,
+    "exc_p80_u": 0.7279
    },
    "mv5": {
-    "n": 450,
+    "n": 451,
     "med_pts": 8.8,
-    "p80_pts": 18.1,
+    "p80_pts": 18.0,
     "med_atr": 0.023,
-    "exc_med_u": 0.8295,
-    "exc_p80_u": 1.28
+    "exc_med_u": 0.8293,
+    "exc_p80_u": 1.2793
    },
    "mv15": {
-    "n": 450,
+    "n": 451,
     "med_pts": 13.0,
-    "p80_pts": 30.4,
+    "p80_pts": 30.2,
     "med_atr": 0.035,
-    "exc_med_u": 1.3364,
-    "exc_p80_u": 2.229
+    "exc_med_u": 1.3354,
+    "exc_p80_u": 2.2289
    },
    "mv60": {
-    "n": 450,
+    "n": 451,
     "med_pts": 25.8,
     "p80_pts": 58.8,
     "med_atr": 0.072,
-    "exc_med_u": 2.5661,
-    "exc_p80_u": 4.3812
+    "exc_med_u": 2.5633,
+    "exc_p80_u": 4.3795
    },
    "cont": {
-    "n": 446,
-    "continues": 49.6,
+    "n": 447,
+    "continues": 49.7,
     "holds": 10.3,
-    "fades": 40.1
+    "fades": 40.0
    },
    "settle_med": 0.0,
    "settle_p80": 20.0,
