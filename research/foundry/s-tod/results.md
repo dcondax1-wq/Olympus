@@ -1,0 +1,18 @@
+| id | rule | PF P1 / P2 / P3 / fresh | net $ P1 / P2 / P3 / fresh ($250 risk) | tr/wk P1..P4 | $/mo P1 | maxDD P1 | p side / time | DSR | ES 2025 net (PF) | neighbours 2021-25 net | top month | 50K / 25K / Rapid pass % (2021-25 starts) | corr LIT / ATLAS | verdict |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| T1 | Afternoon trade toward the late extreme, first-hour extreme as the stop (14:00) | 1.07 / 0.98 / 0.78 / 1.43 | +3,266 / -147 / -844 / +1,151 | 3.8 / 3.9 / 3.7 / 3.9 | +65 | 8,046 | 0.0149 / 0.1045 | 0.0915 | -3,318 (0.56) | +8,731 / +3,670 | 0.668 | 22.1 / 34.2 / 34.2 | -0.008 / 0.039 | FAIL |
+| T2 | Afternoon drift with the day from the open (14:00 -> 15:55) | 0.96 / 1.35 / 0.81 / 0.8 | -4,419 / +4,157 / -1,158 / -846 | 4.7 / 4.8 / 4.9 / 4.7 | -88 | 14,332 | 0.1393 / 0.2637 | 0.0161 | -4,472 (0.78) | +18,486 / -393 | None | 25.5 / 23.1 / 23.1 | 0.011 / 0.004 | FAIL |
+| T3 | Lunch-range break after 13:30 toward the late side | 1.3 / 0.75 / 0.61 / 1.59 | +6,431 / -988 / -585 / +582 | 1.8 / 1.7 / 1.5 / 1.4 | +127 | 1,734 | 0.0299 / 0.0149 | 0.2764 | -2,114 (0.55) | +8,809 / +3,744 | 0.294 | 30.6 / 42.5 / 42.5 | 0.01 / -0.037 | FAIL |
+| T4 | First-30-min direction (RTH only) traded 14:00 -> 15:55 | 0.88 / 1.59 / 0.87 / 0.58 | -14,898 / +6,730 / -804 / -2,134 | 4.7 / 4.8 / 4.9 / 4.7 | -295 | 17,077 | 0.5423 / 0.4577 | 0.0017 | -6,743 (0.7) | +2,567 / -4,867 | None | 17.1 / 18.6 / 18.6 | 0.001 / -0.008 | FAIL |
+| T5 | 15:50 close-imbalance window: day move >= 1% -> with it 15:50 -> 16:00 | 0.89 / 0.75 / 0.23 / 2.14 | -1,929 / -524 / -1,054 / +976 | 1.1 / 1.2 / 0.8 / 2.0 | -38 | 6,866 | 0.6119 / 0.7015 | 0.0036 | +950 (8.59) | +1,730 / +1,077 | None | 20.2 / 30.4 / 30.4 | 0.003 / -0.003 | FAIL |
+| T6 | T1 on Thursdays only | 1.04 / 1.4 / 1.01 / 6.78 | +398 / +476 / +5 / +693 | 0.8 / 0.7 / 1.0 / 0.8 | +8 | 2,168 | 0.1393 / 0.1443 | 0.0973 | -347 (0.62) | +6,515 / +1,937 | 0.648 | 10.7 / 36.9 / 36.9 | -0.012 / 0.046 | FAIL |
+| T7 | New RTH extreme at lunch (12:00-13:25) continues to 15:55 | 1.25 / 0.79 / 1.41 / 2.32 | +9,759 / -1,455 / +708 / +2,150 | 2.1 / 2.3 / 1.6 / 2.0 | +193 | 3,096 | 0.0348 / 0.0398 | 0.39 | -2,096 (0.73) | +5,460 / +12,687 | 0.325 | 29.8 / 38.0 / 38.0 | -0.031 / -0.025 | FAIL |
+
+Why:
+- T1: net<=0 or PF<1.15 in 2021-10..2025-12 net +3,266 PF 1.07; 2026H1 net -147 PF 0.98; 2026Jul1-Oct16 net -844 PF 0.78; placebo p side 0.0149 / time 0.1045; DSR 0.0915; ES 2025-04..12 net -3318.0; top month share 0.668
+- T2: net<=0 or PF<1.15 in 2021-10..2025-12 net -4,419 PF 0.96; 2026Jul1-Oct16 net -1,158 PF 0.81; FRESH Oct17-Dec22 net -846 PF 0.8; placebo p side 0.1393 / time 0.2637; DSR 0.0161; ES 2025-04..12 net -4472.0; neighbour {'D': 870} 2021-25 net -393.0; top month share None
+- T3: net<=0 or PF<1.15 in 2026H1 net -988 PF 0.75; 2026Jul1-Oct16 net -585 PF 0.61; DSR 0.2764; ES 2025-04..12 net -2114.0
+- T4: net<=0 or PF<1.15 in 2021-10..2025-12 net -14,898 PF 0.88; 2026Jul1-Oct16 net -804 PF 0.87; FRESH Oct17-Dec22 net -2,134 PF 0.58; placebo p side 0.5423 / time 0.4577; DSR 0.0017; ES 2025-04..12 net -6743.0; neighbour {'win': 60} 2021-25 net -4867.0; top month share None
+- T5: net<=0 or PF<1.15 in 2021-10..2025-12 net -1,929 PF 0.89; 2026H1 net -524 PF 0.75; 2026Jul1-Oct16 net -1,054 PF 0.23; placebo p side 0.6119 / time 0.7015; DSR 0.0036; top month share None
+- T6: net<=0 or PF<1.15 in 2021-10..2025-12 net +398 PF 1.04; 2026Jul1-Oct16 net +5 PF 1.01; placebo p side 0.1393 / time 0.1443; DSR 0.0973; ES 2025-04..12 net -347.0; top month share 0.648
+- T7: net<=0 or PF<1.15 in 2026H1 net -1,455 PF 0.79; DSR 0.39; ES 2025-04..12 net -2096.0
