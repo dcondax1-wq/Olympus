@@ -80,7 +80,37 @@
   },
   "prop_note": "needs overnight + weekend holds (WVB): no MFFU account allows it; the intraday part (A-) fits every MFFU account",
   "verdict": "WATCH",
-  "why": "every period net > 0 and placebo 0.005/0.005, DSR 0.99, but 2026 H1 PF 1.05 < 1.15 (not STRONG)"
+  "why": "every period net > 0 and placebo 0.005/0.005, DSR 0.99, but 2026 H1 PF 1.05 < 1.15 (not STRONG)",
+  "cg1": "PASS",
+  "cg1_detail": {
+   "net_2026": 5058.0,
+   "placebo": [
+    0.005,
+    0.005
+   ],
+   "dsr_n1": 0.9999,
+   "es_all": {
+    "O5": 4754.0,
+    "WVB": -2775.0,
+    "S4-5m": 4885.0,
+    "ACDC": 1504.0
+   },
+   "es_all_total": 8368.0,
+   "neighbours_2125": [
+    33480,
+    55558
+   ],
+   "month_share": 0.158,
+   "checks": {
+    "1_periods": "True",
+    "2_placebo": true,
+    "3_dsr_n1": true,
+    "4_es_all": true,
+    "5_neighbours": true,
+    "6_month": true
+   },
+   "CG1": "PASS"
+  }
  },
  {
   "id": "COMBO-A-",
@@ -157,7 +187,36 @@
   },
   "prop_note": "fits every MFFU account by time (O5, S4-5m, ACDC flat by 16:00 ET)",
   "verdict": "SENSITIVITY",
-  "why": "clears every STRONG number on its own, but it is a neighbour chosen after the run: sensitivity only (PREREG verdict = A)"
+  "why": "clears every STRONG number on its own, but it is a neighbour chosen after the run: sensitivity only (PREREG verdict = A)",
+  "cg1": "PASS",
+  "cg1_detail": {
+   "net_2026": 5077.0,
+   "placebo": [
+    0.01,
+    0.005
+   ],
+   "dsr_n1": 0.9999,
+   "es_all": {
+    "O5": 4754.0,
+    "S4-5m": 4885.0,
+    "ACDC": 1504.0
+   },
+   "es_all_total": 11143.0,
+   "neighbours_2125": [
+    33480,
+    57311
+   ],
+   "month_share": 0.172,
+   "checks": {
+    "1_periods": "True",
+    "2_placebo": true,
+    "3_dsr_n1": true,
+    "4_es_all": true,
+    "5_neighbours": true,
+    "6_month": true
+   },
+   "CG1": "PASS"
+  }
  },
  {
   "id": "COMBO-A+",
