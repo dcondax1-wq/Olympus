@@ -1,0 +1,332 @@
+[
+ {
+  "id": "COMBO-A",
+  "name": "s-combo book A: O5 + WVB + S4-5m + ACDC, equal $250 risk",
+  "source": "Grinold & Kahn 'Active Portfolio Management' (fundamental law); Carver 'Systematic Trading' ch. 4-5 (equal-risk handcrafting)",
+  "family": "portfolio",
+  "data": "NQ 5m/1d member trades 2021-10..2026-12-17",
+  "params": {
+   "corr_cap": 0.3,
+   "pf_floor": 1.05,
+   "max_members": 8
+  },
+  "neighbours": {
+   "cap0.20 (A-)": 33480.0,
+   "cap0.40 (A+)": 55558.0
+  },
+  "variants": 5,
+  "periods": [
+   {
+    "name": "2021-10..2025-12",
+    "trades": 1546,
+    "per_week": 7.12,
+    "pf": 1.289,
+    "net": 57311.0,
+    "usd_month": 1109.0,
+    "max_dd": 5447.0,
+    "win_pct": 45.8
+   },
+   {
+    "name": "2026H1",
+    "trades": 170,
+    "per_week": 6.69,
+    "pf": 1.047,
+    "net": 1124.0,
+    "usd_month": 186.0,
+    "max_dd": 4613.0,
+    "win_pct": 41.2
+   },
+   {
+    "name": "2026Jul1-Oct16",
+    "trades": 107,
+    "per_week": 6.86,
+    "pf": 1.161,
+    "net": 2278.0,
+    "usd_month": 613.0,
+    "max_dd": 5143.0,
+    "win_pct": 43.0
+   },
+   {
+    "name": "FRESH Oct17-Dec17",
+    "trades": 49,
+    "per_week": 5.57,
+    "pf": 1.26,
+    "net": 1656.0,
+    "usd_month": 790.0,
+    "max_dd": 1469.0,
+    "win_pct": 46.9
+   }
+  ],
+  "es": {
+   "net_2021_25": 1216.0,
+   "trades": 305,
+   "note": "ES data from 2025-04 only; WVB ES -$5,128"
+  },
+  "placebo_p_side": 0.005,
+  "placebo_p_time": 0.005,
+  "dsr": 0.9935,
+  "month_share_max": 0.158,
+  "eval": {
+   "p50k": 37.2,
+   "days50k": 7.0,
+   "p25k": 38.3,
+   "days25k": 6.0
+  },
+  "corr_live": {
+   "lit_usd": -0.022,
+   "atlas_usd": -0.009,
+   "bots_usd": -0.018,
+   "days": 1289
+  },
+  "prop_note": "needs overnight + weekend holds (WVB): no MFFU account allows it; the intraday part (A-) fits every MFFU account",
+  "verdict": "WATCH",
+  "why": "every period net > 0 and placebo 0.005/0.005, DSR 0.99, but 2026 H1 PF 1.05 < 1.15 (not STRONG)"
+ },
+ {
+  "id": "COMBO-A-",
+  "name": "neighbour A- (cap 0.20) = O5 + S4-5m + ACDC (= the MFFU-fit intraday part of A)",
+  "source": "Grinold & Kahn 'Active Portfolio Management' (fundamental law); Carver 'Systematic Trading' ch. 4-5 (equal-risk handcrafting)",
+  "family": "portfolio",
+  "data": "NQ 5m member trades",
+  "params": {
+   "corr_cap": 0.2
+  },
+  "neighbours": null,
+  "variants": 5,
+  "periods": [
+   {
+    "name": "2021-10..2025-12",
+    "trades": 786,
+    "per_week": 3.62,
+    "pf": 1.34,
+    "net": 33480.0,
+    "usd_month": 648.0,
+    "max_dd": 3871.0,
+    "win_pct": 44.8
+   },
+   {
+    "name": "2026H1",
+    "trades": 82,
+    "per_week": 3.23,
+    "pf": 1.255,
+    "net": 2473.0,
+    "usd_month": 409.0,
+    "max_dd": 1939.0,
+    "win_pct": 45.1
+   },
+   {
+    "name": "2026Jul1-Oct16",
+    "trades": 50,
+    "per_week": 3.21,
+    "pf": 1.22,
+    "net": 1110.0,
+    "usd_month": 299.0,
+    "max_dd": 2310.0,
+    "win_pct": 50.0
+   },
+   {
+    "name": "FRESH Oct17-Dec17",
+    "trades": 22,
+    "per_week": 2.5,
+    "pf": 1.584,
+    "net": 1494.0,
+    "usd_month": 713.0,
+    "max_dd": 991.0,
+    "win_pct": 50.0
+   }
+  ],
+  "es": {
+   "net_2021_25": 6344.0,
+   "note": "ES from 2025-04"
+  },
+  "placebo_p_side": 0.01,
+  "placebo_p_time": 0.005,
+  "dsr": 0.9934,
+  "month_share_max": 0.172,
+  "eval": {
+   "p50k": 43.8,
+   "days50k": 15.0,
+   "p25k": 43.1,
+   "days25k": 15.0
+  },
+  "corr_live": {
+   "lit_usd": 0.002,
+   "atlas_usd": 0.004,
+   "bots_usd": 0.005,
+   "days": 1289
+  },
+  "prop_note": "fits every MFFU account by time (O5, S4-5m, ACDC flat by 16:00 ET)",
+  "verdict": "SENSITIVITY",
+  "why": "clears every STRONG number on its own, but it is a neighbour chosen after the run: sensitivity only (PREREG verdict = A)"
+ },
+ {
+  "id": "COMBO-A+",
+  "name": "neighbour A+ (cap 0.40) = O5 + ACDA + DUAL + S4-5m + ACDC",
+  "source": "Grinold & Kahn 'Active Portfolio Management' (fundamental law); Carver 'Systematic Trading' ch. 4-5 (equal-risk handcrafting)",
+  "family": "portfolio",
+  "data": "NQ 5m member trades",
+  "params": {
+   "corr_cap": 0.4
+  },
+  "neighbours": null,
+  "variants": 5,
+  "periods": [
+   {
+    "name": "2021-10..2025-12",
+    "trades": 1984,
+    "per_week": 9.14,
+    "pf": 1.287,
+    "net": 55558.0,
+    "usd_month": 1075.0,
+    "max_dd": 5254.0,
+    "win_pct": 49.1
+   },
+   {
+    "name": "2026H1",
+    "trades": 201,
+    "per_week": 7.91,
+    "pf": 1.289,
+    "net": 4882.0,
+    "usd_month": 807.0,
+    "max_dd": 2296.0,
+    "win_pct": 50.7
+   },
+   {
+    "name": "2026Jul1-Oct16",
+    "trades": 130,
+    "per_week": 8.33,
+    "pf": 0.909,
+    "net": -1060.0,
+    "usd_month": -285.0,
+    "max_dd": 4086.0,
+    "win_pct": 46.9
+   },
+   {
+    "name": "FRESH Oct17-Dec17",
+    "trades": 69,
+    "per_week": 7.84,
+    "pf": 1.425,
+    "net": 2503.0,
+    "usd_month": 1195.0,
+    "max_dd": 970.0,
+    "win_pct": 52.2
+   }
+  ],
+  "verdict": "SENSITIVITY",
+  "why": "Jul-Oct -$1,060 (ACDA again, as in s-book)"
+ },
+ {
+  "id": "COMBO-B",
+  "name": "book A + live ATLAS ($250 a trade)",
+  "source": "Grinold & Kahn 'Active Portfolio Management' (fundamental law); Carver 'Systematic Trading' ch. 4-5 (equal-risk handcrafting)",
+  "family": "portfolio",
+  "variants": 5,
+  "periods": [
+   {
+    "name": "2021-10..2025-12",
+    "trades": 2671,
+    "per_week": 12.31,
+    "pf": 1.196,
+    "net": 72467.0,
+    "usd_month": 1403.0,
+    "max_dd": 9701.0,
+    "win_pct": 42.2
+   },
+   {
+    "name": "2026H1",
+    "trades": 282,
+    "per_week": 11.1,
+    "pf": 1.735,
+    "net": 26862.0,
+    "usd_month": 4442.0,
+    "max_dd": 4106.0,
+    "win_pct": 46.5
+   },
+   {
+    "name": "2026Jul1-Oct16",
+    "trades": 158,
+    "per_week": 10.13,
+    "pf": 1.556,
+    "net": 10506.0,
+    "usd_month": 2829.0,
+    "max_dd": 5367.0,
+    "win_pct": 47.5
+   },
+   {
+    "name": "FRESH Oct17-Dec17",
+    "trades": 81,
+    "per_week": 9.2,
+    "pf": 1.486,
+    "net": 5595.0,
+    "usd_month": 2670.0,
+    "max_dd": 1811.0,
+    "win_pct": 43.2
+   }
+  ],
+  "eval": {
+   "p50k": 37.2,
+   "days50k": 4.0,
+   "p25k": 36.5,
+   "days25k": 3.0
+  },
+  "verdict": "REPORT",
+  "why": "2026 payout odds lower than ATLAS alone"
+ },
+ {
+  "id": "COMBO-B-",
+  "name": "A- + live ATLAS ($250 a trade)",
+  "source": "Grinold & Kahn 'Active Portfolio Management' (fundamental law); Carver 'Systematic Trading' ch. 4-5 (equal-risk handcrafting)",
+  "family": "portfolio",
+  "variants": 5,
+  "periods": [
+   {
+    "name": "2021-10..2025-12",
+    "trades": 1911,
+    "per_week": 8.81,
+    "pf": 1.181,
+    "net": 48636.0,
+    "usd_month": 941.0,
+    "max_dd": 12551.0,
+    "win_pct": 40.3
+   },
+   {
+    "name": "2026H1",
+    "trades": 194,
+    "per_week": 7.64,
+    "pf": 2.259,
+    "net": 28210.0,
+    "usd_month": 4665.0,
+    "max_dd": 2576.0,
+    "win_pct": 50.5
+   },
+   {
+    "name": "2026Jul1-Oct16",
+    "trades": 101,
+    "per_week": 6.47,
+    "pf": 1.953,
+    "net": 9338.0,
+    "usd_month": 2514.0,
+    "max_dd": 3137.0,
+    "win_pct": 53.5
+   },
+   {
+    "name": "FRESH Oct17-Dec17",
+    "trades": 54,
+    "per_week": 6.14,
+    "pf": 1.706,
+    "net": 5433.0,
+    "usd_month": 2593.0,
+    "max_dd": 2016.0,
+    "win_pct": 42.6
+   }
+  ],
+  "eval": {
+   "p50k": 36.7,
+   "days50k": 5.0,
+   "p25k": 37.5,
+   "days25k": 4.0
+  },
+  "verdict": "REPORT",
+  "why": "2026 payout odds lower than ATLAS alone"
+ }
+]

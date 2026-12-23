@@ -1,0 +1,90 @@
+{
+ "ids": [
+  "O5",
+  "S4-5m",
+  "ACDC"
+ ],
+ "periods": [
+  {
+   "name": "2021-10..2025-12",
+   "trades": 786,
+   "per_week": 3.62,
+   "pf": 1.34,
+   "net": 33480.0,
+   "usd_month": 648.0,
+   "max_dd": 3871.0,
+   "win_pct": 44.8
+  },
+  {
+   "name": "2026H1",
+   "trades": 82,
+   "per_week": 3.23,
+   "pf": 1.255,
+   "net": 2473.0,
+   "usd_month": 409.0,
+   "max_dd": 1939.0,
+   "win_pct": 45.1
+  },
+  {
+   "name": "2026Jul1-Oct16",
+   "trades": 50,
+   "per_week": 3.21,
+   "pf": 1.22,
+   "net": 1110.0,
+   "usd_month": 299.0,
+   "max_dd": 2310.0,
+   "win_pct": 50.0
+  },
+  {
+   "name": "FRESH Oct17-Dec17",
+   "trades": 22,
+   "per_week": 2.5,
+   "pf": 1.584,
+   "net": 1494.0,
+   "usd_month": 713.0,
+   "max_dd": 991.0,
+   "win_pct": 50.0
+  }
+ ],
+ "placebo_direction": {
+  "actual_rebuilt": 38438,
+  "null_mean": 14596,
+  "p": 0.01,
+  "n": 200
+ },
+ "placebo_time": {
+  "actual_rebuilt": 38438,
+  "null_mean": -2965,
+  "p": 0.005,
+  "n": 200
+ },
+ "dsr": {
+  "sr_daily": 0.0936,
+  "sr_annual": 1.49,
+  "sr0_daily": 0.0327,
+  "skew": 2.49,
+  "kurt": 19.14,
+  "T": 1334,
+  "n_variants": 5,
+  "dsr": 0.9934
+ },
+ "dsr_2026_only": {
+  "sr_daily": 0.0854,
+  "sr_annual": 1.36,
+  "sr0_daily": 0.0756,
+  "skew": 1.2,
+  "kurt": 5.58,
+  "T": 249,
+  "n_variants": 5,
+  "dsr": 0.5645
+ },
+ "month_share_max": 0.172,
+ "pf_2026": 1.294,
+ "corr_live": {
+  "lit_usd": 0.002,
+  "atlas_usd": 0.004,
+  "bots_usd": 0.005,
+  "days": 1289
+ },
+ "max_open": 2
+}
