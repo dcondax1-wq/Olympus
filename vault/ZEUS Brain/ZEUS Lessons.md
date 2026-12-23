@@ -71,9 +71,12 @@ _Built 2026-11-19 01:42, research/anatomy/explain.json._
 
 ## Rejected idea families
 
-385 entries from docs/TESTED_AND_REJECTED.md, newest first.
+388 entries from docs/TESTED_AND_REJECTED.md, newest first.
 
 - **2026-12-23 FOUNDRY W5 s-freq d-playbook leans as intraday rules, CG-1 FAILS ...**
+- **2026-12-23 FOUNDRY W5 s-atlas-native BOOK native A** · [[ATLAS]]
+- **2026-12-23 FOUNDRY W5 s-atlas-native BOOK native B** · [[ATLAS]]
+- **2026-12-23 FOUNDRY W5 s-atlas-native member arms ...** · [[ATLAS]]
 - **2026-12-23 FOUNDRY W4 s-vix VIX / VXN / term-structure rules ...**
 - **2026-12-23 FOUNDRY wave 3 s-regime, pre-session regime switch over 17 foundry ...**
 - **2026-12-23 FOUNDRY W4 s-litfresh volatility-shock pause for LIT ...** · [[Zlarior (LIT)]]

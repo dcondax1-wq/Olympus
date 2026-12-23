@@ -64,6 +64,15 @@ _backtest = the bot's rules replayed on futures data (costs in); paper / live = 
 
 ## Tested and rejected
 
+> [!failure]- 2026-12-23 FOUNDRY W5 s-atlas-native BOOK native A
+> 2026-12-23 FOUNDRY W5 s-atlas-native BOOK native A (each ATLAS member with its practitioners' exits: EMA half at the pre-pullback high + 3 ATR chandelier, MACD half at EMA26 + Elder channel, S/R half at the range midpoint + other side) (`research/foundry/s-atlas-native/`, PREREG d3853299, same live-route entries, only exits differ, $250 a trade, costs in; net 2021-25 / 2026H1 / Jul1-Oct16 / fresh vs today's template $19,000 / $21,326 / $4,884 / $5,000): -$10,600 / +$8,946 / +$802 / +$1,246, PF 0.92 / 1.90 / 1.16; funded 25K 1st payout (2026 days) 58% vs 77%. CG-1 FAIL (periods, sharpe, es, neighbours). NO.
+
+> [!failure]- 2026-12-23 FOUNDRY W5 s-atlas-native BOOK native B
+> 2026-12-23 FOUNDRY W5 s-atlas-native BOOK native B (EMA Raschke EMA21-close trail, MACD histogram-zero exit, S/R all at the other side of the range) (`research/foundry/s-atlas-native/`, PREREG d3853299, same live-route entries, only exits differ, $250 a trade, costs in; net 2021-25 / 2026H1 / Jul1-Oct16 / fresh vs today's template $19,000 / $21,326 / $4,884 / $5,000): -$6,481 / +$14,699 / -$44 / -$1,136; same as best-mix (H1 picked B for all 3). CG-1 FAIL (periods, sharpe, es, neighbours, month). NO.
+
+> [!failure]- 2026-12-23 FOUNDRY W5 s-atlas-native member arms ...
+> 2026-12-23 FOUNDRY W5 s-atlas-native member arms (`research/foundry/s-atlas-native/`, PREREG d3853299, same live-route entries, only exits differ, $250 a trade, costs in; net 2021-25 / 2026H1 / Jul1-Oct16 / fresh vs today's template): EMA A -$12,790 / $4,492 / $1,496 (today $5,571 / $8,368 / $3,852), EMA B -$7,185 / $9,215 / $990 (beats today in H1 only); MACD A $1,359 / $868 / -$908, B -$2,702 / $1,686 / -$900 (today $8,616 / $9,879 / $394); S/R A $3,131 / $3,553 / $384, B $3,799 / $4,002 / -$94 (today $4,522 / $5,438 / $1,208). 0 of 6 beat the template in all 3 periods: native exits cut the 5-8R VIX-band days. NO.
+
 > [!failure]- 2026-12-23 FOUNDRY wave 3 s-events E0 ATLAS only on event days
 > 2026-12-23 FOUNDRY wave 3 s-events E0 ATLAS only on event days (derived from quant/events V1 12-20, no run): $/mo +104 / +251 / +588 / -512. FAIL (fresh window).
 
