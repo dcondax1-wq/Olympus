@@ -1,4 +1,4 @@
-# s-combo result (2026-12-23): WATCH. The every-year-positive, uncorrelated book makes money in all 4 periods, but 2026 H1 is thin (PF 1.05)
+# s-combo result (2026-12-23): CG-1 PASS (main verdict, gate of 12-23); old tier WATCH. The every-year-positive, uncorrelated book makes money in all 4 periods, but 2026 H1 is thin (PF 1.05)
 
 **Plain words.** Rule M (PREREG a3f5f577, 2021-25 numbers only) screened 36 foundry rules. Only 6 were profitable in EVERY
 2021-25 year; walking them by Sharpe with a 0.30 correlation cap gave 4 members: **O5** opening drive/fade after a big overnight move
@@ -11,6 +11,22 @@ The intraday part (O5 + S4 + ACDC, which is exactly the 0.20-cap neighbour A-) i
 so it counts as sensitivity, not a pick.** Both go to forward paper tracking; neither is a live change.
 **Payouts:** weak. A- reaches a first payout from a Builder 50K eval 18% (all years) / 20% (2026) of the time; 78-82% blow first.
 Adding it to ATLAS lowers ATLAS's 2026 payout odds (51% -> 34%), raises the all-years odds a little (9% -> 10%). **Do not add to ATLAS.**
+
+## CG-1 (main verdict, WAVE2_BRIEF "Gate update 2026-12-23", s-gatecheck 1d262ca3): **A PASS, A- PASS**
+| check | A (pre-registered) | A- (neighbour, sensitivity) |
+|---|---|---|
+| 1 net > 0: 2021-25 / H1 / Jul-Oct / all 2026 | +57,311 / +1,124 / +2,278 / +5,058 | +33,480 / +2,473 / +1,110 / +5,077 |
+| 2 raw placebo side / time <= 0.05 | 0.005 / 0.005 | 0.01 / 0.005 |
+| 3 DSR (n = 1) >= 0.95 | 0.9999 | 0.9999 |
+| 4 ES net > 0, all ES data (2025-04..2026-12) | +8,368 (WVB -2,775) | +11,143 |
+| 5 both neighbours > 0 in 2021-25 | +33,480 / +55,558 | +33,480 (cap 0.10, same set) / +57,311 |
+| 6 best month <= 40% | 16% | 17% |
+CG-1 pass = forward paper + red team, never live (false-pass ~0.7% per strategy). A- is still a post-run neighbour: the pre-registered
+pass is A; A- is the version an MFFU account could actually trade. Compare: s-regime RG-MAIN (range-day-gated book, WATCH) made
++$6,564 / +$4,973 / +$826 in 2026 at its own sizing; s-book failed (Jul-Oct -$404).
+MFFU note: night-1223-s-funded's sim code is identical to s-prop's; its fix is ATLAS's open-loss (mae_r) sign in the loader. This run
+gives every trade (ATLAS too) the default open loss min(R, -0.5R), so it does not carry that bug; real ATLAS open losses would make
+the ATLAS rows a little worse.
 
 ## Members (rule M walk, 2021-25 equal-risk $; every rule must be > 0 in each year block)
 | rule | 2021Q4-22 | 2023 | 2024 | 2025 | PF 21-25 | Sharpe | status |
