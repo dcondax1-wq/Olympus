@@ -1,0 +1,1587 @@
+{
+ "meta": {
+  "live": {
+   "window": [
+    [
+     120,
+     930
+    ]
+   ],
+   "disp": 0.8,
+   "depth": 0.5,
+   "idm_a": [
+    1.0,
+    36,
+    1
+   ],
+   "cisd1m": 22,
+   "wait": 6,
+   "min_stop": 8.0,
+   "max_stop": 80.0,
+   "min_rr": 1.5,
+   "max_rr": 8.0,
+   "monday": true,
+   "wk_stop": [
+    2,
+    0.5
+   ],
+   "t_check": {
+    "at": 15,
+    "x": 0.3,
+    "mfe": 0.5
+   },
+   "be_r": 1.0,
+   "be_off": 1.25,
+   "max_per_day": 1
+  },
+  "sessions": [
+   "2021-11-08",
+   "2026-12-22"
+  ],
+  "spans": {
+   "H1": [
+    "2026-01-01",
+    "2026-06-30"
+   ],
+   "H2": [
+    "2026-07-01",
+    "2026-10-16"
+   ],
+   "FRESH": [
+    "2026-10-17",
+    "2026-12-31"
+   ],
+   "REF": [
+    "2021-01-01",
+    "2025-12-31"
+   ]
+  },
+  "secs": 7,
+  "latest_streak": [
+   [
+    "2026-11-10",
+    1794299580
+   ],
+   [
+    "2026-11-11",
+    1794387360
+   ],
+   [
+    "2026-11-16",
+    1794827760
+   ],
+   [
+    "2026-12-01",
+    1796133840
+   ],
+   [
+    "2026-12-02",
+    1796207640
+   ],
+   [
+    "2026-12-03",
+    1796290140
+   ],
+   [
+    "2026-12-15",
+    1797333900
+   ],
+   [
+    "2026-12-17",
+    1797491400
+   ],
+   [
+    "2026-12-18",
+    1797598800
+   ],
+   [
+    "2026-12-21",
+    1797841380
+   ]
+  ],
+  "longest_streak_since_jul": [
+   [
+    "2026-11-10",
+    1794299580
+   ],
+   [
+    "2026-11-11",
+    1794387360
+   ],
+   [
+    "2026-11-16",
+    1794827760
+   ],
+   [
+    "2026-12-01",
+    1796133840
+   ],
+   [
+    "2026-12-02",
+    1796207640
+   ],
+   [
+    "2026-12-03",
+    1796290140
+   ],
+   [
+    "2026-12-15",
+    1797333900
+   ],
+   [
+    "2026-12-17",
+    1797491400
+   ],
+   [
+    "2026-12-18",
+    1797598800
+   ],
+   [
+    "2026-12-21",
+    1797841380
+   ]
+  ]
+ },
+ "runs": {
+  "LIVE": {
+   "stats": {
+    "H1": {
+     "n": 80,
+     "tpw": 3.12,
+     "win": 20.0,
+     "pf": 4.56,
+     "net": 31640,
+     "per_month": 5191,
+     "dd": -2247,
+     "p10": 32.8,
+     "f10": 2.5,
+     "pass60": 82.5,
+     "pass_med_days": 11.0
+    },
+    "H2": {
+     "n": 40,
+     "tpw": 2.56,
+     "win": 35.0,
+     "pf": 2.82,
+     "net": 9739,
+     "per_month": 2622,
+     "dd": -1466,
+     "p10": 17.4,
+     "f10": 0.0,
+     "pass60": 100.0,
+     "pass_med_days": 21.0
+    },
+    "FRESH": {
+     "n": 14,
+     "tpw": 1.49,
+     "win": 7.1,
+     "pf": 0.01,
+     "net": -1907,
+     "per_month": -852,
+     "dd": -1907,
+     "p10": 0.0,
+     "f10": 0.0,
+     "pass60": null,
+     "pass_med_days": null
+    },
+    "REF": {
+     "n": 512,
+     "tpw": 2.39,
+     "win": 16.8,
+     "pf": 0.96,
+     "net": -3802,
+     "per_month": -74,
+     "dd": -22141,
+     "p10": 5.8,
+     "f10": 14.0,
+     "pass60": 27.7,
+     "pass_med_days": 20.0
+    }
+   },
+   "skipped_latest_streak": 0,
+   "skipped_longest_streak": 0,
+   "trades_cut_vs_live": 0,
+   "trades_added_vs_live": 0
+  },
+  "loo_disp": {
+   "stats": {
+    "H1": {
+     "n": 99,
+     "tpw": 3.87,
+     "win": 15.2,
+     "pf": 3.01,
+     "net": 25067,
+     "per_month": 4113,
+     "dd": -2620,
+     "p10": 30.3,
+     "f10": 3.4,
+     "pass60": 82.8,
+     "pass_med_days": 12.0
+    },
+    "H2": {
+     "n": 56,
+     "tpw": 3.59,
+     "win": 23.2,
+     "pf": 0.88,
+     "net": -1422,
+     "per_month": -383,
+     "dd": -5653,
+     "p10": 11.6,
+     "f10": 26.1,
+     "pass60": 12.3,
+     "pass_med_days": 5.5
+    },
+    "FRESH": {
+     "n": 22,
+     "tpw": 2.34,
+     "win": 18.2,
+     "pf": 2.22,
+     "net": 3786,
+     "per_month": 1692,
+     "dd": -1851,
+     "p10": 18.4,
+     "f10": 0.0,
+     "pass60": 100.0,
+     "pass_med_days": 4.0
+    },
+    "REF": {
+     "n": 685,
+     "tpw": 3.19,
+     "win": 14.3,
+     "pf": 0.89,
+     "net": -16172,
+     "per_month": -317,
+     "dd": -33920,
+     "p10": 11.1,
+     "f10": 28.2,
+     "pass60": 16.5,
+     "pass_med_days": 7.0
+    }
+   },
+   "skipped_latest_streak": 3,
+   "skipped_longest_streak": 3,
+   "trades_cut_vs_live": 79,
+   "trades_added_vs_live": 295
+  },
+  "loo_depth": {
+   "stats": {
+    "H1": {
+     "n": 85,
+     "tpw": 3.32,
+     "win": 18.8,
+     "pf": 3.73,
+     "net": 29671,
+     "per_month": 4868,
+     "dd": -2301,
+     "p10": 32.8,
+     "f10": 3.4,
+     "pass60": 78.6,
+     "pass_med_days": 11.0
+    },
+    "H2": {
+     "n": 41,
+     "tpw": 2.63,
+     "win": 31.7,
+     "pf": 2.47,
+     "net": 8697,
+     "per_month": 2341,
+     "dd": -1642,
+     "p10": 17.4,
+     "f10": 0.0,
+     "pass60": 100.0,
+     "pass_med_days": 20.0
+    },
+    "FRESH": {
+     "n": 15,
+     "tpw": 1.6,
+     "win": 6.7,
+     "pf": 0.01,
+     "net": -1911,
+     "per_month": -854,
+     "dd": -1911,
+     "p10": 0.0,
+     "f10": 0.0,
+     "pass60": 0.0,
+     "pass_med_days": null
+    },
+    "REF": {
+     "n": 537,
+     "tpw": 2.5,
+     "win": 15.8,
+     "pf": 0.92,
+     "net": -9190,
+     "per_month": -180,
+     "dd": -24358,
+     "p10": 5.6,
+     "f10": 16.8,
+     "pass60": 23.3,
+     "pass_med_days": 17.0
+    }
+   },
+   "skipped_latest_streak": 0,
+   "skipped_longest_streak": 0,
+   "trades_cut_vs_live": 18,
+   "trades_added_vs_live": 50
+  },
+  "loo_window": {
+   "stats": {
+    "H1": {
+     "n": 83,
+     "tpw": 3.24,
+     "win": 18.1,
+     "pf": 3.48,
+     "net": 26056,
+     "per_month": 4275,
+     "dd": -2551,
+     "p10": 31.1,
+     "f10": 5.0,
+     "pass60": 76.9,
+     "pass_med_days": 10.0
+    },
+    "H2": {
+     "n": 46,
+     "tpw": 2.95,
+     "win": 34.8,
+     "pf": 2.89,
+     "net": 10629,
+     "per_month": 2862,
+     "dd": -1504,
+     "p10": 17.4,
+     "f10": 0.0,
+     "pass60": 100.0,
+     "pass_med_days": 19.0
+    },
+    "FRESH": {
+     "n": 19,
+     "tpw": 2.02,
+     "win": 5.3,
+     "pf": 0.01,
+     "net": -2510,
+     "per_month": -1122,
+     "dd": -2510,
+     "p10": 0.0,
+     "f10": 0.0,
+     "pass60": 0.0,
+     "pass_med_days": null
+    },
+    "REF": {
+     "n": 543,
+     "tpw": 2.53,
+     "win": 15.5,
+     "pf": 0.88,
+     "net": -13611,
+     "per_month": -267,
+     "dd": -27290,
+     "p10": 5.7,
+     "f10": 14.4,
+     "pass60": 20.5,
+     "pass_med_days": 20.0
+    }
+   },
+   "skipped_latest_streak": 0,
+   "skipped_longest_streak": 0,
+   "trades_cut_vs_live": 46,
+   "trades_added_vs_live": 91
+  },
+  "loo_idm_a": {
+   "stats": {
+    "H1": {
+     "n": 89,
+     "tpw": 3.48,
+     "win": 19.1,
+     "pf": 3.2,
+     "net": 26924,
+     "per_month": 4417,
+     "dd": -3824,
+     "p10": 32.8,
+     "f10": 10.1,
+     "pass60": 63.1,
+     "pass_med_days": 9.0
+    },
+    "H2": {
+     "n": 49,
+     "tpw": 3.14,
+     "win": 28.6,
+     "pf": 1.83,
+     "net": 7114,
+     "per_month": 1915,
+     "dd": -1849,
+     "p10": 14.5,
+     "f10": 0.0,
+     "pass60": 100.0,
+     "pass_med_days": 30.5
+    },
+    "FRESH": {
+     "n": 18,
+     "tpw": 1.91,
+     "win": 5.6,
+     "pf": 0.01,
+     "net": -3346,
+     "per_month": -1495,
+     "dd": -3346,
+     "p10": 0.0,
+     "f10": 0.0,
+     "pass60": 0.0,
+     "pass_med_days": null
+    },
+    "REF": {
+     "n": 668,
+     "tpw": 3.12,
+     "win": 15.1,
+     "pf": 0.96,
+     "net": -4962,
+     "per_month": -97,
+     "dd": -25018,
+     "p10": 10.2,
+     "f10": 20.3,
+     "pass60": 25.2,
+     "pass_med_days": 13.0
+    }
+   },
+   "skipped_latest_streak": 2,
+   "skipped_longest_streak": 2,
+   "trades_cut_vs_live": 78,
+   "trades_added_vs_live": 256
+  },
+  "loo_cisd1m": {
+   "stats": {
+    "H1": {
+     "n": 94,
+     "tpw": 3.67,
+     "win": 14.9,
+     "pf": 1.94,
+     "net": 16057,
+     "per_month": 2634,
+     "dd": -4747,
+     "p10": 28.6,
+     "f10": 12.6,
+     "pass60": 52.7,
+     "pass_med_days": 6.0
+    },
+    "H2": {
+     "n": 49,
+     "tpw": 3.14,
+     "win": 20.4,
+     "pf": 1.86,
+     "net": 6248,
+     "per_month": 1682,
+     "dd": -2268,
+     "p10": 14.5,
+     "f10": 2.9,
+     "pass60": 29.9,
+     "pass_med_days": 10.5
+    },
+    "FRESH": {
+     "n": 26,
+     "tpw": 2.77,
+     "win": 3.8,
+     "pf": 0.08,
+     "net": -4439,
+     "per_month": -1983,
+     "dd": -4439,
+     "p10": 0.0,
+     "f10": 21.1,
+     "pass60": 0.0,
+     "pass_med_days": null
+    },
+    "REF": {
+     "n": 865,
+     "tpw": 4.03,
+     "win": 9.8,
+     "pf": 0.97,
+     "net": -7441,
+     "per_month": -146,
+     "dd": -29400,
+     "p10": 21.9,
+     "f10": 53.7,
+     "pass60": 24.0,
+     "pass_med_days": 4.0
+    }
+   },
+   "skipped_latest_streak": 10,
+   "skipped_longest_streak": 10,
+   "trades_cut_vs_live": 646,
+   "trades_added_vs_live": 1034
+  },
+  "loo_stop_band": {
+   "stats": {
+    "H1": {
+     "n": 83,
+     "tpw": 3.24,
+     "win": 20.5,
+     "pf": 4.38,
+     "net": 31017,
+     "per_month": 5089,
+     "dd": -2338,
+     "p10": 32.8,
+     "f10": 2.5,
+     "pass60": 80.6,
+     "pass_med_days": 11.0
+    },
+    "H2": {
+     "n": 40,
+     "tpw": 2.56,
+     "win": 35.0,
+     "pf": 2.82,
+     "net": 9739,
+     "per_month": 2622,
+     "dd": -1466,
+     "p10": 17.4,
+     "f10": 0.0,
+     "pass60": 100.0,
+     "pass_med_days": 21.0
+    },
+    "FRESH": {
+     "n": 17,
+     "tpw": 1.81,
+     "win": 11.8,
+     "pf": 0.55,
+     "net": -920,
+     "per_month": -411,
+     "dd": -1518,
+     "p10": 0.0,
+     "f10": 0.0,
+     "pass60": null,
+     "pass_med_days": null
+    },
+    "REF": {
+     "n": 526,
+     "tpw": 2.45,
+     "win": 16.5,
+     "pf": 0.93,
+     "net": -8173,
+     "per_month": -160,
+     "dd": -23136,
+     "p10": 5.9,
+     "f10": 15.3,
+     "pass60": 29.9,
+     "pass_med_days": 21.0
+    }
+   },
+   "skipped_latest_streak": 0,
+   "skipped_longest_streak": 0,
+   "trades_cut_vs_live": 10,
+   "trades_added_vs_live": 30
+  },
+  "loo_min_rr": {
+   "stats": {
+    "H1": {
+     "n": 82,
+     "tpw": 3.2,
+     "win": 22.0,
+     "pf": 4.6,
+     "net": 32048,
+     "per_month": 5258,
+     "dd": -2247,
+     "p10": 32.8,
+     "f10": 2.5,
+     "pass60": 82.9,
+     "pass_med_days": 12.0
+    },
+    "H2": {
+     "n": 41,
+     "tpw": 2.63,
+     "win": 36.6,
+     "pf": 2.84,
+     "net": 9864,
+     "per_month": 2656,
+     "dd": -1466,
+     "p10": 17.4,
+     "f10": 0.0,
+     "pass60": 100.0,
+     "pass_med_days": 21.0
+    },
+    "FRESH": {
+     "n": 14,
+     "tpw": 1.49,
+     "win": 7.1,
+     "pf": 0.01,
+     "net": -1907,
+     "per_month": -852,
+     "dd": -1907,
+     "p10": 0.0,
+     "f10": 0.0,
+     "pass60": null,
+     "pass_med_days": null
+    },
+    "REF": {
+     "n": 530,
+     "tpw": 2.47,
+     "win": 18.5,
+     "pf": 0.98,
+     "net": -2287,
+     "per_month": -45,
+     "dd": -20961,
+     "p10": 5.6,
+     "f10": 13.8,
+     "pass60": 28.8,
+     "pass_med_days": 20.0
+    }
+   },
+   "skipped_latest_streak": 0,
+   "skipped_longest_streak": 0,
+   "trades_cut_vs_live": 2,
+   "trades_added_vs_live": 23
+  },
+  "loo_max_rr": {
+   "stats": {
+    "H1": {
+     "n": 80,
+     "tpw": 3.12,
+     "win": 15.0,
+     "pf": 5.0,
+     "net": 35756,
+     "per_month": 5866,
+     "dd": -3841,
+     "p10": 27.7,
+     "f10": 2.5,
+     "pass60": 56.3,
+     "pass_med_days": 9.5
+    },
+    "H2": {
+     "n": 40,
+     "tpw": 2.56,
+     "win": 27.5,
+     "pf": 2.38,
+     "net": 7402,
+     "per_month": 1993,
+     "dd": -1732,
+     "p10": 26.1,
+     "f10": 0.0,
+     "pass60": 100.0,
+     "pass_med_days": 22.5
+    },
+    "FRESH": {
+     "n": 14,
+     "tpw": 1.49,
+     "win": 7.1,
+     "pf": 0.01,
+     "net": -1907,
+     "per_month": -852,
+     "dd": -1907,
+     "p10": 0.0,
+     "f10": 0.0,
+     "pass60": null,
+     "pass_med_days": null
+    },
+    "REF": {
+     "n": 516,
+     "tpw": 2.41,
+     "win": 15.5,
+     "pf": 1.04,
+     "net": 4541,
+     "per_month": 89,
+     "dd": -25860,
+     "p10": 6.6,
+     "f10": 13.9,
+     "pass60": 24.9,
+     "pass_med_days": 16.0
+    }
+   },
+   "skipped_latest_streak": 0,
+   "skipped_longest_streak": 0,
+   "trades_cut_vs_live": 0,
+   "trades_added_vs_live": 4
+  },
+  "loo_wait": {
+   "stats": {
+    "H1": {
+     "n": 82,
+     "tpw": 3.2,
+     "win": 19.5,
+     "pf": 4.56,
+     "net": 31639,
+     "per_month": 5191,
+     "dd": -2247,
+     "p10": 32.8,
+     "f10": 2.5,
+     "pass60": 94.2,
+     "pass_med_days": 13.0
+    },
+    "H2": {
+     "n": 41,
+     "tpw": 2.63,
+     "win": 34.1,
+     "pf": 2.79,
+     "net": 9592,
+     "per_month": 2583,
+     "dd": -1473,
+     "p10": 17.4,
+     "f10": 0.0,
+     "pass60": 100.0,
+     "pass_med_days": 20.0
+    },
+    "FRESH": {
+     "n": 16,
+     "tpw": 1.7,
+     "win": 12.5,
+     "pf": 0.04,
+     "net": -2149,
+     "per_month": -960,
+     "dd": -2149,
+     "p10": 0.0,
+     "f10": 0.0,
+     "pass60": 0.0,
+     "pass_med_days": null
+    },
+    "REF": {
+     "n": 533,
+     "tpw": 2.49,
+     "win": 16.1,
+     "pf": 0.88,
+     "net": -12816,
+     "per_month": -251,
+     "dd": -25711,
+     "p10": 5.8,
+     "f10": 15.2,
+     "pass60": 23.9,
+     "pass_med_days": 21.0
+    }
+   },
+   "skipped_latest_streak": 1,
+   "skipped_longest_streak": 1,
+   "trades_cut_vs_live": 7,
+   "trades_added_vs_live": 33
+  },
+  "loo_wk_stop": {
+   "stats": {
+    "H1": {
+     "n": 80,
+     "tpw": 3.12,
+     "win": 20.0,
+     "pf": 4.44,
+     "net": 33039,
+     "per_month": 5420,
+     "dd": -2453,
+     "p10": 37.0,
+     "f10": 7.6,
+     "pass60": 75.7,
+     "pass_med_days": 9.5
+    },
+    "H2": {
+     "n": 40,
+     "tpw": 2.56,
+     "win": 35.0,
+     "pf": 2.7,
+     "net": 9501,
+     "per_month": 2558,
+     "dd": -1596,
+     "p10": 17.4,
+     "f10": 0.0,
+     "pass60": 100.0,
+     "pass_med_days": 20.0
+    },
+    "FRESH": {
+     "n": 14,
+     "tpw": 1.49,
+     "win": 7.1,
+     "pf": 0.01,
+     "net": -1907,
+     "per_month": -852,
+     "dd": -1907,
+     "p10": 0.0,
+     "f10": 0.0,
+     "pass60": null,
+     "pass_med_days": null
+    },
+    "REF": {
+     "n": 512,
+     "tpw": 2.39,
+     "win": 16.8,
+     "pf": 0.96,
+     "net": -4671,
+     "per_month": -92,
+     "dd": -22960,
+     "p10": 6.2,
+     "f10": 15.8,
+     "pass60": 27.3,
+     "pass_med_days": 19.0
+    }
+   },
+   "skipped_latest_streak": 0,
+   "skipped_longest_streak": 0,
+   "trades_cut_vs_live": 0,
+   "trades_added_vs_live": 0
+  },
+  "loo_monday": {
+   "stats": {
+    "H1": {
+     "n": 85,
+     "tpw": 3.32,
+     "win": 16.5,
+     "pf": 4.04,
+     "net": 29463,
+     "per_month": 4834,
+     "dd": -2759,
+     "p10": 36.1,
+     "f10": 5.0,
+     "pass60": 61.2,
+     "pass_med_days": 8.0
+    },
+    "H2": {
+     "n": 42,
+     "tpw": 2.69,
+     "win": 33.3,
+     "pf": 2.67,
+     "net": 9431,
+     "per_month": 2539,
+     "dd": -1615,
+     "p10": 17.4,
+     "f10": 0.0,
+     "pass60": 100.0,
+     "pass_med_days": 20.5
+    },
+    "FRESH": {
+     "n": 17,
+     "tpw": 1.81,
+     "win": 5.9,
+     "pf": 0.01,
+     "net": -2376,
+     "per_month": -1062,
+     "dd": -2377,
+     "p10": 0.0,
+     "f10": 0.0,
+     "pass60": 0.0,
+     "pass_med_days": null
+    },
+    "REF": {
+     "n": 536,
+     "tpw": 2.5,
+     "win": 17.7,
+     "pf": 1.0,
+     "net": -236,
+     "per_month": -5,
+     "dd": -21616,
+     "p10": 5.8,
+     "f10": 14.3,
+     "pass60": 28.9,
+     "pass_med_days": 19.0
+    }
+   },
+   "skipped_latest_streak": 0,
+   "skipped_longest_streak": 0,
+   "trades_cut_vs_live": 11,
+   "trades_added_vs_live": 45
+  },
+  "loo_be_r": {
+   "stats": {
+    "H1": {
+     "n": 80,
+     "tpw": 3.12,
+     "win": 30.0,
+     "pf": 2.64,
+     "net": 28264,
+     "per_month": 4637,
+     "dd": -2510,
+     "p10": 41.2,
+     "f10": 7.6,
+     "pass60": 78.6,
+     "pass_med_days": 8.0
+    },
+    "H2": {
+     "n": 40,
+     "tpw": 2.56,
+     "win": 37.5,
+     "pf": 2.08,
+     "net": 7838,
+     "per_month": 2110,
+     "dd": -2364,
+     "p10": 17.4,
+     "f10": 4.3,
+     "pass60": 68.0,
+     "pass_med_days": 15.0
+    },
+    "FRESH": {
+     "n": 14,
+     "tpw": 1.49,
+     "win": 7.1,
+     "pf": 0.01,
+     "net": -2386,
+     "per_month": -1066,
+     "dd": -2386,
+     "p10": 0.0,
+     "f10": 0.0,
+     "pass60": 0.0,
+     "pass_med_days": null
+    },
+    "REF": {
+     "n": 512,
+     "tpw": 2.39,
+     "win": 25.8,
+     "pf": 1.06,
+     "net": 9345,
+     "per_month": 183,
+     "dd": -36672,
+     "p10": 11.5,
+     "f10": 25.8,
+     "pass60": 25.3,
+     "pass_med_days": 11.5
+    }
+   },
+   "skipped_latest_streak": 0,
+   "skipped_longest_streak": 0,
+   "trades_cut_vs_live": 0,
+   "trades_added_vs_live": 0
+  },
+  "loo_t_check": {
+   "stats": {
+    "H1": {
+     "n": 80,
+     "tpw": 3.12,
+     "win": 20.0,
+     "pf": 4.26,
+     "net": 31021,
+     "per_month": 5089,
+     "dd": -2361,
+     "p10": 30.3,
+     "f10": 3.4,
+     "pass60": 92.2,
+     "pass_med_days": 14.0
+    },
+    "H2": {
+     "n": 40,
+     "tpw": 2.56,
+     "win": 35.0,
+     "pf": 2.61,
+     "net": 9304,
+     "per_month": 2505,
+     "dd": -1466,
+     "p10": 17.4,
+     "f10": 0.0,
+     "pass60": 100.0,
+     "pass_med_days": 20.0
+    },
+    "FRESH": {
+     "n": 14,
+     "tpw": 1.49,
+     "win": 7.1,
+     "pf": 0.01,
+     "net": -2126,
+     "per_month": -950,
+     "dd": -2126,
+     "p10": 0.0,
+     "f10": 0.0,
+     "pass60": 0.0,
+     "pass_med_days": null
+    },
+    "REF": {
+     "n": 512,
+     "tpw": 2.39,
+     "win": 16.8,
+     "pf": 0.96,
+     "net": -4054,
+     "per_month": -79,
+     "dd": -22141,
+     "p10": 5.8,
+     "f10": 14.1,
+     "pass60": 26.6,
+     "pass_med_days": 20.0
+    }
+   },
+   "skipped_latest_streak": 0,
+   "skipped_longest_streak": 0,
+   "trades_cut_vs_live": 0,
+   "trades_added_vs_live": 0
+  },
+  "loo_be_off": {
+   "stats": {
+    "H1": {
+     "n": 80,
+     "tpw": 3.12,
+     "win": 20.0,
+     "pf": 4.32,
+     "net": 31147,
+     "per_month": 5110,
+     "dd": -2252,
+     "p10": 32.8,
+     "f10": 2.5,
+     "pass60": 82.5,
+     "pass_med_days": 11.0
+    },
+    "H2": {
+     "n": 40,
+     "tpw": 2.56,
+     "win": 35.0,
+     "pf": 2.77,
+     "net": 9634,
+     "per_month": 2594,
+     "dd": -1536,
+     "p10": 17.4,
+     "f10": 0.0,
+     "pass60": 100.0,
+     "pass_med_days": 20.0
+    },
+    "FRESH": {
+     "n": 14,
+     "tpw": 1.49,
+     "win": 7.1,
+     "pf": 0.01,
+     "net": -1927,
+     "per_month": -861,
+     "dd": -1927,
+     "p10": 0.0,
+     "f10": 0.0,
+     "pass60": null,
+     "pass_med_days": null
+    },
+    "REF": {
+     "n": 512,
+     "tpw": 2.39,
+     "win": 17.4,
+     "pf": 0.97,
+     "net": -3471,
+     "per_month": -68,
+     "dd": -23098,
+     "p10": 6.6,
+     "f10": 14.2,
+     "pass60": 24.5,
+     "pass_med_days": 17.0
+    }
+   },
+   "skipped_latest_streak": 0,
+   "skipped_longest_streak": 0,
+   "trades_cut_vs_live": 0,
+   "trades_added_vs_live": 0
+  },
+  "loo_max_per_day": {
+   "stats": {
+    "H1": {
+     "n": 99,
+     "tpw": 3.87,
+     "win": 17.2,
+     "pf": 3.23,
+     "net": 26577,
+     "per_month": 4360,
+     "dd": -2825,
+     "p10": 31.1,
+     "f10": 6.7,
+     "pass60": 65.0,
+     "pass_med_days": 10.0
+    },
+    "H2": {
+     "n": 50,
+     "tpw": 3.21,
+     "win": 32.0,
+     "pf": 2.7,
+     "net": 12093,
+     "per_month": 3256,
+     "dd": -1909,
+     "p10": 30.4,
+     "f10": 7.2,
+     "pass60": 81.3,
+     "pass_med_days": 12.0
+    },
+    "FRESH": {
+     "n": 15,
+     "tpw": 1.6,
+     "win": 6.7,
+     "pf": 0.01,
+     "net": -1908,
+     "per_month": -853,
+     "dd": -1908,
+     "p10": 0.0,
+     "f10": 0.0,
+     "pass60": null,
+     "pass_med_days": null
+    },
+    "REF": {
+     "n": 602,
+     "tpw": 2.81,
+     "win": 17.6,
+     "pf": 0.92,
+     "net": -9983,
+     "per_month": -196,
+     "dd": -24744,
+     "p10": 5.6,
+     "f10": 18.7,
+     "pass60": 22.1,
+     "pass_med_days": 18.0
+    }
+   },
+   "skipped_latest_streak": 0,
+   "skipped_longest_streak": 0,
+   "trades_cut_vs_live": 0,
+   "trades_added_vs_live": 120
+  },
+  "rule_R5": {
+   "stats": {
+    "H1": {
+     "n": 79,
+     "tpw": 3.09,
+     "win": 19.0,
+     "pf": 4.45,
+     "net": 30727,
+     "per_month": 5041,
+     "dd": -2247,
+     "p10": 30.3,
+     "f10": 2.5,
+     "pass60": 82.5,
+     "pass_med_days": 12.0
+    },
+    "H2": {
+     "n": 38,
+     "tpw": 2.44,
+     "win": 31.6,
+     "pf": 2.73,
+     "net": 9242,
+     "per_month": 2488,
+     "dd": -1466,
+     "p10": 17.4,
+     "f10": 0.0,
+     "pass60": 100.0,
+     "pass_med_days": 20.5
+    },
+    "FRESH": {
+     "n": 14,
+     "tpw": 1.49,
+     "win": 7.1,
+     "pf": 0.01,
+     "net": -1907,
+     "per_month": -852,
+     "dd": -1907,
+     "p10": 0.0,
+     "f10": 0.0,
+     "pass60": null,
+     "pass_med_days": null
+    },
+    "REF": {
+     "n": 491,
+     "tpw": 2.29,
+     "win": 16.3,
+     "pf": 0.96,
+     "net": -4499,
+     "per_month": -88,
+     "dd": -23237,
+     "p10": 5.8,
+     "f10": 14.0,
+     "pass60": 28.1,
+     "pass_med_days": 20.0
+    }
+   },
+   "skipped_latest_streak": 0,
+   "skipped_longest_streak": 0,
+   "trades_cut_vs_live": 24,
+   "trades_added_vs_live": 0
+  },
+  "rule_R6": {
+   "stats": {
+    "H1": {
+     "n": 80,
+     "tpw": 3.12,
+     "win": 20.0,
+     "pf": 4.56,
+     "net": 31640,
+     "per_month": 5191,
+     "dd": -2247,
+     "p10": 32.8,
+     "f10": 2.5,
+     "pass60": 82.5,
+     "pass_med_days": 11.0
+    },
+    "H2": {
+     "n": 40,
+     "tpw": 2.56,
+     "win": 35.0,
+     "pf": 2.82,
+     "net": 9739,
+     "per_month": 2622,
+     "dd": -1466,
+     "p10": 17.4,
+     "f10": 0.0,
+     "pass60": 100.0,
+     "pass_med_days": 21.0
+    },
+    "FRESH": {
+     "n": 14,
+     "tpw": 1.49,
+     "win": 7.1,
+     "pf": 0.01,
+     "net": -1907,
+     "per_month": -852,
+     "dd": -1907,
+     "p10": 0.0,
+     "f10": 0.0,
+     "pass60": null,
+     "pass_med_days": null
+    },
+    "REF": {
+     "n": 497,
+     "tpw": 2.32,
+     "win": 16.1,
+     "pf": 0.95,
+     "net": -5262,
+     "per_month": -103,
+     "dd": -23377,
+     "p10": 6.0,
+     "f10": 14.2,
+     "pass60": 27.3,
+     "pass_med_days": 20.0
+    }
+   },
+   "skipped_latest_streak": 0,
+   "skipped_longest_streak": 0,
+   "trades_cut_vs_live": 15,
+   "trades_added_vs_live": 0
+  },
+  "rule_R3": {
+   "stats": {
+    "H1": {
+     "n": 80,
+     "tpw": 3.12,
+     "win": 20.0,
+     "pf": 4.56,
+     "net": 31640,
+     "per_month": 5191,
+     "dd": -2247,
+     "p10": 32.8,
+     "f10": 2.5,
+     "pass60": 82.5,
+     "pass_med_days": 11.0
+    },
+    "H2": {
+     "n": 40,
+     "tpw": 2.56,
+     "win": 35.0,
+     "pf": 2.82,
+     "net": 9739,
+     "per_month": 2622,
+     "dd": -1466,
+     "p10": 17.4,
+     "f10": 0.0,
+     "pass60": 100.0,
+     "pass_med_days": 21.0
+    },
+    "FRESH": {
+     "n": 14,
+     "tpw": 1.49,
+     "win": 7.1,
+     "pf": 0.01,
+     "net": -1907,
+     "per_month": -852,
+     "dd": -1907,
+     "p10": 0.0,
+     "f10": 0.0,
+     "pass60": null,
+     "pass_med_days": null
+    },
+    "REF": {
+     "n": 507,
+     "tpw": 2.36,
+     "win": 16.4,
+     "pf": 0.96,
+     "net": -3978,
+     "per_month": -78,
+     "dd": -22119,
+     "p10": 5.8,
+     "f10": 14.0,
+     "pass60": 27.7,
+     "pass_med_days": 20.0
+    }
+   },
+   "skipped_latest_streak": 0,
+   "skipped_longest_streak": 0,
+   "trades_cut_vs_live": 5,
+   "trades_added_vs_live": 0
+  },
+  "rule_C1": {
+   "stats": {
+    "H1": {
+     "n": 6,
+     "tpw": 0.23,
+     "win": 16.7,
+     "pf": 1.43,
+     "net": 340,
+     "per_month": 56,
+     "dd": -520,
+     "p10": 0.0,
+     "f10": 0.0,
+     "pass60": null,
+     "pass_med_days": null
+    },
+    "H2": {
+     "n": 0,
+     "tpw": 0.0,
+     "win": null,
+     "pf": null,
+     "net": 0,
+     "per_month": 0,
+     "dd": 0,
+     "p10": 0.0,
+     "f10": 0.0,
+     "pass60": null,
+     "pass_med_days": null
+    },
+    "FRESH": {
+     "n": 3,
+     "tpw": 0.32,
+     "win": 0.0,
+     "pf": 0.0,
+     "net": -366,
+     "per_month": -164,
+     "dd": -366,
+     "p10": 0.0,
+     "f10": 0.0,
+     "pass60": null,
+     "pass_med_days": null
+    },
+    "REF": {
+     "n": 41,
+     "tpw": 0.19,
+     "win": 22.0,
+     "pf": 2.45,
+     "net": 7244,
+     "per_month": 142,
+     "dd": -1602,
+     "p10": 0.0,
+     "f10": 0.0,
+     "pass60": null,
+     "pass_med_days": null
+    }
+   },
+   "skipped_latest_streak": 8,
+   "skipped_longest_streak": 8,
+   "trades_cut_vs_live": 601,
+   "trades_added_vs_live": 5
+  },
+  "rule_R6g": {
+   "stats": {
+    "H1": {
+     "n": 78,
+     "tpw": 3.05,
+     "win": 19.2,
+     "pf": 4.56,
+     "net": 30881,
+     "per_month": 5066,
+     "dd": -2017,
+     "p10": 31.9,
+     "f10": 2.5,
+     "pass60": 82.5,
+     "pass_med_days": 12.0
+    },
+    "H2": {
+     "n": 40,
+     "tpw": 2.56,
+     "win": 35.0,
+     "pf": 2.82,
+     "net": 9739,
+     "per_month": 2622,
+     "dd": -1466,
+     "p10": 17.4,
+     "f10": 0.0,
+     "pass60": 100.0,
+     "pass_med_days": 21.0
+    },
+    "FRESH": {
+     "n": 14,
+     "tpw": 1.49,
+     "win": 7.1,
+     "pf": 0.01,
+     "net": -1907,
+     "per_month": -852,
+     "dd": -1907,
+     "p10": 0.0,
+     "f10": 0.0,
+     "pass60": null,
+     "pass_med_days": null
+    },
+    "REF": {
+     "n": 488,
+     "tpw": 2.28,
+     "win": 15.6,
+     "pf": 0.94,
+     "net": -5646,
+     "per_month": -111,
+     "dd": -23883,
+     "p10": 6.0,
+     "f10": 14.2,
+     "pass60": 28.9,
+     "pass_med_days": 20.0
+    }
+   },
+   "skipped_latest_streak": 0,
+   "skipped_longest_streak": 0,
+   "trades_cut_vs_live": 26,
+   "trades_added_vs_live": 0
+  },
+  "rule_ALL4": {
+   "stats": {
+    "H1": {
+     "n": 6,
+     "tpw": 0.23,
+     "win": 16.7,
+     "pf": 1.43,
+     "net": 340,
+     "per_month": 56,
+     "dd": -520,
+     "p10": 0.0,
+     "f10": 0.0,
+     "pass60": null,
+     "pass_med_days": null
+    },
+    "H2": {
+     "n": 0,
+     "tpw": 0.0,
+     "win": null,
+     "pf": null,
+     "net": 0,
+     "per_month": 0,
+     "dd": 0,
+     "p10": 0.0,
+     "f10": 0.0,
+     "pass60": null,
+     "pass_med_days": null
+    },
+    "FRESH": {
+     "n": 3,
+     "tpw": 0.32,
+     "win": 0.0,
+     "pf": 0.0,
+     "net": -366,
+     "per_month": -164,
+     "dd": -366,
+     "p10": 0.0,
+     "f10": 0.0,
+     "pass60": null,
+     "pass_med_days": null
+    },
+    "REF": {
+     "n": 40,
+     "tpw": 0.19,
+     "win": 22.5,
+     "pf": 2.61,
+     "net": 7546,
+     "per_month": 148,
+     "dd": -1602,
+     "p10": 0.0,
+     "f10": 0.0,
+     "pass60": null,
+     "pass_med_days": null
+    }
+   },
+   "skipped_latest_streak": 8,
+   "skipped_longest_streak": 8,
+   "trades_cut_vs_live": 601,
+   "trades_added_vs_live": 4
+  },
+  "rule_ALL3g": {
+   "stats": {
+    "H1": {
+     "n": 77,
+     "tpw": 3.01,
+     "win": 18.2,
+     "pf": 4.46,
+     "net": 29968,
+     "per_month": 4917,
+     "dd": -2017,
+     "p10": 29.4,
+     "f10": 2.5,
+     "pass60": 82.5,
+     "pass_med_days": 14.0
+    },
+    "H2": {
+     "n": 38,
+     "tpw": 2.44,
+     "win": 31.6,
+     "pf": 2.73,
+     "net": 9242,
+     "per_month": 2488,
+     "dd": -1466,
+     "p10": 17.4,
+     "f10": 0.0,
+     "pass60": 100.0,
+     "pass_med_days": 20.5
+    },
+    "FRESH": {
+     "n": 14,
+     "tpw": 1.49,
+     "win": 7.1,
+     "pf": 0.01,
+     "net": -1907,
+     "per_month": -852,
+     "dd": -1907,
+     "p10": 0.0,
+     "f10": 0.0,
+     "pass60": null,
+     "pass_med_days": null
+    },
+    "REF": {
+     "n": 472,
+     "tpw": 2.2,
+     "win": 14.6,
+     "pf": 0.94,
+     "net": -6461,
+     "per_month": -127,
+     "dd": -24546,
+     "p10": 6.0,
+     "f10": 14.0,
+     "pass60": 28.9,
+     "pass_med_days": 20.0
+    }
+   },
+   "skipped_latest_streak": 0,
+   "skipped_longest_streak": 0,
+   "trades_cut_vs_live": 45,
+   "trades_added_vs_live": 0
+  },
+  "rule_ALL3": {
+   "stats": {
+    "H1": {
+     "n": 79,
+     "tpw": 3.09,
+     "win": 19.0,
+     "pf": 4.45,
+     "net": 30727,
+     "per_month": 5041,
+     "dd": -2247,
+     "p10": 30.3,
+     "f10": 2.5,
+     "pass60": 82.5,
+     "pass_med_days": 12.0
+    },
+    "H2": {
+     "n": 38,
+     "tpw": 2.44,
+     "win": 31.6,
+     "pf": 2.73,
+     "net": 9242,
+     "per_month": 2488,
+     "dd": -1466,
+     "p10": 17.4,
+     "f10": 0.0,
+     "pass60": 100.0,
+     "pass_med_days": 20.5
+    },
+    "FRESH": {
+     "n": 14,
+     "tpw": 1.49,
+     "win": 7.1,
+     "pf": 0.01,
+     "net": -1907,
+     "per_month": -852,
+     "dd": -1907,
+     "p10": 0.0,
+     "f10": 0.0,
+     "pass60": null,
+     "pass_med_days": null
+    },
+    "REF": {
+     "n": 480,
+     "tpw": 2.24,
+     "win": 15.2,
+     "pf": 0.94,
+     "net": -6101,
+     "per_month": -120,
+     "dd": -24202,
+     "p10": 6.0,
+     "f10": 14.0,
+     "pass60": 27.8,
+     "pass_med_days": 20.0
+    }
+   },
+   "skipped_latest_streak": 0,
+   "skipped_longest_streak": 0,
+   "trades_cut_vs_live": 35,
+   "trades_added_vs_live": 0
+  }
+ }
+}
