@@ -1,6 +1,6 @@
 {
  "v": 1,
- "asof": "2026-12-22T20:54:45-05:00",
+ "asof": "2026-12-22T21:48:49-05:00",
  "total": 1503,
  "areas": [
   {
@@ -55,8 +55,32 @@
   },
   {
    "area": "markets",
+   "text": "Next big one: Jobless claims Thu 08:30 ET - 4 times in 5 NQ runs less than 131 pts within the hour; size it, don't guess its direction.",
+   "from": "Data hub: News reactions",
+   "day": "2026-12-22"
+  },
+  {
+   "area": "markets",
    "text": "Dealers lean higher: 28,084.75 (equal highs (stops)) is the most likely visit at 60%, 27,675 the other way at 54%. Distance and volatility decide it, not the level type. No level reliably stops price: first touches...",
    "from": "Data hub: Liquidity map",
+   "day": "2026-12-22"
+  },
+  {
+   "area": "markets",
+   "text": "Gamma is positive (+4.5 bn), 4 days in a row: dealers calm moves down; after readings like this NQ's next day usually ranged 378 to 618 points.",
+   "from": "Data hub: Gamma field",
+   "day": "2026-12-22"
+  },
+  {
+   "area": "markets",
+   "text": "The bot's memory finds the past trades most like today's, but it does NOT pick winners: in honest walk-forward tests the twins' average did not rank the live strategy or the second strategy trades, so read it as...",
+   "from": "Data hub: Twins (trade memory)",
+   "day": "2026-12-22"
+  },
+  {
+   "area": "markets",
+   "text": "4 of 5 look-alike days fell the next session; their calls have been right 51% of the time, about a coin flip, so context only.",
+   "from": "Data hub: Twin days",
    "day": "2026-12-22"
   },
   {
@@ -79,32 +103,8 @@
   },
   {
    "area": "markets",
-   "text": "Next big one: Jobless claims Thu 08:30 ET - 4 times in 5 NQ runs less than 130 pts within the hour; size it, don't guess its direction.",
-   "from": "Data hub: News reactions",
-   "day": "2026-12-20"
-  },
-  {
-   "area": "markets",
-   "text": "The bot's memory finds the past trades most like today's, but it does NOT pick winners: in honest walk-forward tests the twins' average did not rank the live strategy or the second strategy trades, so read it as...",
-   "from": "Data hub: Twins (trade memory)",
-   "day": "2026-12-20"
-  },
-  {
-   "area": "markets",
-   "text": "Equity put/call 5-day average 0.60: higher than 52% of the last 120 days (normal).",
+   "text": "Equity put/call 5-day average 0.59: higher than 43% of the last 120 days (normal).",
    "from": "Scout: PUT/CALL",
-   "day": "2026-12-20"
-  },
-  {
-   "area": "markets",
-   "text": "0 Nasdaq-100 companies and 5 companies overall had 2+ insiders buying on the open market in the last 30 days.",
-   "from": "Scout: FORM 4",
-   "day": "2026-12-20"
-  },
-  {
-   "area": "markets",
-   "text": "The risk gauge reads 78 of 100: risk-on (VIX term ratio 0.85).",
-   "from": "Scout: RISK GAUGE",
    "day": "2026-12-20"
   }
  ],
@@ -122,5 +122,5 @@
    "day": "2026-12-22"
   }
  ],
- "headline": "Olympus' brain: 1,503 linked notes, 62 new this week. Latest: Dealers lean higher: 28,084.75 (equal highs (stops)) is the most likely visit at 60%, 27,675 the other way at 54%. Distance and volatility decide it, not the level type. No level reliably stops..."
+ "headline": "Olympus' brain: 1,503 linked notes, 62 new this week. Latest: Next big one: Jobless claims Thu 08:30 ET - 4 times in 5 NQ runs less than 131 pts within the hour; size it, don't guess its direction."
 }
