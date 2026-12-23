@@ -82,6 +82,13 @@ commission does not eat it. BOOK-B placebo: random side null mean +$607 (95th pc
 - R1 (= s-ibext): B50K 31%. R2-A, R5-B alone: 10% or less, negative EV: too slow to pass anything alone.
 - At 1 MNQ everything is too small for a 50K (3-14%); 25K ~26-40%.
 
+## Red team (independent agent, read-only, 12-23)
+No bugs that move $. Checked: no lookahead (ADR20 / overnight-range average shifted a day, overnight bars belong to the next
+session, VIX uses only days before, IB done at 10:30, EMA / VWAP / swing target use only past bars); entry = next bar open + 1 tick
+on all trades; R2 entries 12:00-13:55; book has 0 overlapping or duplicate trades, ties go in rule order; costs match exactly.
+Two small caveats: the random-time placebo can move trades onto news days (which these setups avoid), so time p is slightly
+optimistic; the placebo includes Dec 18-22 (1-2 trades). Neither changes a verdict at p 0.0033.
+
 ## What this means / next
 - For test power, the honest gain is BOOK-B: a 3.6-a-week book that passes CG-1, independent of LIT / ATLAS. Forward paper it
   (with s-ibext, which is its biggest part) from 12-23; judge it on new trades only. Never live from this.
