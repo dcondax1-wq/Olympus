@@ -1,0 +1,3280 @@
+{
+ "LIT": {
+  "live": {
+   "P0 2021-25": {
+    "n": 511,
+    "wk": 2.33,
+    "pf": 1.03,
+    "net": 1824,
+    "pm": 36,
+    "dd": 10422,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "P1 2026 Jan-Jun": {
+    "n": 80,
+    "wk": 3.09,
+    "pf": 3.38,
+    "net": 16920,
+    "pm": 2845,
+    "dd": 1926,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "P2 Jul1-Oct16": {
+    "n": 40,
+    "wk": 2.59,
+    "pf": 2.63,
+    "net": 7437,
+    "pm": 2096,
+    "dd": 1270,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "P3 FRESH Oct17-Dec18": {
+    "n": 13,
+    "wk": 1.44,
+    "pf": 0.03,
+    "net": -1926,
+    "pm": -931,
+    "dd": 1928,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "H2 Jul1-Dec18": {
+    "n": 53,
+    "wk": 2.17,
+    "pf": 1.84,
+    "net": 5510,
+    "pm": 981,
+    "dd": 1928,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "eval": {
+    "2026 Jan-Jun": [
+     63.3,
+     6
+    ],
+    "2026 Jul1-Oct16": [
+     94.9,
+     12
+    ]
+   },
+   "streak_skipped": 0,
+   "streak_n": 13
+  },
+  "R1": {
+   "P0 2021-25": {
+    "n": 466,
+    "wk": 2.12,
+    "pf": 0.97,
+    "net": -1406,
+    "pm": -28,
+    "dd": 10819,
+    "saved": 4462,
+    "missed": 7692,
+    "skipped": 45
+   },
+   "P1 2026 Jan-Jun": {
+    "n": 76,
+    "wk": 2.94,
+    "pf": 3.08,
+    "net": 14074,
+    "pm": 2367,
+    "dd": 1671,
+    "saved": 347,
+    "missed": 3193,
+    "skipped": 4
+   },
+   "P2 Jul1-Oct16": {
+    "n": 36,
+    "wk": 2.33,
+    "pf": 3.09,
+    "net": 7915,
+    "pm": 2231,
+    "dd": 1270,
+    "saved": 764,
+    "missed": 285,
+    "skipped": 4
+   },
+   "P3 FRESH Oct17-Dec18": {
+    "n": 11,
+    "wk": 1.22,
+    "pf": 0.03,
+    "net": -1593,
+    "pm": -770,
+    "dd": 1594,
+    "saved": 333,
+    "missed": 0,
+    "skipped": 2
+   },
+   "H2 Jul1-Dec18": {
+    "n": 47,
+    "wk": 1.92,
+    "pf": 2.16,
+    "net": 6322,
+    "pm": 1125,
+    "dd": 1594,
+    "saved": 1097,
+    "missed": 285,
+    "skipped": 6
+   },
+   "eval": {
+    "2026 Jan-Jun": [
+     78.9,
+     9
+    ],
+    "2026 Jul1-Oct16": [
+     100.0,
+     12
+    ]
+   },
+   "streak_skipped": 2,
+   "streak_n": 13,
+   "pass": false
+  },
+  "R2": {
+   "P0 2021-25": {
+    "n": 504,
+    "wk": 2.3,
+    "pf": 1.04,
+    "net": 2608,
+    "pm": 52,
+    "dd": 10148,
+    "saved": 1028,
+    "missed": 244,
+    "skipped": 7
+   },
+   "P1 2026 Jan-Jun": {
+    "n": 80,
+    "wk": 3.09,
+    "pf": 3.38,
+    "net": 16920,
+    "pm": 2845,
+    "dd": 1926,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "P2 Jul1-Oct16": {
+    "n": 40,
+    "wk": 2.59,
+    "pf": 2.63,
+    "net": 7437,
+    "pm": 2096,
+    "dd": 1270,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "P3 FRESH Oct17-Dec18": {
+    "n": 13,
+    "wk": 1.44,
+    "pf": 0.03,
+    "net": -1926,
+    "pm": -931,
+    "dd": 1928,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "H2 Jul1-Dec18": {
+    "n": 53,
+    "wk": 2.17,
+    "pf": 1.84,
+    "net": 5510,
+    "pm": 981,
+    "dd": 1928,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "eval": {
+    "2026 Jan-Jun": [
+     63.3,
+     6
+    ],
+    "2026 Jul1-Oct16": [
+     94.9,
+     12
+    ]
+   },
+   "streak_skipped": 0,
+   "streak_n": 13,
+   "pass": false
+  },
+  "R3": {
+   "P0 2021-25": {
+    "n": 298,
+    "wk": 1.36,
+    "pf": 1.04,
+    "net": 1404,
+    "pm": 28,
+    "dd": 6762,
+    "saved": 26320,
+    "missed": 26740,
+    "skipped": 213
+   },
+   "P1 2026 Jan-Jun": {
+    "n": 58,
+    "wk": 2.24,
+    "pf": 3.4,
+    "net": 12107,
+    "pm": 2036,
+    "dd": 1926,
+    "saved": 2065,
+    "missed": 6878,
+    "skipped": 22
+   },
+   "P2 Jul1-Oct16": {
+    "n": 2,
+    "wk": 0.13,
+    "pf": 0.0,
+    "net": -258,
+    "pm": -73,
+    "dd": 259,
+    "saved": 4293,
+    "missed": 11988,
+    "skipped": 38
+   },
+   "P3 FRESH Oct17-Dec18": {
+    "n": 13,
+    "wk": 1.44,
+    "pf": 0.03,
+    "net": -1926,
+    "pm": -931,
+    "dd": 1928,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "H2 Jul1-Dec18": {
+    "n": 15,
+    "wk": 0.61,
+    "pf": 0.03,
+    "net": -2185,
+    "pm": -389,
+    "dd": 2186,
+    "saved": 4293,
+    "missed": 11988,
+    "skipped": 38
+   },
+   "eval": {
+    "2026 Jan-Jun": [
+     74.2,
+     8
+    ],
+    "2026 Jul1-Oct16": [
+     0.0,
+     null
+    ]
+   },
+   "streak_skipped": 0,
+   "streak_n": 13,
+   "pass": false
+  },
+  "R4": {
+   "P0 2021-25": {
+    "n": 508,
+    "wk": 2.32,
+    "pf": 1.03,
+    "net": 1821,
+    "pm": 36,
+    "dd": 10422,
+    "saved": 0,
+    "missed": 3,
+    "skipped": 3
+   },
+   "P1 2026 Jan-Jun": {
+    "n": 80,
+    "wk": 3.09,
+    "pf": 3.38,
+    "net": 16920,
+    "pm": 2845,
+    "dd": 1926,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "P2 Jul1-Oct16": {
+    "n": 40,
+    "wk": 2.59,
+    "pf": 2.63,
+    "net": 7437,
+    "pm": 2096,
+    "dd": 1270,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "P3 FRESH Oct17-Dec18": {
+    "n": 13,
+    "wk": 1.44,
+    "pf": 0.03,
+    "net": -1926,
+    "pm": -931,
+    "dd": 1928,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "H2 Jul1-Dec18": {
+    "n": 53,
+    "wk": 2.17,
+    "pf": 1.84,
+    "net": 5510,
+    "pm": 981,
+    "dd": 1928,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "eval": {
+    "2026 Jan-Jun": [
+     63.3,
+     6
+    ],
+    "2026 Jul1-Oct16": [
+     94.9,
+     12
+    ]
+   },
+   "streak_skipped": 0,
+   "streak_n": 13,
+   "pass": false
+  },
+  "R5": {
+   "P0 2021-25": {
+    "n": 493,
+    "wk": 2.25,
+    "pf": 1.05,
+    "net": 2580,
+    "pm": 51,
+    "dd": 10784,
+    "saved": 2430,
+    "missed": 1674,
+    "skipped": 18
+   },
+   "P1 2026 Jan-Jun": {
+    "n": 80,
+    "wk": 3.09,
+    "pf": 3.38,
+    "net": 16920,
+    "pm": 2845,
+    "dd": 1926,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "P2 Jul1-Oct16": {
+    "n": 38,
+    "wk": 2.46,
+    "pf": 2.55,
+    "net": 7060,
+    "pm": 1990,
+    "dd": 1270,
+    "saved": 0,
+    "missed": 377,
+    "skipped": 2
+   },
+   "P3 FRESH Oct17-Dec18": {
+    "n": 13,
+    "wk": 1.44,
+    "pf": 0.03,
+    "net": -1926,
+    "pm": -931,
+    "dd": 1928,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "H2 Jul1-Dec18": {
+    "n": 51,
+    "wk": 2.09,
+    "pf": 1.79,
+    "net": 5133,
+    "pm": 914,
+    "dd": 1928,
+    "saved": 0,
+    "missed": 377,
+    "skipped": 2
+   },
+   "eval": {
+    "2026 Jan-Jun": [
+     63.3,
+     6
+    ],
+    "2026 Jul1-Oct16": [
+     94.9,
+     12
+    ]
+   },
+   "streak_skipped": 0,
+   "streak_n": 13,
+   "pass": false
+  },
+  "R6": {
+   "P0 2021-25": {
+    "n": 413,
+    "wk": 1.88,
+    "pf": 1.04,
+    "net": 1760,
+    "pm": 35,
+    "dd": 10357,
+    "saved": 9872,
+    "missed": 9936,
+    "skipped": 98
+   },
+   "P1 2026 Jan-Jun": {
+    "n": 60,
+    "wk": 2.32,
+    "pf": 3.4,
+    "net": 12884,
+    "pm": 2167,
+    "dd": 1526,
+    "saved": 1748,
+    "missed": 5783,
+    "skipped": 20
+   },
+   "P2 Jul1-Oct16": {
+    "n": 36,
+    "wk": 2.33,
+    "pf": 2.59,
+    "net": 6670,
+    "pm": 1880,
+    "dd": 1436,
+    "saved": 359,
+    "missed": 1126,
+    "skipped": 4
+   },
+   "P3 FRESH Oct17-Dec18": {
+    "n": 13,
+    "wk": 1.44,
+    "pf": 0.03,
+    "net": -1926,
+    "pm": -931,
+    "dd": 1928,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "H2 Jul1-Dec18": {
+    "n": 49,
+    "wk": 2.01,
+    "pf": 1.77,
+    "net": 4744,
+    "pm": 844,
+    "dd": 1928,
+    "saved": 359,
+    "missed": 1126,
+    "skipped": 4
+   },
+   "eval": {
+    "2026 Jan-Jun": [
+     63.3,
+     9
+    ],
+    "2026 Jul1-Oct16": [
+     79.5,
+     10
+    ]
+   },
+   "streak_skipped": 0,
+   "streak_n": 13,
+   "pass": false
+  },
+  "R7": {
+   "P0 2021-25": {
+    "n": 456,
+    "wk": 2.08,
+    "pf": 1.01,
+    "net": 557,
+    "pm": 11,
+    "dd": 8894,
+    "saved": 6375,
+    "missed": 7643,
+    "skipped": 55
+   },
+   "P1 2026 Jan-Jun": {
+    "n": 73,
+    "wk": 2.82,
+    "pf": 3.27,
+    "net": 15084,
+    "pm": 2537,
+    "dd": 1790,
+    "saved": 478,
+    "missed": 2314,
+    "skipped": 7
+   },
+   "P2 Jul1-Oct16": {
+    "n": 40,
+    "wk": 2.59,
+    "pf": 2.63,
+    "net": 7437,
+    "pm": 2096,
+    "dd": 1270,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "P3 FRESH Oct17-Dec18": {
+    "n": 12,
+    "wk": 1.33,
+    "pf": 0.0,
+    "net": -1977,
+    "pm": -955,
+    "dd": 1978,
+    "saved": 0,
+    "missed": 51,
+    "skipped": 1
+   },
+   "H2 Jul1-Dec18": {
+    "n": 52,
+    "wk": 2.13,
+    "pf": 1.84,
+    "net": 5460,
+    "pm": 972,
+    "dd": 1978,
+    "saved": 0,
+    "missed": 51,
+    "skipped": 1
+   },
+   "eval": {
+    "2026 Jan-Jun": [
+     58.6,
+     5
+    ],
+    "2026 Jul1-Oct16": [
+     94.9,
+     12
+    ]
+   },
+   "streak_skipped": 1,
+   "streak_n": 13,
+   "pass": false
+  },
+  "R8": {
+   "P0 2021-25": {
+    "n": 511,
+    "wk": 2.33,
+    "pf": 1.03,
+    "net": 1824,
+    "pm": 36,
+    "dd": 10422,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "P1 2026 Jan-Jun": {
+    "n": 80,
+    "wk": 3.09,
+    "pf": 3.38,
+    "net": 16920,
+    "pm": 2845,
+    "dd": 1926,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "P2 Jul1-Oct16": {
+    "n": 40,
+    "wk": 2.59,
+    "pf": 2.63,
+    "net": 7437,
+    "pm": 2096,
+    "dd": 1270,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "P3 FRESH Oct17-Dec18": {
+    "n": 13,
+    "wk": 1.44,
+    "pf": 0.03,
+    "net": -1926,
+    "pm": -931,
+    "dd": 1928,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "H2 Jul1-Dec18": {
+    "n": 53,
+    "wk": 2.17,
+    "pf": 1.84,
+    "net": 5510,
+    "pm": 981,
+    "dd": 1928,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "eval": {
+    "2026 Jan-Jun": [
+     63.3,
+     6
+    ],
+    "2026 Jul1-Oct16": [
+     94.9,
+     12
+    ]
+   },
+   "streak_skipped": 0,
+   "streak_n": 13,
+   "pass": false
+  },
+  "R9": {
+   "P0 2021-25": {
+    "n": 511,
+    "wk": 2.33,
+    "pf": 1.03,
+    "net": 1824,
+    "pm": 36,
+    "dd": 10422,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "P1 2026 Jan-Jun": {
+    "n": 80,
+    "wk": 3.09,
+    "pf": 3.38,
+    "net": 16920,
+    "pm": 2845,
+    "dd": 1926,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "P2 Jul1-Oct16": {
+    "n": 40,
+    "wk": 2.59,
+    "pf": 2.63,
+    "net": 7437,
+    "pm": 2096,
+    "dd": 1270,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "P3 FRESH Oct17-Dec18": {
+    "n": 13,
+    "wk": 1.44,
+    "pf": 0.03,
+    "net": -1926,
+    "pm": -931,
+    "dd": 1928,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "H2 Jul1-Dec18": {
+    "n": 53,
+    "wk": 2.17,
+    "pf": 1.84,
+    "net": 5510,
+    "pm": 981,
+    "dd": 1928,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "eval": {
+    "2026 Jan-Jun": [
+     63.3,
+     6
+    ],
+    "2026 Jul1-Oct16": [
+     94.9,
+     12
+    ]
+   },
+   "streak_skipped": 0,
+   "streak_n": 13,
+   "pass": false
+  },
+  "R10": {
+   "P0 2021-25": {
+    "n": 505,
+    "wk": 2.3,
+    "pf": 1.04,
+    "net": 2328,
+    "pm": 46,
+    "dd": 10422,
+    "saved": 769,
+    "missed": 266,
+    "skipped": 6
+   },
+   "P1 2026 Jan-Jun": {
+    "n": 72,
+    "wk": 2.78,
+    "pf": 3.17,
+    "net": 14082,
+    "pm": 2368,
+    "dd": 2002,
+    "saved": 630,
+    "missed": 3466,
+    "skipped": 8
+   },
+   "P2 Jul1-Oct16": {
+    "n": 35,
+    "wk": 2.27,
+    "pf": 2.16,
+    "net": 5002,
+    "pm": 1410,
+    "dd": 1270,
+    "saved": 254,
+    "missed": 2688,
+    "skipped": 5
+   },
+   "P3 FRESH Oct17-Dec18": {
+    "n": 11,
+    "wk": 1.22,
+    "pf": 0.03,
+    "net": -1673,
+    "pm": -808,
+    "dd": 1673,
+    "saved": 254,
+    "missed": 1,
+    "skipped": 2
+   },
+   "H2 Jul1-Dec18": {
+    "n": 46,
+    "wk": 1.88,
+    "pf": 1.55,
+    "net": 3329,
+    "pm": 593,
+    "dd": 1673,
+    "saved": 508,
+    "missed": 2689,
+    "skipped": 7
+   },
+   "eval": {
+    "2026 Jan-Jun": [
+     54.7,
+     6
+    ],
+    "2026 Jul1-Oct16": [
+     77.3,
+     12
+    ]
+   },
+   "streak_skipped": 2,
+   "streak_n": 13,
+   "pass": false
+  },
+  "R11": {
+   "P0 2021-25": {
+    "n": 503,
+    "wk": 2.29,
+    "pf": 1.02,
+    "net": 1408,
+    "pm": 28,
+    "dd": 11091,
+    "saved": 613,
+    "missed": 1029,
+    "skipped": 8
+   },
+   "P1 2026 Jan-Jun": {
+    "n": 79,
+    "wk": 3.06,
+    "pf": 3.33,
+    "net": 16566,
+    "pm": 2786,
+    "dd": 1926,
+    "saved": 0,
+    "missed": 353,
+    "skipped": 1
+   },
+   "P2 Jul1-Oct16": {
+    "n": 40,
+    "wk": 2.59,
+    "pf": 2.63,
+    "net": 7437,
+    "pm": 2096,
+    "dd": 1270,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "P3 FRESH Oct17-Dec18": {
+    "n": 13,
+    "wk": 1.44,
+    "pf": 0.03,
+    "net": -1926,
+    "pm": -931,
+    "dd": 1928,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "H2 Jul1-Dec18": {
+    "n": 53,
+    "wk": 2.17,
+    "pf": 1.84,
+    "net": 5510,
+    "pm": 981,
+    "dd": 1928,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "eval": {
+    "2026 Jan-Jun": [
+     63.3,
+     6
+    ],
+    "2026 Jul1-Oct16": [
+     94.9,
+     12
+    ]
+   },
+   "streak_skipped": 0,
+   "streak_n": 13,
+   "pass": false
+  },
+  "R12": {
+   "P0 2021-25": {
+    "n": 495,
+    "wk": 2.26,
+    "pf": 1.04,
+    "net": 2041,
+    "pm": 40,
+    "dd": 10994,
+    "saved": 1600,
+    "missed": 1384,
+    "skipped": 16
+   },
+   "P1 2026 Jan-Jun": {
+    "n": 79,
+    "wk": 3.06,
+    "pf": 3.33,
+    "net": 16566,
+    "pm": 2786,
+    "dd": 1926,
+    "saved": 0,
+    "missed": 353,
+    "skipped": 1
+   },
+   "P2 Jul1-Oct16": {
+    "n": 39,
+    "wk": 2.53,
+    "pf": 2.55,
+    "net": 7063,
+    "pm": 1991,
+    "dd": 1270,
+    "saved": 0,
+    "missed": 374,
+    "skipped": 1
+   },
+   "P3 FRESH Oct17-Dec18": {
+    "n": 13,
+    "wk": 1.44,
+    "pf": 0.03,
+    "net": -1926,
+    "pm": -931,
+    "dd": 1928,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "H2 Jul1-Dec18": {
+    "n": 52,
+    "wk": 2.13,
+    "pf": 1.79,
+    "net": 5137,
+    "pm": 914,
+    "dd": 1928,
+    "saved": 0,
+    "missed": 374,
+    "skipped": 1
+   },
+   "eval": {
+    "2026 Jan-Jun": [
+     63.3,
+     6
+    ],
+    "2026 Jul1-Oct16": [
+     94.9,
+     12
+    ]
+   },
+   "streak_skipped": 0,
+   "streak_n": 13,
+   "pass": false
+  },
+  "R13": {
+   "P0 2021-25": {
+    "n": 507,
+    "wk": 2.31,
+    "pf": 1.02,
+    "net": 1219,
+    "pm": 24,
+    "dd": 10655,
+    "saved": 0,
+    "missed": 606,
+    "skipped": 4
+   },
+   "P1 2026 Jan-Jun": {
+    "n": 79,
+    "wk": 3.06,
+    "pf": 3.33,
+    "net": 16566,
+    "pm": 2786,
+    "dd": 1926,
+    "saved": 0,
+    "missed": 353,
+    "skipped": 1
+   },
+   "P2 Jul1-Oct16": {
+    "n": 40,
+    "wk": 2.59,
+    "pf": 2.63,
+    "net": 7437,
+    "pm": 2096,
+    "dd": 1270,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "P3 FRESH Oct17-Dec18": {
+    "n": 13,
+    "wk": 1.44,
+    "pf": 0.03,
+    "net": -1926,
+    "pm": -931,
+    "dd": 1928,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "H2 Jul1-Dec18": {
+    "n": 53,
+    "wk": 2.17,
+    "pf": 1.84,
+    "net": 5510,
+    "pm": 981,
+    "dd": 1928,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "eval": {
+    "2026 Jan-Jun": [
+     63.3,
+     6
+    ],
+    "2026 Jul1-Oct16": [
+     94.9,
+     12
+    ]
+   },
+   "streak_skipped": 0,
+   "streak_n": 13,
+   "pass": false
+  },
+  "R14": {
+   "P0 2021-25": {
+    "n": 501,
+    "wk": 2.28,
+    "pf": 1.01,
+    "net": 470,
+    "pm": 9,
+    "dd": 10701,
+    "saved": 1016,
+    "missed": 2371,
+    "skipped": 10
+   },
+   "P1 2026 Jan-Jun": {
+    "n": 80,
+    "wk": 3.09,
+    "pf": 3.38,
+    "net": 16920,
+    "pm": 2845,
+    "dd": 1926,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "P2 Jul1-Oct16": {
+    "n": 40,
+    "wk": 2.59,
+    "pf": 2.63,
+    "net": 7437,
+    "pm": 2096,
+    "dd": 1270,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "P3 FRESH Oct17-Dec18": {
+    "n": 13,
+    "wk": 1.44,
+    "pf": 0.03,
+    "net": -1926,
+    "pm": -931,
+    "dd": 1928,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "H2 Jul1-Dec18": {
+    "n": 53,
+    "wk": 2.17,
+    "pf": 1.84,
+    "net": 5510,
+    "pm": 981,
+    "dd": 1928,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "eval": {
+    "2026 Jan-Jun": [
+     63.3,
+     6
+    ],
+    "2026 Jul1-Oct16": [
+     94.9,
+     12
+    ]
+   },
+   "streak_skipped": 0,
+   "streak_n": 13,
+   "pass": false
+  },
+  "R15": {
+   "P0 2021-25": {
+    "n": 479,
+    "wk": 2.18,
+    "pf": 1.08,
+    "net": 4098,
+    "pm": 81,
+    "dd": 8104,
+    "saved": 4670,
+    "missed": 2396,
+    "skipped": 32
+   },
+   "P1 2026 Jan-Jun": {
+    "n": 76,
+    "wk": 2.94,
+    "pf": 3.79,
+    "net": 17685,
+    "pm": 2974,
+    "dd": 1672,
+    "saved": 767,
+    "missed": 1,
+    "skipped": 4
+   },
+   "P2 Jul1-Oct16": {
+    "n": 37,
+    "wk": 2.4,
+    "pf": 2.46,
+    "net": 6518,
+    "pm": 1837,
+    "dd": 1270,
+    "saved": 85,
+    "missed": 1004,
+    "skipped": 3
+   },
+   "P3 FRESH Oct17-Dec18": {
+    "n": 12,
+    "wk": 1.33,
+    "pf": 0.03,
+    "net": -1672,
+    "pm": -808,
+    "dd": 1673,
+    "saved": 255,
+    "missed": 0,
+    "skipped": 1
+   },
+   "H2 Jul1-Dec18": {
+    "n": 49,
+    "wk": 2.01,
+    "pf": 1.78,
+    "net": 4846,
+    "pm": 863,
+    "dd": 1673,
+    "saved": 340,
+    "missed": 1004,
+    "skipped": 4
+   },
+   "eval": {
+    "2026 Jan-Jun": [
+     68.0,
+     7
+    ],
+    "2026 Jul1-Oct16": [
+     97.4,
+     12
+    ]
+   },
+   "streak_skipped": 1,
+   "streak_n": 13,
+   "pass": false
+  },
+  "R16": {
+   "P0 2021-25": {
+    "n": 488,
+    "wk": 2.22,
+    "pf": 1.06,
+    "net": 3580,
+    "pm": 71,
+    "dd": 9449,
+    "saved": 2790,
+    "missed": 1034,
+    "skipped": 23
+   },
+   "P1 2026 Jan-Jun": {
+    "n": 79,
+    "wk": 3.06,
+    "pf": 3.45,
+    "net": 17056,
+    "pm": 2868,
+    "dd": 1926,
+    "saved": 136,
+    "missed": 0,
+    "skipped": 1
+   },
+   "P2 Jul1-Oct16": {
+    "n": 39,
+    "wk": 2.53,
+    "pf": 2.51,
+    "net": 6878,
+    "pm": 1939,
+    "dd": 1270,
+    "saved": 0,
+    "missed": 558,
+    "skipped": 1
+   },
+   "P3 FRESH Oct17-Dec18": {
+    "n": 13,
+    "wk": 1.44,
+    "pf": 0.03,
+    "net": -1926,
+    "pm": -931,
+    "dd": 1928,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "H2 Jul1-Dec18": {
+    "n": 52,
+    "wk": 2.13,
+    "pf": 1.76,
+    "net": 4952,
+    "pm": 881,
+    "dd": 1928,
+    "saved": 0,
+    "missed": 558,
+    "skipped": 1
+   },
+   "eval": {
+    "2026 Jan-Jun": [
+     65.6,
+     6
+    ],
+    "2026 Jul1-Oct16": [
+     94.8,
+     12
+    ]
+   },
+   "streak_skipped": 0,
+   "streak_n": 13,
+   "pass": false
+  }
+ },
+ "ATLAS": {
+  "live": {
+   "P0 2021-25": {
+    "n": 629,
+    "wk": 2.87,
+    "pf": 1.05,
+    "net": 5177,
+    "pm": 103,
+    "dd": 15694,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "P1 2026 Jan-Jun": {
+    "n": 54,
+    "wk": 2.09,
+    "pf": 2.96,
+    "net": 13664,
+    "pm": 2298,
+    "dd": 1708,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "P2 Jul1-Oct16": {
+    "n": 25,
+    "wk": 1.62,
+    "pf": 2.9,
+    "net": 5076,
+    "pm": 1431,
+    "dd": 947,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "P3 FRESH Oct17-Dec18": {
+    "n": 33,
+    "wk": 3.67,
+    "pf": 2.02,
+    "net": 5231,
+    "pm": 2527,
+    "dd": 1303,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "H2 Jul1-Dec18": {
+    "n": 58,
+    "wk": 2.37,
+    "pf": 2.32,
+    "net": 10307,
+    "pm": 1835,
+    "dd": 1303,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "eval": {
+    "2026 Jan-Jun": [
+     95.3,
+     14
+    ],
+    "2026 Jul1-Oct16": [
+     57.7,
+     9
+    ]
+   }
+  },
+  "R1": {
+   "P0 2021-25": {
+    "n": 557,
+    "wk": 2.54,
+    "pf": 1.01,
+    "net": 600,
+    "pm": 12,
+    "dd": 15847,
+    "saved": 8888,
+    "missed": 13465,
+    "skipped": 72
+   },
+   "P1 2026 Jan-Jun": {
+    "n": 52,
+    "wk": 2.01,
+    "pf": 3.0,
+    "net": 13424,
+    "pm": 2258,
+    "dd": 1708,
+    "saved": 256,
+    "missed": 496,
+    "skipped": 2
+   },
+   "P2 Jul1-Oct16": {
+    "n": 24,
+    "wk": 1.56,
+    "pf": 3.22,
+    "net": 5341,
+    "pm": 1505,
+    "dd": 947,
+    "saved": 266,
+    "missed": 0,
+    "skipped": 1
+   },
+   "P3 FRESH Oct17-Dec18": {
+    "n": 31,
+    "wk": 3.44,
+    "pf": 1.82,
+    "net": 4012,
+    "pm": 1938,
+    "dd": 1284,
+    "saved": 254,
+    "missed": 1473,
+    "skipped": 2
+   },
+   "H2 Jul1-Dec18": {
+    "n": 55,
+    "wk": 2.25,
+    "pf": 2.28,
+    "net": 9353,
+    "pm": 1665,
+    "dd": 1973,
+    "saved": 520,
+    "missed": 1473,
+    "skipped": 3
+   },
+   "eval": {
+    "2026 Jan-Jun": [
+     95.3,
+     13
+    ],
+    "2026 Jul1-Oct16": [
+     45.0,
+     6
+    ]
+   },
+   "pass": false
+  },
+  "R2": {
+   "P0 2021-25": {
+    "n": 605,
+    "wk": 2.76,
+    "pf": 1.08,
+    "net": 7562,
+    "pm": 150,
+    "dd": 14228,
+    "saved": 4526,
+    "missed": 2142,
+    "skipped": 24
+   },
+   "P1 2026 Jan-Jun": {
+    "n": 54,
+    "wk": 2.09,
+    "pf": 2.96,
+    "net": 13664,
+    "pm": 2298,
+    "dd": 1708,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "P2 Jul1-Oct16": {
+    "n": 25,
+    "wk": 1.62,
+    "pf": 2.9,
+    "net": 5076,
+    "pm": 1431,
+    "dd": 947,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "P3 FRESH Oct17-Dec18": {
+    "n": 33,
+    "wk": 3.67,
+    "pf": 2.02,
+    "net": 5231,
+    "pm": 2527,
+    "dd": 1303,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "H2 Jul1-Dec18": {
+    "n": 58,
+    "wk": 2.37,
+    "pf": 2.32,
+    "net": 10307,
+    "pm": 1835,
+    "dd": 1303,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "eval": {
+    "2026 Jan-Jun": [
+     95.3,
+     14
+    ],
+    "2026 Jul1-Oct16": [
+     57.7,
+     9
+    ]
+   },
+   "pass": false
+  },
+  "R3": {
+   "P0 2021-25": {
+    "n": 359,
+    "wk": 1.64,
+    "pf": 1.1,
+    "net": 5292,
+    "pm": 105,
+    "dd": 14113,
+    "saved": 43690,
+    "missed": 43575,
+    "skipped": 270
+   },
+   "P1 2026 Jan-Jun": {
+    "n": 36,
+    "wk": 1.39,
+    "pf": 4.97,
+    "net": 15401,
+    "pm": 2590,
+    "dd": 1024,
+    "saved": 3105,
+    "missed": 1368,
+    "skipped": 18
+   },
+   "P2 Jul1-Oct16": {
+    "n": 9,
+    "wk": 0.58,
+    "pf": 8.77,
+    "net": 2697,
+    "pm": 760,
+    "dd": 256,
+    "saved": 2325,
+    "missed": 4704,
+    "skipped": 16
+   },
+   "P3 FRESH Oct17-Dec18": {
+    "n": 32,
+    "wk": 3.56,
+    "pf": 1.73,
+    "net": 3758,
+    "pm": 1816,
+    "dd": 1303,
+    "saved": 0,
+    "missed": 1473,
+    "skipped": 1
+   },
+   "H2 Jul1-Dec18": {
+    "n": 41,
+    "wk": 1.68,
+    "pf": 2.18,
+    "net": 6454,
+    "pm": 1149,
+    "dd": 1303,
+    "saved": 2325,
+    "missed": 6177,
+    "skipped": 17
+   },
+   "eval": {
+    "2026 Jan-Jun": [
+     100.0,
+     15
+    ],
+    "2026 Jul1-Oct16": [
+     35.1,
+     14
+    ]
+   },
+   "pass": false
+  },
+  "R4": {
+   "P0 2021-25": {
+    "n": 627,
+    "wk": 2.86,
+    "pf": 1.06,
+    "net": 5410,
+    "pm": 107,
+    "dd": 15694,
+    "saved": 264,
+    "missed": 31,
+    "skipped": 2
+   },
+   "P1 2026 Jan-Jun": {
+    "n": 54,
+    "wk": 2.09,
+    "pf": 2.96,
+    "net": 13664,
+    "pm": 2298,
+    "dd": 1708,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "P2 Jul1-Oct16": {
+    "n": 25,
+    "wk": 1.62,
+    "pf": 2.9,
+    "net": 5076,
+    "pm": 1431,
+    "dd": 947,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "P3 FRESH Oct17-Dec18": {
+    "n": 33,
+    "wk": 3.67,
+    "pf": 2.02,
+    "net": 5231,
+    "pm": 2527,
+    "dd": 1303,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "H2 Jul1-Dec18": {
+    "n": 58,
+    "wk": 2.37,
+    "pf": 2.32,
+    "net": 10307,
+    "pm": 1835,
+    "dd": 1303,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "eval": {
+    "2026 Jan-Jun": [
+     95.3,
+     14
+    ],
+    "2026 Jul1-Oct16": [
+     57.7,
+     9
+    ]
+   },
+   "pass": false
+  },
+  "R5": {
+   "P0 2021-25": {
+    "n": 590,
+    "wk": 2.69,
+    "pf": 1.03,
+    "net": 2841,
+    "pm": 56,
+    "dd": 16106,
+    "saved": 5657,
+    "missed": 7994,
+    "skipped": 39
+   },
+   "P1 2026 Jan-Jun": {
+    "n": 52,
+    "wk": 2.01,
+    "pf": 2.83,
+    "net": 12796,
+    "pm": 2152,
+    "dd": 2576,
+    "saved": 0,
+    "missed": 868,
+    "skipped": 2
+   },
+   "P2 Jul1-Oct16": {
+    "n": 24,
+    "wk": 1.56,
+    "pf": 2.99,
+    "net": 5160,
+    "pm": 1454,
+    "dd": 864,
+    "saved": 84,
+    "missed": 0,
+    "skipped": 1
+   },
+   "P3 FRESH Oct17-Dec18": {
+    "n": 32,
+    "wk": 3.56,
+    "pf": 2.12,
+    "net": 5486,
+    "pm": 2651,
+    "dd": 1284,
+    "saved": 255,
+    "missed": 0,
+    "skipped": 1
+   },
+   "H2 Jul1-Dec18": {
+    "n": 56,
+    "wk": 2.29,
+    "pf": 2.43,
+    "net": 10645,
+    "pm": 1895,
+    "dd": 1284,
+    "saved": 338,
+    "missed": 0,
+    "skipped": 2
+   },
+   "eval": {
+    "2026 Jan-Jun": [
+     93.8,
+     13
+    ],
+    "2026 Jul1-Oct16": [
+     90.0,
+     9
+    ]
+   },
+   "pass": false
+  },
+  "R6": {
+   "P0 2021-25": {
+    "n": 490,
+    "wk": 2.23,
+    "pf": 1.15,
+    "net": 11233,
+    "pm": 223,
+    "dd": 9064,
+    "saved": 22393,
+    "missed": 16337,
+    "skipped": 139
+   },
+   "P1 2026 Jan-Jun": {
+    "n": 44,
+    "wk": 1.7,
+    "pf": 2.99,
+    "net": 11555,
+    "pm": 1943,
+    "dd": 1944,
+    "saved": 1173,
+    "missed": 3282,
+    "skipped": 10
+   },
+   "P2 Jul1-Oct16": {
+    "n": 25,
+    "wk": 1.62,
+    "pf": 2.9,
+    "net": 5076,
+    "pm": 1431,
+    "dd": 947,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "P3 FRESH Oct17-Dec18": {
+    "n": 32,
+    "wk": 3.56,
+    "pf": 1.92,
+    "net": 4734,
+    "pm": 2287,
+    "dd": 1303,
+    "saved": 0,
+    "missed": 497,
+    "skipped": 1
+   },
+   "H2 Jul1-Dec18": {
+    "n": 57,
+    "wk": 2.33,
+    "pf": 2.26,
+    "net": 9810,
+    "pm": 1746,
+    "dd": 1303,
+    "saved": 0,
+    "missed": 497,
+    "skipped": 1
+   },
+   "eval": {
+    "2026 Jan-Jun": [
+     95.3,
+     15
+    ],
+    "2026 Jul1-Oct16": [
+     57.7,
+     9
+    ]
+   },
+   "pass": false
+  },
+  "R7": {
+   "P0 2021-25": {
+    "n": 588,
+    "wk": 2.68,
+    "pf": 1.12,
+    "net": 10584,
+    "pm": 210,
+    "dd": 13694,
+    "saved": 7894,
+    "missed": 2487,
+    "skipped": 41
+   },
+   "P1 2026 Jan-Jun": {
+    "n": 54,
+    "wk": 2.09,
+    "pf": 2.96,
+    "net": 13664,
+    "pm": 2298,
+    "dd": 1708,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "P2 Jul1-Oct16": {
+    "n": 23,
+    "wk": 1.49,
+    "pf": 2.71,
+    "net": 4579,
+    "pm": 1291,
+    "dd": 947,
+    "saved": 0,
+    "missed": 497,
+    "skipped": 2
+   },
+   "P3 FRESH Oct17-Dec18": {
+    "n": 26,
+    "wk": 2.89,
+    "pf": 1.57,
+    "net": 2345,
+    "pm": 1133,
+    "dd": 1298,
+    "saved": 1030,
+    "missed": 3916,
+    "skipped": 7
+   },
+   "H2 Jul1-Dec18": {
+    "n": 49,
+    "wk": 2.01,
+    "pf": 2.02,
+    "net": 6924,
+    "pm": 1233,
+    "dd": 1298,
+    "saved": 1030,
+    "missed": 4413,
+    "skipped": 9
+   },
+   "eval": {
+    "2026 Jan-Jun": [
+     95.3,
+     14
+    ],
+    "2026 Jul1-Oct16": [
+     57.7,
+     11
+    ]
+   },
+   "pass": false
+  },
+  "R8": {
+   "P0 2021-25": {
+    "n": 629,
+    "wk": 2.87,
+    "pf": 1.05,
+    "net": 5177,
+    "pm": 103,
+    "dd": 15694,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "P1 2026 Jan-Jun": {
+    "n": 54,
+    "wk": 2.09,
+    "pf": 2.96,
+    "net": 13664,
+    "pm": 2298,
+    "dd": 1708,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "P2 Jul1-Oct16": {
+    "n": 25,
+    "wk": 1.62,
+    "pf": 2.9,
+    "net": 5076,
+    "pm": 1431,
+    "dd": 947,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "P3 FRESH Oct17-Dec18": {
+    "n": 33,
+    "wk": 3.67,
+    "pf": 2.02,
+    "net": 5231,
+    "pm": 2527,
+    "dd": 1303,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "H2 Jul1-Dec18": {
+    "n": 58,
+    "wk": 2.37,
+    "pf": 2.32,
+    "net": 10307,
+    "pm": 1835,
+    "dd": 1303,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "eval": {
+    "2026 Jan-Jun": [
+     95.3,
+     14
+    ],
+    "2026 Jul1-Oct16": [
+     57.7,
+     9
+    ]
+   },
+   "pass": false
+  },
+  "R9": {
+   "P0 2021-25": {
+    "n": 625,
+    "wk": 2.85,
+    "pf": 1.04,
+    "net": 4053,
+    "pm": 80,
+    "dd": 15694,
+    "saved": 263,
+    "missed": 1387,
+    "skipped": 4
+   },
+   "P1 2026 Jan-Jun": {
+    "n": 54,
+    "wk": 2.09,
+    "pf": 2.96,
+    "net": 13664,
+    "pm": 2298,
+    "dd": 1708,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "P2 Jul1-Oct16": {
+    "n": 25,
+    "wk": 1.62,
+    "pf": 2.9,
+    "net": 5076,
+    "pm": 1431,
+    "dd": 947,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "P3 FRESH Oct17-Dec18": {
+    "n": 33,
+    "wk": 3.67,
+    "pf": 2.02,
+    "net": 5231,
+    "pm": 2527,
+    "dd": 1303,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "H2 Jul1-Dec18": {
+    "n": 58,
+    "wk": 2.37,
+    "pf": 2.32,
+    "net": 10307,
+    "pm": 1835,
+    "dd": 1303,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "eval": {
+    "2026 Jan-Jun": [
+     95.3,
+     14
+    ],
+    "2026 Jul1-Oct16": [
+     57.7,
+     9
+    ]
+   },
+   "pass": false
+  },
+  "R10": {
+   "P0 2021-25": {
+    "n": 623,
+    "wk": 2.84,
+    "pf": 1.03,
+    "net": 3269,
+    "pm": 65,
+    "dd": 15694,
+    "saved": 536,
+    "missed": 2444,
+    "skipped": 6
+   },
+   "P1 2026 Jan-Jun": {
+    "n": 47,
+    "wk": 1.82,
+    "pf": 3.15,
+    "net": 12528,
+    "pm": 2107,
+    "dd": 1295,
+    "saved": 1156,
+    "missed": 2292,
+    "skipped": 7
+   },
+   "P2 Jul1-Oct16": {
+    "n": 18,
+    "wk": 1.17,
+    "pf": 2.35,
+    "net": 3039,
+    "pm": 857,
+    "dd": 786,
+    "saved": 429,
+    "missed": 2465,
+    "skipped": 7
+   },
+   "P3 FRESH Oct17-Dec18": {
+    "n": 29,
+    "wk": 3.22,
+    "pf": 1.76,
+    "net": 3512,
+    "pm": 1697,
+    "dd": 1563,
+    "saved": 510,
+    "missed": 2229,
+    "skipped": 4
+   },
+   "H2 Jul1-Dec18": {
+    "n": 47,
+    "wk": 1.92,
+    "pf": 1.95,
+    "net": 6551,
+    "pm": 1166,
+    "dd": 1563,
+    "saved": 939,
+    "missed": 4694,
+    "skipped": 11
+   },
+   "eval": {
+    "2026 Jan-Jun": [
+     96.9,
+     15
+    ],
+    "2026 Jul1-Oct16": [
+     51.3,
+     10
+    ]
+   },
+   "pass": false,
+   "note": "no ES before 2025-04-14: 2021-25 test incomplete, cannot pass"
+  },
+  "R11": {
+   "P0 2021-25": {
+    "n": 629,
+    "wk": 2.87,
+    "pf": 1.05,
+    "net": 5177,
+    "pm": 103,
+    "dd": 15694,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "P1 2026 Jan-Jun": {
+    "n": 54,
+    "wk": 2.09,
+    "pf": 2.96,
+    "net": 13664,
+    "pm": 2298,
+    "dd": 1708,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "P2 Jul1-Oct16": {
+    "n": 25,
+    "wk": 1.62,
+    "pf": 2.9,
+    "net": 5076,
+    "pm": 1431,
+    "dd": 947,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "P3 FRESH Oct17-Dec18": {
+    "n": 33,
+    "wk": 3.67,
+    "pf": 2.02,
+    "net": 5231,
+    "pm": 2527,
+    "dd": 1303,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "H2 Jul1-Dec18": {
+    "n": 58,
+    "wk": 2.37,
+    "pf": 2.32,
+    "net": 10307,
+    "pm": 1835,
+    "dd": 1303,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "eval": {
+    "2026 Jan-Jun": [
+     95.3,
+     14
+    ],
+    "2026 Jul1-Oct16": [
+     57.7,
+     9
+    ]
+   },
+   "pass": false
+  },
+  "R12": {
+   "P0 2021-25": {
+    "n": 622,
+    "wk": 2.83,
+    "pf": 1.05,
+    "net": 4962,
+    "pm": 98,
+    "dd": 15920,
+    "saved": 906,
+    "missed": 1122,
+    "skipped": 7
+   },
+   "P1 2026 Jan-Jun": {
+    "n": 54,
+    "wk": 2.09,
+    "pf": 2.96,
+    "net": 13664,
+    "pm": 2298,
+    "dd": 1708,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "P2 Jul1-Oct16": {
+    "n": 24,
+    "wk": 1.56,
+    "pf": 3.2,
+    "net": 5330,
+    "pm": 1502,
+    "dd": 947,
+    "saved": 254,
+    "missed": 0,
+    "skipped": 1
+   },
+   "P3 FRESH Oct17-Dec18": {
+    "n": 33,
+    "wk": 3.67,
+    "pf": 2.02,
+    "net": 5231,
+    "pm": 2527,
+    "dd": 1303,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "H2 Jul1-Dec18": {
+    "n": 57,
+    "wk": 2.33,
+    "pf": 2.4,
+    "net": 10561,
+    "pm": 1880,
+    "dd": 1303,
+    "saved": 254,
+    "missed": 0,
+    "skipped": 1
+   },
+   "eval": {
+    "2026 Jan-Jun": [
+     95.3,
+     14
+    ],
+    "2026 Jul1-Oct16": [
+     57.7,
+     8
+    ]
+   },
+   "pass": false
+  },
+  "R13": {
+   "P0 2021-25": {
+    "n": 616,
+    "wk": 2.81,
+    "pf": 1.04,
+    "net": 4240,
+    "pm": 84,
+    "dd": 15828,
+    "saved": 1694,
+    "missed": 2631,
+    "skipped": 13
+   },
+   "P1 2026 Jan-Jun": {
+    "n": 54,
+    "wk": 2.09,
+    "pf": 2.96,
+    "net": 13664,
+    "pm": 2298,
+    "dd": 1708,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "P2 Jul1-Oct16": {
+    "n": 24,
+    "wk": 1.56,
+    "pf": 3.2,
+    "net": 5330,
+    "pm": 1502,
+    "dd": 947,
+    "saved": 254,
+    "missed": 0,
+    "skipped": 1
+   },
+   "P3 FRESH Oct17-Dec18": {
+    "n": 33,
+    "wk": 3.67,
+    "pf": 2.02,
+    "net": 5231,
+    "pm": 2527,
+    "dd": 1303,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "H2 Jul1-Dec18": {
+    "n": 57,
+    "wk": 2.33,
+    "pf": 2.4,
+    "net": 10561,
+    "pm": 1880,
+    "dd": 1303,
+    "saved": 254,
+    "missed": 0,
+    "skipped": 1
+   },
+   "eval": {
+    "2026 Jan-Jun": [
+     95.3,
+     14
+    ],
+    "2026 Jul1-Oct16": [
+     57.7,
+     8
+    ]
+   },
+   "pass": false
+  },
+  "R14": {
+   "P0 2021-25": {
+    "n": 598,
+    "wk": 2.73,
+    "pf": 1.09,
+    "net": 8246,
+    "pm": 163,
+    "dd": 11999,
+    "saved": 6107,
+    "missed": 3038,
+    "skipped": 31
+   },
+   "P1 2026 Jan-Jun": {
+    "n": 52,
+    "wk": 2.01,
+    "pf": 3.0,
+    "net": 13425,
+    "pm": 2258,
+    "dd": 1708,
+    "saved": 258,
+    "missed": 496,
+    "skipped": 2
+   },
+   "P2 Jul1-Oct16": {
+    "n": 24,
+    "wk": 1.56,
+    "pf": 3.2,
+    "net": 5330,
+    "pm": 1502,
+    "dd": 710,
+    "saved": 255,
+    "missed": 0,
+    "skipped": 1
+   },
+   "P3 FRESH Oct17-Dec18": {
+    "n": 31,
+    "wk": 3.44,
+    "pf": 2.24,
+    "net": 5739,
+    "pm": 2773,
+    "dd": 1049,
+    "saved": 508,
+    "missed": 0,
+    "skipped": 2
+   },
+   "H2 Jul1-Dec18": {
+    "n": 55,
+    "wk": 2.25,
+    "pf": 2.57,
+    "net": 11070,
+    "pm": 1971,
+    "dd": 1049,
+    "saved": 763,
+    "missed": 0,
+    "skipped": 3
+   },
+   "eval": {
+    "2026 Jan-Jun": [
+     95.3,
+     14
+    ],
+    "2026 Jul1-Oct16": [
+     91.8,
+     9
+    ]
+   },
+   "pass": false
+  },
+  "R15": {
+   "P0 2021-25": {
+    "n": 563,
+    "wk": 2.57,
+    "pf": 1.06,
+    "net": 4978,
+    "pm": 99,
+    "dd": 10954,
+    "saved": 10540,
+    "missed": 10739,
+    "skipped": 66
+   },
+   "P1 2026 Jan-Jun": {
+    "n": 50,
+    "wk": 1.93,
+    "pf": 3.33,
+    "net": 14445,
+    "pm": 2429,
+    "dd": 1182,
+    "saved": 782,
+    "missed": 1,
+    "skipped": 4
+   },
+   "P2 Jul1-Oct16": {
+    "n": 22,
+    "wk": 1.43,
+    "pf": 3.53,
+    "net": 5554,
+    "pm": 1565,
+    "dd": 864,
+    "saved": 478,
+    "missed": 0,
+    "skipped": 3
+   },
+   "P3 FRESH Oct17-Dec18": {
+    "n": 32,
+    "wk": 3.56,
+    "pf": 2.12,
+    "net": 5486,
+    "pm": 2651,
+    "dd": 1284,
+    "saved": 255,
+    "missed": 0,
+    "skipped": 1
+   },
+   "H2 Jul1-Dec18": {
+    "n": 54,
+    "wk": 2.21,
+    "pf": 2.56,
+    "net": 11040,
+    "pm": 1965,
+    "dd": 1284,
+    "saved": 733,
+    "missed": 0,
+    "skipped": 4
+   },
+   "eval": {
+    "2026 Jan-Jun": [
+     99.2,
+     14
+    ],
+    "2026 Jul1-Oct16": [
+     90.0,
+     8
+    ]
+   },
+   "pass": false
+  },
+  "R16": {
+   "P0 2021-25": {
+    "n": 593,
+    "wk": 2.7,
+    "pf": 1.06,
+    "net": 5384,
+    "pm": 107,
+    "dd": 14580,
+    "saved": 5905,
+    "missed": 5698,
+    "skipped": 36
+   },
+   "P1 2026 Jan-Jun": {
+    "n": 48,
+    "wk": 1.86,
+    "pf": 2.91,
+    "net": 12320,
+    "pm": 2072,
+    "dd": 2334,
+    "saved": 514,
+    "missed": 1858,
+    "skipped": 6
+   },
+   "P2 Jul1-Oct16": {
+    "n": 20,
+    "wk": 1.3,
+    "pf": 2.89,
+    "net": 4097,
+    "pm": 1155,
+    "dd": 532,
+    "saved": 509,
+    "missed": 1488,
+    "skipped": 5
+   },
+   "P3 FRESH Oct17-Dec18": {
+    "n": 30,
+    "wk": 3.33,
+    "pf": 2.13,
+    "net": 5243,
+    "pm": 2533,
+    "dd": 1284,
+    "saved": 509,
+    "missed": 497,
+    "skipped": 3
+   },
+   "H2 Jul1-Dec18": {
+    "n": 50,
+    "wk": 2.05,
+    "pf": 2.38,
+    "net": 9340,
+    "pm": 1663,
+    "dd": 1284,
+    "saved": 1018,
+    "missed": 1984,
+    "skipped": 8
+   },
+   "eval": {
+    "2026 Jan-Jun": [
+     95.2,
+     14
+    ],
+    "2026 Jul1-Oct16": [
+     100.0,
+     16
+    ]
+   },
+   "pass": false
+  }
+ },
+ "BOOK": {
+  "live": {
+   "P0 2021-25": {
+    "n": 2326,
+    "wk": 10.6,
+    "pf": 1.27,
+    "net": 59336,
+    "pm": 1176,
+    "dd": 6010,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "P1 2026 Jan-Jun": {
+    "n": 226,
+    "wk": 8.74,
+    "pf": 1.23,
+    "net": 4233,
+    "pm": 712,
+    "dd": 3144,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "P2 Jul1-Oct16": {
+    "n": 144,
+    "wk": 9.33,
+    "pf": 0.97,
+    "net": -404,
+    "pm": -114,
+    "dd": 4760,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "P3 FRESH Oct17-Dec18": {
+    "n": 82,
+    "wk": 9.11,
+    "pf": 1.39,
+    "net": 2598,
+    "pm": 1255,
+    "dd": 1254,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "H2 Jul1-Dec18": {
+    "n": 226,
+    "wk": 9.25,
+    "pf": 1.11,
+    "net": 2194,
+    "pm": 391,
+    "dd": 4760,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   }
+  },
+  "R1": {
+   "P0 2021-25": {
+    "n": 2066,
+    "wk": 9.42,
+    "pf": 1.27,
+    "net": 54065,
+    "pm": 1071,
+    "dd": 5213,
+    "saved": 23679,
+    "missed": 28951,
+    "skipped": 260
+   },
+   "P1 2026 Jan-Jun": {
+    "n": 212,
+    "wk": 8.2,
+    "pf": 1.17,
+    "net": 3062,
+    "pm": 515,
+    "dd": 2563,
+    "saved": 1138,
+    "missed": 2309,
+    "skipped": 14
+   },
+   "P2 Jul1-Oct16": {
+    "n": 129,
+    "wk": 8.36,
+    "pf": 1.0,
+    "net": -22,
+    "pm": -6,
+    "dd": 4652,
+    "saved": 1273,
+    "missed": 891,
+    "skipped": 15
+   },
+   "P3 FRESH Oct17-Dec18": {
+    "n": 71,
+    "wk": 7.89,
+    "pf": 1.25,
+    "net": 1544,
+    "pm": 746,
+    "dd": 1284,
+    "saved": 405,
+    "missed": 1459,
+    "skipped": 11
+   },
+   "H2 Jul1-Dec18": {
+    "n": 200,
+    "wk": 8.19,
+    "pf": 1.09,
+    "net": 1522,
+    "pm": 271,
+    "dd": 4652,
+    "saved": 1678,
+    "missed": 2350,
+    "skipped": 26
+   },
+   "pass": false
+  },
+  "R2": {
+   "P0 2021-25": {
+    "n": 2169,
+    "wk": 9.88,
+    "pf": 1.29,
+    "net": 59004,
+    "pm": 1169,
+    "dd": 5990,
+    "saved": 15379,
+    "missed": 15711,
+    "skipped": 157
+   },
+   "P1 2026 Jan-Jun": {
+    "n": 222,
+    "wk": 8.59,
+    "pf": 1.21,
+    "net": 3936,
+    "pm": 662,
+    "dd": 3202,
+    "saved": 255,
+    "missed": 552,
+    "skipped": 4
+   },
+   "P2 Jul1-Oct16": {
+    "n": 140,
+    "wk": 9.07,
+    "pf": 0.96,
+    "net": -543,
+    "pm": -153,
+    "dd": 4764,
+    "saved": 6,
+    "missed": 146,
+    "skipped": 4
+   },
+   "P3 FRESH Oct17-Dec18": {
+    "n": 82,
+    "wk": 9.11,
+    "pf": 1.39,
+    "net": 2598,
+    "pm": 1255,
+    "dd": 1254,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "H2 Jul1-Dec18": {
+    "n": 222,
+    "wk": 9.09,
+    "pf": 1.11,
+    "net": 2055,
+    "pm": 366,
+    "dd": 4764,
+    "saved": 6,
+    "missed": 146,
+    "skipped": 4
+   },
+   "pass": false
+  },
+  "R3": {
+   "P0 2021-25": {
+    "n": 1447,
+    "wk": 6.59,
+    "pf": 1.21,
+    "net": 29663,
+    "pm": 588,
+    "dd": 5268,
+    "saved": 79341,
+    "missed": 109015,
+    "skipped": 879
+   },
+   "P1 2026 Jan-Jun": {
+    "n": 155,
+    "wk": 5.99,
+    "pf": 0.9,
+    "net": -1559,
+    "pm": -262,
+    "dd": 3144,
+    "saved": 3210,
+    "missed": 9002,
+    "skipped": 71
+   },
+   "P2 Jul1-Oct16": {
+    "n": 20,
+    "wk": 1.3,
+    "pf": 1.37,
+    "net": 571,
+    "pm": 161,
+    "dd": 1135,
+    "saved": 11365,
+    "missed": 10390,
+    "skipped": 124
+   },
+   "P3 FRESH Oct17-Dec18": {
+    "n": 76,
+    "wk": 8.44,
+    "pf": 1.47,
+    "net": 2761,
+    "pm": 1334,
+    "dd": 1254,
+    "saved": 760,
+    "missed": 597,
+    "skipped": 6
+   },
+   "H2 Jul1-Dec18": {
+    "n": 96,
+    "wk": 3.93,
+    "pf": 1.45,
+    "net": 3332,
+    "pm": 593,
+    "dd": 1254,
+    "saved": 12125,
+    "missed": 10987,
+    "skipped": 130
+   },
+   "pass": false
+  },
+  "R4": {
+   "P0 2021-25": {
+    "n": 2272,
+    "wk": 10.35,
+    "pf": 1.28,
+    "net": 60001,
+    "pm": 1189,
+    "dd": 6010,
+    "saved": 7596,
+    "missed": 6931,
+    "skipped": 54
+   },
+   "P1 2026 Jan-Jun": {
+    "n": 224,
+    "wk": 8.66,
+    "pf": 1.25,
+    "net": 4564,
+    "pm": 768,
+    "dd": 2984,
+    "saved": 331,
+    "missed": 0,
+    "skipped": 2
+   },
+   "P2 Jul1-Oct16": {
+    "n": 139,
+    "wk": 9.01,
+    "pf": 0.98,
+    "net": -248,
+    "pm": -70,
+    "dd": 4507,
+    "saved": 761,
+    "missed": 605,
+    "skipped": 5
+   },
+   "P3 FRESH Oct17-Dec18": {
+    "n": 82,
+    "wk": 9.11,
+    "pf": 1.39,
+    "net": 2598,
+    "pm": 1255,
+    "dd": 1254,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "H2 Jul1-Dec18": {
+    "n": 221,
+    "wk": 9.05,
+    "pf": 1.13,
+    "net": 2350,
+    "pm": 418,
+    "dd": 4507,
+    "saved": 761,
+    "missed": 605,
+    "skipped": 5
+   },
+   "pass": true
+  },
+  "R5": {
+   "P0 2021-25": {
+    "n": 2068,
+    "wk": 9.42,
+    "pf": 1.28,
+    "net": 54290,
+    "pm": 1076,
+    "dd": 5158,
+    "saved": 27019,
+    "missed": 32066,
+    "skipped": 258
+   },
+   "P1 2026 Jan-Jun": {
+    "n": 197,
+    "wk": 7.62,
+    "pf": 1.13,
+    "net": 2064,
+    "pm": 347,
+    "dd": 3267,
+    "saved": 2414,
+    "missed": 4583,
+    "skipped": 29
+   },
+   "P2 Jul1-Oct16": {
+    "n": 128,
+    "wk": 8.3,
+    "pf": 0.97,
+    "net": -318,
+    "pm": -90,
+    "dd": 4468,
+    "saved": 1402,
+    "missed": 1317,
+    "skipped": 16
+   },
+   "P3 FRESH Oct17-Dec18": {
+    "n": 72,
+    "wk": 8.0,
+    "pf": 1.24,
+    "net": 1440,
+    "pm": 696,
+    "dd": 1284,
+    "saved": 555,
+    "missed": 1713,
+    "skipped": 10
+   },
+   "H2 Jul1-Dec18": {
+    "n": 200,
+    "wk": 8.19,
+    "pf": 1.06,
+    "net": 1122,
+    "pm": 200,
+    "dd": 4468,
+    "saved": 1957,
+    "missed": 3029,
+    "skipped": 26
+   },
+   "pass": false
+  },
+  "R6": {
+   "P0 2021-25": {
+    "n": 1914,
+    "wk": 8.72,
+    "pf": 1.28,
+    "net": 51945,
+    "pm": 1029,
+    "dd": 6609,
+    "saved": 37260,
+    "missed": 44651,
+    "skipped": 412
+   },
+   "P1 2026 Jan-Jun": {
+    "n": 179,
+    "wk": 6.92,
+    "pf": 1.27,
+    "net": 3900,
+    "pm": 656,
+    "dd": 2127,
+    "saved": 4268,
+    "missed": 4601,
+    "skipped": 47
+   },
+   "P2 Jul1-Oct16": {
+    "n": 129,
+    "wk": 8.36,
+    "pf": 1.15,
+    "net": 1597,
+    "pm": 450,
+    "dd": 3326,
+    "saved": 2596,
+    "missed": 595,
+    "skipped": 15
+   },
+   "P3 FRESH Oct17-Dec18": {
+    "n": 78,
+    "wk": 8.67,
+    "pf": 1.32,
+    "net": 2086,
+    "pm": 1008,
+    "dd": 1254,
+    "saved": 154,
+    "missed": 666,
+    "skipped": 4
+   },
+   "H2 Jul1-Dec18": {
+    "n": 207,
+    "wk": 8.47,
+    "pf": 1.22,
+    "net": 3683,
+    "pm": 656,
+    "dd": 3326,
+    "saved": 2750,
+    "missed": 1261,
+    "skipped": 19
+   },
+   "pass": false
+  },
+  "R7": {
+   "P0 2021-25": {
+    "n": 2077,
+    "wk": 9.47,
+    "pf": 1.25,
+    "net": 48878,
+    "pm": 969,
+    "dd": 6282,
+    "saved": 24450,
+    "missed": 34908,
+    "skipped": 249
+   },
+   "P1 2026 Jan-Jun": {
+    "n": 201,
+    "wk": 7.77,
+    "pf": 1.35,
+    "net": 5435,
+    "pm": 914,
+    "dd": 2318,
+    "saved": 3197,
+    "missed": 1994,
+    "skipped": 25
+   },
+   "P2 Jul1-Oct16": {
+    "n": 143,
+    "wk": 9.27,
+    "pf": 0.96,
+    "net": -560,
+    "pm": -158,
+    "dd": 4781,
+    "saved": 0,
+    "missed": 156,
+    "skipped": 1
+   },
+   "P3 FRESH Oct17-Dec18": {
+    "n": 63,
+    "wk": 7.0,
+    "pf": 1.34,
+    "net": 1580,
+    "pm": 763,
+    "dd": 1254,
+    "saved": 1906,
+    "missed": 2925,
+    "skipped": 19
+   },
+   "H2 Jul1-Dec18": {
+    "n": 206,
+    "wk": 8.43,
+    "pf": 1.06,
+    "net": 1020,
+    "pm": 182,
+    "dd": 4781,
+    "saved": 1906,
+    "missed": 3081,
+    "skipped": 20
+   },
+   "pass": false
+  },
+  "R8": {
+   "P0 2021-25": {
+    "n": 2234,
+    "wk": 10.18,
+    "pf": 1.28,
+    "net": 59696,
+    "pm": 1183,
+    "dd": 5450,
+    "saved": 7642,
+    "missed": 7283,
+    "skipped": 92
+   },
+   "P1 2026 Jan-Jun": {
+    "n": 218,
+    "wk": 8.43,
+    "pf": 1.23,
+    "net": 4231,
+    "pm": 712,
+    "dd": 2638,
+    "saved": 562,
+    "missed": 564,
+    "skipped": 8
+   },
+   "P2 Jul1-Oct16": {
+    "n": 135,
+    "wk": 8.75,
+    "pf": 1.02,
+    "net": 187,
+    "pm": 53,
+    "dd": 4520,
+    "saved": 791,
+    "missed": 201,
+    "skipped": 9
+   },
+   "P3 FRESH Oct17-Dec18": {
+    "n": 77,
+    "wk": 8.56,
+    "pf": 1.43,
+    "net": 2690,
+    "pm": 1300,
+    "dd": 1254,
+    "saved": 304,
+    "missed": 212,
+    "skipped": 5
+   },
+   "H2 Jul1-Dec18": {
+    "n": 212,
+    "wk": 8.68,
+    "pf": 1.16,
+    "net": 2877,
+    "pm": 512,
+    "dd": 4520,
+    "saved": 1095,
+    "missed": 412,
+    "skipped": 14
+   },
+   "pass": false
+  },
+  "R9": {
+   "P0 2021-25": {
+    "n": 2324,
+    "wk": 10.59,
+    "pf": 1.27,
+    "net": 59209,
+    "pm": 1173,
+    "dd": 6010,
+    "saved": 33,
+    "missed": 160,
+    "skipped": 2
+   },
+   "P1 2026 Jan-Jun": {
+    "n": 226,
+    "wk": 8.74,
+    "pf": 1.23,
+    "net": 4233,
+    "pm": 712,
+    "dd": 3144,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "P2 Jul1-Oct16": {
+    "n": 144,
+    "wk": 9.33,
+    "pf": 0.97,
+    "net": -404,
+    "pm": -114,
+    "dd": 4760,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "P3 FRESH Oct17-Dec18": {
+    "n": 82,
+    "wk": 9.11,
+    "pf": 1.39,
+    "net": 2598,
+    "pm": 1255,
+    "dd": 1254,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "H2 Jul1-Dec18": {
+    "n": 226,
+    "wk": 9.25,
+    "pf": 1.11,
+    "net": 2194,
+    "pm": 391,
+    "dd": 4760,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "pass": false
+  },
+  "R11": {
+   "P0 2021-25": {
+    "n": 2268,
+    "wk": 10.34,
+    "pf": 1.28,
+    "net": 60811,
+    "pm": 1205,
+    "dd": 5646,
+    "saved": 2967,
+    "missed": 1492,
+    "skipped": 58
+   },
+   "P1 2026 Jan-Jun": {
+    "n": 225,
+    "wk": 8.7,
+    "pf": 1.22,
+    "net": 4204,
+    "pm": 707,
+    "dd": 3173,
+    "saved": 0,
+    "missed": 29,
+    "skipped": 1
+   },
+   "P2 Jul1-Oct16": {
+    "n": 139,
+    "wk": 9.01,
+    "pf": 0.97,
+    "net": -379,
+    "pm": -107,
+    "dd": 4785,
+    "saved": 82,
+    "missed": 57,
+    "skipped": 5
+   },
+   "P3 FRESH Oct17-Dec18": {
+    "n": 81,
+    "wk": 9.0,
+    "pf": 1.4,
+    "net": 2649,
+    "pm": 1280,
+    "dd": 1254,
+    "saved": 51,
+    "missed": 0,
+    "skipped": 1
+   },
+   "H2 Jul1-Dec18": {
+    "n": 220,
+    "wk": 9.01,
+    "pf": 1.12,
+    "net": 2270,
+    "pm": 404,
+    "dd": 4785,
+    "saved": 133,
+    "missed": 57,
+    "skipped": 6
+   },
+   "pass": false
+  },
+  "R12": {
+   "P0 2021-25": {
+    "n": 2095,
+    "wk": 9.55,
+    "pf": 1.27,
+    "net": 55702,
+    "pm": 1104,
+    "dd": 5517,
+    "saved": 13978,
+    "missed": 17612,
+    "skipped": 231
+   },
+   "P1 2026 Jan-Jun": {
+    "n": 210,
+    "wk": 8.12,
+    "pf": 1.23,
+    "net": 4103,
+    "pm": 690,
+    "dd": 2927,
+    "saved": 619,
+    "missed": 749,
+    "skipped": 16
+   },
+   "P2 Jul1-Oct16": {
+    "n": 125,
+    "wk": 8.1,
+    "pf": 0.96,
+    "net": -518,
+    "pm": -146,
+    "dd": 4825,
+    "saved": 479,
+    "missed": 593,
+    "skipped": 19
+   },
+   "P3 FRESH Oct17-Dec18": {
+    "n": 69,
+    "wk": 7.67,
+    "pf": 1.3,
+    "net": 1828,
+    "pm": 883,
+    "dd": 1551,
+    "saved": 567,
+    "missed": 1337,
+    "skipped": 13
+   },
+   "H2 Jul1-Dec18": {
+    "n": 194,
+    "wk": 7.94,
+    "pf": 1.07,
+    "net": 1309,
+    "pm": 233,
+    "dd": 4825,
+    "saved": 1046,
+    "missed": 1930,
+    "skipped": 32
+   },
+   "pass": false
+  },
+  "R13": {
+   "P0 2021-25": {
+    "n": 2225,
+    "wk": 10.14,
+    "pf": 1.3,
+    "net": 62037,
+    "pm": 1229,
+    "dd": 5762,
+    "saved": 10065,
+    "missed": 7363,
+    "skipped": 101
+   },
+   "P1 2026 Jan-Jun": {
+    "n": 224,
+    "wk": 8.66,
+    "pf": 1.21,
+    "net": 3923,
+    "pm": 660,
+    "dd": 2961,
+    "saved": 182,
+    "missed": 493,
+    "skipped": 2
+   },
+   "P2 Jul1-Oct16": {
+    "n": 140,
+    "wk": 9.07,
+    "pf": 0.96,
+    "net": -475,
+    "pm": -134,
+    "dd": 4783,
+    "saved": 6,
+    "missed": 78,
+    "skipped": 4
+   },
+   "P3 FRESH Oct17-Dec18": {
+    "n": 82,
+    "wk": 9.11,
+    "pf": 1.39,
+    "net": 2598,
+    "pm": 1255,
+    "dd": 1254,
+    "saved": 0,
+    "missed": 0,
+    "skipped": 0
+   },
+   "H2 Jul1-Dec18": {
+    "n": 222,
+    "wk": 9.09,
+    "pf": 1.11,
+    "net": 2123,
+    "pm": 378,
+    "dd": 4783,
+    "saved": 6,
+    "missed": 78,
+    "skipped": 4
+   },
+   "pass": false
+  },
+  "R14": {
+   "P0 2021-25": {
+    "n": 2276,
+    "wk": 10.37,
+    "pf": 1.27,
+    "net": 57314,
+    "pm": 1136,
+    "dd": 5773,
+    "saved": 6515,
+    "missed": 8537,
+    "skipped": 50
+   },
+   "P1 2026 Jan-Jun": {
+    "n": 223,
+    "wk": 8.62,
+    "pf": 1.23,
+    "net": 4185,
+    "pm": 704,
+    "dd": 3144,
+    "saved": 446,
+    "missed": 493,
+    "skipped": 3
+   },
+   "P2 Jul1-Oct16": {
+    "n": 142,
+    "wk": 9.2,
+    "pf": 0.99,
+    "net": -85,
+    "pm": -24,
+    "dd": 4441,
+    "saved": 319,
+    "missed": 0,
+    "skipped": 2
+   },
+   "P3 FRESH Oct17-Dec18": {
+    "n": 80,
+    "wk": 8.89,
+    "pf": 1.41,
+    "net": 2580,
+    "pm": 1247,
+    "dd": 1060,
+    "saved": 250,
+    "missed": 268,
+    "skipped": 2
+   },
+   "H2 Jul1-Dec18": {
+    "n": 222,
+    "wk": 9.09,
+    "pf": 1.13,
+    "net": 2496,
+    "pm": 444,
+    "dd": 4441,
+    "saved": 570,
+    "missed": 268,
+    "skipped": 4
+   },
+   "pass": false
+  },
+  "R15": {
+   "P0 2021-25": {
+    "n": 2165,
+    "wk": 9.87,
+    "pf": 1.23,
+    "net": 47750,
+    "pm": 946,
+    "dd": 5856,
+    "saved": 13888,
+    "missed": 25475,
+    "skipped": 161
+   },
+   "P1 2026 Jan-Jun": {
+    "n": 217,
+    "wk": 8.39,
+    "pf": 1.27,
+    "net": 4759,
+    "pm": 800,
+    "dd": 2843,
+    "saved": 1010,
+    "missed": 484,
+    "skipped": 9
+   },
+   "P2 Jul1-Oct16": {
+    "n": 135,
+    "wk": 8.75,
+    "pf": 0.99,
+    "net": -123,
+    "pm": -35,
+    "dd": 4210,
+    "saved": 823,
+    "missed": 542,
+    "skipped": 9
+   },
+   "P3 FRESH Oct17-Dec18": {
+    "n": 81,
+    "wk": 9.0,
+    "pf": 1.39,
+    "net": 2550,
+    "pm": 1232,
+    "dd": 1254,
+    "saved": 0,
+    "missed": 48,
+    "skipped": 1
+   },
+   "H2 Jul1-Dec18": {
+    "n": 216,
+    "wk": 8.84,
+    "pf": 1.13,
+    "net": 2427,
+    "pm": 432,
+    "dd": 4210,
+    "saved": 823,
+    "missed": 590,
+    "skipped": 10
+   },
+   "pass": false
+  },
+  "R16": {
+   "P0 2021-25": {
+    "n": 1816,
+    "wk": 8.28,
+    "pf": 1.21,
+    "net": 37495,
+    "pm": 743,
+    "dd": 6038,
+    "saved": 43178,
+    "missed": 65019,
+    "skipped": 510
+   },
+   "P1 2026 Jan-Jun": {
+    "n": 149,
+    "wk": 5.76,
+    "pf": 1.17,
+    "net": 2160,
+    "pm": 363,
+    "dd": 2661,
+    "saved": 6000,
+    "missed": 8072,
+    "skipped": 77
+   },
+   "P2 Jul1-Oct16": {
+    "n": 89,
+    "wk": 5.77,
+    "pf": 0.73,
+    "net": -2576,
+    "pm": -726,
+    "dd": 5324,
+    "saved": 3253,
+    "missed": 5425,
+    "skipped": 55
+   },
+   "P3 FRESH Oct17-Dec18": {
+    "n": 49,
+    "wk": 5.44,
+    "pf": 0.98,
+    "net": -104,
+    "pm": -50,
+    "dd": 1665,
+    "saved": 2070,
+    "missed": 4771,
+    "skipped": 33
+   },
+   "H2 Jul1-Dec18": {
+    "n": 138,
+    "wk": 5.65,
+    "pf": 0.81,
+    "net": -2680,
+    "pm": -477,
+    "dd": 5324,
+    "saved": 5322,
+    "missed": 10196,
+    "skipped": 88
+   },
+   "pass": false
+  }
+ }
+}
