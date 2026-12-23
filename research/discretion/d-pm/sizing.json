@@ -1,0 +1,6678 @@
+{
+ "paths": 2000,
+ "variants_tested": 30,
+ "cells": {
+  "ATLAS|FLAT|2021-25": {
+   "B50": {
+    "avg_risk": 468.0,
+    "mult_avg": {
+     "ATLAS": 1.0
+    },
+    "eval_pass": 0.323,
+    "first_payout": 0.048,
+    "first_payout_days": 30.0,
+    "blown_before_payout": 0.952,
+    "biz_usd_month": -24.0,
+    "biz_blowups_6m": 7.73,
+    "biz_p_paid": 0.323,
+    "biz_p_loss": 0.681
+   },
+   "B25": {
+    "avg_risk": 215.0,
+    "mult_avg": {
+     "ATLAS": 1.0
+    },
+    "eval_pass": 0.303,
+    "first_payout": 0.042,
+    "first_payout_days": 31.0,
+    "blown_before_payout": 0.957,
+    "biz_usd_month": -36.0,
+    "biz_blowups_6m": 7.18,
+    "biz_p_paid": 0.306,
+    "biz_p_loss": 0.701
+   },
+   "R25": {
+    "avg_risk": 215.0,
+    "mult_avg": {
+     "ATLAS": 1.0
+    },
+    "eval_pass": 0.047,
+    "first_payout": 0.01,
+    "first_payout_days": 61.0,
+    "blown_before_payout": 0.873,
+    "biz_usd_month": -75.0,
+    "biz_blowups_6m": 5.09,
+    "biz_p_paid": 0.069,
+    "biz_p_loss": 0.936
+   },
+   "F25": {
+    "avg_risk": 215.0,
+    "mult_avg": {
+     "ATLAS": 1.0
+    },
+    "eval_pass": null,
+    "first_payout": 0.155,
+    "first_payout_days": 22.0,
+    "blown_before_payout": 0.844
+   }
+  },
+  "ATLAS|VOL|2021-25": {
+   "B50": {
+    "avg_risk": 129.0,
+    "mult_avg": {
+     "ATLAS": 0.312
+    },
+    "eval_pass": 0.184,
+    "first_payout": 0.046,
+    "first_payout_days": 91.0,
+    "blown_before_payout": 0.428,
+    "biz_usd_month": -21.0,
+    "biz_blowups_6m": 0.97,
+    "biz_p_paid": 0.063,
+    "biz_p_loss": 0.937
+   },
+   "B25": {
+    "avg_risk": 81.0,
+    "mult_avg": {
+     "ATLAS": 0.312
+    },
+    "eval_pass": 0.237,
+    "first_payout": 0.065,
+    "first_payout_days": 86.0,
+    "blown_before_payout": 0.572,
+    "biz_usd_month": -14.0,
+    "biz_blowups_6m": 1.22,
+    "biz_p_paid": 0.111,
+    "biz_p_loss": 0.889
+   },
+   "R25": {
+    "avg_risk": 81.0,
+    "mult_avg": {
+     "ATLAS": 0.312
+    },
+    "eval_pass": 0.073,
+    "first_payout": 0.021,
+    "first_payout_days": 113.0,
+    "blown_before_payout": 0.467,
+    "biz_usd_month": -28.0,
+    "biz_blowups_6m": 1.05,
+    "biz_p_paid": 0.028,
+    "biz_p_loss": 0.973
+   },
+   "F25": {
+    "avg_risk": 81.0,
+    "mult_avg": {
+     "ATLAS": 0.312
+    },
+    "eval_pass": null,
+    "first_payout": 0.312,
+    "first_payout_days": 54.0,
+    "blown_before_payout": 0.578
+   }
+  },
+  "ATLAS|KELLY|2021-25": {
+   "B50": {
+    "avg_risk": 118.0,
+    "mult_avg": {
+     "ATLAS": 0.284
+    },
+    "eval_pass": 0.158,
+    "first_payout": 0.031,
+    "first_payout_days": 98.0,
+    "blown_before_payout": 0.355,
+    "biz_usd_month": -22.0,
+    "biz_blowups_6m": 0.81,
+    "biz_p_paid": 0.047,
+    "biz_p_loss": 0.953
+   },
+   "B25": {
+    "avg_risk": 79.0,
+    "mult_avg": {
+     "ATLAS": 0.284
+    },
+    "eval_pass": 0.25,
+    "first_payout": 0.072,
+    "first_payout_days": 92.0,
+    "blown_before_payout": 0.505,
+    "biz_usd_month": -14.0,
+    "biz_blowups_6m": 1.1,
+    "biz_p_paid": 0.113,
+    "biz_p_loss": 0.887
+   },
+   "R25": {
+    "avg_risk": 79.0,
+    "mult_avg": {
+     "ATLAS": 0.284
+    },
+    "eval_pass": 0.093,
+    "first_payout": 0.025,
+    "first_payout_days": 101.0,
+    "blown_before_payout": 0.429,
+    "biz_usd_month": -27.0,
+    "biz_blowups_6m": 0.95,
+    "biz_p_paid": 0.025,
+    "biz_p_loss": 0.975
+   },
+   "F25": {
+    "avg_risk": 79.0,
+    "mult_avg": {
+     "ATLAS": 0.284
+    },
+    "eval_pass": null,
+    "first_payout": 0.346,
+    "first_payout_days": 50.0,
+    "blown_before_payout": 0.531
+   }
+  },
+  "IBX|FLAT|2021-25": {
+   "B50": {
+    "avg_risk": 413.0,
+    "mult_avg": {
+     "IBX": 1.0
+    },
+    "eval_pass": 0.28,
+    "first_payout": 0.159,
+    "first_payout_days": 92.0,
+    "blown_before_payout": 0.351,
+    "biz_usd_month": 18.0,
+    "biz_blowups_6m": 0.67,
+    "biz_p_paid": 0.215,
+    "biz_p_loss": 0.784
+   },
+   "B25": {
+    "avg_risk": 221.0,
+    "mult_avg": {
+     "IBX": 1.0
+    },
+    "eval_pass": 0.268,
+    "first_payout": 0.161,
+    "first_payout_days": 94.0,
+    "blown_before_payout": 0.314,
+    "biz_usd_month": 3.0,
+    "biz_blowups_6m": 0.58,
+    "biz_p_paid": 0.205,
+    "biz_p_loss": 0.795
+   },
+   "R25": {
+    "avg_risk": 221.0,
+    "mult_avg": {
+     "IBX": 1.0
+    },
+    "eval_pass": 0.251,
+    "first_payout": 0.102,
+    "first_payout_days": 117.0,
+    "blown_before_payout": 0.312,
+    "biz_usd_month": -12.0,
+    "biz_blowups_6m": 0.56,
+    "biz_p_paid": 0.076,
+    "biz_p_loss": 0.923
+   },
+   "F25": {
+    "avg_risk": 221.0,
+    "mult_avg": {
+     "IBX": 1.0
+    },
+    "eval_pass": null,
+    "first_payout": 0.577,
+    "first_payout_days": 53.0,
+    "blown_before_payout": 0.34
+   }
+  },
+  "IBX|VOL|2021-25": {
+   "B50": {
+    "avg_risk": 382.0,
+    "mult_avg": {
+     "IBX": 0.927
+    },
+    "eval_pass": 0.264,
+    "first_payout": 0.159,
+    "first_payout_days": 97.0,
+    "blown_before_payout": 0.289,
+    "biz_usd_month": 10.0,
+    "biz_blowups_6m": 0.56,
+    "biz_p_paid": 0.192,
+    "biz_p_loss": 0.808
+   },
+   "B25": {
+    "avg_risk": 215.0,
+    "mult_avg": {
+     "IBX": 0.927
+    },
+    "eval_pass": 0.222,
+    "first_payout": 0.119,
+    "first_payout_days": 95.0,
+    "blown_before_payout": 0.297,
+    "biz_usd_month": -3.0,
+    "biz_blowups_6m": 0.56,
+    "biz_p_paid": 0.157,
+    "biz_p_loss": 0.844
+   },
+   "R25": {
+    "avg_risk": 215.0,
+    "mult_avg": {
+     "IBX": 0.927
+    },
+    "eval_pass": 0.213,
+    "first_payout": 0.073,
+    "first_payout_days": 121.0,
+    "blown_before_payout": 0.288,
+    "biz_usd_month": -17.0,
+    "biz_blowups_6m": 0.55,
+    "biz_p_paid": 0.053,
+    "biz_p_loss": 0.947
+   },
+   "F25": {
+    "avg_risk": 215.0,
+    "mult_avg": {
+     "IBX": 0.927
+    },
+    "eval_pass": null,
+    "first_payout": 0.54,
+    "first_payout_days": 56.0,
+    "blown_before_payout": 0.349
+   }
+  },
+  "IBX|KELLY|2021-25": {
+   "B50": {
+    "avg_risk": 202.0,
+    "mult_avg": {
+     "IBX": 0.288
+    },
+    "eval_pass": 0.005,
+    "first_payout": 0.0,
+    "first_payout_days": null,
+    "blown_before_payout": 0.007,
+    "biz_usd_month": -16.0,
+    "biz_blowups_6m": 0.04,
+    "biz_p_paid": 0.001,
+    "biz_p_loss": 1.0
+   },
+   "B25": {
+    "avg_risk": 192.0,
+    "mult_avg": {
+     "IBX": 0.288
+    },
+    "eval_pass": 0.149,
+    "first_payout": 0.08,
+    "first_payout_days": 106.5,
+    "blown_before_payout": 0.163,
+    "biz_usd_month": -9.0,
+    "biz_blowups_6m": 0.38,
+    "biz_p_paid": 0.076,
+    "biz_p_loss": 0.924
+   },
+   "R25": {
+    "avg_risk": 192.0,
+    "mult_avg": {
+     "IBX": 0.288
+    },
+    "eval_pass": 0.139,
+    "first_payout": 0.04,
+    "first_payout_days": 127.5,
+    "blown_before_payout": 0.163,
+    "biz_usd_month": -20.0,
+    "biz_blowups_6m": 0.37,
+    "biz_p_paid": 0.018,
+    "biz_p_loss": 0.982
+   },
+   "F25": {
+    "avg_risk": 192.0,
+    "mult_avg": {
+     "IBX": 0.288
+    },
+    "eval_pass": null,
+    "first_payout": 0.509,
+    "first_payout_days": 71.0,
+    "blown_before_payout": 0.255
+   }
+  },
+  "A-|FLAT|2021-25": {
+   "B50": {
+    "avg_risk": 427.0,
+    "mult_avg": {
+     "A-": 1.0
+    },
+    "eval_pass": 0.444,
+    "first_payout": 0.183,
+    "first_payout_days": 45.0,
+    "blown_before_payout": 0.797,
+    "biz_usd_month": 129.0,
+    "biz_blowups_6m": 2.74,
+    "biz_p_paid": 0.508,
+    "biz_p_loss": 0.501
+   },
+   "B25": {
+    "avg_risk": 239.0,
+    "mult_avg": {
+     "A-": 1.0
+    },
+    "eval_pass": 0.444,
+    "first_payout": 0.177,
+    "first_payout_days": 47.0,
+    "blown_before_payout": 0.806,
+    "biz_usd_month": 47.0,
+    "biz_blowups_6m": 2.64,
+    "biz_p_paid": 0.479,
+    "biz_p_loss": 0.544
+   },
+   "R25": {
+    "avg_risk": 239.0,
+    "mult_avg": {
+     "A-": 1.0
+    },
+    "eval_pass": 0.173,
+    "first_payout": 0.071,
+    "first_payout_days": 65.0,
+    "blown_before_payout": 0.694,
+    "biz_usd_month": 22.0,
+    "biz_blowups_6m": 1.97,
+    "biz_p_paid": 0.188,
+    "biz_p_loss": 0.812
+   },
+   "F25": {
+    "avg_risk": 239.0,
+    "mult_avg": {
+     "A-": 1.0
+    },
+    "eval_pass": null,
+    "first_payout": 0.423,
+    "first_payout_days": 26.0,
+    "blown_before_payout": 0.569
+   }
+  },
+  "A-|VOL|2021-25": {
+   "B50": {
+    "avg_risk": 242.0,
+    "mult_avg": {
+     "A-": 0.471
+    },
+    "eval_pass": 0.354,
+    "first_payout": 0.219,
+    "first_payout_days": 88.5,
+    "blown_before_payout": 0.303,
+    "biz_usd_month": 42.0,
+    "biz_blowups_6m": 0.56,
+    "biz_p_paid": 0.295,
+    "biz_p_loss": 0.705
+   },
+   "B25": {
+    "avg_risk": 206.0,
+    "mult_avg": {
+     "A-": 0.471
+    },
+    "eval_pass": 0.455,
+    "first_payout": 0.226,
+    "first_payout_days": 62.0,
+    "blown_before_payout": 0.7,
+    "biz_usd_month": 47.0,
+    "biz_blowups_6m": 1.77,
+    "biz_p_paid": 0.466,
+    "biz_p_loss": 0.541
+   },
+   "R25": {
+    "avg_risk": 206.0,
+    "mult_avg": {
+     "A-": 0.471
+    },
+    "eval_pass": 0.212,
+    "first_payout": 0.101,
+    "first_payout_days": 80.0,
+    "blown_before_payout": 0.598,
+    "biz_usd_month": 16.0,
+    "biz_blowups_6m": 1.38,
+    "biz_p_paid": 0.2,
+    "biz_p_loss": 0.8
+   },
+   "F25": {
+    "avg_risk": 206.0,
+    "mult_avg": {
+     "A-": 0.471
+    },
+    "eval_pass": null,
+    "first_payout": 0.488,
+    "first_payout_days": 31.0,
+    "blown_before_payout": 0.503
+   }
+  },
+  "A-|KELLY|2021-25": {
+   "B50": {
+    "avg_risk": 217.0,
+    "mult_avg": {
+     "A-": 0.284
+    },
+    "eval_pass": 0.291,
+    "first_payout": 0.176,
+    "first_payout_days": 100.0,
+    "blown_before_payout": 0.185,
+    "biz_usd_month": 24.0,
+    "biz_blowups_6m": 0.35,
+    "biz_p_paid": 0.216,
+    "biz_p_loss": 0.784
+   },
+   "B25": {
+    "avg_risk": 205.0,
+    "mult_avg": {
+     "A-": 0.284
+    },
+    "eval_pass": 0.466,
+    "first_payout": 0.232,
+    "first_payout_days": 63.0,
+    "blown_before_payout": 0.685,
+    "biz_usd_month": 46.0,
+    "biz_blowups_6m": 1.68,
+    "biz_p_paid": 0.455,
+    "biz_p_loss": 0.55
+   },
+   "R25": {
+    "avg_risk": 205.0,
+    "mult_avg": {
+     "A-": 0.284
+    },
+    "eval_pass": 0.212,
+    "first_payout": 0.099,
+    "first_payout_days": 79.5,
+    "blown_before_payout": 0.577,
+    "biz_usd_month": 16.0,
+    "biz_blowups_6m": 1.32,
+    "biz_p_paid": 0.201,
+    "biz_p_loss": 0.799
+   },
+   "F25": {
+    "avg_risk": 205.0,
+    "mult_avg": {
+     "A-": 0.284
+    },
+    "eval_pass": null,
+    "first_payout": 0.491,
+    "first_payout_days": 32.0,
+    "blown_before_payout": 0.5
+   }
+  },
+  "RG|FLAT|2021-25": {
+   "B50": {
+    "avg_risk": 433.0,
+    "mult_avg": {
+     "RG": 1.0
+    },
+    "eval_pass": 0.291,
+    "first_payout": 0.033,
+    "first_payout_days": 59.0,
+    "blown_before_payout": 0.922,
+    "biz_usd_month": -39.0,
+    "biz_blowups_6m": 3.82,
+    "biz_p_paid": 0.131,
+    "biz_p_loss": 0.87
+   },
+   "B25": {
+    "avg_risk": 234.0,
+    "mult_avg": {
+     "RG": 1.0
+    },
+    "eval_pass": 0.309,
+    "first_payout": 0.033,
+    "first_payout_days": 72.0,
+    "blown_before_payout": 0.908,
+    "biz_usd_month": -31.0,
+    "biz_blowups_6m": 3.5,
+    "biz_p_paid": 0.126,
+    "biz_p_loss": 0.879
+   },
+   "R25": {
+    "avg_risk": 234.0,
+    "mult_avg": {
+     "RG": 1.0
+    },
+    "eval_pass": 0.009,
+    "first_payout": 0.004,
+    "first_payout_days": 73.0,
+    "blown_before_payout": 0.72,
+    "biz_usd_month": -47.0,
+    "biz_blowups_6m": 2.27,
+    "biz_p_paid": 0.014,
+    "biz_p_loss": 0.986
+   },
+   "F25": {
+    "avg_risk": 234.0,
+    "mult_avg": {
+     "RG": 1.0
+    },
+    "eval_pass": null,
+    "first_payout": 0.152,
+    "first_payout_days": 42.5,
+    "blown_before_payout": 0.774
+   }
+  },
+  "RG|VOL|2021-25": {
+   "B50": {
+    "avg_risk": 208.0,
+    "mult_avg": {
+     "RG": 0.379
+    },
+    "eval_pass": 0.287,
+    "first_payout": 0.074,
+    "first_payout_days": 95.0,
+    "blown_before_payout": 0.45,
+    "biz_usd_month": -7.0,
+    "biz_blowups_6m": 0.88,
+    "biz_p_paid": 0.095,
+    "biz_p_loss": 0.905
+   },
+   "B25": {
+    "avg_risk": 177.0,
+    "mult_avg": {
+     "RG": 0.379
+    },
+    "eval_pass": 0.321,
+    "first_payout": 0.07,
+    "first_payout_days": 76.0,
+    "blown_before_payout": 0.753,
+    "biz_usd_month": -14.0,
+    "biz_blowups_6m": 2.04,
+    "biz_p_paid": 0.143,
+    "biz_p_loss": 0.859
+   },
+   "R25": {
+    "avg_risk": 177.0,
+    "mult_avg": {
+     "RG": 0.379
+    },
+    "eval_pass": 0.037,
+    "first_payout": 0.011,
+    "first_payout_days": 74.0,
+    "blown_before_payout": 0.571,
+    "biz_usd_month": -28.0,
+    "biz_blowups_6m": 1.43,
+    "biz_p_paid": 0.034,
+    "biz_p_loss": 0.966
+   },
+   "F25": {
+    "avg_risk": 177.0,
+    "mult_avg": {
+     "RG": 0.379
+    },
+    "eval_pass": null,
+    "first_payout": 0.234,
+    "first_payout_days": 43.0,
+    "blown_before_payout": 0.672
+   }
+  },
+  "RG|KELLY|2021-25": {
+   "B50": {
+    "avg_risk": 191.0,
+    "mult_avg": {
+     "RG": 0.284
+    },
+    "eval_pass": 0.215,
+    "first_payout": 0.058,
+    "first_payout_days": 98.0,
+    "blown_before_payout": 0.333,
+    "biz_usd_month": -9.0,
+    "biz_blowups_6m": 0.68,
+    "biz_p_paid": 0.081,
+    "biz_p_loss": 0.919
+   },
+   "B25": {
+    "avg_risk": 174.0,
+    "mult_avg": {
+     "RG": 0.284
+    },
+    "eval_pass": 0.304,
+    "first_payout": 0.066,
+    "first_payout_days": 82.0,
+    "blown_before_payout": 0.734,
+    "biz_usd_month": -16.0,
+    "biz_blowups_6m": 1.93,
+    "biz_p_paid": 0.125,
+    "biz_p_loss": 0.877
+   },
+   "R25": {
+    "avg_risk": 174.0,
+    "mult_avg": {
+     "RG": 0.284
+    },
+    "eval_pass": 0.033,
+    "first_payout": 0.009,
+    "first_payout_days": 75.0,
+    "blown_before_payout": 0.561,
+    "biz_usd_month": -30.0,
+    "biz_blowups_6m": 1.39,
+    "biz_p_paid": 0.03,
+    "biz_p_loss": 0.97
+   },
+   "F25": {
+    "avg_risk": 174.0,
+    "mult_avg": {
+     "RG": 0.284
+    },
+    "eval_pass": null,
+    "first_payout": 0.23,
+    "first_payout_days": 47.0,
+    "blown_before_payout": 0.664
+   }
+  },
+  "PBIB|FLAT|2021-25": {
+   "B50": {
+    "avg_risk": 417.0,
+    "mult_avg": {
+     "PBIB": 1.0
+    },
+    "eval_pass": 0.106,
+    "first_payout": 0.036,
+    "first_payout_days": 119.0,
+    "blown_before_payout": 0.254,
+    "biz_usd_month": -20.0,
+    "biz_blowups_6m": 0.6,
+    "biz_p_paid": 0.037,
+    "biz_p_loss": 0.963
+   },
+   "B25": {
+    "avg_risk": 227.0,
+    "mult_avg": {
+     "PBIB": 1.0
+    },
+    "eval_pass": 0.11,
+    "first_payout": 0.035,
+    "first_payout_days": 115.0,
+    "blown_before_payout": 0.214,
+    "biz_usd_month": -13.0,
+    "biz_blowups_6m": 0.53,
+    "biz_p_paid": 0.032,
+    "biz_p_loss": 0.969
+   },
+   "R25": {
+    "avg_risk": 227.0,
+    "mult_avg": {
+     "PBIB": 1.0
+    },
+    "eval_pass": 0.052,
+    "first_payout": 0.009,
+    "first_payout_days": 140.0,
+    "blown_before_payout": 0.197,
+    "biz_usd_month": -24.0,
+    "biz_blowups_6m": 0.51,
+    "biz_p_paid": 0.004,
+    "biz_p_loss": 0.997
+   },
+   "F25": {
+    "avg_risk": 227.0,
+    "mult_avg": {
+     "PBIB": 1.0
+    },
+    "eval_pass": null,
+    "first_payout": 0.277,
+    "first_payout_days": 73.5,
+    "blown_before_payout": 0.416
+   }
+  },
+  "PBIB|VOL|2021-25": {
+   "B50": {
+    "avg_risk": 551.0,
+    "mult_avg": {
+     "PBIB": 1.28
+    },
+    "eval_pass": 0.181,
+    "first_payout": 0.061,
+    "first_payout_days": 89.0,
+    "blown_before_payout": 0.532,
+    "biz_usd_month": -15.0,
+    "biz_blowups_6m": 1.21,
+    "biz_p_paid": 0.096,
+    "biz_p_loss": 0.904
+   },
+   "B25": {
+    "avg_risk": 275.0,
+    "mult_avg": {
+     "PBIB": 1.28
+    },
+    "eval_pass": 0.192,
+    "first_payout": 0.072,
+    "first_payout_days": 90.5,
+    "blown_before_payout": 0.465,
+    "biz_usd_month": -13.0,
+    "biz_blowups_6m": 1.04,
+    "biz_p_paid": 0.086,
+    "biz_p_loss": 0.913
+   },
+   "R25": {
+    "avg_risk": 275.0,
+    "mult_avg": {
+     "PBIB": 1.28
+    },
+    "eval_pass": 0.059,
+    "first_payout": 0.013,
+    "first_payout_days": 124.0,
+    "blown_before_payout": 0.391,
+    "biz_usd_month": -29.0,
+    "biz_blowups_6m": 0.93,
+    "biz_p_paid": 0.013,
+    "biz_p_loss": 0.987
+   },
+   "F25": {
+    "avg_risk": 275.0,
+    "mult_avg": {
+     "PBIB": 1.28
+    },
+    "eval_pass": null,
+    "first_payout": 0.357,
+    "first_payout_days": 53.0,
+    "blown_before_payout": 0.548
+   }
+  },
+  "PBIB|KELLY|2021-25": {
+   "B50": {
+    "avg_risk": 203.0,
+    "mult_avg": {
+     "PBIB": 0.294
+    },
+    "eval_pass": 0.008,
+    "first_payout": 0.001,
+    "first_payout_days": 176.0,
+    "blown_before_payout": 0.0,
+    "biz_usd_month": -15.0,
+    "biz_blowups_6m": 0.01,
+    "biz_p_paid": 0.0,
+    "biz_p_loss": 1.0
+   },
+   "B25": {
+    "avg_risk": 193.0,
+    "mult_avg": {
+     "PBIB": 0.294
+    },
+    "eval_pass": 0.076,
+    "first_payout": 0.019,
+    "first_payout_days": 113.0,
+    "blown_before_payout": 0.068,
+    "biz_usd_month": -12.0,
+    "biz_blowups_6m": 0.23,
+    "biz_p_paid": 0.009,
+    "biz_p_loss": 0.991
+   },
+   "R25": {
+    "avg_risk": 193.0,
+    "mult_avg": {
+     "PBIB": 0.294
+    },
+    "eval_pass": 0.017,
+    "first_payout": 0.003,
+    "first_payout_days": 142.0,
+    "blown_before_payout": 0.054,
+    "biz_usd_month": -20.0,
+    "biz_blowups_6m": 0.22,
+    "biz_p_paid": 0.0,
+    "biz_p_loss": 1.0
+   },
+   "F25": {
+    "avg_risk": 193.0,
+    "mult_avg": {
+     "PBIB": 0.294
+    },
+    "eval_pass": null,
+    "first_payout": 0.201,
+    "first_payout_days": 84.5,
+    "blown_before_payout": 0.222
+   }
+  },
+  "PBOD|FLAT|2021-25": {
+   "B50": {
+    "avg_risk": 427.0,
+    "mult_avg": {
+     "PBOD": 1.0
+    },
+    "eval_pass": 0.203,
+    "first_payout": 0.089,
+    "first_payout_days": 97.0,
+    "blown_before_payout": 0.352,
+    "biz_usd_month": -11.0,
+    "biz_blowups_6m": 0.75,
+    "biz_p_paid": 0.101,
+    "biz_p_loss": 0.899
+   },
+   "B25": {
+    "avg_risk": 210.0,
+    "mult_avg": {
+     "PBOD": 1.0
+    },
+    "eval_pass": 0.17,
+    "first_payout": 0.069,
+    "first_payout_days": 102.0,
+    "blown_before_payout": 0.298,
+    "biz_usd_month": -11.0,
+    "biz_blowups_6m": 0.69,
+    "biz_p_paid": 0.075,
+    "biz_p_loss": 0.925
+   },
+   "R25": {
+    "avg_risk": 210.0,
+    "mult_avg": {
+     "PBOD": 1.0
+    },
+    "eval_pass": 0.147,
+    "first_payout": 0.035,
+    "first_payout_days": 127.0,
+    "blown_before_payout": 0.299,
+    "biz_usd_month": -24.0,
+    "biz_blowups_6m": 0.67,
+    "biz_p_paid": 0.019,
+    "biz_p_loss": 0.981
+   },
+   "F25": {
+    "avg_risk": 210.0,
+    "mult_avg": {
+     "PBOD": 1.0
+    },
+    "eval_pass": null,
+    "first_payout": 0.438,
+    "first_payout_days": 61.0,
+    "blown_before_payout": 0.425
+   }
+  },
+  "PBOD|VOL|2021-25": {
+   "B50": {
+    "avg_risk": 475.0,
+    "mult_avg": {
+     "PBOD": 1.114
+    },
+    "eval_pass": 0.26,
+    "first_payout": 0.116,
+    "first_payout_days": 89.0,
+    "blown_before_payout": 0.465,
+    "biz_usd_month": 0.0,
+    "biz_blowups_6m": 0.94,
+    "biz_p_paid": 0.16,
+    "biz_p_loss": 0.841
+   },
+   "B25": {
+    "avg_risk": 227.0,
+    "mult_avg": {
+     "PBOD": 1.114
+    },
+    "eval_pass": 0.205,
+    "first_payout": 0.083,
+    "first_payout_days": 97.0,
+    "blown_before_payout": 0.39,
+    "biz_usd_month": -12.0,
+    "biz_blowups_6m": 0.82,
+    "biz_p_paid": 0.089,
+    "biz_p_loss": 0.911
+   },
+   "R25": {
+    "avg_risk": 227.0,
+    "mult_avg": {
+     "PBOD": 1.114
+    },
+    "eval_pass": 0.124,
+    "first_payout": 0.025,
+    "first_payout_days": 117.5,
+    "blown_before_payout": 0.348,
+    "biz_usd_month": -25.0,
+    "biz_blowups_6m": 0.79,
+    "biz_p_paid": 0.026,
+    "biz_p_loss": 0.974
+   },
+   "F25": {
+    "avg_risk": 227.0,
+    "mult_avg": {
+     "PBOD": 1.114
+    },
+    "eval_pass": null,
+    "first_payout": 0.441,
+    "first_payout_days": 56.0,
+    "blown_before_payout": 0.467
+   }
+  },
+  "PBOD|KELLY|2021-25": {
+   "B50": {
+    "avg_risk": 167.0,
+    "mult_avg": {
+     "PBOD": 0.288
+    },
+    "eval_pass": 0.002,
+    "first_payout": 0.001,
+    "first_payout_days": 166.0,
+    "blown_before_payout": 0.001,
+    "biz_usd_month": -16.0,
+    "biz_blowups_6m": 0.02,
+    "biz_p_paid": 0.0,
+    "biz_p_loss": 1.0
+   },
+   "B25": {
+    "avg_risk": 156.0,
+    "mult_avg": {
+     "PBOD": 0.288
+    },
+    "eval_pass": 0.076,
+    "first_payout": 0.019,
+    "first_payout_days": 129.0,
+    "blown_before_payout": 0.086,
+    "biz_usd_month": -12.0,
+    "biz_blowups_6m": 0.24,
+    "biz_p_paid": 0.017,
+    "biz_p_loss": 0.983
+   },
+   "R25": {
+    "avg_risk": 156.0,
+    "mult_avg": {
+     "PBOD": 0.288
+    },
+    "eval_pass": 0.057,
+    "first_payout": 0.005,
+    "first_payout_days": 151.0,
+    "blown_before_payout": 0.076,
+    "biz_usd_month": -20.0,
+    "biz_blowups_6m": 0.24,
+    "biz_p_paid": 0.003,
+    "biz_p_loss": 0.998
+   },
+   "F25": {
+    "avg_risk": 156.0,
+    "mult_avg": {
+     "PBOD": 0.288
+    },
+    "eval_pass": null,
+    "first_payout": 0.302,
+    "first_payout_days": 79.0,
+    "blown_before_payout": 0.217
+   }
+  },
+  "ALL6|BOOK-FLAT|2021-25": {
+   "B50": {
+    "avg_risk": 439.0,
+    "mult_avg": {
+     "ATLAS": 1.0,
+     "IBX": 1.0,
+     "A-": 1.0,
+     "RG": 1.0,
+     "PBIB": 1.0,
+     "PBOD": 1.0
+    },
+    "eval_pass": 0.363,
+    "first_payout": 0.094,
+    "first_payout_days": 16.0,
+    "blown_before_payout": 0.905,
+    "biz_usd_month": 227.0,
+    "biz_blowups_6m": 9.71,
+    "biz_p_paid": 0.758,
+    "biz_p_loss": 0.303
+   },
+   "B25": {
+    "avg_risk": 226.0,
+    "mult_avg": {
+     "ATLAS": 1.0,
+     "IBX": 1.0,
+     "A-": 1.0,
+     "RG": 1.0,
+     "PBIB": 1.0,
+     "PBOD": 1.0
+    },
+    "eval_pass": 0.346,
+    "first_payout": 0.069,
+    "first_payout_days": 16.0,
+    "blown_before_payout": 0.929,
+    "biz_usd_month": 51.0,
+    "biz_blowups_6m": 10.78,
+    "biz_p_paid": 0.706,
+    "biz_p_loss": 0.463
+   },
+   "R25": {
+    "avg_risk": 226.0,
+    "mult_avg": {
+     "ATLAS": 1.0,
+     "IBX": 1.0,
+     "A-": 1.0,
+     "RG": 1.0,
+     "PBIB": 1.0,
+     "PBOD": 1.0
+    },
+    "eval_pass": 0.113,
+    "first_payout": 0.033,
+    "first_payout_days": 37.0,
+    "blown_before_payout": 0.872,
+    "biz_usd_month": 8.0,
+    "biz_blowups_6m": 6.31,
+    "biz_p_paid": 0.225,
+    "biz_p_loss": 0.799
+   },
+   "F25": {
+    "avg_risk": 226.0,
+    "mult_avg": {
+     "ATLAS": 1.0,
+     "IBX": 1.0,
+     "A-": 1.0,
+     "RG": 1.0,
+     "PBIB": 1.0,
+     "PBOD": 1.0
+    },
+    "eval_pass": null,
+    "first_payout": 0.23,
+    "first_payout_days": 10.0,
+    "blown_before_payout": 0.765
+   }
+  },
+  "ALL6|BOOK-RB|2021-25": {
+   "B50": {
+    "avg_risk": 162.0,
+    "mult_avg": {
+     "ATLAS": 0.142,
+     "IBX": 0.287,
+     "A-": 0.192,
+     "RG": 0.168,
+     "PBIB": 0.292,
+     "PBOD": 0.288
+    },
+    "eval_pass": 0.522,
+    "first_payout": 0.277,
+    "first_payout_days": 51.0,
+    "blown_before_payout": 0.667,
+    "biz_usd_month": 220.0,
+    "biz_blowups_6m": 1.75,
+    "biz_p_paid": 0.617,
+    "biz_p_loss": 0.387
+   },
+   "B25": {
+    "avg_risk": 151.0,
+    "mult_avg": {
+     "ATLAS": 0.142,
+     "IBX": 0.287,
+     "A-": 0.192,
+     "RG": 0.168,
+     "PBIB": 0.292,
+     "PBOD": 0.288
+    },
+    "eval_pass": 0.422,
+    "first_payout": 0.145,
+    "first_payout_days": 25.0,
+    "blown_before_payout": 0.85,
+    "biz_usd_month": 131.0,
+    "biz_blowups_6m": 4.82,
+    "biz_p_paid": 0.733,
+    "biz_p_loss": 0.331
+   },
+   "R25": {
+    "avg_risk": 151.0,
+    "mult_avg": {
+     "ATLAS": 0.142,
+     "IBX": 0.287,
+     "A-": 0.192,
+     "RG": 0.168,
+     "PBIB": 0.292,
+     "PBOD": 0.288
+    },
+    "eval_pass": 0.215,
+    "first_payout": 0.072,
+    "first_payout_days": 44.0,
+    "blown_before_payout": 0.79,
+    "biz_usd_month": 118.0,
+    "biz_blowups_6m": 3.45,
+    "biz_p_paid": 0.341,
+    "biz_p_loss": 0.673
+   },
+   "F25": {
+    "avg_risk": 151.0,
+    "mult_avg": {
+     "ATLAS": 0.142,
+     "IBX": 0.287,
+     "A-": 0.192,
+     "RG": 0.168,
+     "PBIB": 0.292,
+     "PBOD": 0.288
+    },
+    "eval_pass": null,
+    "first_payout": 0.397,
+    "first_payout_days": 13.0,
+    "blown_before_payout": 0.595
+   }
+  },
+  "PAIR|BOOK-FLAT|2021-25": {
+   "B50": {
+    "avg_risk": 453.0,
+    "mult_avg": {
+     "ATLAS": 1.0,
+     "IBX": 1.0
+    },
+    "eval_pass": 0.309,
+    "first_payout": 0.058,
+    "first_payout_days": 29.0,
+    "blown_before_payout": 0.942,
+    "biz_usd_month": 20.0,
+    "biz_blowups_6m": 7.48,
+    "biz_p_paid": 0.411,
+    "biz_p_loss": 0.599
+   },
+   "B25": {
+    "avg_risk": 216.0,
+    "mult_avg": {
+     "ATLAS": 1.0,
+     "IBX": 1.0
+    },
+    "eval_pass": 0.318,
+    "first_payout": 0.067,
+    "first_payout_days": 32.0,
+    "blown_before_payout": 0.933,
+    "biz_usd_month": -11.0,
+    "biz_blowups_6m": 6.98,
+    "biz_p_paid": 0.405,
+    "biz_p_loss": 0.612
+   },
+   "R25": {
+    "avg_risk": 216.0,
+    "mult_avg": {
+     "ATLAS": 1.0,
+     "IBX": 1.0
+    },
+    "eval_pass": 0.068,
+    "first_payout": 0.023,
+    "first_payout_days": 51.0,
+    "blown_before_payout": 0.849,
+    "biz_usd_month": -55.0,
+    "biz_blowups_6m": 4.75,
+    "biz_p_paid": 0.101,
+    "biz_p_loss": 0.905
+   },
+   "F25": {
+    "avg_risk": 216.0,
+    "mult_avg": {
+     "ATLAS": 1.0,
+     "IBX": 1.0
+    },
+    "eval_pass": null,
+    "first_payout": 0.201,
+    "first_payout_days": 22.0,
+    "blown_before_payout": 0.799
+   }
+  },
+  "PAIR|BOOK-RB|2021-25": {
+   "B50": {
+    "avg_risk": 129.0,
+    "mult_avg": {
+     "ATLAS": 0.232,
+     "IBX": 0.288
+    },
+    "eval_pass": 0.201,
+    "first_payout": 0.082,
+    "first_payout_days": 100.5,
+    "blown_before_payout": 0.261,
+    "biz_usd_month": -9.0,
+    "biz_blowups_6m": 0.58,
+    "biz_p_paid": 0.098,
+    "biz_p_loss": 0.902
+   },
+   "B25": {
+    "avg_risk": 106.0,
+    "mult_avg": {
+     "ATLAS": 0.232,
+     "IBX": 0.288
+    },
+    "eval_pass": 0.393,
+    "first_payout": 0.205,
+    "first_payout_days": 74.0,
+    "blown_before_payout": 0.569,
+    "biz_usd_month": 20.0,
+    "biz_blowups_6m": 1.28,
+    "biz_p_paid": 0.337,
+    "biz_p_loss": 0.668
+   },
+   "R25": {
+    "avg_risk": 106.0,
+    "mult_avg": {
+     "ATLAS": 0.232,
+     "IBX": 0.288
+    },
+    "eval_pass": 0.228,
+    "first_payout": 0.109,
+    "first_payout_days": 95.0,
+    "blown_before_payout": 0.506,
+    "biz_usd_month": -5.0,
+    "biz_blowups_6m": 1.06,
+    "biz_p_paid": 0.129,
+    "biz_p_loss": 0.871
+   },
+   "F25": {
+    "avg_risk": 106.0,
+    "mult_avg": {
+     "ATLAS": 0.232,
+     "IBX": 0.288
+    },
+    "eval_pass": null,
+    "first_payout": 0.498,
+    "first_payout_days": 41.0,
+    "blown_before_payout": 0.471
+   }
+  },
+  "ATLAS-R|FLAT|2021-25": {
+   "B50": {
+    "avg_risk": 468.0,
+    "mult_avg": {
+     "ATLAS-R": 1.0
+    },
+    "eval_pass": 0.309,
+    "first_payout": 0.04,
+    "first_payout_days": 30.0,
+    "blown_before_payout": 0.96,
+    "biz_usd_month": -30.0,
+    "biz_blowups_6m": 7.88,
+    "biz_p_paid": 0.314,
+    "biz_p_loss": 0.69
+   },
+   "B25": {
+    "avg_risk": 215.0,
+    "mult_avg": {
+     "ATLAS-R": 1.0
+    },
+    "eval_pass": 0.296,
+    "first_payout": 0.045,
+    "first_payout_days": 29.5,
+    "blown_before_payout": 0.955,
+    "biz_usd_month": -40.0,
+    "biz_blowups_6m": 7.34,
+    "biz_p_paid": 0.293,
+    "biz_p_loss": 0.713
+   },
+   "R25": {
+    "avg_risk": 215.0,
+    "mult_avg": {
+     "ATLAS-R": 1.0
+    },
+    "eval_pass": 0.043,
+    "first_payout": 0.009,
+    "first_payout_days": 59.0,
+    "blown_before_payout": 0.875,
+    "biz_usd_month": -77.0,
+    "biz_blowups_6m": 5.21,
+    "biz_p_paid": 0.07,
+    "biz_p_loss": 0.936
+   },
+   "F25": {
+    "avg_risk": 215.0,
+    "mult_avg": {
+     "ATLAS-R": 1.0
+    },
+    "eval_pass": null,
+    "first_payout": 0.152,
+    "first_payout_days": 21.5,
+    "blown_before_payout": 0.846
+   }
+  },
+  "ATLAS-R|KELLY|2021-25": {
+   "B50": {
+    "avg_risk": 118.0,
+    "mult_avg": {
+     "ATLAS-R": 0.284
+    },
+    "eval_pass": 0.159,
+    "first_payout": 0.031,
+    "first_payout_days": 91.0,
+    "blown_before_payout": 0.37,
+    "biz_usd_month": -23.0,
+    "biz_blowups_6m": 0.85,
+    "biz_p_paid": 0.041,
+    "biz_p_loss": 0.96
+   },
+   "B25": {
+    "avg_risk": 79.0,
+    "mult_avg": {
+     "ATLAS-R": 0.284
+    },
+    "eval_pass": 0.24,
+    "first_payout": 0.065,
+    "first_payout_days": 85.0,
+    "blown_before_payout": 0.515,
+    "biz_usd_month": -14.0,
+    "biz_blowups_6m": 1.13,
+    "biz_p_paid": 0.108,
+    "biz_p_loss": 0.892
+   },
+   "R25": {
+    "avg_risk": 79.0,
+    "mult_avg": {
+     "ATLAS-R": 0.284
+    },
+    "eval_pass": 0.09,
+    "first_payout": 0.021,
+    "first_payout_days": 102.0,
+    "blown_before_payout": 0.442,
+    "biz_usd_month": -28.0,
+    "biz_blowups_6m": 0.98,
+    "biz_p_paid": 0.023,
+    "biz_p_loss": 0.977
+   },
+   "F25": {
+    "avg_risk": 79.0,
+    "mult_avg": {
+     "ATLAS-R": 0.284
+    },
+    "eval_pass": null,
+    "first_payout": 0.342,
+    "first_payout_days": 53.0,
+    "blown_before_payout": 0.549
+   }
+  },
+  "ATLAS-6T|FLAT|2021-25": {
+   "B50": {
+    "avg_risk": 468.0,
+    "mult_avg": {
+     "ATLAS-6T": 1.0
+    },
+    "eval_pass": 0.244,
+    "first_payout": 0.021,
+    "first_payout_days": 22.0,
+    "blown_before_payout": 0.979,
+    "biz_usd_month": -103.0,
+    "biz_blowups_6m": 10.35,
+    "biz_p_paid": 0.223,
+    "biz_p_loss": 0.781
+   },
+   "B25": {
+    "avg_risk": 215.0,
+    "mult_avg": {
+     "ATLAS-6T": 1.0
+    },
+    "eval_pass": 0.233,
+    "first_payout": 0.018,
+    "first_payout_days": 25.5,
+    "blown_before_payout": 0.982,
+    "biz_usd_month": -85.0,
+    "biz_blowups_6m": 9.9,
+    "biz_p_paid": 0.195,
+    "biz_p_loss": 0.819
+   },
+   "R25": {
+    "avg_risk": 215.0,
+    "mult_avg": {
+     "ATLAS-6T": 1.0
+    },
+    "eval_pass": 0.029,
+    "first_payout": 0.006,
+    "first_payout_days": 54.0,
+    "blown_before_payout": 0.932,
+    "biz_usd_month": -125.0,
+    "biz_blowups_6m": 7.16,
+    "biz_p_paid": 0.03,
+    "biz_p_loss": 0.978
+   },
+   "F25": {
+    "avg_risk": 215.0,
+    "mult_avg": {
+     "ATLAS-6T": 1.0
+    },
+    "eval_pass": null,
+    "first_payout": 0.095,
+    "first_payout_days": 18.0,
+    "blown_before_payout": 0.904
+   }
+  },
+  "ATLAS-6T|KELLY|2021-25": {
+   "B50": {
+    "avg_risk": 118.0,
+    "mult_avg": {
+     "ATLAS-6T": 0.284
+    },
+    "eval_pass": 0.113,
+    "first_payout": 0.009,
+    "first_payout_days": 72.0,
+    "blown_before_payout": 0.566,
+    "biz_usd_month": -35.0,
+    "biz_blowups_6m": 1.4,
+    "biz_p_paid": 0.018,
+    "biz_p_loss": 0.983
+   },
+   "B25": {
+    "avg_risk": 79.0,
+    "mult_avg": {
+     "ATLAS-6T": 0.284
+    },
+    "eval_pass": 0.173,
+    "first_payout": 0.03,
+    "first_payout_days": 85.5,
+    "blown_before_payout": 0.688,
+    "biz_usd_month": -25.0,
+    "biz_blowups_6m": 1.71,
+    "biz_p_paid": 0.049,
+    "biz_p_loss": 0.952
+   },
+   "R25": {
+    "avg_risk": 79.0,
+    "mult_avg": {
+     "ATLAS-6T": 0.284
+    },
+    "eval_pass": 0.047,
+    "first_payout": 0.009,
+    "first_payout_days": 86.0,
+    "blown_before_payout": 0.596,
+    "biz_usd_month": -40.0,
+    "biz_blowups_6m": 1.54,
+    "biz_p_paid": 0.009,
+    "biz_p_loss": 0.992
+   },
+   "F25": {
+    "avg_risk": 79.0,
+    "mult_avg": {
+     "ATLAS-6T": 0.284
+    },
+    "eval_pass": null,
+    "first_payout": 0.2,
+    "first_payout_days": 48.0,
+    "blown_before_payout": 0.731
+   }
+  },
+  "IBX-R|FLAT|2021-25": {
+   "B50": {
+    "avg_risk": 413.0,
+    "mult_avg": {
+     "IBX-R": 1.0
+    },
+    "eval_pass": 0.279,
+    "first_payout": 0.159,
+    "first_payout_days": 91.0,
+    "blown_before_payout": 0.351,
+    "biz_usd_month": 18.0,
+    "biz_blowups_6m": 0.67,
+    "biz_p_paid": 0.216,
+    "biz_p_loss": 0.783
+   },
+   "B25": {
+    "avg_risk": 221.0,
+    "mult_avg": {
+     "IBX-R": 1.0
+    },
+    "eval_pass": 0.269,
+    "first_payout": 0.162,
+    "first_payout_days": 94.0,
+    "blown_before_payout": 0.315,
+    "biz_usd_month": 3.0,
+    "biz_blowups_6m": 0.58,
+    "biz_p_paid": 0.208,
+    "biz_p_loss": 0.792
+   },
+   "R25": {
+    "avg_risk": 221.0,
+    "mult_avg": {
+     "IBX-R": 1.0
+    },
+    "eval_pass": 0.253,
+    "first_payout": 0.102,
+    "first_payout_days": 117.0,
+    "blown_before_payout": 0.317,
+    "biz_usd_month": -12.0,
+    "biz_blowups_6m": 0.56,
+    "biz_p_paid": 0.076,
+    "biz_p_loss": 0.923
+   },
+   "F25": {
+    "avg_risk": 221.0,
+    "mult_avg": {
+     "IBX-R": 1.0
+    },
+    "eval_pass": null,
+    "first_payout": 0.577,
+    "first_payout_days": 53.0,
+    "blown_before_payout": 0.34
+   }
+  },
+  "IBX-R|KELLY|2021-25": {
+   "B50": {
+    "avg_risk": 202.0,
+    "mult_avg": {
+     "IBX-R": 0.288
+    },
+    "eval_pass": 0.005,
+    "first_payout": 0.0,
+    "first_payout_days": null,
+    "blown_before_payout": 0.007,
+    "biz_usd_month": -16.0,
+    "biz_blowups_6m": 0.04,
+    "biz_p_paid": 0.001,
+    "biz_p_loss": 1.0
+   },
+   "B25": {
+    "avg_risk": 192.0,
+    "mult_avg": {
+     "IBX-R": 0.288
+    },
+    "eval_pass": 0.149,
+    "first_payout": 0.08,
+    "first_payout_days": 106.0,
+    "blown_before_payout": 0.161,
+    "biz_usd_month": -9.0,
+    "biz_blowups_6m": 0.38,
+    "biz_p_paid": 0.076,
+    "biz_p_loss": 0.924
+   },
+   "R25": {
+    "avg_risk": 192.0,
+    "mult_avg": {
+     "IBX-R": 0.288
+    },
+    "eval_pass": 0.14,
+    "first_payout": 0.041,
+    "first_payout_days": 129.0,
+    "blown_before_payout": 0.162,
+    "biz_usd_month": -20.0,
+    "biz_blowups_6m": 0.37,
+    "biz_p_paid": 0.018,
+    "biz_p_loss": 0.982
+   },
+   "F25": {
+    "avg_risk": 192.0,
+    "mult_avg": {
+     "IBX-R": 0.288
+    },
+    "eval_pass": null,
+    "first_payout": 0.509,
+    "first_payout_days": 71.0,
+    "blown_before_payout": 0.255
+   }
+  },
+  "IBX-6T|FLAT|2021-25": {
+   "B50": {
+    "avg_risk": 413.0,
+    "mult_avg": {
+     "IBX-6T": 1.0
+    },
+    "eval_pass": 0.235,
+    "first_payout": 0.116,
+    "first_payout_days": 91.5,
+    "blown_before_payout": 0.401,
+    "biz_usd_month": 3.0,
+    "biz_blowups_6m": 0.81,
+    "biz_p_paid": 0.164,
+    "biz_p_loss": 0.837
+   },
+   "B25": {
+    "avg_risk": 221.0,
+    "mult_avg": {
+     "IBX-6T": 1.0
+    },
+    "eval_pass": 0.243,
+    "first_payout": 0.13,
+    "first_payout_days": 87.0,
+    "blown_before_payout": 0.35,
+    "biz_usd_month": -2.0,
+    "biz_blowups_6m": 0.71,
+    "biz_p_paid": 0.166,
+    "biz_p_loss": 0.834
+   },
+   "R25": {
+    "avg_risk": 221.0,
+    "mult_avg": {
+     "IBX-6T": 1.0
+    },
+    "eval_pass": 0.22,
+    "first_payout": 0.073,
+    "first_payout_days": 117.0,
+    "blown_before_payout": 0.346,
+    "biz_usd_month": -18.0,
+    "biz_blowups_6m": 0.69,
+    "biz_p_paid": 0.062,
+    "biz_p_loss": 0.938
+   },
+   "F25": {
+    "avg_risk": 221.0,
+    "mult_avg": {
+     "IBX-6T": 1.0
+    },
+    "eval_pass": null,
+    "first_payout": 0.511,
+    "first_payout_days": 54.0,
+    "blown_before_payout": 0.405
+   }
+  },
+  "IBX-6T|KELLY|2021-25": {
+   "B50": {
+    "avg_risk": 202.0,
+    "mult_avg": {
+     "IBX-6T": 0.286
+    },
+    "eval_pass": 0.006,
+    "first_payout": 0.0,
+    "first_payout_days": null,
+    "blown_before_payout": 0.009,
+    "biz_usd_month": -16.0,
+    "biz_blowups_6m": 0.07,
+    "biz_p_paid": 0.0,
+    "biz_p_loss": 1.0
+   },
+   "B25": {
+    "avg_risk": 192.0,
+    "mult_avg": {
+     "IBX-6T": 0.286
+    },
+    "eval_pass": 0.132,
+    "first_payout": 0.063,
+    "first_payout_days": 112.5,
+    "blown_before_payout": 0.2,
+    "biz_usd_month": -11.0,
+    "biz_blowups_6m": 0.44,
+    "biz_p_paid": 0.063,
+    "biz_p_loss": 0.937
+   },
+   "R25": {
+    "avg_risk": 192.0,
+    "mult_avg": {
+     "IBX-6T": 0.286
+    },
+    "eval_pass": 0.116,
+    "first_payout": 0.022,
+    "first_payout_days": 135.0,
+    "blown_before_payout": 0.197,
+    "biz_usd_month": -21.0,
+    "biz_blowups_6m": 0.43,
+    "biz_p_paid": 0.017,
+    "biz_p_loss": 0.984
+   },
+   "F25": {
+    "avg_risk": 192.0,
+    "mult_avg": {
+     "IBX-6T": 0.286
+    },
+    "eval_pass": null,
+    "first_payout": 0.447,
+    "first_payout_days": 69.0,
+    "blown_before_payout": 0.31
+   }
+  },
+  "ATLAS|FLAT|2026H1": {
+   "B50": {
+    "avg_risk": 468.0,
+    "mult_avg": {
+     "ATLAS": 1.0
+    },
+    "eval_pass": 0.8,
+    "first_payout": 0.612,
+    "first_payout_days": 26.0,
+    "blown_before_payout": 0.389,
+    "biz_usd_month": 1154.0,
+    "biz_blowups_6m": 0.95,
+    "biz_p_paid": 0.999,
+    "biz_p_loss": 0.002
+   },
+   "B25": {
+    "avg_risk": 215.0,
+    "mult_avg": {
+     "ATLAS": 1.0
+    },
+    "eval_pass": 0.813,
+    "first_payout": 0.632,
+    "first_payout_days": 29.0,
+    "blown_before_payout": 0.368,
+    "biz_usd_month": 516.0,
+    "biz_blowups_6m": 0.86,
+    "biz_p_paid": 0.997,
+    "biz_p_loss": 0.004
+   },
+   "R25": {
+    "avg_risk": 215.0,
+    "mult_avg": {
+     "ATLAS": 1.0
+    },
+    "eval_pass": 0.74,
+    "first_payout": 0.574,
+    "first_payout_days": 48.0,
+    "blown_before_payout": 0.355,
+    "biz_usd_month": 1522.0,
+    "biz_blowups_6m": 0.84,
+    "biz_p_paid": 0.923,
+    "biz_p_loss": 0.077
+   },
+   "F25": {
+    "avg_risk": 215.0,
+    "mult_avg": {
+     "ATLAS": 1.0
+    },
+    "eval_pass": null,
+    "first_payout": 0.799,
+    "first_payout_days": 17.0,
+    "blown_before_payout": 0.201
+   }
+  },
+  "ATLAS|VOL|2026H1": {
+   "B50": {
+    "avg_risk": 129.0,
+    "mult_avg": {
+     "ATLAS": 0.312
+    },
+    "eval_pass": 0.924,
+    "first_payout": 0.924,
+    "first_payout_days": 63.0,
+    "blown_before_payout": 0.001,
+    "biz_usd_month": 604.0,
+    "biz_blowups_6m": 0.0,
+    "biz_p_paid": 0.984,
+    "biz_p_loss": 0.017
+   },
+   "B25": {
+    "avg_risk": 81.0,
+    "mult_avg": {
+     "ATLAS": 0.312
+    },
+    "eval_pass": 0.968,
+    "first_payout": 0.951,
+    "first_payout_days": 48.0,
+    "blown_before_payout": 0.034,
+    "biz_usd_month": 418.0,
+    "biz_blowups_6m": 0.06,
+    "biz_p_paid": 0.995,
+    "biz_p_loss": 0.005
+   },
+   "R25": {
+    "avg_risk": 81.0,
+    "mult_avg": {
+     "ATLAS": 0.312
+    },
+    "eval_pass": 0.872,
+    "first_payout": 0.853,
+    "first_payout_days": 65.0,
+    "blown_before_payout": 0.034,
+    "biz_usd_month": 635.0,
+    "biz_blowups_6m": 0.04,
+    "biz_p_paid": 0.97,
+    "biz_p_loss": 0.03
+   },
+   "F25": {
+    "avg_risk": 81.0,
+    "mult_avg": {
+     "ATLAS": 0.312
+    },
+    "eval_pass": null,
+    "first_payout": 0.988,
+    "first_payout_days": 22.0,
+    "blown_before_payout": 0.013
+   }
+  },
+  "ATLAS|KELLY|2026H1": {
+   "B50": {
+    "avg_risk": 118.0,
+    "mult_avg": {
+     "ATLAS": 0.284
+    },
+    "eval_pass": 0.895,
+    "first_payout": 0.894,
+    "first_payout_days": 67.0,
+    "blown_before_payout": 0.0,
+    "biz_usd_month": 535.0,
+    "biz_blowups_6m": 0.0,
+    "biz_p_paid": 0.972,
+    "biz_p_loss": 0.028
+   },
+   "B25": {
+    "avg_risk": 79.0,
+    "mult_avg": {
+     "ATLAS": 0.284
+    },
+    "eval_pass": 0.964,
+    "first_payout": 0.947,
+    "first_payout_days": 49.0,
+    "blown_before_payout": 0.035,
+    "biz_usd_month": 403.0,
+    "biz_blowups_6m": 0.05,
+    "biz_p_paid": 0.994,
+    "biz_p_loss": 0.006
+   },
+   "R25": {
+    "avg_risk": 79.0,
+    "mult_avg": {
+     "ATLAS": 0.284
+    },
+    "eval_pass": 0.848,
+    "first_payout": 0.835,
+    "first_payout_days": 69.0,
+    "blown_before_payout": 0.029,
+    "biz_usd_month": 577.0,
+    "biz_blowups_6m": 0.04,
+    "biz_p_paid": 0.956,
+    "biz_p_loss": 0.044
+   },
+   "F25": {
+    "avg_risk": 79.0,
+    "mult_avg": {
+     "ATLAS": 0.284
+    },
+    "eval_pass": null,
+    "first_payout": 0.985,
+    "first_payout_days": 23.0,
+    "blown_before_payout": 0.015
+   }
+  },
+  "IBX|FLAT|2026H1": {
+   "B50": {
+    "avg_risk": 413.0,
+    "mult_avg": {
+     "IBX": 1.0
+    },
+    "eval_pass": 0.4,
+    "first_payout": 0.316,
+    "first_payout_days": 92.0,
+    "blown_before_payout": 0.15,
+    "biz_usd_month": 63.0,
+    "biz_blowups_6m": 0.25,
+    "biz_p_paid": 0.386,
+    "biz_p_loss": 0.615
+   },
+   "B25": {
+    "avg_risk": 221.0,
+    "mult_avg": {
+     "IBX": 1.0
+    },
+    "eval_pass": 0.45,
+    "first_payout": 0.266,
+    "first_payout_days": 75.5,
+    "blown_before_payout": 0.485,
+    "biz_usd_month": 31.0,
+    "biz_blowups_6m": 0.98,
+    "biz_p_paid": 0.387,
+    "biz_p_loss": 0.613
+   },
+   "R25": {
+    "avg_risk": 221.0,
+    "mult_avg": {
+     "IBX": 1.0
+    },
+    "eval_pass": 0.294,
+    "first_payout": 0.149,
+    "first_payout_days": 101.0,
+    "blown_before_payout": 0.444,
+    "biz_usd_month": 5.0,
+    "biz_blowups_6m": 0.83,
+    "biz_p_paid": 0.16,
+    "biz_p_loss": 0.84
+   },
+   "F25": {
+    "avg_risk": 221.0,
+    "mult_avg": {
+     "IBX": 1.0
+    },
+    "eval_pass": null,
+    "first_payout": 0.603,
+    "first_payout_days": 37.0,
+    "blown_before_payout": 0.385
+   }
+  },
+  "IBX|VOL|2026H1": {
+   "B50": {
+    "avg_risk": 382.0,
+    "mult_avg": {
+     "IBX": 0.927
+    },
+    "eval_pass": 0.311,
+    "first_payout": 0.247,
+    "first_payout_days": 107.0,
+    "blown_before_payout": 0.079,
+    "biz_usd_month": 27.0,
+    "biz_blowups_6m": 0.13,
+    "biz_p_paid": 0.268,
+    "biz_p_loss": 0.732
+   },
+   "B25": {
+    "avg_risk": 215.0,
+    "mult_avg": {
+     "IBX": 0.927
+    },
+    "eval_pass": 0.45,
+    "first_payout": 0.266,
+    "first_payout_days": 75.5,
+    "blown_before_payout": 0.485,
+    "biz_usd_month": 31.0,
+    "biz_blowups_6m": 0.98,
+    "biz_p_paid": 0.387,
+    "biz_p_loss": 0.613
+   },
+   "R25": {
+    "avg_risk": 215.0,
+    "mult_avg": {
+     "IBX": 0.927
+    },
+    "eval_pass": 0.294,
+    "first_payout": 0.149,
+    "first_payout_days": 101.0,
+    "blown_before_payout": 0.444,
+    "biz_usd_month": 5.0,
+    "biz_blowups_6m": 0.83,
+    "biz_p_paid": 0.16,
+    "biz_p_loss": 0.84
+   },
+   "F25": {
+    "avg_risk": 215.0,
+    "mult_avg": {
+     "IBX": 0.927
+    },
+    "eval_pass": null,
+    "first_payout": 0.603,
+    "first_payout_days": 37.0,
+    "blown_before_payout": 0.385
+   }
+  },
+  "IBX|KELLY|2026H1": {
+   "B50": {
+    "avg_risk": 202.0,
+    "mult_avg": {
+     "IBX": 0.288
+    },
+    "eval_pass": 0.092,
+    "first_payout": 0.046,
+    "first_payout_days": 129.5,
+    "blown_before_payout": 0.035,
+    "biz_usd_month": -12.0,
+    "biz_blowups_6m": 0.09,
+    "biz_p_paid": 0.043,
+    "biz_p_loss": 0.958
+   },
+   "B25": {
+    "avg_risk": 192.0,
+    "mult_avg": {
+     "IBX": 0.288
+    },
+    "eval_pass": 0.45,
+    "first_payout": 0.266,
+    "first_payout_days": 75.5,
+    "blown_before_payout": 0.485,
+    "biz_usd_month": 31.0,
+    "biz_blowups_6m": 0.98,
+    "biz_p_paid": 0.387,
+    "biz_p_loss": 0.613
+   },
+   "R25": {
+    "avg_risk": 192.0,
+    "mult_avg": {
+     "IBX": 0.288
+    },
+    "eval_pass": 0.294,
+    "first_payout": 0.149,
+    "first_payout_days": 101.0,
+    "blown_before_payout": 0.444,
+    "biz_usd_month": 5.0,
+    "biz_blowups_6m": 0.83,
+    "biz_p_paid": 0.16,
+    "biz_p_loss": 0.84
+   },
+   "F25": {
+    "avg_risk": 192.0,
+    "mult_avg": {
+     "IBX": 0.288
+    },
+    "eval_pass": null,
+    "first_payout": 0.603,
+    "first_payout_days": 37.0,
+    "blown_before_payout": 0.385
+   }
+  },
+  "A-|FLAT|2026H1": {
+   "B50": {
+    "avg_risk": 427.0,
+    "mult_avg": {
+     "A-": 1.0
+    },
+    "eval_pass": 0.379,
+    "first_payout": 0.151,
+    "first_payout_days": 48.0,
+    "blown_before_payout": 0.829,
+    "biz_usd_month": 81.0,
+    "biz_blowups_6m": 2.86,
+    "biz_p_paid": 0.424,
+    "biz_p_loss": 0.583
+   },
+   "B25": {
+    "avg_risk": 239.0,
+    "mult_avg": {
+     "A-": 1.0
+    },
+    "eval_pass": 0.309,
+    "first_payout": 0.092,
+    "first_payout_days": 37.0,
+    "blown_before_payout": 0.904,
+    "biz_usd_month": 3.0,
+    "biz_blowups_6m": 4.97,
+    "biz_p_paid": 0.386,
+    "biz_p_loss": 0.69
+   },
+   "R25": {
+    "avg_risk": 239.0,
+    "mult_avg": {
+     "A-": 1.0
+    },
+    "eval_pass": 0.127,
+    "first_payout": 0.027,
+    "first_payout_days": 50.5,
+    "blown_before_payout": 0.854,
+    "biz_usd_month": -39.0,
+    "biz_blowups_6m": 4.09,
+    "biz_p_paid": 0.12,
+    "biz_p_loss": 0.886
+   },
+   "F25": {
+    "avg_risk": 239.0,
+    "mult_avg": {
+     "A-": 1.0
+    },
+    "eval_pass": null,
+    "first_payout": 0.277,
+    "first_payout_days": 20.0,
+    "blown_before_payout": 0.719
+   }
+  },
+  "A-|VOL|2026H1": {
+   "B50": {
+    "avg_risk": 242.0,
+    "mult_avg": {
+     "A-": 0.471
+    },
+    "eval_pass": 0.231,
+    "first_payout": 0.07,
+    "first_payout_days": 87.0,
+    "blown_before_payout": 0.666,
+    "biz_usd_month": -9.0,
+    "biz_blowups_6m": 1.62,
+    "biz_p_paid": 0.126,
+    "biz_p_loss": 0.874
+   },
+   "B25": {
+    "avg_risk": 206.0,
+    "mult_avg": {
+     "A-": 0.471
+    },
+    "eval_pass": 0.286,
+    "first_payout": 0.083,
+    "first_payout_days": 47.0,
+    "blown_before_payout": 0.909,
+    "biz_usd_month": -8.0,
+    "biz_blowups_6m": 4.56,
+    "biz_p_paid": 0.315,
+    "biz_p_loss": 0.741
+   },
+   "R25": {
+    "avg_risk": 206.0,
+    "mult_avg": {
+     "A-": 0.471
+    },
+    "eval_pass": 0.092,
+    "first_payout": 0.019,
+    "first_payout_days": 53.5,
+    "blown_before_payout": 0.835,
+    "biz_usd_month": -48.0,
+    "biz_blowups_6m": 3.72,
+    "biz_p_paid": 0.088,
+    "biz_p_loss": 0.915
+   },
+   "F25": {
+    "avg_risk": 206.0,
+    "mult_avg": {
+     "A-": 0.471
+    },
+    "eval_pass": null,
+    "first_payout": 0.24,
+    "first_payout_days": 23.0,
+    "blown_before_payout": 0.754
+   }
+  },
+  "A-|KELLY|2026H1": {
+   "B50": {
+    "avg_risk": 217.0,
+    "mult_avg": {
+     "A-": 0.284
+    },
+    "eval_pass": 0.242,
+    "first_payout": 0.083,
+    "first_payout_days": 90.0,
+    "blown_before_payout": 0.634,
+    "biz_usd_month": -7.0,
+    "biz_blowups_6m": 1.49,
+    "biz_p_paid": 0.125,
+    "biz_p_loss": 0.875
+   },
+   "B25": {
+    "avg_risk": 205.0,
+    "mult_avg": {
+     "A-": 0.284
+    },
+    "eval_pass": 0.286,
+    "first_payout": 0.083,
+    "first_payout_days": 47.0,
+    "blown_before_payout": 0.909,
+    "biz_usd_month": -8.0,
+    "biz_blowups_6m": 4.56,
+    "biz_p_paid": 0.315,
+    "biz_p_loss": 0.741
+   },
+   "R25": {
+    "avg_risk": 205.0,
+    "mult_avg": {
+     "A-": 0.284
+    },
+    "eval_pass": 0.092,
+    "first_payout": 0.019,
+    "first_payout_days": 53.5,
+    "blown_before_payout": 0.835,
+    "biz_usd_month": -48.0,
+    "biz_blowups_6m": 3.72,
+    "biz_p_paid": 0.088,
+    "biz_p_loss": 0.915
+   },
+   "F25": {
+    "avg_risk": 205.0,
+    "mult_avg": {
+     "A-": 0.284
+    },
+    "eval_pass": null,
+    "first_payout": 0.24,
+    "first_payout_days": 23.0,
+    "blown_before_payout": 0.754
+   }
+  },
+  "RG|FLAT|2026H1": {
+   "B50": {
+    "avg_risk": 433.0,
+    "mult_avg": {
+     "RG": 1.0
+    },
+    "eval_pass": 0.401,
+    "first_payout": 0.102,
+    "first_payout_days": 61.0,
+    "blown_before_payout": 0.857,
+    "biz_usd_month": 26.0,
+    "biz_blowups_6m": 3.02,
+    "biz_p_paid": 0.299,
+    "biz_p_loss": 0.701
+   },
+   "B25": {
+    "avg_risk": 234.0,
+    "mult_avg": {
+     "RG": 1.0
+    },
+    "eval_pass": 0.354,
+    "first_payout": 0.074,
+    "first_payout_days": 60.0,
+    "blown_before_payout": 0.905,
+    "biz_usd_month": -1.0,
+    "biz_blowups_6m": 3.8,
+    "biz_p_paid": 0.311,
+    "biz_p_loss": 0.692
+   },
+   "R25": {
+    "avg_risk": 234.0,
+    "mult_avg": {
+     "RG": 1.0
+    },
+    "eval_pass": 0.027,
+    "first_payout": 0.007,
+    "first_payout_days": 49.0,
+    "blown_before_payout": 0.715,
+    "biz_usd_month": -18.0,
+    "biz_blowups_6m": 2.04,
+    "biz_p_paid": 0.055,
+    "biz_p_loss": 0.946
+   },
+   "F25": {
+    "avg_risk": 234.0,
+    "mult_avg": {
+     "RG": 1.0
+    },
+    "eval_pass": null,
+    "first_payout": 0.241,
+    "first_payout_days": 43.0,
+    "blown_before_payout": 0.694
+   }
+  },
+  "RG|VOL|2026H1": {
+   "B50": {
+    "avg_risk": 208.0,
+    "mult_avg": {
+     "RG": 0.379
+    },
+    "eval_pass": 0.532,
+    "first_payout": 0.294,
+    "first_payout_days": 88.0,
+    "blown_before_payout": 0.348,
+    "biz_usd_month": 68.0,
+    "biz_blowups_6m": 0.55,
+    "biz_p_paid": 0.36,
+    "biz_p_loss": 0.64
+   },
+   "B25": {
+    "avg_risk": 177.0,
+    "mult_avg": {
+     "RG": 0.379
+    },
+    "eval_pass": 0.53,
+    "first_payout": 0.244,
+    "first_payout_days": 56.0,
+    "blown_before_payout": 0.722,
+    "biz_usd_month": 83.0,
+    "biz_blowups_6m": 1.84,
+    "biz_p_paid": 0.548,
+    "biz_p_loss": 0.453
+   },
+   "R25": {
+    "avg_risk": 177.0,
+    "mult_avg": {
+     "RG": 0.379
+    },
+    "eval_pass": 0.165,
+    "first_payout": 0.08,
+    "first_payout_days": 71.0,
+    "blown_before_payout": 0.568,
+    "biz_usd_month": 49.0,
+    "biz_blowups_6m": 1.3,
+    "biz_p_paid": 0.236,
+    "biz_p_loss": 0.764
+   },
+   "F25": {
+    "avg_risk": 177.0,
+    "mult_avg": {
+     "RG": 0.379
+    },
+    "eval_pass": null,
+    "first_payout": 0.467,
+    "first_payout_days": 34.0,
+    "blown_before_payout": 0.524
+   }
+  },
+  "RG|KELLY|2026H1": {
+   "B50": {
+    "avg_risk": 191.0,
+    "mult_avg": {
+     "RG": 0.284
+    },
+    "eval_pass": 0.473,
+    "first_payout": 0.296,
+    "first_payout_days": 87.0,
+    "blown_before_payout": 0.301,
+    "biz_usd_month": 65.0,
+    "biz_blowups_6m": 0.51,
+    "biz_p_paid": 0.355,
+    "biz_p_loss": 0.644
+   },
+   "B25": {
+    "avg_risk": 174.0,
+    "mult_avg": {
+     "RG": 0.284
+    },
+    "eval_pass": 0.49,
+    "first_payout": 0.232,
+    "first_payout_days": 55.0,
+    "blown_before_payout": 0.724,
+    "biz_usd_month": 77.0,
+    "biz_blowups_6m": 1.96,
+    "biz_p_paid": 0.536,
+    "biz_p_loss": 0.466
+   },
+   "R25": {
+    "avg_risk": 174.0,
+    "mult_avg": {
+     "RG": 0.284
+    },
+    "eval_pass": 0.189,
+    "first_payout": 0.091,
+    "first_payout_days": 76.0,
+    "blown_before_payout": 0.603,
+    "biz_usd_month": 36.0,
+    "biz_blowups_6m": 1.44,
+    "biz_p_paid": 0.222,
+    "biz_p_loss": 0.778
+   },
+   "F25": {
+    "avg_risk": 174.0,
+    "mult_avg": {
+     "RG": 0.284
+    },
+    "eval_pass": null,
+    "first_payout": 0.445,
+    "first_payout_days": 30.0,
+    "blown_before_payout": 0.551
+   }
+  },
+  "PBIB|FLAT|2026H1": {
+   "B50": {
+    "avg_risk": 417.0,
+    "mult_avg": {
+     "PBIB": 1.0
+    },
+    "eval_pass": 0.065,
+    "first_payout": 0.03,
+    "first_payout_days": 130.0,
+    "blown_before_payout": 0.029,
+    "biz_usd_month": -14.0,
+    "biz_blowups_6m": 0.1,
+    "biz_p_paid": 0.024,
+    "biz_p_loss": 0.976
+   },
+   "B25": {
+    "avg_risk": 227.0,
+    "mult_avg": {
+     "PBIB": 1.0
+    },
+    "eval_pass": 0.151,
+    "first_payout": 0.064,
+    "first_payout_days": 111.0,
+    "blown_before_payout": 0.299,
+    "biz_usd_month": -12.0,
+    "biz_blowups_6m": 0.66,
+    "biz_p_paid": 0.058,
+    "biz_p_loss": 0.942
+   },
+   "R25": {
+    "avg_risk": 227.0,
+    "mult_avg": {
+     "PBIB": 1.0
+    },
+    "eval_pass": 0.041,
+    "first_payout": 0.011,
+    "first_payout_days": 126.5,
+    "blown_before_payout": 0.254,
+    "biz_usd_month": -25.0,
+    "biz_blowups_6m": 0.59,
+    "biz_p_paid": 0.006,
+    "biz_p_loss": 0.994
+   },
+   "F25": {
+    "avg_risk": 227.0,
+    "mult_avg": {
+     "PBIB": 1.0
+    },
+    "eval_pass": null,
+    "first_payout": 0.394,
+    "first_payout_days": 69.0,
+    "blown_before_payout": 0.433
+   }
+  },
+  "PBIB|VOL|2026H1": {
+   "B50": {
+    "avg_risk": 551.0,
+    "mult_avg": {
+     "PBIB": 1.28
+    },
+    "eval_pass": 0.091,
+    "first_payout": 0.045,
+    "first_payout_days": 116.0,
+    "blown_before_payout": 0.117,
+    "biz_usd_month": -15.0,
+    "biz_blowups_6m": 0.3,
+    "biz_p_paid": 0.044,
+    "biz_p_loss": 0.956
+   },
+   "B25": {
+    "avg_risk": 275.0,
+    "mult_avg": {
+     "PBIB": 1.28
+    },
+    "eval_pass": 0.223,
+    "first_payout": 0.104,
+    "first_payout_days": 103.5,
+    "blown_before_payout": 0.326,
+    "biz_usd_month": -7.0,
+    "biz_blowups_6m": 0.66,
+    "biz_p_paid": 0.114,
+    "biz_p_loss": 0.886
+   },
+   "R25": {
+    "avg_risk": 275.0,
+    "mult_avg": {
+     "PBIB": 1.28
+    },
+    "eval_pass": 0.046,
+    "first_payout": 0.015,
+    "first_payout_days": 125.0,
+    "blown_before_payout": 0.269,
+    "biz_usd_month": -24.0,
+    "biz_blowups_6m": 0.57,
+    "biz_p_paid": 0.013,
+    "biz_p_loss": 0.987
+   },
+   "F25": {
+    "avg_risk": 275.0,
+    "mult_avg": {
+     "PBIB": 1.28
+    },
+    "eval_pass": null,
+    "first_payout": 0.465,
+    "first_payout_days": 62.0,
+    "blown_before_payout": 0.409
+   }
+  },
+  "PBIB|KELLY|2026H1": {
+   "B50": {
+    "avg_risk": 203.0,
+    "mult_avg": {
+     "PBIB": 0.294
+    },
+    "eval_pass": 0.004,
+    "first_payout": 0.001,
+    "first_payout_days": 130.0,
+    "blown_before_payout": 0.009,
+    "biz_usd_month": -16.0,
+    "biz_blowups_6m": 0.08,
+    "biz_p_paid": 0.001,
+    "biz_p_loss": 0.999
+   },
+   "B25": {
+    "avg_risk": 193.0,
+    "mult_avg": {
+     "PBIB": 0.294
+    },
+    "eval_pass": 0.159,
+    "first_payout": 0.069,
+    "first_payout_days": 113.0,
+    "blown_before_payout": 0.297,
+    "biz_usd_month": -12.0,
+    "biz_blowups_6m": 0.66,
+    "biz_p_paid": 0.06,
+    "biz_p_loss": 0.94
+   },
+   "R25": {
+    "avg_risk": 193.0,
+    "mult_avg": {
+     "PBIB": 0.294
+    },
+    "eval_pass": 0.039,
+    "first_payout": 0.011,
+    "first_payout_days": 123.0,
+    "blown_before_payout": 0.253,
+    "biz_usd_month": -25.0,
+    "biz_blowups_6m": 0.58,
+    "biz_p_paid": 0.005,
+    "biz_p_loss": 0.995
+   },
+   "F25": {
+    "avg_risk": 193.0,
+    "mult_avg": {
+     "PBIB": 0.294
+    },
+    "eval_pass": null,
+    "first_payout": 0.39,
+    "first_payout_days": 69.0,
+    "blown_before_payout": 0.43
+   }
+  },
+  "PBOD|FLAT|2026H1": {
+   "B50": {
+    "avg_risk": 427.0,
+    "mult_avg": {
+     "PBOD": 1.0
+    },
+    "eval_pass": 0.029,
+    "first_payout": 0.002,
+    "first_payout_days": 98.0,
+    "blown_before_payout": 0.29,
+    "biz_usd_month": -27.0,
+    "biz_blowups_6m": 0.81,
+    "biz_p_paid": 0.005,
+    "biz_p_loss": 0.995
+   },
+   "B25": {
+    "avg_risk": 210.0,
+    "mult_avg": {
+     "PBOD": 1.0
+    },
+    "eval_pass": 0.074,
+    "first_payout": 0.019,
+    "first_payout_days": 110.5,
+    "blown_before_payout": 0.277,
+    "biz_usd_month": -16.0,
+    "biz_blowups_6m": 0.73,
+    "biz_p_paid": 0.023,
+    "biz_p_loss": 0.977
+   },
+   "R25": {
+    "avg_risk": 210.0,
+    "mult_avg": {
+     "PBOD": 1.0
+    },
+    "eval_pass": 0.021,
+    "first_payout": 0.001,
+    "first_payout_days": 131.5,
+    "blown_before_payout": 0.246,
+    "biz_usd_month": -27.0,
+    "biz_blowups_6m": 0.7,
+    "biz_p_paid": 0.002,
+    "biz_p_loss": 0.998
+   },
+   "F25": {
+    "avg_risk": 210.0,
+    "mult_avg": {
+     "PBOD": 1.0
+    },
+    "eval_pass": null,
+    "first_payout": 0.235,
+    "first_payout_days": 68.0,
+    "blown_before_payout": 0.534
+   }
+  },
+  "PBOD|VOL|2026H1": {
+   "B50": {
+    "avg_risk": 475.0,
+    "mult_avg": {
+     "PBOD": 1.114
+    },
+    "eval_pass": 0.025,
+    "first_payout": 0.004,
+    "first_payout_days": 136.0,
+    "blown_before_payout": 0.338,
+    "biz_usd_month": -29.0,
+    "biz_blowups_6m": 0.93,
+    "biz_p_paid": 0.003,
+    "biz_p_loss": 0.998
+   },
+   "B25": {
+    "avg_risk": 227.0,
+    "mult_avg": {
+     "PBOD": 1.114
+    },
+    "eval_pass": 0.076,
+    "first_payout": 0.017,
+    "first_payout_days": 105.0,
+    "blown_before_payout": 0.334,
+    "biz_usd_month": -17.0,
+    "biz_blowups_6m": 0.84,
+    "biz_p_paid": 0.022,
+    "biz_p_loss": 0.978
+   },
+   "R25": {
+    "avg_risk": 227.0,
+    "mult_avg": {
+     "PBOD": 1.114
+    },
+    "eval_pass": 0.021,
+    "first_payout": 0.004,
+    "first_payout_days": 121.0,
+    "blown_before_payout": 0.311,
+    "biz_usd_month": -29.0,
+    "biz_blowups_6m": 0.81,
+    "biz_p_paid": 0.002,
+    "biz_p_loss": 0.998
+   },
+   "F25": {
+    "avg_risk": 227.0,
+    "mult_avg": {
+     "PBOD": 1.114
+    },
+    "eval_pass": null,
+    "first_payout": 0.214,
+    "first_payout_days": 65.5,
+    "blown_before_payout": 0.593
+   }
+  },
+  "PBOD|KELLY|2026H1": {
+   "B50": {
+    "avg_risk": 167.0,
+    "mult_avg": {
+     "PBOD": 0.288
+    },
+    "eval_pass": 0.001,
+    "first_payout": 0.0,
+    "first_payout_days": null,
+    "blown_before_payout": 0.003,
+    "biz_usd_month": -16.0,
+    "biz_blowups_6m": 0.06,
+    "biz_p_paid": 0.0,
+    "biz_p_loss": 1.0
+   },
+   "B25": {
+    "avg_risk": 156.0,
+    "mult_avg": {
+     "PBOD": 0.288
+    },
+    "eval_pass": 0.056,
+    "first_payout": 0.007,
+    "first_payout_days": 125.0,
+    "blown_before_payout": 0.201,
+    "biz_usd_month": -16.0,
+    "biz_blowups_6m": 0.54,
+    "biz_p_paid": 0.008,
+    "biz_p_loss": 0.992
+   },
+   "R25": {
+    "avg_risk": 156.0,
+    "mult_avg": {
+     "PBOD": 0.288
+    },
+    "eval_pass": 0.009,
+    "first_payout": 0.0,
+    "first_payout_days": null,
+    "blown_before_payout": 0.184,
+    "biz_usd_month": -25.0,
+    "biz_blowups_6m": 0.53,
+    "biz_p_paid": 0.0,
+    "biz_p_loss": 1.0
+   },
+   "F25": {
+    "avg_risk": 156.0,
+    "mult_avg": {
+     "PBOD": 0.288
+    },
+    "eval_pass": null,
+    "first_payout": 0.18,
+    "first_payout_days": 74.0,
+    "blown_before_payout": 0.461
+   }
+  },
+  "ALL6|BOOK-FLAT|2026H1": {
+   "B50": {
+    "avg_risk": 439.0,
+    "mult_avg": {
+     "ATLAS": 1.0,
+     "IBX": 1.0,
+     "A-": 1.0,
+     "RG": 1.0,
+     "PBIB": 1.0,
+     "PBOD": 1.0
+    },
+    "eval_pass": 0.569,
+    "first_payout": 0.286,
+    "first_payout_days": 17.0,
+    "blown_before_payout": 0.714,
+    "biz_usd_month": 1080.0,
+    "biz_blowups_6m": 3.48,
+    "biz_p_paid": 0.989,
+    "biz_p_loss": 0.012
+   },
+   "B25": {
+    "avg_risk": 226.0,
+    "mult_avg": {
+     "ATLAS": 1.0,
+     "IBX": 1.0,
+     "A-": 1.0,
+     "RG": 1.0,
+     "PBIB": 1.0,
+     "PBOD": 1.0
+    },
+    "eval_pass": 0.482,
+    "first_payout": 0.21,
+    "first_payout_days": 16.0,
+    "blown_before_payout": 0.789,
+    "biz_usd_month": 446.0,
+    "biz_blowups_6m": 5.21,
+    "biz_p_paid": 0.972,
+    "biz_p_loss": 0.049
+   },
+   "R25": {
+    "avg_risk": 226.0,
+    "mult_avg": {
+     "ATLAS": 1.0,
+     "IBX": 1.0,
+     "A-": 1.0,
+     "RG": 1.0,
+     "PBIB": 1.0,
+     "PBOD": 1.0
+    },
+    "eval_pass": 0.344,
+    "first_payout": 0.168,
+    "first_payout_days": 30.0,
+    "blown_before_payout": 0.757,
+    "biz_usd_month": 945.0,
+    "biz_blowups_6m": 5.14,
+    "biz_p_paid": 0.712,
+    "biz_p_loss": 0.304
+   },
+   "F25": {
+    "avg_risk": 226.0,
+    "mult_avg": {
+     "ATLAS": 1.0,
+     "IBX": 1.0,
+     "A-": 1.0,
+     "RG": 1.0,
+     "PBIB": 1.0,
+     "PBOD": 1.0
+    },
+    "eval_pass": null,
+    "first_payout": 0.429,
+    "first_payout_days": 10.0,
+    "blown_before_payout": 0.571
+   }
+  },
+  "ALL6|BOOK-RB|2026H1": {
+   "B50": {
+    "avg_risk": 162.0,
+    "mult_avg": {
+     "ATLAS": 0.142,
+     "IBX": 0.287,
+     "A-": 0.192,
+     "RG": 0.168,
+     "PBIB": 0.292,
+     "PBOD": 0.288
+    },
+    "eval_pass": 0.688,
+    "first_payout": 0.493,
+    "first_payout_days": 31.0,
+    "blown_before_payout": 0.506,
+    "biz_usd_month": 746.0,
+    "biz_blowups_6m": 1.59,
+    "biz_p_paid": 0.936,
+    "biz_p_loss": 0.068
+   },
+   "B25": {
+    "avg_risk": 151.0,
+    "mult_avg": {
+     "ATLAS": 0.142,
+     "IBX": 0.287,
+     "A-": 0.192,
+     "RG": 0.168,
+     "PBIB": 0.292,
+     "PBOD": 0.288
+    },
+    "eval_pass": 0.477,
+    "first_payout": 0.243,
+    "first_payout_days": 15.0,
+    "blown_before_payout": 0.757,
+    "biz_usd_month": 469.0,
+    "biz_blowups_6m": 5.24,
+    "biz_p_paid": 0.976,
+    "biz_p_loss": 0.043
+   },
+   "R25": {
+    "avg_risk": 151.0,
+    "mult_avg": {
+     "ATLAS": 0.142,
+     "IBX": 0.287,
+     "A-": 0.192,
+     "RG": 0.168,
+     "PBIB": 0.292,
+     "PBOD": 0.288
+    },
+    "eval_pass": 0.434,
+    "first_payout": 0.196,
+    "first_payout_days": 32.0,
+    "blown_before_payout": 0.788,
+    "biz_usd_month": 782.0,
+    "biz_blowups_6m": 4.71,
+    "biz_p_paid": 0.766,
+    "biz_p_loss": 0.26
+   },
+   "F25": {
+    "avg_risk": 151.0,
+    "mult_avg": {
+     "ATLAS": 0.142,
+     "IBX": 0.287,
+     "A-": 0.192,
+     "RG": 0.168,
+     "PBIB": 0.292,
+     "PBOD": 0.288
+    },
+    "eval_pass": null,
+    "first_payout": 0.432,
+    "first_payout_days": 8.0,
+    "blown_before_payout": 0.568
+   }
+  },
+  "PAIR|BOOK-FLAT|2026H1": {
+   "B50": {
+    "avg_risk": 453.0,
+    "mult_avg": {
+     "ATLAS": 1.0,
+     "IBX": 1.0
+    },
+    "eval_pass": 0.777,
+    "first_payout": 0.599,
+    "first_payout_days": 22.0,
+    "blown_before_payout": 0.401,
+    "biz_usd_month": 1301.0,
+    "biz_blowups_6m": 1.15,
+    "biz_p_paid": 0.998,
+    "biz_p_loss": 0.003
+   },
+   "B25": {
+    "avg_risk": 216.0,
+    "mult_avg": {
+     "ATLAS": 1.0,
+     "IBX": 1.0
+    },
+    "eval_pass": 0.771,
+    "first_payout": 0.559,
+    "first_payout_days": 23.0,
+    "blown_before_payout": 0.441,
+    "biz_usd_month": 576.0,
+    "biz_blowups_6m": 1.29,
+    "biz_p_paid": 0.996,
+    "biz_p_loss": 0.004
+   },
+   "R25": {
+    "avg_risk": 216.0,
+    "mult_avg": {
+     "ATLAS": 1.0,
+     "IBX": 1.0
+    },
+    "eval_pass": 0.695,
+    "first_payout": 0.506,
+    "first_payout_days": 41.0,
+    "blown_before_payout": 0.451,
+    "biz_usd_month": 1647.0,
+    "biz_blowups_6m": 1.33,
+    "biz_p_paid": 0.919,
+    "biz_p_loss": 0.082
+   },
+   "F25": {
+    "avg_risk": 216.0,
+    "mult_avg": {
+     "ATLAS": 1.0,
+     "IBX": 1.0
+    },
+    "eval_pass": null,
+    "first_payout": 0.763,
+    "first_payout_days": 14.0,
+    "blown_before_payout": 0.237
+   }
+  },
+  "PAIR|BOOK-RB|2026H1": {
+   "B50": {
+    "avg_risk": 129.0,
+    "mult_avg": {
+     "ATLAS": 0.232,
+     "IBX": 0.288
+    },
+    "eval_pass": 0.899,
+    "first_payout": 0.888,
+    "first_payout_days": 61.0,
+    "blown_before_payout": 0.015,
+    "biz_usd_month": 608.0,
+    "biz_blowups_6m": 0.02,
+    "biz_p_paid": 0.978,
+    "biz_p_loss": 0.022
+   },
+   "B25": {
+    "avg_risk": 106.0,
+    "mult_avg": {
+     "ATLAS": 0.232,
+     "IBX": 0.288
+    },
+    "eval_pass": 0.895,
+    "first_payout": 0.799,
+    "first_payout_days": 37.0,
+    "blown_before_payout": 0.197,
+    "biz_usd_month": 471.0,
+    "biz_blowups_6m": 0.4,
+    "biz_p_paid": 0.99,
+    "biz_p_loss": 0.011
+   },
+   "R25": {
+    "avg_risk": 106.0,
+    "mult_avg": {
+     "ATLAS": 0.232,
+     "IBX": 0.288
+    },
+    "eval_pass": 0.815,
+    "first_payout": 0.715,
+    "first_payout_days": 56.0,
+    "blown_before_payout": 0.215,
+    "biz_usd_month": 823.0,
+    "biz_blowups_6m": 0.29,
+    "biz_p_paid": 0.954,
+    "biz_p_loss": 0.046
+   },
+   "F25": {
+    "avg_risk": 106.0,
+    "mult_avg": {
+     "ATLAS": 0.232,
+     "IBX": 0.288
+    },
+    "eval_pass": null,
+    "first_payout": 0.905,
+    "first_payout_days": 17.0,
+    "blown_before_payout": 0.095
+   }
+  },
+  "ATLAS-R|FLAT|2026H1": {
+   "B50": {
+    "avg_risk": 468.0,
+    "mult_avg": {
+     "ATLAS-R": 1.0
+    },
+    "eval_pass": 0.803,
+    "first_payout": 0.616,
+    "first_payout_days": 26.0,
+    "blown_before_payout": 0.385,
+    "biz_usd_month": 1149.0,
+    "biz_blowups_6m": 0.95,
+    "biz_p_paid": 0.998,
+    "biz_p_loss": 0.002
+   },
+   "B25": {
+    "avg_risk": 215.0,
+    "mult_avg": {
+     "ATLAS-R": 1.0
+    },
+    "eval_pass": 0.808,
+    "first_payout": 0.623,
+    "first_payout_days": 29.0,
+    "blown_before_payout": 0.378,
+    "biz_usd_month": 514.0,
+    "biz_blowups_6m": 0.86,
+    "biz_p_paid": 0.997,
+    "biz_p_loss": 0.004
+   },
+   "R25": {
+    "avg_risk": 215.0,
+    "mult_avg": {
+     "ATLAS-R": 1.0
+    },
+    "eval_pass": 0.735,
+    "first_payout": 0.565,
+    "first_payout_days": 48.0,
+    "blown_before_payout": 0.361,
+    "biz_usd_month": 1515.0,
+    "biz_blowups_6m": 0.84,
+    "biz_p_paid": 0.924,
+    "biz_p_loss": 0.076
+   },
+   "F25": {
+    "avg_risk": 215.0,
+    "mult_avg": {
+     "ATLAS-R": 1.0
+    },
+    "eval_pass": null,
+    "first_payout": 0.809,
+    "first_payout_days": 17.0,
+    "blown_before_payout": 0.191
+   }
+  },
+  "ATLAS-R|KELLY|2026H1": {
+   "B50": {
+    "avg_risk": 118.0,
+    "mult_avg": {
+     "ATLAS-R": 0.284
+    },
+    "eval_pass": 0.896,
+    "first_payout": 0.895,
+    "first_payout_days": 67.0,
+    "blown_before_payout": 0.001,
+    "biz_usd_month": 534.0,
+    "biz_blowups_6m": 0.0,
+    "biz_p_paid": 0.972,
+    "biz_p_loss": 0.029
+   },
+   "B25": {
+    "avg_risk": 79.0,
+    "mult_avg": {
+     "ATLAS-R": 0.284
+    },
+    "eval_pass": 0.966,
+    "first_payout": 0.948,
+    "first_payout_days": 48.0,
+    "blown_before_payout": 0.034,
+    "biz_usd_month": 402.0,
+    "biz_blowups_6m": 0.05,
+    "biz_p_paid": 0.994,
+    "biz_p_loss": 0.006
+   },
+   "R25": {
+    "avg_risk": 79.0,
+    "mult_avg": {
+     "ATLAS-R": 0.284
+    },
+    "eval_pass": 0.851,
+    "first_payout": 0.838,
+    "first_payout_days": 69.0,
+    "blown_before_payout": 0.026,
+    "biz_usd_month": 574.0,
+    "biz_blowups_6m": 0.04,
+    "biz_p_paid": 0.955,
+    "biz_p_loss": 0.045
+   },
+   "F25": {
+    "avg_risk": 79.0,
+    "mult_avg": {
+     "ATLAS-R": 0.284
+    },
+    "eval_pass": null,
+    "first_payout": 0.987,
+    "first_payout_days": 23.0,
+    "blown_before_payout": 0.013
+   }
+  },
+  "ATLAS-6T|FLAT|2026H1": {
+   "B50": {
+    "avg_risk": 468.0,
+    "mult_avg": {
+     "ATLAS-6T": 1.0
+    },
+    "eval_pass": 0.712,
+    "first_payout": 0.481,
+    "first_payout_days": 25.0,
+    "blown_before_payout": 0.518,
+    "biz_usd_month": 1014.0,
+    "biz_blowups_6m": 1.34,
+    "biz_p_paid": 0.995,
+    "biz_p_loss": 0.005
+   },
+   "B25": {
+    "avg_risk": 215.0,
+    "mult_avg": {
+     "ATLAS-6T": 1.0
+    },
+    "eval_pass": 0.761,
+    "first_payout": 0.544,
+    "first_payout_days": 28.0,
+    "blown_before_payout": 0.456,
+    "biz_usd_month": 464.0,
+    "biz_blowups_6m": 1.15,
+    "biz_p_paid": 0.989,
+    "biz_p_loss": 0.012
+   },
+   "R25": {
+    "avg_risk": 215.0,
+    "mult_avg": {
+     "ATLAS-6T": 1.0
+    },
+    "eval_pass": 0.661,
+    "first_payout": 0.486,
+    "first_payout_days": 47.5,
+    "blown_before_payout": 0.433,
+    "biz_usd_month": 1244.0,
+    "biz_blowups_6m": 1.14,
+    "biz_p_paid": 0.874,
+    "biz_p_loss": 0.126
+   },
+   "F25": {
+    "avg_risk": 215.0,
+    "mult_avg": {
+     "ATLAS-6T": 1.0
+    },
+    "eval_pass": null,
+    "first_payout": 0.752,
+    "first_payout_days": 17.0,
+    "blown_before_payout": 0.247
+   }
+  },
+  "ATLAS-6T|KELLY|2026H1": {
+   "B50": {
+    "avg_risk": 118.0,
+    "mult_avg": {
+     "ATLAS-6T": 0.284
+    },
+    "eval_pass": 0.851,
+    "first_payout": 0.848,
+    "first_payout_days": 69.0,
+    "blown_before_payout": 0.001,
+    "biz_usd_month": 462.0,
+    "biz_blowups_6m": 0.0,
+    "biz_p_paid": 0.946,
+    "biz_p_loss": 0.054
+   },
+   "B25": {
+    "avg_risk": 79.0,
+    "mult_avg": {
+     "ATLAS-6T": 0.284
+    },
+    "eval_pass": 0.943,
+    "first_payout": 0.919,
+    "first_payout_days": 51.0,
+    "blown_before_payout": 0.056,
+    "biz_usd_month": 372.0,
+    "biz_blowups_6m": 0.07,
+    "biz_p_paid": 0.987,
+    "biz_p_loss": 0.013
+   },
+   "R25": {
+    "avg_risk": 79.0,
+    "mult_avg": {
+     "ATLAS-6T": 0.284
+    },
+    "eval_pass": 0.811,
+    "first_payout": 0.791,
+    "first_payout_days": 71.0,
+    "blown_before_payout": 0.045,
+    "biz_usd_month": 503.0,
+    "biz_blowups_6m": 0.06,
+    "biz_p_paid": 0.924,
+    "biz_p_loss": 0.075
+   },
+   "F25": {
+    "avg_risk": 79.0,
+    "mult_avg": {
+     "ATLAS-6T": 0.284
+    },
+    "eval_pass": null,
+    "first_payout": 0.976,
+    "first_payout_days": 24.0,
+    "blown_before_payout": 0.025
+   }
+  },
+  "IBX-R|FLAT|2026H1": {
+   "B50": {
+    "avg_risk": 413.0,
+    "mult_avg": {
+     "IBX-R": 1.0
+    },
+    "eval_pass": 0.394,
+    "first_payout": 0.311,
+    "first_payout_days": 93.0,
+    "blown_before_payout": 0.152,
+    "biz_usd_month": 63.0,
+    "biz_blowups_6m": 0.25,
+    "biz_p_paid": 0.385,
+    "biz_p_loss": 0.615
+   },
+   "B25": {
+    "avg_risk": 221.0,
+    "mult_avg": {
+     "IBX-R": 1.0
+    },
+    "eval_pass": 0.45,
+    "first_payout": 0.263,
+    "first_payout_days": 75.5,
+    "blown_before_payout": 0.488,
+    "biz_usd_month": 30.0,
+    "biz_blowups_6m": 0.98,
+    "biz_p_paid": 0.387,
+    "biz_p_loss": 0.613
+   },
+   "R25": {
+    "avg_risk": 221.0,
+    "mult_avg": {
+     "IBX-R": 1.0
+    },
+    "eval_pass": 0.293,
+    "first_payout": 0.147,
+    "first_payout_days": 101.0,
+    "blown_before_payout": 0.446,
+    "biz_usd_month": 5.0,
+    "biz_blowups_6m": 0.83,
+    "biz_p_paid": 0.16,
+    "biz_p_loss": 0.84
+   },
+   "F25": {
+    "avg_risk": 221.0,
+    "mult_avg": {
+     "IBX-R": 1.0
+    },
+    "eval_pass": null,
+    "first_payout": 0.603,
+    "first_payout_days": 37.0,
+    "blown_before_payout": 0.385
+   }
+  },
+  "IBX-R|KELLY|2026H1": {
+   "B50": {
+    "avg_risk": 202.0,
+    "mult_avg": {
+     "IBX-R": 0.288
+    },
+    "eval_pass": 0.092,
+    "first_payout": 0.045,
+    "first_payout_days": 129.0,
+    "blown_before_payout": 0.035,
+    "biz_usd_month": -12.0,
+    "biz_blowups_6m": 0.09,
+    "biz_p_paid": 0.043,
+    "biz_p_loss": 0.958
+   },
+   "B25": {
+    "avg_risk": 192.0,
+    "mult_avg": {
+     "IBX-R": 0.288
+    },
+    "eval_pass": 0.45,
+    "first_payout": 0.263,
+    "first_payout_days": 75.5,
+    "blown_before_payout": 0.488,
+    "biz_usd_month": 30.0,
+    "biz_blowups_6m": 0.98,
+    "biz_p_paid": 0.387,
+    "biz_p_loss": 0.613
+   },
+   "R25": {
+    "avg_risk": 192.0,
+    "mult_avg": {
+     "IBX-R": 0.288
+    },
+    "eval_pass": 0.293,
+    "first_payout": 0.147,
+    "first_payout_days": 101.0,
+    "blown_before_payout": 0.446,
+    "biz_usd_month": 5.0,
+    "biz_blowups_6m": 0.83,
+    "biz_p_paid": 0.16,
+    "biz_p_loss": 0.84
+   },
+   "F25": {
+    "avg_risk": 192.0,
+    "mult_avg": {
+     "IBX-R": 0.288
+    },
+    "eval_pass": null,
+    "first_payout": 0.603,
+    "first_payout_days": 37.0,
+    "blown_before_payout": 0.385
+   }
+  },
+  "IBX-6T|FLAT|2026H1": {
+   "B50": {
+    "avg_risk": 413.0,
+    "mult_avg": {
+     "IBX-6T": 1.0
+    },
+    "eval_pass": 0.383,
+    "first_payout": 0.296,
+    "first_payout_days": 94.0,
+    "blown_before_payout": 0.172,
+    "biz_usd_month": 49.0,
+    "biz_blowups_6m": 0.3,
+    "biz_p_paid": 0.339,
+    "biz_p_loss": 0.661
+   },
+   "B25": {
+    "avg_risk": 221.0,
+    "mult_avg": {
+     "IBX-6T": 1.0
+    },
+    "eval_pass": 0.429,
+    "first_payout": 0.228,
+    "first_payout_days": 75.0,
+    "blown_before_payout": 0.537,
+    "biz_usd_month": 21.0,
+    "biz_blowups_6m": 1.14,
+    "biz_p_paid": 0.346,
+    "biz_p_loss": 0.654
+   },
+   "R25": {
+    "avg_risk": 221.0,
+    "mult_avg": {
+     "IBX-6T": 1.0
+    },
+    "eval_pass": 0.278,
+    "first_payout": 0.123,
+    "first_payout_days": 95.0,
+    "blown_before_payout": 0.49,
+    "biz_usd_month": -4.0,
+    "biz_blowups_6m": 0.96,
+    "biz_p_paid": 0.136,
+    "biz_p_loss": 0.864
+   },
+   "F25": {
+    "avg_risk": 221.0,
+    "mult_avg": {
+     "IBX-6T": 1.0
+    },
+    "eval_pass": null,
+    "first_payout": 0.581,
+    "first_payout_days": 37.0,
+    "blown_before_payout": 0.41
+   }
+  },
+  "IBX-6T|KELLY|2026H1": {
+   "B50": {
+    "avg_risk": 202.0,
+    "mult_avg": {
+     "IBX-6T": 0.286
+    },
+    "eval_pass": 0.069,
+    "first_payout": 0.029,
+    "first_payout_days": 131.0,
+    "blown_before_payout": 0.036,
+    "biz_usd_month": -14.0,
+    "biz_blowups_6m": 0.11,
+    "biz_p_paid": 0.035,
+    "biz_p_loss": 0.965
+   },
+   "B25": {
+    "avg_risk": 192.0,
+    "mult_avg": {
+     "IBX-6T": 0.286
+    },
+    "eval_pass": 0.429,
+    "first_payout": 0.228,
+    "first_payout_days": 75.0,
+    "blown_before_payout": 0.537,
+    "biz_usd_month": 21.0,
+    "biz_blowups_6m": 1.14,
+    "biz_p_paid": 0.346,
+    "biz_p_loss": 0.654
+   },
+   "R25": {
+    "avg_risk": 192.0,
+    "mult_avg": {
+     "IBX-6T": 0.286
+    },
+    "eval_pass": 0.278,
+    "first_payout": 0.123,
+    "first_payout_days": 95.0,
+    "blown_before_payout": 0.49,
+    "biz_usd_month": -4.0,
+    "biz_blowups_6m": 0.96,
+    "biz_p_paid": 0.136,
+    "biz_p_loss": 0.864
+   },
+   "F25": {
+    "avg_risk": 192.0,
+    "mult_avg": {
+     "IBX-6T": 0.286
+    },
+    "eval_pass": null,
+    "first_payout": 0.581,
+    "first_payout_days": 37.0,
+    "blown_before_payout": 0.41
+   }
+  },
+  "ATLAS|FLAT|Jul1-Oct16": {
+   "B50": {
+    "avg_risk": 468.0,
+    "mult_avg": {
+     "ATLAS": 1.0
+    },
+    "eval_pass": 0.86,
+    "first_payout": 0.753,
+    "first_payout_days": 40.0,
+    "blown_before_payout": 0.241,
+    "biz_usd_month": 722.0,
+    "biz_blowups_6m": 0.41,
+    "biz_p_paid": 0.969,
+    "biz_p_loss": 0.032
+   },
+   "B25": {
+    "avg_risk": 215.0,
+    "mult_avg": {
+     "ATLAS": 1.0
+    },
+    "eval_pass": 0.875,
+    "first_payout": 0.785,
+    "first_payout_days": 49.0,
+    "blown_before_payout": 0.188,
+    "biz_usd_month": 289.0,
+    "biz_blowups_6m": 0.29,
+    "biz_p_paid": 0.934,
+    "biz_p_loss": 0.066
+   },
+   "R25": {
+    "avg_risk": 215.0,
+    "mult_avg": {
+     "ATLAS": 1.0
+    },
+    "eval_pass": 0.487,
+    "first_payout": 0.426,
+    "first_payout_days": 67.0,
+    "blown_before_payout": 0.163,
+    "biz_usd_month": 407.0,
+    "biz_blowups_6m": 0.25,
+    "biz_p_paid": 0.691,
+    "biz_p_loss": 0.309
+   },
+   "F25": {
+    "avg_risk": 215.0,
+    "mult_avg": {
+     "ATLAS": 1.0
+    },
+    "eval_pass": null,
+    "first_payout": 0.888,
+    "first_payout_days": 27.0,
+    "blown_before_payout": 0.105
+   }
+  },
+  "ATLAS|VOL|Jul1-Oct16": {
+   "B50": {
+    "avg_risk": 129.0,
+    "mult_avg": {
+     "ATLAS": 0.312
+    },
+    "eval_pass": 0.545,
+    "first_payout": 0.535,
+    "first_payout_days": 93.0,
+    "blown_before_payout": 0.0,
+    "biz_usd_month": 108.0,
+    "biz_blowups_6m": 0.0,
+    "biz_p_paid": 0.596,
+    "biz_p_loss": 0.405
+   },
+   "B25": {
+    "avg_risk": 81.0,
+    "mult_avg": {
+     "ATLAS": 0.312
+    },
+    "eval_pass": 0.866,
+    "first_payout": 0.857,
+    "first_payout_days": 67.0,
+    "blown_before_payout": 0.015,
+    "biz_usd_month": 245.0,
+    "biz_blowups_6m": 0.02,
+    "biz_p_paid": 0.936,
+    "biz_p_loss": 0.064
+   },
+   "R25": {
+    "avg_risk": 81.0,
+    "mult_avg": {
+     "ATLAS": 0.312
+    },
+    "eval_pass": 0.637,
+    "first_payout": 0.625,
+    "first_payout_days": 83.0,
+    "blown_before_payout": 0.013,
+    "biz_usd_month": 239.0,
+    "biz_blowups_6m": 0.02,
+    "biz_p_paid": 0.735,
+    "biz_p_loss": 0.265
+   },
+   "F25": {
+    "avg_risk": 81.0,
+    "mult_avg": {
+     "ATLAS": 0.312
+    },
+    "eval_pass": null,
+    "first_payout": 0.99,
+    "first_payout_days": 34.0,
+    "blown_before_payout": 0.007
+   }
+  },
+  "ATLAS|KELLY|Jul1-Oct16": {
+   "B50": {
+    "avg_risk": 118.0,
+    "mult_avg": {
+     "ATLAS": 0.284
+    },
+    "eval_pass": 0.451,
+    "first_payout": 0.436,
+    "first_payout_days": 99.0,
+    "blown_before_payout": 0.0,
+    "biz_usd_month": 70.0,
+    "biz_blowups_6m": 0.0,
+    "biz_p_paid": 0.5,
+    "biz_p_loss": 0.5
+   },
+   "B25": {
+    "avg_risk": 79.0,
+    "mult_avg": {
+     "ATLAS": 0.284
+    },
+    "eval_pass": 0.868,
+    "first_payout": 0.855,
+    "first_payout_days": 68.0,
+    "blown_before_payout": 0.017,
+    "biz_usd_month": 239.0,
+    "biz_blowups_6m": 0.02,
+    "biz_p_paid": 0.931,
+    "biz_p_loss": 0.069
+   },
+   "R25": {
+    "avg_risk": 79.0,
+    "mult_avg": {
+     "ATLAS": 0.284
+    },
+    "eval_pass": 0.644,
+    "first_payout": 0.636,
+    "first_payout_days": 86.0,
+    "blown_before_payout": 0.015,
+    "biz_usd_month": 224.0,
+    "biz_blowups_6m": 0.02,
+    "biz_p_paid": 0.718,
+    "biz_p_loss": 0.282
+   },
+   "F25": {
+    "avg_risk": 79.0,
+    "mult_avg": {
+     "ATLAS": 0.284
+    },
+    "eval_pass": null,
+    "first_payout": 0.988,
+    "first_payout_days": 34.5,
+    "blown_before_payout": 0.007
+   }
+  },
+  "IBX|FLAT|Jul1-Oct16": {
+   "B50": {
+    "avg_risk": 413.0,
+    "mult_avg": {
+     "IBX": 1.0
+    },
+    "eval_pass": 0.074,
+    "first_payout": 0.017,
+    "first_payout_days": 84.0,
+    "blown_before_payout": 0.587,
+    "biz_usd_month": -37.0,
+    "biz_blowups_6m": 1.6,
+    "biz_p_paid": 0.025,
+    "biz_p_loss": 0.976
+   },
+   "B25": {
+    "avg_risk": 221.0,
+    "mult_avg": {
+     "IBX": 1.0
+    },
+    "eval_pass": 0.294,
+    "first_payout": 0.093,
+    "first_payout_days": 75.5,
+    "blown_before_payout": 0.766,
+    "biz_usd_month": -14.0,
+    "biz_blowups_6m": 2.13,
+    "biz_p_paid": 0.152,
+    "biz_p_loss": 0.848
+   },
+   "R25": {
+    "avg_risk": 221.0,
+    "mult_avg": {
+     "IBX": 1.0
+    },
+    "eval_pass": 0.07,
+    "first_payout": 0.017,
+    "first_payout_days": 97.5,
+    "blown_before_payout": 0.653,
+    "biz_usd_month": -40.0,
+    "biz_blowups_6m": 1.82,
+    "biz_p_paid": 0.032,
+    "biz_p_loss": 0.968
+   },
+   "F25": {
+    "avg_risk": 221.0,
+    "mult_avg": {
+     "IBX": 1.0
+    },
+    "eval_pass": null,
+    "first_payout": 0.326,
+    "first_payout_days": 35.0,
+    "blown_before_payout": 0.67
+   }
+  },
+  "IBX|VOL|Jul1-Oct16": {
+   "B50": {
+    "avg_risk": 382.0,
+    "mult_avg": {
+     "IBX": 0.927
+    },
+    "eval_pass": 0.042,
+    "first_payout": 0.009,
+    "first_payout_days": 114.0,
+    "blown_before_payout": 0.38,
+    "biz_usd_month": -29.0,
+    "biz_blowups_6m": 0.99,
+    "biz_p_paid": 0.01,
+    "biz_p_loss": 0.99
+   },
+   "B25": {
+    "avg_risk": 215.0,
+    "mult_avg": {
+     "IBX": 0.927
+    },
+    "eval_pass": 0.3,
+    "first_payout": 0.095,
+    "first_payout_days": 77.0,
+    "blown_before_payout": 0.739,
+    "biz_usd_month": -11.0,
+    "biz_blowups_6m": 1.96,
+    "biz_p_paid": 0.167,
+    "biz_p_loss": 0.834
+   },
+   "R25": {
+    "avg_risk": 215.0,
+    "mult_avg": {
+     "IBX": 0.927
+    },
+    "eval_pass": 0.075,
+    "first_payout": 0.024,
+    "first_payout_days": 112.0,
+    "blown_before_payout": 0.607,
+    "biz_usd_month": -36.0,
+    "biz_blowups_6m": 1.66,
+    "biz_p_paid": 0.036,
+    "biz_p_loss": 0.964
+   },
+   "F25": {
+    "avg_risk": 215.0,
+    "mult_avg": {
+     "IBX": 0.927
+    },
+    "eval_pass": null,
+    "first_payout": 0.347,
+    "first_payout_days": 37.0,
+    "blown_before_payout": 0.641
+   }
+  },
+  "IBX|KELLY|Jul1-Oct16": {
+   "B50": {
+    "avg_risk": 202.0,
+    "mult_avg": {
+     "IBX": 0.288
+    },
+    "eval_pass": 0.054,
+    "first_payout": 0.018,
+    "first_payout_days": 118.0,
+    "blown_before_payout": 0.153,
+    "biz_usd_month": -20.0,
+    "biz_blowups_6m": 0.45,
+    "biz_p_paid": 0.015,
+    "biz_p_loss": 0.986
+   },
+   "B25": {
+    "avg_risk": 192.0,
+    "mult_avg": {
+     "IBX": 0.288
+    },
+    "eval_pass": 0.3,
+    "first_payout": 0.095,
+    "first_payout_days": 77.0,
+    "blown_before_payout": 0.739,
+    "biz_usd_month": -11.0,
+    "biz_blowups_6m": 1.96,
+    "biz_p_paid": 0.167,
+    "biz_p_loss": 0.834
+   },
+   "R25": {
+    "avg_risk": 192.0,
+    "mult_avg": {
+     "IBX": 0.288
+    },
+    "eval_pass": 0.075,
+    "first_payout": 0.024,
+    "first_payout_days": 112.0,
+    "blown_before_payout": 0.607,
+    "biz_usd_month": -36.0,
+    "biz_blowups_6m": 1.66,
+    "biz_p_paid": 0.036,
+    "biz_p_loss": 0.964
+   },
+   "F25": {
+    "avg_risk": 192.0,
+    "mult_avg": {
+     "IBX": 0.288
+    },
+    "eval_pass": null,
+    "first_payout": 0.347,
+    "first_payout_days": 37.0,
+    "blown_before_payout": 0.641
+   }
+  },
+  "A-|FLAT|Jul1-Oct16": {
+   "B50": {
+    "avg_risk": 427.0,
+    "mult_avg": {
+     "A-": 1.0
+    },
+    "eval_pass": 0.44,
+    "first_payout": 0.237,
+    "first_payout_days": 59.0,
+    "blown_before_payout": 0.69,
+    "biz_usd_month": 97.0,
+    "biz_blowups_6m": 2.07,
+    "biz_p_paid": 0.457,
+    "biz_p_loss": 0.545
+   },
+   "B25": {
+    "avg_risk": 239.0,
+    "mult_avg": {
+     "A-": 1.0
+    },
+    "eval_pass": 0.534,
+    "first_payout": 0.288,
+    "first_payout_days": 42.0,
+    "blown_before_payout": 0.708,
+    "biz_usd_month": 132.0,
+    "biz_blowups_6m": 2.45,
+    "biz_p_paid": 0.699,
+    "biz_p_loss": 0.314
+   },
+   "R25": {
+    "avg_risk": 239.0,
+    "mult_avg": {
+     "A-": 1.0
+    },
+    "eval_pass": 0.417,
+    "first_payout": 0.207,
+    "first_payout_days": 62.0,
+    "blown_before_payout": 0.695,
+    "biz_usd_month": 117.0,
+    "biz_blowups_6m": 2.19,
+    "biz_p_paid": 0.444,
+    "biz_p_loss": 0.559
+   },
+   "F25": {
+    "avg_risk": 239.0,
+    "mult_avg": {
+     "A-": 1.0
+    },
+    "eval_pass": null,
+    "first_payout": 0.543,
+    "first_payout_days": 20.0,
+    "blown_before_payout": 0.457
+   }
+  },
+  "A-|VOL|Jul1-Oct16": {
+   "B50": {
+    "avg_risk": 242.0,
+    "mult_avg": {
+     "A-": 0.471
+    },
+    "eval_pass": 0.471,
+    "first_payout": 0.356,
+    "first_payout_days": 82.0,
+    "blown_before_payout": 0.261,
+    "biz_usd_month": 91.0,
+    "biz_blowups_6m": 0.44,
+    "biz_p_paid": 0.48,
+    "biz_p_loss": 0.52
+   },
+   "B25": {
+    "avg_risk": 206.0,
+    "mult_avg": {
+     "A-": 0.471
+    },
+    "eval_pass": 0.593,
+    "first_payout": 0.364,
+    "first_payout_days": 41.0,
+    "blown_before_payout": 0.63,
+    "biz_usd_month": 187.0,
+    "biz_blowups_6m": 1.9,
+    "biz_p_paid": 0.783,
+    "biz_p_loss": 0.228
+   },
+   "R25": {
+    "avg_risk": 206.0,
+    "mult_avg": {
+     "A-": 0.471
+    },
+    "eval_pass": 0.478,
+    "first_payout": 0.28,
+    "first_payout_days": 61.0,
+    "blown_before_payout": 0.632,
+    "biz_usd_month": 200.0,
+    "biz_blowups_6m": 1.66,
+    "biz_p_paid": 0.553,
+    "biz_p_loss": 0.447
+   },
+   "F25": {
+    "avg_risk": 206.0,
+    "mult_avg": {
+     "A-": 0.471
+    },
+    "eval_pass": null,
+    "first_payout": 0.6,
+    "first_payout_days": 19.0,
+    "blown_before_payout": 0.401
+   }
+  },
+  "A-|KELLY|Jul1-Oct16": {
+   "B50": {
+    "avg_risk": 217.0,
+    "mult_avg": {
+     "A-": 0.284
+    },
+    "eval_pass": 0.49,
+    "first_payout": 0.379,
+    "first_payout_days": 82.0,
+    "blown_before_payout": 0.247,
+    "biz_usd_month": 104.0,
+    "biz_blowups_6m": 0.39,
+    "biz_p_paid": 0.504,
+    "biz_p_loss": 0.495
+   },
+   "B25": {
+    "avg_risk": 205.0,
+    "mult_avg": {
+     "A-": 0.284
+    },
+    "eval_pass": 0.593,
+    "first_payout": 0.364,
+    "first_payout_days": 41.0,
+    "blown_before_payout": 0.63,
+    "biz_usd_month": 187.0,
+    "biz_blowups_6m": 1.9,
+    "biz_p_paid": 0.783,
+    "biz_p_loss": 0.228
+   },
+   "R25": {
+    "avg_risk": 205.0,
+    "mult_avg": {
+     "A-": 0.284
+    },
+    "eval_pass": 0.478,
+    "first_payout": 0.28,
+    "first_payout_days": 61.0,
+    "blown_before_payout": 0.632,
+    "biz_usd_month": 200.0,
+    "biz_blowups_6m": 1.66,
+    "biz_p_paid": 0.553,
+    "biz_p_loss": 0.447
+   },
+   "F25": {
+    "avg_risk": 205.0,
+    "mult_avg": {
+     "A-": 0.284
+    },
+    "eval_pass": null,
+    "first_payout": 0.6,
+    "first_payout_days": 19.0,
+    "blown_before_payout": 0.401
+   }
+  },
+  "RG|FLAT|Jul1-Oct16": {
+   "B50": {
+    "avg_risk": 433.0,
+    "mult_avg": {
+     "RG": 1.0
+    },
+    "eval_pass": 0.354,
+    "first_payout": 0.081,
+    "first_payout_days": 77.0,
+    "blown_before_payout": 0.884,
+    "biz_usd_month": -19.0,
+    "biz_blowups_6m": 2.84,
+    "biz_p_paid": 0.138,
+    "biz_p_loss": 0.863
+   },
+   "B25": {
+    "avg_risk": 234.0,
+    "mult_avg": {
+     "RG": 1.0
+    },
+    "eval_pass": 0.366,
+    "first_payout": 0.084,
+    "first_payout_days": 65.0,
+    "blown_before_payout": 0.884,
+    "biz_usd_month": -17.0,
+    "biz_blowups_6m": 3.16,
+    "biz_p_paid": 0.176,
+    "biz_p_loss": 0.824
+   },
+   "R25": {
+    "avg_risk": 234.0,
+    "mult_avg": {
+     "RG": 1.0
+    },
+    "eval_pass": 0.018,
+    "first_payout": 0.004,
+    "first_payout_days": 59.0,
+    "blown_before_payout": 0.652,
+    "biz_usd_month": -23.0,
+    "biz_blowups_6m": 1.68,
+    "biz_p_paid": 0.039,
+    "biz_p_loss": 0.961
+   },
+   "F25": {
+    "avg_risk": 234.0,
+    "mult_avg": {
+     "RG": 1.0
+    },
+    "eval_pass": null,
+    "first_payout": 0.237,
+    "first_payout_days": 49.0,
+    "blown_before_payout": 0.697
+   }
+  },
+  "RG|VOL|Jul1-Oct16": {
+   "B50": {
+    "avg_risk": 208.0,
+    "mult_avg": {
+     "RG": 0.379
+    },
+    "eval_pass": 0.507,
+    "first_payout": 0.379,
+    "first_payout_days": 92.0,
+    "blown_before_payout": 0.202,
+    "biz_usd_month": 89.0,
+    "biz_blowups_6m": 0.35,
+    "biz_p_paid": 0.403,
+    "biz_p_loss": 0.598
+   },
+   "B25": {
+    "avg_risk": 177.0,
+    "mult_avg": {
+     "RG": 0.379
+    },
+    "eval_pass": 0.234,
+    "first_payout": 0.049,
+    "first_payout_days": 57.0,
+    "blown_before_payout": 0.9,
+    "biz_usd_month": -24.0,
+    "biz_blowups_6m": 2.86,
+    "biz_p_paid": 0.122,
+    "biz_p_loss": 0.878
+   },
+   "R25": {
+    "avg_risk": 177.0,
+    "mult_avg": {
+     "RG": 0.379
+    },
+    "eval_pass": 0.056,
+    "first_payout": 0.012,
+    "first_payout_days": 75.0,
+    "blown_before_payout": 0.753,
+    "biz_usd_month": -44.0,
+    "biz_blowups_6m": 2.15,
+    "biz_p_paid": 0.03,
+    "biz_p_loss": 0.97
+   },
+   "F25": {
+    "avg_risk": 177.0,
+    "mult_avg": {
+     "RG": 0.379
+    },
+    "eval_pass": null,
+    "first_payout": 0.202,
+    "first_payout_days": 29.0,
+    "blown_before_payout": 0.794
+   }
+  },
+  "RG|KELLY|Jul1-Oct16": {
+   "B50": {
+    "avg_risk": 191.0,
+    "mult_avg": {
+     "RG": 0.284
+    },
+    "eval_pass": 0.507,
+    "first_payout": 0.379,
+    "first_payout_days": 92.0,
+    "blown_before_payout": 0.202,
+    "biz_usd_month": 89.0,
+    "biz_blowups_6m": 0.35,
+    "biz_p_paid": 0.403,
+    "biz_p_loss": 0.598
+   },
+   "B25": {
+    "avg_risk": 174.0,
+    "mult_avg": {
+     "RG": 0.284
+    },
+    "eval_pass": 0.234,
+    "first_payout": 0.049,
+    "first_payout_days": 57.0,
+    "blown_before_payout": 0.9,
+    "biz_usd_month": -24.0,
+    "biz_blowups_6m": 2.86,
+    "biz_p_paid": 0.122,
+    "biz_p_loss": 0.878
+   },
+   "R25": {
+    "avg_risk": 174.0,
+    "mult_avg": {
+     "RG": 0.284
+    },
+    "eval_pass": 0.056,
+    "first_payout": 0.012,
+    "first_payout_days": 75.0,
+    "blown_before_payout": 0.753,
+    "biz_usd_month": -44.0,
+    "biz_blowups_6m": 2.15,
+    "biz_p_paid": 0.03,
+    "biz_p_loss": 0.97
+   },
+   "F25": {
+    "avg_risk": 174.0,
+    "mult_avg": {
+     "RG": 0.284
+    },
+    "eval_pass": null,
+    "first_payout": 0.202,
+    "first_payout_days": 29.0,
+    "blown_before_payout": 0.794
+   }
+  },
+  "PBIB|FLAT|Jul1-Oct16": {
+   "B50": {
+    "avg_risk": 417.0,
+    "mult_avg": {
+     "PBIB": 1.0
+    },
+    "eval_pass": 0.0,
+    "first_payout": 0.0,
+    "first_payout_days": null,
+    "blown_before_payout": 0.002,
+    "biz_usd_month": -16.0,
+    "biz_blowups_6m": 0.01,
+    "biz_p_paid": 0.0,
+    "biz_p_loss": 1.0
+   },
+   "B25": {
+    "avg_risk": 227.0,
+    "mult_avg": {
+     "PBIB": 1.0
+    },
+    "eval_pass": 0.0,
+    "first_payout": 0.0,
+    "first_payout_days": null,
+    "blown_before_payout": 0.003,
+    "biz_usd_month": -11.0,
+    "biz_blowups_6m": 0.03,
+    "biz_p_paid": 0.0,
+    "biz_p_loss": 1.0
+   },
+   "R25": {
+    "avg_risk": 227.0,
+    "mult_avg": {
+     "PBIB": 1.0
+    },
+    "eval_pass": 0.0,
+    "first_payout": 0.0,
+    "first_payout_days": null,
+    "blown_before_payout": 0.003,
+    "biz_usd_month": -17.0,
+    "biz_blowups_6m": 0.03,
+    "biz_p_paid": 0.0,
+    "biz_p_loss": 1.0
+   },
+   "F25": {
+    "avg_risk": 227.0,
+    "mult_avg": {
+     "PBIB": 1.0
+    },
+    "eval_pass": null,
+    "first_payout": 0.021,
+    "first_payout_days": 99.0,
+    "blown_before_payout": 0.04
+   }
+  },
+  "PBIB|VOL|Jul1-Oct16": {
+   "B50": {
+    "avg_risk": 551.0,
+    "mult_avg": {
+     "PBIB": 1.28
+    },
+    "eval_pass": 0.0,
+    "first_payout": 0.0,
+    "first_payout_days": null,
+    "blown_before_payout": 0.011,
+    "biz_usd_month": -16.0,
+    "biz_blowups_6m": 0.07,
+    "biz_p_paid": 0.0,
+    "biz_p_loss": 1.0
+   },
+   "B25": {
+    "avg_risk": 275.0,
+    "mult_avg": {
+     "PBIB": 1.28
+    },
+    "eval_pass": 0.0,
+    "first_payout": 0.0,
+    "first_payout_days": null,
+    "blown_before_payout": 0.003,
+    "biz_usd_month": -11.0,
+    "biz_blowups_6m": 0.02,
+    "biz_p_paid": 0.0,
+    "biz_p_loss": 1.0
+   },
+   "R25": {
+    "avg_risk": 275.0,
+    "mult_avg": {
+     "PBIB": 1.28
+    },
+    "eval_pass": 0.0,
+    "first_payout": 0.0,
+    "first_payout_days": null,
+    "blown_before_payout": 0.003,
+    "biz_usd_month": -16.0,
+    "biz_blowups_6m": 0.02,
+    "biz_p_paid": 0.0,
+    "biz_p_loss": 1.0
+   },
+   "F25": {
+    "avg_risk": 275.0,
+    "mult_avg": {
+     "PBIB": 1.28
+    },
+    "eval_pass": null,
+    "first_payout": 0.02,
+    "first_payout_days": 105.5,
+    "blown_before_payout": 0.025
+   }
+  },
+  "PBIB|KELLY|Jul1-Oct16": {
+   "B50": {
+    "avg_risk": 203.0,
+    "mult_avg": {
+     "PBIB": 0.294
+    },
+    "eval_pass": 0.0,
+    "first_payout": 0.0,
+    "first_payout_days": null,
+    "blown_before_payout": 0.0,
+    "biz_usd_month": -15.0,
+    "biz_blowups_6m": 0.0,
+    "biz_p_paid": 0.0,
+    "biz_p_loss": 1.0
+   },
+   "B25": {
+    "avg_risk": 193.0,
+    "mult_avg": {
+     "PBIB": 0.294
+    },
+    "eval_pass": 0.0,
+    "first_payout": 0.0,
+    "first_payout_days": null,
+    "blown_before_payout": 0.003,
+    "biz_usd_month": -11.0,
+    "biz_blowups_6m": 0.03,
+    "biz_p_paid": 0.0,
+    "biz_p_loss": 1.0
+   },
+   "R25": {
+    "avg_risk": 193.0,
+    "mult_avg": {
+     "PBIB": 0.294
+    },
+    "eval_pass": 0.0,
+    "first_payout": 0.0,
+    "first_payout_days": null,
+    "blown_before_payout": 0.003,
+    "biz_usd_month": -17.0,
+    "biz_blowups_6m": 0.03,
+    "biz_p_paid": 0.0,
+    "biz_p_loss": 1.0
+   },
+   "F25": {
+    "avg_risk": 193.0,
+    "mult_avg": {
+     "PBIB": 0.294
+    },
+    "eval_pass": null,
+    "first_payout": 0.021,
+    "first_payout_days": 99.0,
+    "blown_before_payout": 0.04
+   }
+  },
+  "PBOD|FLAT|Jul1-Oct16": {
+   "B50": {
+    "avg_risk": 427.0,
+    "mult_avg": {
+     "PBOD": 1.0
+    },
+    "eval_pass": 0.226,
+    "first_payout": 0.135,
+    "first_payout_days": 102.0,
+    "blown_before_payout": 0.124,
+    "biz_usd_month": 9.0,
+    "biz_blowups_6m": 0.23,
+    "biz_p_paid": 0.151,
+    "biz_p_loss": 0.849
+   },
+   "B25": {
+    "avg_risk": 210.0,
+    "mult_avg": {
+     "PBOD": 1.0
+    },
+    "eval_pass": 0.303,
+    "first_payout": 0.192,
+    "first_payout_days": 95.0,
+    "blown_before_payout": 0.16,
+    "biz_usd_month": 9.0,
+    "biz_blowups_6m": 0.29,
+    "biz_p_paid": 0.221,
+    "biz_p_loss": 0.779
+   },
+   "R25": {
+    "avg_risk": 210.0,
+    "mult_avg": {
+     "PBOD": 1.0
+    },
+    "eval_pass": 0.222,
+    "first_payout": 0.1,
+    "first_payout_days": 120.0,
+    "blown_before_payout": 0.128,
+    "biz_usd_month": -9.0,
+    "biz_blowups_6m": 0.28,
+    "biz_p_paid": 0.073,
+    "biz_p_loss": 0.927
+   },
+   "F25": {
+    "avg_risk": 210.0,
+    "mult_avg": {
+     "PBOD": 1.0
+    },
+    "eval_pass": null,
+    "first_payout": 0.654,
+    "first_payout_days": 57.0,
+    "blown_before_payout": 0.203
+   }
+  },
+  "PBOD|VOL|Jul1-Oct16": {
+   "B50": {
+    "avg_risk": 475.0,
+    "mult_avg": {
+     "PBOD": 1.114
+    },
+    "eval_pass": 0.338,
+    "first_payout": 0.219,
+    "first_payout_days": 82.5,
+    "blown_before_payout": 0.19,
+    "biz_usd_month": 41.0,
+    "biz_blowups_6m": 0.34,
+    "biz_p_paid": 0.279,
+    "biz_p_loss": 0.721
+   },
+   "B25": {
+    "avg_risk": 227.0,
+    "mult_avg": {
+     "PBOD": 1.114
+    },
+    "eval_pass": 0.319,
+    "first_payout": 0.204,
+    "first_payout_days": 93.0,
+    "blown_before_payout": 0.249,
+    "biz_usd_month": 10.0,
+    "biz_blowups_6m": 0.45,
+    "biz_p_paid": 0.237,
+    "biz_p_loss": 0.763
+   },
+   "R25": {
+    "avg_risk": 227.0,
+    "mult_avg": {
+     "PBOD": 1.114
+    },
+    "eval_pass": 0.248,
+    "first_payout": 0.116,
+    "first_payout_days": 113.5,
+    "blown_before_payout": 0.233,
+    "biz_usd_month": -5.0,
+    "biz_blowups_6m": 0.4,
+    "biz_p_paid": 0.101,
+    "biz_p_loss": 0.899
+   },
+   "F25": {
+    "avg_risk": 227.0,
+    "mult_avg": {
+     "PBOD": 1.114
+    },
+    "eval_pass": null,
+    "first_payout": 0.644,
+    "first_payout_days": 51.0,
+    "blown_before_payout": 0.261
+   }
+  },
+  "PBOD|KELLY|Jul1-Oct16": {
+   "B50": {
+    "avg_risk": 167.0,
+    "mult_avg": {
+     "PBOD": 0.288
+    },
+    "eval_pass": 0.038,
+    "first_payout": 0.013,
+    "first_payout_days": 140.5,
+    "blown_before_payout": 0.0,
+    "biz_usd_month": -15.0,
+    "biz_blowups_6m": 0.01,
+    "biz_p_paid": 0.009,
+    "biz_p_loss": 0.992
+   },
+   "B25": {
+    "avg_risk": 156.0,
+    "mult_avg": {
+     "PBOD": 0.288
+    },
+    "eval_pass": 0.303,
+    "first_payout": 0.192,
+    "first_payout_days": 95.0,
+    "blown_before_payout": 0.16,
+    "biz_usd_month": 9.0,
+    "biz_blowups_6m": 0.29,
+    "biz_p_paid": 0.221,
+    "biz_p_loss": 0.779
+   },
+   "R25": {
+    "avg_risk": 156.0,
+    "mult_avg": {
+     "PBOD": 0.288
+    },
+    "eval_pass": 0.222,
+    "first_payout": 0.1,
+    "first_payout_days": 120.0,
+    "blown_before_payout": 0.128,
+    "biz_usd_month": -9.0,
+    "biz_blowups_6m": 0.28,
+    "biz_p_paid": 0.073,
+    "biz_p_loss": 0.927
+   },
+   "F25": {
+    "avg_risk": 156.0,
+    "mult_avg": {
+     "PBOD": 0.288
+    },
+    "eval_pass": null,
+    "first_payout": 0.654,
+    "first_payout_days": 57.0,
+    "blown_before_payout": 0.203
+   }
+  },
+  "ALL6|BOOK-FLAT|Jul1-Oct16": {
+   "B50": {
+    "avg_risk": 439.0,
+    "mult_avg": {
+     "ATLAS": 1.0,
+     "IBX": 1.0,
+     "A-": 1.0,
+     "RG": 1.0,
+     "PBIB": 1.0,
+     "PBOD": 1.0
+    },
+    "eval_pass": 0.539,
+    "first_payout": 0.275,
+    "first_payout_days": 17.0,
+    "blown_before_payout": 0.725,
+    "biz_usd_month": 809.0,
+    "biz_blowups_6m": 4.35,
+    "biz_p_paid": 0.968,
+    "biz_p_loss": 0.035
+   },
+   "B25": {
+    "avg_risk": 226.0,
+    "mult_avg": {
+     "ATLAS": 1.0,
+     "IBX": 1.0,
+     "A-": 1.0,
+     "RG": 1.0,
+     "PBIB": 1.0,
+     "PBOD": 1.0
+    },
+    "eval_pass": 0.508,
+    "first_payout": 0.216,
+    "first_payout_days": 15.0,
+    "blown_before_payout": 0.784,
+    "biz_usd_month": 372.0,
+    "biz_blowups_6m": 6.09,
+    "biz_p_paid": 0.94,
+    "biz_p_loss": 0.103
+   },
+   "R25": {
+    "avg_risk": 226.0,
+    "mult_avg": {
+     "ATLAS": 1.0,
+     "IBX": 1.0,
+     "A-": 1.0,
+     "RG": 1.0,
+     "PBIB": 1.0,
+     "PBOD": 1.0
+    },
+    "eval_pass": 0.306,
+    "first_payout": 0.137,
+    "first_payout_days": 38.0,
+    "blown_before_payout": 0.773,
+    "biz_usd_month": 398.0,
+    "biz_blowups_6m": 4.79,
+    "biz_p_paid": 0.56,
+    "biz_p_loss": 0.469
+   },
+   "F25": {
+    "avg_risk": 226.0,
+    "mult_avg": {
+     "ATLAS": 1.0,
+     "IBX": 1.0,
+     "A-": 1.0,
+     "RG": 1.0,
+     "PBIB": 1.0,
+     "PBOD": 1.0
+    },
+    "eval_pass": null,
+    "first_payout": 0.414,
+    "first_payout_days": 10.0,
+    "blown_before_payout": 0.586
+   }
+  },
+  "ALL6|BOOK-RB|Jul1-Oct16": {
+   "B50": {
+    "avg_risk": 162.0,
+    "mult_avg": {
+     "ATLAS": 0.142,
+     "IBX": 0.287,
+     "A-": 0.192,
+     "RG": 0.168,
+     "PBIB": 0.292,
+     "PBOD": 0.288
+    },
+    "eval_pass": 0.712,
+    "first_payout": 0.513,
+    "first_payout_days": 31.0,
+    "blown_before_payout": 0.486,
+    "biz_usd_month": 739.0,
+    "biz_blowups_6m": 1.56,
+    "biz_p_paid": 0.912,
+    "biz_p_loss": 0.087
+   },
+   "B25": {
+    "avg_risk": 151.0,
+    "mult_avg": {
+     "ATLAS": 0.142,
+     "IBX": 0.287,
+     "A-": 0.192,
+     "RG": 0.168,
+     "PBIB": 0.292,
+     "PBOD": 0.288
+    },
+    "eval_pass": 0.5,
+    "first_payout": 0.207,
+    "first_payout_days": 16.0,
+    "blown_before_payout": 0.793,
+    "biz_usd_month": 303.0,
+    "biz_blowups_6m": 5.7,
+    "biz_p_paid": 0.888,
+    "biz_p_loss": 0.138
+   },
+   "R25": {
+    "avg_risk": 151.0,
+    "mult_avg": {
+     "ATLAS": 0.142,
+     "IBX": 0.287,
+     "A-": 0.192,
+     "RG": 0.168,
+     "PBIB": 0.292,
+     "PBOD": 0.288
+    },
+    "eval_pass": 0.34,
+    "first_payout": 0.158,
+    "first_payout_days": 32.0,
+    "blown_before_payout": 0.793,
+    "biz_usd_month": 420.0,
+    "biz_blowups_6m": 4.76,
+    "biz_p_paid": 0.602,
+    "biz_p_loss": 0.42
+   },
+   "F25": {
+    "avg_risk": 151.0,
+    "mult_avg": {
+     "ATLAS": 0.142,
+     "IBX": 0.287,
+     "A-": 0.192,
+     "RG": 0.168,
+     "PBIB": 0.292,
+     "PBOD": 0.288
+    },
+    "eval_pass": null,
+    "first_payout": 0.421,
+    "first_payout_days": 11.0,
+    "blown_before_payout": 0.579
+   }
+  },
+  "PAIR|BOOK-FLAT|Jul1-Oct16": {
+   "B50": {
+    "avg_risk": 453.0,
+    "mult_avg": {
+     "ATLAS": 1.0,
+     "IBX": 1.0
+    },
+    "eval_pass": 0.677,
+    "first_payout": 0.478,
+    "first_payout_days": 31.0,
+    "blown_before_payout": 0.521,
+    "biz_usd_month": 709.0,
+    "biz_blowups_6m": 1.45,
+    "biz_p_paid": 0.955,
+    "biz_p_loss": 0.048
+   },
+   "B25": {
+    "avg_risk": 216.0,
+    "mult_avg": {
+     "ATLAS": 1.0,
+     "IBX": 1.0
+    },
+    "eval_pass": 0.647,
+    "first_payout": 0.401,
+    "first_payout_days": 30.0,
+    "blown_before_payout": 0.599,
+    "biz_usd_month": 297.0,
+    "biz_blowups_6m": 1.81,
+    "biz_p_paid": 0.915,
+    "biz_p_loss": 0.093
+   },
+   "R25": {
+    "avg_risk": 216.0,
+    "mult_avg": {
+     "ATLAS": 1.0,
+     "IBX": 1.0
+    },
+    "eval_pass": 0.473,
+    "first_payout": 0.286,
+    "first_payout_days": 52.0,
+    "blown_before_payout": 0.588,
+    "biz_usd_month": 429.0,
+    "biz_blowups_6m": 1.67,
+    "biz_p_paid": 0.66,
+    "biz_p_loss": 0.341
+   },
+   "F25": {
+    "avg_risk": 216.0,
+    "mult_avg": {
+     "ATLAS": 1.0,
+     "IBX": 1.0
+    },
+    "eval_pass": null,
+    "first_payout": 0.652,
+    "first_payout_days": 17.0,
+    "blown_before_payout": 0.348
+   }
+  },
+  "PAIR|BOOK-RB|Jul1-Oct16": {
+   "B50": {
+    "avg_risk": 129.0,
+    "mult_avg": {
+     "ATLAS": 0.232,
+     "IBX": 0.288
+    },
+    "eval_pass": 0.603,
+    "first_payout": 0.524,
+    "first_payout_days": 80.0,
+    "blown_before_payout": 0.165,
+    "biz_usd_month": 176.0,
+    "biz_blowups_6m": 0.25,
+    "biz_p_paid": 0.636,
+    "biz_p_loss": 0.363
+   },
+   "B25": {
+    "avg_risk": 106.0,
+    "mult_avg": {
+     "ATLAS": 0.232,
+     "IBX": 0.288
+    },
+    "eval_pass": 0.657,
+    "first_payout": 0.416,
+    "first_payout_days": 39.0,
+    "blown_before_payout": 0.574,
+    "biz_usd_month": 224.0,
+    "biz_blowups_6m": 1.48,
+    "biz_p_paid": 0.839,
+    "biz_p_loss": 0.169
+   },
+   "R25": {
+    "avg_risk": 106.0,
+    "mult_avg": {
+     "ATLAS": 0.232,
+     "IBX": 0.288
+    },
+    "eval_pass": 0.519,
+    "first_payout": 0.326,
+    "first_payout_days": 65.0,
+    "blown_before_payout": 0.537,
+    "biz_usd_month": 241.0,
+    "biz_blowups_6m": 1.22,
+    "biz_p_paid": 0.6,
+    "biz_p_loss": 0.401
+   },
+   "F25": {
+    "avg_risk": 106.0,
+    "mult_avg": {
+     "ATLAS": 0.232,
+     "IBX": 0.288
+    },
+    "eval_pass": null,
+    "first_payout": 0.664,
+    "first_payout_days": 20.0,
+    "blown_before_payout": 0.336
+   }
+  },
+  "ATLAS-R|FLAT|Jul1-Oct16": {
+   "B50": {
+    "avg_risk": 468.0,
+    "mult_avg": {
+     "ATLAS-R": 1.0
+    },
+    "eval_pass": 0.865,
+    "first_payout": 0.761,
+    "first_payout_days": 40.0,
+    "blown_before_payout": 0.231,
+    "biz_usd_month": 720.0,
+    "biz_blowups_6m": 0.41,
+    "biz_p_paid": 0.968,
+    "biz_p_loss": 0.032
+   },
+   "B25": {
+    "avg_risk": 215.0,
+    "mult_avg": {
+     "ATLAS-R": 1.0
+    },
+    "eval_pass": 0.872,
+    "first_payout": 0.784,
+    "first_payout_days": 49.0,
+    "blown_before_payout": 0.19,
+    "biz_usd_month": 288.0,
+    "biz_blowups_6m": 0.29,
+    "biz_p_paid": 0.934,
+    "biz_p_loss": 0.066
+   },
+   "R25": {
+    "avg_risk": 215.0,
+    "mult_avg": {
+     "ATLAS-R": 1.0
+    },
+    "eval_pass": 0.482,
+    "first_payout": 0.424,
+    "first_payout_days": 67.0,
+    "blown_before_payout": 0.161,
+    "biz_usd_month": 405.0,
+    "biz_blowups_6m": 0.25,
+    "biz_p_paid": 0.69,
+    "biz_p_loss": 0.31
+   },
+   "F25": {
+    "avg_risk": 215.0,
+    "mult_avg": {
+     "ATLAS-R": 1.0
+    },
+    "eval_pass": null,
+    "first_payout": 0.887,
+    "first_payout_days": 27.0,
+    "blown_before_payout": 0.106
+   }
+  },
+  "ATLAS-R|KELLY|Jul1-Oct16": {
+   "B50": {
+    "avg_risk": 118.0,
+    "mult_avg": {
+     "ATLAS-R": 0.284
+    },
+    "eval_pass": 0.46,
+    "first_payout": 0.445,
+    "first_payout_days": 99.0,
+    "blown_before_payout": 0.0,
+    "biz_usd_month": 69.0,
+    "biz_blowups_6m": 0.0,
+    "biz_p_paid": 0.498,
+    "biz_p_loss": 0.501
+   },
+   "B25": {
+    "avg_risk": 79.0,
+    "mult_avg": {
+     "ATLAS-R": 0.284
+    },
+    "eval_pass": 0.868,
+    "first_payout": 0.855,
+    "first_payout_days": 68.0,
+    "blown_before_payout": 0.018,
+    "biz_usd_month": 239.0,
+    "biz_blowups_6m": 0.02,
+    "biz_p_paid": 0.931,
+    "biz_p_loss": 0.069
+   },
+   "R25": {
+    "avg_risk": 79.0,
+    "mult_avg": {
+     "ATLAS-R": 0.284
+    },
+    "eval_pass": 0.645,
+    "first_payout": 0.636,
+    "first_payout_days": 86.0,
+    "blown_before_payout": 0.015,
+    "biz_usd_month": 223.0,
+    "biz_blowups_6m": 0.02,
+    "biz_p_paid": 0.716,
+    "biz_p_loss": 0.284
+   },
+   "F25": {
+    "avg_risk": 79.0,
+    "mult_avg": {
+     "ATLAS-R": 0.284
+    },
+    "eval_pass": null,
+    "first_payout": 0.989,
+    "first_payout_days": 35.0,
+    "blown_before_payout": 0.006
+   }
+  },
+  "ATLAS-6T|FLAT|Jul1-Oct16": {
+   "B50": {
+    "avg_risk": 468.0,
+    "mult_avg": {
+     "ATLAS-6T": 1.0
+    },
+    "eval_pass": 0.833,
+    "first_payout": 0.68,
+    "first_payout_days": 40.0,
+    "blown_before_payout": 0.311,
+    "biz_usd_month": 635.0,
+    "biz_blowups_6m": 0.59,
+    "biz_p_paid": 0.947,
+    "biz_p_loss": 0.054
+   },
+   "B25": {
+    "avg_risk": 215.0,
+    "mult_avg": {
+     "ATLAS-6T": 1.0
+    },
+    "eval_pass": 0.817,
+    "first_payout": 0.678,
+    "first_payout_days": 48.0,
+    "blown_before_payout": 0.299,
+    "biz_usd_month": 243.0,
+    "biz_blowups_6m": 0.51,
+    "biz_p_paid": 0.891,
+    "biz_p_loss": 0.11
+   },
+   "R25": {
+    "avg_risk": 215.0,
+    "mult_avg": {
+     "ATLAS-6T": 1.0
+    },
+    "eval_pass": 0.403,
+    "first_payout": 0.321,
+    "first_payout_days": 69.0,
+    "blown_before_payout": 0.243,
+    "biz_usd_month": 304.0,
+    "biz_blowups_6m": 0.43,
+    "biz_p_paid": 0.586,
+    "biz_p_loss": 0.414
+   },
+   "F25": {
+    "avg_risk": 215.0,
+    "mult_avg": {
+     "ATLAS-6T": 1.0
+    },
+    "eval_pass": null,
+    "first_payout": 0.843,
+    "first_payout_days": 29.0,
+    "blown_before_payout": 0.153
+   }
+  },
+  "ATLAS-6T|KELLY|Jul1-Oct16": {
+   "B50": {
+    "avg_risk": 118.0,
+    "mult_avg": {
+     "ATLAS-6T": 0.284
+    },
+    "eval_pass": 0.387,
+    "first_payout": 0.363,
+    "first_payout_days": 102.0,
+    "blown_before_payout": 0.002,
+    "biz_usd_month": 48.0,
+    "biz_blowups_6m": 0.0,
+    "biz_p_paid": 0.409,
+    "biz_p_loss": 0.591
+   },
+   "B25": {
+    "avg_risk": 79.0,
+    "mult_avg": {
+     "ATLAS-6T": 0.284
+    },
+    "eval_pass": 0.838,
+    "first_payout": 0.819,
+    "first_payout_days": 70.0,
+    "blown_before_payout": 0.026,
+    "biz_usd_month": 209.0,
+    "biz_blowups_6m": 0.04,
+    "biz_p_paid": 0.892,
+    "biz_p_loss": 0.107
+   },
+   "R25": {
+    "avg_risk": 79.0,
+    "mult_avg": {
+     "ATLAS-6T": 0.284
+    },
+    "eval_pass": 0.577,
+    "first_payout": 0.559,
+    "first_payout_days": 88.0,
+    "blown_before_payout": 0.019,
+    "biz_usd_month": 182.0,
+    "biz_blowups_6m": 0.03,
+    "biz_p_paid": 0.647,
+    "biz_p_loss": 0.352
+   },
+   "F25": {
+    "avg_risk": 79.0,
+    "mult_avg": {
+     "ATLAS-6T": 0.284
+    },
+    "eval_pass": null,
+    "first_payout": 0.983,
+    "first_payout_days": 37.0,
+    "blown_before_payout": 0.014
+   }
+  },
+  "IBX-R|FLAT|Jul1-Oct16": {
+   "B50": {
+    "avg_risk": 413.0,
+    "mult_avg": {
+     "IBX-R": 1.0
+    },
+    "eval_pass": 0.075,
+    "first_payout": 0.018,
+    "first_payout_days": 84.0,
+    "blown_before_payout": 0.588,
+    "biz_usd_month": -36.0,
+    "biz_blowups_6m": 1.6,
+    "biz_p_paid": 0.025,
+    "biz_p_loss": 0.976
+   },
+   "B25": {
+    "avg_risk": 221.0,
+    "mult_avg": {
+     "IBX-R": 1.0
+    },
+    "eval_pass": 0.294,
+    "first_payout": 0.093,
+    "first_payout_days": 75.0,
+    "blown_before_payout": 0.767,
+    "biz_usd_month": -14.0,
+    "biz_blowups_6m": 2.13,
+    "biz_p_paid": 0.152,
+    "biz_p_loss": 0.848
+   },
+   "R25": {
+    "avg_risk": 221.0,
+    "mult_avg": {
+     "IBX-R": 1.0
+    },
+    "eval_pass": 0.07,
+    "first_payout": 0.017,
+    "first_payout_days": 97.5,
+    "blown_before_payout": 0.653,
+    "biz_usd_month": -40.0,
+    "biz_blowups_6m": 1.82,
+    "biz_p_paid": 0.032,
+    "biz_p_loss": 0.968
+   },
+   "F25": {
+    "avg_risk": 221.0,
+    "mult_avg": {
+     "IBX-R": 1.0
+    },
+    "eval_pass": null,
+    "first_payout": 0.326,
+    "first_payout_days": 36.0,
+    "blown_before_payout": 0.669
+   }
+  },
+  "IBX-R|KELLY|Jul1-Oct16": {
+   "B50": {
+    "avg_risk": 202.0,
+    "mult_avg": {
+     "IBX-R": 0.288
+    },
+    "eval_pass": 0.054,
+    "first_payout": 0.018,
+    "first_payout_days": 118.0,
+    "blown_before_payout": 0.153,
+    "biz_usd_month": -20.0,
+    "biz_blowups_6m": 0.45,
+    "biz_p_paid": 0.015,
+    "biz_p_loss": 0.986
+   },
+   "B25": {
+    "avg_risk": 192.0,
+    "mult_avg": {
+     "IBX-R": 0.288
+    },
+    "eval_pass": 0.3,
+    "first_payout": 0.094,
+    "first_payout_days": 77.0,
+    "blown_before_payout": 0.739,
+    "biz_usd_month": -11.0,
+    "biz_blowups_6m": 1.96,
+    "biz_p_paid": 0.167,
+    "biz_p_loss": 0.834
+   },
+   "R25": {
+    "avg_risk": 192.0,
+    "mult_avg": {
+     "IBX-R": 0.288
+    },
+    "eval_pass": 0.075,
+    "first_payout": 0.024,
+    "first_payout_days": 112.0,
+    "blown_before_payout": 0.607,
+    "biz_usd_month": -36.0,
+    "biz_blowups_6m": 1.66,
+    "biz_p_paid": 0.036,
+    "biz_p_loss": 0.964
+   },
+   "F25": {
+    "avg_risk": 192.0,
+    "mult_avg": {
+     "IBX-R": 0.288
+    },
+    "eval_pass": null,
+    "first_payout": 0.347,
+    "first_payout_days": 37.0,
+    "blown_before_payout": 0.641
+   }
+  },
+  "IBX-6T|FLAT|Jul1-Oct16": {
+   "B50": {
+    "avg_risk": 413.0,
+    "mult_avg": {
+     "IBX-6T": 1.0
+    },
+    "eval_pass": 0.069,
+    "first_payout": 0.013,
+    "first_payout_days": 88.0,
+    "blown_before_payout": 0.619,
+    "biz_usd_month": -39.0,
+    "biz_blowups_6m": 1.74,
+    "biz_p_paid": 0.021,
+    "biz_p_loss": 0.98
+   },
+   "B25": {
+    "avg_risk": 221.0,
+    "mult_avg": {
+     "IBX-6T": 1.0
+    },
+    "eval_pass": 0.272,
+    "first_payout": 0.083,
+    "first_payout_days": 71.0,
+    "blown_before_payout": 0.774,
+    "biz_usd_month": -18.0,
+    "biz_blowups_6m": 2.25,
+    "biz_p_paid": 0.14,
+    "biz_p_loss": 0.861
+   },
+   "R25": {
+    "avg_risk": 221.0,
+    "mult_avg": {
+     "IBX-6T": 1.0
+    },
+    "eval_pass": 0.073,
+    "first_payout": 0.021,
+    "first_payout_days": 101.0,
+    "blown_before_payout": 0.672,
+    "biz_usd_month": -42.0,
+    "biz_blowups_6m": 1.94,
+    "biz_p_paid": 0.029,
+    "biz_p_loss": 0.972
+   },
+   "F25": {
+    "avg_risk": 221.0,
+    "mult_avg": {
+     "IBX-6T": 1.0
+    },
+    "eval_pass": null,
+    "first_payout": 0.285,
+    "first_payout_days": 36.0,
+    "blown_before_payout": 0.708
+   }
+  },
+  "IBX-6T|KELLY|Jul1-Oct16": {
+   "B50": {
+    "avg_risk": 202.0,
+    "mult_avg": {
+     "IBX-6T": 0.286
+    },
+    "eval_pass": 0.052,
+    "first_payout": 0.016,
+    "first_payout_days": 114.5,
+    "blown_before_payout": 0.191,
+    "biz_usd_month": -22.0,
+    "biz_blowups_6m": 0.5,
+    "biz_p_paid": 0.012,
+    "biz_p_loss": 0.988
+   },
+   "B25": {
+    "avg_risk": 192.0,
+    "mult_avg": {
+     "IBX-6T": 0.286
+    },
+    "eval_pass": 0.282,
+    "first_payout": 0.091,
+    "first_payout_days": 79.0,
+    "blown_before_payout": 0.754,
+    "biz_usd_month": -15.0,
+    "biz_blowups_6m": 2.09,
+    "biz_p_paid": 0.146,
+    "biz_p_loss": 0.854
+   },
+   "R25": {
+    "avg_risk": 192.0,
+    "mult_avg": {
+     "IBX-6T": 0.286
+    },
+    "eval_pass": 0.073,
+    "first_payout": 0.018,
+    "first_payout_days": 100.0,
+    "blown_before_payout": 0.641,
+    "biz_usd_month": -39.0,
+    "biz_blowups_6m": 1.78,
+    "biz_p_paid": 0.03,
+    "biz_p_loss": 0.97
+   },
+   "F25": {
+    "avg_risk": 192.0,
+    "mult_avg": {
+     "IBX-6T": 0.286
+    },
+    "eval_pass": null,
+    "first_payout": 0.324,
+    "first_payout_days": 36.0,
+    "blown_before_payout": 0.671
+   }
+  },
+  "ATLAS|FLAT|2026": {
+   "B50": {
+    "avg_risk": 468.0,
+    "mult_avg": {
+     "ATLAS": 1.0
+    },
+    "eval_pass": 0.772,
+    "first_payout": 0.583,
+    "first_payout_days": 30.0,
+    "blown_before_payout": 0.417,
+    "biz_usd_month": 885.0,
+    "biz_blowups_6m": 0.95,
+    "biz_p_paid": 0.99,
+    "biz_p_loss": 0.011
+   },
+   "B25": {
+    "avg_risk": 215.0,
+    "mult_avg": {
+     "ATLAS": 1.0
+    },
+    "eval_pass": 0.787,
+    "first_payout": 0.609,
+    "first_payout_days": 35.0,
+    "blown_before_payout": 0.39,
+    "biz_usd_month": 384.0,
+    "biz_blowups_6m": 0.8,
+    "biz_p_paid": 0.978,
+    "biz_p_loss": 0.024
+   },
+   "R25": {
+    "avg_risk": 215.0,
+    "mult_avg": {
+     "ATLAS": 1.0
+    },
+    "eval_pass": 0.578,
+    "first_payout": 0.428,
+    "first_payout_days": 55.0,
+    "blown_before_payout": 0.367,
+    "biz_usd_month": 867.0,
+    "biz_blowups_6m": 0.8,
+    "biz_p_paid": 0.814,
+    "biz_p_loss": 0.186
+   },
+   "F25": {
+    "avg_risk": 215.0,
+    "mult_avg": {
+     "ATLAS": 1.0
+    },
+    "eval_pass": null,
+    "first_payout": 0.78,
+    "first_payout_days": 21.0,
+    "blown_before_payout": 0.22
+   }
+  },
+  "ATLAS|VOL|2026": {
+   "B50": {
+    "avg_risk": 129.0,
+    "mult_avg": {
+     "ATLAS": 0.312
+    },
+    "eval_pass": 0.77,
+    "first_payout": 0.766,
+    "first_payout_days": 74.0,
+    "blown_before_payout": 0.003,
+    "biz_usd_month": 353.0,
+    "biz_blowups_6m": 0.0,
+    "biz_p_paid": 0.887,
+    "biz_p_loss": 0.113
+   },
+   "B25": {
+    "avg_risk": 81.0,
+    "mult_avg": {
+     "ATLAS": 0.312
+    },
+    "eval_pass": 0.913,
+    "first_payout": 0.88,
+    "first_payout_days": 57.0,
+    "blown_before_payout": 0.061,
+    "biz_usd_month": 315.0,
+    "biz_blowups_6m": 0.09,
+    "biz_p_paid": 0.971,
+    "biz_p_loss": 0.029
+   },
+   "R25": {
+    "avg_risk": 81.0,
+    "mult_avg": {
+     "ATLAS": 0.312
+    },
+    "eval_pass": 0.727,
+    "first_payout": 0.702,
+    "first_payout_days": 77.0,
+    "blown_before_payout": 0.053,
+    "biz_usd_month": 373.0,
+    "biz_blowups_6m": 0.07,
+    "biz_p_paid": 0.849,
+    "biz_p_loss": 0.151
+   },
+   "F25": {
+    "avg_risk": 81.0,
+    "mult_avg": {
+     "ATLAS": 0.312
+    },
+    "eval_pass": null,
+    "first_payout": 0.965,
+    "first_payout_days": 27.0,
+    "blown_before_payout": 0.035
+   }
+  },
+  "ATLAS|KELLY|2026": {
+   "B50": {
+    "avg_risk": 118.0,
+    "mult_avg": {
+     "ATLAS": 0.284
+    },
+    "eval_pass": 0.699,
+    "first_payout": 0.693,
+    "first_payout_days": 80.0,
+    "blown_before_payout": 0.002,
+    "biz_usd_month": 260.0,
+    "biz_blowups_6m": 0.0,
+    "biz_p_paid": 0.82,
+    "biz_p_loss": 0.18
+   },
+   "B25": {
+    "avg_risk": 79.0,
+    "mult_avg": {
+     "ATLAS": 0.284
+    },
+    "eval_pass": 0.901,
+    "first_payout": 0.869,
+    "first_payout_days": 58.0,
+    "blown_before_payout": 0.063,
+    "biz_usd_month": 301.0,
+    "biz_blowups_6m": 0.09,
+    "biz_p_paid": 0.964,
+    "biz_p_loss": 0.036
+   },
+   "R25": {
+    "avg_risk": 79.0,
+    "mult_avg": {
+     "ATLAS": 0.284
+    },
+    "eval_pass": 0.703,
+    "first_payout": 0.678,
+    "first_payout_days": 79.0,
+    "blown_before_payout": 0.044,
+    "biz_usd_month": 342.0,
+    "biz_blowups_6m": 0.07,
+    "biz_p_paid": 0.829,
+    "biz_p_loss": 0.171
+   },
+   "F25": {
+    "avg_risk": 79.0,
+    "mult_avg": {
+     "ATLAS": 0.284
+    },
+    "eval_pass": null,
+    "first_payout": 0.962,
+    "first_payout_days": 28.0,
+    "blown_before_payout": 0.038
+   }
+  },
+  "IBX|FLAT|2026": {
+   "B50": {
+    "avg_risk": 413.0,
+    "mult_avg": {
+     "IBX": 1.0
+    },
+    "eval_pass": 0.38,
+    "first_payout": 0.268,
+    "first_payout_days": 89.0,
+    "blown_before_payout": 0.273,
+    "biz_usd_month": 46.0,
+    "biz_blowups_6m": 0.49,
+    "biz_p_paid": 0.338,
+    "biz_p_loss": 0.662
+   },
+   "B25": {
+    "avg_risk": 221.0,
+    "mult_avg": {
+     "IBX": 1.0
+    },
+    "eval_pass": 0.551,
+    "first_payout": 0.352,
+    "first_payout_days": 69.0,
+    "blown_before_payout": 0.509,
+    "biz_usd_month": 68.0,
+    "biz_blowups_6m": 1.03,
+    "biz_p_paid": 0.526,
+    "biz_p_loss": 0.475
+   },
+   "R25": {
+    "avg_risk": 221.0,
+    "mult_avg": {
+     "IBX": 1.0
+    },
+    "eval_pass": 0.277,
+    "first_payout": 0.156,
+    "first_payout_days": 84.0,
+    "blown_before_payout": 0.458,
+    "biz_usd_month": 37.0,
+    "biz_blowups_6m": 0.86,
+    "biz_p_paid": 0.249,
+    "biz_p_loss": 0.751
+   },
+   "F25": {
+    "avg_risk": 221.0,
+    "mult_avg": {
+     "IBX": 1.0
+    },
+    "eval_pass": null,
+    "first_payout": 0.622,
+    "first_payout_days": 35.0,
+    "blown_before_payout": 0.368
+   }
+  },
+  "IBX|VOL|2026": {
+   "B50": {
+    "avg_risk": 382.0,
+    "mult_avg": {
+     "IBX": 0.927
+    },
+    "eval_pass": 0.32,
+    "first_payout": 0.24,
+    "first_payout_days": 96.0,
+    "blown_before_payout": 0.136,
+    "biz_usd_month": 25.0,
+    "biz_blowups_6m": 0.23,
+    "biz_p_paid": 0.28,
+    "biz_p_loss": 0.721
+   },
+   "B25": {
+    "avg_risk": 215.0,
+    "mult_avg": {
+     "IBX": 0.927
+    },
+    "eval_pass": 0.565,
+    "first_payout": 0.37,
+    "first_payout_days": 68.0,
+    "blown_before_payout": 0.487,
+    "biz_usd_month": 70.0,
+    "biz_blowups_6m": 0.97,
+    "biz_p_paid": 0.538,
+    "biz_p_loss": 0.464
+   },
+   "R25": {
+    "avg_risk": 215.0,
+    "mult_avg": {
+     "IBX": 0.927
+    },
+    "eval_pass": 0.276,
+    "first_payout": 0.166,
+    "first_payout_days": 85.0,
+    "blown_before_payout": 0.431,
+    "biz_usd_month": 39.0,
+    "biz_blowups_6m": 0.81,
+    "biz_p_paid": 0.253,
+    "biz_p_loss": 0.748
+   },
+   "F25": {
+    "avg_risk": 215.0,
+    "mult_avg": {
+     "IBX": 0.927
+    },
+    "eval_pass": null,
+    "first_payout": 0.627,
+    "first_payout_days": 35.0,
+    "blown_before_payout": 0.363
+   }
+  },
+  "IBX|KELLY|2026": {
+   "B50": {
+    "avg_risk": 202.0,
+    "mult_avg": {
+     "IBX": 0.288
+    },
+    "eval_pass": 0.231,
+    "first_payout": 0.159,
+    "first_payout_days": 112.0,
+    "blown_before_payout": 0.054,
+    "biz_usd_month": 2.0,
+    "biz_blowups_6m": 0.12,
+    "biz_p_paid": 0.147,
+    "biz_p_loss": 0.853
+   },
+   "B25": {
+    "avg_risk": 192.0,
+    "mult_avg": {
+     "IBX": 0.288
+    },
+    "eval_pass": 0.565,
+    "first_payout": 0.37,
+    "first_payout_days": 68.0,
+    "blown_before_payout": 0.487,
+    "biz_usd_month": 70.0,
+    "biz_blowups_6m": 0.97,
+    "biz_p_paid": 0.538,
+    "biz_p_loss": 0.464
+   },
+   "R25": {
+    "avg_risk": 192.0,
+    "mult_avg": {
+     "IBX": 0.288
+    },
+    "eval_pass": 0.276,
+    "first_payout": 0.166,
+    "first_payout_days": 85.0,
+    "blown_before_payout": 0.431,
+    "biz_usd_month": 39.0,
+    "biz_blowups_6m": 0.81,
+    "biz_p_paid": 0.253,
+    "biz_p_loss": 0.748
+   },
+   "F25": {
+    "avg_risk": 192.0,
+    "mult_avg": {
+     "IBX": 0.288
+    },
+    "eval_pass": null,
+    "first_payout": 0.627,
+    "first_payout_days": 35.0,
+    "blown_before_payout": 0.363
+   }
+  },
+  "A-|FLAT|2026": {
+   "B50": {
+    "avg_risk": 427.0,
+    "mult_avg": {
+     "A-": 1.0
+    },
+    "eval_pass": 0.479,
+    "first_payout": 0.242,
+    "first_payout_days": 53.5,
+    "blown_before_payout": 0.722,
+    "biz_usd_month": 144.0,
+    "biz_blowups_6m": 1.98,
+    "biz_p_paid": 0.532,
+    "biz_p_loss": 0.47
+   },
+   "B25": {
+    "avg_risk": 239.0,
+    "mult_avg": {
+     "A-": 1.0
+    },
+    "eval_pass": 0.453,
+    "first_payout": 0.183,
+    "first_payout_days": 41.0,
+    "blown_before_payout": 0.812,
+    "biz_usd_month": 78.0,
+    "biz_blowups_6m": 3.37,
+    "biz_p_paid": 0.601,
+    "biz_p_loss": 0.44
+   },
+   "R25": {
+    "avg_risk": 239.0,
+    "mult_avg": {
+     "A-": 1.0
+    },
+    "eval_pass": 0.19,
+    "first_payout": 0.075,
+    "first_payout_days": 62.0,
+    "blown_before_payout": 0.73,
+    "biz_usd_month": 38.0,
+    "biz_blowups_6m": 2.63,
+    "biz_p_paid": 0.237,
+    "biz_p_loss": 0.765
+   },
+   "F25": {
+    "avg_risk": 239.0,
+    "mult_avg": {
+     "A-": 1.0
+    },
+    "eval_pass": null,
+    "first_payout": 0.415,
+    "first_payout_days": 22.0,
+    "blown_before_payout": 0.582
+   }
+  },
+  "A-|VOL|2026": {
+   "B50": {
+    "avg_risk": 242.0,
+    "mult_avg": {
+     "A-": 0.471
+    },
+    "eval_pass": 0.42,
+    "first_payout": 0.248,
+    "first_payout_days": 81.5,
+    "blown_before_payout": 0.48,
+    "biz_usd_month": 64.0,
+    "biz_blowups_6m": 0.93,
+    "biz_p_paid": 0.354,
+    "biz_p_loss": 0.646
+   },
+   "B25": {
+    "avg_risk": 206.0,
+    "mult_avg": {
+     "A-": 0.471
+    },
+    "eval_pass": 0.462,
+    "first_payout": 0.194,
+    "first_payout_days": 45.0,
+    "blown_before_payout": 0.803,
+    "biz_usd_month": 71.0,
+    "biz_blowups_6m": 3.11,
+    "biz_p_paid": 0.577,
+    "biz_p_loss": 0.452
+   },
+   "R25": {
+    "avg_risk": 206.0,
+    "mult_avg": {
+     "A-": 0.471
+    },
+    "eval_pass": 0.165,
+    "first_payout": 0.064,
+    "first_payout_days": 66.0,
+    "blown_before_payout": 0.701,
+    "biz_usd_month": 29.0,
+    "biz_blowups_6m": 2.38,
+    "biz_p_paid": 0.215,
+    "biz_p_loss": 0.789
+   },
+   "F25": {
+    "avg_risk": 206.0,
+    "mult_avg": {
+     "A-": 0.471
+    },
+    "eval_pass": null,
+    "first_payout": 0.407,
+    "first_payout_days": 24.0,
+    "blown_before_payout": 0.59
+   }
+  },
+  "A-|KELLY|2026": {
+   "B50": {
+    "avg_risk": 217.0,
+    "mult_avg": {
+     "A-": 0.284
+    },
+    "eval_pass": 0.409,
+    "first_payout": 0.237,
+    "first_payout_days": 83.0,
+    "blown_before_payout": 0.473,
+    "biz_usd_month": 65.0,
+    "biz_blowups_6m": 0.88,
+    "biz_p_paid": 0.36,
+    "biz_p_loss": 0.64
+   },
+   "B25": {
+    "avg_risk": 205.0,
+    "mult_avg": {
+     "A-": 0.284
+    },
+    "eval_pass": 0.462,
+    "first_payout": 0.194,
+    "first_payout_days": 45.0,
+    "blown_before_payout": 0.803,
+    "biz_usd_month": 71.0,
+    "biz_blowups_6m": 3.11,
+    "biz_p_paid": 0.577,
+    "biz_p_loss": 0.452
+   },
+   "R25": {
+    "avg_risk": 205.0,
+    "mult_avg": {
+     "A-": 0.284
+    },
+    "eval_pass": 0.165,
+    "first_payout": 0.064,
+    "first_payout_days": 66.0,
+    "blown_before_payout": 0.701,
+    "biz_usd_month": 29.0,
+    "biz_blowups_6m": 2.38,
+    "biz_p_paid": 0.215,
+    "biz_p_loss": 0.789
+   },
+   "F25": {
+    "avg_risk": 205.0,
+    "mult_avg": {
+     "A-": 0.284
+    },
+    "eval_pass": null,
+    "first_payout": 0.407,
+    "first_payout_days": 24.0,
+    "blown_before_payout": 0.59
+   }
+  },
+  "RG|FLAT|2026": {
+   "B50": {
+    "avg_risk": 433.0,
+    "mult_avg": {
+     "RG": 1.0
+    },
+    "eval_pass": 0.424,
+    "first_payout": 0.107,
+    "first_payout_days": 84.0,
+    "blown_before_payout": 0.829,
+    "biz_usd_month": 15.0,
+    "biz_blowups_6m": 2.46,
+    "biz_p_paid": 0.236,
+    "biz_p_loss": 0.764
+   },
+   "B25": {
+    "avg_risk": 234.0,
+    "mult_avg": {
+     "RG": 1.0
+    },
+    "eval_pass": 0.389,
+    "first_payout": 0.105,
+    "first_payout_days": 67.0,
+    "blown_before_payout": 0.862,
+    "biz_usd_month": 2.0,
+    "biz_blowups_6m": 3.0,
+    "biz_p_paid": 0.273,
+    "biz_p_loss": 0.728
+   },
+   "R25": {
+    "avg_risk": 234.0,
+    "mult_avg": {
+     "RG": 1.0
+    },
+    "eval_pass": 0.024,
+    "first_payout": 0.009,
+    "first_payout_days": 63.0,
+    "blown_before_payout": 0.639,
+    "biz_usd_month": -16.0,
+    "biz_blowups_6m": 1.68,
+    "biz_p_paid": 0.044,
+    "biz_p_loss": 0.956
+   },
+   "F25": {
+    "avg_risk": 234.0,
+    "mult_avg": {
+     "RG": 1.0
+    },
+    "eval_pass": null,
+    "first_payout": 0.274,
+    "first_payout_days": 44.0,
+    "blown_before_payout": 0.651
+   }
+  },
+  "RG|VOL|2026": {
+   "B50": {
+    "avg_risk": 208.0,
+    "mult_avg": {
+     "RG": 0.379
+    },
+    "eval_pass": 0.495,
+    "first_payout": 0.311,
+    "first_payout_days": 90.0,
+    "blown_before_payout": 0.248,
+    "biz_usd_month": 70.0,
+    "biz_blowups_6m": 0.39,
+    "biz_p_paid": 0.36,
+    "biz_p_loss": 0.64
+   },
+   "B25": {
+    "avg_risk": 177.0,
+    "mult_avg": {
+     "RG": 0.379
+    },
+    "eval_pass": 0.441,
+    "first_payout": 0.173,
+    "first_payout_days": 63.0,
+    "blown_before_payout": 0.76,
+    "biz_usd_month": 36.0,
+    "biz_blowups_6m": 1.91,
+    "biz_p_paid": 0.373,
+    "biz_p_loss": 0.627
+   },
+   "R25": {
+    "avg_risk": 177.0,
+    "mult_avg": {
+     "RG": 0.379
+    },
+    "eval_pass": 0.093,
+    "first_payout": 0.041,
+    "first_payout_days": 79.0,
+    "blown_before_payout": 0.591,
+    "biz_usd_month": 1.0,
+    "biz_blowups_6m": 1.3,
+    "biz_p_paid": 0.123,
+    "biz_p_loss": 0.877
+   },
+   "F25": {
+    "avg_risk": 177.0,
+    "mult_avg": {
+     "RG": 0.379
+    },
+    "eval_pass": null,
+    "first_payout": 0.4,
+    "first_payout_days": 38.0,
+    "blown_before_payout": 0.588
+   }
+  },
+  "RG|KELLY|2026": {
+   "B50": {
+    "avg_risk": 191.0,
+    "mult_avg": {
+     "RG": 0.284
+    },
+    "eval_pass": 0.465,
+    "first_payout": 0.311,
+    "first_payout_days": 92.0,
+    "blown_before_payout": 0.235,
+    "biz_usd_month": 72.0,
+    "biz_blowups_6m": 0.35,
+    "biz_p_paid": 0.372,
+    "biz_p_loss": 0.628
+   },
+   "B25": {
+    "avg_risk": 174.0,
+    "mult_avg": {
+     "RG": 0.284
+    },
+    "eval_pass": 0.435,
+    "first_payout": 0.171,
+    "first_payout_days": 63.0,
+    "blown_before_payout": 0.759,
+    "biz_usd_month": 36.0,
+    "biz_blowups_6m": 1.92,
+    "biz_p_paid": 0.378,
+    "biz_p_loss": 0.623
+   },
+   "R25": {
+    "avg_risk": 174.0,
+    "mult_avg": {
+     "RG": 0.284
+    },
+    "eval_pass": 0.104,
+    "first_payout": 0.044,
+    "first_payout_days": 79.0,
+    "blown_before_payout": 0.595,
+    "biz_usd_month": -2.0,
+    "biz_blowups_6m": 1.36,
+    "biz_p_paid": 0.124,
+    "biz_p_loss": 0.875
+   },
+   "F25": {
+    "avg_risk": 174.0,
+    "mult_avg": {
+     "RG": 0.284
+    },
+    "eval_pass": null,
+    "first_payout": 0.39,
+    "first_payout_days": 37.5,
+    "blown_before_payout": 0.6
+   }
+  },
+  "PBIB|FLAT|2026": {
+   "B50": {
+    "avg_risk": 417.0,
+    "mult_avg": {
+     "PBIB": 1.0
+    },
+    "eval_pass": 0.045,
+    "first_payout": 0.013,
+    "first_payout_days": 125.5,
+    "blown_before_payout": 0.018,
+    "biz_usd_month": -16.0,
+    "biz_blowups_6m": 0.1,
+    "biz_p_paid": 0.011,
+    "biz_p_loss": 0.989
+   },
+   "B25": {
+    "avg_risk": 227.0,
+    "mult_avg": {
+     "PBIB": 1.0
+    },
+    "eval_pass": 0.204,
+    "first_payout": 0.068,
+    "first_payout_days": 110.5,
+    "blown_before_payout": 0.321,
+    "biz_usd_month": -11.0,
+    "biz_blowups_6m": 0.64,
+    "biz_p_paid": 0.07,
+    "biz_p_loss": 0.929
+   },
+   "R25": {
+    "avg_risk": 227.0,
+    "mult_avg": {
+     "PBIB": 1.0
+    },
+    "eval_pass": 0.032,
+    "first_payout": 0.009,
+    "first_payout_days": 126.5,
+    "blown_before_payout": 0.231,
+    "biz_usd_month": -24.0,
+    "biz_blowups_6m": 0.54,
+    "biz_p_paid": 0.005,
+    "biz_p_loss": 0.995
+   },
+   "F25": {
+    "avg_risk": 227.0,
+    "mult_avg": {
+     "PBIB": 1.0
+    },
+    "eval_pass": null,
+    "first_payout": 0.408,
+    "first_payout_days": 69.0,
+    "blown_before_payout": 0.384
+   }
+  },
+  "PBIB|VOL|2026": {
+   "B50": {
+    "avg_risk": 551.0,
+    "mult_avg": {
+     "PBIB": 1.28
+    },
+    "eval_pass": 0.129,
+    "first_payout": 0.064,
+    "first_payout_days": 117.5,
+    "blown_before_payout": 0.079,
+    "biz_usd_month": -10.0,
+    "biz_blowups_6m": 0.2,
+    "biz_p_paid": 0.056,
+    "biz_p_loss": 0.945
+   },
+   "B25": {
+    "avg_risk": 275.0,
+    "mult_avg": {
+     "PBIB": 1.28
+    },
+    "eval_pass": 0.241,
+    "first_payout": 0.094,
+    "first_payout_days": 108.0,
+    "blown_before_payout": 0.329,
+    "biz_usd_month": -9.0,
+    "biz_blowups_6m": 0.65,
+    "biz_p_paid": 0.09,
+    "biz_p_loss": 0.91
+   },
+   "R25": {
+    "avg_risk": 275.0,
+    "mult_avg": {
+     "PBIB": 1.28
+    },
+    "eval_pass": 0.038,
+    "first_payout": 0.013,
+    "first_payout_days": 127.0,
+    "blown_before_payout": 0.237,
+    "biz_usd_month": -24.0,
+    "biz_blowups_6m": 0.54,
+    "biz_p_paid": 0.007,
+    "biz_p_loss": 0.993
+   },
+   "F25": {
+    "avg_risk": 275.0,
+    "mult_avg": {
+     "PBIB": 1.28
+    },
+    "eval_pass": null,
+    "first_payout": 0.445,
+    "first_payout_days": 66.0,
+    "blown_before_payout": 0.372
+   }
+  },
+  "PBIB|KELLY|2026": {
+   "B50": {
+    "avg_risk": 203.0,
+    "mult_avg": {
+     "PBIB": 0.294
+    },
+    "eval_pass": 0.015,
+    "first_payout": 0.002,
+    "first_payout_days": 101.0,
+    "blown_before_payout": 0.005,
+    "biz_usd_month": -16.0,
+    "biz_blowups_6m": 0.06,
+    "biz_p_paid": 0.001,
+    "biz_p_loss": 1.0
+   },
+   "B25": {
+    "avg_risk": 193.0,
+    "mult_avg": {
+     "PBIB": 0.294
+    },
+    "eval_pass": 0.204,
+    "first_payout": 0.071,
+    "first_payout_days": 110.5,
+    "blown_before_payout": 0.313,
+    "biz_usd_month": -11.0,
+    "biz_blowups_6m": 0.63,
+    "biz_p_paid": 0.07,
+    "biz_p_loss": 0.929
+   },
+   "R25": {
+    "avg_risk": 193.0,
+    "mult_avg": {
+     "PBIB": 0.294
+    },
+    "eval_pass": 0.032,
+    "first_payout": 0.009,
+    "first_payout_days": 131.5,
+    "blown_before_payout": 0.228,
+    "biz_usd_month": -24.0,
+    "biz_blowups_6m": 0.54,
+    "biz_p_paid": 0.005,
+    "biz_p_loss": 0.995
+   },
+   "F25": {
+    "avg_risk": 193.0,
+    "mult_avg": {
+     "PBIB": 0.294
+    },
+    "eval_pass": null,
+    "first_payout": 0.412,
+    "first_payout_days": 69.0,
+    "blown_before_payout": 0.382
+   }
+  },
+  "PBOD|FLAT|2026": {
+   "B50": {
+    "avg_risk": 427.0,
+    "mult_avg": {
+     "PBOD": 1.0
+    },
+    "eval_pass": 0.056,
+    "first_payout": 0.015,
+    "first_payout_days": 117.0,
+    "blown_before_payout": 0.241,
+    "biz_usd_month": -24.0,
+    "biz_blowups_6m": 0.68,
+    "biz_p_paid": 0.015,
+    "biz_p_loss": 0.986
+   },
+   "B25": {
+    "avg_risk": 210.0,
+    "mult_avg": {
+     "PBOD": 1.0
+    },
+    "eval_pass": 0.126,
+    "first_payout": 0.04,
+    "first_payout_days": 99.0,
+    "blown_before_payout": 0.333,
+    "biz_usd_month": -15.0,
+    "biz_blowups_6m": 0.78,
+    "biz_p_paid": 0.042,
+    "biz_p_loss": 0.959
+   },
+   "R25": {
+    "avg_risk": 210.0,
+    "mult_avg": {
+     "PBOD": 1.0
+    },
+    "eval_pass": 0.059,
+    "first_payout": 0.009,
+    "first_payout_days": 120.0,
+    "blown_before_payout": 0.299,
+    "biz_usd_month": -27.0,
+    "biz_blowups_6m": 0.74,
+    "biz_p_paid": 0.009,
+    "biz_p_loss": 0.992
+   },
+   "F25": {
+    "avg_risk": 210.0,
+    "mult_avg": {
+     "PBOD": 1.0
+    },
+    "eval_pass": null,
+    "first_payout": 0.307,
+    "first_payout_days": 60.0,
+    "blown_before_payout": 0.524
+   }
+  },
+  "PBOD|VOL|2026": {
+   "B50": {
+    "avg_risk": 475.0,
+    "mult_avg": {
+     "PBOD": 1.114
+    },
+    "eval_pass": 0.093,
+    "first_payout": 0.026,
+    "first_payout_days": 96.0,
+    "blown_before_payout": 0.335,
+    "biz_usd_month": -24.0,
+    "biz_blowups_6m": 0.84,
+    "biz_p_paid": 0.03,
+    "biz_p_loss": 0.97
+   },
+   "B25": {
+    "avg_risk": 227.0,
+    "mult_avg": {
+     "PBOD": 1.114
+    },
+    "eval_pass": 0.138,
+    "first_payout": 0.04,
+    "first_payout_days": 99.0,
+    "blown_before_payout": 0.4,
+    "biz_usd_month": -17.0,
+    "biz_blowups_6m": 0.94,
+    "biz_p_paid": 0.043,
+    "biz_p_loss": 0.957
+   },
+   "R25": {
+    "avg_risk": 227.0,
+    "mult_avg": {
+     "PBOD": 1.114
+    },
+    "eval_pass": 0.058,
+    "first_payout": 0.008,
+    "first_payout_days": 116.5,
+    "blown_before_payout": 0.349,
+    "biz_usd_month": -29.0,
+    "biz_blowups_6m": 0.88,
+    "biz_p_paid": 0.008,
+    "biz_p_loss": 0.992
+   },
+   "F25": {
+    "avg_risk": 227.0,
+    "mult_avg": {
+     "PBOD": 1.114
+    },
+    "eval_pass": null,
+    "first_payout": 0.3,
+    "first_payout_days": 56.0,
+    "blown_before_payout": 0.57
+   }
+  },
+  "PBOD|KELLY|2026": {
+   "B50": {
+    "avg_risk": 167.0,
+    "mult_avg": {
+     "PBOD": 0.288
+    },
+    "eval_pass": 0.006,
+    "first_payout": 0.0,
+    "first_payout_days": null,
+    "blown_before_payout": 0.011,
+    "biz_usd_month": -17.0,
+    "biz_blowups_6m": 0.1,
+    "biz_p_paid": 0.0,
+    "biz_p_loss": 1.0
+   },
+   "B25": {
+    "avg_risk": 156.0,
+    "mult_avg": {
+     "PBOD": 0.288
+    },
+    "eval_pass": 0.12,
+    "first_payout": 0.037,
+    "first_payout_days": 112.0,
+    "blown_before_payout": 0.295,
+    "biz_usd_month": -15.0,
+    "biz_blowups_6m": 0.69,
+    "biz_p_paid": 0.032,
+    "biz_p_loss": 0.969
+   },
+   "R25": {
+    "avg_risk": 156.0,
+    "mult_avg": {
+     "PBOD": 0.288
+    },
+    "eval_pass": 0.048,
+    "first_payout": 0.004,
+    "first_payout_days": 147.5,
+    "blown_before_payout": 0.25,
+    "biz_usd_month": -26.0,
+    "biz_blowups_6m": 0.66,
+    "biz_p_paid": 0.006,
+    "biz_p_loss": 0.994
+   },
+   "F25": {
+    "avg_risk": 156.0,
+    "mult_avg": {
+     "PBOD": 0.288
+    },
+    "eval_pass": null,
+    "first_payout": 0.288,
+    "first_payout_days": 62.0,
+    "blown_before_payout": 0.492
+   }
+  },
+  "ALL6|BOOK-FLAT|2026": {
+   "B50": {
+    "avg_risk": 439.0,
+    "mult_avg": {
+     "ATLAS": 1.0,
+     "IBX": 1.0,
+     "A-": 1.0,
+     "RG": 1.0,
+     "PBIB": 1.0,
+     "PBOD": 1.0
+    },
+    "eval_pass": 0.559,
+    "first_payout": 0.301,
+    "first_payout_days": 18.0,
+    "blown_before_payout": 0.699,
+    "biz_usd_month": 957.0,
+    "biz_blowups_6m": 3.55,
+    "biz_p_paid": 0.987,
+    "biz_p_loss": 0.014
+   },
+   "B25": {
+    "avg_risk": 226.0,
+    "mult_avg": {
+     "ATLAS": 1.0,
+     "IBX": 1.0,
+     "A-": 1.0,
+     "RG": 1.0,
+     "PBIB": 1.0,
+     "PBOD": 1.0
+    },
+    "eval_pass": 0.54,
+    "first_payout": 0.214,
+    "first_payout_days": 15.0,
+    "blown_before_payout": 0.785,
+    "biz_usd_month": 437.0,
+    "biz_blowups_6m": 4.74,
+    "biz_p_paid": 0.978,
+    "biz_p_loss": 0.033
+   },
+   "R25": {
+    "avg_risk": 226.0,
+    "mult_avg": {
+     "ATLAS": 1.0,
+     "IBX": 1.0,
+     "A-": 1.0,
+     "RG": 1.0,
+     "PBIB": 1.0,
+     "PBOD": 1.0
+    },
+    "eval_pass": 0.337,
+    "first_payout": 0.162,
+    "first_payout_days": 31.0,
+    "blown_before_payout": 0.734,
+    "biz_usd_month": 772.0,
+    "biz_blowups_6m": 4.37,
+    "biz_p_paid": 0.671,
+    "biz_p_loss": 0.344
+   },
+   "F25": {
+    "avg_risk": 226.0,
+    "mult_avg": {
+     "ATLAS": 1.0,
+     "IBX": 1.0,
+     "A-": 1.0,
+     "RG": 1.0,
+     "PBIB": 1.0,
+     "PBOD": 1.0
+    },
+    "eval_pass": null,
+    "first_payout": 0.473,
+    "first_payout_days": 11.0,
+    "blown_before_payout": 0.526
+   }
+  },
+  "ALL6|BOOK-RB|2026": {
+   "B50": {
+    "avg_risk": 162.0,
+    "mult_avg": {
+     "ATLAS": 0.142,
+     "IBX": 0.287,
+     "A-": 0.192,
+     "RG": 0.168,
+     "PBIB": 0.292,
+     "PBOD": 0.288
+    },
+    "eval_pass": 0.737,
+    "first_payout": 0.537,
+    "first_payout_days": 31.0,
+    "blown_before_payout": 0.462,
+    "biz_usd_month": 824.0,
+    "biz_blowups_6m": 1.35,
+    "biz_p_paid": 0.961,
+    "biz_p_loss": 0.041
+   },
+   "B25": {
+    "avg_risk": 151.0,
+    "mult_avg": {
+     "ATLAS": 0.142,
+     "IBX": 0.287,
+     "A-": 0.192,
+     "RG": 0.168,
+     "PBIB": 0.292,
+     "PBOD": 0.288
+    },
+    "eval_pass": 0.531,
+    "first_payout": 0.263,
+    "first_payout_days": 16.0,
+    "blown_before_payout": 0.737,
+    "biz_usd_month": 407.0,
+    "biz_blowups_6m": 4.65,
+    "biz_p_paid": 0.962,
+    "biz_p_loss": 0.055
+   },
+   "R25": {
+    "avg_risk": 151.0,
+    "mult_avg": {
+     "ATLAS": 0.142,
+     "IBX": 0.287,
+     "A-": 0.192,
+     "RG": 0.168,
+     "PBIB": 0.292,
+     "PBOD": 0.288
+    },
+    "eval_pass": 0.395,
+    "first_payout": 0.207,
+    "first_payout_days": 34.0,
+    "blown_before_payout": 0.728,
+    "biz_usd_month": 727.0,
+    "biz_blowups_6m": 3.99,
+    "biz_p_paid": 0.718,
+    "biz_p_loss": 0.304
+   },
+   "F25": {
+    "avg_risk": 151.0,
+    "mult_avg": {
+     "ATLAS": 0.142,
+     "IBX": 0.287,
+     "A-": 0.192,
+     "RG": 0.168,
+     "PBIB": 0.292,
+     "PBOD": 0.288
+    },
+    "eval_pass": null,
+    "first_payout": 0.475,
+    "first_payout_days": 9.0,
+    "blown_before_payout": 0.524
+   }
+  },
+  "PAIR|BOOK-FLAT|2026": {
+   "B50": {
+    "avg_risk": 453.0,
+    "mult_avg": {
+     "ATLAS": 1.0,
+     "IBX": 1.0
+    },
+    "eval_pass": 0.765,
+    "first_payout": 0.546,
+    "first_payout_days": 27.0,
+    "blown_before_payout": 0.454,
+    "biz_usd_month": 983.0,
+    "biz_blowups_6m": 1.17,
+    "biz_p_paid": 0.991,
+    "biz_p_loss": 0.01
+   },
+   "B25": {
+    "avg_risk": 216.0,
+    "mult_avg": {
+     "ATLAS": 1.0,
+     "IBX": 1.0
+    },
+    "eval_pass": 0.755,
+    "first_payout": 0.561,
+    "first_payout_days": 27.0,
+    "blown_before_payout": 0.439,
+    "biz_usd_month": 460.0,
+    "biz_blowups_6m": 1.22,
+    "biz_p_paid": 0.985,
+    "biz_p_loss": 0.017
+   },
+   "R25": {
+    "avg_risk": 216.0,
+    "mult_avg": {
+     "ATLAS": 1.0,
+     "IBX": 1.0
+    },
+    "eval_pass": 0.624,
+    "first_payout": 0.442,
+    "first_payout_days": 47.0,
+    "blown_before_payout": 0.44,
+    "biz_usd_month": 1107.0,
+    "biz_blowups_6m": 1.26,
+    "biz_p_paid": 0.841,
+    "biz_p_loss": 0.16
+   },
+   "F25": {
+    "avg_risk": 216.0,
+    "mult_avg": {
+     "ATLAS": 1.0,
+     "IBX": 1.0
+    },
+    "eval_pass": null,
+    "first_payout": 0.729,
+    "first_payout_days": 15.0,
+    "blown_before_payout": 0.272
+   }
+  },
+  "PAIR|BOOK-RB|2026": {
+   "B50": {
+    "avg_risk": 129.0,
+    "mult_avg": {
+     "ATLAS": 0.232,
+     "IBX": 0.288
+    },
+    "eval_pass": 0.857,
+    "first_payout": 0.833,
+    "first_payout_days": 66.0,
+    "blown_before_payout": 0.049,
+    "biz_usd_month": 506.0,
+    "biz_blowups_6m": 0.07,
+    "biz_p_paid": 0.93,
+    "biz_p_loss": 0.07
+   },
+   "B25": {
+    "avg_risk": 106.0,
+    "mult_avg": {
+     "ATLAS": 0.232,
+     "IBX": 0.288
+    },
+    "eval_pass": 0.822,
+    "first_payout": 0.684,
+    "first_payout_days": 37.0,
+    "blown_before_payout": 0.313,
+    "biz_usd_month": 403.0,
+    "biz_blowups_6m": 0.68,
+    "biz_p_paid": 0.972,
+    "biz_p_loss": 0.03
+   },
+   "R25": {
+    "avg_risk": 106.0,
+    "mult_avg": {
+     "ATLAS": 0.232,
+     "IBX": 0.288
+    },
+    "eval_pass": 0.702,
+    "first_payout": 0.568,
+    "first_payout_days": 56.0,
+    "blown_before_payout": 0.32,
+    "biz_usd_month": 646.0,
+    "biz_blowups_6m": 0.56,
+    "biz_p_paid": 0.872,
+    "biz_p_loss": 0.128
+   },
+   "F25": {
+    "avg_risk": 106.0,
+    "mult_avg": {
+     "ATLAS": 0.232,
+     "IBX": 0.288
+    },
+    "eval_pass": null,
+    "first_payout": 0.831,
+    "first_payout_days": 18.0,
+    "blown_before_payout": 0.169
+   }
+  },
+  "ATLAS-R|FLAT|2026": {
+   "B50": {
+    "avg_risk": 468.0,
+    "mult_avg": {
+     "ATLAS-R": 1.0
+    },
+    "eval_pass": 0.764,
+    "first_payout": 0.575,
+    "first_payout_days": 30.0,
+    "blown_before_payout": 0.425,
+    "biz_usd_month": 883.0,
+    "biz_blowups_6m": 0.95,
+    "biz_p_paid": 0.989,
+    "biz_p_loss": 0.011
+   },
+   "B25": {
+    "avg_risk": 215.0,
+    "mult_avg": {
+     "ATLAS-R": 1.0
+    },
+    "eval_pass": 0.783,
+    "first_payout": 0.606,
+    "first_payout_days": 34.0,
+    "blown_before_payout": 0.394,
+    "biz_usd_month": 383.0,
+    "biz_blowups_6m": 0.8,
+    "biz_p_paid": 0.977,
+    "biz_p_loss": 0.025
+   },
+   "R25": {
+    "avg_risk": 215.0,
+    "mult_avg": {
+     "ATLAS-R": 1.0
+    },
+    "eval_pass": 0.573,
+    "first_payout": 0.421,
+    "first_payout_days": 55.0,
+    "blown_before_payout": 0.377,
+    "biz_usd_month": 862.0,
+    "biz_blowups_6m": 0.81,
+    "biz_p_paid": 0.811,
+    "biz_p_loss": 0.189
+   },
+   "F25": {
+    "avg_risk": 215.0,
+    "mult_avg": {
+     "ATLAS-R": 1.0
+    },
+    "eval_pass": null,
+    "first_payout": 0.776,
+    "first_payout_days": 21.0,
+    "blown_before_payout": 0.224
+   }
+  },
+  "ATLAS-R|KELLY|2026": {
+   "B50": {
+    "avg_risk": 118.0,
+    "mult_avg": {
+     "ATLAS-R": 0.284
+    },
+    "eval_pass": 0.696,
+    "first_payout": 0.69,
+    "first_payout_days": 80.0,
+    "blown_before_payout": 0.002,
+    "biz_usd_month": 259.0,
+    "biz_blowups_6m": 0.0,
+    "biz_p_paid": 0.819,
+    "biz_p_loss": 0.181
+   },
+   "B25": {
+    "avg_risk": 79.0,
+    "mult_avg": {
+     "ATLAS-R": 0.284
+    },
+    "eval_pass": 0.903,
+    "first_payout": 0.874,
+    "first_payout_days": 58.0,
+    "blown_before_payout": 0.059,
+    "biz_usd_month": 299.0,
+    "biz_blowups_6m": 0.09,
+    "biz_p_paid": 0.962,
+    "biz_p_loss": 0.038
+   },
+   "R25": {
+    "avg_risk": 79.0,
+    "mult_avg": {
+     "ATLAS-R": 0.284
+    },
+    "eval_pass": 0.701,
+    "first_payout": 0.676,
+    "first_payout_days": 78.0,
+    "blown_before_payout": 0.048,
+    "biz_usd_month": 341.0,
+    "biz_blowups_6m": 0.07,
+    "biz_p_paid": 0.827,
+    "biz_p_loss": 0.173
+   },
+   "F25": {
+    "avg_risk": 79.0,
+    "mult_avg": {
+     "ATLAS-R": 0.284
+    },
+    "eval_pass": null,
+    "first_payout": 0.966,
+    "first_payout_days": 28.0,
+    "blown_before_payout": 0.034
+   }
+  },
+  "ATLAS-6T|FLAT|2026": {
+   "B50": {
+    "avg_risk": 468.0,
+    "mult_avg": {
+     "ATLAS-6T": 1.0
+    },
+    "eval_pass": 0.704,
+    "first_payout": 0.469,
+    "first_payout_days": 29.0,
+    "blown_before_payout": 0.53,
+    "biz_usd_month": 781.0,
+    "biz_blowups_6m": 1.32,
+    "biz_p_paid": 0.968,
+    "biz_p_loss": 0.033
+   },
+   "B25": {
+    "avg_risk": 215.0,
+    "mult_avg": {
+     "ATLAS-6T": 1.0
+    },
+    "eval_pass": 0.754,
+    "first_payout": 0.528,
+    "first_payout_days": 34.0,
+    "blown_before_payout": 0.47,
+    "biz_usd_month": 340.0,
+    "biz_blowups_6m": 1.08,
+    "biz_p_paid": 0.953,
+    "biz_p_loss": 0.049
+   },
+   "R25": {
+    "avg_risk": 215.0,
+    "mult_avg": {
+     "ATLAS-6T": 1.0
+    },
+    "eval_pass": 0.493,
+    "first_payout": 0.336,
+    "first_payout_days": 56.0,
+    "blown_before_payout": 0.446,
+    "biz_usd_month": 694.0,
+    "biz_blowups_6m": 1.07,
+    "biz_p_paid": 0.733,
+    "biz_p_loss": 0.268
+   },
+   "F25": {
+    "avg_risk": 215.0,
+    "mult_avg": {
+     "ATLAS-6T": 1.0
+    },
+    "eval_pass": null,
+    "first_payout": 0.728,
+    "first_payout_days": 21.0,
+    "blown_before_payout": 0.273
+   }
+  },
+  "ATLAS-6T|KELLY|2026": {
+   "B50": {
+    "avg_risk": 118.0,
+    "mult_avg": {
+     "ATLAS-6T": 0.284
+    },
+    "eval_pass": 0.652,
+    "first_payout": 0.638,
+    "first_payout_days": 84.0,
+    "blown_before_payout": 0.004,
+    "biz_usd_month": 211.0,
+    "biz_blowups_6m": 0.01,
+    "biz_p_paid": 0.751,
+    "biz_p_loss": 0.249
+   },
+   "B25": {
+    "avg_risk": 79.0,
+    "mult_avg": {
+     "ATLAS-6T": 0.284
+    },
+    "eval_pass": 0.874,
+    "first_payout": 0.827,
+    "first_payout_days": 61.0,
+    "blown_before_payout": 0.099,
+    "biz_usd_month": 267.0,
+    "biz_blowups_6m": 0.13,
+    "biz_p_paid": 0.932,
+    "biz_p_loss": 0.068
+   },
+   "R25": {
+    "avg_risk": 79.0,
+    "mult_avg": {
+     "ATLAS-6T": 0.284
+    },
+    "eval_pass": 0.645,
+    "first_payout": 0.611,
+    "first_payout_days": 81.0,
+    "blown_before_payout": 0.074,
+    "biz_usd_month": 281.0,
+    "biz_blowups_6m": 0.1,
+    "biz_p_paid": 0.754,
+    "biz_p_loss": 0.246
+   },
+   "F25": {
+    "avg_risk": 79.0,
+    "mult_avg": {
+     "ATLAS-6T": 0.284
+    },
+    "eval_pass": null,
+    "first_payout": 0.951,
+    "first_payout_days": 29.0,
+    "blown_before_payout": 0.049
+   }
+  },
+  "IBX-R|FLAT|2026": {
+   "B50": {
+    "avg_risk": 413.0,
+    "mult_avg": {
+     "IBX-R": 1.0
+    },
+    "eval_pass": 0.38,
+    "first_payout": 0.27,
+    "first_payout_days": 88.0,
+    "blown_before_payout": 0.272,
+    "biz_usd_month": 46.0,
+    "biz_blowups_6m": 0.49,
+    "biz_p_paid": 0.338,
+    "biz_p_loss": 0.662
+   },
+   "B25": {
+    "avg_risk": 221.0,
+    "mult_avg": {
+     "IBX-R": 1.0
+    },
+    "eval_pass": 0.553,
+    "first_payout": 0.354,
+    "first_payout_days": 69.0,
+    "blown_before_payout": 0.509,
+    "biz_usd_month": 68.0,
+    "biz_blowups_6m": 1.03,
+    "biz_p_paid": 0.527,
+    "biz_p_loss": 0.475
+   },
+   "R25": {
+    "avg_risk": 221.0,
+    "mult_avg": {
+     "IBX-R": 1.0
+    },
+    "eval_pass": 0.278,
+    "first_payout": 0.154,
+    "first_payout_days": 83.5,
+    "blown_before_payout": 0.462,
+    "biz_usd_month": 37.0,
+    "biz_blowups_6m": 0.86,
+    "biz_p_paid": 0.249,
+    "biz_p_loss": 0.751
+   },
+   "F25": {
+    "avg_risk": 221.0,
+    "mult_avg": {
+     "IBX-R": 1.0
+    },
+    "eval_pass": null,
+    "first_payout": 0.623,
+    "first_payout_days": 35.0,
+    "blown_before_payout": 0.367
+   }
+  },
+  "IBX-R|KELLY|2026": {
+   "B50": {
+    "avg_risk": 202.0,
+    "mult_avg": {
+     "IBX-R": 0.288
+    },
+    "eval_pass": 0.231,
+    "first_payout": 0.159,
+    "first_payout_days": 112.0,
+    "blown_before_payout": 0.054,
+    "biz_usd_month": 2.0,
+    "biz_blowups_6m": 0.12,
+    "biz_p_paid": 0.147,
+    "biz_p_loss": 0.853
+   },
+   "B25": {
+    "avg_risk": 192.0,
+    "mult_avg": {
+     "IBX-R": 0.288
+    },
+    "eval_pass": 0.56,
+    "first_payout": 0.37,
+    "first_payout_days": 68.0,
+    "blown_before_payout": 0.488,
+    "biz_usd_month": 71.0,
+    "biz_blowups_6m": 0.97,
+    "biz_p_paid": 0.538,
+    "biz_p_loss": 0.463
+   },
+   "R25": {
+    "avg_risk": 192.0,
+    "mult_avg": {
+     "IBX-R": 0.288
+    },
+    "eval_pass": 0.278,
+    "first_payout": 0.166,
+    "first_payout_days": 85.0,
+    "blown_before_payout": 0.434,
+    "biz_usd_month": 39.0,
+    "biz_blowups_6m": 0.81,
+    "biz_p_paid": 0.253,
+    "biz_p_loss": 0.748
+   },
+   "F25": {
+    "avg_risk": 192.0,
+    "mult_avg": {
+     "IBX-R": 0.288
+    },
+    "eval_pass": null,
+    "first_payout": 0.628,
+    "first_payout_days": 35.0,
+    "blown_before_payout": 0.362
+   }
+  },
+  "IBX-6T|FLAT|2026": {
+   "B50": {
+    "avg_risk": 413.0,
+    "mult_avg": {
+     "IBX-6T": 1.0
+    },
+    "eval_pass": 0.342,
+    "first_payout": 0.231,
+    "first_payout_days": 86.0,
+    "blown_before_payout": 0.283,
+    "biz_usd_month": 36.0,
+    "biz_blowups_6m": 0.53,
+    "biz_p_paid": 0.309,
+    "biz_p_loss": 0.691
+   },
+   "B25": {
+    "avg_risk": 221.0,
+    "mult_avg": {
+     "IBX-6T": 1.0
+    },
+    "eval_pass": 0.523,
+    "first_payout": 0.322,
+    "first_payout_days": 69.0,
+    "blown_before_payout": 0.548,
+    "biz_usd_month": 58.0,
+    "biz_blowups_6m": 1.16,
+    "biz_p_paid": 0.485,
+    "biz_p_loss": 0.516
+   },
+   "R25": {
+    "avg_risk": 221.0,
+    "mult_avg": {
+     "IBX-6T": 1.0
+    },
+    "eval_pass": 0.267,
+    "first_payout": 0.152,
+    "first_payout_days": 86.0,
+    "blown_before_payout": 0.469,
+    "biz_usd_month": 24.0,
+    "biz_blowups_6m": 0.93,
+    "biz_p_paid": 0.224,
+    "biz_p_loss": 0.776
+   },
+   "F25": {
+    "avg_risk": 221.0,
+    "mult_avg": {
+     "IBX-6T": 1.0
+    },
+    "eval_pass": null,
+    "first_payout": 0.606,
+    "first_payout_days": 35.0,
+    "blown_before_payout": 0.388
+   }
+  },
+  "IBX-6T|KELLY|2026": {
+   "B50": {
+    "avg_risk": 202.0,
+    "mult_avg": {
+     "IBX-6T": 0.286
+    },
+    "eval_pass": 0.214,
+    "first_payout": 0.143,
+    "first_payout_days": 109.0,
+    "blown_before_payout": 0.059,
+    "biz_usd_month": -1.0,
+    "biz_blowups_6m": 0.13,
+    "biz_p_paid": 0.136,
+    "biz_p_loss": 0.864
+   },
+   "B25": {
+    "avg_risk": 192.0,
+    "mult_avg": {
+     "IBX-6T": 0.286
+    },
+    "eval_pass": 0.526,
+    "first_payout": 0.315,
+    "first_payout_days": 68.5,
+    "blown_before_payout": 0.553,
+    "biz_usd_month": 60.0,
+    "biz_blowups_6m": 1.09,
+    "biz_p_paid": 0.497,
+    "biz_p_loss": 0.504
+   },
+   "R25": {
+    "avg_risk": 192.0,
+    "mult_avg": {
+     "IBX-6T": 0.286
+    },
+    "eval_pass": 0.264,
+    "first_payout": 0.152,
+    "first_payout_days": 87.0,
+    "blown_before_payout": 0.467,
+    "biz_usd_month": 26.0,
+    "biz_blowups_6m": 0.89,
+    "biz_p_paid": 0.229,
+    "biz_p_loss": 0.771
+   },
+   "F25": {
+    "avg_risk": 192.0,
+    "mult_avg": {
+     "IBX-6T": 0.286
+    },
+    "eval_pass": null,
+    "first_payout": 0.612,
+    "first_payout_days": 34.0,
+    "blown_before_payout": 0.382
+   }
+  }
+ }
+}
