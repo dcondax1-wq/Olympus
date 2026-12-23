@@ -87,9 +87,15 @@ def strategies():
     return S
 
 
+# holiday half-days with trades but no full RTH session in harness.day_table: the old calendar dropped them, and every trade on
+# them with it (d-pm audit item 6: ATLAS -$287, A- -$267, LIT -$422). Same 3 days d-pm/streams.calendar adds (s-fills 12-23).
+HALF_DAYS = ("2023-04-07", "2025-01-09", "2026-04-03")
+
+
 def calendar():
     import harness as H
-    return [d.strftime("%Y-%m-%d") for d in pd.to_datetime(H.day_table("NQ").index)]
+    days = {d.strftime("%Y-%m-%d") for d in pd.to_datetime(H.day_table("NQ").index)}
+    return sorted(days | set(HALF_DAYS))
 
 
 def day_lists(rows, cal, risk, cap, mae_default, start=None, half=False):

@@ -1,0 +1,599 @@
+{
+ "built": "2026-12-23 11:53 UTC",
+ "paths": 4000,
+ "variants": 76,
+ "now": {
+  "bal": 429.18,
+  "floor": -117.04,
+  "peak": 882.96,
+  "best": 676.1
+ },
+ "sims": {
+  "P0|MAIN|F25|True": {
+   "p_first_payout": 0.235,
+   "days_med": 23.0,
+   "p_blown_first": 0.764,
+   "owner_month": 53.0,
+   "payouts_mean": 0.4,
+   "p_first_18": 0.092
+  },
+  "P0|MAIN|B25|True": {
+   "p_first_payout": 0.094,
+   "days_med": 34.0,
+   "p_blown_first": 0.905,
+   "owner_month": 21.0,
+   "payouts_mean": 0.16,
+   "p_first_18": 0.013
+  },
+  "P0|MAIN|B50|True": {
+   "p_first_payout": 0.096,
+   "days_med": 31.0,
+   "p_blown_first": 0.904,
+   "owner_month": 46.0,
+   "payouts_mean": 0.18,
+   "p_first_18": 0.016
+  },
+  "P0|MAIN|R25|True": {
+   "p_first_payout": 0.025,
+   "days_med": 56.0,
+   "p_blown_first": 0.827,
+   "owner_month": 12.0,
+   "payouts_mean": 0.08,
+   "p_first_18": 0.0
+  },
+  "P0|RECENT|F25|True": {
+   "p_first_payout": 0.765,
+   "days_med": 22.0,
+   "p_blown_first": 0.234,
+   "owner_month": 350.0,
+   "payouts_mean": 2.65,
+   "p_first_18": 0.313
+  },
+  "P0|RECENT|B25|True": {
+   "p_first_payout": 0.595,
+   "days_med": 35.0,
+   "p_blown_first": 0.404,
+   "owner_month": 268.0,
+   "payouts_mean": 2.03,
+   "p_first_18": 0.066
+  },
+  "P0|RECENT|B50|True": {
+   "p_first_payout": 0.573,
+   "days_med": 30.0,
+   "p_blown_first": 0.427,
+   "owner_month": 541.0,
+   "payouts_mean": 2.05,
+   "p_first_18": 0.09
+  },
+  "P0|RECENT|R25|True": {
+   "p_first_payout": 0.433,
+   "days_med": 56.0,
+   "p_blown_first": 0.369,
+   "owner_month": 786.0,
+   "payouts_mean": 4.66,
+   "p_first_18": 0.001
+  },
+  "P1|MAIN|F25|True": {
+   "p_first_payout": 0.231,
+   "days_med": 22.0,
+   "p_blown_first": 0.769,
+   "owner_month": 32.0,
+   "payouts_mean": 0.24,
+   "p_first_18": 0.093
+  },
+  "P1|MAIN|B25|True": {
+   "p_first_payout": 0.098,
+   "days_med": 34.0,
+   "p_blown_first": 0.902,
+   "owner_month": 13.0,
+   "payouts_mean": 0.1,
+   "p_first_18": 0.015
+  },
+  "P1|MAIN|B50|True": {
+   "p_first_payout": 0.101,
+   "days_med": 30.0,
+   "p_blown_first": 0.898,
+   "owner_month": 28.0,
+   "payouts_mean": 0.11,
+   "p_first_18": 0.018
+  },
+  "P1|MAIN|R25|True": {
+   "p_first_payout": 0.028,
+   "days_med": 57.0,
+   "p_blown_first": 0.826,
+   "owner_month": 12.0,
+   "payouts_mean": 0.07,
+   "p_first_18": 0.0
+  },
+  "P1|RECENT|F25|True": {
+   "p_first_payout": 0.772,
+   "days_med": 21.0,
+   "p_blown_first": 0.228,
+   "owner_month": 125.0,
+   "payouts_mean": 0.96,
+   "p_first_18": 0.323
+  },
+  "P1|RECENT|B25|True": {
+   "p_first_payout": 0.594,
+   "days_med": 34.0,
+   "p_blown_first": 0.405,
+   "owner_month": 98.0,
+   "payouts_mean": 0.75,
+   "p_first_18": 0.066
+  },
+  "P1|RECENT|B50|True": {
+   "p_first_payout": 0.556,
+   "days_med": 30.0,
+   "p_blown_first": 0.444,
+   "owner_month": 172.0,
+   "payouts_mean": 0.67,
+   "p_first_18": 0.096
+  },
+  "P1|RECENT|R25|True": {
+   "p_first_payout": 0.434,
+   "days_med": 55.0,
+   "p_blown_first": 0.372,
+   "owner_month": 789.0,
+   "payouts_mean": 4.68,
+   "p_first_18": 0.001
+  },
+  "P2|MAIN|F25|True": {
+   "p_first_payout": 0.327,
+   "days_med": 12.0,
+   "p_blown_first": 0.673,
+   "owner_month": 73.0,
+   "payouts_mean": 0.68,
+   "p_first_18": 0.245
+  },
+  "P2|MAIN|B25|True": {
+   "p_first_payout": 0.118,
+   "days_med": 21.5,
+   "p_blown_first": 0.882,
+   "owner_month": 25.0,
+   "payouts_mean": 0.23,
+   "p_first_18": 0.043
+  },
+  "P2|MAIN|B50|True": {
+   "p_first_payout": 0.133,
+   "days_med": 20.0,
+   "p_blown_first": 0.867,
+   "owner_month": 58.0,
+   "payouts_mean": 0.27,
+   "p_first_18": 0.056
+  },
+  "P2|MAIN|R25|True": {
+   "p_first_payout": 0.088,
+   "days_med": 31.0,
+   "p_blown_first": 0.908,
+   "owner_month": 47.0,
+   "payouts_mean": 0.27,
+   "p_first_18": 0.009
+  },
+  "P2|RECENT|F25|True": {
+   "p_first_payout": 0.737,
+   "days_med": 14.0,
+   "p_blown_first": 0.263,
+   "owner_month": 285.0,
+   "payouts_mean": 2.42,
+   "p_first_18": 0.498
+  },
+  "P2|RECENT|B25|True": {
+   "p_first_payout": 0.578,
+   "days_med": 27.0,
+   "p_blown_first": 0.421,
+   "owner_month": 220.0,
+   "payouts_mean": 1.88,
+   "p_first_18": 0.127
+  },
+  "P2|RECENT|B50|True": {
+   "p_first_payout": 0.545,
+   "days_med": 22.0,
+   "p_blown_first": 0.455,
+   "owner_month": 399.0,
+   "payouts_mean": 1.7,
+   "p_first_18": 0.184
+  },
+  "P2|RECENT|R25|True": {
+   "p_first_payout": 0.539,
+   "days_med": 36.0,
+   "p_blown_first": 0.455,
+   "owner_month": 971.0,
+   "payouts_mean": 5.75,
+   "p_first_18": 0.028
+  },
+  "P3|MAIN|F25|True": {
+   "p_first_payout": 0.282,
+   "days_med": 36.0,
+   "p_blown_first": 0.672,
+   "owner_month": 56.0,
+   "payouts_mean": 0.44,
+   "p_first_18": 0.06
+  },
+  "P3|MAIN|B25|True": {
+   "p_first_payout": 0.111,
+   "days_med": 46.5,
+   "p_blown_first": 0.871,
+   "owner_month": 21.0,
+   "payouts_mean": 0.16,
+   "p_first_18": 0.007
+  },
+  "P3|MAIN|B50|True": {
+   "p_first_payout": 0.109,
+   "days_med": 43.0,
+   "p_blown_first": 0.872,
+   "owner_month": 43.0,
+   "payouts_mean": 0.16,
+   "p_first_18": 0.011
+  },
+  "P3|MAIN|R25|True": {
+   "p_first_payout": 0.019,
+   "days_med": 58.0,
+   "p_blown_first": 0.631,
+   "owner_month": 8.0,
+   "payouts_mean": 0.05,
+   "p_first_18": 0.0
+  },
+  "P3|RECENT|F25|True": {
+   "p_first_payout": 0.827,
+   "days_med": 25.5,
+   "p_blown_first": 0.171,
+   "owner_month": 353.0,
+   "payouts_mean": 2.69,
+   "p_first_18": 0.26
+  },
+  "P3|RECENT|B25|True": {
+   "p_first_payout": 0.646,
+   "days_med": 38.5,
+   "p_blown_first": 0.35,
+   "owner_month": 276.0,
+   "payouts_mean": 2.11,
+   "p_first_18": 0.059
+  },
+  "P3|RECENT|B50|True": {
+   "p_first_payout": 0.61,
+   "days_med": 37.0,
+   "p_blown_first": 0.387,
+   "owner_month": 507.0,
+   "payouts_mean": 1.93,
+   "p_first_18": 0.071
+  },
+  "P3|RECENT|R25|True": {
+   "p_first_payout": 0.393,
+   "days_med": 57.0,
+   "p_blown_first": 0.254,
+   "owner_month": 714.0,
+   "payouts_mean": 4.23,
+   "p_first_18": 0.001
+  },
+  "P4|MAIN|F25|True": {
+   "p_first_payout": 0.235,
+   "days_med": 23.0,
+   "p_blown_first": 0.764,
+   "owner_month": 53.0,
+   "payouts_mean": 0.4,
+   "p_first_18": 0.092
+  },
+  "P4|MAIN|B25|True": {
+   "p_first_payout": 0.094,
+   "days_med": 34.0,
+   "p_blown_first": 0.905,
+   "owner_month": 21.0,
+   "payouts_mean": 0.16,
+   "p_first_18": 0.013
+  },
+  "P4|MAIN|B50|True": {
+   "p_first_payout": 0.096,
+   "days_med": 31.0,
+   "p_blown_first": 0.904,
+   "owner_month": 46.0,
+   "payouts_mean": 0.18,
+   "p_first_18": 0.016
+  },
+  "P4|MAIN|R25|True": {
+   "p_first_payout": 0.025,
+   "days_med": 56.0,
+   "p_blown_first": 0.827,
+   "owner_month": 12.0,
+   "payouts_mean": 0.08,
+   "p_first_18": 0.0
+  },
+  "P4|RECENT|F25|True": {
+   "p_first_payout": 0.765,
+   "days_med": 22.0,
+   "p_blown_first": 0.234,
+   "owner_month": 350.0,
+   "payouts_mean": 2.65,
+   "p_first_18": 0.313
+  },
+  "P4|RECENT|B25|True": {
+   "p_first_payout": 0.597,
+   "days_med": 35.0,
+   "p_blown_first": 0.402,
+   "owner_month": 269.0,
+   "payouts_mean": 2.04,
+   "p_first_18": 0.066
+  },
+  "P4|RECENT|B50|True": {
+   "p_first_payout": 0.572,
+   "days_med": 30.0,
+   "p_blown_first": 0.427,
+   "owner_month": 540.0,
+   "payouts_mean": 2.05,
+   "p_first_18": 0.091
+  },
+  "P4|RECENT|R25|True": {
+   "p_first_payout": 0.433,
+   "days_med": 56.0,
+   "p_blown_first": 0.369,
+   "owner_month": 786.0,
+   "payouts_mean": 4.66,
+   "p_first_18": 0.001
+  },
+  "P5|MAIN|F25|True": {
+   "p_first_payout": 0.368,
+   "days_med": 19.0,
+   "p_blown_first": 0.631,
+   "owner_month": 85.0,
+   "payouts_mean": 0.78,
+   "p_first_18": 0.182
+  },
+  "P5|MAIN|B25|True": {
+   "p_first_payout": 0.142,
+   "days_med": 27.0,
+   "p_blown_first": 0.858,
+   "owner_month": 32.0,
+   "payouts_mean": 0.3,
+   "p_first_18": 0.036
+  },
+  "P5|MAIN|B50|True": {
+   "p_first_payout": 0.153,
+   "days_med": 25.0,
+   "p_blown_first": 0.847,
+   "owner_month": 69.0,
+   "payouts_mean": 0.32,
+   "p_first_18": 0.043
+  },
+  "P5|MAIN|R25|True": {
+   "p_first_payout": 0.098,
+   "days_med": 45.0,
+   "p_blown_first": 0.773,
+   "owner_month": 48.0,
+   "payouts_mean": 0.28,
+   "p_first_18": 0.003
+  },
+  "P5|RECENT|F25|True": {
+   "p_first_payout": 0.825,
+   "days_med": 17.0,
+   "p_blown_first": 0.175,
+   "owner_month": 337.0,
+   "payouts_mean": 2.85,
+   "p_first_18": 0.441
+  },
+  "P5|RECENT|B25|True": {
+   "p_first_payout": 0.641,
+   "days_med": 31.0,
+   "p_blown_first": 0.358,
+   "owner_month": 263.0,
+   "payouts_mean": 2.22,
+   "p_first_18": 0.105
+  },
+  "P5|RECENT|B50|True": {
+   "p_first_payout": 0.641,
+   "days_med": 28.0,
+   "p_blown_first": 0.358,
+   "owner_month": 505.0,
+   "payouts_mean": 2.14,
+   "p_first_18": 0.153
+  },
+  "P5|RECENT|R25|True": {
+   "p_first_payout": 0.617,
+   "days_med": 43.0,
+   "p_blown_first": 0.325,
+   "owner_month": 1104.0,
+   "payouts_mean": 6.55,
+   "p_first_18": 0.016
+  },
+  "P0s|MAIN|F25|False": {
+   "p_first_payout": 0.266,
+   "days_med": 24.0,
+   "p_blown_first": 0.733,
+   "owner_month": 61.0,
+   "payouts_mean": 0.46,
+   "p_first_18": 0.098
+  },
+  "P0s|MAIN|B25|False": {
+   "p_first_payout": 0.105,
+   "days_med": 34.0,
+   "p_blown_first": 0.894,
+   "owner_month": 24.0,
+   "payouts_mean": 0.18,
+   "p_first_18": 0.013
+  },
+  "P0s|MAIN|B50|False": {
+   "p_first_payout": 0.111,
+   "days_med": 32.0,
+   "p_blown_first": 0.888,
+   "owner_month": 52.0,
+   "payouts_mean": 0.2,
+   "p_first_18": 0.018
+  },
+  "P0s|MAIN|R25|False": {
+   "p_first_payout": 0.027,
+   "days_med": 59.0,
+   "p_blown_first": 0.802,
+   "owner_month": 14.0,
+   "payouts_mean": 0.09,
+   "p_first_18": 0.001
+  },
+  "P0s|RECENT|F25|False": {
+   "p_first_payout": 0.784,
+   "days_med": 22.0,
+   "p_blown_first": 0.216,
+   "owner_month": 358.0,
+   "payouts_mean": 2.71,
+   "p_first_18": 0.31
+  },
+  "P0s|RECENT|B25|False": {
+   "p_first_payout": 0.634,
+   "days_med": 36.0,
+   "p_blown_first": 0.365,
+   "owner_month": 287.0,
+   "payouts_mean": 2.17,
+   "p_first_18": 0.063
+  },
+  "P0s|RECENT|B50|False": {
+   "p_first_payout": 0.629,
+   "days_med": 31.0,
+   "p_blown_first": 0.371,
+   "owner_month": 592.0,
+   "payouts_mean": 2.24,
+   "p_first_18": 0.095
+  },
+  "P0s|RECENT|R25|False": {
+   "p_first_payout": 0.459,
+   "days_med": 56.0,
+   "p_blown_first": 0.336,
+   "owner_month": 847.0,
+   "payouts_mean": 5.03,
+   "p_first_18": 0.001
+  },
+  "P0|MAIN|F25|False": {
+   "p_first_payout": 0.266,
+   "days_med": 24.0,
+   "p_blown_first": 0.733,
+   "owner_month": 61.0,
+   "payouts_mean": 0.46,
+   "p_first_18": 0.098
+  },
+  "P0|MAIN|B25|False": {
+   "p_first_payout": 0.105,
+   "days_med": 34.0,
+   "p_blown_first": 0.894,
+   "owner_month": 24.0,
+   "payouts_mean": 0.18,
+   "p_first_18": 0.013
+  },
+  "P0|MAIN|B50|False": {
+   "p_first_payout": 0.111,
+   "days_med": 32.0,
+   "p_blown_first": 0.888,
+   "owner_month": 52.0,
+   "payouts_mean": 0.2,
+   "p_first_18": 0.018
+  },
+  "P0|MAIN|R25|False": {
+   "p_first_payout": 0.027,
+   "days_med": 59.0,
+   "p_blown_first": 0.802,
+   "owner_month": 14.0,
+   "payouts_mean": 0.09,
+   "p_first_18": 0.001
+  },
+  "P0|RECENT|F25|False": {
+   "p_first_payout": 0.784,
+   "days_med": 22.0,
+   "p_blown_first": 0.216,
+   "owner_month": 358.0,
+   "payouts_mean": 2.71,
+   "p_first_18": 0.31
+  },
+  "P0|RECENT|B25|False": {
+   "p_first_payout": 0.634,
+   "days_med": 36.0,
+   "p_blown_first": 0.365,
+   "owner_month": 287.0,
+   "payouts_mean": 2.17,
+   "p_first_18": 0.063
+  },
+  "P0|RECENT|B50|False": {
+   "p_first_payout": 0.629,
+   "days_med": 31.0,
+   "p_blown_first": 0.371,
+   "owner_month": 592.0,
+   "payouts_mean": 2.24,
+   "p_first_18": 0.095
+  },
+  "P0|RECENT|R25|False": {
+   "p_first_payout": 0.459,
+   "days_med": 56.0,
+   "p_blown_first": 0.336,
+   "owner_month": 847.0,
+   "payouts_mean": 5.03,
+   "p_first_18": 0.001
+  }
+ },
+ "jan_now": {
+  "P0|MAIN": {
+   "p_first_jan": 0.142,
+   "p_second_jan": 0.004,
+   "p_blown_jan": 0.688,
+   "owner_jan": 101.0
+  },
+  "P0|RECENT": {
+   "p_first_jan": 0.42,
+   "p_second_jan": 0.034,
+   "p_blown_jan": 0.308,
+   "owner_jan": 325.0
+  },
+  "P1|MAIN": {
+   "p_first_jan": 0.136,
+   "p_second_jan": 0.001,
+   "p_blown_jan": 0.686,
+   "owner_jan": 96.0
+  },
+  "P1|RECENT": {
+   "p_first_jan": 0.419,
+   "p_second_jan": 0.019,
+   "p_blown_jan": 0.307,
+   "owner_jan": 314.0
+  },
+  "P2|MAIN": {
+   "p_first_jan": 0.334,
+   "p_second_jan": 0.068,
+   "p_blown_jan": 0.673,
+   "owner_jan": 224.0
+  },
+  "P2|RECENT": {
+   "p_first_jan": 0.595,
+   "p_second_jan": 0.189,
+   "p_blown_jan": 0.319,
+   "owner_jan": 451.0
+  },
+  "P3|MAIN": {
+   "p_first_jan": 0.163,
+   "p_second_jan": 0.003,
+   "p_blown_jan": 0.425,
+   "owner_jan": 100.0
+  },
+  "P3|RECENT": {
+   "p_first_jan": 0.449,
+   "p_second_jan": 0.026,
+   "p_blown_jan": 0.115,
+   "owner_jan": 299.0
+  },
+  "P4|MAIN": {
+   "p_first_jan": 0.142,
+   "p_second_jan": 0.004,
+   "p_blown_jan": 0.688,
+   "owner_jan": 101.0
+  },
+  "P4|RECENT": {
+   "p_first_jan": 0.42,
+   "p_second_jan": 0.035,
+   "p_blown_jan": 0.308,
+   "owner_jan": 325.0
+  },
+  "P5|MAIN": {
+   "p_first_jan": 0.284,
+   "p_second_jan": 0.031,
+   "p_blown_jan": 0.404,
+   "owner_jan": 166.0
+  },
+  "P5|RECENT": {
+   "p_first_jan": 0.564,
+   "p_second_jan": 0.136,
+   "p_blown_jan": 0.123,
+   "owner_jan": 394.0
+  }
+ }
+}
