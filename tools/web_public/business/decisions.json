@@ -1027,7 +1027,7 @@
     "no",
     "later"
    ],
-   "status": "yes",
+   "status": "live",
    "source": "research/atlassize/RESULT.md",
    "applies": "YES = Claude changes the Rapid ATLAS size after hours, only once trading is back on by your words. Nothing changes while trading is OFF.",
    "added": "2026-12-22",
@@ -1047,7 +1047,7 @@
     "no",
     "later"
    ],
-   "status": "yes",
+   "status": "live",
    "source": "research/foundry/s-size/RESULT.md",
    "applies": "YES = Claude changes only the ATLAS funded size setting after hours, once trading is back on by your words. Evals keep 40%. Nothing changes while trading is OFF.",
    "added": "2026-12-23",
