@@ -69,3 +69,14 @@ Otherwise: live stays, no card. One card per surviving rule (yes/no), never a li
 ## Not modelled (stated)
 Intraday open-loss path inside a trade (EOD floor counts open losses live); cross-account no-hedge skips; 7-day inactivity
 (keep-alive covers it); the 01-05 trading pause (every row assumes both bots trade); queue / partial-fill risk of the 1R limit.
+
+## Addendum A (before any rule result; data choices found while building the streams)
+1. ATLAS before 2026-10-14: `engine/second.run` from regen.py only reaches 2026-10-26 (31 trades). The full ATLAS book is
+   `tools/atlas_fills.units()` (= tools/atlas_more live units, the same 1,288 trades as the 12-07 golden book, with per-minute
+   paths), + the regen.py second.run twin from 2026-10-26; ATLAS 2026-10-14..10-25 left out (no sizable record; as atlasmore).
+   LIT = regen.py lit.run_x on live_model.json lit, 2021-10-19 -> 2026-12-21 (656 trades, carries the engine's own MFE).
+2. LIVE includes LIT's live weekly stop (live_model.json lit wk_stop [2, 0.5]: after 2 LIT STOP exits in the week, LIT at x0.5
+   for the rest of it); week = ISO week in the walk, a 5-session block in the Monte Carlo. Every rule runs on top of it.
+3. SCALE on LIT: the live LIT already moves the stop of the whole trade to entry + 1.25 pts at 1R, so the rest keeps its recorded
+   exit; only the banked half changes. ATLAS: the generic replay above.
+4. ATLAS entry price for the A+ / replay = the per-minute path's open minus its open profit (tools/atlas_more's own formula).
