@@ -1,0 +1,970 @@
+[
+ {
+  "id": "PB-OPEN_DRIVE_A-onr-mid",
+  "name": "Playbook cell: OPEN_DRIVE_A when onr = mid",
+  "source": "d-playbook",
+  "family": "playbook",
+  "data": "NQ 5m 2021-10-18..2026-12-17, d-playbook trades.csv.gz, $250 risk (qty250)",
+  "params": {
+   "setup": "OPEN_DRIVE_A",
+   "context": "onr",
+   "bin": "mid"
+  },
+  "variants": 224,
+  "periods": [
+   {
+    "name": "2021-10..2025-12",
+    "trades": 145,
+    "per_week": 0.66,
+    "pf": 1.3,
+    "net": 4744.0,
+    "usd_month": 94.0,
+    "max_dd": 2054.0,
+    "win_pct": 44.1
+   },
+   {
+    "name": "2026H1",
+    "trades": 7,
+    "per_week": 0.27,
+    "pf": 0.54,
+    "net": -493.0,
+    "usd_month": -83.0,
+    "max_dd": 860.0,
+    "win_pct": 28.6
+   },
+   {
+    "name": "2026Jul1-Oct16",
+    "trades": 12,
+    "per_week": 0.79,
+    "pf": 0.9,
+    "net": -141.0,
+    "usd_month": -40.0,
+    "max_dd": 1137.0,
+    "win_pct": 50.0
+   },
+   {
+    "name": "FRESH Oct17-Dec17",
+    "trades": 10,
+    "per_week": 1.15,
+    "pf": 1.84,
+    "net": 1250.0,
+    "usd_month": 623.0,
+    "max_dd": 785.0,
+    "win_pct": 50.0
+   }
+  ],
+  "neighbours": [],
+  "es": null,
+  "placebo_p_side": 0.1244,
+  "placebo_p_time": 0.0647,
+  "dsr": 0.9263,
+  "dsr_detail": {
+   "sr_daily": 0.0381,
+   "sr_annual": 0.6,
+   "sr0_daily": 0.0,
+   "skew": 2.14,
+   "kurt": 15.89,
+   "T": 1337,
+   "n_variants": 1,
+   "dsr": 0.9263
+  },
+  "month_share_max": 0.251,
+  "eval": {
+   "p50k": null,
+   "days50k": null,
+   "p25k": 0.0,
+   "days25k": null
+  },
+  "eval_by_period": {
+   "2021-10..2025-12": {
+    "p50k": 34.1,
+    "days50k": 237,
+    "p25k": 49.0,
+    "days25k": 89
+   },
+   "2026H1": {
+    "p50k": null,
+    "days50k": null,
+    "p25k": 0.0,
+    "days25k": null
+   },
+   "2026Jul1-Oct16": {
+    "p50k": null,
+    "days50k": null,
+    "p25k": 58.8,
+    "days25k": 73
+   },
+   "FRESH Oct17-Dec17": {
+    "p50k": null,
+    "days50k": null,
+    "p25k": 100.0,
+    "days25k": 30
+   }
+  },
+  "corr_live": {
+   "lit_usd": 0.001,
+   "atlas_usd": -0.033,
+   "bots_usd": -0.027,
+   "days": 1292
+  },
+  "repro_ok": true,
+  "repro_n": [
+   174,
+   174
+  ],
+  "note": "ES + neighbours never run by d-playbook (missing = CG-1 fail); 224 eligible cells were tested (variants)"
+ },
+ {
+  "id": "PB-IB_EXT-gapdir-with",
+  "name": "Playbook cell: IB_EXT when gapdir = with",
+  "source": "d-playbook",
+  "family": "playbook",
+  "data": "NQ 5m 2021-10-18..2026-12-17, d-playbook trades.csv.gz, $250 risk (qty250)",
+  "params": {
+   "setup": "IB_EXT",
+   "context": "gapdir",
+   "bin": "with"
+  },
+  "variants": 224,
+  "periods": [
+   {
+    "name": "2021-10..2025-12",
+    "trades": 411,
+    "per_week": 1.87,
+    "pf": 1.4,
+    "net": 13578.0,
+    "usd_month": 269.0,
+    "max_dd": 1406.0,
+    "win_pct": 52.6
+   },
+   {
+    "name": "2026H1",
+    "trades": 53,
+    "per_week": 2.06,
+    "pf": 1.75,
+    "net": 3852.0,
+    "usd_month": 651.0,
+    "max_dd": 989.0,
+    "win_pct": 54.7
+   },
+   {
+    "name": "2026Jul1-Oct16",
+    "trades": 32,
+    "per_week": 2.09,
+    "pf": 0.91,
+    "net": -334.0,
+    "usd_month": -95.0,
+    "max_dd": 1837.0,
+    "win_pct": 34.4
+   },
+   {
+    "name": "FRESH Oct17-Dec17",
+    "trades": 22,
+    "per_week": 2.52,
+    "pf": 2.49,
+    "net": 3300.0,
+    "usd_month": 1646.0,
+    "max_dd": 775.0,
+    "win_pct": 68.2
+   }
+  ],
+  "neighbours": [],
+  "es": null,
+  "placebo_p_side": 0.005,
+  "placebo_p_time": 0.005,
+  "dsr": 0.9999,
+  "dsr_detail": {
+   "sr_daily": 0.0955,
+   "sr_annual": 1.52,
+   "sr0_daily": 0.0,
+   "skew": 1.43,
+   "kurt": 8.93,
+   "T": 1337,
+   "n_variants": 1,
+   "dsr": 0.9999
+  },
+  "month_share_max": 0.122,
+  "eval": {
+   "p50k": 54.7,
+   "days50k": 78,
+   "p25k": 47.7,
+   "days25k": 28
+  },
+  "eval_by_period": {
+   "2021-10..2025-12": {
+    "p50k": 100.0,
+    "days50k": 169,
+    "p25k": 46.0,
+    "days25k": 40
+   },
+   "2026H1": {
+    "p50k": 54.7,
+    "days50k": 78,
+    "p25k": 47.7,
+    "days25k": 28
+   },
+   "2026Jul1-Oct16": {
+    "p50k": 5.6,
+    "days50k": 51,
+    "p25k": 42.3,
+    "days25k": 32
+   },
+   "FRESH Oct17-Dec17": {
+    "p50k": null,
+    "days50k": null,
+    "p25k": 100.0,
+    "days25k": 20
+   }
+  },
+  "corr_live": {
+   "lit_usd": -0.013,
+   "atlas_usd": 0.013,
+   "bots_usd": 0.005,
+   "days": 1292
+  },
+  "repro_ok": true,
+  "repro_n": [
+   518,
+   518
+  ],
+  "note": "ES + neighbours never run by d-playbook (missing = CG-1 fail); 224 eligible cells were tested (variants)"
+ },
+ {
+  "id": "PB-OPEN_DRIVE_A-vixchg-flat",
+  "name": "Playbook cell: OPEN_DRIVE_A when vixchg = flat",
+  "source": "d-playbook",
+  "family": "playbook",
+  "data": "NQ 5m 2021-10-18..2026-12-17, d-playbook trades.csv.gz, $250 risk (qty250)",
+  "params": {
+   "setup": "OPEN_DRIVE_A",
+   "context": "vixchg",
+   "bin": "flat"
+  },
+  "variants": 224,
+  "periods": [
+   {
+    "name": "2021-10..2025-12",
+    "trades": 197,
+    "per_week": 0.9,
+    "pf": 1.35,
+    "net": 7525.0,
+    "usd_month": 149.0,
+    "max_dd": 2012.0,
+    "win_pct": 45.2
+   },
+   {
+    "name": "2026H1",
+    "trades": 13,
+    "per_week": 0.51,
+    "pf": 1.07,
+    "net": 120.0,
+    "usd_month": 20.0,
+    "max_dd": 1102.0,
+    "win_pct": 30.8
+   },
+   {
+    "name": "2026Jul1-Oct16",
+    "trades": 12,
+    "per_week": 0.79,
+    "pf": 2.09,
+    "net": 1124.0,
+    "usd_month": 319.0,
+    "max_dd": 379.0,
+    "win_pct": 58.3
+   },
+   {
+    "name": "FRESH Oct17-Dec17",
+    "trades": 4,
+    "per_week": 0.46,
+    "pf": 0.57,
+    "net": -449.0,
+    "usd_month": -224.0,
+    "max_dd": 1043.0,
+    "win_pct": 25.0
+   }
+  ],
+  "neighbours": [
+   {
+    "name": "VIX change within +-4%",
+    "net_2021_25": 5623.0,
+    "trades_2021_25": 166
+   },
+   {
+    "name": "VIX change within +-6%",
+    "net_2021_25": 9987.0,
+    "trades_2021_25": 226
+   }
+  ],
+  "es": {
+   "net_all": 1163.0,
+   "trades": 73,
+   "pf": 1.12,
+   "span": "2025-05-16 .. 2026-12-03",
+   "by_year": {
+    "2025": 1361.0,
+    "2026": -198.0
+   }
+  },
+  "placebo_p_side": 0.0498,
+  "placebo_p_time": 0.0249,
+  "dsr": 0.9771,
+  "dsr_detail": {
+   "sr_daily": 0.0525,
+   "sr_annual": 0.83,
+   "sr0_daily": 0.0,
+   "skew": 1.62,
+   "kurt": 11.42,
+   "T": 1337,
+   "n_variants": 1,
+   "dsr": 0.9771
+  },
+  "month_share_max": 0.206,
+  "eval": {
+   "p50k": null,
+   "days50k": null,
+   "p25k": 17.2,
+   "days25k": 71
+  },
+  "eval_by_period": {
+   "2021-10..2025-12": {
+    "p50k": 71.2,
+    "days50k": 175,
+    "p25k": 37.2,
+    "days25k": 42
+   },
+   "2026H1": {
+    "p50k": null,
+    "days50k": null,
+    "p25k": 17.2,
+    "days25k": 71
+   },
+   "2026Jul1-Oct16": {
+    "p50k": null,
+    "days50k": null,
+    "p25k": null,
+    "days25k": null
+   },
+   "FRESH Oct17-Dec17": {
+    "p50k": null,
+    "days50k": null,
+    "p25k": null,
+    "days25k": null
+   }
+  },
+  "corr_live": {
+   "lit_usd": 0.042,
+   "atlas_usd": -0.001,
+   "bots_usd": 0.019,
+   "days": 1292
+  },
+  "repro_ok": true,
+  "repro_n": [
+   226,
+   226
+  ],
+  "note": "ES + neighbours never run by d-playbook (missing = CG-1 fail); 224 eligible cells were tested (variants)",
+  "neighbour_check_own_2125": [
+   7525.0,
+   7525.0
+  ]
+ },
+ {
+  "id": "PB-IB_EXT-tod-1200-1400",
+  "name": "Playbook cell: IB_EXT when tod = 1200-1400",
+  "source": "d-playbook",
+  "family": "playbook",
+  "data": "NQ 5m 2021-10-18..2026-12-17, d-playbook trades.csv.gz, $250 risk (qty250)",
+  "params": {
+   "setup": "IB_EXT",
+   "context": "tod",
+   "bin": "1200-1400"
+  },
+  "variants": 224,
+  "periods": [
+   {
+    "name": "2021-10..2025-12",
+    "trades": 212,
+    "per_week": 0.97,
+    "pf": 1.29,
+    "net": 4803.0,
+    "usd_month": 95.0,
+    "max_dd": 1990.0,
+    "win_pct": 48.6
+   },
+   {
+    "name": "2026H1",
+    "trades": 22,
+    "per_week": 0.86,
+    "pf": 1.5,
+    "net": 941.0,
+    "usd_month": 159.0,
+    "max_dd": 842.0,
+    "win_pct": 50.0
+   },
+   {
+    "name": "2026Jul1-Oct16",
+    "trades": 13,
+    "per_week": 0.85,
+    "pf": 1.31,
+    "net": 189.0,
+    "usd_month": 54.0,
+    "max_dd": 283.0,
+    "win_pct": 53.8
+   },
+   {
+    "name": "FRESH Oct17-Dec17",
+    "trades": 10,
+    "per_week": 1.15,
+    "pf": 2.18,
+    "net": 1283.0,
+    "usd_month": 640.0,
+    "max_dd": 880.0,
+    "win_pct": 60.0
+   }
+  ],
+  "neighbours": [
+   {
+    "name": "entry 11:30-13:30",
+    "net_2021_25": 4921.0,
+    "trades_2021_25": 280
+   },
+   {
+    "name": "entry 12:30-14:30",
+    "net_2021_25": 1131.0,
+    "trades_2021_25": 188
+   }
+  ],
+  "es": {
+   "net_all": 3087.0,
+   "trades": 94,
+   "pf": 1.42,
+   "span": "2025-05-16 .. 2026-12-04",
+   "by_year": {
+    "2025": 339.0,
+    "2026": 2749.0
+   }
+  },
+  "placebo_p_side": 0.005,
+  "placebo_p_time": 0.0199,
+  "dsr": 0.9781,
+  "dsr_detail": {
+   "sr_daily": 0.051,
+   "sr_annual": 0.81,
+   "sr0_daily": 0.0,
+   "skew": 3.18,
+   "kurt": 30.34,
+   "T": 1337,
+   "n_variants": 1,
+   "dsr": 0.9781
+  },
+  "month_share_max": 0.306,
+  "eval": {
+   "p50k": null,
+   "days50k": null,
+   "p25k": 100.0,
+   "days25k": 169
+  },
+  "eval_by_period": {
+   "2021-10..2025-12": {
+    "p50k": 31.9,
+    "days50k": 324,
+    "p25k": 36.3,
+    "days25k": 58
+   },
+   "2026H1": {
+    "p50k": null,
+    "days50k": null,
+    "p25k": 100.0,
+    "days25k": 169
+   },
+   "2026Jul1-Oct16": {
+    "p50k": null,
+    "days50k": null,
+    "p25k": null,
+    "days25k": null
+   },
+   "FRESH Oct17-Dec17": {
+    "p50k": null,
+    "days50k": null,
+    "p25k": null,
+    "days25k": null
+   }
+  },
+  "corr_live": {
+   "lit_usd": -0.006,
+   "atlas_usd": 0.03,
+   "bots_usd": 0.022,
+   "days": 1292
+  },
+  "repro_ok": true,
+  "repro_n": [
+   257,
+   257
+  ],
+  "note": "ES + neighbours never run by d-playbook (missing = CG-1 fail); 224 eligible cells were tested (variants)",
+  "neighbour_check_own_2125": [
+   4803.0,
+   4803.0
+  ]
+ },
+ {
+  "id": "PB-EMA_PULLBACK-onr-high",
+  "name": "Playbook cell: EMA_PULLBACK when onr = high",
+  "source": "d-playbook",
+  "family": "playbook",
+  "data": "NQ 5m 2021-10-18..2026-12-17, d-playbook trades.csv.gz, $250 risk (qty250)",
+  "params": {
+   "setup": "EMA_PULLBACK",
+   "context": "onr",
+   "bin": "high"
+  },
+  "variants": 224,
+  "periods": [
+   {
+    "name": "2021-10..2025-12",
+    "trades": 237,
+    "per_week": 1.08,
+    "pf": 1.0,
+    "net": 14.0,
+    "usd_month": 0.0,
+    "max_dd": 6932.0,
+    "win_pct": 36.3
+   },
+   {
+    "name": "2026H1",
+    "trades": 32,
+    "per_week": 1.24,
+    "pf": 1.14,
+    "net": 579.0,
+    "usd_month": 98.0,
+    "max_dd": 1268.0,
+    "win_pct": 40.6
+   },
+   {
+    "name": "2026Jul1-Oct16",
+    "trades": 18,
+    "per_week": 1.18,
+    "pf": 1.16,
+    "net": 352.0,
+    "usd_month": 100.0,
+    "max_dd": 980.0,
+    "win_pct": 44.4
+   },
+   {
+    "name": "FRESH Oct17-Dec17",
+    "trades": 9,
+    "per_week": 1.03,
+    "pf": 2.47,
+    "net": 1299.0,
+    "usd_month": 648.0,
+    "max_dd": 627.0,
+    "win_pct": 55.6
+   }
+  ],
+  "neighbours": [],
+  "es": null,
+  "placebo_p_side": 0.0896,
+  "placebo_p_time": 0.0647,
+  "dsr": 0.6515,
+  "dsr_detail": {
+   "sr_daily": 0.0105,
+   "sr_annual": 0.17,
+   "sr0_daily": 0.0,
+   "skew": 3.06,
+   "kurt": 37.36,
+   "T": 1337,
+   "n_variants": 1,
+   "dsr": 0.6515
+  },
+  "month_share_max": 1.176,
+  "eval": {
+   "p50k": 100.0,
+   "days50k": 161,
+   "p25k": 25.0,
+   "days25k": 15
+  },
+  "eval_by_period": {
+   "2021-10..2025-12": {
+    "p50k": 34.0,
+    "days50k": 209,
+    "p25k": 19.5,
+    "days25k": 32
+   },
+   "2026H1": {
+    "p50k": 100.0,
+    "days50k": 161,
+    "p25k": 25.0,
+    "days25k": 15
+   },
+   "2026Jul1-Oct16": {
+    "p50k": null,
+    "days50k": null,
+    "p25k": 41.0,
+    "days25k": 34
+   },
+   "FRESH Oct17-Dec17": {
+    "p50k": null,
+    "days50k": null,
+    "p25k": 100.0,
+    "days25k": 17
+   }
+  },
+  "corr_live": {
+   "lit_usd": -0.029,
+   "atlas_usd": -0.03,
+   "bots_usd": -0.038,
+   "days": 1292
+  },
+  "repro_ok": true,
+  "repro_n": [
+   296,
+   296
+  ],
+  "note": "ES + neighbours never run by d-playbook (missing = CG-1 fail); 224 eligible cells were tested (variants)"
+ },
+ {
+  "id": "PB-IB_EXT-vixchg-down",
+  "name": "Playbook cell: IB_EXT when vixchg = down",
+  "source": "d-playbook",
+  "family": "playbook",
+  "data": "NQ 5m 2021-10-18..2026-12-17, d-playbook trades.csv.gz, $250 risk (qty250)",
+  "params": {
+   "setup": "IB_EXT",
+   "context": "vixchg",
+   "bin": "down"
+  },
+  "variants": 224,
+  "periods": [
+   {
+    "name": "2021-10..2025-12",
+    "trades": 218,
+    "per_week": 0.99,
+    "pf": 1.17,
+    "net": 3179.0,
+    "usd_month": 63.0,
+    "max_dd": 2859.0,
+    "win_pct": 48.2
+   },
+   {
+    "name": "2026H1",
+    "trades": 22,
+    "per_week": 0.86,
+    "pf": 1.36,
+    "net": 809.0,
+    "usd_month": 137.0,
+    "max_dd": 849.0,
+    "win_pct": 45.5
+   },
+   {
+    "name": "2026Jul1-Oct16",
+    "trades": 13,
+    "per_week": 0.85,
+    "pf": 0.7,
+    "net": -411.0,
+    "usd_month": -117.0,
+    "max_dd": 533.0,
+    "win_pct": 46.2
+   },
+   {
+    "name": "FRESH Oct17-Dec17",
+    "trades": 14,
+    "per_week": 1.61,
+    "pf": 1.75,
+    "net": 1305.0,
+    "usd_month": 651.0,
+    "max_dd": 1228.0,
+    "win_pct": 64.3
+   }
+  ],
+  "neighbours": [],
+  "es": null,
+  "placebo_p_side": 0.01,
+  "placebo_p_time": 0.0846,
+  "dsr": 0.8948,
+  "dsr_detail": {
+   "sr_daily": 0.0332,
+   "sr_annual": 0.53,
+   "sr0_daily": 0.0,
+   "skew": 1.99,
+   "kurt": 26.9,
+   "T": 1337,
+   "n_variants": 1,
+   "dsr": 0.8948
+  },
+  "month_share_max": 0.288,
+  "eval": {
+   "p50k": null,
+   "days50k": null,
+   "p25k": 0.0,
+   "days25k": null
+  },
+  "eval_by_period": {
+   "2021-10..2025-12": {
+    "p50k": 3.6,
+    "days50k": 177,
+    "p25k": 21.7,
+    "days25k": 148
+   },
+   "2026H1": {
+    "p50k": null,
+    "days50k": null,
+    "p25k": 0.0,
+    "days25k": null
+   },
+   "2026Jul1-Oct16": {
+    "p50k": null,
+    "days50k": null,
+    "p25k": 0.0,
+    "days25k": null
+   },
+   "FRESH Oct17-Dec17": {
+    "p50k": null,
+    "days50k": null,
+    "p25k": null,
+    "days25k": null
+   }
+  },
+  "corr_live": {
+   "lit_usd": 0.005,
+   "atlas_usd": 0.017,
+   "bots_usd": 0.016,
+   "days": 1292
+  },
+  "repro_ok": true,
+  "repro_n": [
+   267,
+   267
+  ],
+  "note": "ES + neighbours never run by d-playbook (missing = CG-1 fail); 224 eligible cells were tested (variants)"
+ },
+ {
+  "id": "PB-OPEN_DRIVE_A-pdtype-trend",
+  "name": "Playbook cell: OPEN_DRIVE_A when pdtype = trend",
+  "source": "d-playbook",
+  "family": "playbook",
+  "data": "NQ 5m 2021-10-18..2026-12-17, d-playbook trades.csv.gz, $250 risk (qty250)",
+  "params": {
+   "setup": "OPEN_DRIVE_A",
+   "context": "pdtype",
+   "bin": "trend"
+  },
+  "variants": 224,
+  "periods": [
+   {
+    "name": "2021-10..2025-12",
+    "trades": 105,
+    "per_week": 0.48,
+    "pf": 1.06,
+    "net": 780.0,
+    "usd_month": 15.0,
+    "max_dd": 3795.0,
+    "win_pct": 39.0
+   },
+   {
+    "name": "2026H1",
+    "trades": 13,
+    "per_week": 0.51,
+    "pf": 1.14,
+    "net": 271.0,
+    "usd_month": 46.0,
+    "max_dd": 1530.0,
+    "win_pct": 46.2
+   },
+   {
+    "name": "2026Jul1-Oct16",
+    "trades": 6,
+    "per_week": 0.39,
+    "pf": 2.25,
+    "net": 558.0,
+    "usd_month": 158.0,
+    "max_dd": 240.0,
+    "win_pct": 66.7
+   },
+   {
+    "name": "FRESH Oct17-Dec17",
+    "trades": 2,
+    "per_week": 0.23,
+    "pf": 1.63,
+    "net": 188.0,
+    "usd_month": 94.0,
+    "max_dd": 301.0,
+    "win_pct": 50.0
+   }
+  ],
+  "neighbours": [],
+  "es": null,
+  "placebo_p_side": 0.2935,
+  "placebo_p_time": 0.2139,
+  "dsr": 0.7148,
+  "dsr_detail": {
+   "sr_daily": 0.0153,
+   "sr_annual": 0.24,
+   "sr0_daily": 0.0,
+   "skew": 2.21,
+   "kurt": 20.41,
+   "T": 1337,
+   "n_variants": 1,
+   "dsr": 0.7148
+  },
+  "month_share_max": 0.69,
+  "eval": {
+   "p50k": 100.0,
+   "days50k": 210,
+   "p25k": 46.9,
+   "days25k": 39
+  },
+  "eval_by_period": {
+   "2021-10..2025-12": {
+    "p50k": 25.2,
+    "days50k": 226,
+    "p25k": 22.0,
+    "days25k": 96
+   },
+   "2026H1": {
+    "p50k": 100.0,
+    "days50k": 210,
+    "p25k": 46.9,
+    "days25k": 39
+   },
+   "2026Jul1-Oct16": {
+    "p50k": null,
+    "days50k": null,
+    "p25k": 100.0,
+    "days25k": 95
+   },
+   "FRESH Oct17-Dec17": {
+    "p50k": null,
+    "days50k": null,
+    "p25k": null,
+    "days25k": null
+   }
+  },
+  "corr_live": {
+   "lit_usd": 0.027,
+   "atlas_usd": -0.037,
+   "bots_usd": -0.018,
+   "days": 1292
+  },
+  "repro_ok": true,
+  "repro_n": [
+   126,
+   126
+  ],
+  "note": "ES + neighbours never run by d-playbook (missing = CG-1 fail); 224 eligible cells were tested (variants)"
+ },
+ {
+  "id": "PB-EMA_PULLBACK-vixchg-up",
+  "name": "Playbook cell: EMA_PULLBACK when vixchg = up",
+  "source": "d-playbook",
+  "family": "playbook",
+  "data": "NQ 5m 2021-10-18..2026-12-17, d-playbook trades.csv.gz, $250 risk (qty250)",
+  "params": {
+   "setup": "EMA_PULLBACK",
+   "context": "vixchg",
+   "bin": "up"
+  },
+  "variants": 224,
+  "periods": [
+   {
+    "name": "2021-10..2025-12",
+    "trades": 190,
+    "per_week": 0.87,
+    "pf": 1.0,
+    "net": -17.0,
+    "usd_month": -0.0,
+    "max_dd": 4319.0,
+    "win_pct": 35.3
+   },
+   {
+    "name": "2026H1",
+    "trades": 26,
+    "per_week": 1.01,
+    "pf": 1.9,
+    "net": 2325.0,
+    "usd_month": 393.0,
+    "max_dd": 1349.0,
+    "win_pct": 53.8
+   },
+   {
+    "name": "2026Jul1-Oct16",
+    "trades": 14,
+    "per_week": 0.92,
+    "pf": 0.33,
+    "net": -1543.0,
+    "usd_month": -439.0,
+    "max_dd": 1892.0,
+    "win_pct": 21.4
+   },
+   {
+    "name": "FRESH Oct17-Dec17",
+    "trades": 10,
+    "per_week": 1.15,
+    "pf": 0.82,
+    "net": -294.0,
+    "usd_month": -147.0,
+    "max_dd": 939.0,
+    "win_pct": 30.0
+   }
+  ],
+  "neighbours": [],
+  "es": null,
+  "placebo_p_side": 0.1542,
+  "placebo_p_time": 0.0896,
+  "dsr": 0.5352,
+  "dsr_detail": {
+   "sr_daily": 0.0024,
+   "sr_annual": 0.04,
+   "sr0_daily": 0.0,
+   "skew": 3.85,
+   "kurt": 53.6,
+   "T": 1337,
+   "n_variants": 1,
+   "dsr": 0.5352
+  },
+  "month_share_max": 5.429,
+  "eval": {
+   "p50k": 29.7,
+   "days50k": 54,
+   "p25k": 35.2,
+   "days25k": 24
+  },
+  "eval_by_period": {
+   "2021-10..2025-12": {
+    "p50k": 45.0,
+    "days50k": 298,
+    "p25k": 28.2,
+    "days25k": 73
+   },
+   "2026H1": {
+    "p50k": 29.7,
+    "days50k": 54,
+    "p25k": 35.2,
+    "days25k": 24
+   },
+   "2026Jul1-Oct16": {
+    "p50k": 0.0,
+    "days50k": null,
+    "p25k": 0.0,
+    "days25k": null
+   },
+   "FRESH Oct17-Dec17": {
+    "p50k": null,
+    "days50k": null,
+    "p25k": 0.0,
+    "days25k": null
+   }
+  },
+  "corr_live": {
+   "lit_usd": 0.013,
+   "atlas_usd": -0.008,
+   "bots_usd": -0.0,
+   "days": 1292
+  },
+  "repro_ok": true,
+  "repro_n": [
+   240,
+   240
+  ],
+  "note": "ES + neighbours never run by d-playbook (missing = CG-1 fail); 224 eligible cells were tested (variants)"
+ }
+]
