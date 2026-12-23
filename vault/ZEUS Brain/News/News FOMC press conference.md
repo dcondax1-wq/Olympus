@@ -18,7 +18,7 @@ last: "2027-11-17"
 | Bot | Trades on release days | Won | Avg $ | PF | Avg $ other days | PF other days |
 |---|---|---|---|---|---|---|
 | [[Zlarior (LIT)]] | 25 | 64% | +$115 | 1.69 | +$70 | 1.39 |
-| [[ATLAS]] | 42 | 40% | +$18 | 1.12 | +$39 | 1.27 |
+| [[ATLAS]] | 42 | 40% | +$18 | 1.12 | +$39 | 1.26 |
 | [[BLITZ (paper)]] | 54 | 44% | +$1 | 1.03 | +$6 | 1.13 |
 
 ## 2026 trades on these days

@@ -4,14 +4,14 @@ tags:
   - cause/wick
 type: "lesson"
 code: "wick"
-losers_all: 186
+losers_all: 185
 losers_2026: 20
 usd_2026: -4902
 ---
 
 # Lesson: Shaken out
 
-> [!tip] Code `wick` · 20 losers in 2026 (-$4,902) · 186 in all backtests
+> [!tip] Code `wick` · 20 losers in 2026 (-$4,902) · 185 in all backtests
 > Shaken out: stopped, then price went on to our target.
 > **What it teaches:** The stop sits 1 tick beyond the sweep (hard rule). Wider stops were tested and rejected; this is the price of tight stops.
 
@@ -23,8 +23,8 @@ usd_2026: -4902
 | [[Zlarior (LIT)]] | Jul-Oct 2026 | 1 | 1/20 (5%) | -$225 | 4% |
 | [[Zlarior (LIT)]] | 2021-25 | 9 | 9/236 (4%) | -$4,327 | 4% |
 | [[ATLAS]] | Jan-Jun 2026 | 4 | 4/51 (8%) | -$888 | 7% |
-| [[ATLAS]] | Jul-Oct 2026 | 0 | 0/22 (0%) | $0 | 0% |
-| [[ATLAS]] | 2021-25 | 47 | 47/707 (7%) | -$11,965 | 7% |
+| [[ATLAS]] | Jul-Oct 2026 | 0 | 0/21 (0%) | $0 | 0% |
+| [[ATLAS]] | 2021-25 | 46 | 46/697 (7%) | -$11,711 | 7% |
 | [[BLITZ (paper)]] | Jan-Jun 2026 | 8 | 8/98 (8%) | -$937 | 11% |
 | [[BLITZ (paper)]] | Jul-Oct 2026 | 1 | 1/49 (2%) | -$177 | 4% |
 | [[BLITZ (paper)]] | 2021-25 | 116 | 116/929 (12%) | -$13,172 | 16% |

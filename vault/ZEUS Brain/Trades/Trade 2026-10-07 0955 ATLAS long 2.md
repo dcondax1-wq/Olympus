@@ -37,8 +37,8 @@ span: "Jul-Oct 2026"
 | Exit price | 31356.5 |
 | Micros | 3 |
 | Risk $ | $428 |
-| Minutes in | 115 |
-| Best (MFE) | +2.00R |
+| Minutes in | 360 |
+| Best (MFE) | +2.61R |
 | Worst (MAE) | -0.32R |
 
 ## Context
@@ -51,13 +51,6 @@ span: "Jul-Oct 2026"
 | 1h trend | with |
 | ES 1h | with |
 | Day's range before entry (ATR) | 0.796 |
-
-## After the exit (hindsight, never used by a rule)
-
-|  |  |
-|---|---|
-| Target reached later that session | yes |
-| Move 60 min after the exit (R) | -0.18 |
 
 ## Links
 

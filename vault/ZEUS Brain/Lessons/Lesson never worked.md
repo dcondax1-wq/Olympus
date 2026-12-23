@@ -4,14 +4,14 @@ tags:
   - cause/never
 type: "lesson"
 code: "never"
-losers_all: 1319
+losers_all: 1318
 losers_2026: 196
 usd_2026: -39975
 ---
 
 # Lesson: It never worked
 
-> [!tip] Code `never` · 196 losers in 2026 (-$39,975) · 1319 in all backtests
+> [!tip] Code `never` · 196 losers in 2026 (-$39,975) · 1318 in all backtests
 > It never worked: less than +0.5R in our favour before the stop.
 > **What it teaches:** A real stop: the idea was wrong. Normal cost of the strategy; only a filter proven on both halves may cut it.
 
@@ -23,8 +23,8 @@ usd_2026: -39975
 | [[Zlarior (LIT)]] | Jul-Oct 2026 | 14 | 14/20 (70%) | -$3,363 | 65% |
 | [[Zlarior (LIT)]] | 2021-25 | 156 | 156/236 (66%) | -$66,356 | 67% |
 | [[ATLAS]] | Jan-Jun 2026 | 31 | 31/51 (61%) | -$7,670 | 60% |
-| [[ATLAS]] | Jul-Oct 2026 | 13 | 13/22 (59%) | -$2,379 | 50% |
-| [[ATLAS]] | 2021-25 | 402 | 402/707 (57%) | -$95,751 | 56% |
+| [[ATLAS]] | Jul-Oct 2026 | 13 | 13/21 (62%) | -$2,379 | 53% |
+| [[ATLAS]] | 2021-25 | 401 | 401/697 (58%) | -$95,491 | 57% |
 | [[BLITZ (paper)]] | Jan-Jun 2026 | 66 | 66/98 (67%) | -$6,220 | 71% |
 | [[BLITZ (paper)]] | Jul-Oct 2026 | 32 | 32/49 (65%) | -$3,253 | 75% |
 | [[BLITZ (paper)]] | 2021-25 | 582 | 582/929 (63%) | -$54,615 | 67% |

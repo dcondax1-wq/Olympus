@@ -39,7 +39,7 @@ span: "Jul-Oct 2026"
 | Exit price | 30765.0 |
 | Micros | 15 |
 | Risk $ | $488 |
-| Minutes in | 21 |
+| Minutes in | 25 |
 | Best (MFE) | +0.77R |
 | Worst (MAE) | -1.01R |
 
@@ -64,7 +64,7 @@ span: "Jul-Oct 2026"
 |  |  |
 |---|---|
 | Target reached later that session | yes |
-| Move 60 min after the exit (R) | -5.57 |
+| Move 60 min after the exit (R) | -4.55 |
 
 ## Links
 

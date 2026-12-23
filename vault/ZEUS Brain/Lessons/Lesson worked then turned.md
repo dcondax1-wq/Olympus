@@ -4,14 +4,14 @@ tags:
   - cause/turned
 type: "lesson"
 code: "turned"
-losers_all: 624
+losers_all: 615
 losers_2026: 84
 usd_2026: -19520
 ---
 
 # Lesson: It worked (+0.5R or more), then turned and lost
 
-> [!tip] Code `turned` · 84 losers in 2026 (-$19,520) · 624 in all backtests
+> [!tip] Code `turned` · 84 losers in 2026 (-$19,520) · 615 in all backtests
 > It worked (+0.5R or more), then turned and lost.
 > **What it teaches:** The trade was right for a while. Exit ideas (break-even, partials) were tested: check Tested and rejected first.
 
@@ -23,8 +23,8 @@ usd_2026: -19520
 | [[Zlarior (LIT)]] | Jul-Oct 2026 | 5 | 5/20 (25%) | -$1,615 | 31% |
 | [[Zlarior (LIT)]] | 2021-25 | 67 | 67/236 (28%) | -$26,972 | 27% |
 | [[ATLAS]] | Jan-Jun 2026 | 15 | 15/51 (29%) | -$3,901 | 31% |
-| [[ATLAS]] | Jul-Oct 2026 | 9 | 9/22 (41%) | -$2,367 | 50% |
-| [[ATLAS]] | 2021-25 | 254 | 254/707 (36%) | -$62,301 | 36% |
+| [[ATLAS]] | Jul-Oct 2026 | 8 | 8/21 (38%) | -$2,099 | 47% |
+| [[ATLAS]] | 2021-25 | 246 | 246/697 (35%) | -$60,403 | 36% |
 | [[BLITZ (paper)]] | Jan-Jun 2026 | 24 | 24/98 (24%) | -$1,657 | 19% |
 | [[BLITZ (paper)]] | Jul-Oct 2026 | 15 | 15/49 (31%) | -$749 | 17% |
 | [[BLITZ (paper)]] | 2021-25 | 226 | 226/929 (24%) | -$13,122 | 16% |
