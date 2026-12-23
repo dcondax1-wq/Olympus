@@ -44,3 +44,4 @@ result. Max 8 lanes running at once. A STRONG or WATCH row = a yes/no card for t
 | 35 | s-opendrive-fwd | red team + forward tracker for d-native's new 6/6 pass (opening drive template) + Crabel native ORB watch | data in hand | RUNNING (cloud, due 12:30 ET) |
 | 36 | s-fills | real fills vs backtest per strategy, re-check the owner's approved cards at realistic slippage, fix trades_atlas.json double entries + s-prop half-day calendar at source, limit-entry option | data in hand | RUNNING (cloud, due 12:30 ET) |
 | 37 | s-atlas-sr | pre-register 'S/R member alone on the ATLAS funded 25K' vs full ATLAS (selection bias stated), CG-1 + live proof rule + MFFU | data in hand | RUNNING (cloud, due 12:30 ET) |
+| 37 | s-atlas-sr | pre-register 'S/R member alone on the ATLAS funded 25K' vs full ATLAS (selection bias stated), CG-1 + live proof rule + MFFU | data in hand | RUNNING (cloud, due 12:30 ET) |
