@@ -1,0 +1,118 @@
+{
+ "id": "foundry_forward3_cg1",
+ "start": "2026-12-23",
+ "data_complete_through": "2026-12-22",
+ "asof": "2026-12-23T03:29:50+00:00",
+ "risk_usd": 250.0,
+ "costs": "$1.90 per micro round trip + 1 tick slippage every fill (harness.simulate, eod 15:55)",
+ "decision": {
+  "card_at": 40,
+  "yes_if": "net > 0 AND PF >= 1.15 AND forward random-side placebo p < 0.10 (same simulator, 1000 draws)",
+  "net_min": 0.0,
+  "pf_min": 1.15,
+  "placebo_p_max": 0.1,
+  "early_reject": {
+   "min_trades": 20,
+   "net_at_or_below": -2000.0
+  },
+  "deadline": "2027-12-31",
+  "deadline_min_trades": 30,
+  "after": "PASS -> a yes/no card for the owner via the lead (paper first; never a live change by itself). FAIL -> rejected for good (docs/TESTED_AND_REJECTED.md line), never re-tuned or re-tested on the same idea."
+ },
+ "sim_sha256": "81628e917fbf3409e559dac8895387b27cba4ae5f84c4d26371af8eb4eb40e1f",
+ "forward_trades": 0,
+ "status": "waiting for the first forward trade",
+ "strategies": [
+  {
+   "id": "IBX",
+   "name": "IB extension in the gap's direction, no news days",
+   "lane": "s-ibext",
+   "prereg_commit": "043650cd",
+   "params": {
+    "gap": 0.1,
+    "tgt": 2.0,
+    "qty": "250"
+   },
+   "rule_sha256": "a01bc95886fe8f762b4ef5c71a3bebe13c8abccc19dec3b659a3546267d16e43",
+   "forward_trades": 0,
+   "wins": 0,
+   "net_usd": 0.0,
+   "pf": null,
+   "pf_all_wins": false,
+   "placebo_p_side": null,
+   "status": "RUNNING",
+   "why": "0 of 40 forward trades",
+   "prop_note": "intraday, flat 15:55 ET: fits every MFFU account",
+   "rate_per_week": {
+    "2021_25": 1.67,
+    "2026": 1.76
+   },
+   "weeks_to_card": {
+    "at_2021_25_rate": 24.0,
+    "at_2026_rate": 22.7
+   },
+   "trades": []
+  },
+  {
+   "id": "PBIB",
+   "name": "IB break at midday (entry 12:00-14:00)",
+   "lane": "d-playbook",
+   "prereg_commit": "4287fdea",
+   "params": {
+    "setup": "IB_EXT",
+    "context": "tod",
+    "bin": "1200-1400"
+   },
+   "rule_sha256": "99d426b57fd4e4dbd475d9fbb1f2d55f552bf6fd2c013f1029c5e699a7780dd8",
+   "forward_trades": 0,
+   "wins": 0,
+   "net_usd": 0.0,
+   "pf": null,
+   "pf_all_wins": false,
+   "placebo_p_side": null,
+   "status": "RUNNING",
+   "why": "0 of 40 forward trades",
+   "prop_note": "intraday, flat 15:55 ET: fits every MFFU account",
+   "rate_per_week": {
+    "2021_25": 0.97,
+    "2026": 0.92
+   },
+   "weeks_to_card": {
+    "at_2021_25_rate": 41.2,
+    "at_2026_rate": 43.5
+   },
+   "trades": []
+  },
+  {
+   "id": "PBOD",
+   "name": "Opening drive on a flat-VIX day (prior-day VIX change within +-5%)",
+   "lane": "d-playbook",
+   "prereg_commit": "4287fdea",
+   "params": {
+    "setup": "OPEN_DRIVE_A",
+    "context": "vixchg",
+    "bin": "flat"
+   },
+   "rule_sha256": "51669d964fc86bb2cfa6bec4d546793a6548514ca7b8d75f8f96ccd9e1852c8a",
+   "forward_trades": 0,
+   "wins": 0,
+   "net_usd": 0.0,
+   "pf": null,
+   "pf_all_wins": false,
+   "placebo_p_side": null,
+   "status": "RUNNING",
+   "why": "0 of 40 forward trades",
+   "prop_note": "intraday, flat 15:55 ET: fits every MFFU account",
+   "rate_per_week": {
+    "2021_25": 0.9,
+    "2026": 0.62
+   },
+   "weeks_to_card": {
+    "at_2021_25_rate": 44.4,
+    "at_2026_rate": 64.5
+   },
+   "trades": []
+  }
+ ],
+ "orders": "never: paper log only"
+}

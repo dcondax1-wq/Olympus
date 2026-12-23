@@ -283,8 +283,28 @@
     "win_pct": 25.0
    }
   ],
-  "neighbours": [],
-  "es": null,
+  "neighbours": [
+   {
+    "name": "VIX change within +-4%",
+    "net_2021_25": 5623.0,
+    "trades_2021_25": 166
+   },
+   {
+    "name": "VIX change within +-6%",
+    "net_2021_25": 9987.0,
+    "trades_2021_25": 226
+   }
+  ],
+  "es": {
+   "net_all": 1163.0,
+   "trades": 73,
+   "pf": 1.12,
+   "span": "2025-05-16 .. 2026-12-03",
+   "by_year": {
+    "2025": 1361.0,
+    "2026": -198.0
+   }
+  },
   "placebo_p_side": 0.0498,
   "placebo_p_time": 0.0249,
   "dsr": 0.9771,
@@ -342,7 +362,11 @@
    226,
    226
   ],
-  "note": "ES + neighbours never run by d-playbook (missing = CG-1 fail); 224 eligible cells were tested (variants)"
+  "note": "ES + neighbours never run by d-playbook (missing = CG-1 fail); 224 eligible cells were tested (variants)",
+  "neighbour_check_own_2125": [
+   7525.0,
+   7525.0
+  ]
  },
  {
   "id": "PB-IB_EXT-tod-1200-1400",
@@ -398,8 +422,28 @@
     "win_pct": 60.0
    }
   ],
-  "neighbours": [],
-  "es": null,
+  "neighbours": [
+   {
+    "name": "entry 11:30-13:30",
+    "net_2021_25": 4921.0,
+    "trades_2021_25": 280
+   },
+   {
+    "name": "entry 12:30-14:30",
+    "net_2021_25": 1131.0,
+    "trades_2021_25": 188
+   }
+  ],
+  "es": {
+   "net_all": 3087.0,
+   "trades": 94,
+   "pf": 1.42,
+   "span": "2025-05-16 .. 2026-12-04",
+   "by_year": {
+    "2025": 339.0,
+    "2026": 2749.0
+   }
+  },
   "placebo_p_side": 0.005,
   "placebo_p_time": 0.0199,
   "dsr": 0.9781,
@@ -457,7 +501,11 @@
    257,
    257
   ],
-  "note": "ES + neighbours never run by d-playbook (missing = CG-1 fail); 224 eligible cells were tested (variants)"
+  "note": "ES + neighbours never run by d-playbook (missing = CG-1 fail); 224 eligible cells were tested (variants)",
+  "neighbour_check_own_2125": [
+   4803.0,
+   4803.0
+  ]
  },
  {
   "id": "PB-EMA_PULLBACK-onr-high",
