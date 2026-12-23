@@ -1,0 +1,3 @@
+python -X utf8 tools/data_pull_private.py && python -X utf8 research/discretion/d-flow/run.py
+# Lane d-flow (night-1223): 12 order-flow rules D01-D12, PREREG research/discretion/d-flow/PREREG.md (commit e43cfa82).
+# Reads data/of_private m1 + fp1 (NQ, ES for D12). The real run rewrites this folder's results.json with the graded numbers.

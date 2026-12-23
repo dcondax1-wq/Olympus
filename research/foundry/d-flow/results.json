@@ -1,0 +1,296 @@
+{
+ "lane": "d-flow",
+ "prereg": "e43cfa82 (research/discretion/d-flow/PREREG.md)",
+ "variants_total": 36,
+ "status": "PENDING: the pre-registered test runs on data/of_private",
+ "strategies": [
+  {
+   "id": "D01",
+   "name": "OIR 30-min order-imbalance continuation",
+   "source": "Chordia & Subrahmanyam (2004); Chordia, Roll & Subrahmanyam (2002, 2005)",
+   "family": "orderflow",
+   "params": {
+    "z": 2.0
+   },
+   "neighbours": [
+    {
+     "params": {
+      "z": 1.5
+     }
+    },
+    {
+     "params": {
+      "z": 2.5
+     }
+    }
+   ],
+   "variants": 3,
+   "verdict": "PENDING",
+   "why": "waiting for the PC's 1-minute order-flow export (data/of_private)"
+  },
+  {
+   "id": "D02",
+   "name": "IMPR impact-residual absorption",
+   "source": "Cont, Kukanov & Stoikov (2014); Hasbrouck (1991)",
+   "family": "orderflow",
+   "params": {
+    "z": 2.0
+   },
+   "neighbours": [
+    {
+     "params": {
+      "z": 1.5
+     }
+    },
+    {
+     "params": {
+      "z": 2.5
+     }
+    }
+   ],
+   "variants": 3,
+   "verdict": "PENDING",
+   "why": "waiting for the PC's 1-minute order-flow export (data/of_private)"
+  },
+  {
+   "id": "D03",
+   "name": "VPIN toxic informed flow continues",
+   "source": "Easley, Lopez de Prado & O'Hara (2012)",
+   "family": "orderflow",
+   "params": {
+    "pct": 90.0
+   },
+   "neighbours": [
+    {
+     "params": {
+      "pct": 85.0
+     }
+    },
+    {
+     "params": {
+      "pct": 95.0
+     }
+    }
+   ],
+   "variants": 3,
+   "verdict": "PENDING",
+   "why": "waiting for the PC's 1-minute order-flow export (data/of_private)"
+  },
+  {
+   "id": "D04",
+   "name": "SMD big lots vs small lots, follow the big",
+   "source": "Kaniel, Saar & Titman (2008); Barber, Odean & Zhu (2009)",
+   "family": "orderflow",
+   "params": {
+    "pct": 80.0
+   },
+   "neighbours": [
+    {
+     "params": {
+      "pct": 70.0
+     }
+    },
+    {
+     "params": {
+      "pct": 90.0
+     }
+    }
+   ],
+   "variants": 3,
+   "verdict": "PENDING",
+   "why": "waiting for the PC's 1-minute order-flow export (data/of_private)"
+  },
+  {
+   "id": "D05",
+   "name": "IMOMF intraday momentum confirmed by flow",
+   "source": "Gao, Han, Li & Zhou (2018); Baltussen et al. (2021)",
+   "family": "orderflow",
+   "params": {
+    "f": 0.05
+   },
+   "neighbours": [
+    {
+     "params": {
+      "f": 0.0
+     }
+    },
+    {
+     "params": {
+      "f": 0.1
+     }
+    }
+   ],
+   "variants": 3,
+   "verdict": "PENDING",
+   "why": "waiting for the PC's 1-minute order-flow export (data/of_private)"
+  },
+  {
+   "id": "D06",
+   "name": "META metaorder persistence",
+   "source": "Lillo & Farmer (2004); Toth et al. (2015)",
+   "family": "orderflow",
+   "params": {
+    "K": 15
+   },
+   "neighbours": [
+    {
+     "params": {
+      "K": 14
+     }
+    },
+    {
+     "params": {
+      "K": 16
+     }
+    }
+   ],
+   "variants": 3,
+   "verdict": "PENDING",
+   "why": "waiting for the PC's 1-minute order-flow export (data/of_private)"
+  },
+  {
+   "id": "D07",
+   "name": "LIQ balanced-flow shock fades",
+   "source": "Llorente-Michaely-Saar-Wang (2002); Grossman & Miller (1988); Nagel (2012)",
+   "family": "orderflow",
+   "params": {
+    "Z": 3.0
+   },
+   "neighbours": [
+    {
+     "params": {
+      "Z": 2.5
+     }
+    },
+    {
+     "params": {
+      "Z": 3.5
+     }
+    }
+   ],
+   "variants": 3,
+   "verdict": "PENDING",
+   "why": "waiting for the PC's 1-minute order-flow export (data/of_private)"
+  },
+  {
+   "id": "D08",
+   "name": "INF one-sided-flow shock continues",
+   "source": "Llorente-Michaely-Saar-Wang (2002); Campbell-Grossman-Wang (1993)",
+   "family": "orderflow",
+   "params": {
+    "Z": 3.0
+   },
+   "neighbours": [
+    {
+     "params": {
+      "Z": 2.5
+     }
+    },
+    {
+     "params": {
+      "Z": 3.5
+     }
+    }
+   ],
+   "variants": 3,
+   "verdict": "PENDING",
+   "why": "waiting for the PC's 1-minute order-flow export (data/of_private)"
+  },
+  {
+   "id": "D09",
+   "name": "POCM pullback to a migrating developing POC",
+   "source": "Dalton, Mind Over Markets; Steidlmayer",
+   "family": "orderflow",
+   "params": {
+    "F": 0.5
+   },
+   "neighbours": [
+    {
+     "params": {
+      "F": 0.35
+     }
+    },
+    {
+     "params": {
+      "F": 0.65
+     }
+    }
+   ],
+   "variants": 3,
+   "verdict": "PENDING",
+   "why": "waiting for the PC's 1-minute order-flow export (data/of_private)"
+  },
+  {
+   "id": "D10",
+   "name": "INT trade-intensity burst",
+   "source": "Jones, Kaul & Lipson (1994); Bacry, Mastromatteo & Muzy (2015)",
+   "family": "orderflow",
+   "params": {
+    "M": 3.0
+   },
+   "neighbours": [
+    {
+     "params": {
+      "M": 2.5
+     }
+    },
+    {
+     "params": {
+      "M": 3.5
+     }
+    }
+   ],
+   "variants": 3,
+   "verdict": "PENDING",
+   "why": "waiting for the PC's 1-minute order-flow export (data/of_private)"
+  },
+  {
+   "id": "D11",
+   "name": "PBS P/b profile bar at a 60-min extreme",
+   "source": "Dalton (P / b profiles); ATAS footprint patterns",
+   "family": "orderflow",
+   "params": {
+    "mult": 1.5
+   },
+   "neighbours": [
+    {
+     "params": {
+      "mult": 1.25
+     }
+    },
+    {
+     "params": {
+      "mult": 2.0
+     }
+    }
+   ],
+   "variants": 3,
+   "verdict": "PENDING",
+   "why": "waiting for the PC's 1-minute order-flow export (data/of_private)"
+  },
+  {
+   "id": "D12",
+   "name": "ESL ES flow leads NQ",
+   "source": "Hasbrouck (2003); Cont, Cucuringu & Zhang (2023)",
+   "family": "orderflow",
+   "params": {
+    "z": 2.0
+   },
+   "neighbours": [
+    {
+     "params": {
+      "z": 1.5
+     }
+    },
+    {
+     "params": {
+      "z": 2.5
+     }
+    }
+   ],
+   "variants": 3,
+   "verdict": "PENDING",
+   "why": "waiting for the PC's 1-minute order-flow export (data/of_private)"
+  }
+ ]
+}

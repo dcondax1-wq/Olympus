@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-22 03:50 UTC",
+ "generated": "2026-12-23 03:18 UTC",
  "tested": 128,
  "survived": 0,
  "n_variants_total": 1405,
@@ -24,6 +24,66 @@
  ],
  "notes": [],
  "pending": [
+  {
+   "name": "OIR 30-min order-imbalance continuation",
+   "lane": "d-flow",
+   "source": "Chordia & Subrahmanyam (2004); Chordia, Roll & Subrahmanyam (2002, 2005)"
+  },
+  {
+   "name": "IMPR impact-residual absorption",
+   "lane": "d-flow",
+   "source": "Cont, Kukanov & Stoikov (2014); Hasbrouck (1991)"
+  },
+  {
+   "name": "VPIN toxic informed flow continues",
+   "lane": "d-flow",
+   "source": "Easley, Lopez de Prado & O'Hara (2012)"
+  },
+  {
+   "name": "SMD big lots vs small lots, follow the big",
+   "lane": "d-flow",
+   "source": "Kaniel, Saar & Titman (2008); Barber, Odean & Zhu (2009)"
+  },
+  {
+   "name": "IMOMF intraday momentum confirmed by flow",
+   "lane": "d-flow",
+   "source": "Gao, Han, Li & Zhou (2018); Baltussen et al. (2021)"
+  },
+  {
+   "name": "META metaorder persistence",
+   "lane": "d-flow",
+   "source": "Lillo & Farmer (2004); Toth et al. (2015)"
+  },
+  {
+   "name": "LIQ balanced-flow shock fades",
+   "lane": "d-flow",
+   "source": "Llorente-Michaely-Saar-Wang (2002); Grossman & Miller (1988); Nagel (2012)"
+  },
+  {
+   "name": "INF one-sided-flow shock continues",
+   "lane": "d-flow",
+   "source": "Llorente-Michaely-Saar-Wang (2002); Campbell-Grossman-Wang (1993)"
+  },
+  {
+   "name": "POCM pullback to a migrating developing POC",
+   "lane": "d-flow",
+   "source": "Dalton, Mind Over Markets; Steidlmayer"
+  },
+  {
+   "name": "INT trade-intensity burst",
+   "lane": "d-flow",
+   "source": "Jones, Kaul & Lipson (1994); Bacry, Mastromatteo & Muzy (2015)"
+  },
+  {
+   "name": "PBS P/b profile bar at a 60-min extreme",
+   "lane": "d-flow",
+   "source": "Dalton (P / b profiles); ATAS footprint patterns"
+  },
+  {
+   "name": "ESL ES flow leads NQ",
+   "lane": "d-flow",
+   "source": "Hasbrouck (2003); Cont, Cucuringu & Zhang (2023)"
+  },
   {
    "name": "DIV CVD divergence at a new session high/low",
    "lane": "orderflow",
