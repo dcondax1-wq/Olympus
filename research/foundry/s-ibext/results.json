@@ -1191,8 +1191,47 @@
    "pR25k": 0.24,
    "daysR25k": 41.0
   },
-  "verdict": "WATCH",
+  "verdict": "CG-1 PASS (old: WATCH)",
   "why": "2026Jul1-Oct16 PF 1.11 net $336; DSR 0.8082 (n=315)",
-  "prop_note": "fits every MFFU account (intraday, flat 15:55 ET)"
+  "prop_note": "fits every MFFU account (intraday, flat 15:55 ET)",
+  "cg1": {
+   "verdict": "PASS",
+   "gate": "WAVE2_BRIEF Gate update 2026-12-23 (s-gatecheck 1d262ca3)",
+   "1_net_pos": {
+    "2021-25": 13263,
+    "2026H1": 2303,
+    "Jul1-Oct16": 336,
+    "2026_all": 6308,
+    "ok": true
+   },
+   "2_placebo": {
+    "side": 0.0033,
+    "time": 0.0033,
+    "ok": true
+   },
+   "3_dsr_n1": {
+    "usd250": 1.0,
+    "fixed_1mnq": 0.9999,
+    "ok": true
+   },
+   "4_es_all": {
+    "usd250": 4501,
+    "fixed_1mes": 3286,
+    "ok": true
+   },
+   "5_neighbours_2021_25": {
+    "gap0.05": 10289,
+    "gap0.15": 11492,
+    "tgt1.5": 12928,
+    "tgt2.5": 14186,
+    "ok": true
+   },
+   "6_month_share": {
+    "max": 0.118,
+    "ok": true
+   },
+   "mffu_sim_note": "night-1223-s-funded's sim file is byte-identical to s-prop's; its fix was ATLAS's MAE sign in s-prop's loader. This lane measures MAE from 5m bars, so the MFFU numbers stand."
+  },
+  "verdict_old": "WATCH"
  }
 ]

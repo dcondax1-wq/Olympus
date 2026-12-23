@@ -1,4 +1,18 @@
-# s-ibext RESULT: IB extension in the gap's direction, no news days = **WATCH** (not STRONG)
+# s-ibext RESULT: IB extension in the gap's direction, no news days = **CG-1 PASS** (old gauntlet: WATCH)
+
+## Main verdict: CG-1 (WAVE2_BRIEF "Gate update 2026-12-23") = PASS, all six
+| # | rule | result | ok |
+|---|---|---|---|
+| 1 | net > 0 in 2021-25, 2026 H1, Jul1-Oct16, all 2026 | +$13,263 / +$2,303 / +$336 / +$6,308 | yes |
+| 2 | placebo side and time p <= 0.05 | 0.0033 / 0.0033 | yes |
+| 3 | DSR (n=1) >= 0.95 | 1.00 ($250 risk), 0.9999 (1 MNQ) | yes |
+| 4 | ES net > 0 over all ES data (2025-04..2026-12) | +$4,501 ($250 risk), +$3,286 (1 MES) | yes |
+| 5 | both neighbours net > 0 in 2021-25 | all 4 positive (+$10.3k..+$14.2k) | yes |
+| 6 | best month <= 40% | 11.8% | yes |
+CG-1 PASS = forward paper + red team, never live (luck passes ~0.7% of random strategies). The MFFU numbers stand: night-1223-s-funded's
+sim file is byte-identical to s-prop's, and its fix was ATLAS's MAE sign in s-prop's loader. This lane measures MAE from 5m bars.
+
+## Old gauntlet (reference): WATCH
 
 Research only, nothing changes a bot. PREREG `043650cd` (committed before any run). Code `run.py`, numbers `results.json`,
 trades `trades_main.csv`. NQ 5m futures 2021-10-18 .. 2026-12-22, costs in ($1.90 a micro + 1 tick every fill).
