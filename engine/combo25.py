@@ -99,6 +99,8 @@ def ab_block(acc, combo) -> dict:
     s = acc.spec
     b = {"account": s.get("nt_account") or acc.id, "plan": combo["plan"], "eval_start": s.get("eval_start") or "",
          "strategies": list(CB.MEMBERS), "armed": s.get("armed") is True, "prior_pnl": float(s.get("eval_prior_pnl") or 0.0)}
+    if combo.get("plan") == "builder25k":   # 40% funded room share kept (the 12-23 20% is ATLAS's own funded 25K only)
+        b["funded_room_pct"] = AB.kept_room_pct()
     if s.get("mode") == "funded":
         F = s.get("funded") or {}
         b.update({"stage": "funded", "funded_start": F.get("start") or "", "payouts": dict(F.get("payouts") or {})})

@@ -34,7 +34,7 @@ Common to every MFFU account
 | Size | max **4 minis / 40 micros** | 2026-11-20 |
 | Consistency / min days | none in the eval / 1 day | 2026-11-17 |
 | News | allowed (Builder is news-unrestricted) | 2026-11-20 |
-| Bot extras (stricter) | flat 15:55; two_week sizing 40% of the room to session 80 (owner-approved) | - |
+| Bot extras (stricter) | flat 15:55; two_week sizing 40% of the room to session 80 (owner-approved); every eval sizes on NinjaTrader's fresh cash when it shows more profit than the bot's book (owner yes 2026-12-23: only ever a smaller trade) | - |
 
 ## 2. Zlarior: Builder 25K #2 EVAL (LIT)
 | Rule | Value | Checked |
@@ -60,7 +60,7 @@ Common to every MFFU account
 | Split | **80%** to you ($1,000 asked = $800 lands) | 2026-11-20 |
 | Payouts | **5 sim payouts, then MFFU moves you to live**; your other sim accounts go **dormant** (see 6) | 2026-11-20 |
 | News / inactivity | allowed / 7 days | 2026-11-20 |
-| Bot extras | **first payout at MFFU's minimum** (owner 2026-11-23: "take it sooner, one payout small so we can immediately buy more accounts"): the first close at >= $1,350 profit with the best day <= 50% and the 48 h done, asking what MFFU allows that day ($250 at $1,350); after it the payout push waits for the max request: **$1,000 at $2,100 MFFU profit** ($27,100 on NinjaTrader; MFFU may allow less earlier, the bot says "MFFU would pay $X; your plan waits for $1,000 at $2,100"); ATLAS 1 micro under $100 room (owner yes) | - |
+| Bot extras | **first payout at MFFU's minimum** (owner 2026-11-23: "take it sooner, one payout small so we can immediately buy more accounts"): the first close at >= $1,350 profit with the best day <= 50% and the 48 h done, asking what MFFU allows that day ($250 at $1,350); after it the payout push waits for the max request: **$1,000 at $2,100 MFFU profit** ($27,100 on NinjaTrader; MFFU may allow less earlier, the bot says "MFFU would pay $X; your plan waits for $1,000 at $2,100"); ATLAS 1 micro under $100 room (owner yes); ATLAS risks **20% of the room a trade** (owner yes 2026-12-23, was 40%; acts when trading is back on) | - |
 
 ## 4. Builder 50K SIM FUNDED (when Zlarior passes)
 | Rule | Value |
@@ -87,7 +87,7 @@ All checked 2026-11-20 ([Builder 50K guide](https://help.myfundedfutures.com/en/
 | News | allowed | **banned**: flat, no orders, **2 min before to 2 min after** FOMC, minutes, jobs, CPI |
 | Payouts | - | **daily**, **$500 min, no max**, above the **$1,100 buffer**, each later one needs **$250 net since the last**, **90%** to you |
 | Live | - | **same as plain Rapid** (MFFU's Rapid EOD pages, 2026-12-02): automatic at **$10,000 net in one day**, or the risk team's invite; every sim account then sleeps |
-| Bot extras (stricter) | soft day stop $500, a winning day kept under 30% x $1,500 x 0.95 | news window 3 min before / 2.5 min after; keeps $500 above the buffer; ATLAS $250 a trade |
+| Bot extras (stricter) | soft day stop $500, a winning day kept under 30% x $1,500 x 0.95; ATLAS **$187 a trade** (owner yes 2026-12-23, was $250; acts when trading is back on) | news window 3 min before / 2.5 min after; keeps $500 above the buffer; ATLAS $250 a trade |
 Checked 2026-11-20 ([Rapid EOD 25K](https://help.myfundedfutures.com/en/articles/16727601-rapid-eod-25k-a-comprehensive-look),
 [DLL version](https://help.myfundedfutures.com/en/articles/18337038-rapid-eod-with-dll-a-detailed-look),
 [news policy](https://help.myfundedfutures.com/en/articles/8230009), [plan page](https://myfundedfutures.com/plans/rapid-eod)).

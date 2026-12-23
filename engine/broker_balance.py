@@ -342,7 +342,11 @@ class Broker:
 
     def cap_state(self, st: dict | None, name: str | None, rules: dict | None = None, now=None) -> dict | None:
         """An eval sizing state with room = min(ledger room, real room); st["broker"] = what the bot read. No fresh sane
-        row: st unchanged (the same object)."""
+        row: st unchanged (the same object).
+        st["broker"]["nt_profit"] (owner YES 2026-12-23, research/aegis/livegap LIVEGAP.md section 2 + SIZING_BRIEF.md): the
+        eval profit NinjaTrader's fresh cash shows on the book's basis (cash - start - today's closed P&L in the book), next to
+        "book_profit". st["profit"] itself stays the book's (views, locks, the Rapid / BLITZ lanes unchanged): the eval "need"
+        sizer (engine/sizing.lit_qty) sizes on it when it is HIGHER than the book, and only ever keeps the smaller size."""
         if not st or st.get("room") is None:
             return st
         r = self.row(name, rules, now)
@@ -356,7 +360,9 @@ class Broker:
         out["room"] = room
         out["broker"] = {"name": str(name), "cash": round(float(r["cash"]), 2), "equity": round(real_equity(r), 2),
                          "floor": floor, "real_room": rr, "ledger_room": round(float(st["room"]), 2), "room": room,
-                         "age_s": int(r.get("age_s") or 0)}
+                         "age_s": int(r.get("age_s") or 0),
+                         "book_profit": round(float(st.get("profit") or 0), 2),
+                         "nt_profit": round(float(r["cash"]) - R["start"] - float(st.get("cum") or 0), 2)}
         return out
 
 

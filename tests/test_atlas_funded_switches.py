@@ -96,10 +96,13 @@ def inner():
     print("a. OFF by default", flush=True)
     # 2026-11-20 lead: FUNDED_ON flipped ON after the owner's YES (both cards; skeptic code review skeptic-live-patches-2026-11-20.md).
     # "OFF = today" is now proved with an explicit null in the block (the per-account off switch), not with the repo default.
-    check("a. FUNDED_ON ships ON after the owner's YES: room 40% + 1 micro after 2 losses", AB.FUNDED_ON == {"funded_room_pct": 0.4, "streak_shrink": 2}, AB.FUNDED_ON)
+    # 2026-12-23: room 40% -> 20% after the owner's YES on card atlas-funded-room-02 (research/foundry/s-size/RESULT.md A20)
+    check("a. FUNDED_ON ships ON after the owner's YES: room 20% (12-23, was 40%) + 1 micro after 2 losses",
+          AB.FUNDED_ON == {"funded_room_pct": 0.2, "streak_shrink": 2}, AB.FUNDED_ON)
     sd = AB.normalize(funded_block(), sc)
-    check("a. a funded 25K block without the keys gets the repo defaults (0.4, 2), no problem", sd and not sd.get("problem")
-          and sd.get("funded_room_pct") == 0.4 and sd.get("streak_shrink") == 2, sd and (sd.get("problem"), sd.get("funded_room_pct"), sd.get("streak_shrink")))
+    check("a. a funded 25K block without the keys gets the repo defaults (0.2, 2), no problem; LIT's lane keeps 0.4", sd and not sd.get("problem")
+          and sd.get("funded_room_pct") == 0.2 and sd.get("streak_shrink") == 2 and sd.get("lit25_room_pct") == 0.4,
+          sd and (sd.get("problem"), sd.get("funded_room_pct"), sd.get("streak_shrink"), sd.get("lit25_room_pct")))
     s50 = AB.normalize({**funded_block(), "plan": "builder50k"}, sc)
     check("a. a Builder 50K block (e.g. a funded combo 50K) never gets the repo defaults (no card covers it)", s50 is not None
           and "funded_room_pct" not in s50 and "streak_shrink" not in s50, s50 and (s50.get("funded_room_pct"), s50.get("streak_shrink")))
