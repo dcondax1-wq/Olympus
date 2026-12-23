@@ -53,6 +53,9 @@ Same as kalshi-am with `--run pm` (windows 16:00 and 16:45 ET); the table adds w
    Then `python -X utf8 research/foundry/s-gate-rescore/forward3/run.py` (night-1223: the 4 CG-1 passes IBX s-ibext, PBIB playbook IB 12-14,
    COMBOA s-combo book A, PBOD playbook open-drive flat VIX; sha-frozen, trades from 2026-12-23 on; paper only). After any
    `tools/foundry/run.py` run, re-run `python -X utf8 research/foundry/s-gate-rescore/build_board.py` (it restores the CG-1 column).
+   Then `python -X utf8 research/foundry/s-ibext-fwd/forward/run.py` (night-1223 s-ibext-fwd: the first CG-1 pass, IB extension in the gap's
+   direction, 3 frozen hashes, trades from 2026-12-23 on; decide at 40 trades: net > 0, PF >= 1.15, placebo side AND time p < 0.10; early reject
+   at -$2,000 after 20; ~1.7 trades/wk; ~20 s; paper only; exit 2 = same as above).
 5. `python -X utf8 tools/build_brain_learn.py` and `python -X utf8 tools/build_money_health.py`.
 6. NQ site data: `python -X utf8 tools/trading_export.py --fetch` (check no real account last-4 / id lands in it: public repo; day-1220-dataflow:
    --fetch now asks the PC again for any of the last 5 finished sessions whose day folder is missing, was packed mid-session, or lacks a
@@ -85,7 +88,7 @@ Same as kalshi-am with `--run pm` (windows 16:00 and 16:45 ET); the table adds w
    research/runs/index.json, research/second/atlas_more_fresh.json), `vault/` (step 7's ZEUS Brain rebuild),
    tools/web_public/business/forecast.json, tools/web_public/aegis/data/*.json (not *.fixture.json), the hub files step 7 rebuilt, and
    research/spiders/ (calls.jsonl, grades.json, cache/*.json: the spiders' learning loop, night-1221),
-   research/quant/forward/fear_calendar.json/.md (step 4's forward log), research/foundry/forward/forward.json + FORWARD.md (step 4's foundry forward log), research/quant/f7_paper/ledger.json (F7 paper track, from 12-22), research/stocks/ (RESULT.md, picks_log.jsonl: the stock lab),
+   research/quant/forward/fear_calendar.json/.md (step 4's forward log), research/foundry/forward/forward.json + FORWARD.md (step 4's foundry forward log), research/foundry/s-ibext-fwd/forward/forward.json + FORWARD.md, research/quant/f7_paper/ledger.json (F7 paper track, from 12-22), research/stocks/ (RESULT.md, picks_log.jsonl: the stock lab),
    tools/web_public/nq/hubs/stock_factors.json,
    the files step 6 changed under tools/web_public/ (nq/*.json, nq/hubs/liquidity.json, nq/hubs/crawler.json, nq/hubs/spider_signals.json, nq/hubs/earnings.json, nq/hubs/rates.json, nq/hubs/portfolio.json, trading/*.json; never a
    bot file, never live_model*) as "Nightly learning <ET date>", and push with `python tools/ship.py` (if ship stops on a stale hub file, rebuild it as

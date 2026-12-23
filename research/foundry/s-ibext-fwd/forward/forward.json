@@ -1,0 +1,45 @@
+{
+ "id": "foundry_forward_s_ibext",
+ "strategy": "s-ibext IB extension in the gap's direction (PREREG 043650cd)",
+ "start": "2026-12-23",
+ "data_complete_through": "2026-12-22",
+ "asof": "2026-12-23T03:42:17+00:00",
+ "risk_usd": 250.0,
+ "costs": "$1.90 per micro round trip + 1 tick every fill (harness.simulate)",
+ "decision": {
+  "card_at": 40,
+  "yes_if": "net > 0 AND PF >= 1.15 AND forward placebo p < 0.10 for BOTH random side and random time (harness.placebo on the forward signals only, 1000 draws each)",
+  "net_min": 0.0,
+  "pf_min": 1.15,
+  "placebo_p_max": 0.1,
+  "early_reject": {
+   "min_trades": 20,
+   "net_at_or_below": -2000.0
+  },
+  "deadline": "2027-12-31",
+  "deadline_min_trades": 30,
+  "after": "PASS -> a yes/no card for the owner via the lead (paper first; never a live change by itself; live still needs CLAUDE.md's proof). FAIL -> rejected for good (docs/TESTED_AND_REJECTED.md line), never re-tuned."
+ },
+ "sha256": {
+  "rule": "6be239ca43e0bfedbce790da152f7687d28ad095991a878cd9cee2d456b75702",
+  "simulator": "964d08d94a768c080a18649e17d5a1fc64ddaa19ccbebe9bf4dd72bfb7f573d5",
+  "news_history": "77e3fc816fbc5e7b2b15803159d335d0fe62f9c99d1a112c4fcedac1c30a0291"
+ },
+ "forward_trades": 0,
+ "wins": 0,
+ "net_usd": 0.0,
+ "pf": null,
+ "pf_all_wins": false,
+ "placebo_p_side_time": null,
+ "status": "RUNNING",
+ "why": "0 of 40 forward trades",
+ "forward_days": [],
+ "rate_per_week": {
+  "2021_25": 1.67,
+  "2026": 1.75
+ },
+ "weeks_to_card": 23.5,
+ "red_team": "research/foundry/s-ibext-fwd/RESULT.md",
+ "trades": [],
+ "orders": "never: paper log only"
+}

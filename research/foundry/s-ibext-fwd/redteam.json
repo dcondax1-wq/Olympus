@@ -1,0 +1,862 @@
+{
+ "lane": "s-ibext-fwd red team",
+ "strategy": "s-ibext (PREREG 043650cd)",
+ "rules_changed": "none",
+ "1_rerun": {
+  "periods_usd250": {
+   "2021-25": {
+    "trades": 367,
+    "net": 13263.0,
+    "pf": 1.45
+   },
+   "2026H1": {
+    "trades": 45,
+    "net": 2303.0,
+    "pf": 1.51
+   },
+   "Jul1-Oct16": {
+    "trades": 28,
+    "net": 336.0,
+    "pf": 1.11
+   },
+   "FRESH Oct17-Dec17": {
+    "trades": 16,
+    "net": 3879.0,
+    "pf": 7.15
+   },
+   "2026 all": {
+    "trades": 90,
+    "net": 6308.0,
+    "pf": 1.74
+   }
+  },
+  "matches_committed": true,
+  "trades_csv_identical": true,
+  "trades_sha256": "f75fedef94d0db09",
+  "dsr_n1": {
+   "usd250": 1.0,
+   "fixed_1mnq": 0.9999
+  },
+  "sharpe_annual": {
+   "usd250": 1.62,
+   "fixed_1mnq": 1.54
+  },
+  "periods_1mnq": {
+   "2021-25": {
+    "trades": 367,
+    "net": 9786.0,
+    "pf": 1.42
+   },
+   "2026H1": {
+    "trades": 45,
+    "net": 2303.0,
+    "pf": 1.51
+   },
+   "Jul1-Oct16": {
+    "trades": 28,
+    "net": 455.0,
+    "pf": 1.15
+   },
+   "FRESH Oct17-Dec17": {
+    "trades": 16,
+    "net": 3879.0,
+    "pf": 7.15
+   },
+   "2026 all": {
+    "trades": 90,
+    "net": 6427.0,
+    "pf": 1.76
+   }
+  }
+ },
+ "3_lookahead": {
+  "signal_bar_start_min_max_ET": [
+   630,
+   895
+  ],
+  "signals_before_IB_end": 0,
+  "entry_bar_is_next_bar": 457,
+  "entry_bar_later_than_next": 0,
+  "adr20_uses_prior_20_days_only_max_err": 0.0,
+  "pdc_is_prior_day_close_max_err": 0.0,
+  "gap_known_at": "09:30 bar open vs prior RTH close; ADR20 = prior 20 RTH ranges (shift 1): both known at 09:30",
+  "stop_known_at_signal": "IB mid (09:30-10:30): fixed at 10:30, before any signal (first signal bar starts 10:30)",
+  "target_from": "signal close +- 2 x (signal close - IB mid): known at the signal close; fill is the next bar open",
+  "calendar_high_by_year": {
+   "FOMC": {
+    "2021": 16,
+    "2022": 16,
+    "2023": 16,
+    "2024": 16,
+    "2025": 16,
+    "2026": 18,
+    "2027": 24
+   },
+   "CPI": {
+    "2023": 3,
+    "2024": 12,
+    "2025": 11,
+    "2026": 11,
+    "2027": 12
+   },
+   "NFP": {
+    "2023": 3,
+    "2024": 12,
+    "2025": 11,
+    "2026": 13,
+    "2027": 12
+   }
+  },
+  "calendar_other_high": [
+   "CB Consumer Confidence",
+   "CB Consumer Confidence (Nov)",
+   "GDP Q3 advance estimate",
+   "GDP Q3 second estimate",
+   "ISM Manufacturing PMI",
+   "ISM Services PMI",
+   "JOLTS Job Openings (Sep)",
+   "PPI (producer inflation)",
+   "Personal Income & Outlays / Core PCE (Oc",
+   "Personal Income & Outlays / Core PCE (Se"
+  ],
+  "calendar_note": "only scheduled releases (Fed / BLS calendars published months ahead) -> no look-ahead; BUT CPI and NFP rows start 2023-10: Oct 2021 - Sep 2023 the rule skipped FOMC days only",
+  "fill_dates_0830_bar_vs_median": {
+   "median_pts": 21.12,
+   "min_ratio": 2.0,
+   "median_ratio": 5.99,
+   "dates_below_1.5x": []
+  },
+  "news_complete_calendar": {
+   "2021-25": {
+    "trades": 351,
+    "net": 12641.0,
+    "pf": 1.45
+   },
+   "2026H1": {
+    "trades": 45,
+    "net": 2303.0,
+    "pf": 1.51
+   },
+   "Jul1-Oct16": {
+    "trades": 28,
+    "net": 336.0,
+    "pf": 1.11
+   },
+   "FRESH Oct17-Dec17": {
+    "trades": 16,
+    "net": 3879.0,
+    "pf": 7.15
+   },
+   "2026 all": {
+    "trades": 90,
+    "net": 6308.0,
+    "pf": 1.74
+   }
+  },
+  "news_skip_off": {
+   "2021-25": {
+    "trades": 411,
+    "net": 13599.0,
+    "pf": 1.4
+   },
+   "2026H1": {
+    "trades": 53,
+    "net": 3852.0,
+    "pf": 1.75
+   },
+   "Jul1-Oct16": {
+    "trades": 32,
+    "net": -334.0,
+    "pf": 0.91
+   },
+   "FRESH Oct17-Dec17": {
+    "trades": 22,
+    "net": 3300.0,
+    "pf": 2.49
+   },
+   "2026 all": {
+    "trades": 108,
+    "net": 6608.0,
+    "pf": 1.58
+   }
+  },
+  "news_skip_effect_usd250": {
+   "2021-25": 336.0,
+   "2026H1": 1549.0,
+   "Jul1-Oct16": -670.0,
+   "FRESH Oct17-Dec17": -579.0,
+   "2026 all": 300.0
+  },
+  "trades_on_the_missing_CPI_NFP_days": {
+   "trades": 16,
+   "net": 622.0
+  }
+ },
+ "4_execution": {
+  "note": "NQ 1m covers 2025-12-28 onward only (H.span_1m: the 2021-25 1m history is not built), so 1m checks = 2026",
+  "span_1m": {
+   "span": "2026-only",
+   "why": "no 1-minute history for 2021-25 yet (data/nt_hist empty: `python tools/data_pull_private.py` after the PC export); 1m covers 2025-12-28 onward only"
+  },
+  "2026_1m": {
+   "5m, 1 tick (as published)": {
+    "2026H1": {
+     "trades": 45,
+     "net": 2303.0,
+     "pf": 1.51
+    },
+    "Jul1-Oct16": {
+     "trades": 28,
+     "net": 336.0,
+     "pf": 1.11
+    },
+    "FRESH Oct17-Dec17": {
+     "trades": 16,
+     "net": 3879.0,
+     "pf": 7.15
+    },
+    "2026 all": {
+     "trades": 90,
+     "net": 6308.0,
+     "pf": 1.74
+    },
+    "stops": 29,
+    "targets": 11
+   },
+   "1m, 1 tick": {
+    "2026H1": {
+     "trades": 45,
+     "net": 2303.0,
+     "pf": 1.51
+    },
+    "Jul1-Oct16": {
+     "trades": 28,
+     "net": 336.0,
+     "pf": 1.11
+    },
+    "FRESH Oct17-Dec17": {
+     "trades": 16,
+     "net": 3879.0,
+     "pf": 7.15
+    },
+    "2026 all": {
+     "trades": 90,
+     "net": 6308.0,
+     "pf": 1.74
+    },
+    "stops": 29,
+    "targets": 11
+   },
+   "1m, fill 1 minute late": {
+    "2026H1": {
+     "trades": 45,
+     "net": 2178.0,
+     "pf": 1.49
+    },
+    "Jul1-Oct16": {
+     "trades": 28,
+     "net": 245.0,
+     "pf": 1.08
+    },
+    "FRESH Oct17-Dec17": {
+     "trades": 16,
+     "net": 3529.0,
+     "pf": 6.86
+    },
+    "2026 all": {
+     "trades": 90,
+     "net": 5729.0,
+     "pf": 1.68
+    },
+    "stops": 29,
+    "targets": 11
+   },
+   "1m, 2 ticks every fill": {
+    "2026H1": {
+     "trades": 45,
+     "net": 2258.0,
+     "pf": 1.5
+    },
+    "Jul1-Oct16": {
+     "trades": 28,
+     "net": 307.0,
+     "pf": 1.1
+    },
+    "FRESH Oct17-Dec17": {
+     "trades": 16,
+     "net": 3863.0,
+     "pf": 7.1
+    },
+    "2026 all": {
+     "trades": 90,
+     "net": 6217.0,
+     "pf": 1.72
+    },
+    "stops": 29,
+    "targets": 11
+   },
+   "1m, 3 ticks every fill": {
+    "2026H1": {
+     "trades": 45,
+     "net": 2213.0,
+     "pf": 1.48
+    },
+    "Jul1-Oct16": {
+     "trades": 28,
+     "net": 278.0,
+     "pf": 1.09
+    },
+    "FRESH Oct17-Dec17": {
+     "trades": 16,
+     "net": 3847.0,
+     "pf": 7.04
+    },
+    "2026 all": {
+     "trades": 90,
+     "net": 6126.0,
+     "pf": 1.71
+    },
+    "stops": 29,
+    "targets": 11
+   },
+   "1m, 1 min late + 3 ticks": {
+    "2026H1": {
+     "trades": 45,
+     "net": 2088.0,
+     "pf": 1.47
+    },
+    "Jul1-Oct16": {
+     "trades": 28,
+     "net": 187.0,
+     "pf": 1.06
+    },
+    "FRESH Oct17-Dec17": {
+     "trades": 16,
+     "net": 3497.0,
+     "pf": 6.73
+    },
+    "2026 all": {
+     "trades": 90,
+     "net": 5547.0,
+     "pf": 1.65
+    },
+    "stops": 29,
+    "targets": 11
+   }
+  },
+  "all_years_5m_slippage": {
+   "5m, 1 tick(s) every fill": {
+    "2021-25": {
+     "trades": 367,
+     "net": 13263.0,
+     "pf": 1.45
+    },
+    "2026H1": {
+     "trades": 45,
+     "net": 2303.0,
+     "pf": 1.51
+    },
+    "Jul1-Oct16": {
+     "trades": 28,
+     "net": 336.0,
+     "pf": 1.11
+    },
+    "FRESH Oct17-Dec17": {
+     "trades": 16,
+     "net": 3879.0,
+     "pf": 7.15
+    },
+    "2026 all": {
+     "trades": 90,
+     "net": 6308.0,
+     "pf": 1.74
+    }
+   },
+   "5m, 2 tick(s) every fill": {
+    "2021-25": {
+     "trades": 367,
+     "net": 12728.0,
+     "pf": 1.43
+    },
+    "2026H1": {
+     "trades": 45,
+     "net": 2258.0,
+     "pf": 1.5
+    },
+    "Jul1-Oct16": {
+     "trades": 28,
+     "net": 307.0,
+     "pf": 1.1
+    },
+    "FRESH Oct17-Dec17": {
+     "trades": 16,
+     "net": 3863.0,
+     "pf": 7.1
+    },
+    "2026 all": {
+     "trades": 90,
+     "net": 6217.0,
+     "pf": 1.72
+    }
+   },
+   "5m, 3 tick(s) every fill": {
+    "2021-25": {
+     "trades": 367,
+     "net": 12193.0,
+     "pf": 1.41
+    },
+    "2026H1": {
+     "trades": 45,
+     "net": 2213.0,
+     "pf": 1.48
+    },
+    "Jul1-Oct16": {
+     "trades": 28,
+     "net": 278.0,
+     "pf": 1.09
+    },
+    "FRESH Oct17-Dec17": {
+     "trades": 16,
+     "net": 3847.0,
+     "pf": 7.04
+    },
+    "2026 all": {
+     "trades": 90,
+     "net": 6126.0,
+     "pf": 1.71
+    }
+   }
+  },
+  "same_5m_bar_stop_and_target": 0
+ },
+ "5_concentration": {
+  "drop": {
+   "2021-25": {
+    "as_published": 13263.0,
+    "drop_top3_trades": 11683.0,
+    "drop_top5_trades": 10692.0,
+    "drop_top5_days": 10692.0,
+    "top3_share": 0.12
+   },
+   "2026H1": {
+    "as_published": 2303.0,
+    "drop_top3_trades": 530.0,
+    "drop_top5_trades": -302.0,
+    "drop_top5_days": -302.0,
+    "top3_share": 0.77
+   },
+   "Jul1-Oct16": {
+    "as_published": 336.0,
+    "drop_top3_trades": -1712.0,
+    "drop_top5_trades": -2433.0,
+    "drop_top5_days": -2433.0,
+    "top3_share": 6.1
+   },
+   "FRESH Oct17-Dec17": {
+    "as_published": 3879.0,
+    "drop_top3_trades": 1637.0,
+    "drop_top5_trades": 873.0,
+    "drop_top5_days": 873.0,
+    "top3_share": 0.58
+   },
+   "2026 all": {
+    "as_published": 6308.0,
+    "drop_top3_trades": 3421.0,
+    "drop_top5_trades": 2231.0,
+    "drop_top5_days": 2231.0,
+    "top3_share": 0.46
+   }
+  },
+  "by_year": [
+   {
+    "year": 2021,
+    "trades": 14,
+    "net": 28.0,
+    "pf": 1.02,
+    "max_dd": 928.0,
+    "win_pct": 50.0
+   },
+   {
+    "year": 2022,
+    "trades": 108,
+    "net": 6308.0,
+    "pf": 1.84,
+    "max_dd": 1040.0,
+    "win_pct": 56.5
+   },
+   {
+    "year": 2023,
+    "trades": 87,
+    "net": 1955.0,
+    "pf": 1.25,
+    "max_dd": 1183.0,
+    "win_pct": 51.7
+   },
+   {
+    "year": 2024,
+    "trades": 78,
+    "net": 2687.0,
+    "pf": 1.44,
+    "max_dd": 1453.0,
+    "win_pct": 55.1
+   },
+   {
+    "year": 2025,
+    "trades": 80,
+    "net": 2285.0,
+    "pf": 1.34,
+    "max_dd": 1023.0,
+    "win_pct": 51.2
+   },
+   {
+    "year": 2026,
+    "trades": 90,
+    "net": 6308.0,
+    "pf": 1.74,
+    "max_dd": 1940.0,
+    "win_pct": 53.3
+   }
+  ],
+  "longest_losing_run_trades": 7,
+  "longest_time_below_equity_peak_days": 233,
+  "months": {
+   "total": 62,
+   "losing": 21,
+   "worst": [
+    "2024-09",
+    -956.0
+   ],
+   "best": [
+    "2026-11",
+    2344.0
+   ]
+  },
+  "max_dd_all": 1940.0
+ },
+ "6_bootstrap": {
+  "2021-10..2026-12": {
+   "block5": {
+    "p_net_below_0": 0.213,
+    "median": 884.0,
+    "p5": -869.0
+   },
+   "block10": {
+    "p_net_below_0": 0.209,
+    "median": 841.0,
+    "p5": -851.0
+   },
+   "block20": {
+    "p_net_below_0": 0.21,
+    "median": 800.0,
+    "p5": -748.0
+   }
+  },
+  "2026 only": {
+   "block5": {
+    "p_net_below_0": 0.158,
+    "median": 1531.0,
+    "p5": -919.0
+   },
+   "block10": {
+    "p_net_below_0": 0.166,
+    "median": 1465.0,
+    "p5": -938.0
+   },
+   "block20": {
+    "p_net_below_0": 0.18,
+    "median": 1396.0,
+    "p5": -929.0
+   }
+  }
+ },
+ "7_mffu": [
+  {
+   "account": "Builder 50K eval",
+   "pool": "whole 2021-26",
+   "sizing": "$250 risk",
+   "pass_eval": 0.046,
+   "days_to_pass": 49.0,
+   "first_payout": 0.019,
+   "days_to_first_payout": 128.5,
+   "blown_before_payout": 0.011,
+   "owner_usd_month": 3.0,
+   "ev_per_account": -76.0
+  },
+  {
+   "account": "Builder 50K eval",
+   "pool": "whole 2021-26",
+   "sizing": "1 MNQ",
+   "pass_eval": 0.026,
+   "days_to_pass": 50.0,
+   "first_payout": 0.008,
+   "days_to_first_payout": 134.0,
+   "blown_before_payout": 0.006,
+   "owner_usd_month": 1.0,
+   "ev_per_account": -85.0
+  },
+  {
+   "account": "Builder 50K eval",
+   "pool": "whole 2021-26",
+   "sizing": "2 MNQ",
+   "pass_eval": 0.261,
+   "days_to_pass": 39.0,
+   "first_payout": 0.149,
+   "days_to_first_payout": 99.0,
+   "blown_before_payout": 0.245,
+   "owner_usd_month": 42.0,
+   "ev_per_account": 163.0
+  },
+  {
+   "account": "Builder 50K eval",
+   "pool": "2026 only",
+   "sizing": "$250 risk",
+   "pass_eval": 0.202,
+   "days_to_pass": 44.0,
+   "first_payout": 0.135,
+   "days_to_first_payout": 109.0,
+   "blown_before_payout": 0.07,
+   "owner_usd_month": 30.0,
+   "ev_per_account": 87.0
+  },
+  {
+   "account": "Builder 50K eval",
+   "pool": "2026 only",
+   "sizing": "1 MNQ",
+   "pass_eval": 0.208,
+   "days_to_pass": 44.0,
+   "first_payout": 0.141,
+   "days_to_first_payout": 110.0,
+   "blown_before_payout": 0.063,
+   "owner_usd_month": 31.0,
+   "ev_per_account": 95.0
+  },
+  {
+   "account": "Builder 50K eval",
+   "pool": "2026 only",
+   "sizing": "2 MNQ",
+   "pass_eval": 0.549,
+   "days_to_pass": 29.0,
+   "first_payout": 0.354,
+   "days_to_first_payout": 67.0,
+   "blown_before_payout": 0.506,
+   "owner_usd_month": 173.0,
+   "ev_per_account": 944.0
+  },
+  {
+   "account": "Builder 25K eval",
+   "pool": "whole 2021-26",
+   "sizing": "$250 risk",
+   "pass_eval": 0.357,
+   "days_to_pass": 38.0,
+   "first_payout": 0.212,
+   "days_to_first_payout": 88.0,
+   "blown_before_payout": 0.366,
+   "owner_usd_month": 36.0,
+   "ev_per_account": 150.0
+  },
+  {
+   "account": "Builder 25K eval",
+   "pool": "whole 2021-26",
+   "sizing": "1 MNQ",
+   "pass_eval": 0.258,
+   "days_to_pass": 39.0,
+   "first_payout": 0.143,
+   "days_to_first_payout": 101.0,
+   "blown_before_payout": 0.247,
+   "owner_usd_month": 21.0,
+   "ev_per_account": 61.0
+  },
+  {
+   "account": "Builder 25K eval",
+   "pool": "whole 2021-26",
+   "sizing": "2 MNQ",
+   "pass_eval": 0.426,
+   "days_to_pass": 23.0,
+   "first_payout": 0.191,
+   "days_to_first_payout": 53.0,
+   "blown_before_payout": 0.762,
+   "owner_usd_month": 43.0,
+   "ev_per_account": 195.0
+  },
+  {
+   "account": "Builder 25K eval",
+   "pool": "2026 only",
+   "sizing": "$250 risk",
+   "pass_eval": 0.529,
+   "days_to_pass": 28.0,
+   "first_payout": 0.321,
+   "days_to_first_payout": 67.0,
+   "blown_before_payout": 0.546,
+   "owner_usd_month": 77.0,
+   "ev_per_account": 398.0
+  },
+  {
+   "account": "Builder 25K eval",
+   "pool": "2026 only",
+   "sizing": "1 MNQ",
+   "pass_eval": 0.539,
+   "days_to_pass": 29.0,
+   "first_payout": 0.344,
+   "days_to_first_payout": 68.0,
+   "blown_before_payout": 0.513,
+   "owner_usd_month": 84.0,
+   "ev_per_account": 439.0
+  },
+  {
+   "account": "Builder 25K eval",
+   "pool": "2026 only",
+   "sizing": "2 MNQ",
+   "pass_eval": 0.492,
+   "days_to_pass": 11.0,
+   "first_payout": 0.207,
+   "days_to_first_payout": 34.0,
+   "blown_before_payout": 0.791,
+   "owner_usd_month": 58.0,
+   "ev_per_account": 282.0
+  },
+  {
+   "account": "Rapid 25K eval",
+   "pool": "whole 2021-26",
+   "sizing": "$250 risk",
+   "pass_eval": 0.24,
+   "days_to_pass": 41.0,
+   "first_payout": 0.112,
+   "days_to_first_payout": 110.0,
+   "blown_before_payout": 0.333,
+   "owner_usd_month": 28.0,
+   "ev_per_account": 72.0
+  },
+  {
+   "account": "Rapid 25K eval",
+   "pool": "whole 2021-26",
+   "sizing": "1 MNQ",
+   "pass_eval": 0.153,
+   "days_to_pass": 44.0,
+   "first_payout": 0.057,
+   "days_to_first_payout": 122.0,
+   "blown_before_payout": 0.225,
+   "owner_usd_month": 13.0,
+   "ev_per_account": -17.0
+  },
+  {
+   "account": "Rapid 25K eval",
+   "pool": "whole 2021-26",
+   "sizing": "2 MNQ",
+   "pass_eval": 0.184,
+   "days_to_pass": 36.0,
+   "first_payout": 0.074,
+   "days_to_first_payout": 72.0,
+   "blown_before_payout": 0.659,
+   "owner_usd_month": 37.0,
+   "ev_per_account": 122.0
+  },
+  {
+   "account": "Rapid 25K eval",
+   "pool": "2026 only",
+   "sizing": "$250 risk",
+   "pass_eval": 0.268,
+   "days_to_pass": 38.5,
+   "first_payout": 0.155,
+   "days_to_first_payout": 87.0,
+   "blown_before_payout": 0.459,
+   "owner_usd_month": 66.0,
+   "ev_per_account": 297.0
+  },
+  {
+   "account": "Rapid 25K eval",
+   "pool": "2026 only",
+   "sizing": "1 MNQ",
+   "pass_eval": 0.28,
+   "days_to_pass": 39.0,
+   "first_payout": 0.168,
+   "days_to_first_payout": 87.0,
+   "blown_before_payout": 0.433,
+   "owner_usd_month": 72.0,
+   "ev_per_account": 336.0
+  },
+  {
+   "account": "Rapid 25K eval",
+   "pool": "2026 only",
+   "sizing": "2 MNQ",
+   "pass_eval": 0.215,
+   "days_to_pass": 35.0,
+   "first_payout": 0.095,
+   "days_to_first_payout": 55.0,
+   "blown_before_payout": 0.713,
+   "owner_usd_month": 68.0,
+   "ev_per_account": 313.0
+  },
+  {
+   "account": "Funded 25K from $0",
+   "pool": "whole 2021-26",
+   "sizing": "$250 risk",
+   "pass_eval": null,
+   "days_to_pass": null,
+   "first_payout": 0.612,
+   "days_to_first_payout": 50.0,
+   "blown_before_payout": 0.343,
+   "owner_usd_month": 104.0,
+   "ev_per_account": 621.0
+  },
+  {
+   "account": "Funded 25K from $0",
+   "pool": "whole 2021-26",
+   "sizing": "1 MNQ",
+   "pass_eval": null,
+   "days_to_pass": null,
+   "first_payout": 0.565,
+   "days_to_first_payout": 62.0,
+   "blown_before_payout": 0.307,
+   "owner_usd_month": 76.0,
+   "ev_per_account": 455.0
+  },
+  {
+   "account": "Funded 25K from $0",
+   "pool": "whole 2021-26",
+   "sizing": "2 MNQ",
+   "pass_eval": null,
+   "days_to_pass": null,
+   "first_payout": 0.449,
+   "days_to_first_payout": 29.0,
+   "blown_before_payout": 0.54,
+   "owner_usd_month": 100.0,
+   "ev_per_account": 600.0
+  },
+  {
+   "account": "Funded 25K from $0",
+   "pool": "2026 only",
+   "sizing": "$250 risk",
+   "pass_eval": null,
+   "days_to_pass": null,
+   "first_payout": 0.616,
+   "days_to_first_payout": 34.0,
+   "blown_before_payout": 0.371,
+   "owner_usd_month": 147.0,
+   "ev_per_account": 883.0
+  },
+  {
+   "account": "Funded 25K from $0",
+   "pool": "2026 only",
+   "sizing": "1 MNQ",
+   "pass_eval": null,
+   "days_to_pass": null,
+   "first_payout": 0.629,
+   "days_to_first_payout": 35.0,
+   "blown_before_payout": 0.36,
+   "owner_usd_month": 152.0,
+   "ev_per_account": 912.0
+  },
+  {
+   "account": "Funded 25K from $0",
+   "pool": "2026 only",
+   "sizing": "2 MNQ",
+   "pass_eval": null,
+   "days_to_pass": null,
+   "first_payout": 0.432,
+   "days_to_first_payout": 20.0,
+   "blown_before_payout": 0.564,
+   "owner_usd_month": 121.0,
+   "ev_per_account": 725.0
+  }
+ ]
+}
