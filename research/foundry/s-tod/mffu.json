@@ -1,0 +1,122 @@
+{
+ "T6": {
+  "2021-25 starts": {
+   "B50": {
+    "starts": 1087,
+    "eval_pass_pct": 0.0,
+    "eval_median_days": null,
+    "first_payout_pct_of_bought": 0.0,
+    "first_payout_pct_of_passed": null,
+    "owner_usd_mean_per_account": 0.0,
+    "fee": 91.8
+   },
+   "B25": {
+    "starts": 1087,
+    "eval_pass_pct": 1.0,
+    "eval_median_days": 55.0,
+    "first_payout_pct_of_bought": 0.0,
+    "first_payout_pct_of_passed": 0.0,
+    "owner_usd_mean_per_account": 0.0,
+    "fee": 63.0
+   },
+   "R25": {
+    "starts": 1087,
+    "eval_pass_pct": 0.0,
+    "eval_median_days": null,
+    "first_payout_pct_of_bought": 0.0,
+    "first_payout_pct_of_passed": null,
+    "owner_usd_mean_per_account": 0.0,
+    "fee": 97.2
+   }
+  },
+  "2026 starts": {
+   "B50": {
+    "starts": 214,
+    "eval_pass_pct": 0.0,
+    "eval_median_days": null,
+    "first_payout_pct_of_bought": 0.0,
+    "first_payout_pct_of_passed": null,
+    "owner_usd_mean_per_account": 0.0,
+    "fee": 91.8
+   },
+   "B25": {
+    "starts": 214,
+    "eval_pass_pct": 0.0,
+    "eval_median_days": null,
+    "first_payout_pct_of_bought": 0.0,
+    "first_payout_pct_of_passed": null,
+    "owner_usd_mean_per_account": 0.0,
+    "fee": 63.0
+   },
+   "R25": {
+    "starts": 214,
+    "eval_pass_pct": 0.0,
+    "eval_median_days": null,
+    "first_payout_pct_of_bought": 0.0,
+    "first_payout_pct_of_passed": null,
+    "owner_usd_mean_per_account": 0.0,
+    "fee": 97.2
+   }
+  }
+ },
+ "T7": {
+  "2021-25 starts": {
+   "B50": {
+    "starts": 1087,
+    "eval_pass_pct": 6.2,
+    "eval_median_days": 34.0,
+    "first_payout_pct_of_bought": 0.0,
+    "first_payout_pct_of_passed": 0.0,
+    "owner_usd_mean_per_account": 0.0,
+    "fee": 91.8
+   },
+   "B25": {
+    "starts": 1087,
+    "eval_pass_pct": 25.8,
+    "eval_median_days": 39.0,
+    "first_payout_pct_of_bought": 4.8,
+    "first_payout_pct_of_passed": 18.6,
+    "owner_usd_mean_per_account": 16.0,
+    "fee": 63.0
+   },
+   "R25": {
+    "starts": 1087,
+    "eval_pass_pct": 4.6,
+    "eval_median_days": 51.5,
+    "first_payout_pct_of_bought": 0.2,
+    "first_payout_pct_of_passed": 4.0,
+    "owner_usd_mean_per_account": 1.0,
+    "fee": 97.2
+   }
+  },
+  "2026 starts": {
+   "B50": {
+    "starts": 214,
+    "eval_pass_pct": 14.0,
+    "eval_median_days": 47.0,
+    "first_payout_pct_of_bought": 0.0,
+    "first_payout_pct_of_passed": 0.0,
+    "owner_usd_mean_per_account": 0.0,
+    "fee": 91.8
+   },
+   "B25": {
+    "starts": 214,
+    "eval_pass_pct": 23.8,
+    "eval_median_days": 39.0,
+    "first_payout_pct_of_bought": 0.0,
+    "first_payout_pct_of_passed": 0.0,
+    "owner_usd_mean_per_account": 0.0,
+    "fee": 63.0
+   },
+   "R25": {
+    "starts": 214,
+    "eval_pass_pct": 14.0,
+    "eval_median_days": 45.5,
+    "first_payout_pct_of_bought": 0.0,
+    "first_payout_pct_of_passed": 0.0,
+    "owner_usd_mean_per_account": 0.0,
+    "fee": 97.2
+   }
+  }
+ }
+}
