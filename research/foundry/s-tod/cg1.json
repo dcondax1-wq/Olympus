@@ -1,0 +1,159 @@
+[
+ {
+  "id": "T1",
+  "cg1": "FAIL",
+  "checks": {
+   "1_periods": false,
+   "2_placebo": false,
+   "3_dsr_n1": false,
+   "4_es_all": false,
+   "5_neighbours": true,
+   "6_month_share": false
+  },
+  "net_2026": 160,
+  "dsr_n1": 0.7281,
+  "es_all_net": -2526,
+  "old_verdict": "FAIL",
+  "failed": [
+   "1_periods",
+   "2_placebo",
+   "3_dsr_n1",
+   "4_es_all",
+   "6_month_share"
+  ]
+ },
+ {
+  "id": "T2",
+  "cg1": "FAIL",
+  "checks": {
+   "1_periods": false,
+   "2_placebo": false,
+   "3_dsr_n1": false,
+   "4_es_all": false,
+   "5_neighbours": false,
+   "6_month_share": false
+  },
+  "net_2026": 2153,
+  "dsr_n1": 0.4086,
+  "es_all_net": -7666,
+  "old_verdict": "FAIL",
+  "failed": [
+   "1_periods",
+   "2_placebo",
+   "3_dsr_n1",
+   "4_es_all",
+   "5_neighbours",
+   "6_month_share"
+  ]
+ },
+ {
+  "id": "T3",
+  "cg1": "FAIL",
+  "checks": {
+   "1_periods": false,
+   "2_placebo": true,
+   "3_dsr_n1": false,
+   "4_es_all": false,
+   "5_neighbours": true,
+   "6_month_share": true
+  },
+  "net_2026": -991,
+  "dsr_n1": 0.9251,
+  "es_all_net": -2781,
+  "old_verdict": "FAIL",
+  "failed": [
+   "1_periods",
+   "3_dsr_n1",
+   "4_es_all"
+  ]
+ },
+ {
+  "id": "T4",
+  "cg1": "FAIL",
+  "checks": {
+   "1_periods": false,
+   "2_placebo": false,
+   "3_dsr_n1": false,
+   "4_es_all": false,
+   "5_neighbours": false,
+   "6_month_share": false
+  },
+  "net_2026": 3793,
+  "dsr_n1": 0.1467,
+  "es_all_net": -9432,
+  "old_verdict": "FAIL",
+  "failed": [
+   "1_periods",
+   "2_placebo",
+   "3_dsr_n1",
+   "4_es_all",
+   "5_neighbours",
+   "6_month_share"
+  ]
+ },
+ {
+  "id": "T5",
+  "cg1": "FAIL",
+  "checks": {
+   "1_periods": false,
+   "2_placebo": false,
+   "3_dsr_n1": false,
+   "4_es_all": false,
+   "5_neighbours": true,
+   "6_month_share": false
+  },
+  "net_2026": -602,
+  "dsr_n1": 0.2117,
+  "es_all_net": -1,
+  "old_verdict": "FAIL",
+  "failed": [
+   "1_periods",
+   "2_placebo",
+   "3_dsr_n1",
+   "4_es_all",
+   "6_month_share"
+  ]
+ },
+ {
+  "id": "T6",
+  "cg1": "FAIL",
+  "checks": {
+   "1_periods": true,
+   "2_placebo": false,
+   "3_dsr_n1": false,
+   "4_es_all": false,
+   "5_neighbours": true,
+   "6_month_share": false
+  },
+  "net_2026": 1173,
+  "dsr_n1": 0.7411,
+  "es_all_net": -367,
+  "old_verdict": "FAIL",
+  "failed": [
+   "2_placebo",
+   "3_dsr_n1",
+   "4_es_all",
+   "6_month_share"
+  ]
+ },
+ {
+  "id": "T7",
+  "cg1": "FAIL",
+  "checks": {
+   "1_periods": false,
+   "2_placebo": true,
+   "3_dsr_n1": true,
+   "4_es_all": false,
+   "5_neighbours": true,
+   "6_month_share": true
+  },
+  "net_2026": 1404,
+  "dsr_n1": 0.9695,
+  "es_all_net": -2170,
+  "old_verdict": "FAIL",
+  "failed": [
+   "1_periods",
+   "4_es_all"
+  ]
+ }
+]

@@ -35,3 +35,18 @@ T7 2021-25 starts: 50K eval pass 6.2% (median 34 days), 25K 25.8% (39 days), Rap
 T7 2026 starts: 50K 14.0%, 25K 23.8%, Rapid 14.0%; first payout 0%. T6: 0-1% pass everywhere.
 Prop note: all intraday, flat 15:55 (T5 16:00, before MFFU's 16:10 auto-close): fits every MFFU account.
 Full table: results.md; every number: results.json (wave schema), mffu.json; trades: trades_T*_NQ/ES.csv.
+
+## CG-1 verdict (lead gate update 2026-12-23, s-gatecheck 1d262ca3): **0 of 7 pass** (main verdict; STRONG/WATCH above = reference)
+`python -X utf8 research/foundry/s-tod/cg1.py` -> cg1.json (re-scores results.json, no re-run).
+
+| id | CG-1 | checks failed | 2026 net | DSR n=1 | ES all net |
+|---|---|---|---|---|---|
+| T7 | FAIL | (1) 2026 H1 -$1,455; (4) ES -$2,170 | +$1,404 | 0.97 | -$2,170 |
+| T3 | FAIL | (1) 2026 -$991; (3) DSR; (4) ES | -$991 | 0.93 | -$2,781 |
+| T6 | FAIL | (2) placebo 0.14/0.14; (3) DSR; (4) ES; (6) month 65% | +$1,173 | 0.74 | -$367 |
+| T1 | FAIL | (1),(2),(3),(4),(6) | +$160 | 0.73 | -$2,526 |
+| T2 | FAIL | (1)-(6) | +$2,153 | 0.41 | -$7,666 |
+| T4 | FAIL | (1)-(6) | +$3,793 | 0.15 | -$9,432 |
+| T5 | FAIL | (1),(2),(3),(4),(6) | -$602 | 0.21 | -$1 |
+
+T7 is the nearest CG-1 miss: placebo, DSR (n=1 0.97), neighbours and month share all pass; it fails only on losing 2026 H1 and on ES.
