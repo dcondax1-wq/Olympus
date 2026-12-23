@@ -1,13 +1,13 @@
 {
 "id":"research",
 "title":"Research galaxy",
-"asof":"2026-12-20T21:44 ET",
-"headline":"314 research write-ups: 49 kept, 91 rejected, 18 still being tested. 58% of tested ideas failed the proof. this week: new markets.",
+"asof":"2026-12-21T21:43 ET",
+"headline":"322 research write-ups: 49 kept, 92 rejected, 18 still being tested. 58% of tested ideas failed the proof. this week: foundry.",
 "counts":{
 "kept":49,
 "testing":18,
-"rejected":91,
-"note":156
+"rejected":92,
+"note":163
 },
 "findings":[
 {
@@ -125,6 +125,12 @@
 "v":"testing",
 "t":"S2 edge",
 "s":"Find what other bots have that we don't\". Picked on Jan-Jun 2026, checked on Jul-Oct 2026, 2021-25 a reference only. Calendar rules and NQ-vs-ES relative strength never gain in both halves or are chance."
+},
+{
+"id":"7dd63985",
+"d":"2026-12-21",
+"v":"note",
+"t":"Foundry"
 },
 {
 "id":"6e1fce7b",
@@ -672,6 +678,52 @@
 "v":"note",
 "t":"Forward-paper harness",
 "s":"Ideas used to die in backtests or sit as \"paper lead / watch\" lines nobody re-checked. now scores each watched lead every night on sessions it has never seen, against its OWN backtest band."
+},
+{
+"id":"aec6c756",
+"d":"2026-12-21",
+"v":"rejected",
+"t":"Foundry calendar / events / volatility regimes",
+"s":"Announcement-day premium, VIX backwardation long, variance risk premium, night after a down day, Halloween. All are long-only session holds that earn NQ's 2026 up-drift and fail 2021-25 or Jul-Oct."
+},
+{
+"id":"062b0bd2",
+"d":"2026-12-21",
+"v":"note",
+"t":"Foundry ICT lane",
+"s":"What: Silver Bullet, ICT 2022 model, Judas swing, Power of Three/AMD, London killzone reversal, SMT NQ-ES, CISD, Turtle Soup, NY AM reversal."
+},
+{
+"id":"b06655a9",
+"d":"2026-12-21",
+"v":"note",
+"t":"Foundry ORB lane"
+},
+{
+"id":"7900eb82",
+"d":"2026-12-21",
+"v":"note",
+"t":"Foundry order-flow lane",
+"s":"The best-known published order-flow setups were frozen as exact rules and coded on the PC export's 1-minute format. On the only real flow in the cloud none looks good. the fades lose clearly."
+},
+{
+"id":"2d9f0b92",
+"d":"2026-12-21",
+"v":"note",
+"t":"Foundry"
+},
+{
+"id":"e28cdf6f",
+"d":"2026-12-21",
+"v":"note",
+"t":"Foundry",
+"s":"0 survivors of 6 new rules. 7 famous ones were already rejected and not re-run."
+},
+{
+"id":"0ab9e5e2",
+"d":"2026-12-21",
+"v":"note",
+"t":"Foundry"
 },
 {
 "id":"367e99ad",
@@ -2120,33 +2172,60 @@
 ],
 "week":[
 {
-"id":"2a2c257f",
-"d":"2026-12-20",
-"t":"New markets",
-"s":"The whole chain for a second, non-Nasdaq market is built and tested. it needs one TradingView export for recent weeks and the NinjaTrader 1-minute exports for the full proof.",
+"id":"7dd63985",
+"d":"2026-12-21",
+"t":"Foundry",
+"s":"",
+"v":"note"
+},
+{
+"id":"aec6c756",
+"d":"2026-12-21",
+"t":"Foundry calendar / events / volatility regimes",
+"s":"Announcement-day premium, VIX backwardation long, variance risk premium, night after a down day, Halloween. All are long-only session holds that earn NQ's 2026 up-drift and fail 2021-25 or Jul-Oct.",
 "v":"rejected"
 },
 {
-"d":"2026-12-17",
-"t":"Edge tests",
-"s":"Minis rescue nothing. Look deeper: the only NQ effect above costs in every span is the opening drive and it LOSES on ES in 2026.",
-"v":"rejected"
+"id":"062b0bd2",
+"d":"2026-12-21",
+"t":"Foundry ICT lane",
+"s":"What: Silver Bullet, ICT 2022 model, Judas swing, Power of Three/AMD, London killzone reversal, SMT NQ-ES, CISD, Turtle Soup, NY AM reversal.",
+"v":"note"
 },
 {
-"id":"0eb44408",
-"d":"2026-12-02",
-"t":"Tier-1 news days",
-"s":"Re-checked here: the live strategy 638 trades with 0 mismatches.",
-"v":"note",
-"older":true
+"id":"b06655a9",
+"d":"2026-12-21",
+"t":"Foundry ORB lane",
+"s":"",
+"v":"note"
 },
 {
-"id":"151e4bc1",
-"d":"2026-11-30",
-"t":"EMPIRE breakout result",
-"s":"No variant makes money in all three spans.",
-"v":"note",
-"older":true
+"id":"7900eb82",
+"d":"2026-12-21",
+"t":"Foundry order-flow lane",
+"s":"The best-known published order-flow setups were frozen as exact rules and coded on the PC export's 1-minute format. On the only real flow in the cloud none looks good. the fades lose clearly.",
+"v":"note"
+},
+{
+"id":"2d9f0b92",
+"d":"2026-12-21",
+"t":"Foundry",
+"s":"",
+"v":"note"
+},
+{
+"id":"e28cdf6f",
+"d":"2026-12-21",
+"t":"Foundry",
+"s":"0 survivors of 6 new rules. 7 famous ones were already rejected and not re-run.",
+"v":"note"
+},
+{
+"id":"0ab9e5e2",
+"d":"2026-12-21",
+"t":"Foundry",
+"s":"",
+"v":"note"
 }
 ],
 "week_newest":false,
