@@ -34,7 +34,7 @@ import pandas as pd
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", "..", "..", ".."))
-sys.path[:0] = [os.path.join(ROOT, "tools", "quant")]
+sys.path[:0] = [os.path.join(ROOT, "tools", "quant"), ROOT]
 import harness as H  # noqa: E402
 
 START = os.environ.get("FOUNDRY_FWD_START", "2026-12-23")
@@ -44,7 +44,10 @@ N_PLAC = int(os.environ.get("FOUNDRY_FWD_NPLAC", "1000"))
 SEED = 7
 
 LANES = {"ibext": ("research/foundry/s-ibext/run.py", "cfcbf9f3", "night-1223-s-ibext"),
-         "playbook": ("research/discretion/d-playbook/run.py", "d63a40a5", "night-1223-d-playbook")}
+         "playbook": ("research/discretion/d-playbook/run.py", "d63a40a5", "night-1223-d-playbook"),
+         "overnight": ("research/foundry/s-overnight/run.py", "0c0bce22", "night-1223-s-overnight"),
+         "volbreak": ("research/foundry/s-volbreak/run.py", None, None),
+         "combo": ("research/foundry/s-combo/members.py", "c5fc85ec", "night-1223-s-combo")}
 FROZEN = {
     "IBX": {"name": "IB extension in the gap's direction, no news days", "lane": "s-ibext", "prereg": "043650cd",
             "params": {"gap": 0.10, "tgt": 2.0, "qty": "250"}, "rate_2021_25": 1.67, "rate_2026": 1.76,
@@ -52,6 +55,9 @@ FROZEN = {
     "PBIB": {"name": "IB break at midday (entry 12:00-14:00)", "lane": "d-playbook", "prereg": "4287fdea",
              "params": {"setup": "IB_EXT", "context": "tod", "bin": "1200-1400"}, "rate_2021_25": 0.97, "rate_2026": 0.92,
              "rule_sha256": "99d426b57fd4e4dbd475d9fbb1f2d55f552bf6fd2c013f1029c5e699a7780dd8"},
+    "COMBOA": {"name": "s-combo book A: O5 + WVB + S4-5m + ACDC, equal $250 risk", "lane": "s-combo", "prereg": "a3f5f577",
+               "params": {"members": ["O5 k=0.5", "WVB k=0.5", "S4-5m deadline=660", "ACDC"]}, "rate_2021_25": 7.12,
+               "rate_2026": 6.5, "rule_sha256": "fcb2276a7b0bf94a4794e0a1852f9968a9af6a32a355bf2781efe73107952275"},
     "PBOD": {"name": "Opening drive on a flat-VIX day (prior-day VIX change within +-5%)", "lane": "d-playbook",
              "prereg": "4287fdea", "params": {"setup": "OPEN_DRIVE_A", "context": "vixchg", "bin": "flat"},
              "rate_2021_25": 0.90, "rate_2026": 0.62, "rule_sha256": "51669d964fc86bb2cfa6bec4d546793a6548514ca7b8d75f8f96ccd9e1852c8a"},
@@ -82,7 +88,7 @@ def _lane_path(key):
     sub = os.path.join(d, os.path.dirname(rel))
     os.makedirs(sub, exist_ok=True)
     folder = os.path.dirname(rel)
-    for ref in (commit, f"origin/{branch}"):
+    for ref in [x for x in (commit, branch and f"origin/{branch}") if x]:
         data = subprocess.run(["git", "-C", ROOT, "archive", ref, folder], capture_output=True).stdout
         if data:
             subprocess.run(["tar", "-x", "-C", d], input=data, check=True)
@@ -103,6 +109,9 @@ def lanes():
         finally:
             sys.argv = argv
         m.ROOT = ROOT          # data/news + bars from this repo even when the code came from a temp copy
+        if k == "combo":
+            m.FOUNDRY = os.path.join(ROOT, "research", "foundry")   # members re-run ict / orb from this repo
+            m.CACHE = tempfile.mkdtemp(prefix="fwd3_combo_cache_")    # never the lane's backtest cache
         out[k] = m
     return out
 
@@ -113,6 +122,13 @@ def _src(obj):
 
 
 def rule_parts(L, sid):
+    if sid == "COMBOA":
+        O, V, C = L["overnight"], L["volbreak"], L["combo"]
+        R = C._load("scombo_ict", "ict/run.py")
+        Ob = C._load("scombo_orb", "orb/orb_run.py")
+        return ([O.frame, O.o5, V.ctx, V.stop_trigger, V.qty_for, V.wvb, C.from_regen, R.I.s4_po3, Ob.STRATS["ACDC"][3], Ob.frame],
+                {"O5": [r[4] for r in O.RULES if r[0] == "O5"][0], "WVB": [r[4] for r in V.STRATS if r[0] == "WVB"][0],
+                 "ACDC": repr(Ob.STRATS["ACDC"][4])})
     if sid == "IBX":
         I = L["ibext"]
         return [I.build, I.signals, I.with_qty, I.sim], {"TICK": I.TICK, "MAIN": I.MAIN}
@@ -207,7 +223,36 @@ def run_pb(L, end, sid):
     return tr, p
 
 
-RUNNERS = {"IBX": lambda L, e: run_ibx(L, e), "PBIB": lambda L, e: run_pb(L, e, "PBIB"),
+def _r_of(tr, sym="NQ"):
+    return tr["usd"].astype(float) / (tr["risk_pts"].astype(float) * H.pv_of(sym) * tr["qty"].astype(float))
+
+
+def run_combo(L, end):
+    """The book = each member's own code (s-overnight o5, s-volbreak wvb, s-combo from_regen for S4-5m / ACDC), equal $250 risk
+    (usd = r x 250, as s-combo's book). A swing trade (WVB) still open at the data end is not counted until it closes."""
+    O, V, C = L["overnight"], L["volbreak"], L["combo"]
+    last_t = int(H.load_bars("NQ", "5m")["t"].iloc[-1])
+    parts = []
+    t = H.simulate(O.o5(O.frame("NQ"), "NQ", k=0.5), "NQ")
+    parts.append(pd.DataFrame({"day": t["day"], "entry_t": t["entry_t"], "exit_t": t["exit_t"], "side": t["side"],
+                               "reason": t.get("reason"), "r": _r_of(t), "member": "O5"}))
+    sig = V.wvb("NQ", k=0.5)
+    sig = sig[sig["exit_time"] <= last_t]
+    t = V.SIM(sig, "NQ")
+    parts.append(pd.DataFrame({"day": t["day"], "entry_t": t["entry_t"], "exit_t": t["exit_t"], "side": t["side"],
+                               "reason": t.get("reason"), "r": _r_of(t), "member": "WVB"}))
+    for lane, mid in (("ict", "S4-5m"), ("orb", "ACDC")):
+        t = C.from_regen(lane, mid, "NQ")
+        if t is not None and len(t):
+            parts.append(t.assign(member=mid)[["day", "entry_t", "exit_t", "side", "reason", "r", "member"]])
+    tr = pd.concat(parts, ignore_index=True)
+    tr = tr[np.isfinite(tr["r"])]
+    tr["usd"] = tr["r"] * RISK
+    tr = _fwd(tr.sort_values("entry_t").reset_index(drop=True), end)
+    return tr, None          # no single-signal placebo for a book: decided on net / PF; placebo shown as "-"
+
+
+RUNNERS = {"COMBOA": lambda L, e: run_combo(L, e), "IBX": lambda L, e: run_ibx(L, e), "PBIB": lambda L, e: run_pb(L, e, "PBIB"),
            "PBOD": lambda L, e: run_pb(L, e, "PBOD")}
 
 
@@ -226,7 +271,12 @@ def build(today=None):
         n, net = len(rows), round(float(x.sum()), 2) if rows else 0.0
         pf = F2.pf_of(x) if n else None
         p = None if p is None else round(float(p), 4)
-        status, why = F2.decide(n, net, pf, p, today)
+        if sid == "COMBOA":   # a book has no single-signal placebo: net / PF / early-reject / deadline as forward2, then REVIEW
+            status, why = F2.decide(n, net, pf, 0.0, today)
+            if status == "CARD":
+                status, why = "REVIEW", why.replace("placebo p 0.0", "no book placebo") + " (the lead checks member placebos)"
+        else:
+            status, why = F2.decide(n, net, pf, p, today)
         out.append({"id": sid, "name": f["name"], "lane": f["lane"], "prereg_commit": f["prereg"], "params": f["params"],
                     "rule_sha256": hashes[sid], "forward_trades": n, "wins": int((x > 0).sum()) if n else 0, "net_usd": net,
                     "pf": None if pf is None or (isinstance(pf, float) and math.isinf(pf)) else pf,
@@ -267,6 +317,8 @@ def write(doc):
            f"- Judged alone at **{D['card_at']} forward trades**: {D['yes_if']} -> a yes/no card for the owner (via the lead). Else rejected for good.",
            f"- Early reject: after >= {D['early_reject']['min_trades']} trades, net <= ${D['early_reject']['net_at_or_below']:,.0f}.",
            f"- Deadline {D['deadline']}: judged on what exists if >= {D['deadline_min_trades']} trades, else rejected (too slow).",
+           "- COMBOA is a 4-member book: no single-signal placebo, so at 40 trades it gets REVIEW (lead checks member placebos), "
+           "not CARD. WVB holds overnight / weekends: no MFFU account allows it (paper only by design).",
            "- PBIB and IBX share the IB-break setup (daily $ correlation 0.26): if both pass, they count as one idea, not two.",
            "- Slow: ~1-1.8 trades a week each, so 40 trades takes 5-12 months. That is the honest price of proving a small edge.",
            "", "## Frozen rules", "", "| id | PREREG | params | rule sha256 |", "|---|---|---|---|"]

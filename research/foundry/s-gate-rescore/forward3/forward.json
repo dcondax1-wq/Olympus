@@ -2,7 +2,7 @@
  "id": "foundry_forward3_cg1",
  "start": "2026-12-23",
  "data_complete_through": "2026-12-22",
- "asof": "2026-12-23T03:29:50+00:00",
+ "asof": "2026-12-23T03:33:55+00:00",
  "risk_usd": 250.0,
  "costs": "$1.90 per micro round trip + 1 tick slippage every fill (harness.simulate, eod 15:55)",
  "decision": {
@@ -80,6 +80,39 @@
    "weeks_to_card": {
     "at_2021_25_rate": 41.2,
     "at_2026_rate": 43.5
+   },
+   "trades": []
+  },
+  {
+   "id": "COMBOA",
+   "name": "s-combo book A: O5 + WVB + S4-5m + ACDC, equal $250 risk",
+   "lane": "s-combo",
+   "prereg_commit": "a3f5f577",
+   "params": {
+    "members": [
+     "O5 k=0.5",
+     "WVB k=0.5",
+     "S4-5m deadline=660",
+     "ACDC"
+    ]
+   },
+   "rule_sha256": "fcb2276a7b0bf94a4794e0a1852f9968a9af6a32a355bf2781efe73107952275",
+   "forward_trades": 0,
+   "wins": 0,
+   "net_usd": 0.0,
+   "pf": null,
+   "pf_all_wins": false,
+   "placebo_p_side": null,
+   "status": "RUNNING",
+   "why": "0 of 40 forward trades",
+   "prop_note": "intraday, flat 15:55 ET: fits every MFFU account",
+   "rate_per_week": {
+    "2021_25": 7.12,
+    "2026": 6.5
+   },
+   "weeks_to_card": {
+    "at_2021_25_rate": 5.6,
+    "at_2026_rate": 6.2
    },
    "trades": []
   },

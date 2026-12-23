@@ -106,7 +106,8 @@ def normalize(s):
     nb = s.get("neighbours")
     if isinstance(nb, dict):          # s-ibext: {"gap0.05": {"2021-25": {"net": ..}, "periods": [..]}, ...}
         s["neighbours"] = [{"name": k, "net_2021_25": (v.get("2021-25") or {}).get("net"), "periods": v.get("periods")}
-                           for k, v in nb.items() if isinstance(v, dict)]
+                           if isinstance(v, dict) else {"name": k, "net_2021_25": num(v)} for k, v in nb.items()]
+        # (s-combo: {"cap0.20 (A-)": 33480.0, ...} = name -> 2021-25 net)
         did.append("neighbours dict -> list")
     dd = s.get("dsr_detail")
     if isinstance(dd, dict) and "sr_daily" not in dd and isinstance(dd.get("250"), dict):
@@ -135,7 +136,18 @@ def ibext_rows(lane):
                                              et.dt.hour * 60 + et.dt.minute)]
 
 
-TRADES = {"s-ibext": ibext_rows}
+def combo_rows(lane):
+    """s-combo book A (book_trades.csv: r incl. costs, $250 risk); no MAE stored -> the sim's default open loss"""
+    t = pd.read_csv(os.path.join(TMP, "lanes", lane, "book_trades.csv"))
+    t = t[t.day <= "2026-12-17"]
+    from zoneinfo import ZoneInfo
+    et = pd.to_datetime(t["exit_t"], unit="s", utc=True).dt.tz_convert(ZoneInfo("America/New_York"))
+    return [{"day": d, "entry_t": int(e), "r": float(r), "mae_r": None, "mfe_r": None, "pts": float(rp), "exit_m": int(x)}
+            for d, e, r, rp, x in zip(t["day"], t["entry_t"], t["r"], t["risk_pts"], et.dt.hour * 60 + et.dt.minute)]
+
+
+TRADES = {"s-ibext": ibext_rows, "s-combo": combo_rows}
+NOT_CANDIDATE = ("SENSITIVITY", "REPORT")     # a lane's neighbour / reference rows: scored and shown, never a pick (CG-1)
 
 
 def daily_of(rows, risk=250.0):
@@ -173,9 +185,10 @@ def main():
             continue
         os.makedirs(os.path.join(root, lane), exist_ok=True)
         open(os.path.join(root, lane, "results.json"), "w", encoding="utf-8").write(txt)
-        tm = git("show", f"origin/{b}:research/foundry/{lane}/trades_main.csv")
-        if tm:
-            open(os.path.join(root, lane, "trades_main.csv"), "w", encoding="utf-8").write(tm)
+        for fn in ("trades_main.csv", "book_trades.csv"):
+            tm = git("show", f"origin/{b}:research/foundry/{lane}/{fn}")
+            if tm:
+                open(os.path.join(root, lane, fn), "w", encoding="utf-8").write(tm)
     os.makedirs(os.path.join(root, "d-playbook"), exist_ok=True)
     pc = json.load(open(os.path.join(HERE, "playbook_cells", "results.json")))
     json.dump(pc, open(os.path.join(root, "d-playbook", "results.json"), "w"))
@@ -185,8 +198,10 @@ def main():
         adapted = normalize(s)
         r = G.cg1(s)
         failed = [k for k, (ok, _) in r.items() if not ok]
+        cand = str(s.get("verdict") or "").upper() not in NOT_CANDIDATE
         p0 = period(s, PERIODS[0]) or {}
-        rows.append({"id": s.get("id"), "name": s.get("name"), "lane": s["lane"], "failed": failed, "pass": not failed,
+        rows.append({"id": s.get("id"), "name": s.get("name"), "lane": s["lane"], "failed": failed, "pass": not failed and cand,
+                     "candidate": cand, "cg1_all_six": not failed,
                      "rules": {k: {"ok": ok, "why": w} for k, (ok, w) in r.items()}, "periods": s.get("periods"),
                      "eval": s.get("eval"), "corr_live": s.get("corr_live"), "per_week": num(p0.get("per_week")),
                      "pf_2125": num(p0.get("pf")), "net_2125": num(p0.get("net")), "usd_month_2125": num(p0.get("usd_month")),

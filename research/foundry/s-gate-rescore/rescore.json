@@ -1,6 +1,6 @@
 {
  "gate": "CG-1 (night-1223-s-gatecheck GATE_PREREG.md, commit 0a82588d; cg1() imported from rescore.py)",
- "made": "2026-12-23 03:28 UTC",
+ "made": "2026-12-23 03:32 UTC",
  "refs": {
   "night-1223-s-gatecheck": "1d262ca3",
   "night-1223-s-funded": "697d789b",
@@ -11,38 +11,193 @@
   "night-1223-s-leadlag": "d2e6886c",
   "night-1223-s-regime": "46c38ec8",
   "night-1223-s-london": "18c03d27",
-  "night-1223-s-combo": "a3f5f577",
+  "night-1223-s-combo": "c5fc85ec",
   "night-1223-s-ibext": "362a1b7b",
-  "night-1223-s-tod": "ea545a6f"
+  "night-1223-s-tod": "e82b1609"
  },
  "not_ready": [
-  "s-london: branch has no results.json yet (PREREG only)",
-  "s-combo: branch has no results.json yet (PREREG only)",
-  "s-tod: branch has no results.json yet (PREREG only)"
+  "s-london: branch has no results.json yet (PREREG only)"
  ],
  "notes": [],
- "tested": 39,
- "passed": 3,
+ "tested": 51,
+ "passed": 4,
  "fail_counts": {
-  "periods": 29,
-  "placebo": 35,
-  "sharpe": 34,
-  "es": 25,
-  "neighbours": 29,
-  "month_share": 19
+  "periods": 36,
+  "placebo": 43,
+  "sharpe": 44,
+  "es": 35,
+  "neighbours": 35,
+  "month_share": 27
  },
  "pass_pair_corr_days": {
-  "s-ibext-main | PB-OPEN_DRIVE_A-vixchg-flat": 0.036,
-  "s-ibext-main | PB-IB_EXT-tod-1200-1400": 0.258,
-  "PB-OPEN_DRIVE_A-vixchg-flat | PB-IB_EXT-tod-1200-1400": 0.011
+  "COMBO-A | s-ibext-main": 0.193,
+  "COMBO-A | PB-OPEN_DRIVE_A-vixchg-flat": 0.146,
+  "COMBO-A | PB-IB_EXT-tod-1200-1400": 0.154,
+  "s-ibext-main | PB-OPEN_DRIVE_A-vixchg-flat": 0.04,
+  "s-ibext-main | PB-IB_EXT-tod-1200-1400": 0.26,
+  "PB-OPEN_DRIVE_A-vixchg-flat | PB-IB_EXT-tod-1200-1400": 0.013
  },
  "rows": [
+  {
+   "id": "COMBO-A",
+   "name": "s-combo book A: O5 + WVB + S4-5m + ACDC, equal $250 risk",
+   "lane": "s-combo",
+   "failed": [],
+   "pass": true,
+   "candidate": true,
+   "cg1_all_six": true,
+   "rules": {
+    "periods": {
+     "ok": true,
+     "why": "nets $57,311, $1,124, $2,278, $1,656; all 2026 $5,058"
+    },
+    "placebo": {
+     "ok": true,
+     "why": "side 0.005, time 0.005"
+    },
+    "sharpe": {
+     "ok": true,
+     "why": "DSR(n=1) 1.000 (approx), annual Sharpe 1.63"
+    },
+    "es": {
+     "ok": true,
+     "why": "ES all $1,216"
+    },
+    "neighbours": {
+     "ok": true,
+     "why": "$33,480, $55,558"
+    },
+    "month_share": {
+     "ok": true,
+     "why": "16%"
+    }
+   },
+   "periods": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 1546,
+     "per_week": 7.12,
+     "pf": 1.289,
+     "net": 57311.0,
+     "usd_month": 1109.0,
+     "max_dd": 5447.0,
+     "win_pct": 45.8
+    },
+    {
+     "name": "2026H1",
+     "trades": 170,
+     "per_week": 6.69,
+     "pf": 1.047,
+     "net": 1124.0,
+     "usd_month": 186.0,
+     "max_dd": 4613.0,
+     "win_pct": 41.2
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 107,
+     "per_week": 6.86,
+     "pf": 1.161,
+     "net": 2278.0,
+     "usd_month": 613.0,
+     "max_dd": 5143.0,
+     "win_pct": 43.0
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 49,
+     "per_week": 5.57,
+     "pf": 1.26,
+     "net": 1656.0,
+     "usd_month": 790.0,
+     "max_dd": 1469.0,
+     "win_pct": 46.9
+    }
+   ],
+   "eval": {
+    "p50k": 37.2,
+    "days50k": 7.0,
+    "p25k": 38.3,
+    "days25k": 6.0
+   },
+   "corr_live": {
+    "lit_usd": -0.022,
+    "atlas_usd": -0.009,
+    "bots_usd": -0.018,
+    "days": 1289
+   },
+   "per_week": 7.12,
+   "pf_2125": 1.289,
+   "net_2125": 57311.0,
+   "usd_month_2125": 1109.0,
+   "max_dd_2125": 5447.0,
+   "variants": 5,
+   "prop_note": "needs overnight + weekend holds (WVB): no MFFU account allows it; the intraday part (A-) fits every MFFU account",
+   "es_detail": null,
+   "neighbours": null,
+   "adapted": [
+    "neighbours dict -> list"
+   ],
+   "lane_verdict": "WATCH",
+   "mffu": {
+    "B50_all": {
+     "eval_pass": 0.393,
+     "eval_days_med": 9.0,
+     "first_payout": 0.137,
+     "first_payout_days_med": 28.0,
+     "blown_before_payout": 0.862,
+     "owner_usd_month": 70.0
+    },
+    "B25_all": {
+     "eval_pass": 0.355,
+     "eval_days_med": 7.0,
+     "first_payout": 0.106,
+     "first_payout_days_med": 24.0,
+     "blown_before_payout": 0.894,
+     "owner_usd_month": 25.0
+    },
+    "F25_all": {
+     "eval_pass": null,
+     "eval_days_med": null,
+     "first_payout": 0.302,
+     "first_payout_days_med": 14.0,
+     "blown_before_payout": 0.695,
+     "owner_usd_month": 73.0
+    },
+    "B50_2026": {
+     "eval_pass": 0.365,
+     "eval_days_med": 8.0,
+     "first_payout": 0.106,
+     "first_payout_days_med": 26.0,
+     "blown_before_payout": 0.894,
+     "owner_usd_month": 49.0
+    },
+    "B25_2026": {
+     "eval_pass": 0.331,
+     "eval_days_med": 4.0,
+     "first_payout": 0.071,
+     "first_payout_days_med": 20.0,
+     "blown_before_payout": 0.929,
+     "owner_usd_month": 16.0
+    },
+    "F25_2026": {
+     "eval_pass": null,
+     "eval_days_med": null,
+     "first_payout": 0.217,
+     "first_payout_days_med": 11.0,
+     "blown_before_payout": 0.782,
+     "owner_usd_month": 52.0
+    }
+   }
+  },
   {
    "id": "s-ibext-main",
    "name": "IB extension in the gap's direction, no high-impact news days",
    "lane": "s-ibext",
    "failed": [],
    "pass": true,
+   "candidate": true,
+   "cg1_all_six": true,
    "rules": {
     "periods": {
      "ok": true,
@@ -223,6 +378,8 @@
    "lane": "d-playbook",
    "failed": [],
    "pass": true,
+   "candidate": true,
+   "cg1_all_six": true,
    "rules": {
     "periods": {
      "ok": true,
@@ -391,6 +548,8 @@
    "lane": "d-playbook",
    "failed": [],
    "pass": true,
+   "candidate": true,
+   "cg1_all_six": true,
    "rules": {
     "periods": {
      "ok": true,
@@ -554,6 +713,108 @@
    }
   },
   {
+   "id": "COMBO-A-",
+   "name": "neighbour A- (cap 0.20) = O5 + S4-5m + ACDC (= the MFFU-fit intraday part of A)",
+   "lane": "s-combo",
+   "failed": [
+    "neighbours"
+   ],
+   "pass": false,
+   "candidate": false,
+   "cg1_all_six": false,
+   "rules": {
+    "periods": {
+     "ok": true,
+     "why": "nets $33,480, $2,473, $1,110, $1,494; all 2026 $5,077"
+    },
+    "placebo": {
+     "ok": true,
+     "why": "side 0.01, time 0.005"
+    },
+    "sharpe": {
+     "ok": true,
+     "why": "DSR(n=1) 1.000 (approx), annual Sharpe 1.62"
+    },
+    "es": {
+     "ok": true,
+     "why": "ES all $6,344"
+    },
+    "neighbours": {
+     "ok": false,
+     "why": "missing"
+    },
+    "month_share": {
+     "ok": true,
+     "why": "17%"
+    }
+   },
+   "periods": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 786,
+     "per_week": 3.62,
+     "pf": 1.34,
+     "net": 33480.0,
+     "usd_month": 648.0,
+     "max_dd": 3871.0,
+     "win_pct": 44.8
+    },
+    {
+     "name": "2026H1",
+     "trades": 82,
+     "per_week": 3.23,
+     "pf": 1.255,
+     "net": 2473.0,
+     "usd_month": 409.0,
+     "max_dd": 1939.0,
+     "win_pct": 45.1
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 50,
+     "per_week": 3.21,
+     "pf": 1.22,
+     "net": 1110.0,
+     "usd_month": 299.0,
+     "max_dd": 2310.0,
+     "win_pct": 50.0
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 22,
+     "per_week": 2.5,
+     "pf": 1.584,
+     "net": 1494.0,
+     "usd_month": 713.0,
+     "max_dd": 991.0,
+     "win_pct": 50.0
+    }
+   ],
+   "eval": {
+    "p50k": 43.8,
+    "days50k": 15.0,
+    "p25k": 43.1,
+    "days25k": 15.0
+   },
+   "corr_live": {
+    "lit_usd": 0.002,
+    "atlas_usd": 0.004,
+    "bots_usd": 0.005,
+    "days": 1289
+   },
+   "per_week": 3.62,
+   "pf_2125": 1.34,
+   "net_2125": 33480.0,
+   "usd_month_2125": 648.0,
+   "max_dd_2125": 3871.0,
+   "variants": 5,
+   "prop_note": "fits every MFFU account by time (O5, S4-5m, ACDC flat by 16:00 ET)",
+   "es_detail": null,
+   "neighbours": null,
+   "adapted": [],
+   "lane_verdict": "SENSITIVITY"
+  },
+  {
    "id": "RG-MAIN",
    "name": "Regime switch: 4-vote day class (gamma, compression, slope, vol stretch), |S|>=2, VXN>q90 stand aside",
    "lane": "s-regime",
@@ -561,6 +822,8 @@
     "placebo"
    ],
    "pass": false,
+   "candidate": true,
+   "cg1_all_six": false,
    "rules": {
     "periods": {
      "ok": true,
@@ -675,6 +938,8 @@
     "sharpe"
    ],
    "pass": false,
+   "candidate": true,
+   "cg1_all_six": false,
    "rules": {
     "periods": {
      "ok": false,
@@ -781,6 +1046,8 @@
     "neighbours"
    ],
    "pass": false,
+   "candidate": true,
+   "cg1_all_six": false,
    "rules": {
     "periods": {
      "ok": true,
@@ -895,6 +1162,8 @@
     "neighbours"
    ],
    "pass": false,
+   "candidate": true,
+   "cg1_all_six": false,
    "rules": {
     "periods": {
      "ok": false,
@@ -988,6 +1257,218 @@
    "lane_verdict": null
   },
   {
+   "id": "T7",
+   "name": "New RTH extreme at lunch (12:00-13:25) continues to 15:55",
+   "lane": "s-tod",
+   "failed": [
+    "periods",
+    "sharpe",
+    "es"
+   ],
+   "pass": false,
+   "candidate": true,
+   "cg1_all_six": false,
+   "rules": {
+    "periods": {
+     "ok": false,
+     "why": "nets $9,759, $-1,455, $708, ?; all 2026 $-747"
+    },
+    "placebo": {
+     "ok": true,
+     "why": "side 0.0348, time 0.0398"
+    },
+    "sharpe": {
+     "ok": false,
+     "why": "DSR(n=1) 0.717 (approx), annual Sharpe 0.25"
+    },
+    "es": {
+     "ok": false,
+     "why": "ES all $-2,170"
+    },
+    "neighbours": {
+     "ok": true,
+     "why": "$5,460, $12,687"
+    },
+    "month_share": {
+     "ok": true,
+     "why": "32%"
+    }
+   },
+   "periods": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 467,
+     "per_week": 2.13,
+     "pf": 1.25,
+     "net": 9759.0,
+     "usd_month": 193.0,
+     "max_dd": 3096.0,
+     "win_pct": 50.1
+    },
+    {
+     "name": "2026H1",
+     "trades": 59,
+     "per_week": 2.28,
+     "pf": 0.79,
+     "net": -1455.0,
+     "usd_month": -245.0,
+     "max_dd": 2569.0,
+     "win_pct": 42.4
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 25,
+     "per_week": 1.62,
+     "pf": 1.41,
+     "net": 708.0,
+     "usd_month": 200.0,
+     "max_dd": 1103.0,
+     "win_pct": 60.0
+    },
+    {
+     "name": "FRESH Oct17-Dec22",
+     "trades": 19,
+     "per_week": 1.99,
+     "pf": 2.32,
+     "net": 2150.0,
+     "usd_month": 977.0,
+     "max_dd": 648.0,
+     "win_pct": 57.9
+    }
+   ],
+   "eval": {
+    "p50k": 29.8,
+    "days50k": 150,
+    "p25k": 38.0,
+    "days25k": 44,
+    "p_rapid25k": 38.0,
+    "days_rapid25k": 44
+   },
+   "corr_live": {
+    "lit_usd": -0.031,
+    "atlas_usd": -0.025,
+    "bots_usd": -0.035,
+    "days": 1292
+   },
+   "per_week": 2.13,
+   "pf_2125": 1.25,
+   "net_2125": 9759.0,
+   "usd_month_2125": 193.0,
+   "max_dd_2125": 3096.0,
+   "variants": 3,
+   "prop_note": "fits every MFFU account (intraday, flat 15:55)",
+   "es_detail": null,
+   "neighbours": null,
+   "adapted": [],
+   "lane_verdict": "FAIL"
+  },
+  {
+   "id": "T3",
+   "name": "Lunch-range break after 13:30 toward the late side",
+   "lane": "s-tod",
+   "failed": [
+    "periods",
+    "sharpe",
+    "es"
+   ],
+   "pass": false,
+   "candidate": true,
+   "cg1_all_six": false,
+   "rules": {
+    "periods": {
+     "ok": false,
+     "why": "nets $6,431, $-988, $-585, ?; all 2026 $-1,573"
+    },
+    "placebo": {
+     "ok": true,
+     "why": "side 0.0299, time 0.0149"
+    },
+    "sharpe": {
+     "ok": false,
+     "why": "DSR(n=1) 0.602 (approx), annual Sharpe 0.11"
+    },
+    "es": {
+     "ok": false,
+     "why": "ES all $-2,781"
+    },
+    "neighbours": {
+     "ok": true,
+     "why": "$8,809, $3,744"
+    },
+    "month_share": {
+     "ok": true,
+     "why": "29%"
+    }
+   },
+   "periods": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 392,
+     "per_week": 1.79,
+     "pf": 1.3,
+     "net": 6431.0,
+     "usd_month": 127.0,
+     "max_dd": 1734.0,
+     "win_pct": 52.3
+    },
+    {
+     "name": "2026H1",
+     "trades": 43,
+     "per_week": 1.66,
+     "pf": 0.75,
+     "net": -988.0,
+     "usd_month": -166.0,
+     "max_dd": 1572.0,
+     "win_pct": 46.5
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 23,
+     "per_week": 1.49,
+     "pf": 0.61,
+     "net": -585.0,
+     "usd_month": -165.0,
+     "max_dd": 1104.0,
+     "win_pct": 39.1
+    },
+    {
+     "name": "FRESH Oct17-Dec22",
+     "trades": 13,
+     "per_week": 1.36,
+     "pf": 1.59,
+     "net": 582.0,
+     "usd_month": 265.0,
+     "max_dd": 589.0,
+     "win_pct": 38.5
+    }
+   ],
+   "eval": {
+    "p50k": 30.6,
+    "days50k": 236,
+    "p25k": 42.5,
+    "days25k": 69,
+    "p_rapid25k": 42.5,
+    "days_rapid25k": 69
+   },
+   "corr_live": {
+    "lit_usd": 0.01,
+    "atlas_usd": -0.037,
+    "bots_usd": -0.026,
+    "days": 1292
+   },
+   "per_week": 1.79,
+   "pf_2125": 1.3,
+   "net_2125": 6431.0,
+   "usd_month_2125": 127.0,
+   "max_dd_2125": 1734.0,
+   "variants": 3,
+   "prop_note": "fits every MFFU account (intraday, flat 15:55)",
+   "es_detail": null,
+   "neighbours": null,
+   "adapted": [],
+   "lane_verdict": "FAIL"
+  },
+  {
    "id": "O1",
    "name": "London continuation into NY (London move >= 0.25 ATR -> with it at 09:30, stop beyond the London extreme, flat 15:55)",
    "lane": "s-overnight",
@@ -997,6 +1478,8 @@
     "neighbours"
    ],
    "pass": false,
+   "candidate": true,
+   "cg1_all_six": false,
    "rules": {
     "periods": {
      "ok": true,
@@ -1103,6 +1586,8 @@
     "sharpe"
    ],
    "pass": false,
+   "candidate": true,
+   "cg1_all_six": false,
    "rules": {
     "periods": {
      "ok": false,
@@ -1210,6 +1695,8 @@
     "neighbours"
    ],
    "pass": false,
+   "candidate": true,
+   "cg1_all_six": false,
    "rules": {
     "periods": {
      "ok": true,
@@ -1325,6 +1812,8 @@
     "month_share"
    ],
    "pass": false,
+   "candidate": true,
+   "cg1_all_six": false,
    "rules": {
     "periods": {
      "ok": false,
@@ -1432,6 +1921,8 @@
     "es"
    ],
    "pass": false,
+   "candidate": true,
+   "cg1_all_six": false,
    "rules": {
     "periods": {
      "ok": false,
@@ -1537,6 +2028,8 @@
     "month_share"
    ],
    "pass": false,
+   "candidate": true,
+   "cg1_all_six": false,
    "rules": {
     "periods": {
      "ok": false,
@@ -1634,6 +2127,113 @@
    "lane_verdict": "FAIL"
   },
   {
+   "id": "T6",
+   "name": "T1 on Thursdays only",
+   "lane": "s-tod",
+   "failed": [
+    "placebo",
+    "sharpe",
+    "es",
+    "month_share"
+   ],
+   "pass": false,
+   "candidate": true,
+   "cg1_all_six": false,
+   "rules": {
+    "periods": {
+     "ok": true,
+     "why": "nets $398, $476, $5, ?; all 2026 $481"
+    },
+    "placebo": {
+     "ok": false,
+     "why": "side 0.1393, time 0.1443"
+    },
+    "sharpe": {
+     "ok": false,
+     "why": "DSR(n=1) 0.328 (approx), annual Sharpe -0.20"
+    },
+    "es": {
+     "ok": false,
+     "why": "ES all $-367"
+    },
+    "neighbours": {
+     "ok": true,
+     "why": "$6,515, $1,937"
+    },
+    "month_share": {
+     "ok": false,
+     "why": "65%"
+    }
+   },
+   "periods": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 168,
+     "per_week": 0.77,
+     "pf": 1.04,
+     "net": 398.0,
+     "usd_month": 8.0,
+     "max_dd": 2168.0,
+     "win_pct": 49.4
+    },
+    {
+     "name": "2026H1",
+     "trades": 17,
+     "per_week": 0.66,
+     "pf": 1.4,
+     "net": 476.0,
+     "usd_month": 80.0,
+     "max_dd": 557.0,
+     "win_pct": 58.8
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 15,
+     "per_week": 0.97,
+     "pf": 1.01,
+     "net": 5.0,
+     "usd_month": 1.0,
+     "max_dd": 548.0,
+     "win_pct": 53.3
+    },
+    {
+     "name": "FRESH Oct17-Dec22",
+     "trades": 8,
+     "per_week": 0.84,
+     "pf": 6.78,
+     "net": 693.0,
+     "usd_month": 315.0,
+     "max_dd": 120.0,
+     "win_pct": 87.5
+    }
+   ],
+   "eval": {
+    "p50k": 10.7,
+    "days50k": 680,
+    "p25k": 36.9,
+    "days25k": 366,
+    "p_rapid25k": 36.9,
+    "days_rapid25k": 366
+   },
+   "corr_live": {
+    "lit_usd": -0.012,
+    "atlas_usd": 0.046,
+    "bots_usd": 0.033,
+    "days": 1292
+   },
+   "per_week": 0.77,
+   "pf_2125": 1.04,
+   "net_2125": 398.0,
+   "usd_month_2125": 8.0,
+   "max_dd_2125": 2168.0,
+   "variants": 3,
+   "prop_note": "fits every MFFU account (intraday, flat 15:55)",
+   "es_detail": null,
+   "neighbours": null,
+   "adapted": [],
+   "lane_verdict": "FAIL"
+  },
+  {
    "id": "PB-EMA_PULLBACK-onr-high",
    "name": "Playbook cell: EMA_PULLBACK when onr = high",
    "lane": "d-playbook",
@@ -1644,6 +2244,8 @@
     "neighbours"
    ],
    "pass": false,
+   "candidate": true,
+   "cg1_all_six": false,
    "rules": {
     "periods": {
      "ok": true,
@@ -1748,6 +2350,8 @@
     "neighbours"
    ],
    "pass": false,
+   "candidate": true,
+   "cg1_all_six": false,
    "rules": {
     "periods": {
      "ok": false,
@@ -1853,6 +2457,107 @@
    "lane_verdict": "FAIL"
   },
   {
+   "id": "COMBO-B",
+   "name": "book A + live ATLAS ($250 a trade)",
+   "lane": "s-combo",
+   "failed": [
+    "placebo",
+    "sharpe",
+    "es",
+    "neighbours",
+    "month_share"
+   ],
+   "pass": false,
+   "candidate": false,
+   "cg1_all_six": false,
+   "rules": {
+    "periods": {
+     "ok": true,
+     "why": "nets $72,467, $26,862, $10,506, $5,595; all 2026 $42,963"
+    },
+    "placebo": {
+     "ok": false,
+     "why": "side None, time None"
+    },
+    "sharpe": {
+     "ok": false,
+     "why": "missing"
+    },
+    "es": {
+     "ok": false,
+     "why": "missing"
+    },
+    "neighbours": {
+     "ok": false,
+     "why": "missing"
+    },
+    "month_share": {
+     "ok": false,
+     "why": "missing / total <= 0"
+    }
+   },
+   "periods": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 2671,
+     "per_week": 12.31,
+     "pf": 1.196,
+     "net": 72467.0,
+     "usd_month": 1403.0,
+     "max_dd": 9701.0,
+     "win_pct": 42.2
+    },
+    {
+     "name": "2026H1",
+     "trades": 282,
+     "per_week": 11.1,
+     "pf": 1.735,
+     "net": 26862.0,
+     "usd_month": 4442.0,
+     "max_dd": 4106.0,
+     "win_pct": 46.5
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 158,
+     "per_week": 10.13,
+     "pf": 1.556,
+     "net": 10506.0,
+     "usd_month": 2829.0,
+     "max_dd": 5367.0,
+     "win_pct": 47.5
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 81,
+     "per_week": 9.2,
+     "pf": 1.486,
+     "net": 5595.0,
+     "usd_month": 2670.0,
+     "max_dd": 1811.0,
+     "win_pct": 43.2
+    }
+   ],
+   "eval": {
+    "p50k": 37.2,
+    "days50k": 4.0,
+    "p25k": 36.5,
+    "days25k": 3.0
+   },
+   "corr_live": null,
+   "per_week": 12.31,
+   "pf_2125": 1.196,
+   "net_2125": 72467.0,
+   "usd_month_2125": 1403.0,
+   "max_dd_2125": 9701.0,
+   "variants": 5,
+   "prop_note": null,
+   "es_detail": null,
+   "neighbours": null,
+   "adapted": [],
+   "lane_verdict": "REPORT"
+  },
+  {
    "id": "RG-SLOPE_ONLY",
    "name": "Regime switch by 20-day slope / ATR20 only",
    "lane": "s-regime",
@@ -1864,6 +2569,8 @@
     "neighbours"
    ],
    "pass": false,
+   "candidate": true,
+   "cg1_all_six": false,
    "rules": {
     "periods": {
      "ok": false,
@@ -1969,6 +2676,107 @@
    "lane_verdict": "FAIL"
   },
   {
+   "id": "COMBO-B-",
+   "name": "A- + live ATLAS ($250 a trade)",
+   "lane": "s-combo",
+   "failed": [
+    "placebo",
+    "sharpe",
+    "es",
+    "neighbours",
+    "month_share"
+   ],
+   "pass": false,
+   "candidate": false,
+   "cg1_all_six": false,
+   "rules": {
+    "periods": {
+     "ok": true,
+     "why": "nets $48,636, $28,210, $9,338, $5,433; all 2026 $42,981"
+    },
+    "placebo": {
+     "ok": false,
+     "why": "side None, time None"
+    },
+    "sharpe": {
+     "ok": false,
+     "why": "missing"
+    },
+    "es": {
+     "ok": false,
+     "why": "missing"
+    },
+    "neighbours": {
+     "ok": false,
+     "why": "missing"
+    },
+    "month_share": {
+     "ok": false,
+     "why": "missing / total <= 0"
+    }
+   },
+   "periods": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 1911,
+     "per_week": 8.81,
+     "pf": 1.181,
+     "net": 48636.0,
+     "usd_month": 941.0,
+     "max_dd": 12551.0,
+     "win_pct": 40.3
+    },
+    {
+     "name": "2026H1",
+     "trades": 194,
+     "per_week": 7.64,
+     "pf": 2.259,
+     "net": 28210.0,
+     "usd_month": 4665.0,
+     "max_dd": 2576.0,
+     "win_pct": 50.5
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 101,
+     "per_week": 6.47,
+     "pf": 1.953,
+     "net": 9338.0,
+     "usd_month": 2514.0,
+     "max_dd": 3137.0,
+     "win_pct": 53.5
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 54,
+     "per_week": 6.14,
+     "pf": 1.706,
+     "net": 5433.0,
+     "usd_month": 2593.0,
+     "max_dd": 2016.0,
+     "win_pct": 42.6
+    }
+   ],
+   "eval": {
+    "p50k": 36.7,
+    "days50k": 5.0,
+    "p25k": 37.5,
+    "days25k": 4.0
+   },
+   "corr_live": null,
+   "per_week": 8.81,
+   "pf_2125": 1.181,
+   "net_2125": 48636.0,
+   "usd_month_2125": 941.0,
+   "max_dd_2125": 12551.0,
+   "variants": 5,
+   "prop_note": null,
+   "es_detail": null,
+   "neighbours": null,
+   "adapted": [],
+   "lane_verdict": "REPORT"
+  },
+  {
    "id": "RG-SWAPPED",
    "name": "Regime switch, families swapped (diagnostic)",
    "lane": "s-regime",
@@ -1980,6 +2788,8 @@
     "neighbours"
    ],
    "pass": false,
+   "candidate": true,
+   "cg1_all_six": false,
    "rules": {
     "periods": {
      "ok": false,
@@ -2096,6 +2906,8 @@
     "neighbours"
    ],
    "pass": false,
+   "candidate": true,
+   "cg1_all_six": false,
    "rules": {
     "periods": {
      "ok": false,
@@ -2212,6 +3024,8 @@
     "neighbours"
    ],
    "pass": false,
+   "candidate": true,
+   "cg1_all_six": false,
    "rules": {
     "periods": {
      "ok": false,
@@ -2305,6 +3119,114 @@
    "lane_verdict": null
   },
   {
+   "id": "T1",
+   "name": "Afternoon trade toward the late extreme, first-hour extreme as the stop (14:00)",
+   "lane": "s-tod",
+   "failed": [
+    "periods",
+    "placebo",
+    "sharpe",
+    "es",
+    "month_share"
+   ],
+   "pass": false,
+   "candidate": true,
+   "cg1_all_six": false,
+   "rules": {
+    "periods": {
+     "ok": false,
+     "why": "nets $3,266, $-147, $-844, ?; all 2026 $-991"
+    },
+    "placebo": {
+     "ok": false,
+     "why": "side 0.0149, time 0.1045"
+    },
+    "sharpe": {
+     "ok": false,
+     "why": "DSR(n=1) 0.316 (approx), annual Sharpe -0.21"
+    },
+    "es": {
+     "ok": false,
+     "why": "ES all $-2,526"
+    },
+    "neighbours": {
+     "ok": true,
+     "why": "$8,731, $3,670"
+    },
+    "month_share": {
+     "ok": false,
+     "why": "67%"
+    }
+   },
+   "periods": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 834,
+     "per_week": 3.8,
+     "pf": 1.07,
+     "net": 3266.0,
+     "usd_month": 65.0,
+     "max_dd": 8046.0,
+     "win_pct": 50.0
+    },
+    {
+     "name": "2026H1",
+     "trades": 101,
+     "per_week": 3.91,
+     "pf": 0.98,
+     "net": -147.0,
+     "usd_month": -25.0,
+     "max_dd": 2211.0,
+     "win_pct": 46.5
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 57,
+     "per_week": 3.69,
+     "pf": 0.78,
+     "net": -844.0,
+     "usd_month": -238.0,
+     "max_dd": 1305.0,
+     "win_pct": 47.4
+    },
+    {
+     "name": "FRESH Oct17-Dec22",
+     "trades": 37,
+     "per_week": 3.87,
+     "pf": 1.43,
+     "net": 1151.0,
+     "usd_month": 523.0,
+     "max_dd": 1029.0,
+     "win_pct": 59.5
+    }
+   ],
+   "eval": {
+    "p50k": 22.1,
+    "days50k": 207,
+    "p25k": 34.2,
+    "days25k": 86,
+    "p_rapid25k": 34.2,
+    "days_rapid25k": 86
+   },
+   "corr_live": {
+    "lit_usd": -0.008,
+    "atlas_usd": 0.039,
+    "bots_usd": 0.028,
+    "days": 1292
+   },
+   "per_week": 3.8,
+   "pf_2125": 1.07,
+   "net_2125": 3266.0,
+   "usd_month_2125": 65.0,
+   "max_dd_2125": 8046.0,
+   "variants": 3,
+   "prop_note": "fits every MFFU account (intraday, flat 15:55)",
+   "es_detail": null,
+   "neighbours": null,
+   "adapted": [],
+   "lane_verdict": "FAIL"
+  },
+  {
    "id": "PB-IB_EXT-vixchg-down",
    "name": "Playbook cell: IB_EXT when vixchg = down",
    "lane": "d-playbook",
@@ -2316,6 +3238,8 @@
     "neighbours"
    ],
    "pass": false,
+   "candidate": true,
+   "cg1_all_six": false,
    "rules": {
     "periods": {
      "ok": false,
@@ -2420,6 +3344,8 @@
     "month_share"
    ],
    "pass": false,
+   "candidate": true,
+   "cg1_all_six": false,
    "rules": {
     "periods": {
      "ok": true,
@@ -2524,6 +3450,8 @@
     "month_share"
    ],
    "pass": false,
+   "candidate": true,
+   "cg1_all_six": false,
    "rules": {
     "periods": {
      "ok": false,
@@ -2632,6 +3560,8 @@
     "month_share"
    ],
    "pass": false,
+   "candidate": true,
+   "cg1_all_six": false,
    "rules": {
     "periods": {
      "ok": false,
@@ -2738,6 +3668,8 @@
     "month_share"
    ],
    "pass": false,
+   "candidate": true,
+   "cg1_all_six": false,
    "rules": {
     "periods": {
      "ok": true,
@@ -2846,6 +3778,8 @@
     "neighbours"
    ],
    "pass": false,
+   "candidate": true,
+   "cg1_all_six": false,
    "rules": {
     "periods": {
      "ok": false,
@@ -2939,6 +3873,114 @@
    "lane_verdict": null
   },
   {
+   "id": "T5",
+   "name": "15:50 close-imbalance window: day move >= 1% -> with it 15:50 -> 16:00",
+   "lane": "s-tod",
+   "failed": [
+    "periods",
+    "placebo",
+    "sharpe",
+    "es",
+    "month_share"
+   ],
+   "pass": false,
+   "candidate": true,
+   "cg1_all_six": false,
+   "rules": {
+    "periods": {
+     "ok": false,
+     "why": "nets $-1,929, $-524, $-1,054, ?; all 2026 $-1,578"
+    },
+    "placebo": {
+     "ok": false,
+     "why": "side 0.6119, time 0.7015"
+    },
+    "sharpe": {
+     "ok": false,
+     "why": "DSR(n=1) 0.033 (approx), annual Sharpe -0.81"
+    },
+    "es": {
+     "ok": false,
+     "why": "ES all $-1"
+    },
+    "neighbours": {
+     "ok": true,
+     "why": "$1,730, $1,077"
+    },
+    "month_share": {
+     "ok": false,
+     "why": "missing / total <= 0"
+    }
+   },
+   "periods": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 250,
+     "per_week": 1.14,
+     "pf": 0.89,
+     "net": -1929.0,
+     "usd_month": -38.0,
+     "max_dd": 6866.0,
+     "win_pct": 44.4
+    },
+    {
+     "name": "2026H1",
+     "trades": 31,
+     "per_week": 1.2,
+     "pf": 0.75,
+     "net": -524.0,
+     "usd_month": -88.0,
+     "max_dd": 721.0,
+     "win_pct": 48.4
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 12,
+     "per_week": 0.78,
+     "pf": 0.23,
+     "net": -1054.0,
+     "usd_month": -297.0,
+     "max_dd": 1054.0,
+     "win_pct": 8.3
+    },
+    {
+     "name": "FRESH Oct17-Dec22",
+     "trades": 19,
+     "per_week": 1.99,
+     "pf": 2.14,
+     "net": 976.0,
+     "usd_month": 443.0,
+     "max_dd": 425.0,
+     "win_pct": 68.4
+    }
+   ],
+   "eval": {
+    "p50k": 20.2,
+    "days50k": 132,
+    "p25k": 30.4,
+    "days25k": 79,
+    "p_rapid25k": 30.4,
+    "days_rapid25k": 79
+   },
+   "corr_live": {
+    "lit_usd": 0.003,
+    "atlas_usd": -0.003,
+    "bots_usd": -0.001,
+    "days": 1292
+   },
+   "per_week": 1.14,
+   "pf_2125": 0.89,
+   "net_2125": -1929.0,
+   "usd_month_2125": -38.0,
+   "max_dd_2125": 6866.0,
+   "variants": 3,
+   "prop_note": "fits every MFFU account (intraday, flat 16:00 before MFFU's 16:10 auto-close; the live bot's 15:55 flat would need a 16:00 exit)",
+   "es_detail": null,
+   "neighbours": null,
+   "adapted": [],
+   "lane_verdict": "FAIL"
+  },
+  {
    "id": "S2",
    "name": "Turtle Soup Plus One daily, held 4 days",
    "lane": "s-raschke",
@@ -2950,6 +3992,8 @@
     "month_share"
    ],
    "pass": false,
+   "candidate": true,
+   "cg1_all_six": false,
    "rules": {
     "periods": {
      "ok": false,
@@ -3056,6 +4100,8 @@
     "neighbours"
    ],
    "pass": false,
+   "candidate": true,
+   "cg1_all_six": false,
    "rules": {
     "periods": {
      "ok": false,
@@ -3162,6 +4208,8 @@
     "month_share"
    ],
    "pass": false,
+   "candidate": true,
+   "cg1_all_six": false,
    "rules": {
     "periods": {
      "ok": false,
@@ -3270,6 +4318,8 @@
     "month_share"
    ],
    "pass": false,
+   "candidate": true,
+   "cg1_all_six": false,
    "rules": {
     "periods": {
      "ok": false,
@@ -3365,6 +4415,103 @@
    "lane_verdict": "FAIL"
   },
   {
+   "id": "COMBO-A+",
+   "name": "neighbour A+ (cap 0.40) = O5 + ACDA + DUAL + S4-5m + ACDC",
+   "lane": "s-combo",
+   "failed": [
+    "periods",
+    "placebo",
+    "sharpe",
+    "es",
+    "neighbours",
+    "month_share"
+   ],
+   "pass": false,
+   "candidate": false,
+   "cg1_all_six": false,
+   "rules": {
+    "periods": {
+     "ok": false,
+     "why": "nets $55,558, $4,882, $-1,060, $2,503; all 2026 $6,325"
+    },
+    "placebo": {
+     "ok": false,
+     "why": "side None, time None"
+    },
+    "sharpe": {
+     "ok": false,
+     "why": "missing"
+    },
+    "es": {
+     "ok": false,
+     "why": "missing"
+    },
+    "neighbours": {
+     "ok": false,
+     "why": "missing"
+    },
+    "month_share": {
+     "ok": false,
+     "why": "missing / total <= 0"
+    }
+   },
+   "periods": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 1984,
+     "per_week": 9.14,
+     "pf": 1.287,
+     "net": 55558.0,
+     "usd_month": 1075.0,
+     "max_dd": 5254.0,
+     "win_pct": 49.1
+    },
+    {
+     "name": "2026H1",
+     "trades": 201,
+     "per_week": 7.91,
+     "pf": 1.289,
+     "net": 4882.0,
+     "usd_month": 807.0,
+     "max_dd": 2296.0,
+     "win_pct": 50.7
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 130,
+     "per_week": 8.33,
+     "pf": 0.909,
+     "net": -1060.0,
+     "usd_month": -285.0,
+     "max_dd": 4086.0,
+     "win_pct": 46.9
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 69,
+     "per_week": 7.84,
+     "pf": 1.425,
+     "net": 2503.0,
+     "usd_month": 1195.0,
+     "max_dd": 970.0,
+     "win_pct": 52.2
+    }
+   ],
+   "eval": null,
+   "corr_live": null,
+   "per_week": 9.14,
+   "pf_2125": 1.287,
+   "net_2125": 55558.0,
+   "usd_month_2125": 1075.0,
+   "max_dd_2125": 5254.0,
+   "variants": 5,
+   "prop_note": null,
+   "es_detail": null,
+   "neighbours": null,
+   "adapted": [],
+   "lane_verdict": "SENSITIVITY"
+  },
+  {
    "id": "T1i",
    "name": "Taylor buy / short-sell day, day-flat",
    "lane": "s-raschke",
@@ -3377,6 +4524,8 @@
     "month_share"
    ],
    "pass": false,
+   "candidate": true,
+   "cg1_all_six": false,
    "rules": {
     "periods": {
      "ok": false,
@@ -3484,6 +4633,8 @@
     "month_share"
    ],
    "pass": false,
+   "candidate": true,
+   "cg1_all_six": false,
    "rules": {
     "periods": {
      "ok": false,
@@ -3591,6 +4742,8 @@
     "month_share"
    ],
    "pass": false,
+   "candidate": true,
+   "cg1_all_six": false,
    "rules": {
     "periods": {
      "ok": false,
@@ -3698,6 +4851,8 @@
     "month_share"
    ],
    "pass": false,
+   "candidate": true,
+   "cg1_all_six": false,
    "rules": {
     "periods": {
      "ok": false,
@@ -3805,6 +4960,8 @@
     "month_share"
    ],
    "pass": false,
+   "candidate": true,
+   "cg1_all_six": false,
    "rules": {
     "periods": {
      "ok": false,
@@ -3914,6 +5071,8 @@
     "month_share"
    ],
    "pass": false,
+   "candidate": true,
+   "cg1_all_six": false,
    "rules": {
     "periods": {
      "ok": false,
@@ -4021,6 +5180,8 @@
     "month_share"
    ],
    "pass": false,
+   "candidate": true,
+   "cg1_all_six": false,
    "rules": {
     "periods": {
      "ok": false,
@@ -4116,6 +5277,115 @@
    "lane_verdict": "FAIL"
   },
   {
+   "id": "T2",
+   "name": "Afternoon drift with the day from the open (14:00 -> 15:55)",
+   "lane": "s-tod",
+   "failed": [
+    "periods",
+    "placebo",
+    "sharpe",
+    "es",
+    "neighbours",
+    "month_share"
+   ],
+   "pass": false,
+   "candidate": true,
+   "cg1_all_six": false,
+   "rules": {
+    "periods": {
+     "ok": false,
+     "why": "nets $-4,419, $4,157, $-1,158, ?; all 2026 $2,999"
+    },
+    "placebo": {
+     "ok": false,
+     "why": "side 0.1393, time 0.2637"
+    },
+    "sharpe": {
+     "ok": false,
+     "why": "DSR(n=1) 0.099 (approx), annual Sharpe -0.57"
+    },
+    "es": {
+     "ok": false,
+     "why": "ES all $-7,667"
+    },
+    "neighbours": {
+     "ok": false,
+     "why": "$18,486, $-393"
+    },
+    "month_share": {
+     "ok": false,
+     "why": "missing / total <= 0"
+    }
+   },
+   "periods": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 1031,
+     "per_week": 4.7,
+     "pf": 0.96,
+     "net": -4419.0,
+     "usd_month": -88.0,
+     "max_dd": 14332.0,
+     "win_pct": 41.7
+    },
+    {
+     "name": "2026H1",
+     "trades": 123,
+     "per_week": 4.76,
+     "pf": 1.35,
+     "net": 4157.0,
+     "usd_month": 699.0,
+     "max_dd": 1796.0,
+     "win_pct": 40.7
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 76,
+     "per_week": 4.93,
+     "pf": 0.81,
+     "net": -1158.0,
+     "usd_month": -326.0,
+     "max_dd": 2371.0,
+     "win_pct": 46.1
+    },
+    {
+     "name": "FRESH Oct17-Dec22",
+     "trades": 45,
+     "per_week": 4.7,
+     "pf": 0.8,
+     "net": -846.0,
+     "usd_month": -384.0,
+     "max_dd": 2208.0,
+     "win_pct": 46.7
+    }
+   ],
+   "eval": {
+    "p50k": 25.5,
+    "days50k": 40,
+    "p25k": 23.1,
+    "days25k": 12,
+    "p_rapid25k": 23.1,
+    "days_rapid25k": 12
+   },
+   "corr_live": {
+    "lit_usd": 0.011,
+    "atlas_usd": 0.004,
+    "bots_usd": 0.009,
+    "days": 1292
+   },
+   "per_week": 4.7,
+   "pf_2125": 0.96,
+   "net_2125": -4419.0,
+   "usd_month_2125": -88.0,
+   "max_dd_2125": 14332.0,
+   "variants": 3,
+   "prop_note": "fits every MFFU account (intraday, flat 15:55)",
+   "es_detail": null,
+   "neighbours": null,
+   "adapted": [],
+   "lane_verdict": "FAIL"
+  },
+  {
    "id": "O7",
    "name": "ON extreme as the NY target (10:00, neither ON extreme taken -> toward the nearer one, target = it)",
    "lane": "s-overnight",
@@ -4128,6 +5398,8 @@
     "month_share"
    ],
    "pass": false,
+   "candidate": true,
+   "cg1_all_six": false,
    "rules": {
     "periods": {
      "ok": false,
@@ -4237,6 +5509,8 @@
     "month_share"
    ],
    "pass": false,
+   "candidate": true,
+   "cg1_all_six": false,
    "rules": {
     "periods": {
      "ok": false,
@@ -4334,6 +5608,115 @@
    "lane_verdict": "FAIL"
   },
   {
+   "id": "T4",
+   "name": "First-30-min direction (RTH only) traded 14:00 -> 15:55",
+   "lane": "s-tod",
+   "failed": [
+    "periods",
+    "placebo",
+    "sharpe",
+    "es",
+    "neighbours",
+    "month_share"
+   ],
+   "pass": false,
+   "candidate": true,
+   "cg1_all_six": false,
+   "rules": {
+    "periods": {
+     "ok": false,
+     "why": "nets $-14,898, $6,730, $-804, ?; all 2026 $5,926"
+    },
+    "placebo": {
+     "ok": false,
+     "why": "side 0.5423, time 0.4577"
+    },
+    "sharpe": {
+     "ok": false,
+     "why": "DSR(n=1) 0.019 (approx), annual Sharpe -0.92"
+    },
+    "es": {
+     "ok": false,
+     "why": "ES all $-9,433"
+    },
+    "neighbours": {
+     "ok": false,
+     "why": "$2,567, $-4,867"
+    },
+    "month_share": {
+     "ok": false,
+     "why": "missing / total <= 0"
+    }
+   },
+   "periods": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 1031,
+     "per_week": 4.7,
+     "pf": 0.88,
+     "net": -14898.0,
+     "usd_month": -295.0,
+     "max_dd": 17077.0,
+     "win_pct": 38.4
+    },
+    {
+     "name": "2026H1",
+     "trades": 123,
+     "per_week": 4.76,
+     "pf": 1.59,
+     "net": 6730.0,
+     "usd_month": 1132.0,
+     "max_dd": 1611.0,
+     "win_pct": 44.7
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 76,
+     "per_week": 4.93,
+     "pf": 0.87,
+     "net": -804.0,
+     "usd_month": -226.0,
+     "max_dd": 2673.0,
+     "win_pct": 42.1
+    },
+    {
+     "name": "FRESH Oct17-Dec22",
+     "trades": 45,
+     "per_week": 4.7,
+     "pf": 0.58,
+     "net": -2134.0,
+     "usd_month": -969.0,
+     "max_dd": 2175.0,
+     "win_pct": 42.2
+    }
+   ],
+   "eval": {
+    "p50k": 17.1,
+    "days50k": 28,
+    "p25k": 18.6,
+    "days25k": 10,
+    "p_rapid25k": 18.6,
+    "days_rapid25k": 10
+   },
+   "corr_live": {
+    "lit_usd": 0.001,
+    "atlas_usd": -0.008,
+    "bots_usd": -0.007,
+    "days": 1292
+   },
+   "per_week": 4.7,
+   "pf_2125": 0.88,
+   "net_2125": -14898.0,
+   "usd_month_2125": -295.0,
+   "max_dd_2125": 17077.0,
+   "variants": 3,
+   "prop_note": "fits every MFFU account (intraday, flat 15:55)",
+   "es_detail": null,
+   "neighbours": null,
+   "adapted": [],
+   "lane_verdict": "FAIL"
+  },
+  {
    "id": "E0",
    "name": "ATLAS only on event days (derived from quant/events V1, 12-20; no run)",
    "lane": "s-events",
@@ -4346,6 +5729,8 @@
     "month_share"
    ],
    "pass": false,
+   "candidate": true,
+   "cg1_all_six": false,
    "rules": {
     "periods": {
      "ok": false,
