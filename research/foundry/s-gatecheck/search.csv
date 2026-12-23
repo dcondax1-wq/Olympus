@@ -1,0 +1,721 @@
+periods,placebo,dsr,es,neighbours,month,false_pass_worst,power_real
+"strict (net>0, PF>=1.15 each)",none,none,none,both net>0 2021-25,none,0.5,12.4
+"strict (net>0, PF>=1.15 each)",none,none,none,both net>0 2021-25,best month <=40%,0.5,12.4
+"strict (net>0, PF>=1.15 each)",none,none,ES net>0 all ES data,both net>0 2021-25,none,0.2,10.1
+"strict (net>0, PF>=1.15 each)",none,none,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.2,10.1
+"strict (net>0, PF>=1.15 each)",none,none,ES net>0 2021-25 part,both net>0 2021-25,none,0.1,8.5
+"strict (net>0, PF>=1.15 each)",none,none,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.1,8.5
+"strict (net>0, PF>=1.15 each)",none,DSR n=1 >=0.95,none,both net>0 2021-25,none,0.4,12.2
+"strict (net>0, PF>=1.15 each)",none,DSR n=1 >=0.95,none,both net>0 2021-25,best month <=40%,0.4,12.2
+"strict (net>0, PF>=1.15 each)",none,DSR n=1 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.2,9.9
+"strict (net>0, PF>=1.15 each)",none,DSR n=1 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.2,9.9
+"strict (net>0, PF>=1.15 each)",none,DSR n=1 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.1,8.4
+"strict (net>0, PF>=1.15 each)",none,DSR n=1 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.1,8.4
+"strict (net>0, PF>=1.15 each)",none,DSR n=11 >=0.95,none,both net>0 2021-25,none,0.0,5.9
+"strict (net>0, PF>=1.15 each)",none,DSR n=11 >=0.95,none,both net>0 2021-25,best month <=40%,0.0,5.9
+"strict (net>0, PF>=1.15 each)",none,DSR n=11 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.0,5.0
+"strict (net>0, PF>=1.15 each)",none,DSR n=11 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.0,5.0
+"strict (net>0, PF>=1.15 each)",none,DSR n=11 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.0,4.1
+"strict (net>0, PF>=1.15 each)",none,DSR n=11 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.0,4.1
+"strict (net>0, PF>=1.15 each)",none,DSR n=128 >=0.95,none,both net>0 2021-25,none,0.0,1.4
+"strict (net>0, PF>=1.15 each)",none,DSR n=128 >=0.95,none,both net>0 2021-25,best month <=40%,0.0,1.4
+"strict (net>0, PF>=1.15 each)",none,DSR n=128 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.0,1.3
+"strict (net>0, PF>=1.15 each)",none,DSR n=128 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.0,1.3
+"strict (net>0, PF>=1.15 each)",none,DSR n=128 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.0,1.0
+"strict (net>0, PF>=1.15 each)",none,DSR n=128 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.0,1.0
+"strict (net>0, PF>=1.15 each)",none,DSR n=1405 >=0.95,none,both net>0 2021-25,none,0.0,0.4
+"strict (net>0, PF>=1.15 each)",none,DSR n=1405 >=0.95,none,both net>0 2021-25,best month <=40%,0.0,0.4
+"strict (net>0, PF>=1.15 each)",none,DSR n=1405 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.0,0.4
+"strict (net>0, PF>=1.15 each)",none,DSR n=1405 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.0,0.4
+"strict (net>0, PF>=1.15 each)",none,DSR n=1405 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.0,0.4
+"strict (net>0, PF>=1.15 each)",none,DSR n=1405 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.0,0.4
+"strict (net>0, PF>=1.15 each)",side<=0.05 and time<=0.05 (raw),none,none,both net>0 2021-25,none,0.3,12.3
+"strict (net>0, PF>=1.15 each)",side<=0.05 and time<=0.05 (raw),none,none,both net>0 2021-25,best month <=40%,0.3,12.2
+"strict (net>0, PF>=1.15 each)",side<=0.05 and time<=0.05 (raw),none,ES net>0 all ES data,both net>0 2021-25,none,0.2,10.0
+"strict (net>0, PF>=1.15 each)",side<=0.05 and time<=0.05 (raw),none,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.2,10.0
+"strict (net>0, PF>=1.15 each)",side<=0.05 and time<=0.05 (raw),none,ES net>0 2021-25 part,both net>0 2021-25,none,0.1,8.4
+"strict (net>0, PF>=1.15 each)",side<=0.05 and time<=0.05 (raw),none,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.1,8.4
+"strict (net>0, PF>=1.15 each)",side<=0.05 and time<=0.05 (raw),DSR n=1 >=0.95,none,both net>0 2021-25,none,0.3,12.2
+"strict (net>0, PF>=1.15 each)",side<=0.05 and time<=0.05 (raw),DSR n=1 >=0.95,none,both net>0 2021-25,best month <=40%,0.3,12.1
+"strict (net>0, PF>=1.15 each)",side<=0.05 and time<=0.05 (raw),DSR n=1 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.2,9.9
+"strict (net>0, PF>=1.15 each)",side<=0.05 and time<=0.05 (raw),DSR n=1 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.2,9.9
+"strict (net>0, PF>=1.15 each)",side<=0.05 and time<=0.05 (raw),DSR n=1 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.1,8.4
+"strict (net>0, PF>=1.15 each)",side<=0.05 and time<=0.05 (raw),DSR n=1 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.1,8.4
+"strict (net>0, PF>=1.15 each)",side<=0.05 and time<=0.05 (raw),DSR n=11 >=0.95,none,both net>0 2021-25,none,0.0,5.9
+"strict (net>0, PF>=1.15 each)",side<=0.05 and time<=0.05 (raw),DSR n=11 >=0.95,none,both net>0 2021-25,best month <=40%,0.0,5.9
+"strict (net>0, PF>=1.15 each)",side<=0.05 and time<=0.05 (raw),DSR n=11 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.0,5.0
+"strict (net>0, PF>=1.15 each)",side<=0.05 and time<=0.05 (raw),DSR n=11 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.0,5.0
+"strict (net>0, PF>=1.15 each)",side<=0.05 and time<=0.05 (raw),DSR n=11 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.0,4.1
+"strict (net>0, PF>=1.15 each)",side<=0.05 and time<=0.05 (raw),DSR n=11 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.0,4.1
+"strict (net>0, PF>=1.15 each)",side<=0.05 and time<=0.05 (raw),DSR n=128 >=0.95,none,both net>0 2021-25,none,0.0,1.4
+"strict (net>0, PF>=1.15 each)",side<=0.05 and time<=0.05 (raw),DSR n=128 >=0.95,none,both net>0 2021-25,best month <=40%,0.0,1.4
+"strict (net>0, PF>=1.15 each)",side<=0.05 and time<=0.05 (raw),DSR n=128 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.0,1.3
+"strict (net>0, PF>=1.15 each)",side<=0.05 and time<=0.05 (raw),DSR n=128 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.0,1.3
+"strict (net>0, PF>=1.15 each)",side<=0.05 and time<=0.05 (raw),DSR n=128 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.0,1.0
+"strict (net>0, PF>=1.15 each)",side<=0.05 and time<=0.05 (raw),DSR n=128 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.0,1.0
+"strict (net>0, PF>=1.15 each)",side<=0.05 and time<=0.05 (raw),DSR n=1405 >=0.95,none,both net>0 2021-25,none,0.0,0.4
+"strict (net>0, PF>=1.15 each)",side<=0.05 and time<=0.05 (raw),DSR n=1405 >=0.95,none,both net>0 2021-25,best month <=40%,0.0,0.4
+"strict (net>0, PF>=1.15 each)",side<=0.05 and time<=0.05 (raw),DSR n=1405 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.0,0.4
+"strict (net>0, PF>=1.15 each)",side<=0.05 and time<=0.05 (raw),DSR n=1405 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.0,0.4
+"strict (net>0, PF>=1.15 each)",side<=0.05 and time<=0.05 (raw),DSR n=1405 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.0,0.4
+"strict (net>0, PF>=1.15 each)",side<=0.05 and time<=0.05 (raw),DSR n=1405 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.0,0.4
+"strict (net>0, PF>=1.15 each)",side<=0.10 and time<=0.10 (raw),none,none,both net>0 2021-25,none,0.4,12.4
+"strict (net>0, PF>=1.15 each)",side<=0.10 and time<=0.10 (raw),none,none,both net>0 2021-25,best month <=40%,0.4,12.4
+"strict (net>0, PF>=1.15 each)",side<=0.10 and time<=0.10 (raw),none,ES net>0 all ES data,both net>0 2021-25,none,0.2,10.1
+"strict (net>0, PF>=1.15 each)",side<=0.10 and time<=0.10 (raw),none,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.2,10.1
+"strict (net>0, PF>=1.15 each)",side<=0.10 and time<=0.10 (raw),none,ES net>0 2021-25 part,both net>0 2021-25,none,0.1,8.4
+"strict (net>0, PF>=1.15 each)",side<=0.10 and time<=0.10 (raw),none,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.1,8.4
+"strict (net>0, PF>=1.15 each)",side<=0.10 and time<=0.10 (raw),DSR n=1 >=0.95,none,both net>0 2021-25,none,0.4,12.2
+"strict (net>0, PF>=1.15 each)",side<=0.10 and time<=0.10 (raw),DSR n=1 >=0.95,none,both net>0 2021-25,best month <=40%,0.4,12.2
+"strict (net>0, PF>=1.15 each)",side<=0.10 and time<=0.10 (raw),DSR n=1 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.2,9.9
+"strict (net>0, PF>=1.15 each)",side<=0.10 and time<=0.10 (raw),DSR n=1 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.2,9.9
+"strict (net>0, PF>=1.15 each)",side<=0.10 and time<=0.10 (raw),DSR n=1 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.1,8.4
+"strict (net>0, PF>=1.15 each)",side<=0.10 and time<=0.10 (raw),DSR n=1 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.1,8.4
+"strict (net>0, PF>=1.15 each)",side<=0.10 and time<=0.10 (raw),DSR n=11 >=0.95,none,both net>0 2021-25,none,0.0,5.9
+"strict (net>0, PF>=1.15 each)",side<=0.10 and time<=0.10 (raw),DSR n=11 >=0.95,none,both net>0 2021-25,best month <=40%,0.0,5.9
+"strict (net>0, PF>=1.15 each)",side<=0.10 and time<=0.10 (raw),DSR n=11 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.0,5.0
+"strict (net>0, PF>=1.15 each)",side<=0.10 and time<=0.10 (raw),DSR n=11 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.0,5.0
+"strict (net>0, PF>=1.15 each)",side<=0.10 and time<=0.10 (raw),DSR n=11 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.0,4.1
+"strict (net>0, PF>=1.15 each)",side<=0.10 and time<=0.10 (raw),DSR n=11 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.0,4.1
+"strict (net>0, PF>=1.15 each)",side<=0.10 and time<=0.10 (raw),DSR n=128 >=0.95,none,both net>0 2021-25,none,0.0,1.4
+"strict (net>0, PF>=1.15 each)",side<=0.10 and time<=0.10 (raw),DSR n=128 >=0.95,none,both net>0 2021-25,best month <=40%,0.0,1.4
+"strict (net>0, PF>=1.15 each)",side<=0.10 and time<=0.10 (raw),DSR n=128 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.0,1.3
+"strict (net>0, PF>=1.15 each)",side<=0.10 and time<=0.10 (raw),DSR n=128 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.0,1.3
+"strict (net>0, PF>=1.15 each)",side<=0.10 and time<=0.10 (raw),DSR n=128 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.0,1.0
+"strict (net>0, PF>=1.15 each)",side<=0.10 and time<=0.10 (raw),DSR n=128 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.0,1.0
+"strict (net>0, PF>=1.15 each)",side<=0.10 and time<=0.10 (raw),DSR n=1405 >=0.95,none,both net>0 2021-25,none,0.0,0.4
+"strict (net>0, PF>=1.15 each)",side<=0.10 and time<=0.10 (raw),DSR n=1405 >=0.95,none,both net>0 2021-25,best month <=40%,0.0,0.4
+"strict (net>0, PF>=1.15 each)",side<=0.10 and time<=0.10 (raw),DSR n=1405 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.0,0.4
+"strict (net>0, PF>=1.15 each)",side<=0.10 and time<=0.10 (raw),DSR n=1405 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.0,0.4
+"strict (net>0, PF>=1.15 each)",side<=0.10 and time<=0.10 (raw),DSR n=1405 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.0,0.4
+"strict (net>0, PF>=1.15 each)",side<=0.10 and time<=0.10 (raw),DSR n=1405 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.0,0.4
+"strict (net>0, PF>=1.15 each)",side<=0.05 or time<=0.05 (raw),none,none,both net>0 2021-25,none,0.5,12.3
+"strict (net>0, PF>=1.15 each)",side<=0.05 or time<=0.05 (raw),none,none,both net>0 2021-25,best month <=40%,0.5,12.3
+"strict (net>0, PF>=1.15 each)",side<=0.05 or time<=0.05 (raw),none,ES net>0 all ES data,both net>0 2021-25,none,0.2,10.0
+"strict (net>0, PF>=1.15 each)",side<=0.05 or time<=0.05 (raw),none,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.2,10.0
+"strict (net>0, PF>=1.15 each)",side<=0.05 or time<=0.05 (raw),none,ES net>0 2021-25 part,both net>0 2021-25,none,0.1,8.4
+"strict (net>0, PF>=1.15 each)",side<=0.05 or time<=0.05 (raw),none,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.1,8.4
+"strict (net>0, PF>=1.15 each)",side<=0.05 or time<=0.05 (raw),DSR n=1 >=0.95,none,both net>0 2021-25,none,0.4,12.2
+"strict (net>0, PF>=1.15 each)",side<=0.05 or time<=0.05 (raw),DSR n=1 >=0.95,none,both net>0 2021-25,best month <=40%,0.4,12.2
+"strict (net>0, PF>=1.15 each)",side<=0.05 or time<=0.05 (raw),DSR n=1 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.2,9.9
+"strict (net>0, PF>=1.15 each)",side<=0.05 or time<=0.05 (raw),DSR n=1 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.2,9.9
+"strict (net>0, PF>=1.15 each)",side<=0.05 or time<=0.05 (raw),DSR n=1 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.1,8.4
+"strict (net>0, PF>=1.15 each)",side<=0.05 or time<=0.05 (raw),DSR n=1 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.1,8.4
+"strict (net>0, PF>=1.15 each)",side<=0.05 or time<=0.05 (raw),DSR n=11 >=0.95,none,both net>0 2021-25,none,0.0,5.9
+"strict (net>0, PF>=1.15 each)",side<=0.05 or time<=0.05 (raw),DSR n=11 >=0.95,none,both net>0 2021-25,best month <=40%,0.0,5.9
+"strict (net>0, PF>=1.15 each)",side<=0.05 or time<=0.05 (raw),DSR n=11 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.0,5.0
+"strict (net>0, PF>=1.15 each)",side<=0.05 or time<=0.05 (raw),DSR n=11 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.0,5.0
+"strict (net>0, PF>=1.15 each)",side<=0.05 or time<=0.05 (raw),DSR n=11 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.0,4.1
+"strict (net>0, PF>=1.15 each)",side<=0.05 or time<=0.05 (raw),DSR n=11 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.0,4.1
+"strict (net>0, PF>=1.15 each)",side<=0.05 or time<=0.05 (raw),DSR n=128 >=0.95,none,both net>0 2021-25,none,0.0,1.4
+"strict (net>0, PF>=1.15 each)",side<=0.05 or time<=0.05 (raw),DSR n=128 >=0.95,none,both net>0 2021-25,best month <=40%,0.0,1.4
+"strict (net>0, PF>=1.15 each)",side<=0.05 or time<=0.05 (raw),DSR n=128 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.0,1.3
+"strict (net>0, PF>=1.15 each)",side<=0.05 or time<=0.05 (raw),DSR n=128 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.0,1.3
+"strict (net>0, PF>=1.15 each)",side<=0.05 or time<=0.05 (raw),DSR n=128 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.0,1.0
+"strict (net>0, PF>=1.15 each)",side<=0.05 or time<=0.05 (raw),DSR n=128 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.0,1.0
+"strict (net>0, PF>=1.15 each)",side<=0.05 or time<=0.05 (raw),DSR n=1405 >=0.95,none,both net>0 2021-25,none,0.0,0.4
+"strict (net>0, PF>=1.15 each)",side<=0.05 or time<=0.05 (raw),DSR n=1405 >=0.95,none,both net>0 2021-25,best month <=40%,0.0,0.4
+"strict (net>0, PF>=1.15 each)",side<=0.05 or time<=0.05 (raw),DSR n=1405 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.0,0.4
+"strict (net>0, PF>=1.15 each)",side<=0.05 or time<=0.05 (raw),DSR n=1405 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.0,0.4
+"strict (net>0, PF>=1.15 each)",side<=0.05 or time<=0.05 (raw),DSR n=1405 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.0,0.4
+"strict (net>0, PF>=1.15 each)",side<=0.05 or time<=0.05 (raw),DSR n=1405 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.0,0.4
+net>0 each,none,none,none,both net>0 2021-25,none,3.39,27.5
+net>0 each,none,none,none,both net>0 2021-25,best month <=40%,3.09,27.2
+net>0 each,none,none,ES net>0 all ES data,both net>0 2021-25,none,1.7,22.1
+net>0 each,none,none,ES net>0 all ES data,both net>0 2021-25,best month <=40%,1.4,21.8
+net>0 each,none,none,ES net>0 2021-25 part,both net>0 2021-25,none,1.6,18.7
+net>0 each,none,none,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,1.3,18.4
+net>0 each,none,DSR n=1 >=0.95,none,both net>0 2021-25,none,1.9,25.0
+net>0 each,none,DSR n=1 >=0.95,none,both net>0 2021-25,best month <=40%,1.9,25.0
+net>0 each,none,DSR n=1 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.7,20.2
+net>0 each,none,DSR n=1 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.7,20.2
+net>0 each,none,DSR n=1 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.7,17.1
+net>0 each,none,DSR n=1 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.7,17.1
+net>0 each,none,DSR n=11 >=0.95,none,both net>0 2021-25,none,0.0,9.1
+net>0 each,none,DSR n=11 >=0.95,none,both net>0 2021-25,best month <=40%,0.0,9.1
+net>0 each,none,DSR n=11 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.0,7.7
+net>0 each,none,DSR n=11 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.0,7.7
+net>0 each,none,DSR n=11 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.0,6.5
+net>0 each,none,DSR n=11 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.0,6.5
+net>0 each,none,DSR n=128 >=0.95,none,both net>0 2021-25,none,0.0,1.8
+net>0 each,none,DSR n=128 >=0.95,none,both net>0 2021-25,best month <=40%,0.0,1.8
+net>0 each,none,DSR n=128 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.0,1.6
+net>0 each,none,DSR n=128 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.0,1.6
+net>0 each,none,DSR n=128 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.0,1.4
+net>0 each,none,DSR n=128 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.0,1.4
+net>0 each,none,DSR n=1405 >=0.95,none,both net>0 2021-25,none,0.0,0.5
+net>0 each,none,DSR n=1405 >=0.95,none,both net>0 2021-25,best month <=40%,0.0,0.5
+net>0 each,none,DSR n=1405 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.0,0.4
+net>0 each,none,DSR n=1405 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.0,0.4
+net>0 each,none,DSR n=1405 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.0,0.4
+net>0 each,none,DSR n=1405 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.0,0.4
+net>0 each,side<=0.05 and time<=0.05 (raw),none,none,both net>0 2021-25,none,3.09,26.0
+net>0 each,side<=0.05 and time<=0.05 (raw),none,none,both net>0 2021-25,best month <=40%,2.99,25.9
+net>0 each,side<=0.05 and time<=0.05 (raw),none,ES net>0 all ES data,both net>0 2021-25,none,0.7,20.9
+net>0 each,side<=0.05 and time<=0.05 (raw),none,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.7,20.9
+net>0 each,side<=0.05 and time<=0.05 (raw),none,ES net>0 2021-25 part,both net>0 2021-25,none,0.6,17.7
+net>0 each,side<=0.05 and time<=0.05 (raw),none,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.6,17.7
+net>0 each,side<=0.05 and time<=0.05 (raw),DSR n=1 >=0.95,none,both net>0 2021-25,none,1.8,24.7
+net>0 each,side<=0.05 and time<=0.05 (raw),DSR n=1 >=0.95,none,both net>0 2021-25,best month <=40%,1.8,24.7
+net>0 each,side<=0.05 and time<=0.05 (raw),DSR n=1 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.6,20.0
+net>0 each,side<=0.05 and time<=0.05 (raw),DSR n=1 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.6,20.0
+net>0 each,side<=0.05 and time<=0.05 (raw),DSR n=1 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.5,17.0
+net>0 each,side<=0.05 and time<=0.05 (raw),DSR n=1 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.5,17.0
+net>0 each,side<=0.05 and time<=0.05 (raw),DSR n=11 >=0.95,none,both net>0 2021-25,none,0.0,9.1
+net>0 each,side<=0.05 and time<=0.05 (raw),DSR n=11 >=0.95,none,both net>0 2021-25,best month <=40%,0.0,9.1
+net>0 each,side<=0.05 and time<=0.05 (raw),DSR n=11 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.0,7.7
+net>0 each,side<=0.05 and time<=0.05 (raw),DSR n=11 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.0,7.7
+net>0 each,side<=0.05 and time<=0.05 (raw),DSR n=11 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.0,6.5
+net>0 each,side<=0.05 and time<=0.05 (raw),DSR n=11 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.0,6.5
+net>0 each,side<=0.05 and time<=0.05 (raw),DSR n=128 >=0.95,none,both net>0 2021-25,none,0.0,1.8
+net>0 each,side<=0.05 and time<=0.05 (raw),DSR n=128 >=0.95,none,both net>0 2021-25,best month <=40%,0.0,1.8
+net>0 each,side<=0.05 and time<=0.05 (raw),DSR n=128 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.0,1.6
+net>0 each,side<=0.05 and time<=0.05 (raw),DSR n=128 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.0,1.6
+net>0 each,side<=0.05 and time<=0.05 (raw),DSR n=128 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.0,1.4
+net>0 each,side<=0.05 and time<=0.05 (raw),DSR n=128 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.0,1.4
+net>0 each,side<=0.05 and time<=0.05 (raw),DSR n=1405 >=0.95,none,both net>0 2021-25,none,0.0,0.5
+net>0 each,side<=0.05 and time<=0.05 (raw),DSR n=1405 >=0.95,none,both net>0 2021-25,best month <=40%,0.0,0.5
+net>0 each,side<=0.05 and time<=0.05 (raw),DSR n=1405 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.0,0.4
+net>0 each,side<=0.05 and time<=0.05 (raw),DSR n=1405 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.0,0.4
+net>0 each,side<=0.05 and time<=0.05 (raw),DSR n=1405 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.0,0.4
+net>0 each,side<=0.05 and time<=0.05 (raw),DSR n=1405 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.0,0.4
+net>0 each,side<=0.10 and time<=0.10 (raw),none,none,both net>0 2021-25,none,3.19,27.0
+net>0 each,side<=0.10 and time<=0.10 (raw),none,none,both net>0 2021-25,best month <=40%,2.99,26.8
+net>0 each,side<=0.10 and time<=0.10 (raw),none,ES net>0 all ES data,both net>0 2021-25,none,1.0,21.6
+net>0 each,side<=0.10 and time<=0.10 (raw),none,ES net>0 all ES data,both net>0 2021-25,best month <=40%,1.0,21.5
+net>0 each,side<=0.10 and time<=0.10 (raw),none,ES net>0 2021-25 part,both net>0 2021-25,none,1.0,18.2
+net>0 each,side<=0.10 and time<=0.10 (raw),none,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,1.0,18.1
+net>0 each,side<=0.10 and time<=0.10 (raw),DSR n=1 >=0.95,none,both net>0 2021-25,none,1.8,25.0
+net>0 each,side<=0.10 and time<=0.10 (raw),DSR n=1 >=0.95,none,both net>0 2021-25,best month <=40%,1.8,25.0
+net>0 each,side<=0.10 and time<=0.10 (raw),DSR n=1 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.7,20.2
+net>0 each,side<=0.10 and time<=0.10 (raw),DSR n=1 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.7,20.2
+net>0 each,side<=0.10 and time<=0.10 (raw),DSR n=1 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.6,17.1
+net>0 each,side<=0.10 and time<=0.10 (raw),DSR n=1 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.6,17.1
+net>0 each,side<=0.10 and time<=0.10 (raw),DSR n=11 >=0.95,none,both net>0 2021-25,none,0.0,9.1
+net>0 each,side<=0.10 and time<=0.10 (raw),DSR n=11 >=0.95,none,both net>0 2021-25,best month <=40%,0.0,9.1
+net>0 each,side<=0.10 and time<=0.10 (raw),DSR n=11 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.0,7.7
+net>0 each,side<=0.10 and time<=0.10 (raw),DSR n=11 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.0,7.7
+net>0 each,side<=0.10 and time<=0.10 (raw),DSR n=11 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.0,6.5
+net>0 each,side<=0.10 and time<=0.10 (raw),DSR n=11 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.0,6.5
+net>0 each,side<=0.10 and time<=0.10 (raw),DSR n=128 >=0.95,none,both net>0 2021-25,none,0.0,1.8
+net>0 each,side<=0.10 and time<=0.10 (raw),DSR n=128 >=0.95,none,both net>0 2021-25,best month <=40%,0.0,1.8
+net>0 each,side<=0.10 and time<=0.10 (raw),DSR n=128 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.0,1.6
+net>0 each,side<=0.10 and time<=0.10 (raw),DSR n=128 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.0,1.6
+net>0 each,side<=0.10 and time<=0.10 (raw),DSR n=128 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.0,1.4
+net>0 each,side<=0.10 and time<=0.10 (raw),DSR n=128 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.0,1.4
+net>0 each,side<=0.10 and time<=0.10 (raw),DSR n=1405 >=0.95,none,both net>0 2021-25,none,0.0,0.5
+net>0 each,side<=0.10 and time<=0.10 (raw),DSR n=1405 >=0.95,none,both net>0 2021-25,best month <=40%,0.0,0.5
+net>0 each,side<=0.10 and time<=0.10 (raw),DSR n=1405 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.0,0.4
+net>0 each,side<=0.10 and time<=0.10 (raw),DSR n=1405 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.0,0.4
+net>0 each,side<=0.10 and time<=0.10 (raw),DSR n=1405 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.0,0.4
+net>0 each,side<=0.10 and time<=0.10 (raw),DSR n=1405 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.0,0.4
+net>0 each,side<=0.05 or time<=0.05 (raw),none,none,both net>0 2021-25,none,3.29,27.0
+net>0 each,side<=0.05 or time<=0.05 (raw),none,none,both net>0 2021-25,best month <=40%,3.09,26.8
+net>0 each,side<=0.05 or time<=0.05 (raw),none,ES net>0 all ES data,both net>0 2021-25,none,1.3,21.8
+net>0 each,side<=0.05 or time<=0.05 (raw),none,ES net>0 all ES data,both net>0 2021-25,best month <=40%,1.2,21.6
+net>0 each,side<=0.05 or time<=0.05 (raw),none,ES net>0 2021-25 part,both net>0 2021-25,none,1.1,18.4
+net>0 each,side<=0.05 or time<=0.05 (raw),none,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,1.0,18.3
+net>0 each,side<=0.05 or time<=0.05 (raw),DSR n=1 >=0.95,none,both net>0 2021-25,none,1.9,25.0
+net>0 each,side<=0.05 or time<=0.05 (raw),DSR n=1 >=0.95,none,both net>0 2021-25,best month <=40%,1.9,24.9
+net>0 each,side<=0.05 or time<=0.05 (raw),DSR n=1 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.6,20.2
+net>0 each,side<=0.05 or time<=0.05 (raw),DSR n=1 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.6,20.2
+net>0 each,side<=0.05 or time<=0.05 (raw),DSR n=1 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.5,17.1
+net>0 each,side<=0.05 or time<=0.05 (raw),DSR n=1 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.5,17.1
+net>0 each,side<=0.05 or time<=0.05 (raw),DSR n=11 >=0.95,none,both net>0 2021-25,none,0.0,9.1
+net>0 each,side<=0.05 or time<=0.05 (raw),DSR n=11 >=0.95,none,both net>0 2021-25,best month <=40%,0.0,9.1
+net>0 each,side<=0.05 or time<=0.05 (raw),DSR n=11 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.0,7.7
+net>0 each,side<=0.05 or time<=0.05 (raw),DSR n=11 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.0,7.7
+net>0 each,side<=0.05 or time<=0.05 (raw),DSR n=11 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.0,6.5
+net>0 each,side<=0.05 or time<=0.05 (raw),DSR n=11 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.0,6.5
+net>0 each,side<=0.05 or time<=0.05 (raw),DSR n=128 >=0.95,none,both net>0 2021-25,none,0.0,1.8
+net>0 each,side<=0.05 or time<=0.05 (raw),DSR n=128 >=0.95,none,both net>0 2021-25,best month <=40%,0.0,1.8
+net>0 each,side<=0.05 or time<=0.05 (raw),DSR n=128 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.0,1.6
+net>0 each,side<=0.05 or time<=0.05 (raw),DSR n=128 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.0,1.6
+net>0 each,side<=0.05 or time<=0.05 (raw),DSR n=128 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.0,1.4
+net>0 each,side<=0.05 or time<=0.05 (raw),DSR n=128 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.0,1.4
+net>0 each,side<=0.05 or time<=0.05 (raw),DSR n=1405 >=0.95,none,both net>0 2021-25,none,0.0,0.5
+net>0 each,side<=0.05 or time<=0.05 (raw),DSR n=1405 >=0.95,none,both net>0 2021-25,best month <=40%,0.0,0.5
+net>0 each,side<=0.05 or time<=0.05 (raw),DSR n=1405 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.0,0.4
+net>0 each,side<=0.05 or time<=0.05 (raw),DSR n=1405 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.0,0.4
+net>0 each,side<=0.05 or time<=0.05 (raw),DSR n=1405 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.0,0.4
+net>0 each,side<=0.05 or time<=0.05 (raw),DSR n=1405 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.0,0.4
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,none,none,none,both net>0 2021-25,none,1.5,23.1
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,none,none,none,both net>0 2021-25,best month <=40%,1.4,23.0
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,none,none,ES net>0 all ES data,both net>0 2021-25,none,0.9,18.7
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,none,none,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.8,18.7
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,none,none,ES net>0 2021-25 part,both net>0 2021-25,none,0.8,15.7
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,none,none,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.7,15.7
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,none,DSR n=1 >=0.95,none,both net>0 2021-25,none,1.4,22.4
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,none,DSR n=1 >=0.95,none,both net>0 2021-25,best month <=40%,1.4,22.3
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,none,DSR n=1 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.5,18.2
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,none,DSR n=1 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.5,18.1
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,none,DSR n=1 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.5,15.4
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,none,DSR n=1 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.5,15.4
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,none,DSR n=11 >=0.95,none,both net>0 2021-25,none,0.0,9.1
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,none,DSR n=11 >=0.95,none,both net>0 2021-25,best month <=40%,0.0,9.1
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,none,DSR n=11 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.0,7.7
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,none,DSR n=11 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.0,7.7
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,none,DSR n=11 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.0,6.5
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,none,DSR n=11 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.0,6.5
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,none,DSR n=128 >=0.95,none,both net>0 2021-25,none,0.0,1.8
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,none,DSR n=128 >=0.95,none,both net>0 2021-25,best month <=40%,0.0,1.8
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,none,DSR n=128 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.0,1.6
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,none,DSR n=128 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.0,1.6
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,none,DSR n=128 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.0,1.4
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,none,DSR n=128 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.0,1.4
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,none,DSR n=1405 >=0.95,none,both net>0 2021-25,none,0.0,0.5
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,none,DSR n=1405 >=0.95,none,both net>0 2021-25,best month <=40%,0.0,0.5
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,none,DSR n=1405 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.0,0.4
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,none,DSR n=1405 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.0,0.4
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,none,DSR n=1405 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.0,0.4
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,none,DSR n=1405 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.0,0.4
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.05 and time<=0.05 (raw),none,none,both net>0 2021-25,none,1.3,22.5
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.05 and time<=0.05 (raw),none,none,both net>0 2021-25,best month <=40%,1.3,22.5
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.05 and time<=0.05 (raw),none,ES net>0 all ES data,both net>0 2021-25,none,0.5,18.2
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.05 and time<=0.05 (raw),none,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.5,18.2
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.05 and time<=0.05 (raw),none,ES net>0 2021-25 part,both net>0 2021-25,none,0.5,15.4
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.05 and time<=0.05 (raw),none,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.5,15.4
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.05 and time<=0.05 (raw),DSR n=1 >=0.95,none,both net>0 2021-25,none,1.3,22.2
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.05 and time<=0.05 (raw),DSR n=1 >=0.95,none,both net>0 2021-25,best month <=40%,1.3,22.1
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.05 and time<=0.05 (raw),DSR n=1 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.5,18.0
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.05 and time<=0.05 (raw),DSR n=1 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.5,18.0
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.05 and time<=0.05 (raw),DSR n=1 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.5,15.3
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.05 and time<=0.05 (raw),DSR n=1 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.5,15.3
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.05 and time<=0.05 (raw),DSR n=11 >=0.95,none,both net>0 2021-25,none,0.0,9.1
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.05 and time<=0.05 (raw),DSR n=11 >=0.95,none,both net>0 2021-25,best month <=40%,0.0,9.1
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.05 and time<=0.05 (raw),DSR n=11 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.0,7.7
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.05 and time<=0.05 (raw),DSR n=11 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.0,7.7
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.05 and time<=0.05 (raw),DSR n=11 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.0,6.5
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.05 and time<=0.05 (raw),DSR n=11 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.0,6.5
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.05 and time<=0.05 (raw),DSR n=128 >=0.95,none,both net>0 2021-25,none,0.0,1.8
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.05 and time<=0.05 (raw),DSR n=128 >=0.95,none,both net>0 2021-25,best month <=40%,0.0,1.8
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.05 and time<=0.05 (raw),DSR n=128 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.0,1.6
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.05 and time<=0.05 (raw),DSR n=128 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.0,1.6
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.05 and time<=0.05 (raw),DSR n=128 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.0,1.4
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.05 and time<=0.05 (raw),DSR n=128 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.0,1.4
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.05 and time<=0.05 (raw),DSR n=1405 >=0.95,none,both net>0 2021-25,none,0.0,0.5
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.05 and time<=0.05 (raw),DSR n=1405 >=0.95,none,both net>0 2021-25,best month <=40%,0.0,0.5
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.05 and time<=0.05 (raw),DSR n=1405 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.0,0.4
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.05 and time<=0.05 (raw),DSR n=1405 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.0,0.4
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.05 and time<=0.05 (raw),DSR n=1405 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.0,0.4
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.05 and time<=0.05 (raw),DSR n=1405 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.0,0.4
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.10 and time<=0.10 (raw),none,none,both net>0 2021-25,none,1.3,23.0
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.10 and time<=0.10 (raw),none,none,both net>0 2021-25,best month <=40%,1.3,22.9
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.10 and time<=0.10 (raw),none,ES net>0 all ES data,both net>0 2021-25,none,0.6,18.6
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.10 and time<=0.10 (raw),none,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.6,18.6
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.10 and time<=0.10 (raw),none,ES net>0 2021-25 part,both net>0 2021-25,none,0.6,15.6
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.10 and time<=0.10 (raw),none,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.6,15.6
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.10 and time<=0.10 (raw),DSR n=1 >=0.95,none,both net>0 2021-25,none,1.3,22.4
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.10 and time<=0.10 (raw),DSR n=1 >=0.95,none,both net>0 2021-25,best month <=40%,1.3,22.3
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.10 and time<=0.10 (raw),DSR n=1 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.5,18.2
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.10 and time<=0.10 (raw),DSR n=1 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.5,18.1
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.10 and time<=0.10 (raw),DSR n=1 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.5,15.4
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.10 and time<=0.10 (raw),DSR n=1 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.5,15.4
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.10 and time<=0.10 (raw),DSR n=11 >=0.95,none,both net>0 2021-25,none,0.0,9.1
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.10 and time<=0.10 (raw),DSR n=11 >=0.95,none,both net>0 2021-25,best month <=40%,0.0,9.1
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.10 and time<=0.10 (raw),DSR n=11 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.0,7.7
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.10 and time<=0.10 (raw),DSR n=11 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.0,7.7
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.10 and time<=0.10 (raw),DSR n=11 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.0,6.5
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.10 and time<=0.10 (raw),DSR n=11 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.0,6.5
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.10 and time<=0.10 (raw),DSR n=128 >=0.95,none,both net>0 2021-25,none,0.0,1.8
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.10 and time<=0.10 (raw),DSR n=128 >=0.95,none,both net>0 2021-25,best month <=40%,0.0,1.8
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.10 and time<=0.10 (raw),DSR n=128 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.0,1.6
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.10 and time<=0.10 (raw),DSR n=128 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.0,1.6
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.10 and time<=0.10 (raw),DSR n=128 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.0,1.4
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.10 and time<=0.10 (raw),DSR n=128 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.0,1.4
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.10 and time<=0.10 (raw),DSR n=1405 >=0.95,none,both net>0 2021-25,none,0.0,0.5
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.10 and time<=0.10 (raw),DSR n=1405 >=0.95,none,both net>0 2021-25,best month <=40%,0.0,0.5
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.10 and time<=0.10 (raw),DSR n=1405 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.0,0.4
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.10 and time<=0.10 (raw),DSR n=1405 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.0,0.4
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.10 and time<=0.10 (raw),DSR n=1405 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.0,0.4
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.10 and time<=0.10 (raw),DSR n=1405 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.0,0.4
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.05 or time<=0.05 (raw),none,none,both net>0 2021-25,none,1.4,22.9
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.05 or time<=0.05 (raw),none,none,both net>0 2021-25,best month <=40%,1.4,22.8
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.05 or time<=0.05 (raw),none,ES net>0 all ES data,both net>0 2021-25,none,0.8,18.6
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.05 or time<=0.05 (raw),none,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.8,18.5
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.05 or time<=0.05 (raw),none,ES net>0 2021-25 part,both net>0 2021-25,none,0.7,15.7
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.05 or time<=0.05 (raw),none,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.7,15.7
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.05 or time<=0.05 (raw),DSR n=1 >=0.95,none,both net>0 2021-25,none,1.4,22.4
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.05 or time<=0.05 (raw),DSR n=1 >=0.95,none,both net>0 2021-25,best month <=40%,1.4,22.3
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.05 or time<=0.05 (raw),DSR n=1 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.5,18.2
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.05 or time<=0.05 (raw),DSR n=1 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.5,18.1
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.05 or time<=0.05 (raw),DSR n=1 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.5,15.4
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.05 or time<=0.05 (raw),DSR n=1 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.5,15.4
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.05 or time<=0.05 (raw),DSR n=11 >=0.95,none,both net>0 2021-25,none,0.0,9.1
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.05 or time<=0.05 (raw),DSR n=11 >=0.95,none,both net>0 2021-25,best month <=40%,0.0,9.1
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.05 or time<=0.05 (raw),DSR n=11 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.0,7.7
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.05 or time<=0.05 (raw),DSR n=11 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.0,7.7
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.05 or time<=0.05 (raw),DSR n=11 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.0,6.5
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.05 or time<=0.05 (raw),DSR n=11 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.0,6.5
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.05 or time<=0.05 (raw),DSR n=128 >=0.95,none,both net>0 2021-25,none,0.0,1.8
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.05 or time<=0.05 (raw),DSR n=128 >=0.95,none,both net>0 2021-25,best month <=40%,0.0,1.8
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.05 or time<=0.05 (raw),DSR n=128 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.0,1.6
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.05 or time<=0.05 (raw),DSR n=128 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.0,1.6
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.05 or time<=0.05 (raw),DSR n=128 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.0,1.4
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.05 or time<=0.05 (raw),DSR n=128 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.0,1.4
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.05 or time<=0.05 (raw),DSR n=1405 >=0.95,none,both net>0 2021-25,none,0.0,0.5
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.05 or time<=0.05 (raw),DSR n=1405 >=0.95,none,both net>0 2021-25,best month <=40%,0.0,0.5
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.05 or time<=0.05 (raw),DSR n=1405 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.0,0.4
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.05 or time<=0.05 (raw),DSR n=1405 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.0,0.4
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.05 or time<=0.05 (raw),DSR n=1405 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.0,0.4
+net>0 each + PF 21-25>=1.15 + PF 2026>=1.10,side<=0.05 or time<=0.05 (raw),DSR n=1405 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.0,0.4
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",none,none,none,both net>0 2021-25,none,7.29,41.1
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",none,none,none,both net>0 2021-25,best month <=40%,5.69,40.0
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",none,none,ES net>0 all ES data,both net>0 2021-25,none,3.29,32.3
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",none,none,ES net>0 all ES data,both net>0 2021-25,best month <=40%,2.69,31.5
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",none,none,ES net>0 2021-25 part,both net>0 2021-25,none,3.09,27.6
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",none,none,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,2.4,26.8
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",none,DSR n=1 >=0.95,none,both net>0 2021-25,none,2.59,35.6
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",none,DSR n=1 >=0.95,none,both net>0 2021-25,best month <=40%,2.59,35.4
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",none,DSR n=1 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,1.0,28.2
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",none,DSR n=1 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,1.0,28.1
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",none,DSR n=1 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,1.2,24.0
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",none,DSR n=1 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,1.2,23.9
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",none,DSR n=11 >=0.95,none,both net>0 2021-25,none,0.0,11.2
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",none,DSR n=11 >=0.95,none,both net>0 2021-25,best month <=40%,0.0,11.2
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",none,DSR n=11 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.0,9.4
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",none,DSR n=11 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.0,9.4
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",none,DSR n=11 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.0,7.9
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",none,DSR n=11 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.0,7.9
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",none,DSR n=128 >=0.95,none,both net>0 2021-25,none,0.0,2.1
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",none,DSR n=128 >=0.95,none,both net>0 2021-25,best month <=40%,0.0,2.1
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",none,DSR n=128 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.0,1.9
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",none,DSR n=128 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.0,1.9
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",none,DSR n=128 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.0,1.6
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",none,DSR n=128 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.0,1.6
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",none,DSR n=1405 >=0.95,none,both net>0 2021-25,none,0.0,0.5
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",none,DSR n=1405 >=0.95,none,both net>0 2021-25,best month <=40%,0.0,0.5
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",none,DSR n=1405 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.0,0.4
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",none,DSR n=1405 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.0,0.4
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",none,DSR n=1405 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.0,0.4
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",none,DSR n=1405 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.0,0.4
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.05 and time<=0.05 (raw),none,none,both net>0 2021-25,none,5.39,37.2
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.05 and time<=0.05 (raw),none,none,both net>0 2021-25,best month <=40%,4.69,36.9
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.05 and time<=0.05 (raw),none,ES net>0 all ES data,both net>0 2021-25,none,0.8,29.4
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.05 and time<=0.05 (raw),none,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.8,29.2
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.05 and time<=0.05 (raw),none,ES net>0 2021-25 part,both net>0 2021-25,none,1.1,25.0
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.05 and time<=0.05 (raw),none,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,1.1,24.9
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.05 and time<=0.05 (raw),DSR n=1 >=0.95,none,both net>0 2021-25,none,2.4,34.8
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.05 and time<=0.05 (raw),DSR n=1 >=0.95,none,both net>0 2021-25,best month <=40%,2.4,34.7
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.05 and time<=0.05 (raw),DSR n=1 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.7,27.7
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.05 and time<=0.05 (raw),DSR n=1 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.7,27.7
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.05 and time<=0.05 (raw),DSR n=1 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.8,23.5
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.05 and time<=0.05 (raw),DSR n=1 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.8,23.5
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.05 and time<=0.05 (raw),DSR n=11 >=0.95,none,both net>0 2021-25,none,0.0,11.2
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.05 and time<=0.05 (raw),DSR n=11 >=0.95,none,both net>0 2021-25,best month <=40%,0.0,11.2
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.05 and time<=0.05 (raw),DSR n=11 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.0,9.4
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.05 and time<=0.05 (raw),DSR n=11 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.0,9.4
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.05 and time<=0.05 (raw),DSR n=11 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.0,7.9
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.05 and time<=0.05 (raw),DSR n=11 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.0,7.9
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.05 and time<=0.05 (raw),DSR n=128 >=0.95,none,both net>0 2021-25,none,0.0,2.1
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.05 and time<=0.05 (raw),DSR n=128 >=0.95,none,both net>0 2021-25,best month <=40%,0.0,2.1
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.05 and time<=0.05 (raw),DSR n=128 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.0,1.9
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.05 and time<=0.05 (raw),DSR n=128 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.0,1.9
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.05 and time<=0.05 (raw),DSR n=128 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.0,1.6
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.05 and time<=0.05 (raw),DSR n=128 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.0,1.6
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.05 and time<=0.05 (raw),DSR n=1405 >=0.95,none,both net>0 2021-25,none,0.0,0.5
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.05 and time<=0.05 (raw),DSR n=1405 >=0.95,none,both net>0 2021-25,best month <=40%,0.0,0.5
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.05 and time<=0.05 (raw),DSR n=1405 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.0,0.4
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.05 and time<=0.05 (raw),DSR n=1405 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.0,0.4
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.05 and time<=0.05 (raw),DSR n=1405 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.0,0.4
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.05 and time<=0.05 (raw),DSR n=1405 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.0,0.4
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.10 and time<=0.10 (raw),none,none,both net>0 2021-25,none,5.99,39.8
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.10 and time<=0.10 (raw),none,none,both net>0 2021-25,best month <=40%,4.99,39.2
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.10 and time<=0.10 (raw),none,ES net>0 all ES data,both net>0 2021-25,none,1.5,31.3
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.10 and time<=0.10 (raw),none,ES net>0 all ES data,both net>0 2021-25,best month <=40%,1.5,30.9
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.10 and time<=0.10 (raw),none,ES net>0 2021-25 part,both net>0 2021-25,none,1.6,26.7
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.10 and time<=0.10 (raw),none,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,1.6,26.3
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.10 and time<=0.10 (raw),DSR n=1 >=0.95,none,both net>0 2021-25,none,2.5,35.5
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.10 and time<=0.10 (raw),DSR n=1 >=0.95,none,both net>0 2021-25,best month <=40%,2.5,35.4
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.10 and time<=0.10 (raw),DSR n=1 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.9,28.2
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.10 and time<=0.10 (raw),DSR n=1 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.9,28.1
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.10 and time<=0.10 (raw),DSR n=1 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,1.0,23.9
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.10 and time<=0.10 (raw),DSR n=1 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,1.0,23.8
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.10 and time<=0.10 (raw),DSR n=11 >=0.95,none,both net>0 2021-25,none,0.0,11.2
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.10 and time<=0.10 (raw),DSR n=11 >=0.95,none,both net>0 2021-25,best month <=40%,0.0,11.2
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.10 and time<=0.10 (raw),DSR n=11 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.0,9.4
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.10 and time<=0.10 (raw),DSR n=11 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.0,9.4
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.10 and time<=0.10 (raw),DSR n=11 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.0,7.9
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.10 and time<=0.10 (raw),DSR n=11 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.0,7.9
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.10 and time<=0.10 (raw),DSR n=128 >=0.95,none,both net>0 2021-25,none,0.0,2.1
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.10 and time<=0.10 (raw),DSR n=128 >=0.95,none,both net>0 2021-25,best month <=40%,0.0,2.1
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.10 and time<=0.10 (raw),DSR n=128 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.0,1.9
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.10 and time<=0.10 (raw),DSR n=128 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.0,1.9
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.10 and time<=0.10 (raw),DSR n=128 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.0,1.6
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.10 and time<=0.10 (raw),DSR n=128 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.0,1.6
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.10 and time<=0.10 (raw),DSR n=1405 >=0.95,none,both net>0 2021-25,none,0.0,0.5
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.10 and time<=0.10 (raw),DSR n=1405 >=0.95,none,both net>0 2021-25,best month <=40%,0.0,0.5
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.10 and time<=0.10 (raw),DSR n=1405 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.0,0.4
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.10 and time<=0.10 (raw),DSR n=1405 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.0,0.4
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.10 and time<=0.10 (raw),DSR n=1405 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.0,0.4
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.10 and time<=0.10 (raw),DSR n=1405 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.0,0.4
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.05 or time<=0.05 (raw),none,none,both net>0 2021-25,none,6.09,40.1
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.05 or time<=0.05 (raw),none,none,both net>0 2021-25,best month <=40%,4.99,39.3
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.05 or time<=0.05 (raw),none,ES net>0 all ES data,both net>0 2021-25,none,2.0,31.6
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.05 or time<=0.05 (raw),none,ES net>0 all ES data,both net>0 2021-25,best month <=40%,1.9,31.0
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.05 or time<=0.05 (raw),none,ES net>0 2021-25 part,both net>0 2021-25,none,1.9,26.9
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.05 or time<=0.05 (raw),none,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,1.8,26.3
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.05 or time<=0.05 (raw),DSR n=1 >=0.95,none,both net>0 2021-25,none,2.59,35.6
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.05 or time<=0.05 (raw),DSR n=1 >=0.95,none,both net>0 2021-25,best month <=40%,2.59,35.4
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.05 or time<=0.05 (raw),DSR n=1 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.9,28.2
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.05 or time<=0.05 (raw),DSR n=1 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.9,28.1
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.05 or time<=0.05 (raw),DSR n=1 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,1.0,24.0
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.05 or time<=0.05 (raw),DSR n=1 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,1.0,23.9
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.05 or time<=0.05 (raw),DSR n=11 >=0.95,none,both net>0 2021-25,none,0.0,11.2
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.05 or time<=0.05 (raw),DSR n=11 >=0.95,none,both net>0 2021-25,best month <=40%,0.0,11.2
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.05 or time<=0.05 (raw),DSR n=11 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.0,9.4
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.05 or time<=0.05 (raw),DSR n=11 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.0,9.4
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.05 or time<=0.05 (raw),DSR n=11 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.0,7.9
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.05 or time<=0.05 (raw),DSR n=11 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.0,7.9
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.05 or time<=0.05 (raw),DSR n=128 >=0.95,none,both net>0 2021-25,none,0.0,2.1
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.05 or time<=0.05 (raw),DSR n=128 >=0.95,none,both net>0 2021-25,best month <=40%,0.0,2.1
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.05 or time<=0.05 (raw),DSR n=128 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.0,1.9
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.05 or time<=0.05 (raw),DSR n=128 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.0,1.9
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.05 or time<=0.05 (raw),DSR n=128 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.0,1.6
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.05 or time<=0.05 (raw),DSR n=128 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.0,1.6
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.05 or time<=0.05 (raw),DSR n=1405 >=0.95,none,both net>0 2021-25,none,0.0,0.5
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.05 or time<=0.05 (raw),DSR n=1405 >=0.95,none,both net>0 2021-25,best month <=40%,0.0,0.5
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.05 or time<=0.05 (raw),DSR n=1405 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.0,0.4
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.05 or time<=0.05 (raw),DSR n=1405 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.0,0.4
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.05 or time<=0.05 (raw),DSR n=1405 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.0,0.4
+"net>0 21-25, 26H1, Jul-Oct + net>0 all 2026",side<=0.05 or time<=0.05 (raw),DSR n=1405 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.0,0.4
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,none,none,none,both net>0 2021-25,none,10.88,64.4
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,none,none,none,both net>0 2021-25,best month <=40%,8.38,62.1
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,none,none,ES net>0 all ES data,both net>0 2021-25,none,4.29,50.3
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,none,none,ES net>0 all ES data,both net>0 2021-25,best month <=40%,3.59,48.5
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,none,none,ES net>0 2021-25 part,both net>0 2021-25,none,4.49,43.7
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,none,none,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,3.49,42.0
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,none,DSR n=1 >=0.95,none,both net>0 2021-25,none,4.39,54.6
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,none,DSR n=1 >=0.95,none,both net>0 2021-25,best month <=40%,4.39,54.2
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,none,DSR n=1 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,1.4,43.1
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,none,DSR n=1 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,1.4,42.8
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,none,DSR n=1 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,1.8,37.0
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,none,DSR n=1 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,1.7,36.7
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,none,DSR n=11 >=0.95,none,both net>0 2021-25,none,0.1,14.6
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,none,DSR n=11 >=0.95,none,both net>0 2021-25,best month <=40%,0.1,14.6
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,none,DSR n=11 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.1,12.4
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,none,DSR n=11 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.1,12.4
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,none,DSR n=11 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.0,10.4
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,none,DSR n=11 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.0,10.4
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,none,DSR n=128 >=0.95,none,both net>0 2021-25,none,0.0,2.8
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,none,DSR n=128 >=0.95,none,both net>0 2021-25,best month <=40%,0.0,2.8
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,none,DSR n=128 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.0,2.4
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,none,DSR n=128 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.0,2.4
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,none,DSR n=128 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.0,2.0
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,none,DSR n=128 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.0,2.0
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,none,DSR n=1405 >=0.95,none,both net>0 2021-25,none,0.0,0.6
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,none,DSR n=1405 >=0.95,none,both net>0 2021-25,best month <=40%,0.0,0.6
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,none,DSR n=1405 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.0,0.5
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,none,DSR n=1405 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.0,0.5
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,none,DSR n=1405 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.0,0.5
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,none,DSR n=1405 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.0,0.5
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.05 and time<=0.05 (raw),none,none,both net>0 2021-25,none,4.59,57.3
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.05 and time<=0.05 (raw),none,none,both net>0 2021-25,best month <=40%,4.49,56.7
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.05 and time<=0.05 (raw),none,ES net>0 all ES data,both net>0 2021-25,none,1.2,45.2
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.05 and time<=0.05 (raw),none,ES net>0 all ES data,both net>0 2021-25,best month <=40%,1.2,44.8
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.05 and time<=0.05 (raw),none,ES net>0 2021-25 part,both net>0 2021-25,none,1.5,38.9
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.05 and time<=0.05 (raw),none,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,1.3,38.5
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.05 and time<=0.05 (raw),DSR n=1 >=0.95,none,both net>0 2021-25,none,3.99,53.4
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.05 and time<=0.05 (raw),DSR n=1 >=0.95,none,both net>0 2021-25,best month <=40%,3.99,53.1
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.05 and time<=0.05 (raw),DSR n=1 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,1.0,42.3
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.05 and time<=0.05 (raw),DSR n=1 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,1.0,42.1
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.05 and time<=0.05 (raw),DSR n=1 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,1.2,36.3
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.05 and time<=0.05 (raw),DSR n=1 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,1.2,36.1
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.05 and time<=0.05 (raw),DSR n=11 >=0.95,none,both net>0 2021-25,none,0.1,14.6
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.05 and time<=0.05 (raw),DSR n=11 >=0.95,none,both net>0 2021-25,best month <=40%,0.1,14.6
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.05 and time<=0.05 (raw),DSR n=11 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.1,12.4
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.05 and time<=0.05 (raw),DSR n=11 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.1,12.4
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.05 and time<=0.05 (raw),DSR n=11 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.0,10.4
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.05 and time<=0.05 (raw),DSR n=11 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.0,10.4
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.05 and time<=0.05 (raw),DSR n=128 >=0.95,none,both net>0 2021-25,none,0.0,2.8
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.05 and time<=0.05 (raw),DSR n=128 >=0.95,none,both net>0 2021-25,best month <=40%,0.0,2.8
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.05 and time<=0.05 (raw),DSR n=128 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.0,2.4
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.05 and time<=0.05 (raw),DSR n=128 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.0,2.4
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.05 and time<=0.05 (raw),DSR n=128 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.0,2.0
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.05 and time<=0.05 (raw),DSR n=128 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.0,2.0
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.05 and time<=0.05 (raw),DSR n=1405 >=0.95,none,both net>0 2021-25,none,0.0,0.6
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.05 and time<=0.05 (raw),DSR n=1405 >=0.95,none,both net>0 2021-25,best month <=40%,0.0,0.6
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.05 and time<=0.05 (raw),DSR n=1405 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.0,0.5
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.05 and time<=0.05 (raw),DSR n=1405 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.0,0.5
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.05 and time<=0.05 (raw),DSR n=1405 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.0,0.5
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.05 and time<=0.05 (raw),DSR n=1405 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.0,0.5
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.10 and time<=0.10 (raw),none,none,both net>0 2021-25,none,6.39,61.9
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.10 and time<=0.10 (raw),none,none,both net>0 2021-25,best month <=40%,5.89,60.7
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.10 and time<=0.10 (raw),none,ES net>0 all ES data,both net>0 2021-25,none,2.2,48.4
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.10 and time<=0.10 (raw),none,ES net>0 all ES data,both net>0 2021-25,best month <=40%,2.2,47.5
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.10 and time<=0.10 (raw),none,ES net>0 2021-25 part,both net>0 2021-25,none,2.5,41.9
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.10 and time<=0.10 (raw),none,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,2.2,41.0
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.10 and time<=0.10 (raw),DSR n=1 >=0.95,none,both net>0 2021-25,none,4.19,54.4
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.10 and time<=0.10 (raw),DSR n=1 >=0.95,none,both net>0 2021-25,best month <=40%,4.19,54.0
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.10 and time<=0.10 (raw),DSR n=1 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,1.3,42.9
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.10 and time<=0.10 (raw),DSR n=1 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,1.3,42.7
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.10 and time<=0.10 (raw),DSR n=1 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,1.6,36.9
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.10 and time<=0.10 (raw),DSR n=1 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,1.5,36.6
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.10 and time<=0.10 (raw),DSR n=11 >=0.95,none,both net>0 2021-25,none,0.1,14.6
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.10 and time<=0.10 (raw),DSR n=11 >=0.95,none,both net>0 2021-25,best month <=40%,0.1,14.6
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.10 and time<=0.10 (raw),DSR n=11 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.1,12.4
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.10 and time<=0.10 (raw),DSR n=11 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.1,12.4
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.10 and time<=0.10 (raw),DSR n=11 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.0,10.4
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.10 and time<=0.10 (raw),DSR n=11 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.0,10.4
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.10 and time<=0.10 (raw),DSR n=128 >=0.95,none,both net>0 2021-25,none,0.0,2.8
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.10 and time<=0.10 (raw),DSR n=128 >=0.95,none,both net>0 2021-25,best month <=40%,0.0,2.8
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.10 and time<=0.10 (raw),DSR n=128 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.0,2.4
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.10 and time<=0.10 (raw),DSR n=128 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.0,2.4
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.10 and time<=0.10 (raw),DSR n=128 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.0,2.0
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.10 and time<=0.10 (raw),DSR n=128 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.0,2.0
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.10 and time<=0.10 (raw),DSR n=1405 >=0.95,none,both net>0 2021-25,none,0.0,0.6
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.10 and time<=0.10 (raw),DSR n=1405 >=0.95,none,both net>0 2021-25,best month <=40%,0.0,0.6
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.10 and time<=0.10 (raw),DSR n=1405 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.0,0.5
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.10 and time<=0.10 (raw),DSR n=1405 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.0,0.5
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.10 and time<=0.10 (raw),DSR n=1405 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.0,0.5
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.10 and time<=0.10 (raw),DSR n=1405 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.0,0.5
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.05 or time<=0.05 (raw),none,none,both net>0 2021-25,none,6.89,62.3
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.05 or time<=0.05 (raw),none,none,both net>0 2021-25,best month <=40%,6.49,60.8
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.05 or time<=0.05 (raw),none,ES net>0 all ES data,both net>0 2021-25,none,2.69,48.7
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.05 or time<=0.05 (raw),none,ES net>0 all ES data,both net>0 2021-25,best month <=40%,2.69,47.6
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.05 or time<=0.05 (raw),none,ES net>0 2021-25 part,both net>0 2021-25,none,2.69,42.1
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.05 or time<=0.05 (raw),none,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,2.4,41.1
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.05 or time<=0.05 (raw),DSR n=1 >=0.95,none,both net>0 2021-25,none,4.39,54.5
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.05 or time<=0.05 (raw),DSR n=1 >=0.95,none,both net>0 2021-25,best month <=40%,4.39,54.2
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.05 or time<=0.05 (raw),DSR n=1 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,1.3,43.0
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.05 or time<=0.05 (raw),DSR n=1 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,1.3,42.8
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.05 or time<=0.05 (raw),DSR n=1 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,1.6,36.9
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.05 or time<=0.05 (raw),DSR n=1 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,1.5,36.7
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.05 or time<=0.05 (raw),DSR n=11 >=0.95,none,both net>0 2021-25,none,0.1,14.6
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.05 or time<=0.05 (raw),DSR n=11 >=0.95,none,both net>0 2021-25,best month <=40%,0.1,14.6
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.05 or time<=0.05 (raw),DSR n=11 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.1,12.4
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.05 or time<=0.05 (raw),DSR n=11 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.1,12.4
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.05 or time<=0.05 (raw),DSR n=11 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.0,10.4
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.05 or time<=0.05 (raw),DSR n=11 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.0,10.4
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.05 or time<=0.05 (raw),DSR n=128 >=0.95,none,both net>0 2021-25,none,0.0,2.8
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.05 or time<=0.05 (raw),DSR n=128 >=0.95,none,both net>0 2021-25,best month <=40%,0.0,2.8
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.05 or time<=0.05 (raw),DSR n=128 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.0,2.4
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.05 or time<=0.05 (raw),DSR n=128 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.0,2.4
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.05 or time<=0.05 (raw),DSR n=128 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.0,2.0
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.05 or time<=0.05 (raw),DSR n=128 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.0,2.0
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.05 or time<=0.05 (raw),DSR n=1405 >=0.95,none,both net>0 2021-25,none,0.0,0.6
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.05 or time<=0.05 (raw),DSR n=1405 >=0.95,none,both net>0 2021-25,best month <=40%,0.0,0.6
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.05 or time<=0.05 (raw),DSR n=1405 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.0,0.5
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.05 or time<=0.05 (raw),DSR n=1405 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.0,0.5
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.05 or time<=0.05 (raw),DSR n=1405 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.0,0.5
+net>0 21-25 + net>0 all 2026 + PF 21-25>=1.10,side<=0.05 or time<=0.05 (raw),DSR n=1405 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.0,0.5
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),none,none,none,both net>0 2021-25,none,5.79,50.1
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),none,none,none,both net>0 2021-25,best month <=40%,4.89,49.2
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),none,none,ES net>0 all ES data,both net>0 2021-25,none,2.3,39.0
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),none,none,ES net>0 all ES data,both net>0 2021-25,best month <=40%,2.2,38.4
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),none,none,ES net>0 2021-25 part,both net>0 2021-25,none,2.59,33.7
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),none,none,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,2.2,33.2
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),none,DSR n=1 >=0.95,none,both net>0 2021-25,none,3.09,46.2
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),none,DSR n=1 >=0.95,none,both net>0 2021-25,best month <=40%,3.09,45.9
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),none,DSR n=1 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,1.1,36.3
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),none,DSR n=1 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,1.1,36.1
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),none,DSR n=1 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,1.5,31.1
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),none,DSR n=1 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,1.4,30.9
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),none,DSR n=11 >=0.95,none,both net>0 2021-25,none,0.1,14.1
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),none,DSR n=11 >=0.95,none,both net>0 2021-25,best month <=40%,0.1,14.1
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),none,DSR n=11 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.1,11.9
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),none,DSR n=11 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.1,11.9
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),none,DSR n=11 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.0,10.0
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),none,DSR n=11 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.0,10.0
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),none,DSR n=128 >=0.95,none,both net>0 2021-25,none,0.0,2.7
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),none,DSR n=128 >=0.95,none,both net>0 2021-25,best month <=40%,0.0,2.7
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),none,DSR n=128 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.0,2.3
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),none,DSR n=128 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.0,2.3
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),none,DSR n=128 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.0,1.9
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),none,DSR n=128 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.0,1.9
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),none,DSR n=1405 >=0.95,none,both net>0 2021-25,none,0.0,0.6
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),none,DSR n=1405 >=0.95,none,both net>0 2021-25,best month <=40%,0.0,0.6
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),none,DSR n=1405 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.0,0.5
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),none,DSR n=1405 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.0,0.5
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),none,DSR n=1405 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.0,0.5
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),none,DSR n=1405 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.0,0.5
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.05 and time<=0.05 (raw),none,none,both net>0 2021-25,none,2.89,46.8
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.05 and time<=0.05 (raw),none,none,both net>0 2021-25,best month <=40%,2.89,46.5
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.05 and time<=0.05 (raw),none,ES net>0 all ES data,both net>0 2021-25,none,1.0,36.8
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.05 and time<=0.05 (raw),none,ES net>0 all ES data,both net>0 2021-25,best month <=40%,1.0,36.6
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.05 and time<=0.05 (raw),none,ES net>0 2021-25 part,both net>0 2021-25,none,1.4,31.5
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.05 and time<=0.05 (raw),none,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,1.2,31.3
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.05 and time<=0.05 (raw),DSR n=1 >=0.95,none,both net>0 2021-25,none,2.89,45.5
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.05 and time<=0.05 (raw),DSR n=1 >=0.95,none,both net>0 2021-25,best month <=40%,2.89,45.2
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.05 and time<=0.05 (raw),DSR n=1 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.9,35.8
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.05 and time<=0.05 (raw),DSR n=1 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.9,35.6
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.05 and time<=0.05 (raw),DSR n=1 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,1.2,30.7
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.05 and time<=0.05 (raw),DSR n=1 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,1.2,30.5
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.05 and time<=0.05 (raw),DSR n=11 >=0.95,none,both net>0 2021-25,none,0.1,14.1
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.05 and time<=0.05 (raw),DSR n=11 >=0.95,none,both net>0 2021-25,best month <=40%,0.1,14.1
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.05 and time<=0.05 (raw),DSR n=11 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.1,11.9
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.05 and time<=0.05 (raw),DSR n=11 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.1,11.9
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.05 and time<=0.05 (raw),DSR n=11 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.0,10.0
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.05 and time<=0.05 (raw),DSR n=11 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.0,10.0
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.05 and time<=0.05 (raw),DSR n=128 >=0.95,none,both net>0 2021-25,none,0.0,2.7
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.05 and time<=0.05 (raw),DSR n=128 >=0.95,none,both net>0 2021-25,best month <=40%,0.0,2.7
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.05 and time<=0.05 (raw),DSR n=128 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.0,2.3
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.05 and time<=0.05 (raw),DSR n=128 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.0,2.3
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.05 and time<=0.05 (raw),DSR n=128 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.0,1.9
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.05 and time<=0.05 (raw),DSR n=128 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.0,1.9
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.05 and time<=0.05 (raw),DSR n=1405 >=0.95,none,both net>0 2021-25,none,0.0,0.6
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.05 and time<=0.05 (raw),DSR n=1405 >=0.95,none,both net>0 2021-25,best month <=40%,0.0,0.6
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.05 and time<=0.05 (raw),DSR n=1405 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.0,0.5
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.05 and time<=0.05 (raw),DSR n=1405 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.0,0.5
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.05 and time<=0.05 (raw),DSR n=1405 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.0,0.5
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.05 and time<=0.05 (raw),DSR n=1405 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.0,0.5
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.10 and time<=0.10 (raw),none,none,both net>0 2021-25,none,4.39,49.3
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.10 and time<=0.10 (raw),none,none,both net>0 2021-25,best month <=40%,3.89,48.6
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.10 and time<=0.10 (raw),none,ES net>0 all ES data,both net>0 2021-25,none,1.7,38.4
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.10 and time<=0.10 (raw),none,ES net>0 all ES data,both net>0 2021-25,best month <=40%,1.7,38.0
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.10 and time<=0.10 (raw),none,ES net>0 2021-25 part,both net>0 2021-25,none,2.1,33.0
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.10 and time<=0.10 (raw),none,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,1.8,32.7
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.10 and time<=0.10 (raw),DSR n=1 >=0.95,none,both net>0 2021-25,none,2.99,46.1
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.10 and time<=0.10 (raw),DSR n=1 >=0.95,none,both net>0 2021-25,best month <=40%,2.99,45.8
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.10 and time<=0.10 (raw),DSR n=1 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,1.1,36.3
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.10 and time<=0.10 (raw),DSR n=1 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,1.1,36.1
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.10 and time<=0.10 (raw),DSR n=1 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,1.5,31.1
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.10 and time<=0.10 (raw),DSR n=1 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,1.4,30.9
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.10 and time<=0.10 (raw),DSR n=11 >=0.95,none,both net>0 2021-25,none,0.1,14.1
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.10 and time<=0.10 (raw),DSR n=11 >=0.95,none,both net>0 2021-25,best month <=40%,0.1,14.1
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.10 and time<=0.10 (raw),DSR n=11 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.1,11.9
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.10 and time<=0.10 (raw),DSR n=11 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.1,11.9
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.10 and time<=0.10 (raw),DSR n=11 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.0,10.0
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.10 and time<=0.10 (raw),DSR n=11 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.0,10.0
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.10 and time<=0.10 (raw),DSR n=128 >=0.95,none,both net>0 2021-25,none,0.0,2.7
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.10 and time<=0.10 (raw),DSR n=128 >=0.95,none,both net>0 2021-25,best month <=40%,0.0,2.7
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.10 and time<=0.10 (raw),DSR n=128 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.0,2.3
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.10 and time<=0.10 (raw),DSR n=128 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.0,2.3
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.10 and time<=0.10 (raw),DSR n=128 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.0,1.9
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.10 and time<=0.10 (raw),DSR n=128 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.0,1.9
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.10 and time<=0.10 (raw),DSR n=1405 >=0.95,none,both net>0 2021-25,none,0.0,0.6
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.10 and time<=0.10 (raw),DSR n=1405 >=0.95,none,both net>0 2021-25,best month <=40%,0.0,0.6
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.10 and time<=0.10 (raw),DSR n=1405 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.0,0.5
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.10 and time<=0.10 (raw),DSR n=1405 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.0,0.5
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.10 and time<=0.10 (raw),DSR n=1405 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.0,0.5
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.10 and time<=0.10 (raw),DSR n=1405 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.0,0.5
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.05 or time<=0.05 (raw),none,none,both net>0 2021-25,none,4.89,49.3
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.05 or time<=0.05 (raw),none,none,both net>0 2021-25,best month <=40%,4.39,48.5
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.05 or time<=0.05 (raw),none,ES net>0 all ES data,both net>0 2021-25,none,2.0,38.5
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.05 or time<=0.05 (raw),none,ES net>0 all ES data,both net>0 2021-25,best month <=40%,2.0,38.0
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.05 or time<=0.05 (raw),none,ES net>0 2021-25 part,both net>0 2021-25,none,2.2,33.1
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.05 or time<=0.05 (raw),none,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,1.9,32.7
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.05 or time<=0.05 (raw),DSR n=1 >=0.95,none,both net>0 2021-25,none,3.09,46.2
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.05 or time<=0.05 (raw),DSR n=1 >=0.95,none,both net>0 2021-25,best month <=40%,3.09,45.9
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.05 or time<=0.05 (raw),DSR n=1 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,1.1,36.3
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.05 or time<=0.05 (raw),DSR n=1 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,1.1,36.1
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.05 or time<=0.05 (raw),DSR n=1 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,1.5,31.1
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.05 or time<=0.05 (raw),DSR n=1 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,1.4,30.9
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.05 or time<=0.05 (raw),DSR n=11 >=0.95,none,both net>0 2021-25,none,0.1,14.1
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.05 or time<=0.05 (raw),DSR n=11 >=0.95,none,both net>0 2021-25,best month <=40%,0.1,14.1
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.05 or time<=0.05 (raw),DSR n=11 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.1,11.9
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.05 or time<=0.05 (raw),DSR n=11 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.1,11.9
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.05 or time<=0.05 (raw),DSR n=11 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.0,10.0
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.05 or time<=0.05 (raw),DSR n=11 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.0,10.0
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.05 or time<=0.05 (raw),DSR n=128 >=0.95,none,both net>0 2021-25,none,0.0,2.7
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.05 or time<=0.05 (raw),DSR n=128 >=0.95,none,both net>0 2021-25,best month <=40%,0.0,2.7
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.05 or time<=0.05 (raw),DSR n=128 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.0,2.3
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.05 or time<=0.05 (raw),DSR n=128 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.0,2.3
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.05 or time<=0.05 (raw),DSR n=128 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.0,1.9
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.05 or time<=0.05 (raw),DSR n=128 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.0,1.9
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.05 or time<=0.05 (raw),DSR n=1405 >=0.95,none,both net>0 2021-25,none,0.0,0.6
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.05 or time<=0.05 (raw),DSR n=1405 >=0.95,none,both net>0 2021-25,best month <=40%,0.0,0.6
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.05 or time<=0.05 (raw),DSR n=1405 >=0.95,ES net>0 all ES data,both net>0 2021-25,none,0.0,0.5
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.05 or time<=0.05 (raw),DSR n=1405 >=0.95,ES net>0 all ES data,both net>0 2021-25,best month <=40%,0.0,0.5
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.05 or time<=0.05 (raw),DSR n=1405 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,none,0.0,0.5
+PF 21-25>=1.15 + PF 2026>=1.10 (net 2026>0),side<=0.05 or time<=0.05 (raw),DSR n=1405 >=0.95,ES net>0 2021-25 part,both net>0 2021-25,best month <=40%,0.0,0.5
