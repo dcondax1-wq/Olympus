@@ -1,0 +1,374 @@
+{
+ "lane": "night-1223-d-pros",
+ "date": "2026-12-23",
+ "research_only": true,
+ "status_key": {
+  "yes": "bots do it",
+  "half": "partly",
+  "no": "not done",
+  "retail": "we do the retail opposite"
+ },
+ "extra_checked": {
+  "habit": "No size-up after wins (house money)",
+  "status": "yes",
+  "source": "https://ideas.repec.org/a/inm/ormnsc/v56y2010i4p606-620.html",
+  "note": "press OFF; check engine/lit_learn.py capped learned size-up is not streak-driven"
+ },
+ "habits": [
+  {
+   "rank": 1,
+   "habit": "Only trade an edge proven over many trades in every period",
+   "olympus": "half",
+   "sources": [
+    {
+     "name": "Barber, Lee, Liu, Odean 2014, J. Financial Markets",
+     "url": "https://ideas.repec.org/a/eee/finmar/v18y2014icp1-24.html",
+     "kind": "measured"
+    },
+    {
+     "name": "Barber et al. 2020, Learning Fast or Slow, RAPS",
+     "url": "https://ideas.repec.org/a/oup/rasset/v10y2020i1p61-93..html",
+     "kind": "measured"
+    },
+    {
+     "name": "Mark Douglas, Trading in the Zone",
+     "url": "https://www.penguinrandomhouse.com/books/350665/trading-in-the-zone-by-mark-douglas/9781440625411",
+     "kind": "opinion"
+    },
+    {
+     "name": "Peter Brandt: Bottom-line winners",
+     "url": "https://www.peterlbrandt.com/?p=10413",
+     "kind": "opinion"
+    }
+   ],
+   "repo_evidence": "LIT live with 2021-25 PF 0.98; 0/13 unseen winners; live 0/4 -$992. HPX gate (PF>=1.15 every period) is the pro habit.",
+   "test": "Per bot PF per period (2021-25, Jan-Jun, Jul-Oct, live); under 1.15 anywhere -> paper-only."
+  },
+  {
+   "rank": 2,
+   "habit": "Trade a setup only in its conditions; sit out otherwise",
+   "olympus": "half",
+   "sources": [
+    {
+     "name": "Linda Raschke, Limit Up! part 1",
+     "url": "https://e.topstep.com/linda-raschke-limit-up-trading-part-1",
+     "kind": "opinion"
+    },
+    {
+     "name": "Connors and Raschke, Street Smarts",
+     "url": "https://thechartist.com.au/wp-content/uploads/2024/12/504/StreetSmarts(LaurenceConnors).pdf",
+     "kind": "opinion"
+    },
+    {
+     "name": "FuturesTrader71, Chat With Traders ep. 37",
+     "url": "https://chatwithtraders.com/?p=620",
+     "kind": "opinion"
+    },
+    {
+     "name": "Jigsaw Trading: developing your own style",
+     "url": "https://www.jigsawtrading.com/blog/developing-your-own-trading-style",
+     "kind": "opinion"
+    },
+    {
+     "name": "SMB principles slides (bigger in A+ setups)",
+     "url": "https://www.slideshare.net/slideshow/singapore-ifest-2013/25178389",
+     "kind": "opinion"
+    }
+   ],
+   "repo_evidence": "10/13 LIT recent losers on one-way trend days (normal 38%); regime guards 0/22; quiet-overnight opening drive passed Holm p 0.046.",
+   "test": "Pre-registered: LIT skips setups on open-drive-against days (atlas definition, known before entry); must improve 2021-25 and both 2026 halves."
+  },
+  {
+   "rank": 3,
+   "habit": "Risk small per trade relative to what you can lose",
+   "olympus": "retail",
+   "sources": [
+    {
+     "name": "Peter Brandt on risk management",
+     "url": "https://peterlbrandt.com/tag/risk-management/page/2",
+     "kind": "opinion"
+    },
+    {
+     "name": "Linda Raschke, Limit Up! part 1",
+     "url": "https://e.topstep.com/linda-raschke-limit-up-trading-part-1",
+     "kind": "opinion"
+    },
+    {
+     "name": "Topstep: lessons from funded accounts",
+     "url": "https://www.topstep.com/lessons-from-the-topsteptrader-funded-account",
+     "kind": "opinion"
+    }
+   ],
+   "repo_evidence": "Eval trades risk ~$800-1,000 vs $2,000 trailing (room_f 0.4): 40-50% of room per trade.",
+   "test": "MFFU payout simulator: risk 10/20/30/40% of room, eval and funded separately; score = expected payouts per $ of fees over 6 months."
+  },
+  {
+   "rank": 4,
+   "habit": "Cut size when losing / in drawdown",
+   "olympus": "half",
+   "sources": [
+    {
+     "name": "Paul Tudor Jones, Market Wizards (excerpt)",
+     "url": "https://www.gurufocus.com/news/467413",
+     "kind": "opinion"
+    },
+    {
+     "name": "AAII: Market Wizards advice (Schwartz, McKay)",
+     "url": "https://www.aaii.com/journal/article/market-wizards-advice-doing-the-uncomfortable-thing",
+     "kind": "opinion"
+    },
+    {
+     "name": "Marty Schwartz profile",
+     "url": "https://www.turtletrader.com/trader-schwartz",
+     "kind": "opinion"
+    }
+   ],
+   "repo_evidence": "LIT weekly stop half size after 2 stops; ATLAS 2 losses -> 1 micro. No drawdown-from-peak sizing.",
+   "test": "Equity-curve sizing x(1 - DD/trailing limit), floor 1 micro, vs today; pass/fail, funded survival, $/month, 3 periods."
+  },
+  {
+   "rank": 5,
+   "habit": "Bigger size on A+ setups only",
+   "olympus": "no",
+   "sources": [
+    {
+     "name": "SMB principles slides (bigger in A+ setups)",
+     "url": "https://www.slideshare.net/slideshow/singapore-ifest-2013/25178389",
+     "kind": "opinion"
+    },
+    {
+     "name": "SMB PlayBook",
+     "url": "https://www.smbtraining.com/blog/the-smb-playbook-compiling-our-best-trades",
+     "kind": "opinion"
+    }
+   ],
+   "repo_evidence": "grade_sizing false; ML size (lane D) and meta-labeling rejected as luck.",
+   "test": "3-grade card from stable atlas facts written first, sizes 1.5/1/0.5; must beat shuffled grades 95% of the time."
+  },
+  {
+   "rank": 6,
+   "habit": "Let the few big winners pay for everything",
+   "olympus": "yes",
+   "sources": [
+    {
+     "name": "Peter Brandt 85/15 rule (Benzinga)",
+     "url": "https://www.benzinga.com/markets/25/05/45613145/peter-brandts-85-15-profit-rule-echoes-stan-druckenmillers-playbook-fewer-trades-concentrated-bets-tight-risk-controls",
+     "kind": "opinion"
+    },
+    {
+     "name": "Peter Brandt: Bottom-line winners",
+     "url": "https://www.peterlbrandt.com/?p=10413",
+     "kind": "opinion"
+    },
+    {
+     "name": "Linda Raschke, Limit Up! part 1",
+     "url": "https://e.topstep.com/linda-raschke-limit-up-trading-part-1",
+     "kind": "opinion"
+    }
+   ],
+   "repo_evidence": "VIX band to 8R, LIT wins ~1 in 4 with 2-5R winners; HPX runner to 15:55; ATLAS live carried by two ~+7R.",
+   "test": "Share of net from top 15% trades per bot; reject any exit change that cuts them."
+  },
+  {
+   "rank": 7,
+   "habit": "Raise size only after live results match the test",
+   "olympus": "half",
+   "sources": [
+    {
+     "name": "AAII: Market Wizards advice (Schwartz, McKay)",
+     "url": "https://www.aaii.com/journal/article/market-wizards-advice-doing-the-uncomfortable-thing",
+     "kind": "opinion"
+    },
+    {
+     "name": "Marty Schwartz profile",
+     "url": "https://www.turtletrader.com/trader-schwartz",
+     "kind": "opinion"
+    },
+    {
+     "name": "Brett Steenbarger profile (Bloomberg)",
+     "url": "https://www.bloomberg.com/view/articles/2017-01-17/brett-steenbarger-trading-coach-psychologist",
+     "kind": "opinion"
+    }
+   ],
+   "repo_evidence": "Press and scale-in OFF until Sim; but live started at full eval size.",
+   "test": "Paper: start 1/4 size, step up when first N live trades sit in backtest 80% band (tests.test_lit_live); $ lost in first 20 trades per N."
+  },
+  {
+   "rank": 8,
+   "habit": "Know real costs; review every fill",
+   "olympus": "half",
+   "sources": [
+    {
+     "name": "SMB: professional review of your trading",
+     "url": "https://www.smbtraining.com/blog/?p=50281",
+     "kind": "opinion"
+    }
+   ],
+   "repo_evidence": "ATLAS fills 10-16 ticks past open, 4.9 ticks average; ATLAS 2021-25 flips with cost assumption.",
+   "test": "Weekly slippage report per bot (ticks and % of risk); >10% of risk -> re-test at real costs before trading."
+  },
+  {
+   "rank": 9,
+   "habit": "Hard daily loss limit; no revenge trading",
+   "olympus": "yes",
+   "sources": [
+    {
+     "name": "Coval and Shumway 2005, Journal of Finance",
+     "url": "https://ideas.repec.org/a/bla/jfinan/v60y2005i1p1-34.html",
+     "kind": "measured"
+    },
+    {
+     "name": "Locke and Mann 2005, J. Financial Economics",
+     "url": "https://ideas.repec.org/a/eee/jfinec/v76y2005i2p401-444.html",
+     "kind": "measured"
+    },
+    {
+     "name": "Linda Raschke, Limit Up! part 1",
+     "url": "https://e.topstep.com/linda-raschke-limit-up-trading-part-1",
+     "kind": "opinion"
+    }
+   ],
+   "repo_evidence": "LIT 1 trade/day; $1,000 soft daily loss; re-entry after stop rejected; fleet daily cap no gain.",
+   "test": "None needed; keep."
+  },
+  {
+   "rank": 10,
+   "habit": "Playbook of several uncorrelated setups",
+   "olympus": "half",
+   "sources": [
+    {
+     "name": "SMB PlayBook",
+     "url": "https://www.smbtraining.com/blog/the-smb-playbook-compiling-our-best-trades",
+     "kind": "opinion"
+    },
+    {
+     "name": "Connors and Raschke, Street Smarts",
+     "url": "https://thechartist.com.au/wp-content/uploads/2024/12/504/StreetSmarts(LaurenceConnors).pdf",
+     "kind": "opinion"
+    }
+   ],
+   "repo_evidence": "LIT + ATLAS (+ HPX candidate).",
+   "test": "Daily P&L correlation of LIT/ATLAS/HPX; combined eval pass rate and DD vs each alone, 2021-25 and 2026."
+  },
+  {
+   "rank": 11,
+   "habit": "Write up and review every trade; prune losing setups",
+   "olympus": "half",
+   "sources": [
+    {
+     "name": "SMB PlayBook",
+     "url": "https://www.smbtraining.com/blog/the-smb-playbook-compiling-our-best-trades",
+     "kind": "opinion"
+    },
+    {
+     "name": "SMB: professional review of your trading",
+     "url": "https://www.smbtraining.com/blog/?p=50281",
+     "kind": "opinion"
+    },
+    {
+     "name": "Brett Steenbarger profile (Bloomberg)",
+     "url": "https://www.bloomberg.com/view/articles/2017-01-17/brett-steenbarger-trading-coach-psychologist",
+     "kind": "opinion"
+    },
+    {
+     "name": "Locke and Mann 2005, J. Financial Economics",
+     "url": "https://ideas.repec.org/a/eee/jfinec/v76y2005i2p401-444.html",
+     "kind": "measured"
+    }
+   ],
+   "repo_evidence": "Big autopsies exist; no routine weekly rule-adherence review.",
+   "test": "Weekly card per bot; back-fill 2026: would '3 bad review weeks -> paper' have cut LIT's 13-loss run without cutting winning months?"
+  },
+  {
+   "rank": 12,
+   "habit": "Written plan before the open",
+   "olympus": "half",
+   "sources": [
+    {
+     "name": "Axia Futures training / daily prep",
+     "url": "https://axiafutures.com/?p=7332",
+     "kind": "opinion"
+    },
+    {
+     "name": "Linda Raschke, Limit Up! part 1",
+     "url": "https://e.topstep.com/linda-raschke-limit-up-trading-part-1",
+     "kind": "opinion"
+    },
+    {
+     "name": "Brett Steenbarger profile (Bloomberg)",
+     "url": "https://www.bloomberg.com/view/articles/2017-01-17/brett-steenbarger-trading-coach-psychologist",
+     "kind": "opinion"
+    }
+   ],
+   "repo_evidence": "Discretion journal plan.json + market atlas exist; bots do not read them.",
+   "test": "Does the 09:30 atlas 'levels likely reached' call predict which LIT/HPX targets get hit, both atlas periods?"
+  },
+  {
+   "rank": 13,
+   "habit": "Judge over a sample, not a streak",
+   "olympus": "half",
+   "sources": [
+    {
+     "name": "Mark Douglas, Trading in the Zone",
+     "url": "https://www.penguinrandomhouse.com/books/350665/trading-in-the-zone-by-mark-douglas/9781440625411",
+     "kind": "opinion"
+    },
+    {
+     "name": "Barber et al. 2020, Learning Fast or Slow, RAPS",
+     "url": "https://ideas.repec.org/a/oup/rasset/v10y2020i1p61-93..html",
+     "kind": "measured"
+    },
+    {
+     "name": "Chague, De-Losso, Giovannetti 2020, Day trading for a living?",
+     "url": "https://ideas.repec.org/p/fgv/eesptd/525.html",
+     "kind": "measured"
+    }
+   ],
+   "repo_evidence": "Cold-run math exists (8.8% of 2026 windows) but decisions made on short runs.",
+   "test": "Board shows run percentile vs backtest runs per bot; below 5th percentile -> paper."
+  },
+  {
+   "rank": 14,
+   "habit": "No daily money targets; size from risk, not need",
+   "olympus": "retail",
+   "sources": [
+    {
+     "name": "Linda Raschke, Limit Up! part 1",
+     "url": "https://e.topstep.com/linda-raschke-limit-up-trading-part-1",
+     "kind": "opinion"
+    }
+   ],
+   "repo_evidence": "Eval sizing uses 'base need' (risk from $ still needed to target).",
+   "test": "Need-based vs fixed-$ sizing on same trades: pass, fail, $ per fee, funded survival."
+  },
+  {
+   "rank": 15,
+   "habit": "Trade less, only the best",
+   "olympus": "yes",
+   "sources": [
+    {
+     "name": "Topstep: 5 lessons from funded traders",
+     "url": "https://e.topstep.com/5-lessons-from-funded-traders",
+     "kind": "opinion"
+    },
+    {
+     "name": "Peter Brandt 85/15 rule (Benzinga)",
+     "url": "https://www.benzinga.com/markets/25/05/45613145/peter-brandts-85-15-profit-rule-echoes-stan-druckenmillers-playbook-fewer-trades-concentrated-bets-tight-risk-controls",
+     "kind": "opinion"
+    },
+    {
+     "name": "Barber, Lee, Liu, Odean 2014, J. Financial Markets",
+     "url": "https://ideas.repec.org/a/eee/finmar/v18y2014icp1-24.html",
+     "kind": "measured"
+    },
+    {
+     "name": "Finance Magnates on FPFX 300k accounts",
+     "url": "https://financemagnates.com/forex/analysis/exclusive-only-7-of-300000-prop-trading-accounts-achieved-payouts",
+     "kind": "measured"
+    }
+   ],
+   "repo_evidence": "LIT ~2.4-3.1 trades/week, max 1/day.",
+   "test": "None; do not re-run 'more trades' variants (19 rejected)."
+  }
+ ]
+}
