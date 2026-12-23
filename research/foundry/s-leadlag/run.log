@@ -1,0 +1,118 @@
+diagnostic {
+ "NQ_on_ES_lag": {
+  "2021-10..2025-12": {
+   "n": 13528,
+   "b_other_lag1": 0.011857281297849867,
+   "t_other_lag1": 0.24,
+   "b_own_lag1": 0.010352646167264305,
+   "t_own_lag1": 0.27,
+   "corr_same_bar": 0.956
+  },
+  "2026H1": {
+   "n": 9348,
+   "b_other_lag1": -0.02018600880812957,
+   "t_other_lag1": -0.31,
+   "b_own_lag1": 0.022012977466110778,
+   "t_own_lag1": 0.44,
+   "corr_same_bar": 0.943
+  },
+  "2026Jul1-Oct16": {
+   "n": 5776,
+   "b_other_lag1": -0.04317229831855563,
+   "t_other_lag1": -0.66,
+   "b_own_lag1": -0.004833503053539022,
+   "t_own_lag1": -0.12,
+   "corr_same_bar": 0.894
+  },
+  "FRESH Oct17-Dec17": {
+   "n": 2888,
+   "b_other_lag1": -0.125171441813654,
+   "t_other_lag1": -0.87,
+   "b_own_lag1": 0.08934400877467828,
+   "t_own_lag1": 0.94,
+   "corr_same_bar": 0.959
+  }
+ },
+ "ES_on_NQ_lag": {
+  "2021-10..2025-12": {
+   "n": 13528,
+   "b_other_lag1": 0.0049941377710653045,
+   "t_other_lag1": 0.16,
+   "b_own_lag1": 0.007122533252148357,
+   "t_own_lag1": 0.18,
+   "corr_same_bar": 0.956
+  },
+  "2026H1": {
+   "n": 9348,
+   "b_other_lag1": -0.005568264518587177,
+   "t_other_lag1": -0.17,
+   "b_own_lag1": 0.012493966657994807,
+   "t_own_lag1": 0.27,
+   "corr_same_bar": 0.943
+  },
+  "2026Jul1-Oct16": {
+   "n": 5776,
+   "b_other_lag1": -0.005158064057432624,
+   "t_other_lag1": -0.23,
+   "b_own_lag1": -0.03202309043674182,
+   "t_own_lag1": -0.8,
+   "corr_same_bar": 0.894
+  },
+  "FRESH Oct17-Dec17": {
+   "n": 2888,
+   "b_other_lag1": 0.07178623547754455,
+   "t_other_lag1": 1.08,
+   "b_own_lag1": -0.10483425305818604,
+   "t_own_lag1": -1.0,
+   "corr_same_bar": 0.959
+  }
+ }
+}
+L1 FAIL net<=0 or PF<1.15 in 2021-10..2025-12 net -2,582 PF 0.67; 2026Jul1-Oct16 net -2,459 PF 0.3; FRESH Oct17-Dec17 net -27 PF 0.98; placebo p side 0.8706 / time 0.8308; DSR 0.0019; ES check 2025-04..12 net -1,541; neighbour {'win': 15} 2025-04..12 net -1971.0; neighbour {'win': 60} 2025-04..12 net -2476.0; top month share None; PARTIAL: 2021-10..2025-03 not testable (no ES data)
+L1 NQ ($250 risk)
+                   trades  tr_wk  win%    PF    net$   $/mo  maxDD$   avgR
+period                                                                    
+2021-10..2025-12       58   1.55  29.3  0.67 -2582.0 -300.0  4178.0 -0.250
+2026H1                 28   1.08  46.4  1.41  1356.0  228.0  1052.0  0.227
+2026Jul1-Oct16         24   1.56  20.8  0.30 -2459.0 -693.0  2490.0 -0.563
+FRESH Oct17-Dec17       8   0.90  37.5  0.98   -27.0  -13.0   550.0  0.114
+ALL                   118   1.35  32.2  0.77 -3712.0 -184.0  4606.0 -0.176
+by year: {2025: -2582.0, 2026: -980.0}  worst year 2025 (-2582$)  all-periods net>0 & PF>=1.15: False
+L2 FAIL net<=0 or PF<1.15 in 2021-10..2025-12 net -4,348 PF 0.87; 2026Jul1-Oct16 net +951 PF 1.1; FRESH Oct17-Dec17 net -2,125 PF 0.7; placebo p side 0.1692 / time 0.1542; DSR 0.0339; ES check 2025-04..12 net -16,286; neighbour {'z': 1.5} 2025-04..12 net -6133.0; neighbour {'z': 2.5} 2025-04..12 net -2779.0; top month share None; PARTIAL: 2021-10..2025-03 not testable (no ES data)
+L2 NQ ($250 risk)
+                   trades  tr_wk  win%    PF    net$    $/mo  maxDD$   avgR
+period                                                                     
+2021-10..2025-12      351   9.38  40.7  0.87 -4348.0  -505.0  7101.0 -0.057
+2026H1                312  12.07  47.1  1.20  4983.0   838.0  2362.0  0.078
+2026Jul1-Oct16        147   9.53  49.7  1.10   951.0   268.0  1232.0  0.005
+FRESH Oct17-Dec17      75   8.47  41.3  0.70 -2125.0 -1043.0  3718.0 -0.135
+ALL                   885  10.11  44.5  0.99  -539.0   -27.0  7140.0 -0.006
+by year: {2025: -4348.0, 2026: 4139.0}  worst year 2025 (-4348$)  all-periods net>0 & PF>=1.15: False
+L4 FAIL net<=0 or PF<1.15 in 2021-10..2025-12 net -225 PF 0.98; 2026Jul1-Oct16 net -2,842 PF 0.52; FRESH Oct17-Dec17 net +239 PF 1.06; placebo p side 0.3433 / time 0.3284; DSR 0.0372; ES check 2025-04..12 net -1,145; neighbour {'end': 660} 2025-04..12 net -1212.0; neighbour {'end': 780} 2025-04..12 net -703.0; top month share None; PARTIAL: 2021-10..2025-03 not testable (no ES data)
+L4 NQ ($250 risk)
+                   trades  tr_wk  win%    PF    net$   $/mo  maxDD$   avgR
+period                                                                    
+2021-10..2025-12       89   2.38  37.1  0.98  -225.0  -26.0  2053.0 -0.005
+2026H1                 68   2.63  44.1  1.33  2604.0  438.0  1384.0  0.235
+2026Jul1-Oct16         38   2.46  18.4  0.52 -2842.0 -801.0  3273.0 -0.448
+FRESH Oct17-Dec17      25   2.82  32.0  1.06   239.0  117.0  1872.0 -0.017
+ALL                   220   2.51  35.5  0.99  -224.0  -11.0  4604.0 -0.009
+by year: {2025: -225.0, 2026: -32.0}  worst year 2025 (-225$)  all-periods net>0 & PF>=1.15: False
+L3 FAIL net<=0 or PF<1.15 in 2021-10..2025-12 net -483 PF 0.44; FRESH Oct17-Dec17 net -559 PF 0.24; placebo p side 0.3881 / time 0.204; DSR 0.144; neighbour {'z': 1.5} 2025-04..12 net -836.0; top month share 0.778; PARTIAL: 2021-10..2025-03 not testable (no ES data)
+L3 spread ($250 risk)
+                   trades  tr_wk   win%    PF    net$   $/mo  maxDD$   avgR
+period                                                                     
+2021-10..2025-12       12   0.32   33.3  0.44  -483.0  -56.0   613.0 -0.172
+2026H1                 11   0.43   63.6  1.75   734.0  123.0   945.0  0.258
+2026Jul1-Oct16          3   0.19  100.0   inf  1538.0  433.0     0.0  1.949
+FRESH Oct17-Dec17       5   0.56   60.0  0.24  -559.0 -274.0   732.0 -0.367
+ALL                    31   0.35   54.8  1.48  1230.0   61.0   945.0  0.154
+by year: {2025: -483.0, 2026: 1713.0}  worst year 2025 (-483$)  all-periods net>0 & PF>=1.15: False
+| id | rule | PF P1* / P2 / P3 / fresh | net $ P1* / P2 / P3 / fresh | tr/wk | $/mo ALL | maxDD ALL | p side / time | DSR | ES check P1* | neighbours P1* | top month | 50K / 25K / Rapid pass % (H1) | corr LIT / ATLAS | verdict |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| L1 | SMT divergence at the overnight (Globex) high / low, NY AM, reclaim confirm | 0.67 / 1.41 / 0.3 / 0.98 | -2,582 / +1,356 / -2,459 / -27 | 1.6 / 1.1 / 1.6 / 0.9 | -184 | 4,606 | 0.8706 / 0.8308 | 0.0019 | -1,541 (0.67) | -1,971 / -2,476 | None | 0.0 / 8.6 / 8.6 | -0.032 / 0.139 | FAIL |
+| L2 | ES leads NQ: 15-minute residual catch-up (NQ fades its residual vs ES) | 0.87 / 1.2 / 1.1 / 0.7 | -4,348 / +4,983 / +951 / -2,125 | 9.4 / 12.1 / 9.5 / 8.5 | -27 | 7,140 | 0.1692 / 0.1542 | 0.0339 | -16,286 (0.55) | -6,133 / -2,779 | None | 64.8 / 54.7 / 58.6 | 0.022 / -0.016 | FAIL |
+| L3 | Overnight NQ/ES relative move z at the RTH open, fade, two-leg dollar-neutral spread | 0.44 / 1.75 / inf / 0.24 | -483 / +734 / +1,538 / -559 | 0.3 / 0.4 / 0.2 / 0.6 | +61 | 945 | 0.3881 / 0.204 | 0.144 | n/a (spread) | -836 / +87 | 0.778 | None / 100.0 / 100.0 | 0.026 / -0.0 | FAIL |
+| L4 | Both break together: prior-day high / low breakout only when ES also broke | 0.98 / 1.33 / 0.52 / 1.06 | -225 / +2,604 / -2,842 / +239 | 2.4 / 2.6 / 2.5 / 2.8 | -11 | 4,604 | 0.3433 / 0.3284 | 0.0372 | -1,145 (0.92) | -1,212 / -703 | None | 60.9 / 48.4 / 48.4 | -0.037 / 0.041 | FAIL |
+- L3 continuation mirror net: -2 (PF 1.0) / -431 (PF 0.8) / -1,307 (PF 0.0) / +872 (PF 5.02)
+- L4 control (no ES condition) net P1*/P2/P3/fresh: +201 (PF 1.01) / +1,327 (PF 1.1) / -1,947 (PF 0.78) / -472 (PF 0.91)

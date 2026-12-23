@@ -1,0 +1,2 @@
+python -X utf8 research/foundry/s-leadlag/run.py
+# NQ + ES 5m only. The 2021-25 slot widens by itself when data/ES_5m.csv is extended with the PC's ES history. 1m lead-lag needs its own PREREG once data/ltf/ESNT_1m.csv exists.
