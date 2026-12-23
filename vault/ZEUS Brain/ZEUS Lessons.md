@@ -71,8 +71,9 @@ _Built 2026-11-19 01:42, research/anatomy/explain.json._
 
 ## Rejected idea families
 
-332 entries from docs/TESTED_AND_REJECTED.md, newest first.
+333 entries from docs/TESTED_AND_REJECTED.md, newest first.
 
+- **2026-12-23 FOUNDRY wave 3 s-regime, pre-session regime switch over 17 foundry ...**
 - **2026-12-22 FOUNDRY wave 2 s-trend C1**
 - **2026-12-22 FOUNDRY wave 2 s-trend C2**
 - **2026-12-22 FOUNDRY wave 2 s-trend C3**
