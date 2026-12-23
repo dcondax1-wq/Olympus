@@ -1,0 +1,26 @@
+{
+ "date": "2026-12-23",
+ "written_at_et": "2026-12-23 08:44",
+ "read": "Flat open inside yesterday's range, holiday week. Yesterday (12-22) NQ March: full session high 28,283 (made overnight), low 27,577.75, close 27,883; RTH open 27,859, high 27,862, low 27,577.75, close 27,818, a small 284-pt RTH range. The PC showed 27,815-27,830 at 08:30 ET, so the open sits about on yesterday's RTH close (small gap, inside the range); the cloud has no overnight 1m bars today (the PC pushes after 17:05), so overnight high/low are unknown. No Tier-1 news; VIX 17.35 normal, VXN 23.7 elevated; 20-day RTH range averages 534 but Christmas week is thin (Christmas Eve closes early tomorrow), so I expect a smaller day. Atlas (stable facts only): a level's first touch rejects about 50% and truly breaks about 25-27%; the first hour holds the RTH high or low 78-82%. Direction is not predictable (UNSTABLE.md), so bias is neutral. Two symmetric fades of the nearest clean levels in the first 2.5 hours: buy the first test of yesterday's low from above, sell the first test of round 28,000 from below. No trade if price never gets there. What changes my mind: an open-drive (a one-way first 25 minutes) makes levels break about twice as often; on such a day I would not want to fade, but the plan format cannot switch on that, so the stops stay tight.",
+ "bias": "neutral",
+ "expected_rth_range_pts": [300, 550],
+ "max_trades": 2,
+ "trades": [
+  {
+   "id": "A",
+   "side": "long",
+   "trigger": {"type": "pullback_to", "level": 27580.0, "from": "09:30", "until": "12:00"},
+   "stop": 27519.75,
+   "target": 27700.0,
+   "why": "Yesterday's low (27,577.75), first test from above. Prior-day low first touch rejects 48%/51% and holds beyond only 23%/27%; median follow after a reject is 0.34-0.38 ADR (about 265-300 pts), so a 120-pt target is well inside it. Risk 60 pts ($120/MNQ), reward 120 pts ($240/MNQ)."
+  },
+  {
+   "id": "B",
+   "side": "short",
+   "trigger": {"type": "pullback_to", "level": 28000.0, "from": "09:30", "until": "12:00"},
+   "stop": 28060.0,
+   "target": 27880.0,
+   "why": "Round 28,000 above the open, first test from below. A round 100 above the open is touched 72%/78% and rejects 47%/45% vs holds 22%/27%; follow after a reject is about 0.35-0.37 ADR, so 120 pts is inside it. Risk 60 pts ($120/MNQ), reward 120 pts ($240/MNQ)."
+  }
+ ]
+}

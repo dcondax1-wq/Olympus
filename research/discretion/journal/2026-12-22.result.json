@@ -1,0 +1,68 @@
+{
+ "date": "2026-12-22",
+ "status": "graded",
+ "rules": "discretion-grade v1 (2026-12-22)",
+ "graded_at_utc": "2026-12-23 13:42",
+ "plan_file": "research/discretion/journal/2026-12-22.plan.json",
+ "data": {
+  "bars_file": "data/NQ_1m.csv",
+  "session_bars": 1380,
+  "rth_missing_minutes": 0,
+  "halt_et": null,
+  "last_entry_et": "15:55",
+  "flat_et": "15:55"
+ },
+ "session": {
+  "rth_open": 27859.0,
+  "rth_high": 27862.0,
+  "rth_low": 27577.75,
+  "rth_close": 27818.0,
+  "rth_range_pts": 284.25,
+  "rth_change_pts": -41.0,
+  "direction": "down",
+  "first_bar_et": "09:30",
+  "last_bar_et": "15:59"
+ },
+ "range": {
+  "expected": [
+   450,
+   850
+  ],
+  "actual": 284.25,
+  "verdict": "too_high"
+ },
+ "bias": {
+  "called": "neutral",
+  "direction": "down",
+  "change_pts": -41.0,
+  "verdict": "hit"
+ },
+ "trades": [
+  {
+   "id": "A",
+   "side": "short",
+   "trigger": "pullback_to",
+   "level": 27970.5,
+   "window_et": "09:30-11:30",
+   "stop": 28045.0,
+   "target": 27760.0,
+   "status": "not_triggered",
+   "note": ""
+  }
+ ],
+ "summary": {
+  "listed": 1,
+  "max_trades": 1,
+  "fills": 0,
+  "wins": 0,
+  "losses": 0,
+  "points": 0,
+  "net_usd_per_mnq": 0
+ },
+ "proof": {
+  "deadline_et": "2026-12-22 09:30",
+  "committed_et": "2026-12-22 08:42",
+  "commit": "cc6b08451937",
+  "state": "ok"
+ }
+}
