@@ -608,6 +608,55 @@ def t_repo_api(tmp):
     finally:
         EX._urllib_api, EX._CURL = real_u, real_c
         EX.NET_ERR["why"] = ""
+    # k6h-k6k (12-22 21:50 ET on the PC): `git credential fill` found the saved sign-in WITHOUT a user name, the export's own
+    # fill (username=dcondax1-wq) did not -> "No GitHub sign-in on this PC yet". Second try without the name, used only after
+    # GitHub says the login IS the owner; another account's sign-in is never used and never wiped.
+    import engine.heartbeat as HB
+    real_run = HB._run_cmd
+    calls = []
+
+    class _R:
+        def __init__(self, rc, out=b""):
+            self.returncode, self.stdout, self.stderr = rc, out, b""
+
+    def fake_run(saved_named):
+        def run(cmd, inp=b"", timeout=60, env=None, **k):
+            calls.append((cmd[-1], inp.decode()))
+            if cmd[-1] == "fill":
+                named = "username=" in inp.decode()
+                if named and not saved_named:
+                    return _R(1)
+                return _R(0, b"protocol=https\nhost=github.com\nusername=x\npassword=ghp_" + b"q" * 36 + b"\n")
+            return _R(0)
+        return run
+    try:
+        HB._run_cmd = fake_run(saved_named=False)
+        cx = EX.Ctx(root=ROOT, work=os.path.join(tmp, "w_api7"), nt=None, say=lambda t: None)
+        tok, src, _w = EX.credential(cx, False)
+        check("k6h. sign-in saved without the user name -> found by the second fill (gcm-any)", tok and src == "gcm-any", (src, calls))
+        calls.clear()
+        cx = EX.Ctx(root=ROOT, work=os.path.join(tmp, "w_api8"), nt=None, say=lambda t: None,
+                    api=lambda m, path, *a, **k: (200, {"login": EX.OWNER}))
+        st8 = {}
+        r = EX.stage_auth(cx, st8)
+        appr = [i for c_, i in calls if c_ == "approve"]
+        check("k6i. gcm-any + GitHub says it is the owner -> done, kept under the owner's name (approve), never rejected",
+              r[0] == "done" and appr and ("username=" + EX.OWNER) in appr[0] and not [1 for c_, _ in calls if c_ == "reject"],
+              (r, calls))
+        calls.clear()
+        cx = EX.Ctx(root=ROOT, work=os.path.join(tmp, "w_api9"), nt=None, say=lambda t: None,
+                    api=lambda m, path, *a, **k: (200, {"login": "someone-else"}))
+        r = EX.stage_auth(cx, {})
+        check("k6j. gcm-any is ANOTHER GitHub account -> fail, token dropped, nothing approved or rejected",
+              r[0] == "fail" and "another GitHub account" in r[1] and cx.token is None
+              and not [1 for c_, _ in calls if c_ in ("approve", "reject")], (r, calls))
+        calls.clear()
+        HB._run_cmd = fake_run(saved_named=True)
+        cx = EX.Ctx(root=ROOT, work=os.path.join(tmp, "w_api10"), nt=None, say=lambda t: None)
+        tok, src, _w = EX.credential(cx, False)
+        check("k6k. sign-in saved under the owner's name -> gcm, one fill only", src == "gcm" and len(calls) == 1, (src, calls))
+    finally:
+        HB._run_cmd = real_run
     e = mkctx(tmp, c, work=os.path.join(tmp, "w_api4"), remote_url=os.path.join(tmp, "some_remote.git"))
     e.token = "ghp_" + "z" * 36
     env = e.git_env()

@@ -514,27 +514,37 @@ class Lock:
 
 
 # ------------------------------------------------------------------------------------------------ 1. sign-in
-def credential(ctx, interactive: bool) -> tuple:
-    """(token | None, source, why). Git Credential Manager's saved GitHub sign-in (asked through `git credential fill`, the
-    window / device code only when interactive and none is saved), then the token file of engine/gh_auth. In memory only."""
-    if ctx._credential is not None:
-        return ctx._credential(interactive)
-    inp = f"protocol=https\nhost=github.com\nusername={OWNER}\n\n".encode()   # the owner's sign-in only, never another saved one
+def _fill(ctx, inp: bytes, interactive: bool):
+    """One `git credential fill` -> the saved password (token) or None. In memory only."""
     env = dict(os.environ)
     env["GIT_TERMINAL_PROMPT"] = "1" if interactive else "0"
     env["GCM_INTERACTIVE"] = "auto" if interactive else "never"
-    tok = None
     try:
         from engine.heartbeat import _run_cmd    # holds its timeout on Windows even while GCM keeps the pipes (red team)
         r = _run_cmd([ctx.git_bin, "credential", "fill"], inp=inp, timeout=900 if interactive else 60, env=env)
         if r.returncode == 0:
             for ln in (r.stdout or b"").decode("utf-8", "replace").splitlines():
                 if ln.startswith("password="):
-                    tok = ln[len("password="):].strip() or None
+                    return ln[len("password="):].strip() or None
     except Exception:  # noqa: BLE001
-        tok = None
+        pass
+    return None
+
+
+def credential(ctx, interactive: bool) -> tuple:
+    """(token | None, source, why). Git Credential Manager's saved GitHub sign-in (asked through `git credential fill`, the
+    window / device code only when interactive and none is saved), then the token file of engine/gh_auth. In memory only."""
+    if ctx._credential is not None:
+        return ctx._credential(interactive)
+    # the owner's sign-in first (username=OWNER), never another saved one unasked
+    tok = _fill(ctx, f"protocol=https\nhost=github.com\nusername={OWNER}\n\n".encode(), interactive)
     if tok:
         return tok, "gcm", ""
+    # 12-22 21:50 ET on the PC: `git credential fill` without a user name found the saved sign-in, the one above did not (GCM
+    # kept it under no / another user name). Take it only after GitHub says it IS the owner (stage_auth checks the login).
+    tok = _fill(ctx, b"protocol=https\nhost=github.com\n\n", False)
+    if tok:
+        return tok, "gcm-any", ""
     try:
         from engine import gh_auth
         t2 = gh_auth.load_token()
@@ -608,11 +618,12 @@ def stage_auth(ctx, s) -> tuple:
         return "fail", f"GitHub refused the saved sign-in ({st}): run tools/bat/EXPORT_ALL.bat again at the PC and sign in"
     if str(j.get("login", "")).lower() != OWNER:
         ctx.token = None
-        return "fail", "Signed in as another GitHub account (not " + OWNER + "): nothing pushed. Sign in as " + OWNER
-    if src == "gcm":
-        _approve(ctx, tok)
+        return "fail", ("The GitHub sign-in saved on this PC is another GitHub account (not " + OWNER + "): nothing pushed. "
+                        "Run tools/bat/EXPORT_ALL.bat at the PC and sign in as " + OWNER)
+    if src in ("gcm", "gcm-any"):
+        _approve(ctx, tok)          # gcm-any: now kept under the owner's name too, found first next time
     s["auth"] = {"src": src, "t": int(ctx.now())}
-    return "done", "GitHub sign-in OK (" + ("saved sign-in" if src == "gcm" else "token file") + ")"
+    return "done", "GitHub sign-in OK (" + ("saved sign-in" if src in ("gcm", "gcm-any") else "token file") + ")"
 
 
 # ------------------------------------------------------------------------------------------------ 2. the private repo
