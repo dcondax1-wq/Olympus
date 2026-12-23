@@ -1,1 +1,1 @@
-{"id": "pause-1797935643-claude", "ts": 1797945180, "cmd": "pause", "until": "2027-01-05"}
+{"commands": [{"id": "au-on-1797993234-claude", "ts": 1797993250, "cmd": "autoupdate", "on": true}, {"id": "update-1797993234-claude", "ts": 1797993250, "cmd": "update"}]}
