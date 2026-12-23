@@ -5,7 +5,7 @@
 Paper bots, temp files, Sim / made-up names only: nothing routed to a real NinjaTrader, nothing real armed.
   a. the one line (engine.accounts add --plan rapideod25): a DISARMED 25K block; only the typed phrase arms it; MFFU's own
      3 Rapid 25K funded slots inside the 5 funded; the Name never equals another account; one Rapid only
-  b. sizes: ATLAS min($250, 30% of the room), max 20 micros; LIT's lane on the 25K rules (20 micros, soft $500 day)
+  b. sizes: ATLAS min($250 (eval x0.75 = $187.50 since 2026-12-23), 30% of the room), max 20 micros; LIT's lane on the 25K rules (20 micros, soft $500 day)
   c. the 30% best-day guard on $1,500 (a day <= $427 = 30% x $1,500 x 0.95, under MFFU's $450), on the combined day
   d. the floor: $1,000 EOD trailing in the eval; funded after the first payout locked at start + $100
   e. never two positions on the account; a NinjaTrader reject is not booked
@@ -395,8 +395,10 @@ def main() -> int:
         st = A._state_raw(T0)
         check("d. eval floor: $1,000 of room at the start (EOD trailing)", abs(float(st["room"]) - 1000.0) < 0.01, st)
         s1 = A.size({"risk_pts": 10.0, "tgt_pts": 20.0}, st)
-        check("b. ATLAS $250 risk on a 10-pt stop: 9 micros (250 / 26.9: sized on stop + 10 ticks, owner YES 2026-11-20 rapid-atlas-size-10t; was 11 at 1 tick)", s1["qty"] == 9 and "min $250" in s1["reasons"][0], s1)
-        s1b = A.size({"risk_pts": 2.0, "tgt_pts": 4.0}, st)
+        # owner YES 2026-12-23 (card rapid-atlas-075): the EVAL's ATLAS lane risks $250 x 0.75 = $187.50 (funded stays $250)
+        check("b. ATLAS $187.50 risk on a 10-pt stop in the eval: 6 micros (187.50 / 26.9: sized on stop + 10 ticks, owner YES 2026-11-20 "
+              "rapid-atlas-size-10t; $250 = 9 before the 12-23 x0.75)", s1["qty"] == 6 and "min $187.50" in s1["reasons"][0], s1)
+        s1b = A.size({"risk_pts": 1.0, "tgt_pts": 2.0}, st)
         check("b. ATLAS never above 20 micros (MFFU 2 minis / 20 micros)", s1b["qty"] == 20, s1b)
         ent = {**pos_at(T0, entry=25020.0, stop=24990.0, target=25050.0), "tgt_pts": 30.0}
         q = L.qty_for(ent, T0 + 300)

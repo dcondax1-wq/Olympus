@@ -107,10 +107,24 @@ STALE_CONFIRM_S = 120
 MIN_ROOM = 100.0
 ZOMBIE_ON = {"eval_min_room": 200.0, "last_bullet": 0.8}      # owner "Fix atlas" 2026-11-15 (atlas-deep.md)
 # ATLAS funded-stage switches (2026-11-20), OFF = None. The lead flips one value after the owner's YES on its Decide card:
-#   "funded_room_pct": 0.4   card atlas-funded-room-40     (risk 40% of the room a trade instead of the preset's 60%)
+#   "funded_room_pct": 0.2   card atlas-funded-room-02     (risk 20% of the room a trade; was 0.4 = card atlas-funded-room-40,
+#                            owner YES 2026-11-20, instead of the preset's 60%)
 #   "streak_shrink": 2       card atlas-funded-streak-1micro (after 2 losing trades in a row, 1 micro until a winner)
 # A key in the account_b block overrides this (null there = off for that account). Funded stage only.
-FUNDED_ON = {"funded_room_pct": 0.4, "streak_shrink": 2}   # owner YES 2026-11-20 ~08:00 ET in chat (both cards; skeptic code review: research/writeups/skeptic-live-patches-2026-11-20.md)
+# owner YES 2026-11-20 ~08:00 ET in chat (both cards; skeptic code review: research/writeups/skeptic-live-patches-2026-11-20.md);
+# funded_room_pct 0.4 -> 0.2: owner YES 2026-12-23 ~06:30 ET ("3, yes"; card atlas-funded-room-02, research/foundry/s-size/RESULT.md
+# variant A20 on F25 = the funded 25K's f_room x 0.2/0.4). ATLAS's funded 25K only: the evals keep two_week room_f 0.4 (live_model.json).
+FUNDED_ON = {"funded_room_pct": 0.2, "streak_shrink": 2}
+# The 12-23 card is ATLAS's OWN funded 25K only. The other Builder 25K funded lanes keep the share they sized with before it,
+# the owner's 40% of 2026-11-20 (kept_room_pct; None while the FUNDED_ON room switch is off = the preset's 60%, as before):
+# LIT's lane on ATLAS's funded 25K (engine/lit25.lane_spec: spec "lit25_room_pct") and the 25K #2 combo's ATLAS once that
+# account is funded (engine/combo50k.ab_spec / engine/combo25.ab_block put it in their block).
+KEPT_ROOM_PCT = 0.4
+
+
+def kept_room_pct() -> float | None:
+    """The funded room share of every Builder 25K funded lane but ATLAS's own funded 25K (see KEPT_ROOM_PCT)."""
+    return KEPT_ROOM_PCT if FUNDED_ON.get("funded_room_pct") is not None else None
 CLOSE_RETRY_S = 10              # an unconfirmed close of B's position is re-sent at most this often (pre-launch audit A4)
 TICK, PV, COMM = 0.25, 2.0, 1.90
 ADAPTER_FACTORY = None          # tests: (spec, adapter cfg) -> adapter; None = engine/live.ADAPTERS
@@ -560,6 +574,11 @@ def normalize(ab: dict | None, scfg: dict | None = None, lit_account: str | None
             out["problem"] = out["problem"] or f"funded_room_pct {sw['funded_room_pct']!r} must be a share of the room in [0.1, 0.6]"
         else:
             out["funded_room_pct"] = float(fp)
+    # LIT's lane on this funded 25K (engine/lit25): the share it had before the 12-23 card (the block's key, else 40% while the
+    # FUNDED_ON room switch is on, else none = the preset's 60%): atlas-funded-room-02 halves ATLAS only
+    lf = ab.get("funded_room_pct") if "funded_room_pct" in ab else (kept_room_pct() if plan == "builder25k" else None)
+    if lf is not None and _num(lf) is not None and 0.1 <= _num(lf) <= 0.6:
+        out["lit25_room_pct"] = float(_num(lf))
     if sw["streak_shrink"] is not None:                    # after N losing closed trades in a row: 1 micro until a winner
         ss = _num(sw["streak_shrink"])
         if ss is None or int(ss) != ss or not 1 <= int(ss) <= 10:
@@ -680,7 +699,24 @@ def sizing_cfg(spec: dict, base: dict | None = None) -> dict:
 def qty(spec: dict, trade: dict, state: dict | None, base: dict | None = None, key: str | None = None) -> dict:
     """Micros for one account B entry: {"qty", "reasons", "lock"}. trade = {"risk_pts", "tgt_pts", ...}; state =
     the account's eval state (multi_account.sizing_state). Fails closed (0) on any error / unknown state. key = the member
-    (its spec "weights" entry, ATLAS v2: absent = 1.0 = today's size)."""
+    (its spec "weights" entry, ATLAS v2: absent = 1.0 = today's size).
+    Eval stage with a fresh NinjaTrader cash profit in the state (engine/broker_balance.cap_state, owner YES 2026-12-23): the
+    "need" size inside uses it when higher than the book (engine/sizing.lit_qty), and this whole rule (last bullet, soft daily
+    loss guard included) is also run on the book alone: the smaller size is kept, never more micros than without it."""
+    from . import sizing as SZ
+    r = _qty_one(spec, trade, state, base=base, key=key)
+    s0 = None if is_funded(spec) else SZ.book_only(state)
+    if s0 is None:
+        return r
+    r0 = _qty_one(spec, trade, s0, base=base, key=key)
+    if int(r0.get("qty") or 0) < int(r.get("qty") or 0):
+        return {**r0, "reasons": list(r0.get("reasons") or []) + [f"NinjaTrader cash profit: {int(r.get('qty') or 0)} micros, "
+                                                                  f"kept the book's {int(r0.get('qty') or 0)} (only ever smaller)"]}
+    return r
+
+
+def _qty_one(spec: dict, trade: dict, state: dict | None, base: dict | None = None, key: str | None = None) -> dict:
+    """qty() for one state (the rule as before 2026-12-23)."""
     from . import lit as _lit
     from . import sizing as SZ
     if is_funded(spec):

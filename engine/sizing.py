@@ -167,12 +167,72 @@ EVAL_MODES = ("eval", "safe_eval", "fast_eval", "two_week")
 
 def lit_qty(qty: int, trade: dict, cfg: dict | None = None, room: float | None = None, max_micros: int = 40,
             state: dict | None = None, learning="auto") -> dict:
+    """_lit_qty_one below on the eval state; then, when the state carries a fresh NinjaTrader cash profit HIGHER than the
+    bot's book (nt_cash_state), the same sizer on that profit, and the SMALLER of the two sizes (never_larger). No fresh
+    NinjaTrader row, a lower / equal cash, not an eval mode or lit_sizing "nt_cash": false: exactly _lit_qty_one."""
+    r = _lit_qty_one(qty, trade, cfg, room=room, max_micros=max_micros, state=state, learning=learning)
+    up = nt_cash_state(state, cfg)
+    if up is None:
+        return r
+    r2 = _lit_qty_one(qty, trade, cfg, room=room, max_micros=max_micros, state=up, learning=learning)
+    return never_larger(r2, r, up)
+
+
+def _lit_qty_one(qty: int, trade: dict, cfg: dict | None = None, room: float | None = None, max_micros: int = 40,
+                 state: dict | None = None, learning="auto") -> dict:
     """_lit_qty_base below, then (only with lit_sizing "learn_costs": true) the learned cost reserve (cost_reserve: never
     raises the micros). learn_costs absent / false: exactly _lit_qty_base (tests/test_learning_live.py)."""
     r = _lit_qty_base(qty, trade, cfg, room=room, max_micros=max_micros, state=state, learning=learning)
     if (cfg or {}).get("learn_costs"):
         r = cost_reserve(r, trade, cfg, room=room, state=state, bot="lit")
     return r
+
+
+# ------------------------------------------------------------------------------------------------ NinjaTrader cash profit
+# Owner YES 2026-12-23 ~06:30 ET ("5, yes"; to-do 5b, research/aegis/livegap/LIVEGAP.md section 2 + SIZING_BRIEF.md section 2-3):
+# in an eval mode, the "need" size takes the profit from fresh NinjaTrader cash when it is higher than the bot's book (a hand
+# close the bot booked at the stop / $0 leaves the book low until the day-close anchor, and a low book asks for MORE micros).
+# engine/broker_balance.cap_state puts NinjaTrader's profit in state["broker"]["nt_profit"] only from a fresh (< 3 min), sane
+# accounts.csv row; stale / missing = no key = today's sizing. The room stays capped as today (min(book room, real room)).
+# Only ever the same or fewer micros: both sizes are computed and the smaller one is routed (never_larger).
+NT_CASH_ON = True               # lit_sizing "nt_cash": false switches it off (then exactly the sizing before 2026-12-23)
+
+
+def nt_cash_state(state: dict | None, cfg: dict | None = None) -> dict | None:
+    """The eval state with its profit lifted to NinjaTrader's fresh cash profit (state["broker"]["nt_profit"]) when that is
+    higher than the book's state["profit"]; None otherwise (no fresh row, not higher, not an eval mode, switched off)."""
+    c = cfg or {}
+    if not NT_CASH_ON or c.get("nt_cash") is False or (c.get("mode") or "normal") not in EVAL_MODES or not isinstance(state, dict):
+        return None
+    b = state.get("broker")
+    if not isinstance(b, dict):
+        return None
+    ntp, prof = _num(b.get("nt_profit")), _num(state.get("profit"))
+    if ntp is None or prof is None or ntp != ntp or not ntp > prof + 0.005:
+        return None
+    return {**state, "profit": round(float(ntp), 2), "broker": {**b, "lifted_from": round(float(prof), 2)}}
+
+
+def book_only(state: dict | None) -> dict | None:
+    """The same state without NinjaTrader's profit (= today's sizing input) when it carries one, else None."""
+    if not isinstance(state, dict) or not isinstance(state.get("broker"), dict) or "nt_profit" not in state["broker"]:
+        return None
+    return {**state, "broker": {k: v for k, v in state["broker"].items() if k != "nt_profit"}}
+
+
+def never_larger(r_new: dict, r_book: dict, up: dict | None = None) -> dict:
+    """The size on NinjaTrader's profit (r_new) unless the book's size (r_book, today's rule) is smaller: never more micros
+    than today's sizing. A reason line says what the NinjaTrader cash did."""
+    qn, qb = int(r_new.get("qty") or 0), int(r_book.get("qty") or 0)
+    b = (up or {}).get("broker") or {}
+    lab = (f"NinjaTrader cash profit {float(b['nt_profit']):+,.0f} vs the book {float(b['lifted_from']):+,.0f}"
+           if b.get("nt_profit") is not None and b.get("lifted_from") is not None else "NinjaTrader cash profit above the book")
+    if qb < qn:
+        return {**r_book, "reasons": list(r_book.get("reasons") or []) + [f"{lab}: it would size {qn}, kept the book's {qb} (only ever smaller)"]}
+    out = {**r_new, "reasons": list(r_new.get("reasons") or [])}
+    out["reasons"].append(f"{lab}: sized on it -> {qn} (book {qb})" if qn < qb else f"{lab}: same size {qn}")
+    out["nt_cash"] = {"qty_book": qb, "qty": qn}
+    return out
 
 
 # ------------------------------------------------------------------------------------------------ learned costs

@@ -14,6 +14,7 @@ What runs on that account (research/writeups/stack-one-account-2026-11-16.md, ra
               <= $2,000; Tier-1 news flat -2/+2 min (funded only).
   ATLAS lane  RapidAtlas below (engine/account_b.AccountB on the same NinjaTrader account, its own order tag "acctr_"):
               $ risk = min($500, 30% of the room, the soft day left), micros = $ / one full stop-out (stop + 1 tick, $1.90),
+              (the 25K: $250, and $187.50 in the eval since owner YES 2026-12-23, card rapid-atlas-075: PLANS "atlas_eval_f")
               then the same 30% best-day cap (eval) and the funded news ban; one position, max 2 a day.
   One account, one book: both lanes size, lock out and pass / fail on the SUM of their closes (balance, EOD trailing floor,
   today's $). Never two positions at once on the account: ATLAS is blocked while LIT holds a trade, is entering one, or has
@@ -93,8 +94,19 @@ PLANS = {
     "mffu_rapid_eod_25k": {"plan": "rapideod25k", "label": "Rapid EOD 25K", "start": 25000.0, "target": 1500.0,
                            "atlas_usd": 250.0, "buffer": 1100.0, "cushion": 500.0, "since": 250.0, "eval_min_room": 100.0,
                            "mffu_dll": 500.0,    # owner 2026-11-20: bought WITH MFFU's daily loss limit $500 (a soft pause, never a fail)
-                           "atlas_slip": 2.5},   # owner YES 2026-11-20 (card rapid-atlas-size-10t): ATLAS's Rapid lane sizes on stop + 10 ticks (its real fills)
+                           "atlas_slip": 2.5,    # owner YES 2026-11-20 (card rapid-atlas-size-10t): ATLAS's Rapid lane sizes on stop + 10 ticks (its real fills)
+                           # owner YES 2026-12-23 ~06:30 ET ("4, yes"; card rapid-atlas-075, research/atlassize RESULT.md / PREREG.md /
+                           # run.py Eval: risk = min($250 x f, 30% of the room, the day left), f = 0.75): the EVAL's ATLAS lane risks
+                           # $187.50 a trade instead of $250 on every Rapid EOD 25K; funded stays $250 (the study's funded rows: x1.0)
+                           "atlas_eval_f": 0.75},
 }
+
+
+def atlas_cap(P: dict, funded: bool) -> float:
+    """The ATLAS lane's $ cap a trade on this plan (plan_info): "atlas_usd", times "atlas_eval_f" in the eval stage only
+    (card rapid-atlas-075: the Rapid EOD 25K eval x0.75 = $187.50; absent = 1.0 = the cap as before; funded never scaled)."""
+    f = 1.0 if funded else float(P.get("atlas_eval_f", 1.0))
+    return float(P["atlas_usd"]) * f
 
 
 def _blitz_usd() -> float:
@@ -301,7 +313,10 @@ def rules_line(blk: dict) -> str:
     R = (_ma_presets().get(P["preset"]) or {}).get("rules") or {}
     tgt, mll, mq = float(P["target"]), float(R.get("mll") or 0.0), int(R.get("max_micros") or 0)
     return (f"{P['label']}: target +${tgt:,.0f}, floor ${mll:,.0f} below the best close, max {mq} micros, a winning day "
-            f"<= ${int(BEST_DAY * tgt * MARGIN):,} (30% rule), ATLAS <= ${float(P['atlas_usd']):,.0f} a trade"
+            f"<= ${int(BEST_DAY * tgt * MARGIN):,} (30% rule), "
+            + (f"ATLAS <= ${float(P['atlas_usd']):,.0f} a trade" if str(blk.get("stage") or "eval") == "funded"
+               or atlas_cap(P, False) == float(P["atlas_usd"]) else
+               f"ATLAS <= ${atlas_cap(P, False):,.2f} a trade in the eval (${float(P['atlas_usd']):,.0f} funded)")
             + (f", BLITZ <= ${_blitz_usd():,.0f} a trade in the eval" if P["preset"] == "mffu_rapid_eod_25k" and blk.get("blitz") is True
                and str(blk.get("stage") or "eval") == "eval" else ""))
 
@@ -730,10 +745,12 @@ class RapidAtlas(AB.AccountB):
                 tline = float(R["target"])
         if not self.funded() and float(state.get("profit") or 0.0) + float(state.get("cum") or 0.0) >= tline:
             return {"qty": 0, "reasons": ["eval target reached: no new trade"], "lock": "passed"}
-        cap = float(self.P["atlas_usd"])
+        cap = atlas_cap(self.P, self.funded())          # the 25K eval: $250 x 0.75 = $187.50 (card rapid-atlas-075)
         q, usd, loss1 = stack_qty(risk, room, float(state.get("cum") or 0.0), int(R["max_micros"]), float(R["dll"]), cap,
                                   float(self.P.get("atlas_slip", SLIP)))
-        why = [f"${usd:,.0f} risk (min ${cap:,.0f}, 30% of the ${room:,.0f} room, the day left) / ${loss1:,.0f} a micro -> {q}"]
+        c_ = f"{cap:,.0f}" if abs(cap - round(cap)) < 0.005 else f"{cap:,.2f}"      # $187.50 shown as such (not "$188")
+        u_ = f"{usd:,.0f}" if abs(usd - round(usd)) < 0.005 else f"{usd:,.2f}"
+        why = [f"${u_} risk (min ${c_}, 30% of the ${room:,.0f} room, the day left) / ${loss1:,.0f} a micro -> {q}"]
         if q > 0 and not self.funded():
             today = AB.trading_day(self.clock())
             q2, cap = best_day_cap(q, trade.get("tgt_pts"), risk, float(R["target"]), self.day_pnl(today))

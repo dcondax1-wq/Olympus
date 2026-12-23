@@ -342,6 +342,8 @@ def ab_spec(combo: dict, eval_start: str | None, stage: str = "eval", funded: di
     from . import account_b as AB
     blk = {"account": combo.get("account") or "combo50k", "plan": combo.get("plan") or PLAN, "eval_start": eval_start or "",
            "strategies": list(MEMBERS)}
+    if blk["plan"] == "builder25k":     # the 25K #2 combo keeps the 40% funded room share (the 12-23 20% is ATLAS's own 25K only)
+        blk["funded_room_pct"] = AB.kept_room_pct()
     spec = AB.normalize(blk, lit_account=None)
     if stage == "funded":
         spec = {**spec, "stage": "funded", "funded": funded or {"start": eval_start or "", "balance": float(spec["rules"]["start"]),

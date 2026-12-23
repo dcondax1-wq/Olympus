@@ -133,17 +133,20 @@ def main() -> int:
         s3 = A.size({"risk_pts": 10.0, "tgt_pts": 20.0}, {**st, "cum": -500.0})
         check("c. -$500 today: $100 of the $600 soft day left -> 4 micros", s3["qty"] == 4, s3)
         q = L.qty_for({**pos_at(T0), "tgt_pts": 200.0}, T0 + 300)
-        ref = AB.funded_qty(AB.normalize(FUNDED_B), {"risk_pts": 30.0, "tgt_pts": 200.0}, A._state_raw(T0))
-        check("c. LIT's lane = the 25K funded rule at ATLAS's room share: same micros as account B's funded rule",
+        ref = AB.funded_qty(AB.normalize({**FUNDED_B, "funded_room_pct": 0.4}), {"risk_pts": 30.0, "tgt_pts": 200.0}, A._state_raw(T0))
+        check("c. LIT's lane = the 25K funded rule at the 40% room share: same micros as account B's funded rule at 40%",
               q == ref["qty"] and 1 <= q <= 20, (q, ref, L.last_size))
         # day-alloc 2026-11-26 (lead): the lane follows the owner's 40% FUNDED_ON room, not the preset's 60%. A case where the
         # $1,000 winner cap does not bind: 30-pt stop, 30-pt target, room $1,000 -> 40% = $400 x 20/30 (ref stop) = $267 / $60 = 4
         # micros (the preset's 60% would be $600 x 20/30 = $400 / $60 = 6)
+        # 2026-12-23 (card atlas-funded-room-02): ATLAS alone went to 20% of the room; LIT's lane keeps the 40% (spec lit25_room_pct)
         q40 = L.qty_for({**pos_at(T0), "tgt_pts": 30.0}, T0 + 300)
-        ref40 = AB.funded_qty(AB.normalize(FUNDED_B), {"risk_pts": 30.0, "tgt_pts": 30.0}, A._state_raw(T0))
-        check("c. the lane sizes at ATLAS's 40% funded room (4 micros at $1,000 room / 30-pt stop, 60% would be 6), = account B",
-              q40 == ref40["qty"] == 4 and (L.spec.get("lit_sizing") or {}).get("funded", {}).get("pct") == 0.4,
-              (q40, ref40, L.spec.get("lit_sizing"), L.last_size))
+        ref40 = AB.funded_qty(AB.normalize({**FUNDED_B, "funded_room_pct": 0.4}), {"risk_pts": 30.0, "tgt_pts": 30.0}, A._state_raw(T0))
+        ref20 = AB.funded_qty(AB.normalize(FUNDED_B), {"risk_pts": 30.0, "tgt_pts": 30.0}, A._state_raw(T0))
+        check("c. the lane sizes at the owner's 40% funded room (4 micros at $1,000 room / 30-pt stop, 60% would be 6) = account B's rule "
+              "at 40%; ATLAS's own funded size is 20% since 12-23 (2 micros)",
+              q40 == ref40["qty"] == 4 and ref20["qty"] == 2 and (L.spec.get("lit_sizing") or {}).get("funded", {}).get("pct") == 0.4,
+              (q40, ref40, ref20, L.spec.get("lit_sizing"), L.last_size))
 
         # ---- d. never two positions on the account
         b.state = {"model": "lit", "position": None, "lit": {}}

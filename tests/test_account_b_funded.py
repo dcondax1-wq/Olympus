@@ -182,17 +182,19 @@ def block_checks():
 
 # ------------------------------------------------------------------------------------------------ c. sizing
 def owner_yes_checks():
-    """f. the repo default after the owner's YES (2026-11-20): room 40% + 1 micro after 2 losses, on the Builder 25K funded account."""
+    """f. the repo default after the owner's YES (2026-11-20): room 40% + 1 micro after 2 losses, on the Builder 25K funded account;
+    room 20% since the owner's YES 2026-12-23 (card atlas-funded-room-02)."""
     print("f. owner YES (repo default ON)", flush=True)
     keep = dict(AB.FUNDED_ON)
     try:
         AB.FUNDED_ON.update(FUNDED_ON_REPO)
-        check("f. the repo ships room 40% + 1 micro after 2 losses ON", FUNDED_ON_REPO == {"funded_room_pct": 0.4, "streak_shrink": 2}, FUNDED_ON_REPO)
+        check("f. the repo ships room 20% (owner YES 12-23, was 40%) + 1 micro after 2 losses ON",
+              FUNDED_ON_REPO == {"funded_room_pct": 0.2, "streak_shrink": 2}, FUNDED_ON_REPO)
         s = AB.normalize(funded_block(), second.load_cfg())
         f0 = {"room": 1000.0, "cum": 0.0, "locked": False, "loss_streak": 0}
         q = AB.qty(s, {"risk_pts": 40.0, "tgt_pts": 60.0}, f0)
-        check(f"f. fresh room $1,000 x 40% = $400, 40-pt stop -> 2 micros (was 3 at 60%) ({q['qty']})", q["qty"] == 2 and q["lock"] is None
-              and any("40% of $1,000 room" in x for x in q["reasons"]), q)
+        check(f"f. fresh room $1,000 x 20% = $200, 40-pt stop -> 1 micro (2 at 40%, 3 at 60%) ({q['qty']})", q["qty"] == 1 and q["lock"] is None
+              and any("20% of $1,000 room" in x for x in q["reasons"]), q)
         q2 = AB.qty(s, {"risk_pts": 10.0, "tgt_pts": 30.0}, {**f0, "loss_streak": 2})
         check(f"f. after 2 losses in a row: 1 micro until a winner ({q2['qty']})", q2["qty"] == 1 and any("loss streak" in x for x in q2["reasons"]), q2)
         b = AB.normalize(funded_block(funded_room_pct=None, streak_shrink=None), second.load_cfg())
