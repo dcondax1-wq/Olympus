@@ -1,0 +1,10600 @@
+{
+ "lane": "s-ibext-fwd selection",
+ "playbook_branch": "night-1223-d-playbook",
+ "playbook_trades": 8586,
+ "reproduction_max_abs_usd250_diff": 0.0,
+ "A_cg1_all_cells": {
+  "eligible": 224,
+  "pass_each": {
+   "ok1": 7,
+   "ok2": 2,
+   "ok3": 15,
+   "ok4": 65,
+   "ok5": 45,
+   "ok6": 28,
+   "pre": 2,
+   "cg1": 2,
+   "good_both": 8
+  },
+  "passing": [
+   {
+    "setup": "IB_EXT",
+    "context": "tod",
+    "bin": "1200-1400",
+    "minR": 0.11,
+    "p_good": 0.0874,
+    "win": {
+     "2021-25": 4803.0,
+     "2026H1": 941.0,
+     "Jul1-Oct16": 189.0,
+     "2026_all": 2413.0
+    },
+    "dsr": 0.9781,
+    "month_share": 0.306,
+    "nb_1.5R": 3886.0,
+    "nb_2.5R": 4294.0,
+    "es_net": 2956.0,
+    "placebo_side": 0.005,
+    "placebo_time": 0.0199
+   },
+   {
+    "setup": "OPEN_DRIVE_A",
+    "context": "vixchg",
+    "bin": "flat",
+    "minR": 0.135,
+    "p_good": 0.2892,
+    "win": {
+     "2021-25": 7525.0,
+     "2026H1": 120.0,
+     "Jul1-Oct16": 1124.0,
+     "2026_all": 1158.0
+    },
+    "dsr": 0.9771,
+    "month_share": 0.206,
+    "nb_1.5R": 6727.0,
+    "nb_2.5R": 7944.0,
+    "es_net": 1163.0,
+    "placebo_side": 0.0348,
+    "placebo_time": 0.01
+   }
+  ],
+  "placebo_runs_per_cell": 200
+ },
+ "C_reality_check": {
+  "300 cells": {
+   "days": 1340,
+   "B": 2000,
+   "mean_block": 10,
+   "best_cell": [
+    "IB_EXT",
+    "gapdir",
+    "with"
+   ],
+   "best_daily_usd": 15.06,
+   "best_t": 3.45,
+   "p_rc_mean": 0.1804,
+   "p_spa_c": 0.0965,
+   "p_rc_studentised": 0.1049,
+   "null_max_t_p50_p95": [
+    2.74,
+    3.68
+   ],
+   "IB_EXT gapdir with: t / naive p / best-of-set p": [
+    3.45,
+    0.0003,
+    0.1049
+   ]
+  },
+  "300 cells + s-ibext": {
+   "days": 1340,
+   "B": 2000,
+   "mean_block": 10,
+   "best_cell": [
+    "s-ibext",
+    "final",
+    "news skip"
+   ],
+   "best_daily_usd": 14.6,
+   "best_t": 3.68,
+   "p_rc_mean": 0.1809,
+   "p_spa_c": 0.0435,
+   "p_rc_studentised": 0.046,
+   "null_max_t_p50_p95": [
+    2.72,
+    3.65
+   ],
+   "IB_EXT gapdir with: t / naive p / best-of-set p": [
+    3.45,
+    0.0003,
+    0.097
+   ],
+   "s-ibext final: t / naive p / best-of-set p": [
+    3.68,
+    0.0001,
+    0.046
+   ]
+  }
+ },
+ "B_random_worlds": {
+  "actual": {
+   "good_both_cells": 8,
+   "IBEXT_minR": 0.153,
+   "IBEXT_p_good": 0.0728
+  },
+  "summary": {
+   "side": {
+    "worlds": 400,
+    "good_both_cells_mean_max": [
+     8.1,
+     28
+    ],
+    "worlds_with_any_good_both": 0.995,
+    "worlds_with_bh_confirmed": 0.0,
+    "best_minR_p50_p95": [
+     0.17,
+     0.274
+    ],
+    "p_best_minR_ge_actual_IBEXT": 0.616,
+    "min_p_good_p50_p5": [
+     0.0821,
+     0.0227
+    ],
+    "p_min_p_le_actual_IBEXT": 0.4165,
+    "pick_by_minR": {
+     "cheap_cg1_(1,3,6)": 0.378,
+     "cg1_without_ES": 0.325,
+     "median_usd250_A_B": [
+      4414.5,
+      2551.0
+     ]
+    },
+    "pick_by_min_p": {
+     "cheap_cg1_(1,3,6)": 0.512,
+     "cg1_without_ES": 0.4625,
+     "median_usd250_A_B": [
+      5038.5,
+      4278.0
+     ]
+    }
+   },
+   "time": {
+    "worlds": 400,
+    "good_both_cells_mean_max": [
+     5.0,
+     19
+    ],
+    "worlds_with_any_good_both": 0.955,
+    "worlds_with_bh_confirmed": 0.0,
+    "best_minR_p50_p95": [
+     0.145,
+     0.267
+    ],
+    "p_best_minR_ge_actual_IBEXT": 0.4414,
+    "min_p_good_p50_p5": [
+     0.117,
+     0.0382
+    ],
+    "p_min_p_le_actual_IBEXT": 0.2145,
+    "pick_by_minR": {
+     "cheap_cg1_(1,3,6)": 0.23,
+     "cg1_without_ES": 0.17,
+     "median_usd250_A_B": [
+      3811.0,
+      1708.0
+     ]
+    },
+    "pick_by_min_p": {
+     "cheap_cg1_(1,3,6)": 0.29,
+     "cg1_without_ES": 0.2125,
+     "median_usd250_A_B": [
+      4195.0,
+      2442.0
+     ]
+    }
+   }
+  },
+  "placebo_runs_on_pick": 100,
+  "worlds": [
+   {
+    "seed": 7000,
+    "mode": "side",
+    "n_good": 11,
+    "n_bh": 0,
+    "best_minR": 0.1744320118175898,
+    "min_p": 0.03588194405020711,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7001,
+    "mode": "side",
+    "n_good": 7,
+    "n_bh": 0,
+    "best_minR": 0.15317487907411645,
+    "min_p": 0.07759870561632903,
+    "best_key": [
+     "RETEST",
+     "gap",
+     "small"
+    ]
+   },
+   {
+    "seed": 7002,
+    "mode": "side",
+    "n_good": 6,
+    "n_bh": 0,
+    "best_minR": 0.12108795957872343,
+    "min_p": 0.06980727548634619,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7003,
+    "mode": "side",
+    "n_good": 1,
+    "n_bh": 0,
+    "best_minR": 0.0554301920307637,
+    "min_p": 0.16822549452458335,
+    "best_key": [
+     "VWAP_RECLAIM",
+     "vix",
+     "20-25"
+    ]
+   },
+   {
+    "seed": 7004,
+    "mode": "side",
+    "n_good": 10,
+    "n_bh": 0,
+    "best_minR": 0.14192689322987054,
+    "min_p": 0.0060107865844176,
+    "best_key": [
+     "IB_EXT",
+     "gapdir",
+     "with"
+    ]
+   },
+   {
+    "seed": 7005,
+    "mode": "side",
+    "n_good": 3,
+    "n_bh": 0,
+    "best_minR": 0.11709650893494668,
+    "min_p": 0.10062717822307837,
+    "best_key": [
+     "VWAP_REJECT",
+     "onr",
+     "high"
+    ]
+   },
+   {
+    "seed": 7006,
+    "mode": "side",
+    "n_good": 16,
+    "n_bh": 0,
+    "best_minR": 0.1789480923713392,
+    "min_p": 0.11935245973323694,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "pdtype",
+     "normal"
+    ]
+   },
+   {
+    "seed": 7007,
+    "mode": "side",
+    "n_good": 12,
+    "n_bh": 0,
+    "best_minR": 0.24847633419642376,
+    "min_p": 0.05239486641138108,
+    "best_key": [
+     "SWEEP",
+     "vix",
+     "20-25"
+    ]
+   },
+   {
+    "seed": 7008,
+    "mode": "side",
+    "n_good": 11,
+    "n_bh": 0,
+    "best_minR": 0.24115993049125672,
+    "min_p": 0.059139733476321066,
+    "best_key": [
+     "OPEN_FADE",
+     "vixchg",
+     "up"
+    ]
+   },
+   {
+    "seed": 7009,
+    "mode": "side",
+    "n_good": 9,
+    "n_bh": 0,
+    "best_minR": 0.17984223481309936,
+    "min_p": 0.06562852333384728,
+    "best_key": [
+     "EMA_PULLBACK",
+     "vixchg",
+     "down"
+    ]
+   },
+   {
+    "seed": 7010,
+    "mode": "side",
+    "n_good": 9,
+    "n_bh": 0,
+    "best_minR": 0.12232661055099832,
+    "min_p": 0.10736621340714575,
+    "best_key": [
+     "IB_EXT",
+     "gapdir",
+     "with"
+    ]
+   },
+   {
+    "seed": 7011,
+    "mode": "side",
+    "n_good": 13,
+    "n_bh": 0,
+    "best_minR": 0.11506900257197676,
+    "min_p": 0.1352642658564342,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7012,
+    "mode": "side",
+    "n_good": 3,
+    "n_bh": 0,
+    "best_minR": 0.1696860710105735,
+    "min_p": 0.09887419963897942,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "pdtype",
+     "trend"
+    ]
+   },
+   {
+    "seed": 7013,
+    "mode": "side",
+    "n_good": 8,
+    "n_bh": 0,
+    "best_minR": 0.14552479294268283,
+    "min_p": 0.14172624962559172,
+    "best_key": [
+     "SWEEP",
+     "vix",
+     "20-25"
+    ]
+   },
+   {
+    "seed": 7014,
+    "mode": "side",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.18148983202870175,
+    "min_p": 0.09018620273231298,
+    "best_key": [
+     "SWEEP",
+     "gap",
+     "small"
+    ]
+   },
+   {
+    "seed": 7015,
+    "mode": "side",
+    "n_good": 13,
+    "n_bh": 0,
+    "best_minR": 0.2835729754514978,
+    "min_p": 0.033544225128221306,
+    "best_key": [
+     "VWAP_REJECT",
+     "news",
+     "news"
+    ]
+   },
+   {
+    "seed": 7016,
+    "mode": "side",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.2249097405239621,
+    "min_p": 0.03397632268548859,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "daytype",
+     "balance"
+    ]
+   },
+   {
+    "seed": 7017,
+    "mode": "side",
+    "n_good": 18,
+    "n_bh": 0,
+    "best_minR": 0.16079322560025625,
+    "min_p": 0.04257004174242812,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "vixchg",
+     "flat"
+    ]
+   },
+   {
+    "seed": 7018,
+    "mode": "side",
+    "n_good": 5,
+    "n_bh": 0,
+    "best_minR": 0.18112086848238318,
+    "min_p": 0.15501052769896878,
+    "best_key": [
+     "FAILED_AUCTION",
+     "vixchg",
+     "down"
+    ]
+   },
+   {
+    "seed": 7019,
+    "mode": "side",
+    "n_good": 6,
+    "n_bh": 0,
+    "best_minR": 0.13654968808517612,
+    "min_p": 0.14059797974020738,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "pdtype",
+     "normal"
+    ]
+   },
+   {
+    "seed": 7020,
+    "mode": "side",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.22511118406766983,
+    "min_p": 0.01951971092462853,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7021,
+    "mode": "side",
+    "n_good": 7,
+    "n_bh": 0,
+    "best_minR": 0.15384365724845203,
+    "min_p": 0.06024041657713258,
+    "best_key": [
+     "FAILED_AUCTION",
+     "pdtype",
+     "trend"
+    ]
+   },
+   {
+    "seed": 7022,
+    "mode": "side",
+    "n_good": 5,
+    "n_bh": 0,
+    "best_minR": 0.18767901022205585,
+    "min_p": 0.0783516951279758,
+    "best_key": [
+     "VWAP_REJECT",
+     "tod",
+     "1400-1500"
+    ]
+   },
+   {
+    "seed": 7023,
+    "mode": "side",
+    "n_good": 5,
+    "n_bh": 0,
+    "best_minR": 0.08444071651417787,
+    "min_p": 0.1358335340409601,
+    "best_key": [
+     "VWAP_RECLAIM",
+     "vixchg",
+     "down"
+    ]
+   },
+   {
+    "seed": 7024,
+    "mode": "side",
+    "n_good": 15,
+    "n_bh": 0,
+    "best_minR": 0.18644923308885494,
+    "min_p": 0.06291263041810191,
+    "best_key": [
+     "OPEN_FADE",
+     "vixchg",
+     "up"
+    ]
+   },
+   {
+    "seed": 7025,
+    "mode": "side",
+    "n_good": 1,
+    "n_bh": 0,
+    "best_minR": 0.17403022929159337,
+    "min_p": 0.055186437425318036,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7026,
+    "mode": "side",
+    "n_good": 16,
+    "n_bh": 0,
+    "best_minR": 0.22988986435642592,
+    "min_p": 0.0072330690915607095,
+    "best_key": [
+     "VWAP_RECLAIM",
+     "vix",
+     ">25"
+    ]
+   },
+   {
+    "seed": 7027,
+    "mode": "side",
+    "n_good": 5,
+    "n_bh": 0,
+    "best_minR": 0.13047472449112893,
+    "min_p": 0.11997331155673557,
+    "best_key": [
+     "VWAP_RECLAIM",
+     "pdtype",
+     "inside"
+    ]
+   },
+   {
+    "seed": 7028,
+    "mode": "side",
+    "n_good": 8,
+    "n_bh": 0,
+    "best_minR": 0.13781203138847442,
+    "min_p": 0.10855503400683753,
+    "best_key": [
+     "FAILED_AUCTION",
+     "pdtype",
+     "trend"
+    ]
+   },
+   {
+    "seed": 7029,
+    "mode": "side",
+    "n_good": 7,
+    "n_bh": 0,
+    "best_minR": 0.19090999045922386,
+    "min_p": 0.11466979414410367,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "pdtype",
+     "trend"
+    ]
+   },
+   {
+    "seed": 7030,
+    "mode": "side",
+    "n_good": 5,
+    "n_bh": 0,
+    "best_minR": 0.05982485408647311,
+    "min_p": 0.12703633414798027,
+    "best_key": [
+     "SWEEP",
+     "news",
+     "news"
+    ]
+   },
+   {
+    "seed": 7031,
+    "mode": "side",
+    "n_good": 16,
+    "n_bh": 0,
+    "best_minR": 0.17476141242260013,
+    "min_p": 0.0261758104838923,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7032,
+    "mode": "side",
+    "n_good": 3,
+    "n_bh": 0,
+    "best_minR": 0.12710581178979502,
+    "min_p": 0.2463470156600029,
+    "best_key": [
+     "OPEN_FADE",
+     "es",
+     "with"
+    ]
+   },
+   {
+    "seed": 7033,
+    "mode": "side",
+    "n_good": 10,
+    "n_bh": 0,
+    "best_minR": 0.15858147243611384,
+    "min_p": 0.04905388448967812,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7034,
+    "mode": "side",
+    "n_good": 6,
+    "n_bh": 0,
+    "best_minR": 0.1543073320069472,
+    "min_p": 0.15722085475698683,
+    "best_key": [
+     "VWAP_REJECT",
+     "vixchg",
+     "up"
+    ]
+   },
+   {
+    "seed": 7035,
+    "mode": "side",
+    "n_good": 14,
+    "n_bh": 0,
+    "best_minR": 0.24120349250899484,
+    "min_p": 0.021666805507707502,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "daytype",
+     "imbalance"
+    ]
+   },
+   {
+    "seed": 7036,
+    "mode": "side",
+    "n_good": 12,
+    "n_bh": 0,
+    "best_minR": 0.2602627805085146,
+    "min_p": 0.08543609411443226,
+    "best_key": [
+     "FAILED_AUCTION",
+     "onr",
+     "high"
+    ]
+   },
+   {
+    "seed": 7037,
+    "mode": "side",
+    "n_good": 5,
+    "n_bh": 0,
+    "best_minR": 0.18892649089765645,
+    "min_p": 0.1039114285849278,
+    "best_key": [
+     "IB_EXT",
+     "pdtype",
+     "inside"
+    ]
+   },
+   {
+    "seed": 7038,
+    "mode": "side",
+    "n_good": 6,
+    "n_bh": 0,
+    "best_minR": 0.1760295556647233,
+    "min_p": 0.10407946056006961,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "daytype",
+     "imbalance"
+    ]
+   },
+   {
+    "seed": 7039,
+    "mode": "side",
+    "n_good": 7,
+    "n_bh": 0,
+    "best_minR": 0.19508458248515187,
+    "min_p": 0.03342536960343321,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7040,
+    "mode": "side",
+    "n_good": 3,
+    "n_bh": 0,
+    "best_minR": 0.14835299063817847,
+    "min_p": 0.007306528436629817,
+    "best_key": [
+     "IB_EXT",
+     "news",
+     "news"
+    ]
+   },
+   {
+    "seed": 7041,
+    "mode": "side",
+    "n_good": 11,
+    "n_bh": 0,
+    "best_minR": 0.21401026717104638,
+    "min_p": 0.05258190083318959,
+    "best_key": [
+     "RETEST",
+     "news",
+     "news"
+    ]
+   },
+   {
+    "seed": 7042,
+    "mode": "side",
+    "n_good": 5,
+    "n_bh": 0,
+    "best_minR": 0.20450779356847765,
+    "min_p": 0.12513121824164025,
+    "best_key": [
+     "SWEEP",
+     "vix",
+     "20-25"
+    ]
+   },
+   {
+    "seed": 7043,
+    "mode": "side",
+    "n_good": 7,
+    "n_bh": 0,
+    "best_minR": 0.20622423450933636,
+    "min_p": 0.06336256607718949,
+    "best_key": [
+     "FAILED_AUCTION",
+     "onr",
+     "low"
+    ]
+   },
+   {
+    "seed": 7044,
+    "mode": "side",
+    "n_good": 8,
+    "n_bh": 0,
+    "best_minR": 0.17137900539825285,
+    "min_p": 0.11536105018108367,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "pdtype",
+     "trend"
+    ]
+   },
+   {
+    "seed": 7045,
+    "mode": "side",
+    "n_good": 7,
+    "n_bh": 0,
+    "best_minR": 0.13670619177241514,
+    "min_p": 0.08049202261910127,
+    "best_key": [
+     "VWAP_RECLAIM",
+     "pdtype",
+     "inside"
+    ]
+   },
+   {
+    "seed": 7046,
+    "mode": "side",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.17169551148233708,
+    "min_p": 0.08083783730326294,
+    "best_key": [
+     "VWAP_RECLAIM",
+     "pdtype",
+     "inside"
+    ]
+   },
+   {
+    "seed": 7047,
+    "mode": "side",
+    "n_good": 6,
+    "n_bh": 0,
+    "best_minR": 0.16971740573363794,
+    "min_p": 0.15697563052970526,
+    "best_key": [
+     "OPEN_FADE",
+     "pdtype",
+     "trend"
+    ]
+   },
+   {
+    "seed": 7048,
+    "mode": "side",
+    "n_good": 7,
+    "n_bh": 0,
+    "best_minR": 0.17169010358766804,
+    "min_p": 0.14232854719598315,
+    "best_key": [
+     "RETEST",
+     "tod",
+     "1200-1400"
+    ]
+   },
+   {
+    "seed": 7049,
+    "mode": "side",
+    "n_good": 3,
+    "n_bh": 0,
+    "best_minR": 0.1354434973228971,
+    "min_p": 0.13739411864124046,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7050,
+    "mode": "side",
+    "n_good": 3,
+    "n_bh": 0,
+    "best_minR": 0.12134510235359636,
+    "min_p": 0.061592049184552966,
+    "best_key": [
+     "EMA_PULLBACK",
+     "onr",
+     "low"
+    ]
+   },
+   {
+    "seed": 7051,
+    "mode": "side",
+    "n_good": 7,
+    "n_bh": 0,
+    "best_minR": 0.22776501137793564,
+    "min_p": 0.10914309607427392,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "onr",
+     "mid"
+    ]
+   },
+   {
+    "seed": 7052,
+    "mode": "side",
+    "n_good": 1,
+    "n_bh": 0,
+    "best_minR": 0.03667824675494435,
+    "min_p": 0.18917178444328175,
+    "best_key": [
+     "VWAP_RECLAIM",
+     "pdtype",
+     "inside"
+    ]
+   },
+   {
+    "seed": 7053,
+    "mode": "side",
+    "n_good": 14,
+    "n_bh": 0,
+    "best_minR": 0.16622009646360886,
+    "min_p": 0.10916549550873278,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "pdtype",
+     "normal"
+    ]
+   },
+   {
+    "seed": 7054,
+    "mode": "side",
+    "n_good": 1,
+    "n_bh": 0,
+    "best_minR": 0.03348885517080678,
+    "min_p": 0.12248163108701732,
+    "best_key": [
+     "OPEN_FADE",
+     "pdtype",
+     "trend"
+    ]
+   },
+   {
+    "seed": 7055,
+    "mode": "side",
+    "n_good": 6,
+    "n_bh": 0,
+    "best_minR": 0.08698934748259132,
+    "min_p": 0.1015485879274472,
+    "best_key": [
+     "EMA_PULLBACK",
+     "gapdir",
+     "with"
+    ]
+   },
+   {
+    "seed": 7056,
+    "mode": "side",
+    "n_good": 2,
+    "n_bh": 0,
+    "best_minR": 0.20015627923518114,
+    "min_p": 0.05273706136668849,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7057,
+    "mode": "side",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.11605617127987077,
+    "min_p": 0.02373827035973675,
+    "best_key": [
+     "IB_EXT",
+     "gapdir",
+     "with"
+    ]
+   },
+   {
+    "seed": 7058,
+    "mode": "side",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.08444065126105749,
+    "min_p": 0.10941178710432975,
+    "best_key": [
+     "RETEST",
+     "vixchg",
+     "up"
+    ]
+   },
+   {
+    "seed": 7059,
+    "mode": "side",
+    "n_good": 10,
+    "n_bh": 0,
+    "best_minR": 0.21596930747242077,
+    "min_p": 0.034896197826019236,
+    "best_key": [
+     "VWAP_REJECT",
+     "vix",
+     ">25"
+    ]
+   },
+   {
+    "seed": 7060,
+    "mode": "side",
+    "n_good": 7,
+    "n_bh": 0,
+    "best_minR": 0.17817600615859674,
+    "min_p": 0.18767435605931332,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "vixchg",
+     "flat"
+    ]
+   },
+   {
+    "seed": 7061,
+    "mode": "side",
+    "n_good": 10,
+    "n_bh": 0,
+    "best_minR": 0.17820724382584371,
+    "min_p": 0.05671160452832841,
+    "best_key": [
+     "VWAP_RECLAIM",
+     "vix",
+     "20-25"
+    ]
+   },
+   {
+    "seed": 7062,
+    "mode": "side",
+    "n_good": 1,
+    "n_bh": 0,
+    "best_minR": 0.058806397321537925,
+    "min_p": 0.12484045445195441,
+    "best_key": [
+     "VWAP_RECLAIM",
+     "pdtype",
+     "inside"
+    ]
+   },
+   {
+    "seed": 7063,
+    "mode": "side",
+    "n_good": 24,
+    "n_bh": 0,
+    "best_minR": 0.2592901141449028,
+    "min_p": 0.014672124095643755,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7064,
+    "mode": "side",
+    "n_good": 13,
+    "n_bh": 0,
+    "best_minR": 0.1542867972072694,
+    "min_p": 0.016318807250618236,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "daytype",
+     "balance"
+    ]
+   },
+   {
+    "seed": 7065,
+    "mode": "side",
+    "n_good": 2,
+    "n_bh": 0,
+    "best_minR": 0.18811593635426116,
+    "min_p": 0.07819030898843093,
+    "best_key": [
+     "SWEEP",
+     "vix",
+     "20-25"
+    ]
+   },
+   {
+    "seed": 7066,
+    "mode": "side",
+    "n_good": 2,
+    "n_bh": 0,
+    "best_minR": 0.05963367992221226,
+    "min_p": 0.10929073509191922,
+    "best_key": [
+     "IB_EXT",
+     "gap",
+     "small"
+    ]
+   },
+   {
+    "seed": 7067,
+    "mode": "side",
+    "n_good": 13,
+    "n_bh": 0,
+    "best_minR": 0.1505674249414444,
+    "min_p": 0.05428055416422378,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "onr",
+     "mid"
+    ]
+   },
+   {
+    "seed": 7068,
+    "mode": "side",
+    "n_good": 5,
+    "n_bh": 0,
+    "best_minR": 0.15160831816033263,
+    "min_p": 0.09366431576894285,
+    "best_key": [
+     "VWAP_RECLAIM",
+     "vix",
+     ">25"
+    ]
+   },
+   {
+    "seed": 7069,
+    "mode": "side",
+    "n_good": 13,
+    "n_bh": 0,
+    "best_minR": 0.16104715200487843,
+    "min_p": 0.11537528221309967,
+    "best_key": [
+     "VWAP_REJECT",
+     "tod",
+     "1400-1500"
+    ]
+   },
+   {
+    "seed": 7070,
+    "mode": "side",
+    "n_good": 5,
+    "n_bh": 0,
+    "best_minR": 0.12748769529066434,
+    "min_p": 0.18052397217696947,
+    "best_key": [
+     "VWAP_REJECT",
+     "vixchg",
+     "up"
+    ]
+   },
+   {
+    "seed": 7071,
+    "mode": "side",
+    "n_good": 6,
+    "n_bh": 0,
+    "best_minR": 0.1104270740406099,
+    "min_p": 0.14896418498970515,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "gapdir",
+     "against"
+    ]
+   },
+   {
+    "seed": 7072,
+    "mode": "side",
+    "n_good": 13,
+    "n_bh": 0,
+    "best_minR": 0.1266164054152955,
+    "min_p": 0.05153821976318862,
+    "best_key": [
+     "FAILED_AUCTION",
+     "gap",
+     "large"
+    ]
+   },
+   {
+    "seed": 7073,
+    "mode": "side",
+    "n_good": 8,
+    "n_bh": 0,
+    "best_minR": 0.1703603701609379,
+    "min_p": 0.062112614729613935,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7074,
+    "mode": "side",
+    "n_good": 13,
+    "n_bh": 0,
+    "best_minR": 0.19202007244269198,
+    "min_p": 0.038699127611243944,
+    "best_key": [
+     "VWAP_REJECT",
+     "vix",
+     "20-25"
+    ]
+   },
+   {
+    "seed": 7075,
+    "mode": "side",
+    "n_good": 1,
+    "n_bh": 0,
+    "best_minR": 0.17288112315266968,
+    "min_p": 0.13861845149927954,
+    "best_key": [
+     "RETEST",
+     "news",
+     "news"
+    ]
+   },
+   {
+    "seed": 7076,
+    "mode": "side",
+    "n_good": 11,
+    "n_bh": 0,
+    "best_minR": 0.18256648352691482,
+    "min_p": 0.08278336509619755,
+    "best_key": [
+     "VWAP_REJECT",
+     "vix",
+     "20-25"
+    ]
+   },
+   {
+    "seed": 7077,
+    "mode": "side",
+    "n_good": 11,
+    "n_bh": 0,
+    "best_minR": 0.13565346714783605,
+    "min_p": 0.17064107839689913,
+    "best_key": [
+     "SWEEP",
+     "vix",
+     "20-25"
+    ]
+   },
+   {
+    "seed": 7078,
+    "mode": "side",
+    "n_good": 5,
+    "n_bh": 0,
+    "best_minR": 0.13279154380664934,
+    "min_p": 0.07320946269702083,
+    "best_key": [
+     "VWAP_RECLAIM",
+     "vix",
+     "<15"
+    ]
+   },
+   {
+    "seed": 7079,
+    "mode": "side",
+    "n_good": 14,
+    "n_bh": 0,
+    "best_minR": 0.23792992490342993,
+    "min_p": 0.1249991299125115,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "es",
+     "with"
+    ]
+   },
+   {
+    "seed": 7080,
+    "mode": "side",
+    "n_good": 10,
+    "n_bh": 0,
+    "best_minR": 0.13236480669102568,
+    "min_p": 0.0834365661311498,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7081,
+    "mode": "side",
+    "n_good": 15,
+    "n_bh": 0,
+    "best_minR": 0.24782290668222542,
+    "min_p": 0.02494395421188313,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "daytype",
+     "balance"
+    ]
+   },
+   {
+    "seed": 7082,
+    "mode": "side",
+    "n_good": 8,
+    "n_bh": 0,
+    "best_minR": 0.10905209109915723,
+    "min_p": 0.036530221787656046,
+    "best_key": [
+     "IB_EXT",
+     "gapdir",
+     "with"
+    ]
+   },
+   {
+    "seed": 7083,
+    "mode": "side",
+    "n_good": 6,
+    "n_bh": 0,
+    "best_minR": 0.1671848881097776,
+    "min_p": 0.02281207731884116,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7084,
+    "mode": "side",
+    "n_good": 7,
+    "n_bh": 0,
+    "best_minR": 0.16693864066901357,
+    "min_p": 0.045303289282135784,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "gap",
+     "large"
+    ]
+   },
+   {
+    "seed": 7085,
+    "mode": "side",
+    "n_good": 11,
+    "n_bh": 0,
+    "best_minR": 0.20952653924514836,
+    "min_p": 0.03778618072216943,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7086,
+    "mode": "side",
+    "n_good": 5,
+    "n_bh": 0,
+    "best_minR": 0.1459147855922929,
+    "min_p": 0.09098007963874172,
+    "best_key": [
+     "VWAP_RECLAIM",
+     "vix",
+     ">25"
+    ]
+   },
+   {
+    "seed": 7087,
+    "mode": "side",
+    "n_good": 3,
+    "n_bh": 0,
+    "best_minR": 0.1184207640269875,
+    "min_p": 0.12050252399007855,
+    "best_key": [
+     "IB_EXT",
+     "pdtype",
+     "inside"
+    ]
+   },
+   {
+    "seed": 7088,
+    "mode": "side",
+    "n_good": 3,
+    "n_bh": 0,
+    "best_minR": 0.055244394122408565,
+    "min_p": 0.08193218539063218,
+    "best_key": [
+     "RETEST",
+     "vixchg",
+     "down"
+    ]
+   },
+   {
+    "seed": 7089,
+    "mode": "side",
+    "n_good": 11,
+    "n_bh": 0,
+    "best_minR": 0.14421104121873854,
+    "min_p": 0.08985238123649764,
+    "best_key": [
+     "FAILED_AUCTION",
+     "daytype",
+     "imbalance"
+    ]
+   },
+   {
+    "seed": 7090,
+    "mode": "side",
+    "n_good": 11,
+    "n_bh": 0,
+    "best_minR": 0.1621829101760538,
+    "min_p": 0.04134757870757632,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7091,
+    "mode": "side",
+    "n_good": 10,
+    "n_bh": 0,
+    "best_minR": 0.202118167748712,
+    "min_p": 0.06312016813569443,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "pdtype",
+     "trend"
+    ]
+   },
+   {
+    "seed": 7092,
+    "mode": "side",
+    "n_good": 11,
+    "n_bh": 0,
+    "best_minR": 0.14617504887998242,
+    "min_p": 0.04192955839596048,
+    "best_key": [
+     "VWAP_RECLAIM",
+     "gap",
+     "large"
+    ]
+   },
+   {
+    "seed": 7093,
+    "mode": "side",
+    "n_good": 5,
+    "n_bh": 0,
+    "best_minR": 0.07805067448915903,
+    "min_p": 0.18439088489337513,
+    "best_key": [
+     "IB_EXT",
+     "pdtype",
+     "inside"
+    ]
+   },
+   {
+    "seed": 7094,
+    "mode": "side",
+    "n_good": 14,
+    "n_bh": 0,
+    "best_minR": 0.14695491984833858,
+    "min_p": 0.06120396789927651,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "vixchg",
+     "flat"
+    ]
+   },
+   {
+    "seed": 7095,
+    "mode": "side",
+    "n_good": 16,
+    "n_bh": 0,
+    "best_minR": 0.2715993450354171,
+    "min_p": 0.08094577135423542,
+    "best_key": [
+     "VWAP_REJECT",
+     "news",
+     "news"
+    ]
+   },
+   {
+    "seed": 7096,
+    "mode": "side",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.14002621580381636,
+    "min_p": 0.08766312497909817,
+    "best_key": [
+     "VWAP_RECLAIM",
+     "vixchg",
+     "up"
+    ]
+   },
+   {
+    "seed": 7097,
+    "mode": "side",
+    "n_good": 2,
+    "n_bh": 0,
+    "best_minR": 0.297273294411326,
+    "min_p": 0.12184713723000806,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "es",
+     "with"
+    ]
+   },
+   {
+    "seed": 7098,
+    "mode": "side",
+    "n_good": 3,
+    "n_bh": 0,
+    "best_minR": 0.13693697390584414,
+    "min_p": 0.13771033175607977,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7099,
+    "mode": "side",
+    "n_good": 3,
+    "n_bh": 0,
+    "best_minR": 0.12868413761385367,
+    "min_p": 0.10700832068814847,
+    "best_key": [
+     "OPEN_FADE",
+     "pdtype",
+     "trend"
+    ]
+   },
+   {
+    "seed": 7100,
+    "mode": "side",
+    "n_good": 11,
+    "n_bh": 0,
+    "best_minR": 0.1754536904693837,
+    "min_p": 0.11555645298262363,
+    "best_key": [
+     "VWAP_REJECT",
+     "vix",
+     "20-25"
+    ]
+   },
+   {
+    "seed": 7101,
+    "mode": "side",
+    "n_good": 3,
+    "n_bh": 0,
+    "best_minR": 0.1605835831154408,
+    "min_p": 0.1003081255845436,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "gapdir",
+     "against"
+    ]
+   },
+   {
+    "seed": 7102,
+    "mode": "side",
+    "n_good": 8,
+    "n_bh": 0,
+    "best_minR": 0.20677324426930097,
+    "min_p": 0.040161719908357416,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7103,
+    "mode": "side",
+    "n_good": 9,
+    "n_bh": 0,
+    "best_minR": 0.18167237550113385,
+    "min_p": 0.06193380914802665,
+    "best_key": [
+     "EMA_PULLBACK",
+     "news",
+     "news"
+    ]
+   },
+   {
+    "seed": 7104,
+    "mode": "side",
+    "n_good": 6,
+    "n_bh": 0,
+    "best_minR": 0.14848450071950983,
+    "min_p": 0.18681345894701124,
+    "best_key": [
+     "VWAP_RECLAIM",
+     "pdtype",
+     "inside"
+    ]
+   },
+   {
+    "seed": 7105,
+    "mode": "side",
+    "n_good": 8,
+    "n_bh": 0,
+    "best_minR": 0.1424622108563034,
+    "min_p": 0.06062394240807367,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7106,
+    "mode": "side",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.17072256626231513,
+    "min_p": 0.042278468485448195,
+    "best_key": [
+     "FAILED_AUCTION",
+     "vix",
+     "15-20"
+    ]
+   },
+   {
+    "seed": 7107,
+    "mode": "side",
+    "n_good": 12,
+    "n_bh": 0,
+    "best_minR": 0.19382320029418415,
+    "min_p": 0.07570154762310971,
+    "best_key": [
+     "FAILED_AUCTION",
+     "vix",
+     "15-20"
+    ]
+   },
+   {
+    "seed": 7108,
+    "mode": "side",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.1362152557732841,
+    "min_p": 0.07068380897596699,
+    "best_key": [
+     "VWAP_RECLAIM",
+     "vix",
+     ">25"
+    ]
+   },
+   {
+    "seed": 7109,
+    "mode": "side",
+    "n_good": 3,
+    "n_bh": 0,
+    "best_minR": 0.14082215997684203,
+    "min_p": 0.11380670753995192,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7110,
+    "mode": "side",
+    "n_good": 16,
+    "n_bh": 0,
+    "best_minR": 0.18268532924458497,
+    "min_p": 0.0659855138113481,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "gapdir",
+     "against"
+    ]
+   },
+   {
+    "seed": 7111,
+    "mode": "side",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.22610847680026327,
+    "min_p": 0.11122627548200864,
+    "best_key": [
+     "RETEST",
+     "news",
+     "news"
+    ]
+   },
+   {
+    "seed": 7112,
+    "mode": "side",
+    "n_good": 5,
+    "n_bh": 0,
+    "best_minR": 0.1870302856787614,
+    "min_p": 0.05796449872889342,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7113,
+    "mode": "side",
+    "n_good": 7,
+    "n_bh": 0,
+    "best_minR": 0.12358829347726483,
+    "min_p": 0.05095514936419787,
+    "best_key": [
+     "VWAP_RECLAIM",
+     "tod",
+     "0930-1030"
+    ]
+   },
+   {
+    "seed": 7114,
+    "mode": "side",
+    "n_good": 13,
+    "n_bh": 0,
+    "best_minR": 0.3121202999908443,
+    "min_p": 0.029122340747338986,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7115,
+    "mode": "side",
+    "n_good": 8,
+    "n_bh": 0,
+    "best_minR": 0.18148246039987828,
+    "min_p": 0.07984505740914921,
+    "best_key": [
+     "EMA_PULLBACK",
+     "vixchg",
+     "down"
+    ]
+   },
+   {
+    "seed": 7116,
+    "mode": "side",
+    "n_good": 8,
+    "n_bh": 0,
+    "best_minR": 0.19625194821234,
+    "min_p": 0.07577702206849185,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "pdtype",
+     "trend"
+    ]
+   },
+   {
+    "seed": 7117,
+    "mode": "side",
+    "n_good": 3,
+    "n_bh": 0,
+    "best_minR": 0.07795292681325962,
+    "min_p": 0.05466297895136896,
+    "best_key": [
+     "VWAP_RECLAIM",
+     "pdtype",
+     "trend"
+    ]
+   },
+   {
+    "seed": 7118,
+    "mode": "side",
+    "n_good": 9,
+    "n_bh": 0,
+    "best_minR": 0.18328524286268785,
+    "min_p": 0.04623060122279904,
+    "best_key": [
+     "FAILED_AUCTION",
+     "vixchg",
+     "down"
+    ]
+   },
+   {
+    "seed": 7119,
+    "mode": "side",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.19875684851471762,
+    "min_p": 0.18213652548650433,
+    "best_key": [
+     "VWAP_REJECT",
+     "news",
+     "news"
+    ]
+   },
+   {
+    "seed": 7120,
+    "mode": "side",
+    "n_good": 8,
+    "n_bh": 0,
+    "best_minR": 0.2004758099601362,
+    "min_p": 0.03230312990121798,
+    "best_key": [
+     "FAILED_AUCTION",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7121,
+    "mode": "side",
+    "n_good": 28,
+    "n_bh": 0,
+    "best_minR": 0.19426921804219166,
+    "min_p": 0.07974686850517049,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "pdtype",
+     "normal"
+    ]
+   },
+   {
+    "seed": 7122,
+    "mode": "side",
+    "n_good": 5,
+    "n_bh": 0,
+    "best_minR": 0.12032963768013241,
+    "min_p": 0.0834279467235145,
+    "best_key": [
+     "FAILED_AUCTION",
+     "vix",
+     "15-20"
+    ]
+   },
+   {
+    "seed": 7123,
+    "mode": "side",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.1328803326417571,
+    "min_p": 0.12308315611053722,
+    "best_key": [
+     "EMA_PULLBACK",
+     "vixchg",
+     "down"
+    ]
+   },
+   {
+    "seed": 7124,
+    "mode": "side",
+    "n_good": 2,
+    "n_bh": 0,
+    "best_minR": 0.15161042527936694,
+    "min_p": 0.05730528504552246,
+    "best_key": [
+     "FAILED_AUCTION",
+     "pdtype",
+     "trend"
+    ]
+   },
+   {
+    "seed": 7125,
+    "mode": "side",
+    "n_good": 13,
+    "n_bh": 0,
+    "best_minR": 0.1465111852773543,
+    "min_p": 0.05438192694559485,
+    "best_key": [
+     "VWAP_RECLAIM",
+     "onr",
+     "high"
+    ]
+   },
+   {
+    "seed": 7126,
+    "mode": "side",
+    "n_good": 10,
+    "n_bh": 0,
+    "best_minR": 0.1953840279964151,
+    "min_p": 0.05435108511611492,
+    "best_key": [
+     "OPEN_FADE",
+     "vixchg",
+     "up"
+    ]
+   },
+   {
+    "seed": 7127,
+    "mode": "side",
+    "n_good": 5,
+    "n_bh": 0,
+    "best_minR": 0.17483331325575593,
+    "min_p": 0.030278373692168847,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7128,
+    "mode": "side",
+    "n_good": 10,
+    "n_bh": 0,
+    "best_minR": 0.27844225130524397,
+    "min_p": 0.04026728837016256,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "onr",
+     "mid"
+    ]
+   },
+   {
+    "seed": 7129,
+    "mode": "side",
+    "n_good": 15,
+    "n_bh": 0,
+    "best_minR": 0.17889060643542284,
+    "min_p": 0.07725345440342946,
+    "best_key": [
+     "OPEN_FADE",
+     "pdtype",
+     "trend"
+    ]
+   },
+   {
+    "seed": 7130,
+    "mode": "side",
+    "n_good": 15,
+    "n_bh": 0,
+    "best_minR": 0.10810171103363307,
+    "min_p": 0.11957761706714654,
+    "best_key": [
+     "VWAP_REJECT",
+     "vix",
+     "20-25"
+    ]
+   },
+   {
+    "seed": 7131,
+    "mode": "side",
+    "n_good": 12,
+    "n_bh": 0,
+    "best_minR": 0.15403867538983976,
+    "min_p": 0.10243752327331557,
+    "best_key": [
+     "VWAP_REJECT",
+     "pdtype",
+     "inside"
+    ]
+   },
+   {
+    "seed": 7132,
+    "mode": "side",
+    "n_good": 8,
+    "n_bh": 0,
+    "best_minR": 0.1112863191525704,
+    "min_p": 0.15348655917643494,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7133,
+    "mode": "side",
+    "n_good": 2,
+    "n_bh": 0,
+    "best_minR": 0.10319661131907011,
+    "min_p": 0.11959677888583015,
+    "best_key": [
+     "VWAP_RECLAIM",
+     "pdtype",
+     "inside"
+    ]
+   },
+   {
+    "seed": 7134,
+    "mode": "side",
+    "n_good": 9,
+    "n_bh": 0,
+    "best_minR": 0.25776260677905594,
+    "min_p": 0.01455005091043818,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7135,
+    "mode": "side",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.08226696276550444,
+    "min_p": 0.15459858288446066,
+    "best_key": [
+     "EMA_PULLBACK",
+     "tod",
+     "1400-1500"
+    ]
+   },
+   {
+    "seed": 7136,
+    "mode": "side",
+    "n_good": 8,
+    "n_bh": 0,
+    "best_minR": 0.11510479312036546,
+    "min_p": 0.08575625612716808,
+    "best_key": [
+     "VWAP_REJECT",
+     "vixchg",
+     "up"
+    ]
+   },
+   {
+    "seed": 7137,
+    "mode": "side",
+    "n_good": 6,
+    "n_bh": 0,
+    "best_minR": 0.25532502337669566,
+    "min_p": 0.05032291643071299,
+    "best_key": [
+     "VWAP_REJECT",
+     "pdtype",
+     "inside"
+    ]
+   },
+   {
+    "seed": 7138,
+    "mode": "side",
+    "n_good": 1,
+    "n_bh": 0,
+    "best_minR": 0.03885821039007046,
+    "min_p": 0.2933091913232089,
+    "best_key": [
+     "IB_EXT",
+     "news",
+     "news"
+    ]
+   },
+   {
+    "seed": 7139,
+    "mode": "side",
+    "n_good": 8,
+    "n_bh": 0,
+    "best_minR": 0.15837409310063272,
+    "min_p": 0.06366066137918636,
+    "best_key": [
+     "IB_EXT",
+     "pdtype",
+     "inside"
+    ]
+   },
+   {
+    "seed": 7140,
+    "mode": "side",
+    "n_good": 8,
+    "n_bh": 0,
+    "best_minR": 0.17068877305451266,
+    "min_p": 0.047683169272514536,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7141,
+    "mode": "side",
+    "n_good": 8,
+    "n_bh": 0,
+    "best_minR": 0.24421489461522813,
+    "min_p": 0.07607694711961255,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "es",
+     "with"
+    ]
+   },
+   {
+    "seed": 7142,
+    "mode": "side",
+    "n_good": 3,
+    "n_bh": 0,
+    "best_minR": 0.08877115250542217,
+    "min_p": 0.10280250650326006,
+    "best_key": [
+     "IB_EXT",
+     "news",
+     "news"
+    ]
+   },
+   {
+    "seed": 7143,
+    "mode": "side",
+    "n_good": 18,
+    "n_bh": 0,
+    "best_minR": 0.18378735359499537,
+    "min_p": 0.04323503944529551,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7144,
+    "mode": "side",
+    "n_good": 3,
+    "n_bh": 0,
+    "best_minR": 0.1197104806674037,
+    "min_p": 0.18468148713892124,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "daytype",
+     "imbalance"
+    ]
+   },
+   {
+    "seed": 7145,
+    "mode": "side",
+    "n_good": 1,
+    "n_bh": 0,
+    "best_minR": 0.21075270930925216,
+    "min_p": 0.17459414612464852,
+    "best_key": [
+     "FAILED_AUCTION",
+     "onr",
+     "low"
+    ]
+   },
+   {
+    "seed": 7146,
+    "mode": "side",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.13063008741860438,
+    "min_p": 0.08647219089747987,
+    "best_key": [
+     "FAILED_AUCTION",
+     "pdtype",
+     "trend"
+    ]
+   },
+   {
+    "seed": 7147,
+    "mode": "side",
+    "n_good": 2,
+    "n_bh": 0,
+    "best_minR": 0.18726101333806286,
+    "min_p": 0.07390241654712149,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7148,
+    "mode": "side",
+    "n_good": 10,
+    "n_bh": 0,
+    "best_minR": 0.2748258105505432,
+    "min_p": 0.06848286546850235,
+    "best_key": [
+     "VWAP_REJECT",
+     "news",
+     "news"
+    ]
+   },
+   {
+    "seed": 7149,
+    "mode": "side",
+    "n_good": 5,
+    "n_bh": 0,
+    "best_minR": 0.14322031017478354,
+    "min_p": 0.15792728059248418,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "pdtype",
+     "trend"
+    ]
+   },
+   {
+    "seed": 7150,
+    "mode": "side",
+    "n_good": 7,
+    "n_bh": 0,
+    "best_minR": 0.11016782671770975,
+    "min_p": 0.10543759104731043,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "daytype",
+     "balance"
+    ]
+   },
+   {
+    "seed": 7151,
+    "mode": "side",
+    "n_good": 6,
+    "n_bh": 0,
+    "best_minR": 0.22655001173194364,
+    "min_p": 0.041940278548561895,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "pdtype",
+     "normal"
+    ]
+   },
+   {
+    "seed": 7152,
+    "mode": "side",
+    "n_good": 7,
+    "n_bh": 0,
+    "best_minR": 0.11661567506441825,
+    "min_p": 0.14547811587548815,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7153,
+    "mode": "side",
+    "n_good": 5,
+    "n_bh": 0,
+    "best_minR": 0.1372810984563394,
+    "min_p": 0.09211672941210014,
+    "best_key": [
+     "FAILED_AUCTION",
+     "vix",
+     "15-20"
+    ]
+   },
+   {
+    "seed": 7154,
+    "mode": "side",
+    "n_good": 10,
+    "n_bh": 0,
+    "best_minR": 0.12249631947140993,
+    "min_p": 0.12870398805127453,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7155,
+    "mode": "side",
+    "n_good": 5,
+    "n_bh": 0,
+    "best_minR": 0.12416462937988808,
+    "min_p": 0.028979572218543265,
+    "best_key": [
+     "VWAP_RECLAIM",
+     "pdtype",
+     "inside"
+    ]
+   },
+   {
+    "seed": 7156,
+    "mode": "side",
+    "n_good": 9,
+    "n_bh": 0,
+    "best_minR": 0.10991806932725502,
+    "min_p": 0.17433528331471232,
+    "best_key": [
+     "VWAP_RECLAIM",
+     "pdtype",
+     "inside"
+    ]
+   },
+   {
+    "seed": 7157,
+    "mode": "side",
+    "n_good": 3,
+    "n_bh": 0,
+    "best_minR": 0.1154801938878081,
+    "min_p": 0.14732796195950015,
+    "best_key": [
+     "RETEST",
+     "gap",
+     "small"
+    ]
+   },
+   {
+    "seed": 7158,
+    "mode": "side",
+    "n_good": 1,
+    "n_bh": 0,
+    "best_minR": 0.1561215062154904,
+    "min_p": 0.05306169908886271,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7159,
+    "mode": "side",
+    "n_good": 10,
+    "n_bh": 0,
+    "best_minR": 0.17084616990178708,
+    "min_p": 0.11196386782902717,
+    "best_key": [
+     "VWAP_REJECT",
+     "pdtype",
+     "inside"
+    ]
+   },
+   {
+    "seed": 7160,
+    "mode": "side",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.0781141457427972,
+    "min_p": 0.06382086893395889,
+    "best_key": [
+     "VWAP_RECLAIM",
+     "pdtype",
+     "trend"
+    ]
+   },
+   {
+    "seed": 7161,
+    "mode": "side",
+    "n_good": 6,
+    "n_bh": 0,
+    "best_minR": 0.10600296109045626,
+    "min_p": 0.18640117800717176,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7162,
+    "mode": "side",
+    "n_good": 7,
+    "n_bh": 0,
+    "best_minR": 0.08953114381527502,
+    "min_p": 0.05352650900608302,
+    "best_key": [
+     "RETEST",
+     "onr",
+     "high"
+    ]
+   },
+   {
+    "seed": 7163,
+    "mode": "side",
+    "n_good": 17,
+    "n_bh": 0,
+    "best_minR": 0.3069374654988265,
+    "min_p": 0.05101278731745318,
+    "best_key": [
+     "FAILED_AUCTION",
+     "vixchg",
+     "down"
+    ]
+   },
+   {
+    "seed": 7164,
+    "mode": "side",
+    "n_good": 22,
+    "n_bh": 0,
+    "best_minR": 0.25784303402861086,
+    "min_p": 0.01840421616675468,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "gap",
+     "large"
+    ]
+   },
+   {
+    "seed": 7165,
+    "mode": "side",
+    "n_good": 9,
+    "n_bh": 0,
+    "best_minR": 0.21291263582267528,
+    "min_p": 0.07935098332103568,
+    "best_key": [
+     "VWAP_REJECT",
+     "pdtype",
+     "inside"
+    ]
+   },
+   {
+    "seed": 7166,
+    "mode": "side",
+    "n_good": 7,
+    "n_bh": 0,
+    "best_minR": 0.15331949567524208,
+    "min_p": 0.1026484948834876,
+    "best_key": [
+     "OPEN_FADE",
+     "pdtype",
+     "trend"
+    ]
+   },
+   {
+    "seed": 7167,
+    "mode": "side",
+    "n_good": 14,
+    "n_bh": 0,
+    "best_minR": 0.16374180860328666,
+    "min_p": 0.10397091306621675,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "gap",
+     "large"
+    ]
+   },
+   {
+    "seed": 7168,
+    "mode": "side",
+    "n_good": 10,
+    "n_bh": 0,
+    "best_minR": 0.21800071930392756,
+    "min_p": 0.07623559571464039,
+    "best_key": [
+     "SWEEP",
+     "vix",
+     "20-25"
+    ]
+   },
+   {
+    "seed": 7169,
+    "mode": "side",
+    "n_good": 16,
+    "n_bh": 0,
+    "best_minR": 0.17802145536772357,
+    "min_p": 0.0296790303994455,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "pdtype",
+     "normal"
+    ]
+   },
+   {
+    "seed": 7170,
+    "mode": "side",
+    "n_good": 6,
+    "n_bh": 0,
+    "best_minR": 0.16805913708170842,
+    "min_p": 0.1010924549113833,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "pdtype",
+     "trend"
+    ]
+   },
+   {
+    "seed": 7171,
+    "mode": "side",
+    "n_good": 18,
+    "n_bh": 0,
+    "best_minR": 0.19527425972067144,
+    "min_p": 0.08367869178768123,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "daytype",
+     "imbalance"
+    ]
+   },
+   {
+    "seed": 7172,
+    "mode": "side",
+    "n_good": 5,
+    "n_bh": 0,
+    "best_minR": 0.1525724051538443,
+    "min_p": 0.0657501824196996,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7173,
+    "mode": "side",
+    "n_good": 8,
+    "n_bh": 0,
+    "best_minR": 0.2897237919853214,
+    "min_p": 0.06025754725988702,
+    "best_key": [
+     "OPEN_FADE",
+     "vixchg",
+     "up"
+    ]
+   },
+   {
+    "seed": 7174,
+    "mode": "side",
+    "n_good": 13,
+    "n_bh": 0,
+    "best_minR": 0.17250515233969937,
+    "min_p": 0.0818403785186555,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7175,
+    "mode": "side",
+    "n_good": 5,
+    "n_bh": 0,
+    "best_minR": 0.19522528531362843,
+    "min_p": 0.038270686419900994,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7176,
+    "mode": "side",
+    "n_good": 5,
+    "n_bh": 0,
+    "best_minR": 0.16357190647065328,
+    "min_p": 0.07901045645089871,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7177,
+    "mode": "side",
+    "n_good": 23,
+    "n_bh": 0,
+    "best_minR": 0.300187924289138,
+    "min_p": 0.12747953944731355,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "es",
+     "with"
+    ]
+   },
+   {
+    "seed": 7178,
+    "mode": "side",
+    "n_good": 10,
+    "n_bh": 0,
+    "best_minR": 0.1427261619354416,
+    "min_p": 0.04224096681042591,
+    "best_key": [
+     "VWAP_RECLAIM",
+     "onr",
+     "high"
+    ]
+   },
+   {
+    "seed": 7179,
+    "mode": "side",
+    "n_good": 9,
+    "n_bh": 0,
+    "best_minR": 0.18940225987954218,
+    "min_p": 0.10833079983606736,
+    "best_key": [
+     "VWAP_RECLAIM",
+     "vix",
+     "20-25"
+    ]
+   },
+   {
+    "seed": 7180,
+    "mode": "side",
+    "n_good": 7,
+    "n_bh": 0,
+    "best_minR": 0.1686640361160734,
+    "min_p": 0.13150720935984223,
+    "best_key": [
+     "SWEEP",
+     "vix",
+     "20-25"
+    ]
+   },
+   {
+    "seed": 7181,
+    "mode": "side",
+    "n_good": 11,
+    "n_bh": 0,
+    "best_minR": 0.12591216063387942,
+    "min_p": 0.15386684865514233,
+    "best_key": [
+     "FAILED_AUCTION",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7182,
+    "mode": "side",
+    "n_good": 2,
+    "n_bh": 0,
+    "best_minR": 0.2841372683960933,
+    "min_p": 0.10234689670423353,
+    "best_key": [
+     "FAILED_AUCTION",
+     "news",
+     "news"
+    ]
+   },
+   {
+    "seed": 7183,
+    "mode": "side",
+    "n_good": 5,
+    "n_bh": 0,
+    "best_minR": 0.18005992155552691,
+    "min_p": 0.06425322494346097,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7184,
+    "mode": "side",
+    "n_good": 10,
+    "n_bh": 0,
+    "best_minR": 0.25431232506990414,
+    "min_p": 0.04165064783226119,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "gap",
+     "large"
+    ]
+   },
+   {
+    "seed": 7185,
+    "mode": "side",
+    "n_good": 6,
+    "n_bh": 0,
+    "best_minR": 0.13048080366882323,
+    "min_p": 0.08534845595004148,
+    "best_key": [
+     "VWAP_REJECT",
+     "news",
+     "news"
+    ]
+   },
+   {
+    "seed": 7186,
+    "mode": "side",
+    "n_good": 5,
+    "n_bh": 0,
+    "best_minR": 0.1327520860853158,
+    "min_p": 0.1715092222289109,
+    "best_key": [
+     "IB_EXT",
+     "news",
+     "news"
+    ]
+   },
+   {
+    "seed": 7187,
+    "mode": "side",
+    "n_good": 12,
+    "n_bh": 0,
+    "best_minR": 0.1785402656160082,
+    "min_p": 0.03494974273558895,
+    "best_key": [
+     "VWAP_REJECT",
+     "tod",
+     "1400-1500"
+    ]
+   },
+   {
+    "seed": 7188,
+    "mode": "side",
+    "n_good": 8,
+    "n_bh": 0,
+    "best_minR": 0.12448168919538488,
+    "min_p": 0.13481417283414082,
+    "best_key": [
+     "VWAP_REJECT",
+     "news",
+     "news"
+    ]
+   },
+   {
+    "seed": 7189,
+    "mode": "side",
+    "n_good": 11,
+    "n_bh": 0,
+    "best_minR": 0.23473253227802945,
+    "min_p": 0.029984558850731667,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7190,
+    "mode": "side",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.09058361730982954,
+    "min_p": 0.04827842531933518,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7191,
+    "mode": "side",
+    "n_good": 11,
+    "n_bh": 0,
+    "best_minR": 0.15263239503386802,
+    "min_p": 0.15560409056281027,
+    "best_key": [
+     "FAILED_AUCTION",
+     "vixchg",
+     "down"
+    ]
+   },
+   {
+    "seed": 7192,
+    "mode": "side",
+    "n_good": 5,
+    "n_bh": 0,
+    "best_minR": 0.11785570349620508,
+    "min_p": 0.17281279853944925,
+    "best_key": [
+     "RETEST",
+     "tod",
+     "1200-1400"
+    ]
+   },
+   {
+    "seed": 7193,
+    "mode": "side",
+    "n_good": 6,
+    "n_bh": 0,
+    "best_minR": 0.2173690139007535,
+    "min_p": 0.10563598349617598,
+    "best_key": [
+     "VWAP_REJECT",
+     "tod",
+     "1400-1500"
+    ]
+   },
+   {
+    "seed": 7194,
+    "mode": "side",
+    "n_good": 12,
+    "n_bh": 0,
+    "best_minR": 0.1461395269583649,
+    "min_p": 0.11165740805889524,
+    "best_key": [
+     "FAILED_AUCTION",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7195,
+    "mode": "side",
+    "n_good": 12,
+    "n_bh": 0,
+    "best_minR": 0.19064584722694408,
+    "min_p": 0.0637436216048749,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7196,
+    "mode": "side",
+    "n_good": 9,
+    "n_bh": 0,
+    "best_minR": 0.3041572111735177,
+    "min_p": 0.07833201841450871,
+    "best_key": [
+     "FAILED_AUCTION",
+     "vixchg",
+     "down"
+    ]
+   },
+   {
+    "seed": 7197,
+    "mode": "side",
+    "n_good": 3,
+    "n_bh": 0,
+    "best_minR": 0.108640757474689,
+    "min_p": 0.04385758699333264,
+    "best_key": [
+     "RETEST",
+     "news",
+     "news"
+    ]
+   },
+   {
+    "seed": 7198,
+    "mode": "side",
+    "n_good": 10,
+    "n_bh": 0,
+    "best_minR": 0.1198345666652221,
+    "min_p": 0.12320243617138127,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7199,
+    "mode": "side",
+    "n_good": 5,
+    "n_bh": 0,
+    "best_minR": 0.23872537210210112,
+    "min_p": 0.10627365245548914,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "daytype",
+     "imbalance"
+    ]
+   },
+   {
+    "seed": 7200,
+    "mode": "side",
+    "n_good": 9,
+    "n_bh": 0,
+    "best_minR": 0.09686546658700858,
+    "min_p": 0.11710610170576646,
+    "best_key": [
+     "VWAP_REJECT",
+     "vix",
+     "20-25"
+    ]
+   },
+   {
+    "seed": 7201,
+    "mode": "side",
+    "n_good": 5,
+    "n_bh": 0,
+    "best_minR": 0.18436646047379363,
+    "min_p": 0.01842630009100001,
+    "best_key": [
+     "IB_EXT",
+     "news",
+     "news"
+    ]
+   },
+   {
+    "seed": 7202,
+    "mode": "side",
+    "n_good": 12,
+    "n_bh": 0,
+    "best_minR": 0.1715189387699337,
+    "min_p": 0.06565815157877919,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7203,
+    "mode": "side",
+    "n_good": 11,
+    "n_bh": 0,
+    "best_minR": 0.17353881433402882,
+    "min_p": 0.08726991708070286,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "pdtype",
+     "trend"
+    ]
+   },
+   {
+    "seed": 7204,
+    "mode": "side",
+    "n_good": 10,
+    "n_bh": 0,
+    "best_minR": 0.2207295431971953,
+    "min_p": 0.11821294087225115,
+    "best_key": [
+     "FAILED_AUCTION",
+     "news",
+     "news"
+    ]
+   },
+   {
+    "seed": 7205,
+    "mode": "side",
+    "n_good": 6,
+    "n_bh": 0,
+    "best_minR": 0.1817538163086404,
+    "min_p": 0.0701188290947517,
+    "best_key": [
+     "IB_EXT",
+     "pdtype",
+     "inside"
+    ]
+   },
+   {
+    "seed": 7206,
+    "mode": "side",
+    "n_good": 9,
+    "n_bh": 0,
+    "best_minR": 0.16473909803664613,
+    "min_p": 0.0830959602009444,
+    "best_key": [
+     "FAILED_AUCTION",
+     "vix",
+     "15-20"
+    ]
+   },
+   {
+    "seed": 7207,
+    "mode": "side",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.21312443616018079,
+    "min_p": 0.047138356365108505,
+    "best_key": [
+     "VWAP_REJECT",
+     "vix",
+     "20-25"
+    ]
+   },
+   {
+    "seed": 7208,
+    "mode": "side",
+    "n_good": 11,
+    "n_bh": 0,
+    "best_minR": 0.1271925926346439,
+    "min_p": 0.04123381162801396,
+    "best_key": [
+     "VWAP_RECLAIM",
+     "pdtype",
+     "inside"
+    ]
+   },
+   {
+    "seed": 7209,
+    "mode": "side",
+    "n_good": 10,
+    "n_bh": 0,
+    "best_minR": 0.189569603314479,
+    "min_p": 0.10592793161623326,
+    "best_key": [
+     "FAILED_AUCTION",
+     "es",
+     "with"
+    ]
+   },
+   {
+    "seed": 7210,
+    "mode": "side",
+    "n_good": 18,
+    "n_bh": 0,
+    "best_minR": 0.3101769913766189,
+    "min_p": 0.023799573199941394,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "es",
+     "with"
+    ]
+   },
+   {
+    "seed": 7211,
+    "mode": "side",
+    "n_good": 7,
+    "n_bh": 0,
+    "best_minR": 0.11704172668004238,
+    "min_p": 0.0706802976657977,
+    "best_key": [
+     "IB_EXT",
+     "gap",
+     "small"
+    ]
+   },
+   {
+    "seed": 7212,
+    "mode": "side",
+    "n_good": 3,
+    "n_bh": 0,
+    "best_minR": 0.1153353980103139,
+    "min_p": 0.10358929550384854,
+    "best_key": [
+     "FAILED_AUCTION",
+     "pdtype",
+     "trend"
+    ]
+   },
+   {
+    "seed": 7213,
+    "mode": "side",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.22063681276943853,
+    "min_p": 0.1148661731937935,
+    "best_key": [
+     "OPEN_FADE",
+     "vixchg",
+     "up"
+    ]
+   },
+   {
+    "seed": 7214,
+    "mode": "side",
+    "n_good": 1,
+    "n_bh": 0,
+    "best_minR": 0.08593310570897505,
+    "min_p": 0.1489749348976221,
+    "best_key": [
+     "FAILED_AUCTION",
+     "vixchg",
+     "down"
+    ]
+   },
+   {
+    "seed": 7215,
+    "mode": "side",
+    "n_good": 7,
+    "n_bh": 0,
+    "best_minR": 0.15365954049771968,
+    "min_p": 0.08996272915763309,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7216,
+    "mode": "side",
+    "n_good": 12,
+    "n_bh": 0,
+    "best_minR": 0.169540272968359,
+    "min_p": 0.06508014970992593,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "onr",
+     "mid"
+    ]
+   },
+   {
+    "seed": 7217,
+    "mode": "side",
+    "n_good": 6,
+    "n_bh": 0,
+    "best_minR": 0.2028802021962311,
+    "min_p": 0.032097853199264274,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7218,
+    "mode": "side",
+    "n_good": 18,
+    "n_bh": 0,
+    "best_minR": 0.19892501699760728,
+    "min_p": 0.0446938966943744,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "pdtype",
+     "trend"
+    ]
+   },
+   {
+    "seed": 7219,
+    "mode": "side",
+    "n_good": 20,
+    "n_bh": 0,
+    "best_minR": 0.3436991302378637,
+    "min_p": 0.020682356998277515,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "es",
+     "with"
+    ]
+   },
+   {
+    "seed": 7220,
+    "mode": "side",
+    "n_good": 15,
+    "n_bh": 0,
+    "best_minR": 0.3272275166855287,
+    "min_p": 0.062496365926909825,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "es",
+     "with"
+    ]
+   },
+   {
+    "seed": 7221,
+    "mode": "side",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.1281423406066988,
+    "min_p": 0.1534022596937537,
+    "best_key": [
+     "RETEST",
+     "tod",
+     "1200-1400"
+    ]
+   },
+   {
+    "seed": 7222,
+    "mode": "side",
+    "n_good": 8,
+    "n_bh": 0,
+    "best_minR": 0.13737894380864502,
+    "min_p": 0.11492064302336513,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7223,
+    "mode": "side",
+    "n_good": 8,
+    "n_bh": 0,
+    "best_minR": 0.19209456085194906,
+    "min_p": 0.056050058980678386,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7224,
+    "mode": "side",
+    "n_good": 13,
+    "n_bh": 0,
+    "best_minR": 0.2508701663395547,
+    "min_p": 0.02416234221591137,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7225,
+    "mode": "side",
+    "n_good": 8,
+    "n_bh": 0,
+    "best_minR": 0.1722610122360935,
+    "min_p": 0.05528319077815086,
+    "best_key": [
+     "EMA_PULLBACK",
+     "vix",
+     ">25"
+    ]
+   },
+   {
+    "seed": 7226,
+    "mode": "side",
+    "n_good": 5,
+    "n_bh": 0,
+    "best_minR": 0.128467905561461,
+    "min_p": 0.06602936496168582,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "vixchg",
+     "flat"
+    ]
+   },
+   {
+    "seed": 7227,
+    "mode": "side",
+    "n_good": 5,
+    "n_bh": 0,
+    "best_minR": 0.1610999780023915,
+    "min_p": 0.10145527823851347,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "daytype",
+     "balance"
+    ]
+   },
+   {
+    "seed": 7228,
+    "mode": "side",
+    "n_good": 2,
+    "n_bh": 0,
+    "best_minR": 0.12714026793304598,
+    "min_p": 0.1604784276948648,
+    "best_key": [
+     "OPEN_FADE",
+     "onr",
+     "mid"
+    ]
+   },
+   {
+    "seed": 7229,
+    "mode": "side",
+    "n_good": 11,
+    "n_bh": 0,
+    "best_minR": 0.20598842040279933,
+    "min_p": 0.029365762667714637,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7230,
+    "mode": "side",
+    "n_good": 3,
+    "n_bh": 0,
+    "best_minR": 0.11445583162600012,
+    "min_p": 0.20126403772898394,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "daytype",
+     "imbalance"
+    ]
+   },
+   {
+    "seed": 7231,
+    "mode": "side",
+    "n_good": 8,
+    "n_bh": 0,
+    "best_minR": 0.18410055220002758,
+    "min_p": 0.11620716913533291,
+    "best_key": [
+     "EMA_PULLBACK",
+     "vix",
+     ">25"
+    ]
+   },
+   {
+    "seed": 7232,
+    "mode": "side",
+    "n_good": 5,
+    "n_bh": 0,
+    "best_minR": 0.23250171653756255,
+    "min_p": 0.08007611304050999,
+    "best_key": [
+     "FAILED_AUCTION",
+     "vix",
+     "20-25"
+    ]
+   },
+   {
+    "seed": 7233,
+    "mode": "side",
+    "n_good": 8,
+    "n_bh": 0,
+    "best_minR": 0.0781116925871166,
+    "min_p": 0.10087268386410836,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7234,
+    "mode": "side",
+    "n_good": 6,
+    "n_bh": 0,
+    "best_minR": 0.1505102108054743,
+    "min_p": 0.0970976724941644,
+    "best_key": [
+     "FAILED_AUCTION",
+     "vixchg",
+     "down"
+    ]
+   },
+   {
+    "seed": 7235,
+    "mode": "side",
+    "n_good": 8,
+    "n_bh": 0,
+    "best_minR": 0.34895263390259396,
+    "min_p": 0.02277887481065188,
+    "best_key": [
+     "VWAP_REJECT",
+     "news",
+     "news"
+    ]
+   },
+   {
+    "seed": 7236,
+    "mode": "side",
+    "n_good": 7,
+    "n_bh": 0,
+    "best_minR": 0.261430357846578,
+    "min_p": 0.048661062420074216,
+    "best_key": [
+     "OPEN_FADE",
+     "pdtype",
+     "trend"
+    ]
+   },
+   {
+    "seed": 7237,
+    "mode": "side",
+    "n_good": 10,
+    "n_bh": 0,
+    "best_minR": 0.2351953018771205,
+    "min_p": 0.03735133844435591,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "pdtype",
+     "trend"
+    ]
+   },
+   {
+    "seed": 7238,
+    "mode": "side",
+    "n_good": 18,
+    "n_bh": 0,
+    "best_minR": 0.3018067461638971,
+    "min_p": 0.022732451288985885,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "daytype",
+     "imbalance"
+    ]
+   },
+   {
+    "seed": 7239,
+    "mode": "side",
+    "n_good": 10,
+    "n_bh": 0,
+    "best_minR": 0.14555727579190791,
+    "min_p": 0.08953765949237585,
+    "best_key": [
+     "EMA_PULLBACK",
+     "vix",
+     ">25"
+    ]
+   },
+   {
+    "seed": 7240,
+    "mode": "side",
+    "n_good": 2,
+    "n_bh": 0,
+    "best_minR": 0.10743912440224712,
+    "min_p": 0.15541427124832613,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7241,
+    "mode": "side",
+    "n_good": 9,
+    "n_bh": 0,
+    "best_minR": 0.21545176642340275,
+    "min_p": 0.017072015432524908,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7242,
+    "mode": "side",
+    "n_good": 11,
+    "n_bh": 0,
+    "best_minR": 0.14198669621882196,
+    "min_p": 0.06295988218489473,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "gap",
+     "large"
+    ]
+   },
+   {
+    "seed": 7243,
+    "mode": "side",
+    "n_good": 14,
+    "n_bh": 0,
+    "best_minR": 0.20253875411451697,
+    "min_p": 0.048658287037402825,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7244,
+    "mode": "side",
+    "n_good": 6,
+    "n_bh": 0,
+    "best_minR": 0.23686977847558885,
+    "min_p": 0.026305394820593887,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7245,
+    "mode": "side",
+    "n_good": 14,
+    "n_bh": 0,
+    "best_minR": 0.2771702702948194,
+    "min_p": 0.07306172460674243,
+    "best_key": [
+     "VWAP_REJECT",
+     "news",
+     "news"
+    ]
+   },
+   {
+    "seed": 7246,
+    "mode": "side",
+    "n_good": 7,
+    "n_bh": 0,
+    "best_minR": 0.1582475245750522,
+    "min_p": 0.07525885797217957,
+    "best_key": [
+     "RETEST",
+     "news",
+     "news"
+    ]
+   },
+   {
+    "seed": 7247,
+    "mode": "side",
+    "n_good": 6,
+    "n_bh": 0,
+    "best_minR": 0.13086179236138945,
+    "min_p": 0.14683806899425522,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7248,
+    "mode": "side",
+    "n_good": 5,
+    "n_bh": 0,
+    "best_minR": 0.15727814602066226,
+    "min_p": 0.10342573414132233,
+    "best_key": [
+     "VWAP_RECLAIM",
+     "vix",
+     ">25"
+    ]
+   },
+   {
+    "seed": 7249,
+    "mode": "side",
+    "n_good": 7,
+    "n_bh": 0,
+    "best_minR": 0.17015817191627955,
+    "min_p": 0.023384773837754745,
+    "best_key": [
+     "RETEST",
+     "tod",
+     "1200-1400"
+    ]
+   },
+   {
+    "seed": 7250,
+    "mode": "side",
+    "n_good": 7,
+    "n_bh": 0,
+    "best_minR": 0.18782436869035588,
+    "min_p": 0.048968378710871896,
+    "best_key": [
+     "EMA_PULLBACK",
+     "vix",
+     ">25"
+    ]
+   },
+   {
+    "seed": 7251,
+    "mode": "side",
+    "n_good": 15,
+    "n_bh": 0,
+    "best_minR": 0.18829198198736388,
+    "min_p": 0.061401493925478,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7252,
+    "mode": "side",
+    "n_good": 12,
+    "n_bh": 0,
+    "best_minR": 0.12487299503450652,
+    "min_p": 0.10023076921062307,
+    "best_key": [
+     "VWAP_RECLAIM",
+     "vixchg",
+     "down"
+    ]
+   },
+   {
+    "seed": 7253,
+    "mode": "side",
+    "n_good": 5,
+    "n_bh": 0,
+    "best_minR": 0.11790556082199541,
+    "min_p": 0.0587583809134839,
+    "best_key": [
+     "IB_EXT",
+     "gapdir",
+     "with"
+    ]
+   },
+   {
+    "seed": 7254,
+    "mode": "side",
+    "n_good": 2,
+    "n_bh": 0,
+    "best_minR": 0.16568752691112057,
+    "min_p": 0.08752641055164911,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7255,
+    "mode": "side",
+    "n_good": 7,
+    "n_bh": 0,
+    "best_minR": 0.19319966399347044,
+    "min_p": 0.12824126942958253,
+    "best_key": [
+     "SWEEP",
+     "vix",
+     "20-25"
+    ]
+   },
+   {
+    "seed": 7256,
+    "mode": "side",
+    "n_good": 6,
+    "n_bh": 0,
+    "best_minR": 0.060901132835833954,
+    "min_p": 0.16564411302286303,
+    "best_key": [
+     "OPEN_FADE",
+     "daytype",
+     "imbalance"
+    ]
+   },
+   {
+    "seed": 7257,
+    "mode": "side",
+    "n_good": 11,
+    "n_bh": 0,
+    "best_minR": 0.18596589527666493,
+    "min_p": 0.08390987130393468,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "es",
+     "with"
+    ]
+   },
+   {
+    "seed": 7258,
+    "mode": "side",
+    "n_good": 6,
+    "n_bh": 0,
+    "best_minR": 0.17788884929736667,
+    "min_p": 0.12024684497516575,
+    "best_key": [
+     "FAILED_AUCTION",
+     "vixchg",
+     "down"
+    ]
+   },
+   {
+    "seed": 7259,
+    "mode": "side",
+    "n_good": 5,
+    "n_bh": 0,
+    "best_minR": 0.12044619789522339,
+    "min_p": 0.15461630456167869,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7260,
+    "mode": "side",
+    "n_good": 7,
+    "n_bh": 0,
+    "best_minR": 0.11088937852346449,
+    "min_p": 0.10232351499203396,
+    "best_key": [
+     "VWAP_REJECT",
+     "vixchg",
+     "up"
+    ]
+   },
+   {
+    "seed": 7261,
+    "mode": "side",
+    "n_good": 8,
+    "n_bh": 0,
+    "best_minR": 0.15868934057435,
+    "min_p": 0.07731076327384956,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7262,
+    "mode": "side",
+    "n_good": 7,
+    "n_bh": 0,
+    "best_minR": 0.15200988317967798,
+    "min_p": 0.1552496238054713,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "gap",
+     "large"
+    ]
+   },
+   {
+    "seed": 7263,
+    "mode": "side",
+    "n_good": 6,
+    "n_bh": 0,
+    "best_minR": 0.18596342378306133,
+    "min_p": 0.09020157260392098,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "es",
+     "with"
+    ]
+   },
+   {
+    "seed": 7264,
+    "mode": "side",
+    "n_good": 5,
+    "n_bh": 0,
+    "best_minR": 0.15090845594691155,
+    "min_p": 0.10416775375096554,
+    "best_key": [
+     "RETEST",
+     "tod",
+     "1200-1400"
+    ]
+   },
+   {
+    "seed": 7265,
+    "mode": "side",
+    "n_good": 2,
+    "n_bh": 0,
+    "best_minR": 0.2082100128539191,
+    "min_p": 0.07176638121027162,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "gap",
+     "large"
+    ]
+   },
+   {
+    "seed": 7266,
+    "mode": "side",
+    "n_good": 9,
+    "n_bh": 0,
+    "best_minR": 0.19129839914773367,
+    "min_p": 0.06177738567287239,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "gap",
+     "large"
+    ]
+   },
+   {
+    "seed": 7267,
+    "mode": "side",
+    "n_good": 0,
+    "n_bh": 0,
+    "best_minR": 0.09756098046736192,
+    "min_p": 0.12160458187834877,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "es",
+     "with"
+    ]
+   },
+   {
+    "seed": 7268,
+    "mode": "side",
+    "n_good": 7,
+    "n_bh": 0,
+    "best_minR": 0.13951569048269508,
+    "min_p": 0.13400577629574378,
+    "best_key": [
+     "FAILED_AUCTION",
+     "vixchg",
+     "down"
+    ]
+   },
+   {
+    "seed": 7269,
+    "mode": "side",
+    "n_good": 7,
+    "n_bh": 0,
+    "best_minR": 0.22322872981587902,
+    "min_p": 0.01919888414979494,
+    "best_key": [
+     "FAILED_AUCTION",
+     "vix",
+     "15-20"
+    ]
+   },
+   {
+    "seed": 7270,
+    "mode": "side",
+    "n_good": 6,
+    "n_bh": 0,
+    "best_minR": 0.17301297703329185,
+    "min_p": 0.08794084824253157,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "pdtype",
+     "normal"
+    ]
+   },
+   {
+    "seed": 7271,
+    "mode": "side",
+    "n_good": 7,
+    "n_bh": 0,
+    "best_minR": 0.16650811531678167,
+    "min_p": 0.07790132884213263,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7272,
+    "mode": "side",
+    "n_good": 10,
+    "n_bh": 0,
+    "best_minR": 0.14519587595691202,
+    "min_p": 0.11502199253821216,
+    "best_key": [
+     "FAILED_AUCTION",
+     "vixchg",
+     "down"
+    ]
+   },
+   {
+    "seed": 7273,
+    "mode": "side",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.06843843623385044,
+    "min_p": 0.1711543486358545,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "gapdir",
+     "against"
+    ]
+   },
+   {
+    "seed": 7274,
+    "mode": "side",
+    "n_good": 12,
+    "n_bh": 0,
+    "best_minR": 0.1700893929317791,
+    "min_p": 0.07548042015807804,
+    "best_key": [
+     "VWAP_RECLAIM",
+     "pdtype",
+     "inside"
+    ]
+   },
+   {
+    "seed": 7275,
+    "mode": "side",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.10606013134368932,
+    "min_p": 0.15020536970250892,
+    "best_key": [
+     "VWAP_REJECT",
+     "vix",
+     "20-25"
+    ]
+   },
+   {
+    "seed": 7276,
+    "mode": "side",
+    "n_good": 16,
+    "n_bh": 0,
+    "best_minR": 0.22933719802932764,
+    "min_p": 0.018163845040461483,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "pdtype",
+     "normal"
+    ]
+   },
+   {
+    "seed": 7277,
+    "mode": "side",
+    "n_good": 10,
+    "n_bh": 0,
+    "best_minR": 0.2063437463000504,
+    "min_p": 0.02598103326380616,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7278,
+    "mode": "side",
+    "n_good": 7,
+    "n_bh": 0,
+    "best_minR": 0.13218224430059167,
+    "min_p": 0.09723186485907381,
+    "best_key": [
+     "RETEST",
+     "tod",
+     "1200-1400"
+    ]
+   },
+   {
+    "seed": 7279,
+    "mode": "side",
+    "n_good": 18,
+    "n_bh": 0,
+    "best_minR": 0.17918249642824466,
+    "min_p": 0.10240431971652147,
+    "best_key": [
+     "FAILED_AUCTION",
+     "vixchg",
+     "down"
+    ]
+   },
+   {
+    "seed": 7280,
+    "mode": "side",
+    "n_good": 6,
+    "n_bh": 0,
+    "best_minR": 0.16738012830949534,
+    "min_p": 0.0745069405135863,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7281,
+    "mode": "side",
+    "n_good": 11,
+    "n_bh": 0,
+    "best_minR": 0.12794192133556356,
+    "min_p": 0.1201368353273864,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7282,
+    "mode": "side",
+    "n_good": 8,
+    "n_bh": 0,
+    "best_minR": 0.14651923649369503,
+    "min_p": 0.08440340201507357,
+    "best_key": [
+     "EMA_PULLBACK",
+     "vixchg",
+     "up"
+    ]
+   },
+   {
+    "seed": 7283,
+    "mode": "side",
+    "n_good": 9,
+    "n_bh": 0,
+    "best_minR": 0.1446521512075485,
+    "min_p": 0.05846771916691673,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7284,
+    "mode": "side",
+    "n_good": 12,
+    "n_bh": 0,
+    "best_minR": 0.2836772326262051,
+    "min_p": 0.030247136771625643,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "daytype",
+     "imbalance"
+    ]
+   },
+   {
+    "seed": 7285,
+    "mode": "side",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.130911509969026,
+    "min_p": 0.20434577287941103,
+    "best_key": [
+     "VWAP_RECLAIM",
+     "vix",
+     ">25"
+    ]
+   },
+   {
+    "seed": 7286,
+    "mode": "side",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.15350125315502836,
+    "min_p": 0.11486384326619825,
+    "best_key": [
+     "VWAP_RECLAIM",
+     "pdtype",
+     "inside"
+    ]
+   },
+   {
+    "seed": 7287,
+    "mode": "side",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.15656375764181932,
+    "min_p": 0.08218185008872714,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "pdtype",
+     "trend"
+    ]
+   },
+   {
+    "seed": 7288,
+    "mode": "side",
+    "n_good": 5,
+    "n_bh": 0,
+    "best_minR": 0.13214961401997655,
+    "min_p": 0.10827527422160022,
+    "best_key": [
+     "EMA_PULLBACK",
+     "vixchg",
+     "down"
+    ]
+   },
+   {
+    "seed": 7289,
+    "mode": "side",
+    "n_good": 9,
+    "n_bh": 0,
+    "best_minR": 0.2120582202641893,
+    "min_p": 0.07633870214027416,
+    "best_key": [
+     "FAILED_AUCTION",
+     "vixchg",
+     "down"
+    ]
+   },
+   {
+    "seed": 7290,
+    "mode": "side",
+    "n_good": 12,
+    "n_bh": 0,
+    "best_minR": 0.136658691106549,
+    "min_p": 0.13491940587139062,
+    "best_key": [
+     "OPEN_FADE",
+     "vixchg",
+     "up"
+    ]
+   },
+   {
+    "seed": 7291,
+    "mode": "side",
+    "n_good": 8,
+    "n_bh": 0,
+    "best_minR": 0.19303057089167763,
+    "min_p": 0.05980552066226763,
+    "best_key": [
+     "FAILED_AUCTION",
+     "vix",
+     "15-20"
+    ]
+   },
+   {
+    "seed": 7292,
+    "mode": "side",
+    "n_good": 8,
+    "n_bh": 0,
+    "best_minR": 0.16145155824338833,
+    "min_p": 0.10987181786934408,
+    "best_key": [
+     "OPEN_FADE",
+     "pdtype",
+     "trend"
+    ]
+   },
+   {
+    "seed": 7293,
+    "mode": "side",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.17724581991620417,
+    "min_p": 0.1764714070691628,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "es",
+     "with"
+    ]
+   },
+   {
+    "seed": 7294,
+    "mode": "side",
+    "n_good": 2,
+    "n_bh": 0,
+    "best_minR": 0.14212900616261062,
+    "min_p": 0.08483465990835021,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7295,
+    "mode": "side",
+    "n_good": 11,
+    "n_bh": 0,
+    "best_minR": 0.2197733529988236,
+    "min_p": 0.08759151977086893,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "es",
+     "with"
+    ]
+   },
+   {
+    "seed": 7296,
+    "mode": "side",
+    "n_good": 8,
+    "n_bh": 0,
+    "best_minR": 0.09758838569308323,
+    "min_p": 0.1432132355761797,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "pdtype",
+     "normal"
+    ]
+   },
+   {
+    "seed": 7297,
+    "mode": "side",
+    "n_good": 8,
+    "n_bh": 0,
+    "best_minR": 0.17245427262581633,
+    "min_p": 0.08262225093881259,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7298,
+    "mode": "side",
+    "n_good": 7,
+    "n_bh": 0,
+    "best_minR": 0.17259121315398498,
+    "min_p": 0.07013147655239094,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "daytype",
+     "imbalance"
+    ]
+   },
+   {
+    "seed": 7299,
+    "mode": "side",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.17673628374864972,
+    "min_p": 0.05780842492775495,
+    "best_key": [
+     "VWAP_REJECT",
+     "tod",
+     "1400-1500"
+    ]
+   },
+   {
+    "seed": 7300,
+    "mode": "side",
+    "n_good": 15,
+    "n_bh": 0,
+    "best_minR": 0.20607615703896487,
+    "min_p": 0.03959935812183636,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "daytype",
+     "imbalance"
+    ]
+   },
+   {
+    "seed": 7301,
+    "mode": "side",
+    "n_good": 3,
+    "n_bh": 0,
+    "best_minR": 0.2270890689374004,
+    "min_p": 0.11669152335088989,
+    "best_key": [
+     "OPEN_FADE",
+     "onr",
+     "low"
+    ]
+   },
+   {
+    "seed": 7302,
+    "mode": "side",
+    "n_good": 12,
+    "n_bh": 0,
+    "best_minR": 0.2304490707114839,
+    "min_p": 0.031339590482464236,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7303,
+    "mode": "side",
+    "n_good": 13,
+    "n_bh": 0,
+    "best_minR": 0.20013708281714634,
+    "min_p": 0.08175556539662576,
+    "best_key": [
+     "OPEN_FADE",
+     "daytype",
+     "imbalance"
+    ]
+   },
+   {
+    "seed": 7304,
+    "mode": "side",
+    "n_good": 8,
+    "n_bh": 0,
+    "best_minR": 0.17390466592390688,
+    "min_p": 0.10753432326217333,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "daytype",
+     "imbalance"
+    ]
+   },
+   {
+    "seed": 7305,
+    "mode": "side",
+    "n_good": 2,
+    "n_bh": 0,
+    "best_minR": 0.1824383250894488,
+    "min_p": 0.05303763658413796,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7306,
+    "mode": "side",
+    "n_good": 10,
+    "n_bh": 0,
+    "best_minR": 0.15141717422372625,
+    "min_p": 0.0824494620149101,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "gap",
+     "large"
+    ]
+   },
+   {
+    "seed": 7307,
+    "mode": "side",
+    "n_good": 19,
+    "n_bh": 0,
+    "best_minR": 0.2561068236387005,
+    "min_p": 0.03405541259409342,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "es",
+     "with"
+    ]
+   },
+   {
+    "seed": 7308,
+    "mode": "side",
+    "n_good": 8,
+    "n_bh": 0,
+    "best_minR": 0.14803141093689318,
+    "min_p": 0.15004304263733637,
+    "best_key": [
+     "VWAP_RECLAIM",
+     "pdtype",
+     "inside"
+    ]
+   },
+   {
+    "seed": 7309,
+    "mode": "side",
+    "n_good": 16,
+    "n_bh": 0,
+    "best_minR": 0.2585906341110538,
+    "min_p": 0.03801836788476757,
+    "best_key": [
+     "FAILED_AUCTION",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7310,
+    "mode": "side",
+    "n_good": 24,
+    "n_bh": 0,
+    "best_minR": 0.21655785560257085,
+    "min_p": 0.04072512299207254,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "daytype",
+     "imbalance"
+    ]
+   },
+   {
+    "seed": 7311,
+    "mode": "side",
+    "n_good": 5,
+    "n_bh": 0,
+    "best_minR": 0.1908650570000885,
+    "min_p": 0.03458224367758502,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7312,
+    "mode": "side",
+    "n_good": 7,
+    "n_bh": 0,
+    "best_minR": 0.1745047501342713,
+    "min_p": 0.08910711882531824,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "pdtype",
+     "trend"
+    ]
+   },
+   {
+    "seed": 7313,
+    "mode": "side",
+    "n_good": 6,
+    "n_bh": 0,
+    "best_minR": 0.17767590778516518,
+    "min_p": 0.11161230751075885,
+    "best_key": [
+     "SWEEP",
+     "vix",
+     "20-25"
+    ]
+   },
+   {
+    "seed": 7314,
+    "mode": "side",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.1734864015022483,
+    "min_p": 0.11708591090832249,
+    "best_key": [
+     "FAILED_AUCTION",
+     "daytype",
+     "imbalance"
+    ]
+   },
+   {
+    "seed": 7315,
+    "mode": "side",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.19210720983886023,
+    "min_p": 0.07947721519726786,
+    "best_key": [
+     "RETEST",
+     "news",
+     "news"
+    ]
+   },
+   {
+    "seed": 7316,
+    "mode": "side",
+    "n_good": 8,
+    "n_bh": 0,
+    "best_minR": 0.1958847492477855,
+    "min_p": 0.06821350606415444,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "pdtype",
+     "trend"
+    ]
+   },
+   {
+    "seed": 7317,
+    "mode": "side",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.16517105234514898,
+    "min_p": 0.08601862390053622,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7318,
+    "mode": "side",
+    "n_good": 8,
+    "n_bh": 0,
+    "best_minR": 0.2866862908453368,
+    "min_p": 0.07166610476679569,
+    "best_key": [
+     "FAILED_AUCTION",
+     "onr",
+     "high"
+    ]
+   },
+   {
+    "seed": 7319,
+    "mode": "side",
+    "n_good": 12,
+    "n_bh": 0,
+    "best_minR": 0.24128370991047418,
+    "min_p": 0.1611506236275565,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "daytype",
+     "imbalance"
+    ]
+   },
+   {
+    "seed": 7320,
+    "mode": "side",
+    "n_good": 13,
+    "n_bh": 0,
+    "best_minR": 0.16819814410448192,
+    "min_p": 0.014375706681314656,
+    "best_key": [
+     "VWAP_RECLAIM",
+     "vix",
+     "20-25"
+    ]
+   },
+   {
+    "seed": 7321,
+    "mode": "side",
+    "n_good": 11,
+    "n_bh": 0,
+    "best_minR": 0.2717932680125874,
+    "min_p": 0.0489699979967973,
+    "best_key": [
+     "RETEST",
+     "news",
+     "news"
+    ]
+   },
+   {
+    "seed": 7322,
+    "mode": "side",
+    "n_good": 8,
+    "n_bh": 0,
+    "best_minR": 0.15806919440348963,
+    "min_p": 0.11572116440240904,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "pdtype",
+     "normal"
+    ]
+   },
+   {
+    "seed": 7323,
+    "mode": "side",
+    "n_good": 1,
+    "n_bh": 0,
+    "best_minR": 0.17444242438541305,
+    "min_p": 0.07118212012558983,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7324,
+    "mode": "side",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.17705367226307236,
+    "min_p": 0.18876275371076162,
+    "best_key": [
+     "VWAP_REJECT",
+     "vix",
+     "20-25"
+    ]
+   },
+   {
+    "seed": 7325,
+    "mode": "side",
+    "n_good": 6,
+    "n_bh": 0,
+    "best_minR": 0.1620362811605821,
+    "min_p": 0.18446618359494005,
+    "best_key": [
+     "VWAP_RECLAIM",
+     "pdtype",
+     "inside"
+    ]
+   },
+   {
+    "seed": 7326,
+    "mode": "side",
+    "n_good": 6,
+    "n_bh": 0,
+    "best_minR": 0.14527479573895064,
+    "min_p": 0.08015094388942062,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "daytype",
+     "imbalance"
+    ]
+   },
+   {
+    "seed": 7327,
+    "mode": "side",
+    "n_good": 1,
+    "n_bh": 0,
+    "best_minR": 0.09205371714848423,
+    "min_p": 0.18399943122964157,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7328,
+    "mode": "side",
+    "n_good": 6,
+    "n_bh": 0,
+    "best_minR": 0.20127949767739048,
+    "min_p": 0.04947373713898412,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7329,
+    "mode": "side",
+    "n_good": 16,
+    "n_bh": 0,
+    "best_minR": 0.19540531390597424,
+    "min_p": 0.035094636374538225,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "gap",
+     "large"
+    ]
+   },
+   {
+    "seed": 7330,
+    "mode": "side",
+    "n_good": 10,
+    "n_bh": 0,
+    "best_minR": 0.23857920169026076,
+    "min_p": 0.07667033449306188,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "daytype",
+     "imbalance"
+    ]
+   },
+   {
+    "seed": 7331,
+    "mode": "side",
+    "n_good": 12,
+    "n_bh": 0,
+    "best_minR": 0.18705844309720104,
+    "min_p": 0.13228537411883,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "daytype",
+     "imbalance"
+    ]
+   },
+   {
+    "seed": 7332,
+    "mode": "side",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.26169943696074854,
+    "min_p": 0.09055497138512719,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "es",
+     "with"
+    ]
+   },
+   {
+    "seed": 7333,
+    "mode": "side",
+    "n_good": 6,
+    "n_bh": 0,
+    "best_minR": 0.18836815019510067,
+    "min_p": 0.056988093692680486,
+    "best_key": [
+     "VWAP_RECLAIM",
+     "pdtype",
+     "inside"
+    ]
+   },
+   {
+    "seed": 7334,
+    "mode": "side",
+    "n_good": 9,
+    "n_bh": 0,
+    "best_minR": 0.152896314994481,
+    "min_p": 0.05369952640814174,
+    "best_key": [
+     "RETEST",
+     "tod",
+     "1200-1400"
+    ]
+   },
+   {
+    "seed": 7335,
+    "mode": "side",
+    "n_good": 8,
+    "n_bh": 0,
+    "best_minR": 0.14580115494399454,
+    "min_p": 0.06775048501944941,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7336,
+    "mode": "side",
+    "n_good": 2,
+    "n_bh": 0,
+    "best_minR": 0.0271474479404446,
+    "min_p": 0.27114603383065106,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7337,
+    "mode": "side",
+    "n_good": 10,
+    "n_bh": 0,
+    "best_minR": 0.13338993492295234,
+    "min_p": 0.13182649538975832,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "es",
+     "with"
+    ]
+   },
+   {
+    "seed": 7338,
+    "mode": "side",
+    "n_good": 28,
+    "n_bh": 0,
+    "best_minR": 0.2607656757885148,
+    "min_p": 0.03183535976376817,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "daytype",
+     "imbalance"
+    ]
+   },
+   {
+    "seed": 7339,
+    "mode": "side",
+    "n_good": 10,
+    "n_bh": 0,
+    "best_minR": 0.14084675262927795,
+    "min_p": 0.11076399451109731,
+    "best_key": [
+     "VWAP_REJECT",
+     "pdtype",
+     "inside"
+    ]
+   },
+   {
+    "seed": 7340,
+    "mode": "side",
+    "n_good": 16,
+    "n_bh": 0,
+    "best_minR": 0.1674220357222791,
+    "min_p": 0.011802121276544444,
+    "best_key": [
+     "VWAP_RECLAIM",
+     "vixchg",
+     "up"
+    ]
+   },
+   {
+    "seed": 7341,
+    "mode": "side",
+    "n_good": 15,
+    "n_bh": 0,
+    "best_minR": 0.27415478601721993,
+    "min_p": 0.08615633476625861,
+    "best_key": [
+     "FAILED_AUCTION",
+     "vixchg",
+     "down"
+    ]
+   },
+   {
+    "seed": 7342,
+    "mode": "side",
+    "n_good": 5,
+    "n_bh": 0,
+    "best_minR": 0.10714564921025554,
+    "min_p": 0.12309775259740585,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "pdtype",
+     "trend"
+    ]
+   },
+   {
+    "seed": 7343,
+    "mode": "side",
+    "n_good": 8,
+    "n_bh": 0,
+    "best_minR": 0.19803517480225047,
+    "min_p": 0.04886327827073811,
+    "best_key": [
+     "IB_EXT",
+     "pdtype",
+     "inside"
+    ]
+   },
+   {
+    "seed": 7344,
+    "mode": "side",
+    "n_good": 7,
+    "n_bh": 0,
+    "best_minR": 0.11591442682597519,
+    "min_p": 0.13206931611521072,
+    "best_key": [
+     "FAILED_AUCTION",
+     "vixchg",
+     "down"
+    ]
+   },
+   {
+    "seed": 7345,
+    "mode": "side",
+    "n_good": 20,
+    "n_bh": 0,
+    "best_minR": 0.17245365020348294,
+    "min_p": 0.0578609410313114,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "gap",
+     "large"
+    ]
+   },
+   {
+    "seed": 7346,
+    "mode": "side",
+    "n_good": 17,
+    "n_bh": 0,
+    "best_minR": 0.2114360510308243,
+    "min_p": 0.03348599151631433,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "gapdir",
+     "against"
+    ]
+   },
+   {
+    "seed": 7347,
+    "mode": "side",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.1181120116211224,
+    "min_p": 0.16502503898375098,
+    "best_key": [
+     "VWAP_RECLAIM",
+     "vix",
+     ">25"
+    ]
+   },
+   {
+    "seed": 7348,
+    "mode": "side",
+    "n_good": 1,
+    "n_bh": 0,
+    "best_minR": 0.09893578687079646,
+    "min_p": 0.12966352931704933,
+    "best_key": [
+     "FAILED_AUCTION",
+     "pdtype",
+     "trend"
+    ]
+   },
+   {
+    "seed": 7349,
+    "mode": "side",
+    "n_good": 6,
+    "n_bh": 0,
+    "best_minR": 0.19494404556495634,
+    "min_p": 0.038793177954303155,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7350,
+    "mode": "side",
+    "n_good": 12,
+    "n_bh": 0,
+    "best_minR": 0.2430999040663447,
+    "min_p": 0.041367217236829595,
+    "best_key": [
+     "VWAP_RECLAIM",
+     "pdtype",
+     "inside"
+    ]
+   },
+   {
+    "seed": 7351,
+    "mode": "side",
+    "n_good": 14,
+    "n_bh": 0,
+    "best_minR": 0.1608750208771747,
+    "min_p": 0.15528554174787995,
+    "best_key": [
+     "OPEN_FADE",
+     "pdtype",
+     "trend"
+    ]
+   },
+   {
+    "seed": 7352,
+    "mode": "side",
+    "n_good": 6,
+    "n_bh": 0,
+    "best_minR": 0.22293179937505006,
+    "min_p": 0.14235386180698328,
+    "best_key": [
+     "SWEEP",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7353,
+    "mode": "side",
+    "n_good": 10,
+    "n_bh": 0,
+    "best_minR": 0.14438004131266327,
+    "min_p": 0.13308986759702773,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "pdtype",
+     "trend"
+    ]
+   },
+   {
+    "seed": 7354,
+    "mode": "side",
+    "n_good": 15,
+    "n_bh": 0,
+    "best_minR": 0.23889271072478885,
+    "min_p": 0.060847938996273054,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "daytype",
+     "imbalance"
+    ]
+   },
+   {
+    "seed": 7355,
+    "mode": "side",
+    "n_good": 9,
+    "n_bh": 0,
+    "best_minR": 0.15982737531566013,
+    "min_p": 0.12716753464248964,
+    "best_key": [
+     "VWAP_REJECT",
+     "vixchg",
+     "down"
+    ]
+   },
+   {
+    "seed": 7356,
+    "mode": "side",
+    "n_good": 10,
+    "n_bh": 0,
+    "best_minR": 0.329515636628184,
+    "min_p": 0.03601943961031334,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "es",
+     "with"
+    ]
+   },
+   {
+    "seed": 7357,
+    "mode": "side",
+    "n_good": 7,
+    "n_bh": 0,
+    "best_minR": 0.17471332772897494,
+    "min_p": 0.02750581745766681,
+    "best_key": [
+     "FAILED_AUCTION",
+     "vix",
+     "20-25"
+    ]
+   },
+   {
+    "seed": 7358,
+    "mode": "side",
+    "n_good": 8,
+    "n_bh": 0,
+    "best_minR": 0.1416810239729856,
+    "min_p": 0.1115669218683305,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "gap",
+     "large"
+    ]
+   },
+   {
+    "seed": 7359,
+    "mode": "side",
+    "n_good": 2,
+    "n_bh": 0,
+    "best_minR": 0.13472900740585209,
+    "min_p": 0.13962242460271862,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "pdtype",
+     "trend"
+    ]
+   },
+   {
+    "seed": 7360,
+    "mode": "side",
+    "n_good": 8,
+    "n_bh": 0,
+    "best_minR": 0.11514359963965029,
+    "min_p": 0.146574753256292,
+    "best_key": [
+     "VWAP_RECLAIM",
+     "onr",
+     "high"
+    ]
+   },
+   {
+    "seed": 7361,
+    "mode": "side",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.11825029476020728,
+    "min_p": 0.12700124005214586,
+    "best_key": [
+     "VWAP_REJECT",
+     "pdtype",
+     "inside"
+    ]
+   },
+   {
+    "seed": 7362,
+    "mode": "side",
+    "n_good": 8,
+    "n_bh": 0,
+    "best_minR": 0.2439592907086546,
+    "min_p": 0.03129914527703385,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7363,
+    "mode": "side",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.1425987848156182,
+    "min_p": 0.057040523701481105,
+    "best_key": [
+     "VWAP_RECLAIM",
+     "onr",
+     "high"
+    ]
+   },
+   {
+    "seed": 7364,
+    "mode": "side",
+    "n_good": 10,
+    "n_bh": 0,
+    "best_minR": 0.12403463993902446,
+    "min_p": 0.14173315741734244,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "daytype",
+     "imbalance"
+    ]
+   },
+   {
+    "seed": 7365,
+    "mode": "side",
+    "n_good": 12,
+    "n_bh": 0,
+    "best_minR": 0.17869719350258018,
+    "min_p": 0.1155873717550438,
+    "best_key": [
+     "SWEEP",
+     "onr",
+     "high"
+    ]
+   },
+   {
+    "seed": 7366,
+    "mode": "side",
+    "n_good": 3,
+    "n_bh": 0,
+    "best_minR": 0.15433922834338326,
+    "min_p": 0.1337831657802681,
+    "best_key": [
+     "VWAP_RECLAIM",
+     "vixchg",
+     "down"
+    ]
+   },
+   {
+    "seed": 7367,
+    "mode": "side",
+    "n_good": 17,
+    "n_bh": 0,
+    "best_minR": 0.2762965144478183,
+    "min_p": 0.011449932514803881,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7368,
+    "mode": "side",
+    "n_good": 12,
+    "n_bh": 0,
+    "best_minR": 0.2414671246069739,
+    "min_p": 0.07660303750527486,
+    "best_key": [
+     "VWAP_REJECT",
+     "news",
+     "news"
+    ]
+   },
+   {
+    "seed": 7369,
+    "mode": "side",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.14837449184078635,
+    "min_p": 0.09021519319550986,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7370,
+    "mode": "side",
+    "n_good": 9,
+    "n_bh": 0,
+    "best_minR": 0.1889375714516658,
+    "min_p": 0.052194099572894115,
+    "best_key": [
+     "RETEST",
+     "tod",
+     "1200-1400"
+    ]
+   },
+   {
+    "seed": 7371,
+    "mode": "side",
+    "n_good": 2,
+    "n_bh": 0,
+    "best_minR": 0.13201314070477474,
+    "min_p": 0.10024897198210797,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7372,
+    "mode": "side",
+    "n_good": 15,
+    "n_bh": 0,
+    "best_minR": 0.17285690060050068,
+    "min_p": 0.06777864752724361,
+    "best_key": [
+     "FAILED_AUCTION",
+     "vixchg",
+     "down"
+    ]
+   },
+   {
+    "seed": 7373,
+    "mode": "side",
+    "n_good": 9,
+    "n_bh": 0,
+    "best_minR": 0.22706405797881818,
+    "min_p": 0.11988675676951005,
+    "best_key": [
+     "EMA_PULLBACK",
+     "news",
+     "news"
+    ]
+   },
+   {
+    "seed": 7374,
+    "mode": "side",
+    "n_good": 3,
+    "n_bh": 0,
+    "best_minR": 0.05827187674608973,
+    "min_p": 0.12187608269186323,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7375,
+    "mode": "side",
+    "n_good": 2,
+    "n_bh": 0,
+    "best_minR": 0.09028085421937158,
+    "min_p": 0.059512292172465675,
+    "best_key": [
+     "VWAP_REJECT",
+     "tod",
+     "1400-1500"
+    ]
+   },
+   {
+    "seed": 7376,
+    "mode": "side",
+    "n_good": 7,
+    "n_bh": 0,
+    "best_minR": 0.15758780846113005,
+    "min_p": 0.09371836451179788,
+    "best_key": [
+     "OPEN_FADE",
+     "pdtype",
+     "trend"
+    ]
+   },
+   {
+    "seed": 7377,
+    "mode": "side",
+    "n_good": 17,
+    "n_bh": 0,
+    "best_minR": 0.19640737594387184,
+    "min_p": 0.06971779237119535,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "gap",
+     "large"
+    ]
+   },
+   {
+    "seed": 7378,
+    "mode": "side",
+    "n_good": 6,
+    "n_bh": 0,
+    "best_minR": 0.1855830089218481,
+    "min_p": 0.10293703167747337,
+    "best_key": [
+     "VWAP_RECLAIM",
+     "news",
+     "news"
+    ]
+   },
+   {
+    "seed": 7379,
+    "mode": "side",
+    "n_good": 2,
+    "n_bh": 0,
+    "best_minR": 0.005100889803799226,
+    "min_p": 0.14603270240060162,
+    "best_key": [
+     "IB_EXT",
+     "gap",
+     "small"
+    ]
+   },
+   {
+    "seed": 7380,
+    "mode": "side",
+    "n_good": 10,
+    "n_bh": 0,
+    "best_minR": 0.1644178465262373,
+    "min_p": 0.06940088370340486,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "gap",
+     "large"
+    ]
+   },
+   {
+    "seed": 7381,
+    "mode": "side",
+    "n_good": 8,
+    "n_bh": 0,
+    "best_minR": 0.11322505486191066,
+    "min_p": 0.13894068502710116,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "vixchg",
+     "flat"
+    ]
+   },
+   {
+    "seed": 7382,
+    "mode": "side",
+    "n_good": 2,
+    "n_bh": 0,
+    "best_minR": 0.063581223546915,
+    "min_p": 0.303318296172039,
+    "best_key": [
+     "EMA_PULLBACK",
+     "news",
+     "news"
+    ]
+   },
+   {
+    "seed": 7383,
+    "mode": "side",
+    "n_good": 14,
+    "n_bh": 0,
+    "best_minR": 0.12358850101360011,
+    "min_p": 0.047524327989740434,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "daytype",
+     "imbalance"
+    ]
+   },
+   {
+    "seed": 7384,
+    "mode": "side",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.14286852905723688,
+    "min_p": 0.10343192350715186,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7385,
+    "mode": "side",
+    "n_good": 5,
+    "n_bh": 0,
+    "best_minR": 0.2434835699634917,
+    "min_p": 0.01794407393332862,
+    "best_key": [
+     "FAILED_AUCTION",
+     "vix",
+     "15-20"
+    ]
+   },
+   {
+    "seed": 7386,
+    "mode": "side",
+    "n_good": 8,
+    "n_bh": 0,
+    "best_minR": 0.15744031318821497,
+    "min_p": 0.08093476550445144,
+    "best_key": [
+     "OPEN_FADE",
+     "pdtype",
+     "trend"
+    ]
+   },
+   {
+    "seed": 7387,
+    "mode": "side",
+    "n_good": 9,
+    "n_bh": 0,
+    "best_minR": 0.17431536730230812,
+    "min_p": 0.017616970197168815,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7388,
+    "mode": "side",
+    "n_good": 5,
+    "n_bh": 0,
+    "best_minR": 0.16221644973872545,
+    "min_p": 0.11700875950846257,
+    "best_key": [
+     "SWEEP",
+     "news",
+     "news"
+    ]
+   },
+   {
+    "seed": 7389,
+    "mode": "side",
+    "n_good": 8,
+    "n_bh": 0,
+    "best_minR": 0.1710090382636146,
+    "min_p": 0.06261082808746715,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "gap",
+     "large"
+    ]
+   },
+   {
+    "seed": 7390,
+    "mode": "side",
+    "n_good": 11,
+    "n_bh": 0,
+    "best_minR": 0.1816129225131483,
+    "min_p": 0.08360757307149702,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "onr",
+     "mid"
+    ]
+   },
+   {
+    "seed": 7391,
+    "mode": "side",
+    "n_good": 6,
+    "n_bh": 0,
+    "best_minR": 0.20089202743390433,
+    "min_p": 0.15111445224884335,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "pdtype",
+     "trend"
+    ]
+   },
+   {
+    "seed": 7392,
+    "mode": "side",
+    "n_good": 6,
+    "n_bh": 0,
+    "best_minR": 0.22608081973074648,
+    "min_p": 0.10720201856838263,
+    "best_key": [
+     "RETEST",
+     "news",
+     "news"
+    ]
+   },
+   {
+    "seed": 7393,
+    "mode": "side",
+    "n_good": 8,
+    "n_bh": 0,
+    "best_minR": 0.1608044419442959,
+    "min_p": 0.05855961958541567,
+    "best_key": [
+     "RETEST",
+     "tod",
+     "1200-1400"
+    ]
+   },
+   {
+    "seed": 7394,
+    "mode": "side",
+    "n_good": 5,
+    "n_bh": 0,
+    "best_minR": 0.12713135782392496,
+    "min_p": 0.0841596288593926,
+    "best_key": [
+     "FAILED_AUCTION",
+     "es",
+     "with"
+    ]
+   },
+   {
+    "seed": 7395,
+    "mode": "side",
+    "n_good": 11,
+    "n_bh": 0,
+    "best_minR": 0.25315814232625855,
+    "min_p": 0.013768406174538261,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7396,
+    "mode": "side",
+    "n_good": 8,
+    "n_bh": 0,
+    "best_minR": 0.2155598334292693,
+    "min_p": 0.0283872452016767,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7397,
+    "mode": "side",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.2253554390905845,
+    "min_p": 0.22052963973428324,
+    "best_key": [
+     "FAILED_AUCTION",
+     "vix",
+     "20-25"
+    ]
+   },
+   {
+    "seed": 7398,
+    "mode": "side",
+    "n_good": 0,
+    "n_bh": 0,
+    "best_minR": 0.12710063483890144,
+    "min_p": 0.06992757130161315,
+    "best_key": [
+     "RETEST",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7399,
+    "mode": "side",
+    "n_good": 7,
+    "n_bh": 0,
+    "best_minR": 0.1522095977942284,
+    "min_p": 0.05712636842271912,
+    "best_key": [
+     "VWAP_RECLAIM",
+     "vix",
+     "20-25"
+    ]
+   },
+   {
+    "seed": 7000,
+    "mode": "time",
+    "n_good": 5,
+    "n_bh": 0,
+    "best_minR": 0.14426312090229867,
+    "min_p": 0.06469308207289831,
+    "best_key": [
+     "FAILED_AUCTION",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7001,
+    "mode": "time",
+    "n_good": 3,
+    "n_bh": 0,
+    "best_minR": 0.16402624199172403,
+    "min_p": 0.0733079999310709,
+    "best_key": [
+     "FAILED_AUCTION",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7002,
+    "mode": "time",
+    "n_good": 3,
+    "n_bh": 0,
+    "best_minR": 0.1973095349109453,
+    "min_p": 0.13325649806906176,
+    "best_key": [
+     "VWAP_REJECT",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7003,
+    "mode": "time",
+    "n_good": 9,
+    "n_bh": 0,
+    "best_minR": 0.20447706130123314,
+    "min_p": 0.05786897978423339,
+    "best_key": [
+     "FAILED_AUCTION",
+     "gapdir",
+     "with"
+    ]
+   },
+   {
+    "seed": 7004,
+    "mode": "time",
+    "n_good": 5,
+    "n_bh": 0,
+    "best_minR": 0.13842870506046204,
+    "min_p": 0.1217537782767778,
+    "best_key": [
+     "IB_EXT",
+     "vixchg",
+     "down"
+    ]
+   },
+   {
+    "seed": 7005,
+    "mode": "time",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.10692672106340279,
+    "min_p": 0.16503936169584327,
+    "best_key": [
+     "FAILED_AUCTION",
+     "vixchg",
+     "up"
+    ]
+   },
+   {
+    "seed": 7006,
+    "mode": "time",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.12762031411874158,
+    "min_p": 0.05235296299189479,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "daytype",
+     "imbalance"
+    ]
+   },
+   {
+    "seed": 7007,
+    "mode": "time",
+    "n_good": 9,
+    "n_bh": 0,
+    "best_minR": 0.18038782207987228,
+    "min_p": 0.0348915397321192,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "daytype",
+     "balance"
+    ]
+   },
+   {
+    "seed": 7008,
+    "mode": "time",
+    "n_good": 7,
+    "n_bh": 0,
+    "best_minR": 0.13086319259288517,
+    "min_p": 0.16405252413617394,
+    "best_key": [
+     "IB_EXT",
+     "pdtype",
+     "inside"
+    ]
+   },
+   {
+    "seed": 7009,
+    "mode": "time",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.20645274484316378,
+    "min_p": 0.13537682994488182,
+    "best_key": [
+     "FAILED_AUCTION",
+     "tod",
+     "1030-1200"
+    ]
+   },
+   {
+    "seed": 7010,
+    "mode": "time",
+    "n_good": 6,
+    "n_bh": 0,
+    "best_minR": 0.1455227247424872,
+    "min_p": 0.08538882317067076,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "onr",
+     "mid"
+    ]
+   },
+   {
+    "seed": 7011,
+    "mode": "time",
+    "n_good": 5,
+    "n_bh": 0,
+    "best_minR": 0.1616799734513637,
+    "min_p": 0.14208300356565784,
+    "best_key": [
+     "FAILED_AUCTION",
+     "tod",
+     "1030-1200"
+    ]
+   },
+   {
+    "seed": 7012,
+    "mode": "time",
+    "n_good": 2,
+    "n_bh": 0,
+    "best_minR": 0.05487829196458863,
+    "min_p": 0.26102454341871517,
+    "best_key": [
+     "EMA_PULLBACK",
+     "gap",
+     "small"
+    ]
+   },
+   {
+    "seed": 7013,
+    "mode": "time",
+    "n_good": 5,
+    "n_bh": 0,
+    "best_minR": 0.27664249814358677,
+    "min_p": 0.06800866975299769,
+    "best_key": [
+     "FAILED_AUCTION",
+     "news",
+     "news"
+    ]
+   },
+   {
+    "seed": 7014,
+    "mode": "time",
+    "n_good": 7,
+    "n_bh": 0,
+    "best_minR": 0.16939676779685955,
+    "min_p": 0.06064619177580516,
+    "best_key": [
+     "OPEN_FADE",
+     "daytype",
+     "balance"
+    ]
+   },
+   {
+    "seed": 7015,
+    "mode": "time",
+    "n_good": 7,
+    "n_bh": 0,
+    "best_minR": 0.14522923782916614,
+    "min_p": 0.13398897111843638,
+    "best_key": [
+     "FAILED_AUCTION",
+     "news",
+     "news"
+    ]
+   },
+   {
+    "seed": 7016,
+    "mode": "time",
+    "n_good": 6,
+    "n_bh": 0,
+    "best_minR": 0.25620118019744087,
+    "min_p": 0.07420859212153452,
+    "best_key": [
+     "SWEEP",
+     "gap",
+     "small"
+    ]
+   },
+   {
+    "seed": 7017,
+    "mode": "time",
+    "n_good": 0,
+    "n_bh": 0,
+    "best_minR": 0.07752418330102034,
+    "min_p": 0.2924624993395549,
+    "best_key": [
+     "SWEEP",
+     "vixchg",
+     "up"
+    ]
+   },
+   {
+    "seed": 7018,
+    "mode": "time",
+    "n_good": 5,
+    "n_bh": 0,
+    "best_minR": 0.13137282599880756,
+    "min_p": 0.09766847824759806,
+    "best_key": [
+     "VWAP_REJECT",
+     "tod",
+     "0930-1030"
+    ]
+   },
+   {
+    "seed": 7019,
+    "mode": "time",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.15508941719495054,
+    "min_p": 0.2076563628166403,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "pdtype",
+     "normal"
+    ]
+   },
+   {
+    "seed": 7020,
+    "mode": "time",
+    "n_good": 1,
+    "n_bh": 0,
+    "best_minR": 0.0970544676858574,
+    "min_p": 0.2258365480292454,
+    "best_key": [
+     "VWAP_RECLAIM",
+     "vix",
+     "20-25"
+    ]
+   },
+   {
+    "seed": 7021,
+    "mode": "time",
+    "n_good": 2,
+    "n_bh": 0,
+    "best_minR": 0.14308130540503539,
+    "min_p": 0.18552488172809523,
+    "best_key": [
+     "FAILED_AUCTION",
+     "tod",
+     "1030-1200"
+    ]
+   },
+   {
+    "seed": 7022,
+    "mode": "time",
+    "n_good": 5,
+    "n_bh": 0,
+    "best_minR": 0.11885861857676328,
+    "min_p": 0.07757515097081913,
+    "best_key": [
+     "RETEST",
+     "onr",
+     "high"
+    ]
+   },
+   {
+    "seed": 7023,
+    "mode": "time",
+    "n_good": 1,
+    "n_bh": 0,
+    "best_minR": 0.041125461394241995,
+    "min_p": 0.2981986736293777,
+    "best_key": [
+     "IB_EXT",
+     "news",
+     "news"
+    ]
+   },
+   {
+    "seed": 7024,
+    "mode": "time",
+    "n_good": 3,
+    "n_bh": 0,
+    "best_minR": 0.16344782807931443,
+    "min_p": 0.20517207086585898,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "onr",
+     "mid"
+    ]
+   },
+   {
+    "seed": 7025,
+    "mode": "time",
+    "n_good": 10,
+    "n_bh": 0,
+    "best_minR": 0.1816887639767088,
+    "min_p": 0.07642221157215451,
+    "best_key": [
+     "SWEEP",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7026,
+    "mode": "time",
+    "n_good": 0,
+    "n_bh": 0,
+    "best_minR": 0.0844198272300018,
+    "min_p": 0.21724562861715585,
+    "best_key": [
+     "FAILED_AUCTION",
+     "onr",
+     "high"
+    ]
+   },
+   {
+    "seed": 7027,
+    "mode": "time",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.11554420405945563,
+    "min_p": 0.15698549373246257,
+    "best_key": [
+     "EMA_PULLBACK",
+     "tod",
+     "1400-1500"
+    ]
+   },
+   {
+    "seed": 7028,
+    "mode": "time",
+    "n_good": 5,
+    "n_bh": 0,
+    "best_minR": 0.1259648553645158,
+    "min_p": 0.17333436064991697,
+    "best_key": [
+     "EMA_PULLBACK",
+     "news",
+     "news"
+    ]
+   },
+   {
+    "seed": 7029,
+    "mode": "time",
+    "n_good": 2,
+    "n_bh": 0,
+    "best_minR": 0.08775790993697934,
+    "min_p": 0.16693749164364197,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "pdtype",
+     "normal"
+    ]
+   },
+   {
+    "seed": 7030,
+    "mode": "time",
+    "n_good": 6,
+    "n_bh": 0,
+    "best_minR": 0.1303127957075419,
+    "min_p": 0.038312899832147,
+    "best_key": [
+     "IB_EXT",
+     "vix",
+     "20-25"
+    ]
+   },
+   {
+    "seed": 7031,
+    "mode": "time",
+    "n_good": 2,
+    "n_bh": 0,
+    "best_minR": 0.18073822741147216,
+    "min_p": 0.049003277109579586,
+    "best_key": [
+     "IB_EXT",
+     "news",
+     "news"
+    ]
+   },
+   {
+    "seed": 7032,
+    "mode": "time",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.15549662495887076,
+    "min_p": 0.07798979526454769,
+    "best_key": [
+     "IB_EXT",
+     "news",
+     "news"
+    ]
+   },
+   {
+    "seed": 7033,
+    "mode": "time",
+    "n_good": 2,
+    "n_bh": 0,
+    "best_minR": 0.11460886047489866,
+    "min_p": 0.1843198857987649,
+    "best_key": [
+     "FAILED_AUCTION",
+     "onr",
+     "high"
+    ]
+   },
+   {
+    "seed": 7034,
+    "mode": "time",
+    "n_good": 5,
+    "n_bh": 0,
+    "best_minR": 0.05990107166456523,
+    "min_p": 0.31958374177953097,
+    "best_key": [
+     "SWEEP",
+     "tod",
+     "1030-1200"
+    ]
+   },
+   {
+    "seed": 7035,
+    "mode": "time",
+    "n_good": 1,
+    "n_bh": 0,
+    "best_minR": 7.195315737342607e-05,
+    "min_p": 0.3546522207141599,
+    "best_key": [
+     "RETEST",
+     "pdtype",
+     "trend"
+    ]
+   },
+   {
+    "seed": 7036,
+    "mode": "time",
+    "n_good": 8,
+    "n_bh": 0,
+    "best_minR": 0.15019547287415314,
+    "min_p": 0.06836918764811067,
+    "best_key": [
+     "VWAP_RECLAIM",
+     "vix",
+     ">25"
+    ]
+   },
+   {
+    "seed": 7037,
+    "mode": "time",
+    "n_good": 2,
+    "n_bh": 0,
+    "best_minR": 0.12723454059809966,
+    "min_p": 0.15521799773472494,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "gapdir",
+     "against"
+    ]
+   },
+   {
+    "seed": 7038,
+    "mode": "time",
+    "n_good": 9,
+    "n_bh": 0,
+    "best_minR": 0.2616935132544132,
+    "min_p": 0.17655885622027573,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "vixchg",
+     "down"
+    ]
+   },
+   {
+    "seed": 7039,
+    "mode": "time",
+    "n_good": 7,
+    "n_bh": 0,
+    "best_minR": 0.2404825292296473,
+    "min_p": 0.15732288442396147,
+    "best_key": [
+     "FAILED_AUCTION",
+     "onr",
+     "low"
+    ]
+   },
+   {
+    "seed": 7040,
+    "mode": "time",
+    "n_good": 7,
+    "n_bh": 0,
+    "best_minR": 0.16563624707304433,
+    "min_p": 0.02719948347184021,
+    "best_key": [
+     "VWAP_RECLAIM",
+     "pdtype",
+     "inside"
+    ]
+   },
+   {
+    "seed": 7041,
+    "mode": "time",
+    "n_good": 7,
+    "n_bh": 0,
+    "best_minR": 0.2358026611255275,
+    "min_p": 0.029723397326049915,
+    "best_key": [
+     "FAILED_AUCTION",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7042,
+    "mode": "time",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.18064849576520825,
+    "min_p": 0.05279440184254314,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "onr",
+     "mid"
+    ]
+   },
+   {
+    "seed": 7043,
+    "mode": "time",
+    "n_good": 3,
+    "n_bh": 0,
+    "best_minR": 0.14349318355509383,
+    "min_p": 0.12957251189635788,
+    "best_key": [
+     "FAILED_AUCTION",
+     "pdtype",
+     "trend"
+    ]
+   },
+   {
+    "seed": 7044,
+    "mode": "time",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.14848224810609045,
+    "min_p": 0.15945065999640046,
+    "best_key": [
+     "FAILED_AUCTION",
+     "onr",
+     "high"
+    ]
+   },
+   {
+    "seed": 7045,
+    "mode": "time",
+    "n_good": 7,
+    "n_bh": 0,
+    "best_minR": 0.1380884776161981,
+    "min_p": 0.16509038250378166,
+    "best_key": [
+     "FAILED_AUCTION",
+     "tod",
+     "1030-1200"
+    ]
+   },
+   {
+    "seed": 7046,
+    "mode": "time",
+    "n_good": 11,
+    "n_bh": 0,
+    "best_minR": 0.15007117512598347,
+    "min_p": 0.0609968925209467,
+    "best_key": [
+     "FAILED_AUCTION",
+     "tod",
+     "1030-1200"
+    ]
+   },
+   {
+    "seed": 7047,
+    "mode": "time",
+    "n_good": 2,
+    "n_bh": 0,
+    "best_minR": 0.13578075375942728,
+    "min_p": 0.20048679015613952,
+    "best_key": [
+     "FAILED_AUCTION",
+     "vixchg",
+     "up"
+    ]
+   },
+   {
+    "seed": 7048,
+    "mode": "time",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.08462367235009817,
+    "min_p": 0.07010840196929968,
+    "best_key": [
+     "OPEN_FADE",
+     "gap",
+     "med"
+    ]
+   },
+   {
+    "seed": 7049,
+    "mode": "time",
+    "n_good": 0,
+    "n_bh": 0,
+    "best_minR": 0.04882209552632761,
+    "min_p": 0.29148824249849126,
+    "best_key": [
+     "VWAP_RECLAIM",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7050,
+    "mode": "time",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.17706561410779761,
+    "min_p": 0.16040313783860805,
+    "best_key": [
+     "FAILED_AUCTION",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7051,
+    "mode": "time",
+    "n_good": 1,
+    "n_bh": 0,
+    "best_minR": 0.015476252566923357,
+    "min_p": 0.20418149328955404,
+    "best_key": [
+     "IB_EXT",
+     "vix",
+     "<15"
+    ]
+   },
+   {
+    "seed": 7052,
+    "mode": "time",
+    "n_good": 8,
+    "n_bh": 0,
+    "best_minR": 0.27337783543070987,
+    "min_p": 0.08097095523014303,
+    "best_key": [
+     "FAILED_AUCTION",
+     "vix",
+     "20-25"
+    ]
+   },
+   {
+    "seed": 7053,
+    "mode": "time",
+    "n_good": 6,
+    "n_bh": 0,
+    "best_minR": 0.316495598340485,
+    "min_p": 0.11413423234038306,
+    "best_key": [
+     "FAILED_AUCTION",
+     "news",
+     "news"
+    ]
+   },
+   {
+    "seed": 7054,
+    "mode": "time",
+    "n_good": 8,
+    "n_bh": 0,
+    "best_minR": 0.20604645129617383,
+    "min_p": 0.03349106742833454,
+    "best_key": [
+     "FAILED_AUCTION",
+     "gapdir",
+     "with"
+    ]
+   },
+   {
+    "seed": 7055,
+    "mode": "time",
+    "n_good": 6,
+    "n_bh": 0,
+    "best_minR": 0.24166923238625085,
+    "min_p": 0.07062496822022302,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "gapdir",
+     "against"
+    ]
+   },
+   {
+    "seed": 7056,
+    "mode": "time",
+    "n_good": 3,
+    "n_bh": 0,
+    "best_minR": 0.12299640489026827,
+    "min_p": 0.27187090134336456,
+    "best_key": [
+     "FAILED_AUCTION",
+     "tod",
+     "1030-1200"
+    ]
+   },
+   {
+    "seed": 7057,
+    "mode": "time",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.0835099955977243,
+    "min_p": 0.0955621812156805,
+    "best_key": [
+     "FAILED_AUCTION",
+     "tod",
+     "1030-1200"
+    ]
+   },
+   {
+    "seed": 7058,
+    "mode": "time",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.18398487753793008,
+    "min_p": 0.10765051433358158,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "vixchg",
+     "down"
+    ]
+   },
+   {
+    "seed": 7059,
+    "mode": "time",
+    "n_good": 8,
+    "n_bh": 0,
+    "best_minR": 0.12932562237802575,
+    "min_p": 0.10033405900970299,
+    "best_key": [
+     "IB_EXT",
+     "news",
+     "news"
+    ]
+   },
+   {
+    "seed": 7060,
+    "mode": "time",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.07113541261388824,
+    "min_p": 0.29204071628558226,
+    "best_key": [
+     "IB_EXT",
+     "gap",
+     "small"
+    ]
+   },
+   {
+    "seed": 7061,
+    "mode": "time",
+    "n_good": 15,
+    "n_bh": 0,
+    "best_minR": 0.22370679797365853,
+    "min_p": 0.07398890311823353,
+    "best_key": [
+     "SWEEP",
+     "vixchg",
+     "up"
+    ]
+   },
+   {
+    "seed": 7062,
+    "mode": "time",
+    "n_good": 1,
+    "n_bh": 0,
+    "best_minR": 0.1294790885648235,
+    "min_p": 0.21878167309887359,
+    "best_key": [
+     "SWEEP",
+     "news",
+     "news"
+    ]
+   },
+   {
+    "seed": 7063,
+    "mode": "time",
+    "n_good": 3,
+    "n_bh": 0,
+    "best_minR": 0.1479068126816075,
+    "min_p": 0.182370718738588,
+    "best_key": [
+     "VWAP_REJECT",
+     "onr",
+     "high"
+    ]
+   },
+   {
+    "seed": 7064,
+    "mode": "time",
+    "n_good": 2,
+    "n_bh": 0,
+    "best_minR": 0.06343187588217906,
+    "min_p": 0.1763388654867279,
+    "best_key": [
+     "VWAP_RECLAIM",
+     "gap",
+     "small"
+    ]
+   },
+   {
+    "seed": 7065,
+    "mode": "time",
+    "n_good": 1,
+    "n_bh": 0,
+    "best_minR": 0.21668263182955,
+    "min_p": 0.11528834567477042,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "vixchg",
+     "flat"
+    ]
+   },
+   {
+    "seed": 7066,
+    "mode": "time",
+    "n_good": 2,
+    "n_bh": 0,
+    "best_minR": 0.13666714831761348,
+    "min_p": 0.0854456894183327,
+    "best_key": [
+     "FAILED_AUCTION",
+     "vix",
+     "20-25"
+    ]
+   },
+   {
+    "seed": 7067,
+    "mode": "time",
+    "n_good": 9,
+    "n_bh": 0,
+    "best_minR": 0.14688806178999333,
+    "min_p": 0.11644852635347624,
+    "best_key": [
+     "OPEN_FADE",
+     "pdtype",
+     "trend"
+    ]
+   },
+   {
+    "seed": 7068,
+    "mode": "time",
+    "n_good": 6,
+    "n_bh": 0,
+    "best_minR": 0.14264571698513598,
+    "min_p": 0.1128580219779135,
+    "best_key": [
+     "VWAP_REJECT",
+     "news",
+     "news"
+    ]
+   },
+   {
+    "seed": 7069,
+    "mode": "time",
+    "n_good": 6,
+    "n_bh": 0,
+    "best_minR": 0.10795697339438698,
+    "min_p": 0.11349755958217356,
+    "best_key": [
+     "OPEN_FADE",
+     "daytype",
+     "balance"
+    ]
+   },
+   {
+    "seed": 7070,
+    "mode": "time",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.201183891943847,
+    "min_p": 0.05870906274188681,
+    "best_key": [
+     "OPEN_FADE",
+     "onr",
+     "low"
+    ]
+   },
+   {
+    "seed": 7071,
+    "mode": "time",
+    "n_good": 7,
+    "n_bh": 0,
+    "best_minR": 0.2026592916259796,
+    "min_p": 0.11077817449882066,
+    "best_key": [
+     "VWAP_REJECT",
+     "pdtype",
+     "inside"
+    ]
+   },
+   {
+    "seed": 7072,
+    "mode": "time",
+    "n_good": 3,
+    "n_bh": 0,
+    "best_minR": 0.07907426033618446,
+    "min_p": 0.16565263196155788,
+    "best_key": [
+     "IB_EXT",
+     "vixchg",
+     "up"
+    ]
+   },
+   {
+    "seed": 7073,
+    "mode": "time",
+    "n_good": 0,
+    "n_bh": 0,
+    "best_minR": 0.11765629162012287,
+    "min_p": 0.15150382341356133,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "daytype",
+     "imbalance"
+    ]
+   },
+   {
+    "seed": 7074,
+    "mode": "time",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.08675247823200997,
+    "min_p": 0.1261856324761983,
+    "best_key": [
+     "FAILED_AUCTION",
+     "vix",
+     "20-25"
+    ]
+   },
+   {
+    "seed": 7075,
+    "mode": "time",
+    "n_good": 3,
+    "n_bh": 0,
+    "best_minR": 0.1419534473996328,
+    "min_p": 0.09709821049802564,
+    "best_key": [
+     "IB_EXT",
+     "vix",
+     "20-25"
+    ]
+   },
+   {
+    "seed": 7076,
+    "mode": "time",
+    "n_good": 3,
+    "n_bh": 0,
+    "best_minR": 0.13873819351922986,
+    "min_p": 0.15835948334206917,
+    "best_key": [
+     "OPEN_FADE",
+     "vixchg",
+     "down"
+    ]
+   },
+   {
+    "seed": 7077,
+    "mode": "time",
+    "n_good": 1,
+    "n_bh": 0,
+    "best_minR": 0.1145097010305229,
+    "min_p": 0.15311831850851382,
+    "best_key": [
+     "IB_EXT",
+     "vix",
+     "20-25"
+    ]
+   },
+   {
+    "seed": 7078,
+    "mode": "time",
+    "n_good": 6,
+    "n_bh": 0,
+    "best_minR": 0.18124266470764738,
+    "min_p": 0.08706584495145098,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "gapdir",
+     "against"
+    ]
+   },
+   {
+    "seed": 7079,
+    "mode": "time",
+    "n_good": 8,
+    "n_bh": 0,
+    "best_minR": 0.19899207106373384,
+    "min_p": 0.04703644789499545,
+    "best_key": [
+     "SWEEP",
+     "gap",
+     "small"
+    ]
+   },
+   {
+    "seed": 7080,
+    "mode": "time",
+    "n_good": 6,
+    "n_bh": 0,
+    "best_minR": 0.12479064777237513,
+    "min_p": 0.18265003149524267,
+    "best_key": [
+     "OPEN_FADE",
+     "gap",
+     "med"
+    ]
+   },
+   {
+    "seed": 7081,
+    "mode": "time",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.1497283195868579,
+    "min_p": 0.0799258219726528,
+    "best_key": [
+     "OPEN_FADE",
+     "pdtype",
+     "trend"
+    ]
+   },
+   {
+    "seed": 7082,
+    "mode": "time",
+    "n_good": 0,
+    "n_bh": 0,
+    "best_minR": 0.06919690145578813,
+    "min_p": 0.19953433490085054,
+    "best_key": [
+     "OPEN_FADE",
+     "onr",
+     "mid"
+    ]
+   },
+   {
+    "seed": 7083,
+    "mode": "time",
+    "n_good": 2,
+    "n_bh": 0,
+    "best_minR": 0.11627629942539006,
+    "min_p": 0.07451879493607405,
+    "best_key": [
+     "EMA_PULLBACK",
+     "gap",
+     "med"
+    ]
+   },
+   {
+    "seed": 7084,
+    "mode": "time",
+    "n_good": 2,
+    "n_bh": 0,
+    "best_minR": 0.19465929511008143,
+    "min_p": 0.08081658159313121,
+    "best_key": [
+     "VWAP_RECLAIM",
+     "pdtype",
+     "inside"
+    ]
+   },
+   {
+    "seed": 7085,
+    "mode": "time",
+    "n_good": 6,
+    "n_bh": 0,
+    "best_minR": 0.20723938547668752,
+    "min_p": 0.0399342795682434,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "gapdir",
+     "with"
+    ]
+   },
+   {
+    "seed": 7086,
+    "mode": "time",
+    "n_good": 3,
+    "n_bh": 0,
+    "best_minR": 0.06687501585020929,
+    "min_p": 0.07015005584916234,
+    "best_key": [
+     "IB_EXT",
+     "onr",
+     "high"
+    ]
+   },
+   {
+    "seed": 7087,
+    "mode": "time",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.22965814534119317,
+    "min_p": 0.0685032778532646,
+    "best_key": [
+     "VWAP_REJECT",
+     "tod",
+     "0930-1030"
+    ]
+   },
+   {
+    "seed": 7088,
+    "mode": "time",
+    "n_good": 16,
+    "n_bh": 0,
+    "best_minR": 0.3008856859464039,
+    "min_p": 0.02183174244786803,
+    "best_key": [
+     "OPEN_FADE",
+     "pdtype",
+     "trend"
+    ]
+   },
+   {
+    "seed": 7089,
+    "mode": "time",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.08508264529549535,
+    "min_p": 0.1777793790349515,
+    "best_key": [
+     "FAILED_AUCTION",
+     "news",
+     "news"
+    ]
+   },
+   {
+    "seed": 7090,
+    "mode": "time",
+    "n_good": 6,
+    "n_bh": 0,
+    "best_minR": 0.10372565172591579,
+    "min_p": 0.03895810766773452,
+    "best_key": [
+     "IB_EXT",
+     "onr",
+     "high"
+    ]
+   },
+   {
+    "seed": 7091,
+    "mode": "time",
+    "n_good": 6,
+    "n_bh": 0,
+    "best_minR": 0.12068952624421357,
+    "min_p": 0.12053263871049413,
+    "best_key": [
+     "VWAP_REJECT",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7092,
+    "mode": "time",
+    "n_good": 1,
+    "n_bh": 0,
+    "best_minR": 0.10781340667498963,
+    "min_p": 0.18240897708474751,
+    "best_key": [
+     "VWAP_RECLAIM",
+     "vix",
+     "<15"
+    ]
+   },
+   {
+    "seed": 7093,
+    "mode": "time",
+    "n_good": 8,
+    "n_bh": 0,
+    "best_minR": 0.21441309631339736,
+    "min_p": 0.1428770080164759,
+    "best_key": [
+     "FAILED_AUCTION",
+     "vix",
+     "20-25"
+    ]
+   },
+   {
+    "seed": 7094,
+    "mode": "time",
+    "n_good": 7,
+    "n_bh": 0,
+    "best_minR": 0.16697241038125685,
+    "min_p": 0.11292429051246144,
+    "best_key": [
+     "FAILED_AUCTION",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7095,
+    "mode": "time",
+    "n_good": 10,
+    "n_bh": 0,
+    "best_minR": 0.1332845749498491,
+    "min_p": 0.10538646196213186,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "daytype",
+     "imbalance"
+    ]
+   },
+   {
+    "seed": 7096,
+    "mode": "time",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.2143222519547791,
+    "min_p": 0.05691077619713936,
+    "best_key": [
+     "FAILED_AUCTION",
+     "vixchg",
+     "up"
+    ]
+   },
+   {
+    "seed": 7097,
+    "mode": "time",
+    "n_good": 10,
+    "n_bh": 0,
+    "best_minR": 0.17878738085379875,
+    "min_p": 0.07054733943957497,
+    "best_key": [
+     "RETEST",
+     "onr",
+     "high"
+    ]
+   },
+   {
+    "seed": 7098,
+    "mode": "time",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.08887364996089629,
+    "min_p": 0.16611243509680695,
+    "best_key": [
+     "IB_EXT",
+     "news",
+     "news"
+    ]
+   },
+   {
+    "seed": 7099,
+    "mode": "time",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.1187390283344625,
+    "min_p": 0.21768187510692266,
+    "best_key": [
+     "VWAP_REJECT",
+     "news",
+     "news"
+    ]
+   },
+   {
+    "seed": 7100,
+    "mode": "time",
+    "n_good": 2,
+    "n_bh": 0,
+    "best_minR": 0.1075719640410349,
+    "min_p": 0.08533684790235418,
+    "best_key": [
+     "IB_EXT",
+     "vixchg",
+     "down"
+    ]
+   },
+   {
+    "seed": 7101,
+    "mode": "time",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.1500265605254534,
+    "min_p": 0.14578929788460065,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "onr",
+     "mid"
+    ]
+   },
+   {
+    "seed": 7102,
+    "mode": "time",
+    "n_good": 2,
+    "n_bh": 0,
+    "best_minR": 0.12754243694009304,
+    "min_p": 0.17853589786543372,
+    "best_key": [
+     "OPEN_FADE",
+     "pdtype",
+     "trend"
+    ]
+   },
+   {
+    "seed": 7103,
+    "mode": "time",
+    "n_good": 6,
+    "n_bh": 0,
+    "best_minR": 0.17462213770911367,
+    "min_p": 0.12450052106912235,
+    "best_key": [
+     "OPEN_FADE",
+     "onr",
+     "mid"
+    ]
+   },
+   {
+    "seed": 7104,
+    "mode": "time",
+    "n_good": 5,
+    "n_bh": 0,
+    "best_minR": 0.14910517381162686,
+    "min_p": 0.16669289428170886,
+    "best_key": [
+     "OPEN_FADE",
+     "daytype",
+     "balance"
+    ]
+   },
+   {
+    "seed": 7105,
+    "mode": "time",
+    "n_good": 3,
+    "n_bh": 0,
+    "best_minR": 0.1413986483982203,
+    "min_p": 0.11778804378303065,
+    "best_key": [
+     "FAILED_AUCTION",
+     "gap",
+     "med"
+    ]
+   },
+   {
+    "seed": 7106,
+    "mode": "time",
+    "n_good": 3,
+    "n_bh": 0,
+    "best_minR": 0.1029498852362397,
+    "min_p": 0.10664720326478944,
+    "best_key": [
+     "RETEST",
+     "vix",
+     "20-25"
+    ]
+   },
+   {
+    "seed": 7107,
+    "mode": "time",
+    "n_good": 1,
+    "n_bh": 0,
+    "best_minR": 0.11537303891046921,
+    "min_p": 0.06868995471795292,
+    "best_key": [
+     "OPEN_FADE",
+     "vixchg",
+     "up"
+    ]
+   },
+   {
+    "seed": 7108,
+    "mode": "time",
+    "n_good": 1,
+    "n_bh": 0,
+    "best_minR": 0.10977560147227902,
+    "min_p": 0.19973574078068318,
+    "best_key": [
+     "RETEST",
+     "onr",
+     "low"
+    ]
+   },
+   {
+    "seed": 7109,
+    "mode": "time",
+    "n_good": 7,
+    "n_bh": 0,
+    "best_minR": 0.16993020197910164,
+    "min_p": 0.11296087379715786,
+    "best_key": [
+     "SWEEP",
+     "news",
+     "news"
+    ]
+   },
+   {
+    "seed": 7110,
+    "mode": "time",
+    "n_good": 14,
+    "n_bh": 0,
+    "best_minR": 0.1943973486645966,
+    "min_p": 0.06923750010545293,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "vixchg",
+     "down"
+    ]
+   },
+   {
+    "seed": 7111,
+    "mode": "time",
+    "n_good": 1,
+    "n_bh": 0,
+    "best_minR": 0.10460476939403902,
+    "min_p": 0.1561350717589502,
+    "best_key": [
+     "VWAP_REJECT",
+     "pdtype",
+     "inside"
+    ]
+   },
+   {
+    "seed": 7112,
+    "mode": "time",
+    "n_good": 5,
+    "n_bh": 0,
+    "best_minR": 0.2772965363939983,
+    "min_p": 0.09880834104939051,
+    "best_key": [
+     "VWAP_REJECT",
+     "tod",
+     "1400-1500"
+    ]
+   },
+   {
+    "seed": 7113,
+    "mode": "time",
+    "n_good": 5,
+    "n_bh": 0,
+    "best_minR": 0.19600375832031425,
+    "min_p": 0.1465196581062984,
+    "best_key": [
+     "OPEN_FADE",
+     "news",
+     "news"
+    ]
+   },
+   {
+    "seed": 7114,
+    "mode": "time",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.199805022045848,
+    "min_p": 0.18694856856036363,
+    "best_key": [
+     "SWEEP",
+     "vix",
+     "20-25"
+    ]
+   },
+   {
+    "seed": 7115,
+    "mode": "time",
+    "n_good": 2,
+    "n_bh": 0,
+    "best_minR": 0.03986792503123525,
+    "min_p": 0.3094076403811931,
+    "best_key": [
+     "OPEN_FADE",
+     "es",
+     "with"
+    ]
+   },
+   {
+    "seed": 7116,
+    "mode": "time",
+    "n_good": 5,
+    "n_bh": 0,
+    "best_minR": 0.13723479992945603,
+    "min_p": 0.1377950167905846,
+    "best_key": [
+     "OPEN_FADE",
+     "onr",
+     "high"
+    ]
+   },
+   {
+    "seed": 7117,
+    "mode": "time",
+    "n_good": 2,
+    "n_bh": 0,
+    "best_minR": 0.08369376426844291,
+    "min_p": 0.07612023099618664,
+    "best_key": [
+     "IB_EXT",
+     "gap",
+     "med"
+    ]
+   },
+   {
+    "seed": 7118,
+    "mode": "time",
+    "n_good": 3,
+    "n_bh": 0,
+    "best_minR": 0.15257332155670825,
+    "min_p": 0.03538095546783554,
+    "best_key": [
+     "VWAP_RECLAIM",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7119,
+    "mode": "time",
+    "n_good": 12,
+    "n_bh": 0,
+    "best_minR": 0.18357471696446728,
+    "min_p": 0.03215043766224069,
+    "best_key": [
+     "VWAP_RECLAIM",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7120,
+    "mode": "time",
+    "n_good": 11,
+    "n_bh": 0,
+    "best_minR": 0.16398824014525842,
+    "min_p": 0.10676693131219822,
+    "best_key": [
+     "FAILED_AUCTION",
+     "vixchg",
+     "down"
+    ]
+   },
+   {
+    "seed": 7121,
+    "mode": "time",
+    "n_good": 2,
+    "n_bh": 0,
+    "best_minR": 0.21110213957659205,
+    "min_p": 0.18579116850754984,
+    "best_key": [
+     "OPEN_FADE",
+     "vixchg",
+     "up"
+    ]
+   },
+   {
+    "seed": 7122,
+    "mode": "time",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.1258360360759894,
+    "min_p": 0.17391321449003383,
+    "best_key": [
+     "OPEN_FADE",
+     "onr",
+     "mid"
+    ]
+   },
+   {
+    "seed": 7123,
+    "mode": "time",
+    "n_good": 6,
+    "n_bh": 0,
+    "best_minR": 0.2484151395774683,
+    "min_p": 0.14304707023670415,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "pdtype",
+     "trend"
+    ]
+   },
+   {
+    "seed": 7124,
+    "mode": "time",
+    "n_good": 7,
+    "n_bh": 0,
+    "best_minR": 0.12092406151514323,
+    "min_p": 0.05736430386099178,
+    "best_key": [
+     "EMA_PULLBACK",
+     "pdtype",
+     "normal"
+    ]
+   },
+   {
+    "seed": 7125,
+    "mode": "time",
+    "n_good": 2,
+    "n_bh": 0,
+    "best_minR": 0.07053607699114334,
+    "min_p": 0.04590178174333004,
+    "best_key": [
+     "VWAP_RECLAIM",
+     "tod",
+     "1400-1500"
+    ]
+   },
+   {
+    "seed": 7126,
+    "mode": "time",
+    "n_good": 5,
+    "n_bh": 0,
+    "best_minR": 0.13455553678261575,
+    "min_p": 0.16351885414752382,
+    "best_key": [
+     "VWAP_REJECT",
+     "vixchg",
+     "up"
+    ]
+   },
+   {
+    "seed": 7127,
+    "mode": "time",
+    "n_good": 7,
+    "n_bh": 0,
+    "best_minR": 0.21388800371370378,
+    "min_p": 0.12907953735147715,
+    "best_key": [
+     "IB_EXT",
+     "pdtype",
+     "inside"
+    ]
+   },
+   {
+    "seed": 7128,
+    "mode": "time",
+    "n_good": 5,
+    "n_bh": 0,
+    "best_minR": 0.14007027775933206,
+    "min_p": 0.11395499830173483,
+    "best_key": [
+     "FAILED_AUCTION",
+     "gap",
+     "med"
+    ]
+   },
+   {
+    "seed": 7129,
+    "mode": "time",
+    "n_good": 1,
+    "n_bh": 0,
+    "best_minR": 0.132579116363875,
+    "min_p": 0.1574174078593375,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "es",
+     "with"
+    ]
+   },
+   {
+    "seed": 7130,
+    "mode": "time",
+    "n_good": 3,
+    "n_bh": 0,
+    "best_minR": 0.17745213541014865,
+    "min_p": 0.06930685732138347,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "vix",
+     "15-20"
+    ]
+   },
+   {
+    "seed": 7131,
+    "mode": "time",
+    "n_good": 3,
+    "n_bh": 0,
+    "best_minR": 0.11793678143243902,
+    "min_p": 0.0872024532839284,
+    "best_key": [
+     "VWAP_RECLAIM",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7132,
+    "mode": "time",
+    "n_good": 2,
+    "n_bh": 0,
+    "best_minR": 0.1534828199384966,
+    "min_p": 0.17077568979327884,
+    "best_key": [
+     "VWAP_REJECT",
+     "news",
+     "news"
+    ]
+   },
+   {
+    "seed": 7133,
+    "mode": "time",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.1103435453652879,
+    "min_p": 0.10464209046151518,
+    "best_key": [
+     "OPEN_FADE",
+     "vixchg",
+     "flat"
+    ]
+   },
+   {
+    "seed": 7134,
+    "mode": "time",
+    "n_good": 3,
+    "n_bh": 0,
+    "best_minR": 0.20940685428767905,
+    "min_p": 0.1261596040484943,
+    "best_key": [
+     "EMA_PULLBACK",
+     "tod",
+     "1400-1500"
+    ]
+   },
+   {
+    "seed": 7135,
+    "mode": "time",
+    "n_good": 14,
+    "n_bh": 0,
+    "best_minR": 0.15433509616964627,
+    "min_p": 0.11154336510983254,
+    "best_key": [
+     "FAILED_AUCTION",
+     "gap",
+     "large"
+    ]
+   },
+   {
+    "seed": 7136,
+    "mode": "time",
+    "n_good": 0,
+    "n_bh": 0,
+    "best_minR": 0.17856670347374318,
+    "min_p": 0.22989796591311612,
+    "best_key": [
+     "FAILED_AUCTION",
+     "news",
+     "news"
+    ]
+   },
+   {
+    "seed": 7137,
+    "mode": "time",
+    "n_good": 2,
+    "n_bh": 0,
+    "best_minR": 0.11673652159431017,
+    "min_p": 0.20017738742381425,
+    "best_key": [
+     "FAILED_AUCTION",
+     "vix",
+     "20-25"
+    ]
+   },
+   {
+    "seed": 7138,
+    "mode": "time",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.09406726357399922,
+    "min_p": 0.1794188477079688,
+    "best_key": [
+     "VWAP_RECLAIM",
+     "pdtype",
+     "inside"
+    ]
+   },
+   {
+    "seed": 7139,
+    "mode": "time",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.15430822651002893,
+    "min_p": 0.12138659754937736,
+    "best_key": [
+     "FAILED_AUCTION",
+     "vixchg",
+     "up"
+    ]
+   },
+   {
+    "seed": 7140,
+    "mode": "time",
+    "n_good": 2,
+    "n_bh": 0,
+    "best_minR": 0.15926881333544918,
+    "min_p": 0.1166217548623128,
+    "best_key": [
+     "FAILED_AUCTION",
+     "gap",
+     "med"
+    ]
+   },
+   {
+    "seed": 7141,
+    "mode": "time",
+    "n_good": 2,
+    "n_bh": 0,
+    "best_minR": 0.13112220560034057,
+    "min_p": 0.2550483840512294,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "gapdir",
+     "against"
+    ]
+   },
+   {
+    "seed": 7142,
+    "mode": "time",
+    "n_good": 1,
+    "n_bh": 0,
+    "best_minR": 0.016548641775763834,
+    "min_p": 0.3358409825869181,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "gapdir",
+     "with"
+    ]
+   },
+   {
+    "seed": 7143,
+    "mode": "time",
+    "n_good": 6,
+    "n_bh": 0,
+    "best_minR": 0.18396351814301629,
+    "min_p": 0.20444625431327096,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "gapdir",
+     "against"
+    ]
+   },
+   {
+    "seed": 7144,
+    "mode": "time",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.07578198387146383,
+    "min_p": 0.15596677788468072,
+    "best_key": [
+     "VWAP_RECLAIM",
+     "tod",
+     "0930-1030"
+    ]
+   },
+   {
+    "seed": 7145,
+    "mode": "time",
+    "n_good": 5,
+    "n_bh": 0,
+    "best_minR": 0.09698401387436109,
+    "min_p": 0.07730891625203973,
+    "best_key": [
+     "FAILED_AUCTION",
+     "vixchg",
+     "up"
+    ]
+   },
+   {
+    "seed": 7146,
+    "mode": "time",
+    "n_good": 7,
+    "n_bh": 0,
+    "best_minR": 0.28154269808045956,
+    "min_p": 0.06081884383900921,
+    "best_key": [
+     "FAILED_AUCTION",
+     "vixchg",
+     "down"
+    ]
+   },
+   {
+    "seed": 7147,
+    "mode": "time",
+    "n_good": 0,
+    "n_bh": 0,
+    "best_minR": 0.05951124576392769,
+    "min_p": 0.36670749757849963,
+    "best_key": [
+     "OPEN_FADE",
+     "vixchg",
+     "down"
+    ]
+   },
+   {
+    "seed": 7148,
+    "mode": "time",
+    "n_good": 2,
+    "n_bh": 0,
+    "best_minR": 0.12151916013793554,
+    "min_p": 0.16770862795977098,
+    "best_key": [
+     "IB_EXT",
+     "vix",
+     "<15"
+    ]
+   },
+   {
+    "seed": 7149,
+    "mode": "time",
+    "n_good": 5,
+    "n_bh": 0,
+    "best_minR": 0.19194851810462016,
+    "min_p": 0.0968679429207932,
+    "best_key": [
+     "OPEN_FADE",
+     "onr",
+     "low"
+    ]
+   },
+   {
+    "seed": 7150,
+    "mode": "time",
+    "n_good": 9,
+    "n_bh": 0,
+    "best_minR": 0.1900640829206089,
+    "min_p": 0.06278293187719369,
+    "best_key": [
+     "FAILED_AUCTION",
+     "pdtype",
+     "trend"
+    ]
+   },
+   {
+    "seed": 7151,
+    "mode": "time",
+    "n_good": 16,
+    "n_bh": 0,
+    "best_minR": 0.2981671367344105,
+    "min_p": 0.024638369091051902,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "es",
+     "with"
+    ]
+   },
+   {
+    "seed": 7152,
+    "mode": "time",
+    "n_good": 0,
+    "n_bh": 0,
+    "best_minR": 0.1130769859935775,
+    "min_p": 0.22105468685681967,
+    "best_key": [
+     "OPEN_FADE",
+     "pdtype",
+     "trend"
+    ]
+   },
+   {
+    "seed": 7153,
+    "mode": "time",
+    "n_good": 6,
+    "n_bh": 0,
+    "best_minR": 0.3427769024573888,
+    "min_p": 0.05521306766215833,
+    "best_key": [
+     "OPEN_FADE",
+     "news",
+     "news"
+    ]
+   },
+   {
+    "seed": 7154,
+    "mode": "time",
+    "n_good": 1,
+    "n_bh": 0,
+    "best_minR": 0.0851166901584108,
+    "min_p": 0.1334931771498925,
+    "best_key": [
+     "IB_EXT",
+     "vixchg",
+     "up"
+    ]
+   },
+   {
+    "seed": 7155,
+    "mode": "time",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.10648058801954667,
+    "min_p": 0.08664594066380349,
+    "best_key": [
+     "FAILED_AUCTION",
+     "vix",
+     "20-25"
+    ]
+   },
+   {
+    "seed": 7156,
+    "mode": "time",
+    "n_good": 9,
+    "n_bh": 0,
+    "best_minR": 0.19156376554057036,
+    "min_p": 0.0518910385363871,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "daytype",
+     "imbalance"
+    ]
+   },
+   {
+    "seed": 7157,
+    "mode": "time",
+    "n_good": 1,
+    "n_bh": 0,
+    "best_minR": 0.05588596287695867,
+    "min_p": 0.10371291305326213,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "vixchg",
+     "flat"
+    ]
+   },
+   {
+    "seed": 7158,
+    "mode": "time",
+    "n_good": 2,
+    "n_bh": 0,
+    "best_minR": 0.12605212498138207,
+    "min_p": 0.21360509236229297,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "onr",
+     "mid"
+    ]
+   },
+   {
+    "seed": 7159,
+    "mode": "time",
+    "n_good": 3,
+    "n_bh": 0,
+    "best_minR": 0.10980729766692496,
+    "min_p": 0.12493836116155199,
+    "best_key": [
+     "OPEN_FADE",
+     "onr",
+     "mid"
+    ]
+   },
+   {
+    "seed": 7160,
+    "mode": "time",
+    "n_good": 3,
+    "n_bh": 0,
+    "best_minR": 0.1303505845463568,
+    "min_p": 0.17895616508165652,
+    "best_key": [
+     "SWEEP",
+     "onr",
+     "high"
+    ]
+   },
+   {
+    "seed": 7161,
+    "mode": "time",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.14315053361698646,
+    "min_p": 0.1103014735066018,
+    "best_key": [
+     "OPEN_FADE",
+     "news",
+     "news"
+    ]
+   },
+   {
+    "seed": 7162,
+    "mode": "time",
+    "n_good": 3,
+    "n_bh": 0,
+    "best_minR": 0.14107670811736972,
+    "min_p": 0.1362922645929167,
+    "best_key": [
+     "FAILED_AUCTION",
+     "tod",
+     "1030-1200"
+    ]
+   },
+   {
+    "seed": 7163,
+    "mode": "time",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.10995559199893996,
+    "min_p": 0.12013178961309873,
+    "best_key": [
+     "VWAP_RECLAIM",
+     "gap",
+     "small"
+    ]
+   },
+   {
+    "seed": 7164,
+    "mode": "time",
+    "n_good": 5,
+    "n_bh": 0,
+    "best_minR": 0.3302685730837655,
+    "min_p": 0.10376621391557173,
+    "best_key": [
+     "FAILED_AUCTION",
+     "vixchg",
+     "up"
+    ]
+   },
+   {
+    "seed": 7165,
+    "mode": "time",
+    "n_good": 7,
+    "n_bh": 0,
+    "best_minR": 0.14990180916631288,
+    "min_p": 0.07620420893087798,
+    "best_key": [
+     "VWAP_REJECT",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7166,
+    "mode": "time",
+    "n_good": 8,
+    "n_bh": 0,
+    "best_minR": 0.2019721258937193,
+    "min_p": 0.05764772017809189,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "gapdir",
+     "against"
+    ]
+   },
+   {
+    "seed": 7167,
+    "mode": "time",
+    "n_good": 3,
+    "n_bh": 0,
+    "best_minR": 0.1166625439683469,
+    "min_p": 0.27765926054168055,
+    "best_key": [
+     "SWEEP",
+     "onr",
+     "high"
+    ]
+   },
+   {
+    "seed": 7168,
+    "mode": "time",
+    "n_good": 7,
+    "n_bh": 0,
+    "best_minR": 0.24209957732230078,
+    "min_p": 0.06002033925369804,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "gapdir",
+     "with"
+    ]
+   },
+   {
+    "seed": 7169,
+    "mode": "time",
+    "n_good": 9,
+    "n_bh": 0,
+    "best_minR": 0.21474064499282722,
+    "min_p": 0.04837901574199039,
+    "best_key": [
+     "FAILED_AUCTION",
+     "onr",
+     "high"
+    ]
+   },
+   {
+    "seed": 7170,
+    "mode": "time",
+    "n_good": 2,
+    "n_bh": 0,
+    "best_minR": 0.08471647345443503,
+    "min_p": 0.04595569283598899,
+    "best_key": [
+     "VWAP_RECLAIM",
+     "gapdir",
+     "against"
+    ]
+   },
+   {
+    "seed": 7171,
+    "mode": "time",
+    "n_good": 10,
+    "n_bh": 0,
+    "best_minR": 0.17372032767377132,
+    "min_p": 0.11623252963100644,
+    "best_key": [
+     "OPEN_FADE",
+     "vixchg",
+     "up"
+    ]
+   },
+   {
+    "seed": 7172,
+    "mode": "time",
+    "n_good": 1,
+    "n_bh": 0,
+    "best_minR": 0.10202222087097339,
+    "min_p": 0.28422726916594154,
+    "best_key": [
+     "VWAP_RECLAIM",
+     "pdtype",
+     "inside"
+    ]
+   },
+   {
+    "seed": 7173,
+    "mode": "time",
+    "n_good": 3,
+    "n_bh": 0,
+    "best_minR": 0.19116842530688888,
+    "min_p": 0.12870614742454412,
+    "best_key": [
+     "FAILED_AUCTION",
+     "news",
+     "news"
+    ]
+   },
+   {
+    "seed": 7174,
+    "mode": "time",
+    "n_good": 17,
+    "n_bh": 0,
+    "best_minR": 0.22587715166475333,
+    "min_p": 0.06123219038373551,
+    "best_key": [
+     "OPEN_FADE",
+     "pdtype",
+     "normal"
+    ]
+   },
+   {
+    "seed": 7175,
+    "mode": "time",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.18660052231931598,
+    "min_p": 0.10406931504509775,
+    "best_key": [
+     "IB_EXT",
+     "vix",
+     ">25"
+    ]
+   },
+   {
+    "seed": 7176,
+    "mode": "time",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.1115138453454191,
+    "min_p": 0.10400422335769138,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "gapdir",
+     "with"
+    ]
+   },
+   {
+    "seed": 7177,
+    "mode": "time",
+    "n_good": 1,
+    "n_bh": 0,
+    "best_minR": 0.08964972366080025,
+    "min_p": 0.19000474794928995,
+    "best_key": [
+     "IB_EXT",
+     "tod",
+     "1200-1400"
+    ]
+   },
+   {
+    "seed": 7178,
+    "mode": "time",
+    "n_good": 16,
+    "n_bh": 0,
+    "best_minR": 0.2519019698106962,
+    "min_p": 0.13354340746749122,
+    "best_key": [
+     "OPEN_FADE",
+     "pdtype",
+     "trend"
+    ]
+   },
+   {
+    "seed": 7179,
+    "mode": "time",
+    "n_good": 8,
+    "n_bh": 0,
+    "best_minR": 0.18941398524382277,
+    "min_p": 0.05544320662378738,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "pdtype",
+     "normal"
+    ]
+   },
+   {
+    "seed": 7180,
+    "mode": "time",
+    "n_good": 8,
+    "n_bh": 0,
+    "best_minR": 0.17905195417879416,
+    "min_p": 0.13557390066696712,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "pdtype",
+     "trend"
+    ]
+   },
+   {
+    "seed": 7181,
+    "mode": "time",
+    "n_good": 7,
+    "n_bh": 0,
+    "best_minR": 0.1304607421407284,
+    "min_p": 0.16877289239377963,
+    "best_key": [
+     "OPEN_FADE",
+     "gap",
+     "large"
+    ]
+   },
+   {
+    "seed": 7182,
+    "mode": "time",
+    "n_good": 1,
+    "n_bh": 0,
+    "best_minR": 0.06000980596616291,
+    "min_p": 0.23761207793519168,
+    "best_key": [
+     "VWAP_REJECT",
+     "onr",
+     "high"
+    ]
+   },
+   {
+    "seed": 7183,
+    "mode": "time",
+    "n_good": 3,
+    "n_bh": 0,
+    "best_minR": 0.11591425976346754,
+    "min_p": 0.08019105517852998,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "pdtype",
+     "trend"
+    ]
+   },
+   {
+    "seed": 7184,
+    "mode": "time",
+    "n_good": 10,
+    "n_bh": 0,
+    "best_minR": 0.22140566429499092,
+    "min_p": 0.11625671036118457,
+    "best_key": [
+     "FAILED_AUCTION",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7185,
+    "mode": "time",
+    "n_good": 10,
+    "n_bh": 0,
+    "best_minR": 0.20575477915633514,
+    "min_p": 0.03559112908846071,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "daytype",
+     "imbalance"
+    ]
+   },
+   {
+    "seed": 7186,
+    "mode": "time",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.18371525587367235,
+    "min_p": 0.040464980460294904,
+    "best_key": [
+     "VWAP_RECLAIM",
+     "tod",
+     "0930-1030"
+    ]
+   },
+   {
+    "seed": 7187,
+    "mode": "time",
+    "n_good": 3,
+    "n_bh": 0,
+    "best_minR": 0.18347021232691776,
+    "min_p": 0.1014546840549505,
+    "best_key": [
+     "RETEST",
+     "tod",
+     "1200-1400"
+    ]
+   },
+   {
+    "seed": 7188,
+    "mode": "time",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.19715975485178203,
+    "min_p": 0.052041103886818485,
+    "best_key": [
+     "FAILED_AUCTION",
+     "onr",
+     "high"
+    ]
+   },
+   {
+    "seed": 7189,
+    "mode": "time",
+    "n_good": 1,
+    "n_bh": 0,
+    "best_minR": 0.08605347984398704,
+    "min_p": 0.21438569328206386,
+    "best_key": [
+     "IB_EXT",
+     "tod",
+     "1200-1400"
+    ]
+   },
+   {
+    "seed": 7190,
+    "mode": "time",
+    "n_good": 5,
+    "n_bh": 0,
+    "best_minR": 0.12856327996164682,
+    "min_p": 0.12194967327307238,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "gap",
+     "large"
+    ]
+   },
+   {
+    "seed": 7191,
+    "mode": "time",
+    "n_good": 10,
+    "n_bh": 0,
+    "best_minR": 0.205972625245874,
+    "min_p": 0.07808975069773955,
+    "best_key": [
+     "VWAP_REJECT",
+     "vix",
+     ">25"
+    ]
+   },
+   {
+    "seed": 7192,
+    "mode": "time",
+    "n_good": 2,
+    "n_bh": 0,
+    "best_minR": 0.19751918231187388,
+    "min_p": 0.23129526609876183,
+    "best_key": [
+     "FAILED_AUCTION",
+     "onr",
+     "high"
+    ]
+   },
+   {
+    "seed": 7193,
+    "mode": "time",
+    "n_good": 5,
+    "n_bh": 0,
+    "best_minR": 0.19933528742265666,
+    "min_p": 0.19321384663125357,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "onr",
+     "mid"
+    ]
+   },
+   {
+    "seed": 7194,
+    "mode": "time",
+    "n_good": 3,
+    "n_bh": 0,
+    "best_minR": 0.038700182684676704,
+    "min_p": 0.07438944714528939,
+    "best_key": [
+     "RETEST",
+     "vix",
+     "<15"
+    ]
+   },
+   {
+    "seed": 7195,
+    "mode": "time",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.13066003679603366,
+    "min_p": 0.053238998446576924,
+    "best_key": [
+     "IB_EXT",
+     "vix",
+     ">25"
+    ]
+   },
+   {
+    "seed": 7196,
+    "mode": "time",
+    "n_good": 3,
+    "n_bh": 0,
+    "best_minR": 0.006907737520543258,
+    "min_p": 0.2914647728511811,
+    "best_key": [
+     "VWAP_REJECT",
+     "tod",
+     "0930-1030"
+    ]
+   },
+   {
+    "seed": 7197,
+    "mode": "time",
+    "n_good": 2,
+    "n_bh": 0,
+    "best_minR": 0.09681407747727815,
+    "min_p": 0.22728130584667794,
+    "best_key": [
+     "VWAP_REJECT",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7198,
+    "mode": "time",
+    "n_good": 10,
+    "n_bh": 0,
+    "best_minR": 0.19397573277265656,
+    "min_p": 0.2479775176558791,
+    "best_key": [
+     "SWEEP",
+     "gap",
+     "small"
+    ]
+   },
+   {
+    "seed": 7199,
+    "mode": "time",
+    "n_good": 19,
+    "n_bh": 0,
+    "best_minR": 0.23204208918299035,
+    "min_p": 0.09095083786077479,
+    "best_key": [
+     "FAILED_AUCTION",
+     "onr",
+     "high"
+    ]
+   },
+   {
+    "seed": 7200,
+    "mode": "time",
+    "n_good": 7,
+    "n_bh": 0,
+    "best_minR": 0.23132185298243688,
+    "min_p": 0.05326247587401184,
+    "best_key": [
+     "VWAP_REJECT",
+     "tod",
+     "1400-1500"
+    ]
+   },
+   {
+    "seed": 7201,
+    "mode": "time",
+    "n_good": 9,
+    "n_bh": 0,
+    "best_minR": 0.1832143779263852,
+    "min_p": 0.08591443316841274,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "vix",
+     "15-20"
+    ]
+   },
+   {
+    "seed": 7202,
+    "mode": "time",
+    "n_good": 7,
+    "n_bh": 0,
+    "best_minR": 0.15121644016771293,
+    "min_p": 0.08359331614855559,
+    "best_key": [
+     "FAILED_AUCTION",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7203,
+    "mode": "time",
+    "n_good": 6,
+    "n_bh": 0,
+    "best_minR": 0.10945425852213381,
+    "min_p": 0.05521995477380631,
+    "best_key": [
+     "IB_EXT",
+     "onr",
+     "mid"
+    ]
+   },
+   {
+    "seed": 7204,
+    "mode": "time",
+    "n_good": 8,
+    "n_bh": 0,
+    "best_minR": 0.16610237910545145,
+    "min_p": 0.09920963288083995,
+    "best_key": [
+     "OPEN_FADE",
+     "onr",
+     "high"
+    ]
+   },
+   {
+    "seed": 7205,
+    "mode": "time",
+    "n_good": 5,
+    "n_bh": 0,
+    "best_minR": 0.08731760477081332,
+    "min_p": 0.1158689858069098,
+    "best_key": [
+     "VWAP_RECLAIM",
+     "vix",
+     ">25"
+    ]
+   },
+   {
+    "seed": 7206,
+    "mode": "time",
+    "n_good": 8,
+    "n_bh": 0,
+    "best_minR": 0.16444949787359844,
+    "min_p": 0.08123209094644868,
+    "best_key": [
+     "OPEN_FADE",
+     "onr",
+     "high"
+    ]
+   },
+   {
+    "seed": 7207,
+    "mode": "time",
+    "n_good": 8,
+    "n_bh": 0,
+    "best_minR": 0.13222983493990456,
+    "min_p": 0.11537654403072517,
+    "best_key": [
+     "VWAP_RECLAIM",
+     "news",
+     "news"
+    ]
+   },
+   {
+    "seed": 7208,
+    "mode": "time",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.22927283478074456,
+    "min_p": 0.2330719079654891,
+    "best_key": [
+     "SWEEP",
+     "onr",
+     "high"
+    ]
+   },
+   {
+    "seed": 7209,
+    "mode": "time",
+    "n_good": 3,
+    "n_bh": 0,
+    "best_minR": 0.10354984315211037,
+    "min_p": 0.1378552600324609,
+    "best_key": [
+     "VWAP_RECLAIM",
+     "gap",
+     "small"
+    ]
+   },
+   {
+    "seed": 7210,
+    "mode": "time",
+    "n_good": 15,
+    "n_bh": 0,
+    "best_minR": 0.2660232346361323,
+    "min_p": 0.08363545460396243,
+    "best_key": [
+     "OPEN_FADE",
+     "news",
+     "news"
+    ]
+   },
+   {
+    "seed": 7211,
+    "mode": "time",
+    "n_good": 1,
+    "n_bh": 0,
+    "best_minR": 0.09070503140483815,
+    "min_p": 0.22770611413055908,
+    "best_key": [
+     "VWAP_RECLAIM",
+     "pdtype",
+     "inside"
+    ]
+   },
+   {
+    "seed": 7212,
+    "mode": "time",
+    "n_good": 5,
+    "n_bh": 0,
+    "best_minR": 0.19568521150604745,
+    "min_p": 0.17217900975351025,
+    "best_key": [
+     "FAILED_AUCTION",
+     "vix",
+     "20-25"
+    ]
+   },
+   {
+    "seed": 7213,
+    "mode": "time",
+    "n_good": 2,
+    "n_bh": 0,
+    "best_minR": 0.05688671238002837,
+    "min_p": 0.0934575746966273,
+    "best_key": [
+     "VWAP_RECLAIM",
+     "pdtype",
+     "inside"
+    ]
+   },
+   {
+    "seed": 7214,
+    "mode": "time",
+    "n_good": 1,
+    "n_bh": 0,
+    "best_minR": 0.003124346493520418,
+    "min_p": 0.22016206424196344,
+    "best_key": [
+     "FAILED_AUCTION",
+     "vixchg",
+     "up"
+    ]
+   },
+   {
+    "seed": 7215,
+    "mode": "time",
+    "n_good": 10,
+    "n_bh": 0,
+    "best_minR": 0.29638827383424776,
+    "min_p": 0.04395928655714994,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "vixchg",
+     "down"
+    ]
+   },
+   {
+    "seed": 7216,
+    "mode": "time",
+    "n_good": 8,
+    "n_bh": 0,
+    "best_minR": 0.19419937110389077,
+    "min_p": 0.07243216162744309,
+    "best_key": [
+     "FAILED_AUCTION",
+     "vix",
+     "20-25"
+    ]
+   },
+   {
+    "seed": 7217,
+    "mode": "time",
+    "n_good": 3,
+    "n_bh": 0,
+    "best_minR": 0.0873818013248665,
+    "min_p": 0.12518048001654603,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "gapdir",
+     "with"
+    ]
+   },
+   {
+    "seed": 7218,
+    "mode": "time",
+    "n_good": 1,
+    "n_bh": 0,
+    "best_minR": 0.012732846936598374,
+    "min_p": 0.2170849284014894,
+    "best_key": [
+     "VWAP_RECLAIM",
+     "tod",
+     "0930-1030"
+    ]
+   },
+   {
+    "seed": 7219,
+    "mode": "time",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.10743617365382527,
+    "min_p": 0.0857255506655154,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "daytype",
+     "balance"
+    ]
+   },
+   {
+    "seed": 7220,
+    "mode": "time",
+    "n_good": 2,
+    "n_bh": 0,
+    "best_minR": 0.08661390013238568,
+    "min_p": 0.14824185286150826,
+    "best_key": [
+     "VWAP_RECLAIM",
+     "vix",
+     "20-25"
+    ]
+   },
+   {
+    "seed": 7221,
+    "mode": "time",
+    "n_good": 5,
+    "n_bh": 0,
+    "best_minR": 0.09245650629591717,
+    "min_p": 0.14845761939451507,
+    "best_key": [
+     "RETEST",
+     "onr",
+     "high"
+    ]
+   },
+   {
+    "seed": 7222,
+    "mode": "time",
+    "n_good": 3,
+    "n_bh": 0,
+    "best_minR": 0.10310418140906381,
+    "min_p": 0.06874058097605024,
+    "best_key": [
+     "FAILED_AUCTION",
+     "gapdir",
+     "with"
+    ]
+   },
+   {
+    "seed": 7223,
+    "mode": "time",
+    "n_good": 7,
+    "n_bh": 0,
+    "best_minR": 0.13642448731730375,
+    "min_p": 0.0953711820298585,
+    "best_key": [
+     "IB_EXT",
+     "vix",
+     ">25"
+    ]
+   },
+   {
+    "seed": 7224,
+    "mode": "time",
+    "n_good": 3,
+    "n_bh": 0,
+    "best_minR": 0.11913276450949903,
+    "min_p": 0.2086707457700444,
+    "best_key": [
+     "OPEN_FADE",
+     "vixchg",
+     "up"
+    ]
+   },
+   {
+    "seed": 7225,
+    "mode": "time",
+    "n_good": 9,
+    "n_bh": 0,
+    "best_minR": 0.12811483560335962,
+    "min_p": 0.10651376799553974,
+    "best_key": [
+     "FAILED_AUCTION",
+     "tod",
+     "1030-1200"
+    ]
+   },
+   {
+    "seed": 7226,
+    "mode": "time",
+    "n_good": 5,
+    "n_bh": 0,
+    "best_minR": 0.174554583610377,
+    "min_p": 0.1223837469052651,
+    "best_key": [
+     "EMA_PULLBACK",
+     "news",
+     "news"
+    ]
+   },
+   {
+    "seed": 7227,
+    "mode": "time",
+    "n_good": 2,
+    "n_bh": 0,
+    "best_minR": 0.09735800531697565,
+    "min_p": 0.17417688035381396,
+    "best_key": [
+     "FAILED_AUCTION",
+     "news",
+     "news"
+    ]
+   },
+   {
+    "seed": 7228,
+    "mode": "time",
+    "n_good": 5,
+    "n_bh": 0,
+    "best_minR": 0.17814508873065532,
+    "min_p": 0.25275827632256653,
+    "best_key": [
+     "OPEN_FADE",
+     "onr",
+     "low"
+    ]
+   },
+   {
+    "seed": 7229,
+    "mode": "time",
+    "n_good": 5,
+    "n_bh": 0,
+    "best_minR": 0.17897487965317177,
+    "min_p": 0.06413871254782288,
+    "best_key": [
+     "FAILED_AUCTION",
+     "pdtype",
+     "trend"
+    ]
+   },
+   {
+    "seed": 7230,
+    "mode": "time",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.1072611869922384,
+    "min_p": 0.25953801576995594,
+    "best_key": [
+     "SWEEP",
+     "news",
+     "news"
+    ]
+   },
+   {
+    "seed": 7231,
+    "mode": "time",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.12271658142470497,
+    "min_p": 0.09126168342865343,
+    "best_key": [
+     "VWAP_RECLAIM",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7232,
+    "mode": "time",
+    "n_good": 5,
+    "n_bh": 0,
+    "best_minR": 0.2083516327448002,
+    "min_p": 0.07013989575703122,
+    "best_key": [
+     "SWEEP",
+     "vixchg",
+     "up"
+    ]
+   },
+   {
+    "seed": 7233,
+    "mode": "time",
+    "n_good": 8,
+    "n_bh": 0,
+    "best_minR": 0.2576453950157098,
+    "min_p": 0.1192530964549961,
+    "best_key": [
+     "OPEN_FADE",
+     "vixchg",
+     "down"
+    ]
+   },
+   {
+    "seed": 7234,
+    "mode": "time",
+    "n_good": 2,
+    "n_bh": 0,
+    "best_minR": 0.09305711736228667,
+    "min_p": 0.24119815137175532,
+    "best_key": [
+     "OPEN_FADE",
+     "daytype",
+     "imbalance"
+    ]
+   },
+   {
+    "seed": 7235,
+    "mode": "time",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.11881595830774595,
+    "min_p": 0.12481732772427734,
+    "best_key": [
+     "SWEEP",
+     "onr",
+     "high"
+    ]
+   },
+   {
+    "seed": 7236,
+    "mode": "time",
+    "n_good": 10,
+    "n_bh": 0,
+    "best_minR": 0.11421486278574808,
+    "min_p": 0.05588967243023246,
+    "best_key": [
+     "IB_EXT",
+     "gap",
+     "small"
+    ]
+   },
+   {
+    "seed": 7237,
+    "mode": "time",
+    "n_good": 6,
+    "n_bh": 0,
+    "best_minR": 0.14629182679113867,
+    "min_p": 0.06041999551022398,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "vixchg",
+     "flat"
+    ]
+   },
+   {
+    "seed": 7238,
+    "mode": "time",
+    "n_good": 3,
+    "n_bh": 0,
+    "best_minR": 0.17310088431507978,
+    "min_p": 0.10659023283741964,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "gapdir",
+     "with"
+    ]
+   },
+   {
+    "seed": 7239,
+    "mode": "time",
+    "n_good": 9,
+    "n_bh": 0,
+    "best_minR": 0.14969439473988255,
+    "min_p": 0.12477372348448207,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "vixchg",
+     "flat"
+    ]
+   },
+   {
+    "seed": 7240,
+    "mode": "time",
+    "n_good": 5,
+    "n_bh": 0,
+    "best_minR": 0.2463129138859436,
+    "min_p": 0.10531313985426188,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "gap",
+     "large"
+    ]
+   },
+   {
+    "seed": 7241,
+    "mode": "time",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.1503950194177145,
+    "min_p": 0.10472475731618952,
+    "best_key": [
+     "FAILED_AUCTION",
+     "onr",
+     "mid"
+    ]
+   },
+   {
+    "seed": 7242,
+    "mode": "time",
+    "n_good": 2,
+    "n_bh": 0,
+    "best_minR": 0.08388725521061487,
+    "min_p": 0.17145067121891966,
+    "best_key": [
+     "IB_EXT",
+     "vixchg",
+     "up"
+    ]
+   },
+   {
+    "seed": 7243,
+    "mode": "time",
+    "n_good": 2,
+    "n_bh": 0,
+    "best_minR": 0.1410506242986029,
+    "min_p": 0.10657537467149991,
+    "best_key": [
+     "IB_EXT",
+     "vix",
+     ">25"
+    ]
+   },
+   {
+    "seed": 7244,
+    "mode": "time",
+    "n_good": 3,
+    "n_bh": 0,
+    "best_minR": 0.16895109611100848,
+    "min_p": 0.0011786367488804642,
+    "best_key": [
+     "RETEST",
+     "gap",
+     "large"
+    ]
+   },
+   {
+    "seed": 7245,
+    "mode": "time",
+    "n_good": 3,
+    "n_bh": 0,
+    "best_minR": 0.13262404175617498,
+    "min_p": 0.15552305233573194,
+    "best_key": [
+     "EMA_PULLBACK",
+     "vix",
+     ">25"
+    ]
+   },
+   {
+    "seed": 7246,
+    "mode": "time",
+    "n_good": 5,
+    "n_bh": 0,
+    "best_minR": 0.1026442306125433,
+    "min_p": 0.15873219183847093,
+    "best_key": [
+     "IB_EXT",
+     "vix",
+     "20-25"
+    ]
+   },
+   {
+    "seed": 7247,
+    "mode": "time",
+    "n_good": 13,
+    "n_bh": 0,
+    "best_minR": 0.16284910727585775,
+    "min_p": 0.08324292907945913,
+    "best_key": [
+     "FAILED_AUCTION",
+     "vixchg",
+     "flat"
+    ]
+   },
+   {
+    "seed": 7248,
+    "mode": "time",
+    "n_good": 8,
+    "n_bh": 0,
+    "best_minR": 0.23772655004528706,
+    "min_p": 0.12250855716704134,
+    "best_key": [
+     "OPEN_FADE",
+     "vixchg",
+     "down"
+    ]
+   },
+   {
+    "seed": 7249,
+    "mode": "time",
+    "n_good": 10,
+    "n_bh": 0,
+    "best_minR": 0.13428860616932264,
+    "min_p": 0.12139201442549769,
+    "best_key": [
+     "OPEN_FADE",
+     "pdtype",
+     "trend"
+    ]
+   },
+   {
+    "seed": 7250,
+    "mode": "time",
+    "n_good": 3,
+    "n_bh": 0,
+    "best_minR": 0.07298075663953252,
+    "min_p": 0.08308828476355617,
+    "best_key": [
+     "RETEST",
+     "gap",
+     "large"
+    ]
+   },
+   {
+    "seed": 7251,
+    "mode": "time",
+    "n_good": 12,
+    "n_bh": 0,
+    "best_minR": 0.2061788100057774,
+    "min_p": 0.05590059508429035,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "gapdir",
+     "against"
+    ]
+   },
+   {
+    "seed": 7252,
+    "mode": "time",
+    "n_good": 13,
+    "n_bh": 0,
+    "best_minR": 0.25030968219868566,
+    "min_p": 0.09908202410246242,
+    "best_key": [
+     "FAILED_AUCTION",
+     "news",
+     "news"
+    ]
+   },
+   {
+    "seed": 7253,
+    "mode": "time",
+    "n_good": 5,
+    "n_bh": 0,
+    "best_minR": 0.15622333321248955,
+    "min_p": 0.07728735084815608,
+    "best_key": [
+     "FAILED_AUCTION",
+     "vixchg",
+     "down"
+    ]
+   },
+   {
+    "seed": 7254,
+    "mode": "time",
+    "n_good": 2,
+    "n_bh": 0,
+    "best_minR": 0.0970667694120936,
+    "min_p": 0.11403837827399482,
+    "best_key": [
+     "RETEST",
+     "tod",
+     "1200-1400"
+    ]
+   },
+   {
+    "seed": 7255,
+    "mode": "time",
+    "n_good": 7,
+    "n_bh": 0,
+    "best_minR": 0.15516749730617996,
+    "min_p": 0.06594563626805466,
+    "best_key": [
+     "IB_EXT",
+     "vixchg",
+     "down"
+    ]
+   },
+   {
+    "seed": 7256,
+    "mode": "time",
+    "n_good": 6,
+    "n_bh": 0,
+    "best_minR": 0.15216207797297254,
+    "min_p": 0.16664076468789718,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "pdtype",
+     "trend"
+    ]
+   },
+   {
+    "seed": 7257,
+    "mode": "time",
+    "n_good": 5,
+    "n_bh": 0,
+    "best_minR": 0.1596362305808843,
+    "min_p": 0.07092735383509052,
+    "best_key": [
+     "VWAP_RECLAIM",
+     "news",
+     "news"
+    ]
+   },
+   {
+    "seed": 7258,
+    "mode": "time",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.06451405458283548,
+    "min_p": 0.33696764566794013,
+    "best_key": [
+     "SWEEP",
+     "news",
+     "news"
+    ]
+   },
+   {
+    "seed": 7259,
+    "mode": "time",
+    "n_good": 6,
+    "n_bh": 0,
+    "best_minR": 0.1634617511671056,
+    "min_p": 0.10409248903570784,
+    "best_key": [
+     "FAILED_AUCTION",
+     "vixchg",
+     "up"
+    ]
+   },
+   {
+    "seed": 7260,
+    "mode": "time",
+    "n_good": 7,
+    "n_bh": 0,
+    "best_minR": 0.14927636219157653,
+    "min_p": 0.03810975416061118,
+    "best_key": [
+     "IB_EXT",
+     "vix",
+     ">25"
+    ]
+   },
+   {
+    "seed": 7261,
+    "mode": "time",
+    "n_good": 10,
+    "n_bh": 0,
+    "best_minR": 0.20087536399408784,
+    "min_p": 0.09860259806237565,
+    "best_key": [
+     "OPEN_FADE",
+     "vix",
+     "15-20"
+    ]
+   },
+   {
+    "seed": 7262,
+    "mode": "time",
+    "n_good": 3,
+    "n_bh": 0,
+    "best_minR": 0.18792859185263186,
+    "min_p": 0.07748375796225193,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "es",
+     "with"
+    ]
+   },
+   {
+    "seed": 7263,
+    "mode": "time",
+    "n_good": 7,
+    "n_bh": 0,
+    "best_minR": 0.27307844306534906,
+    "min_p": 0.1332892070904112,
+    "best_key": [
+     "OPEN_FADE",
+     "onr",
+     "low"
+    ]
+   },
+   {
+    "seed": 7264,
+    "mode": "time",
+    "n_good": 6,
+    "n_bh": 0,
+    "best_minR": 0.1458127949027048,
+    "min_p": 0.16150521017474523,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "vixchg",
+     "down"
+    ]
+   },
+   {
+    "seed": 7265,
+    "mode": "time",
+    "n_good": 8,
+    "n_bh": 0,
+    "best_minR": 0.16122070792525772,
+    "min_p": 0.08178501281368938,
+    "best_key": [
+     "VWAP_REJECT",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7266,
+    "mode": "time",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.16220567914105125,
+    "min_p": 0.03719350632809286,
+    "best_key": [
+     "FAILED_AUCTION",
+     "tod",
+     "1030-1200"
+    ]
+   },
+   {
+    "seed": 7267,
+    "mode": "time",
+    "n_good": 7,
+    "n_bh": 0,
+    "best_minR": 0.21769581582797273,
+    "min_p": 0.1257975759858016,
+    "best_key": [
+     "EMA_PULLBACK",
+     "vix",
+     "20-25"
+    ]
+   },
+   {
+    "seed": 7268,
+    "mode": "time",
+    "n_good": 3,
+    "n_bh": 0,
+    "best_minR": 0.21324087686557597,
+    "min_p": 0.07831120445520179,
+    "best_key": [
+     "EMA_PULLBACK",
+     "tod",
+     "1400-1500"
+    ]
+   },
+   {
+    "seed": 7269,
+    "mode": "time",
+    "n_good": 9,
+    "n_bh": 0,
+    "best_minR": 0.25300634613134027,
+    "min_p": 0.06774880227023772,
+    "best_key": [
+     "FAILED_AUCTION",
+     "news",
+     "news"
+    ]
+   },
+   {
+    "seed": 7270,
+    "mode": "time",
+    "n_good": 12,
+    "n_bh": 0,
+    "best_minR": 0.11595877103391024,
+    "min_p": 0.10441095990055199,
+    "best_key": [
+     "IB_EXT",
+     "vixchg",
+     "up"
+    ]
+   },
+   {
+    "seed": 7271,
+    "mode": "time",
+    "n_good": 6,
+    "n_bh": 0,
+    "best_minR": 0.19270478602310495,
+    "min_p": 0.1306845772528787,
+    "best_key": [
+     "SWEEP",
+     "onr",
+     "high"
+    ]
+   },
+   {
+    "seed": 7272,
+    "mode": "time",
+    "n_good": 1,
+    "n_bh": 0,
+    "best_minR": 0.03175832145367591,
+    "min_p": 0.22165784725221044,
+    "best_key": [
+     "VWAP_RECLAIM",
+     "tod",
+     "0930-1030"
+    ]
+   },
+   {
+    "seed": 7273,
+    "mode": "time",
+    "n_good": 9,
+    "n_bh": 0,
+    "best_minR": 0.20323892075436653,
+    "min_p": 0.08037316235172115,
+    "best_key": [
+     "FAILED_AUCTION",
+     "vixchg",
+     "down"
+    ]
+   },
+   {
+    "seed": 7274,
+    "mode": "time",
+    "n_good": 2,
+    "n_bh": 0,
+    "best_minR": 0.08960647973224221,
+    "min_p": 0.15073269822286411,
+    "best_key": [
+     "IB_EXT",
+     "pdtype",
+     "inside"
+    ]
+   },
+   {
+    "seed": 7275,
+    "mode": "time",
+    "n_good": 3,
+    "n_bh": 0,
+    "best_minR": 0.2933740968990195,
+    "min_p": 0.08028898302944915,
+    "best_key": [
+     "FAILED_AUCTION",
+     "vix",
+     "20-25"
+    ]
+   },
+   {
+    "seed": 7276,
+    "mode": "time",
+    "n_good": 3,
+    "n_bh": 0,
+    "best_minR": 0.19909258576412994,
+    "min_p": 0.1998080891582597,
+    "best_key": [
+     "FAILED_AUCTION",
+     "news",
+     "news"
+    ]
+   },
+   {
+    "seed": 7277,
+    "mode": "time",
+    "n_good": 10,
+    "n_bh": 0,
+    "best_minR": 0.2015000435983067,
+    "min_p": 0.09939925653913828,
+    "best_key": [
+     "SWEEP",
+     "onr",
+     "high"
+    ]
+   },
+   {
+    "seed": 7278,
+    "mode": "time",
+    "n_good": 7,
+    "n_bh": 0,
+    "best_minR": 0.10227515859756237,
+    "min_p": 0.10541784024007422,
+    "best_key": [
+     "RETEST",
+     "gap",
+     "small"
+    ]
+   },
+   {
+    "seed": 7279,
+    "mode": "time",
+    "n_good": 7,
+    "n_bh": 0,
+    "best_minR": 0.1283962749264925,
+    "min_p": 0.019458968738721053,
+    "best_key": [
+     "IB_EXT",
+     "gap",
+     "med"
+    ]
+   },
+   {
+    "seed": 7280,
+    "mode": "time",
+    "n_good": 2,
+    "n_bh": 0,
+    "best_minR": 0.09089314875821596,
+    "min_p": 0.0802437434410318,
+    "best_key": [
+     "VWAP_RECLAIM",
+     "vixchg",
+     "up"
+    ]
+   },
+   {
+    "seed": 7281,
+    "mode": "time",
+    "n_good": 3,
+    "n_bh": 0,
+    "best_minR": 0.1814808428177786,
+    "min_p": 0.16463620041686788,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "gapdir",
+     "with"
+    ]
+   },
+   {
+    "seed": 7282,
+    "mode": "time",
+    "n_good": 6,
+    "n_bh": 0,
+    "best_minR": 0.13204265771189244,
+    "min_p": 0.11360793828555132,
+    "best_key": [
+     "IB_EXT",
+     "onr",
+     "low"
+    ]
+   },
+   {
+    "seed": 7283,
+    "mode": "time",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.15130022390090525,
+    "min_p": 0.09486112143086883,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "daytype",
+     "imbalance"
+    ]
+   },
+   {
+    "seed": 7284,
+    "mode": "time",
+    "n_good": 2,
+    "n_bh": 0,
+    "best_minR": 0.05004178412679522,
+    "min_p": 0.18726897701249512,
+    "best_key": [
+     "SWEEP",
+     "vix",
+     "15-20"
+    ]
+   },
+   {
+    "seed": 7285,
+    "mode": "time",
+    "n_good": 0,
+    "n_bh": 0,
+    "best_minR": 0.06924999554199478,
+    "min_p": 0.21681597912278583,
+    "best_key": [
+     "FAILED_AUCTION",
+     "onr",
+     "mid"
+    ]
+   },
+   {
+    "seed": 7286,
+    "mode": "time",
+    "n_good": 10,
+    "n_bh": 0,
+    "best_minR": 0.2695910394459197,
+    "min_p": 0.030029740766308512,
+    "best_key": [
+     "FAILED_AUCTION",
+     "vixchg",
+     "down"
+    ]
+   },
+   {
+    "seed": 7287,
+    "mode": "time",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.13260727022080518,
+    "min_p": 0.0881489922831753,
+    "best_key": [
+     "EMA_PULLBACK",
+     "vix",
+     ">25"
+    ]
+   },
+   {
+    "seed": 7288,
+    "mode": "time",
+    "n_good": 7,
+    "n_bh": 0,
+    "best_minR": 0.14767461698615808,
+    "min_p": 0.15667387539435346,
+    "best_key": [
+     "IB_EXT",
+     "vix",
+     ">25"
+    ]
+   },
+   {
+    "seed": 7289,
+    "mode": "time",
+    "n_good": 5,
+    "n_bh": 0,
+    "best_minR": 0.18258439124046993,
+    "min_p": 0.12220871795728805,
+    "best_key": [
+     "IB_EXT",
+     "vix",
+     ">25"
+    ]
+   },
+   {
+    "seed": 7290,
+    "mode": "time",
+    "n_good": 2,
+    "n_bh": 0,
+    "best_minR": 0.17643173911260837,
+    "min_p": 0.22735781053771764,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "daytype",
+     "balance"
+    ]
+   },
+   {
+    "seed": 7291,
+    "mode": "time",
+    "n_good": 2,
+    "n_bh": 0,
+    "best_minR": 0.25181518325713653,
+    "min_p": 0.10509708897978393,
+    "best_key": [
+     "VWAP_REJECT",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7292,
+    "mode": "time",
+    "n_good": 3,
+    "n_bh": 0,
+    "best_minR": 0.09165504437273563,
+    "min_p": 0.15006234218302505,
+    "best_key": [
+     "VWAP_RECLAIM",
+     "pdtype",
+     "trend"
+    ]
+   },
+   {
+    "seed": 7293,
+    "mode": "time",
+    "n_good": 6,
+    "n_bh": 0,
+    "best_minR": 0.11419638284383059,
+    "min_p": 0.05459100174756565,
+    "best_key": [
+     "EMA_PULLBACK",
+     "vix",
+     "20-25"
+    ]
+   },
+   {
+    "seed": 7294,
+    "mode": "time",
+    "n_good": 1,
+    "n_bh": 0,
+    "best_minR": 0.04124874175449667,
+    "min_p": 0.2144110217714429,
+    "best_key": [
+     "OPEN_FADE",
+     "pdtype",
+     "normal"
+    ]
+   },
+   {
+    "seed": 7295,
+    "mode": "time",
+    "n_good": 0,
+    "n_bh": 0,
+    "best_minR": 0.1319826409351487,
+    "min_p": 0.2480124590865151,
+    "best_key": [
+     "VWAP_REJECT",
+     "news",
+     "news"
+    ]
+   },
+   {
+    "seed": 7296,
+    "mode": "time",
+    "n_good": 7,
+    "n_bh": 0,
+    "best_minR": 0.26725659908886706,
+    "min_p": 0.02365761151674968,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "daytype",
+     "imbalance"
+    ]
+   },
+   {
+    "seed": 7297,
+    "mode": "time",
+    "n_good": 1,
+    "n_bh": 0,
+    "best_minR": 0.18126484246136673,
+    "min_p": 0.16041505063199024,
+    "best_key": [
+     "FAILED_AUCTION",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7298,
+    "mode": "time",
+    "n_good": 12,
+    "n_bh": 0,
+    "best_minR": 0.19654773163499978,
+    "min_p": 0.1243909335887265,
+    "best_key": [
+     "FAILED_AUCTION",
+     "pdtype",
+     "trend"
+    ]
+   },
+   {
+    "seed": 7299,
+    "mode": "time",
+    "n_good": 6,
+    "n_bh": 0,
+    "best_minR": 0.11467189066322979,
+    "min_p": 0.11771423472967019,
+    "best_key": [
+     "EMA_PULLBACK",
+     "gap",
+     "small"
+    ]
+   },
+   {
+    "seed": 7300,
+    "mode": "time",
+    "n_good": 11,
+    "n_bh": 0,
+    "best_minR": 0.1899538987401417,
+    "min_p": 0.02205755449471723,
+    "best_key": [
+     "OPEN_FADE",
+     "daytype",
+     "imbalance"
+    ]
+   },
+   {
+    "seed": 7301,
+    "mode": "time",
+    "n_good": 5,
+    "n_bh": 0,
+    "best_minR": 0.24896867474276158,
+    "min_p": 0.07856483755590976,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "gapdir",
+     "against"
+    ]
+   },
+   {
+    "seed": 7302,
+    "mode": "time",
+    "n_good": 3,
+    "n_bh": 0,
+    "best_minR": 0.10402898952238038,
+    "min_p": 0.18286092949353516,
+    "best_key": [
+     "EMA_PULLBACK",
+     "daytype",
+     "imbalance"
+    ]
+   },
+   {
+    "seed": 7303,
+    "mode": "time",
+    "n_good": 6,
+    "n_bh": 0,
+    "best_minR": 0.14470087929667672,
+    "min_p": 0.10925052479348973,
+    "best_key": [
+     "OPEN_FADE",
+     "onr",
+     "mid"
+    ]
+   },
+   {
+    "seed": 7304,
+    "mode": "time",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.1724593595191202,
+    "min_p": 0.19956761579634752,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "pdtype",
+     "trend"
+    ]
+   },
+   {
+    "seed": 7305,
+    "mode": "time",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.11208922280883966,
+    "min_p": 0.07385467656207545,
+    "best_key": [
+     "OPEN_FADE",
+     "vixchg",
+     "up"
+    ]
+   },
+   {
+    "seed": 7306,
+    "mode": "time",
+    "n_good": 2,
+    "n_bh": 0,
+    "best_minR": 0.12541086873397544,
+    "min_p": 0.11684287024533857,
+    "best_key": [
+     "EMA_PULLBACK",
+     "vixchg",
+     "down"
+    ]
+   },
+   {
+    "seed": 7307,
+    "mode": "time",
+    "n_good": 6,
+    "n_bh": 0,
+    "best_minR": 0.32236660099052816,
+    "min_p": 0.1432177218356981,
+    "best_key": [
+     "FAILED_AUCTION",
+     "vix",
+     "20-25"
+    ]
+   },
+   {
+    "seed": 7308,
+    "mode": "time",
+    "n_good": 5,
+    "n_bh": 0,
+    "best_minR": 0.16326031179330713,
+    "min_p": 0.14194843207493124,
+    "best_key": [
+     "FAILED_AUCTION",
+     "onr",
+     "low"
+    ]
+   },
+   {
+    "seed": 7309,
+    "mode": "time",
+    "n_good": 3,
+    "n_bh": 0,
+    "best_minR": 0.1002276429153321,
+    "min_p": 0.16086555924272206,
+    "best_key": [
+     "IB_EXT",
+     "vix",
+     "20-25"
+    ]
+   },
+   {
+    "seed": 7310,
+    "mode": "time",
+    "n_good": 6,
+    "n_bh": 0,
+    "best_minR": 0.08962057270624008,
+    "min_p": 0.1543951092080723,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "gapdir",
+     "with"
+    ]
+   },
+   {
+    "seed": 7311,
+    "mode": "time",
+    "n_good": 8,
+    "n_bh": 0,
+    "best_minR": 0.27202861655113286,
+    "min_p": 0.0564461227832328,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "gapdir",
+     "against"
+    ]
+   },
+   {
+    "seed": 7312,
+    "mode": "time",
+    "n_good": 3,
+    "n_bh": 0,
+    "best_minR": 0.15197291585889916,
+    "min_p": 0.13216489104112056,
+    "best_key": [
+     "FAILED_AUCTION",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7313,
+    "mode": "time",
+    "n_good": 5,
+    "n_bh": 0,
+    "best_minR": 0.21294526889410986,
+    "min_p": 0.127109576874688,
+    "best_key": [
+     "FAILED_AUCTION",
+     "news",
+     "news"
+    ]
+   },
+   {
+    "seed": 7314,
+    "mode": "time",
+    "n_good": 6,
+    "n_bh": 0,
+    "best_minR": 0.09668959355040842,
+    "min_p": 0.10996127455728955,
+    "best_key": [
+     "IB_EXT",
+     "vixchg",
+     "up"
+    ]
+   },
+   {
+    "seed": 7315,
+    "mode": "time",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.1644469971929117,
+    "min_p": 0.19783653584981103,
+    "best_key": [
+     "FAILED_AUCTION",
+     "news",
+     "news"
+    ]
+   },
+   {
+    "seed": 7316,
+    "mode": "time",
+    "n_good": 0,
+    "n_bh": 0,
+    "best_minR": 0.12749781403515986,
+    "min_p": 0.187841241657701,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "pdtype",
+     "trend"
+    ]
+   },
+   {
+    "seed": 7317,
+    "mode": "time",
+    "n_good": 2,
+    "n_bh": 0,
+    "best_minR": 0.10465091896518874,
+    "min_p": 0.08180690584218892,
+    "best_key": [
+     "IB_EXT",
+     "tod",
+     "1200-1400"
+    ]
+   },
+   {
+    "seed": 7318,
+    "mode": "time",
+    "n_good": 6,
+    "n_bh": 0,
+    "best_minR": 0.19355128051426052,
+    "min_p": 0.06493261522816157,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "pdtype",
+     "trend"
+    ]
+   },
+   {
+    "seed": 7319,
+    "mode": "time",
+    "n_good": 2,
+    "n_bh": 0,
+    "best_minR": 0.14085581388598725,
+    "min_p": 0.22874353511715456,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "daytype",
+     "imbalance"
+    ]
+   },
+   {
+    "seed": 7320,
+    "mode": "time",
+    "n_good": 6,
+    "n_bh": 0,
+    "best_minR": 0.1479377866479639,
+    "min_p": 0.03191592218075091,
+    "best_key": [
+     "VWAP_REJECT",
+     "es",
+     "with"
+    ]
+   },
+   {
+    "seed": 7321,
+    "mode": "time",
+    "n_good": 2,
+    "n_bh": 0,
+    "best_minR": 0.17742071470182666,
+    "min_p": 0.13643964465621833,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "onr",
+     "mid"
+    ]
+   },
+   {
+    "seed": 7322,
+    "mode": "time",
+    "n_good": 1,
+    "n_bh": 0,
+    "best_minR": 0.11080844473893282,
+    "min_p": 0.16566903548739703,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "gapdir",
+     "against"
+    ]
+   },
+   {
+    "seed": 7323,
+    "mode": "time",
+    "n_good": 11,
+    "n_bh": 0,
+    "best_minR": 0.24111152327168472,
+    "min_p": 0.05818766026174155,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "vix",
+     "15-20"
+    ]
+   },
+   {
+    "seed": 7324,
+    "mode": "time",
+    "n_good": 2,
+    "n_bh": 0,
+    "best_minR": 0.06599590274615327,
+    "min_p": 0.2825368862825762,
+    "best_key": [
+     "IB_EXT",
+     "gap",
+     "small"
+    ]
+   },
+   {
+    "seed": 7325,
+    "mode": "time",
+    "n_good": 1,
+    "n_bh": 0,
+    "best_minR": 0.07995051467191815,
+    "min_p": 0.05669732916407527,
+    "best_key": [
+     "VWAP_RECLAIM",
+     "pdtype",
+     "trend"
+    ]
+   },
+   {
+    "seed": 7326,
+    "mode": "time",
+    "n_good": 13,
+    "n_bh": 0,
+    "best_minR": 0.18443518205651296,
+    "min_p": 0.038206239525537714,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "gex",
+     "pos"
+    ]
+   },
+   {
+    "seed": 7327,
+    "mode": "time",
+    "n_good": 5,
+    "n_bh": 0,
+    "best_minR": 0.19304548998681453,
+    "min_p": 0.1423900187822505,
+    "best_key": [
+     "SWEEP",
+     "onr",
+     "high"
+    ]
+   },
+   {
+    "seed": 7328,
+    "mode": "time",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.06845265875162933,
+    "min_p": 0.1921307310323105,
+    "best_key": [
+     "RETEST",
+     "tod",
+     "1200-1400"
+    ]
+   },
+   {
+    "seed": 7329,
+    "mode": "time",
+    "n_good": 11,
+    "n_bh": 0,
+    "best_minR": 0.1362645291412951,
+    "min_p": 0.04668650449685846,
+    "best_key": [
+     "IB_EXT",
+     "tod",
+     "1200-1400"
+    ]
+   },
+   {
+    "seed": 7330,
+    "mode": "time",
+    "n_good": 5,
+    "n_bh": 0,
+    "best_minR": 0.26335758057779957,
+    "min_p": 0.10157244692529582,
+    "best_key": [
+     "OPEN_FADE",
+     "vixchg",
+     "down"
+    ]
+   },
+   {
+    "seed": 7331,
+    "mode": "time",
+    "n_good": 14,
+    "n_bh": 0,
+    "best_minR": 0.22811221765867318,
+    "min_p": 0.04997450471438347,
+    "best_key": [
+     "OPEN_FADE",
+     "onr",
+     "high"
+    ]
+   },
+   {
+    "seed": 7332,
+    "mode": "time",
+    "n_good": 11,
+    "n_bh": 0,
+    "best_minR": 0.18919329307052732,
+    "min_p": 0.0443201638827147,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "es",
+     "with"
+    ]
+   },
+   {
+    "seed": 7333,
+    "mode": "time",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.11112027769590657,
+    "min_p": 0.13870301434206755,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "vixchg",
+     "flat"
+    ]
+   },
+   {
+    "seed": 7334,
+    "mode": "time",
+    "n_good": 9,
+    "n_bh": 0,
+    "best_minR": 0.21809495069340173,
+    "min_p": 0.18258661643715596,
+    "best_key": [
+     "FAILED_AUCTION",
+     "gapdir",
+     "with"
+    ]
+   },
+   {
+    "seed": 7335,
+    "mode": "time",
+    "n_good": 8,
+    "n_bh": 0,
+    "best_minR": 0.15496755548620966,
+    "min_p": 0.02762571651651028,
+    "best_key": [
+     "IB_EXT",
+     "vix",
+     "20-25"
+    ]
+   },
+   {
+    "seed": 7336,
+    "mode": "time",
+    "n_good": 0,
+    "n_bh": 0,
+    "best_minR": 0.1432384900750905,
+    "min_p": 0.16788075651079276,
+    "best_key": [
+     "VWAP_REJECT",
+     "vix",
+     ">25"
+    ]
+   },
+   {
+    "seed": 7337,
+    "mode": "time",
+    "n_good": 5,
+    "n_bh": 0,
+    "best_minR": 0.11825353706956278,
+    "min_p": 0.11108359219503033,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "daytype",
+     "imbalance"
+    ]
+   },
+   {
+    "seed": 7338,
+    "mode": "time",
+    "n_good": 17,
+    "n_bh": 0,
+    "best_minR": 0.2554739332907714,
+    "min_p": 0.0710065246775447,
+    "best_key": [
+     "OPEN_FADE",
+     "pdtype",
+     "trend"
+    ]
+   },
+   {
+    "seed": 7339,
+    "mode": "time",
+    "n_good": 2,
+    "n_bh": 0,
+    "best_minR": 0.09430058418324726,
+    "min_p": 0.155729623924945,
+    "best_key": [
+     "VWAP_RECLAIM",
+     "onr",
+     "low"
+    ]
+   },
+   {
+    "seed": 7340,
+    "mode": "time",
+    "n_good": 0,
+    "n_bh": 0,
+    "best_minR": 0.11679873999251811,
+    "min_p": 0.15305326661127522,
+    "best_key": [
+     "VWAP_REJECT",
+     "vixchg",
+     "up"
+    ]
+   },
+   {
+    "seed": 7341,
+    "mode": "time",
+    "n_good": 12,
+    "n_bh": 0,
+    "best_minR": 0.2556848326083069,
+    "min_p": 0.08635126212206423,
+    "best_key": [
+     "FAILED_AUCTION",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7342,
+    "mode": "time",
+    "n_good": 1,
+    "n_bh": 0,
+    "best_minR": 0.07405836378610792,
+    "min_p": 0.18296805991669907,
+    "best_key": [
+     "IB_EXT",
+     "vixchg",
+     "down"
+    ]
+   },
+   {
+    "seed": 7343,
+    "mode": "time",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.10445639206442395,
+    "min_p": 0.10894236843575406,
+    "best_key": [
+     "EMA_PULLBACK",
+     "vix",
+     "20-25"
+    ]
+   },
+   {
+    "seed": 7344,
+    "mode": "time",
+    "n_good": 7,
+    "n_bh": 0,
+    "best_minR": 0.15393813341043328,
+    "min_p": 0.09176855146959878,
+    "best_key": [
+     "VWAP_REJECT",
+     "vixchg",
+     "down"
+    ]
+   },
+   {
+    "seed": 7345,
+    "mode": "time",
+    "n_good": 10,
+    "n_bh": 0,
+    "best_minR": 0.20806345389499506,
+    "min_p": 0.10014358016260061,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "onr",
+     "mid"
+    ]
+   },
+   {
+    "seed": 7346,
+    "mode": "time",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.30013316482069236,
+    "min_p": 0.08818574760988623,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "vixchg",
+     "down"
+    ]
+   },
+   {
+    "seed": 7347,
+    "mode": "time",
+    "n_good": 8,
+    "n_bh": 0,
+    "best_minR": 0.11003523627200701,
+    "min_p": 0.07708731160607202,
+    "best_key": [
+     "VWAP_RECLAIM",
+     "gap",
+     "small"
+    ]
+   },
+   {
+    "seed": 7348,
+    "mode": "time",
+    "n_good": 0,
+    "n_bh": 0,
+    "best_minR": 0.140811689344609,
+    "min_p": 0.17299134124257282,
+    "best_key": [
+     "VWAP_REJECT",
+     "pdtype",
+     "inside"
+    ]
+   },
+   {
+    "seed": 7349,
+    "mode": "time",
+    "n_good": 9,
+    "n_bh": 0,
+    "best_minR": 0.128643636328155,
+    "min_p": 0.05829257373559216,
+    "best_key": [
+     "FAILED_AUCTION",
+     "tod",
+     "1030-1200"
+    ]
+   },
+   {
+    "seed": 7350,
+    "mode": "time",
+    "n_good": 3,
+    "n_bh": 0,
+    "best_minR": 0.10641392891077607,
+    "min_p": 0.12250957788670896,
+    "best_key": [
+     "EMA_PULLBACK",
+     "gapdir",
+     "against"
+    ]
+   },
+   {
+    "seed": 7351,
+    "mode": "time",
+    "n_good": 2,
+    "n_bh": 0,
+    "best_minR": 0.08797319263095549,
+    "min_p": 0.18992847474880437,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "daytype",
+     "imbalance"
+    ]
+   },
+   {
+    "seed": 7352,
+    "mode": "time",
+    "n_good": 1,
+    "n_bh": 0,
+    "best_minR": 0.08788368154481871,
+    "min_p": 0.25509260166188297,
+    "best_key": [
+     "FAILED_AUCTION",
+     "vix",
+     "20-25"
+    ]
+   },
+   {
+    "seed": 7353,
+    "mode": "time",
+    "n_good": 7,
+    "n_bh": 0,
+    "best_minR": 0.11870881656004528,
+    "min_p": 0.07568772286610209,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "pdtype",
+     "normal"
+    ]
+   },
+   {
+    "seed": 7354,
+    "mode": "time",
+    "n_good": 5,
+    "n_bh": 0,
+    "best_minR": 0.16476453970049723,
+    "min_p": 0.03776966156676208,
+    "best_key": [
+     "IB_EXT",
+     "vixchg",
+     "down"
+    ]
+   },
+   {
+    "seed": 7355,
+    "mode": "time",
+    "n_good": 2,
+    "n_bh": 0,
+    "best_minR": 0.2395924656321365,
+    "min_p": 0.20416225526681736,
+    "best_key": [
+     "FAILED_AUCTION",
+     "vix",
+     "20-25"
+    ]
+   },
+   {
+    "seed": 7356,
+    "mode": "time",
+    "n_good": 2,
+    "n_bh": 0,
+    "best_minR": 0.0830708822500137,
+    "min_p": 0.11708891877940902,
+    "best_key": [
+     "VWAP_RECLAIM",
+     "vix",
+     ">25"
+    ]
+   },
+   {
+    "seed": 7357,
+    "mode": "time",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.11858657998822628,
+    "min_p": 0.1586133079520083,
+    "best_key": [
+     "SWEEP",
+     "gap",
+     "small"
+    ]
+   },
+   {
+    "seed": 7358,
+    "mode": "time",
+    "n_good": 1,
+    "n_bh": 0,
+    "best_minR": 0.16909435990992802,
+    "min_p": 0.24655758909790393,
+    "best_key": [
+     "OPEN_FADE",
+     "vixchg",
+     "up"
+    ]
+   },
+   {
+    "seed": 7359,
+    "mode": "time",
+    "n_good": 2,
+    "n_bh": 0,
+    "best_minR": 0.17173176729746656,
+    "min_p": 0.09359739585060572,
+    "best_key": [
+     "FAILED_AUCTION",
+     "vixchg",
+     "up"
+    ]
+   },
+   {
+    "seed": 7360,
+    "mode": "time",
+    "n_good": 5,
+    "n_bh": 0,
+    "best_minR": 0.11879720929900722,
+    "min_p": 0.07817730966302855,
+    "best_key": [
+     "VWAP_RECLAIM",
+     "news",
+     "news"
+    ]
+   },
+   {
+    "seed": 7361,
+    "mode": "time",
+    "n_good": 0,
+    "n_bh": 0,
+    "best_minR": 0.05018260296001273,
+    "min_p": 0.3747447589887011,
+    "best_key": [
+     "RETEST",
+     "vix",
+     "20-25"
+    ]
+   },
+   {
+    "seed": 7362,
+    "mode": "time",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.12052318798869784,
+    "min_p": 0.20709632028227226,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "daytype",
+     "imbalance"
+    ]
+   },
+   {
+    "seed": 7363,
+    "mode": "time",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.1385039481854227,
+    "min_p": 0.11361607715124455,
+    "best_key": [
+     "RETEST",
+     "news",
+     "news"
+    ]
+   },
+   {
+    "seed": 7364,
+    "mode": "time",
+    "n_good": 11,
+    "n_bh": 0,
+    "best_minR": 0.12858803806748645,
+    "min_p": 0.14448736371656068,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "gapdir",
+     "against"
+    ]
+   },
+   {
+    "seed": 7365,
+    "mode": "time",
+    "n_good": 3,
+    "n_bh": 0,
+    "best_minR": 0.21632406157120207,
+    "min_p": 0.0806754474337294,
+    "best_key": [
+     "EMA_PULLBACK",
+     "tod",
+     "1400-1500"
+    ]
+   },
+   {
+    "seed": 7366,
+    "mode": "time",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.11387360948325492,
+    "min_p": 0.10667210114880221,
+    "best_key": [
+     "RETEST",
+     "tod",
+     "1200-1400"
+    ]
+   },
+   {
+    "seed": 7367,
+    "mode": "time",
+    "n_good": 11,
+    "n_bh": 0,
+    "best_minR": 0.20815359336400152,
+    "min_p": 0.15531050464292595,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "gap",
+     "large"
+    ]
+   },
+   {
+    "seed": 7368,
+    "mode": "time",
+    "n_good": 9,
+    "n_bh": 0,
+    "best_minR": 0.1643418221173658,
+    "min_p": 0.01536539118031762,
+    "best_key": [
+     "IB_EXT",
+     "pdtype",
+     "trend"
+    ]
+   },
+   {
+    "seed": 7369,
+    "mode": "time",
+    "n_good": 6,
+    "n_bh": 0,
+    "best_minR": 0.16647882632699323,
+    "min_p": 0.045831011369036834,
+    "best_key": [
+     "OPEN_FADE",
+     "onr",
+     "high"
+    ]
+   },
+   {
+    "seed": 7370,
+    "mode": "time",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.11995640891244357,
+    "min_p": 0.09367233173293615,
+    "best_key": [
+     "IB_EXT",
+     "gapdir",
+     "with"
+    ]
+   },
+   {
+    "seed": 7371,
+    "mode": "time",
+    "n_good": 3,
+    "n_bh": 0,
+    "best_minR": 0.14256781888796188,
+    "min_p": 0.18594336092768848,
+    "best_key": [
+     "VWAP_REJECT",
+     "vix",
+     ">25"
+    ]
+   },
+   {
+    "seed": 7372,
+    "mode": "time",
+    "n_good": 2,
+    "n_bh": 0,
+    "best_minR": 0.2869723747268157,
+    "min_p": 0.09854189400310187,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "gapdir",
+     "with"
+    ]
+   },
+   {
+    "seed": 7373,
+    "mode": "time",
+    "n_good": 3,
+    "n_bh": 0,
+    "best_minR": 0.18959427655345534,
+    "min_p": 0.22389433015122207,
+    "best_key": [
+     "EMA_PULLBACK",
+     "tod",
+     "1400-1500"
+    ]
+   },
+   {
+    "seed": 7374,
+    "mode": "time",
+    "n_good": 9,
+    "n_bh": 0,
+    "best_minR": 0.4578114326406565,
+    "min_p": 0.041066285433137575,
+    "best_key": [
+     "OPEN_FADE",
+     "vixchg",
+     "up"
+    ]
+   },
+   {
+    "seed": 7375,
+    "mode": "time",
+    "n_good": 8,
+    "n_bh": 0,
+    "best_minR": 0.2134987677161366,
+    "min_p": 0.0933814495561392,
+    "best_key": [
+     "FAILED_AUCTION",
+     "tod",
+     "1030-1200"
+    ]
+   },
+   {
+    "seed": 7376,
+    "mode": "time",
+    "n_good": 3,
+    "n_bh": 0,
+    "best_minR": 0.13011148983061357,
+    "min_p": 0.18280347901375793,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "gap",
+     "large"
+    ]
+   },
+   {
+    "seed": 7377,
+    "mode": "time",
+    "n_good": 7,
+    "n_bh": 0,
+    "best_minR": 0.35330092206039554,
+    "min_p": 0.12275096945960717,
+    "best_key": [
+     "FAILED_AUCTION",
+     "vix",
+     "20-25"
+    ]
+   },
+   {
+    "seed": 7378,
+    "mode": "time",
+    "n_good": 5,
+    "n_bh": 0,
+    "best_minR": 0.11144904886600097,
+    "min_p": 0.13540599745137905,
+    "best_key": [
+     "FAILED_AUCTION",
+     "news",
+     "news"
+    ]
+   },
+   {
+    "seed": 7379,
+    "mode": "time",
+    "n_good": 0,
+    "n_bh": 0,
+    "best_minR": 0.09203625730802675,
+    "min_p": 0.20262780245400752,
+    "best_key": [
+     "SWEEP",
+     "onr",
+     "low"
+    ]
+   },
+   {
+    "seed": 7380,
+    "mode": "time",
+    "n_good": 0,
+    "n_bh": 0,
+    "best_minR": 0.14298220275562995,
+    "min_p": 0.15121303368165268,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "daytype",
+     "imbalance"
+    ]
+   },
+   {
+    "seed": 7381,
+    "mode": "time",
+    "n_good": 1,
+    "n_bh": 0,
+    "best_minR": 0.0565715685250165,
+    "min_p": 0.19996390570652334,
+    "best_key": [
+     "SWEEP",
+     "es",
+     "against"
+    ]
+   },
+   {
+    "seed": 7382,
+    "mode": "time",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.12710209136771877,
+    "min_p": 0.1665363065370366,
+    "best_key": [
+     "VWAP_REJECT",
+     "tod",
+     "1400-1500"
+    ]
+   },
+   {
+    "seed": 7383,
+    "mode": "time",
+    "n_good": 15,
+    "n_bh": 0,
+    "best_minR": 0.3508419594279009,
+    "min_p": 0.06388134599289597,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "onr",
+     "mid"
+    ]
+   },
+   {
+    "seed": 7384,
+    "mode": "time",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.14328705557565433,
+    "min_p": 0.21087503022371934,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "daytype",
+     "imbalance"
+    ]
+   },
+   {
+    "seed": 7385,
+    "mode": "time",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.17422558121139492,
+    "min_p": 0.18672073026697666,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "vixchg",
+     "flat"
+    ]
+   },
+   {
+    "seed": 7386,
+    "mode": "time",
+    "n_good": 1,
+    "n_bh": 0,
+    "best_minR": 0.08227753494317364,
+    "min_p": 0.19068063815107228,
+    "best_key": [
+     "VWAP_RECLAIM",
+     "gapdir",
+     "with"
+    ]
+   },
+   {
+    "seed": 7387,
+    "mode": "time",
+    "n_good": 3,
+    "n_bh": 0,
+    "best_minR": 0.1343267920212971,
+    "min_p": 0.16615624599632312,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "vixchg",
+     "flat"
+    ]
+   },
+   {
+    "seed": 7388,
+    "mode": "time",
+    "n_good": 3,
+    "n_bh": 0,
+    "best_minR": 0.12057560782418321,
+    "min_p": 0.194034694958848,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "vixchg",
+     "flat"
+    ]
+   },
+   {
+    "seed": 7389,
+    "mode": "time",
+    "n_good": 2,
+    "n_bh": 0,
+    "best_minR": 0.20071608531577442,
+    "min_p": 0.11056440373065729,
+    "best_key": [
+     "FAILED_AUCTION",
+     "tod",
+     "1030-1200"
+    ]
+   },
+   {
+    "seed": 7390,
+    "mode": "time",
+    "n_good": 6,
+    "n_bh": 0,
+    "best_minR": 0.19092073855321273,
+    "min_p": 0.13184865498212578,
+    "best_key": [
+     "EMA_PULLBACK",
+     "vixchg",
+     "down"
+    ]
+   },
+   {
+    "seed": 7391,
+    "mode": "time",
+    "n_good": 8,
+    "n_bh": 0,
+    "best_minR": 0.15942114405543784,
+    "min_p": 0.12497018859041809,
+    "best_key": [
+     "VWAP_REJECT",
+     "pdtype",
+     "inside"
+    ]
+   },
+   {
+    "seed": 7392,
+    "mode": "time",
+    "n_good": 2,
+    "n_bh": 0,
+    "best_minR": 0.09511300618574195,
+    "min_p": 0.1461551040005193,
+    "best_key": [
+     "IB_EXT",
+     "vixchg",
+     "down"
+    ]
+   },
+   {
+    "seed": 7393,
+    "mode": "time",
+    "n_good": 2,
+    "n_bh": 0,
+    "best_minR": 0.23665737316774554,
+    "min_p": 0.1055594098486885,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "es",
+     "with"
+    ]
+   },
+   {
+    "seed": 7394,
+    "mode": "time",
+    "n_good": 1,
+    "n_bh": 0,
+    "best_minR": 0.1060746680317071,
+    "min_p": 0.12209889590928502,
+    "best_key": [
+     "VWAP_REJECT",
+     "tod",
+     "1400-1500"
+    ]
+   },
+   {
+    "seed": 7395,
+    "mode": "time",
+    "n_good": 7,
+    "n_bh": 0,
+    "best_minR": 0.18102839109130825,
+    "min_p": 0.09778757878121125,
+    "best_key": [
+     "FAILED_AUCTION",
+     "gapdir",
+     "with"
+    ]
+   },
+   {
+    "seed": 7396,
+    "mode": "time",
+    "n_good": 2,
+    "n_bh": 0,
+    "best_minR": 0.24569843372621283,
+    "min_p": 0.12891037069675704,
+    "best_key": [
+     "OPEN_DRIVE_A",
+     "vixchg",
+     "down"
+    ]
+   },
+   {
+    "seed": 7397,
+    "mode": "time",
+    "n_good": 0,
+    "n_bh": 0,
+    "best_minR": 0.1465520150207254,
+    "min_p": 0.15963405021716626,
+    "best_key": [
+     "OPEN_FADE",
+     "vixchg",
+     "up"
+    ]
+   },
+   {
+    "seed": 7398,
+    "mode": "time",
+    "n_good": 4,
+    "n_bh": 0,
+    "best_minR": 0.16937419806549797,
+    "min_p": 0.12949656177342772,
+    "best_key": [
+     "FAILED_AUCTION",
+     "vixchg",
+     "down"
+    ]
+   },
+   {
+    "seed": 7399,
+    "mode": "time",
+    "n_good": 2,
+    "n_bh": 0,
+    "best_minR": 0.1520327368825623,
+    "min_p": 0.20600715145823362,
+    "best_key": [
+     "OPEN_FADE",
+     "daytype",
+     "balance"
+    ]
+   }
+  ]
+ }
+}
