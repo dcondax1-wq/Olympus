@@ -5,13 +5,13 @@ tags:
 type: "lesson"
 code: "never"
 losers_all: 1319
-losers_2026: 195
-usd_2026: -39889
+losers_2026: 196
+usd_2026: -39975
 ---
 
 # Lesson: It never worked
 
-> [!tip] Code `never` · 195 losers in 2026 (-$39,889) · 1319 in all backtests
+> [!tip] Code `never` · 196 losers in 2026 (-$39,975) · 1319 in all backtests
 > It never worked: less than +0.5R in our favour before the stop.
 > **What it teaches:** A real stop: the idea was wrong. Normal cost of the strategy; only a filter proven on both halves may cut it.
 
@@ -46,12 +46,13 @@ _Backtests with costs in: LIT at its live size, ATLAS at $250 a trade, BLITZ at 
 | [[Month 2026-09\|2026-09]] | 24 | -$3,995 | ATLAS, BLITZ, LIT |
 | [[Month 2026-10\|2026-10]] | 10 | -$2,519 | ATLAS, BLITZ, LIT |
 | [[Month 2026-11\|2026-11]] | 2 | -$282 | ATLAS |
-| [[Month 2026-12\|2026-12]] | 11 | -$1,485 | ATLAS |
+| [[Month 2026-12\|2026-12]] | 12 | -$1,571 | ATLAS, LIT |
 
 ## Examples
 
 ### Newest
 
+- [[Trade 2026-12-22 0410 LIT long live 2|2026-12-22 04:10 LIT]] -$86 (live)
 - [[Trade 2026-12-21 0320 ATLAS short live 3|2026-12-21 03:20 ATLAS]] -$99 (live)
 - [[Trade 2026-12-21 0320 ATLAS short live 2|2026-12-21 03:20 ATLAS]] -$99 (live)
 - [[Trade 2026-12-21 0320 ATLAS short live|2026-12-21 03:20 ATLAS]] -$99 (live)
@@ -63,7 +64,6 @@ _Backtests with costs in: LIT at its live size, ATLAS at $250 a trade, BLITZ at 
 - [[Trade 2026-12-09 0305 ATLAS short live 3|2026-12-09 03:05 ATLAS]] -$120 (live)
 - [[Trade 2026-12-09 0305 ATLAS short live 2|2026-12-09 03:05 ATLAS]] -$120 (live)
 - [[Trade 2026-12-09 0305 ATLAS short live|2026-12-09 03:05 ATLAS]] -$120 (live)
-- [[Trade 2026-11-18 0450 ATLAS short live|2026-11-18 04:50 ATLAS]] -$113 (live)
 
 ### Biggest
 

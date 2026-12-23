@@ -1,8 +1,8 @@
 {
  "id": "foundry_forward2",
  "start": "2026-12-22",
- "data_complete_through": "2026-12-21",
- "asof": "2026-12-22T03:41:09+00:00",
+ "data_complete_through": "2026-12-22",
+ "asof": "2026-12-23T01:52:08+00:00",
  "risk_usd": 250.0,
  "costs": "$1.90 per micro round trip + 1 tick slippage every fill (each lane's own simulator; C8s: every session piece)",
  "decision": {
@@ -20,8 +20,8 @@
   "after": "PASS -> a yes/no card for the owner via the lead (paper first; never a live change by itself). FAIL -> rejected for good (docs/TESTED_AND_REJECTED.md line), never re-tuned or re-tested on the same idea."
  },
  "sim_sha256": "81628e917fbf3409e559dac8895387b27cba4ae5f84c4d26371af8eb4eb40e1f",
- "forward_trades": 0,
- "status": "waiting for the first forward trade",
+ "forward_trades": 1,
+ "status": "running",
  "strategies": [
   {
    "id": "C8s",
@@ -65,24 +65,32 @@
     "k": 0.5
    },
    "rule_sha256": "b17cf18ba906b5ce55ae021b76c03e2cb2fec38bbf8c7732d9bcb4c14ad0bbd7",
-   "forward_trades": 0,
-   "wins": 0,
-   "net_usd": 0.0,
+   "forward_trades": 1,
+   "wins": 1,
+   "net_usd": 236.1,
    "pf": null,
-   "pf_all_wins": false,
-   "placebo_p_side": null,
+   "pf_all_wins": true,
+   "placebo_p_side": 0.4845,
    "status": "RUNNING",
-   "why": "0 of 40 forward trades",
+   "why": "1 of 40 forward trades",
    "prop_note": "fits MFFU (one CME session, flat by 16:05 ET, no weekend)",
    "rate_per_week": {
     "2021_25": 3.57,
     "2026": 3.83
    },
    "weeks_to_card": {
-    "at_2021_25_rate": 11.2,
-    "at_2026_rate": 10.4
+    "at_2021_25_rate": 10.9,
+    "at_2026_rate": 10.2
    },
-   "trades": []
+   "trades": [
+    {
+     "day": "2026-12-22",
+     "side": "short",
+     "reason": "TIME",
+     "r": 0.568,
+     "usd": 236.1
+    }
+   ]
   }
  ],
  "orders": "never: paper log only"

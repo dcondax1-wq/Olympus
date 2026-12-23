@@ -1,16 +1,12 @@
 {
- "asof": "2026-12-21",
- "built": "2026-12-22T01:56:48Z",
- "atr_today": 26.4,
+ "asof": "2026-12-22",
+ "built": "2026-12-23T01:53:38Z",
+ "atr_today": 26.1,
  "atr_basis": "median of the last 5 sessions",
  "atr_normal": 25.5,
- "atr_ratio": 1.04,
+ "atr_ratio": 1.02,
  "regime": "calm",
  "atr_series": [
-  [
-   "2026-11-24",
-   65.4
-  ],
   [
    "2026-11-25",
    53.4
@@ -86,11 +82,15 @@
   [
    "2026-12-21",
    24.7
+  ],
+  [
+   "2026-12-22",
+   37.0
   ]
  ],
  "sessions": 20,
- "candidates": 123,
- "killed_pct": 38.2,
+ "candidates": 121,
+ "killed_pct": 34.7,
  "killed_normal_pct": 24.0,
  "killed_drought_pct": 40.2,
  "trades_20": 7,

@@ -1,9 +1,9 @@
 {
  "v": 1,
- "made": "2026-12-21 20:52 ET",
+ "made": "2026-12-22 20:52 ET",
  "since": "2026-10-19",
- "bars_to": "2026-12-21",
- "live_ledger_to": "2026-12-21",
+ "bars_to": "2026-12-22",
+ "live_ledger_to": "2026-12-22",
  "what": "Every backtest signal of LIT and ATLAS since Oct 19 on its main lane: taken live or not, why, and the backtest $ at the live size (+ = left on the table, - = a loser dodged). Research only.",
  "causes": {
   "taken": "taken",
@@ -17,14 +17,14 @@
   "unseen": "no live record in the cloud yet",
   "unknown": "unknown (no record either way)"
  },
- "signals": 40,
- "taken": 17,
- "real_miss_usd": -472.64,
- "left_on_table": 2013.69,
- "dodged": -2486.33,
+ "signals": 42,
+ "taken": 16,
+ "real_miss_usd": -341.85,
+ "left_on_table": 2320.12,
+ "dodged": -2661.97,
  "by_cause": {
   "taken": {
-   "n": 17,
+   "n": 16,
    "usd": 918.19,
    "left": 0.0,
    "dodged": 0.0
@@ -48,7 +48,7 @@
    "dodged": -689.71
   },
   "rule_block": {
-   "n": 4,
+   "n": 5,
    "usd": -101.8,
    "left": 0.1,
    "dodged": -101.9
@@ -66,10 +66,10 @@
    "dodged": -503.82
   },
   "unknown": {
-   "n": 2,
-   "usd": -171.15,
-   "left": 0.0,
-   "dodged": -171.15
+   "n": 4,
+   "usd": -40.36,
+   "left": 306.43,
+   "dodged": -346.79
   }
  },
  "weeks": {
@@ -175,11 +175,17 @@
    }
   },
   "2026-12-21": {
-   "signals": 2,
-   "taken": 2,
-   "missed_usd": 0.0,
-   "by_cause": {},
-   "usd_by_cause": {}
+   "signals": 4,
+   "taken": 1,
+   "missed_usd": 130.79,
+   "by_cause": {
+    "rule_block": 1,
+    "unknown": 2
+   },
+   "usd_by_cause": {
+    "rule_block": 0.0,
+    "unknown": 130.79
+   }
   }
  },
  "taken_gap": {
@@ -188,8 +194,8 @@
    "usd": -97.23
   },
   "other lanes fills / size": {
-   "n": 19,
-   "usd": -630.36
+   "n": 21,
+   "usd": -538.7
   },
   "main hand close / moved stop": {
    "n": 1,
@@ -207,7 +213,7 @@
   "2026-11-30": 3,
   "2026-12-07": 2,
   "2026-12-14": 3,
-  "2026-12-21": 1
+  "2026-12-21": 2
  },
  "rates": {
   "2026 Jan-Jun": {
@@ -865,10 +871,42 @@
    "twin_r": -1.005,
    "qty": 0,
    "twin_usd": 0.0,
-   "status": "taken",
-   "cause": null,
+   "status": "by_rule",
+   "cause": "rule_block",
    "missed_usd": 0.0,
-   "live_usd": null
+   "live_usd": 0.0
+  },
+  {
+   "bot": "ATLAS",
+   "member": "MACD",
+   "lane": "ATLAS 25K",
+   "day": "2026-12-22",
+   "when": "Tue Dec 22 04:10",
+   "side": "LONG",
+   "twin_exit": "STOP",
+   "twin_r": -1.029,
+   "qty": 2,
+   "twin_usd": -175.64,
+   "status": "missed",
+   "cause": "unknown",
+   "missed_usd": -175.64,
+   "live_usd": 0.0
+  },
+  {
+   "bot": "ATLAS",
+   "member": "SR",
+   "lane": "ATLAS 25K",
+   "day": "2026-12-22",
+   "when": "Tue Dec 22 10:15",
+   "side": "LONG",
+   "twin_exit": "TARGET",
+   "twin_r": 1.976,
+   "qty": 2,
+   "twin_usd": 306.43,
+   "status": "missed",
+   "cause": "unknown",
+   "missed_usd": 306.43,
+   "live_usd": 0.0
   }
  ]
 }

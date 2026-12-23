@@ -2,7 +2,7 @@
  "date": "2026-11-19",
  "window": [
   "2026-10-19",
-  "2026-12-21"
+  "2026-12-22"
  ],
  "sessions": [
   "2026-10-19",
@@ -50,7 +50,8 @@
   "2026-12-16",
   "2026-12-17",
   "2026-12-18",
-  "2026-12-21"
+  "2026-12-21",
+  "2026-12-22"
  ],
  "errors": [],
  "parity_oct": {
@@ -713,6 +714,30 @@
      "usd": -494.5,
      "exit_kind": "STOP"
     }
+   },
+   {
+    "day": "2026-12-22",
+    "entry_t": 1797930600,
+    "exit_t": 1797932880,
+    "dir": 1,
+    "entry": 27913.5,
+    "stop": 27871.75,
+    "target": 28247.5,
+    "exit": 27871.5,
+    "exit_kind": "STOP",
+    "r": -1.029,
+    "qty": 5,
+    "usd": -429.5,
+    "risk_pts": 41.75,
+    "risk_usd": 417.5,
+    "setup": "MACD divergence at a sweep + 5m CISD",
+    "last": null,
+    "stop_now": null,
+    "lit": {
+     "taken": true,
+     "usd": -429.5,
+     "exit_kind": "STOP"
+    }
    }
   ],
   "SHT": [
@@ -1225,6 +1250,31 @@
      "exit_kind": "STOP",
      "note": "own account recommended"
     }
+   },
+   {
+    "day": "2026-12-22",
+    "entry_t": 1797952500,
+    "exit_t": 1797952800,
+    "dir": 1,
+    "entry": 27704.75,
+    "stop": 27665.5,
+    "target": 27783.25,
+    "exit": 27783.25,
+    "exit_kind": "TARGET",
+    "r": 1.976,
+    "qty": 6,
+    "usd": 930.6,
+    "risk_pts": 39.25,
+    "risk_usd": 471.0,
+    "setup": "S/R sweep-and-reclaim (NY)",
+    "last": null,
+    "stop_now": null,
+    "lit": {
+     "taken": true,
+     "usd": 930.6,
+     "exit_kind": "TARGET",
+     "note": "own account recommended"
+    }
    }
   ],
   "SHA": [
@@ -1314,5 +1364,5 @@
    }
   ]
  },
- "took_s": 36
+ "took_s": 25
 }

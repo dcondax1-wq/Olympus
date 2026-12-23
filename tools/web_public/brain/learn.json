@@ -24,6 +24,182 @@
  "line": "Market Learn: 0 fixes tested, 0 passed. Nothing to decide; lessons updated.",
  "journal": [
   {
+   "date": "2026-12-23",
+   "pillar": "atlas",
+   "text": "ATLAS does better when: mixed weeks + London 02-05. avg R 0.999 / 1.156 / 0.303 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
+   "n": 226.0,
+   "usd": 13770.0,
+   "status": "watching"
+  },
+  {
+   "date": "2026-12-23",
+   "pillar": "atlas",
+   "text": "ATLAS does better when: mixed weeks + London 02-05. avg R 0.999 / 1.156 / 0.303 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
+   "n": 226.0,
+   "usd": 13770.0,
+   "status": "rejected"
+  },
+  {
+   "date": "2026-12-23",
+   "pillar": "atlas",
+   "text": "ATLAS does worse when: entries 50-80% into the day's range. avg R 0.884 / 0.606 / -0.105 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
+   "n": 376.0,
+   "usd": -13641.0,
+   "status": "watching"
+  },
+  {
+   "date": "2026-12-23",
+   "pillar": "atlas",
+   "text": "ATLAS does worse when: entries 50-80% into the day's range. avg R 0.884 / 0.606 / -0.105 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
+   "n": 376.0,
+   "usd": -13641.0,
+   "status": "rejected"
+  },
+  {
+   "date": "2026-12-23",
+   "pillar": "atlas",
+   "text": "ATLAS does better when: VIX 15-20. avg R 1.128 / 0.868 / 0.142 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
+   "n": 563.0,
+   "usd": 16207.0,
+   "status": "watching"
+  },
+  {
+   "date": "2026-12-23",
+   "pillar": "atlas",
+   "text": "ATLAS does better when: VIX 15-20. avg R 1.128 / 0.868 / 0.142 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
+   "n": 563.0,
+   "usd": 16207.0,
+   "status": "rejected"
+  },
+  {
+   "date": "2026-12-23",
+   "pillar": "atlas",
+   "text": "ATLAS does better when: VIX 15-20 + London 02-05. avg R 1.698 / 0.95 / 0.439 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
+   "n": 266.0,
+   "usd": 29694.0,
+   "status": "confirmed"
+  },
+  {
+   "date": "2026-12-23",
+   "pillar": "atlas",
+   "text": "ATLAS does better when: VIX 15-20 + London 02-05. avg R 1.698 / 0.95 / 0.439 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
+   "n": 266.0,
+   "usd": 29694.0,
+   "status": "rejected"
+  },
+  {
+   "date": "2026-12-23",
+   "pillar": "blitz",
+   "text": "BLITZ does worse when: after a big day + Tuesdays. avg R -0.017 / -0.238 / -0.115 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
+   "n": 123.0,
+   "usd": -2397.0,
+   "status": "watching"
+  },
+  {
+   "date": "2026-12-23",
+   "pillar": "blitz",
+   "text": "BLITZ does worse when: after a big day + Tuesdays. avg R -0.017 / -0.238 / -0.115 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
+   "n": 123.0,
+   "usd": -2397.0,
+   "status": "rejected"
+  },
+  {
+   "date": "2026-12-23",
+   "pillar": "blitz",
+   "text": "BLITZ does worse when: trending weeks + NY AM 09:30-11:30. avg R -0.082 / -0.118 / -0.095 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
+   "n": 161.0,
+   "usd": -4045.0,
+   "status": "watching"
+  },
+  {
+   "date": "2026-12-23",
+   "pillar": "blitz",
+   "text": "BLITZ does worse when: trending weeks + NY AM 09:30-11:30. avg R -0.082 / -0.118 / -0.095 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
+   "n": 161.0,
+   "usd": -4045.0,
+   "status": "rejected"
+  },
+  {
+   "date": "2026-12-23",
+   "pillar": "blitz",
+   "text": "BLITZ does better when: a displacement our way in the 30 min before (late). avg R 0.544 / 0.81 / 0.04 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
+   "n": 167.0,
+   "usd": 3240.0,
+   "status": "watching"
+  },
+  {
+   "date": "2026-12-23",
+   "pillar": "blitz",
+   "text": "BLITZ does better when: a displacement our way in the 30 min before (late). avg R 0.544 / 0.81 / 0.04 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
+   "n": 167.0,
+   "usd": 3240.0,
+   "status": "rejected"
+  },
+  {
+   "date": "2026-12-23",
+   "pillar": "blitz",
+   "text": "BLITZ does worse when: fading the last swing, retrace past 1.0, swing broken + the day half used (0.5-0.8 ATR). avg R 0.009 / 0.042 / -0.115 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
+   "n": 283.0,
+   "usd": -4592.0,
+   "status": "confirmed"
+  },
+  {
+   "date": "2026-12-23",
+   "pillar": "blitz",
+   "text": "BLITZ does worse when: fading the last swing, retrace past 1.0, swing broken + the day half used (0.5-0.8 ATR). avg R 0.009 / 0.042 / -0.115 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
+   "n": 283.0,
+   "usd": -4592.0,
+   "status": "rejected"
+  },
+  {
+   "date": "2026-12-23",
+   "pillar": "blitz",
+   "text": "BLITZ does worse when: the day half used (0.5-0.8 ATR). avg R 0.106 / -0.118 / -0.035 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
+   "n": 485.0,
+   "usd": -4778.0,
+   "status": "watching"
+  },
+  {
+   "date": "2026-12-23",
+   "pillar": "blitz",
+   "text": "BLITZ does worse when: the day half used (0.5-0.8 ATR). avg R 0.106 / -0.118 / -0.035 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
+   "n": 485.0,
+   "usd": -4778.0,
+   "status": "rejected"
+  },
+  {
+   "date": "2026-12-23",
+   "pillar": "blitz",
+   "text": "BLITZ does better when: VIX 20-25 + Thursdays. avg R 0.309 / 0.342 / 0.166 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
+   "n": 95.0,
+   "usd": 2953.0,
+   "status": "watching"
+  },
+  {
+   "date": "2026-12-23",
+   "pillar": "blitz",
+   "text": "BLITZ does better when: VIX 20-25 + Thursdays. avg R 0.309 / 0.342 / 0.166 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
+   "n": 95.0,
+   "usd": 2953.0,
+   "status": "rejected"
+  },
+  {
+   "date": "2026-12-23",
+   "pillar": "lit",
+   "text": "LIT (Zlarior) does worse when: the day half used (0.5-0.8 ATR). avg R 0.491 / 0.455 / -0.123 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
+   "n": 145.0,
+   "usd": -11094.0,
+   "status": "watching"
+  },
+  {
+   "date": "2026-12-23",
+   "pillar": "lit",
+   "text": "LIT (Zlarior) does worse when: the day half used (0.5-0.8 ATR). avg R 0.491 / 0.455 / -0.123 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
+   "n": 145.0,
+   "usd": -11094.0,
+   "status": "rejected"
+  },
+  {
    "date": "2026-12-22",
    "pillar": "atlas",
    "text": "ATLAS does better when: mixed weeks + London 02-05. avg R 0.999 / 1.156 / 0.303 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
@@ -286,6 +462,14 @@
    "n": 145.0,
    "usd": -11094.0,
    "status": "rejected"
+  },
+  {
+   "date": "2026-12-22",
+   "pillar": "lit",
+   "text": "2026-12-22: 4 LIT setups, 0 taken. 12-22 06:05 long: stopped at step 4 (displacement too small). setups like it (London, discount, 1.5+, under 0.8, VIX 15-20, long) won 31 of 59, avg +0.30R.",
+   "n": 4.0,
+   "usd": null,
+   "status": "watching"
   },
   {
    "date": "2026-12-21",
@@ -798,190 +982,6 @@
    "n": 266.0,
    "usd": 29694.0,
    "status": "confirmed"
-  },
-  {
-   "date": "2026-12-17",
-   "pillar": "atlas",
-   "text": "ATLAS does better when: VIX 15-20 + London 02-05. avg R 1.698 / 0.95 / 0.439 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-   "n": 266.0,
-   "usd": 29694.0,
-   "status": "rejected"
-  },
-  {
-   "date": "2026-12-17",
-   "pillar": "blitz",
-   "text": "BLITZ does worse when: Tuesdays. avg R 0.059 / 0.016 / -0.042 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-   "n": 413.0,
-   "usd": -3809.0,
-   "status": "watching"
-  },
-  {
-   "date": "2026-12-17",
-   "pillar": "blitz",
-   "text": "BLITZ does worse when: Tuesdays. avg R 0.059 / 0.016 / -0.042 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-   "n": 413.0,
-   "usd": -3809.0,
-   "status": "rejected"
-  },
-  {
-   "date": "2026-12-17",
-   "pillar": "blitz",
-   "text": "BLITZ does worse when: after a big day + Tuesdays. avg R -0.017 / -0.238 / -0.115 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-   "n": 123.0,
-   "usd": -2449.0,
-   "status": "confirmed"
-  },
-  {
-   "date": "2026-12-17",
-   "pillar": "blitz",
-   "text": "BLITZ does worse when: after a big day + Tuesdays. avg R -0.017 / -0.238 / -0.115 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-   "n": 123.0,
-   "usd": -2449.0,
-   "status": "rejected"
-  },
-  {
-   "date": "2026-12-17",
-   "pillar": "blitz",
-   "text": "BLITZ does worse when: trending weeks + NY AM 09:30-11:30. avg R -0.082 / -0.271 / -0.095 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-   "n": 159.0,
-   "usd": -4611.0,
-   "status": "confirmed"
-  },
-  {
-   "date": "2026-12-17",
-   "pillar": "blitz",
-   "text": "BLITZ does worse when: trending weeks + NY AM 09:30-11:30. avg R -0.082 / -0.271 / -0.095 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-   "n": 159.0,
-   "usd": -4611.0,
-   "status": "rejected"
-  },
-  {
-   "date": "2026-12-17",
-   "pillar": "blitz",
-   "text": "BLITZ does better when: a displacement our way in the 30 min before (late). avg R 0.544 / 0.81 / 0.04 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-   "n": 167.0,
-   "usd": 3203.0,
-   "status": "watching"
-  },
-  {
-   "date": "2026-12-17",
-   "pillar": "blitz",
-   "text": "BLITZ does better when: a displacement our way in the 30 min before (late). avg R 0.544 / 0.81 / 0.04 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-   "n": 167.0,
-   "usd": 3203.0,
-   "status": "rejected"
-  },
-  {
-   "date": "2026-12-17",
-   "pillar": "blitz",
-   "text": "BLITZ does worse when: fading the last swing, retrace past 1.0, swing broken + the day half used (0.5-0.8 ATR). avg R 0.009 / 0.046 / -0.115 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-   "n": 281.0,
-   "usd": -4709.0,
-   "status": "confirmed"
-  },
-  {
-   "date": "2026-12-17",
-   "pillar": "blitz",
-   "text": "BLITZ does worse when: fading the last swing, retrace past 1.0, swing broken + the day half used (0.5-0.8 ATR). avg R 0.009 / 0.046 / -0.115 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-   "n": 281.0,
-   "usd": -4709.0,
-   "status": "rejected"
-  },
-  {
-   "date": "2026-12-17",
-   "pillar": "blitz",
-   "text": "BLITZ does worse when: the day half used (0.5-0.8 ATR). avg R 0.106 / -0.117 / -0.035 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-   "n": 480.0,
-   "usd": -4742.0,
-   "status": "watching"
-  },
-  {
-   "date": "2026-12-17",
-   "pillar": "blitz",
-   "text": "BLITZ does worse when: the day half used (0.5-0.8 ATR). avg R 0.106 / -0.117 / -0.035 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-   "n": 480.0,
-   "usd": -4742.0,
-   "status": "rejected"
-  },
-  {
-   "date": "2026-12-17",
-   "pillar": "lit",
-   "text": "LIT (Zlarior) does worse when: the day half used (0.5-0.8 ATR). avg R 0.576 / 0.455 / -0.141 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-   "n": 143.0,
-   "usd": -11183.0,
-   "status": "watching"
-  },
-  {
-   "date": "2026-12-17",
-   "pillar": "lit",
-   "text": "LIT (Zlarior) does worse when: the day half used (0.5-0.8 ATR). avg R 0.576 / 0.455 / -0.141 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-   "n": 143.0,
-   "usd": -11183.0,
-   "status": "rejected"
-  },
-  {
-   "date": "2026-12-17",
-   "pillar": "lit",
-   "text": "2026-12-17: 4 LIT setups, 1 taken (02:00 short -0.495R). 12-17 03:10 long: stopped at step 2 (sweep too shallow). setups like it (London, premium, under 0.5, under 0.8) won 11 of 30, avg -0.51R.",
-   "n": 4.0,
-   "usd": null,
-   "status": "watching"
-  },
-  {
-   "date": "2026-12-16",
-   "pillar": "atlas",
-   "text": "ATLAS does better when: mixed weeks + London 02-05. avg R 0.999 / 1.156 / 0.303 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-   "n": 226.0,
-   "usd": 13770.0,
-   "status": "watching"
-  },
-  {
-   "date": "2026-12-16",
-   "pillar": "atlas",
-   "text": "ATLAS does better when: mixed weeks + London 02-05. avg R 0.999 / 1.156 / 0.303 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-   "n": 226.0,
-   "usd": 13770.0,
-   "status": "rejected"
-  },
-  {
-   "date": "2026-12-16",
-   "pillar": "atlas",
-   "text": "ATLAS does worse when: entries 50-80% into the day's range. avg R 0.884 / 0.606 / -0.105 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-   "n": 376.0,
-   "usd": -13641.0,
-   "status": "watching"
-  },
-  {
-   "date": "2026-12-16",
-   "pillar": "atlas",
-   "text": "ATLAS does worse when: entries 50-80% into the day's range. avg R 0.884 / 0.606 / -0.105 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-   "n": 376.0,
-   "usd": -13641.0,
-   "status": "rejected"
-  },
-  {
-   "date": "2026-12-16",
-   "pillar": "atlas",
-   "text": "ATLAS does better when: VIX 15-20. avg R 1.128 / 0.868 / 0.142 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-   "n": 563.0,
-   "usd": 16207.0,
-   "status": "watching"
-  },
-  {
-   "date": "2026-12-16",
-   "pillar": "atlas",
-   "text": "ATLAS does better when: VIX 15-20. avg R 1.128 / 0.868 / 0.142 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-   "n": 563.0,
-   "usd": 16207.0,
-   "status": "rejected"
-  },
-  {
-   "date": "2026-12-16",
-   "pillar": "atlas",
-   "text": "ATLAS does better when: VIX 15-20 + London 02-05. avg R 1.698 / 0.95 / 0.439 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-   "n": 266.0,
-   "usd": 29694.0,
-   "status": "confirmed"
   }
  ],
  "state": {
@@ -1019,16 +1019,16 @@
    "testing_next": [
     "waiting for its first trades (no data to learn from yet)"
    ],
-   "market_read": "trend regime, VIX 15-20; retracing the down leg (0.54); price 54% up today's range, 0.48 ATR used"
+   "market_read": "trend regime, VIX 15-20; retracing the down leg (0.43); price 43% up today's range, 0.94 ATR used"
   },
   "learn": {
    "confidence": 0.56,
    "lessons": 9,
-   "last_learned": "idea mill: 57760 ideas tested so far; 0 passed discovery (FDR), 0 the many-tests haircut, 0 all 3 hold-outs; a random-si",
+   "last_learned": "idea mill: 57960 ideas tested so far; 0 passed discovery (FDR), 0 the many-tests haircut, 0 all 3 hold-outs; a random-si",
    "testing_next": [
     "watching: the day after an inside day: an expansion day (1.5+ ATR) 15.0%, 21.4%, 0.0% of the time (2021-25 / Jan-Jun / Jul-now) vs 13.0%, 17.2%, 12.6% normally - mixed"
    ],
-   "market_read": "trend regime, VIX 15-20; retracing the down leg (0.54); price 54% up today's range, 0.48 ATR used"
+   "market_read": "trend regime, VIX 15-20; retracing the down leg (0.43); price 43% up today's range, 0.94 ATR used"
   }
  },
  "learning": {
@@ -1041,8 +1041,8 @@
   ],
   "forward": {
    "from": "2026-11-23",
-   "data_end": "2026-12-21",
-   "sessions": 21,
+   "data_end": "2026-12-22",
+   "sessions": 22,
    "rules": [
     {
      "id": "blitz_v1_noise",
@@ -1066,17 +1066,17 @@
      "what": "ATLAS x0.5 outside Silver Bullet hours (03 / 10 / 14 ET)",
      "bot": "ATLAS",
      "kind": "size x0.5",
-     "n": 5,
+     "n": 6,
      "need": 20,
-     "fwd_r": -0.4736,
-     "fwd_sum": -2.37,
+     "fwd_r": -0.3065,
+     "fwd_sum": -1.84,
      "band_r": 0.0263,
      "band_n": 687,
-     "z": -1.18,
+     "z": -0.86,
      "status": "watching",
-     "eta_days": 28,
-     "word": "needs 15 more new trades (~28 trading days at its usual pace)",
-     "progress": 0.25
+     "eta_days": 26,
+     "word": "needs 14 more new trades (~26 trading days at its usual pace)",
+     "progress": 0.3
     },
     {
      "id": "ict_ote_dol",
@@ -1134,17 +1134,17 @@
      "what": "MMBM / MMSM only with the weekly bias",
      "bot": "-",
      "kind": "standalone",
-     "n": 2,
+     "n": 3,
      "need": 20,
-     "fwd_r": 2.7192,
-     "fwd_sum": 5.44,
+     "fwd_r": 1.4719,
+     "fwd_sum": 4.42,
      "band_r": 0.2182,
      "band_n": 92,
-     "z": 1.98,
+     "z": 1.22,
      "status": "watching",
-     "eta_days": 254,
-     "word": "needs 18 more new trades (~254 trading days at its usual pace)",
-     "progress": 0.1
+     "eta_days": 240,
+     "word": "needs 17 more new trades (~240 trading days at its usual pace)",
+     "progress": 0.15
     },
     {
      "id": "odr_quiet",
@@ -1217,42 +1217,67 @@
    ]
   },
   "ideamill": {
-   "tested": 57760,
-   "scored": 33288,
+   "tested": 57960,
+   "scored": 33488,
    "families": 52,
    "passed_discovery": 0,
    "passed_haircut": 0,
    "passed_holdouts": 0,
    "survivors": 0,
-   "lucky_expected": 1664.0,
-   "data_end": "2026-12-21",
+   "lucky_expected": 1674.0,
+   "data_end": "2026-12-22",
    "best": "1h|atr_band|with|nypm|no_fri|atr|R3"
   },
   "livegap": {
-   "to": "2026-12-21",
+   "to": "2026-12-22",
    "totals": {
-    "MISSED": 1533.46,
+    "MISSED": 1416.21,
     "ONE_POSITION": 101.8,
     "SIZE_TWIN": -104.52,
-    "SIZE": -409.58,
-    "SLIPPED": -396.35
+    "SIZE": -298.62,
+    "SLIPPED": -407.85,
+    "COMBO": -171.8
    },
    "recent": [
     {
-     "day": "2026-12-21",
-     "when": "Mon Dec 21 03:23",
-     "kind": "SLIPPED",
-     "bot": "LIT",
-     "usd": 11.5,
-     "detail": "live $-98.9 vs twin at the live size; entry slip $8.5"
+     "day": "2026-12-22",
+     "when": "Tue Dec 22 10:15",
+     "kind": "MISSED",
+     "bot": "SR",
+     "usd": -241.57,
+     "detail": "MISSED: no live row in data/pc_days"
+    },
+    {
+     "day": "2026-12-22",
+     "when": "Tue Dec 22 04:10",
+     "kind": "MISSED",
+     "bot": "MACD",
+     "usd": 125.8,
+     "detail": "MISSED: no live row in data/pc_days"
+    },
+    {
+     "day": "2026-12-22",
+     "when": "04:10",
+     "kind": "COMBO",
+     "bot": "ATLAS",
+     "usd": -85.9,
+     "detail": "ATLAS MACD combo lane: live 1 micros (the ATLAS twin STOP -1.029R)"
+    },
+    {
+     "day": "2026-12-22",
+     "when": "04:10",
+     "kind": "COMBO",
+     "bot": "ATLAS",
+     "usd": -85.9,
+     "detail": "ATLAS MACD combo lane: live 1 micros (the ATLAS twin STOP -1.029R)"
     },
     {
      "day": "2026-12-21",
      "when": "Mon Dec 21 03:23",
-     "kind": "SIZE",
+     "kind": "ONE_POSITI",
      "bot": "LIT",
-     "usd": -108.54,
-     "detail": "live 1 micros vs twin 0 (the twin's own eval balance, not the account's: check the live state)"
+     "usd": -0.0,
+     "detail": "ONE POSITION (rule): ATLAS's combo trade from Mon Dec 21 03:20 was still open on the 50K (live row)"
     },
     {
      "day": "2026-12-18",
@@ -1261,40 +1286,16 @@
      "bot": "EMA",
      "usd": -0.12,
      "detail": "MISSED: no live row in data/pc_days"
-    },
-    {
-     "day": "2026-12-18",
-     "when": "Fri Dec 18 08:00",
-     "kind": "MISSED",
-     "bot": "LIT",
-     "usd": -0.0,
-     "detail": "MISSED: no live row found (pull data/pc_days to see the bot's 'why no trade')"
-    },
-    {
-     "day": "2026-12-17",
-     "when": "Thu Dec 17 02:10",
-     "kind": "ONE_POSITI",
-     "bot": "LIT",
-     "usd": -0.0,
-     "detail": "ONE POSITION (rule): ATLAS's combo trade from Thu Dec 17 02:00 was still open on the 50K (live row)"
-    },
-    {
-     "day": "2026-12-15",
-     "when": "Tue Dec 15 06:25",
-     "kind": "SIZE",
-     "bot": "LIT",
-     "usd": 5.93,
-     "detail": "live 3 micros vs twin 0 (the twin's own eval balance, not the account's: check the live state)"
     }
    ],
-   "count": 31
+   "count": 34
   },
   "health": {
    "window": 20,
    "bots": {
     "LIT": {
-     "live_n": 7,
-     "live_r": -0.73,
+     "live_n": 8,
+     "live_r": -0.767,
      "zone": "below the 5% band",
      "band_2026": [
       0.139,
@@ -1334,8 +1335,8 @@
    }
   },
   "lit_setups": {
-   "data_end": "2026-12-21",
-   "setups": 8913,
+   "data_end": "2026-12-22",
+   "setups": 8917,
    "taken": 646,
    "funnel": [
     {
@@ -1351,12 +1352,12 @@
     {
      "step": 3,
      "why": "no inducement",
-     "n": 2515
+     "n": 2516
     },
     {
      "step": 4,
      "why": "displacement too small",
-     "n": 1491
+     "n": 1493
     },
     {
      "step": 6,
@@ -1366,7 +1367,7 @@
     {
      "step": 7,
      "why": "never filled",
-     "n": 2615
+     "n": 2616
     },
     {
      "step": 8,
@@ -1388,17 +1389,65 @@
     "entry hours 02:00-15:30 ET (+14,029 $ over 2021-26)"
    ],
    "recent": [
-    "12-21 08:05 long: stopped at step 9 (blocked by a day rule); would have made -1.023R. setups like it (NY AM, discount, 1.5+, 1.2+, VIX 15-20, long) won 7 of 17, avg +0.06R.",
-    "12-21 09:20 long: stopped at step 7 (never filled). setups like it (NY AM, discount, 1.5+, 1.2+, VIX 15-20, long) won 7 of 17, avg +0.06R.",
-    "12-21 09:40 short: stopped at step 7 (never filled). setups like it (NY AM, premium, 1.5+, 1.2+, VIX 15-20) won 8 of 23, avg -0.24R.",
-    "12-21 10:15 long: stopped at step 3 (no inducement). setups like it (NY AM, discount, 1.5+, 1.2+, VIX 15-20, long) won 7 of 17, avg +0.06R.",
     "12-21 12:35 long: stopped at step 2 (sweep too shallow). setups like it (NY PM, discount, under 0.5) won 11 of 22, avg -0.12R.",
-    "12-21 15:10 long: stopped at step 2 (sweep too shallow). setups like it (NY PM, discount, under 0.5) won 11 of 22, avg -0.12R."
+    "12-21 15:10 long: stopped at step 2 (sweep too shallow). setups like it (NY PM, discount, under 0.5) won 11 of 22, avg -0.12R.",
+    "12-22 06:05 long: stopped at step 4 (displacement too small). setups like it (London, discount, 1.5+, under 0.8, VIX 15-20, long) won 31 of 59, avg +0.30R.",
+    "12-22 09:35 short: stopped at step 3 (no inducement). setups like it (NY AM, premium, 1.5+, 1.2+, VIX 15-20) won 8 of 23, avg -0.24R.",
+    "12-22 10:20 long: stopped at step 7 (never filled). setups like it (NY AM, discount, 1.5+, 1.2+, VIX 15-20, long) won 7 of 18, avg +0.00R.",
+    "12-22 12:45 long: stopped at step 4 (displacement too small). setups like it (NY PM, discount, 1.5+, under 0.8, VIX 15-20, long) won 11 of 23, avg -0.24R."
    ]
   },
   "setup_scores": {
    "verdict": "info only",
    "rows": [
+    {
+     "day": "2026-12-22",
+     "at": "12:45",
+     "side": "LONG",
+     "step": 4,
+     "why": "displacement too small",
+     "outcome": "overlapped",
+     "r": null,
+     "n": 50,
+     "win": 0.5,
+     "avg_r": 0.033
+    },
+    {
+     "day": "2026-12-22",
+     "at": "10:20",
+     "side": "LONG",
+     "step": 7,
+     "why": "never filled",
+     "outcome": "no fill",
+     "r": null,
+     "n": 50,
+     "win": 0.5,
+     "avg_r": 0.11
+    },
+    {
+     "day": "2026-12-22",
+     "at": "09:35",
+     "side": "SHORT",
+     "step": 3,
+     "why": "no inducement",
+     "outcome": "overlapped",
+     "r": null,
+     "n": 50,
+     "win": 0.54,
+     "avg_r": -0.221
+    },
+    {
+     "day": "2026-12-22",
+     "at": "06:05",
+     "side": "LONG",
+     "step": 4,
+     "why": "displacement too small",
+     "outcome": "overlapped",
+     "r": null,
+     "n": 50,
+     "win": 0.48,
+     "avg_r": 0.267
+    },
     {
      "day": "2026-12-21",
      "at": "15:10",
@@ -1420,8 +1469,8 @@
      "outcome": "overlapped",
      "r": null,
      "n": 50,
-     "win": 0.42,
-     "avg_r": -0.163
+     "win": 0.44,
+     "avg_r": -0.141
     },
     {
      "day": "2026-12-21",
@@ -1433,7 +1482,7 @@
      "r": null,
      "n": 50,
      "win": 0.44,
-     "avg_r": 0.048
+     "avg_r": 0.051
     },
     {
      "day": "2026-12-21",
@@ -1444,8 +1493,8 @@
      "outcome": "no fill",
      "r": null,
      "n": 50,
-     "win": 0.52,
-     "avg_r": -0.126
+     "win": 0.54,
+     "avg_r": -0.102
     },
     {
      "day": "2026-12-21",
@@ -1457,7 +1506,7 @@
      "r": null,
      "n": 50,
      "win": 0.58,
-     "avg_r": 0.159
+     "avg_r": 0.12
     },
     {
      "day": "2026-12-21",
@@ -1469,7 +1518,7 @@
      "r": -1.023,
      "n": 50,
      "win": 0.56,
-     "avg_r": 0.144
+     "avg_r": 0.106
     },
     {
      "day": "2026-12-21",
@@ -1480,8 +1529,8 @@
      "outcome": "would",
      "r": -0.408,
      "n": 50,
-     "win": 0.52,
-     "avg_r": 0.349
+     "win": 0.5,
+     "avg_r": 0.33
     },
     {
      "day": "2026-12-21",
@@ -1493,64 +1542,16 @@
      "r": null,
      "n": 50,
      "win": 0.5,
-     "avg_r": 0.506
-    },
-    {
-     "day": "2026-12-21",
-     "at": "04:35",
-     "side": "LONG",
-     "step": 2,
-     "why": "sweep too shallow",
-     "outcome": "overlapped",
-     "r": null,
-     "n": 50,
-     "win": 0.44,
-     "avg_r": 0.033
-    },
-    {
-     "day": "2026-12-21",
-     "at": "03:20",
-     "side": "SHORT",
-     "step": 8,
-     "why": "taken",
-     "outcome": "taken",
-     "r": -1.018,
-     "n": 50,
-     "win": 0.56,
-     "avg_r": -0.141
-    },
-    {
-     "day": "2026-12-18",
-     "at": "12:45",
-     "side": "SHORT",
-     "step": 4,
-     "why": "displacement too small",
-     "outcome": "overlapped",
-     "r": null,
-     "n": 50,
-     "win": 0.38,
-     "avg_r": 0.338
-    },
-    {
-     "day": "2026-12-18",
-     "at": "09:00",
-     "side": "LONG",
-     "step": 7,
-     "why": "never filled",
-     "outcome": "no fill",
-     "r": null,
-     "n": 50,
-     "win": 0.46,
-     "avg_r": 0.048
+     "avg_r": 0.51
     }
    ],
    "holdout": {
-    "n": 191,
-    "spearman": -0.085,
-    "p": 0.8835,
-    "auc": 0.535,
-    "top_third_r": -0.122,
-    "bottom_third_r": 0.124
+    "n": 192,
+    "spearman": -0.091,
+    "p": 0.8965,
+    "auc": 0.53,
+    "top_third_r": -0.047,
+    "bottom_third_r": 0.137
    }
   },
   "of": {

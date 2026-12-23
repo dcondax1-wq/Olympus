@@ -1,11 +1,11 @@
-# Foundry forward log (paper) - waiting for the first forward trade
+# Foundry forward log (paper) - running
 
-Forward test of the wave's 4 near-misses on NEW data only: trades on/after **2026-12-22**, data complete through 2026-12-21. Same pre-registered rules, same simulator, costs in, $250 risk a trade. Research only: nothing here trades.
+Forward test of the wave's 4 near-misses on NEW data only: trades on/after **2026-12-22**, data complete through 2026-12-22. Same pre-registered rules, same simulator, costs in, $250 risk a trade. Research only: nothing here trades.
 
 | strategy | lane (PREREG) | forward trades | wins | net $ | PF | placebo p | status | weeks to 40 (2026 rate) |
 |---|---|---|---|---|---|---|---|---|
 | ICT Power of Three / AMD (5m) | ict (7bd18bf6) | 0 | 0 | +0 | - | - | RUNNING | 48.8 |
-| Fisher ACD A trade (opening range) | orb (54fe96c0) | 0 | 0 | +0 | - | - | RUNNING | 10.4 |
+| Fisher ACD A trade (opening range) | orb (54fe96c0) | 1 | 0 | -286 | 0.00 | 1.0 | RUNNING | 10.2 |
 | Dalton Open-Drive | auction (98a17de7) | 0 | 0 | +0 | - | - | RUNNING | 51.3 |
 | Raschke trend day after the first hour | trend (f9bf2e17) | 0 | 0 | +0 | - | - | RUNNING | 58.8 |
 
@@ -21,7 +21,7 @@ Forward test of the wave's 4 near-misses on NEW data only: trades on/after **202
 | strategy | trades/week 2021-25 | weeks | trades/week 2026 | weeks |
 |---|---|---|---|---|
 | ICT Power of Three / AMD (5m) | 1.76 | 22.7 | 0.82 | 48.8 |
-| Fisher ACD A trade (opening range) | 4.25 | 9.4 | 3.84 | 10.4 |
+| Fisher ACD A trade (opening range) | 4.25 | 9.2 | 3.84 | 10.2 |
 | Dalton Open-Drive | 0.82 | 48.8 | 0.78 | 51.3 |
 | Raschke trend day after the first hour | 0.72 | 55.6 | 0.68 | 58.8 |
 

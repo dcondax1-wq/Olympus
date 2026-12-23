@@ -5,22 +5,27 @@ tags:
   - source/yields
 type: "scout"
 source: "Yields"
-facts: 6
-date: "2026-12-21"
+facts: 8
+date: "2026-12-22"
 ---
 
 # Scout: Yields
 
-> [!abstract] 6 facts kept · 1 documents read
+> [!abstract] 8 facts kept · 1 documents read
 > The Treasury's daily par yield curve: the 2-, 10- and 30-year yields and the curve's shape.
 
 ## Documents read
 
 | Document | Dated | What | From |
 |---|---|---|---|
-| UST YIELDS | [[Day 2026-12-21\|2026-12-21]] | Daily Treasury par yield curve rates · through December 21, 2026 | home.treasury.gov |
+| UST YIELDS | [[Day 2026-12-22\|2026-12-22]] | Daily Treasury par yield curve rates · through December 22, 2026 | home.treasury.gov |
 
 ## Facts, newest first
+
+### Learned [[Day 2026-12-22|2026-12-22]]
+
+- **UST YIELDS**: 10-year Treasury 5.02%, up 18 basis points on the week. _(+18 bp)_
+- **UST YIELDS**: Yield curve normal: 10-year minus 2-year is +0.17 points. _(+0.17 curve)_
 
 ### Learned [[Day 2026-12-21|2026-12-21]]
 

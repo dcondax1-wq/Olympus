@@ -1,7 +1,7 @@
 {
  "v": 1,
- "asof": "2026-12-21T20:52:41-05:00",
- "total": 1487,
+ "asof": "2026-12-22T20:54:45-05:00",
+ "total": 1489,
  "areas": [
   {
    "id": "markets",
@@ -12,14 +12,14 @@
   {
    "id": "trading",
    "label": "Trading",
-   "n": 1014,
-   "new7": 17
+   "n": 1016,
+   "new7": 15
   },
   {
    "id": "research",
    "label": "Research",
    "n": 379,
-   "new7": 16
+   "new7": 26
   },
   {
    "id": "business",
@@ -54,27 +54,27 @@
    "day": "2026-12-22"
   },
   {
+   "area": "markets",
+   "text": "Dealers lean higher: 28,084.75 (equal highs (stops)) is the most likely visit at 60%, 27,675 the other way at 54%. Distance and volatility decide it, not the level type. No level reliably stops price: first touches...",
+   "from": "Data hub: Liquidity map",
+   "day": "2026-12-22"
+  },
+  {
+   "area": "markets",
+   "text": "Yield curve normal: 10-year minus 2-year is +0.17 points.",
+   "from": "Scout: Yields",
+   "day": "2026-12-22"
+  },
+  {
+   "area": "markets",
+   "text": "This week NQ went up 7.0%, and its days ran 1.1x as wide as the 60-day normal (781 points a day).",
+   "from": "Scout: NQ",
+   "day": "2026-12-22"
+  },
+  {
    "area": "research",
    "text": "The finder loop logged 21 entries: 5 fixed.",
    "from": "Finder loop ledger",
-   "day": "2026-12-21"
-  },
-  {
-   "area": "markets",
-   "text": "Dealers lean lower: 27,975.75 (VWAP -2 sigma) is the most likely visit at 54%. Distance and volatility decide it, not the level type. No level reliably stops price: first touches reject about 45% of the time.",
-   "from": "Data hub: Liquidity map",
-   "day": "2026-12-21"
-  },
-  {
-   "area": "markets",
-   "text": "Yield curve normal: 10-year minus 2-year is +0.16 points.",
-   "from": "Scout: Yields",
-   "day": "2026-12-21"
-  },
-  {
-   "area": "markets",
-   "text": "This week NQ went up 6.8%, and its days ran 1.0x as wide as the 60-day normal (755 points a day).",
-   "from": "Scout: NQ",
    "day": "2026-12-21"
   },
   {
@@ -91,7 +91,7 @@
   },
   {
    "area": "markets",
-   "text": "Equity put/call 5-day average 0.62: higher than 63% of the last 120 days (normal).",
+   "text": "Equity put/call 5-day average 0.60: higher than 52% of the last 120 days (normal).",
    "from": "Scout: PUT/CALL",
    "day": "2026-12-20"
   },
@@ -103,24 +103,24 @@
   },
   {
    "area": "markets",
-   "text": "The risk gauge reads 77 of 100: risk-on (VIX term ratio 0.86).",
+   "text": "The risk gauge reads 78 of 100: risk-on (VIX term ratio 0.85).",
    "from": "Scout: RISK GAUGE",
    "day": "2026-12-20"
   }
  ],
  "lessons": [
   {
-   "text": "It never worked: less than +0.5R in our favour before the stop. 195 of the 2026 losing trades had this reason.",
-   "day": "2026-12-21"
+   "text": "It never worked: less than +0.5R in our favour before the stop. 196 of the 2026 losing trades had this reason.",
+   "day": "2026-12-22"
   },
   {
-   "text": "It worked (+0.5R or more), then turned and lost. 83 of the 2026 losing trades had this reason.",
-   "day": "2026-12-21"
+   "text": "It worked (+0.5R or more), then turned and lost. 84 of the 2026 losing trades had this reason.",
+   "day": "2026-12-22"
   },
   {
    "text": "Late: the day had already moved 1 daily ATR or more before the entry. 81 of the 2026 losing trades had this reason.",
-   "day": "2026-12-21"
+   "day": "2026-12-22"
   }
  ],
- "headline": "Olympus' brain: 1,487 linked notes, 54 new this week. Latest: Dealers lean lower: 27,975.75 (VWAP -2 sigma) is the most likely visit at 54%. Distance and volatility decide it, not the level type. No level reliably stops price: first touches reject about 45%..."
+ "headline": "Olympus' brain: 1,489 linked notes, 62 new this week. Latest: Dealers lean higher: 28,084.75 (equal highs (stops)) is the most likely visit at 60%, 27,675 the other way at 54%. Distance and volatility decide it, not the level type. No level reliably stops..."
 }

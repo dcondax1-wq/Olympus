@@ -1,7 +1,7 @@
 {
  "v": 1,
  "id": "stock_factors",
- "asof": "2026-12-22T02:08:07+00:00",
+ "asof": "2026-12-23T01:58:38+00:00",
  "status": "pending_prices",
  "universe": 453,
  "factors": [
@@ -282,11 +282,25 @@
      "ref": "0001650372-26-000049",
      "date": "2026-11-05",
      "value": "latest earnings surprise (SUE) +1.4"
+    },
+    {
+     "source": "SEC Form 4 (open-market buys, 90 days)",
+     "ref": "0001666120-26-000060",
+     "date": "2026-12-22",
+     "value": "1 insider(s) bought $51.98M, last at $129.03 on 2026-12-21"
     }
    ],
+   "last": 129.03,
+   "last_source": "insider trade price 2026-12-21 (SEC Form 4)",
+   "buy_zone_px": [
+    125.16,
+    130.32
+   ],
+   "stop_px": 113.55,
+   "target_px": 154.83,
    "nq_at_pick": {
-    "close": 28170.5,
-    "date": "2026-12-21"
+    "close": 27883.0,
+    "date": "2026-12-22"
    }
   },
   {
@@ -330,8 +344,8 @@
     }
    ],
    "nq_at_pick": {
-    "close": 28170.5,
-    "date": "2026-12-21"
+    "close": 27883.0,
+    "date": "2026-12-22"
    }
   },
   {
@@ -375,8 +389,8 @@
     }
    ],
    "nq_at_pick": {
-    "close": 28170.5,
-    "date": "2026-12-21"
+    "close": 27883.0,
+    "date": "2026-12-22"
    }
   },
   {
@@ -420,8 +434,8 @@
     }
    ],
    "nq_at_pick": {
-    "close": 28170.5,
-    "date": "2026-12-21"
+    "close": 27883.0,
+    "date": "2026-12-22"
    }
   },
   {
@@ -465,8 +479,8 @@
     }
    ],
    "nq_at_pick": {
-    "close": 28170.5,
-    "date": "2026-12-21"
+    "close": 27883.0,
+    "date": "2026-12-22"
    }
   },
   {
@@ -510,8 +524,8 @@
     }
    ],
    "nq_at_pick": {
-    "close": 28170.5,
-    "date": "2026-12-21"
+    "close": 27883.0,
+    "date": "2026-12-22"
    }
   },
   {
@@ -555,8 +569,8 @@
     }
    ],
    "nq_at_pick": {
-    "close": 28170.5,
-    "date": "2026-12-21"
+    "close": 27883.0,
+    "date": "2026-12-22"
    }
   },
   {
@@ -600,8 +614,8 @@
     }
    ],
    "nq_at_pick": {
-    "close": 28170.5,
-    "date": "2026-12-21"
+    "close": 27883.0,
+    "date": "2026-12-22"
    }
   },
   {
@@ -645,8 +659,8 @@
     }
    ],
    "nq_at_pick": {
-    "close": 28170.5,
-    "date": "2026-12-21"
+    "close": 27883.0,
+    "date": "2026-12-22"
    }
   },
   {
@@ -690,8 +704,8 @@
     }
    ],
    "nq_at_pick": {
-    "close": 28170.5,
-    "date": "2026-12-21"
+    "close": 27883.0,
+    "date": "2026-12-22"
    }
   }
  ],
@@ -718,8 +732,8 @@
  "steps": {
   "universe": "453 members",
   "prices": "Tiingo not answering with data yet (HTTP 403 {\"detail\":\"Invalid token.\"})",
-  "sec": "ok (17563 insider buy rows; 45 new Form 4 buys since 2026-10-01)",
+  "sec": "ok (17664 insider buy rows; 196 new Form 4 buys since 2026-10-01)",
   "proof": "ok: 0 works, 10 SEC-only picks"
  },
- "seconds": 975
+ "seconds": 522
 }

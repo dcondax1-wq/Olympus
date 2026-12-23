@@ -1,21 +1,21 @@
 {
  "v": 1,
- "built": "2026-12-22T01:55:18+00:00",
- "today": "2026-12-22",
+ "built": "2026-12-23T01:53:07+00:00",
+ "today": "2026-12-23",
  "what": "Edge health: a WARNING light for LIT, not a trading switch. Paper research; changes no bot.",
  "freshness": {
   "rows": {
-   "data/NQ_1m.csv (TradingView)": "2026-12-21 16:59 ET",
-   "data/NQ_5m.csv (TradingView)": "2026-12-21 16:55 ET",
-   "data/ES_5m.csv (TradingView)": "2026-12-21 16:55 ET",
+   "data/NQ_1m.csv (TradingView)": "2026-12-22 16:59 ET",
+   "data/NQ_5m.csv (TradingView)": "2026-12-22 16:55 ET",
+   "data/ES_5m.csv (TradingView)": "2026-12-22 16:55 ET",
    "PC NinjaTrader bars 1m (heartbeat)": null,
    "PC NinjaTrader bars 5m (heartbeat)": null,
-   "VIX (data/VIX_1d.csv)": "2026-12-18",
-   "VIX (with CBOE)": "2026-12-18"
+   "VIX (data/VIX_1d.csv)": "2026-12-21",
+   "VIX (with CBOE)": "2026-12-21"
   },
-  "export_end": "2026-12-21",
-  "bars_end": "2026-12-21",
-  "today": "2026-12-22",
+  "export_end": "2026-12-22",
+  "bars_end": "2026-12-22",
+  "today": "2026-12-23",
   "sessions_missing": 0
  },
  "basis_shift": {
@@ -23,7 +23,7 @@
   "1m": 0.0,
   "ref_basis": -276.75
  },
- "sessions_after_export": 44,
+ "sessions_after_export": 45,
  "fresh_days_1m": {
   "2026-10-19": true,
   "2026-10-20": true,
@@ -68,7 +68,8 @@
   "2026-12-16": true,
   "2026-12-17": true,
   "2026-12-18": true,
-  "2026-12-21": true
+  "2026-12-21": true,
+  "2026-12-22": true
  },
  "fresh_trades": [
   {
@@ -187,7 +188,7 @@
  "pc_backtest_fresh": [],
  "lit": {
   "run": "lit_live settings (live_model.json lit), engine/lit.run_x",
-  "last_day": "2026-12-21",
+  "last_day": "2026-12-22",
   "windows": {
    "20": {
     "now": {
@@ -218,7 +219,7 @@
        "p10": 1.5,
        "median": 2.0,
        "p90": 3.25,
-       "n": 122
+       "n": 123
       }
      },
      "win": {
@@ -238,7 +239,7 @@
        "p10": 25.0,
        "median": 46.7,
        "p90": 66.7,
-       "n": 122
+       "n": 123
       }
      },
      "pf": {
@@ -258,7 +259,7 @@
        "p10": 0.01,
        "median": 1.85,
        "p90": 6.87,
-       "n": 122
+       "n": 123
       }
      },
      "pf_r": {
@@ -276,9 +277,9 @@
       },
       "2026 H2": {
        "p10": 0.0,
-       "median": 1.67,
+       "median": 1.51,
        "p90": 4.66,
-       "n": 122
+       "n": 123
       }
      },
      "usd_month": {
@@ -295,10 +296,10 @@
        "n": 128
       },
       "2026 H2": {
-       "p10": -901.0,
+       "p10": -901.8,
        "median": 943.0,
-       "p90": 4891.2,
-       "n": 122
+       "p90": 4855.4,
+       "n": 123
       }
      },
      "r_avg": {
@@ -316,9 +317,9 @@
       },
       "2026 H2": {
        "p10": -0.67,
-       "median": 0.33,
-       "p90": 1.28,
-       "n": 122
+       "median": 0.29,
+       "p90": 1.27,
+       "n": 123
       }
      }
     },
@@ -359,8 +360,8 @@
       "2026 H2": {
        "p10": 1.75,
        "median": 2.25,
-       "p90": 2.99,
-       "n": 122
+       "p90": 2.98,
+       "n": 123
       }
      },
      "win": {
@@ -377,10 +378,10 @@
        "n": 128
       },
       "2026 H2": {
-       "p10": 37.5,
+       "p10": 36.62,
        "median": 52.4,
        "p90": 60.0,
-       "n": 122
+       "n": 123
       }
      },
      "pf": {
@@ -398,9 +399,9 @@
       },
       "2026 H2": {
        "p10": 0.8,
-       "median": 2.79,
-       "p90": 4.78,
-       "n": 122
+       "median": 2.74,
+       "p90": 4.76,
+       "n": 123
       }
      },
      "pf_r": {
@@ -420,7 +421,7 @@
        "p10": 0.64,
        "median": 2.32,
        "p90": 3.47,
-       "n": 122
+       "n": 123
       }
      },
      "usd_month": {
@@ -438,9 +439,9 @@
       },
       "2026 H2": {
        "p10": -262.0,
-       "median": 1695.0,
-       "p90": 3881.5,
-       "n": 122
+       "median": 1684.0,
+       "p90": 3880.0,
+       "n": 123
       }
      },
      "r_avg": {
@@ -460,7 +461,7 @@
        "p10": -0.2,
        "median": 0.53,
        "p90": 1.03,
-       "n": 122
+       "n": 123
       }
      }
     },
@@ -501,8 +502,8 @@
       "2026 H2": {
        "p10": 2.0,
        "median": 2.42,
-       "p90": 2.91,
-       "n": 122
+       "p90": 2.9,
+       "n": 123
       }
      },
      "win": {
@@ -520,9 +521,9 @@
       },
       "2026 H2": {
        "p10": 45.8,
-       "median": 51.75,
-       "p90": 58.08,
-       "n": 122
+       "median": 51.6,
+       "p90": 58.06,
+       "n": 123
       }
      },
      "pf": {
@@ -540,9 +541,9 @@
       },
       "2026 H2": {
        "p10": 1.65,
-       "median": 3.02,
-       "p90": 3.88,
-       "n": 122
+       "median": 2.99,
+       "p90": 3.87,
+       "n": 123
       }
      },
      "pf_r": {
@@ -562,7 +563,7 @@
        "p10": 1.51,
        "median": 2.46,
        "p90": 3.07,
-       "n": 122
+       "n": 123
       }
      },
      "usd_month": {
@@ -579,10 +580,10 @@
        "n": 128
       },
       "2026 H2": {
-       "p10": 824.6,
-       "median": 2355.5,
-       "p90": 3388.1,
-       "n": 122
+       "p10": 826.2,
+       "median": 2346.0,
+       "p90": 3387.2,
+       "n": 123
       }
      },
      "r_avg": {
@@ -601,8 +602,8 @@
       "2026 H2": {
        "p10": 0.24,
        "median": 0.57,
-       "p90": 0.9,
-       "n": 122
+       "p90": 0.89,
+       "n": 123
       }
      }
     },
@@ -652,18 +653,18 @@
  },
  "atlas": {
   "run": "atlas_fresh_fixed",
-  "last_day": "2026-12-21",
+  "last_day": "2026-12-22",
   "windows": {
    "20": {
     "now": {
-     "n": 12,
-     "tpw": 3.0,
+     "n": 14,
+     "tpw": 3.5,
      "win": 50.0,
-     "pf": 1.91,
-     "pf_r": 1.95,
-     "usd_month": 1145,
-     "r_sum": 5.8,
-     "r_avg": 0.484
+     "pf": 2.01,
+     "pf_r": 1.94,
+     "usd_month": 1454,
+     "r_sum": 6.75,
+     "r_avg": 0.482
     },
     "dist": {
      "tpw": {
@@ -683,7 +684,7 @@
        "p10": 2.0,
        "median": 3.0,
        "p90": 3.75,
-       "n": 124
+       "n": 125
       }
      },
      "win": {
@@ -703,7 +704,7 @@
        "p10": 33.3,
        "median": 53.8,
        "p90": 64.3,
-       "n": 124
+       "n": 125
       }
      },
      "pf": {
@@ -722,8 +723,8 @@
       "2026 H2": {
        "p10": 0.98,
        "median": 2.79,
-       "p90": 5.05,
-       "n": 124
+       "p90": 5.04,
+       "n": 125
       }
      },
      "pf_r": {
@@ -741,9 +742,9 @@
       },
       "2026 H2": {
        "p10": 1.05,
-       "median": 2.91,
+       "median": 2.87,
        "p90": 5.08,
-       "n": 124
+       "n": 125
       }
      },
      "usd_month": {
@@ -760,10 +761,10 @@
        "n": 128
       },
       "2026 H2": {
-       "p10": -24.3,
-       "median": 1970.0,
-       "p90": 3775.3,
-       "n": 124
+       "p10": -21.4,
+       "median": 1900.0,
+       "p90": 3774.4,
+       "n": 125
       }
      },
      "r_avg": {
@@ -782,8 +783,8 @@
       "2026 H2": {
        "p10": 0.02,
        "median": 0.77,
-       "p90": 1.75,
-       "n": 124
+       "p90": 1.73,
+       "n": 125
       }
      }
     },
@@ -792,20 +793,20 @@
      "usd_month": 20
     },
     "now_rank_in_2021_25": {
-     "pf": 80,
-     "usd_month": 73
+     "pf": 82,
+     "usd_month": 76
     }
    },
    "40": {
     "now": {
-     "n": 25,
-     "tpw": 3.12,
-     "win": 44.0,
-     "pf": 2.52,
-     "pf_r": 2.48,
-     "usd_month": 2177,
-     "r_sum": 21.21,
-     "r_avg": 0.848
+     "n": 26,
+     "tpw": 3.25,
+     "win": 42.3,
+     "pf": 1.96,
+     "pf_r": 1.92,
+     "usd_month": 1458,
+     "r_sum": 14.18,
+     "r_avg": 0.546
     },
     "dist": {
      "tpw": {
@@ -825,7 +826,7 @@
        "p10": 2.5,
        "median": 3.12,
        "p90": 3.38,
-       "n": 124
+       "n": 125
       }
      },
      "win": {
@@ -844,8 +845,8 @@
       "2026 H2": {
        "p10": 45.8,
        "median": 52.2,
-       "p90": 58.86,
-       "n": 124
+       "p90": 58.78,
+       "n": 125
       }
      },
      "pf": {
@@ -865,7 +866,7 @@
        "p10": 1.65,
        "median": 2.77,
        "p90": 5.22,
-       "n": 124
+       "n": 125
       }
      },
      "pf_r": {
@@ -883,9 +884,9 @@
       },
       "2026 H2": {
        "p10": 1.85,
-       "median": 2.83,
-       "p90": 5.09,
-       "n": 124
+       "median": 2.81,
+       "p90": 5.08,
+       "n": 125
       }
      },
      "usd_month": {
@@ -903,9 +904,9 @@
       },
       "2026 H2": {
        "p10": 720.0,
-       "median": 2042.5,
-       "p90": 3579.9,
-       "n": 124
+       "median": 2037.0,
+       "p90": 3578.2,
+       "n": 125
       }
      },
      "r_avg": {
@@ -925,29 +926,29 @@
        "p10": 0.32,
        "median": 0.85,
        "p90": 1.73,
-       "n": 124
+       "n": 125
       }
      }
     },
     "now_rank_in_2026": {
-     "pf": 40,
-     "usd_month": 33
+     "pf": 30,
+     "usd_month": 27
     },
     "now_rank_in_2021_25": {
-     "pf": 98,
-     "usd_month": 93
+     "pf": 90,
+     "usd_month": 81
     }
    },
    "60": {
     "now": {
-     "n": 38,
-     "tpw": 3.17,
-     "win": 50.0,
-     "pf": 2.71,
-     "pf_r": 2.73,
-     "usd_month": 2211,
-     "r_sum": 32.89,
-     "r_avg": 0.866
+     "n": 39,
+     "tpw": 3.25,
+     "win": 48.7,
+     "pf": 2.62,
+     "pf_r": 2.57,
+     "usd_month": 2185,
+     "r_sum": 31.47,
+     "r_avg": 0.807
     },
     "dist": {
      "tpw": {
@@ -966,8 +967,8 @@
       "2026 H2": {
        "p10": 2.83,
        "median": 3.08,
-       "p90": 3.39,
-       "n": 124
+       "p90": 3.38,
+       "n": 125
       }
      },
      "win": {
@@ -984,10 +985,10 @@
        "n": 128
       },
       "2026 H2": {
-       "p10": 48.63,
+       "p10": 48.64,
        "median": 52.6,
        "p90": 58.5,
-       "n": 124
+       "n": 125
       }
      },
      "pf": {
@@ -1005,9 +1006,9 @@
       },
       "2026 H2": {
        "p10": 2.04,
-       "median": 2.79,
-       "p90": 4.64,
-       "n": 124
+       "median": 2.78,
+       "p90": 4.62,
+       "n": 125
       }
      },
      "pf_r": {
@@ -1025,9 +1026,9 @@
       },
       "2026 H2": {
        "p10": 2.11,
-       "median": 2.84,
+       "median": 2.83,
        "p90": 4.35,
-       "n": 124
+       "n": 125
       }
      },
      "usd_month": {
@@ -1044,10 +1045,10 @@
        "n": 128
       },
       "2026 H2": {
-       "p10": 1147.1,
-       "median": 1914.5,
-       "p90": 3664.8,
-       "n": 124
+       "p10": 1149.8,
+       "median": 1935.0,
+       "p90": 3663.4,
+       "n": 125
       }
      },
      "r_avg": {
@@ -1067,12 +1068,12 @@
        "p10": 0.48,
        "median": 0.87,
        "p90": 1.47,
-       "n": 124
+       "n": 125
       }
      }
     },
     "now_rank_in_2026": {
-     "pf": 56,
+     "pf": 49,
      "usd_month": 47
     },
     "now_rank_in_2021_25": {
@@ -1089,9 +1090,9 @@
     "sessions": 40
    },
    "now": {
-    "day": "2026-12-21",
-    "light": "GREEN",
-    "r_week": 2.65
+    "day": "2026-12-22",
+    "light": "AMBER",
+    "r_week": 1.77
    },
    "rates": {
     "2021-25": {
@@ -1107,10 +1108,10 @@
      "n": 128
     },
     "2026 H2": {
-     "GREEN": 68.5,
-     "AMBER": 31.5,
+     "GREEN": 68.0,
+     "AMBER": 32.0,
      "RED": 0.0,
-     "n": 124
+     "n": 125
     }
    },
    "red_runs": {
@@ -1129,14 +1130,14 @@
    }
   },
   "card": {
-   "light": "GREEN",
-   "data_to": "2026-12-21",
-   "pf_r40": 2.48,
+   "light": "AMBER",
+   "data_to": "2026-12-22",
+   "pf_r40": 1.92,
    "pf_r40_2026_h1": 2.82,
    "pf_r40_2021_25": 1.06,
-   "r_week40": 2.65,
-   "tpw40": 3.12,
-   "usd_pf40_eval_sized": 2.52
+   "r_week40": 1.77,
+   "tpw40": 3.25,
+   "usd_pf40_eval_sized": 1.96
   }
  },
  "light": {
@@ -1147,7 +1148,7 @@
    "sessions": 40
   },
   "now": {
-   "day": "2026-12-21",
+   "day": "2026-12-22",
    "light": "RED",
    "r_week": -1.09
   },
@@ -1165,14 +1166,14 @@
     "n": 128
    },
    "2026 H2": {
-    "GREEN": 52.5,
-    "AMBER": 34.4,
-    "RED": 13.1,
-    "n": 122
+    "GREEN": 52.0,
+    "AMBER": 34.1,
+    "RED": 13.8,
+    "n": 123
    }
   },
-  "false_alarm_h2_red_pct": 13.1,
-  "h2_not_green_pct": 47.5,
+  "false_alarm_h2_red_pct": 13.8,
+  "h2_not_green_pct": 47.9,
   "red_runs": {
    "2021-25": {
     "stretches": 23,
@@ -1184,7 +1185,7 @@
    },
    "2026 H2": {
     "stretches": 2,
-    "longest": 8
+    "longest": 9
    }
   },
   "forward_by_light": {
@@ -1219,9 +1220,9 @@
    },
    "2026 H2": {
     "GREEN": {
-     "avg_r_next": 0.44,
-     "usd_month_next": 1455,
-     "days": 40
+     "avg_r_next": 0.417,
+     "usd_month_next": 1396,
+     "days": 41
     },
     "AMBER": {
      "avg_r_next": 0.782,
@@ -2485,6 +2486,11 @@
     "day": "2026-12-21",
     "light": "RED",
     "r_week": -1.09
+   },
+   {
+    "day": "2026-12-22",
+    "light": "RED",
+    "r_week": -1.09
    }
   ]
  },
@@ -2549,7 +2555,7 @@
     "GREEN": 100.0,
     "AMBER": 0.0,
     "RED": 0.0,
-    "n": 120
+    "n": 121
    }
   },
   "forward_by_light": {
@@ -2579,9 +2585,9 @@
    },
    "2026 H2": {
     "GREEN": {
-     "avg_r_next": 0.689,
-     "usd_month_next": 2315,
-     "days": 80
+     "avg_r_next": 0.677,
+     "usd_month_next": 2274,
+     "days": 81
     }
    }
   },
@@ -2659,22 +2665,22 @@
     "reclaim": 0.393
    },
    "2026 H2": {
-    "vix": 18.043,
-    "rth_rng": 1.586,
-    "on_share": 0.689,
-    "er": 0.126,
-    "reclaim": 0.34
+    "vix": 18.035,
+    "rth_rng": 1.581,
+    "on_share": 0.69,
+    "er": 0.125,
+    "reclaim": 0.337
    }
   },
   "now_values": {
-   "vix": 21.883,
-   "rth_rng": 2.2222,
-   "on_share": 0.6339,
-   "er": 0.1331,
-   "reclaim": 0.2647
+   "vix": 21.8323,
+   "rth_rng": 2.2187,
+   "on_share": 0.6341,
+   "er": 0.1318,
+   "reclaim": 0.2353
   },
   "now": {
-   "day": "2026-12-21",
+   "day": "2026-12-22",
    "light": "GREEN",
    "like_2026": 1,
    "of": 1
@@ -2683,8 +2689,8 @@
  },
  "card": {
   "light": "RED",
-  "line": "Edge health: RED · last 40 sessions PF 0.02 vs 2026 H1 3.91 · data to Dec 21",
-  "data_to": "2026-12-21",
+  "line": "Edge health: RED · last 40 sessions PF 0.02 vs 2026 H1 3.91 · data to Dec 22",
+  "data_to": "2026-12-22",
   "sessions_missing": 0,
   "pf40": 0.02,
   "usd_month40": -979,
@@ -2692,19 +2698,19 @@
   "r_week40": -1.09,
   "pf40_2026_h1": 3.91,
   "pf40_2021_25": 1.1,
-  "false_alarm_h2_pct": 13.1,
+  "false_alarm_h2_pct": 13.8,
   "market_features_used": false,
-  "export": "TradingView CME_MINI:NQ1! 1-minute chart (all hours, B-ADJ off), Export chart data from Dec 21 to today, save in data/tv_exports/, then: python data/import_futures.py csv NQ data/tv_exports/<file>.csv (5m and ES1! 5m the same way). Or start the PC bot: its heartbeat pushes the NinjaTrader bars.",
+  "export": "TradingView CME_MINI:NQ1! 1-minute chart (all hours, B-ADJ off), Export chart data from Dec 22 to today, save in data/tv_exports/, then: python data/import_futures.py csv NQ data/tv_exports/<file>.csv (5m and ES1! 5m the same way). Or start the PC bot: its heartbeat pushes the NinjaTrader bars.",
   "note": "A warning, not a switch: the bots trade the same either way. GREEN = LIT's last 40 sessions look like 2026, RED = like 2021-25 (about $0). Past weeks do not forecast the next ones; it says what the market has been.",
   "atlas": {
-   "light": "GREEN",
-   "data_to": "2026-12-21",
-   "pf_r40": 2.48,
+   "light": "AMBER",
+   "data_to": "2026-12-22",
+   "pf_r40": 1.92,
    "pf_r40_2026_h1": 2.82,
    "pf_r40_2021_25": 1.06,
-   "r_week40": 2.65,
-   "tpw40": 3.12,
-   "usd_pf40_eval_sized": 2.52
+   "r_week40": 1.77,
+   "tpw40": 3.25,
+   "usd_pf40_eval_sized": 1.96
   }
  },
  "own_alarm": {
@@ -2716,28 +2722,28 @@
    "bots": {
     "LIT": {
      "verdict": "too early to tell",
-     "line": "4 trades: not enough yet. About 61 more trades (~22 weeks) to confirm the 2026 edge if it trades like 2026, or about 36 more (~13 weeks) to call it 2021-25-like if it trades like that.",
+     "line": "5 trades: not enough yet. About 64 more trades (~23 weeks) to confirm the 2026 edge if it trades like 2026, or about 32 more (~12 weeks) to call it 2021-25-like if it trades like that.",
      "from": "2026-10-28",
      "A": 4.25,
-     "trades": 4,
-     "sum_r": -3.06,
-     "llr_sum": -1.11,
+     "trades": 5,
+     "sum_r": -3.98,
+     "llr_sum": -1.423,
      "sprt": {
       "decision": null,
       "at": null,
-      "sum": -1.11
+      "sum": -1.423
      },
      "cusum": {
       "alarm": false,
       "at": null,
-      "s": 1.11,
+      "s": 1.423,
       "h": 6.0,
       "alarm_text": "no CUSUM alarm"
      },
-     "more_trades_to_confirm_edge": 61,
-     "more_trades_to_call_2021_25": 36,
+     "more_trades_to_confirm_edge": 64,
+     "more_trades_to_call_2021_25": 32,
      "bins": {
-      "stop-out": 3,
+      "stop-out": 4,
       "partial loss": 0,
       "breakeven": 1,
       "small win": 0,
@@ -2745,7 +2751,7 @@
       "big win": 0
      },
      "warning_only": true,
-     "to": "2026-12-15"
+     "to": "2026-12-22"
     },
     "ATLAS": {
      "verdict": "too early to tell",
@@ -2823,12 +2829,12 @@
     },
     "ATLAS": {
      "verdict": "still the 2026 edge",
-     "line": "30 trades: the results match the 2026 backtest (decided at trade 22).",
+     "line": "32 trades: the results match the 2026 backtest (decided at trade 22).",
      "from": "2026-10-20",
      "A": 2.75,
-     "trades": 30,
-     "sum_r": 24.03,
-     "llr_sum": 1.935,
+     "trades": 32,
+     "sum_r": 24.97,
+     "llr_sum": 1.945,
      "sprt": {
       "decision": "edge",
       "at": 22,
@@ -2837,39 +2843,39 @@
      "cusum": {
       "alarm": false,
       "at": null,
-      "s": 1.481,
+      "s": 1.47,
       "h": 4.5,
       "alarm_text": "no CUSUM alarm"
      },
      "more_trades_to_confirm_edge": 0,
      "more_trades_to_call_2021_25": 0,
      "bins": {
-      "stop-out": 17,
+      "stop-out": 18,
       "partial loss": 0,
       "breakeven": 5,
       "small win": 0,
-      "2-4R win": 3,
+      "2-4R win": 4,
       "big win": 5
      },
      "warning_only": true,
-     "to": "2026-12-21"
+     "to": "2026-12-22"
     }
    }
   }
  },
  "tiny": {
-  "d": "2026-12-21",
+  "d": "2026-12-22",
   "z": [
    "R",
    0.0,
    3.9
   ],
   "a": [
-   "G",
-   2.5,
+   "A",
+   1.9,
    2.8,
-   "2026-12-21"
+   "2026-12-22"
   ],
-  "t": 1797904518
+  "t": 1797990787
  }
 }
