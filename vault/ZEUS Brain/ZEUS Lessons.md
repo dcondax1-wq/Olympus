@@ -71,9 +71,17 @@ _Built 2026-11-19 01:42, research/anatomy/explain.json._
 
 ## Rejected idea families
 
-333 entries from docs/TESTED_AND_REJECTED.md, newest first.
+342 entries from docs/TESTED_AND_REJECTED.md, newest first.
 
 - **2026-12-23 FOUNDRY wave 3 s-regime, pre-session regime switch over 17 foundry ...**
+- **2026-12-23 FOUNDRY W4 s-litfresh volatility-shock pause for LIT ...** · [[Zlarior (LIT)]]
+- **2026-12-23 FOUNDRY W4 s-tod T1 Afternoon trade toward the late extreme, ...**
+- **2026-12-23 FOUNDRY W4 s-tod T2 Afternoon drift with the day from the open ...**
+- **2026-12-23 FOUNDRY W4 s-tod T3 Lunch-range break after 13:30 toward the late ...**
+- **2026-12-23 FOUNDRY W4 s-tod T4 First-30-min direction**
+- **2026-12-23 FOUNDRY W4 s-tod T5 15:50 close-imbalance window: day move >= 1% -> ...**
+- **2026-12-23 FOUNDRY W4 s-tod T6 T1 on Thursdays only**
+- **2026-12-23 FOUNDRY W4 s-tod T7 New RTH extreme at lunch**
 - **2026-12-22 FOUNDRY wave 2 s-trend C1**
 - **2026-12-22 FOUNDRY wave 2 s-trend C2**
 - **2026-12-22 FOUNDRY wave 2 s-trend C3**
@@ -406,6 +414,7 @@ _Built 2026-11-19 01:42, research/anatomy/explain.json._
 - **2026-12-15 Regime-gated TREND family**
 - **2026-12-17 Near-floor slow-down** · [[ATLAS]]
 - **2026-12-22 Foundry wave 2 s-volume**
+- **2026-12-23 FOUNDRY s-ibext IB extension in the gap's direction, no high-impact ...**
 
 ## Rejected in the write-ups
 

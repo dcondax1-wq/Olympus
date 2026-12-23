@@ -82,6 +82,9 @@ _backtest = the bot's rules replayed on futures data (costs in); paper / live = 
 
 ## Tested and rejected
 
+> [!failure]- 2026-12-23 FOUNDRY W4 s-litfresh volatility-shock pause for LIT ...
+> 2026-12-23 FOUNDRY W4 s-litfresh volatility-shock pause for LIT (`research/foundry/s-litfresh/`, PREREG fdb0314d + addendum A 75a334e4, live LIT replay, live size, costs in; net H1 / H2 / fresh Oct17-Dec22 / 2021-25, live +$31,640 / +$9,739 / -$1,907 / -$3,802): VS1.3 no setup when the 20-day mean 02:00-08:00 range >= 1.3x its 120-day mean +$22,219 / +$9,739 / -$875 / -$44; VS1.5 +$29,788 / +$9,739 / -$1,907 / -$3,403. NO (H1 worse, H2 untouched). Diagnosis: FRESH loss is not data (live = replay to the tick, 20/20 rebuilt) and not 2026 bad luck (0.8% bootstrap odds); window ATR +45-50%, VIX 21 / VXN 30, only 21% of trades reached +1R (normal 50-59%), displacement filter flipped; FRESH ...
+
 > [!failure]- 2026-12-21 Our LIT, skip a minor-only sweep
 > 2026-12-21 Our LIT, skip a minor-only sweep (equal H/L, Frankfurt, Tokyo, London 03-04, NY boxes) when an unswept major pool (PDH/PDL, PWH/PWL, PMH/PML, Asia, London H/L) sits within 2 ATR beyond the extreme (12-21 autopsy idea, post-hoc; `research/lit/fieldguide/`, PREREG addendum 26cd2d75; $250 risk, $/month 2026H1 / Jul-Oct16 / fresh / 2021-25; live LIT +$2,493 / +$2,002 / -$906 / +$31): O2 +$2,053 / +$1,669 / -$668 / -$43, 2.2-2.7 trades/wk, 50K 2-wk pass 40 / 39% (live 41 / 42%); N=1 / 3 same picture; keeps 10-28 / 12-01 / 12-03. REJECTED (worse both 2026 halves and 2021-25).
 

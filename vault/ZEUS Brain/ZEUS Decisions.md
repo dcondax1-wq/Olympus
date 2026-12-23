@@ -6,7 +6,7 @@ type: "decisions"
 
 # ZEUS Decisions
 
-> [!question] 1 open
+> [!question] 2 open
 > Answer on the Decide card (Business app). A yes means Claude tests it; nothing live changes without proof.
 
 ## Open
@@ -16,6 +16,12 @@ type: "decisions"
 > **Impact:** Pass within 60 days 83% -> 88% (Jan-Jun) and 74% -> 81% (Jul-Oct); about +$250 per eval bought. Builder 50K / 25K #2 stay at half size (bigger tested worse).
 > Added 2026-12-22 · id `rapid-atlas-075`
 > Card: [[Decide rapid-atlas-075|open the card note]]
+
+> [!question] When trading is back on: risk 20% of the room per trade on the ATLAS funded 25K instead of 40% (about half size)?
+> **Why:** Pre-registered test 12-23 (research/foundry/s-size/RESULT.md, MFFU payout sim with costs and your fees): better in all 3 periods, +$29 / +$24 / +$7 a month vs today.
+> **Impact:** Funded accounts lost per 6 months 0.24 -> 0 (Jan-Jun), 0.30 -> 0 (Jul-Dec), 1.21 -> 0.53 (2021-25). First-payout odds 92% -> 96% and 74% -> 81%. January from today ($429, $546 room): blow-up odds 7% -> 0%, first payout about the same (31% -> 30%).
+> Added 2026-12-23 · id `atlas-funded-room-02`
+> Card: [[Decide atlas-funded-room-02|open the card note]]
 
 ## Yes
 

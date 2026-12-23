@@ -7,11 +7,14 @@ type: "family"
 
 # Research family: other
 
-> [!abstract] 172 write-ups
-> adopt-candidate 16, finding 14, info 17, promising 14, rejected 40, research 71
+> [!abstract] 175 write-ups
+> adopt-candidate 16, finding 14, info 17, promising 14, rejected 40, research 74
 
 | Date | Write-up | Verdict |
 |---|---|---|
+| 2026-12-23 | [[s-ibext-2026-12-23\|s-ibext]] | research |
+| 2026-12-23 | [[s-combo-2026-12-23\|s-combo]] | research |
+| 2026-12-23 | [[foundry-s-tod-2026-12-23\|Foundry W4 s-tod]] | research |
 | 2026-12-23 | [[foundry-s-regime-2026-12-23\|Foundry wave 3, s-regime]] | research |
 | 2026-12-22 | [[s-calendar2-2026-12-22\|Calendar effects, wave 2]] | research |
 | 2026-12-22 | [[foundry-w2-s-volbreak-2026-12-22\|s-volbreak result]] | research |

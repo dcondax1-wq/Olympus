@@ -39,6 +39,7 @@ _No period table published for this one yet; see the write-ups._
 
 | Date | Write-up | Verdict |
 |---|---|---|
+| 2026-12-23 | [[s-combo-2026-12-23\|s-combo]] | research |
 | 2026-11-19 | [[one-account-combo-redteam-2026-11-19\|Red team]] | research |
 | 2026-11-19 | [[one-account-combo-final-2026-11-19\|One account, Zlarior + ATLAS on the Builder 50K]] | research |
 | 2026-11-19 | [[one-account-combo-2026-11-19\|ONE account, several bots]] | research |

@@ -1,7 +1,7 @@
 {
  "v": 1,
  "asof": "2026-12-22T20:54:45-05:00",
- "total": 1492,
+ "total": 1496,
  "areas": [
   {
    "id": "markets",
@@ -18,13 +18,13 @@
   {
    "id": "research",
    "label": "Research",
-   "n": 380,
+   "n": 383,
    "new7": 26
   },
   {
    "id": "business",
    "label": "Business",
-   "n": 46,
+   "n": 47,
    "new7": 0
   },
   {
@@ -37,7 +37,13 @@
  "newest": [
   {
    "area": "research",
-   "text": "New research: Foundry wave 3, s-regime (research).",
+   "text": "New research: s-ibext (research).",
+   "from": "Research write-ups",
+   "day": "2026-12-23"
+  },
+  {
+   "area": "research",
+   "text": "New research: s-combo (research).",
    "from": "Research write-ups",
    "day": "2026-12-23"
   },
@@ -45,12 +51,6 @@
    "area": "research",
    "text": "The finder loop logged 6 entries: 1 new idea, 1 refuted.",
    "from": "Finder loop ledger",
-   "day": "2026-12-22"
-  },
-  {
-   "area": "research",
-   "text": "New research: Calendar effects, wave 2 (research).",
-   "from": "Research write-ups",
    "day": "2026-12-22"
   },
   {
@@ -122,5 +122,5 @@
    "day": "2026-12-22"
   }
  ],
- "headline": "Olympus' brain: 1,492 linked notes, 62 new this week. Latest: Dealers lean higher: 28,084.75 (equal highs (stops)) is the most likely visit at 60%, 27,675 the other way at 54%. Distance and volatility decide it, not the level type. No level reliably stops..."
+ "headline": "Olympus' brain: 1,496 linked notes, 62 new this week. Latest: Dealers lean higher: 28,084.75 (equal highs (stops)) is the most likely visit at 60%, 27,675 the other way at 54%. Distance and volatility decide it, not the level type. No level reliably stops..."
 }
