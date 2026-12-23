@@ -71,8 +71,9 @@ _Built 2026-11-19 01:42, research/anatomy/explain.json._
 
 ## Rejected idea families
 
-365 entries from docs/TESTED_AND_REJECTED.md, newest first.
+366 entries from docs/TESTED_AND_REJECTED.md, newest first.
 
+- **2026-12-23 FOUNDRY W4 s-vix VIX / VXN / term-structure rules ...**
 - **2026-12-23 FOUNDRY wave 3 s-regime, pre-session regime switch over 17 foundry ...**
 - **2026-12-23 FOUNDRY W4 s-litfresh volatility-shock pause for LIT ...** · [[Zlarior (LIT)]]
 - **2026-12-23 FOUNDRY W4 s-tod T1 Afternoon trade toward the late extreme, ...**
