@@ -34,3 +34,9 @@ More than one can hold; the report says which carry the most weight.
 ## Fix ideas
 None tested before an addendum to this file is committed. Any fix is judged only by the LIT rule: pick on H1, check
 on H2, both better than live (net and PF); FRESH and 2021-25 shown, never used to pick.
+
+## Addendum A (committed after diagnostics 1-4, before any fix result)
+Diagnostics showed the London window ~45% more volatile in FRESH than H1/H2. One fix family, 2 variants, no others:
+- VS1.3 / VS1.5 "volatility-shock pause": no LIT setup on a trading day whose 20-day mean 02:00-08:00 ET range (prior
+  days only) is >= 1.3 / 1.5 x its 120-day mean (prior days only). Applied via run_x skip_keys (engine untouched).
+Pass = net $ and PF >= live in H1 AND in H2 (and not both equal). FRESH and 2021-25 reported, never used to pick.
