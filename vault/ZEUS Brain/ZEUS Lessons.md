@@ -71,7 +71,7 @@ _Built 2026-11-19 01:42, research/anatomy/explain.json._
 
 ## Rejected idea families
 
-366 entries from docs/TESTED_AND_REJECTED.md, newest first.
+375 entries from docs/TESTED_AND_REJECTED.md, newest first.
 
 - **2026-12-23 FOUNDRY W4 s-vix VIX / VXN / term-structure rules ...**
 - **2026-12-23 FOUNDRY wave 3 s-regime, pre-session regime switch over 17 foundry ...**
@@ -105,6 +105,15 @@ _Built 2026-11-19 01:42, research/anatomy/explain.json._
 - **2026-12-23 FOUNDRY W3 s-leadlag ES/NQ intermarket ...**
 - **2026-12-23 NIGHT d-skip, 16 pro sit-out rules on LIT + ATLAS ...** · [[Zlarior (LIT)]], [[ATLAS]]
 - **2026-12-23 FOUNDRY W4 s-litfilters m-study rules as extra LIT filters ...** · [[Zlarior (LIT)]]
+- **2026-12-23 FOUNDRY W4 s-london L1 Asia box break**
+- **2026-12-23 FOUNDRY W4 s-london L2 London trend >= 0.25 ATR, buy/sell the 50% ...**
+- **2026-12-23 FOUNDRY W4 s-london L3 London trend >= 0.25 ATR, with it at 09:30, ...**
+- **2026-12-23 FOUNDRY W4 s-london L5 Raschke first hour at 03:00: stop entry ...**
+- **2026-12-23 FOUNDRY W4 s-london L1E L1 + ES also closed beyond its own Asia box ...**
+- **2026-12-23 FOUNDRY W4 s-london L2E L2 + ES London move same side >= 0.25 ES ...**
+- **2026-12-23 FOUNDRY W4 s-london L3E L3 + ES London move same side >= 0.25 ES ...**
+- **2026-12-23 FOUNDRY W4 s-london L5E L5 + ES first hour closed the same ...**
+- **2026-12-23 FOUNDRY W4 s-london O1E s-overnight O1 exactly + ES London move ...**
 - **2026-12-22 FOUNDRY wave 2 s-trend C1**
 - **2026-12-22 FOUNDRY wave 2 s-trend C2**
 - **2026-12-22 FOUNDRY wave 2 s-trend C3**

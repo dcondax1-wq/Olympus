@@ -1,7 +1,7 @@
 {
  "v": 1,
  "asof": "2026-12-22T20:54:45-05:00",
- "total": 1502,
+ "total": 1503,
  "areas": [
   {
    "id": "markets",
@@ -18,7 +18,7 @@
   {
    "id": "research",
    "label": "Research",
-   "n": 389,
+   "n": 390,
    "new7": 26
   },
   {
@@ -122,5 +122,5 @@
    "day": "2026-12-22"
   }
  ],
- "headline": "Olympus' brain: 1,502 linked notes, 62 new this week. Latest: Dealers lean higher: 28,084.75 (equal highs (stops)) is the most likely visit at 60%, 27,675 the other way at 54%. Distance and volatility decide it, not the level type. No level reliably stops..."
+ "headline": "Olympus' brain: 1,503 linked notes, 62 new this week. Latest: Dealers lean higher: 28,084.75 (equal highs (stops)) is the most likely visit at 60%, 27,675 the other way at 54%. Distance and volatility decide it, not the level type. No level reliably stops..."
 }
