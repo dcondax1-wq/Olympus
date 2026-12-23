@@ -68,3 +68,10 @@ $1.90 per micro), trades/week.
 ## Prior work reused (not redone)
 research/foundry (auction OD / IBN / IBW, ict S8/S9 turtle soup, s-vwap, orb) tested several of these as stand-alone strategies:
 all failed the gauntlet. This lane asks a different question (WHERE each setup works); the playbook cites those results.
+
+## ADDENDUM A (after the first run, before any change to anything else)
+First run: OPEN_DRIVE fired 10 times in 5 years (5 in A, 5 in B): "never more than 1 tick back through the open" on 5m bars is
+almost never true. Kept as written (reported as "too few"), and ONE extra setup is added, in the same BH family:
+**OPEN_DRIVE_A**: 09:30-09:45 move from the RTH open >= 0.10 x ADR20 and the 09:30-09:45 opposite extreme no more than
+0.05 x ADR20 through the open -> with the move at 09:45, stop 1 tick beyond that opposite extreme, target 2R.
+(Same tolerance idea as research/foundry/auction OD.) Nothing else changed.
