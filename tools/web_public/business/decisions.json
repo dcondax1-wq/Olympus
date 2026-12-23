@@ -1,7 +1,7 @@
 {
  "v": 1,
  "kind": "olympus-decisions",
- "updated": "2026-12-21",
+ "updated": "2026-12-23",
  "note": "The Decide card (business/decide.js on the Board + ZEUS pages). Claude keeps this list. A tap only posts an owner note (POST /inbox/board on the PC link); Claude applies it next session by the CLAUDE.md rules, then sets status to yes / no / later / done. Nothing here changes a live setting.",
  "items": [
   {
@@ -1033,6 +1033,24 @@
    "added": "2026-12-22",
    "risk": "On the one real Jan-Jun history it made a bit less ($18.3k vs $19.5k); the gain is pass odds, not raw profit. 2021-25 still loses on Rapid at any size.",
    "recommend_why": "Claude's pick: yes (small, proven, risk-reducing size cut)."
+  },
+  {
+   "id": "atlas-funded-room-02",
+   "question": "When trading is back on: risk 20% of the room per trade on the ATLAS funded 25K instead of 40% (about half size)?",
+   "why": "Pre-registered test 12-23 (research/foundry/s-size/RESULT.md, MFFU payout sim with costs and your fees): better in all 3 periods, +$29 / +$24 / +$7 a month vs today.",
+   "impact": "Funded accounts lost per 6 months 0.24 -> 0 (Jan-Jun), 0.30 -> 0 (Jul-Dec), 1.21 -> 0.53 (2021-25). First-payout odds 92% -> 96% and 74% -> 81%. January from today ($429, $546 room): blow-up odds 7% -> 0%, first payout about the same (31% -> 30%).",
+   "impact_usd": 29,
+   "options": [
+    "yes",
+    "no",
+    "later"
+   ],
+   "status": "open",
+   "source": "research/foundry/s-size/RESULT.md",
+   "applies": "YES = Claude changes only the ATLAS funded size setting after hours, once trading is back on by your words. Evals keep 40%. Nothing changes while trading is OFF.",
+   "added": "2026-12-23",
+   "risk": "One price history (simulated paths); the bot's streak rules are not in the sim. The gain is mostly fewer blown funded accounts, not more profit.",
+   "recommend_why": "Claude's pick: yes (protects the one funded account; costs nothing in payout odds)."
   }
  ],
  "triage_note": "2026-11-23 triage (research/handoff/2026-11-23/DECISIONS.md): 2 live decisions; 5 merged / retired (status superseded, superseded_by points to the card or study that replaced them), 3 waiting on an outside answer or an account stage, 2 later. Nothing deleted, nothing live changed."
