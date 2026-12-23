@@ -1,0 +1,53 @@
+{
+ "id": "foundry_forward_rg_main",
+ "strategy": "RG-MAIN regime switch (s-regime PREREG 17e7c779)",
+ "start": "2026-12-23",
+ "data_complete_through": "2026-12-22",
+ "asof": "2026-12-23T03:23:49+00:00",
+ "risk_usd": 250.0,
+ "costs": "$1.90 per micro round trip + 1 tick every fill (each lane's own simulator)",
+ "decision": {
+  "card_at": 40,
+  "yes_if": "net > 0 AND PF >= 1.15 AND forward random-day placebo p < 0.10 (day classes permuted over the forward days, all member trades of those days, 1000 draws)",
+  "net_min": 0.0,
+  "pf_min": 1.15,
+  "placebo_p_max": 0.1,
+  "early_reject": {
+   "min_trades": 20,
+   "net_at_or_below": -2000.0
+  },
+  "deadline": "2027-12-31",
+  "deadline_min_trades": 30,
+  "after": "PASS -> a yes/no card for the owner via the lead (paper first; never a live change by itself; the red team's prop result stands: ~5% eval payout odds at $250/$500 risk). FAIL -> rejected for good (docs/TESTED_AND_REJECTED.md line), never re-tuned."
+ },
+ "sha256": {
+  "classifier": "cda815a469b4c54af436ed9fd517c1954fde2525b75d9983d478af6ae478e0e0",
+  "book": "37173b9d7bad4ae7d591ff5a4c72394ff76a83960f0d1351e6dfb3fd5a066aa8",
+  "ict": "403e3fa07fe33fcbb7dfb2d1d9c04efb854a39150a957bd23160126930cf40fd",
+  "auction": "e6f4af75e80cb2ca49ea8791729f7e9c096d6cdc585b73169d63d1f3c02b9a6e",
+  "orb": "c02563eb2533980ec19885741aab2d09cf76937a65410428636e29ecfece9fd0",
+  "WVB": "8d32d73275964de6ac83f7a19fd93715ed799fbe1c691114ebf5e12ba216c454",
+  "s-trend": "7cc99cbdd5a6db5809904bdd46999530272288c8c89a51d0ef6b7f8cadb2605a",
+  "N5": "a8e8b7c7764077f9c932843367dcd22c7572c24f089563b7b93d4abcec3e7518",
+  "s-volume-W5": "8f334b19b382ac0780cbc4229378bd2e559b0b5dd8f3ff8c5e2bfa5f1bb4da42",
+  "simulator": "59c2d1dc45a297d22dbe5e2f700fb3c9157cd267419b333890599c700255ae75"
+ },
+ "forward_trades": 0,
+ "wins": 0,
+ "net_usd": 0.0,
+ "pf": null,
+ "pf_all_wins": false,
+ "placebo_p_time": null,
+ "status": "RUNNING",
+ "why": "0 of 40 forward trades",
+ "forward_days": [],
+ "class_counts": {},
+ "rate_per_week": {
+  "2021_25": 3.5,
+  "2026": 3.0
+ },
+ "weeks_to_card_2026_rate": 13.3,
+ "prop_note": "WVB holds up to 5 days (no MFFU account allows it); the other 16 members are intraday",
+ "trades": [],
+ "orders": "never: paper log only"
+}
