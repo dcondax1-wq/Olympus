@@ -1,0 +1,51 @@
+{
+ "id": "foundry_forward_s_opendrive",
+ "strategy": "Opening drive (d-native OD-N template = d-playbook OPEN_DRIVE_A, 2R)",
+ "start": "2026-12-23",
+ "data_complete_through": "2026-12-22",
+ "asof": "2026-12-23T11:51:46+00:00",
+ "risk_usd": 250.0,
+ "costs": "$1.90 per micro round trip + 1 tick every fill (d-native engine)",
+ "decision": {
+  "card_at": 40,
+  "yes_if": "net > 0 AND PF >= 1.15 AND forward placebo p < 0.10 for BOTH random side and random time (d-native engine.placebo on the forward signals only, 1000 draws each)",
+  "net_min": 0.0,
+  "pf_min": 1.15,
+  "placebo_p_max": 0.1,
+  "early_reject": {
+   "min_trades": 20,
+   "net_at_or_below": -2000.0
+  },
+  "deadline": "2027-12-31",
+  "deadline_min_trades": 30,
+  "after": "PASS -> a yes/no card for the owner via the lead (paper first; never a live change by itself; live still needs CLAUDE.md's proof). FAIL -> rejected for good (docs/TESTED_AND_REJECTED.md line), never re-tuned."
+ },
+ "sha256": {
+  "rule": "8c7d32dc566e359d220fd0569847d483aaa61c7f068a3bc592a98338fa6d1a00",
+  "simulator": "6c3e5adb4036a3febffba893ba7f589f8e366b10632349e6acffcd30bd53150c",
+  "watch_orbc": "2f530b83736cd0314a7b1b9817398d6f3399457305a0afe7fe46b8d5c86c4250"
+ },
+ "forward_trades": 0,
+ "wins": 0,
+ "net_usd": 0.0,
+ "pf": null,
+ "pf_all_wins": false,
+ "placebo_p_side_time": null,
+ "status": "RUNNING",
+ "why": "0 of 40 forward trades",
+ "forward_days": [],
+ "rate_per_week": {
+  "2021_25": 1.46,
+  "2026": 1.16
+ },
+ "weeks_to_card": 30.8,
+ "watch_orbc": {
+  "note": "ORB-C native (Crabel stretch ORB): failed CG-1 on Jul-Oct (-$417); logged only, no decision",
+  "trades": 0,
+  "net_usd": 0.0,
+  "pf": null
+ },
+ "red_team": "research/foundry/s-opendrive-fwd/RESULT.md",
+ "trades": [],
+ "orders": "never: paper log only"
+}
