@@ -64,6 +64,9 @@ _backtest = the bot's rules replayed on futures data (costs in); paper / live = 
 
 ## Tested and rejected
 
+> [!failure]- 2026-12-23 FOUNDRY W5 s-atlas-sr ATLAS S/R member ALONE on the ATLAS funded ...
+> 2026-12-23 FOUNDRY W5 s-atlas-sr ATLAS S/R member ALONE on the ATLAS funded 25K vs full ATLAS (`research/foundry/s-atlas-sr/`, PREREG 1bf8ea83, picked after looking at s-atlas-native's 9 rows; same entries/sim, $250 a trade, costs in): net 2021-25 / 2026 H1 / Jul-Oct / fresh $4,522 / $5,438 / $1,208 / $695 vs full ATLAS $19,000 / $21,326 / $4,884 / $5,000 (live rule FAIL x3); funded 25K 2026 days first payout 90% vs 78%, blown 6 mo 12% vs 24%, but owner $264 vs $352 a month, 39 vs 22 days to the first payout; Jul-Dec days 70% vs 73%, $114 vs $262. CG-1 FAIL (es). NO. (Full ATLAS hits the Builder 50% best-day rule at the $1,350 line in 96% of accounts: one big VIX-target day.)
+
 > [!failure]- 2026-12-23 FOUNDRY W5 s-atlas-native BOOK native A
 > 2026-12-23 FOUNDRY W5 s-atlas-native BOOK native A (each ATLAS member with its practitioners' exits: EMA half at the pre-pullback high + 3 ATR chandelier, MACD half at EMA26 + Elder channel, S/R half at the range midpoint + other side) (`research/foundry/s-atlas-native/`, PREREG d3853299, same live-route entries, only exits differ, $250 a trade, costs in; net 2021-25 / 2026H1 / Jul1-Oct16 / fresh vs today's template $19,000 / $21,326 / $4,884 / $5,000): -$10,600 / +$8,946 / +$802 / +$1,246, PF 0.92 / 1.90 / 1.16; funded 25K 1st payout (2026 days) 58% vs 77%. CG-1 FAIL (periods, sharpe, es, neighbours). NO.
 

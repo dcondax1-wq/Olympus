@@ -71,8 +71,9 @@ _Built 2026-11-19 01:42, research/anatomy/explain.json._
 
 ## Rejected idea families
 
-388 entries from docs/TESTED_AND_REJECTED.md, newest first.
+389 entries from docs/TESTED_AND_REJECTED.md, newest first.
 
+- **2026-12-23 FOUNDRY W5 s-atlas-sr ATLAS S/R member ALONE on the ATLAS funded ...** · [[ATLAS]]
 - **2026-12-23 FOUNDRY W5 s-freq d-playbook leans as intraday rules, CG-1 FAILS ...**
 - **2026-12-23 FOUNDRY W5 s-atlas-native BOOK native A** · [[ATLAS]]
 - **2026-12-23 FOUNDRY W5 s-atlas-native BOOK native B** · [[ATLAS]]
