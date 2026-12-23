@@ -4,7 +4,7 @@ research/writeups/win-loss-anatomy-2026-11-18.md).
      $ words, the ZEUS Lab kind "anatomy" validation; the trade-path facts on a tiny made-up bar set (MFE / MAE and the minutes to
      each, after the exit: the target later, +1R, the next 30 / 60 minutes, "a stop 50% wider")
   b. page_doc on a small made-up study: plain words with $, every bot card complete, hidden bots left out
-  c. the committed files agree: research/anatomy/*.json (631 Zlarior / 1,288 ATLAS trades), why.json = the study + the tested rules,
+  c. the committed files agree: research/anatomy/*.json (631 Zlarior / 1,272 ATLAS trades), why.json = the study + the tested rules,
      the 4 rules registered in the ZEUS Lab (valid, runnable), no account ids / emails, BLITZ absent while it is hidden
   d. the page: AGORA look (theme #14110e, agora.css, a11y), text only through textContent, it reads only why.json, no outside
      address, the static AGORA audit has no hard FAIL for the app
@@ -169,8 +169,8 @@ def part_b():
 # ------------------------------------------------------------------------------------------------ c. the committed files
 def part_c():
     T = {b: W.load_rows(b) for b in W.BOTS}
-    check("c. per-trade tables: Zlarior 631 (= run lit_live), ATLAS 1,288 account trades, BLITZ 2026 + 2021-25",
-          len(T["lit"]) == 631 and len(T["atlas"]) == 1288 and sum(1 for r in T["blitz"] if r["span"] in ("H1", "H2")) >= 320,
+    check("c. per-trade tables: Zlarior 631 (= run lit_live), ATLAS 1,272 account trades (16 same-bar doubles dropped at the source 12-23), BLITZ 2026 + 2021-25",
+          len(T["lit"]) == 631 and len(T["atlas"]) == 1272 and sum(1 for r in T["blitz"] if r["span"] in ("H1", "H2")) >= 320,
           {b: len(v) for b, v in T.items()})
     need = ("mfe_r", "mae_r", "mfe_usd", "mae_usd", "t_mfe", "t_mae", "mins", "exit", "session", "dow", "vix_band", "rng_atr", "gap18",
             "pd_tgt_r", "d1", "h1", "er5", "news_next", "news_in", "post_best_r", "after60_r")

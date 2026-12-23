@@ -1,0 +1,399 @@
+{
+ "by_bot": {
+  "ATLAS": {
+   "fills": 29,
+   "micros": 37,
+   "mean": -11.2,
+   "median": 0.0,
+   "worst": 30.0,
+   "best": -117.0,
+   "share_worse_than_bt": 0.48,
+   "usd": -155.46,
+   "usd_per_micro": -4.2
+  },
+  "LIT": {
+   "fills": 7,
+   "micros": 15,
+   "mean": 8.5,
+   "median": 0.0,
+   "worst": 54.0,
+   "best": -3.0,
+   "share_worse_than_bt": 0.43,
+   "usd": 35.52,
+   "usd_per_micro": 2.37
+  }
+ },
+ "atlas_by_member": {
+  "EMA": {
+   "fills": 10,
+   "micros": 13,
+   "mean": 12.1,
+   "median": 10.5,
+   "worst": 30.0,
+   "best": -2.0,
+   "share_worse_than_bt": 0.9,
+   "usd": 75.02,
+   "usd_per_micro": 5.77
+  },
+  "MACD": {
+   "fills": 14,
+   "micros": 18,
+   "mean": -18.4,
+   "median": -1.0,
+   "worst": 15.0,
+   "best": -117.0,
+   "share_worse_than_bt": 0.36,
+   "usd": -121.0,
+   "usd_per_micro": -6.72
+  },
+  "S/R": {
+   "fills": 5,
+   "micros": 6,
+   "mean": -37.5,
+   "median": -33.0,
+   "worst": -31.0,
+   "best": -47.0,
+   "share_worse_than_bt": 0.0,
+   "usd": -109.48,
+   "usd_per_micro": -18.25
+  }
+ },
+ "by_lane": {
+  "ATLAS|atlas25f": {
+   "fills": 10,
+   "micros": 14,
+   "mean": -7.0,
+   "median": 5.5,
+   "worst": 30.0,
+   "best": -117.0,
+   "share_worse_than_bt": 0.7,
+   "usd": -16.5,
+   "usd_per_micro": -1.18
+  },
+  "ATLAS|rapid2": {
+   "fills": 2,
+   "micros": 2,
+   "mean": -16.5,
+   "median": -16.5,
+   "worst": 14.0,
+   "best": -47.0,
+   "share_worse_than_bt": 0.5,
+   "usd": -16.5,
+   "usd_per_micro": -8.25
+  },
+  "ATLAS|rapid25": {
+   "fills": 3,
+   "micros": 3,
+   "mean": -5.3,
+   "median": -3.0,
+   "worst": 20.0,
+   "best": -33.0,
+   "share_worse_than_bt": 0.33,
+   "usd": -8.0,
+   "usd_per_micro": -2.67
+  },
+  "ATLAS|z25k2": {
+   "fills": 7,
+   "micros": 7,
+   "mean": -15.7,
+   "median": -2.0,
+   "worst": 8.0,
+   "best": -71.0,
+   "share_worse_than_bt": 0.29,
+   "usd": -55.0,
+   "usd_per_micro": -7.86
+  },
+  "ATLAS|z50k": {
+   "fills": 7,
+   "micros": 11,
+   "mean": -13.6,
+   "median": -1.0,
+   "worst": 12.0,
+   "best": -86.0,
+   "share_worse_than_bt": 0.43,
+   "usd": -59.46,
+   "usd_per_micro": -5.41
+  },
+  "LIT|z25k2": {
+   "fills": 2,
+   "micros": 3,
+   "mean": -1.5,
+   "median": -1.5,
+   "worst": 0.0,
+   "best": -3.0,
+   "share_worse_than_bt": 0.0,
+   "usd": -1.5,
+   "usd_per_micro": -0.5
+  },
+  "LIT|z50k": {
+   "fills": 5,
+   "micros": 12,
+   "mean": 12.5,
+   "median": 3.0,
+   "worst": 54.0,
+   "best": 0.0,
+   "share_worse_than_bt": 0.6,
+   "usd": 37.02,
+   "usd_per_micro": 3.08
+  }
+ },
+ "by_bucket": {
+  "ATLAS|London 02-05": {
+   "fills": 20,
+   "micros": 26,
+   "mean": 6.3,
+   "median": 6.5,
+   "worst": 30.0,
+   "best": -6.0,
+   "share_worse_than_bt": 0.65,
+   "usd": 80.02,
+   "usd_per_micro": 3.08
+  },
+  "ATLAS|NY 09:35-11": {
+   "fills": 5,
+   "micros": 6,
+   "mean": -37.5,
+   "median": -33.0,
+   "worst": -31.0,
+   "best": -47.0,
+   "share_worse_than_bt": 0.0,
+   "usd": -109.48,
+   "usd_per_micro": -18.25
+  },
+  "ATLAS|NY open bar 09:30": {
+   "fills": 3,
+   "micros": 3,
+   "mean": -91.3,
+   "median": -86.0,
+   "worst": -71.0,
+   "best": -117.0,
+   "share_worse_than_bt": 0.0,
+   "usd": -137.0,
+   "usd_per_micro": -45.67
+  },
+  "ATLAS|pre-NY 05-09:30": {
+   "fills": 1,
+   "micros": 2,
+   "mean": 11.0,
+   "median": 11.0,
+   "worst": 11.0,
+   "best": 11.0,
+   "share_worse_than_bt": 1.0,
+   "usd": 11.0,
+   "usd_per_micro": 5.5
+  },
+  "LIT|London 02-05": {
+   "fills": 5,
+   "micros": 11,
+   "mean": 10.2,
+   "median": 0.0,
+   "worst": 54.0,
+   "best": -3.0,
+   "share_worse_than_bt": 0.2,
+   "usd": 25.5,
+   "usd_per_micro": 2.32
+  },
+  "LIT|pre-NY 05-09:30": {
+   "fills": 2,
+   "micros": 4,
+   "mean": 4.3,
+   "median": 4.3,
+   "worst": 5.7,
+   "best": 3.0,
+   "share_worse_than_bt": 1.0,
+   "usd": 10.02,
+   "usd_per_micro": 2.5
+  }
+ },
+ "atlas_excl_0930": {
+  "fills": 26,
+  "micros": 34,
+  "mean": -1.9,
+  "median": 1.5,
+  "worst": 30.0,
+  "best": -47.0,
+  "share_worse_than_bt": 0.54,
+  "usd": -18.46,
+  "usd_per_micro": -0.54
+ },
+ "atlas_excl_0930_and_1204": {
+  "fills": 21,
+  "micros": 28,
+  "mean": 6.5,
+  "median": 7.0,
+  "worst": 30.0,
+  "best": -6.0,
+  "share_worse_than_bt": 0.67,
+  "usd": 91.02,
+  "usd_per_micro": 3.25
+ },
+ "atlas_per_signal": [
+  {
+   "day": "2026-11-06",
+   "hm": "04:00",
+   "n": 1,
+   "mean": 9.0,
+   "lo": 9.0,
+   "hi": 9.0,
+   "adv": 8.5,
+   "fav": 14.0,
+   "close": -12.0
+  },
+  {
+   "day": "2026-11-17",
+   "hm": "08:20",
+   "n": 1,
+   "mean": 11.0,
+   "lo": 11.0,
+   "hi": 11.0,
+   "adv": 6.0,
+   "fav": 23.0,
+   "close": -13.75
+  },
+  {
+   "day": "2026-11-18",
+   "hm": "04:50",
+   "n": 1,
+   "mean": 15.0,
+   "lo": 15.0,
+   "hi": 15.0,
+   "adv": 10.5,
+   "fav": 2.75,
+   "close": 2.5
+  },
+  {
+   "day": "2026-12-02",
+   "hm": "02:30",
+   "n": 4,
+   "mean": -0.75,
+   "lo": -3.0,
+   "hi": 2.0,
+   "adv": 1.75,
+   "fav": 8.75,
+   "close": -7.25
+  },
+  {
+   "day": "2026-12-04",
+   "hm": "10:15",
+   "n": 5,
+   "mean": -37.5,
+   "lo": -47.0,
+   "hi": -31.0,
+   "adv": 3.25,
+   "fav": 44.5,
+   "close": -29.75
+  },
+  {
+   "day": "2026-12-09",
+   "hm": "03:05",
+   "n": 5,
+   "mean": 16.1,
+   "lo": 7.0,
+   "hi": 30.0,
+   "adv": 8.5,
+   "fav": 3.25,
+   "close": 3.75
+  },
+  {
+   "day": "2026-12-09",
+   "hm": "09:30",
+   "n": 3,
+   "mean": -91.33,
+   "lo": -117.0,
+   "hi": -71.0,
+   "adv": 9.75,
+   "fav": 98.25,
+   "close": -98.0
+  },
+  {
+   "day": "2026-12-15",
+   "hm": "03:50",
+   "n": 3,
+   "mean": 6.67,
+   "lo": -2.0,
+   "hi": 12.0,
+   "adv": 4.0,
+   "fav": 4.25,
+   "close": -0.5
+  },
+  {
+   "day": "2026-12-17",
+   "hm": "02:00",
+   "n": 3,
+   "mean": 1.33,
+   "lo": -4.0,
+   "hi": 8.0,
+   "adv": 11.25,
+   "fav": 4.5,
+   "close": 7.0
+  },
+  {
+   "day": "2026-12-21",
+   "hm": "03:20",
+   "n": 3,
+   "mean": 0.33,
+   "lo": -6.0,
+   "hi": 6.0,
+   "adv": 5.25,
+   "fav": 4.0,
+   "close": -0.25
+  }
+ ],
+ "atlas_signal_mean": {
+  "signals": 10,
+  "mean_of_signal_means": -7.0,
+  "median_of_signal_means": 4.0,
+  "spread_inside_one_signal_ticks_median": 12.0
+ },
+ "corr_slip_vs_adverse_run": 0.95,
+ "dec9_send_vs_slip": [
+  {
+   "hm": "03:05",
+   "lane": "atlas25f",
+   "send_s_after_open": 5.0,
+   "slip_ticks": 30.0
+  },
+  {
+   "hm": "03:05",
+   "lane": "rapid2",
+   "send_s_after_open": 6.9,
+   "slip_ticks": 14.0
+  },
+  {
+   "hm": "03:05",
+   "lane": "rapid25",
+   "send_s_after_open": 6.1,
+   "slip_ticks": 20.0
+  },
+  {
+   "hm": "03:05",
+   "lane": "z25k2",
+   "send_s_after_open": 14.8,
+   "slip_ticks": 7.0
+  },
+  {
+   "hm": "03:05",
+   "lane": "z50k",
+   "send_s_after_open": 3.2,
+   "slip_ticks": 9.52
+  },
+  {
+   "hm": "09:30",
+   "lane": "atlas25f",
+   "send_s_after_open": 5.1,
+   "slip_ticks": -117.0
+  },
+  {
+   "hm": "09:30",
+   "lane": "z25k2",
+   "send_s_after_open": 15.0,
+   "slip_ticks": -71.0
+  },
+  {
+   "hm": "09:30",
+   "lane": "z50k",
+   "send_s_after_open": 3.7,
+   "slip_ticks": -86.0
+  }
+ ]
+}

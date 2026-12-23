@@ -1,0 +1,77 @@
+F25 MAIN   P0s  pay 27% d24.0 blow 73% $61/mo n0.46 jan18 10%
+F25 MAIN   P0x  pay 27% d24.0 blow 73% $61/mo n0.46 jan18 10%
+F25 MAIN   P0   pay 24% d23.0 blow 76% $53/mo n0.4 jan18 9%
+F25 MAIN   P1   pay 23% d22.0 blow 77% $32/mo n0.24 jan18 9%
+F25 MAIN   P2   pay 33% d12.0 blow 67% $73/mo n0.68 jan18 24%
+F25 MAIN   P3   pay 28% d36.0 blow 67% $56/mo n0.44 jan18 6%
+F25 MAIN   P4   pay 24% d23.0 blow 76% $53/mo n0.4 jan18 9%
+F25 MAIN   P5   pay 37% d19.0 blow 63% $85/mo n0.78 jan18 18%
+F25 RECENT P0s  pay 78% d22.0 blow 22% $358/mo n2.71 jan18 31%
+F25 RECENT P0x  pay 78% d22.0 blow 22% $358/mo n2.71 jan18 31%
+F25 RECENT P0   pay 76% d22.0 blow 23% $350/mo n2.65 jan18 31%
+F25 RECENT P1   pay 77% d21.0 blow 23% $125/mo n0.96 jan18 32%
+F25 RECENT P2   pay 74% d14.0 blow 26% $285/mo n2.42 jan18 50%
+F25 RECENT P3   pay 83% d25.5 blow 17% $353/mo n2.69 jan18 26%
+F25 RECENT P4   pay 76% d22.0 blow 23% $350/mo n2.65 jan18 31%
+F25 RECENT P5   pay 82% d17.0 blow 18% $337/mo n2.85 jan18 44%
+B25 MAIN   P0s  pay 10% d34.0 blow 89% $24/mo n0.18 jan18 1%
+B25 MAIN   P0x  pay 10% d34.0 blow 89% $24/mo n0.18 jan18 1%
+B25 MAIN   P0   pay 9% d34.0 blow 90% $21/mo n0.16 jan18 1%
+B25 MAIN   P1   pay 10% d34.0 blow 90% $13/mo n0.1 jan18 2%
+B25 MAIN   P2   pay 12% d21.5 blow 88% $25/mo n0.23 jan18 4%
+B25 MAIN   P3   pay 11% d46.5 blow 87% $21/mo n0.16 jan18 1%
+B25 MAIN   P4   pay 9% d34.0 blow 90% $21/mo n0.16 jan18 1%
+B25 MAIN   P5   pay 14% d27.0 blow 86% $32/mo n0.3 jan18 4%
+B25 RECENT P0s  pay 63% d36.0 blow 36% $287/mo n2.17 jan18 6%
+B25 RECENT P0x  pay 63% d36.0 blow 36% $287/mo n2.17 jan18 6%
+B25 RECENT P0   pay 60% d35.0 blow 40% $268/mo n2.03 jan18 7%
+B25 RECENT P1   pay 59% d34.0 blow 40% $98/mo n0.75 jan18 7%
+B25 RECENT P2   pay 58% d27.0 blow 42% $220/mo n1.88 jan18 13%
+B25 RECENT P3   pay 65% d38.5 blow 35% $276/mo n2.11 jan18 6%
+B25 RECENT P4   pay 60% d35.0 blow 40% $269/mo n2.04 jan18 7%
+B25 RECENT P5   pay 64% d31.0 blow 36% $263/mo n2.22 jan18 10%
+B50 MAIN   P0s  pay 11% d32.0 blow 89% $52/mo n0.2 jan18 2%
+B50 MAIN   P0x  pay 11% d32.0 blow 89% $52/mo n0.2 jan18 2%
+B50 MAIN   P0   pay 10% d31.0 blow 90% $46/mo n0.18 jan18 2%
+B50 MAIN   P1   pay 10% d30.0 blow 90% $28/mo n0.11 jan18 2%
+B50 MAIN   P2   pay 13% d20.0 blow 87% $58/mo n0.27 jan18 6%
+B50 MAIN   P3   pay 11% d43.0 blow 87% $43/mo n0.16 jan18 1%
+B50 MAIN   P4   pay 10% d31.0 blow 90% $46/mo n0.18 jan18 2%
+B50 MAIN   P5   pay 15% d25.0 blow 85% $69/mo n0.32 jan18 4%
+B50 RECENT P0s  pay 63% d31.0 blow 37% $592/mo n2.24 jan18 10%
+B50 RECENT P0x  pay 63% d31.0 blow 37% $592/mo n2.24 jan18 10%
+B50 RECENT P0   pay 57% d30.0 blow 43% $541/mo n2.05 jan18 9%
+B50 RECENT P1   pay 56% d30.0 blow 44% $172/mo n0.67 jan18 10%
+B50 RECENT P2   pay 55% d22.0 blow 46% $399/mo n1.7 jan18 18%
+B50 RECENT P3   pay 61% d37.0 blow 39% $507/mo n1.93 jan18 7%
+B50 RECENT P4   pay 57% d30.0 blow 43% $540/mo n2.05 jan18 9%
+B50 RECENT P5   pay 64% d28.0 blow 36% $505/mo n2.14 jan18 15%
+R25 MAIN   P0s  pay 3% d59.0 blow 80% $14/mo n0.09 jan18 0%
+R25 MAIN   P0x  pay 3% d59.0 blow 80% $14/mo n0.09 jan18 0%
+R25 MAIN   P0   pay 2% d56.0 blow 83% $12/mo n0.08 jan18 0%
+R25 MAIN   P1   pay 3% d57.0 blow 83% $12/mo n0.07 jan18 0%
+R25 MAIN   P2   pay 9% d31.0 blow 91% $47/mo n0.27 jan18 1%
+R25 MAIN   P3   pay 2% d58.0 blow 63% $8/mo n0.05 jan18 0%
+R25 MAIN   P4   pay 2% d56.0 blow 83% $12/mo n0.08 jan18 0%
+R25 MAIN   P5   pay 10% d45.0 blow 77% $48/mo n0.28 jan18 0%
+R25 RECENT P0s  pay 46% d56.0 blow 34% $847/mo n5.03 jan18 0%
+R25 RECENT P0x  pay 46% d56.0 blow 34% $847/mo n5.03 jan18 0%
+R25 RECENT P0   pay 43% d56.0 blow 37% $786/mo n4.66 jan18 0%
+R25 RECENT P1   pay 43% d55.0 blow 37% $789/mo n4.68 jan18 0%
+R25 RECENT P2   pay 54% d36.0 blow 46% $971/mo n5.75 jan18 3%
+R25 RECENT P3   pay 39% d57.0 blow 25% $714/mo n4.23 jan18 0%
+R25 RECENT P4   pay 43% d56.0 blow 37% $786/mo n4.66 jan18 0%
+R25 RECENT P5   pay 62% d43.0 blow 32% $1104/mo n6.55 jan18 2%
+NOW ('P0', 'MAIN') {'p_first_jan': 0.142, 'p_second_jan': 0.004, 'p_blown_jan': 0.688, 'owner_jan': 101.0}
+NOW ('P0', 'RECENT') {'p_first_jan': 0.42, 'p_second_jan': 0.034, 'p_blown_jan': 0.308, 'owner_jan': 325.0}
+NOW ('P1', 'MAIN') {'p_first_jan': 0.136, 'p_second_jan': 0.001, 'p_blown_jan': 0.686, 'owner_jan': 96.0}
+NOW ('P1', 'RECENT') {'p_first_jan': 0.419, 'p_second_jan': 0.019, 'p_blown_jan': 0.307, 'owner_jan': 314.0}
+NOW ('P2', 'MAIN') {'p_first_jan': 0.334, 'p_second_jan': 0.068, 'p_blown_jan': 0.673, 'owner_jan': 224.0}
+NOW ('P2', 'RECENT') {'p_first_jan': 0.595, 'p_second_jan': 0.189, 'p_blown_jan': 0.319, 'owner_jan': 451.0}
+NOW ('P3', 'MAIN') {'p_first_jan': 0.163, 'p_second_jan': 0.003, 'p_blown_jan': 0.425, 'owner_jan': 100.0}
+NOW ('P3', 'RECENT') {'p_first_jan': 0.449, 'p_second_jan': 0.026, 'p_blown_jan': 0.115, 'owner_jan': 299.0}
+NOW ('P4', 'MAIN') {'p_first_jan': 0.142, 'p_second_jan': 0.004, 'p_blown_jan': 0.688, 'owner_jan': 101.0}
+NOW ('P4', 'RECENT') {'p_first_jan': 0.42, 'p_second_jan': 0.035, 'p_blown_jan': 0.308, 'owner_jan': 325.0}
+NOW ('P5', 'MAIN') {'p_first_jan': 0.284, 'p_second_jan': 0.031, 'p_blown_jan': 0.404, 'owner_jan': 166.0}
+NOW ('P5', 'RECENT') {'p_first_jan': 0.564, 'p_second_jan': 0.136, 'p_blown_jan': 0.123, 'owner_jan': 394.0}
+s-funded rc=0 secs=11

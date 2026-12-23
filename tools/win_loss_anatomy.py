@@ -6,7 +6,7 @@ data/account_b.json are hashed before and after `rules`). Nothing is re-implemen
 backtests, costs in:
   Zlarior (LIT)  tools/lit_edge.ctx()["T"] = run lit_live (the live loop's backtest, 631 trades: 2026 on true 1m fills,
                  2021-25 on 5m), the LIT size rule ($800 up to a 20-pt stop), its 57 entry facts (research/lab/trade_intel.json).
-  ATLAS          tools/atlas.account_units(BASE) = the EMA / MACD / S-R members after the account-B no-hedge rules (1,288
+  ATLAS          tools/atlas.account_units(BASE) = the EMA / MACD / S-R members after the account-B no-hedge rules (1,272
                  trades 2021-26), facts of tools/atlas_deep.feats, $ at a fixed $250 a trade (the funded 25K size).
   BLITZ          tools/scalp_na_lib.lines(prng >= 0.8) = the live BLITZ rule (2026 on 1m: na_best_trades.json, 329 of its 330
                  trades sit on a bar of the LIT 1m set; 2021-25 on 5m), $ at its research size ($150 a trade, at least 1
@@ -497,7 +497,21 @@ def atlas_rows(K: Mkt) -> list:
                   "s_trend": f["trend"], "s_k_today": f["k_today"], "s_lit_same_open": f["lit_same_open"],
                   "s_lit_won_other": f["lit_won_other"], "s_mem_same_lost": f["mem_same_lost"], "s_setup": t.get("setup")})
         rows.append(r)
-    return rows
+    return one_per_entry(rows)
+
+
+def one_per_entry(rows: list) -> list:
+    """Live ATLAS holds ONE position (engine/account_b: the first member in the order EMA > MACD > S/R whose signal passes
+    is routed, at most one order a bar). account_units lists every member, so two members on the same bar gave two rows
+    (16 in the 2026-11-19 build, d-pm audit item 11). Keep the first row per entry_t: U is sorted (entry_t, member order),
+    so that is the member live would have routed. Fixed at the source 2026-12-23 (lane s-fills)."""
+    seen, out = set(), []
+    for r in rows:
+        if int(r["entry_t"]) in seen:
+            continue
+        seen.add(int(r["entry_t"]))
+        out.append(r)
+    return out
 
 
 def blitz_rows(K: Mkt) -> list:
