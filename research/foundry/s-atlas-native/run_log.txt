@@ -1,0 +1,14 @@
+EMA-T ['placebo', 'es'] [5571.0, 8368.0, 3852.0, 2134.0] {'side': {'actual': 19925.0, 'p': 0.0647, 'shuffle_median': 6855.0}, 'time': {'actual': 19925.0, 'p': 0.0299, 'shuffle_median': 1683.0}}
+EMA-A ['periods', 'placebo', 'sharpe', 'es', 'neighbours', 'month_share'] [-12790.0, 4492.0, 1496.0, 423.0] {'side': {'actual': -6379.0, 'p': 0.2687, 'shuffle_median': -9034.0}, 'time': {'actual': -6379.0, 'p': 0.5323, 'shuffle_median': -6133.0}}
+EMA-B ['periods', 'placebo', 'sharpe', 'es', 'neighbours'] [-7185.0, 9215.0, 990.0, -1791.0] {'side': {'actual': 1229.0, 'p': 0.0896, 'shuffle_median': -7490.0}, 'time': {'actual': 1229.0, 'p': 0.0697, 'shuffle_median': -11978.0}}
+MD-T ['placebo'] [8616.0, 9879.0, 394.0, 1376.0] {'side': {'actual': 20264.0, 'p': 0.0597, 'shuffle_median': 6835.0}, 'time': {'actual': 20264.0, 'p': 0.0398, 'shuffle_median': 2008.0}}
+MD-A ['periods', 'placebo', 'sharpe', 'es'] [1359.0, 868.0, -908.0, 38.0] {'side': {'actual': 1357.0, 'p': 0.2985, 'shuffle_median': -516.0}, 'time': {'actual': 1357.0, 'p': 0.0199, 'shuffle_median': -7584.0}}
+MD-B ['periods', 'placebo', 'sharpe', 'es', 'neighbours', 'month_share'] [-2702.0, 1686.0, -900.0, -66.0] {'side': {'actual': -1982.0, 'p': 0.2537, 'shuffle_median': -4318.0}, 'time': {'actual': -1982.0, 'p': 0.3582, 'shuffle_median': -4341.0}}
+SR-T ['es'] [4522.0, 5438.0, 1208.0, 695.0] {'side': {'actual': 11863.0, 'p': 0.005, 'shuffle_median': -3458.0}, 'time': {'actual': 11863.0, 'p': 0.005, 'shuffle_median': -11653.0}}
+SR-A ['sharpe', 'es'] [3131.0, 3553.0, 384.0, 528.0] {'side': {'actual': 7596.0, 'p': 0.01, 'shuffle_median': -3139.0}, 'time': {'actual': 7596.0, 'p': 0.005, 'shuffle_median': -10048.0}}
+SR-B ['periods', 'sharpe', 'es', 'neighbours'] [3799.0, 4002.0, -94.0, 286.0] {'side': {'actual': 7993.0, 'p': 0.0199, 'shuffle_median': -3531.0}, 'time': {'actual': 7993.0, 'p': 0.005, 'shuffle_median': -15662.0}}
+TEMPLATE ['es'] [19000.0, 21326.0, 4884.0, 5000.0] {'side': {'actual': 50210.0, 'p': 0.005, 'shuffle_median': 8058.0}, 'time': {'actual': 50210.0, 'p': 0.005, 'shuffle_median': -3946.0}}
+NATIVE-A ['periods', 'sharpe', 'es', 'neighbours'] [-10600.0, 8946.0, 802.0, 1246.0] {'side': {'actual': 394.0, 'p': 0.0448, 'shuffle_median': -13185.0}, 'time': {'actual': 394.0, 'p': 0.0149, 'shuffle_median': -22912.0}}
+NATIVE-B ['periods', 'sharpe', 'es', 'neighbours', 'month_share'] [-6481.0, 14699.0, -44.0, -1136.0] {'side': {'actual': 7038.0, 'p': 0.0199, 'shuffle_median': -13924.0}, 'time': {'actual': 7038.0, 'p': 0.0149, 'shuffle_median': -27098.0}}
+BEST-MIX ['periods', 'sharpe', 'es', 'neighbours', 'month_share'] [-6481.0, 14699.0, -44.0, -1136.0] {'side': {'actual': 7038.0, 'p': 0.0199, 'shuffle_median': -13924.0}, 'time': {'actual': 7038.0, 'p': 0.0149, 'shuffle_median': -27098.0}}
+done
