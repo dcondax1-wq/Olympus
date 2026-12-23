@@ -1,0 +1,90 @@
+{
+ "fresh": {
+  "sessions": 47,
+  "net": -1907,
+  "trades": 14,
+  "winners": 1,
+  "R": -8.72
+ },
+ "H1+H2": {
+  "sessions": 206,
+  "mean_per_window": 9441,
+  "p_net_le_fresh": 0.0077,
+  "p5_window": 553,
+  "p1_window": -1632,
+  "worst_real_window": -155,
+  "share_real_windows_le_fresh": 0.0,
+  "trade_win_rate": 25.0,
+  "p_le_fresh_winners_in_14": 0.101,
+  "R_mean_per_window": 20.83,
+  "p_R_le_fresh": 0.0047,
+  "share_real_windows_R_le_fresh": 0.0
+ },
+ "REF 2021-25": {
+  "sessions": 1072,
+  "mean_per_window": -167,
+  "p_net_le_fresh": 0.31,
+  "p5_window": -5265,
+  "p1_window": -7026,
+  "worst_real_window": -8979,
+  "share_real_windows_le_fresh": 0.271,
+  "trade_win_rate": 16.8,
+  "p_le_fresh_winners_in_14": 0.2916,
+  "R_mean_per_window": 0.45,
+  "p_R_le_fresh": 0.0827,
+  "share_real_windows_R_le_fresh": 0.0858
+ },
+ "H1": {
+  "sessions": 128,
+  "mean_per_window": 11618,
+  "p_net_le_fresh": 0.0046,
+  "p5_window": 2265,
+  "p1_window": -622,
+  "worst_real_window": 1612,
+  "share_real_windows_le_fresh": 0.0,
+  "trade_win_rate": 20.0,
+  "p_le_fresh_winners_in_14": 0.1979
+ },
+ "trade_shape": {
+  "H1": {
+   "n": 80,
+   "target_R_med": 6.06,
+   "mfe_ge1R": 58.8,
+   "mfe_ge2R": 32.5,
+   "mean_R": 0.766,
+   "risk_pts_med": 44.25,
+   "qty_med": 3.0,
+   "loss_usd_med": -283
+  },
+  "H2": {
+   "n": 40,
+   "target_R_med": 5.02,
+   "mfe_ge1R": 50.0,
+   "mfe_ge2R": 37.5,
+   "mean_R": 0.749,
+   "risk_pts_med": 51.625,
+   "qty_med": 2.5,
+   "loss_usd_med": -300
+  },
+  "FRESH": {
+   "n": 14,
+   "target_R_med": 5.83,
+   "mfe_ge1R": 21.4,
+   "mfe_ge2R": 7.1,
+   "mean_R": -0.623,
+   "risk_pts_med": 58.625,
+   "qty_med": 2.0,
+   "loss_usd_med": -219
+  },
+  "REF": {
+   "n": 512,
+   "target_R_med": 4.7,
+   "mfe_ge1R": 50.6,
+   "mfe_ge2R": 24.0,
+   "mean_R": 0.02,
+   "risk_pts_med": 38.25,
+   "qty_med": 5.0,
+   "loss_usd_med": -402
+  }
+ }
+}
