@@ -1,0 +1,4 @@
+python -X utf8 research/foundry/s-regime/regime.py && python -X utf8 research/foundry/s-regime/make_results.py   # step 1: exact re-run (~50 s)
+python -X utf8 research/foundry/s-regime-fwd/redteam.py                                                       # steps 2-6 -> redteam.json (~35 s)
+python -X utf8 research/foundry/s-regime-fwd/forward/run.py --parity                                          # forward machinery = backtest
+python -X utf8 research/foundry/s-regime-fwd/forward/run.py                                                   # nightly forward log
