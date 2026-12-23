@@ -1,0 +1,1 @@
+python -X utf8 research/foundry/s-regime/regime.py && python -X utf8 research/foundry/s-regime/make_results.py
