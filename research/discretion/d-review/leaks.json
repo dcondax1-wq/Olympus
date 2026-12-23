@@ -1,0 +1,367 @@
+{
+ "L1_hand_close_1204": {
+  "lanes": 5,
+  "micros": 6,
+  "got": 100.0,
+  "plan_paid": 1856.08,
+  "forfeited": 1756.08,
+  "raw_first": [
+   "target"
+  ],
+  "target_hit_at": [
+   "11:37"
+  ]
+ },
+ "L1_other_hand_closes": {
+  "nov30_gain_vs_model": 306.29,
+  "dec01_gain_vs_model": 1330.0,
+  "note": "11-30: owner closed ~+$180 where the model stopped (LIVEGAP row: +$126.29 = the stop the model booked); 12-01: +$1,330 real vs ~$0 model BE"
+ },
+ "L2_macd_live": {
+  "LONG": {
+   "n": 4,
+   "signals": 1,
+   "usd": 2368.2
+  },
+  "SHORT": {
+   "n": 10,
+   "signals": 4,
+   "usd": -1048.9
+  }
+ },
+ "L2_macd_history_by_side": {
+  "2021-25 short": {
+   "n": 197,
+   "net": 13342,
+   "pf": 1.19,
+   "avgR": 0.15
+  },
+  "2021-25 long": {
+   "n": 146,
+   "net": 7006,
+   "pf": 1.14,
+   "avgR": 0.098
+  },
+  "2026 H1 short": {
+   "n": 16,
+   "net": 15809,
+   "pf": 4.93,
+   "avgR": 2.121
+  },
+  "2026 H1 long": {
+   "n": 13,
+   "net": 6281,
+   "pf": 2.6,
+   "avgR": 1.142
+  },
+  "2026 H2 short": {
+   "n": 7,
+   "net": 1291,
+   "pf": 1.67,
+   "avgR": 0.464
+  },
+  "2026 H2 long": {
+   "n": 8,
+   "net": 1278,
+   "pf": 1.84,
+   "avgR": 0.369
+  }
+ },
+ "L2_macd_side_x_trend": {
+  "2021-25 short below": {
+   "n": 70,
+   "net": 3345,
+   "pf": 1.13
+  },
+  "2021-25 short NQ above 20d avg": {
+   "n": 127,
+   "net": 9997,
+   "pf": 1.23
+  },
+  "2021-25 long below": {
+   "n": 44,
+   "net": 5812,
+   "pf": 1.41
+  },
+  "2021-25 long NQ above 20d avg": {
+   "n": 102,
+   "net": 1194,
+   "pf": 1.03
+  },
+  "2026 H1 short below": {
+   "n": 6,
+   "net": 6594,
+   "pf": 5.68
+  },
+  "2026 H1 short NQ above 20d avg": {
+   "n": 10,
+   "net": 9214,
+   "pf": 4.53
+  },
+  "2026 H1 long below": {
+   "n": 7,
+   "net": 8834,
+   "pf": 7.41
+  },
+  "2026 H1 long NQ above 20d avg": {
+   "n": 6,
+   "net": -2553,
+   "pf": 0.0
+  },
+  "2026 H2 short below": {
+   "n": 4,
+   "net": 1725,
+   "pf": 2.38
+  },
+  "2026 H2 short NQ above 20d avg": {
+   "n": 3,
+   "net": -434,
+   "pf": 0.34
+  },
+  "2026 H2 long below": {
+   "n": 3,
+   "net": 166,
+   "pf": 1.39
+  },
+  "2026 H2 long NQ above 20d avg": {
+   "n": 5,
+   "net": 1112,
+   "pf": 2.01
+  }
+ },
+ "L3_copies": {
+  "per_signal": [
+   {
+    "signal": "2026-11-06 04:00 EMA SHORT",
+    "lanes": 1,
+    "micros": 2,
+    "total": -176.8,
+    "one_micro": -88.4,
+    "extra_beyond_one_micro": -88.4
+   },
+   {
+    "signal": "2026-11-17 08:20 EMA SHORT",
+    "lanes": 1,
+    "micros": 2,
+    "total": 1780.2,
+    "one_micro": 890.1,
+    "extra_beyond_one_micro": 890.1
+   },
+   {
+    "signal": "2026-11-18 04:50 MACD SHORT",
+    "lanes": 1,
+    "micros": 2,
+    "total": -126.8,
+    "one_micro": -63.4,
+    "extra_beyond_one_micro": -63.4
+   },
+   {
+    "signal": "2026-12-02 02:30 MACD LONG",
+    "lanes": 4,
+    "micros": 7,
+    "total": 2368.2,
+    "one_micro": 338.6,
+    "extra_beyond_one_micro": 2029.6
+   },
+   {
+    "signal": "2026-12-04 10:15 S/R LONG",
+    "lanes": 5,
+    "micros": 6,
+    "total": 100.0,
+    "one_micro": -17.8,
+    "extra_beyond_one_micro": 117.8
+   },
+   {
+    "signal": "2026-12-09 03:05 EMA SHORT",
+    "lanes": 5,
+    "micros": 6,
+    "total": -764.42,
+    "one_micro": -124.66,
+    "extra_beyond_one_micro": -639.76
+   },
+   {
+    "signal": "2026-12-09 09:30 MACD SHORT",
+    "lanes": 3,
+    "micros": 3,
+    "total": -329.2,
+    "one_micro": -119.9,
+    "extra_beyond_one_micro": -209.3
+   },
+   {
+    "signal": "2026-12-15 03:50 EMA SHORT",
+    "lanes": 3,
+    "micros": 3,
+    "total": -5.7,
+    "one_micro": -1.9,
+    "extra_beyond_one_micro": -3.8
+   },
+   {
+    "signal": "2026-12-17 02:00 MACD SHORT",
+    "lanes": 3,
+    "micros": 3,
+    "total": -297.2,
+    "one_micro": -102.4,
+    "extra_beyond_one_micro": -194.8
+   },
+   {
+    "signal": "2026-12-21 03:20 MACD SHORT",
+    "lanes": 3,
+    "micros": 3,
+    "total": -295.7,
+    "one_micro": -101.4,
+    "extra_beyond_one_micro": -194.3
+   },
+   {
+    "signal": "2026-10-28 03:43 LIT SHORT",
+    "lanes": 1,
+    "micros": 5,
+    "total": -437.0,
+    "one_micro": -87.4,
+    "extra_beyond_one_micro": -349.6
+   },
+   {
+    "signal": "2026-11-16 06:16 LIT LONG",
+    "lanes": 1,
+    "micros": 1,
+    "total": -130.4,
+    "one_micro": -130.4,
+    "extra_beyond_one_micro": 0.0
+   },
+   {
+    "signal": "2026-12-03 04:29 LIT LONG",
+    "lanes": 2,
+    "micros": 4,
+    "total": -423.6,
+    "one_micro": -105.9,
+    "extra_beyond_one_micro": -317.7
+   },
+   {
+    "signal": "2026-12-15 06:25 LIT LONG",
+    "lanes": 1,
+    "micros": 3,
+    "total": -5.7,
+    "one_micro": -1.9,
+    "extra_beyond_one_micro": -3.8
+   },
+   {
+    "signal": "2026-12-22 04:10 LIT LONG",
+    "lanes": 2,
+    "micros": 2,
+    "total": -196.3,
+    "one_micro": -112.4,
+    "extra_beyond_one_micro": -83.9
+   }
+  ],
+  "extra_all": 888.74,
+  "extra_since_1209": -1329.66,
+  "extra_1202_1204": 1829.7
+ },
+ "L4_lit_stop_then_2R_live": {
+  "stops": 6,
+  "then_2R": 3,
+  "then_target": 2,
+  "usd": -860.6,
+  "median_beyond_stop_R": 6.2
+ },
+ "L4_lit_stop_then_2R_paper": {
+  "stops": 1,
+  "then_2R": 0,
+  "then_target": 0,
+  "usd": 0.0,
+  "median_beyond_stop_R": null
+ },
+ "L4_lit_stop_then_2R_backtest": {
+  "stops": 53,
+  "then_2R": 26,
+  "then_target": 12,
+  "usd": -10628.1,
+  "median_beyond_stop_R": 1.685
+ },
+ "L5_booking": {
+  "booked": 1043.23,
+  "from_fills": 1059.58,
+  "rows_gap_over_15": 4,
+  "biggest": [
+   {
+    "lane": "z50k",
+    "day": "2026-12-22",
+    "entry_hm": "04:10",
+    "usd_booked": -85.9,
+    "usd_real_est": -112.4
+   },
+   {
+    "lane": "atlas25f",
+    "day": "2026-12-09",
+    "entry_hm": "03:05",
+    "usd_booked": -120.39,
+    "usd_real_est": -134.9
+   },
+   {
+    "lane": "atlas25f",
+    "day": "2026-11-18",
+    "entry_hm": "04:50",
+    "usd_booked": -112.8,
+    "usd_real_est": -126.8
+   },
+   {
+    "lane": "atlas25f",
+    "day": "2026-11-17",
+    "entry_hm": "08:20",
+    "usd_booked": 1791.89,
+    "usd_real_est": 1780.2
+   },
+   {
+    "lane": "rapid25",
+    "day": "2026-12-09",
+    "entry_hm": "03:05",
+    "usd_booked": -120.39,
+    "usd_real_est": -129.9
+   }
+  ],
+  "known_extra_micro_1203": 106.4,
+  "dec01_book_behind": 1329.59
+ },
+ "X_be_live": {
+  "n": 4,
+  "raw_first_target": 0,
+  "raw_first_stop": 4
+ },
+ "X_be_backtest": {
+  "n": 34,
+  "raw_first_target": 3,
+  "raw_first_stop": 26
+ },
+ "X_entry_slip": {
+  "worse_usd": 154.54,
+  "better_usd": -248.48
+ },
+ "X_context": {
+  "false": {
+   "n": 14,
+   "usd": -2080.0
+  },
+  "true": {
+   "n": 24,
+   "usd": 2297.78
+  }
+ },
+ "X_labels": {
+  "backtest|bad context": 7,
+  "backtest|good trade-bad luck": 59,
+  "backtest|good trade-good result": 54,
+  "live|bad context": 11,
+  "live|bad execution": 6,
+  "live|good trade-bad luck": 9,
+  "live|good trade-good result": 9,
+  "live|rule bug": 1,
+  "paper|good trade-bad luck": 1,
+  "paper|good trade-good result": 1
+ },
+ "X_labels_usd_real": {
+  "bad context": -1386.32,
+  "bad execution": -129.5,
+  "good trade-bad luck": -2371.2,
+  "good trade-good result": 4122.6,
+  "rule bug": -17.8
+ }
+}
