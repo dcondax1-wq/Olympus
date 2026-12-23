@@ -1,0 +1,658 @@
+{
+ "market": {
+  "H1": {
+   "days": 123,
+   "w_rng": 198.526,
+   "w_rng_pct": 0.723,
+   "atr": 20.91,
+   "atr_pct": 0.076,
+   "w_over_rth": 0.538,
+   "on_over_rth": 0.91,
+   "w_hi_is_day": 0.098,
+   "w_lo_is_day": 0.114,
+   "w_eff": 0.423,
+   "vix": 19.382,
+   "vxn": 24.832,
+   "hi_min_med": 285.0,
+   "lo_min_med": 250.0,
+   "w_rng_med": 161.5
+  },
+  "H2": {
+   "days": 76,
+   "w_rng": 201.763,
+   "w_rng_pct": 0.67,
+   "atr": 22.638,
+   "atr_pct": 0.075,
+   "w_over_rth": 0.615,
+   "on_over_rth": 1.083,
+   "w_hi_is_day": 0.184,
+   "w_lo_is_day": 0.105,
+   "w_eff": 0.475,
+   "vix": 16.019,
+   "vxn": 23.49,
+   "hi_min_med": 287.5,
+   "lo_min_med": 270.0,
+   "w_rng_med": 190.6
+  },
+  "FRESH": {
+   "days": 45,
+   "w_rng": 282.444,
+   "w_rng_pct": 1.02,
+   "atr": 31.734,
+   "atr_pct": 0.114,
+   "w_over_rth": 0.558,
+   "on_over_rth": 1.015,
+   "w_hi_is_day": 0.022,
+   "w_lo_is_day": 0.178,
+   "w_eff": 0.399,
+   "vix": 21.439,
+   "vxn": 29.832,
+   "hi_min_med": 290.0,
+   "lo_min_med": 290.0,
+   "w_rng_med": 240.2
+  },
+  "REF": {
+   "days": 1031,
+   "w_rng": 116.015,
+   "w_rng_pct": 0.591,
+   "atr": 12.371,
+   "atr_pct": 0.063,
+   "w_over_rth": 0.464,
+   "on_over_rth": 0.733,
+   "w_hi_is_day": 0.118,
+   "w_lo_is_day": 0.127,
+   "w_eff": 0.438,
+   "vix": 19.347,
+   "vxn": 23.748,
+   "hi_min_med": 280.0,
+   "lo_min_med": 255.0,
+   "w_rng_med": 99.0
+  }
+ },
+ "cands": {
+  "H1": {
+   "n": 347,
+   "per_day": 2.82,
+   "rev2R": 34.0,
+   "stopped": 65.1,
+   "depth_med": 2.09,
+   "disp_med": 0.98,
+   "risk_atr_med": 2.3,
+   "risk_pts_med": 41.5,
+   "long_share": 48.4
+  },
+  "H2": {
+   "n": 208,
+   "per_day": 2.74,
+   "rev2R": 32.7,
+   "stopped": 67.3,
+   "depth_med": 2.05,
+   "disp_med": 0.94,
+   "risk_atr_med": 2.1,
+   "risk_pts_med": 45.0,
+   "long_share": 45.2
+  },
+  "FRESH": {
+   "n": 131,
+   "per_day": 2.91,
+   "rev2R": 28.2,
+   "stopped": 70.2,
+   "depth_med": 1.76,
+   "disp_med": 0.94,
+   "risk_atr_med": 2.16,
+   "risk_pts_med": 61.5,
+   "long_share": 51.9
+  },
+  "REF": {
+   "n": 3063,
+   "per_day": 2.97,
+   "rev2R": 33.7,
+   "stopped": 65.6,
+   "depth_med": 2.24,
+   "disp_med": 1.01,
+   "risk_atr_med": 2.36,
+   "risk_pts_med": 24.5,
+   "long_share": 47.4
+  }
+ },
+ "funnel": {
+  "H1": {
+   "raw": {
+    "n": 347,
+    "rev2R": 34.0
+   },
+   "+depth": {
+    "n": 324,
+    "rev2R": 34.0
+   },
+   "+disp": {
+    "n": 226,
+    "rev2R": 35.0
+   },
+   "+idm": {
+    "n": 165,
+    "rev2R": 33.3
+   },
+   "traded": {
+    "n": 80,
+    "win": 20.0
+   }
+  },
+  "H2": {
+   "raw": {
+    "n": 208,
+    "rev2R": 32.7
+   },
+   "+depth": {
+    "n": 190,
+    "rev2R": 35.3
+   },
+   "+disp": {
+    "n": 125,
+    "rev2R": 34.4
+   },
+   "+idm": {
+    "n": 85,
+    "rev2R": 38.8
+   },
+   "traded": {
+    "n": 40,
+    "win": 35.0
+   }
+  },
+  "FRESH": {
+   "raw": {
+    "n": 131,
+    "rev2R": 28.2
+   },
+   "+depth": {
+    "n": 117,
+    "rev2R": 27.4
+   },
+   "+disp": {
+    "n": 77,
+    "rev2R": 24.7
+   },
+   "+idm": {
+    "n": 54,
+    "rev2R": 22.2
+   },
+   "traded": {
+    "n": 14,
+    "win": 7.1
+   }
+  },
+  "REF": {
+   "raw": {
+    "n": 3063,
+    "rev2R": 33.7
+   },
+   "+depth": {
+    "n": 2805,
+    "rev2R": 33.9
+   },
+   "+disp": {
+    "n": 1997,
+    "rev2R": 34.3
+   },
+   "+idm": {
+    "n": 1427,
+    "rev2R": 34.6
+   },
+   "traded": {
+    "n": 512,
+    "win": 16.8
+   }
+  }
+ },
+ "filters": {
+  "H1": {
+   "depth": {
+    "pass_n": 165,
+    "pass_rev": 33.3,
+    "fail_n": 11,
+    "fail_rev": 45.5,
+    "pass_rate": 93.8
+   },
+   "disp": {
+    "pass_n": 165,
+    "pass_rev": 33.3,
+    "fail_n": 73,
+    "fail_rev": 30.1,
+    "pass_rate": 69.3
+   },
+   "idm": {
+    "pass_n": 165,
+    "pass_rev": 33.3,
+    "fail_n": 61,
+    "fail_rev": 39.3,
+    "pass_rate": 73.0
+   }
+  },
+  "H2": {
+   "depth": {
+    "pass_n": 85,
+    "pass_rev": 38.8,
+    "fail_n": 10,
+    "fail_rev": 0.0,
+    "pass_rate": 89.5
+   },
+   "disp": {
+    "pass_n": 85,
+    "pass_rev": 38.8,
+    "fail_n": 49,
+    "fail_rev": 34.7,
+    "pass_rate": 63.4
+   },
+   "idm": {
+    "pass_n": 85,
+    "pass_rev": 38.8,
+    "fail_n": 40,
+    "fail_rev": 25.0,
+    "pass_rate": 68.0
+   }
+  },
+  "FRESH": {
+   "depth": {
+    "pass_n": 54,
+    "pass_rev": 22.2,
+    "fail_n": 3,
+    "fail_rev": 33.3,
+    "pass_rate": 94.7
+   },
+   "disp": {
+    "pass_n": 54,
+    "pass_rev": 22.2,
+    "fail_n": 31,
+    "fail_rev": 35.5,
+    "pass_rate": 63.5
+   },
+   "idm": {
+    "pass_n": 54,
+    "pass_rev": 22.2,
+    "fail_n": 23,
+    "fail_rev": 30.4,
+    "pass_rate": 70.1
+   }
+  },
+  "REF": {
+   "depth": {
+    "pass_n": 1427,
+    "pass_rev": 34.6,
+    "fail_n": 133,
+    "fail_rev": 29.3,
+    "pass_rate": 91.5
+   },
+   "disp": {
+    "pass_n": 1427,
+    "pass_rev": 34.6,
+    "fail_n": 545,
+    "fail_rev": 31.6,
+    "pass_rate": 72.4
+   },
+   "idm": {
+    "pass_n": 1427,
+    "pass_rev": 34.6,
+    "fail_n": 570,
+    "fail_rev": 33.5,
+    "pass_rate": 71.5
+   }
+  }
+ },
+ "trades": {
+  "H1": {
+   "n": 80,
+   "win": 20.0,
+   "exits": {
+    "BE": 31,
+    "TARGET": 13,
+    "STOP": 23,
+    "CUT_T15": 9,
+    "EOD": 4
+   },
+   "risk_med": 44.25,
+   "mfe_med": 1.351,
+   "long_share": 48.8
+  },
+  "H2": {
+   "n": 40,
+   "win": 35.0,
+   "exits": {
+    "STOP": 16,
+    "CUT_T15": 4,
+    "BE": 6,
+    "TARGET": 10,
+    "EOD": 4
+   },
+   "risk_med": 51.625,
+   "mfe_med": 0.9995,
+   "long_share": 40.0
+  },
+  "FRESH": {
+   "n": 14,
+   "win": 7.1,
+   "exits": {
+    "BE": 3,
+    "STOP": 8,
+    "EOD": 1,
+    "CUT_T15": 2
+   },
+   "risk_med": 58.625,
+   "mfe_med": 0.7044999999999999,
+   "long_share": 50.0
+  },
+  "REF": {
+   "n": 512,
+   "win": 16.8,
+   "exits": {
+    "BE": 189,
+    "STOP": 225,
+    "EOD": 47,
+    "TARGET": 50,
+    "CUT_T15": 1
+   },
+   "risk_med": 38.25,
+   "mfe_med": 1.0085,
+   "long_share": 47.9
+  }
+ },
+ "disp_buckets": {
+  "H1": {
+   "0-0.5": {
+    "n": 27,
+    "rev2R": 25.9
+   },
+   "0.5-0.8": {
+    "n": 46,
+    "rev2R": 32.6
+   },
+   "0.8-1.2": {
+    "n": 94,
+    "rev2R": 30.9
+   },
+   "1.2-2.0": {
+    "n": 68,
+    "rev2R": 36.8
+   },
+   "2.0-99": {
+    "n": 3,
+    "rev2R": 33.3
+   }
+  },
+  "H2": {
+   "0-0.5": {
+    "n": 22,
+    "rev2R": 36.4
+   },
+   "0.5-0.8": {
+    "n": 27,
+    "rev2R": 33.3
+   },
+   "0.8-1.2": {
+    "n": 52,
+    "rev2R": 42.3
+   },
+   "1.2-2.0": {
+    "n": 31,
+    "rev2R": 35.5
+   },
+   "2.0-99": {
+    "n": 2,
+    "rev2R": 0.0
+   }
+  },
+  "FRESH": {
+   "0-0.5": {
+    "n": 7,
+    "rev2R": 42.9
+   },
+   "0.5-0.8": {
+    "n": 24,
+    "rev2R": 33.3
+   },
+   "0.8-1.2": {
+    "n": 26,
+    "rev2R": 19.2
+   },
+   "1.2-2.0": {
+    "n": 27,
+    "rev2R": 25.9
+   },
+   "2.0-99": {
+    "n": 1,
+    "rev2R": 0.0
+   }
+  },
+  "REF": {
+   "0-0.5": {
+    "n": 137,
+    "rev2R": 31.4
+   },
+   "0.5-0.8": {
+    "n": 408,
+    "rev2R": 31.6
+   },
+   "0.8-1.2": {
+    "n": 705,
+    "rev2R": 34.9
+   },
+   "1.2-2.0": {
+    "n": 621,
+    "rev2R": 34.6
+   },
+   "2.0-99": {
+    "n": 101,
+    "rev2R": 32.7
+   }
+  }
+ },
+ "depth_buckets": {
+  "H1": {
+   "0-0.5": {
+    "n": 11,
+    "rev2R": 45.5
+   },
+   "0.5-1.0": {
+    "n": 24,
+    "rev2R": 45.8
+   },
+   "1.0-2.0": {
+    "n": 52,
+    "rev2R": 36.5
+   },
+   "2.0-99": {
+    "n": 89,
+    "rev2R": 28.1
+   }
+  },
+  "H2": {
+   "0-0.5": {
+    "n": 10,
+    "rev2R": 0.0
+   },
+   "0.5-1.0": {
+    "n": 15,
+    "rev2R": 40.0
+   },
+   "1.0-2.0": {
+    "n": 24,
+    "rev2R": 33.3
+   },
+   "2.0-99": {
+    "n": 46,
+    "rev2R": 41.3
+   }
+  },
+  "FRESH": {
+   "0-0.5": {
+    "n": 3,
+    "rev2R": 33.3
+   },
+   "0.5-1.0": {
+    "n": 8,
+    "rev2R": 25.0
+   },
+   "1.0-2.0": {
+    "n": 22,
+    "rev2R": 18.2
+   },
+   "2.0-99": {
+    "n": 24,
+    "rev2R": 25.0
+   }
+  },
+  "REF": {
+   "0-0.5": {
+    "n": 133,
+    "rev2R": 29.3
+   },
+   "0.5-1.0": {
+    "n": 170,
+    "rev2R": 38.2
+   },
+   "1.0-2.0": {
+    "n": 390,
+    "rev2R": 37.9
+   },
+   "2.0-99": {
+    "n": 867,
+    "rev2R": 32.4
+   }
+  }
+ },
+ "rev_test": {
+  "fresh": 28.2,
+  "h12": 33.5,
+  "z": -1.16,
+  "p": 0.2468
+ },
+ "rev_test_filtered": {
+  "fresh": 22.2,
+  "n": 54,
+  "h12": 35.2,
+  "z": -1.84,
+  "p": 0.0657
+ },
+ "monthly": {
+  "2026-01": {
+   "w_rng": 143.5,
+   "atr": 14.9,
+   "on_over_rth": 0.89,
+   "w_eff": 0.37,
+   "vix": 15.9,
+   "cands": 59,
+   "rev2R": 45.8,
+   "filt_rev2R": 32.4
+  },
+  "2026-02": {
+   "w_rng": 187.1,
+   "atr": 19.1,
+   "on_over_rth": 0.72,
+   "w_eff": 0.43,
+   "vix": 19.0,
+   "cands": 57,
+   "rev2R": 28.1,
+   "filt_rev2R": 24.0
+  },
+  "2026-03": {
+   "w_rng": 269.2,
+   "atr": 26.2,
+   "on_over_rth": 1.09,
+   "w_eff": 0.45,
+   "vix": 25.4,
+   "cands": 54,
+   "rev2R": 31.5,
+   "filt_rev2R": 37.5
+  },
+  "2026-04": {
+   "w_rng": 160.0,
+   "atr": 16.5,
+   "on_over_rth": 1.0,
+   "w_eff": 0.39,
+   "vix": 20.2,
+   "cands": 63,
+   "rev2R": 41.3,
+   "filt_rev2R": 43.5
+  },
+  "2026-05": {
+   "w_rng": 197.1,
+   "atr": 21.2,
+   "on_over_rth": 0.86,
+   "w_eff": 0.42,
+   "vix": 17.3,
+   "cands": 56,
+   "rev2R": 30.4,
+   "filt_rev2R": 38.7
+  },
+  "2026-06": {
+   "w_rng": 227.0,
+   "atr": 26.9,
+   "on_over_rth": 0.87,
+   "w_eff": 0.48,
+   "vix": 17.9,
+   "cands": 58,
+   "rev2R": 25.9,
+   "filt_rev2R": 25.0
+  },
+  "2026-07": {
+   "w_rng": 230.5,
+   "atr": 27.3,
+   "on_over_rth": 1.02,
+   "w_eff": 0.44,
+   "vix": 17.2,
+   "cands": 61,
+   "rev2R": 34.4,
+   "filt_rev2R": 39.3
+  },
+  "2026-08": {
+   "w_rng": 174.4,
+   "atr": 19.9,
+   "on_over_rth": 1.01,
+   "w_eff": 0.47,
+   "vix": 15.3,
+   "cands": 58,
+   "rev2R": 22.4,
+   "filt_rev2R": 22.2
+  },
+  "2026-09": {
+   "w_rng": 200.3,
+   "atr": 20.6,
+   "on_over_rth": 1.23,
+   "w_eff": 0.52,
+   "vix": 15.8,
+   "cands": 62,
+   "rev2R": 32.3,
+   "filt_rev2R": 41.4
+  },
+  "2026-10": {
+   "w_rng": 204.4,
+   "atr": 24.4,
+   "on_over_rth": 1.02,
+   "w_eff": 0.39,
+   "vix": 16.8,
+   "cands": 61,
+   "rev2R": 32.8,
+   "filt_rev2R": 32.1
+  },
+  "2026-11": {
+   "w_rng": 321.8,
+   "atr": 36.1,
+   "on_over_rth": 1.07,
+   "w_eff": 0.36,
+   "vix": 23.2,
+   "cands": 58,
+   "rev2R": 31.0,
+   "filt_rev2R": 10.0
+  },
+  "2026-12": {
+   "w_rng": 280.7,
+   "atr": 29.7,
+   "on_over_rth": 0.99,
+   "w_eff": 0.5,
+   "vix": 21.4,
+   "cands": 39,
+   "rev2R": 33.3,
+   "filt_rev2R": 43.8
+  }
+ }
+}
