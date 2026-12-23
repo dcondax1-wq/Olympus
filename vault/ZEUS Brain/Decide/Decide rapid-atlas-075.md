@@ -1,21 +1,21 @@
 ---
 tags:
   - zeus/decide
-  - decide/open
+  - decide/yes
 type: "decide"
 id: "rapid-atlas-075"
-status: "open"
+status: "yes"
 added: "2026-12-22"
 ---
 
 # Decide: When trading is back on: run ATLAS on the two Rapid EOD 25K evals at 3/4 size ($187 risk a trade instead of $250)?
 
-> [!question] OPEN · no $ estimate
+> [!success] YES · no $ estimate
 > Answer it on the Decide card (Business app): YES / NO / LATER.
 
 |  |  |
 |---|---|
-| Status | open |
+| Status | yes |
 | Added | 2026-12-22 |
 | Changes | YES = Claude changes the Rapid ATLAS size after hours, only once trading is back on by your words. Nothing changes while trading is OFF. |
 

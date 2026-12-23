@@ -1,21 +1,21 @@
 ---
 tags:
   - zeus/decide
-  - decide/open
+  - decide/yes
 type: "decide"
 id: "atlas-funded-room-02"
-status: "open"
+status: "yes"
 added: "2026-12-23"
 ---
 
 # Decide: When trading is back on: risk 20% of the room per trade on the ATLAS funded 25K instead of 40% (about half size)?
 
-> [!question] OPEN · no $ estimate
+> [!success] YES · no $ estimate
 > Answer it on the Decide card (Business app): YES / NO / LATER.
 
 |  |  |
 |---|---|
-| Status | open |
+| Status | yes |
 | Added | 2026-12-23 |
 | Changes | YES = Claude changes only the ATLAS funded size setting after hours, once trading is back on by your words. Evals keep 40%. Nothing changes while trading is OFF. |
 
