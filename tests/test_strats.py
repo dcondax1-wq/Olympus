@@ -51,9 +51,9 @@ def test_builder():
           sp.get("2026 H1", {}).get("n") == 80 and sp["2026 H1"]["pf"] == 4.98 and sp["2026 H1"]["max_dd"] == -2196
           and any(k.startswith("2026 Jul") and v["n"] == 40 + (fr.get("n") or 0) for k, v in sp.items()) and sp.get("2021-25", {}).get("n") == 511 and sp["2021-25"]["pf"] == 1.01, (sp, fr))
     at = rooms["atlas"]
-    check("a. ATLAS: the combined book (1,288 backtest trades) with entry / stop / target / exit joined on every one + its real trades",
-          sum(1 for x in at["trades"] if x[0] == "backtest") == 1288 + ((at["data_to"].get("fresh") or {}).get("n") or 0) and all(x[5] is not None and x[6] is not None for x in at["trades"] if x[0] == "backtest")
-          and at["data_to"]["prices_joined"] == "1288 of 1288" and any(x[0] == "live" for x in at["trades"]))
+    check("a. ATLAS: the combined book (1,272 backtest trades; 16 same-bar doubles dropped 12-23) with entry / stop / target / exit joined on every one + its real trades",
+          sum(1 for x in at["trades"] if x[0] == "backtest") == 1272 + ((at["data_to"].get("fresh") or {}).get("n") or 0) and all(x[5] is not None and x[6] is not None for x in at["trades"] if x[0] == "backtest")
+          and at["data_to"]["prices_joined"] == "1272 of 1272" and any(x[0] == "live" for x in at["trades"]))
     check("a. POSEIDON is PAPER; Zlarior and ATLAS are not", rooms["poseidon"]["paper"] and not rooms["lit"]["paper"] and not rooms["atlas"]["paper"])
     po = rooms["poseidon"]["trades"]
     check("a. POSEIDON keeps its skipped signals with why (taken ones = paper)", any(x[0] == "skip" and x[15].count("skipped:") for x in po) and any(x[0] == "paper" for x in po),
