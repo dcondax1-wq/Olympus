@@ -1,0 +1,2815 @@
+{
+ "made": "2026-12-23",
+ "prereg": "7c0cea16",
+ "n": 2000,
+ "seed": 23,
+ "splits": {
+  "2026H1": [
+   "2026-01-01",
+   "2026-06-30"
+  ],
+  "2026H2": [
+   "2026-07-01",
+   "2026-12-22"
+  ],
+  "2021-25": [
+   "2021-10-18",
+   "2025-12-31"
+  ]
+ },
+ "results": {
+  "2026H1": {
+   "sessions": 128,
+   "cells": {
+    "LIVE|B50": {
+     "pass_pct": 97.5,
+     "days_pass": 9,
+     "blow_pct": 0.2,
+     "funded_lost_per_slot": 0.26,
+     "first_payout_pct": 97.6,
+     "days_first_payout": 38,
+     "pay_per_fee": 25.96,
+     "fees_slot": 180.0,
+     "usd_month": 749
+    },
+    "LIVE|B25": {
+     "pass_pct": 95.6,
+     "days_pass": 7,
+     "blow_pct": 1.2,
+     "funded_lost_per_slot": 0.189,
+     "first_payout_pct": 94.5,
+     "days_first_payout": 39,
+     "pay_per_fee": 21.75,
+     "fees_slot": 98.7,
+     "usd_month": 341
+    },
+    "LIVE|R25": {
+     "pass_pct": 85.2,
+     "days_pass": 28,
+     "blow_pct": 3.4,
+     "funded_lost_per_slot": 0.435,
+     "first_payout_pct": 91.4,
+     "days_first_payout": 50,
+     "pay_per_fee": 118.27,
+     "fees_slot": 144.3,
+     "usd_month": 2821
+    },
+    "LIVE|F25": {
+     "pass_pct": null,
+     "days_pass": null,
+     "blow_pct": null,
+     "funded_lost_per_slot": 0.236,
+     "first_payout_pct": 92.1,
+     "days_first_payout": 26,
+     "pay_per_fee": 19.57,
+     "fees_slot": 29.7,
+     "usd_month": 297
+    },
+    "A10|B50": {
+     "pass_pct": 90.8,
+     "days_pass": 23,
+     "blow_pct": 0.0,
+     "funded_lost_per_slot": 0.0,
+     "first_payout_pct": 97.3,
+     "days_first_payout": 51,
+     "pay_per_fee": 28.59,
+     "fees_slot": 143.2,
+     "usd_month": 658
+    },
+    "A10|B25": {
+     "pass_pct": 70.1,
+     "days_pass": 32,
+     "blow_pct": 0.0,
+     "funded_lost_per_slot": 0.0,
+     "first_payout_pct": 81.9,
+     "days_first_payout": 72,
+     "pay_per_fee": 17.54,
+     "fees_slot": 74.7,
+     "usd_month": 206
+    },
+    "A10|R25": {
+     "pass_pct": 59.3,
+     "days_pass": 39,
+     "blow_pct": 0.0,
+     "funded_lost_per_slot": 0.0,
+     "first_payout_pct": 76.8,
+     "days_first_payout": 81,
+     "pay_per_fee": 52.56,
+     "fees_slot": 97.2,
+     "usd_month": 835
+    },
+    "A10|F25": {
+     "pass_pct": null,
+     "days_pass": null,
+     "blow_pct": null,
+     "funded_lost_per_slot": 0.0,
+     "first_payout_pct": 92.7,
+     "days_first_payout": 36,
+     "pay_per_fee": 21.56,
+     "fees_slot": 20.0,
+     "usd_month": 295
+    },
+    "A20|B50": {
+     "pass_pct": 97.8,
+     "days_pass": 11,
+     "blow_pct": 0.0,
+     "funded_lost_per_slot": 0.012,
+     "first_payout_pct": 97.5,
+     "days_first_payout": 41,
+     "pay_per_fee": 29.69,
+     "fees_slot": 154.8,
+     "usd_month": 740
+    },
+    "A20|B25": {
+     "pass_pct": 94.0,
+     "days_pass": 14,
+     "blow_pct": 0.0,
+     "funded_lost_per_slot": 0.0,
+     "first_payout_pct": 95.2,
+     "days_first_payout": 44,
+     "pay_per_fee": 23.51,
+     "fees_slot": 87.7,
+     "usd_month": 329
+    },
+    "A20|R25": {
+     "pass_pct": 87.9,
+     "days_pass": 27,
+     "blow_pct": 0.0,
+     "funded_lost_per_slot": 0.0,
+     "first_payout_pct": 94.5,
+     "days_first_payout": 50,
+     "pay_per_fee": 164.67,
+     "fees_slot": 97.2,
+     "usd_month": 2651
+    },
+    "A20|F25": {
+     "pass_pct": null,
+     "days_pass": null,
+     "blow_pct": null,
+     "funded_lost_per_slot": 0.0,
+     "first_payout_pct": 96.0,
+     "days_first_payout": 22,
+     "pay_per_fee": 23.15,
+     "fees_slot": 22.5,
+     "usd_month": 326
+    },
+    "A30|B50": {
+     "pass_pct": 98.0,
+     "days_pass": 10,
+     "blow_pct": 0.0,
+     "funded_lost_per_slot": 0.125,
+     "first_payout_pct": 97.8,
+     "days_first_payout": 39,
+     "pay_per_fee": 27.97,
+     "fees_slot": 165.5,
+     "usd_month": 744
+    },
+    "A30|B25": {
+     "pass_pct": 95.7,
+     "days_pass": 9,
+     "blow_pct": 0.0,
+     "funded_lost_per_slot": 0.027,
+     "first_payout_pct": 93.9,
+     "days_first_payout": 40,
+     "pay_per_fee": 23.48,
+     "fees_slot": 90.6,
+     "usd_month": 339
+    },
+    "A30|R25": {
+     "pass_pct": 89.7,
+     "days_pass": 26,
+     "blow_pct": 0.0,
+     "funded_lost_per_slot": 0.056,
+     "first_payout_pct": 93.8,
+     "days_first_payout": 47,
+     "pay_per_fee": 178.31,
+     "fees_slot": 102.6,
+     "usd_month": 3033
+    },
+    "A30|F25": {
+     "pass_pct": null,
+     "days_pass": null,
+     "blow_pct": null,
+     "funded_lost_per_slot": 0.053,
+     "first_payout_pct": 93.6,
+     "days_first_payout": 23,
+     "pay_per_fee": 21.92,
+     "fees_slot": 23.1,
+     "usd_month": 311
+    },
+    "B|B50": {
+     "pass_pct": 97.1,
+     "days_pass": 11,
+     "blow_pct": 0.0,
+     "funded_lost_per_slot": 0.0,
+     "first_payout_pct": 90.2,
+     "days_first_payout": 45,
+     "pay_per_fee": 17.1,
+     "fees_slot": 91.8,
+     "usd_month": 246
+    },
+    "B|B25": {
+     "pass_pct": 93.7,
+     "days_pass": 8,
+     "blow_pct": 0.0,
+     "funded_lost_per_slot": 0.0,
+     "first_payout_pct": 59.9,
+     "days_first_payout": 42,
+     "pay_per_fee": 5.67,
+     "fees_slot": 63.0,
+     "usd_month": 49
+    },
+    "B|R25": {
+     "pass_pct": 75.2,
+     "days_pass": 27,
+     "blow_pct": 0.1,
+     "funded_lost_per_slot": 0.0,
+     "first_payout_pct": 75.6,
+     "days_first_payout": 51,
+     "pay_per_fee": 22.84,
+     "fees_slot": 97.7,
+     "usd_month": 356
+    },
+    "B|F25": {
+     "pass_pct": null,
+     "days_pass": null,
+     "blow_pct": null,
+     "funded_lost_per_slot": 0.0,
+     "first_payout_pct": 69.2,
+     "days_first_payout": 25,
+     "pay_per_fee": 6.44,
+     "fees_slot": 0.0,
+     "usd_month": 68
+    },
+    "C1|B50": {
+     "pass_pct": 94.2,
+     "days_pass": 10,
+     "blow_pct": 5.8,
+     "funded_lost_per_slot": 0.27,
+     "first_payout_pct": 99.4,
+     "days_first_payout": 36,
+     "pay_per_fee": 25.66,
+     "fees_slot": 203.5,
+     "usd_month": 836
+    },
+    "C1|B25": {
+     "pass_pct": 87.4,
+     "days_pass": 8,
+     "blow_pct": 12.6,
+     "funded_lost_per_slot": 0.474,
+     "first_payout_pct": 99.5,
+     "days_first_payout": 33,
+     "pay_per_fee": 21.54,
+     "fees_slot": 136.9,
+     "usd_month": 469
+    },
+    "C1|R25": {
+     "pass_pct": 75.5,
+     "days_pass": 26,
+     "blow_pct": 21.6,
+     "funded_lost_per_slot": 0.786,
+     "first_payout_pct": 94.5,
+     "days_first_payout": 48,
+     "pay_per_fee": 62.02,
+     "fees_slot": 223.7,
+     "usd_month": 2275
+    },
+    "C1|F25": {
+     "pass_pct": null,
+     "days_pass": null,
+     "blow_pct": null,
+     "funded_lost_per_slot": 0.32,
+     "first_payout_pct": 98.4,
+     "days_first_payout": 19,
+     "pay_per_fee": 22.62,
+     "fees_slot": 50.4,
+     "usd_month": 419
+    },
+    "C2|B50": {
+     "pass_pct": 91.9,
+     "days_pass": 9,
+     "blow_pct": 8.1,
+     "funded_lost_per_slot": 0.358,
+     "first_payout_pct": 99.2,
+     "days_first_payout": 37,
+     "pay_per_fee": 23.39,
+     "fees_slot": 206.8,
+     "usd_month": 772
+    },
+    "C2|B25": {
+     "pass_pct": 83.5,
+     "days_pass": 5,
+     "blow_pct": 16.6,
+     "funded_lost_per_slot": 0.826,
+     "first_payout_pct": 99.2,
+     "days_first_payout": 34,
+     "pay_per_fee": 16.75,
+     "fees_slot": 155.0,
+     "usd_month": 407
+    },
+    "C2|R25": {
+     "pass_pct": 69.9,
+     "days_pass": 26,
+     "blow_pct": 27.2,
+     "funded_lost_per_slot": 1.306,
+     "first_payout_pct": 90.0,
+     "days_first_payout": 49,
+     "pay_per_fee": 47.23,
+     "fees_slot": 307.4,
+     "usd_month": 2368
+    },
+    "C2|F25": {
+     "pass_pct": null,
+     "days_pass": null,
+     "blow_pct": null,
+     "funded_lost_per_slot": 0.799,
+     "first_payout_pct": 97.1,
+     "days_first_payout": 26,
+     "pay_per_fee": 16.92,
+     "fees_slot": 66.4,
+     "usd_month": 354
+    }
+   },
+   "walk": {
+    "LIVE|B50": {
+     "trades_week": 6.91,
+     "pf": 3.6,
+     "net_traded": 59918,
+     "net_cash": 5016,
+     "usd_month": 823,
+     "max_dd": 2654,
+     "evals_bought": 2,
+     "payouts": 4
+    },
+    "LIVE|B25": {
+     "trades_week": 6.41,
+     "pf": 3.78,
+     "net_traded": 45416,
+     "net_cash": 2494,
+     "usd_month": 409,
+     "max_dd": 2352,
+     "evals_bought": 2,
+     "payouts": 4
+    },
+    "LIVE|R25": {
+     "trades_week": 5.39,
+     "pf": 4.52,
+     "net_traded": 30045,
+     "net_cash": 17672,
+     "usd_month": 2899,
+     "max_dd": 1604,
+     "evals_bought": 2,
+     "payouts": 7
+    },
+    "LIVE|F25": {
+     "trades_week": 3.79,
+     "pf": 3.06,
+     "net_traded": 24857,
+     "net_cash": 957,
+     "usd_month": 157,
+     "max_dd": 1683,
+     "evals_bought": 1,
+     "payouts": 2
+    },
+    "A10|B50": {
+     "trades_week": 6.02,
+     "pf": 3.34,
+     "net_traded": 34367,
+     "net_cash": 3508,
+     "usd_month": 576,
+     "max_dd": 2654,
+     "evals_bought": 1,
+     "payouts": 3
+    },
+    "A10|B25": {
+     "trades_week": 4.65,
+     "pf": 3.96,
+     "net_traded": 30447,
+     "net_cash": 937,
+     "usd_month": 154,
+     "max_dd": 2352,
+     "evals_bought": 1,
+     "payouts": 2
+    },
+    "A10|R25": {
+     "trades_week": 4.77,
+     "pf": 3.5,
+     "net_traded": 11669,
+     "net_cash": 6063,
+     "usd_month": 995,
+     "max_dd": 568,
+     "evals_bought": 1,
+     "payouts": 6
+    },
+    "A10|F25": {
+     "trades_week": 3.09,
+     "pf": 3.53,
+     "net_traded": 14716,
+     "net_cash": 1800,
+     "usd_month": 295,
+     "max_dd": 1243,
+     "evals_bought": 0,
+     "payouts": 3
+    },
+    "A20|B50": {
+     "trades_week": 6.91,
+     "pf": 3.72,
+     "net_traded": 59567,
+     "net_cash": 5016,
+     "usd_month": 823,
+     "max_dd": 2654,
+     "evals_bought": 2,
+     "payouts": 4
+    },
+    "A20|B25": {
+     "trades_week": 6.05,
+     "pf": 3.8,
+     "net_traded": 36572,
+     "net_cash": 2494,
+     "usd_month": 409,
+     "max_dd": 2352,
+     "evals_bought": 2,
+     "payouts": 4
+    },
+    "A20|R25": {
+     "trades_week": 6.09,
+     "pf": 3.37,
+     "net_traded": 23562,
+     "net_cash": 18355,
+     "usd_month": 3011,
+     "max_dd": 1035,
+     "evals_bought": 1,
+     "payouts": 11
+    },
+    "A20|F25": {
+     "trades_week": 3.98,
+     "pf": 3.44,
+     "net_traded": 28586,
+     "net_cash": 1800,
+     "usd_month": 295,
+     "max_dd": 1683,
+     "evals_bought": 0,
+     "payouts": 3
+    },
+    "A30|B50": {
+     "trades_week": 6.91,
+     "pf": 3.55,
+     "net_traded": 58633,
+     "net_cash": 5016,
+     "usd_month": 823,
+     "max_dd": 2654,
+     "evals_bought": 2,
+     "payouts": 4
+    },
+    "A30|B25": {
+     "trades_week": 6.45,
+     "pf": 3.94,
+     "net_traded": 46356,
+     "net_cash": 2494,
+     "usd_month": 409,
+     "max_dd": 2352,
+     "evals_bought": 2,
+     "payouts": 4
+    },
+    "A30|R25": {
+     "trades_week": 6.41,
+     "pf": 3.81,
+     "net_traded": 35243,
+     "net_cash": 26727,
+     "usd_month": 4385,
+     "max_dd": 1242,
+     "evals_bought": 1,
+     "payouts": 13
+    },
+    "A30|F25": {
+     "trades_week": 2.89,
+     "pf": 2.69,
+     "net_traded": 14455,
+     "net_cash": 1000,
+     "usd_month": 164,
+     "max_dd": 1520,
+     "evals_bought": 0,
+     "payouts": 2
+    },
+    "B|B50": {
+     "trades_week": 3.32,
+     "pf": 2.78,
+     "net_traded": 15824,
+     "net_cash": 1908,
+     "usd_month": 313,
+     "max_dd": 1492,
+     "evals_bought": 1,
+     "payouts": 2
+    },
+    "B|B25": {
+     "trades_week": 2.03,
+     "pf": 4.69,
+     "net_traded": 12428,
+     "net_cash": -63,
+     "usd_month": -10,
+     "max_dd": 1052,
+     "evals_bought": 1,
+     "payouts": 0
+    },
+    "B|R25": {
+     "trades_week": 2.7,
+     "pf": 2.46,
+     "net_traded": 6118,
+     "net_cash": 1346,
+     "usd_month": 221,
+     "max_dd": 696,
+     "evals_bought": 1,
+     "payouts": 1
+    },
+    "B|F25": {
+     "trades_week": 1.68,
+     "pf": 1.35,
+     "net_traded": 1856,
+     "net_cash": 200,
+     "usd_month": 33,
+     "max_dd": 1296,
+     "evals_bought": 0,
+     "payouts": 1
+    },
+    "C1|B50": {
+     "trades_week": 6.95,
+     "pf": 3.64,
+     "net_traded": 54413,
+     "net_cash": 5016,
+     "usd_month": 823,
+     "max_dd": 2654,
+     "evals_bought": 2,
+     "payouts": 4
+    },
+    "C1|B25": {
+     "trades_week": 6.37,
+     "pf": 3.31,
+     "net_traded": 26489,
+     "net_cash": 2451,
+     "usd_month": 402,
+     "max_dd": 1646,
+     "evals_bought": 3,
+     "payouts": 4
+    },
+    "C1|R25": {
+     "trades_week": 6.56,
+     "pf": 3.43,
+     "net_traded": 29132,
+     "net_cash": 15593,
+     "usd_month": 2558,
+     "max_dd": 1877,
+     "evals_bought": 2,
+     "payouts": 12
+    },
+    "C1|F25": {
+     "trades_week": 3.87,
+     "pf": 3.11,
+     "net_traded": 16115,
+     "net_cash": 2514,
+     "usd_month": 412,
+     "max_dd": 1229,
+     "evals_bought": 2,
+     "payouts": 4
+    },
+    "C2|B50": {
+     "trades_week": 6.95,
+     "pf": 3.63,
+     "net_traded": 60745,
+     "net_cash": 5016,
+     "usd_month": 823,
+     "max_dd": 2654,
+     "evals_bought": 2,
+     "payouts": 4
+    },
+    "C2|B25": {
+     "trades_week": 6.68,
+     "pf": 3.57,
+     "net_traded": 42228,
+     "net_cash": 2451,
+     "usd_month": 402,
+     "max_dd": 2272,
+     "evals_bought": 3,
+     "payouts": 4
+    },
+    "C2|R25": {
+     "trades_week": 6.52,
+     "pf": 3.56,
+     "net_traded": 33894,
+     "net_cash": 15957,
+     "usd_month": 2618,
+     "max_dd": 1892,
+     "evals_bought": 5,
+     "payouts": 7
+    },
+    "C2|F25": {
+     "trades_week": 4.14,
+     "pf": 3.36,
+     "net_traded": 26716,
+     "net_cash": 2514,
+     "usd_month": 412,
+     "max_dd": 1527,
+     "evals_bought": 2,
+     "payouts": 4
+    }
+   },
+   "fleet": {
+    "LIVE": {
+     "usd_month": 7030,
+     "funded_lost_per_slot": 1.554,
+     "eval_deaths_per_slot": 0.136,
+     "pay_per_fee": 71.65
+    },
+    "D500": {
+     "usd_month": 2550,
+     "funded_lost_per_slot": 0.027,
+     "eval_deaths_per_slot": 0.015,
+     "pay_per_fee": 36.0
+    },
+    "D1000": {
+     "usd_month": 6148,
+     "funded_lost_per_slot": 0.489,
+     "eval_deaths_per_slot": 0.086,
+     "pay_per_fee": 69.97
+    },
+    "D1500": {
+     "usd_month": 7033,
+     "funded_lost_per_slot": 1.025,
+     "eval_deaths_per_slot": 0.121,
+     "pay_per_fee": 75.09
+    }
+   },
+   "diff": {
+    "A10|B50": {
+     "diff": -90.4,
+     "z": -19.23,
+     "p": 1.0
+    },
+    "A10|B25": {
+     "diff": -135.2,
+     "z": -37.88,
+     "p": 1.0
+    },
+    "A10|R25": {
+     "diff": -1986.0,
+     "z": -52.7,
+     "p": 1.0
+    },
+    "A10|F25": {
+     "diff": -2.5,
+     "z": -0.88,
+     "p": 0.8114060355760166
+    },
+    "A20|B50": {
+     "diff": -8.6,
+     "z": -2.37,
+     "p": 0.991184845910014
+    },
+    "A20|B25": {
+     "diff": -12.0,
+     "z": -4.81,
+     "p": 0.9999992423030859
+    },
+    "A20|R25": {
+     "diff": -169.9,
+     "z": -5.94,
+     "p": 0.9999999985692626
+    },
+    "A20|F25": {
+     "diff": 28.7,
+     "z": 13.03,
+     "p": 3.999550042761325e-39
+    },
+    "A30|B50": {
+     "diff": -4.9,
+     "z": -1.7,
+     "p": 0.9558890677725929
+    },
+    "A30|B25": {
+     "diff": -1.9,
+     "z": -0.89,
+     "p": 0.8128333355958168
+    },
+    "A30|R25": {
+     "diff": 211.9,
+     "z": 8.08,
+     "p": 3.2186513478076355e-16
+    },
+    "A30|F25": {
+     "diff": 13.4,
+     "z": 7.17,
+     "p": 3.748142498946489e-13
+    },
+    "B|B50": {
+     "diff": -502.4,
+     "z": -88.55,
+     "p": 1.0
+    },
+    "B|B25": {
+     "diff": -292.2,
+     "z": -87.38,
+     "p": 1.0
+    },
+    "B|R25": {
+     "diff": -2465.6,
+     "z": -54.55,
+     "p": 1.0
+    },
+    "B|F25": {
+     "diff": -229.6,
+     "z": -72.23,
+     "p": 1.0
+    },
+    "C1|B50": {
+     "diff": 87.3,
+     "z": 22.05,
+     "p": 4.993960354963159e-108
+    },
+    "C1|B25": {
+     "diff": 127.3,
+     "z": 41.02,
+     "p": 0.0
+    },
+    "C1|R25": {
+     "diff": -546.6,
+     "z": -17.69,
+     "p": 1.0
+    },
+    "C1|F25": {
+     "diff": 121.9,
+     "z": 44.53,
+     "p": 0.0
+    },
+    "C2|B50": {
+     "diff": 22.9,
+     "z": 7.84,
+     "p": 2.2326957512181087e-15
+    },
+    "C2|B25": {
+     "diff": 65.6,
+     "z": 22.9,
+     "p": 2.1578502428630342e-116
+    },
+    "C2|R25": {
+     "diff": -452.8,
+     "z": -13.17,
+     "p": 1.0
+    },
+    "C2|F25": {
+     "diff": 56.5,
+     "z": 23.04,
+     "p": 9.266844491208302e-118
+    },
+    "D500|FLEET": {
+     "diff": -4479.8,
+     "z": -54.85,
+     "p": 1.0
+    },
+    "D1000|FLEET": {
+     "diff": -882.3,
+     "z": -13.85,
+     "p": 1.0
+    },
+    "D1500|FLEET": {
+     "diff": 3.3,
+     "z": 0.07,
+     "p": 0.47302036737600506
+    }
+   }
+  },
+  "2026H2": {
+   "sessions": 125,
+   "cells": {
+    "LIVE|B50": {
+     "pass_pct": 86.2,
+     "days_pass": 20,
+     "blow_pct": 0.5,
+     "funded_lost_per_slot": 0.212,
+     "first_payout_pct": 79.3,
+     "days_first_payout": 61,
+     "pay_per_fee": 16.23,
+     "fees_slot": 124.1,
+     "usd_month": 315
+    },
+    "LIVE|B25": {
+     "pass_pct": 78.3,
+     "days_pass": 12,
+     "blow_pct": 1.9,
+     "funded_lost_per_slot": 0.28,
+     "first_payout_pct": 64.8,
+     "days_first_payout": 55,
+     "pay_per_fee": 10.06,
+     "fees_slot": 82.1,
+     "usd_month": 124
+    },
+    "LIVE|R25": {
+     "pass_pct": 52.8,
+     "days_pass": 36,
+     "blow_pct": 4.8,
+     "funded_lost_per_slot": 0.295,
+     "first_payout_pct": 54.8,
+     "days_first_payout": 69,
+     "pay_per_fee": 26.25,
+     "fees_slot": 137.5,
+     "usd_month": 579
+    },
+    "LIVE|F25": {
+     "pass_pct": null,
+     "days_pass": null,
+     "blow_pct": null,
+     "funded_lost_per_slot": 0.297,
+     "first_payout_pct": 73.8,
+     "days_first_payout": 44,
+     "pay_per_fee": 9.31,
+     "fees_slot": 15.2,
+     "usd_month": 119
+    },
+    "A10|B50": {
+     "pass_pct": 42.1,
+     "days_pass": 40,
+     "blow_pct": 0.0,
+     "funded_lost_per_slot": 0.0,
+     "first_payout_pct": 56.1,
+     "days_first_payout": 85,
+     "pay_per_fee": 10.54,
+     "fees_slot": 95.4,
+     "usd_month": 152
+    },
+    "A10|B25": {
+     "pass_pct": 8.3,
+     "days_pass": 47,
+     "blow_pct": 0.0,
+     "funded_lost_per_slot": 0.0,
+     "first_payout_pct": 10.0,
+     "days_first_payout": 103,
+     "pay_per_fee": 0.97,
+     "fees_slot": 63.2,
+     "usd_month": 0
+    },
+    "A10|R25": {
+     "pass_pct": 9.3,
+     "days_pass": 46,
+     "blow_pct": 0.0,
+     "funded_lost_per_slot": 0.0,
+     "first_payout_pct": 6.5,
+     "days_first_payout": 105,
+     "pay_per_fee": 1.43,
+     "fees_slot": 97.2,
+     "usd_month": 7
+    },
+    "A10|F25": {
+     "pass_pct": null,
+     "days_pass": null,
+     "blow_pct": null,
+     "funded_lost_per_slot": 0.0,
+     "first_payout_pct": 77.1,
+     "days_first_payout": 62,
+     "pay_per_fee": 9.84,
+     "fees_slot": 1.5,
+     "usd_month": 106
+    },
+    "A20|B50": {
+     "pass_pct": 78.1,
+     "days_pass": 23,
+     "blow_pct": 0.0,
+     "funded_lost_per_slot": 0.018,
+     "first_payout_pct": 73.7,
+     "days_first_payout": 63,
+     "pay_per_fee": 17.62,
+     "fees_slot": 103.3,
+     "usd_month": 286
+    },
+    "A20|B25": {
+     "pass_pct": 62.1,
+     "days_pass": 24,
+     "blow_pct": 0.0,
+     "funded_lost_per_slot": 0.0,
+     "first_payout_pct": 60.9,
+     "days_first_payout": 64,
+     "pay_per_fee": 10.44,
+     "fees_slot": 66.3,
+     "usd_month": 104
+    },
+    "A20|R25": {
+     "pass_pct": 43.4,
+     "days_pass": 38,
+     "blow_pct": 0.0,
+     "funded_lost_per_slot": 0.0,
+     "first_payout_pct": 49.5,
+     "days_first_payout": 80,
+     "pay_per_fee": 26.27,
+     "fees_slot": 97.2,
+     "usd_month": 409
+    },
+    "A20|F25": {
+     "pass_pct": null,
+     "days_pass": null,
+     "blow_pct": null,
+     "funded_lost_per_slot": 0.0,
+     "first_payout_pct": 81.1,
+     "days_first_payout": 36,
+     "pay_per_fee": 12.99,
+     "fees_slot": 3.0,
+     "usd_month": 142
+    },
+    "A30|B50": {
+     "pass_pct": 84.2,
+     "days_pass": 20,
+     "blow_pct": 0.0,
+     "funded_lost_per_slot": 0.145,
+     "first_payout_pct": 76.6,
+     "days_first_payout": 61,
+     "pay_per_fee": 16.72,
+     "fees_slot": 116.4,
+     "usd_month": 305
+    },
+    "A30|B25": {
+     "pass_pct": 71.2,
+     "days_pass": 16,
+     "blow_pct": 0.0,
+     "funded_lost_per_slot": 0.051,
+     "first_payout_pct": 58.5,
+     "days_first_payout": 54,
+     "pay_per_fee": 10.67,
+     "fees_slot": 69.3,
+     "usd_month": 112
+    },
+    "A30|R25": {
+     "pass_pct": 60.2,
+     "days_pass": 34,
+     "blow_pct": 0.1,
+     "funded_lost_per_slot": 0.044,
+     "first_payout_pct": 58.4,
+     "days_first_payout": 68,
+     "pay_per_fee": 36.45,
+     "fees_slot": 101.8,
+     "usd_month": 602
+    },
+    "A30|F25": {
+     "pass_pct": null,
+     "days_pass": null,
+     "blow_pct": null,
+     "funded_lost_per_slot": 0.068,
+     "first_payout_pct": 73.7,
+     "days_first_payout": 41,
+     "pay_per_fee": 10.77,
+     "fees_slot": 5.6,
+     "usd_month": 122
+    },
+    "B|B50": {
+     "pass_pct": 75.1,
+     "days_pass": 22,
+     "blow_pct": 0.0,
+     "funded_lost_per_slot": 0.0,
+     "first_payout_pct": 66.6,
+     "days_first_payout": 69,
+     "pay_per_fee": 10.11,
+     "fees_slot": 91.8,
+     "usd_month": 139
+    },
+    "B|B25": {
+     "pass_pct": 64.3,
+     "days_pass": 14,
+     "blow_pct": 0.0,
+     "funded_lost_per_slot": 0.0,
+     "first_payout_pct": 31.6,
+     "days_first_payout": 52,
+     "pay_per_fee": 2.56,
+     "fees_slot": 63.0,
+     "usd_month": 16
+    },
+    "B|R25": {
+     "pass_pct": 43.1,
+     "days_pass": 32,
+     "blow_pct": 0.0,
+     "funded_lost_per_slot": 0.0,
+     "first_payout_pct": 31.1,
+     "days_first_payout": 65,
+     "pay_per_fee": 4.46,
+     "fees_slot": 97.6,
+     "usd_month": 56
+    },
+    "B|F25": {
+     "pass_pct": null,
+     "days_pass": null,
+     "blow_pct": null,
+     "funded_lost_per_slot": 0.0,
+     "first_payout_pct": 48.3,
+     "days_first_payout": 35,
+     "pay_per_fee": 4.19,
+     "fees_slot": 0.0,
+     "usd_month": 44
+    },
+    "C1|B50": {
+     "pass_pct": 86.2,
+     "days_pass": 20,
+     "blow_pct": 11.4,
+     "funded_lost_per_slot": 0.262,
+     "first_payout_pct": 90.6,
+     "days_first_payout": 59,
+     "pay_per_fee": 17.38,
+     "fees_slot": 149.2,
+     "usd_month": 407
+    },
+    "C1|B25": {
+     "pass_pct": 69.1,
+     "days_pass": 16,
+     "blow_pct": 29.7,
+     "funded_lost_per_slot": 0.452,
+     "first_payout_pct": 86.5,
+     "days_first_payout": 55,
+     "pay_per_fee": 12.08,
+     "fees_slot": 126.6,
+     "usd_month": 234
+    },
+    "C1|R25": {
+     "pass_pct": 51.6,
+     "days_pass": 35,
+     "blow_pct": 28.6,
+     "funded_lost_per_slot": 0.574,
+     "first_payout_pct": 71.3,
+     "days_first_payout": 70,
+     "pay_per_fee": 21.18,
+     "fees_slot": 209.6,
+     "usd_month": 705
+    },
+    "C1|F25": {
+     "pass_pct": null,
+     "days_pass": null,
+     "blow_pct": null,
+     "funded_lost_per_slot": 0.249,
+     "first_payout_pct": 85.0,
+     "days_first_payout": 30,
+     "pay_per_fee": 16.47,
+     "fees_slot": 24.1,
+     "usd_month": 235
+    },
+    "C2|B50": {
+     "pass_pct": 85.8,
+     "days_pass": 18,
+     "blow_pct": 12.4,
+     "funded_lost_per_slot": 0.295,
+     "first_payout_pct": 88.5,
+     "days_first_payout": 62,
+     "pay_per_fee": 15.04,
+     "fees_slot": 148.0,
+     "usd_month": 346
+    },
+    "C2|B25": {
+     "pass_pct": 72.7,
+     "days_pass": 10,
+     "blow_pct": 27.2,
+     "funded_lost_per_slot": 0.85,
+     "first_payout_pct": 89.3,
+     "days_first_payout": 52,
+     "pay_per_fee": 9.72,
+     "fees_slot": 140.0,
+     "usd_month": 204
+    },
+    "C2|R25": {
+     "pass_pct": 43.9,
+     "days_pass": 34,
+     "blow_pct": 39.9,
+     "funded_lost_per_slot": 0.904,
+     "first_payout_pct": 63.9,
+     "days_first_payout": 68,
+     "pay_per_fee": 14.17,
+     "fees_slot": 289.6,
+     "usd_month": 636
+    },
+    "C2|F25": {
+     "pass_pct": null,
+     "days_pass": null,
+     "blow_pct": null,
+     "funded_lost_per_slot": 0.645,
+     "first_payout_pct": 86.0,
+     "days_first_payout": 44,
+     "pay_per_fee": 10.14,
+     "fees_slot": 35.5,
+     "usd_month": 160
+    }
+   },
+   "walk": {
+    "LIVE|B50": {
+     "trades_week": 4.92,
+     "pf": 2.11,
+     "net_traded": 18064,
+     "net_cash": 1908,
+     "usd_month": 321,
+     "max_dd": 2186,
+     "evals_bought": 1,
+     "payouts": 2
+    },
+    "LIVE|B25": {
+     "trades_week": 4.84,
+     "pf": 2.29,
+     "net_traded": 18318,
+     "net_cash": 937,
+     "usd_month": 157,
+     "max_dd": 2240,
+     "evals_bought": 1,
+     "payouts": 2
+    },
+    "LIVE|R25": {
+     "trades_week": 4.0,
+     "pf": 2.33,
+     "net_traded": 10172,
+     "net_cash": 3771,
+     "usd_month": 633,
+     "max_dd": 1484,
+     "evals_bought": 1,
+     "payouts": 2
+    },
+    "LIVE|F25": {
+     "trades_week": 3.08,
+     "pf": 2.27,
+     "net_traded": 13460,
+     "net_cash": 1000,
+     "usd_month": 168,
+     "max_dd": 1979,
+     "evals_bought": 0,
+     "payouts": 2
+    },
+    "A10|B50": {
+     "trades_week": 3.84,
+     "pf": 1.85,
+     "net_traded": 7580,
+     "net_cash": 308,
+     "usd_month": 52,
+     "max_dd": 2136,
+     "evals_bought": 1,
+     "payouts": 1
+    },
+    "A10|B25": {
+     "trades_week": 1.08,
+     "pf": 2.16,
+     "net_traded": 1002,
+     "net_cash": -63,
+     "usd_month": -11,
+     "max_dd": 321,
+     "evals_bought": 1,
+     "payouts": 0
+    },
+    "A10|R25": {
+     "trades_week": 1.28,
+     "pf": 1.87,
+     "net_traded": 926,
+     "net_cash": -97,
+     "usd_month": -16,
+     "max_dd": 321,
+     "evals_bought": 1,
+     "payouts": 0
+    },
+    "A10|F25": {
+     "trades_week": 1.76,
+     "pf": 1.97,
+     "net_traded": 2022,
+     "net_cash": 200,
+     "usd_month": 34,
+     "max_dd": 717,
+     "evals_bought": 0,
+     "payouts": 1
+    },
+    "A20|B50": {
+     "trades_week": 4.96,
+     "pf": 2.49,
+     "net_traded": 22272,
+     "net_cash": 1908,
+     "usd_month": 321,
+     "max_dd": 2186,
+     "evals_bought": 1,
+     "payouts": 2
+    },
+    "A20|B25": {
+     "trades_week": 4.24,
+     "pf": 2.19,
+     "net_traded": 11877,
+     "net_cash": 137,
+     "usd_month": 23,
+     "max_dd": 2240,
+     "evals_bought": 1,
+     "payouts": 1
+    },
+    "A20|R25": {
+     "trades_week": 4.0,
+     "pf": 1.69,
+     "net_traded": 4623,
+     "net_cash": 891,
+     "usd_month": 150,
+     "max_dd": 1362,
+     "evals_bought": 1,
+     "payouts": 1
+    },
+    "A20|F25": {
+     "trades_week": 3.08,
+     "pf": 2.33,
+     "net_traded": 13499,
+     "net_cash": 1800,
+     "usd_month": 302,
+     "max_dd": 1979,
+     "evals_bought": 0,
+     "payouts": 3
+    },
+    "A30|B50": {
+     "trades_week": 5.12,
+     "pf": 2.32,
+     "net_traded": 21633,
+     "net_cash": 1908,
+     "usd_month": 321,
+     "max_dd": 2186,
+     "evals_bought": 1,
+     "payouts": 2
+    },
+    "A30|B25": {
+     "trades_week": 4.68,
+     "pf": 2.08,
+     "net_traded": 12410,
+     "net_cash": 937,
+     "usd_month": 157,
+     "max_dd": 2240,
+     "evals_bought": 1,
+     "payouts": 2
+    },
+    "A30|R25": {
+     "trades_week": 3.96,
+     "pf": 2.24,
+     "net_traded": 8198,
+     "net_cash": 2771,
+     "usd_month": 466,
+     "max_dd": 1463,
+     "evals_bought": 1,
+     "payouts": 1
+    },
+    "A30|F25": {
+     "trades_week": 3.08,
+     "pf": 2.3,
+     "net_traded": 13503,
+     "net_cash": 1800,
+     "usd_month": 302,
+     "max_dd": 1979,
+     "evals_bought": 0,
+     "payouts": 3
+    },
+    "B|B50": {
+     "trades_week": 4.8,
+     "pf": 1.97,
+     "net_traded": 10291,
+     "net_cash": 308,
+     "usd_month": 52,
+     "max_dd": 1618,
+     "evals_bought": 1,
+     "payouts": 1
+    },
+    "B|B25": {
+     "trades_week": 0.64,
+     "pf": 0.28,
+     "net_traded": -656,
+     "net_cash": -63,
+     "usd_month": -11,
+     "max_dd": 656,
+     "evals_bought": 1,
+     "payouts": 0
+    },
+    "B|R25": {
+     "trades_week": 3.84,
+     "pf": 1.89,
+     "net_traded": 5770,
+     "net_cash": -97,
+     "usd_month": -16,
+     "max_dd": 989,
+     "evals_bought": 1,
+     "payouts": 0
+    },
+    "B|F25": {
+     "trades_week": 1.2,
+     "pf": 2.19,
+     "net_traded": 3020,
+     "net_cash": 200,
+     "usd_month": 34,
+     "max_dd": 995,
+     "evals_bought": 0,
+     "payouts": 1
+    },
+    "C1|B50": {
+     "trades_week": 5.12,
+     "pf": 2.24,
+     "net_traded": 20491,
+     "net_cash": 3508,
+     "usd_month": 589,
+     "max_dd": 2316,
+     "evals_bought": 1,
+     "payouts": 3
+    },
+    "C1|B25": {
+     "trades_week": 4.88,
+     "pf": 2.25,
+     "net_traded": 12656,
+     "net_cash": 1737,
+     "usd_month": 292,
+     "max_dd": 1618,
+     "evals_bought": 1,
+     "payouts": 3
+    },
+    "C1|R25": {
+     "trades_week": 4.68,
+     "pf": 2.18,
+     "net_traded": 11021,
+     "net_cash": 1333,
+     "usd_month": 224,
+     "max_dd": 1547,
+     "evals_bought": 2,
+     "payouts": 1
+    },
+    "C1|F25": {
+     "trades_week": 3.16,
+     "pf": 2.48,
+     "net_traded": 10096,
+     "net_cash": 1800,
+     "usd_month": 302,
+     "max_dd": 1121,
+     "evals_bought": 0,
+     "payouts": 3
+    },
+    "C2|B50": {
+     "trades_week": 4.6,
+     "pf": 2.18,
+     "net_traded": 18201,
+     "net_cash": 216,
+     "usd_month": 36,
+     "max_dd": 2186,
+     "evals_bought": 2,
+     "payouts": 1
+    },
+    "C2|B25": {
+     "trades_week": 5.12,
+     "pf": 2.08,
+     "net_traded": 16414,
+     "net_cash": 1694,
+     "usd_month": 285,
+     "max_dd": 2240,
+     "evals_bought": 2,
+     "payouts": 3
+    },
+    "C2|R25": {
+     "trades_week": 4.64,
+     "pf": 2.05,
+     "net_traded": 12210,
+     "net_cash": 2006,
+     "usd_month": 337,
+     "max_dd": 1889,
+     "evals_bought": 2,
+     "payouts": 1
+    },
+    "C2|F25": {
+     "trades_week": 3.16,
+     "pf": 2.34,
+     "net_traded": 13106,
+     "net_cash": 1000,
+     "usd_month": 168,
+     "max_dd": 1592,
+     "evals_bought": 0,
+     "payouts": 2
+    }
+   },
+   "fleet": {
+    "LIVE": {
+     "usd_month": 1715,
+     "funded_lost_per_slot": 1.381,
+     "eval_deaths_per_slot": 0.313,
+     "pay_per_fee": 21.73
+    },
+    "D500": {
+     "usd_month": 288,
+     "funded_lost_per_slot": 0.059,
+     "eval_deaths_per_slot": 0.032,
+     "pay_per_fee": 5.84
+    },
+    "D1000": {
+     "usd_month": 1879,
+     "funded_lost_per_slot": 0.615,
+     "eval_deaths_per_slot": 0.26,
+     "pay_per_fee": 25.62
+    },
+    "D1500": {
+     "usd_month": 1841,
+     "funded_lost_per_slot": 1.069,
+     "eval_deaths_per_slot": 0.305,
+     "pay_per_fee": 23.99
+    }
+   },
+   "diff": {
+    "A10|B50": {
+     "diff": -163.0,
+     "z": -34.53,
+     "p": 1.0
+    },
+    "A10|B25": {
+     "diff": -124.2,
+     "z": -38.81,
+     "p": 1.0
+    },
+    "A10|R25": {
+     "diff": -571.9,
+     "z": -32.67,
+     "p": 1.0
+    },
+    "A10|F25": {
+     "diff": -13.2,
+     "z": -5.29,
+     "p": 0.9999999397321507
+    },
+    "A20|B50": {
+     "diff": -28.8,
+     "z": -8.07,
+     "p": 0.9999999999999997
+    },
+    "A20|B25": {
+     "diff": -19.6,
+     "z": -7.85,
+     "p": 0.9999999999999979
+    },
+    "A20|R25": {
+     "diff": -169.4,
+     "z": -13.11,
+     "p": 1.0
+    },
+    "A20|F25": {
+     "diff": 23.5,
+     "z": 12.91,
+     "p": 1.9902290421688906e-38
+    },
+    "A30|B50": {
+     "diff": -9.9,
+     "z": -3.84,
+     "p": 0.9999386111642624
+    },
+    "A30|B25": {
+     "diff": -12.3,
+     "z": -5.57,
+     "p": 0.9999999871309915
+    },
+    "A30|R25": {
+     "diff": 22.8,
+     "z": 1.97,
+     "p": 0.024299614919965695
+    },
+    "A30|F25": {
+     "diff": 3.4,
+     "z": 2.31,
+     "p": 0.01035544402050359
+    },
+    "B|B50": {
+     "diff": -175.5,
+     "z": -36.34,
+     "p": 1.0
+    },
+    "B|B25": {
+     "diff": -107.5,
+     "z": -36.5,
+     "p": 1.0
+    },
+    "B|R25": {
+     "diff": -522.5,
+     "z": -30.64,
+     "p": 1.0
+    },
+    "B|F25": {
+     "diff": -74.8,
+     "z": -31.83,
+     "p": 1.0
+    },
+    "C1|B50": {
+     "diff": 92.5,
+     "z": 24.31,
+     "p": 8.062437333354473e-131
+    },
+    "C1|B25": {
+     "diff": 110.0,
+     "z": 34.95,
+     "p": 6.493353609683271e-268
+    },
+    "C1|R25": {
+     "diff": 126.1,
+     "z": 9.83,
+     "p": 3.986923857215499e-23
+    },
+    "C1|F25": {
+     "diff": 116.2,
+     "z": 44.55,
+     "p": 0.0
+    },
+    "C2|B50": {
+     "diff": 31.5,
+     "z": 10.3,
+     "p": 3.465028124099721e-25
+    },
+    "C2|B25": {
+     "diff": 79.7,
+     "z": 28.73,
+     "p": 8.711575322479401e-182
+    },
+    "C2|R25": {
+     "diff": 57.0,
+     "z": 3.88,
+     "p": 5.211180708900325e-05
+    },
+    "C2|F25": {
+     "diff": 41.6,
+     "z": 21.11,
+     "p": 2.9288716894816523e-99
+    },
+    "D500|FLEET": {
+     "diff": -1426.7,
+     "z": -36.5,
+     "p": 1.0
+    },
+    "D1000|FLEET": {
+     "diff": 163.8,
+     "z": 6.02,
+     "p": 8.73471935437969e-10
+    },
+    "D1500|FLEET": {
+     "diff": 126.2,
+     "z": 7.16,
+     "p": 4.152464382639036e-13
+    }
+   }
+  },
+  "2021-25": {
+   "sessions": 1087,
+   "cells": {
+    "LIVE|B50": {
+     "pass_pct": 28.8,
+     "days_pass": 13,
+     "blow_pct": 43.9,
+     "funded_lost_per_slot": 0.658,
+     "first_payout_pct": 6.8,
+     "days_first_payout": 77,
+     "pay_per_fee": 0.17,
+     "fees_slot": 270.9,
+     "usd_month": -38
+    },
+    "LIVE|B25": {
+     "pass_pct": 28.4,
+     "days_pass": 8,
+     "blow_pct": 54.3,
+     "funded_lost_per_slot": 0.704,
+     "first_payout_pct": 6.3,
+     "days_first_payout": 78,
+     "pay_per_fee": 0.12,
+     "fees_slot": 166.3,
+     "usd_month": -24
+    },
+    "LIVE|R25": {
+     "pass_pct": 4.0,
+     "days_pass": 38,
+     "blow_pct": 81.3,
+     "funded_lost_per_slot": 0.153,
+     "first_payout_pct": 4.0,
+     "days_first_payout": 88,
+     "pay_per_fee": 0.36,
+     "fees_slot": 383.9,
+     "usd_month": -41
+    },
+    "LIVE|F25": {
+     "pass_pct": null,
+     "days_pass": null,
+     "blow_pct": null,
+     "funded_lost_per_slot": 1.208,
+     "first_payout_pct": 10.1,
+     "days_first_payout": 30,
+     "pay_per_fee": 0.31,
+     "fees_slot": 67.3,
+     "usd_month": -4
+    },
+    "A10|B50": {
+     "pass_pct": 7.1,
+     "days_pass": 37,
+     "blow_pct": 0.0,
+     "funded_lost_per_slot": 0.001,
+     "first_payout_pct": 1.4,
+     "days_first_payout": 89,
+     "pay_per_fee": 0.11,
+     "fees_slot": 91.8,
+     "usd_month": -14
+    },
+    "A10|B25": {
+     "pass_pct": 2.3,
+     "days_pass": 39,
+     "blow_pct": 0.0,
+     "funded_lost_per_slot": 0.0,
+     "first_payout_pct": 0.4,
+     "days_first_payout": 97,
+     "pay_per_fee": 0.03,
+     "fees_slot": 63.0,
+     "usd_month": -10
+    },
+    "A10|R25": {
+     "pass_pct": 2.5,
+     "days_pass": 37,
+     "blow_pct": 0.0,
+     "funded_lost_per_slot": 0.0,
+     "first_payout_pct": 0.3,
+     "days_first_payout": 91,
+     "pay_per_fee": 0.04,
+     "fees_slot": 97.2,
+     "usd_month": -15
+    },
+    "A10|F25": {
+     "pass_pct": null,
+     "days_pass": null,
+     "blow_pct": null,
+     "funded_lost_per_slot": 0.0,
+     "first_payout_pct": 13.8,
+     "days_first_payout": 47,
+     "pay_per_fee": 0.69,
+     "fees_slot": 0.0,
+     "usd_month": 7
+    },
+    "A20|B50": {
+     "pass_pct": 23.4,
+     "days_pass": 21,
+     "blow_pct": 0.0,
+     "funded_lost_per_slot": 0.23,
+     "first_payout_pct": 3.4,
+     "days_first_payout": 59,
+     "pay_per_fee": 0.23,
+     "fees_slot": 112.9,
+     "usd_month": -15
+    },
+    "A20|B25": {
+     "pass_pct": 18.4,
+     "days_pass": 19,
+     "blow_pct": 0.0,
+     "funded_lost_per_slot": 0.084,
+     "first_payout_pct": 2.4,
+     "days_first_payout": 67,
+     "pay_per_fee": 0.09,
+     "fees_slot": 66.6,
+     "usd_month": -10
+    },
+    "A20|R25": {
+     "pass_pct": 5.8,
+     "days_pass": 34,
+     "blow_pct": 0.2,
+     "funded_lost_per_slot": 0.022,
+     "first_payout_pct": 1.6,
+     "days_first_payout": 67,
+     "pay_per_fee": 0.42,
+     "fees_slot": 104.8,
+     "usd_month": -10
+    },
+    "A20|F25": {
+     "pass_pct": null,
+     "days_pass": null,
+     "blow_pct": null,
+     "funded_lost_per_slot": 0.529,
+     "first_payout_pct": 11.2,
+     "days_first_payout": 31,
+     "pay_per_fee": 0.45,
+     "fees_slot": 22.8,
+     "usd_month": 3
+    },
+    "A30|B50": {
+     "pass_pct": 27.6,
+     "days_pass": 15,
+     "blow_pct": 6.5,
+     "funded_lost_per_slot": 0.384,
+     "first_payout_pct": 4.0,
+     "days_first_payout": 67,
+     "pay_per_fee": 0.16,
+     "fees_slot": 164.8,
+     "usd_month": -23
+    },
+    "A30|B25": {
+     "pass_pct": 25.9,
+     "days_pass": 12,
+     "blow_pct": 12.2,
+     "funded_lost_per_slot": 0.343,
+     "first_payout_pct": 3.1,
+     "days_first_payout": 66,
+     "pay_per_fee": 0.11,
+     "fees_slot": 99.9,
+     "usd_month": -15
+    },
+    "A30|R25": {
+     "pass_pct": 5.5,
+     "days_pass": 38,
+     "blow_pct": 47.6,
+     "funded_lost_per_slot": 0.096,
+     "first_payout_pct": 2.6,
+     "days_first_payout": 88,
+     "pay_per_fee": 0.37,
+     "fees_slot": 236.4,
+     "usd_month": -25
+    },
+    "A30|F25": {
+     "pass_pct": null,
+     "days_pass": null,
+     "blow_pct": null,
+     "funded_lost_per_slot": 1.067,
+     "first_payout_pct": 9.7,
+     "days_first_payout": 33,
+     "pay_per_fee": 0.34,
+     "fees_slot": 46.1,
+     "usd_month": -1
+    },
+    "B|B50": {
+     "pass_pct": 22.2,
+     "days_pass": 12,
+     "blow_pct": 0.0,
+     "funded_lost_per_slot": 0.0,
+     "first_payout_pct": 1.2,
+     "days_first_payout": 61,
+     "pay_per_fee": 0.06,
+     "fees_slot": 91.8,
+     "usd_month": -14
+    },
+    "B|B25": {
+     "pass_pct": 21.2,
+     "days_pass": 8,
+     "blow_pct": 0.0,
+     "funded_lost_per_slot": 0.0,
+     "first_payout_pct": 0.5,
+     "days_first_payout": 42,
+     "pay_per_fee": 0.02,
+     "fees_slot": 63.0,
+     "usd_month": -10
+    },
+    "B|R25": {
+     "pass_pct": 1.6,
+     "days_pass": 26,
+     "blow_pct": 42.6,
+     "funded_lost_per_slot": 0.0,
+     "first_payout_pct": 0.4,
+     "days_first_payout": 85,
+     "pay_per_fee": 0.05,
+     "fees_slot": 199.4,
+     "usd_month": -32
+    },
+    "B|F25": {
+     "pass_pct": null,
+     "days_pass": null,
+     "blow_pct": null,
+     "funded_lost_per_slot": 0.0,
+     "first_payout_pct": 2.3,
+     "days_first_payout": 11,
+     "pay_per_fee": 0.08,
+     "fees_slot": 0.0,
+     "usd_month": 1
+    },
+    "C1|B50": {
+     "pass_pct": 30.4,
+     "days_pass": 15,
+     "blow_pct": 68.9,
+     "funded_lost_per_slot": 1.194,
+     "first_payout_pct": 17.5,
+     "days_first_payout": 78,
+     "pay_per_fee": 0.26,
+     "fees_slot": 516.5,
+     "usd_month": -64
+    },
+    "C1|B25": {
+     "pass_pct": 28.7,
+     "days_pass": 13,
+     "blow_pct": 71.2,
+     "funded_lost_per_slot": 1.258,
+     "first_payout_pct": 21.1,
+     "days_first_payout": 76,
+     "pay_per_fee": 0.31,
+     "fees_slot": 286.6,
+     "usd_month": -33
+    },
+    "C1|R25": {
+     "pass_pct": 5.4,
+     "days_pass": 39,
+     "blow_pct": 86.3,
+     "funded_lost_per_slot": 0.316,
+     "first_payout_pct": 7.8,
+     "days_first_payout": 89,
+     "pay_per_fee": 0.31,
+     "fees_slot": 665.9,
+     "usd_month": -77
+    },
+    "C1|F25": {
+     "pass_pct": null,
+     "days_pass": null,
+     "blow_pct": null,
+     "funded_lost_per_slot": 1.325,
+     "first_payout_pct": 23.1,
+     "days_first_payout": 36,
+     "pay_per_fee": 0.62,
+     "fees_slot": 130.9,
+     "usd_month": -2
+    },
+    "C2|B50": {
+     "pass_pct": 29.2,
+     "days_pass": 11,
+     "blow_pct": 70.7,
+     "funded_lost_per_slot": 1.498,
+     "first_payout_pct": 15.4,
+     "days_first_payout": 81,
+     "pay_per_fee": 0.16,
+     "fees_slot": 627.5,
+     "usd_month": -87
+    },
+    "C2|B25": {
+     "pass_pct": 29.4,
+     "days_pass": 7,
+     "blow_pct": 70.7,
+     "funded_lost_per_slot": 2.204,
+     "first_payout_pct": 22.4,
+     "days_first_payout": 78,
+     "pay_per_fee": 0.21,
+     "fees_slot": 423.3,
+     "usd_month": -56
+    },
+    "C2|R25": {
+     "pass_pct": 4.8,
+     "days_pass": 35,
+     "blow_pct": 87.4,
+     "funded_lost_per_slot": 0.329,
+     "first_payout_pct": 8.2,
+     "days_first_payout": 89,
+     "pay_per_fee": 0.32,
+     "fees_slot": 736.5,
+     "usd_month": -83
+    },
+    "C2|F25": {
+     "pass_pct": null,
+     "days_pass": null,
+     "blow_pct": null,
+     "funded_lost_per_slot": 2.132,
+     "first_payout_pct": 22.9,
+     "days_first_payout": 55,
+     "pay_per_fee": 0.31,
+     "fees_slot": 249.0,
+     "usd_month": -26
+    }
+   },
+   "walk": {
+    "LIVE|B50": {
+     "trades_week": 5.58,
+     "pf": 1.03,
+     "net_traded": 5042,
+     "net_cash": -577,
+     "usd_month": -11,
+     "max_dd": 24566,
+     "evals_bought": 15,
+     "payouts": 2
+    },
+    "LIVE|B25": {
+     "trades_week": 3.73,
+     "pf": 1.03,
+     "net_traded": 1765,
+     "net_cash": -52,
+     "usd_month": -1,
+     "max_dd": 14834,
+     "evals_bought": 24,
+     "payouts": 2
+    },
+    "LIVE|R25": {
+     "trades_week": 5.37,
+     "pf": 0.95,
+     "net_traded": -4411,
+     "net_cash": -2430,
+     "usd_month": -47,
+     "max_dd": 11776,
+     "evals_bought": 25,
+     "payouts": 0
+    },
+    "LIVE|F25": {
+     "trades_week": 2.49,
+     "pf": 0.96,
+     "net_traded": -2096,
+     "net_cash": -144,
+     "usd_month": -3,
+     "max_dd": 17314,
+     "evals_bought": 8,
+     "payouts": 1
+    },
+    "A10|B50": {
+     "trades_week": 1.35,
+     "pf": 0.99,
+     "net_traded": -165,
+     "net_cash": -184,
+     "usd_month": -4,
+     "max_dd": 3458,
+     "evals_bought": 2,
+     "payouts": 0
+    },
+    "A10|B25": {
+     "trades_week": 0.61,
+     "pf": 1.11,
+     "net_traded": 330,
+     "net_cash": -63,
+     "usd_month": -1,
+     "max_dd": 1015,
+     "evals_bought": 1,
+     "payouts": 0
+    },
+    "A10|R25": {
+     "trades_week": 0.7,
+     "pf": 1.48,
+     "net_traded": 1738,
+     "net_cash": -97,
+     "usd_month": -2,
+     "max_dd": 866,
+     "evals_bought": 1,
+     "payouts": 0
+    },
+    "A10|F25": {
+     "trades_week": 0.8,
+     "pf": 1.03,
+     "net_traded": 237,
+     "net_cash": 0,
+     "usd_month": 0,
+     "max_dd": 2392,
+     "evals_bought": 0,
+     "payouts": 0
+    },
+    "A20|B50": {
+     "trades_week": 3.56,
+     "pf": 1.02,
+     "net_traded": 3410,
+     "net_cash": 125,
+     "usd_month": 2,
+     "max_dd": 24110,
+     "evals_bought": 3,
+     "payouts": 1
+    },
+    "A20|B25": {
+     "trades_week": 0.89,
+     "pf": 1.1,
+     "net_traded": 730,
+     "net_cash": -106,
+     "usd_month": -2,
+     "max_dd": 1289,
+     "evals_bought": 2,
+     "payouts": 0
+    },
+    "A20|R25": {
+     "trades_week": 2.58,
+     "pf": 1.05,
+     "net_traded": 1257,
+     "net_cash": -486,
+     "usd_month": -9,
+     "max_dd": 4395,
+     "evals_bought": 5,
+     "payouts": 0
+    },
+    "A20|F25": {
+     "trades_week": 1.79,
+     "pf": 1.01,
+     "net_traded": 336,
+     "net_cash": 157,
+     "usd_month": 3,
+     "max_dd": 14491,
+     "evals_bought": 1,
+     "payouts": 1
+    },
+    "A30|B50": {
+     "trades_week": 4.68,
+     "pf": 1.0,
+     "net_traded": 661,
+     "net_cash": -334,
+     "usd_month": -6,
+     "max_dd": 30943,
+     "evals_bought": 8,
+     "payouts": 1
+    },
+    "A30|B25": {
+     "trades_week": 2.71,
+     "pf": 0.93,
+     "net_traded": -2131,
+     "net_cash": -536,
+     "usd_month": -10,
+     "max_dd": 7330,
+     "evals_bought": 12,
+     "payouts": 0
+    },
+    "A30|R25": {
+     "trades_week": 3.47,
+     "pf": 0.98,
+     "net_traded": -757,
+     "net_cash": -1458,
+     "usd_month": -28,
+     "max_dd": 5406,
+     "evals_bought": 15,
+     "payouts": 0
+    },
+    "A30|F25": {
+     "trades_week": 0.92,
+     "pf": 0.83,
+     "net_traded": -1488,
+     "net_cash": -172,
+     "usd_month": -3,
+     "max_dd": 2950,
+     "evals_bought": 4,
+     "payouts": 0
+    },
+    "B|B50": {
+     "trades_week": 0.63,
+     "pf": 1.14,
+     "net_traded": 1370,
+     "net_cash": -92,
+     "usd_month": -2,
+     "max_dd": 1785,
+     "evals_bought": 1,
+     "payouts": 0
+    },
+    "B|B25": {
+     "trades_week": 0.12,
+     "pf": 2.86,
+     "net_traded": 3383,
+     "net_cash": -63,
+     "usd_month": -1,
+     "max_dd": 991,
+     "evals_bought": 1,
+     "payouts": 0
+    },
+    "B|R25": {
+     "trades_week": 0.62,
+     "pf": 1.12,
+     "net_traded": 900,
+     "net_cash": -97,
+     "usd_month": -2,
+     "max_dd": 945,
+     "evals_bought": 1,
+     "payouts": 0
+    },
+    "B|F25": {
+     "trades_week": 0.22,
+     "pf": 1.2,
+     "net_traded": 411,
+     "net_cash": 0,
+     "usd_month": 0,
+     "max_dd": 901,
+     "evals_bought": 0,
+     "payouts": 0
+    },
+    "C1|B50": {
+     "trades_week": 7.15,
+     "pf": 1.01,
+     "net_traded": 1429,
+     "net_cash": -1987,
+     "usd_month": -38,
+     "max_dd": 31305,
+     "evals_bought": 26,
+     "payouts": 1
+    },
+    "C1|B25": {
+     "trades_week": 7.08,
+     "pf": 1.08,
+     "net_traded": 12169,
+     "net_cash": -265,
+     "usd_month": -5,
+     "max_dd": 12335,
+     "evals_bought": 15,
+     "payouts": 2
+    },
+    "C1|R25": {
+     "trades_week": 6.9,
+     "pf": 1.03,
+     "net_traded": 4173,
+     "net_cash": -5346,
+     "usd_month": -103,
+     "max_dd": 15460,
+     "evals_bought": 55,
+     "payouts": 0
+    },
+    "C1|F25": {
+     "trades_week": 4.87,
+     "pf": 1.11,
+     "net_traded": 10650,
+     "net_cash": -88,
+     "usd_month": -2,
+     "max_dd": 7949,
+     "evals_bought": 16,
+     "payouts": 3
+    },
+    "C2|B50": {
+     "trades_week": 7.21,
+     "pf": 1.06,
+     "net_traded": 20087,
+     "net_cash": 1482,
+     "usd_month": 29,
+     "max_dd": 39182,
+     "evals_bought": 10,
+     "payouts": 3
+    },
+    "C2|B25": {
+     "trades_week": 6.9,
+     "pf": 1.06,
+     "net_traded": 12993,
+     "net_cash": 1163,
+     "usd_month": 22,
+     "max_dd": 25405,
+     "evals_bought": 19,
+     "payouts": 4
+    },
+    "C2|R25": {
+     "trades_week": 6.84,
+     "pf": 1.07,
+     "net_traded": 11144,
+     "net_cash": -917,
+     "usd_month": -18,
+     "max_dd": 13904,
+     "evals_bought": 55,
+     "payouts": 3
+    },
+    "C2|F25": {
+     "trades_week": 4.73,
+     "pf": 0.99,
+     "net_traded": -1262,
+     "net_cash": -1692,
+     "usd_month": -33,
+     "max_dd": 21436,
+     "evals_bought": 44,
+     "payouts": 1
+    }
+   },
+   "fleet": {
+    "LIVE": {
+     "usd_month": -149,
+     "funded_lost_per_slot": 2.876,
+     "eval_deaths_per_slot": 8.94,
+     "pay_per_fee": 0.3
+    },
+    "D500": {
+     "usd_month": -107,
+     "funded_lost_per_slot": 1.58,
+     "eval_deaths_per_slot": 4.988,
+     "pay_per_fee": 0.26
+    },
+    "D1000": {
+     "usd_month": -143,
+     "funded_lost_per_slot": 2.615,
+     "eval_deaths_per_slot": 8.514,
+     "pay_per_fee": 0.3
+    },
+    "D1500": {
+     "usd_month": -144,
+     "funded_lost_per_slot": 2.858,
+     "eval_deaths_per_slot": 8.864,
+     "pay_per_fee": 0.32
+    }
+   },
+   "diff": {
+    "A10|B50": {
+     "diff": 23.9,
+     "z": 23.5,
+     "p": 1.853783679189184e-122
+    },
+    "A10|B25": {
+     "diff": 14.1,
+     "z": 30.46,
+     "p": 4.418992340202692e-204
+    },
+    "A10|R25": {
+     "diff": 25.7,
+     "z": 7.23,
+     "p": 2.349051679792877e-13
+    },
+    "A10|F25": {
+     "diff": 11.7,
+     "z": 17.32,
+     "p": 1.556305812979504e-67
+    },
+    "A20|B50": {
+     "diff": 23.0,
+     "z": 22.91,
+     "p": 2.0024594473169355e-116
+    },
+    "A20|B25": {
+     "diff": 14.2,
+     "z": 30.3,
+     "p": 5.514433362770999e-202
+    },
+    "A20|R25": {
+     "diff": 31.1,
+     "z": 8.54,
+     "p": 6.750787079093518e-18
+    },
+    "A20|F25": {
+     "diff": 7.2,
+     "z": 12.45,
+     "p": 7.12060743668528e-36
+    },
+    "A30|B50": {
+     "diff": 14.3,
+     "z": 15.74,
+     "p": 3.8965572456103223e-56
+    },
+    "A30|B25": {
+     "diff": 9.5,
+     "z": 21.39,
+     "p": 8.273592726238505e-102
+    },
+    "A30|R25": {
+     "diff": 16.3,
+     "z": 4.96,
+     "p": 3.5187262391325036e-07
+    },
+    "A30|F25": {
+     "diff": 3.0,
+     "z": 6.05,
+     "p": 7.354169030117161e-10
+    },
+    "B|B50": {
+     "diff": 23.2,
+     "z": 23.95,
+     "p": 4.849498406049089e-127
+    },
+    "B|B25": {
+     "diff": 14.0,
+     "z": 28.85,
+     "p": 2.2599810248634204e-183
+    },
+    "B|R25": {
+     "diff": 9.6,
+     "z": 2.8,
+     "p": 0.002533759898581435
+    },
+    "B|F25": {
+     "diff": 5.3,
+     "z": 7.31,
+     "p": 1.3747238507039455e-13
+    },
+    "C1|B50": {
+     "diff": -26.2,
+     "z": -16.19,
+     "p": 1.0
+    },
+    "C1|B25": {
+     "diff": -8.7,
+     "z": -8.22,
+     "p": 0.9999999999999999
+    },
+    "C1|R25": {
+     "diff": -35.7,
+     "z": -10.18,
+     "p": 1.0
+    },
+    "C1|F25": {
+     "diff": 2.6,
+     "z": 2.31,
+     "p": 0.01041155222159013
+    },
+    "C2|B50": {
+     "diff": -49.9,
+     "z": -34.68,
+     "p": 1.0
+    },
+    "C2|B25": {
+     "diff": -31.6,
+     "z": -27.78,
+     "p": 1.0
+    },
+    "C2|R25": {
+     "diff": -41.9,
+     "z": -10.1,
+     "p": 1.0
+    },
+    "C2|F25": {
+     "diff": -21.1,
+     "z": -21.38,
+     "p": 1.0
+    },
+    "D500|FLEET": {
+     "diff": 41.5,
+     "z": 5.92,
+     "p": 1.6263619258599956e-09
+    },
+    "D1000|FLEET": {
+     "diff": 6.1,
+     "z": 0.95,
+     "p": 0.17188063828155464
+    },
+    "D1500|FLEET": {
+     "diff": 4.7,
+     "z": 1.62,
+     "p": 0.052971137485390396
+    }
+   }
+  }
+ },
+ "jan": {
+  "2026": {
+   "LIVE|Zlarior B50": {
+    "p_pass": 0.715,
+    "p_blown": 0.001
+   },
+   "LIVE|Zlarior 25K #2": {
+    "p_pass": 0.346,
+    "p_blown": 0.041
+   },
+   "LIVE|Rapid EOD 25K": {
+    "p_pass": 0.135,
+    "p_blown": 0.01
+   },
+   "LIVE|Rapid EOD 25K #2": {
+    "p_pass": 0.09,
+    "p_blown": 0.006
+   },
+   "LIVE|ATLAS funded": {
+    "p_first_payout": 0.314,
+    "p_blown": 0.067,
+    "owner_usd": 79
+   },
+   "A10|Zlarior B50": {
+    "p_pass": 0.218,
+    "p_blown": 0.0
+   },
+   "A10|Zlarior 25K #2": {
+    "p_pass": 0.0,
+    "p_blown": 0.0
+   },
+   "A10|Rapid EOD 25K": {
+    "p_pass": 0.025,
+    "p_blown": 0.0
+   },
+   "A10|Rapid EOD 25K #2": {
+    "p_pass": 0.005,
+    "p_blown": 0.0
+   },
+   "A10|ATLAS funded": {
+    "p_first_payout": 0.053,
+    "p_blown": 0.0,
+    "owner_usd": 12
+   },
+   "A20|Zlarior B50": {
+    "p_pass": 0.554,
+    "p_blown": 0.0
+   },
+   "A20|Zlarior 25K #2": {
+    "p_pass": 0.05,
+    "p_blown": 0.0
+   },
+   "A20|Rapid EOD 25K": {
+    "p_pass": 0.153,
+    "p_blown": 0.0
+   },
+   "A20|Rapid EOD 25K #2": {
+    "p_pass": 0.09,
+    "p_blown": 0.0
+   },
+   "A20|ATLAS funded": {
+    "p_first_payout": 0.304,
+    "p_blown": 0.0,
+    "owner_usd": 76
+   },
+   "A30|Zlarior B50": {
+    "p_pass": 0.662,
+    "p_blown": 0.0
+   },
+   "A30|Zlarior 25K #2": {
+    "p_pass": 0.219,
+    "p_blown": 0.0
+   },
+   "A30|Rapid EOD 25K": {
+    "p_pass": 0.177,
+    "p_blown": 0.0
+   },
+   "A30|Rapid EOD 25K #2": {
+    "p_pass": 0.115,
+    "p_blown": 0.0
+   },
+   "A30|ATLAS funded": {
+    "p_first_payout": 0.341,
+    "p_blown": 0.003,
+    "owner_usd": 86
+   },
+   "B|Zlarior B50": {
+    "p_pass": 0.527,
+    "p_blown": 0.0
+   },
+   "B|Zlarior 25K #2": {
+    "p_pass": 0.0,
+    "p_blown": 0.0
+   },
+   "B|Rapid EOD 25K": {
+    "p_pass": 0.135,
+    "p_blown": 0.0
+   },
+   "B|Rapid EOD 25K #2": {
+    "p_pass": 0.086,
+    "p_blown": 0.0
+   },
+   "B|ATLAS funded": {
+    "p_first_payout": 0.235,
+    "p_blown": 0.0,
+    "owner_usd": 54
+   },
+   "C1|Zlarior B50": {
+    "p_pass": 0.745,
+    "p_blown": 0.132
+   },
+   "C1|Zlarior 25K #2": {
+    "p_pass": 0.372,
+    "p_blown": 0.566
+   },
+   "C1|Rapid EOD 25K": {
+    "p_pass": 0.134,
+    "p_blown": 0.234
+   },
+   "C1|Rapid EOD 25K #2": {
+    "p_pass": 0.089,
+    "p_blown": 0.248
+   },
+   "C1|ATLAS funded": {
+    "p_first_payout": 0.431,
+    "p_blown": 0.306,
+    "owner_usd": 126
+   },
+   "C2|Zlarior B50": {
+    "p_pass": 0.73,
+    "p_blown": 0.154
+   },
+   "C2|Zlarior 25K #2": {
+    "p_pass": 0.406,
+    "p_blown": 0.573
+   },
+   "C2|Rapid EOD 25K": {
+    "p_pass": 0.131,
+    "p_blown": 0.307
+   },
+   "C2|Rapid EOD 25K #2": {
+    "p_pass": 0.093,
+    "p_blown": 0.332
+   },
+   "C2|ATLAS funded": {
+    "p_first_payout": 0.305,
+    "p_blown": 0.477,
+    "owner_usd": 85
+   }
+  },
+  "2021-25": {
+   "LIVE|Zlarior B50": {
+    "p_pass": 0.263,
+    "p_blown": 0.043
+   },
+   "LIVE|Zlarior 25K #2": {
+    "p_pass": 0.066,
+    "p_blown": 0.267
+   },
+   "LIVE|Rapid EOD 25K": {
+    "p_pass": 0.011,
+    "p_blown": 0.261
+   },
+   "LIVE|Rapid EOD 25K #2": {
+    "p_pass": 0.005,
+    "p_blown": 0.259
+   },
+   "LIVE|ATLAS funded": {
+    "p_first_payout": 0.058,
+    "p_blown": 0.584,
+    "owner_usd": 13
+   },
+   "A10|Zlarior B50": {
+    "p_pass": 0.023,
+    "p_blown": 0.0
+   },
+   "A10|Zlarior 25K #2": {
+    "p_pass": 0.0,
+    "p_blown": 0.0
+   },
+   "A10|Rapid EOD 25K": {
+    "p_pass": 0.004,
+    "p_blown": 0.0
+   },
+   "A10|Rapid EOD 25K #2": {
+    "p_pass": 0.001,
+    "p_blown": 0.0
+   },
+   "A10|ATLAS funded": {
+    "p_first_payout": 0.03,
+    "p_blown": 0.0,
+    "owner_usd": 6
+   },
+   "A20|Zlarior B50": {
+    "p_pass": 0.167,
+    "p_blown": 0.0
+   },
+   "A20|Zlarior 25K #2": {
+    "p_pass": 0.004,
+    "p_blown": 0.0
+   },
+   "A20|Rapid EOD 25K": {
+    "p_pass": 0.019,
+    "p_blown": 0.0
+   },
+   "A20|Rapid EOD 25K #2": {
+    "p_pass": 0.007,
+    "p_blown": 0.0
+   },
+   "A20|ATLAS funded": {
+    "p_first_payout": 0.074,
+    "p_blown": 0.001,
+    "owner_usd": 16
+   },
+   "A30|Zlarior B50": {
+    "p_pass": 0.235,
+    "p_blown": 0.0
+   },
+   "A30|Zlarior 25K #2": {
+    "p_pass": 0.029,
+    "p_blown": 0.019
+   },
+   "A30|Rapid EOD 25K": {
+    "p_pass": 0.014,
+    "p_blown": 0.021
+   },
+   "A30|Rapid EOD 25K #2": {
+    "p_pass": 0.007,
+    "p_blown": 0.024
+   },
+   "A30|ATLAS funded": {
+    "p_first_payout": 0.063,
+    "p_blown": 0.192,
+    "owner_usd": 14
+   },
+   "B|Zlarior B50": {
+    "p_pass": 0.149,
+    "p_blown": 0.0
+   },
+   "B|Zlarior 25K #2": {
+    "p_pass": 0.0,
+    "p_blown": 0.0
+   },
+   "B|Rapid EOD 25K": {
+    "p_pass": 0.007,
+    "p_blown": 0.017
+   },
+   "B|Rapid EOD 25K #2": {
+    "p_pass": 0.003,
+    "p_blown": 0.017
+   },
+   "B|ATLAS funded": {
+    "p_first_payout": 0.039,
+    "p_blown": 0.0,
+    "owner_usd": 9
+   },
+   "C1|Zlarior B50": {
+    "p_pass": 0.3,
+    "p_blown": 0.555
+   },
+   "C1|Zlarior 25K #2": {
+    "p_pass": 0.112,
+    "p_blown": 0.844
+   },
+   "C1|Rapid EOD 25K": {
+    "p_pass": 0.013,
+    "p_blown": 0.709
+   },
+   "C1|Rapid EOD 25K #2": {
+    "p_pass": 0.007,
+    "p_blown": 0.747
+   },
+   "C1|ATLAS funded": {
+    "p_first_payout": 0.088,
+    "p_blown": 0.77,
+    "owner_usd": 20
+   },
+   "C2|Zlarior B50": {
+    "p_pass": 0.301,
+    "p_blown": 0.607
+   },
+   "C2|Zlarior 25K #2": {
+    "p_pass": 0.119,
+    "p_blown": 0.872
+   },
+   "C2|Rapid EOD 25K": {
+    "p_pass": 0.012,
+    "p_blown": 0.757
+   },
+   "C2|Rapid EOD 25K #2": {
+    "p_pass": 0.007,
+    "p_blown": 0.786
+   },
+   "C2|ATLAS funded": {
+    "p_first_payout": 0.06,
+    "p_blown": 0.854,
+    "owner_usd": 13
+   }
+  }
+ },
+ "verdict": {
+  "A10|B50": {
+   "higher_all_3": false,
+   "better_2026_both": false,
+   "better_2021_25": true,
+   "holm_p": 1.0,
+   "safe": true,
+   "card": false
+  },
+  "A10|B25": {
+   "higher_all_3": false,
+   "better_2026_both": false,
+   "better_2021_25": true,
+   "holm_p": 1.0,
+   "safe": true,
+   "card": false
+  },
+  "A10|R25": {
+   "higher_all_3": false,
+   "better_2026_both": false,
+   "better_2021_25": true,
+   "holm_p": 1.0,
+   "safe": true,
+   "card": false
+  },
+  "A10|F25": {
+   "higher_all_3": false,
+   "better_2026_both": false,
+   "better_2021_25": true,
+   "holm_p": 1.0,
+   "safe": true,
+   "card": false
+  },
+  "A20|B50": {
+   "higher_all_3": false,
+   "better_2026_both": false,
+   "better_2021_25": true,
+   "holm_p": 1.0,
+   "safe": true,
+   "card": false
+  },
+  "A20|B25": {
+   "higher_all_3": false,
+   "better_2026_both": false,
+   "better_2021_25": true,
+   "holm_p": 1.0,
+   "safe": true,
+   "card": false
+  },
+  "A20|R25": {
+   "higher_all_3": false,
+   "better_2026_both": false,
+   "better_2021_25": true,
+   "holm_p": 1.0,
+   "safe": true,
+   "card": false
+  },
+  "A20|F25": {
+   "higher_all_3": true,
+   "better_2026_both": true,
+   "better_2021_25": true,
+   "holm_p": 1.9225640079050258e-34,
+   "safe": true,
+   "card": true
+  },
+  "A30|B50": {
+   "higher_all_3": false,
+   "better_2026_both": false,
+   "better_2021_25": true,
+   "holm_p": 1.0,
+   "safe": true,
+   "card": false
+  },
+  "A30|B25": {
+   "higher_all_3": false,
+   "better_2026_both": false,
+   "better_2021_25": true,
+   "holm_p": 1.0,
+   "safe": true,
+   "card": false
+  },
+  "A30|R25": {
+   "higher_all_3": true,
+   "better_2026_both": true,
+   "better_2021_25": true,
+   "holm_p": 0.5831907580791766,
+   "safe": true,
+   "card": false
+  },
+  "A30|F25": {
+   "higher_all_3": true,
+   "better_2026_both": true,
+   "better_2021_25": true,
+   "holm_p": 0.26924154453309335,
+   "safe": true,
+   "card": false
+  },
+  "B|B50": {
+   "higher_all_3": false,
+   "better_2026_both": false,
+   "better_2021_25": true,
+   "holm_p": 1.0,
+   "safe": true,
+   "card": false
+  },
+  "B|B25": {
+   "higher_all_3": false,
+   "better_2026_both": false,
+   "better_2021_25": true,
+   "holm_p": 1.0,
+   "safe": true,
+   "card": false
+  },
+  "B|R25": {
+   "higher_all_3": false,
+   "better_2026_both": false,
+   "better_2021_25": true,
+   "holm_p": 1.0,
+   "safe": true,
+   "card": false
+  },
+  "B|F25": {
+   "higher_all_3": false,
+   "better_2026_both": false,
+   "better_2021_25": true,
+   "holm_p": 1.0,
+   "safe": true,
+   "card": false
+  },
+  "C1|B50": {
+   "higher_all_3": false,
+   "better_2026_both": true,
+   "better_2021_25": false,
+   "holm_p": 1.0,
+   "safe": false,
+   "card": false
+  },
+  "C1|B25": {
+   "higher_all_3": false,
+   "better_2026_both": true,
+   "better_2021_25": false,
+   "holm_p": 1.0,
+   "safe": false,
+   "card": false
+  },
+  "C1|R25": {
+   "higher_all_3": false,
+   "better_2026_both": false,
+   "better_2021_25": false,
+   "holm_p": 1.0,
+   "safe": false,
+   "card": false
+  },
+  "C1|F25": {
+   "higher_all_3": true,
+   "better_2026_both": true,
+   "better_2021_25": true,
+   "holm_p": 0.26924154453309335,
+   "safe": false,
+   "card": false
+  },
+  "C2|B50": {
+   "higher_all_3": false,
+   "better_2026_both": true,
+   "better_2021_25": false,
+   "holm_p": 1.0,
+   "safe": false,
+   "card": false
+  },
+  "C2|B25": {
+   "higher_all_3": false,
+   "better_2026_both": true,
+   "better_2021_25": false,
+   "holm_p": 1.0,
+   "safe": false,
+   "card": false
+  },
+  "C2|R25": {
+   "higher_all_3": false,
+   "better_2026_both": false,
+   "better_2021_25": false,
+   "holm_p": 1.0,
+   "safe": false,
+   "card": false
+  },
+  "C2|F25": {
+   "higher_all_3": false,
+   "better_2026_both": true,
+   "better_2021_25": false,
+   "holm_p": 1.0,
+   "safe": false,
+   "card": false
+  },
+  "D500|FLEET": {
+   "higher_all_3": false,
+   "better_2026_both": false,
+   "better_2021_25": true,
+   "holm_p": 1.0,
+   "safe": true,
+   "card": false
+  },
+  "D1000|FLEET": {
+   "higher_all_3": false,
+   "better_2026_both": false,
+   "better_2021_25": true,
+   "holm_p": 1.0,
+   "safe": true,
+   "card": false
+  },
+  "D1500|FLEET": {
+   "higher_all_3": true,
+   "better_2026_both": true,
+   "better_2021_25": true,
+   "holm_p": 1.0,
+   "safe": true,
+   "card": false
+  }
+ },
+ "secs": 39
+}
