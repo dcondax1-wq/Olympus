@@ -1,0 +1,71 @@
+
+== V1 VIX 1-day spike (+15%) -> NQ long next session  signals 53
+   2021-10..2025-12       tr   41 /wk  0.19 PF 1.28 net $1,594 $/mo 32 DD $2,385
+   2026H1                 tr    5 /wk  0.19 PF 17.06 net $2,423 $/mo 408 DD $151
+   2026Jul1-Oct16         tr    0 /wk   0.0 PF None net $0 $/mo 0 DD $0
+   FRESH Oct17-Dec17      tr    7 /wk  0.79 PF 0.21 net $-1,832 $/mo -899 DD $2,333
+   post-fresh Dec18-22    tr    0 /wk   0.0 PF None net $0 $/mo 0 DD $0
+   ALL                    tr   53 /wk   0.2 PF 1.27 net $2,186 $/mo 35 DD $2,484
+   2021-25 {'trades': 41, 'net': 1594.0, 'pf': 1.28} 2026 {'trades': 12, 'net': 592.0, 'pf': 1.24} by year {2021: 119.0, 2022: -1505.0, 2023: 109.0, 2024: 1150.0, 2025: 1721.0, 2026: 592.0}
+   placebo side 0.3621 time 0.1595 DSR1 0.7739 DSR15 0.1398 month 0.486 2024-08
+   neighbours {'{"thr": 0.1}': ({'trades': 88, 'net': 8345.0, 'pf': 1.79}, {'trades': 30, 'net': 1144.0, 'pf': 1.19}), '{"thr": 0.2}': ({'trades': 17, 'net': 2555.0, 'pf': 2.24}, {'trades': 7, 'net': 997.0, 'pf': 1.92})}
+   ES 648.0 1.39 16 corr {'lit_usd': 0.002, 'atlas_usd': -0.031, 'bots_usd': -0.025, 'days': 1292}
+   eval {'p50k': 0.0, 'days50k': None, 'p25k': 0.043, 'days25k': 52.0, 'pR25k': 0.0, 'daysR25k': None}
+   CG-1 {'periods': False, 'placebo': False, 'sharpe': False, 'es': True, 'neighbours': True, 'month_share': False} -> FAIL | old FAIL | 2026Jul1-Oct16 net $0 (0 tr); placebo side 0.3621 / time 0.1595; DSR(n=1) 0.7739; best month 0.486
+
+== V2 VXN-VIX gap z>=1 -> opening-drive continuation  signals 257
+   2021-10..2025-12       tr  179 /wk  0.82 PF 1.25 net $5,774 $/mo 114 DD $3,352
+   2026H1                 tr   48 /wk  1.86 PF 0.75 net $-2,469 $/mo -415 DD $4,717
+   2026Jul1-Oct16         tr    8 /wk  0.52 PF 0.12 net $-1,874 $/mo -528 DD $1,874
+   FRESH Oct17-Dec17      tr   22 /wk  2.48 PF 1.25 net $1,117 $/mo 548 DD $1,653
+   post-fresh Dec18-22    tr    0 /wk   0.0 PF None net $0 $/mo 0 DD $0
+   ALL                    tr  257 /wk  0.95 PF 1.06 net $2,548 $/mo 41 DD $7,837
+   2021-25 {'trades': 179, 'net': 5774.0, 'pf': 1.25} 2026 {'trades': 78, 'net': -3226.0, 'pf': 0.8} by year {2022: 554.0, 2023: 1675.0, 2024: 2213.0, 2025: 1332.0, 2026: -3226.0}
+   placebo side 0.7276 time 0.2724 DSR1 0.6379 DSR15 0.0714 month 0.939 2025-10
+   neighbours {'{"z": 0.5}': ({'trades': 349, 'net': 5762.0, 'pf': 1.13}, {'trades': 115, 'net': -3615.0, 'pf': 0.84}), '{"z": 1.5}': ({'trades': 88, 'net': -616.0, 'pf': 0.95}, {'trades': 59, 'net': -646.0, 'pf': 0.95})}
+   ES 5576.0 1.35 122 corr {'lit_usd': -0.013, 'atlas_usd': 0.012, 'bots_usd': 0.004, 'days': 1292}
+   eval {'p50k': 0.195, 'days50k': 28.5, 'p25k': 0.172, 'days25k': 21.0, 'pR25k': 0.005, 'daysR25k': 38.0}
+   CG-1 {'periods': False, 'placebo': False, 'sharpe': False, 'es': True, 'neighbours': False, 'month_share': False} -> FAIL | old FAIL | 2026H1 net $-2,469 (48 tr); 2026Jul1-Oct16 net $-1,874 (8 tr); 2026 net $-3,226; placebo side 0.7276 / time 0.2724; DSR(n=1) 0.6379; neighbour 2021-25 <= 0: {"z": 1.5} $-616; best month 0.939
+
+== V3 low VIX (<=20th pct of 1y) -> 30-min ORB, 2R  signals 317
+   2021-10..2025-12       tr  278 /wk  1.27 PF 1.18 net $3,820 $/mo 76 DD $1,604
+   2026H1                 tr    9 /wk  0.35 PF 4.13 net $1,839 $/mo 309 DD $454
+   2026Jul1-Oct16         tr   30 /wk  1.94 PF 0.86 net $-445 $/mo -126 DD $1,943
+   FRESH Oct17-Dec17      tr    0 /wk   0.0 PF None net $0 $/mo 0 DD $0
+   post-fresh Dec18-22    tr    0 /wk   0.0 PF None net $0 $/mo 0 DD $0
+   ALL                    tr  317 /wk  1.18 PF 1.21 net $5,213 $/mo 84 DD $1,943
+   2021-25 {'trades': 278, 'net': 3820.0, 'pf': 1.18} 2026 {'trades': 39, 'net': 1394.0, 'pf': 1.37} by year {2022: 331.0, 2023: 1166.0, 2024: 812.0, 2025: 1510.0, 2026: 1394.0}
+   placebo side 0.0399 time 0.0598 DSR1 0.9176 DSR15 0.3186 month 0.321 2026-06
+   neighbours {'{"pct": 0.1}': ({'trades': 181, 'net': 2466.0, 'pf': 1.18}, {'trades': 20, 'net': 24.0, 'pf': 1.01}), '{"pct": 0.3}': ({'trades': 352, 'net': 3696.0, 'pf': 1.13}, {'trades': 63, 'net': 1218.0, 'pf': 1.18})}
+   ES -181.0 0.97 79 corr {'lit_usd': -0.027, 'atlas_usd': 0.01, 'bots_usd': -0.004, 'days': 1292}
+   eval {'p50k': 0.085, 'days50k': 37.0, 'p25k': 0.12, 'days25k': 31.0, 'pR25k': 0.037, 'daysR25k': 43.0}
+   CG-1 {'periods': False, 'placebo': False, 'sharpe': False, 'es': False, 'neighbours': True, 'month_share': True} -> FAIL | old FAIL | 2026Jul1-Oct16 net $-445 (30 tr); placebo side 0.0399 / time 0.0598; DSR(n=1) 0.9176; ES $-181
+
+== V4 VIX/VIX3M one-day drop <= -0.05 -> NQ long next session  signals 40
+   2021-10..2025-12       tr   19 /wk  0.09 PF 0.85 net $-427 $/mo -8 DD $1,302
+   2026H1                 tr   11 /wk  0.43 PF 0.57 net $-921 $/mo -155 DD $1,443
+   2026Jul1-Oct16         tr    3 /wk  0.19 PF 0.81 net $-137 $/mo -39 DD $440
+   FRESH Oct17-Dec17      tr    6 /wk  0.68 PF 1.19 net $312 $/mo 153 DD $842
+   post-fresh Dec18-22    tr    1 /wk   1.4 PF 0.0 net $-566 $/mo -3,444 DD $566
+   ALL                    tr   39 /wk  0.14 PF 0.84 net $-1,173 $/mo -19 DD $2,298
+   2021-25 {'trades': 19, 'net': -427.0, 'pf': 0.85} 2026 {'trades': 21, 'net': -1312.0, 'pf': 0.74} by year {2021: -589.0, 2023: 543.0, 2024: 305.0, 2025: -686.0, 2026: -1312.0}
+   placebo side 0.7375 time 0.711 DSR1 0.3343 DSR15 0.0157 month None 2026-11
+   neighbours {'{"drop": -0.03}': ({'trades': 91, 'net': -5731.0, 'pf': 0.61}, {'trades': 40, 'net': 4853.0, 'pf': 1.78}), '{"drop": -0.07}': ({'trades': 7, 'net': 433.0, 'pf': 1.35}, {'trades': 9, 'net': -676.0, 'pf': 0.7})}
+   ES -282.0 0.88 24 corr {'lit_usd': -0.004, 'atlas_usd': -0.006, 'bots_usd': -0.007, 'days': 1292}
+   eval {'p50k': 0.0, 'days50k': None, 'p25k': 0.028, 'days25k': 40.0, 'pR25k': 0.0, 'daysR25k': None}
+   CG-1 {'periods': False, 'placebo': False, 'sharpe': False, 'es': False, 'neighbours': False, 'month_share': False} -> FAIL | old FAIL | 2021-10..2025-12 net $-427 (19 tr); 2026H1 net $-921 (11 tr); 2026Jul1-Oct16 net $-137 (3 tr); 2026 net $-1,312; placebo side 0.7375 / time 0.711; DSR(n=1) 0.3343; ES $-282; neighbour 2021-25 <= 0: {"drop": -0.03} $-5,731; best month None
+
+== V5 s-ibext with volatility-managed size (Moreira-Muir, VXN)  signals 457
+   2021-10..2025-12       tr  367 /wk  1.67 PF 1.46 net $14,589 $/mo 289 DD $1,413
+   2026H1                 tr   45 /wk  1.74 PF 1.51 net $2,303 $/mo 387 DD $930
+   2026Jul1-Oct16         tr   28 /wk  1.81 PF 1.06 net $207 $/mo 58 DD $1,289
+   FRESH Oct17-Dec17      tr   16 /wk  1.81 PF 7.15 net $3,879 $/mo 1,904 DD $232
+   post-fresh Dec18-22    tr    1 /wk   1.4 PF 0.0 net $-210 $/mo -1,279 DD $210
+   ALL                    tr  456 /wk  1.69 PF 1.52 net $20,978 $/mo 338 DD $1,977
+   2021-25 {'trades': 367, 'net': 14589.0, 'pf': 1.46} 2026 {'trades': 90, 'net': 6178.0, 'pf': 1.71} by year {2021: 28.0, 2022: 6336.0, 2023: 2282.0, 2024: 3345.0, 2025: 2598.0, 2026: 6178.0}
+   placebo side 0.0033 time 0.0033 DSR1 1.0 DSR15 0.98 month 0.112 2026-11
+   neighbours {'{"lo": 0.75, "hi": 1.5}': ({'trades': 367, 'net': 14589.0, 'pf': 1.46}, {'trades': 90, 'net': 6178.0, 'pf': 1.71}), '{"lo": 0.3333333333333333, "hi": 3.0}': ({'trades': 367, 'net': 14589.0, 'pf': 1.46}, {'trades': 90, 'net': 6178.0, 'pf': 1.71})}
+   ES 3012.0 1.21 155 corr {'lit_usd': 0.001, 'atlas_usd': 0.008, 'bots_usd': 0.007, 'days': 1292}
+   eval {'p50k': 0.303, 'days50k': 40.0, 'p25k': 0.366, 'days25k': 38.0, 'pR25k': 0.244, 'daysR25k': 41.0}
+   unscaled s-ibext 2021-25 {'trades': 367, 'net': 13263.0, 'pf': 1.45} 2026 {'trades': 90, 'net': 6308.0, 'pf': 1.74}
+   CG-1 {'periods': True, 'placebo': True, 'sharpe': True, 'es': True, 'neighbours': True, 'month_share': True} -> CG-1 PASS | old WATCH | passes all six CG-1 rules
