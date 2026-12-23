@@ -7,10 +7,11 @@ type: "hub"
 
 # ZEUS Rules
 
-> [!warning] 10 hard rules
+> [!warning] 11 hard rules
 > From CLAUDE.md: every helper reads them before any work.
 
 - [[Rule TRADING OFF (owner 12-22 05-30 ET- -Get rid of trading for|TRADING OFF (owner 12-22 05:30 ET: "Get rid of trading for ...]]: **TRADING OFF (owner 12-22 05:30 ET: "Get rid of trading for now. Don't take trades at all"), EXCEPT the 7-day keep-alive (owner 12-22 ~06:50 ET: "Keep the accounts alive with ...
+- [[Rule PC remote commands (owner 12-22 ~21-20 ET- -Yes- to -let|PC remote commands (owner 12-22 ~21:20 ET: "Yes" to "let ...]]: **PC remote commands (owner 12-22 ~21:20 ET: "Yes" to "let me update and restart the bot myself" + "start PC sessions without being blocked"):** Claude may send the ...
 - [[Rule Paper only for Claude|Paper only for Claude]]: **Paper only for Claude:** never arm live, never place real orders; the owner types the live phrase himself.
 - [[Rule No secrets|No secrets]]: **No secrets** in repo or chat. **No paid services.** Treat the owner's name/email/account ids as private.
 - [[Rule Futures data only|Futures data only]]: **Futures data only** (TradingView NQ1!/ES1! exports in `data/`, NinjaTrader bars); never Yahoo, never CFD.

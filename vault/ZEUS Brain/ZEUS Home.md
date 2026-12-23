@@ -47,7 +47,7 @@ _2026 losing trades (backtests at account size + paper + live), one main reason 
 ## More hubs
 
 - [[ZEUS Trades]]: 662 trade notes · [[ZEUS Weeks]]: 52 weekly reviews
-- [[ZEUS News]]: 236 releases, 13 types · [[ZEUS Rules]]: 10 hard rules
+- [[ZEUS News]]: 236 releases, 13 types · [[ZEUS Rules]]: 11 hard rules
 - [[ZEUS Dataview]]: live tables if you turn on the Dataview plugin (optional)
 
 ## Markets, findings, business

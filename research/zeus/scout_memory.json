@@ -374,11 +374,11 @@
   "gauge-score": {
    "id": "gauge-score",
    "first": "2026-12-20",
-   "d": "2026-12-20",
+   "d": "2026-12-22",
    "k": "trading",
    "src": "RISK GAUGE",
-   "t": "The risk gauge reads 77 of 100: risk-on (VIX term ratio 0.86).",
-   "v": "77"
+   "t": "The risk gauge reads 78 of 100: risk-on (VIX term ratio 0.85).",
+   "v": "78"
   },
   "googl-2026-09-30-eps": {
    "id": "googl-2026-09-30-eps",
@@ -566,7 +566,7 @@
    "d": "2026-12-19",
    "k": "trading",
    "src": "NQ WEEK",
-   "t": "Volatility sets the day: with VXN at 22.7 (Dec 21 close), NQ's next day has averaged about 460 points of range at today's price (under 18: 340; above 25: 805).",
+   "t": "Volatility sets the day: with VXN at 23.7 (Dec 22 close), NQ's next day has averaged about 460 points of range at today's price (under 18: 340; above 25: 800).",
    "v": "460"
   },
   "nq-week-2026-12-18": {
@@ -587,13 +587,22 @@
    "t": "This week NQ went up 6.8%, and its days ran 1.0x as wide as the 60-day normal (755 points a day).",
    "v": "1.0x range"
   },
+  "nq-week-2026-12-22": {
+   "id": "nq-week-2026-12-22",
+   "first": "2026-12-22",
+   "d": "2026-12-22",
+   "k": "trading",
+   "src": "NQ WEEK",
+   "t": "This week NQ went up 7.0%, and its days ran 1.1x as wide as the 60-day normal (781 points a day).",
+   "v": "1.1x range"
+  },
   "nq-weekday": {
    "id": "nq-weekday",
    "first": "2026-12-19",
    "d": "2026-12-19",
    "k": "trading",
    "src": "NQ WEEK",
-   "t": "Widest weekday: Thursday, about 620 points at today's price; quietest: Monday, about 525.",
+   "t": "Widest weekday: Thursday, about 610 points at today's price; quietest: Monday, about 520.",
    "v": "Thursday"
   },
   "nvda-2026-10-25-buy": {
@@ -644,11 +653,11 @@
   "pc-equity": {
    "id": "pc-equity",
    "first": "2026-12-20",
-   "d": "2026-12-20",
+   "d": "2026-12-22",
    "k": "trading",
    "src": "PUT/CALL",
-   "t": "Equity put/call 5-day average 0.62: higher than 63% of the last 120 days (normal).",
-   "v": "0.62"
+   "t": "Equity put/call 5-day average 0.60: higher than 52% of the last 120 days (normal).",
+   "v": "0.60"
   },
   "tsla-2026-09-30-eps": {
    "id": "tsla-2026-09-30-eps",
@@ -713,6 +722,15 @@
    "t": "10-year Treasury 5.02%, up 16 basis points on the week.",
    "v": "+16 bp"
   },
+  "ust-10y-2026-12-22": {
+   "id": "ust-10y-2026-12-22",
+   "first": "2026-12-22",
+   "d": "2026-12-22",
+   "k": "money",
+   "src": "UST YIELDS",
+   "t": "10-year Treasury 5.02%, up 18 basis points on the week.",
+   "v": "+18 bp"
+  },
   "ust-curve-2026-12-18": {
    "id": "ust-curve-2026-12-18",
    "first": "2026-12-19",
@@ -730,6 +748,15 @@
    "src": "UST YIELDS",
    "t": "Yield curve normal: 10-year minus 2-year is +0.16 points.",
    "v": "+0.16 curve"
+  },
+  "ust-curve-2026-12-22": {
+   "id": "ust-curve-2026-12-22",
+   "first": "2026-12-22",
+   "d": "2026-12-22",
+   "k": "money",
+   "src": "UST YIELDS",
+   "t": "Yield curve normal: 10-year minus 2-year is +0.17 points.",
+   "v": "+0.17 curve"
   },
   "ust-nq-link": {
    "id": "ust-nq-link",
