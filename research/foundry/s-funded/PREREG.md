@@ -5,7 +5,7 @@ Research only: nothing in engine/, live_model*.json, server.py touched; no order
 
 ## 0. Base
 - Simulator + loaders = s-prop's (branch night-1223-s-prop @ 325ea32c), copied unchanged into `sprop/`
-  (sha256 mffu_sim.py a96ff059..., run.py 2f954f22... before one edit: ROOT path one folder deeper; test_mffu_sim.py 8b44b88d...).
+  (sha256 mffu_sim.py a96ff059..., run.py 2f954f22... and test_mffu_sim.py 8b44b88d... before one edit each: ROOT path one folder deeper).
 - Same bootstrap: stationary blocks, mean 5 trading days, 4,000 paths, seed 7, eval <= 60 days, funded life 126 days.
 - Same sizing: $250 a trade on 25K accounts, $500 on the 50K, micros = floor(risk / (stop pts x $2)), cap = account micros.
 - Pools: MAIN = all ATLAS days 2021-10-18 .. 2026-12-21; RECENT = 2026 only.
