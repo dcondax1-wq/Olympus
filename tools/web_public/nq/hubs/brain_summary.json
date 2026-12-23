@@ -1,7 +1,7 @@
 {
  "v": 1,
  "asof": "2026-12-22T21:48:49-05:00",
- "total": 1503,
+ "total": 1504,
  "areas": [
   {
    "id": "markets",
@@ -18,7 +18,7 @@
   {
    "id": "research",
    "label": "Research",
-   "n": 390,
+   "n": 391,
    "new7": 26
   },
   {
@@ -35,6 +35,12 @@
   }
  ],
  "newest": [
+  {
+   "area": "research",
+   "text": "The finder loop logged 1 entry: 1 fixed.",
+   "from": "Finder loop ledger",
+   "day": "2026-12-23"
+  },
   {
    "area": "research",
    "text": "New research: Globex session strategies (research).",
@@ -96,12 +102,6 @@
    "day": "2026-12-22"
   },
   {
-   "area": "research",
-   "text": "The finder loop logged 21 entries: 5 fixed.",
-   "from": "Finder loop ledger",
-   "day": "2026-12-21"
-  },
-  {
    "area": "markets",
    "text": "Equity put/call 5-day average 0.59: higher than 43% of the last 120 days (normal).",
    "from": "Scout: PUT/CALL",
@@ -122,5 +122,5 @@
    "day": "2026-12-22"
   }
  ],
- "headline": "Olympus' brain: 1,503 linked notes, 62 new this week. Latest: Next big one: Jobless claims Thu 08:30 ET - 4 times in 5 NQ runs less than 131 pts within the hour; size it, don't guess its direction."
+ "headline": "Olympus' brain: 1,504 linked notes, 62 new this week. Latest: Next big one: Jobless claims Thu 08:30 ET - 4 times in 5 NQ runs less than 131 pts within the hour; size it, don't guess its direction."
 }
