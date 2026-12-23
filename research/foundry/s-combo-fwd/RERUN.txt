@@ -1,0 +1,5 @@
+python -X utf8 research/foundry/s-combo/build_cache.py && python -X utf8 research/foundry/s-combo/combo.py   # step 1: exact re-run (s-combo, ~1 min)
+python -X utf8 research/foundry/s-combo-fwd/redteam.py                                                      # steps 2-7 -> redteam.json (~6 min)
+python -X utf8 research/foundry/s-combo-fwd/forward/run.py --parity                                         # forward machinery = backtest
+python -X utf8 research/foundry/s-combo-fwd/forward/run.py                                                  # nightly forward log
+python -X utf8 research/foundry/s-combo-fwd/sprop/test_mffu_sim.py                                         # sim self-checks (copy of s-funded/sprop)

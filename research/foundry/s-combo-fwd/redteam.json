@@ -1,0 +1,1721 @@
+{
+ "built": "2026-12-23 03:48 UTC",
+ "h_end": "2026-12-17",
+ "A": {
+  "members": [
+   "O5",
+   "WVB",
+   "S4-5m",
+   "ACDC"
+  ],
+  "rerun": {
+   "periods": [
+    {
+     "period": "2021-10..2025-12",
+     "trades": 1546,
+     "net": 57311.0,
+     "pf": 1.289,
+     "max_dd": 5447.0,
+     "win": 45.8
+    },
+    {
+     "period": "2026H1",
+     "trades": 170,
+     "net": 1124.0,
+     "pf": 1.047,
+     "max_dd": 4680.0,
+     "win": 41.2
+    },
+    {
+     "period": "2026Jul1-Oct16",
+     "trades": 107,
+     "net": 2278.0,
+     "pf": 1.161,
+     "max_dd": 5143.0,
+     "win": 43.0
+    },
+    {
+     "period": "FRESH Oct17-Dec17",
+     "trades": 49,
+     "net": 1656.0,
+     "pf": 1.26,
+     "max_dd": 1720.0,
+     "win": 46.9
+    },
+    {
+     "period": "2026 all (to 12-17)",
+     "trades": 326,
+     "net": 5058.0,
+     "pf": 1.114,
+     "max_dd": 5143.0,
+     "win": 42.6
+    }
+   ],
+   "published": [
+    57311,
+    1124,
+    2278,
+    1656
+   ],
+   "match": true
+  },
+  "concentration": {
+   "drop_top_trades": [
+    {
+     "period": "2021-10..2025-12",
+     "net": 57311.0,
+     "top3": 8041.0,
+     "without_top3": 49270.0,
+     "without_top5": 45049.0,
+     "without_top10": 37095.0
+    },
+    {
+     "period": "2026H1",
+     "net": 1124.0,
+     "top3": 3916.0,
+     "without_top3": -2792.0,
+     "without_top5": -4324.0,
+     "without_top10": -7282.0
+    },
+    {
+     "period": "2026Jul1-Oct16",
+     "net": 2278.0,
+     "top3": 3247.0,
+     "without_top3": -969.0,
+     "without_top5": -2442.0,
+     "without_top10": -5021.0
+    },
+    {
+     "period": "FRESH Oct17-Dec17",
+     "net": 1656.0,
+     "top3": 2724.0,
+     "without_top3": -1068.0,
+     "without_top5": -2081.0,
+     "without_top10": -4112.0
+    },
+    {
+     "period": "2026 all (to 12-17)",
+     "net": 5058.0,
+     "top3": 5054.0,
+     "without_top3": 4.0,
+     "without_top5": -1840.0,
+     "without_top10": -5766.0
+    }
+   ],
+   "drop_top5_days": [
+    {
+     "period": "2021-10..2025-12",
+     "top5_days": 15692.0,
+     "without_top5_days": 41619.0
+    },
+    {
+     "period": "2026H1",
+     "top5_days": 7922.0,
+     "without_top5_days": -6798.0
+    },
+    {
+     "period": "2026Jul1-Oct16",
+     "top5_days": 6122.0,
+     "without_top5_days": -3844.0
+    },
+    {
+     "period": "FRESH Oct17-Dec17",
+     "top5_days": 3816.0,
+     "without_top5_days": -2161.0
+    },
+    {
+     "period": "2026 all (to 12-17)",
+     "top5_days": 8906.0,
+     "without_top5_days": -3848.0
+    }
+   ],
+   "drop_member": {
+    "O5": [
+     38825.0,
+     2253.0,
+     1693.0,
+     2549.0,
+     6495.0
+    ],
+    "WVB": [
+     33480.0,
+     2473.0,
+     1110.0,
+     1494.0,
+     5077.0
+    ],
+    "S4-5m": [
+     46132.0,
+     -2466.0,
+     2042.0,
+     179.0,
+     -244.0
+    ],
+    "ACDC": [
+     53496.0,
+     1113.0,
+     1989.0,
+     746.0,
+     3847.0
+    ]
+   },
+   "drop_top_member": [
+    {
+     "period": "2021-10..2025-12",
+     "top": "WVB",
+     "top_net": 23831.0,
+     "without": 33480.0
+    },
+    {
+     "period": "2026H1",
+     "top": "S4-5m",
+     "top_net": 3590.0,
+     "without": -2466.0
+    },
+    {
+     "period": "2026Jul1-Oct16",
+     "top": "WVB",
+     "top_net": 1168.0,
+     "without": 1110.0
+    },
+    {
+     "period": "FRESH Oct17-Dec17",
+     "top": "S4-5m",
+     "top_net": 1477.0,
+     "without": 179.0
+    },
+    {
+     "period": "2026 all (to 12-17)",
+     "top": "S4-5m",
+     "top_net": 5302.0,
+     "without": -244.0
+    }
+   ],
+   "per_year": {
+    "2021": {
+     "trades": 74,
+     "net": 5248.0,
+     "pf": 1.608,
+     "max_dd": 2378.0,
+     "win": 52.7
+    },
+    "2022": {
+     "trades": 353,
+     "net": 15564.0,
+     "pf": 1.349,
+     "max_dd": 2929.0,
+     "win": 47.9
+    },
+    "2023": {
+     "trades": 372,
+     "net": 6384.0,
+     "pf": 1.128,
+     "max_dd": 3764.0,
+     "win": 43.5
+    },
+    "2024": {
+     "trades": 365,
+     "net": 16140.0,
+     "pf": 1.345,
+     "max_dd": 5447.0,
+     "win": 45.8
+    },
+    "2025": {
+     "trades": 382,
+     "net": 13976.0,
+     "pf": 1.292,
+     "max_dd": 4715.0,
+     "win": 44.8
+    },
+    "2026": {
+     "trades": 326,
+     "net": 5058.0,
+     "pf": 1.114,
+     "max_dd": 5143.0,
+     "win": 42.6
+    }
+   },
+   "per_year_by_member": {
+    "2021": {
+     "ACDC": 1818.0,
+     "O5": 884.0,
+     "S4-5m": 2943.0,
+     "WVB": -397.0
+    },
+    "2022": {
+     "ACDC": -1539.0,
+     "O5": 3531.0,
+     "S4-5m": 4217.0,
+     "WVB": 9354.0
+    },
+    "2023": {
+     "ACDC": 345.0,
+     "O5": 247.0,
+     "S4-5m": 899.0,
+     "WVB": 4893.0
+    },
+    "2024": {
+     "ACDC": 390.0,
+     "O5": 9334.0,
+     "S4-5m": 1803.0,
+     "WVB": 4612.0
+    },
+    "2025": {
+     "ACDC": 2802.0,
+     "O5": 4490.0,
+     "S4-5m": 1316.0,
+     "WVB": 5368.0
+    },
+    "2026": {
+     "ACDC": 1211.0,
+     "O5": -1437.0,
+     "S4-5m": 5302.0,
+     "WVB": -19.0
+    }
+   },
+   "per_period_by_member": {
+    "2021-10..2025-12": {
+     "ACDC": 3815.0,
+     "O5": 18486.0,
+     "S4-5m": 11179.0,
+     "WVB": 23831.0
+    },
+    "2026H1": {
+     "ACDC": 12.0,
+     "O5": -1129.0,
+     "S4-5m": 3590.0,
+     "WVB": -1348.0
+    },
+    "2026Jul1-Oct16": {
+     "ACDC": 289.0,
+     "O5": 585.0,
+     "S4-5m": 236.0,
+     "WVB": 1168.0
+    },
+    "FRESH Oct17-Dec17": {
+     "ACDC": 910.0,
+     "O5": -893.0,
+     "S4-5m": 1477.0,
+     "WVB": 162.0
+    },
+    "2026 all (to 12-17)": {
+     "ACDC": 1211.0,
+     "O5": -1437.0,
+     "S4-5m": 5302.0,
+     "WVB": -19.0
+    }
+   },
+   "months": 63,
+   "losing_months": 22,
+   "months_2026": 12,
+   "losing_months_2026": 5,
+   "months_2026_list": {
+    "2026-01": 316.0,
+    "2026-02": 861.0,
+    "2026-03": -1034.0,
+    "2026-04": 506.0,
+    "2026-05": -889.0,
+    "2026-06": 1364.0,
+    "2026-07": -57.0,
+    "2026-08": 193.0,
+    "2026-09": -735.0,
+    "2026-10": 2380.0,
+    "2026-11": 2296.0,
+    "2026-12": -143.0
+   },
+   "worst_month": {
+    "2022-08": -2058.0
+   },
+   "top10_trades": [
+    {
+     "day": "2024-04-15",
+     "member": "O5",
+     "r": 12.28,
+     "usd": 3070.5,
+     "risk_pts": 34.75
+    },
+    {
+     "day": "2025-01-24",
+     "member": "WVB",
+     "r": 10.15,
+     "usd": 2536.52,
+     "risk_pts": 82.5
+    },
+    {
+     "day": "2024-09-03",
+     "member": "WVB",
+     "r": 9.74,
+     "usd": 2434.08,
+     "risk_pts": 55.75
+    },
+    {
+     "day": "2024-04-04",
+     "member": "O5",
+     "r": 8.73,
+     "usd": 2183.42,
+     "risk_pts": 50.5
+    },
+    {
+     "day": "2026-03-26",
+     "member": "WVB",
+     "r": 8.53,
+     "usd": 2133.57,
+     "risk_pts": 52.5
+    },
+    {
+     "day": "2025-04-04",
+     "member": "WVB",
+     "r": 8.15,
+     "usd": 2037.34,
+     "risk_pts": 134.25
+    },
+    {
+     "day": "2022-10-13",
+     "member": "WVB",
+     "r": 7.04,
+     "usd": 1759.33,
+     "risk_pts": 81.75
+    },
+    {
+     "day": "2022-12-13",
+     "member": "O5",
+     "r": 6.5,
+     "usd": 1625.96,
+     "risk_pts": 45.75
+    },
+    {
+     "day": "2025-11-20",
+     "member": "ACDC",
+     "r": 6.35,
+     "usd": 1587.98,
+     "risk_pts": 150.75
+    },
+    {
+     "day": "2026-10-14",
+     "member": "WVB",
+     "r": 6.12,
+     "usd": 1529.42,
+     "risk_pts": 113.0
+    }
+   ],
+   "r_max": 12.28,
+   "r_ge_5": 16
+  },
+  "overlap": {
+   "max_open": 3,
+   "max_usd_at_risk_open": 750.0,
+   "share_of_time_with_2plus_open_vs_any_open": 0.053,
+   "trades_opened_while_another_open": 504,
+   "of_them_same_direction": 411,
+   "days_traded": 1172,
+   "days_2plus": 605,
+   "days_3plus": 93,
+   "max_trades_one_day": 4,
+   "days_2plus_same_direction": 354,
+   "worst_day_usd": -771.0,
+   "worst_day": "2023-02-27",
+   "days_worse_than_minus_500": 175,
+   "days_worse_than_minus_750": 14,
+   "stacked_days_net": 53083.0,
+   "by_member_pairs_same_day": {
+    "S4-5m+WVB": 228,
+    "O5+WVB": 176,
+    "ACDC+WVB": 73,
+    "O5+S4-5m+WVB": 34,
+    "ACDC+O5+WVB": 30,
+    "ACDC+S4-5m+WVB": 24,
+    "ACDC+S4-5m": 16,
+    "ACDC+O5": 12,
+    "O5+S4-5m": 7,
+    "ACDC+O5+S4-5m": 3,
+    "ACDC+O5+S4-5m+WVB": 2
+   }
+  },
+  "bootstrap_3mo": {
+   "pool_2021_26": {
+    "block5": {
+     "p_net_below_0": 0.215,
+     "median": 2881.0,
+     "p05": -2980.0,
+     "p95": 9299.0,
+     "p_below_minus_2000": 0.089
+    },
+    "block10": {
+     "p_net_below_0": 0.207,
+     "median": 2792.0,
+     "p05": -2770.0,
+     "p95": 9086.0,
+     "p_below_minus_2000": 0.078
+    },
+    "block20": {
+     "p_net_below_0": 0.199,
+     "median": 2800.0,
+     "p05": -2449.0,
+     "p95": 8829.0,
+     "p_below_minus_2000": 0.067
+    }
+   },
+   "pool_2026": {
+    "block5": {
+     "p_net_below_0": 0.372,
+     "median": 1181.0,
+     "p05": -4851.0,
+     "p95": 7374.0,
+     "p_below_minus_2000": 0.19
+    },
+    "block10": {
+     "p_net_below_0": 0.36,
+     "median": 1246.0,
+     "p05": -4457.0,
+     "p95": 7076.0,
+     "p_below_minus_2000": 0.176
+    },
+    "block20": {
+     "p_net_below_0": 0.34,
+     "median": 1289.0,
+     "p05": -3836.0,
+     "p95": 6439.0,
+     "p_below_minus_2000": 0.142
+    }
+   }
+  }
+ },
+ "A-": {
+  "members": [
+   "O5",
+   "S4-5m",
+   "ACDC"
+  ],
+  "rerun": {
+   "periods": [
+    {
+     "period": "2021-10..2025-12",
+     "trades": 786,
+     "net": 33480.0,
+     "pf": 1.34,
+     "max_dd": 3871.0,
+     "win": 44.8
+    },
+    {
+     "period": "2026H1",
+     "trades": 82,
+     "net": 2473.0,
+     "pf": 1.255,
+     "max_dd": 2060.0,
+     "win": 45.1
+    },
+    {
+     "period": "2026Jul1-Oct16",
+     "trades": 50,
+     "net": 1110.0,
+     "pf": 1.22,
+     "max_dd": 2310.0,
+     "win": 50.0
+    },
+    {
+     "period": "FRESH Oct17-Dec17",
+     "trades": 22,
+     "net": 1494.0,
+     "pf": 1.584,
+     "max_dd": 991.0,
+     "win": 50.0
+    },
+    {
+     "period": "2026 all (to 12-17)",
+     "trades": 154,
+     "net": 5077.0,
+     "pf": 1.294,
+     "max_dd": 2310.0,
+     "win": 47.4
+    }
+   ],
+   "published": [
+    33480,
+    2473,
+    1110,
+    1494
+   ],
+   "match": true
+  },
+  "concentration": {
+   "drop_top_trades": [
+    {
+     "period": "2021-10..2025-12",
+     "net": 33480.0,
+     "top3": 6880.0,
+     "without_top3": 26600.0,
+     "without_top5": 23520.0,
+     "without_top10": 17255.0
+    },
+    {
+     "period": "2026H1",
+     "net": 2473.0,
+     "top3": 1866.0,
+     "without_top3": 606.0,
+     "without_top5": -387.0,
+     "without_top10": -2862.0
+    },
+    {
+     "period": "2026Jul1-Oct16",
+     "net": 1110.0,
+     "top3": 1506.0,
+     "without_top3": -396.0,
+     "without_top5": -1260.0,
+     "without_top10": -3178.0
+    },
+    {
+     "period": "FRESH Oct17-Dec17",
+     "net": 1494.0,
+     "top3": 1826.0,
+     "without_top3": -332.0,
+     "without_top5": -1315.0,
+     "without_top10": -2538.0
+    },
+    {
+     "period": "2026 all (to 12-17)",
+     "net": 5077.0,
+     "top3": 2123.0,
+     "without_top3": 2954.0,
+     "without_top5": 1862.0,
+     "without_top10": -622.0
+    }
+   ],
+   "drop_top5_days": [
+    {
+     "period": "2021-10..2025-12",
+     "top5_days": 10335.0,
+     "without_top5_days": 23145.0
+    },
+    {
+     "period": "2026H1",
+     "top5_days": 3779.0,
+     "without_top5_days": -1306.0
+    },
+    {
+     "period": "2026Jul1-Oct16",
+     "top5_days": 2387.0,
+     "without_top5_days": -1277.0
+    },
+    {
+     "period": "FRESH Oct17-Dec17",
+     "top5_days": 2528.0,
+     "without_top5_days": -1034.0
+    },
+    {
+     "period": "2026 all (to 12-17)",
+     "top5_days": 3975.0,
+     "without_top5_days": 1101.0
+    }
+   ],
+   "drop_member": {
+    "O5": [
+     14994.0,
+     3602.0,
+     525.0,
+     2387.0,
+     6513.0
+    ],
+    "S4-5m": [
+     22301.0,
+     -1117.0,
+     874.0,
+     17.0,
+     -226.0
+    ],
+    "ACDC": [
+     29665.0,
+     2461.0,
+     821.0,
+     584.0,
+     3866.0
+    ]
+   },
+   "drop_top_member": [
+    {
+     "period": "2021-10..2025-12",
+     "top": "O5",
+     "top_net": 18486.0,
+     "without": 14994.0
+    },
+    {
+     "period": "2026H1",
+     "top": "S4-5m",
+     "top_net": 3590.0,
+     "without": -1117.0
+    },
+    {
+     "period": "2026Jul1-Oct16",
+     "top": "O5",
+     "top_net": 585.0,
+     "without": 525.0
+    },
+    {
+     "period": "FRESH Oct17-Dec17",
+     "top": "S4-5m",
+     "top_net": 1477.0,
+     "without": 17.0
+    },
+    {
+     "period": "2026 all (to 12-17)",
+     "top": "S4-5m",
+     "top_net": 5302.0,
+     "without": -226.0
+    }
+   ],
+   "per_year": {
+    "2021": {
+     "trades": 39,
+     "net": 5645.0,
+     "pf": 2.311,
+     "max_dd": 1368.0,
+     "win": 53.8
+    },
+    "2022": {
+     "trades": 172,
+     "net": 6209.0,
+     "pf": 1.286,
+     "max_dd": 2320.0,
+     "win": 45.9
+    },
+    "2023": {
+     "trades": 193,
+     "net": 1490.0,
+     "pf": 1.055,
+     "max_dd": 3083.0,
+     "win": 39.4
+    },
+    "2024": {
+     "trades": 191,
+     "net": 11528.0,
+     "pf": 1.494,
+     "max_dd": 3828.0,
+     "win": 46.1
+    },
+    "2025": {
+     "trades": 191,
+     "net": 8608.0,
+     "pf": 1.392,
+     "max_dd": 2130.0,
+     "win": 46.1
+    },
+    "2026": {
+     "trades": 154,
+     "net": 5077.0,
+     "pf": 1.294,
+     "max_dd": 2310.0,
+     "win": 47.4
+    }
+   },
+   "per_year_by_member": {
+    "2021": {
+     "ACDC": 1818.0,
+     "O5": 884.0,
+     "S4-5m": 2943.0
+    },
+    "2022": {
+     "ACDC": -1539.0,
+     "O5": 3531.0,
+     "S4-5m": 4217.0
+    },
+    "2023": {
+     "ACDC": 345.0,
+     "O5": 247.0,
+     "S4-5m": 899.0
+    },
+    "2024": {
+     "ACDC": 390.0,
+     "O5": 9334.0,
+     "S4-5m": 1803.0
+    },
+    "2025": {
+     "ACDC": 2802.0,
+     "O5": 4490.0,
+     "S4-5m": 1316.0
+    },
+    "2026": {
+     "ACDC": 1211.0,
+     "O5": -1437.0,
+     "S4-5m": 5302.0
+    }
+   },
+   "per_period_by_member": {
+    "2021-10..2025-12": {
+     "ACDC": 3815.0,
+     "O5": 18486.0,
+     "S4-5m": 11179.0
+    },
+    "2026H1": {
+     "ACDC": 12.0,
+     "O5": -1129.0,
+     "S4-5m": 3590.0
+    },
+    "2026Jul1-Oct16": {
+     "ACDC": 289.0,
+     "O5": 585.0,
+     "S4-5m": 236.0
+    },
+    "FRESH Oct17-Dec17": {
+     "ACDC": 910.0,
+     "O5": -893.0,
+     "S4-5m": 1477.0
+    },
+    "2026 all (to 12-17)": {
+     "ACDC": 1211.0,
+     "O5": -1437.0,
+     "S4-5m": 5302.0
+    }
+   },
+   "months": 63,
+   "losing_months": 23,
+   "months_2026": 12,
+   "losing_months_2026": 3,
+   "months_2026_list": {
+    "2026-01": 1021.0,
+    "2026-02": 503.0,
+    "2026-03": -1542.0,
+    "2026-04": 982.0,
+    "2026-05": -192.0,
+    "2026-06": 1699.0,
+    "2026-07": 45.0,
+    "2026-08": -78.0,
+    "2026-09": 21.0,
+    "2026-10": 842.0,
+    "2026-11": 962.0,
+    "2026-12": 813.0
+   },
+   "worst_month": {
+    "2022-08": -1874.0
+   },
+   "top10_trades": [
+    {
+     "day": "2024-04-15",
+     "member": "O5",
+     "r": 12.28,
+     "usd": 3070.5,
+     "risk_pts": 34.75
+    },
+    {
+     "day": "2024-04-04",
+     "member": "O5",
+     "r": 8.73,
+     "usd": 2183.42,
+     "risk_pts": 50.5
+    },
+    {
+     "day": "2022-12-13",
+     "member": "O5",
+     "r": 6.5,
+     "usd": 1625.96,
+     "risk_pts": 45.75
+    },
+    {
+     "day": "2025-11-20",
+     "member": "ACDC",
+     "r": 6.35,
+     "usd": 1587.98,
+     "risk_pts": 150.75
+    },
+    {
+     "day": "2023-04-19",
+     "member": "O5",
+     "r": 5.97,
+     "usd": 1492.24,
+     "risk_pts": 14.5
+    },
+    {
+     "day": "2023-10-06",
+     "member": "O5",
+     "r": 5.75,
+     "usd": 1436.42,
+     "risk_pts": 60.75
+    },
+    {
+     "day": "2025-12-12",
+     "member": "O5",
+     "r": 5.65,
+     "usd": 1411.79,
+     "risk_pts": 61.5
+    },
+    {
+     "day": "2024-12-20",
+     "member": "O5",
+     "r": 4.7,
+     "usd": 1174.74,
+     "risk_pts": 71.25
+    },
+    {
+     "day": "2021-11-11",
+     "member": "O5",
+     "r": 4.51,
+     "usd": 1127.78,
+     "risk_pts": 15.75
+    },
+    {
+     "day": "2023-02-09",
+     "member": "O5",
+     "r": 4.46,
+     "usd": 1113.86,
+     "risk_pts": 55.0
+    }
+   ],
+   "r_max": 12.28,
+   "r_ge_5": 7
+  },
+  "overlap": {
+   "max_open": 2,
+   "max_usd_at_risk_open": 500.0,
+   "share_of_time_with_2plus_open_vs_any_open": 0.031,
+   "trades_opened_while_another_open": 41,
+   "of_them_same_direction": 34,
+   "days_traded": 807,
+   "days_2plus": 128,
+   "days_3plus": 5,
+   "max_trades_one_day": 3,
+   "days_2plus_same_direction": 58,
+   "worst_day_usd": -761.0,
+   "worst_day": "2024-09-09",
+   "days_worse_than_minus_500": 22,
+   "days_worse_than_minus_750": 1,
+   "stacked_days_net": 6397.0,
+   "by_member_pairs_same_day": {
+    "ACDC+O5": 42,
+    "O5+S4-5m": 41,
+    "ACDC+S4-5m": 40,
+    "ACDC+O5+S4-5m": 5
+   }
+  },
+  "bootstrap_3mo": {
+   "pool_2021_26": {
+    "block5": {
+     "p_net_below_0": 0.228,
+     "median": 1720.0,
+     "p05": -1986.0,
+     "p95": 5977.0,
+     "p_below_minus_2000": 0.049
+    },
+    "block10": {
+     "p_net_below_0": 0.226,
+     "median": 1702.0,
+     "p05": -1919.0,
+     "p95": 6007.0,
+     "p_below_minus_2000": 0.046
+    },
+    "block20": {
+     "p_net_below_0": 0.226,
+     "median": 1669.0,
+     "p05": -1758.0,
+     "p95": 5962.0,
+     "p_below_minus_2000": 0.039
+    }
+   },
+   "pool_2026": {
+    "block5": {
+     "p_net_below_0": 0.256,
+     "median": 1259.0,
+     "p05": -1908.0,
+     "p95": 4338.0,
+     "p_below_minus_2000": 0.046
+    },
+    "block10": {
+     "p_net_below_0": 0.24,
+     "median": 1333.0,
+     "p05": -1767.0,
+     "p95": 4178.0,
+     "p_below_minus_2000": 0.038
+    },
+    "block20": {
+     "p_net_below_0": 0.222,
+     "median": 1326.0,
+     "p05": -1530.0,
+     "p95": 3873.0,
+     "p_below_minus_2000": 0.029
+    }
+   }
+  }
+ },
+ "timestamps": {
+  "O5": {
+   "trades": 317,
+   "raw_trades": 317,
+   "rows_match_raw": true,
+   "entry_t_min": 1636556400,
+   "entry_t_all_epoch_seconds": true,
+   "entry_on_a_5m_bar_start": 1.0,
+   "exit_after_entry": 0.9400630914826499,
+   "trade_day_equals_bar_day": 1.0,
+   "entry_clock_ET": {
+    "min": "10:00",
+    "median": "10:00",
+    "max": "10:00"
+   },
+   "entered_before_0930": 0,
+   "held_overnight": 6,
+   "fill_at_entry_bar_open_plus_slip": 1.0,
+   "fill_inside_entry_bar": 1.0,
+   "replay_nets": [
+    18486.0,
+    -1129.0,
+    585.0,
+    -893.0,
+    -1437.0
+   ],
+   "replay_nets_entry_1_bar_later": [
+    8145.0,
+    -283.0,
+    -381.0,
+    -434.0,
+    -1097.0
+   ]
+  },
+  "WVB": {
+   "trades": 932,
+   "raw_trades": 932,
+   "rows_match_raw": true,
+   "entry_t_min": 1634749800,
+   "entry_t_all_epoch_seconds": true,
+   "entry_on_a_5m_bar_start": 1.0,
+   "exit_after_entry": 0.9892703862660944,
+   "trade_day_equals_bar_day": 1.0,
+   "entry_clock_ET": {
+    "min": "09:35",
+    "median": "10:30",
+    "max": "15:55"
+   },
+   "entered_before_0930": 0,
+   "held_overnight": 626,
+   "fill_at_entry_bar_open_plus_slip": 1.0,
+   "fill_inside_entry_bar": 1.0,
+   "replay_nets": [
+    23831.0,
+    -1348.0,
+    1168.0,
+    162.0,
+    -19.0
+   ],
+   "replay_nets_entry_1_bar_later": [
+    13157.0,
+    -1515.0,
+    8191.0,
+    -969.0,
+    5707.0
+   ]
+  },
+  "S4-5m": {
+   "trades": 427,
+   "raw_trades": 427,
+   "rows_match_raw": true,
+   "entry_t_min": 1634564700,
+   "entry_t_all_epoch_seconds": true,
+   "entry_on_a_5m_bar_start": 1.0,
+   "exit_after_entry": 0.9812646370023419,
+   "trade_day_equals_bar_day": 1.0,
+   "entry_clock_ET": {
+    "min": "08:35",
+    "median": "08:45",
+    "max": "11:00"
+   },
+   "entered_before_0930": 261,
+   "held_overnight": 0,
+   "fill_at_entry_bar_open_plus_slip": 1.0,
+   "fill_inside_entry_bar": 1.0,
+   "replay_nets": [
+    11075.0,
+    3579.0,
+    235.0,
+    1473.0,
+    5286.0
+   ],
+   "replay_nets_entry_1_bar_later": [
+    9343.0,
+    4395.0,
+    122.0,
+    -24.0,
+    4493.0
+   ]
+  },
+  "ACDC": {
+   "trades": 196,
+   "raw_trades": 196,
+   "rows_match_raw": true,
+   "entry_t_min": 1638287400,
+   "entry_t_all_epoch_seconds": true,
+   "entry_on_a_5m_bar_start": 1.0,
+   "exit_after_entry": 1.0,
+   "trade_day_equals_bar_day": 1.0,
+   "entry_clock_ET": {
+    "min": "10:10",
+    "median": "12:45",
+    "max": "15:00"
+   },
+   "entered_before_0930": 0,
+   "held_overnight": 0,
+   "fill_at_entry_bar_open_plus_slip": 1.0,
+   "fill_inside_entry_bar": 1.0,
+   "replay_nets": [
+    3815.0,
+    12.0,
+    289.0,
+    910.0,
+    1211.0
+   ],
+   "replay_nets_entry_1_bar_later": [
+    4245.0,
+    146.0,
+    196.0,
+    924.0,
+    1266.0
+   ]
+  },
+  "WVB_days_skipped_both_levels_one_bar": 5,
+  "O5_halfday_bug": {
+   "trades": [
+    {
+     "day": "2021-11-26",
+     "entry": "2021-11-26 10:00:00-05:00",
+     "exit_as_run": "2021-11-28 18:00:00-05:00",
+     "usd_as_run": 583.0,
+     "usd_flat_at_close": 592.0
+    },
+    {
+     "day": "2025-06-19",
+     "entry": "2025-06-19 10:00:00-04:00",
+     "exit_as_run": "2025-06-19 18:00:00-04:00",
+     "usd_as_run": -158.0,
+     "usd_flat_at_close": -47.0
+    },
+    {
+     "day": "2025-07-04",
+     "entry": "2025-07-04 10:00:00-04:00",
+     "exit_as_run": "2025-07-06 18:00:00-04:00",
+     "usd_as_run": 311.0,
+     "usd_flat_at_close": -128.0
+    },
+    {
+     "day": "2026-01-19",
+     "entry": "2026-01-19 10:00:00-05:00",
+     "exit_as_run": "2026-01-19 18:00:00-05:00",
+     "usd_as_run": 242.0,
+     "usd_flat_at_close": 253.0
+    }
+   ],
+   "A_nets_fixed": [
+    56993.0,
+    1135.0,
+    2278.0,
+    1656.0,
+    5069.0
+   ],
+   "A-_nets_fixed": [
+    33162.0,
+    2484.0,
+    1110.0,
+    1494.0,
+    5087.0
+   ]
+  },
+  "note_entry_t_bug": "s-combo members.py has the same //10**9 bug s-regime-fwd found, in its s-trend branch only (C6s / C7s / C8s entry_t 1000x too small). None of them is in A or A-; their daily P&L (used by rule M) is keyed by 'day', so the pick is unaffected. O5 / WVB / S4-5m / ACDC load from the harness-format branch (epoch seconds)."
+ },
+ "mffu": {
+  "A- real MAE, whole micros": {
+   "all": {
+    "B50": {
+     "p_pass": 0.461,
+     "pass_days_med": 19.0,
+     "p_first_payout": 0.203,
+     "days_to_first_payout_med": 46.0,
+     "p_blown_first": 0.775,
+     "owner_usd_6mo_mean": 587.0,
+     "owner_usd_month": 98.0,
+     "payouts_mean": 0.43,
+     "ev_per_eval": 495.0
+    },
+    "B25": {
+     "p_pass": 0.47,
+     "pass_days_med": 17.0,
+     "p_first_payout": 0.2,
+     "days_to_first_payout_med": 46.0,
+     "p_blown_first": 0.786,
+     "owner_usd_6mo_mean": 285.0,
+     "owner_usd_month": 48.0,
+     "payouts_mean": 0.41,
+     "ev_per_eval": 222.0
+    },
+    "R25": {
+     "p_pass": 0.191,
+     "pass_days_med": 33.0,
+     "p_first_payout": 0.075,
+     "days_to_first_payout_med": 64.0,
+     "p_blown_first": 0.688,
+     "owner_usd_6mo_mean": 259.0,
+     "owner_usd_month": 43.0,
+     "payouts_mean": 0.34,
+     "ev_per_eval": 162.0
+    },
+    "F25": {
+     "p_pass": 1.0,
+     "pass_days_med": null,
+     "p_first_payout": 0.422,
+     "days_to_first_payout_med": 25.0,
+     "p_blown_first": 0.571,
+     "owner_usd_6mo_mean": 595.0,
+     "owner_usd_month": 99.0,
+     "payouts_mean": 0.85,
+     "ev_per_eval": 595.0
+    }
+   },
+   "2026": {
+    "B50": {
+     "p_pass": 0.485,
+     "pass_days_med": 25.0,
+     "p_first_payout": 0.244,
+     "days_to_first_payout_med": 55.0,
+     "p_blown_first": 0.713,
+     "owner_usd_6mo_mean": 694.0,
+     "owner_usd_month": 116.0,
+     "payouts_mean": 0.53,
+     "ev_per_eval": 602.0
+    },
+    "B25": {
+     "p_pass": 0.472,
+     "pass_days_med": 15.0,
+     "p_first_payout": 0.19,
+     "days_to_first_payout_med": 43.0,
+     "p_blown_first": 0.805,
+     "owner_usd_6mo_mean": 296.0,
+     "owner_usd_month": 49.0,
+     "payouts_mean": 0.41,
+     "ev_per_eval": 233.0
+    },
+    "R25": {
+     "p_pass": 0.191,
+     "pass_days_med": 34.0,
+     "p_first_payout": 0.076,
+     "days_to_first_payout_med": 60.0,
+     "p_blown_first": 0.71,
+     "owner_usd_6mo_mean": 260.0,
+     "owner_usd_month": 43.0,
+     "payouts_mean": 0.33,
+     "ev_per_eval": 163.0
+    },
+    "F25": {
+     "p_pass": 1.0,
+     "pass_days_med": null,
+     "p_first_payout": 0.412,
+     "days_to_first_payout_med": 22.0,
+     "p_blown_first": 0.586,
+     "owner_usd_6mo_mean": 612.0,
+     "owner_usd_month": 102.0,
+     "payouts_mean": 0.86,
+     "ev_per_eval": 612.0
+    }
+   }
+  },
+  "A- default MAE -0.5R, flat $ (s-combo's run)": {
+   "all": {
+    "B50": {
+     "p_pass": 0.438,
+     "pass_days_med": 15.0,
+     "p_first_payout": 0.179,
+     "days_to_first_payout_med": 38.0,
+     "p_blown_first": 0.815,
+     "owner_usd_6mo_mean": 527.0,
+     "owner_usd_month": 88.0,
+     "payouts_mean": 0.38,
+     "ev_per_eval": 435.0
+    },
+    "B25": {
+     "p_pass": 0.431,
+     "pass_days_med": 15.0,
+     "p_first_payout": 0.173,
+     "days_to_first_payout_med": 38.0,
+     "p_blown_first": 0.82,
+     "owner_usd_6mo_mean": 253.0,
+     "owner_usd_month": 42.0,
+     "payouts_mean": 0.37,
+     "ev_per_eval": 190.0
+    },
+    "R25": {
+     "p_pass": 0.213,
+     "pass_days_med": 29.0,
+     "p_first_payout": 0.076,
+     "days_to_first_payout_med": 54.0,
+     "p_blown_first": 0.754,
+     "owner_usd_6mo_mean": 257.0,
+     "owner_usd_month": 43.0,
+     "payouts_mean": 0.34,
+     "ev_per_eval": 160.0
+    },
+    "F25": {
+     "p_pass": 1.0,
+     "pass_days_med": null,
+     "p_first_payout": 0.391,
+     "days_to_first_payout_med": 19.0,
+     "p_blown_first": 0.604,
+     "owner_usd_6mo_mean": 557.0,
+     "owner_usd_month": 93.0,
+     "payouts_mean": 0.81,
+     "ev_per_eval": 557.0
+    }
+   },
+   "2026": {
+    "B50": {
+     "p_pass": 0.442,
+     "pass_days_med": 22.0,
+     "p_first_payout": 0.202,
+     "days_to_first_payout_med": 47.0,
+     "p_blown_first": 0.778,
+     "owner_usd_6mo_mean": 558.0,
+     "owner_usd_month": 93.0,
+     "payouts_mean": 0.44,
+     "ev_per_eval": 466.0
+    },
+    "B25": {
+     "p_pass": 0.445,
+     "pass_days_med": 22.0,
+     "p_first_payout": 0.2,
+     "days_to_first_payout_med": 48.0,
+     "p_blown_first": 0.783,
+     "owner_usd_6mo_mean": 272.0,
+     "owner_usd_month": 45.0,
+     "payouts_mean": 0.43,
+     "ev_per_eval": 209.0
+    },
+    "R25": {
+     "p_pass": 0.282,
+     "pass_days_med": 31.0,
+     "p_first_payout": 0.106,
+     "days_to_first_payout_med": 67.0,
+     "p_blown_first": 0.768,
+     "owner_usd_6mo_mean": 282.0,
+     "owner_usd_month": 47.0,
+     "payouts_mean": 0.44,
+     "ev_per_eval": 184.0
+    },
+    "F25": {
+     "p_pass": 1.0,
+     "pass_days_med": null,
+     "p_first_payout": 0.463,
+     "days_to_first_payout_med": 22.0,
+     "p_blown_first": 0.537,
+     "owner_usd_6mo_mean": 632.0,
+     "owner_usd_month": 105.0,
+     "payouts_mean": 1.0,
+     "ev_per_eval": 632.0
+    }
+   }
+  },
+  "A- real MAE, flat $": {
+   "all": {
+    "B50": {
+     "p_pass": 0.434,
+     "pass_days_med": 15.0,
+     "p_first_payout": 0.188,
+     "days_to_first_payout_med": 39.0,
+     "p_blown_first": 0.805,
+     "owner_usd_6mo_mean": 537.0,
+     "owner_usd_month": 89.0,
+     "payouts_mean": 0.39,
+     "ev_per_eval": 445.0
+    },
+    "B25": {
+     "p_pass": 0.432,
+     "pass_days_med": 15.0,
+     "p_first_payout": 0.183,
+     "days_to_first_payout_med": 39.0,
+     "p_blown_first": 0.81,
+     "owner_usd_6mo_mean": 257.0,
+     "owner_usd_month": 43.0,
+     "payouts_mean": 0.38,
+     "ev_per_eval": 194.0
+    },
+    "R25": {
+     "p_pass": 0.219,
+     "pass_days_med": 30.0,
+     "p_first_payout": 0.084,
+     "days_to_first_payout_med": 54.0,
+     "p_blown_first": 0.746,
+     "owner_usd_6mo_mean": 283.0,
+     "owner_usd_month": 47.0,
+     "payouts_mean": 0.38,
+     "ev_per_eval": 185.0
+    },
+    "F25": {
+     "p_pass": 1.0,
+     "pass_days_med": null,
+     "p_first_payout": 0.395,
+     "days_to_first_payout_med": 19.0,
+     "p_blown_first": 0.599,
+     "owner_usd_6mo_mean": 575.0,
+     "owner_usd_month": 96.0,
+     "payouts_mean": 0.84,
+     "ev_per_eval": 575.0
+    }
+   },
+   "2026": {
+    "B50": {
+     "p_pass": 0.452,
+     "pass_days_med": 22.0,
+     "p_first_payout": 0.21,
+     "days_to_first_payout_med": 49.0,
+     "p_blown_first": 0.769,
+     "owner_usd_6mo_mean": 565.0,
+     "owner_usd_month": 94.0,
+     "payouts_mean": 0.45,
+     "ev_per_eval": 473.0
+    },
+    "B25": {
+     "p_pass": 0.45,
+     "pass_days_med": 22.0,
+     "p_first_payout": 0.201,
+     "days_to_first_payout_med": 50.0,
+     "p_blown_first": 0.781,
+     "owner_usd_6mo_mean": 274.0,
+     "owner_usd_month": 46.0,
+     "payouts_mean": 0.44,
+     "ev_per_eval": 211.0
+    },
+    "R25": {
+     "p_pass": 0.287,
+     "pass_days_med": 31.0,
+     "p_first_payout": 0.108,
+     "days_to_first_payout_med": 69.5,
+     "p_blown_first": 0.761,
+     "owner_usd_6mo_mean": 284.0,
+     "owner_usd_month": 47.0,
+     "payouts_mean": 0.45,
+     "ev_per_eval": 186.0
+    },
+    "F25": {
+     "p_pass": 1.0,
+     "pass_days_med": null,
+     "p_first_payout": 0.466,
+     "days_to_first_payout_med": 22.0,
+     "p_blown_first": 0.533,
+     "owner_usd_6mo_mean": 630.0,
+     "owner_usd_month": 105.0,
+     "payouts_mean": 1.0,
+     "ev_per_eval": 630.0
+    }
+   }
+  },
+  "A- + ATLAS (real MAE both)": {
+   "all": {
+    "B50": {
+     "p_pass": 0.397,
+     "pass_days_med": 5.0,
+     "p_first_payout": 0.114,
+     "days_to_first_payout_med": 23.0,
+     "p_blown_first": 0.885,
+     "owner_usd_6mo_mean": 389.0,
+     "owner_usd_month": 65.0,
+     "payouts_mean": 0.25,
+     "ev_per_eval": 298.0
+    },
+    "B25": {
+     "p_pass": 0.386,
+     "pass_days_med": 6.0,
+     "p_first_payout": 0.11,
+     "days_to_first_payout_med": 23.0,
+     "p_blown_first": 0.889,
+     "owner_usd_6mo_mean": 189.0,
+     "owner_usd_month": 31.0,
+     "payouts_mean": 0.24,
+     "ev_per_eval": 126.0
+    },
+    "R25": {
+     "p_pass": 0.152,
+     "pass_days_med": 35.0,
+     "p_first_payout": 0.05,
+     "days_to_first_payout_med": 46.0,
+     "p_blown_first": 0.839,
+     "owner_usd_6mo_mean": 162.0,
+     "owner_usd_month": 27.0,
+     "payouts_mean": 0.17,
+     "ev_per_eval": 65.0
+    },
+    "F25": {
+     "p_pass": 1.0,
+     "pass_days_med": null,
+     "p_first_payout": 0.295,
+     "days_to_first_payout_med": 15.0,
+     "p_blown_first": 0.705,
+     "owner_usd_6mo_mean": 501.0,
+     "owner_usd_month": 83.0,
+     "payouts_mean": 0.65,
+     "ev_per_eval": 501.0
+    }
+   },
+   "2026": {
+    "B50": {
+     "p_pass": 0.668,
+     "pass_days_med": 6.0,
+     "p_first_payout": 0.416,
+     "days_to_first_payout_med": 22.0,
+     "p_blown_first": 0.584,
+     "owner_usd_6mo_mean": 2349.0,
+     "owner_usd_month": 392.0,
+     "payouts_mean": 1.48,
+     "ev_per_eval": 2258.0
+    },
+    "B25": {
+     "p_pass": 0.668,
+     "pass_days_med": 6.0,
+     "p_first_payout": 0.394,
+     "days_to_first_payout_med": 22.0,
+     "p_blown_first": 0.606,
+     "owner_usd_6mo_mean": 1106.0,
+     "owner_usd_month": 184.0,
+     "payouts_mean": 1.4,
+     "ev_per_eval": 1043.0
+    },
+    "R25": {
+     "p_pass": 0.51,
+     "pass_days_med": 29.0,
+     "p_first_payout": 0.304,
+     "days_to_first_payout_med": 40.0,
+     "p_blown_first": 0.604,
+     "owner_usd_6mo_mean": 2443.0,
+     "owner_usd_month": 407.0,
+     "payouts_mean": 2.34,
+     "ev_per_eval": 2346.0
+    },
+    "F25": {
+     "p_pass": 1.0,
+     "pass_days_med": null,
+     "p_first_payout": 0.615,
+     "days_to_first_payout_med": 13.0,
+     "p_blown_first": 0.386,
+     "owner_usd_6mo_mean": 1710.0,
+     "owner_usd_month": 285.0,
+     "payouts_mean": 2.16,
+     "ev_per_eval": 1710.0
+    }
+   }
+  },
+  "ATLAS alone (real MAE)": {
+   "all": {
+    "B50": {
+     "p_pass": 0.363,
+     "pass_days_med": 6.0,
+     "p_first_payout": 0.094,
+     "days_to_first_payout_med": 32.0,
+     "p_blown_first": 0.905,
+     "owner_usd_6mo_mean": 269.0,
+     "owner_usd_month": 45.0,
+     "payouts_mean": 0.17,
+     "ev_per_eval": 178.0
+    },
+    "B25": {
+     "p_pass": 0.376,
+     "pass_days_med": 7.0,
+     "p_first_payout": 0.097,
+     "days_to_first_payout_med": 33.0,
+     "p_blown_first": 0.901,
+     "owner_usd_6mo_mean": 127.0,
+     "owner_usd_month": 21.0,
+     "payouts_mean": 0.16,
+     "ev_per_eval": 64.0
+    },
+    "R25": {
+     "p_pass": 0.091,
+     "pass_days_med": 38.0,
+     "p_first_payout": 0.025,
+     "days_to_first_payout_med": 52.0,
+     "p_blown_first": 0.826,
+     "owner_usd_6mo_mean": 72.0,
+     "owner_usd_month": 12.0,
+     "payouts_mean": 0.07,
+     "ev_per_eval": -25.0
+    },
+    "F25": {
+     "p_pass": 1.0,
+     "pass_days_med": null,
+     "p_first_payout": 0.243,
+     "days_to_first_payout_med": 23.0,
+     "p_blown_first": 0.753,
+     "owner_usd_6mo_mean": 329.0,
+     "owner_usd_month": 55.0,
+     "payouts_mean": 0.42,
+     "ev_per_eval": 329.0
+    }
+   },
+   "2026": {
+    "B50": {
+     "p_pass": 0.764,
+     "pass_days_med": 8.0,
+     "p_first_payout": 0.567,
+     "days_to_first_payout_med": 29.0,
+     "p_blown_first": 0.433,
+     "owner_usd_6mo_mean": 3260.0,
+     "owner_usd_month": 543.0,
+     "payouts_mean": 2.05,
+     "ev_per_eval": 3168.0
+    },
+    "B25": {
+     "p_pass": 0.802,
+     "pass_days_med": 10.0,
+     "p_first_payout": 0.613,
+     "days_to_first_payout_med": 33.0,
+     "p_blown_first": 0.386,
+     "owner_usd_6mo_mean": 1662.0,
+     "owner_usd_month": 277.0,
+     "payouts_mean": 2.1,
+     "ev_per_eval": 1599.0
+    },
+    "R25": {
+     "p_pass": 0.604,
+     "pass_days_med": 36.0,
+     "p_first_payout": 0.463,
+     "days_to_first_payout_med": 54.0,
+     "p_blown_first": 0.363,
+     "owner_usd_6mo_mean": 5097.0,
+     "owner_usd_month": 850.0,
+     "payouts_mean": 5.03,
+     "ev_per_eval": 5000.0
+    },
+    "F25": {
+     "p_pass": 1.0,
+     "pass_days_med": null,
+     "p_first_payout": 0.771,
+     "days_to_first_payout_med": 21.0,
+     "p_blown_first": 0.229,
+     "owner_usd_6mo_mean": 2108.0,
+     "owner_usd_month": 351.0,
+     "payouts_mean": 2.66,
+     "ev_per_eval": 2108.0
+    }
+   }
+  },
+  "A real MAE, whole micros (WVB holds overnight: not allowed)": {
+   "all": {
+    "B50": {
+     "p_pass": 0.405,
+     "pass_days_med": 9.0,
+     "p_first_payout": 0.141,
+     "days_to_first_payout_med": 28.0,
+     "p_blown_first": 0.857,
+     "owner_usd_6mo_mean": 433.0,
+     "owner_usd_month": 72.0,
+     "payouts_mean": 0.29,
+     "ev_per_eval": 341.0
+    },
+    "B25": {
+     "p_pass": 0.371,
+     "pass_days_med": 7.0,
+     "p_first_payout": 0.107,
+     "days_to_first_payout_med": 23.0,
+     "p_blown_first": 0.892,
+     "owner_usd_6mo_mean": 153.0,
+     "owner_usd_month": 26.0,
+     "payouts_mean": 0.21,
+     "ev_per_eval": 90.0
+    },
+    "R25": {
+     "p_pass": 0.12,
+     "pass_days_med": 29.0,
+     "p_first_payout": 0.039,
+     "days_to_first_payout_med": 45.0,
+     "p_blown_first": 0.838,
+     "owner_usd_6mo_mean": 112.0,
+     "owner_usd_month": 19.0,
+     "payouts_mean": 0.13,
+     "ev_per_eval": 15.0
+    },
+    "F25": {
+     "p_pass": 1.0,
+     "pass_days_med": null,
+     "p_first_payout": 0.3,
+     "days_to_first_payout_med": 13.0,
+     "p_blown_first": 0.697,
+     "owner_usd_6mo_mean": 444.0,
+     "owner_usd_month": 74.0,
+     "payouts_mean": 0.59,
+     "ev_per_eval": 444.0
+    }
+   },
+   "2026": {
+    "B50": {
+     "p_pass": 0.36,
+     "pass_days_med": 8.0,
+     "p_first_payout": 0.095,
+     "days_to_first_payout_med": 26.0,
+     "p_blown_first": 0.905,
+     "owner_usd_6mo_mean": 268.0,
+     "owner_usd_month": 45.0,
+     "payouts_mean": 0.18,
+     "ev_per_eval": 176.0
+    },
+    "B25": {
+     "p_pass": 0.334,
+     "pass_days_med": 4.0,
+     "p_first_payout": 0.066,
+     "days_to_first_payout_med": 19.5,
+     "p_blown_first": 0.934,
+     "owner_usd_6mo_mean": 91.0,
+     "owner_usd_month": 15.0,
+     "payouts_mean": 0.12,
+     "ev_per_eval": 28.0
+    },
+    "R25": {
+     "p_pass": 0.09,
+     "pass_days_med": 30.0,
+     "p_first_payout": 0.018,
+     "days_to_first_payout_med": 39.5,
+     "p_blown_first": 0.898,
+     "owner_usd_6mo_mean": 53.0,
+     "owner_usd_month": 9.0,
+     "payouts_mean": 0.05,
+     "ev_per_eval": -44.0
+    },
+    "F25": {
+     "p_pass": 1.0,
+     "pass_days_med": null,
+     "p_first_payout": 0.216,
+     "days_to_first_payout_med": 12.0,
+     "p_blown_first": 0.783,
+     "owner_usd_6mo_mean": 311.0,
+     "owner_usd_month": 52.0,
+     "payouts_mean": 0.4,
+     "ev_per_eval": 311.0
+    }
+   }
+  },
+  "mae_stats_A-": {
+   "median_R": -0.877,
+   "p10_R": -1.03,
+   "share_worse_than_-0.5R": 0.678,
+   "winners_median_mae_R": -0.359,
+   "default_rule_median_R": -0.5
+  }
+ },
+ "selection": {
+  "draws": 500,
+  "pool": 36,
+  "A": {
+   "book_formed": 0.76,
+   "members_median": 2.0,
+   "m1m2_pass_median": 1.0,
+   "p_2125_net_pos": 0.76,
+   "p_in_sample_checks_3_5_6": 0.436,
+   "p_check1_all_periods": 0.14,
+   "p_checks_1_3_5_6": 0.106,
+   "median_2125_net": 13076.0,
+   "median_2026_net": -298.0,
+   "p_2125_ge_actual": 0.03,
+   "p_2026_ge_actual": 0.038
+  },
+  "A-": {
+   "book_formed": 0.76,
+   "members_median": 2.0,
+   "m1m2_pass_median": null,
+   "p_2125_net_pos": 0.76,
+   "p_in_sample_checks_3_5_6": 0.436,
+   "p_check1_all_periods": 0.138,
+   "p_checks_1_3_5_6": 0.106,
+   "median_2125_net": 13076.0,
+   "median_2026_net": -333.0,
+   "p_2125_ge_actual": 0.11,
+   "p_2026_ge_actual": 0.038
+  }
+ }
+}

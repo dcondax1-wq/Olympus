@@ -1,0 +1,76 @@
+{
+ "id": "foundry_forward_s_combo",
+ "strategy": "s-combo book A (PREREG a3f5f577) + neighbour A- (cap 0.20)",
+ "start": "2026-12-23",
+ "data_complete_through": "2026-12-22",
+ "asof": "2026-12-23T03:42:15+00:00",
+ "risk_usd": 250.0,
+ "costs": "$1.90 per micro round trip + 1 tick every fill (each lane's own simulator)",
+ "decision": {
+  "card_at": 40,
+  "yes_if": "net > 0 AND PF >= 1.15 AND forward random-side placebo p < 0.10 (each forward trade rebuilt with a random side, same entry bar, stop distance, target and exit, 1000 draws)",
+  "net_min": 0.0,
+  "pf_min": 1.15,
+  "placebo_p_max": 0.1,
+  "early_reject": {
+   "min_trades": 20,
+   "net_at_or_below": -2000.0
+  },
+  "deadline": "2027-12-31",
+  "deadline_min_trades": 30,
+  "after": "PASS -> a yes/no card for the owner via the lead (paper first; never a live change by itself; the red team's MFFU result stands). FAIL -> rejected for good (docs/TESTED_AND_REJECTED.md line), never re-tuned. A and A- are judged separately, each at its own 40th forward trade."
+ },
+ "sha256": {
+  "book": "cae28e194ad328c99b77b8ce40a0064728db24e84eee842ee6e7c0db1e31f13b",
+  "O5": "45192b999fbec8cc583088df4e3eed329210b861e490d0af6ee9040561329ef7",
+  "WVB": "012df9499dd9eaedf243c01f89aa5af6d9249b2fab9e31033b5366cc40559168",
+  "S4-5m": "91248c71e852cbeb8f0b03e166fd68e4cbedcdd610a2b87c96e59ef232795683",
+  "ACDC": "b3c2704276bfa5fdbbf88c12c3cb4c9ff987ace3e3199e8f56b821805f09f27f",
+  "simulator": "964d08d94a768c080a18649e17d5a1fc64ddaa19ccbebe9bf4dd72bfb7f573d5"
+ },
+ "books": {
+  "A": {
+   "forward_trades": 0,
+   "judged_trades": 0,
+   "wins": 0,
+   "net_usd": 0.0,
+   "net_usd_all": 0.0,
+   "pf": null,
+   "pf_all_wins": false,
+   "placebo": null,
+   "status": "RUNNING",
+   "why": "0 of 40 forward trades",
+   "members": [
+    "O5",
+    "WVB",
+    "S4-5m",
+    "ACDC"
+   ],
+   "by_member": {},
+   "weeks_to_card_2026_rate": 6.0,
+   "trades": []
+  },
+  "A-": {
+   "forward_trades": 0,
+   "judged_trades": 0,
+   "wins": 0,
+   "net_usd": 0.0,
+   "net_usd_all": 0.0,
+   "pf": null,
+   "pf_all_wins": false,
+   "placebo": null,
+   "status": "RUNNING",
+   "why": "0 of 40 forward trades",
+   "members": [
+    "O5",
+    "S4-5m",
+    "ACDC"
+   ],
+   "by_member": {},
+   "weeks_to_card_2026_rate": 12.5,
+   "trades": []
+  }
+ },
+ "orders": "never: paper log only",
+ "prop_note": "WVB (in A only) holds overnight and over weekends: no MFFU account allows it; A- is intraday."
+}
