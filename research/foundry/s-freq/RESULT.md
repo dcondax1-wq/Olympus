@@ -87,7 +87,7 @@ No bugs that move $. Checked: no lookahead (ADR20 / overnight-range average shif
 session, VIX uses only days before, IB done at 10:30, EMA / VWAP / swing target use only past bars); entry = next bar open + 1 tick
 on all trades; R2 entries 12:00-13:55; book has 0 overlapping or duplicate trades, ties go in rule order; costs match exactly.
 Two small caveats: the random-time placebo can move trades onto news days (which these setups avoid), so time p is slightly
-optimistic; the placebo includes Dec 18-22 (1-2 trades). Neither changes a verdict at p 0.0033.
+optimistic; the placebo includes Dec 18-22 (1-2 trades). Neither is likely to flip a verdict (BOOK-B and R1 time p 0.0033; R5-B time p 0.013 has the least room).
 
 ## What this means / next
 - For test power, the honest gain is BOOK-B: a 3.6-a-week book that passes CG-1, independent of LIT / ATLAS. Forward paper it
