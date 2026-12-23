@@ -160,7 +160,8 @@ def test_build_asof():
         C.load_bars = sliced_loader(SLICE)
         hub = BL.build(None)
         contract(hub)
-        g = GL.grade(days[-3], full=C.Bars(SLICE, C.load_rolls()))
+        wk = [d for d in days if pd.Timestamp(d).weekday() < 5]   # Sunday-evening bars carry a Sunday date: not a session
+        g = GL.grade(wk[-3], full=C.Bars(SLICE, C.load_rolls()))
         check("grade(day) scores a past day", "error" not in g and g["levels"] > 5 and 0 <= g["brier"] <= 1, json.dumps(g)[:300])
         check("grade forecast made at the prior 17:00 ET close", g.get("asof", "").endswith("T17:00:00-0500")
               or g.get("asof", "").endswith("T17:00:00-0400"), g.get("asof"))

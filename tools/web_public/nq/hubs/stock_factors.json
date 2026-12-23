@@ -1,7 +1,7 @@
 {
  "v": 1,
  "id": "stock_factors",
- "asof": "2026-12-23T01:58:38+00:00",
+ "asof": "2026-12-23T02:48:48+00:00",
  "status": "pending_prices",
  "universe": 453,
  "factors": [
@@ -732,8 +732,8 @@
  "steps": {
   "universe": "453 members",
   "prices": "Tiingo not answering with data yet (HTTP 403 {\"detail\":\"Invalid token.\"})",
-  "sec": "ok (17664 insider buy rows; 196 new Form 4 buys since 2026-10-01)",
+  "sec": "ok (17860 insider buy rows; 9 new Form 4 buys since 2026-10-01)",
   "proof": "ok: 0 works, 10 SEC-only picks"
  },
- "seconds": 522
+ "seconds": 250
 }
