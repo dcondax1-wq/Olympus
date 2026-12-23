@@ -10,6 +10,7 @@ an area; the old long brief is its last section).
 
 ## Hard rules
 - **TRADING OFF (owner 12-22 05:30 ET: "Get rid of trading for now. Don't take trades at all"), EXCEPT the 7-day keep-alive (owner 12-22 ~06:50 ET: "Keep the accounts alive with the keep-alive trades"):** remote pause on every strategy until Tue 01-05 (renew while off). Never lift it for strategies; the bot stays running only for the 1-MNQ keep-alive; only his own words turn trading back on.
+- **PC remote commands (owner 12-22 ~21:20 ET: "Yes" to "let me update and restart the bot myself" + "start PC sessions without being blocked"):** Claude may send the control-branch commands update / restart / status / pause / resume_entries (keepalive pause too) and start Remote Control PC sessions on its own, after hours and flat only (engine/remote_ctl refuses otherwise). Never arm, never start a real account, never trade.
 - **Paper only for Claude:** never arm live, never place real orders; the owner types the live phrase himself.
 - **No secrets** in repo or chat. **No paid services.** Treat the owner's name/email/account ids as private.
 - **Futures data only** (TradingView NQ1!/ES1! exports in `data/`, NinjaTrader bars); never Yahoo, never CFD.
