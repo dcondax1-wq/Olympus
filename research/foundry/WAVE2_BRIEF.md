@@ -42,3 +42,11 @@ before any run, neighbours for sensitivity only, costs in, variant count, output
 Push only to your branch. Report with send_message to session_0157vZy9yroQd2RyVxNCbDwo: branch + last commit, PREREG hash,
 variants, STRONG / WATCH / FAIL counts, every STRONG and WATCH row with its numbers ($/month, PF, max DD, trades/week, pass odds,
 prop_note), the 3 closest FAILs and why. Short and plain.
+
+## Gate update 2026-12-23 (s-gatecheck, night-1223-s-gatecheck 1d262ca3): report CG-1 as the main verdict
+The old gauntlet passed 0% of 18,036 planted-edge strategies, even true PF 1.50 at 10 trades/wk (placebo + Holm can never go below
+p 0.62 with 200 shuffles over 125 strategies; DSR at n=1405 needs Sharpe ~2.2). From now on every lane reports CG-1 as its verdict
+(and the old STRONG/WATCH only for reference). CG-1 = all six: (1) net > 0 in 2021-25, 2026 H1 and Jul1-Oct16, and over all of 2026
+(FRESH shown, not judged alone); (2) raw placebo side p <= 0.05 AND time p <= 0.05; (3) DSR with n=1 >= 0.95; (4) ES net > 0 over
+all ES data; (5) both neighbours net > 0 in 2021-25; (6) best month <= 40% of net. False-pass rate on random entries ~0.7% (about
+1 lucky pass per 128-strategy wave), so a CG-1 pass = forward paper + red team, never live. Live money still needs CLAUDE.md's proof.
