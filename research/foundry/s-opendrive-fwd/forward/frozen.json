@@ -1,0 +1,8 @@
+{
+ "frozen": "2026-12-23",
+ "sha256": {
+  "rule": "8c7d32dc566e359d220fd0569847d483aaa61c7f068a3bc592a98338fa6d1a00",
+  "simulator": "6c3e5adb4036a3febffba893ba7f589f8e366b10632349e6acffcd30bd53150c",
+  "watch_orbc": "2f530b83736cd0314a7b1b9817398d6f3399457305a0afe7fe46b8d5c86c4250"
+ }
+}

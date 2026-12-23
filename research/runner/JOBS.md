@@ -61,6 +61,9 @@ Same as kalshi-am with `--run pm` (windows 16:00 and 16:45 ET); the table adds w
    Then `python -X utf8 research/foundry/s-freq/forward/run.py` (night-1223 s-freq-fwd: BOOK-B, the five d-playbook leans with practitioner
    exits, one position at a time, 3 frozen hashes, trades from 2026-12-23 on; decide at 40 trades: net > 0, PF >= 1.15, placebo side AND time
    p < 0.10; early reject at -$2,000 after 20; ~3.6 trades/wk; ~30 s; paper only; exit 2 = same as above).
+   Then `python -X utf8 research/foundry/s-opendrive-fwd/forward/run.py` (night-1223 s-opendrive-fwd: the opening drive, d-native OD-N template
+   = OPEN_DRIVE_A 2R, red team FRAGILE; 3 frozen hashes, trades from 2026-12-23 on; decide at 40 trades: net > 0, PF >= 1.15, placebo side AND
+   time p < 0.10; early reject at -$2,000 after 20; ~1.3 trades/wk; Crabel ORB-C logged as a watch line only; ~30 s; paper only; exit 2 = same).
 5. `python -X utf8 tools/build_brain_learn.py` and `python -X utf8 tools/build_money_health.py`.
 6. NQ site data: `python -X utf8 tools/trading_export.py --fetch` (check no real account last-4 / id lands in it: public repo; day-1220-dataflow:
    --fetch now asks the PC again for any of the last 5 finished sessions whose day folder is missing, was packed mid-session, or lacks a
