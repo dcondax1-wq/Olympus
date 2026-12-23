@@ -1,0 +1,427 @@
+{
+ "IBX": {
+  "identity_check": true,
+  "runs": {
+   "harness (today)": {
+    "periods": {
+     "2021-25": {
+      "trades": 367,
+      "net": 13263.0,
+      "pf": 1.45
+     },
+     "2026H1": {
+      "trades": 45,
+      "net": 2303.0,
+      "pf": 1.51
+     },
+     "Jul1-Oct16": {
+      "trades": 28,
+      "net": 336.0,
+      "pf": 1.11
+     },
+     "FRESH": {
+      "trades": 16,
+      "net": 3879.0,
+      "pf": 7.15
+     },
+     "2026": {
+      "trades": 89,
+      "net": 6518.0,
+      "pf": 1.78
+     }
+    },
+    "ambiguous_bars": null,
+    "resolved_1m": null,
+    "reasons": {
+     "EOD": 236,
+     "STOP": 158,
+     "TARGET": 63
+    }
+   },
+   "fast-bar slip only": {
+    "periods": {
+     "2021-25": {
+      "trades": 367,
+      "net": 13233.0,
+      "pf": 1.45
+     },
+     "2026H1": {
+      "trades": 45,
+      "net": 2299.0,
+      "pf": 1.51
+     },
+     "Jul1-Oct16": {
+      "trades": 28,
+      "net": 335.0,
+      "pf": 1.11
+     },
+     "FRESH": {
+      "trades": 16,
+      "net": 3878.0,
+      "pf": 7.15
+     },
+     "2026": {
+      "trades": 89,
+      "net": 6512.0,
+      "pf": 1.78
+     }
+    },
+    "ambiguous_bars": 0,
+    "resolved_1m": 0,
+    "reasons": {
+     "EOD": 236,
+     "STOP": 158,
+     "TARGET": 63
+    }
+   },
+   "target trade-through only": {
+    "periods": {
+     "2021-25": {
+      "trades": 367,
+      "net": 13306.0,
+      "pf": 1.45
+     },
+     "2026H1": {
+      "trades": 45,
+      "net": 2305.0,
+      "pf": 1.51
+     },
+     "Jul1-Oct16": {
+      "trades": 28,
+      "net": 337.0,
+      "pf": 1.11
+     },
+     "FRESH": {
+      "trades": 16,
+      "net": 3880.0,
+      "pf": 7.15
+     },
+     "2026": {
+      "trades": 89,
+      "net": 6523.0,
+      "pf": 1.78
+     }
+    },
+    "ambiguous_bars": 0,
+    "resolved_1m": 0,
+    "reasons": {
+     "EOD": 236,
+     "STOP": 158,
+     "TARGET": 63
+    }
+   },
+   "1m intrabar only": {
+    "periods": {
+     "2021-25": {
+      "trades": 367,
+      "net": 13263.0,
+      "pf": 1.45
+     },
+     "2026H1": {
+      "trades": 45,
+      "net": 2303.0,
+      "pf": 1.51
+     },
+     "Jul1-Oct16": {
+      "trades": 28,
+      "net": 336.0,
+      "pf": 1.11
+     },
+     "FRESH": {
+      "trades": 16,
+      "net": 3879.0,
+      "pf": 7.15
+     },
+     "2026": {
+      "trades": 89,
+      "net": 6518.0,
+      "pf": 1.78
+     }
+    },
+    "ambiguous_bars": 0,
+    "resolved_1m": 0,
+    "reasons": {
+     "EOD": 236,
+     "STOP": 158,
+     "TARGET": 63
+    }
+   },
+   "realistic (all 3)": {
+    "periods": {
+     "2021-25": {
+      "trades": 367,
+      "net": 13276.0,
+      "pf": 1.45
+     },
+     "2026H1": {
+      "trades": 45,
+      "net": 2302.0,
+      "pf": 1.51
+     },
+     "Jul1-Oct16": {
+      "trades": 28,
+      "net": 336.0,
+      "pf": 1.11
+     },
+     "FRESH": {
+      "trades": 16,
+      "net": 3879.0,
+      "pf": 7.15
+     },
+     "2026": {
+      "trades": 89,
+      "net": 6518.0,
+      "pf": 1.78
+     }
+    },
+    "ambiguous_bars": 0,
+    "resolved_1m": 0,
+    "reasons": {
+     "EOD": 236,
+     "STOP": 158,
+     "TARGET": 63
+    }
+   },
+   "realistic + 3 ticks a side": {
+    "periods": {
+     "2021-25": {
+      "trades": 367,
+      "net": 12292.0,
+      "pf": 1.41
+     },
+     "2026H1": {
+      "trades": 45,
+      "net": 2217.0,
+      "pf": 1.48
+     },
+     "Jul1-Oct16": {
+      "trades": 28,
+      "net": 281.0,
+      "pf": 1.09
+     },
+     "FRESH": {
+      "trades": 16,
+      "net": 3850.0,
+      "pf": 7.05
+     },
+     "2026": {
+      "trades": 89,
+      "net": 6349.0,
+      "pf": 1.75
+     }
+    }
+   },
+   "realistic + 6 ticks a side": {
+    "periods": {
+     "2021-25": {
+      "trades": 367,
+      "net": 10816.0,
+      "pf": 1.35
+     },
+     "2026H1": {
+      "trades": 45,
+      "net": 2089.0,
+      "pf": 1.45
+     },
+     "Jul1-Oct16": {
+      "trades": 28,
+      "net": 199.0,
+      "pf": 1.06
+     },
+     "FRESH": {
+      "trades": 16,
+      "net": 3807.0,
+      "pf": 6.9
+     },
+     "2026": {
+      "trades": 89,
+      "net": 6095.0,
+      "pf": 1.71
+     }
+    }
+   },
+   "realistic + 10 ticks a side": {
+    "periods": {
+     "2021-25": {
+      "trades": 367,
+      "net": 8848.0,
+      "pf": 1.28
+     },
+     "2026H1": {
+      "trades": 45,
+      "net": 1919.0,
+      "pf": 1.41
+     },
+     "Jul1-Oct16": {
+      "trades": 28,
+      "net": 89.0,
+      "pf": 1.03
+     },
+     "FRESH": {
+      "trades": 16,
+      "net": 3749.0,
+      "pf": 6.7
+     },
+     "2026": {
+      "trades": 89,
+      "net": 5757.0,
+      "pf": 1.66
+     }
+    }
+   }
+  },
+  "fast_entry_share": 0.042,
+  "median_stop_pts": 86.0,
+  "avg_micros": 1.37,
+  "cost_per_trade_usd": 4.0
+ },
+ "ATLAS": {
+  "stats": {
+   "units": 1288,
+   "fast_entry": 293,
+   "fast_stop": 320,
+   "targets": 223,
+   "touch_only": 1,
+   "matched": 1288,
+   "cont": {
+    "STOP": 1
+   },
+   "unverifiable": 11
+  },
+  "baseline": {
+   "2021-25": {
+    "trades": 1112,
+    "net": 12318.0,
+    "pf": 1.08
+   },
+   "2026H1": {
+    "trades": 111,
+    "net": 20578.0,
+    "pf": 2.97
+   },
+   "Jul1-Oct16": {
+    "trades": 49,
+    "net": 5829.0,
+    "pf": 2.58
+   },
+   "FRESH": {
+    "trades": 32,
+    "net": 3032.0,
+    "pf": 1.76
+   },
+   "2026": {
+    "trades": 192,
+    "net": 29439.0,
+    "pf": 2.62
+   }
+  },
+  "realistic": {
+   "2021-25": {
+    "trades": 1112,
+    "net": 10744.0,
+    "pf": 1.07
+   },
+   "2026H1": {
+    "trades": 111,
+    "net": 20530.0,
+    "pf": 2.96
+   },
+   "Jul1-Oct16": {
+    "trades": 49,
+    "net": 5823.0,
+    "pf": 2.58
+   },
+   "FRESH": {
+    "trades": 32,
+    "net": 3032.0,
+    "pf": 1.76
+   },
+   "2026": {
+    "trades": 192,
+    "net": 29385.0,
+    "pf": 2.62
+   }
+  },
+  "realistic + 3 ticks a side": {
+   "2021-25": {
+    "trades": 1112,
+    "net": 400.0,
+    "pf": 1.0
+   },
+   "2026H1": {
+    "trades": 111,
+    "net": 19923.0,
+    "pf": 2.83
+   },
+   "Jul1-Oct16": {
+    "trades": 49,
+    "net": 5590.0,
+    "pf": 2.44
+   },
+   "FRESH": {
+    "trades": 32,
+    "net": 2888.0,
+    "pf": 1.7
+   },
+   "2026": {
+    "trades": 192,
+    "net": 28401.0,
+    "pf": 2.5
+   }
+  },
+  "realistic + 6 ticks a side": {
+   "2021-25": {
+    "trades": 1112,
+    "net": -15116.0,
+    "pf": 0.91
+   },
+   "2026H1": {
+    "trades": 111,
+    "net": 19012.0,
+    "pf": 2.64
+   },
+   "Jul1-Oct16": {
+    "trades": 49,
+    "net": 5240.0,
+    "pf": 2.26
+   },
+   "FRESH": {
+    "trades": 32,
+    "net": 2672.0,
+    "pf": 1.63
+   },
+   "2026": {
+    "trades": 192,
+    "net": 26925.0,
+    "pf": 2.34
+   }
+  },
+  "realistic + 10 ticks a side": {
+   "2021-25": {
+    "trades": 1112,
+    "net": -35804.0,
+    "pf": 0.81
+   },
+   "2026H1": {
+    "trades": 111,
+    "net": 17798.0,
+    "pf": 2.42
+   },
+   "Jul1-Oct16": {
+    "trades": 49,
+    "net": 4774.0,
+    "pf": 2.06
+   },
+   "FRESH": {
+    "trades": 32,
+    "net": 2384.0,
+    "pf": 1.53
+   },
+   "2026": {
+    "trades": 192,
+    "net": 24957.0,
+    "pf": 2.16
+   }
+  }
+ }
+}
