@@ -71,7 +71,7 @@ _Built 2026-11-19 01:42, research/anatomy/explain.json._
 
 ## Rejected idea families
 
-375 entries from docs/TESTED_AND_REJECTED.md, newest first.
+384 entries from docs/TESTED_AND_REJECTED.md, newest first.
 
 - **2026-12-23 FOUNDRY W4 s-vix VIX / VXN / term-structure rules ...**
 - **2026-12-23 FOUNDRY wave 3 s-regime, pre-session regime switch over 17 foundry ...**
@@ -448,6 +448,15 @@ _Built 2026-11-19 01:42, research/anatomy/explain.json._
 - **2026-12-22 Foundry wave 2 s-volume**
 - **2026-12-23 FOUNDRY s-ibext IB extension in the gap's direction, no high-impact ...**
 - **2026-12-23 Foundry wave 3 s-prop: strategies judged by MFFU PAYOUTS ...**
+- **2026-12-23 d-native ORB**
+- **2026-12-23 d-native IBX**
+- **2026-12-23 d-native opening drive**
+- **2026-12-23 d-native trend-day EMA20 pullback**
+- **2026-12-23 d-native value reversion**
+- **2026-12-23 d-native gaps**
+- **2026-12-23 d-native ICT sweep**
+- **2026-12-23 d-native Raschke**
+- **2026-12-23 d-native overnight**
 
 ## Rejected in the write-ups
 
