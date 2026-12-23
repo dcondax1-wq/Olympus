@@ -1,7 +1,7 @@
 {
  "v": 1,
  "title": "ZEUS this week",
- "built": "2026-12-23 07:09 ET",
+ "built": "2026-12-23 07:12 ET",
  "built_by": "tools/weekly_review.py",
  "week": {
   "from": "2026-12-21",
@@ -169,14 +169,14 @@
  "changes": {
   "n": 200,
   "items": [
+   "Site: ATLAS strategy page with 1,272 trades, worker le-public-v402; site data refreshed by the...",
    "site data: rebuilt for this ship, hidden bots out of the public copies (tools/ship.py)",
    "vault: rebuilt for this landing (tools/obsidian_brain.py)",
    "s-fills landed: ATLAS strategy page rebuilt with 1,272 trades (16 same-bar doubles dropped at the...",
    "s-fills: RESULT",
    "Backlog W4: s-opendrive-fwd landed (fragile, paper only)",
    "s-fills: task 4 limit at the signal price (no for ATLAS and IBX) + task 1 draft",
-   "s-opendrive-fwd: red team of the opening drive (OD-N template) - FRAGILE, forward paper tracker...",
-   "Backlog W4: s-atlas-sr landed (no card)"
+   "s-opendrive-fwd: red team of the opening drive (OD-N template) - FRAGILE, forward paper tracker..."
   ]
  },
  "next": {
