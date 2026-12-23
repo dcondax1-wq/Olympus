@@ -267,7 +267,7 @@ class Ctx:
             return False, "unknown remote"
         st, j = self.api("GET", f"/repos/{DATA_REPO}")
         if st != 200 or not isinstance(j, dict):
-            return False, f"GitHub did not answer for the data repo ({st})"
+            return False, f"GitHub did not answer for the data repo ({st}{': ' + NET_ERR['why'] if st == 0 and NET_ERR.get('why') else ''})"
         if j.get("private") is not True:
             return False, "the data repo is PUBLIC: nothing pushed (make it private on GitHub, then click again)"
         if str((j.get("owner") or {}).get("login", "")).lower() != OWNER or str(j.get("full_name", "")).lower() != DATA_REPO:
@@ -327,10 +327,22 @@ def _files_flat() -> str | None:
         return f"flat check failed ({e.__class__.__name__})"
 
 
-def _http_api(method, path, body, token):
-    """(status, json) from api.github.com; never raises; the token only in the Authorization header."""
-    if not token:
-        return 0, None
+NET_ERR = {"why": ""}     # 12-22: why GitHub gave NO answer (status 0), shown in the window instead of a bare "(0)"
+_CURL = None              # tests: a fake curl runner (cmd list) -> (returncode, stdout bytes, stderr bytes, body bytes)
+
+
+def _scrub(text, token=None) -> str:
+    """One short public-safe line: no token, no Windows path, no user folder."""
+    t = str(text or "")
+    if token:
+        t = t.replace(token, "***")
+    t = re.sub(r"(gh[pousr]_|github_pat_)[A-Za-z0-9_]+", "***", t)
+    t = re.sub(r"[A-Za-z]:\\[^\s'\"]*", "<path>", t)
+    return " ".join(t.split())[:140]
+
+
+def _urllib_api(method, path, body, token, context=None):
+    """(status, json, why). status 0 = no HTTP answer at all (network, TLS, proxy, timeout); why says which."""
     data = json.dumps(body).encode() if body is not None else None
     req = urllib.request.Request(API + path, data=data, method=method)
     req.add_header("Authorization", "Bearer " + token)
@@ -339,16 +351,103 @@ def _http_api(method, path, body, token):
     if data is not None:
         req.add_header("Content-Type", "application/json")
     try:
-        with urllib.request.urlopen(req, timeout=30) as r:
+        with urllib.request.urlopen(req, timeout=30, context=context) as r:
             raw = r.read()
-            return r.status, (json.loads(raw) if raw else None)
+            return r.status, (json.loads(raw) if raw else None), ""
     except urllib.error.HTTPError as e:
         try:
-            return e.code, json.loads(e.read() or b"null")
+            return e.code, json.loads(e.read() or b"null"), ""
         except Exception:  # noqa: BLE001
-            return e.code, None
-    except Exception:  # noqa: BLE001
+            return e.code, None, ""
+    except Exception as e:  # noqa: BLE001
+        return 0, None, _scrub(f"{e.__class__.__name__}: {e}", token)
+
+
+def _curl_bin():
+    if os.name == "nt":
+        p = os.path.join(os.environ.get("SystemRoot") or r"C:\Windows", "System32", "curl.exe")
+        if os.path.isfile(p):
+            return p
+    return shutil.which("curl")
+
+
+def _curl_api(method, path, body, token):
+    """(status, json, why) through curl (Windows 10/11 ship curl.exe; it uses Windows' own TLS, which fetches a missing root
+    certificate by itself, where Python's TLS cannot). The token goes in a header FILE in a private temp folder, never on the
+    command line; the folder is removed at once. Never raises."""
+    import tempfile
+    cb = _curl_bin() if _CURL is None else "curl"
+    if not cb:
+        return 0, None, "no curl on this PC"
+    d = tempfile.mkdtemp(prefix="oly_gh_")
+    try:
+        hdr, out, bod = os.path.join(d, "h.txt"), os.path.join(d, "o.json"), os.path.join(d, "b.json")
+        lines = ["Authorization: Bearer " + token, "Accept: application/vnd.github+json", "User-Agent: olympus-export"]
+        cmd = [cb, "-sS", "--max-time", "30", "-X", method, "-H", "@" + hdr, "-o", out, "-w", "%{http_code}"]
+        if body is not None:
+            lines.append("Content-Type: application/json")
+            with open(bod, "wb") as f:
+                f.write(json.dumps(body).encode())
+            cmd += ["--data-binary", "@" + bod]
+        with open(hdr, "w", encoding="ascii", newline="\n") as f:
+            f.write("\n".join(lines) + "\n")
+        cmd.append(API + path)
+        if _CURL is not None:
+            rc, so, se, raw = _CURL(cmd)
+        else:
+            kw = {"creationflags": 0x08000000} if os.name == "nt" else {}     # CREATE_NO_WINDOW
+            r = subprocess.run(cmd, capture_output=True, timeout=60, **kw)
+            rc, so, se = r.returncode, r.stdout, r.stderr
+            try:
+                with open(out, "rb") as f:
+                    raw = f.read()
+            except OSError:
+                raw = b""
+        try:
+            st = int((so or b"0").decode("ascii", "replace").strip()[-3:] or 0)
+        except ValueError:
+            st = 0
+        if not st:
+            return 0, None, _scrub(f"curl exit {rc}: {(se or b'').decode('utf-8', 'replace')}", token)
+        try:
+            return st, (json.loads(raw) if raw else None), ""
+        except ValueError:
+            return st, None, ""
+    except Exception as e:  # noqa: BLE001
+        return 0, None, _scrub(f"curl {e.__class__.__name__}: {e}", token)
+    finally:
+        shutil.rmtree(d, ignore_errors=True)
+
+
+def _http_api(method, path, body, token):
+    """(status, json) from api.github.com; never raises; the token only in the Authorization header (or curl's header file).
+    12-22 (owner's PC, EXPORT_ALL said "GitHub said 0"): Python got NO answer from GitHub (most likely Python's TLS on Windows
+    missing GitHub's root certificate; git and the browser use Windows' own). Then: Python with certifi's roots if installed,
+    then Windows' curl.exe. The reason of a final no-answer is kept in NET_ERR for the window."""
+    if not token:
         return 0, None
+    st, j, why = _urllib_api(method, path, body, token)
+    if st:
+        NET_ERR["why"] = ""
+        return st, j
+    whys = [why]
+    try:
+        import ssl
+        import certifi    # optional
+        st, j, w2 = _urllib_api(method, path, body, token, context=ssl.create_default_context(cafile=certifi.where()))
+        if st:
+            NET_ERR["why"] = ""
+            return st, j
+        whys.append("certifi: " + w2)
+    except Exception:  # noqa: BLE001
+        pass
+    st, j, w3 = _curl_api(method, path, body, token)
+    if st:
+        NET_ERR["why"] = ""
+        return st, j
+    whys.append(w3)
+    NET_ERR["why"] = _scrub("; ".join(w for w in whys if w))
+    return 0, None
 
 
 # ------------------------------------------------------------------------------------------------ state
@@ -482,11 +581,16 @@ def stage_auth(ctx, s) -> tuple:
         return "fail", "No GitHub sign-in on this PC yet: run tools/bat/EXPORT_ALL.bat again at the PC and finish the GitHub window"
     ctx.token = tok
     st, j = ctx.api("GET", "/user")
+    if st == 0:
+        # 12-22: NO answer from GitHub is not a dead sign-in: keep the saved one (never 'reject' it) and say why
+        ctx.token = None
+        return "fail", ("GitHub did not answer this PC (" + (NET_ERR.get("why") or "no answer") + "). Your GitHub sign-in was kept. "
+                        "Check the internet, then run tools/bat/EXPORT_ALL.bat again; still the same = send Claude a photo of this window")
     if (st != 200 or not isinstance(j, dict)) and ctx.interactive:
         # 2026-12-21 17:15 ET: a DEAD saved sign-in (GitHub said 401) was found first, so the window above never opened, and the
         # owner's menu-14 sign-in could not replace it (it fetches the PUBLIC code repo: GitHub asks no login). At the PC: forget
         # the dead one and open the GitHub window now.
-        if src == "gcm":
+        if src == "gcm" and st in (401, 403):
             _reject(ctx, tok)
         ctx.say(f"  [..]   The saved GitHub sign-in is old (GitHub said {st}): a GitHub window opens now. Sign in as " + OWNER
                 + " (pick the browser, or 'device code' and type the code it shows on github.com/login/device).")
@@ -495,6 +599,10 @@ def stage_auth(ctx, s) -> tuple:
             tok, src = tok2, src2
             ctx.token = tok
             st, j = ctx.api("GET", "/user")
+    if st == 0:
+        ctx.token = None
+        return "fail", ("GitHub did not answer this PC after the sign-in (" + (NET_ERR.get("why") or "no answer")
+                        + "): run tools/bat/EXPORT_ALL.bat again; still the same = send Claude a photo of this window")
     if st != 200 or not isinstance(j, dict):
         ctx.token = None
         return "fail", f"GitHub refused the saved sign-in ({st}): run tools/bat/EXPORT_ALL.bat again at the PC and sign in"

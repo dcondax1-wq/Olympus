@@ -564,6 +564,50 @@ def t_repo_api(tmp):
     st, why = EX.stage_auth(ctx7, EX.load_state(ctx7))
     check("k6c. the same dead sign-in in the hidden hook -> fail with the one step, no window, no token kept",
           st == "fail" and "EXPORT_ALL.bat" in why and asked == [False] and ctx7.token is None, (st, why, asked))
+    # k6d (12-22 20:30 ET on the PC: "GitHub said 0"): NO answer from GitHub is not a dead sign-in -> the saved one is
+    # never rejected, no window, and the window says WHY (not a bare "(0)")
+    asked.clear()
+    rejected = []
+    real_reject = EX._reject
+    EX._reject = lambda ctx_, tok_: rejected.append(tok_)
+    try:
+        EX.NET_ERR["why"] = "SSLError: CERTIFICATE_VERIFY_FAILED"
+        ctx8 = mkctx(tmp, c, work=os.path.join(tmp, "w_api6d"), api=lambda m, p, b, t: (0, None), credential=cred, interactive=True)
+        st, why = EX.stage_auth(ctx8, EX.load_state(ctx8))
+    finally:
+        EX._reject = real_reject
+    check("k6d. GitHub gives no answer (0) at the PC -> fail WITH the reason, sign-in kept (no reject), no window, no token",
+          st == "fail" and "CERTIFICATE_VERIFY_FAILED" in why and "kept" in why and not rejected and asked == [False]
+          and ctx8.token is None, (st, why, rejected, asked))
+    # k6e: Python's own request gets no answer -> Windows' curl is asked; the token is in a header FILE, never in the command
+    seen = {}
+    real_u, real_c = EX._urllib_api, EX._CURL
+
+    def fake_curl(cmd):
+        seen["cmd"] = list(cmd)
+        h = [a for a in cmd if a.startswith("@") and a.endswith("h.txt")]
+        seen["hdr"] = open(h[0][1:], encoding="ascii").read() if h else ""
+        return 0, b"200", b"", json.dumps({"login": EX.OWNER}).encode()
+    EX._urllib_api = lambda *a, **k: (0, None, "URLError: SSL CERTIFICATE_VERIFY_FAILED")
+    EX._CURL = fake_curl
+    try:
+        tok = "ghp_" + "c" * 36
+        st, j = EX._http_api("GET", "/user", None, tok)
+        hdr_dir = os.path.dirname([a for a in seen["cmd"] if a.endswith("h.txt")][0][1:])
+        check("k6e. no answer to Python -> curl answers 200 with the owner; the token only in the header file (gone after), never in the command",
+              st == 200 and (j or {}).get("login") == EX.OWNER and tok not in " ".join(seen["cmd"]) and tok in seen["hdr"]
+              and not os.path.exists(hdr_dir), (st, j, seen.get("cmd")))
+        EX._CURL = lambda cmd: (7, b"000", b"curl: (7) Failed to connect to api.github.com port 443", b"")
+        st, j = EX._http_api("GET", "/user", None, tok)
+        check("k6f. curl gets no answer either -> 0, and NET_ERR names both reasons (no token in it)",
+              st == 0 and "CERTIFICATE_VERIFY_FAILED" in EX.NET_ERR["why"] and "Failed to connect" in EX.NET_ERR["why"]
+              and tok not in EX.NET_ERR["why"], EX.NET_ERR)
+        EX._CURL = lambda cmd: (0, b"401", b"", b'{"message": "Bad credentials"}')
+        st, j = EX._http_api("GET", "/user", None, tok)
+        check("k6g. curl answers 401 -> 401 passed on (a real dead sign-in), NET_ERR cleared", st == 401 and EX.NET_ERR["why"] == "", (st, j))
+    finally:
+        EX._urllib_api, EX._CURL = real_u, real_c
+        EX.NET_ERR["why"] = ""
     e = mkctx(tmp, c, work=os.path.join(tmp, "w_api4"), remote_url=os.path.join(tmp, "some_remote.git"))
     e.token = "ghp_" + "z" * 36
     env = e.git_env()
