@@ -1,0 +1,51 @@
+{
+ "cells": {
+  "random": {
+   "q": 0.0,
+   "true_pf_nq": 0.961,
+   "true_pf_es": 0.883,
+   "true_pf_nb1.2": 0.939,
+   "true_pf_nb1.8": 0.966
+  },
+  "PF1.00": {
+   "q": 0.0252,
+   "true_pf_nq": 1.0,
+   "true_pf_es": 0.919,
+   "true_pf_nb1.2": 0.972,
+   "true_pf_nb1.8": 1.003
+  },
+  "PF1.10": {
+   "q": 0.0864,
+   "true_pf_nq": 1.1,
+   "true_pf_es": 1.011,
+   "true_pf_nb1.2": 1.058,
+   "true_pf_nb1.8": 1.098
+  },
+  "PF1.20": {
+   "q": 0.1432,
+   "true_pf_nq": 1.2,
+   "true_pf_es": 1.103,
+   "true_pf_nb1.2": 1.142,
+   "true_pf_nb1.8": 1.192
+  },
+  "PF1.30": {
+   "q": 0.1961,
+   "true_pf_nq": 1.3,
+   "true_pf_es": 1.195,
+   "true_pf_nb1.2": 1.225,
+   "true_pf_nb1.8": 1.287
+  },
+  "PF1.50": {
+   "q": 0.2918,
+   "true_pf_nq": 1.5,
+   "true_pf_es": 1.378,
+   "true_pf_nb1.2": 1.388,
+   "true_pf_nb1.8": 1.475
+  }
+ },
+ "reps": 334,
+ "seed": 3,
+ "n_wave": 1405,
+ "m_holm_side": 126,
+ "m_holm_time": 125
+}
