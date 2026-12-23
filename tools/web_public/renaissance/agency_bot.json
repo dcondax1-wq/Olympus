@@ -1,8 +1,8 @@
 {
  "v": 1,
  "kind": "agency-bot",
- "made": "2026-12-22T03:15:03Z",
- "day": "2026-12-22",
+ "made": "2026-12-23T03:16:04Z",
+ "day": "2026-12-23",
  "version": "1.0",
  "area": {
   "id": "frederick",
@@ -39,12 +39,12 @@
   },
   "eligible": 41388,
   "site": {
-   "none": 28012,
-   "down": 143,
-   "weak": 47,
-   "dated": 59,
-   "ok": 521,
-   "unknown": 12606
+   "none": 28010,
+   "down": 175,
+   "weak": 10,
+   "dated": 14,
+   "ok": 73,
+   "unknown": 13106
   },
   "trades": {
    "remodeling / trades": 7782,
@@ -62,12 +62,12 @@
   },
   "checked_tonight": {
    "tried": 60,
-   "up": 2,
-   "down": 37,
-   "unclear": 21,
+   "up": 4,
+   "down": 32,
+   "unclear": 24,
    "guessed": {
     "tried": 40,
-    "found": 3
+    "found": 2
    }
   }
  },
