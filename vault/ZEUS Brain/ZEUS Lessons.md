@@ -71,7 +71,7 @@ _Built 2026-11-19 01:42, research/anatomy/explain.json._
 
 ## Rejected idea families
 
-342 entries from docs/TESTED_AND_REJECTED.md, newest first.
+365 entries from docs/TESTED_AND_REJECTED.md, newest first.
 
 - **2026-12-23 FOUNDRY wave 3 s-regime, pre-session regime switch over 17 foundry ...**
 - **2026-12-23 FOUNDRY W4 s-litfresh volatility-shock pause for LIT ...** · [[Zlarior (LIT)]]
@@ -82,6 +82,28 @@ _Built 2026-11-19 01:42, research/anatomy/explain.json._
 - **2026-12-23 FOUNDRY W4 s-tod T5 15:50 close-imbalance window: day move >= 1% -> ...**
 - **2026-12-23 FOUNDRY W4 s-tod T6 T1 on Thursdays only**
 - **2026-12-23 FOUNDRY W4 s-tod T7 New RTH extreme at lunch**
+- **2026-12-23 FOUNDRY s-raschke T1 Taylor 3-day cycle buy / short-sell day, held ...**
+- **2026-12-23 FOUNDRY s-raschke T1i Taylor buy / short-sell day, day-flat**
+- **2026-12-23 FOUNDRY s-raschke F1 Raschke 3-10 First Cross, 15m**
+- **2026-12-23 FOUNDRY s-raschke F2 Raschke 3-10 First Cross, 60m**
+- **2026-12-23 FOUNDRY s-raschke H1 Holy Grail 60m**
+- **2026-12-23 FOUNDRY s-raschke S1 Turtle Soup daily, held 4 days**
+- **2026-12-23 FOUNDRY s-raschke S2 Turtle Soup Plus One daily, held 4 days ...**
+- **2026-12-23 FOUNDRY W3 s-overnight O1 London continuation into NY**
+- **2026-12-23 FOUNDRY W3 s-overnight O2 Full gap and go**
+- **2026-12-23 FOUNDRY W3 s-overnight O3 Partial gap fill**
+- **2026-12-23 FOUNDRY W3 s-overnight O4 Overnight -> intraday reversal**
+- **2026-12-23 FOUNDRY W3 s-overnight O5 Opening drive vs fade after a large ...**
+- **2026-12-23 FOUNDRY W3 s-overnight O6 Oops!**
+- **2026-12-23 FOUNDRY W3 s-overnight O7 ON extreme as the NY target**
+- **2026-12-23 FOUNDRY wave 3 s-events E1 retail-sales 08:30-08:45 range break, ...**
+- **2026-12-23 FOUNDRY wave 3 s-events E2 ISM 10:00-10:15 range break, 2R ...**
+- **2026-12-23 FOUNDRY wave 3 s-events E3 day-after-FOMC drift, go with the ...**
+- **2026-12-23 FOUNDRY wave 3 s-events E4 08:30-09:30 release-hour range break ...**
+- **2026-12-23 FOUNDRY wave 3 s-events E0 ATLAS only on event days** · [[ATLAS]]
+- **2026-12-23 FOUNDRY W3 s-leadlag ES/NQ intermarket ...**
+- **2026-12-23 NIGHT d-skip, 16 pro sit-out rules on LIT + ATLAS ...** · [[Zlarior (LIT)]], [[ATLAS]]
+- **2026-12-23 FOUNDRY W4 s-litfilters m-study rules as extra LIT filters ...** · [[Zlarior (LIT)]]
 - **2026-12-22 FOUNDRY wave 2 s-trend C1**
 - **2026-12-22 FOUNDRY wave 2 s-trend C2**
 - **2026-12-22 FOUNDRY wave 2 s-trend C3**
@@ -415,6 +437,7 @@ _Built 2026-11-19 01:42, research/anatomy/explain.json._
 - **2026-12-17 Near-floor slow-down** · [[ATLAS]]
 - **2026-12-22 Foundry wave 2 s-volume**
 - **2026-12-23 FOUNDRY s-ibext IB extension in the gap's direction, no high-impact ...**
+- **2026-12-23 Foundry wave 3 s-prop: strategies judged by MFFU PAYOUTS ...**
 
 ## Rejected in the write-ups
 

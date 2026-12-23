@@ -64,6 +64,12 @@ _backtest = the bot's rules replayed on futures data (costs in); paper / live = 
 
 ## Tested and rejected
 
+> [!failure]- 2026-12-23 FOUNDRY wave 3 s-events E0 ATLAS only on event days
+> 2026-12-23 FOUNDRY wave 3 s-events E0 ATLAS only on event days (derived from quant/events V1 12-20, no run): $/mo +104 / +251 / +588 / -512. FAIL (fresh window).
+
+> [!failure]- 2026-12-23 NIGHT d-skip, 16 pro sit-out rules on LIT + ATLAS ...
+> 2026-12-23 NIGHT d-skip, 16 pro sit-out rules on LIT + ATLAS (`research/discretion/d-skip/`, PREREG 9e895352; replays, $250 a trade, costs in): inside day, narrow overnight, chop ADX<20, 0-60 min after CPI/NFP/PPI/FOMC, into 10:00/14:00, holiday-thin week, VIX spike, stop after 2 losses, stop after +3R, NQ/ES disagree, Friday PM, lunch, range-day forecast, first 15 min, 3-red-day cool-off, big gap. 0 of 32 pass. LIT best: R15 cool-off +$765 Jan-Jun but -$919 Jul-Oct; R16 big gap +$136 / -$559. ATLAS near misses: R15 +$781 H1 / +$733 H2 / -$199 2021-25; R14 first 15 min -$239 H1 / +$763 H2 / +$3,069 2021-25. R8 can never fire (LIT max 1 trade a day, ATLAS max 2). Best rules skip 2 of LIT's ...
+
 > [!failure]- 2026-12-22 FOUNDRY s-atlasx X2 live ATLAS MACD
 > 2026-12-22 FOUNDRY s-atlasx X2 live ATLAS MACD (macd_sweep, exact rules) moved to Asia 18:00-02:00 (`research/foundry/s-atlasx/`, PREREG aa83511c, 9 variants, $250/trade, costs in; 2021-25 / 2026H1 / Jul-Oct / fresh): PF 0.82 / 0.23 / 0.36 / 1.49, net -$12,966 / -$5,960 / -$4,161 / +$633, win 5-11%, placebo p 0.98 / 1.00, neighbours 19-02 / 18-01 -$14.4k / -$10.1k. FAIL. (first time testable: MACD's 15:55 flat now read as 15:55 of the session)
 

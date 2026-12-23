@@ -1,7 +1,7 @@
 {
  "v": 1,
  "asof": "2026-12-22T20:54:45-05:00",
- "total": 1496,
+ "total": 1501,
  "areas": [
   {
    "id": "markets",
@@ -18,7 +18,7 @@
   {
    "id": "research",
    "label": "Research",
-   "n": 383,
+   "n": 388,
    "new7": 26
   },
   {
@@ -37,13 +37,13 @@
  "newest": [
   {
    "area": "research",
-   "text": "New research: s-ibext (research).",
+   "text": "New research: Globex session strategies (research).",
    "from": "Research write-ups",
    "day": "2026-12-23"
   },
   {
    "area": "research",
-   "text": "New research: s-combo (research).",
+   "text": "New research: s-ibext (research).",
    "from": "Research write-ups",
    "day": "2026-12-23"
   },
@@ -122,5 +122,5 @@
    "day": "2026-12-22"
   }
  ],
- "headline": "Olympus' brain: 1,496 linked notes, 62 new this week. Latest: Dealers lean higher: 28,084.75 (equal highs (stops)) is the most likely visit at 60%, 27,675 the other way at 54%. Distance and volatility decide it, not the level type. No level reliably stops..."
+ "headline": "Olympus' brain: 1,501 linked notes, 62 new this week. Latest: Dealers lean higher: 28,084.75 (equal highs (stops)) is the most likely visit at 60%, 27,675 the other way at 54%. Distance and volatility decide it, not the level type. No level reliably stops..."
 }

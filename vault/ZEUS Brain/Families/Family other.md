@@ -7,15 +7,19 @@ type: "family"
 
 # Research family: other
 
-> [!abstract] 175 write-ups
-> adopt-candidate 16, finding 14, info 17, promising 14, rejected 40, research 74
+> [!abstract] 180 write-ups
+> adopt-candidate 16, finding 14, info 17, promising 14, rejected 40, research 79
 
 | Date | Write-up | Verdict |
 |---|---|---|
+| 2026-12-23 | [[s-prop-payouts-2026-12-23\|Strategies judged by payouts]] | research |
+| 2026-12-23 | [[s-overnight-2026-12-23\|Globex session strategies]] | research |
 | 2026-12-23 | [[s-ibext-2026-12-23\|s-ibext]] | research |
 | 2026-12-23 | [[s-combo-2026-12-23\|s-combo]] | research |
 | 2026-12-23 | [[foundry-s-tod-2026-12-23\|Foundry W4 s-tod]] | research |
 | 2026-12-23 | [[foundry-s-regime-2026-12-23\|Foundry wave 3, s-regime]] | research |
+| 2026-12-23 | [[foundry-s-leadlag-2026-12-23\|Foundry wave 3]] | research |
+| 2026-12-23 | [[foundry-s-events-2026-12-23\|Foundry wave 3]] | research |
 | 2026-12-22 | [[s-calendar2-2026-12-22\|Calendar effects, wave 2]] | research |
 | 2026-12-22 | [[foundry-w2-s-volbreak-2026-12-22\|s-volbreak result]] | research |
 | 2026-12-22 | [[foundry-s-vwap-2026-12-22\|Foundry wave 2]] | research |
@@ -183,6 +187,7 @@ type: "family"
 | 2026-10-17 | [[parameter-robustness\|Parameter robustness]] | finding |
 | 2026-10-17 | [[leakage-check\|Leakage check]] | finding |
 | 2026-10-17 | [[eval-game\|The eval game]] | finding |
+|  | [[foundry-s-raschke\|Foundry s-raschke]] | research |
 |  | [[day-1220-quant-money\|How much can we make a month from January?]] | research |
 |  | [[day-1220-quant-levels\|Were the old backtests aiming at the wrong target?]] | research |
 |  | [[day-1220-quant-events\|Do the bots trade worse on CPI / Fed / jobs / earnings days?]] | research |
