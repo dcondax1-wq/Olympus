@@ -1,7 +1,7 @@
 {
  "v": 1,
  "kind": "markets-daily",
- "built": "2026-12-24 09:40 ET",
+ "built": "2026-12-24 12:46 ET",
  "delayed": "daily closes of complete sessions only",
  "src": {
   "nq": "data/NQ_1d.csv (TradingView CME NQ1! + the PC's NinjaTrader bars)",

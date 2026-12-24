@@ -1,7 +1,7 @@
 {
  "v": 1,
  "title": "ZEUS this week",
- "built": "2026-12-24 09:38 ET",
+ "built": "2026-12-24 12:46 ET",
  "built_by": "tools/weekly_review.py",
  "week": {
   "from": "2026-12-21",
@@ -191,12 +191,12 @@
   "items": [
    "site data: rebuilt for this ship, hidden bots out of the public copies (tools/ship.py)",
    "vault: rebuilt for this landing (tools/obsidian_brain.py)",
+   "Monday keep-alive: START_BOT.bat (his phrase), not BOTS_BACK.bat, everywhere he is told what to...",
+   "STATE + ledger: pause renewal check before Jan 5, 12-24 morning finder round",
+   "Site data as published 09:42 ET",
    "Site: calm ZEUS page on planned PC-off days, Trading clock knows half days and holidays",
    "Discretion plan 2026-12-24: stand aside (half day, no overnight data)",
-   "Site data as published 07:20 ET",
-   "Board: calm on planned PC-off days, real balances while the bot is stopped",
-   "Board, Goals and Money plan show the real accounts while trading is off",
-   "Kalshi cloud paper: 2026-12-24 (27 live-leg bets +$12.39; all legs 46 bets +$2.17)"
+   "Site data as published 07:20 ET"
   ]
  },
  "next": {
@@ -221,7 +221,7 @@
    "Before ATLAS's first payout: free brokerage + Treasury fund for the tax pot; ask parents about HSA / dependent"
   ],
   "steps": [
-   "Monday, before 3:33 PM ET: double-click BOTS_BACK.bat on the PC"
+   "Monday, before 3:15 PM ET: double-click START_BOT.bat on the PC, type your phrase"
   ]
  },
  "pace": {
@@ -394,7 +394,7 @@
  ],
  "weekend": [],
  "missing": [
-  "PC live numbers: last report Dec 24 2:28 ET (7 h ago)"
+  "PC live numbers: last report Dec 24 2:28 ET (10 h ago)"
  ],
  "sources": {
   "trades": "PC status post",
