@@ -1,4 +1,4 @@
-{"v":1,"kind":"olympus-kgraph","src":"1c6cacf53131ed79","asof":"2026-12-24","note":"ZEUS Brain vault notes (tools/obsidian_brain.py) and their [[links]]; positions precomputed by tools/kgraph_build.py","g":[["hub","Hubs",14],["strategy","Strategies",17],["account","Accounts",5],["lesson","Lessons",9],["rule","Rules",11],["decide","Decisions",38],["family","Research families",19],["research","Research",334],["news","News",13],["markets","Markets",21],["finding","Findings",28],["business","Business",7],["month","Months",12],["week","Weeks",52],["day","Days",246],["trade","Trades",333],["app","Apps",8]],
+{"v":1,"kind":"olympus-kgraph","src":"01c82b5eff760b31","asof":"2026-12-24","note":"ZEUS Brain vault notes (tools/obsidian_brain.py) and their [[links]]; positions precomputed by tools/kgraph_build.py","g":[["hub","Hubs",14],["strategy","Strategies",17],["account","Accounts",5],["lesson","Lessons",9],["rule","Rules",11],["decide","Decisions",38],["family","Research families",19],["research","Research",334],["news","News",13],["markets","Markets",21],["finding","Findings",28],["business","Business",7],["month","Months",12],["week","Weeks",52],["day","Days",246],["trade","Trades",333],["app","Apps",8]],
 "n":[
 ["Account ATLAS","",2,228,201,141,"MFFU Builder 25K (funded) · funded · Funded since Nov 17 night. MFFU shows profit as the balance: $532.06 (PC last report, Dec 17), $649.10 of room. Payouts: 1st = MFFU's minimum, $250 at…",""],
 ["Account Rapid EOD 25K no 2","",2,3,279,131,"MFFU Rapid EOD 25K · eval · Bought Dec 3, started Dec 4. Pass: +$1,500 in 4+ days, no day over 30% ($450; the bot keeps a day under $427), $1,000 EOD floor. The live card shows today's…",""],
@@ -350,7 +350,7 @@
 ["Findings 2026-12-21","",10,7,338,87,"21 entries · FIXED 5 · WATCH 2 · FOUND 1 · OPEN 1 · SKIPPED 2","2026-12-21"],
 ["Findings 2026-12-22","",10,5,314,-4,"6 entries · IDEA 1 · REFUTED 1 · FOUND 2","2026-12-22"],
 ["Findings 2026-12-23","",10,5,324,4,"6 entries · FIXED 3 · FOUND 1 · OPEN 1","2026-12-23"],
-["Findings 2026-12-24","",10,5,310,16,"2 entries · FIXED 2 · IDEA 1","2026-12-24"],
+["Findings 2026-12-24","",10,5,310,16,"3 entries · FIXED 3 · IDEA 1 · REFUTED 1 · OPEN 1","2026-12-24"],
 ["Lesson against both trends","",3,143,-284,-177,"Checklist flag against_htf · 2026: 76 losers, 79 winners · Taken against the daily AND the 1h trend.",""],
 ["Lesson late entry","",3,61,-231,-131,"Checklist flag late · 2026: 81 losers, 112 winners · Late: the day had already moved 1 daily ATR or more before the entry.",""],
 ["Lesson never worked","",3,282,-318,-94,"Code never · 196 losers in 2026 (-$39,975) · 1318 in all backtests · It never worked: less than +0.5R in our favour before the stop.",""],
@@ -1157,7 +1157,7 @@
 ["ZEUS Business","",0,9,272,687,"Money beyond the trading bots · 5 money machines · 8 more-work ideas · 20 agency leads · 0 open decisions",""],
 ["ZEUS Dataview","",0,4,-422,142,"Only for the Dataview plugin · Every note has front matter (type, bot, date, pnl, cause, week ...). With the free Dataview community plugin on, these tables fill themselves. Without it…",""],
 ["ZEUS Decisions","",0,67,391,465,"0 open · Answer on the Decide card (Business app). A yes means Claude tests it; nothing live changes without proof.",""],
-["ZEUS Findings","",0,31,289,188,"221 findings over 28 days · The finder loop's memory (research/findings/LEDGER.md): every round, what it found, fixed, refuted or put on a card.",""],
+["ZEUS Findings","",0,31,289,188,"222 findings over 28 days · The finder loop's memory (research/findings/LEDGER.md): every round, what it found, fixed, refuted or put on a card.",""],
 ["ZEUS Home","",0,835,52,405,"Everything ZEUS knows, rebuilt every night · 5 accounts · 6 strategies · 343 write-ups · 246 days · 390 rejected idea families · 0 open decisions",""],
 ["ZEUS Kalshi","",0,27,572,575,"Kalshi in one place · Strategy: Kalshi K8 · research family: Family kalshi",""],
 ["ZEUS Lessons","",0,556,-248,241,"This note grows by itself · Every night it is rebuilt from the loss anatomy, the rejected list and the newest write-ups. Don't redo a rejected idea without a new angle.",""],
