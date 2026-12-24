@@ -88,8 +88,11 @@
       }
     }
     if (!brd) return b;
+    // 12-24: a STOPPED bot's board rows are blank or its old plan (ATLAS $26,946 "PASSED"): the copy's last real report stays
+    const off = isObj(lite.pc) && (lite.pc.running === false || String(lite.pc.adapter || '').toLowerCase() === 'paper');
     for (const x of Array.isArray(brd.ac) ? brd.ac : []) {
       if (!Array.isArray(x) || !x[0] || /blitz/i.test(String(x[0])) || done.has(x[0])) continue;
+      if (off && rows.has(x[0]) && num(rows.get(x[0]).balance) !== null) continue;
       const r = rows.get(x[0]) || { key: x[0], name: String(x[0]).toUpperCase(), plan: '', last: null };
       Object.assign(r, { chip: x[1] || r.chip, balance: num(x[2]), room: num(x[3]), to_pass: num(x[4]), locked: !!x[5], src: 'PC board (ntfy)', src_t: num(brd.t) || t, plan_only: false });
       if (!rows.has(x[0])) { rows.set(x[0], r); b.accounts.push(r); }
@@ -146,10 +149,13 @@
     return { mode: 'none', label: 'Nothing to show yet', board: planBoard({}, now) };
   }
 
-  function silent(board, nowS) {
+  const etDay = (s) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date(s * 1000));
+  /** offDays = pc_off.json's days: a day he switched the PC off on purpose is calm, never 'START BOT' (12-24: it told him to start it) */
+  function silent(board, nowS, offDays) {
     const t = num(board && board.pc && board.pc.t);
     const age = t ? nowS - t : null;
     const isSilent = age == null || age > STALE_S;
+    if (isSilent && Array.isArray(offDays) && offDays.includes(etDay(nowS))) return { silent: false, planned: true, age_s: age, text: 'PC off today (your choice). No trades, nothing to do. The numbers are its last report.' };
     return { silent: isSilent, age_s: age,
              text: !t ? 'PC SILENT: no report from your PC in the last 12 hours (off, asleep or offline?). The bots may not be running.'
                       : isSilent ? 'PC SILENT: last report ' + ago(age) + '. Check the PC: STOP BOT, then START BOT.' : 'PC reporting: ' + ago(age) };

@@ -1,16 +1,16 @@
 {
  "v": 1,
  "title": "ZEUS this week",
- "built": "2026-12-23 21:51 ET",
+ "built": "2026-12-24 06:50 ET",
  "built_by": "tools/weekly_review.py",
  "week": {
   "from": "2026-12-21",
   "to": "2026-12-25",
   "label": "Dec 21 - Dec 25",
   "complete": false,
-  "sessions_done": 3
+  "sessions_done": 4
  },
- "pc": "PC last reported Dec 23 21:51 ET",
+ "pc": "PC last reported Dec 24 2:28 ET",
  "accounts": [
   {
    "key": "zlarior",
@@ -18,7 +18,7 @@
    "plan": "MFFU Builder 50K",
    "stage": "eval",
    "end": null,
-   "src": "PC board, Dec 23 21:04 ET",
+   "src": "PC board, Dec 24 2:28 ET",
    "room": null,
    "to_pass": null,
    "trades": 0,
@@ -42,7 +42,7 @@
    "plan": "MFFU Builder 25K (funded)",
    "stage": "PASSED",
    "end": 26946.0,
-   "src": "PC board, Dec 23 21:04 ET",
+   "src": "PC board, Dec 24 2:28 ET",
    "room": null,
    "to_pass": 0.0,
    "trades": 0,
@@ -67,7 +67,7 @@
    "plan": "MFFU Rapid EOD 25K",
    "stage": "eval",
    "end": null,
-   "src": "PC board, Dec 23 21:04 ET",
+   "src": "PC board, Dec 24 2:28 ET",
    "room": null,
    "to_pass": null,
    "trades": 0,
@@ -91,7 +91,7 @@
    "plan": "MFFU Rapid EOD 25K",
    "stage": "eval",
    "end": null,
-   "src": "PC board, Dec 23 21:04 ET",
+   "src": "PC board, Dec 24 2:28 ET",
    "room": null,
    "to_pass": null,
    "trades": 0,
@@ -115,7 +115,7 @@
    "plan": "MFFU Builder 25K",
    "stage": "eval",
    "end": null,
-   "src": "PC board, Dec 23 21:04 ET",
+   "src": "PC board, Dec 24 2:28 ET",
    "room": 457.0,
    "to_pass": null,
    "trades": 2,
@@ -155,7 +155,7 @@
     4.98
    ],
    "exp_src": "backtest_live.json (2026 Jul-Oct / Jan-Jun)",
-   "exp_usd_week": 368.0,
+   "exp_usd_week": 491.0,
    "plan_usd_month": 2656.0,
    "verdict": "behind",
    "why": "-$185 this week"
@@ -176,10 +176,10 @@
     2.75
    ],
    "exp_src": "edge_health.json (40-session medians, 2026)",
-   "exp_usd_week": 69.0,
+   "exp_usd_week": 92.0,
    "plan_usd_month": 500.0,
    "verdict": "on track",
-   "why": "$0 vs about $69 expected"
+   "why": "$0 vs about $92 expected"
   }
  ],
  "light": {
@@ -187,16 +187,16 @@
   "line": "Edge health: RED · last 40 sessions PF 0.02 vs 2026 H1 3.91 · data to Dec 23"
  },
  "changes": {
-  "n": 200,
+  "n": 73,
   "items": [
    "site data: rebuilt for this ship, hidden bots out of the public copies (tools/ship.py)",
    "vault: rebuilt for this landing (tools/obsidian_brain.py)",
+   "Board, Goals and Money plan show the real accounts while trading is off",
+   "Kalshi cloud paper: 2026-12-24 (27 live-leg bets +$12.39; all legs 46 bets +$2.17)",
+   "Agency bot 2026-12-23",
+   "Site data as published 21:55 ET",
    "Hubs nightly 2026-12-23: rebuild 7 hubs, grade 12-22 (9/12)",
-   "LEDGER: 12-23 21:31 ET light finder round",
-   "OLYMPUS: one desktop icon, 5 big buttons + More",
-   "export_all: refused GCM sign-in - try the PC's token file next (SIMPLE_PLAN change 1)",
-   "docs: SIMPLE_PLAN (owner 12-23: 'everything needs to be more simple'): 70 bats sorted, one OLYMPUS...",
-   "Nightly learning 2026-12-23"
+   "LEDGER: 12-23 21:31 ET light finder round"
   ]
  },
  "next": {
@@ -218,14 +218,15 @@
   ],
   "decisions": [
    "Phone alerts from the phone: PC link + :8444/alerts/ - BotFather token - Paste - Connect - START (or ALERTS_SETUP.bat)",
-   "Before ATLAS's first payout: free brokerage + Treasury fund for the tax pot; ask parents about HSA / dependent",
-   "At the PC (1 min, any time): double-click tools/bat/EXPORT_ALL.bat - a GitHub window opens - sign in (sends the order-flow + history data;..."
+   "Before ATLAS's first payout: free brokerage + Treasury fund for the tax pot; ask parents about HSA / dependent"
   ],
-  "steps": []
+  "steps": [
+   "Monday, before 3:33 PM ET: double-click BOTS_BACK.bat on the PC"
+  ]
  },
  "pace": {
-  "usd_month": -1330.0,
-  "line": "On pace for -$1,330 a month (estimate: this week's -$185 x 4.3; one week is noise, the plan says about $3,156). Eval $ is not cash until the account passes and pays out.",
+  "usd_month": -1000.0,
+  "line": "On pace for -$1,000 a month (estimate: this week's -$185 x 4.3; one week is noise, the plan says about $3,156). Eval $ is not cash until the account passes and pays out.",
   "basis": "this week"
  },
  "twins": {
@@ -392,10 +393,12 @@
   }
  ],
  "weekend": [],
- "missing": [],
+ "missing": [
+  "PC live numbers: last report Dec 24 2:28 ET (4 h ago)"
+ ],
  "sources": {
   "trades": "PC status post",
   "plan_updated": "2026-12-18",
-  "board_pc": "Dec 23 21:51 ET"
+  "board_pc": "Dec 24 2:28 ET"
  }
 }

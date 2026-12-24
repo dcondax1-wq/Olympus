@@ -361,14 +361,20 @@ def part_e():
       const a = M.pick({{ site, lite, plan, fixture: fx }}, now), b = M.pick({{ site: copy, lite, plan }}, now), c = M.pick({{ site: copy, plan }}, now);
       const d = M.pick({{ plan }}, now), e = M.pick({{ fixture: fx }}, now), f = M.pick({{ site, fixture: fx, demo: true }}, now);
       const pb = M.planBoard(plan, now);
+      const real = {{ ...copy, accounts: [{{ key: 'atlas', name: 'ATLAS', stage: 'funded', chip: 'funded', balance: 25429, room: 546, src: 'PC last report', src_t: now - 50000 }}] }};
+      const st = M.pick({{ site: real, lite: {{ ...lite, pc: {{ running: false, adapter: 'paper' }} }}, plan }}, now).board.accounts.find((x) => x.key === 'atlas');
       out({{ a: a.mode + a.board.src, b: b.mode, bAt: (b.board.accounts.find((x) => x.key === 'atlas') || {{}}).chip, bBl: b.board.accounts.some((x) => x.key === 'blitz'),
              bEv: b.board.events.length, c: c.mode, cSil: M.silent(c.board, now).silent, d: d.mode, d0: d.board.accounts[1].chip, dS: d.board.accounts[0].src,
-             e: e.mode, f: f.mode, aSil: M.silent(a.board, now).silent, nS: M.silent({{ pc: {{}} }}, now).text, rp: pb.accounts[2].chip }});
+             e: e.mode, f: f.mode, aSil: M.silent(a.board, now).silent, nS: M.silent({{ pc: {{}} }}, now).text, rp: pb.accounts[2].chip, st: [st.balance, st.room, st.stage],
+             off: M.silent(c.board, now, [new Intl.DateTimeFormat('en-CA', {{ timeZone: 'America/New_York' }}).format(new Date(now * 1000))]), off0: M.silent(c.board, now, ['2020-01-01']).silent }});
     """)
     check("e. source order: PC fresh > ntfy fresh (laid over the copy) > published copy > PLAN > demo; ?demo=1 forces the fixture",
           r.get("a") == "pcpc" and r.get("b") == "pc" and r.get("c") == "copy" and r.get("d") == "plan" and r.get("e") == "demo" and r.get("f") == "demo", r)
     check("e. the ntfy cut lays ATLAS PASSED + the event in, BLITZ never", r.get("bAt") == "PASSED" and r.get("bBl") is False and r.get("bEv") == 1, r)
     check("e. silent: an old copy and never-reported are silent, a fresh PC is not", r.get("cSil") is True and r.get("aSil") is False and "no report from your PC in the last 12 hours" in str(r.get("nS")), r)
+    check("e. a stopped bot's blank / old board rows never replace the last real balance", r.get("st") == [25429, 546, "funded"], r.get("st"))
+    check("e. a day the owner switched the PC off (pc_off.json) is calm, never START BOT; any other day still warns",
+          r["off"]["silent"] is False and "your choice" in r["off"]["text"] and "START" not in r["off"]["text"] and r.get("off0") is True, r.get("off"))
     check("e. PLAN rows: ATLAS over target = PASSED, owner date kept, a not-bought account planned", r.get("d0") == "PASSED" and r.get("dS") == "PLAN (owner, Nov 17)"
           and r.get("rp") == "planned", r)
 

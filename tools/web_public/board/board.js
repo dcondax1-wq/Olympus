@@ -68,11 +68,12 @@
     return li;
   }
 
+  let offDays = [];                                          // pc_off.json: planned PC-off days
   function draw(res) {
     const b = res.board, now = nowS();
     $('mode').textContent = res.label;
     $('mode').className = 'tag mode-' + res.mode;
-    const s = M.silent(b, now);
+    const s = M.silent(b, now, offDays);
     const ban = $('silent');
     ban.hidden = !s.silent || res.mode === 'demo';
     $('silentText').textContent = s.text.replace(/^PC SILENT:\s*/, '').replace(/^./, (c) => c.toUpperCase());
@@ -114,7 +115,8 @@
   }
 
   async function load() {
-    const [site, plan, fixture] = await Promise.all([demo ? null : getJSON('board.json'), demo ? null : getJSON('../business/accounts.json'), getJSON('fixture.json')]);
+    const [site, plan, fixture, off] = await Promise.all([demo ? null : getJSON('board.json'), demo ? null : getJSON('../business/accounts.json'), getJSON('fixture.json'), demo ? null : getJSON('../pc_off.json')]);
+    offDays = off && Array.isArray(off.days) ? off.days : [];
     // perf (2026-11-20): draw the site's copy at once (the cards appear in ~1 s), then the PC's post over it in place when it arrives
     if (!demo) { try { draw(M.pick({ site, lite: null, plan, fixture, demo }, nowS())); document.documentElement.classList.add('bd-drawn'); } catch (e) { /* the full draw follows */ } }
     let lite = null;
