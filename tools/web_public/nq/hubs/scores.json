@@ -503,11 +503,10 @@
      "metric": "abs range error (pts) vs 20-day average"
     },
     "orderflow": {
-     "hits": 0,
-     "tries": 0,
-     "base_hits": null,
-     "metric": "calls right vs same-hour drift",
-     "note": "no full RTH session recorded for this day"
+     "hits": 31,
+     "tries": 75,
+     "base_hits": 35.16,
+     "metric": "calls right vs same-hour drift"
     },
     "edge": {
      "hits": 2,

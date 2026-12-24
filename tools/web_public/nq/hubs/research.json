@@ -1,13 +1,13 @@
 {
 "id":"research",
 "title":"Research galaxy",
-"asof":"2026-12-22T21:44 ET",
-"headline":"332 research write-ups: 49 kept, 92 rejected, 18 still being tested. 58% of tested ideas failed the proof. this week: the second strategy members in other sessions.",
+"asof":"2026-12-23T21:44 ET",
+"headline":"343 research write-ups: 49 kept, 92 rejected, 18 still being tested. 58% of tested ideas failed the proof. this week: s-vix.",
 "counts":{
 "kept":49,
 "testing":18,
 "rejected":92,
-"note":173
+"note":184
 },
 "findings":[
 {
@@ -138,6 +138,13 @@
 "v":"note",
 "t":"The second strategy members in other sessions",
 "s":"Question: do live the second strategy's exact rules make more money if they also trade Asia / NY AM / NY PM / ES? ES and NY PM copies were already rejected."
+},
+{
+"id":"19bfa66d",
+"d":"2026-12-23",
+"v":"note",
+"t":"S-vix",
+"s":"Five pre-registered intraday rules: VIX 1-day spike reversion, VXN-VIX gap as an opening-drive regime, low-VIX ORB, one-day VIX term-structure relief, and the first CG-1 pass sized by volatility."
 },
 {
 "id":"6e1fce7b",
@@ -732,6 +739,27 @@
 "t":"Foundry wave 2"
 },
 {
+"id":"78501399",
+"d":"2026-12-23",
+"v":"note",
+"t":"Foundry wave 3",
+"s":"Tested 4 new event rules, pre-registered, no tuning, costs in with wider news slippage. Result: none works."
+},
+{
+"id":"ba842dc2",
+"d":"2026-12-23",
+"v":"note",
+"t":"Foundry wave 3",
+"s":"0 STRONG, 0 WATCH, 4 FAIL. SMT at the overnight high/low, ES-leads-NQ residual catch-up, the overnight NQ/ES gap fade as a two-leg spread, and the \"both break together\" filter on prior-day high/low breakouts all lose in."
+},
+{
+"id":"27381658",
+"d":"2026-12-23",
+"v":"note",
+"t":"Foundry wave 4 s-london",
+"s":"Question: s-overnight's O1 made money in all four periods but was break-even over 2021-25. Do the published London-session rules, or ES confirmation, turn that into a real edge?"
+},
+{
 "id":"3b251c4e",
 "d":"2026-12-22",
 "v":"note",
@@ -744,6 +772,26 @@
 "v":"note",
 "t":"Foundry wave 2",
 "s":"Already rejected and not re-run: Gao plain last-30-min momentum, Baltussen EOD hedging flow, GEX day-type switches."
+},
+{
+"id":"248e1bee",
+"d":"",
+"v":"note",
+"t":"Foundry s-raschke"
+},
+{
+"id":"da890a63",
+"d":"2026-12-23",
+"v":"note",
+"t":"Foundry wave 3, s-regime",
+"s":"Question: classify each session before it opens and run only the foundry's trend members on trend days and reversion members on range days. Does that turn weak near-misses into an edge?"
+},
+{
+"id":"ec1a129d",
+"d":"2026-12-23",
+"v":"note",
+"t":"Foundry W4 s-tod",
+"s":"7 pre-registered afternoon / close rules built on the m-study handbook facts and Gao-style intraday momentum: 0 STRONG, 0 WATCH, 7 FAIL. Afternoon momentum works only in 2026 H1, like every earlier Gao test."
 },
 {
 "id":"a686ea9a",
@@ -1972,6 +2020,31 @@
 "s":"Foundry wave 2 lane s-calendar2. The named family was already rejected in earlier rounds, published multi-day versions included, so only three never-tested calendar effects were run: Ariel 1987 first-half-of-month."
 },
 {
+"id":"ae23cb6e",
+"d":"2026-12-23",
+"v":"note",
+"t":"S-combo",
+"s":"36 rules screened, 6 steady, 4 picked. WVB needs weekend holds. The intraday part is stronger in 2026 but is a post-run neighbour: forward-track."
+},
+{
+"id":"96fca936",
+"d":"2026-12-23",
+"v":"note",
+"t":"S-ibext"
+},
+{
+"id":"2b636190",
+"d":"2026-12-23",
+"v":"note",
+"t":"Globex session strategies",
+"s":"0 STRONG, 0 WATCH, 7 FAIL."
+},
+{
+"id":"7caaff2f",
+"d":"2026-12-23",
+"v":"note"
+},
+{
 "id":"fb68f2a7",
 "d":"2026-10-22",
 "v":"kept",
@@ -2240,59 +2313,59 @@
 ],
 "week":[
 {
-"id":"251299fe",
-"d":"2026-12-22",
-"t":"The second strategy members in other sessions",
-"s":"Question: do live the second strategy's exact rules make more money if they also trade Asia / NY AM / NY PM / ES? ES and NY PM copies were already rejected.",
+"id":"19bfa66d",
+"d":"2026-12-23",
+"t":"S-vix",
+"s":"Five pre-registered intraday rules: VIX 1-day spike reversion, VXN-VIX gap as an opening-drive regime, low-VIX ORB, one-day VIX term-structure relief, and the first CG-1 pass sized by volatility.",
 "v":"note"
 },
 {
-"id":"a7969e92",
-"d":"2026-12-22",
-"t":"Foundry wave 2, s-book",
+"id":"78501399",
+"d":"2026-12-23",
+"t":"Foundry wave 3",
+"s":"Tested 4 new event rules, pre-registered, no tuning, costs in with wider news slippage. Result: none works.",
+"v":"note"
+},
+{
+"id":"ba842dc2",
+"d":"2026-12-23",
+"t":"Foundry wave 3",
+"s":"0 STRONG, 0 WATCH, 4 FAIL. SMT at the overnight high/low, ES-leads-NQ residual catch-up, the overnight NQ/ES gap fade as a two-leg spread, and the \"both break together\" filter on prior-day high/low breakouts all lose in.",
+"v":"note"
+},
+{
+"id":"27381658",
+"d":"2026-12-23",
+"t":"Foundry wave 4 s-london",
+"s":"Question: s-overnight's O1 made money in all four periods but was break-even over 2021-25. Do the published London-session rules, or ES confirmation, turn that into a real edge?",
+"v":"note"
+},
+{
+"id":"da890a63",
+"d":"2026-12-23",
+"t":"Foundry wave 3, s-regime",
+"s":"Question: classify each session before it opens and run only the foundry's trend members on trend days and reversion members on range days. Does that turn weak near-misses into an edge?",
+"v":"note"
+},
+{
+"id":"ec1a129d",
+"d":"2026-12-23",
+"t":"Foundry W4 s-tod",
+"s":"7 pre-registered afternoon / close rules built on the m-study handbook facts and Gao-style intraday momentum: 0 STRONG, 0 WATCH, 7 FAIL. Afternoon momentum works only in 2026 H1, like every earlier Gao test.",
+"v":"note"
+},
+{
+"id":"ae23cb6e",
+"d":"2026-12-23",
+"t":"S-combo",
+"s":"36 rules screened, 6 steady, 4 picked. WVB needs weekend holds. The intraday part is stronger in 2026 but is a post-run neighbour: forward-track.",
+"v":"note"
+},
+{
+"id":"96fca936",
+"d":"2026-12-23",
+"t":"S-ibext",
 "s":"",
-"v":"note"
-},
-{
-"id":"66aa04eb",
-"d":"2026-12-22",
-"t":"Foundry wave 2",
-"s":"",
-"v":"note"
-},
-{
-"id":"3b251c4e",
-"d":"2026-12-22",
-"t":"Foundry wave 2, s-ml",
-"s":"Lopez de Prado's method by the book on NQ with GEX / DIX / VIX / overnight / intraday features, daily and hourly, plus a take/skip model on live the second strategy's own trades with a money label.",
-"v":"note"
-},
-{
-"id":"602d6d7b",
-"d":"2026-12-22",
-"t":"Foundry wave 2",
-"s":"Already rejected and not re-run: Gao plain last-30-min momentum, Baltussen EOD hedging flow, GEX day-type switches.",
-"v":"note"
-},
-{
-"id":"a686ea9a",
-"d":"2026-12-22",
-"t":"Foundry wave 2",
-"s":"Turtle 20/55, Clenow 50/100 + ATR trail, Supertrend on daily / 4h / 1h, plus Turtle System 1 rules on 4h and 1h. the pure multi-day form is a reference only. PREREG + addendum A, 64 variants.",
-"v":"note"
-},
-{
-"id":"f82f389b",
-"d":"2026-12-22",
-"t":"Foundry wave 2",
-"s":"Lane s-volume, PREREG, code. Best: no demand / no supply 5m positive in all 4 periods but PF 1.02 over 2021-25, neighbours and ES lose. The 1-minute volume-at-price confirm does not help.",
-"v":"note"
-},
-{
-"id":"30119057",
-"d":"2026-12-22",
-"t":"Foundry wave 2",
-"s":"6 published VWAP rules, one setting each, written down before any run: trend-day VWAP pullback, VWAP 2-SD band re-entry fade, and Brian Shannon's anchored VWAP from yesterday's high / low and the overnight high / low.",
 "v":"note"
 }
 ],

@@ -1,29 +1,29 @@
 {
  "id": "edge",
  "title": "Edge: does context make money?",
- "asof": "2026-12-22T17:00-05:00",
- "headline": "Context ranks setups (ATLAS top-third trades won 2.2x as often as the bottom third, out of sample) but no skip or size rule made more money: 0 of 12 passed, so this is watch only; LIT longs low (11% vs 17% usual); LIT shorts low (11% vs 17% usual) today.",
+ "asof": "2026-12-23T15:15-05:00",
+ "headline": "Context ranks setups (ATLAS top-third trades won 2.2x as often as the bottom third, out of sample) but no skip or size rule made more money: 0 of 12 passed, so this is watch only; every setup scores in the normal band today.",
  "status": "watch only",
  "session": "2026-12-23",
  "today": [
   {
    "k": "LIT long quality",
-   "v": "11% win chance (low)",
-   "why": "typical LIT setup near 05:17 ET, target 262 pts; bot average 17%; bias +0, room 2.99x target. watch only: do not change size on this"
+   "v": "17% win chance (normal)",
+   "why": "typical LIT setup near 05:17 ET, target 262 pts; bot average 17%; bias +0, room 1.11x target. watch only: do not change size on this"
   },
   {
    "k": "LIT short quality",
-   "v": "11% win chance (low)",
-   "why": "typical LIT setup near 05:17 ET, target 262 pts; bot average 17%; bias +0, room 2.99x target. watch only: do not change size on this"
+   "v": "19% win chance (normal)",
+   "why": "typical LIT setup near 05:17 ET, target 262 pts; bot average 17%; bias +0, room 2.98x target. watch only: do not change size on this"
   },
   {
    "k": "ATLAS long quality",
-   "v": "15% win chance (normal)",
-   "why": "typical ATLAS setup near 05:22 ET, target 202 pts; bot average 21%; bias +0, room 3.87x target. watch only: do not change size on this"
+   "v": "14% win chance (normal)",
+   "why": "typical ATLAS setup near 05:22 ET, target 202 pts; bot average 21%; bias +0, room 1.45x target. watch only: do not change size on this"
   },
   {
    "k": "ATLAS short quality",
-   "v": "15% win chance (normal)",
+   "v": "21% win chance (normal)",
    "why": "typical ATLAS setup near 05:22 ET, target 202 pts; bot average 21%; bias +0, room 3.87x target. watch only: do not change size on this"
   },
   {
@@ -94,7 +94,18 @@
   "tries": 627,
   "what": "walk-forward, out-of-sample: wins among trades the model put in its top third (LIT + ATLAS 2022-26); all trades won 20%"
  },
- "levels": [],
+ "levels": [
+  {
+   "price": 28366.32,
+   "name": "Expected high if the session low holds",
+   "kind": "range"
+  },
+  {
+   "price": 27155.18,
+   "name": "Expected low if the session high holds",
+   "kind": "range"
+  }
+ ],
  "src": "tools/hubs/build_edge.py",
  "method": "walk-forward L2 logistic on 12 pre-trade context facts; rules pre-registered in research/edge-context-2026-12-02"
 }
