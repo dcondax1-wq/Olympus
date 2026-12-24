@@ -1,0 +1,304 @@
+{
+ "2026H1|CODED|18": {
+  "first": 55.1,
+  "lost": 8.1,
+  "usd": 164,
+  "net": 159,
+  "trades": 14.5,
+  "too_big": 17
+ },
+ "2026H1|MAX20|18": {
+  "first": 43.9,
+  "lost": 0.0,
+  "usd": 134,
+  "net": 134,
+  "trades": 11.2,
+  "too_big": 0
+ },
+ "2026H1|MAX30|18": {
+  "first": 52.5,
+  "lost": 0.1,
+  "usd": 159,
+  "net": 159,
+  "trades": 13.6,
+  "too_big": 14
+ },
+ "2026H1|MAX40|18": {
+  "first": 54.1,
+  "lost": 1.7,
+  "usd": 162,
+  "net": 161,
+  "trades": 14.1,
+  "too_big": 16
+ },
+ "2026H2|CODED|18": {
+  "first": 26.1,
+  "lost": 10.4,
+  "usd": 55,
+  "net": 48,
+  "trades": 10.4,
+  "too_big": 29
+ },
+ "2026H2|MAX20|18": {
+  "first": 12.2,
+  "lost": 0.0,
+  "usd": 25,
+  "net": 25,
+  "trades": 6.5,
+  "too_big": 0
+ },
+ "2026H2|MAX30|18": {
+  "first": 21.9,
+  "lost": 0.1,
+  "usd": 46,
+  "net": 46,
+  "trades": 9.0,
+  "too_big": 25
+ },
+ "2026H2|MAX40|18": {
+  "first": 23.3,
+  "lost": 1.2,
+  "usd": 49,
+  "net": 48,
+  "trades": 9.6,
+  "too_big": 29
+ },
+ "2021-25|CODED|18": {
+  "first": 9.2,
+  "lost": 31.6,
+  "usd": 20,
+  "net": 0,
+  "trades": 15.9,
+  "too_big": 23
+ },
+ "2021-25|MAX20|18": {
+  "first": 7.7,
+  "lost": 0.0,
+  "usd": 16,
+  "net": 16,
+  "trades": 12.9,
+  "too_big": 0
+ },
+ "2021-25|MAX30|18": {
+  "first": 8.7,
+  "lost": 5.1,
+  "usd": 19,
+  "net": 15,
+  "trades": 14.8,
+  "too_big": 18
+ },
+ "2021-25|MAX40|18": {
+  "first": 8.9,
+  "lost": 19.1,
+  "usd": 19,
+  "net": 7,
+  "trades": 15.5,
+  "too_big": 22
+ },
+ "2026H1|CODED|33": {
+  "first": 80.6,
+  "lost": 9.5,
+  "usd": 489,
+  "net": 483,
+  "trades": 25.9,
+  "too_big": 11
+ },
+ "2026H1|MAX20|33": {
+  "first": 68.8,
+  "lost": 0.0,
+  "usd": 398,
+  "net": 398,
+  "trades": 21.7,
+  "too_big": 0
+ },
+ "2026H1|MAX30|33": {
+  "first": 78.2,
+  "lost": 0.6,
+  "usd": 470,
+  "net": 470,
+  "trades": 25.0,
+  "too_big": 9
+ },
+ "2026H1|MAX40|33": {
+  "first": 79.8,
+  "lost": 4.6,
+  "usd": 479,
+  "net": 476,
+  "trades": 25.6,
+  "too_big": 11
+ },
+ "2026H2|CODED|33": {
+  "first": 51.9,
+  "lost": 17.1,
+  "usd": 149,
+  "net": 138,
+  "trades": 18.0,
+  "too_big": 22
+ },
+ "2026H2|MAX20|33": {
+  "first": 30.2,
+  "lost": 0.0,
+  "usd": 78,
+  "net": 78,
+  "trades": 12.4,
+  "too_big": 0
+ },
+ "2026H2|MAX30|33": {
+  "first": 42.4,
+  "lost": 0.1,
+  "usd": 125,
+  "net": 125,
+  "trades": 15.8,
+  "too_big": 20
+ },
+ "2026H2|MAX40|33": {
+  "first": 45.5,
+  "lost": 4.4,
+  "usd": 134,
+  "net": 131,
+  "trades": 16.8,
+  "too_big": 24
+ },
+ "2021-25|CODED|33": {
+  "first": 16.1,
+  "lost": 50.6,
+  "usd": 40,
+  "net": 8,
+  "trades": 24.2,
+  "too_big": 21
+ },
+ "2021-25|MAX20|33": {
+  "first": 12.5,
+  "lost": 0.8,
+  "usd": 32,
+  "net": 31,
+  "trades": 20.7,
+  "too_big": 0
+ },
+ "2021-25|MAX30|33": {
+  "first": 14.2,
+  "lost": 28.1,
+  "usd": 36,
+  "net": 18,
+  "trades": 23.1,
+  "too_big": 19
+ },
+ "2021-25|MAX40|33": {
+  "first": 15.4,
+  "lost": 46.2,
+  "usd": 38,
+  "net": 9,
+  "trades": 23.7,
+  "too_big": 22
+ },
+ "2026H1|CODED|126": {
+  "first": 89.8,
+  "lost": 11.1,
+  "usd": 2205,
+  "net": 2198,
+  "trades": 66.2,
+  "too_big": 5
+ },
+ "2026H1|MAX20|126": {
+  "first": 93.8,
+  "lost": 0.0,
+  "usd": 2166,
+  "net": 2166,
+  "trades": 66.7,
+  "too_big": 0
+ },
+ "2026H1|MAX30|126": {
+  "first": 94.3,
+  "lost": 3.4,
+  "usd": 2260,
+  "net": 2257,
+  "trades": 68.9,
+  "too_big": 4
+ },
+ "2026H1|MAX40|126": {
+  "first": 91.5,
+  "lost": 8.8,
+  "usd": 2234,
+  "net": 2228,
+  "trades": 67.5,
+  "too_big": 5
+ },
+ "2026H2|CODED|126": {
+  "first": 78.2,
+  "lost": 22.8,
+  "usd": 1009,
+  "net": 995,
+  "trades": 61.1,
+  "too_big": 8
+ },
+ "2026H2|MAX20|126": {
+  "first": 69.1,
+  "lost": 0.1,
+  "usd": 748,
+  "net": 748,
+  "trades": 50.8,
+  "too_big": 0
+ },
+ "2026H2|MAX30|126": {
+  "first": 75.5,
+  "lost": 5.7,
+  "usd": 907,
+  "net": 903,
+  "trades": 58.1,
+  "too_big": 10
+ },
+ "2026H2|MAX40|126": {
+  "first": 74.7,
+  "lost": 22.1,
+  "usd": 939,
+  "net": 925,
+  "trades": 58.1,
+  "too_big": 10
+ },
+ "2021-25|CODED|126": {
+  "first": 26.9,
+  "lost": 80.5,
+  "usd": 112,
+  "net": 61,
+  "trades": 50.8,
+  "too_big": 16
+ },
+ "2021-25|MAX20|126": {
+  "first": 18.9,
+  "lost": 47.5,
+  "usd": 81,
+  "net": 51,
+  "trades": 45.2,
+  "too_big": 0
+ },
+ "2021-25|MAX30|126": {
+  "first": 22.0,
+  "lost": 81.2,
+  "usd": 93,
+  "net": 42,
+  "trades": 47.1,
+  "too_big": 16
+ },
+ "2021-25|MAX40|126": {
+  "first": 23.4,
+  "lost": 83.2,
+  "usd": 97,
+  "net": 45,
+  "trades": 46.9,
+  "too_big": 17
+ },
+ "_pick": {
+  "avg_net_126": {
+   "CODED": 1085,
+   "MAX20": 988,
+   "MAX30": 1067,
+   "MAX40": 1066
+  },
+  "lost18_ok": {
+   "CODED": false,
+   "MAX20": true,
+   "MAX30": true,
+   "MAX40": false
+  }
+ }
+}

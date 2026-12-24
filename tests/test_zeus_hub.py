@@ -17,6 +17,7 @@
 """
 from __future__ import annotations
 
+import datetime as dt
 import functools
 import glob
 import http.server
@@ -27,6 +28,7 @@ import subprocess
 import sys
 import threading
 import time
+from zoneinfo import ZoneInfo
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WEB = os.path.join(ROOT, "tools", "web_public")
@@ -396,6 +398,18 @@ def part_e_browser():
             ctx.unroute("**/ntfy.sh/**")
             ctx.route("**/ntfy.sh/**", lambda r: r.fulfill(status=200, body=""))
             ctx.route("**/board/board.json*", lambda r: r.fulfill(status=200, content_type="application/json", body=json.dumps(stale)))
+            # 12-24: a planned PC-off day (pc_off.json) reads calm on the home card too, like the ZEUS page: never 'PC SILENT' / 'START BOT'
+            today = '{"v": 1, "days": ["%s"]}' % dt.datetime.now(ZoneInfo("America/New_York")).strftime("%Y-%m-%d")
+            ctx.route("**/pc_off.json*", lambda r: r.fulfill(status=200, content_type="application/json", body=today))
+            o = ctx.new_page()
+            o.goto(base + "index.html#/today")
+            o.wait_for_function("/PC off today/.test((document.querySelector('#page > .zeus-card .zeus-pc') || {}).textContent || '')")
+            oc = o.evaluate("(" + CARD + ")('#page > .zeus-card')")
+            check("e. a planned PC-off day: the home card says 'PC off today (your choice)', not red, no START BOT",
+                  "wait" in oc["cls"] and "bad" not in oc["cls"] and "START BOT" not in oc["pc"] and "SILENT" not in oc["pc"], oc)
+            o.close()
+            ctx.unroute("**/pc_off.json*")
+            ctx.route("**/pc_off.json*", lambda r: r.fulfill(status=200, content_type="application/json", body='{"v": 1, "days": []}'))
             s = ctx.new_page()
             s.on("pageerror", lambda e: errs.append("silent: " + str(e)))
             s.goto(base + "index.html#/today")

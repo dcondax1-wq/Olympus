@@ -83,17 +83,25 @@
     } catch (e) { return new Date(nowS * 1000).toISOString().slice(0, 10); }
   }
 
-  // data = {lite, plan, site, BM?, MM?, coach?}: the PC age + one row per real account (no BLITZ, no paper ledger)
+  /** a day in pc_off.json = he switched the PC / bot off on purpose: calm words, never "START BOT" (12-24: the red bar told him to start it).
+   *  Shared by the ZEUS page and the home card (12-24 evening: the full JARVIS page's card still said PC SILENT). */
+  function plannedPc(pc, offDays, nowS) {
+    if (!pc || !(pc.silent || pc.stopped) || !Array.isArray(offDays)) return pc;
+    if (offDays.indexOf(todayET(nowS)) < 0) return pc;
+    return Object.assign({}, pc, { silent: false, planned: true, level: 'wait', text: 'PC off today (your choice). No trades, nothing to do. The numbers are its last report.' });
+  }
+
+  // data = {lite, plan, site, off? (pc_off.json), BM?, MM?, coach?}: the PC age + one row per real account (no BLITZ, no paper ledger)
   function summary(data, nowS) {
     var o = data || {}, BM = o.BM || root.BOARD_MODEL, MM = o.MM || root.MFFU_MODEL, coach = o.coach || root.PAYOUT_COACH;
     var now = okN(nowS) ? nowS : Math.floor(Date.now() / 1000), res = null, cards = [];
     try { res = BM ? BM.pick({ site: o.site, lite: o.lite, plan: o.plan }, now) : null; } catch (e) { res = null; }
     try { if (MM) cards = MM.cards({ lite: o.lite, plan: o.plan, board: o.site, coach: coach, today: todayET(now) }, now) || []; } catch (e) { cards = []; }
     var rows = cards.filter(function (c) { return isObj(c) && !/blitz|paper|cloud/i.test(String(c.key)); }).map(function (c) { return acctRow(c, now); });
-    return { pc: pcLine(BM, res, now, o.lite), rows: rows, mode: res ? res.mode : 'none', label: res ? res.label : '' };
+    return { pc: plannedPc(pcLine(BM, res, now, o.lite), isObj(o.off) && o.off.days, now), rows: rows, mode: res ? res.mode : 'none', label: res ? res.label : '' };
   }
 
-  var API = { usd: usd, ago: ago, inHours: inHours, pcLine: pcLine, acctRow: acctRow, summary: summary, todayET: todayET };
+  var API = { usd: usd, ago: ago, inHours: inHours, pcLine: pcLine, plannedPc: plannedPc, acctRow: acctRow, summary: summary, todayET: todayET };
   root.ZEUS_CORE = API;
   if (typeof module === 'object' && module && module.exports) module.exports = API;
   if (typeof document === 'undefined') return;
@@ -134,8 +142,8 @@
     got = need().then(function () {
       var F = root.PC_FEED;
       return Promise.all([getJSON(url('../business/accounts.json')), getJSON(url('../board/board.json')),
-        F ? Promise.race([F.fetchLatest({ feedUrl: url('../status_feed.json') }), new Promise(function (r) { setTimeout(function () { r(null); }, 8000); })]).catch(function () { return null; }) : null]);
-    }).then(function (v) { return { plan: v[0], site: v[1], lite: v[2] }; }, function () { return { plan: null, site: null, lite: null }; });
+        F ? Promise.race([F.fetchLatest({ feedUrl: url('../status_feed.json') }), new Promise(function (r) { setTimeout(function () { r(null); }, 8000); })]).catch(function () { return null; }) : null, getJSON(url('../pc_off.json'))]);
+    }).then(function (v) { return { plan: v[0], site: v[1], lite: v[2], off: v[3] }; }, function () { return { plan: null, site: null, lite: null, off: null }; });
     return got;
   }
 

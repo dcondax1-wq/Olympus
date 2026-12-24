@@ -70,7 +70,10 @@ WEEK = [
 # The lead edits this when the owner turns trading back on (then re-run payday_plan.py first).
 HOLD = {"on": True, "until": "2027-01-05"}
 HOLD_DROP = ("buy_r50", "r50_pass", "all5", "spring")   # owner 12-21: no new evals until one is lost, no Rapid 50K
-ODDS = os.path.join(ROOT, "research", "foundry", "s-jan-start", "jan_odds.json")   # chance by Jan 31 from a Jan 5 start, ATLAS only, 20% room
+ODDS = os.path.join(ROOT, "research", "foundry", "s-jan-start", "jan_odds.json")   # chance by Jan 31 from a Jan 5 start, ATLAS only
+# which row of ODDS is the size each account really trades (2026-12-24: the page read ATLAS's funded row, 20%, for every account and
+# showed the 50K at 24 / 8 in 100): the Builder evals keep 40% of the room (LIVE), the Rapids run ATLAS x0.75 (= 30%, row A30).
+ODDS_ROW = {"ATLAS funded": "A20", "Zlarior B50": "LIVE", "Zlarior 25K #2": "LIVE", "Rapid EOD 25K": "A30", "Rapid EOD 25K #2": "A30"}
 
 RULES = [
     ["Don't trade the accounts by hand",
@@ -80,7 +83,8 @@ RULES = [
      "No trade for 7 calendar days and MFFU can close the account; on a funded account all its profit is lost. The bot pushes "
      "\"no trade for 5 days\". Then (and only then) place 1 MNQ in and out by hand. Watch holiday weeks."],
     ["30% of every payout to the tax pot",
-     "The day a payout lands, move 30% to a separate savings account. Next federal estimated tax payment: Jan 15, 2027."],
+     "The day a payout lands, move 30% to a separate savings account. A payout that lands January to March is due with the "
+     "Apr 15, 2027 estimated tax payment (Jan 15 covers 2026 money; trading paid $0 in 2026)."],
     ["ZEUS changes: you say yes first",
      "Claude never changes how ZEUS trades (ZEUS Lab) without asking you. A pause / flatten button for the phone is coming."],
 ]
@@ -505,7 +509,7 @@ def _finish(L, bad, src, mkt_name, n_runs, today, rows, plan_by, pc, acc) -> dic
 def hold_odds(name: str, odds: dict | None = None) -> tuple | None:
     """(chance by Jan 31 in a 2026-like market, in a 2021-25-like one), per 100, ATLAS alone from Jan 5 (18 sessions); None = no row."""
     o = odds if odds is not None else _load(ODDS)
-    r = [((o.get(f"{m}|18|atlas_only") or {}).get(f"A20|{name}") or [None])[0] for m in ("2026", "2021-25")]
+    r = [((o.get(f"{m}|18|atlas_only") or {}).get(f"{ODDS_ROW.get(name, 'LIVE')}|{name}") or [None])[0] for m in ("2026", "2021-25")]
     return None if None in r else (round(r[0] * 100), round(r[1] * 100))
 
 
@@ -540,8 +544,10 @@ def on_hold(doc: dict, rows: dict | None = None, hold: dict | None = None, odds:
             m = {**m, "detail": "Bought Nov 20 for $97.20. It has traded since."}
         L.append(m)
     order = {"pay1": 0}
+    bad = ("If the market is like 2021-25: about $0 a month comes in, and ATLAS alone rarely gets to a payout and can lose an account. Your rule caps the cost: "
+           "no new eval until one is lost, and stop buying if the business falls $300 below its best.")
     L.sort(key=lambda m: (m["status"] != "done", order.get(m["id"], 1)))
-    return {**doc, "ladder": L, "hold": {"until": h["until"]},
+    return {**doc, "ladder": L, "hold": {"until": h["until"]}, "bad_case": bad,
             "note": f"Trading is OFF until {back} at the earliest (your call) and Zlarior's strategy (LIT) is paused, so there are no dates here. "
                     "The odds come from 1,000 runs per market (research, not a promise)."}
 

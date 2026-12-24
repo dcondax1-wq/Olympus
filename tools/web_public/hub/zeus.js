@@ -122,13 +122,7 @@
   // the PC line, the account rows and their matching live in ../olympus/zeus_core.js (shared with the Zenith + Jarvis home cards)
   var ZC = root.ZEUS_CORE || (typeof require === 'function' ? require('../olympus/zeus_core.js') : null);
   var usd = ZC.usd, ago = ZC.ago, pcLine = ZC.pcLine, acctRow = ZC.acctRow;
-  /** a day in pc_off.json = he switched the PC / bot off on purpose: calm words, never "START BOT" (12-24: the red bar told him to start it) */
-  function plannedPc(pc, offDays, nowS) {
-    if (!pc || !(pc.silent || pc.stopped) || !Array.isArray(offDays)) return pc;
-    var day = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date(nowS * 1000));
-    if (offDays.indexOf(day) < 0) return pc;
-    return Object.assign({}, pc, { silent: false, planned: true, level: 'wait', text: 'PC off today (your choice). No trades, nothing to do. The numbers are its last report.' });
-  }
+  var plannedPc = ZC.plannedPc;                                  // a planned PC-off day (pc_off.json) reads calm: zeus_core.js, shared with the home card
 
   // ZEUS learned: lite.zl (the PC, {d, t, s, p}) vs learned.json (the cloud, {day, t, line, built, proposals}): the newer wins.
   // -> null (neither) or {day, when, rows [{name, text}], ideas, src, old}. Old = the learned day is more than 4 days back.
@@ -316,12 +310,11 @@
   function load() {
     if (busy) return Promise.resolve();
     busy = true;
-    return Promise.all([ZC.fetchAll({ force: true }), getJSON('../pythia/events.json'), getJSON('learned.json'), getJSON('../pc_off.json')])
+    return Promise.all([ZC.fetchAll({ force: true }), getJSON('../pythia/events.json'), getJSON('learned.json')])
       .then(function (v) {
         var data = v[0], evj = v[1], lite = data.lite, now = nowS();
         try { drawLearned(learned(lite, v[2], now)); } catch (e) { /* never the page */ }
         var s = ZC.summary(data, now);                               // the Board's pick + the MFFU cards, BLITZ left out (zeus_core.js)
-        s.pc = plannedPc(s.pc, v[3] && v[3].days, now);
         var ev = drawStrip(s.pc, s.rows, data, now);
         try { if (root.EDGE_CHIP) root.EDGE_CHIP.update(lite); } catch (e) { /* never the page */ }
         var cal = calendar(evj);

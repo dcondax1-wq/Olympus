@@ -81,6 +81,7 @@ def main() -> int:
         phone = os.path.join(tmp, "phone")
         git(tmp, "clone", "-q", bare, phone)
         wr(os.path.join(phone, "Inbox", "Gym plan.md"), "# Gym\n\nsquat 3x5, mail me at owner.private@example.com\n")
+        wr(os.path.join(phone, "Claude", "MONEY.md"), "Claude's own private page\n")   # 2026-12-24: never listed as an owner note
         wr(os.path.join(phone, "Ideas", "Trade idea.md"), "Skip Fridays? key ghp_abcdefghijklmnopqrstuvwxyz0123456789 acct MFFU-123456789\n")
         wr(os.path.join(phone, ".obsidian", "app.json"), '{"mine": true}\n')
         git(phone, "add", "-A")
@@ -112,7 +113,7 @@ def main() -> int:
         bl = OP.board_lines()
         txt = "\n".join(bl)
         check("d. board block lists the 2 new owner notes", bl[0].startswith("OWNER OBSIDIAN NOTES (new): 2") and "Inbox/Gym plan.md (new)" in txt
-              and "Ideas/Trade idea.md (new)" in txt and "ZEUS Brain" not in txt and "start here" not in txt, bl)
+              and "Ideas/Trade idea.md (new)" in txt and "ZEUS Brain" not in txt and "MONEY" not in txt and "start here" not in txt, bl)
         check("e. scrub: no email, key or account id in the board block",
               "owner.private@example.com" not in txt and "ghp_abc" not in txt and "123456789" not in txt and "[email]" in txt, txt)
         m = OP.mark_read(say=say.append)

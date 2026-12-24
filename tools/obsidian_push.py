@@ -40,7 +40,7 @@ from tools import obsidian_brain as OB  # noqa: E402
 
 DEFAULT_REPO = "dcondax1-wq/obsidian-vault"
 READ_MARK = ".claude_read.json"
-SKIP_TOP = {OB.SUB, ".obsidian", ".git", ".trash"}
+SKIP_TOP = {OB.SUB, ".obsidian", ".git", ".trash", "Claude"}   # Claude/ = Claude's own private pages (MONEY.md, 2026-12-24): never shown as his notes
 BOT_NAME, BOT_MAIL = "ZEUS Brain", "zeus-brain@users.noreply.github.com"
 MAX_SHOW = 8
 

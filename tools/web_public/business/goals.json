@@ -93,7 +93,7 @@
    "id": "z50_pass",
    "date": "2027-01-06",
    "what": "Zlarior 50K passes",
-   "detail": "Needs $1,762 more with $1,158.90 of room (PC last report, Dec 23 15:11 ET). With ATLAS alone from Jan 5: about 24 in 100 to pass by Jan 31 in a 2026-like market, 8 in 100 in a 2021-25-like one.",
+   "detail": "Needs $1,762 more with $1,158.90 of room (PC last report, Dec 23 15:11 ET). With ATLAS alone from Jan 5: about 48 in 100 to pass by Jan 31 in a 2026-like market, 21 in 100 in a 2021-25-like one.",
    "when": "on hold",
    "status": "later"
   },
@@ -101,7 +101,7 @@
    "id": "z25_pass",
    "date": "2027-01-18",
    "what": "Zlarior 25K #2 passes",
-   "detail": "Needs $1,345 more with $273.82 of room (PC last report, Dec 23 15:11 ET). With ATLAS alone from Jan 5: about 0 in 100 to pass by Jan 31 in a 2026-like market, 0 in 100 in a 2021-25-like one.",
+   "detail": "Needs $1,345 more with $273.82 of room (PC last report, Dec 23 15:11 ET). With ATLAS alone from Jan 5: about 7 in 100 to pass by Jan 31 in a 2026-like market, 3 in 100 in a 2021-25-like one.",
    "when": "on hold",
    "status": "later"
   },
@@ -109,7 +109,7 @@
    "id": "r25_pass",
    "date": "2027-01-28",
    "what": "Rapid EOD 25K passes",
-   "detail": "Needs $1,262 more with $852.42 of room (PC last report, Dec 23 15:11 ET). With ATLAS alone from Jan 5: about 4 in 100 to pass by Jan 31 in a 2026-like market, 1 in 100 in a 2021-25-like one.",
+   "detail": "Needs $1,262 more with $852.42 of room (PC last report, Dec 23 15:11 ET). With ATLAS alone from Jan 5: about 9 in 100 to pass by Jan 31 in a 2026-like market, 1 in 100 in a 2021-25-like one.",
    "when": "on hold",
    "status": "later"
   },
@@ -138,7 +138,7 @@
    "status": "later"
   }
  ],
- "bad_case": "If the market is like 2021-25 (the bots had no edge): about $0 a month comes in (payouts barely cover the eval fees; 6 months end near -$200 after the tax pot) and 42 in 100 runs get no payout at all. Keep up to $1,400 ready for re-buys.",
+ "bad_case": "If the market is like 2021-25: about $0 a month comes in, and ATLAS alone rarely gets to a payout and can lose an account. Your rule caps the cost: no new eval until one is lost, and stop buying if the business falls $300 below its best.",
  "rules": [
   [
    "Don't trade the accounts by hand",
@@ -150,7 +150,7 @@
   ],
   [
    "30% of every payout to the tax pot",
-   "The day a payout lands, move 30% to a separate savings account. Next federal estimated tax payment: Jan 15, 2027."
+   "The day a payout lands, move 30% to a separate savings account. A payout that lands January to March is due with the Apr 15, 2027 estimated tax payment (Jan 15 covers 2026 money; trading paid $0 in 2026)."
   ],
   [
    "ZEUS changes: you say yes first",

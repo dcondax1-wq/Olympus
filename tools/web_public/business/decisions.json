@@ -1,7 +1,7 @@
 {
  "v": 1,
  "kind": "olympus-decisions",
- "updated": "2026-12-23",
+ "updated": "2026-12-24",
  "note": "The Decide card (business/decide.js on the Board + ZEUS pages). Claude keeps this list. A tap only posts an owner note (POST /inbox/board on the PC link); Claude applies it next session by the CLAUDE.md rules, then sets status to yes / no / later / done. Nothing here changes a live setting.",
  "items": [
   {
@@ -1051,10 +1051,30 @@
    "source": "research/foundry/s-size/RESULT.md",
    "applies": "YES = Claude changes only the ATLAS funded size setting after hours, once trading is back on by your words. Evals keep 40%. Nothing changes while trading is OFF.",
    "added": "2026-12-23",
-   "risk": "One price history (simulated paths); the bot's streak rules are not in the sim. The gain is mostly fewer blown funded accounts, not more profit.",
+   "risk": "Correction 2026-12-24: 'account lost 0%' assumed the bot skips a trade when 1 contract is too big. It does not: it takes 1 contract. The real January figure today is 8 to 32 in 100. Fix = card atlas-funded-skip-30. One price history (simulated paths); the bot's streak rules are not in the sim. The gain is mostly fewer blown funded accounts, not more profit.",
    "recommend_why": "Claude's pick: yes (protects the one funded account; costs nothing in payout odds).",
    "answered": "owner 2026-12-23 ~06:30 ET: yes",
    "updated": "2026-12-23"
+  },
+  {
+   "id": "atlas-funded-skip-30",
+   "question": "ATLAS funded 25K: skip a trade when even 1 contract would risk more than 30% of the room (today it always takes 1)?",
+   "why": "Test planned before the run, on the bot's real size code (research/foundry/s-size-live/RESULT.md): almost the same payout odds, far fewer lost accounts.",
+   "impact": "To Jan 29, first payout / account lost in 100: today 55/8, 26/10, 9/32 (Jan-Jun, Jul-Dec, 2021-25 like); with the 30% limit 53/0, 22/0, 9/5. Costs about $3 a month on average over 6 months.",
+   "impact_usd": -3,
+   "options": [
+    "yes",
+    "no",
+    "later"
+   ],
+   "status": "open",
+   "source": "research/foundry/s-size-live/RESULT.md",
+   "applies": "YES = Claude changes only ATLAS's funded 25K, reviewed, landed after hours before Jan 5. It can only skip trades, never make one bigger. Trading stays OFF until your own words.",
+   "added": "2026-12-24",
+   "risk": "Same price history as before. In a 2021-25 market the account still dies in about 81 of 100 runs over 6 months, with or without it.",
+   "recommend": "yes",
+   "recommend_why": "Claude's pick: yes. It protects the only account that can pay you in January for about $3 a month.",
+   "updated": "2026-12-24"
   }
  ],
  "triage_note": "2026-11-23 triage (research/handoff/2026-11-23/DECISIONS.md): 2 live decisions; 5 merged / retired (status superseded, superseded_by points to the card or study that replaced them), 3 waiting on an outside answer or an account stage, 2 later. Nothing deleted, nothing live changed."
