@@ -8,7 +8,7 @@ import * as T from '../olympus/truth.js';
 import * as D from './nqdesk.js?v=19e6m';
 import * as GM from './goals_model.js?v=1e6m';             // night-nq-main: ONE goals model (QA #4)
 import { unpack as unpackBars } from './nqbars.js?v=b4';     // nqdash3: the accounts strip, the bots' thinking, the quality checks
-import * as G from './nqgoals.js?v=18';
+import * as G from './nqgoals.js?v=19';
 import * as K7 from './clock7.js?v=4';                          // day-nqops: the MFFU 7-day clock card + window.NQ_K7 for Jarvis                       // v4: the goals strip, the numbers card, the bursts
 
 const O = window.OLYMPUS || null;

@@ -53,20 +53,21 @@ MIN25 = 250.0                     # owner 2026-11-23: the FIRST payout at MFFU's
 
 # This week. The lead edits this list (dates ET; "done": True once the owner did it). "status" is worked out from the date.
 WEEK = [
-    {"date": "2026-11-18", "what": "Finish MFFU's address check: upload a recent bank statement PDF (your name + address on it)",
-     "why": "So the funded 25K's first payout is not blocked when it is ready (~late Dec).", "done": False},
-    {"date": "2026-11-18", "what": "Leave the PC and NinjaTrader on every weekday",
-     "why": "The bot trades 02:00-15:55 ET by itself and is flat by 15:55. Nothing to click.", "done": False, "every": "every weekday"},
-    {"date": "2026-11-20", "what": "Rapid EOD 25K bought ($97.20 with CLUB): add it to the bot this morning",
-     "why": "Double-click ADD_ACCOUNT.bat, type 5, paste the Name (or: python -X utf8 -m engine.accounts add --plan rapideod25 "
-            "--name \"NAME\"). It is added OFF until START BOT + your phrase. Leaves $52.80 of your $150.", "done": False, "id": "buy_r25"},
-    {"date": "2026-11-19", "what": "Add Cloudflare Pages (free, 3 steps in docs/HOSTING.md)",
-     "why": "Removes the Netlify badge and allows 15 dashboard updates a day instead of ~18 a month.", "done": False},
-    {"date": "2026-11-20", "what": "Friday after 16:10 ET: 5-minute check on My Accounts (payout coach)",
-     "why": "If the PC is silent, type the MFFU balances in, so the plan stays true.", "done": False},
-    {"date": "2026-11-26", "what": "Thanksgiving Thu Nov 26 + early close Fri Nov 27 (13:15 ET): nothing to do",
-     "why": "The bot stops new trades 15 min before and is flat 5 min before each early close (tested).", "done": False, "auto": True},
+    {"date": "2026-12-24", "what": "Christmas Eve: futures stop at 13:15 ET, closed Friday. The PC is off, nothing to do",
+     "why": "No trades until Tue Jan 5 (your call). Every account is flat.", "done": False, "auto": True},
+    {"date": "2026-12-28", "what": "Monday, before 3:33 PM ET: double-click BOTS_BACK.bat on the PC",
+     "why": "MFFU can close an account after 7 days without a trade. Last day Mon Dec 28: ATLAS 25K and Rapid EOD 25K. Last day Tue Dec 29: "
+            "the 50K, 25K #2 and Rapid #2. The bot then places the 1-contract keep-alive by itself.", "done": False},
+    {"date": "2027-01-05", "what": "Decide: trading back on, ATLAS only?",
+     "why": "The pause ends Tue Jan 5. Zlarior's strategy (LIT) stays off either way. Nothing starts without your words.", "done": False},
 ]
+
+# 2026-12-24: trading is OFF (owner 12-22) and LIT is paused (owner 12-21), but the ladder still promised "50K passes ~Jan 6" and
+# "$4,800 a month by spring" from a run with both on. While "on", undone milestones read "on hold" and carry last night's real odds.
+# The lead edits this when the owner turns trading back on (then re-run payday_plan.py first).
+HOLD = {"on": True, "until": "2027-01-05"}
+HOLD_DROP = ("buy_r50", "r50_pass", "all5", "spring")   # owner 12-21: no new evals until one is lost, no Rapid 50K
+ODDS = os.path.join(ROOT, "research", "foundry", "s-jan-start", "jan_odds.json")   # chance by Jan 31 from a Jan 5 start, ATLAS only, 20% room
 
 RULES = [
     ["Don't trade the accounts by hand",
@@ -203,7 +204,7 @@ def _ladder_money(M: dict, is_, payouts_n: int, has_plan, rows: dict | None = No
     ev = lambda k: (A.get(k) or {}).get("eval") or {}                    # noqa: E731
     n25, z50, r25 = ev("N25"), ev("Z50"), ev("R25")
     wk = next((w for w in WEEK if w.get("id") == "buy_r25"), None)
-    buy_r25 = wk["date"] if wk else M["start"]
+    buy_r25 = wk["date"] if wk else "2026-11-20"      # bought that day
     names = M.get("names") or {}
     first = min(("A25", "N25", "Z50", "R25"), key=lambda k: (A.get(k) or {}).get("first_pay") or "9999")
     keep = ASK25 * SPLIT * (1 - TAX)
@@ -492,11 +493,60 @@ def _finish(L, bad, src, mkt_name, n_runs, today, rows, plan_by, pc, acc) -> dic
     }
 
 
+def hold_odds(name: str, odds: dict | None = None) -> tuple | None:
+    """(chance by Jan 31 in a 2026-like market, in a 2021-25-like one), per 100, ATLAS alone from Jan 5 (18 sessions); None = no row."""
+    o = odds if odds is not None else _load(ODDS)
+    r = [((o.get(f"{m}|18|atlas_only") or {}).get(f"A20|{name}") or [None])[0] for m in ("2026", "2021-25")]
+    return None if None in r else (round(r[0] * 100), round(r[1] * 100))
+
+
+def on_hold(doc: dict, rows: dict | None = None, hold: dict | None = None, odds: dict | None = None) -> dict:
+    """The goals page while trading is off: no dates it can't keep, the honest January odds, no buys he said no to."""
+    h = HOLD if hold is None else hold
+    if not h.get("on"):
+        return doc
+    rows, back = rows or {}, when(h["until"], False)
+    names = {"z50_pass": ("zlarior", "Zlarior B50"), "z25_pass": ("fresh25", "Zlarior 25K #2"), "r25_pass": ("rapid1", "Rapid EOD 25K")}
+    L = []
+    for m in doc["ladder"]:
+        if m["status"] != "done":
+            if m["id"] in HOLD_DROP:
+                continue
+            m = {k: v for k, v in m.items() if k != "usd"}
+            m.update(when="on hold", status="later")
+            if m["id"] == "pay1":
+                o = hold_odds("ATLAS funded", odds)
+                m.update(status="next", what="First payout: ATLAS's funded 25K", detail=payout_text(rows)
+                         + (f" If ATLAS trades again from {back}: about {o[0]} in 100 to get there by Jan 31 in a 2026-like market, "
+                            f"{o[1]} in 100 in a 2021-25-like one." if o else ""))
+            elif m["id"] in names:
+                key, nm = names[m["id"]]
+                o, need = hold_odds(nm, odds), hole_text(rows.get(key))
+                m["detail"] = ((f"Needs {need}. " if need else "")
+                               + (f"With ATLAS alone from {back}: about {o[0]} in 100 to pass by Jan 31 in a 2026-like market, "
+                                  f"{o[1]} in 100 in a 2021-25-like one." if o else ""))
+            else:
+                m["detail"] = "Only after that account passes and is funded. No date until trading is back on."
+        elif m["id"] == "buy_r25":
+            m = {**m, "detail": "Bought Nov 20 for $97.20. It has traded since."}
+        L.append(m)
+    order = {"pay1": 0}
+    L.sort(key=lambda m: (m["status"] != "done", order.get(m["id"], 1)))
+    return {**doc, "ladder": L, "hold": {"until": h["until"]},
+            "note": f"Trading is OFF until {back} at the earliest (your call) and Zlarior's strategy (LIT) is paused, so there are no dates here. "
+                    "The odds come from 1,000 runs per market (research, not a promise)."}
+
+
 PAYDAY_KEYS = {"Z50": "zlarior", "A25": "atlas", "R25": "rapid1", "N25": "fresh25"}
 
 
 def payout_lines(P: dict | None = None) -> dict:
     """accounts.json 'payout' text per account, from the SAME payday run as the Goals ladder (2026-11-20: they disagreed)."""
+    if P is None and HOLD.get("on"):                    # trading off: no payout dates on My Accounts either
+        o = hold_odds("ATLAS funded")
+        off = f"on hold: trading is off until {when(HOLD['until'], False)} at the earliest (your call)"
+        return {k: off + (f"; then about {o[0]} in 100 for the first payout by Jan 31 in a 2026-like market, {o[1]} in 100 in a 2021-25-like one"
+                          if k == "atlas" and o else "") for k in PAYDAY_KEYS.values()}
     P = P if P is not None else _load(PAYDAY)
     A = (((P.get("rows") or {}).get(MKT) or {}).get("accounts")) or {}
     out = {}
@@ -529,6 +579,22 @@ def sync_accounts(path: str = ACCOUNTS, P: dict | None = None) -> int:
     return n
 
 
+def stamp_plan(path: str | None = None, hold: dict | None = None) -> str:
+    """business/plan.json carries the hold, so the Money plan page says its $ a month assume both bots trading."""
+    path, h = path or os.path.join(os.path.dirname(OUT), "plan.json"), HOLD if hold is None else hold
+    d = _load(path)
+    want = {"until": h["until"]} if h.get("on") else None
+    if not d or d.get("hold") == want:
+        return "unchanged"
+    d.pop("hold", None)
+    if want:
+        d["hold"] = want
+    with open(path + ".tmp", "w", encoding="utf-8") as fh:
+        fh.write(json.dumps(d, ensure_ascii=False, separators=(",", ":")))
+    os.replace(path + ".tmp", path)
+    return "on" if want else "off"
+
+
 def write(doc: dict, path: str = OUT) -> str:
     try:
         from tools import site_privacy
@@ -551,10 +617,12 @@ def main(argv=None) -> int:
     if not a.print:
         print("accounts.json payout lines synced:", sync_accounts())
     doc = build(offline=a.offline, today=a.today)
+    doc = on_hold(doc, board_rows(a.offline)[0])
     if a.print:
         print(json.dumps(doc, ensure_ascii=False, indent=1))
         return 0
     print("wrote", write(doc))
+    print("plan.json hold flag:", stamp_plan())
     if not a.offline and _BOARD.get("b"):            # the PC's numbers kept for its silent hours (newer only; research/lab/last_report.json)
         try:
             import board as BD

@@ -206,9 +206,9 @@ def part_e():
         r = subprocess.run(["node", "--check", os.path.join(BIZ, name)], capture_output=True, text=True, timeout=60)
         check(f"e. node: {name} parses", r.returncode == 0, r.stderr[-300:])
     html = rd(BIZ, "plan.html")
-    check("e. plan.html: phone first (viewport-fit=cover, AGORA, business.css, back to Business, one h1), plan.js?v=3, no outside script",
+    check("e. plan.html: phone first (viewport-fit=cover, AGORA, business.css, back to Business, one h1), plan.js?v=4, no outside script",
           "viewport-fit=cover" in html and 'data-theme="agora"' in html and "business.css" in html and 'href="./"' in html
-          and html.count("<h1") == 1 and 'src="plan.js?v=3"' in html and not re.search(r'<(script|link)[^>]+(src|href)="https?://', html))
+          and html.count("<h1") == 1 and 'src="plan.js?v=4"' in html and not re.search(r'<(script|link)[^>]+(src|href)="https?://', html))
     idx = rd(BIZ, "index.html")
     check("e. Business links it as the Money plan", 'href="plan.html"><h2>Money plan &rarr;</h2>' in idx)
 

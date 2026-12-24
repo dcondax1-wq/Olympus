@@ -53,10 +53,14 @@ export function when(left, pc, today, ladderWhen) {
     const n = Math.max(1, Math.ceil(left / pc.per)), a = addTradingDays(today, n), b = addTradingDays(today, Math.ceil(n * 1.6) + 1);
     return { text: `about ${span(a, b)} at today's pace (estimate)`, date: a, n };
   }
-  if (ladderWhen) return { text: `plan: ${ladderWhen.replace(/^~/, 'about ')} (estimate)`, date: null };
+  if (ladderWhen) return { text: planWhen(ladderWhen), date: null };
   return { text: pc ? `not at the recent pace (${usd(pc.per)} a day)` : 'not enough days yet for a pace', date: null };
 }
 const clamp01 = (x) => Math.max(0, Math.min(1, x));
+
+/** the plan's date in words; 'on hold' = trading is off (goals_build HOLD), so there is no date to give */
+const HOLD_TXT = 'on hold: trading is off (your call)';
+const planWhen = (w) => (!w ? '' : w === 'on hold' ? HOLD_TXT : `plan: ${w.replace(/^~/, 'about ')} (estimate)`);
 
 export function goals(accts, pay, plan, nowS, eq, mffu) {
   const today = etParts(nowS).day, A = arr(accts).filter(isObj), P = arr(pay).filter(isObj), G = isObj(plan) ? plan : {};
@@ -92,7 +96,7 @@ export function goals(accts, pay, plan, nowS, eq, mffu) {
           first ? `First payout: ${usd(ask)} at ${usd(goalAt)}${left === null ? '' : left <= 0 ? ' (ready)' : ` (${usd(left)} to go)`}; ${usd(ask * C.split)} to you at the 80% split. Then ${usd(C.max)} at ${usd(C.buffer + C.max)}.`
             : `Goal: ask ${usd(C.max)} once MFFU shows ${usd(goalAt)} (${usd(C.buffer)} buffer + ${usd(C.max)}); ${usd(C.max * C.split)} to you at the 80% split.`,
           allow === null ? `Earliest: the minimum ${usd(C.min)} ask at ${usd(earlyAt)}.` : allow > 0 ? `Earliest: the minimum ${usd(C.min)} ask at ${usd(earlyAt)}: ${usd(allow)} more.` : `Earliest: MFFU allows an ask now (minimum ${usd(C.min)}).`],
-        chips, when: STUDY[a.key] || (ladder(LADDER_OF[a.key]) ? `plan: ${ladder(LADDER_OF[a.key]).replace(/^~/, 'about ')} (estimate)` : ''),
+        chips, when: ladder(LADDER_OF[a.key]) === 'on hold' ? HOLD_TXT : STUDY[a.key] || planWhen(ladder(LADDER_OF[a.key])),
         level: left !== null && left <= 0 ? 'ok' : 'go', has: prof !== null, balance: prof, floor, earliest: earlyAt, goalAt });
       continue;
     }
@@ -101,7 +105,7 @@ export function goals(accts, pay, plan, nowS, eq, mffu) {
         lines: pk === 'rapid25' ? [`Not on the PC yet. Pass: +${usd(C.pass)} in ${C.minDays}+ days, no day over 30% (${usd(C.pass * C.best)}).`]
           : [`No PC numbers yet. Pass: +${usd(C.pass)}.`],
         chips: pk === 'rapid25' ? [{ label: `${C.minDays}+ trading days`, ok: null }, { label: 'Best day <= 30%', ok: null }] : [],
-        when: ladder(LADDER_OF[a.key]) ? `plan: ${ladder(LADDER_OF[a.key]).replace(/^~/, 'about ')} (estimate)` : '', level: 'plan', has: false, balance: null });
+        when: planWhen(ladder(LADDER_OF[a.key])), level: 'plan', has: false, balance: null });
       continue;
     }
     const left = num(a.goal) !== null ? Math.max(0, num(a.goal)) : null, bal = num(a.balance);

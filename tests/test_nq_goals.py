@@ -93,22 +93,29 @@ def test_node():
     check("a. ... the rules as chips: traded days (the PC's tracker) and the best day <= 50%",
           len(a.get("chips", [])) == 2 and a["chips"][0]["label"].startswith("Traded days") and "Best day <= 50%" in a["chips"][1]["label"], a.get("chips"))
     # the plan's dates move with business/goals.json and the brief is rebuilt daily: these checks hold the rule, not one day's numbers
+    gp = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools", "web_public", "business", "goals.json")
+    with open(gp, encoding="utf-8") as fh:
+        held = bool(json.load(fh).get("hold"))               # 2026-12-24: trading off = no dates anywhere
+    off = "on hold: trading is off (your call)"
+    if held:
+        check("a. trading off: ATLAS, both evals and the Rapid say on hold, never a date", all(G[k].get("when") == off for k in ("atlas", "zlarior", "fresh25", "rapid1")),
+              {k: v.get("when") for k, v in G.items()})
     check("a. ... the date: the ATLAS cost study's simulated 'about Dec 18-31 (estimate, 2026-like market)' (a 3-day pace over-promised); evals: the plan's dates",
-          a.get("when") == "about Dec 18-31 (estimate, 2026-like market)" and re.fullmatch(r"plan: about (Nov|Dec|Jan) \d{1,2} \(estimate\)", G["zlarior"].get("when", ""))
+          held or a.get("when") == "about Dec 18-31 (estimate, 2026-like market)" and re.fullmatch(r"plan: about (Nov|Dec|Jan) \d{1,2} \(estimate\)", G["zlarior"].get("when", ""))
           and re.fullmatch(r"plan: about (Nov|Dec|Jan) \d{1,2} \(estimate\)", G["fresh25"].get("when", "")), (a.get("when"), G["zlarior"].get("when"), G["fresh25"].get("when")))
     z, f, rp, fl = G.get("zlarior", {}), G.get("fresh25", {}), G.get("rapid1", {}), G.get("fleet", {})
     check("a. Zlarior 50K: +$3,807 to pass at $53,000, 0% (the balance is under the $50,000 start), drawdown left $1,025 in its line",
           z.get("big") == "$3,807" and z.get("goal") == "Pass at $53,000" and z.get("frac") == 0 and "Drawdown left $1,025" in z["lines"][0], z)
     check("a. Zlarior 25K #2: +$1,500 to pass at $26,500, 0%", f.get("big") == "$1,500" and f.get("goal") == "Pass at $26,500" and f.get("frac") == 0, f)
     check("a. the Rapid EOD 25K before it exists: planned, dim, '+$1,500 in 4+ days, no day over 30% ($450)', the plan's date",
-          rp.get("kind") == "plan" and not rp.get("has") and "+$1,500 in 4+ days, no day over 30% ($450)" in rp["lines"][0] and rp.get("when", "").startswith("plan: about"), rp)
+          rp.get("kind") == "plan" and not rp.get("has") and "+$1,500 in 4+ days, no day over 30% ($450)" in rp["lines"][0] and (held or rp.get("when", "").startswith("plan: about")), rp)
     # day-1218-moneylive: the money plan now starts from the PC's numbers and moved the spring figure ($5,200 -> $4,700): hold the rule
     gj = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools", "web_public", "business", "goals.json")
     with open(gj, encoding="utf-8") as fh:
         spring = next((r for r in json.load(fh).get("ladder") or [] if isinstance(r, dict) and r.get("id") == "spring"), {})
     want = f"${spring.get('usd') or 0:,.0f} a month"
     check("a. the fleet: 1 of 5 funded slots, goals.json's spring 'about $X a month' by Mar 1 (an estimate), no payout yet",
-          spring.get("usd") and fl.get("big") == "1 of 5" and fl.get("goal") == want and f"{want} to you by Mar 1" in fl["lines"][0]
+          (held and not spring and fl.get("big") == "1 of 5" and fl.get("goal") == "5 funded slots") or spring.get("usd") and fl.get("big") == "1 of 5" and fl.get("goal") == want and f"{want} to you by Mar 1" in fl["lines"][0]
           and "No payout taken yet" in fl["lines"][1], (want, fl))
     from tools import truth_check as TC
     txt = " ".join(" ".join([g["goal"], g["big"], g["unit"], *g["lines"], g["when"], *[c["label"] for c in g["chips"]]]) for g in o["goals"])

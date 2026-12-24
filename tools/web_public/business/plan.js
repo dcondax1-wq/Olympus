@@ -195,7 +195,7 @@
     $('foot').textContent = 'ESTIMATE from ' + D.n + ' simulated 6-month runs a market, every account on the same days, from tonight\'s balances. '
       + '2026 markets made money; the 2021-25 market made about $0 (most evals never pass), so treat the 2026 numbers as the good case. '
       + 'Every number assumes the PC trades every weekday. Rebuilt by ' + (D.built_by || 'tools/money/money_plan.py') + '. Not tax advice.';
-    $('status').textContent = 'Plan made ' + day(D.date) + ' from tonight\'s balances: ' + (D.now || []).filter((r) => r.balance != null).map((r) => r.name + ' ' + usd(r.balance)).join(', ') + '.';
+    $('status').textContent = (D.hold ? 'ON HOLD: trading is off (your call) and LIT is paused. The numbers below assume both bots trading. ' : '') + 'Plan made ' + day(D.date) + ' from tonight\'s balances: ' + (D.now || []).filter((r) => r.balance != null).map((r) => r.name + ' ' + usd(r.balance)).join(', ') + '.';
     Object.assign(hook, { ok: true, mkt, five, hero: F.cash_m });
   }
 

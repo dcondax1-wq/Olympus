@@ -243,6 +243,18 @@ def part_d():
     zo = {r["key"]: r for r in bo["accounts"]}["zlarior"]
     check("d. stopped + old PC post + no live row: the last PC-reported $51,927 shows (not the plan's paper twin), PC stays STALE",
           zo["balance"] == 51927 and bo["pc"]["stale"], (zo, bo["pc"]))
+    # 2026-12-24: stopped, and the PC's own board rows are blank / its old plan: the saved last real report shows, with its own time
+    brd_stp = {**stp, "brd": {"t": NOW - 90, "ac": [["zlarior", "eval", None, None, None, 0], ["atlas", "PASSED", 26946, None, 0, 1]], "ev": []}}
+    rep = {"t": NOW - 50000, "rows": {"zlarior": {"name": "Zlarior", "stage": "eval", "balance": 51238, "room": 1158.9, "to_pass": 1762, "t": NOW - 50000},
+                                      "atlas": {"name": "ATLAS", "stage": "funded", "balance": 25429, "room": 546.04, "t": NOW - 50000}}}
+    br = {r["key"]: r for r in T.gather(offline=False, hb={"present": False, "reason": "none"}, lite=brd_stp, now=NOW, last=rep)["accounts"]}
+    check("d. stopped + blank / old PC board rows: the saved last real report shows for both accounts",
+          br["zlarior"]["balance"] == 51238 and br["zlarior"]["room"] == 1158.9 and br["atlas"]["balance"] == 25429, (br["zlarior"], br["atlas"]))
+    sv = T.save_last_report({"bot_stopped": "bot stopped: paper numbers", "accounts": [{"key": "zlarior", "src": "PC last report", "src_t": NOW, "balance": 50012}]},
+                            os.path.join(TMP, "lr_stop.json"))
+    check("d. a stopped bot's numbers are never kept as the last real report", not sv["saved"] and not os.path.exists(os.path.join(TMP, "lr_stop.json")), sv)
+    run_ = {r["key"]: r for r in T.gather(offline=False, hb={"present": False, "reason": "none"}, lite=lite, now=NOW, last=rep)["accounts"]}
+    check("d. running bot: its live card still wins over the saved report", run_["zlarior"]["balance"] == 49900, run_["zlarior"])
     part_d_funded(T)
     shared = os.environ["LE_BOARD_SHARED"]
     T.write_note("ATLAS 26,946.10 passed, ends 7338 MFFUEVBLDR000007338", kind="owner_note", acct="atlas", src="owner", via="chat", now=NOW - 50)

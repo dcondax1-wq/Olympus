@@ -46,29 +46,30 @@ def part_a():
           'name="viewport"' in html and 'data-theme="agora"' in html and "business.css" in html and 'href="./"' in html
           and not re.search(r'<(script|link)[^>]+(src|href)="https?://', html))
     chips = {"done", "next", "later"}
+    held = bool(d.get("hold"))                               # 2026-12-24: trading off = no dates, no buys he said no to (goals_build.on_hold)
     wk, lad = d.get("week") or [], d.get("ladder") or []
-    check("a. this week: 4+ steps, each with a date, what, why and a chip; dates in order",
-          len(wk) >= 4 and all(w.get("date") and w.get("when") and w.get("what") and w.get("why") and w.get("status") in chips for w in wk)
+    check("a. this week: 3+ steps, each with a date, what, why and a chip; dates in order",
+          len(wk) >= 3 and all(w.get("date") and w.get("when") and w.get("what") and w.get("why") and w.get("status") in chips for w in wk)
           and [w["date"] for w in wk] == sorted(w["date"] for w in wk), wk)
     wt = " ".join(w["what"] + " " + w["why"] for w in wk).lower()
-    check("a. this week names the address check (bank statement), the PC on, the Rapid EOD 25K buy ($97.20), Cloudflare, Thanksgiving",
-          all(s in wt for s in ("bank statement", "pc", "rapid eod 25k", "$97.20", "rapideod25", "cloudflare", "thanksgiving")), wt)
+    check("a. this week has no step from a month ago (the November list sat there until 12-24)",
+          all(w["date"] >= "2026-12-24" for w in wk) and "bots_back" in wt, wt)
     check("a. ladder: 8+ milestones, each with a date, a chip, what and detail; in date order; done ones first, exactly one next",
           len(lad) >= 8 and all(m.get("date") and m.get("when") and m.get("what") and m.get("detail") and m.get("status") in chips for m in lad)
-          and [m["date"] for m in lad] == sorted(m["date"] for m in lad)
+          and (held or [m["date"] for m in lad] == sorted(m["date"] for m in lad))
           and [m["status"] for m in lad].count("next") == 1
           and all(m["status"] == "done" for m in lad[:[m["status"] for m in lad].index("next")]), [(m["when"], m["status"]) for m in lad])
     ids = [m.get("id") for m in lad]
-    need = ["z25_pass", "buy_r25", "z50_pass", "pay1", "buy_r50", "all5", "spring"]
+    need = ["z25_pass", "buy_r25", "z50_pass", "pay1"] + ([] if held else ["buy_r50", "all5", "spring"])
     check("a. ladder has 25K #2 passing, the Rapid 25K buy, the 50K passing, the first payout, the Rapid 50K buy, all 5 funded, spring $",
           all(i in ids for i in need), ids)
     lt = " ".join(m["what"] + " " + m["detail"] for m in lad)
     # day-1218-moneylive: MFFU counts a funded account from $0, so the full ask is "$1,000 at $2,100" (was "$27,100")
     check("a. the owner's real prices and the payout rule: $97.20, $165, $1,000 at $2,100 (from $0), 80%, tax pot",
-          all(s in lt for s in ("$97.20", "$165", "$2,100", "$1,000", "80%", "tax pot")) and "$27,100" not in lt, lt[:300])
+          all(s in lt for s in ("$97.20", "$2,100", "$1,000") + (() if held else ("$165", "80%", "tax pot"))) and "$27,100" not in lt, lt[:300])
     by = {m["id"]: m for m in lad}
     check("a. the Rapid 50K is bought after the first payout (paid from payouts); spring shows $ a month",
-          by["buy_r50"]["date"] > by["pay1"]["date"] and "$" in by["spring"]["what"] and "a month" in by["spring"]["what"])
+          held or by["buy_r50"]["date"] > by["pay1"]["date"] and "$" in by["spring"]["what"] and "a month" in by["spring"]["what"])
     check("a. the honest bad case is one line: 2021-25, about $0", "2021-25" in d.get("bad_case", "") and "$0" in d["bad_case"], d.get("bad_case"))
     rt = " ".join(" ".join(r) for r in d.get("rules") or []).lower()
     check("a. rules: no hand trading, the 7-day rule, the 30% tax pot",
@@ -78,6 +79,13 @@ def part_a():
     sys.path.insert(0, os.path.join(ROOT, "tools", "money"))
     import goals_build as G
     b = G.build(offline=True, today=d["updated"])
+    if held:
+        op = [m for m in lad if m["status"] != "done"]
+        check("a. trading off: every open milestone reads 'on hold', no $ a month, no Rapid 50K buy; ATLAS's payout is next with its odds",
+              all(m["when"] == "on hold" for m in op) and not {"spring", "buy_r50", "all5", "r50_pass"} & set(ids)
+              and by["pay1"]["status"] == "next" and "in 100" in by["pay1"]["detail"] and "OFF" in d["note"], op)
+    check("a. on_hold with the hold off changes nothing", G.on_hold(b, hold={"on": False}) is b)
+    b = G.on_hold(b)
     check("a. goals.json is in step with goals_build (same milestones and dates from the same files)",
           [(m["id"], m["date"]) for m in b["ladder"]] == [(m["id"], m["date"]) for m in lad]
           and [w["what"] for w in b["week"]] == [w["what"] for w in wk])

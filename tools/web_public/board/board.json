@@ -1,12 +1,12 @@
 {
  "v": 1,
  "kind": "olympus-board",
- "t": 1797935732,
+ "t": 1798112884,
  "src": "cloud",
  "pc": {
-  "t": null,
-  "age_s": null,
-  "via": "",
+  "t": 1798097322,
+  "age_s": 15562,
+  "via": "ntfy",
   "stale": true
  },
  "accounts": [
@@ -16,13 +16,13 @@
    "plan": "MFFU Builder 50K",
    "status": "live",
    "stage": "eval",
-   "balance": 51456.04,
-   "room": 1376.94,
+   "balance": 51238.0,
+   "room": 1158.9,
    "floor": 50079.1,
-   "to_pass": 1543.96,
+   "to_pass": 1762.0,
    "locked": false,
    "src": "PC last report",
-   "src_t": 1797555358,
+   "src_t": 1798056694,
    "last": null,
    "pc": [
     "mffu50k_eval",
@@ -31,7 +31,7 @@
    "target_balance": 53000.0,
    "chip": "eval",
    "plan_only": false,
-   "age_s": 380374
+   "age_s": 56190
   },
   {
    "key": "atlas",
@@ -39,13 +39,13 @@
    "plan": "MFFU Builder 25K (funded)",
    "status": "live",
    "stage": "funded",
-   "balance": 25532.06,
-   "room": 649.1,
+   "balance": 25429.0,
+   "room": 546.04,
    "floor": 24882.96,
    "to_pass": null,
    "locked": false,
    "src": "PC last report",
-   "src_t": 1797555358,
+   "src_t": 1798056694,
    "last": {
     "t": 1794951528,
     "kind": "claude_note",
@@ -58,7 +58,7 @@
    ],
    "chip": "funded",
    "plan_only": false,
-   "age_s": 380374
+   "age_s": 56190
   },
   {
    "key": "rapid1",
@@ -66,13 +66,13 @@
    "plan": "MFFU Rapid EOD 25K",
    "status": "live",
    "stage": "eval",
-   "balance": 25230.58,
-   "room": 845.0,
+   "balance": 25238.0,
+   "room": 852.42,
    "floor": 24385.58,
-   "to_pass": 1269.42,
+   "to_pass": 1262.0,
    "locked": false,
    "src": "PC last report",
-   "src_t": 1797555364,
+   "src_t": 1798056694,
    "last": {
     "t": 1795137876,
     "kind": "claude_note",
@@ -85,7 +85,7 @@
    "target_balance": 26500.0,
    "chip": "eval",
    "plan_only": false,
-   "age_s": 380368
+   "age_s": 56190
   },
   {
    "key": "rapid2",
@@ -93,13 +93,13 @@
    "plan": "MFFU Rapid EOD 25K",
    "status": "live",
    "stage": "eval",
-   "balance": 24888.86,
-   "room": 869.0,
+   "balance": 24886.0,
+   "room": 866.14,
    "floor": 24019.86,
-   "to_pass": 1611.14,
+   "to_pass": 1614.0,
    "locked": false,
    "src": "PC last report",
-   "src_t": 1797555364,
+   "src_t": 1798056694,
    "last": null,
    "pc": [
     "rapid2"
@@ -107,7 +107,7 @@
    "target_balance": 26500.0,
    "chip": "eval",
    "plan_only": false,
-   "age_s": 380368
+   "age_s": 56190
   },
   {
    "key": "fresh25",
@@ -115,13 +115,13 @@
    "plan": "MFFU Builder 25K",
    "status": "live",
    "stage": "eval",
-   "balance": 25338.18,
-   "room": 457.0,
+   "balance": 25155.0,
+   "room": 273.82,
    "floor": 24881.18,
-   "to_pass": 1161.82,
+   "to_pass": 1345.0,
    "locked": false,
    "src": "PC last report",
-   "src_t": 1797555364,
+   "src_t": 1798056694,
    "last": null,
    "pc": [
     "b25k_2"
@@ -129,10 +129,52 @@
    "target_balance": 26500.0,
    "chip": "eval",
    "plan_only": false,
-   "age_s": 380368
+   "age_s": 56190
   }
  ],
  "events": [
+  {
+   "id": "b6304c6f22fa",
+   "t": 1798055866,
+   "kind": "bot_stopped",
+   "text": "Bot stopped",
+   "src": "bot"
+  },
+  {
+   "id": "0c6e91e53ce0",
+   "t": 1798029013,
+   "kind": "brief",
+   "text": "Yesterday: Zlarior 50K -$112 · Zlarior 25K #2 -$84 · ATLAS 25K +$0 · Rapid EOD 25K +$0 · R",
+   "src": "bot"
+  },
+  {
+   "id": "3d439abe925a",
+   "t": 1797994994,
+   "kind": "bot_started",
+   "text": "Bot started",
+   "src": "bot"
+  },
+  {
+   "id": "af2a6532b30f",
+   "t": 1797989548,
+   "kind": "bot_stopped",
+   "text": "Bot stopped",
+   "src": "bot"
+  },
+  {
+   "id": "e94d9bf6e604",
+   "t": 1797976590,
+   "kind": "self_heal",
+   "text": "PC posts were silent 16:34-16:56 ET (22 min, ok): came back by itself",
+   "src": "bot"
+  },
+  {
+   "id": "7ee03cdd71cc",
+   "t": 1797972158,
+   "kind": "self_heal",
+   "text": "PC posts were silent 15:14-15:42 ET (28 min, ok): ran the report again",
+   "src": "bot"
+  },
   {
    "id": "fdc8d3b2d205",
    "t": 1797935732,
@@ -302,10 +344,10 @@
  ],
  "open_notes": [],
  "waiting": [
-  "At the PC (1 min, any time): double-click tools/bat/EXPORT_ALL.bat - a GitHub window opens - sign in (sends the order-flow + history data; the PC already has the fix)",
   "Phone alerts from the phone: PC link + :8444/alerts/ - BotFather token - Paste - Connect - START (or ALERTS_SETUP.bat)",
   "Before ATLAS's first payout: free brokerage + Treasury fund for the tax pot; ask parents about HSA / dependent"
  ],
  "plan_updated": "2026-12-18",
+ "bot_stopped": "bot stopped: paper numbers",
  "about": "The Board: what the bot, the owner and Claude know. Privacy-safe copy (python tools/board.py publish)."
 }

@@ -323,6 +323,8 @@ def save_last_report(board: dict, path: str | None = None) -> dict:
             continue
         rows[k] = {**{f: r.get(f) for f in LAST_FIELDS if r.get(f) not in (None, "")}, "t": int(t)}
     out = {"saved": False, "t": max((r["t"] for r in rows.values()), default=None), "n": len(rows), "path": path}
+    if B._d(board).get("bot_stopped"):                       # 2026-12-24: a stopped bot can post its paper twin's balance: never keep it
+        return {**out, "why": "the bot is stopped (paper numbers): the last real report stays"}
     if not rows:
         return {**out, "why": "no PC numbers in this board"}
     old = last_report(path, now=time.time() + 10 ** 9) or {}
@@ -393,7 +395,10 @@ def gather(offline: bool = False, hb=None, lite=None, now=None, last=None) -> di
     # day-1218-moneylive: past ntfy's 12-hour cache a silent PC left only the plan's numbers (Zlarior "$3,807 to pass" from Nov 17
     # while the PC's last post said $1,544): every account without a PC number here shows the PC's last report, with its own time
     lk = last if isinstance(last, dict) else (last_report(now=now) if last is None and own else None)
-    used = [k for k in sorted(B._d(B._d(lk).get("rows"))) if k not in live]
+    # 2026-12-24: a STOPPED bot's own board rows ("PC board") are its plan file, not the accounts: blank balances (all 5 read "-") or an
+    # old one (ATLAS $26,946 "PASSED"). The saved last real report wins over them.
+    used = [k for k in sorted(B._d(B._d(lk).get("rows")))
+            if k not in live or (stop and live[k].get("src") in ("PC board", "PC last report"))]
     for k in used:
         v = lk["rows"][k]
         live[k] = {**{f: v.get(f) for f in LAST_FIELDS}, "t": v["t"], "src": "PC last report"}

@@ -16,7 +16,7 @@
    "status": "live",
    "bots": "Zlarior only (eval). Once funded: Zlarior + ATLAS",
    "next": "Balance $51,456.04 (PC last report, Dec 17 7:56 PM ET): $1,543.96 to pass, $1,376.94 of room above the floor ($50,079.10). The live card shows today's numbers whenever the PC is on",
-   "payout": "funded ~Jan 6, 1st payout ~Feb 25 (~$1,600 to you; 8 in 10 runs between Jan 20 and May 24) - payday plan 2026-12-18, middle case",
+   "payout": "on hold: trading is off until Jan 5 at the earliest (your call)",
    "usd_month": "$1,200",
    "cost": "paid"
   },
@@ -33,7 +33,7 @@
    "status": "live",
    "bots": "ATLAS",
    "next": "Funded since Nov 17 night. MFFU shows profit as the balance: $532.06 (PC last report, Dec 17), $649.10 of room. Payouts: 1st = MFFU's minimum, $250 at $1,350 ($818 to go), then the full $1,000 at $2,100 (5 sim payouts)",
-   "payout": "1st payout ~Jan 12 (~$707 to you; 8 in 10 runs between Dec 28 and Mar 2) - payday plan 2026-12-18, middle case",
+   "payout": "on hold: trading is off until Jan 5 at the earliest (your call); then about 31 in 100 for the first payout by Jan 31 in a 2026-like market, 8 in 100 in a 2021-25-like one",
    "usd_month": "$500",
    "cost": "paid",
    "funded": {
@@ -59,7 +59,7 @@
    "status": "live",
    "bots": "Zlarior + ATLAS on one account (never two trades at once; ATLAS <= $250 a trade)",
    "next": "Trading since Nov 20 (DLL version: $500 daily loss = a pause for the day). Pass: +$1,500 in 4+ days, no day over 30% ($450; the bot keeps a day under $427), $1,000 EOD floor. The live card shows today's numbers whenever the PC is on",
-   "payout": "funded ~Jan 28, 1st payout ~Mar 9 (~$690 to you; 9 in 10 runs not before Feb 1, and more than 1 in 10 get none by mid-May) - payday plan 2026-12-18, middle case",
+   "payout": "on hold: trading is off until Jan 5 at the earliest (your call)",
    "usd_month": "~$1,000",
    "cost": "$97.20 (CLUB)"
   },
@@ -88,7 +88,7 @@
    "status": "live",
    "bots": "Zlarior (LIT) at 40% of room",
    "next": "Pass: $1,500 profit, $1,000 max loss. Started Nov 18. PC last report (Dec 17): $1,161.82 to pass, only $457 of room",
-   "payout": "funded ~Jan 18, 1st payout ~Mar 30 (~$800 to you; 9 in 10 runs not before Jan 29, and more than 1 in 10 get none by mid-May) - payday plan 2026-12-18, middle case",
+   "payout": "on hold: trading is off until Jan 5 at the earliest (your call)",
    "usd_month": "$456",
    "cost": "paid",
    "match": "builder25k"
