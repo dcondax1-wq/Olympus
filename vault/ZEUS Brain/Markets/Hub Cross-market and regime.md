@@ -5,16 +5,16 @@ tags:
   - hub/intermarket
 type: "hub"
 hub: "intermarket"
-date: "2026-12-22"
+date: "2026-12-23"
 ---
 
 # Data hub: Cross-market and regime
 
 > [!info] Headline
-> Wednesday: expect ROTATION (60%), range about 434 pts; direction lean up 55% (weak). Range forecasts work, regime calls do not beat the naive guess.
+> Thursday: expect ROTATION (57%), range about 424 pts; direction is a coin flip. Range forecasts work, regime calls do not beat the naive guess.
 
-> [!success] Proven: 581 of 1067 right (54%)
-> range forecast closer than the 20-day average on 581 of 1067 sessions (walk-forward, out-of-sample); regime calls (monthly refit, past only) 52% vs same-as-yesterday 42% / always-rotation 56%; log-loss 0.932 vs 0.948 climatology; range MAE 116.9 vs 132.8 pts (20-day mean), 80% band holds 75%; direction 53% vs 53% always-up
+> [!success] Proven: 582 of 1068 right (54%)
+> range forecast closer than the 20-day average on 582 of 1068 sessions (walk-forward, out-of-sample); regime calls (monthly refit, past only) 52% vs same-as-yesterday 42% / always-rotation 56%; log-loss 0.932 vs 0.948 climatology; range MAE 116.8 vs 132.9 pts (20-day mean), 80% band holds 75%; direction 53% vs 54% always-up
 
 ## What it learned
 
@@ -33,27 +33,27 @@ date: "2026-12-22"
 | next day month-end (last 2) | range x1.02, up 53% -> noise | 127 |
 | next day in OPEX week | range x1.03, up 47% -> noise | 307 |
 | next day in roll week | range x1.04, up 52% -> noise | 105 |
-| next day in a holiday week | range x0.92, up 53% -> range info | 235 |
+| next day in a holiday week | range x0.91, up 53% -> range info | 236 |
 | Sweep: both indexes swept | reverses by 16:00 50%, avg -11 pts | 130 |
 | Sweep: only NQ swept (ES held) | reverses by 16:00 42%, avg -6 pts | 181 |
 | Sweep: only ES swept (NQ held) | reverses by 16:00 51%, avg +11 pts | 158 |
-| Range model MAE | 116.9 pts vs 156.7 yesterday-copy, 132.8 20-day mean; 80% band holds 75% | 1067 |
-| Regime model | 52% right vs 42% same-as-yesterday, 56% always-rotation | 1067 |
-| ES features added (ES era) | regime 55% -> 55%, direction 53% -> 51% | 167 |
+| Range model MAE | 116.8 pts vs 156.7 yesterday-copy, 132.9 20-day mean; 80% band holds 75% | 1068 |
+| Regime model | 52% right vs 42% same-as-yesterday, 56% always-rotation | 1068 |
+| ES features added (ES era) | regime 55% -> 55%, direction 54% -> 52% | 168 |
 
 ## Its latest read
 
-- **Next session**: Wednesday 2026-12-23 (holiday week) (calendar from the date alone)
-- **Regime call**: rotation 60% (trend 37% / rotation 60% / shock 3%; today was rotation; type calls do NOT beat always-rotation (52% vs 56%))
-- **Expected range**: 434 pts (80%: 270-687) (20-day mean 736 pts; VXN-implied 1-sigma move 399 pts)
-- **Direction**: lean up 55% (model P(up) 55% vs base 54%; out-of-sample hit 53% vs 53% always-up: no real edge)
-- **VIX**: 17.00 (15-20), +0.0% today (VIX/VIX3M 0.85; VXN-VIX 5.7)
-- **NQ vs ES**: NQ lagged ES by 0.68% (5-day NQ ahead 0.88%; NQ/ES ratio 20-day rising)
-- **SMT today**: low: NQ only (first sweep of the prior session's high / low; 'only one swept' = SMT)
+- **Next session**: Thursday 2026-12-24 (holiday week, early close) (calendar from the date alone)
+- **Regime call**: rotation 57% (trend 39% / rotation 57% / shock 4%; today was rotation; type calls do NOT beat always-rotation (52% vs 56%))
+- **Expected range**: 424 pts (80%: 264-669) (20-day mean 694 pts; VXN-implied 1-sigma move 373 pts)
+- **Direction**: coin flip (model P(up) 47% vs base 54%; out-of-sample hit 53% vs 54% always-up: no real edge)
+- **VIX**: 15.68 (15-20), -9.6% today (VIX/VIX3M 0.82; VXN-VIX 5.4)
+- **NQ vs ES**: NQ led ES by 0.20% (5-day NQ ahead 0.22%; NQ/ES ratio 20-day rising)
+- **SMT today**: none (first sweep of the prior session's high / low; 'only one swept' = SMT)
 - **Gap odds**: small gap fills 83%, large 35% (09:30 open vs prior 16:00 close, sized by the 20-day range; fill = touches the prior close in RTH)
 
 _Method: regime = trend (|C-O|/range >= 0.55) / rotation / shock (range >= 1.6x 20-day mean); numpy softmax + ridge on 19 facts at the prior close, refit monthly on the past only; signals judged by same sign in 2021-25 + both 2026 halves and Holm p < 0.05 over all 58 tests_
 
-_As of 2026-12-22T17:00:00 ET._
+_As of 2026-12-23T17:00:00 ET._
 
 Back to [[ZEUS Markets]] · [[ZEUS Home]]

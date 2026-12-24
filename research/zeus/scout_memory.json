@@ -377,8 +377,8 @@
    "d": "2026-12-23",
    "k": "trading",
    "src": "RISK GAUGE",
-   "t": "The risk gauge reads 75 of 100: risk-on (VIX term ratio 0.86).",
-   "v": "75"
+   "t": "The risk gauge reads 93 of 100: risk-on (VIX term ratio 0.82).",
+   "v": "93"
   },
   "googl-2026-09-30-eps": {
    "id": "googl-2026-09-30-eps",
@@ -428,11 +428,11 @@
   "insider-breadth": {
    "id": "insider-breadth",
    "first": "2026-12-20",
-   "d": "2026-12-21",
+   "d": "2026-12-23",
    "k": "business",
    "src": "FORM 4",
-   "t": "0 Nasdaq-100 companies and 5 companies overall had 2+ insiders buying on the open market in the last 30 days.",
-   "v": "0/5"
+   "t": "0 Nasdaq-100 companies and 6 companies overall had 2+ insiders buying on the open market in the last 30 days.",
+   "v": "0/6"
   },
   "meta-2026-09-30-eps": {
    "id": "meta-2026-09-30-eps",

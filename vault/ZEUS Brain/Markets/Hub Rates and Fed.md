@@ -20,6 +20,6 @@ date: "2026-12-23"
 > [!info] Headline
 > The yield curve is upward but flattening: markets lean toward a tighter Fed; next Fed decision Jan 27.
 
-_As of 2026-12-23T20:55:39-05:00._
+_As of 2026-12-23T21:44:02-05:00._
 
 Back to [[ZEUS Markets]] · [[ZEUS Home]]

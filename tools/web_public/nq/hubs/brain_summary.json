@@ -1,6 +1,6 @@
 {
  "v": 1,
- "asof": "2026-12-23T20:55:16-05:00",
+ "asof": "2026-12-23T21:47:03-05:00",
  "total": 1504,
  "areas": [
   {
@@ -55,8 +55,32 @@
   },
   {
    "area": "markets",
+   "text": "Next big one: Jobless claims Thu 08:30 ET - 4 times in 5 NQ runs less than 129 pts within the hour; size it, don't guess its direction.",
+   "from": "Data hub: News reactions",
+   "day": "2026-12-23"
+  },
+  {
+   "area": "markets",
    "text": "Dealers lean lower: 27,882.75 (4h fair-value gap) is the most likely visit at 49%, 28,283 the other way at 48%. Distance and volatility decide it, not the level type. No level reliably stops price: first touches reject...",
    "from": "Data hub: Liquidity map",
+   "day": "2026-12-23"
+  },
+  {
+   "area": "markets",
+   "text": "Gamma is positive (+6.3 bn), 5 days in a row: dealers calm moves down; after readings like this NQ's next day usually ranged 278 to 476 points.",
+   "from": "Data hub: Gamma field",
+   "day": "2026-12-23"
+  },
+  {
+   "area": "markets",
+   "text": "The bot's memory finds the past trades most like today's, but it does NOT pick winners: in honest walk-forward tests the twins' average did not rank the live strategy or the second strategy trades, so read it as...",
+   "from": "Data hub: Twins (trade memory)",
+   "day": "2026-12-23"
+  },
+  {
+   "area": "markets",
+   "text": "The 5 look-alike days were mixed (2 up, 2 down, 1 flat) the next session; their calls have been right 51% of the time, about a coin flip, so context only.",
+   "from": "Data hub: Twin days",
    "day": "2026-12-23"
   },
   {
@@ -69,30 +93,6 @@
    "area": "research",
    "text": "The finder loop logged 6 entries: 1 new idea, 1 refuted.",
    "from": "Finder loop ledger",
-   "day": "2026-12-22"
-  },
-  {
-   "area": "markets",
-   "text": "Next big one: Jobless claims Thu 08:30 ET - 4 times in 5 NQ runs less than 131 pts within the hour; size it, don't guess its direction.",
-   "from": "Data hub: News reactions",
-   "day": "2026-12-22"
-  },
-  {
-   "area": "markets",
-   "text": "Gamma is positive (+4.5 bn), 4 days in a row: dealers calm moves down; after readings like this NQ's next day usually ranged 378 to 618 points.",
-   "from": "Data hub: Gamma field",
-   "day": "2026-12-22"
-  },
-  {
-   "area": "markets",
-   "text": "The bot's memory finds the past trades most like today's, but it does NOT pick winners: in honest walk-forward tests the twins' average did not rank the live strategy or the second strategy trades, so read it as...",
-   "from": "Data hub: Twins (trade memory)",
-   "day": "2026-12-22"
-  },
-  {
-   "area": "markets",
-   "text": "4 of 5 look-alike days fell the next session; their calls have been right 51% of the time, about a coin flip, so context only.",
-   "from": "Data hub: Twin days",
    "day": "2026-12-22"
   },
   {
@@ -122,5 +122,5 @@
    "day": "2026-12-23"
   }
  ],
- "headline": "Olympus' brain: 1,504 linked notes, 72 new this week. Latest: Dealers lean lower: 27,882.75 (4h fair-value gap) is the most likely visit at 49%, 28,283 the other way at 48%. Distance and volatility decide it, not the level type. No level reliably stops..."
+ "headline": "Olympus' brain: 1,504 linked notes, 72 new this week. Latest: Next big one: Jobless claims Thu 08:30 ET - 4 times in 5 NQ runs less than 129 pts within the hour; size it, don't guess its direction."
 }

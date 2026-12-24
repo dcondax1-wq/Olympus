@@ -5,7 +5,7 @@ tags:
   - hub/twins
 type: "hub"
 hub: "twins"
-date: "2026-12-22"
+date: "2026-12-23"
 ---
 
 # Data hub: Twins (trade memory)
@@ -41,7 +41,7 @@ date: "2026-12-22"
 
 _Method: k=30 nearest past trades of the same bot (exited before entry), 17 entry-time features z-scored on the past pool; study research/twins-2026-12-02 (plan written before results)._
 
-_As of 2026-12-22T21:42:28-05:00._
+_As of 2026-12-23T21:42:25-05:00._
 
 ## Verdict per strategy
 
