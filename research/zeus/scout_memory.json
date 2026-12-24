@@ -212,20 +212,20 @@
   "cot-am-net": {
    "id": "cot-am-net",
    "first": "2026-12-20",
-   "d": "2026-12-20",
+   "d": "2026-12-23",
    "k": "trading",
    "src": "COT",
-   "t": "Asset managers are net long 71,798 contracts, -7,062 on the week.",
-   "v": "71798"
+   "t": "Asset managers are net long 72,801 contracts, +1,003 on the week.",
+   "v": "72801"
   },
   "cot-lev-net": {
    "id": "cot-lev-net",
    "first": "2026-12-20",
-   "d": "2026-12-20",
+   "d": "2026-12-23",
    "k": "trading",
    "src": "COT",
-   "t": "Hedge funds (leveraged funds) are net long 6,566 Nasdaq-100 E-mini contracts (+9,739 on the week): more net long than 96% of the last 3 years.",
-   "v": "6566"
+   "t": "Hedge funds (leveraged funds) are net short 9,957 Nasdaq-100 E-mini contracts (-16,523 on the week): more net long than 83% of the last 3 years.",
+   "v": "-9957"
   },
   "earn-aapl": {
    "id": "earn-aapl",
@@ -374,11 +374,11 @@
   "gauge-score": {
    "id": "gauge-score",
    "first": "2026-12-20",
-   "d": "2026-12-22",
+   "d": "2026-12-23",
    "k": "trading",
    "src": "RISK GAUGE",
-   "t": "The risk gauge reads 78 of 100: risk-on (VIX term ratio 0.85).",
-   "v": "78"
+   "t": "The risk gauge reads 75 of 100: risk-on (VIX term ratio 0.86).",
+   "v": "75"
   },
   "googl-2026-09-30-eps": {
    "id": "googl-2026-09-30-eps",
@@ -566,7 +566,7 @@
    "d": "2026-12-19",
    "k": "trading",
    "src": "NQ WEEK",
-   "t": "Volatility sets the day: with VXN at 23.7 (Dec 22 close), NQ's next day has averaged about 460 points of range at today's price (under 18: 340; above 25: 800).",
+   "t": "Volatility sets the day: with VXN at 21.1 (Dec 23 close), NQ's next day has averaged about 460 points of range at today's price (under 18: 340; above 25: 800).",
    "v": "460"
   },
   "nq-week-2026-12-18": {
@@ -731,6 +731,15 @@
    "t": "10-year Treasury 5.02%, up 18 basis points on the week.",
    "v": "+18 bp"
   },
+  "ust-10y-2026-12-23": {
+   "id": "ust-10y-2026-12-23",
+   "first": "2026-12-23",
+   "d": "2026-12-23",
+   "k": "money",
+   "src": "UST YIELDS",
+   "t": "10-year Treasury 5.03%, up 13 basis points on the week.",
+   "v": "+13 bp"
+  },
   "ust-curve-2026-12-18": {
    "id": "ust-curve-2026-12-18",
    "first": "2026-12-19",
@@ -758,6 +767,15 @@
    "t": "Yield curve normal: 10-year minus 2-year is +0.17 points.",
    "v": "+0.17 curve"
   },
+  "ust-curve-2026-12-23": {
+   "id": "ust-curve-2026-12-23",
+   "first": "2026-12-23",
+   "d": "2026-12-23",
+   "k": "money",
+   "src": "UST YIELDS",
+   "t": "Yield curve normal: 10-year minus 2-year is +0.17 points.",
+   "v": "+0.17 curve"
+  },
   "ust-nq-link": {
    "id": "ust-nq-link",
    "first": "2026-12-19",
@@ -770,11 +788,11 @@
   "ust-ytd-2026": {
    "id": "ust-ytd-2026",
    "first": "2026-12-19",
-   "d": "2026-12-21",
+   "d": "2026-12-23",
    "k": "money",
    "src": "UST YIELDS",
-   "t": "The 10-year has moved +83 basis points since January 2026.",
-   "v": "83"
+   "t": "The 10-year has moved +84 basis points since January 2026.",
+   "v": "84"
   }
  }
 }
