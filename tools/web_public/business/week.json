@@ -1,7 +1,7 @@
 {
  "v": 1,
  "title": "ZEUS this week",
- "built": "2026-12-24 06:50 ET",
+ "built": "2026-12-24 06:54 ET",
  "built_by": "tools/weekly_review.py",
  "week": {
   "from": "2026-12-21",
@@ -187,16 +187,16 @@
   "line": "Edge health: RED · last 40 sessions PF 0.02 vs 2026 H1 3.91 · data to Dec 23"
  },
  "changes": {
-  "n": 73,
+  "n": 74,
   "items": [
+   "Board: calm on planned PC-off days, real balances while the bot is stopped",
    "site data: rebuilt for this ship, hidden bots out of the public copies (tools/ship.py)",
    "vault: rebuilt for this landing (tools/obsidian_brain.py)",
    "Board, Goals and Money plan show the real accounts while trading is off",
    "Kalshi cloud paper: 2026-12-24 (27 live-leg bets +$12.39; all legs 46 bets +$2.17)",
    "Agency bot 2026-12-23",
    "Site data as published 21:55 ET",
-   "Hubs nightly 2026-12-23: rebuild 7 hubs, grade 12-22 (9/12)",
-   "LEDGER: 12-23 21:31 ET light finder round"
+   "Hubs nightly 2026-12-23: rebuild 7 hubs, grade 12-22 (9/12)"
   ]
  },
  "next": {
