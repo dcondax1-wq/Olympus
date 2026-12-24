@@ -26,7 +26,7 @@ KEEP = {"TRADE_HOME.bat", "START_BOT.bat", "STOP_BOT.bat", "UPDATE.bat", "FIX_CL
         "MONDAY_SETUP.bat"}   # integration 2026-11-23: night-zerotouch's ONE weekly double-click stays on top (13 files)
 # reached without a menu number of their own: TRADE_HOME is the menu; 4 does ADD_ACCOUNT's steps in-process; FIX_CLOCK needs a
 # right-click > Run as administrator (9 syncs without it)
-NO_NUMBER = {"TRADE_HOME.bat", "ADD_ACCOUNT.bat", "FIX_CLOCK.bat", "MONDAY_SETUP.bat"}   # MONDAY_SETUP = routine 8's weekly twin, its own double-click
+NO_NUMBER = {"TRADE_HOME.bat", "ADD_ACCOUNT.bat", "FIX_CLOCK.bat", "MONDAY_SETUP.bat", "OLYMPUS.bat"}   # OLYMPUS = the 5-button front door over these files (its own icon; tests/test_olympus_menu.py)   # MONDAY_SETUP = routine 8's weekly twin, its own double-click
 HEADER = ('set "LE_HOME=%~dp0"\r\nif not exist "%~dp0engine\\" if exist "%~dp0..\\..\\engine\\" '
           'for %%I in ("%~dp0..\\..") do set "LE_HOME=%%~fI\\"\r\n')
 # deliberate bare names: the phone site's own download copies (tools/web_public/pc/X.bat), the BOT_MOVE folder's loose copy,
@@ -65,7 +65,7 @@ def menu_files():
 def part_a():
     top = sorted(f for f in os.listdir(ROOT) if f.lower().endswith(".bat"))
     check("a. the top folder holds exactly the 13 kept .bat files", set(top) == KEEP, sorted(set(top) ^ KEEP))
-    check("a. 57 files live in tools/bat/", len(moved()) == 57, len(moved()))   # 2026-12-21: + LIT_PAUSE, LIT_RESUME, EXPORT_ALL; 2026-12-20: + PC_MAKEOVER, UNDO_PC_MAKEOVER; 2026-12-15: + LATE_ENTRY_ON, LATE_ENTRY_OFF; night-pcsetup: + PC_SETUP, UNDO_PC_SETUP; night-argus: + WINDOWS_AUDIT; day-ops2: + NT_OFF_ONEDRIVE, RESTORE_NEW_PC; day-makeroom: + MAKE_ROOM; day-privaterepo: + GITHUB_TOKEN
+    check("a. 58 files live in tools/bat/", len(moved()) == 58, len(moved()))   # 2026-12-24: + OLYMPUS (5-button menu); 2026-12-21: + LIT_PAUSE, LIT_RESUME, EXPORT_ALL; 2026-12-20: + PC_MAKEOVER, UNDO_PC_MAKEOVER; 2026-12-15: + LATE_ENTRY_ON, LATE_ENTRY_OFF; night-pcsetup: + PC_SETUP, UNDO_PC_SETUP; night-argus: + WINDOWS_AUDIT; day-ops2: + NT_OFF_ONEDRIVE, RESTORE_NEW_PC; day-makeroom: + MAKE_ROOM; day-privaterepo: + GITHUB_TOKEN
 
 
 def part_b():

@@ -1,6 +1,6 @@
 # The .bat files: where each one is (night-cleanup 2026-11-22)
 
-**Use one file: double-click `TRADE_HOME.bat`.** Every owner step is a number in its menu; `M` = More tools lists every other button.
+**Simplest (2026-12-24): the OLYMPUS PC Desktop icon (`tools\bat\OLYMPUS.bat`): 5 big buttons + More.** The full list: double-click `TRADE_HOME.bat`. Every owner step is a number in its menu; `M` = More tools lists every other button.
 The 42 rarely used / one-time / undo files moved to `tools\bat\` and still work there (each finds the bot folder by itself:
 its first lines set `LE_HOME`). Scheduled tasks never ran a .bat (they run python / powershell directly), so nothing on the PC's
 timers changed. Only if you once typed the optional `schtasks ... RUN_MONEY.bat` line yourself: run it again from `tools\bat\RUN_MONEY.bat`'s top comment.
@@ -84,6 +84,7 @@ timers changed. Only if you once typed the optional `schtasks ... RUN_MONEY.bat`
 | `UNDO_PC_SETUP.bat` (new, night-pcsetup) | `tools\bat\UNDO_PC_SETUP.bat` | menu M -> 48 (puts PC_SETUP's changes back) |
 | `UNDO_PUBLISH_NQ.bat` | `tools\bat\UNDO_PUBLISH_NQ.bat` | menu M -> 18 |
 | `UNDO_UPDATE.bat` | `tools\bat\UNDO_UPDATE.bat` | menu M -> 13 |
+| `OLYMPUS.bat` (new, owner 12-23 "more simple") | `tools\bat\OLYMPUS.bat` | - (its own Desktop icon OLYMPUS PC: 5 big buttons + More over the files above; scripts/olympus_menu.ps1) |
 
 Checked by `python -X utf8 -m tests.test_bat_menu` (every menu number opens a file that exists, every moved file is in the menu,
 no code or doc still names a moved file by its old top-folder path).
