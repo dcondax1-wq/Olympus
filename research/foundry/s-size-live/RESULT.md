@@ -1,4 +1,4 @@
-# s-size-live RESULT (2026-12-24 ~17:45 ET, plan in PREREG.md, committed before the run)
+# s-size-live RESULT (2026-12-24 ~17:20 ET, plan in PREREG.md, committed before the run)
 
 **Answer: a 30% limit.** Keep the approved 20% target, still take 1 contract when it is a little too big, but SKIP the trade when 1 contract
 would risk more than 30% of the room (today: more than $164 of $546, a stop wider than about 80 points). Needs the owner's yes: live sizing.

@@ -1,4 +1,4 @@
-# s-size-live: what ATLAS's funded 25K does when even 1 contract is too big (written before the run, 2026-12-24 17:20 ET)
+# s-size-live: what ATLAS's funded 25K does when even 1 contract is too big (written before the run, 2026-12-24 ~17:15 ET)
 
 **Why.** The 12-23 card (risk 20% of the room) was tested with `research/foundry/s-size/run.py`, where a trade is SKIPPED when one
 micro's stop costs more than 20% of the room (`int(base / su)` can be 0). The live code (`engine/sizing.py funded_qty`,
