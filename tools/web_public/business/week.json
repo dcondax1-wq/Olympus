@@ -1,7 +1,7 @@
 {
  "v": 1,
  "title": "ZEUS this week",
- "built": "2026-12-23 18:36 ET",
+ "built": "2026-12-23 21:51 ET",
  "built_by": "tools/weekly_review.py",
  "week": {
   "from": "2026-12-21",
@@ -10,7 +10,7 @@
   "complete": false,
   "sessions_done": 3
  },
- "pc": "PC last reported Dec 23 18:29 ET",
+ "pc": "PC last reported Dec 23 21:51 ET",
  "accounts": [
   {
    "key": "zlarior",
@@ -18,24 +18,21 @@
    "plan": "MFFU Builder 50K",
    "stage": "eval",
    "end": null,
-   "src": "PC board, Dec 23 17:47 ET",
+   "src": "PC board, Dec 23 21:04 ET",
    "room": null,
    "to_pass": null,
-   "trades": 2,
-   "win_pct": 0,
-   "usd_week": -184.8,
-   "best_day": {
-    "day": "2026-12-22",
-    "usd": -85.9
-   },
+   "trades": 0,
+   "win_pct": null,
+   "usd_week": 0,
+   "best_day": null,
    "strat": "Zlarior",
    "start": null,
    "wins": 0,
-   "losses": 2,
-   "r_week": -1.77,
+   "losses": 0,
+   "r_week": null,
    "consistency": {
     "rule": "Builder eval: no best-day rule",
-    "line": "No winning day this week."
+    "line": "No trading day this week."
    },
    "status_line": "Balance $51,456.04 (PC last report, Dec 17 7:56 PM ET): $1,543.96 to pass, $1,376.94 of room above the floor ($50,079.10). The live card sho"
   },
@@ -45,7 +42,7 @@
    "plan": "MFFU Builder 25K (funded)",
    "stage": "PASSED",
    "end": 26946.0,
-   "src": "PC board, Dec 23 17:47 ET",
+   "src": "PC board, Dec 23 21:04 ET",
    "room": null,
    "to_pass": 0.0,
    "trades": 0,
@@ -70,7 +67,7 @@
    "plan": "MFFU Rapid EOD 25K",
    "stage": "eval",
    "end": null,
-   "src": "PC board, Dec 23 17:47 ET",
+   "src": "PC board, Dec 23 21:04 ET",
    "room": null,
    "to_pass": null,
    "trades": 0,
@@ -94,7 +91,7 @@
    "plan": "MFFU Rapid EOD 25K",
    "stage": "eval",
    "end": null,
-   "src": "PC board, Dec 23 17:47 ET",
+   "src": "PC board, Dec 23 21:04 ET",
    "room": null,
    "to_pass": null,
    "trades": 0,
@@ -118,7 +115,7 @@
    "plan": "MFFU Builder 25K",
    "stage": "eval",
    "end": null,
-   "src": "PC board, Dec 23 17:47 ET",
+   "src": "PC board, Dec 23 21:04 ET",
    "room": 457.0,
    "to_pass": null,
    "trades": 2,
@@ -144,10 +141,10 @@
  "strategies": [
   {
    "name": "Zlarior",
-   "trades": 4,
+   "trades": 2,
    "target": "2-4 a week",
    "pf": 0.0,
-   "usd": -369.6,
+   "usd": -184.8,
    "win_pct": 0,
    "exp_tpw": [
     2.56,
@@ -161,7 +158,7 @@
    "exp_usd_week": 368.0,
    "plan_usd_month": 2656.0,
    "verdict": "behind",
-   "why": "-$370 this week"
+   "why": "-$185 this week"
   },
   {
    "name": "ATLAS",
@@ -187,19 +184,19 @@
  ],
  "light": {
   "light": "RED",
-  "line": "Edge health: RED · last 40 sessions PF 0.02 vs 2026 H1 3.91 · data to Dec 22"
+  "line": "Edge health: RED · last 40 sessions PF 0.02 vs 2026 H1 3.91 · data to Dec 23"
  },
  "changes": {
   "n": 200,
   "items": [
    "site data: rebuilt for this ship, hidden bots out of the public copies (tools/ship.py)",
    "vault: rebuilt for this landing (tools/obsidian_brain.py)",
-   "Planned PC-off days 12-23..12-27 (owner closed the PC for repairs); ledger 12-23 18:35 round",
-   "Kalshi cloud paper: 2026-12-23 (26 live-leg bets +$10.50; all legs 44 bets -$1.61)",
-   "Land owner-approved sizing (ATLAS funded 20% room, Rapid ATLAS x0.75, NT-cash eval sizing); STATE:...",
-   "Ledger: 12-23 15:35 round (NinjaTrader closed before the keep-alive)",
-   "Site data as published 12:40 ET",
-   "Ledger: 12-23 12:35 round"
+   "Hubs nightly 2026-12-23: rebuild 7 hubs, grade 12-22 (9/12)",
+   "LEDGER: 12-23 21:31 ET light finder round",
+   "OLYMPUS: one desktop icon, 5 big buttons + More",
+   "export_all: refused GCM sign-in - try the PC's token file next (SIMPLE_PLAN change 1)",
+   "docs: SIMPLE_PLAN (owner 12-23: 'everything needs to be more simple'): 70 bats sorted, one OLYMPUS...",
+   "Nightly learning 2026-12-23"
   ]
  },
  "next": {
@@ -227,15 +224,16 @@
   "steps": []
  },
  "pace": {
-  "usd_month": -2670.0,
-  "line": "On pace for -$2,670 a month (estimate: this week's -$370 x 4.3; one week is noise, the plan says about $3,156). Eval $ is not cash until the account passes and pays out.",
+  "usd_month": -1330.0,
+  "line": "On pace for -$1,330 a month (estimate: this week's -$185 x 4.3; one week is noise, the plan says about $3,156). Eval $ is not cash until the account passes and pays out.",
   "basis": "this week"
  },
  "twins": {
-  "to": "2026-12-22",
+  "to": "2026-12-23",
   "days": [
    "2026-12-21",
-   "2026-12-22"
+   "2026-12-22",
+   "2026-12-23"
   ],
   "bots": [
    {
@@ -248,32 +246,32 @@
       "who": "LIT",
       "twin_exit": "STOP",
       "twin_r": -1.02,
-      "status": "matched",
-      "live_r": -0.99,
-      "live_usd": -98.9
+      "status": "missed",
+      "live_r": null,
+      "live_usd": null
      },
      {
-      "day": "2026-12-22",
-      "time": "04:10",
-      "side": "LONG",
-      "who": "-",
-      "twin_exit": null,
-      "twin_r": null,
-      "status": "extra",
-      "live_r": -0.78,
-      "live_usd": -85.9
+      "day": "2026-12-23",
+      "time": "03:16",
+      "side": "SHORT",
+      "who": "LIT",
+      "twin_exit": "BE",
+      "twin_r": 0.01,
+      "status": "missed",
+      "live_r": null,
+      "live_usd": null
      }
     ],
     "n": {
-     "matched": 1,
-     "missed": 0,
-     "extra": 1,
+     "matched": 0,
+     "missed": 2,
+     "extra": 0,
      "not live yet": 0
     },
-    "twin_r": -1.02,
-    "live_r": -1.77,
+    "twin_r": -1.01,
+    "live_r": 0,
     "verdict": "differs from the twin",
-    "line": "twin 1 trades -1.02R, live 2 trades -1.77R; 1 extra (no twin)."
+    "line": "twin 2 trades -1.01R, live 0 trades +0.00R; 2 missed."
    },
    {
     "name": "ATLAS",
@@ -328,15 +326,15 @@
  },
  "best": null,
  "worst": {
-  "acct": "zlarior",
+  "acct": "fresh25",
   "bot": "Zlarior",
   "day": "2026-12-21",
   "time": "03:20",
   "side": "SHORT",
   "usd": -98.9,
-  "r": -0.99,
+  "r": null,
   "exit": "STOP",
-  "mfe_r": 0.34,
+  "mfe_r": 0.38,
   "cause": "never",
   "lesson": "It never worked: a clean 1R loss, the normal cost of the setup. Only worth a look if 3 or more in a row."
  },
@@ -398,6 +396,6 @@
  "sources": {
   "trades": "PC status post",
   "plan_updated": "2026-12-18",
-  "board_pc": "Dec 23 18:29 ET"
+  "board_pc": "Dec 23 21:51 ET"
  }
 }
