@@ -579,6 +579,105 @@ def t_repo_api(tmp):
     check("k6d. GitHub gives no answer (0) at the PC -> fail WITH the reason, sign-in kept (no reject), no window, no token",
           st == "fail" and "CERTIFICATE_VERIFY_FAILED" in why and "kept" in why and not rejected and asked == [False]
           and ctx8.token is None, (st, why, rejected, asked))
+    # k6l-k6r (12-23 16:20 ET on the PC, hook run): GitHub refused the GCM sign-in and the export failed without trying the token
+    # file the PC already has (engine/gh_auth, the "Olympus PC" token). Now: refused / another account -> the token file next.
+    pat = "github_pat_" + "p" * 40
+    tf_asked = []
+
+    def tfile(val):
+        def f():
+            tf_asked.append(1)
+            return val
+        return f
+
+    def api_tok(good_tok, user_st=None):
+        def f(method, path, body, token):
+            if path == "/user":
+                if user_st is not None and token == good_tok:
+                    return user_st
+                return (200, {"login": EX.OWNER}) if token == good_tok else (401, {})
+            return api(method, path, body, token)
+        return f
+    rejected = []
+    EX._reject = lambda ctx_, tok_: rejected.append(tok_)
+    try:
+        for inter in (False, True):
+            asked.clear()
+            rejected.clear()
+            cx = mkctx(tmp, c, work=os.path.join(tmp, f"w_tok_l{int(inter)}"), api=api_tok(pat), credential=cred,
+                       token_file=tfile(pat), interactive=inter)
+            sx = EX.load_state(cx)
+            st, why = EX.stage_auth(cx, sx)
+            check(f"k6l{'i' if inter else 'h'}. GCM sign-in refused (401) + token file OK ({'at the PC' if inter else 'hook'}) -> done "
+                  "with the token file, no window, nothing rejected, no token in the words",
+                  st == "done" and cx.token == pat and cx.token_src == "token" and sx["auth"]["src"] == "token"
+                  and asked == [False] and not rejected and "token file" in why and pat not in why and dead not in why,
+                  (st, why, asked, rejected))
+        asked.clear()
+        tf_asked.clear()
+        cx = mkctx(tmp, c, work=os.path.join(tmp, "w_tok_m"), api=api_tok("nobody"), credential=cred, token_file=tfile(None))
+        st, why = EX.stage_auth(cx, EX.load_state(cx))
+        check("k6m. GCM refused + NO token file (hook) -> fail naming both sources tried and the one fix (sign in at the PC)",
+              st == "fail" and cx.token is None and "GCM sign-in = refused 401" in why and "token file = none saved" in why
+              and "EXPORT_ALL.bat" in why and tf_asked == [1] and len(why) <= 300 and dead not in why, why)
+        cx = mkctx(tmp, c, work=os.path.join(tmp, "w_tok_n"), api=api_tok("nobody"), credential=cred, token_file=tfile(pat))
+        st, why = EX.stage_auth(cx, EX.load_state(cx))
+        check("k6n. GCM refused + token file refused too -> fail listing both refused, fix = renew the Olympus PC token",
+              st == "fail" and cx.token is None and "GCM sign-in = refused 401" in why and "token file = refused 401" in why
+              and "personal-access-tokens" in why and "GITHUB_TOKEN.bat" in why and pat not in why and len(why) <= 300, why)
+        cx = mkctx(tmp, c, work=os.path.join(tmp, "w_tok_r"), api=lambda m, p_, b, t: (200, {"login": EX.OWNER if t == pat else "other"}),
+                   credential=lambda inter: ("ghp_" + "o" * 36, "gcm-any", ""), token_file=tfile(pat))
+        st, why = EX.stage_auth(cx, EX.load_state(cx))
+        check("k6r. GCM sign-in is ANOTHER account + token file is the owner -> done with the token file",
+              st == "done" and cx.token == pat and cx.token_src == "token", (st, why))
+        # NO answer (0) is not a dead sign-in: never swap to the token file, never reject, the same words as before
+        asked.clear()
+        rejected.clear()
+        tf_asked.clear()
+        EX.NET_ERR["why"] = "SSLError: CERTIFICATE_VERIFY_FAILED"
+        cx = mkctx(tmp, c, work=os.path.join(tmp, "w_tok_o"), api=lambda m, p_, b, t: (0, None), credential=cred,
+                   token_file=tfile(pat), interactive=True)
+        st, why = EX.stage_auth(cx, EX.load_state(cx))
+        check("k6o. no answer (0) with a token file present -> the unchanged 'did not answer ... kept' words, token file never asked, "
+              "no reject, no window", st == "fail" and why.startswith("GitHub did not answer this PC (SSLError") and "was kept" in why
+              and not tf_asked and not rejected and asked == [False] and cx.token is None, (st, why, tf_asked, rejected, asked))
+        rejected.clear()
+        cx = mkctx(tmp, c, work=os.path.join(tmp, "w_tok_p"), api=api_tok(pat, user_st=(0, None)), credential=cred,
+                   token_file=tfile(pat))
+        st, why = EX.stage_auth(cx, EX.load_state(cx))
+        check("k6p. GCM refused, then NO answer for the token file -> fail 'kept', not called a dead token, nothing rejected",
+              st == "fail" and "did not answer" in why and "kept" in why and "CERTIFICATE_VERIFY_FAILED" in why and not rejected
+              and cx.token is None and pat not in why, why)
+    finally:
+        EX._reject = real_reject
+        EX.NET_ERR["why"] = ""
+    # k6q: the token works but GitHub hides (404) / refuses (403) the private data repo -> said plainly (the token lacks access)
+    posts = []
+
+    def api_repo(code):
+        def f(method, path, body, token):
+            if path == "/user":
+                return 200, {"login": EX.OWNER}
+            if path == f"/repos/{EX.DATA_REPO}":
+                return code, {"message": "Not Found"}
+            if path == "/user/repos" and method == "POST":
+                posts.append(1)
+                return 403, {"message": "Resource not accessible by personal access token"}
+            return 500, None
+        return f
+    for code in (404, 403):
+        posts.clear()
+        cx = EX.Ctx(root=ROOT, work=os.path.join(tmp, f"w_tok_q{code}"), nt=None, say=lambda t: None, api=api_repo(code),
+                    credential=lambda inter: (pat, "token", ""))
+        sq = EX.load_state(cx)
+        a = EX.stage_auth(cx, sq)
+        r = EX.stage_repo(cx, sq)
+        v = cx.visibility_ok()
+        check(f"k6q{code}. token works but the data repo answers {code} -> plain 'the Olympus PC token lacks access to olympus-data' "
+              "+ where to add it (stage and the pre-push check)",
+              a[0] == "done" and r[0] == "fail" and "lacks access to olympus-data" in r[1] and "personal-access-tokens" in r[1]
+              and str(code) in r[1] and v[0] is False and "lacks access" in v[1] and (posts == [1]) == (code == 404)
+              and len(r[1]) <= 300, (a, r, v, posts))
     # k6e: Python's own request gets no answer -> Windows' curl is asked; the token is in a header FILE, never in the command
     seen = {}
     real_u, real_c = EX._urllib_api, EX._CURL

@@ -9,7 +9,7 @@ places / changes / cancels an order, never arms, never touches NinjaTrader's inc
 
 | # | Step | When it runs | Notes |
 |---|---|---|---|
-| 1 | GitHub sign-in | the click | Git Credential Manager's window opens the FIRST time only (browser or device code, as `dcondax1-wq`). The token stays in Windows' credential store; the export asks git for it each run and keeps it in memory only. |
+| 1 | GitHub sign-in | the click | Git Credential Manager's window opens the FIRST time only (browser or device code, as `dcondax1-wq`). The token stays in Windows' credential store; the export asks git for it each run and keeps it in memory only. If GitHub refuses that sign-in, the PC's saved "Olympus PC" token (tools/bat/GITHUB_TOKEN.bat) is tried next, also in the hourly run. |
 | 2 | Private data repo `dcondax1-wq/olympus-data` | the click | Created PRIVATE if missing. Before EVERY upload GitHub is asked again: private + the owner's. Public / someone else's = nothing is uploaded. |
 | 3 | History add-on (LE_HistoryGuard) into NinjaTrader | outside 01:50-16:00 ET weekdays (any time weekends), flat, NinjaTrader open | NinjaTrader compiles it by itself; proof = its status line with this build id within 10 min. No proof = the file is REMOVED again (or the older copy put back) and LE_TickRec / LE_Feed / LE_DepthRec are checked fresh again. |
 | 4 | 1-minute history request | same | DATA_REQUEST.md: 18 NQ contracts (NQ 12-21 .. NQ 03-26, 2021-10-17 .. 2026-01-09) + the same ES contracts = 272 pieces of <= 14 days, NQ newest first. The add-on asks NinjaTrader's server one piece at a time, outside 02:00-16:05 ET. About 1-2 hours. |
@@ -50,7 +50,11 @@ Lands in gitignored folders: `data/nt_hist/`, `data/nt_hist_es/`, `data/ticks/` 
 
 ## If something fails (the window says which, with one thing to do)
 
-- **Sign-in**: run tools/bat/EXPORT_ALL.bat again at the PC and finish the GitHub window as dcondax1-wq.
+- **Sign-in**: the message lists what was tried (GCM sign-in, token file) and the one fix: no token saved = run tools/bat/EXPORT_ALL.bat
+  again at the PC and finish the GitHub window as dcondax1-wq; token refused = renew the Olympus PC token at
+  github.com/settings/personal-access-tokens and save it with tools/bat/GITHUB_TOKEN.bat.
+- **Token works, data repo hidden (404) / refused (403)**: the Olympus PC token lacks access to olympus-data: add it at
+  github.com/settings/personal-access-tokens (Repository access + Contents: Read and write).
 - **Add-on did not compile** (NinjaTrader may not compile by itself): it was removed again, nothing else changed. Click again in the
   evening; when asked, press F5 in NinjaTrader (New > NinjaScript Editor). Or the manual export: DATA_REQUEST.md section 2
   (Tools > Historical Data > Export, files into `data\nt_hist\`); the click then uploads them.

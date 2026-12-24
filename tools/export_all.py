@@ -11,6 +11,8 @@ data for you to understand orderflow; all of the data... I need trading to work"
 Stages (each resumable; state in data/export_all/state.json, gitignored):
   auth    GitHub sign-in (the PC's Git Credential Manager; a window / device code the FIRST time only). The token is asked from git's
           credential store each run and kept in memory only: never written to a file, never printed (engine/gh_auth.redact).
+          GCM's sign-in refused (or another account) -> the token file of engine/gh_auth ("Olympus PC" token) is tried next, in
+          the click and the hook; a failure names every source tried and the one fix. NO answer (0) never swaps credentials.
   repo    dcondax1-wq/olympus-data: created PRIVATE with the owner's sign-in when missing; private + owner checked again right
           before EVERY push. A public (or foreign) repo = nothing is pushed, ever.
   nt      LE_HistoryGuard (tools/ninjascript) into NinjaTrader's AddOns, NinjaTrader compiles it by itself, PROOF = its status line
@@ -217,7 +219,7 @@ class Ctx:
 
     def __init__(self, root=ROOT, work=None, nt="auto", now=None, sleep=None, flat=None, say=None, interactive=False,
                  remote_url=None, visibility=None, api=None, credential=None, git="git", budget_s=3000.0, hist_dirs=None,
-                 tick_dir=None, depth_dir=None, chronos_dir=None, pcdays_dir=None, run_verdict=None, free=None):
+                 tick_dir=None, depth_dir=None, chronos_dir=None, pcdays_dir=None, run_verdict=None, free=None, token_file=None):
         self.root = root
         self.work = work or work_dir()
         if nt == "auto":
@@ -234,8 +236,10 @@ class Ctx:
         self._visibility = visibility
         self._api = api
         self._credential = credential
+        self._token_file = token_file         # tests: a callable -> the token file's token (None = none saved)
         self.git_bin = git
         self.token = None
+        self.token_src = ""                   # which sign-in stage_auth kept: gcm / gcm-any / token ("" = none yet)
         self.deadline = self.now() + float(budget_s)
         self.hist_nq, self.hist_es = hist_dirs or (os.path.join(root, "data", "nt_hist"), os.path.join(root, "data", "nt_hist_es"))
         self.tick_dir = tick_dir or os.path.join(root, "data", "ticks")
@@ -266,6 +270,8 @@ class Ctx:
         if not self.real_remote:
             return False, "unknown remote"
         st, j = self.api("GET", f"/repos/{DATA_REPO}")
+        if st in (403, 404):
+            return False, _repo_access_words(self.token_src, st)
         if st != 200 or not isinstance(j, dict):
             return False, f"GitHub did not answer for the data repo ({st}{': ' + NET_ERR['why'] if st == 0 and NET_ERR.get('why') else ''})"
         if j.get("private") is not True:
@@ -581,49 +587,136 @@ def _approve(ctx, tok) -> None:
         pass
 
 
+TOKEN_URL = "github.com/settings/personal-access-tokens"
+SRC_WORDS = {"gcm": "GCM sign-in", "gcm-any": "GCM sign-in", "token": "token file", "window": "GitHub window"}
+
+
+def _token_file(ctx):
+    """The token file of engine/gh_auth (the "Olympus PC" token the PC already uses for update / control pushes), or None.
+    In memory only, never printed, never raises. A test that swaps credential() alone reads no real file."""
+    try:
+        if ctx._token_file is not None:
+            return ctx._token_file() or None
+        if ctx._credential is not None:
+            return None
+        from engine import gh_auth
+        return gh_auth.load_token() or None
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def _who(ctx, tok) -> tuple:
+    """(status, json, owner_ok) of GET /user with this token (set as ctx.token)."""
+    ctx.token = tok
+    st, j = ctx.api("GET", "/user")
+    ok = st == 200 and isinstance(j, dict) and str(j.get("login", "")).lower() == OWNER
+    return st, j, ok
+
+
+def _verdict(st, j) -> str:
+    if st == 200 and isinstance(j, dict):
+        return f"another GitHub account (not {OWNER})"
+    return f"refused {st}"
+
+
+def _repo_access_words(src, st) -> str:
+    """Plain words when the sign-in itself works but GitHub hides (404) or refuses (403) the private data repo."""
+    how = "hides" if st == 404 else "refuses"
+    if src == "token":
+        return (f"The token file works, but GitHub {how} the private repo {DATA_REPO} ({st}): the Olympus PC token lacks access to "
+                f"{REPO_NAME}: add it at {TOKEN_URL} (Repository access + Contents: Read and write"
+                + ("; no repo yet = create it Private at github.com/new)" if st == 404 else ")"))
+    return (f"The saved sign-in works, but GitHub {how} the private repo {DATA_REPO} ({st}): run tools/bat/EXPORT_ALL.bat at "
+            f"the PC and sign in as {OWNER}")
+
+
+def _auth_fail(tried) -> str:
+    """The failure line, led by exactly which sources were tried (the phone post shows its first 34 characters), then the ONE
+    fix. Under 300 characters (mark() keeps 300). Never a token."""
+    head = "Tried: " + "; ".join(f"{SRC_WORDS.get(k, k)} = {v}" for k, v in tried) + ". Nothing pushed. "
+    tf = next((v for k, v in tried if k == "token"), "none saved")
+    if tf.startswith("refused") or tf.startswith("same token"):
+        fix = f"Fix: the Olympus PC token is expired or revoked: renew it at {TOKEN_URL} and save it with tools/bat/GITHUB_TOKEN.bat"
+    elif tf.startswith("another"):
+        fix = f"Fix: make the Olympus PC token as {OWNER} at {TOKEN_URL} and save it with tools/bat/GITHUB_TOKEN.bat"
+    else:
+        fix = f"Fix: run tools/bat/EXPORT_ALL.bat at the PC and sign in as {OWNER}"
+    return head + fix
+
+
 def stage_auth(ctx, s) -> tuple:
+    ctx.token_src = ""
     tok, src, why = credential(ctx, False)
     if not tok and ctx.interactive:
         ctx.say("  [..]   GitHub sign-in: a GitHub window opens (once). Sign in as " + OWNER
                 + " (pick the browser, or 'device code' and type the code it shows on github.com/login/device).")
         tok, src, why = credential(ctx, True)
     if not tok:
-        return "fail", "No GitHub sign-in on this PC yet: run tools/bat/EXPORT_ALL.bat again at the PC and finish the GitHub window"
-    ctx.token = tok
-    st, j = ctx.api("GET", "/user")
+        return "fail", ("No GitHub sign-in on this PC yet (tried: GCM sign-in = none saved; token file = none saved): run "
+                        "tools/bat/EXPORT_ALL.bat again at the PC and finish the GitHub window")
+    st, j, ok = _who(ctx, tok)
     if st == 0:
-        # 12-22: NO answer from GitHub is not a dead sign-in: keep the saved one (never 'reject' it) and say why
+        # 12-22: NO answer from GitHub is not a dead sign-in: keep the saved one (never 'reject' it, never swap to another
+        # credential) and say why
         ctx.token = None
         return "fail", ("GitHub did not answer this PC (" + (NET_ERR.get("why") or "no answer") + "). Your GitHub sign-in was kept. "
                         "Check the internet, then run tools/bat/EXPORT_ALL.bat again; still the same = send Claude a photo of this window")
-    if (st != 200 or not isinstance(j, dict)) and ctx.interactive:
+    first, seen, tried = (st, j), {tok}, []
+    if not ok:
+        # 12-23 16:20 ET on the PC (hook run): GitHub refused the Git Credential Manager sign-in and the export failed without
+        # trying the token file the PC already has (the "Olympus PC" token of update / control pushes). Try it next, both runs.
+        if src == "token":
+            tried = [("gcm", "none saved"), ("token", _verdict(st, j))]
+        else:
+            tried = [(src, _verdict(st, j))]
+            t2 = _token_file(ctx)
+            if not t2:
+                tried.append(("token", "none saved"))
+            elif t2 in seen:
+                tried.append(("token", "same token, " + _verdict(st, j)))
+            else:
+                seen.add(t2)
+                st2, j2, ok2 = _who(ctx, t2)
+                if st2 == 0:
+                    ctx.token = None
+                    return "fail", (f"GCM sign-in = {_verdict(st, j)}, then GitHub did not answer this PC for the token file ("
+                                    + (NET_ERR.get("why") or "no answer") + "). Your token file was kept. Check the internet, then "
+                                    "run tools/bat/EXPORT_ALL.bat again; still the same = send Claude a photo of this window")
+                if ok2:
+                    tok, src, st, j, ok = t2, "token", st2, j2, True
+                else:
+                    tried.append(("token", _verdict(st2, j2)))
+    if not ok and first[0] != 200 and ctx.interactive:
         # 2026-12-21 17:15 ET: a DEAD saved sign-in (GitHub said 401) was found first, so the window above never opened, and the
-        # owner's menu-14 sign-in could not replace it (it fetches the PUBLIC code repo: GitHub asks no login). At the PC: forget
-        # the dead one and open the GitHub window now.
-        if src == "gcm" and st in (401, 403):
+        # owner's menu-14 sign-in could not replace it (it fetches the PUBLIC code repo: GitHub asks no login). At the PC (and
+        # the token file did not work either): forget the dead one and open the GitHub window now.
+        if src == "gcm" and first[0] in (401, 403):
             _reject(ctx, tok)
-        ctx.say(f"  [..]   The saved GitHub sign-in is old (GitHub said {st}): a GitHub window opens now. Sign in as " + OWNER
+        ctx.say(f"  [..]   The saved GitHub sign-in is old (GitHub said {first[0]}): a GitHub window opens now. Sign in as " + OWNER
                 + " (pick the browser, or 'device code' and type the code it shows on github.com/login/device).")
         tok2, src2, _why2 = credential(ctx, True)
-        if tok2 and tok2 != tok:
-            tok, src = tok2, src2
-            ctx.token = tok
-            st, j = ctx.api("GET", "/user")
-    if st == 0:
+        if tok2 and tok2 not in seen:
+            seen.add(tok2)
+            st, j, ok = _who(ctx, tok2)
+            if st == 0:
+                ctx.token = None
+                return "fail", ("GitHub did not answer this PC after the sign-in (" + (NET_ERR.get("why") or "no answer")
+                                + "): run tools/bat/EXPORT_ALL.bat again; still the same = send Claude a photo of this window")
+            if ok:
+                tok, src = tok2, src2
+            else:
+                tried.append(("window", _verdict(st, j)))
+        else:
+            tried.append(("window", "no new sign-in"))
+    if not ok:
         ctx.token = None
-        return "fail", ("GitHub did not answer this PC after the sign-in (" + (NET_ERR.get("why") or "no answer")
-                        + "): run tools/bat/EXPORT_ALL.bat again; still the same = send Claude a photo of this window")
-    if st != 200 or not isinstance(j, dict):
-        ctx.token = None
-        return "fail", f"GitHub refused the saved sign-in ({st}): run tools/bat/EXPORT_ALL.bat again at the PC and sign in"
-    if str(j.get("login", "")).lower() != OWNER:
-        ctx.token = None
-        return "fail", ("The GitHub sign-in saved on this PC is another GitHub account (not " + OWNER + "): nothing pushed. "
-                        "Run tools/bat/EXPORT_ALL.bat at the PC and sign in as " + OWNER)
+        return "fail", _auth_fail(tried)
+    ctx.token, ctx.token_src = tok, src
     if src in ("gcm", "gcm-any"):
         _approve(ctx, tok)          # gcm-any: now kept under the owner's name too, found first next time
     s["auth"] = {"src": src, "t": int(ctx.now())}
-    return "done", "GitHub sign-in OK (" + ("saved sign-in" if src in ("gcm", "gcm-any") else "token file") + ")"
+    note = f"; saved sign-in: {_verdict(*first)}" if src == "token" and tried else ""
+    return "done", "GitHub sign-in OK (" + ("saved sign-in" if src in ("gcm", "gcm-any") else "token file") + note + ")"
 
 
 # ------------------------------------------------------------------------------------------------ 2. the private repo
@@ -637,8 +730,12 @@ def stage_repo(ctx, s) -> tuple:
                                                  "has_projects": False, "auto_init": False,
                                                  "description": "Olympus market data export (private, tools/export_all.py)"})
         if cs not in (200, 201):
+            if ctx.token_src == "token":    # a fine-grained token sees 404 for a repo it was not given (and cannot create one)
+                return "fail", _repo_access_words("token", 404)
             return "fail", f"could not create the private data repo ({cs}): the sign-in may lack the repo right"
         ctx.say("  [OK]   Created the PRIVATE repo " + DATA_REPO)
+    elif st == 403:
+        return "fail", _repo_access_words(ctx.token_src, 403)
     elif st != 200:
         return "fail", f"GitHub did not answer for the data repo ({st})"
     ok, why = ctx.visibility_ok()
