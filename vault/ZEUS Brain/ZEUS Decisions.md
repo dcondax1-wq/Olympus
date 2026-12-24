@@ -6,8 +6,16 @@ type: "decisions"
 
 # ZEUS Decisions
 
-> [!question] 0 open
+> [!question] 1 open
 > Answer on the Decide card (Business app). A yes means Claude tests it; nothing live changes without proof.
+
+## Open
+
+> [!question] ATLAS funded 25K: skip a trade when even 1 contract would risk more than 30% of the room (today it always takes 1)?
+> **Why:** Test planned before the run, on the bot's real size code (research/foundry/s-size-live/RESULT.md): almost the same payout odds, far fewer lost accounts.
+> **Impact:** To Jan 29, first payout / account lost in 100: today 55/8, 26/10, 9/32 (Jan-Jun, Jul-Dec, 2021-25 like); with the 30% limit 53/0, 22/0, 9/5. Costs about $3 a month on average over 6 months.
+> Added 2026-12-24 · id `atlas-funded-skip-30`
+> Card: [[Decide atlas-funded-skip-30|open the card note]]
 
 ## Yes
 
