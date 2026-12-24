@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-24",
+ "written_at_et": "2026-12-24 08:44",
+ "read": "Stand aside. Christmas Eve half day: NQ stops at 13:15 ET, so the cash session is under four hours. I am blind on the two things a level trade needs: (1) the NinjaTrader feed has been closed since 12-23 15:10 ET, so the overnight and London high/low and today's price are unknown to me; (2) yesterday's bars also stop at 15:10 with price AT the session high (RTH open 27,768.25, high so far 28,075.75, low 27,700.25, last 28,074.75), so yesterday's true high and close are unknown too. Known levels: prior-week high 28,140.50, 12-21 RTH high 28,333, round 28,000, session low 27,585.25. No Tier-1 news (next: FOMC minutes 12-30 14:00). VIX 15.68, VXN 21.07, both lower. Size: 20-day average RTH range 534 pts. The half days with US stocks open that I can see here ran 0.38x (11-28-2025), 0.40x (12-24-2025), 0.87x (11-27-2026) and 0.97x (an earlier Christmas Eve) of that average, only four days, so I expect a smaller day. What would have changed my mind: a live overnight range and a real prior-day high, with price opening between them; then the usual first-touch fade (rejects about 50%, truly breaks about 25%) would be a fair paper trade.",
+ "bias": "stand_aside",
+ "expected_rth_range_pts": [
+  150,
+  400
+ ],
+ "max_trades": 0,
+ "trades": []
+}

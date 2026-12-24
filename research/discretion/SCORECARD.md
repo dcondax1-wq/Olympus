@@ -1,6 +1,6 @@
 # Discretion scorecard (paper only, 1 MNQ)
 
-Updated 2026-12-23 08:42 ET by `python tools/discretion/scorecard.py`. Each trading day Claude writes a plan before 09:30 ET (`research/discretion/journal/<date>.plan.json`, committed = no hindsight); `tools/discretion/grade.py` grades it on 1-minute bars the next morning. Rules: `tools/discretion/PLAN_FORMAT.md`.
+Updated 2026-12-24 08:43 ET by `python tools/discretion/scorecard.py`. Each trading day Claude writes a plan before 09:30 ET (`research/discretion/journal/<date>.plan.json`, committed = no hindsight); `tools/discretion/grade.py` grades it on 1-minute bars the next morning. Rules: `tools/discretion/PLAN_FORMAT.md`.
 
 ## In plain words
 
@@ -31,3 +31,7 @@ Updated 2026-12-23 08:42 ET by `python tools/discretion/scorecard.py`. Each trad
 | Date | Bias | Range (pts) | Trades | Net $ |
 |---|---|---|---|---|
 | 2026-12-22 | neutral -> hit (down -41) | 450-850 vs 284.25: too high | none filled (1 listed) | $0.00 |
+
+## Not counted
+
+- Not graded yet (bars not in yet): 2026-12-23
