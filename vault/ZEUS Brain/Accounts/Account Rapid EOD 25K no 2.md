@@ -17,9 +17,9 @@ stage: "eval"
 | Plan | MFFU Rapid EOD 25K |
 | Stage | eval |
 | Status | live |
-| Balance | $24,889 |
-| Room left | $869 |
-| To pass | $1,611 |
+| Balance | $24,886 |
+| Room left | $866 |
+| To pass | $1,614 |
 | Target balance | $26,500 |
 | Locked | no |
 | Numbers from | PC last report |

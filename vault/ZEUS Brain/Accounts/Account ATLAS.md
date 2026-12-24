@@ -17,8 +17,8 @@ stage: "funded"
 | Plan | MFFU Builder 25K (funded) |
 | Stage | funded |
 | Status | live |
-| Balance | $25,532 |
-| Room left | $649 |
+| Balance | $25,429 |
+| Room left | $546 |
 | To pass | - |
 | Target balance | - |
 | Locked | no |
@@ -27,7 +27,7 @@ stage: "funded"
 ## Plan
 
 - **bots**: ATLAS
-- **payout**: 1st payout ~Jan 12 (~$707 to you; 8 in 10 runs between Dec 28 and Mar 2) - payday plan 2026-12-18, middle case
+- **payout**: on hold: trading is off until Jan 5 at the earliest (your call); then about 31 in 100 for the first payout by Jan 31 in a 2026-like market, 8 in 100 in a 2021-25-like one
 - **usd_month**: $500
 - **cost**: paid
 

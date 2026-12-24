@@ -17,9 +17,9 @@ stage: "eval"
 | Plan | MFFU Builder 50K |
 | Stage | eval |
 | Status | live |
-| Balance | $51,456 |
-| Room left | $1,377 |
-| To pass | $1,544 |
+| Balance | $51,238 |
+| Room left | $1,159 |
+| To pass | $1,762 |
 | Target balance | $53,000 |
 | Locked | no |
 | Numbers from | PC last report |
@@ -27,7 +27,7 @@ stage: "eval"
 ## Plan
 
 - **bots**: Zlarior only (eval). Once funded: Zlarior + ATLAS
-- **payout**: funded ~Jan 6, 1st payout ~Feb 25 (~$1,600 to you; 8 in 10 runs between Jan 20 and May 24) - payday plan 2026-12-18, middle case
+- **payout**: on hold: trading is off until Jan 5 at the earliest (your call)
 - **usd_month**: $1,200
 - **cost**: paid
 

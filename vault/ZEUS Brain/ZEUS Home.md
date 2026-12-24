@@ -14,11 +14,11 @@ type: "home"
 
 | Account | Plan | Stage | Balance | Room | To pass |
 |---|---|---|---|---|---|
-| [[Account Zlarior\|Zlarior]] | MFFU Builder 50K | eval | $51,456 | $1,377 | $1,544 |
-| [[Account ATLAS\|ATLAS]] | MFFU Builder 25K (funded) | funded | $25,532 | $649 | - |
-| [[Account Rapid EOD 25K\|Rapid EOD 25K]] | MFFU Rapid EOD 25K | eval | $25,231 | $845 | $1,269 |
-| [[Account Rapid EOD 25K no 2\|Rapid EOD 25K #2]] | MFFU Rapid EOD 25K | eval | $24,889 | $869 | $1,611 |
-| [[Account Zlarior 25K no 2\|Zlarior 25K #2]] | MFFU Builder 25K | eval | $25,338 | $457 | $1,162 |
+| [[Account Zlarior\|Zlarior]] | MFFU Builder 50K | eval | $51,238 | $1,159 | $1,762 |
+| [[Account ATLAS\|ATLAS]] | MFFU Builder 25K (funded) | funded | $25,429 | $546 | - |
+| [[Account Rapid EOD 25K\|Rapid EOD 25K]] | MFFU Rapid EOD 25K | eval | $25,238 | $852 | $1,262 |
+| [[Account Rapid EOD 25K no 2\|Rapid EOD 25K #2]] | MFFU Rapid EOD 25K | eval | $24,886 | $866 | $1,614 |
+| [[Account Zlarior 25K no 2\|Zlarior 25K #2]] | MFFU Builder 25K | eval | $25,155 | $274 | $1,345 |
 
 ## This week
 
