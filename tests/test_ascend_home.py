@@ -207,8 +207,8 @@ def node_home8():
     check("b8. today's $: NinjaTrader's realized + open (100 - 15 = 85) like the money line, else the bot's record, else nothing; $0.00 / +$123.40 / −$1,500",
           td[:3] == [85, 3, None] and td[3:] == ["$0.00", "+$123.40", "−$1,500", "+$635"], td)
     nw = o["now"]
-    check("b8. NOW card: 'All 5 armed and flat' + NQ in whole points; bot down -> the fix (BOTS_BACK.bat); in a trade -> who and which side; no model -> waiting, nothing invented",
-          nw[0]["title"] == "All 5 armed and flat" and "NQ 26,917" in nw[0]["sub"] and "BOTS_BACK.bat" in nw[1]["sub"] and nw[1]["tone"] == "bad"
+    check("b8. NOW card: 'All 5 armed and flat' + NQ in whole points; bot down -> the fix (START_BOT.bat: BOTS_BACK leaves a stopped bot unarmed); in a trade -> who and which side; no model -> waiting, nothing invented",
+          nw[0]["title"] == "All 5 armed and flat" and "NQ 26,917" in nw[0]["sub"] and "START_BOT.bat" in nw[1]["sub"] and nw[1]["tone"] == "bad"
           and nw[2]["title"] == "In a trade · Zlarior long" and nw[3]["title"] == "Waiting for the PC report", nw)
     sl = o["slots"]
     check("b8. London row: today's London trade result when the data has it, 'Watched · no trade' only while the PC reports, 'No PC report yet' when it does not; 5 slots, one NOW",

@@ -22,8 +22,8 @@ const str = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u0008\u000b-\
 const within = (p, ms) => Promise.race([Promise.resolve(p).catch(() => null), new Promise((ok) => setTimeout(() => ok(null), ms))]);
 
 // the modules, at the same addresses as the old hub's (one copy of each in the phone's cache)
-export const PATHS = { data: './data.js', answers: './answers.js?v=12', biz: './biz.js?v=b17', brain: './brain.js', assistant: './assistant.js', tools: './tools.js',
-  plancore: '../renaissance/plancore.js', connect: './connect.js?v=4', fixit: './fixit.js?v=6' };
+export const PATHS = { data: './data.js', answers: './answers.js?v=13', biz: './biz.js?v=b17', brain: './brain.js', assistant: './assistant.js', tools: './tools.js',
+  plancore: '../renaissance/plancore.js', connect: './connect.js?v=5', fixit: './fixit.js?v=7' };
 const OK = {
   plancore: (m) => typeof m.todaySummary === 'function' && typeof m.normTasks === 'function',
   data: (m) => typeof m.getFacts === 'function' && typeof m.refresh === 'function',

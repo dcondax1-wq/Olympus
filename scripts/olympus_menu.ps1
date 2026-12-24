@@ -271,6 +271,7 @@ function Invoke-Button1 {
     W '   This opens NinjaTrader, starts the bot and the phone report.' 'White'
     W '   It never arms a real account and never types your phrase.' 'Gray'
     W '   While trading is paused, only the 7-day keep-alive trades.' 'Gray'
+    W '   Did you stop the bot yourself? Then use START_BOT.bat in the bot folder: this button leaves it unarmed.' 'White'
     if (-not (Read-YesNo 'Bring the bot back now?')) { return }
     Invoke-Tool 'tools\bat\BOTS_BACK.bat'
 }

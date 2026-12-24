@@ -55,9 +55,9 @@ MIN25 = 250.0                     # owner 2026-11-23: the FIRST payout at MFFU's
 WEEK = [
     {"date": "2026-12-24", "what": "Christmas Eve: futures stop at 13:15 ET, closed Friday. The PC is off, nothing to do",
      "why": "No trades until Tue Jan 5 (your call). Every account is flat.", "done": False, "auto": True},
-    {"date": "2026-12-28", "what": "Monday, before 3:33 PM ET: double-click BOTS_BACK.bat on the PC",
+    {"date": "2026-12-28", "what": "Monday, before 3:15 PM ET: double-click START_BOT.bat on the PC, type your phrase",
      "why": "MFFU can close an account after 7 days without a trade. Last day Mon Dec 28: ATLAS 25K and Rapid EOD 25K. Last day Tue Dec 29: "
-            "the 50K, 25K #2 and Rapid #2. The bot then places the 1-contract keep-alive by itself.", "done": False},
+            "the 50K, 25K #2 and Rapid #2. Trading stays paused; the bot only places the 1-contract keep-alive. BOTS_BACK.bat is not enough: you stopped the bot, so it comes back unarmed.", "done": False},
     {"date": "2027-01-05", "what": "Decide: trading back on, ATLAS only?",
      "why": "The pause ends Tue Jan 5. Zlarior's strategy (LIT) stays off either way. Nothing starts without your words.", "done": False},
 ]

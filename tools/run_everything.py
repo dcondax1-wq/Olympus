@@ -35,6 +35,10 @@ CLICK = {
           "it opens NinjaTrader, waits for live bars, starts the bot. Log in to NinjaTrader if it asks.",
     "bot": "In the bot folder double-click tools\\bat\\BOTS_BACK.bat (or TRADE_HOME.bat -> M -> 7): it opens NinjaTrader if closed, "
            "waits for live bars, starts the bot.",
+    # a bot HE stopped (or a long-off PC) does not come back armed: Stop clears data/autostart.json and BOTS_BACK never arms a
+    # real account (docs/BOTS_BACK.md). Not armed = no keep-alive. START_BOT never lifts a pause (data/entry_pause.json stays).
+    "start": "In the bot folder double-click START_BOT.bat: it opens NinjaTrader (log in), then you type your live phrase. "
+             "A pause stays on: only the keep-alive trades. (BOTS_BACK.bat does not re-arm a bot you stopped.)",
     "connect": "In NinjaTrader: Connections -> click every connection that is not connected.",
     "reload": "Right-click the MNQ 5-minute chart -> Reload NinjaScript (or remove and re-add LE_BarFeed on it).",
     "autostart": "In NinjaTrader: Connections -> Configure -> tick 'Connect on startup' on every connection -> OK (once; then a "
@@ -156,7 +160,7 @@ def _check(post, now, off_days, hide, code=None) -> dict:
         if today in off_days:
             out.update(pc=f"PC off today (your choice), {heard}", green=False)
             out["issues"].append("PC off (planned)")
-            out["next"] = "Turn the PC on, then " + CLICK["bot"][0].lower() + CLICK["bot"][1:]
+            out["next"] = "Turn the PC on, then " + CLICK["start"][0].lower() + CLICK["start"][1:]
             return out
         out["pc"] = f"PC SILENT, {heard}"
         need("pc", "the PC is not posting")
@@ -191,8 +195,9 @@ def _check(post, now, off_days, hide, code=None) -> dict:
             out.pop("lit_paused", None)
     except Exception:  # noqa: BLE001
         pass
+    stopped = "bot stopped" in off and "bot server down" not in off      # the server answers, the bot stays off: his Stop
     for o in off:
-        need("connect" if o == "NinjaTrader disconnected" else "bot", o)
+        need("connect" if o == "NinjaTrader disconnected" else "start" if stopped else "bot", o)
 
     pv = _d(L.get("pc_verdict"))
     stale = mkt is True and (str(pv.get("code") or "") == "FEED" or "feed_stale" in probs)

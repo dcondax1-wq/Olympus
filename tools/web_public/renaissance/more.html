@@ -194,7 +194,7 @@
 </nav>
 <script src="names.js"></script>
 <script type="module" src="ren-live.js"></script>
-<script type="module" src="../jarvis/answers.js?v=12"></script>
+<script type="module" src="../jarvis/answers.js?v=13"></script>
 <script type="module">/* night-jarvis: the compact holographic HUD (../jarvis/hud.js), fed by this page's live model (ren-live.js 'ren:data') */
 import { mountHud } from '../jarvis/hud.js?v=8';
 try { const h = mountHud(document.getElementById('jhud'), { compact: true }); if (h) window.__jhud = h; } catch (e) { /* the card keeps its ask box */ }
@@ -209,14 +209,14 @@ try { const h = mountHud(document.getElementById('jhud'), { compact: true }); if
     var R = window.REN, bot = (window.OLYMPUS_NAMES || {}).bot || "Zlarior";
     if (!M || !R) return "Still loading your live data. Try again in a few seconds.";
     var planned = M.pc.state === "down" && M.pc.planned;   /* 12-18: a planned PC-off day (pc_off.json) is calm, never a "Heads up" */
-    var pcLine = planned ? " " + M.pc.label + "." : M.pc.state === "down" ? " Heads up: " + M.pc.label + " (at the PC: double-click BOTS_BACK.bat)." : "";
+    var pcLine = planned ? " " + M.pc.label + "." : M.pc.state === "down" ? " Heads up: " + M.pc.label + " (at the PC: double-click START_BOT.bat, type your phrase)." : "";
     if (kind === "trades") { var t = M.trades[0], open = M.trades.filter(function (x) { return x.open; });
       return (open.length ? open.length + " trade" + (open.length === 1 ? " is" : "s are") + " open right now." : "No open trade. Today across your accounts: " + M.today.text + ".") + (t ? " The last one was " + (t.bot === "lit" ? bot : t.who) + " " + t.side + " on " + t.when + ", " + (t.open ? "still open" : R.usd(t.usd, true)) + "." : "") + pcLine; }
     if (kind === "payout") { var a = M.atlas; return a ? (a.toGo > 0 ? "ATLAS shows " + R.usd0(a.balance) + " (MFFU counts from $0). The first payout ($250) unlocks at $1,350, so it is " + R.usd0(a.toGo) + " away." : "ATLAS is at " + R.usd0(a.balance) + ": you can ask MFFU for the first payout now.") : "No ATLAS numbers in the PC report yet."; }
     if (kind === "week") { return M.events.length ? M.events.slice(0, 5).map(function (e) { return e.title.replace(/\s*\(.*\)$/, "") + " " + e.dayLc + " " + e.at; }).join(". ") + "." : "Nothing high-impact this week."; }
     if (kind === "accounts") { return M.accounts.map(function (a) { return a.name + " " + R.usd0(a.balance) + (a.toGo != null ? ", " + R.usd0(a.toGo) + " " + a.goalWord : ""); }).join(". ") + "."; }
     if (kind === "money") { var m = M.money; return "Real money: paid " + R.usd(m.paid) + ", spent " + R.usd(m.spent) + ", net " + R.usd(m.net) + ". Eval and sim profit " + R.usd(m.sim, true) + " is not money until paid out." + (m.drafts.n ? " " + m.drafts.n + " draft expenses (" + R.usd(m.drafts.total) + ") wait for your OK." : ""); }
-    if (kind === "bot") { return bot + ": " + M.pc.label + ". " + (planned ? "Off today on purpose: the bots are not trading, no alarm." : M.pc.state === "down" ? "At the PC, double-click BOTS_BACK.bat (Telegram /restart only reaches a running server, and not 1:50 AM to 4 PM ET on weekdays). Then type your live phrase for the eval yourself." : M.pc.modelState); }
+    if (kind === "bot") { return bot + ": " + M.pc.label + ". " + (planned ? "Off today on purpose: the bots are not trading, no alarm." : M.pc.state === "down" ? "At the PC, double-click START_BOT.bat and type your live phrase yourself (Telegram /restart only reaches a running server, and not 1:50 AM to 4 PM ET on weekdays)." : M.pc.modelState); }
     return null;
   }
   function route(v) {
@@ -248,7 +248,7 @@ try { const h = mountHud(document.getElementById('jhud'), { compact: true }); if
   function deep(q, r) {
     var a = $("ansDeep"); a.hidden = true;
     if (!q || (r && r.private)) return;
-    if (!dbp) dbp = import("../jarvis/deep-brain.js?v=1").catch(function () { dbp = null; return null; });
+    if (!dbp) dbp = import("../jarvis/deep-brain.js?v=2").catch(function () { dbp = null; return null; });
     var my = seq;
     dbp.then(function (D) {
       if (!D || my !== seq) return;
@@ -287,7 +287,7 @@ try { const h = mountHud(document.getElementById('jhud'), { compact: true }); if
      the dashboards' answers (answers.js), the business feeds (biz.js), then the brain (brain.js: every feed, the assistant, the tools, and
      smart mode with his own free key, localStorage 'jarvis.smart', this phone only). Loaded at once; until it is there the dashboards answer. */
   var bp = null;
-  function brainGo() { if (!bp) bp = import("../jarvis/chain.js?v=10").then(function (m) { pill(); return m; }, function () { return null; }); return bp; }
+  function brainGo() { if (!bp) bp = import("../jarvis/chain.js?v=11").then(function (m) { pill(); return m; }, function () { return null; }); return bp; }
   function J1() { return window.JARVIS_SMART || null; }
   function st() { var J = J1(); try { return J ? J.status() : null; } catch (e) { return null; } }
   /* the earlier answers (this visit, kept for the session on this phone only): newest first, 5 shown, a tap opens one in full */

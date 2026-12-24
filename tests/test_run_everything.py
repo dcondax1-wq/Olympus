@@ -103,6 +103,16 @@ def test_cases():
     on = run(s)
     check("e. a silent PC on a planned off day reads 'PC off today (your choice)'; any other day = BOTS_BACK",
           off["pc"].startswith("PC off today (your choice)") and on["pc"].startswith("PC SILENT") and on["next"] == R.CLICK["pc"], (off, on))
+    check("e. a planned off day's click is START_BOT.bat (his Stop cleared the armed state; BOTS_BACK never arms a real account)",
+          "START_BOT.bat" in off["next"] and off["next"].startswith("Turn the PC on") and "I ACCEPT" not in off["next"], off["next"])
+    b = copy.deepcopy(d)
+    b["pc"]["running"] = False
+    b["reporter"].update(server=True, nt=False, problems=["bot_stopped", "nt_down"])
+    rb = run(b)
+    dn = copy.deepcopy(d)
+    dn["reporter"].update(server=False, problems=["bot_down"])
+    check("e. the server answers but the bot is stopped -> START_BOT.bat, one click; the server down (a crash) -> BOTS_BACK.bat",
+          rb["next"] == R.CLICK["start"] and R.CLICK["bot"] not in rb["then"] and run(dn)["next"] == R.CLICK["bot"], (rb, run(dn)["next"]))
     n = copy.deepcopy(d)
     n["reporter"]["nt"] = False
     rn = run(n)

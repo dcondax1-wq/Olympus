@@ -204,8 +204,8 @@ export function analyze(I) {
     if (late) add('pc_late', 'warn', 'PC', '', G(`The PC's check-in is late: last heard ${ago(age)}, its next post was due ${span(Math.max(60, num(light.over) || 0))} ago.`, [], `PC check-in late (heard ${ago(age)})`), '', { fix: STEP.wait });
     if (off.includes('stopped')) {
       const why = Array.isArray(core.stop) ? scrub(core.stop[1], 80) : '';
-      add('bot_stopped', 'bad', 'Bot', '', G(`The bot is stopped on the PC${why ? ` (${why})` : ''}, so no account can trade.`, ['If you stopped it on purpose, nothing to do. To bring it back: ' + STEP.restart.charAt(0).toLowerCase() + STEP.restart.slice(1)], 'bot stopped on the PC'));
-    } else if (off.includes('bot stopped')) add('bot_stopped', 'bad', 'Bot', '', G('The bot server runs, but the bot is stopped, so no account can trade.', [STEP.restart], 'bot stopped (server running)'));
+      add('bot_stopped', 'bad', 'Bot', '', G(`The bot is stopped on the PC${why ? ` (${why})` : ''}, so no account can trade.`, ['If you stopped it on purpose, nothing to do. To bring it back: ' + STEP.restart.charAt(0).toLowerCase() + STEP.restart.slice(1) + ' If it stays off, ask Claude for the next click.'], 'bot stopped on the PC'));
+    } else if (off.includes('bot stopped')) add('bot_stopped', 'bad', 'Bot', '', G('The bot server runs, but the bot is stopped, so no account can trade.', [STEP.restart + ' A bot you stopped yourself stays off after that: ask Claude for the next click.'], 'bot stopped (server running)'));
     if (off.includes('bot server down')) add('bot_down', 'bad', 'Bot', '', G('The bot server on the PC is not answering, so no account can trade.', [STEP.restart], 'bot server not answering'));
     if (ntClosed) add('nt_closed', mkt === false ? 'warn' : 'bad', 'NinjaTrader', '', G(mkt === false ? `NinjaTrader is closed on the PC. The market is closed too${re ? ` (NQ reopens ${re})` : ''}, so nothing is missed yet.` : 'NinjaTrader is closed on the PC, so no order can go out.',
       [STEP.ntOpen], mkt === false ? 'NinjaTrader closed (market closed)' : 'NinjaTrader closed in the session'));
@@ -465,7 +465,7 @@ function profitOf(L, m, id) {
 
 /* ------------------------------------------------------------------------------------------------ the browser's sources */
 let renP = null;
-const ren = () => { if (!renP) renP = (typeof window !== 'undefined' && window.REN && window.REN.model ? Promise.resolve(window.REN) : import('../renaissance/ren-live.js?v=d13').catch(() => null)); return renP; };
+const ren = () => { if (!renP) renP = (typeof window !== 'undefined' && window.REN && window.REN.model ? Promise.resolve(window.REN) : import('../renaissance/ren-live.js?v=d14').catch(() => null)); return renP; };
 /** the dashboards' live model + its raw sources (home, the PC's lite post, pc_off.json): the page's copy (<= 2 min old), else a fresh load */
 async function defModel() {
   const R = await ren(); if (!R || !R.last) return null;
