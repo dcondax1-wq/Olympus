@@ -204,6 +204,11 @@ def part_c():
       const old = Z.pcLine(BM, BM.pick({{ site: copy, plan }}, now), now), never = Z.pcLine(BM, BM.pick({{ plan }}, now), now);
       out({{ rows, fresh, old, never }});
     """)
+    r3 = node("""const T = Date.parse('2026-12-24T14:33:00Z') / 1000, bad = { silent: true, stopped: false, level: 'bad', text: 'PC SILENT: x. On the PC: STOP BOT, then START BOT.' };
+      out([Z.plannedPc(bad, ['2026-12-24'], T), Z.plannedPc(Object.assign({}, bad, { silent: false, stopped: true }), ['2026-12-24'], T), Z.plannedPc(bad, ['2026-12-23'], T), Z.plannedPc(bad, null, T), Z.plannedPc({ silent: false, stopped: false, text: 'ok' }, ['2026-12-24'], T)])""")
+    check("c. a day he switched the PC off (pc_off.json) is calm, never START BOT; any other day stays red; a reporting PC is untouched",
+          isinstance(r3, list) and all(not x["silent"] and x.get("planned") and "START BOT" not in x["text"] for x in r3[:2])
+          and r3[2]["silent"] and r3[3]["silent"] and "START BOT" in r3[2]["text"] and r3[4]["text"] == "ok", r3)
     rows = {x["key"]: x for x in r2.get("rows") or []}
     z, a, f = rows.get("zlarior") or {}, rows.get("atlas") or {}, rows.get("fresh25") or {}
     check("c. rows matched by PC id: Zlarior 50K eval, ATLAS funded, the 25K #2 eval on its OWN row; the two Rapids (live in the plan since 12-18, this PC post has no row for them) show with no balance; no BLITZ",
@@ -281,6 +286,7 @@ def part_d():
             p2.route("**/ntfy.sh/**", lambda r: r.fulfill(status=200, body=""))
             p2.route("**/board/board.json*", lambda r: r.fulfill(status=200, content_type="application/json", body=json.dumps(stale)))
             p2.route("**/hub/learned.json*", lambda r: r.fulfill(status=404, body=""))
+            p2.route("**/pc_off.json*", lambda r: r.fulfill(status=200, content_type="application/json", body='{"v": 1, "days": []}'))   # not a planned PC-off day
             p2.goto(base)
             p2.wait_for_function("window.ZEUS_PAGE && window.ZEUS_PAGE.ready")
             pc2 = p2.evaluate("(() => { const b = document.getElementById('pc'); return { cls: b.className, t: b.textContent, bg: getComputedStyle(b).backgroundColor, role: b.getAttribute('role') }; })()")

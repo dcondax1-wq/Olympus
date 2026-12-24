@@ -106,6 +106,9 @@ import(process.argv[2]).then((C) => {
   // the MFFU clock (ET); 2026-11-17 is a Tuesday (EST = UTC-5)
   const at = (iso) => C.flatClock(Date.parse(iso) / 1000);
   o.clock = ['2026-11-17T21:09:00Z', '2026-11-17T21:10:00Z', '2026-11-17T22:59:00Z', '2026-11-17T23:00:00Z', '2026-11-20T21:10:00Z', '2026-11-21T15:00:00Z', '2026-11-22T22:59:00Z', '2026-11-22T23:00:00Z', '2026-11-17T14:00:00Z'].map((x) => { const c = at(x); return [c.code, c.open, c.text]; });
+  // CME half days and holidays (12-24: the page said "Flat by 16:10 ET" on a day that stops at 13:15)
+  o.hol = ['2026-12-23T23:30:00Z', '2026-12-24T14:33:00Z', '2026-12-24T18:12:00Z', '2026-12-24T23:30:00Z', '2026-12-25T15:00:00Z', '2026-12-27T23:30:00Z', '2026-12-31T22:00:00Z', '2027-01-18T19:00:00Z', '2027-01-18T23:30:00Z'].map((x) => { const c = at(x); return [c.code, c.open, c.text]; });
+  o.cal = [C.HALTS, C.SHUT];
   o.session = ['2026-11-07T19:30:00Z', '2026-11-13T23:30:00Z', '2026-11-17T23:59:00Z', '2026-11-17T15:00:00Z'].map((x) => C.sessionDay(C.etParts(Date.parse(x) / 1000)));
   // home.json rows merge in, the same trade is not counted twice, BLITZ is dropped
   const T0 = 1794240000;
@@ -179,6 +182,18 @@ def test_rules():
           [x[0] for x in k] == ["open", "closed", "closed", "evening", "weekend", "weekend", "weekend", "evening", "open"]
           and "Flat by 16:10 ET (in 1 minute)" in k[0][2] and "no orders 16:10-18:00 ET" in k[1][2] and "(in 1 minute)" in k[2][2] and "Sunday 18:00 ET" in k[4][2]
           and "(in 1 minute)" in k[6][2] and k[8][2].startswith("Open. Flat by 16:10 ET (in 7 hours 10 minutes)"), k)
+    hol = o["hol"]
+    check("b. half days and holidays: Christmas Eve = flat by 13:10 ET (halt 13:15), then closed until Sunday 18:00; Dec 25 closed; MLK flat rule, open again 18:00",
+          [x[0] for x in hol] == ["evening", "half", "holiday", "holiday", "holiday", "evening", "holiday", "holiday", "evening"]
+          and "Flat by 13:10 ET tomorrow" in hol[0][2] and "stops at 13:15 ET. Flat by 13:10 ET (in 3 hours 37 minutes)" in hol[1][2]
+          and all("Sunday 18:00 ET" in hol[i][2] and hol[i][1] is False for i in (2, 3, 4, 6)) and "until 18:00 ET (in 4 hours)" in hol[7][2], hol)
+    import datetime as _dt
+    from engine import cme_calendar as _cal
+    days = [_dt.date(2026, 12, 1) + _dt.timedelta(i) for i in range(396)]
+    days = [x for x in days if x.weekday() < 5]
+    check("b. the page's early-close and closed days = engine/cme_calendar.py, Dec 2026 - Dec 2027",
+          o["cal"][0] == {str(x): _cal.early_close(x) for x in days if _cal.early_close(x) and not _cal.full_closure(x)}
+          and o["cal"][1] == [str(x) for x in days if _cal.full_closure(x)], o["cal"])
     check("b. the PC's trades land on their futures session day: Saturday -> Monday, Friday 18:30 ET -> Monday, Tuesday 18:59 ET -> Wednesday, Tuesday 10:00 -> Tuesday",
           o["session"] == ["2026-11-09", "2026-11-16", "2026-11-18", "2026-11-17"], o["session"])
     check("b. home.json rows join the file: the PC's copy of a file trade is not counted twice, an open trade is not a closed one, BLITZ is dropped",

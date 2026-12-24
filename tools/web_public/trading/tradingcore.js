@@ -8,7 +8,7 @@
 //   daily(rows) / months(rows) / monthGrid(ym, rows)   the calendar (weekdays only: the bots trade Mon-Fri)
 //   stats(rows, from, to) / halves(rows)               trades/week, win %, PF, avg win / loss $, best / worst day, max DD $, streaks; 2026 H1 vs H2
 //   hours(rows) / weekdays(rows)      the time-of-day and weekday bars;  equity(rows) the curve per bot
-//   flatClock(nowS)                   MFFU: flat by 16:10 ET, no orders 16:10-18:00 ET, weekend closed Fri 16:10 - Sun 18:00
+//   flatClock(nowS)                   MFFU: flat by 16:10 ET (half days: 5 min before the halt), no orders 16:10-18:00 ET, weekend closed Fri 16:10 - Sun 18:00
 //   todayCards(A, rows, home, nowS) / rulesCheck(A, rows, rules, biz) / twins(rows) / lastLive(rows, ages)
 export const BOTS = { LIT: { bot: 'LIT', acct: 'zlarior', ak: 'z50k', name: 'Zlarior', plan: 'builder_50k', size: '50K' }, ATLAS: { bot: 'ATLAS', acct: 'atlas', ak: 'atlas25f', name: 'ATLAS', plan: 'builder_25k', size: '25K' } };
 const mainLive = (r, bot) => r.src === 'live' && r.bot === bot && (r.ak || BOTS[bot].ak) === BOTS[bot].ak;   // the bot's own account (the cards' account)
@@ -314,18 +314,37 @@ export function equityPath(eq, w, h, pad) {
 }
 
 // ------------------------------------------------------------------------------------------------ the MFFU clock
-/** MFFU trading hours: flat by 16:10 ET (no orders 16:10-18:00 ET), reopens 18:00 ET; weekend Fri 16:10 - Sun 18:00. Holidays are not in here. */
+/** CME days that end early (minutes after 00:00 ET) or stay shut, copied from engine/cme_calendar.py for Dec 2026 - Dec 2027 (tests/test_trading_page.py compares them) */
+export const HALTS = { '2026-12-24': 795, '2027-01-18': 780, '2027-02-15': 780, '2027-03-26': 555, '2027-05-31': 780, '2027-06-18': 780, '2027-07-05': 780, '2027-09-06': 780, '2027-11-25': 780, '2027-11-26': 795 };
+export const SHUT = ['2026-12-25', '2027-01-01', '2027-12-24'];
+const HALT_LEAD = 5;                                     // flat this many minutes before an early halt (engine/cme_calendar.FLAT_BEFORE_HALT)
+const hmOf = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+/** does a trading day exist on this date (weekday, not a full closure) */
+const trades = (day) => { const w = wdOf(day); return w >= 1 && w <= 5 && !SHUT.includes(day); };
+/** the next 18:00 ET open at or after this moment: the evening before the next trading day. mins = from now, day = the evening's date */
+function nextOpen(p) {
+  for (let i = 0; i < 12; i++) { const eve = addDays(p.day, i); if ((i || p.mod < OPEN_MOD) && trades(addDays(eve, 1))) return { eve, mins: i * 1440 + OPEN_MOD - p.mod, i }; }
+  return null;
+}
+const openWords = (o, p) => (o ? `${o.i ? DAYS[wdOf(o.eve)] + ' ' : ''}18:00 ET (in ${inWords(o.mins)})` : 'the next session');
+/** MFFU trading hours: flat by 16:10 ET (no orders 16:10-18:00 ET), reopens 18:00 ET; weekend Fri 16:10 - Sun 18:00. On a CME half day flat = 5 min before the halt. */
 export function flatClock(nowS) {
   const p = etParts(nowS); if (!p) return { open: null, code: 'unknown', text: 'The ET clock is not readable on this device.', hm: '' };
-  const wd = p.wd, mod = p.mod;
-  const toFlat = FLAT_MOD - mod, toOpen = OPEN_MOD - mod;
-  if (wd === 6 || (wd === 5 && mod >= FLAT_MOD) || (wd === 0 && mod < OPEN_MOD)) {
-    const mins = wd === 0 ? toOpen : wd === 6 ? 1440 - mod + OPEN_MOD : 1440 - mod + 1440 + OPEN_MOD;
-    return { open: false, code: 'weekend', hm: p.hm, text: `Weekend: closed. No orders until Sunday 18:00 ET (in ${inWords(mins)}).` };
+  const mod = p.mod, halt = HALTS[p.day], flat = halt ? halt - HALT_LEAD : FLAT_MOD, o = nextOpen(p);
+  const today = trades(p.day), eve = mod >= OPEN_MOD && trades(addDays(p.day, 1));
+  if (eve) {
+    const d1 = addDays(p.day, 1), h1 = HALTS[d1], f1 = h1 ? h1 - HALT_LEAD : FLAT_MOD;
+    return { open: true, code: 'evening', hm: p.hm, text: `Open (evening session). Flat by ${hmOf(f1)} ET tomorrow (in ${inWords(1440 - mod + f1)}).${h1 ? ` Half day: the market stops at ${hmOf(h1)} ET.` : ''}` };
   }
-  if (mod >= FLAT_MOD && mod < OPEN_MOD) return { open: false, code: 'closed', hm: p.hm, text: `Closed: no orders 16:10-18:00 ET. Reopens at 18:00 ET (in ${inWords(toOpen)}).` };
-  if (mod >= OPEN_MOD) return { open: true, code: 'evening', hm: p.hm, text: `Open (evening session). Flat by 16:10 ET tomorrow (in ${inWords(1440 - mod + FLAT_MOD)}).` };
-  return { open: true, code: 'open', hm: p.hm, text: `Open. Flat by 16:10 ET (in ${inWords(toFlat)}). After that, no orders until 18:00 ET.` };
+  if (today && mod < flat) {
+    if (halt) return { open: true, code: 'half', hm: p.hm, text: `Half day: the market stops at ${hmOf(halt)} ET. Flat by ${hmOf(flat)} ET (in ${inWords(flat - mod)}). It reopens ${openWords(o, p)}.` };
+    return { open: true, code: 'open', hm: p.hm, text: `Open. Flat by 16:10 ET (in ${inWords(FLAT_MOD - mod)}). After that, no orders until ${o && o.i ? DAYS[wdOf(o.eve)] + ' ' : ''}18:00 ET.` };
+  }
+  const wd = p.wd;
+  if (SHUT.includes(p.day) || (today && (halt || (o && o.i && wd !== 5)))) return { open: false, code: 'holiday', hm: p.hm, text: `Closed for the holiday. No orders until ${openWords(o, p)}.` };
+  if (wd === 6 || wd === 0 || wd === 5) return { open: false, code: 'weekend', hm: p.hm, text: `Weekend: closed. No orders until ${openWords(o, p)}.` };
+  return { open: false, code: 'closed', hm: p.hm, text: `Closed: no orders 16:10-18:00 ET. Reopens at ${openWords(o, p)}.` };
 }
 
 // ------------------------------------------------------------------------------------------------ the sections
