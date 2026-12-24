@@ -1,8 +1,8 @@
 {
- "made": "2026-12-23T01:50",
- "bars_to": "2026-12-22",
+ "made": "2026-12-24T01:51",
+ "bars_to": "2026-12-23",
  "pc_days_pulled": 61,
- "last_day": "2026-12-22",
+ "last_day": "2026-12-23",
  "totals_usd_by_kind": {
   "MISSED": 1416.21,
   "ONE_POSITION": 101.8,
@@ -748,6 +748,27 @@
      "bot": "ATLAS",
      "side": "LONG",
      "detail": "ATLAS MACD combo lane: live 1 micros (the ATLAS twin STOP -1.029R)"
+    }
+   ]
+  },
+  {
+   "account": "z50k",
+   "day": "2026-12-23",
+   "twin_trades": 1,
+   "twin_usd": 0.0,
+   "live_trades": 0,
+   "live_usd": 0.0,
+   "gap_usd": 0.0,
+   "diffs": [
+    {
+     "account": "z50k",
+     "day": "2026-12-23",
+     "when": "Wed Dec 23 03:16",
+     "kind": "MISSED",
+     "usd": -0.0,
+     "bot": "LIT",
+     "side": "SHORT",
+     "detail": "MISSED: no live row found (pull data/pc_days to see the bot's 'why no trade')"
     }
    ]
   }

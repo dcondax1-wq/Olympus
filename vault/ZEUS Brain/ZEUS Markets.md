@@ -7,13 +7,13 @@ type: "markets"
 # ZEUS Markets
 
 > [!abstract] What Olympus learned about the market
-> 86 Scout facts from 8 sources · 13 Data hubs. Rebuilt every night.
+> 88 Scout facts from 8 sources · 13 Data hubs. Rebuilt every night.
 
 ## Scout, the crawler (one note per source)
 
 - [[Scout Filings|Filings]]: 42 facts
 - [[Scout Fed|Fed]]: 4 facts
-- [[Scout Yields|Yields]]: 8 facts
+- [[Scout Yields|Yields]]: 10 facts
 - [[Scout NQ|NQ]]: 8 facts
 - [[Scout Jobs and CPI|Jobs and CPI]]: 4 facts
 - [[Scout Earnings|Earnings]]: 8 facts
@@ -23,17 +23,17 @@ type: "markets"
 ## The Data hubs (what each learned)
 
 - [[Hub News reactions|News reactions]] (as of 2026-12-22)
-- [[Hub Liquidity map|Liquidity map]] (as of 2026-12-22)
+- [[Hub Liquidity map|Liquidity map]] (as of 2026-12-23)
 - [[Hub Gamma field|Gamma field]] (as of 2026-12-22)
 - [[Hub Twins (trade memory)|Twins (trade memory)]] (as of 2026-12-22)
 - [[Hub Twin days|Twin days]] (as of 2026-12-22)
 - [[Hub Day plan|Day plan]] (as of 2026-12-22)
 - [[Hub Grades (how the hubs did)|Grades (how the hubs did)]] (as of 2026-12-22)
-- [[Hub Rates and Fed|Rates and Fed]] (as of 2026-12-22)
-- [[Hub Earnings radar|Earnings radar]] (as of 2026-12-22)
+- [[Hub Rates and Fed|Rates and Fed]] (as of 2026-12-23)
+- [[Hub Earnings radar|Earnings radar]] (as of 2026-12-23)
 - [[Hub Cross-market and regime|Cross-market and regime]] (as of 2026-12-22)
 - [[Hub Edge (setup context)|Edge (setup context)]] (as of 2026-12-22)
 - [[Hub Order flow|Order flow]] (as of 2026-12-21)
-- [[Hub Before the bell|Before the bell]] (as of 2026-12-22)
+- [[Hub Before the bell|Before the bell]] (as of 2026-12-23)
 
 Release types: [[ZEUS News]] · Back to [[ZEUS Home]]

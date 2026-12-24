@@ -2,7 +2,7 @@
  "id": "foundry_forward3_cg1",
  "start": "2026-12-23",
  "data_complete_through": "2026-12-22",
- "asof": "2026-12-23T03:35:07+00:00",
+ "asof": "2026-12-24T01:52:58+00:00",
  "risk_usd": 250.0,
  "costs": "$1.90 per micro round trip + 1 tick slippage every fill (harness.simulate, eod 15:55)",
  "decision": {

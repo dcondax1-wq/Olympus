@@ -3,8 +3,8 @@
  "kind": "weekahead",
  "start": "2026-11-30",
  "end": "2026-12-04",
- "made": "2026-12-23 01:53 UTC",
- "bars_to": 1797976500,
+ "made": "2026-12-24 01:54 UTC",
+ "bars_to": 1798056600,
  "paper_only": true,
  "note": "A plan to read: nothing here changes a bot, a size or an account.",
  "days": [
@@ -59,8 +59,8 @@
    "name": "LIT (Zlarior)",
    "emoji": "⚡",
    "state": "ok",
-   "need": "5m ATR now 20.82 pts; a stop over 80 pts is skipped. A sweep + 5m CISD needs a stop of 8-80 pts.",
-   "atr": 20.82,
+   "need": "5m ATR now 15.54 pts; a stop over 80 pts is skipped. A sweep + 5m CISD needs a stop of 8-80 pts.",
+   "atr": 15.54,
    "cap": 80.0
   },
   {
@@ -68,8 +68,8 @@
    "name": "ATLAS",
    "emoji": "🏛️",
    "state": "ok",
-   "need": "Trend says shorts only: waits for a pullback to the 5m EMA 50, a swept swing and a 5m close back",
-   "side": "short"
+   "need": "Trend says longs only: waits for a pullback to the 5m EMA 50, a swept swing and a 5m close back",
+   "side": "long"
   },
   {
    "id": "poseidon",

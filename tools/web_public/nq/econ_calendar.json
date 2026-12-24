@@ -1,9 +1,9 @@
 {
  "v": 1,
  "kind": "econ-calendar",
- "built": "2026-12-22 20:54 ET",
- "from": "2026-12-22",
- "to": "2027-01-04",
+ "built": "2026-12-23 20:55 ET",
+ "from": "2026-12-23",
+ "to": "2027-01-05",
  "tz": "ET",
  "sources": {
   "events_csv": {
@@ -32,14 +32,6 @@
   }
  },
  "events": [
-  {
-   "date": "2026-12-22",
-   "time": "10:00",
-   "title": "CB Consumer Confidence",
-   "kind": "other",
-   "impact": "medium",
-   "src": "ForexFactory week calendar"
-  },
   {
    "date": "2026-12-23",
    "time": "08:30",

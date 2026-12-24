@@ -1,9 +1,144 @@
 {
  "v": 1,
  "kind": "nq-replay-index",
- "from": "2026-10-29",
- "to": "2026-12-02",
+ "from": "2026-11-19",
+ "to": "2026-12-23",
  "days": [
+  {
+   "day": "2026-12-23",
+   "bars": 255,
+   "trades": 1,
+   "setups": 7,
+   "lit_usd": 1.8,
+   "atlas_usd": 0,
+   "events": 11
+  },
+  {
+   "day": "2026-12-22",
+   "bars": 276,
+   "trades": 2,
+   "setups": 4,
+   "lit_usd": 0,
+   "atlas_usd": 236.75,
+   "events": 8
+  },
+  {
+   "day": "2026-12-21",
+   "bars": 276,
+   "trades": 2,
+   "setups": 10,
+   "lit_usd": -219.8,
+   "atlas_usd": -256.25,
+   "events": 16
+  },
+  {
+   "day": "2026-12-18",
+   "bars": 276,
+   "trades": 2,
+   "setups": 5,
+   "lit_usd": -155.4,
+   "atlas_usd": 0.23,
+   "events": 11
+  },
+  {
+   "day": "2026-12-17",
+   "bars": 276,
+   "trades": 2,
+   "setups": 4,
+   "lit_usd": -119.8,
+   "atlas_usd": -256.25,
+   "events": 10
+  },
+  {
+   "day": "2026-12-16",
+   "bars": 276,
+   "trades": 0,
+   "setups": 6,
+   "lit_usd": 0,
+   "atlas_usd": 0,
+   "events": 6
+  },
+  {
+   "day": "2026-12-15",
+   "bars": 276,
+   "trades": 2,
+   "setups": 7,
+   "lit_usd": 3.0,
+   "atlas_usd": 0.23,
+   "events": 13
+  },
+  {
+   "day": "2026-12-14",
+   "bars": 276,
+   "trades": 0,
+   "setups": 3,
+   "lit_usd": 0,
+   "atlas_usd": 0,
+   "events": 3
+  },
+  {
+   "day": "2026-12-11",
+   "bars": 276,
+   "trades": 0,
+   "setups": 6,
+   "lit_usd": 0,
+   "atlas_usd": 0,
+   "events": 6
+  },
+  {
+   "day": "2026-12-10",
+   "bars": 276,
+   "trades": 0,
+   "setups": 9,
+   "lit_usd": 0,
+   "atlas_usd": 0,
+   "events": 9
+  },
+  {
+   "day": "2026-12-09",
+   "bars": 276,
+   "trades": 2,
+   "setups": 5,
+   "lit_usd": 0,
+   "atlas_usd": -509.07,
+   "events": 9
+  },
+  {
+   "day": "2026-12-08",
+   "bars": 276,
+   "trades": 1,
+   "setups": 8,
+   "lit_usd": 0,
+   "atlas_usd": -253.75,
+   "events": 10
+  },
+  {
+   "day": "2026-12-07",
+   "bars": 276,
+   "trades": 0,
+   "setups": 5,
+   "lit_usd": 0,
+   "atlas_usd": 0,
+   "events": 5
+  },
+  {
+   "day": "2026-12-04",
+   "bars": 276,
+   "trades": 1,
+   "setups": 7,
+   "lit_usd": 0,
+   "atlas_usd": 496.75,
+   "events": 9
+  },
+  {
+   "day": "2026-12-03",
+   "bars": 276,
+   "trades": 1,
+   "setups": 4,
+   "lit_usd": -211.8,
+   "atlas_usd": 0,
+   "events": 8
+  },
   {
    "day": "2026-12-02",
    "bars": 276,
@@ -82,7 +217,7 @@
    "trades": 1,
    "setups": 9,
    "lit_usd": 0,
-   "atlas_usd": 1658.65,
+   "atlas_usd": 1690.62,
    "events": 11
   },
   {
@@ -93,141 +228,6 @@
    "lit_usd": 0,
    "atlas_usd": 0,
    "events": 6
-  },
-  {
-   "day": "2026-11-18",
-   "bars": 276,
-   "trades": 1,
-   "setups": 5,
-   "lit_usd": 0,
-   "atlas_usd": -261.0,
-   "events": 7
-  },
-  {
-   "day": "2026-11-17",
-   "bars": 276,
-   "trades": 1,
-   "setups": 5,
-   "lit_usd": 0,
-   "atlas_usd": 1716.38,
-   "events": 7
-  },
-  {
-   "day": "2026-11-16",
-   "bars": 276,
-   "trades": 1,
-   "setups": 10,
-   "lit_usd": -128.9,
-   "atlas_usd": 0,
-   "events": 14
-  },
-  {
-   "day": "2026-11-13",
-   "bars": 276,
-   "trades": 2,
-   "setups": 9,
-   "lit_usd": 0,
-   "atlas_usd": -257.77,
-   "events": 13
-  },
-  {
-   "day": "2026-11-12",
-   "bars": 276,
-   "trades": 1,
-   "setups": 7,
-   "lit_usd": 0,
-   "atlas_usd": -254.75,
-   "events": 9
-  },
-  {
-   "day": "2026-11-11",
-   "bars": 276,
-   "trades": 2,
-   "setups": 6,
-   "lit_usd": -41.9,
-   "atlas_usd": -254.25,
-   "events": 12
-  },
-  {
-   "day": "2026-11-10",
-   "bars": 276,
-   "trades": 2,
-   "setups": 6,
-   "lit_usd": -230.8,
-   "atlas_usd": -256.18,
-   "events": 12
-  },
-  {
-   "day": "2026-11-09",
-   "bars": 276,
-   "trades": 0,
-   "setups": 4,
-   "lit_usd": 0,
-   "atlas_usd": 0,
-   "events": 4
-  },
-  {
-   "day": "2026-11-06",
-   "bars": 276,
-   "trades": 1,
-   "setups": 8,
-   "lit_usd": 0,
-   "atlas_usd": -257.33,
-   "events": 10
-  },
-  {
-   "day": "2026-11-05",
-   "bars": 276,
-   "trades": 0,
-   "setups": 5,
-   "lit_usd": 0,
-   "atlas_usd": 0,
-   "events": 5
-  },
-  {
-   "day": "2026-11-04",
-   "bars": 276,
-   "trades": 0,
-   "setups": 5,
-   "lit_usd": 0,
-   "atlas_usd": 0,
-   "events": 5
-  },
-  {
-   "day": "2026-11-03",
-   "bars": 276,
-   "trades": 3,
-   "setups": 7,
-   "lit_usd": 27.6,
-   "atlas_usd": 237.42,
-   "events": 15
-  },
-  {
-   "day": "2026-11-02",
-   "bars": 276,
-   "trades": 0,
-   "setups": 10,
-   "lit_usd": 0,
-   "atlas_usd": 0,
-   "events": 10
-  },
-  {
-   "day": "2026-10-30",
-   "bars": 276,
-   "trades": 0,
-   "setups": 5,
-   "lit_usd": 0,
-   "atlas_usd": 0,
-   "events": 5
-  },
-  {
-   "day": "2026-10-29",
-   "bars": 276,
-   "trades": 0,
-   "setups": 7,
-   "lit_usd": 0,
-   "atlas_usd": 0,
-   "events": 7
   }
  ]
 }
