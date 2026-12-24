@@ -60,7 +60,7 @@ def test_static():
         by.setdefault(e["kind"], []).append(e)
     check("a. events.json: every event has an ISO date, a valid kind and impact and a verify flag; times are HH:MM; the undated ones carry NO date and verify true (never guessed)",
           all(re.match(r"^\d{4}-\d{2}-\d{2}$", e["date"]) and e["impact"] in ("high", "med", "low") and isinstance(e["verify"], bool) and (e["time"] is None or re.match(r"^\d\d:\d\d$", e["time"])) for e in evs)
-          and all("date" not in u and u["verify"] is True and u["approx"] for u in ev["undated"]) and {u["kind"] for u in ev["undated"]} == {"cpi", "ppi", "retail", "nfp"} and all(u["confirm"] for u in ev["undated"]), ev["undated"])
+          and all("date" not in u and u["verify"] is True and u["approx"] for u in ev["undated"]) and {u["kind"] for u in ev["undated"]} == {"cpi", "ppi", "retail"} and any(e["kind"] == "nfp" and e["date"] == "2027-01-08" for e in evs) and all(u["confirm"] for u in ev["undated"]), ev["undated"])
     third = lambda y, m: nth_weekday(y, m, 4, 3).isoformat()
     check("a. the rule dates are right: monthly expiry = third Friday of Nov 2026 (Nov 20), quad witching = third Friday of Dec (Dec 18), Thanksgiving = fourth Thursday (Nov 26), the early close is the Friday after, NFP = first Friday of Dec (Dec 4)",
           by["opex"][0]["date"] == third(2026, 11) == "2026-11-20" and by["quad"][0]["date"] == third(2026, 12) == "2026-12-18" and any(e["date"] == nth_weekday(2026, 11, 3, 4).isoformat() == "2026-11-26" and e["closed"] for e in by["holiday"])
@@ -150,14 +150,14 @@ def test_maths():
     check("b. clock words: 2:00 PM ET, 12:00 AM ET, 12:30 PM ET, 8:05 AM ET; a bad time gives nothing", o["hm"] == ["2:00 PM ET", "12:00 AM ET", "12:30 PM ET", "8:05 AM ET", "", ""], o["hm"])
     check("b. countdowns: Oct 31 8:30 to Nov 1 8:30 ET is '1 day 1 hour' (the clocks go back, 25 real hours); Nov 1 to Nov 2 is '1 day'; Oct 30 11:00 to Nov 5 8:30 is '5 days 22 hours' (DST night inside); 35 min, 'now', '3 hours ago', '1 hour 10 min', 1 day, 2 days 1 hour",
           o["cd"] == ["in 1 day 1 hour", "in 1 day", "in 5 days 22 hours", "in 35 min", "now", "3 hours ago", "in 1 hour 10 min", "in 1 day", "in 2 days 1 hour"], o["cd"])
-    check("b. events.json is read whole: 41 dated events, 1 weekly rule, 4 undated, the update date; every undated release is 'verify'", o["norm"] == [41, 1, 4, "2026-11-10", True, True], o["norm"])
-    check("b. the Dec 7 window: 14 days; Dec 9 red (decision 14:00 + your roll step 16:00), Dec 10 amber (the roll at 00:00, then claims 08:30), Dec 17 light (claims), Dec 18 amber (quad witching); the rest calm",
-          o["cal"][0] == 14 and o["cal"][1] == "calm,calm,high,med,calm,calm,calm,calm,calm,calm,low,med,calm,calm" and o["cal"][2] == "fomc@14:00,roll@16:00" and o["cal"][3] == "roll@00:00,claims@08:30" and o["cal"][4] == "quad" and o["cal"][5] == 0 and o["cal"][6] == "Mon Dec 7" and o["cal"][7] == "2026-12-20", o["cal"])
-    check("b. Thanksgiving week: Nov 25 claims move to Wednesday (the Thursday rule skips Nov 26), Nov 26 is a closed day, Nov 27 is the early close (amber)",
-          o["thanks"] == ["2026-11-23:calm: | 2026-11-24:calm: | 2026-11-25:low:claims | 2026-11-26:closed:holiday | 2026-11-27:med:early"], o["thanks"])
+    check("b. events.json is read whole: 58 dated events (12-24: rebuilt from the bot's calendar, with January to March CPI, PPI, jobs and Fed minutes), 1 weekly rule, 3 undated (the January jobs report has its official day, Jan 8), the update date; every undated release is 'verify'", o["norm"] == [58, 1, 3, "2026-11-10", True, True], o["norm"])
+    check("b. the Dec 7 window: 14 days; Dec 9 red (decision 14:00 + your roll step 16:00), Dec 10 red (the roll at 00:00, CPI 08:30, claims), Dec 15 amber (PPI), Dec 17 light (claims), Dec 18 amber (quad witching); the rest calm",
+          o["cal"][0] == 14 and o["cal"][1] == "calm,calm,high,high,calm,calm,calm,calm,med,calm,low,med,calm,calm" and o["cal"][2] == "fomc@14:00,roll@16:00" and o["cal"][3] == "roll@00:00,cpi@08:30,claims@08:30" and o["cal"][4] == "quad" and o["cal"][5] == 0 and o["cal"][6] == "Mon Dec 7" and o["cal"][7] == "2026-12-20", o["cal"])
+    check("b. Thanksgiving week: Nov 25 claims move to Wednesday (the Thursday rule skips Nov 26), Nov 26 is a closed day, Nov 27 is the early close (amber); the week's saved releases (GDP, PCE, durable goods) are on it",
+          o["thanks"] == ["2026-11-23:calm: | 2026-11-24:med:other | 2026-11-25:high:claims+other+other+other+other | 2026-11-26:closed:holiday | 2026-11-27:med:other+early"], o["thanks"])
     check("b. risk colour: calm < low < amber < red; a closed day outranks everything", o["risk"] == ["calm", "low", "high", "closed", "closed", "Red day", "info"], o["risk"])
-    check("b. coming up from Dec 7 10:00 ET: the Fed decision, your roll step, the roll, then claims, in that order with ET countdowns; past the end of the list nothing is invented",
-          o["up"][0][:5] == ["fomc", "roll", "roll", "claims", "claims"] and o["up"][1:5] == ["in 2 days 4 hours", "in 2 days 6 hours", "in 2 days 14 hours", "in 2 days 22 hours"] and o["up"][5] == 0, o["up"])
+    check("b. coming up from Dec 7 10:00 ET: the Fed decision, your roll step, the roll, CPI, then claims, in that order with ET countdowns; past the end of the list nothing is invented",
+          o["up"][0][:5] == ["fomc", "roll", "roll", "cpi", "claims"] and o["up"][1:5] == ["in 2 days 4 hours", "in 2 days 6 hours", "in 2 days 14 hours", "in 2 days 22 hours"] and o["up"][5] == 0, o["up"])
     check("b. what the bots do, in plain words: FOMC names 2:00 PM ET and 'LIT has no news pause', the real rules (entries 2:00 AM to 3:30 PM ET, flat at 3:55 PM ET), an early close says be flat before it yourself, the roll step and the roll differ, a closed day says nothing to do",
           all(o["words"]), o["words"])
     check("b. the live briefing: only when the brief is for today; a bad time is dropped, tags stripped, junk rows ignored; no brief -> null; a brief without news -> null",
@@ -167,7 +167,7 @@ def test_maths():
           o["junk"] == [1, "Hi", "low", "other", None, True, 1, 1, "u", None, None, None], o["junk"])
     check("b. the list's age in words, and its last date", o["stale"] == [True, True, True, "2027-03-26"], o["stale"])
     check("b. the Jarvis card: Pythia, ok on a calm day, 'off' for the demo, bad on the FOMC day ('Red day'), 3 kpis (today, events, next), a New York line, an integer t, under 8 KB, no markup",
-          o["card"] == ["Pythia", "ok", "off", "bad", "Red day", 3, "Calm", "6", o["card"][8], True, True, True, False] and bool(o["card"][8]), o["card"])
+          o["card"] == ["Pythia", "ok", "off", "bad", "Red day", 3, "Calm", "8", o["card"][8], True, True, True, False] and bool(o["card"][8]), o["card"])
 
 
 def home_json(day):
@@ -191,10 +191,10 @@ def test_page():
               ud: document.querySelectorAll('#undated > li').length, udText: document.querySelector('#undated').textContent, udShown: !document.querySelector('#undatedCard').hidden, notes: document.querySelector('#notes').textContent, font: getComputedStyle(document.querySelector('h1')).fontFamily, bg: getComputedStyle(document.body).backgroundColor })""")
             check("c. Monday Dec 7 (10:00 ET): no DEMO chip, 'Calm day', 'Monday, December 7 · 10:00 AM ET now', the bot's words for a day with nothing scheduled, 14 day buttons, today outlined and selected",
                   not d["demo"] and d["pill"] == "Calm day" and d["today"] == "Monday, December 7 · 10:00 AM ET now" and "Nothing special" in d["todayEv"] and d["btns"] == 14 and d["now"] == 1 and d["sel"] == "7", d)
-            check("c. the colours of the fortnight: Dec 8 amber, Dec 9 red, Dec 10 amber, Dec 17 light, Dec 18 amber; the range line names both ends", d["risks"] == "calm,calm,high,med,calm,calm,calm,calm,calm,calm,low,med,calm,calm" and d["range"] == "Mon Dec 7 to Sun Dec 20", d)
+            check("c. the colours of the fortnight: Dec 8 amber, Dec 9 red, Dec 10 red (CPI), Dec 15 amber (PPI), Dec 17 light, Dec 18 amber; the range line names both ends", d["risks"] == "calm,calm,high,high,calm,calm,calm,calm,med,calm,low,med,calm,calm" and d["range"] == "Mon Dec 7 to Sun Dec 20", d)
             check("c. the live briefing card shows (home.json brief is for today): 8:30 AM ET, Core PCE, the quiet window 08:25-08:40", d["live"] and "8:30 AM ET" in d["liveText"] and "Core PCE" in d["liveText"], d["liveText"])
-            check("c. coming up: the Fed decision first, with its ET countdown and 'check date'; the four releases with no known date (CPI and PPI after the saved ones, retail sales, the January jobs report) sit in 'Dates to confirm' with the official calendar named; the list's age is in words",
-                  d["next"][0].startswith("FOMC decision 2:00 PM") and "in 2 days 4 hours" in d["next"][0] and "check date" in d["next"][0] and d["ud"] == 4 and d["udShown"] and d["udText"].count("Confirm at: bls.gov") == 3 and "census.gov" in d["udText"] and "was updated 2026-11-10" in d["notes"], d["next"])
+            check("c. coming up: the Fed decision first, with its ET countdown and 'check date'; the three releases with no known date (CPI and PPI after the saved ones, retail sales) sit in 'Dates to confirm' with the official calendar named; the list's age is in words",
+                  d["next"][0].startswith("FOMC decision 2:00 PM") and "in 2 days 4 hours" in d["next"][0] and "check date" in d["next"][0] and d["ud"] == 3 and d["udShown"] and d["udText"].count("Confirm at: bls.gov") == 2 and "census.gov" in d["udText"] and "was updated 2026-11-10" in d["notes"], d["next"])
             check("c. Renaissance look (owner 2026-12-15): Inter title, no serif, graphite body", AK.ren_font(d["font"]) and AK.ren_body(d["bg"]), d)
             AK.shot(p, "pythia-dec7")
             p.locator("#grid .dbtn").nth(2).click()
@@ -207,11 +207,11 @@ def test_page():
             p.locator("#grid .dbtn").nth(3).click()
             p.wait_for_timeout(150)
             r = p.evaluate("() => [document.querySelector('#dayPill').textContent, document.querySelector('#dayList').textContent.includes('March contract'), document.querySelector('#dayList').textContent.includes('12:00 AM ET')]")
-            check("c. tap Dec 10: amber, the roll at 12:00 AM ET with the March contract words", r == ["Amber day", True, True], r)
+            check("c. tap Dec 10: red (CPI), the roll at 12:00 AM ET with the March contract words", r == ["Red day", True, True], r)
             p.locator("#nextW").click()
             p.wait_for_timeout(250)
             w = p.evaluate("() => ({ range: document.querySelector('#range').textContent, first: document.querySelector('#grid .dbtn b').textContent, sel: document.querySelector('#grid .dbtn.sel b').textContent, today: document.querySelectorAll('#grid .dbtn.now').length, back: document.querySelector('#todayBtn').disabled, quad: [...document.querySelectorAll('#grid .dbtn')].filter((b) => b.dataset.risk === 'med').length })")
-            check("c. the next-week button moves the fortnight to Dec 14 - 27 (today is no longer in it, the Back-to-today button is on, Dec 18 is amber and Dec 24 the early close too)", w["range"] == "Mon Dec 14 to Sun Dec 27" and w["first"] == "14" and w["today"] == 0 and w["back"] is False and w["quad"] == 2, w)
+            check("c. the next-week button moves the fortnight to Dec 14 - 27 (today is no longer in it, the Back-to-today button is on, Dec 15 (PPI), Dec 18 and Dec 24 (the early close) are amber)", w["range"] == "Mon Dec 14 to Sun Dec 27" and w["first"] == "14" and w["today"] == 0 and w["back"] is False and w["quad"] == 3, w)
             p.locator("#todayBtn").click()
             p.wait_for_timeout(250)
             w2 = p.evaluate("() => [document.querySelector('#range').textContent, document.querySelector('#todayBtn').disabled, document.querySelectorAll('#grid .dbtn.now').length]")

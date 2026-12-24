@@ -137,7 +137,7 @@ export function ageText(sec) {
 }
 export const STALE_S = 20 * 60;       // a bot report older than this is said to be old, with its age
 export const SILENT_S = 6 * 3600;     // older than this (2026-11-18): the day it last reported and the one fix, STOP BOT then START BOT
-export const RESTART = 'STOP BOT, then START BOT';
+export const RESTART = 'ask Claude for the next click';
 /** "today 3:40 PM", "yesterday 9:05 AM", "Nov 7": when the PC last reported, New York time */
 export function whenText(sec, nowMs) {
   const t = num(sec); if (t == null || t <= 0) return '';
@@ -156,6 +156,7 @@ export function stateFrom(o) {
   const age = t != null ? Math.max(0, now / 1000 - t) : null;
   // the PC's own last report (home.json through olympus/truth.js: the PC report or the PC feed) when the live feed has none, or an older one
   const pcT = num(o.pcT) != null && +o.pcT > 0 ? +o.pcT : null;
+  if (o.planned === true && o.online !== false) return { kind: 'planned', text: 'PC off today (your choice): the bots rest', age };   // pc_off.json (owner 12-18): no alarm, no restart advice
   const silent = (sec, at) => ({ kind: 'stale', text: `PC silent since ${whenText(at, now)}: ${RESTART}`, age: sec, since: whenText(at, now), fix: true });
   if (o.online === false) return { kind: 'offline', text: WORDS.offline + (age != null ? ` (the bots reported ${ageText(age)} ago)` : ''), age };
   if (!live) {
@@ -199,8 +200,8 @@ export function tilesFrom(m) {
   const bots = t ? { id: 'bots', app: t.app || 'zenith', kicker: 'NQ bots', tone: t.level || '', lead: 'Drawdown left', big: usd(t.room), tail: num(t.mll) != null && t.mll > 0 ? `of ${usd(t.mll)} max loss` : '',
     sub: `${t.name}${t.size ? ' ' + t.size : ''}${n > 1 ? `, the tighter of ${n}` : ''}${t.pnl != null ? ` · ${usd(t.pnl, true)} today` : ''}`, frac: num(t.mll) != null && t.mll > 0 ? Math.max(0, Math.min(1, t.room / t.mll)) : null, aria: `NQ bots. ${t.name}: ${drawdownLine(t)}` }
     : { id: 'bots', app: 'zenith', kicker: 'NQ bots', tone: '', lead: '', big: '', tail: '', frac: null,
-      text: st.kind === 'offline' ? 'You are offline' : st.fix ? `No report since ${st.since}` : st.pcOnly ? st.text : 'The bots have not reported yet',
-      sub: st.kind === 'offline' ? 'The bots keep running on the PC on their own.' : st.fix ? 'On the PC, tap STOP BOT, then START BOT.' : st.pcOnly ? 'Each account: the ZEUS card above.' : 'Your accounts are not affected.',
+      text: st.kind === 'offline' ? 'You are offline' : st.kind === 'planned' ? 'PC off today' : st.fix ? `No report since ${st.since}` : st.pcOnly ? st.text : 'The bots have not reported yet',
+      sub: st.kind === 'offline' ? 'The bots keep running on the PC on their own.' : st.kind === 'planned' ? 'Your choice: the bots rest.' : st.fix ? 'Ask Claude for the next click.' : st.pcOnly ? 'Each account: the ZEUS card above.' : 'Your accounts are not affected.',
       aria: 'NQ bots. ' + (st.fix ? st.text : WORDS.waiting), tone: st.fix ? 'warn' : '' };
   const k = m.money;
   // not live = Mint's bundled sample streams (mint/fixture.json: "EXAMPLE numbers, not real"), not a backtest of your bots: said so, plainly
@@ -224,7 +225,7 @@ export function heroFrom(m) {
   // a silent PC (no report for 6 h+) is the one sentence unless something is red: the day it last reported and the fix
   if (it && !(st.fix && it.tone !== 'bad')) return { text: it.text, tone: it.tone || 'info', app: it.app || '', say: it.say || '', more: all - 1 };
   if (st.fix) return { text: st.text + '.', tone: 'warn', app: 'zenith', say: '', more: all };
-  if (st.kind === 'waiting' || st.kind === 'offline' || st.kind === 'stale') return { text: st.text + '.', tone: 'info', app: '', say: 'How are my bots?', more: all };
+  if (st.kind === 'waiting' || st.kind === 'offline' || st.kind === 'stale' || st.kind === 'planned') return { text: st.text + '.', tone: 'info', app: '', say: 'How are my bots?', more: all };
   return { text: WORDS.calm, tone: 'ok', app: '', say: 'What should I do today?', more: all };
 }
 
@@ -252,7 +253,7 @@ export function buildHome(o) {
   m.favs = pickIds(favIds, lookup, 8);
   m.recent = pickIds(arr(o.recent).filter((id) => favIds.indexOf(id) < 0), lookup, 4);
   // v2: the first screen
-  try { m.state = stateFrom({ demo, online, facts, now, pcT: o.pcT }); } catch (_) { m.state = { kind: 'waiting', text: WORDS.waiting, age: null }; }
+  try { m.state = stateFrom({ demo, online, facts, now, pcT: o.pcT, planned: o.planned }); } catch (_) { m.state = { kind: 'waiting', text: WORDS.waiting, age: null }; }
   try { m.needs = needsFrom(m.today.all || m.today.items, o.districtOf); } catch (_) { m.needs = { market: '', research: '', money: '', command: '', life: '' }; }
   try { m.tiles = tilesFrom(m); } catch (_) { m.tiles = []; }
   try { m.hero = heroFrom(m); } catch (_) { m.hero = { text: WORDS.calm, tone: 'ok', app: '', say: '', more: 0 }; }
@@ -281,21 +282,21 @@ export async function loadHome(opts) {
   if (!demo && facts && facts.live) { try { const B = await import('./bots.js'); snap = B.snapshot(facts.live, now); } catch (_) { snap = null; } }
   const quick = !!opts.quick;                 // quick: what Jarvis already has, no network (the first paint); the published files follow
   if (!quick && (!cache || now - cache.t > 5 * 60e3)) {
-    const [money, sample, events, home] = demo ? [null, null, null, null] : await Promise.all([getJSON('../money/index.json'), getJSON('../mint/fixture.json'), getJSON('../pythia/events.json'), getJSON('../home.json')]);
+    const [money, sample, events, home, off] = demo ? [null, null, null, null, null] : await Promise.all([getJSON('../money/index.json'), getJSON('../mint/fixture.json'), getJSON('../pythia/events.json'), getJSON('../home.json'), getJSON('../pc_off.json')]);
     let pcT = null;
     if (isObj(home)) {
       try { const T = await import('../olympus/truth.js'); const h = T.canonHome(await T.withPcFeed(home), now / 1000); pcT = num(h && h.truth && h.truth.ages && h.truth.ages.pc && h.truth.ages.pc.t); } catch (_) { pcT = null; }
     }
-    cache = { t: now, money, sample, events, pcT };
+    cache = { t: now, money, sample, events, pcT, off: isObj(off) ? arr(off.days).map(String) : [] };
   }
-  const c = cache || { money: null, sample: null, events: null, pcT: null };
+  const c = cache || { money: null, sample: null, events: null, pcT: null, off: [] };
   const kairos = await kairosNow(now);
   let favs = null; for (const k of FAV_KEYS) { favs = lsRead(k); if (favs && favs.length) break; }
   let zeus = false; try { zeus = !!(win.document && win.document.querySelector('#zeusCard .zeus-card')); } catch (_) { zeus = false; }
   // the ZEUS card's PC age (the PC's ntfy status, ../olympus/zeus_core.js) when it is newer: the hero never says "not reported" under a card that says it did
   let pcT = c.pcT;
   try { const z = win.ZEUS_CORE && win.ZEUS_CORE.last, a = z && z.pc ? num(z.pc.age_s) : null; if (!demo && a != null && (pcT == null || now / 1000 - a > pcT)) pcT = now / 1000 - a; } catch (_) { /* optional */ }
-  const home = buildHome({ demo, zeus, facts, snap, districtOf: opts.districtOf, api: win.JARVIS_API || null, money: c.money, sampleMoney: c.sample, events: c.events, kairos, now, apps, pcT,
+  const home = buildHome({ demo, zeus, facts, snap, districtOf: opts.districtOf, api: win.JARVIS_API || null, money: c.money, sampleMoney: c.sample, events: c.events, kairos, now, apps, pcT, planned: arr(c.off).includes(ETP(now).ymd),
     favs: favs || [], recent: lsRead(REC_KEY) || [], online: win.navigator ? win.navigator.onLine !== false : true });
   return home;
 }

@@ -75,8 +75,25 @@ export function etParts(d = new Date()) {
   const g = (k) => (p.find((x) => x.type === k) || {}).value;
   return { wd: g('weekday'), h: +g('hour') % 24, m: +g('minute'), mon: g('month'), day: g('day') };
 }
+/** CME days that end early (minutes after 00:00 ET) or stay shut, Dec 2026 - Dec 2027: the same table as trading/tradingcore.js (tests/test_trading_page.py
+ *  compares both with engine/cme_calendar.py). 12-24: this line said 'NQ market open' at 3:33 PM on Christmas Eve. */
+export const HALTS = { '2026-12-24': 795, '2027-01-18': 780, '2027-02-15': 780, '2027-03-26': 555, '2027-05-31': 780, '2027-06-18': 780, '2027-07-05': 780, '2027-09-06': 780, '2027-11-25': 780, '2027-11-26': 795 };
+export const SHUT = ['2026-12-25', '2027-01-01', '2027-12-24'];
+const WDS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const dayPlus = (iso, n) => new Date(Date.parse(iso + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+const wdOf = (iso) => new Date(iso + 'T12:00:00Z').getUTCDay();
+const tradesOn = (iso) => { const w = wdOf(iso); return w >= 1 && w <= 5 && !SHUT.includes(iso); };
+/** a holiday's own answer, or null on a normal day: shut (a full closure, the evening before one, or after a half day's halt) + the next 6 PM open */
+function holiday(iso, t) {
+  const td = t >= 1080 ? dayPlus(iso, 1) : iso;
+  if (!(SHUT.includes(td) || (HALTS[td] != null && td === iso && t >= HALTS[td]))) return null;
+  for (let i = 0; i < 12; i++) { const eve = dayPlus(iso, i); if ((i || t < 1080) && tradesOn(dayPlus(eve, 1))) return i ? `${WDS[wdOf(eve)]} 6:00 PM ET` : 'today 6:00 PM ET'; }
+  return 'the next session';
+}
 export function market(d = new Date()) {
   const { wd, h, m } = etParts(d), t = h * 60 + m;
+  const hol = holiday(fmt('iso', 'en-CA', { year: 'numeric', month: '2-digit', day: '2-digit' }).format(d), t);
+  if (hol) return { open: false, rth: false, session: 'closed', text: `NQ market closed (holiday) · opens ${hol}` };
   const open = wd === 'Sat' ? false : wd === 'Sun' ? t >= 1080 : wd === 'Fri' ? t < 1020 : !(t >= 1020 && t < 1080);
   if (open) {
     const rth = !['Sat', 'Sun'].includes(wd) && t >= 570 && t < 960;

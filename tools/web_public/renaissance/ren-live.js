@@ -175,13 +175,14 @@ export function model(raw, nowS) {
   out.lit = lit || null; out.atlas = atl || null;
   /* the two bots' own cards (Trading's two words, twowords.js, day-trading2w): what each waits for, trades today, its entry window, an open
      position, on / armed (the PC's "ar"). The live report's own card first (the site's cloud copy can carry an old 'waiting' line); with a
-     live report but no card, LIT's line is the PC's model state from that same report, never an older copy. */
+     live report but no card, LIT's line is the PC's model state from that same report, never an older copy. With the PC down or off its last
+     'entry window open until ...' is old news (12-24: 'WINDOW OPEN' at 3:33 PM on a shut market): no window then. */
   const lb = obj(obj(lite).board), hb = obj(h.board), arB = obj(obj(lite).ar);
   const cardOf = (k) => {
     const c = isObj(lb[k]) ? lb[k] : lite ? {} : obj(hb[k]), w = obj(c.window), p = isObj(c.position) && Object.keys(c.position).length ? c.position : null;
     const ar = Array.isArray(arB[k]) ? arB[k] : null;
     return { has: Object.keys(c).length > 0, waiting: String(c.waiting || (k === 'lit' ? lp.model_state || obj(lite).model_state || (lite ? '' : pc.model_state) || '' : '')).slice(0, 240),
-      tradesToday: num(c.trades_today), maxDay: num(c.max_day), window: isObj(c.window) ? { open: !!w.open, text: String(w.text || '').slice(0, 80) } : null,
+      tradesToday: num(c.trades_today), maxDay: num(c.max_day), window: isObj(c.window) && state !== 'down' ? { open: !!w.open, text: String(w.text || '').slice(0, 80) } : null,
       position: p ? { side: String(p.side || '').toLowerCase(), qty: num(p.qty), entryT: num(p.entry_t) } : null,
       on: ar ? !!ar[0] : c.off === true ? false : null, armed: ar ? !!(ar[0] && ar[1]) : null, paused: !!c.paused };
   };

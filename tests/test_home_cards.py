@@ -7,7 +7,7 @@ opens one (an 'Open <area>' button + every page of that area from rooms.js, THE 
     python -X utf8 -m tests.test_home_cards        (~1 min; a local copy of the site, the PC's report from a fixture, no network)
     HOME_SHOTS=<dir> ...                            also saves 402x874 screenshots (dark, open card, search, light, bot down)
 
-a. static: theme.js in <head> before the CSS + one [data-theme-slot]; one bot light + botlight.js; the phone meter; ren-live.js?v=d14;
+a. static: theme.js in <head> before the CSS + one [data-theme-slot]; one bot light + botlight.js; the phone meter; ren-live.js?v=d15;
    wallet.css?v= / wallet.js?v= (module); the forge intro kept; rooms.js loaded; no home5 / Deck loaded (deck.js = the retired stub);
    the 7 area colours in wallet.css; no gold (no hue 34-60); reduced motion; transitions only on transform / opacity / visibility;
    sans only; today.html kept and linked; rooms.js = the 7 areas in the wallet's order.
@@ -92,9 +92,9 @@ def static():
     th, css1 = head.find('<script src="theme.js?v='), head.find('rel="stylesheet"')
     check("a. home.html: theme.js in <head> before any stylesheet, one [data-theme-slot] in the header, lang + data-ren-early kept",
           0 < th < css1 and h.count("data-theme-slot") == 1 and re.search(r'<html[^>]*\blang="en"[^>]*\bdata-ren-early', h), (th, css1))
-    check("a. home.html: one bot light + one botlight.js, the phone meter, ren-live.js?v=d14, wallet.css?v= / wallet.js?v= (module), the emblem",
+    check("a. home.html: one bot light + one botlight.js, the phone meter, ren-live.js?v=d15, wallet.css?v= / wallet.js?v= (module), the emblem",
           h.count("data-botlight") == 1 and h.count('<script src="botlight.js?v=') == 1 and '<script src="../olympus/meter.js" async></script>' in h
-          and '<script type="module" src="ren-live.js?v=d14"></script>' in h and re.search(r'href="wallet\.css\?v=\d+"', h)
+          and '<script type="module" src="ren-live.js?v=d15"></script>' in h and re.search(r'href="wallet\.css\?v=\d+"', h)
           and re.search(r'<script type="module" src="wallet\.js\?v=\d+"></script>', h) and "data-emblem" in h)
     check("a. home.html: the app-open intro kept (#forge cover + forge.js right after it), rooms.js (THE ONE MAP) loaded, the wallet box + its close stack",
           'id="forge"' in h and re.search(r'<script src="forge\.js\?v=\d+"></script>', h) and re.search(r'<script src="rooms\.js\?v=\d+" defer></script>', h)

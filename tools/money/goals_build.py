@@ -58,6 +58,9 @@ WEEK = [
     {"date": "2026-12-28", "what": "Monday, before 3:15 PM ET: double-click START_BOT.bat on the PC, type your phrase",
      "why": "MFFU can close an account after 7 days without a trade. Last day Mon Dec 28: ATLAS 25K and Rapid EOD 25K. Last day Tue Dec 29: "
             "the 50K, 25K #2 and Rapid #2. Trading stays paused; the bot only places the 1-contract keep-alive. BOTS_BACK.bat is not enough: you stopped the bot, so it comes back unarmed.", "done": False},
+    {"date": "2026-12-31", "what": "Leave the PC and bot on until Thursday 4 PM ET",
+     "why": "Monday's trades start a new 7 days. The bot sends the next keep-alive by itself Thu Dec 31 at 3:33 PM ET. "
+            "If the PC is off then, the last day for all 5 accounts is Mon Jan 4, before 3:15 PM ET.", "done": False},
     {"date": "2027-01-05", "what": "Decide: trading back on, ATLAS only?",
      "why": "The pause ends Tue Jan 5. Zlarior's strategy (LIT) stays off either way. Nothing starts without your words.", "done": False},
 ]
@@ -470,7 +473,13 @@ def _finish(L, bad, src, mkt_name, n_runs, today, rows, plan_by, pc, acc) -> dic
         pc_txt = "PC: reporting"
     elif last_t:
         from engine import board_events as BE
-        pc_txt = (f"PC: silent since its last report ({BE.et_text(min(last_t))}): the numbers above are that report, not live. "
+        try:                                                            # a planned PC-off day (the site's pc_off.json): his choice, no alarm
+            with open(os.path.join(ROOT, "tools", "web_public", "pc_off.json"), encoding="utf-8") as f:
+                planned = today in [str(d) for d in (json.load(f).get("days") or [])]
+        except Exception:  # noqa: BLE001
+            planned = False
+        pc_txt = (f"PC: off by your choice ({today}). The numbers above are its last report ({BE.et_text(min(last_t))}), not live." if planned else
+                  f"PC: silent since its last report ({BE.et_text(min(last_t))}): the numbers above are that report, not live. "
                   "Check the PC.")
     else:
         pc_txt = "PC: no report seen from the cloud (check the PC)"

@@ -207,6 +207,8 @@ def build(start, end, asof, cal_rows):
         dm = D(y - (m == 1), (m - 2) % 12 + 1, 1)                    # the data month is the month before the release month
         rel = nfp(dm.year, dm.month)
         if rel in hol and hol[rel][1] in ("closed", "partial") and s <= rel <= e:
+            if rel.strftime("%Y-%m") in saved_nfp:
+                continue                                                 # the saved official calendar has the real day (Jan 8 2027): nothing to confirm
             moved.append((dm, rel))                                     # the rule lands on a holiday: BLS moves it, and the new day is not a rule
         elif rel.strftime("%Y-%m") not in saved_nfp and s <= rel <= e and rel.isoformat() not in NFP_EXCEPTIONS:
             add(rel, "08:30", "nfp", f"Jobs report (NFP, {dm.strftime('%B')} data)", "high", True, "BLS rule: the third Friday after the week that contains the 12th; confirm on bls.gov")

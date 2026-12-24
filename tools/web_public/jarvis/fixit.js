@@ -465,7 +465,7 @@ function profitOf(L, m, id) {
 
 /* ------------------------------------------------------------------------------------------------ the browser's sources */
 let renP = null;
-const ren = () => { if (!renP) renP = (typeof window !== 'undefined' && window.REN && window.REN.model ? Promise.resolve(window.REN) : import('../renaissance/ren-live.js?v=d14').catch(() => null)); return renP; };
+const ren = () => { if (!renP) renP = (typeof window !== 'undefined' && window.REN && window.REN.model ? Promise.resolve(window.REN) : import('../renaissance/ren-live.js?v=d15').catch(() => null)); return renP; };
 /** the dashboards' live model + its raw sources (home, the PC's lite post, pc_off.json): the page's copy (<= 2 min old), else a fresh load */
 async function defModel() {
   const R = await ren(); if (!R || !R.last) return null;

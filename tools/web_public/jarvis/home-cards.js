@@ -82,7 +82,8 @@ function bots(m) {
   const cards = m.bots.length ? m.bots.map((b) => `<button class="hc-bot" type="button" data-app="${esc(b.app || 'zenith')}" aria-label="${esc(b.name)}: ${esc(drawdownLine(b))}">`
     + `<span class="hc-bh">${dot(b.level)}<b>${esc(b.name)}</b><em>${esc(b.size)}</em></span>${pnlHtml(b.pnl)}<span class="hc-dd">${esc(drawdownLine(b))}</span>`
     + (b.text ? `<span class="hc-sub">${esc(b.text)}</span>` : '') + '</button>').join('')
-    : st.fix && m.online ? `<button class="hc-bot hc-wide" type="button" data-app="zenith"><span class="hc-bh">${dot('warn')}<b>No bot report since ${esc(st.since)}</b></span><span class="hc-sub">On the PC, tap STOP BOT, then START BOT.</span></button>`
+    : st.fix && m.online ? `<button class="hc-bot hc-wide" type="button" data-app="zenith"><span class="hc-bh">${dot('warn')}<b>No bot report since ${esc(st.since)}</b></span><span class="hc-sub">Ask Claude for the next click.</span></button>`
+    : st.kind === 'planned' ? `<button class="hc-bot hc-wide" type="button" data-app="zenith"><span class="hc-bh">${dot('')}<b>PC off today (your choice)</b></span><span class="hc-sub">The bots rest: no trades, nothing to do.</span></button>`
     : st.pcOnly ? `<a class="hc-bot hc-wide" href="../hub/zeus.html"><span class="hc-bh">${dot('ok')}<b>${esc(st.text)}</b></span><span class="hc-sub">Each account, $ to pass and today's $: the ZEUS card at the top.</span></a>`
     : `<button class="hc-bot hc-wide" type="button" data-app="zenith"><span class="hc-bh">${dot('')}<b>No bot report yet</b></span><span class="hc-sub">${m.online ? 'The bots have not reported yet: your accounts are not affected.' : 'You are offline. The bots keep running on the PC on their own.'}</span></button>`;
   const age = (st.kind === 'stale' && !(st.fix && !m.bots.length)) || (st.kind === 'live' && !(st.pcOnly && !m.bots.length)) ? `<p class="hc-age ${esc(st.kind)}">${esc(st.text)}</p>` : '';

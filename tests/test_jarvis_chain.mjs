@@ -232,6 +232,12 @@ check('h. NinjaTrader closed, market open: the tile is red and the headline says
 const fine = world({ nt: true, market_open: true, problems: [] }), hf = HUD.dataOf(fine), bf = hf.arcs.find((a) => a.k === 'b');
 check('h. NinjaTrader open: unchanged ("LIVE", "Bots are live and flat.", "All systems online.")', bf.big === 'LIVE' && bf.tone === 'ok' && fine.headline.startsWith('Bots are live and flat.') && /All systems online\.$/.test(hf.boot), { bf, head: fine.headline, boot: hf.boot });
 
+// i. 12-24: with the PC silent, its last 'entry window open until ...' is old news: the HUD never says WINDOW OPEN from it
+const lit = { waiting: 'x', window: { open: true, text: 'entry window open until 13:00 ET' } };
+const wide = (age) => RL.model({ home: {}, lite: { t: NOW - age, pc: { running: true }, board: { lit }, reporter: { t: NOW - age, server: true, nt: true, market_open: true, problems: [] }, ar: { lit: [1, 1], atlas: [1, 1] } }, money: null, dec: null, news: null, off: { days: [] }, board: null, bars: [], feedOk: true }, NOW);
+const near = HUD.dataOf(wide(60)).arcs.find((a) => a.k === 'n'), far = HUD.dataOf(wide(13 * 3600)).arcs.find((a) => a.k === 'n');
+check('i. a fresh report shows its open window; a 13 h old one never does', near.label === 'WINDOW OPEN' && far.label === 'NEXT' && !/open until/.test(far.sub), { near, far });
+
 const ok = results.filter(Boolean).length;
 console.log(`\n${ok}/${results.length} passed`);
 process.exit(ok === results.length ? 0 : 1);

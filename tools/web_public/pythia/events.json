@@ -172,10 +172,10 @@
       "date": "2026-11-18",
       "time": "14:00",
       "kind": "other",
-      "title": "Fed meeting minutes (Oct 27-28)",
+      "title": "FOMC minutes 2:00 PM (Oct meeting)",
       "impact": "med",
       "verify": true,
-      "src": "data/news/events.csv (federalreserve.gov); confirm on the official page"
+      "src": "data/news/events.csv (federalreserve.gov FOMC calendar (fetched 2026-11-17; 3 weeks after the meeting, derived)); confirm on the official page"
     },
     {
       "date": "2026-11-20",
@@ -187,6 +187,15 @@
       "src": "Third Friday of the month"
     },
     {
+      "date": "2026-11-24",
+      "time": "10:00",
+      "kind": "other",
+      "title": "CB Consumer Confidence (Nov)",
+      "impact": "med",
+      "verify": true,
+      "src": "data/news/events.csv (conference-board.org (fetched 2026-11-23: next release Tue Nov 24, 10 AM ET)); confirm on the official page"
+    },
+    {
       "date": "2026-11-25",
       "time": "08:30",
       "kind": "claims",
@@ -194,6 +203,42 @@
       "impact": "low",
       "verify": true,
       "src": "Labor Department moves the Thursday release when Thursday is a holiday"
+    },
+    {
+      "date": "2026-11-25",
+      "time": "08:30",
+      "kind": "other",
+      "title": "Durable Goods Orders (Oct)",
+      "impact": "low",
+      "verify": true,
+      "src": "data/news/events.csv (census.gov economic indicators calendar 2026 (fetched 2026-11-23)); confirm on the official page"
+    },
+    {
+      "date": "2026-11-25",
+      "time": "08:30",
+      "kind": "other",
+      "title": "GDP Q3 second estimate",
+      "impact": "med",
+      "verify": true,
+      "src": "data/news/events.csv (bea.gov release schedule (fetched 2026-11-23)); confirm on the official page"
+    },
+    {
+      "date": "2026-11-25",
+      "time": "08:30",
+      "kind": "other",
+      "title": "Personal Income & Outlays / Core PCE (Oct)",
+      "impact": "high",
+      "verify": true,
+      "src": "data/news/events.csv (bea.gov release schedule (fetched 2026-11-23)); confirm on the official page"
+    },
+    {
+      "date": "2026-11-25",
+      "time": "10:00",
+      "kind": "other",
+      "title": "New Home Sales (Oct)",
+      "impact": "low",
+      "verify": true,
+      "src": "data/news/events.csv (census.gov economic indicators calendar 2026 (fetched 2026-11-23)); confirm on the official page"
     },
     {
       "date": "2026-11-26",
@@ -204,6 +249,15 @@
       "closed": true,
       "verify": true,
       "src": "US market holiday rule; check the CME holiday calendar for futures"
+    },
+    {
+      "date": "2026-11-27",
+      "time": "08:30",
+      "kind": "other",
+      "title": "Advance Economic Indicators (Oct)",
+      "impact": "low",
+      "verify": true,
+      "src": "data/news/events.csv (census.gov economic indicators calendar 2026 (fetched 2026-11-23)); confirm on the official page"
     },
     {
       "date": "2026-11-27",
@@ -219,10 +273,10 @@
       "date": "2026-12-04",
       "time": "08:30",
       "kind": "nfp",
-      "title": "Jobs report (NFP, November data)",
+      "title": "Jobs report (NFP), November data",
       "impact": "high",
       "verify": true,
-      "src": "BLS rule: the third Friday after the week that contains the 12th; confirm on bls.gov"
+      "src": "data/news/events.csv (bls.gov release schedule (fetched 2026-11-17)); confirm on the official page"
     },
     {
       "date": "2026-12-09",
@@ -231,7 +285,7 @@
       "title": "FOMC decision 2:00 PM with projections, press conference 2:30 PM",
       "impact": "high",
       "verify": true,
-      "src": "data/news/events.csv (federalreserve.gov); confirm on the official page"
+      "src": "data/news/events.csv (federalreserve.gov FOMC calendar (fetched 2026-11-17)); confirm on the official page"
     },
     {
       "date": "2026-12-09",
@@ -250,6 +304,24 @@
       "impact": "med",
       "verify": false,
       "src": "docs/ROLL_DEC_2026.md, engine/roll_watch.py: Thursday 00:00 ET, 8 days before the expiry"
+    },
+    {
+      "date": "2026-12-10",
+      "time": "08:30",
+      "kind": "cpi",
+      "title": "CPI (consumer prices)",
+      "impact": "high",
+      "verify": true,
+      "src": "data/news/events.csv (bls.gov release schedule (fetched 2026-11-17)); confirm on the official page"
+    },
+    {
+      "date": "2026-12-15",
+      "time": "08:30",
+      "kind": "ppi",
+      "title": "PPI (producer prices)",
+      "impact": "med",
+      "verify": true,
+      "src": "data/news/events.csv (bls.gov release schedule (fetched 2026-11-17)); confirm on the official page"
     },
     {
       "date": "2026-12-18",
@@ -281,6 +353,15 @@
       "src": "US market holiday rule; check the CME holiday calendar for futures"
     },
     {
+      "date": "2026-12-30",
+      "time": "14:00",
+      "kind": "other",
+      "title": "FOMC minutes 2:00 PM (Dec meeting)",
+      "impact": "med",
+      "verify": true,
+      "src": "data/news/events.csv (federalreserve.gov FOMC calendar (fetched 2026-11-17; 3 weeks after the meeting, derived)); confirm on the official page"
+    },
+    {
       "date": "2027-01-01",
       "time": null,
       "kind": "holiday",
@@ -289,6 +370,33 @@
       "closed": true,
       "verify": true,
       "src": "US market holiday rule; check the CME holiday calendar for futures"
+    },
+    {
+      "date": "2027-01-08",
+      "time": "08:30",
+      "kind": "nfp",
+      "title": "Jobs report (NFP), December data",
+      "impact": "high",
+      "verify": true,
+      "src": "data/news/events.csv (bls.gov release schedule (fetched 2026-11-17)); confirm on the official page"
+    },
+    {
+      "date": "2027-01-13",
+      "time": "08:30",
+      "kind": "cpi",
+      "title": "CPI (consumer prices)",
+      "impact": "high",
+      "verify": true,
+      "src": "data/news/events.csv (bls.gov release schedule (fetched 2026-11-17)); confirm on the official page"
+    },
+    {
+      "date": "2027-01-14",
+      "time": "08:30",
+      "kind": "ppi",
+      "title": "PPI (producer prices)",
+      "impact": "med",
+      "verify": true,
+      "src": "data/news/events.csv (bls.gov release schedule (fetched 2026-11-17)); confirm on the official page"
     },
     {
       "date": "2027-01-15",
@@ -316,16 +424,34 @@
       "title": "FOMC decision 2:00 PM, press conference 2:30 PM",
       "impact": "high",
       "verify": true,
-      "src": "data/news/events.csv (federalreserve.gov); confirm on the official page"
+      "src": "data/news/events.csv (federalreserve.gov FOMC calendar (fetched 2026-11-17)); confirm on the official page"
     },
     {
       "date": "2027-02-05",
       "time": "08:30",
       "kind": "nfp",
-      "title": "Jobs report (NFP, January data)",
+      "title": "Jobs report (NFP), January data",
       "impact": "high",
       "verify": true,
-      "src": "BLS rule: the third Friday after the week that contains the 12th; confirm on bls.gov"
+      "src": "data/news/events.csv (bls.gov release schedule (fetched 2026-11-17)); confirm on the official page"
+    },
+    {
+      "date": "2027-02-11",
+      "time": "08:30",
+      "kind": "cpi",
+      "title": "CPI (consumer prices)",
+      "impact": "high",
+      "verify": true,
+      "src": "data/news/events.csv (bls.gov release schedule (fetched 2026-11-17)); confirm on the official page"
+    },
+    {
+      "date": "2027-02-12",
+      "time": "08:30",
+      "kind": "ppi",
+      "title": "PPI (producer prices)",
+      "impact": "med",
+      "verify": true,
+      "src": "data/news/events.csv (bls.gov release schedule (fetched 2026-11-17)); confirm on the official page"
     },
     {
       "date": "2027-02-15",
@@ -336,6 +462,15 @@
       "partial": true,
       "verify": true,
       "src": "US market holiday rule; CME holiday hours: check the CME holiday calendar"
+    },
+    {
+      "date": "2027-02-17",
+      "time": "14:00",
+      "kind": "other",
+      "title": "FOMC minutes 2:00 PM (Jan meeting)",
+      "impact": "med",
+      "verify": true,
+      "src": "data/news/events.csv (federalreserve.gov FOMC calendar (fetched 2026-11-17; 3 weeks after the meeting, derived)); confirm on the official page"
     },
     {
       "date": "2027-02-19",
@@ -350,10 +485,19 @@
       "date": "2027-03-05",
       "time": "08:30",
       "kind": "nfp",
-      "title": "Jobs report (NFP, February data)",
+      "title": "Jobs report (NFP), February data",
       "impact": "high",
       "verify": true,
-      "src": "BLS rule: the third Friday after the week that contains the 12th; confirm on bls.gov"
+      "src": "data/news/events.csv (bls.gov release schedule (fetched 2026-11-17)); confirm on the official page"
+    },
+    {
+      "date": "2027-03-10",
+      "time": "08:30",
+      "kind": "cpi",
+      "title": "CPI (consumer prices)",
+      "impact": "high",
+      "verify": true,
+      "src": "data/news/events.csv (bls.gov release schedule (fetched 2026-11-17)); confirm on the official page"
     },
     {
       "date": "2027-03-10",
@@ -374,13 +518,22 @@
       "src": "docs/ROLL_DEC_2026.md, engine/roll_watch.py: Thursday 00:00 ET, 8 days before the expiry"
     },
     {
+      "date": "2027-03-12",
+      "time": "08:30",
+      "kind": "ppi",
+      "title": "PPI (producer prices)",
+      "impact": "med",
+      "verify": true,
+      "src": "data/news/events.csv (bls.gov release schedule (fetched 2026-11-17)); confirm on the official page"
+    },
+    {
       "date": "2027-03-17",
       "time": "14:00",
       "kind": "fomc",
-      "title": "FOMC decision 2:00 PM with projections, press conference 2:30 PM",
+      "title": "FOMC decision 2:00 PM, press conference 2:30 PM",
       "impact": "high",
       "verify": true,
-      "src": "data/news/events.csv (federalreserve.gov); confirm on the official page"
+      "src": "data/news/events.csv (federalreserve.gov FOMC calendar (fetched 2026-11-17)); confirm on the official page"
     },
     {
       "date": "2027-03-19",
@@ -405,7 +558,7 @@
   "undated": [
     {
       "kind": "cpi",
-      "title": "CPI (consumer prices): the release after 2026-11-10",
+      "title": "CPI (consumer prices): the release after 2027-12-10",
       "approx": "mid-month, 8:30 AM ET",
       "impact": "high",
       "verify": true,
@@ -414,7 +567,7 @@
     },
     {
       "kind": "ppi",
-      "title": "PPI (producer prices): the release after 2026-11-13",
+      "title": "PPI (producer prices): the release after 2027-12-15",
       "approx": "mid-month, 8:30 AM ET",
       "impact": "med",
       "verify": true,
@@ -429,15 +582,6 @@
       "verify": true,
       "confirm": "census.gov, Economic Indicators calendar, Advance Monthly Retail Sales",
       "src": "not in the saved calendar"
-    },
-    {
-      "kind": "nfp",
-      "title": "Jobs report (NFP, December data): the rule gives 2027-01-01, a market holiday, so BLS moves it",
-      "approx": "the week of that holiday, 8:30 AM ET",
-      "impact": "high",
-      "verify": true,
-      "confirm": "bls.gov, Release calendar, Employment Situation",
-      "src": "rule date falls on a holiday"
     }
   ]
 }

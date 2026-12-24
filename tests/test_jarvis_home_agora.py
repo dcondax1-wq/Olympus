@@ -180,6 +180,12 @@ const sil = H.buildHome({ now: nowS, pcT, districtOf, api: { nudges: () => [{ id
 out.silent = { st: [sil.state.kind, sil.state.text, sil.state.since], hero: sil.hero, tile: [sil.tiles[0].text, sil.tiles[0].sub, sil.tiles[0].tone] };
 const po = H.buildHome({ now, facts: { live: { t: now / 1000 - 60 } }, api: { nudges: () => [{ id: 'paper_dd', text: 'Paper test, not real money', tone: 'info', app: 'zenith' }] } });
 out.paperOnly = [po.hero.text, po.hero.more, po.today.items.length];
+// 12-24: a planned PC-off day (pc_off.json) is calm, and the market clock knows CME half days + holidays
+const off = H.buildHome({ now: nowS, pcT, districtOf, planned: true });
+out.planned = [off.state.kind, off.state.text, off.hero.text, off.hero.tone, off.tiles[0].text, off.tiles[0].sub, off.tiles[0].tone];
+const D = await import('./data.js');
+out.mkt = ['2026-12-24T14:00:00Z', '2026-12-24T20:33:00Z', '2026-12-24T23:30:00Z', '2026-12-25T15:00:00Z', '2026-12-27T22:00:00Z', '2026-12-27T23:30:00Z', '2027-01-18T17:00:00Z', '2027-01-18T19:00:00Z', '2027-01-18T23:30:00Z', '2027-01-06T15:00:00Z', '2027-01-06T22:30:00Z'].map((x) => { const m = D.market(new Date(x)); return [m.open, m.text]; });
+out.cal = [D.HALTS, D.SHUT];
 out.fresh = H.stateFrom({ now: nowS, pcT: nowS / 1000 - 600 }).kind;
 out.when = [H.whenText(pcT, nowS), H.whenText(now / 1000 - 3600, now), H.whenText(null, now)];
 const N = await import('./nudges.js');
@@ -216,9 +222,23 @@ console.log(JSON.stringify(out));
           and lv["tiles"][2][2] == "New York morning" and "Fed decision" in lv["tiles"][2][4] and lv["state"] == "live", lv)
     sl = o["silent"]
     check("f. a PC silent since Nov 7 (home.json's last report, no live feed): the day and the fix in one line, as the hero (over an amber nudge) and on the NQ bots tile",
-          sl["st"] == ["stale", "PC silent since Nov 7: STOP BOT, then START BOT", "Nov 7"] and sl["hero"]["text"] == "PC silent since Nov 7: STOP BOT, then START BOT." and sl["hero"]["tone"] == "warn"
-          and sl["hero"]["more"] == 2 and sl["tile"] == ["No report since Nov 7", "On the PC, tap STOP BOT, then START BOT.", "warn"] and o["fresh"] == "live"
+          sl["st"] == ["stale", "PC silent since Nov 7: ask Claude for the next click", "Nov 7"] and sl["hero"]["text"] == "PC silent since Nov 7: ask Claude for the next click." and sl["hero"]["tone"] == "warn"
+          and sl["hero"]["more"] == 2 and sl["tile"] == ["No report since Nov 7", "Ask Claude for the next click.", "warn"] and o["fresh"] == "live"
           and o["when"] == ["Nov 7", "today 9:00 AM", ""], (sl, o["fresh"], o["when"]))
+    check("f. a planned PC-off day (pc_off.json): calm words, no alarm colour, no restart advice",
+          o["planned"][0] == "planned" and o["planned"][1] == "PC off today (your choice): the bots rest" and o["planned"][2] == "PC off today (your choice): the bots rest." and o["planned"][3] == "info"
+          and o["planned"][4:] == ["PC off today", "Your choice: the bots rest.", ""], o["planned"])
+    mk = o["mkt"]
+    check("f. the market clock: Christmas Eve is open in the morning, shut from 13:15 to Sunday 18:00; MLK day stops at 13:00 and opens again at 18:00; normal days unchanged",
+          [m[0] for m in mk] == [True, False, False, False, False, True, True, False, True, True, False]
+          and all("Sunday 6:00 PM ET" in mk[i][1] for i in (1, 2, 3, 4)) and "today 6:00 PM ET" in mk[7][1] and "today 6:00 PM ET" in mk[10][1] and "holiday" not in mk[10][1], mk)
+    import datetime as _dt
+    from engine import cme_calendar as _cal
+    days = [_dt.date(2026, 12, 1) + _dt.timedelta(d) for d in range(396)]
+    days = [x for x in days if x.weekday() < 5]
+    check("f. its half days and closures are engine/cme_calendar.py's (Dec 2026 - Dec 2027)",
+          o["cal"][0] == {str(x): _cal.early_close(x) for x in days if _cal.early_close(x) and not _cal.full_closure(x)}
+          and o["cal"][1] == [str(x) for x in days if _cal.full_closure(x)], o["cal"])
     check("f. a paper test never takes the hero (it waits in '+1 more'); nudges: real accounts first, the cloud paper ledger one calm 'Paper test, not real money' line, never red",
           o["paperOnly"] == ["Nothing needs you right now.", 1, 1]
           and o["nudges"][0] == [["paper_dd", "info", "Paper test, not real money: $389 of $2,000 practice drawdown left."]]

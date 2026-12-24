@@ -31,7 +31,7 @@
    "eval"
   ]
  ],
- "pc": "PC: silent since its last report (Dec 23 15:11 ET): the numbers above are that report, not live. Check the PC.",
+ "pc": "PC: off by your choice (2026-12-24). The numbers above are its last report (Dec 23 15:11 ET), not live.",
  "week": [
   {
    "date": "2026-12-24",
@@ -46,6 +46,13 @@
    "when": "Dec 28",
    "what": "Monday, before 3:15 PM ET: double-click START_BOT.bat on the PC, type your phrase",
    "why": "MFFU can close an account after 7 days without a trade. Last day Mon Dec 28: ATLAS 25K and Rapid EOD 25K. Last day Tue Dec 29: the 50K, 25K #2 and Rapid #2. Trading stays paused; the bot only places the 1-contract keep-alive. BOTS_BACK.bat is not enough: you stopped the bot, so it comes back unarmed.",
+   "status": "later"
+  },
+  {
+   "date": "2026-12-31",
+   "when": "Dec 31",
+   "what": "Leave the PC and bot on until Thursday 4 PM ET",
+   "why": "Monday's trades start a new 7 days. The bot sends the next keep-alive by itself Thu Dec 31 at 3:33 PM ET. If the PC is off then, the last day for all 5 accounts is Mon Jan 4, before 3:15 PM ET.",
    "status": "later"
   },
   {
