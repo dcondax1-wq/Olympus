@@ -1,5 +1,5 @@
 {
- "made": "2026-12-23 01:51 UTC",
+ "made": "2026-12-24 01:51 UTC",
  "data_to": "2026-10-16",
  "n_paths": 1000,
  "state_source": "board (PC live)",
@@ -22,8 +22,8 @@
     "room": null,
     "profit": 1946.0,
     "sessions_done": 0,
-    "floor_used": 24882.96,
-    "floor_src": "last saved forecast"
+    "floor_used": 24000.0,
+    "floor_src": "assumed"
    },
    "2026-like": {
     "first_payout_pct": 97.4,
@@ -40,6 +40,9 @@
   }
  },
  "words": {
-  "atlas": "ATLAS: first payout 97.4% within 6 months in a 2026-like market (median 5.0 sessions), 48.6% in a 2021-25-like one"
+  "atlas": "ATLAS: first payout 97.4% within 6 months in a 2026-like market (median 5.0 sessions), 48.6% in a 2021-25-like one (no floor reported: the plan's full drawdown assumed, so these odds may read high)"
+ },
+ "changes": {
+  "atlas": "floor input moved $24,882.96 -> $24,000.00 since the last run (the odds moved with the room, not the market)"
  }
 }

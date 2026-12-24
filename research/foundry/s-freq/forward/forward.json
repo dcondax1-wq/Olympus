@@ -3,7 +3,7 @@
  "strategy": "s-freq BOOK-B, five d-playbook leans with practitioner exits (PREREG ad36725e)",
  "start": "2026-12-23",
  "data_complete_through": "2026-12-22",
- "asof": "2026-12-23T11:50:27+00:00",
+ "asof": "2026-12-24T01:53:00+00:00",
  "risk_usd": 250.0,
  "costs": "$1.90 per micro round trip + 1 tick every fill (harness.simulate)",
  "decision": {

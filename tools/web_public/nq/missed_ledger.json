@@ -1,9 +1,9 @@
 {
  "v": 1,
- "made": "2026-12-22 20:52 ET",
+ "made": "2026-12-23 20:53 ET",
  "since": "2026-10-19",
- "bars_to": "2026-12-22",
- "live_ledger_to": "2026-12-22",
+ "bars_to": "2026-12-23",
+ "live_ledger_to": "2026-12-23",
  "what": "Every backtest signal of LIT and ATLAS since Oct 19 on its main lane: taken live or not, why, and the backtest $ at the live size (+ = left on the table, - = a loser dodged). Research only.",
  "causes": {
   "taken": "taken",
@@ -17,7 +17,7 @@
   "unseen": "no live record in the cloud yet",
   "unknown": "unknown (no record either way)"
  },
- "signals": 42,
+ "signals": 43,
  "taken": 16,
  "real_miss_usd": -341.85,
  "left_on_table": 2320.12,
@@ -48,7 +48,7 @@
    "dodged": -689.71
   },
   "rule_block": {
-   "n": 5,
+   "n": 6,
    "usd": -101.8,
    "left": 0.1,
    "dodged": -101.9
@@ -175,11 +175,11 @@
    }
   },
   "2026-12-21": {
-   "signals": 4,
+   "signals": 5,
    "taken": 1,
    "missed_usd": 130.79,
    "by_cause": {
-    "rule_block": 1,
+    "rule_block": 2,
     "unknown": 2
    },
    "usd_by_cause": {
@@ -907,6 +907,22 @@
    "cause": "unknown",
    "missed_usd": 306.43,
    "live_usd": 0.0
+  },
+  {
+   "bot": "LIT",
+   "member": "LIT",
+   "lane": "LIT on the 50K",
+   "day": "2026-12-23",
+   "when": "Wed Dec 23 03:16",
+   "side": "SHORT",
+   "twin_exit": "BE",
+   "twin_r": 0.022,
+   "qty": 0,
+   "twin_usd": 0.0,
+   "status": "by_rule",
+   "cause": "rule_block",
+   "missed_usd": 0.0,
+   "live_usd": null
   }
  ]
 }

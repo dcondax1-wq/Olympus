@@ -15,13 +15,28 @@
    "run_pf": null,
    "run_net_usd": 0,
    "run_net_250": 0
+  },
+  {
+   "day": "2026-12-23",
+   "night": "2026-12-22",
+   "signal": false,
+   "vix1d_vix": 0.751,
+   "pctile": 0.4137,
+   "atr14": 781.07,
+   "stop_pts": null,
+   "status": "flat",
+   "decided_at": "2026-12-23T20:55:43-05:00",
+   "run_trades": 0,
+   "run_pf": null,
+   "run_net_usd": 0,
+   "run_net_250": 0
   }
  ],
  "rule": "research/quant/study1221/f7_overnight.py (paper only)",
  "start": "2026-12-22",
- "asof": "2026-12-22T20:55:15-05:00",
+ "asof": "2026-12-23T20:55:43-05:00",
  "summary": {
-  "nights": 1,
+  "nights": 2,
   "signals": 0,
   "trades": 0,
   "pending": 0,
