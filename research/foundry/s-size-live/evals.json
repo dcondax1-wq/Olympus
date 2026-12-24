@@ -1,0 +1,62 @@
+{
+ "2026|Zlarior B50|slip0|test": [
+  46.2,
+  0.0,
+  0.0
+ ],
+ "2026|Zlarior B50|slip2|test": [
+  44.2,
+  0.0,
+  0.0
+ ],
+ "2026|Zlarior B50|slip2|real": [
+  36.4,
+  0.0,
+  2.0
+ ],
+ "2026|Zlarior 25K #2|slip0|test": [
+  6.8,
+  0.0,
+  0.0
+ ],
+ "2026|Zlarior 25K #2|slip2|test": [
+  6.5,
+  0.0,
+  0.0
+ ],
+ "2026|Zlarior 25K #2|slip2|real": [
+  19.1,
+  0.0,
+  64.2
+ ],
+ "2021-25|Zlarior B50|slip0|test": [
+  19.1,
+  0.0,
+  0.0
+ ],
+ "2021-25|Zlarior B50|slip2|test": [
+  17.8,
+  0.0,
+  0.1
+ ],
+ "2021-25|Zlarior B50|slip2|real": [
+  5.5,
+  0.0,
+  17.2
+ ],
+ "2021-25|Zlarior 25K #2|slip0|test": [
+  3.1,
+  0.0,
+  1.2
+ ],
+ "2021-25|Zlarior 25K #2|slip2|test": [
+  2.9,
+  0.0,
+  2.0
+ ],
+ "2021-25|Zlarior 25K #2|slip2|real": [
+  2.1,
+  0.0,
+  84.7
+ ]
+}

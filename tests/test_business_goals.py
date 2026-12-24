@@ -84,9 +84,10 @@ def part_a():
         check("a. trading off: every open milestone reads 'on hold', no $ a month, no Rapid 50K buy; ATLAS's payout is next with its odds",
               all(m["when"] == "on hold" for m in op) and not {"spring", "buy_r50", "all5", "r50_pass"} & set(ids)
               and by["pay1"]["status"] == "next" and "in 100" in by["pay1"]["detail"] and "OFF" in d["note"], op)
-    check("a. January odds use the size each account trades (12-24: the 50K read ATLAS's 20% row, 24 / 8 in 100, instead of 48 / 21)",
-          G.ODDS_ROW["ATLAS funded"] == "A20" and G.ODDS_ROW["Zlarior B50"] == G.ODDS_ROW["Zlarior 25K #2"] == "LIVE" and G.ODDS_ROW["Rapid EOD 25K"] == "A30"
-          and G.hold_odds("Zlarior B50") == (48, 21) and G.hold_odds("Zlarior 25K #2") == (7, 3) and G.hold_odds("Rapid EOD 25K") == (9, 1), G.ODDS_ROW)
+    src = json.loads(read(ROOT, "research", "foundry", "s-size-live", "live_odds.json"))["odds"]
+    check("a. January odds come from the bot's own size functions, with the chance to lose the account (12-24: the 50K read 48 / 21, really 36 / 6)",
+          "s-size-live" in G.ODDS and G.hold_odds("Zlarior B50") == ((36, 6), tuple(round(src["Zlarior B50"][m][1]) for m in ("2026", "2021-25")))
+          and G.hold_odds("ATLAS funded")[1][1] >= 25 and "account lost first" in by["pay1"]["detail"] and G.hold_odds("nobody") is None, by["pay1"]["detail"])
     check("a. on_hold with the hold off changes nothing", G.on_hold(b, hold={"on": False}) is b)
     b = G.on_hold(b)
     check("a. goals.json is in step with goals_build (same milestones and dates from the same files)",

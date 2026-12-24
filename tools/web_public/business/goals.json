@@ -85,7 +85,7 @@
    "id": "pay1",
    "date": "2027-01-12",
    "what": "First payout: ATLAS's funded 25K",
-   "detail": "ATLAS's funded 25K (PC last report, Dec 23 15:11 ET): First payout: $250 at $1,350 ($921 to go). Then $1,000 at $2,100. If ATLAS trades again from Jan 5: about 31 in 100 to get there by Jan 31 in a 2026-like market, 8 in 100 in a 2021-25-like one.",
+   "detail": "ATLAS's funded 25K (PC last report, Dec 23 15:11 ET): First payout: $250 at $1,350 ($921 to go). Then $1,000 at $2,100. If ATLAS trades again from Jan 5: about 39 in 100 to get there by Jan 31 in a 2026-like market, 9 in 100 in a 2021-25-like one; account lost first: 11 and 32 in 100.",
    "when": "on hold",
    "status": "next"
   },
@@ -93,7 +93,7 @@
    "id": "z50_pass",
    "date": "2027-01-06",
    "what": "Zlarior 50K passes",
-   "detail": "Needs $1,762 more with $1,158.90 of room (PC last report, Dec 23 15:11 ET). With ATLAS alone from Jan 5: about 48 in 100 to pass by Jan 31 in a 2026-like market, 21 in 100 in a 2021-25-like one.",
+   "detail": "Needs $1,762 more with $1,158.90 of room (PC last report, Dec 23 15:11 ET). With ATLAS alone from Jan 5: about 36 in 100 to pass by Jan 31 in a 2026-like market, 6 in 100 in a 2021-25-like one; account lost or too low to trade first: 2 and 17 in 100.",
    "when": "on hold",
    "status": "later"
   },
@@ -101,7 +101,7 @@
    "id": "z25_pass",
    "date": "2027-01-18",
    "what": "Zlarior 25K #2 passes",
-   "detail": "Needs $1,345 more with $273.82 of room (PC last report, Dec 23 15:11 ET). With ATLAS alone from Jan 5: about 7 in 100 to pass by Jan 31 in a 2026-like market, 3 in 100 in a 2021-25-like one.",
+   "detail": "Needs $1,345 more with $273.82 of room (PC last report, Dec 23 15:11 ET). With ATLAS alone from Jan 5: about 19 in 100 to pass by Jan 31 in a 2026-like market, 2 in 100 in a 2021-25-like one; account lost or too low to trade first: 64 and 85 in 100.",
    "when": "on hold",
    "status": "later"
   },

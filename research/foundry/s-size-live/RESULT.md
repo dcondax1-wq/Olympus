@@ -28,3 +28,19 @@ would risk more than 30% of the room (today: more than $164 of $546, a stop wide
   skipped. The live code never skipped them, so the real figure today is 8-32 in 100, not 0. The gap was known in one line of STATE
   ("live still takes at least 1 micro on wide stops") but its cost was never worked out. New rule: a sizing card needs the real bot
   function and the test to agree trade by trade before it is called done.
+
+## Part 2: the Builder evals had the same gap (~18:35 ET, `evals.py`, a measurement, no variants)
+
+Live rule for ATLAS on the 50K and the 25K #2: half of min(one-winner size, 40% of room), never below 1 contract, plus the owner's
+"last bullet" (1 contract while its stop-out fits 80% of the room), stuck under $200 of room. The s-jan-start table skipped every trade over
+20% of the room and sized tight stops bigger than the bot does. By Jan 31, ATLAS only, $2 slippage, 2,000 runs, per 100:
+
+| | On the page this afternoon | Real function: pass | Real function: lost or stuck |
+|---|---|---|---|
+| Builder 50K | 48 / 21 | **36 / 6** | 2 / 17 |
+| Builder 25K #2 | 7 / 3 | **19 / 2** | 64 / 85 |
+| ATLAS funded, first payout (as coded) | 31 / 8 | **39 / 9** | 11 / 32 |
+
+(First number 2026-like, second 2021-25-like. The Rapids' rule already skips, so 9 / 1 stands.) `live_odds.json` now feeds the Goals page.
+The 25K #2 ($274 of room) most likely ends too low to trade in January whichever market comes. s-size, s-jan and s-jan-start used the same
+test sizing: read their absolute odds with care; their A/B comparisons share the flaw on both sides.

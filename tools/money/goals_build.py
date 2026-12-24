@@ -70,10 +70,10 @@ WEEK = [
 # The lead edits this when the owner turns trading back on (then re-run payday_plan.py first).
 HOLD = {"on": True, "until": "2027-01-05"}
 HOLD_DROP = ("buy_r50", "r50_pass", "all5", "spring")   # owner 12-21: no new evals until one is lost, no Rapid 50K
-ODDS = os.path.join(ROOT, "research", "foundry", "s-jan-start", "jan_odds.json")   # chance by Jan 31 from a Jan 5 start, ATLAS only
-# which row of ODDS is the size each account really trades (2026-12-24: the page read ATLAS's funded row, 20%, for every account and
-# showed the 50K at 24 / 8 in 100): the Builder evals keep 40% of the room (LIVE), the Rapids run ATLAS x0.75 (= 30%, row A30).
-ODDS_ROW = {"ATLAS funded": "A20", "Zlarior B50": "LIVE", "Zlarior 25K #2": "LIVE", "Rapid EOD 25K": "A30", "Rapid EOD 25K #2": "A30"}
+# Chance by Jan 31 from a Jan 5 start, ATLAS alone, from the bot's OWN size functions: {name: {"2026": [reached, lost or stuck], "2021-25": ..}}
+# in 100. 2026-12-24 evening: replaced the s-jan-start table, whose test skipped every trade too big for the account (the bot takes 1
+# contract), so the 50K read 48 / 21 (really 36 / 6) and "lost" read 0. Rebuild: python3 -X utf8 research/foundry/s-size-live/evals.py
+ODDS = os.path.join(ROOT, "research", "foundry", "s-size-live", "live_odds.json")
 
 RULES = [
     ["Don't trade the accounts by hand",
@@ -507,10 +507,16 @@ def _finish(L, bad, src, mkt_name, n_runs, today, rows, plan_by, pc, acc) -> dic
 
 
 def hold_odds(name: str, odds: dict | None = None) -> tuple | None:
-    """(chance by Jan 31 in a 2026-like market, in a 2021-25-like one), per 100, ATLAS alone from Jan 5 (18 sessions); None = no row."""
-    o = odds if odds is not None else _load(ODDS)
-    r = [((o.get(f"{m}|18|atlas_only") or {}).get(f"{ODDS_ROW.get(name, 'LIVE')}|{name}") or [None])[0] for m in ("2026", "2021-25")]
-    return None if None in r else (round(r[0] * 100), round(r[1] * 100))
+    """(reached, lost) by Jan 31 per 100, each (2026-like market, 2021-25-like), ATLAS alone from Jan 5; None = no row."""
+    o = ((odds if odds is not None else _load(ODDS)).get("odds") or {}).get(name) or {}
+    r = [o.get(m) for m in ("2026", "2021-25")]
+    return None if None in r else tuple(tuple(round(x[i]) for x in r) for i in (0, 1))
+
+
+def odds_text(o: tuple, lost: str) -> str:
+    (a, b), (x, y) = o
+    return (f"about {a} in 100 to {{do}} by Jan 31 in a 2026-like market, {b} in 100 in a 2021-25-like one"
+            + (f"; {lost} first: {x} and {y} in 100" if max(x, y) >= 1 else ""))
 
 
 def on_hold(doc: dict, rows: dict | None = None, hold: dict | None = None, odds: dict | None = None) -> dict:
@@ -530,14 +536,12 @@ def on_hold(doc: dict, rows: dict | None = None, hold: dict | None = None, odds:
             if m["id"] == "pay1":
                 o = hold_odds("ATLAS funded", odds)
                 m.update(status="next", what="First payout: ATLAS's funded 25K", detail=payout_text(rows)
-                         + (f" If ATLAS trades again from {back}: about {o[0]} in 100 to get there by Jan 31 in a 2026-like market, "
-                            f"{o[1]} in 100 in a 2021-25-like one." if o else ""))
+                         + (f" If ATLAS trades again from {back}: {odds_text(o, 'account lost').format(do='get there')}." if o else ""))
             elif m["id"] in names:
                 key, nm = names[m["id"]]
                 o, need = hold_odds(nm, odds), hole_text(rows.get(key))
                 m["detail"] = ((f"Needs {need}. " if need else "")
-                               + (f"With ATLAS alone from {back}: about {o[0]} in 100 to pass by Jan 31 in a 2026-like market, "
-                                  f"{o[1]} in 100 in a 2021-25-like one." if o else ""))
+                               + (f"With ATLAS alone from {back}: {odds_text(o, 'account lost or too low to trade').format(do='pass')}." if o else ""))
             else:
                 m["detail"] = "Only after that account passes and is funded. No date until trading is back on."
         elif m["id"] == "buy_r25":
@@ -560,7 +564,7 @@ def payout_lines(P: dict | None = None) -> dict:
     if P is None and HOLD.get("on"):                    # trading off: no payout dates on My Accounts either
         o = hold_odds("ATLAS funded")
         off = f"on hold: trading is off until {when(HOLD['until'], False)} at the earliest (your call)"
-        return {k: off + (f"; then about {o[0]} in 100 for the first payout by Jan 31 in a 2026-like market, {o[1]} in 100 in a 2021-25-like one"
+        return {k: off + (f"; then about {o[0][0]} in 100 for the first payout by Jan 31 in a 2026-like market, {o[0][1]} in 100 in a 2021-25-like one"
                           if k == "atlas" and o else "") for k in PAYDAY_KEYS.values()}
     P = P if P is not None else _load(PAYDAY)
     A = (((P.get("rows") or {}).get(MKT) or {}).get("accounts")) or {}
