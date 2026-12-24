@@ -64,6 +64,9 @@ _backtest = the bot's rules replayed on futures data (costs in); paper / live = 
 
 ## Tested and rejected
 
+> [!failure]- 2026-12-23 s-jan add-ons next to ATLAS on the ATLAS funded 25K for a JANUARY ...
+> 2026-12-23 s-jan add-ons next to ATLAS on the ATLAS funded 25K for a JANUARY first payout (`research/foundry/s-jan/`, PREREG 13759a93d, s-size engine, 2,000 paths, from today's balances, 18 sessions from Jan 5): ATLAS alone 30.1% / 7.8% (2026 / 2021-25 pool), + BOOK-B 32.5% / 10.7%, + A- 33.4% / 11.2% (one more blown path), + R2/R5, opening drive, Crabel ORB 30-32% / 7.8-9.2%: none reaches the pre-registered +5 points in both pools. Why: at 20% of the room ($109 risk today) the add-ons' stops ($240-500 a micro vs ATLAS ~$93) fit no micro, so 0.2-2.5 add-on trades in 18 sessions; every add-on also raises Rapid 25K blow-ups in 2021-25 (11% -> 14-17%). NO CARD. Also no early start: ATLAS Dec ...
+
 > [!failure]- 2026-12-23 FOUNDRY W5 s-atlas-sr ATLAS S/R member ALONE on the ATLAS funded ...
 > 2026-12-23 FOUNDRY W5 s-atlas-sr ATLAS S/R member ALONE on the ATLAS funded 25K vs full ATLAS (`research/foundry/s-atlas-sr/`, PREREG 1bf8ea83, picked after looking at s-atlas-native's 9 rows; same entries/sim, $250 a trade, costs in): net 2021-25 / 2026 H1 / Jul-Oct / fresh $4,522 / $5,438 / $1,208 / $695 vs full ATLAS $19,000 / $21,326 / $4,884 / $5,000 (live rule FAIL x3); funded 25K 2026 days first payout 90% vs 78%, blown 6 mo 12% vs 24%, but owner $264 vs $352 a month, 39 vs 22 days to the first payout; Jul-Dec days 70% vs 73%, $114 vs $262. CG-1 FAIL (es). NO. (Full ATLAS hits the Builder 50% best-day rule at the $1,350 line in 96% of accounts: one big VIX-target day.)
 
