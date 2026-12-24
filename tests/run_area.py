@@ -783,6 +783,7 @@ AREAS["pc"] += ["ship_blitz"]; AREAS["privacy"].append("ship_blitz")   # night-s
 AREAS["pc"].append("add_account")   # night-addacct 2026-11-23: TRADE_HOME 4 = Name -> guessed plan -> HELD -> paper check; ADD_ACCOUNT.bat 6 = Lucid
 
 AREAS["pc_care"] = ["pc_care", "bat_menu", "fresh_start"]   # night-secps 2026-11-23: STATUS / PC_CARE / CLEAN_STORAGE run a site download only on a pinned sha256
+AREAS["pc_care"].append("olympus_menu"); AREAS["pc"].append("olympus_menu")   # owner 12-23 "more simple": ONE icon, 5 buttons (tools/bat/OLYMPUS.bat -> scripts/olympus_menu.ps1, static)
 AREAS["pc"] += ["startmsg"]   # night-startmsg 2026-11-23: START BOT's exit codes + its [FIX] reason in TRADE_HOME 2 / 8 and MONDAY SETUP
 AREAS["nq"] += ["tgweek"]   # night-tgweek 2026-11-23: Thanksgiving week (calendar, update windows, 'half day, closes 13:15' wording)
 AREAS["pc"] += ["k7cloud"]   # night-k7cloud 2026-11-23: the cloud warns 'PC looks off: <account> must trade by <date>' (tools/pc_silent_check.k7_step)

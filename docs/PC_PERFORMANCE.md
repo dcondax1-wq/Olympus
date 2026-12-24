@@ -8,6 +8,8 @@ the Surface as light as it can be.
 **Low memory now (2026-11-03):** double-click **`tools/bat/BOT_LITE.bat`**: the bot drops from ~690 MB to ~180 MB and trades the
 same. PC-off options and costs: `docs/PC_OFF_PLAN.md`.
 
+**ONE icon for the PC (2026-12-24, owner 12-23 "everything needs to be more simple"):** the **OLYMPUS PC** desktop icon (`tools\bat\OLYMPUS.bat` -> `scripts/olympus_menu.ps1`; the menu offers the icon once, `scripts/olympus_shortcut.ps1`) = 5 big buttons: 1 TRADING ON (`tools/bat/BOTS_BACK.bat`, never arms), 2 PAUSE (shows the pause; phone / Claude path; LIT-only or full stop), 3 CHECK & FIX PC (`tools/bat/STATUS.bat`, then `tools/bat/CLEAN_STORAGE.bat` and `tools/bat/PC_CARE.bat`, each asks Y), 4 SEND DATA (`tools/bat/EXPORT_ALL.bat`), 5 HELP (`tools/bat/PC_DOCTOR.bat` + the PC report to the phone), More = 12 rare files.
+
 ## Surface (the bot PC): 3 steps
 1. After 4:05 PM ET (or on the weekend), double-click **`tools/bat/CLEAN_PC.bat`** in the bot folder. Click **Yes** once when
    Windows asks. It cleans, then runs the **v2 deep tune** (below) and prints a **health score** before and after.
@@ -58,7 +60,7 @@ the site page `.../nq-dashboard/pc/`, section "Clean storage": it then fetches `
 Owner 12-20: "my computer is just very laggy. I don't like the background ... the font's not the best ... Files, settings, display,
 all of that I want fixed." ONE double-click: `tools/bat/PC_MAKEOVER.bat` (TRADE_HOME -> M -> 51; undo: `tools/bat/UNDO_PC_MAKEOVER.bat`,
 M -> 52). Runs `scripts/pc_makeover.ps1`:
-- Speed: PC_CARE with `-Yes` (its own undo: `UNDO_PC_TUNE.bat`).
+- Speed: PC_CARE with `-Yes` (its own undo: `tools/bat/UNDO_PC_TUNE.bat`).
 - Sharp text: ClearType on at once. ROOT CAUSE of the bad font: PC_CARE set `VisualFXSetting = 2` ("best performance"), which also
   turns font smoothing off after a sign-out (jagged letters) and thumbnails off. PC_CARE now writes 3 (custom: animations off, text
   smooth) plus `FontSmoothing 2` / `FontSmoothingType 2`.
