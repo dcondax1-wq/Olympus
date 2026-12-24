@@ -53,7 +53,7 @@ _2026 losing trades (backtests at account size + paper + live), one main reason 
 ## Markets, findings, business
 
 - [[ZEUS Markets]]: 86 Scout facts (8 sources), 13 Data hubs
-- [[ZEUS Findings]]: 217 finder-loop findings over 27 days
+- [[ZEUS Findings]]: 218 finder-loop findings over 27 days
 - [[ZEUS Business]]: 5 money machines, the agency, 38 decisions
 
 ## Strategies and bots
