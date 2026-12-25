@@ -167,7 +167,7 @@ export function sheet(full) {
   head.addEventListener('click', () => set(c.classList.contains('is-peek')));
   addEventListener('resize', () => { if (ph !== phoneW()) { ph = phoneW(); set(false); } });
   /* a swipe on the title row: up opens, down folds */
-  let y = null; row.addEventListener('pointerdown', (e) => { y = e.clientY; }); row.addEventListener('pointerup', (e) => { if (y != null && Math.abs(e.clientY - y) > 24) set(e.clientY < y); y = null; }); row.addEventListener('pointercancel', () => { y = null; });
+  let y = null; row.addEventListener('pointerdown', (e) => { y = e.clientY; try { row.setPointerCapture(e.pointerId); } catch (x) { /* the swipe still works inside the row */ } }); row.addEventListener('pointerup', (e) => { if (y != null && Math.abs(e.clientY - y) > 24) set(e.clientY < y); y = null; }); row.addEventListener('pointercancel', () => { y = null; });
   row.style.touchAction = 'none';
   resort = sort; sort(); set(false); setTimeout(() => { built = true; sort(); }, 5000); DOC.body.classList.add('fk');
   let tick = 0; const again = () => { clearTimeout(tick); tick = setTimeout(() => dispatchEvent(new Event('resize')), 60); };
