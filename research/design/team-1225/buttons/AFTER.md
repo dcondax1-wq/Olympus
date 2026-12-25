@@ -1,6 +1,6 @@
-# Button robot AFTER the wave: night-1225-all at 57350aee, busiest pages again at 159f18c7 (12-24, 21:00 ET)
+# Button robot AFTER the wave: night-1225-all, both halves at 07029292, the ten hubs, Bots HQ and the busiest pages again at 9c2eb9db (12-24, 21:33 ET)
 
-2026-12-25 01:58 UTC · 102 pages · 3163 controls checked in 1003 s · **0 dead · 4 covered · 0 throw an error · 1 broken links** · 43 under 44 px · 0 the robot could not finish
+2026-12-25 02:33 UTC · 102 pages · 2882 controls checked in 898 s · **0 dead · 4 covered · 0 throw an error · 0 broken links** · 43 under 44 px · 0 the robot could not finish
 
 Rerun one lane: `python -X utf8 tools/button_robot.py --live-data --lane <lane> --out /tmp/robot`. A false alarm is possible where only a 3D canvas reacts: look before you change.
 
@@ -68,10 +68,9 @@ Rerun one lane: `python -X utf8 tools/button_robot.py --live-data --lane <lane> 
   - ledger/index.html: "Previous month" 40x44, "Next month" 40x44, "Plan" 106x23
   - renaissance/money.html: "on" 22x22
 
-## t-personal: 1 to fix
+## t-personal: 0 to fix
 
-- **renaissance/personal.html**
-  - link "Try Settings" -> `App-prefs:PASSWORDS`: unknown address type App-prefs:PASSWORDS
+- nothing dead or broken
 - Under 44 px (works, hard to hit):
   - renaissance/personal.html: "on" 22x22
 
