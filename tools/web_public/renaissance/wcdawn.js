@@ -33,7 +33,7 @@ export function minuteAt(x, w) {
 }
 
 /* ------------------------------------------------------------------ what is free, what is there */
-const S = { day: '', T: null, rows: [], pick: null, scrub: null, sun: 720, goal: 720, view: null, still: null, vid: null, ready: false, say: '', came: false };
+const S = { day: '', T: null, rows: [], marks: [], pick: null, scrub: null, sun: 720, goal: 720, view: null, still: null, vid: null, ready: false, say: '', came: false };
 const rowsOf = (list) => list.filter((x) => x.kind !== 'market' && x.kind !== 'econ' && x.kind !== 'k7').map((x) => ({ x, s: C.toMin(x.start), e: Math.min(1440, endOf(x)) }));
 const isPast = (day, m, T) => day < T.day || (day === T.day && m < T.min);
 /** the free gap around minute m: [from, to] | null */
@@ -65,7 +65,14 @@ function fits(slot, T) {
   const on = slot.day === T.day ? [] : A.tasks.filter((t) => t.due === slot.day || t.top === slot.day);
   const ok = (t) => !seen.has(t.id) && seen.add(t.id) && !t.done && !t.time && (!t.block || late.has(t.id)) && t.status !== 'waiting' && t.status !== 'someday' && !C.blockers(t, M).length && lenOf(t) <= slot.to - slot.s;
   const sort = (l) => l.filter(ok).sort((a, b) => C.score(b, T.day) - C.score(a, T.day) || a.created - b.created);
-  return [...sort([...L.overdue, ...L.today, ...on]), ...sort([...L.tomorrow, ...L.anytime])];
+  /* the same order the page gives: his focus and top 3, then what it suggests for them, then the rest */
+  const pg = C.validDay(A.day || '') ? A.day : T.day, f = C.dayFocusOf(A.st, pg).toLowerCase(), g = C.suggestFocus(A.st, A.tasks, pg, ''), want = [...A.tasks.filter((t) => f && t.text.toLowerCase() === f).map((t) => t.id), ...C.dayTop3(A.st, A.tasks, pg).map((x) => x.task), ...(g && !f ? [g.task] : []), ...C.top3(A.tasks, pg).suggested.map((s) => s.t.id)];
+  return [...want.map((id) => id && M.get(id)).filter((t) => t && ok(t)), ...sort([...L.overdue, ...L.today, ...on]), ...sort([...L.tomorrow, ...L.anytime])];
+}
+/** nothing of his own fits: the agency bot's call list, an hour of it (agency_bot.json queue; only while there are calls on it, once a day) */
+function offer(slot) {
+  const n = Math.min(10, A.calls || 0), text = `Call ${n} agency leads`; if (n < 3 || slot.to - slot.s < 60) return null;
+  const T = now(); return A.tasks.some((t) => /^Call \d+ agency leads$/.test(t.text) && (t.due === slot.day || (t.block && t.block.day === slot.day) || (t.doneAt && C.dayOf(new Date(t.doneAt)) === T.day))) ? null : { text, est: 60 };
 }
 function put(t, slot) {
   const T = now(), end = slot.s + lenOf(t), u = snap();
@@ -82,14 +89,14 @@ export function slotCard(day, T) {
   const x = (l) => h('button', { type: 'button', class: 'dw-x', 'aria-label': l, title: l, onclick: () => { S.pick = null; A.render(); } }, icon('x'));
   if (!slot) return box('calm', h('p', {}, h('b', { text: 'No free half hour left' }), h('span', { text: 'Move or finish something below to open one.' })));
   if (slot.x) return box('calm', h('p', {}, h('b', { text: slot.x.title }), h('span', { text: times(slot.s, slot.e) })), h('span', { class: 'dw-two' }, h('button', { type: 'button', class: 'hs-btn', onclick: () => openItem(slot.x) }, 'Open'), x('Close')));
-  const F = fits(slot, T), top = F[0];
+  const F = fits(slot, T), top = F[0], call = !F.length && offer(slot);
   const open = () => { S.pick = { ...slot, day }; if (slot.day !== day) { A.day = slot.day; S.pick.day = slot.day; } A.render(); const i = $('dwNew'); if (i) i.focus({ preventScroll: true }); };
   if (!p) {
-    const free = `Free ${word(slot)}`;
-    return top
-      ? box('', h('button', { type: 'button', class: 'dw-main', onclick: open, 'aria-label': `${free}. ${top.text} fits. Choose something else` }, h('b', { text: top.text }), h('span', { text: `${slot.day === T.day ? '' : C.dayWord(slot.day, T.day) + ' '}${at(slot.s)}, next free time` })),
-        h('button', { type: 'button', class: 'dw-go', onclick: () => put(top, slot), 'aria-label': `Put ${top.text} at ${at(slot.s)}` }, 'Fill it'))
-      : box('', h('button', { type: 'button', class: 'dw-main', onclick: open, 'aria-label': `${free}. What goes there?` }, h('b', { text: word(slot) }), h('span', { text: 'Free. What goes there?' })), h('button', { type: 'button', class: 'dw-go', onclick: open }, 'Plan it'));
+    const free = `Free ${slot.day === T.day ? '' : C.dayWordLc(slot.day, T.day) + ' '}at ${at(slot.s)}`, line = top ? `${top.text}, ${C.fmtDur(lenOf(top))}` : call ? `${call.text}, ${C.fmtDur(call.est)}` : '';
+    return line
+      ? box('', h('button', { type: 'button', class: 'dw-main', onclick: open, 'aria-label': `${free}. Do: ${line}. Choose something else` }, h('b', { text: free }), h('span', { text: 'Do: ' + line })),
+        h('button', { type: 'button', class: 'dw-go', onclick: () => (top ? put(top, slot) : addAt(call.text, slot.day, slot.s, call.est)), 'aria-label': `Book ${(top || call).text} at ${at(slot.s)}` }, 'Book it'))
+      : box('', h('button', { type: 'button', class: 'dw-main', onclick: open, 'aria-label': `${free}. What goes there?` }, h('b', { text: free }), h('span', { text: 'What goes there?' })), h('button', { type: 'button', class: 'dw-go', onclick: open }, 'Plan it'));
   }
   const inp = h('input', { type: 'text', id: 'dwNew', maxlength: '300', placeholder: `What at ${at(slot.s)}?`, 'aria-label': `Add at ${at(slot.s)}`, enterkeyhint: 'done', autocomplete: 'off' });
   return box('', h('p', {}, h('b', { text: word(slot) }), h('span', { text: slot.to > slot.e ? `Free until ${till(slot.to)}` : 'Free' })), x('Not now'),
@@ -158,18 +165,20 @@ function draw(c, w, hh, t, dt) {
     for (const [lw, a] of [[9, .07], [6, .09], [4, .12]]) { c.strokeStyle = `rgba(24,48,128,${a})`; c.lineWidth = lw * z; c.beginPath(); c.moveTo(x, y - len); c.lineTo(x, y - 4 * z); c.stroke(); }
     c.strokeStyle = g; c.lineWidth = (on || big ? 2.2 : 1.7) * z; c.beginPath(); c.moveTo(x, y - len); c.lineTo(x, y - 1); c.stroke();
   }
+  /* the bots' news and the account deadlines: a small ring over their hour (not his blocks; the reading names them) */
+  for (const k of S.marks) { const [x, y] = edge(k.m, w, hh); c.globalAlpha = isPast(S.day, k.m, T) ? .45 : 1; c.strokeStyle = '#fff'; c.lineWidth = 1.8 * z; c.beginPath(); c.arc(x, y - 42 * z, 3.6 * z, 0, 7); c.stroke(); c.globalAlpha = 1; }
   /* the names of four hours, and the time now (or the time under his thumb) */
-  const lead = S.scrub ? S.scrub.m : isT ? T.min : -999, [lx, ly] = edge(lead, w, hh), say = lead < 0 ? '' : S.scrub ? short(Math.round(lead / SNAP) * SNAP) : at(lead);
+  const base = edge(0, w, hh)[1] + 34 * z, lead = S.scrub ? S.scrub.m : isT ? T.min : -999, [lx, ly] = edge(lead, w, hh), say = lead < 0 ? '' : S.scrub ? short(Math.round(lead / SNAP) * SNAP) : at(lead);
   c.textAlign = 'center'; c.textBaseline = 'alphabetic'; const fs = Math.max(13, 13 * Math.min(1.25, z)); let half = 0, cx = lx;
   if (say) {
-    c.font = `600 ${fs + 1}px -apple-system, "SF Pro Text", Inter, system-ui, sans-serif`; half = c.measureText(say).width / 2; cx = Math.max(half + 20, Math.min(w - half - 20, lx));
+    c.font = `600 ${fs}px -apple-system, "SF Pro Text", Inter, system-ui, sans-serif`; half = c.measureText(say).width / 2; cx = Math.max(half + 20, Math.min(w - half - 20, lx));
     const pulse = S.scrub || calm() ? 1 : .82 + .18 * Math.sin(t * 1.6);
     c.fillStyle = '#fff'; c.beginPath(); c.arc(lx, ly + 9 * z, 4.4 * z, 0, 7); c.fill(); c.globalAlpha = .28 * pulse; c.beginPath(); c.arc(lx, ly + 9 * z, 10 * z, 0, 7); c.fill(); c.globalAlpha = 1;
-    c.fillText(say, cx, ly + 36 * z);
+    c.fillText(say, cx, base);
   }
   c.font = `500 ${fs}px -apple-system, "SF Pro Text", Inter, system-ui, sans-serif`; c.fillStyle = '#C3CEE2';
   for (const m of [0, 360, 720, 1080]) {
-    const s = m === 720 ? 'Noon' : short(m), q = c.measureText(s).width / 2, [x, y] = edge(m, w, hh), X = Math.max(q + 20, x); if (say && Math.abs(X - cx) < q + half + 8) continue; c.fillText(s, X, y + 36 * z);
+    const s = m === 720 ? 'Noon' : short(m), q = c.measureText(s).width / 2, [x] = edge(m, w, hh), X = Math.max(q + 20, x); if (say && Math.abs(X - cx) < q + half + 8) continue; c.fillText(s, X, base);
   }
 }
 
@@ -177,7 +186,8 @@ function draw(c, w, hh, t, dt) {
 function words() {
   const box = $('dwSay'), rd = $('dwRead'), P = S.scrub; if (!box || !rd) return;
   box.classList.toggle('off', !!P); rd.hidden = !P; if (!P) { S.say = ''; return; }
-  const k = P.x ? P.x.title : P.past ? at(P.s) : times(P.s, P.e), sub = P.x ? times(P.s, P.e) : P.past ? 'Already behind you' : `Free until ${till(P.to)}. Let go to plan it`;
+  const k = P.x ? P.x.title : P.past ? at(P.s) : times(P.s, P.e), near = S.marks.find((y) => y.m >= P.s && y.m < P.s + 60), also = near ? `${near.x.title}, ${at(near.m)}` : '';
+  const sub = also || (P.x ? times(P.s, P.e) : P.past ? 'Already behind you' : `Free until ${till(P.to)}. Let go to plan it`);
   if (S.say === k + sub) return; S.say = k + sub;
   clear(rd); rd.append(h('p', { class: 'hs-line', text: k }), h('p', { class: 'hs-sub', text: sub }));
 }
@@ -214,7 +224,7 @@ const home = () => (S.pick ? S.pick.s : S.day === S.T.day ? S.T.min : 720);
 export function dawn(day, T, list, say, bar) {
   const box = $('dwSay'); if (!box) return;
   if (S.day && S.day !== day && S.pick && S.pick.day !== day) S.pick = null;
-  S.T = T; S.rows = rowsOf(list);
+  S.T = T; S.rows = rowsOf(list); S.marks = list.filter((x) => x.kind === 'econ' || x.kind === 'k7').map((x) => ({ x, m: C.toMin(x.start) }));
   if (S.pick) { const p = pickAt(day, S.pick.s, T); S.pick = p.past || (S.pick.x && !p.x) ? null : p; }   // what he picked is filled or gone by now
   S.day = day; S.goal = home();
   clear(box); box.appendChild(say); const d = $('dwDays'); clear(d); d.appendChild(bar);
