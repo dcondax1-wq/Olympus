@@ -35,8 +35,9 @@
       // the day's fair price is the horizon: under it the glass is a shade lighter, like ground seen at night
       const vw = d.min, a0 = Math.max(0, d.idx(this.T(x0)) - 1), a1 = Math.min(vw.length - 1, T >= d.tLast ? vw.length - 1 : d.idx(T) - 1), sk = Math.max(1, Math.floor(v.spp * 2 / 60)), V = [];
       for (let i = a0; i <= a1; i += sk) { const x = this.X(vw[i].t + 60); V.push([x, this.Y(vw[i].vw, x)]); }
-      if (V.length > 1) { const last = V[V.length - 1], ye = this.bend(p.y1 + 2, x1); c.beginPath(); V.forEach((q, i) => i ? c.lineTo(...q) : c.moveTo(...q)); const yl = Math.max(...V.map(q => q[1])), yh = Math.min(...V.map(q => q[1])); c.lineTo(x1, this.Y(vw[a1].vw, x1)); c.lineTo(x1, ye); c.lineTo(V[0][0], ye); c.closePath();
-        const gr = c.createLinearGradient(0, yh, 0, Math.min(ye, yh + 130)); gr.addColorStop(0, 'rgba(70,125,175,.17)'); gr.addColorStop(1, 'rgba(70,125,175,0)'); c.fillStyle = gr; c.fill(); }
+      const inside = () => { c.save(); this.band(c, p.y0 - 14, p.y1 + 4, x0 - 5, x1 + 1); c.clip(); };
+      if (V.length > 1) { inside(); const last = V[V.length - 1], ye = this.bend(p.y1 + 2, x1); c.beginPath(); V.forEach((q, i) => i ? c.lineTo(...q) : c.moveTo(...q)); const yl = Math.max(...V.map(q => q[1])), yh = Math.min(...V.map(q => q[1])); c.lineTo(x1, this.Y(vw[a1].vw, x1)); c.lineTo(x1, ye); c.lineTo(V[0][0], ye); c.closePath();
+        const gr = c.createLinearGradient(0, yh, 0, Math.min(ye, yh + 130)); gr.addColorStop(0, 'rgba(70,125,175,.17)'); gr.addColorStop(1, 'rgba(70,125,175,0)'); c.fillStyle = gr; c.fill(); c.restore(); }
 
       // volume at each price, from the left edge; the value area is the brighter part, the most traded price carries a line
       const pr = d.profile(T), rh = Math.max(1, 2 * pps), wmax = (x1 - x0) * .30, grp = Math.max(1, Math.ceil(2.2 / rh)); let gm = 0; const R = [];
@@ -63,7 +64,7 @@
         if (up) { const q = c.createLinearGradient(x - w / 2, 0, x + w / 2, 0); q.addColorStop(0, '#d9f3ff'); q.addColorStop(.35, C.ice); q.addColorStop(1, '#58b2e6'); c.fillStyle = q; c.fillRect(x - w / 2, ya, w, h); }
         else { c.fillStyle = 'rgba(58,34,120,.72)'; c.fillRect(x - w / 2, ya, w, h); c.lineWidth = 1.25; c.strokeRect(x - w / 2 + .6, ya + .6, w - 1.2, Math.max(.4, h - 1.2)); } }
       // fair price line on top, thin
-      if (V.length > 1) { c.beginPath(); V.forEach((q, i) => i ? c.lineTo(...q) : c.moveTo(...q)); c.lineWidth = 1.5; c.strokeStyle = 'rgba(214,232,250,.78)'; c.setLineDash([7, 3]); c.stroke(); c.setLineDash([]); c.globalAlpha = .4; c.lineWidth = 1; this.bow(c, vw[a1].vw, V[V.length - 1][0], x1); c.stroke(); c.globalAlpha = 1; }
+      if (V.length > 1) { inside(); c.beginPath(); V.forEach((q, i) => i ? c.lineTo(...q) : c.moveTo(...q)); c.lineWidth = 1.5; c.strokeStyle = 'rgba(214,232,250,.78)'; c.setLineDash([7, 3]); c.stroke(); c.setLineDash([]); c.globalAlpha = .4; c.lineWidth = 1; this.bow(c, vw[a1].vw, V[V.length - 1][0], x1); c.stroke(); c.globalAlpha = 1; c.restore(); }
 
       // volume, and bought minus sold, for every bar
       const vy0 = g.vol[0], vy1 = g.vol[1], dy0 = g.del[0], dy1 = g.del[1], vm = Math.max(1, ...vis.map(b => b.v)), dm = Math.max(1, ...vis.filter(b => b.rec).map(b => Math.abs(b.bought - b.sold)));
@@ -93,7 +94,9 @@
         if (h > 12) { const o = { bl: 'middle' }; G.text(c, String(z[1]), x - 9, ya + h / 2 + .5, { ...o, al: 'right', c: '#ded2ff', b: z[1] > z[0] * 1.5 }); G.text(c, String(z[0]), x + 9, ya + h / 2 + .5, { ...o, c: '#dff4ff', b: z[0] > z[1] * 1.5 }); } }
     }
     /* risk under, goal above: light in the empty right side only, from the entry on */
+    away(m) { return m.entry < this.v.lo || m.entry > this.v.hi; }
     zones(c, d, T, st, m, xn) {
+      if (m.entry != null && this.away(m)) return;
       if (m.entry == null || m.stop == null || !m.odds && !m.tOn) return; const p = this.geo.plot, a = m.tOn && !m.future ? cl(this.X(m.tOn), p.x0, p.x1) : Math.min(xn + 4, p.x1), top = p.y0 - 8, bot = p.y1 + 4, y = q => cl(this.y0(q), top, bot);
       const gw = st.grow; const paint = (q0, col, a1, a2) => { const q = m.entry + (q0 - m.entry) * gw, ya = y(m.entry), yb = y(q); this.band(c, Math.min(ya, yb), Math.max(ya, yb), a, p.x1); const g = c.createLinearGradient(0, this.bend(ya, p.x1), 0, this.bend(yb, p.x1)); g.addColorStop(0, col + a1 + ')'); g.addColorStop(1, col + a2 + ')'); c.fillStyle = g; c.fill(); if (this.y0(q) >= top && this.y0(q) <= bot) { c.strokeStyle = col + '.95)'; c.lineWidth = 1.5; this.bow(c, q, a, p.x1); c.stroke(); } };
       const w = m.state === 'waiting' ? .6 : 1; if (m.target != null) paint(m.target, 'rgba(110,200,250,', .05 * w, .30 * w); paint(m.stop, 'rgba(130,90,245,', .10 * w, .40 * w);
@@ -102,7 +105,7 @@
     /* both roads, as gates to fly through: as many and as bright as the setup's own record, never one line to the goal */
     roads(c, d, T, st, m, xn) {
       if (!m.odds || !m.odds.ok || m.target == null || m.state === 'won' || m.state === 'lost') return; const p = this.geo.plot, w = m.odds.won / m.odds.n, X1 = p.x1 - 8, W = X1 - xn; if (W < 50) return;
-      if (st.grow < .6) return; const lim = q => cl(this.y0(q), p.y0 + 2, p.y1 - 2), y0 = this.y0(st.px), on = m.state === 'on', ye = lim(m.entry), xe = on ? xn : xn + W * .30;
+      if (st.grow < .6 || this.away(m)) return; const lim = q => cl(this.y0(q), p.y0 + 2, p.y1 - 2), y0 = this.y0(st.px), on = m.state === 'on', ye = lim(m.entry), xe = on ? xn : xn + W * .30;
       const run = (yt, share, col, solid) => { const n = Math.max(3, Math.min(Math.round(4 + 7 * share), Math.floor(Math.hypot(X1 - xe, yt - ye) / 15))); for (let i = 0; i <= n; i++) { const t = (i + .6) / (n + .8), e = t * t * (3 - 2 * t), x = xe + (X1 - xe) * t, ya = on ? y0 : ye, y = this.bend(ya + (yt - ya) * e, x), z = 1 - t * .45, a = (.50 + .50 * share) * (.55 + .45 * Math.sin(Math.PI * Math.min(1, t + .25))), sw = 5.6 * z, sh = 4.2 * z, dy = Math.sign(yt - ya); c.globalAlpha = a; c.strokeStyle = col; c.fillStyle = col; c.lineWidth = 1.6; c.beginPath(); if (solid) { c.moveTo(x - sw, y - dy * sh * .6); c.lineTo(x, y + dy * sh); c.lineTo(x + sw, y - dy * sh * .6); c.closePath(); c.fill(); } else { c.moveTo(x - sw, y - dy * sh * .7); c.lineTo(x, y + dy * sh); c.lineTo(x + sw, y - dy * sh * .7); c.stroke(); } } c.globalAlpha = 1; };
       if (!on) { c.strokeStyle = 'rgba(255,255,255,.45)'; c.setLineDash([1, 4]); c.lineWidth = 1.5; c.beginPath(); c.moveTo(xn, this.bend(y0, xn)); c.quadraticCurveTo(xn + W * .14, this.bend(ye + (ye - y0) * .3, xe), xe, this.bend(ye, xe)); c.stroke(); c.setLineDash([]); }
       run(lim(m.target), w, C.ice, true); run(lim(m.stop), 1 - w, C.vio, false);
@@ -112,12 +115,13 @@
       const p = this.geo.plot, v = this.v, m = st.plan, x = p.x1 - 6, used = [], said = new Set(), room = p.x1 - xn - 14; if (room < 62) return;
       const yp = cl(this.Y(px, p.x1 + 30), p.y0, p.y1), must = (s, y, o) => [0, 17, -17, 34, -34, 51].some(q => put(s, y + q, o));
       const put = (s, y, o) => { if (said.has(s)) return false; if (y < p.y0 - 4 || y > p.y1 + 24) return false; if (Math.abs(this.bend(y, x - 30) - 4.5 - yp) < 22) return false; for (const u of used) if (Math.abs(u - y) < 16.5) return false; c.font = G.font(13, o.b); if (c.measureText(s).width > room) return false; used.push(y); said.add(s); G.text(c, s, x, this.bend(y, x - 30), { al: 'right', halo: 1, ...o }); return true; };
-      if (m && m.entry != null && (m.odds || m.tOn)) { const s = m.side === 'long' ? 1 : -1, end = m.state === 'won' || m.state === 'lost', ab = m.about ? 'about ' : ''; const at = (q, a, b, col, dir) => { if (q == null) return; const yy = this.y0(q), off = yy < p.y0 || yy > p.y1, y = cl(yy, p.y0 + 2, p.y1 - 2) + (dir > 0 ? 17 : -6); if (off && !end) b = `${G.pts(q - m.entry)} pts away`; must(a, y, { c: col, b: 1 }); if (b) put(b, y + (dir > 0 ? 17 : -17), { c: col }); };
+      if (m && m.entry != null && this.away(m)) { const up = m.entry > px, y = up ? p.y0 + 2 : p.y1 - 2; must(`${m.side === 'long' ? 'Buy' : 'Sell'} at ${G.fmt(m.entry, 0)}`, y, { b: 1, c: '#fff' }); must(`${G.pts(m.entry - px)} pts ${up ? 'up' : 'down'}`, y + (up ? 17 : -17), { c: C.txt }); }
+      else if (m && m.entry != null && (m.odds || m.tOn)) { const s = m.side === 'long' ? 1 : -1, end = m.state === 'won' || m.state === 'lost', ab = m.about ? 'about ' : ''; const at = (q, a, b, col, dir) => { if (q == null) return; const yy = this.y0(q), off = yy < p.y0 || yy > p.y1, y = cl(yy, p.y0 + 2, p.y1 - 2) + (dir > 0 ? 17 : -6); if (off && !end) b = `${G.pts(q - m.entry)} pts away`; must(a, y, { c: col, b: 1 }); if (b) put(b, y + (dir > 0 ? 17 : -17), { c: col }); };
         const yt = this.y0(m.target ?? m.entry), inT = Math.abs(yt - this.y0(m.entry)) > 60;
         if (!end) { at(m.target, `Goal +$${m.win}`, m.odds && m.odds.ok ? `${m.odds.won} won` : '', '#c6ecff', inT ? s : -s); at(m.stop, `Risk -$${m.risk}`, m.odds && m.odds.ok ? `${m.odds.n - m.odds.won} lost` : '', '#d6c6ff', s); } else must(`${m.usd > 0 ? 'Won +' : 'Lost -'}$${Math.abs(Math.round(m.usd))}`, this.y0(m.x) + (m.x > m.entry ? -6 : 17), { c: m.usd > 0 ? '#c6ecff' : '#d6c6ff', b: 1 });
         const hot = L.find(l => Math.abs(l.px - m.px) < .3); if (hot) put(m.future ? m.level.replace(/^the /, '').replace(/^(\w{3})\w*day's/, '$1').replace(/^./, q => q.toUpperCase()) : hot.short, this.y0(hot.px) + (s > 0 ? -5 : 15), { c: '#fff' }); }
       const A = L.concat([{ short: 'Fair price', px: d.vwap(T), v: 1 }, { short: 'Most traded', px: pr.top, v: 1 }]).filter(l => l.px > v.lo && l.px < v.hi && l.id !== 'opn').sort((a, b) => (a.taken ? 1 : 0) - (b.taken ? 1 : 0) || Math.abs(a.px - px) - Math.abs(b.px - px)); let n = m && m.odds ? 2 : 6;
-      for (const l of A) { if (n <= 0) break; const y = this.y0(l.px); if (put(l.short, y - 4, { c: l.taken ? '#8b9bb0' : l.v ? '#a9cdec' : C.txt })) { n--; if (l.taken && put('swept ' + G.clock(l.taken, false), y + 13, { c: '#8b9bb0' })) n--; } }
+      for (const l of A) { if (n <= 0) break; const y = this.y0(l.px); if (put(l.short, y - 4, { c: l.taken ? '#b3c1d3' : l.v ? '#a9cdec' : C.txt })) { n--; if (l.taken && put('swept ' + G.clock(l.taken, false), y + 13, { c: '#b3c1d3' })) n--; } }
     }
     /* the price scale: a tape like an altimeter's, last price in the window */
     tape(c, d, st, px, pps) {

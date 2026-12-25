@@ -38,9 +38,9 @@
   function draw(now, dt) {
     const D = S.D = data(); view(dt); const d = S.day, T = S.T, px = d.price(T), e = still || !dt ? 1 : 1 - Math.exp(-dt * 6);
     const go = (k, to) => { S[k] += (to - S[k]) * e; if (Math.abs(S[k] - to) > .002) S.dirty = true; else S[k] = to; return S[k]; };
-    D.nx = go('nx', D.speed.x); D.nr = go('nr', D.range.r / D.range.day); D.tilt = go('tilt', D.fight ? cl(D.fight.d / (D.fight.bought + D.fight.sold) * 4, -.3, .3) : 0);
+    D.nx = go('nx', D.speed.x); D.nr = go('nr', D.range.r / D.range.day); D.tilt = go('tilt', D.fight ? cl(D.fight.d / (D.fight.bought + D.fight.sold) * 2.5, -.16, .16) : 0);
     go('fz', S.focus ? 1 : 0); const pk = S.plan ? S.plan.id + S.plan.level : ''; if (pk !== S.pk) { S.pk = pk; S.grow = still || !dt ? 1 : 0; } go('pg', geo.short ? S.page : 0); go('grow', 1); go('inset', S.read ? 1 : 0); geo.plot.y0 = geo.y0 + S.inset * 36; const sw = d.known(T).filter(l => l.taken).reduce((a, l) => Math.max(a, l.taken), 0); D.ping = !still && sw && T - sw < 420 ? (T - sw) / 420 : null;
-    if (px !== S.shown) { S.roll = S.shown != null && !still ? { from: G.fmt(S.shown), t: now, dir: px > S.shown ? 1 : -1 } : null; S.shown = px; } if (S.roll) { S.roll.e = cl((now - S.roll.t) / 140, 0, 1); if (S.roll.e < 1) S.dirty = true; else S.roll = null; }
+    if (px !== S.shown) { const calm = now - (S.rt || 0) > 420; S.rt = now; S.roll = S.shown != null && !still && calm ? { from: G.fmt(S.shown), t: now, dir: px > S.shown ? 1 : -1 } : null; S.shown = px; } if (S.roll) { S.roll.e = cl((now - S.roll.t) / 140, 0, 1); if (S.roll.e < 1) S.dirty = true; else S.roll = null; }
     c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
     glass.draw(c, d, T, { tf: S.tf, bars: S.bars, px, tn: Math.min(T, d.tLast), plan: S.plan, roll: S.roll, motion: !still, read: S.read, grow: S.grow });
     // the line on the dashboard's edge: what matters now
@@ -63,7 +63,7 @@
   let last = 0, raf = 0, slow = 0, cnt = 0;
   function frame(now) {
     raf = 0; const dt = Math.min(.05, last ? (now - last) / 1000 : .016), gap = now - last; last = now;
-    if (S.play) { let r = S.rate; if (S.story) { r = story(); } setT(S.T + dt * r); if (S.T >= S.day.tLast) { S.story = false; setPlay(false); } }
+    if (S.play) { let r = S.rate; if (S.story) { r = story(); } setT(S.T + dt * r); if (S.T >= S.day.tLast) { if (S.story) { S.autoTf = true; S.spp = 76500 / (geo.plot.x1 - geo.plot.x0 - fut()); } S.story = false; setPlay(false); } }
     if (S.dirty) { S.dirty = false; draw(now, dt); if (!still && gap < 300 && !Q.has('dpr')) { cnt++; if (gap > 24) slow++; if (cnt > 90) { if (slow > 45 && q > .6) { q = Math.max(.6, q - .2); layout(); } cnt = slow = 0; } } }
     if ((S.play || S.dirty) && !document.hidden) kick();
   }
@@ -92,15 +92,16 @@
   const up = e => { const n = F.size; F.delete(e.pointerId); clearTimeout(hold); if (S.read) { unread(); g0 = null; return; } if (n > 1) { g0 = null; return; } if (moved > 9) { g0 = null; return; } const x = e.clientX, y = e.clientY; if (e.type === 'pointercancel') return;
     if (onGlass(x, y)) { const now = e.timeStamp; if (now - tapT < 320 && Math.abs(x - tapX) < 40) { tapT = 0; hand(); if (S.follow && 300 / S.spp < 2) S.spp = 300 / (geo.wide ? 9 : 5.6); else if (S.follow) S.spp = (Math.min(S.T, S.day.tLast) - S.day.t0) / (geo.plot.x1 - geo.plot.x0 - fut()); S.follow = true; S.autoTf = true; touch(); } else { tapT = now; tapX = x; } g0 = null; return; }
     if (S.focus) { S.was = S.focus; if (S.focus === 'plan' && S.plans.length > 1 && x > W * .5) next(); else S.focus = null; touch(); return; } const b = [...geo.base].reverse().find(b => b.id !== 'trio' && (b.pg == null || !geo.short || b.pg === S.page) && x > b.x - 6 && x < b.x + b.w + 6 && y > b.y - 6 && y < b.y + b.h + 6); if (b) { S.focus = S.was = b.id; hand(); touch(); } };
+  const near5 = () => { S.autoTf = true; S.spp = 300 / (geo.wide ? 9 : 5.6); };
   const next = () => { const i = S.plans.indexOf(S.plan); S.pick = S.plans[(i + 1) % S.plans.length].id; };
   pic.addEventListener('pointerup', up); pic.addEventListener('pointercancel', up);
   function zoomTo(spp, mx, tm) { const p = geo.plot, w = p.x1 - p.x0; spp = cl(spp, 300 / 150, 82800 / (w * .8)); S.autoTf = true; if (S.follow) { S.spp = glass.v.spp = spp; } else { S.spp = glass.v.spp = spp; S.tR = glass.v.tR = tm + (p.x1 - mx) * spp; } touch(); }
   pic.addEventListener('wheel', e => { e.preventDefault(); hand(); if (e.ctrlKey || Math.abs(e.deltaY) > Math.abs(e.deltaX)) zoomTo(glass.v.spp * Math.exp(e.deltaY * .0022), e.clientX, glass.T(e.clientX)); else { S.follow = false; S.tR = glass.v.tR += e.deltaX * S.spp; touch(); } }, { passive: false });
-  $('play').onclick = () => { const was = S.story; hand(); if (S.play) return setPlay(false); if (S.T >= S.day.tLast) setT(S.day.nyo); S.follow = true; setPlay(true); };
+  $('play').onclick = () => { const was = S.story; hand(); if (S.play) return setPlay(false); if (S.T >= S.day.tLast) { setT(S.day.nyo); near5(); } S.follow = true; setPlay(true); };
   const sc = $('scrub'), sk = e => { const r = sc.getBoundingClientRect(); hand(); setPlay(false); S.follow = true; setT(S.day.t0 + cl((e.clientX - r.left - 6) / (r.width - 12), 0, 1) * 82800); touch(); }; sc.onpointerdown = e => { sc.setPointerCapture(e.pointerId); sk(e); sc.onpointermove = sk; }; sc.onpointerup = sc.onpointercancel = () => { sc.onpointermove = null; };
   sc.onkeydown = e => { const k = { ArrowRight: 300, ArrowLeft: -300, PageUp: 3600, PageDown: -3600 }[e.key]; if (k) { e.preventDefault(); hand(); setPlay(false); setT(S.T + k); touch(); } };
   document.querySelectorAll('#tfs button').forEach(b => { b.onclick = () => { const k = +b.dataset.tf; hand(); S.autoTf = false; S.tf = k; S.spp = k * 60 / (geo.wide ? 11 : k === 5 ? 5.6 : 6.4); S.follow = true; touch(); }; });
-  $('days').innerHTML = order.map(k => `<button role="menuitemradio" data-d="${k}"><b>${G.date(get(k).nyo)}</b><span>${NOTE[k] || ''}</span></button>`).join(''); $('days').onclick = e => { const b = e.target.closest('button'); if (!b) return; hand(); open(b.dataset.d, get(b.dataset.d).nyo - 300); $('days').classList.remove('on'); setPlay(!still); touch(); }; $('dayb').onclick = () => { const o = $('days').classList.toggle('on'); $('dayb').setAttribute('aria-expanded', o); };
+  $('days').innerHTML = order.map(k => `<button role="menuitemradio" data-d="${k}"><b>${G.date(get(k).nyo)}</b><span>${NOTE[k] || ''}</span></button>`).join(''); $('days').onclick = e => { const b = e.target.closest('button'); if (!b) return; hand(); near5(); open(b.dataset.d, get(b.dataset.d).nyo - 300); $('days').classList.remove('on'); setPlay(!still); touch(); }; $('dayb').onclick = () => { const o = $('days').classList.toggle('on'); $('dayb').setAttribute('aria-expanded', o); };
 
   // ------------------------------------------------------------------ states
   const at = (d, h, m, s = 0) => Date.parse(d + 'T00:00:00Z') / 1000 + h * 3600 + m * 60 + s;
