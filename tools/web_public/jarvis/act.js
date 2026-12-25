@@ -146,6 +146,23 @@ const plain = (t) => str(t, 600).toLowerCase().replace(/[.!?]+$/, '').replace(/,
 
 /* ------------------------------------------------------------------------------------------------ one ask -> its steps */
 const LEAD = /^(?:(?:hey|ok|okay|yo),? )?(?:jarvis[,:]? )?(?:(?:please|pls|can you|could you|would you|will you|i need you to|i want you to|i'd like you to|go ahead and|just|then|also|and|now)[, ]+)*/i;
+/** a question is never a change: null unless he asks about his own list, day or week (readStep's own read-outs) */
+const QWORD = /^(?:did|does|do|is|are|am|was|were|has|have|had|how|what|when|why|who|whose|where|which|should|would|could|can|will|any)(?:'?(?:s|re|d|ll))?\b/i;
+const isQuestion = (text) => { const x = str(text, 900).replace(LEAD, ''); return QWORD.test(x) || (/\?\s*$/.test(x) && !new RegExp('^' + VERB + '\\b', 'i').test(x)); };
+const READS = new Set(['know', 'plan', 'list', 'week', 'undo', 'redo', 'share']);
+/** his own private words (notes, bills, shifts, dates, codes, numbers, addresses, mail): such a message stays on the phone, whoever answers it */
+const PRIV = [
+  /\bnotes? to (?:self|myself)\b|\b(?:my|personal|private) (?:\w+ )?(?:notes?|journal|diary)\b|^\W*(?:note|journal|remember|remind me|don'?t forget|jot|write down|make a note|take a note|add a note)\b/i,
+  /\bmy (?:\w+ ){0,2}(?:bills?|rent|mortgage|subscriptions?|insurance|loan|debt|salary|wage|paycheck)\b|\b(?:bills? (?:is|are|due|for|of|from)|(?:add|new|paid|pay|a|the|phone|electric(?:ity)?|water|gas|internet|credit card) (?:\w+ )?bills?|rent (?:is|of|was)|i owe|do i owe)\b/i,
+  /\b(?:my|a|an|add|next|work|night|day|morning|evening) (?:\w+ )?shifts?\b|\bi(?:'m| am)? (?:work|working) (?:at|on|from|for|until|till|mon|tue|wed|thu|fri|sat|sun|tomorrow|today|tonight|\d)|\b(?:do|when do|where do) i work\b|\bmy (?:work )?schedule\b/i,
+  /\b(?:birthdays?|bday|anniversary|appointments?|dentist|doctor'?s?|therapist|passport|licen[cs]e|social security|ssn)\b/i,
+  /\b(?:gate|door|locker|lock|alarm|safe|garage|entry|access|pin|zip|pass|security|wi-?fi|building|unit) ?(?:code|number|combo|combination|password)\b|\bcode (?:is|:|for)\b|\bpass(?:word|code|phrase)s?\b|\bpin (?:is|:|number)/i,
+  /(?:\+?\d{1,2}[ .-]?)?\(?\d{3}\)?[ .-]\d{3}[ .-]?\d{4}\b|\+\d[\d .-]{8,}\d|\b\d{10}\b|\b(?:my|his|her|their|\w+'s) (?:phone|cell|number|address|e-?mail)\b/i,
+  /[^\s@<>]+@[^\s@<>]+\.\w{2,}/, /\b\d{1,5} (?:[NSEW]\.? )?(?:[A-Za-z]+ ){1,3}(?:st|street|ave|avenue|rd|road|blvd|boulevard|ln|lane|dr|drive|ct|court|way|place|pl|apt)\b/i,
+  /\b(?:draft|write|send|compose)\b.*\b(?:text|e-?mail|message|letter|reply|note) (?:to|for|saying)\b|^\W*(?:please )?(?:text|e-?mail|message|tell) (?!me\b|us\b)(?:my |the )?[a-z]+\b/i,
+];
+const NOTPRIV = /\b(?:t-?bills?|treasury (?:bills?|notes?)|(?:10|2|5|30)[- ]year notes?|tax bill|senate bill)\b/ig;
+export function looksPrivate(text) { const t = str(text, 900), x = t.replace(LEAD, '').replace(NOTPRIV, ' '); return !!t && (hasSecret(t) || PRIV.some((rx) => rx.test(x))); }
 const VERB = "(?:move|reschedule|push|bump|postpone|delay|add|put|schedule|remind me|set (?:a|an|my|today's)|delete|remove|cancel|finish|complete|mark|check off|cross off|note|journal|log|write|remember|forget|draft|text|email|plan my|block (?:off|out))";
 const FREE = /^(?:note|journal|log|remember|draft|write|text|email|message|tell|jot|make a note|take a note|add a note|add (?:a line )?to my)\b/i;
 export function splitSteps(text) {
@@ -157,6 +174,9 @@ export function splitSteps(text) {
   }
   out.push(t); return out.map((x) => x.replace(LEAD, '').trim()).filter(Boolean).slice(0, 10);
 }
+/** light synonyms, for finding a thing he already has: "my workout" = "Gym", "food shop" = "Groceries" */
+const SAME = [[/\b(?:work ?outs?|working out|exercis(?:e|ing)|lifting|training session)\b/gi, 'gym'], [/\b(?:(?:food|grocery) (?:shop(?:ping)?|run|store)|grocery|supermarket)\b/gi, 'groceries'], [/\b(?:barber|hair ?cut)\b/gi, 'haircut'], [/\b(?:mum|mother)\b/gi, 'mom'], [/\bfather\b/gi, 'dad'], [/\bsupper\b/gi, 'dinner'], [/\b(?:physician|gp)\b/gi, 'doctor'], [/\bbday\b/gi, 'birthday']];
+const synon = (t) => SAME.reduce((x, [rx, to]) => x.replace(rx, to), String(t || ''));
 const LISTX = /\s+(?:to|on|in|onto|into|from|off|off of) (?:my |the )?(?:planner|calendar|schedule|day|to-?do(?: list)?|to do(?: list)?|task list|tasks?|list|agenda)$/i;
 const unq = (s) => str(s, 400).replace(/^["']+|["']+$/g, '').replace(/[.!]+$/, '').trim();
 
@@ -184,7 +204,7 @@ export function readStep(seg0, P, today) {
     x = /^(?:(?:saying|that says|to say)(?: that)?|(about)|[:,])\s*(.+)$/i.exec(r); if (x) return { v: 'draft', kind, to: '', about: !!x[1], text: unq(x[2]), sent };
     x = /^(?:to|for) (.+)$/i.exec(r); return { v: 'draft', kind, to: x ? unq(x[1]) : '', text: '', sent };
   }
-  if (is(/^(text|email|message|tell) (?!me\b|us\b|you\b|about\b|messages?\b)((?:my |the )?[a-z][\w'.-]*(?: [A-Z][\w'-]*)?|\+?[\d() -]{7,})(?:,? (?:that|saying|to say|and (?:say|tell (?:him|her|them)))|\s*[:,]| (about)|(?= (?:i|i'm|i'll|i've|i'd|we|we're|can|could|are|happy|see|let's|on|good|thanks|sorry|yes|no)\b))\s+(.+)$/i)) return { v: 'draft', kind: /email/i.test(m[1]) ? 'email' : 'text', to: unq(m[2]), about: !!m[3], text: unq(m[4]) };
+  if (is(/^(text|email|message|tell) (?!me\b|us\b|you\b|about\b|messages?\b)([^\s@<>]+@[^\s@<>]+\.\w{2,}|(?:my |the )?[a-z][\w'.-]*(?: [A-Z][\w'-]*)?|\+?[\d() -]{7,})(?:,? (?:that|saying|to say|and (?:say|tell (?:him|her|them)))|\s*[:,]| (about)|(?= (?:i|i'm|i'll|i've|i'd|we|we're|can|could|are|happy|see|let's|on|good|thanks|sorry|yes|no)\b))\s+(.+)$/i)) return { v: 'draft', kind: /email/i.test(m[1]) ? 'email' : 'text', to: unq(m[2]), about: !!m[3], text: unq(m[4]) };
 
   /* reminders */
   if (is(/^(?:cancel|delete|remove|clear|stop|turn off|drop) (?:(all|every)(?: of)? )?(?:my |the )?(?:(.+?) )?(?:reminders?|alarms?)(?: (?:to|about|for|that|at) (.+))?$/i) && !/^(?:a|an)$/i.test(m[2] || '')) return { v: 'remdel', all: !!m[1] && !m[2] && !m[3], q: unq(m[3] || m[2] || '') };
@@ -234,7 +254,8 @@ export function readStep(seg0, P, today) {
     const w = W(b); if (/^(?:change|bring|shift)\b/i.test(seg) && !w.any) return null;
     return { v: 'move', src: { rest: w.rest }, w };
   }
-  if (is(/^(?:mark|check) (?:off )?(.+?) (?:as )?(?:done|finished|completed?|off)$/i) || is(/^(?:finish|complete|check off|tick off|cross off|cross out)(?: off)? (.+)$/i) || is(/^(?:i(?:'ve| have|'m| am)? )?(?:just |already )?(?:finished|completed|did|done with|got done with) (.+)$/i)) return { v: 'finish', q: unq(m[1].replace(LISTX, '')), src: W(unq(m[1].replace(LISTX, ''))) };
+  if (is(/^(?:mark|check) (?:off )?(.+?) (?:as )?(?:done|finished|completed?|off)$/i) || is(/^(?:finish|complete|check off|tick off|cross off|cross out)(?: off)? (.+)$/i)) return { v: 'finish', q: unq(m[1].replace(LISTX, '')), src: W(unq(m[1].replace(LISTX, ''))) };
+  if (is(/^(?:i(?:'ve| have|'m| am)? (?:just |already )?(?:finished|completed|did|done with|got done with)|(?:just |already )?(?:finished|completed|done with|got done with)) (.+)$/i)) return { v: 'finish', q: unq(m[1].replace(LISTX, '')), src: W(unq(m[1].replace(LISTX, ''))), soft: true };
   if (seg.split(' ').length <= 9 && is(/^(?!is\b|are\b|what|when|how|why|who|did\b|do\b)(.+?)(?: is| are|'s)? (?:done|finished|completed)(?: now)?$/i)) return { v: 'finish', q: unq(m[1]), src: W(unq(m[1])), soft: true };
   if (is(/^(?:delete|remove|cancel|drop|scrap|get rid of|take)\s+(?:off )?(all (?:of )?|every )?(.+)$/i)) { if (/\b(?:memor(?:y|ies)|about me|you know|facts?|history|keys?|apps?|chat|data|everything)\b/i.test(m[2])) return null; const q = m[2].replace(LISTX, '').replace(/^(?:my |the )?(?:task|event|to-?do|appointment)s? (?:to |called |named )?/i, ''); if (/^take\b/i.test(seg) && q === m[2]) return null; return { v: 'del', all: !!m[1], src: W(q) }; }
   if (is(/^(add|put|schedule|create|new|book|set up|block(?: off| out)?|pencil in|i have|i've got|i got|got)\b\s*(.+)$/i) || is(/^(task|to-?do|event)\s*[:,-]?\s+(.+)$/i)) {
@@ -452,15 +473,17 @@ export function createActPack(opts) {
   }
 
   /* ---------------------------------------------------------------------------------------------- the thing he means */
-  function find(S, src, kinds, verb) {
+  function find(S, src, kinds, verb, least) {
     let q = String(src.rest || '').replace(/^(?:(?:my|the|that|this|a|an) )+/i, '').replace(/(\S) (?:one|thing)$/i, '$1').trim(); const P = S.P, out = [];
     if (/^(?:it|that|this|that one|one)?$/i.test(q) && !src.day && !src.t && last) { const L = LISTS.find((x) => x[0] === last.k), x = L && kinds.includes(last.k) && L[1](S).find((y) => y.id === last.id); if (x) return { k: last.k, x, occ: last.k === 'event' ? last.occ || x.day : '' }; }
     if (kinds.includes('rem') && /\b(?:reminder|alarm)\b/i.test(q)) { kinds = ['rem']; q = q.replace(/\b(?:the |my )?(?:reminder|alarm)(?: (?:to|for|about))?\b/ig, ' ').trim(); }
-    const qt = tokens(q).filter((t) => !['task', 'event', 'the', 'my'].includes(t));
+    const qt = tokens(synon(q)).filter((t) => !['task', 'event', 'the', 'my'].includes(t));
+    const qt0 = tokens(q).filter((t) => !['task', 'event', 'the', 'my'].includes(t));
     if (!qt.length && !src.t && !src.day) throw new Ask(`Which one should I ${verb}?`, 'src');
     const fits = (day, hm) => (!src.day || day === src.day) && (!src.t || (!!hm && P.toMin(hm) % 720 === (src.t.h % 12) * 60 + src.t.m && (!src.t.ap || (P.toMin(hm) >= 720) === (src.t.ap === 'pm'))));
-    const score = (title) => { const tt = tokens(title); if (!qt.length) return 1; const hit = qt.filter((a) => tt.some((b) => a === b || fuzzyEq(a, b) || (a.length > 3 && fuzzyEq(b, a)))).length; return hit / qt.length + (hit === tt.length && hit === qt.length ? 0.5 : 0); };
-    const add = (k, x, title, occ, day, hm) => { const s = score(title); if (s >= 0.6 && fits(day, hm)) out.push({ k, x, title, occ, day: day || '9999', hm, s }); };
+    const score = (title) => { const s0 = scoreOf(title, qt0, (x) => x); return s0 >= 1 || !qt.length ? s0 : Math.max(s0, 0.95 * scoreOf(title, qt, synon)); };
+    const scoreOf = (title, qt, as) => { const tt = tokens(as(title)); if (!qt.length) return 1; const hit = qt.filter((a) => tt.some((b) => a === b || fuzzyEq(a, b) || (a.length > 3 && fuzzyEq(b, a)))).length; return hit / qt.length + (hit === tt.length && hit === qt.length ? 0.5 : 0); };
+    const add = (k, x, title, occ, day, hm) => { const s = score(title); if (s >= (least || 0.6) && fits(day, hm)) out.push({ k, x, title, occ, day: day || '9999', hm, s }); };
     if (kinds.includes('task')) for (const t of S.tasks) if (!t.done) add('task', t, t.text, '', t.due || (t.status === 'today' ? S.today : ''), t.time);
     if (kinds.includes('event')) { const seen = new Set(); for (const e of P.expand(S.st.events, src.day && src.day < S.today ? src.day : S.today, P.addDays(S.today, 90))) { if (seen.has(e.id) || (src.day && e.occ !== src.day)) continue; seen.add(e.id); add('event', S.st.events.find((y) => y.id === e.id), e.title, e.occ, e.occ, e.start); } }
     if (kinds.includes('todo')) for (const t of S.asst.todos) if (!t.done) add('todo', t, t.text, '', '', '');
@@ -471,7 +494,7 @@ export function createActPack(opts) {
     if (best.length > 1) { const lab = (x) => `${x.title} (${x.k === 'event' ? evWhen(S, x.x, x.occ) : x.k === 'task' ? 'task, ' + tkWhen(S, x.x) : x.k === 'rem' ? 'reminder, ' + msWhen(S, x.x.at) : 'list'})`; throw new Ask(`Which one?\n${best.slice(0, 4).map((x, i) => `${i + 1}. ${lab(x)}`).join('\n')}`, 'pick', best.slice(0, 4).map((x) => ({ label: lab(x), pick: { k: x.k, id: x.x.id, occ: x.occ } }))); }
     return { k: best[0].k, x: best[0].x, occ: best[0].occ };
   }
-  const picked = (S, d, kinds, verb) => { if (d.pick) { const L = LISTS.find((x) => x[0] === d.pick.k), x = L[1](S).find((y) => y.id === d.pick.id); if (x) return { k: d.pick.k, x, occ: d.pick.occ }; } return find(S, obj(d.src), kinds, verb); };
+  const picked = (S, d, kinds, verb) => { if (d.pick) { const L = LISTS.find((x) => x[0] === d.pick.k), x = L[1](S).find((y) => y.id === d.pick.id); if (x) return { k: d.pick.k, x, occ: d.pick.occ }; } return find(S, obj(d.src), kinds, verb, d.soft ? 0.75 : 0.6); };
   const missing = (what, where) => new Stop(`I cannot find "${what || 'that'}" ${where || 'in your Planner'}. Nothing was changed.`, { missing: true });
   /** what is already at that time: his timed events, timed tasks and fixed commitments (no end: an hour is taken as busy, as the Planner does; the new one 15 min) */
   function clash(S, day, hm, end, skip) {
@@ -862,7 +885,11 @@ export function createActPack(opts) {
     if (q.field === 'src') return upd({ src: readWhen(text, P, S.today), q: str(text, 80) });
     return upd({ [q.field]: str(text, q.field === 'text' ? 2000 : 200) });
   }
-  async function ask(text0, env) {
+  /** his own words are in it: it stays on the phone, and the model only learns that he saw it. Only a what's-due list of public items is not private. */
+  const hush = (r) => { if (!r || (r.intent === 'act_know' && !arr(r.items).some((x) => x.private || OWN.has(x.id)))) return r; return { ...r, private: true, result: { shown: '[shown to him]' } }; };
+  const OWN = new Set(['bill', 'event', 'reminder', 'tasks']);
+  const ask = async (text, env) => hush(await ask1(text, env));
+  async function ask1(text0, env) {
     const text = str(text0, 900), t = plain(text); if (!text) return null; live();
     if (YES.test(t) && !(question && question.options.some((x) => x.yes))) {
       if (pending && pending.cut) { pending.cut = false; pending.at = nowMs(); return reply('confirm', `You asked me something else in between, so to be sure:\n${pending.summary}\nYes or no?`, { pending: { token: pending.token, id: pending.token, summary: pending.summary, steps: pending.steps }, private: pending.priv }); }
@@ -874,7 +901,8 @@ export function createActPack(opts) {
     if (pending && /^(?:yes|yeah|yep|ok|okay|sure)\b.{0,3}\b(?:and|but|also|to|for|plus|except)\b/i.test(text)) return reply('confirm', `Just "yes" saves this, "no" drops it:\n${pending.summary}\nThe rest you can say after.`, { pending: { token: pending.token, id: pending.token, summary: pending.summary, steps: pending.steps }, private: pending.priv });
     const am = pending && pending.ops.length === 1 && pending.src && /^(?:no,? |actually,? |wait,? )*(?:make it|change it to|do|at|instead at)\s+(.+?)(?: instead)?$/i.exec(text);
     if (am) { const P = await planner(), w = readWhen(am[1], P, P.dayOf(new Date(nowMs()))), d = pending.src; if (w.any && !w.rest && d.w) { pending = null; const r = await propose([{ ...d, w: { ...d.w, ...(w.t ? { t: w.t, t2: w.t2, rel: 0, mid: false } : {}), ...(w.day ? { day: w.day } : {}), ...(w.rel ? { rel: w.rel } : {}), any: true } }], text); if (pending) pending.src = d; return r; } }
-    const D = await drafts(text);
+    const D = await drafts(text), asks = isQuestion(text);
+    if (asks && !(D && !D.fail && D.list.every((d) => READS.has(d.v)))) { if (pending) pending.cut = true; return null; }
     if (!D || D.fail) { if (D && D.fail && VERBED.test(D.fail)) return err('stop', `I did not understand this part: "${D.fail}". Nothing was changed. Say it one step at a time.`); if (pending) pending.cut = true; return null; }
     if (D.list.length === 1 && D.list[0].soft && pending) pending.cut = true;
     const r = await doDrafts(D.list, text, env); if (!r && pending) pending.cut = true;
@@ -909,7 +937,7 @@ export function createActPack(opts) {
   const PICK = [['know_now', /\b(?:know|needs? me|urgent|attention|due|deadline|right now)\b/], ['plan_day', /\bplan\b.*\b(?:day|today|tomorrow)\b|\borgani[sz]e\b/], ['act_steps', /\b(?:and|then|,)\s+(?:move|add|remind|delete|finish|cancel)\b/], ['act_remind', /\bremind|\balarm\b|\breminder/], ['act_move', /\b(?:move|reschedule|push|postpone|delay)\b/], ['act_finish', /\b(?:done|finish(?:ed)?|complete[d]?|check off)\b/], ['act_delete', /\b(?:delete|remove|cancel)\b/],
     ['act_personal', /\b(?:bills?|rent|shifts?|paid|birthday|subscription)\b/], ['act_draft', /\b(?:draft|write|text|email|message|reply)\b/], ['act_note', /\b(?:notes?|journal|jot|write down)\b/], ['act_goal', /\b(?:goal|focus)\b/], ['act_remember', /\b(?:remember|forget)\b/], ['act_undo', /\b(?:undo|revert|take (?:it|that) back)\b/], ['act_share', /\b(?:copy|share)\b/], ['act_add', /\b(?:add|schedule|put|book|task|event|appointment|calendar)\b/]];
   const pick = (text) => { const t = String(text || '').toLowerCase(); return PICK.filter(([, rx]) => rx.test(t)).map((x) => x[0]).slice(0, 5); };
-  function match(text) { try { const t = plain(text); if ((pending || question || lapsed) && (YES.test(t) || NO.test(t))) return true; if (question) return true; if (!PM) return pick(text).length > 0; const today = PM.dayOf(new Date(nowMs())); return splitSteps(text).some((s) => { const d = readStep(s, PM, today); return !!d && !d.soft; }); } catch (_) { return false; } }
+  function match(text) { try { const t = plain(text); if ((pending || question || lapsed) && (YES.test(t) || NO.test(t))) return true; if (question) return true; if (!PM) return !isQuestion(text) && pick(text).length > 0; const asks = isQuestion(text), today = PM.dayOf(new Date(nowMs())); return splitSteps(text).some((s) => { const d = readStep(s, PM, today); return !!d && !d.soft && (!asks || READS.has(d.v)); }); } catch (_) { return false; } }
 
   /** the reminders whose time came, each once; a repeating one gets its next time (same clock time across the clock change) */
   function due(at1) {
@@ -925,6 +953,6 @@ export function createActPack(opts) {
   }
   const ready = planner().then(() => true, () => false);
   try { undoList(); } catch (_) { /* pruned next time */ }
-  return { id: 'act', defs: DEFS.map((d) => ({ ...d })), ready, pick, match, run, ask, confirm, cancel, due, knowNow, planDay: (d) => run('plan_day', { day: d }), get pending() { const p = live(); return p ? { token: p.token, id: p.token, summary: p.summary, steps: p.steps.slice() } : null; }, undoable: () => undoList().filter((x) => !x.undone).map((x) => ({ t: x.t, say: x.say })) };
+  return { id: 'act', defs: DEFS.map((d) => ({ ...d })), ready, pick, match, looksPrivate, run, ask, confirm: async (t) => hush(await confirm(t)), cancel: () => hush(cancel()), due, knowNow, planDay: (d) => run('plan_day', { day: d }), get pending() { const p = live(); return p ? { token: p.token, id: p.token, summary: p.summary, steps: p.steps.slice() } : null; }, undoable: () => undoList().filter((x) => !x.undone).map((x) => ({ t: x.t, say: x.say })) };
 }
 export default createActPack;

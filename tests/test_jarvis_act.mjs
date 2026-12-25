@@ -26,8 +26,23 @@ const T = (r) => (r ? r.text : 'null');
 const local = (ms) => { const d = new Date(ms); return `${P.dayOf(d)} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 
 { const S = phone({}); await S.say('add a bill: rent 1450 on the 28th', 'yes', 'add gym Monday at 6pm', 'yes'); const r = await S.say('whats this week look like');
-  check('the week shows a bill on the phone', /Mon Dec 28: Rent, \$1,450, due; 6:00 PM Gym/.test(r.text) && r.private === true, r.text); check('and the model never gets it', !/rent|1,450/i.test(JSON.stringify(r.result)) && r.result.private_items === 1, r.result);
+  check('the week shows a bill on the phone', /Mon Dec 28: Rent, \$1,450, due; 6:00 PM Gym/.test(r.text) && r.private === true, r.text); check('and the model never gets it', !/rent|1,450|gym/i.test(JSON.stringify(r.result)), r.result);
   const e = phone({}); check('an empty list says so', T(await e.say('how many things are on my list')) === 'Your list is empty.'); check('reading writes nothing', !e.m.has(P.TASKS_KEY) && !e.m.has(P.KEY)); }
+
+/* a question is never a change; "I did X" counts only when X is really on his list; light synonyms */
+{ const S = phone(); await S.say('add gym at 6pm', 'yes', 'add task groceries', 'yes', 'add task write the invoice', 'yes'); const was = [...S.m.entries()].join();
+  for (const q of ['did we trade today', 'did the bot stop by itself', 'did the brain get it right last time', 'did yields go up this month', 'did I finish the invoice', 'is the invoice done', 'does the bot move the stop', 'how do I add a task', 'why did it cancel the order', 'what did I finish', 'has ATLAS finished', 'are we done with the eval', 'the invoice is done?', 'who finished the site', 'I did well today', 'I did not trade', 'I finished the eval', 'done with trading', 'I finished my coffee', 'should I delete the invoice', 'when is the gym'])
+    { const r = await S.say(q); check(`"${q}" is not a change`, r === null && !S.act.match(q), T(r)); }
+  check('and nothing was written', [...S.m.entries()].join() === was);
+  for (const [q, w] of [['move my workout to 8', 'Move "Gym"'], ['push my work out to 8pm', 'Move "Gym"'], ['finish the food shop', 'Mark "Groceries" done'], ['did the invoice', null], ['I did the invoice', 'Mark "Write the invoice" done'], ['can you add dinner at 8pm?', 'Add "Dinner", today at 8:00 PM'], ['how many things are on my list?', 'on your list']])
+    { const r = await S.say(q); check(`"${q}"`, w === null ? r === null : T(r).includes(w), T(r)); await S.say('no'); } }
+
+/* his own words stay on the phone: private on the ask, the yes, the no and the refusal; looksPrivate for what this pack does not answer */
+{ for (const q of ['note to self the gate code is 5512 Marrowby', 'add a bill Zed Quarble 91.22 due friday', 'i work at Pinehollow Cafe saturday 9 to 5', "add Mom's birthday March 3", 'remind me at 6pm to call Dr Vance', 'remember that my locker is 12', 'text Sam saying I moved', 'email sam@example.com saying hi', 'add task call the bank', 'remind me to call Sam'])
+    { const S = phone(), r = await S.say(q); check(`private: "${q}"`, !!r && r.private === true && !/Marrowby|Quarble|Pinehollow|Vance|locker|Sam/i.test(JSON.stringify(r.result)), r); if (r && r.pending) { const y = await S.say('yes'); check('  and its yes', y.private === true && y.ok, T(y)); await S.say(q); check('  and its no', (await S.say('no')).private === true); } }
+  { const S = phone(); const r = await S.act.run('act_add', { kind: 'task', title: 'Quarble' }); const y = await S.act.confirm(r.pending.id); check('a button yes is private too', y.private === true && !/Quarble/.test(JSON.stringify(y.result)), y); }
+  for (const q of ['the gate code is 5512', 'my phone bill is late', 'rent is 1450', 'i work at Pinehollow Cafe', 'when do i work next', "Mom's birthday is March 3", 'call me at 555-201-3344', 'I live at 12 Harbor Street', 'write to sam@example.com', "Sam's number", 'my notes', 'my wifi password', 'text Sam', 'what bills are due', 'my shift moved', 'do i have a dentist appointment']) check(`looksPrivate "${q}"`, M.looksPrivate(q) === true);
+  for (const q of ['how are my accounts', 'did the 10 year note go up', 'where are t-bills', 'did the market shift', 'what date is the fed', 'how does lit work', 'tell me about vix', 'whats 25100 minus 24980', 'when is payday', 'what is the 50k at', 'why did atlas lose', 'explain where yields are', 'write me a rap about nq', 'whats the code word for a sweep', 'how do bills move with rates']) check(`not private "${q}"`, M.looksPrivate(q) === false); }
 
 /* the AI brain (agent.js) holds { pending } and calls confirm(pending.id) / cancel(pending.id) on his yes / no */
 { const S = phone(); await S.act.ready; let r = await S.act.run('act_add', { kind: 'event', title: 'Gym', when: 'today 6pm' }); const id = r.pending.id; r = await S.act.confirm(id);
