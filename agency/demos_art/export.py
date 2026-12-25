@@ -9,7 +9,7 @@ SRC = os.environ.get("ART_OUT", "/tmp/art")
 DST = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tools", "web_public", "agency", "demos")
 SETS = {
     "roofer": {f"roof_{k}": k for k in ("before", "charcoal", "weathered", "slate", "terracotta")},
-    "detailer": {f"car_{p}_{s}": f"{p}_{s}" for p in ("red", "black", "blue", "white") for s in ("before", "after")},
+    "detailer": {f"car_{p}_{s}": f"{p}_{s}" for p in ("red", "black", "blue", "green") for s in ("before", "after")},
     "restaurant": {f"dish_{d}_{i}": f"{d}_{i}" for d in ("pizza", "pasta", "tiramisu") for i in range(5)},
 }
 

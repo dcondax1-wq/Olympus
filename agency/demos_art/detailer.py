@@ -6,7 +6,7 @@ import kit as K
 import numpy as np
 
 W, H = 960, 1200
-PAINT = {"black": (.006, .007, .009), "white": (.52, .54, .56), "red": (.26, .003, .005), "blue": (.006, .026, .105)}
+PAINT = {"black": (.006, .007, .009), "green": (.004, .052, .022), "red": (.26, .003, .005), "blue": (.006, .026, .105)}
 
 
 def panel(u, v):
@@ -26,10 +26,10 @@ def build(kind):
     paint, state = kind.split("_")
     old = state == "before"
     rng = np.random.default_rng(5)
-    s = K.reset(W, H, 48, exposure=.34 if paint != "white" else -.35)
+    s = K.reset(W, H, 48, exposure=.34)
     s.world.node_tree.nodes["Background"].inputs[0].default_value = (.010, .013, .017, 1)
     s.cycles.max_bounces = 9
-    m = K.mat("paint", PAINT[paint], .42 if not old else .5, .0 if paint in ("white", "black") else .25, coat=1.0, coat_rough=.012 if not old else .17, spec=.5)
+    m = K.mat("paint", PAINT[paint], .42 if not old else .5, .0 if paint in ("black",) else .25, coat=1.0, coat_rough=.012 if not old else .17, spec=.5)
     nt = m.node_tree; b = nt.nodes[m["b"]]
     if old:      # swirls: thousands of fine circular scratches that catch the light around every reflection, plus haze and dried water spots
         tc = nt.nodes.new("ShaderNodeTexCoord")
@@ -56,13 +56,13 @@ def build(kind):
         bp = nt.nodes.new("ShaderNodeBump"); bp.inputs["Strength"].default_value = .34; bp.inputs["Distance"].default_value = .004
         nt.links.new(sw.outputs[0], bp.inputs["Height"]); nt.links.new(bp.outputs[0], b.inputs["Coat Normal"]); nt.links.new(bp.outputs[0], b.inputs["Normal"])
         mx = nt.nodes.new("ShaderNodeMix"); mx.data_type = "RGBA"
-        c = np.array(PAINT[paint]); dull = c * .72 + np.array([.045, .042, .038]) if paint != "white" else c * np.array([.80, .77, .70])
+        c = np.array(PAINT[paint]); dull = c * .72 + np.array([.045, .042, .038])
         mx.inputs["A"].default_value = (*dull, 1); mx.inputs["B"].default_value = (.42, .40, .37, 1)
         ma = nt.nodes.new("ShaderNodeMath"); ma.operation = "MULTIPLY"; ma.inputs[1].default_value = .55
         nt.links.new(st.outputs[0], ma.inputs[0]); nt.links.new(ma.outputs[0], mx.inputs["Factor"]); nt.links.new(mx.outputs["Result"], b.inputs["Base Color"])
         ra = nt.nodes.new("ShaderNodeMath"); ra.operation = "ADD"; ra.inputs[1].default_value = .13
         nt.links.new(ma.outputs[0], ra.inputs[0]); nt.links.new(ra.outputs[0], b.inputs["Coat Roughness"])
-    elif paint in ("red", "blue", "black"):   # metal flake under the clear coat
+    elif paint in ("red", "blue", "green", "black"):   # metal flake under the clear coat
         v = nt.nodes.new("ShaderNodeTexVoronoi"); v.inputs["Scale"].default_value = 260
         tc = nt.nodes.new("ShaderNodeTexCoord"); nm = nt.nodes.new("ShaderNodeBump"); nm.inputs["Strength"].default_value = .22; nm.inputs["Distance"].default_value = .002
         nt.links.new(tc.outputs["Object"], v.inputs["Vector"]); nt.links.new(v.outputs["Color"], nm.inputs["Height"]); nt.links.new(nm.outputs[0], b.inputs["Normal"])
@@ -89,7 +89,7 @@ def build(kind):
         cu = bpy.data.curves.new("t", "CURVE"); cu.dimensions = "3D"; cu.bevel_depth = r; cu.bevel_resolution = 8; sp_ = cu.splines.new("NURBS"); sp_.points.add(len(pts) - 1); sp_.use_endpoint_u = True
         for i, q in enumerate(pts): sp_.points[i].co = (*q, 1)
         ob = bpy.data.objects.new("t", cu); bpy.context.collection.objects.link(ob); cu.materials.append(m_)
-    clean = K.mat("clean", PAINT[paint], .35, .0 if paint in ("white", "black") else .55, coat=1.0, coat_rough=.03 if not old else .2)
+    clean = K.mat("clean", PAINT[paint], .35, .0 if paint in ("black",) else .55, coat=1.0, coat_rough=.03 if not old else .2)
     for sx in (-1, 1):                                                          # the screen pillars, then the roof's front edge
         tube([(sx * (2.47 - .42 * c), 4.20 + 2.6 * c, 1.02 + 1.75 * c ** .92) for c in np.linspace(-.0, 1.05, 14)], .17, clean)
     tube([(q * 2.1, 7.30 - .42 * q ** 2, 2.86 - .10 * q ** 2) for q in np.linspace(-1, 1, 14)], .19, clean)
