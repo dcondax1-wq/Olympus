@@ -639,6 +639,33 @@ def shots(br, out):
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+def test_stopped():
+    """12-25: a stopped bot's post carries its paper twin's money ($50,012 while the 50K held $51,238): the forecast must not use it"""
+    from tools.fates import live as LV
+    d = tempfile.mkdtemp()
+    try:
+        t = 1798172435.0
+        rep, week, post = (os.path.join(d, n) for n in ("last.json", "week.json", "live.json"))
+        json.dump({"rows": {"zlarior": {"stage": "eval", "room": 1158.9, "to_pass": 1762, "t": t - 90000}, "atlas": {"stage": "funded", "room": 546.04, "t": t - 90000}}}, open(rep, "w"))
+        json.dump({"weeks": [{"clock": [{"name": "Zlarior 50K", "last_fill": "2026-12-22"}]}]}, open(week, "w"))
+        card = {"room": 1168.83, "to_target": 2987.66, "session": 49, "quiet_days": 0}
+        old = LV.LAST_REPORT, LV.WEEK_REVIEW, LV.real_board.__defaults__
+        LV.real_board.__defaults__ = (rep, week)
+        try:
+            got = {}
+            for run in (False, True):
+                json.dump({"t": t, "pc": {"running": run}, "board": {"lit": card}}, open(post, "w"))
+                got[run] = LV.read_live(post)["bots"]
+        finally:
+            LV.LAST_REPORT, LV.WEEK_REVIEW, LV.real_board.__defaults__ = old
+        z, a = got[False]["zlarior"], got[False]["atlas"]
+        check("f. bot stopped: the 50K starts from the last real report (+$1,238, room $1,158.90, 2 quiet days), never the practice +$12", (z["profit"], z["room"], z["quiet_days"]) == (1238.0, 1158.9, 2), z)
+        check("f. bot stopped: ATLAS reads funded with $546.04 of room", (a["status"], a["room"]) == ("funded", 546.04), a)
+        check("f. bot running: its own live card is used", got[True]["zlarior"]["room"] == 1168.83, got[True]["zlarior"])
+    finally:
+        shutil.rmtree(d, ignore_errors=True)
+
+
 def main():
     t0 = time.time()
     if "page" not in sys.argv[1:]:                     # `python -X utf8 -m tests.test_fates page`: the page parts only (~1 min)
@@ -646,6 +673,7 @@ def main():
         test_bootstrap()
         test_engine()
         test_json()
+        test_stopped()
     test_page()
     n, ok = len(RES), sum(RES)
     print(f"\n{ok}/{n} passed ({time.time() - t0:.0f}s)")

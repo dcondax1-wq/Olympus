@@ -65,6 +65,41 @@ def _num(x):
         return None
 
 
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+LAST_REPORT = os.path.join(ROOT, "research", "lab", "last_report.json")
+WEEK_REVIEW = os.path.join(ROOT, "tools", "web_public", "nq", "week_review.json")
+MAX_REPORT_DAYS = 10
+
+
+def paper_post(j: dict | None) -> bool:
+    """a STOPPED bot (or the paper adapter) posts its paper twin's money: never an account's truth (same test as tools/board.py, renaissance/hqcore.js)"""
+    pc = (j or {}).get("pc")
+    return isinstance(pc, dict) and (pc.get("running") is False or str(pc.get("adapter") or "").lower() == "paper")
+
+
+def real_board(board: dict, t: float | None, today: dt.date, report: str = LAST_REPORT, week: str = WEEK_REVIEW) -> dict:
+    """12-25: the forecast ran on the practice $50,012 while the 50K held $51,238. The two cards of a stopped bot's post, rebuilt from the
+    PC's last real report (+ the week file's last fill for the quiet days); a card without one is dropped (the fallback numbers speak)."""
+    out = {k: v for k, v in board.items() if k not in BOARD_KEYS.values()}
+    def load(p):
+        try:
+            return json.load(open(p, encoding="utf-8"))
+        except (OSError, ValueError):
+            return {}
+    rows = load(report).get("rows") or {}
+    clocks = next((w["clock"] for w in load(week).get("weeks") or [] if w.get("clock")), [])
+    for bot, key, name in (("zlarior", "lit", "Zlarior 50K"), ("atlas", "atlas", "ATLAS 25K")):
+        x, old = rows.get(bot) or {}, board.get(key) if isinstance(board.get(key), dict) else {}
+        rt, room, funded = _num(x.get("t")), _num(x.get("room")), x.get("stage") == "funded"
+        to_t = 0.0 if funded else _num(x.get("to_pass"))
+        if room is None or to_t is None or rt is None or (t is not None and not 0 <= t - rt <= MAX_REPORT_DAYS * 86400):
+            continue
+        last = next((c.get("last_fill") for c in clocks if c.get("name") == name and c.get("last_fill")), None)
+        out[key] = {"room": room, "to_target": to_t, "status": "funded" if funded else "open", "session": old.get("session"), "eval_start": old.get("eval_start"),
+                    "quiet_days": max(0, (today - dt.date.fromisoformat(last)).days) if last else None}
+    return out
+
+
 def bot_state(bot: str, card: dict | None, fallback: dict, today: dt.date) -> dict:
     """One bot's eval in $ relative to its start balance (profit, floor, peak), from its live.json board card."""
     R = load_rules(fallback["plan"])
@@ -115,6 +150,8 @@ def read_live(path: str | None = None, url: str | None = LIVE_URL) -> dict:
     t = _num((j or {}).get("t"))
     feed_day = dt.datetime.fromtimestamp(t, NY).date() if t else dt.datetime.now(NY).date()
     board = (j or {}).get("board") or {}
+    if paper_post(j):
+        board, src = real_board(board, t, feed_day), src + " (bot stopped: the last real report)"
     fb = today_state_defaults()
     bots = {b: bot_state(b, board.get(k), fb[b], feed_day) for b, k in BOARD_KEYS.items()}
     trades = []
