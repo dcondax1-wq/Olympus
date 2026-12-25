@@ -1,0 +1,8 @@
+PASS the window opened
+PASS VLC is on the list
+PASS the window fits above the taskbar   42,8,940,704 / {X=0,Y=0,Width=1024,Height=720}
+PASS VLC starts unticked
+PASS the button is there
+PASS it reached the end   39 s
+PASS Later closes it
+PASS VLC and Epic are gone

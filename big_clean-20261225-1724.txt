@@ -1,0 +1,16 @@
+﻿17:25:48  Saving a restore point
+17:25:49  no restore point: This functionality is not supported on this operating system.
+17:25:49  Removing Feedback Hub (1 of 3)
+17:25:50     removed: Feedback Hub
+17:25:51  Removing Epic Games Launcher (2 of 3)
+17:25:51     msiexec.exe /x {0716D12C-C7A6-4C1B-A5BB-E23B7160250D} /qn /norestart REBOOT=ReallySuppress
+17:25:55     removed: Epic Games Launcher
+17:25:55  Removing VLC media player (3 of 3)
+17:25:56     C:\Program Files\VideoLAN\VLC\uninstall.exe /S
+17:25:57     removed: VLC media player
+17:25:57  Clearing junk (5 to 20 minutes)
+17:26:03     clean_storage.ps1 ended with code 0
+17:26:05  Freeing memory
+17:26:17     pc_care.ps1 ended with code 0
+17:26:17  RESULT freed 1.2 GB; free now 24.4 GB; removed 3; left 0; memory free 12.9 GB -> 13.0 GB; memory slots used 2 of 2; This PC has 16 GB of memory and no empty slot.
+17:26:17  Looking for what is still big
