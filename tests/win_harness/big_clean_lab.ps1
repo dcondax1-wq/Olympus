@@ -25,7 +25,7 @@ $t0 = Get-Date; $j = (& powershell -NoProfile -ExecutionPolicy Bypass -File $S -
 function G([string]$Rx) { return (@($L | Where-Object { $_.Name -match $Rx } | ForEach-Object { $_.Group } | Select-Object -Unique) -join ',') }
 foreach ($n in @('^NinjaTrader 8', '^TradingView', '^Roblox', '^Claude', '^Obsidian', '^Acer Care', '^NVIDIA', 'Microsoft Edge', 'Python')) { $g = G $n; Check ('stays: ' + $n) ($g -eq 'stay' -or ($n -match 'Python|Edge' -and $g -eq '')) $g }
 foreach ($n in @('^Epic Games Launcher', '^Steam$', '^Fortnite$', '^Bloons TD 6', '^Counter-Strike 2', '^Junk$')) { Check ('goes: ' + $n) ((G $n) -eq 'go') (G $n) }
-foreach ($n in @('^OBS', '^VLC', '^Discord', '^Zebra', 'old installers')) { Check ('his call: ' + $n) ((G $n) -eq 'call') (G $n) }
+foreach ($n in @('^OBS Studio', '^VLC', '^Discord', '^Zebra', 'old installers')) { Check ('his call: ' + $n) ((G $n) -eq 'call') (G $n) }
 Check 'no trap is offered' ((G '^Trap') -eq '') (G '^Trap')
 Check 'nothing on the go list belongs to trading' (@($L | Where-Object { $_.Group -ne 'stay' -and $_.Name -match '(?i)ninja|trading|claude|roblox|python|git\b' }).Count -eq 0)
 # 2. the window
@@ -34,10 +34,10 @@ Check 'nothing on the go list belongs to trading' (@($L | Where-Object { $_.Grou
 Copy-Item "$env:SystemRoot\System32\PING.EXE" "$env:TEMP\NinjaTrader.exe" -Force; $np = Start-Process "$env:TEMP\NinjaTrader.exe" -ArgumentList '-n 600 127.0.0.1' -WindowStyle Hidden -PassThru
 $env:LE_T_ET = '2026-12-28 10:00'; & powershell -NoProfile -ExecutionPolicy Bypass -File $S -Auto -NoDeep -Pick 'VLC media player' *>&1 | Out-File (Join-Path $out 'gate.txt'); Check 'stops while NinjaTrader is open in market hours' ($LASTEXITCODE -eq 2) "$LASTEXITCODE"; Stop-Process $np -Force; $env:LE_T_ET = '2026-12-26 10:00'
 # 4. the real removal; one Steam game is kept, so Steam must stay with it
-$names = @($L | Where-Object { $_.Name -match '^(Epic Games Launcher|Epic Online Services|Steam|Fortnite|Counter-Strike 2|OBS|VLC|Discord|7-Zip)|old installers' } | ForEach-Object { $_.Name }); $pick = ($names + @('NinjaTrader 8', 'Claude', 'Roblox Player for runner')) -join ';'
+$names = @($L | Where-Object { $_.Name -match '^(Epic Games Launcher|Epic Online Services|Steam|Fortnite|Counter-Strike 2|OBS Studio|VLC|Discord|7-Zip)|old installers' } | ForEach-Object { $_.Name }); $pick = ($names + @('NinjaTrader 8', 'Claude', 'Roblox Player for runner')) -join ';'
 $t0 = Get-Date; & powershell -NoProfile -ExecutionPolicy Bypass -File $S -Auto -NoDeep -Pick $pick *>&1 | Out-File (Join-Path $out 'remove.txt'); $code = $LASTEXITCODE; Check 'the removal ended' ($code -eq 0 -or $code -eq 3) ("code $code, " + [int]((Get-Date) - $t0).TotalSeconds + ' s')
 $j2 = (& powershell -NoProfile -ExecutionPolicy Bypass -File $S -ListOnly) -join "`n"; $j2 | Set-Content (Join-Path $out 'list_after.json') -Encoding UTF8; $L = @($j2 | ConvertFrom-Json | ForEach-Object { $_ })
-foreach ($n in @('^Epic Games Launcher', '^Fortnite$', '^Counter-Strike 2', '^OBS', '^VLC', '^Discord', '^7-Zip', 'old installers')) { Check ('gone: ' + $n) ((G $n) -eq '') (G $n) }
+foreach ($n in @('^Epic Games Launcher', '^Fortnite$', '^Counter-Strike 2', '^OBS Studio', '^VLC', '^Discord', '^7-Zip', 'old installers')) { Check ('gone: ' + $n) ((G $n) -eq '') (G $n) }
 Check 'Steam stayed for the kept game' ((G '^Steam$') -eq 'go' -and (G '^Bloons') -eq 'go')
 foreach ($n in @('NinjaTrader 8', 'TradingView', 'Roblox Player for runner', 'Claude', 'Obsidian', 'Zebra Paint Studio')) { Check ('untouched: ' + $n) (Test-Path ('C:\Program Files\' + $n + '\keep.txt')) }
 Check 'his own file is there' (Test-Path (Join-Path $docs 'my file.txt')); Check 'the photo and the NinjaTrader installer are there' ((Test-Path (Join-Path $dl 'photo.jpg')) -and (Test-Path (Join-Path $dl 'NinjaTrader.Install.msi')))
