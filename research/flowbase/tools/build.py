@@ -166,8 +166,8 @@ def book(rows, by, lanes, fixes, m, passed):
          f"**{len(rows)} claims:** {g['A']} proven, {g['B']} likely, {g['C']} ideas, {g['D']} tested, no edge. "
          f"{len(fixes)} corrected by the skeptic.", "",
          "How to read a grade: **proven** = held up on NQ on days it had not seen. **Likely** = strong public evidence, years of other markets, or our own "
-         "measurement, but not a proven NQ edge. **Idea** = plausible, not shown. **False** = the sentence was tested and is wrong. "
-         "Numbers from stocks, crypto or China teach method; they are never an NQ result. Effect sizes quoted from papers are order of magnitude until lane k-papers has checked them.", "",
+         "measurement, but not a proven NQ edge. **Idea** = plausible, not shown. **No edge** = tested, and there is no money in it, however the sentence is worded. "
+         "Numbers from stocks, crypto or China teach method; they are never an NQ result. Effect sizes from papers are the papers' own; 12 paper claims could not be opened by the skeptic.", "",
          f"Luck check over the whole study: {m} tests run, {passed} still stand at 5% after correcting for that number (`research/flowbase/WAVE_TESTS.md`).", "",
          "| chapter | claims | proven | likely | ideas | no edge | waiting |", "|---|---|---|---|---|---|---|"]
     for k, (name, _) in REGIONS.items():

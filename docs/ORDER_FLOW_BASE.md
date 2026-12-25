@@ -4,7 +4,7 @@ Built by `python -X utf8 research/flowbase/tools/build.py` from the lanes of the
 
 **488 claims:** 8 proven, 152 likely, 205 ideas, 123 tested, no edge. 70 corrected by the skeptic.
 
-How to read a grade: **proven** = held up on NQ on days it had not seen. **Likely** = strong public evidence, years of other markets, or our own measurement, but not a proven NQ edge. **Idea** = plausible, not shown. **False** = the sentence was tested and is wrong. Numbers from stocks, crypto or China teach method; they are never an NQ result. Effect sizes quoted from papers are order of magnitude until lane k-papers has checked them.
+How to read a grade: **proven** = held up on NQ on days it had not seen. **Likely** = strong public evidence, years of other markets, or our own measurement, but not a proven NQ edge. **Idea** = plausible, not shown. **No edge** = tested, and there is no money in it, however the sentence is worded. Numbers from stocks, crypto or China teach method; they are never an NQ result. Effect sizes from papers are the papers' own; 12 paper claims could not be opened by the skeptic.
 
 Luck check over the whole study: 610 tests run, 13 still stand at 5% after correcting for that number (`research/flowbase/WAVE_TESTS.md`).
 
