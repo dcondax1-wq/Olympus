@@ -327,10 +327,10 @@ def flows(p, origin):
     opened(p, origin, "daily")
     r = p.evaluate("""() => { const tb = document.querySelector('.tabbar').getBoundingClientRect();
       const fixed = [...document.querySelectorAll('body *')].filter((e) => getComputedStyle(e).position === 'fixed' && !e.closest('.tabbar') && e.getBoundingClientRect().height > 0)
-        .filter((e) => !(e.id === 'wcAdd' && e.getBoundingClientRect().bottom <= tb.top - 8 && e.getBoundingClientRect().height <= 60)).map((e) => e.className);
+        .filter((e) => !(/^wc(Add|Undo)$/.test(e.id) && e.getBoundingClientRect().bottom <= tb.top - 8 && e.getBoundingClientRect().height <= 60)).map((e) => e.className);
       const t = (id) => (document.getElementById(id) || { innerText: '' }).innerText;
       return { fixed, sched: t('wcSched'), top3: t('wcTop3'), focus: t('wcFocus'), list: t('wcChecklist') }; }""")
-    check("c. Today: nothing fixed over the page but the tab bar and the one-thumb Add button (night 12-17: bottom right, above the tab bar, never a bar)", not r["fixed"], r["fixed"])
+    check("c. Today: nothing fixed over the page but the tab bar, the one-thumb Add button and Undo beside it (t-planner 12-25; night 12-17: bottom right, above the tab bar, never a bar)", not r["fixed"], r["fixed"])
     check("c. Daily: the schedule shows his event, the timed task, the bot's high-impact news (FIXTURE CPI at 2:00 PM, from nq/news_week.json) and a Plan my day button",
           "FIXTURE dentist" in r["sched"] and "FIXTURE call Joe" in r["sched"] and "FIXTURE CPI release" in r["sched"] and "2:00 PM" in r["sched"] and "Plan my day" in r["sched"], r["sched"][:600])
     check("c. Today: top 3 suggestions carry their reason ('Suggested:'), the suggested focus says 'Why:', the overdue task is on the checklist marked Overdue",

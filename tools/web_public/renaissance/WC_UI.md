@@ -10,7 +10,7 @@ older department views (plancal.js, plangoal.js, planlife.js).
 
 | Nav | Route | Module | What is on it, top to bottom |
 |---|---|---|---|
-| **Today** (landing; no hash = Today) | `#daily` | wcday.js `renderDaily` | day switcher (neighbour days named) · **Next up** (`#wcNext`, the hero since 12-18: wchero.js's day arc + on now / next + how soon) · **Focus** (`#wcFocus`) · **Top 3 must-dos** (`#wcTop3`; a task is never suggested twice on the page) · **Time blocks** (`#wcSched`: the bots' trading windows, then the day in order with free time and a now-line; Plan my day, Block view) · **Tasks** (`#wcChecklist`, the LAST section, owner 2026-12-14; the backlog folds into its "Later" row) |
+| **Today** (landing; no hash = Today) | `#daily` | wcday.js `renderDaily` | day switcher (neighbour days named) · **Next up** (`#wcNext`, one compact card: on now / next + how soon) · **Your day** (`#wcSched`: the ribbon, wcribbon.js; Plan my day, Re-plan missed, Block view; the bots fold under it) · **Focus** (`#wcFocus`) · **Top 3 must-dos** (`#wcTop3`; a task is never suggested twice on the page) · **Tasks** (`#wcChecklist`, the last, with the Later row) |
 | (Today's block view) | `#daily/focus` | wcday.js | "Day blocks": blocks, priority tasks, habits today, focus metrics, next block; back link to Today |
 | **Week** | `#weekly` | wcweek.js `renderWeekly` | week switcher · 7-day strip · **Events** of the selected day (`#wcAppts`, Open day) · **Priorities** (`#wcPrios`) · **Weekly goals** (`#wcGoals`) · **Tasks** due (`#wcTasks`) · **Deadlines** (`#wcDeadlines`) · folded **Review the week** (`#wcReviewFold`: `#wcHabits` `#wcWins` `#wcWaiting` `#wcReview`) |
 | **Goals** | `#goals` | wcgoals.js `renderGoals` | reference 05 overview, projects, goals, roadmap, archive |
@@ -144,24 +144,21 @@ check measures each control's own box).
 
 ## The hero, depth and motion (day-1218-planner; owner 12-18: "think millionaire ... 3D, quality effects")
 
-- **The day arc** (wchero.js `heroCard` / `dayArc`, called by wcday.js `nextCard`; `#wcNext` stays a `button.wc-next` with an item, a
-  `div.wc-next[role=status]` without one): a shallow glass arc that is the day (his day start .. day end from Settings, stretched to what is
-  on it and to now), the day's events / timed tasks / planned blocks on it in their calendar colours (fixed hours faint, news as dots), the
-  day so far in the accent, a bead at now. The readout sits in the dome (`.wc-hero-dial`: Now / Next up / First up + how soon, big), the name
-  and details under it (`.wc-hero-tx`). The arc is decoration (aria-hidden): every time and name on it is also in the text and in Time
-  blocks. **No account, balance or money number ever goes in it.** Classes: `.wc-hero` `.wc-hero-top` `.wc-hero-stage` `.wc-hero-float`
-  `.wc-arc` (`.trk .lit .tk .gl .bk .mk .sofar`) `.wc-arc-sh` `.wc-bead` `.wc-arc-l` `.wc-arc-r` `.wc-hero-sheen`.
-- **Motion rules** (all transform / opacity, + two short stroke draws): the arc draws the day so far once a visit (a redraw mid-way carries
-  on, never restarts); a touch tilts the arc (a spring, OlyPerf.raf, stops when settled); a slow drift only on the full tier (`html.oly-full`);
-  the bead breathes; the sheen follows the tilt. Reduce Motion / OlyPerf off = still. Everything waits while an intro plays (`html.oly-intro-on`).
-  planner.html loads `../olympus/perf.js` early. Text never sits in a moving layer.
-- **The tick** (planui `wcCheck`): ticking plays a quiet moment (fill with a spring, the tick draws, a ring, the name strikes through);
-  `holdRender(ms)` delays the next `commit()` redraw by 260 ms; the save is immediate. A refused action (no redraw) puts the box back.
-- **Depth**: `--wc-shadow` is a layered shadow in both themes; `--wc-elev-hero` lifts the hero; section icons sit in a tinted badge; the
+- **The day ribbon** (t-planner 12-25; it replaced the day arc: the day is drawn ONCE). wcribbon.js `ribbon(day, T, rows)` = `ol.wc-rb`: the ribbon
+  (`.rb-spine`, `.rb-lit` = the day so far, `.rb-now` bead), hours, free time (`.rb-free`), blocks (`.rb-it[data-key]`, tasks also `data-id`).
+  `scaleOf()` is an elastic clock: busy time gets room, empty time shrinks, one way only, `inv()` = its inverse (tested).
+- **Thumb rules** (wcgest.js, one controller for the ribbon and every `.wc-row[data-id]`): tap free time = add there; the grip, or hold 260 ms + drag =
+  move (15 min steps; a repeating event moves this day only); swipe right = done (presses the row's own tick box); swipe left = tomorrow; hold a
+  task row = drop it on one of 7 days. A quick up / down stroke always scrolls. Without a drag: press the grip (or arrow keys on it) for choices.
+  A new row that should swipe only needs `data-id` = its task id. `arm(root)` runs after every render.
+- **Undo** (planui.js): `save()` keeps the state before each change (30 steps, `sessionStorage`, so it survives a reload); `#wcUndo` shows while there is
+  one and never tucks away; the note after it offers Redo. Another page's write to the store drops the older steps, so they can never wipe it.
+- **Motion**: only transform; a dragged block lifts and tilts with the speed of the thumb, then settles once. Reduced motion: no tilt, no settle.
+- **Depth**: `--wc-shadow` is a layered shadow in both themes; section icons sit in a tinted badge; the
   selected day of `.wc-strip` is raised; the planner nav has one sliding indicator (`.wc-dnav-ind`, planner.js `navInd`); sections rise in
   turn on a route change; the Add button is glass-lit (top-edge light, accent shadow; its gradient only darkens, so "Add" keeps 4.5:1) and
-  the date bar's day buttons are lifted and press in. New tokens (both theme blocks): `--wc-elev-hero --wc-hero-glow --wc-hero-trk
-  --wc-hero-lit --wc-hero-sh --wc-sheen --wc-bead-rim --wc-glow1 --wc-glow2 --wc-ind --wc-ind-line`.
+  the date bar's day buttons are lifted and press in. New tokens (both theme blocks): `--wc-hero-glow --wc-hero-trk
+  --wc-hero-lit --wc-hero-sh --wc-bead-rim --wc-ind --wc-ind-line`.
 
 ## New core helpers (plancore.js)
 

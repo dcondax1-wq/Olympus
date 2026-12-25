@@ -39,9 +39,9 @@
      hero's deeper lift with a hint of the accent, and the day arc's parts (wchero.js): the glow under it, its glass groove and the light along
      the groove's top, its floating shadow, the sheen that follows a touch, the bead's rim */
   --wc-shadow: 0 1px 1px rgba(16, 24, 40, .03), 0 2px 6px -1px rgba(16, 24, 40, .05), 0 12px 24px -14px rgba(16, 24, 40, .12);
-  --wc-elev-hero: 0 1px 2px rgba(16, 24, 40, .05), 0 14px 30px -12px rgba(16, 24, 40, .14), 0 34px 64px -34px rgba(50, 109, 152, .40);
-  --wc-hero-glow: rgba(50, 109, 152, .10); --wc-hero-trk: #E3E6EA; --wc-hero-lit: rgba(255, 255, 255, .95); --wc-hero-sh: rgba(20, 40, 60, .22);
-  --wc-sheen: rgba(255, 255, 255, .6); --wc-bead-rim: #1F4F75; --wc-glow1: .1; --wc-glow2: .045; --wc-ind: var(--wc-blue-l); --wc-ind-line: var(--wc-blue-line);
+ 
+  --wc-hero-glow: rgba(50, 109, 152, .10); --wc-rb-a: #C9CFD7; --wc-rb-b: #F7F9FB; --wc-rb-c: #B4BCC7; --wc-rb-lit-a: #2B6590; --wc-rb-lit-b: #8FC4EC;
+  --wc-bead-rim: #1F4F75; --wc-ind: var(--wc-blue-l); --wc-ind-line: var(--wc-blue-line);
   /* the keyboard focus ring; the light / dark button (theme.js) in the header, drawn like the search button next to it */
   --wc-focus-ring: var(--wc-blue);
   --thm-ink: var(--wc-text); --thm-line: transparent; --thm-bg: transparent; --thm-focus: var(--wc-focus-ring);
@@ -86,9 +86,9 @@
   --wc-lift: #2A2D32; --wc-edge: #3A3E44;
   --wc-nav-bg: rgba(14, 15, 17, .94);
   --wc-shadow: inset 0 1px 0 rgba(255, 255, 255, .035), 0 1px 2px rgba(0, 0, 0, .5), 0 14px 30px -16px rgba(0, 0, 0, .85);
-  --wc-elev-hero: inset 0 1px 0 rgba(255, 255, 255, .06), 0 1px 2px rgba(0, 0, 0, .5), 0 24px 50px -20px rgba(0, 0, 0, .9), 0 34px 70px -34px rgba(59, 123, 176, .5);
-  --wc-hero-glow: rgba(91, 152, 206, .17); --wc-hero-trk: #2A2E35; --wc-hero-lit: rgba(255, 255, 255, .10); --wc-hero-sh: rgba(0, 0, 0, .8);
-  --wc-sheen: rgba(255, 255, 255, .055); --wc-bead-rim: #24557A; --wc-glow1: .2; --wc-glow2: .09; --wc-ind: #1B3044; --wc-ind-line: #2C4C69;
+ 
+  --wc-hero-glow: rgba(91, 152, 206, .17); --wc-rb-a: #1C2026; --wc-rb-b: #4A525E; --wc-rb-c: #14171B; --wc-rb-lit-a: #28618E; --wc-rb-lit-b: #A9D6FA;
+  --wc-bead-rim: #24557A; --wc-ind: #1B3044; --wc-ind-line: #2C4C69;
   /* calendar categories (colour bars, >= 3:1 on the cards) */
   --c-work: #5A97CB; --c-business: #86A4C4; --c-personal: #5FAA7B; --c-fitness: #5599C7; --c-trading: #C4C9D0; --c-google: #8AB4F8; --c-economic: #D57474; --c-deadlines: #9AA1AA;
   --c-appointments: #5A97CB; --c-focus: #4C89C0; --c-research: #86B6DF; --c-meetings: #6CA3D3; --c-travel: #8E96A1; --c-breaks: #8E96A1; --c-sleep: #7A838E; --c-fixed: #8E96A1;
@@ -154,7 +154,7 @@ body.pl.wc :focus-visible { outline: 2px solid var(--wc-focus-ring); outline-off
 
 /* ---------- the date bar: < Wed, Dec 16 > ---------- */
 .wc .wc-datebar { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: var(--wc-s1); margin: var(--wc-s1) 0 0; min-height: 44px; }
-.wc .wc-datebar button.nav { position: static; width: 44px; height: 44px; margin: 0; padding: 0; display: grid; place-items: center; border: 1px solid var(--wc-border); background: var(--wc-surface); color: var(--wc-text); border-radius: 12px; }   /* .nav: plan.css's old sticky bar rule is reset here */
+.wc .wc-datebar button.nav { position: static; z-index: auto; width: 44px; height: 44px; margin: 0; padding: 0; display: grid; place-items: center; border: 1px solid var(--wc-border); background: var(--wc-surface); color: var(--wc-text); border-radius: 12px; }   /* .nav: plan.css's old sticky bar rule is reset here */
 .wc .wc-datebar button.nav:active { background: var(--wc-surface2); }
 .wc .wc-datebar button.nav { box-shadow: var(--wc-shadow); transition: transform .2s cubic-bezier(.2, .8, .2, 1); }
 .wc .wc-datebar button.nav:active { transform: scale(.97); }
@@ -314,7 +314,7 @@ button.wc-num.on, button.wc-num.ok { background: none; color: var(--wc-text); }
 .wc-row.sug { flex-wrap: wrap; row-gap: var(--wc-s1); padding-bottom: var(--wc-s3); }
 .wc-row.sug .main { flex: 1 1 100%; padding-bottom: 0; }
 .wc-row.sug .wc-btn { margin-left: auto; }
-.wc-row.sug2 { flex-wrap: nowrap; align-items: center; padding: 0; gap: var(--wc-s2); }
+.wc-row.sug2 { background: none; border-radius: 0; flex-wrap: nowrap; align-items: center; padding: 0; gap: var(--wc-s2); }
 .wc-row.sug2 .main { flex: 1 1 auto; padding: 10px 0; }
 .wc-row.sug2 .wc-btns { flex: 0 0 auto; flex-wrap: nowrap; gap: 0; align-items: center; }
 .wc-row.sug2 .x { width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: none; color: var(--wc-text2); border-radius: 10px; }
@@ -389,18 +389,6 @@ button.wc-num.on, button.wc-num.ok { background: none; color: var(--wc-text); }
   font-size: var(--wc-fs-meta); font-weight: 600; color: var(--wc-text); max-width: 100%; text-align: left; overflow-wrap: anywhere; }
 .wc-src { margin: var(--wc-s2) 0 0; font-size: var(--wc-fs-small); line-height: 18px; color: var(--wc-text2); }
 
-/* the day timeline: the items in order, free time between them, and the current-time marker */
-.wc-tl { list-style: none; margin: 0; padding: 0; }
-.wc-tl > li { position: relative; }
-.wc-tl .hr { display: grid; grid-template-columns: 76px minmax(0, 1fr); align-items: center; min-height: 40px; border-top: 1px solid var(--wc-hair); column-gap: var(--wc-s3); }
-.wc-tl .hr span { font-size: var(--wc-fs-meta); color: var(--wc-text2); font-variant-numeric: tabular-nums; }
-.wc-tl .hr i { font-style: normal; font-size: var(--wc-fs-meta); color: var(--wc-text2); padding-left: 16px; }
-.wc-tl .now { display: grid; grid-template-columns: 76px minmax(0, 1fr); align-items: center; height: 0; position: relative; z-index: 2; pointer-events: none; }
-.wc-tl .now span { justify-self: start; transform: translateY(-50%); background: var(--wc-blue); color: var(--wc-on-blue); font-size: var(--wc-fs-min); font-weight: 700; line-height: 22px; padding: 0 8px;
-  border-radius: 10px; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.wc-tl .now i { display: block; height: 2px; background: var(--wc-blue); transform: translateY(-50%); border-radius: 1px; }
-.wc-tl .now i::before { content: ""; display: block; width: 8px; height: 8px; border-radius: 50%; background: var(--wc-blue); margin: -3px 0 0 -4px; }
-
 /* ---------- Today: next up, the bots' trading windows, the day at a glance ---------- */
 .wc-next { display: grid; grid-template-columns: 4px minmax(0, 1fr) auto; column-gap: var(--wc-s3); align-items: center; width: 100%; padding: var(--wc-s3) var(--wc-s3) var(--wc-s3) 0; border: 1px solid var(--wc-blue-line);
   border-radius: var(--wc-r); background: var(--wc-blue-l); text-align: left; color: inherit; min-height: 64px; font: inherit; }
@@ -411,76 +399,6 @@ button.wc-num.on, button.wc-num.ok { background: none; color: var(--wc-text); }
 .wc-next > svg { width: 20px; height: 20px; color: var(--wc-blue-t); }
 .wc-next.none { grid-template-columns: minmax(0, 1fr); padding-left: var(--wc-s4); background: var(--wc-surface); border-color: var(--wc-border); }
 
-/* ---------- Today's hero (day-1218-planner; wchero.js): Next up under the DAY ARC, a shallow glass arc that is the day (his day start to
-   his day end), the day's blocks glowing on it, the day so far in the accent and a bead at now. 2.5D: the arc floats over its soft shadow;
-   a touch tilts it (wchero.js, a spring), a slow drift on the full perf tier, a sheen that follows the tilt. Motion is transform / opacity
-   (+ the one draw of the day-so-far line); none with Reduce Motion or OlyPerf off; held while an intro plays. The readout (how soon) sits
-   in the dome, the name and details under it. The text is never inside the moving layers. ---------- */
-.wc .wc-next.wc-hero, .wc .wc-next.wc-hero.none { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 0; width: 100%; min-height: 0; margin: 0;
-  padding: 20px var(--wc-s4) 18px; border: 1px solid var(--wc-border); border-radius: 22px; background-color: var(--wc-surface);
-  background-image: radial-gradient(120% 80% at 50% 0%, var(--wc-hero-glow), transparent 72%); box-shadow: var(--wc-elev-hero); color: var(--wc-text); text-align: center; font: inherit;
-  overflow: hidden; isolation: isolate; -webkit-tap-highlight-color: transparent; transition: transform .28s cubic-bezier(.2, .8, .2, 1); }
-button.wc-next.wc-hero:active { transform: scale(.985); }
-.wc-hero-top { position: relative; display: block; width: 100%; max-width: 440px; margin: 0 auto; aspect-ratio: 340 / 124; perspective: 760px; }
-.wc-hero-stage { position: absolute; inset: 0; display: block; transform-style: preserve-3d; will-change: transform; }
-.wc-hero-float { position: absolute; inset: 0; display: block; transform-style: preserve-3d; }
-.wc-arc, .wc-arc-sh { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; display: block; }
-.wc-arc-sh { transform: translate3d(0, 9px, -30px); filter: blur(6px); }
-.wc-arc-sh path { fill: none; stroke: var(--wc-hero-sh); stroke-width: 11; stroke-linecap: round; }
-.wc-arc .trk { fill: none; stroke: var(--wc-hero-trk); stroke-width: 10; stroke-linecap: round; }
-.wc-arc .lit { fill: none; stroke: var(--wc-hero-lit); stroke-width: 1.4; stroke-linecap: round; }
-.wc-arc .tk line { stroke: var(--wc-text2); stroke-width: 1.1; stroke-linecap: round; opacity: .38; }
-.wc-arc .tk line.big { stroke-width: 1.6; opacity: .7; }
-.wc-arc .mk circle { fill: var(--wc-text2); }
-.wc-arc .b { fill: none; stroke: var(--cat, var(--wc-blue)); stroke-width: 10; stroke-linecap: round; }
-.wc-arc .b.past { opacity: .34; }
-.wc-arc .b.bg { stroke: var(--c-fixed); opacity: .3; }
-.wc-arc .b.cur { stroke-width: 12; }
-.wc-arc .gl path { fill: none; stroke: var(--cat, var(--wc-blue)); stroke-linecap: round; }
-.wc-arc .gl .g1 { stroke-width: 18; opacity: var(--wc-glow1); } .wc-arc .gl .g2 { stroke-width: 28; opacity: var(--wc-glow2); }
-.wc-arc .sofar { fill: none; stroke: var(--wc-blue); stroke-width: 2.4; stroke-linecap: round; }
-/* the bead at now: a small glossy sphere on the arc and its slow "live" breath */
-.wc-bead { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; transform: translateZ(14px);
-  background: radial-gradient(circle at 34% 30%, #FFFFFF 0 16%, var(--wc-blue) 58%, var(--wc-bead-rim) 100%); box-shadow: 0 0 0 3px var(--wc-surface), 0 3px 8px rgba(16, 24, 40, .28); }
-.wc-bead::before { content: ""; position: absolute; inset: -9px; border-radius: 50%; background: var(--wc-blue); opacity: .14; pointer-events: none; }
-.wc-arc-l, .wc-arc-r { position: absolute; bottom: 0; font-size: var(--wc-fs-small); line-height: 18px; font-weight: 550; color: var(--wc-text2); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.wc-arc-l { left: 7.5%; } .wc-arc-r { right: 7.5%; }
-.wc-hero-dial { position: absolute; left: 50%; bottom: 14%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 0; width: 72%; pointer-events: none; }
-.wc-hero-dial .k { font-size: var(--wc-fs-small); line-height: 18px; font-weight: 650; letter-spacing: .01em; color: var(--wc-blue-t); white-space: nowrap; }
-.wc-hero-dial .big { font-size: 26px; line-height: 32px; font-weight: 650; letter-spacing: -0.02em; color: var(--wc-text); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.wc-hero.none .wc-hero-dial .big { color: var(--wc-text); }
-.wc-hero.is-now .wc-hero-dial .k::before { content: ""; display: inline-block; width: 7px; height: 7px; margin: 0 6px 1px 0; border-radius: 50%; background: var(--wc-blue); vertical-align: 1px; }
-.wc-hero-tx { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; margin: var(--wc-s3) auto 0; max-width: 34em; }
-.wc-hero-tx b { display: block; font-size: 21px; line-height: 27px; font-weight: 650; letter-spacing: -0.015em; color: var(--wc-text); overflow-wrap: anywhere; }
-.wc-hero-tx .wc-meta { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; column-gap: 10px; row-gap: 0; color: var(--wc-text2); }
-.wc-hero-tx .wc-meta .wh { display: inline-flex; align-items: center; gap: 4px; min-width: 0; }
-.wc-hero-tx .wc-meta .wh svg { width: 15px; height: 15px; margin: 0; flex: 0 0 auto; }
-.wc-hero-tx .wc-meta.then { color: var(--wc-text); margin-top: 2px; }
-/* the glass sheen: a soft diagonal light across the card (it starts in the dome and reaches below the text), behind the arc and the text,
-   moved by the tilt (wchero.js) */
-.wc-hero-sheen { position: absolute; inset: -30% -80% -260%; z-index: -1; pointer-events: none; transform: translateX(-12%);
-  background: linear-gradient(104deg, transparent 40%, var(--wc-sheen) 50%, transparent 60%); }
-/* motion: the first look of the visit draws the day so far, the items fade up, the bead lands; then a slow drift (full tier only) */
-@media (prefers-reduced-motion: no-preference) {
-  .wc-hero.draw .sofar { stroke-dasharray: 1; animation: wc-arc-draw 1s cubic-bezier(.22, .8, .2, 1) both; animation-delay: calc(var(--draw-t, 0ms) + 120ms); }
-  .wc-hero.draw .bk, .wc-hero.draw .gl, .wc-hero.draw .mk { animation: wc-fade .7s ease-out both; animation-delay: calc(var(--draw-t, 0ms) + 260ms); }
-  .wc-hero.draw .wc-bead { animation: wc-bead-in .55s cubic-bezier(.2, .9, .3, 1.35) both; animation-delay: calc(var(--draw-t, 0ms) + 980ms); }
-  .wc-hero.draw .wc-hero-tx { animation: wc-rise .6s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--draw-t, 0ms) + 80ms); }
-  .wc-hero.draw .wc-hero-dial { animation: wc-rise-x .6s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--draw-t, 0ms) + 80ms); }
-  html.oly-full .wc-hero-float { animation: wc-drift 14s ease-in-out infinite alternate; }
-  html:not(.oly-off) .wc-bead::before { animation: wc-breathe 3.2s ease-in-out infinite; }
-  html.oly-intro-on .wc-hero, html.oly-intro-on .wc-hero * { animation-play-state: paused !important; }
-}
-html.oly-off .wc-hero *, html.oly-off .wc-hero { animation: none !important; }
-.wc-hero.wc-hero-away .wc-hero-float, .wc-hero.wc-hero-away .wc-bead::before { animation-play-state: paused !important; }
-@keyframes wc-arc-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-@keyframes wc-fade { from { opacity: 0; } to { opacity: 1; } }
-@keyframes wc-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-@keyframes wc-rise-x { from { opacity: 0; transform: translate(-50%, 6px); } to { opacity: 1; transform: translate(-50%, 0); } }
-@keyframes wc-bead-in { from { opacity: 0; transform: translateZ(14px) scale(.2); } to { opacity: 1; transform: translateZ(14px) scale(1); } }
-@keyframes wc-breathe { 0%, 100% { transform: scale(.72); opacity: .2; } 50% { transform: scale(1.18); opacity: .05; } }
-@keyframes wc-drift { from { transform: rotateX(4deg) rotateY(-5deg); } to { transform: rotateX(-3deg) rotateY(5deg); } }
-@media (min-width: 600px) { .wc .wc-next.wc-hero { padding: 24px var(--wc-s5) 22px; } }
 .wc-glance { display: flex; flex-wrap: wrap; gap: var(--wc-s2); margin: 0; padding: 0; list-style: none; }
 .wc-glance li { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 var(--wc-s3); border-radius: 16px; background: var(--wc-surface); border: 1px solid var(--wc-border);
   font-size: var(--wc-fs-meta); color: var(--wc-text); font-variant-numeric: tabular-nums; }
@@ -690,7 +608,107 @@ body.wc .hcheck:not([aria-pressed="true"]) { border-color: var(--wc-field); }
 /* ---------- design wave 12-22 (owner: "make it look professional"): small alignment fixes ----------
    the day arc's start / end hours sit UNDER the arc's ends (the bead at the day start covered "3 AM"); the saved line and the bot pill
    line up on the page's left edge with the cards (a centred two-line note with its icon off on its own looked loose) */
-.wc-hero-top { margin-bottom: 20px; }
-.wc-arc-l, .wc-arc-r { bottom: -22px; }
 .wc .saved { justify-content: flex-start; align-items: flex-start; text-align: left; padding: 0 4px; }
 .wc .saved svg { flex: none; margin-top: 3px; }
+
+/* ================================================================================================================================
+   THE DAY RIBBON (t-planner 2026-12-25; wcribbon.js, wcgest.js): hours | a glass ribbon | his blocks, folded out of it at their real time.
+   One effect only: the ribbon's own light (the day so far) and a pool of light that follows the block he moves. Transform / opacity only.
+   ================================================================================================================================ */
+.wc-rb { position: relative; list-style: none; margin: var(--wc-s4) 0 var(--wc-s2); padding: 0; --rx: 46px; }
+.wc-rb > li { position: absolute; }
+.rb-h { left: 0; width: 42px; text-align: right; transform: translateY(-50%); font-size: var(--wc-fs-small); line-height: 18px; color: var(--wc-text2); font-variant-numeric: tabular-nums; white-space: nowrap; letter-spacing: -.01em; }
+.rb-spine { left: calc(var(--rx) + 3px); top: -6px; bottom: -6px; width: 12px; border-radius: 6px; overflow: hidden; background: linear-gradient(90deg, var(--wc-rb-a), var(--wc-rb-b) 38%, var(--wc-rb-c));
+  box-shadow: inset 0 0 0 .5px rgba(0, 0, 0, .12), 3px 4px 10px -3px rgba(0, 0, 0, .35); }
+.rb-lit { position: absolute; left: 0; right: 0; top: 0; margin-top: 6px; background: linear-gradient(90deg, var(--wc-rb-lit-a), var(--wc-rb-lit-b) 38%, var(--wc-rb-lit-a)); transform-origin: 50% 0; }
+.rb-lit::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 6px; background: inherit; }
+.rb-pool { position: absolute; left: -6px; right: -6px; top: 0; height: 130px; background: radial-gradient(closest-side, #fff, var(--wc-blue-i) 45%, transparent); opacity: 0; transition: opacity .2s; }
+.wc-rb.moving .rb-pool { opacity: .85; }
+.rb-now { left: 0; right: 0; height: 0; z-index: 3; pointer-events: none; }
+.rb-now span { position: absolute; left: 0; width: 42px; text-align: right; transform: translateY(-50%); font-size: var(--wc-fs-small); font-weight: 700; line-height: 20px; color: var(--wc-blue-t); font-variant-numeric: tabular-nums; }
+.rb-now i { position: absolute; left: calc(var(--rx) + 1px); top: -8px; width: 16px; height: 16px; border-radius: 50%; background: radial-gradient(circle at 34% 28%, #fff 0 14%, #CFE4F7 34%, var(--wc-blue-i) 72%, var(--wc-bead-rim)); box-shadow: 0 0 0 3px var(--wc-surface), 0 0 14px 3px var(--wc-blue-i); }
+/* fixed hours: a quiet band behind, never moved */
+.rb-bg { left: calc(var(--rx) + 15px); right: 0; background: repeating-linear-gradient(135deg, var(--wc-surface2) 0 8px, transparent 8px 16px); border-radius: 0 12px 12px 0; }
+.rb-bg button { display: inline-flex; align-items: flex-start; min-width: 44px; min-height: 44px; padding: 6px 12px; border: 0; background: none; color: var(--wc-text2); font: inherit; font-size: var(--wc-fs-small); font-weight: 600; text-align: left; }
+.rb-bg span { background: var(--wc-surface); border-radius: 6px; padding: 0 6px; }
+/* free time: one tap opens a line right there */
+.rb-free { left: calc(var(--rx) + 24px); right: 0; }
+.rb-free button { display: flex; align-items: flex-start; gap: 6px; width: 100%; height: 100%; min-height: 44px; padding: 13px 8px; border: 0; border-radius: 12px; background: none; color: var(--wc-text2); font: inherit; font-size: var(--wc-fs-meta); line-height: 18px; text-align: left; touch-action: manipulation; }
+.rb-free svg { width: 18px; height: 18px; color: var(--wc-blue-i); flex: none; }
+.wc-rb.moving .rb-free { opacity: 0; }
+.rb-tip { margin: 10px 0 0; font-size: var(--wc-fs-meta); line-height: var(--wc-lh-meta); color: var(--wc-text2); }
+.rb-free button:active { background: var(--wc-surface2); }
+.rb-new { left: calc(var(--rx) + 20px); right: 0; z-index: 6; }
+.rb-new form { display: flex; align-items: center; height: 50px; padding: 0 3px 0 12px; border-radius: 13px; background: var(--wc-surface); box-shadow: 0 0 0 2px var(--wc-blue), 0 14px 30px -12px rgba(0, 0, 0, .45); }
+.wc .rb-new input[type=text] { flex: 1; min-width: 0; height: 44px; border: 0; background: none; outline: none; padding: 0; box-shadow: none; }
+.rb-new .go { width: 44px; height: 44px; border: 0; border-radius: 10px; background: var(--wc-blue); color: var(--wc-on-blue); display: grid; place-items: center; }
+.rb-new .go svg { width: 20px; height: 20px; }
+/* a block */
+.rb-it { --l0: calc(var(--rx) + 20px); --w0: calc(100% - var(--rx) - 20px); left: calc(var(--l0) + var(--w0) * var(--ln, 0) / var(--of, 1)); width: calc(var(--w0) / var(--of, 1) - (var(--of, 1) - 1) * 2px); z-index: 2; }
+/* the fold that ties it to the ribbon, in its calendar's colour */
+.rb-it:not(.nar)::before { content: ""; position: absolute; left: -17px; top: 7px; width: 22px; height: min(30px, 60%); background: linear-gradient(90deg, var(--cat), color-mix(in srgb, var(--cat) 55%, #000)); border-radius: 6px 0 0 6px; }
+.rb-card { position: relative; height: 100%; display: flex; align-items: center; min-width: 0; border-radius: 13px; padding-left: 6px; background: linear-gradient(180deg, color-mix(in srgb, var(--cat) 15%, var(--wc-surface)), color-mix(in srgb, var(--cat) 8%, var(--wc-surface)));
+  box-shadow: inset 4px 0 0 var(--cat), inset 0 1px 0 rgba(255, 255, 255, .12), 0 1px 2px rgba(0, 0, 0, .14), 0 8px 18px -12px rgba(0, 0, 0, .5); }
+.rb-ic { flex: 0 0 36px; display: grid; place-items: center; padding-left: 4px; color: var(--wc-text2); } .rb-ic svg { width: 18px; height: 18px; }
+.rb-card .wc-check { flex: 0 0 44px; margin: 0; }
+.rb-card .main { flex: 1; min-width: 0; align-self: stretch; min-height: 44px; display: flex; flex-direction: column; justify-content: center; padding: 1px 4px; border: 0; background: none; color: inherit; font: inherit; text-align: left; overflow: hidden; }
+.rb-card b { font-size: 15px; line-height: 19px; font-weight: 600; color: var(--wc-text); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow: hidden; overflow-wrap: anywhere; }
+  .rb-it.two b { -webkit-line-clamp: 2; }
+.rb-card .wc-meta { display: flex; gap: 8px; min-width: 0; font-size: var(--wc-fs-small); line-height: 17px; color: var(--wc-text2); overflow: hidden; white-space: nowrap; }
+.rb-card .wd { overflow: hidden; text-overflow: ellipsis; }
+.rb-it.nar .rb-card { padding-left: 10px; }
+/* three at once: the name gets the room (hold and drag still moves it, a tap opens it) */
+.rb-it.tri .rb-grip { display: none; } .rb-it.tri b { font-size: 14px; line-height: 17px; -webkit-line-clamp: 3; }
+.rb-it.past .rb-card { box-shadow: inset 4px 0 0 var(--cat); background: var(--wc-surface2); } .rb-it.past b, .rb-it.done b { color: var(--wc-text2); } .rb-it.done b { text-decoration: line-through; }
+.rb-it.cur .rb-card { box-shadow: inset 4px 0 0 var(--cat), 0 0 0 1.5px var(--wc-blue-i), 0 10px 26px -12px var(--wc-blue-i); } .rb-it.cur .wd { color: var(--wc-blue-t); font-weight: 650; }
+.rb-it.missed .wd { color: var(--wc-amber-t); font-weight: 600; }
+.rb-grip { flex: 0 0 44px; align-self: stretch; min-height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border: 0; background: none; touch-action: none; cursor: grab; border-radius: 0 13px 13px 0; }
+.rb-grip i { width: 16px; height: 2px; border-radius: 1px; background: var(--wc-text2); }
+/* moving it: the block leaves the ribbon toward the thumb; its landing place shows the time */
+.rb-it.lift { z-index: 8; will-change: transform; } .rb-it.lift .rb-card { box-shadow: inset 4px 0 0 var(--cat), inset 0 1px 0 rgba(255, 255, 255, .2), 0 0 0 1px var(--wc-blue-i), 0 30px 46px -14px rgba(0, 0, 0, .6), 0 10px 16px -8px rgba(0, 0, 0, .35); }
+.rb-it.lift::before { opacity: 0; }
+.rb-land { left: 0; right: 0; top: 0; z-index: 1; pointer-events: none; }
+.rb-land::after { content: ""; position: absolute; left: calc(var(--rx) + 20px); right: 0; top: 0; bottom: 0; border-radius: 13px; background: var(--wc-blue-l); box-shadow: inset 0 0 0 1.5px var(--wc-blue-i); }
+.rb-land span { position: absolute; left: -10px; top: 0; z-index: 9; transform: translateY(-50%); background: var(--wc-blue); color: var(--wc-on-blue); font-size: var(--wc-fs-small); font-weight: 700; line-height: 26px; padding: 0 8px; border-radius: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.wc-rb.moving .rb-land { z-index: 7; } .wc-rb.moving .rb-land::after { opacity: .55; }
+/* the Move sheet */
+.rb-mv { display: grid; grid-template-columns: 1fr 1fr; gap: var(--wc-s2); } .rb-mv .wc-btn { justify-content: center; }
+/* thumbs: a row is swiped sideways, the page keeps its own up and down */
+#view .wc-row, .rb-it { touch-action: pan-y; } .rb-it, #view .wc-row[data-id] { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+#view .wc-row { position: relative; } .wc-row.sx > :not(.wc-under) { transform: translate3d(var(--sx), 0, 0); } #view .wc-row.swiping { overflow: hidden; }
+.wc-under, .rb-under { position: absolute; inset: 0; display: flex; align-items: center; gap: 6px; padding: 0 14px; border-radius: 12px; opacity: 0; font-size: var(--wc-fs-meta); font-weight: 650; }
+.wc-under svg, .rb-under svg { width: 20px; height: 20px; }
+.wc-under[data-side="right"], .rb-under[data-side="right"] { opacity: 1; color: var(--wc-green-t); background: var(--wc-green-l); }
+.wc-under[data-side="left"], .rb-under[data-side="left"] { opacity: 1; flex-direction: row-reverse; color: var(--wc-blue-t); background: var(--wc-blue-l); }
+.wc-under.ready[data-side="right"], .rb-under.ready[data-side="right"] { background: var(--wc-green-t); color: var(--wc-surface); }
+.wc-under.ready[data-side="left"], .rb-under.ready[data-side="left"] { background: var(--wc-blue); color: var(--wc-on-blue); }
+.wc-row.held { background: var(--wc-surface2); } .wc-row.held .t, .wc-row.held .wc-meta { color: var(--wc-text2); }
+html.wc-dragging, html.wc-dragging body { cursor: grabbing; -webkit-user-select: none; user-select: none; }
+/* hold a task: seven days above the tab bar */
+.wc-dock { position: fixed; z-index: 50; left: 8px; right: 8px; bottom: calc(var(--tab-h) + var(--safe-b) + 8px); padding: 8px 8px 10px; border-radius: 18px; background: var(--wc-surface); box-shadow: 0 0 0 1px var(--wc-border), 0 20px 50px rgba(0, 0, 0, .45); animation: wc-dock-in .2s cubic-bezier(.2, .8, .2, 1); }
+.wc-dock p { margin: 0 0 6px; text-align: center; font-size: var(--wc-fs-small); line-height: 18px; color: var(--wc-text2); } .wc-dock div { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+.wc-dock span { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 58px; border-radius: 12px; background: var(--wc-surface2); color: var(--wc-text); } .wc-dock b { font-size: 18px; line-height: 22px; }
+.wc-dock span.is { box-shadow: inset 0 0 0 1.5px var(--wc-blue-i); } .wc-dock span.hit { background: var(--wc-blue); color: var(--wc-on-blue); transform: scale(1.06); }
+.wc-ghost { position: fixed; z-index: 51; left: 0; top: 0; max-width: 250px; padding: 11px 16px; border-radius: 13px; background: var(--wc-surface); color: var(--wc-text); font-size: 15px; font-weight: 600; line-height: 20px; box-shadow: 0 0 0 1.5px var(--wc-blue-i), 0 22px 40px -10px rgba(0, 0, 0, .55); pointer-events: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@keyframes wc-dock-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+/* a loose task: put it on the day */
+.wc-put { flex: 0 0 44px; width: 44px; height: 44px; margin-right: -8px; display: grid; place-items: center; border: 0; background: none; color: var(--wc-blue-i); border-radius: 12px; } .wc-put svg { width: 21px; height: 21px; } .wc-put:active { background: var(--wc-blue-l); }
+/* Undo, beside Add for as long as there is something to undo */
+.wc-undo { position: fixed; z-index: 40; right: calc(var(--wc-s4) + env(safe-area-inset-right, 0px) + 100px); bottom: calc(var(--tab-h) + var(--safe-b) + var(--wc-s4)); width: 52px; height: 52px; display: grid; place-items: center; border: 0; border-radius: 26px;
+  background: var(--wc-surface); color: var(--wc-text); box-shadow: 0 0 0 1px var(--wc-field), 0 8px 22px -8px rgba(0, 0, 0, .5); transition: transform .22s var(--ease), opacity .22s var(--ease); }
+.wc-undo[hidden] { display: none; } .wc-undo svg { width: 23px; height: 23px; } .wc-undo:active { transform: scale(.94); }
+.wc-undo.away { transform: translateX(100px); }   /* Add tucks away, Undo takes its corner: it is always there */
+body.wc:has(dialog.sheet[open], .rb-new) .wc-undo, body.wc:has(.rb-new) .wc-fab, body.wc:has(.wc-dock) .toast, html.wc-dragging .wc-undo, html.wc-dragging .wc-fab { display: none; }
+body.wc .toast { bottom: calc(var(--tab-h) + var(--safe-b) + 78px); }
+/* Next up, one compact line of light over the ribbon */
+.wc .wc-next, .wc .wc-next.none { grid-template-columns: minmax(0, 1fr) auto; padding: 14px var(--wc-s4); border-radius: 18px; border: 1px solid var(--wc-border); background: radial-gradient(120% 150% at 0 0, var(--wc-hero-glow), transparent 70%), var(--wc-surface); box-shadow: var(--wc-shadow); }
+.wc-next .k { font-size: var(--wc-fs-meta); line-height: 20px; } .wc-next .k .big { font-weight: 700; color: var(--wc-text); font-variant-numeric: tabular-nums; } .wc-next b { font-size: 21px; line-height: 27px; letter-spacing: -.015em; }
+.wc-next .wc-meta { display: flex; flex-wrap: wrap; align-items: center; column-gap: 10px; color: var(--wc-text2); } .wc-next .wh { display: inline-flex; align-items: center; gap: 4px; } .wc-next .wh svg { width: 15px; height: 15px; margin: 0; } button.wc-next:active { transform: scale(.985); }
+/* the bots, folded under the day */
+.wc-botsw { margin-top: var(--wc-s3); border-top: 1px solid var(--wc-hair); } .wc-botsw > summary { justify-content: flex-start; gap: 8px; color: var(--wc-text); } .wc-botsw > summary svg:first-child { transform: none !important; color: var(--wc-blue-i); } .wc-botsw .bt { flex: 1; display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 10px; } .wc-botsw .wc-bots { border: 0; margin: 0; padding: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.oly-off) .wc-rb.draw .rb-lit { animation: rb-pour .9s cubic-bezier(.3, .7, .2, 1) both; } html:not(.oly-off) .wc-rb.draw .rb-now i { animation: rb-bead .4s .7s cubic-bezier(.2, .8, .2, 1) both; }
+  html.oly-intro-on .wc-rb * { animation-play-state: paused !important; }
+}
+@keyframes rb-pour { from { transform: scaleY(0); } to { transform: none; } }
+@keyframes rb-bead { from { opacity: 0; transform: scale(.3); } to { opacity: 1; transform: none; } }
