@@ -1,0 +1,90 @@
+/* HS: THE HOME SCREEN KIT (owner 2026-12-25: "everything currently looks pretty mid ... fix every Home Screen dashboard, and main Home
+   Screen"). One system for Home and the seven dashboard home screens, so they read as ONE app: the same black, type, spacing and rows;
+   only the world in the hero and one accent colour change. Opt in with <html data-hs="trading">. Brief: docs/HOME_WAVE_1225.md.
+   Shared file: lanes never edit it (ask the captain); a page's own rules live in its own css under html[data-hs="<area>"]. */
+html[data-hs] {
+  --hs-bg: #000; --hs-ink: #F5F7FB; --hs-ink2: #B4BDCC; --hs-ink3: #8E98AA; --hs-line: rgba(255,255,255,.12); --hs-fill: #0B0D12; --hs-fill2: #151922;
+  --hs-good: #45DD9B; --hs-bad: #FF7070; --hs-warn: #FFB15C; --hs-acc: #63C7FF; --hs-on-acc: #02121D;
+  --hs-gut: 20px; --hs-r: 22px; --hs-ease: cubic-bezier(.22,.8,.24,1);
+  --hs-font: -apple-system, "SF Pro Text", Inter, system-ui, sans-serif; --hs-disp: -apple-system, "SF Pro Display", Inter, system-ui, sans-serif;
+}
+html[data-hs="home"] { --hs-acc: #FF5CB8; --hs-acc2: #5B8CFF; --hs-on-acc: #26000F; }
+html[data-hs="data"] { --hs-acc: #A78BFF; --hs-on-acc: #0F0526; }
+html[data-hs="jarvis"] { --hs-acc: #8DB6FF; --hs-on-acc: #041230; }
+html[data-hs="planner"] { --hs-acc: #CFE0FF; --hs-on-acc: #0A1430; }
+html[data-hs="money"] { --hs-acc: #C3A6FF; --hs-on-acc: #150830; }
+html[data-hs="agency"] { --hs-acc: #FF8A78; --hs-on-acc: #2A0700; }
+html[data-hs="personal"] { --hs-acc: #6FE0D2; --hs-on-acc: #00211C; }
+html[data-hs][data-scheme="light"] {
+  --hs-bg: #FFF; --hs-ink: #0A0C11; --hs-ink2: #474F5E; --hs-ink3: #616A7A; --hs-line: rgba(10,14,24,.13); --hs-fill: #F5F6F9; --hs-fill2: #ECEEF3;
+  --hs-good: #0B7A4B; --hs-bad: #C22A2A; --hs-warn: #9A5300; --hs-acc: #0A66A8; --hs-on-acc: #FFF;
+}
+html[data-hs="home"][data-scheme="light"] { --hs-acc: #C01574; --hs-acc2: #2A55C9; }
+html[data-hs="data"][data-scheme="light"], html[data-hs="money"][data-scheme="light"] { --hs-acc: #6338D6; }
+html[data-hs="jarvis"][data-scheme="light"], html[data-hs="planner"][data-scheme="light"] { --hs-acc: #2A55C9; }
+html[data-hs="agency"][data-scheme="light"] { --hs-acc: #B4391F; }
+html[data-hs="personal"][data-scheme="light"] { --hs-acc: #0B6F63; }
+
+.hs { font: 400 16px/1.45 var(--hs-font); color: var(--hs-ink); background: var(--hs-bg); max-width: 640px; margin: 0 auto; padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 112px); font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
+.hs *, .hs *::before, .hs *::after { box-sizing: border-box; min-width: 0; }
+.hs a { color: inherit; text-decoration: none; }
+.hs h1, .hs h2, .hs p { margin: 0; }
+
+/* the hero: his world, edge to edge, up to 62 % of the screen; it melts into the page (no box, no border, no card) */
+.hs-hero { position: relative; isolation: isolate; height: clamp(440px, 62svh, 620px); overflow: hidden; background: #000; color: #F5F7FB; }
+.hs-view { position: absolute; inset: 0; z-index: -1; }
+.hs-view > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; border: 0; }
+.hs-hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 38%; z-index: -1; pointer-events: none; background: linear-gradient(to bottom, transparent, var(--hs-bg)); }
+html[data-hs][data-scheme="light"] .hs-hero::after { height: 16%; }
+/* top line: back (not on Home), name, theme button. 44 px taps */
+.hs-top { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 6px); left: var(--hs-gut); right: var(--hs-gut); display: flex; align-items: center; gap: 12px; min-height: 48px; }
+.hs-top h1 { font: 600 17px/1.2 var(--hs-font); letter-spacing: -.01em; margin-right: auto; }
+.hs-back { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-left: -12px; }
+/* what this screen says: one kicker, ONE number or sentence, one line under it */
+.hs-say { position: absolute; left: var(--hs-gut); right: var(--hs-gut); bottom: 22px; }
+.hs-k { font: 500 15px/1.35 var(--hs-font); color: #C9D1DE; }
+.hs-num { font: 600 clamp(52px, 17vw, 76px)/.98 var(--hs-disp); letter-spacing: -.045em; margin: 6px 0 8px !important; }
+.hs-line { font: 600 clamp(28px, 8.4vw, 36px)/1.1 var(--hs-disp); letter-spacing: -.028em; margin: 6px 0 8px !important; text-wrap: balance; }
+.hs-sub { font: 400 16px/1.42 var(--hs-font); color: #C9D1DE; max-width: 34ch; }
+
+/* the next thing: the only filled button-row on the page */
+.hs .hs-next { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 14px; margin: 18px var(--hs-gut) 0; padding: 16px 16px 16px 18px; min-height: 72px; border-radius: var(--hs-r); background: var(--hs-acc); color: var(--hs-on-acc); transition: transform .16s var(--hs-ease); }
+.hs-next b { display: block; font: 600 18px/1.25 var(--hs-font); letter-spacing: -.012em; }
+.hs-next span { display: block; margin-top: 2px; font: 400 15px/1.35 var(--hs-font); }
+.hs-next[data-tone="calm"] { background: var(--hs-fill2); color: var(--hs-ink); }
+.hs-next:active, .hs-tile:active, .hs-btn:active { transform: scale(.975); }
+
+/* sections: space and one hairline between rows do the grouping; no outlined boxes */
+.hs-sec { padding: 34px var(--hs-gut) 0; }
+.hs-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.hs-h h2 { font: 600 22px/1.2 var(--hs-disp); letter-spacing: -.02em; }
+.hs-h a, .hs-h button { font: 500 15px/1 var(--hs-font); color: var(--hs-acc); padding: 14px 0; background: none; border: 0; }
+.hs-row { display: grid; grid-template-columns: 1fr auto; gap: 2px 14px; align-items: center; min-height: 60px; padding: 11px 0; border-top: 1px solid var(--hs-line); }
+.hs-row:first-of-type { border-top: 0; }
+.hs-row b { font: 500 17px/1.3 var(--hs-font); letter-spacing: -.01em; }
+.hs-row small { grid-column: 1; font: 400 14px/1.4 var(--hs-font); color: var(--hs-ink2); }
+.hs-row em { grid-column: 2; grid-row: 1 / span 2; font: 600 17px/1.2 var(--hs-font); text-align: right; }
+.hs-good { color: var(--hs-good) !important; } .hs-bad { color: var(--hs-bad) !important; } .hs-warn { color: var(--hs-warn) !important; }
+/* picture tiles: a real picture of the place, its name, its ONE live fact */
+.hs-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.hs-tile { position: relative; display: flex; flex-direction: column; justify-content: flex-end; aspect-ratio: 1 / 1.12; border-radius: var(--hs-r); overflow: hidden; background: #000; color: #F5F7FB !important; padding: 14px; isolation: isolate; transition: transform .16s var(--hs-ease); }
+.hs-tile > img, .hs-tile > canvas, .hs-tile > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+.hs-tile::before { content: ""; position: absolute; inset: 40% 0 0; z-index: -1; background: linear-gradient(to bottom, transparent, rgba(0,0,0,.82)); }
+.hs-tile b { font: 600 18px/1.2 var(--hs-font); letter-spacing: -.012em; }
+.hs-tile span { margin-top: 2px; font: 400 14px/1.35 var(--hs-font); color: #D3DAE6; }
+/* buttons, chips, folds */
+.hs-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 20px; border: 0; border-radius: 24px; background: var(--hs-fill2); color: var(--hs-ink); font: 600 16px/1 var(--hs-font); transition: transform .16s var(--hs-ease); }
+.hs-btn[data-main] { background: var(--hs-acc); color: var(--hs-on-acc); }
+.hs-chips { display: flex; gap: 8px; overflow-x: auto; margin: 0 calc(-1 * var(--hs-gut)); padding: 0 var(--hs-gut); scrollbar-width: none; }
+.hs-chips::-webkit-scrollbar { display: none; }
+.hs-chips .hs-btn { flex: none; min-height: 44px; padding: 0 16px; font-weight: 500; font-size: 15px; }
+.hs-fold { border-top: 1px solid var(--hs-line); }
+.hs-fold > summary { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 60px; font: 500 17px/1.3 var(--hs-font); list-style: none; cursor: pointer; }
+.hs-fold > summary::-webkit-details-marker { display: none; }
+.hs-fold > summary > small { margin-left: auto; font: 400 15px/1.3 var(--hs-font); color: var(--hs-ink2); }
+.hs-fold > summary::after { content: ""; flex: none; width: 8px; height: 8px; border: solid var(--hs-ink3); border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); transition: transform .2s var(--hs-ease); }
+.hs-fold[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
+/* the PC / bot light: one quiet line at the END of the first section, never above the hero's own message (a real alarm goes into .hs-next) */
+.hs-quiet { font: 400 14px/1.4 var(--hs-font); color: var(--hs-ink2); }
+.hs :focus-visible { outline: 2px solid var(--hs-acc); outline-offset: 3px; border-radius: 10px; }
+@media (prefers-reduced-motion: reduce) { .hs * { transition: none !important; } }
