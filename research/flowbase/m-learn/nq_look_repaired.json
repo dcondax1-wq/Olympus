@@ -1,0 +1,312 @@
+{
+ "bars": 24880,
+ "sessions": 88,
+ "excluded": [
+  "2026-09-11",
+  "2026-09-14"
+ ],
+ "primary": "T_PF_5",
+ "tests": {
+  "L_PF_5": {
+   "n": 23552,
+   "sessions": 88,
+   "ic": 0.0154,
+   "t": 2.06,
+   "p": 0.01952566274270073,
+   "auc": 0.5106,
+   "smallest_ic_80pct_power": 0.0171,
+   "day_session": {
+    "n": 6627,
+    "sessions": 87,
+    "ic": 0.0259,
+    "t": 1.69,
+    "p": 0.0457832296859555,
+    "auc": 0.5234,
+    "smallest_ic_80pct_power": 0.0371
+   },
+   "top10": {
+    "trades": 2228,
+    "gross_pts": -0.25,
+    "net_usd_per_micro": -3.39,
+    "p": 0.9902489445091266
+   },
+   "holm": 0.2225474013983344
+  },
+  "T_PF_5": {
+   "n": 23552,
+   "sessions": 88,
+   "ic": 0.0141,
+   "t": 1.87,
+   "p": 0.030589853866055713,
+   "auc": 0.5109,
+   "smallest_ic_80pct_power": 0.0179,
+   "day_session": {
+    "n": 6627,
+    "sessions": 87,
+    "ic": 0.0237,
+    "t": 1.77,
+    "p": 0.038615441540705835,
+    "auc": 0.5222,
+    "smallest_ic_80pct_power": 0.0357
+   },
+   "top10": {
+    "trades": 2178,
+    "gross_pts": 0.43,
+    "net_usd_per_micro": -2.03,
+    "p": 0.9485594749263113
+   },
+   "holm": 0.30589853866055716
+  },
+  "L_P_5": {
+   "n": 23552,
+   "sessions": 88,
+   "ic": 0.0169,
+   "t": 1.85,
+   "p": 0.03232000674058876,
+   "auc": 0.5117,
+   "smallest_ic_80pct_power": 0.0197,
+   "day_session": {
+    "n": 6627,
+    "sessions": 87,
+    "ic": 0.0229,
+    "t": 1.44,
+    "p": 0.07494450679730225,
+    "auc": 0.5214,
+    "smallest_ic_80pct_power": 0.0385
+   },
+   "top10": {
+    "trades": 2210,
+    "gross_pts": -0.29,
+    "net_usd_per_micro": -3.49,
+    "p": 0.964226106016424
+   },
+   "holm": 0.30589853866055716
+  },
+  "T_P_5": {
+   "n": 23552,
+   "sessions": 88,
+   "ic": 0.0164,
+   "t": 2.08,
+   "p": 0.018545616783194534,
+   "auc": 0.5129,
+   "smallest_ic_80pct_power": 0.0188,
+   "day_session": {
+    "n": 6627,
+    "sessions": 87,
+    "ic": 0.022,
+    "t": 1.6,
+    "p": 0.05512551285813008,
+    "auc": 0.5216,
+    "smallest_ic_80pct_power": 0.0373
+   },
+   "top10": {
+    "trades": 2197,
+    "gross_pts": 0.26,
+    "net_usd_per_micro": -2.38,
+    "p": 0.9297368678544903
+   },
+   "holm": 0.2225474013983344
+  },
+  "L_PF_15": {
+   "n": 23376,
+   "sessions": 88,
+   "ic": 0.0111,
+   "t": 1.04,
+   "p": 0.14909711507916393,
+   "auc": 0.5072,
+   "smallest_ic_80pct_power": 0.0277,
+   "day_session": {
+    "n": 6453,
+    "sessions": 87,
+    "ic": 0.0134,
+    "t": 0.58,
+    "p": 0.2798857278164007,
+    "auc": 0.5131,
+    "smallest_ic_80pct_power": 0.0559
+   },
+   "top10": {
+    "trades": 1271,
+    "gross_pts": -0.7,
+    "net_usd_per_micro": -4.29,
+    "p": 0.9625135947938918
+   },
+   "holm": 1.0
+  },
+  "T_PF_15": {
+   "n": 23376,
+   "sessions": 88,
+   "ic": 0.0107,
+   "t": 0.94,
+   "p": 0.17486825863705568,
+   "auc": 0.5078,
+   "smallest_ic_80pct_power": 0.0276,
+   "day_session": {
+    "n": 6453,
+    "sessions": 87,
+    "ic": 0.0177,
+    "t": 0.85,
+    "p": 0.19889576233279657,
+    "auc": 0.5154,
+    "smallest_ic_80pct_power": 0.052
+   },
+   "top10": {
+    "trades": 1235,
+    "gross_pts": -0.08,
+    "net_usd_per_micro": -3.06,
+    "p": 0.899703103660887
+   },
+   "holm": 1.0
+  },
+  "L_P_15": {
+   "n": 23376,
+   "sessions": 88,
+   "ic": 0.011,
+   "t": 0.69,
+   "p": 0.24434625117848993,
+   "auc": 0.5072,
+   "smallest_ic_80pct_power": 0.0309,
+   "day_session": {
+    "n": 6453,
+    "sessions": 87,
+    "ic": 0.0088,
+    "t": 0.38,
+    "p": 0.35056625862399726,
+    "auc": 0.5104,
+    "smallest_ic_80pct_power": 0.0582
+   },
+   "top10": {
+    "trades": 1288,
+    "gross_pts": -0.09,
+    "net_usd_per_micro": -3.07,
+    "p": 0.8313078443819386
+   },
+   "holm": 1.0
+  },
+  "T_P_15": {
+   "n": 23376,
+   "sessions": 88,
+   "ic": 0.012,
+   "t": 0.84,
+   "p": 0.20156137699044804,
+   "auc": 0.5077,
+   "smallest_ic_80pct_power": 0.0292,
+   "day_session": {
+    "n": 6453,
+    "sessions": 87,
+    "ic": 0.016,
+    "t": 0.75,
+    "p": 0.2255951160215608,
+    "auc": 0.5144,
+    "smallest_ic_80pct_power": 0.0536
+   },
+   "top10": {
+    "trades": 1292,
+    "gross_pts": 1.62,
+    "net_usd_per_micro": 0.35,
+    "p": 0.451642819657762
+   },
+   "holm": 1.0
+  },
+  "L_PF_60": {
+   "n": 22590,
+   "sessions": 87,
+   "ic": -0.0045,
+   "t": -0.12,
+   "p": 0.546495410769079,
+   "auc": 0.4915,
+   "smallest_ic_80pct_power": 0.0524,
+   "day_session": {
+    "n": 5670,
+    "sessions": 87,
+    "ic": -0.0135,
+    "t": -0.21,
+    "p": 0.5833998519830224,
+    "auc": 0.4901,
+    "smallest_ic_80pct_power": 0.1207
+   },
+   "top10": {
+    "trades": 533,
+    "gross_pts": -5.12,
+    "net_usd_per_micro": -13.14,
+    "p": 0.9756506074641793
+   },
+   "holm": 1.0
+  },
+  "T_PF_60": {
+   "n": 22590,
+   "sessions": 87,
+   "ic": 0.0006,
+   "t": 0.12,
+   "p": 0.45395088085758284,
+   "auc": 0.4953,
+   "smallest_ic_80pct_power": 0.0482,
+   "day_session": {
+    "n": 5670,
+    "sessions": 87,
+    "ic": 0.0344,
+    "t": 0.81,
+    "p": 0.20898589048370625,
+    "auc": 0.5125,
+    "smallest_ic_80pct_power": 0.0957
+   },
+   "top10": {
+    "trades": 545,
+    "gross_pts": 0.99,
+    "net_usd_per_micro": -0.93,
+    "p": 0.5566675702180857
+   },
+   "holm": 1.0
+  },
+  "L_P_60": {
+   "n": 22590,
+   "sessions": 87,
+   "ic": -0.0107,
+   "t": -0.36,
+   "p": 0.6408391861294922,
+   "auc": 0.4882,
+   "smallest_ic_80pct_power": 0.0556,
+   "day_session": {
+    "n": 5670,
+    "sessions": 87,
+    "ic": -0.018,
+    "t": -0.29,
+    "p": 0.6152080054940635,
+    "auc": 0.4876,
+    "smallest_ic_80pct_power": 0.1245
+   },
+   "top10": {
+    "trades": 527,
+    "gross_pts": -3.03,
+    "net_usd_per_micro": -8.96,
+    "p": 0.8654773359099972
+   },
+   "holm": 1.0
+  },
+  "T_P_60": {
+   "n": 22590,
+   "sessions": 87,
+   "ic": -0.0044,
+   "t": -0.12,
+   "p": 0.5481274672316647,
+   "auc": 0.4925,
+   "smallest_ic_80pct_power": 0.0478,
+   "day_session": {
+    "n": 5670,
+    "sessions": 87,
+    "ic": 0.0101,
+    "t": 0.25,
+    "p": 0.39983681666159726,
+    "auc": 0.5015,
+    "smallest_ic_80pct_power": 0.0989
+   },
+   "top10": {
+    "trades": 535,
+    "gross_pts": -0.04,
+    "net_usd_per_micro": -2.98,
+    "p": 0.651260322599551
+   },
+   "holm": 1.0
+  }
+ },
+ "pass": true
+}

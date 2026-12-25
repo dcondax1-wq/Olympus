@@ -1,0 +1,302 @@
+{
+ "D01": {
+  "gross": {
+   "trades_a_year": 114,
+   "R_per_trade": 0.028,
+   "chance_one_year_shows_it_pct": 8,
+   "years_needed_80pct": 125.0
+  },
+  "net": {
+   "trades_a_year": 114,
+   "R_per_trade": -0.007,
+   "chance_one_year_shows_it_pct": 4,
+   "years_needed_80pct": null
+  }
+ },
+ "D02": {
+  "gross": {
+   "trades_a_year": 62,
+   "R_per_trade": -0.033,
+   "chance_one_year_shows_it_pct": 3,
+   "years_needed_80pct": null
+  },
+  "net": {
+   "trades_a_year": 62,
+   "R_per_trade": -0.1,
+   "chance_one_year_shows_it_pct": 1,
+   "years_needed_80pct": null
+  }
+ },
+ "D03": {
+  "gross": {
+   "trades_a_year": 114,
+   "R_per_trade": 0.095,
+   "chance_one_year_shows_it_pct": 18,
+   "years_needed_80pct": 11.5
+  },
+  "net": {
+   "trades_a_year": 114,
+   "R_per_trade": 0.038,
+   "chance_one_year_shows_it_pct": 9,
+   "years_needed_80pct": 66.3
+  }
+ },
+ "D04": {
+  "gross": {
+   "trades_a_year": 29,
+   "R_per_trade": 0.115,
+   "chance_one_year_shows_it_pct": 11,
+   "years_needed_80pct": 33.1
+  },
+  "net": {
+   "trades_a_year": 29,
+   "R_per_trade": 0.03,
+   "chance_one_year_shows_it_pct": 6,
+   "years_needed_80pct": 426.1
+  }
+ },
+ "D05": {
+  "gross": {
+   "trades_a_year": 136,
+   "R_per_trade": 0.095,
+   "chance_one_year_shows_it_pct": 12,
+   "years_needed_80pct": 26.5
+  },
+  "net": {
+   "trades_a_year": 136,
+   "R_per_trade": 0.016,
+   "chance_one_year_shows_it_pct": 6,
+   "years_needed_80pct": 650.9
+  }
+ },
+ "D06": {
+  "gross": {
+   "trades_a_year": 242,
+   "R_per_trade": 0.053,
+   "chance_one_year_shows_it_pct": 15,
+   "years_needed_80pct": 17.6
+  },
+  "net": {
+   "trades_a_year": 242,
+   "R_per_trade": 0.022,
+   "chance_one_year_shows_it_pct": 8,
+   "years_needed_80pct": 99.7
+  }
+ },
+ "D07": {
+  "gross": {
+   "trades_a_year": 14,
+   "R_per_trade": -0.104,
+   "chance_one_year_shows_it_pct": 3,
+   "years_needed_80pct": null
+  },
+  "net": {
+   "trades_a_year": 14,
+   "R_per_trade": -0.219,
+   "chance_one_year_shows_it_pct": 2,
+   "years_needed_80pct": null
+  }
+ },
+ "D08": {
+  "gross": {
+   "trades_a_year": 123,
+   "R_per_trade": 0.076,
+   "chance_one_year_shows_it_pct": 16,
+   "years_needed_80pct": 14.7
+  },
+  "net": {
+   "trades_a_year": 123,
+   "R_per_trade": 0.058,
+   "chance_one_year_shows_it_pct": 13,
+   "years_needed_80pct": 24.3
+  }
+ },
+ "D09": {
+  "gross": {
+   "trades_a_year": 126,
+   "R_per_trade": 0.09,
+   "chance_one_year_shows_it_pct": 17,
+   "years_needed_80pct": 12.5
+  },
+  "net": {
+   "trades_a_year": 126,
+   "R_per_trade": 0.037,
+   "chance_one_year_shows_it_pct": 9,
+   "years_needed_80pct": 66.9
+  }
+ },
+ "D10": {
+  "gross": {
+   "trades_a_year": 225,
+   "R_per_trade": 0.029,
+   "chance_one_year_shows_it_pct": 13,
+   "years_needed_80pct": 25.1
+  },
+  "net": {
+   "trades_a_year": 225,
+   "R_per_trade": 0.006,
+   "chance_one_year_shows_it_pct": 6,
+   "years_needed_80pct": 526.2
+  }
+ },
+ "D11": {
+  "gross": {
+   "trades_a_year": 225,
+   "R_per_trade": 0.036,
+   "chance_one_year_shows_it_pct": 10,
+   "years_needed_80pct": 43.7
+  },
+  "net": {
+   "trades_a_year": 225,
+   "R_per_trade": -0.093,
+   "chance_one_year_shows_it_pct": 0,
+   "years_needed_80pct": null
+  }
+ },
+ "D12": {
+  "gross": {
+   "trades_a_year": 222,
+   "R_per_trade": 0.044,
+   "chance_one_year_shows_it_pct": 8,
+   "years_needed_80pct": 88.9
+  },
+  "net": {
+   "trades_a_year": 222,
+   "R_per_trade": -0.082,
+   "chance_one_year_shows_it_pct": 1,
+   "years_needed_80pct": null
+  }
+ },
+ "S01": {
+  "gross": {
+   "trades_a_year": 181,
+   "R_per_trade": -0.027,
+   "chance_one_year_shows_it_pct": 3,
+   "years_needed_80pct": null
+  },
+  "net": {
+   "trades_a_year": 181,
+   "R_per_trade": -0.199,
+   "chance_one_year_shows_it_pct": 0,
+   "years_needed_80pct": null
+  }
+ },
+ "S02": {
+  "gross": {
+   "trades_a_year": 184,
+   "R_per_trade": 0.007,
+   "chance_one_year_shows_it_pct": 6,
+   "years_needed_80pct": 1400.4
+  },
+  "net": {
+   "trades_a_year": 184,
+   "R_per_trade": -0.061,
+   "chance_one_year_shows_it_pct": 1,
+   "years_needed_80pct": null
+  }
+ },
+ "S03": {
+  "gross": {
+   "trades_a_year": 250,
+   "R_per_trade": 0.083,
+   "chance_one_year_shows_it_pct": 23,
+   "years_needed_80pct": 7.6
+  },
+  "net": {
+   "trades_a_year": 250,
+   "R_per_trade": 0.025,
+   "chance_one_year_shows_it_pct": 9,
+   "years_needed_80pct": 74.1
+  }
+ },
+ "S04": {
+  "gross": {
+   "trades_a_year": 221,
+   "R_per_trade": 0.011,
+   "chance_one_year_shows_it_pct": 6,
+   "years_needed_80pct": 497.4
+  },
+  "net": {
+   "trades_a_year": 221,
+   "R_per_trade": -0.09,
+   "chance_one_year_shows_it_pct": 0,
+   "years_needed_80pct": null
+  }
+ },
+ "S05": {
+  "gross": {
+   "trades_a_year": 181,
+   "R_per_trade": 0.067,
+   "chance_one_year_shows_it_pct": 16,
+   "years_needed_80pct": 14.7
+  },
+  "net": {
+   "trades_a_year": 181,
+   "R_per_trade": 0.04,
+   "chance_one_year_shows_it_pct": 11,
+   "years_needed_80pct": 39.2
+  }
+ },
+ "S10": {
+  "gross": {
+   "trades_a_year": 196,
+   "R_per_trade": 0.071,
+   "chance_one_year_shows_it_pct": 18,
+   "years_needed_80pct": 12.0
+  },
+  "net": {
+   "trades_a_year": 196,
+   "R_per_trade": 0.047,
+   "chance_one_year_shows_it_pct": 12,
+   "years_needed_80pct": 26.3
+  }
+ },
+ "S11": {
+  "gross": {
+   "trades_a_year": 89,
+   "R_per_trade": -0.008,
+   "chance_one_year_shows_it_pct": 5,
+   "years_needed_80pct": null
+  },
+  "net": {
+   "trades_a_year": 89,
+   "R_per_trade": -0.06,
+   "chance_one_year_shows_it_pct": 2,
+   "years_needed_80pct": null
+  }
+ },
+ "FAMILY of 5 (one unit each, R a day, one market)": {
+  "gross": {
+   "R_per_day": 0.198,
+   "sd_day": 2.78,
+   "R_a_year": 49.6,
+   "chance_one_year_shows_it_pct": 30,
+   "years_needed_80pct": 4.9,
+   "R_per_day_by_year": {
+    "2020": 0.07,
+    "2021": 0.146,
+    "2022": 0.266,
+    "2023": 0.252,
+    "2024": 0.344,
+    "2025": 0.183,
+    "2026": 0.074
+   }
+  },
+  "net": {
+   "R_per_day": 0.115,
+   "sd_day": 2.71,
+   "R_a_year": 28.8,
+   "chance_one_year_shows_it_pct": 17,
+   "years_needed_80pct": 13.7,
+   "R_per_day_by_year": {
+    "2020": -0.009,
+    "2021": 0.061,
+    "2022": 0.176,
+    "2023": 0.174,
+    "2024": 0.254,
+    "2025": 0.098,
+    "2026": 0.002
+   }
+  }
+ }
+}

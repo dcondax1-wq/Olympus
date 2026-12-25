@@ -1,0 +1,574 @@
+{
+ "prereg": "61f45e5c",
+ "smoke": false,
+ "questions": {
+  "Q1": {
+   "n_oos": 1018,
+   "p": 0.0014949949958991367,
+   "cw_t": 3.18,
+   "r2_oos_base": 0.4581,
+   "r2_oos_plus": 0.4635,
+   "mse_cut_pct": 0.99,
+   "coef_g": -0.0741,
+   "t_g": -4.55,
+   "spearman_raw": -0.545,
+   "median_range_pct_by_gamma_third": {
+    "low": 1.99,
+    "mid": 1.387,
+    "high": 1.08
+   },
+   "mean_abs_error_pts_base": 93.6,
+   "mean_abs_error_pts_plus": 93.3,
+   "periods": {
+    "2021-25": {
+     "n": 774,
+     "mse_cut_pct": 1.62
+    },
+    "2026H1": {
+     "n": 123,
+     "mse_cut_pct": -1.97
+    },
+    "2026Jul1-Oct16": {
+     "n": 76,
+     "mse_cut_pct": -2.57
+    },
+    "FRESH Oct17-Dec23": {
+     "n": 45,
+     "mse_cut_pct": 3.58
+    }
+   },
+   "holm6": 0.009
+  },
+  "Q2": {
+   "n": 12480,
+   "days": 1040,
+   "b": 0.0037,
+   "c": 0.0054,
+   "t": 0.35,
+   "p": 0.7277813099813396,
+   "mde80_c": 0.0436,
+   "corr_low_gamma": 0.008,
+   "corr_high_gamma": -0.008,
+   "slots": [
+    {
+     "slot": "10:00",
+     "b": 0.004,
+     "c": 0.046,
+     "p": 0.2398,
+     "bh": 0.792
+    },
+    {
+     "slot": "10:30",
+     "b": 0.024,
+     "c": 0.003,
+     "p": 0.9325,
+     "bh": 0.975
+    },
+    {
+     "slot": "11:00",
+     "b": -0.016,
+     "c": 0.054,
+     "p": 0.221,
+     "bh": 0.792
+    },
+    {
+     "slot": "11:30",
+     "b": -0.039,
+     "c": -0.007,
+     "p": 0.8532,
+     "bh": 0.975
+    },
+    {
+     "slot": "12:00",
+     "b": -0.015,
+     "c": -0.043,
+     "p": 0.3057,
+     "bh": 0.792
+    },
+    {
+     "slot": "12:30",
+     "b": -0.057,
+     "c": -0.053,
+     "p": 0.3406,
+     "bh": 0.792
+    },
+    {
+     "slot": "13:00",
+     "b": -0.014,
+     "c": 0.002,
+     "p": 0.9746,
+     "bh": 0.975
+    },
+    {
+     "slot": "13:30",
+     "b": 0.032,
+     "c": -0.047,
+     "p": 0.243,
+     "bh": 0.792
+    },
+    {
+     "slot": "14:00",
+     "b": 0.065,
+     "c": -0.024,
+     "p": 0.6835,
+     "bh": 0.975
+    },
+    {
+     "slot": "14:30",
+     "b": 0.02,
+     "c": -0.049,
+     "p": 0.396,
+     "bh": 0.792
+    },
+    {
+     "slot": "15:00",
+     "b": -0.007,
+     "c": 0.003,
+     "p": 0.9575,
+     "bh": 0.975
+    },
+    {
+     "slot": "15:30",
+     "b": 0.027,
+     "c": -0.021,
+     "p": 0.7977,
+     "bh": 0.975
+    }
+   ],
+   "periods": {
+    "2021-25": {
+     "days": 796,
+     "c": -0.003,
+     "t": -0.17
+    },
+    "2026H1": {
+     "days": 123,
+     "c": 0.0293,
+     "t": 0.85
+    },
+    "2026Jul1-Oct16": {
+     "days": 76,
+     "c": 0.0805,
+     "t": 1.91
+    },
+    "FRESH Oct17-Dec23": {
+     "days": 45,
+     "c": -0.0082,
+     "t": -0.12
+    }
+   },
+   "abs_move_low_vs_high_gamma_in_VIX_units": {
+    "09:30": [
+     0.328,
+     0.274
+    ],
+    "10:00": [
+     0.258,
+     0.223
+    ],
+    "10:30": [
+     0.216,
+     0.187
+    ],
+    "11:00": [
+     0.189,
+     0.158
+    ],
+    "11:30": [
+     0.177,
+     0.136
+    ],
+    "12:00": [
+     0.169,
+     0.138
+    ],
+    "12:30": [
+     0.146,
+     0.127
+    ],
+    "13:00": [
+     0.157,
+     0.13
+    ],
+    "13:30": [
+     0.156,
+     0.123
+    ],
+    "14:00": [
+     0.158,
+     0.134
+    ],
+    "14:30": [
+     0.164,
+     0.124
+    ],
+    "15:00": [
+     0.162,
+     0.112
+    ],
+    "15:30": [
+     0.198,
+     0.141
+    ]
+   },
+   "holm6": 0.7278
+  },
+  "Q3": {
+   "n": 1248,
+   "slope": -0.2562,
+   "unit": "% next session per % last half hour",
+   "t": -1.42,
+   "p": 0.15599627319964832,
+   "bp_per_sd": -8.0,
+   "mde80_bp_per_sd": 15.7,
+   "periods": {
+    "2021-25": {
+     "n": 1012,
+     "slope": -0.129
+    },
+    "2026H1": {
+     "n": 118,
+     "slope": -0.0452
+    },
+    "2026Jul1-Oct16": {
+     "n": 74,
+     "slope": -0.8221
+    },
+    "FRESH Oct17-Dec23": {
+     "n": 44,
+     "slope": -2.3437
+    }
+   },
+   "holm6": 0.4917
+  },
+  "Q4": {
+   "n": 1290,
+   "slope": -0.0804,
+   "unit": "% next session per expanding sd of the signal",
+   "t": -1.8,
+   "p": 0.07222516401427172,
+   "bp_per_sd": -8.4,
+   "mde80_bp_per_sd": 13.1,
+   "periods": {
+    "2021-25": {
+     "n": 1046,
+     "slope": -0.0631
+    },
+    "2026H1": {
+     "n": 123,
+     "slope": -0.1678
+    },
+    "2026Jul1-Oct16": {
+     "n": 76,
+     "slope": -0.4066
+    },
+    "FRESH Oct17-Dec23": {
+     "n": 45,
+     "slope": -0.368
+    }
+   },
+   "holm6": 0.3611
+  },
+  "Q5": {
+   "n_expiry": 62,
+   "n_other": 205,
+   "overnight_bp_expiry": -0.7,
+   "overnight_bp_other": -2.6,
+   "morning_bp_expiry": -15.9,
+   "morning_bp_other": 2.4,
+   "tent_diff_bp": 20.2,
+   "p": 0.23597640235976403,
+   "mde80_bp": 50.5,
+   "periods": {
+    "2021-25": {
+     "n": 50,
+     "overnight_bp": 2.8,
+     "morning_bp": -19.1
+    },
+    "2026H1": {
+     "n": 6,
+     "overnight_bp": 8.0,
+     "morning_bp": 13.9
+    },
+    "2026Jul1-Oct16": {
+     "n": 4,
+     "overnight_bp": -35.7,
+     "morning_bp": -12.9
+    },
+    "FRESH Oct17-Dec23": {
+     "n": 2,
+     "overnight_bp": -44.0,
+     "morning_bp": -33.6
+    }
+   },
+   "holm6": 0.4917
+  },
+  "Q6": {
+   "n": 1096,
+   "slope": -0.2044,
+   "unit": "% next session per 1.0 of score change",
+   "t": -1.54,
+   "p": 0.12291479836822071,
+   "bp_per_sd": -6.0,
+   "mde80_bp_per_sd": 10.9,
+   "periods": {
+    "2021-25": {
+     "n": 852,
+     "slope": -0.1582
+    },
+    "2026H1": {
+     "n": 123,
+     "slope": -0.1421
+    },
+    "2026Jul1-Oct16": {
+     "n": 76,
+     "slope": -0.007
+    },
+    "FRESH Oct17-Dec23": {
+     "n": 45,
+     "slope": -2.2722
+    }
+   },
+   "holm6": 0.4917
+  }
+ },
+ "rules": {
+  "R3": {
+   "stats": {
+    "2021-25": {
+     "trades": 196,
+     "net": 3023,
+     "PF": 1.08,
+     "maxDD": 7112
+    },
+    "2026H1": {
+     "trades": 29,
+     "net": -1701,
+     "PF": 0.81,
+     "maxDD": 5236
+    },
+    "2026Jul1-Oct16": {
+     "trades": 10,
+     "net": -1659,
+     "PF": 0.45,
+     "maxDD": 1680
+    },
+    "FRESH Oct17-Dec23": {
+     "trades": 9,
+     "net": 1018,
+     "PF": 1.3,
+     "maxDD": 2015
+    },
+    "2026 all": {
+     "trades": 48,
+     "net": -2342,
+     "PF": 0.85,
+     "maxDD": 5236
+    },
+    "ALL": {
+     "trades": 244,
+     "net": 680,
+     "PF": 1.01,
+     "maxDD": 7112
+    }
+   },
+   "placebo_side": 0.4577,
+   "placebo_time": 0.194,
+   "dsr_n1": 0.5277,
+   "ES_net": 357,
+   "ES_trades": 36,
+   "neighbours_2021_25": [
+    4044,
+    3459
+   ],
+   "best_month_share": 5.19,
+   "avg_stop_usd": 841,
+   "stopped_pct": 10.7,
+   "CG1": "FAIL",
+   "failed": [
+    "1 periods",
+    "2 placebo",
+    "3 dsr",
+    "6 month"
+   ]
+  },
+  "R4": {
+   "stats": {
+    "2021-25": {
+     "trades": 583,
+     "net": 9857,
+     "PF": 1.12,
+     "maxDD": 8379
+    },
+    "2026H1": {
+     "trades": 70,
+     "net": 217,
+     "PF": 1.01,
+     "maxDD": 7163
+    },
+    "2026Jul1-Oct16": {
+     "trades": 29,
+     "net": 5174,
+     "PF": 2.01,
+     "maxDD": 3680
+    },
+    "FRESH Oct17-Dec23": {
+     "trades": 17,
+     "net": 694,
+     "PF": 1.1,
+     "maxDD": 3364
+    },
+    "2026 all": {
+     "trades": 116,
+     "net": 6086,
+     "PF": 1.21,
+     "maxDD": 7163
+    },
+    "ALL": {
+     "trades": 699,
+     "net": 15943,
+     "PF": 1.14,
+     "maxDD": 8379
+    }
+   },
+   "placebo_side": 0.0647,
+   "placebo_time": 0.005,
+   "dsr_n1": 0.8964,
+   "ES_net": -1566,
+   "ES_trades": 230,
+   "neighbours_2021_25": [
+    1669,
+    9248
+   ],
+   "best_month_share": 0.36,
+   "avg_stop_usd": 724,
+   "stopped_pct": 8.0,
+   "CG1": "FAIL",
+   "failed": [
+    "2 placebo",
+    "3 dsr",
+    "4 ES"
+   ]
+  },
+  "R5": {
+   "stats": {
+    "2021-25": {
+     "trades": 100,
+     "net": 2766,
+     "PF": 1.32,
+     "maxDD": 1927
+    },
+    "2026H1": {
+     "trades": 12,
+     "net": -264,
+     "PF": 0.9,
+     "maxDD": 1661
+    },
+    "2026Jul1-Oct16": {
+     "trades": 8,
+     "net": -627,
+     "PF": 0.7,
+     "maxDD": 1936
+    },
+    "FRESH Oct17-Dec23": {
+     "trades": 4,
+     "net": -164,
+     "PF": 0.89,
+     "maxDD": 891
+    },
+    "2026 all": {
+     "trades": 24,
+     "net": -1055,
+     "PF": 0.83,
+     "maxDD": 2792
+    },
+    "ALL": {
+     "trades": 124,
+     "net": 1710,
+     "PF": 1.12,
+     "maxDD": 2792
+    }
+   },
+   "placebo_side": 0.2935,
+   "placebo_time": 0.2537,
+   "dsr_n1": 0.6593,
+   "ES_net": 8,
+   "ES_trades": 40,
+   "neighbours_2021_25": [
+    4014,
+    2528
+   ],
+   "best_month_share": 0.64,
+   "avg_stop_usd": 770,
+   "stopped_pct": 4.0,
+   "CG1": "FAIL",
+   "failed": [
+    "1 periods",
+    "2 placebo",
+    "3 dsr",
+    "6 month"
+   ]
+  },
+  "R6": {
+   "stats": {
+    "2021-25": {
+     "trades": 168,
+     "net": -2754,
+     "PF": 0.89,
+     "maxDD": 6484
+    },
+    "2026H1": {
+     "trades": 31,
+     "net": -3428,
+     "PF": 0.68,
+     "maxDD": 5051
+    },
+    "2026Jul1-Oct16": {
+     "trades": 25,
+     "net": 1056,
+     "PF": 1.24,
+     "maxDD": 2376
+    },
+    "FRESH Oct17-Dec23": {
+     "trades": 12,
+     "net": -4525,
+     "PF": 0.4,
+     "maxDD": 5092
+    },
+    "2026 all": {
+     "trades": 68,
+     "net": -6897,
+     "PF": 0.7,
+     "maxDD": 7959
+    },
+    "ALL": {
+     "trades": 236,
+     "net": -9651,
+     "PF": 0.8,
+     "maxDD": 11748
+    }
+   },
+   "placebo_side": 0.9055,
+   "placebo_time": 0.9303,
+   "dsr_n1": 0.1011,
+   "ES_net": -1099,
+   "ES_trades": 63,
+   "neighbours_2021_25": [
+    -5926,
+    -1804
+   ],
+   "best_month_share": null,
+   "avg_stop_usd": 796,
+   "stopped_pct": 16.5,
+   "CG1": "FAIL",
+   "failed": [
+    "1 periods",
+    "2 placebo",
+    "3 dsr",
+    "4 ES",
+    "5 neighbours",
+    "6 month"
+   ]
+  }
+ }
+}

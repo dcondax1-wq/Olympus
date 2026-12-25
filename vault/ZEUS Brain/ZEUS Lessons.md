@@ -71,9 +71,20 @@ _Built 2026-11-19 01:42, research/anatomy/explain.json._
 
 ## Rejected idea families
 
-393 entries from docs/TESTED_AND_REJECTED.md, newest first.
+404 entries from docs/TESTED_AND_REJECTED.md, newest first.
 
 - **2026-12-25 ATLAS S/R member without one level + side ...** · [[Zlarior (LIT)]], [[ATLAS]] · [[atlas-levels-2026-12-25|ATLAS levels]]
+- **2026-12-25 FLOW BASE m-learn machine learning on order flow ...**
+- **2026-12-25 FLOW BASE m-crypto the 23 frozen order flow rules on 83 months of ...**
+- **2026-12-25 FLOW BASE a-reader a quick Claude read of anonymous 5-minute order ...**
+- **2026-12-25 FLOW BASE b-stops FADE or FOLLOW every swept level**
+- **2026-12-25 FLOW BASE b-stops LIT best against worst trades by sweep traits ...** · [[Zlarior (LIT)]]
+- **2026-12-25 FLOW BASE d-nqbook order book and tape signals at 1 second and ...** · [[ATLAS]]
+- **2026-12-25 FLOW BASE d-leadlag ES leads NQ** · [[ATLAS]]
+- **2026-12-25 FLOW BASE k-options closing and calendar rules on NQ, 1 MNQ, costs ...**
+- **2026-12-25 FLOW BASE d-nqflow buy a strong 5-minute bar at a high, sell one at ...**
+- **2026-12-25 FLOW BASE d-fills limit order first, then market, to save the ...**
+- **2026-12-25 FLOW BASE m-futures raw order flow signals in China futures ...**
 - **2026-12-23 s-jan add-ons next to ATLAS on the ATLAS funded 25K for a JANUARY ...** · [[ATLAS]]
 - **2026-12-23 FOUNDRY W5 s-atlas-sr ATLAS S/R member ALONE on the ATLAS funded ...** · [[ATLAS]]
 - **2026-12-23 FOUNDRY W5 s-freq d-playbook leans as intraday rules, CG-1 FAILS ...**
