@@ -205,6 +205,7 @@ def build():
             new = {k: v for k, v in {**r, **c["set"]}.items() if k in KEYS}
             e = [f"unknown key {k}" for k in c["set"] if k not in KEYS or k == "id"] + bad(new, r["lane"], set())
             if e: errs.append(f"corrections line {i} ({c['id']}): " + "; ".join(e)); continue
+            if c.get("wording"): r.update(c["set"]); continue       # same meaning in plain words: not a correction
             change = "; ".join(f"{k}: {r[k]} -> {v}" for k, v in c["set"].items() if r[k] != v)
             r["before"] = {**{k: r[k] for k in c["set"]}, **r.get("before", {})}; r.update(c["set"]); r["corrected"] = c["why"]
             fixes.append({"id": c["id"], "change": change or "no change", "why": c["why"]})

@@ -13,3 +13,35 @@
 {"id": "library-030", "set": {"effect": "out-of-sample R2 -0.37 (own flow) and -0.10 (with other stocks) at 1 minute, unit not stated in the table; about 100 US stocks, 2017-2019"}, "why": "the table gives no unit, so no percent sign; the sign (below zero) is what matters (k-papers)", "by": "z-library"}
 {"id": "library-031", "set": {"effect": "9% of ES book volume was icebergs in 2011; one ES day in 2019: 4% native, 3-14% synthetic", "source": "https://arxiv.org/abs/1909.09495"}, "why": "numbers added; the 2011 one is doi.org/10.3905/jot.2013.8.3.068 (k-papers)", "by": "z-library"}
 {"id": "library-043", "set": {"effect": "FX: after a round number breaks 0.061% against 0.054% in 15 minutes; bounces about 3.4 points in 100 more often", "source": "https://doi.org/10.1016/j.jimonfin.2004.12.002"}, "why": "numbers read in the papers (k-papers)", "by": "z-library"}
+{"id": "b-stops-07", "set": {"so_what": "Fits stops waiting there, but bars cannot prove it; that takes order data"}, "why": "plain words for the screen", "by": "z-library", "wording": true}
+{"id": "d-nqflow-16", "set": {"so_what": "Each waiting rule has its own drop line, written down before the year is opened"}, "why": "plain words for the screen", "by": "z-library", "wording": true}
+{"id": "library-096", "set": {"so_what": "A yes or no for the owner; nothing changes by itself"}, "why": "plain words for the screen", "by": "z-library", "wording": true}
+{"id": "k-data-01", "set": {"so_what": "Could be a fresh check of price-only rules; not approved, so not used"}, "why": "plain words for the screen", "by": "z-library", "wording": true}
+{"id": "k-data-07", "set": {"so_what": "Not approved, so not used; could throw out weak flow rules"}, "why": "plain words for the screen", "by": "z-library", "wording": true}
+{"id": "d-nqbook-37", "set": {"so_what": "Safe to use for order book studies"}, "why": "plain words for the screen", "by": "z-library", "wording": true}
+{"id": "library-125", "set": {"so_what": "Our own pass bar lets through about 1 lucky rule in 128"}, "why": "plain words for the screen", "by": "z-library", "wording": true}
+{"id": "d-nqflow-15", "set": {"so_what": "A fail at that old bar says little; report our newer pass bar next to it"}, "why": "plain words for the screen", "by": "z-library", "wording": true}
+{"id": "k-data-06", "set": {"so_what": "Fine for the size and side of flow over minutes, not for divergence or absorption: 1 bar in 5 has the wrong sign"}, "why": "plain words for the screen", "by": "z-library", "wording": true}
+{"id": "k-data-23", "set": {"so_what": "Cheapest long trade history; not needed now"}, "why": "plain words for the screen", "by": "z-library", "wording": true}
+{"id": "k-data-21", "set": {"so_what": "Best paid choice if we ever pay for data"}, "why": "plain words for the screen", "by": "z-library", "wording": true}
+{"id": "b-stops-27", "set": {"so_what": "To see where stops rest you need order-by-order data"}, "why": "plain words for the screen", "by": "z-library", "wording": true}
+{"id": "library-004", "set": {"so_what": "Expect rules that follow lasting flow to fail after costs"}, "why": "plain words for the screen", "by": "z-library", "wording": true}
+{"id": "library-117", "set": {"so_what": "One step at the PC lets us throw out bad rules among the 23; it cannot prove a modest winner"}, "why": "plain words for the screen", "by": "z-library", "wording": true}
+{"id": "d-nqbook-34", "set": {"so_what": "This is the least it costs: from the stop price itself, slips were 2 ticks typical and 3.8 on average that day"}, "why": "plain words for the screen", "by": "z-library", "wording": true}
+{"id": "library-090", "set": {"so_what": "Too few fills to trust"}, "why": "plain words for the screen", "by": "z-library", "wording": true}
+{"id": "library-011", "set": {"so_what": "The rule waits for the PC's year of data; expect nothing"}, "why": "plain words for the screen", "by": "z-library", "wording": true}
+{"id": "library-009", "set": {"so_what": "Do not fade NQ because delta disagrees; the 1-minute test still waits"}, "why": "plain words for the screen", "by": "z-library", "wording": true}
+{"id": "library-021", "set": {"so_what": "The rule waits for the PC's year of data"}, "why": "plain words for the screen", "by": "z-library", "wording": true}
+{"id": "library-016", "set": {"so_what": "The rule waits for the PC's year of data; a big print is a weak clue"}, "why": "plain words for the screen", "by": "z-library", "wording": true}
+{"id": "library-054", "set": {"so_what": "The rule waits for the PC's year of data"}, "why": "plain words for the screen", "by": "z-library", "wording": true}
+{"id": "library-026", "set": {"so_what": "The rules wait for real trade-by-trade data"}, "why": "plain words for the screen", "by": "z-library", "wording": true}
+{"id": "library-032", "set": {"so_what": "Waits for recorded order book data"}, "why": "plain words for the screen", "by": "z-library", "wording": true}
+{"id": "library-079", "set": {"so_what": "Closed for 5-minute bars; at seconds it does not pay either"}, "why": "plain words for the screen", "by": "z-library", "wording": true}
+{"id": "d-nqflow-03", "set": {"so_what": "Two frozen rules will test this on the PC's year; no new rule"}, "why": "plain words for the screen", "by": "z-library", "wording": true}
+{"id": "d-nqflow-21", "set": {"so_what": "Two frozen rules already test this; no new rule"}, "why": "plain words for the screen", "by": "z-library", "wording": true}
+{"id": "d-nqbook-25", "set": {"so_what": "Leave it to the PC's year of data"}, "why": "plain words for the screen", "by": "z-library", "wording": true}
+{"id": "b-stops-25", "set": {"so_what": "Waiting: needs our full proof before anything changes on LIT"}, "why": "plain words for the screen", "by": "z-library", "wording": true}
+{"id": "k-pros-15", "set": {"so_what": "Our sweep study found swept levels act like random prices"}, "why": "plain words for the screen", "by": "z-library", "wording": true}
+{"id": "k-pros-16", "set": {"so_what": "Needs gamma levels and order-by-order data"}, "why": "plain words for the screen", "by": "z-library", "wording": true}
+{"id": "m-futures-01", "set": {"so_what": "Not used unless its owner publishes terms"}, "why": "plain words for the screen", "by": "z-library", "wording": true}
+{"id": "k-papers-21", "set": {"so_what": "Same answer as our own tests: stop mixing bar indicators"}, "why": "plain words for the screen", "by": "z-library", "wording": true}
