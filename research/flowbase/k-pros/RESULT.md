@@ -4,8 +4,8 @@
 official real-money contest. The people who seem to earn from it describe much the same job: a few hours a day, a written plan, a hard loss limit set
 by someone or something else, and passing most of the time. They use the tape to time or to cancel a trade they already planned, not to find one. We
 tested five of their rules on five years of NQ. Two held, and both only say *how much room* the market has: about a third less when volume is
-below normal, and about a third less from 11:30 to 15:00. None said which way it goes. The most useful $ fact: at 10:00 the usual 5-minute bar is now about 96 points
-($192 on one micro), so a 20-point stop there is noise. **None of this is a proven way to make money.** The page at the end is a routine for
+below normal, and about a third less from 11:30 to 15:00 than from 10:00 to 11:30. None said which way it goes. The most useful $ fact: a 20-point stop set at 10:00 is
+now touched by plain noise more than 8 times in 10 within half an hour. **None of this is a proven way to make money.** The page at the end is a routine for
 practice on paper; it is not a strategy and changes nothing in LIT or ATLAS.
 
 ## Who has proof, who sells
@@ -22,7 +22,7 @@ practice on paper; it is not a strategy and changes nothing in LIT or ATLAS.
 Measured, not told:
 - **The price of being slow.** In the E-mini S&P in August 2010, small traders lost about $3.49 per contract to the aggressive fast firms, which took
   in over $23M that month ([study](https://conference.nber.org/conf_papers/f64712/f64712.pdf)). Old, and the S&P, but it is why nobody should scalp ticks by eye.
-- **Prop odds.** Topstep 2025: 16.8% of evaluations passed; 33.3% of funded people got a payout; 0.71% of funded accounts were called up to live
+- **Prop odds.** Topstep 2025: 16.8% of evaluations passed; 33.3% of funded people got a payout; 0.71% of people with an express funded account were called up to live
   ([disclosure](https://www.topstep.com/risk-disclosure)). Another firm than ours.
 - **Most taught setups are not rules.** One blogger went through 174 podcast episodes: about 45 setups, 21 needed zones drawn by eye, 8 needed book
   data, 17 could be coded ([post](https://whatworksintrading.substack.com/p/i-turned-174-episodes-of-a-trading); how the 17 did is behind a paywall, not read).
@@ -34,7 +34,7 @@ Measured, not told:
 | Flow is a veto and a timing tool, never the reason | FT71, Jigsaw, Way of the Trader (the book talked them out of trades, never into one) | Fits our data: 5-minute delta explains the same bar, not the next |
 | Reading the book by eye is finished; exchange order-by-order data finds icebergs and stop runs | Pulcini 2026 | Do not spend on heatmaps for eyes. Data for code is another question |
 | An iceberg or stop run marks a *zone*; act only once price has left it by about one 5-minute range | Pulcini | New, testable when the recorder has data |
-| Work the first two or three hours, sit out midday | FT71, Yush, Grady, Pulcini (each a little different) | Our T2b: a third less room at midday |
+| Work the first two or three hours, sit out midday | FT71, Yush, Grady, Pulcini (each a little different) | Our T2b: a third less room than in the morning, and the last hour is as quiet |
 | Hands off for the first minutes | Bookmap, Axia, Valentini; Grady after news | In the routine |
 | Order: risk amount, **stop**, entry, target. Entry comes third | SMB "ASET" 2026 | In the routine |
 | Risk by grade: 80 / 30 / 15 / 5% of the day's limit | SMB 2026 | **Not copied**: one such loss nearly ends the day, and grade sizing already failed here |
@@ -62,7 +62,11 @@ before running (`PREREG.md`).
 | T3 press after two paid breakouts | +0.02 vs +0.02, p 0.93 | +0.04 vs +0.11, p 0.60 | not shown; after two paid: -$2.11 / -$3.32 a trade on 1 MNQ, net |
 
 In dollars, with a day's range near 650 points: 30 minutes on normal volume cover about 195 points ($390 a micro), on low volume about 135 ($270).
-Both rules that hold are close to common knowledge (quiet follows quiet). They set targets and stops; they give no direction.
+Both rules that hold are close to common knowledge (quiet follows quiet). They set targets and stops; they give no direction, so no profit by themselves.
+
+**Corrected after the skeptic's check** (I recounted these): most of the low-volume gap is the size of the last half hour; at the same size, low
+volume by itself means only a little less room: 4 to 7% in my recount (ten size groups), 10 to 15% in the skeptic's. Use the last half hour's size first. The midday gap comes from the morning alone: midday has 0.71 (A) and 0.63 (B) of the 10:00-11:30 room, but 0.92
+and 0.97 of the 15:00-16:00 room, so the room does not come back in the last hour. The day is the real sample (1,270), not the half hour.
 
 **How often plain noise touches a stop** (a table, not a test; any moment, no setup; "range" = average 5-minute bar of the last 30 min; 2026):
 
@@ -73,7 +77,9 @@ Both rules that hold are close to common knowledge (quiet follows quiet). They s
 | 3 x | 2% | 5% | 13% |
 | 4 x | 0.4% | 2% | 6% |
 
-Usual 5-minute bar, last 60 days: 10:00 **96** points, 10:30 72, 11:00 62, 11:30 51, 12:00 45, 14:00 35. So a 2x stop costs $384 a micro at 10:00,
+At 10:00 the yardstick is the wild opening half hour, so touches are rarer there (skeptic's count, 2026): 40% / 11% / 3% within 30 min at 1x / 2x / 3x.
+
+Average 5-minute bar of the *half hour before* each time, last 60 days: 10:00 **96** points, 10:30 72, 11:00 62, 11:30 51, 12:00 45, 14:00 35. So a 2x stop costs $384 a micro at 10:00,
 $250 at 11:00, $142 at 14:00. With $250 of risk, one micro does not fit a 2x stop until about 11:00. A wider stop is hit less but loses more: it creates no edge.
 LIT's stop sits behind a sweep, not at a random spot, so this table says nothing about LIT.
 
@@ -100,15 +106,15 @@ R5 = average 5-minute range of the last 6 bars. RV = volume of the last 30 minut
 | 09:00 | Write 2 scenarios at most: *if* price does X at level L, *then* long/short, wrong at W, target T, chance p%. For each: 2 things you want to see, 2 that cancel it, and what does NOT count as a reason to leave. No list = no trade | `scenarios[]` |
 | 09:20 | Only with book data: large resting size at your levels? Pulled before the bell = ignore it | `book or not seen` |
 | 09:30-10:00 | **Hands off**, watch only. Each 5 minutes record range, volume, delta, and which levels were touched and held | `bars[]` |
-| 10:00 | Compute R5 and RV (again every 30 min). RV under 1 = expect a third less room, shorten targets. Name the open. **Drive** (17 / 18% of days): levels in its way tend to break, never fade it. **Auction** (41 / 41%): levels tend to reject, trade the edges. Else: wait for the test to finish | `R5, RV, open_type` |
+| 10:00 | Compute R5 and RV (again every 30 min). RV under 1 = expect a third less room, shorten targets. Name the open. **Drive** (17 / 18% of days): levels in its way tend to break, never fade it. **Auction** (41 / 41%): levels reject a little more often, edges only, still no reason to fade by itself. Else: wait for the test to finish | `R5, RV, open_type` |
 | 10:00 | First 30 min hold the day's high or low on 61 / 65% of days. Gap up: yesterday's high is touched 59 / 63%; gap down: its low 61 / 57%. Strike the scenarios that no longer fit | `scenarios kept, p%` |
-| 10:00-11:30, each 5-min close | **1** Is price at a written level? No = PASS. **2** Which scenario? None = PASS. **3** Flow at the level: big one-sided delta with no progress = the pushing side is absorbed; delta *and* progress = it is breaking. A first touch truly breaks only about 1 in 4 or 5. **4** Has price closed one R5 away from the level, your way? No = wait. **5** Does the other index (ES) agree? No = PASS | `level, flow, left_zone, es, verdict` |
+| 10:00-11:30, each 5-min close | **1** Is price at a written level? No = PASS. **2** Which scenario? None = PASS. **3** Flow at the level: big one-sided delta with no progress = the pushing side is absorbed; delta *and* progress = it is breaking. No odds for a touch: the count depends on the finish line, and fading every first touch of yesterday's high or low lost $8,275 a micro (591 trades, lane k-ai). A level is no reason to fade. **4** Has price closed one R5 away from the level, your way? No = wait. **5** Does the other index (ES) agree? No = PASS | `level, flow, left_zone, es, verdict` |
 | before any entry | Order: risk, **stop**, entry, target. Stop beyond W *and* at least 2 x R5 away. Micros = trade_risk / (stop points x $2 + $3), rounded down. **Zero = PASS**, never a tighter stop. Target at least as far as the stop and inside the room left in the day | `stop, size, target, p%` |
 | 15 min in | Did what you wanted to see happen? No = close now, before the stop. Fast jump whose gap refills = close | `follow_through: y/n` |
 | later | Leave only at stop, target, or a listed reason. Never add to a loser, never widen a stop, no automatic break-even. Leave size alone after a win | `exit_reason` |
 | stop rules | 2 losers, or day_max, or 3 levels in a row with no follow-through = done. One try at fading a run, then never again that day | `done_reason` |
 | 10:30 | First hour complete: it holds the day's high or low 78 / 82%; only one side of it breaks 75 / 77%. Re-price each scenario | `p% updated` |
-| 11:30 | **Stop.** From here to 15:00 there is a third less room. No new trades. Close or keep the written stop and target | `flat / holding` |
+| 11:30 | **Stop.** From here there is a third less room than in the morning, and it does not come back after 15:00. No new trades. Close or keep the written stop and target | `flat / holding` |
 | 11:35 | Score every p% you wrote, passes too (Brier score), against the base rate. One line: what I would do again, what I skipped rightly | `score, note` |
 
 **Before real money is even discussed:** 100+ scored calls, better than the base rate *and* positive after $1.90 + 1 tick a side per micro, over at
