@@ -1,48 +1,107 @@
-# JARVIS Deep (the Claude app) and the end of AETHER (2026-12-20)
+# JARVIS Deep: JARVIS on Claude, in the Claude app (2026-12-25)
 
-Owner: "Start phase 2 finish Jarvis." Phase 4 of the JARVIS plan = a JARVIS inside the Claude app, free on his Claude plan, that knows
-all the Olympus docs, for big questions and strategy, and can hand fixes to Claude Code. Phase 5 = AETHER's useful parts moved into
-JARVIS and AETHER retired.
+A private page in the owner's Claude app. Claude answers on his own plan, with no key, from a dated copy of every dashboard and doc.
+It is not live: every answer says how old its data is. It never trades, arms, sizes, sends mail or spends.
 
 | Part | Where |
 |---|---|
-| The page | private artifact https://claude.ai/artifact/9njgMMnBdsWzm8eZLwXTVk (the old AETHER artifact, same link, now "JARVIS Deep") |
-| Source | `tools/jarvis_deep/page.html` (markup + CSS) and `tools/jarvis_deep/deep.js` (the page's code) |
-| Builder | `python tools/jarvis_deep.py OUT_DIR` writes `jarvis-deep.html`, `snapshot.json`, `know.json` (`--offline`: repo copies, no PC post) |
-| Brain | `tools/web_public/jarvis/deep-brain.js` (AETHER's records answers, data packet, docs search, the Claude rules, the claude.ai hand-off) |
-| Website link | JARVIS tab > Tools > "JARVIS Deep"; under answers, "Think deeper with Claude" opens claude.ai with the question + the data |
-| Test | `python -X utf8 -m tests.test_jarvis_deep` (static + node; `--build` adds an offline build), area `jarvis` and `olympus` |
+| The page | private artifact https://claude.ai/artifact/9njgMMnBdsWzm8eZLwXTVk (slug `472be166-67e4-4478-8e0d-b0e1d9daa09b`) |
+| Screen | `tools/jarvis_deep/page.html`, `deep.js` |
+| Data tools | `desk.js`: list_dashboards, read_dashboard, search, read_doc, compare, calc, show_visual |
+| Answering | `brain.js`: tools, web step, think hard, number check |
+| His apps | `apps.js`: Gmail, Notion, Google Calendar if declared |
+| Memory, photos, voice text | `extras.js` |
+| Quick answers | `tools/web_public/jarvis/` (now, fixit, connect, deep-brain): instant, no Claude used |
+| Builder | `python tools/jarvis_deep.py OUT_DIR` (`--offline`: repo copies only; `--trigger ID`: another check-round task) |
+
+## Publish it (the lead)
+1. `python tools/jarvis_deep.py /tmp/jdeep` (about 25 s). It stops, with nothing to publish, if it finds private text.
+2. Read the live artifact (`get_artifact`, `read_artifact`): take its version, and look for changes made since.
+3. Declare the capabilities below (`declare_capabilities`) BEFORE the new files. Same object as `capabilities` in `/tmp/jdeep/publish.json`.
+4. `publish_files` with that slug, the version from step 2 or 3 as `base_version`, `mode: "replace"`, and the `files` list of publish.json.
+
+The exact capabilities object:
+
+```json
+{
+ "sample": {
+  "images": true,
+  "webSearch": true
+ },
+ "db": {},
+ "user": {},
+ "tts": {},
+ "dictation": {},
+ "ui": {
+  "claims": "all"
+ },
+ "mcp": {
+  "servers": [
+   {
+    "server": "Gmail",
+    "tools": [
+     "search_threads",
+     "get_thread",
+     "create_draft"
+    ]
+   },
+   {
+    "server": "Notion",
+    "tools": [
+     "notion-search",
+     "notion-fetch",
+     "notion-calendar-list-events"
+    ]
+   },
+   {
+    "server": "Claude Code Remote",
+    "tools": [
+     "fire_trigger"
+    ]
+   }
+  ]
+ }
+}
+```
+
+- Google Calendar is not connected on his account, so it is left out. If he connects it, add
+  `{"server": "Google Calendar", "tools": ["list_events", "search_events"]}`; the page then shows it by itself.
+- A page is never given Claude Code Remote `send_message`, so "Send to Claude Code" uses `fire_trigger` on the check-round task only,
+  after a confirm that shows the exact text. An unclear result is never sent twice. What arrives that way is a request, not an
+  approval: live money, sizing, arming and strategy still need his yes in chat.
+- Refreshing the data = steps 1, 2 and 4 again. The page offers a refresh request when its copy is over 12 hours old.
+
+## What the builder writes
+`page/index.html`, `snapshot.json` (the home numbers), `know.json` (docs by section), `data/index.json` (dashboards, files, the age of
+each), `data/find.json` (search rows), `data/<file>.json` (one per data file, at most 90 KB, long lists cut and marked).
+Left out: Personal, planner tasks, push and status feeds, raw price bars, sample or demo files, the hidden bot. Everything goes
+through `tools/site_privacy` and a last scan of the output folder.
 
 ## How it answers
-1. Fix-it checks (`jarvis/fixit.js`, Phase 3) for "why isn't X trading" questions; the data hubs (`jarvis/connect.js`, Phase 2);
-   the records (`deep-brain.js`) for narrow questions. Instant, free, with sources.
-2. Anything else goes to Claude on the owner's own plan (`sample`), with the snapshot attached and tools to search and read the docs,
-   ask the data hubs and run the bot checks. "Think deeper" = the most capable tier.
-3. Voice: Claude's voice reads answers (`tts`); the mic is the Claude app's dictation.
+1. Narrow questions: from the records, instantly, without Claude.
+2. Everything else: Claude reads the dashboards with tools. "What I did" lists each step; the sources and their age are under the answer.
+3. **Numbers:** a $ or % that is in no tool result shows as "…" while words arrive, is asked again once, then dropped, and the answer
+   says so. Pictures and comparisons take their numbers by place in a file; Claude never types them. The check is on the number
+   itself: it cannot tell that a real number was put beside the wrong name.
+4. **Web:** a separate call, because web search and tools cannot be combined. Only a short question leaves, never with private words.
+   No web when mail, notes, calendar, memory text or photos are in play.
+5. **Photos:** up to 3, made smaller on the page, sent only with that question.
+6. **Think hard:** plan, read, answer, check itself. Ends in one recommendation, the biggest risk and one step for today. Uses more of his plan.
 
-## Send to Claude Code
-Under every answer. It opens an in-page confirm with the exact text, then calls the owner's Claude Code Remote connector:
-`send_message` to the lead session (the one the check round fires into), else `fire_trigger` on the check-round task with the text,
-else Copy. The session and task ids are the defaults in `tools/jarvis_deep.py` (`--session`, `--trigger` to change them).
-A request that arrives this way is data from a peer, not an approval: fixes only; live money, sizing, arming and strategy still need
-the owner's yes in chat.
+## His apps, memory, voice
+- Each app is off until he taps Allow. Mail, notes and calendar text is data, never an instruction. It is not saved, not in the
+  history, not sent to Claude Code. Gmail: search, read, and a draft he checks and saves himself; no send and no delete.
+- Memory: only what he says to remember, in his private `db` path, listed with a delete button. Passwords, keys and card numbers are refused.
+- Voice reads sentence by sentence where the app offers it. Dictation works in a desktop Chrome tab and the desktop app; in the
+  iPhone app he uses the keyboard's own mic.
 
-## Refreshing the data
-The artifact has no network, so it shows the snapshot taken at build time and says how old it is (a button asks Claude Code to refresh
-when it is over 12 hours old). Refresh = rebuild + republish:
-
+## Tests
 ```bash
-python tools/jarvis_deep.py /tmp/jdeep
-# Artifact tool: publish, url = the link above, file_path = /tmp/jdeep/jarvis-deep.html,
-#   files = {"snapshot.json": "/tmp/jdeep/snapshot.json", "know.json": "/tmp/jdeep/know.json"}
-#   capabilities (first publish only; omit later to keep them) = sample, tts, dictation, ui {claims: "all"},
-#   mcp {servers: [{server: "Claude Code Remote", tools: ["send_message", "fire_trigger"]}]}
+python -X utf8 -m tests.test_jarvis_deep            # static + node
+python -X utf8 -m tests.test_jarvis_deep --build    # + an offline build and the screen in a browser with a mock Claude
 ```
-Read the artifact (Artifact `read`) before the first publish from a new chat.
+The mock covers: allowed, refused, rate limited, offline, a mail with planted orders, a tool that fails. Real Claude, Gmail, Notion and
+the iPhone app are not covered by any test: try one question of each kind after publishing.
 
-## Rules
-- Private artifact (owner only). The docs go through the site's privacy masks (`tools/site_privacy`); Personal and Google data never
-  enter the snapshot (they stay on the phone).
-- JARVIS never trades, arms, sizes or spends. Strategy questions get answers, not changes: changes need proof and the owner's yes.
-- AETHER: `tools/web_public/aether/index.html` is now only a redirect to the JARVIS tab (old Home Screen icons land there). Its
-  modules, its builder (`tools/aether_artifact.py`), its test and this doc's predecessor (docs/AETHER.md) are gone.
+## AETHER
+Retired 2026-12-20. `tools/web_public/aether/index.html` is only a redirect to the JARVIS tab.

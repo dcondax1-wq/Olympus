@@ -8,12 +8,15 @@ a. jarvis/deep-brain.js (node, a fixture model): narrow questions answer from th
    claude.ai/new link with the rules, the data and the question, under 8,000 characters.
 b. tools/jarvis_deep.py: the page template's markers, the config goes in as JSON (no "<"), the bundle goes in without a "</script",
    know.json is one record per line, the docs pack is privacy-masked (no owner name / email / handle, no private file, the coders'
-   manual left out), Personal files never enter the snapshot list.
+   manual left out), Personal files never enter the snapshot list; the capabilities object is the one in docs/JARVIS_DEEP.md and
+   holds no tool that sends or deletes.
 c. the page (tools/jarvis_deep/page.html + deep.js): every element deep.js reads exists; title, search line, viewport tag; light and
-   dark tokens; no gold, no purple background; "Send to Claude Code" only after an in-page confirm, through the two Claude Code Remote
-   tools; never trades, arms or sizes (no such words as actions).
+   dark tokens; no gold, no purple background; "Send to Claude Code" only after an in-page confirm, through fire_trigger alone
+   (no page is ever given send_message); never trades, arms or sizes (no such words as actions).
 d. AETHER retired: aether/ keeps only a redirect to the JARVIS tab; its old modules and builder are gone; the map and the JARVIS tab
    link JARVIS Deep instead of the preview.
+f. tests/test_jarvis_deep_brain.mjs (node): the desk's tools, the number check, web without private words, think hard, his apps, memory.
+The screen itself: tests/test_jarvis_deep_page.cjs (a browser and a mock Claude; run by --build when node has playwright).
 """
 from __future__ import annotations
 
@@ -87,10 +90,18 @@ def node_brain():
 def builder():
     from tools import jarvis_deep as J, site_privacy as sp
     tpl = open(os.path.join(DEEP, "page.html"), encoding="utf-8").read()
-    html = J.page("const a = '</script>'; export {};", {"session": "s<x>", "trigger": "t", "built": 1})
+    html = J.page("const a = '</script>'; export {};", {"trigger": "t<x>", "built": 1})
     check("b. the template has its two markers; the config goes in as JSON with no raw '<'; the bundle never closes the script early",
-          "/*CFG*/" in tpl and "<!--BUNDLE-->" in tpl and '"session":"s\\u003cx>"' in html and "'<\\/script>'" in html
+          "/*CFG*/" in tpl and "<!--BUNDLE-->" in tpl and '"trigger":"t\\u003cx>"' in html and "'<\\/script>'" in html
           and html.count("</script>") == html.count("<script"), html[-200:])
+    check("b. the built page is a whole UTF-8 document (published as a file, nothing else names its encoding)",
+          html.startswith("<!DOCTYPE html>") and '<meta charset="utf-8">' in html[:200] and html.count("<body>") == 1 and html.rstrip().endswith("</html>"), html[:200])
+    doc = open(os.path.join(ROOT, "docs", "JARVIS_DEEP.md"), encoding="utf-8").read()
+    m = re.search(r"```json\n(.*?)```", doc, re.S)
+    check("b. docs/JARVIS_DEEP.md holds the exact capabilities object of the builder", bool(m) and json.loads(m.group(1)) == J.CAPABILITIES)
+    tools = {t for x in J.CAPABILITIES["mcp"]["servers"] for t in x["tools"]}
+    check("b. no declared tool sends mail, deletes, or writes to Notion", tools == {"search_threads", "get_thread", "create_draft", "notion-search", "notion-fetch",
+          "notion-calendar-list-events", "fire_trigger"}, sorted(tools))
     lj = J.lines_json([{"d": "a", "x": "<b>"}, {"d": "b", "x": "y"}])
     check("b. know.json: one JSON array, one record per line, no raw '<'", json.loads(lj) == [{"d": "a", "x": "<b>"}, {"d": "b", "x": "y"}]
           and lj.count("\n") == 4 and "<" not in lj, lj)
@@ -113,6 +124,7 @@ def builder():
 def page_static():
     tpl = open(os.path.join(DEEP, "page.html"), encoding="utf-8").read()
     js = open(os.path.join(DEEP, "deep.js"), encoding="utf-8").read()
+    br = open(os.path.join(DEEP, "brain.js"), encoding="utf-8").read()
     ids = set(re.findall(r"\$\('([A-Za-z0-9_-]+)'\)", js))
     have = set(re.findall(r'\bid="([^"]+)"', tpl))
     check(f"c. every element deep.js reads ({len(ids)}) is on the page", ids and ids <= have, sorted(ids - have))
@@ -122,11 +134,11 @@ def page_static():
     low = tpl.lower()
     check("c. no gold (no gold / champagne / amber words or gold hexes) and no purple background",
           not re.search(r"gold|champagne|#d4af37|#c9a227|#ffd700|#b8860b|#e6c87a", low) and not re.search(r"background[^;]*(#a855f7|#7c3aed|purple|violet)", low))
-    check("c. Send to Claude Code: an in-page confirm first, then only send_message / fire_trigger on Claude Code Remote; an unclear outcome is never resent",
-          "openConfirm" in js and "'Claude Code Remote'" in js and "'send_message'" in js and "'fire_trigger'" in js
-          and set(re.findall(r"tryTool\('([a-z_]+)'", js)) == {"send_message", "fire_trigger"} and "Not sure it arrived" in js)
+    check("c. Send to Claude Code: an in-page confirm first, then only fire_trigger on Claude Code Remote; an unclear outcome is never resent",
+          "openConfirm" in js and "'Claude Code Remote'" in js and "send_message" not in js and "'fire_trigger'" in js
+          and set(re.findall(r"tryTool\('([a-z_]+)'", js)) == {"fire_trigger"} and "Not sure it arrived" in js)
     check("c. Claude calls: tools only where limits() offers them, no cache with tools, every error code has plain words",
-          "lim.tools" in js and "o.cache = false" in js and all(c in js for c in ("not_granted", "rate_limited", "refused", "cancelled")))
+          "lim.tools" in br and "cache = false" in br and all(c in js for c in ("not_granted", "rate_limited", "refused", "cancelled")))
     check("c. never an action that trades, arms or sizes (only the plain-words limits say those words)",
           not re.search(r"(place_?order|arm_?bot|set_?size|live phrase)", js, re.I))
     check("c. Phase 2/3 in Deep: Personal + Google answered as Private (no Send, no Claude), fix-it runs on the snapshot's time with the bot light's pure checks",
@@ -149,15 +161,38 @@ def aether_retired():
           "../aether/" not in rooms and "../aether/" not in more and re.search(r'href="https://claude\.ai/artifact/[A-Za-z0-9]+"[^>]*>.*?JARVIS Deep', more, re.S))
 
 
+def brain_node():
+    r = subprocess.run(["node", os.path.join("tests", "test_jarvis_deep_brain.mjs")], capture_output=True, text=True, timeout=120, cwd=ROOT)
+    bad = [x for x in r.stdout.splitlines() if x.startswith("FAIL")]
+    check("f. the desk, the brain, his apps, memory and voice in node: " + (r.stdout.strip().splitlines() or ["no output"])[-1], r.returncode == 0 and not bad, "\n".join(bad)[:800] or r.stderr[-400:])
+
+
 def build_offline():
     out = tempfile.mkdtemp(prefix="jdeep-test-")
     r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "jarvis_deep.py"), out, "--offline"], capture_output=True, text=True, timeout=600, cwd=ROOT)
-    ok = r.returncode == 0 and all(os.path.isfile(os.path.join(out, f)) for f in ("jarvis-deep.html", "snapshot.json", "know.json"))
-    check("e. --build: an offline build writes the page, the snapshot and the docs", ok, (r.stdout + r.stderr)[-400:])
-    if ok:
-        h = open(os.path.join(out, "jarvis-deep.html"), encoding="utf-8").read()
-        check("e. --build: the page carries the bundle (the deep brain + the live model) and the config, no ?v= imports left",
-              '<script type="module">' in h and "window.JARVIS_DEEP_CFG = {" in h and "searchKnow" not in h[:2000] and not re.search(r"from\"\.[^\"]*\?v=", h))
+    pg = os.path.join(out, "page")
+    ok = r.returncode == 0 and all(os.path.isfile(os.path.join(pg, f)) for f in ("index.html", "snapshot.json", "know.json", "data/index.json", "data/find.json"))
+    check("e. --build: an offline build writes the page, the snapshot, the docs and the dashboards' data", ok, (r.stdout + r.stderr)[-400:])
+    if not ok:
+        return
+    h = open(os.path.join(pg, "index.html"), encoding="utf-8").read()
+    check("e. --build: the page carries the bundle and the config, no ?v= imports left",
+          '<script type="module">' in h and "window.JARVIS_DEEP_CFG = {" in h and not re.search(r"from\"\.[^\"]*\?v=", h))
+    ix = json.load(open(os.path.join(pg, "data", "index.json"), encoding="utf-8"))
+    pub = json.load(open(os.path.join(out, "publish.json"), encoding="utf-8"))
+    miss = [f["src"] for f in ix["files"].values() if not os.path.isfile(os.path.join(pg, f["src"]))]
+    lost = [f for d in ix["dashboards"] for f in d["files"] if f not in ix["files"]]
+    check("e. --build: every dashboard's files are in the folder", len(ix["dashboards"]) >= 40 and not miss and not lost, (len(ix["dashboards"]), miss[:3], lost[:3]))
+    check("e. --build: publish.json lists every file once (at most 256) and they exist", 5 < len(pub["files"]) <= 256
+          and len({f["as"] for f in pub["files"]}) == len(pub["files"]) == sum(len(F) for _b, _d, F in os.walk(pg)) and all(os.path.isfile(f["path"]) for f in pub["files"]), len(pub["files"]))
+    text = "".join(open(os.path.join(b, f), encoding="utf-8").read() for b, _d, F in os.walk(pg) for f in F if f.endswith(".json"))
+    check("e. --build: no hidden bot and no email address in the data", not re.search(r"blitz", text, re.I) and not re.search(r"[\w.]+@(gmail|icloud|yahoo|outlook|hotmail)\.com", text, re.I))
+    r = subprocess.run(["node", os.path.join("tests", "test_jarvis_deep_page.cjs"), pg], capture_output=True, text=True, timeout=240, cwd=ROOT)
+    if "Cannot find module 'playwright'" in r.stderr:
+        print("  (screen test skipped: node has no playwright here)")
+        return
+    bad = [x for x in r.stdout.splitlines() if x.startswith("FAIL")]
+    check("e. --build: the screen with a mock Claude: " + (r.stdout.strip().splitlines() or ["no output"])[-1], r.returncode == 0 and not bad, "\n".join(bad)[:800] or r.stderr[-400:])
 
 
 if __name__ == "__main__":
@@ -165,6 +200,7 @@ if __name__ == "__main__":
     builder()
     page_static()
     aether_retired()
+    brain_node()
     if "--build" in sys.argv:
         build_offline()
     AK.finish()
