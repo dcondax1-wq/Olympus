@@ -5,7 +5,7 @@ const { chromium } = require('playwright'); const http = require('http'), fs = r
 const A = {}; process.argv.slice(2).forEach((v, i, a) => { if (v.startsWith('--')) A[v.slice(2)] = a[i + 1] && !a[i + 1].startsWith('--') ? a[i + 1] : true; });
 const WEB = path.resolve(A.web || 'tools/web_public'), OUT = A.out || 'shots'; fs.mkdirSync(OUT, { recursive: true });
 const MAP = { jarvis: 'more' }; const pages = String(A.pages || 'home,trading,data,jarvis,planner,money,agency,personal').split(',');
-const T = { html: 'text/html', js: 'text/javascript', mjs: 'text/javascript', css: 'text/css', json: 'application/json', webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg', svg: 'image/svg+xml', mp4: 'video/mp4', woff2: 'font/woff2', webmanifest: 'application/json' };
+const T = { html: 'text/html', js: 'text/javascript', mjs: 'text/javascript', css: 'text/css', json: 'application/json', webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg', svg: 'image/svg+xml', mp4: 'video/mp4', webm: 'video/webm', woff2: 'font/woff2', webmanifest: 'application/json' };
 const LIVE = 'https://dcondax1-wq.github.io/';
 const srv = http.createServer(async (q, r) => {
   let p = decodeURIComponent(q.url.split('?')[0]).slice(1); let f = path.join(WEB, p); if (!f.startsWith(WEB)) { r.writeHead(403); return r.end(); }
@@ -13,6 +13,9 @@ const srv = http.createServer(async (q, r) => {
   let b; try { b = fs.readFileSync(f); } catch (e) {
     if (A.live && /\.json$/.test(p)) { try { const x = await fetch(LIVE + p); if (x.ok) b = Buffer.from(await x.arrayBuffer()); } catch (e2) { /* */ } }
     if (!b) { r.writeHead(404); return r.end(); } }
+  if (/\.mp4$/.test(p)) { const k = path.join(require('os').tmpdir(), 'hs-vp9-' + b.length + '-' + p.replace(/\W/g, '_') + '.webm');   // this Chromium has no H.264: play a VP9 copy
+    if (!fs.existsSync(k)) await new Promise(z => require('child_process').execFile('ffmpeg', ['-v', 'error', '-y', '-i', f, '-an', '-vf', 'scale=804:-2', '-c:v', 'libvpx-vp9', '-deadline', 'realtime', '-cpu-used', '7', '-b:v', '5M', k], z));
+    if (fs.existsSync(k)) { b = fs.readFileSync(k); f = 'x.webm'; } }
   const h = { 'content-type': T[f.split('.').pop()] || 'application/octet-stream', 'accept-ranges': 'bytes' }; const m = /bytes=(\d+)-(\d*)/.exec(q.headers.range || '');
   if (m) { const s = +m[1], e = m[2] ? +m[2] : b.length - 1; r.writeHead(206, { ...h, 'content-range': `bytes ${s}-${e}/${b.length}` }); r.end(b.subarray(s, e + 1)); } else { r.writeHead(200, h); r.end(b); }
 });

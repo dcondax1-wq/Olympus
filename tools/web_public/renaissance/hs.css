@@ -35,7 +35,8 @@ html[data-hs="personal"][data-scheme="light"] { --hs-acc: #0B6F63; }
 .hs-view { position: absolute; inset: 0; z-index: -1; }
 .hs-view > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; border: 0; }
 .hs-hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 38%; z-index: -1; pointer-events: none; background: linear-gradient(to bottom, transparent, var(--hs-bg)); }
-html[data-hs][data-scheme="light"] .hs-hero::after { height: 16%; }
+html[data-hs][data-scheme="light"] .hs-hero::after { display: none; }
+html[data-hs][data-scheme="light"] .hs-hero { border-radius: 0 0 28px 28px; }   /* light: a clean cut; black fading into white is a grey smear */
 /* top line: back (not on Home), name, theme button. 44 px taps */
 .hs-top { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 6px); left: var(--hs-gut); right: var(--hs-gut); display: flex; align-items: center; gap: 12px; min-height: 48px; }
 .hs-top h1 { font: 600 17px/1.2 var(--hs-font); letter-spacing: -.01em; margin-right: auto; }
