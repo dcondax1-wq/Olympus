@@ -76,7 +76,7 @@ calls.length = 0;
 r = await J.ask('my calendar this week');
 check('a. "no data here" (answers.js nodata) lets the brain try; the brain\'s "pardon me" then keeps the dashboards\' line', r.src === 'search' || (r.src === 'answers' && /No calendar/.test(r.text)), { r, calls });
 r = await J.ask('a mystery question');
-check('a. the brain\'s "pardon me" = the closest pages instead (answers.js search)', r.src === 'search' && /Closest/.test(r.text) && r.links.length === 1, r);
+check('a. the brain\'s "pardon me" = "not in your files" and the closest page as a link, never a dump of hits (12-25)', r.src === 'search' && /not in your files/.test(r.text) && !/Closest matches/.test(r.text) && r.links.length === 1, r);
 r = await J.ask('what did we test about vwap');
 check('a. no key: a research question gets the research hits (even with no page link), not the "connect the AI" line', r.src === 'search' && /VWAP/.test(r.text), r);
 r = await J.ask('blorp zzz qqq');
