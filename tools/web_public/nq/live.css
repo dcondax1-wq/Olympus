@@ -198,3 +198,9 @@ main[data-live="1"] .lv-dot { background: var(--mint); box-shadow: none; }
 .lv-note:empty { display: none; }
 @keyframes nowPulse { 0%, 100% { box-shadow: none; } 50% { box-shadow: none; } }   /* draws nothing: kept for its test */
 #acctLast { margin: 0 2px 10px; }
+#pcFold .ox-tl, #pcFold .ox-ti, #pcFold .ox-eklab, #pcFold .ox-eklab *, #pcFold .ox-cklab span { font-size: 13px; line-height: 16px; }
+/* the log when nothing may move (reduced motion / a light phone): a plain list, not one line cut at the edge */
+#pcFold .ox-tick:has(.ox-tt:not(.ox-step)){height:auto!important;align-items:flex-start;padding:10px}
+#pcFold .ox-tick:has(.ox-tt:not(.ox-step)) .ox-tv{height:auto;-webkit-mask-image:none;mask-image:none}
+#pcFold .ox-tt:not(.ox-step){display:flex;flex-direction:column;align-items:flex-start;gap:8px;height:auto;padding:0;white-space:normal}
+#pcFold .ox-tt:not(.ox-step) .ox-ti{line-height:18px;overflow-wrap:anywhere}
