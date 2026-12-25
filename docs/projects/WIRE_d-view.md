@@ -13,3 +13,7 @@ Research, Goals and The market are worlds of their own (the registry keeps resea
 Needs `intel/core.js` + `intel/metrics.js` beside it (imported as `./core.js?v=1`).
 
 Open: not run on a real iPhone (software rendering only here); it lowers its own resolution when frames are slow. Past days are kept per area, not per hub, so hubs share their area's light when looking back.
+
+The giant (`renaissance/hubs/giant.html`, on pc) is on the map in The market, drawn as a small person of light. `intel/registry.json` has no row for it yet, so observatory.js carries a stand-in
+(`GIANT`), used only until the row exists. Until then the map counts one hub more than the Data page. Row to add: id `giant`, cat `market`, state `live`, layout `film`, href `renaissance/hubs/giant.html`.
+Its file `renaissance/hubs/giant/brain.json` is not in sources.json either, so its light is the neutral "no date" one.

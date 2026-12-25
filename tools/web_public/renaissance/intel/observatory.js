@@ -65,6 +65,9 @@ export async function reads(reg, core) {
   return { hubs: out, own: [...own.values()] };
 }
 
+// opened tonight (owner 12-25). Used only until registry.json has its own row for it
+const GIANT = { id: 'giant', cat: 'market', name: 'The giant', line: 'What we know about order flow, as a person of light', state: 'live', needs: '', metrics: [], links: ['brain', 'dataroom'], href: 'renaissance/hubs/giant.html' };
+
 export function build(reg, src, ev, nowMs, rd) {
   const now = nowMs || Date.now(), files = new Map();
   const file = (f, o) => { files.set(f, { file: f, label: f, at: null, maxH: 48, by: '', private: false, used: true, hubs: [], ...o }); };
@@ -72,7 +75,8 @@ export function build(reg, src, ev, nowMs, rd) {
   for (const [f, j, n] of [['renaissance/intel/events.json', ev, 'Event history'], ['renaissance/intel/sources.json', src, 'Dates of every file']]) if (!files.has(f) && j && j.built) file(f, { label: n, at: ms(j.built), maxH: 48 });
   for (const o of (rd && rd.own) || []) file(o.id, { label: o.name, at: ms(o.at), maxH: 72, private: true, used: o.used });
   const cats = new Map(list(reg, 'categories').map((c) => [c.id, c]));
-  const all = list(reg, 'hubs').filter((x) => x && x.id), hubs = all.filter((x) => x.id !== 'observatory').map((x) => ({
+  const all = list(reg, 'hubs').filter((x) => x && x.id); if (all.some((x) => x.cat === 'market') && !all.some((x) => x.id === 'giant')) all.push(GIANT);
+  const hubs = all.filter((x) => x.id !== 'observatory').map((x) => ({
     id: String(x.id), name: String(x.name || x.id), line: String(x.line || ''), needs: String(x.needs || ''), state: STATES[x.state] ? x.state : 'planned', area: areaOf(x.id, x.cat), href: x.href || '', goes: x.links || [], files: [], last: null,
   }));
   const hub = new Map(hubs.map((x) => [x.id, x]));
@@ -151,20 +155,20 @@ uniform mat4 VP;uniform vec2 res;uniform float T,px;uniform vec4 LK[64];uniform 
 vec3 cur(float t,out float env){vec3 a=mix(p0.xyz,p1.xyz,t),b=mix(p1.xyz,p2.xyz,t),c=mix(a,b,t),d=normalize(b-a+1e-5);vec3 n=normalize(cross(d,vec3(.31,.2,.93))),m=cross(d,n);env=pow(sin(3.14159*t),.8);
 float an=p1.w*6.28+t*4.4*(mod(p1.w*7.,2.)<1.?1.:-1.)+T*.10;float w=p2.w*env*(.75+.25*sin(T*.23+p1.w*40.+t*5.));return c+(n*cos(an)+m*sin(an))*w;}
 void main(){int s=gl_VertexID>>1;float side=float(gl_VertexID&1)*2.-1.;float t=float(s)/seg,e;vec4 k=LK[int(p0.w)];vec3 a=cur(t,e),b=cur(t+.012,e);vec4 A=VP*vec4(a,1.),B=VP*vec4(b,1.);
-vec2 d=(B.xy/B.w-A.xy/A.w)*res;d=length(d)>1e-6?normalize(d):vec2(1,0);float w=(ca.w+k.z*.5)*px*clamp(10./A.w,.55,2.2);w=max(w,1.4);A.xy+=vec2(-d.y,d.x)*side*w/res*A.w*2.;if(A.w<.3)A=vec4(2,2,2,1);
-gl_Position=A;v=side;t0=t;sd=p1.w;fl=k.y;col=mix(ca.rgb,cb.rgb,t)*k.x;cut=smoothstep(.3,2.2,A.w);}`;
+vec2 d=(B.xy/B.w-A.xy/A.w)*res;d=length(d)>1e-6?normalize(d):vec2(1,0);float w=ca.w*px*clamp(10./A.w,.6,1.7);w=max(w,1.15);A.xy+=vec2(-d.y,d.x)*side*w/res*A.w*2.;if(A.w<.3)A=vec4(2,2,2,1);
+gl_Position=A;v=side;t0=t;sd=p1.w;fl=k.y;float mid=smoothstep(0.,.34,t)*smoothstep(1.,.66,t);col=mix(mix(ca.rgb,cb.rgb,step(.5,t)),vec3(.60,.50,1.),.30+.62*mid)*k.x;cut=smoothstep(.3,2.2,A.w);}`;
 const F_RB = HEAD + `in vec3 col;in float v,t0,sd,fl,cut;out vec4 o;uniform float T;void main(){float g=exp(-v*v*3.4);float ends=smoothstep(0.,.10,t0)*smoothstep(1.,.90,t0);
 float x=fract(t0*.62-T*(.040+.026*fract(sd*13.))-sd*3.7);float head=smoothstep(.972,.997,x)*smoothstep(1.,.998,x);float tail=pow(x,20.)*.62;float p=(head*1.5+tail)*fl*step(.42,fract(sd*17.));
-o=vec4(col*g*cut*ends*(.17*(.35+.65*fract(sd*29.))+p*1.55)+vec3(.9,.85,1.)*head*p*g*ends*cut*length(col)*.42,0.);}`;
+o=vec4(col*g*cut*ends*(.22*(.25+.95*pow(fract(sd*29.),2.))+p*1.7)+vec3(.9,.85,1.)*head*p*g*ends*cut*length(col)*.42,0.);}`;
 // orbits
 const V_RG = HEAD + `layout(location=0) in vec4 a;layout(location=1) in vec4 b;layout(location=2) in vec4 c;layout(location=3) in vec4 col;uniform mat4 VP;uniform vec2 res;uniform float px,seg;uniform vec4 LK[64];out vec4 k;out float v;
 void main(){int s=gl_VertexID>>1;float side=float(gl_VertexID&1)*2.-1.,t=float(s)/seg*6.28319;vec3 p=a.xyz+b.xyz*cos(t)+c.xyz*sin(t),q=a.xyz+b.xyz*cos(t+.03)+c.xyz*sin(t+.03);vec4 A=VP*vec4(p,1.),B=VP*vec4(q,1.);
-vec2 d=(B.xy/B.w-A.xy/A.w)*res;d=length(d)>1e-6?normalize(d):vec2(1,0);float w=max(.75*px,1.3);A.xy+=vec2(-d.y,d.x)*side*w/res*A.w*2.;v=side;float f=LK[int(a.w)].w;k=vec4(col.rgb*f*(.45+.55*pow(.5+.5*cos(t-1.1),2.))*smoothstep(.4,2.,A.w),0.);if(A.w<.3)A=vec4(2,2,2,1);gl_Position=A;}`;
+vec2 d=(B.xy/B.w-A.xy/A.w)*res;d=length(d)>1e-6?normalize(d):vec2(1,0);float w=max(.75*px,1.3);A.xy+=vec2(-d.y,d.x)*side*w/res*A.w*2.;v=side;float f=LK[int(a.w)].w;k=vec4(mix(col.rgb,vec3(.60,.52,1.),.5)*f*(.45+.55*pow(.5+.5*cos(t-1.1),2.))*smoothstep(.4,2.,A.w),0.);if(A.w<.3)A=vec4(2,2,2,1);gl_Position=A;}`;
 const F_RG = HEAD + 'in vec4 k;in float v;out vec4 o;void main(){o=vec4(k.rgb*exp(-v*v*3.),0.);}';
 // worlds: a dark polished sphere lit by the middle
 const V_BD = HEAD + `layout(location=0) in vec4 a;layout(location=1) in vec4 b;layout(location=2) in vec4 c;uniform mat4 VP;uniform vec3 R,U;out vec2 q;flat out vec3 C;flat out vec4 I,A;void main(){q=vec2(float(gl_VertexID&1),float(gl_VertexID>>1))*2.-1.;q*=2.;C=a.xyz;A=b;I=c;gl_Position=VP*vec4(a.xyz+(R*q.x+U*q.y)*a.w,1.);}`;
 const F_BD = HEAD + NOISE + `in vec2 q;flat in vec3 C;flat in vec4 I,A;out vec4 o;uniform vec3 R,U,eye;uniform float T;
-void main(){float r=length(q),aa=fwidth(r)*1.2;vec3 V=normalize(eye-C),L=normalize(-C);vec3 ac=A.rgb;float st=I.x,seed=A.w;
+void main(){float r=length(q),aa=fwidth(r)*1.2;vec3 V=normalize(eye-C),L=normalize(-C);vec3 ac=A.rgb;float st=I.x,seed=A.w;ac=mix(ac,vec3(.58,.48,.98)*(.35+.9*dot(ac,vec3(.3,.5,.2))),.42);
 float sideL=dot(normalize(R*q.x+U*q.y+V*.25),L)*.5+.5;float glow=(exp(-(max(r,1.)-1.)*7.5)*.34+exp(-(max(r,1.)-1.)*2.6)*.06)*(.10+st)*(.12+pow(sideL,1.6)*1.25)*smoothstep(2.,1.3,r);
 vec3 outc=ac*glow;float in_=1.-smoothstep(1.-aa,1.+aa*.2,r);vec3 col=vec3(0.);if(in_>0.){float z=sqrt(max(0.,1.-r*r));vec3 n=normalize(R*q.x+U*q.y+V*z);
 float s=T*.035+seed;vec3 m=vec3(n.x*cos(s)-n.z*sin(s),n.y,n.x*sin(s)+n.z*cos(s));float w=fbm(m*vec3(2.2,4.2,2.2)+seed*7.);float f=fbm(m*vec3(3.,9.,3.)+w*2.4+seed);float g2=ns(m*34.+seed);float fine=fbm(m*vec3(13.,24.,13.)+w*3.);f=f+(fine-.47)*.34;
@@ -191,9 +195,15 @@ c*=(.16+.90*st)*(1.+fl*.6);float da=dot(u,normalize(vec2(.62,.78)));float dia=ex
 vec3 b=vec3(.0004,.0003,.0008);float z=sqrt(max(0.,1.-r*r));b+=vec3(.36,.18,.95)*pow(1.-z,6.)*.16*(.3+st);b+=vec3(.95,.86,1.)*exp(-abs(r-1.)*70.)*.35*(.2+st);
 o=vec4(mix(c,b,in_),in_);}`;
 // hubs: a light when it has data, a hollow ring when it waits
-const V_HB = HEAD + `layout(location=0) in vec4 a;layout(location=1) in vec4 b;layout(location=2) in vec4 k;uniform mat4 VP;uniform float px;out vec4 c;out vec3 K;void main(){vec4 g=VP*vec4(a.xyz,1.);gl_Position=g;float s=k.x*clamp(15./max(g.w,.5),.9,2.3);gl_PointSize=clamp(s*px*17.,9.*px,140.*px);c=b;K=vec3(k.y,k.z,0.);c.rgb*=smoothstep(.5,1.6,g.w);}`;
-const F_HB = HEAD + `in vec4 c;in vec3 K;out vec4 o;void main(){vec2 q=gl_PointCoord*2.-1.;float r=length(q);if(r>1.)discard;float w=fwidth(r);vec3 col;float al=0.;
+const V_HB = HEAD + `layout(location=0) in vec4 a;layout(location=1) in vec4 b;layout(location=2) in vec4 k;uniform mat4 VP;uniform float px;out vec4 c;out vec3 K;void main(){vec4 g=VP*vec4(a.xyz,1.);gl_Position=g;float s=k.x*clamp(15./max(g.w,.5),.9,2.3);gl_PointSize=clamp(s*px*17.,9.*px,230.*px);c=b;K=vec3(k.y,k.z,0.);c.rgb*=smoothstep(.5,1.6,g.w);}`;
+const F_HB = HEAD + `in vec4 c;in vec3 K;out vec4 o;float sg(vec2 p,vec2 a,vec2 b){vec2 e=b-a;return length(p-a-e*clamp(dot(p-a,e)/dot(e,e),0.,1.));}void main(){vec2 q=gl_PointCoord*2.-1.;float r=length(q);if(r>1.)discard;float w=fwidth(r);vec3 col;float al=0.;
 if(K.x<.5){float core=1.-smoothstep(.13-w,.13+w,r);col=mix(c.rgb,vec3(1.),.55)*core*(.55+1.6*c.a)+c.rgb*(exp(-r*r*20.)*.70+exp(-r*5.5)*.16*(1.-r))*c.a*1.25;al=core*.9;}
+else if(K.x>1.5){vec2 p=vec2(abs(q.x),-q.y);float d=length((p-vec2(0.,.60))*vec2(1.18,1.))-.070;d=min(d,sg(p,vec2(0.,.52),vec2(0.,.44))-.030);
+float ty=clamp((p.y+.02)/.44,0.,1.);d=min(d,max(p.x-mix(.078,.150,ty*ty),max(p.y-.43+p.x*.32,-p.y-.03)));
+d=min(d,sg(p,vec2(.135,.36),vec2(.215,.14))-.032);d=min(d,sg(p,vec2(.215,.14),vec2(.315,.20))-.022);d=min(d,sg(p,vec2(.050,.0),vec2(.098,-.30))-mix(.052,.036,clamp(-p.y/.3,0.,1.)));d=min(d,sg(p,vec2(.098,-.30),vec2(.125,-.62))-.027);
+float fill=smoothstep(w,-w,d),k=max(w*1.1,.007);float nv=exp(-p.x/k)*step(-.02,p.y)*step(p.y,.6);nv+=.75*exp(-min(sg(p,vec2(0.,.38),vec2(.135,.36)),min(sg(p,vec2(.135,.36),vec2(.215,.14)),sg(p,vec2(.215,.14),vec2(.315,.20))))/k);nv+=.75*exp(-min(sg(p,vec2(0.,.0),vec2(.098,-.30)),sg(p,vec2(.098,-.30),vec2(.125,-.62)))/k);
+float rb=abs(fract((p.y+p.x*.5)*20.)-.5)/20.;nv+=.38*exp(-(.025-rb)/k)*step(.16,p.y)*step(p.y,.36)*step(p.x,.115)*smoothstep(.02,.008,w);
+col=vec3(.030,.014,.085)*fill+vec3(.52,.34,1.)*fill*exp(d*26.)*.34+vec3(.84,.78,1.)*(exp(-abs(d)/k)*.55+min(nv,1.)*fill*.62)+vec3(.40,.20,1.)*exp(-max(d,0.)*13.)*.13*(1.-r)*(1.-fill);col+=vec3(1.,.96,1.)*(exp(-dot(p-vec2(0.,.33),p-vec2(0.,.33))*900.)+.6*exp(-dot(p-vec2(0.,.62),p-vec2(0.,.62))*700.))*1.2;col*=.55+c.a;al=fill*.85;}
 else{float ring=smoothstep(w*2.2,0.,abs(r-.20));col=mix(c.rgb,vec3(.62,.60,.72),.55)*ring*(.40+c.a*.4);al=(1.-smoothstep(.20,.20+w,r))*.6;}
 float sel=smoothstep(w*2.4,0.,abs(r-.40-.02*K.y))*K.y;col+=vec3(.95,.9,1.)*sel*.9;o=vec4(col,al);}`;
 const F_DN = HEAD + 'in vec2 uv;out vec4 o;uniform sampler2D A;uniform vec2 tx;uniform float first;vec3 g(vec2 d){return texture(A,uv+d*tx).rgb;}void main(){vec3 c=g(vec2(0))*.125+(g(vec2(-1,-1))+g(vec2(1,-1))+g(vec2(-1,1))+g(vec2(1,1)))*.125+(g(vec2(-2,-2))+g(vec2(2,-2))+g(vec2(-2,2))+g(vec2(2,2)))*.03125+(g(vec2(0,-2))+g(vec2(0,2))+g(vec2(2,0))+g(vec2(-2,0)))*.0625;if(first>.5){float m=max(c.r,max(c.g,c.b));c*=smoothstep(.10,1.15,m);c=min(c,vec3(5.));}o=vec4(c,1.);}';
@@ -341,8 +351,8 @@ function start() {
     M.links.slice(0, 60).forEach((l, li) => {
       const i = AIX[l.a], j = AIX[l.b], P0 = G.pos[i], P2 = G.pos[j]; l.i = i; l.j = j; const dir = nrm(add(P2, P0, -1)), a0 = add(P0, dir, N[i].r * 0.96), a2 = add(P2, dir, -N[j].r * 0.96);
       let mid = mul(add(a0, a2), 0.5); const d = len(add(P2, P0, -1)); if (i && j) { const o = len(mid) < 0.3 ? nrm(cross(dir, [0, 0, 1])) : nrm(mid); mid = add(mid, o, clamp(2.7 - len(mid), 0.25, 2.0)); } else mid = add(mid, nrm(cross(dir, [0.2, 0.1, 1])), d * 0.16);
-      l.mid = mid; const n = clamp(4 + Math.round(l.files.length * 1.2), 5, sky.lite ? 7 : 11);
-      for (let s = 0; s < n; s++) lk.push(...a0, li, ...mid, LR(), ...a2, (0.05 + 0.21 * Math.sqrt(LR())) * Math.min(1, d / 3.4), ...N[i].c, s === 0 ? 0.95 : 0.55, ...N[j].c, 0);
+      l.mid = mid; const n = clamp(8 + l.files.length * 2, 10, sky.lite ? 10 : 18);
+      for (let s = 0; s < n; s++) lk.push(...a0, li, ...mid, LR(), ...a2, (0.05 + 0.21 * Math.sqrt(LR())) * Math.min(1, d / 3.4), ...N[i].c, s % 6 === 0 ? 0.85 : 0.42, ...N[j].c, 0);
     });
     G.linksV = sky.vao([[lk, [4, 4, 4, 4, 4], 1]], lk.length / 20); G.nearV = sky.vao([[new Array(20).fill(0), [4, 4, 4, 4, 4], 1]], 0);
   }
@@ -355,7 +365,7 @@ function start() {
     goal.off = ((dock - top) / H);
     if (goal.free) return;
     if (!focus) { goal.t = [0, wide ? -0.12 : -0.24, 0]; goal.d = homeD(); }
-    else { const a = M.areas[focus.i]; goal.t = G ? G.pos[focus.i].slice() : a.p; const r = a.reach * (focus.i ? 1.16 : 1.12); goal.d = Math.max(r * 1.02 / (free.h / H) / TANF, (r + (focus.i ? 0.12 : 0.2)) / (TANF * free.w / H)); }
+    else { const a = M.areas[focus.i]; goal.t = G ? G.pos[focus.i].slice() : a.p; const r = a.reach * (focus.i ? 1.16 : 1.12); goal.d = Math.max(r * 1.02 / (free.h / H) / TANF, (r + (focus.i ? 0.12 : 0.2)) / (TANF * free.w / H)); const q = pick && G && G.hubs.find((x) => x.h === pick); if (q) { goal.t = add(goal.t, add(hubPos(q), goal.t, -1), 0.5); goal.d *= 0.74; } }
   }
   function settle() { fit(); for (const k of ['yaw', 'pitch', 'd', 'off', 'ox']) cam[k] = goal[k]; cam.t = goal.t.slice(); vel.yaw = vel.pitch = 0; if (M) M.areas.forEach((a, i) => { glow[i] = areaLight(M, a, now()).v; }); past = T === Infinity ? 0 : 1; dirty = true; }
   function resize() {
@@ -404,7 +414,7 @@ function start() {
     for (const x of G.hubs) { const p = hubPos(x); x.p = p; const w = dot(F, p) + e[2]; x.w = w; const c = dot(F, G.pos[x.i]) + e[2]; per[x.i][w > c ? 0 : 1].push(x); }
     M.areas.forEach((a, i) => {
       const w = dot(F, G.pos[i]) + e[2], foc = focus && focus.i === i;
-      [0, 1].forEach((side) => { const q = per[i][side]; q.sort((x, y) => y.w - x.w); for (const x of q) { const v = hubLight(M, x.h, t), ring = v <= 0; hv.push(...x.p, 1, ...a.c, ring ? 0.35 : v * (focus && !foc ? 0.4 : 1), foc ? 1.05 : i ? 0.80 : 0.95, ring ? 1 : 0, pick && pick.id === x.h.id ? 1 : 0, 0); } ord.push({ k: 'h', w: w + (side ? -0.5 : 0.5) * a.reach, o: off, n: q.length }); off += q.length; });
+      [0, 1].forEach((side) => { const q = per[i][side]; q.sort((x, y) => y.w - x.w); for (const x of q) { const v = hubLight(M, x.h, t), ring = v <= 0; hv.push(...x.p, 1, ...a.c, ring ? 0.35 : v * (focus && !foc ? 0.4 : 1), (foc ? 1.05 : i ? 0.80 : 0.95) * (x.h.id === 'giant' ? (pick === x.h ? 4.2 : 2.4) : 1), ring ? 1 : x.h.id === 'giant' ? 2 : 0, pick && pick.id === x.h.id && x.h.id !== 'giant' ? 1 : 0, 0); } ord.push({ k: 'h', w: w + (side ? -0.5 : 0.5) * a.reach, o: off, n: q.length }); off += q.length; });
       if (!i) ord.push({ k: 'core', w }); else if (w > 0.3) ord.push({ k: 'body', w, d: [...G.pos[i], a.r, ...a.c, i * 1.37, glow[i] * (focus && !foc ? 0.45 : 1), a.hubs.length ? (a.live + a.partial * 0.5) / a.hubs.length : 0, Math.min(1, spark[i]) * 0.5, 0] });
     });
     ord.sort((x, y) => y.w - x.w); G.order = ord; sky.put(G.hv, hv, off);
@@ -440,8 +450,9 @@ function start() {
     for (const x of near) {
       const g = hubTags.get(x.h.id), p = proj(x.p); if (!g.w) { g.b.hidden = false; g.w = g.b.offsetWidth; g.h = g.b.offsetHeight; }
       // try under, over, then beside the light; the first free place wins
-      let done = null; for (const [dx, dy] of [[-g.w / 2, 5], [-g.w / 2, -g.h - 5], [9, -g.h / 2], [-g.w - 9, -g.h / 2]]) { const X = clamp(p[0] + dx, 6, W - g.w - 6), Y = p[1] + dy, r = [X + 3, Y + 12, X + g.w - 3, Y + g.h - 12]; if (Y < topY - 8 || Y + g.h > botY + 10 || hit(r)) continue; done = [X, Y, r]; break; }
-      if (!done || p[2] < 0.3) continue; used.push(done[2], [p[0] - 5, p[1] - 5, p[0] + 5, p[1] + 5]); keep.add(x.h.id); if (!g.on) { g.on = true; g.b.hidden = false; g.b.tabIndex = 0; } g.b.style.opacity = 1; g.b.style.pointerEvents = ''; g.b.classList.toggle('is-pick', x.h === pick); g.b.style.transform = `translate3d(${done[0].toFixed(1)}px,${done[1].toFixed(1)}px,0)`;
+      const ft = x.h.id === 'giant' ? clamp(15 / Math.max(p[2], 0.5), 0.9, 2.3) * 17 * 1.05 * (pick === x.h ? 4.2 : 2.4) * 0.33 - 8 : 5;
+      let done = null; for (const [dx, dy] of [[-g.w / 2, ft], [-g.w / 2, -g.h - ft], [9, -g.h / 2], [-g.w - 9, -g.h / 2]]) { const X = clamp(p[0] + dx, 6, W - g.w - 6), Y = p[1] + dy, r = [X + 3, Y + 12, X + g.w - 3, Y + g.h - 12]; if (Y < topY - 8 || Y + g.h > botY + 10 || hit(r)) continue; done = [X, Y, r]; break; }
+      if (!done || p[2] < 0.3) continue; used.push(done[2], ft > 5 ? [p[0] - ft * 0.55, p[1] - ft - 6, p[0] + ft * 0.55, p[1] + ft + 6] : [p[0] - 5, p[1] - 5, p[0] + 5, p[1] + 5]); keep.add(x.h.id); if (!g.on) { g.on = true; g.b.hidden = false; g.b.tabIndex = 0; } g.b.style.opacity = 1; g.b.style.pointerEvents = ''; g.b.classList.toggle('is-pick', x.h === pick); g.b.style.transform = `translate3d(${done[0].toFixed(1)}px,${done[1].toFixed(1)}px,0)`;
     }
     for (const [id, g] of hubTags) if (g.on && !keep.has(id)) { g.on = false; g.b.style.opacity = 0; g.b.style.pointerEvents = 'none'; g.b.tabIndex = -1; }
   }
@@ -506,7 +517,7 @@ function start() {
         const x = pick; el.append(h('div', { class: 'ob-head' }, h('div', {}, h('p', { class: 'ob-kick', text: a.name }), h('h2', { text: x.name })), h('span', { class: 'ob-state st-' + x.state, text: STATES[x.state] }), back));
         if (x.line) el.append(h('p', { class: 'ob-line', text: x.line }));
         if (x.needs && x.state !== 'live') el.append(h('p', { class: 'ob-needs', text: (/^needs/i.test(x.needs) ? '' : 'Still needs: ') + x.needs }));
-        el.append(h('a', { class: 'ob-go', href: hubHref(x), text: x.state === 'live' || x.state === 'partial' ? 'Open ' + x.name : 'See what it will show' }));
+        el.append(h('a', { class: 'ob-go', href: hubHref(x), text: x.state === 'live' || x.state === 'partial' ? 'Open ' + x.name.replace(/^The /, 'the ') : 'See what it will show' }));
         if (x.files.length) el.append(h('ul', { class: 'ob-src' }, x.files.slice(0, 4).map((f) => { const o = [...new Set(f.hubs.filter((q) => q !== x).map((q) => q.name))]; return h('li', {}, h('span', { text: f.label }), h('em', { class: fileLight(f, M.now) < 0.9 ? 'is-old' : '', text: f.private ? (f.used ? 'on this phone' : 'not used here yet') : f.at ? ago(M.now, f.at) + (fileLight(f, M.now) < 0.9 ? ', overdue' : '') : 'no date' }), o.length ? h('small', { text: 'also feeds ' + o.slice(0, 3).join(', ') + (o.length > 3 ? ` and ${o.length - 3} more` : '') }) : null); })));
         const goes = x.goes.map((id) => M.hub.get(id)).filter(Boolean); if (goes.length) el.append(h('p', { class: 'ob-last', text: 'Goes with' }), h('div', { class: 'ob-chips' }, goes.map((g) => { const c = chip(g); c.style.setProperty('--c', M.areas[AIX[g.area]].css); return c; })));
       } else {

@@ -29,7 +29,7 @@ if (fs.existsSync(real)) {
   globalThis.localStorage = globalThis.localStorage || { getItem: () => null, setItem() {} };
   const g = (n) => J(path.join(ROOT, WEB, 'intel', n)), core = (await import(path.join(ROOT, WEB, 'intel/core.js'))).default; core.io.json = async (p) => J(path.join(ROOT, 'tools/web_public', p)); core.io.store = () => null;
   const rd = await O.reads(g('registry.json'), core), r = O.build(g('registry.json'), g('sources.json'), g('events.json'), 0, rd);
-  ok(r.hubs.length >= 50 && !r.demo, 'the real registry reads'); ok(r.areas.every((a) => a.hubs.length), 'every world has hubs: ' + r.areas.filter((a) => !a.hubs.length).map((a) => a.id)); ok(r.links.length > 10, 'real threads: ' + r.links.length);
+  ok(r.hubs.length >= 50 && !r.demo, 'the real registry reads'); ok(r.areas.every((a) => a.hubs.length), 'every world has hubs: ' + r.areas.filter((a) => !a.hubs.length).map((a) => a.id)); ok(r.hub.get('giant') && r.hub.get('giant').href.endsWith('hubs/giant.html') && r.hubs.filter((x) => x.id === 'giant').length === 1, 'the giant is on the map, once'); ok(r.links.length > 10, 'real threads: ' + r.links.length);
   ok(r.files.filter((f) => f.private).every((f) => !f.used && O.fileLight(f, r.now) < 0.1), 'an empty phone lights nothing private');
   const un = [...new Set(Object.values(rd.hubs).flat())].filter((k) => !r.files.some((f) => f.file === k)); if (un.length) console.log('note: read by a hub but not dated in sources.json:', un.join(', '));
   console.log(`real: ${r.n.all} hubs (${r.n.live} live, ${r.n.partial} partly), ${r.files.filter((f) => f.hubs.length).length} files read, ${r.links.length} threads, ${r.days.length} days, ${r.events.length} headlines`);
