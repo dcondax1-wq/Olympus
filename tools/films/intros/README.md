@@ -8,6 +8,7 @@ Same free renderer family as `../ascent` (ISPC + C++ + Python, no paid tool, no 
 | `data.py` (points only) | a storm of light | every point finds its place: one thread per session | traded volume by time of day, up to 120 real NQ sessions, scaled |
 | `jarvis.py` + `gyro.ispc` | machined rings, glass core | six rings lock one by one, the core wakes | none |
 | `planner.py` + `dawn.ispc` | a night planet | first light; 24 hour marks come on along the horizon | none (the planet is made up) |
+| `street.py` + `street.ispc` | a hill street of small shops after rain | one shop opens, the whole street lights, it settles to the one that is next | none |
 | `money.py` + `coin.ispc` | a struck coin | it turns once, stands, one light crosses the engraving | none |
 
 1. `bash build.sh` (first time it also runs `../ascent/setup.sh`), then `export OUT=/some/scratch/folder`.
@@ -17,3 +18,7 @@ Same free renderer family as `../ascent` (ISPC + C++ + Python, no paid tool, no 
 
 Lessons: lamps at infinity flash a whole flat mirror at once, so give them a place (`coin.ispc` env); a camera that swings round needs its
 angle unwrapped or it goes the long way; bloom is a share of the picture size, so judge it at full size; near points must fade before the lens.
+
+`street.py` does not fade out: its last picture is the top of the Agency page. `street_hero.py still|loop|glow <assets>` makes that page's own
+files from the same frame (the still, an 8 s loop that starts where the film ends, and the light of each other window cut out of real
+renders so the page can switch them on one by one). `bash build.sh street` first.

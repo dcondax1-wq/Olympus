@@ -1,6 +1,6 @@
 /* The Agency home screen (renaissance/agency.html + agencybot.js), on the home-screen kit (hs.css). Home wave 12-25: the hero is a
    street of small shops at night, the deck under it is the one thing to do, the rest is rows and folds. Loaded by agency.html only.
-   Readable by rule: no text under 13 px, every tap 44 px, AA contrast, both themes. No @keyframes: the only motion is the card he moves. */
+   Readable by rule: no text under 13 px, every tap 44 px, AA contrast, both themes. The only motion is the card he moves. */
 
 /* the page's older tokens (modern.css: tab bar, side rail, ask box) follow the kit, so one black and one accent everywhere */
 html[data-hs="agency"][data-scheme] body.t-modern {
@@ -55,6 +55,7 @@ html[data-scheme="light"] .ab-deck { padding-top: 18px; }
 .ab-export .hs-quiet { text-align: center; }
 
 /* ---------- the three demo sites, large ---------- */
+.ab-page .hs-h a { padding: 15px 0; }
 .ab-shows { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 var(--hs-gut); margin: 0 calc(-1 * var(--hs-gut)); padding: 0 var(--hs-gut); scrollbar-width: none; }
 .ab-shows::-webkit-scrollbar { display: none; }
 .hs .ab-show { flex: 0 0 min(78vw, 340px); aspect-ratio: 4 / 5; scroll-snap-align: start; padding: 18px; }
