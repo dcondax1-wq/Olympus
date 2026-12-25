@@ -15,15 +15,15 @@
   }
   function build(o) {
     const { S, g, M, V, T, lay } = o, E = eye(lay, V, T, M), { X, Y, cam } = E, [L, top, R, bot] = lay.box, s = V.s, FH = lay.floor, vb = FH * 0.60, dz = FH * 0.83, dh = FH * 0.15;
-    const px = M.px(T), nx = Math.min(R - 2, X(Math.min(T, M.end))), ny = Y(px), { tf, w: w5 } = lod(E.pps), bw = E.pps * tf, all = M.bars(tf), key = M.day + tf;
+    const px = M.px(T), nx = Math.min(R - 2, X(Math.min(T, M.end))), ny = Y(px), lt = o.lamp == null ? T : Math.min(o.lamp, T), lx = o.lamp == null ? nx : Math.max(L, X(lt)), ly = o.lamp == null ? ny : Y(M.vw && M.px(lt)), { tf, w: w5 } = lod(E.pps), bw = E.pps * tf, all = M.bars(tf), key = M.day + tf;
     const i0 = Math.max(0, Math.floor((V.w0 - M.t0) / tf) - 1), i1 = Math.min(all.length, Math.ceil((Math.min(V.w1, T) - M.t0) / tf) + 1), dim = 1 - s;   // dim = how flat (exact) it is
     S.clear();
     // the room: each session has its own air, the present is the lamp
     const air = [[0.05, 0.09, 0.22], [0.10, 0.07, 0.24], [0.06, 0.13, 0.22]];
     M.sessions.forEach((q, k) => { const a = Math.max(L - 4, X(q[1])), b = Math.min(R, X(q[2])); if (b > a) { S.rect((a + b) / 2, (top + bot) / 2, (b - a) / 2, (bot - top) / 2, air[k], 0.30, { lit: 0.7 }); S.rect((a + b) / 2, FH / 2, (b - a) / 2, FH / 2, air[k], 0.22, { pl: 1, lit: 0.7 }); if (a > L) S.rect(a, (top + bot) / 2, 0.5, (bot - top) / 2, STEEL, 0.5, { lit: 0.3 }); } });
-    S.rect(nx, ny, 250, 230, [0.10, 0.19, 0.34], 0.42 + 0.2 * s, { st: 3, lit: 0, add: 1 }); S.rect(nx, 10, 230, 120, [0.10, 0.19, 0.34], 0.5, { pl: 1, st: 3, lit: 0, add: 1 });
+    S.rect(lx, ly, 250, 230, [0.10, 0.19, 0.34], 0.42 + 0.2 * s, { st: 3, lit: 0, add: 1 }); S.rect(lx, 10, 230, 120, [0.10, 0.19, 0.34], 0.5, { pl: 1, st: 3, lit: 0, add: 1 });
     // measures
-    const step = STEPS.find((q) => q * E.k >= 34) || 1000, tick = TIMES.find((q) => q * E.pps >= 66) || 21600, P0 = Math.ceil(E.lo / step) * step;
+    const step = STEPS.find((q) => q * E.k >= 34) || 1000, tick = TIMES.find((q) => q * E.pps >= (lay.W >= 900 ? 104 : 66)) || 21600, P0 = Math.ceil(E.lo / step) * step;
     for (let p = P0; p < E.hi; p += step) S.rect((L + R) / 2, Y(p), (R - L) / 2, 0.5, STEEL, 0.26, { lit: 0.5 });
     for (let t = Math.ceil(V.w0 / tick) * tick; t < V.w1; t += tick) { S.rect(X(t), (top + bot) / 2, 0.5, (bot - top) / 2, STEEL, 0.17, { lit: 0.5 }); S.rect(X(t), FH / 2, 0.5, FH / 2, STEEL, 0.3, { pl: 1, lit: 0.5 }); }
     S.rect((L + R) / 2, bot - 0.5, (R - L) / 2, 0.5, STEEL, 0.6, { lit: 0.6 }); S.rect((L + R) / 2, vb, (R - L) / 2, 0.5, STEEL, 0.5, { pl: 1, lit: 0.6 }); S.rect((L + R) / 2, dz, (R - L) / 2, 0.5, STEEL, 0.45, { pl: 1, lit: 0.6 });
@@ -48,7 +48,7 @@
     for (const b of vis) {
       const x = X(b.t) + bw / 2, up = b.c >= b.o, C = up ? ICE : VIO, yh = Y(b.h), yl = Y(b.l), yo = Y(b.o), yc = Y(b.c), hh = Math.max(0.6, Math.abs(yo - yc) / 2), rec = b.cells;
       if (foot && rec) { const agg = {}; let m = 1; for (const c of b.cells) { const z = Math.floor(c[0] / rs) * rs, a = agg[z] || (agg[z] = [z, 0, 0]); a[1] += c[1]; a[2] += c[2]; } for (const z in agg) m = Math.max(m, agg[z][1], agg[z][2]);
-        const cw = bw * 0.43, rh = Math.max(1, rs * E.k / 2 - 0.8), best = Object.keys(agg).reduce((a, z) => (!a || agg[z][1] + agg[z][2] > a[1] + a[2] ? agg[z] : a), null);
+        const cw = Math.min(66, bw * 0.43), rh = Math.max(1, rs * E.k / 2 - 0.8), best = Object.keys(agg).reduce((a, z) => (!a || agg[z][1] + agg[z][2] > a[1] + a[2] ? agg[z] : a), null);
         for (const z in agg) { const a = agg[z], y = Y(a[0] + rs / 2); S.rect(x - cw / 2 - 0.6, y, cw / 2, rh, [0.36, 0.20, 0.72], 0.10 + 0.42 * a[2] / m, { lit: 0.35 }); S.rect(x + cw / 2 + 0.6, y, cw / 2, rh, [0.10, 0.40, 0.66], 0.10 + 0.42 * a[1] / m, { lit: 0.35 });
           if (a[2] >= a[1] * 1.6 && a[2] > m * 0.3) S.rect(x - cw - 0.6, y, 1.3, rh, VIO, 1, { lit: 0 }); if (a[1] >= a[2] * 1.6 && a[1] > m * 0.3) S.rect(x + cw + 0.6, y, 1.3, rh, ICE, 1, { lit: 0 }); if (a === best) { S.rect(x, y, cw + 1, rh + 0.6, WHITE, 0.85, { st: 1, lit: 0 }); }
           cells.push([x, y, a[2], a[1], cw]); }
@@ -73,9 +73,9 @@
         const rd = (p) => (plan.about ? Math.round(p) : p); tags.push({ p: rd(plan.target), t: `+$${fn(plan.win)} goal`, c: cI, r: 1 }, { p: rd(plan.stop), t: `-$${fn(plan.risk)} exit`, c: cV, r: 1 }, { p: rd(plan.entry), t: long ? (on ? 'bought' : 'would buy') : on ? 'sold' : 'would sell', c: cW, r: 2 }); }
       else tags.push({ p: plan.px, t: 'watching', c: cW, r: 1 }); }
     // now
-    if (T > V.w0 && T < V.w1 + 1) { S.rect(nx, (top + bot) / 2, 0.5, (bot - top) / 2, WHITE, 0.20, { lit: 0 }); S.rect(nx, vb / 2 + 14, 0.5, FH / 2 - 4, WHITE, 0.2, { pl: 1, lit: 0 }); S.rect((nx + R) / 2, ny, (R - nx) / 2, 0.5, WHITE, 0.6, { st: 4, v: 4, lit: 0 }); S.rect(nx, ny, 18, 18, WHITE, 0.32, { st: 3, lit: 0, add: 1 }); S.rect(nx, ny, 2.1, 2.1, WHITE, 1, { lit: 0, ang: Math.PI / 4 }); }
+    if (T > V.w0 && T < V.w1 + 1) { S.rect(nx, (top + bot) / 2, 0.5, (bot - top) / 2, WHITE, 0.20, { lit: 0 }); S.rect(nx, vb / 2 + 14, 0.5, FH / 2 - 4, WHITE, 0.2, { pl: 1, lit: 0 }); S.rect((nx + R) / 2, ny, (R - nx) / 2, 0.5, WHITE, 0.6, { st: 4, v: 4, lit: 0 }); S.rect(lx, ly, 18, 18, WHITE, 0.32, { st: 3, lit: 0, add: 1 }); if (lx < nx - 1) S.rect(lx, ly, 1.8, 1.8, WHITE, 1, { lit: 0, ang: Math.PI / 4 }); S.rect(nx, ny, 2.1, 2.1, WHITE, 1, { lit: 0, ang: Math.PI / 4 }); }
     if (g) ink(o, E, { tick, step, cells, foot, tags, lv, pr, live, px, vis, vb, dz, rs });
-    return Object.assign(E, { nx, ny, nowAt: cam.wall(nx, ny), tf });
+    return Object.assign(E, { nx: lx, ny: ly, nowAt: cam.wall(lx, ly), tf });
   }
   function ink(o, E, d) {
     const { g, M, V, T, lay } = o, { cam, X, Y } = E, [L, top, R, bot] = lay.box, GX = R + 9, A = o.ink == null ? 1 : o.ink; if (A <= 0) return; g.globalAlpha = A; g.textBaseline = 'middle';

@@ -18,7 +18,7 @@
     // the whole day
     const span = end - t0;
     add({ key: 'day', rank: 99, title: M.title, say: [[0, `${pts(all.hi - all.lo)[0].toUpperCase() + pts(all.hi - all.lo).slice(1)} from low to high. It ended at ${fp(last)}, ${pts(chg)} ${chg >= 0 ? 'above' : 'under'} ${M.prevName}'s close.`]], T0: end, T1: end, at: end, dur: 5.5,
-      a: { w0: t0 + span * 0.1, w1: end + span * 0.06, yaw: 30, pitch: 24, roll: -1.5 }, b: { w0: t0, w1: end + span * 0.05, yaw: 17, pitch: 15, roll: 0 } });
+      a: { w0: t0, w1: end + span * 0.12, yaw: 30, pitch: 24, roll: -1.5 }, b: { w0: t0, w1: end + span * 0.05, yaw: 17, pitch: 15, roll: 0 } });
     // the night: its two extremes, in the order they came
     const ne = Math.min(ny, end), N = ext(t0, ne), night = [['low', N.tl, N.lo], ['high', N.th, N.hi]].sort((x, y) => x[1] - y[1]);
     night.forEach((x, k) => { const T0 = k ? Math.max(night[0][1] + 30 * MIN, x[1] - 150 * MIN) : t0 + Math.max(0, x[1] - t0 - 240 * MIN), T1 = Math.min(ne, x[1] + 40 * MIN);
@@ -32,7 +32,7 @@
         T0: e.t - 6 * MIN, T1: e.t + 12 * MIN, at: e.t + 300, dur: 5.5, a: { w0: e.t - 60 * MIN, w1: e.t + 25 * MIN, yaw: 22, pitch: 12, roll: 0 }, b: { w0: e.t - 32 * MIN, w1: e.t + 24 * MIN, yaw: 10, pitch: 18, roll: 0 } }); });
     if (nyIn) {
       const o = five[(ny - t0) / 300];
-      add({ key: 'open', rank: 9.5, title: 'New York opens', say: [[0, `9:30 AM at ${fp(o.o)}.`], [ny + 300, o.d == null ? `${fn(o.v)} contracts in five minutes, over ${pts(o.h - o.l)}.` : `Five minutes later: ${fn(o.buy)} bought, ${fn(o.sell)} sold, over ${pts(o.h - o.l)}.`]],
+      add({ key: 'open', rank: 9.5, title: 'New York opens', say: [[0, `9:30 AM at ${fp(o.o)}.`], [ny + 300, o.d == null ? `${fn(o.v)} contracts in five minutes, over ${pts(o.h - o.l)}.` : `${fn(o.v)} contracts in five minutes. The recorder split ${fn(o.buy + o.sell)} of them: ${fn(o.buy)} bought, ${fn(o.sell)} sold.`]],
         T0: ny - 4 * MIN, T1: Math.min(end, ny + 10 * MIN), at: ny + 300, dur: 6, a: { w0: ny - 50 * MIN, w1: ny + 22 * MIN, yaw: 24, pitch: 10, roll: -1 }, b: { w0: ny - 11 * MIN, w1: ny + 13 * MIN, yaw: 7, pitch: 9, roll: 0 } });
       // the trades ATLAS's rules took, or the nearest refusal
       const list = M.plans(end), took = list.filter((m) => m.tOn != null);
@@ -58,7 +58,7 @@
       // the heaviest five minutes after the open
       let f = null; const busy = out.filter((x) => x.rank < 98); for (let j = (ny - t0) / 300 + 2; j < five.length; j++) if (five[j].v && (!f || five[j].v > f.v) && !busy.some((x) => Math.abs(x.at - five[j].t - 300) < 10 * MIN)) f = five[j];
       if (f) { let m = null; if (f.cells) for (const c of f.cells) if (!m || c[1] + c[2] > m[1] + m[2]) m = c;
-        add({ key: 'fight', rank: 6.5, title: 'A hard fight', say: [[0, `${clock(f.t)}. The next five minutes are among the busiest of the day.`], [f.t + 300, `${fn(m ? f.buy + f.sell : f.v)} contracts` + (m ? `. The busiest price was ${fp(m[0])}: ${fn(m[1])} bought, ${fn(m[2])} sold.` : ` over ${pts(f.h - f.l)}.`)]], T0: f.t - 60, T1: f.t + 6.5 * MIN, at: f.t + 300, dur: 6,
+        add({ key: 'fight', rank: 6.5, title: 'A hard fight', say: [[0, `${clock(f.t)}. The next five minutes are among the busiest of the day.`], [f.t + 300, `${fn(f.v)} contracts` + (m ? `. At the busiest price, ${fp(m[0])}, the recorder saw ${fn(m[1])} bought and ${fn(m[2])} sold.` : ` over ${pts(f.h - f.l)}.`)]], T0: f.t - 60, T1: f.t + 6.5 * MIN, at: f.t + 300, dur: 6,
           a: { w0: f.t - 26 * MIN, w1: f.t + 14 * MIN, yaw: 16, pitch: 10, roll: 0 }, b: { w0: f.t - 7 * MIN, w1: f.t + 9 * MIN, yaw: 5, pitch: 5, roll: 0 } }); }
     }
     const P = M.profile(end), top = P.top;

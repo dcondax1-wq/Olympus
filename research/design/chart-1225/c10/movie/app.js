@@ -39,7 +39,7 @@
       if (!th) { th = thumbs[id] = document.createElement('canvas'); th.width = w * d; th.height = 52 * d; const c = th.getContext('2d'); c.scale(d, d); c.fillStyle = '#0a1019'; c.fillRect(0, 0, w, 52); const v = x.key === 'end' ? x.a : x.b, span = v.w1 - v.w0, tf = [60, 300, 900, 1800, 3600].find((q) => q / span * w >= 3) || 3600, h = v.p1 - v.p0, Y = (p) => 48 - (p - v.p0) / h * 28;
         for (const b of M.bars(tf)) { if (b.t < v.w0 || b.t > Math.min(v.w1, x.T1 - 1)) continue; const X = (b.t + tf / 2 - v.w0) / span * w, up = b.c >= b.o, q = tf / span * w * 0.34; c.fillStyle = up ? '#8fd2ff' : '#9a74f5'; c.fillRect(X - 0.4, Y(b.h), 0.8, Math.max(0.8, Y(b.l) - Y(b.h))); c.fillRect(X - q, Math.min(Y(b.o), Y(b.c)), q * 2, Math.max(1, Math.abs(Y(b.o) - Y(b.c)))); }
         c.fillStyle = '#c3cfdf'; c.font = '500 13px -apple-system,Inter,sans-serif'; c.fillText(x.key === 'day' ? 'The day' : clock(x.at).replace(/ [AP]M/, (m) => (w > 74 ? m : '')), 6, 14); }
-      sg.globalAlpha = k === A.scene ? 1 : 0.5; sg.drawImage(th, a, 4, w, 52); sg.globalAlpha = 1; if (k === A.scene) { sg.strokeStyle = '#a5dcff'; sg.lineWidth = 1; sg.strokeRect(a + 0.5, 4.5, w - 1, 51); } });
+      sg.globalAlpha = k === A.scene ? 1 : 0.7; sg.drawImage(th, a, 4, w, 52); sg.globalAlpha = 1; if (k === A.scene) { sg.strokeStyle = '#a5dcff'; sg.lineWidth = 1; sg.strokeRect(a + 0.5, 4.5, w - 1, 51); } });
     sg.fillStyle = '#fff'; sg.fillRect(gate - 1, 0, 2, H);
   }
   function frame(dt) {
@@ -53,7 +53,7 @@
     const Vd = A.mode === 'film' ? V : Object.assign({}, V, { s: smooth(V.s) });
     g.setTransform(lay.d2, 0, 0, lay.d2, 0, 0); g.clearRect(0, 0, lay.W, lay.H); S.last = null;
     const key = plan ? plan.id + (plan.tOn || plan.odds ? 1 : 0) : ''; if (key !== A.pk) { A.pk = key; A.pa = still ? 1 : 0; } A.pa = Math.min(1, (A.pa || 0) + dt / 0.9);
-    const E = FilmSet.build({ S, g, M, V: Vd, T, lay, plan, level: A.mode === 'film' ? x.level : null, open: smooth(A.pa), hair: A.hair, snap: cut || still, ink: smooth(A.mix) }); A.E = E; A.T = T;
+    const E = FilmSet.build({ S, g, M, V: Vd, T, lay, plan, level: A.mode === 'film' ? x.level : null, open: smooth(A.pa), lamp: A.mode === 'film' && x.key === 'day' ? M.t0 + (M.end - M.t0) * Math.min(1, 0.06 + 0.94 * smooth(clamp((A.f - x.start) / x.dur / 0.72, 0, 1))) : null, hair: A.hair, snap: cut || still, ink: smooth(A.mix) }); A.E = E; A.T = T;
     const at = E.nowAt; S.draw({ M: E.cam.M, box: lay.box, lens: [Vd.s, at[2], 11 * Vd.s, E.cam.k], now: [E.nx, E.ny, mixn(0.80, 0.52, Vd.s), lay.W * 0.42], clip: [lay.box[2] + 1, lay.cap - 2, 0], at: [at[0] / lay.W, 1 - at[1] / lay.H], rays: 0.95 * Vd.s, bloom: 0.32 + 0.22 * Vd.s, grain: still ? 0 : 0.045 * Vd.s, mix: smooth(A.mix) });
     const px = fp2(M.px(T)); if ($('px').textContent !== px) $('px').textContent = px; const w = M.tag.slice(0, 3) + ', ' + clock(T) + ' New York'; if ($('when').textContent !== w) $('when').textContent = w;
     setWords(T, plan); drawStrip();
@@ -98,7 +98,7 @@
   addEventListener('keydown', (e) => { if (e.key === 'Escape') $('days').hidden = true; if (e.key === ' ' && e.target === document.body) { $('play').click(); e.preventDefault(); } });
   /** look.set('still' | 'plan' | 'result' | ... a scene's key) or look.set({ day, f, scene, at (0..1 inside the scene), play, flat, w0, w1 }) */
   function set(st) {
-    if (typeof st === 'string') st = st === 'still' || st === 'calm' ? { f: 3.2 } : st === 'film' ? { f: 0, play: true } : { scene: st, at: 0.8 };
+    if (typeof st === 'string') st = st === 'still' || st === 'calm' ? { f: 4.6 } : st === 'film' ? { f: 0, play: true } : { scene: st, at: 0.8 };
     if (st.day && st.day !== M.day) load(st.day); let f = st.f == null ? A.f : st.f; if (st.scene) { const n = st.scene.split('.'), a = scenes.filter((x) => x.key === n[0]), x = a[+n[1] || 0]; if (x) f = x.start + x.dur * (st.at == null ? 0.8 : st.at); }
     A.words = ''; A.pk = null; seek(f); A.mix = 1; A.scene = sceneAt(A.f); if (st.flat) { frame(0.001); takeOver(); A.view.s = 0; if (st.w0 != null) { A.to.w0 = st.w0; A.to.w1 = st.w1; refit(); } Object.assign(A.view, A.to); } if (st.play) play(true); frame(1); A.pa = 1; frame(0.02); if (!A.play) kick(); }
   addEventListener('resize', () => { layout(); kick(); }); document.addEventListener('visibilitychange', () => { if (!document.hidden) kick(); }); S.onback = kick;
