@@ -1,0 +1,88 @@
+{
+ "BTCUSDT": {
+  "months": 83,
+  "minutes": 2103473,
+  "ohlc_equal_pct": 93.256,
+  "volume_equal_pct": 96.125,
+  "within_1_scaled_tick_and_2pct_volume_pct": 99.137,
+  "volume_total_ratio": 1.000061,
+  "price_error_ticks_p99_p999": [
+   0.67,
+   4.0
+  ],
+  "months_under_99.9": 80,
+  "share_10lot_50lot_by_year": {
+   "2020": [
+    0.61,
+    0.24
+   ],
+   "2021": [
+    0.26,
+    0.07
+   ],
+   "2022": [
+    0.4,
+    0.11
+   ],
+   "2023": [
+    0.54,
+    0.18
+   ],
+   "2024": [
+    0.46,
+    0.15
+   ],
+   "2025": [
+    0.58,
+    0.24
+   ],
+   "2026": [
+    0.62,
+    0.26
+   ]
+  }
+ },
+ "ETHUSDT": {
+  "months": 83,
+  "minutes": 2103453,
+  "ohlc_equal_pct": 94.438,
+  "volume_equal_pct": 96.511,
+  "within_1_scaled_tick_and_2pct_volume_pct": 99.176,
+  "volume_total_ratio": 0.999992,
+  "price_error_ticks_p99_p999": [
+   0.8,
+   4.0
+  ],
+  "months_under_99.9": 80,
+  "share_10lot_50lot_by_year": {
+   "2020": [
+    0.81,
+    0.46
+   ],
+   "2021": [
+    0.33,
+    0.08
+   ],
+   "2022": [
+    0.4,
+    0.11
+   ],
+   "2023": [
+    0.6,
+    0.21
+   ],
+   "2024": [
+    0.48,
+    0.15
+   ],
+   "2025": [
+    0.45,
+    0.13
+   ],
+   "2026": [
+    0.59,
+    0.22
+   ]
+  }
+ }
+}
