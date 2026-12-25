@@ -31,10 +31,13 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import math
 import os
+import re
 import subprocess
 import sys
 import time
+import zlib
 from zoneinfo import ZoneInfo
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -101,9 +104,9 @@ def _parse(line: str):
         t_ms, px, sz = int(float(p[0])), float(p[1]), int(float(p[2]))
         bid = float(p[3]) if len(p) > 3 and p[3] != "" else 0.0
         ask = float(p[4]) if len(p) > 4 and p[4] != "" else 0.0
-    except ValueError:
-        return None                                   # the header, a torn line
-    if px <= 0 or sz <= 0:
+    except (ValueError, OverflowError):
+        return None                                   # the header, a torn line, int(inf)
+    if not (math.isfinite(px) and math.isfinite(bid) and math.isfinite(ask)) or px <= 0 or sz <= 0:
         return None
     return t_ms, px, sz, bid, ask
 
@@ -208,10 +211,38 @@ def strip(st: dict) -> dict:
             "paper": True, "rows": st["rows"], "what": "NQ footprint by 5-minute bar, today, from the PC's tick recorder (market data only)"}
 
 
+def chart_rows(st: dict) -> list:
+    """Every 5-minute bar of the day (all hours) for the phone chart (engine/chartlink): [t (true unix s), o, h, l, c, v, d, cells]."""
+    step, out = BUCKET_TICKS, []
+    for k in sorted(st["bars"], key=int):
+        B, cells = st["bars"][k], {}
+        for pk, (a, s, _u) in B["fp"].items():
+            x = cells.setdefault(int(pk) // step * step * TICK, [0, 0])
+            x[0] += a; x[1] += s
+        out.append([int(k), B["o"], B["h"] * TICK, B["l"] * TICK, B["c"], B["vol"], B["buy"] - B["sell"], [[c, *cells[c]] for c in sorted(cells)]])
+    return out
+
+
+def chart_text(behind: bool, day: str, rows: list) -> str:
+    """chart.json: "behind" first (the route reads only the head), then the check sum of everything after "rows":"""
+    tail = json.dumps(rows, separators=(",", ":")) + "}"
+    return '{"behind":%s,"day":"%s","crc":%d,"rows":%s' % ("true" if behind else "false", day, zlib.crc32(tail.encode()), tail)
+
+
+def chart_whole(raw: bytes) -> bool:
+    """Is chart.json exactly what chart_text wrote? By its check sum: about 1 ms a megabyte, nothing is parsed in the trading process."""
+    m = re.match(rb'\{"behind":(?:true|false),"day":"\d{4}-\d\d-\d\d","crc":(\d{1,10}),"rows":', raw)
+    return bool(m) and zlib.crc32(memoryview(raw)[m.end():]) == int(m[1])
+
+
 def _write_json(path: str, obj) -> None:
+    _write(path, json.dumps(obj, separators=(",", ":")))
+
+
+def _write(path: str, text: str) -> None:
     tmp = path + ".tmp"
     with open(tmp, "w", encoding="utf-8") as fh:
-        json.dump(obj, fh, separators=(",", ":"))
+        fh.write(text)
     from engine import fsutil
     fsutil.replace(tmp, path)
 
@@ -241,6 +272,7 @@ def build(nd: str | None = None, out_dir: str = OUT_DIR, now: float | None = Non
     out["built"] = now
     out["behind"] = os.path.getsize(path) > st["off"] + 1        # more to read: the next run catches up
     _write_json(fpp, out)
+    _write(os.path.join(out_dir, "chart.json"), chart_text(out["behind"], day, chart_rows(st)))
     return {"ok": True, "day": day, "added": n, "rows": st["rows"], "bars": len(out["bars"]), "behind": out["behind"]}
 
 
@@ -258,8 +290,8 @@ def _spawn(argv=None):
     return subprocess.Popen(argv, **kw)
 
 
-def kick(now: float | None = None, out_dir: str = OUT_DIR, spawn=None) -> bool:
-    """Start one build child when fp.json is older than REFRESH_S and no child is running. Never waits for it."""
+def kick(now: float | None = None, out_dir: str = OUT_DIR, spawn=None, refresh: float = REFRESH_S) -> bool:
+    """Start one build child when fp.json is older than `refresh` and no child is running. Never waits for it."""
     now = time.time() if now is None else now
     p = _P["proc"]
     if p is not None and p.poll() is None:
@@ -272,7 +304,7 @@ def kick(now: float | None = None, out_dir: str = OUT_DIR, spawn=None) -> bool:
             pass
     fpp = os.path.join(out_dir, "fp.json")
     try:
-        if now - os.path.getmtime(fpp) < REFRESH_S:
+        if now - os.path.getmtime(fpp) < refresh:
             return False
     except OSError:
         pass

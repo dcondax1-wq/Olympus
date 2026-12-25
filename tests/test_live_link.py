@@ -429,7 +429,7 @@ def server_wiring():
 
 # ============================================================================================== 6 static
 def static():
-    for name, script, extra in (("tools/bat/LIVE_LINK.bat", b'scripts\\live_link.ps1" %* & echo. & pause & exit /b', b":old"),
+    for name, script, extra in (("tools/bat/LIVE_LINK.bat", b'scripts\\live_link.ps1" -Chart %* & echo. & pause & exit /b', b":old"),
                                 ("tools/bat/UNDO_LIVE_LINK.bat", b'scripts\\live_link.ps1" -Remove & echo. & pause & exit /b', b"")):
         b = rb(name)
         check(f"6. {name}: CRLF line endings, ASCII", b"\n" not in b.replace(b"\r\n", b"") and b.endswith(b"\r\n") and all(c < 128 for c in b))
@@ -512,7 +512,9 @@ class PsBox:
         os.chmod(self.ts, 0o755)
         self.py = os.path.join(self.dir, "python")
         with open(self.py, "w") as fh:
-            fh.write("#!/bin/sh\nexit 0\n")
+            fh.write('#!/bin/sh\necho "$*" >> "%s"\nexit 0\n' % os.path.join(self.dir, "py.log"))
+        self.pylog = os.path.join(self.dir, "py.log")
+        shutil.copy(os.path.join(ROOT, "tools", "chart_pair.py"), os.path.join(self.root, "tools"))
         os.chmod(self.py, 0o755)
         with open(os.path.join(self.tsdir, "dns"), "w") as fh:
             fh.write(DNS)
@@ -541,11 +543,11 @@ class PsBox:
         except (OSError, ValueError):
             return None
 
-    def run(self, pwsh, args=(), ts=True, ping="1", tasks="", wait=4):
+    def run(self, pwsh, args=(), ts=True, ping="1", tasks="", wait=4, chart=True):
         env = {**os.environ, "FAKE_TS_LOG": self.tslog, "FAKE_TS_DIR": self.tsdir, "LE_LL_T_LOG": self.winlog, "LE_LL_T_PING": ping,
                "LE_LL_T_TASKS": tasks, "OLYMPUS_HOME": self.home}
         env.pop("PORT", None)
-        a = ["-Tailscale", self.ts if ts else os.path.join(self.dir, "missing-tailscale"), "-Python", self.py, "-LoginWait", str(wait), "-PollMs", "200"]
+        a = ["-Tailscale", self.ts if ts else os.path.join(self.dir, "missing-tailscale"), "-Python", self.py, "-LoginWait", str(wait), "-PollMs", "200"] + (["-Chart"] if chart else [])      # -Chart = what LIVE_LINK.bat passes
         r = subprocess.run([pwsh, "-NoProfile", "-NoLogo", "-NonInteractive", "-File", os.path.join(self.root, "scripts", "live_link.ps1"), *a, *args],
                            capture_output=True, text=True, timeout=180, env=env)
         return r.returncode, r.stdout + r.stderr
@@ -558,7 +560,7 @@ class PsBox:
             return []
 
     def clear(self):
-        for p in (self.tslog, self.winlog):
+        for p in (self.tslog, self.winlog, self.pylog):
             open(p, "w").close()
 
     def cleanup(self):
@@ -611,7 +613,20 @@ def pwsh_runs(pwsh):
               and any(w.startswith("START BUILD") for w in win), win)
         check("7. the bot server answers with the phone site", "serves the phone site" in out, out)
         check("7. Kalshi: says it is not shown until the VM's feed is set", "Kalshi: not shown" in out, out)
+        sw = os.path.join(b.home, "chartlink.json")
+        check("7. the live chart: the switch file is on, outside the repo, no BOM; the code page opens once; Funnel never",
+              json.load(open(sw)) == {"enabled": True} and win.count("OPEN " + os.path.join(b.home, "chart_pair.html")) == 1 and "Connect my PC" in out, (out, win))
+        # red team 12-25: SETUP_EVERYTHING runs this script too: it must neither switch the chart on nor off
+        os.remove(sw); os.remove(os.path.join(b.home, "chart_pair.html")) if os.path.exists(os.path.join(b.home, "chart_pair.html")) else None
+        b.clear()
+        rc, out = b.run(pwsh, chart=False)
+        check("7. without -Chart (SETUP_EVERYTHING): the link is there, the live chart stays off, no code page", rc == 0 and f"https://{DNS}/" in out
+              and not os.path.exists(sw) and not [w for w in b.lines(b.winlog) if "chart_pair" in w] and not [x for x in b.lines(b.pylog) if "chart_pair" in x] and "NQ price" not in out, (out, b.lines(b.winlog)))
+        bat, se = rb("tools/bat/LIVE_LINK.bat").decode("ascii"), rb("scripts/setup_everything.ps1").decode("utf-8", "replace")
+        check("7. only LIVE_LINK.bat passes -Chart; no yellow in the window", 'live_link.ps1" -Chart %*' in bat and "\r\n" in bat and "-Chart" not in se
+              and "yellow" not in rb("scripts/live_link.ps1").decode("utf-8", "replace").lower())
         # twice: nothing changes, no second serve
+        b.run(pwsh)
         b.clear()
         rc, out = b.run(pwsh, tasks="OlympusPublishNQ")
         ts_calls = b.lines(b.tslog)
@@ -633,6 +648,18 @@ def pwsh_runs(pwsh):
         rc, out = b.run(pwsh)
         check("7. the address pointed at something else: says so, now points at the bot server", rc == 0 and "pointed at http://127.0.0.1:3000" in out
               and proxy_of(b.serve_now()) == "http://127.0.0.1:8766", out)
+        # ... but when the bot server already has its own private port (engine/phone_link.py), the other app keeps its address
+        b.clear()
+        two = {"TCP": {"443": {"HTTPS": True}, "8444": {"HTTPS": True}}, "Web": {f"{DNS}:443": {"Handlers": {"/": {"Proxy": "http://127.0.0.1:3000"}}},
+               f"{DNS}:8444": {"Handlers": {"/": {"Proxy": "http://127.0.0.1:8766"}}}}}
+        b.serve(two)
+        rc, out = b.run(pwsh)
+        check("7. another app on 443 and the bot server on 8444: nothing is changed, the link and the phone's code use 8444",
+              rc == 0 and b.serve_now() == two and not [c for c in b.lines(b.tslog) if "--bg" in c] and f"CLIP https://{DNS}:8444/" in b.lines(b.winlog)
+              and any("chart_pair.py" in ln and f"--url https://{DNS}:8444 " in ln + " " for ln in b.lines(b.pylog)), (out, b.lines(b.pylog)))
+        b.serve({**two, "AllowFunnel": {f"{DNS}:8444": True}})
+        rc, out = b.run(pwsh)
+        check("7. ... never a port that is open to the internet (Funnel)", f"https://{DNS}:8444/" not in out, out)
         # HTTPS off in the tailnet: the admin page opens; serve fails -> FIX
         b.clear()
         b.serve({})
@@ -652,7 +679,7 @@ def pwsh_runs(pwsh):
         # server down / old code
         b.clear()
         rc, out = b.run(pwsh, ping="0")
-        check("7. bot server down: the link is still made, the card says tools/bat/BOTS_BACK.bat starts it", rc == 0 and "does not answer" in out and "tools/bat/BOTS_BACK.bat" in out, out)
+        check("7. bot server down: the link is still made, the card says tools/bat/BOTS_BACK.bat starts it", rc == 0 and "does not answer" in out and "BOTS_BACK.bat" in out, out)
         rc, out = b.run(pwsh, ping="old")
         check("7. bot server on old code: restart it once when flat (STOP_BOT, then BOTS_BACK)", rc == 0 and "older code" in out, out)
         # Kalshi address
@@ -677,6 +704,7 @@ def pwsh_runs(pwsh):
         # -Remove
         b.clear()
         rc, out = b.run(pwsh, ["-Remove"], tasks="OlympusLiveSite")
+        check("7. -Remove: the live chart is switched off too", not os.path.exists(os.path.join(b.home, "chartlink.json")), out)
         check("7. -Remove: the link off (serve --https=443 off), the task and live_link.json gone, Tailscale not logged out",
               rc == 0 and "TS serve --https=443 off" in b.lines(b.tslog) and "TASK REMOVE OlympusLiveSite" in b.lines(b.winlog)
               and not os.path.exists(os.path.join(b.home, "live_link.json")) and not [c for c in b.lines(b.tslog) if "logout" in c or "down" in c], (out, b.lines(b.tslog)))

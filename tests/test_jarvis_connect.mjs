@@ -230,7 +230,7 @@ ok(ys.every((x) => !/\d{2,}/.test(x.text.replace(/7-day|7 calendar days|7 days|\
 const nowS = NOW_S / 1000;
 const k7rows = () => [
   { id: 'mffu50k_eval', nm: 'Zlarior 50K', lf: '2026-12-16', base: 'fill', dl: '2026-12-22', hard: '2026-12-23', left: 3, ses: 2, act: '2026-12-22', on: true },
-  { id: 'MFFU9876543', nm: 'Rapid EOD 25K', lf: '2026-12-14', base: 'fill', dl: '2026-12-20', hard: '2026-12-21', left: 1, ses: 1, act: '2026-12-18', on: false },
+  { id: 'MFFU00009876', nm: 'Rapid EOD 25K', lf: '2026-12-14', base: 'fill', dl: '2026-12-20', hard: '2026-12-21', left: 1, ses: 1, act: '2026-12-18', on: false },
 ];
 const clockOf = (o) => createConnect(Object.assign({ getJSON: fx, storage: mkStore(), now: () => NOW_S,
   model: async () => ({ m: { now: nowS, accounts: [], k7: null, pc: { heardT: nowS - 300 } }, raw: { lite: { k7: { t: nowS - 300, a: k7rows() } } } }) }, o || {}));

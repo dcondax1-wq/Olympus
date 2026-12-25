@@ -6,3 +6,8 @@ offline and never loads a CDN: lightweight-charts 5.2.1 from npm, dist/lightweig
 sha256 e21cc5caa0226ef30bd8549c50b9ef926615f2a4ee6b4e486353477a55f598cf. Licensed under the Apache License 2.0 (LICENSE here);
 it incorporates parts of tslib (c) Microsoft Corporation (BSD Zero Clause License). The NQ page shows this attribution with a
 link to https://www.tradingview.com/ under the chart.
+
+jsQR (jsqr.js)
+Copyright (c) Cosmo Wolfe, https://github.com/cozmo/jsQR
+One pinned, unmodified copy for the "Connect my PC" page (../pair.html), loaded only when the camera opens, so no CDN sees the page:
+jsqr 1.4.0 from npm, dist/jsQR.js, sha256 bc40c8a15196236b2314db0856f72ca0b49980cd5413b8c852a7349f5fee0859. Apache License 2.0 (LICENSE here).

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en" data-oc data-oc-native data-oc-area="trading">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="../renaissance/theme.js?v=3"></script>
+<title>Connect my PC</title>
+<meta name="description" content="Connect this phone to your own PC once, and the NQ chart shows its price as it moves.">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#05070a">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="pair.css?v=2">
+<script src="../olympus/gate-nav.js?v=g32" defer></script><!-- the way home -->
+<!-- night-1225-chart-live, docs/CHART_LIVE_LINK.md: saves the PC's private address on this phone only (localStorage). Nothing is sent to the site. -->
+</head>
+<body>
+<main id="main" data-step="ask">
+  <h1 id="title">See NQ move live</h1>
+  <p id="lead">Your PC shows a code. Scan it once and the chart gets its prices straight from your own NinjaTrader, privately and free.</p>
+
+  <section id="ask">
+    <button type="button" class="go" id="scan">Scan the code</button>
+    <button type="button" id="paste">Paste the link</button>
+    <form id="typed"><label for="addr">Or type the address shown under the code</label><div><input id="addr" inputmode="url" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="your-pc.tail1234.ts.net"><button type="submit">Save</button></div></form>
+    <p class="hint">No code yet? On the PC, double-click LIVE_LINK in the bot folder.</p>
+  </section>
+
+  <section id="cam" hidden>
+    <video id="video" playsinline muted aria-label="Camera"></video>
+    <button type="button" id="stop">Cancel</button>
+    <label class="btn" id="photo">Take a photo of it instead<input type="file" accept="image/*" capture="environment"></label>
+  </section>
+
+  <section id="safari" hidden>
+    <button type="button" class="go" id="copy">Copy the link</button>
+    <p class="hint">This opened in your browser. Copy the link, open the Olympus app, go to the chart, tap Connect my PC, then Paste the link.</p>
+  </section>
+
+  <section id="swapbox" hidden>
+    <dl><dt>Yours now</dt><dd id="had"></dd><dt>In the link</dt><dd id="new"></dd></dl>
+    <button type="button" class="go" id="keep">Keep mine</button>
+    <button type="button" id="swap">Switch to the other PC</button>
+  </section>
+
+  <section id="done" hidden>
+    <p class="price" id="price"></p>
+    <a class="go btn" href="terminal.html">Open the chart</a>
+    <button type="button" id="forget">Disconnect this phone</button>
+  </section>
+  <p id="say" role="status"></p>
+</main>
+<script src="chartdata.js?v=2"></script>
+<script src="pair.js?v=2"></script>
+</body>
+</html>

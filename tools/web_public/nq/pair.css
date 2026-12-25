@@ -1,0 +1,30 @@
+/* Connect my PC (nq/pair.html): one task, big targets, ice blue on black (white in light mode) */
+:root { --bg: #05070a; --ink: #eef4fb; --dim: #a9b7c6; --line: #2a3644; --accent: #9fd4ff; --on: #04121f; }
+html[data-scheme="light"] { --bg: #fff; --ink: #0b1420; --dim: #47566a; --line: #c5d0dc; --accent: #0b62a6; --on: #fff; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; min-height: 100dvh; background: var(--bg); color: var(--ink); font: 17px/1.5 -apple-system, "SF Pro Text", system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
+main { max-width: 460px; margin: 0 auto; padding: 32px 24px calc(env(safe-area-inset-bottom) + 32px); }
+h1 { font-size: 34px; line-height: 1.12; letter-spacing: -.02em; font-weight: 600; margin: 0 0 12px; text-wrap: balance; }
+#lead { color: var(--dim); margin: 0 0 32px; }
+section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+button, .btn { font: inherit; font-weight: 600; min-height: 52px; padding: 12px 20px; border-radius: 14px; border: 1px solid var(--line); background: none; color: var(--ink); text-align: center; text-decoration: none; cursor: pointer; }
+.go { background: var(--accent); border-color: var(--accent); color: var(--on); }
+button:active, .btn:active { transform: scale(.98); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+form { margin-top: 20px; }
+label { color: var(--dim); font-size: 15px; }
+form button { flex: none; }
+form div { display: flex; gap: 8px; margin-top: 8px; }
+input:not([type=file]) { flex: 1; min-width: 0; font: inherit; color: var(--ink); background: none; border: 1px solid var(--line); border-radius: 14px; padding: 0 14px; min-height: 52px; }
+input::placeholder { color: var(--dim); }
+input[type=file] { position: absolute; opacity: 0; width: 1px; height: 1px; }
+dl { margin: 0 0 12px; }
+dt { color: var(--dim); font-size: 15px; }
+dd { margin: 0 0 12px; font-weight: 600; overflow-wrap: anywhere; }
+.hint { color: var(--dim); font-size: 15px; margin: 8px 0 0; }
+video { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 20px; background: #000; }
+.price { font-size: 48px; line-height: 1; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; margin: 0; min-height: 48px; }
+#say { margin: 20px 0 0; min-height: 3em; }
+#done #say { margin: 0 0 12px; color: var(--dim); }
+@media (prefers-reduced-motion: reduce) { button:active, .btn:active { transform: none; } }
