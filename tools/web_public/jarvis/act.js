@@ -75,6 +75,7 @@ export function readWhen(src, P, today) {
     || take(`\\s(?:every ?day|each day|daily|every (?:single )?(morning|afternoon|evening|night))${E}`, (m) => { w.rec = { f: 'day', n: 1 }; w.part = (m[1] || '').toLowerCase(); })
     || take(`\\s(?:every weekday|on weekdays|weekdays|every workday)${E}`, () => { w.rec = { f: 'week', n: 1, wd: [1, 2, 3, 4, 5] }; })
     || take(`\\s(?:every (other )?(day|week|month|year)|every (\\d{1,2}) (day|week|month)s|(weekly|monthly|yearly))${E}`, (m) => { const u = (m[2] || m[4] || m[5]).toLowerCase(); w.rec = { f: /^d/.test(u) ? 'day' : /^w/.test(u) ? 'week' : /^m/.test(u) ? 'month' : 'year', n: m[3] ? +m[3] : m[1] ? 2 : 1 }; });
+  if (!w.rec && take(`\\s(?:on )?${WDX}s? (?:and|&) ${WDX}s?${E}`, () => {})) w.bad = 'days';
   if (!w.rec && take(`\\severy (\\d{1,3} )?(minutes?|hours?|half hour)${E}`, () => {})) w.bad = 'often';
   /* from now */
   const N = '(\\d+(?:\\.\\d+)?|an?|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty five|forty|fifty|a couple of|a few)';
@@ -121,14 +122,14 @@ export function readWhen(src, P, today) {
   if (!w.t && !w.rel) take(`\\s(?:at |by |around |until |till )?(noon|midday|midnight)${E}`, (m) => { if (/midnight/i.test(m[1])) w.mid = true; else w.t = mk(12, 0, 'pm'); })
     || take(`\\s(?:at |@ ?|by |around |about |for )?(\\d{1,2})(?::(\\d{2}))? ?(am|pm)${E}`, (m) => { w.t = mk(m[1], m[2], m[3]); })
     || take(`\\s(?:at |@ ?|by |around |for |until |till )?(\\d{1,2}):(\\d{2})${E}`, (m) => { w.t = mk(m[1], m[2]); })
-    || take(`\\s(?:at|@|by|around) ?(\\d{1,2})(?! (?:guys|people|of|percent|dollars|bucks|minutes?|mins?|hours?|days?)\\b)${E}`, (m) => { w.t = mk(m[1]); })
+    || take(`\\s(?:at|@|by|around) ?(\\d{1,2})(?!,\\d| (?:guys|people|of|percent|dollars|bucks|minutes?|mins?|hours?|days?)\\b)${E}`, (m) => { w.t = mk(m[1]); })
     || take(/\u0001\s*(\d{1,2})(?=\s*(?:\u0001|$|[,.;]|to\s))/, (m) => { w.t = mk(m[1]); })
     || take(/^\s*(?:to )?(\d{1,2})\s*$/, (m) => { w.t = mk(m[1]); });
   if (w.t && !okT(w.t)) w.bad = 'time';
   if (!w.t2) take(`\\sfor ${N}(?: and a (half))? ?(minutes?|mins?|hours?|hrs?|h)${E}`, (m) => { w.dur = Math.round((val(m[1]) + (m[2] ? 0.5 : 0)) * (/^h/i.test(m[3]) ? 60 : 1)); }) || take(`\\sfor half an hour${E}`, () => { w.dur = 30; });
   take(`\\s(?:later|soon|sometime|some time|at some point)${E}`, () => { w.vague = true; });
   let r = s.replace(/\u0001/g, ' ').replace(/\s+/g, ' ').replace(/\s+([,.;!?])/g, '$1').trim();
-  for (let i = 0; i < 3; i++) r = r.replace(/^[\s,.;:!?-]+|[\s,.;:-]+$/g, '').replace(/\s+(?:at|on|by|from|for|in|due|starting|and|to)$/i, '').replace(/^(?:at|on|by|due)\s+/i, '');
+  for (let i = 0; i < 3; i++) r = r.replace(/^[\s,.;:!?-]+|[\s,.;:-]+$/g, '').replace(/\s+(?:at|on|by|from|for|in|starting|and|to)$/i, '').replace(/\s+due$/i, (x, k, all) => (/\b(?:is|are)$|'s$/i.test(all.slice(0, k)) ? x : '')).replace(/^(?:at|on|by|due)\s+/i, '');
   w.rest = r;
   w.any = !!(w.day || w.rel || w.t || w.mid || w.rec || w.part || w.vague || w.bad);
   return w;
@@ -137,7 +138,8 @@ const EVE = /\b(dinner|supper|party|movies?|drinks|date night|bed|sleep|bar|club
 
 /* ------------------------------------------------------------------------------------------------ what he may never ask of this pack */
 const WHO = '(?:bots?|atlas|zlarior|lit|rapids?|strateg(?:y|ies)|accounts?|evals?)';
-const TRADE = new RegExp(`\\b(?:dis|re-?)?arm(?:ing|ed)? (?:it|the|my|both|all|every|${WHO})\\b|\\b(?:go live|live phrase|start_bot|go_live|bots_back)|\\b(?:start|stop|restart|pause|resume|turn on|turn off|kill|launch|unpause)\\b.{0,20}\\b${WHO}\\b|\\b(?:buy|sell|short|long|place|enter|exit|flatten|close)\\b.{0,25}\\b(?:m?nq|contracts?|micros?|minis?|orders?|positions?|trades?)\\b|\\b(?:size (?:it )?up|(?:raise|change|increase|lower|cut|double|halve|set) .{0,14}\\b(?:size|sizing|risk|contracts?|micros?))\\b`, 'i');
+const dot = (t) => (/[.?!]$/.test(t) ? t : t + '.');
+const TRADE = new RegExp(`\\b(?:dis|re-?)?arm(?:ing|ed)? (?:it|the|my|both|all|every|${WHO})\\b|\\b(?:go live|live phrase|start_bot|go_live|bots_back)|\\b(?:start|stop|restart|pause|resume|turn on|turn off|kill|launch|unpause)\\b.{0,20}\\b${WHO}\\b|\\b(?:buy|sell|short|long|place|enter|exit|flatten|close)\\b.{0,25}\\b(?:m?nq|contracts?|micros?|minis?|orders?|positions?|trades?)\\b|\\b(?:stop|stop loss|target|limit|entry|entries) (?:at|to) \\$?\\d{2},?\\d{3}\\b|\\b(?:size (?:it )?up|(?:raise|change|increase|lower|cut|double|halve|set) .{0,14}\\b(?:size|sizing|risk|contracts?|micros?))\\b`, 'i');
 const YES = /^(?:yes|yep|yeah|yup|ya|y|sure|ok|okay|do it|go ahead|confirm(?:ed)?|save(?: it)?|correct|sounds good|looks good|perfect|yes do it|yes please|yes save it|yeah do it|ok do it|please do|that's right|yes to all|do all of it)(?: please| jarvis)?$/;
 const NO = /^(?:no|nope|nah|cancel|cancel (?:it|that)|never ?mind|forget it|don't|stop|no thanks|no don't|leave it|scrap (?:it|that))(?: thanks| jarvis)?$/;
 const plain = (t) => str(t, 600).toLowerCase().replace(/[.!?]+$/, '').replace(/,/g, '').replace(/\s+/g, ' ').trim();
@@ -180,7 +182,7 @@ export function readStep(seg0, P, today) {
     x = /^(?:(?:saying|that says|to say)(?: that)?|(about)|[:,])\s*(.+)$/i.exec(r); if (x) return { v: 'draft', kind, to: '', about: !!x[1], text: unq(x[2]), sent };
     x = /^(?:to|for) (.+)$/i.exec(r); return { v: 'draft', kind, to: x ? unq(x[1]) : '', text: '', sent };
   }
-  if (is(/^(text|email|message|tell) (?!me\b|us\b|you\b|about\b|messages?\b)((?:my |the )?[a-z][\w'.-]*(?: [A-Z][\w'-]*)?|\+?[\d() -]{7,})(?:,? (?:that|saying|to say|and (?:say|tell (?:him|her|them)))|\s*[:,]| (about))\s+(.+)$/i)) return { v: 'draft', kind: /email/i.test(m[1]) ? 'email' : 'text', to: unq(m[2]), about: !!m[3], text: unq(m[4]) };
+  if (is(/^(text|email|message|tell) (?!me\b|us\b|you\b|about\b|messages?\b)((?:my |the )?[a-z][\w'.-]*(?: [A-Z][\w'-]*)?|\+?[\d() -]{7,})(?:,? (?:that|saying|to say|and (?:say|tell (?:him|her|them)))|\s*[:,]| (about)|(?= (?:i|i'm|i'll|i've|i'd|we|we're|can|could|are|happy|see|let's|on|good|thanks|sorry|yes|no)\b))\s+(.+)$/i)) return { v: 'draft', kind: /email/i.test(m[1]) ? 'email' : 'text', to: unq(m[2]), about: !!m[3], text: unq(m[4]) };
 
   /* reminders */
   if (is(/^(?:cancel|delete|remove|clear|stop|turn off|drop) (?:(all|every)(?: of)? )?(?:my |the )?(?:(.+?) )?(?:reminders?|alarms?)(?: (?:to|about|for|that|at) (.+))?$/i) && !/^(?:a|an)$/i.test(m[2] || '')) return { v: 'remdel', all: !!m[1] && !m[2] && !m[3], q: unq(m[3] || m[2] || '') };
@@ -188,6 +190,7 @@ export function readStep(seg0, P, today) {
     const bf = /^(.*?)\b(half an|an?|\d{1,3}|five|ten|fifteen|twenty|thirty|forty five|one|two|three) ?(minutes?|mins?|hours?|hrs?|days?) (?:before|ahead of|early|earlier|beforehand)\b\s*(.*)$/i.exec(m[1]);
     if (bf) { const n = /^half/i.test(bf[2]) ? 0.5 : NUMW[bf[2].toLowerCase()] || +bf[2]; return { v: 'remind', title: unq(bf[1].replace(/^(?:to|about)\s+/i, '')), before: n * (/^d/i.test(bf[3]) ? 1440 : /^h/i.test(bf[3]) ? 60 : 1), src: W(bf[4]), w: W('') }; }
     const rep = /^set (?:a |an |me a )?(daily|weekly|monthly) /i.exec(seg), w = W((rep ? rep[1] + ' ' : '') + m[1]);
+    if (!w.rest && /\balarm\b/i.test(seg.slice(0, 24))) w.rest = 'Alarm';
     return { v: 'remind', title: unq(w.rest.replace(/^(?:(?:to|that|about|of|for)\s+)+/i, '').replace(/^i (?:need|have|should|want)(?: to)? /i, '')), w };
   }
   if (is(/^wake me(?: up)?\b\s*(.*)$/i)) return { v: 'remind', title: 'Wake up', w: W(m[1]) };
@@ -208,14 +211,17 @@ export function readStep(seg0, P, today) {
   if (is(/^(?:delete|remove|drop|cancel) (?:my |the )?(.+?) bill$/i)) return { v: 'billdel', q: unq(m[1]) };
   if (is(/^(?:add|put|new|track|save)\b(?: (?:a|an|my|the|new))*\s+(.+)$/i)) {
     const r = m[1].replace(LISTX, '').replace(/\s+(?:to|on|in) (?:my |the )?(?:personal(?: page)?|bills?(?: list)?)$/i, (x) => (/bill/i.test(x) ? ' bill' : ''));
-    if (/\bbills?\b/i.test(r) && /\d/.test(r) || /\b(?:rent|subscription|insurance|phone plan)\b.*\$ ?\d/i.test(r)) return { v: 'personal', want: 'bill', text: r.replace(/\b(?:a )?(?:new )?bill\b(?: (?:for|of))?\s*:?/i, ' ') };
-    if (/\bshifts?\b/i.test(r) && /\d/.test(r)) return { v: 'personal', want: 'shift', text: r };
-    if (/\b(?:birthday|bday|anniversary|passport|licen[cs]e|registration|lease)\b/i.test(r)) { const w = W(r); if (w.day && !w.t && !w.rel) return { v: 'personal', want: 'date', text: r.replace(/\bbirthday (?:for|of)\b/i, 'birthday') }; }
+    if (/^(?:bill|shift|work shift)s?$/i.test(r)) return { v: 'personal', want: /bill/i.test(r) ? 'bill' : 'shift', text: '' };
+    if (/^(?:task|to-?do|event|reminder|note)\b/i.test(r)) { /* the Planner's, below */ }
+    else if (/\bbills?\b/i.test(r) && /\d/.test(r) || /\b(?:rent|subscription|insurance|phone plan)\b.*\$ ?\d/i.test(r)) return { v: 'personal', want: 'bill', text: r.replace(/\b(?:a )?(?:new )?bill\b(?: (?:for|of))?\s*:?/i, ' ') };
+    else if (/\bshifts?\b/i.test(r) && /\d/.test(r)) return { v: 'personal', want: 'shift', text: r };
+    else if (/\b(?:birthday|bday|anniversary|passport|licen[cs]e|registration|lease)\b/i.test(r)) { const w = W(r); if (w.day && !w.t && !w.rel) return { v: 'personal', want: 'date', text: r.replace(/\bbirthday (?:for|of)\b/i, 'birthday') }; }
   }
   if (is(/^i(?:'m| am)? work(?:ing)? (.*\d.*)$/i) && W(m[1]).t2 || is(/^i work (.*\d ?(?:-|to) ?\d.*)$/i)) return { v: 'personal', want: 'shift', text: 'work ' + m[1] };
 
   /* the Planner */
   if (is(/^(?:move|push|reschedule|bump|roll)(?: over)? (?:all |everything |all of )?(?:my |the )?(?:(overdue|late|unfinished|open|remaining|leftover)(?: tasks?| ones?| stuff| things)?|everything(?: else)?)\s*(?:to|till|until|for|into)?\s+(.+)$/i)) { const w = W(m[2]); if (w.day && !w.rest) return { v: 'bulk', late: /overdue|late/i.test(m[1] || ''), w }; }
+  if (/^(?:move|push|bring|shift|change) (?:on|along|ahead|over|out|it on|forward)$/i.test(seg) || /^did\b/i.test(seg)) return null;
   if (is(/^(?:move|reschedule|push|bump|shift|change|postpone|delay|bring)\s+(?:back |forward |up )?(.+)$/i)) {
     let b = m[1]; const back = /^(?:bring|move)\b.*\b(?:up|forward|earlier)\b/i.test(seg) || /\bearlier\b/i.test(seg);
     const dl = /^(.+?)\s+(?:back |up |forward |out )?(?:by )?(\d+|an?|half an|one|two|three|thirty|fifteen|forty five) ?(minutes?|mins?|hours?|hrs?|days?|weeks?)(?: (?:later|earlier|back|forward|up))?$/i.exec(b);
@@ -230,12 +236,12 @@ export function readStep(seg0, P, today) {
   if (seg.split(' ').length <= 9 && is(/^(?!is\b|are\b|what|when|how|why|who|did\b|do\b)(.+?)(?: is| are|'s)? (?:done|finished|completed)(?: now)?$/i)) return { v: 'finish', q: unq(m[1]), src: W(unq(m[1])), soft: true };
   if (is(/^(?:delete|remove|cancel|drop|scrap|get rid of|take)\s+(?:off )?(all (?:of )?|every )?(.+)$/i)) { if (/\b(?:memor(?:y|ies)|about me|you know|facts?|history|keys?|apps?|chat|data|everything)\b/i.test(m[2])) return null; const q = m[2].replace(LISTX, '').replace(/^(?:my |the )?(?:task|event|to-?do|appointment)s? (?:to |called |named )?/i, ''); if (/^take\b/i.test(seg) && q === m[2]) return null; return { v: 'del', all: !!m[1], src: W(q) }; }
   if (is(/^(add|put|schedule|create|new|book|set up|block(?: off| out)?|pencil in|i have|i've got|i got|got)\b\s*(.+)$/i) || is(/^(task|to-?do|event)\s*[:,-]?\s+(.+)$/i)) {
-    const vb = m[1].toLowerCase(), listed = LISTX.test(m[2]), wk = /\b(event|appointment|meeting)\b/i.test(m[2]);
-    let b = m[2].replace(LISTX, '').replace(/^(?:in|on|to) (?:my |the )?(?:planner|calendar|list|to-?do list)\s*[:,]?\s*/i, '');
+    const vb = m[1].toLowerCase(), listed = /\b(?:planner|calendar|schedule|list|agenda)\b/i.test(m[2]), wk = /\b(event|appointment|meeting)\b/i.test(m[2]);
+    let b = m[2].replace(LISTX, '').replace(/\s+(?:to|on|in) (?:my |the )(?:planner|calendar|schedule|to-?do(?: list)?|task list|list|agenda)(?=\s+(?:for|on|at|by|today|tomorrow|next|this)\b)/i, '').replace(/^(?:in|on|to) (?:my |the )?(?:planner|calendar|list|to-?do list)\s*[:,]?\s*/i, '');
     const k = /^(?:(?:a|an|the|another|new) )*(task|to-?do|event|appointment|calendar event)\b(?: (?:to|for|called|named|that says))?\s*[:,-]?\s*(.*)$/i.exec(b);
     const kind = /^task|^to/.test(vb) || (k && /task|do/i.test(k[1])) ? 'task' : k || vb === 'event' ? 'event' : '';
     if (k) b = k[2];
-    const w = W(b); let title = unq(w.rest).replace(/^(?:a|an) (?=\w)/i, '').replace(LISTX, '');
+    const w = W(b); let title = unq(w.rest).replace(/^(?:for )?(?:(?:a|an) )?(?=\w)/i, '').replace(LISTX, '');
     if (/^(?:put|create|new|book|set up|i have|i've got|i got|got|pencil in|block)/.test(vb) && !kind && !listed && !(w.t || w.rel || w.mid) && !(wk && w.day)) return null;
     if (/^(?:i have|i've got|i got|got)/.test(vb) && !w.t) return null;
     if (!kind && !w.any && /\b(?:accounts?|evals?|bots?|keys?|api|voice|widget|page|website|app)\b/i.test(title)) return null;
@@ -399,6 +405,7 @@ export function createActPack(opts) {
     if (w.bad === 'date') throw new Ask('That day does not exist. Which day?', 'when');
     if (w.bad === 'time') throw new Ask('That time does not exist. What time?', 'when');
     if (w.bad === 'past') throw new Ask('That day has passed. Which day?', 'when');
+    if (w.bad === 'days') throw new Ask('That names two days. Say "every Monday and Wednesday", or one day at a time. Which?', 'when');
     if (w.bad === 'often') throw new Ask('I can repeat by the day, week or month, not by the hour. Which days, and what time?', 'when');
     if (w.rel) { const d = new Date(now + w.rel); return { at: d.getTime(), day: P.dayOf(d), hm: `${pad(d.getHours())}:${pad(d.getMinutes())}`, end: '' }; }
     if (w.day && w.day < today) throw new Ask(`${P.dayShort(w.day)} has passed. Which day?`, 'when');
@@ -415,7 +422,7 @@ export function createActPack(opts) {
       else {
         const hint = w.part ? (w.part === 'morning' ? 'am' : 'pm') : e.near ? (Math.abs(P.toMin(am) - P.toMin(e.near)) < Math.abs(P.toMin(pm) - P.toMin(e.near)) ? 'am' : 'pm') : EVE.test(title) ? 'pm' : MORN.test(title) ? 'am' : '';
         const band = t.h === 12 || t.h <= 4 ? 'pm' : t.h >= 9 ? 'am' : '', live = (k) => rec || (day || today) !== today || P.toMin(k) > S.min;
-        const choose = (d) => { const tag = P.dayWordLc(d, today), late = S.min >= 1200 && d !== today && !w.day && !hint && (t.h === 12 || t.h <= 4), b = late ? '' : hint || band; if (b) return b === 'am' ? am : pm;
+        const choose = (d) => { const tag = P.dayWordLc(d, today), late = S.min >= 1200 && d !== today && !w.day && !w.part && (t.h === 12 || t.h <= 4), b = late ? '' : hint || band; if (b) return b === 'am' ? am : pm;
           throw new Ask(`${fmt(am)} or ${fmt(pm)}${rec ? '' : ' ' + tag}?`, 'when', [{ label: fmt(am), words: ['am', 'morning'], w: { day: rec ? w.day : d, t: { h: t.h, m: t.m, ap: 'am' } } }, { label: fmt(pm), words: ['pm', 'afternoon', 'evening', 'night'], w: { day: rec ? w.day : d, t: { h: t.h, m: t.m, ap: 'pm' } } }]); };
         const A = live(am), B = live(pm);
         if (A && B) hm = choose(day || today);
@@ -429,7 +436,7 @@ export function createActPack(opts) {
       day = P.firstDue(rec, w.day || today); if (hm && wall(day, hm) <= now) day = P.nextDue(rec, day);
     }
     if (!hm) {
-      if (w.vague && (e.needTime || !w.day)) throw new Ask(w.day ? 'What time today?' : 'When?', 'when');
+      if (w.vague && (e.needTime || !w.day)) throw new Ask(w.day ? 'What time today?' : e.whenQ || 'When?', 'when');
       if (e.needTime) throw new Ask(day ? `What time ${P.dayWordLc(day, today)}?` : e.whenQ || 'When?', 'when');
       return { day: day || e.day || '', hm: '', end: '', rec };
     }
@@ -444,8 +451,9 @@ export function createActPack(opts) {
 
   /* ---------------------------------------------------------------------------------------------- the thing he means */
   function find(S, src, kinds, verb) {
-    const P = S.P, q = String(src.rest || '').replace(/^(?:(?:my|the|that|this|a|an) )+/i, '').trim(), out = [];
+    let q = String(src.rest || '').replace(/^(?:(?:my|the|that|this|a|an) )+/i, '').trim(); const P = S.P, out = [];
     if (/^(?:it|that|this|that one|one)?$/i.test(q) && !src.day && !src.t && last) { const L = LISTS.find((x) => x[0] === last.k), x = L && kinds.includes(last.k) && L[1](S).find((y) => y.id === last.id); if (x) return { k: last.k, x, occ: last.k === 'event' ? last.occ || x.day : '' }; }
+    if (kinds.includes('rem') && /\b(?:reminder|alarm)\b/i.test(q)) { kinds = ['rem']; q = q.replace(/\b(?:the |my )?(?:reminder|alarm)(?: (?:to|for|about))?\b/ig, ' ').trim(); }
     const qt = tokens(q).filter((t) => !['task', 'event', 'the', 'my'].includes(t));
     if (!qt.length && !src.t && !src.day) throw new Ask(`Which one should I ${verb}?`, 'src');
     const fits = (day, hm) => (!src.day || day === src.day) && (!src.t || (!!hm && P.toMin(hm) % 720 === (src.t.h % 12) * 60 + src.t.m && (!src.t.ap || (P.toMin(hm) >= 720) === (src.t.ap === 'pm'))));
@@ -463,12 +471,12 @@ export function createActPack(opts) {
   }
   const picked = (S, d, kinds, verb) => { if (d.pick) { const L = LISTS.find((x) => x[0] === d.pick.k), x = L[1](S).find((y) => y.id === d.pick.id); if (x) return { k: d.pick.k, x, occ: d.pick.occ }; } return find(S, obj(d.src), kinds, verb); };
   const missing = (what, where) => new Stop(`I cannot find "${what || 'that'}" ${where || 'in your Planner'}. Nothing was changed.`, { missing: true });
-  /** what is already at that time: his timed events, timed tasks and fixed commitments (30 min when it has no end) */
+  /** what is already at that time: his timed events, timed tasks and fixed commitments (no end: an hour is taken as busy, as the Planner does; the new one 15 min) */
   function clash(S, day, hm, end, skip) {
-    const P = S.P, a = P.toMin(hm), b = end ? P.toMin(end) : a + 30, hits = [];
-    const see = (title, s, e, shown) => { if (s < b && a < e) hits.push(`${title} (${shown || P.fmtTime(P.toHm(s))}${e - s !== 30 ? ' to ' + P.fmtTime(P.toHm(e)) : ''})`); };
-    for (const e of P.expand(S.st.events, day, day)) if (e.start && e.id !== skip) see(e.title, P.toMin(e.start), e.end ? P.toMin(e.end) : P.toMin(e.start) + 30);
-    for (const t of S.tasks) if (!t.done && t.id !== skip && t.due === day && t.time) see(t.text, P.toMin(t.time), P.toMin(t.time) + (t.est || 30));
+    const P = S.P, a = P.toMin(hm), b = end ? P.toMin(end) : a + 15, hits = [];
+    const see = (title, s, e, open) => { if (s < b && a < e) hits.push(`${title} (${P.fmtTime(P.toHm(s))}${open ? '' : ' to ' + P.fmtTime(P.toHm(e))})`); };
+    for (const e of P.expand(S.st.events, day, day)) if (e.start && e.id !== skip) see(e.title, P.toMin(e.start), e.end ? P.toMin(e.end) : P.toMin(e.start) + 60, !e.end);
+    for (const t of S.tasks) if (!t.done && t.id !== skip && t.due === day && t.time) see(t.text, P.toMin(t.time), P.toMin(t.time) + (t.est || 30), !t.est);
     for (const f of P.fixedOn(S.st.prefs.fixed, day)) see(f.label, f.s, f.e);
     if (S.per) for (const x of shiftsFrom(S, wall(day, '00:00'), 1)) if (x.day === day && !S.st.events.some((e) => e.id.startsWith('pws' + x.shift.id + 'd'))) see('Work', P.toMin(x.shift.start), x.shift.end > x.shift.start ? P.toMin(x.shift.end) : 1440);
     return hits;
@@ -502,7 +510,7 @@ export function createActPack(opts) {
         if (hit.k === 'event' && x.id.startsWith('pws')) throw new Stop('That is a work shift. Change it on your Personal page and the Planner follows. Nothing was changed.', { links: [LINK.personal] });
         const name = x.title || x.text, cur = hit.k === 'event' ? { day: hit.occ, hm: x.start } : hit.k === 'task' ? { day: x.due || S.today, hm: x.time } : (() => { const q = new Date(x.at); return { day: P.dayOf(q), hm: `${pad(q.getHours())}:${pad(q.getMinutes())}` }; })();
         let day, hm;
-        if (d.w) { if (!d.w.any) throw new Ask(`Move "${name}" to when?`, 'when'); const r = when(S, d.w, { title: name, near: cur.hm && d.w.t && !d.w.t.ap ? cur.hm : '', day: cur.day >= S.today ? cur.day : '', allDay: !cur.hm && !d.w.t }); day = r.day || cur.day; hm = r.hm || cur.hm; if (r.end) d.newEnd = r.end; }
+        if (d.w) { if (!d.w.any) throw new Ask(`Move "${name}" to when?`, 'when'); const w1 = !d.w.day && !d.w.rel && !d.w.rec && cur.day >= S.today ? { ...d.w, day: cur.day } : d.w, r = when(S, w1, { title: name, near: cur.hm && d.w.t && !d.w.t.ap ? cur.hm : '', day: cur.day >= S.today ? cur.day : '', allDay: !cur.hm && !d.w.t }); day = r.day || cur.day; hm = r.hm || cur.hm; if (r.end) d.newEnd = r.end; }
         else if (d.by.d) { day = P.addDays(cur.day, d.by.d); hm = cur.hm; }
         else { if (!cur.hm) throw new Ask(`"${name}" has no time yet. Move it to when?`, 'when'); const q = new Date(wall(cur.day, cur.hm)); q.setMinutes(q.getMinutes() + d.by.m); day = P.dayOf(q); hm = `${pad(q.getHours())}:${pad(q.getMinutes())}`; }
         if (day < S.today || (hm && wall(day, hm) <= T)) throw new Ask(`${hm ? P.fmtTime(hm) + ' ' : ''}${P.dayWordLc(day, S.today)} has already passed. Move "${name}" to when?`, 'when');
@@ -627,6 +635,7 @@ export function createActPack(opts) {
   }
 
   /* ---------------------------------------------------------------------------------------------- several drafts -> one summary -> one yes */
+  const lead = (l, i) => (l.length > 1 ? `Step ${i + 1}: ` : '');
   async function propose(drafts, raw) {
     const S = await load(), ops = []; let i = 0;
     try {
@@ -638,11 +647,11 @@ export function createActPack(opts) {
     } catch (e) {
       const back = ops.find((x) => 'lastWas' in x); if (back) last = back.lastWas;
       if (e instanceof Ask) {
-        question = { at: nowMs(), drafts, i, field: e.field, options: e.options, raw }; pending = null;
-        const priv = !!e.priv || drafts.some((d) => /^(?:personal|paid|billdel)$/.test(d.v)), lead = drafts.length > 1 ? `Step ${i + 1}: ` : '';
-        return reply('ask', lead + e.message, { ask: { field: e.field, options: e.options.map((x) => x.label) }, private: priv, result: { asked_him: priv ? '[a question about his private page]' : e.message } });
+        question = { at: nowMs(), drafts, i, field: e.field, options: e.options, raw, text: lead(drafts, i) + e.message }; pending = null;
+        const priv = !!e.priv || drafts.some((d) => /^(?:personal|paid|billdel)$/.test(d.v)); question.priv = priv;
+        return reply('ask', question.text, { ask: { field: e.field, options: e.options.map((x) => x.label) }, private: priv, result: { asked_him: priv ? '[a question about his private page]' : e.message } });
       }
-      if (e instanceof Stop) { if (e.x && e.x.soft) return null; return err('stop', (drafts.length > 1 ? `Step ${i + 1}: ` : '') + e.message, { links: obj(e.x).links || [], private: !!obj(e.x).private || drafts.some((d) => /^(?:personal|paid|billdel)$/.test(d.v)), missing: !!obj(e.x).missing, step: i }); }
+      if (e instanceof Stop) { if (e.x && e.x.soft) return null; return err('stop', lead(drafts, i) + e.message, { links: obj(e.x).links || [], private: !!obj(e.x).private || drafts.some((d) => /^(?:personal|paid|billdel)$/.test(d.v)), missing: !!obj(e.x).missing, step: i }); }
       throw e;
     }
     if (ops.length && ops[0]) { const f = ops.find((x) => 'lastWas' in x); if (f) last = f.lastWas; }
@@ -750,17 +759,17 @@ export function createActPack(opts) {
     const read = [wr, goals, board, dec].some(Boolean), blind = read ? '' : ' I could not read the account files just now, so I only checked this phone.';
     const result = { items: top.map((x) => (x.private ? { what: '[private, shown to him]' } : { what: x.what, why: x.why, by: x.by, from: x.from })), more: Math.max(0, items.length - 5) };
     if (!top.length) return reply('know', `Nothing needs you right now.${blind}`, { quiet: read, items: [], result: { ...result, note: read ? 'nothing is due' : 'account files not reachable' }, from: read ? 'The account files, the Planner and Personal' : 'This phone only' });
-    return reply('know', top.map((x, i) => `${i + 1}. ${x.what}.\n${x.by}. ${x.why}`).join('\n') + (blind ? '\n' + blind.trim() : ''), { say: `${top.length === 1 ? 'One thing' : `${top.length} things`}. First: ${top[0].what}. ${top[0].by}.`, items: top, quiet: false, private: priv, result, from: [...new Set(top.map((x) => x.from))].join(' · ') });
+    return reply('know', top.map((x, i) => `${i + 1}. ${dot(x.what)}\n${x.by}. ${x.why}`).join('\n') + (blind ? '\n' + blind.trim() : ''), { say: `${top.length === 1 ? 'One thing' : `${top.length} things`}. First: ${dot(top[0].what)} ${top[0].by}.`, items: top, quiet: false, private: priv, result, from: [...new Set(top.map((x) => x.from))].join(' · ') });
   }
 
   /* ---------------------------------------------------------------------------------------------- drafts, copy, share: no write, never sent */
   function draft(d) {
-    const kind = d.kind === 'email' ? 'email' : 'text', num1 = (/\+?\d[\d() -]{6,}\d/.exec(d.to || '') || [''])[0].replace(/[^\d+]/g, ''), mail = (/[^\s@<>]+@[^\s@<>]+\.\w{2,}/.exec(d.to || '') || [''])[0], who = cap(String(d.to || '').replace(/^(?:my|the) /i, '').replace(mail || '\u0002', '').replace(num1 ? /\+?\d[\d() -]{6,}\d/ : /\u0002/, '').trim());
-    if (!d.text) { question = { at: nowMs(), drafts: [{ ...d, v: 'draft' }], i: 0, field: 'text', options: [], raw: '' }; pending = null; return reply('ask', `What should the ${kind}${who ? ' to ' + who : ''} say?`, { ask: { field: 'text', options: [] } }); }
+    const kind = d.kind === 'email' ? 'email' : 'text', num1 = (/\+?\d[\d() -]{6,}\d/.exec(d.to || '') || [''])[0].replace(/[^\d+]/g, ''), mail = (/[^\s@<>]+@[^\s@<>]+\.\w{2,}/.exec(d.to || '') || [''])[0], hi = /^(?:my|the) /i.test(d.to || '') && !/^(?:my|the) (?:mom|dad|mother|father)/i.test(d.to), who = cap(String(d.to || '').replace(/^(?:my|the) /i, '').replace(mail || '\u0002', '').replace(num1 ? /\+?\d[\d() -]{6,}\d/ : /\u0002/, '').trim());
+    if (!d.text) { question = { at: nowMs(), drafts: [{ ...d, v: 'draft' }], i: 0, field: 'text', options: [], raw: '', text: `What should the ${kind}${who ? ' to ' + who : ''} say?` }; pending = null; return reply('ask', question.text, { ask: { field: 'text', options: [] } }); }
     if (hasSecret(d.text)) return err('stop', 'I do not put passwords, keys or card numbers in a message.');
     let body = String(d.text).replace(/[\u0000-\u0009\u000b-\u001f]/g, ' ').trim().slice(0, 3000); const subject = str(d.subject, 120) || (kind === 'email' ? cap(str(body, 60).replace(/[.!?].*$/, '')) : '');
-    if (d.about) body = kind === 'email' ? `Hi${who ? ' ' + who : ''},\n\nI wanted to ask you about ${body}.\n\nThanks` : `Hey${who ? ' ' + who : ''}, quick question about ${body}.`;
-    else { body = cap(body.replace(/^i'm\b/i, "I'm").replace(/\bi\b/g, 'I')); if (!/[.!?)]$/.test(body)) body += '.'; if (kind === 'email' && !/^(?:hi|hey|hello|dear)\b/i.test(body)) body = `Hi${who ? ' ' + who : ''},\n\n${body}\n\nThanks`; }
+    if (d.about) body = kind === 'email' ? `Hi${who && !hi ? ' ' + who : ''},\n\nI wanted to ask you about ${body}.\n\nThanks` : `Hey${who && !hi ? ' ' + who : ''}, quick question about ${body}.`;
+    else { body = cap(body.replace(/^i'm\b/i, "I'm").replace(/\bi\b/g, 'I')); if (!/[.!?)]$/.test(body)) body += '.'; if (kind === 'email' && !/^(?:hi|hey|hello|dear)\b/i.test(body)) body = `Hi${who && !hi ? ' ' + who : ''},\n\n${body}\n\nThanks`; }
     const enc = encodeURIComponent, href = kind === 'email' ? `mailto:${enc(mail).replace(/%40/g, '@')}?subject=${enc(subject)}&body=${enc(body)}` : `sms:${num1}?&body=${enc(body)}`;
     lastText = body;
     return reply('draft', `Draft ${kind}${who ? ' to ' + who : ''}${kind === 'email' ? `\nSubject: ${subject}` : ''}\n\n${body}\n\nNot sent. Copy it, or open it in ${kind === 'email' ? 'Mail' : 'Messages'} and press send yourself.`, { say: `Here is the draft${who ? ' to ' + who : ''}. It is not sent.`, copy: body, apps: [{ href, label: kind === 'email' ? 'Open in Mail' : 'Open in Messages' }], draft: { kind, to: who, subject, body } });
@@ -775,6 +784,8 @@ export function createActPack(opts) {
   const NOPE = { send: 'I never send anything. Open the draft in Messages or Mail and press send yourself.', pay: 'I never move money. I can remind you to pay it, or mark it paid on your list after you did.', post: 'I never post anything. I can write it for you to copy.' };
   async function drafts(text) {
     const P = await planner(), today = P.dayOf(new Date(nowMs())), segs = splitSteps(text), out = [];
+    /* "remind me to pay rent and cancel netflix at 5": one reminder, its time is at the end */
+    for (let i = 0; i < segs.length - 1; i++) { const a = readStep(segs[i], P, today); if (a && a.v === 'remind' && a.title && !a.w.any && !a.before && !/^(?:add|schedule|remind|note|journal|plan|set)\b/i.test(segs[i + 1])) { const g = readStep(segs[i] + ' and ' + segs[i + 1], P, today); if (g && g.w && g.w.any) segs.splice(i, 2, segs[i] + ' and ' + segs[i + 1]); } }
     for (const s of segs) {
       /* "add gym at 6 and dinner at 8": the verb carries over when both halves have their own time */
       const m = /^((?:add|schedule|put) )(.+)$/i.exec(s), parts = m ? m[2].split(/\s*,\s*(?:and\s+)?|\s+and\s+/i) : [];
@@ -818,7 +829,7 @@ export function createActPack(opts) {
       return upd({ w: m, by: null });
     }
     if (await drafts(text).then((x) => x && x.list && x.list[0].v !== 'finish')) return null;                                  // a new ask, not an answer
-    if (/\?$/.test(text.trim()) || /^(?:what|when|how|why|who|where|is|are|do|does|did|can|should)\b/i.test(t)) return null;
+    if (/\?$/.test(text.trim()) || /^(?:plan|show|open|give|play|read|check|what|when|how|why|who|where|is|are|do|does|did|can|should)\b/i.test(t)) return null;
     if (q.field === 'more') return upd({ text: `${d.text} ${text}` });
     if (q.field === 'src') return upd({ src: readWhen(text, P, S.today), q: str(text, 80) });
     return upd({ [q.field]: str(text, q.field === 'text' ? 2000 : 200) });
@@ -828,10 +839,10 @@ export function createActPack(opts) {
     if (YES.test(t) && !(question && question.options.some((x) => x.yes))) {
       if (pending && pending.cut) { pending.cut = false; pending.at = nowMs(); return reply('confirm', `You asked me something else in between, so to be sure:\n${pending.summary}\nYes or no?`, { pending: { token: pending.token, id: 'act', summary: pending.summary, steps: pending.steps }, private: pending.priv }); }
       if (pending) return confirm(); if (lapsed) return late(); if (!question) return null;
-      return reply('ask', 'I still need one thing: which one, or what time?', { ask: { field: question.field, options: question.options.map((x) => x.label) } });
+      return reply('ask', `I still need this first: ${question.text}`, { private: !!question.priv, ask: { field: question.field, options: question.options.map((x) => x.label) } });
     }
     if (NO.test(t)) { const c = cancel(); return c; }
-    if (question) { const l = await answer(text); if (l) { const raw = question.raw; question = null; return l[0].v === 'draft' ? draft(l[0]) : propose(l, raw); } }
+    if (question) { const l = await answer(text); if (l) { const raw = question.raw; question = null; return l[0].v === 'draft' ? draft({ ...l[0], text: l[0].text.replace(/^(?:(?:to )?say|saying|that says|tell (?:him|her|them))(?: that)? /i, '') }) : propose(l, raw); } }
     if (pending && /^(?:yes|yeah|yep|ok|okay|sure)\b.{0,3}\b(?:and|but|also|to|for|plus|except)\b/i.test(text)) return reply('confirm', `Just "yes" saves this, "no" drops it:\n${pending.summary}\nThe rest you can say after.`, { pending: { token: pending.token, id: 'act', summary: pending.summary, steps: pending.steps }, private: pending.priv });
     const am = pending && pending.ops.length === 1 && pending.src && /^(?:no,? |actually,? |wait,? )*(?:make it|change it to|do|at|instead at)\s+(.+?)(?: instead)?$/i.exec(text);
     if (am) { const P = await planner(), w = readWhen(am[1], P, P.dayOf(new Date(nowMs()))), d = pending.src; if (w.any && !w.rest && d.w) { pending = null; const r = await propose([{ ...d, w: { ...d.w, ...(w.t ? { t: w.t, t2: w.t2, rel: 0, mid: false } : {}), ...(w.day ? { day: w.day } : {}), ...(w.rel ? { rel: w.rel } : {}), any: true } }], text); if (pending) pending.src = d; return r; } }
