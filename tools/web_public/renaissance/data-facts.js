@@ -11,23 +11,26 @@ export const gap = (a, b) => Math.round((utc(b) - utc(a)) / 864e5);
 const clock = (m) => `${Math.floor(m / 60) % 12 || 12}:${String(m % 60).padStart(2, '0')} ${m >= 720 ? 'PM' : 'AM'}`;
 const hm = (s) => { const m = /^(\d{1,2}):(\d{2})/.exec(s || ''); return m ? clock(+m[1] * 60 + +m[2]) + ' ET' : ''; };
 const pts = (v) => `${n0(v)} point${Math.round(v) === 1 ? '' : 's'}`;
-const plain = (t) => String(t || '').replace(/\s*\(.*\)$/, '').replace(/^FOMC\b/, 'Fed');
+const plain = (t) => String(t || '').replace(/\s*\(.*\)$/, '').replace(/^FOMC\b/, 'Fed').replace(/^Non-Farm Payrolls$/, 'Jobs report');
 
 /** one session of threads.json as words: { k: the day, ago, line, sub } (k = how many sessions ago) */
 export function dayWords(s, k) {
   const r = s.h - s.l, m = s.c - s.o, part = s.end < 1015, early = part && k > 0;
   return {
     k: `${weekday(s.d)}, ${nice(s.d).slice(4)}`,
-    ago: k === 0 ? 'The newest session' : k === 1 ? 'One session earlier' : `${k} sessions earlier`,
-    line: `NQ moved ${pts(r)}.`,
-    sub: `${part && !early ? `By ${clock(s.end)} ET, the last bar on file, it was` : early ? `It stopped at ${clock(s.end)} ET,` : 'It finished'} ${Math.round(m) === 0 ? 'right at its open' : `${pts(Math.abs(m))} ${m > 0 ? 'above' : 'below'} its open`}. Busiest five minutes: ${clock(s.top)} ET.`,
+    ago: k === 0 ? 'Newest on file' : k === 1 ? 'One session earlier' : `${k} sessions earlier`,
+    // the result first (open to last price), the range second
+    line: Math.round(m) === 0 ? 'NQ ended where it opened.' : `NQ ${m > 0 ? 'rose' : 'fell'} ${pts(Math.abs(m))}.`,
+    sub: part && !early ? `From its open to ${clock(s.end)} ET, the last bar on file. High to low: ${pts(r)}.`
+      : `${early ? `From its open to ${clock(s.end)} ET, when it stopped` : 'From open to close'}. High to low: ${pts(r)}, busiest at ${clock(s.top)} ET.`,
   };
 }
 
 /** the next big release that is still ahead, from news_week.json; now = { day, min } in ET */
-export function nextRelease(news, now) {
+export const nextRelease = (news, now) => releases(news, now)[0] || null;
+function releases(news, now) {
   return ((news && news.events) || []).filter((e) => e && e.impact === 'high' && isDay(e.date) && (e.date > now.day || (e.date === now.day && (!e.time || +e.time.slice(0, 2) * 60 + +e.time.slice(3, 5) > now.min))))
-    .sort((a, b) => (a.date + a.time < b.date + b.time ? -1 : 1))[0] || null;
+    .sort((a, b) => (a.date + a.time < b.date + b.time ? -1 : 1));
 }
 const inDays = (n) => (n <= 0 ? 'today' : n === 1 ? 'tomorrow' : `in ${n} days`);
 
@@ -46,7 +49,7 @@ export function hubFacts(f, now) {
   const o = {}, put = (k, fn) => { try { const t = fn(); if (t) o[k] = t; } catch (e) { /* the tile keeps its line */ } };
   put('terrain', () => { const l = f.terrain.latest; return num(l.range) && `${weekday(l.d)} moved ${pts(l.range)}`; });
   put('vol', () => { const v = f.vol.latest.vxn; return num(v[1]) && `VXN ${v[1].toFixed(1)}, ${f.vol.level.word}, ${nice(v[0])}`; });
-  put('calendar', () => { const e = nextRelease(f.news, now); return e && `${plain(e.title)} ${inDays(gap(now.day, e.date))}`; });
+  put('calendar', () => { const e = releases(f.news, now)[1]; return e && `Then ${plain(e.title)}, ${nice(e.date).slice(4)}`; });   // the first one has its own row on the page
   put('brain', () => { const c = f.research.counts; return num(c.kept) != null && `${n0(c.kept)} ideas kept, ${n0(c.rejected)} rejected`; });
   put('liquidity', () => { const d = f.liquidity.today.find((x) => x.k === 'Draw').v, m = /to ([\d,.]+).*?(\d+)%/.exec(d); return m && `${n0(+m[1].replace(/,/g, ''))} is the likeliest visit, ${m[2]}%`; });
   put('gamma', () => { const g = f.gamma.last; return num(g.gex) != null && `${g.gex >= 0 ? 'Positive' : 'Negative'}, ${f.gamma.streak.days} day${f.gamma.streak.days === 1 ? '' : 's'} in a row`; });

@@ -63,8 +63,8 @@ def words():
         check("b. data-facts.js runs in node", False, r.stderr[-400:])
         return
     o = json.loads(r.stdout)
-    check("b. the newest day: its range, its open to last, and that the last bar on file is 3:10 PM", o["day"]["line"] == "NQ moved 260 points." and "By 3:10 PM ET, the last bar on file, it was 140 points above its open" in o["day"]["sub"], o["day"])
-    check("b. an older day: finished below its open, one session earlier", "It finished 40 points below its open. Busiest five minutes: 9:30 AM ET." == o["old"]["sub"] and o["old"]["ago"] == "One session earlier", o["old"])
+    check("b. the newest day: its range, its open to last, and that the last bar on file is 3:10 PM", o["day"]["line"] == "NQ rose 140 points." and o["day"]["sub"] == "From its open to 3:10 PM ET, the last bar on file. High to low: 260 points.", o["day"])
+    check("b. an older day: the result first, the range second", o["old"]["line"] == "NQ fell 40 points." and re.match(r"From open to close\. High to low: [\d,]+ points, busiest at 9:30 AM ET\.$", o["old"]["sub"]) and o["old"]["ago"] == "One session earlier", o["old"])
     check("b. next: the release in days; once its time has passed, the one after", o["next"]["b"] == "Fed minutes in 5 days" and o["next"]["soon"] is False and o["later"]["b"] == "Jobs report in 9 days", [o["next"], o["later"]])
     check("b. the day before: it says so, with the usual first hour in points and $ on one micro", o["eve"]["soon"] and o["eve"]["b"] == "Jobs report tomorrow" and "62 points, $124 on one micro" in o["eve"]["s"], o["eve"])
     check("b. NQ in numbers: plain titles, the forecast score, no second release", o["rows"] == [{"k": "Expected one-day move", "v": "±356 pts", "s": "$712 per MNQ, VXN Thu Dec 24"}, {"k": "Day forecasts right", "v": "9 of 12", "s": "Tue Dec 22. Up or down is never forecast"}], o["rows"])
@@ -72,6 +72,7 @@ def words():
     check("b. nothing new: no line", o["none"] == [], o["none"])
     check("b. dealer gamma flips; a release passes", [x["id"] for x in o["flip"]] == ["gex"] and "Next up: Jobs report" == o["rel"][0]["b"], [o["flip"], o["rel"]])
     check("b. missing files say nothing at all", o["empty"] == [[], {}, {}], o["empty"])
+    check("b. the clock tile names the release after the next one", o["facts"].get("calendar") == "Then Jobs report, Jan 8", o["facts"].get("calendar"))
     check("b. hub facts only where there is a number", set(o["facts"]) == {"terrain", "calendar", "gamma"}, o["facts"])
 
 
@@ -91,13 +92,14 @@ def phone():
             say = p.evaluate("(() => { const s = document.querySelector('#dtSay').getBoundingClientRect(), n = document.querySelector('#dtNews').getBoundingClientRect(), a = document.querySelector('#dtNews a').getBoundingClientRect(); return [s.top, s.bottom, n.top, a.bottom, innerHeight]; })()")
             check("c. the words and the first line of news are on the first screen, not on each other", say[1] <= say[2] and say[3] < say[4] - 60, say)
             check("c. the picture says what a thread is, and marks 9:30 AM at the crest", "How much NQ traded" in p.inner_text("#dtNow") and "9:30 AM" in p.inner_text(".dt-open930"))
+            check("c. a file that stops early is called the newest on file, never the last session", p.inner_text("#dtDayTag").startswith("Newest on file: ") and "Last session" not in p.inner_text("body"))
             y = box["y"] + 180
             p.mouse.move(80, y); p.mouse.down()  # noqa: E702
             for x in range(90, 190, 10):
                 p.mouse.move(x, y)
             p.mouse.up()
             st = p.evaluate("[document.querySelector('#dtNow').dataset.mode, +document.querySelector('#dtView').getAttribute('aria-valuenow'), document.querySelector('#dtDayL').textContent, document.querySelector('#dtDayTag').textContent, scrollY]")
-            check("c. a sideways drag walks back through the days and says what NQ did", st[0] == "day" and 5 <= st[1] <= 20 and re.match(r"NQ moved [\d,]+ points\.", st[2]) and st[3] == f"{st[1]} sessions earlier" and st[4] == 0, st)
+            check("c. a sideways drag walks back through the days and says what NQ did", st[0] == "day" and 5 <= st[1] <= 8 and re.match(r"NQ (rose|fell) [\d,]+ points\.", st[2]) and st[3] == f"{st[1]} sessions earlier" and st[4] == 0, st)
             p.click("#dtNewest")
             p.wait_for_function(f"{F}.at() < .02", timeout=30000)
             check("c. Newest day brings today's words back", p.evaluate("[document.querySelector('#dtNow').dataset.mode, document.querySelector('#dtNewest').hidden]") == ["now", True])

@@ -3,8 +3,8 @@
 // phone (data-facts.js), before the bell, NQ in numbers, the hubs with one live fact each, the Knowledge Graph (a compact copy of graph.html
 // from the same kgraph.json) and a card per data source (databrain.json, tools/data_brain_build.py). No markup from data (DOM only).
 // Test hook: window.DATAPAGE (ready, cards, graph, heroLit, field, walk).
-import { field } from './data-field.js?v=2';
-import { dayWords, nextThing, hubFacts, snapshot, sessionBefore, changes, numberRows, nice } from './data-facts.js?v=2';
+import { field } from './data-field.js?v=3';
+import { dayWords, nextThing, hubFacts, snapshot, sessionBefore, changes, numberRows, nice } from './data-facts.js?v=3';
 const $ = (s) => document.querySelector(s);
 const RM = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
 const fmt = (n) => (typeof n === 'number' ? n.toLocaleString('en-US') : String(n));
@@ -89,7 +89,7 @@ function renderCards(db) {
   const box = $('#dtCards'); box.replaceChildren();
   (db.cards || []).forEach((c, i) => box.append(card(c, i)));
   D.cards = (db.cards || []).length;
-  $('#dtSrcN').textContent = `${D.cards} sources, ${(db.cards || []).filter((c) => freshOf(c)[1] === 'fresh').length} fresh`;
+  $('#dtSrcN').textContent = `${D.cards} sources, ${(db.cards || []).filter((c) => { const a = ageDays(c.asof); return a != null && a < 7; }).length} updated this week`;
   freshTicks(db.cards || []);
   const g = db.graph || {};
   D.newest = (db.cards || []).map((c) => c.asof || '').concat(g.asof || '').sort().pop() || '';
@@ -282,16 +282,17 @@ async function hero() {
   if (!data || !data.days || !data.days.length) return;
   const days = data.days, N = days.length, newest = days[N - 1], tag = $('#dtDayTag'), back = $('#dtNewest'), hint = $('#dtHint');
   const cv = h('canvas', { 'aria-hidden': 'true' }); view.append(cv);
+  let at = 0;
   // the newest thread runs just above the words, whatever their height
-  const F = field(cv, data, { base: () => say.offsetTop - 6, still: still() });
+  const F = await field(cv, data, { base: () => say.offsetTop - 6, still: still() });
   if (F) requestAnimationFrame(() => cv.classList.add('is-on')); else cv.remove();
   D.field = { days: N, newest: newest.d, gl: !!F, at: () => (F ? F.at() : at), y: (k, x) => (F ? F.y(k, x) : null), draws: () => (F ? F.draws() : 0) };
-  let at = 0, used = false; try { used = localStorage.getItem('dt.walked') === '1'; } catch (e) { /* private mode */ }
+  let used = false; try { used = localStorage.getItem('dt.walked') === '1'; } catch (e) { /* private mode */ }
   hint.hidden = used || !F;
   view.setAttribute('aria-valuemax', N - 1);
   const words = (k) => {
     const s = days[N - 1 - k], w = dayWords(s, k), on = k > 0 || sec.dataset.mode === 'day';
-    tag.textContent = on ? w.ago : `Last session: ${nice(s.d)}`; view.setAttribute('aria-valuenow', k); view.setAttribute('aria-valuetext', `${w.k}. ${w.line} ${w.sub}`);
+    tag.textContent = on ? w.ago : `Newest on file: ${nice(s.d)}`; view.setAttribute('aria-valuenow', k); view.setAttribute('aria-valuetext', `${w.k}. ${w.line} ${w.sub}`);
     if (on) { $('#dtDayK').textContent = w.k; $('#dtDayL').textContent = w.line; $('#dtDayN').textContent = w.sub; }
   };
   const mode = (m) => { if (sec.dataset.mode === m) return; sec.dataset.mode = m; back.hidden = m === 'now'; };
@@ -301,13 +302,13 @@ async function hero() {
   };
   words(0);
   back.addEventListener('click', () => walk(0, true));
-  // sideways = through the days (right = back in time, 9 px a day, faster when flung); up and down still scrolls the page; a tap = that thread
+  // sideways = through the days (right = back in time, 13 px a day, so one day can be picked); up and down still scrolls the page; a tap = that thread
   let p = null;
   view.addEventListener('pointerdown', (e) => { if (e.button) return; p = { id: e.pointerId, x: e.clientX, y: e.clientY, k: at, go: false }; });
   view.addEventListener('pointermove', (e) => {
     if (!p || e.pointerId !== p.id) return; const dx = e.clientX - p.x;
     if (!p.go && Math.abs(dx) > 7 && Math.abs(dx) > Math.abs(e.clientY - p.y)) { p.go = true; p.x = e.clientX; try { view.setPointerCapture(p.id); } catch (x) { /* */ } return; }
-    if (p.go) { const k = clamp(Math.round(p.k + dx / 9 + Math.sign(dx) * Math.pow(Math.max(0, Math.abs(dx) - 90) / 26, 1.7)), 0, N - 1); if (k !== at || sec.dataset.mode === 'now') walk(k); }
+    if (p.go) { const k = clamp(Math.round(p.k + dx / 13), 0, N - 1); if (k !== at || sec.dataset.mode === 'now') walk(k); }
   });
   const up = (e) => {
     if (!p || e.pointerId !== p.id) return; const q = p; p = null;
