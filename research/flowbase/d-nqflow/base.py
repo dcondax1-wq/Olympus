@@ -14,6 +14,7 @@ SMOKE = "--smoke" in sys.argv
 NB = 400 if SMOKE else 4000
 COST = 1.45                                     # points a round trip on one MNQ: $1.90 / $2 + 2 ticks
 HRS = np.repeat(np.arange(7), [6, 12, 12, 12, 12, 12, 12])      # clock hours 9..15 of the 78 RTH bars
+DROP = {"2026-09-11", "2026-09-14"}        # contract change at 00:00 ET on 09-11 (+299 pts): bad overnight / prior-day levels, not graded
 HNAME = ["09:30", "10", "11", "12", "13", "14", "15"]
 
 
@@ -218,6 +219,7 @@ def main():
         x = x[x.sess >= "2026-05-01"]
     F = flow_sessions(x)
     e = events(F)
+    e = e[~e.date.isin(DROP)].reset_index(drop=True)
     days = sorted(e.date.unique()); W = _boot(days)
     P, C = tables(e, days, W)
     P15, _ = tables(e, days, W, 1.5)
@@ -244,7 +246,7 @@ def main():
     for r in range(m, 0, -1):
         run = min(run, tests[o[r - 1]] * m / r); q[o[r - 1]] = round(run, 3)
     hv = e[e.z.abs() >= 1]
-    out = dict(sessions=len(F), first=F[0]["date"], last=F[-1]["date"], graded=len(days), bars=len(e), heavy=len(hv),
+    out = dict(sessions=len(F), first=F[0]["date"], last=F[-1]["date"], graded=len(days), dropped=sorted(DROP), bars=len(e), heavy=len(hv),
                both=int((e.how == "both").sum()), by_close=int((hv.how == "close").sum()), on_from_nq5=sum(f["on_src"] != "flow" for f in F),
                roll_shifts=[(b["date"], round(b["off"] - a["off"], 2)) for a, b in zip(F, F[1:]) if abs(b["off"] - a["off"]) > 5],
                vix_hi_days=int(e.groupby("date").vix.first().sum()), gex_hi_days=int(e.groupby("date").gex.first().sum()),

@@ -1,6 +1,6 @@
 # d-nqflow: what our 89 real order flow sessions can say, and what the PC's year will be able to say
 
-**In plain words.** When heavy buying hits a high (or heavy selling hits a low), NQ goes on 53 times in 100 and fails 47 times. With only 84 graded
+**In plain words.** When heavy buying hits a high (or heavy selling hits a low), NQ goes on 53 times in 100 and fails 47 times. With only 82 graded
 sessions the true number can be anywhere from 47 to 59, so we cannot tell it from a coin. No hour, market mood or level stands out once all 50 looks are counted. Over
 five years of price bars the same moment is 51 in 100, and it takes 52 just to pay costs: buying a strong break of a high, blindly, lost about
 $2.11 per micro each time. **So flow at a high is not a reason to trade.** The bigger news is about the 23 waiting rules: **the PC's year is too short to prove any of them if
@@ -10,32 +10,32 @@ trade at $250 risk (about $490 a month at 3 trades a week), but after one year l
 
 Description and planning only. Nothing here changes a bot, a size or a frozen rule. No waiting rule was run on NQ days.
 
-## 1. Base rates (84 graded sessions 2026-07-30..11-25, 1,603 heavy-flow bars, 409 at a high or low)
+## 1. Base rates (82 graded sessions 2026-07-30..11-25, 1,571 heavy-flow bars, 406 at a high or low)
 Question asked each time: from the next bar's open, does NQ first go one average bar range further (about 52 points), or one back?
 
 | what | continue | 95% band (whole days) | same thing on price bars, 1,265 days |
 |---|---|---|---|
-| heavy flow into a high or low | 53.4% | 47.4 to 59.4 | 50.8% (49.6 to 52.0) |
-| buying at highs | 53.8% | 44.6 to 62.9 | 51.4% |
-| selling at lows | 53.0% | 44.3 to 60.6 | 50.3% |
-| closes through the level | 53.9% | 47.2 to 60.4 | 51.1% |
-| touches, does not close through | 52.0% | 41.2 to 63.0 | 49.7% |
-| heavy flow minus light flow, same places | +2.3 points | -4.4 to +9.1 | +0.5 (-1.0 to +2.0) |
+| heavy flow into a high or low | 53.3% | 47.0 to 59.4 | 50.8% (49.6 to 52.0) |
+| buying at highs | 53.7% | 44.2 to 62.4 | 51.4% |
+| selling at lows | 53.0% | 44.2 to 60.8 | 50.3% |
+| closes through the level | 53.9% | 47.1 to 60.3 | 51.1% |
+| touches, does not close through | 51.5% | 40.7 to 62.7 | 49.7% |
+| heavy flow minus light flow, same places | +1.9 points | -5.0 to +8.7 | +0.5 (-1.0 to +2.0) |
 
-- **Cells that look good are luck until shown otherwise.** Six of 42 cells have p < 0.05 (luck alone gives about 2, and these six overlap): 10:00 hour 61%, noon 65%, prior-day level 64%, noon breaks 65%, 09:30 touches 28%,
-  all heavy flow after 15:00 35%. After counting every test the best one is q = 0.23. On five years of price bars the same cells give 51.1%, 51.0%, 50.9%, 51.4%, 44.7%, 49.2%: nearly all the "edge" is gone.
+- **Cells that look good are luck until shown otherwise.** Seven of 42 cells have p < 0.05 (luck alone gives about 2, and several overlap): 10:00 hour 61%, noon 65%, prior-day level 64%, noon breaks 65%, 09:30 touches 28%,
+  all heavy flow after 15:00 34%, far from any level 45%. After counting every test the best one is q = 0.14. On five years of price bars the same cells give 51.1%, 51.0%, 50.9%, 51.4%, 44.7%, 49.2%, 48.8%: nearly all the "edge" is gone.
   The one that keeps some lean (09:30 touch fails, 44.7%, 38 to 51) is not proven either.
 - **Regimes:** VIX high 54 / low 53, dealer gamma high 58 / low 50, wide day 55 / narrow 52, with the day's trend 52 / balanced 56. All bands contain 50.
 - **Mood of the year flips the sign:** strong bars at extremes went on 47.2% in 2024 and 52.6% in 2026. Any four-month sample inherits its own year.
-- **Distance:** heavy flow far from any level (more than 3 bar ranges) continues 46.0% (41.3 to 50.5); on five years 48.8% (47.6 to 49.9). A small give-back, far below cost.
-- One look after the fact, not a claim: a strong price bar at an extreme WITH heavy flow went on 55% (272 events), WITHOUT it 45% (169). That is what S05 and D01 will test. Leave it to them.
+- **Distance:** heavy flow far from any level (more than 3 bar ranges) continues 45.3% (40.7 to 50.0); on five years 48.8% (47.6 to 49.9). A small give-back, far below cost.
+- One look after the fact, not a claim: a strong price bar at an extreme WITH heavy flow went on 55% (270 events), WITHOUT it 45% (163). That is what S05 and D01 will test. Leave it to them.
 
 ## 2. What the sample can and cannot tell
 | it can | it cannot |
 |---|---|
-| rule out a big effect: "heavy buying at a high goes on 60%+" and "fails 53%+" are both outside the band | see an effect of 3 to 8 points: the smallest it would catch is 8.8 points (53.4% needs about 260 sessions to get even to 5 points) |
-| show that flow describes its own bar (r +0.64 with the bar's move) and not the next (r -0.02) | say anything by hour: one hour needs a true edge of 14 to 38 points, or 650 to 4,750 sessions for a 5-point answer |
-| show how wrong naive bands are: events of one day move together, 409 events are worth about 250 | speak for other years: 4 months, one mood, already looked at by many lanes |
+| rule out a big effect: "heavy buying at a high goes on 60%+" and "fails 54%+" are both outside the band | see an effect of 3 to 8 points: the smallest it would catch is 8.9 points (it needs about 260 sessions to get even to 5 points) |
+| show that flow describes its own bar (r +0.64 with the bar's move) and not the next (r -0.02) | say anything by hour: one hour needs a true edge of 14 to 37 points, or 630 to 4,470 sessions for a 5-point answer |
+| show how wrong naive bands are: events of one day move together, 406 events are worth about 250 | speak for other years: 4 months, one mood, already looked at by many lanes |
 
 ## 3. The 23 waiting rules: is the PC's year (about 265 sessions) enough?
 Sessions needed to tell a true profit factor of 1.3 from luck (80% sure to see it, 5% false alarm). "One of 23" = the fair bar when all 23 are judged together.
@@ -64,7 +64,10 @@ Every rule with its own line: `TABLES.md`. What follows from it:
 - Power: random entries on 247 days of price-only 1-minute bars give each rule's win and loss sizes (own stop, target, hold, costs); the win share is set to hit the exact profit factor. Simulated power at the computed size: 80 to 84%.
 - Changed after the first run, and why: (a) the S11 shape first picked a day and then a minute, which over-weighted fast moves (random entries "made" PF 1.53, impossible); now the minute is picked first (PF 0.94).
   (b) A second sum with each rule's published win / loss ratio was added ("matched"). It agrees within 13% for 13 rules; for S11 it gives 4,117 instead of 9,449 sessions. S11 is hopeless either way. (c) The "after the fact" split above.
-- Sample: 89 sessions pass the frozen thin-day guard (not 91); the first 5 only feed history. `research/athena/of_bars5m.parquet` alone has 44 weekdays.
+- **Correction after the captain's question (12-25, about 15:00 ET):** the contract changed at midnight inside the night before 09-11 (+299 points), so that day's overnight low was wrong. The prior-day levels of 09-14
+  had been adjusted, but both days are now left out of grading (84 -> 82). What moved: 53.4% -> 53.3%, band 47.4-59.4 -> 47.0-59.4; prior-day cell 64.2% on 60 events, unchanged (q 0.23 -> 0.14 because other cells
+  shifted, still not a pass); "far from any level" 46.0% -> 45.3% (p 0.047, q 0.33). No conclusion changed. The power study uses no flow day and repeats to the byte.
+- Sample: 89 sessions pass the frozen thin-day guard (not 91); the first 5 only feed history, 2 are dropped (above). `research/athena/of_bars5m.parquet` alone has 44 weekdays.
 - Trade rates come from a 5-minute smoke run and a volume proxy, not from the real 1-minute year. Nine rules have no rate; they are shown at their best case. With the real rate, sessions = trades needed / rate.
 - The five-year control uses strong price bars, not flow (no flow exists before the PC's year). 67% of heavy-flow bars at extremes are also strong price bars, so it is a close cousin, not a twin.
 - Real edges fade and cluster. The sums assume a steady edge and independent days, so the true need is higher, not lower.
