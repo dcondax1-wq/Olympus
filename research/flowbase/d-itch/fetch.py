@@ -8,8 +8,12 @@ FILES = ["S112825-v50.txt.gz", "S120825-v50.txt.gz", "S120925-v50.txt.gz", "S121
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 def size(f):
-    h = subprocess.run(["curl", "-sSI", "-m", "60", URL + f], capture_output=True, text=True).stdout.lower()
-    return int([l for l in h.splitlines() if l.startswith("content-length")][-1].split(":")[1])
+    for k in range(8):  # the server now and then drops a request
+        h = subprocess.run(["curl", "-sSI", "-m", "60", URL + f], capture_output=True, text=True).stdout.lower()
+        n = [l for l in h.splitlines() if l.startswith("content-length")]
+        if n: return int(n[-1].split(":")[1])
+        time.sleep(5 * (k + 1))
+    raise SystemExit("no size for " + f)
 
 def one(f, root, limit=None):
     out = os.path.join(root, f.split(".")[0]); os.makedirs(out, exist_ok=True)
