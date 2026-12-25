@@ -109,11 +109,12 @@
     const c = $('whyChip');                                                           // the PC report's state, in the feed's own words
     c.textContent = rest ? (F.state === 'live' ? 'Paused' : 'Resting') : F.state === 'none' ? 'No report' : F.down ? (F.code === 'DOWN' ? 'Bot down' : 'Silent') : F.state === 'live' ? 'Live' : 'Old report';
     c.className = 'hud-chip ' + (rest ? 'is-ghost' : F.state === 'live' && !F.down ? 'is-pink' : F.down ? 'is-red' : 'is-ghost');
-    $('whyH').textContent = rest ? M.head : v.why.head; $('whyS').textContent = rest ? M.sub : v.why.sub; $('whySrc').textContent = 'From: ' + plain(v.why.src);
+    const own = rest || (M && F.state === 'none');   // no post at all: the path's words, never "the PC post lists no account"
+    $('whyH').textContent = own ? M.head : v.why.head; $('whyS').textContent = own ? M.sub : v.why.sub; $('whySrc').textContent = 'From: ' + plain(v.why.src);
     if (rest) { $('freshT').textContent = F.state === 'none' ? 'PC off today' : 'Last word ' + H.ago(F.age); $('fresh').classList.remove('ok'); }
-    if (!M) return;
+    if (!M) { w.removeAttribute('data-wait'); return; }
     if (!S.path) S.path = BP.mount($('whyPath'), { text: $('whyT') });
-    S.path.update(M);
+    S.path.update(M); w.removeAttribute('data-wait');
   }
 
   // ------------------------------------------------------------------------------------------------ 02 status and position
@@ -332,7 +333,7 @@
     const ctx = S.ctx, v = H.botView(S.key, ctx), fleet = H.fleetBots(ctx);
     hero(v, ctx);
     U.tabs($('bTabs'), fleet.map((b) => ({ key: b.key, label: b.name, tone: S.rest && b.why.tone === 'bad' ? 'none' : b.why.tone })), S.key, show);
-    $('bName').textContent = v.name; $('bMethod').textContent = v.method + ' · ' + (v.accounts.length ? v.accounts.length + ' account' + (v.accounts.length === 1 ? '' : 's') : S.rest ? 'its account shows again when the PC is on' : 'no account reported');
+    $('bName').textContent = v.name; $('bMethod').textContent = v.method + (v.accounts.length ? ' · ' + v.accounts.length + ' account' + (v.accounts.length === 1 ? '' : 's') : S.rest ? '' : ' · accounts unknown');   // one line: the header never grows
     $('core').className = 'core3d ' + S.key;
     status(v, ctx); risk(v, ctx); statsBox(v); execBox(v, ctx); missedBox(v, ctx); tradesBox(v, ctx);
     folds(); fitNums();
@@ -350,9 +351,9 @@
       const got = await Promise.all([U.load(['trades', 'review', 'news', 'replay']), BP ? BP.offDays() : [], BP ? BP.tradingState() : null]), raw = got[0];
       S.off = got[1]; S.ts = got[2];
       S.ctx = H.context(raw, Date.now() / 1000);
-      U.fresh(S.ctx.feed);
+      U.fresh(S.ctx.feed); if (S.ctx.feed.state === 'none') { $('freshT').textContent = 'No PC report'; $('fresh').title = S.ctx.feed.text; }   // one line: the header never grows
       show(S.key);
-    } catch (e) { $('whyH').textContent = 'Could not draw this page'; $('whyS').textContent = String(e && e.message || e).slice(0, 120); }
+    } catch (e) { $('why').removeAttribute('data-wait'); $('whyH').textContent = 'Could not draw this page'; $('whyS').textContent = String(e && e.message || e).slice(0, 120); }
     S.done = true;
   }
   S.key = U.query('b') || 'lit';
