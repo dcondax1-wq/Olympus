@@ -19,9 +19,9 @@ float fbm2(vec2 p){ float a = .5, s = 0.; for (int i = 0; i < 4; i++) { s += a *
 /* the studio: a big soft box high on the left, a thin strip light on the right, a faint floor bounce */
 vec3 studio(vec3 d, vec3 tint, float rough){
   float w = .06 + rough * .5;
-  float key = smoothstep(.62 - w, .62 + w, dot(d, normalize(vec3(-.55,.72,.42))));
-  float strip = smoothstep(.10 + w, .02, abs(dot(d, normalize(vec3(.82,.12,-.56))) - .72)) * smoothstep(-.3, .5, d.y);
-  float back = smoothstep(.75 - w, .8 + w, dot(d, normalize(vec3(.25,.35,-.9))));
+  float key = smoothstep(.62 - w, .62 + w, dot(d, vec3(-.5506,.7207,.4204)));
+  float strip = smoothstep(.10 + w, .02, abs(dot(d, vec3(.8200,.1200,-.5600)) - .72)) * smoothstep(-.3, .5, d.y);
+  float back = smoothstep(.75 - w, .8 + w, dot(d, vec3(.2506,.3508,-.9022)));
   vec3 c = mix(vec3(.004), tint * .10, smoothstep(-.4, .9, d.y));
   return c + vec3(1.,.98,.95) * key * 1.5 / (1. + rough * 2.) + mix(tint, vec3(1.), .4) * (strip * 1.1 + back * .7) / (1. + rough * 2.);
 }
@@ -31,18 +31,18 @@ vec3 film(vec3 x){ x *= .85; x = clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14), 0.
 /** draw a picture once into a texture: what never changes is not worked out again for every pixel of every frame */
 export function bake(r, size, frag, o = {}) {
   const wrap = o.repeat ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping;
-  const rt = new THREE.WebGLRenderTarget(size, size, { type: o.half ? THREE.HalfFloatType : THREE.UnsignedByteType, depthBuffer: false, wrapS: wrap, wrapT: wrap, magFilter: THREE.LinearFilter, minFilter: o.half ? THREE.LinearMipmapNearestFilter : THREE.LinearMipmapLinearFilter, generateMipmaps: true });
+  const rt = new THREE.WebGLRenderTarget(size, size, { depthBuffer: false, wrapS: wrap, wrapT: wrap, magFilter: THREE.LinearFilter, minFilter: o.repeat ? THREE.LinearMipmapNearestFilter : THREE.LinearMipmapLinearFilter, generateMipmaps: true });
   const m = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, blending: THREE.NoBlending, uniforms: o.uniforms || {}, vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }', fragmentShader: GLSL + 'varying vec2 vUv;\n' + frag });
   const g = new THREE.PlaneGeometry(2, 2), s = new THREE.Scene(), q = new THREE.Mesh(g, m), was = r.getRenderTarget(); q.frustumCulled = false; s.add(q);
   r.setRenderTarget(rt); r.render(s, new THREE.Camera()); r.setRenderTarget(was); g.dispose(); m.dispose(); return rt.texture;
 }
 /** seamless noise, 8 cells to a tile: r = soft noise (0..0.94), gb = its slope per cell, a = folded light threads. NOISE reads it: nt(p), p in cells */
-export const NOISE = 'uniform sampler2D uNt; vec4 nt(vec2 p){ return texture2D(uNt, p * .125); }\n';
+export const NOISE = 'uniform sampler2D uNt; vec4 nt(vec2 p){ vec4 v = texture2D(uNt, p * .125); return vec4(v.r, (v.gb - .5) * 12.5, v.a); }\n';
 export const noiseTile = (r) => bake(r, 1024, `
   float np(vec2 x, float n, float s){ vec2 i = floor(x), f = fract(x); f = f*f*f*(f*(f*6.-15.)+10.); vec2 a = mod(i, n) + s, b = mod(i + 1., n) + s; return mix(mix(h21(a), h21(vec2(b.x, a.y)), f.x), mix(h21(vec2(a.x, b.y)), h21(b), f.x), f.y); }
   float fp(vec2 p){ float a = .5, s = 0., n = 8.; for (int i = 0; i < 4; i++) { s += a * np(p, n, float(i) * 71. + 3.); p *= 2.; n *= 2.; a *= .5; } return s; }
   void main(){ vec2 p = vUv * 8.; float e = .02, h = fp(p); float c = (1. - abs(2. * np(p, 8., 401.) - 1.)) * (1. - abs(2. * np(p * 2., 16., 503.) - 1.));
-    gl_FragColor = vec4(h, (fp(p + vec2(e, 0.)) - h) / e, (fp(p + vec2(0., e)) - h) / e, c * c * c); }`, { repeat: true, half: true });
+    gl_FragColor = vec4(h, vec2(fp(p + vec2(e, 0.)) - h, fp(p + vec2(0., e)) - h) / e * .08 + .5, c * c * c); }`, { repeat: true });
 export const WVERT = `varying vec3 vW; varying vec3 vN; varying vec2 vUv; varying vec3 vP;
 void main(){ vUv = uv; vP = position; vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; vN = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * viewMatrix * w; }`;
 
@@ -62,7 +62,7 @@ export function polish(o = {}) {
       vec4 w = modelMatrix * p; vW = w.xyz; vN = normalize(mat3(modelMatrix) * n); gl_Position = projectionMatrix * viewMatrix * w; }`,
     fragmentShader: GLSL + `uniform vec3 uC; uniform float uM; uniform float uR; uniform vec3 uTint; uniform vec3 uE; uniform float uEK; uniform float uA; varying vec3 vW; varying vec3 vN; varying vec3 vC;
       void main(){ vec3 n = normalize(vN), V = normalize(cameraPosition - vW), c = uC * vC; float nv = max(dot(n, V), 0.);
-        vec3 L = normalize(vec3(-.55,.72,.42)), h = normalize(L + V); float a = uR * uR + .002, nh = max(dot(n, h), 0.), q = nh*nh*(a*a-1.)+1.;
+        vec3 L = vec3(-.5506,.7207,.4204), h = normalize(L + V); float a = uR * uR + .002, nh = max(dot(n, h), 0.), q = nh*nh*(a*a-1.)+1.;
         float spec = a*a / (3.1416*q*q) * .25;
         vec3 F0 = mix(vec3(.04), c, uM), F = F0 + (1. - F0) * pow(1. - nv, 5.);
         vec3 col = studio(reflect(-V, n), uTint, uR) * F + c * (1. - uM) * (max(dot(n, L), 0.) * .9 + .08 + .06 * n.y) + F * min(spec, 6.) * max(dot(n, L), 0.);
@@ -87,7 +87,7 @@ export function lines(seg, col, width, o = {}) {
         float hw = max(uW * .5, .5) + 1.; vec4 p = mix(a, b, position.x); vec2 off = vec2(-d.y, d.x) * position.y * hw + d * (position.x * 2. - 1.) * .5;
         p.xy += off / uVP * 2. * p.w; vC = mix(cA, cB, position.x); vS = position.y * hw; vH = hw; vL = mix(dot(iA, iA * 0. + 1.), dot(iB, iB * 0. + 1.), position.x); gl_Position = p; }`,
     fragmentShader: `uniform float uA; uniform float uDash; varying vec3 vC; varying float vS; varying float vL; varying float vH;
-      void main(){ float a = smoothstep(vH, vH - 1.2, abs(vS)) * uA; if (uDash > 0.) a *= smoothstep(.0, .08, fract(vL / uDash) - .45); if (a < .003) discard; gl_FragColor = vec4(vC${o.solid ? '' : ' * a'}, a); }` });
+      void main(){ float a = smoothstep(vH, vH - 1.2, abs(vS)) * uA; ${o.dash ? 'a *= smoothstep(.0, .08, fract(vL / uDash) - .45);' : ''} gl_FragColor = vec4(vC${o.solid ? '' : ' * a'}, a); }` });
   const mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false;
   return { mesh, m, g, set opacity(v) { m.uniforms.uA.value = v; mesh.visible = v > 0.002; }, get opacity() { return m.uniforms.uA.value; }, count(k) { g.instanceCount = Math.max(0, Math.min(n, k)); } };
 }
