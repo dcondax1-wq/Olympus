@@ -1,5 +1,5 @@
 <!doctype html>
-<html data-ag-nonav lang="en" data-theme-default="light">
+<html data-ag-nonav data-hs="agency" lang="en" data-theme-default="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -19,7 +19,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="base.css">
 <link rel="stylesheet" href="modern.css">
-<link rel="stylesheet" href="agencybot.css?v=4">
+<link rel="stylesheet" href="hs.css?v=1"><!-- the home-screen kit (docs/HOME_WAVE_1225.md) -->
+<link rel="stylesheet" href="agencybot.css?v=6">
+<link rel="preload" as="image" href="assets/hs-agency-street.webp?v=2" fetchpriority="high">
 </head>
 <!-- The agency name lives here only. Change data-agency and every [data-agency-name] follows. -->
 <body class="t-modern" data-agency="Mercury">
@@ -42,201 +44,140 @@
     </nav>
   </aside>
 
-  <main class="page m-page ab-page">
+  <main class="hs ab-page">
 
-    <!-- header -->
-    <header class="stack" style="gap:12px">
-      <div class="m-top">
-        <a class="m-back" href="home.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg>Olympus</a>
+    <!-- the hero: a street at night (tools/films/intros/street.py). Every window that lights up is one lead he has said yes or no to -->
+    <header class="hs-hero" id="ab-hero">
+      <div class="hs-view" id="ab-view" data-film style="--hs-lift:-56px" aria-hidden="true"></div>
+      <div class="hs-top">
+        <a class="hs-back" href="home.html" aria-label="Back to Home"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg></a>
+        <h1>Agency</h1>
         <span class="thm-slot" data-theme-slot></span><!-- the light / dark button (theme.js), top right -->
       </div>
-      <div class="m-title-row">
-        <div class="m-title-block">
-          <div class="m-over-row"><span class="t-over m-over">Website business</span><span class="m-pill pre" id="ab-pill">Not started</span></div>
-          <h1 class="m-title" data-agency-name>Mercury</h1>
-          <p class="m-sub" id="ab-sub">Websites for local businesses.</p>
-        </div>
+      <div class="hs-say">
+        <p class="hs-k"><span data-agency-name>Mercury</span><span id="ab-pill"></span></p>
+        <p class="hs-line" id="ab-line">Websites for local shops</p>
+        <p class="hs-sub" id="ab-sub">Nothing is sent until you say start.</p>
       </div>
     </header>
-    <div data-botlight style="min-height:44px"></div><!-- the bot light (botlight.js, night-botlight) -->
 
-    <!-- sub navigation -->
-    <nav class="subnav m-subnav" aria-label="Agency sections">
-      <a href="agency.html" aria-current="page">Overview</a>
-      <a href="../agency/">Agency HQ</a>
-      <a href="../agency/demos/">Demo sites</a>
-      <a href="../agency/factory/">Site factory</a>
-      <a href="../agency/audit/">Audits</a>
-      <a href="../agency/call.html">Call script</a>
-      <a href="../agency/expert/">Expert</a>
-      <a href="../ledger/">Finance</a>
-    </nav>
-
-    <!-- the one first thing (t-agency 12-25): the business waits for his yes, so the thing to do here is look at what he would sell -->
-    <section class="m-card ab-first" aria-labelledby="first-h">
-      <h2 class="ab-first-h" id="first-h">See what you would sell</h2>
-      <p class="ab-first-p">Three sample shops to hand someone on your phone: drag a storm off a roof, rub a car to a shine, carry a lantern over dinner.</p>
-      <div class="ab-first-row">
-        <a class="ab-shop" href="../agency/demos/roofer/"><img src="../agency/demos/roofer/thumb.jpg" width="560" height="476" alt="" loading="lazy"><span>Roofer</span></a>
-        <a class="ab-shop" href="../agency/demos/detailer/"><img src="../agency/demos/detailer/thumb.jpg" width="560" height="476" alt="" loading="lazy"><span>Car detailer</span></a>
-        <a class="ab-shop" href="../agency/demos/restaurant/"><img src="../agency/demos/restaurant/thumb.jpg" width="560" height="476" alt="" loading="lazy"><span>Restaurant</span></a>
+    <!-- one shop at a time: swipe or tap. Choices stay on this phone ('agency.bot.v1'), nothing is sent -->
+    <section class="ab-deck ab-data" id="ab-deck" aria-label="Shops to decide" hidden>
+      <div class="ab-cards" id="ab-cards"></div>
+      <div class="ab-acts" id="ab-acts">
+        <button class="hs-btn" type="button" id="deck-skip">Skip</button>
+        <button class="hs-btn ab-undo" type="button" id="deck-undo" aria-label="Undo the last choice" disabled><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 5 4 9.5 8.5 14"/><path d="M4 9.5h10a5.5 5.5 0 0 1 0 11h-3"/></svg></button>
+        <button class="hs-btn" type="button" id="deck-yes" data-main>Approve</button>
+        <button class="hs-btn" type="button" id="deck-export" data-main>Export my decisions</button>
       </div>
-      <a class="ab-btn ab-btn-1 ab-first-go" href="../agency/demos/">Open the demo sites</a>
-      <p class="ab-note">Nothing is sent, called or signed up for until you say start. The drafts below just wait.</p>
+      <p class="hs-quiet ab-hint" id="deck-hint">Swipe right to approve, left to skip. Nothing is sent.</p>
+    </section>
+    <p class="sr-only" id="ab-live" aria-live="polite"></p>
+
+    <!-- what still stands between his yeses and a first email; comes up with the first yes -->
+    <section class="hs-sec" id="ab-ready-sec" aria-labelledby="ready-h" hidden>
+      <div class="hs-h"><h2 id="ready-h">Ready to send</h2><span class="hs-quiet" id="ready-n"></span></div>
+      <ul class="ab-ready" id="ab-ready"></ul>
+      <div class="ab-export">
+        <button class="hs-btn" type="button" id="ab-export" disabled>Export my decisions</button>
+        <p class="hs-quiet" id="ab-export-note">Saves one file for the PC. Nothing is sent from here.</p>
+      </div>
     </section>
 
-    <!-- the bot's last run: loading / last run / stale / no data yet (agencybot.js) -->
-    <section class="ab-status" id="ab-status" aria-label="The agency bot's last run">
-      <p class="ab-status-main" id="ab-status-main" role="status">Loading the agency bot's numbers…</p>
-      <p class="ab-status-sub" id="ab-status-sub" hidden></p>
-      <noscript><p class="ab-status-main">This page needs JavaScript to show the agency bot's numbers.</p></noscript>
+    <!-- what he would sell: three sample shops, large -->
+    <section class="hs-sec" aria-labelledby="first-h">
+      <div class="hs-h"><h2 id="first-h">What you would sell</h2><a href="../agency/demos/">All demo sites</a></div>
+      <div class="ab-shows" tabindex="0" role="group" aria-label="Demo sites">
+        <a class="hs-tile ab-show" href="../agency/demos/roofer/"><img src="../agency/demos/roofer/slate.webp" width="960" height="1152" alt="" loading="lazy" decoding="async"><b>Roofer</b><span>Drag the storm off the roof</span></a>
+        <a class="hs-tile ab-show" href="../agency/demos/detailer/"><img src="../agency/demos/detailer/red_after.webp" width="960" height="1200" alt="" loading="lazy" decoding="async"><b>Car detailer</b><span>Rub the paint to a shine</span></a>
+        <a class="hs-tile ab-show" href="../agency/demos/restaurant/"><img src="../agency/demos/restaurant/pasta_2.webp" width="960" height="1200" alt="" loading="lazy" decoding="async"><b>Restaurant</b><span>Carry a lantern over dinner</span></a>
+      </div>
     </section>
 
-    <!-- KPI row: money in (the PC's payment records, through the bot's file) + what the pipeline is worth -->
-    <section class="m-kpis ab-data" id="ab-kpis" aria-label="Key numbers" hidden>
-      <article class="m-card m-kpi">
-        <span class="m-badge purple" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v17"/><path d="M16.5 7.5c-.6-1.4-2.3-2.2-4.5-2.2-2.6 0-4.3 1.3-4.3 3.1 0 4.3 9 2.2 9 6.6 0 1.9-1.9 3.2-4.7 3.2-2.4 0-4.2-.9-4.8-2.5"/></svg></span>
-        <span class="m-kpi-label">Collected</span>
-        <span class="m-kpi-num" id="k-collected"></span>
-        <span class="m-kpi-cap" id="k-collected-cap"></span>
-      </article>
-      <article class="m-card m-kpi">
-        <span class="m-badge blue" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12a7.5 7.5 0 0 1 12.8-5.3L19.5 9"/><path d="M19.5 4.5V9H15"/><path d="M19.5 12a7.5 7.5 0 0 1-12.8 5.3L4.5 15"/><path d="M4.5 19.5V15H9"/></svg></span>
-        <span class="m-kpi-label">Monthly (MRR)</span>
-        <span class="m-kpi-num" id="k-mrr"></span>
-        <span class="m-kpi-cap" id="k-mrr-cap">care plans, per month</span>
-      </article>
-      <article class="m-card m-kpi">
-        <span class="m-badge green" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 19.5c.6-3.3 3.2-5.3 6.5-5.3s5.9 2 6.5 5.3"/><path d="M15.5 5.3a3.5 3.5 0 0 1 0 6.4"/><path d="M18 14.6c1.9.7 3.2 2.4 3.5 4.9"/></svg></span>
-        <span class="m-kpi-label">Clients</span>
-        <span class="m-kpi-num" id="k-clients"></span>
-        <span class="m-kpi-cap" id="k-clients-cap"></span>
-      </article>
-      <article class="m-card m-kpi">
-        <span class="m-badge orange" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6" fill="currentColor"/></svg></span>
-        <span class="m-kpi-label">Pipeline value</span>
-        <span class="m-kpi-num" id="k-pipe"></span>
-        <span class="m-kpi-cap" id="k-pipe-cap"></span>
-      </article>
+    <!-- the assistant: asks JARVIS -->
+    <section class="hs-sec m-ai" aria-labelledby="ai-h">
+      <div class="hs-h"><h2 id="ai-h">Ask JARVIS</h2></div>
+      <form class="m-ask" id="ask-form" action="more.html" method="get">
+        <label class="sr-only" for="ask">Ask the assistant</label>
+        <input id="ask" name="q" type="text" placeholder="Leads, offers, what to say" autocomplete="off" enterkeyhint="send">
+        <button type="submit" aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m6 11 6-6 6 6"/></svg></button>
+      </form>
+      <div class="m-chips">
+        <button class="m-chip" type="button">Draft a cold email</button>
+        <button class="m-chip" type="button">Who should I call first?</button>
+      </div>
     </section>
 
-    <!-- pipeline by stage + next steps to the first $ -->
-    <details class="ab-fold ab-data" hidden><summary><span class="ab-fold-t">Pipeline and first steps</span><span class="ab-fold-c">Every stage, and the 6 steps to a first client</span></summary>
-    <div class="m-grid2 ab-data" hidden>
-      <section class="m-card" aria-labelledby="pipe-h">
-        <div class="m-card-head">
-          <div>
-            <h2 class="m-card-title" id="pipe-h">Pipeline</h2>
-            <p class="m-card-cap" id="pipe-cap"></p>
-          </div>
-        </div>
-        <ol class="ab-stages" id="ab-stages" aria-label="Leads by stage"></ol>
-        <p class="ab-note" id="pipe-other"></p>
-        <div class="ab-forecast">
-          <p class="ab-forecast-k">If every open lead signed</p>
-          <p class="ab-forecast-v" id="pipe-ias"></p>
-          <p class="ab-note" id="pipe-forecast"></p>
-        </div>
-      </section>
-
-      <section class="m-card" aria-labelledby="steps-h">
-        <div class="m-card-head">
-          <div>
-            <h2 class="m-card-title" id="steps-h">Next steps to the first $</h2>
-            <p class="m-card-cap" id="steps-cap"></p>
-          </div>
-        </div>
+    <!-- the numbers and the lists, folded -->
+    <section class="hs-sec ab-folds" aria-label="Numbers and lists">
+      <div class="hs-h"><h2>The business</h2></div>
+      <details class="hs-fold ab-data" hidden><summary><span>Money and prices</span><small id="fold-money"></small></summary>
+      <div class="ab-data" id="ab-kpis" aria-label="Key numbers" hidden>
+        <div class="hs-row"><b>If every open lead signed</b><small id="k-pipe-cap"></small><em class="ab-kpi" id="k-pipe"></em></div>
+        <div class="hs-row"><b>Collected</b><small id="k-collected-cap"></small><em class="ab-kpi" id="k-collected"></em></div>
+        <div class="hs-row"><b>Monthly</b><small id="k-mrr-cap">care plans, per month</small><em class="ab-kpi" id="k-mrr"></em></div>
+        <div class="hs-row"><b>Clients</b><small id="k-clients-cap"></small><em class="ab-kpi" id="k-clients"></em></div>
+      </div>
+      <h3 class="ab-h3">Offers <small id="fold-offers"></small></h3>
+        <p class="hs-quiet">Your price list (agency/pricebook.json)</p>
+        <div class="ab-offers ab-data" id="ab-offers" aria-label="Packages" hidden></div>
+      </details>
+      <details class="hs-fold ab-data" hidden><summary><span>First client</span><small id="fold-steps"></small></summary>
+        <h3 class="ab-h3" id="steps-h">Next steps to the first $</h3>
+        <p class="hs-quiet" id="steps-cap"></p>
         <div class="m-progress" aria-hidden="true"><i id="steps-bar"></i></div>
         <ol class="ab-steps" id="ab-steps"></ol>
-      </section>
-    </div>
-    </details>
-
-    <!-- drafts waiting for the owner's OK (decisions stay in this browser) + the AI assistant -->
-    <div class="m-grid2 b">
-      <section class="m-card ab-data" aria-labelledby="queue-h" hidden>
-        <div class="m-card-head">
-          <div>
-            <h2 class="m-card-title" id="queue-h">Drafts waiting for your OK</h2>
-            <p class="m-card-cap" id="queue-cap"></p>
-          </div>
-        </div>
-        <p class="ab-private">The draft words, phone numbers and emails stay private: open <b id="queue-sheet">today.html</b> on the computer that ran the bot to read them. Your Approve and Skip taps stay on this device until you export them.</p>
-        <p class="ab-ready" id="queue-ready" hidden></p>
+        <h3 class="ab-h3" id="pipe-h">Pipeline</h3>
+        <p class="hs-quiet" id="pipe-cap"></p>
+        <ol class="ab-stages" id="ab-stages" aria-label="Leads by stage"></ol>
+        <p class="ab-note" id="pipe-other"></p>
+        <p class="ab-forecast-k">If every open lead signed</p>
+        <p class="ab-forecast-v" id="pipe-ias"></p>
+        <p class="ab-note" id="pipe-forecast"></p>
+      </details>
+      <details class="hs-fold ab-data" hidden><summary><span>Drafts and top leads</span><small id="fold-queue"></small></summary>
+        <p class="hs-quiet" id="queue-cap"></p>
+        <p class="ab-note">The draft words, phone numbers and emails stay private: open <b id="queue-sheet">today.html</b> on the computer that ran the bot to read them. Your Approve and Skip taps stay on this device until you export them, then on the PC: <code>python -m agency.bot import &lt;the file&gt;</code></p>
+        <p class="ab-note" id="queue-ready" hidden></p>
         <ul class="ab-queue" id="ab-queue"></ul>
-        <button class="ab-btn ab-btn-2 ab-more" type="button" id="queue-more" aria-controls="ab-queue" hidden>Show all</button>
-        <div class="ab-export">
-          <button class="ab-btn ab-btn-2" type="button" id="ab-export">Export my decisions</button>
-          <p class="ab-note" id="ab-export-note">Then on the PC: <code>python -m agency.bot import &lt;the file&gt;</code></p>
-        </div>
-        <p class="sr-only" id="ab-live" aria-live="polite"></p>
-      </section>
-
-      <section class="m-card m-ai" aria-labelledby="ai-h">
-        <div class="m-card-head">
-          <h2 class="m-card-title" id="ai-h">AI Assistant</h2>
-        </div>
-        <div class="m-ai-body">
-          <div class="m-ai-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l1.9 4.6 4.6 1.9-4.6 1.9L12 16.5l-1.9-4.6L5.5 10l4.6-1.9z"/><path d="M18.5 15.5l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8z"/></svg></div>
-          <p class="m-ai-q">What can I help with?</p>
-          <p class="m-ai-sub">Ask about leads, offers or what to say on a call.</p>
-          <div class="m-chips">
-            <button class="m-chip" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg>Draft a cold email</button>
-            <button class="m-chip" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 4h3l1.5 4-2 1.2a11 11 0 0 0 6.8 6.8L16 14l4 1.5v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 3.5 6.2 2 2 0 0 1 5.5 4Z"/></svg>Who should I call first?</button>
-          </div>
-          <form class="m-ask" id="ask-form" action="more.html" method="get">
-            <label class="sr-only" for="ask">Ask the assistant</label>
-            <input id="ask" name="q" type="text" placeholder="Ask anything…" autocomplete="off" enterkeyhint="send">
-            <button type="submit" aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m6 11 6-6 6 6"/></svg></button>
-          </form>
-        </div>
-      </section>
-    </div>
-
-    <!-- today's top leads (business name, town, trade, website status and score only: nothing private) -->
-    <details class="ab-fold ab-data" hidden><summary><span class="ab-fold-t">Top leads</span><span class="ab-fold-c">The best businesses the bot found</span></summary>
-    <section class="m-card ab-data" aria-labelledby="top-h" hidden>
-      <div class="m-card-head">
-        <div>
-          <h2 class="m-card-title" id="top-h">Today's top leads</h2>
-          <p class="m-card-cap" id="top-cap"></p>
-        </div>
-      </div>
-      <ol class="ab-leads" id="ab-top"></ol>
-      <button class="ab-btn ab-btn-2 ab-more" type="button" id="top-more" aria-controls="ab-top" hidden>Show all</button>
+        <button class="hs-btn ab-more" type="button" id="queue-more" aria-controls="ab-queue" hidden>Show all</button>
+        <h3 class="ab-h3">Top leads <small id="fold-top"></small></h3>
+        <p class="hs-quiet" id="top-cap"></p>
+        <ol class="ab-leads" id="ab-top"></ol>
+        <button class="hs-btn ab-more" type="button" id="top-more" aria-controls="ab-top" hidden>Show all</button>
+      </details>
+      <details class="hs-fold ab-data" hidden><summary><span>Where the leads come from</span><small id="fold-src"></small></summary>
+        <p class="hs-quiet" id="src-cap"></p>
+        <ul class="ab-funnel" id="ab-funnel"></ul>
+        <h3 class="ab-h3">Their website today</h3>
+        <ul class="ab-sites" id="ab-sites"></ul>
+        <h3 class="ab-h3">Sources (free and public)</h3>
+        <ul class="ab-sources" id="ab-sources"></ul>
+        <p class="ab-note" id="ab-never"></p>
+        <p class="ab-note" id="ab-foot">Numbers from agency_bot.json, written by the nightly agency bot (agency/bot.py).</p>
+      </details>
+      <details class="hs-fold"><summary><span>Every page</span><small>6</small></summary>
+      <nav class="ab-pages" aria-label="Agency sections">
+        <a class="hs-row" href="../agency/"><b>Agency HQ</b><small>The whole website business</small></a>
+        <a class="hs-row" href="../agency/call.html"><b>Call script</b><small>What to say on a call</small></a>
+        <a class="hs-row" href="../agency/audit/"><b>Audits</b><small>What a shop's site gets wrong</small></a>
+        <a class="hs-row" href="../agency/factory/"><b>Site factory</b><small>Builds a site from a brief</small></a>
+        <a class="hs-row" href="../agency/expert/"><b>Website expert</b><small>Answers on sites and search</small></a>
+        <a class="hs-row" href="../ledger/"><b>Finance</b><small>Money in and out</small></a>
+      </nav>
+      </details>
     </section>
-    </details>
 
-    <!-- offers: the one price book (agency/pricebook.json), through the bot's file -->
-    <details class="ab-fold ab-data" hidden><summary><span class="ab-fold-t">Offers and prices</span><span class="ab-fold-c">What each package costs</span></summary>
-    <div class="m-sec-head ab-data" hidden>
-      <div>
-        <h2 class="m-card-title">Offers</h2>
-        <p class="m-card-cap">Your price list (agency/pricebook.json)</p>
-      </div>
-    </div>
-    <section class="m-offers ab-offers ab-data" id="ab-offers" aria-label="Packages" hidden></section>
-    </details>
 
-    <!-- where the leads come from -->
-    <details class="ab-fold ab-data" hidden><summary><span class="ab-fold-t">Where the leads come from</span><span class="ab-fold-c">Counts and sources</span></summary>
-    <section class="m-card ab-data" aria-labelledby="src-h" hidden>
-      <div class="m-card-head">
-        <div>
-          <h2 class="m-card-title" id="src-h">Where the leads come from</h2>
-          <p class="m-card-cap" id="src-cap"></p>
-        </div>
+    <!-- how fresh this is (agencybot.js) + the bot light, one quiet line each -->
+    <section class="hs-sec ab-foot" aria-label="The agency bot's last run">
+      <div class="ab-status" id="ab-status">
+        <p class="ab-status-main" id="ab-status-main" role="status">Loading the agency bot's numbers…</p>
+        <p class="ab-status-sub" id="ab-status-sub" hidden></p>
+        <noscript><p class="ab-status-main">This page needs JavaScript to show the agency bot's numbers.</p></noscript>
       </div>
-      <ul class="ab-funnel" id="ab-funnel"></ul>
-      <h3 class="ab-h3">Their website today</h3>
-      <ul class="ab-sites" id="ab-sites"></ul>
-      <h3 class="ab-h3">Sources (free and public)</h3>
-      <ul class="ab-sources" id="ab-sources"></ul>
-      <p class="ab-never" id="ab-never"></p>
+      <div data-botlight style="min-height:44px"></div><!-- the bot light (botlight.js, night-botlight) -->
     </section>
-    </details>
-
-    <p class="m-foot" id="ab-foot">Numbers from agency_bot.json, written by the nightly agency bot (agency/bot.py).</p>
   </main>
 </div>
 
@@ -253,10 +194,11 @@
 (function () {
   var n = document.body.getAttribute('data-agency') || 'Your agency';
   document.querySelectorAll('[data-agency-name]').forEach(function (el) { el.textContent = n; });
-  document.title = n + ' · Olympus';
+  document.title = 'Agency · Olympus';
 })();
 </script>
-<script type="module" src="agencybot.js?v=3"></script>
+<script src="hs.js?v=1"></script>
+<script type="module" src="agencybot.js?v=5"></script>
 
 <nav class="tabbar" aria-label="Departments">
   <ul>
