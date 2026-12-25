@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>The X-ray, NQ</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1"><meta name="theme-color" content="#000000">
+<link rel="stylesheet" href="xray.css"></head>
+<body>
+<canvas id="gl" aria-hidden="true"></canvas><canvas id="ink" role="img" aria-label="NQ price chart"></canvas>
+<header><div id="last">&nbsp;</div><button id="day" aria-haspopup="true" aria-expanded="false"><span id="when"></span><i aria-hidden="true"></i></button><div id="tf" role="group" aria-label="Bar length"><button data-tf="5">5m</button><button data-tf="15">15m</button><button data-tf="60">1h</button></div><button id="latest" hidden></button></header>
+<p id="now" aria-live="off"></p>
+<section id="card"><p id="inside"></p><div id="plan"><div id="head"><b id="title"></b><button id="next"></button></div><p id="say"></p><p id="hist"></p></div><dl id="read" hidden></dl></section>
+<button id="play" aria-label="Play the day"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="pp" d="M8 5l11 7-11 7z"/></svg></button><input id="scrub" type="range" min="0" max="275" step="1" aria-label="Move the scanner through the day">
+<div id="days" hidden></div>
+<script src="data.js"></script><script src="planner_core.js"></script><script src="model.js"></script><script src="gl.js"></script><script src="view.js"></script><script src="app.js"></script>
+</body></html>
