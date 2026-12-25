@@ -17,3 +17,5 @@ Same free renderer family as `../ascent` (ISPC + C++ + Python, no paid tool, no 
 
 Lessons: lamps at infinity flash a whole flat mirror at once, so give them a place (`coin.ispc` env); a camera that swings round needs its
 angle unwrapped or it goes the long way; bloom is a share of the picture size, so judge it at full size; near points must fade before the lens.
+
+`hs_trading.py` + `hs_trading.sh`: the Trading home screen's hero from the film's last camera, without the path (still, all-lit gaps, 8 s loop); the page draws the real session on it.
