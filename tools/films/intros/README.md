@@ -27,3 +27,5 @@ angle unwrapped or it goes the long way; bloom is a share of the picture size, s
 files from the same frame (the still, an 8 s loop that starts where the film ends, and the light of each other window cut out of real
 renders so the page can switch them on one by one). `bash build.sh street` first.
 `hs_trading.py` + `hs_trading.sh`: the Trading home screen's hero from the film's last camera, without the path (still, all-lit gaps, 8 s loop); the page draws the real session on it.
+Home screens: `OUT=/scratch bash jarvis_loop.sh 24` (about 6 min on 4 CPUs) renders the JARVIS hero: a 10 s loop that starts and ends on the film's last picture,
+every frame twice (at rest on top, fully lit below); `renaissance/jarvis-rings.js` mixes the two live, so a voice moves real light.

@@ -33,8 +33,8 @@ static f3 env(uniform const Par &w,f3 d){ // two tall soft boxes, a thin top lig
   return (mk(.62f,.80f,1.f)*(2.6f*a)+K_vio*(2.2f*b)+mk(.35f,.55f,1.f)*(1.0f*t)+mk(.004f,.007f,.016f)*(1+e.y))*K_env;
 }
 static f3 plasma(uniform const Par &w,f3 o,f3 d,float len,float j){ // light folding inside the core
-  f3 c=mk(0,0,0); uniform const int N=22; uniform float R=K_orad; float ds=len/N; for(uniform int i=0;i<N;i++){ f3 p=(o+d*((i+j)*ds))*(1/R); float r=length_(p),tw=r*2.2f-w.time*.9f,cs=cos(tw),sn=sin(tw); f3 q=mk(p.x*cs-p.z*sn,p.y,p.x*sn+p.z*cs);
-    f3 v=q*2.6f; float n1=vnoise(v+mk(0,w.time*.55f,3)),n2=vnoise(v*2.1f+mk(n1*2.2f,-w.time*.7f,n1)); float f=1-abs(2*n2-1); f=f*f;f=f*f*f; float fall=sstep(1.f,.35f,r); c=c+(mix3(K_vio,K_ice,sat(n1*2.6f-.80f))*(f*9.f*fall*(.10f+.90f*sstep(.25f,.75f,n1))+.55f*fall*n2*n2)+mk(.30f,.62f,1.f)*(f*f*9.f*fall*n1)+mix3(K_ice,mk(1,1,1),.45f)*(.34f/(r*r*70+.10f)))*(ds/R); }
+  f3 c=mk(0,0,0); uniform const int N=22; uniform float R=K_orad; float ds=len/N; uniform float tm=w.time,tau=K_loop>0?2*PI*tm/K_loop:0.f,cr=K_loop*.0875f; uniform float o1=K_loop>0?cr*sin(tau):tm*.55f,z1=K_loop>0?cr*cos(tau):0.f,o2=K_loop>0?cr*1.27f*cos(tau+1):tm*.7f,z2=K_loop>0?cr*1.27f*sin(tau+1):0.f,tw0=K_loop>0?tau:tm*.9f; /* loop > 0: the storm comes back to its first picture after that many seconds */ for(uniform int i=0;i<N;i++){ f3 p=(o+d*((i+j)*ds))*(1/R); float r=length_(p),tw=r*2.2f-tw0,cs=cos(tw),sn=sin(tw); f3 q=mk(p.x*cs-p.z*sn,p.y,p.x*sn+p.z*cs);
+    f3 v=q*2.6f; float n1=vnoise(v+mk(0,o1,3+z1)),n2=vnoise(v*2.1f+mk(n1*2.2f,-o2,n1+z2)); float f=1-abs(2*n2-1); f=f*f;f=f*f*f; float fall=sstep(1.f,.35f,r); c=c+(mix3(K_vio,K_ice,sat(n1*2.6f-.80f))*(f*9.f*fall*(.10f+.90f*sstep(.25f,.75f,n1))+.55f*fall*n2*n2)+mk(.30f,.62f,1.f)*(f*f*9.f*fall*n1)+mix3(K_ice,mk(1,1,1),.45f)*(.34f/(r*r*70+.10f)))*(ds/R); }
   return c*K_corep;
 }
 static f3 metal(uniform const Par &w,Hit &h,float u,f3 p,f3 rd,float pw,f3 &n,float &ref){
