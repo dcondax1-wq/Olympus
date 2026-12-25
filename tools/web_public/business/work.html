@@ -30,6 +30,7 @@
   .src li { margin: 6px 0; }
   main { max-width: 720px; margin: 0 auto; padding: 12px 16px 40px; }
 </style>
+<link rel="stylesheet" href="../renaissance/payroad.css?v=1">
 <link rel="stylesheet" href="../renaissance/skin/money.css?v=2"><!-- the area's Renaissance look, last (tools/build_skin.py) -->
 </head>
 <body>
@@ -43,8 +44,8 @@
   </section>
   <h2 id="ideasH" style="margin:18px 0 8px">Ranked ideas</h2>
   <div class="ideas" id="ideas" aria-labelledby="ideasH"></div>
-  <section class="ag-card card" aria-labelledby="planH" style="margin-top:16px">
-    <div class="row"><h2 id="planH">Agency: first $1,000 plan</h2><span class="pill warn">ESTIMATE</span></div>
+  <details class="ag-card card mfold" aria-labelledby="planH" style="margin-top:16px">
+    <summary><h2 id="planH">Agency: first $1,000 plan</h2><span class="pill warn">ESTIMATE</span></summary>
     <p class="lead" id="goal"></p>
     <h3>The price ladder</h3>
     <dl class="two" id="ladder"></dl>
@@ -54,17 +55,18 @@
     <h3>What to say</h3>
     <dl class="two" id="say"></dl>
     <p class="note" id="planRules"></p>
-  </section>
-  <section class="ag-card card" aria-labelledby="scamH" style="margin-top:16px">
-    <div class="row"><h2 id="scamH">Scams to skip</h2><span class="pill bad">never</span></div>
+  </details>
+  <details class="ag-card card mfold" aria-labelledby="scamH" style="margin-top:16px">
+    <summary><h2 id="scamH">Scams to skip</h2><span class="pill bad">never</span></summary>
     <dl class="two" id="scams"></dl>
-  </section>
+  </details>
   <footer class="ag-card card src" aria-labelledby="srcH" style="margin-top:16px">
     <h2 id="srcH">Sources</h2>
     <p class="note">Read Nov 17, 2026. Most are vendor or review blogs, so the numbers are ranges, not facts.</p>
     <ul class="note" id="src"></ul>
   </footer>
 </main>
-<script src="work.js?v=1"></script>
+<script src="work.js?v=2"></script>
+<script src="../renaissance/payroad.js?v=1" defer></script>
 </body>
 </html>

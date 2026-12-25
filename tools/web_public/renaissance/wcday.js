@@ -1,16 +1,17 @@
 /* TODAY (route #daily, the Planner's landing page since night 12-17; was Daily Command, owner directive 2026-12-14, reference 03) and the
  * block view of a day (#daily/focus, "Day blocks"; was Focus Day, reference 04). Today reads top to bottom the way a busy day does:
- *   Next up (what is on now / next, and how soon) · Focus (one outcome; a suggestion from his own entries waits for his Accept) ·
- *   Top 3 must-dos (set by him; suggestions need Accept, never the same task twice on the page) · Time blocks (the bots' trading windows,
- *   then the day in order with the free time between, a now-line) · Tasks (today's checklist; the backlog folds into "Later") - the
+ *   Next up (what is on now / next, and how soon) · Your day (the ribbon, wcribbon.js: tap free time to add, drag to move, swipe to finish;
+ *   the bots' windows folded under it) · Focus (one outcome; a suggestion waits for his Accept) · Top 3 must-dos (set by him; suggestions need
+ *   Accept, never the same task twice) · Tasks (today's checklist; one tap puts a loose task on the day; the backlog folds into "Later"), the
  *   last section (owner 2026-12-14: nothing after it).
  * Only his entries + read-only rows that say their source (the PC report, the bots' news calendar, the bots' usual hours). No sample data. */
 import * as C from './plancore.js?v=6';
 import { A, h, now, save, commit, snap, sheet, toast, icon, ico, openTask, toggleDone,
-  wcPanel, wcCheck, wcNum, wcBar, wcProg, wcChip, wcBtn, wcEmpty, wcMore, wcStrip, textSheet, CAT_ICON, catColor, whereOf } from './planui.js?v=7';
-import { itemsFor, openItem, openEvent, openPlan } from './plancal.js?v=8';
-import { dateBar, stripMarks, apptRow, newHabit } from './wcweek.js?v=6';
-import { heroCard } from './wchero.js?v=2';
+  wcPanel, wcCheck, wcNum, wcBar, wcProg, wcChip, wcBtn, wcEmpty, textSheet, CAT_ICON, catColor, whereOf } from './planui.js?v=8';
+import { itemsFor, openItem, openEvent, openPlan, openReplan } from './plancal.js?v=9';
+import { dateBar, newHabit } from './wcweek.js?v=7';
+import { heroCard } from './wchero.js?v=3';
+import { ribbon, placeNext } from './wcribbon.js?v=1';
 
 const md = (d) => `${C.WD[C.dow(d)]}, ${C.MON[Number(d.slice(5, 7)) - 1]} ${Number(d.slice(8))}`;
 const dismissed = new Set();   // suggestions he waved away (this visit only)
@@ -24,7 +25,7 @@ const spanC = (x) => {
 };
 const range = (a, b) => `${C.fmtTime(a)} – ${C.fmtTime(b)}`;
 const botName = () => { try { return (window.OLYMPUS_NAMES && window.OLYMPUS_NAMES.bot) || 'Zlarior'; } catch (e) { return 'Zlarior'; } };
-let showAllFor = '';   // the day whose full task list he opened (this visit only)
+let botsOpen = false, showAllFor = '';   // the day whose full task list he opened (this visit only)
 
 /** the tasks of a day: today = the Today list (overdue first) + what he finished today; another day = what is due or pinned there */
 export function dayTasks(day, T) {
@@ -66,19 +67,28 @@ export const parseWindow = (text) => (typeof C.parseWindow === 'function' ? C.pa
 /* the PC report's window lines count only while the report is fresh (3 h): an old one would name the wrong day */
 const freshCards = () => { const pc = A.M && A.M.pc, t = pc && (pc.heardT || pc.t); return t && Date.now() / 1000 - t < 3 * 3600 ? A.M.cards : null; };
 export const botWindows = (day, T) => (typeof C.botWindows === 'function' ? C.botWindows(freshCards(), day, T.day, T.min, botName()) : { weekend: false, rows: [] });
+/** why the bots are not trading on this day, from what the site knows (pc_off.json: the days he switched the PC off; the PC report: his entry
+ *  pause); '' = nothing known. A bot's usual hours are never shown as an open window on such a day. */
+function botsRest(day, T) {
+  if (Array.isArray(A.pcOff) && A.pcOff.includes(C.etDayOf(day))) return 'PC off (your choice)';
+  const l = String((A.M && A.M.pc && A.M.pc.label) || ''); return day === T.day && /^Paused until /.test(l) ? l : '';
+}
 function botsBlock(day, T) {
-  const B = botWindows(day, T), isT = day === T.day;
-  const box = h('div', { class: 'wc-botsw', role: 'group', 'aria-label': 'The bots today' }, h('p', { class: 'wc-bots-h' }, icon('chart'), isT ? 'Bots today' : 'Bots on ' + md(day)));
+  const B = botWindows(day, T), isT = day === T.day, rest = botsRest(day, T);
   if (!B.weekend && !B.rows.length) return h('span', { hidden: true });
-  if (B.weekend) { box.appendChild(h('ul', { class: 'wc-bots' }, h('li', {}, h('i', { class: 'cb off', 'aria-hidden': 'true' }), h('span', {}, h('b', { text: 'Market closed' }), h('span', { class: 'wc-meta', text: 'The bots do not trade on the weekend. Futures reopen Sunday 6:00 PM New York time.' }))))); return box; }
-  const chipOf = (r) => (r.note || r.state === 'off' ? null : r.state === 'now' ? wcChip(r.market ? 'Open now' : 'Window open', 'blue') : r.state === 'later' ? wcChip(isT ? 'Later today' : 'Scheduled', 'line')
+  const chipOf = (r) => (r.note || r.state === 'off' ? null : rest && !r.market ? wcChip('Resting', 'line') : r.state === 'now' ? wcChip(r.market ? 'Open now' : 'Window open', 'blue') : r.state === 'later' ? wcChip(isT ? 'Later today' : 'Scheduled', 'line')
     : wcChip(r.market ? 'Closed' : isT ? 'Done for today' : 'Done', 'line'));
   const tm = (hm, off) => C.fmtTime(hm) + (off < 0 ? ' (day before)' : off > 0 ? ' next day' : '');
-  box.appendChild(h('ul', { class: 'wc-bots' }, B.rows.map((r) => h('li', {},
-    h('i', { class: 'cb' + (r.state === 'done' || r.state === 'off' ? ' off' : ''), 'aria-hidden': 'true' }),
-    h('span', {}, h('b', { text: r.name }), h('span', { class: 'wc-meta', text: r.note ? `${r.note} (${r.src})` : `${r.a ? tm(r.a, r.aOff) + ' – ' + tm(r.z, r.zOff) : 'Until ' + tm(r.z, r.zOff)} (${r.src})` })),
-    chipOf(r)))));
-  return box;
+  const on = B.rows.filter((r) => !r.market && r.state === 'now').length;
+  const word = B.weekend ? 'Market closed' : rest || (on ? 'Window open' : 'No window open now');
+  const li = B.weekend ? h('li', {}, h('i', { class: 'cb off', 'aria-hidden': 'true' }), h('span', {}, h('b', { text: 'Market closed' }), h('span', { class: 'wc-meta', text: 'The bots do not trade on the weekend. Futures reopen Sunday 6:00 PM New York time.' })))
+    : B.rows.map((r) => h('li', {},
+      h('i', { class: 'cb' + (r.state === 'done' || r.state === 'off' || (rest && !r.market) ? ' off' : ''), 'aria-hidden': 'true' }),
+      h('span', {}, h('b', { text: r.name }), h('span', { class: 'wc-meta', text: r.note ? `${r.note} (${r.src})` : `${r.a ? tm(r.a, r.aOff) + ' – ' + tm(r.z, r.zOff) : 'Until ' + tm(r.z, r.zOff)} (${r.src})` })),
+      chipOf(r)));
+  const d = h('details', { class: 'wc-subfold wc-botsw', open: botsOpen || null }, h('summary', {}, icon('chart'), h('span', { class: 'bt' }, isT ? 'Bots today' : 'Bots', h('span', { class: 'wc-meta', text: word })), icon('chev-d')), h('ul', { class: 'wc-bots', 'aria-label': 'The bots on this day' }, li));
+  d.addEventListener('toggle', () => { botsOpen = d.open; });
+  return d;
 }
 
 /* ------------------------------------------------------------------ the page */
@@ -92,9 +102,9 @@ export function renderDaily(root) {
   const it = itemsFor(day, { today: true }), D = dayTasks(day, T), top = C.dayTop3(A.st, A.tasks, day);
   const fsug = day >= T.day ? C.suggestFocus(A.st, A.tasks, day, C.dayFocusOf(A.st, day)) : null;
   if (day >= T.day) root.appendChild(nextCard(day, T));
+  root.appendChild(schedule(day, T, it));   // the day ribbon: his real blocks first
   root.appendChild(focusPanel(day, T, fsug));
   root.appendChild(top3Panel(day, T, top, fsug));
-  root.appendChild(schedule(day, T, it));
   root.appendChild(checklist(day, T, D));   // the last section of Today (owner 2026-12-14: nothing invented after it)
 }
 
@@ -106,13 +116,12 @@ function nextCard(day, T) {
   let nx = isT ? rows.find((y) => C.toMin(y.start) > T.min) : rows[0], nd = day;
   if (isT && !nx) { const tm = C.addDays(T.day, 1), r2 = itemsFor(tm, { today: true }).timed.filter((y) => !y.bg && y.kind !== 'block' && y.kind !== 'market' && !y.done); if (r2.length) { nx = r2[0]; nd = tm; } }
   const x = cur || nx;
-  return heroCard(day, T, all.filter((y) => y.kind !== 'market' && y.kind !== 'k7'), x, cur, nd, nx, x ? () => openItem(x) : null);
+  return heroCard(day, T, x, cur, nd, nx, x ? () => openItem(x) : null);
 }
 function focusPanel(day, T, sug) {
   const f = C.dayFocusOf(A.st, day), p = wcPanel({ icon: 'crosshair', title: 'Focus', q: day === T.day ? '' : '(' + md(day) + ')', go: () => editFocus(day), goLabel: 'Edit the focus', id: 'wcFocus' });
   if (f) p.appendChild(h('p', { class: 'wc-focus', text: f }));
   if (sug && !f && !dismissed.has(day + '|f|' + sug.task)) {
-    p.appendChild(h('p', { class: 'wc-focus none', text: 'The one outcome that would make this day count.' }));
     p.appendChild(h('div', { class: 'wc-sug', role: 'group', 'aria-label': 'Suggested focus' }, h('span', { class: 'k', text: 'Suggested' }), h('b', { text: sug.text }), h('span', { class: 'why', text: 'Why: ' + sug.why.replace(/ · /g, ', ') }),
       h('div', { class: 'wc-btns' }, wcBtn('Accept', () => { const u = snap(); C.setDayFocus(A.st, day, sug.text); commit('Focus set', u); }), wcBtn('Not now', () => { dismissed.add(day + '|f|' + sug.task); A.render(); }, 'soft'))));
   } else if (!f) p.appendChild(wcEmpty('No focus set: the one outcome that would make this day count.', 'Set focus', () => editFocus(day)));
@@ -149,39 +158,17 @@ function top3Panel(day, T, top, fsug) {
 function schedule(day, T, it) {
   const isT = day === T.day, rows = it.timed.filter((x) => x.kind !== 'market');
   const addEv = () => openEvent(null, { day: day < T.day ? T.day : day, start: isT ? C.toHm(Math.min(1380, Math.ceil((T.min + 1) / 60) * 60)) : '09:00' });
-  const p = wcPanel({ icon: 'clock', title: 'Time blocks', side: isT ? null : md(day), add: addEv, addLabel: 'Add an event or a time block', id: 'wcSched' });
-  p.appendChild(botsBlock(day, T));
+  const p = wcPanel({ icon: 'clock', title: isT ? 'Your day' : 'The day', add: addEv, addLabel: 'Add an event or a time block', id: 'wcSched' });
   if (it.allDay.length) p.appendChild(h('div', { class: 'wc-alld', style: 'margin-top:8px' }, it.allDay.slice(0, 6).map((x) => { const b = h('button', { type: 'button', onclick: () => openItem(x), title: x.title }, x.title); b.style.setProperty('--cat', x.kind === 'event' ? catColor(x) : 'var(--c-deadlines)'); return b; })));
+  const missed = isT ? C.missedBlocks(A.tasks, T.day, T.min).length : 0;
   const foot = () => h('div', { class: 'wc-btns', style: 'margin-top:12px' }, day >= T.day ? wcBtn('Plan my day', () => openPlan(day), 'soft', 'layers') : null,
+    missed ? wcBtn(`Re-plan missed (${missed})`, openReplan, 'soft', 'refresh') : null,
     wcBtn('Block view', () => A.go('daily/focus'), 'ghost', 'calendar', { 'aria-label': 'Block view of ' + md(day) }));
-  if (!rows.length) {
-    p.appendChild(wcEmpty(`Nothing scheduled for ${isT ? 'today' : md(day)}.`, 'Add event', addEv));
-    p.appendChild(foot());
-    return p;
-  }
-  /* the day in order: the items, the free time between them (an hour or more), and the now-line */
-  const ol = h('ol', { class: 'wc-tl', 'aria-label': 'The day in order' });
-  let nowDone = !isT, prevEnd = null;
-  const nowRow = () => h('li', { class: 'now', 'aria-label': 'Now ' + C.fmtTime(C.toHm(T.min)) }, h('span', { text: C.fmtTime(C.toHm(T.min)) }), h('i'));
-  for (const x of rows) {
-    const s = C.toMin(x.start);
-    if (prevEnd != null && s - prevEnd >= 60) {
-      /* now inside the gap: the now-line first, and the free time counts from now */
-      const inGap = !nowDone && prevEnd <= T.min && T.min < s;
-      if (!nowDone && (prevEnd > T.min || inGap)) { ol.appendChild(nowRow()); nowDone = true; }
-      const g0 = inGap ? T.min : prevEnd;
-      if (s - g0 >= 15) ol.appendChild(h('li', { class: 'hr' }, h('span', { text: C.fmtTime(C.toHm(g0)) }), h('i', { text: `Free for ${C.fmtDurS(s - g0)}` })));
-    }
-    if (!nowDone && s > T.min) { ol.appendChild(nowRow()); nowDone = true; }
-    const r = apptRow(x, day, T);
-    if (isT && s <= T.min && endOf(x) > T.min) { r.classList.add('cur'); r.querySelector('.tx').appendChild(wcChip('Now', 'blue')); nowDone = true; }   // on now: the chip replaces the line
-    ol.appendChild(h('li', {}, r));
-    prevEnd = Math.max(prevEnd == null ? 0 : prevEnd, endOf(x));
-  }
-  if (!nowDone) ol.appendChild(nowRow());
-  p.appendChild(ol);
+  const rb = ribbon(day, T, rows); p.appendChild(rb);
+  if (rb.querySelector('.rb-it.tk:not(.done)')) p.appendChild(h('p', { class: 'rb-tip', text: 'Swipe right when done, left for tomorrow.' }));
   if (rows.some((x) => x.kind === 'econ')) p.appendChild(h('p', { class: 'wc-src', text: 'News rows: the bots\' high-impact calendar (nq/news_week.json), in your phone\'s time. The bots stand aside around them.' }));
   p.appendChild(foot());
+  p.appendChild(botsBlock(day, T));
   return p;
 }
 function checklist(day, T, D) {
@@ -191,9 +178,13 @@ function checklist(day, T, D) {
     const late = C.isOverdue(t, T.day), chips = [];
     if (t.time) chips.push(wcChip(C.fmtTime(t.time), 'line'));
     if (t.prio) chips.push(wcChip('P' + t.prio, t.prio === 1 ? 'blue' : 'line'));
-    return h('li', { class: 'wc-row' + (t.done ? ' done' : '') }, wcCheck(t.done, (t.done ? 'Mark not done: ' : 'Done: ') + t.text, () => toggleDone(t.id)),
+    /* not on the ribbon yet: one tap puts it in the next free gap */
+    const loose = !t.done && day >= T.day && !(t.due === day && t.time) && !(t.block && t.block.day === day);
+    if (t.block && t.block.day === day && !t.done) chips.unshift(wcChip(C.fmtTime(t.block.start), 'line'));
+    return h('li', { class: 'wc-row' + (t.done ? ' done' : ''), 'data-id': t.id }, wcCheck(t.done, (t.done ? 'Mark not done: ' : 'Done: ') + t.text, () => toggleDone(t.id)),
       h('button', { type: 'button', class: 'main', onclick: () => openTask(t.id) }, h('span', { class: 't', text: t.text }), late ? h('span', { class: 'wc-meta late', text: 'Overdue since ' + C.dayWordLc(t.due, T.day) }) : null),
-      chips.length ? h('span', { class: 'r', style: 'display:flex;gap:4px' }, chips) : null);
+      chips.length ? h('span', { class: 'r', style: 'display:flex;gap:4px' }, chips) : null,
+      loose ? h('button', { type: 'button', class: 'wc-put', 'aria-label': 'Put on the day: ' + t.text, title: 'Put on the day', onclick: () => placeNext(t.id, day) }, icon('calplus')) : null);
   };
   if (!all.length) p.appendChild(wcEmpty(`No tasks for ${isT ? 'today' : md(day)}.`, 'Add task', () => addTaskFor(day)));
   else {

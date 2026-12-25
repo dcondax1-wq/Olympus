@@ -39,6 +39,7 @@
   ol.dec { margin: 0; padding-left: 20px; } ol.dec li { margin: 6px 0; font-size: 14px; }
   .now { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 13px; color: var(--ag-soft, #a8bdcb); }
 </style>
+<link rel="stylesheet" href="../renaissance/payroad.css?v=1">
 <link rel="stylesheet" href="../renaissance/skin/money.css?v=2"><!-- the area's Renaissance look, last (tools/build_skin.py) -->
 </head>
 <body>
@@ -46,39 +47,39 @@
   <a class="back" href="./">&larr; Business</a>
   <header class="top"><div class="brand"><div><h1 class="ag-title">Goals</h1><p class="sub">Your next plans, in order</p></div></div></header>
   <p id="status" class="note" role="status" aria-live="polite">Loading...</p>
-  <section class="ag-card card" data-dash="cockpit" aria-label="Your accounts now (live)"></section>
 
-  <ul class="now" id="now" aria-label="Where you are now"></ul>
-
+  <section class="ag-card card" data-payroad aria-label="The road to your first payout"></section>
   <section class="ag-card card" aria-labelledby="weekH">
     <h2 id="weekH">This week</h2>
     <ol class="steps" id="week"></ol>
   </section>
 
-  <section class="ag-card card" aria-labelledby="ladH">
-    <div class="row"><h2 id="ladH">The money ladder</h2><span class="pill warn">ESTIMATE</span></div>
+  <details class="ag-card card mfold mdash"><summary><h2>Every account now</h2></summary><ul class="now" id="now" aria-label="Where you are now"></ul><section class="mdash-in" data-dash="cockpit" aria-label="Your accounts now (live)"></section></details>
+  <details class="ag-card card mfold" aria-labelledby="ladH">
+    <summary><h2 id="ladH">The money ladder</h2><span class="pill warn">ESTIMATE</span></summary>
     <p class="note" id="ladNote"></p>
     <ol class="steps ladder" id="ladder"></ol>
     <p class="bad" id="bad"></p>
-  </section>
-  <section class="ag-card card" data-dash="payday" aria-label="Payday calendar"></section>
-  <section class="ag-card card" data-dash="fan" aria-label="Money in the next 6 months"></section>
+  </details>
+  <details class="ag-card card mfold mdash"><summary><h2>Payday calendar</h2></summary><p class="note" data-hold hidden></p><section class="mdash-in" data-dash="payday" aria-label="Payday calendar"></section></details>
+  <details class="ag-card card mfold mdash"><summary><h2>Money in the next 6 months</h2></summary><p class="note" data-hold hidden></p><section class="mdash-in" data-dash="fan" aria-label="Money in the next 6 months"></section></details>
 
 
-  <section class="ag-card card" aria-labelledby="rulesH">
-    <h2 id="rulesH">Rules that protect the accounts</h2>
+  <details class="ag-card card mfold" aria-labelledby="rulesH">
+    <summary><h2 id="rulesH">Rules that protect the accounts</h2></summary>
     <dl class="rules" id="rules"></dl>
-  </section>
+  </details>
 
-  <section class="ag-card card" aria-labelledby="decH">
-    <h2 id="decH">Decisions waiting on you</h2>
+  <details class="ag-card card mfold" aria-labelledby="decH">
+    <summary><h2 id="decH">Decisions waiting on you</h2></summary>
     <ol class="dec" id="dec"></ol>
-  </section>
+  </details>
 
   <p class="note" id="foot"></p>
 </main>
 <script src="goals.js?v=1"></script>
 <script src="../widget/olympus-widget.js?v=w6"></script><!-- live accounts: the PC post, else the site copy -->
-<script src="dashkit.js?v=2"></script>
+<script src="dashkit.js?v=3"></script>
+<script src="../renaissance/payroad.js?v=1" defer></script>
 </body>
 </html>

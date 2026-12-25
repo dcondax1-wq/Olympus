@@ -53,7 +53,9 @@ const wait = (ms) => new Promise(r => setTimeout(r, ms));
   out.pre = { play: t.s.names.map(n => t.s.play(n)).some(Boolean), at: t.s.at('step-stone', { x: 1, y: 0, z: -2 }), bus: t.s.bus('ui'), ctx: t.s.context(), created: t.log.created, nodes: t.log.nodes };
   out.hooks = ['at', 'world', 'cue', 'music', 'duck', 'volume', 'listener', 'bus'].every(k => typeof t.env.OLYMPUS.sound[k] === 'function') && t.env.OLYMPUS.sound() === 'kit';
   t.tap();
-  out.unlock = { created: t.log.created, resumed: t.log.resumed > 0, silentSample: t.log.starts >= 1, conv: t.log.conv, reverb: t.s.state().reverb, bus: !!t.s.bus('voices'), ctx: !!t.s.context() };
+  out.unlock = { created: t.log.created, resumed: t.log.resumed > 0, silentSample: t.log.starts >= 1, inTap: t.log.conv, bus: !!t.s.bus('voices'), ctx: !!t.s.context() };
+  for (let i = 0; i < 40 && !t.s.state().reverb; i++) await wait(50);
+  out.unlock.conv = t.log.conv; out.unlock.reverb = t.s.state().reverb;
   // 2. every name and alias plays
   out.names = { all: t.s.names.slice(), cues: t.s.cues, worlds: t.s.worlds, legacy: t.s.legacy };
   out.playAll = t.s.names.filter(n => n !== 'pad').filter(n => !t.s.play(n));
@@ -137,7 +139,8 @@ class SfxEngineTest(unittest.TestCase):
         u = self.o["unlock"]
         self.assertEqual(u["created"], 1)                      # one AudioContext, made by the tap
         self.assertTrue(u["resumed"] and u["silentSample"])    # iOS: resumed inside the gesture, one silent sample played
-        self.assertTrue(u["reverb"] and u["conv"] >= 1)        # the shared reverb exists
+        self.assertEqual(u["inTap"], 0)                        # 12-25: the reverb is not worked out inside the tap (it held the first tap for 200 ms)
+        self.assertTrue(u["reverb"] and u["conv"] == 1)        # it exists a moment later, once
         self.assertTrue(u["bus"] and u["ctx"])
 
     def test_names_old_and_new(self):

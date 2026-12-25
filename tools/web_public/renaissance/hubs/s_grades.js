@@ -101,6 +101,26 @@ function fill() {
   $('crGrB').setAttribute('aria-label', `What each spider thinks now: ${c.graded || 0} graded calls, ${n} lessons`);
 }
 
+/* team-1225: one plain sentence for the page: which way the spiders' open NQ calls lean, and what the best record among them says */
+function oneSentence() {
+  const p = $('crOne');
+  if (!p || !J) return;
+  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+  const ends = (s) => { const d = new Date(s.date + 'T12:00:00Z'); for (let k = Number(s.horizon_days) || 0; k > 0;) { d.setUTCDate(d.getUTCDate() + 1); if (d.getUTCDay() % 6) k--; } return d.toISOString().slice(0, 10); };
+  const live = (J.signals || []).filter((s) => s.asset === 'NQ' && (s.direction === 'up' || s.direction === 'down') && ends(s) >= today);
+  let txt = 'No spider has a call open on NQ right now. The next ones come with the next read.';
+  if (live.length) {
+    const up = live.filter((s) => s.direction === 'up').length, dn = live.length - up, n = live.length;
+    const best = live.map((s) => ({ s, g: (J.grades || {})[s.spider] || {} })).filter((x) => x.g.n >= 10).sort((a, b) => b.g.hit_rate - a.g.hit_rate)[0];
+    txt = up === dn ? `The spiders are split: ${up} of ${n} open calls say up, ${dn} say down.`
+      : `The spiders lean ${dn > up ? 'down' : 'up'}: ${Math.max(up, dn)} of ${n} open calls.`;
+    if (best) txt += ` The best record among them, ${NAMES[best.s.spider]} (right ${best.g.hits} of ${best.g.n}), says ${best.s.direction}.`;
+  }
+  p.textContent = '';
+  p.append(el('b', '', 'For NQ'), D.createTextNode(' ' + txt));
+  p.hidden = false;
+}
+
 function open() {
   from = D.activeElement;
   $('crGr').hidden = false;
@@ -121,6 +141,7 @@ async function load() {
     if (!j || j.id !== 'spider_signals') return;
     J = j;
     fill();
+    oneSentence();
   } catch (e) { /* no file yet: the button stays hidden */ }
 }
 

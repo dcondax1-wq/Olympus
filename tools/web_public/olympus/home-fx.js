@@ -323,7 +323,7 @@
   function loadSfx() {   // only when the owner turned Sound ON in Settings: the engine's first-tap start costs ~50 ms on a phone, the home stays instant otherwise
     if (!soundChosen()) return;
     if (W.OLYMPUS_SFX || d.querySelector('script[src*="olympus/sfx.js"]')) return;
-    var me = d.querySelector('script[src*="olympus/home-fx.js"]'), src = me ? me.getAttribute('src').replace(/home-fx\.js[^"']*$/, 'sfx.js?v=hfx1') : null;
+    var me = d.querySelector('script[src*="olympus/home-fx.js"]'), src = me ? me.getAttribute('src').replace(/home-fx\.js[^"']*$/, 'sfx.js?v=s5') : null;
     if (!src) return;
     var s = d.createElement('script'); s.src = src; s.async = true; (d.head || R).appendChild(s);
   }

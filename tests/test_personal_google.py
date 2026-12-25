@@ -219,6 +219,30 @@ def run():
         check("f. the Personal panel's page talks to no host but the local site and the Google hosts (the Planner's own fonts / PC feed are its own business)", p_hosts <= {urlparse(origin).hostname, *HOSTS} and seen_hosts <= set(HOSTS), (p_hosts, seen_hosts))
         check("f. no console or page error", not errs, errs)
         ctx.close()
+
+        # g. the real Personal page (team wave 12-25): the sign-in comes back into the folded section; the setup guide's steps
+        c2 = br.new_context(viewport={"width": 402, "height": 874}, device_scale_factor=2, is_mobile=True, has_touch=True)
+        c2.add_init_script("try { localStorage.setItem('ren.personal.google.client', %s); } catch (e) {}" % json.dumps(CID))
+        mail_calendar_routes(c2, set(), {}, [])
+        q, qe = c2.new_page(), []
+        q.on("pageerror", lambda e: qe.append(str(e)))
+        q.goto(f"{origin}/renaissance/personal.html#google")
+        q.wait_for_selector("#pgConnect")
+        check("g. Personal, not signed in: the row says 'Not connected', no Google line on top", q.inner_text("#pGoogleSum") == "Not connected" and "Google" not in q.inner_text("#pToday"))
+        q.click("#pgConnect")
+        q.wait_for_selector("#pgNext")
+        top = q.inner_text("#pToday")
+        check("g. Personal, back from Google: the section is open, the top shows 42 unread and the next event in words", q.is_visible("#pgUnread") and "42 unread" in top and "[object" not in top and "Next: " in top and "42" in q.inner_text("#pGoogleSum"), top)
+        q.goto(f"{origin}/renaissance/google-setup.html")
+        check("g. setup guide: opens on step 1 of 10, one-tap copy for both addresses", q.inner_text("#gsWhere") == "Step 1 of 10" and q.locator("#gsSteps .copy").count() == 2)
+        q.locator("#gsSteps .done").first.click()
+        q.reload()
+        check("g. a finished step stays ticked after a reload, the next one is lit", q.inner_text("#gsWhere") == "Step 2 of 10" and q.locator("#gsSteps li.ok").count() == 1 and "Make a project" in q.inner_text("#gsSteps li.now"))
+        for th in ("dark", "light"):
+            q.evaluate("(t) => window.OlyTheme && window.OlyTheme.set(t)", th)
+            check(f"g. setup guide {th}: taps >= 44 px, no sideways scroll", not AK.taps(q) and AK.no_sideways(q), AK.taps(q)[:4])
+        check("g. no page error", not qe, qe)
+        c2.close()
     srv.shutdown()
 
 

@@ -41,9 +41,10 @@ def static():
     pages = {"gate": read("gate", "index.html"), "zenith": read("index.html"), "nq": read("nq", "index.html")}
     for k, h in pages.items():
         if k == "nq":                     # NQ's HTML is at its 300 KB first-paint budget: the frame + Open link only, the 4 chips come from hero.js
-            check("a. nq: the static hero frame with its Open link (the chips are drawn by hero.js; the header has a Pillars button too)",
+            check("a. nq: the static frame with its Open link and 3 plain chips (the header has a Pillars button too)",
                   re.search(r'<section class="phero" id="pillarsStrip".*?class="ph-open" href="\.\./pillars/">Open</a>.*?</section>', h, re.S) is not None and 'href="../pillars/"' in h.split("</header>")[0])
-            check(f"a. {k}: hero.js comes by a dynamic import after load, never an eager <script src>", "hero.js?v=" in h and not re.search(r'<script[^>]+src="[^"]*pillars/hero\.js', h))
+            # 12-25 (team wave): the desk keeps ONE effect, the cinema: the strip is plain links, hero.js no longer loads there
+            check("a. nq: no hero.js, the 3 chips are in the page (LIT, ATLAS, ORDER FLOW)", "hero.js?v=" not in h and re.findall(r'<a class="pc" data-p="(\w+)"[^>]*href="\.\./pillars/#(\w+)"', h) == [("lit", "lit"), ("atlas", "atlas"), ("of", "of")])
             continue
         sid = "pillarsHero"
         m = re.search(r'<section class="phero[^"]*" id="%s".*?</section>' % sid, h, re.S)
@@ -55,8 +56,7 @@ def static():
     check("a. Zenith: hero.css loads without blocking the first paint; NQ: hero.js brings it (its frame waits hidden until styled)",
           # 12-22: NQ has its own nqhero.css + pillarstrip.css (and a comment naming the Greek pillars/hero.css): what counts is that no link loads pillars/hero.css;
           # owner 2026-12-07: BLITZ retired off the pillars -> the frame is labelled "The Pillars" (3 of them), not "The Four Pillars"
-          'hero.css?v=c4" media="print" onload=' in pages["zenith"] and not re.search(r'<link[^>]+href="[^"]*pillars/hero\.css', pages["nq"]) and 'data-toast="0" aria-label="The Pillars" hidden>' in pages["nq"])
-    check("a. NQ: no toast there (data-toast=0)", 'data-toast="0"' in pages["nq"])
+          'hero.css?v=c4" media="print" onload=' in pages["zenith"] and not re.search(r'<link[^>]+href="[^"]*pillars/hero\.css', pages["nq"]) and 'id="pillarsStrip" aria-label="The Pillars">' in pages["nq"])
     js = {f: read("pillars", f) for f in ("hero.js", "nightfx.js", "livefx.js", "hero.css")}
     code = re.sub(r"/\*.*?\*/|(?<![:'\"])//[^\n]*", "", "\n".join(js.values()), flags=re.S)
     check("a. no innerHTML, no brown / olive in the new files", "innerHTML" not in code and not re.search(r"brown|olive|#8b4513|#004d80|#556b2f", code, re.I))
@@ -129,11 +129,12 @@ def browser():
     check("b. Home: the search and the Right now strip on the first 390 x 844 screen (day-olyorg: the groups follow); no sideways scroll", o.get("gateNow", 999) <= 844 and o.get("gateWide") is False, (o.get("gateNow"), o.get("gateMore")))
     check("b. Home: the 'What's new: The Four Pillars' toast the first time, not the second", (o.get("toast1") or "").startswith("What's new: The Four Pillars") and o.get("toast2") is False, (o.get("toast1"), o.get("toast2")))
     Z = o.get("zen") or {}
-    check("b. Zenith: the big hero on Today (live, 3D, 3 chips: BLITZ retired 12-07), hidden on another route, back on Today",
-          Z.get("live") == "1" and not Z.get("hidden") and Z.get("mode") == "3d" and len(Z.get("chips", [])) == 3 and o.get("zenOther") is True and o.get("zenBack") is False, (Z, o.get("zenOther"), o.get("zenBack")))
+    # t-home 12-25 (owner 12-15: no Greek theme): the old root page keeps the block's links in its HTML but never shows the temple or its toast
+    check("b. Zenith: the temple hero is not shown (0 px tall, no 3D), its 3 chip links stay in the page",
+          Z.get("h") == 0 and Z.get("mode") != "3d" and len(Z.get("chips", [])) == 3, Z)
     N = o.get("nq") or {}
-    check("b. NQ: the hero (live, 3 chips: BLITZ retired 12-07, taps >= 44 px), no toast, no pillars / lab / insights data file read",
-          N.get("live") == "1" and len(N.get("chips", [])) == 3 and N.get("small") == 0 and o.get("nqToast") is False and o.get("nqData") == [], (N, o.get("nqToast"), o.get("nqData")))
+    check("b. NQ: the strip (plain links, 3 chips: BLITZ retired 12-07, taps >= 44 px), no toast, no pillars / lab / insights data file read",
+          len(N.get("chips", [])) == 3 and N.get("small") == 0 and o.get("nqToast") is False and o.get("nqData") == [], (N, o.get("nqToast"), o.get("nqData")))
     F = o.get("fx") or {}
     check("b. Pillars: the particle field behind the content (z -1, no taps, body transparent), <= 90 motes, drawing; the tabs still take taps",
           F.get("canvas") and F.get("z") == "-1" and F.get("pe") == "none" and (F.get("stats") or {}).get("motes", 99) <= 90 and (F.get("stats") or {}).get("frames", 0) > 10

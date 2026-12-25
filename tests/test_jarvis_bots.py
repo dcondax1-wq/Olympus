@@ -426,8 +426,8 @@ def checks(O):
           # find-site-openroom2: the open loss now also counts against the room ($433 = 22% of $2,000): a room alert rides along, red
           and all(e["level"] == "bad" and "$433 of room" in e["text"] for e in E["dllOpen"] if e["kind"] == "room"), (E["dll60"], E["dll85"], E["dllOpen"]))
     check("d. the room to the floor: under 50% amber, under 25% red (once per step)", kinds("room") == [("room", "lit")] and E["room"][0]["level"] == "warn" and E["room2"][0]["level"] == "bad", (E["room"], E["room2"]))
-    check("d. the 7-day inactivity clock: nothing at day 3, amber at day 4, a line each day after, red at day 6 with the 1 MNQ step, nothing twice for the same day",
-          E["q3"] == [] and kinds("q4") == [("quiet", "lit")] and E["q4"][0]["level"] == "warn" and "3 days left" in E["q4"][0]["text"] and kinds("q5") == [("quiet", "lit")] and E["q6"][0]["level"] == "bad" and "Place 1 MNQ" in E["q6"][0]["text"] and E["q4same"] == [], (E["q4"], E["q6"]))
+    check("d. the 7-day inactivity clock: nothing at day 3, amber at day 4, a line each day after, red at day 6 with the keep-alive step (12-25: ask Claude for the next click, never by hand), nothing twice for the same day",
+          E["q3"] == [] and kinds("q4") == [("quiet", "lit")] and E["q4"][0]["level"] == "warn" and "3 days left" in E["q4"][0]["text"] and kinds("q5") == [("quiet", "lit")] and E["q6"][0]["level"] == "bad" and "needs the keep-alive trade today: ask Claude for the next click" in E["q6"][0]["text"] and "by hand" not in E["q6"][0]["text"] and E["q4same"] == [], (E["q4"], E["q6"]))
     check("d. the eval passed, and a guard that blocks entries", kinds("passed") == [("eval", "lit")] and "passed its eval" in E["passed"][0]["say"] and kinds("block") == [("blocked", "lit")], (E["passed"], E["block"]))
     check("d. ATLAS the same way: its fill and its exit with the $ result", kinds("atlasFill") == [("fill", "atlas")] and "4 micros" in E["atlasFill"][0]["text"] and kinds("atlasExit") == [("exit", "atlas")] and "+$608" in E["atlasExit"][0]["text"], (E["atlasFill"], E["atlasExit"]))
 

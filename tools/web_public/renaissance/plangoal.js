@@ -2,7 +2,7 @@
  * decision log, risk register, budget entered by him, time tracked from focus sessions + actual minutes, archive). Only his own entries;
  * money progress comes from his Money entries (fincore.js) or the real payouts in money/truth.json, live account progress from the PC. */
 import * as C from './plancore.js?v=6';
-import { A, h, clear, now, btn, iconBtn, field, select, seg, bar, sheet, closeSheet, closeAll, repaintSheet, commit, save, snap, taskList, quickAdd, money, deptName, toast } from './planui.js?v=7';
+import { A, h, clear, now, btn, iconBtn, field, select, seg, bar, sheet, closeSheet, closeAll, repaintSheet, commit, save, snap, taskList, quickAdd, money, deptName, toast } from './planui.js?v=8';
 
 export const gctx = () => ({ tasks: A.tasks, goals: A.st.goals, fin: A.fin, paid: A.paid, accts: { lit: A.M && A.M.lit, atlas: A.M && A.M.atlas } });
 const LV = (id) => (C.LEVELS.find((l) => l[0] === id) || [, ''])[1];

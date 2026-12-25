@@ -1,0 +1,13 @@
+--- a/tools/web_public/renaissance/hubs/s_terrain.js
++++ b/tools/web_public/renaissance/hubs/s_terrain.js
+@@ -37,8 +37,9 @@
+   return { k: 'ny', p: (x - 570) / 450, hm: e.hm, note: st === 'short' ? 'short day' : '' };
+ }
+ 
++const DAYF = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' });
+ function etDay(t) {
+-  const p = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date(t * 1000));
++  const p = DAYF.formatToParts(new Date(t * 1000));
+   const g = (k) => (p.find((x) => x.type === k) || {}).value;
+   return g('year') + '-' + g('month') + '-' + g('day');
+ }

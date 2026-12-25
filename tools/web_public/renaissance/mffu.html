@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script src="once.js?v=1"></script><!-- animations one time only per app open (owner 12-22) -->
-<script src="theme.js?v=2"></script><!-- the light / dark switch (owner 2026-12-17): sets <html data-theme> before the first paint; the button sits right of the bot light -->
+<script src="theme.js?v=3"></script><!-- the light / dark switch (owner 2026-12-17): sets <html data-theme> before the first paint; the button sits right of the bot light -->
 <link rel="manifest" href="manifest.webmanifest?v=2"><!-- full screen from the Home Screen icon (day-w1211-dash-entry): Olympus, start Home, scope = the whole site -->
 <link rel="apple-touch-icon" href="../jarvis/apple-touch-icon.png?v=j10">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -21,6 +21,7 @@
 <link rel="stylesheet" href="base.css">
 <link rel="stylesheet" href="galaxy.css">
 <link rel="stylesheet" href="hq.css">
+<link rel="stylesheet" href="../nq/accounts_gauge.css">
 </head>
 <!-- MFFU CENTER (PROJECT ASCEND 3.8, day-ascend-bots 2026-12-09): the fleet summary and one page per account (?a=z50k|z25k2|atlas|rapid1|rapid2).
      Numbers from the PC's status post (balances, floors, the payout tracker, the 7-day clocks), money/truth.json (fees, payouts: real) and
@@ -34,7 +35,6 @@
     </div>
     <div class="gx-row"><div data-botlight style="min-height:44px"></div><span class="thm-slot" data-theme-slot></span></div><!-- the bot light (botlight.js, night-botlight) + the light / dark button, top right of the header -->
     <div class="hero-t">
-      <span class="core3d rapid" aria-hidden="true"><i></i><i></i><b></b></span>
       <div style="min-width:0">
         <h1 id="mName">MFFU center</h1>
         <p id="mSub">Every prop account: progress, cushion, payouts</p>
@@ -59,6 +59,7 @@
 <script src="../pc_feed.js?v=n15"></script>
 <script src="hqcore.js"></script>
 <script src="hqui.js"></script>
+<script src="../nq/accounts_gauge.js"></script>
 <script src="mffu.js"></script>
 <script src="botlight.js?v=12" defer></script>
 <script src="depth.js?v=1" data-press="a.acc" defer></script><!-- depth: 3D settle + press, no colour (owner 12-18) -->

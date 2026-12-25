@@ -1,0 +1,28 @@
+--- a/tools/web_public/agency/factory/index.html
++++ b/tools/web_public/agency/factory/index.html
+@@ -42,18 +42,20 @@
+ var f=document.createElement('iframe');f.src=p.getAttribute('data-src');f.title='Preview of '+p.getAttribute('data-name');f.setAttribute('tabindex','-1');
+ f.setAttribute('loading','lazy');f.setAttribute('sandbox','allow-scripts');p.appendChild(f);fit()}})},{rootMargin:'400px'}):null;
+ function copy(s){if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(s).then(function(){return true},function(){return false});return Promise.resolve(false)}
+-function draw(){list.textContent='';var s=(q.value||'').toLowerCase(),k=0;
+-D.forEach(function(x){if(cur==='ready'?!(x.ready&&!x.chain):(cur!=='all'&&x.niche!==cur))return;if(s&&(x.name+' '+x.town+' '+x.kind).toLowerCase().indexOf(s)<0)return;k++;
+-var url=BASE+x.path,c=el('article','c');c.appendChild(el('h2',null,x.name+(x.code?'  ·  '+x.code:'')));if(x.ready&&!x.chain)c.appendChild(el('div','ok','Ready to send: phone or street address'));c.appendChild(el('div','m',x.kind+' · '+x.town+(x.hours?' · hours':'')+(x.phone?' · phone':' · no phone on file')));
++var tail=null,more=null,mio='IntersectionObserver' in window?new IntersectionObserver(function(es){if(es.some(function(e){return e.isIntersecting})&&more)more()},{rootMargin:'800px'}):null;
++function draw(){list.textContent='';more=null;var L=[],s=(q.value||'').toLowerCase(),k=0;
++D.forEach(function(x){if(cur==='ready'?!(x.ready&&!x.chain):(cur!=='all'&&x.niche!==cur))return;if(s&&(x.name+' '+x.town+' '+x.kind).toLowerCase().indexOf(s)<0)return;k++;L.push(x)});
++function card(x){var url=BASE+x.path,c=el('article','c');c.appendChild(el('h2',null,x.name+(x.code?'  ·  '+x.code:'')));if(x.ready&&!x.chain)c.appendChild(el('div','ok','Ready to send: phone or street address'));c.appendChild(el('div','m',x.kind+' · '+x.town+(x.hours?' · hours':'')+(x.phone?' · phone':' · no phone on file')));
+ if(x.chain)c.appendChild(el('div','w','Probably a chain: it likely has a website. Check before you send.'));
+ var p=el('div','pv');p.setAttribute('data-src','../'+x.path);p.setAttribute('data-name',x.name);c.appendChild(p);if(io)io.observe(p);
+ c.appendChild(el('div','u',url));var r=el('div','r'),o=el('a','p','Open');o.href='../'+x.path;o.target='_blank';o.rel='noopener noreferrer';r.appendChild(o);
+ var b=el('button',null,'Copy link');b.type='button';b.onclick=function(){copy(url).then(function(ok){say(ok?'Link copied':'Long-press Open to copy')})};r.appendChild(b);
+ if(navigator.share){var sh=el('button',null,'Share');sh.type='button';sh.onclick=function(){navigator.share({title:x.name,url:url}).catch(function(){})};r.appendChild(sh)}
+-c.appendChild(r);list.appendChild(c)});n.textContent=k+' of '+D.length+' sites';fit()}
++c.appendChild(r);return c}
++var at=0;more=function(){var f=document.createDocumentFragment();L.slice(at,at+24).forEach(function(x){f.appendChild(card(x))});at+=24;if(tail)tail.remove();list.appendChild(f);fit();if(at<L.length){tail=el('div');list.appendChild(tail);if(mio){mio.disconnect();mio.observe(tail)}}else more=null};more();n.textContent=k+' of '+D.length+' sites';fit()}
+ Array.prototype.forEach.call(document.querySelectorAll('.bar button'),function(b){b.onclick=function(){cur=b.getAttribute('data-n');
+ Array.prototype.forEach.call(document.querySelectorAll('.bar button'),function(x){x.setAttribute('aria-pressed',String(x===b))});draw()}});
+-q.oninput=draw;addEventListener('resize',fit);
++var qt=0;q.oninput=function(){clearTimeout(qt);qt=setTimeout(draw,150)};addEventListener('resize',fit);
+ fetch('sites.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){D=j.sites||[];draw()},function(){n.textContent='Could not load the list'});
+ })();</script>
+ </body>

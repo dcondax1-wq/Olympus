@@ -5,53 +5,34 @@
 /* room for the card without pushing the wallet off one 402x874 screen: the date under the name, a 58 px peek (strips stay >= 56) */
 :root { --peek: 58px; }
 .w-hd { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
-.w-hd .w-date { margin: 1px 0 0; font-size: 12.5px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.w-top { margin-bottom: 8px; }
+.w-hd .w-date { margin: 1px 0 0; font-size: 13px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.w-top { margin-bottom: 4px; }
 .w-find { margin-bottom: 12px; }
 .w-find-row { display: flex; gap: 10px; align-items: stretch; }
 .w-find-row .w-find-box { flex: 1; min-width: 0; }
 .w-chart { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 48px; min-width: 48px; padding: 0 15px; border-radius: 14px; flex: none;
-  color: #CFEAFD; font: 600 15px/1 var(--font); background: rgb(75 175 241 / .14); box-shadow: inset 0 0 0 1px rgb(75 175 241 / .6), 0 0 18px -8px rgb(75 175 241 / .9); }
+  color: #CFEAFD; font: 600 15px/1 var(--font); background: rgb(75 175 241 / .14); box-shadow: inset 0 0 0 1px rgb(75 175 241 / .6); }
 .w-chart .ico { width: 20px; height: 20px; }
-.w-chart:active { transform: scale(.97); }
 html[data-scheme="light"] .w-chart { color: #1C6FA6; background: rgb(75 175 241 / .12); box-shadow: inset 0 0 0 1px rgb(28 111 166 / .55); }
 
-.pfc { --rgb: 177 140 255; position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: 12px; row-gap: 6px;
-  align-items: center; margin: 0 0 12px; padding: 10px 14px; border-radius: 18px; color: #FFFFFF; text-decoration: none; overflow: hidden; isolation: isolate;
-  background:
-    radial-gradient(120% 140% at 0% 0%, rgb(var(--rgb) / .42) 0%, rgb(var(--rgb) / .10) 46%, transparent 70%),
-    linear-gradient(160deg, #0E0F15 0%, #050507 100%);
-  box-shadow: inset 0 0 0 1px rgb(var(--rgb) / .55), inset 0 1px 0 rgb(255 255 255 / .12), 0 0 24px -8px rgb(var(--rgb) / .6); }
-.pfc::before { content: ""; position: absolute; inset: 0; z-index: -1; opacity: .5; background: repeating-radial-gradient(circle at 112% 140%, transparent 0 13px, rgb(var(--rgb) / .10) 13px 14px); }
-.pfc:active { transform: scale(.992); }
-.pfc-ic { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 11px; color: #E0D3FF;
+.pfc { --rgb: 177 140 255; position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; row-gap: 1px;
+  align-items: center; margin: 0 0 10px; padding: 7px 14px 8px; border-radius: 18px; color: #FFFFFF; text-decoration: none; overflow: hidden; isolation: isolate;
+  background: linear-gradient(172deg, rgb(var(--rgb) / .26) 0%, rgb(var(--rgb) / .08) 100%), #0A0B10;
+  box-shadow: inset 0 0 0 1px rgb(var(--rgb) / .34), inset 0 1px 0 rgb(255 255 255 / .22); }
+html[data-scheme="light"] .pfc { box-shadow: inset 0 0 0 1px rgb(var(--rgb) / .5), inset 0 1px 0 rgb(255 255 255 / .12), 0 6px 16px -10px rgb(0 0 0 / .45); }
+.pfc-ic { grid-row: 1 / span 2; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 11px; color: #E0D3FF;
   background: rgb(var(--rgb) / .16); box-shadow: inset 0 0 0 1px rgb(var(--rgb) / .55); }
-.pfc-hd { min-width: 0; }
-.pfc-t { display: block; font: 650 18px/1.2 var(--font); letter-spacing: -0.01em; }
-.pfc-h { display: block; font-size: 10.5px; color: rgb(255 255 255 / .66); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.pfc-spark { width: 44px; height: 30px; display: block; overflow: visible; }
-.pfc-spark .p { fill: none; stroke: #C084FC; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; filter: drop-shadow(0 0 4px rgb(192 132 252 / .7)); }
+.pfc-hd { grid-column: 2; min-width: 0; }
+.pfc-t { display: block; font: 650 16px/1.2 var(--font); letter-spacing: -0.01em; }
+.pfc-h { display: block; font-size: 13px; line-height: 1.2; color: rgb(255 255 255 / .72); }   /* the safety line: 13 px, may wrap, never cut off */
+.pfc-spark { position: absolute; right: 36px; top: 7px; width: 44px; height: 20px; display: block; overflow: visible; }
+.pfc-spark .p { fill: none; stroke: #C084FC; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 .pfc-spark .b { fill: none; stroke: rgb(255 255 255 / .42); stroke-width: 1.3; stroke-dasharray: 3 3; }
-.pfc-l { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 13.5px; color: rgb(255 255 255 / .9); }
-.pfc-l span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pfc-l { grid-column: 2; display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 13px; color: rgb(255 255 255 / .9); }
+.pfc-l span { min-width: 0; line-height: 1.25; }   /* wraps, never cut off */
 .pfc-l b { font-weight: 650; }
 .pfc-l b.pos { color: #7BE7B0; } .pfc-l b.neg { color: #FF9C91; }
-.pfc-tr { flex: none; margin-left: auto; font-style: normal; font-size: 12px; color: rgb(255 255 255 / .7); white-space: nowrap; }
+.pfc-tr { flex: none; margin-left: auto; font-style: normal; font-size: 13px; color: rgb(255 255 255 / .7); white-space: nowrap; }
 .pfc-tr:empty { display: none; }
-.pfc-tr:not(:empty) + .ico { margin-left: 0; }
-.pfc-l .ico { width: 16px; height: 16px; margin-left: auto; color: rgb(var(--rgb) / .9); flex: none; }
-html[data-scheme="light"] .pfc { box-shadow: inset 0 0 0 1px rgb(var(--rgb) / .6), inset 0 1px 0 rgb(255 255 255 / .14), 0 8px 22px -10px rgb(var(--rgb) / .6); }
+.pfc-l .ico { position: absolute; right: 12px; top: 10px; width: 16px; height: 16px; color: rgb(var(--rgb) / .9); }
 body.w-searching .pfc { display: none; }
-@media (prefers-reduced-motion: reduce) { .pfc:active, .w-chart:active { transform: none; } }
-
-/* CALM PASS (design wave night 12-22): no outer glow, a fainter line pattern, a flat sparkline, and the safety line ("picks can lose
-   money") at 13 px and allowed to wrap: never cut off. */
-.pfc { box-shadow: inset 0 0 0 1px rgb(var(--rgb) / .45), inset 0 1px 0 rgb(255 255 255 / .10); padding: 8px 14px; row-gap: 4px; margin-bottom: 8px; }
-html[data-scheme="light"] .pfc { box-shadow: inset 0 0 0 1px rgb(var(--rgb) / .5), inset 0 1px 0 rgb(255 255 255 / .12), 0 6px 16px -10px rgb(0 0 0 / .45); }
-.pfc::before { opacity: .28; }
-.pfc-h { font-size: 13px; line-height: 1.2; white-space: normal; color: rgb(255 255 255 / .72); }
-.pfc-tr { font-size: 13px; }
-.pfc-spark .p { filter: none; }
-.w-chart { box-shadow: inset 0 0 0 1px rgb(75 175 241 / .6); }
-html[data-scheme="light"] .w-chart { box-shadow: inset 0 0 0 1px rgb(28 111 166 / .55); }
-.w-hd .w-date { font-size: 13px; }

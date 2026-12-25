@@ -74,8 +74,8 @@ def static():
           and "m3-hidden" in css and ".m3-in" in css)
     check("a. what moves is transform / opacity only (no width / left / top / height in a @keyframes)",
           not re.search(r"@keyframes[^{]*\{(?:[^{}]*\{[^}]*\b(?:width|left|top|height|margin)\s*:[^}]*\})", css), "")
-    check("a. index.html loads motion3d.css then motion3d.js after the load event; the strip's space is held (#m3Tick height)",
-          re.search(r"addEventListener\('load'[^<]*motion3d\.css\?v=\d+[^<]*motion3d\.js\?v=\d+", idx) is not None and 'id="m3Tick"' in idx and "height:36px" in idx)
+    check("a. 12-25 (team wave): the desk keeps one effect, the cinema: index.html loads no motion3d (the module stays; the browser part adds it itself)",
+          "motion3d.js" not in idx and 'id="m3Tick"' not in idx)
 
 
 class _Quiet(http.server.SimpleHTTPRequestHandler):
@@ -121,6 +121,9 @@ def browser():
                 pg.goto(base + "/nq/index.html?intro=0", wait_until="domcontentloaded")
                 pg.wait_for_function("() => document.querySelector('#todayCard #tdcDo')", timeout=25000)
                 if tag == "after":
+                    pg.evaluate("() => { const t = document.createElement('div'); t.id = 'm3Tick'; t.className = 'm3-tick'; t.style.cssText = 'height:36px;overflow:hidden'; document.getElementById('todayCard').after(t); }")
+                    pg.add_style_tag(url=base + "/nq/motion3d.css"); pg.add_script_tag(url=base + "/nq/motion3d.js")
+                    pg.evaluate("() => window.Motion3D.today(document.getElementById('todayCard'))")
                     pg.wait_for_function("() => window.Motion3D && document.querySelector('#todayCard .tdc-goal.m3-cnt')", timeout=25000)
                     early = pg.evaluate(READ)
                     pg.wait_for_function("() => { const g = document.querySelector('#todayCard .tdc-a[data-acct=\"lit\"] .tdc-goal'); return g && g.getAttribute('data-m3-done') === '1'; }", timeout=15000)

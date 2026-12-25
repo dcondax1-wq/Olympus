@@ -1,0 +1,85 @@
+/* THE ACCOUNT GAUGE (t-accounts 12-25): a glass tube, the room lit in ice blue up to a bead of light, the way to the goal still dark.
+   Own tokens (used on the MFFU center, Account details and Payouts); light = :root[data-theme="light"] (pages shown as their negative by
+   chrome.css need nothing). Transform only; reduced motion: drawn at rest (accounts_gauge.js). */
+.ag { --ag-ink: #eef0f3; --ag-mut: #a7acb3; --ag-hi: #d9efff; --ag-on: #4baff1; --ag-deep: #12405f; --ag-tube: #090b0d; --ag-edge: rgba(238, 240, 243, .13); --ag-tick: rgba(238, 240, 243, .2); --ag-halo: rgba(75, 175, 241, .55);
+  display: block; color: var(--ag-ink); text-decoration: none; font-variant-numeric: tabular-nums; -webkit-tap-highlight-color: transparent; }
+.ag.low { --ag-hi: #ffe3cb; --ag-on: #E8944B; --ag-deep: #55300f; --ag-halo: rgba(232, 148, 75, .5); }
+.ag-h { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.ag-h > :first-child { margin: 0; font-size: 16px; line-height: 20px; font-weight: 600; letter-spacing: -.01em; color: var(--ag-ink); min-width: 0; }
+.ag-s { font-size: 13px; line-height: 20px; color: var(--ag-mut); white-space: nowrap; }
+.ag-b { margin-left: auto; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--ag-mut); }
+.ag-n { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 10px; margin-top: 6px; }
+.ag-n div { min-width: 0; white-space: nowrap; }
+.ag-n span { margin-left: 5px; }
+.ag-n b { font-size: 24px; line-height: 28px; font-weight: 600; letter-spacing: -.02em; color: var(--ag-ink); }
+.ag.low .ag-n div:first-child b { color: var(--ag-on); }
+.ag-n span { font-size: 13px; line-height: 18px; color: var(--ag-mut); }
+/* the tube: 14 px of dark glass; the light inside is one gradient, brightest where the bead is */
+.ag-t { position: relative; height: 14px; margin: 8px -12px 10px; overflow-x: clip; }   /* 12 px of air each side: the halo is never cut, the gliding bead never widens the page */
+.ag-tube { position: absolute; inset: 0 12px; border-radius: 7px; overflow: hidden; background: var(--ag-tube); box-shadow: inset 0 0 0 1px var(--ag-edge), inset 0 3px 5px rgba(0, 0, 0, .7); }
+.ag-tube::after { content: ""; position: absolute; left: 6px; right: 6px; top: 2px; height: 3px; border-radius: 2px; background: linear-gradient(180deg, rgba(255, 255, 255, .34), rgba(255, 255, 255, .04)); }
+.ag-run { position: absolute; inset: 1px 7px; }
+.ag-fill { position: absolute; inset: 0; left: -7px; background: linear-gradient(90deg, var(--ag-deep) 0%, var(--ag-on) 78%, var(--ag-hi) 100%); }
+.ag-tick { position: absolute; top: 5px; bottom: 3px; width: 1px; background: var(--ag-tick); }
+/* the start line ($0 of profit): right of it = ahead, left of it = behind */
+.ag-marks { position: absolute; inset: 0 19px; }
+.ag-tube .ag-marks { inset: 0 7px; }
+.ag-zero { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--ag-mut); opacity: .75; }
+.ag-bead { position: absolute; inset: 0 19px; }
+.ag-bead i { position: absolute; left: -11px; top: -4px; width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle at 36% 30%, #fff 0%, var(--ag-hi) 24%, var(--ag-on) 66%, var(--ag-deep) 100%); box-shadow: 0 0 0 1px rgba(0, 0, 0, .35), 0 2px 6px rgba(0, 0, 0, .5), 0 0 18px 3px var(--ag-halo); }
+.ag-d { display: flex; align-items: center; gap: 8px; font-size: 13px; line-height: 18px; color: var(--ag-mut); }
+.ag-d b { font-weight: 500; color: var(--ag-ink); }
+.ag-d > span:last-child { margin-left: auto; }
+.ag-d.soon b, .ag-d.soon > span:last-child { color: #E8944B; }
+.ag-pips { display: inline-flex; gap: 3px; }
+.ag-pips i { width: 5px; height: 12px; border-radius: 2px; background: var(--ag-edge); }
+.ag-pips i.on { background: #8fa6b6; }
+.ag-d.soon .ag-pips i.on { background: #E8944B; }
+/* a set of gauges: one card, hairlines between */
+.ag-lead { display: flex; flex-direction: column; gap: 2px; }
+.ag-lead b { text-wrap: balance; font-size: 20px; line-height: 26px; font-weight: 600; letter-spacing: -.015em; }
+.ag-lead span { font-size: 14px; line-height: 20px; color: #a7acb3; }
+.ag-list > .ag { padding: 14px 0; border-top: 1px solid rgba(238, 240, 243, .09); }
+.ag-list > .ag:last-child { padding-bottom: 0; }
+a.ag { transition: opacity .12s ease; }
+a.ag:active { opacity: .7; }
+a.ag:focus-visible { outline: 2px solid #4baff1; outline-offset: 4px; border-radius: 8px; }
+.ag-src { margin: 0; font-size: 13px; line-height: 18px; color: #a7acb3; }
+:root[data-theme="light"] .ag { --ag-ink: #121417; --ag-mut: #545a62; --ag-hi: #8fd0fb; --ag-on: #0a78c2; --ag-deep: #a9d3ef; --ag-tube: #e6eaee; --ag-edge: rgba(18, 20, 24, .16); --ag-tick: rgba(18, 20, 24, .22); --ag-halo: rgba(10, 120, 194, .28); }
+:root[data-theme="light"] .ag.low { --ag-hi: #f6c193; --ag-on: #a64f00; --ag-deep: #f0cfb0; --ag-halo: rgba(166, 79, 0, .24); }
+:root[data-theme="light"] .ag-tube { box-shadow: inset 0 0 0 1px var(--ag-edge), inset 0 2px 4px rgba(16, 18, 22, .14); }
+:root[data-theme="light"] .ag-bead i { box-shadow: 0 0 0 1px rgba(18, 20, 24, .12), 0 2px 5px rgba(16, 18, 22, .25), 0 0 14px 2px var(--ag-halo); }
+:root[data-theme="light"] .ag-pips i.on { background: #5f7686; }
+:root[data-theme="light"] .ag-d.soon b, :root[data-theme="light"] .ag-d.soon > span:last-child { color: #8a4000; }
+:root[data-theme="light"] .ag-d.soon .ag-pips i.on { background: #a64f00; }
+:root[data-theme="light"] :is(.ag-lead span, .ag-src) { color: #545a62; }
+:root[data-theme="light"] .ag-list > .ag { border-color: rgba(18, 20, 24, .1); }
+:root[data-oc][data-scheme="light"] .ag-t { --ag-hi: #8fd0fb; --ag-on: #0a78c2; --ag-deep: #a9d3ef; --ag-tube: #e6eaee; --ag-edge: rgba(18, 20, 24, .2); --ag-tick: rgba(18, 20, 24, .3); --ag-mut: #545a62; --ag-halo: rgba(10, 120, 194, .28); }
+:root[data-oc][data-scheme="light"] .ag.low .ag-t { --ag-hi: #f6c193; --ag-on: #a64f00; --ag-deep: #f0cfb0; --ag-halo: rgba(166, 79, 0, .24); }
+:root[data-oc][data-scheme="light"] .ag-tube { box-shadow: inset 0 0 0 1px var(--ag-edge), inset 0 2px 4px rgba(16, 18, 22, .14); }
+@media (max-width: 350px) { .ag-n b { font-size: 20px; line-height: 26px; } }
+/* Account details: the gauge on each card, the rest under "Every number" */
+.ac-card .ag { margin-top: 4px; }
+.ac-top + .ag-lead, #lead { margin: 0 0 16px; }
+#gsrc { margin: 12px 2px 20px; }
+.ac-all { margin-top: 12px; border-top: 1px solid rgba(238, 240, 243, .09); }
+.ac-all > summary { display: flex; align-items: center; justify-content: space-between; min-height: 44px; margin-bottom: -10px; font-size: 14px; color: #a7acb3; cursor: pointer; list-style: none; }
+.ac-all > summary::-webkit-details-marker { display: none; }
+.ac-all > summary::after { content: ""; width: 7px; height: 7px; margin-right: 4px; border-right: 1.7px solid currentColor; border-bottom: 1.7px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform .18s ease; }
+.ac-all[open] > summary { margin-bottom: 8px; }
+.ac-all[open] > summary::after { transform: translateY(2px) rotate(225deg); }
+.ac-all > summary:focus-visible { outline: 2px solid #4baff1; outline-offset: 2px; border-radius: 8px; }
+/* the replays, the next buy and the 12-month range: one fold (their dates move with every pause) */
+.ac-fold { margin: 16px 0; border: 1px solid var(--line, #2a2d31); border-radius: 20px; background: var(--card, #1a1b1e); padding: 0 12px; }
+.ac-fold > summary { display: flex; flex-direction: column; justify-content: center; min-height: 64px; padding: 8px 28px 8px 4px; cursor: pointer; list-style: none; position: relative; }
+.ac-fold > summary::-webkit-details-marker { display: none; }
+.ac-fold > summary b { font-size: 17px; font-weight: 600; }
+.ac-fold > summary span { font-size: 13px; line-height: 18px; color: #a7acb3; }
+.ac-fold > summary::after { content: ""; position: absolute; right: 6px; top: 50%; width: 8px; height: 8px; margin-top: -6px; border-right: 1.7px solid #a7acb3; border-bottom: 1.7px solid #a7acb3; transform: rotate(45deg); }
+.ac-fold[open] > summary::after { transform: rotate(225deg); margin-top: -2px; }
+.ac-fold[open] { padding-bottom: 12px; }
+.ac-pc[data-level="off"], .ac-age.off { color: #a7acb3; }
+.po-next { margin-bottom: 14px; }
+.po-hero .po-next b { font-size: 24px; line-height: 30px; }
+@media (max-width: 400px) { .ag-n { gap: 6px; } .ag-n span { margin-left: 4px; letter-spacing: -.01em; } .ag-n b { font-size: 22px; } }
+@media (max-width: 350px) { .ag-n b { font-size: 19px; } }

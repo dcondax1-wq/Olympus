@@ -1,0 +1,66 @@
+/* THE ROAD TO THE FIRST PAYOUT (team wave 12-25, lane t-money): payroad.js draws it from business/goals.json. One block, the same on
+   Money, Goals, Money plan, Business and the Ledger; it takes the page's own accent (purple on Money, ice blue on the skinned pages). */
+.payroad { --pr-acc: var(--rs-accent, #C084FC); --pr-ink: #F4F1FA; --pr-dim: #ABA5B8; --pr-line: rgba(255, 255, 255, .13); --pr-road: rgba(255, 255, 255, .05); --pr-risk: #D79A95;
+  display: grid; gap: 12px; padding: 16px; min-height: 430px; align-content: start; color: var(--pr-ink); font-family: Inter, -apple-system, "SF Pro Text", system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+.payroad[data-payroad="lite"] { min-height: 330px; }
+html[data-scheme="light"] .payroad { --pr-acc: var(--rs-accent, #7E22CE); --pr-ink: #141418; --pr-dim: #55555E; --pr-line: rgba(20, 20, 20, .16); --pr-road: rgba(20, 20, 20, .05); --pr-risk: #A33A32; }
+/* the skinned pages' light mode is the page as its negative (chrome.css): the road is marked data-oc-keep, so it wears real light colours and its own light card */
+@media screen { html[data-oc]:not([data-oc-native])[data-scheme="light"] #app#app .payroad { --pr-acc: #0B63A5; background: linear-gradient(180deg, #EEF1F4, #E4E8EC) !important; border-color: rgba(20, 20, 20, .12) !important; color: var(--pr-ink); } }
+.payroad * { box-sizing: border-box; }
+.payroad p, .payroad h2 { margin: 0; }
+.pr-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; }
+#app#app .payroad .pr-top h2, .payroad .pr-top h2 { font: 600 15px/20px Inter, system-ui, sans-serif; letter-spacing: 0; color: var(--pr-dim); }
+.pr-chip { font-size: 13px; line-height: 18px; font-weight: 500; color: var(--pr-dim); padding: 3px 10px; border-radius: 999px; border: 1px solid var(--pr-line); }
+#app#app .payroad .pr-big, .pr-big { color: var(--pr-ink); display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 10px; font-size: 44px; line-height: 48px; font-weight: 650; letter-spacing: -.035em; }
+#app#app .pr-big small, .pr-big small { font-size: 17px; line-height: 24px; font-weight: 500; letter-spacing: -.01em; color: var(--pr-dim); }
+#app#app .payroad .pr-sub, .payroad .pr-sub { font-size: 15px; line-height: 21px; color: var(--pr-ink); }
+.pr-stage { position: relative; height: 196px; margin: 0 -16px; }
+.pr-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.pr-tag { position: absolute; display: grid; font-size: 13px; line-height: 17px; color: var(--pr-dim); white-space: nowrap; pointer-events: none; }
+#app#app .pr-tag b, .pr-tag b { font-size: 16px; line-height: 20px; font-weight: 650; letter-spacing: -.01em; color: var(--pr-ink); }
+#app#app .pr-tag.is-goal b, .pr-tag.is-goal b { color: var(--pr-acc); }
+.pr-tag.is-end { text-align: right; }
+#app#app .payroad .pr-odds, .payroad .pr-odds { font-size: 14px; line-height: 21px; color: var(--pr-dim); }
+#app#app .pr-odds b, .pr-odds b { font-weight: 650; color: var(--pr-ink); }
+.pr-next { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 12px; min-height: 56px; padding: 12px 0 0; border-top: 1px solid var(--pr-line); color: var(--pr-ink); text-decoration: none; }
+.pr-next b { font-size: 15px; line-height: 20px; font-weight: 600; }
+.pr-next span { grid-column: 1; font-size: 14px; line-height: 20px; color: var(--pr-dim); }
+.pr-next i { grid-column: 2; grid-row: 1 / 3; width: 8px; height: 8px; border-right: 2px solid var(--pr-dim); border-top: 2px solid var(--pr-dim); transform: rotate(45deg); }
+.pr-next:active { opacity: .7; }
+.pr-next:focus-visible { outline: 2px solid var(--pr-acc); outline-offset: 4px; border-radius: 6px; }
+#app#app .payroad .pr-asof, .payroad .pr-asof { font-size: 13px; line-height: 18px; color: var(--pr-dim); }
+.payroad.is-flat { min-height: 0; }
+@media (prefers-reduced-motion: no-preference) { .pr-tag { transition: opacity 240ms ease-out; } .payroad.is-drawing .pr-tag:not(.is-floor) { opacity: 0; } }
+
+/* one fold for every business page: a heading row that opens (pages keep every id and number inside) */
+details.mfold > summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; -webkit-tap-highlight-color: transparent; }
+details.mfold > summary::-webkit-details-marker { display: none; }
+details.mfold > summary::after { content: ""; flex: none; width: 8px; height: 8px; margin-right: 4px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; opacity: .6; transform: translateY(-2px) rotate(45deg); transition: transform 180ms cubic-bezier(.2, .8, .2, 1); }
+details.mfold[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
+details.mfold > summary:active { opacity: .7; }
+details.mfold > summary > :first-child { flex: 1 1 auto; min-width: 0; margin: 0; }
+details.mfold > summary > .fv { flex: none; max-width: 52%; text-align: right; font-size: 14px; line-height: 20px; font-weight: 500; opacity: .75; }
+@media (prefers-reduced-motion: reduce) { details.mfold > summary::after { transition: none; } }
+/* business pages: neighbouring folds read as one list, not a stack of boxes */
+#app details.mfold.mfold { padding: 0 16px; margin: 16px 0 0; }
+#app#app details.mfold + details.mfold { margin-top: calc(-1 * var(--fold-gap, 14px)) !important; border-top-left-radius: 0 !important; border-top-right-radius: 0 !important; border-top-width: 0 !important; }
+#app#app details.mfold:has(+ details.mfold) { border-bottom-left-radius: 0 !important; border-bottom-right-radius: 0 !important; }
+#app details.mfold > summary { min-height: 56px; padding: 4px 0; }
+#app details.mfold > summary :is(h2, h3) { margin: 0 !important; font-size: 16px !important; line-height: 22px !important; letter-spacing: -.01em; text-transform: none; }
+#app details.mfold[open] { padding-bottom: 16px; }
+#app details.mfold details.mfold { padding: 0; }
+#app .mdash-in { background: none; border: 0; box-shadow: none; padding: 0; margin: 0; }
+#app .panel details.mfold { margin: 0; } 
+#app .mlistfold, #app #morePages { display: block; }
+#app .mlistfold[open] { background: none; border-color: transparent; box-shadow: none; padding: 0; } #app .mlistfold[open] > summary { padding: 4px 16px; }
+#app #morePages .doors { border: 0; padding: 0; background: none; box-shadow: none; } #app .mlinks { padding: 8px 0 4px; }
+#app .asof-chip { justify-self: start; width: max-content; }
+#app .tag.demo { color: var(--ag-soft, #a8bdcb); background: transparent; border: 1px solid currentColor; }
+#app .foldc { padding: 0; display: block; } #app .foldc > details.mfold { padding: 0 16px; }
+#app details.mfold { min-width: 0; overflow-wrap: anywhere; } #app details.mfold > :not(summary) { min-width: 0; max-width: 100%; }
+#app details.mfold > :not(summary) + :not(summary):not(.mfold) { margin-top: 12px; }
+/* the fold's own row already carries the chart's title */
+#app .mdash > .mdash-in .dk-head > h3 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#app details.mfold :is(.dk-btn, summary) { min-height: 44px; }
+#app#app details.mfold > summary { min-height: 56px; }
+

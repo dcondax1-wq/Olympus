@@ -170,8 +170,8 @@ def part_d(doc):
                     need = ["accts", "rejected", "twin", "waiting", "clock", "of", "next", "grade"]   # BLITZ hidden: no card (fix-blitzpublic)
                     check(f"d. {name}: every section drawn (accounts, rejected, missed vs backtest, waiting, clock + payout, order flow, next week, grade; no BLITZ card) + 4 week buttons",
                           o["state"] == "ready" and o["picks"] == 4 and all(s in o["secs"] for s in need) and "blitz" not in o["secs"], (o["secs"], o["picks"]))
-                    check(f"d. {name}: quiet week says so, $0 big number, a Grade card with a letter, emoji on the page",
-                          ("Quiet week" in o["hero"] or "No live trades" in o["hero"]) and o["big"] == "$0" and o["grade"] and "🚫" in o["txt"], o["hero"][:120])
+                    check(f"d. {name}: quiet week says so, $0 big number, a Grade card with a letter, the rejected-setups card on the page",
+                          ("Quiet week" in o["hero"] or "No live trades" in o["hero"]) and o["big"] == "$0" and o["grade"] and "Setups the bots rejected" in o["txt"], o["hero"][:120])
                     check(f"d. {name}: no account number on the page", not re.search(r"MFFU[A-Z]{4,}|\.\.\.\d{4}|…\d{4}", o["txt"]))
                     p.click(".wk-pick:nth-child(2)")
                     p.wait_for_timeout(300)

@@ -227,6 +227,7 @@ def part_e():
         with AK.browser() as br:
             ctx, p, errs, seen, off = AK.page(br, origin, w=375, h=740)
             AK.open_app(p, origin, "business")
+            p.evaluate("document.querySelectorAll('details').forEach((d) => { d.open = true; })")   # 12-25: the long tail starts folded; read it opened
             door = p.inner_text("#door")
             check("e. DEMO: the door shows the first payout, funded $ a month, account #4, the business estimate and the $197.80 spent",
                   "$1,600 about" in door and "$884 a month" in door and "$2,853 a month" in door and "With the Rapid EOD 50K too" in door and "$0-3,250 a month" in door and "$198" in door, door)
@@ -244,6 +245,7 @@ def part_e():
             p.locator("#ready > details").first.locator("input").first.dispatch_event("click")
             p.reload()
             AK.open_app(p, origin, "business")
+            p.evaluate("document.querySelectorAll('details').forEach((d) => { d.open = true; })")   # 12-25: the long tail starts folded; read it opened
             check("e. a ready step stays after a reload (this phone only); the week counter only counts the 7-day plan",
                   p.inner_text("#weekPill") == "0 done" and p.locator("#ready > details").first.locator("input").first.is_checked())
             check("e. taps >= 44 px, no sideways scroll at 375 px, nothing fetched off the site, no console error",
@@ -252,6 +254,7 @@ def part_e():
             ctx.close()
             ctx, p, errs, seen, off = AK.page(br, origin, mock={"/home.json": home})
             AK.open_app(p, origin, "business")
+            p.evaluate("document.querySelectorAll('details').forEach((d) => { d.open = true; })")   # 12-25: the long tail starts folded; read it opened
             t = p.inner_text("#trade")
             check("e. a published home.json drives the plan live: 'your evals', Zlarior + ATLAS with their own room, no broker id on the page",
                   p.inner_text("#tradeSrc") == "your evals" and "Zlarior (LIT)" in t and "$1,133" in t and "$1,351" in t and not BROKER_ID.search(p.inner_text("body"))
@@ -265,6 +268,7 @@ def part_e():
             own["asof"] = "2026-11-01T12:00:00+00:00"
             ctx, p, errs, seen, off = AK.page(br, origin, mock={"/business/business.json": json.dumps(own)})
             AK.open_app(p, origin, "business")
+            p.evaluate("document.querySelectorAll('details').forEach((d) => { d.open = true; })")   # 12-25: the long tail starts folded; read it opened
             st = p.inner_text("#status")
             check("e. an old business.json: SNAPSHOT tag, 'Snapshot from 2026-11-01 ... days old', its own moves listed, no DEMO tag",
                   p.is_visible("#snap") and not p.is_visible("#demo") and st.startswith("Snapshot from 2026-11-01 12:00 UTC (") and "days old" in st

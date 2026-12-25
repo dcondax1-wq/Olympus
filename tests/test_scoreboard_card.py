@@ -149,6 +149,7 @@ def part_c():
                 p.on("request", lambda r: r.method != "GET" and p.posts.append(r.url))
                 p.goto(base + "?today=" + MS.today_et(time.time()))
                 p.wait_for_function("document.body.dataset.ready === '1' && window.LG && LG.state().scene && LG.state().scene.drawn > 0", timeout=240000)
+                p.evaluate("document.querySelectorAll('details').forEach((d) => { d.open = true; })")   # 12-25: the long tail starts folded; read it opened
                 return ctx, p
 
             now = time.time()

@@ -36,7 +36,10 @@ async function withPost(home) {
   try {
     const F = window.PC_FEED;                     // index.html loads ../pc_feed.js and ../business/payoutcoach.js before the kit
     if (!F || !F.fetchLatest || !F.homeOver) return home;
-    const lite = await Promise.race([F.fetchLatest({ feedUrl: new URL('../status_feed.json', import.meta.url).href }), new Promise((r) => setTimeout(() => r(null), 15000))]);
+    const RL = window.NQ_REAL, known = RL ? RL.ready : null;   // nqreal.js: the last REAL report when the bot is stopped or silent
+    const post = await Promise.race([F.fetchLatest({ feedUrl: new URL('../status_feed.json', import.meta.url).href }), new Promise((r) => setTimeout(() => r(null), 15000))]);
+    if (known) await Promise.race([known, new Promise((r) => setTimeout(r, 5000))]);
+    const lite = RL ? RL.of(post) : post;
     if (!lite) return home;
     S.lite = lite;                                // v4: the funded tracker (mf) for the goals
     return F.homeOver(home, lite, Date.now() / 1000, window.PAYOUT_COACH || null);
@@ -77,7 +80,8 @@ function model() {
 // ------------------------------------------------------------------------------------------------ the banner
 function renderBanner() {
   const b = S.view.banner, box = $('banner');
-  box.hidden = !b; if (!b) return;
+  const R = window.NQ_REST && window.NQ_REST.now();                       // nqrest.js: a PC he switched off himself is no alarm
+  box.hidden = !b || !!(R && R.back && !S.demo); if (box.hidden) return;
   box.dataset.level = b.level; $('bannerTitle').textContent = b.title; $('bannerText').textContent = b.text;
 }
 
@@ -233,8 +237,15 @@ function toolsInit() {
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', toolsInit); else toolsInit();
 // QA #5: a jump-bar link (or any #hash) into a folded section opens the fold first
+// a fold's cards fill in as they come near, so the first jump lands short: land it again once they have, unless he scrolled himself meanwhile
+function settle(t) {
+  let mine = true; const off = () => { mine = false; }, ev = ['touchstart', 'wheel', 'keydown'];
+  ev.forEach((n) => addEventListener(n, off, { passive: true, once: true }));
+  for (const ms of [700, 1500]) setTimeout(() => { if (mine && Math.abs(t.getBoundingClientRect().top) > 180) t.scrollIntoView({ block: 'start', behavior: 'instant' }); }, ms);
+  setTimeout(() => ev.forEach((n) => removeEventListener(n, off)), 1600);
+}
 function openFoldFor(hash) {
-  try { const t = hash && document.getElementById(hash.slice(1)); const f = t && (t.matches('details') ? t : t.closest('details')); if (f && !f.open) f.open = true; } catch (_) { /* nothing */ }
+  try { const t = hash && document.getElementById(hash.slice(1)); const f = t && (t.matches('details') ? t : t.closest('details')); if (f && !f.open) { f.open = true; settle(t); } } catch (_) { /* nothing */ }
 }
 addEventListener('click', (e) => { const a = e.target && e.target.closest && e.target.closest('a[href^="#"]'); if (a) openFoldFor(a.getAttribute('href')); });
 addEventListener('hashchange', () => openFoldFor(location.hash));
@@ -243,7 +254,8 @@ function renderPlan() {
   const sd = shortDay(w), hc = haltClose(S.brief, Date.now() / 1000);
   // QA #8: ONE sentence from the day's real close (the brief's early_close today, else the PC's window text): never "flat by 15:55" next to a 13:15 halt
   $('planRule').textContent = hc ? `Today is a short CME day: the CME halts at ${hc.halt} ET, so LIT's one trade can start until ${hc.entry} ET and it is flat by ${hc.flat} ET.`
-    : sd ? `${sd.day ? sd.day + ' is' : 'Today is'} a short CME day: LIT's window ends at ${sd.end} ET and it is flat 5 minutes before the early halt.` : p.rule; $('planNow').textContent = p.now; $('planNow').hidden = !p.now; $('planNote').textContent = p.note; $('planNote').hidden = !p.note;
+    : sd ? `${sd.day ? sd.day + ' is' : 'Today is'} a short CME day: LIT's window ends at ${sd.end} ET and it is flat 5 minutes before the early halt.` : p.rule; $('planNow').textContent = p.now; $('planNow').hidden = !p.now; const say = !S.demo && window.NQ_REST ? window.NQ_REST.say() : '';
+  $('planNote').textContent = say ? `${say} The rule above is for when trading is back on.` : p.note; $('planNote').hidden = !(say || p.note);
 }
 function renderTrades() {
   const ol = $('trades'); clear(ol); const rows = S.view.trades;
@@ -379,7 +391,8 @@ function renderDesk() {
   try {
     const B = D.thinking(home, S.news, file, nowS, deskChart(), S.brief), box = $('think');
     if (box) D.draw.thinking(box, B);
-    const p = $('thinkPill'); if (p) { const inT = B.filter((b) => b.phase === 'in').length; p.textContent = inT ? `${inT} in a trade` : S.demo ? 'DEMO' : 'LIVE'; p.className = 'pill ' + (inT ? 'warn' : S.demo ? 'warn' : 'ok'); }
+    const p = $('thinkPill'); if (p) { const inT = B.filter((b) => b.phase === 'in').length; const fr = D.feedAge(home, nowS).report, old = !S.demo && D.ageLevel(fr, 'pc') !== 'ok';
+      p.textContent = old ? (fr === null ? 'No report' : 'Last report ' + D.updated(fr).replace(/^updated /, '')) : inT ? `${inT} in a trade` : S.demo ? 'DEMO' : 'LIVE'; p.className = 'pill ' + (inT || S.demo || old ? 'warn' : 'ok'); }
   } catch (_) { /* nothing */ }
   try {                                   // round 3: Ares (GO / WAIT / HALT per account) and Kairos (the day line)
     const G = D.gate(D.accounts(home, S.biz, nowS, deskChart()), home, S.news, nowS), box = $('gates');
@@ -440,7 +453,7 @@ function renderV4(home, file, nowS) {
   if (age) { age.textContent = S.demo ? 'DEMO' : fa.fromPc ? D.updated(fa.report) : 'plan + cloud copy'; age.className = 'pill ' + (S.demo ? 'warn' : fa.fromPc ? D.ageLevel(fa.report, 'pc') : 'warn'); }
   try {                                   // night-nq-main: the hero (today's $, every account's way to pass + room, LIT / ATLAS in one word)
     const B = D.thinking(home, S.news, file, nowS, chart, S.brief);
-    const H = D.hero(A, list, B, home, nowS, S.demo); window.NQ_HERO = H;   // BRIEF ME reads the hero's own model
+    const H0 = D.hero(A, list, B, home, nowS, S.demo), H = window.NQ_REST ? window.NQ_REST.hero(H0) : H0; window.NQ_HERO = H;   // BRIEF ME reads the hero's own model
     D.draw.hero($('hero'), H);
     window.NQ_DECK = { hero: H, goals: list, pay, bots: B };   // dash9: the 3D Today deck (todaydeck.js) reads the SAME models, never a 2nd feed read
     try { dispatchEvent(new CustomEvent('nq:deck')); } catch (_) { /* the deck asks again on its next tick */ }
@@ -606,6 +619,7 @@ window.addEventListener('nq-bars', () => { if (S.ready) renderDesk(); });
 window.addEventListener('nq-bars', () => { if (S.ready) try { tryLand(); } catch (_) { /* nothing */ } });   // a new chart post (the live chart module): the open trade's stop and $ now
 
 // night-nq-speed's shared feed (nqfeed.js, when the page has it): every newer post re-draws at once (its fetchLatest wrap answers from the kept post)
+window.addEventListener('nq:rest', () => { if (S.ready) { renderBanner(); renderPlan(); renderDesk(); } });   // the market, the pause and the PC-off days are in
 window.addEventListener('nq-feed', () => { if (S.ready) refresh(); });
 async function refresh() {
   if (S.forced || document.hidden) return;

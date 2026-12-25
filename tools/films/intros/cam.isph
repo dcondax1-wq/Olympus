@@ -1,0 +1,18 @@
+#pragma once
+// one camera for every world: pixel jitter, shutter, thin lens. R2 / golden sequences, a hashed start per pixel.
+struct Ray { f3 o; f3 d; float u; float r0; float r1; };
+static inline Ray camray(uniform const Par &w,uniform int W,uniform int H,int x,int y,unsigned int ps,uniform int s,uniform int spp){
+  uniform float k=s; Ray q; float a0=fr1(hf(ps+1)+k*.7548776662f),a1=fr1(hf(ps+2)+k*.5698402910f),b0=fr1(hf(ps+4)+k*.6180339887f),b1=fr1(hf(ps+5)+k*.4142135624f);
+  q.u=fr1(hf(ps+3)+(k+.5f)/spp); q.r0=fr1(hf(ps+6)+k*.8191725134f); q.r1=fr1(hf(ps+7)+k*.6710436067f);
+  float sx=((x+a0)/W*2-1)*w.tanx,sy=(1-(y+a1)/H*2)*w.tany;
+  f3 P=mix3(mk3(w.p0),mk3(w.p1),q.u),R=mix3(mk3(w.r0),mk3(w.r1),q.u),U=mix3(mk3(w.u0),mk3(w.u1),q.u),F=mix3(mk3(w.f0),mk3(w.f1),q.u);
+  f3 rd=F+R*sx+U*sy; if(w.apert>0){ float r=w.apert*sqrt(b0),an=2*PI*b1; f3 of=R*(r*cos(an))+U*(r*sin(an)); P=P+of; rd=rd-of*(1/w.focus); }
+  q.o=P; q.d=norm3(rd); return q;
+}
+static inline f3 cap3(f3 c,float m){ float l=max(c.x,max(c.y,c.z)); return l>m?c*(m*(1+.25f*log(l/m))/l):c; }
+static inline float bil(uniform const float * uniform T,uniform int n,float x,float y){ x=clamp(x,0.f,n-1.01f);y=clamp(y,0.f,n-1.01f); int xi=(int)x,yi=(int)y; x-=xi;y-=yi; int o=yi*n+xi; return mixf(mixf(T[o],T[o+1],x),mixf(T[o+n],T[o+n+1],x),y); }
+#define WORLD_LOOP(NAME) export void NAME(uniform const Par * uniform wp,uniform int W,uniform int H,uniform int spp,uniform unsigned int seed,uniform float rgb[],uniform float dep[]){ \
+  uniform const Par &w=*wp; uniform float pix=2*w.tany/H; \
+  foreach_tiled(y=0...H,x=0...W){ f3 acc=mk(0,0,0); float ad=0; unsigned int ps=hu((unsigned int)(y*W+x)^(seed*0x9e3779b9u)); \
+    for(uniform int s=0;s<spp;s++){ Ray q=camray(w,W,H,x,y,ps,s,spp); float t; f3 c=shade(w,q,pix,t); float m=max(max(c.x,c.y),c.z); if(m>40) c=c*(40/m); if(!(m>=0)) c=mk(0,0,0); acc=acc+c; ad+=t; } \
+    int o=y*W+x; uniform float iv=1.f/spp; rgb[3*o]=acc.x*iv; rgb[3*o+1]=acc.y*iv; rgb[3*o+2]=acc.z*iv; dep[o]=ad*iv; } }

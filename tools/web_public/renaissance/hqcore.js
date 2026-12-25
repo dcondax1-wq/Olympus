@@ -187,30 +187,80 @@
     const peak = Math.max(0, ...pts), floor = Math.min(peak - R.mll, R.lock);
     return { floor, room: pts[pts.length - 1] - floor, n: pts.length };
   }
-  function accounts(lite, now) {
+  /** t-accounts 12-25: a STOPPED bot (or the paper adapter) posts its paper twin's balance ($50,012 while the 50K held $51,238):
+   *  never an account's truth (same test as tools/board.py bot_stopped) */
+  function paperPost(lite) { const pc = isObj(lite) && isObj(lite.pc) ? lite.pc : null; return !!pc && (pc.running === false || String(pc.adapter || '').toLowerCase() === 'paper'); }
+  /** the last REAL report the site published (../board/board.json, the Board's own copy): { slug: {bal, room, floor (from the start), stage, t} } */
+  function lastReport(board, now) {
+    const m = {}, lim = (num(now) || Date.now() / 1000) + 300;      // never a row from the future (a pinned clock)
+    for (const r of arr(isObj(board) ? board.accounts : null)) {
+      if (!isObj(r) || r.plan_only || !/^PC/.test(String(r.src || '')) || num(r.balance) == null || !(num(r.src_t) <= lim)) continue;
+      const s = arr(r.pc).map(slugOf).find(Boolean) || slugOf(r.key); if (!s || !ACCOUNTS[s] || NOT_BOUGHT.has(s)) continue;
+      const R = RULES[ACCOUNTS[s].plan], room = num(r.room);
+      m[s] = { bal: num(r.balance), profit: r2(num(r.balance) - R.start), room, floor: num(r.floor) != null ? r2(num(r.floor) - R.start) : room != null ? r2(num(r.balance) - R.start - room) : null,
+               stage: /funded/i.test(String(r.stage || '')) ? 'funded' : 'eval', t: num(r.src_t) };
+    }
+    return m;
+  }
+  /** MFFU's 7-day clocks as the week file last saw them (../nq/week_review.json weeks[].clock), for the hours the PC's post carries none */
+  function weekClocks(review, now) {
+    const today = etDate(num(now) || Date.now() / 1000), m = {}, w = arr(isObj(review) ? review.weeks : null).find((x) => isObj(x) && arr(x.clock).length);
+    for (const c of w ? w.clock : []) {
+      if (!isObj(c) || !isDay(c.hard) || (isDay(c.last_fill) && c.last_fill > today)) continue;
+      const nm = String(c.name || '').trim().toLowerCase().replace(/ funded$/, ''), s = ORDER.find((k) => ACCOUNTS[k].name.toLowerCase() === nm) || slugOf(nm);
+      if (s && ACCOUNTS[s] && !m[s]) m[s] = { lf: c.last_fill, dl: c.due, hard: c.hard, act: null, on: c.on === true, lvl: '', left: null };
+    }
+    return m;
+  }
+  /** the post with its paper money swapped for the last real report (board cards + accounts[]); the same object when the bot runs live */
+  const PC_ID = { z50k: 'mffu50k_eval', z25k2: 'b25k_2', atlas: 'atlas', rapid1: 'rapid', rapid2: 'rapid2' };
+  function realPost(lite, board, review, now) {
+    if (isObj(lite) && !paperPost(lite)) return lite;
+    const last = lastReport(board, now); if (!isObj(lite) && !Object.keys(last).length) return lite;
+    // no post at all (the PC off past ntfy's 12 h): a post made of the last report alone, dated by it, the bot marked stopped
+    const t0 = Math.max(0, ...Object.keys(last).map((k) => last[k].t || 0)) || null;
+    const L = isObj(lite) ? JSON.parse(JSON.stringify(lite)) : { v: 1, kind: 'le-live', lite: true, t: t0, reporter: { t: t0 }, pc: { running: false, present: true, t: t0 } };
+    if (!(isObj(L.k7) && arr(L.k7.a).length)) { const w = weekClocks(review, now), a = ORDER.filter((s) => w[s]).map((s) => ({ id: PC_ID[s], nm: ACCOUNTS[s].name, base: 'fill', ...w[s] })); if (a.length) L.k7 = { a }; }
+    L.board = isObj(L.board) ? L.board : {}; L.accounts = [];
+    for (const s of ORDER) {
+      const A = ACCOUNTS[s], R = RULES[A.plan], x = last[s];
+      if (!x) { if (A.card) delete L.board[A.card]; continue; }
+      const goal = x.stage === 'funded' ? (FIRST_PAYOUT[A.plan] || {}).at : R.target;
+      const money = { balance: x.bal, profit: x.profit, floor: x.floor != null ? r2(R.start + x.floor) : null, room: x.room, mll: R.mll, to_target: goal != null ? Math.max(0, r2(goal - x.profit)) : null };
+      if (A.card) L.board[A.card] = { ...(isObj(L.board[A.card]) ? L.board[A.card] : { id: A.card, name: A.name, plan: R.label }), ...money, status: x.stage, badge: 'LAST REPORT', source: 'PC bot', src: 'nt', today_pnl: null, dll_used: null };
+      L.accounts.push({ id: PC_ID[s], name: A.name, plan: R.label, kind: x.stage, source: 'pc', live: true, badge: 'LIVE', src: 'nt', conn: { present: true, running: false, t: x.t },
+        eval: { ...money, start_balance: R.start, target_balance: x.stage === 'funded' ? null : R.start + R.target, status: x.stage === 'funded' ? 'funded' : 'active' } });
+    }
+    L.last_report_t = t0;
+    return L;
+  }
+  function accounts(lite, now, more) {
+    const M0 = isObj(more) ? more : {}, last = isObj(M0.last) ? M0.last : {}, wk = isObj(M0.clocks) ? M0.clocks : {}, paper = paperPost(lite);
     const mf = rowsBy(lite, 'mf'), k7 = rowsBy(lite, 'k7'), nt = ntBy(lite), life = lifeBy(lite), at = rowsBy(lite, 'at');
     const bd = isObj(lite) && isObj(lite.board) ? lite.board : {}, coreT = isObj(lite) ? num(lite.t) : null;
     const out = [];
     for (const slug of ORDER) {
-      const A = ACCOUNTS[slug], m = mf[slug] || {}, n = nt[slug], lf = life[slug], card = A.card && isObj(bd[A.card]) ? bd[A.card] : null;
+      const A = ACCOUNTS[slug], m = mf[slug] || {}, n = nt[slug], lf = life[slug], card = !paper && A.card && isObj(bd[A.card]) ? bd[A.card] : null, seen = last[slug] || null;
       if (NOT_BOUGHT.has(slug)) continue;
       const traded = arr(m.eq).length > 0 || num(m.td) > 0 || !!at[slug];
-      if (!traded && !(card && num(card.balance) != null)) continue;    // a slot that never traded (not bought / not started) is not an account
+      if (!traded && !(card && num(card.balance) != null) && !seen) continue;    // a slot that never traded (not bought / not started) is not an account
       const R = RULES[A.plan];
-      const stage = /funded/i.test(String((lf && lf.stage) || (card && card.status) || '')) || (m.f && isObj(m.f)) ? 'funded' : 'eval';
+      const stage = /funded/i.test(String((lf && lf.stage) || (card && card.status) || '')) || (m.f && isObj(m.f)) || (seen && seen.stage === 'funded') ? 'funded' : 'eval';
       // balance: NinjaTrader's cash row (nt) when the post has it, else the bot's card, else the lifecycle copy
       const bal = n && n.cash != null ? { v: n.cash, src: 'NinjaTrader', t: n.t } : card && num(card.balance) != null ? { v: num(card.balance), src: 'the bot', t: coreT }
-        : lf && num(lf.bal) != null ? { v: num(lf.bal), src: 'the PC ledger', t: extT(lite, 'life') } : null;
+        : seen ? { v: seen.bal, src: 'last PC report', t: seen.t }
+        : lf && num(lf.bal) != null && !paper ? { v: num(lf.bal), src: 'the PC ledger', t: extT(lite, 'life') } : null;
       // a sim-funded account's NinjaTrader row counts from $0 like MFFU (ATLAS: 867, not 25,867): profit = the row itself
       const fromZero = bal && bal.src === 'NinjaTrader' && bal.v < R.start / 2;
       const profit = bal ? r2(fromZero ? bal.v : bal.v - R.start) : null;
       let floor = null, room = null, roomSrc = null, roomT = null;
       if (card && num(card.room) != null) { room = num(card.room); floor = num(card.floor) != null ? r2(num(card.floor) - R.start) : null; roomSrc = 'pc'; roomT = coreT; }
+      else if (seen && seen.floor != null && profit != null && (bal.src === 'last PC report' || !(arr(m.eq).length))) { floor = seen.floor; room = r2(profit - seen.floor); roomSrc = 'last'; roomT = seen.t; }
       else { const f = floorFromCloses(m.eq, R); if (f && profit != null) { floor = f.floor; room = r2(profit - f.floor); roomSrc = 'closes'; roomT = num(isObj(lite.mf) && lite.mf.t); } }
       const fund = isObj(m.f) ? m.f : null;
-      const goal = stage === 'funded' ? (FIRST_PAYOUT[A.plan] || null) : { at: R.target, ask: null };
+      const goal = stage === 'funded' ? (FIRST_PAYOUT[A.plan] || (R.family === 'rapid' ? { at: R.buffer + R.pay_min, ask: R.pay_min } : null)) : { at: R.target, ask: null };
       const today = n && n.today != null ? n.today : card && num(card.today_pnl) != null ? num(card.today_pnl) : null;
-      const clockRow = k7[slug] || null;
+      const pcRow = k7[slug] || null, wkRow = wk[slug] || null, clockRow = pcRow && !(wkRow && isDay(wkRow.lf) && isDay(pcRow.lf) && wkRow.lf > pcRow.lf) ? pcRow : wkRow;
       out.push({ slug, name: A.name + (stage === 'funded' ? ' funded' : ''), bot: A.bot, plan: A.plan, rules: R, stage,
         balance: bal, fromZero: !!fromZero, profit, mffuBalance: stage === 'funded' ? profit : bal ? bal.v : null,   // MFFU shows a sim-funded account from $0
         start: R.start, goal: goal ? goal.at : null, toGo: goal && profit != null ? Math.max(0, r2(goal.at - profit)) : null, progress: goal && profit != null ? Math.max(0, Math.min(1, profit / goal.at)) : null,
@@ -220,7 +270,7 @@
         position: n && n.side !== 'FLAT' ? { side: n.side, qty: n.qty, open: n.open, t: n.t } : null, posKnown: !!n,
         armed: armedOf(lite, slug), window: card && isObj(card.window) ? { open: !!card.window.open, text: ampm(clean(card.window.text, 80)) } : null,
         waiting: card ? ampm(clean(card.waiting, 160)) : '', tradesToday: card ? num(card.trades_today) : null, maxDay: card ? num(card.max_day) : null,
-        stats: { sd: isDay(m.sd) ? m.sd : null, td: num(m.td) || 0, lt: isDay(m.lt) ? m.lt : null, n: num(m.n) || 0, w: num(m.w) || 0, pf: num(m.pf), aw: num(m.aw), al: num(m.al),
+        statsKnown: !!mf[slug], stats: { sd: isDay(m.sd) ? m.sd : null, td: num(m.td) || 0, lt: isDay(m.lt) ? m.lt : null, n: num(m.n) || 0, w: num(m.w) || 0, pf: num(m.pf), aw: num(m.aw), al: num(m.al),
                  bt: num(m.bt), wt: num(m.wt), ct: num(m.ct), bd: Array.isArray(m.bd) ? { day: m.bd[0], v: num(m.bd[1]) } : null, wd: Array.isArray(m.wd) ? { day: m.wd[0], v: num(m.wd[1]) } : null,
                  eq: arr(m.eq).map(num).filter((x) => x != null), t: num(isObj(lite) && isObj(lite.mf) && lite.mf.t) },
         fund: fund ? { cycle: num(fund.cp), best: num(fund.bd), days: num(fund.cd), from: isDay(fund.ef) ? fund.ef : null, taken: num(fund.pn) || 0, maxReq: num(fund.mr),
@@ -306,14 +356,18 @@
     }
     return out.sort((a, b) => (a.day + a.time).localeCompare(b.day + b.time));
   }
-  /** LIT's own window when the bot's card has none: entries 02:00-15:30 ET on weekdays (STRATEGY.md section 4) */
+  /** CME closures and early halts (minutes after 00:00 ET): the same lists as ../trading/tradingcore.js SHUT / HALTS (tests/test_accounts_gauge.py compares them) */
+  const SHUT = ['2026-12-25', '2027-01-01', '2027-12-24'];
+  const HALTS = { '2026-12-24': 795, '2027-01-18': 780, '2027-02-15': 780, '2027-03-26': 555, '2027-05-31': 780, '2027-06-18': 780, '2027-07-05': 780, '2027-09-06': 780, '2027-11-25': 780, '2027-11-26': 795 };
+  /** LIT's own window when the bot's card has none: entries 02:00-15:30 ET on days the market trades, to 5 minutes before an early halt */
   function litWindow(now) {
-    const p = parts(now), wd = p.wd, m = p.min;
-    const weekday = wd >= 1 && wd <= 5;
-    if (weekday && m >= 120 && m < 930) return { open: true, text: 'entry window open until 3:30 PM ET', src: 'STRATEGY.md' };
-    let d = etDate(now), k = 0;
-    if (!weekday || m >= 930) { do { d = addDays(d, 1); k += 1; } while ([0, 6].indexOf(new Date(d + 'T12:00:00Z').getUTCDay()) >= 0 && k < 8); }
-    return { open: false, text: 'next entry window ' + (d === etDate(now) ? 'today' : dayText(d, true)) + ' 2:00 AM-3:30 PM ET', src: 'STRATEGY.md' };
+    const m = parts(now).min, today = etDate(now);
+    const trades = (d) => { const w = new Date(d + 'T12:00:00Z').getUTCDay(); return w >= 1 && w <= 5 && SHUT.indexOf(d) < 0; };
+    const end = (d) => Math.min(930, HALTS[d] ? HALTS[d] - 5 : 930), hm = (x) => { const h = Math.floor(x / 60); return (h % 12 || 12) + ':' + String(x % 60).padStart(2, '0') + (h < 12 ? ' AM' : ' PM'); };
+    if (trades(today) && m >= 120 && m < end(today)) return { open: true, text: 'entry window open until ' + hm(end(today)) + ' ET', src: '' };
+    let d = today, k = 0;
+    if (!trades(d) || m >= end(d)) { do { d = addDays(d, 1); k += 1; } while (!trades(d) && k < 12); }
+    return { open: false, text: 'next entry window ' + (d === today ? 'today' : dayText(d, true)) + ' 2:00 AM-' + hm(end(d)) + ' ET', src: '' };
   }
 
   // ------------------------------------------------------------------------------------------------ "why now", in plain words
@@ -541,7 +595,9 @@
     const R = isObj(raw) ? raw : {}, now = num(nowS) || Date.now() / 1000;
     for (const k of ['lite', 'trades', 'review', 'news', 'money', 'replay']) seenHidden(R[k]);
     const lite = isObj(R.lite) && (R.lite.kind === 'le-live' || R.lite.lite) ? R.lite : null;
-    const F = feed(lite, now), A = lite ? accounts(lite, now) : [];
+    const last = lastReport(R.board, now), F = feed(lite, now), A = lite || Object.keys(last).length ? accounts(lite, now, { last, clocks: weekClocks(R.review, now) }) : [];
+    const lt = lite ? 0 : Math.max(0, ...Object.keys(last).map((k) => last[k].t || 0));   // no post, but the last real report is on the page: say that, nothing is blank
+    if (lt) { F.last = lt; F.text = 'Last PC report ' + dayText(etDate(lt)) + ', ' + clock(lt); }
     return { now, lite, feed: F, accounts: A, trades: trades(lite, R.trades), file: isObj(R.trades) ? R.trades : null, review: isObj(R.review) ? R.review : null,
              news: isObj(R.news) ? R.news : null, money: isObj(R.money) ? R.money : null, replay: isObj(R.replay) ? R.replay : null,
              ages: { trades: isObj(R.trades) && isObj(R.trades.upto) ? R.trades.upto : null, review: isObj(R.review) && num(R.review.built_t) ? now - R.review.built_t : null,
@@ -550,7 +606,7 @@
 
   const api = { ampm, SLUG, NOT_BOUGHT, ACCOUNTS, ORDER, BOTS, RULES, FIRST_PAYOUT, MAX_PAYOUT, RULE_HISTORY, RULES_CHECKED, slugOf, clean, usd, tone, pct, ago, when, clock, dayText, etDate,
                 tradingDay, diffDays, weekStart, feed, accounts, trades, explain, stats, freq, pnl, newsAhead, litWindow, why, botView, fleetBots, payout, fees, payoutsPaid,
-                lifecycle, clocks, exposure, mc, mcInputs, mffuView, fleetMffu, context, floorFromCloses, hide, hidden };
+                lifecycle, clocks, exposure, paperPost, lastReport, weekClocks, realPost, mc, mcInputs, mffuView, fleetMffu, context, floorFromCloses, hide, hidden };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.HQ_CORE = api;
 })(typeof window !== 'undefined' ? window : globalThis);

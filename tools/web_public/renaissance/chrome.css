@@ -13,6 +13,12 @@
   --oc-bg: rgba(0, 0, 0, .82); --oc-line: rgba(199, 205, 214, .1); --oc-ink: #f7f2ff; --oc-soft: #c7cdd6; --oc-off: #9a92ae; --oc-on: #f7f2ff;
   --thm-ink: #f7f2ff; --thm-line: rgba(199, 205, 214, .4); --thm-bg: rgba(0, 0, 0, .5); --thm-focus: #c7cdd6;
 }
+/* the bar alone, on Renaissance pages drawn without one (Personal, Spider Picks, Night report): the Obsidian bar, dark and light */
+:root[data-oc-bar] { --oc-tab-h: 64px; --oc-bg: rgba(0, 0, 0, .86); --oc-line: rgba(199, 205, 214, .14); --oc-off: #9a92ae; --oc-on: #f7f2ff; }
+:root[data-oc-bar][data-scheme="light"] { --oc-bg: rgba(255, 255, 255, .92); --oc-line: #dedee6; --oc-off: #625b73; --oc-on: #15111c; }
+:root[data-oc-bar] body { padding-bottom: calc(var(--oc-tab-h) + env(safe-area-inset-bottom, 0px) + 28px) !important; }
+:root[data-oc-bar] :is(.p-toast, .toast) { bottom: calc(var(--oc-tab-h) + env(safe-area-inset-bottom, 0px) + 14px) !important; }
+:root[data-oc-bar]:has(dialog[open], .sheet:not([hidden])[aria-modal="true"]) nav.oc-tabbar { display: none; }
 /* the light pages: Modern for the agency (renaissance/modern.css tab bar), Weekly Command for the planner (wc.css) */
 :root[data-oc][data-oc-base="light"] {
   --oc-bg: rgba(255, 255, 255, .88); --oc-line: #e5e7ef; --oc-ink: #171a2b; --oc-soft: #3a4058; --oc-off: #626a80; --oc-on: #6259d9;
@@ -60,7 +66,7 @@
 .oc-sub a:focus-visible { outline: 2px solid var(--oc-on); outline-offset: 2px; }
 
 /* ---------------------------------------------------------------- the bottom tab bar (renaissance/_tabbar.html, base.css look) */
-nav.oc-tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; box-sizing: border-box; margin: 0;
+nav.oc-tabbar { view-transition-name: rn-tabbar; position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; box-sizing: border-box; margin: 0;
   padding: 6px 8px calc(env(safe-area-inset-bottom, 0px) + 6px); background: var(--oc-bg); border-top: 1px solid var(--oc-line);
   -webkit-backdrop-filter: saturate(160%) blur(18px); backdrop-filter: saturate(160%) blur(18px);
   font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; text-align: center; }

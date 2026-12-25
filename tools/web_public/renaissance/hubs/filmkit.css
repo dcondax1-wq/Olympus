@@ -1,0 +1,67 @@
+/* Film kit page layer (team wave 12-25, lane t-hubs-a): hubs terrain, vol, calendar, brain, liquidity. Loaded last. The 3D view is the page;
+   hubs.js folds the sheet behind More; this file only sets its type and the small charts in it. */
+body.fk .hub-card { border-radius: 24px; padding: 16px 16px 0; }
+body.fk .hub-row { margin-top: 0; align-items: flex-start; }
+body.fk .hub-card h1 { font-size: 20px; line-height: 28px; }
+body.fk .hub-big { font: 600 24px/28px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: -.02em; font-variant-numeric: tabular-nums; text-align: right; }
+body.fk .hub-big small, body.fk .hub-where, body.fk .hub-kick, body.fk .hub-stats span, body.fk .hub-scrub-k, body.fk .hub-scout-k, body.fk .hub-hint,
+body.fk :is(.hub-fresh, .hub-right, .hub-right-k, .hub-right-h), body.fk .hub-detail-k, body.fk .hub-detail dt { font: 500 13px/18px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: 0; text-transform: none; }
+body.fk .hub-big small { max-width: 22ch; }
+body.fk .hub-back, body.fk .hub-nav a { font: 500 14px/1 "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: 0; text-transform: none; }
+body.fk .hub-back { padding-right: 16px; }
+body.fk .hub-where { overflow: hidden; white-space: nowrap; text-overflow: clip; }
+
+/* the one sentence */
+body.fk .hub-one { margin: 8px 0 0; padding: 0; border: 0; border-radius: 0; background: none; font: 400 16px/24px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; text-wrap: pretty; }
+body.fk .hub-one b { display: none; }
+body.fk .hub-scrub { margin-top: 8px; gap: 12px; }
+body.fk .hub-scrub output { font: 500 14px/20px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; }
+
+/* text never sits on the moving picture: opened sheet, its hub arrows and the detail card are solid */
+body.fk { --fk-solid: #090B0F; }
+:where(:root[data-theme="light"]) body.fk { --fk-solid: #FFFFFF; }
+body.fk .hub-detail, body.fk .hub-nav, body.fk.sheet-open .hub-card { background: var(--fk-solid); }
+
+/* 'More' */
+.fk-full { margin: 12px 0 0; font: 400 14px/20px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--hub-ink); }
+body.fk .hub-card .hub-kick { margin-top: 16px; }
+body.fk .hub-card .hub-cap, body.fk.has-one .hub-card .hub-cap, body.fk .hub-card .hub-means { display: block; overflow: visible; font-size: 14px; line-height: 20px; cursor: auto; }
+body.fk .hub-card .hub-fresh, body.fk .hub-card .hub-right { min-height: 28px; }
+body.fk .hub-card .hub-right::after { inset: -8px -6px; }        /* a 44 px tap area round a quiet chip */
+body.fk .hub-card .hub-stats b { font: 600 15px/20px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+body.fk .hub-card .lq-walls { display: block; }
+body.fk .hub-detail dd, body.fk .hub-detail-n { font: 500 14px/20px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; }
+
+/* the small charts and lists inside 'More': 13 px is the floor, one typeface */
+body.fk .hub-card :is(.tv-h, .tv-h b, .tv-h em, .tv-line, .tv-wd span, .tv-term p, .tv-fc b, .tv-fc span, .tv-fc em, .ev-d b, .ev-d span, .ev-note, .ev-note b, .br-key li, .br-search output, .br-hit small, .br-stale, .lq-walls-k,
+  .lq-walls li b, .lq-walls li span, .lq-walls li em, .hub-right-list li, .hub-right-list li b, .hub-right-list li em, .hub-cap b, .hub-means b) { font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 13px; line-height: 18px; letter-spacing: 0; text-transform: none; }
+body.fk .hub-card .tv-h { flex-wrap: wrap; row-gap: 0; }
+body.fk .hub-card .tv-wd span { flex-direction: column; align-items: center; gap: 0; }
+body.fk .hub-card .tv-term { grid-template-columns: 128px minmax(0, 1fr); gap: 16px; margin-top: 12px; }
+body.fk .hub-card .tv-term svg { width: 128px; height: 46px; }
+body.fk .hub-card .tv-term text, body.fk .hub-card .tv-term .v { font: 500 11.5px "Inter", system-ui, sans-serif; letter-spacing: 0; fill: var(--hub-ink); }
+body.fk .hub-card .tv-fc { gap: 4px; }
+body.fk .hub-card .tv-fc em, body.fk .hub-card .ev-d span { white-space: normal; overflow: visible; overflow-wrap: anywhere; color: var(--hub-dim); }
+body.fk .hub-card .tv-fc li.is-closed { opacity: 1; }
+body.fk .hub-card .br-hit { min-height: 44px; }
+body.fk .hub-card .lq-walls ul { column-gap: 8px; row-gap: 6px; }
+
+/* 3D labels: quiet type on a dark chip */
+body.fk .hub-tag { font: 500 13px/16px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: 0; text-transform: none; }
+body.fk .hub-tag span { padding: 4px 8px; border: 0; border-radius: 8px; background: rgba(4, 6, 10, 0.72); }
+body.fk .hub-tag::before { width: 4px; height: 4px; }
+body.fk .hub-tag i { color: rgba(244, 246, 248, 0.82); }
+body.fk .hub-hint { top: calc(env(safe-area-inset-top, 0px) + 64px); }
+.fk-lab { position: absolute; right: 16px; top: -52px; min-height: 44px; padding: 0 16px; border-radius: 22px; pointer-events: auto; cursor: pointer; color: var(--hub-ink); background: var(--hub-glass);
+  border: 1px solid var(--hub-hair); font: 500 14px/1 "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-tap-highlight-color: transparent; }
+.fk-lab[aria-pressed="true"] { border-color: var(--hub-acc); color: var(--hub-acc-ink); }
+.fk-lab:focus-visible { outline: 2px solid var(--hub-acc); outline-offset: 2px; }
+body.fk .hub-sheet { align-items: flex-end; }
+/* a dark floor under the sheet only: the picture itself is never dimmed */
+body.fk .hub-stage::after { background: linear-gradient(180deg, rgba(0, 0, 0, .5) 0, rgba(0, 0, 0, 0) 12%, rgba(0, 0, 0, 0) 100%); }
+
+@media (max-width: 899px) {
+  body.sheet-open .fk-lab { display: none; }
+}
+body.fk .hub-card .tv-term .ax { display: none; }
+@media (min-width: 900px) { .fk-lab { position: fixed; top: auto; right: 24px; bottom: 24px; } body.fk .hub-card { background: var(--fk-solid); } }

@@ -58,6 +58,8 @@ def static():
     check("a. the lock: PBKDF2 SHA-256 >= 200k iterations -> AES-GCM 256, random salt (16) + iv (12), key kept in memory only",
           it and int(it.group(1)) >= 200000 and "'PBKDF2'" in js and "AES-GCM" in js and "getRandomValues(new Uint8Array(16))" in js
           and "getRandomValues(new Uint8Array(12))" in js and "SHA-256" in js)
+    qk = re.sub(r"/\*.*?\*/", "", rd("personal_quick.js"), flags=re.S)
+    check("a. personal_quick.js: pure (no storage, no page, no network, no address)", not re.search(r"localStorage|sessionStorage|document|window|fetch|https?:", qk))
     pw_inputs = re.findall(r'<input[^>]*type="password"[^>]*>', html)
     check("a. no password store: the only password fields are the passcode lock (unlock, set twice, a locked backup)", len(pw_inputs) == 4, len(pw_inputs))
     syms = set(re.findall(r'<symbol id="pi-([a-z]+)"', html))
@@ -90,6 +92,23 @@ ADD_SHIFT = """async () => {
   await new Promise((r) => setTimeout(r, 200));
   return { ds, want: new Date(d.getFullYear(), d.getMonth(), d.getDate(), 9, 0).getTime() };
 }"""
+OPEN = "(id) => { const b = document.querySelector('#' + id + ' .p-ft'); if (b.getAttribute('aria-expanded') !== 'true') b.click(); }"   # a folded section
+QUICK = [   # (words, today, want) -> kind, the fields that matter (None = something is asked for)
+    ("Work Mon to Fri 9-5", "", "shift", {"kind": "weekly", "days": [1, 2, 3, 4, 5], "start": "09:00", "end": "17:00"}),
+    ("work fri 6pm-2am at Store", "", "shift", {"kind": "once", "date": "2026-12-25", "start": "18:00", "end": "02:00", "place": "Store"}),
+    ("work mon, wed and fri 7a-3p", "", "shift", {"kind": "weekly", "days": [1, 3, 5], "start": "07:00", "end": "15:00"}),
+    ("work jan 5 9-5pm", "", "shift", {"date": "2027-01-05", "start": "09:00", "end": "17:00"}),
+    ("9-5", "", "shift", {"date": "2026-12-26"}),   # today's 9 to 5 is over at 18:00
+    ("work friday", "shift", "shift", None),
+    ("Rent 1450 the 1st", "", "bill", {"name": "Rent", "amount": 1450, "due": "2027-01-01", "every": "month", "cat": "Housing"}),
+    ("Netflix 15.49 the 12th autopay", "", "bill", {"amount": 15.49, "due": "2027-01-12", "autopay": True}),
+    ("car repair 300 friday", "", "bill", {"every": "once", "due": "2026-12-25"}),
+    ("rent 1450", "", "bill", None),
+    ("Passport Jun 3", "", "date", {"name": "Passport", "date": "2027-06-03", "kind": "Passport", "yearly": False}),
+    ("mom's 21st birthday mar 4", "", "date", {"name": "Mom's 21st birthday", "date": "2027-03-04", "yearly": True}),
+    ("feb 30 thing", "", "date", None),
+    ("Return the ladder", "", "note", {"text": "Return the ladder"}), ("call 555 0100", "", "note", {"text": "call 555 0100"}),
+]
 PLAN = "() => JSON.parse(localStorage.getItem('ren.planner.v2'))"
 
 
@@ -110,6 +129,10 @@ def browser():
             ic = p.evaluate("() => [...document.querySelectorAll('#pTiles .p-mono')].map((m) => [m.dataset.icon, m.textContent.trim(), !!m.querySelector('svg use[href^=\"#pi-\"]')])")
             check("b. Quick launch: line icons, never letters (Gmail envelope, Google Calendar + Calendar told apart, Passwords key, Prop firm chart, Bank)",
                   [x[0] for x in ic] == ["mail", "gcal", "cal", "key", "chart", "bank"] and all(not x[1] and x[2] for x in ic), ic)
+            got = p.evaluate("async (qs) => { const m = await import('./personal_quick.js'); return qs.map((q) => m.parseQuick(q[0], '2026-12-25', q[1], '18:00')); }", [q[:2] for q in QUICK])
+            wrong = [(q[0], g) for q, g in zip(QUICK, got) if g["kind"] != q[2] or (("need" not in g) if q[3] is None else any((g.get("rec") or {}).get(k) != v for k, v in q[3].items()))]
+            check(f"b. quick add reads {len(QUICK)} short lines right (or asks for what is missing)", not wrong, wrong[:3])
+            check("b. nothing saved yet: the first card says so, no made-up Google line", "Nothing yet" in p.inner_text("#pToday") and "Google" not in p.inner_text("#pToday"), p.inner_text("#pToday"))
             p.click("#pTilesEdit")
             p.click(".p-addt")
             p.fill("#fTile input[name=label]", "Mom")
@@ -125,7 +148,7 @@ def browser():
             big = p.inner_text("#pShiftBig")
             check("b. a one-day shift tomorrow 9:00-5:00: next shift = tomorrow 9:00 AM, 'Next shift in ...' + 'tomorrow 9:00 AM to 5:00 PM · Main St'",
                   ns and ns["s"] == r["want"] and big.startswith("Next shift in ") and "tomorrow 9:00 AM to 5:00 PM · Main St" in big, (ns, big))
-            check("b. the Today strip shows the shift", "work" in p.inner_text("#pToday").lower() and "tomorrow 9:00 AM" in p.inner_text("#pToday"))
+            check("b. the Today strip shows the shift", "Next shift" in p.inner_text("#pToday") and "tomorrow 9:00 AM" in p.inner_text("#pToday"))
             st = p.evaluate(PLAN)
             mine = [e for e in st["events"] if str(e["id"]).startswith("pws")]
             check("b. the shift is in the planner's storage: one 'work' event, tomorrow, 09:00-17:00, 'Work · Main St'; his Dentist event kept",
@@ -149,6 +172,47 @@ def browser():
             p.wait_for_timeout(200)
             ev = p.evaluate(PLAN)["events"]
             check("b. remove the shift: its planner event is gone, his Dentist event stays", [e["id"] for e in ev] == ["eMine1"], ev)
+            # quick add: one tap on the field, a few words, read back, Add; Undo; a tap on the row edits it
+            p.click('[data-want="bill"]')
+            check("b. + Bill puts the cursor in the field", p.evaluate("() => document.activeElement.id") == "pQ")
+            p.keyboard.type("Gym 45")
+            p.keyboard.press("Enter")
+            check("b. a bill without a day is not saved: it asks for the day", "day it is due" in p.inner_text("#pQSay") and p.evaluate("() => window.PERSONAL.data().bills.length") == 0)
+            p.keyboard.type(" the 31st")
+            check("b. read back before saving", "Bill: Gym $45" in p.inner_text("#pQSay") and "every month" in p.inner_text("#pQSay"), p.inner_text("#pQSay"))
+            p.keyboard.press("Enter")
+            check("b. saved, on top as the next bill, and marked in the week when it falls there", "Gym" in p.inner_text("#pToday") and p.evaluate("() => window.PERSONAL.data().bills[0].dom") == 31, p.inner_text("#pToday"))
+            p.click("#pToastU")
+            check("b. Undo takes it back", p.evaluate("() => window.PERSONAL.data().bills.length") == 0)
+            soon = p.evaluate("() => { const d = new Date(); d.setDate(d.getDate() + 2); return (d.getMonth() + 1) + '/' + d.getDate() + '/' + d.getFullYear(); }")
+            for words in (f"Dentist {soon}", f"Work {soon} 9-5", f"Phone 45 {soon}"):
+                p.fill("#pQ", words)
+                p.press("#pQ", "Enter")
+            day = p.locator("#pWeek .p-day").nth(2)
+            day.click()
+            wl = p.inner_text("#pWeekLine")
+            check("b. the week: 7 days, light at the shift's real hours (9 to 5 = 0.375 of the day down, a third high), a tap says what is on",
+                  p.locator("#pWeek .p-day").count() == 7 and p.evaluate("() => { const l = document.querySelectorAll('#pWeek .p-day')[2].querySelector('.p-lit'); return [+l.style.getPropertyValue('--a'), +(+l.style.getPropertyValue('--h')).toFixed(3)]; }") == [0.375, 0.333]
+                  and all(x in wl for x in ("Work 9:00 AM to 5:00 PM", "Phone $45", "Dentist")), wl)
+            p.click("#pBills .p-tap")
+            p.fill("#fBill input[name=amount]", "50")
+            p.click("#fBill button[type=submit]")
+            p.click("#pDates .p-tap")
+            p.fill("#fDate input[name=name]", "Dentist visit")
+            p.click("#fDate button[type=submit]")
+            p.reload(wait_until="load")
+            p.wait_for_function("window.PERSONAL && window.PERSONAL.ready()")
+            d = p.evaluate("() => window.PERSONAL.data()")
+            check("b. edit a bill and a date, reload: the changes are kept, nothing doubled", [b["amount"] for b in d["bills"]] == [50] and [x["name"] for x in d["dates"]] == ["Dentist visit"] and len(d["shifts"]) == 1, d)
+            p.click("#pBills .p-x")
+            p.click("#pDates .p-x")
+            p.click("#pShifts .p-x")
+            check("b. delete all three: gone from the page and the Planner", p.evaluate("() => { const d = window.PERSONAL.data(); return d.bills.length + d.dates.length + d.shifts.length; }") == 0 and [e["id"] for e in p.evaluate(PLAN)["events"]] == ["eMine1"])
+            jan = p.evaluate("""() => { const o = { kind: 'olympus-personal-backup', v: 1, locked: false, data: { kind: 'olympus-personal', v: 1, bills: [{ id: 'b9', name: 'Loan', amount: 9, due: '2026-01-31', every: 'month' }] } }; const keep = window.PERSONAL.data();
+              return window.PERSONAL.importBackup(o).then(() => { const b = window.PERSONAL.data().bills[0]; return window.PERSONAL.importBackup({ ...o, data: keep }).then(() => b.dom); }); }""")
+            check("b. an old bill (saved before 'dom') opens and remembers it is due on the 31st", jan == 31, jan)
+            for a in ("notes", "backup"):
+                p.evaluate(OPEN, a)
             # a note with markup stays text
             p.fill("#fNote textarea", "<img src=x onerror=\"window.__pw=1\"><b>bold</b>")
             p.click("#fNote button[type=submit]")
@@ -174,6 +238,7 @@ def browser():
             p.reload(wait_until="load")
             p.wait_for_function("window.PERSONAL && window.PERSONAL.ready()")
             check("b. erased: no bills", p.evaluate("() => window.PERSONAL.data().bills.length") == 0)
+            p.evaluate(OPEN, "backup")
             p.set_input_files("#pRestore", path)
             p.wait_for_timeout(600)
             d = p.evaluate("() => window.PERSONAL.data()")
@@ -194,6 +259,16 @@ def browser():
             path2 = dl2.value.path()
             bj2 = json.load(open(path2, encoding="utf-8"))
             check("b. a backup with the lock on is encrypted too", bj2["locked"] and "Rent" not in json.dumps(bj2))
+            # Lock now, with an Undo still on the screen: nothing of his may stay in the page or be written back unencrypted
+            p.fill("#pQ", "Secret thing the 9th")
+            p.press("#pQ", "Enter")
+            p.evaluate("() => { document.querySelector('#fBill input[name=name]').value = 'Rent draft'; document.getElementById('pLockNow').click(); }")
+            p.wait_for_selector("#pLock:not([hidden])")
+            p.evaluate("() => document.getElementById('pToastU').click()")
+            p.wait_for_timeout(200)
+            leak = p.evaluate("() => ({ dom: document.body.textContent, f: document.querySelector('#fBill input[name=name]').value, plain: localStorage.getItem('ren.personal.v1'), prev: localStorage.getItem('ren.personal.prev') || '' })")
+            check("b. Lock now: his words are gone from the page itself (not only hidden), Undo cannot bring them back, no plain copy on the device (the pre-restore copy is encrypted too)",
+                  "Rent" not in leak["dom"] and "Secret" not in leak["dom"] and not leak["f"] and leak["plain"] is None and "-lock" in leak["prev"], {k: v[:80] if v else v for k, v in leak.items() if k != "dom"})
             p.reload(wait_until="load")
             p.wait_for_function("window.PERSONAL && window.PERSONAL.ready()")
             check("b. reload: the lock screen, nothing of his data on the page", p.is_visible("#pLock") and p.is_hidden("#pApp") and "Rent" not in p.inner_text("body"))
@@ -209,6 +284,7 @@ def browser():
             p.evaluate("() => { localStorage.removeItem('ren.personal.lock'); localStorage.removeItem('ren.personal.v1'); }")
             p.reload(wait_until="load")
             p.wait_for_function("window.PERSONAL && window.PERSONAL.ready()")
+            p.evaluate(OPEN, "backup")
             p.set_input_files("#pRestore", path2)
             p.wait_for_selector("#fRestorePw:not([hidden])", timeout=5000)
             p.fill("#fRestorePw input[name=pw]", "nope-nope")
@@ -219,6 +295,15 @@ def browser():
             p.click("#fRestorePw button[type=submit]")
             p.wait_for_function("() => window.PERSONAL.data().bills.length === 1", timeout=20000)
             check("b. a locked backup: refused with a wrong passcode, restored with the right one", refused)
+            for a in ("notes", "spots", "google", "security", "backup"):
+                p.evaluate(OPEN, a)
+            p.goto(url + "?x=1#security", wait_until="load")
+            p.wait_for_function("window.PERSONAL && window.PERSONAL.ready()")
+            check("b. a link to #security opens that section", p.is_visible("#securityB") and p.is_hidden("#backupB"))
+            for a in ("notes", "spots", "google", "backup"):
+                p.evaluate(OPEN, a)
+            small = p.evaluate("() => [...document.querySelectorAll('#main *')].filter((e) => e.offsetParent && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(e).fontSize) < 13 && !e.closest('.oe')).map((e) => e.className + ' ' + e.textContent.slice(0, 20))")
+            check("b. no text under 13 px, every section open", not small, small[:5])
             for theme in ("dark", "light"):
                 p.evaluate("(t) => window.OlyTheme && window.OlyTheme.set(t)", theme)
                 p.wait_for_timeout(250)

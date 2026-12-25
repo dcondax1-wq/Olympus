@@ -23,15 +23,57 @@ export function load() {
   A.savedAt = A.st.updated || 0;
   /* the old planner's plan, copied in once (its own key is never touched) */
   const old = lsGet(C.OLD_KEY);
-  if (old && !A.st.migrated.agora) { try { const r = C.migrateAgora(JSON.parse(old), A.tasks, A.st, Date.now(), now().day); if (r.did) save(); } catch (e) { /* unreadable: left alone */ } }
+  rebase((raw || '') + (s2 || ''));
+  if (old && !A.st.migrated.agora) { try { const r = C.migrateAgora(JSON.parse(old), A.tasks, A.st, Date.now(), now().day); if (r.did) { quiet = true; save(); } } catch (e) { /* unreadable: left alone */ } quiet = false; }
 }
-export function save() {
+export function save(label) {
   A.st.updated = Date.now();
-  const ok1 = lsSet(C.TASKS_KEY, JSON.stringify(A.tasks)), ok2 = lsSet(C.KEY, JSON.stringify(A.st));
+  const t = JSON.stringify(A.tasks), s = JSON.stringify(A.st), ok1 = lsSet(C.TASKS_KEY, t), ok2 = lsSet(C.KEY, s);
   A.saveOk = ok1 && ok2; if (A.saveOk) A.savedAt = A.st.updated;
+  keep(t, s, label);
   publishToday();
   document.querySelectorAll('[data-saved]').forEach(savedNote);
   return A.saveOk;
+}
+/* ------------------------------------------------------------------ undo, always there (t-planner 2026-12-25)
+ * Every save that changes his entries (a drag, a swipe, a tick, an edit in a sheet) first puts the state before it on this list; the round Undo
+ * button beside Add walks back through it, also after a reload or a trip to another page (sessionStorage, this visit only). Which list or
+ * calendar view is open and the running focus timer are not entries: they never count and are never undone. When another page (JARVIS) wrote
+ * the store in between, the list is dropped, so an undo can never wipe what that page added. */
+const UNDO_KEY = 'ren.planner.undo', UNDO_MAX = 30, UNDO_BYTES = 1.5e6;
+let past = [], base = null, quiet = false;
+const sig = (x) => { let k = 5381; for (let i = 0; i < x.length; i++) k = ((k << 5) + k + x.charCodeAt(i)) | 0; return x.length + ':' + k; };
+const entries = () => { const { updated, timer, ...o } = A.st; return JSON.stringify({ ...o, prefs: { ...o.prefs, list: '', calView: '' } }); };
+export const undoTop = () => past[past.length - 1] || null;
+function told() { try { if (typeof A.onUndo === 'function') A.onUndo(undoTop(), past.length); } catch (e) { /* the button is a view */ } }
+function stash(t, s) {
+  const out = []; let n = 0;
+  for (let i = past.length - 1; i >= 0 && out.length < 8; i--) { n += past[i].t.length + past[i].s.length; if (n > UNDO_BYTES) break; out.unshift(past[i]); }
+  try { sessionStorage.setItem(UNDO_KEY, JSON.stringify({ sig: sig(t + s), past: out })); } catch (e) { try { sessionStorage.removeItem(UNDO_KEY); } catch (x) { /* private mode: this page only */ } }
+}
+function keep(t, s, label) {
+  const e = entries();
+  if (base && !quiet && (base.t !== t || base.e !== e)) { past.push({ t: base.t, s: base.s, label: label || 'Last change' }); if (past.length > UNDO_MAX) past.shift(); }
+  base = { t, s, e }; stash(t, s); told();
+}
+function rebase(raw) {
+  past = [];
+  try { const j = JSON.parse(sessionStorage.getItem(UNDO_KEY) || 'null'); if (j && Array.isArray(j.past) && raw && j.sig === sig(raw)) past = j.past.filter((x) => x && typeof x.t === 'string' && typeof x.s === 'string'); } catch (e) { past = []; }
+  base = { t: JSON.stringify(A.tasks), s: JSON.stringify(A.st), e: entries() }; told();
+}
+function restore(x) {
+  const P = A.st.prefs, timer = A.st.timer; A.tasks = C.normTasks(JSON.parse(x.t)); A.st = C.normState(JSON.parse(x.s));
+  A.st.prefs.list = P.list; A.st.prefs.calView = P.calView; A.st.timer = timer;
+  quiet = true; try { save(); } finally { quiet = false; }
+  A.render();
+}
+/** one step back; the note offers Redo while nothing else has changed */
+export function undoLast() {
+  const x = past.pop(); if (!x) return false;
+  const was = { t: JSON.stringify(A.tasks), s: JSON.stringify(A.st) }; restore(x);
+  const at = base, n = past.length;
+  toast(x.label && x.label !== 'Last change' ? `Undone: ${x.label}` : 'Undone', () => { if (base !== at || past.length !== n) return; past.push(x); restore(was); toast('Redone'); }, 'Redo');
+  return true;
 }
 /** a demo or a screenshot run (?demo, ?shot=1) never writes the owner's day for the other pages */
 function quietRun() { try { const q = new URLSearchParams(location.search); return q.has('demo') || q.get('shot') === '1'; } catch (e) { return false; } }
@@ -53,10 +95,12 @@ export function setThemePref(v) { const x = v === 'light' || v === 'auto' ? v : 
 let holdUntil = 0, holdT = 0;
 export function holdRender(ms) { holdUntil = Math.max(holdUntil, Date.now() + ms); }
 export function commit(msg, undo) {
-  save();
+  const was = undoTop(); save(msg); const step = undoTop();
   const w = holdUntil - Date.now();
   if (w > 0) { clearTimeout(holdT); holdT = setTimeout(() => { holdT = 0; A.render(); }, w); } else A.render();
-  if (msg) toast(msg, undo);
+  /* every change can be taken back from its own note, also where the caller brought no undo of its own */
+  const can = undo || (step && step !== was);
+  if (msg) toast(msg, can ? () => { if (step && undoTop() === step) undoLast(); else if (undo) undo(); } : null);
 }
 /** snapshot for one-tap undo */
 export function snap() { const t = JSON.stringify(A.tasks), s = JSON.stringify(A.st); return () => { A.tasks = C.normTasks(JSON.parse(t)); A.st = C.normState(JSON.parse(s)); commit('Undone'); }; }
@@ -139,9 +183,9 @@ export const money = (v) => (v == null ? '—' : '$' + Math.round(v).toLocaleStr
 
 /* ------------------------------------------------------------------ toast + sheet (one dialog, a stack of screens) */
 let toastT = 0;
-export function toast(msg, undo) {
+export function toast(msg, undo, word) {
   let t = $('toast'); if (t) t.remove();
-  t = h('div', { class: 'toast', id: 'toast', role: 'status' }, h('span', { text: msg }), undo ? h('button', { type: 'button', onclick: () => { t.remove(); undo(); } }, 'Undo') : null);
+  t = h('div', { class: 'toast', id: 'toast', role: 'status' }, h('span', { text: msg }), undo ? h('button', { type: 'button', onclick: () => { t.remove(); undo(); } }, word || 'Undo') : null);
   document.body.appendChild(t); clearTimeout(toastT); toastT = setTimeout(() => t.remove(), undo ? 6000 : 3200);
 }
 const stack = [];

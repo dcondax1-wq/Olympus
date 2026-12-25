@@ -20,51 +20,61 @@
 <link rel="stylesheet" href="../olympus/agora.css?v=a14">
 <link rel="stylesheet" href="../olympus/pulse.css?v=p10">
 <script defer src="../olympus/perf.js?v=p3"></script><script src="../olympus/themes.js?v=o14"></script>
-<script src="../olympus/olympus.js?v=o45" data-app="business"></script>
+<script src="../olympus/olympus.js?v=o46" data-app="business"></script>
 <script src="../olympus/intro-app.js?v=i17" defer></script>
 <script src="../olympus/a11y.js" defer></script>
-<script src="../olympus/agora-ui.js?v=29" defer></script>
-<script src="../olympus/gate-nav.js?v=g31" defer></script>
-<link rel="prefetch" href="../olympus/sfx.js?v=s4" as="script"><!-- the sound engine loads after the page (olympus.js) -->
+<script src="../olympus/agora-ui.js?v=30" defer></script>
+<script src="../olympus/gate-nav.js?v=g32" defer></script>
+<link rel="prefetch" href="../olympus/sfx.js?v=s5" as="script"><!-- the sound engine loads after the page (olympus.js) -->
 <script>(function () { var r = document.documentElement.style; r.setProperty('--oly-accent', '#4baff1'); r.setProperty('--oly-accent-rgb', '200, 162, 74'); })();</script>
 <link rel="stylesheet" href="business.css?v=9">
 <link rel="stylesheet" href="dashkit.css?v=2fg"><!-- night-revamp-dash: the Money charts + live cards (dashkit.js) -->
 <link rel="stylesheet" href="../olympus/shell.css?v=s8"><!-- day-arenas: the one design layer, loaded last -->
+<link rel="stylesheet" href="../renaissance/payroad.css?v=1">
 <link rel="stylesheet" href="../renaissance/skin/money.css?v=2">
 </head>
 <body>
 <main id="app">
   <header class="top">
     <div class="brand"><img src="icon.svg" alt="" width="44" height="44"><div><h1 class="ag-title">Business</h1><p class="sub">Your money: what comes in, what to do next</p></div></div>
-    <div class="tags"><span id="demo" class="tag demo" hidden>DEMO</span><span id="snap" class="tag demo" hidden>SNAPSHOT</span></div>
   </header>
-  <p id="status" class="note" role="status" aria-live="polite">Loading...</p>
-  <section class="pulse" data-pulse="strip,money" data-pulse-app="business" aria-label="Today, payouts and fees" aria-busy="true"><div class="pu-part pu-strip"></div><div class="pu-part pu-money"></div></section>
-  <p class="note" id="asof" role="status" style="min-height:2.9em;margin:0" hidden></p>
-  <section class="ag-card card" data-dash="cockpit" aria-label="Your accounts now (live)"></section>
-  <section class="ag-card card mv3d" id="vault3d" aria-labelledby="vault3dH"><h2 id="vault3dH">The vault</h2><div class="mv3d-stage" role="img" aria-label="The vault" style="position:relative;height:230px;overflow:hidden;border-radius:14px"></div><p class="note mv3d-cap" aria-live="polite">Loading...</p></section>
+  <section class="ag-card card" data-payroad aria-label="The road to your first payout"></section>
+  <details class="ag-card card mfold mdash"><summary><h2>Accounts, payouts and fees now</h2></summary><section class="pulse" data-pulse="strip,money" data-pulse-app="business" aria-label="Today, payouts and fees" aria-busy="true"><div class="pu-part pu-strip"></div><div class="pu-part pu-money"></div></section>   <p class="note" id="asof" role="status" style="min-height:2.9em;margin:0" hidden></p><section class="mdash-in" data-dash="cockpit" aria-label="Your accounts now (live)"></section></details>
+  <details class="ag-card card mfold mv3d" id="vault3d" aria-labelledby="vault3dH"><summary><h2 id="vault3dH">The vault</h2></summary><div class="mv3d-stage" role="img" aria-label="The vault" style="position:relative;height:230px;overflow:hidden;border-radius:14px"></div><p class="note mv3d-cap" aria-live="polite">Loading...</p></details>
 
-  <a class="ag-card card door2 mffu-top" href="mffu.html" style="display:grid;margin:0 0 12px"><h2>My accounts (MFFU view) &rarr;</h2><p class="note">Every MFFU account the way MFFU shows it: status, start date, balance, floor, target, days, payout. Live from your PC.</p></a>
+  <a class="ag-card card door2 mffu-top" href="mffu.html" style="display:grid"><h2>My accounts (MFFU view) &rarr;</h2><p class="note">Every MFFU account the way MFFU shows it: status, start date, balance, floor, target, days, payout. Live from your PC.</p></a>
   <nav class="doors" aria-label="Business pages">
-    <a class="door2" href="accounts.html"><h2>My Accounts &rarr;</h2><p class="note">Each eval: $ to pass, $ room left, what to buy next.</p></a>
+    <a class="door2" href="goals.html"><h2>Goals &rarr;</h2><p class="note">This week's steps, the money ladder with dates, the rules, your decisions.</p></a>
+    <a class="door2" href="plan.html"><h2>Money plan &rarr;</h2><p class="note">Each account: chance to pass and when, the first payout and how much, the next buy, $ a month; every decision in $.</p></a>
     <a class="door2" href="taxes.html"><h2>Taxes &rarr;</h2><p class="note">What to set aside, and when to pay.</p></a>
+    <a class="door2" href="week.html"><h2>ZEUS this week &rarr;</h2><p class="note">Friday review: $ per account, Zlarior and ATLAS vs 2026, next week's news and decisions.</p></a>
+  </nav>
+  <details class="ag-card card mfold" id="morePages"><summary><h2>More money pages</h2><span class="fv">14 pages</span></summary>
+  <nav class="doors" aria-label="More business pages">
+    <a class="door2" href="accounts.html"><h2>My Accounts &rarr;</h2><p class="note">Each eval: $ to pass, $ room left, what to buy next.</p></a>
     <a class="door2" href="security.html"><h2>Security &rarr;</h2><p class="note">Lock your accounts in 7 steps.</p></a>
     <a class="door2" href="schedule.html"><h2>Work week &rarr;</h2><p class="note">When to check the PC, review, ask for payouts.</p></a>
-    <a class="door2" href="week.html"><h2>ZEUS this week &rarr;</h2><p class="note">Friday review: $ per account, Zlarior and ATLAS vs 2026, next week's news and decisions.</p></a>
     <a class="door2" href="handclose.html"><h2>Hand-close cost &rarr;</h2><p class="note">What closing by hand cost or saved you, in $, against the bot's own stop and target.</p></a>
     <a class="door2" href="shadow.html"><h2>Paper shadow &rarr;</h2><p class="note">Forward paper trades of the research strategies, 1 micro each. Real results before any real money.</p></a>
     <a class="door2" href="lab.html"><h2>ZEUS Lab &rarr;</h2><p class="note">Ideas the bots test on their own. Nothing changes without your yes.</p></a>
-    <a class="door2" href="goals.html"><h2>Goals &rarr;</h2><p class="note">This week's steps, the money ladder with dates, the rules, your decisions.</p></a>
-    <a class="door2" href="plan.html"><h2>Money plan &rarr;</h2><p class="note">Each account: chance to pass and when, the first payout and how much, the next buy, $ a month; every decision in $.</p></a>
     <a class="door2" href="work.html"><h2>More work &rarr;</h2><p class="note">Side income ranked by $ a month, the website plan, scams to skip.</p></a>
     <a class="door2" href="../widget/"><h2>iPhone widget &rarr;</h2><p class="note">Your accounts on the Home Screen (small, medium, large), free. Or the big Glance page.</p></a>
   </nav>
+  <nav class="links mlinks" aria-label="The other money pages"><a href="../ledger/">Ledger: real money</a><a href="../hera/">12-month money plan</a><a href="../plutus/">Accounts and payouts</a><a href="../oikos/">Household money</a><a href="../pnyx/">Rules and risk calculator</a><a href="../agency/">Agency: calls</a></nav>
+  </details>
 
+  <details class="ag-card card mfold" aria-labelledby="readyH">
+    <summary><h2 id="readyH">Ready for you to upload</h2><span class="pill ok" id="readyPill">-</span></summary>
+    <p class="note">Claude made these. Each one only needs your click. Tick the steps as you go (saved on this phone). Nothing posts by itself.</p>
+    <div id="ready"></div>
+  </details>
+
+  <details class="ag-card card bizfold mfold" id="bizMore"><summary><h2 id="bizMoreH">Side work and estimates</h2><span id="demo" class="tag demo" hidden>DEMO</span><span id="snap" class="tag demo" hidden>SNAPSHOT</span></summary>
+  <p id="status" class="note" role="status" aria-live="polite">Loading...</p>
   <section class="ag-card card door" aria-labelledby="doorH">
     <div class="row"><h2 id="doorH">Your money at a glance</h2><span class="pill warn">ESTIMATE</span></div>
     <dl class="kv" id="door"></dl>
     <p class="note" id="doorNote">Trading = your prop accounts. Business = your side work. Costs = what you paid. All future $ are estimates.</p>
-    <nav class="links" aria-label="The other money pages"><a href="../ledger/">Ledger: real money</a><a href="../hera/">12-month money plan</a><a href="../plutus/">Accounts and payouts</a><a href="../oikos/">Household money</a><a href="../pnyx/">Rules and risk calculator</a><a href="../agency/">Agency: calls</a></nav>
   </section>
 
   <section class="ag-card card moves" aria-labelledby="movesH">
@@ -79,12 +89,6 @@
     <p class="note">Estimate from past trades, not a promise. An eval can fail. "Slow" means it takes about twice as long. Money reaches your bank about 4 business days after you ask.</p>
   </section>
 
-  <section class="ag-card card" aria-labelledby="readyH">
-    <div class="row"><h2 id="readyH">Ready for you to upload</h2><span class="pill ok" id="readyPill">-</span></div>
-    <p class="note">Claude made these. Each one only needs your click. Tick the steps as you go (saved on this phone). Nothing posts by itself.</p>
-    <div id="ready"></div>
-  </section>
-
   <!-- design wave 12-22 (owner 12-21 "over congested"): the long tail folds away; every section, id and number stays inside -->
   <section class="ag-card card" id="hero" aria-labelledby="heroH">
     <div class="row"><h2 id="heroH">Side work, all together</h2><span class="pill warn">ESTIMATE</span></div>
@@ -94,7 +98,6 @@
     <p class="note">An estimate is not income. "Real" means money that actually came in.</p>
   </section>
 
-  <details class="ag-card card bizfold" id="bizMore"><summary><span>More: each idea in $, the models, costs, prices, start plan, rules</span></summary>
   <section class="ag-card card" aria-labelledby="tblH">
     <h2 id="tblH">Each idea: $ a month (estimate)</h2>
     <table class="tbl" id="tbl"><thead><tr><th>Idea</th><th class="n">Month 1</th><th class="n">Month 3</th><th class="n">Hours / week</th></tr></thead><tbody></tbody></table>
@@ -147,9 +150,10 @@
 <script type="module" src="business.js?v=4g"></script>
 <script src="payoutcoach.js?v=4"></script><!-- day-1222-f-truth: the funded card's "to payout" (was "— to payout": no coach on this page) -->
 <script src="../widget/olympus-widget.js?v=w6"></script><!-- live accounts: the PC post, else the site copy -->
-<script src="dashkit.js?v=2"></script>
+<script src="dashkit.js?v=3"></script>
 <script type="module" src="../olympus/pulse.js?v=p17"></script>
 <script src="../olympus/nqfx.js?v=n9" defer></script>
 <script>addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.src='../olympus/motion3d.js?v=4';s.dataset.page='business';s.dataset.ox='noamb';document.body.appendChild(s)},400)})</script><!-- the motion kit (rolling numbers), loaded on its own since 2026-12-15 -->
+<script src="../renaissance/payroad.js?v=1" defer></script>
 </body>
 </html>

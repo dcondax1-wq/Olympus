@@ -250,15 +250,15 @@ def main() -> int:
                                            ("ph_warn", "HEADS UP", "RAM 90% in use", "PC: Memory (RAM) to watch"),
                                            ("on_sim", "HEADS UP", "Zlarior: ON SIM (orders go to Sim101", "Zlarior: ON SIM"),
                                            ("near_floor", "HEADS UP", "Zlarior is close to its floor: $300", "Zlarior: near its floor"),
-                                           ("quiet5", "HEADS UP", "Zlarior: place 1 MNQ by hand by tomorrow: no trade for 5 days, MFFU can close the account at 7 (2 left)", "Zlarior: 5 days no trade"),
-                                           ("quiet6_atlas", "NEEDS YOU", "ATLAS: place 1 MNQ by hand today: no trade for 6 days", "ATLAS: 6 days no trade"),
+                                           ("quiet5", "HEADS UP", "Zlarior needs its keep-alive trade by tomorrow, ask Claude for the next click: no trade for 5 days, MFFU can close the account at 7 (2 left)", "Zlarior: 5 days no trade"),
+                                           ("quiet6_atlas", "NEEDS YOU", "ATLAS needs its keep-alive trade today, ask Claude for the next click: no trade for 6 days", "ATLAS: 6 days no trade"),
                                            ("kalshi_stopped", "NEEDS YOU", "Kalshi bot stopped", "Kalshi bot stopped"),
                                            ("kalshi_stale", "HEADS UP", "Kalshi bot not updating since 1 h ago", "Kalshi not updating")):
         x = v(name)
         check(f"b. {name}: {verdict}, the one thing to do names it, the strip says '{short}'",
               x.get("verdict") == verdict and todo_has in (x.get("todo") or "") and x.get("short") == short, {k: x.get(k) for k in ("verdict", "todo", "short")})
     check("b. MFFU inactivity: under 5 days (or unknown) stays green; a silent PC does not hide day 6 (NEEDS YOU, place 1 MNQ)",
-          v("quiet3")["verdict"] == "ALL GOOD" and lv("quiet_pc_off", "lit") == "bad" and "place 1 MNQ by hand today" in v("quiet_pc_off")["todo"] + " ".join(x.get("todo") or "" for x in v("quiet_pc_off")["rows"]),
+          v("quiet3")["verdict"] == "ALL GOOD" and lv("quiet_pc_off", "lit") == "bad" and "needs its keep-alive trade today" in v("quiet_pc_off")["todo"] + " ".join(x.get("todo") or "" for x in v("quiet_pc_off")["rows"]),
           (v("quiet3")["verdict"], v("quiet_pc_off").get("todo")))
     pl = (published.get("board") or {}).get("lit") or {}
     check("a. the published Zlarior card carries quiet_days (MFFU inactivity, calendar days since its last trade)", "quiet_days" in pl, list(pl)[:40])
@@ -285,7 +285,7 @@ def main() -> int:
     # b2. the one thing to do is ranked by money at risk (owner 2026-11-02): an eval near closure beats a red RAM line
     rk = v("rank_quiet_ram")
     check("b2. two evals on day 5 and the PC's RAM red: NEEDS YOU (red counts), but the one thing to do is the eval; todos ranked",
-          rk["verdict"] == "NEEDS YOU" and rk["todo"].startswith("Zlarior: place 1 MNQ by hand") and [x["id"] for x in rk["todos"]] == ["lit", "atlas", "pc"], {k: rk.get(k) for k in ("todo", "todos")})
+          rk["verdict"] == "NEEDS YOU" and rk["todo"].startswith("Zlarior needs its keep-alive trade") and [x["id"] for x in rk["todos"]] == ["lit", "atlas", "pc"], {k: rk.get(k) for k in ("todo", "todos")})
     rs = v("rank_stopped")
     check("b2. a stopped bot still beats the quiet days (nothing can trade)", rs["todo"].startswith("Start the bot on the PC"), rs["todo"])
     # m. manual keep-alive trades
@@ -295,7 +295,7 @@ def main() -> int:
     check("m. the owner's keep-alive trade marked today on both: ALL GOOD, no 'days no trade', nothing to mark",
           mb["verdict"] == "ALL GOOD" and "days no trade" not in qd(mb, "lit") + qd(mb, "atlas") and mb.get("marks") == [], {k: mb.get(k) for k in ("verdict", "todo", "marks")})
     check("m. a mark older than the card's last trade does not count (still day 5 on both)", mo["verdict"] == "HEADS UP" and mo.get("marks") == ["lit", "atlas"] and "5 days no trade" in qd(mo, "lit"), mo.get("todo"))
-    check("m. a mark on ATLAS only: Zlarior still warns (the one thing to do), ATLAS fine", m1["verdict"] == "HEADS UP" and m1["todo"].startswith("Zlarior: place 1 MNQ")
+    check("m. a mark on ATLAS only: Zlarior still warns (the one thing to do), ATLAS fine", m1["verdict"] == "HEADS UP" and m1["todo"].startswith("Zlarior needs its keep-alive trade")
           and m1.get("marks") == ["lit"] and "days no trade" not in qd(m1, "atlas"), {k: m1.get(k) for k in ("todo", "marks")})
     check("m. a mark 3 days ago (newer than the last trade 5 days ago): day 3, green", m3["verdict"] == "ALL GOOD" and m3.get("marks") == [], m3.get("verdict"))
     check("m. junk marks are ignored (day 5 stays)", mj["verdict"] == "HEADS UP" and mj.get("marks") == ["lit", "atlas"], mj.get("verdict"))
@@ -315,9 +315,9 @@ def main() -> int:
     check("e. the PC feed carries Kalshi (the K8 live card): kalshi.json is not asked; the System row reads LIVE, today +$3.25, 2 fills, green",
           kp["asked"] == 0 and kp["state"] == "waiting" and kp["row"]["value"] == "LIVE" and kp["row"]["level"] == "ok" and "today +$3.25" in kp["row"]["text"]
           and "2 fills" in kp["row"]["text"] and kp["row"]["sub"] == "live on your PC", kp)
-    check("e. a STOPPED K8 card is red with the plain step (type the phrase on the PC); an 'off' card is no card (paper / paused lines instead)",
+    check("e. a STOPPED K8 card is red with the plain step (ask Claude for the next click; 12-25: never the phrase or a .bat); an 'off' card is no card (paper / paused lines instead)",
           kp["stopped"]["value"] == "STOPPED" and kp["stopped"]["level"] == "bad" and "daily loss stop" in kp["stopped"]["text"]
-          and "tools/bat/KALSHI_LIVE.bat" in (kp["stopped"].get("todo") or "") and kp["off"] is None, kp)
+          and "ask Claude for the next click" in (kp["stopped"].get("todo") or "") and ".bat" not in (kp["stopped"].get("todo") or "") and kp["off"] is None, kp)
     p0, p1 = O["planner0"], O["planner1"]
     check("f. the Planner not linked on this phone: one clear grey line (NOT LINKED, open it once), no error", p0["day"] is None and p0["row"]["value"] == "NOT LINKED"
           and p0["row"]["level"] == "" and "open the Planner once on this phone" in p0["row"]["text"] and not p0["linked"], p0)

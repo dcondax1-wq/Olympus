@@ -7,7 +7,7 @@
  * Text only: every value goes in with textContent (planui h()), never as HTML. */
 import * as C from './plancore.js?v=6';
 import * as W from './wccore.js?v=1';
-import { A, h, clear, now, sheet, closeAll, commit, snap, toast, quickAdd, openTask, toggleDone, deptName, projName, goalName, ico, wcPanel, wcCheck, wcBar, wcChip } from './planui.js?v=7';
+import { A, h, clear, now, sheet, closeAll, commit, snap, toast, quickAdd, openTask, toggleDone, deptName, projName, goalName, ico, wcPanel, wcCheck, wcBar, wcChip } from './planui.js?v=8';
 
 /* ------------------------------------------------------------------ icons (24 px grid, 1.8 stroke, currentColor) */
 const SVG = 'http://www.w3.org/2000/svg';
@@ -142,7 +142,7 @@ const VICON = { upcoming: 'cal', inbox: 'inbox', waiting: 'hour', someday: 'moon
 const ADD_TO = { upcoming: 'inbox', inbox: 'inbox', waiting: 'waiting', someday: 'someday', done: 'inbox' };
 const HINT = { upcoming: 'Add a task with a day, e.g. dentist fri 2pm', inbox: 'Add to the inbox, e.g. call Joe', waiting: 'Add something you wait on, e.g. reply from Sam',
   someday: 'Add an idea for someday', done: 'Add a task, e.g. call Joe tmrw 3pm !1' };
-let q = '', fDept = '', fPrio = '';
+let q = '', fDept = '', fPrio = '', findOpen = false;
 const short = (d) => W.wmd(d);
 /** one task row: the checkbox, the task (its notes on a line under it), its day on the right (o.noDay: the list is already grouped by day) */
 export function taskRowW(t, today, o) {
@@ -180,16 +180,18 @@ export function renderTasks(root) {
     wico('warn'), h('span', { text: `${od} overdue task${od === 1 ? ' is' : 's are'} on Today` }), wico('chev-r')));
   /* search */
   const sq = h('input', { type: 'search', class: 'wd-search-in', placeholder: 'Search all tasks', 'aria-label': 'Search tasks', value: q, enterkeyhint: 'search', autocomplete: 'off' });
-  root.appendChild(h('label', { class: 'wd-search' }, wico('search'), sq));
   root.appendChild(tabs(VIEWS.map(([k, l]) => [k, l, count[k]]), q.trim() ? '' : v, (k) => { Pf.list = k; q = ''; commit(''); }, 'Lists'));
   /* quick add: a task with a day goes to that day; an undated one to the list you are on (Upcoming: the Inbox) */
   root.appendChild(h('div', { class: 'wd-qa' }, quickAdd({ status: ADD_TO[v], id: 'wdQa', placeholder: HINT[v] })));
   /* filters: department and priority */
   const sel = (opts, val, on, label) => { const s = h('select', { class: 'wd-sel', 'aria-label': label, onchange: (e) => on(e.target.value) }); for (const [k, l] of opts) { const o = h('option', { value: k }, l); if (k === val) o.selected = true; s.appendChild(o); } return s; };
-  root.appendChild(h('div', { class: 'wd-filters' },
+  const filters = h('div', { class: 'wd-filters' },
     sel([['', 'All departments'], ...C.DEPTS], fDept, (x) => { fDept = x; draw(); }, 'Department'),
-    sel([['', 'Any priority'], ['1', 'P1 only'], ['2', 'P2 only'], ['3', 'P3 only']], fPrio, (x) => { fPrio = x; draw(); }, 'Priority')));
-  const box = h('div', { class: 'wd-box wc-stack' }); root.appendChild(box);
+    sel([['', 'Any priority'], ['1', 'P1 only'], ['2', 'P2 only'], ['3', 'P3 only']], fPrio, (x) => { fPrio = x; draw(); }, 'Priority'));
+  /* the search and the two filters fold under one line, so the tasks come first; it stays open while one of them is in use */
+  const find = h('details', { class: 'wc-subfold wd-find', open: findOpen || q || fDept || fPrio || null }, h('summary', {}, wico('search'), 'Search and filter', wico('chev-d')), h('label', { class: 'wd-search' }, wico('search'), sq), filters);
+  find.addEventListener('toggle', () => { findOpen = find.open; });
+  const box = h('div', { class: 'wd-box wc-stack' }); root.append(box, find);
   sq.addEventListener('input', () => { q = sq.value; draw(); root.querySelectorAll('.wd-tabs button').forEach((b) => b.setAttribute('aria-pressed', String(!q.trim() && b.dataset.v === v))); });
   function draw() {
     clear(box); const T2 = now(), L2 = C.lists(A.tasks, T2.day), name = VIEWS.find((x) => x[0] === v)[1];

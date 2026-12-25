@@ -225,7 +225,7 @@ def browser():
         n = pg.evaluate("() => document.querySelectorAll('.d3-city .d3f-bld').length")
         check("city flat: one bar per feed, links, no canvas", n > 20 and pg.evaluate("() => !document.querySelector('.d3-city canvas')"), n)
         ctx.close()
-        ctx, pg, errs = page("settings/index.html", init="try{localStorage.setItem('jfx','low')}catch(e){}")
+        ctx, pg, errs = page("settings/index.html", scroll=".d3-host", init="try{localStorage.setItem('jfx','low')}catch(e){}")
         pg.wait_for_function(ready, timeout=60000)
         L = pg.evaluate("() => OLY_DASH3D.list()")[0]
         check("LITE: the header draws flat (no three.js fetched)", L["mode"] == "flat" and L["why"] == "LITE"
@@ -233,7 +233,7 @@ def browser():
         ctx.close()
 
         # 3 reduced motion: a still frame
-        ctx, pg, errs = page("settings/index.html?d3=3d", motion="reduce", init="try{localStorage.setItem('jfx','high')}catch(e){}")
+        ctx, pg, errs = page("settings/index.html?d3=3d", scroll=".d3-host", motion="reduce", init="try{localStorage.setItem('jfx','high')}catch(e){}")
         pg.wait_for_function(ready, timeout=60000)
         d0 = pg.evaluate("() => OLY_DASH3D.list()[0].info.drawn")
         pg.wait_for_timeout(1500)
