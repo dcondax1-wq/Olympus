@@ -86,11 +86,12 @@ class _Quiet(http.server.SimpleHTTPRequestHandler):
         pass
 
 
+# t-bots 12-25: on Live and Brains the log sits in a fold, closed by default (innerText is empty there): its textContent is read, same lines asked
 READ = """() => { const q = (s) => [...document.querySelectorAll(s)], O = window.OlyM3;
   const anims = document.getAnimations ? document.getAnimations().filter((a) => { const t = a.effect && a.effect.target; return t && ((t.className && String(t.className.baseVal != null ? t.className.baseVal : t.className).match(/(^|\\s)ox-/)) || (t.closest && t.closest('.ox-tick,.ox-card,.ox-fill,.ox-live,.ox-chart'))) && a.playState === 'running'; }).length : -1;
   return { kit: !!O, tier: O && O.tier(), st: O && O.stats(), off: document.documentElement.classList.contains('ox-off'),
     nums: q('.ox-cnt').map((e) => [e.textContent, e.getAttribute('data-ox-show'), e.getAttribute('data-ox-done'), e.getAttribute('data-ox-to')]),
-    tick: (document.querySelector('[data-ox-tick]') || {}).innerText || '', ekg: (document.querySelector('.ox-eklab') || {}).textContent || '',
+    tick: ((e) => (e ? e.innerText || e.textContent : ''))(document.querySelector('[data-ox-tick]')), ekg: (document.querySelector('.ox-eklab') || {}).textContent || '',
     clock: (document.querySelector('.ox-cklab') || {}).textContent || '', brain: (document.querySelector('.ox-brain') || { getAttribute: () => null }).getAttribute('data-state'),
     brcap: (document.querySelector('.ox-brcap') || {}).textContent || '', amb: q('.ox-amb').length, burst: q('.ox-burst,.ox-btag').length,
     anims, side: document.documentElement.scrollWidth - document.documentElement.clientWidth }; }"""
@@ -105,7 +106,7 @@ def num_of(txt):
 # loads the kit; its two boxes and the script are put back here only, to keep testing the kit on that page's own markup.
 KIT_ON_ACCOUNTS = """() => { if (window.OlyM3 || document.querySelector('[data-ox-vault]')) return; const m = document.querySelector('main') || document.body;
       for (const k of ['data-ox-tick', 'data-ox-vault']) { const d = document.createElement('div'); d.setAttribute(k, ''); d.style.cssText = 'height:112px;margin:0 0 12px'; m.prepend(d); }
-      const s = document.createElement('script'); s.src = '../olympus/motion3d.js?v=4'; s.dataset.page = 'nq-accounts'; document.body.appendChild(s); }"""
+      const s = document.createElement('script'); s.src = '../olympus/motion3d.js?v=5'; s.dataset.page = 'nq-accounts'; document.body.appendChild(s); }"""
 
 
 def browser():

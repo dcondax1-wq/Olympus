@@ -250,9 +250,9 @@ def part_c(room, now):
                         oos: document.getElementById('oosBig').textContent, v5: document.querySelectorAll('#v5List li').length, watch: document.querySelectorAll('#v5List li[data-watch="1"]').length,
                         lane: document.getElementById('laneTrades').textContent, ring: document.getElementById('ringOf').textContent })""")
                     check(f"c. {name}: control room: ladder 'of 30 first-of-day', 4 gate rows, backtest tiles (4.5/wk, 51%, +0.5R, 2.40, +$2,931, $542), later trades lose, "
-                          "oos 'Tonight 10:30 PM ET', v5 8 rows with 2 WATCH, lane 'no report yet' state",
+                          "oos 'No full-year result yet', v5 8 rows with 2 WATCH, lane 'no report yet' state",
                           "of 30 first-of-day" in ctl["gate"] and ctl["checks"] == 4 and ctl["tiles"][:6] == ["4.5/wk", "51%", "+0.5R", "2.40", "+$2,931", "$542"]
-                          and "lose" in ctl["later"] and ctl["oos"].startswith("Tonight 10:30 PM ET") and ctl["v5"] == 8 and ctl["watch"] == 2
+                          and "lose" in ctl["later"] and ctl["oos"].startswith("No full-year result yet") and ctl["v5"] == 8 and ctl["watch"] == 2
                           and "PC" in ctl["lane"] and ctl["ring"] == "of 30", ctl)
                     cmp = p.evaluate("() => [...document.querySelectorAll('.of-cmp-num')].map((e) => e.textContent)")
                     check(f"c. {name}: the REAL verdict card: CANDIDATE + taken vs skipped bars with R, win % and $ at 1 MNQ",

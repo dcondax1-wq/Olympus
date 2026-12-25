@@ -12,19 +12,24 @@
       .catch(function () { return null; });
   }
 
+  var DAY = window.MarketDay ? window.MarketDay.now(Date.now() / 1000) : { open: true, opens: '' };
+
   function badge(sc) {
     var b = el('span', 'score ' + sc.tone, sc.ok ? sc.text : 'no track record yet');
     b.title = sc.verdict; return b;
   }
 
+  // one row per hub (t-dataroom 2026-12-25): name, score and what it says; tap for the rest
   function hubCard(c) {
     var a = el('article', 'hub ' + c.state); a.setAttribute('data-hub', c.id); a.setAttribute('data-state', c.state);
+    var f = el('details', 'hf'), s = el('summary', 'hs');
     var h = el('div', 'hh'); h.appendChild(el('h3', null, c.title));
     if (c.state === 'missing') h.appendChild(el('span', 'soon', 'coming soon'));
     else h.appendChild(badge(c.score));
-    a.appendChild(h);
-    if (c.state === 'stale') a.appendChild(el('p', 'stale', 'Old: last update ' + c.ageText + (c.asofText ? ' (' + c.asofText + ')' : '') + '. Today may have changed.'));
-    a.appendChild(el('p', 'hl', c.headline));
+    s.appendChild(h);
+    s.appendChild(el('p', 'hl', c.headline));
+    if (c.state === 'stale') s.appendChild(el('p', 'stale', 'Old: last update ' + c.ageText + (c.asofText ? ' (' + c.asofText + ')' : '')));
+    f.appendChild(s); a.appendChild(f);
     if (c.today.length) {
       var ul = el('ul', 'today');
       c.today.forEach(function (x) {
@@ -32,14 +37,14 @@
         if (x.why) li.appendChild(el('p', 'w', x.why));
         ul.appendChild(li);
       });
-      a.appendChild(ul);
+      f.appendChild(ul);
     }
     if (c.stats.length || c.method) {
       var d = el('details', 'more'); d.appendChild(el('summary', null, 'Numbers behind it'));
       c.stats.forEach(function (s) { var p = el('p', 'st'); p.appendChild(el('span', null, s.k + ': ')); p.appendChild(el('b', null, s.v)); if (s.nText) p.appendChild(el('span', 'n', ' (' + s.nText + ')')); d.appendChild(p); });
       if (c.score.what) d.appendChild(el('p', 'st', 'Scored on: ' + c.score.what));
       if (c.method) d.appendChild(el('p', 'st', 'How: ' + c.method));
-      a.appendChild(d);
+      f.appendChild(d);
     }
     return a;
   }
@@ -54,12 +59,21 @@
     return r;
   }
 
+  function far(r, on) { if (on) r.classList.add('far'); return r; }
+
   function render(v) {
     // polish 2026-12-10: an as-of stamp on the headline itself (it used to live only in the footer): newest hub time, red when no hub is fresh
     var st = $('stamp'), newest = null, fresh = 0;
     v.cards.forEach(function (c) { if (c.raw && c.age != null && (newest == null || c.age < newest.age)) newest = c; if (c.raw && !c.stale) fresh++; });
-    if (newest) { st.textContent = (fresh ? 'Updated ' : 'OLD, not today\'s read: updated ') + newest.asofText + ' (' + newest.ageText + ') \u00b7 ' + fresh + ' of ' + v.cards.length + ' hubs fresh'; st.className = 'stamp ' + (fresh ? 'ok' : 'old'); }
+    if (newest) { st.textContent = (fresh ? 'Updated ' : 'Last read ') + newest.asofText + ' (' + newest.ageText + ') \u00b7 ' + fresh + ' of ' + v.cards.length + ' hubs fresh'; st.className = 'stamp ' + (fresh && DAY.open ? 'ok' : 'old'); }
     else { st.textContent = 'No hub update yet: nothing below is a live read'; st.className = 'stamp old'; }
+    // the market itself first: on a closed day the brain's words are its last read, never today's
+    var dl = $('dayLine'); dl.hidden = DAY.open || !DAY.opens;
+    if (!dl.hidden) dl.textContent = 'NQ is closed. It opens ' + DAY.opens + '.';
+    document.body.setAttribute('data-market', DAY.open ? 'open' : 'closed');
+    // closed: the news hub's "next big one" may already be over, so take the first other fresh hub's words
+    var alt = !dl.hidden && /news/i.test(v.headFrom || '') ? v.cards.filter(function (c) { return c.raw && !c.stale && c.id !== 'news' && c.headline; })[0] : null;
+    if (alt) { v.headline = alt.headline; v.headFrom = alt.title; }
     $('say').textContent = v.headline;
     var b = $('bias'); b.textContent = v.bias.text; b.className = 'chip bias ' + (v.bias.word || 'none');
     var r = $('range');
@@ -74,9 +88,10 @@
     var L = v.levels;
     if (!L.ok) { lad.appendChild(el('p', 'none', v.have ? 'No levels in the hub files yet.' : 'Levels show up once the hubs report.')); }
     else {
-      L.above.forEach(function (l) { lad.appendChild(row(l)); });
+      L.above.forEach(function (l, i) { lad.appendChild(far(row(l), i < L.above.length - 3)); });
       var now = el('div', 'now'); now.appendChild(el('span', null, L.price != null ? 'NQ ' + L.priceText : 'price not in the hubs')); lad.appendChild(now);
-      L.below.forEach(function (l) { lad.appendChild(row(l)); });
+      L.below.forEach(function (l, i) { lad.appendChild(far(row(l), i > 2)); });
+      $('lvAll').hidden = !lad.querySelector('.far');
       $('lvlSub').textContent = 'Every hub’s levels on one ladder (' + L.shown + ' of ' + L.total + ' nearest). Bar = chance price touches it today.';
     }
 
@@ -130,6 +145,9 @@
     });
     $('gradeNote').textContent = G.ok ? (G.note || '') : '';
   }
+  $('lvAll').addEventListener('click', function () {
+    var on = $('ladder').classList.toggle('all'); this.setAttribute('aria-expanded', String(on)); this.textContent = on ? 'Show the nearest' : 'Show every level';
+  });
   load();
   getJson('today_grade').then(renderGrade);
 })();

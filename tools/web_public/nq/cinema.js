@@ -81,6 +81,7 @@
     var p = q('#cinePc'), lv = H.demo ? 'warn' : H.level === 'ok' ? 'ok' : H.level === 'warn' ? 'warn' : 'bad';
     var t = H.demo ? 'DEMO · example numbers' : H.ageS === null || H.ageS === undefined ? 'PC off · no report yet'
       : H.rest && H.rest.pc ? H.rest.pc : lv === 'ok' ? 'PC live · ' + H.ageText : lv === 'warn' ? 'PC slow · ' + H.ageText : 'PC off · ' + H.ageText;
+    if (!H.demo && lv === 'bad' && window.NQ_REAL && window.NQ_REAL.on) t = 'PC on · bot stopped';
     p.setAttribute('data-lv', lv); clear(p); p.appendChild(el('i')); p.appendChild(document.createTextNode(t));
     box.setAttribute('data-tone', H.tone || 'none');
     var big = q('#cineBig');

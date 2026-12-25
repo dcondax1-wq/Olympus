@@ -39,7 +39,7 @@
   .bz-grid{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
   .bz-card{padding:14px;border-radius:20px;border:1px solid #3c3f43;background:#0f1012;min-width:0}
   .bz-card[data-on="0"]{display:none}
-  .bz-age{margin:0;font-size:13px;font-weight:700;color:var(--ag-muted,#a0a3a7)}.bz-more{margin:12px 0}.bz-more>summary{display:flex;align-items:center;min-height:48px;padding:0 4px;font-size:15px;font-weight:600;color:#4baff1;cursor:pointer}.bz-card .bv *{font-size:max(13px,1em)}
+  .bz-age{margin:0;font-size:13px;font-weight:700;color:var(--ag-muted,#a0a3a7)}.bz-more{margin:12px 0}.bz-more>summary{display:flex;align-items:center;min-height:48px;padding:0 4px;font-size:15px;font-weight:600;color:#4baff1;cursor:pointer}.bz-card .bv *{font-size:max(13px,1em)}.bz-more .ox-tl,.bz-more .ox-ti,.bz-more .ox-brcap b,.bz-more .ox-brcap span{font-size:13px;line-height:16px}.bz-more .ox-tick:has(.ox-tt:not(.ox-step)){height:auto!important;align-items:flex-start;padding:10px}.bz-more .ox-tick:has(.ox-tt:not(.ox-step)) .ox-tv{height:auto;-webkit-mask-image:none;mask-image:none}.bz-more .ox-tt:not(.ox-step){display:flex;flex-direction:column;align-items:flex-start;gap:8px;height:auto;padding:0;white-space:normal}.bz-more .ox-tt:not(.ox-step) .ox-ti{display:block;border:0;margin:0;padding:0;line-height:18px;overflow-wrap:anywhere}
   .bz-age.ok{color:#77db89}.bz-age.warn{color:#f1984b}.bz-age.old{color:#ff8a8a}
   @media (min-width:1100px){#app{display:block;max-width:1400px}.bz-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.bz-card[data-on="0"]{display:block}.bz-chips{display:none}}
 </style>
@@ -57,12 +57,16 @@
   <p class="bz-age" id="brainAge" role="status">Waiting for the PC's report...</p>
   <div class="bz-chips" id="brainChips" role="group" aria-label="Pick a strategy"></div>
   <div id="brainPath"></div><!-- the picked bot's decision path (../renaissance/bots-path.js) -->
-  <details class="bz-more"><summary>Every number behind it</summary><div class="bz-grid" id="brainGrid"></div></details>
+  <details class="bz-more"><summary>Every number behind it</summary>
+  <div data-ox-brain role="img" aria-label="The bots' neural net: a pulse runs for each new thought" style="height:170px;margin:0 0 12px"></div>
+  <div data-ox-tick style="height:34px;margin:0 0 12px"></div>
+  <div class="bz-grid" id="brainGrid"></div></details>
   <p class="note">Context, never a trade signal. POSEIDON is paper: it never trades an account.</p>
 </main>
+<script>document.querySelectorAll('details').forEach(function(x){x.addEventListener('toggle',function(){if(x.open)dispatchEvent(new Event('resize'))})})</script><!-- the kit's canvases measure themselves again when their fold opens -->
 <script type="module" src="brains.js?v=8"></script>
 <script src="nqnav.js?v=7e6" data-tab="brain" defer></script>
-<script>addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.src='../olympus/motion3d.js?v=4';s.dataset.page='nq-brains';document.body.appendChild(s)},400)})</script><!-- olyfx -->
+<script>addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.src='../olympus/motion3d.js?v=5';s.dataset.page='nq-brains';document.body.appendChild(s)},400)})</script><!-- olyfx -->
 <script src="../renaissance/chrome.js?v=5" defer></script><!-- the new chrome: "‹ area" + the light / dark button, the tab bar (no old dock / pill / seal / Go to) -->
 </body>
 </html>

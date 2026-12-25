@@ -13,7 +13,7 @@ main#app { max-width: 640px; margin: 0 auto; padding: 0 16px 40px; display: flex
 .lead:first-child { border-top: 0; }
 .lt { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .ln { font-size: 1.0625rem; overflow-wrap: anywhere; }
-.heat { flex: 0 0 auto; } .heat.hot { color: #4aa9e8; border-color: #4aa9e8; } .heat.warm { color: #7aa9c9; }
+.heat { flex: 0 0 auto; } .heat.hot { color: #0f6ba8; border-color: #0f6ba8; } .heat.warm { color: #3f6a88; }
 .lk, .lw, .lo, .lh { margin: 3px 0 0; font-size: .9375rem; overflow-wrap: anywhere; }
 .lk, .lh { color: var(--ag-muted, #a39883); }
 .la, .lm { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
@@ -32,3 +32,9 @@ main#app { max-width: 640px; margin: 0 auto; padding: 0 16px 40px; display: flex
 .la2 { margin: 3px 0 0; font-size: .9375rem; overflow-wrap: anywhere; }
 #fMail { width: 22px; height: 22px; }
 #list .lk a { display: inline-flex; align-items: center; min-height: 44px; }
+/* links in the page's own accent (browser blue is unreadable on the dark cards); the town list folds with an arrow */
+html[data-rs] #app a:not([class]), html[data-rs] main a:not([class]) { color: var(--rs-accent); text-underline-offset: 3px; }
+#srcBox > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding-right: 6px; cursor: pointer; font-weight: 600; list-style: none; }
+#srcBox > summary::-webkit-details-marker { display: none; }
+#srcBox > summary::after { content: ""; flex: none; width: 9px; height: 9px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); }
+#srcBox[open] > summary::after { transform: rotate(-135deg); }

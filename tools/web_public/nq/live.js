@@ -73,6 +73,7 @@ function drawHealth(M) {
   for (const b of H.bots || []) ul.appendChild(el('li', b.state, `${b.name}: ${b.text}`));
   const ll = $('healthLines'); ll.textContent = '';
   for (const x of H.lines) ll.appendChild(el('li', x.level, x.text));
+  $('ekgBox').hidden = !!H.rest;
   const pc = $('pc'); pc.textContent = M.pc.text; pc.dataset.level = M.pc.level;
 }
 

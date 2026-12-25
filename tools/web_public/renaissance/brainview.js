@@ -130,7 +130,12 @@ function pickHubs() {
   D.isHub = new Uint8Array(D.N); for (const h of HUBS) D.isHub[h] = 1;
 }
 
-function makeLayout() {
+// the layout is ~0.25 s of sums: done in slices of 8 ms with a breath between, so the page never freezes (same numbers, same order)
+let sliceT = 0;
+const breathe = () => new Promise((ok) => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); sliceT = performance.now(); ok(); }; c.port2.postMessage(0); });
+const long = () => performance.now() - sliceT > 8;
+async function makeLayout() {
+  sliceT = performance.now();
   const N = D.N, K = D.groups.length, rnd = rng(20261214);
   CORE = D.groups.findIndex((g) => g[0] === 'hub');
   const P = new Float32Array(3 * N), dir = new Array(N), rad = new Float32Array(N);
@@ -145,6 +150,7 @@ function makeLayout() {
   const A = new Array(K);
   order.forEach((g, i) => { A[g] = fib(order.length, (i * 5) % order.length); });
   for (let it = 0; it < 700; it++) {
+    if (long()) await breathe();
     const step = 0.03 * (1 - it / 700) + 0.002, F = {};
     for (const a of shellG) {
       const f = [0, 0, 0];
@@ -166,6 +172,7 @@ function makeLayout() {
   for (let i = 0; i < M; i++) cells.push(fib(M, i));
   for (const g of shellG) cap[g] = M * wgt[g] / wsum;
   for (let it = 0; it < 120; it++) {
+    if (long()) await breathe();
     const cnt = new Float32Array(K);
     for (let i = 0; i < M; i++) {
       let best = -1, bs = -1e9; const c = cells[i];
@@ -198,6 +205,7 @@ function makeLayout() {
   // 4. pull each note toward the notes it links (direction only: the shell keeps its depth); big hubs do not pull, or all would meet
   const home = dir.slice();
   for (let it = 0; it < 10; it++) {
+    if (long()) await breathe();
     const nd = new Array(N);
     for (let i = 0; i < N; i++) {
       if (D.grp[i] === CORE || D.isHub[i] || !dir[i]) { nd[i] = dir[i]; continue; }
@@ -237,6 +245,7 @@ function makeLayout() {
   // 6. no two dots on the same spot (a grid, a few passes)
   const md2 = 2.2, cell = md2;
   for (let pass = 0; pass < 4; pass++) {
+    if (long()) await breathe();
     const grid = new Map(), key = (x, y, z) => `${Math.floor(x / cell)},${Math.floor(y / cell)},${Math.floor(z / cell)}`;
     for (let i = 0; i < N; i++) { const k = key(P[3 * i], P[3 * i + 1], P[3 * i + 2]); let l = grid.get(k); if (!l) grid.set(k, (l = [])); l.push(i); }
     for (let i = 0; i < N; i++) {
@@ -610,13 +619,13 @@ function project(i, out) {
 function measure() {
   for (const h of HUBS) {
     const name = shortName(h), tag = gm(D.gkey[h]).w;
-    octx.font = `700 10px ${MONO}`; const nw = octx.measureText(name).width;
-    octx.font = `500 8px ${MONO}`; const tw = octx.measureText(tag).width;
+    octx.font = `600 13px ${MONO}`; const nw = octx.measureText(name).width;
+    octx.font = `500 13px ${MONO}`; const tw = octx.measureText(tag).width;
     LB.set(h, { name, tag, nw, tw, w: Math.max(nw + 6, tw + 10), ox: 0, oy: 0, side: 1, a: 0, k: -1, init: false });
   }
 }
 const overl = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
-function labelBox(ax, ay, side, w) { return side > 0 ? [ax - 1, ay - 13, ax + w + 1, ay + 17] : [ax - w - 1, ay - 13, ax + 1, ay + 17]; }
+function labelBox(ax, ay, side, w) { return side > 0 ? [ax - 1, ay - 17, ax + w + 1, ay + 23] : [ax - w - 1, ay - 17, ax + 1, ay + 23]; }
 let UIR = { list: [0, 0, 0, 0], card: [0, 0, 0, 0] };
 function uiRects() {                                 // read once a frame (never inside the label loop: no layout thrash)
   const l = el.list.getBoundingClientRect(), c = el.card.getBoundingClientRect(), ty = (x) => { const m = /translateY\(([-\d.]+)px\)/.exec(x.style.transform || ''); return m ? +m[1] : 0; };
@@ -696,10 +705,10 @@ function layoutLabels(dt, st) {
     if (pick !== EV.i) {
       EV.i = pick; EV.a = 0; EV.init = false; EV.k = -1;
       if (pick >= 0) {
-        EV.l1 = `NEW ${gm(D.gkey[pick]).w.toUpperCase()} · ${md(D.date[pick]).toUpperCase()}`;
-        const nm = fullName(pick); EV.l2 = nm.length > 30 ? nm.slice(0, 29).trimEnd() + '…' : nm;
-        octx.font = `600 7.5px ${MONO}`; const w1 = octx.measureText(EV.l1).width;
-        octx.font = `700 9px ${MONO}`; const w2 = octx.measureText(EV.l2).width;
+        EV.l1 = `New ${gm(D.gkey[pick]).w.toLowerCase()} · ${md(D.date[pick])}`;
+        const nm = fullName(pick); EV.l2 = nm.length > 24 ? nm.slice(0, 23).trimEnd() + '…' : nm;
+        octx.font = `600 13px ${MONO}`; const w1 = octx.measureText(EV.l1).width;
+        octx.font = `600 13px ${MONO}`; const w2 = octx.measureText(EV.l2).width;
         EV.w = Math.ceil(Math.max(w1, w2)) + 30;
       }
     }
@@ -745,12 +754,12 @@ function layoutLabels(dt, st) {
     for (const e of extra) {
       if (n >= 14) break;
       const name = e.big ? shortName(e.i) : shortName(e.i);
-      octx.font = e.big ? `700 10px ${MONO}` : `500 8.5px ${MONO}`;
+      octx.font = e.big ? `600 13px ${MONO}` : `500 13px ${MONO}`;
       const w = octx.measureText(name).width + 4;
       const opts = e.big ? [[1, 24, -24], [-1, -24, -24], [1, 24, 26], [-1, -24, 26]] : [[1, 6, -4], [-1, -6, -4], [1, 6, 10], [-1, -6, 10]];
       for (const [side, dx, dy] of opts) {
         const x = e.p.x + dx, y = e.p.y + dy;
-        const box = e.big ? labelBox(x, y, side, w + 8) : (side > 0 ? [x, y - 9, x + w, y + 3] : [x - w, y - 9, x, y + 3]);
+        const box = e.big ? labelBox(x, y, side, w + 8) : (side > 0 ? [x, y - 13, x + w, y + 4] : [x - w, y - 13, x, y + 4]);
         if (box[0] < 4 || box[2] > VW - 4 || box[1] < FRAME.top + 2 || box[3] > VH - 4) continue;
         if (blocks.some((b) => overl(box, b))) continue;
         blocks.push(box); NB.push({ i: e.i, x, y, side, name, w, big: !!e.big, p: e.p }); n++; break;
@@ -760,7 +769,7 @@ function layoutLabels(dt, st) {
 }
 let NB = [];
 const EV = { i: -1, a: 0, ox: 0, oy: 0, side: 1, k: -1, init: false, vis: false, w: 120, l1: '', l2: '', p: null };
-function evBox(ax, ay, side, w) { return side > 0 ? [ax, ay - 15, ax + w, ay + 15] : [ax - w, ay - 15, ax, ay + 15]; }
+function evBox(ax, ay, side, w) { return side > 0 ? [ax, ay - 21, ax + w, ay + 21] : [ax - w, ay - 21, ax, ay + 21]; }
 function iconPath(k) { if (!ICONS[k]) { try { ICONS[k] = new Path2D(gm(k).i); } catch (e) { ICONS[k] = null; } } return ICONS[k]; }
 // a glyph (ring + icon + its glow) is drawn once per group and size into a small sprite: per frame only drawImage (cheap on Safari)
 const GLYPHS = new Map();
@@ -790,16 +799,15 @@ function drawCallout(c, p, ox, oy, side, name, tag, w, nw, a, col, big) {
   c.globalAlpha = a;
   c.strokeStyle = 'rgba(232,226,244,.78)'; c.lineWidth = 1; c.lineJoin = 'miter';
   c.beginPath(); c.moveTo(sx, sy); c.lineTo(ax, ay); c.lineTo(ax + side * w, ay); c.stroke();
-  c.fillStyle = '#fff'; c.font = `700 ${big ? 10.5 : 10}px ${MONO}`; c.textBaseline = 'alphabetic';
+  c.fillStyle = '#fff'; c.font = `600 13px ${MONO}`; c.textBaseline = 'alphabetic';
   c.textAlign = side > 0 ? 'left' : 'right';
   c.strokeStyle = 'rgba(0,0,0,.8)'; c.lineWidth = 3; c.lineJoin = 'round';
   c.strokeText(name, ax + side * 2, ay - 3.5); c.fillText(name, ax + side * 2, ay - 3.5);
   if (tag) {
-    c.font = `500 8px ${MONO}`; const tw = c.measureText(tag).width + 7;
+    c.font = `500 13px ${MONO}`; const tw = c.measureText(tag).width + 7;
     const bx = side > 0 ? ax + 1 : ax - 1 - tw;
-    c.fillStyle = 'rgba(0,0,0,.55)'; c.fillRect(bx, ay + 3, tw, 12);
-    c.strokeStyle = 'rgba(232,226,244,.6)'; c.lineWidth = 1; c.strokeRect(bx + 0.5, ay + 3.5, tw - 1, 11);
-    c.fillStyle = col; c.textAlign = 'left'; c.fillText(tag, bx + 3.5, ay + 12);
+    c.fillStyle = 'rgba(0,0,0,.55)'; c.fillRect(bx, ay + 3, tw, 18);
+        c.fillStyle = col; c.textAlign = 'left'; c.fillText(tag, bx + 3.5, ay + 17);
   }
 }
 function drawOverlay(st) {
@@ -832,8 +840,8 @@ function drawOverlay(st) {
     const ip = iconPath(D.gkey[EV.i]);
     if (ip) { const sc = 11 / 24; c.save(); c.translate(b[0] + 7, b[1] + 9.5); c.scale(sc, sc); c.strokeStyle = col; c.lineWidth = 1.6 / sc; c.lineCap = 'round'; c.lineJoin = 'round'; c.stroke(ip); c.restore(); }
     c.textAlign = 'left'; c.textBaseline = 'alphabetic';
-    c.font = `600 7.5px ${MONO}`; c.fillStyle = col; c.fillText(EV.l1, b[0] + 24, b[1] + 12);
-    c.font = `700 9px ${MONO}`; c.fillStyle = '#fff'; c.fillText(EV.l2, b[0] + 24, b[1] + 24);
+    c.font = `600 13px ${MONO}`; c.fillStyle = col; c.fillText(EV.l1, b[0] + 24, b[1] + 17);
+    c.font = `600 13px ${MONO}`; c.fillStyle = '#fff'; c.fillText(EV.l2, b[0] + 24, b[1] + 34);
   }
   // the picked note's neighbours
   for (const n of NB) {
@@ -843,7 +851,7 @@ function drawOverlay(st) {
       continue;
     }
     c.globalAlpha = 0.85 * st.selA * (1 - 0.5 * n.p.dd);
-    c.font = `500 8.5px ${MONO}`; c.textAlign = n.side > 0 ? 'left' : 'right'; c.textBaseline = 'alphabetic';
+    c.font = `500 13px ${MONO}`; c.textAlign = n.side > 0 ? 'left' : 'right'; c.textBaseline = 'alphabetic';
     c.fillStyle = '#e9e4f4'; c.fillText(n.name, n.x, n.y);
   }
   // a slow ring around the picked note
@@ -868,24 +876,15 @@ function buildList() {
     b.style.setProperty('--c', gm(D.groups[g][0]).c);
     const i = document.createElement('i'), nm = document.createElement('b'), ct = document.createElement('em');
     const full = String(D.groups[g][1]); nm.textContent = full.length > 12 ? full.split(' ').pop().replace(/^./, (c) => c.toUpperCase()) : full; b.title = full;
-    ct.textContent = fmt(D.gcount[g]);
+    ct.textContent = fmt(D.gcount[g]);              // the real total from the first frame: only the picture grows
     b.append(i, nm, ct); li.append(b); el.groups.append(li);
     b.addEventListener('click', () => pickGroup(g));
-    groupBtns.push({ g, b, ct, last: D.gcount[g] });
+    groupBtns.push({ g, b });
   }
   const f = el.foot; f.replaceChildren();
   const B = (t) => { const x = document.createElement('b'); x.textContent = t; return x; };
   f.append(B(fmt(D.N)), ' notes. Each one is real. ', B(fmt(D.E)), ' links. Bigger dot = more links.');
-  el.sub.textContent = `ZEUS Brain vault${D.asof ? ' · as of ' + fmtDate(D.asof).replace(/, \d{4}$/, '') : ''}`;
-}
-function listCounts(grow) {
-  const done = grow >= 1 + SOFT * 0.5;
-  if (!D.gBirth) { D.gBirth = D.groups.map(() => []); for (let i = 0; i < D.N; i++) D.gBirth[D.grp[i]].push(D.birth[i]); D.gBirth.forEach((a) => a.sort((x, y) => x - y)); }
-  for (const r of groupBtns) {
-    let n = D.gcount[r.g];
-    if (!done) { const arr = D.gBirth[r.g]; let lo = 0, hi = arr.length; while (lo < hi) { const m = (lo + hi) >> 1; if (arr[m] <= grow) lo = m + 1; else hi = m; } n = lo; }
-    if (n !== r.last) { r.last = n; r.ct.textContent = fmt(n); }
-  }
+  el.sub.textContent = D.asof ? 'As of ' + fmtDate(D.asof).replace(/, \d{4}$/, '') : 'ZEUS Brain vault';
 }
 function hud(grow, a) {
   el.hud.style.opacity = String(a);
@@ -1035,7 +1034,6 @@ function frame(st, dt) {
   if (st.sel >= 0) fillCard(st.sel);
   showCard(st.card); showList(st.list);
   hud(st.grow, st.hud);
-  listCounts(st.grow);
   if (composer) composer.render(); else renderer.render(scene, camera);
 }
 
@@ -1141,10 +1139,11 @@ window.__bv = { ready: false, tier: TIER.name, frames: 0 };
 (async () => {
   try {
     await load();
-    pickHubs(); makeLayout(); birthOrder();
+    pickHubs(); await breathe(); await makeLayout(); await breathe(); birthOrder();
     FOCUS = D.id.indexOf('Zlarior (LIT)'); if (FOCUS < 0) FOCUS = HUBS[0];
-    buildList();
+    buildList(); await breathe();
     try { initGL(); } catch (e) { el.loading.textContent = 'This screen could not start 3D (WebGL).'; throw e; }
+    await breathe();
     if (TIER.bloom === 0) composer = null;
     measure();
     window.__bv.tier = TIER.name; window.__bv.notes = D.N; window.__bv.links = D.E; window.__bv.web = D.webCount; window.__bv.hubs = HUBS.map((h) => D.id[h]);

@@ -71,3 +71,10 @@ ul.left li{margin:3px 0;overflow-wrap:anywhere}
 @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes sheen{0%,70%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
 @media (prefers-reduced-motion:reduce){.card,.hero::after{animation:none}.fill{transition:none}.hero{transform:none}}
+/* t-dataroom 2026-12-25: "the PC is off" is a fact, not an alarm: grey; nothing under 13 px; no box in a box; headings in sentence case */
+.chip.chip{border:0;padding:0;background:none;font-size:13px;font-weight:500;color:var(--mut)}
+.chip[data-level=bad]{color:var(--mut)}
+.axis,.tile span{font-size:13px;letter-spacing:0;text-transform:none;font-weight:500}
+main h2,h3{text-transform:none;letter-spacing:0}
+.lv,.tile{border-width:1px 0 0;border-radius:0;background:none;padding-left:0}
+.lv{padding-left:10px}

@@ -1,9 +1,8 @@
 // DATA tab (day-kgraph 2026-12-14): the Knowledge Graph as the hero (a compact, gently moving copy of graph.html drawn on a 2D canvas from
 // the same kgraph.json; tap = the full graph) and a card per data source the site publishes, from databrain.json
 // (tools/data_brain_build.py): real counts, the as-of date and its age, a link to the source's own page. No markup from data (DOM only).
-// HUD look (day-hud-data 2026-12-16): the graph in hot pink with a numerals row and a links-per-note waveform, the groups as green bar
-// meters, a green particle-wave band over the Sources, each source a HUD panel with a freshness chip. Motion from hud.js (window.HUD):
-// 2 endless effects at most (the hero's slow drift, the wave band), both asleep off screen / hidden; reduced motion = the still final state.
+// t-dataroom 12-25: NQ today first (one line, nq/marketday.js), then the hubs, the Data room, the graph in the page's violet; what the graph
+// holds and the sources are folded. One moving thing: light along the graph's links (pulses), asleep off screen, still with reduced motion.
 // Test hook: window.DATAPAGE (ready, cards, graph, heroLit).
 const $ = (s) => document.querySelector(s);
 const RM = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
@@ -12,7 +11,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const NS = 'http://www.w3.org/2000/svg';
 const HUD = window.HUD || null;                                                     // hud.js (classic, deferred, runs first); the page works without it
 const still = () => (HUD ? HUD.still() : RM.matches);
-const PINK = '#ff2e7e', GREEN = '#3dff8f';
+const PINK = '#b98cff';   // the graph's light: the page's own violet (one accent on this page)
 
 function h(tag, attrs, ...kids) {
   const el = document.createElement(tag);
@@ -49,17 +48,16 @@ function ageDays(iso) {
 function ageWords(n) { return n == null ? '' : n <= 0 ? 'today' : n === 1 ? 'yesterday' : n + ' days ago'; }
 
 // ------------------------------------------------------------------------------------------------ the source cards
-const FRESH = { fresh: ['Fresh', 'is-green'], aging: ['Aging', 'is-ghost'], old: ['Stale', 'is-red'], none: ['No date', 'is-ghost'] };
+const FRESH = { fresh: ['Fresh', 'is-green'], aging: ['Aging', 'is-ghost'], old: ['Older', 'is-ghost'], none: ['No date', 'is-ghost'] };
 function freshOf(c) { const age = ageDays(c.asof); return [age, age == null ? 'none' : age <= 2 ? 'fresh' : age <= 10 ? 'aging' : 'old']; }
 function card(c, i) {
   const [age, fresh] = freshOf(c);
   const big = Array.isArray(c.big) ? c.big : [c.big, ''];
   const stats = h('dl', { class: 'dt-stats' }, (c.stats || []).filter((s) => s[1] !== '' && s[1] != null).map(([k, v]) => h('div', {}, h('dt', { text: k }), h('dd', { class: 'tnum', text: String(v) }))));
   const when = c.asof ? `${c.asof_kind || 'as of'} ${c.asof} · ${ageWords(age)}` : 'no date in the file: changes with each site build';
-  const idx = '04.' + String(i + 1).padStart(2, '0');
-  return h('a', { class: `dt-card hud-panel hud-green hud-scan st-${c.state || 'ok'}`, href: c.href, 'data-id': c.id },
+    return h('a', { class: `dt-card st-${c.state || 'ok'}`, href: c.href, 'data-id': c.id },
     h('span', { class: 'dt-card-head' },
-      h('span', { class: 'hud-label' }, h('b', { text: idx }), ' / ', h('strong', { text: c.title })),
+      h('span', { class: 'hud-label' }, h('strong', { text: c.title })),
       h('span', { class: `hud-chip ${FRESH[fresh][1]}`, text: FRESH[fresh][0] }),
       icon('chev', 'dt-chev')),
     h('span', { class: 'dt-what', text: c.what }),
@@ -83,14 +81,14 @@ function freshTicks(cards) {
     ticks.append(t); words.push(`${c.title} ${age == null ? 'no date' : ageWords(age)}`);
   });
   ticks.setAttribute('aria-label', 'Age of each source: ' + words.join(', '));
-  const legend = [[n.fresh, 'fresh'], [n.aging, 'aging'], [n.old, 'stale'], [n.none, 'no date']].filter((x) => x[0]).map((x) => `${x[0]} ${x[1]}`).join(' · ');
+  const legend = [[n.fresh, 'fresh'], [n.aging, 'aging'], [n.old, 'older'], [n.none, 'no date']].filter((x) => x[0]).map((x) => `${x[0]} ${x[1]}`).join(' · ');
   box.append(h('span', { class: 'hud-label' }, h('b', { text: 'Age / source' }), h('br'), legend), ticks);
 }
 function renderCards(db) {
   const box = $('#dtCards'); box.replaceChildren();
   (db.cards || []).forEach((c, i) => box.append(card(c, i)));
   D.cards = (db.cards || []).length;
-  $('#dtSrcN').textContent = `${D.cards} sources · tap one to open it`;
+  $('#dtSrcN').textContent = `${D.cards} sources, ${(db.cards || []).filter((c) => freshOf(c)[1] === 'fresh').length} fresh`;
   freshTicks(db.cards || []);
   const g = db.graph || {};
   D.newest = (db.cards || []).map((c) => c.asof || '').concat(g.asof || '').sort().pop() || '';
@@ -126,7 +124,7 @@ function paintEdges(ctx, G, from, to) {
   for (let k = from; k < to; k++) B[G.edges[k][2]].push(G.edges[k]);
   B.forEach((list, bi) => {
     if (!list.length) return;
-    ctx.strokeStyle = `rgba(255,46,126,${G.AL[bi]})`; ctx.beginPath();
+    ctx.strokeStyle = `rgba(168,110,255,${G.AL[bi]})`; ctx.beginPath();
     for (const [a, b] of list) { ctx.moveTo(G.X[a], G.Y[a]); ctx.lineTo(G.X[b], G.Y[b]); }
     ctx.stroke();
   });
@@ -134,10 +132,10 @@ function paintEdges(ctx, G, from, to) {
 function paintNodes(ctx, G, from, to) {
   for (let j = from; j < to; j++) {
     const i = G.order[j], x = G.X[i], y = G.Y[i];
-    if (G.sat(i)) { ctx.fillStyle = 'rgba(255,110,160,.55)'; ctx.fillRect(x - 0.6, y - 0.6, 1.2, 1.2); continue; }
+    if (G.sat(i)) { ctx.fillStyle = 'rgba(190,150,255,.6)'; ctx.fillRect(x - 0.6, y - 0.6, 1.2, 1.2); continue; }
     const r = 0.8 + 0.3 * Math.pow(G.deg[i], 0.32), gr = r * (G.deg[i] > 60 ? 4.4 : 2.5);
     const g = ctx.createRadialGradient(x, y, 0, x, y, gr);
-    g.addColorStop(0, 'rgba(255,244,248,1)'); g.addColorStop(r / gr, 'rgba(255,46,126,.55)'); g.addColorStop(1, 'rgba(255,46,126,0)');
+    g.addColorStop(0, 'rgba(248,244,255,1)'); g.addColorStop(r / gr, 'rgba(168,110,255,.55)'); g.addColorStop(1, 'rgba(168,110,255,0)');
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, gr, 0, 6.2832); ctx.fill();
   }
 }
@@ -153,7 +151,7 @@ function paintTags(ctx, G) {
     if (x + w > G.W - 6 || x < 6 || y < 6 || y + hgt > G.H - 6) continue;
     if (placed.some((p) => x < p[0] + p[2] + 6 && x + w + 6 > p[0] && y < p[1] + hgt + 4 && y + hgt + 4 > p[1])) continue;
     const first = !placed.length;
-    ctx.strokeStyle = first ? 'rgba(255,46,126,.9)' : 'rgba(255,255,255,.35)'; ctx.lineWidth = 1;
+    ctx.strokeStyle = first ? 'rgba(168,110,255,.9)' : 'rgba(255,255,255,.35)'; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(G.X[i] + 2, G.Y[i] - 2); ctx.lineTo(x, y + hgt / 2); ctx.stroke();
     if (first) {
       ctx.beginPath(); ctx.arc(G.X[i], G.Y[i], 11, 0, 6.2832); ctx.stroke();
@@ -175,6 +173,7 @@ function drawHero(kg, animate) {
   const G = heroGeom(kg, W, H), E = G.edges.length, N = G.order.length;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
   ctx.globalCompositeOperation = 'lighter'; ctx.lineWidth = 0.6;
+  D.geom = G;
   if (heroStop) { heroStop(); heroStop = null; }
   return new Promise((done) => {
     let e0 = 0, n0 = 0;
@@ -228,7 +227,7 @@ function heroNums() {
 
 // ------------------------------------------------------------------------------------------------ start
 async function start() {
-  const [db, kg] = await Promise.allSettled([getJSON('databrain.json'), getJSON('kgraph.json')]);
+  const [db, kg] = await Promise.allSettled([getJSON('databrain.json'), getJSON('kgraph.json')]);   // after NQ today: that line never waits for these
   if (db.status === 'fulfilled') renderCards(db.value);
   else { $('#dtCards').replaceChildren(h('p', { class: 'dt-wait muted hud-log', text: 'The data index did not load. Pull down to try again.' })); D.err = String(db.reason); }
   const hero = $('#dtHero');
@@ -243,30 +242,59 @@ async function start() {
       if (w === w0) return; w0 = w;
       clearTimeout(t); t = setTimeout(() => drawHero(kg.value, false), 120);
     }).observe(hero);
-    if (!still()) {
-      hero.classList.add('drift');                                                  // endless effect 1 of 2: a slow drift, paused off screen
-      if (HUD) HUD.visible(hero, (v) => hero.classList.toggle('is-off', !v));
-    }
+    if (!still()) pulses(hero);
   } else {
     heroNums();
     if (HUD) HUD.observe(document);
     $('#dtHeroSub').textContent = 'The graph did not load. Tap to open it full screen.'; D.err = D.err || String(kg.reason);
   }
-  // night-1222-d-data: ONE ambient effect per screen (design wave): the hero's slow drift stays, the green particle wave band is off (dtWave kept)
+  // ONE moving thing on this page: the light travelling along the graph's real links (pulses)
   D.ready = true;
 }
-/* the green wave in the page's own green (--hud-green: neon at night, a deep green on white), redrawn when light / dark flips */
-let dtW = null, dtWc = '';
-function dtWave() {
-  let c = GREEN;
-  try { const v = getComputedStyle(document.body).getPropertyValue('--hud-green').trim(); if (/^#[\da-f]{6}$/i.test(v)) c = v; } catch (e) { /* */ }
-  if (dtW && dtWc === c) return;
-  if (dtW) { try { dtW.stop(); } catch (e) { /* */ } }
-  const old = $('#dtWave'); if (!old) return;
-  const cv = old.cloneNode(false); old.replaceWith(cv);                          // a fresh canvas: the old one's resize watch goes with it
-  try { dtW = HUD.wave(cv, { color: c }); dtWc = c; } catch (e) { dtW = null; }
+/* THE SIGNATURE (t-dataroom 12-25): light runs along the graph's own links, from a note to the hub it feeds, newest notes first. Drawn on a
+   second canvas over the finished graph: 26 small streaks a frame, asleep off screen, none with reduced motion. */
+function pulses(hero) {
+  const cv = $('#dtPulse'), P = window.OlyPerf; if (!cv || !P || !P.raf || !D.geom) return;
+  const ctx = cv.getContext('2d'), run = [], N = 26; let G = null, links = [], at = 0;
+  const setup = () => {
+    G = D.geom; const base = $('#dtGraph'); cv.width = base.width; cv.height = base.height; cv.style.width = base.style.width; cv.style.height = base.style.height;
+    const day = (i) => String(G.n[i][7] || '');
+    links = G.edges.filter(([a, b]) => Math.max(G.deg[a], G.deg[b]) > 40 && Math.hypot(G.X[a] - G.X[b], G.Y[a] - G.Y[b]) > 26)
+      .map(([a, b]) => (G.deg[a] < G.deg[b] ? [a, b] : [b, a])).sort((p, q) => (day(p[0]) < day(q[0]) ? 1 : -1)).slice(0, 400);
+    run.length = 0; at = 0;
+    for (let k = 0; k < N && links.length; k++) run.push({ l: links[(at++ * 7) % links.length], k: -k / N * 1.6 });
+  };
+  setup();
+  P.raf((t, dt) => {
+    if (G !== D.geom) setup();
+    const s = cv.width / G.W, step = Math.min(dt, 50) / 1000;
+    ctx.setTransform(s, 0, 0, s, 0, 0); ctx.clearRect(0, 0, G.W, G.H); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+    for (const r of run) {
+      const [a, b] = r.l, len = Math.hypot(G.X[b] - G.X[a], G.Y[b] - G.Y[a]); r.k += step * 70 / Math.max(60, len);
+      if (r.k > 1.25) { r.l = links[(at++ * 7) % links.length]; r.k = 0; continue; }
+      if (r.k <= 0) continue;
+      const h1 = Math.min(1, r.k), h0 = Math.max(0, r.k - 0.25), X = (k) => G.X[a] + (G.X[b] - G.X[a]) * k, Y = (k) => G.Y[a] + (G.Y[b] - G.Y[a]) * k;
+      const al = Math.min(1, r.k * 5) * (1 - Math.max(0, r.k - 1) * 4), g = ctx.createLinearGradient(X(h0), Y(h0), X(h1) + 0.01, Y(h1));
+      g.addColorStop(0, 'rgba(168,110,255,0)'); g.addColorStop(1, `rgba(240,230,255,${(0.95 * al).toFixed(3)})`);
+      ctx.strokeStyle = g; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(X(h0), Y(h0)); ctx.lineTo(X(h1), Y(h1)); ctx.stroke();
+      ctx.fillStyle = `rgba(255,255,255,${(0.9 * al).toFixed(3)})`; ctx.beginPath(); ctx.arc(X(h1), Y(h1), 1.5, 0, 6.2832); ctx.fill();
+    }
+  }, { el: hero });
 }
-new MutationObserver(() => { if (dtWc && HUD) dtWave(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-scheme'] });
+/* NQ TODAY: the line first, from three small files, before the graph and the pictures. An old number is never shown as today's (marketday.js). */
+async function nowLine() {
+  const M = window.MarketDay, sec = $('#dtNow'); if (!sec) return;
+  const [brief, plan, news] = await Promise.all(['../nq/brief.json', '../nq/hubs/dayplan.json', '../nq/news_week.json'].map((u) => getJSON(u).catch(() => null)));
+  if (!M) { $('#dtNowL').textContent = 'The NQ read did not load. Pull down to try again.'; return; }
+  const draw = () => {
+    const v = M.verdict({ brief, plan, news }, Date.now() / 1000);
+    sec.dataset.state = v.state; $('#dtNowK').textContent = v.kicker; $('#dtNowL').textContent = v.line; $('#dtNowN').textContent = v.note;
+    $('#dtNowF').replaceChildren(...v.facts.map((f) => h('div', {}, h('dt', { text: f.k }), h('dd', { class: 'tnum', text: f.v }), h('dd', { class: 'dt-now-w', text: f.when }))));
+    const bl = $('#dtBell'); if (bl) bl.hidden = v.state === 'closed';                 // no bell on a closed day
+  };
+  draw(); setInterval(() => { if (!document.hidden) draw(); }, 60000);
+}
+nowLine();
 /* BEFORE THE BELL (day-1219-scoutweb3d): nq/hubs/bell.json, written at 8:00 AM ET by the Scout build (overnight NQ move in points, today's
    releases with ET times, how wide NQ's range ran on days like this + n). Older than today, missing or unreadable: the ready line. Text only. */
 const BELL_WAIT = 'Before the bell: ready at 8:00 AM ET';
@@ -294,12 +322,12 @@ export function bellLines(b, today) {
 }
 async function bell() {
   const sec = $('#dtBell'), ul = $('#dtBellL'); if (!sec || !ul) return;
-  let lines = null;
-  try { lines = bellLines(await getJSON('../nq/hubs/bell.json'), etDay()); } catch (e) { lines = null; }
+  let lines = null, src = null;
+  try { src = await getJSON('../nq/hubs/bell.json'); lines = bellLines(src, etDay()); } catch (e) { lines = null; }
   ul.textContent = '';
   if (!lines) { ul.append(h('li', { class: 'dt-bell-wait', text: BELL_WAIT })); sec.dataset.state = 'wait'; return; }
   lines.forEach(([k, v]) => ul.append(k ? h('li', {}, h('b', { text: k }), h('span', { text: v })) : h('li', {}, h('b', { text: '' }), h('span', { text: v }))));
-  sec.dataset.state = 'ready'; const tm = $('#dtBellT'); if (tm) tm.textContent = 'today';
+  sec.dataset.state = 'ready'; const tm = $('#dtBellT'); if (tm) tm.textContent = src && src.for && window.MarketDay ? 'for ' + MarketDay.nice(String(src.for).slice(0, 10)) : 'today';
 }
 bell();
 

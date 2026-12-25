@@ -238,6 +238,8 @@ def site(tmp):
     for f in glob.glob(os.path.join(os.environ.get("KALSHI_FONTS_DIR") or os.path.dirname(JV_ICON), "*.woff2")):
         shutil.copy(f, os.path.join(base, "jarvis", os.path.basename(f)))      # Jarvis's fonts: the widths are tested with them
         FONTS.append(os.path.basename(f))
+    with open(os.path.join(base, "pc_off.json"), "w", encoding="utf-8") as f:     # the days the owner keeps the PC off (team 1225): none here, so the page tests its normal state
+        f.write('{"days": []}')
     with open(os.path.join(base, "kalshi", "kit.json"), "w", encoding="utf-8") as f:     # written by the site build
         f.write(KIT_JSON)
     with open(os.path.join(base, "status_feed.json"), "w", encoding="utf-8") as f:       # the PC's public status topic (a stub host here)

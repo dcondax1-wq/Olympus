@@ -99,7 +99,7 @@ def static_kit(app, name, reads=(), storage=None, allow_urls=()):
           and f'data-app="{app}"' in lines[i] and (lines[i + 1].strip() == INCLUDE or (lines[i + 1].startswith("<script>") and "'../olympus/intro-app.js?v=i17'" in "".join(lines[i + 1:i + 4])))   # fix-nqbudget (12-21): or the inline loader on the next line that adds the same intro-app.js?v=i17 only when the film will play
           and html.count("intro-app.js") == 1, lines[i:i + 2])
     check("a. AGORA: <html data-theme=\"agora\">, the a11y layer and the sound kit, the page is an ES module",
-          re.search(r'<html lang="en" data-theme="agora"( data-oly-shell="app")?( data-oly-light)?( data-rs="\w+")?( data-btn3d="off")?( data-theme-own data-oc data-oc-area="\w+")?>', html) and "../olympus/a11y.js" in html and ("../olympus/sfx.js?v=s5" in html or "../olympus/olympus.js" in html) and f'<script type="module" src="{app}.js' in html)
+          re.search(r'<html lang="en" data-theme="agora"( data-oly-shell="app")?( data-oly-light)?( data-rs="\w+")?( data-btn3d="off")?( data-theme-own data-oc data-oc-area="\w+")?( data-oc-base="light" data-theme-default="light")?>', html) and "../olympus/a11y.js" in html and ("../olympus/sfx.js?v=s5" in html or "../olympus/olympus.js" in html) and f'<script type="module" src="{app}.js' in html)
     check(f"a. viewport-fit=cover, theme-color, manifest, icon, apple-touch-icon, lang, ONE h1 named {name}, a polite live status line",
           all(x in html for x in ("viewport-fit=cover", 'name="theme-color"', 'rel="manifest"', 'rel="icon"', "apple-touch-icon", '<html lang="en"')) and html.count("<h1") == 1
           and f">{name}</h1>" in html and 'role="status"' in html and 'aria-live="polite"' in html)

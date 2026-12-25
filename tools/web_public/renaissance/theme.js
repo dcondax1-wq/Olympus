@@ -7,6 +7,7 @@
   'use strict';
   var K = 'ren.theme', d = document.documentElement, W = window;
   var framed = false; try { framed = W.top !== W; } catch (e) { framed = true; }
+  if (framed) document.documentElement.setAttribute('data-oc-framed', '');   // inside JARVIS / a hub: chrome.css leaves no room for a tab bar (chrome.js may not load there)
   function stored() { try { var v = W.localStorage.getItem(K); return v === 'light' || v === 'dark' ? v : null; } catch (e) { return null; } }
   function fromUrl() { var m = /[?&]theme=(light|dark)(&|$)/.exec(location.search); return m ? m[1] : null; }
   function dflt() { return d.getAttribute('data-theme-default') === 'light' ? 'light' : 'dark'; }

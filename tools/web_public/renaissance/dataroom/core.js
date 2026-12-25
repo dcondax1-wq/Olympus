@@ -201,7 +201,8 @@ export async function loadData() {
   D.live = null; D.accounts = [];
   try {
     const R = await import('../ren-live.js');
-    const raw = await Promise.race([R.load(), new Promise((r) => setTimeout(() => r(null), 7000))]);
+    let first = null;                                       // the PC's report, in before its bars
+    const raw = await Promise.race([R.load((x) => { first = x; }), new Promise((r) => setTimeout(() => r(first), 2500))]);   // PC off (nights, holidays): never hold a black screen for it
     if (raw) {
       const m = R.model(raw, Date.now() / 1000);
       D.live = Object.assign({}, m, { accounts: [] });
@@ -238,11 +239,12 @@ function refClose() {
   const want = prevWeekday(cur), s = ss.find((x) => x.d === want);
   if (s && s.n >= 200 && s.rth_c != null) { D.priceRef = s.c; D.priceRefDay = s.d; }
 }
-let _graph = null;
-D.graph = () => _graph || (_graph = getJSON('renaissance/kgraph.json', 15000));
+let _graph = null, _graphIn = false;
+D.graph = () => _graph || (_graph = getJSON('renaissance/kgraph.json', 15000).then((g) => { _graphIn = true; return g; }));
 
 /* ------------------------------------------------------------------------------------------------ renderer + scenes */
-const S = { defs: [], built: new Map(), active: -1, t0: 0, last: 0, renderer: null, composer: null, rp: null, bloom: null, w: 1, h: 1, dpr: 1, labels: [], lite: false, off: false, msaa: 0 };
+const S = { defs: [], built: new Map(), active: -1, t0: 0, last: 0, renderer: null, composer: null, rp: null, bloom: null, w: 1, h: 1, dpr: 1, labels: [], lite: false, off: false, msaa: 0,
+  prep: null, warm: new Set(), warmRT: null, gain: { value: 1 }, step: 0, stepMax: 0 };
 export function register(def) { S.defs.push(def); }
 
 /* Quality (the owner 12-17: "make it highest quality and potential possible"): every scene draws into the composer's own target with
@@ -257,9 +259,11 @@ function msaaMax(r) {
   } catch (e) { return 0; }
 }
 function setMsaa() {
-  /* memory: a phone (about 1.3-1.6 M pixels at dpr 2) takes 4 samples (~80 MB); a big screen (iPad, 1440p desktop) 2; 4K none */
-  const px = S.w * S.h * S.dpr * S.dpr, n = S.lite || px > 4.2e6 ? 0 : px > 2.4e6 ? Math.min(2, S.msaa) : S.msaa;
-  for (const t of [S.composer.renderTarget1, S.composer.renderTarget2]) if (t.samples !== n) { t.samples = n; t.dispose(); }
+  /* memory: up to 2.4 M pixels 4 samples; a phone at its full 3x (3.2 M) or an iPad 2 (3x is already fine-grained); 4K none.
+     Only the read buffer is ever drawn into (the bloom is the last pass and goes to the screen, nothing swaps), so only it is
+     multisampled: a sharp 3x phone now takes less memory than 2x with two multisampled buffers did. */
+  const px = S.w * S.h * S.dpr * S.dpr, n = S.lite || px > 4.2e6 ? 0 : px > 2.4e6 ? Math.min(2, S.msaa) : S.msaa, C2 = S.composer;
+  for (const [t, k] of [[C2.writeBuffer, 0], [C2.readBuffer, n]]) if (t.samples !== k) { t.samples = k; t.dispose(); }
 }
 function mkRenderer(canvas) {
   const r = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: REC });
@@ -271,7 +275,7 @@ function mkRenderer(canvas) {
   S.rp = new RenderPass(new THREE.Scene(), new THREE.PerspectiveCamera());
   S.composer.addPass(S.rp);
   S.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 1.1, 0.6, 0.05);
-  const ss = S.bloom.setSize.bind(S.bloom), k = () => (S.lite ? 0.35 : 0.5);
+  const ss = S.bloom.setSize.bind(S.bloom), k = () => (S.lite ? 0.35 : REC ? 0.5 : 1 / Math.max(1, S.dpr));   // the glow is soft: one texel per css pixel at any sharpness (the 2x look, same cost at 3x)
   S.bloom.setSize = (w, h) => ss(Math.max(4, Math.round(w * k())), Math.max(4, Math.round(h * k())));
   S.composer.addPass(S.bloom);
 }
@@ -279,13 +283,16 @@ function mkRenderer(canvas) {
 function resize() {
   const vv = W.visualViewport;
   S.w = Math.max(1, Math.round(vv ? vv.width : innerWidth)); S.h = Math.max(1, Math.round(innerHeight));
-  const cap = REC ? 3 : S.lite ? 1.25 : 2;
-  S.dpr = Math.min(W.devicePixelRatio || 1, cap, P() && P().dpr ? P().dpr() : 2);
+  /* full tier: the phone's own 3x (an iPhone 16 Pro = 1206 x 2622), inside a 4 M pixel budget; S.step lowers it on a phone that cannot hold it */
+  S.dpr = S.lite ? Math.min(W.devicePixelRatio || 1, 1.25, P() && P().dpr ? P().dpr() : 1.25)
+    : Math.max(1, Math.min(W.devicePixelRatio || 1, [3, 2.5, 2][S.step], Math.max(2, Math.sqrt(4e6 / (S.w * S.h)))));
   if (REC) S.dpr = Math.min(3, W.devicePixelRatio || 1);   // the film: crisp at the recorder's scale (an iPhone's 402 x 874 at 2.69 = 1080 wide)
   S.renderer.setPixelRatio(S.dpr); S.renderer.setSize(S.w, S.h, false);
   setMsaa(); S.composer.setPixelRatio(S.dpr); S.composer.setSize(S.w, S.h);
+  S.gain.value = REC ? 1 : Math.max(1, S.dpr / 2);   // GL lines are one device pixel wide: at 3x they are thinner, so brighter by as much
   for (const m of H._px) m.uniforms.uPx.value = S.dpr;
-  for (const [, b] of S.built) { if (b.camera && b.camera.isPerspectiveCamera) { b.camera.aspect = S.w / S.h; b.camera.updateProjectionMatrix(); } if (b.resize) b.resize(S.w, S.h); }
+  for (const [, b] of S.built) {
+    b.scene.traverse((o) => { const u = o.material && o.material.uniforms; if (u && u.uPx) u.uPx.value = S.dpr; }); if (b.camera && b.camera.isPerspectiveCamera) { b.camera.aspect = S.w / S.h; b.camera.updateProjectionMatrix(); } if (b.resize) b.resize(S.w, S.h); }
 }
 
 function ctxFor(i) {
@@ -313,12 +320,70 @@ function build(i) {
     if (b.camera && b.camera.isPerspectiveCamera) { b.camera.aspect = S.w / S.h; b.camera.updateProjectionMatrix(); }
     if (b.resize) b.resize(S.w, S.h);
   } catch (e) { console.error('dataroom: scene ' + def.id + ' failed', e); b = { scene: new THREE.Scene(), camera: new THREE.PerspectiveCamera(50, S.w / S.h, 0.1, 100), update() {}, failed: true }; }
+  lineGain(b.scene);
   S.built.set(i, b); return b;
 }
+/* additive one-pixel lines keep their brightness at 3x (see S.gain) */
+function gainPatch(sh) {
+  sh.uniforms.uLG = S.gain;
+  const k = sh.fragmentShader.lastIndexOf('}');
+  sh.fragmentShader = 'uniform float uLG;\n' + sh.fragmentShader.slice(0, k) + ' gl_FragColor.rgb *= uLG; }';
+}
+function lineGain(scene) {
+  scene.traverse((o) => { const m = o.isLine && o.material; if (m && !Array.isArray(m) && m.blending === THREE.AdditiveBlending) m.onBeforeCompile = gainPatch; });
+}
+/* GET EVERY SCENE READY BEFORE IT IS SEEN (12-25: a swipe froze the picture 160 to 580 ms on a 4x slowed CPU while the next scene was
+ * built, its shaders compiled and its cards uploaded). One small step per frame, under black: build; start the shader compile (for the
+ * composer's own target: compiled for the screen it made a second set nobody used); upload each texture; draw once into a 16 px target,
+ * which uploads the geometry. The full tier keeps all scenes from then on; lite (small memory) keeps the active one and its neighbours. */
+function prepSteps(i) {
+  let b = null, wait = 0;
+  /* the brain adds the knowledge graph when its file is in: have the file first, or its shaders would compile mid-swipe */
+  const q = [() => (S.defs[i].id === 'brain' && !_graphIn && D.graph() && ++wait < 120 ? true : void (wait = 0)), () => { b = build(i); }, () => {
+    const r = S.renderer; r.setRenderTarget(S.warmRT);
+    try { r.compile(b.scene, b.camera); } catch (e) { /* compiles on first draw instead */ }
+    r.setRenderTarget(null);
+    const tex = new Set();
+    b.scene.traverse((o) => { for (const m of [].concat(o.material || [])) { if (m.map) tex.add(m.map); for (const k in m.uniforms || {}) { const v = m.uniforms[k].value; if (v && v.isTexture) tex.add(v); } } });
+    q.push(...[...tex].filter((t) => !t.isRenderTargetTexture && t.image).map((t) => () => { try { r.initTexture(t); } catch (e) { /* on first draw */ } }));
+    q.push(() => (compiled(b) || ++wait > 90 ? undefined : true), () => {
+      try { b.update(2.4, 0); } catch (e) { /* reported on its first frame */ }
+      r.setRenderTarget(S.warmRT); try { r.render(b.scene, b.camera); } catch (e) { /* */ } r.setRenderTarget(null);
+      S.warm.add(i);
+    });
+  }];
+  return q;
+}
+function compiled(b) {      // true once the driver has linked every program of the scene (never blocks: KHR_parallel_shader_compile)
+  let ok = true;
+  b.scene.traverse((o) => { for (const m of [].concat(o.material || [])) { const p = S.renderer.properties.get(m).currentProgram; if (p && !p.isReady()) ok = false; } });
+  return ok;
+}
+/** one step of the queue; true while there is more. A step that answers true is asked again next frame. */
+function prepStep() {
+  const P0 = S.prep; if (!P0) return false;
+  while (!P0.q.length) {
+    if (!P0.ids.length) { S.prep = null; return false; }
+    const i = P0.ids.shift(); if (!S.warm.has(i)) P0.q = prepSteps(i);
+  }
+  const f = P0.q.shift(); let again = false;
+  try { again = f() === true; } catch (e) { P0.q = []; console.error('dataroom: prep', e); }
+  if (again) { P0.q.unshift(f); P0.wait = true; } else P0.wait = false;
+  return true;
+}
+/** steps until 10 ms are used (the light ones share a frame, a heavy one has its own): ready in about a second, a touch always answered */
+function prepSome() { const t = performance.now(); let more = true; while (more && performance.now() - t < 10) { more = prepStep(); if (S.prep && S.prep.wait) break; } return more; }
+function prepare(ids) {
+  const old = S.prep, list = ids.filter((i) => i >= 0 && i < S.defs.length && !S.warm.has(i));
+  if (old) { old.ids = list; return; }
+  S.prep = list.length ? { ids: list, q: [] } : null;
+}
+const around = (i) => (S.lite ? [i, i + 1, i - 1] : [i, ...S.defs.map((_, j) => j).sort((a, b) => Math.abs(a - i) - Math.abs(b - i))]);
 function drop(i) {
   const b = S.built.get(i); if (!b) return;
   try { if (b.dispose) b.dispose(); } catch (e) { /* */ }
   b.scene && b.scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) { (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => { if (m.map) m.map.dispose(); H._px.delete(m); m.dispose(); }); } });
+  S.warm.delete(i);
   S.labels = S.labels.filter((l) => { if (l.scene === i) { l.el.remove(); return false; } return true; });
   S.built.delete(i);
 }
@@ -421,22 +486,49 @@ function cut() {
   flashEl.classList.remove('is-on'); void flashEl.offsetWidth; flashEl.classList.add('is-on');
 }
 
-function setActive(i, quiet) {
+function trim(i) { if (S.lite && !S.reel) for (const [j] of S.built) if (Math.abs(j - i) > 1) drop(j); }
+/* FROM ONE SCENE TO THE NEXT (12-25): the picture follows the finger. It dims and leans in as the page leaves its place, the scenes swap in
+ * the dark exactly half way, and the next one lights up as it settles (no white flash; that stays in the reel's cuts). */
+function follow() {
+  if (S.reel || S.off || !S.h) return;
+  const pos = S.scroller.scrollTop / S.h, i = Math.max(0, Math.min(S.defs.length - 1, Math.round(pos))), d = Math.min(1, Math.abs(pos - i) * 2);
+  if (i !== S.active) setActive(i);
+  const op = Math.round((1 - ss01(d)) * 200) / 200;
+  if (op !== S.op) { S.op = op; S.canvas.style.opacity = op === 1 ? '' : String(op); S.canvas.style.transform = op === 1 ? '' : `scale(${(1 + 0.07 * (1 - op)).toFixed(4)})`; }
+}
+/* the phone holds 3x or it steps down: 90 frames in a row with a median over 21 ms = one step (3 > 2.5 > 2), done at the next scene change,
+ * in the dark. No faster after a step = not the pixels (Low Power Mode runs every page at 30): back up for good. */
+function pace(now, dt) {
+  if (S.lite || S.prep || S.reel || S.stepOff) return;
+  const G = S.gaps || (S.gaps = []); if (dt > 0.09) { G.length = 0; return; }
+  G.push(dt * 1000); if (G.length < 90) return;
+  const med = G.slice().sort((a, b) => a - b)[45]; G.length = 0; S.med = med;
+  if (S.pre && med > S.pre * 0.87) { S.want = 0; S.stepOff = true; } else if (med > 21 && S.step < 2) { S.pre = med; S.want = S.step + 1; } else S.pre = 0;
+}
+
+function setActive(i) {
   if (i === S.active || i < 0 || i >= S.defs.length) return;
   S.active = i; S.t0 = performance.now();
-  if (!S.reel) for (const [j] of S.built) if (Math.abs(j - i) > 1) drop(j);   // the reel keeps every scene until it ends
-  build(i);
+  trim(i);
+  if (S.want != null && S.want !== S.step) { S.step = S.want; S.want = null; resize(); }
+  if (!S.off && !REC) prepare(around(i));      // full: all are ready after the first open, so this is empty
+  if (S.off) build(i);
   S.dots.forEach((d, j) => d.setAttribute('aria-current', j === i ? 'true' : 'false'));
   S.count.textContent = `${String(i + 1).padStart(2, '0')} / ${String(S.defs.length).padStart(2, '0')}`;
-  if (!quiet) cut();
   if (S.off) render(i, 3.2, 0);   // reduced motion: one still per scene
 }
+
+/* stills only (reduced motion / the still tier): the Reel and auto-play do nothing there, so they are not shown */
+function stillBtns() { DOC.documentElement.classList.toggle('dr-still', !!S.off); }
 
 export async function start() {
   const canvas = DOC.getElementById('drGL'), scroller = DOC.getElementById('drScroll');
   flashEl = DOC.getElementById('drFlash');
   S.lite = tier() === 'lite'; S.off = tier() === 'off' && !REC;
+  S.canvas = canvas; S.scroller = scroller; stillBtns();
+  if (!S.off) D.graph();
   mkRenderer(canvas);
+  S.warmRT = new THREE.WebGLRenderTarget(16, 16, { type: THREE.HalfFloatType });
   /* sections + dots */
   S.secs = S.defs.map((def, i) => {
     const s = DOC.createElement('section'); s.className = 'dr-scene is-' + (def.accent || 'white'); s.id = 'dr-' + def.id;
@@ -445,11 +537,15 @@ export async function start() {
   const dots = DOC.getElementById('drDots');
   S.dots = S.defs.map((def, i) => {
     const b = DOC.createElement('button'); b.type = 'button'; b.className = 'dr-dot'; b.setAttribute('aria-label', `${i + 1}. ${def.title}`);
-    b.addEventListener('click', () => { stopPlay(); if (S.reel) endReel(); S.secs[i].scrollIntoView({ behavior: S.off ? 'auto' : 'smooth' }); });
+    b.addEventListener('click', () => { stopPlay(); if (S.reel) endReel(); go(i); });
     dots.appendChild(b); return b;
   });
   S.count = DOC.getElementById('drCount');
   resize();
+  try {                                             // Back = Data, its room (rooms.js); opened from Trading, it goes back there
+    const r = new URL(DOC.referrer), bk = DOC.querySelector('.dr-back');
+    if (r.origin === location.origin && /\/renaissance\/trading\.html$/.test(r.pathname)) { bk.href = 'trading.html'; bk.setAttribute('aria-label', 'Back to Trading'); bk.querySelector('span').textContent = 'Trading'; }
+  } catch (e) { /* no referrer: Data */ }
   W.addEventListener('resize', resize); if (W.visualViewport) W.visualViewport.addEventListener('resize', resize);
   await loadData();
   W.DR = { D, S };
@@ -459,25 +555,26 @@ export async function start() {
   if (REC) return startFilm();
 
   /* active scene = the section most in view */
-  const io = new IntersectionObserver((es) => {
-    for (const e of es) if (e.isIntersecting && e.intersectionRatio >= 0.55) setActive(S.secs.indexOf(e.target));
-  }, { root: scroller, threshold: [0.55] });
-  S.secs.forEach((s) => io.observe(s));
+  scroller.addEventListener('scroll', () => { if (S.off) { const i = Math.round(scroller.scrollTop / S.h); if (i !== S.active) setActive(i); } }, { passive: true });
   const want = Math.max(0, S.defs.findIndex((d) => '#' + d.id === location.hash));
   if (want > 0) S.secs[want].scrollIntoView();
-  setActive(want, true);
+  setActive(want);
   /* the loop: OlyPerf's shared rAF when present (sleeps hidden), else our own */
   let lastT = performance.now();
   const frame = () => {
     const now = performance.now(), dt = Math.min(0.1, (now - lastT) / 1000); lastT = now;
     if (S.off || S.active < 0) return true;
     if (S.reel && reelFrame(now, dt)) return true;
+    follow();
+    if (S.prep && (!S.lite || !S.warm.has(S.active))) { prepSome(); S.t0 = now; return true; }   // full: all of them, once, before the first frame (black, the words are up)
+    if (S.prep && S.op === 1 && now - S.t0 > 900) prepStep();                                    // lite: the neighbours, while nothing moves
+    pace(now, dt);
     render(S.active, (now - S.t0) / 1000, dt);
     if (S.playing && now - S.playT > S.playEvery) nextScene();
     return true;
   };
   if (P() && P().raf) P().raf(frame, { always: false }); else { const loop = () => { frame(); requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
-  if (P() && P().on) P().on((t) => { const lite = t === 'lite'; if (lite !== S.lite) { S.lite = lite; resize(); } S.off = t === 'off'; });
+  if (P() && P().on) P().on((t) => { const lite = t === 'lite'; if (lite !== S.lite) { S.lite = lite; resize(); } S.off = t === 'off'; stillBtns(); });
   /* cinema: auto-advance like the reference edit (stops on any touch) */
   const play = DOC.getElementById('drPlay');
   play.addEventListener('click', () => (S.playing ? stopPlay() : startPlay()));
@@ -545,18 +642,15 @@ function reelBtn(on) {   // never a Skip (owner 12-18): while the reel plays the
 function startReel() {
   if (S.off || S.reel || REC || !S.defs.length) return;
   stopPlay();
-  S.reel = { prep: S.defs.map((_, i) => i), t0: 0, k: -1, seq: null };
+  S.canvas.style.opacity = S.canvas.style.transform = ''; S.op = 1;
+  S.reel = { t0: 0, k: -1, seq: null }; prepare(S.defs.map((_, i) => i));
   DOC.documentElement.classList.add('dr-reeling'); reelBtn(true);
   try { S.renderer.setRenderTarget(null); S.renderer.clear(); } catch (e) { /* */ }   // black while the scenes get ready
 }
 function reelFrame(now, dt) {
   const R = S.reel;
-  if (R.prep.length) {
-    const i = R.prep.shift(), b = build(i);
-    try { S.renderer.compile(b.scene, b.camera); } catch (e) { /* compiles on first draw instead */ }
-    if (!R.prep.length) Object.assign(R, reelPlan());
-    return true;                                    // nothing drawn meanwhile: the screen stays black, no build stutter shows
-  }
+  if (S.prep && prepSome()) return true;            // nothing drawn meanwhile: the screen stays black, no build stutter shows
+  if (!R.seq) Object.assign(R, reelPlan());
   if (!R.t0) { R.t0 = now; introSay('intro-start'); }   // the clock starts on the first drawn frame, not inside a compile
   const el = (now - R.t0) / 1000, k = R.seq.findIndex((x) => el < x.at + x.seg);
   if (k < 0) { endReel(); return false; }
@@ -571,7 +665,7 @@ function endReel() {
   S.reel = null; if (flashEl) flashEl.style.opacity = '';
   introSay('intro-done');
   DOC.documentElement.classList.remove('dr-reeling'); reelBtn(false);
-  for (const [j, b] of S.built) if (Math.abs(j - S.active) > 1) drop(j); else if (j !== S.active && b._fill) { b._fill = 0; b._fx = false; if (b.camera) b.camera.updateProjectionMatrix(); }
+  for (const [j, b] of S.built) if (S.lite && Math.abs(j - S.active) > 1) drop(j); else if (j !== S.active && b._fill) { b._fill = 0; b._fx = false; if (b.camera) b.camera.updateProjectionMatrix(); }
   if (S.active >= 0) S.count.textContent = `${String(S.active + 1).padStart(2, '0')} / ${String(S.defs.length).padStart(2, '0')}`;
   S.t0 = performance.now(); cut();
 }

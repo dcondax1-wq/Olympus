@@ -48,9 +48,9 @@ const hub = {
   one(data) {                                               // 12-25: one plain sentence; the longer line stays in 'More'
     sheet(hub.full(data));
     const c = data.rj && data.rj.counts; if (!c) return H.int(data.keep.length) + ' linked notes hold what Olympus has learned about NQ.';
-    /* counts are write-ups, not ideas, and 'kept' ones are not all wins: never say that many ideas passed */
-    const n = ['kept', 'testing', 'rejected', 'note'].reduce((a, k) => a + (c[k] || 0), 0);
-    return H.int(n) + ' research write-ups on NQ: ' + H.int(c.rejected || 0) + ' reject an idea and ' + H.int(c.testing || 0) + ' are still being tested.';
+    // 'kept' also marks write-ups about tests that failed, so it is never called "passed the proof" (captain, 12-25)
+    const n = (c.kept || 0) + (c.rejected || 0) + (c.testing || 0) + (c.note || 0);
+    return H.int(n) + ' research write-ups about NQ: ' + H.int(c.rejected || 0) + ' ideas rejected, ' + H.int(c.testing || 0) + ' still being tested. The rest are rules, findings and notes.';
   },
   async data() {
     const g = await json('../kgraph.json');

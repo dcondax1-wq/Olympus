@@ -71,11 +71,11 @@ const out = {};
     ({ p, errs } = await go(ctx, '/pillars/#lit', 3000));
     out.reduced = await p.evaluate(() => ({ canvas: !!document.getElementById('olyNightFx') }));
     await ctx.close();
-    // ---- Accounts: the particle field behind the cards, taps still reach them ----
+    // ---- Accounts: no particle field since t-accounts 12-25 (the gauges are the page's one signature effect); taps reach the cards ----
     ctx = await ctxOf();
     ({ p, errs } = await go(ctx, '/nq/accounts.html?fx=3d', 4500));
     out.acc = await p.evaluate(() => { const c = document.getElementById('olyNightFx'); const card = document.querySelector('.ac-card, h1'); const r = card.getBoundingClientRect();
-      const e = document.elementFromPoint(r.left + r.width / 2, r.top + Math.min(20, r.height / 2)); return { canvas: !!c, z: c && getComputedStyle(c).zIndex, hit: e ? e.id === 'olyNightFx' ? 'canvas' : 'content' : null }; });
+      const e = document.elementFromPoint(r.left + r.width / 2, r.top + Math.min(20, r.height / 2)); return { canvas: !!c, z: c && getComputedStyle(c).zIndex, hit: e ? e.id === 'olyNightFx' ? 'canvas' : 'content' : null, gauges: document.querySelectorAll('.ag-src').length }; });
     if (SHOTS) await p.screenshot({ path: SHOTS + '/7_accounts_fx.png' });
     out.accErrors = errs; await ctx.close();
     // ---- the Strategy Brain still mounts with its pillar sheets + lessons ----
