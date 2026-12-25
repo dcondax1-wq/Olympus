@@ -124,6 +124,10 @@ def bh(tests, m):
     return have
 
 
+def pv(p):
+    return "below 0.001" if p < .001 else f"{p:.3g}"
+
+
 def is_aside(t, rules):
     """rules = [{"lane":..,"family_has":".."}] from wave.json: set by the KIND of question, never by the result"""
     return any(t["lane"] == r["lane"] and r.get("family_has", "") in t["family"] and t.get("test_id", "").startswith(r.get("id_starts", "")) for r in rules)
@@ -168,7 +172,7 @@ def book(rows, by, lanes, fixes, m, passed):
          "How to read a grade: **proven** = held up on NQ on days it had not seen. **Likely** = strong public evidence, years of other markets, or our own "
          "measurement, but not a proven NQ edge. **Idea** = plausible, not shown. **No edge** = tested, and there is no money in it, however the sentence is worded. "
          "Numbers from stocks, crypto or China teach method; they are never an NQ result. Effect sizes from papers are the papers' own; 12 paper claims could not be opened by the skeptic.", "",
-         f"Luck check over the whole study: {m} tests run, {passed} still stand at 5% after correcting for that number (`research/flowbase/WAVE_TESTS.md`).", "",
+         f"Luck check over the whole study: {m} tests run, {passed} hold up at 5% after correcting for that number. **None of them is a trade that pays on NQ**: they are patterns in how far price moves, in crypto, or smaller than the cost (`research/flowbase/WAVE_TESTS.md`).", "",
          "| chapter | claims | proven | likely | ideas | no edge | waiting |", "|---|---|---|---|---|---|---|"]
     for k, (name, _) in REGIONS.items():
         rs = by[k]; o.append(f"| {name} | {len(rs)} | " + " | ".join(str(sum(r["grade"] == x for r in rs)) for x in GRADES) + f" | {sum(r['status'] == 'waiting' for r in rs)} |")
@@ -233,7 +237,7 @@ def build():
     t = ["# Luck check over the whole study", "", f"Tests run: **{m}** ({', '.join(f'{k} {v}' for k, v in sorted(run.items())) or 'none reported yet'}). With a p value: {len(have)}.",
          f"Benjamini-Hochberg at {Q:.0%} over all {m} (a test without a p counts as p = 1): **{len(stand)} stand**.", "",
          "A test that stands is a real pattern in its own market, not an NQ edge after costs. k-pros T1b and T2b only say how far price moves, not which way; the m-futures ones are far smaller than the spread; the m-crypto ones say that going with the move paid in crypto, not that order flow works (no with / without flow test stands). Most m-learn ones say that crypto price moves partly reverse. Without the m-learn rows, F4-02, Q1 and S03 would just miss 5%, so read those three as borderline.", "", "| lane | test | family | raw p | corrected | n | effect |", "|---|---|---|---|---|---|---|"]
-    t += [f"| {x['lane']} | {cell(x['test_id'])} | {cell(x['family'])} | {x['p']:.4g} | {x['q']:.3g}{' stands' if x['q'] <= Q else ''} | {cell(x['n'])} | {cell(x['effect'])} |" for x in have[:200]]
+    t += [f"| {x['lane']} | {cell(x['test_id'])} | {cell(x['family'])} | {pv(x['p'])} | {pv(x['q'])}{' stands' if x['q'] <= Q else ''} | {cell(x['n'])} | {cell(x['effect'])} |" for x in have[:200]]
     if aside:
         n = {}
         for x in aside: n[(x["lane"], x["family"])] = n.get((x["lane"], x["family"]), 0) + 1

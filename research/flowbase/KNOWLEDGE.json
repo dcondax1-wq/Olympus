@@ -31,7 +31,7 @@
    "m-futures": 24,
    "m-learn": 18
   },
-  "corrected": 83,
+  "corrected": 86,
   "tests_run": 756,
   "tests_standing": 38,
   "tests_aside": 490
@@ -712,11 +712,15 @@
    "market": "crypto",
    "n": 1243000,
    "effect": "rank corr at 5 min: net 0.058, trees 0.062, logistic 0.058",
-   "so_what": "Do not spend on bigger models; the limit is the market, not the model",
+   "so_what": "A bigger model is not the first thing to try; only one small net with one seed was tested",
    "money": "saves compute and time",
    "source": "research/flowbase/m-learn/results.json",
    "asof": "2026-12-25",
-   "lane": "m-learn"
+   "lane": "m-learn",
+   "before": {
+    "so_what": "Do not spend on bigger models; the limit is the market, not the model"
+   },
+   "corrected": "'the limit is the market, not the model' is more than one small net can show"
   },
   {
    "id": "m-learn-13",
@@ -997,17 +1001,22 @@
   {
    "id": "m-learn-02",
    "region": "tape",
-   "claim": "Short crypto moves partly reverse: simple models find it in every year 2021-2026, on both coins, at 1, 5, 15 and 60 minutes",
+   "claim": "Ordinary short moves in crypto partly reverse, in every year 2021-2026 and on both coins; after rare big shocks no reversal shows",
    "grade": "B",
    "status": "kept",
    "market": "crypto",
    "n": 1243000,
    "effect": "rank corr 0.048 to 0.086, right 56-59% on the strongest 10% of calls",
-   "so_what": "Read a fast push to the edge of the last hour as slightly more likely to give back than go on",
+   "so_what": "Do not carry this to NQ's day session: fading the edge of the last hour's range shows nothing there in 2021-25 (rank corr -0.001)",
    "money": null,
    "source": "research/flowbase/m-learn/results.json",
    "asof": "2026-12-25",
-   "lane": "m-learn"
+   "lane": "m-learn",
+   "before": {
+    "claim": "Short crypto moves partly reverse: simple models find it in every year 2021-2026, on both coins, at 1, 5, 15 and 60 minutes",
+    "so_what": "Read a fast push to the edge of the last hour as slightly more likely to give back than go on"
+   },
+   "corrected": "own rebuild: moves under 2 sigma reverse (t -5), shocks over 3 sigma do not (+0.15 sigma at 15 min, t 1.8), so it does not contradict m-crypto; and the advice did not hold on NQ day bars"
   },
   {
    "id": "m-learn-03",
@@ -5441,11 +5450,15 @@
    "market": "NQ",
    "n": 23552,
    "effect": "rank corr 0.014 with flow, 0.016 price only; p 0.033; needed 0.0125",
-   "so_what": "In-sample days, not a rule. Nothing to trade",
+   "so_what": "In-sample days, nothing to trade. Over 2021-25 the same reversal shows in all hours (rank corr +0.014) but not in the day session (-0.001)",
    "money": null,
    "source": "research/flowbase/m-learn/nq_look.json",
    "asof": "2026-12-25",
-   "lane": "m-learn"
+   "lane": "m-learn",
+   "before": {
+    "so_what": "In-sample days, not a rule. Nothing to trade"
+   },
+   "corrected": "own five-year look on NQ_5m: what there is sits outside 9:30 to 16:00"
   },
   {
    "id": "m-learn-16",
