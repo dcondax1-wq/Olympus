@@ -239,3 +239,8 @@ html.h8 #pulse { view-transition-name: none; }   /* the opener's strip glides in
 .h8-arm[data-lvl="idle"] { display: none; }
 .h8-tl > li.is-now.t-idle .rail i { background: #8E8E9C; box-shadow: none; }
 :where(:root[data-theme="light"]) .h8-tl > li.is-now.t-idle .rail i { background-color: #C4C4D0; } /*nl*/
+/* a planned PC-off day (Ops says "idle"): the Bots tile is calm grey, no red dot or border */
+html.h8 .pulse:has(.ops[data-lvl="idle"]) .pz-dot { background: var(--pz-faint); box-shadow: none; }
+html.h8 .pulse:has(.ops[data-lvl="idle"]) .pz-bots { border-color: var(--pz-vio); }
+/* phones: Net cash gets its own row, so a value with cents is never cut off at the edge */
+@media (max-width: 560px) { html.h8 #money .mo-top { grid-template-columns: repeat(2, minmax(0, 1fr)); } html.h8 #money .mo-top .kp:last-child { grid-column: 1 / -1; } }
