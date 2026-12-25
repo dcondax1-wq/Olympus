@@ -1,14 +1,14 @@
 {
  "id": "events",
  "title": "Event clock",
- "asof": "2026-12-23T21:44 ET",
- "from": "2026-12-23",
- "to": "2027-01-26",
- "headline": "Next big US release: FOMC minutes, Wed Dec 30 at 2:00 PM ET; the busiest day of the next 7 is Wed Dec 23 (2 big, 0 medium, 7 small).",
+ "asof": "2026-12-24T21:44 ET",
+ "from": "2026-12-24",
+ "to": "2027-01-27",
+ "headline": "Next big US release: FOMC minutes, Wed Dec 30 at 2:00 PM ET; the busiest day of the next 7 is Wed Dec 30 (1 big, 0 medium, 0 small).",
  "feed": {
   "ok": true,
   "rows": 16,
-  "asof": "2026-12-23 21:44 ET"
+  "asof": "2026-12-24 21:44 ET"
  },
  "sources": {
   "events_csv": true,
@@ -18,163 +18,6 @@
   "claims_derived": true
  },
  "events": [
-  {
-   "date": "2026-12-23",
-   "time": "08:30",
-   "title": "Core PCE Price Index m/m",
-   "impact": "high",
-   "kind": "pce",
-   "src": "feed",
-   "lines": [
-    {
-     "t": "Core PCE Price Index m/m",
-     "f": "0.2%",
-     "p": "0.3%",
-     "a": ""
-    },
-    {
-     "t": "Personal Income m/m",
-     "f": "0.3%",
-     "p": "0.7%",
-     "a": ""
-    }
-   ]
-  },
-  {
-   "date": "2026-12-23",
-   "time": "08:30",
-   "title": "Final GDP q/q",
-   "impact": "high",
-   "kind": "gdp",
-   "src": "feed",
-   "lines": [
-    {
-     "t": "Final GDP q/q",
-     "f": "4.3%",
-     "p": "4.3%",
-     "a": ""
-    },
-    {
-     "t": "Final GDP Price Index q/q",
-     "f": "1.9%",
-     "p": "1.9%",
-     "a": ""
-    }
-   ]
-  },
-  {
-   "date": "2026-12-23",
-   "time": "08:30",
-   "title": "Core Durable Goods Orders m/m",
-   "impact": "low",
-   "kind": "other",
-   "src": "feed",
-   "lines": [
-    {
-     "t": "Core Durable Goods Orders m/m",
-     "f": "0.4%",
-     "p": "0.5%",
-     "a": ""
-    }
-   ]
-  },
-  {
-   "date": "2026-12-23",
-   "time": "08:30",
-   "title": "Durable Goods Orders m/m",
-   "impact": "low",
-   "kind": "other",
-   "src": "feed",
-   "lines": [
-    {
-     "t": "Durable Goods Orders m/m",
-     "f": "-0.7%",
-     "p": "0.2%",
-     "a": ""
-    }
-   ]
-  },
-  {
-   "date": "2026-12-23",
-   "time": "08:30",
-   "title": "Personal Spending m/m",
-   "impact": "low",
-   "kind": "other",
-   "src": "feed",
-   "lines": [
-    {
-     "t": "Personal Spending m/m",
-     "f": "0.3%",
-     "p": "0.3%",
-     "a": ""
-    }
-   ]
-  },
-  {
-   "date": "2026-12-23",
-   "time": "08:30",
-   "title": "Unemployment Claims",
-   "impact": "low",
-   "kind": "claims",
-   "src": "feed",
-   "lines": [
-    {
-     "t": "Unemployment Claims",
-     "f": "190K",
-     "p": "181K",
-     "a": ""
-    }
-   ],
-   "react": "claims"
-  },
-  {
-   "date": "2026-12-23",
-   "time": "10:00",
-   "title": "New Home Sales",
-   "impact": "low",
-   "kind": "other",
-   "src": "feed",
-   "lines": [
-    {
-     "t": "New Home Sales",
-     "f": "655K",
-     "p": "701K",
-     "a": ""
-    }
-   ]
-  },
-  {
-   "date": "2026-12-23",
-   "time": "10:30",
-   "title": "Crude Oil Inventories",
-   "impact": "low",
-   "kind": "other",
-   "src": "feed",
-   "lines": [
-    {
-     "t": "Crude Oil Inventories",
-     "f": "-0.9M",
-     "p": "-2.1M",
-     "a": ""
-    }
-   ]
-  },
-  {
-   "date": "2026-12-23",
-   "time": "12:00",
-   "title": "Natural Gas Storage",
-   "impact": "low",
-   "kind": "other",
-   "src": "feed",
-   "lines": [
-    {
-     "t": "Natural Gas Storage",
-     "f": "-100B",
-     "p": "-55B",
-     "a": ""
-    }
-   ]
-  },
   {
    "date": "2026-12-24",
    "time": "08:30",
@@ -262,18 +105,27 @@
    "kind": "claims",
    "src": "official",
    "react": "claims"
+  },
+  {
+   "date": "2027-01-27",
+   "time": "14:00",
+   "title": "FOMC rate decision",
+   "impact": "high",
+   "kind": "fomc",
+   "src": "official",
+   "react": "fomc"
+  },
+  {
+   "date": "2027-01-27",
+   "time": "14:30",
+   "title": "FOMC press conference",
+   "impact": "high",
+   "kind": "fomc",
+   "src": "official",
+   "react": "fomc_pc"
   }
  ],
  "week": [
-  {
-   "date": "2026-12-23",
-   "wd": "Wed",
-   "high": 2,
-   "medium": 0,
-   "low": 7,
-   "load": 1.0,
-   "top": "Core PCE Price Index m/m"
-  },
   {
    "date": "2026-12-24",
    "wd": "Thu",
@@ -328,6 +180,15 @@
    "low": 0,
    "load": 0.0,
    "top": ""
+  },
+  {
+   "date": "2026-12-30",
+   "wd": "Wed",
+   "high": 1,
+   "medium": 0,
+   "low": 0,
+   "load": 0.33,
+   "top": "FOMC minutes"
   }
  ],
  "reactions": {
@@ -428,6 +289,6 @@
    "settle": 5
   }
  },
- "react_src": "NQ futures 1m/5m bars at past releases (nq/hubs/news.json, 2026-12-23T21:41 ET)",
+ "react_src": "NQ futures 1m/5m bars at past releases (nq/hubs/news.json, 2026-12-24T21:41 ET)",
  "note": "Times ET. Impact: high = can swing NQ hard, medium = often moves it, low = rarely. Forecast and previous come from a free week calendar; it has no actual figure."
 }
