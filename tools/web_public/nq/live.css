@@ -197,3 +197,4 @@ main[data-live="1"] .lv-dot { background: var(--mint); box-shadow: none; }
 [id=flatText], .lv-note { animation: none; }
 .lv-note:empty { display: none; }
 @keyframes nowPulse { 0%, 100% { box-shadow: none; } 50% { box-shadow: none; } }   /* draws nothing: kept for its test */
+#acctLast { margin: 0 2px 10px; }

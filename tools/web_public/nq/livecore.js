@@ -59,10 +59,12 @@ const addDays = (s, n) => { const d = new Date(s + 'T12:00:00Z'); d.setUTCDate(d
 export function weekStart(s) { if (!/^\d{4}-\d{2}-\d{2}$/.test(String(s))) return ''; const wd = new Date(s + 'T12:00:00Z').getUTCDay(); return addDays(s, -((wd + 6) % 7)); }
 
 // ------------------------------------------------------------------------------------------------ the PC and the bots in plain words
+const freshPost = (lite, now) => { const L = obj(lite), t = num(obj(L.reporter).t) ?? num(L.t); return t !== null && now - t <= FRESH_S; };
 /** day-1222-f-truth: the owner's entry pause (pc_feed.js lays it in as lite.ep): {until, label, ka} while it runs, else null */
-export function pausedOf(lite, nowS) {
+/* dated = the pause he decided, in dates (bots-path.js pauseFrom, handed in): used only while the PC cannot say it itself */
+export function pausedOf(lite, nowS, dated) {
   const e = obj(obj(lite).ep), now = num(nowS) || Date.now() / 1000;
-  return num(e.until) !== null && now < e.until ? { until: e.until, label: String(e.label || ''), ka: e.ka === true ? true : e.ka === false ? false : null } : null;
+  return num(e.until) !== null && now < e.until ? { until: e.until, label: String(e.label || ''), ka: e.ka === true ? true : e.ka === false ? false : null } : dated && !freshPost(lite, now) ? dated : null;
 }
 
 /** the owner's planned PC-off day (pc_off.json days, New York) while the PC is quiet or the bot is stopped: a rest, never an alarm (t-bots 2026-12-24) */
@@ -86,14 +88,14 @@ export function ntLast(lite) {
   return out;
 }
 
-export function health(lite, nowS, offDays) {
+export function health(lite, nowS, offDays, dated) {
   const L = obj(lite), rep = obj(L.reporter), rt = num(rep.t) ?? num(L.t);
   const ageS = rt === null ? null : Math.max(0, nowS - rt), level = lvlOf(ageS);
   const pc = { ageS, level, text: ageS === null ? 'PC not heard from' : `PC ${ago(ageS)}` };
   const lines = [];
   const add = (lvl, text, n) => { const t = str(text, n || 140); if (t && !lines.some((x) => x.text === t)) lines.push({ level: lvl, text: t }); };
   if (restOf(lite, nowS, offDays)) {
-    const ep = pausedOf(lite, nowS), p = et(rt);
+    const ep = pausedOf(lite, nowS, dated), p = et(rt);
     pc.level = 'idle'; pc.text = ageS === null ? 'PC off today' : `Last report ${ago(ageS)}`;
     if (rt !== null) add('idle', `The numbers below are from its last report, ${ago(ageS)}${p ? ` (${p.hm} ET)` : ''}.`);
     if (ep) add('idle', `No new trades until ${ep.label} (your call).${ep.ka === true ? ' The 7-day keep-alive (1 MNQ) is still allowed.' : ''}`);
@@ -117,7 +119,7 @@ export function health(lite, nowS, offDays) {
     for (const g of glance) if (g.id !== 'blitz') bots.push({ id: g.id, name: str(g.name || BOT_NAME[g.id] || g.id, 16), state: g.armed ? 'armed' : g.on ? 'on' : 'off',
       text: g.armed ? `ON, armed${g.mode && /live/i.test(g.mode) ? ' (LIVE)' : ''}` : g.on ? 'ON, NOT armed' : 'OFF' });
   }
-  const ep = pausedOf(lite, nowS);
+  const ep = pausedOf(lite, nowS, dated);
   if (ep) for (const b of bots) if (b.state === 'armed') b.text = `running, paused until ${ep.label}`;
   if (ep) add('ok', `No new trades until ${ep.label} (your call).${ep.ka === true ? ' The 7-day keep-alive (1 MNQ) stays on.' : ''}`);
   for (const b of bots) if (b.state === 'on') add('warn', `${b.name} is running but NOT armed: it places no orders.`);
@@ -399,7 +401,7 @@ export function timeline(rows, nowS) {
 // ------------------------------------------------------------------------------------------------ the screen
 export function build(input) {
   const I = obj(input), nowS = num(I.nowS) || 0, lite = isObj(I.lite) ? I.lite : null, bars = isObj(I.bars) ? I.bars : null, cards = arr(I.cards);
-  const H = health(lite, nowS, I.off), cash = ntLast(lite);
+  const H = health(lite, nowS, I.off, I.pause), cash = ntLast(lite);
   const open = lite || bars ? openTrade(lite, bars, cards, nowS) : null;
   const list = trades(lite, bars);
   const today = cmeDay(nowS);
@@ -423,6 +425,8 @@ export function build(input) {
   });
   for (const a of accounts) {                                  // the bot is stopped: NinjaTrader's last cash, never the paper book's balance / room
     if (H.rest) { a.ageLvl = 'idle'; if (a.state === 'off' || a.state === 'unknown') { a.state = 'unknown'; a.stateText = 'resting'; } if (!a.has) a.ageText = 'PC off'; }
+    const seen = num(obj(I.last)[a.key]);
+    if (seen !== null) { a.real = { t: seen, last: true }; if (H.rest) { a.today = '-'; a.todayLvl = 'none'; } continue; }   // already the last real report's own balance, room and goal
     const c = cash[a.key]; if (!c) continue;
     const e = et(c.t), start = /50K/.test(a.name) ? 50000 : 25000, goal = start === 50000 ? 53000 : 26500;
     a.balance = usd(c.cash); a.real = { cash: c.cash, t: c.t, at: e ? `${e.day.slice(5).replace('-', '/')} ${e.hm} ET` : '' };

@@ -7,6 +7,7 @@ import * as K7 from './clock7.js?v=4';
 import * as A from './acctcore.js?v=13';
 import * as B from './nqbars.js?v=b4';
 import * as L from './livecore.js?v=6';
+import { pauseFrom } from '../renaissance/bots-path.js?v=1';
 
 const $ = (id) => document.getElementById(id);
 const S = { home: null, lite: null, biz: null, payday: null, bars: null, off: [], feed: null, model: null, ready: false, loaded: false, polls: 0, barsAt: 0, seen: new Set(), fresh: new Map(), seenOnce: false };
@@ -44,16 +45,23 @@ const signCls = (v) => (L.num(v) === null || Math.round(v) === 0 ? '' : v > 0 ? 
 
 function cards(t) {
   const home = S.home || {}, F = window.PC_FEED;
-  const h = S.lite && F && F.homeOver ? F.homeOver(home, S.lite, t, window.PAYOUT_COACH || null) : home;
+  const Q = window.HQ_CORE, lite = Q && S.board ? Q.realPost(S.lite, S.board, null, t) : S.lite;   // a stopped bot's paper book gives way to the last real report (the same numbers as Accounts)
+  const h = lite && F && F.homeOver ? F.homeOver(home, lite, t, window.PAYOUT_COACH || null) : home;
   try {
     const et = L.et(t);
-    return A.build(D.accounts(h, S.biz, t), K7.rows(S.lite, t), { lite: S.lite, biz: S.biz, payday: S.payday, nowS: t, today: K7.tradingDay(t), minuteET: et ? +et.hm.slice(0, 2) * 60 + +et.hm.slice(3) : null, etDate: et && et.day }).cards;
+    return A.build(D.accounts(h, S.biz, t), K7.rows(lite, t), { lite, biz: S.biz, payday: S.payday, nowS: t, today: K7.tradingDay(t), minuteET: et ? +et.hm.slice(0, 2) * 60 + +et.hm.slice(3) : null, etDate: et && et.day }).cards;
   } catch (_) { return []; }
+}
+/** { cardKey: last report time } for the accounts whose money comes from the last real report */
+function lastTimes(t) {
+  const Q = window.HQ_CORE, o = {}; if (!Q || !S.board || (S.lite && !Q.paperPost(S.lite))) return o;
+  const m = Q.lastReport(S.board, t); for (const [k, s] of Object.entries({ zlarior: 'z50k', fresh25: 'z25k2', atlas: 'atlas', rapid1: 'rapid1', rapid2: 'rapid2' })) if (m[s]) o[k] = m[s].t;
+  return o;
 }
 export function model(t) {
   const bars = S.bars ? { ...S.bars } : null;
   if (bars) { const u = B.unpack(bars); bars._last = u.length ? u[u.length - 1] : null; bars._u = u; }
-  return L.build({ lite: S.lite, bars, cards: cards(t), nowS: t, off: S.off, ntTruth: D.ntTruth });   // day-nttruth: NinjaTrader's word per account (nqdesk)
+  return L.build({ lite: S.lite, bars, cards: cards(t), nowS: t, off: S.off, last: lastTimes(t), pause: pauseFrom(S.ts, t), ntTruth: D.ntTruth });   // day-nttruth: NinjaTrader's word per account (nqdesk)
 }
 
 // ------------------------------------------------------------------------------------------------ draw
@@ -165,10 +173,12 @@ function drawAccounts(M) {
     c.appendChild(kv(a.stage === 'Funded' ? 'Profit (MFFU)' : 'Balance', a.balance));
     c.appendChild(kv('Room left', a.room)); if (a.roomNote) { const rn = el('p', 'lv-ntdiff', a.roomNote); rn.dataset.open = '1'; c.appendChild(rn); } c.appendChild(bar(a.roomLvl === 'none' ? '' : a.roomLvl, a.roomFrac));   // find-site-openroom
     c.appendChild(kv(a.goal.label === 'To first payout' ? 'To payout' : a.goal.label, a.goal.text)); c.appendChild(bar('goal', a.goal.frac));
-    const f = el('div', 'lv-af'), chip = el('span', 'lv-chip', a.real ? `cash ${a.real.at.replace(' ET', '')}` : a.ageText.replace(/^PC /, '')); chip.dataset.level = M.health.rest || a.real || !a.has ? 'idle' : a.ageLvl;
+    const f = el('div', 'lv-af'), chip = el('span', 'lv-chip', a.real ? (a.real.last ? 'last report' : `cash ${a.real.at.replace(' ET', '')}`) : a.ageText.replace(/^PC /, '')); chip.dataset.level = M.health.rest || a.real || !a.has ? 'idle' : a.ageLvl;
     f.append(chip, el('small', null, a.bots)); c.appendChild(f);
     box.appendChild(c);
   }
+  const lr = M.accounts.filter((a) => a.real && a.real.last).map((a) => a.real.t), ln = $('acctLast'); ln.hidden = !lr.length;
+  if (lr.length) ln.textContent = `From the last PC report, ${window.HQ_CORE.dayText(window.HQ_CORE.etDate(Math.min(...lr)), true)} ${window.HQ_CORE.clock(Math.min(...lr))} ET.`;
   const armed = M.accounts.filter((a) => a.state === 'armed').length;
   $('acctSum').textContent = M.health.paused ? `${M.accounts.length} accounts · paused until ${M.health.paused.label}` : M.accounts.every((a) => a.state === 'unknown') ? `${M.accounts.length} accounts` : `${armed} of ${M.accounts.length} armed`;
 }
@@ -366,8 +376,8 @@ function render() {
 async function load(first, force) {
   if (first) {
     getJSON('../pc_off.json').then((o) => { if (o && Array.isArray(o.days)) { S.off = o.days; render(); } });
-    const [home, biz, payday] = await Promise.all([getJSON('../home.json'), getJSON('../business/accounts.json'), getJSON('../business/payday.json')]);
-    S.home = home; S.biz = biz; S.payday = payday;
+    const [home, biz, payday, board, ts] = await Promise.all([getJSON('../home.json'), getJSON('../business/accounts.json'), getJSON('../business/payday.json'), getJSON('../board/board.json'), getJSON('../renaissance/trading_state.json')]);
+    S.board = board; S.ts = ts; S.home = home; S.biz = biz; S.payday = payday;
     render();
   }
   const wantBars = first || Date.now() - S.barsAt > BARS_MS - 1000;

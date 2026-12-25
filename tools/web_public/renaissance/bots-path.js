@@ -58,12 +58,22 @@ function rules(key, lite, nowS) {
   return { list: m.flow.map((f) => { const p = PLAIN[key === 'lit' ? f.key : ''] || [f.label, f.rule]; return { id: f.key, label: p[0], say: p[1], rule: f.rule, state: f.state, saw: f.value || '' }; }), other: '' };
 }
 
-export function path(key, lite, nowS, offDays) {
+/** the pause he decided, in dates (trading_state.json), for the hours the PC cannot say it itself: {until, label, ka} while it runs, else null */
+export function pauseFrom(state, nowS) {
+  const p = isObj(state) && isObj(state.pause) ? state.pause : {}, day = etDay(nowS), ymd = /^\d{4}-\d\d-\d\d$/;
+  if (!ymd.test(String(p.until)) || (p.from && !ymd.test(String(p.from))) || day < String(p.from || '') || day >= p.until) return null;
+  const d = new Date(p.until + 'T17:00:00Z');
+  return { until: Date.parse(p.until + 'T05:00:00Z') / 1000, label: d.toLocaleDateString('en-US', { timeZone: 'America/New_York', weekday: 'short', month: 'short', day: 'numeric' }).replace(',', ''), ka: p.keepalive === true };
+}
+
+/** state = trading_state.json (optional). A pause nobody can confirm is "not known", never passed. */
+export function path(key, lite, nowS, offDays, state) {
   const planned = Array.isArray(offDays) && offDays.map(String).includes(etDay(nowS));
   const L = isObj(lite) ? lite : planned ? {} : null, paper = key === 'poseidon';
   const strat = rules(key, L || {}, nowS);
   if (!L) {
-    return { tone: 'none', at: -1, head: 'No report from the PC yet', sub: 'The checks fill in when the PC posts.',
+    const p = paper ? null : pauseFrom(state, nowS);
+    return { tone: 'none', at: -1, head: 'No report from the PC yet', sub: p ? `No new trades until ${p.label}, your call.` : 'The checks fill in when the PC posts.',
       gates: [{ id: 'pc', label: 'The PC is on', say: 'Nothing heard on this phone yet', state: 'wait', saw: '' }, ...strat.list.map((g) => ({ ...g, state: 'wait', saw: '' }))] };
   }
   const rep = isObj(L.reporter) ? L.reporter : {}, pc = isObj(L.pc) ? L.pc : {};
@@ -71,7 +81,7 @@ export function path(key, lite, nowS, offDays) {
   const off = planned;
   const pcOk = age !== null && age <= QUIET_S;
   const run = isObj(L.pc_verdict) && L.pc_verdict.code === 'DOWN' ? false : typeof pc.running === 'boolean' ? pc.running : null;   // the PC's own verdict first
-  const ep = isObj(L.ep) && num(L.ep.until) !== null && nowS < L.ep.until ? L.ep : null;
+  const ep = isObj(L.ep) && num(L.ep.until) !== null && nowS < L.ep.until ? L.ep : pcOk || paper ? null : pauseFrom(state, nowS);   // a talking PC knows better
   const until = ep ? String(ep.label || 'the date you set').slice(0, 30) : '';
   const lane = Array.isArray((isObj(L.ar) ? L.ar : {})[LANE[key]]) ? L.ar[LANE[key]] : null;
   const g = [];
@@ -80,7 +90,7 @@ export function path(key, lite, nowS, offDays) {
   g.push({ id: 'bot', label: 'The bot is running', ok: !pcOk ? null : run, saw: '',
     say: !pcOk ? 'Known again when the PC is on' : run === null ? 'The PC did not say' : run ? 'Running' : off ? 'Off today, your choice' : 'Stopped' });
   if (!paper) {
-    g.push({ id: 'pause', label: 'New trades are allowed', ok: !ep, saw: '', say: ep ? `Paused until ${until}, your call` : 'No pause is set' });
+    g.push({ id: 'pause', label: 'New trades are allowed', ok: ep ? false : pcOk ? true : null, saw: '', say: ep ? `Paused until ${until}, your call` : pcOk ? 'No pause is set' : 'Not known until the PC is on' });
     g.push({ id: 'lane', label: `${NAME[key][0].toUpperCase()}${NAME[key].slice(1)} switched on`, ok: !pcOk || !lane ? null : !!(lane[0] && lane[1]), saw: '',
       say: !pcOk ? 'Known again when the PC is on' : !lane ? 'The PC did not say' : lane[0] && lane[1] ? 'On' : 'Off' });
   }
@@ -234,8 +244,12 @@ export function mount(host, opts) {
   return { update, destroy() { view.stop(); tm.forEach(clearTimeout); if (ro) ro.disconnect(); mo.disconnect(); host.textContent = ''; } };
 }
 
+/** trading_state.json, or null when it cannot be read */
+export async function tradingState() {
+  try { const r = await fetch(new URL('trading_state.json', import.meta.url).href, { cache: 'no-cache' }); return r.ok ? await r.json() : null; } catch (_) { return null; }
+}
 /** the owner's planned PC-off days (pc_off.json); none when it cannot be read */
 export async function offDays() {
   try { const r = await fetch(new URL('../pc_off.json', import.meta.url).href + '?t=' + Math.floor(Date.now() / 60000), { cache: 'no-store' }); const j = r.ok ? await r.json() : null; return j && Array.isArray(j.days) ? j.days : []; } catch (_) { return []; }
 }
-if (typeof window !== 'undefined') { window.BOTS_PATH = { path, mount, offDays }; try { window.dispatchEvent(new Event('bots-path')); } catch (_) { /* */ } }
+if (typeof window !== 'undefined') { window.BOTS_PATH = { path, mount, offDays, pauseFrom, tradingState }; try { window.dispatchEvent(new Event('bots-path')); } catch (_) { /* */ } }
