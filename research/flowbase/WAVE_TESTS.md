@@ -59,16 +59,16 @@ A test that stands is a real pattern in its own market, not an NQ edge after cos
 | b-stops | F2-31 | touch 2+ rec30 | 0.0498 | 0.608 | 5801 | 0.0167 |
 | d-nqflow | hour 10 / TOUCH | cell | 0.05478 | 0.655 | 30 | 66.7% continue |
 | d-leadlag | d-leadlag-t13 | Q3 ES jump | 0.05749 | 0.674 | 258 | ES 4t delay 1ms hold 1s: before costs 1.344 USD; net -2.5628 USD |
-| d-nqbook | d-nqbook-T14 | 5 signed trades 10s | 0.0632 | 0.698 | 2613 | -0.936 pts gross (5 signed trades 10s, 60s) |
-| m-futures | m-futures-B-COM-S06 | OFI | 0.06324 | 0.698 | 5004 | -0.387 bp gross |
-| k-options | R4 | rule | 0.0647 | 0.698 | 699 | $15943 all years; p = larger of placebo side 0.0647 and time 0.005 |
-| a-reader | H7 | arguing both sides first makes it better | 0.06485 | 0.698 | 600 | 0.00107 |
-| m-futures | m-futures-A-COM-A1-5m | OFI | 0.06648 | 0.698 | 106857 | 0.231 bp gross |
-| d-nqbook | d-nqbook-T29 | 10 iceberg refills 60s | 0.0682 | 0.698 | 3068 | 1.488 pts gross (10 iceberg refills 60s, 60s) |
-| d-nqbook | d-nqbook-T05 | 2 depth imbalance 10 levels | 0.0685 | 0.698 | 2383 | 0.935 pts gross (2 depth imbalance 10 levels, 60s) |
-| m-futures | m-futures-A-IDX-A5-15m | ABSORPTION | 0.06865 | 0.698 | 360 | 2.28 bp gross |
-| b-stops | F1-14 | AS rec30 | 0.0704 | 0.704 | 1839 | -0.0328 |
-| k-options | Q4 | primary | 0.0722 | 0.71 | 1290 | -8.4 bp per sd |
+| d-nqbook | d-nqbook-T14 | 5 signed trades 10s | 0.0632 | 0.71 | 2613 | -0.936 pts gross (5 signed trades 10s, 60s) |
+| m-futures | m-futures-B-COM-S06 | OFI | 0.06324 | 0.71 | 5004 | -0.387 bp gross |
+| k-options | R4 | rule | 0.0647 | 0.71 | 699 | $15943 all years; p = larger of placebo side 0.0647 and time 0.005 |
+| m-futures | m-futures-A-COM-A1-5m | OFI | 0.06648 | 0.71 | 106857 | 0.231 bp gross |
+| d-nqbook | d-nqbook-T29 | 10 iceberg refills 60s | 0.0682 | 0.71 | 3068 | 1.488 pts gross (10 iceberg refills 60s, 60s) |
+| d-nqbook | d-nqbook-T05 | 2 depth imbalance 10 levels | 0.0685 | 0.71 | 2383 | 0.935 pts gross (2 depth imbalance 10 levels, 60s) |
+| m-futures | m-futures-A-IDX-A5-15m | ABSORPTION | 0.06865 | 0.71 | 360 | 2.28 bp gross |
+| b-stops | F1-14 | AS rec30 | 0.0704 | 0.716 | 1839 | -0.0328 |
+| k-options | Q4 | primary | 0.0722 | 0.717 | 1290 | -8.4 bp per sd |
+| a-reader | a-reader-H7 | a-reader arguing both sides helps | 0.0729 | 0.717 | 600 | +0.0011 Brier gain |
 | b-stops | F1-12 | ON retake | 0.074 | 0.717 | 1154 | -0.0714 |
 | m-futures | m-futures-A-COM-A7-60m | LARGE | 0.07761 | 0.74 | 61773 | 1.31 bp gross |
 | m-futures | m-futures-B-COM-S07 | BOOK | 0.08014 | 0.752 | 816 | -1.35 bp gross |
@@ -101,7 +101,7 @@ A test that stands is a real pattern in its own market, not an NQ edge after cos
 | m-futures | m-futures-A-COM-A2-15m | BOOK | 0.1304 | 0.865 | 85374 | 0.134 bp gross |
 | d-nqbook | d-nqbook-T18 | 6 signed trades 60s | 0.1347 | 0.884 | 2531 | 3.747 pts gross (6 signed trades 60s, 300s) |
 | m-futures | m-futures-A-COM-A6-15m | EXHAUSTION | 0.1379 | 0.895 | 2812 | -0.969 bp gross |
-| a-reader | H3 | the guide makes it better | 0.1394 | 0.895 | 600 | 0.00124 |
+| a-reader | a-reader-H3 | a-reader guide helps | 0.1394 | 0.895 | 600 | +0.0012 Brier gain |
 | m-futures | m-futures-A-COM-A1-15m | OFI | 0.143 | 0.909 | 100344 | 0.426 bp gross |
 | k-pros | T1a_lowrvol_eff | pros-rules | 0.1475 | 0.928 | 13970 | A -0.0133; B -0.0137; worse p of the two |
 | k-options | Q3 | primary | 0.156 | 0.964 | 1248 | -8.0 bp per sd |
