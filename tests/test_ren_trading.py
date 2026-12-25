@@ -322,8 +322,8 @@ def node_part():
     k = o["k7"]
     check("b. 7-day clocks: a stopped bot's post never moves ATLAS's last trade (practice), it only fills in an account the week file lacks; the hidden slot is never listed; soonest first; Monday = the only market day (Fri 12-25 is shut)",
           k["prac"] == [["atlas", "2026-12-21", 3, 1], ["rapid", "2026-12-21", 3, 1], ["lit", "2026-12-22", 4, 2], ["rapid2", "2026-12-22", 4, 2]] and ["atlas", "2026-12-24"] in k["live"], k)
-    check("b. the countdown says dates and facts: '2 accounts: last day Mon Dec 28', 3 days, who, needs the bot on; last day = Today (amber); past = says so (red); no clock = says so",
-          k["a"]["head"] == "2 accounts: last day Mon Dec 28" and k["a"]["big"] == "3" and k["a"]["sub"] == "ATLAS 25K, Rapid EOD 25K. Needs the bot on before 3:15 PM ET." and k["a"]["lvl"] == "ok" and k["a"]["note"] == "Mon Dec 28 is the only market day left for ATLAS 25K and Rapid EOD 25K."
+    check("b. the countdown says dates and facts: '2 accounts need a trade by Mon Dec 28', 3 days, who, needs the bot on; last day = Today; past = says so; no clock = says so",
+          k["a"]["head"] == "2 accounts need a trade by Mon Dec 28" and k["a"]["big"] == "3" and k["a"]["sub"] == "ATLAS 25K, Rapid EOD 25K. Needs the bot on before 3:15 PM ET." and k["a"]["lvl"] == "ok" and k["a"]["note"] == "Mon Dec 28 is the only market day left for ATLAS 25K and Rapid EOD 25K."
           and k["by"] == ["Needs the bot on before 3:15 PM ET."] + ["Needs the bot on."] * 3 and k["today"]["big"] == "Today" and k["today"]["lvl"] == "warn" and k["past"]["lvl"] == "bad" and "were up Thu Dec 24" in k["past"]["head"] and k["none"]["lvl"] == "none", k)
     check("b. room in losing trades: the account's own last three real stops ($94.57 on average) -> $274 = about 2; no stops or no room = nothing said; more than 3 = nothing said",
           o["loss"] == [2, None, None, "Room for about 2 losing trades", "Room for less than 1 losing trade", ""], o["loss"])

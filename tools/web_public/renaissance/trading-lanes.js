@@ -44,7 +44,7 @@ export function aliveOf(clocks, nowS, bot) {
   const f = clocks[0], due = clocks.filter((c) => c.hard === f.hard), who = list(due.map((c) => nameOf(c.key, bot)));
   if (f.left < 0) return { head: `${who}: 7 days were up ${dayWord(f.hard)}`, sub: 'No newer trade is in the report. The MFFU center has the account.', big: '', unit: '', lvl: 'bad', note: '' };
   const one = f.sessions === 1 && f.left > 0 ? `${dayWord(f.hard)} is the only market day left for ${who}.` : '';
-  return { head: `${due.length === 1 ? '1 account' : due.length + ' accounts'}: last day ${dayWord(f.hard)}`, sub: `${due.map((c) => nameOf(c.key, bot)).join(', ')}. ${botOnBy(f.hard)}`, big: f.left === 0 ? 'Today' : String(f.left), unit: f.left === 0 ? '' : f.left === 1 ? 'day' : 'days', lvl: f.left <= 1 ? 'warn' : 'ok', note: one };
+  return { head: `${due.length === 1 ? '1 account needs' : due.length + ' accounts need'} a trade by ${dayWord(f.hard)}`, sub: `${due.map((c) => nameOf(c.key, bot)).join(', ')}. ${botOnBy(f.hard)}`, big: f.left === 0 ? 'Today' : String(f.left), unit: f.left === 0 ? '' : f.left === 1 ? 'day' : 'days', lvl: f.left <= 1 ? 'warn' : 'ok', note: one };
 }
 export function lanesOf(m, board, nowS, bot) {
   const now = num(nowS) || Date.now() / 1000, rows = {}, out = [];
@@ -66,7 +66,8 @@ const say = (e, s) => { if (e && e.textContent !== s) e.textContent = s; };
 /** the calendar: one row per account, a bar of light from its last trade to its last day; today is the bright column, shut days are dim */
 export function paintAlive(clocks, nowS, bot, src) {
   const A = aliveOf(clocks, nowS, bot), go = $('trNext'); if (!go) return;
-  go.dataset.lvl = A.lvl; say($('trHead'), A.head); say($('trSub'), String(A.sub || '').replace('. Needs the bot', '.\nNeeds the bot')); say($('trBig'), A.big); say($('trUnit'), A.unit); say($('trNote'), A.note); $('trNote').hidden = !A.note;
+  go.dataset.lvl = A.lvl; if (clocks.length && clocks[0].left <= 3) delete go.dataset.tone; else go.dataset.tone = 'calm';      /* close = the filled accent, as on every home */
+  say($('trHead'), A.head); say($('trSub'), String(A.sub || '').replace('. Needs the bot', '.\nNeeds the bot')); say($('trBig'), A.big); say($('trUnit'), A.unit); say($('trNote'), A.note); $('trNote').hidden = !A.note;
   say($('trSrc'), src || ''); const cal = $('trCal'), today = etParts(nowS).ymd, ok = clocks.filter((c) => c.left >= 0), sig = JSON.stringify([clocks, today, bot]); if (cal.dataset.sig === sig) return; cal.dataset.sig = sig; cal.textContent = '';
   cal.closest('details').hidden = !ok.length; if (!ok.length) return;
   const end = ok[ok.length - 1].hard; let from = ok.map((c) => c.last || add(c.hard, -7)).sort()[0]; if (gap(from, end) > 10) from = add(end, -10);
