@@ -3,10 +3,10 @@
 
 /* 05: the six walls (distance + how often a wall like it was hit). A big screen shows the list; a phone reads it in the 3D labels. */
 .lq-walls { display: none; margin: 10px 0 0; padding: 10px 0 0; border-top: 1px solid var(--hub-hair); }
-.lq-walls-k { margin: 0 0 6px; font: 500 9px/13px var(--hub-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--hub-dim); }
+.lq-walls-k { margin: 0 0 6px; font: 500 13px/18px var(--hub-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--hub-dim); }
 .lq-walls ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1.1fr) auto minmax(0, 1.3fr); column-gap: 10px; row-gap: 3px; }
 .lq-walls li { display: contents; }
-.lq-walls li b, .lq-walls li span, .lq-walls li em { font: 500 12px/18px var(--hub-mono); font-style: normal; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lq-walls li b, .lq-walls li span, .lq-walls li em { font: 500 13px/18px var(--hub-mono); font-style: normal; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lq-walls li b { font-weight: 600; }
 .lq-walls li span { text-align: right; color: var(--hub-ink); }
 .lq-walls li em { color: var(--hub-dim); }
@@ -20,14 +20,16 @@
 /* 06: three plain facts (next-day range, flip line, streak) under the reading */
 .gm-facts { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 4px; }
 .gm-facts li { display: grid; grid-template-columns: 7.2em minmax(0, 1fr); column-gap: 10px; align-items: baseline; }
-.gm-facts li > span { font: 500 9px/14px var(--hub-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--hub-dim); }
-.gm-facts li > p { margin: 0; font: 500 12px/17px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--hub-dim); min-width: 0; }
+.gm-facts li > span { font: 500 13px/18px var(--hub-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--hub-dim); }
+.gm-facts li > p { margin: 0; font: 500 13px/18px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--hub-dim); min-width: 0; }
 .gm-facts li > p b { font: 600 13px/17px var(--hub-mono); letter-spacing: -.02em; color: var(--hub-acc-ink); font-variant-numeric: tabular-nums; margin-right: 4px; }
 .gm-facts li.is-warn > p b { color: #FF7A3D; }
 :where(:root[data-theme="light"]) .gm-facts li.is-warn > p b { color: #B4410E; }
 .gm-old { color: #FF9A5C; }
 :where(:root[data-theme="light"]) .gm-old { color: #B4410E; }
-@media (max-height: 700px) { .gm-facts li > p { font-size: 11px; line-height: 15px; } }
+@media (max-height: 700px) { .gm-facts li > p { font-size: 13px; line-height: 15px; } }
 .gm-facts li { grid-template-columns: 78px minmax(0, 1fr); }
 /* a phone: the facts say what the 'how to read' caption said, so the caption steps aside for the 3D view */
-@media (max-width: 899px) { body.has-facts .hub-cap { display: none !important; } }
+@media (max-width: 899px) { body.has-facts:not(.has-fold) .hub-cap { display: none !important; } }
+
+.gm-facts li > span, .lq-walls-k { letter-spacing: 0; text-transform: none; } .gm-facts { gap: 8px; }

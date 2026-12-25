@@ -253,6 +253,9 @@ def browser():
                 except Exception:
                     pass
                 pg.wait_for_timeout(1500)
+                if pg.evaluate("() => { const m = document.querySelector('.hub-more'); return !!(m && m.offsetHeight); }"):   # team-1225: the strip is a row of the open sheet
+                    pg.click(".hub-more")
+                    pg.wait_for_timeout(500)
                 r = pg.evaluate("""() => { const a = document.querySelector('.hub-scout'), o = document.querySelector('.hub-one');
                     return { one: o ? o.innerText : '', oneVis: !!(o && o.offsetHeight), scout: a ? a.innerText : '', href: a ? a.getAttribute('href') : '',
                              sv: !!(a && a.offsetHeight), picks: (HUB.pickables ? HUB.pickables() : []), scrub: !!document.querySelector('.hub-scrub input') }; }""")
@@ -283,6 +286,9 @@ def browser():
                 except Exception:
                     pass
                 pg.wait_for_timeout(1200)
+                if pg.evaluate("() => { const m = document.querySelector('.hub-more'); return !!(m && m.offsetHeight); }"):   # team-1225: the strip is a row of the open sheet
+                    pg.click(".hub-more")
+                    pg.wait_for_timeout(500)
                 r = pg.evaluate("""() => { const a = document.querySelector('a.hub-scout'), o = document.querySelector('.hub-one');
                     return { one: o ? o.innerText : '', oneVis: !!(o && o.offsetHeight), scout: a ? a.innerText : '', href: a ? a.getAttribute('href') : '',
                              sv: !!(a && a.offsetHeight) }; }""")

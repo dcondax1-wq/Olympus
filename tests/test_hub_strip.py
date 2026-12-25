@@ -149,7 +149,7 @@ RECTS = """() => {
   const own = [...document.querySelectorAll('.hub-back, .thm-slot, a.hub-scout, .hub-scrub, .hub-nav, #crHud button, #crHud .cr-pill, .cr-hud')]
     .filter((e) => !(s && s.contains(e))).map((e) => ({ k: e.className || e.id, r: R(e) })).filter((x) => x.r);
   return { strip: R(s), card: R(card), inCard: !!(card && s && card.contains(s)), top: R(document.querySelector('.hub-top')),
-    scout: R(document.querySelector('a.hub-scout')), scoutIn: !!document.querySelector('.hub-card a.hub-scout'), own, text: s ? s.innerText : '', state: window.HUB_STRIP || null,
+    scout: card && card.querySelector('a.hub-scout') ? null : R(document.querySelector('a.hub-scout')), own,   /* team-1225: on a phone it is a row of the sheet */ text: s ? s.innerText : '', state: window.HUB_STRIP || null,
     right: document.querySelector('.hub-right') ? document.querySelector('.hub-right').innerText : '',
     means: (() => { const m = document.querySelector('.hub-means'); return m ? { t: m.innerText, vis: !!m.offsetHeight } : null; })(),
     sw: document.documentElement.scrollWidth, vw: innerWidth };
@@ -200,16 +200,21 @@ def browser():
                     except Exception:
                         pass
                     pg.wait_for_timeout(1500 if hub != "scout" else 2500)
+                    tag = "%s (%s)" % (hub, nm)
+                    if hub != "scout" and nm.startswith("phone"):     # team-1225: the sheet starts folded (title, number, one sentence); More opens the rest
+                        f = pg.evaluate("() => { const c = document.querySelector('.hub-card'), o = document.querySelector('.hub-one'), m = document.querySelector('.hub-more'), b = c.getBoundingClientRect(); return { h: b.height, one: !!(o && o.offsetHeight), more: m ? m.innerText.trim() + m.getAttribute('aria-expanded') : '', mh: m ? m.offsetHeight : 0 }; }")
+                        check(tag + ": folded sheet: under half the screen, the one sentence, a 44 px More button", f["h"] < 874 * 0.5 and f["one"] and f["more"] == "Morefalse" and f["mh"] >= 44, f)
+                        pg.click(".hub-more")
+                        pg.wait_for_timeout(600)
                     r = pg.evaluate(RECTS)
                     st = r["state"] or {}
-                    tag = "%s (%s)" % (hub, nm)
                     check(tag + ": strip shown with a freshness state", r["strip"] and st.get("fresh") in ("fresh", "aging", "stale", "closed", "none"), st)
                     if hub == "scout":
                         check(tag + ": the Scout's strip sits in its top bar", r["top"] and r["strip"] and r["strip"]["t"] >= r["top"]["t"] - 1 and r["strip"]["b"] <= r["top"]["b"] + 1, r)
                     else:
                         check(tag + ": strip at the top of the plain-words card", r["inCard"], r)
                         check(tag + ": the card stays below the top bar and the Scout strip", r["card"] and r["top"] and r["card"]["t"] >= r["top"]["b"] - 1
-                              and (r["scoutIn"] or not overlap(r["card"], r["scout"])), (r["card"], r["top"], r["scout"]))   # PC: side by side is fine
+                              and not overlap(r["card"], r["scout"]), (r["card"], r["top"], r["scout"]))   # PC: side by side is fine
                     hit = [o["k"] for o in r["own"] if overlap(r["strip"], o["r"])]
                     check(tag + ": strip covers none of the hub's own controls", not hit, hit)
                     if hub in GRADED and st.get("right"):
@@ -222,9 +227,6 @@ def browser():
                     check(tag + ": no $ / account word / bot name in the strip", not bad, bad.group(0) if bad else "")
                     check(tag + ": no sideways scroll", r["sw"] <= r["vw"] + 1, r["sw"])
                     if hub in GRADED and st.get("right") and nm == "phone dark":
-                        fold = pg.query_selector(".hub-card.is-peek .fk-open")      # team wave 12-25: on five hubs the chip sits inside 'More'
-                        if fold:
-                            fold.click()
                         pg.click(".hub-right")
                         pg.wait_for_timeout(200)
                         lt = pg.evaluate("() => { const l = document.querySelector('.hub-right-list'); return l && !l.hidden ? l.innerText : ''; }")

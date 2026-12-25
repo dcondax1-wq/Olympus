@@ -12,7 +12,7 @@
  * team wave 12-25 (t-hubs-a): every wall is a glass dish on one steel rod. A pool that is still full holds real liquid (it reflects the
  * room, bends light into caustics, ripples when price is near); when price has swept it the dish drains and stands empty. Price is a pearl
  * on the rod and lights the dishes near it. The particle pools, sparks and pulsing are gone. */
-import { boot, json, maybe, put, H, THREE } from './hubs.js?v=7';
+import { boot, json, maybe, put, H, THREE } from './hubs.js?v=8';
 import { GLSL, NOISE, noiseTile, WVERT, polish, lines, segs, filmed, sheet } from './filmkit.js?v=1';
 
 const esc = (x) => String(x == null ? '' : x).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -297,12 +297,12 @@ const hub = {
       const dpts = new THREE.Points(dg, drift); dpts.frustumCulled = false; scene.add(dpts);
     }
 
-    /* the replay: Asia -> London -> New York. rp = the bar shown (-1 = now); play walks the session in ~14 s and returns to now */
-    let rp = -1, playing = false, rpF = 0, lastShown = -2;
-    const sc = nb > 2 && ctx.scrub ? ctx.scrub({ label: 'Replay the session', n: nb, value: nb - 1,
+    /* the replay: Asia -> London -> New York. rp = the bar shown (-1 = now); play walks the session in 6 s and returns to now */
+    let rp = -1, lastShown = -2;
+    const sc = nb > 2 && ctx.scrub ? ctx.scrub({ label: 'Replay the session', walk: true, n: nb, value: nb - 1,
       fmt: (k) => { const b = bars[k]; return phaseOf(b.m)[2] + ' ' + hhmm(b.m); },
-      on: (k, held) => { if (held) { rp = k; playing = false; } else { playing = true; rpF = 0; rp = 0; } if (ctx.redraw) ctx.redraw(); } }) : null;
-    if (W0.HUB) W0.HUB.replay = (k) => { rp = k < 0 ? -1 : Math.min(nb - 1, k | 0); playing = false; if (sc && rp >= 0) sc.value(rp); if (ctx.redraw) ctx.redraw(); return rp; };
+      on: (k, held) => { rp = held ? k : -1; if (ctx.redraw) ctx.redraw(); } }) : null;
+    if (W0.HUB) W0.HUB.replay = (k) => { rp = k < 0 ? -1 : Math.min(nb - 1, k | 0); if (sc && rp >= 0) sc.value(rp); if (ctx.redraw) ctx.redraw(); return rp; };
 
     return filmed({
       scene, camera, target: new THREE.Vector3(0, (yTop + yBot) / 2, 0), tags, picks,
@@ -310,7 +310,6 @@ const hub = {
       resize: (w, h, dpr) => { if (drift) drift.uniforms.uPR.value = dpr * Math.min(1, h / 900); },
       update(t, dt, cam) {
         U.uT.value = t; U.uA.value = H.ease(t / 1.5);
-        if (playing && dt) { rpF += dt * nb / 14; rp = Math.floor(rpF); if (rp >= nb) { playing = false; rp = -1; if (sc) sc.value(nb - 1); } else if (sc) sc.value(rp); }
         const live = rp < 0, k = live ? nb - 1 : rp, px = live || !nb ? price : bars[k].c, y = Y(px);
         orb.position.y = halo.position.y = PY.value = y; priceTag.p.y = y + 0.55;
         if (k !== lastShown) { lastShown = k; priceI.textContent = live || !nb ? H.pts(price) : H.pts(px) + ' · ' + phaseOf(bars[k].m)[2] + ' ' + hhmm(bars[k].m); priceTag.w = null; }

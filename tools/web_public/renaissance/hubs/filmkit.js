@@ -96,37 +96,15 @@ export function segs(p, close) { const n = p.length / 3, k = close ? n : n - 1, 
 
 /* ---- the page ---- */
 const phoneW = () => innerWidth < 900;
-let peekTop = 0, built = false, resort = null;      // built: the scene has put its slider in front of the stats, so they may move too
-/** the free picture area on a phone: from under the top bar to the top of the folded sheet */
-function area() {
-  const c = DOC.querySelector('.hub-card'), h = innerHeight || 1, y0 = 64;
-  if (c && c.classList.contains('is-peek')) peekTop = c.getBoundingClientRect().top;
-  const y1 = Math.max(y0 + 160, (peekTop || h * 0.66) - 8);
-  return { h, y0, y1 };
-}
-/** frame an object of half width hw and half height hh (world units, as seen) into the free area */
-function framing(built, dist, hw, hh) {
-  const cam = built.camera, tv = Math.tan((cam.fov * Math.PI) / 360);
-  built.fit = (a) => {
-    if (!phoneW()) return Math.max(hh / (tv * 0.84), hw / (tv * a * 0.92 * (1 - side() / innerWidth))) / dist;
-    const r = area(); return Math.max(hh / (tv * ((r.y1 - r.y0) / r.h)), hw / (tv * a * 0.95)) / dist;
-  };
-  /* a wide screen: the sheet stands on the left, so the picture is centred in the free part beside it */
-  const side = () => { const e = DOC.querySelector('.hub-card'); return e ? Math.min(innerWidth * 0.6, e.getBoundingClientRect().right) : 0; };
-  const clear = cam.clearViewOffset.bind(cam); cam.clearViewOffset = () => { if (phoneW()) clear(); else cam.setViewOffset(innerWidth, innerHeight, -side() / 2, 0, innerWidth, innerHeight); };
-  let lh = 0, lw = 0, fk = 1; const f0 = built.fit; built.fit = (a) => { if (lw !== innerWidth || lh !== innerHeight || built.refit) { lw = innerWidth; lh = innerHeight; built.refit = false; fk = f0(a); } return fk; };
-  built.shift = () => { built.refit = true; if (!phoneW()) return 0; const r = area(); return Math.max(-0.1, Math.min(0.3, 0.5 - (r.y0 + r.y1) / 2 / r.h)); };
-}
-
 let allTags = false;
 export const labelsOn = () => allTags;
 /** wrap a scene's return value: sharp-line viewport, framing, and the calm label set (g.key shows always, the rest with 'Labels') */
 export function filmed(B, o) {
-  built = true; if (resort) resort();
+  const one = DOC.querySelector('.hub-card > .hub-one'), sl = DOC.querySelector('.hub-card > .hub-scrub'); if (one && sl) one.after(sl);      // the slider stays under the sentence, folded or open
   return wrap(B, o);
 }
 function wrap(built, o) {
-  if (o.hw) framing(built, o.dist, o.hw, o.hh);
+  if (o.hw) built.frame = { w: o.hw / 0.95, h: o.hh * 1.04, dist0: o.dist };          // hubs.js fits and centres it in the room the sheet leaves
   const rs = built.resize, up = built.update;
   built.resize = (w, h, dpr) => { VP.value.set(w, h); DPR.value = dpr; if (rs) rs(w, h, dpr); };
   built.update = (t, dt, cam) => { up(t, dt, cam); if (!allTags) for (const g of built.tags || []) if (!g.key) g.hide = true; };
@@ -140,39 +118,9 @@ function labelsButton(redraw) {
   sh.appendChild(b);
 }
 
-/** fold the sheet; full = the longer line that used to sit under the title (kept, inside 'More') */
+/** the longer line that used to sit under the title: kept, with the other words behind More (hubs.js folds the sheet) */
 export function sheet(full) {
-  const c = DOC.querySelector('.hub-card'); if (!c || c.querySelector('.fk-more')) return;
-  const row = c.querySelector('.hub-row'), nav = c.querySelector('.hub-nav');
-  const head = DOC.createElement('button'); head.type = 'button'; head.className = 'fk-open'; head.setAttribute('aria-expanded', 'false');
-  head.innerHTML = '<span>More</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>';
-  const more = DOC.createElement('div'); more.className = 'fk-more'; more.id = 'fkMore'; head.setAttribute('aria-controls', 'fkMore');
-  if (full) { const p = DOC.createElement('p'); p.className = 'fk-full'; p.textContent = full; more.appendChild(p); }
-  c.insertBefore(more, nav); nav.insertBefore(head, nav.lastElementChild); const dots = nav.querySelector('.hub-dots'); if (dots) dots.hidden = true;
-  /* everything but the title, the sentence, the slider and the hub arrows lives in 'More', also what arrives later (Scout, freshness) */
-  const keep = (e) => (!built && e.classList.contains('hub-stats')) || e === row || e === nav || e === more || e.classList.contains('hub-one') || e.classList.contains('hub-scrub');
-  const sort = () => {
-    for (const e of [...c.children]) if (!keep(e)) more.appendChild(e);
-    const s = DOC.querySelector('body > a.hub-scout'); if (s) more.appendChild(s);
-    const one = c.querySelector(':scope > .hub-one'), scr = c.querySelector(':scope > .hub-scrub');
-    if (one && one.previousElementSibling !== row) c.insertBefore(one, row.nextSibling);
-    if (scr && scr.nextElementSibling !== more) c.insertBefore(scr, more);
-    DOC.body.classList.remove('has-scout');
-  };
-  const set = (open) => {
-    const peek = phoneW() && !open; c.classList.toggle('is-peek', peek); more.inert = peek; head.setAttribute('aria-expanded', String(!peek));
-    head.querySelector('span').textContent = peek ? 'More' : 'Less'; if (peek) c.scrollTop = 0; DOC.body.classList.toggle('fk-isopen', !peek && phoneW());
-  };
-  let ph = phoneW();
-  head.addEventListener('click', () => set(c.classList.contains('is-peek')));
-  addEventListener('resize', () => { if (ph !== phoneW()) { ph = phoneW(); set(false); } });
-  /* a swipe on the title row: up opens, down folds */
-  let y = null; row.addEventListener('pointerdown', (e) => { y = e.clientY; try { row.setPointerCapture(e.pointerId); } catch (x) { /* the swipe still works inside the row */ } }); row.addEventListener('pointerup', (e) => { if (y != null && Math.abs(e.clientY - y) > 24) set(e.clientY < y); y = null; }); row.addEventListener('pointercancel', () => { y = null; });
-  row.style.touchAction = 'none';
-  resort = sort; sort(); set(false); setTimeout(() => { built = true; sort(); }, 5000); DOC.body.classList.add('fk');
-  let tick = 0; const again = () => { clearTimeout(tick); tick = setTimeout(() => dispatchEvent(new Event('resize')), 60); };
-  new MutationObserver(() => { sort(); again(); }).observe(c, { childList: true });
-  new MutationObserver(sort).observe(DOC.body, { childList: true });
-  if (DOC.fonts && DOC.fonts.ready) DOC.fonts.ready.then(again);
+  DOC.body.classList.add('fk'); const cap = DOC.querySelector('.hub-card .hub-cap'); if (!cap || !full || DOC.querySelector('.fk-full')) return;
+  const p = DOC.createElement('p'); p.className = 'fk-full'; p.textContent = full; cap.before(p);
 }
 export { H, THREE };
