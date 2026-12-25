@@ -1,0 +1,10 @@
+# The tower
+Open `index.html` from the folder. Four glass floors (1 hour, 15, 5, 1 minute) share one time scale and one price scale, so a level, a price or a moment is one straight line through the building.
+**The beam**: each floor says whether ITS last closed candle closed above or under the watched level. Floors that say the same are joined by light; where they differ the beam breaks. Tap a level to watch another one.
+**Fingers**: tap a floor or swipe up / down to move through the floors, drag = time, pinch = detail (day shape, candles, bought / sold bars inside, then numbers), hold = the same minute on all four floors, double tap = fit, bottom strip = the day.
+**States** `?s=still | tower | calm | plan | on | won | lost | breaks | wide | close | minute`, `&still` = no motion. `look.set(state)`, `look.seek(day, '10:14')`, `look.feed(day)` takes the chartdata.js shape.
+**Files**: `core.js` numbers and words (runs in node), `scene.js` WebGL2 + words layer, `app.js` page, fingers, story; `planner_core.js` + `plans.js` the planner's code and mock-ups, unedited; `data.js` + `plans.js` made by `build_data.py`.
+**Exact**: every candle, level, plan, close-up number and reader value (`node test_exact.js`, 22 random checks against the files). Tapped, dragged and pinched by `node test_hand.js`.
+**Not exact**: inside a running minute the path is drawn (only open, high, low, close are recorded). Volume by price spreads each minute evenly over its range. The two roads show how often the setup won before, not where price will go. The beam is a picture of what closed, not a tested signal.
+**Limits**: bought / sold exists only for Dec 22 and 23, day session (NQ contracts; total volume is MNQ from Oct 16 on), else grey. The 1-minute floor shows the 5-minute split. Dec 23 is recorded to 3:11 PM. Our calendar has no news for Dec 22 and 23. A 5-minute feed leaves the 1-minute floor with one candle in five.
+**Not measured**: speed on a real iPhone (no graphics card here; sharpness drops by itself if frames run late). Mock-up. Trading is off.

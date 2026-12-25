@@ -72,7 +72,7 @@
     }
 
     draw(D, X) { // D = day, X = {T, focus, beams, plan, planA, hold, seg, now}
-      if (this.lost) return; this.n = 0; const g = this.g, w = this.view; g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); g.clearRect(0, 0, this.W, this.H); this.chips = []; this.boxes = [];
+      if (this.lost) return; this.n = 0; const g = this.g, w = this.view; g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); g.clearRect(0, 0, this.W, this.H); this.chips = []; this.boxes = []; this.drawn = []; this.nums = []; this.zone = null; this.pl = null;
       const top = this.F[0].yb - this.F[0].hp, bot = this.F[3].yb + this.F[3].fh;
       // the room: a well of deep blue light behind the building
       this.dot(this.cx, mix(top, bot, .52), Math.max(this.PW * .95, (bot - top) * .62), [.05, .13, .30], .55);
@@ -108,7 +108,8 @@
         this.line(this.P2(i, -H + 1.5, this.Vp(pr.lo)), this.P2(i, -H + 1.5, this.Vp(pr.hi)), 2.4, ICE2, .75 * o); }
       // the other levels, thin
       for (const b of X.beams) if (b.l.px > w.pLo && b.l.px < w.pHi) { const v = this.Vp(b.l.px), u0 = this.U(Math.max(b.l.from, w.tL)); const base = b.k > .02 ? 0 : .22 + .16 * o; if (base) this.line(this.P2(i, u0, v), this.P2(i, H, v), 1, ICE2, base * .5, base);
-        if (b.l.taken && b.l.taken > w.tL && b.l.taken < tR && o > .3) { const q = this.P2(i, this.U(b.l.taken), v); this.ring(q, 3.6, ICE2, .8 * o); } }
+        if (b.l.taken && b.l.taken > w.tL && b.l.taken < tR && o > .3) { const q = this.P2(i, this.U(b.l.taken), v); this.ring(q, 3.6, ICE2, .8 * o); }
+        const age = b.l.taken ? (X.T - b.l.taken) / 900 : -1; if (age > 0 && age < 1 && b.k > .5 && b.l.taken > w.tL) { const q = this.P2(i, this.U(b.l.taken), v), e = 1 - (1 - age) * (1 - age); this.ring(q, 4 + 15 * e, WHT, (1 - age) * .85, Math.max(.3, F.c)); this.pool(q, 8 + 16 * e, ICE2, (1 - age) * .4, F.c); } }
       // plan behind the candles
       if (X.plan && X.planA > .01) this.plan(D, X, i);
       // fair price of the day
@@ -118,16 +119,16 @@
       const c = this.box(i, -H, H, -V2, V2); this.line(c[0], c[1], 1, ICE, .30, .30); this.line(c[0], c[3], 1, ICE, .16, .42); this.line(c[1], c[2], 1, ICE, .16, .42); this.line(c[3], c[2], 1.4, ICE2, .75); this.glow(c[3], c[2], 9, ICE, .20);
     }
     pool(q, r, c, a, sq) { for (const [u, w] of [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]) this.v(q[0] + u * r, q[1] + w * r * Math.max(.22, sq), c, a, 1, u, w, 2); }
-    ring(q, r, c, a) { let p = null; for (let k = 0; k <= 12; k++) { const t = k / 12 * Math.PI * 2, x = [q[0] + Math.cos(t) * r, q[1] + Math.sin(t) * r]; if (p) this.line(p, x, 1.2, c, a); p = x; } }
+    ring(q, r, c, a, sq = 1) { let p = null; const n = r > 8 ? 28 : 14; for (let k = 0; k <= n; k++) { const t = k / n * Math.PI * 2, x = [q[0] + Math.cos(t) * r, q[1] + Math.sin(t) * r * sq]; if (p) this.line(p, x, 1.2, c, a); p = x; } }
     candles(D, X, i, bars, bpx) {
-      const w = this.view, F = this.F[i], o = F.o, f = TFS[i], s = f * 60, tR = w.tL + w.span, inner = o > .6 && f >= 5 ? cl((bpx - 54) / 12, 0, 1) : 0, gap = bpx > 9 ? Math.max(1, bpx * .14) : bpx > 3 ? .5 : 0;
+      const w = this.view, F = this.F[i], o = F.o, f = TFS[i], s = f * 60, tR = w.tL + w.span, inner = o > .6 && f >= 5 ? cl((bpx - 27) / 2, 0, 1) : 0, gap = bpx > 9 ? cl(bpx * .14, 1, 6) : bpx > 3 ? .5 : 0;
       for (const b of bars) {
         if (b.end <= w.tL || b.t >= tR) continue; const up = b.c >= b.o, C = up ? ICE : VIO, C2 = up ? ICE2 : VIO2, u0 = this.U(b.t) + gap, u1 = this.U(b.end) - gap, um = this.U(b.t + s / 2); if (b.h < w.pLo || b.l > w.pHi || u1 <= u0) continue;
         const vh = this.Vp(b.h), vl = this.Vp(b.l), v0 = this.Vp(Math.min(b.o, b.c)), v1 = Math.max(this.Vp(Math.max(b.o, b.c)), v0 + 1.1 / Math.max(.25, F.c)), hot = b.live || b === bars[bars.length - 1];
-        if (o > .5) { const A = this.P2(i, u0, vh), B = this.P2(i, u1, vl); this.boxes.push([A[0], A[1], B[0], B[1]]); }
-        this.line(this.P2(i, um, vl), this.P2(i, um, vh), bpx > 24 ? 1.6 : bpx > 3 ? 1.1 : .9, C2, .85);
+        if (o < .02 && i === 2) { const A = this.P2(i, u0, vh), B = this.P2(i, u1, vl); this.boxes.push([Math.min(A[0], B[0]), A[1], Math.max(A[0], B[0]), B[1]]); } if (o > .5) { this.drawn.push({ i, t: b.t, x: this.P2(i, um, vh)[0], h: this.P2(i, um, vh)[1], l: this.P2(i, um, vl)[1], o: this.at(i, b.t, b.o)[1], c: this.at(i, b.t, b.c)[1], live: b.live, bar: b }); const A = this.P2(i, u0, vh), B = this.P2(i, u1, vl); this.boxes.push([A[0], A[1], B[0], B[1]]); }
+        const cut = b.t + s / 2 < w.tL || b.t + s / 2 > tR, num = inner > .5 && D.cells[Math.floor(b.t / 300) * 300]; if (!cut && !num) this.line(this.P2(i, um, vl), this.P2(i, um, vh), bpx > 24 ? 1.6 : bpx > 3 ? 1.1 : .9, C2, .85);
         if (bpx < 2.4) { this.line(this.P2(i, um, v0), this.P2(i, um, v1), Math.max(1.1, bpx * .95), up ? ICE : VIO, .95); continue; }
-        if (inner > 0) { const ue = u0 + 5; this.quad(this.box(i, u0, ue, v0, v1), C, .95); this.cellsIn(D, X, i, b, ue + 3, u1, inner, f); if (inner < 1) this.quad(this.box(i, u0, u1, v0, v1), C, .5 * (1 - inner)); continue; }
+        if (inner > 0 && D.cells[Math.floor(b.t / 300) * 300] && b.rec) { if (cut) { this.quad(this.box(i, u0, u1, v0, v1), C, .35); continue; } const ue = u0 + 5; this.quad(this.box(i, u0, ue, v0, v1), C, .95); this.cellsIn(D, X, i, b, ue + 3, u1, inner, f, cl((bpx - 74) / 8, 0, 1)); if (inner < 1) this.quad(this.box(i, u0, u1, v0, v1), C, .5 * (1 - inner)); continue; }
         const B = this.box(i, u0, u1, v0, v1);
         if (up) this.quad(B, C, bpx > 14 ? .92 : .95, bpx > 14 ? .42 : .7); else this.quad(B, [.26, .15, .55], .92, .82);
         if (bpx > 4.5) { const e = up ? .95 : .9; this.line(B[0], B[1], 1, C2, e); this.line(B[3], B[2], 1, C2, e * .7); this.line(B[0], B[3], 1, C2, e * .75); this.line(B[1], B[2], 1, C2, e * .75); }
@@ -136,14 +137,14 @@
       }
     }
     /* close up: bought and sold at every price inside a candle */
-    cellsIn(D, X, i, b, u0, u1, a, f) {
+    cellsIn(D, X, i, b, u0, u1, a, f, ta) {
       if (b.live && f === 5) return; let L = []; for (let t = b.t; t < b.end && t + 300 <= X.T; t += 300) if (D.cells[t]) L = L.concat(D.cells[t]); if (!L.length) return;
-      const w = this.view, ppx = w.V / (w.pHi - w.pLo); let g = 2; for (const q of [2, 4, 10, 20, 50, 100]) { g = q; if (q * ppx >= 15) break; }
+      const w = this.view, ppx = w.V / (w.pHi - w.pLo); let g = 2; for (const q of [2, 4, 10, 20, 50, 100]) { g = q; if (q * ppx >= (ta ? 15 : 5)) break; }
       const R = merge(L, g); let mx = 1, mt = R[0]; for (const r of R) { mx = Math.max(mx, r[1], r[2]); if (r[1] + r[2] > mt[1] + mt[2]) mt = r; }
       const um = (u0 + u1) / 2; for (const r of R) { if (r[0] < w.pLo || r[0] + g > w.pHi) continue; const v0 = this.Vp(r[0]) + .6, v1 = this.Vp(r[0] + g) - .6;
-        this.quad(this.box(i, u0, um - .5, v0, v1), VIO, (.06 + .5 * r[2] / mx) * a); this.quad(this.box(i, um + .5, u1, v0, v1), [.25, .55, .85], (.06 + .5 * r[1] / mx) * a);
-        const q = this.P2(i, um, (v0 + v1) / 2), sb = r[1] > 3 * r[2] && r[1] > 40, ss = r[2] > 3 * r[1] && r[2] > 40; if (r === mt) { const B = this.box(i, u0, u1, v0, v1); for (let k = 0; k < 4; k++) this.line(B[k], B[(k + 1) % 4], 1.2, WHT, .9 * a); }
-        this.text(r[2], q[0] - 4, q[1] + 4.6, { al: 'right', a, c: ss ? '#fff' : '#e2d8ff', w: ss ? 750 : 500 }); this.text(r[1], q[0] + 4, q[1] + 4.6, { a, c: sb ? '#fff' : '#d6eeff', w: sb ? 750 : 500 }); }
+        const hw = (u1 - u0) / 2 - .5; this.quad(this.box(i, u0, u1, v0, v1), STL, .10 * a); this.quad(this.box(i, um - .5 - hw * r[2] / mx, um - .5, v0, v1), [.42, .26, .86], (.88 - .28 * ta) * a); this.quad(this.box(i, um + .5, um + .5 + hw * r[1] / mx, v0, v1), [.24, .56, .86], (.88 - .32 * ta) * a);
+        if (ta && hw > 30) this.nums.push([b.t, f, g, r[0], r[1], r[2]]); const q = this.P2(i, um, (v0 + v1) / 2), sb = r[1] > 3 * r[2] && r[1] > 40, ss = r[2] > 3 * r[1] && r[2] > 40; if (r === mt) { const B = this.box(i, u0, u1, v0, v1); for (let k = 0; k < 4; k++) this.line(B[k], B[(k + 1) % 4], 1.2, WHT, .9 * a); }
+        if (ta && hw > 30) this.text(r[2], q[0] - 4, q[1] + 4.6, { al: 'right', a: ta, c: ss ? '#fff' : '#e2d8ff', w: ss ? 750 : 500 }); if (ta && hw > 30) this.text(r[1], q[0] + 4, q[1] + 4.6, { a: ta, c: sb ? '#fff' : '#d6eeff', w: sb ? 750 : 500 }); }
     }
     /* the front of the slab: every candle's contracts as a lit window. Up = bought, down = sold, the bright tip = by how much one side led */
     facade(D, X, i, bars, bpx) {
@@ -153,7 +154,7 @@
         if (B5 && B5[0] + B5[1] && (TFS[i] > 1 || Math.floor(b.t / 300) * 300 + 300 <= X.T)) { const sh = B5[0] / (B5[0] + B5[1]), up = L * sh / 1, dn = L - up, m = Math.min(up, dn); this.rect(a, ym - Math.min(m, h), c, ym, [.20, .40, .60], .75, .75); this.rect(a, ym, c, ym + Math.min(m, h), [.34, .24, .62], .75, .75); if (up > dn) this.rect(a, ym - Math.min(up, h), c, ym - m, ICE2, 1, 1); else this.rect(a, ym + m, c, ym + Math.min(dn, h), VIO2, 1, 1); }
         else { this.rect(a, ym - L / 2, c, ym + L / 2, [.34, .44, .58], .62, .62); } }
       this.line([x0, ym], [w.x1, ym], 1, STL, .4 * (.4 + F.o)); this.line([x0, y1], [w.x1, y1], 1, ICE, .5); this.line([x0, y0], [x0, y1], 1, ICE, .4); this.line([w.x1, y0], [w.x1, y1], 1, ICE, .4);
-      for (const [t] of D.news) if (t > w.tL && t < tR) { const x = this.cx + this.U(t); this.line([x, y0], [x, y1], 1.4, WHT, .9); this.quad([[x, y1 - 1], [x + 4, y1 + 4], [x, y1 + 9], [x - 4, y1 + 4]], WHT, .95 * (.35 + .65 * F.o)); }
+      for (const [t] of D.news) if (t > w.tL && t < tR) { const x = this.cx + this.U(t); this.line([x, y0], [x, y1], 1, WHT, .45); this.quad([[x, F.yb - 4.5], [x + 4.5, F.yb], [x, F.yb + 4.5], [x - 4.5, F.yb]], WHT, .6 + .4 * F.o); }
     }
     /* the watched level: one line on every floor, light between floors that agree, a broken shaft where they do not */
     beams(D, X) {
@@ -164,7 +165,8 @@
           const cu = (t0, t1, a0, a1) => { const m = (P, Q, t) => [mix(P[0], Q[0], t), mix(P[1], Q[1], t)]; const P = [m(A[0], B[0], t0), m(A[1], B[1], t0), m(A[1], B[1], t1), m(A[0], B[0], t1)]; for (const [z, al] of [[0, a0 * .15], [1, a0], [2, a1], [0, a0 * .15], [2, a1], [3, a1 * .15]]) this.v(P[z][0], P[z][1], [.30, .56, .95], al, 1, 0, 0, 0); };
           cu(0, .5, .20 * g, .07 * g); cu(.5, 1, .07 * g, .20 * g);
           const a = A[1], c = B[1]; if (g > .01) { this.line(a, c, 1.7, WHT, .95 * g); this.glow(a, c, 12, ICE, .55 * g); this.glow(a, c, 46, ICE, .15 * g); }
-          const q = (1 - b.seg[i]) * k; if (q > .01) { const n = 7; for (let z = 0; z < n; z++) { const t0 = z / n + .03, t1 = t0 + .055, mid = Math.abs((z + .5) / n - .5) * 2; const P = [mix(a[0], c[0], t0), mix(a[1], c[1], t0)], Q = [mix(a[0], c[0], t1), mix(a[1], c[1], t1)], sl = (1 - mid) * 9 * (z % 2 ? 1 : -1); P[0] += sl; Q[0] += sl; this.line(P, Q, 2.2, VIO2, (.5 + .5 * mid) * q); this.glow(P, Q, 16, VIO, (.35 + .4 * mid) * q); } } }
+          const q = (1 - b.seg[i]) * k; if (q > .01) { const at = t => [mix(a[0], c[0], t), mix(a[1], c[1], t)]; for (const [p, e] of [[a, .34], [c, .66]]) { this.line(p, at(e), 1.7, VIO2, .95 * q, 0); this.glow(p, at(e), 13, VIO, .7 * q, 0); }
+            [[.40, -4, 3], [.47, 5, -4], [.54, -3, -3], [.61, 4, 4]].forEach(([t, dx, sk]) => { const m = at(t), l = Math.min(5, Math.abs(c[1] - a[1]) * .03); this.line([m[0] + dx - sk * .5, m[1] - l], [m[0] + dx + sk * .5, m[1] + l], 1.6, VIO2, .85 * q); this.dot(m[0] + dx, m[1], 8, VIO, .4 * q); }); } }
         for (let i = 0; i < 4; i++) { this.dot(M[i][0], M[i][1], 9, ICE2, .75 * k); this.dot(M[i][0], M[i][1], 3, WHT, 1 * k); this.pool(M[i], 34, ICE, .30 * k * (1 - .5 * this.F[i].o), this.F[i].c); } }
     }
     /* now: the same price at the same second on four floors */
@@ -173,7 +175,7 @@
       for (let i = 0; i < 3; i++) { this.line(Q[i], Q[i + 1], 1, WHT, .55); this.glow(Q[i], Q[i + 1], 8, ICE2, .20); } for (let i = 0; i < 4; i++) { this.dot(Q[i][0], Q[i][1], 10, WHT, .7); this.dot(Q[i][0], Q[i][1], 3, WHT, 1); const F = this.F[i]; if (F.o > .3) { const R = this.at(i, w.tL + w.span, p); for (let x = Q[i][0] + 6; x < R[0] - 3; x += 6) this.line([x, R[1]], [x + 2, R[1]], 1, WHT, .5 * F.o); } }
     }
     plan(D, X, i) {
-      const w = this.view, F = this.F[i], o = F.o, m = X.plan, A = X.planA, H = this.PW / 2, on = m.tOn != null, t0 = Math.min(X.T, D.end), dr = m.side === 'long' ? 1 : -1, a0 = on ? m.tOn : t0 + w.span * .055, end = m.state === 'won' || m.state === 'lost' ? m.tEnd : null, u0 = this.U(a0), u1 = end ? this.U(Math.max(end, a0 + w.span * .04)) : H - this.PW * .115, dim = A * (end ? .75 : 1) * (.45 + .55 * o); if (u1 - u0 < 1) return;
+      const w = this.view, F = this.F[i], all = 1 - Math.min(1, this.F.reduce((a, f) => a + f.o, 0)), o = i === 2 ? Math.max(F.o, all * .8) : F.o, m = X.plan, A = X.planA, H = this.PW / 2, on = m.tOn != null, t0 = Math.min(X.T, D.end), dr = m.side === 'long' ? 1 : -1, a0 = on ? m.tOn : t0 + w.span * .055, end = m.state === 'won' || m.state === 'lost' ? m.tEnd : null, u0 = this.U(a0), u1 = end ? this.U(Math.max(end, a0 + w.span * .04)) : H - this.PW * .115, dim = A * (end ? .75 : 1) * (.45 + .55 * o); if (u1 - u0 < 1) return;
       const e = this.Vp(m.entry), s = this.Vp(m.stop), g = this.Vp(m.target), up = (a, b) => [Math.min(a, b), Math.max(a, b)];
       const gb = this.box(i, u0, u1, ...up(e, g)), sb = this.box(i, u0, u1, ...up(e, s)), flat = dr > 0;
       this.quad(gb, [.18, .46, .78], (flat ? .42 : .14) * dim, (flat ? .14 : .42) * dim); this.quad(sb, [.40, .22, .85], (flat ? .22 : .46) * dim, (flat ? .46 : .22) * dim);
@@ -184,8 +186,8 @@
       if (m.odds && m.odds.ok && !end) { const pw = m.odds.won / m.odds.n, pr = this.Vp(X.price), us = this.U(t0), ue = on ? us : u0 + (u1 - u0) * .30, pre = [[us, pr], [mix(us, ue, .55), e - dr * Math.abs(e - s) * .55], [ue, e]];
         const bez = (P, c, w0, a) => { let q = null; for (let k = 0; k <= 22; k++) { const t = k / 22, r = 1 - t, u = r * r * P[0][0] + 2 * r * t * P[1][0] + t * t * P[2][0], v = r * r * P[0][1] + 2 * r * t * P[1][1] + t * t * P[2][1], x = this.P2(i, u, v); if (q && k % 3) this.line(q, x, w0, c, a); q = x; } };
         const c0 = on ? [us, pr] : [ue, e], ut = u1 - (u1 - ue) * .1; if (!on) bez(pre, WHT, 1.4, .75 * dim); const wd = q => (1 + 8 * q) * (.4 + .6 * o); bez([c0, [mix(c0[0], ut, .5), mix(c0[1], g, .15)], [ut, g]], ICE2, wd(pw), (.45 + .5 * pw) * dim); bez([c0, [mix(c0[0], ut, .45), mix(c0[1], s, .2)], [mix(c0[0], ut, .8), s]], VIO2, wd(1 - pw), (.45 + .5 * (1 - pw)) * dim); }
-      if (end) { const q = this.at(i, m.tEnd, m.state === 'won' ? m.target : m.stop); this.dot(q[0], q[1], 14, m.state === 'won' ? ICE2 : VIO2, .9 * A); this.ring(q, 4, WHT, A); }
-      if (o > .5) { const a = (o - .5) * 2 * A, room = u1 - u0; this.pl = { a, x0: gb[0][0], x1: gb[1][0], g: this.P2(i, u0, g)[1], s: this.P2(i, u0, s)[1], e: el[1], dr, room }; }
+      if (end) { const q = this.at(i, m.tEnd, m.state === 'won' ? m.target : m.stop); this.dot(q[0], q[1], 12, m.state === 'won' ? ICE : VIO, .5 * A * (.4 + .6 * o)); this.ring(q, 4.5, WHT, A); }
+      if (F.o > .5 || (i === 2 && all > .5)) { const a = (Math.max(F.o, all) - .5) * 2 * A, room = u1 - u0; const inr = p => p > w.pLo && p < w.pHi; if (on || end) for (let k = 0; k < 1; k++) this.zone = [Math.max(gb[0][0], this.at(i, t0, X.price)[0]), Math.min(gb[0][1], sb[0][1]), gb[1][0], Math.max(gb[2][1], sb[2][1])]; else this.zone = [gb[0][0], Math.min(gb[0][1], sb[0][1]), gb[1][0], Math.max(gb[2][1], sb[2][1])]; this.pl = { gi: inr(m.target), si: inr(m.stop), a, x0: gb[0][0], x1: gb[1][0], g: this.P2(i, u0, g)[1], s: this.P2(i, u0, s)[1], e: el[1], dr, room }; }
     }
     reader(D, X) {
       const w = this.view, t = X.hold.t, V2 = w.V / 2; for (let i = 0; i < 4; i++) { const b = X.hold.bars[i], u = this.U(t), a = this.P2(i, u, -V2), c = this.P2(i, u, V2); this.line(a, c, 1, WHT, .9, .6); this.glow(a, c, 9, ICE2, .25); const F = this.F[i]; this.line([a[0], F.yb], [a[0], F.yb + F.fh], 1, WHT, .9); if (i < 3) this.line([a[0], F.yb + F.fh], this.P2(i + 1, u, V2), 1, WHT, .35, .35);
@@ -197,31 +199,38 @@
       const w = this.view, wide = this.W > 900, op = this.F.findIndex(f => f.o > .5), ax = w.x1 + 6, aw = 77, tR = w.tL + w.span, fb = X.beams.find(b => b.k > .5);
       const used = [], put = (y, h = 19) => { if (used.some(q => Math.abs(q - y) < h)) return false; used.push(y); return true; };
       // floor names above each slab, and what each floor says about the watched level
-      for (let i = 0; i < 4; i++) { const F = this.F[i], y = F.yb - F.hp - 7; this.text(NAMES[i], w.x0, y, { w: F.o > .5 ? 650 : 550, c: F.o > .5 ? '#fff' : '#a9b8d0' }); if (fb && X.votes) { const v = X.votes[i]; if (v.b) { const s = v.v > 0 ? 'above' : v.v < 0 ? 'under' : 'on it', c = v.v > 0 ? '#bfe6ff' : '#d5c6ff', x = ax + aw - 5; this.text(s, x, y, { al: 'right', c, w: 550 }); const xx = x - this.tw(s, { w: 550 }) - 9, d = v.v > 0 ? -1 : 1; this.quad([[xx - 4.5, y - 4.5 - d * 3], [xx + 4.5, y - 4.5 - d * 3], [xx, y - 4.5 + d * 4], [xx, y - 4.5 + d * 4]], v.v > 0 ? ICE2 : VIO2, 1); } } }
+      for (let i = 0; i < 4; i++) { const F = this.F[i], y = F.yb - F.hp - 7; const nw = F.o > .5 ? 650 : 550; this.text(NAMES[i], w.x0, y, { w: nw, c: F.o > .5 ? '#fff' : '#b9c7dc' }); if (X.votes && X.votes[i].b) { const s = 'closed ' + px(X.votes[i].b.c), x = w.x0 + this.tw(NAMES[i], { w: nw }) + 10, lim = i === 0 && op < 0 && fb && this.xb ? Math.min(this.xb + 6, w.x1) - this.tw(fb.l.name, { w: 650 }) - 12 : w.x1; if (x + this.tw(s) < lim) this.text(s, x, y, { c: '#8fa2bf' }); } if (fb && X.votes) { const v = X.votes[i]; if (v.b) { const s = v.v > 0 ? 'above' : v.v < 0 ? 'under' : 'on it', c = v.v > 0 ? '#bfe6ff' : '#d5c6ff', x = ax + aw - 5; this.text(s, x, y, { al: 'right', c, w: 550 }); const xx = x - this.tw(s, { w: 550 }) - 9, d = v.v > 0 ? -1 : 1; this.quad([[xx - 4.5, y - 4.5 - d * 3], [xx + 4.5, y - 4.5 - d * 3], [xx, y - 4.5 + d * 4], [xx, y - 4.5 + d * 4]], v.v > 0 ? ICE2 : VIO2, 1); } } }
+      if (fb && this.xb) { const o = Math.max(...this.F.map(f => f.o)), F = this.F[0]; if (o < .5) this.text(fb.l.name, Math.min(this.xb + 6, w.x1), F.yb - F.hp - 7, { al: 'right', w: 650, c: '#fff', a: 1 - o * 2 }); }
       if (op < 0) { // the whole tower: the now price at the foot, the level at the top
         for (let i = 0; i < 4; i++) { const F = this.F[i], yy = p => this.at(i, tR, p)[1]; used.length = 0; used.push(F.yb - F.hp - 12); if (i === 3) { put(yy(X.price)); this.chip(px(X.price), ax, yy(X.price), aw, '#eaf6ff', '#06101f'); } else if (fb && i === 0) { put(yy(fb.l.px)); this.chip(px(fb.l.px), ax, yy(fb.l.px), aw, 'rgba(70,120,190,.55)', '#fff', fb.k); }
           for (let p = Math.ceil(w.pLo / this.pstep) * this.pstep; p < w.pHi; p += this.pstep) if (put(yy(p), 20)) this.text(px(p), ax + aw - 5, yy(p) + 4.6, { al: 'right', c: '#8497b3' }); }
-        this.times(D, 3, X); return; }
+        this.planWords(X, this.F[2], 1); this.times(D, 3, X); return; }
       const F = this.F[op], a = cl((F.o - .5) * 2, 0, 1), yOf = p => this.P2(op, this.PW / 2, this.Vp(p))[1], inR = p => p >= w.pLo && p <= w.pHi;
       // the price scale: now first, then the plan, the level, then round numbers
-      put(yOf(X.price)); this.chip(px(X.price), ax, yOf(X.price), aw, '#eaf6ff', '#06101f', a);
-      if (X.hold && X.hold.i === op) { const y = yOf(X.hold.p); used.length = 0; put(y); this.chip(px(Math.round(X.hold.p * 4) / 4), ax, y, aw, '#0a1424', '#fff', a); this.g.strokeStyle = '#dff1ff'; this.g.strokeRect(ax, y - 10, aw, 20); }
+      if (X.hold && X.hold.i === op) { const y = yOf(X.hold.p); put(y); this.chip(px(Math.round(X.hold.p * 4) / 4), ax, y, aw, '#0a1424', '#fff', a); this.g.strokeStyle = '#dff1ff'; this.g.beginPath(); this.g.roundRect(ax, y - 10, aw, 20, 5); this.g.stroke(); }
+      if (put(yOf(X.price))) this.chip(px(X.price), ax, yOf(X.price), aw, '#eaf6ff', '#06101f', a);
       if (X.plan && X.planA > .3) for (const [p, bg] of [[X.plan.entry, 'rgba(120,150,190,.45)'], [X.plan.target, 'rgba(40,110,180,.75)'], [X.plan.stop, 'rgba(96,56,200,.8)']]) if (inR(p) && put(yOf(p))) this.chip(px(p), ax, yOf(p), aw, bg, '#fff', a * X.planA);
       if (fb && inR(fb.l.px) && put(yOf(fb.l.px))) this.chip(px(fb.l.px), ax, yOf(fb.l.px), aw, 'rgba(70,120,190,.55)', '#fff', a * fb.k);
       for (let p = Math.ceil(w.pLo / this.pstep) * this.pstep; p < w.pHi; p += this.pstep) { const y = yOf(p); if (y > F.yb - F.hp + 6 && put(y, 21)) this.text(px(p), ax + aw - 5, y + 4.6, { al: 'right', c: '#8fa2bf', a }); }
+      this.planWords(X, F, a);
       // plan words, in the free air right of the candles
-      const L = this.pl; if (L && X.plan && L.a > .02 && !X.hold) { const m = X.plan, mid = (L.x0 + L.x1) / 2, up = L.dr > 0, W = L.x1 - L.x0, lab = (s, y, c) => { const n = this.tw(s, { w: 600 }); let x = Math.max(w.x0 + 4, Math.min(mid - n / 2, w.x1 - n - 6)); const f = this.free(x, y, n); if (f) { this.boxes.push(f); this.text(s, x, y, { c, w: 600, a: L.a }); } };
-        lab('goal ' + (W > 92 ? '+' : '') + usd(m.win), up ? L.g - 6 : L.g + 16, '#cdebff'); lab('risk ' + usd(m.risk), up ? L.s + 16 : L.s - 6, '#ddd0ff');
-        if (m.odds && m.odds.ok && W > 60 && m.tOn == null) { const h1 = Math.abs(L.g - L.e), h2 = Math.abs(L.s - L.e); if (h1 > 40) lab(`${m.odds.won} won`, up ? L.g + 18 : L.g - 9, '#e8f6ff'); if (h2 > 40) lab(`${m.odds.n - m.odds.won} lost`, up ? L.s - 8 : L.s + 17, '#efe8ff'); } }
-      this.pl = null;
+      if (this.zone && X.planA > .3) this.boxes.push(this.zone); if (fb && this.xb) this.boxes.push([this.xb - 4, F.yb - F.hp, this.xb + 4, F.yb]);
+      for (let k = Math.max(0, D.idx(w.tL)), n = D.idx(X.T), st = Math.max(1, w.span / 60 / 40 | 0); k < n; k += st) { const q = this.at(op, D.min[k].t, D.vw[k]); this.boxes.push([q[0] - 4, q[1] - 1, q[0] + 4, q[1] + 1]); }
       // names of levels: only where no candle is
       const pr = D.profile(X.T), names = [...X.beams.slice().sort((p, q) => q.k - p.k || Math.abs(p.l.px - X.price) - Math.abs(q.l.px - X.price)).map(b => [b.l.name, b.l.px, b.k > .5, b.l.taken]), ]; names.splice(2, 0, ['Most traded price', pr.poc], ['Fair price', D.vwap(X.T), 0, 0, 1]); let shown = 0; { const q = this.at(op, Math.min(X.T, D.end), X.price); this.boxes.push([q[0] - 3, F.yb - F.hp, q[0] + 3, F.yb]); }
       for (const [s, p, main, tk, end] of names) { if (!inR(p) || shown > (wide ? 10 : 6)) continue; const y = yOf(p), full = tk && tk > w.tL ? `${s}, taken ${clock(tk)}` : s, opt = { w: main ? 650 : 500 }; let done = false; for (const str of [full, s]) { const n = this.tw(str, opt); for (const [x, yy] of [[w.x0 + 10, y - 5], [w.x0 + 10, y + 15], [w.x1 - n - 14, y - 5], [w.x1 - n - 14, y + 15], ...[.3, .45, .6].map(k => [mix(w.x0, w.x1, k), y - 5])]) { if (end && x < w.x0 + 20) continue; if (yy - 14 < F.yb - F.hp || yy > F.yb - 4) continue; const f = this.free(x, yy, n); if (!f) continue; this.boxes.push(f); this.text(str, x, yy, { ...opt, c: main ? '#fff' : '#b4c4db', a: a * (main ? 1 : .95) }); done = true; break; } if (done) break; } if (done) shown++; }
+      for (const [t, nm] of D.news) if (t > w.tL && t < tR) { const x = this.cx + this.U(t), n = this.tw(nm); for (const [xx, yy] of [[x + 7, F.yb - 8], [x - n - 7, F.yb - 8], [x + 7, F.yb - F.hp + 16], [x - n - 7, F.yb - F.hp + 16]]) { const f = this.free(xx, yy, n); if (f) { this.boxes.push(f); this.text(nm, xx, yy, { c: '#e6f1ff', a }); break; } } }
       this.times(D, op, X, a);
     }
+    planWords(X, F, a) {
+      const w = this.view;
+      const L = this.pl; if (L && X.plan && L.a > .02 && !X.hold) { const m = X.plan, mid = (L.x0 + L.x1) / 2, up = L.dr > 0, W = L.x1 - L.x0, lab = (s, y, c) => { const n = this.tw(s, { w: 600 }); let x = Math.max(w.x0 + 4, Math.min(mid - n / 2, w.x1 - n - 6)); const f = y > F.yb - F.hp + 8 && y < F.yb - 3 && this.free(x, y, n); if (f) { this.boxes.push(f); this.text(s, x, y, { c, w: 600, a: L.a }); } };
+        if (L.gi) lab('goal ' + (W > 92 ? '+' : '') + usd(m.win), up ? L.g - 6 : L.g + 16, '#cdebff'); if (L.si) lab('risk ' + usd(m.risk), up ? L.s + 16 : L.s - 6, '#ddd0ff');
+        if (m.odds && m.odds.ok && W > 60 && m.tOn == null) { const h1 = Math.abs(L.g - L.e), h2 = Math.abs(L.s - L.e); if (h1 > 40) lab(`${m.odds.won} won`, up ? L.g + 18 : L.g - 9, '#e8f6ff'); if (h2 > 40) lab(`${m.odds.n - m.odds.won} lost`, up ? L.s - 8 : L.s + 17, '#efe8ff'); } }
+    }
     times(D, i, X, a = 1) {
-      const w = this.view, F = this.F[i], y = F.yb + F.fh + 16, st = [5, 10, 15, 30, 60, 120, 180, 240].find(m => m * 60 / w.span * this.PW > 78) || 360, off = 5 * 3600; let last = -99;
-      for (let t = Math.ceil((w.tL - off) / (st * 60)) * st * 60 + off; t < w.tL + w.span; t += st * 60) { const x = this.cx + this.U(t), s = clock(t), n = this.tw(s); if (x - n / 2 < w.x0 - 2 || x + n / 2 > w.x1 + 4 || x - n / 2 < last + 8) continue; if (this.xb && Math.abs(x - this.xb) < n / 2 + 8 || X.T && Math.abs(x - this.at(i, Math.min(X.T, D.end), X.price)[0]) < n / 2 + 8) { this.g.fillStyle = 'rgba(3,7,16,.9)'; this.g.beginPath(); this.g.roundRect(x - n / 2 - 5, y - 13, n + 10, 18, 5); this.g.fill(); } this.text(s, x, y, { al: 'center', c: '#93a5c0', a }); last = x + n / 2; this.line([x, F.yb + F.fh], [x, F.yb + F.fh + 4], 1, STL, .7 * a); }
+      const w = this.view, F = this.F[i], y = F.yb + F.fh + 16, st = [5, 10, 15, 30, 60, 120, 180, 240].find(m => m * 60 / w.span * this.PW > (m < 60 ? 78 : 60)) || 360, off = 5 * 3600; let last = -99;
+      for (let t = Math.ceil((w.tL - off) / (st * 60)) * st * 60 + off; t < w.tL + w.span; t += st * 60) { const x = this.cx + this.U(t), s = st < 60 ? clock(t) : clock(t).replace(':00', ''), n = this.tw(s); if (x - n / 2 < w.x0 - 2 || x + n / 2 > w.x1 + 4 || x - n / 2 < last + 8) continue; if (this.xb && Math.abs(x - this.xb) < n / 2 + 8 || X.T && Math.abs(x - this.at(i, Math.min(X.T, D.end), X.price)[0]) < n / 2 + 8) { this.g.fillStyle = 'rgba(3,7,16,.9)'; this.g.beginPath(); this.g.roundRect(x - n / 2 - 5, y - 13, n + 10, 18, 5); this.g.fill(); } this.text(s, x, y, { al: 'center', c: '#93a5c0', a }); last = x + n / 2; this.line([x, F.yb + F.fh], [x, F.yb + F.fh + 4], 1, STL, .7 * a); }
     }
     flush() {
       const gl = this.gl, F = this.fb, dr = (P, set) => { gl.useProgram(P.p); set(P.u); gl.bindVertexArray(this.empty); gl.drawArrays(gl.TRIANGLES, 0, 3); }, use = (f, w, h) => { gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.viewport(0, 0, w, h); }, tx = (n, t) => { gl.activeTexture(gl.TEXTURE0 + n); gl.bindTexture(gl.TEXTURE_2D, t); };

@@ -21,7 +21,8 @@ for r in csv.reader(open(R("data/news/events.csv"))):
     news.setdefault(r[0], []).append([r[1], r[2].split(" (")[0].split(" + ")[0]])
 for e in json.load(open(R("data/econ_calendar.json")))["events"]:
     if not any(x[0] == e["time"] for x in news.get(e["date"], [])): news.setdefault(e["date"], []).append([e["time"], e["title"]])
-allday = sorted({datetime.fromtimestamp(r[0], NY).date().isoformat() for r in one})
+NAME = {'Non-Farm Payrolls': 'Jobs report', 'Prelim UoM Consumer Sentiment': 'Consumer mood'}
+news = {d: [[h, NAME.get(w, w)] for h, w in v] for d, v in news.items()}
 out = {}
 for day in DAYS:
     d0 = datetime.fromtimestamp(unix(day, "12:00") - 86400, NY).date().isoformat(); a, b = unix(d0, "18:00"), unix(day, "17:00")

@@ -17,9 +17,10 @@
   const WD = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const dow = d => WD[new Date(d + 'T12:00:00Z').getUTCDay()], dshort = d => dow(d).slice(0, 3) + ' ' + MO[+d.slice(5, 7) - 1] + ' ' + +d.slice(8);
 
-  /* raw = one day of data.js, or the shared feed shape ({bars, levels, ...}, nq/chartdata.js) with bar times already real unix seconds */
+  /* raw = one day of data.js, or the shared feed shape ({bars, levels, ...}, nq/chartdata.js) New York wall time as in the brief) */
   class Day {
     constructor(raw, planner) {
+      if (raw.bars) { const u = t => t && t - nyOff(t - nyOff(t)); raw = { ...raw, bars: raw.bars.map(b => ({ ...b, t: u(b.t) })), levels: (raw.levels || []).map(l => ({ ...l, taken: u(l.taken) || null, from: u(l.from) })), mock: (raw.mock || []).map(m => ({ ...m, tOn: u(m.tOn) || null, tEnd: u(m.tEnd) || null })) }; const f = raw.bars[0].t, l = f + nyOff(f) + 21600; raw.t0 = f - (l - Math.floor(l / 86400) * 86400); }
       this.day = raw.day; this.PL = planner || null; this.isLast = raw.isLast; this.feed = raw.bars ? raw : null;
       const p = v => raw.base + v / 4;
       this.unit = raw.unit || (raw.day > '2026-10-16' ? 'MNQ' : 'NQ');
@@ -52,7 +53,7 @@
       for (let k = 0; k < 3 && d > 0; k++) { const s = Math.min(d, len[k]); p = len[k] ? w[k] + (w[k + 1] - w[k]) * s / len[k] : w[k]; h = Math.max(h, p); l = Math.min(l, p); d -= s; }
       return { i, t: m.t, o: m.o, h, l, c: p, v: m.v * f };
     }
-    price(T) { const p = this.partial(T); return p ? p.c : this.min[0].o; }
+    price(T) { const p = this.partial(T); return p ? Math.round(p.c * 4) / 4 : this.min[0].o; }
     /* candles of one floor as known at T; the last may still be forming (live: true) */
     bars(f, T) {
       const all = this.tf[f]; if (T >= this.end) return all; const p = this.partial(T); if (!p) return [];
@@ -64,7 +65,7 @@
       out.push(q); return out;
     }
     /* the last CLOSED candle of a floor at T */
-    closed(f, T) { const all = this.tf[f]; let a = 0, b = all.length; const E = this.end; while (a < b) { const m = (a + b) >> 1; Math.min(all[m].end, m === all.length - 1 ? E : 1e12) <= T ? a = m + 1 : b = m; } return a ? all[a - 1] : null; }
+    closed(f, T) { const all = this.tf[f]; let a = 0, b = all.length; while (a < b) { const m = (a + b) >> 1; all[m].end <= T ? a = m + 1 : b = m; } return a ? all[a - 1] : null; }
     /* volume at price: each minute's contracts spread evenly over the 2-point rows it covered. {v, max, poc (most traded price), lo, hi (value area = 70%)} */
     profile(T) {
       const n = this.idx(T + 1 - this.step); if (this._pk && this._pk.n === n) return this._pk;
@@ -104,14 +105,18 @@
     }
     nearest(T) { const p = this.price(T); let up = null, dn = null; for (const l of this.levels(T)) if (l.px > p) { if (!up || l.px < up.px) up = l; } else if (l.px < p) { if (!dn || l.px > dn.px) dn = l; } return { up, dn }; }
     /* one plain line from the data */
-    matters(T) {
-      const p = this.price(T), { up, dn } = this.nearest(T), five = this.bars(5, T).filter(b => !b.live), L = this.levels(T), hit = L.filter(l => l.taken && T - l.taken < 900 && T > l.taken).sort((a, b) => b.taken - a.taken)[0]; let a;
+    agree(p, T) {
+      const V = this.votes(p, T).map(x => x.v), up = V.filter(v => v > 0).length, dn = V.filter(v => v < 0).length; if (up === 4 || dn === 4) return 'All four floors agree.';
+      const s = up <= dn ? 1 : -1, w = TFS.map((f, i) => V[i] === s ? SHORT[i] : null).filter(Boolean); return w.length ? `${w.length === 1 ? 'Only ' : ''}${w.join(' and ').replace(/ and (?=.* and )/g, ', ')} closed ${s > 0 ? 'above' : 'under'} it.` : '';
+    }
+    matters(T, f) {
+      const p = this.price(T), { up, dn } = this.nearest(T), five = this.bars(5, T).filter(b => !b.live), L = this.levels(T), hit = (f ? [f] : L).filter(l => l.taken && T - l.taken < 900 && T > l.taken).sort((a, b) => b.taken - a.taken)[0]; let a;
       if (hit) a = `Price went through ${low(hit.name)} at ${clock(hit.taken)}.`;
-      else { const n = !up ? dn : !dn ? up : up.px - p < p - dn.px ? up : dn, d = n && Math.abs(n.px - p); a = n ? `Price is ${d % 1 ? fmt(d, d < 10 ? 2 : 0) : d} ${d === 1 ? 'point' : 'points'} ${n.px > p ? 'under' : 'above'} ${low(n.name)}.` : ''; }
+      else { const n = f || (!up ? dn : !dn ? up : up.px - p < p - dn.px ? up : dn), d = n && Math.abs(n.px - p); a = n ? `Price is ${d % 1 ? fmt(d, d < 10 ? 2 : 0) : d} ${d === 1 ? 'point' : 'points'} ${n.px >= p ? 'under' : 'above'} ${low(n.name)}.` : ''; if (n && !d) a = `Price is right on ${low(n.name)}.`; }
       const last = five[five.length - 1]; let b = '';
       if (last && last.rec) { const s = Math.sign(last.b - last.s); let n = 0; for (let i = five.length - 1; i >= 0 && five[i].rec && Math.sign(five[i].b - five[i].s) === s; i--) n++; b = `${s > 0 ? 'Buyers' : 'Sellers'} led ${n === 1 ? 'the last 5 minutes' : `the last ${n} bars`}.`; }
       else if (last) { const s = Math.sign(last.c - last.o); let n = 0; for (let i = five.length - 1; i >= 0 && Math.sign(five[i].c - five[i].o) === s; i--) n++; b = s ? `${n === 1 ? 'The last bar' : `The last ${n} bars`} closed ${s > 0 ? 'up' : 'down'}.` : ''; }
-      return [a, b];
+      const nw = this.news.find(x => T >= x[0] && T < x[0] + 900); const ag = f ? this.agree(f.px, T) : ''; return [a, nw ? '' : ag, !nw && (a + ag + b).length > 88 ? '' : nw ? `${nw[1]} came out at ${clock(nw[0])}.` : b];
     }
     sessionName(t) { return t < this.london ? 'Asia' : t < this.ny ? 'London' : t < this.close ? 'New York' : 'After the close'; }
   }
