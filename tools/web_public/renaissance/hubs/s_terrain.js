@@ -11,7 +11,7 @@
  * own shadows and the sky's occlusion worked out once from the height field, snow on what faces up, mist in the valleys. The key levels are
  * snow lines on the rock in place of glass planes; the camera stands across the range so the newest session reads left to right. */
 import { boot, json, maybe, put, H, THREE } from './hubs.js?v=7';
-import { GLSL, NOISE, noiseTile, polish, lines, segs, filmed, sheet, labelsOn } from './film.js?v=1';
+import { GLSL, NOISE, noiseTile, polish, lines, segs, filmed, sheet, labelsOn } from './filmkit.js?v=1';
 
 const WX = 150, GAP = 46, SIG = 17, F = 6, RISE = 64;
 const SIDE = { buy: '#5EE6D0', sell: '#FF7A8C', mid: '#EAF0F4' };

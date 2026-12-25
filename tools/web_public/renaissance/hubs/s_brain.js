@@ -10,7 +10,7 @@
  * team wave 12-25 (t-hubs-a): photographed, not drawn: five sheets of gas and dust give the disc thickness (the arms are the notes' own three
  * spirals, dust lanes on their inner edge), the core is a warm bulge that no longer burns out, stars are small and sharp. Sparks removed. */
 import { boot, json, maybe, put, H, THREE } from './hubs.js?v=7';
-import { bake, filmed, sheet } from './film.js?v=1';
+import { bake, filmed, sheet } from './filmkit.js?v=1';
 
 const ARM = { research: 0, decide: 0, trade: 1, day: 2, week: 2, month: 2 };
 const COL = { research: 0x5fe1ff, decide: 0xc6ff5a, trade: 0xff8a6b, day: 0x9db8ff, week: 0xd9e4ff, month: 0xffffff,
