@@ -25,6 +25,7 @@ for s, w in (('male', M), ('female', 1 - M)):
     target(f'macrodetails/proportions/{s}-young-averagemuscle-averageweight-idealproportions', w * .45)
     target(f'macrodetails/proportions/{s}-young-maxmuscle-averageweight-idealproportions', w * .55)
 for s in ('left', 'right'): target(f'expression/units/caucasian/eye-{s}-closure', P0['lid'])
+target('expression/units/caucasian/mouth-corner-puller', .30)
 # ---- rig: joint heads from the joint cubes, rotations down the tree, linear blend skinning
 rig = json.load(open(f'{D}/rigs/standard/rig.default.json')); wt = json.load(open(f'{D}/rigs/standard/weights.default.json'))['weights']
 def joint(h):
@@ -113,5 +114,12 @@ tri = np.vstack([F[:, [0, 1, 2]], F[:, [0, 2, 3]]])
 nr = np.cross(V[tri[:, 1]] - V[tri[:, 0]], V[tri[:, 2]] - V[tri[:, 0]]); N = np.zeros_like(V)
 for k in range(3): np.add.at(N, tri[:, k], nr)
 N /= np.maximum(np.linalg.norm(N, axis=1), 1e-12)[:, None]
-np.savez(f'{W}/body.npz', V=V, T=tri, N=N, jn=list(JH), jh=np.array(list(JH.values())), jt=np.array([JT[k] for k in JH]), eyeL=tr(eye['l']), eyeR=tr(eye['r']))
+# ---- light that reaches each point (baked), and away with the inside of the mouth and nose, which nobody can see
+import trimesh
+rng = np.random.default_rng(5); K = 72; ray = trimesh.Trimesh(V, tri, process=False).ray; d = rng.normal(size=(K, 3)); d /= np.linalg.norm(d, axis=1)[:, None]; ao = np.zeros(len(V)); wsum = np.zeros(len(V))
+for k in range(K):
+    c = N @ d[k]; m = np.where(c > .05)[0]; o = V[m] + N[m] * .0008; hit = ray.intersects_any(o, np.repeat(d[k][None], len(m), 0)); ao[m] += np.where(hit, 0, c[m]); wsum[m] += c[m]
+ao = ao / np.maximum(wsum, 1e-6)
+hid = (ao < .02) & (V[:, 1] > 1.5); tri = tri[~hid[tri].all(1)]; us, iv = np.unique(tri, return_inverse=True); tri = iv.reshape(-1, 3); V, N, ao = V[us], N[us], ao[us]
+np.savez(f'{W}/body.npz', V=V, T=tri, N=N, ao=ao, jn=list(JH), jh=np.array(list(JH.values())), jt=np.array([JT[k] for k in JH]), eyeL=tr(eye['l']), eyeR=tr(eye['r']))
 print('verts', len(V), 'tris', len(tri), 'head/height', 1.80 / (1.80 - JH['head'][1]), 'width', np.ptp(V[:, 0]), {k: JH[k].round(3).tolist() for k in ('head', 'spine01', 'root', 'wrist.L', 'upperarm01.L', 'foot.L')})

@@ -51,15 +51,15 @@ for sd, S in ((1, 'L'), (-1, 'R')):
     sh, el, wr = J[f'upperarm01.{S}'], J[f'lowerarm01.{S}'], J[f'wrist.{S}']; ax = (el - sh) / np.linalg.norm(el - sh); fx = (wr - el) / np.linalg.norm(wr - el)
     k3, k1 = J[f'finger3-1.{S}'], J[f'finger1-1.{S}']; across = J[f'finger2-1.{S}'] - J[f'finger5-1.{S}']; across /= np.linalg.norm(across)   # little finger -> index
     pn = np.cross(across, k3 - wr) * sd; pn /= np.linalg.norm(pn); pn = pn if pn @ v(0, 1, 1) > 0 else -pn    # out of the palm
-    hub = v(sd * .085, 1.455, .035); out = sh + v(-sd * .02, -.045, -.004)
+    hub = v(sd * .085, 1.455, .035); out = sh + v(-sd * .010, -.024, .0)
     trunkids = add(spline([nodes[cid(1.50)], v(sd * .035, 1.487, .022), hub, v(sd * .135, 1.428, .045), out]), cid(1.50), ARM[sd], (.0030, .0030))
     for y in (1.53, 1.475, 1.455, 1.44): 
         t = near(trunkids, hub + v(sd * (1.5 - y) * .3, 0, 0)); add(spline([nodes[cid(y)], (nodes[cid(y)] + nodes[t]) / 2 + v(0, (y - 1.48) * .35, .004), nodes[t]])[:-1], cid(y), ARM[sd], (.0018, .0016))
     end = trunkids[-1]; mid = (sh + el) / 2; fwd = v(0, 0, 1)
-    med = add(spline([out, mid + v(-sd * .022, 0, .012), el + pn * .012 - across * .004, (el + wr) / 2 + pn * .010, wr + pn * .010, (wr + k3) / 2 + pn * .010]), end, ARM[sd], (.0024, .0015))
-    uln = add(spline([out, mid + v(-sd * .028, 0, -.012), el - across * .026 - pn * .012, (el + wr) / 2 - across * .020, wr - across * .018 + pn * .006, (wr + J[f'finger5-1.{S}']) / 2 + pn * .008]), end, ARM[sd], (.0018, .0011))
+    med = add(spline([out, mid + v(-sd * .010, 0, .012), el + pn * .012 - across * .004, (el + wr) / 2 + pn * .010, wr + pn * .010, (wr + k3) / 2 + pn * .010]), end, ARM[sd], (.0024, .0015))
+    uln = add(spline([out, mid + v(-sd * .016, 0, -.012), el - across * .026 - pn * .012, (el + wr) / 2 - across * .020, wr - across * .018 + pn * .006, (wr + J[f'finger5-1.{S}']) / 2 + pn * .008]), end, ARM[sd], (.0018, .0011))
     rad = add(spline([out, sh * .6 + el * .4 + v(sd * .006, 0, -.026), el + across * .022 + pn * .004, (el + wr) / 2 + across * .022, wr + across * .018, (wr + J[f'finger2-1.{S}']) / 2 + across * .008 - pn * .004]), end, ARM[sd], (.0018, .0011))
-    add(spline([out, sh + v(sd * .024, .004, -.018), sh + v(sd * .040, .0, .012), sh + v(sd * .030, -.02, .036)]), end, ARM[sd], (.0014, .0006))   # round the shoulder
+    hb = near(trunkids, sh + v(-sd * .035, 0, 0)); add(spline([nodes[hb], sh + v(sd * .000, .020, -.016), sh + v(sd * .030, .006, -.004), sh + v(sd * .044, -.030, .012), sh + v(sd * .052, -.075, .014)]), hb, ARM[sd], (.0014, .0006))   # round the shoulder
     for f, src, side in ((1, med, 1), (1, rad, -1), (2, med, 1), (2, med, -1), (3, med, 1), (3, med, -1), (4, med, 1), (4, uln, -1), (5, uln, 1), (5, uln, -1)):
         a, c, d, e = [J[f'finger{f}-{j}.{S}'] for j in (1, 2, 3)] + [E[f'finger{f}-3.{S}']]; o = across * .0042 * side + pn * .002
         if f == 1: o = np.cross(pn, (e - a) / np.linalg.norm(e - a)) * .0045 * side + pn * .002
@@ -135,7 +135,8 @@ for i in range(n):
     if k[i] >= 0: S[i] = S[k[i]] + np.linalg.norm(G[i] - G[k[i]])
 G2 = G.copy(); isC = np.zeros(n, bool); isC[C] = True
 for _ in range(9):
-    m = np.zeros((n, 3)); c = np.zeros(n); has = k >= 0; ii = np.where(has)[0]; np.add.at(m, k[ii], G2[ii]); np.add.at(c, k[ii], 1); m[ii] += G2[k[ii]]; c[ii] += 1; f = ~isC & (c > 1); G2[f] = .5 * G2[f] + .5 * m[f] / c[f][:, None]
+    m = np.zeros((n, 3)); c = np.zeros(n); has = k >= 0; ii = np.where(has)[0]; jj = ii[(k[ii] >= nm) | (ii < nm)]; np.add.at(m, k[jj], G2[jj]); np.add.at(c, k[jj], 1);  # a trunk is not pulled aside by its twigs
+    m[ii] += G2[k[ii]]; c[ii] += 1; f = ~isC & (c > 1); G2[f] = .5 * G2[f] + .5 * m[f] / c[f][:, None]
 chains, stack = [], [0]
 while stack:
     s = stack.pop(); 

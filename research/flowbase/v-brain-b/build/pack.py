@@ -13,7 +13,7 @@ def order(T, V):   # neighbours next to each other: kinder to the vertex cache a
 def quant(V): lo = V.min(0); sc = np.ptp(V, 0).max(); return np.round((V - lo) / sc * 65535).astype('<u2'), dict(lo=lo.round(6).tolist(), sc=float(sc))
 i8 = lambda N: np.round(N * 127).astype('i1'); u8 = lambda x: np.round(np.clip(x, 0, 1) * 255).astype('u1')
 T, o = order(b['T'], b['V']); q, m = quant(b['V'][o]); assert len(o) < 65536; J = {k: b['jh'][i].round(4).tolist() for i, k in enumerate(b['jn'])}; hand = {s: ((b['jh'][list(b['jn']).index(f'wrist.{s}')] + 2 * b['jh'][list(b['jn']).index(f'finger3-1.{s}')]) / 3).round(4).tolist() for s in 'LR'}
-put('bodyP', np.c_[q, np.zeros(len(q), '<u2')], **m); put('bodyN', np.c_[i8(b['N'][o]), np.zeros(len(q), 'i1')]); put('bodyI', T.astype('<u2'))
+put('bodyP', np.c_[q, np.zeros(len(q), '<u2')], **m); put('bodyN', np.c_[i8(b['N'][o]), i8(np.clip(b['ao'][o], 0, 1))]); put('bodyI', T.astype('<u2'))
 T, o = order(br['T'], br['V']); q, m = quant(br['V'][o]); put('brainP', np.c_[q, (br['reg'][o] * 256 + u8(br['edge'][o])).astype('<u2')], **m); put('brainN', np.c_[i8(br['N'][o]), (u8(br['depth'][o]) // 2).astype('i1')]); put('brainI', T.astype('<u2'))
 q, m = quant(nv['P']); rs = 65535 / .006; put('nerveP', np.c_[q, np.round(nv['r'] * rs).astype('<u2')], **m); put('nerveS', np.round(nv['s'] / 2.2 * 65535).astype('<u2')); put('nerveL', nv['limb'].astype('u1')); put('nerveN', nv['ln'].astype('<u2')); 
 reg = br['reg']; V = br['V']; cen = [V[(reg == i) & (V[:, 0] > (.004 if i != 10 else -1))].mean(0).round(4).tolist() for i in range(12)]
