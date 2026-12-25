@@ -251,6 +251,7 @@ function Show-Sum { $z = [int64]0; $n = 0; foreach ($r in $script:Rows) { if ($r
 function Open-Window {
     Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
     $script:W = [Windows.Markup.XamlReader]::Load((New-Object System.Xml.XmlNodeReader ([xml]$Xaml)))
+    $wa = [System.Windows.SystemParameters]::WorkArea; $script:W.MinHeight = 400; $script:W.Height = [Math]::Min([double]800, [double]($wa.Height - 16)); $script:W.Width = [Math]::Min([double]940, [double]($wa.Width - 16))      # never under the taskbar
     $script:W.Add_Closed({ if ($script:Phase -eq 'choose') { $script:Phase = 'no' } elseif ($script:Phase -eq 'done') { $script:Phase = 'closed' } })
     $script:W.FindName('No').Add_Click({ if ($script:Phase -eq 'choose') { $script:Phase = 'no' } else { $script:Phase = 'closed' } })
     $script:W.FindName('Yes').Add_Click({ if ($script:Phase -eq 'choose') { $script:Phase = 'go' } elseif ($script:Phase -eq 'done') { $script:Phase = 'restart' } })

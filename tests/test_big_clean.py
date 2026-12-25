@@ -78,6 +78,7 @@ def main():
     dele = [ln.strip()[:120] for ln in CLEAN.splitlines() if "Remove-Item" in ln and not re.search(r"\$Dir|\$D\.File|\$e -Force|foreach \(\$f in \$D\)", ln)]
     check("the only files it deletes itself: a game folder with its mark, and the installers he ticked", not dele, str(dele))
     check("a game folder needs the launcher's own mark and is never a personal or system one", "Test-GameDir" in CLEAN and "'.egstore'" in CLEAN and "steamapps" in CLEAN and "$env:SystemRoot, $Prof" in CLEAN)
+    check("the window never runs under the taskbar", "WorkArea" in CLEAN and "$wa.Height - 16" in CLEAN)
     # the desktop
     check("the desktop installer deletes none of his files", not re.search(r"Remove-Item[^\n]*(\$Desk\b|\$Files\b|\$f\.)", DESK))
     check("his wallpaper is never set", not re.search(r"(?i)SystemParametersInfo|SetWallpaper|-Name 'Wallpaper'", DESK + GO + WID))
