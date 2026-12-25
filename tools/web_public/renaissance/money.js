@@ -279,7 +279,7 @@ function road() {
   X = P && G ? P.parse(G) : null;
   const nx = P && G ? P.next(G, t) : null, m = G && (G.ladder || []).filter((s) => s.status === 'next')[0];
   const ka = lastDay(CLK, t), at = ka && (/before (\d{1,2}:\d\d [AP]M ET)/.exec(((G && G.week) || []).filter((x) => x && x.date === ka.day).map((x) => x.what).join(' ')) || [])[1];
-  if (ka) { $('nT').textContent = `${ka.n} account${ka.n === 1 ? ' needs' : 's need'} a trade by ${day(ka.day)}`; $('nS').textContent = at ? `Before ${at}, with the bot on.` : 'It needs the bot on.'; }
+  if (ka) { $('nT').textContent = `${ka.n} account${ka.n === 1 ? ' needs' : 's need'} a trade by ${day(ka.day)}`; $('nS').textContent = `Needs the bot on${at ? ` before ${at}` : ''}.`; }
   else if (nx) { $('nT').textContent = `Next date: ${day(nx.date, true)}`; $('nS').textContent = nx.text.split(/(?<=\.)\s+/)[0]; }
   $('next').href = ROOT + 'business/goals.html#weekH'; $('next').hidden = !(ka || nx);
   $('when').hidden = !(X && X.togo > 0);
