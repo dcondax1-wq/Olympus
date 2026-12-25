@@ -8,7 +8,9 @@ function Snap([string]$F) { $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bo
 $env:LE_T_ET = '2026-12-26 10:00'; $env:LE_T_NODISM = '1';       # Windows' own update clean-up takes over 20 minutes on this machine
  $p = Start-Process powershell.exe -PassThru -ArgumentList '-NoProfile', '-STA', '-ExecutionPolicy', 'Bypass', '-File', 'scripts\big_clean.ps1', '-Elevated'
 $A = [System.Windows.Automation.AutomationElement]; $T = [System.Windows.Automation.TreeScope]
-function Find([string]$Name, $In = $null) { if ($null -eq $In) { $In = $script:Win }; return $In.FindFirst($T::Descendants, (New-Object System.Windows.Automation.PropertyCondition $A::NameProperty, $Name)) }
+function Get-Win { return $A::RootElement.FindFirst($T::Children, (New-Object System.Windows.Automation.PropertyCondition $A::NameProperty, 'Clean my PC')) }
+function Find([string]$Name, $In = $null) { if ($null -eq $In) { $w = Get-Win; if ($w) { $script:Win = $w }; $In = $script:Win }; return $In.FindFirst($T::Descendants, (New-Object System.Windows.Automation.PropertyCondition $A::NameProperty, $Name)) }
+Start-Sleep 45       # let it list the programs first: a robot that grabs the window while it is busy gets an empty shell from Windows for good
 $script:Win = $null; for ($i = 0; $i -lt 90 -and -not $script:Win; $i++) { Start-Sleep 1; $script:Win = $A::RootElement.FindFirst($T::Children, (New-Object System.Windows.Automation.PropertyCondition $A::NameProperty, 'Clean my PC')) }
 Check 'the window opened' ($null -ne $script:Win); $v = $null; for ($i = 0; $i -lt 90 -and -not $v; $i++) { Start-Sleep 1; $v = Find 'VLC media player' }; Check 'VLC is on the list' ($null -ne $v); Snap 'gui1.png'
 $wr = $script:Win.Current.BoundingRectangle; $wa = [System.Windows.Forms.Screen]::PrimaryScreen.WorkingArea; Check 'the window fits above the taskbar' ($wr.Bottom -le $wa.Bottom + 1 -and $wr.Top -ge -1) ("$wr / $wa")
