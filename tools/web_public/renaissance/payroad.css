@@ -56,7 +56,6 @@ details.mfold > summary > .fv { flex: none; max-width: 52%; text-align: right; f
 #app #morePages .doors { border: 0; padding: 0; background: none; box-shadow: none; } #app .mlinks { padding: 8px 0 4px; }
 #app .asof-chip { justify-self: start; width: max-content; }
 #app .tag.demo { color: var(--ag-soft, #a8bdcb); background: transparent; border: 1px solid currentColor; }
-#app a.pay-link { display: flex; justify-content: flex-end; align-items: center; min-height: 44px; font-size: 14px; line-height: 20px; }
 #app .foldc { padding: 0; display: block; } #app .foldc > details.mfold { padding: 0 16px; }
 #app details.mfold { min-width: 0; overflow-wrap: anywhere; } #app details.mfold > :not(summary) { min-width: 0; max-width: 100%; }
 #app details.mfold > :not(summary) + :not(summary):not(.mfold) { margin-top: 12px; }

@@ -47,6 +47,9 @@
   .tbl { overflow-x: auto; } .tbl table { width: 100%; border-collapse: collapse; font-size: .88rem; font-variant-numeric: tabular-nums; }
   .tbl th, .tbl td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--ag-line); vertical-align: top; } .tbl th { font-weight: 600; color: var(--ag-soft); } .tbl small { color: var(--ag-soft); }
   main { max-width: 720px; margin: 0 auto; padding: 12px 16px 40px; }
+  #app #job { appearance: none; -webkit-appearance: none; flex: none; width: 44px; height: 44px; margin: 0 0 0 -11px; padding: 0; border: 0; background: none; display: inline-grid; place-content: center; vertical-align: middle; }
+  #app #job::before { content: ""; box-sizing: border-box; width: 22px; height: 22px; border-radius: 7px; border: 2px solid var(--ag-soft, #a8bdcb); }
+  #app #job:checked::before { border: 7px solid var(--oly-accent, #4baff1); }
 </style>
 <link rel="stylesheet" href="../renaissance/chrome.css?v=3"><!-- the new chrome (day-1218-oldlook): top row, tab bar, light mode; the area skin stays last -->
 <link rel="stylesheet" href="../renaissance/payroad.css?v=1">

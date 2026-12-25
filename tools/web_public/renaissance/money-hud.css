@@ -272,3 +272,5 @@ html.oly-off .mh .hud-scan.is-in .hbar .bar i, html.oly-off .mh .hud-scan.is-in 
 .mh-toast button[hidden] { display: none; }
 html[data-scheme="light"] .mh #kTxt { background: #fff !important; }
 html:where([data-theme="light"])[data-scheme="light"] .mh #kTxt { background: #15111C !important; } /*nl*/
+
+@media (max-width: 699px) { .mh-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; } .mh-scroll > .chart { width: 552px; } .mh .mh-scroll .axl, .mh .mh-scroll .vl { font-size: 8.2px; } }

@@ -208,6 +208,9 @@ window.addEventListener('hashchange', openHash);
 window.addEventListener('storage', (e) => { if (e.key === F.KEY) { stopEdit(); E = F.load(); draw(); } });
 window.addEventListener('pageshow', (e) => { if (e.persisted && !EDIT) { E = F.load(); draw(); } });
 
-defaults(); draw(); openHash();
+/* the 12 months are wider than the phone (44 px a month to tap): start at the newest */
+const newest = () => { const s = $('oScroll'); s.scrollLeft = s.scrollWidth; };
+$('flow').querySelector('details').addEventListener('toggle', newest);
+defaults(); draw(); openHash(); newest();
 setTimeout(reveal, 1500);
 fetch(ROOT + 'money/truth.json?t=' + Math.floor(Date.now() / 60000), { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null).then((j) => { T = j; draw(); reveal(); });

@@ -76,8 +76,8 @@ def part_a():
     check("a. storage only under the one key 'ledger.v1' (read, write) plus the 30-minute 'ledger.opt404.<url>' not-there notes; no cookies, no IndexedDB, no other keys", ls and all(k in ("KEY", "'ledger.opt404.' + u") for _, k in ls) and "const KEY = 'ledger.v1'" in js["ledger.js"]
           and not re.search(r"document\.cookie|indexedDB|sessionStorage", " ".join(js.values())), ls)
     check("a. no key, token or secret anywhere in the app's files", not re.search(r"api[_-]?key|secret|password|access[_-]?token|bearer|\\bsk-[A-Za-z0-9]{10}", html + css + " ".join(js.values()), re.I))
-    check("a. safe areas on every edge, the + button on the LEFT (Jarvis's orb owns the bottom-right corner), the toast stops 96 px from the right, 44 px+ targets, 16 px inputs, reduced motion",
-          all(f"var(--s{x})" in css for x in "trbl") and re.search(r"\.fab \{[^}]*left: calc\(var\(--sl\) \+ 16px\)", css) is not None and "right: calc(var(--sr) + 96px)" in css and "min-height: 44px" in css
+    check("a. safe areas on every edge, the + button in the header (12-25: floating, it covered numbers), the toast stops 96 px from the right, 44 px+ targets, 16 px inputs, reduced motion",
+          all(f"var(--s{x})" in css for x in "trbl") and re.search(r"\.top \.fab \{[^}]*position: static", css) is not None and html.index('id="add"') < html.index("</header>") and "right: calc(var(--sr) + 96px)" in css and "min-height: 44px" in css
           and "min-height: 48px" in css and "font-size: 16px" in css and "@media (prefers-reduced-motion: reduce)" in css and "width: 64px; height: 64px" in css)
     check("a. honest words are on the page: not tax advice, simulated P&L is not cash, example numbers say DEMO, an early pace is a guess", all(x in " ".join(js.values()) + html for x in ("NOT tax advice", "performance, not cash", "Example numbers", "early guess", "Only money that really moved counts")))
     m = json.loads(rd(PAGE, "manifest.webmanifest"))
@@ -331,8 +331,8 @@ def run_browser():
             check("c. no home file, no feed, no entries: the DEMO copy (DEMO tag + banner, example numbers, a vault with coins), nothing written to the phone, no errors",
                   s["demo"] and p.is_visible("#demo") and p.is_visible("#demoBanner") and net(p) == "$570.60" and s["entries"] == 0 and s["scene"]["coins"] > 0 and ls(p) is None and not p.errs and p.is_visible("#lite"), (s, p.errs))
             ov = p.evaluate(GEOM)
-            check("c. at 390 x 844: inside the 16 px gutters, no sideways scroll, the + button is on the left (out of Jarvis's orb corner), at least 60 px wide",
-                  not ov and p.evaluate("(() => { const b = document.querySelector('.fab').getBoundingClientRect(); return b.left < 100 && b.width >= 60 && b.right < 120; })()"), ov)
+            check("c. at 390 x 844: inside the 16 px gutters, no sideways scroll, the + button is in the header, covering nothing, at least 60 x 44 px",
+                  not ov and p.evaluate("(() => { const b = document.querySelector('.fab').getBoundingClientRect(); return b.top < 180 && b.width >= 60 && b.height >= 44 && getComputedStyle(document.querySelector('.fab')).position === 'static'; })()"), ov)
             if shots:
                 os.makedirs(shots, exist_ok=True)
                 p.wait_for_timeout(1500)
