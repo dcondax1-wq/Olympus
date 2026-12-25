@@ -1,0 +1,88 @@
+/* Film kit page layer (team wave 12-25, lane t-hubs-a): hubs terrain, vol, calendar, brain, liquidity. Loaded last. The 3D view is the page;
+   the sheet opens folded on a phone (title, number, one sentence, slider) and 'More' holds everything else. */
+body.fk .hub-card { border-radius: 24px; padding: 16px 16px 0; }
+body.fk .hub-row { margin-top: 0; align-items: flex-start; }
+body.fk .hub-card h1 { font-size: 20px; line-height: 28px; }
+body.fk .hub-big { font: 600 24px/28px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: -.02em; font-variant-numeric: tabular-nums; text-align: right; }
+body.fk .hub-big small, body.fk .hub-where, body.fk .hub-kick, body.fk .hub-stats span, body.fk .hub-scrub-k, body.fk .hub-scout-k, body.fk .hub-hint,
+body.fk :is(.hub-fresh, .hub-right, .hub-right-k, .hub-right-h), body.fk .hub-detail-k, body.fk .hub-detail dt { font: 500 13px/18px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: 0; text-transform: none; }
+body.fk .hub-big small { max-width: 22ch; }
+body.fk .hub-back, body.fk .hub-nav a { font: 500 14px/1 "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: 0; text-transform: none; }
+body.fk .hub-back { padding-right: 16px; }
+body.fk .hub-where { overflow: hidden; white-space: nowrap; text-overflow: clip; }
+
+/* the one sentence */
+body.fk .hub-one { margin: 8px 0 0; padding: 0; border: 0; border-radius: 0; background: none; font: 400 16px/24px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; text-wrap: pretty; }
+body.fk .hub-one b { display: none; }
+body.fk .hub-scrub { margin-top: 8px; gap: 12px; }
+body.fk .hub-scrub input { height: 44px; margin: -8px 0 -10px; }
+body.fk .hub-scrub output { font: 500 14px/20px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; }
+body.fk .hub-scrub-b:active, body.fk .fk-lab:active, body.fk .fk-open:active { transform: scale(.96); }
+
+/* text never sits on the moving picture: opened sheet, its hub arrows and the detail card are solid */
+body.fk { --fk-solid: #090B0F; }
+:where(:root[data-theme="light"]) body.fk { --fk-solid: #FFFFFF; }
+body.fk .hub-detail, body.fk .hub-nav, body.fk.fk-isopen .hub-card { background: var(--fk-solid); }
+
+/* 'More' */
+body.fk .hub-nav { position: relative; margin-top: 8px; min-height: 52px; }
+body.fk .hub-dots { display: none; }
+.fk-open { display: none; }
+.fk-more { min-width: 0; }
+body.fk .fk-more > :first-child { margin-top: 16px; }
+.fk-full { margin: 0; font: 400 14px/20px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--hub-ink); }
+body.fk .fk-more .hub-strip { margin: 16px 0 0; }
+body.fk .fk-more .hub-kick { margin-top: 16px; }
+body.fk .fk-more .hub-cap, body.fk.has-one .fk-more .hub-cap, body.fk .fk-more .hub-means { display: block; overflow: visible; font-size: 14px; line-height: 20px; cursor: auto; }
+body.fk .fk-more .hub-fresh, body.fk .fk-more .hub-right { min-height: 44px; padding: 0 14px; border-radius: 22px; }
+body.fk .fk-more .hub-right::after { inset: 0; }
+body.fk .fk-more a.hub-scout { position: relative; top: auto; left: auto; right: auto; transform: none; width: 100%; max-width: none; margin: 16px 0 0; animation: none; background: none; }
+body.fk .fk-more a.hub-scout:active { transform: scale(.99); }
+body.fk .fk-more .hub-scout-t { -webkit-line-clamp: 3; font-size: 14px; line-height: 20px; }
+body.fk .fk-more .hub-stats b { font: 600 15px/20px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+body.fk .fk-more .lq-walls { display: block; }
+body.fk .hub-detail dd, body.fk .hub-detail-n { font: 500 14px/20px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; }
+
+/* the small charts and lists inside 'More': 13 px is the floor, one typeface */
+body.fk .fk-more :is(.tv-h, .tv-h b, .tv-h em, .tv-line, .tv-wd span, .tv-term p, .tv-fc b, .tv-fc span, .tv-fc em, .ev-d b, .ev-d span, .ev-note, .ev-note b, .br-key li, .br-search output, .br-hit small, .br-stale, .lq-walls-k,
+  .lq-walls li b, .lq-walls li span, .lq-walls li em, .hub-right-list li, .hub-right-list li b, .hub-right-list li em, .hub-cap b, .hub-means b) { font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 13px; line-height: 18px; letter-spacing: 0; text-transform: none; }
+body.fk .fk-more .tv-h { flex-wrap: wrap; row-gap: 0; }
+body.fk .fk-more .tv-wd span { flex-direction: column; align-items: center; gap: 0; }
+body.fk .fk-more .tv-term { grid-template-columns: 128px minmax(0, 1fr); gap: 16px; margin-top: 12px; }
+body.fk .fk-more .tv-term svg { width: 128px; height: 46px; }
+body.fk .fk-more .tv-term text, body.fk .fk-more .tv-term .v { font: 500 11.5px "Inter", system-ui, sans-serif; letter-spacing: 0; fill: var(--hub-ink); }
+body.fk .fk-more .tv-fc { gap: 4px; }
+body.fk .fk-more .tv-fc em, body.fk .fk-more .ev-d span { white-space: normal; overflow: visible; overflow-wrap: anywhere; color: var(--hub-dim); }
+body.fk .fk-more .tv-fc li.is-closed { opacity: 1; }
+body.fk .fk-more .br-hit { min-height: 44px; }
+body.fk .fk-more .lq-walls ul { column-gap: 8px; row-gap: 6px; }
+
+/* 3D labels: quiet type on a dark chip */
+body.fk .hub-tag { font: 500 13px/16px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: 0; text-transform: none; }
+body.fk .hub-tag span { padding: 4px 8px; border: 0; border-radius: 8px; background: rgba(4, 6, 10, 0.72); }
+body.fk .hub-tag::before { width: 4px; height: 4px; }
+body.fk .hub-tag i { color: rgba(244, 246, 248, 0.82); }
+body.fk .hub-hint { top: calc(env(safe-area-inset-top, 0px) + 64px); }
+.fk-lab { position: absolute; right: 16px; top: -52px; min-height: 44px; padding: 0 16px; border-radius: 22px; pointer-events: auto; cursor: pointer; color: var(--hub-ink); background: var(--hub-glass);
+  border: 1px solid var(--hub-hair); font: 500 14px/1 "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-tap-highlight-color: transparent; }
+.fk-lab[aria-pressed="true"] { border-color: var(--hub-acc); color: var(--hub-acc-ink); }
+.fk-lab:focus-visible, .fk-open:focus-visible { outline: 2px solid var(--hub-acc); outline-offset: 2px; }
+body.fk .hub-sheet { align-items: flex-end; }
+/* a dark floor under the sheet only: the picture itself is never dimmed */
+body.fk .hub-stage::after { background: linear-gradient(180deg, rgba(0, 0, 0, .5) 0, rgba(0, 0, 0, 0) 12%, rgba(0, 0, 0, 0) 100%); }
+
+@media (max-width: 899px) {
+  body.fk .hub-card { max-height: min(78vh, 78dvh); }
+  body.fk .hub-card.is-peek { overflow: hidden; }
+  body.fk .hub-card.is-peek .fk-more { height: 0; overflow: hidden; }
+  body.fk .hub-nav { position: sticky; bottom: 0; z-index: 6; margin: 8px -16px 0; padding: 0 12px; background: var(--fk-solid); border-radius: 0 0 23px 23px; }
+  .fk-open { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 96px; height: 44px; padding: 0; border: 0; border-radius: 22px; background: none; color: var(--hub-ink); font: 600 14px/1 "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .fk-open svg { width: 18px; height: 18px; transition: transform .2s ease; }
+  .fk-open[aria-expanded="true"] svg { transform: rotate(180deg); }
+  body.fk-isopen .fk-lab { display: none; }
+}
+@media (min-width: 900px) { body.fk .hub-card { background: var(--fk-solid); } .fk-lab { position: fixed; top: auto; right: 24px; bottom: 24px; } body.fk .hub-card { max-height: calc(100vh - 120px); overflow-y: auto; } }
+@media (prefers-reduced-motion: reduce) { .fk-open svg { transition: none; } }
+body.fk .fk-more a.hub-scout { z-index: auto; }
+body.fk .fk-more .tv-term .ax { display: none; }
+@media (min-width: 1600px) and (min-height: 900px) { body.fk .hub-card { max-height: calc(100vh / 1.3 - 92px); } }        /* hubs.css zooms the sheet 1.3x here */

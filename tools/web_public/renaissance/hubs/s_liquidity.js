@@ -8,8 +8,12 @@
  * stream of light drifts from the whole map toward the day's Draw; every wall carries its distance in points and how often a wall like it
  * was traded through the next session (nq/hubs/liq_walls.json, tools/hubs/liq_walls_build.py, nightly); the model's faint rings tap open
  * their kind's history (liquidity.json kinds: 'prior-day value high: touched on 72% of 1,063 days'); a replay slider walks the last session
- * Asia -> London -> New York along a helix of its 5-minute closes, the walls appearing as they formed and greying as they were swept. */
+ * Asia -> London -> New York along a helix of its 5-minute closes, the walls appearing as they formed and greying as they were swept.
+ * team wave 12-25 (t-hubs-a): every wall is a glass dish on one steel rod. A pool that is still full holds real liquid (it reflects the
+ * room, bends light into caustics, ripples when price is near); when price has swept it the dish drains and stands empty. Price is a pearl
+ * on the rod and lights the dishes near it. The particle pools, sparks and pulsing are gone. */
 import { boot, json, maybe, put, H, THREE } from './hubs.js?v=7';
+import { GLSL, NOISE, noiseTile, WVERT, polish, lines, segs, filmed, sheet } from './film.js?v=1';
 
 const esc = (x) => String(x == null ? '' : x).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 /* the session's phases (ET minutes, the session runs 18:00 -> 17:00) and their helix colours: Asia blue, London pink, New York ice */
@@ -27,7 +31,7 @@ function odds(lw, k, dist, adr) {
 const ageDays = (iso) => { const t = Date.parse(String(iso || '').slice(0, 10)); return isFinite(t) ? Math.floor((Date.now() - t) / 864e5) : null; };
 
 const W0 = window;
-const C_UP = 0x6fe8ff, C_DN = 0xff6fae, C_DRAIN = 0x7a8494, C_NOW = 0xffffff;
+const C_UP = 0x6fe8ff, C_DN = 0xff6fae, C_DRAIN = 0x9aa4b4;
 const ETF = (() => { try { return new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }); } catch (e) { return null; } })();
 function etMin(t) {
   if (ETF) { const p = ETF.formatToParts(new Date(t * 1000)); let h = 0, m = 0; for (const x of p) { if (x.type === 'hour') h = +x.value % 24; if (x.type === 'minute') m = +x.value; } return h * 60 + m; }
@@ -53,15 +57,20 @@ function windows(nq5, from, to) {
 
 const hub = {
   id: 'liquidity', still: 7, clear: 0x020206,
-  bloom: { strength: 1.0, radius: 0.55, threshold: 0.22 },
-  orbit: { yaw: 0.55, pitch: 0.2, dist: 17, minPitch: -0.25, maxPitch: 1.0, drift: 0.14 },
+  bloom: { strength: 0.42, radius: 0.55, threshold: 0.8 },
+  orbit: { yaw: 0.55, pitch: 0.34, dist: 17, minPitch: 0.04, maxPitch: 1.0, drift: 0.08 },
   scout: { match: /^NQ WEEK/, prefer: /cluster/i },
-  one({ price, pools, draw }) {                             // day-1219-hubplus: today in one line
+  full({ price, pools, draw }) {                             // day-1219-hubplus: today in one line
     const full = pools.filter((p) => !p.swept), up = full.filter((p) => p.up).length;
     const near = full.slice().sort((a, b) => a.dist - b.dist)[0];
     return (draw ? 'Likeliest visit ' + H.int(draw.px) + ' (' + draw.name + ', ' + draw.p + '%), ' + H.int(Math.abs(draw.px - price)) + ' pts ' + (draw.px >= price ? 'up' : 'down') + '. '
       : 'Price ' + H.int(price) + '. ') + full.length + ' of ' + pools.length + ' stop pools still full (' + up + ' above, ' + (full.length - up) + ' below)'
       + (near ? '; nearest: ' + near.label.toLowerCase() + ', ' + H.int(near.dist) + ' pts away' + (near.odds ? ' (walls that close were hit ' + Math.round(near.odds.p * 100) + '% of the time).' : '.') : '.');
+  },
+  one(data) {                                               // 12-25: one plain sentence; the longer line stays in 'More'
+    sheet(hub.full(data));
+    const { price, draw, pools } = data; if (!draw) return pools.filter((p) => !p.swept).length + ' of ' + pools.length + ' stop pools around NQ are still full.';
+    return 'NQ is most likely to trade at ' + H.int(draw.px) + ' next, ' + H.int(Math.abs(draw.px - price)) + ' points ' + (draw.px >= price ? 'above' : 'below') + ' the last price: a ' + draw.p + '% chance.';
   },
   async data() {
     const lq = await json('../../nq/hubs/liquidity.json');
@@ -133,7 +142,7 @@ const hub = {
     const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 400);
     const pxs = pools.map((p) => p.px).concat([price]).concat(draw ? [draw.px] : []);
     const lo = Math.min(...pxs), hi = Math.max(...pxs), span = Math.max(hi - lo, adr * 0.35);
-    const YS = 6.4 / span, mid = (lo + hi) / 2;
+    const YS = 7.4 / span, mid = (lo + hi) / 2;
     const Y = (px) => (px - mid) * YS;
     const R = 3.4, rnd = H.rng(1219), lite = ctx.lite;
     const U = { uT: { value: 0 }, uA: { value: 0 } };
@@ -145,56 +154,49 @@ const hub = {
     scene.add(new THREE.Mesh(new THREE.SphereGeometry(160, 32, 16), new THREE.ShaderMaterial({
       side: THREE.BackSide, depthWrite: false,
       vertexShader: 'varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-      fragmentShader: 'varying vec3 vD; void main(){ float y = vD.y; vec3 c = mix(vec3(0.03,0.012,0.03), vec3(0.004,0.006,0.016), smoothstep(-0.3,0.5,y)); gl_FragColor = vec4(c,1.0); }',
+      fragmentShader: GLSL + 'varying vec3 vD; void main(){ float y = normalize(vD).y; gl_FragColor = vec4(film(vec3(.0016,.0017,.0030) * exp(-abs(y) * 2.5)), 1.); }',
     })));
 
-    /* a wall: an open cylinder band whose light streams upward (full) or a dashed grey band (drained); uNr = price is near: rings of
-       light run out from the wall's centre line (the ripple) */
-    const wallMat = (col, kind) => new THREE.ShaderMaterial({
-      uniforms: { uT: U.uT, uA: U.uA, uC: { value: new THREE.Color(col) }, uK: { value: kind }, uP: { value: 0 }, uIn: { value: 0 }, uNr: { value: 0 } },
-      transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
-      vertexShader: 'varying vec2 vU; varying vec3 vN; varying vec3 vW; void main(){ vU = uv; vN = normalize(mat3(modelMatrix) * normal); vec4 w = modelMatrix * vec4(position,1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
-      fragmentShader: `uniform float uT; uniform float uA; uniform vec3 uC; uniform float uK; uniform float uP; uniform float uIn; uniform float uNr; varying vec2 vU; varying vec3 vN; varying vec3 vW;
-        float h1(float x){ return fract(sin(x * 127.1) * 43758.5453); }
-        void main(){
-          float y = vU.y, x = vU.x;
-          float core = exp(-pow((y - 0.5) * 7.0, 2.0));
-          float edge = smoothstep(0.0, 0.08, y) * smoothstep(1.0, 0.92, y);
-          vec3 V = normalize(cameraPosition - vW); float fr = 0.35 + 0.65 * pow(1.0 - abs(dot(normalize(vN), V)), 1.5);
-          float col = floor(x * 180.0); float sp = 0.4 + h1(col) * 0.9;
-          float str = smoothstep(0.82, 1.0, fract(y * 0.8 - uT * sp * 0.35 + h1(col + 3.0))) * (0.4 + 0.6 * h1(col + 7.0));
-          float a;
-          if (uK < 0.5) { a = (core * 0.85 + str * 0.5 * edge + 0.06 * edge) * fr; }
-          else { float dash = step(0.5, fract(x * 48.0)); a = (core * 0.42 * dash + 0.05 * edge) * fr; }
-          float dy = abs(y - 0.5);
-          float rip = pow(0.5 + 0.5 * sin(dy * 46.0 - uT * 7.0 + sin(x * 6.2832 * 3.0 + uT) * 0.8), 3.0) * exp(-dy * 2.2) * edge;
-          a += uNr * rip * 0.9 * fr;
-          a *= (1.0 + uP * 1.6 + uNr * 0.5) * uIn;
-          gl_FragColor = vec4(uC * a * uA, 1.0);
-        }`,
-    });
-
-    /* a pool: a disc of points at the wall's height, slowly turning; drained pools drip downward */
-    const glow = ctx.glowTexture(64);
-    const mkPool = (y, col, n, drained) => {
-      const p = new Float32Array(n * 3), s = new Float32Array(n);
-      for (let i = 0; i < n; i++) { const a = rnd() * Math.PI * 2, r = R * (0.25 + 0.75 * Math.sqrt(rnd())); p[3 * i] = Math.cos(a) * r; p[3 * i + 1] = y + (rnd() - 0.5) * 0.08; p[3 * i + 2] = Math.sin(a) * r; s[i] = rnd(); }
-      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3));
-      const m = new THREE.PointsMaterial({ size: drained ? 0.06 : 0.09, map: glow, color: col, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
-      const pts = new THREE.Points(g, m); scene.add(pts);
-      return { pts, g, m, s, y0: y, drained, n };
+    /* a dish: a glass wall (far half, near half) and the liquid in it. uFill 1 = full, 0 = swept; uNr = price is near: rings run out from
+       the middle (the ripple); uPY = where the price pearl is, it lights the dishes around it */
+    const PY = { value: 0 }, DH = 0.46, NT = { value: noiseTile(ctx.renderer) };
+    const dishes = [], mkDish = (y, col, r, full) => {
+      const DU = { uT: U.uT, uA: U.uA, uNt: NT, uPY: PY, uC: { value: new THREE.Color(col) }, uFill: { value: full ? 1 : 0 }, uP: { value: 0 }, uIn: { value: 0 }, uNr: { value: 0 }, uR: { value: r } };
+      const HEAD = GLSL + NOISE + `uniform float uT; uniform float uA; uniform float uPY; uniform vec3 uC; uniform float uFill; uniform float uP; uniform float uIn; uniform float uNr; uniform float uR; varying vec3 vW; varying vec3 vN; varying vec2 vUv;
+        float near(){ float d = vW.y - uPY; return exp(-d * d * .55); }`;
+      const wallM = (side) => new THREE.ShaderMaterial({ uniforms: DU, transparent: true, depthWrite: false, side, vertexShader: WVERT,
+        fragmentShader: HEAD + `
+          void main(){ vec3 n = normalize(vN) * (gl_FrontFacing ? 1. : -1.), V = normalize(cameraPosition - vW), c2 = uC * uC; float nv = max(dot(n, V), 0.), fr = .04 + .96 * pow(1. - nv, 4.);
+            float lv = .10 + .62 * uFill, y = vUv.y, wet = (1. - smoothstep(lv - .015, lv + .015, y)) * smoothstep(.0, .06, uFill);
+            vec3 c = studio(reflect(-V, n), mix(vec3(.8,.9,1.), uC, .4), .06) * fr * 1.1 + vec3(.012,.015,.020);
+            vec3 body = c2 * (.06 + .20 * smoothstep(0., lv, y) + .9 * uNr * .3 + .5 * near()) * (.55 + .45 * nv);
+            c = mix(c, body + c * .8, wet); float lip = smoothstep(.93, .97, y) + (1. - smoothstep(.03, .07, y)) * .6, men = exp(-pow((y - lv) * 34., 2.)) * wet;
+            c += mix(vec3(.30,.36,.44), uC, .5 * uFill) * lip * (.22 + .6 * fr) + uC * men * .55 + uC * uP * .10;
+            float a = clamp(.10 + fr * .8 + lip * .55 + wet * .58, 0., 1.); gl_FragColor = vec4(film(c), a * uIn * uA); }` });
+      const liq = new THREE.ShaderMaterial({ uniforms: DU, transparent: true, depthWrite: false, side: THREE.DoubleSide, vertexShader: WVERT,
+        fragmentShader: HEAD + `
+          void main(){ vec2 p = vW.xz; float r = length(p) + 1e-4, ph = r * 9. - uT * 4.; vec2 g = nt(p * .85 + vec2(uT * .05, -uT * .035)).gb * .46 + p / r * uNr * .07 * exp(-r * .5) * (9. * cos(ph) - .5 * sin(ph));
+            vec3 V = normalize(cameraPosition - vW); float up = sign(V.y); vec3 n = normalize(vec3(-g.x * .42, 1., -g.y * .42)) * up; float nv = max(dot(n, V), 0.), fr = .03 + .97 * pow(1. - nv, 5.); vec3 c2 = uC * uC;
+            vec2 q = p * .8 + g * .5 + uT * .03; float ca = nt(q).a;         /* light the surface folds into bright threads */
+            float mid = exp(-r * r * .30), edge = smoothstep(uR * .80, uR * .99, r);
+            vec3 c = c2 * (.07 + ca * .16 + edge * .26 + near() * mid * 1.6 + uP * .14) + uC * near() * mid * .25;
+            c += studio(reflect(-V, n), mix(vec3(1.), uC, .35), .05) * (fr + .03) * .9 + uC * exp(-pow((r - uR * .985) * 26., 2.)) * .35;
+            gl_FragColor = vec4(film(c), clamp(.70 + fr + edge * .2, 0., .97) * smoothstep(0., .35, uFill) * uIn * uA); }` });
+      const wg = new THREE.CylinderGeometry(r, r, DH, lite ? 96 : 160, 1, true), back = new THREE.Mesh(wg, wallM(THREE.BackSide)), front = new THREE.Mesh(wg, wallM(THREE.FrontSide));
+      const top = new THREE.Mesh(new THREE.CircleGeometry(r * 0.992, lite ? 96 : 160), liq); top.rotation.x = -Math.PI / 2;
+      for (const m of [back, top, front]) scene.add(m);
+      const D = { y, r, u: DU, back, top, front, set(sy) { back.position.y = front.position.y = y; top.position.y = y + (-0.5 + 0.10 + 0.62 * DU.uFill.value) * DH; top.visible = DU.uFill.value > 0.02; void sy; } };
+      D.set(); dishes.push(D); return D;
     };
+    const glow = ctx.glowTexture(64);
 
     const picks = []; let sel = -1;
     const pct = (x) => Math.round(x * 100) + '%';
     pools.forEach((pl, i) => {
       const y = Y(pl.px), cFull = pl.up ? C_UP : C_DN, col = pl.swept ? C_DRAIN : cFull;
       const isDraw = draw && Math.abs(draw.px - pl.px) < 0.3;
-      const mat = wallMat(col, pl.swept ? 1 : 0);
-      const wall = new THREE.Mesh(new THREE.CylinderGeometry(R, R, 0.55, lite ? 72 : 128, 1, true), mat);
-      wall.position.y = y; scene.add(wall);
-      const pool = mkPool(y, col, pl.swept ? (lite ? 40 : 70) : (lite ? 160 : 280), pl.swept);
-      walls.push({ wall, mat, pool, i, isDraw, swept: pl.swept, pl, cFull, nr: 0 });
+      const dish = mkDish(y, cFull, R, !pl.swept);
+      walls.push({ dish, i, isDraw, swept: pl.swept, pl, cFull, nr: 0, fill: pl.swept ? 0 : 1 });
       { const mn = minor.find((m) => Math.abs(m.px - pl.px) < 1), dd = pl.px - price, hx = '#' + new THREE.Color(col).getHexString(), od = pl.odds;
         const mk = WALL_KIND[pl.k], kd = mn && mn.kind === mk ? mn.k : null;
         const card = { kick: (pl.up ? 'Buy-side stops' : 'Sell-side stops') + (pl.swept ? ' · swept' : ' · full'), title: pl.label, color: hx, i,
@@ -208,7 +210,7 @@ const hub = {
       const hex = '#' + new THREE.Color(col).getHexString();
       const a = 0.55 + (i % 2) * 0.35;
       const info = pl.swept ? 'swept' : (pl.up ? '▲ ' : '▼ ') + H.int(pl.dist) + ' pts' + (pl.odds ? ' · hit ' + pct(pl.odds.p) : '');
-      tags.push({ el: ctx.tag('<b>' + esc(pl.label) + '</b> <i>' + esc(info) + '</i>', hex, ''), p: new THREE.Vector3(Math.sin(a) * R, y, Math.cos(a) * R), hide: true, wall: true });
+      tags.push({ key: isDraw, el: ctx.tag('<b>' + esc(pl.label) + '</b> <i>' + esc(info) + '</i>', hex, ''), p: new THREE.Vector3(Math.sin(a) * R, y, Math.cos(a) * R), hide: true, wall: true });
     });
 
     /* the minor model levels: faint rings, brightness = chance of a touch; a tap opens the kind's history */
@@ -227,25 +229,16 @@ const hub = {
           note: 'The model\u2019s chance that price trades here next session. The kind\u2019s history is every past day with such a level, any distance.' };
         for (let q = 0; q < 6; q++) { const a = (q + 0.5) / 6 * Math.PI * 2; picks.push({ ...card, p: new THREE.Vector3(Math.cos(a) * r, y, Math.sin(a) * r) }); }
       }
-      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(lp, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(lc, 3));
-      minorM = new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
-      scene.add(new THREE.LineSegments(g, minorM));
+      minorM = lines(new Float32Array(lp), new Float32Array(lc), 1); scene.add(minorM.mesh);
     }
 
     /* price: a column of light through every level, and a bright ring at the last price */
-    const yP = Y(price), yTop = Math.max(...pools.map((p) => Y(p.px)), yP) + 1.2, yBot = Math.min(...pools.map((p) => Y(p.px)), yP) - 1.2;
-    const colM = new THREE.ShaderMaterial({
-      uniforms: { uT: U.uT, uA: U.uA, uY: { value: yP } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-      vertexShader: 'varying float vY; varying vec3 vN; varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position,1.0); vY = w.y; vW = w.xyz; vN = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * viewMatrix * w; }',
-      fragmentShader: 'uniform float uT; uniform float uA; uniform float uY; varying float vY; varying vec3 vN; varying vec3 vW; void main(){ vec3 V = normalize(cameraPosition - vW); float f = abs(dot(normalize(vN), V)); float k = exp(-abs(vY - uY) * 0.35) * (0.55 + 0.45 * f); float flow = 0.75 + 0.25 * sin(vY * 3.0 - uT * 2.0); gl_FragColor = vec4(vec3(0.85, 0.9, 1.0) * k * flow * 0.55 * uA, 1.0); }',
-    });
-    const column = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, yTop - yBot, 12, 1, true), colM);
-    column.position.y = (yTop + yBot) / 2; scene.add(column);
-    const ringM = new THREE.MeshBasicMaterial({ color: C_NOW, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(R * 0.36, 0.025, 8, 96), ringM); ring.rotation.x = Math.PI / 2; ring.position.y = yP; scene.add(ring);
-    const orb = new THREE.Sprite(new THREE.SpriteMaterial({ map: ctx.glowTexture(), color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
-    orb.position.set(0, yP, 0); orb.scale.setScalar(1.3); scene.add(orb);
-    const priceTag = { el: ctx.tag('<b>Price</b> <i>' + H.pts(price) + '</i>', '#ffffff', 'r'), p: new THREE.Vector3(-R * 0.36, yP, 0), hide: true };
+    const yP = Y(price), yTop = Math.max(...pools.map((p) => Y(p.px)), yP) + 0.7, yBot = Math.min(...pools.map((p) => Y(p.px)), yP) - 0.7;
+    PY.value = yP;
+    const rodM = polish({ color: 0xb9c2cc, metal: 1, rough: 0.2, tint: 0xbcd0ff }), rod = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, yTop - yBot, 24, 1, true), rodM); rod.position.y = (yTop + yBot) / 2; scene.add(rod);
+    const orb = new THREE.Mesh(new THREE.SphereGeometry(0.24, 64, 48), polish({ color: 0xf2f6ff, metal: 0, rough: 0.12, tint: 0xdfeaff, emi: 0xf0f5ff, emiK: 0.75 })); orb.position.y = yP; scene.add(orb);
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, color: 0x9fb4d8, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending })); halo.scale.setScalar(1.5); halo.position.y = yP; scene.add(halo);
+    const priceTag = { key: true, el: ctx.tag('<b>Price</b> <i>' + H.pts(price) + '</i>', '#ffffff', 'r'), p: new THREE.Vector3(0, yP + 0.55, 0), hide: true };
     tags.push(priceTag);
     const priceI = priceTag.el.querySelector('i');
 
@@ -256,46 +249,36 @@ const hub = {
     if (nb > 2) {
       const pp = new Float32Array(nb * 3), pc = new Float32Array(nb * 3), cc = new THREE.Color();
       for (let k = 0; k < nb; k++) { pp[3 * k] = hx(k); pp[3 * k + 1] = Y(bars[k].c); pp[3 * k + 2] = hz(k); cc.setHex(phaseOf(bars[k].m)[3]); pc[3 * k] = cc.r; pc[3 * k + 1] = cc.g; pc[3 * k + 2] = cc.b; }
-      const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(pp, 3)); pg.setAttribute('color', new THREE.BufferAttribute(pc, 3));
-      path = new THREE.Line(pg, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
-      scene.add(path);
+      path = lines(segs(pp), segs(pc), 1.8, { solid: true }); path.mesh.renderOrder = 90; scene.add(path.mesh);
       head = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
       head.scale.setScalar(0.42); head.position.set(hx(nb - 1), Y(bars[nb - 1].c), hz(nb - 1)); scene.add(head);
     }
 
     /* the draw: its own wall (if no named pool sits there) + a beam from price with sparks running down / up it */
-    let drawWall = walls.find((w) => w.isDraw), beam = null, sparks = null, beamL = 1, yD = 0, drift = null;
+    let drawWall = walls.find((w) => w.isDraw), beam = null, beamL = 1, yD = 0, drift = null;
     if (draw) {
       const y = Y(draw.px), col = draw.px >= price ? C_UP : C_DN; yD = y;
       if (!drawWall) {
-        const mat = wallMat(col, 0), wall = new THREE.Mesh(new THREE.CylinderGeometry(R * 0.82, R * 0.82, 0.55, lite ? 72 : 128, 1, true), mat);
-        wall.position.y = y; scene.add(wall);
-        drawWall = { wall, mat, pool: mkPool(y, col, lite ? 140 : 240, false), i: pools.length, isDraw: true, swept: false, nr: 0 };
+        drawWall = { dish: mkDish(y, col, R * 0.82, true), i: pools.length, isDraw: true, swept: false, nr: 0, fill: 1 };
         walls.push(drawWall);
       }
-      tags.push({ el: ctx.tag('<b>Likely visit ' + esc(draw.p) + '%</b> <i>' + (draw.px >= price ? '▲ ' : '▼ ') + H.int(Math.abs(draw.px - price)) + ' pts · ' + esc(draw.name) + '</i>', '#' + new THREE.Color(col).getHexString(), 'r'), p: new THREE.Vector3(-R * 0.82 * 0.7, y, R * 0.82 * 0.7), hide: true });
+      tags.push({ key: true, el: ctx.tag('<b>Likely visit ' + esc(draw.p) + '%</b> <i>' + (draw.px >= price ? '▲ ' : '▼ ') + H.int(Math.abs(draw.px - price)) + ' pts · ' + esc(draw.name) + '</i>', '#' + new THREE.Color(col).getHexString(), 'r'), p: innerWidth >= 900 ? new THREE.Vector3(R * 0.5, y, -R * 0.82) : new THREE.Vector3(-R * 0.82 * 0.7, y, R * 0.82 * 0.7), hide: true });
       beamL = Math.max(0.01, Math.abs(y - yP));
       const bm = new THREE.ShaderMaterial({
         uniforms: { uT: U.uT, uA: U.uA, uC: { value: new THREE.Color(col) }, uD: { value: y < yP ? 1 : -1 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
         vertexShader: 'varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-        fragmentShader: 'uniform float uT; uniform float uA; uniform vec3 uC; uniform float uD; varying vec2 vU; void main(){ float d = fract(vU.y * 6.0 + uT * 0.9 * uD); float k = smoothstep(0.0, 0.25, d) * smoothstep(0.6, 0.25, d); gl_FragColor = vec4(uC * (0.25 + 0.9 * k) * uA, 1.0); }',
+        fragmentShader: 'uniform float uT; uniform float uA; uniform vec3 uC; uniform float uD; varying vec2 vU; void main(){ float d = fract(vU.y * 6.0 + uT * 0.9 * uD); float k = smoothstep(0.0, 0.25, d) * smoothstep(0.6, 0.25, d); gl_FragColor = vec4(uC * (0.30 + 0.5 * k) * uA, 1.0); }',
       });
-      beam = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, beamL, 8, 1, true), bm); beam.position.set(0, (y + yP) / 2, 0); scene.add(beam);
-      const ns = lite ? 24 : 48, sp = new Float32Array(ns * 3), ss = new Float32Array(ns);
-      for (let i = 0; i < ns; i++) { ss[i] = rnd(); sp[3 * i] = (rnd() - 0.5) * 0.25; sp[3 * i + 2] = (rnd() - 0.5) * 0.25; }
-      const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(sp, 3));
-      sparks = { g: sg, s: ss, n: ns, y0: yP, y1: y, m: new THREE.PointsMaterial({ size: 0.16, map: glow, color: col, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }) };
-      scene.add(new THREE.Points(sg, sparks.m));
-
-      /* the drift: motes of light from all over the map float toward the Draw and gather on its wall (all on the GPU: no per-frame work) */
-      const nd = lite ? 320 : 640, aS = new Float32Array(nd), aA = new Float32Array(nd), aR = new Float32Array(nd), aY = new Float32Array(nd), dp = new Float32Array(nd * 3);
+      beam = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, beamL, 16, 1, true), bm); beam.renderOrder = 80; beam.position.set(0, (y + yP) / 2, 0); scene.add(beam);
+      /* the drift: a few motes of light from all over the map float toward the Draw and gather on its dish (all on the GPU: no per-frame work) */
+      const nd = lite ? 60 : 120, aS = new Float32Array(nd), aA = new Float32Array(nd), aR = new Float32Array(nd), aY = new Float32Array(nd), dp = new Float32Array(nd * 3);
       for (let i = 0; i < nd; i++) { aS[i] = rnd(); aA[i] = rnd() * Math.PI * 2; aR[i] = R * (0.35 + 1.0 * rnd()); aY[i] = H.lerp(yBot, yTop, rnd()); }
       const dg = new THREE.BufferGeometry();
       dg.setAttribute('position', new THREE.BufferAttribute(dp, 3)); dg.setAttribute('aS', new THREE.BufferAttribute(aS, 1)); dg.setAttribute('aA', new THREE.BufferAttribute(aA, 1));
       dg.setAttribute('aR', new THREE.BufferAttribute(aR, 1)); dg.setAttribute('aY', new THREE.BufferAttribute(aY, 1));
       dg.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, (yTop + yBot) / 2, 0), 30);
       drift = new THREE.ShaderMaterial({
-        uniforms: { uT: U.uT, uA: U.uA, uOn: { value: 0 }, uDY: { value: y }, uDR: { value: (drawWall && drawWall.wall.geometry.parameters.radiusTop) || R }, uC: { value: new THREE.Color(col) }, uMap: { value: glow }, uPR: { value: 1 } },
+        uniforms: { uT: U.uT, uA: U.uA, uOn: { value: 0 }, uDY: { value: y }, uDR: { value: (drawWall && drawWall.dish.r) || R }, uC: { value: new THREE.Color(col) }, uMap: { value: glow }, uPR: { value: 1 } },
         transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
         vertexShader: `uniform float uT; uniform float uDY; uniform float uDR; uniform float uPR; attribute float aS; attribute float aA; attribute float aR; attribute float aY; varying float vF;
           void main(){
@@ -306,7 +289,7 @@ const hub = {
             float y = mix(aY, uDY + (aS - 0.5) * 0.18, e) + sin(uT * 0.8 + aS * 40.0) * 0.06 * (1.0 - e);
             vec4 mv = modelViewMatrix * vec4(cos(a) * r, y, sin(a) * r, 1.0);
             vF = f;
-            gl_PointSize = (0.08 + 0.1 * aS) * uPR * 420.0 / max(1.0, -mv.z);
+            gl_PointSize = (0.08 + 0.1 * aS) * uPR * 200.0 / max(1.0, -mv.z);
             gl_Position = projectionMatrix * mv;
           }`,
         fragmentShader: 'uniform sampler2D uMap; uniform vec3 uC; uniform float uA; uniform float uOn; varying float vF; void main(){ float k = texture2D(uMap, gl_PointCoord).r; float life = smoothstep(0.0, 0.15, vF) * (1.0 - smoothstep(0.86, 1.0, vF)); gl_FragColor = vec4(uC * k * life * 0.55 * uA * uOn, 1.0); }',
@@ -321,48 +304,37 @@ const hub = {
       on: (k, held) => { if (held) { rp = k; playing = false; } else { playing = true; rpF = 0; rp = 0; } if (ctx.redraw) ctx.redraw(); } }) : null;
     if (W0.HUB) W0.HUB.replay = (k) => { rp = k < 0 ? -1 : Math.min(nb - 1, k | 0); playing = false; if (sc && rp >= 0) sc.value(rp); if (ctx.redraw) ctx.redraw(); return rp; };
 
-    return {
-      scene, camera, target: new THREE.Vector3(0, (yTop + yBot) / 2 - 0.9, 0), tags, picks,
+    return filmed({
+      scene, camera, target: new THREE.Vector3(0, (yTop + yBot) / 2, 0), tags, picks,
       onPick: (it) => { sel = it ? it.i : -1; },
-      fit: (a) => (a < 0.7 ? 1.62 : a < 1.1 ? 1.08 : 0.85),
-      shift: (a) => (a < 0.8 ? 0.2 : 0),
       resize: (w, h, dpr) => { if (drift) drift.uniforms.uPR.value = dpr * Math.min(1, h / 900); },
-      update(t, dt) {
+      update(t, dt, cam) {
         U.uT.value = t; U.uA.value = H.ease(t / 1.5);
         if (playing && dt) { rpF += dt * nb / 14; rp = Math.floor(rpF); if (rp >= nb) { playing = false; rp = -1; if (sc) sc.value(nb - 1); } else if (sc) sc.value(rp); }
         const live = rp < 0, k = live ? nb - 1 : rp, px = live || !nb ? price : bars[k].c, y = Y(px);
-        ring.position.y = y; orb.position.y = y; colM.uniforms.uY.value = y; priceTag.p.y = y;
+        orb.position.y = halo.position.y = PY.value = y; priceTag.p.y = y + 0.55;
         if (k !== lastShown) { lastShown = k; priceI.textContent = live || !nb ? H.pts(price) : H.pts(px) + ' · ' + phaseOf(bars[k].m)[2] + ' ' + hhmm(bars[k].m); priceTag.w = null; }
-        if (beam) { const L = Math.max(0.01, Math.abs(yD - y)); beam.scale.y = L / beamL; beam.position.y = (yD + y) / 2; sparks.y0 = y; }
-        if (path) { path.geometry.setDrawRange(0, k + 1); path.material.opacity = (live ? 0.16 : 0.95) * H.smooth(1.4, 2.6, t); head.position.set(hx(k), Y(bars[k].c), hz(k)); head.material.opacity = live ? 0 : 0.9; }
-        ringM.opacity = 0.9 * H.smooth(0.2, 1.2, t); orb.material.opacity = 0.75 * H.smooth(0.2, 1.2, t) * (0.85 + 0.15 * Math.sin(t * 2.0));
-        if (minorM) minorM.opacity = H.smooth(1.0, 2.4, t) * (live ? 1 : 0.45);
-        if (drift) drift.uniforms.uOn.value = H.smooth(1.8, 3.2, t) * (live ? 1 : 0.35);
+        if (beam) { const L = Math.max(0.01, Math.abs(yD - y)); beam.scale.y = L / beamL; beam.position.y = (yD + y) / 2; }
+        if (path) { path.count(k); path.opacity = (live ? 0 : 0.95) * H.smooth(1.4, 2.6, t); head.position.set(hx(k), Y(bars[k].c), hz(k)); head.material.opacity = live ? 0 : 0.9; }
+        halo.material.opacity = 0.5 * H.smooth(0.2, 1.2, t);
+        if (minorM) minorM.opacity = 0.8 * H.smooth(1.0, 2.4, t) * (live ? 1 : 0.45);
+        if (drift) drift.uniforms.uOn.value = 0.7 * H.smooth(1.8, 3.2, t) * (live ? 1 : 0.35);
         for (const w of walls) {
-          const pl = w.pl;
-          /* in the replay a wall shows once it has formed and greys from the bar that swept it */
+          const pl = w.pl, D = w.dish;
+          /* in the replay a dish shows once it has formed and drains from the bar that swept it */
           const formed = live || !pl || k >= pl.form, swept = pl ? (live ? pl.swept : pl.sweptAt >= 0 && k >= pl.sweptAt) : false;
-          if (pl && swept !== w.swept) { w.swept = swept; w.mat.uniforms.uK.value = swept ? 1 : 0; w.mat.uniforms.uC.value.setHex(swept ? C_DRAIN : w.cFull); w.pool.m.color.setHex(swept ? C_DRAIN : w.cFull); w.pool.drained = swept; }
-          const q = H.smooth(0.4 + w.i * 0.18, 1.4 + w.i * 0.18, t) * (formed ? 1 : 0.06);
-          w.mat.uniforms.uIn.value = q;
+          w.swept = swept; w.fill += ((swept ? 0 : 1) - w.fill) * Math.min(1, (dt || 1) * 3);
+          D.u.uFill.value = w.fill * H.smooth(0.7 + w.i * 0.15, 2.0 + w.i * 0.15, t); D.set();                    // the pools fill once, on opening
+          D.u.uIn.value = H.smooth(0.2 + w.i * 0.12, 1.0 + w.i * 0.12, t) * (formed ? 1 : 0.08);
           const want = pl && !w.swept && formed ? H.clamp(1 - Math.abs(pl.px - px) / NEAR, 0, 1) : 0;
-          w.nr += (want - w.nr) * Math.min(1, (dt || 1) * 4); w.mat.uniforms.uNr.value = w.nr;
-          const pulse = w.isDraw || w.i === sel ? 0.5 + 0.5 * Math.sin(t * 3.2) : 0;
-          w.mat.uniforms.uP.value = pulse;
-          const sy = 1 + 0.6 * pulse + 0.9 * w.nr * (0.6 + 0.4 * Math.sin(t * 7)), sr = 1 + 0.04 * pulse + 0.025 * w.nr * Math.sin(t * 5);
-          w.wall.scale.set(sr, sy, sr);
-          const P = w.pool; P.m.opacity = q * (P.drained ? 0.5 : 0.75 + 0.25 * pulse + 0.25 * w.nr); P.pts.rotation.y = t * (P.drained ? 0.02 : 0.06 + 0.2 * w.nr) * (w.i % 2 ? -1 : 1);
-          if (P.drained && dt) { const a = P.g.attributes.position; for (let j = 0; j < P.n; j++) { let yy = a.getY(j) - dt * (0.15 + 0.35 * P.s[j]); if (yy < P.y0 - 1.6) yy = P.y0; a.setY(j, yy); } a.needsUpdate = true; }
+          w.nr += (want - w.nr) * Math.min(1, (dt || 1) * 4); D.u.uNr.value = w.nr;
+          D.u.uP.value = w.i === sel ? 1 : w.isDraw ? 0.6 : 0;
         }
-        if (sparks) {
-          sparks.m.opacity = H.smooth(2.0, 3.0, t);
-          const a = sparks.g.attributes.position;
-          for (let j = 0; j < sparks.n; j++) { const f = (sparks.s[j] + t * 0.22) % 1; a.setY(j, H.lerp(sparks.y0, sparks.y1, f * f)); }
-          a.needsUpdate = true;
-        }
+        /* glass over glass: draw the dish farthest from eye height first, in each the far wall, the liquid, the near wall */
+        dishes.sort((a, b) => Math.abs(b.y - cam.position.y) - Math.abs(a.y - cam.position.y)); dishes.forEach((D, i) => { D.back.renderOrder = 3 * i + 1; D.top.renderOrder = 3 * i + 2; D.front.renderOrder = 3 * i + 3; });
         for (const g of tags) g.hide = t < 2.4 || (!live && g.wall);
       },
-    };
+    }, { redraw: ctx.redraw, dist: 17, hw: R * 1.16, hh: (yTop - yBot) / 2 + 0.7 });
   },
 };
 boot(hub);

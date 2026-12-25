@@ -149,7 +149,7 @@ RECTS = """() => {
   const own = [...document.querySelectorAll('.hub-back, .thm-slot, a.hub-scout, .hub-scrub, .hub-nav, #crHud button, #crHud .cr-pill, .cr-hud')]
     .filter((e) => !(s && s.contains(e))).map((e) => ({ k: e.className || e.id, r: R(e) })).filter((x) => x.r);
   return { strip: R(s), card: R(card), inCard: !!(card && s && card.contains(s)), top: R(document.querySelector('.hub-top')),
-    scout: R(document.querySelector('a.hub-scout')), own, text: s ? s.innerText : '', state: window.HUB_STRIP || null,
+    scout: R(document.querySelector('a.hub-scout')), scoutIn: !!document.querySelector('.hub-card a.hub-scout'), own, text: s ? s.innerText : '', state: window.HUB_STRIP || null,
     right: document.querySelector('.hub-right') ? document.querySelector('.hub-right').innerText : '',
     means: (() => { const m = document.querySelector('.hub-means'); return m ? { t: m.innerText, vis: !!m.offsetHeight } : null; })(),
     sw: document.documentElement.scrollWidth, vw: innerWidth };
@@ -209,7 +209,7 @@ def browser():
                     else:
                         check(tag + ": strip at the top of the plain-words card", r["inCard"], r)
                         check(tag + ": the card stays below the top bar and the Scout strip", r["card"] and r["top"] and r["card"]["t"] >= r["top"]["b"] - 1
-                              and not overlap(r["card"], r["scout"]), (r["card"], r["top"], r["scout"]))   # PC: side by side is fine
+                              and (r["scoutIn"] or not overlap(r["card"], r["scout"])), (r["card"], r["top"], r["scout"]))   # PC: side by side is fine
                     hit = [o["k"] for o in r["own"] if overlap(r["strip"], o["r"])]
                     check(tag + ": strip covers none of the hub's own controls", not hit, hit)
                     if hub in GRADED and st.get("right"):
@@ -222,6 +222,9 @@ def browser():
                     check(tag + ": no $ / account word / bot name in the strip", not bad, bad.group(0) if bad else "")
                     check(tag + ": no sideways scroll", r["sw"] <= r["vw"] + 1, r["sw"])
                     if hub in GRADED and st.get("right") and nm == "phone dark":
+                        fold = pg.query_selector(".hub-card.is-peek .fk-open")      # team wave 12-25: on five hubs the chip sits inside 'More'
+                        if fold:
+                            fold.click()
                         pg.click(".hub-right")
                         pg.wait_for_timeout(200)
                         lt = pg.evaluate("() => { const l = document.querySelector('.hub-right-list'); return l && !l.hidden ? l.innerText : ''; }")
