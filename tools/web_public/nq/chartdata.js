@@ -265,7 +265,7 @@
     }
     /** the whole session + the newest bars, shown only when both are here (one picture, no jump) */
     function linkOpen() {
-      var r = run; L.state = L.okAt ? L.state : 'connecting';
+      var r = run; if (!L.okAt && !L.fails) L.state = 'connecting';
       return Promise.all([ask('/api/chartlink/bars'), ask('/api/chartlink/now')]).then(function (q) {
         if (!on || r !== run) return;
         var H = q[0], N = q[1], all = merge(merge(linkBars(H.bars), linkBars(isObj(H.fp) ? H.fp.rows : [])), linkBars(N.bars)); if (!all.length || num(N.last_ms) == null) { var e = new Error('no bars'); e.said = true; throw e; }
@@ -286,7 +286,7 @@
       return ask('/api/chartlink/now?epoch=' + encodeURIComponent(L.epoch) + '&n=' + L.n).then(function (N) {
         if (!on || r !== run) return;
         if (!core || core.src !== 'link' || N.sym !== L.sym || N.epoch !== L.epoch) return linkOpen();
-        var rows = arr(N.bars), lastT = core.bars[core.bars.length - 1].t, first = rows.length && num(rows[0][0]) != null ? wall(rows[0][0]) : null;
+        var rows = arr(N.bars).filter(function (x) { return Array.isArray(x) && num(x[0]) != null; }), lastT = core.bars[core.bars.length - 1].t, first = rows.length ? wall(rows[0][0]) : null;
         if (first != null && (first > lastT + TF || sessionOf(wall(rows[rows.length - 1][0])) !== core.day)) return linkOpen();   // slept through some bars, or a new session
         var touched = false, grew = false, m = {}; core.bars.forEach(function (b, i) { m[b.t] = i; });
         var bars = core.bars.slice();

@@ -13,6 +13,8 @@ Tailscale (free personal plan). docs\LIVE_DASHBOARD.md.
              server refuses every POST that comes through it (start, stop, arm, settings stay on the PC).
   5 SITE     the site rebuilt every 15 minutes: PUBLISH_NQ's task OlympusPublishNQ when it is there, else the build-only task
              OlympusLiveSite (tools\pc_publish.py --work data\live_site --provider none: builds, sends nothing anywhere)
+  CHART      the live NQ price in the normal Olympus app: switched on (%USERPROFILE%\.olympus\chartlink.json) and a QR code to scan once
+             (tools\chart_pair.py; docs\CHART_LIVE_LINK.md). Market data only, one named site, GET only: engine\chartlink.py
   then the link to open on the iPhone (also on the clipboard and in %USERPROFILE%\.olympus\live_link.json)
 
   -KalshiUrl https://...   also show the Kalshi bot's feed from that address (publish.json "kalshi_feed_url", outside the repo)
@@ -68,6 +70,9 @@ if (-not $Home1) {
 }
 $LinkFile = J2 $Home1 'live_link.json'
 $PubFile = J2 $Home1 'publish.json'
+$ChartSwitch = J2 $Home1 'chartlink.json'
+$PairPage = J2 $Home1 'chart_pair.html'
+$Pairer = J2 (J2 $Root 'tools') 'chart_pair.py'
 $TaskName = 'OlympusLiveSite'
 $PublishTask = 'OlympusPublishNQ'
 $Publisher = J2 (J2 $Root 'tools') 'pc_publish.py'
@@ -106,6 +111,18 @@ function Funnel-On($Sc, [string]$Dns) {
 function Our-Proxy([string]$P1) {
     $t = $P1.TrimEnd('/')
     return ($t -eq $Target -or $t -eq "http://localhost:$Port" -or $t -eq "127.0.0.1:$Port" -or $t -eq "localhost:$Port" -or $t -eq "$Port")
+}
+function Own-Port($Sc, [string]$Dns) {
+    # another https port of this PC that is already the bot server's and private (engine\phone_link.py puts it on 8444), 0 when none
+    $web = P $Sc 'Web'
+    if ($null -eq $web) { return 0 }
+    foreach ($e in $web.PSObject.Properties) {
+        if ($e.Name -match ('^' + [regex]::Escape($Dns) + ':(\d+)$')) {
+            $n = [int]$Matches[1]
+            if ($n -ne 443 -and (Our-Proxy ([string](P (P (P $e.Value 'Handlers') '/') 'Proxy'))) -and -not (P (P $Sc 'AllowFunnel') $e.Name)) { return $n }
+        }
+    }
+    return 0
 }
 function Find-Python {
     if ($Python) { return $Python }
@@ -162,6 +179,7 @@ if ($DryRun) {
     Write-Host "    4 check the bot server answers at $Target and serves /site/"
     Write-Host "    5 a fresh site every 15 min: $PublishTask if present, else the build-only task $TaskName"
     if ($KalshiUrl) { Write-Host "    + Kalshi feed address -> $PubFile (kalshi_feed_url)" }
+    Write-Host "    + the live chart: switch on ($ChartSwitch) and show a QR code to scan once with the Olympus app"
     Write-Host "    then print the link, put it on the clipboard and in $LinkFile"
     exit 0
 }
@@ -193,6 +211,8 @@ if ($Remove) {
     } else {
         Line 'OK' "no task $TaskName"
     }
+    foreach ($f in @($ChartSwitch, $PairPage)) { if (Test-Path -LiteralPath $f) { Remove-Item -LiteralPath $f -Force -ErrorAction SilentlyContinue } }
+    Line 'OK' 'the live chart on the phone is off'
     if (Test-Path -LiteralPath $LinkFile) { Remove-Item -LiteralPath $LinkFile -Force -ErrorAction SilentlyContinue }
     Line 'OK' 'done. The bots were not touched.'
     exit 0
@@ -263,8 +283,13 @@ if (-not ($certs | Where-Object { $_ })) {
 $sc = TS-Json @('serve', 'status', '--json')
 $px = Serve-Proxy $sc $dns
 $fun = Funnel-On $sc $dns
+$at = $dns
+$own = Own-Port $sc $dns
 if ($px -and (Our-Proxy $px) -and -not $fun) {
     Line 'OK' "already on: https://$dns/ -> $Target"
+} elseif ($px -and -not (Our-Proxy $px) -and $own) {
+    $at = "${dns}:$own"
+    Line 'OK' "already on: https://$at/ -> $Target (https://$dns/ belongs to another app: left as it is)"
 } else {
     if ($px -and -not (Our-Proxy $px)) { Line 'SKIP' "https://$dns/ pointed at ${px}: it now points at the bot server" }
     if ($fun) { Line 'SKIP' 'Funnel (the public internet) was on for this address: switching it OFF' }
@@ -363,8 +388,26 @@ if ($KalshiUrl) {
     else { Line 'SKIP' 'Kalshi: not shown until the VM publishes its feed (then: tools\bat\LIVE_LINK.bat -KalshiUrl <its https address>)' }
 }
 
+# ------------------------------------------------------------------------------------------------ the live chart in the Olympus app
+Write-Host '  + live NQ price in the Olympus app'
+$paired = $false
+try {
+    Write-Utf8 $ChartSwitch '{"enabled": true}'
+    $c = Get-Url "$Target/api/chartlink/now"
+    if ($c[0] -eq 200) { Line 'OK' 'switched on (prices only, your own devices only)' }
+    elseif ($c[0] -eq 0) { Line 'SKIP' 'switched on; it works as soon as the bot server runs' }
+    else { Line 'SKIP' 'switched on; the bot server runs older code: it works after its next update and restart' }
+    $py = Find-Python
+    if ($py -and (Test-Path -LiteralPath $Pairer)) {
+        & $py -X utf8 $Pairer --url "https://$at" --out $PairPage | Out-Null
+        if ($LASTEXITCODE -eq 0 -and ((Test-Path -LiteralPath $PairPage) -or $env:LE_LL_T_LOG)) { Open-Url $PairPage; $paired = $true }
+    }
+} catch { Line 'SKIP' "the chart switch could not be saved ($($_.Exception.Message))" }
+if ($paired) { Line 'OK' 'a code opened in your browser: Olympus app, the chart, Connect my PC, point the phone at it (once)' }
+else { Line 'SKIP' "no code: in the Olympus app tap Connect my PC and type  $at" }
+
 # ------------------------------------------------------------------------------------------------ the link
-$url = "https://$dns/"
+$url = "https://$at/"
 try {
     $rec = New-Object PSObject -Property @{ url = $url; port = $Port; t = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds(); made_by = 'tools\bat\LIVE_LINK.bat' }
     Write-Utf8 $LinkFile ($rec | ConvertTo-Json)
