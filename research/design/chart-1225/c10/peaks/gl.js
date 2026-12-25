@@ -69,7 +69,7 @@ void main(){
  col=col/(1.+max(0.,max(col.r,max(col.g,col.b))-.8)*.45);
  o=vec4(col+(h1(gl_FragCoord.xy)-.5)/255.,1.);}`;
   const VS_TRI = `#version 300 es
-precision highp float;layout(location=0)in vec4 a;layout(location=1)in vec4 c;${CAM}${HT}out vec4 k;out vec3 w;void main(){float y=a.z+(a.w>0.?land(a.xy).r*uG.w*a.w:0.);k=c;w=vec3(a.xy,y);gl_Position=cam(w);}`;
+precision highp float;layout(location=0)in vec4 a;layout(location=1)in vec4 c;${CAM}${HT}out vec4 k;out vec3 w;void main(){float y=a.z+(a.w>0.?land(a.xy).r*uG.w*a.w:0.);k=c;w=vec3(a.xy,y);gl_Position=cam(w);gl_Position.z-=.002*gl_Position.w;}`;
   const FS_TRI = `#version 300 es
 precision highp float;in vec4 k;in vec3 w;out vec4 o;void main(){o=vec4(k.rgb*k.a,0.);}`;
   const FS_CUT = `#version 300 es

@@ -5,7 +5,11 @@
   const cap = s => s[0].toUpperCase() + s.slice(1), clamp = (x, a, b) => x < a ? a : x > b ? b : x;
   class Day {
     constructor(raw, planner) {
-      Object.assign(this, { day: raw.day, t0: raw.t0, off: raw.off, news: raw.news || [], levels: raw.levels, unit: raw.unit, PL: planner });
+      if (raw.bars && raw.t0 == null) raw = { ...raw, t0: raw.bars[0].t };
+      this.feed = raw.bars ? raw : null; this.ms = raw.bars ? STEP : 60;                                    // the smallest bar there is: a minute, or the feed's own 5
+      Object.assign(this, { day: raw.day, t0: raw.t0, off: raw.off || 0, news: raw.news || [], unit: raw.unit || 'NQ', PL: planner });
+      this.cap = this.unit === 'NQ' && raw.bars ? 1300 : 5200;                                              // one height for every day of a kind (MNQ trades several times NQ's contracts)
+      this.levels = raw.levels.map(l => ({ ...l, from: l.from ?? raw.t0, side: l.side || 'above', past: !!l.past }));
       const p = v => raw.base + v / 4;
       this.min = raw.mins ? raw.mins.map(m => ({ t: raw.t0 + m[0] * 60, o: p(m[1]), h: p(m[2]), l: p(m[3]), c: p(m[4]), v: m[5] })) : null;
       const map = new Map();
@@ -25,7 +29,7 @@
       }
       const L = this.bars.filter(Boolean); this.lo = Math.min(...L.map(b => b.l)); this.hi = Math.max(...L.map(b => b.h));
       this.p0 = Math.floor((this.lo - 120) / ROW) * ROW; this.cols = Math.ceil((this.hi + 120 - this.p0) / ROW) + 1;
-      this.uEnd = (this.min[this.min.length - 1].t + 60 - this.t0) / STEP;
+      this.uEnd = (this.min[this.min.length - 1].t + this.ms - this.t0) / STEP;
       this._land(); this._vwap();
     }
     k(p) { return clamp(Math.floor((p - this.p0) / ROW), 0, this.cols - 1); }
@@ -48,21 +52,21 @@
       const C = this.cols, a = i * C, z = a + C;
       for (let k = 0; k < C; k++) { this.H[z + k] = this.H[a + k] * FADE + V[k]; this.D[z + k] = this.D[a + k] * FADE + S[k]; this.cum[z + k] = this.cum[a + k] + V[k]; }
       const w = [.06, .13, .2, .22, .2, .13, .06];                                // a 6-point soft brush over price, so it reads as land
-      for (let k = 0; k < C; k++) { let h = 0, d = 0; for (let j = -3; j <= 3; j++) { const q = clamp(k + j, 0, C - 1); h += this.H[z + q] * w[j + 3]; d += this.D[z + q] * w[j + 3]; } const o = (z + k) * 4; this.tex[o] = Day.up(h); this.tex[o + 1] = h > 1 ? clamp(d / h * 9, -1, 1) : 0; }
+      for (let k = 0; k < C; k++) { let h = 0, d = 0; for (let j = -3; j <= 3; j++) { const q = clamp(k + j, 0, C - 1); h += this.H[z + q] * w[j + 3]; d += this.D[z + q] * w[j + 3]; } const o = (z + k) * 4; this.tex[o] = this.up(h); this.tex[o + 1] = h > 1 ? clamp(d / h * 9, -1, 1) : 0; }
     }
     /* contracts -> height 0..1. Fixed for every day, so two days can be compared */
-    static up(h) { return 1 - Math.exp(-Math.pow(h / 5200, 0.72) * 1.35); }
+    up(h) { return 1 - Math.exp(-Math.pow(h / this.cap, 0.72) * 1.35); }
     height(p, u) {
       const x = clamp((p - this.p0) / ROW - .5, 0, this.cols - 1.001), y = clamp(u, 0, this.n - .001), i = Math.floor(x), j = Math.floor(y), f = x - i, g = y - j, q = (a, b) => this.tex[(b * this.cols + a) * 4];
       return (q(i, j) * (1 - f) + q(i + 1, j) * f) * (1 - g) + (q(i, j + 1) * (1 - f) + q(i + 1, j + 1) * f) * g;
     }
     _vwap() { this.vw = new Float32Array(this.n + 1); this.va = new Float64Array(this.n + 1); this.vb = new Float64Array(this.n + 1); for (let i = 0; i < this.n; i++) { this.vw[i] = this._fair(i, null); } this.vw[this.n] = this.vw[this.n - 1]; }
     /* fair price after bar i, or inside it from the minutes that are over at T */
-    _fair(i, T) { let a = this.va[i], b = this.vb[i]; for (const m of this.minsOf(i, T)) { a += (m.h + m.l + m.c) / 3 * m.v; b += m.v; } if (T == null) { this.va[i + 1] = a; this.vb[i + 1] = b; } return b ? a / b : this.min[0].o; }
+    _fair(i, T) { let a = this.va[i], b = this.vb[i]; for (const m of this.minsOf(i, T)) { a += (m.h + m.l + m.c) / 3 * m.v; b += m.v; } if (T == null) { this.va[i + 1] = a; this.vb[i + 1] = b; } return b ? a / b : (this.vw[i - 1] || this.min[0].o); }
     /* the bar forming at T: the minutes that are over, plus the running minute walked open -> near extreme -> far extreme -> close */
     forming(T) {
       const j = this.idx(T) - 1; if (j < 0) return null;
-      const m = this.min[j], f = Math.min(1, (T - m.t) / 60), up = m.c >= m.o, w = up ? [m.o, m.l, m.h, m.c] : [m.o, m.h, m.l, m.c], s = f * 3, e = Math.min(2, Math.floor(s)), px = Math.round((w[e] + (w[e + 1] - w[e]) * (s - e)) * 4) / 4;
+      const m = this.min[j], f = Math.min(1, (T - m.t) / this.ms), up = m.c >= m.o, w = up ? [m.o, m.l, m.h, m.c] : [m.o, m.h, m.l, m.c], s = f * 3, e = Math.min(2, Math.floor(s)), px = Math.round((w[e] + (w[e + 1] - w[e]) * (s - e)) * 4) / 4;
       let h = m.o, l = m.o; for (let q = 0; q <= e; q++) { h = Math.max(h, w[q]); l = Math.min(l, w[q]); } h = Math.max(h, px); l = Math.min(l, px);
       const i = Math.floor((m.t - this.t0) / STEP), b = { i, t: this.t0 + i * STEP, o: m.o, h, l, c: f >= 1 ? m.c : px, v: m.v * f, forming: true, bought: 0, sold: 0, rec: false };
       for (let q = j - 1; q >= 0 && this.min[q].t >= b.t; q--) { const x = this.min[q]; b.o = x.o; b.h = Math.max(b.h, x.h); b.l = Math.min(b.l, x.l); b.v += x.v; }
@@ -72,7 +76,7 @@
     at(T) {
       const end = this.t0 + this.uEnd * STEP; T = Math.min(T, end); const done = T >= end, u = (T - this.t0) / STEP, b = done ? null : this.forming(T), i = b ? b.i : this.n;
       if (this._dirty != null && (!b || this._dirty !== b.i)) { const q = this._dirty; this.vw[q] = this._fair(q, null); const V = new Float32Array(this.cols), S = new Float32Array(this.cols); this.split(this.bars[q], this.minsOf(q), V, S); this._row(q, V, S); this.touched = q + 1; this._dirty = null; this._dm = -1; }
-      if (b) { const M = this.minsOf(b.i, T - 59); if (this._dm !== M.length || this._dirty !== b.i) { this.vw[b.i] = this._fair(b.i, T - 59); const V = new Float32Array(this.cols), S = new Float32Array(this.cols); this.split(b, M, V, S); this._row(b.i, V, S); this.touched = b.i + 1; this._dirty = b.i; this._dm = M.length; } }
+      if (b) { const M = this.minsOf(b.i, T - this.ms + 1); if (this._dm !== M.length || this._dirty !== b.i) { this.vw[b.i] = this._fair(b.i, T - this.ms + 1); const V = new Float32Array(this.cols), S = new Float32Array(this.cols); this.split(b, M, V, S); this._row(b.i, V, S); this.touched = b.i + 1; this._dirty = b.i; this._dm = M.length; } }
       const bars = this.bars.slice(0, i); if (b) bars.push(b); let hi = -1e9, lo = 1e9; for (const x of bars) if (x) { hi = Math.max(hi, x.h); lo = Math.min(lo, x.l); }
       const last = bars[bars.length - 1], row = Math.min(this.n, i + (b ? 1 : 0));
       return { T, u, bars, last: last.c, bar: last, hi, lo, row, done, vwap: this.vw[Math.max(0, row - 1)], levels: this.levels.filter(l => l.from <= T).map(l => ({ ...l, taken: l.taken != null && l.taken < T ? l.taken : null })) };
@@ -92,6 +96,7 @@
       return out;
     }
     plans(T) {
+      if (this.feed) return { next: null, list: (this.feed.mock || []).filter(m => typeof m.level === 'string') };
       const last = this.min[this.min.length - 1]; if (T >= last.t + 60 && this.isLast) { const n = this.PL.next(); return { next: n, list: n.mock.map(m => ({ ...m, next: true })) }; }
       return { next: null, list: this.PL.day(this.day, T - this.off).map(m => ({ ...m, tOn: m.tOn && m.tOn + this.off, tEnd: m.tEnd && m.tEnd + this.off })) };
     }

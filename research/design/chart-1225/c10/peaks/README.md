@@ -1,0 +1,10 @@
+# The mountain range (c10 / peaks)
+Open `index.html` from the folder. `?s=still | flat | close | on | won | lost`, `&d=2026-12-04&t=10:40` any recorded moment, `&flat` from above.
+
+- **How to read it.** Price goes left to right, time runs away from you, height = contracts traded at that price, fading by half every 45 minutes. The cut face in front is now. The skyline at the back is the whole day's volume by price. Posts on the left: each bar's contracts, sold (violet) under bought (ice). Glass blades are levels; the glass ends where price swept them. The bright line is the route of the closes.
+- **Fingers.** Two fingers turn, tilt and zoom; one finger travels; hold = exact numbers; one tap or "Flat" = the chart from straight above; double tap = fit. In flat, pinch closer for bought and sold at each price.
+- **Files.** `build_data.py` makes `data.js` + `plans.js`; `model.js` numbers, `gl.js` WebGL2, `page.js` camera, fingers, words; `planner_core.js` is an unedited copy. `look.set(state)`, `look.setData(day or the chartdata.js shape)`.
+- **Exact.** Candles are painted by price and time, so flat is linear: `node test_exact.js` checks every bar against `data/NQ_5m.csv`, reads ten random candles back from the pixels, and proves nothing later than the shown moment is used. `node test_hand.js` tests touch.
+- **Not exact.** Height is squeezed (tall peaks grow less) and brushed over 6 points; the rock grain is decoration. Where bought / sold was not recorded (all but New York hours on Dec 22 and 23) a minute's volume is spread evenly over its range. Volume is MNQ, bought / sold is NQ. Inside a running minute only its four prices are real.
+- **Plans** are the shared planner's, in its words, per micro, costs in. It thinks in closed 5-minute bars, so it can say "if NQ dips" while the running bar already did. Road width = the setup's own won / lost share; the bends are drawn, not a forecast. No odds = no roads.
+- **Not checked.** Speed on a real iPhone: this machine has no graphics card. The page lowers its own sharpness when frames run late.

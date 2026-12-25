@@ -31,7 +31,7 @@
     vf.pc = mix(vf.pc, (lo + hi) / 2, k); vf.kp = lmix(vf.kp, kp, k); vf.kt = lmix(vf.kt, kt, k); vf.tc = mix(vf.tc, S.u + 24 - (A.r - A.l) / 2 / kt, k);
   }
   function camera() {
-    const e = ease(f), A = area(), z = v3.z, kp = (wide ? Math.min(760, W * .5) : W * .76) / W3.span * z, kt = (wide ? 4.8 : 3.9) * z * boost(), c = cam;
+    const e = ease(f), A = area(), z = v3.z, kp = (wide ? Math.min(900, W * .56) : W * .76) / W3.span * z, kt = (wide ? 4.8 : 3.9) * z * boost(), c = cam;
     c.W = W; c.H = H; const yaw = v3.yaw + orbit, D0 = wide ? 1150 : 860;
     const near = ease(clamp((z - 1) / 1.2, 0, 1)), a = { pc: mix(W3.pc, S.last, near * .8) + v3.dp, tc: S.u + v3.dt, kp, kt, yaw, pitch: v3.pitch, D: D0, x: W * .5, y: wide ? H * .70 : H * .578 };
     const o = G.cam({ ...a, x: 0 }), n0 = G.to(o, a.pc, S.u, 0)[0], n1 = G.to(o, a.pc, Math.max(0, S.u - 190), 0)[0]; a.x = W * (wide ? .56 : .455) - (n0 * .8 + n1 * .2) * (1 - clamp((z - 1) / 2, 0, 1)); 
@@ -73,7 +73,7 @@
     const A = w.pc - w.span * .54, B = w.pc + w.span * .54, st0 = Math.ceil(A / step) * step; if (k3 > .02) for (let p = st0; p <= B; p += step) L(lines, [p, u, 0, 0], [p, u + F, 0, 0], C4(SLT, .24 * k3), C4(SLT, .10 * k3), .7, 0);
     if (k3 > .02) for (let i = Math.ceil(u / 12) * 12; i <= u + F; i += 12) L(lines, [A, i, 0, 0], [B, i, 0, 0], C4(SLT, .14 * k3), C4(SLT, .14 * k3), .6, 0);
     if (k3 > .02) L(lines, [A, u, 0, 0], [B, u, 0, 0], C4(WHT, .34 * k3), C4(WHT, .34 * k3), .8, 0);
-    if (roads(plan)) {
+    if (roads(plan) && !G.nums) {
       const m = plan, s = m.side === 'long' ? 1 : -1, t0 = u + 2, t1 = u + F, yw = 22 * k3 * v3.z, box = (p, c, al) => { quad(tri, [m.entry, t0, 0, 0], [p, t0, 0, 0], [m.entry, t1, 0, 0], [p, t1, 0, 0], C4(c, al * .5), C4(c, al)); if (k3 > .02) { quad(tri, [p, t0, 0, 0], [p, t1, 0, 0], [p, t0, yw, 0], [p, t1, yw, 0], C4(c, .5), C4(c, .06)); quad(tri, [m.entry, t1, 0, 0], [p, t1, 0, 0], [m.entry, t1, yw * .5, 0], [p, t1, yw * .5, 0], C4(c, .22), C4(c, 0)); L(lines, [p, t0, yw, 0], [p, t1, yw, 0], C4(c, .5 * k3), C4(c, .9 * k3), 1, 0); } L(lines, [p, t0, 0, 0], [p, t1, 0, 0], C4(c, .7), C4(c, 1), 1.5, 0); };
       box(m.target, ICE, .17); box(m.stop, VIO, .22);
       for (let i = 1; i < 9; i++) { const g = i / 9; L(lines, [mix(m.entry, m.stop, g), t0, 0, 0], [mix(m.entry, m.stop, g), t1, 0, 0], C4(VIO, .10), C4(VIO, .26), .7, 0); }        // ribs: the risk side also differs in shape
@@ -114,15 +114,15 @@
     const cardT = $('card').getBoundingClientRect().top, sh = (y0, y1, a0, a1) => { const g = cx.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, `rgba(0,0,0,${a0})`); g.addColorStop(1, `rgba(0,0,0,${a1})`); cx.fillStyle = g; cx.globalAlpha = a; cx.fillRect(0, y0, wide ? 560 : W, y1 - y0); cx.globalAlpha = 1; };
     sh(0, 150, .85, 0); sh(cardT - 40, cardT, 0, .93); sh(cardT, H, .93, 1);
     const u = S.u, w = W3, lo = w.pc - w.span * .52, hi = w.pc + w.span * .52, F = FUT; used.push([0, 0, W, wide ? 112 : 118]);
-    const bot = $('card').getBoundingClientRect().top - 4;
+    const bot = wide ? H - 92 : cardT - 4;
     // the light: the price, on a tag over the ridge
     const y0 = D.height(S.last, u) * cam.hs, P = to(S.last, u, y0); 
     // front ruler
     const m = plan, R = roads(m), yR = to(w.pc, u + F)[1]; 
     if (R) { const g = to((m.entry + m.target) / 2, u + F), r = to((m.entry + m.stop) / 2, u + F), lg = to(m.target, u + F), ls = to(m.stop, u + F), left = m.target < m.stop;
-      const yy = Math.min(bot - 30, Math.max(lg[1], ls[1]) + 14), o1 = { a, w: 660, keep: 1, s: 14 }, o2 = { a, keep: 1 }; let xg = lg[0], xs = ls[0]; if (Math.abs(xg - xs) < 150) { const c = clamp((xg + xs) / 2, 154, W - 154), k = xg < xs ? -1 : 1; xg = c + k * 77; xs = c - k * 77; }
+      const yy = Math.min(bot - 30, Math.max(lg[1], ls[1]) + 14), o1 = { a, w: 660, keep: 1, s: 14, back: .6 }, o2 = { a, keep: 1, back: .6 }; let xg = clamp(lg[0], 80, W - 80), xs = clamp(ls[0], 80, W - 80); if (Math.abs(xg - xs) < 150) { const c = clamp((xg + xs) / 2, 154, W - 154), k = xg < xs ? -1 : 1; xg = c + k * 77; xs = c - k * 77; }
       txt(`Goal +${money(m.win)}`, xg, yy, { ...o1, c: '#a9e8ff' }); txt(`${pts(Math.abs(m.target - m.entry))}, won ${m.odds.won}`, xg, yy + 18, { ...o2, c: '#a9cfe8' }); txt(`Risk -${money(m.risk)}`, xs, yy, { ...o1, c: '#d3bcff' }); txt(`${pts(Math.abs(m.entry - m.stop))}, lost ${m.odds.n - m.odds.won}`, xs, yy + 18, { ...o2, c: '#bfb0e6' }); }
-    if (R) { const q = [[m.target, u], [m.stop, u], [m.target, u + F], [m.stop, u + F]].map(z => to(z[0], z[1])); used.push([Math.min(...q.map(z => z[0])), Math.min(...q.map(z => z[1])) - 6, Math.max(...q.map(z => z[0])), Math.max(...q.map(z => z[1]))]); }
+    if (R) { for (let p = Math.ceil(lo / G.step) * G.step; p <= hi; p += G.step) { const s = to(p, u), inz = p > Math.min(m.target, m.stop) - G.step * .3 && p < Math.max(m.target, m.stop) + G.step * .3; if (!inz) txt(G.px(p), s[0] + (p < m.entry ? -6 : 6), s[1] + 13, { a: a * .85, c: '#93a7c6' }); } const q = [[m.target, u], [m.stop, u], [m.target, u + F], [m.stop, u + F]].map(z => to(z[0], z[1])); used.push([Math.min(...q.map(z => z[0])), Math.min(...q.map(z => z[1])) - 6, Math.max(...q.map(z => z[0])), Math.max(...q.map(z => z[1]))]); }
     const yb = y => Math.min(y, bot - 12);
     txt(G.px(S.last, 2), P[0], P[1] - 26, { a, w: 700, s: 15, c: '#02121c', pill: '#dff5ff', keep: 1, force: 0 }); used.push([P[0] - 14, P[1] - 14, P[0] + 14, P[1] + 14]);
     if (S.ran && S.ran.m.x != null) { const r = S.ran, m = r.m, yy = (p, t) => D.height(p, t) * cam.hs + 34 * v3.z, q = to(m.x, r.z, yy(m.x, r.z)), o = to(m.entry, r.a, yy(m.entry, r.a)); txt(`${m.usd >= 0 ? '+' : '-'}${money(Math.abs(m.usd))}`, q[0], q[1] - 12, { a, w: 700, s: 14, c: r.won ? '#02121c' : '#160728', pill: r.won ? '#9fe4ff' : '#c9b0ff' }); txt(m.side === 'long' ? 'Bought' : 'Sold', o[0], o[1] - 12, { a, c: '#fff', w: 620, back: .6 }); }
@@ -134,7 +134,7 @@
     for (const z of D.news) { const nm = NEWS(z[1]), t = (z[0] - D.t0) / 300; if (nm && t < u) { const s = to(w.pc + w.span * .55, t); txt(nm, W - 6, s[1], { a, al: 'right', c: '#fff', w: 620, back: .6 }); } }
     const pe = w.pc + w.span * .55; for (const [nm, x, z] of G.SESS) { const q0 = (x + 6) * 12, q1 = (z + 6) * 12; if (q0 > u) continue; const s = to(pe, Math.min((q0 + q1) / 2, (q0 + u) / 2)); txt(nm, s[0] + 6, s[1], { a: a * .95, al: 'left', c: '#d9e6fa', w: 640 }) || s[0] < W + 24 && txt(nm, W - 6, s[1], { a, al: 'right', c: '#d9e6fa', w: 640 }); }
     for (let i = 0; i <= u; i += 12) { const s = to(pe, i), h = (i / 12 + 18) % 24; if (s[1] < 118) continue; txt(`${h % 12 || 12} ${h < 12 ? 'AM' : 'PM'}`, s[0] + 6, s[1], { a: a * .8, al: 'left', c: '#8fa3c2' }); }
-    for (let p = Math.ceil(lo / G.step) * G.step; p <= hi; p += G.step) { const s = to(p, u + F); if (R && s[1] + 14 > bot - 52) continue; txt(G.px(p), s[0], yb(s[1] + 12), { a: a * .85, c: '#93a7c6' }); }
+    for (let p = Math.ceil(lo / G.step) * G.step; p <= hi; p += G.step) { const s = to(p, u + F); if (R) break; txt(G.px(p), s[0], yb(s[1] + 12), { a: a * .85, c: '#93a7c6' }); }
   }
   function wordsF(a) {
     const A = area(), y = p => to(p, S.u)[1], x = t => to(S.last, t)[0], base = A.b, gs = G.gs, B = S.grp, hw = c => c; cx.globalAlpha = a;
@@ -145,7 +145,7 @@
     for (const b of vis) { const x0 = x(b.i) + cam.kt * gs * .14, w = Math.max(1, cam.kt * gs * .72), h = 40 * b.v / mx, s = b.rec ? b.sold / (b.bought + b.sold) : 0; if (b.rec) { cx.fillStyle = '#9b78f0'; cx.fillRect(x0, base - h * s, w, h * s); cx.fillStyle = '#7fd6f8'; cx.fillRect(x0, base - h, w, h * (1 - s) - .6); if (Math.abs(b.d) / (b.bought + b.sold) > .03) { cx.fillStyle = b.d > 0 ? '#dff6ff' : '#e3d6ff'; cx.fillRect(x0, b.d > 0 ? base - h - 3 : base + 2, w, 1.6); } } else { cx.fillStyle = '#50658a'; cx.fillRect(x0, base - h, w, h); } } cx.restore(); cx.globalAlpha = 1;
     // price scale
     const n = D.near(S.last, S); txt(G.px(S.last, 2), W - 10, clamp(y(S.last), A.t, base - 60), { al: 'right', a, w: 700, c: '#02121c', pill: '#dff5ff', force: 1 }); const yy = y(S.last); cx.globalAlpha = .5 * a; cx.strokeStyle = '#dff5ff'; cx.setLineDash([2, 4]); cx.beginPath(); cx.moveTo(x(S.u), yy); cx.lineTo(xr, yy); cx.stroke(); cx.setLineDash([]); cx.globalAlpha = 1;
-    const R = roads(plan), m = plan; if (R) for (const [p, c, k] of [[m.target, '#a9e8ff', 'rgba(24,74,98,.95)'], [m.entry, '#fff', 'rgba(52,64,86,.95)'], [m.stop, '#dccbff', 'rgba(62,38,112,.95)']]) if (y(p) > A.t && y(p) < base - 56) txt(G.px(p, 0), W - 10, y(p), { al: 'right', a, w: 640, c, pill: k });
+    const R = roads(plan) && !G.nums, m = plan; if (R) for (const [p, c, k] of [[m.target, '#a9e8ff', 'rgba(24,74,98,.95)'], [m.entry, '#fff', 'rgba(52,64,86,.95)'], [m.stop, '#dccbff', 'rgba(62,38,112,.95)']]) if (y(p) > A.t && y(p) < base - 56) txt(G.px(p, 0), W - 10, y(p), { al: 'right', a, w: 640, c, pill: k });
     for (let p = Math.ceil((vf.pc - 9e2) / G.step) * G.step; p < vf.pc + 9e2; p += G.step) if (y(p) > A.t && y(p) < base - 58) txt(G.px(p, 0), W - 10, y(p), { al: 'right', a, c: '#9fb2cf' });
     if (S.ran && S.ran.m.x != null) { const r = S.ran, m = r.m, X = x(r.z) + 6; for (const yy of [y(m.x), y(m.x) - 22, y(m.x) + 22]) if (txt(`${m.usd >= 0 ? '+' : '-'}${money(Math.abs(m.usd))}`, X + 6, yy, { al: 'left', a, w: 700, s: 14, c: r.won ? '#02121c' : '#160728', pill: r.won ? '#9fe4ff' : '#c9b0ff' })) break; }
     // the numbers inside each bar: sold at the left, bought at the right
@@ -158,8 +158,9 @@
     for (const z of D.news) { const X = x((z[0] - D.t0) / 300); if (X < 10 || X > xr || z[0] > S.T) continue; cx.globalAlpha = a; cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(X, base + 28, 3.5, 0, 7); cx.fill(); cx.globalAlpha = .25 * a; cx.fillRect(X - .5, A.t, 1, base - A.t); cx.globalAlpha = 1; if (NEWS(z[1])) { cx.font = `600 13px ${FONT}`; const w = cx.measureText(NEWS(z[1])).width; for (const yy of [A.t + 8, base - 66]) if (!hit(X + 2, X + w + 14, yy) && txt(NEWS(z[1]), X + 6, yy, { al: 'left', a, c: '#fff', w: 600, back: .5 })) break; } }
     // names of the levels: only where no candle is
     if (R) { const X = x(S.u + 3), o = { al: 'left', a, w: 640, back: .5, keep: 1 }; const s = m.side === 'long' ? 1 : -1; txt(`Goal +${money(m.win)}`, X, y(m.target) - 11 * s, { ...o, c: '#a9e8ff' }); txt(`Risk -${money(m.risk)}`, X, y(m.stop) + 11 * s, { ...o, c: '#d3bcff' }); }
-    const seen = new Set(), pr = S.pr, vw = S.vwap, L = [...S.show.map(l => ({ s: `${G.cap(l.name)}${l.taken ? ', swept ' + G.clock(l.taken, false) : ''}`, p: l.px, isP: l.isP, near: Math.abs(l.px - S.last) })), { s: 'Most traded price', p: pr.top, near: 30 }, { s: 'Fair price of the day', p: vw, near: 20, vw: 1 }, { s: 'Value area, top', p: pr.hi, near: 900 }, { s: 'Value area, bottom', p: pr.lo, near: 900 }].sort((a, b) => (b.isP ? 1 : 0) - (a.isP ? 1 : 0) || a.near - b.near);
-    for (const l of L) { const yy = y(l.p); if (yy < A.t + 4 || yy > base - 62 || seen.has(l.p)) continue; cx.font = `560 13px ${FONT}`; const w = cx.measureText(l.s).width; let done = false; for (const dy of [-10, 10]) { for (const X of l.vw ? [xr - w - 10] : [10, 10 + (xr - w) * .25, (xr - w) * .5, (xr - w) * .75, xr - w - 8]) { if (hit(X - 3, X + w + 3, yy + dy)) continue; if (txt(l.s, X, yy + dy, { al: 'left', a, c: l.isP ? '#fff' : '#c0d0ea', w: l.isP ? 660 : 540, back: .45 })) { done = true; break; } } if (done) break; } if (done) seen.add(l.p); }
+    if (R) used.push([x(S.u + 1), Math.min(y(m.target), y(m.stop)) , xr, Math.max(y(m.target), y(m.stop))]);
+    const seen = new Set(), pr = S.pr, vw = S.vwap, L = [...S.show.map(l => ({ s: `${G.cap(l.name)}${l.taken ? ', swept ' + G.clock(l.taken, false) : ''}`, p: l.px, isP: l.isP, from: x(l.a), near: Math.abs(l.px - S.last) })), { s: 'Most traded price', p: pr.top, near: 30 }, { s: 'Fair price of the day', p: vw, near: 20, vw: 1 }, { s: 'Value area, top', p: pr.hi, near: 900 }, { s: 'Value area, bottom', p: pr.lo, near: 900 }].sort((a, b) => (b.isP ? 1 : 0) - (a.isP ? 1 : 0) || a.near - b.near);
+    for (const l of L) { const yy = y(l.p); if (yy < A.t + 4 || yy > base - 62 || seen.has(l.p)) continue; cx.font = `560 13px ${FONT}`; const w = cx.measureText(l.s).width; let done = false; for (const dy of [-10, 10]) { for (const X of l.vw ? [xr - w - 10] : [10, 10 + (xr - w) * .25, (xr - w) * .5, (xr - w) * .75, xr - w - 8]) { if (X + w < l.from || hit(X - 3, X + w + 3, yy + dy)) continue; if (txt(l.s, X, yy + dy, { al: 'left', a, c: l.isP ? '#fff' : '#c0d0ea', w: l.isP ? 660 : 540, back: .45 })) { done = true; break; } } if (done) break; } if (done) seen.add(l.p); }
   }
 
   /* ---------- the card, the header ---------- */
@@ -180,7 +181,7 @@
     const x = X(S.u); sx.fillStyle = '#fff'; sx.globalAlpha = .35; sx.fillRect(x - .5, 6, 1, 36); sx.globalAlpha = 1; sx.beginPath(); sx.arc(x, Y(S.last), 5, 0, 7); sx.fill(); sc.setAttribute('aria-valuetext', G.clock(S.T));
   }
   function reader() {
-    const el = $('read'); if (!hold) { el.hidden = true; return null; } const h = spot(hold.x, hold.y), i = clamp(Math.floor(h.t), 0, S.bars.length - 1), b = S.bars[i]; if (!b) { el.hidden = true; return null; }
+    const el = $('read'); $('now').style.opacity = hold ? 0 : 1; if (!hold) { el.hidden = true; return null; } const h = spot(hold.x, hold.y), i = clamp(Math.floor(h.t), 0, S.bars.length - 1), b = S.bars[i]; if (!b) { el.hidden = true; return null; }
     const p = Math.round(h.p * 4) / 4, tb = b.t, Tq = Math.min(tb + 300, S.T), ls = S.levels.filter(l => l.from <= Tq).sort((a, c) => Math.abs(a.px - p) - Math.abs(c.px - p))[0], pl = D.pick(D.plans(Tq).list.filter(m => !m.next), b.c, Tq), k = Math.floor(p / 2) * 2, c = b.cells && b.cells.find(z => z[0] === k);
     const cell = (t, d) => `<div><dt>${t}</dt><dd>${d}</dd></div>`;
     el.innerHTML = `<h3>${G.px(p, 2)} at ${G.clock(tb)}${b.forming ? ', still forming' : ''}</h3><dl>${cell('Open', G.px(b.o, 2))}${cell('High', G.px(b.h, 2))}${cell('Low', G.px(b.l, 2))}${cell('Close', G.px(b.c, 2))}${b.rec ? cell('NQ bought', G.int(b.bought)) + cell('NQ sold', G.int(b.sold)) + cell('Balance', (b.d > 0 ? '+' : '-') + G.int(Math.abs(b.d))) : cell('Bought', 'no record') + cell('Sold', 'no record')}${cell(`${D.unit} traded`, G.int(b.v))}</dl><p>${c ? `At ${G.px(k)} to ${G.px(k + 2)}: ${G.int(c[1])} bought, ${G.int(c[2])} sold. ` : ''}${ls ? `${G.px(Math.abs(ls.px - p))} points ${ls.px > p ? 'under' : 'over'} ${ls.name}.` : ''}</p><p>${pl ? 'ATLAS then: ' + pl.when : 'ATLAS had no plan then.'}</p>`; el.hidden = false; el.classList.toggle('low', hold.y < 330); return [p, i + .5];
@@ -248,8 +249,8 @@
   function state(s, o = {}) { tour = 0; play(false); const at = (d, h, m) => pickDay(d, Date.parse(d + 'T00:00:00Z') / 1000 + h * 3600 + m * 60); Object.assign(v3, { z: 1, dp: 0, dt: 0 });
     if (o.t) { const [h, m] = o.t.split(':'); at(o.d || day || DAYS[0], +h, +m); } else if (s === 'won') at('2026-12-04', 11, 41); else if (s === 'on') at('2026-12-04', 10, 40); else if (s === 'wait') at('2026-12-22', 9, 56); else if (s === 'lost') at('2026-12-08', 11, 7); else pickDay(o.d || DAYS[0]);
     f = fTo = 0; view(s === 'flat' || s === 'close' || o.flat); f = fTo; if (s === 'close') { vf.auto = false; vf.kt = 98; vf.kp = 5.2; vf.tc = S.u - .72; vf.pc = S.last; } dirty = true; }
-  window.look = { render, gl: gl.g, set: state, get: () => ({ day, T, S, D, cam, plan, f, v3, vf }), to: (p, t, y) => G.to(cam, p, t, y), setData: raw => { days[raw.day] = new G.Day(raw, PL); pickDay(raw.day); } };
-  size(); state(Q.get('s') || 'open', { d: Q.get('d'), t: Q.get('t'), flat: Q.get('flat') != null }); if (Q.get('yaw')) v3.yaw = +Q.get('yaw'); if (Q.get('pitch')) v3.pitch = +Q.get('pitch'); if (Q.get('z')) v3.z = +Q.get('z'); render(); 
+  window.look = { render, gl: gl.g, set: state, get: () => ({ day, T, S, D, cam, plan, f, v3, vf }), to: (p, t, y) => G.to(cam, p, t, y), setData: raw => { days[raw.day] = new G.Day(raw, PL); pickDay(raw.day); fit(); } };
+  size(); state(Q.get('s') || 'open', { d: Q.get('d'), t: Q.get('t'), flat: Q.get('flat') != null }); if (Q.get('feed') != null && window.CHART_SAMPLE) window.look.setData(window.CHART_SAMPLE); if (Q.get('yaw')) v3.yaw = +Q.get('yaw'); if (Q.get('pitch')) v3.pitch = +Q.get('pitch'); if (Q.get('z')) v3.z = +Q.get('z'); render(); 
   if (!STILL && !Q.get('s') && !Q.get('t')) { tour = performance.now(); setTimeout(() => { if (tour) play(true); }, 3200); }
   requestAnimationFrame(tick);
 })(window.Peaks = window.Peaks || {});

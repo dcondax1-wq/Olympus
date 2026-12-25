@@ -1,0 +1,14 @@
+// node test_hand.js [folder for pictures] : hold, two fingers, one tap to flat, pinch, double tap to fit, reduced motion
+const { chromium } = require('playwright'); const dir=__dirname, O=process.argv[2] || require('os').tmpdir();
+(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const p=await b.newPage({viewport:{width:402,height:874},deviceScaleFactor:1,hasTouch:true});p.on('pageerror',e=>console.log('ERR',e.message));p.on('console',m=>m.type()==='error'&&console.log(m.text()));
+await p.goto('file://'+dir+'/index.html?s=still&dpr=1&t=13:00&d=2026-12-23');await p.waitForTimeout(300);
+const c=await p.context().newCDPSession(p);const t=(type,pts)=>c.send('Input.dispatchTouchEvent',{type,touchPoints:pts.map(([x,y],id)=>({x,y,id}))});const g=()=>p.evaluate(()=>{const l=look.get();return{yaw:l.v3.yaw,pitch:l.v3.pitch,z:l.v3.z,dp:l.v3.dp,dt:l.v3.dt,f:l.f,vf:{...l.vf},read:document.getElementById('read').innerText}});
+await t('touchStart',[[210,360]]);await p.waitForTimeout(500);console.log('hold',(await g()).read);await p.screenshot({path:O+'/h1.png'});await t('touchEnd',[]);
+await t('touchStart',[[140,400],[260,400]]);for(let i=1;i<=10;i++)await t('touchMove',[[140-i*7,400+i*2],[260+i*7,400-i*6]]);await t('touchEnd',[]);await p.waitForTimeout(200);console.log('two',await g());await p.screenshot({path:O+'/h2.png'});
+await p.touchscreen.tap(200,420);await p.waitForTimeout(1200);console.log('tap',(await g()).f);await p.screenshot({path:O+'/h3.png'});
+await t('touchStart',[[100,300],[200,400]]);for(let i=1;i<=12;i++)await t('touchMove',[[100-i*5,300-i*8],[200+i*12,400+i*14]]);await t('touchEnd',[]);await p.waitForTimeout(200);console.log('pinch',(await g()).vf);await p.screenshot({path:O+'/h4.png'});
+await t('touchStart',[[150,330]]);await p.waitForTimeout(500);console.log('hold flat',(await g()).read);await p.screenshot({path:O+'/h5.png'});await t('touchEnd',[]);
+await p.touchscreen.tap(200,420);await p.waitForTimeout(80);await p.touchscreen.tap(200,420);await p.waitForTimeout(1200);console.log('fit',(await g()).vf);
+const frame=await p.evaluate(()=>{const g=look.gl,t=performance.now();for(let i=0;i<20;i++)look.render();return (performance.now()-t)/20});console.log('our own work per picture (no graphics card here)',frame.toFixed(1),'ms');
+const q=await b.newPage({viewport:{width:402,height:874},reducedMotion:'reduce'});await q.goto('file://'+dir+'/index.html');const T0=await q.evaluate(()=>look.get().T);await q.waitForTimeout(4200);console.log('reduced motion stays still',T0===await q.evaluate(()=>look.get().T));
+const small=await q.evaluate(()=>[...document.querySelectorAll('body *')].filter(e=>e.children.length===0&&e.textContent.trim()&&e.tagName!=='SCRIPT'&&parseFloat(getComputedStyle(e).fontSize)<13).map(e=>e.tagName+e.id));console.log('words under 13 px:',small.length);await b.close();})();
