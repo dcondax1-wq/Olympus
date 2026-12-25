@@ -1,0 +1,106 @@
+{
+ "syncster_NQ": {
+  "bars": 74263,
+  "first": "2025-09-19 00:00:00",
+  "last": "2026-10-16 20:55:00",
+  "vs_our_5m": {
+   "bars_matched": 74206,
+   "ours_in_span": 76332,
+   "close_within_1_tick": 0.9779,
+   "high_low_within_1_tick": 0.9747,
+   "volume_ratio": 0.9736,
+   "volume_corr": 0.9797
+  },
+  "daily_volume_ratio_p05_p50_p95": [
+   0.819,
+   1.0,
+   1.0
+  ],
+  "days": 329,
+  "days_volume_within_5pct": 284,
+  "unknown_side_share": 0.0005,
+  "buy_share": 0.0,
+  "vs_our_recorded_flow": {
+   "bars": 3872,
+   "volume_ratio": 0.9444,
+   "delta_corr": -0.0808,
+   "delta_same_sign": 0.4876,
+   "delta_mean_theirs_ours": [
+    -2111.4,
+    5.3
+   ]
+  },
+  "by_month_volume_ratio": {
+   "2025-09": 1.0,
+   "2025-10": 1.001,
+   "2025-11": 1.0,
+   "2025-12": 1.007,
+   "2026-01": 1.0,
+   "2026-02": 1.0,
+   "2026-03": 1.003,
+   "2026-04": 0.962,
+   "2026-05": 0.995,
+   "2026-06": 0.983,
+   "2026-07": 0.894,
+   "2026-08": 0.874,
+   "2026-09": 0.978,
+   "2026-10": 0.93
+  },
+  "delta_vs_bar_move_corr": 0.0123,
+  "by_month_delta_vs_move_corr": {
+   "2025-09": 0.013,
+   "2025-10": 0.105,
+   "2025-11": 0.027,
+   "2025-12": 0.049,
+   "2026-01": 0.011,
+   "2026-02": -0.009,
+   "2026-03": -0.073,
+   "2026-04": -0.012,
+   "2026-05": -0.037,
+   "2026-06": 0.053,
+   "2026-07": 0.028,
+   "2026-08": 0.003,
+   "2026-09": -0.024,
+   "2026-10": 0.024
+  },
+  "rows_raw": 120485143.0,
+  "rows_dedup": 112703602.0,
+  "above_ask": 0.0,
+  "at_ask": 0.0,
+  "below_ask": 1.0,
+  "no_ask": 0.0005,
+  "median_ask_minus_price": 0.75,
+  "utc_days": 329.0
+ },
+ "tickstream_preview": {
+  "bars": 11016,
+  "first": "2025-02-01 14:45:00",
+  "last": "2025-03-31 23:55:00",
+  "vs_our_5m": {
+   "bars_matched": 11005,
+   "ours_in_span": 11292,
+   "close_within_1_tick": 0.9618,
+   "high_low_within_1_tick": 0.9747,
+   "volume_ratio": 0.9981,
+   "volume_corr": 0.9997
+  },
+  "daily_volume_ratio_p05_p50_p95": [
+   0.999,
+   1.0,
+   1.001
+  ],
+  "days": 46,
+  "days_volume_within_5pct": 45,
+  "unknown_side_share": 0.0,
+  "buy_share": 0.4983,
+  "by_month_volume_ratio": {
+   "2025-02": 1.0,
+   "2025-03": 0.996
+  },
+  "delta_vs_bar_move_corr": 0.7108,
+  "by_month_delta_vs_move_corr": {
+   "2025-02": 0.71,
+   "2025-03": 0.726
+  }
+ }
+}
