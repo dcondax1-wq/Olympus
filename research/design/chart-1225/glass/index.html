@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#000000"><title>NQ, the glass chart</title>
+<link rel="stylesheet" href="glass.css"></head>
+<body>
+<main id="g" aria-label="NQ futures chart">
+  <canvas id="gl" aria-hidden="true"></canvas><canvas id="ink" aria-hidden="true"></canvas>
+  <div id="pad" tabindex="0" role="img" aria-label="NQ price chart. Arrow keys move, plus and minus zoom, 0 fits."></div>
+  <header><div class="px"><span id="last">&nbsp;</span></div><div id="words" role="status">&nbsp;</div></header>
+  <div id="tf" role="group" aria-label="Bar length"><button data-tf="5" aria-pressed="true">5m</button><button data-tf="15" aria-pressed="false">15m</button><button data-tf="60" aria-pressed="false">1h</button></div>
+  <section id="plan" aria-live="polite"><div class="top"><b id="pname"></b><span id="pnote">Mock-up. Trading is off.</span></div><p id="ptext"></p><p id="phist"></p></section>
+  <div id="picks" role="group" aria-label="ATLAS's plans"></div>
+  <footer><button id="play" aria-label="Play the day"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path id="pi" d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg></button>
+    <input id="scrub" type="range" min="0" max="1000" value="0" step="1" aria-label="Time of day"><button id="fit">Fit</button></footer>
+  <div id="read" hidden></div>
+</main>
+<script src="data.js"></script><script src="planner_core.js"></script><script src="plans.js"></script><script src="model.js"></script><script src="render.js"></script><script src="app.js"></script>
+</body></html>
