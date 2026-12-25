@@ -111,3 +111,7 @@ details.fold > summary h2 { margin: 0; }
 details.fold > summary::after { content: ''; flex: none; width: 8px; height: 8px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg) translate(-3px, -3px); }
 details.fold[open] > summary::after { transform: rotate(225deg); }
 details.fold > summary:active { opacity: .55; }
+/* light mode on these pages = chrome.css's invert filter, so a LIGHTER source blue is a darker button on screen: white on it reads 4.5:1+ */
+:root[data-oc][data-scheme="light"]:not([data-oc-native]) { --gold-fill: #5ba7d8; }
+:root[data-oc][data-scheme="light"]:not([data-oc-native]) .btn:not(.ghost) { color: #000; }
+:root[data-oc][data-scheme="light"]:not([data-oc-native]) ol.steps li::before { color: #000; }
