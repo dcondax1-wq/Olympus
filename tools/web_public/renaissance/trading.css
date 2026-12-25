@@ -28,9 +28,8 @@ html[data-hs="trading"][data-scheme="light"] .hs-next { margin-top: 12px; }
 
 /* the one next thing: the first last day, and how many days that is */
 .tr .hs-next { position: relative; margin-top: 10px; }
-.tr .hs-next .tx, .tr .hs-next .tx span { margin: 0; } .tr .hs-next .tx span { color: var(--hs-ink2); margin-top: 2px; }
-.tr .hs-next { gap: 10px; } .tr .hs-next .big { display: flex; flex-direction: column; align-items: center; margin: 0; } .tr .hs-next .big b { font: 600 34px/1 var(--hs-disp); letter-spacing: -.03em; color: var(--hs-acc); } .tr .hs-next .big span { margin: 0; color: var(--hs-ink2); }
-.tr .hs-next[data-lvl="warn"] .big b { color: var(--hs-warn); } .tr .hs-next[data-lvl="bad"] .tx b { color: var(--hs-bad); }
+.tr .hs-next .tx, .tr .hs-next .tx span { margin: 0; } .tr .hs-next .tx span { margin-top: 2px; } .tr .hs-next[data-tone="calm"] span { color: var(--hs-ink2); }
+.tr .hs-next { gap: 10px; } .tr .hs-next .big { display: flex; flex-direction: column; align-items: center; margin: 0; } .tr .hs-next .big b { font: 600 34px/1 var(--hs-disp); letter-spacing: -.03em; } .tr .hs-next .big span { margin: 0; } .tr .hs-next[data-tone="calm"] .big b { color: var(--hs-acc); }
 
 /* the calendar */
 .tr-cal { position: relative; margin: 16px 0 14px; }
@@ -49,7 +48,8 @@ html[data-hs="trading"][data-scheme="light"] .hs-next { margin-top: 12px; }
 .tr .hs-quiet + .hs-quiet { margin-top: 6px; }
 .tr [data-botlight] { margin-top: 8px; }
 .tr .bl-pill { padding: 0; border: 0; background: none; box-shadow: none; font: 400 14px/1.4 var(--hs-font); letter-spacing: 0; color: var(--hs-ink2); } .tr .bl-pill .bl-w { font-weight: 400; }
-.tr .hs-next .tx b { font-size: 17px; } .tr .hs-next .tx span { white-space: pre-line; }
+.tr .hs-next { padding-top: 13px; padding-bottom: 13px; } .tr .hs-fold > summary { min-height: 57px; }
+.tr .hs-next .tx b { font-size: 17px; text-wrap: balance; } .tr .hs-next .tx span { white-space: pre-line; }
 .tr .hs-tile { aspect-ratio: 1 / .76; } .tr .hs-tile > img { object-position: 50% 100%; } .tr .hs-tile::before { inset: 22% 0 0; background: linear-gradient(to bottom, transparent, rgba(0,0,0,.74) 45%, rgba(0,0,0,.88)); } .tr .tr-fine { margin-top: 14px; }
 
 /* one account = one line: the floor on the left, the goal on the right, the light where it stands */
