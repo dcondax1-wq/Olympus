@@ -10,6 +10,8 @@
 | k-options | numbers in, no findings.jsonl yet | **holds** (Q1 rebuilt in my own code, rules rerun with its code) | gamma helps guess the day's range a little (0.99% less squared error) but that is 0.3 points better on a 94-point miss: worth $0 |
 | k-ai test A | numbers in, no findings.jsonl yet | **holds** (rebuilt in my own code) | fading the first touch of yesterday's high or low: 591 trades, -$8,275 a micro. The opposite trade is **not proven dead**: see below |
 | k-pros (32 claims, 5 tests) | final | **25 stand, 7 corrected, 0 broken** | every number repeats in my own code; four claims said more than the numbers do. p values and test count are fine |
+| k-ai claims (36) | final | **attacked: 01, 02, 03, 09, 10, 12, 20, 31, 32. 4 hold, 5 corrected, 0 broken** | grade B on -03 is right, not A |
+| k-options claims (41) | final | **attacked: 01, 02, 04, 05, 07-12, 25-27, 32, 33, 35. 1 corrected, 0 broken** | the rebalancing rule is written as a no; all 36 looks are in tests.csv |
 | all others | running | - | - |
 
 "Stand" for the library means: I compared the line with its repo file or paper page for every claim with a grade A / B or a $ number, except the ones named under "Not checked".
@@ -40,6 +42,20 @@
   that stay beyond for 30 minutes at every close; about half are back on the first side. `d-read` counts 65% breaks with a nearer finish line for the break.
   Neither was held against a random price, and fading that touch lost $8,275 a micro (k-ai). Take the sentence out, or add "this is no reason to fade".
 - Not checked: interviews and blog posts (C claims).
+
+## k-ai claims, detail
+- **-03 (morning odds): holds as B.** Same Brier numbers in my own code; 491 days, not 1,473 checks; +0.27 in 2025 and +0.32 in 2026. It uses the 08:40 price and the 20 days before.
+  One average rate is a weak rival, but one rate per level (high, low, close) is hardly better: still 28% (22 to 34%). The level itself adds little: the mirror price at the same distance
+  is touched 3 points in 100 less (1 to 5.5), and a table built on mirror prices scores the same. It gives odds of a touch, no direction and no money.
+- **-01, -02: hold.** The final text matches my rebuild. Voiding the p of "go with the break" is right.
+- **-31: holds.** 27 to 30% pass with no edge in my run. The bot study shows the same: 28% in 2021-25, when the edge was close to zero.
+- **-32: corrected.** It gave no time limit. At +0.1 R and $50 risk 52% pass in 250 days, 2% in 60. s-size counts 60 sessions and a strong 2026 edge with 0 to 2% blow-ups on Builder
+  evals, so smaller size only slows it down there. The two studies agree; Builder sizing stays.
+- **-09, -10, -12, -20: read at the source.** -10 holds (31 of 38, $43k on $380k, Qwen -30.0%). The others got the missing half added.
+
+## k-options claims, detail
+- "Hurt in both 2026 halves" is in claims -01 (effect) and -02 (claim). -09 is graded D and names the drawdown. 36 rows in tests.csv.
+- 3x funds: 6% per 1% move and $36.62bn of assets are on the page, so $2.2bn is right. Cboe, quantpedia and the Fed paper match, except the wording of -35.
 
 ## Plans read (PREREG.md)
 | lane | verdict on the plan |
