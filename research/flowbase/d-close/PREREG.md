@@ -75,3 +75,25 @@ Days needed for a verdict (80% power, 5% two-sided) = (2.80 x sd / edge)^2, from
 
 **Total: 40 tests** (set B repeats C1-C4, O1-O3 for BIG15 only: +7 if run).
 Thirteen days cannot prove an edge. Whatever Part 2 shows is graded C at best; Part 4 may reach A or D.
+
+# Addendum A (Fri 2026-12-25, ~14:50 ET): the free public imbalance post, a long sample
+
+Found while asking "is it visible live for free": the news account FinancialJuice posts the closing imbalance of the S&P 500, Nasdaq 100, Dow 30 and Mag 7
+in $ about 55-65 seconds after 15:50 ET, on a public channel with history. Written before any post was joined to any price. What I had seen by now: the
+post texts and times of 2026-11-18..12-24 (no returns), and the results of Part 4 (N1-N6 all rejected; N1 gross +$3.17 a trade before $2.90 cost).
+
+Sample: every trading day with a post stamped 15:50:00-15:54:30 ET, as far back as the posts go. Side = sign of the Nasdaq 100 number (**main**).
+Cost $2.90 per MNQ. p = 2,000 sign shuffles, two-sided. All days with the needed bars.
+| id | rule |
+|---|---|
+| M1 | NQ 1m (2026 only): first 1m open at least 5 s after the post -> 15:55 open, with the side |
+| M2 | the same entry -> 16:00 open |
+| M3 | NQ 5m, whole sample: 15:55 open -> 16:00 open, with the side |
+| M4 | NQ 5m: against the side, 16:00 open -> 16:10 open |
+| M5 | NQ 5m: against the side, 18:00 open -> next 09:30 open (the overnight give-back the papers describe) |
+Each for (a) all days, (b) only days with the absolute Nasdaq 100 number in the top third of the prior 60 posts, (c) side = sign of the S&P 500 number, all days:
+5 x 3 = **15 tests**. Description only: NQ's signed move 15:50 open -> entry (what is gone before the post), hit rate, rank correlation of size with the move.
+Goes to the CG-1 bar only if (a) or (b) is net > 0 in both halves of the sample, p <= 0.05, and net > 0 in 2026 H1 and Jul 1 - Oct 16; otherwise rejected.
+Set A check: does the post's sign agree with D(15:50) rebuilt from the exchange's own messages on the same days?
+The opening post arrives about 60 s AFTER 09:30, so it cannot be a pre-open signal: not tested.
+Posts are quoted nowhere and not committed; only statistics are.
