@@ -1,12 +1,10 @@
-"""Trading "Two bots, two words" (day-trading2w 2026-12-10, the owner's pick: "I like two bots two words"): renaissance/trading.html +
-twowords.js + twowords.css, the bots' live cards in ren-live.js (model.cards, model.yday).
+"""Trading, the home screen (h-trading 2026-12-25): the film's field with NQ's real session as its ridge (trading-hero.js), the 7-day clocks and the
+floor-to-goal lines (trading-lanes.js), the two bots' words (twowords.js, day-trading2w 2026-12-10): renaissance/trading.html + trading.css, the bots' live cards in ren-live.js (model.cards, model.yday).
 
     python -X utf8 -m tests.test_ren_trading            (about 1 min; no network: every request off the local port is aborted or mocked)
 
-a. static: the page (data-ag-nonav, charset, viewport-fit=cover, base.css then twowords.css, names.js + ren-live.js + twowords.js, the shared
-   5-tab bar with Trading current, the Summit mountain behind the first screen (owner's pick 6, 2026-12-13), Inter 200 for the word, every trading door under "Show me everything": Bots HQ,
-   ../nq/, brains, market, order flow, payouts, the chart, the MFFU center, journal, oracle); no hard-coded $ amount; the module: text only
-   (no innerHTML), no outside host, no hidden bot named; the CSS: the gray tokens, glass $ cards, gold #4baff1 + mint, text >= 12 px.
+a. static: the page and its parts, every trading door under "Everything", no hard-coded $, text only, no outside host, no hidden bot, no order to arm / start / trade,
+   the hero's files in budget.
 b. node (twowords.js on ren-live.js's model, the PC post laid over home.json by pc_feed.js, a fixed Thursday 11:35 ET): the five words and
    every Wait reason (no report, stale report with its age, bot down / off / silent, weekend, switched off, not armed, before 2 AM),
    In only with a position, Done after its trade or after 15:30 / its window, Ready only with the sweep AND the trap, Watch on a sweep;
@@ -16,8 +14,8 @@ b. node (twowords.js on ren-live.js's model, the PC post laid over home.json by 
    trade lists (they undercount); missing, another day or "trade list only" = "—"; some accounts from their list = "≈"; Monday -> Friday,
    after Christmas -> Thursday (the PC's own day, worked out today), after the 6 PM roll -> the day that just closed.
 c. browser on a FIXTURE PC report (made-up numbers, the page clock fixed at Thu 11:35 ET): 390 x 844 and 375 x 667: 0 page errors, no sideways
-   scroll, only local requests, 44 px taps, no text under 12 px, the words + $ + footer of the fixture, the first screen (both bots, the
-   footer, "Show me everything") above the tab bar at 390 x 844; a 45-minute-old report says so (Wait); a down bot says so (Wait).
+   scroll, only local requests, 44 px taps, no text under 12 px, the words + $ + footer of the fixture, the first screen (the hero, the one
+   next thing) above the tab bar at 390 x 844; a 45-minute-old report says so (Wait); a down bot says so (Wait).
 """
 from __future__ import annotations
 
@@ -52,33 +50,39 @@ def read(rel):
 
 
 def static():
-    h, js, css, tab = read("trading.html"), read("twowords.js"), read("twowords.css"), read("_tabbar.html")
-    check("a. trading.html: data-ag-nonav, charset, viewport-fit=cover, base.css then twowords.css?v=, names.js + ren-live.js (module) + twowords.js?v= (module), early draw",
+    h, js, css, tab = read("trading.html"), read("twowords.js"), read("trading.css"), read("_tabbar.html")
+    hero, lanes, nql = read("trading-hero.js"), read("trading-lanes.js"), read("nqline.js")
+    check("a. trading.html: data-ag-nonav, data-hs=trading, charset, viewport-fit=cover, base.css then hs.css then trading.css?v=, names.js + hs.js + ren-live.js (module) + twowords.js?v= (module), early draw",
           re.search(r"<html[^>]*data-ag-nonav", h) and '<meta charset="utf-8">' in h and "viewport-fit=cover" in h and "data-ren-early" in h
-          and 0 < h.find('href="base.css"') < h.find('href="twowords.css?v=') and h.find('<script src="names.js">') < h.find('<script type="module" src="ren-live.js">')
+          and 0 < h.find('href="base.css"') < h.find('href="hs.css?v=') < h.find('href="trading.css?v=') and 'data-hs="trading"' in h and h.find('<script src="names.js">') < h.find('<script src="hs.js?v=') < h.find('<script type="module" src="ren-live.js">')
           < h.find('<script type="module" src="twowords.js?v='))
     nav = tab[tab.index('<nav class="tabbar"'):tab.index("</nav>") + 6].replace('<a href="trading.html">', '<a href="trading.html" aria-current="page">')
     check("a. trading.html: the shared 6-tab bar (renaissance/_tabbar.html: + Data) unchanged, Trading the current tab", nav in h and h.count('aria-current="page"') == 1)
-    check("a. trading.html: the two bots (data-tw lit / atlas: label, word, sentence, $ card), the Summit stage (the tall mountain, the wide one from 900 px), the footer (today / yesterday / bots), 'Show me everything' -> #more",
-          all(x in h for x in ('data-tw="lit"', 'data-tw="atlas"', 'id="twLitName" data-bot-name', 'ATLAS · funded 25K', 'class="tw-stage"', 'class="tw-summit"', 'assets/olympus-peak-tall.jpg',
-                               'media="(min-width: 900px)" srcset="assets/olympus-peak-wide.jpg"',
-                               'id="twToday"', 'id="twYday"', 'id="twBots"', 'href="#more"', 'Show me everything', 'id="more"', 'id="twOthers"')))
+    check("a. trading.html: the hero (the film's field, the price, the ridge as a slider), the 7-day calendar, the two bots (data-tw lit / atlas: label, word, sentence, $), the other accounts, the footer, Everything (#more)",
+          all(x in h for x in ('data-tw="lit"', 'data-tw="atlas"', 'id="twLitName" data-bot-name', 'class="hs-hero"', 'class="hs-view"', 'id="nqLine" role="slider"', 'id="twPx"', 'id="trNext" href="#alive"',
+                               'id="alive"', 'id="trCal"', 'data-botlight', 'id="twToday"', 'id="twYday"', 'id="twBots"', 'id="more"', 'id="twOthers"')))
+    for f, mb in (("hs-trading-base.webp", .25), ("hs-trading-gaps.webp", .25), ("hs-trading-loop.mp4", 3.5), ("hs-trading-room.webp", .1), ("hs-trading-trainer.webp", .1)):
+        z = os.path.join(REN, "assets", f)
+        check(f"a. assets/{f} is there and under {mb} MB", os.path.isfile(z) and os.path.getsize(z) <= mb * 1e6, os.path.getsize(z) if os.path.isfile(z) else None)
+    words = re.sub(r"<!--.*?-->|<[^>]+>", " ", h, flags=re.S) + " ".join(re.findall(r"'[^'\n]*'|`[^`]*`", js + lanes + hero))
+    check("a. the page never tells him to arm, start the bot, type a phrase or place a trade", not re.search(r"START_BOT|double-click|type your phrase|\barm (?:it|the|your)|place (?:a|1|one) (?:trade|order|micro)|needs? a trade", words, re.I))
     doors = ('href="bots.html"', 'href="../nq/"', 'href="../nq/brains.html"', 'href="../nq/market.html"', 'href="../nq/orderflow.html"', 'href="../nq/payouts.html"',
              'href="../nq/terminal.html"', 'href="mffu.html"', 'href="../journal/"', 'href="../nq/live.html"', 'href="../nq/accounts.html"',
              'href="../nq/alerts.html"', 'href="../nq/pchealth.html"')
-    check("a. trading.html: every trading door is under 'Show me everything' (Bots HQ, NQ live, brains, market, order flow, payouts, chart, MFFU center, journal, live trades, accounts, alerts, PC health); the retired oracle/ (Archived) is not offered",
+    check("a. trading.html: every trading door is under 'Everything' (Bots HQ, NQ live, brains, market, order flow, payouts, chart, MFFU center, journal, live trades, accounts, alerts, PC health); the retired oracle/ (Archived) is not offered",
           all(d in h[h.find('id="more"'):] for d in doors) and "../oracle/" not in h, [d for d in doors if d not in h[h.find('id="more"'):]] or "../oracle/")
     hm = h.replace("counts from $0", "")                                # the MFFU rule in the note ("ATLAS counts from $0"), not a number
     check("a. trading.html: no hard-coded money (no $ amount in the page; the numbers come from the live report)", not re.search(r"[−-]?\$\d", hm), re.findall(r"[−-]?\$\d[\d,.]*", hm)[:5])
     check("a. trading.html: Inter with the thin 200 weight (the word), the font onload written right", "family=Inter:wght@200;" in h and "onload=\"this.media='all'\"" in h)
-    hosts = sorted(set(u for t in (js, css) for u in re.findall(r"https?://[^\s\"'`)<>]+", t)))
+    hosts = sorted(set(u for t in (js, css, hero, lanes) for u in re.findall(r"https?://[^\s\"'`)<>]+", t)))
     check("a. twowords.js / css: text only (no innerHTML), no outside host, no hidden bot named, the pure parts exported",
-          "innerHTML" not in js and not hosts and "blitz" not in (js + css + h).lower()
+          "innerHTML" not in js + hero + lanes and not hosts and "blitz" not in (js + css + h + hero + lanes).lower()
           and all(f"export function {f}(" in js for f in ("wordOf", "stepOfText", "levelsOf", "moneyOf", "footerOf", "othersOf", "prevDay", "ydayOf", "tradingDate"))
           and "export function dayOf(" not in js and not re.search(r"\bm\.at\b", js), hosts)
-    sizes = [int(x) for x in re.findall(r"font-size:\s*(\d+)px", css)]
-    check("a. twowords.css: the Summit look (#0f1012 page, #2a2d31 lines, the grayscale mountain, glass $ cards), gold #4baff1 accents (the step, the Trading tab) + mint #77db89 (to payout), no text under 12 px, no brown / olive",
-          all(c in css for c in ("#0f1012", "#2a2d31", "#4baff1", "#77db89", ".tw-summit img", "grayscale(1)", "backdrop-filter: blur(12px)", ".tw-money .cell")) and min(sizes) >= 12 and not re.search(r"#(8b5a2b|a0522d|6b8e23|808000|556b2f)", css, re.I), min(sizes))
+    sizes = [int(x) for x in re.findall(r"font:[^;]*?(\d+)px/", css) + re.findall(r"font-size:\s*(\d+)px", css)]
+    check("a. trading.css: only this page's own rules (html[data-hs=trading]), light and dark, no text under 13 px, no outlined cards", 'html[data-hs="trading"][data-scheme="light"]' in css and min(sizes) >= 13
+          and not re.search(r"border:\s*1px", css), min(sizes))
+    check("a. nqline.js is words and bars only (no DOM: Home and the NQ desk read it too)", "document" not in nql and all(f"export function {f}(" in nql for f in ("marketOf", "barsOf", "priceOf", "wordsOf", "pauseOf", "offUntil")))
     rl = read("ren-live.js")
     check("a. ren-live.js: the bots' live cards (model.cards from the live report first), the accounts' newest trades (model.at) and yesterday's $ (model.yday)",
           "out.cards = { lit: cardOf('lit'), atlas: cardOf('atlas') }" in rl and "out.at = " in rl and "out.yday = " in rl and "isObj(lb[k]) ? lb[k] : lite ? {} : obj(hb[k])" in rl)
@@ -208,6 +212,19 @@ o.yd = {
 };
 o.levels = ['Swept NY 09:30-10 high, London 03-04 low: waiting for a run of candles', 'Swept PWL, NDOG by 0.8 ATR', 'Swept Premarket high, NY 1st hour low by 0.6', 'Swept weird_thing by 1.0 ATR']
   .map((t) => T.levelsOf(t));
+/* the hero and the account lines (h-trading 2026-12-25) */
+const HR = await import(tw.replace('twowords.js', 'trading-hero.js')), LN = await import(tw.replace('twowords.js', 'trading-lanes.js'));
+const t0 = ET(2026, 12, 22, 18, 0), bars = Array.from({ length: 255 }, (_, i) => [t0 + 300 * i, 26000 + 100 * Math.sin(i / 20) + (i === 254 ? 50 : 0), 0, 0, 26010]), G = HR.gridOf(bars), X = G.map((g) => HR.project([g.x, 2.3, g.z])[0]);
+o.hero = { n: G.length, first: G[0].a, last: G[77].b, cover: G.every((g, i) => !i || g.a === G[i - 1].b + 1), z: [Math.min(...G.map((g) => g.z0)), Math.max(...G.map((g) => g.z1))], mono: X.every((x, i) => !i || x > X[i - 1]), edge: [X[0], X[77]],
+  read: HR.readOf(bars, 12), pts: [HR.points(-42.25), HR.points(195)], few: HR.gridOf(bars.slice(0, 20)).length, none: HR.gridOf([]).length, scale: [HR.scaleOf(402, 874), HR.scaleOf(640, 874)] };
+const xm = ET(2026, 12, 25, 9, 0), wk = { weeks: [{ clock: [{ name: 'Zlarior 50K', last_fill: '2026-12-22', hard: '2026-12-29' }, { name: 'ATLAS 25K', last_fill: '2026-12-21', hard: '2026-12-28' }, { name: 'rapid2', last_fill: '2026-12-22', hard: '2026-12-29' }] }] };
+const prac = { pc: { running: false }, k7: { a: [{ id: 'atlas', lf: '2026-12-24', hard: '2026-12-31' }, { id: 'rapid', lf: '2026-12-21', hard: '2026-12-28' }, { id: 'acct_c', lf: '2026-12-21', hard: '2026-12-26' }] } };
+const C1 = LN.clocksOf(prac, wk, xm), C2 = LN.clocksOf({ ...prac, pc: { running: true } }, wk, xm), hb = (d) => LN.clocksOf(null, { weeks: [{ clock: [{ name: 'ATLAS 25K', last_fill: '2026-12-21', hard: d }] }] }, xm);
+o.k7 = { prac: C1.map((c) => [c.key, c.last, c.left, c.sessions]), live: C2.map((c) => [c.key, c.last]), a: LN.aliveOf(C1, xm, 'Hermes'), today: LN.aliveOf(hb('2026-12-25'), xm), past: LN.aliveOf(hb('2026-12-24'), xm), none: LN.aliveOf([], xm), by: ['2026-12-28', '2027-01-18', '2027-11-26', '2026-12-25'].map(LN.botOnBy) };
+const bd = { accounts: [['zlarior', 51000, 1000, 2000], ['atlas', 25350, 500, null], ['rapid1', 25100, 100, 1400]].map(([key, balance, room, to_pass]) => ({ key, balance, room, to_pass, src: 'PC last report', src_t: xm - 3600 })) };
+const TR = { trades: [[1, -98.9], [2, -98.9], [3, -85.9], [0, -900]].map(([t, usd]) => ({ src: 'live', k: 'STOP', ak: 'z25k2', t, usd })).concat([{ src: 'live', k: 'STOP', ak: 'z50k', t: 9, usd: -10 }, { src: 'paper', k: 'STOP', ak: 'z25k2', t: 9, usd: -1 }]) };
+o.loss = [LN.lossesOf({ key: 'b25k_2', room: 274 }, TR), LN.lossesOf({ key: 'rapid', room: 274 }, TR), LN.lossesOf({ key: 'b25k_2', room: null }, TR), LN.thinWords(2), LN.thinWords(0), LN.thinWords(9)];
+o.lanes = { last: LN.lanesOf(R.model({ home: {}, board: bd }, xm), bd, xm, 'Hermes'), live: LN.lanesOf(M, { accounts: [{ ...bd.accounts[2], src_t: now - 3600 }] }, now, 'Hermes'), old: LN.lanesOf(null, { accounts: [{ ...bd.accounts[2], src_t: xm - 11 * 86400 }] }, xm) };
 /* every sentence any rule can say: short, plain */
 o.lines = Object.values(o.cases).map((x) => x[1]).concat([o.e2e.lit.line, o.e2e.atlas.line]);
 console.log(JSON.stringify(o));
@@ -297,6 +314,24 @@ def node_part():
           and y["tue8pm"] == ["Tuesday", "−$240"] and y["tue8pmOld"] == ["Tuesday", "—"], y)
     check("b. levels in plain words (times as AM / PM, PWL = last week's low, the gap, the first hour); an unknown level is left out ('a key level')",
           o["levels"] == ["the 9:30-10 AM high and the 3-4 AM low", "last week's low and the daily opening gap", "the premarket high and the first-hour low", ""], o["levels"])
+    q = o["hero"]
+    check("b. the ridge: 255 real bars -> the film's 78 pins, every bar used once in order, the high and the low at the field's edges, left to right on the screen, inside a 402 px phone",
+          q["n"] == 78 and q["first"] == 0 and q["last"] == 254 and q["cover"] and [round(x, 6) for x in q["z"]] == [-25, 25] and q["mono"] and q["edge"][0] > 8 and q["edge"][1] < 398 and q["few"] == 78 and q["none"] == 0
+          and q["scale"][0] == {"s": 1, "ox": 0, "oy": 90} and q["scale"][1]["s"] == 640 / 402, q)
+    check("b. the finger reads a real bar: price, 7:00 PM, the day, points from the session's first price", q["read"]["at"] == "7:00 PM" and q["read"]["day"] == "Tue, Dec 22" and abs(q["read"]["pts"] - (q["read"]["px"] - 26010)) < 1e-9 and q["pts"] == ["−42 points", "+195 points"], q)
+    k = o["k7"]
+    check("b. 7-day clocks: a stopped bot's post never moves ATLAS's last trade (practice), it only fills in an account the week file lacks; the hidden slot is never listed; soonest first; Monday = the only market day (Fri 12-25 is shut)",
+          k["prac"] == [["atlas", "2026-12-21", 3, 1], ["rapid", "2026-12-21", 3, 1], ["lit", "2026-12-22", 4, 2], ["rapid2", "2026-12-22", 4, 2]] and ["atlas", "2026-12-24"] in k["live"], k)
+    check("b. the countdown says dates and facts: '2 accounts need a trade by Mon Dec 28', 3 days, who, needs the bot on; last day = Today; past = says so; no clock = says so",
+          k["a"]["head"] == "2 accounts need a trade by Mon Dec 28" and k["a"]["big"] == "3" and k["a"]["sub"] == "ATLAS 25K, Rapid EOD 25K. Needs the bot on before 3:15 PM ET." and k["a"]["lvl"] == "ok" and k["a"]["note"] == "Mon Dec 28 is the only market day left for ATLAS 25K and Rapid EOD 25K."
+          and k["by"] == ["Needs the bot on before 3:15 PM ET."] + ["Needs the bot on."] * 3 and k["today"]["big"] == "Today" and k["today"]["lvl"] == "warn" and k["past"]["lvl"] == "bad" and "were up Thu Dec 24" in k["past"]["head"] and k["none"]["lvl"] == "none", k)
+    check("b. room in losing trades: the account's own last three real stops ($94.57 on average) -> $274 = about 2; no stops or no room = nothing said; more than 3 = nothing said",
+          o["loss"] == [2, None, None, "Room for about 2 losing trades", "Room for less than 1 losing trade", ""], o["loss"])
+    L = {x["key"]: x for x in o["lanes"]["last"]}
+    V = {x["key"]: x for x in o["lanes"]["live"]}
+    check("b. floor to goal: from the last report (dated): 50K $1,000 room / $2,000 to pass = a third of the way; ATLAS $350 -> $1,000 to payout; live: LIT and ATLAS undated, a live account with no room in the post uses the last report's, dated; a report over 10 days old = no line",
+          abs(L["lit"]["at"] - 1 / 3) < 1e-9 and L["lit"]["asOf"] and L["atlas"]["toGo"] == 1000 and abs(L["atlas"]["at"] - 1 / 3) < 1e-9 and L["rapid"]["at"] < .07 and V["lit"]["asOf"] is None and V["lit"]["toGo"] == 1435 and V["atlas"]["room"] == 752
+          and V["rapid"]["toGo"] == 1389 and V["rapid"]["room"] == 100 and V["rapid"]["asOf"] and o["lanes"]["old"] == [], o["lanes"])
     bad = [x for x in o["lines"] if len(x) > 80 or JARGON.search(x)]
     check("b. every sentence fits two lines (<= 80 characters) and has no jargon (no CISD / inducement / ATR / displacement)", not bad, bad)
 
@@ -308,14 +343,14 @@ def ndjson(lite):
 
 READ_JS = """() => { const q = (s) => document.querySelector(s), t = (s) => (q(s) || {}).textContent || '';
   const bot = (k) => ({ word: t(`[data-tw="${k}"] .tw-word`), step: t(`[data-tw="${k}"] .tw-step`), line: t(`[data-tw="${k}"] .tw-line`), money: t(`[data-tw="${k}"] .tw-money`).replace(/\\s+/g, ' ').trim() });
-  const tab = q('.tabbar').getBoundingClientRect().top, go = q('.tw-go a').getBoundingClientRect(), foot = q('.tw-foot').getBoundingClientRect();
+  const tab = q('.tabbar').getBoundingClientRect().top, go = q('#trNext').getBoundingClientRect(), foot = q('.hs-hero').getBoundingClientRect();
   const small = [...document.querySelectorAll('body *')].filter((e) => e.childNodes.length && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && !e.closest('.sr-only'))
-    .filter((e) => { const r = e.getBoundingClientRect(); return r.width && parseFloat(getComputedStyle(e).fontSize) < 12; }).map((e) => e.className || e.tagName);
-  const ov = []; const L = [...document.querySelectorAll('.tw-word, .tw-line, .tw-money, .tw-meta, .tw-foot dd, .tw-hd span')];
+    .filter((e) => { const r = e.getBoundingClientRect(); return r.width && parseFloat(getComputedStyle(e).fontSize) < (e.closest('.tabbar') ? 11 : 13); }).map((e) => e.className || e.tagName);
+  const ov = []; const L = [...document.querySelectorAll('.tw-word, .tw-line, .tw-money, .tw-meta, .tw-foot dd, .hs-top span, .tr-ax span, .tr-clock span, .tr-ends span, .hs-num')];
   for (const e of L) { const g = document.createRange(); g.selectNodeContents(e); const r = g.getBoundingClientRect(); if (r.width && (r.right > innerWidth + 0.5 || r.left < -0.5)) ov.push(e.className || e.id); }
   return { lit: bot('lit'), atlas: bot('atlas'), today: t('#twToday'), ydayK: t('#twYdayK'), yday: t('#twYday'), bots: t('#twBots'), px: t('#twPx'), clock: t('#twClock'),
     age: t('#twAge'), others: [...document.querySelectorAll('#twOthers .tw-acc')].map((a) => a.textContent), name: t('#twLitName'),
-    fold: { goBottom: Math.round(go.bottom), footTop: Math.round(foot.top), tab: Math.round(tab) }, small, ov,
+    fold: { goBottom: Math.round(go.bottom), heroBottom: Math.round(foot.bottom), tab: Math.round(tab) }, small, ov,
     cur: (q('.tabbar a[aria-current="page"]') || {}).getAttribute ? q('.tabbar a[aria-current="page"]').getAttribute('href') : '' }; }"""
 
 
@@ -337,18 +372,18 @@ def browser():
                 pe = [x for x in errs if "Failed to load" not in x]
                 offs = [u for u in off if not u.startswith(FONTS)]
                 taps = AK.taps(p)
-                check(f"c. trading.html {w}x{h}: 0 page errors, no sideways scroll, nothing past the edge, only local requests (+ fonts, the mocked PC feed), 44 px taps, no text under 12 px (the tab labels too), Trading tab current",
+                check(f"c. trading.html {w}x{h}: 0 page errors, no sideways scroll, nothing past the edge, only local requests (+ fonts, the mocked PC feed), 44 px taps, no text under 13 px (tab labels 11), Trading tab current",
                       not pe and AK.no_sideways(p) and not r["ov"] and not offs and not taps and not r["small"] and r["cur"] == "trading.html",
                       (pe[:3], r["ov"], offs[:3], taps[:5], r["small"][:5]))
                 check(f"c. {w}: the fixture's words: Zlarior 'Watch.' 2 of 5 (took equal highs + the 8:30 AM high), ATLAS 'Wait.' 1 of 5",
                       r["lit"]["word"] == "Watch." and r["lit"]["step"] == "2 of 5" and r["lit"]["line"] == "Took equal highs and the 8:30 AM high. Waiting for the trap."
                       and r["atlas"]["word"] == "Wait." and r["atlas"]["step"] == "1 of 5" and r["name"] == "Zlarior", (r["lit"], r["atlas"]))
-                check(f"c. {w}: the $ lines ($1,435 to pass · $1,486 room; $635 profit · $715 to payout · $752 room) and the footer ($0.00 / Yesterday −$1,094 / 5 armed), NQ 26,682 · 11:35 AM ET",
+                check(f"c. {w}: the $ lines ($1,435 to pass · $1,486 room; $635 profit · $715 to payout · $752 room) and the footer ($0.00 / Yesterday −$1,094 / 5 armed), 26,682 · 11:35 AM ET",
                       r["lit"]["money"] == "$1,435 to pass · $1,486 room" and r["atlas"]["money"] == "$635 profit · $715 to payout · $752 room"
-                      and (r["today"], r["ydayK"], r["yday"], r["bots"]) == ("$0.00", "Yesterday", "−$1,094", "5 armed") and r["px"] == "NQ 26,682" and r["clock"] == "11:35 AM ET"
+                      and (r["today"], r["ydayK"], r["yday"], r["bots"]) == ("$0.00", "Yesterday", "−$1,094", "5 armed") and r["px"] == "26,682" and r["clock"] == "11:35 AM ET"
                       and r["age"] == "PC report 2 min ago" and len(r["others"]) == 2, r)
                 if (w, h) == (390, 844):
-                    check("c. 390 x 844: the first screen holds both bots, the footer and 'Show me everything' above the tab bar", r["fold"]["goBottom"] <= r["fold"]["tab"], r["fold"])
+                    check("c. 390 x 844: the first screen holds the hero and the one next thing above the tab bar", r["fold"]["goBottom"] <= r["fold"]["tab"], r["fold"])
                     AK.shot(p, "trading2w_390")
                 ctx.close()
             for name, body, want in (("stale", stale, "No fresh PC report (45 min)."), ("down", down, "The bot is down on the PC.")):
