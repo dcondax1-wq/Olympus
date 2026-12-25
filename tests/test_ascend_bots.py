@@ -405,6 +405,8 @@ def browser():
                 p.wait_for_function("window.HQ && window.HQ.ready()", timeout=30000, polling=200)
                 p.evaluate("document.querySelectorAll('.bh-fold').forEach((b) => b.click())")   # t-bots 2026-12-24: panels 03-07 open on a tap; read them open
                 p.wait_for_timeout(1800)
+                p.evaluate("() => document.querySelectorAll('details').forEach((d) => { d.open = true; })")   # folded parts (t-accounts 12-25)
+                p.wait_for_timeout(400)
                 p.evaluate("document.getAnimations().forEach((a) => { try { a.finish(); } catch (e) {} })")
                 return ctx, p, errs, off
             for w, h in ((390, 844), (375, 667)):

@@ -225,8 +225,8 @@ export function build(accts, k7, ctx) {
   if (risk.length) {
     const w = risk.map((x) => `${x.name} (${x.clock.left <= 0 ? (x.clock.left === 0 ? 'last day TODAY' : 'PAST its last day') : `last day ${nice(x.clock.hard)}`})`).join(', ');
     banner = { level: 'bad', title: `7-DAY RULE: ${risk.length === 1 ? '1 account' : risk.length + ' accounts'} at risk`,
-      text: `${w}. One filled trade resets it: let the bot trade${risk.some((x) => x.clock.on !== true) ? ' and turn the keep-alive ON (START BOT + your phrase)' : ''}, or place 1 MNQ by hand before 3:50 PM ET while every account is flat.`
-        + (pc.level !== 'ok' ? ` Your PC last reported ${pc.ageS === null ? 'never' : ago(pc.ageS)}: turn it on.` : '') };
+      text: `${w}. One filled trade resets it: the bot's own trade or its keep-alive (3:33 PM ET), with the PC and the bot on that day${risk.some((x) => x.clock.on !== true) ? '. The keep-alive is not on for every one of them: ask Claude today' : ''}.`
+        + (pc.level !== 'ok' ? ` Your PC last reported ${pc.ageS === null ? 'never' : ago(pc.ageS)}: it has to be on, turn it on.` : '') };
   } else if (pc.level === 'bad') {
     banner = { level: 'warn', title: pc.ageS === null ? 'No report from your PC yet' : `PC silent: last report ${ago(pc.ageS)}`,
       text: 'The numbers below are from the last report. The bots and the keep-alive only run while the PC and NinjaTrader are on.' };

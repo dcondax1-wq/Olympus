@@ -289,6 +289,7 @@ def page(br, origin, w=390, h=844, fx="high", reduced=False, block=()):
 def open_(p, origin, q=""):
     p.goto(f"{origin}/journal/{q}")
     p.wait_for_function("window.JOURNAL && window.JOURNAL.ready()", timeout=120000, polling=300)
+    p.evaluate("() => { document.querySelectorAll('details').forEach((d) => { d.open = true; }); document.getElementById('moreTrades').click(); }")   # the folds + the older trades (t-accounts 12-25)
     p.wait_for_timeout(900)      # the cards finish their 0.45 s rise (a card mid-rise is scaled to 98 %)
 
 
@@ -351,6 +352,7 @@ def test_page():
             check("c. the dollars update at once: 'Interfered -$437 (1 trade)', the sentence says what interfering cost, the worst mood is FOMO", s["tInt"] == "-$437" and s["tIntN"] == "1 trade" and "interfered: -$437 (1)" in s["lead"] and "FOMO" in s["lead"], s)
             p.reload()
             p.wait_for_function("window.JOURNAL && window.JOURNAL.ready()", timeout=120000, polling=300)
+            p.evaluate("() => { document.querySelectorAll('details').forEach((d) => { d.open = true; }); document.getElementById('moreTrades').click(); }")   # the folds + the older trades (t-accounts 12-25)
             r = p.evaluate("""() => ({ pressed: [...document.querySelectorAll('#tlist .trade:nth-child(1) [aria-checked=true]')].map((b) => b.dataset.v), note: document.querySelector('#tlist .trade:nth-child(1) input').value.length, tInt: document.querySelector('#tInt').textContent })""")
             check("c. it survives a reload (rating, mood, note, the dollars)", r["pressed"] == ["interfered", "fomo"] and r["note"] == 140 and r["tInt"] == "-$437", r)
             p.click(f"{first} button[data-v=interfered]")
@@ -471,11 +473,13 @@ def test_page():
             p.keyboard.press("Escape")
             p.goto(f"{origin}/journal/?check=1")
             p.wait_for_function("window.JOURNAL && window.JOURNAL.ready()", timeout=120000, polling=300)
+            p.evaluate("() => { document.querySelectorAll('details').forEach((d) => { d.open = true; }); document.getElementById('moreTrades').click(); }")   # the folds + the older trades (t-accounts 12-25)
             p.wait_for_timeout(300)
             check("c. ?check=1 (a shortcut, or Jarvis) opens the sheet at once; the last check is remembered across a reload", not p.evaluate("document.querySelector('#sheet').hidden") and "Last check:" in p.evaluate("document.querySelector('#chkHint').textContent"))
             p.goto(f"{origin}/journal/#check")
             p.reload()
             p.wait_for_function("window.JOURNAL && window.JOURNAL.ready()", timeout=120000, polling=300)
+            p.evaluate("() => { document.querySelectorAll('details').forEach((d) => { d.open = true; }); document.getElementById('moreTrades').click(); }")   # the folds + the older trades (t-accounts 12-25)
             p.wait_for_timeout(300)
             check("c. #check opens it too", not p.evaluate("document.querySelector('#sheet').hidden"))
             check("c. the check: no console error, nothing off the page's origin, only the journal's two keys", not errs and not off and sorted(p.evaluate("Object.keys(localStorage).filter((k) => /journal/i.test(k) && !/^olympus[.]theme[.]/.test(k))")) == ["journal.card.v1", "journal.v1"], (errs[:3], off[:3]))

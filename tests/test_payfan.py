@@ -68,6 +68,8 @@ def browser(data):
             ctx, p, errs, seen, off = AK.page(br, origin, w=390, h=844)
             p.goto(f"{origin}/nq/accounts.html")
             p.wait_for_function("document.querySelectorAll('#payfan .pf-card').length > 0", timeout=60000)
+            p.evaluate("() => document.querySelectorAll('details').forEach((d) => { d.open = true; })")   # inside Estimates (t-accounts 12-25)
+            p.wait_for_timeout(300)
             o = p.evaluate("""() => { const s = document.getElementById('payfan');
               return { cards: s.querySelectorAll('.pf-card').length, svgs: [...s.querySelectorAll('svg')].filter((e) => e.namespaceURI === 'http://www.w3.org/2000/svg' && e.getBoundingClientRect().height > 50).length,
                 paths: s.querySelectorAll('svg path.pf-med').length, clash: [...s.querySelectorAll('svg')].map((g) => { const r = [...g.querySelectorAll('text.pf-t')].map((t) => t.getBoundingClientRect()); let n = 0; for (let i = 0; i < r.length; i++) for (let j = i + 1; j < r.length; j++) if (r[i].left < r[j].right && r[j].left < r[i].right && r[i].top < r[j].bottom && r[j].top < r[i].bottom) n++; return n; }), small: s.querySelectorAll('dd small').length, txt: s.innerText, side: document.documentElement.scrollWidth <= innerWidth + 1 }; }""")
