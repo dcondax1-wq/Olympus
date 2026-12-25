@@ -166,14 +166,14 @@ const hub = {
     /* a tap or the slider pulls one week out of the rack */
     const row = (k) => { const q = rows[idx[k]], g = (q[9] - q[5]) * 100, m = fed[k] && mv[fed[k]];
       return { kick: k === np - 1 ? 'Today' : (n - 1 - idx[k]) + ' trading days ago', title: H.md(q[0]) + ' ' + q[0].slice(0, 4), color: '#8FB6FF', k,
-        rows: [['2-year', H.pts(q[5], 2) + '%'], ['10-year', H.pts(q[9], 2) + '%'], ['30-year', H.pts(q[11], 2) + '%'], ['2s10s', sbp(g)]].concat(m ? [['Fed ' + H.md(fed[k]), 'NQ ' + sgn(m.mv) + ' pts, 2 to 4 PM']] : []),
+        rows: [['3-month', H.pts(q[2], 2) + '%'], ['2-year', H.pts(q[5], 2) + '%'], ['10-year', H.pts(q[9], 2) + '%'], ['30-year', H.pts(q[11], 2) + '%'], ['2s10s', sbp(g)]].concat(m ? [['Fed ' + H.md(fed[k]), 'NQ ' + sgn(m.mv) + ' pts, 2 to 4 PM']] : []),
         note: k === np - 1 ? 'The curve is ' + st + '. The teal line is what the yields pay after inflation.' : g < 0 ? 'Inverted: the 2-year paid more than the 10-year.' : 'Upward: the 10-year paid more than the 2-year.' }; };
     const picks = []; let sel = -1;
     for (let k = 0; k < np; k++) for (const j of [0, 2, 4, 6, 8, 10]) picks.push({ ...row(k), p: new THREE.Vector3(xOf(j), yOf(rows[idx[k]][1 + j]), zP(k)) });
-    const sc = (ctx.scrub || (() => null))({ label: 'Walk a year', n: np, value: np - 1, fmt: (k) => H.md(rows[idx[k]][0]) + ' · ' + H.pts(rows[idx[k]][9], 2) + '%',
+    const sc = (ctx.scrub || (() => null))({ walk: true, label: 'Walk a year', n: np, value: np - 1, fmt: (k) => H.md(rows[idx[k]][0]) + ' · ' + H.pts(rows[idx[k]][9], 2) + '%',
       on: (k, held) => { sel = held ? k : -1; if (!held && sc) sc.value(np - 1); if (ctx.redraw) ctx.redraw(); } });
     return {
-      scene, camera, target: new THREE.Vector3(0, 2.0, 0.6), tags, picks, passes: [new Grade({ exposure: 1.05 })], frame: { w: 7.2, h: 6.4 },
+      scene, camera, target: new THREE.Vector3(-0.5, 2.0, 1.4), tags, picks, passes: [new Grade({ exposure: 1.05 })], frame: { w: 8.9, h: 6.4 },
       onPick: (it) => { sel = it ? it.k : -1; if (it && sc) sc.value(it.k); },
       update(t, dt) {
         U.uT.value = t; const e = dt ? 1 - Math.exp(-dt * 12) : 1;

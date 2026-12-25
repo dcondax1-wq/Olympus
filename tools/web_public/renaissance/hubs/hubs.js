@@ -145,6 +145,8 @@ export function boot(mod) {
 function fail(msg) {
   DOC.body.classList.add('hub-nogl');
   const f = DOC.getElementById('hubFallback'); if (f) f.textContent = msg;
+  const id = (location.pathname.match(/(\w+)\.html$/) || [])[1];
+  if (id) { const p = new Image(); p.className = 'hub-still'; p.alt = ''; p.onerror = () => p.remove(); p.src = 'poster-' + id + '.jpg'; DOC.body.prepend(p); }      // no 3D here: its still picture instead of a black screen
 }
 function hint(on) { const h = DOC.getElementById('hubHint'); if (h) h.classList.toggle('is-gone', !on); }
 
@@ -419,8 +421,23 @@ export function scrub(o) {
   const st = { held: false, i: +inp.value };
   const show = (i) => { out.textContent = o.fmt ? o.fmt(i) : String(i); };
   const setBtn = () => { box.classList.toggle('is-held', st.held); btn.setAttribute('aria-label', st.held ? 'Play' : 'Playing'); };
-  inp.addEventListener('input', () => { st.held = true; st.i = +inp.value; show(st.i); setBtn(); if (o.on) o.on(st.i, true); });
-  btn.addEventListener('click', () => { st.held = false; setBtn(); if (o.on) o.on(st.i, false); });
+  /* o.walk (team-1225): Play walks from the picked day (from the start when it already stands on today) to today in 6 s; a second tap stops there */
+  let raf = 0;
+  const icon = (d) => btn.querySelector('path').setAttribute('d', d);
+  const halt = () => { if (!raf) return; cancelAnimationFrame(raf); raf = 0; icon('M8 5v14l11-7z'); btn.setAttribute('aria-label', 'Play'); };
+  const walk = () => {
+    const a = st.i >= n - 1 ? 0 : st.i, ms = 6000 * (n - 1 - a) / (n - 1); let t0 = 0;
+    icon('M7 5h4v14H7zM13 5h4v14h-4z'); st.held = true; setBtn(); btn.setAttribute('aria-label', 'Stop');
+    const step = (t) => {
+      if (!t0) t0 = t;
+      const k = Math.min(1, (t - t0) / Math.max(400, ms)), i = Math.round(a + (n - 1 - a) * k);
+      if (i !== st.i || !k) { st.i = i; inp.value = String(i); show(i); if (o.on) o.on(i, true); }
+      if (k < 1) raf = requestAnimationFrame(step); else { halt(); st.held = false; setBtn(); if (o.on) o.on(st.i, false); }
+    };
+    raf = requestAnimationFrame(step);
+  };
+  inp.addEventListener('input', () => { halt(); st.held = true; st.i = +inp.value; show(st.i); setBtn(); if (o.on) o.on(st.i, true); });
+  btn.addEventListener('click', () => { if (raf) { halt(); return; } if (o.walk && !matchMedia('(prefers-reduced-motion: reduce)').matches) { walk(); return; } st.held = false; setBtn(); if (o.on) o.on(st.i, false); });
   const stats = c.querySelector('.hub-stats'); if (stats) c.insertBefore(box, stats); else c.appendChild(box);
   show(st.i); setBtn();
   return {
