@@ -1,5 +1,5 @@
 // 16 TRADING HEADQUARTERS: an executive page. Four kinds of result that are never added up, the five accounts, the last four live weeks, what is next.
-import { hub, h, s, sect, nums, kind, source, link, usd, sg, tone, date, wday, stats, trades, within, liveTrades, accounts, offNote, sparkbars, chart, sc, probe, none } from './_trade.js?v=1';
+import { hub, h, s, sect, nums, kind, source, link, usd, sg, tone, date, wday, stats, trades, within, liveTrades, accounts, offNote, sparkbars, chart, sc, probe, none, signals } from './_trade.js?v=1';
 
 const WEEKS = 'nq/week_review.json', BOARD = 'board/board.json', GOALS = 'business/goals.json', ATLAS = 'business/atlas_only.json';
 function track(a) {
@@ -22,10 +22,10 @@ export default hub('trading-hq', {
     el.append(h('section', h('p.big', A.length ? `${A.length} accounts, all flat. ${up} stand above where they started.` : 'The accounts have not reported yet.'), h('div', { style: 'margin-top:20px' }, offNote(G))));
     const st = (b) => stats(y26.filter((t) => t.bot === b).map((t) => t.r)), li = st('LIT'), at = st('ATLAS');
     el.append(sect('Four kinds of result, never added together', 'Money that happened, rules replayed on the past, a computer guessing the future, and ideas on trial are different things.', h('div.four',
-      h('div', kind('live'), h('div', h('p.fig', { class: 'fig ' + tone(ls) }, usd(ls, 1)), h('p', `${lv.length} real trades since ${lv.length ? date(lv[lv.length - 1].day) : 'the record began'}: ${won} won, ${lv.length - won - flat} lost, ${flat} flat.`))),
+      h('div', kind('live'), h('div', h('p.fig', { class: 'fig ' + tone(ls) }, usd(ls, 1)), h('p', `${lv.length} real trades since ${lv.length ? date(lv[lv.length - 1].day) : 'the record began'}: ${won} won, ${lv.length - won - flat} lost, ${flat} flat. They copy only ${signals(lv)} separate signals.`))),
       h('div', kind('tested'), h('div', h('p.fig', `${sg(li.avg, 2)}R and ${sg(at.avg, 2)}R`), h('p', `Average trade of LIT (${li.n}) and ATLAS (${at.n}) with the live rules on 2026 prices, to ${date(d['~trades']?.asof)}. 1R = what the trade risks.`))),
       h('div', kind('simulated'), h('div', h('p.fig', P ? `${Math.round(P.REF.pay_jan)} to ${Math.round(P.H1.pay_jan)} in 100` : 'n/a'), h('p', 'Chance of any payout by Jan 31 if ATLAS alone starts on Jan 5: the worst and the best kind of market we know.'))),
-      h('div', kind('paper'), h('div', h('p.fig', `${SW.length} ideas`), h('p', `Followed forward without money, plus the paper scalper. ${SW.filter((x) => x.n >= 20).length} of them ${SW.filter((x) => x.n >= 20).length === 1 ? 'has' : 'have'} the 20 new trades a verdict needs.`))))));
+      h('div', kind('paper'), h('div', h('p.fig', `${SW.length} ideas`), h('p', `Followed forward without money, plus the paper scalper. ${SW.filter((x) => x.n >= 20).length || 'None'} of them ${SW.filter((x) => x.n >= 20).length > 1 ? 'have' : 'has'} the 20 new trades a verdict needs.`))))));
     const w = [...(W?.weeks || [])].reverse(), c = chart(168, (Wd, H) => {
       const v = w.map((x) => x.totals.usd), a = Math.min(0, ...v), b = Math.max(0, ...v), Y = sc(a, b, H - 44, 22), g = s('svg', { width: Wd, height: H, role: 'img', 'aria-label': 'Live result a week in dollars' }), bw = Wd / w.length;
       g.append(s('line', { x1: 0, x2: Wd, y1: Y(0), y2: Y(0), stroke: 'var(--t-3)' }));
@@ -36,7 +36,7 @@ export default hub('trading-hq', {
     if (w.length) el.append(sect('The last four live weeks', `${w.reduce((a, x) => a + x.totals.n, 0)} trades across every account.`, c, source('live', 'nq/week_review.json', W.today, 'What the accounts made or lost after fees, a week, all accounts together.')));
     const ev = (d['nq/hubs/events.json']?.events || []).filter((e) => e.date >= new Date(Date.now() - 5 * 36e5).toISOString().slice(0, 10) && e.impact === 'high').slice(0, 4);
     el.append(h('div.cols', { style: 'margin-top:40px' },
-      sect('Exposure right now', null, nums([['Open positions', 'None', 'flat since trading went off'], ['Money at risk', '0%', 'of every account'], ['Copies of one bet', `${A.filter((a) => !a.funded).length} evals`, 'share the same signals when on']]), link('renaissance/hub.html?id=risk', 'Open Risk')),
+      sect('Exposure right now', null, nums([['Open positions', 'None', 'in the PC\u2019s last report'], ['Money at risk', '0%', 'of every account'], ['Copies of one bet', `${A.filter((a) => !a.funded).length} evals`, 'take the same signals when on']]), link('renaissance/hub.html?id=risk', 'Open Risk')),
       sect('What is coming', null, ev.length ? h('div.rows', ev.map((e) => h('div.row', h('span', e.title), h('span.r', date(e.date)), h('small', `${wday(e.date).slice(0, 3)} ${e.time} ET`)))) : none('Nothing big on the list', 'The calendar file lists no big release ahead.'))));
   },
 });

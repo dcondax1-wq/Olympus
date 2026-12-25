@@ -60,6 +60,8 @@ export function date(d, year) {
 export const wday = (d) => `${WD[new Date(d + 'T12:00:00Z').getUTCDay()]} ${date(d)}`;
 export const hm = (mod) => { const H = Math.floor(mod / 60), M = String(Math.floor(mod % 60)).padStart(2, '0'); return `${H % 12 || 12}:${M} ${H < 12 ? 'AM' : 'PM'}`; };
 export const sg = (v, d = 1, u = '') => (v == null || !isFinite(v) ? 'n/a' : `${+v.toFixed(d) < 0 ? '−' : +v.toFixed(d) > 0 ? '+' : ''}${Math.abs(v).toFixed(d)}${u}`);
+export const cap = (t) => (t ? String(t)[0].toUpperCase() + String(t).slice(1) : '');
+export const cents = (v) => `${v < 0 ? '\u2212' : ''}$${Math.abs(v).toFixed(2)}`;
 export const usd = (v, sign) => (v == null ? 'n/a' : `${v < -0.5 ? '−' : sign && v > 0.5 ? '+' : ''}$${Math.abs(Math.round(v)).toLocaleString('en-US')}`);
 export const tone = (v) => (v > 0 ? 'up' : v < 0 ? 'dn' : '');
 export const int = (v) => Math.round(v).toLocaleString('en-US');
@@ -124,7 +126,7 @@ export function lines(series, o) {
     const pad = (b - a) * 0.06 || 1; a -= pad; b += pad;
     const L = o.left ?? 44, X = sc(0, n - 1, L, W - 6), Y = sc(a, b, H - 24, 8), g = s('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}` });
     for (const t of ticks(a, b, o.ny || 4)) g.append(s('line', { x1: L, x2: W, y1: Y(t), y2: Y(t), stroke: 'var(--t-line)', 'stroke-width': t === (o.zero ?? NaN) ? 1.6 : 1 }), s('text', { x: L - 8, y: Y(t) + 4, 'text-anchor': 'end' }, o.fmt ? o.fmt(t) : t));
-    let last = -99; for (const [i, t] of o.xt || []) { const x = X(i); if (x - last < 46 || x > W - 24) continue; last = x; g.append(s('text', { x, y: H - 6 }, t)); }
+    let last = -99; for (const [i, t] of o.xt || []) { const x = X(i); if (x - last < 46) continue; last = x; const end = x > W - 40; g.append(s('text', { x: end ? W - 4 : x, y: H - 6, 'text-anchor': end ? 'end' : 'start' }, t)); }
     for (const [lo, hi, col, op] of o.bands || []) g.append(s('path', { d: path(hi.map((v, i) => [X(i), Y(v)])) + path(lo.map((v, i) => [X(i), Y(v)]).reverse()).replace('M', 'L') + 'Z', fill: col, opacity: op }));
     for (const q of series) {
       const p = q.y.map((v, i) => (v == null ? null : [X(i), Y(v)])).filter(Boolean); if (!p.length) continue;
@@ -159,11 +161,15 @@ export function liveTrades(W) {
   const o = [];
   for (const w of W?.weeks || []) for (const a of w.accounts || []) for (const t of a.trades || []) {
     if (t.mode !== 'live') continue;
-    const risk = Math.abs(t.entry - t.stop) * 2 * (t.qty || 1); const [H, M] = String(t.in_hm || '0:0').split(':'), [H2, M2] = String(t.out_hm || t.in_hm || '0:0').split(':');
+    const risk = t.entry && t.stop && t.qty ? Math.abs(t.entry - t.stop) * 2 * t.qty : 0; const [H, M] = String(t.in_hm || '0:0').split(':'), [H2, M2] = String(t.out_hm || t.in_hm || '0:0').split(':');
     o.push({ ...t, account: a.name, R: risk ? t.usd / risk : null, mod: H * 60 + +M, mins: (((H2 * 60 + +M2) - (H * 60 + +M)) + 1440) % 1440, week: w.key, id: `live.${t.day}.${t.in_hm}.${a.id}` });
   }
   return o.sort((a, b) => (a.in_t < b.in_t ? 1 : -1));
 }
+/** one signal copied to three accounts is one decision, not three */
+export const signals = (L) => new Set(L.map((t) => `${t.day} ${t.in_hm} ${t.bot}`)).size;
+/** replaceChildren that skips what is not there */
+export const fill = (el, ...k) => el.replaceChildren(...k.flat(2).filter((x) => x != null && x !== false && x !== ''));
 /** MFFU funded accounts start at $0: the balance shown is the profit. Evals keep their account balance. */
 export function accounts(B) {
   return (B?.accounts || []).map((a) => {

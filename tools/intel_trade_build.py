@@ -168,7 +168,8 @@ def events():
     base = {}
     for hm in ("08:30", "14:00"):
         ms = [m for d in alld if d not in busy and rows and d >= rows[0][1] for m in [move(d, hm)] if m]
-        base[hm] = {"n": len(ms), "m5": round(st.median(abs(m[0]) for m in ms), 3), "m60": round(st.median(abs(m[1]) for m in ms), 3), "day": round(st.median(abs(m[2]) for m in ms if m[2] is not None), 3)}
+        sm = [m for m in ms if m[0] and m[1]]
+        base[hm] = {"kept": sum((m[0] > 0) == (m[1] > 0) for m in sm), "kept_n": len(sm), "n": len(ms), "m5": round(st.median(abs(m[0]) for m in ms), 3), "m60": round(st.median(abs(m[1]) for m in ms), 3), "day": round(st.median(abs(m[2]) for m in ms if m[2] is not None), 3)}
     kinds = {}
     for k in KNAME:
         g = [r for r in rows if r[0] == k]
@@ -216,7 +217,7 @@ def form(tr):
     for r in tr["rows"]:
         q[(tr["enums"]["bot"][r[ix["bot"]]], r[ix["day"]][:4] + " Q" + str((int(r[ix["day"]][5:7]) + 2) // 3))].append(r[ix["r"]])
     quarters = {b: [[k[1], len(v), round(sum(v), 1), round(sum(v) / len(v), 3)] for k, v in sorted(q.items()) if k[0] == b] for b in ("LIT", "ATLAS")}
-    return {"v": 1, "built": now(), "kind": "tested", "source": "research/lab/edge_health.json", "asof": e.get("today"), "quarters": quarters,
+    return {"v": 1, "built": now(), "kind": "tested", "source": "research/lab/edge_health.json", "asof": (e["atlas"].get("card") or {}).get("data_to") or e.get("today"), "quarters": quarters,
             "lit": win(e["lit"]["windows"]), "atlas": win(e["atlas"]["windows"]), "atlas_card": e["atlas"].get("card"), "lit_light": e["light"].get("now"), "since": tr["asof"],
             "fresh": [[t["day"], t["exit"], num(t["r"], 2)] for t in e.get("fresh_trades", [])]}
 
