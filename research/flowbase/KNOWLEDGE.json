@@ -5,13 +5,13 @@
   "grades": {
    "A": 8,
    "B": 170,
-   "C": 247,
-   "D": 135
+   "C": 257,
+   "D": 125
   },
   "status": {
    "kept": 178,
-   "rejected": 158,
-   "waiting": 91,
+   "rejected": 149,
+   "waiting": 100,
    "known": 133
   },
   "lanes": {
@@ -32,7 +32,7 @@
    "m-futures": 24,
    "m-learn": 18
   },
-  "corrected": 86,
+  "corrected": 99,
   "tests_run": 830,
   "tests_standing": 44,
   "tests_aside": 490
@@ -4319,17 +4319,23 @@
   {
    "id": "d-itch-07",
    "region": "tape",
-   "claim": "On average QQQ moves before the stocks, not the other way round.",
+   "claim": "On average QQQ's quote moves before the stocks' quotes, but more than half of that can come from the stocks' wider quotes",
    "grade": "C",
    "status": "kept",
    "market": "stocks",
    "n": 9,
-   "effect": "100 ms steps: corr 0.172 QQQ first, 0.024 stocks first, 0.765 in the same step",
-   "so_what": "The stocks are the slow side: watching them for a lead is backwards.",
+   "effect": "0.1 s steps: 0.172 QQQ first, 0.024 stocks first, 0.765 same step; a made-up market where nobody leads gives 0.09 to 0.12 QQQ first when dear stocks quote 3 to 8 cents wide",
+   "so_what": "No sign that the stocks lead; not proof that QQQ does",
    "money": null,
    "source": "https://emi.nasdaq.com/ITCH/Nasdaq%20ITCH/ ; research/flowbase/d-itch/stats.json",
    "asof": "2026-12-25",
-   "lane": "d-itch"
+   "lane": "d-itch",
+   "before": {
+    "claim": "On average QQQ moves before the stocks, not the other way round.",
+    "effect": "100 ms steps: corr 0.172 QQQ first, 0.024 stocks first, 0.765 in the same step",
+    "so_what": "The stocks are the slow side: watching them for a lead is backwards."
+   },
+   "corrected": "own simulation (z-skeptic/check_d_itch_first.py)"
   },
   {
    "id": "d-itch-17",
@@ -4339,12 +4345,16 @@
    "status": "kept",
    "market": "stocks",
    "n": 9,
-   "effect": "smallest rank corr caught 80% of the time: about 0.11 at 5 min and 0.15 at 15 min (QQQ), 0.05 for NQ's next 5 min",
+   "effect": "smallest rank corr caught 80% of the time: about 0.11 at 5 min and 0.15 at 15 min (QQQ); for NQ's next 5 min 0.05 for stock buying but 0.09 to 0.15 for the other three readings",
    "so_what": "Read 'nothing seen' as 'nothing big', not as proof of zero.",
    "money": null,
    "source": "https://emi.nasdaq.com/ITCH/Nasdaq%20ITCH/ ; research/flowbase/d-itch/stats.json",
    "asof": "2026-12-25",
-   "lane": "d-itch"
+   "lane": "d-itch",
+   "before": {
+    "effect": "smallest rank corr caught 80% of the time: about 0.11 at 5 min and 0.15 at 15 min (QQQ), 0.05 for NQ's next 5 min"
+   },
+   "corrected": "0.05 is true for one of the four readings only"
   },
   {
    "id": "d-itch-20",
@@ -5579,6 +5589,48 @@
    "lane": "library"
   },
   {
+   "id": "d-itch-02",
+   "region": "cross",
+   "claim": "The same stock buying says nothing we can see about NQ's next 5 minutes.",
+   "grade": "C",
+   "status": "waiting",
+   "market": "NQ",
+   "n": 9,
+   "effect": "rank corr +0.006 (about -0.03 to +0.04), p 0.68; 0.6 NQ points per 1 sd",
+   "so_what": "No reason to build an NQ filter on stock order flow; nine days show nothing, they do not disprove it",
+   "money": "about $1.20 per MNQ before $2.90 cost, not different from zero",
+   "source": "https://emi.nasdaq.com/ITCH/Nasdaq%20ITCH/ ; research/flowbase/d-itch/stats.json",
+   "asof": "2026-12-25",
+   "lane": "d-itch",
+   "before": {
+    "grade": "D",
+    "status": "rejected",
+    "effect": "rank corr +0.006, p 0.68; 0.6 NQ points per 1 sd",
+    "so_what": "Do not build an NQ entry filter on stock order flow."
+   },
+   "corrected": "nine days cannot call it false: the range still allows a small link"
+  },
+  {
+   "id": "d-itch-12",
+   "region": "tape",
+   "claim": "At 30 seconds stock buying leans the right way, but it fails the check and is too small to pay.",
+   "grade": "C",
+   "status": "waiting",
+   "market": "stocks",
+   "n": 9,
+   "effect": "rank corr 0.019, raw p 0.057, up 8 of 9 days, hold-out day -0.016; strongest 5% of moments 0.18 bps",
+   "so_what": "The best-looking lead of the study still loses to cost.",
+   "money": "about $1.00 per MNQ against $2.90 cost",
+   "source": "https://emi.nasdaq.com/ITCH/Nasdaq%20ITCH/ ; research/flowbase/d-itch/stats.json",
+   "asof": "2026-12-25",
+   "lane": "d-itch",
+   "before": {
+    "grade": "D",
+    "status": "rejected"
+   },
+   "corrected": "nine days cannot call it false: raw p 0.057; too small to pay either way"
+  },
+  {
    "id": "k-data-20",
    "region": "book",
    "claim": "NinjaTrader's free replay download is said to reach back only about 90 days, with Level 2",
@@ -6297,6 +6349,129 @@
    "lane": "d-nqbook"
   },
   {
+   "id": "d-itch-03",
+   "region": "cross",
+   "claim": "It says nothing we can see about NQ's next 15 minutes either.",
+   "grade": "C",
+   "status": "waiting",
+   "market": "NQ",
+   "n": 9,
+   "effect": "rank corr -0.043 (about -0.14 to +0.05), p 0.34",
+   "so_what": "Not shown, not disproved. No filter from it",
+   "money": null,
+   "source": "https://emi.nasdaq.com/ITCH/Nasdaq%20ITCH/ ; research/flowbase/d-itch/stats.json",
+   "asof": "2026-12-25",
+   "lane": "d-itch",
+   "before": {
+    "grade": "D",
+    "status": "rejected",
+    "effect": "rank corr -0.043, p 0.34",
+    "so_what": "Same: no filter."
+   },
+   "corrected": "nine days cannot call it false: at 15 minutes only a link above about 0.13 would show"
+  },
+  {
+   "id": "d-itch-04",
+   "region": "cross",
+   "claim": "Net trades in the 15 stocks lean slightly against NQ's next 15 minutes, but not enough to pass the check for many tests.",
+   "grade": "C",
+   "status": "waiting",
+   "market": "NQ",
+   "n": 9,
+   "effect": "rank corr -0.083, raw p 0.037, fails Benjamini-Hochberg over 64 tests",
+   "so_what": "One such p value is expected by luck in 64 tests. Leave it.",
+   "money": null,
+   "source": "https://emi.nasdaq.com/ITCH/Nasdaq%20ITCH/ ; research/flowbase/d-itch/stats.json",
+   "asof": "2026-12-25",
+   "lane": "d-itch",
+   "before": {
+    "grade": "D",
+    "status": "rejected"
+   },
+   "corrected": "nine days cannot call it false: p 0.037 before counting 64 tests"
+  },
+  {
+   "id": "d-itch-05",
+   "region": "cross",
+   "claim": "The size waiting in the stocks' books does not tell NQ's next 5 or 15 minutes on these days.",
+   "grade": "C",
+   "status": "waiting",
+   "market": "NQ",
+   "n": 9,
+   "effect": "rank corr +0.051 (p 0.31) and +0.085 (p 0.12)",
+   "so_what": "No book-imbalance filter from stocks.",
+   "money": null,
+   "source": "https://emi.nasdaq.com/ITCH/Nasdaq%20ITCH/ ; research/flowbase/d-itch/stats.json",
+   "asof": "2026-12-25",
+   "lane": "d-itch",
+   "before": {
+    "grade": "D",
+    "status": "rejected"
+   },
+   "corrected": "nine days cannot call it false: the ranges reach +0.16 and +0.20"
+  },
+  {
+   "id": "d-itch-06",
+   "region": "cross",
+   "claim": "When the stocks have moved more than QQQ over 5 minutes, NQ does not visibly catch up.",
+   "grade": "C",
+   "status": "waiting",
+   "market": "NQ",
+   "n": 9,
+   "effect": "rank corr -0.025 (p 0.44) at 5 min, +0.020 (p 0.71) at 15 min",
+   "so_what": "The catch-up trade is not there at this speed.",
+   "money": null,
+   "source": "https://emi.nasdaq.com/ITCH/Nasdaq%20ITCH/ ; research/flowbase/d-itch/stats.json",
+   "asof": "2026-12-25",
+   "lane": "d-itch",
+   "before": {
+    "grade": "D",
+    "status": "rejected"
+   },
+   "corrected": "nine days cannot call it false: the ranges reach +0.05 and +0.14"
+  },
+  {
+   "id": "d-itch-13",
+   "region": "tape",
+   "claim": "None of the 7 stock and QQQ readings shows a link with QQQ's next 1, 5 or 15 minutes that passes.",
+   "grade": "C",
+   "status": "waiting",
+   "market": "stocks",
+   "n": 9,
+   "effect": "21 tests, smallest raw p 0.09",
+   "so_what": "Stocks are no compass for the time frame we trade.",
+   "money": null,
+   "source": "https://emi.nasdaq.com/ITCH/Nasdaq%20ITCH/ ; research/flowbase/d-itch/stats.json",
+   "asof": "2026-12-25",
+   "lane": "d-itch",
+   "before": {
+    "grade": "D",
+    "status": "rejected"
+   },
+   "corrected": "nine days cannot call it false: 21 tests that could only see links of about 0.05 to 0.15"
+  },
+  {
+   "id": "d-itch-14",
+   "region": "cross",
+   "claim": "Adding the stocks to QQQ's own tape did not make the forecast better at any of 6 horizons.",
+   "grade": "C",
+   "status": "waiting",
+   "market": "stocks",
+   "n": 9,
+   "effect": "out-of-sample R2 change +0.00006 at 1 s, -0.0009 at 5 s, -0.006 at 30 s, -0.012 at 60 s, -0.021 at 5 min, -0.041 at 15 min",
+   "so_what": "No reason to pay for stock depth data. The model learned on 2 days only, and QQQ's own tape alone forecast nothing either past 1 second",
+   "money": null,
+   "source": "https://emi.nasdaq.com/ITCH/Nasdaq%20ITCH/ ; research/flowbase/d-itch/stats.json",
+   "asof": "2026-12-25",
+   "lane": "d-itch",
+   "before": {
+    "grade": "D",
+    "status": "rejected",
+    "so_what": "No reason to pay for stock depth data. Limit: the model learned on 2 days only."
+   },
+   "corrected": "one simple model fitted on two days cannot reject the idea"
+  },
+  {
    "id": "library-012",
    "region": "tape",
    "claim": "Coming back to a stacked-imbalance zone is a good entry",
@@ -6315,6 +6490,26 @@
     "status": "rejected"
    },
    "corrected": "9 trades cannot show anything false; the playbook says the PC run is pending"
+  },
+  {
+   "id": "d-itch-19",
+   "region": "levels",
+   "claim": "Whether breakouts without stock buying fail more often could not be answered.",
+   "grade": "C",
+   "status": "waiting",
+   "market": "stocks",
+   "n": 3,
+   "effect": "only 3 cases against flow, on 2 days",
+   "so_what": "The question needs years of data, not days.",
+   "money": null,
+   "source": "https://emi.nasdaq.com/ITCH/Nasdaq%20ITCH/ ; research/flowbase/d-itch/stats.json",
+   "asof": "2026-12-25",
+   "lane": "d-itch",
+   "before": {
+    "grade": "D",
+    "status": "rejected"
+   },
+   "corrected": "3 cases cannot reject anything; the claim itself says it could not be answered"
   },
   {
    "id": "k-data-15",
@@ -6555,6 +6750,27 @@
    "source": "research/discretion/d-flow/PREREG.md",
    "asof": "2026-12-23",
    "lane": "library"
+  },
+  {
+   "id": "d-itch-16",
+   "region": "tape",
+   "claim": "Holding 1, 5 or 15 minutes did not rescue that model: all 8 versions lost after cost on QQQ's own moves",
+   "grade": "C",
+   "status": "rejected",
+   "market": "stocks",
+   "n": 6623,
+   "effect": "net -$2.84 to -$9.56 per trade over 8 rules",
+   "so_what": "Do not rebuild this as a scalper.",
+   "money": "-$2.84 to -$9.56 a trade if NQ had moved exactly like QQQ. Not an NQ result",
+   "source": "https://emi.nasdaq.com/ITCH/Nasdaq%20ITCH/ ; research/flowbase/d-itch/stats.json",
+   "asof": "2026-12-25",
+   "lane": "d-itch",
+   "before": {
+    "grade": "D",
+    "claim": "Holding 1, 5 or 15 minutes did not rescue it: all 8 money rules lost after cost.",
+    "money": "-$27 to -$778 a day per MNQ"
+   },
+   "corrected": "the 5 and 15 minute versions are 64 to 326 trades, p 0.04 to 0.72, and two of them won on the hold-out day"
   },
   {
    "id": "k-pros-05",
@@ -6975,21 +7191,6 @@
    "lane": "d-nqflow"
   },
   {
-   "id": "d-itch-16",
-   "region": "tape",
-   "claim": "Holding 1, 5 or 15 minutes did not rescue it: all 8 money rules lost after cost.",
-   "grade": "D",
-   "status": "rejected",
-   "market": "stocks",
-   "n": 6623,
-   "effect": "net -$2.84 to -$9.56 per trade over 8 rules",
-   "so_what": "Do not rebuild this as a scalper.",
-   "money": "-$27 to -$778 a day per MNQ",
-   "source": "https://emi.nasdaq.com/ITCH/Nasdaq%20ITCH/ ; research/flowbase/d-itch/stats.json",
-   "asof": "2026-12-25",
-   "lane": "d-itch"
-  },
-  {
    "id": "d-nqbook-33",
    "region": "levels",
    "claim": "After a 20-point minute NQ does not come back enough to pay: the 11.5-point give-back of one day is about 2 points over a year",
@@ -7062,17 +7263,23 @@
   {
    "id": "d-itch-15",
    "region": "tape",
-   "claim": "Trading the stock model on its strongest signals with a 30 second hold lost on 9 of 9 days: 6 cents a trade before cost.",
+   "claim": "A stock-flow model traded on QQQ's own moves for 30 seconds lost on 9 of 9 days: almost all of the loss is the trading cost",
    "grade": "D",
    "status": "rejected",
    "market": "stocks",
    "n": 2467,
-   "effect": "gross $0.06, net -$2.84 per trade, 44% winners",
+   "effect": "gross $0.06, net -$2.84 a trade, 44% winners, about 274 trades a day",
    "so_what": "Cost eats fast flow trading.",
-   "money": "-$778 a day per MNQ",
+   "money": "-$2.84 a trade if NQ had moved exactly like QQQ (gross $0.06, cost $2.90). Not an NQ result",
    "source": "https://emi.nasdaq.com/ITCH/Nasdaq%20ITCH/ ; research/flowbase/d-itch/stats.json",
    "asof": "2026-12-25",
-   "lane": "d-itch"
+   "lane": "d-itch",
+   "before": {
+    "claim": "Trading the stock model on its strongest signals with a 30 second hold lost on 9 of 9 days: 6 cents a trade before cost.",
+    "money": "-$778 a day per MNQ",
+    "effect": "gross $0.06, net -$2.84 per trade, 44% winners"
+   },
+   "corrected": "-$778 a day reads like an NQ loss; it is 274 trades times the cost, on QQQ prices"
   },
   {
    "id": "d-nqbook-10",
@@ -7478,36 +7685,6 @@
    "source": "research/foundry/s-ml",
    "asof": "2026-12-25",
    "lane": "k-ai"
-  },
-  {
-   "id": "d-itch-02",
-   "region": "cross",
-   "claim": "The same stock buying says nothing we can see about NQ's next 5 minutes.",
-   "grade": "D",
-   "status": "rejected",
-   "market": "NQ",
-   "n": 9,
-   "effect": "rank corr +0.006, p 0.68; 0.6 NQ points per 1 sd",
-   "so_what": "Do not build an NQ entry filter on stock order flow.",
-   "money": "about $1.20 per MNQ before $2.90 cost, not different from zero",
-   "source": "https://emi.nasdaq.com/ITCH/Nasdaq%20ITCH/ ; research/flowbase/d-itch/stats.json",
-   "asof": "2026-12-25",
-   "lane": "d-itch"
-  },
-  {
-   "id": "d-itch-12",
-   "region": "tape",
-   "claim": "At 30 seconds stock buying leans the right way, but it fails the check and is too small to pay.",
-   "grade": "D",
-   "status": "rejected",
-   "market": "stocks",
-   "n": 9,
-   "effect": "rank corr 0.019, raw p 0.057, up 8 of 9 days, hold-out day -0.016; strongest 5% of moments 0.18 bps",
-   "so_what": "The best-looking lead of the study still loses to cost.",
-   "money": "about $1.00 per MNQ against $2.90 cost",
-   "source": "https://emi.nasdaq.com/ITCH/Nasdaq%20ITCH/ ; research/flowbase/d-itch/stats.json",
-   "asof": "2026-12-25",
-   "lane": "d-itch"
   },
   {
    "id": "k-options-13",
@@ -8382,111 +8559,6 @@
    "source": "research/discretion/d-risk/RESULT.md",
    "asof": "2026-12-25",
    "lane": "k-ai"
-  },
-  {
-   "id": "d-itch-03",
-   "region": "cross",
-   "claim": "It says nothing we can see about NQ's next 15 minutes either.",
-   "grade": "D",
-   "status": "rejected",
-   "market": "NQ",
-   "n": 9,
-   "effect": "rank corr -0.043, p 0.34",
-   "so_what": "Same: no filter.",
-   "money": null,
-   "source": "https://emi.nasdaq.com/ITCH/Nasdaq%20ITCH/ ; research/flowbase/d-itch/stats.json",
-   "asof": "2026-12-25",
-   "lane": "d-itch"
-  },
-  {
-   "id": "d-itch-04",
-   "region": "cross",
-   "claim": "Net trades in the 15 stocks lean slightly against NQ's next 15 minutes, but not enough to pass the check for many tests.",
-   "grade": "D",
-   "status": "rejected",
-   "market": "NQ",
-   "n": 9,
-   "effect": "rank corr -0.083, raw p 0.037, fails Benjamini-Hochberg over 64 tests",
-   "so_what": "One such p value is expected by luck in 64 tests. Leave it.",
-   "money": null,
-   "source": "https://emi.nasdaq.com/ITCH/Nasdaq%20ITCH/ ; research/flowbase/d-itch/stats.json",
-   "asof": "2026-12-25",
-   "lane": "d-itch"
-  },
-  {
-   "id": "d-itch-05",
-   "region": "cross",
-   "claim": "The size waiting in the stocks' books does not tell NQ's next 5 or 15 minutes on these days.",
-   "grade": "D",
-   "status": "rejected",
-   "market": "NQ",
-   "n": 9,
-   "effect": "rank corr +0.051 (p 0.31) and +0.085 (p 0.12)",
-   "so_what": "No book-imbalance filter from stocks.",
-   "money": null,
-   "source": "https://emi.nasdaq.com/ITCH/Nasdaq%20ITCH/ ; research/flowbase/d-itch/stats.json",
-   "asof": "2026-12-25",
-   "lane": "d-itch"
-  },
-  {
-   "id": "d-itch-06",
-   "region": "cross",
-   "claim": "When the stocks have moved more than QQQ over 5 minutes, NQ does not visibly catch up.",
-   "grade": "D",
-   "status": "rejected",
-   "market": "NQ",
-   "n": 9,
-   "effect": "rank corr -0.025 (p 0.44) at 5 min, +0.020 (p 0.71) at 15 min",
-   "so_what": "The catch-up trade is not there at this speed.",
-   "money": null,
-   "source": "https://emi.nasdaq.com/ITCH/Nasdaq%20ITCH/ ; research/flowbase/d-itch/stats.json",
-   "asof": "2026-12-25",
-   "lane": "d-itch"
-  },
-  {
-   "id": "d-itch-13",
-   "region": "tape",
-   "claim": "None of the 7 stock and QQQ readings shows a link with QQQ's next 1, 5 or 15 minutes that passes.",
-   "grade": "D",
-   "status": "rejected",
-   "market": "stocks",
-   "n": 9,
-   "effect": "21 tests, smallest raw p 0.09",
-   "so_what": "Stocks are no compass for the time frame we trade.",
-   "money": null,
-   "source": "https://emi.nasdaq.com/ITCH/Nasdaq%20ITCH/ ; research/flowbase/d-itch/stats.json",
-   "asof": "2026-12-25",
-   "lane": "d-itch"
-  },
-  {
-   "id": "d-itch-14",
-   "region": "cross",
-   "claim": "Adding the stocks to QQQ's own tape did not make the forecast better at any of 6 horizons.",
-   "grade": "D",
-   "status": "rejected",
-   "market": "stocks",
-   "n": 9,
-   "effect": "out-of-sample R2 change +0.00006 at 1 s, -0.0009 at 5 s, -0.006 at 30 s, -0.012 at 60 s, -0.021 at 5 min, -0.041 at 15 min",
-   "so_what": "No reason to pay for stock depth data. Limit: the model learned on 2 days only.",
-   "money": null,
-   "source": "https://emi.nasdaq.com/ITCH/Nasdaq%20ITCH/ ; research/flowbase/d-itch/stats.json",
-   "asof": "2026-12-25",
-   "lane": "d-itch"
-  },
-  {
-   "id": "d-itch-19",
-   "region": "levels",
-   "claim": "Whether breakouts without stock buying fail more often could not be answered.",
-   "grade": "D",
-   "status": "rejected",
-   "market": "stocks",
-   "n": 3,
-   "effect": "only 3 cases against flow, on 2 days",
-   "so_what": "The question needs years of data, not days.",
-   "money": null,
-   "source": "https://emi.nasdaq.com/ITCH/Nasdaq%20ITCH/ ; research/flowbase/d-itch/stats.json",
-   "asof": "2026-12-25",
-   "lane": "d-itch"
   },
   {
    "id": "library-039",
