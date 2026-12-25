@@ -5,6 +5,7 @@
  *   ROOM.mount(canvas, opts) -> room
  *     opts.still            one still picture per change, no loop (reduced motion does this by itself)
  *     opts.mini             only the machine (no room, no monitors), for a small canvas
+ *     opts.slice            a wide, short canvas (about 402x270): the machine in the middle, monitors at its sides, no floor
  *     opts.onTap(id|null)   a monitor was tapped (null = beside the front one). Without it a tap brings the monitor by itself
  *     opts.onReady()        the first picture is on the glass          opts.wake: false = skip the opening (it plays once per app open anyway)
  *   room.set('idle'|'listen'|'think'|'answer'|'speak'|'alert')        eased, any order, any time
@@ -237,8 +238,8 @@ const DUST = []; { let s = 9; const r = () => (s = s * 48271 % 2147483647) / 214
 const money = (v, unit) => { const a = Math.abs(v), s = a.toLocaleString('en-US', Number.isInteger(a) ? {} : { minimumFractionDigits: 2, maximumFractionDigits: 2 }); return (v < 0 && a ? '-' : '') + (unit === '$' ? '$' : '') + s + (unit === '%' ? '%' : ''); };
 
 function mount(cv, opts = {}) {
-  const MINI = !!opts.mini, RM = matchMedia('(prefers-reduced-motion:reduce)').matches, STILL = !!opts.still || RM;
-  let W = 0, HH = 0, cw = 402, ch = 874, maxD = Math.min(2, window.devicePixelRatio || 1), DPR = maxD, F = 693, PPX = .5, PPY = .33;
+  const SLICE = !!opts.slice, MINI = !!opts.mini, RM = matchMedia('(prefers-reduced-motion:reduce)').matches, STILL = !!opts.still || RM;
+  let W = 0, HH = 0, cw = 402, ch = 874, maxD = Math.min(SLICE ? 1.5 : 2, window.devicePixelRatio || 1), DPR = maxD, F = 693, PPX = .5, PPY = .33;
   let gl = null, P = {}, TX = {}, VA = {}, BF = {}, tex = null, mips = [], HF = null, lost = false, flat = false;
   let list = [], PAN = [], front = null, visual = null, reading = null, pad = null, safeB = 0, safeT = 0, dead = false;
   const eye = [0, 0, 0], PV = new Float32Array(16), VM = new Float32Array(16), PM = new Float32Array(16); let RX = [1, 0, 0], RY = [0, 1, 0], RZ = [0, 0, 1], NOM = null;
@@ -269,7 +270,7 @@ function mount(cv, opts = {}) {
   function basis(y, ey, dist, py) { const p = Math.atan2(ey - .4, dist) * .96, cy = Math.cos(y), sy = Math.sin(y), cq = Math.cos(p), sq = Math.sin(p); return { e: [dist * sy * cq, .4 + dist * sq, dist * cy * cq], Z: [sy * cq, sq, cy * cq], X: [cy, 0, -sy], Y: [-sq * sy, cq, -sq * cy], x: .5, y: py }; }
   const pyOf = (py) => (py + Math.min(safeT * .42, 28)) / 874;
   function camera() {
-    const n = .3, r = 40, asp = W / HH; let fpx = 693 * Math.min(cw / 402, ch / (cw > ch ? 720 : 874)), py = pyOf(S.py); if (MINI) { fpx = .47 * Math.min(cw, ch) * S.dist / 1.38; py = .5 - .4 * fpx / (S.dist * ch); }
+    const n = .3, r = 40, asp = W / HH; let fpx = 693 * Math.min(cw / 402, ch / (cw > ch ? 720 : 874)), py = pyOf(S.py); if (MINI) { fpx = .47 * Math.min(cw, ch) * S.dist / 1.38; py = .5 - .4 * fpx / (S.dist * ch); } if (SLICE) { fpx = 693 * .92 * ch / 300; py = .5 - .4 * fpx / (S.dist * ch); }
     F = fpx * DPR; const f = fpx / (ch / 2), C = basis(S.yaw + S.drag, S.ey, S.dist, py); PPX = .5; PPY = py; eye[0] = C.e[0]; eye[1] = C.e[1]; eye[2] = C.e[2]; RX = C.X; RY = C.Y; RZ = C.Z; NOM = basis(-.05, 1.75, 7.35, pyOf(316));
     const T = (a) => -(a[0] * eye[0] + a[1] * eye[1] + a[2] * eye[2]);
     VM.set([RX[0], RY[0], RZ[0], 0, RX[1], RY[1], RZ[1], 0, RX[2], RY[2], RZ[2], 0, T(RX), T(RY), T(RZ), 1]);
@@ -357,7 +358,7 @@ function mount(cv, opts = {}) {
     spr('yaw', Math.sin(S.t * .21) * .062 + Math.sin(S.t * .083 + 1) * .022 + lead + (fr ? -.05 : 0), 1.4, dt);
     if (!S.dragging) { S.held += dt; S.dv *= Math.exp(-2.4 * dt); S.drag = cl(S.drag + S.dv * dt, -1.02, 1.02); if (fr || !quiet || S.held > 5) S.drag *= Math.exp(-(fr ? 3 : 1.1) * dt); }
     // the machine: in the middle; beside the climb; behind the top of the front monitor
-    let tx = 0, ty = 0, tz = 0, ts = .90; if (s === 'listen' && !fr) { ts = MINI ? .70 : .94; tz = MINI ? 0 : .28; }
+    let tx = 0, ty = 0, tz = 0, ts = .90; if (s === 'listen' && !fr) { ts = MINI ? .70 : SLICE ? .78 : .94; tz = MINI || SLICE ? 0 : .28; }
     if (fr && !MINI && NOM) { const L = place(); if (path) { const q = unproj(NOM, cw * .5 - Math.min(cw * .155, 90), L.top + Math.min(140, L.av * .27), 8.35); tx = q[0]; ty = q[1]; tz = q[2]; ts = .52 * Math.min(1, L.av / 430); } else { const r = cl((L.y - L.top) * .5, 34, 104), q = unproj(NOM, cw * .5, L.y - r * .86, 8.2); tx = q[0]; ty = q[1]; tz = q[2]; ts = r / (F / DPR / 8.2) / 1.34; } }
     if (!S.set) { S.set = 1; S.cx = tx; S.cy = ty; S.cz = tz; S.cs = ts; }
     spr('cx', tx, 2.9, dt); spr('cy', ty, 2.9, dt); spr('cz', tz, 2.9, dt); spr('cs', ts, 2.9, dt);
@@ -435,7 +436,7 @@ function mount(cv, opts = {}) {
     lights(); gl.bindBuffer(gl.ARRAY_BUFFER, BF.ln); gl.bufferSubData(gl.ARRAY_BUFFER, 0, LN, 0, ln * LS); gl.bindBuffer(gl.ARRAY_BUFFER, BF.pt); gl.bufferSubData(gl.ARRAY_BUFFER, 0, PTA, 0, pn * 8);
     gl.bindFramebuffer(gl.FRAMEBUFFER, tex.f); gl.viewport(0, 0, W, HH); gl.disable(gl.BLEND); MIR = 0; let p = use(P.bg); const bc = project(...core.c); gl.uniform2f(p.u('uBc'), bc[0] / cw, 1 - bc[1] / ch); gl.uniform4f(p.u('uGl'), (1 + .5 * S.think + .4 * VW[0] + .4 * S.al) * lerp(1, .55, S.ans), MINI ? 0 : .35 + .65 * S.wall, 0, 0); gl.bindVertexArray(VA.em); gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    if (!MINI) { MIR = 1; seg(0, lA); panels(0); seg(lA, lB); machine(); panels(1); fins(); strokes(); MIR = 0; p = use(P.fl); gl.uniform3fv(p.u('uC'), core.c); gl.uniform2f(p.u('uGl'), (1 - S.ans) * (1 + .5 * S.think), 1); gl.bindVertexArray(VA.em); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+    if (!MINI && !SLICE) { MIR = 1; seg(0, lA); panels(0); seg(lA, lB); machine(); panels(1); fins(); strokes(); MIR = 0; p = use(P.fl); gl.uniform3fv(p.u('uC'), core.c); gl.uniform2f(p.u('uGl'), (1 - S.ans) * (1 + .5 * S.think), 1); gl.bindVertexArray(VA.em); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
     seg(0, lA); panels(0); seg(lA, lB); machine(); if (PAN.some((q) => q.fly > .25 && q.way === 'flat')) { strokes(); panels(1); fins(); } else { panels(1); fins(); strokes(); }
     gl.disable(gl.BLEND); gl.activeTexture(gl.TEXTURE0); let src = tex; gl.bindVertexArray(VA.em); gl.useProgram(P.dn);    // bloom and the film curve
     mips.forEach((m, i) => { gl.bindFramebuffer(gl.FRAMEBUFFER, m.f); gl.viewport(0, 0, m.w, m.h); gl.bindTexture(gl.TEXTURE_2D, src.t); gl.uniform2f(P.dn.u('h'), .5 / m.w, .5 / m.h); gl.uniform1f(P.dn.u('th'), i ? 0 : .62); gl.drawArrays(gl.TRIANGLES, 0, 3); src = m; });
@@ -515,10 +516,10 @@ function mount(cv, opts = {}) {
     destroy() { dead = true; halt(); removeEventListener('resize', fit); removeEventListener('jarvis:step', onStep); document.removeEventListener('visibilitychange', vis); if (io) io.disconnect(); if (ro) ro.disconnect(); for (const k in L0) cv.removeEventListener(k, L0[k]); probe.remove(); if (over) over.remove(); const x = gl && gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); },
     /* tests and stills: run the room forward by so many seconds at 60 steps a second and draw once */
     run(sec) { halt(); size0(); for (let i = 0, n = Math.round(sec * 60); i < n; i++) step(1 / 60); draw(); for (let i = 0; i < 10 && PAN.some((p) => p.dirty); i++) draw(); draw(); },
-    get lost() { return lost; }, get state() { return S.s; }, get front() { return front; }, get visual() { return visual; }, get reading() { return reading; }, get stats() { return { ms: Math.round(em * 10) / 10, dpr: DPR, frames, running: on, flat, lines: ln, at: PAN.map((p) => ({ id: p.id, on: p.on, fly: p.fly, rd: p.rd })) }; },
+    get slice() { return SLICE; }, get frames() { return frames; }, get lost() { return lost; }, get state() { return S.s; }, get front() { return front; }, get visual() { return visual; }, get reading() { return reading; }, get stats() { return { ms: Math.round(em * 10) / 10, dpr: DPR, frames, running: on, flat, lines: ln, at: PAN.map((p) => ({ id: p.id, on: p.on, fly: p.fly, rd: p.rd })) }; },
     where(id) { const p = reg(id); if (!p) return null; const b = cv.getBoundingClientRect(), q = project(...pp(p, 0, 0, 0, [0, 0, 0])); return { x: b.left + q[0], y: b.top + q[1] }; },
   };
-  let woke = opts.wake === false || MINI; try { if (sessionStorage.getItem('room.woke')) woke = true; else if (!MINI) sessionStorage.setItem('room.woke', '1'); } catch (_) { /* private mode: it wakes every time */ } if (woke) { S.boot = 1.2; S.k = .6; }
+  let woke = opts.wake === false || MINI; try { if (sessionStorage.getItem('room.woke')) woke = true; else if (!MINI && opts.wake !== false) sessionStorage.setItem('room.woke', '1'); } catch (_) { /* private mode: it wakes every time */ } if (woke) { S.boot = 1.2; S.k = .6; }
   S.draw = 0;
   if (!opts.flat) try { gl = cv.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' }); if (gl) boot(); } catch (e) { console.warn('room:', e && e.message); gl = null; }
   if (!gl) plain(); else {
