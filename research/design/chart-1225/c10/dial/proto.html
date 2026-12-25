@@ -1,0 +1,8 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width"><style>body{margin:0;background:#030407}canvas{position:absolute;inset:0;width:100vw;height:100vh}</style><canvas id=a></canvas><canvas id=b></canvas>
+<script src=data.js></script><script src=plans.js></script><script src=planner_core.js></script><script src=model.js></script><script src=gl.js></script><script src=dial.js></script>
+<script>
+const G=Dial,P=PLANNER.open(DIAL_PLANS.doc,DIAL_PLANS.state),q=new URLSearchParams(location.search);const D=new G.Day(DIAL_DATA[+q.get('d')||0],P);const W=innerWidth,H=innerHeight;const z=new G.Dial(a,b);
+const R=195.5;z.size(W,H,2,{cx:W/2,cy:326,R,fs:13,f:1,flat:{x0:8,x1:W-60,y0:130,y1:590,ax:230}});z.setDay(D);
+const T=q.get('t')?D.t0+q.get('t')*3600:D.tLast,u=+q.get('u')||0;z.cam.u=u;z.cam.sx=z.sx0*(+q.get('z')||1);z.cam.t=u?G.mix(z.seam(true),T-1000,Math.min(1,u*1.5)):z.seam(false);z.plansNow=D.plans(T);[z.cam.lo,z.cam.hi]=z.want(T);
+z.draw(T,{plans:z.plansNow});document.title=D.say(T,z.plansNow);console.log(document.title,JSON.stringify(D.area(T)))
+</script>
