@@ -309,39 +309,70 @@ function afterChange() { const r = syncPlanner(); if (!r.ok && r.why) toast(r.wh
 /** a row's text is its edit button: tap the words to change them */
 function rowText(label, onclick, ...kids) { return h('button', { class: 'p-itx p-tap', type: 'button', 'aria-label': 'Edit ' + label, onclick }, ...kids); }
 function empty(text) { return h('li', { class: 'p-empty', text }); }
-function tile(label, val, sub, tone, href) {
-  const kids = [h('span', { class: 'p-tl', text: label }), h('span', { class: 'p-tv', text: val }), h('span', { class: 'p-ts', text: sub })];
-  return href ? h('a', { class: 'p-tile ' + (tone || ''), href }, ...kids) : h('div', { class: 'p-tile ' + (tone || '') }, ...kids);
-}
 let G = { unread: null, nextEvent: null, live: false };
-/** the first thing that matters: the next shift; with no shift, the bill or the date that comes first. The rest sits under it, smaller. */
+/* everything ahead in one line of time: shifts, bills, dates. k = when it counts (an overdue bill first, then what is on now) */
+function ahead(now) {
+  const t = today(), out = [], morning = (d) => epoch(d, '09:00');
+  const occ = occurrences(S.shifts, now, 14).slice(0, 3);
+  for (const o of occ) {
+    const on = o.s <= now, w = shiftWords(o, now), place = o.shift.place ? ' · ' + o.shift.place : '';
+    out.push({ kind: 'shift', id: o.shift.id, k: on ? now - 1 : o.s, day: o.day, kick: on ? 'Off work in' : 'Work starts in', num: fmtIn((on ? o.e : o.s) - now), sub: on ? `at ${fmtTime(o.shift.end)}${place}` : cap(w.small),
+      name: on ? 'At work' : 'Work', line: `${fmtDay(o.day)} · ${fmtTime(o.shift.start)} to ${fmtTime(o.shift.end)}${place}`, right: on ? 'now' : fmtIn(o.s - now), href: '#work' });
+  }
+  for (const r of billRows(t)) {
+    const b = r.b, late = r.inDays < 0;
+    out.push({ kind: 'bill', id: b.id, due: r.due, k: late ? 0 : Math.max(now, morning(r.due)), day: r.due, late, kick: `${b.name} ${late ? 'was due' : 'is due'}`, num: numIn(r.inDays), sub: `${usd(b.amount)} · ${fmtDay(r.due)}${b.autopay ? ' · autopay' : ''}`,
+      name: b.name, line: `${usd(b.amount)} · ${fmtDay(r.due)}${b.autopay ? ' · autopay' : ''}`, right: late ? 'overdue' : daysWords(r.inDays), tone: late ? 'hs-bad' : r.inDays <= 3 ? 'hs-warn' : '', href: '#bills' });
+  }
+  for (const r of dateRows(t)) if (r.inDays >= 0) out.push({ kind: 'date', id: r.x.id, k: Math.max(now, morning(r.d)), day: r.d, kick: r.x.name, num: numIn(r.inDays), sub: fmtDay(r.d) + (r.d.slice(0, 4) === t.slice(0, 4) ? '' : ' ' + r.d.slice(0, 4)),
+    name: r.x.name, line: fmtDay(r.d), right: daysWords(r.inDays), tone: r.inDays <= 7 ? 'hs-warn' : '', href: '#dates' });
+  return out.sort((a, b) => a.k - b.k);
+}
+const cap = (x) => x.charAt(0).toLocaleUpperCase() + x.slice(1);
+const numIn = (n) => (n < 0 ? (n === -1 ? 'Yesterday' : `${-n} days ago`) : n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : `${n} days`);
+function payBill(id, due) {
+  const b = S.bills.find((x) => x.id === id); if (!b) return;
+  change(() => { if (b.every === 'once') S.bills = S.bills.filter((x) => x.id !== b.id); else b.due = nextDue(b, addDays(due, 1)); }, b.name + ' marked paid', true);
+}
+const paidBtn = (x, cls) => h('button', { class: cls, type: 'button', 'data-paid': x.id, 'aria-label': 'Mark ' + x.name + ' paid', onclick: () => payBill(x.id, x.due) }, 'Paid');
+/** the hero says the ONE next thing with its countdown; "Coming up" lists the four after it */
 function renderToday() {
-  const box = $('#pToday'); if (!box) return;
-  const t = today(), now = Date.now(), o = nextShift(now), w = shiftWords(o, now), bt = billTotals(t);
-  const late = bt.rows.filter((r) => r.inDays < 0), br = late[0] || bt.rows[0] || null, dr = dateRows(t).find((r) => r.inDays >= 0) || null;
-  const work = w ? ['Next shift', o.s <= now ? 'On now' : w.big.replace(/^Next shift /, ''), w.small, o.s <= now ? 'on' : '', '#work'] : null;
-  const bill = br ? [late.length ? 'Bill overdue' : 'Next bill', usd(br.b.amount), `${br.b.name} · ${daysWords(br.inDays)}`, br.inDays <= 3 ? 'warn' : '', '#bills'] : null;
-  const date = dr ? ['Next date', dr.inDays === 0 ? 'Today' : dr.inDays === 1 ? 'Tomorrow' : `${dr.inDays} days`, `${dr.x.name} · ${fmtDay(dr.d)}`, dr.inDays <= 7 ? 'warn' : '', '#dates'] : null;
-  const have = [work, bill, date].filter(Boolean), list = have.length ? have : [['Next up', 'Nothing yet', 'Type your next shift, a bill or a date below.', 'mute', null]];
-  if (have.length && !work) list.push(['Next shift', 'None', 'Add your schedule', 'mute', '#work']);
-  if (have.length && !bill) list.push(['Next bill', 'None', 'Add your bills', 'mute', '#bills']);
-  if (have.length && !date) list.push(['Next date', 'None', 'Licence, birthdays', 'mute', '#dates']);
-  if (G.live) list.push(['Google', G.unread == null ? 'Calendar' : `${G.unread} unread`, G.nextEvent ? 'Next: ' + clip(G.nextEvent, 60) : 'No events soon', 'wide', '#google']);
-  const sig = JSON.stringify(list); if (box.dataset.sig === sig) return;   /* nothing new: leave the page (and his finger) alone */
-  box.dataset.sig = sig; box.textContent = '';
-  list.forEach((x, i) => box.appendChild(tile(x[0], x[1], x[2], x[3] + (i ? '' : ' first'), x[4])));
+  const box = $('#pToday'), hero = $('#pNext'); if (!box) return;
+  const now = Date.now(), all = locked ? [] : ahead(now), one = all[0] || null, rest = [];
+  for (const x of all.slice(1)) { if (rest.length < 4 && !(x.kind === 'shift' && rest.filter((y) => y.kind === 'shift').length > 1)) rest.push(x); }
+  const sig = JSON.stringify([locked, one, rest, G]); if (box.dataset.sig === sig) return;   /* nothing new: leave the page (and his finger) alone */
+  box.dataset.sig = sig; box.textContent = ''; hero.textContent = '';
+  $('#pSay').dataset.tone = one && one.late ? 'bad' : '';
+  if (one) {
+    hero.appendChild(h('p', { class: 'hs-k', text: one.kick })); hero.appendChild(h('p', { class: 'hs-num' }, ...one.num.split(/( (?:d|h|m|days|days ago)(?= |$))/).filter(Boolean).map((v) => (/^ [dhm]/.test(v) ? h('i', { text: v }) : v))));
+    hero.appendChild(h('div', { class: 'p-sayrow' }, h('p', { class: 'hs-sub', text: one.sub }), one.kind === 'bill' ? paidBtn(one, 'hs-btn') : null));
+  } else {
+    hero.appendChild(h('p', { class: 'hs-line', text: locked ? 'Your week is locked' : 'Your week, in light' }));
+    hero.appendChild(h('p', { class: 'hs-sub', text: locked ? 'Only your passcode opens it.' : 'Type one thing. Its day fills up.' }));
+  }
+  for (const x of rest) box.appendChild(h('div', { class: 'p-up' }, h('a', { href: x.href }, h('b', { text: x.name }), h('small', { text: x.line }), h('em', { class: x.tone || '', text: x.right })), x.kind === 'bill' && x.tone ? paidBtn(x, 'p-mini') : null));
+  if (G.live && !locked) box.appendChild(h('div', { class: 'p-up' }, h('a', { href: '#google' }, h('b', { text: G.unread == null ? 'Google Calendar' : `${G.unread} unread` }), h('small', { text: G.nextEvent ? 'Next: ' + clip(G.nextEvent, 60) : 'No events soon' }))));
+  $('#pUp').hidden = !box.firstChild;
+  renderTry(!locked && !all.length && !S.notes.length);
+}
+/* an empty phone: three lines to try. A tap puts the words in the box; he changes them and adds */
+const TRY = [['Work Fri 9-5', 'a shift, in the Planner too'], ['Rent 1450 the 1st', 'a bill, every month'], ['Passport Mar 3', 'a date, counted down']];
+function renderTry(on) {
+  const box = $('#pTry'); box.hidden = !on;
+  if (!on) { box.textContent = ''; return; }
+  if (box.firstChild) return;
+  for (const [words, what] of TRY) box.appendChild(h('button', { class: 'p-tryb', type: 'button', 'data-try': words, onclick: () => { setWant(''); F('pQ').value = words; quickSay(); F('pQ').focus({ preventScroll: true }); } }, h('b', { text: words }), h('span', { text: what })));
 }
 
-/* ------------------------------------------------------------------ the week ahead: seven glass days, real hours as light */
-let weekPick = '', weekSeen = null;
-/** one day: { day, bars: [{ a, b }] in hours 0..24, shifts, bills, dates } */
+/* ------------------------------------------------------------------ the week ahead: seven glass columns, his days as light in them */
+let weekPick = '', GL = null;
+/** one day of the next seven: { day, shifts, hours, bills, dates, level 0..1 }. Light = how full the day is: 12 h of work fills a column, a bill or a date adds a little */
 function weekDays(t) {
   const occ = occurrences(S.shifts, epoch(t, '00:00'), 7), bills = billRows(t), dates = dateRows(t), out = [];
   for (let i = 0; i < 7; i++) {
-    const day = addDays(t, i), a = epoch(day, '00:00'), z = epoch(addDays(day, 1), '00:00');
-    const hour = (ms) => { const d = new Date(ms); return ms >= z ? 24 : d.getHours() + d.getMinutes() / 60; };
-    out.push({ day, bars: occ.filter((o) => o.s < z && o.e > a).map((o) => ({ a: o.s <= a ? 0 : hour(o.s), b: hour(o.e) })), shifts: occ.filter((o) => o.day === day),
-      bills: bills.filter((r) => r.due === day), dates: dates.filter((r) => r.d === day) });
+    const day = addDays(t, i), shifts = occ.filter((o) => o.day === day), hours = shifts.reduce((a, o) => a + (o.e - o.s) / 36e5, 0);
+    const b = bills.filter((r) => r.due === day), d = dates.filter((r) => r.d === day), n = b.length + d.length;
+    out.push({ day, shifts, hours, bills: b, dates: d, level: hours || n ? Math.min(1, .08 + .92 * Math.min(1, hours / 12) + .1 * n) : 0 });
   }
   return out;
 }
@@ -349,41 +380,104 @@ function dayWords(x, t) {
   const bits = x.shifts.map((o) => `Work ${fmtTime(o.shift.start)} to ${fmtTime(o.shift.end)}`).concat(x.bills.map((r) => `${r.b.name} ${usd(r.b.amount)}`), x.dates.map((r) => r.x.name));
   return { day: x.day === t ? 'Today' : fmtDay(x.day), text: bits.length ? bits.join(' · ') : 'Free' };
 }
+function pick(day) { if (weekPick === day) return; weekPick = day; renderWeek(); }
 function renderWeek() {
   const box = $('#pWeek'), line = $('#pWeekLine'); if (!box) return;
-  const t = today(), n = new Date(), days = weekDays(t);
+  const t = today(), days = weekDays(t);
   if (!days.some((x) => x.day === weekPick)) weekPick = '';
-  const sig = JSON.stringify([days.map((x) => [x.day, x.bars, dayWords(x, t)]), weekPick, Math.floor(n.getHours() * 4 + n.getMinutes() / 15)]);
+  const sig = JSON.stringify([locked, days.map((x) => [x.day, x.level, dayWords(x, t)]), weekPick]);
   if (box.dataset.sig === sig) return;
-  box.dataset.sig = sig;
-  const had = D.activeElement && box.contains(D.activeElement) ? D.activeElement.dataset.day : '';
-  const keys = new Set(); box.textContent = '';
-  days.forEach((x, i) => {
-    const w = dayWords(x, t), d = parseDay(x.day), slab = h('span', { class: 'p-slab', 'aria-hidden': 'true' });
-    for (const b of x.bars) {
-      const k = `${x.day}|${b.a}|${b.b}`, el = h('i', { class: 'p-lit' + (weekSeen && weekSeen.has(k) ? '' : ' new') }); keys.add(k);
-      el.style.setProperty('--a', b.a / 24); el.style.setProperty('--h', Math.max(b.b - b.a, .75) / 24); el.style.setProperty('--i', i); slab.appendChild(el);
-    }
-    if (!i) { const l = h('i', { class: 'p-now' }); l.style.setProperty('--a', (n.getHours() + n.getMinutes() / 60) / 24); slab.appendChild(l); }
-    box.appendChild(h('button', { type: 'button', class: 'p-day' + (i ? '' : ' today'), 'data-day': x.day, 'aria-pressed': String(weekPick === x.day), 'aria-label': `${w.day}: ${w.text}`,
-      onclick: () => { weekPick = weekPick === x.day ? '' : x.day; renderWeek(); } },
-      h('span', { class: 'p-dw', 'aria-hidden': 'true', text: WD[d.getDay()] }), slab,
-      h('span', { class: 'p-dm', 'aria-hidden': 'true' }, x.bills.length ? h('i', { class: 'b', text: '$' }) : null, x.dates.length ? h('i', { class: 'd' }) : null)));
+  box.dataset.sig = sig; box.hidden = locked;
+  days.forEach((x, i) => {   /* the seven buttons stay the same elements: a finger can slide over them */
+    let b = box.children[i]; const w = dayWords(x, t);
+    if (!b) { b = h('button', { type: 'button', class: 'p-day' + (i ? '' : ' today') }, h('span', { 'aria-hidden': 'true' }), h('span', { class: 'p-dm', 'aria-hidden': 'true' })); b.addEventListener('click', () => { if (slid) return; pick(weekPick === b.dataset.day ? '' : b.dataset.day); }); box.appendChild(b); }
+    b.dataset.day = x.day; b.dataset.level = x.level.toFixed(3); b.setAttribute('aria-pressed', String(weekPick === x.day)); b.setAttribute('aria-label', `${w.day}: ${w.text}`);
+    b.firstChild.textContent = i ? WD[parseDay(x.day).getDay()] : 'Today';
+    const m = b.lastChild; m.textContent = ''; if (x.bills.length) m.appendChild(h('i', { text: '$' })); if (x.dates.length) m.appendChild(h('i', { class: 'd' }));
   });
-  weekSeen = keys;
-  if (had) { const b = box.querySelector(`[data-day="${had}"]`); if (b) b.focus({ preventScroll: true }); }
-  line.textContent = '';
-  if (weekPick) { const w = dayWords(days.find((x) => x.day === weekPick), t); line.appendChild(h('b', { text: w.day })); line.appendChild(D.createTextNode(' ' + w.text)); }
-  else {
-    const hrs = days.reduce((a, x) => a + x.shifts.reduce((c, o) => c + (o.e - o.s) / 36e5, 0), 0), b = days.reduce((a, x) => a + x.bills.reduce((c, r) => c + r.b.amount, 0), 0);
-    const bits = []; if (hrs) bits.push(`${Math.round(hrs * 10) / 10} h of work`); if (b) bits.push(`${usd(b)} in bills`); const nd = days.reduce((a, x) => a + x.dates.length, 0); if (nd) bits.push(nd === 1 ? '1 date' : nd + ' dates');
-    line.appendChild(h('b', { text: 'Next 7 days' })); line.appendChild(D.createTextNode(' ' + (bits.length ? bits.join(' · ') : 'clear')));
+  line.textContent = ''; line.hidden = !weekPick; $('#pNext').hidden = !!weekPick;
+  if (weekPick) { const w = dayWords(days.find((x) => x.day === weekPick), t); line.appendChild(h('p', { class: 'hs-k', text: w.day })); line.appendChild(h('p', { class: 'hs-line', text: w.text })); }
+  const hrs = days.reduce((a, x) => a + x.hours, 0), due = days.reduce((a, x) => a + x.bills.reduce((c, r) => c + r.b.amount, 0), 0);
+  $('#pWeekSum').textContent = [hrs ? `${Math.round(hrs * 10) / 10} h of work` : '', due ? `${usd(due)} due` : ''].filter(Boolean).join(' · ');
+  if (GL) GL.set(days.map((x) => (locked ? 0 : x.level)), days.findIndex((x) => x.day === weekPick));
+}
+/* slide a finger along the glass: each day reads itself out */
+let slid = false;
+(() => {
+  const box = $('#pWeek'); let x0 = 0, on = false;
+  box.addEventListener('pointerdown', (e) => { on = true; slid = false; x0 = e.clientX; if (e.target.releasePointerCapture && e.target.hasPointerCapture && e.target.hasPointerCapture(e.pointerId)) e.target.releasePointerCapture(e.pointerId); });
+  W.addEventListener('pointermove', (e) => {
+    if (!on || (!slid && Math.abs(e.clientX - x0) < 12)) return; slid = true;
+    const b = [...box.children].find((c) => { const q = c.getBoundingClientRect(); return e.clientX >= q.left && e.clientX < q.right; }); if (b) pick(b.dataset.day);
+  }, { passive: true });
+  for (const n of ['pointerup', 'pointercancel']) W.addEventListener(n, () => { on = false; setTimeout(() => { slid = false; }, 0); });
+})();
+
+/** the glass itself. The still / loop is the empty glass (the film's last picture); hs-personal-light.webp is only the LIGHT of seven full
+ *  days (same camera, colour + alpha), so a column shows it from its foot up to its own level, mirrored in the water. The numbers below are
+ *  the camera's (tools/films/intros/week.py), in units of a 402 px wide picture. */
+function glass(el) {
+  const V = W.HS; if (!V || !el) return null;
+  const C = Array.from({ length: 7 }, (_, i) => { const s = 1 - .34 * i / 6; return { x: 46 + 51.6 * i, s, half: 20.7 * s, top: 286 - 188.5 * s, foot: 286 + 42.5 * s, base: 286 + 50 * s }; });
+  const IW = 402, IH = 640, lv = new Array(7).fill(0), al = new Array(7).fill(1); let to = lv.slice(), sel = -1, dirty = true, L = null, T = null, first = true, img = new Image(), ok = false;
+  img.decoding = 'async'; img.onload = () => { ok = true; dirty = true; view.redraw(); };
+  const geo = (w, H) => { const k = Math.max(w / IW, H / IH); return { k, ox: (w - IW * k) / 2 }; };
+  function build(d) {   /* the light at its present levels, at the canvas's own sharpness */
+    const g = L.getContext('2d'), q = T.getContext('2d'), sx = img.naturalWidth / IW; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, L.width, L.height);
+    C.forEach((c, i) => {
+      if (lv[i] < .004) return;
+      const y = c.foot - lv[i] * (c.foot - c.top), mir = 2 * c.base - y, x0 = c.x - 25.8, y0 = Math.max(0, y - 18), y1 = Math.min(IH, mir + 16), cw = 51.6 * d, ch = (y1 - y0) * d;
+      q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = 'source-over'; q.clearRect(0, 0, T.width, T.height);
+      q.drawImage(img, x0 * sx, y0 * sx, 51.6 * sx, (y1 - y0) * sx, 0, 0, cw, ch); q.globalCompositeOperation = 'destination-in';
+      const fade = (ga, a, b) => { const v = q.createLinearGradient(...ga); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(a, '#000'); v.addColorStop(b, '#000'); v.addColorStop(1, 'rgba(0,0,0,0)'); q.fillStyle = v; q.fillRect(0, 0, cw, ch); };
+      const at = (yy) => Math.min(1, Math.max(0, (yy - y0) / (y1 - y0))), hw = c.half * d, px0 = x0 * d, py0 = y0 * d, cx = cw / 2;
+      fade([0, 0, 0, ch], Math.min(.49, at(y + 34)), Math.max(.5, at(mir - 34))); g.globalAlpha = al[i] * Math.min(1, lv[i] / .05);
+      /* outside the tube the glow has no edge at all; inside it the light ends sharp at its surface */
+      const tube = (inside) => { g.save(); g.beginPath(); if (!inside) g.rect(px0, py0, cw, ch); g.rect(px0 + cx - hw, y * d, hw * 2, (mir - y) * d); g.clip('evenodd'); g.drawImage(T, 0, 0, cw, ch, px0, py0, cw, ch); g.restore(); };
+      const keep = q.globalCompositeOperation; fade([0, 0, cw, 0], .16, .84); tube(false);
+      q.globalCompositeOperation = 'source-over'; q.clearRect(0, 0, cw, ch); q.drawImage(img, x0 * sx, y0 * sx, 51.6 * sx, (y1 - y0) * sx, 0, 0, cw, ch); q.globalCompositeOperation = keep; fade([0, y * d - py0 - 1, 0, ch], .004, Math.max(.5, 1 - 44 / (y1 - y))); tube(true);
+      /* its surface: a bright skin, seen from just below or above */
+      const rx = c.half * .9 * d, ry = Math.max(.7, c.half * Math.abs(286 - y) / 500) * d; g.save(); g.shadowColor = 'rgba(120,255,230,.9)'; g.shadowBlur = 9 * d; g.fillStyle = 'rgba(226,255,249,.94)'; g.beginPath(); g.ellipse(c.x * d, y * d, rx, ry, 0, 0, 7); g.fill(); g.restore();
+    });
+    g.globalAlpha = 1;
   }
+  function draw(x, w, H, t, dt) {
+    const { k, ox } = geo(w, H), d = Math.min(3, k * Math.min(3, W.devicePixelRatio || 1));
+    if (!L || Math.abs(L.d - d) > .01) { L = D.createElement('canvas'); L.d = d; L.width = Math.ceil(IW * d); L.height = Math.ceil(IH * d); T = D.createElement('canvas'); T.width = Math.ceil(52 * d); T.height = L.height; dirty = true; }
+    if (!ok) return;
+    for (let i = 0; i < 7; i++) {
+      const a = sel < 0 || sel === i ? 1 : .3, e = V.calm ? 1 : 1 - Math.exp(-dt * 4.2);
+      if (Math.abs(to[i] - lv[i]) > .0008) { lv[i] += (to[i] - lv[i]) * e; dirty = true; } else if (lv[i] !== to[i]) { lv[i] = to[i]; dirty = true; }
+      if (Math.abs(a - al[i]) > .01) { al[i] += (a - al[i]) * (V.calm ? 1 : 1 - Math.exp(-dt * 12)); dirty = true; }
+    }
+    if (dirty) { build(d); dirty = false; }
+    x.drawImage(L, 0, 0, L.width, L.height, ox, 0, IW * k, IH * k);
+    if (V.calm) return;
+    x.globalCompositeOperation = 'lighter';   /* sparks rising through the light */
+    for (let i = 0; i < 7; i++) if (lv[i] > .1) for (let j = 0; j < 4; j++) {
+      const c = C[i], p = (t * (.07 + .017 * j) + i * .37 + j * .271) % 1, y = c.foot - p * lv[i] * (c.foot - c.top), px = c.x + Math.sin(t * .5 + i * 2 + j * 2.4) * c.half * .5, f = Math.sin(Math.PI * p) * al[i] * .8;
+      x.fillStyle = `rgba(190,255,240,${(f * .22).toFixed(3)})`; x.beginPath(); x.arc(ox + px * k, y * k, 2.6 * k * c.s, 0, 7); x.fill(); x.fillStyle = `rgba(240,255,252,${f.toFixed(3)})`; x.beginPath(); x.arc(ox + px * k, y * k, .9 * k * c.s, 0, 7); x.fill();
+    }
+    x.globalCompositeOperation = 'source-over';
+  }
+  const view = V.view(el, { still: 'assets/hs-personal-glass.webp?v=1', loop: 'assets/hs-personal-loop.mp4?v=1', draw });
+  img.src = 'assets/hs-personal-light.webp?v=1';
+  function place() {   /* the seven buttons stand exactly on their columns */
+    const box = $('#pWeek'), r0 = box.getBoundingClientRect(), r = el.getBoundingClientRect(), { k, ox } = geo(r.width, r.height);
+    [...box.children].forEach((b, i) => { const c = C[i], lx = r.left - r0.left + ox + (c.x - 25.8) * k, y0 = (c.top - 14) * k; b.style.left = lx + 'px'; b.style.width = 51.6 * k + 'px'; b.style.top = y0 + 'px'; b.style.height = 350 * k + 40 - y0 + 'px'; });
+  }
+  try { new ResizeObserver(place).observe(el); } catch (e) { W.addEventListener('resize', place); }
+  return { place, set(levels, i) {
+    to = levels.slice(); sel = i; place();
+    if (first && levels.some((v) => v > 0)) { first = false; if (V.calm || (W.OlyOnce && !W.OlyOnce.first('hs:personal-fill'))) { for (let j = 0; j < 7; j++) lv[j] = to[j]; dirty = true; } }   /* the pour runs once per app open */
+    if (V.calm) view.redraw();
+  } };
 }
 function renderWork() {
   const now = Date.now(), o = nextShift(now), w = shiftWords(o, now), big = $('#pShiftBig');
   big.textContent = '';
   if (w) { big.appendChild(h('b', { text: w.big })); big.appendChild(h('span', { text: w.small })); } 
+  $('#pWorkSum').textContent = !S.shifts.length ? 'Add yours' : S.shifts.length === 1 ? shiftSummary(S.shifts[0]).t.split(' · ')[0] : S.shifts.length + ' shifts';
   const ul = $('#pShifts'); ul.textContent = '';
   if (!S.shifts.length) ul.appendChild(empty('No shifts yet. Add them once: they count down here and show in the Planner.'));
   for (const sh of S.shifts) {
@@ -429,6 +523,8 @@ function renderBills() {
   const t = today(), bt = billTotals(t), k = $('#pBillKpi'); k.textContent = '';
   k.appendChild(h('div', { class: 'p-kpi' }, h('span', { text: 'Next 7 days' }), h('b', { text: usd(bt.sum7) }), h('small', { text: bt.n7 === 1 ? '1 bill' : bt.n7 + ' bills' })));
   k.appendChild(h('div', { class: 'p-kpi' }, h('span', { text: 'Every month' }), h('b', { text: usd(bt.month) }), h('small', { text: bt.repeats === 1 ? '1 repeating bill' : bt.repeats + ' repeating bills' })));
+  k.hidden = !S.bills.length;
+  $('#pBillsSum').textContent = !S.bills.length ? 'Add yours' : bt.late ? (bt.late === 1 ? '1 overdue' : bt.late + ' overdue') : bt.n7 ? usd(bt.sum7) + ' this week' : bt.month ? usd(bt.month) + ' a month' : S.bills.length === 1 ? '1 bill' : S.bills.length + ' bills';
   const ul = $('#pBills'); ul.textContent = '';
   if (!S.bills.length) ul.appendChild(empty('No bills yet. Add rent, phone, car, subscriptions: you will see what is due this week.'));
   for (const r of bt.rows) {
@@ -437,11 +533,12 @@ function renderBills() {
       rowText(b.name, () => editBill(b, r.due), h('span', { class: 'p-it' }, b.name, badge ? h('em', { class: 'p-badge ' + badge[0], text: badge[1] }) : null),
         h('span', { class: 'p-id' }, `${fmtDay(r.due)}${b.every === 'once' ? '' : ' · every ' + b.every}${b.autopay ? ' · autopay' : ''} · `, h('u', { text: 'Edit' }))),
       h('b', { class: 'p-amt', text: usd(b.amount) }),
-      h('button', { class: 'p-mini', type: 'button', 'aria-label': 'Mark ' + b.name + ' paid', onclick: () => change(() => { if (b.every === 'once') S.bills = S.bills.filter((x) => x.id !== b.id); else { const x = S.bills.find((y) => y.id === b.id); x.due = nextDue(x, addDays(r.due, 1)); } }, b.name + ' marked paid', true) }, 'Paid'),
+      h('button', { class: 'p-mini', type: 'button', 'aria-label': 'Mark ' + b.name + ' paid', onclick: () => payBill(b.id, r.due) }, 'Paid'),
       h('button', { class: 'p-mini p-x', type: 'button', 'aria-label': 'Remove ' + b.name, onclick: () => change(() => { S.bills = S.bills.filter((x) => x.id !== b.id); }, b.name + ' removed', true) }, '×')));
   }
 }
 function renderDates() {
+  $('#pDatesSum').textContent = S.dates.length ? (S.dates.length === 1 ? '1 date' : S.dates.length + ' dates') : 'Add yours';
   const ul = $('#pDates'); ul.textContent = '';
   if (!S.dates.length) ul.appendChild(empty('Nothing yet. Add your licence, registration, insurance, passport, lease and birthdays: you get a heads-up at 30 and 7 days.'));
   for (const r of dateRows(today())) {
@@ -454,7 +551,7 @@ function renderDates() {
 }
 function renderNotes() {
   const ul = $('#pNotes'); ul.textContent = '';
-  $('#pNotesSum').textContent = S.notes.length ? String(S.notes.length) : 'None';
+  $('#pNotesSum').textContent = S.notes.length ? String(S.notes.length) : '';
   const list = S.notes.slice().sort((a, b) => (b.pin - a.pin) || b.at - a.at);
   if (!list.length) ul.appendChild(empty('No notes. Type above and Save: pin the ones you need often.'));
   for (const n of list) {
@@ -466,7 +563,7 @@ function renderNotes() {
 }
 function renderSpots() {
   const ul = $('#pSpots'); ul.textContent = '';
-  $('#pSpotsSum').textContent = S.spots.length ? String(S.spots.length) : 'None';
+  $('#pSpotsSum').textContent = S.spots.length ? String(S.spots.length) : '';
   if (!S.spots.length) ul.appendChild(empty('Spare key, car title, warranty papers: note where they are, find them in seconds.'));
   for (const s of S.spots) ul.appendChild(h('li', { class: 'p-item' }, rowText(s.what, () => editSpot(s), h('span', { class: 'p-it', text: s.what }), h('span', { class: 'p-id' }, s.where + ' · ', h('u', { text: 'Edit' }))),
     h('button', { class: 'p-mini p-x', type: 'button', 'aria-label': 'Remove ' + s.what, onclick: () => change(() => { S.spots = S.spots.filter((x) => x.id !== s.id); }, s.what + ' removed', true) }, '×')));
@@ -478,7 +575,7 @@ function secScore() {
 }
 function renderSecurity() {
   const sc = secScore(), box = $('#pSecScore'); box.textContent = '';
-  $('#pSecSum').textContent = S.security.length ? sc + '% locked down' : 'No accounts';
+  $('#pSecSum').textContent = !S.security.length ? '' : sc ? sc + '% locked down' : 'Start with Gmail';
   const tone = sc >= 80 ? 'good' : sc >= 50 ? 'mid' : 'low';
   box.appendChild(h('b', { class: 'p-sc ' + tone, text: sc + '%' }));
   box.appendChild(h('span', { text: sc >= 80 ? 'Locked down well. Re-check every 6 months.' : sc >= 50 ? 'Getting there. Turn on 2-step for the rest.' : 'Start with Gmail and your bank: 2-step on, a unique password.' }));
@@ -508,7 +605,7 @@ function renderLock() {
 function render() {
   $('#pLock').hidden = !locked; $('#pApp').hidden = locked;   /* locked: the lists are drawn from the empty copy, so nothing of his stays behind the lock screen */
   renderToday(); renderWeek(); renderWork(); renderTiles(); renderBills(); renderDates(); renderNotes(); renderSpots(); renderSecurity(); renderLock();
-  $('#pLead').textContent = saveOk ? 'Stays on this device only.' : 'Could not save on this device (storage full or private mode). Download a backup.';
+  $('#pLead').textContent = saveOk ? '' : 'Could not save on this device (storage full or private mode). Download a backup.';
 }
 
 /* ------------------------------------------------------------------ forms */
@@ -528,7 +625,7 @@ const editSpot = (s) => editForm('fSpot', s, { what: s.what, where: s.where });
 function editNote(n) { const f = F('fNote'); f.dataset.edit = n.id; f.elements.text.value = n.text; $('#fNoteB').textContent = 'Save changes'; f.elements.text.focus({ preventScroll: true }); toView(f); }
 function openForm(id, on) {
   const f = D.getElementById(id); if (!f) return;
-  f.hidden = !on;
+  f.hidden = !on; if (on) fold(f.closest('.p-fold'), true);
   const b = D.querySelector(`[data-open="${id}"]`); if (b) b.setAttribute('aria-expanded', String(on));
   if (on) { formErr(f, ''); const i = f.querySelector('input:not([type=radio]):not([type=checkbox]),textarea'); if (i) { try { i.focus({ preventScroll: true }); } catch (e) { /* */ } } }   /* in the same tap, or the iPhone keeps its keyboard down */
   else { f.reset(); delete f.dataset.edit; if (FORM_WORDS[id]) $('button[type=submit]', f).textContent = FORM_WORDS[id][0]; }
@@ -605,33 +702,46 @@ F('fSec').addEventListener('submit', (e) => {
 });
 
 /* ------------------------------------------------------------------ quick add: a few words, read back before they save */
-const ASK = { '': 'Add: Rent 1450 the 1st', shift: 'Work Mon to Fri 9-5', bill: 'Phone 45 the 12th', date: 'Passport Jun 3' };
+const ASK = { '': 'Rent 1450 the 1st', shift: 'Work Mon to Fri 9-5', bill: 'Phone 45 the 12th', date: 'Passport Jun 3' };
 let want = '';
-const quick = () => { const n = new Date(); return parseQuick(F('pQ').value, today(), want, `${pad(n.getHours())}:${pad(n.getMinutes())}`); };
+/* two more things the box files by itself: 'paid rent' ticks that bill off, 'spare key is in the drawer' goes to Where things are */
+function quickMore(text) {
+  const s = clip(text, 200); let m;
+  if ((m = /^(?:paid|pay|i paid)(?: the| my)? (.+)$/i.exec(s))) { const w = m[1].replace(/ bill$/i, '').toLowerCase(), hit = billRows(today()).filter((r) => r.b.name.toLowerCase() === w || r.b.name.toLowerCase().startsWith(w + ' ')); if (hit.length) return { kind: 'paid', rec: { id: hit[0].b.id, name: hit[0].b.name, amount: hit[0].b.amount, due: hit[0].due } }; }
+  if ((m = /^(?:the |my )?(.{2,40}?) (?:is|are) ((?:in|on|under|behind|inside|above|next to|at) .{2,80})$/i.exec(s)) && !/\d/.test(m[2])) return { kind: 'spot', rec: { what: cap(m[1]), where: cap(m[2]) } };
+  return null;
+}
+const quick = () => { const n = new Date(), x = want ? null : quickMore(F('pQ').value); return x || parseQuick(F('pQ').value, today(), want, `${pad(n.getHours())}:${pad(n.getMinutes())}`); };
 function quickWords(q) {
   const r = q.rec;
   if (q.kind === 'shift') return 'Shift: ' + shiftSummary({ ...r, planner: false }).t + (r.place ? ' · ' + r.place : '');
   if (q.kind === 'bill') return `Bill: ${r.name} ${usd(r.amount)} · ${fmtDay(r.due)}${r.every === 'once' ? ' · just once' : ' · every ' + r.every}`;
   if (q.kind === 'date') return `Date: ${r.name} · ${fmtDay(r.date)}${r.date.slice(0, 4) === today().slice(0, 4) ? '' : ' ' + r.date.slice(0, 4)}${r.yearly ? ' · every year' : ''}`;
+  if (q.kind === 'paid') return `Paid: ${r.name} ${usd(r.amount)} · ${fmtDay(r.due)}`;
+  if (q.kind === 'spot') return `Where things are: ${r.what} · ${r.where}`;
   return 'Note: ' + clip(r.text, 80);
 }
 function quickSay() {
   const q = quick(), say = $('#pQSay'); say.className = 'p-qs' + (q && q.need ? ' need' : q ? ' ok' : '');
-  say.textContent = q ? (q.need || quickWords(q)) : 'You see it here before you add it.';
+  say.textContent = q ? (q.need || quickWords(q)) : 'It files itself: shift, bill, date or note.';
 }
 function setWant(k) { want = k; D.querySelectorAll('[data-want]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.want === k))); F('pQ').placeholder = ASK[k]; quickSay(); }
 D.querySelectorAll('[data-want]').forEach((b) => b.addEventListener('click', () => { setWant(want === b.dataset.want ? '' : b.dataset.want); F('pQ').focus({ preventScroll: true }); }));
 F('pQ').addEventListener('input', quickSay);
+F('pQ').addEventListener('focus', () => { $('#fQuick').dataset.typing = '1'; });   /* the three kinds show once he is typing */
 quickSay();
 F('fQuick').addEventListener('submit', (e) => {
   e.preventDefault();
   const q = quick(); if (!q) { F('pQ').focus({ preventScroll: true }); return; }
   if (q.need) { quickSay(); F('pQ').focus({ preventScroll: true }); return; }
   const said = quickWords(q);
+  if (q.kind === 'paid') { payBill(q.rec.id, q.rec.due); F('pQ').value = ''; setWant(''); F('pQ').blur(); return; }
+  weekPick = '';
   change(() => {
     if (q.kind === 'shift') S.shifts.push({ id: newId('k'), from: today(), ...q.rec });
     else if (q.kind === 'bill') S.bills.push({ id: newId('b'), ...q.rec, dom: +q.rec.due.slice(8) });
     else if (q.kind === 'date') S.dates.push({ id: newId('d'), ...q.rec });
+    else if (q.kind === 'spot') S.spots.push({ id: newId('w'), ...q.rec });
     else S.notes.push({ id: newId('n'), text: q.rec.text, pin: false, at: Date.now() });
   }, 'Added. ' + said, true);
   F('pQ').value = ''; setWant(''); F('pQ').blur();
@@ -782,7 +892,7 @@ F('fRestorePw').addEventListener('submit', async (e) => {
 function googlePlaceholder(el) {
   if (!el) return;
   el.textContent = '';
-  el.appendChild(h('section', { class: 'p-card p-gph', 'aria-label': 'Gmail and Google Calendar' },
+  el.appendChild(h('section', { class: 'p-gph', 'aria-label': 'Gmail and Google Calendar' },
     h('div', { class: 'p-head' }, h('h2', { text: 'Gmail + Calendar' }), h('em', { class: 'p-badge soon', text: 'Coming' })),
     h('p', { class: 'p-muted', text: 'Connect Gmail + Calendar here (coming): unread mail and your next event, right on this page. Until then, use the Gmail and Calendar tiles below.' })));
 }
@@ -802,7 +912,7 @@ function mountGoogle() {
 
 /* ------------------------------------------------------------------ start */
 function start() {
-  load(); render();
+  load(); GL = glass($('#pView')); render();
   if (!locked) { syncPlanner(); writeHome(); }
   mountGoogle();
   openHash(location.hash.slice(1), true);

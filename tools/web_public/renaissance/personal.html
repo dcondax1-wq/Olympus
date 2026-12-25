@@ -1,5 +1,5 @@
 <!doctype html>
-<html data-ag-nonav lang="en">
+<html data-ag-nonav data-hs="personal" lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -20,7 +20,9 @@
 <link rel="stylesheet" href="base.css">
 <link rel="stylesheet" href="obsidian.css">
 <link rel="stylesheet" href="emblem.css?v=2">
-<link rel="stylesheet" href="personal.css?v=3">
+<link rel="stylesheet" href="hs.css?v=1">
+<link rel="stylesheet" href="personal.css?v=4">
+<link rel="preload" as="image" href="assets/hs-personal-glass.webp?v=1">
 </head>
 <!-- PERSONAL (owner 2026-12-19: "one card for personal: my work schedules or my calendar, which can go into planner as well, my main
      stuff, my Gmail, passwords, think of more stuff to add"). Home's 7th wallet card. PRIVACY: this is a public site, so everything typed
@@ -42,22 +44,25 @@
 <symbol id="pi-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol>
 </defs>
 </svg>
-<main class="p" id="main">
-  <header class="hq-top">
-    <a class="brand" href="home.html#personal" aria-label="Back to Olympus Home">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
-      <span class="oe oe-still" data-emblem aria-hidden="true"></span>
-      <span class="p-brand">Home</span>
-    </a>
-    <span class="thm-slot" data-theme-slot></span>
-  </header>
-  <section class="p-hero">
-    <h1>Personal</h1>
-    <p class="p-lead" id="pLead">Stays on this device only.</p>
+<main class="hs p" id="main">
+  <!-- the hero (home wave 12-25): his next seven days as glass columns; the glass is a render (tools/films/intros/week.py), the light in
+       it is poured live from his own entries (personal.js, canvas). A tap or a drag on a column reads that day out. -->
+  <section class="hs-hero" id="today" aria-label="Your next seven days">
+    <div class="hs-view" id="pView" aria-hidden="true"></div>
+    <div class="hs-top">
+      <a class="hs-back" href="home.html#personal" aria-label="Back to Olympus Home"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+      <h1>Personal</h1>
+      <span class="thm-slot" data-theme-slot></span>
+    </div>
+    <div class="p-week" id="pWeek" role="group" aria-label="The next 7 days" hidden></div>
+    <div class="hs-say" id="pSay">
+      <div id="pNext"></div>
+      <div id="pWeekLine" aria-live="polite" hidden></div>
+    </div>
   </section>
 
   <!-- the lock screen (shown instead of everything when a passcode is set) -->
-  <section class="p-card p-lock" id="pLock" hidden aria-labelledby="pLockH">
+  <section class="hs-sec p-lock" id="pLock" hidden aria-labelledby="pLockH">
     <h2 id="pLockH">Locked</h2>
     <p class="p-muted">Your personal data on this device is encrypted. Enter your passcode to open it.</p>
     <form id="pUnlock" class="p-form" autocomplete="off">
@@ -72,26 +77,39 @@
   </section>
 
   <div id="pApp" hidden>
-    <section class="p-card" id="today" aria-labelledby="todayH">
-      <h2 id="todayH" class="sr-only">Today</h2>
-      <div class="p-today" id="pToday"></div>
-      <!-- the week ahead: seven glass days, his shifts as light inside them (height = the real hours), bills and dates marked under them -->
-      <div class="p-week" id="pWeek" role="group" aria-label="The next 7 days"></div>
-      <p class="p-wline" id="pWeekLine" aria-live="polite"></p>
-      <!-- quick add: a few words, read back before it saves (personal_quick.js) -->
+    <!-- the one box: a few words, read back before they save, filed by themselves (personal_quick.js) -->
+    <section class="hs-sec p-box" aria-labelledby="boxH">
+      <h2 class="sr-only" id="boxH">Add something</h2>
       <form class="p-q" id="fQuick" autocomplete="off">
-        <div class="p-qk" role="group" aria-label="What to add"><button type="button" data-want="shift" aria-pressed="false" aria-label="Add a shift">+ Shift</button><button type="button" data-want="bill" aria-pressed="false" aria-label="Add a bill">+ Bill</button><button type="button" data-want="date" aria-pressed="false" aria-label="Add a date">+ Date</button></div>
-        <div class="p-qr"><label class="p-field"><span class="sr-only">Add a shift, a bill, a date or a note in a few words</span><input id="pQ" name="q" maxlength="200" placeholder="Add: Rent 1450 the 1st" enterkeyhint="done" autocapitalize="sentences" aria-describedby="pQSay"></label><button class="p-btn p-primary" type="submit">Add</button></div>
+        <div class="p-qr"><label class="p-qf"><span class="sr-only">Type a shift, a bill, a date or a note in a few words</span><input id="pQ" name="q" maxlength="200" placeholder="Rent 1450 the 1st" enterkeyhint="done" autocapitalize="sentences" aria-describedby="pQSay"></label><button class="hs-btn" data-main type="submit">Add</button></div>
         <p class="p-qs" id="pQSay" role="status"></p>
+        <div class="p-qk" role="group" aria-label="What to add"><button type="button" data-want="shift" aria-pressed="false">Shift</button><button type="button" data-want="bill" aria-pressed="false">Bill</button><button type="button" data-want="date" aria-pressed="false">Date</button></div>
+      </form>
+      <div class="p-try" id="pTry" hidden></div>
+    </section>
+
+    <section class="hs-sec" id="pUp" aria-labelledby="upH" hidden>
+      <div class="hs-h"><h2 id="upH">Coming up</h2><span class="hs-quiet" id="pWeekSum"></span></div>
+      <div id="pToday"></div>
+    </section>
+
+    <section class="hs-sec" id="links" aria-labelledby="linksH">
+      <div class="hs-h"><h2 id="linksH">Quick launch</h2><button type="button" id="pTilesEdit" aria-pressed="false">Edit</button></div>
+      <div class="p-tiles" id="pTiles"></div>
+      <form class="p-form" id="fTile" hidden autocomplete="off">
+        <label class="p-field"><span>Name</span><input name="label" required maxlength="24" placeholder="Mom, Bank, Gym"></label>
+        <label class="p-field"><span>Type</span><select name="kind"><option value="link">Website link</option><option value="tel">Phone call</option><option value="sms">Text message</option></select></label>
+        <label class="p-field"><span id="fTileWhat">Link (https://...)</span><input name="url" required maxlength="300" inputmode="url" autocapitalize="off" spellcheck="false"></label>
+        <p class="p-err" role="alert"></p>
+        <div class="p-actions"><button class="p-btn p-primary" type="submit">Save tile</button><button class="p-btn" type="button" data-cancel>Cancel</button></div>
       </form>
     </section>
 
-    <nav class="p-nav" aria-label="Sections">
-      <a href="#today">Today</a><a href="#work">Work</a><a href="#bills">Bills</a><a href="#dates">Dates</a><a href="#links">Links</a><a href="#notes">Notes</a><a href="#google">Google</a><a href="#security">Security</a><a href="#backup">Backup</a>
-    </nav>
-
-    <section class="p-card" id="work" aria-labelledby="workH">
-      <div class="p-head"><h2 id="workH">Work schedule</h2><button class="p-add" type="button" data-open="fShift" aria-expanded="false">Add shift</button></div>
+    <div class="hs-sec p-rest">
+    <section class="p-fold" id="work" aria-labelledby="workH">
+      <h2 class="p-fh"><button class="p-ft" type="button" aria-expanded="false" aria-controls="workB"><span class="p-fn" id="workH">Work schedule</span><span class="p-fs" id="pWorkSum"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h2>
+      <div class="p-fb" id="workB" hidden>
+      <button class="p-add" type="button" data-open="fShift" aria-expanded="false">Add shift</button>
       <p class="p-big" id="pShiftBig"></p>
       <form class="p-form" id="fShift" hidden autocomplete="off">
         <div class="p-seg" role="radiogroup" aria-label="Shift type">
@@ -112,10 +130,13 @@
         <div class="p-actions"><button class="p-btn p-primary" type="submit">Save shift</button><button class="p-btn" type="button" data-cancel>Cancel</button></div>
       </form>
       <ul class="p-list" id="pShifts"></ul>
+      </div>
     </section>
 
-    <section class="p-card" id="bills" aria-labelledby="billsH">
-      <div class="p-head"><h2 id="billsH">Bills and subscriptions</h2><button class="p-add" type="button" data-open="fBill" aria-expanded="false">Add bill</button></div>
+    <section class="p-fold" id="bills" aria-labelledby="billsH">
+      <h2 class="p-fh"><button class="p-ft" type="button" aria-expanded="false" aria-controls="billsB"><span class="p-fn" id="billsH">Bills and subscriptions</span><span class="p-fs" id="pBillsSum"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h2>
+      <div class="p-fb" id="billsB" hidden>
+      <button class="p-add" type="button" data-open="fBill" aria-expanded="false">Add bill</button>
       <div class="p-kpis" id="pBillKpi"></div>
       <form class="p-form" id="fBill" hidden autocomplete="off">
         <label class="p-field"><span>Name</span><input name="name" required maxlength="40" placeholder="Rent, phone, Netflix"></label>
@@ -132,10 +153,13 @@
         <div class="p-actions"><button class="p-btn p-primary" type="submit">Save bill</button><button class="p-btn" type="button" data-cancel>Cancel</button></div>
       </form>
       <ul class="p-list" id="pBills"></ul>
+      </div>
     </section>
 
-    <section class="p-card" id="dates" aria-labelledby="datesH">
-      <div class="p-head"><h2 id="datesH">Important dates</h2><button class="p-add" type="button" data-open="fDate" aria-expanded="false">Add date</button></div>
+    <section class="p-fold" id="dates" aria-labelledby="datesH">
+      <h2 class="p-fh"><button class="p-ft" type="button" aria-expanded="false" aria-controls="datesB"><span class="p-fn" id="datesH">Important dates</span><span class="p-fs" id="pDatesSum"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h2>
+      <div class="p-fb" id="datesB" hidden>
+      <button class="p-add" type="button" data-open="fDate" aria-expanded="false">Add date</button>
       <form class="p-form" id="fDate" hidden autocomplete="off">
         <label class="p-field"><span>What</span><input name="name" required maxlength="40" placeholder="Driver's licence, Mom's birthday"></label>
         <div class="p-row2">
@@ -147,21 +171,10 @@
         <div class="p-actions"><button class="p-btn p-primary" type="submit">Save date</button><button class="p-btn" type="button" data-cancel>Cancel</button></div>
       </form>
       <ul class="p-list" id="pDates"></ul>
+      </div>
     </section>
 
-    <section class="p-card" id="links" aria-labelledby="linksH">
-      <div class="p-head"><h2 id="linksH">Quick launch</h2><button class="p-add" type="button" id="pTilesEdit" aria-pressed="false">Edit</button></div>
-      <div class="p-tiles" id="pTiles"></div>
-      <form class="p-form" id="fTile" hidden autocomplete="off">
-        <label class="p-field"><span>Name</span><input name="label" required maxlength="24" placeholder="Mom, Bank, Gym"></label>
-        <label class="p-field"><span>Type</span><select name="kind"><option value="link">Website link</option><option value="tel">Phone call</option><option value="sms">Text message</option></select></label>
-        <label class="p-field"><span id="fTileWhat">Link (https://...)</span><input name="url" required maxlength="300" inputmode="url" autocapitalize="off" spellcheck="false"></label>
-        <p class="p-err" role="alert"></p>
-        <div class="p-actions"><button class="p-btn p-primary" type="submit">Save tile</button><button class="p-btn" type="button" data-cancel>Cancel</button></div>
-      </form>
-    </section>
-
-    <section class="p-card p-fold" id="notes" aria-labelledby="notesH">
+    <section class="p-fold" id="notes" aria-labelledby="notesH">
       <h2 class="p-fh"><button class="p-ft" type="button" aria-expanded="false" aria-controls="notesB"><span class="p-fn" id="notesH">Notes</span><span class="p-fs" id="pNotesSum"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h2>
       <div class="p-fb" id="notesB" hidden>
       <form class="p-form p-quick" id="fNote" autocomplete="off">
@@ -172,7 +185,7 @@
       </div>
     </section>
 
-    <section class="p-card p-fold" id="spots" aria-labelledby="spotsH">
+    <section class="p-fold" id="spots" aria-labelledby="spotsH">
       <h2 class="p-fh"><button class="p-ft" type="button" aria-expanded="false" aria-controls="spotsB"><span class="p-fn" id="spotsH">Where things are</span><span class="p-fs" id="pSpotsSum"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h2>
       <div class="p-fb" id="spotsB" hidden>
       <button class="p-add" type="button" data-open="fSpot" aria-expanded="false">Add a place</button>
@@ -187,12 +200,12 @@
       </div>
     </section>
 
-    <section class="p-card p-fold" id="google" aria-labelledby="googleH">
+    <section class="p-fold" id="google" aria-labelledby="googleH">
       <h2 class="p-fh"><button class="p-ft" type="button" aria-expanded="false" aria-controls="googleB"><span class="p-fn" id="googleH">Gmail and Calendar</span><span class="p-fs" id="pGoogleSum"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h2>
       <div class="p-fb" id="googleB" hidden><div id="pGoogle" class="p-google"></div></div>
     </section>
 
-    <section class="p-card p-fold" id="security" aria-labelledby="secH">
+    <section class="p-fold" id="security" aria-labelledby="secH">
       <h2 class="p-fh"><button class="p-ft" type="button" aria-expanded="false" aria-controls="securityB"><span class="p-fn" id="secH">Security check</span><span class="p-fs" id="pSecSum"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h2>
       <div class="p-fb" id="securityB" hidden>
       <div class="p-score" id="pSecScore"></div>
@@ -213,7 +226,7 @@
       </div>
     </section>
 
-    <section class="p-card p-fold" id="backup" aria-labelledby="bkH">
+    <section class="p-fold" id="backup" aria-labelledby="bkH">
       <h2 class="p-fh"><button class="p-ft" type="button" aria-expanded="false" aria-controls="backupB"><span class="p-fn" id="bkH">Lock and backup</span><span class="p-fs" id="pBkSum"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h2>
       <div class="p-fb" id="backupB" hidden>
       <p class="p-muted" id="pLockState"></p>
@@ -242,11 +255,14 @@
       <p class="p-muted" id="pBkNote" role="status"></p>
       </div>
     </section>
-    <p class="p-foot">Personal data is saved in this browser on this device only. Clearing Safari's website data erases it: keep a backup.</p>
+    </div>
+    <p class="p-foot" id="pLead"></p>
+    <p class="p-foot">Everything here stays on this phone. Clearing Safari's website data erases it, so keep a backup.</p>
   </div>
 </main>
 <div class="p-toast" id="pToast" role="status" aria-live="polite" hidden><span id="pToastT"></span><button type="button" id="pToastU" hidden>Undo</button></div>
-<script type="module" src="personal.js?v=3"></script>
+<script src="hs.js?v=1"></script>
+<script type="module" src="personal.js?v=4"></script>
 <script src="emblem.js?v=2" defer></script>
 </body>
 </html>
