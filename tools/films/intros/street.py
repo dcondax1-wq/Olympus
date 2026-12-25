@@ -1,5 +1,5 @@
 """AGENCY, "Open late". A hill street of thirty small shops after rain. One shop's lamps come on, the camera draws back, the whole
-street lights up, and then it settles to the picture the Agency page keeps: every shop dark but the one that is next. Fixed camera and
+street lights up, and then it settles to the picture the Agency page keeps: every window dark, lamps only. Fixed camera and
 weather that repeats every LOOP seconds from there on, so the page's loop starts on the film's last picture. Nothing here is real data."""
 from kit import *
 DUR = 4.5; LOOP = 8.0; N = 30
