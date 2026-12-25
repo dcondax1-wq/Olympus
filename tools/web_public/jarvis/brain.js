@@ -44,8 +44,8 @@
 const SMART_KEY = 'jarvis.smart';
 const PROVIDERS = {
   groq: { name: 'Groq', model: 'openai/gpt-oss-120b', url: 'https://api.groq.com/openai/v1/chat/completions' },
-  gemini: { name: 'Gemini', model: 'gemini-3.5-flash', url: 'https://generativelanguage.googleapis.com/v1beta/models/' },
-  openrouter: { name: 'OpenRouter', model: 'meta-llama/llama-3.3-70b-instruct:free', url: 'https://openrouter.ai/api/v1/chat/completions' },
+  gemini: { name: 'Gemini', model: 'gemini-3.8-flash', url: 'https://generativelanguage.googleapis.com/v1beta/models/' },
+  openrouter: { name: 'OpenRouter', model: 'openrouter/free', url: 'https://openrouter.ai/api/v1/chat/completions' },
   anthropic: { name: 'Anthropic', model: 'claude-sonnet-5-5', url: 'https://api.anthropic.com/v1/messages' },
 };
 const DEFAULT_PROVIDER = 'groq';
@@ -2000,7 +2000,17 @@ export function createBrain(opts) {
     return { text, learned };
   }
   const safeCall = (f) => { try { return f(); } catch (_) { return null; } };
+  // agent.js (chain.js hands it in): every saved key as one brain, small requests, checked numbers. Without it: the one-provider way below.
+  const agent = isObj(opts) && isObj(opts.agent) && typeof opts.agent.ask === 'function' ? opts.agent : null;
+  async function agentAnswer(text, fallback, voice, chat) {
+    let r = null;
+    try { r = await agent.ask(text, { voice, depth: S.depth }); } catch (_) { r = null; }
+    if (r && r.ok && r.text) return { ...r, speak: r.say, intent: r.pending ? r.intent : chat ? 'chat' : 'smart' };
+    const why = str(r && r.error, 160).replace(/\.$/, '') || 'the AI could not be reached';
+    return { ...fallback, text: fallback.text + (r && /^(numbers|stopped|private)$/.test(r.reason) ? '' : `\n(Smart mode is unavailable: ${why}.)`), smartError: why };
+  }
   async function smartAnswer(text, V, fallback, voice, chat) {
+    if (agent && agent.active) return agentAnswer(text, fallback, voice, chat);
     const p = S.provider, name = PROVIDERS[p].name, t0 = Date.now(), pers = personaFor(text, voice);
     // open chat answers fast: low effort for the short style, medium for chatty; "think hard" / a decision still goes deep
     const d0 = depthFor(norm(text)), depth = chat && S.depth === 'auto' && d0 !== 'deep' ? (pers && pers.style === 'chatty' ? 'think' : 'quick') : d0;
@@ -2054,8 +2064,9 @@ export function createBrain(opts) {
   }
   // "Test" in the key setup: one tiny request on that key; nothing is kept unless it works and the shell saves it
   async function testKey(x) {
+    if (agent && typeof agent.testKey === 'function') return agent.testKey(x);
     const v = isObj(x) ? x : {}, k = typeof v.key === 'string' ? v.key.trim() : '';
-    const p = PROVIDERS[str(v.provider, 20).toLowerCase()] ? str(v.provider, 20).toLowerCase() : /^gsk_/.test(k) ? 'groq' : /^AIza/.test(k) ? 'gemini' : /^sk-or-/.test(k) ? 'openrouter' : /^sk-ant-/.test(k) ? 'anthropic' : S.provider;
+    const p = PROVIDERS[str(v.provider, 20).toLowerCase()] ? str(v.provider, 20).toLowerCase() : /^gsk_/.test(k) ? 'groq' : /^AIza|^AQ\./.test(k) ? 'gemini' : /^sk-or-/.test(k) ? 'openrouter' : /^sk-ant-/.test(k) ? 'anthropic' : S.provider;
     const key = k || S.keys[p];
     if (!key) return { ok: false, provider: p, error: 'Paste a key first.' };
     const t0 = Date.now();
@@ -2194,7 +2205,7 @@ export function createBrain(opts) {
     const D = digest(V), id = mode || (modes ? modes.mode : 'auto');
     const base = modes.think(D, id, 3);
     const r = { text: base.text, speak: base.say, items: base.items, mode: base.mode, intent: 'think' };
-    if (!wantSmart || !smartOn() || offline()) return r;
+    if (!wantSmart || !smartOn() || offline() || (agent && agent.active)) return r;      // with agent.js: the checked list itself (exact, free, nothing sent)
     const p = S.provider, prev = curMode;
     curMode = id;
     try {
@@ -2368,19 +2379,24 @@ export function createBrain(opts) {
       return uniq(out).slice(0, 6);
     } catch (_) { return ['Brief me', 'How are the bots?', "What's on today?", 'Open Zenith']; }
   }
+  // a key forgotten: another saved key takes over; none left = smart mode off
+  const hop = () => { if (S.keys[S.provider]) return; const q = Object.keys(PROVIDERS).find((p) => S.keys[p]); if (q) S.provider = q; else S.on = false; };
   function setSmart(x) {
     const v = isObj(x) ? x : {};
     if (typeof v.provider === 'string' && PROVIDERS[v.provider.toLowerCase()]) S.provider = v.provider.toLowerCase();
     else {                                            // the shell's settings have one key field: the key says which provider it is
       const k = typeof v.key === 'string' ? v.key.trim() : '', m = typeof v.model === 'string' ? v.model.trim().toLowerCase() : '';
-      const guess = /^gsk_/.test(k) ? 'groq' : /^AIza/.test(k) ? 'gemini' : /^sk-or-/.test(k) ? 'openrouter' : /^sk-ant-/.test(k) ? 'anthropic'
+      const guess = /^gsk_/.test(k) ? 'groq' : /^AIza|^AQ\./.test(k) ? 'gemini' : /^sk-or-/.test(k) ? 'openrouter' : /^sk-ant-/.test(k) ? 'anthropic'
         : !k && /^claude-/.test(m) ? 'anthropic' : !k && /^gemini-/.test(m) ? 'gemini' : !k && /^(openai\/|llama|meta-llama\/|qwen\/|moonshotai\/|deepseek)/.test(m) ? 'groq' : '';
       if (guess) S.provider = guess;
     }
     const named = typeof v.provider === 'string' && !!PROVIDERS[v.provider.toLowerCase()];
-    if (typeof v.key === 'string' && v.key.trim()) S.keys[S.provider] = v.key.trim().slice(0, 400);
+    // a key nobody recognises is never kept under another provider's name (it would be sent to the wrong one)
+    const kk = typeof v.key === 'string' ? v.key.trim() : '', known = !kk || named || /^(gsk_|AIza|AQ\.|sk-or-|sk-ant-)/.test(kk);
+    if (kk && known) S.keys[S.provider] = kk.slice(0, 400);
+    else if (kk) return smartView();
     else if (v.key === '' || v.key === null) {        // "forget the key": that provider's, or every key on this phone
-      if (named) S.keys[S.provider] = '';
+      if (named) { S.keys[S.provider] = ''; if (Object.keys(PROVIDERS).some((p) => S.keys[p])) hop(); }
       else for (const p of Object.keys(PROVIDERS)) S.keys[p] = '';
     }
     if (typeof v.model === 'string') {               // a model of another provider (the shell pre-fills the field) is not kept
@@ -2406,7 +2422,12 @@ export function createBrain(opts) {
     digest() { try { return digest(view(lastFacts)); } catch (_) { return null; } },
     get smart() { return smartView(); },
     get hidden() { return hide; },
-    forgetKey(provider) { if (PROVIDERS[provider]) S.keys[provider] = ''; else for (const p of Object.keys(PROVIDERS)) S.keys[p] = ''; if (!S.keys[S.provider]) S.on = false; saveSmart(); return smartView(); },
+    forgetKey(provider) { if (PROVIDERS[provider]) S.keys[provider] = ''; else for (const p of Object.keys(PROVIDERS)) S.keys[p] = ''; hop(); saveSmart(); return smartView(); },
+    // for agent.js: the exact numbers in short, and what its tools may touch
+    core: async () => { try { return compactFacts(view(await loadFacts())); } catch (_) { return null; } },
+    // what these rules answer before any model hears it: "I traded both by hand" (kept, as always) and the skills' own refusals (null = neither)
+    guard: async (text) => { try { const raw = String(text == null ? '' : text).slice(0, 600), q = norm(raw), V = view(await loadFacts()); const r = MANUAL_RX.test(q) ? manualTrade(q, V) : skills && typeof skills.guard === 'function' ? safeCall(() => skills.guard(raw)) : null; return r && r.text ? finish(r) : null; } catch (_) { return null; } },
+    agentEnv: async () => { try { return toolEnv(view(await loadFacts())); } catch (_) { return null; } },
     idle: () => IDLE_LINE,
     // the proactive line: { text, more, speak, key, level, app } of the most important thing right now (null while loading)
     headline() { try { try { const f = getFacts(); if (isObj(f) && typeof f.then !== 'function') lastFacts = f; } catch (_) { /* the last facts */ } return headlineOf(view(lastFacts)); } catch (_) { return null; } },

@@ -321,7 +321,7 @@ def checks(O):
     go = O["g_or"]
     check("g. OpenRouter (sk-or- key picks it): its address, the Bearer key, a free model, tools; calc ran locally ('345')",
           O["g_or_smart"]["provider"] == "openrouter" and len(go) == 2 and go[0]["url"] == "https://openrouter.ai/api/v1/chat/completions" and go[0]["auth"] == "Bearer " + OR_KEY
-          and go[0]["body"]["model"].endswith(":free") and len(go[0]["body"]["tools"]) == 18 and "345" in json.dumps(go[1]["body"]["messages"][-1])
+          and go[0]["body"]["model"] == "openrouter/free" and len(go[0]["body"]["tools"]) == 18 and "345" in json.dumps(go[1]["body"]["messages"][-1])
           and O["g2"]["text"] == "That is 345 dollars.", (go[:1], O["g2"]))
     check("g. the Test button: a working key says ok (and how fast); an empty one asks for a key", O["g_test"]["ok"] is True and O["g_test"]["provider"] == "groq"
           and O["g_test_bad"]["ok"] is False and "Paste a key" in O["g_test_bad"]["error"], (O["g_test"], O["g_test_bad"]))

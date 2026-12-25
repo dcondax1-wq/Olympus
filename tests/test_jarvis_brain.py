@@ -625,7 +625,7 @@ def part_node(O):
     gm = O["smart_gem"]
     m0 = gm["calls"][0] if gm["calls"] else {}
     check("h. Gemini: generateContent address, x-goog-api-key header (not in the URL), system instruction with the facts",
-          m0.get("url") == "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent" and "key=" not in m0.get("url", "")
+          m0.get("url") == "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent" and "key=" not in m0.get("url", "")
           and m0.get("headers", {}).get("x-goog-api-key") == "AIza-FAKE-TEST" and "FACTS:" in m0["body"]["systemInstruction"]["parts"][0]["text"]
           and m0["body"]["contents"][-1]["role"] == "user" and gm["res"][1].get("text") == "Gemini here: that is missing from the facts.", m0)
     for n, why in (("smart_500", "Groq could not be reached"), ("smart_throw", "Groq could not be reached"), ("smart_401", "the Anthropic key was refused"),
