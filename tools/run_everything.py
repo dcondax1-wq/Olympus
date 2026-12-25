@@ -208,13 +208,21 @@ def _check(post, now, off_days, hide, code=None) -> dict:
 
     ar = _d(L.get("ar"))
     keys = [k for k in ar if isinstance(ar.get(k), list) and not any(h and h in str(k).lower() for h in hide)]
+    # finder 12-25: a stopped bot (or one that came back without an account) posts only the bots it loaded, while the 7-day list (k7)
+    # still has every account: those get a row too, or an account on its last day is simply missing from his Monday checklist.
+    k7ids = [str(_d(r).get("id")) for r in _l(_d(L.get("k7")).get("a")) if _d(r).get("id")]
+    known = {i for k in keys for i in AR_ID.get(k, [k])}
+    unloaded = [next((k for k, ids in AR_ID.items() if i in ids), i) for i in k7ids
+                if i not in known and not any(h and h in i.lower() for h in hide)]
+    keys += [k for k in dict.fromkeys(unloaded) if k not in keys]
     keys.sort(key=lambda k: ORDER.index(k) if k in ORDER else 99)
     rows = _l(_d(L.get("nt")).get("a"))
     nti = {str(r[1]) for r in rows if isinstance(r, list) and len(r) > 1 and r[1] is not None}
     k7 = {str(_d(r).get("id")): _d(r) for r in _l(_d(L.get("k7")).get("a"))}
     lost = []
     for k in keys:
-        on, armed = bool(_l(ar[k])[:1] and ar[k][0]), bool(len(ar[k]) > 1 and ar[k][0] and ar[k][1])
+        v = _l(ar.get(k))
+        on, armed = bool(v[:1] and v[0]), bool(len(v) > 1 and v[0] and v[1])
         ids = AR_ID.get(k, [k])
         listed = (any(i in nti for i in ids)) if nti else None
         c = next((k7[i] for i in ids if i in k7), {})
@@ -235,6 +243,9 @@ def _check(post, now, off_days, hide, code=None) -> dict:
             lost.append(acct["name"])
         if on and not armed:
             out["issues"].append(f"{acct['name']} is on but not armed (your phrase arms it; Claude never does)")
+        if k in unloaded and not off:
+            out["issues"].append(f"{acct['name']}: the bot is on without this account, so no keep-alive can reach it"
+                                 + (f" (last day {_wd(c['hard'])})" if c.get("hard") else "") + ": tell Claude")
         if c.get("lvl") == "bad" and (listed is False or c.get("on") is False):
             out["issues"].append(f"{acct['name']}: 7-day clock red and no keep-alive can reach it: it needs one filled trade by "
                                  f"{_wd(c.get('hard'))} (1 MNQ by hand, in and out, before 4:05 PM ET)")
