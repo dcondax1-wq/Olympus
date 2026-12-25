@@ -54,3 +54,13 @@ Judged: 19 trade-only rules + S06 + 3 proxies = **23 primary tests**, 23 replica
 ## Data checks before results are read
 Minute OHLC and volume rebuilt from trades must equal Binance's own 1-minute klines (>= 99.9% of minutes); share of volume in >= 10-lot trades is reported;
 the frozen simulator is imported, not rewritten.
+
+## Addendum A (before any rule was run)
+Data check on one month (BTC 2020-02): minute OHLCV equals Binance's klines in 100% of minutes; but trades of >= 10 scaled lots hold 77% of the volume, far
+more than such trades can hold on NQ (crypto orders are not split into 1-lots). So "big" separates less in crypto. S10 and D04 stay as registered (judged);
+one extra sensitivity each with the >= 50-lot columns (v2b - v2s), reported, never judged. Sensitivity count +2.
+
+## Addendum B: the data check (written after seeing exit-reason counts of one chunk, BTC US 2020, and before any profit number)
+The 99.9% gate FAILED as worded: 94-96% of minutes have all four prices equal to Binance's klines (98.7% within 1 scaled tick and 2% of volume; total
+volume ratio 0.99997 to 1.00000). Cause, checked on raw rows: trades stamped up to about 65 ms before a minute ends are counted by Binance's kline in the next
+minute. The trade files have no time disorder and no missing volume. We keep the trade's own timestamp (the stricter choice). Decision: go on, no rule or loader change.
