@@ -44,6 +44,11 @@ TOPIC = "fixture-botlight-topic-5e6f7a8b"
 NOW = int(time.time())
 
 
+def contrast_on_white(rgb):
+    lin = [(v / 12.92 if v <= .04045 else ((v + .055) / 1.055) ** 2.4) for v in (int(x) / 255 for x in re.findall(r"\d+", rgb)[:3])]
+    return 1.05 / (.2126 * lin[0] + .7152 * lin[1] + .0722 * lin[2] + .05)
+
+
 def read(rel):
     with open(os.path.join(REN, rel), encoding="utf-8") as f:
         return f.read()
@@ -434,8 +439,9 @@ def browser():
             p.goto(f"{origin}/renaissance/planner.html", wait_until="load")
             r = wait_lvl(p, "ok")
             light = p.evaluate("document.documentElement.getAttribute('data-theme')")
-            check("c. the planner's light theme ([data-theme=light]): the light pill (white, dark text) - CSS variables, no fight with the theme",
-                  light == "light" and r["bg"] == "rgb(255, 255, 255)" and r["color"] == "rgb(22, 25, 28)", (light, r))
+            check("c. the planner's light theme ([data-theme=light]): dark text (contrast 7:1 or better) straight on the white page, no pill (home wave 12-25)",
+                  light == "light" and r["bg"] in ("rgb(255, 255, 255)", "rgba(0, 0, 0, 0)") and contrast_on_white(r["color"]) >= 7
+                  and p.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(255, 255, 255)", (light, r))
             ctx.close()
     finally:
         srv.shutdown()
