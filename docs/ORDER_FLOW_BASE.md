@@ -2,15 +2,15 @@
 
 Built by `python -X utf8 research/flowbase/tools/build.py` from the lanes of the 2026-12-25 study. Do not edit by hand.
 
-**472 claims:** 8 proven, 145 likely, 202 ideas, 117 tested and false. 67 corrected by the skeptic.
+**488 claims:** 8 proven, 152 likely, 205 ideas, 123 tested and false. 69 corrected by the skeptic.
 
 How to read a grade: **proven** = held up on NQ on days it had not seen. **Likely** = strong public evidence, years of other markets, or our own measurement, but not a proven NQ edge. **Idea** = plausible, not shown. **False** = the sentence was tested and is wrong. Numbers from stocks, crypto or China teach method; they are never an NQ result. Effect sizes quoted from papers are order of magnitude until lane k-papers has checked them.
 
-Luck check over the whole study: 603 tests run, 13 still stand at 5% after correcting for that number (`research/flowbase/WAVE_TESTS.md`).
+Luck check over the whole study: 610 tests run, 13 still stand at 5% after correcting for that number (`research/flowbase/WAVE_TESTS.md`).
 
 | chapter | claims | proven | likely | ideas | false | waiting |
 |---|---|---|---|---|---|---|
-| The tape | 56 | 0 | 18 | 20 | 18 | 13 |
+| The tape | 59 | 0 | 18 | 21 | 20 | 13 |
 | The order book | 50 | 0 | 15 | 31 | 4 | 13 |
 | Levels and stops | 67 | 6 | 4 | 30 | 27 | 8 |
 | Options and forced flow | 31 | 0 | 12 | 10 | 9 | 6 |
@@ -18,10 +18,10 @@ Luck check over the whole study: 603 tests run, 13 still stand at 5% after corre
 | Other markets | 31 | 0 | 5 | 16 | 10 | 4 |
 | Fills and costs | 33 | 0 | 8 | 23 | 2 | 3 |
 | Size and rules | 36 | 1 | 12 | 17 | 6 | 4 |
-| The mind | 54 | 0 | 26 | 18 | 10 | 1 |
+| The mind | 64 | 0 | 30 | 20 | 14 | 2 |
 | News | 10 | 0 | 4 | 2 | 4 | 0 |
-| The data | 28 | 0 | 21 | 7 | 0 | 4 |
-| The memory | 30 | 0 | 9 | 3 | 18 | 4 |
+| The data | 30 | 0 | 23 | 7 | 0 | 4 |
+| The memory | 31 | 0 | 10 | 3 | 18 | 4 |
 
 ## 1. The tape
 
@@ -67,6 +67,7 @@ Trades as they happen: who is buying, who is selling (delta).
 | Coming back to a stacked-imbalance zone is a good entry | idea, waits for data (corrected) | NQ, n 9 | PF 0.43 (9 trades, small sample) | Do not trade zone retests on 5m |  | library-012, `research/day-1215-flow/PLAYBOOK.md` |
 | Trade-size mix shows who is informed: big lots lead, small lots lag | idea, waits for data | NQ | no NQ test yet (D04) | Waits for the PC's year |  | library-025, `research/discretion/d-flow/PREREG.md` |
 | 5-minute order flow imbalance in China index futures: +1.0 bp over 5 minutes, but following price alone gave +1.1 bp | idea, tested, dropped | china, n 8,669 | +1.0 bp vs +1.1 bp for price alone | Flow adds nothing a price chart does not show; compare each flow idea with a price-only twin |  | m-futures-10, `research/flowbase/m-futures/scan.csv` |
+| Reads named absorption, trap, trend, breakout or big trades are all near 50% right | idea, tested, dropped | general, n 1,072 | 42% to 53% right, every range includes 50 | A named pattern earns no odds by itself |  | a-reader-11, `research/flowbase/a-reader/RESULT.md` |
 | On one day, following 10+ contract orders did not pay | false, tested, dropped | NQ, n 2,747 | -1.0 pts at 60 s, +0.8 at 300 s, both negative after costs (one day 2026-08-24) | Ignore big-trade alerts as entries | -$5.2 per micro trade at 60 s on that day | d-nqbook-19, `research/flowbase/d-nqbook/RESULT.md` |
 | On one day, following the last 1, 10 or 60 seconds of buying did not pay over the next minute | false, tested, dropped | NQ, n 2,714 | -0.2, -0.9 and -2.1 pts at 60 s before costs (one day 2026-08-24) | No delta-chasing entries | -$3.6 to -$7.3 per micro trade on that day | d-nqbook-18, `research/flowbase/d-nqbook/RESULT.md` |
 | Fading a new extreme with a weak close works without flow data | false, tested, dropped | NQ, n 1,003 | PF 0.90, 2021-25 | The price shape alone loses too | -$2,810 per micro over 5 years | library-015, `research/day-1215-flow/RESULT.md` |
@@ -82,6 +83,8 @@ Trades as they happen: who is buying, who is selling (delta).
 | Delta divergence at a new 60-minute extreme showed no edge that survives costs in China futures | false, tested, dropped | china, n 2,598 | -0.6 to +2.1 bp gross, always negative net | Matches our own dead list; no new test needed |  | m-futures-14, `research/flowbase/m-futures/scan.csv` |
 | On one day, order flow imbalance explained the move it was in, not enough of the next one to pay | false, tested, dropped | NQ, n 2,445 | +1.3 pts at 60 s, -0.3 after costs (p 0.23) (one day 2026-08-24) | Same answer as on 5-minute bars |  | d-nqbook-20, `research/flowbase/d-nqbook/RESULT.md` |
 | Exhaustion (new 60-minute extreme on low volume) does not reverse in China commodities; over 30 minutes the fade lost 2.2 bp | false, tested, dropped | china, n 2,170 | -2.2 bp gross, t -2.2 | Quiet new highs are not a short signal |  | m-futures-15, `research/flowbase/m-futures/scan.csv` |
+| Giving Claude delta, big trades and footprints beats showing it price only | false, tested, dropped | general, n 600 | Brier worse by 0.0009, p 0.83 | Flow columns are explanation, not forecast |  | a-reader-04, `research/flowbase/a-reader/RESULT.md` |
+| The delta of the last 30 minutes says nothing about which side is hit first | false, tested, dropped | general, n 600 | correlation 0.01 with the outcome (0.40 with Claude's odds) | Do not add odds for one-sided delta |  | a-reader-10, `research/flowbase/a-reader/RESULT.md` |
 | An opening drive with stacked imbalances is a trade | false, tested, dropped | NQ, n 78 | PF 1.14 on the PC year, below the bar | Closed |  | library-013, `research/day-1215-flow/PLAYBOOK.md` |
 | None of 78 flow signal and horizon tests (1 to 60 minutes) made money after spread and fees in China futures, Jan-Aug 2025 | false, tested, dropped | china, n 78 | 0 of 78 net above 0 | Do not build a bot that trades a raw flow signal on a 1 to 60 minute hold |  | m-futures-06, `research/flowbase/m-futures/scan.csv` |
 | VPIN used as a filter makes the live bots better | false, tested, dropped | NQ | costs money as a filter | Do not filter trades by toxicity |  | library-008, `research/day-1215-flow/PLAYBOOK.md` |
@@ -440,12 +443,16 @@ How an AI should read, decide and pass.
 | The PC's year can throw rules out: a daily rule that ends it under profit factor 1.05 is almost surely not a 1.3 | likely, we use it | NQ, n 265 | a true 1.3 lands there 5% of the time; about 65% of no-edge daily rules do | Each waiting rule has its own drop line, written down before the year is opened | saves months of paper trading on dead rules | d-nqflow-16, `research/flowbase/d-nqflow/TABLES.md` |
 | If all 19 testable rules were worthless, one or two would still show 1.3 or better after a year, and the best about 1.5 | likely, we use it | NQ, n 19 | 1.7 rules on average; 84% chance of at least one | A good looking year is a ticket to paper trading, never to live | guards the eval fees and the funded accounts | d-nqflow-17, `research/flowbase/d-nqflow/TABLES.md` |
 | The gate frozen into the 23 rules passes a true 1.3 rule in fewer than 2 of 100 years, so its FAIL would mean nothing | likely, we use it (corrected) | NQ, n 4,000 | 0 to 1.6%, or up to 4.3% without its 2-4 trades a week line; before the ES and neighbour checks | A fail at that old bar says little; report our newer pass bar next to it |  | d-nqflow-15, `research/flowbase/d-nqflow/TABLES.md` |
+| Claude extrapolates: its odds follow the last 30 minutes of price, the outcome does not | likely, we use it | general, n 600 | correlation 0.68 with the odds, 0.03 with the outcome | Write the last move as history, never as a reason |  | a-reader-09, `research/flowbase/a-reader/RESULT.md` |
+| Claude knows when it does not know: it passes 95% of flow cases and stays between 42 and 58 | likely, we use it | general, n 600 | 573 passes of 600 | Pass is the default answer |  | a-reader-12, `research/flowbase/a-reader/RESULT.md` |
+| Claude is mildly overconfident on flow: says 53%, is right 48% | likely, we use it | general, n 551 | said 53.1%, right 47.9% (43.3-52.5) | Cap direction odds at 45-55 until a scored log earns more |  | a-reader-08, `research/flowbase/a-reader/RESULT.md` |
 | Distance alone gives honest morning odds that NQ reaches yesterday's high, low or close | likely, we use it (corrected) | NQ, n 491 | 2021-24 table on 491 days of 2025-26: Brier 0.177 vs 0.251 for the average (29% better, 95% 24 to 35%, by day). Weak spot: 0.1 to 0.2 of a day's range away, it said 85%, 75% happened | Claude starts from this table and must beat it, not a coin. The same table works for any price at that distance: it says nothing about direction or about the level being special |  | k-ai-03, `research/flowbase/k-ai/RESULT.md` |
 | Events of one day share its fate: 409 flow events are worth about 250 separate ones, and plain error bars are too narrow | likely, we use it | NQ, n 409 | design effect 1.6; plain bands cover the truth 86% instead of 95% in a made-up test | Always resample whole days |  | d-nqflow-11, `research/flowbase/d-nqflow/RESULT.md` |
 | What makes AI forecasts good: separate runs averaged, pulled to the base rate, then calibrated | likely, we use it | general, n 400 | the full method beat the crowd price; most others only matched it | Start at the formula, halve changes, average separate reads if any |  | k-ai-22, [source](https://arxiv.org/abs/2604.18576) |
 | Models are too sure of themselves: above 90% sure they were wrong 27% of the time | likely, we use it (corrected) | general, n 300 | 5 models, 300 questions; one beat the base rate, by 0.057 Brier skill. The paper's own detail table shows more errors above 90% sure: 30% for the best model, 62 to 69% for two others | Cap odds at 90% and start from the base rate |  | k-ai-20, [source](https://arxiv.org/abs/2512.16030) |
 | One year can prove only a strong rule that trades almost daily: true profit factor about 1.4 to 1.5 | likely, we use it | NQ, n 265 | smallest provable profit factor 1.37 to 1.51 for the busiest rules, 1.9 or more for rare ones | Look for big effects, not small ones |  | d-nqflow-18, `research/flowbase/d-nqflow/TABLES.md` |
 | Judged fairly as 23 rules at once, a true 1.3 rule needs 846 sessions or more, about 3.4 years | likely, we use it | NQ, n 23 | 846 to 20,849 sessions; chance the year shows it 1 to 22% | Let the crypto lab pick 5 rules first: needs about a quarter fewer trades |  | d-nqflow-14, `research/flowbase/d-nqflow/TABLES.md` |
+| A true 55% reader needs about 620 scored calls to show it, a 53% reader about 1,700 | likely, we use it | general | one-sided 5%, 80% power | Log and score every read; ignore good or bad weeks |  | a-reader-13, `research/flowbase/a-reader/RESULT.md` |
 | Telling a model to be careful does little; a hard rule in the code works | likely, we use it | crypto | making it state its liquidation distance did not help; the order bracket did | Put limits in the checker and the bot, not in the prompt |  | k-ai-14, [source](https://arxiv.org/abs/2609.05663) |
 | Order-flow pros contradict each other on break-even stops, scaling and trapped traders | likely, we use it | general | 3 direct disagreements found | Not one of those habits is a law; test before use |  | k-pros-31, [source](https://axiafutures.com/blog/stop-placement-strategies-professional-traders-use/) |
 | In the biggest public record of funded AI traders there is no sense of direction | likely, known from outside | crypto, n 3,505 | win rate 41% vs 50% for retail; 16% of vaults profitable | Do not ask the model where price goes | -$217K over all agents | k-ai-11, [source](https://arxiv.org/abs/2609.05663) |
@@ -461,6 +468,7 @@ How an AI should read, decide and pass.
 | Chart-reading models mostly follow the past trend, not the evidence shown | likely, known from outside | stocks | the weight on the evidence was zero or had the wrong sign | A nice chart story is not a signal |  | k-ai-19, [source](https://arxiv.org/abs/2606.17423) |
 | Skill in day trading exists but is rare: under 1% win predictably | likely, known from outside | stocks | average -7.4 bp a day after costs; best group +37.9 bp the next year | Judge ourselves on net results, month by month |  | k-papers-42, [source](https://doi.org/10.1016/j.finmar.2013.05.006) |
 | The same stock became harder to forecast from its book between 2012 and 2015 | likely, known from outside | stocks | Intel score 66.9 to 60.2; 41 to 31 when the move must beat the spread | Expect 2026 to be harder still |  | k-papers-47, [source](https://arxiv.org/abs/2502.15757) |
+| A guide line 'trade at 55 or more' makes Claude trade more without being better | idea, we use it | NQ, n 26 | 26 trades vs 9, -$70 each (-179 to +39) | No numeric trade trigger in reader instructions | -$70 a trade on 1 MNQ, not significant | a-reader-06, `research/flowbase/a-reader/RESULT.md` |
 | How a flow rule ranked in China index futures said nothing about how it ranked in commodities (rank correlation -0.1) | idea, we use it | china, n 22 | -0.1 | Do not move a flow rule from one market to another on faith, and not from China to NQ either |  | m-futures-24, `research/flowbase/m-futures/rank.csv` |
 | No teacher of tape, footprint or DOM trading we found publishes an audited list of trades | idea, we use it (corrected) | general, n 11 | 0 of 11 people or firms checked | Treat every taught setup as an idea until our own data confirms it |  | k-pros-08, `research/flowbase/k-pros/RESULT.md` |
 | The usual lead-lag measure (Hayashi-Yoshida) names the market that changes price less often as leader, even a fake copy (one day) | idea, we use it | general | fake copy scores 1.59, real ES 1.96 (1.0 = even) | Test any lead-lag claim on a fake no-news copy first |  | d-leadlag-16, `research/flowbase/d-leadlag/jump.json` |
@@ -478,10 +486,15 @@ How an AI should read, decide and pass.
 | If nothing follows through in the first 3 or 4 tries, stop for the day | idea, known from outside | general | one Treasury trader | Used as a stop rule; our nearest test (T3) found no value in the opposite, pressing |  | k-pros-32, [source](https://www.maoxian.com/thoughts/notes-for-chat-with-traders-episode-148) |
 | Every school of tape reading agrees: pick the level first, then read the flow | idea, known from outside | general | 5 schools, no audited results from any | Flow with no level is noise: no level, no trade |  | library-108, `research/discretion/d-flow/SOURCES.md` |
 | Footprint thresholds (300%, 3 stacked, 9 lots) are habits, not research | idea, known from outside | general | no published test found | Never tune around them |  | library-109, `research/discretion/d-flow/SOURCES.md` |
+| Writing the best case for both sides before the odds improves the score a little | idea, waits for data | general, n 600 | Brier better by 0.0011, p 0.065 | Make it a habit in the daily read; repeat before calling it proven |  | a-reader-07, `research/flowbase/a-reader/RESULT.md` |
 | When Claude is surest, it is right more often | idea, waits for data | NQ, n 32 | +0.44R at confidence 4 (32 trades) | Not planned beforehand: only a question for the next exam |  | library-103, `research/quant/x-blind/RESULT.md` |
 | Claude's blind chart reading at 10:00 showed no edge on NQ | false, tested, dropped | NQ, n 207 | +0.13 R (95% -0.06 to +0.33), failed 2 of 6 checks; -0.15 R in 2025-26 | Claude's eye alone is no reason to trade | +$12 a trade overall, but a plain opening range made +$31 on the same days | k-ai-04, `research/quant/x-blind/RESULT.md` |
 | Claude can read an NQ chart better than a simple breakout rule | false, tested, dropped | NQ, n 207 | +0.13R vs +0.14R for the opening range; p 0.042 vs coin flip | Do not let Claude trade charts by eye | $12 a trade vs $31, 1 micro | library-101, `research/quant/x-blind/RESULT.md` |
 | Claude's chart reading held up in the recent market | false, tested, dropped | NQ, n 76 | -0.15R in 2025-26 | The recent market is the one we would trade | -$20 a trade | library-102, `research/quant/x-blind/RESULT.md` |
+| On NQ, Claude's 20% most confident flow calls make no money after costs | false, tested, dropped | NQ, n 60 | 49% right, -$30 a trade (-86 to +26) | No trades from a chart or footprint read | -$30 a trade on 1 MNQ, not significant | a-reader-02, `research/flowbase/a-reader/RESULT.md` |
+| Claude reading anonymous 5-minute order flow picks the right side 48% of the time: a coin flip | false, tested, dropped | general, n 600 | AUC 0.49 (0.44-0.54), Brier 0.2515 vs 0.2500 | Never base a trade, size or filter on Claude's footprint reading |  | a-reader-01, `research/flowbase/a-reader/RESULT.md` |
+| A seven-number flow and price formula does at least as well as Claude, and has no skill either | false, tested, dropped | general, n 600 | Brier 0.2504 vs Claude 0.2515, p 0.70 | Neither is a signal; use neither |  | a-reader-03, `research/flowbase/a-reader/RESULT.md` |
+| A one-page evidence guide makes Claude a better flow reader | false, tested, dropped | general, n 600 | Brier better by 0.0012, p 0.14; AUC 0.50 | It only shrinks the odds toward 50; keep it for calibration, not for skill |  | a-reader-05, `research/flowbase/a-reader/RESULT.md` |
 | Ready-made AI forecasting models did not beat 'no change' on NQ and ES | false, tested, dropped | NQ, n 160 | 0 of 160 blind cells, 0 of 120 later ones, 5 to 120 minutes ahead | Do not pay for or plug in a price-forecast model |  | k-papers-23, [source](https://arxiv.org/abs/2611.12141) |
 | Machine learning can call NQ's daily or hourly direction | false, tested, dropped | NQ, n 15 | AUC 0.50-0.53 out of sample | A coin flip after costs |  | library-104, `research/foundry/s-ml/RESULT.md` |
 | Claude's morning bias on NQ is a coin flip | false, tested, dropped | NQ | 48-49% right; none of 13 inputs helped | Keep the up/down odds between 47% and 53% |  | k-ai-06, `research/discretion/d-read/RESULT.md` |
@@ -521,7 +534,9 @@ What we have, what we miss, where to get it.
 | The free NQ order-level day is complete and correct | likely, we use it | NQ, n 323,103 | 99.96% of trades at the rebuilt best price; 276 of 276 own bars same high and low; buy/sell side equal (one day 2026-08-24) | Safe to use for order book studies |  | d-nqbook-37, [source](https://huggingface.co/datasets/ticksstart/cme-nq-futures-order-book-mbo-1-day) |
 | The ticksstart ES and MNQ files share one exchange clock to about 2 microseconds, with no drift (one day) | likely, we use it | general, n 390 | -0.03 us median, -1.7 to +1.7 us | The pair is safe for timing work on exchange time |  | d-leadlag-18, `research/flowbase/d-leadlag/clock.json` |
 | We have 91 real NQ flow sessions and every one is already used | likely, we use it | NQ, n 91 | 2026-07-23 to 11-26 | They can suggest, never prove |  | library-115, `research/day-1215-flow/RESULT.md` |
+| of_bars5m.parquet and branch of-days hold 53 day files, not 91 sessions | likely, we use it (corrected) | NQ, n 53 | the 110-day store is on branch night-1215-ofdata | Use the 110-day store |  | a-reader-15, `research/flowbase/a-reader/RESULT.md` |
 | The flow file in the main branch holds 43 full US sessions, not all 91 | likely, we use it | NQ, n 43 | 43 full sessions; the rest sit on branch of-days | Load both before you quote a sample size |  | library-128, `research/flowbase/SKEPTIC.md` |
+| The NQ tick recorder changed contract inside 2026-09-11: prices jump about 299 points | likely, we use it (corrected) | NQ, n 2 | offset to the bar file 571.5 to 272.25 points | Drop 09-11 and 09-14 from every flow study |  | a-reader-14, `research/flowbase/a-reader/RESULT.md` |
 | No NQ order flow before November 2025 exists on our side | likely, we use it | NQ | PC ticks start Nov 2025 | No order flow rule can be checked on 2021-25 |  | library-116, `research/foundry/orderflow/RESULT.md` |
 | NQ prices in our long files are shifted at every contract roll | likely, we use it | NQ | up to 3,979 points above the real price in old years | Round numbers and percent moves need the real contract price |  | library-129, `data/NQ_rolls.json` |
 | MFFU's sim accounts fill by simulator: our 36 live fills had a median slip of 0 ticks | likely, known from outside | NQ, n 36 | 0 ticks median | this study is the cost of a real live account | $120 better than the test so far | d-fills-30, `research/foundry/s-fills/RESULT.md` |
@@ -549,6 +564,7 @@ What was tested before, so it is not tested twice.
 | claim | grade | market, sample | number | what we do | $ | from |
 |---|---|---|---|---|---|---|
 | The old proof test could not pass even a real edge | likely, we use it | NQ, n 18,036 | 0% of planted edges passed, even PF 1.50 | Our own pass bar lets through about 1 lucky rule in 128 |  | library-125, `research/foundry/s-gatecheck/RESULT.md` |
+| Two blind exams agree: price charts (x-blind, 240 days) and order flow (600 cases) show no reading edge | likely, we use it | general, n 840 | both fail their own rules | Claude's value is testing and checking, not reading the tape |  | a-reader-16, `research/flowbase/a-reader/RESULT.md` |
 | Published market effects earn 26% less on new data and 58% less after publication | likely, we use it | stocks, n 97 | -26% out of sample, -58% after publication | Cut every paper's number by more than half before planning money on it |  | k-papers-43, [source](https://doi.org/10.1111/jofi.12365) |
 | Our bar finds a small edge only at high trade counts | likely, we use it | NQ | PF 1.20 found 11% / 28% / 62% at 1 / 3 / 10 trades a week | A 'no' on a rare setup is weak evidence |  | library-126, `research/foundry/s-gatecheck/RESULT.md` |
 | Limit entries on ATLAS's own 2026 test trades lost money in Jan-Jun and tied at best in Jul-Dec: they miss the runners | likely, known from outside | NQ, n 193 | -$224 to -$383 a month Jan-Jun; tie at best Jul-Dec (modelled fills) | do not test limit entries again without a new reason | -$224 to -$383 a month Jan-Jun, $0 at best Jul-Dec | d-fills-16, `research/foundry/s-fills/RESULT.md` |
@@ -650,7 +666,9 @@ What was tested before, so it is not tested twice.
 | library-030 | effect: out-of-sample R2 -0.37% (own flow) and -0.10% (with other stocks) at 1 minute; about 100 US stocks, 2017-2019 -> out-of-sample R2 -0.37 (own flow) and -0.10 (with other stocks) at 1 minute, unit not stated in the table; about 100 US stocks, 2017-2019 | the table gives no unit, so no percent sign; the sign (below zero) is what matters (k-papers) |
 | library-031 | effect: no effect size quoted -> 9% of ES book volume was icebergs in 2011; one ES day in 2019: 4% native, 3-14% synthetic; source: research/orderflow/LITERATURE.md -> https://arxiv.org/abs/1909.09495 | numbers added; the 2011 one is doi.org/10.3905/jot.2013.8.3.068 (k-papers) |
 | library-043 | effect: FX order book data -> FX: after a round number breaks 0.061% against 0.054% in 15 minutes; bounces about 3.4 points in 100 more often; source: research/orderflow/LITERATURE.md -> https://doi.org/10.1016/j.jimonfin.2004.12.002 | numbers read in the papers (k-papers) |
+| a-reader-14 | grade: A -> B | a checked fact about a file; A is kept for things proven on NQ out of sample |
+| a-reader-15 | grade: A -> B | a checked fact about a file; A is kept for things proven on NQ out of sample |
 
 ## Lanes in this build
 
-b-stops (27), d-fills (30), d-leadlag (20), d-nqbook (37), d-nqflow (21), k-ai (36), k-data (24), k-options (41), k-papers (51), k-pros (32), library (129), m-futures (24)
+a-reader (16), b-stops (27), d-fills (30), d-leadlag (20), d-nqbook (37), d-nqflow (21), k-ai (36), k-data (24), k-options (41), k-papers (51), k-pros (32), library (129), m-futures (24)

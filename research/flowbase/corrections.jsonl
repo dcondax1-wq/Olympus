@@ -45,3 +45,5 @@
 {"id": "k-pros-16", "set": {"so_what": "Needs gamma levels and order-by-order data"}, "why": "plain words for the screen", "by": "z-library", "wording": true}
 {"id": "m-futures-01", "set": {"so_what": "Not used unless its owner publishes terms"}, "why": "plain words for the screen", "by": "z-library", "wording": true}
 {"id": "k-papers-21", "set": {"so_what": "Same answer as our own tests: stop mixing bar indicators"}, "why": "plain words for the screen", "by": "z-library", "wording": true}
+{"id": "a-reader-14", "set": {"grade": "B"}, "why": "a checked fact about a file; A is kept for things proven on NQ out of sample", "by": "z-library"}
+{"id": "a-reader-15", "set": {"grade": "B"}, "why": "a checked fact about a file; A is kept for things proven on NQ out of sample", "by": "z-library"}
