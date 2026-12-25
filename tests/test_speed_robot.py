@@ -44,6 +44,7 @@ def plain():
     ok("a good page passes", S.judge(good) == [] and S.score(good) == 0)
     ok("a slow page fails on each line", [k for k, _ in S.judge(dict(good, use=2500, lt_max=300, work_scroll=30))] == ["use", "lt_max", "fps_scroll"])
     ok("light script + few frames = drawing, not proven", [k for k, _ in S.judge(dict(good, fps_scroll=30))] == ["paint_scroll"])
+    ok("a big 2D canvas is drawing too, never a script verdict", [k for k, _ in S.judge(dict(good, mpx=3.0, work_fx=45, fps_fx=12))] == ["paint_fx"])
     gl = dict(good, gl=1, fps_idle=4, fps_fx=4, cpu_lt_max=80, cpu_work_idle=6, cpu_work_scroll=6, cpu_work_fx=6)
     ok("WebGL: the software card's fps is not a verdict", S.judge(gl) == [], S.judge(gl))
     ok("WebGL: too much script is", [k for k, _ in S.judge(dict(gl, cpu_work_idle=30))] == ["fps_idle"])

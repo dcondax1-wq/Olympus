@@ -2,7 +2,7 @@
 """SPEED ROBOT (team wave 12-25, lane t-speed): opens every page of renaissance/rooms.js like a slow iPhone and says how fast it is.
 
     python -X utf8 tools/speed_robot.py                                  every page once, table on screen
-    python -X utf8 tools/speed_robot.py --pages home,nq/terminal.html    only pages whose path contains one of these words
+    python -X utf8 tools/speed_robot.py --pages home,nq/terminal.html    only these: an exact path, else every page containing the word
     python -X utf8 tools/speed_robot.py --why --json out.json --md out.md   pages over the budget get a second, traced visit: WHICH file:line costs it
     python -X utf8 tools/speed_robot.py --before DIR --rounds 3 --check  A/B against another site folder, same minute, median of 3; exit 1 = slower
 
@@ -21,6 +21,8 @@ The phone: 390 x 844 at 3x, touch, CPU 4x slower, a 4G line (60 ms round trip, 1
 
 What a machine without a graphics card CANNOT say: how fast an iPhone's GPU draws. WebGL, blur and big layers are drawn by the processor here
 (SwiftShader), so fps_* on pages with gl > 0 is far too low and is never a verdict; judge() uses cpu_* / work_* there and the row is marked "GPU?".
+The same goes for a 2D canvas over 1 Mpx: a trace blames whichever drawing call happened to wait (12-25: hubs/scout's drawWeb had 806 ms on it, and
+taking the whole function out changed nothing). Prove a fix with --before on a copy of the site before asking anyone to make it.
 Nor can it feel ProMotion 120 Hz, heat, Low Power Mode, Safari's own engine (this is Chromium), or video decoding on the phone.
 The arithmetic is plain functions (tests/test_speed_robot.py). Read-only on the site; takes the shared browser lock unless --no-lock.
 """
@@ -120,7 +122,8 @@ def judge(r, budget=BUDGET):
         out.append(("lt_max", lt))
     for ph in ("idle", "scroll", "fx"):
         v, seen = cap(r.get("cpu_work_" + ph, r.get("work_" + ph, 0))), r.get("fps_" + ph)
-        if v < budget["fps"]:
+        big2d = not r.get("gl") and (r.get("mpx") or 0) >= 1      # script time on a big 2D canvas is mostly waiting for the software drawing
+        if v < budget["fps"] and not big2d:
             out.append(("fps_" + ph, v))
         elif not r.get("gl") and seen is not None and seen < budget["fps"]:
             out.append(("paint_" + ph, seen))
@@ -447,7 +450,7 @@ def main(argv=None):
     ap.add_argument("--site", default=SITE)
     ap.add_argument("--before", help="another site folder (e.g. pc's tools/web_public): each page measured in both, alternating")
     ap.add_argument("--rounds", type=int, default=1)
-    ap.add_argument("--pages", help="comma list: only pages whose path contains one of these")
+    ap.add_argument("--pages", help="comma list: exact paths (nq/, nq/terminal.html), or words a path contains")
     ap.add_argument("--cpu", type=float, default=4)
     ap.add_argument("--jobs", type=int, default=1, help="pages at once (each its own browser); 1 = cleanest numbers; with more, every page over the budget is measured again alone")
     ap.add_argument("--why", action="store_true")
@@ -459,7 +462,8 @@ def main(argv=None):
     pages = rooms(a.site)
     if a.pages:
         w = [x.strip() for x in a.pages.split(",") if x.strip()]
-        pages = [p for p in pages if any(x in p for x in w)] or [x for x in w if os.path.exists(os.path.join(a.site, x))]
+        exact = [x for x in w if x in pages or os.path.exists(os.path.join(a.site, x))]
+        pages = exact + [p for p in pages if p not in exact and any(x in p for x in w if x not in exact)]
     if not pages:
         print("no page matches " + str(a.pages))
         return 2
