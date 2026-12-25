@@ -1,0 +1,4 @@
+// node open.js <out folder>: the opening move as a strip of frames (steps the page's own clock, so a slow machine shows the same frames)
+const { chromium } = require('playwright'), path = require('path');
+(async () => { const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await (await b.newContext({ viewport: { width: 402, height: 874 } })).newPage(); await p.addInitScript(() => { window.requestAnimationFrame = () => 1; }); await p.goto('file://' + path.resolve(__dirname, '../index.html') + '?dpr=1'); await p.waitForFunction('window.MIND', null, { timeout: 60000 });
+  for (let i = 0; i < 7; i++) { await p.evaluate(([n]) => MIND.skip(n), [i ? 45 : 2]); await p.screenshot({ path: `${process.argv[2]}/open${i}.png` }); } await b.close(); })();

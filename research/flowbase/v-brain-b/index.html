@@ -16,9 +16,10 @@ button:focus-visible,canvas:focus-visible{outline:2px solid var(--ice);outline-o
 .top{position:fixed;left:24px;right:24px;top:calc(var(--st) + 24px);pointer-events:none;transition:opacity .25s,transform .35s var(--in)}
 .top h1{font-size:20px;line-height:1.2;font-weight:600;letter-spacing:-.02em}
 .top p{color:var(--mute);font-size:15px;margin-top:4px}
+.top small,.credit{display:block;font-size:13px;color:var(--mute);margin-top:4px}.sheet .credit{margin-top:32px}
 .marks,.marks svg{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
-.marks svg path{fill:none;stroke:rgba(200,205,255,.42);stroke-width:1}
-.marks svg circle{fill:#fff}
+.marks svg path{fill:none;stroke:rgba(212,220,255,.62);stroke-width:1}
+.marks svg #ends{fill:#dff1ff;stroke:none}
 .mark{position:absolute;left:0;top:0;pointer-events:auto;min-height:44px;min-width:44px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;text-align:left;font-size:15px;line-height:1.2;font-weight:500;white-space:nowrap;text-shadow:0 0 12px #000,0 0 4px #000;transition:opacity .25s}
 .mark small{font-size:13px;font-weight:400;color:var(--mute);margin-top:4px}
 .mark.r{text-align:right;align-items:flex-end}
@@ -55,7 +56,7 @@ button:focus-visible,canvas:focus-visible{outline:2px solid var(--ice);outline-o
 </head>
 <body>
 <canvas id="c" tabindex="0" role="img" aria-label="A giant standing figure made of light above a city, with a glowing brain and nervous system"></canvas>
-<div class="marks" id="marks"><svg aria-hidden="true"><path id="wires"/></svg></div>
+<div class="marks" id="marks"><svg aria-hidden="true"><path id="wires"/><path id="ends"/></svg></div>
 <header class="top" id="top"><h1>What we know about order flow</h1><p id="sum"></p></header>
 <section class="cap off" id="cap" aria-live="polite"></section>
 <section class="sheet off" id="sheet" aria-live="polite"></section>
