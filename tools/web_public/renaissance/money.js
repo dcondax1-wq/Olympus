@@ -75,6 +75,10 @@ function entryRow(kind, r, title, sub, right) {
 const day = (s, wd) => { const [y, m, d] = s.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric', ...(wd ? { weekday: 'short' } : {}) }).replace(',', ''); };
 const clock12 = (s) => s.replace(/\b(\d{1,2}):(\d\d) ET\b/, (_, h, m) => `${h % 12 || 12}:${m} ${h < 12 ? 'AM' : 'PM'} ET`);
 
+let X = null;                                                      // the funded account on its way to a payout (PAYROAD.parse), filled by road()
+/* sim profit in its own fold: the money file's total, else the one account the plan file knows */
+function simText(S) { $('simT').textContent = S && S.total != null ? F.money(S.total, true) : X ? `${X.name.replace(/\s*\(.*\)$/, '')} ${F.money(X.now, true)}` : 'no report yet'; }
+
 function draw() {
   const t = now(), ov = F.overview(T, E, t), R = ov.repo, cur = ov.cur, prev = ov.prev;
   $('lead').textContent = R.has ? `Money file of ${/^\d{4}-\d\d-\d\d/.test(R.asof) ? day(R.asof.slice(0, 10), 1) : 'an unknown date'}, plus what you typed on this phone.` : 'The money file did not load: showing only what you entered on this phone.';
@@ -104,7 +108,7 @@ function draw() {
     { dept: 'mercury', title: `Mercury agency this month: ${F.money(cur.mercury)} actual`, sub: cur.mercury ? 'entered by you' : 'no projection: no signed client yet' }];
   list($('oProj'), proj, row, '');
   /* simulated */
-  const S = R.sim; $('simT').textContent = S && S.total != null ? F.money(S.total, true) : 'waiting for data';
+  const S = R.sim; simText(S);
   if (S) hbars($('simB'), S.items.map((i) => ({ name: `${i.name}${i.stage === 'funded' ? ' (sim-funded)' : ' (eval)'}`, v: i.profit, text: F.money(Math.round(i.profit), true) })));
   /* income by source, this year */
   const Y = ov.months.filter((m) => m.ym.startsWith(ov.year.y)), s = (k) => Y.reduce((a, m) => a + m[k], 0);
@@ -220,7 +224,7 @@ fetch(ROOT + 'money/truth.json?t=' + Math.floor(Date.now() / 60000), { cache: 'n
 /* ------------------------------------------------------------------ the coin, its ring of light, the next date, "$ a week" */
 const SPLIT = 0.8;                                                 // MFFU Builder: 80% of a request reaches you (docs/ACCOUNT_RULES.md)
 const COIN = { ar: 1206 / 1626, cy: 0.5038, r: 0.2805, floor: 0.7816 };   // the picture's own geometry, parts of its width (tools/films/intros/money_hs.py)
-let G = null, X = null, CLK = null, wk = 0, lit = 0, hold = 0;                  // lit = how much of the ring is on (0 to 1, the entrance); hold = beads brighten under the finger
+let G = null, CLK = null, wk = 0, lit = 0, hold = 0;                  // lit = how much of the ring is on (0 to 1, the entrance); hold = beads brighten under the finger
 const GLOW = Array.from({ length: 16 }, (_, i) => [40 - i * 2.2, '126,66,255', .007 + .034 * (i / 15) ** 2]).concat([[4.6, '196,162,255', .9], [1.9, '255,255,255', .9]]);   // a smooth fall-off, no bands
 const frac = (v) => Math.max(0, Math.min(1, v / X.goal));
 /** the trading day (Mon to Fri) the profit gets there at `perWeek`, counting `start` as the first one */
@@ -275,7 +279,7 @@ function road() {
   X = P && G ? P.parse(G) : null;
   const nx = P && G ? P.next(G, t) : null, m = G && (G.ladder || []).filter((s) => s.status === 'next')[0];
   const ka = lastDay(CLK, t), at = ka && (/before (\d{1,2}:\d\d [AP]M ET)/.exec(((G && G.week) || []).filter((x) => x && x.date === ka.day).map((x) => x.what).join(' ')) || [])[1];
-  if (ka) { const wd = new Date(ka.day + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short' }); $('nT').textContent = `${ka.n} account${ka.n === 1 ? ' needs' : 's need'} a trade by ${day(ka.day)}`; $('nS').textContent = `Needs the bot on by ${wd}${at ? ` ${at}` : ''}.`; }
+  if (ka) { $('nT').textContent = `${ka.n} account${ka.n === 1 ? ' needs' : 's need'} a trade by ${day(ka.day)}`; $('nS').textContent = at ? `Before ${at}, with the bot on.` : 'It needs the bot on.'; }
   else if (nx) { $('nT').textContent = `Next date: ${day(nx.date, true)}`; $('nS').textContent = nx.text.split(/(?<=\.)\s+/)[0]; }
   $('next').href = ROOT + 'business/goals.html#weekH'; $('next').hidden = !(ka || nx);
   $('when').hidden = !(X && X.togo > 0);
@@ -289,6 +293,7 @@ function road() {
   if (X.togo > 0) { if (HS) HS.count($('hNum'), X.togo, word); else $('hNum').textContent = word(X.togo); } else $('hNum').textContent = 'Reached';
   $('vRoad').textContent = `closes at ${F.money(Math.round(X.floor))}`;
   $('cashN').textContent = `${name}\u2019s ${F.money(X.now)} is MFFU sim profit, not cash${X.asof ? ` (${clock12(X.asof)})` : ''}. It counts here when a payout reaches your bank.`;
+  simText(F.overview(T, E, now()).repo.sim);
   if (HS) { if (HS.calm || !HS.once('coin', () => { lit = 0; })) lit = 1; } else lit = 1;
   if (X.togo > 0) slider(name, t);
   VIEW.redraw();
