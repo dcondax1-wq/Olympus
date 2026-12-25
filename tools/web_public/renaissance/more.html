@@ -18,42 +18,31 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="base.css">
-<link rel="stylesheet" href="obsidian.css">
 <link rel="stylesheet" href="hs.css?v=4">
-<link rel="stylesheet" href="jarvis-home.css?v=2"><!-- this page's own rules (home wave 12-25) -->
-<link rel="preload" as="image" href="assets/hs-jarvis-still.webp?v=1" fetchpriority="high">
+<link rel="stylesheet" href="jarvis-home.css?v=3"><!-- the command room: this page's own rules (owner's pick 12-25, docs/JARVIS_ROOM.md) -->
+<link rel="preload" as="image" href="assets/jarvis-room-still.webp?v=1" fetchpriority="high">
 </head>
-<body class="t-obsidian">
+<body class="t-room">
 <script src="intro.js?v=6" data-intro="intros/film.html?f=jarvis" data-intro-id="jarvis"></script><!-- the tab's film (owner 2026-12-25 "I love those new dashboard intros replace all of those"): full screen once per app open; player: intros/film.html -->
+<!-- the room: one canvas behind everything (jarvis-room.js, window.ROOM); the still is what a phone with no 3D keeps -->
+<div class="rm" id="jview" aria-hidden="true"><img src="assets/jarvis-room-still.webp?v=1" alt="" decoding="async" fetchpriority="high"><canvas id="room"></canvas></div>
+<div class="rm-shade" aria-hidden="true"></div>
 <main class="hs">
-  <section class="jv jvh" aria-labelledby="jh">
-    <div class="hs-hero">
-      <div class="hs-view" id="jview"><img src="assets/hs-jarvis-still.webp?v=1" alt="" decoding="async" fetchpriority="high"></div>
-      <div id="jhud" class="jhud jcore">
-        <header class="hs-top">
-          <a class="hs-back" href="home.html" aria-label="Back to Home"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></a>
-          <h1 id="jh">JARVIS</h1>
-          <span class="thm-slot" data-theme-slot></span>
-        </header>
-        <div class="hs-say" id="jsay">
-          <p class="hs-k jcore-s jhud-mid" role="status">Standing by</p>
-          <p class="hs-line" id="jline">Ask me anything.</p>
-          <p class="hs-sub jcore-b jhud-bt"></p>
-        </div>
-        <div class="hs-say jcap" id="jcap" hidden>
-          <p class="hs-k" id="capk"></p>
-          <p class="hs-line" id="capt"></p>
-          <div class="jbar" id="capbar" aria-hidden="true"></div>
-        </div>
-      </div>
-    </div>
-    <form class="ask" id="ask" role="search">
-      <label class="sr-only" for="q">Ask JARVIS</label>
-      <input id="q" type="text" placeholder="Ask anything" autocomplete="off" enterkeyhint="send">
-      <button class="mic" type="button" id="mic" aria-label="Talk to JARVIS" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
-    </form>
-    <p class="vhint" id="vhint" role="status" hidden></p>
-    <div class="answer" id="ans" aria-live="polite" data-empty="1">
+  <section class="jv jvh jhud jcore" id="jhud" data-state="idle" data-mode="home" aria-labelledby="jh">
+    <header class="rm-top">
+      <a class="rm-ic" href="home.html" aria-label="Back to Home"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></a>
+      <h1 id="jh">JARVIS</h1>
+      <button class="rm-ic" type="button" id="toDesk" aria-label="Monitors, tools and settings"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h10"/></svg></button>
+    </header>
+    <div class="rm-stage" id="stage">
+      <!-- a monitor he tapped: its name, its numbers in one sentence, the page behind it -->
+      <article class="mon" id="mon" aria-live="polite" hidden>
+        <button class="ansx" type="button" id="monX" aria-label="Send this monitor back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+        <p class="q" id="monN"></p>
+        <p class="lead" id="monS"></p>
+        <div class="bbtns"><a class="jgo" id="monO" href="trading.html">Open</a><button type="button" id="monQ">Ask about it</button></div>
+      </article>
+      <article class="answer" id="ans" aria-live="polite" data-empty="1">
       <button class="ansx" type="button" id="ansX" aria-label="Close this answer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
       <span class="q" id="ansq"></span>
       <span id="ansa"></span>
@@ -65,20 +54,42 @@
       </div>
       <span class="jlinks" id="ansLinks"></span>
       <span class="jlinks"><a class="jlink" id="ansDeep" href="https://claude.ai/new" target="_blank" rel="noopener noreferrer" title="Opens Claude with this question and your live data (free on your plan)" hidden>Think deeper with Claude</a></span>
+    </article>
     </div>
-    <button class="hs-next" type="button" id="brief" aria-pressed="false"><span class="t"><b id="briefb">Brief me</b><span id="briefs">20 seconds</span></span><svg class="bplay" width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="p" d="M8 5.2v13.6a.8.8 0 0 0 1.2.7l10.6-6.8a.8.8 0 0 0 0-1.4L9.200 4.500A.8.8 0 0 0 8 5.200z"/><path class="s" d="M7 6.500h10a.5.5 0 0 1 .5.5v10a.5.5 0 0 1-.5.5H7a.5.5 0 0 1-.5-.5V7a.5.5 0 0 1 .5-.5z"/></svg></button>
 
-    <div class="hs-sec">
-      <div class="hs-h"><h2>Worth asking now</h2></div>
-      <div class="sugg" id="sugg">
-        <button type="button" class="hs-row" data-q="What should I do today?"><b>What should I do today?</b><small>From your plan and your planner</small></button>
-        <button type="button" class="hs-row" data-q="How are my accounts?" data-a="accounts"><b>How are my accounts?</b><small>Balance, room and what is left to pass</small></button>
-        <button type="button" class="hs-row" data-q="How close is ATLAS to payout?" data-a="payout"><b>How close is ATLAS to payout?</b><small>The first one is $250</small></button>
+    <!-- the dock: what he says, the first questions, the field. Always in thumb reach, above the keyboard when it is open -->
+    <div class="rm-dock" id="dock">
+      <div class="rm-say" id="jsay">
+        <p class="rm-k jcore-s jhud-mid" role="status">Standing by</p>
+        <p class="rm-line" id="jline">Ask me anything.</p>
+        <p class="rm-sub jcore-b jhud-bt"></p>
       </div>
-      <div class="jlight"><div data-botlight style="min-height:44px"></div></div><!-- the bot light (botlight.js): one quiet line at the end of the first section -->
+      <div class="rm-say jcap" id="jcap" hidden>
+        <p class="rm-k" id="capk"></p>
+        <p class="rm-line" id="capt"></p>
+        <div class="jbar" id="capbar" aria-hidden="true"></div>
+      </div>
+      <div class="rm-first" id="first">
+        <button class="rm-chip" type="button" id="brief" aria-pressed="false"><svg class="bplay" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="p" d="M8 5.2v13.6a.8.8 0 0 0 1.2.7l10.6-6.8a.8.8 0 0 0 0-1.4L9.200 4.500A.8.8 0 0 0 8 5.200z"/><path class="s" d="M7 6.500h10a.5.5 0 0 1 .5.5v10a.5.5 0 0 1-.5.5H7a.5.5 0 0 1-.5-.5V7a.5.5 0 0 1 .5-.5z"/></svg><b id="briefb">Brief me</b><span id="briefs">20 seconds</span></button>
+        <div class="sugg" id="sugg">
+          <button type="button" class="rm-chip" data-q="What should I do today?"><b>What should I do today?</b><small>From your plan and your planner</small></button>
+          <button type="button" class="rm-chip" data-q="How are my accounts?" data-a="accounts"><b>How are my accounts?</b><small>Balance, room and what is left to pass</small></button>
+          <button type="button" class="rm-chip" data-q="How close is ATLAS to payout?" data-a="payout"><b>How close is ATLAS to payout?</b><small>The first one is $250</small></button>
+        </div>
+      </div>
+      <p class="vhint" id="vhint" role="status" hidden></p>
+      <form class="ask" id="ask" role="search">
+        <label class="sr-only" for="q">Ask JARVIS</label>
+        <input id="q" type="text" placeholder="Ask anything" autocomplete="off" enterkeyhint="send">
+        <button class="mic" type="button" id="mic" aria-label="Talk to JARVIS" aria-pressed="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+      </form>
     </div>
 
-    <div class="hs-sec jfolds">
+    <!-- the desk: scroll up (or the button top right) and everything else is here -->
+    <div class="hs-sec rm-desk" id="desk">
+      <h2 id="deskH" tabindex="-1">On the walls</h2>
+      <ul class="mons" id="mons" aria-label="The monitors"></ul>
+      <div class="jlight"><div data-botlight style="min-height:44px"></div></div><!-- the bot light (botlight.js): one quiet line -->
       <details class="hs-fold jfold" id="factsBox"><summary>Right now<small id="factsHint"></small></summary><div class="jcore-facts" id="jfacts" aria-label="Your accounts, the bots and what is next"></div></details>
       <details class="hs-fold jfold" id="histBox" hidden><summary>Earlier answers</summary><ol class="jhist" id="hist" aria-label="Earlier answers" hidden></ol></details>
       <details class="hs-fold" id="toolsBox"><summary>Tools<small>7</small></summary>
@@ -93,6 +104,7 @@
         </div>
       </details>
       <details class="hs-fold" id="setBox"><summary id="settings">Settings</summary>
+        <div class="rm-theme"><span class="t"><b>Light or dark</b><span>For the other pages. This room is always dark.</span></span><span class="thm-slot" data-theme-slot></span></div>
       <div class="brow"><button class="bpill" type="button" id="bpill" data-s="load" aria-expanded="false" aria-controls="bcard"><i aria-hidden="true"></i><span id="btxt">Brain starting…</span></button></div>
     <div class="bcard" id="bcard" hidden>
       <h3>JARVIS's AI brain</h3>
@@ -136,9 +148,9 @@
 <script type="module" src="ren-live.js"></script>
 <script type="module" src="../jarvis/answers.js?v=17"></script>
 <script src="hs.js?v=1"></script>
-<script type="module" src="jarvis-ask.js?v=1"></script><!-- photos, steps, pictures, Yes / No, reminders, keys (12-25) -->
-<script type="module" src="jarvis-home.js?v=2"></script><!-- the rings (jarvis-rings.js), "Brief me" and the three questions (jarvis-brief.js) -->
-<script type="module" src="jarvis-mind.js?v=1"></script><!-- watch him think, the answer takes shape (hs-gl.js, jarvis-figure.js) -->
+<script src="jarvis-room.js?v=1" defer></script><!-- the command room's engine: window.ROOM -->
+<script type="module" src="jarvis-ask.js?v=2"></script><!-- photos, steps, pictures, Yes / No, reminders, keys (12-25) -->
+<script type="module" src="jarvis-home.js?v=3"></script><!-- the room on this page: states, monitors, keyboard, "Brief me", the three questions (jarvis-brief.js) -->
 <script>
 (function () {
   function $(id) { return document.getElementById(id); }
@@ -174,7 +186,7 @@
   function put(text) {
     var a = $("ansa"), t = String(text || ""), i = t.indexOf("\n"), k = -1, m, rx = /[.!?](?=\s+[A-Z0-9$+])/g;
     if (i < 0 || i > 110) { while ((m = rx.exec(t)) && m.index < 24) { /* a very short first sentence takes the next one with it */ } k = m ? m.index + 1 : -1; if (k > 0 && (i < 0 || k < i)) i = k; }
-    a.textContent = "";
+    a.dataset.wait = t === "Thinking\u2026" ? "1" : "0"; a.textContent = "";   /* jarvis-home.js: no words yet = the whole room, words = one monitor and the words under it */
     if (i < 0 && t.length > 110 || i > 130 || /^[^\n]{3,24}: [^\n]*\n[^\n]{3,24}: /.test(t)) { lines(a, t); return; }
     var L = document.createElement("span"); L.className = "lead"; L.textContent = i < 0 ? t : t.slice(0, i); a.appendChild(L);
     if (i > 0 && t.slice(i).trim()) { L.textContent = t.slice(0, t[i] === "\n" ? i + 1 : i); var R2 = document.createElement("span"); R2.className = "rest"; lines(R2, t.slice(t[i] === "\n" ? i + 1 : i).replace(/^ /, "")); if (t[i] !== "\n") a.appendChild(document.createTextNode(" ")); a.appendChild(R2); }
@@ -191,10 +203,10 @@
       if (m[2]) { add(e, "span", "sr", ": "); add(e, "span", "v", m[2]); add(e, "span", "sr", ", "); add(e, "span", "d", m[3] + nl); } else e.appendChild(document.createTextNode(": " + m[3] + nl));
     });
   }
-  /* a new answer lands: a short rise, at the top of the page, under the rings */
+  /* a new answer lands: a short rise, at the top of the page, under the front monitor */
   function land() {
     box.dataset.busy = "0"; box.classList.remove("in"); void box.offsetWidth; box.classList.add("in");
-    if (scrollY > 40) { var calm = false; try { calm = matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { /* no word */ } scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" }); }   /* the answer sits right under the rings (jarvis-home.js mode) */
+    if (scrollY > 40) { var calm = false; try { calm = matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { /* no word */ } scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" }); }   /* the words start where the front monitor ends (jarvis-home.js lay) */
   }
   /* night-jarvis 2026-12-13: the SAME answer engine as the full JARVIS (../jarvis/answers.js): the exact number + one-tap "Open <page>" links;
      unsure = the closest pages from Jarvis's search index. Without it (an old copy offline): the six answers above. */
@@ -203,10 +215,10 @@
     var L = $("ansLinks"); L.textContent = "";
     (list || []).slice(0, 3).forEach(function (l) {
       if (!l || typeof l.href !== "string" || l.href.indexOf(location.origin + "/") !== 0) return;
-      var a = document.createElement("a"); a.className = "jlink"; a.href = l.href; a.textContent = "Open " + String(l.label || "page").slice(0, 40); L.appendChild(a);
+      var a = document.createElement("a"); a.className = "jlink"; a.href = l.href; a.textContent = "Open " + String(l.label || "page").replace(/^open /i, "").slice(0, 40); L.appendChild(a);
     });
   }
-  function tell(k, d) { dispatchEvent(new CustomEvent("jarvis:" + k, { detail: d })); }   /* jarvis-mind.js: the thinking and the figure */
+  function tell(k, d) { dispatchEvent(new CustomEvent("jarvis:" + k, { detail: d })); }   /* the room: he was asked, he answered */
   function done() { box.dataset.n = String(+(box.dataset.n || 0) + 1); if (window.__jhud) window.__jhud.setState("idle"); }
   /* Phase 4 (owner 12-20 "finish Jarvis"): any answer can go deeper. "Think deeper with Claude" opens claude.ai on his own plan with the
      question + the live data (../jarvis/deep-brain.js handoffUrl: the rules, the model's facts, capped). Never under a private answer
@@ -411,12 +423,12 @@
     var r;
     try { r = new SR(); r.lang = "en-US"; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1; }
     catch (e) { note("Voice is not available here. Type your question instead."); return; }
-    heard = ""; rec = r; listening(true); note("Listening… ask anything.");
+    heard = ""; rec = r; note(""); listening(true);
     r.onresult = function (e) {
       var t = "", fin = false;
       for (var i = 0; i < e.results.length; i++) { t += e.results[i][0].transcript; if (e.results[i].isFinal) fin = true; }
       if (window.__jhud && window.__jhud.hear) window.__jhud.hear();
-      heard = t.replace(/\s+/g, " ").trim().slice(0, 200); $("q").value = heard;
+      heard = t.replace(/\s+/g, " ").trim().slice(0, 200); $("q").value = heard; if (window.__jhud && window.__jhud.heard) window.__jhud.heard(heard);
       if (fin && rec === r) stop();
     };
     r.onspeechstart = function () { if (window.__jhud && window.__jhud.hear) window.__jhud.hear(); };
