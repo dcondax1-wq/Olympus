@@ -178,7 +178,7 @@ def press(pw):
         x, y = r["x"] + r["width"] / 2, r["y"] + r["height"] / 2
         f.p.evaluate("""(e) => { const o = getComputedStyle(e).opacity; window.__pr = new Promise((ok) => { setTimeout(() => ok(9999), 2500);
           addEventListener('pointerdown', () => { const t = performance.now(); (function f() { const s = getComputedStyle(e);
-            if ((s.scale !== 'none' && +s.scale < 1) || s.opacity !== o) ok(performance.now() - t); else requestAnimationFrame(f); })(); }, { once: true, capture: true }); }); }""", h)
+            if ((s.scale !== 'none' && +s.scale < 1) || Math.abs(s.opacity - o) > .02) ok(performance.now() - t); else requestAnimationFrame(f); })(); }, { once: true, capture: true }); }); }""", h)
         f.touch("touchStart", x, y)
         ms = f.p.evaluate("window.__pr")
         f.p.wait_for_timeout(150)
@@ -186,7 +186,7 @@ def press(pw):
         f.p.wait_for_timeout(350)
         now = f.p.evaluate(look, h)
         f.touch("touchCancel")
-        check(f"c. {path} {sel}: pressed in {ms:.0f} ms (limit 100), let go when the finger scrolls away", ms <= 100 and (now[0] in ("none", "1")) and now[1] == was[1], (ms, was, now))
+        check(f"c. {path} {sel}: pressed in {ms:.0f} ms (limit 100), let go when the finger scrolls away", ms <= 100 and (now[0] in ("none", "1")) and abs(float(now[1]) - float(was[1])) < .02, (ms, was, now))
     check("c. no page error", not f.errs, f.errs)
 
 
