@@ -71,10 +71,35 @@ for (const p of ['builder_25k', 'builder_50k']) { const y = RU.plans[p].payout, 
   for (const m of new Set(TL.map((t) => t.day.slice(0, 7)))) { const l = TL.filter((t) => t.day.startsWith(m)); has(`month.${m}.usd`, c2(Math.abs(add(l.map((t) => t.usd)))), `${l.length} trade`); } }
 { const O = J('business/atlas_only.json').rows; for (const [n, k] of [['ATLAS funded', 'atlas'], ['Zlarior B50', 'zlarior'], ['Rapid EOD 25K', 'rapid1'], ['Rapid EOD 25K #2', 'rapid2'], ['Zlarior 25K #2', 'fresh25']]) has(`six.${k}.lost`, `${Math.round(O.H2.accounts[n].lost_6m)} in 100`, `${Math.round(O.REF.accounts[n].lost_6m)} in 100`); }
 
+/* the other areas, from the raw files */
+const areaMin = { accounts: 80, payouts: 30, odds: 30, days: 150, vol: 20, terrain: 15, gamma: 8, markets: 15, liquidity: 12, orderflow: 10, dayplan: 20, news: 40, earnings: 40, rates: 15, scout: 30, kalshi: 20, strategy: 60, plan: 40, pc: 5, agency: 80, research: 100 };
+{ const low = Object.entries(areaMin).filter(([k, v]) => (count[k] || 0) < v); ok(!low.length && L.length >= 700, `COUNT: 700 lines or more (${L.length}) and no area went empty`, low.map(([k, v]) => `${k} ${count[k] || 0} < ${v}`)); }
+{ const O = J('agency/offers/offers.json'); for (const p of O.packages) { has(`ag.${p.id}.price`, p.name, usd(p.price), usd(p.monthly)); has(`ag.${p.id}.deposit`, usd(p.price * O.deposit)); has(`ag.${p.id}.year`, usd(p.price + 12 * p.monthly)); has(`ag.${p.id}.days`, `${p.days} days`); }
+  const b = O.packages.map((p) => [p.name, p.price + 12 * p.monthly]).sort((x, y) => y[1] - x[1])[0]; has('ag.best', b[0], usd(b[1])); for (const x of O.extras) has(`ag.x.${x.id}`, usd(x.price)); }
+{ const m = J('business/dash.json').backtest.months.filter((x) => x[0] >= '2026-01'); for (const x of m) has(`lit.month.${x[0]}`, 'Backtest, not real money', usd(x[1], true)); }
+{ const f = J('research/foundry/leaderboard.json'), po = f.misses.find((x) => /Power of Three/.test(x.name)); has('fnd.power-of-three-amd', `failed ${Object.values(po.rules).filter((r) => r && r.ok === false).length} of`); has('fnd.count', String(f.tested), f.n_variants_total.toLocaleString('en-US')); }
+{ const k = J('kalshi/k8.json'), c = J('kalshi/cloud_paper.json').live_legs; has('kal.paper', 'on paper', `${c.won} won`, c2(c.net_usd, true)); has('kal.pool', `${k.pool.won} of ${k.pool.n}`); }
+{ const d = J('business/decisions.json').items.filter((i) => i.status === 'open'); has('dec.open', `${d.length} decision`); }
+{ const s = J('renaissance/trading_state.json').pause; has('plan.pause', 'Trading is off', pretty(s.from), pretty(s.until)); }
+none('HARD LINE: a backtest line says it is one', (l) => /^lit\.(month|.*\.net)/.test(l.id) && !/Backtest, not real money/.test(l.say));
+none('HARD LINE: JARVIS never tells the owner to arm, change a size or take a trade', (l) => /\b(you should|go ahead and|now) (arm|trade|buy|sell|go live)|\barm (the|your) (bot|account)/i.test(l.say));
+
+/* ---------------------------------------------------------------- the phone's own data */
+{ const T0 = NOW - 5 * 3600e3, dd = (k) => new Date(T0 + k * 864e5).toISOString().slice(0, 10);
+  const P = { 'ren.personal.v1': { shifts: [{ id: 's1', kind: 'shift', date: dd(2), start: '17:00', end: '23:00', place: 'Testplace' }], bills: [{ id: 'b1', name: 'Phonebill', amount: 41.5, due: dd(3) }], dates: [{ id: 'd1', name: 'Testday', date: dd(5) }], notes: [{ id: 'n1', text: 'Testnote about paint' }], spots: [{ id: 'k1', what: 'Spare key', where: 'blue drawer' }] }, 'ren.planner.tasks': [{ id: 't1', text: 'Testtask', done: false, due: dd(1) }], 'ren.personal.google.events': { events: [{ t: 'Testmeeting', s: dd(4) + 'T15:00:00Z', e: dd(4) + 'T16:00:00Z' }] } };
+  const l = await mk(get, store(P)).lines(NOW), me = l.filter((x) => x.private), pub = l.filter((x) => !x.private), txt = (x) => JSON.stringify(x), W = /Testplace|Phonebill|Testday|Testnote|Spare key|spare key|blue drawer|Testtask|Testmeeting/;
+  ok(me.length >= 15 && ['Testplace', 'Phonebill', 'Testday', 'Testnote', 'blue drawer', 'Testtask', 'Testmeeting'].every((w) => me.some((x) => x.say.includes(w))), `PRIVATE: ${me.length} lines from the phone, one for each kind`, me.map((x) => x.say));
+  ok(me.some((x) => x.id === 'me.shift' && x.say.includes('5:00 PM') && x.say.includes(pretty(dd(2)))) && me.some((x) => /Phonebill/.test(x.say) && /\$41\.50/.test(x.say)), 'PRIVATE: the next shift and the bill are right');
+  ok(!pub.some((x) => W.test(txt(x))), 'PRIVATE: nothing of the phone in a line without the mark'); ok(!me.some((x) => /undefined|NaN|\bnull\b/.test(x.say)) && me.every((x) => pid.has(x.page)), 'PRIVATE: whole lines with a page', me.filter((x) => !pid.has(x.page)).map((x) => [x.id, x.page]));
+  ok(!L.some((x) => x.private), 'PRIVATE: an empty phone gives no private line');
+  const lk = await mk(get, store({ 'ren.personal.lock': { v: 1, ct: 'x' } })).lines(NOW); ok(!lk.some((x) => x.private), 'PRIVATE: a locked phone gives no private line');
+  const br = await mk(get, { getItem: () => '{broken' }).lines(NOW); ok(br.length === L.length, 'PRIVATE: broken phone data breaks nothing'); }
+{ const t = await mk(get).lines(NOW + 12 * 864e5); ok(t.length > 700 && !t.some((x) => /undefined|NaN/.test(x.say)) && !t.some((x) => /^Trading is off/.test(x.say)), `LATER: twelve days on, ${t.length} lines and no old pause`, t.filter((x) => /^Trading is off/.test(x.say)).map((x) => x.say)); }
+
 /* ---------------------------------------------------------------- privacy, hard lines, a broken phone */
 const PUB = L.filter((l) => !l.private).map((l) => `${l.topic} ${l.say}`).join('\n');
 ok(!new RegExp('bl' + 'itz', 'i').test(PUB), 'HARD LINE: never the hidden bot'); ok(!/START_BOT|GO_LIVE|your phrase|the live phrase/i.test(PUB), 'HARD LINE: no start file, no phrase');
-ok(!/\b[\w.+-]+@[\w-]+\.\w+|\(\d{3}\) ?\d{3}-\d{4}|\b\d{3}-\d{3}-\d{4}\b|MFFU(EV|SF)\w*\d{4}|gsk_|sk-/i.test(PUB), 'PRIVACY: no mail address, phone number, account id or key');
+ok(!/\b[\w.+-]+@[\w-]+\.\w+|\(\d{3}\) ?\d{3}-\d{4}|\b\d{3}-\d{3}-\d{4}\b|MFFU(EV|SF)\w*\d{4}|gsk_|\bsk-\w/i.test(PUB), 'PRIVACY: no mail address, phone number, account id or key');
 { const E = mk(async () => null), l = await E.lines(NOW); ok(!l.some((x) => !x.private), 'NO FILES: no line, no crash', l.slice(0, 2)); }
 { const o = async (p) => (/board|goals|week_review|trades/.test(p) ? null : J(p)), l = await mk(o).lines(NOW); ok(l.length > 20 && !l.some((x) => /undefined|NaN|\$-/.test(x.say)), `HALF THE FILES: ${l.length} lines, none broken`); }
 { const l = await mk(async (p) => { const t = J(p); return t && !Array.isArray(t) ? Object.fromEntries(Object.keys(t).map((k) => [k, null])) : t; }).lines(NOW); ok(!l.some((x) => /undefined|NaN|\bnull\b/.test(x.say)), 'EMPTY FILES: nothing made up', l.slice(0, 2)); }
