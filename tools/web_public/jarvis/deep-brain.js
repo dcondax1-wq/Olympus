@@ -76,7 +76,7 @@ export function answer(q, m, R, names) {
   }
   if (kind === 'week') {
     const E = arr(m.events);
-    return out(E.length ? E.slice(0, 5).map((e) => `${clean(e.title)} ${e.dayLc || e.dayWord || ''} ${e.at || ''}`.replace(/\s+/g, ' ').trim()).join('. ') + '. The bots stand aside around high-impact news.'
+    return out(E.length ? E.slice(0, 5).map((e) => `${clean(e.title)} ${e.dayLc || e.dayWord || ''} ${e.at || ''}`.replace(/\s+/g, ' ').trim()).join('. ') + '. The bots trade through it with their normal stop.'
       : 'Nothing high-impact on the calendar this week.', ['news']);
   }
   if (kind === 'accounts') {

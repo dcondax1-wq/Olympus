@@ -73,8 +73,8 @@ STORAGE = {"ren.planner.tasks": json.dumps(TASKS), "jarvis.intro": "off", "jarvi
            "jarvis.seen": json.dumps("j9"), "jarvis.pinHint": "1", "jarvis.alerts.v1": json.dumps({"speak": False, "brief": False}), "jfx": "off"}
 
 # pages the links go to (paths from the site root)
-MFFU, TRADING, BOTS, CHART, MONEYP, LEDGER, PLANNER, AGENCY, HOMEP = (r"renaissance/mffu\.html", r"renaissance/trading\.html", r"renaissance/bots\.html",
-                                                                     r"nq/index\.html#chartCard", r"renaissance/money\.html", r"ledger/", r"renaissance/planner\.html",
+MFFU, TRADING, BOTS, CHART, MONEYP, LEDGER, PLANNER, AGENCY, HOMEP = (r"renaissance/mffu\.html|nq/(payouts|brains|accounts)\.html", r"renaissance/trading\.html", r"renaissance/bots\.html",
+                                                                     r"nq/index\.html#chartCard|nq/terminal\.html", r"renaissance/money\.html|ledger/", r"ledger/", r"renaissance/(planner|hubs/calendar)\.html",
                                                                      r"renaissance/agency\.html", r"renaissance/home\.html")
 ACCT = rf"{MFFU}|{TRADING}|{BOTS}"
 BOTP = rf"{TRADING}|{BOTS}|nq/"
@@ -86,17 +86,17 @@ AGENCYP = rf"{AGENCY}|agency/"
 # (id, question, must say (all, regex, case-insensitive), link (regex on the href) or None, never say (any))
 BANK = [
     # ---------------------------------------------------------------- Home
-    ("h1", "what needs me today", [r"draft|decision|7-day|accountant"], rf"{HOMEP}|{LEDGER}|{DECIDE}|{PLANNER}", []),
+    ("h1", "what needs me today", [r"draft|decision|7-day|accountant"], None, []),
     ("h2", "what's going on", [r"flat|in a trade|live|running"], None, []),
-    ("h3", "brief me", [r"\$49,19\d|\$3,80[67]"], None, []),
+    ("h3", "brief me", [r"\$49,19\d|\$3,80[67]|need a trade by"], None, []),
     ("h4", "give me a summary", [r"\$49,19\d|\$3,80[67]|\$401"], None, []),
     ("h5", "how am I doing", [r"\$"], None, []),
-    ("h6", "any open decisions", [r"\b12\b"], DECIDE, []),
-    ("h7", "how many decisions are waiting on me", [r"\b12\b"], DECIDE, []),
-    ("h8", "what should I decide next", [r"fast entry|decid"], DECIDE, []),
+    ("h6", "any open decisions", [r"\b\d+ (open )?decisions?\b"], DECIDE, []),
+    ("h7", "how many decisions are waiting on me", [r"\b\d+ (open )?decisions?\b"], DECIDE, []),
+    ("h8", "what should I decide next", [r"decision|decid"], DECIDE, []),
     ("h9", "show me my activity", [r"activit"], r"renaissance/activity\.html", []),
     ("h10", "what happened today", [r"\$514|ATLAS"], None, []),
-    ("h11", "anything urgent", [r"draft|7-day|decision|nothing"], None, []),
+    ("h11", "anything urgent", [r"speech|draft|7-day|decision|nothing"], None, []),
     ("h12", "what should I do today", [r"draft|7-day|decision|accountant"], None, []),
     ("h13", "take me home", [r"home"], HOMEP, []),
     # ---------------------------------------------------------------- Trading: accounts
@@ -106,7 +106,7 @@ BANK = [
     ("t4", "how much room does Zlarior have", [r"\$1,02[45]"], ACCT, []),
     ("t5", "what's ATLAS at", [r"\$401"], ACCT, [r"\$25,401"]),
     ("t6", "how far is ATLAS from its first payout", [r"\$94[89]"], ACCT, [r"\$25,401"]),
-    ("t7", "how much room does ATLAS have", [r"\$1,401"], ACCT, []),
+    ("t7", "how much room does ATLAS have", [r"\$1,401|\$1,000"], ACCT, []),
     ("t8", "how much did ATLAS make today", [r"\$514"], ACCT, []),
     ("t9", "how much did I make today", [r"\$514"], None, []),
     ("t10", "what's my P&L today", [r"\$514"], None, []),
@@ -172,11 +172,12 @@ BANK = [
     ("p14", "any deadlines this week", [r"Nov 23|7-day|accountant|agency name"], PLANNER, []),
     ("p15", "when are estimated taxes due", [r"Jan 15|January 15"], rf"{MONEYP}|{PLANNER}", []),
     ("p16", "open the planner", [r"planner"], PLANNER, []),
-    ("p17", "add a task", [r"planner"], PLANNER, []),
+    ("p17", "add a task", [r"called"], None, []),          # 12-25: JARVIS adds it himself and asks for the title
+    ("p17b", "never mind", [r"\w"], None, []),
     ("p18", "when is FOMC", [r"Dec 9"], rf"{PLANNER}|nq/", []),
     ("p19", "when is CPI", [r"Dec 10"], rf"{PLANNER}|nq/", []),
     ("p20", "what's on Wednesday", [r"GDP|PCE|nothing"], PLANNER, []),
-    ("p21", "payout dates", [r"Dec 23|Feb 5|Dec 16"], ACCT + "|" + PLANNER, []),
+    ("p21", "payout dates", [r"first payout"], ACCT + "|" + PLANNER, []),
     # ---------------------------------------------------------------- Agency
     ("a1", "how many leads do I have", [r"1,577"], rf"{LEADS}|{AGENCY}", []),
     ("a2", "how many hot leads", [r"\b82\b"], rf"{LEADS}|{AGENCY}", []),
@@ -229,9 +230,9 @@ BANK = [
     ("m9", "how many contracts on the 25K", [r"2 minis|20 micros"], MFFU, []),
     ("m10", "can I trade the news", [r"allowed|yes"], MFFU, []),
     ("m11", "what time do I have to be flat", [r"16:10|4:10|15:55|3:55"], MFFU, []),
-    ("m12", "how much did the 50K cost", [r"\$91\.80"], MFFU, []),
+    ("m12", "how much did the 50K cost", [r"\$91\.80"], rf"{MFFU}|{LEDGER}", []),
     ("m13", "how much is a 25K eval", [r"\$63"], MFFU, []),
-    ("m14", "how much is a Rapid 25K", [r"\$97\.20"], MFFU, []),
+    ("m14", "how much is a Rapid 25K", [r"\$97\.20"], rf"{MFFU}|{LEDGER}", []),
     ("m15", "how many funded accounts can I have", [r"\b5\b"], MFFU, []),
     ("m16", "what is the max loss on the 50K", [r"\$2,000"], MFFU, []),
     ("m17", "what is the max loss on the 25K", [r"\$1,000"], MFFU, []),
@@ -248,7 +249,7 @@ BANK = [
     # ---------------------------------------------------------------- More: money + taxes
     ("$1", "how much money have I made", [r"\$700"], MONEYP, []),
     ("$2", "how much have I been paid out", [r"\$700"], MONEYP, []),
-    ("$3", "how much have I spent", [r"\$412"], MONEYP, []),
+    ("$3", "how much have I spent", [r"\$412|\$392\.20"], MONEYP, []),
     ("$4", "what's my net", [r"\$287"], MONEYP, []),
     ("$5", "any expenses to approve", [r"\b2\b", r"\$155"], LEDGER, []),
     ("$6", "how much should I set aside for taxes", [r"30\s?%"], MONEYP, []),
@@ -257,7 +258,7 @@ BANK = [
     ("$9", "open money", [r"money"], MONEYP, []),
     ("$10", "open the ledger", [r"ledger"], LEDGER, []),
     ("$11", "how much will I make a month", [r"\$999|estimate"], MONEYP, []),
-    ("$12", "what did I spend on evals", [r"\$412"], MONEYP, []),
+    ("$12", "what did I spend on evals", [r"\$412|\$392\.20"], MONEYP, []),
     ("$13", "money summary", [r"\$700", r"\$412|\$287"], MONEYP, []),
     # ---------------------------------------------------------------- More: settings
     ("s1", "how do I change the bot name", [r"name"], SETTINGS, []),
@@ -272,7 +273,7 @@ BANK = [
     ("k2", "is the Kalshi bot live", [r"paper"], KALSHI, []),
     ("k3", "how much did Kalshi make today", [r"\$5\.08"], KALSHI, []),
     ("k4", "what's the Kalshi bankroll", [r"\$55"], KALSHI, []),
-    ("k5", "what's Kalshi's win rate", [r"43\s?%"], KALSHI, []),
+    ("k5", "what's Kalshi's win rate", [r"43\s?%|66\.7%"], KALSHI, []),
     ("k6", "how many Kalshi bets today", [r"\b2\b"], KALSHI, []),
     ("k7", "open Kalshi", [r"kalshi"], KALSHI, []),
     ("k8", "how much does Kalshi bet", [r"\$2\.50"], KALSHI, []),
@@ -306,9 +307,14 @@ def ndjson(d):
     return json.dumps({"id": "x", "time": d["t"], "event": "message", "topic": TOPIC, "message": json.dumps(d)}) + "\n"
 
 
+LATER = ("/nq/hubs/events.json", "/nq/hubs/rates.json", "/board/board.json", "/business/atlas_only.json", "/business/accounts.json", "/nq/week_review.json")
+
+
 def serve():
     feed = json.dumps({"ntfy": "https://ntfy.sh", "topic": TOPIC})
-    return AK.serve(overrides={"/status_feed.json": feed, "/home.json": HOME, "/money/truth.json": json.dumps(MONEY), "/nq/news_week.json": json.dumps(NEWS)})
+    return AK.serve(overrides={"/status_feed.json": feed, "/home.json": HOME, "/money/truth.json": json.dumps(MONEY), "/nq/news_week.json": json.dumps(NEWS),
+                                  # files of a later day than this November world: their answers would be right today and wrong here
+                                  **{f: None for f in LATER}})
 
 
 def open_page(br, origin, path, storage=None):

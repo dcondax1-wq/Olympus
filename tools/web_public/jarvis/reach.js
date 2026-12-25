@@ -223,6 +223,8 @@ const GUARD = new RegExp('^ ' + LEAD + '(add(?! up)|create|delete|remove|cancel|
   + '| (remind me|remember that|the web|the internet|online|google for|on google|wikipedia|my notes?|my vault|obsidian notes?|weather in|spotify|youtube) ');
 /* two questions in one ("50k balance and when is the next payout") -> [a, b] | null */
 export function twoIn(text) { const m = /^(.{6,}?)[,;]? (?:and|&|also) ((?:when|whens|what|whats|how|hows|where|wheres|who|which|is|are|do|does|did|any|will)\b.{5,})$/i.exec(String(text || '').trim().replace(/[?.!]+$/, '')); return m && !/\b(it|its|that|they|them|this|those|says?)\b/i.test(m[2]) && !/\b(open|read|compare|between)\b/i.test(m[1]) ? [m[1], m[2]] : null; }
+/* the agency facts live on two pages of their own: the lead list and the price list */
+const AG_PAGE = (id) => (/^(x_)?(q_who|g_called)$|^k_ag\.(leads|hot|called|first)$/.test(id) ? ['agency/leads/', 'Open the lead list'] : /^(x_)?g_(upfront|deposit|care|price|gbp)$|^k_ag\.(price|starter|engine|3d|monthly|deposit|noup|time|care)$/.test(id) ? ['agency/offers/', 'Open the price list'] : null);
 const FACTS0 = createFacts({ accountsIn, coOf, arr, obj, num });
 /** the job a question asks of this pack, or null (instant: no data) */
 export function match(text) {
@@ -653,7 +655,7 @@ export function createReachPack(opts) {
   async function fact(id, text) {
     let r = null; try { r = await Facts.run(id, N(text), text); } catch (_) { r = null; } if (!r || !r.text) return null;
     const p = BY.get(r.page), t = String(r.text).split('\n').map((l) => words1(l, 1500)).filter(Boolean).join('\n');
-    return { ...rep('x_' + id, t, { from: words1(r.from, 200), private: !!r.private || p.private, links: r.private && arr(r.links).length ? r.links : [link(p.href, 'Open ' + p.name)], steps: [`Read ${p.name}`], ...(r.nodata ? { nodata: true } : {}) }), page: p.id, result: r.private || p.private ? '[shown to him]' : fit(clean({ page: p.name, says: t, numbers: r.facts, source: r.from })) };
+    return { ...rep('x_' + id, t, { from: words1(r.from, 200), private: !!r.private || p.private, links: r.private && arr(r.links).length ? r.links : [p.id === 'agencyhq' && AG_PAGE(id) ? link(...AG_PAGE(id)) : link(p.href, 'Open ' + p.name)], steps: [`Read ${p.name}`], ...(r.nodata ? { nodata: true } : {}) }), page: p.id, result: r.private || p.private ? '[shown to him]' : fit(clean({ page: p.name, says: t, numbers: r.facts, source: r.from })) };
   }
   /* two questions in one: each half by its own reader; both or neither */
   async function both(text) {
@@ -857,8 +859,10 @@ export function createReachPack(opts) {
     if (typeof o.more === 'function') { const a = await o.more(q); if (a && a.text && !a.nodata && !a.private) return { text: a.text, from: a.from, links: a.links }; }
     return null;
   };
-  const know = createKnow({ get, world, weeks, Q, usd, usd2, n0, dn, plural, first, needs, oddsOf, day, addDays, acctSrc, from, RAPID25,
-    reply: (id, r) => { const p = r.page && BY.get(r.page); return rep(id, r.text, { from: words1(r.from || '', 200), private: !!r.private, links: p ? [link(p.href, 'Open ' + p.name)] : arr(r.links).slice(0, 3), steps: p ? [`Read ${p.name}`] : [] }); } });
-  return { id: 'reach', defs: DEFS, pick, run, match, ask, read, search: (q) => search(q), whatsNew, PAGES, know, fits, why };
+  /* is trading on? (the guard drops a payout date while it is not): read once a minute, before the check */
+  let tradingOn = false; const prep = async () => { try { const W = await world(); tradingOn = !!W && !W.paused && !W.isOff; } catch (_) { tradingOn = false; } };
+  const know = createKnow({ get, world, weeks, Q, usd, usd2, n0, dn, plural, first, needs, oddsOf, day, addDays, acctSrc, from, RAPID25, since: (ms) => ago((now() - ms) / 1000),
+    reply: (id, r) => { const p = r.page && BY.get(r.page), h = AG_PAGE(id); return rep(id, r.text, { from: words1(r.from || '', 200), private: !!r.private, links: h ? [link(h[0], h[1])] : p ? [link(p.href, 'Open ' + p.name)] : arr(r.links).slice(0, 3), steps: p ? [`Read ${p.name}`] : [] }); } });
+  return { id: 'reach', defs: DEFS, pick, run, match, ask, read, search: (q) => search(q), whatsNew, PAGES, know, prep, fits: (q, r) => why(q, { ...r, tradingOn }) === true, why };
 }
 export default createReachPack;

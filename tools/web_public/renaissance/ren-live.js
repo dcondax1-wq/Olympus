@@ -378,7 +378,7 @@ export function brief(m) {
   const B2 = [];
   if (m.nq.price != null) B2.push({ t: `NQ ${m.nq.price.toLocaleString('en-US', { maximumFractionDigits: 2 })}`, s: m.nq.live ? `Live bars from your PC · last ${et(m.nq.lastT).hm} ET` : 'From the PC report', tone: 'info' });
   const nx = m.events.filter((e) => e.kind === 'news').slice(0, 2);
-  if (nx.length) B2.push({ t: nx.map((e) => `${e.title.replace(/\s*\(.*\)$/, '')} ${e.dayLc} ${e.at}`).join(' · '), s: 'High-impact · the bots stand aside around these', tone: 'warn' });
+  if (nx.length) B2.push({ t: nx.map((e) => `${e.title.replace(/\s*\(.*\)$/, '')} ${e.dayLc} ${e.at}`).join(' · '), s: 'High-impact · the bots trade through these', tone: 'warn' });
   if (m.atlas && m.atlas.toGo != null) B2.push({ t: m.atlas.toGo > 0 ? `ATLAS is ${usd0(m.atlas.toGo)} from its first payout ($250 at $1,350).` : 'ATLAS can ask for its first payout now.', s: `Sim-funded balance ${usd0(m.atlas.balance)} · MFFU counts from $0`, tone: 'good' });
   if (m.lit && m.lit.toGo != null) B2.push({ t: `${(window.OLYMPUS_NAMES && window.OLYMPUS_NAMES.bot) || 'Zlarior'} 50K is ${usd0(m.lit.toGo)} from passing.`, s: `${usd0(m.lit.room)} drawdown room left`, tone: 'good' });
   return B2;

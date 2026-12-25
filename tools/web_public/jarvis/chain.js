@@ -174,13 +174,16 @@ export function followUps(t0, last) {
 // a card that says how an account or the PC stands is no answer to another question about it: these are the questions each may answer
 const CARD_FOR = { acct: /\b(balance|sitting|at|doing|look(ing)?|status|stand|room|left|how much|to pass|need|profit|up|down|accounts?|where|cushion|buffer|away|close|now|50k|25k)\b/i, bots: /\b(bots?|on|off|running|armed|live|paper|trading|trades?|today|status|pc|doing)\b/i, unrated: /\b(rat(ed|ing)|review|journal|unrated)\b/i, market: /\b(market|open|close[sd]?|hours?|holiday|trading day|futures|session|halt)\b/i, time: /\b(time is it|the time|clock|date|what day|today|now)\b/i, nq: /\b(window|news|levels?|entry|entries|next|today)\b/i, biz_pc: /\b(pc|computer|report|bots?)\b/i };
 const NOT_CARD = /\b(work|works|mean|means|why|risk|per trade|max|biggest|smallest|best|worst|trades? a day|likel\w+|odds|chance|come back|back on|(19|20)\d\d|last|make|month|benched|react|revisions?|scared|dentist|cutoff|sucks?|delta|newest|data)\b/i;
+// what a bot or an account made, or its last trade: a result, not a card ("ATLAS today: +$514.18, 1 trade.")
+const RESULT_LINE = /[+\-\u2212]\$\d|^last trade\b|\b\d+ trades? today\b/i, ASKS_RESULT = /\b(make|made|making|lose|lost|win|won|earn\w*|do|did|up|down|last trade|how many trades)\b/i;
 /** does this rule's card answer that question? (reach.js / know.js may hand in a better fits(question, reply)) */
-export function fitsCard(q, r) { const rx = r && CARD_FOR[r.intentId || r.intent]; if (!rx) return true; if (/^(time|unrated|market)$/.test(r.intent)) return rx.test(q) && !/\b(dentist|cutoff|sucks?|scared|data|rates?|bill|inflation|doctor|appointment)\b/i.test(q); return !NOT_CARD.test(q); }
+export function fitsCard(q, r) { const rx = r && CARD_FOR[r.intentId || r.intent]; if (!rx) return true; if (/^(time|unrated|market)$/.test(r.intent)) return rx.test(q) && !/\b(dentist|cutoff|sucks?|scared|data|rates?|bill|inflation|doctor|appointment)\b/i.test(q); return !NOT_CARD.test(q) || RESULT_LINE.test(String(r.text || '').slice(0, 90)) && ASKS_RESULT.test(q); }
 /** a to-do list answers "what should I do", a status line answers "is it on": never a question about money, a past day or a date */
 export function cardOk(q0, r) {
   const q = String(q0 || '').toLowerCase(), id = String((r && (r.intentId || r.intent)) || '');
   if (/^(next_action|n_today|briefing|brief)$/.test(id)) return /\b(do|doing|today|tonight|now|next|first|morning|plan|brief|miss|missed|catch me up|matters?|focus|needs? me|waiting|going on|happening|up|new|start|priorit\w+)\b/.test(q) && !/\b(atlas|zlarior|rapids?|50k|25k|payouts?|paid|checks?|thousand|grand|withdraw\w*|odds|chances?)\b/.test(q);
-  if (/^(bots|pc)$/.test(id)) return !/\b(how did|did (?:the bots?|they|we|atlas|zlarior|lit|it) (?:do|make|win|lose)|made|won|lost|wins?|loss(es)?|profit|p&l|pnl)\b/.test(q) && !/^(so |and |ok )*(when|wen|what day|wat day|what time|wat time|which day)\b/.test(q);
+  if (/^(n_)?accts?$/.test(id) && /\b(what|whats|what's)\b (is |are )?(atlas|zlarior|lit|the bots?) (is )?doing\b/.test(q)) return false;      // what it does now, not its balance
+  if (/^(bots|pc)$/.test(id)) return !/\b(how did|did (?:the bots?|they|we|atlas|zlarior|lit|it) (?:do|make|win|lose)|made|won|lost|wins?|loss(es)?|profit|p&l|pnl)\b/.test(q) && (!/^(so |and |ok )*(when|wen|what day|wat day|what time|wat time|which day)\b/.test(q) || /\b\d{1,2}:\d\d\b|\b(min|hours?|h|m|sec) ago\b|just now/i.test(String((r && r.text) || '')));
   return true;
 }
 /** "show me the dream journal screen" -> "dream journal" | '' */
@@ -493,7 +496,7 @@ export function createJarvis(opts) {
   const reachP = () => packs.find((p) => p.id === 'reach') || null;                  // the reach pack: its rules, know.js and the guard
   const fits = (q, r) => { const R = reachP(), k = R && typeof R.fits === 'function' && r.src !== 'reach' && !r.private && !r.smart ? R.fits : null; try { return k ? k(q, r) === true && fitsCard(q, r) : fitsCard(q, r); } catch (_) { return true; } };
   // know.js: is this the kind of thing he asked for (a date for "when", his account, his month)? A misfit is dropped, the next module tries; never on private replies
-  const kindOk = (q, r, src) => { if (!cardOk(q, r)) return false; const R = reachP(); if (!R || typeof R.fits !== 'function' || r.private || r.smart) return true; try { return R.fits(q, { ...r, intent: r.intent || r.intentId, src }) === true; } catch (_) { return true; } };
+  const kindOk = (q, r, src) => { if (!cardOk(q, r) || (src === 'answers' && !fitsCard(q, r))) return false; const R = reachP(); if (!R || typeof R.fits !== 'function' || r.private || r.smart) return true; try { return R.fits(q, { ...r, intent: r.intent || r.intentId, src }) === true; } catch (_) { return true; } };
   // know.js: the fact he means, however he words it (no key, no outside host)
   async function knows(q) { const R = reachP(); if (!R || !R.know || isPrivate(q)) return null; try { const k = (await within(R.know.ask(q), 12e3)) || (MFFU_PAY.test(q) ? await within(R.know.ask(q.replace(MFFU_PAY, 'payout')), 12e3) : null); return k && k.text ? norm(k, 'reach') : null; } catch (_) { return null; } }
   // he named a page: is what came back that page? (its name or the other names it goes by)
@@ -570,6 +573,7 @@ export function createJarvis(opts) {
     // 0-. any page of Olympus by name, its numbers, compare, search, what is new (reach.js); null = the order below
     try { if (Reach && typeof Reach.ask === 'function' && Reach.match(text)) { const r = await within(Reach.ask(text), 12e3); if (r && r.text && !r.nodata) return norm(r, 'reach'); if (r && r.text) gone = r; } } catch (_) { /* the order below answers */ }
     if (!PRIVATE_C.test(cidOf(text) || '')) { const k = await knows(text); if (k) return k; }
+    if (Reach && typeof Reach.prep === 'function') await within(Reach.prep(), 3000);
     let missed = false;
     // 0. where he stands (now.js): his own numbers and dates, before anything that would guess; null = the order below
     try { if (Now && Now.match(text)) { const r = await within(Now.ask(text), 9000); if (r && r.text) { if (kindOk(text, r, 'now')) return norm(r, 'now'); missed = true; } } } catch (_) { /* the order below answers */ }
@@ -618,7 +622,7 @@ export function createJarvis(opts) {
       const id = A ? A.match(text) : null;
       if (id) {
         const r = await within(A.ask(text), 15e3);
-        if (r && typeof r.text === 'string' && r.text) { if (id === 'nav') navA = r; else if (r.nodata) noData = r; else if (kindOk(text, r, 'answers')) return norm(Object.assign({ intentId: id }, r), 'answers'); else missed = true; }
+        if (r && typeof r.text === 'string' && r.text) { if (/\bno word\b/i.test(r.text) && Now) { const w = /\b(atlas|zlarior|lit)\b/i.exec(text), z = await within(Now.ask(`is ${w ? w[1] : 'the bot'} on`), 9000); if (z && z.text && !z.nodata) return norm(z, 'now'); } if (id === 'nav') navA = r; else if (r.nodata) noData = r; else if (kindOk(text, r, 'answers')) return norm(Object.assign({ intentId: id }, r), 'answers'); else missed = true; }
       }
     } catch (_) { /* biz.js and the brain answer */ }
     if (navA) return norm(navA, 'answers');            // "open X": the link to the current page (never a jump)

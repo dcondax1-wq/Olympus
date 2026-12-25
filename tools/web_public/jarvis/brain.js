@@ -2138,6 +2138,10 @@ export function createBrain(opts) {
     if (cutQ.what.length) { const r = await smartAnswer(cutQ.text, V, fallback, voice, chat), l = cutLine(cutQ.what); return r && r.smart ? { ...r, text: `${r.text}\n${l}`, speak: `${r.speak || ''} ${l}`.trim() } : r; }
     lastPlan = V && V.plan ? { ev: V.plan.ev, tasks: V.plan.tasks, projects: V.plan.projects } : lastPlan;
     if (text !== heldPrivate && staysHere(text)) {                                 // his private words: the local answer, or his word first
+      if (fallback && fallback.intent === 'assistant_feel') {                       // a rough day: her warm line, and his word first (never "connect a key": he has one)
+        const warm = String(fallback.speak || '').trim(); heldPrivate = text;
+        return { text: `${warm}\nI kept that on this phone. Say "send it" to talk it over with the AI.`.trim(), speak: `${warm} I kept that here. Say send it, to talk it over.`.trim(), intent: 'kept_private', private: true };
+      }
       if (fallback && fallback.text && !/^(fallback|chat|assistant_offline|unknown)$/.test(fallback.intent || '')) return { ...fallback, private: true };
       heldPrivate = text; return { text: KEPT, speak: 'That looks private, so I kept it here. Say send it, to ask the A.I.', intent: 'kept_private', private: true };
     }

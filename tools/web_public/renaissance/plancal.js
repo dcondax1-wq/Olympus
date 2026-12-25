@@ -20,7 +20,7 @@ function econOn(day) {
   for (const e of E.events) {
     if (!e || !C.validDay(e.date) || !C.hmOk(e.time)) continue;
     const L = C.etToLocal(e.date, e.time); if (L.day !== day) continue;
-    out.push({ start: L.time, end: C.toHm(C.toMin(L.time) + 30), title: String(e.title || '').slice(0, 120), cal: 'economic', kind: 'econ', sub: `${C.fmtTime(e.time)} New York · high impact · bots stand aside`, info: e });
+    out.push({ start: L.time, end: C.toHm(C.toMin(L.time) + 30), title: String(e.title || '').slice(0, 120), cal: 'economic', kind: 'econ', sub: `${C.fmtTime(e.time)} New York · high impact · bots trade through it`, info: e });
   }
   return out;
 }

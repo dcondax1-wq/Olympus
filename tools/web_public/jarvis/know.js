@@ -206,9 +206,13 @@ function onlyStatus(q, kind) {
 const EV_SAID = { cpi: /cpi|inflation|consumer price/i, nfp: /payroll|jobs|nfp|unemploy/i, ppi: /ppi|producer/i, claims: /claims/i, ism: /\bism\b/i, fomc: /\bfed\b|fomc|release|news/i };
 const NAMES_CO = { NVDA: /nvidia/i, MSFT: /microsoft/i, AAPL: /apple/i, AMZN: /amazon/i, AVGO: /broadcom/i, META: /meta/i, GOOGL: /google|alphabet/i, TSLA: /tesla/i };
 const NAMED = { zlarior: /50K/i, atlas: /ATLAS/i, fresh25: /25K #2|fresh 25K|second 25K/i, rapid1: /Rapid(?: EOD)?(?: 25K)?(?! ?(?:EOD )?(?:25K )?#2)/i, rapid2: /Rapid(?: EOD)?(?: 25K)? #2/i };
-const DATEISH = /\b(mon|tue|wed|thu|fri|sat|sun)[a-z]*\b|\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.? \d|\b\d{4}-\d\d-\d\d|\b\d{1,2}\/\d{1,2}\b|\b(today|tomorrow|tonight|yesterday|now|already|daily|every \w+|weekdays?|no date|not yet|no (payout )?date|never|paused|on hold|as soon as|after|until|once|in \d+ (days?|hours?|minutes?|weeks?)|\d+ (calendar )?(days?|hours?))\b/i;
+const DATEISH = /\b(mon|tue|wed|thu|fri|sat|sun)[a-z]*\b|\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.? \d|\b\d{4}-\d\d-\d\d|\b\d{1,2}\/\d{1,2}\b|\b(today|tomorrow|tonight|yesterday|now|ago|already|daily|every \w+|weekdays?|no date|not yet|no (payout )?date|never|paused|on hold|as soon as|after|until|once|in \d+ (days?|hours?|minutes?|weeks?)|\d+ (calendar )?(days?|hours?))\b/i;
 const TIMEISH = /\b\d{1,2}(:\d\d)? ?(am|pm)\b|\b\d{1,2}:\d\d\b|\bno (time|set)|\bnoon|midnight|not (on|in)|cannot|never|do not|no /i;
 const REFUSE = /\b(i (do not|dont|cannot|can not|can't|don't)|not in your files|no (real |live )?trades?|nothing|not on file|no file|i have no|i find no|paper only|i never|only you)\b/i;
+/* the reply has his word in it, or it is the made / lost line he asked for ("ATLAS today: +$514.18"): then the label "accounts" on it means nothing */
+const RESULT = /^(mak(e|ing)|made|earn\w*|win|won|lose|lost|profit|gain\w*|pnl|money)$/;
+const SAME = { take: /\btrades?\b/i, taking: /\btrades?\b|until|entr(y|ies)/i, stop: /stop|until/i, pipeline: /pipeline|leads|first year/i, agency: /agency|leads|client/i, business: /agency|leads|client/i };
+const saysIt = (w, t) => (SAME[w] ? SAME[w].test(t) : RESULT.test(w) ? /[+\-\u2212]\$\d|\$0 collected|\b\d+ (won|lost)\b/i.test(t) : new RegExp(`\\b${stem(w)}`, 'i').test(t));
 /** true, or in words why this reply does not answer that question. Strict only where a wrong number could slip in. */
 export function fits(question, reply, now) {
   const r = obj(reply), t = String(r.text || ''), n = plain(question), k = kindOf(question), S = slotsOf(question, true); if (!t) return 'empty';
@@ -223,12 +227,12 @@ export function fits(question, reply, now) {
   for (const [id, q, a] of TOPICS) if (q.test(n) && !(/^(rates|inflation|jobs)$/.test(id) && / (bots?|trade|trading|sit out|stop for|block|atlas|zlarior|lit) /.test(n)) && hasNum && !refuse && !(a && a.test(id === 'rates' || id === 'inflation' || id === 'jobs' ? t : whole))) return `about ${id}, the answer is not`;
   if (!refuse) for (const [q, a, w] of ASPECT) if (q.test(n) && !a.test(t)) return `not about ${w}`;
   const st = /^(acct|n_acct|n_accts|accounts)$/.test(r.intent || '') ? 'acct' : r.intent === 'bots' || r.intent === 'agency' ? r.intent : '';
-  if (st && !refuse) { if (/ (if|why|when did) /.test(n) && !/paused|because|since|your choice/i.test(t)) return 'a status line, not the answer'; const x = /^(money|count|percent|date|time)$/.test(k) || / (what|whats) (is |are |was )?(the|my|its|our) |^ (max|maximum|average|avg|total) /.test(n) ? onlyStatus(S.rest, st) : []; if (x.length) return `a status line, it says nothing about ${x[0]}`; }
+  if (st && !refuse) { if (st !== 'agency' && / (if|why|when did) /.test(n) && !/paused|because|since|your choice/i.test(t) && !onlyStatus(S.rest, st).some((w) => saysIt(w, t))) return 'a status line, not the answer'; const x = /^(money|count|percent|date|time)$/.test(k) || / (what|whats) (is |are |was )?(the|my|its|our) |^ (max|maximum|average|avg|total) /.test(n) ? onlyStatus(S.rest, st) : []; if (x.length && !x.some((w) => saysIt(w, t))) return `a status line, it says nothing about ${x[0]}`; }
   if (hasNum && !refuse) {
     if (S.a.length && !S.any25) { const said = ACCTS.filter((x) => NAMED[x].test(t)); if (said.length && !S.a.some((x) => said.includes(x)) && !(S.lit && /zlarior|LIT/i.test(t))) return `about ${said[0]}, he asked ${S.a[0]}`; }
     if (S.a.length && r.src === 'brain' && !/zlarior|atlas|rapid|\bLIT\b|25K|50K|account/i.test(t)) return `nothing about ${S.a[0]}`;
     if (S.ev && S.ev !== 'fomc_min' && !EV_SAID[S.ev].test(t)) return `nothing about ${S.ev}`;
-    if (/first payout[^.\n]* around /i.test(t) && / (when|whens|wen|date|day|soon) /.test(n) && !/paused|on hold/i.test(t)) return 'a payout date that ignores whether trading is on';
+    if (/first payout(:|[^.\n]* around ) ?/i.test(t) && / (when|whens|wen|dates?|day|soon) /.test(n) && !r.tradingOn && !/paused|on hold/i.test(t)) return 'a payout date that ignores whether trading is on';
     if (S.co && !NAMES_CO[S.co].test(t)) return `nothing about ${S.co}`;
     if (S.per) {
       const p = S.per, mo = MONTHS.find((m) => new RegExp(` ${m.slice(0, 3)}[a-z]*$`).test(' ' + p) && !/day$/.test(p)), yr = (/(19|20)\d\d/.exec(p) || [])[0], past = /last|yesterday|back|during/.test(p) || (k !== 'date' && / (did|was|were|made|lost|went|had) /.test(n));
@@ -263,6 +267,7 @@ export function fits(question, reply, now) {
    kinds: money date time count percent which yesno text. slots: a = one account, a? = may name one, co, ev, y; per = a period it can answer. */
 function table(C) {
   const { get, world, weeks, Q, usd, usd2, n0, dn, plural, first, needs, oddsOf, day, addDays, acctSrc, from, RAPID25 } = C;
+  const sinceNow = (ms) => (typeof C.since === 'function' ? `, ${C.since(ms)}` : '');
   const out = (text, src, page) => ({ text, ...src, page });
   const rows = async (S, dflt) => { const W = await world(), k = S.a.length ? S.a : S.any25 ? ['atlas', 'fresh25', 'rapid1', 'rapid2'] : dflt || []; return { W, l: (k.length ? W.rows.filter((r) => k.includes(r.key)) : W.rows) }; };
   const each = (f, page) => async (S) => { const { W, l } = await rows(S); return l.length ? out(l.map(f).join('\n'), acctSrc(W), page || 'mffu') : null; };
@@ -468,7 +473,7 @@ function table(C) {
     ['ag.demos', 'text', '', () => Q('show me the demo sites'), 'show me the demo sites|demo websites|example sites to show a client|our portfolio of sites'],
     /* pc and settings */
     ['pc.on', 'yesno', '', () => Q('is the pc on'), 'is the pc on|is my computer running|pc status|is the desktop up|is the pc off'],
-    ['pc.last', 'date', '', async () => { const W = await world(); return W.rows.length && num(acctSrc(W).ms) ? out(`The PC last reported ${dn(new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date(acctSrc(W).ms)))} at ${new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' }).format(new Date(acctSrc(W).ms))} ET.`, acctSrc(W), 'mffu') : null; }, 'when did the pc last report|last word from the pc|when was the pc last seen|last time the computer checked in|pc last heard from'],
+    ['pc.last', 'date', '', async () => { const W = await world(); return W.rows.length && num(acctSrc(W).ms) ? out(`The PC last reported ${dn(new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date(acctSrc(W).ms)))} at ${new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' }).format(new Date(acctSrc(W).ms))} ET${sinceNow(acctSrc(W).ms)}.`, acctSrc(W), 'mffu') : null; }, 'when did the pc last report|last word from the pc|when was the pc last seen|last time the computer checked in|pc last heard from'],
     ['pc.back', 'date', '', () => Q('when is the pc coming back on'), 'when is the pc coming back on|when does the computer come back|when do i turn the pc on|when is the pc back'],
     ['pc.nt', 'yesno', '', () => Q('is ninjatrader open'), 'is ninjatrader open|ninjatrader running|is nt8 connected|ninja trader status'],
     ['set.alerts', 'text', '', () => Q('how do i get alerts on my phone'), 'how do i get alerts on my phone|turn on notifications|set up push alerts|why dont i get notifications|enable alerts on iphone'],
@@ -539,9 +544,13 @@ export function createKnow(C) {
     const r = X.rank(q, kind, skip).filter((x) => slotOk(facts[x.i], S)); if (!r.length) return null; const o = r.find((x) => !X.fam(r[0].i, x.i));
     return { S, kind, q, r, top: facts[r[0].i], score: r[0].s, got: r[0].got, key: r[0].key, near: r[0].b, margin: r[0].s - (o ? o.s : 0), second: o ? facts[o.i].id : null };
   }
+  /* the words are close, the thing is not: what the bots made or do right now, who is armed, today's Kalshi bets, the site factory have their own answers */
+  const elsewhere = (w, f) => (/ can (i|we) trade (the |on |through )?news /.test(w) || / armed /.test(w) && !f.phr.some((p) => /\barmed\b/.test(p))) || (/^(nq|day)\./.test(f.id) && / did (we|i|us|you|the bots?|atlas|zlarior|lit) /.test(w))
+    || (/^acct\./.test(f.id) && / (what|whats) (is |are )?(atlas|zlarior|lit|the bots?) (is )?doing /.test(w)) || (f.id === 'kalshi.now' && / (today|bankroll|stake|bet size) | (does|do) kalshi bet /.test(w)) || (/^ag\./.test(f.id) && / (factory|audits?|playbooks?|voicemail|expensive|pipeline|mrr) /.test(w));
   function match(text, skip) {
     const t = String(text || ''); if (t.length > 160 || BLOCK.test(plain(t))) return null; const m = look(t, skip); if (!m || m.score < LIMITS.min || m.margin < (m.near > 0.98 ? (m.q.size === 1 ? 0.6 : 1) : LIMITS.margin) || m.got < LIMITS.got || (m.q.size === 1 && !/~/.test([...m.q][0]) && m.near < 0.98)) return null;
     const tk = m.top.kind, w = plain(t); if (/^(date|time)$/.test(m.kind) && !/^(date|time)$/.test(tk) && m.near < 0.98) return null; if (/ when did /.test(w) && !/^(bot\.lasttrade|pc\.last|accts\.age|data\.fresh|rate\.fedrange)$/.test(m.top.id)) return null;
+    if (elsewhere(w, m.top)) return null;
     if (m.q.size === 1 && /~/.test([...m.q][0]) && tk === 'date' && !/^(date|time)$/.test(m.kind) && w.trim().split(' ').length > 3) return null;
     return { id: m.top.id, score: m.score, margin: m.margin, slots: m.S, fact: m.top };
   }

@@ -136,13 +136,13 @@ export function nowCard(m, P, nowS, bot) {
   const news = newsNear(m, P), phase = news || { pre: 'Waiting for London', open: 'Watching for a setup', late: 'No new LIT entries', close: 'Flat by the close' }[P.phase] || '';
   return { title, sub: j(hol || phase, px, old), tone: a.n != null && a.of && a.n < a.of ? 'warn' : 'ok' };
 }
-/** a high-impact news release today within the next hour (or the last 10 minutes): the bots stand aside around these (ren-live brief) */
+/** a high-impact news release today within the next hour (or the last 10 minutes): a big move can come, the bots trade through it (ren-live brief) */
 function newsNear(m, P) {
   for (const e of (m && Array.isArray(m.events) ? m.events : [])) {
     const t = /^(\d{1,2}):(\d{2})$/.exec(String(e && e.time || ''));
     if (!e || e.kind !== 'news' || e.date !== P.ymd || !t) continue;
     const d = Number(t[1]) * 60 + Number(t[2]) - P.min;
-    if (d >= -10 && d <= 60) return `${String(e.title).replace(/\s*\(.*\)$/, '').replace(/ \+ projections/, '')} at ${e.at || e.time} · bots stand aside`;
+    if (d >= -10 && d <= 60) return `${String(e.title).replace(/\s*\(.*\)$/, '').replace(/ \+ projections/, '')} at ${e.at || e.time} · bots trade through it`;
   }
   return '';
 }

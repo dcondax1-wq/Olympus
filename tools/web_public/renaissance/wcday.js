@@ -181,7 +181,7 @@ function schedule(day, T, it) {
   }
   const rb = ribbon(day, T, rows); p.appendChild(rb);
   if (rb.querySelector('.rb-it.tk:not(.done)')) p.appendChild(h('p', { class: 'rb-tip', text: 'Swipe right when done, left for tomorrow.' }));
-  if (rows.some((x) => x.kind === 'econ')) p.appendChild(h('p', { class: 'wc-src', text: 'News rows: the bots\' high-impact calendar (nq/news_week.json), in your phone\'s time. The bots stand aside around them.' }));
+  if (rows.some((x) => x.kind === 'econ')) p.appendChild(h('p', { class: 'wc-src', text: 'News rows: the bots\' high-impact calendar (nq/news_week.json), in your phone\'s time. The bots trade through them with their normal stop.' }));
   p.appendChild(foot());
   p.appendChild(botsBlock(day, T));
   return p;
