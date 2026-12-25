@@ -8,7 +8,7 @@
 import * as C from './plancore.js?v=6';
 import { A, h, clear, now, save, commit, snap, sheet, closeSheet, closeAll, repaintSheet, toast, icon, ico, btn, field, select, openTask, toggleDone, quickAdd,
   wcPanel, wcCheck, wcNum, wcBar, wcProg, wcChip, wcBtn, wcEmpty, wcMore, wcStrip, textSheet, CAT_ICON, catColor, whereOf } from './planui.js?v=8';
-import { itemsFor, openItem, openEvent } from './plancal.js?v=9';
+import { itemsFor, openItem, openEvent } from './plancal.js?v=10';
 
 const md = (d) => `${C.WD[C.dow(d)]}, ${C.MON[Number(d.slice(5, 7)) - 1]} ${Number(d.slice(8))}`;   // 'Mon, Jan 20'
 const lines = (s) => String(s || '').split('\n').map((x) => x.replace(/^\s*[-•*]\s*/, '').trim()).filter(Boolean);

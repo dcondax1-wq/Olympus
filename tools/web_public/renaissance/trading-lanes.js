@@ -5,8 +5,8 @@
  *   aliveOf(clocks, now)        -> { head, sub, big, unit, lvl, note } : the countdown's words. States facts and dates only: it never tells him to do anything.
  *   lanesOf(m, board, now)      -> [{ key, name, room, toGo, goal, at (0..1 between floor and goal), profit, asOf }] : live numbers, else the PC's last report, dated
  * Pure parts run in node (tests/test_ren_trading.py). Text only. */
-import { etParts, usd0 } from './home8.js?v=7';
-import { SHUT, dayWord as dayComma } from './nqline.js?v=3';
+import { etParts, usd0 } from './home8.js?v=8';
+import { SHUT, dayWord as dayComma } from './nqline.js?v=4';
 
 const dayWord = (d) => dayComma(d).replace(',', '');      // 'Mon Dec 28', as on every home screen
 

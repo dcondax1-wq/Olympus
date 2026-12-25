@@ -5,7 +5,7 @@
 //   restOf(state, days, nowS)          -> { P, back, market }
 //   heroAt(H, R) / todoAt(td, R, ok)   -> the desk's own models with the resting words (pure; a demo is never touched)
 // Loaded after the page (nq/index.html); it sends nothing.
-import { marketOf, offUntil, pauseOf } from '../renaissance/nqline.js?v=3';
+import { marketOf, offUntil, pauseOf } from '../renaissance/nqline.js?v=4';
 
 const arr = (x) => (Array.isArray(x) ? x : []), str = (x) => (typeof x === 'string' ? x : '');
 export function restOf(state, days, nowS) { return { P: pauseOf({}, state, nowS), back: offUntil(days, nowS), market: marketOf(nowS) }; }

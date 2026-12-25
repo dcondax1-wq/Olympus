@@ -8,7 +8,7 @@
  * News, Google and fixed hours are read only and never move. Storage only through planui commit(): every change can be undone. */
 import * as C from './plancore.js?v=6';
 import { A, h, now, commit, snap, sheet, closeAll, toast, icon, toggleDone, wcCheck, wcBtn, CAT_ICON, catColor, whereOf } from './planui.js?v=8';
-import { openItem } from './plancal.js?v=9';
+import { openItem } from './plancal.js?v=10';
 
 const STEP = 15, MINH = 46, GAP = 4;
 export const endOf = (x) => { const s = C.toMin(x.start), e = x.end ? C.toMin(x.end) : s + 30; return e > s ? e : s + 30; };

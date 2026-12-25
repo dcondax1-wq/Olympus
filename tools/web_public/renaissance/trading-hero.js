@@ -6,8 +6,8 @@
  *   readOf(bars, i)     -> { px, at, day, pts } : what the finger is on: price, time, points from the session's first price
  *   drawHero(m, file, now), wireRidge() : the page. Drag along the ridge (or arrow keys): the big number becomes that minute. Text only.
  * Moves: the glass (a muted loop) and, while the market trades, the newest pin breathes. The ridge is uncovered once per app open. */
-import { etParts } from './home8.js?v=7';
-import { barsOf, priceOf, wordsOf, marketOf, dayWord, clock } from './nqline.js?v=3';
+import { etParts } from './home8.js?v=8';
+import { barsOf, priceOf, wordsOf, marketOf, dayWord, clock } from './nqline.js?v=4';
 
 const CAM = { p: [9.6, 135, -112], r: [0.99614396, 0, 0.08773378], u: [-0.06815698, 0.62967167, 0.77386576], f: [-0.05524348, -0.77686137, 0.62724363], focal: 804.8539, cx: 201, cy: 347 };   // hs_trading.py prints these
 const IW = 402, IH = 620, COLS = 78, HALF = 0.468, GLASS = 0.66, RIDGE = 2.3, REACH = 25;

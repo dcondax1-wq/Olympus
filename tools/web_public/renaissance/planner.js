@@ -12,12 +12,12 @@ import * as C from './plancore.js?v=6';
 import * as F from './fincore.js?v=1';
 import { A, h, $, clear, now, load, save, backup, commit, snap, btn, iconBtn, field, select, seg, sheet, closeSheet, closeAll, toast, icon, ico, quickAdd, savedEl, savedNote, localEpoch, openTask, publishToday, undoLast, undoTop,
   wcPanel, wcBtn, wcEmpty, textSheet, lsGet } from './planui.js?v=8';
-import { renderCal, openEvent, openItem } from './plancal.js?v=9';
+import { renderCal, openEvent, openItem } from './plancal.js?v=10';
 import { renderProjects, openGoal, openProject } from './plangoal.js?v=8';
 import { renderFocus, renderHabits, renderReview, tick, focusTask } from './planlife.js?v=8';
-import { renderWeekly, addWeeklyGoal, editPriorities, addWin, addWaiting, addTaskSheet, editWin, editWaiting } from './wcweek.js?v=7';
-import { renderDaily } from './wcday.js?v=11';
-import { gestures, arm } from './wcgest.js?v=2';
+import { renderWeekly, addWeeklyGoal, editPriorities, addWin, addWaiting, addTaskSheet, editWin, editWaiting } from './wcweek.js?v=8';
+import { renderDaily } from './wcday.js?v=12';
+import { gestures, arm } from './wcgest.js?v=3';
 
 /* ------------------------------------------------------------------ routes */
 const MAIN = {
@@ -74,7 +74,7 @@ A.go = go;
 const MODS = {}, LOADED = {};
 /* plain quoted URLs, so tools/bump_versions.py bumps them together with the static imports of the same files (wcmore.js / wcgoals.js import
    './wctasks.js?v=N'): ONE tag per module, else a phone keeps an old copy or loads a second one (night 12-17) */
-const MOD_URL = { 'wctasks.js': './wctasks.js?v=6', 'wcgoals.js': './wcgoals.js?v=6', 'wcmore.js': './wcmore.js?v=7' };
+const MOD_URL = { 'wctasks.js': './wctasks.js?v=6', 'wcgoals.js': './wcgoals.js?v=6', 'wcmore.js': './wcmore.js?v=8' };
 function mod(name) {
   if (!MODS[name]) MODS[name] = import(MOD_URL[name]).then((m) => { LOADED[name] = m; return m; }).catch((e) => { LOADED[name] = null; console.warn('Planner: ' + name + ' did not load', e); return null; });
   return MODS[name];

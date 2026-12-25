@@ -156,7 +156,7 @@ const OTHER = [
   [/ who (reports|report|is reporting|goes) (first|next|soonest) | (first|next) (company |one )?to report /, 'who reports next'],
   [/ (pay|paid|put) (me |us )?(up ?front|down) .*(starter|site|website|start) | (up ?front|down payment) (on|for) (a |the )?(starter|site|website) /, 'whats the deposit'],
   [/ (the |\$)?149 (a month |per month |monthly )?(plan|option|deal|one|month) | whats (the )?\$?149 /, 'no upfront option'],
-  [/ (if|when) (the )?(market|markets|things|it) (\w+ )?(suck|sucks|tank|tanks|crash|crashes|goes bad|turns bad|go bad|is bad|gets bad|stinks) /, 'whats the bad case'],
+  [/^(?!.* (?:chances?|odds|ods|likely|atlas|zlarior|rapids?|50k|25k) ).* (if|when) (the )?(market|markets|things|it) (\w+ )?(suck|sucks|tank|tanks|crash|crashes|goes bad|turns bad|go bad|is bad|gets bad|stinks) /, 'whats the bad case'],
   [/ (more|heavier) (buying|buyers) (or|than|vs) (selling|sellers) | (more|heavier) (selling|sellers) (or|than|vs) (buying|buyers) | (what|whats|how) (was |is |did )?(the )?(cumulative )?delta (last|yesterday|look|do|for|on|in|session)/, 'who was in control'],
 ];
 const NOT_OTHER = / (test|tested|page|remind|add|why|explain|mean|means) /;
@@ -220,7 +220,7 @@ export function kindOf(text) {
 /* ================================================================ the guard */
 const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
 const TOPICS = [
-  ['rates', / (yields?|treasur\w*|tbill|curve|interest rates?|fed|fomc|powell) | \d+ (?:year|month) /, /yield|treasur|curve|\bfed\b|fomc|rate|%|basis/i],
+  ['rates', / (yields?|treasur\w*|tbill|curve|interest rates?|fed|fomc|powell) | \d+ (?:year|month) (?!vix)/, /yield|treasur|curve|\bfed\b|fomc|rate|%|basis|VIX/i],
   ['inflation', / (cpi|inflation|ppi) /, /cpi|inflation|ppi|prices|basis|breakeven/i], ['jobs', / (nfp|payrolls?|unemployment|jobless|jobs) /, /payroll|unemploy|jobs?\b|jobless|nfp|farm/i], ['vix', / (vix|vxn) /, /vix|vxn|volatil/i], ['gamma', / (gamma|gex) /, /gamma|dealer/i],
   ['kalshi', / kalshi /, /kalshi|clock bet/i], ['leads', / leads? /, /lead|business|call/i], ['agency', / (websites?|sites?|clients?) /, /site|client|agency|package|lead|page|olympus|deposit|a month/i], ['earnings', / earnings /, /earning|report|nq/i], ['bills', / bills? /, /bill|due|\$|treasur|yield|%/i], ['dentist', / (dentist|doctor|barber|haircut|appointment|flight) /, null], ['tax', / tax(es)? /, /tax/i],
 ];

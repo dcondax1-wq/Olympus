@@ -1518,10 +1518,10 @@ ready.vault = Promise.all([load('obsidian', './obsidian.js', (m) => typeof m.cre
     addTodos: (list) => { let n = 0; for (const t of list || []) if (assistant && assistant.addTodo) { assistant.addTodo(t); n++; } return n; },       // "pull my tasks from Obsidian" (memory.js; asks first)
     todos: () => (assistant ? assistant.todos() : []) }); } return vault; }).catch(() => null);
 // the business answers (biz.js, day-jarvis 2026-11-20): accounts, trades, room, payout, news, to-do, Kalshi from the real feeds, before the brain
-ready.biz = load('biz', './biz.js?v=b19', (m) => typeof m.ask === 'function' && typeof m.match === 'function');
+ready.biz = load('biz', './biz.js?v=b20', (m) => typeof m.ask === 'function' && typeof m.match === 'function');
 // the dashboards' answers (night-jarvis 2026-12-13, answers.js): the same files Trading / MFFU / Planner / Agency / Money read, the exact number
 // and a one-tap "Open <page>" link, asked FIRST for what they own; unsure = the search index's top hits instead of "I don't know"
-ready.answers = load('answers', './answers.js?v=17', (m) => typeof m.createAnswers === 'function');
+ready.answers = load('answers', './answers.js?v=18', (m) => typeof m.createAnswers === 'function');
 let jAns = null;
 // the Planner's day through Jarvis's own reader (data.js plannerDay: its 'planner.today.v1' summary when it is today's, else what the Planner
 // saved / synced), so "what's on today" says the same day whichever of answers.js and the brain answers
@@ -3927,7 +3927,7 @@ if ('serviceWorker' in navigator) {
 <script type="module" src="./portal.js?v=p4"></script>
 <script src="./welcome.js?v=w3" defer></script>
 <script type="module" src="./transitions.js?v=t10"></script>
-<script type="module" src="./briefing.js?v=r3"></script>
+<script type="module" src="./briefing.js?v=r4"></script>
 <script src="../olympus/zeus_core.js?v=24" defer></script>
 <script src="../olympus/doors.js?v=d16" defer></script>
 <script type="module" src="./home-cards.js?v=hc4"></script>
