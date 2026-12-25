@@ -142,7 +142,7 @@ check('e. the real modules all load (data, answers, biz, brain, assistant, tools
 r = await J5.ask('what is 12 times 7');
 check('e. the real brain answers a local question (the assistant\'s maths: no key, no network)', /84/.test(r.text) && r.src === 'brain', r);
 r = await J5.ask('open the planner');
-check('e. the real answers.js: "open the planner" -> the current Planner page', /renaissance\/planner\.html$/.test((r.links[0] || {}).href || ''), r);
+check('e. the real answers.js: "open the planner" -> the current Planner page', /renaissance\/planner\.html(#\w+)?$/.test((r.links[0] || {}).href || ''), r);
 check('e. the real connect.js (Phase 2) and fixit.js (Phase 3) load too', !!J5.connect && typeof J5.connect.ask === 'function' && !!J5.fixit && typeof J5.fixit.diagnose === 'function', { c: !!J5.connect, f: !!J5.fixit });
 
 // i. Phase 2 + 3 (owner 12-20 "Start phase 2 finish Jarvis"): fix-it mode first, then the new parts (each with where its numbers came from);

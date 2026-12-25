@@ -544,12 +544,13 @@ export function createAgent(opts) {
     const step = (s, page) => { const w = one(s, 120); if (!w || steps.indexOf(w) >= 0) return; steps.push(w); try { if (typeof x.onStep === 'function') x.onStep({ text: w, page: page || undefined }); } catch (_) { /* the page's own trouble */ } };
     try {
       let core = null; try { core = typeof o.getCore === 'function' && !x.bare ? await Promise.race([o.getCore(text), new Promise((ok) => setTimeout(() => ok(null), 3000))]) : null; } catch (_) { core = null; }
-      const coreText = cutTo(typeof core === 'string' ? core : isObj(core) ? str(core.text, 9000) : '', CORE_TOKENS), coreFrom = isObj(core) ? str(core.from, 160) : '';
+      const scrub = (t) => { try { return typeof o.scrub === 'function' ? String(o.scrub(t)) : t; } catch (_) { return ''; } };     // his Planner's own words (chain.js, brain.js planScrub): cut from all that leaves but his question
+      const coreText = scrub(cutTo(typeof core === 'string' ? core : isObj(core) ? str(core.text, 9000) : '', CORE_TOKENS)), coreFrom = isObj(core) ? str(core.from, 160) : '';
       const page = isObj(x.page) ? one(x.page.title || x.page.label || x.page.id, 80) : one(x.page, 80), when = et(now());
       let sys = `${SYSTEM}\n\nNOW: ${when}, ${new Date(now()).toLocaleDateString('en-US', { timeZone: 'America/New_York', month: 'long', day: 'numeric', year: 'numeric' })}.${page ? ` He is looking at the page "${page}".` : ''}${x.voice ? ' This is spoken aloud: at most 2 short sentences, no symbols.' : ''}\n\nFACTS${coreFrom ? ` (${coreFrom})` : ''}:\n${coreText || 'none loaded; say so if he asks about his numbers.'}`; if (x.bare) sys = `${SYSTEM}\n\nNOW: ${when}.`;
       const book = numberBook(); [coreText, text, SYSTEM.slice(SYSTEM.indexOf('Accounts:'))].forEach((s) => book.add(s));
       // the old turns, squeezed: the last few, his words and the answers' first lines
-      let hist = ''; for (const h of arr(x.history).slice(-8).reverse()) { if (!isObj(h) || h.private) continue; const s = `${h.role === 'user' ? 'He' : 'You'}: ${one(h.text || h.content, h.role === 'user' ? 200 : 300)}\n`; if (tokens(hist + s) > HIST_TOKENS) break; hist = s + hist; } book.add(hist);
+      let hist = ''; for (const h of arr(x.history).slice(-8).reverse()) { if (!isObj(h) || h.private) continue; const s = `${h.role === 'user' ? 'He' : 'You'}: ${one(h.text || h.content, h.role === 'user' ? 200 : 300)}\n`; if (tokens(hist + s) > HIST_TOKENS) break; hist = s + hist; } hist = scrub(hist); book.add(hist);
       const T = [{ user: (hist ? `Before this:\n${hist}\nNow he asks: ` : '') + text, images }], tl = x.bare ? { defs: [], find: () => null } : offer(text), about = HIS_RX.test(text) || HIS_RX.test(hist);
       const shown = [], toolText = [], froms = [], seen = {}, failed = new Set(), made = { in: 0, out: 0, calls: 0, est: 0 }; let links = [], visual = null, opened = null, cur = null, tries = 0, why = '', priv = false, usedData = false, rounds = 0, fixed = false, declined = 0;
       const strict = () => about || usedData, onWords = (s, done) => { try { if (typeof x.onWords === 'function') x.onWords({ text: s, done: !!done, private: priv }); } catch (_) { /* the page's own trouble */ } };
@@ -626,7 +627,7 @@ export function createAgent(opts) {
             priv = priv || asks.some((q) => q.r.private); pend = list.length ? { at: now(), list } : null; const q = words.join('\n'); return finish(q + (/\b(yes|no)\b/i.test(q) ? '' : ' Say yes or no.'), { pending: true, intent: list.length || own ? 'confirm' : 'memory_confirm' });
           }
           const share = Math.max(500, Math.floor(RESULT_CHARS * 2.2 / Math.max(2, calls.length)));
-          got.forEach((g, i) => { errors[i] = !!g.error; results[i] = g.hidden ? '[shown to him]' : g.error ? JSON.stringify({ error: g.error }) : short(JSON.stringify({ data: g.result == null ? {} : g.result }), Math.min(RESULT_CHARS, share)); });
+          got.forEach((g, i) => { errors[i] = !!g.error; results[i] = g.hidden ? '[shown to him]' : g.error ? JSON.stringify({ error: g.error }) : short(scrub(JSON.stringify({ data: g.result == null ? {} : g.result })), Math.min(RESULT_CHARS, share)); });
           rep.turn = trimTurn(rep.turn, calls.length, rep.calls.length); T.push({ fam: row.p, turn: rep.turn, calls, results, errors }); continue;
         }
         const words = tidy(rep.text) + (rep.cut ? ' …' : ''); if (!words.trim()) { if (shown.length) return finish(''); failed.add(mk(row)); continue; }

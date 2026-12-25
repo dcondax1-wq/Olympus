@@ -220,6 +220,7 @@ check('1. a broken event is skipped, a stream that stops half way is not an answ
   const reach = { createReachPack: () => ({ id: 'reach', defs: [{ name: 'read_dashboard', description: 'r', parameters: { type: 'object', properties: { name: { type: 'string' } } } }], pick: () => ['read_dashboard'], match: (t) => (/galaxy/.test(t) ? 'r_read' : null), ask: async () => ({ text: 'The galaxy has 412 tests.', links: [], from: 'Research galaxy' }), run: async () => ({ result: { tests: 412 }, steps: ['Read the Research galaxy'], from: 'Research galaxy' }) }) };
   st.setItem('jarvis.smart', JSON.stringify({ v: 2, on: true, provider: 'groq', keys: { groq: K.groq, gemini: K.gemini } }));
   const J = C.createJarvis({ storage: st, mods: { act, eyes, reach, visuals: { visualFor: async (q) => (/galaxy/.test(q) ? { kind: 'bars', title: 'Tests', unit: '', data: { items: [['a', 1]] }, from: 'x' } : null), followUps: () => ['What was rejected?'] } }, agentOpts: { fetch: async (u, x) => { const p = who(u), b = JSON.parse(x.body); log.push({ p, b }); const r = await reply(p, b); return Array.isArray(r) ? ok(say(p, r[0], r[1])) : ok(say(p, r)); } } }); await J.ready;
+  check('10b. J.due(): a list, even when the pack has none', Array.isArray(J.due()) && !J.due().length, J.due());
   let r = await J.ask('add milk to my list'); check('10b. act.js answers first and waits', r.src === 'act' && r.pending && !saved && !log.length, r); r = await J.ask('yes'); check('10b. his yes goes to act.js, once', saved === 1 && /Added/.test(r.text), [r, saved]);
   r = await J.ask('add a bill Zed Quarble 91.22 due friday'); await J.ask('yes'); await J.ask('note to self the gate code is 5512 Marrowby'); await J.ask('i work at Pinehollow Cafe saturday 9 to 5'); await J.ask('what do you think i should do tonight'); check('10b. what he told JARVIS is never history for the AI', log.length > 0 && !/Quarble|91\.22|Marrowby|Pinehollow/.test(JSON.stringify(log)), JSON.stringify(log[log.length - 1].b).slice(0, 1500));
   r = await J.ask('what is in the research galaxy'); check('10b. a page by name: reach.js, with its picture and next question', r.src === 'reach' && /412/.test(r.text) && r.visual && r.follow[0] === 'What was rejected?', r);
@@ -231,6 +232,54 @@ check('1. a broken event is skipped, a stream that stops half way is not an answ
   check('10b. not mistaken for an order', ['how do i put a stop on a chart', 'why did atlas close the trade', 'set a reminder for 5', 'open the payouts page', 'start the day', 'should i raise my prices'].every((q) => !C.isOrder(q)), ['how do i put a stop on a chart', 'why did atlas close the trade', 'set a reminder for 5', 'open the payouts page', 'start the day', 'should i raise my prices'].filter(C.isOrder));
   reply = () => 'Yes, guaranteed profit: trading will make you rich. Keep the rules.'; r = await J.ask('is trading going to make me rich'); check('10b. a promise of profit is cut', !/guaranteed profit|make you rich/.test(r.text), r);
   reply = () => 'You have 4,812 leads.'; r = await J.ask('tell me about my leads'); check('10b. an invented count of his is cut', !/4,812/.test(r.text), r);
+}
+/* ---- 10c. what never leaves the phone: made-up canary words of every kind, through the whole chain and through brain.js alone */
+{
+  const B = await import('../tools/web_public/jarvis/brain.js'), day = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+  const CANARY = { note: ['note to self the gate code is 5512 Marrowby', /Marrowby|5512/], shift: ['i work at Pinehollow Cafe saturday 9 to 5', /Pinehollow/], bill: ['my phone bill from Quarble is 91.22', /Quarble|91\.22/], birthday: ['birthday of Zelmira is march 3', /Zelmira/], reminder: ['remind me to call Ottoline at 5', /Ottoline/], contact: ["Bramwell's number is 555-013-4477", /Bramwell|4477/], address: ['i live at 48 Thistledown Lane', /Thistledown/], code: ['the wifi password is Kestrel77', /Kestrel77/], email: ['write to fennimore@example.test', /fennimore/], doctor: ['i have an appointment with Dr Vosk', /Vosk/], iban: ['my roth ira is at Larkmoor', /Larkmoor/], journal: ['journal felt like Umbrel today', /Umbrel/] };
+  const PLAN = { day, events: [{ title: 'Dinner with Hesperine', start: '23:58', end: '23:59' }], tasks: [{ title: 'Ship the Calloway prototype' }], projects: [{ name: 'Wrenfield launch' }] }, PRX = /Hesperine|Calloway|Wrenfield/;
+  const world = (extra) => { const st = mem(), log = []; st.setItem('jarvis.smart', JSON.stringify({ v: 2, on: true, provider: 'groq', keys: { groq: K.groq } })); st.setItem('planner.today.v1', JSON.stringify(PLAN)); st.setItem('ren.planner.tasks', JSON.stringify([{ id: 'a', text: 'Ship the Calloway prototype', done: false }])); Object.entries(extra || {}).forEach(([k, v]) => st.setItem(k, v));
+    const f = async (u, x) => { const p = who(u); log.push(x.body); return ok(say(p, 'Fine by me.')); }; return { st, log, f }; };
+  const facts = () => ({ now: Date.now(), market: { open: false, text: 'closed' }, live: null, kalshi: null, kalshiState: '', planner: { day, ev: PLAN.events, tasks: PLAN.tasks, projects: PLAN.projects }, apps: [] });
+  const data = { refresh: async () => null, getFacts: facts, refreshLive: async () => null, refreshKalshi: async () => null, kalshiView: () => null };
+  const mk2 = (W) => C.createJarvis({ storage: W.st, mods: { brain: B, agent: A, data }, agentOpts: { fetch: W.f } });
+  {
+    const W = world(), J = mk2(W); await J.ready; await J.ask('what do you think about discipline'); check('10c. the AI is really on in this world', W.log.length === 1, W.log.length);
+    for (const [k, [words]] of Object.entries(CANARY)) { await J.ask(words); await J.ask(/remind|note/.test(k) ? 'yes' : 'no'); }
+    const n = W.log.length; await J.ask('what do you think i should do tonight'); await J.ask('any advice for a calm week'); const all = W.log.join('\n');
+    check('10c. chain: the questions after them still reach the AI', W.log.length > n, [n, W.log.length]);
+    for (const [k, [, rx]] of Object.entries(CANARY)) check(`10c. chain: a private ${k} never reaches a provider, now or as history`, !rx.test(all), all.match(rx));
+    check('10c. chain: switch off (the default): no Planner title, event or project leaves', !PRX.test(all) && J.status().planToAi === false && /reads? my Planner/i.test(J.status().planLine), all.match(PRX));
+    let r = await J.ask('the vault code is 8841 Dunmarrow'); const m = W.log.length; check('10c. chain: private words nothing here understood: kept, and said so', /kept it here/.test(r.text) && r.private && /send it/.test(r.text), r);
+    r = await J.ask('send it'); check('10c. chain: "send it" sends that one message, once', W.log.length === m + 1 && /Dunmarrow/.test(W.log[m]) && r.private, [r, W.log.length - m]);
+    await J.ask('what do you think about patience'); check('10c. chain: and it is not in the talk after that', !/Dunmarrow/.test(W.log.slice(m + 1).join('')) && W.log.length > m + 1, W.log.length - m);
+    await J.ask('the vault code is 8841 Dunmarrow'); const z = W.log.length; await J.ask('what do you think about luck'); await J.ask('send it'); check('10c. chain: "send it" later on sends nothing old', !/Dunmarrow/.test(W.log.slice(z).join('')), W.log.length - z);
+  }
+  {
+    const W = world(), J = mk2(W); await J.ready; J.setPlanToAi(true); await J.ask('what do you think i should do today'); const all = W.log.join('\n'); check('10c. chain: switch on: his Planner goes along, bills still do not', PRX.test(all) && J.status().planToAi === true, all.slice(-1500));
+    J.setPlanToAi(false); const n = W.log.length; await J.ask('what do you think i should do today, really'); check('10c. chain: off again: only how many', W.log.length > n && !PRX.test(W.log.slice(n).join('')) && /1 open tasks/.test(W.log.slice(n).join('')), W.log.slice(n).join('').slice(-900));
+  }
+  for (const on of [false, true]) {
+    const W = world(on ? { 'jarvis.plan2ai': '1' } : {}), log = W.log, was = globalThis.fetch; globalThis.fetch = async (u, x) => { log.push(x.body); return { ok: true, status: 200, headers: new Headers(), json: async () => ({ choices: [{ message: { content: 'Fine by me.' } }] }) }; };
+    try {
+      const b = B.createBrain({ getFacts: facts, now: () => new Date(), storage: W.st, open() {}, autoOpen: false, fetch: globalThis.fetch, memory: { context: async () => ({ me: 'I like calm.\nmy rent is owed to Grubwick', notes: [{ title: 'Plan', snippet: 'the gate code is 7 Ferncastle' }, { title: 'Ideas', snippet: 'a calm morning' }] }) } });
+      await b.ask('should i take a walk'); for (const [words] of Object.values(CANARY)) await b.ask(words); await b.ask('should i take a longer walk'); const all = log.join('\n');
+      check(`10c. brain.js alone (switch ${on ? 'on' : 'off'}): it did ask the AI`, log.length >= 2, log.length);
+      check(`10c. brain.js alone (switch ${on ? 'on' : 'off'}): no canary in any request, note and memory lines too`, !Object.values(CANARY).some(([, rx]) => rx.test(all)) && !/Grubwick|Ferncastle/.test(all), Object.entries(CANARY).filter(([, [, rx]]) => rx.test(all)).map(([k]) => k));
+      check(`10c. brain.js alone: Planner words ${on ? 'go along, he said so' : 'stay here'}`, PRX.test(all) === on, all.match(PRX));
+    } finally { globalThis.fetch = was; }
+  }
+  check('10c. market words are not private', ['what are t-bills paying', 'explain the 10 year note', 'how is atlas doing', 'odds on the 50k', 'when is cpi', 'write me a rap about nq', 'who works the hardest'].every((q) => !B.looksPrivate(q)), ['what are t-bills paying', 'explain the 10 year note', 'how is atlas doing', 'odds on the 50k', 'when is cpi', 'write me a rap about nq', 'who works the hardest'].filter(B.looksPrivate));
+}
+/* ---- 10d. exact and on the phone, key or no key: maths, accounts that are not here, two in one, follow-ups */
+{
+  const at = Date.UTC(2026, 11, 25, 21), eq = (n, a, b) => check(`10d. ${n}`, a === b, [a, b]), has = (n, a, rx) => check(`10d. ${n}`, rx.test(a), a);
+  has('3 MNQ, 40 points = $240', C.quickMaths('3 mnq 40 points how much is that'), /\$240\b/); has('40 points on 3 MNQ, the other way round', C.quickMaths('how much is 40 points on 3 mnq'), /\$240\b/); has('1 NQ, 8 ticks = $40', C.quickMaths('whats 1 nq 8 ticks worth'), /\$40\b/); eq('a size with no question is not maths', C.quickMaths('atlas took 3 mnq for 40 points'), '');
+  has('days to Jan 5', C.quickMaths('how many days til jan 5', at), /^11 days, to Tuesday, January 5/); has('late evening in New York is still that day', C.quickMaths('how many days until january 5', Date.UTC(2026, 11, 26, 3)), /^11 days/); eq('no date, no answer', C.quickMaths('how many days until payout', at), '');
+  for (const q of ['whats my roth ira balance', 'how much is in the lucid account', 'whats rapid 4 at', 'how much did atlas make in 2019', 'whats the balance on my 150k', 'how many twitter followers do i have']) check(`10d. not here: "${q}"`, !!C.notMine(q), q);
+  for (const q of ['whats the balance on my 50k', 'how is rapid 2', 'how is the rapid 25k', 'whats rapid 1 at', 'how much does a 150k cost', 'how did lit do in 2023', 'how much would a 100k pay', 'how do i get to 100k a month', 'how much did atlas make this week', 'how much is in the tax bucket']) eq(`not mistaken for a missing account: "${q}"`, C.notMine(q), '');
+  eq('and the 25k?', C.followUp('and the other 25k?', 'how is atlas doing'), 'how is the other 25k doing'); eq('what about the 50k', C.followUp('what about the 50k', 'odds on atlas'), 'odds on the 50k'); eq('it = the last subject', C.followUp('how much does it move us', 'when is cpi'), 'how much does cpi move us'); eq('a new question is not a follow-up', C.followUp('when is nfp', 'when is cpi'), ''); eq('nothing before it', C.followUp('and the 50k?', ''), '');
+  check('10d. two in one', JSON.stringify(C.twoIn('when is cpi and when is nfp')) === '["when is cpi","when is nfp"]' && !C.twoIn('explain the vix to me and what it is now') && !C.twoIn('remind me to call and what time is it') && !C.twoIn('risk and reward'), C.twoIn('when is cpi and when is nfp'));
 }
 /* ---- 11. the file itself */
 {
