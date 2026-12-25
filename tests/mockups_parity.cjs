@@ -38,6 +38,12 @@ if (part === 0) {                                                      // the pa
   const bot = all.map((q) => q.when).join('\n') + JSON.stringify(doc.say) + JSON.stringify(doc.next.notes);
   R.push(['no advice, no other bot, no jargon', !/\byou should|\bwe recommend|\bbuy now|\bsell now|BLITZ|CISD|divergence|inducement/i.test(bot), (bot.match(/.{30}(you should|BLITZ|CISD|divergence|inducement).{20}/i) || [])[0]]);
   R.push(['a plan with a price shows $ first', all.filter((q) => q.state === 'on' || q.state === 'waiting').every((q) => /^(About )?\$|^No trade/.test(q.when) || q.code === 'be'), (all.find((q) => (q.state === 'on' || q.state === 'waiting') && !/^(About )?\$|^No trade/.test(q.when) && q.code !== 'be') || {}).when]);
+  const plain = all.filter((q) => q.odds);
+  R.push(['both roads: every live plan has its odds and $ at the size, a refused one has neither', plain.length > 50 && all.every((q) => (q.state === 'cancelled' || q.code === 'deep' || q.code === 'nogoal') ? !q.odds && !q.size : q.odds && q.odds.ok && q.odds.won === q.hist.won && q.odds.n === q.hist.n && q.odds.per1 === q.hist.avgR && (!q.size || (q.size.q >= 1 && q.size.risk >= 0 && q.size.win > 0)))]);
+  const few = JSON.parse(JSON.stringify(doc)); Object.values(few.hist).forEach((h) => { h.n = 29; });
+  R.push(['under 30 past cases: "Too few to say.", no odds', P.open(few, st).next().mock.every((m) => m.odds.ok === false && m.odds.won === null && m.odds.per1 === null && m.odds.text === 'Too few to say.')]);
+  const sz = d.sizes.find((v) => { const e = 20000, m = { id: 'x', kind: 'sr', side: 'long', name: 'x', px: e, steps: [{ t: 1, s: 'on', c: 'on', e, st: e - v[0], tg: e + v[1] }] }; const q = P.at(m, 1, doc, doc.hist).size; return (q ? q.q : 0) !== v[2]; });
+  R.push([`the size is the engine's own (${d.sizes.length} cases)`, d.sizes.length > 100 && !sz, sz]);
   const nx = p.next(), day0 = Object.keys(d.days).sort().pop(), x = d.days[day0], sh = nx.opens - x.bars[0][0];
   R.push(['2-3 scenarios for the next session, each with its record', nx.mock.length >= 2 && nx.mock.length <= 3 && nx.mock.every((m) => m.hist.n > 0 && m.hist.note), nx.mock.length]);
   R.push(['live before the open = the scenarios; a session later = nothing old', p.live([], { now }).mock.length === nx.mock.length && p.live([], { now: nx.opens + 90000 }).late === true && p.live([], { now: nx.opens + 90000 }).mock.length === 0]);

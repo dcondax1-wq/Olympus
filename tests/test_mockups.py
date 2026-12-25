@@ -112,7 +112,7 @@ def main():
         with tempfile.TemporaryDirectory() as tmp:
             f = os.path.join(tmp, "par.json")
             with open(f, "w", encoding="utf-8") as fh:
-                json.dump({"typ": TYP, "days": out}, fh)
+                json.dump({"typ": TYP, "days": out, "sizes": [[r / 4, g / 4, B.ref_qty(r / 4, g / 4)] for r in range(24, 321, 7) for g in (int(r * 1.5), r * 2, r * 5, r * 8)]}, fh)
             run = lambda p: subprocess.run(["node", os.path.join(ROOT, "tests", "mockups_parity.cjs"), f, str(p), "3"], capture_output=True, text=True, encoding="utf-8", timeout=240)
             with ThreadPoolExecutor(3) as ex:
                 for p, r in enumerate(ex.map(run, range(3))):
@@ -129,6 +129,7 @@ def main():
     check(f"mockups.json is small ({len(s.encode()) // 1024} KB, limit 150)", len(s.encode()) <= 150 * 1024)
     low = s.lower()
     check("no other bot, no account or person in it", not [w for w in ("blitz", "poseidon", "account_id", "@", "mffu", "zlarior") if w in low], [w for w in ("blitz", "poseidon", "account_id", "@", "mffu", "zlarior") if w in low])
+    check("the size table is the engine's own today", doc["size"] == B.ref_size(), doc["size"])
     keep = [d for d in doc["days"] if d in py]
     same = B.run_days(d5, d1, keep, doc["typ0"]) if keep else {}
     check(f"the file holds what the builder gives today ({len(keep)} days)", keep and all(doc["days"][d] == same[d] for d in keep), [d for d in keep if doc["days"][d] != same[d]][:3])

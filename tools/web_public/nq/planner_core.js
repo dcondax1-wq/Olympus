@@ -57,11 +57,25 @@
     const z = S[S.length - 1], plan = [...S].reverse().find((q) => q.e != null) || {}, dr = m.side === 'long' ? 1 : -1;
     const risk = z.risk != null ? z.risk : plan.e != null && (plan.e - plan.st) * dr > 0 ? riskUsd((plan.e - plan.st) * dr) : 0;
     const win = plan.tg != null ? winUsd((plan.tg - plan.e) * dr) : null, on = S.find((q) => q.s === 'on'), end = ['won', 'lost', 'cancelled'].includes(z.s);
-    const r0 = on || plan, rk = r0.e != null ? riskUsd((r0.e - r0.st) * dr) : 0;
+    const r0 = on || plan, refused = z.s === 'cancelled' || z.c === 'deep' || z.c === 'nogoal', rk = r0.e != null ? riskUsd((r0.e - r0.st) * dr) : 0;
     return { id: m.id, bot: 'ATLAS', kind: m.kind, side: m.side, state: z.s, code: z.c, level: m.name, px: z.px != null ? z.px : m.px, when: say(doc.say[z.c] || '', m, z, risk, win, doc.max_risk),
       entry: plan.e != null ? plan.e : null, stop: plan.st != null ? plan.st : null, target: plan.tg != null ? plan.tg : null, r: win != null && rk > 0 ? Math.round(win / rk * 10) / 10 : null, risk, win,
-      usd: z.usd != null ? z.usd : null, x: z.x != null ? z.x : null, hist: histOf(hist, m.kind), about: !!m.about || z.s === 'waiting' || /\.(near|touch|swept)$/.test(z.c), t0: S[0].t, since: z.t,
+      usd: z.usd != null ? z.usd : null, x: z.x != null ? z.x : null, hist: histOf(hist, m.kind), odds: refused ? null : oddsOf(hist, m.kind), size: refused ? null : sizeOf(doc.size, r0, dr), about: !!m.about || z.s === 'waiting' || /\.(near|touch|swept)$/.test(z.c), t0: S[0].t, since: z.t,
       tOn: on ? on.t : null, tEnd: end ? z.t : null, steps: S.map((q) => ({ t: q.t, state: q.s, code: q.c })) };
+  }
+  /** both roads: how often this setup won in our own record (costs in), and what $1 risked made on average. Under 30 past cases: no odds. */
+  function oddsOf(H, k) {
+    const h = H && H[k], n = h ? h.n : 0;
+    return n < 30 ? { ok: false, won: null, n, per1: null, text: 'Too few to say.' }
+      : { ok: true, won: h.won, n, per1: h.avgR, text: `Won ${h.won} of ${n}. ${Math.abs(h.avgR) < 0.005 ? 'Each $1 risked made about $0' : `Each $1 risked ${h.avgR > 0 ? 'made' : 'lost'} ${Math.round(Math.abs(h.avgR) * 100)} cents`} on average, after costs.` };
+  }
+  /** $ at the bot's own size on the file's named example account (never a real one). null = the size rule would skip it */
+  function sizeOf(S, p, dr) {
+    if (!S || p.e == null || p.tg == null) return null;
+    const pts = (p.e - p.st) * dr, goal = (p.tg - p.e) * dr, row = pts > 0 && S.q.find((x) => pts <= x[0]);
+    if (!row) return null;
+    const q = Math.min(row[1], Math.floor(S.max_win / (goal * PV - COMM)));
+    return q < 1 ? null : { q, label: S.label, risk: usd0(q * ((pts + TICK) * PV + COMM)), win: usd0(q * (goal * PV - COMM)) };
   }
   const histOf = (H, k) => { const h = H && H[k]; return h && h.n ? { n: h.n, won: h.won, avgR: h.avgR, avg: h.avg, since: h.since, h1: h.h1, h2: h.h2, old: h.old, note: h.note } : null; };
 

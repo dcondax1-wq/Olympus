@@ -703,6 +703,30 @@ def hist_words(h):
     return a
 
 
+def ref_qty(risk, tgt=None):
+    """Micros the bot's own size rule (engine/account_b.qty) gives on a NEW funded Builder 25K, nothing made or lost yet. The real accounts'
+    room is private and moves every day, so the public drawing uses this one named case and never a real account."""
+    from engine import account_b as AB
+    spec = AB.normalize({"account": "SIM", "plan": "builder25k", "stage": "funded", "funded_start": "2026-01-01"})
+    if spec["problem"]:
+        raise ValueError(spec["problem"])
+    return int(AB.qty(spec, {"risk_pts": risk, "tgt_pts": tgt}, {"room": float(spec["rules"]["mll"]), "cum": 0.0, "locked": False, "loss_streak": 0})["qty"])
+
+
+def ref_size():
+    """ref_qty as a small table for the page: [[risk points up to, micros]...], and the most one win may pay (it lowers the micros)."""
+    from engine import account_b as AB
+    spec = AB.normalize({"account": "SIM", "plan": "builder25k", "stage": "funded", "funded_start": "2026-01-01"})
+    out = []
+    for k in range(int(6 / TICK), int(MAXR / TICK) + 1):
+        q = ref_qty(k * TICK)
+        if out and out[-1][1] == q:
+            out[-1][0] = k * TICK
+        else:
+            out.append([k * TICK, q])
+    return {"label": "a new funded 25K", "q": out, "max_win": float(AB.funded_cfg(spec)["funded"]["max_win"])}
+
+
 def usual(rows, until="9999"):
     R = [x[1] for x in rows if x[0] <= until][-TYP_N:]
     return r2(statistics.median(R)) if R else 30.0
@@ -885,6 +909,7 @@ def main(argv=None):
            "kinds": {k: {"name": KIND[k], "hours": HOURS[k]} for k in KIND}, "max_risk": risk_usd(MAXR), "say": SAY,
            "hist0": {k: record(v, before) for k, v in H.items()}, "hist": {k: record(v) for k, v in H.items()}, "days": R}
     doc["typ0"] = typ0
+    doc["size"] = ref_size()
     doc["next"] = build_next(d5, H, a.now or time.time())
     if a.print:
         print(json.dumps(R, indent=0)[:12000])

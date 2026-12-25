@@ -21,6 +21,11 @@ P.badge(now)                  // "Mock-up. Trading is off." while the pause is o
 A mock: `id, kind (sr|macd|ema), side, state (waiting|close|on|won|lost|cancelled), level, px, when (the sentence), entry, stop, target,
 r, risk $, win $, usd (at the end), hist {n, won, avg, since, h1, h2, old, note}, about, tOn, tEnd, steps`.
 
+- Two roads, never one line to the target: `odds {ok, won, n, per1, text}` = this setup's own record, costs in (`per1` = $ made per $1 risked).
+  `ok: false` (under 30 cases) = show `text` ("Too few to say."), draw no odds. The odds belong to the setup, not to this one plan.
+- `size {q, label, risk, win}` = $ at the bot's own size rule on `label` ("a new funded 25K"): an example, say the label. Real accounts differ
+  with their room, which is private. `null` = the size rule would skip it. `risk` / `win` on the mock itself stay for 1 micro.
+- A refused plan (`cancelled`, `deep`, `nogoal`) has `odds: null` and `size: null`: draw no roads.
 - `about: true` = estimated numbers (the dip has not finished): draw a zone. False = the real plan.
 - Key a drawing by day + id: ids repeat across days.
 - On live data show `src` ("from last night's numbers"). `late: true` = the file is a session old: draw nothing, say it waits for tonight's file.
