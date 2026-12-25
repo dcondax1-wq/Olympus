@@ -9,7 +9,7 @@
  * team wave 12-25 (t-hubs-a): the storm is a real volume now: light is marched through 3D cloud inside the glass (its own shadow, a silver
  * edge toward the moon, lightning from within), the glass bends the room's light, and the orb stands on black wet stone that mirrors it. */
 import { boot, maybe, put, H, THREE } from './hubs.js?v=8';
-import { GLSL, NOISE, noiseTile, WVERT, lines, segs, filmed, sheet } from './filmkit.js?v=1';
+import { GLSL, NOISE, noiseTile, WVERT, lines, segs, filmed, sheet } from './filmkit.js?v=2';
 
 /* ---- day-1220: the sheet's extras (vol.json). Text only: every value goes in with textContent / SVG attributes. */
 const DOC = document, SVGNS = ['http', '://www.w3.org/2000/svg'].join('');   // hub JS carries no literal web address (tests.test_data_hubs)

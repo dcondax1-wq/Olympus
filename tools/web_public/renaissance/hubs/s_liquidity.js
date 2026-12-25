@@ -13,7 +13,7 @@
  * room, bends light into caustics, ripples when price is near); when price has swept it the dish drains and stands empty. Price is a pearl
  * on the rod and lights the dishes near it. The particle pools, sparks and pulsing are gone. */
 import { boot, json, maybe, put, H, THREE } from './hubs.js?v=8';
-import { GLSL, NOISE, noiseTile, WVERT, polish, lines, segs, filmed, sheet } from './filmkit.js?v=1';
+import { GLSL, NOISE, noiseTile, WVERT, polish, lines, segs, filmed, sheet } from './filmkit.js?v=2';
 
 const esc = (x) => String(x == null ? '' : x).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 /* the session's phases (ET minutes, the session runs 18:00 -> 17:00) and their helix colours: Asia blue, London pink, New York ice */
