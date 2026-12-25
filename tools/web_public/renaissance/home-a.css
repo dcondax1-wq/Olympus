@@ -4,11 +4,12 @@ html[data-hs="home"] .hs :is(ul, li) { list-style: none; margin: 0; padding: 0; 
 .ha-sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .ha-i { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
 
-/* the summit: the picture is the top 70 % of the film's own frame, so it sits on the very pixels the film left */
-html[data-hs="home"] .hs-view { --hs-lift: -72px; background: #000; }
-html[data-hs="home"] .hs-view > * { height: 70%; object-position: 50% 0; }
-/* the words stand on the dark flank of the mountain, in both modes */
-html[data-hs="home"][data-hs] .hs-hero::after, html[data-hs="home"][data-scheme="light"] .hs-hero::after { display: block; height: 52%; background: linear-gradient(to bottom, transparent, rgba(0,0,0,.34) 34%, rgba(0,0,0,.62) 74%, #000); }
+/* the summit: the picture is the top 82 % of the film's own frame, so it sits on the very pixels the film left */
+html[data-hs="home"] .hs-view { --hs-lift: -132px; background: #000; }
+html[data-hs="home"] .hs-view > * { height: 82%; object-position: 50% 0; }
+/* dark only behind the words (a soft pool), so the pink snow stays lit left and right of them; the last strip melts into the page */
+html[data-hs="home"][data-hs] .hs-hero::after, html[data-hs="home"][data-scheme="light"] .hs-hero::after { display: block; height: 20%; background: linear-gradient(to bottom, transparent, rgba(0,0,0,.5) 55%, #000); }
+.hs-say::before { content: ""; position: absolute; z-index: -1; inset: -46px -70px -60px -90px; background: radial-gradient(closest-side, rgba(0,0,0,.74), rgba(0,0,0,.66) 45%, rgba(0,0,0,.34) 74%, transparent); pointer-events: none; }
 /* the film's own lettering, small */
 .hs-top h1.ha-name { font: 400 15px/1 var(--hs-disp); letter-spacing: .36em; }
 .hs-say .hs-line { max-width: 12em; }
@@ -32,6 +33,10 @@ html.ha-rest .hs-say, html.ha-rest .hs > :not(.hs-hero) { opacity: 0; transform:
 .ha-chart .ha-i { width: 20px; height: 20px; }
 .ha-res { padding: 10px var(--hs-gut) 60svh; }
 .ha-searching .ha-body { display: none; }
+/* the deadline and its date on one line at 402 px */
+.hs .hs-next { padding: 15px 14px 15px 16px; gap: 6px; }
+.hs-next .w-nt { font-size: 16.5px; letter-spacing: -.022em; }
+.hs-next .ha-i { width: 20px; height: 20px; }
 /* the bot light: one quiet line, not a pill */
 html[data-hs="home"] .ha-bot { min-height: 44px; margin: 6px var(--hs-gut) 0; }
 html[data-hs="home"] .ha-bot .bl-pill { min-height: 44px; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; color: var(--hs-ink2); font: 400 15px/1.3 var(--hs-font); }
@@ -42,7 +47,7 @@ html[data-hs="home"] .ha-bot .bl-pill .bl-w { font-weight: 500; }
 .hs-tile video { opacity: 0; transition: opacity .4s linear; }
 .hs-tile video.is-on { opacity: 1; }
 .hs-tile b { font-size: 20px; }
-.hs-tile span { font-size: 15px; }
+.hs-tile span { font-size: 15px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
 .hs-row > .ha-i { grid-column: 2; grid-row: 1 / span 2; width: 18px; height: 18px; color: var(--hs-ink3); }
 #haUpL em { white-space: pre-line; font-weight: 500; font-size: 15px; line-height: 1.4; }
@@ -63,7 +68,7 @@ html[data-hs="home"] .ha-bot .bl-pill .bl-w { font-weight: 500; }
 }
 @media (prefers-reduced-motion: reduce) { .hs-view, .hs-say, .hs > * { transition: none !important; } }
 
-/* light: the picture ends in a clean cut (kit), so the shade under the words stops short of black */
-html[data-hs="home"][data-scheme="light"] .hs-hero::after { background: linear-gradient(to bottom, transparent, rgba(0,0,0,.36) 34%, rgba(0,0,0,.66) 74%, rgba(0,0,0,.8)); }
+/* light: the picture ends in a clean cut (kit), so it stays lit to its edge */
+html[data-hs="home"][data-scheme="light"] .hs-hero::after { background: linear-gradient(to bottom, transparent, rgba(0,0,0,.45)); }
 .ha-body .hs-h a { min-width: 44px; min-height: 44px; }
 @media (max-width: 359px) { .ha-find { gap: 8px; } .hs .ha-chart { padding: 0 13px; gap: 6px; } .ha-find label { padding-left: 13px !important; padding-right: 6px !important; gap: 7px !important; } }

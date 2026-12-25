@@ -3,7 +3,7 @@
  * tiles (one video at a time), 'Since you last looked' and the folds with every page of rooms.js.
  * Text from data goes in as text only. window.WALLET keeps its shape for the tests and links: { ready, ids, card, open, close, state }. */
 import * as AG from './agencybotcore.js?v=1';
-import { marketOf, priceOf, dayWord } from './nqline.js';
+import { marketOf, priceOf } from './nqline.js';
 import { etParts } from './home8.js?v=7';
 
 const W = window, D = document, H = D.documentElement;
@@ -26,8 +26,11 @@ const priorities = () => { try { return M && REN().priorities ? REN().priorities
 const $0 = (v) => '$' + Math.round(v).toLocaleString('en-US');
 const n1 = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`;
 
-/** -> { t: the line, s: the detail, href, area: the card it belongs to, tone: '' | 'bad' | 'calm' } */
-function nowLine(m, tasks, bot) {
+/* 2026-12-28 -> Mon Dec 28 */
+const mdy = (ymd) => new Date(ymd + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' }).replace(',', '').replace(/ /g, '\u00a0');
+/** by = the owner to-do's own time for that day, '3:15 PM ET'
+    -> { t: the line, s: the detail, href, area: the card it belongs to, tone: '' | 'bad' | 'calm' } */
+function nowLine(m, tasks, bot, by) {
   const T = Array.isArray(tasks) ? tasks : [], B = bot || 'Zlarior';
   const task = () => { const x = T[0]; return { t: String(x.text), s: T.length > 1 ? `First of ${T.length} tasks for today` : 'Your task for today', href: 'planner.html#daily', area: 'planner', tone: '' }; };
   if (!m || !m.pc) return T.length ? task() : null;
@@ -42,8 +45,8 @@ function nowLine(m, tasks, bot) {
   if (k7 && k7.hard) {
     const days = Math.round((Date.parse(k7.hard + 'T12:00:00Z') - (num(m.now) || Date.now() / 1000) * 1000) / 864e5);
     if (days <= 4) {
-      const day = new Date(k7.hard + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'long', month: 'short', day: 'numeric' }), c = k7.due || k7.n;
-      return { t: `${n1(c, 'account')} need${c === 1 ? 's' : ''} a trade by ${day}`, s: !k7.on ? 'MFFU 7-day rule. Keep-alive is off' : pc.planned ? 'MFFU 7-day rule. The PC is off and must be on that day' : !(m.ops && m.ops.bot && m.ops.bot.ok) ? 'MFFU 7-day rule. The bot must be on that day' : 'MFFU 7-day rule. Keep-alive does it while the bot is on', href: 'mffu.html', area: 'trading', tone: '' };
+      const c = k7.due || k7.n;
+      return { t: `${n1(c, 'account')} need${c === 1 ? 's' : ''} a trade by ${mdy(k7.hard)}`, s: !k7.on ? 'Keep-alive is off.' : by ? `Needs the bot on before ${by}.` : 'Needs the bot on that day.', href: 'mffu.html', area: 'trading', tone: '' };
     }
   }
   if (T.length) return task();
@@ -68,7 +71,7 @@ function todayTasks(raw, day) {
 function sayLine(m, nowS, market) {
   const mk = market || { open: false, words: '' }, pc = (m && m.pc) || {}, a = (m && m.ops && m.ops.armed) || {}, up = m && m.today ? num(m.today.v) : null;
   const [why, back] = String(mk.words || '').split(/\.\s+/), re = back ? back.replace(/\.$/, '') + '.' : '';
-  const day = a.paused ? String(a.paused).replace(/^(\w{3}) /, '$1, ') : '';
+  const day = a.paused ? String(a.paused).replace(',', '') : '';
   if (pc.state === 'trade') return { t: 'A trade is on right now', s: up ? `${usd0(up, true)} so far today.` : 'Entry, stop and target are one tap away.' };
   const money = up ? (up > 0 ? `Up ${usd0(up)} today` : `Down ${usd0(-up)} today`) : '';
   if (!mk.open && why) return { t: money || 'The market is ' + why.charAt(0).toLowerCase() + why.slice(1), s: `${money ? 'The market is closed. ' : ''}${re}${day ? ` Your bots rest until ${day}.` : ''}`.trim() };
@@ -116,8 +119,9 @@ const META = {
   trading: { name: 'Trading', href: 'trading.html' }, data: { name: 'Data', href: 'data.html' }, jarvis: { name: 'JARVIS', href: 'more.html' },
   planner: { name: 'Planner', href: 'planner.html' }, money: { name: 'Money', href: 'money.html' }, agency: { name: 'Agency', href: 'agency.html' }, personal: { name: 'Personal', href: 'personal.html' },
 };
-const PIC = 1;                         /* the tile pictures' version (assets/hs-home-a-<id>.webp + .mp4) */
+const PIC = 2;                         /* the tile pictures' version (assets/hs-home-a-<id>.webp + .mp4) */
 let BARS = null;                       /* nq/dataroom.json: the last published NQ session */
+let TODO = [];                         /* business/decisions.json todo[]: only `what` and `by` are ever shown */
 let M = null, AGM = null, TASKS = plannerTasks();
 
 const roomOf = (id) => { const R = (W.OLY_ROOMS && W.OLY_ROOMS.rooms) || []; return R.find((r) => r.id === id) || { items: [] }; };
@@ -178,6 +182,10 @@ function dotLevel(id) {
   return 'none';
 }
 
+const daysTo = (ymd) => Math.round((Date.parse(ymd + 'T12:00:00Z') - Date.parse(etParts(Date.now() / 1000).ymd + 'T12:00:00Z')) / 864e5);
+/* the to-do that belongs to the 7-day deadline gives its time of day; without one no time is said */
+const k7By = () => { const h = M && M.k7 && M.k7.hard, x = h && TODO.find((o) => o.until === h && /before \d/.test(o.by || '')); return x ? /before (\d.*)$/.exec(x.by)[1] : ''; };
+const todoOpen = () => TODO.filter((o) => o.what && (!o.until || daysTo(o.until) >= 0) && !(M && M.k7 && o.until === M.k7.hard));
 const cap = (s) => { const t = String(s || ''); return t.charAt(0).toUpperCase() + t.slice(1); };
 /* the tile's ONE fact, in plain words, from the same band the wallet shows */
 function factOf(id) {
@@ -186,13 +194,15 @@ function factOf(id) {
     const a = (M.ops && M.ops.armed) || {}, v = M.today && num(M.today.v);
     if (M.pc.state === 'trade') return 'In a trade now';
     if (v) return usd0(v, true) + ' today';
+    if (M.k7 && M.k7.hard) { const d = daysTo(M.k7.hard); if (d >= 0 && d <= 7) return d === 0 ? 'Deadline today' : plural(d, 'day') + ' to the next deadline'; }
     if (a.paused) return 'Paused until ' + a.paused;
   }
   if (id === 'data') {
     const P = priceOf(M, BARS, Date.now() / 1000);
-    if (P.px != null) { const e = P.t ? etParts(P.t) : null; return 'NQ ' + P.px.toLocaleString('en-US', { maximumFractionDigits: 0 }) + (P.live || !e ? '' : ' ' + dayWord(e.ymd).replace(/^\w+, /, '')); }
+    if (P.px != null) { const e = P.t ? etParts(P.t) : null; return 'NQ ' + P.px.toLocaleString('en-US', { maximumFractionDigits: 0 }) + (P.live || !e ? '' : ', ' + mdy(e.ymd)); }
   }
-  if (id === 'jarvis') return 'Ask by voice or text';
+  if (id === 'jarvis') return 'What should I do today?';
+  if (id === 'planner') { const x = TASKS[0] ? TASKS[0].text : (todoOpen().find((o) => !/^until/.test(o.by)) || {}).what; if (x) return cap(x); }
   if (id === 'planner' && b.n && b.n !== '-' && b.n !== '0') return b.n + (b.n === '1' ? ' thing needs you' : ' things need you');
   if (id === 'money' && /^\$/.test(b.n) && b.live === 'to the first payout') return b.n + ' to a payout';
   return cap(b.live);
@@ -229,7 +239,7 @@ let slow = false;
 function render() {
   const nowS = Date.now() / 1000, say = sayLine(M, nowS, marketOf(nowS));
   put($('#haLine'), say.t); put($('#haSub'), say.s);
-  const x = nowLine(M, TASKS, (W.OLYMPUS_NAMES || {}).bot) || { t: slow ? 'No data yet' : 'Checking your day', s: slow ? 'It fills in when the phone is online' : 'Reading the latest report', href: 'trading.html', area: '', tone: 'calm' };
+  const x = nowLine(M, TASKS, (W.OLYMPUS_NAMES || {}).bot, k7By()) || { t: slow ? 'No data yet' : 'Checking your day', s: slow ? 'It fills in when the phone is online' : 'Reading the latest report', href: 'trading.html', area: '', tone: 'calm' };
   const a = $('#wnow'); a.setAttribute('href', x.href); a.dataset.area = x.area; a.dataset.tone = x.tone; put($('.w-nt', a), x.t); put($('.w-ns', a), x.s);
   IDS.forEach((id) => { const T = TILES[id]; if (!T) return; const f = factOf(id); put(T.f, f); T.a.setAttribute('aria-label', META[id].name + ': ' + f); });
   upcoming(x); changes();
@@ -237,13 +247,18 @@ function render() {
 /* what is next on the calendar: the model's own list (keep-alive, 7-day rule, big news) */
 let upSig = '';
 function upcoming(x) {
-  const L = ((M && M.events) || []).filter((e) => !(x.href === 'mffu.html' && /7-day rule/.test(e.title))).slice(0, 3), sig = JSON.stringify(L); if (sig === upSig) return; upSig = sig;
-  const box = $('#haUpL'); box.textContent = '';
-  L.forEach((e) => {
-    const own = e.kind !== 'news', ka = /^7-day keep-alive: (\d+)/.exec(e.title), t = ka ? 'Keep-alive trades' : String(e.title);
-    box.appendChild(row(own ? 'mffu.html' : 'hubs/calendar.html', t, ka ? `${plural(+ka[1], 'account')}, 1 micro each. Needs the bot on` : own ? 'MFFU rule' : 'Big news, New York time', `${/^To/.test(e.dayWord) ? e.dayWord : `${e.wd}, ${e.md}`}\n${e.at || ''}`));
-  });
-  $('#haUp').hidden = !L.length;
+  if (!M) return;
+  const y0 = etParts(Date.now() / 1000).ymd, MON = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
+  const L = (M.events || []).filter((e) => !(x.href === 'mffu.html' && /7-day rule/.test(e.title))).map((e) => {
+    const own = e.kind !== 'news', ka = /^7-day keep-alive: (\d+)/.exec(e.title);
+    return { d: e.date, t: ka ? 'Keep-alive trades' : String(e.title), s: ka ? `${plural(+ka[1], 'account')}, 1 micro each. Needs the bot on` : own ? 'MFFU rule' : 'Big news', at: e.at || '', href: own ? 'mffu.html' : 'hubs/calendar.html' }; });
+  todoOpen().forEach((o) => {        /* his own dated to-dos: 'Sun Jan 3, 11 AM ET' */
+    const q = /(\w{3}) (\d{1,2})(?:, (.*?))?(?: ET)?$/.exec(o.by || ''), mo = q ? MON.indexOf(q[1]) : -1; if (mo < 0) return;
+    let y = +y0.slice(0, 4), d = `${y}-${String(mo + 1).padStart(2, '0')}-${q[2].padStart(2, '0')}`; if (daysTo(d) < -180) { y += 1; d = y + d.slice(4); } if (daysTo(d) < 0) return;
+    L.push({ d, t: o.what, s: o.why || 'From your plan', at: (/^until/.test(o.by) ? 'until ' : '') + (q[3] || ''), href: '../business/plan.html#decide' }); });
+  const top = L.filter((e) => /^\d{4}-/.test(e.d || '')).sort((a, b) => a.d.localeCompare(b.d)).slice(0, 3), sig = JSON.stringify(top); if (sig === upSig) return; upSig = sig;
+  const box = $('#haUpL'); box.textContent = ''; top.forEach((e) => box.appendChild(row(e.href, e.t, e.s, `${mdy(e.d)}\n${e.at}`)));
+  $('#haUp').hidden = top.length < 2;
 }
 /* since you last looked: what he saw last time is kept on this phone; only real changes are said, three at most */
 const SEEN = 'oly.home.seen.v1'; let old = null, shown = false;
@@ -270,7 +285,7 @@ function changes() {
 /* ------------------------------------------------------------------ the pictures: the summit, then ONE tile alive at a time */
 function pictures() {
   const HS = W.HS, hero = $('#haHero'); if (!HS) return;
-  HS.view($('#haView'), { loop: 'assets/hs-home-a.mp4?v=1' });
+  HS.view($('#haView'), { loop: 'assets/hs-home-a.mp4?v=2' });
   if (HS.calm) return;
   const v = D.createElement('video'); v.muted = v.loop = v.playsInline = true; v.preload = 'auto'; v.tabIndex = -1; ['muted', 'playsinline', 'webkit-playsinline'].forEach((k) => v.setAttribute(k, '')); v.setAttribute('aria-hidden', 'true');
   v.addEventListener('playing', () => v.classList.add('is-on'));
@@ -342,15 +357,7 @@ function restore() {
   if (!p) return; (p.open || []).forEach((id) => { if (FOLDS[id]) FOLDS[id].open = true; }); if (p.q) { find.value = p.q; search(); } requestAnimationFrame(() => W.scrollTo(0, p.y || 0));
 }
 
-function dateLine() {
-  const e = $('#wdate'); if (!e) return;
-  try {
-    const d = new Date();
-    const day = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'long', month: 'short', day: 'numeric' }).format(d);
-    const t = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' }).format(d);
-    e.textContent = day + ' \u00b7 ' + t + ' New York';
-  } catch (err) { e.textContent = ''; }
-}
+function dateLine() { put($('#wdate'), mdy(etParts(Date.now() / 1000).ymd)); }
 
 
 /* ------------------------------------------------------------------ data */
@@ -371,6 +378,7 @@ async function loadAgency() {
   render();
 }
 
+async function loadTodo() { try { const r = await fetch('../business/decisions.json?t=' + Math.floor(Date.now() / 600000)); if (r.ok) { const j = await r.json(); TODO = (Array.isArray(j.todo) ? j.todo : []).map((o) => ({ what: String(o.what || ''), by: String(o.by || ''), why: String(o.why || ''), until: String(o.until || '') })); render(); } } catch (e) { /* no time of day is said */ } }
 async function loadBars() { try { const r = await fetch('../nq/dataroom.json?t=' + Math.floor(Date.now() / 600000)); if (r.ok) { BARS = await r.json(); render(); } } catch (e) { /* the tile says the hubs */ } }
 D.addEventListener('visibilitychange', () => { if (D.hidden) return; dateLine(); TASKS = plannerTasks(); render(); if (Date.now() - agT > 10 * 60 * 1000) loadAgency(); });
 setInterval(() => { if (!D.hidden) { dateLine(); render(); } }, 30000);
@@ -379,7 +387,7 @@ function start() {
   build(); dateLine(); render(); handOver(); pictures();
   setTimeout(() => { slow = true; if (!M) render(); }, 12000);
   try { const m0 = REN().last && REN().last.m; if (m0) onData(m0); } catch (e) { /* the first 'ren:data' draws it */ }
-  loadAgency(); loadBars(); const h = fromHash(); if (h) open(h, true); restore();
+  loadAgency(); loadBars(); loadTodo(); const h = fromHash(); if (h) open(h, true); restore();
 }
 if (W.OLY_ROOMS && W.HS) start(); else if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', start); else start();
 

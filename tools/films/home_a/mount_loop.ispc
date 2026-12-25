@@ -30,7 +30,7 @@ static f3 rings(uniform const Mt &w,f3 ro,f3 rd,float t,float pix){
 static float shadow(uniform const Mt &w,f3 p,f3 L,float D){ float r=1,t=.05f; for(uniform int i=0;i<26;i++){ if(t>=D||r<.02f) break; f3 q=p+L*t; float d=q.y-hmap(w,q.x,q.z); r=min(r,sat(.5f+9*d/t)); t+=clamp(d*.6f,.05f,.5f); } return sat(r); }
 export void render_mount(uniform const Mt * uniform wp,uniform int W,uniform int H,uniform int spp,uniform unsigned int seed,uniform float rgb[],uniform float dep[]){
   uniform const Mt &w=*wp; uniform float pix=2*w.tany/H;
-  foreach_tiled(y=0...(H*3/4),x=0...W){
+  foreach_tiled(y=0...(H*7/8),x=0...W){
     f3 acc=mk(0,0,0); float ad=0; unsigned int ps=hu((unsigned int)(y*W+x)^(seed*0x9e3779b9u)); float j0=hf(ps+1),j1=hf(ps+2),j2=hf(ps+3),j3=hf(ps+4);
     for(uniform int s=0;s<spp;s++){
       uniform float k=s; float a0=fr1(j0+k*.7548776662f),a1=fr1(j1+k*.5698402910f),u=fr1(j2+(k+.5f)/spp),jj=fr1(j3+k*.6180339887f);

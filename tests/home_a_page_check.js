@@ -26,6 +26,8 @@ srv.listen(0, '127.0.0.1', async () => {
     const a = await p.evaluate(audit);
     say('c. seven tiles in order, each with one fact and a real page', a.tiles.map((t) => t[0]).join() === IDS.join() && a.tiles.every((t) => t[1] && !/undefined|NaN|null/.test(t[1]) && fs.existsSync(path.join(WEB, 'renaissance', t[2]))), a.tiles);
     say('c. every tap is 44 px or more', !a.taps.length, a.taps);
+    const body = await p.evaluate(() => document.querySelector('.hs').innerText); say('c. the PC start file and phrase are never on the page; the kicker is a day, not a clock', !/START_BOT|phrase|\.bat/i.test(body) && /^\w{3}.\w{3}.\d{1,2}$/.test(await p.innerText('#wdate')), await p.innerText('#wdate'));
+    const up = await p.locator('#haUpL .hs-row').count(); say('c. Coming up shows two or three rows, or is folded away', up >= 2 && up <= 3 || await p.evaluate(() => document.querySelector('#haUp').hidden), up);
     const v0 = await p.evaluate(vids); await p.evaluate(() => document.querySelector('#card-planner').scrollIntoView({ block: 'center' })); await p.waitForTimeout(1500); const v1 = await p.evaluate(vids);
     say('c. one video at a time: the summit, then the tile in the middle', v0.join() === 'hs-home-a.mp4' && v1.length === 1 && /^hs-home-a-/.test(v1[0]), [v0, v1]);
     await p.fill('#wfind', 'payout'); const n = await p.locator('#wres a').count(); await p.fill('#wfind', 'zzqq'); const none = await p.innerText('#wres'); await p.fill('#wfind', '');

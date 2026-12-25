@@ -53,10 +53,10 @@ def node():
     src = helpers + "\n" + cut("/*NOW", "/*END NOW*/") + "\n" + cut("/*SAY", "/*END SAY*/") + """
 const now = Date.UTC(2026, 11, 25, 15) / 1000, k7 = { hard: '2026-12-28', due: 2, n: 5, on: true };
 const base = (x) => ({ now, pc: { state: 'flat', label: '' }, ops: { bot: { ok: true }, armed: {} }, keep7: k7, k7, atlas: null, trades: [], decisions: { n: 0 }, events: [], ...x });
-const N = (m) => nowLine(m, [], 'LIT'), shut = { open: false, words: 'Closed for Christmas. Reopens Sun 6:00 PM.' }, open = { open: true, words: '' };
+const N = (m, by) => nowLine(m, [], 'LIT', by), shut = { open: false, words: 'Closed for Christmas. Reopens Sun 6:00 PM.' }, open = { open: true, words: '' };
 console.log(JSON.stringify({
   trade: N(base({ pc: { state: 'trade' }, trades: [{ open: true, bot: 'lit', side: 'long' }] })).t,
-  pay: N(base({ atlas: { toGo: 0 } })).t, on: N(base({})), unk: N(base({ ops: null })).s, off: N(base({ pc: { state: 'down', planned: true } })).s,
+  pay: N(base({ atlas: { toGo: 0 } })).t, on: N(base({}), '3:15 PM ET'), unk: N(base({ ops: null })).s, off: N(base({ pc: { state: 'down', planned: true } }), '3:15 PM ET').s,
   s1: sayLine(base({}), now, shut), s2: sayLine(base({ ops: { armed: { paused: 'Tue Jan 5' } } }), now, open), s3: sayLine(base({ today: { v: -120 } }), now, open),
   s4: sayLine(base({ pc: { state: 'trade' }, today: { v: 85 } }), now, open), s5: sayLine(null, now, open),
 }));"""
@@ -67,10 +67,11 @@ console.log(JSON.stringify({
     if r.returncode:
         return check("b. node runs the two pure blocks", False, r.stderr[-500:])
     o = json.loads(r.stdout)
-    check("b. a trade first, then a payout, then the 7-day rule", "long now" in o["trade"] and "payout" in o["pay"] and o["on"]["t"] == "2 accounts need a trade by Monday, Dec 28", o)
-    check("b. the 7-day line never promises: only a running bot 'does it'; unknown or PC off says it must be on", "does it" in o["on"]["s"] and "bot must be on" in o["unk"] and "PC is off" in o["off"], o)
+    check("b. a trade first, then a payout, then the 7-day rule", "long now" in o["trade"] and "payout" in o["pay"] and o["on"]["t"].replace("\u00a0", " ") == "2 accounts need a trade by Mon Dec 28", o)
+    check("b. the 7-day line always says it needs the bot on, with the to-do's time only when there is one; it never promises",
+          o["on"]["s"] == o["off"] == "Needs the bot on before 3:15 PM ET." and o["unk"] == "Needs the bot on that day.", o)
     check("b. the sentence: closed says when it reopens; paused says until when; a loss is said plainly; a live trade first; no data is no claim",
-          o["s1"]["t"] == "The market is closed for Christmas" and "Sun 6:00 PM" in o["s1"]["s"] and "Tue, Jan 5" in o["s2"]["t"] and o["s3"]["t"] == "Down $120 today"
+          o["s1"]["t"] == "The market is closed for Christmas" and "Sun 6:00 PM" in o["s1"]["s"] and "Tue Jan 5" in o["s2"]["t"] and o["s3"]["t"] == "Down $120 today"
           and "trade is on" in o["s4"]["t"] and "$85" in o["s4"]["s"] and o["s5"]["t"] == "The market is open", o)
 
 

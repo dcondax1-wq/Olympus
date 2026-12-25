@@ -6,7 +6,7 @@ import ctypes as C, math, os, subprocess, sys
 import numpy as np
 import film as F, looks as L
 from film import *
-T, U0 = 8.0, 5.0; TT = T_OUT + U0; KEEP = .70
+T, U0 = 8.0, 5.0; TT = T_OUT + U0; KEEP = .82
 LL = C.CDLL(os.path.join(HERE, 'libmount_loop.so')); w0 = 2 * math.pi / T
 def osc(t, ph=0): return math.sin(w0 * t + ph) / w0
 def cam(t):
