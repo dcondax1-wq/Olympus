@@ -20,10 +20,10 @@ const WORDS = { idle: 'Standing by', listening: 'Listening', thinking: 'Thinking
 const TO = { listening: 'listen', thinking: 'think', speaking: 'speak', alert: 'alert' };
 let room = null, front = null, list = [], place = 'home', raf = 0, lastT = 0, drawn = 0, heardT = 0;
 const alive = () => !!room && !room.lost && view.dataset.on === '1';
-const H = { state: 'idle', level: 0, data: null, motion: calm() ? 'off' : 'on', get frames() { return room && Number.isFinite(room.frames) ? room.frames : drawn; }, get gl() { return alive(); },
+const H = { state: 'idle', level: 0, data: null, motion: calm() ? 'off' : 'on', talk: false, get frames() { try { const x = room && typeof room.stats === 'function' ? room.stats().frames : NaN; return Number.isFinite(x) ? x : drawn; } catch (e) { return drawn; } }, get gl() { return alive(); },
   setState(s) { const was = H.state; H.state = WORDS[s] ? s : 'idle'; host.dataset.state = H.state; if (H.state === 'idle') { H.level = 0; send(0); } if (H.state === 'listening' && was !== 'listening') { heardT = 0; host.dataset.heard = '0'; $('jline').textContent = 'Go ahead.'; host.querySelector('.jcore-b').textContent = ''; } else if (was === 'listening') { host.dataset.heard = '0'; draw(); } said(); mode(); },
   setLevel(v) { H.level = clamp(+v || 0, 0, 1); decay(); }, hear() { if (H.state === 'listening') { H.level = Math.min(0.85, 0.45 + H.level * 0.5); decay(); } },
-  word() { H.level = Math.min(1, 0.5 + 0.4 * Math.abs(Math.sin(performance.now() * 0.013))); decay(); }, heard(t) { if (H.state === 'listening' && t) { heardT = 1; host.dataset.heard = '1'; $('jline').textContent = t; } }, setData, setSmall() {} };
+  word() { H.level = Math.min(1, 0.5 + 0.4 * Math.abs(Math.sin(performance.now() * 0.013))); decay(); }, heard(t) { if (H.state === 'listening' && t) { heardT = 1; host.dataset.heard = '1'; $('jline').textContent = t; mode(); } }, setData, setSmall() {} };
 window.__jhud = H;
 function send(v) { if (room) { try { room.level(v); drawn++; } catch (e) { /* the picture stays */ } } }
 /** the last word's light fades by itself (a real microphone sends 'jarvis:level' every frame and simply keeps it up) */
@@ -88,9 +88,9 @@ function fly(id, visual) { front = id; lastV = visual || undefined; if (room) { 
 const vh = () => innerHeight;
 function mode() {
   const has = card.dataset.empty !== '1', busy = card.dataset.busy === '1' && $('ansa').dataset.wait === '1', was = place;
-  place = H.state === 'listening' || !$('jcap').hidden ? 'home' : has ? (busy ? 'think' : 'answer') : !$('mon').hidden ? 'mon' : 'home';
+  place = (H.state === 'listening' && !(H.talk && has && !heardT)) || !$('jcap').hidden ? 'home' : has ? (busy ? 'think' : 'answer') : !$('mon').hidden ? 'mon' : 'home';
   host.dataset.mode = place; R.dataset.jm = place;
-  if (room) { try { room.set(TO[H.state] || (place === 'answer' || place === 'mon' ? 'answer' : 'idle')); if (H.state === 'listening' && front) room.focus(null); else if (was === 'home' && front && place !== 'home') room.focus(front, lastV); drawn++; } catch (e) { /* the still */ } }
+  if (room) { try { room.set(TO[H.state] || (place === 'answer' || place === 'mon' ? 'answer' : 'idle')); if (H.state === 'listening' && front && place === 'home') room.focus(null); else if (was === 'home' && front && place !== 'home') room.focus(front, lastV); drawn++; } catch (e) { /* the still */ } }
   if (was !== place) lay();
 }
 /** the words start where the front monitor ends */
@@ -122,8 +122,8 @@ const film = () => R.classList.contains('oly-intro-on') || R.classList.contains(
 function run1() { if (!room) return; try { if (D.hidden || film() || (deskIn && H.state === 'idle')) room.stop(); else room.start(); } catch (e) { /* its own business */ } }
 function lost(x) { view.dataset.on = x ? '0' : '1'; host.dataset.gl = x ? '0' : '1'; lay(); }
 function mount() {
-  if (room || film() || !window.ROOM) return; let first = false; try { first = !calm() && (!window.OlyOnce || window.OlyOnce.first('room:wake')); } catch (e) { first = false; }
-  try { room = window.ROOM.mount(cv, { still: calm(), wake: first, onTap: tapped, onReady: () => { if (room && !room.lost) { lost(false); later1(); } } }); } catch (e) { room = null; }
+  if (room || film() || !window.ROOM) return;
+  try { room = window.ROOM.mount(cv, { still: calm(), onTap: tapped, onReady: () => { if (room && !room.lost) { lost(false); later1(); } } }); } catch (e) { room = null; }
   if (!room || room.lost) { lost(true); return; } cv.addEventListener('room:lost', () => lost(true)); cv.addEventListener('room:back', () => { lost(false); if (front) fly(front, lastV); });
   try { if (list.length) room.screens(list); } catch (e) { /* bare glass */ } mode(); later1(); run1();
 }

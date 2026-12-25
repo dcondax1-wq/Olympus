@@ -3,6 +3,7 @@
  *   photos      the camera button: up to 3 pictures, made small on the phone (../jarvis/eyes.js), shown before they are asked about
  *   thinking    each step in plain words ("Checked your dashboards"), the words as they arrive, a Stop button
  *   the answer  a picture from his own files (../jarvis/visuals.js), Yes / No for a change, Copy, open in Messages / Mail, a calendar file, next questions
+ *   the open line  "Keep talking" while he listens: talk back and forth without a tap (../jarvis/voice-mode.js createConversation), until "that's all" or End
  *   reminders   the ones whose time came, when the page opens and every 30 seconds
  *   keys        every AI key he saved, what each is for, when a resting one is back; the Planner switch ('jarvis.plan2ai', off by default)
  * window.JASK = { begin(q) -> options for J.ask, words(d), reply(r, q), clear(), keys() }. Text goes in with textContent only. Nothing is sent from here.
@@ -88,6 +89,31 @@ function due() {
 }
 addEventListener('jarvis:smart', () => setTimeout(due, 900)); D.addEventListener('visibilitychange', () => { if (!D.hidden) setTimeout(due, 400); }); setInterval(due, 30000);
 
+/* ------------------------------------------------------------------ the open line: one tap, then just talk. Loaded with the first tap on the mic, so its own tap can start it at once (an iPhone rule) */
+let VM = null, VE = null, talk = null, lineP = null;
+const row = el('div', 'jline2'), keep = btn('rm-chip', 'Keep talking, no taps', open); row.hidden = true; row.append(keep); $('vhint').before(row);
+const live = () => !!talk && talk.active();
+const warmLine = () => { if (!lineP) lineP = Promise.all([import('../jarvis/voice-mode.js'), import('../jarvis/voice-engines.js')]).then(([a, b]) => { VM = a; VE = b; lineRow(); }).catch(() => { lineP = null; }); };
+$('mic').addEventListener('pointerdown', warmLine, { passive: true });
+function lineRow() { const on = live(); keep.textContent = on ? 'End the talk' : 'Keep talking, no taps'; row.hidden = !(on || (VM && $('mic').getAttribute('aria-pressed') === 'true')); }
+new MutationObserver(lineRow).observe($('mic'), { attributes: true, attributeFilter: ['aria-pressed'] });
+const keyOf = () => { try { const v = JSON.parse(localStorage.getItem('jarvis.smart') || '{}'); return v && v.on && v.keys ? { groq: v.keys.groq, gemini: v.keys.gemini } : {}; } catch (_) { return {}; } };
+function open() {
+  if (live()) { talk.end(); return; } if (!VM || !page()) return;
+  page().unhand(); if (window.JHOME) window.JHOME.stop();
+  if (!talk) { const talker = VE.createTalker({ engines: VE.createVoiceEngines({ keys: keyOf }) });
+    talk = VM.createConversation({ talker, hearing: VE.createHearing({ keys: keyOf }), wavOf: VE.wavOf, createLevels: VE.createLevels, createMic: VE.createMic,
+      answer: (t) => page().turn(t).then((r) => ({ text: (r && (r.say || r.text)) || '', private: !!(r && r.private), end: !!(r && r.control === 'stop') })) }); }
+  talk.tap();
+}
+$('mic').addEventListener('click', (e) => { if (!live()) return; e.stopImmediatePropagation(); talk.tap(); }, true);
+const PH = { starting: 'listening', listening: 'listening', hearing: 'listening', thinking: 'thinking', speaking: 'speaking' };
+addEventListener('jarvis:talk', (e) => {
+  const d = e.detail || {}, H = window.__jhud; if (!H) return; H.talk = d.phase !== 'off'; const s = PH[d.phase] || 'idle'; if (H.state !== s) H.setState(s);
+  if (d.phase === 'hearing') H.heard(d.you || 'I hear you.'); $('mic').setAttribute('aria-pressed', PH[d.phase] ? 'true' : 'false'); $('mic').setAttribute('aria-label', !H.talk ? 'Talk to JARVIS' : s === 'speaking' || s === 'thinking' ? 'Cut in' : 'Stop listening');
+  say(d.phase === 'listening' && d.line === 'Listening. Just talk.' ? '' : d.line); if (d.phase === 'type') $('q').focus(); lineRow();
+});
+
 /* ------------------------------------------------------------------ his keys, and what the AI may read */
 const FOR = { groq: 'Fast answers', gemini: 'Photos and long questions', openrouter: 'A spare', anthropic: 'The strongest. Paid, on your own account' };
 const list = el('ul', 'jkeys'), sw = el('label', 'jsw'), tick = el('input'); tick.type = 'checkbox'; tick.id = 'plan2ai'; sw.append(tick, el('span', '', 'Let JARVIS\'s AI read my Planner. Off: it stays on this phone.'));
@@ -104,6 +130,6 @@ function keys() {
 }
 addEventListener('jarvis:smart', keys); $('setBox').addEventListener('toggle', keys); $('bpill').addEventListener('click', keys); keys();
 
-window.JASK = { begin, reply, clear, keys, due, take, get pics() { return pics.slice(); } };
+window.JASK = { open: live, begin, reply, clear, keys, due, take, get pics() { return pics.slice(); } };
 const idle = window.requestIdleCallback || ((f) => setTimeout(f, 1500)); addEventListener('load', () => idle(looks)); if (D.readyState === 'complete') idle(looks);      // saved on the phone too, so a picture draws with no signal
 if (window.JARVIS_SMART) { warm(); setTimeout(due, 900); }

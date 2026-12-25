@@ -299,7 +299,7 @@
   }
   /* spoken = asked by voice (the mic) or by a Siri shortcut (?ask=): the answer is also read aloud, unless the speaker is off.
      brief = the "Brief me" chip (the brain's morning briefing) */
-  function show(q, kind, spoken, brief) {
+  function show(q, kind, spoken, brief, turn) {   /* turn = the open line (jarvis-ask.js): it gets the reply and says it itself */
     if (window.JHOME) { if (/^(brief me|give me (my|the) brief(ing)?|morning brief(ing)?)[.!]?$/i.test(String(q).trim())) { window.JHOME.brief(); return; } window.JHOME.stop(); }
     var my = ++seq, J = J1(), E = window.JARVIS_ANSWERS;
     tell("ask", q); box.dataset.empty = "0"; $("ansq").textContent = q; links([]); $("ansDeep").hidden = true; from(null); fixit(null);
@@ -308,16 +308,17 @@
     var X = window.JASK, op = X ? X.begin(q) : {}; op.voice = !!spoken; op.onWords = function (d) { if (my === seq && box.dataset.busy === "1" && d && d.text) put(d.text); };
     var p = J ? (brief ? J.briefing() : J.ask(q, op)) : E.ask(q);
     p.then(function (r) {
-      if (my !== seq) return;
+      if (my !== seq) { if (turn) turn({ text: "" }); return; }
       var text = r && r.text ? r.text : "I could not answer that one.";
       put(text);
       links(r && r.openRequest ? r.links.filter(function (l) { return l.href !== r.openRequest.href; }) : r && r.links); deep(q, r); from(r); fixit(r); if (X) X.reply(r, q); land(); tell("reply", { text: text, from: r && r.from });
       remember(q, text);
       var quiet = r && r.control ? control(r.control) : false;
       if (J) { pill(); chips(); }
+      if (turn) { done(); turn(r); return; }
       if (spoken && !quiet && r && (r.say || r.text) && say(r.say || r.text)) { box.dataset.n = String(+(box.dataset.n || 0) + 1); return; }   /* the core keeps thinking until the voice starts, then speaks, then rests (say) */
       if (window.__jhud) { window.__jhud.setState("speaking"); setTimeout(function () { if (my === seq) done(); else box.dataset.n = String(+(box.dataset.n || 0) + 1); }, 900); } else done();
-    }, function () { if (my !== seq) return; var a1 = old(q, kind || route(q)); if (window.JASK) window.JASK.clear(); land(); tell("reply", { text: a1 }); if (spoken && a1) say(a1); done(); });
+    }, function () { if (my !== seq) return; var a1 = old(q, kind || route(q)); if (window.JASK) window.JASK.clear(); land(); tell("reply", { text: a1 }); if (spoken && a1) say(a1); done(); if (turn) turn({ text: a1 || "I could not answer that one." }); });
   }
   /* the brain's status line and its card (Test / Save / Turn off / Forget key): the key is checked before it is kept, a refused one never is */
   var NAMES = { groq: "Groq", gemini: "Gemini", openrouter: "OpenRouter", anthropic: "Anthropic" };
@@ -416,6 +417,7 @@
   }
   function stop() { var r = rec; rec = null; listening(false); if (r) { try { r.stop(); } catch (e) { /* ended */ } } }
   mic.addEventListener("click", function () {
+    if (window.JASK && window.JASK.open && window.JASK.open()) return;   /* the open line has the mic (jarvis-ask.js) */
     if (rec) { stop(); return; }
     hush();
     if (!SR) { note("Voice needs the phone's speech recognition (Safari on the iPhone). Type your question instead."); return; }
@@ -462,7 +464,7 @@
   brainGo().then(function (m) { if (m || window.JARVIS_ANSWERS) ready(); else addEventListener("jarvis:answers", ready, { once: true }); });
   setTimeout(ready, 6000);
   /* for jarvis-home.js (Brief me): the same voice, the same card, the same list of earlier answers */
-  window.JPAGE = { speaker: speaker, speakOn: speakOn, prime: prime, hush: function () { seq++; hush(); if (rec) stop(); }, show: show, asked: function () { return H.map(function (h) { return h && h.q; }); },
+  window.JPAGE = { turn: function (q) { return new Promise(function (ok) { show(q, null, false, false, ok); }); }, unhand: function () { heard = ""; if (rec) stop(); }, speaker: speaker, speakOn: speakOn, prime: prime, hush: function () { seq++; hush(); if (rec) stop(); }, show: show, asked: function () { return H.map(function (h) { return h && h.q; }); },
     card: function (q, text, src, list) { box.dataset.empty = "0"; box.dataset.busy = "0"; $("ansq").textContent = q; put(text); links(list); $("ansDeep").hidden = true; fixit(null); if (window.JASK) window.JASK.clear(); from({ from: src }); remember(q, text); box.dataset.n = String(+(box.dataset.n || 0) + 1); } };
   $("nb").addEventListener("click", function () { window.OLYMPUS_NAMES.edit("bot"); });
   $("na").addEventListener("click", function () { window.OLYMPUS_NAMES.edit("agency"); });
