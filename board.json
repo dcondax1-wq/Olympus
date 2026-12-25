@@ -1,0 +1,367 @@
+﻿{
+ "v": 1,
+ "kind": "olympus-board",
+ "t": 1798163591,
+ "src": "cloud",
+ "pc": {
+  "t": 1798163238,
+  "age_s": 353,
+  "via": "ntfy",
+  "stale": false
+ },
+ "accounts": [
+  {
+   "key": "zlarior",
+   "name": "Zlarior",
+   "plan": "MFFU Builder 50K",
+   "status": "live",
+   "stage": "eval",
+   "balance": 51238.0,
+   "room": 1158.9,
+   "floor": 50079.1,
+   "to_pass": 1762.0,
+   "locked": false,
+   "src": "PC last report",
+   "src_t": 1798056694,
+   "last": null,
+   "pc": [
+    "mffu50k_eval",
+    "lit"
+   ],
+   "target_balance": 53000.0,
+   "chip": "eval",
+   "plan_only": false,
+   "age_s": 106897
+  },
+  {
+   "key": "atlas",
+   "name": "ATLAS",
+   "plan": "MFFU Builder 25K (funded)",
+   "status": "live",
+   "stage": "funded",
+   "balance": 25429.0,
+   "room": 546.04,
+   "floor": 24882.96,
+   "to_pass": null,
+   "locked": false,
+   "src": "PC last report",
+   "src_t": 1798056694,
+   "last": {
+    "t": 1794951528,
+    "kind": "claude_note",
+    "text": "Board is live (Nov 17). ATLAS passed its 25K eval; MFFU locked it until the funded account is issued. Send the funded account's last 4 digit",
+    "src": "claude"
+   },
+   "pc": [
+    "atlas",
+    "acct_b"
+   ],
+   "chip": "funded",
+   "plan_only": false,
+   "age_s": 106897
+  },
+  {
+   "key": "rapid1",
+   "name": "Rapid EOD 25K",
+   "plan": "MFFU Rapid EOD 25K",
+   "status": "live",
+   "stage": "eval",
+   "balance": 25238.0,
+   "room": 852.42,
+   "floor": 24385.58,
+   "to_pass": 1262.0,
+   "locked": false,
+   "src": "PC last report",
+   "src_t": 1798056694,
+   "last": {
+    "t": 1795137876,
+    "kind": "claude_note",
+    "text": "Add account box is built: open /add-account/ on the PC (localhost:8766) or over Tailscale, pick Rapid EOD 25K, type the Name, Add. Added dis",
+    "src": "claude"
+   },
+   "pc": [
+    "rapid"
+   ],
+   "target_balance": 26500.0,
+   "chip": "eval",
+   "plan_only": false,
+   "age_s": 106897
+  },
+  {
+   "key": "rapid2",
+   "name": "Rapid EOD 25K #2",
+   "plan": "MFFU Rapid EOD 25K",
+   "status": "live",
+   "stage": "eval",
+   "balance": 24886.0,
+   "room": 866.14,
+   "floor": 24019.86,
+   "to_pass": 1614.0,
+   "locked": false,
+   "src": "PC last report",
+   "src_t": 1798056694,
+   "last": null,
+   "pc": [
+    "rapid2"
+   ],
+   "target_balance": 26500.0,
+   "chip": "eval",
+   "plan_only": false,
+   "age_s": 106897
+  },
+  {
+   "key": "fresh25",
+   "name": "Zlarior 25K #2",
+   "plan": "MFFU Builder 25K",
+   "status": "live",
+   "stage": "eval",
+   "balance": 25155.0,
+   "room": 273.82,
+   "floor": 24881.18,
+   "to_pass": 1345.0,
+   "locked": false,
+   "src": "PC last report",
+   "src_t": 1798056694,
+   "last": null,
+   "pc": [
+    "b25k_2"
+   ],
+   "target_balance": 26500.0,
+   "chip": "eval",
+   "plan_only": false,
+   "age_s": 106897
+  }
+ ],
+ "events": [
+  {
+   "id": "0cc2b37f1123",
+   "t": 1798160361,
+   "kind": "self_heal",
+   "text": "PC posts were silent 16:33-19:59 ET (205 min, ok): ran the report again",
+   "src": "bot"
+  },
+  {
+   "id": "7263470f12dd",
+   "t": 1798145887,
+   "kind": "self_heal",
+   "text": "PC posts were silent 02:28-15:58 ET (809 min, ok): ran the report again",
+   "src": "bot"
+  },
+  {
+   "id": "b6304c6f22fa",
+   "t": 1798055866,
+   "kind": "bot_stopped",
+   "text": "Bot stopped",
+   "src": "bot"
+  },
+  {
+   "id": "0c6e91e53ce0",
+   "t": 1798029013,
+   "kind": "brief",
+   "text": "Yesterday: Zlarior 50K -$112 · Zlarior 25K #2 -$84 · ATLAS 25K +$0 · Rapid EOD 25K +$0 · R",
+   "src": "bot"
+  },
+  {
+   "id": "3d439abe925a",
+   "t": 1797994994,
+   "kind": "bot_started",
+   "text": "Bot started",
+   "src": "bot"
+  },
+  {
+   "id": "af2a6532b30f",
+   "t": 1797989548,
+   "kind": "bot_stopped",
+   "text": "Bot stopped",
+   "src": "bot"
+  },
+  {
+   "id": "e94d9bf6e604",
+   "t": 1797976590,
+   "kind": "self_heal",
+   "text": "PC posts were silent 16:34-16:56 ET (22 min, ok): came back by itself",
+   "src": "bot"
+  },
+  {
+   "id": "7ee03cdd71cc",
+   "t": 1797972158,
+   "kind": "self_heal",
+   "text": "PC posts were silent 15:14-15:42 ET (28 min, ok): ran the report again",
+   "src": "bot"
+  },
+  {
+   "id": "fdc8d3b2d205",
+   "t": 1797935732,
+   "kind": "claude_note",
+   "text": "12-22 05:35 ET: ALL TRADING OFF (owner's words). Remote pause sent: no new trade on any account until Tue Jan 5; re-sent every 10 min until the PC confirms. No order sent. Rapid #2 7-day rule ends today.",
+   "src": "claude"
+  },
+  {
+   "id": "6ed37a8f2511",
+   "t": 1797785755,
+   "kind": "claude_note",
+   "text": "Levels lane landed (no live change): LIT/ATLAS targets re-tested on true prices; 2021-25 still flat for LIT (-$3,373 PF 0.97), ATLAS +$22,876 PF 1.12; LIT 2-week pass on the 50K 40.8% - 42.8%. Nightly LIT backtest refresh fixed (roll-aware).",
+   "src": "claude"
+  },
+  {
+   "id": "1ba9633b972c",
+   "t": 1797784305,
+   "kind": "claude_note",
+   "text": "12-20 ~12:00 ET: all 10 data hubs upgraded and live; Scout honeycomb replaced by the Obsidian stone; event-day test found no edge. Alarm (no change made): LIT replay Oct 17-Dec 17 had 0 real winners in 12 trades (-$1,673 at $250 a trade) while ATLAS made +$5,231; being checked. Your step: put both R",
+   "src": "claude"
+  },
+  {
+   "id": "c537937b7249",
+   "t": 1797749911,
+   "kind": "claude_note",
+   "text": "JARVIS finished (phases 2-5), live 12-20 ~02:05 ET, le-public-v376: the JARVIS tab answers from every data hub, Scout, Before the bell, the 7-day clocks and the money plan with a From line; Personal + Google stay on the phone; fix-it mode ('why aren't the Rapids trading?') gives the cause, the fix a",
+   "src": "claude"
+  },
+  {
+   "id": "3451f3c65fa9",
+   "t": 1797737319,
+   "kind": "claude_note",
+   "text": "JARVIS back (Phase 1, le-public-v374 / jarvis-v152): the JARVIS tab answers through the full brain (accounts, bots, payouts, planner, research). Open chat needs the free AI key: tap 'Basic brain · connect the free AI'. Fixed: the HUD and Brief me said 'live' with NinjaTrader closed; now 'NT CLOSED /",
+   "src": "claude"
+  },
+  {
+   "id": "37cbd795359f",
+   "t": 1797716905,
+   "kind": "claude_note",
+   "text": "12-19 wave live (le-public-v372): Scout wall (colony, silk, queen, replay, 8 species), 3 new spiders + Before the bell card on Data, 3D web of the vault, Personal card (deep red) with Gmail + Calendar after a 10-min Google setup (google-setup.html). Jobs/CPI spider has no data (BLS blocks cloud serv",
+   "src": "claude"
+  },
+  {
+   "id": "cc44b24f10b7",
+   "t": 1797284306,
+   "kind": "claude_note",
+   "text": "Data fresh again: all 13 price files within 3 sessions (newest 2026-12-11). The earlier 'Data stale' note no longer applies.",
+   "src": "claude",
+   "data": {
+    "keys": [
+     "data_fresh:2026-12-11"
+    ]
+   }
+  },
+  {
+   "id": "403339a56163",
+   "t": 1796899945,
+   "kind": "claude_note",
+   "text": "Data stale (more than 3 sessions): CBOE_vol_1d, ES_15m, ES_1d, ES_1h, ES_5m, GEX_1d, NQ_15m, NQ_1d, NQ_1h, NQ_1m, NQ_5m, VIX_1d, VXN_1d end 2026-12-03 (4 sessions). Why: CBOE daily close: run python tools/context_refresh.py; CBOE vol closes: run python tools/context_refresh.py; ES research bars come",
+   "src": "claude",
+   "data": {
+    "keys": [
+     "data_stale:CBOE_vol_1d.csv:2026-12-03",
+     "data_stale:ES_15m.csv:2026-12-03",
+     "data_stale:ES_1d.csv:2026-12-03",
+     "data_stale:ES_1h.csv:2026-12-03",
+     "data_stale:ES_5m.csv:2026-12-03",
+     "data_stale:GEX_1d.csv:2026-12-03",
+     "data_stale:NQ_15m.csv:2026-12-03",
+     "data_stale:NQ_1d.csv:2026-12-03",
+     "data_stale:NQ_1h.csv:2026-12-03",
+     "data_stale:NQ_1m.csv:2026-12-03",
+     "data_stale:NQ_5m.csv:2026-12-03",
+     "data_stale:VIX_1d.csv:2026-12-03",
+     "data_stale:VXN_1d.csv:2026-12-03"
+    ]
+   }
+  },
+  {
+   "id": "19c212917cc7",
+   "t": 1795791354,
+   "kind": "claude_note",
+   "text": "Data fresh again: all 13 price files within 3 sessions (newest 2026-11-26). The earlier 'Data stale' note no longer applies.",
+   "src": "claude",
+   "data": {
+    "keys": [
+     "data_fresh:2026-11-26"
+    ]
+   }
+  },
+  {
+   "id": "14e19d059aa1",
+   "t": 1795755750,
+   "kind": "claude_note",
+   "text": "Data stale (more than 3 sessions): CBOE_vol_1d, ES_15m, ES_1d, ES_1h, ES_5m, NQ_15m, NQ_1d, NQ_1h, NQ_1m, NQ_5m end 2026-11-20 (4 sessions). Why: CBOE vol closes: run python tools/context_refresh.py; ES research bars come from the PC's ES / MES feed: run python tools/data_pull.py --latest; daily bar",
+   "src": "claude",
+   "data": {
+    "keys": [
+     "data_stale:CBOE_vol_1d.csv:2026-11-20",
+     "data_stale:ES_15m.csv:2026-11-20",
+     "data_stale:ES_1d.csv:2026-11-20",
+     "data_stale:ES_1h.csv:2026-11-20",
+     "data_stale:ES_5m.csv:2026-11-20",
+     "data_stale:NQ_15m.csv:2026-11-20",
+     "data_stale:NQ_1d.csv:2026-11-20",
+     "data_stale:NQ_1h.csv:2026-11-20",
+     "data_stale:NQ_1m.csv:2026-11-20",
+     "data_stale:NQ_5m.csv:2026-11-20"
+    ]
+   }
+  },
+  {
+   "id": "65ca323921d0",
+   "t": 1795330425,
+   "kind": "claude_note",
+   "text": "Data stale (more than 3 sessions): CBOE_vol_1d end 2026-09-17 (46 sessions); ES_15m, ES_1d, ES_1h, ES_5m, GEX_1d, NQ_1d end 2026-10-16 (25 sessions). Why: ES research bars: the PC has no ES / MES feed; daily bars: tools/data_pull.py builds 5m / 15m / 1h only",
+   "src": "claude",
+   "data": {
+    "keys": [
+     "data_stale:CBOE_vol_1d.csv:2026-09-17",
+     "data_stale:ES_15m.csv:2026-10-16",
+     "data_stale:ES_1d.csv:2026-10-16",
+     "data_stale:ES_1h.csv:2026-10-16",
+     "data_stale:ES_5m.csv:2026-10-16",
+     "data_stale:GEX_1d.csv:2026-10-16",
+     "data_stale:NQ_1d.csv:2026-10-16"
+    ]
+   }
+  },
+  {
+   "id": "e0ffc7d4aaeb",
+   "t": 1795137876,
+   "kind": "claude_note",
+   "acct": "rapid1",
+   "text": "Add account box is built: open /add-account/ on the PC (localhost:8766) or over Tailscale, pick Rapid EOD 25K, type the Name, Add. Added disarmed; START BOT + your phrase arms it.",
+   "src": "claude"
+  },
+  {
+   "id": "e21d584fa4dd",
+   "t": 1794952101,
+   "kind": "bot_started",
+   "text": "Bot running (PC server started)",
+   "src": "bot"
+  },
+  {
+   "id": "afee29f4b055",
+   "t": 1794951528,
+   "kind": "claude_note",
+   "acct": "atlas",
+   "text": "Board is live (Nov 17). ATLAS passed its 25K eval; MFFU locked it until the funded account is issued. Send the funded account's last 4 digits here when it comes.",
+   "src": "claude"
+  },
+  {
+   "id": "059908161756",
+   "t": 1794951527,
+   "kind": "owner_note",
+   "acct": "atlas",
+   "text": "ATLAS balance $26,946.10: passed (target $26,500). Account locked: an order was rejected with max order quantity, Limit 0, Scope MNQ",
+   "src": "owner",
+   "data": {
+    "via": "chat",
+    "balance": 26946.1,
+    "stage": "passed",
+    "locked": true
+   }
+  }
+ ],
+ "open_notes": [],
+ "waiting": [
+  "Phone alerts from the phone: PC link + :8444/alerts/ - BotFather token - Paste - Connect - START (or ALERTS_SETUP.bat)",
+  "Before ATLAS's first payout: free brokerage + Treasury fund for the tax pot; ask parents about HSA / dependent"
+ ],
+ "plan_updated": "2026-12-18",
+ "bot_stopped": "bot stopped: paper numbers",
+ "about": "The Board: what the bot, the owner and Claude know. Privacy-safe copy (python tools/board.py publish)."
+}

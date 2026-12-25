@@ -1,0 +1,7 @@
+﻿
+  Your new desktop: about a minute. The screen blinks once.
+  Logos: 16 on your desktop, 3 on the taskbar
+  2 loose files are now in My files
+  Widgets are on. They use 113 MB of memory.
+
+  Now Windows asks one question: click Yes. Then your cleaning list opens.

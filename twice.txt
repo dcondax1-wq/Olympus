@@ -1,0 +1,2 @@
+﻿  Logos: 16 on your desktop, 3 on the taskbar
+  Widgets are on. They use 145 MB of memory.

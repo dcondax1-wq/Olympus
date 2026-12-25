@@ -1,0 +1,36 @@
+PASS no PowerShell 7 syntax: desk\desk.ps1
+PASS no PowerShell 7 syntax: desk\go.ps1
+PASS no PowerShell 7 syntax: desk\widgets.ps1
+PASS the same line opens the cleaning window
+PASS it says the widgets are on
+PASS no error text
+PASS logo: NinjaTrader 8   C:\Users\runneradmin\AppData\Local\Olympus\desk\ico\ninja.ico,0
+PASS logo: TradingView   C:\Users\runneradmin\AppData\Local\Olympus\desk\ico\tradingview.ico,0
+PASS logo: Olympus   C:\Users\runneradmin\AppData\Local\Olympus\desk\ico\olympus.ico,0
+PASS logo: Jarvis   C:\Users\runneradmin\AppData\Local\Olympus\desk\ico\jarvis.ico,0
+PASS logo: LE START   C:\Users\runneradmin\AppData\Local\Olympus\desk\ico\start.ico,0
+PASS logo: LE STOP BOT   C:\Users\runneradmin\AppData\Local\Olympus\desk\ico\stop.ico,0
+PASS logo: Claude   C:\Users\runneradmin\AppData\Local\Olympus\desk\ico\claude.ico,0
+PASS logo: ChatGPT   C:\Users\runneradmin\AppData\Local\Olympus\desk\ico\chatgpt.ico,0
+PASS logo: Notion   C:\Users\runneradmin\AppData\Local\Olympus\desk\ico\notion.ico,0
+PASS logo: Obsidian   C:\Users\runneradmin\AppData\Local\Olympus\desk\ico\obsidian.ico,0
+PASS logo: Discord   C:\Users\runneradmin\AppData\Local\Olympus\desk\ico\discord.ico,0
+PASS logo: Spotify   C:\Users\runneradmin\AppData\Local\Olympus\desk\ico\spotify.ico,0
+PASS logo: OBS Studio   C:\Users\runneradmin\AppData\Local\Olympus\desk\ico\obs.ico,0
+PASS logo: Zoom Workplace   C:\Users\runneradmin\AppData\Local\Olympus\desk\ico\zoom.ico,0
+PASS logo: Settings   C:\Users\runneradmin\AppData\Local\Olympus\desk\ico\settings.ico,0
+PASS a program without a logo keeps its own
+PASS shared and pinned shortcuts too
+PASS it still opens the same thing   C:\Windows\System32\notepad.exe "C:\a b\Claude" --x=1
+PASS a Store shortcut still opens its app   windows.immersivecontrolpanel_cw5n1h2txyewy!microsoft.windows.immersivecontrolpanel
+PASS loose files went into My files
+PASS the rest stayed
+PASS the wallpaper is the same
+PASS one widget program
+PASS it costs next to nothing   0.55% of one core, private 115 MB, in memory 65 MB
+PASS there after Show desktop
+PASS back after the desktop restarted
+PASS undo: every shortcut is byte for byte the old one
+PASS undo: the desktop holds the same files   ChatGPT.lnk;Claude.lnk;Discord.lnk;Epic Games Launcher.url;Jarvis.lnk;LE START.lnk;LE STOP BOT.lnk;LE_shot.png;my wallpaper.png;new.png;NinjaTrader 8.lnk;notes.txt;Notion.lnk;OBS Studio.lnk;Obsidian.lnk;Olympus.lnk;photo.jpg;report.pdf;Settings.lnk;Some other app.lnk;Spotify.lnk;trades.csv;TradingView.lnk;Zoom Workplace.lnk
+PASS undo: widgets are off and stay off
+PASS undo: the arrows are back
