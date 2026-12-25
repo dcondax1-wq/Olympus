@@ -3,7 +3,7 @@ import ctypes as C, os
 HERE = os.path.dirname(os.path.abspath(__file__)); NK = 160
 W = {
  'pins': [('cell', 1), ('haze', 3), ('dens', 1), ('ice', 3), ('vio', 3), ('head', 3), ('headp', 1), ('env', 1), ('floorl', 1), ('swp', 1)],
- 'gyro': [('ma', 54), ('mb', 54), ('rr', 6), ('lit', 6), ('ice', 3), ('vio', 3), ('corep', 1), ('env', 1), ('sweep', 1), ('orad', 1), ('envr', 1)],
+ 'gyro': [('ma', 54), ('mb', 54), ('rr', 6), ('lit', 6), ('ice', 3), ('vio', 3), ('corep', 1), ('env', 1), ('sweep', 1), ('orad', 1), ('envr', 1), ('loop', 1)],
  'dawn': [('sun', 3), ('sunp', 1), ('rot', 1), ('city', 1), ('scat', 3), ('ext', 3), ('hh', 1), ('stars', 1)],
  'coin': [('a0', 1), ('a1', 1), ('tilt', 1), ('cy', 1), ('ice', 3), ('vio', 3), ('key', 1), ('strip', 1), ('rough', 1), ('relief', 1), ('neon', 1), ('sx', 1)],
 }

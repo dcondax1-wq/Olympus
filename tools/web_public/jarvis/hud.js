@@ -56,7 +56,7 @@ export function dataOf(m) {
     tone: planned ? 'off' : down ? 'bad' : ntOff ? (pc.marketOpen === false || pc.offDay === true ? 'off' : 'bad') : pc.state === 'none' ? 'off' : 'ok' });
   const lw = isObj(M.cards) && isObj(M.cards.lit) && M.cards.lit.window ? M.cards.lit.window : null, ev = Array.isArray(M.events) ? M.events.find((e) => e && e.kind === 'news') : null;
   const nextTxt = lw && lw.open ? String(lw.text).replace(/^entry window /, '').replace(/ ET$/, ' ET') : ev ? `${String(ev.title).replace(/\s*\(.*\)$/, '').slice(0, 22)} ${ev.dayLc === 'today' ? ev.at : ev.wd + ' ' + ev.at}` : lw ? String(lw.text).replace(/^next entry window /, '') : '—';
-  const hasDay = !!(M.today && M.today.text && M.today.text !== '-');
+  const hasDay = !!(M.today && M.today.text && M.today.text !== '-') && !(arm.paused && ev && !num(M.today.v));   // 12-25: paused = no '$0 today', the next event leads
   arcs.push(hasDay || !ev ? { k: 'n', label: lw && lw.open ? 'WINDOW OPEN' : 'NEXT', v: lw && lw.open ? 1 : 0.35, big: hasDay ? M.today.text : '—', sub: `today · ${nextTxt}`.slice(0, 44), tone: 'ice' }
     : { k: 'n', label: 'NEXT', v: 0.35, big: `${ev.wd || ''} ${ev.dayLc === 'today' ? 'today' : ''}`.trim() || '—', sub: `${String(ev.title).replace(/\s*\(.*\)$/, '').slice(0, 26)} ${ev.at || ''}`.trim(), tone: 'ice' });   // 12-25: no day total = the next event leads, never a bare dash
   const h = (() => { try { return +new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', hour12: false }).format(new Date()) % 24; } catch (e) { return new Date().getHours(); } })();

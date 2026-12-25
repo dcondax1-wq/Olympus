@@ -1,0 +1,145 @@
+/* The JARVIS home screen's own rules (more.html, home wave 12-25), on top of the shared kit (hs.css). Loaded after obsidian.css. */
+html[data-hs="jarvis"], html[data-hs="jarvis"] body { background: var(--hs-bg); }
+[data-hs="jarvis"] .hs button { font: inherit; color: inherit; text-align: left; background: none; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+[data-hs="jarvis"] [hidden] { display: none !important; }
+
+/* the rings */
+[data-hs="jarvis"] .hs-view > img, [data-hs="jarvis"] .hs-view > canvas { object-position: 50% 30%; }
+[data-hs="jarvis"] .hs-view > canvas { transition: opacity .3s linear; }
+[data-hs="jarvis"] .hs-view > video.jr-src { width: 2px; height: 2px; inset: auto auto 0 0; opacity: .01; pointer-events: none; }
+[data-hs="jarvis"] .hs-hero::after { height: 50%; background: linear-gradient(to bottom, transparent, rgba(0, 0, 0, .84) 56%, #000); }
+html[data-hs="jarvis"][data-scheme="light"] .hs-hero { border-radius: 0 0 28px 28px; }   /* a white page: his black world ends on a clean edge, never in a grey fade */
+html[data-hs="jarvis"][data-scheme="light"] .hs-hero::after { height: 50%; background: linear-gradient(to bottom, transparent, rgba(0, 0, 0, .84) 56%, #000); }
+[data-hs="jarvis"] .hs-top { --thm-ink: #F5F7FB; --thm-line: transparent; gap: 4px; }
+[data-hs="jarvis"] .hs .jme { width: 44px; height: 44px; margin-right: -6px; border-radius: 22px; text-align: center; font-weight: 600; font-size: 15px; color: #F5F7FB; }
+[data-hs="jarvis"] .hs-line { min-height: 1.1em; }
+[data-hs="jarvis"] .jcore-s { transition: color .2s linear; }
+[data-hs="jarvis"] .jcore:not([data-state="idle"]) .jcore-s { color: #9CC4FF; }
+/* the captions: what is said lights up */
+.jcap .hs-line { min-height: 2.2em; display: flex; flex-wrap: wrap; align-content: flex-end; gap: 0 .26em; margin-bottom: 16px !important; }
+.jcap .hs-line[data-long="1"] { font-size: 24px; line-height: 1.18; }
+.jcap .hs-line span { color: #8590A6; transition: color .14s linear; }
+.jcap .hs-line span.on { color: #FFF; }
+.jbar { display: flex; gap: 6px; }
+.jbar i { flex: 1; height: 3px; border-radius: 2px; background: linear-gradient(to right, #A9CBFF calc(var(--p, 0) * 100%), rgba(255, 255, 255, .22) 0); }
+
+/* ask: one soft field, the mic inside it */
+[data-hs="jarvis"] .ask { display: flex; align-items: center; gap: 4px; margin: 14px var(--hs-gut) 0; padding: 0 6px 0 0; min-height: 56px; border: 0; border-radius: 28px; background: var(--hs-fill2); }
+[data-hs="jarvis"] .ask:focus-within { box-shadow: 0 0 0 2px var(--hs-acc); }
+[data-hs="jarvis"] .ask input { flex: 1; min-height: 56px; padding: 0 0 0 20px; border: 0; outline: 0; background: none; color: var(--hs-ink); font: 400 17px/1.3 var(--hs-font); }
+[data-hs="jarvis"] .ask input::placeholder { color: var(--hs-ink2); opacity: 1; }
+[data-hs="jarvis"] .hs .mic { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 22px; color: var(--hs-acc); transition: transform .16s var(--hs-ease), background .16s linear; }
+[data-hs="jarvis"] .hs .mic:active { transform: scale(.94); }
+[data-hs="jarvis"] .hs .mic[aria-pressed="true"] { background: var(--hs-acc); color: var(--hs-on-acc); }
+[data-hs="jarvis"] .vhint { margin: 10px var(--hs-gut) 0; font-size: 15px; color: var(--hs-ink2); }
+
+/* the answer: a reading column, no box */
+.jvh .answer { display: grid; gap: 10px; margin: 0 var(--hs-gut); padding: 22px 0 6px; }
+.jvh .answer[data-empty="1"] { display: none; }
+.jvh .answer .jlinks:empty, .jvh .answer .jlinks:has(> [hidden]:only-child) { display: none; }
+.jvh .answer .q { font-size: 15px; line-height: 1.4; color: var(--hs-ink2); }
+.jvh #ansa { font-size: 16px; line-height: 1.5; color: var(--hs-ink2); white-space: pre-line; overflow-wrap: anywhere; }
+.jvh #ansa .lead { display: block; font: 600 24px/1.2 var(--hs-disp); letter-spacing: -.02em; color: var(--hs-ink); text-wrap: pretty; }
+.jvh #ansa .rest { display: block; margin-top: 10px; }
+.jvh #ansa .ln { display: block; }
+.jvh #ansa .ln + .ln { margin-top: 8px; }
+.jvh #ansa .ln b { font-weight: 600; color: var(--hs-ink); }
+.jvh #ansa .row { display: grid; grid-template-columns: 1fr auto; gap: 0 12px; padding: 10px 0; border-top: 1px solid var(--hs-line); }
+.jvh #ansa .row + .row { margin-top: 0; }
+.jvh #ansa .row .v { grid-column: 2; grid-row: 1; font-weight: 600; color: var(--hs-ink); }
+.jvh #ansa .row .d { grid-column: 1 / -1; font-size: 15px; }
+.jvh #ansa .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.jvh .afrom { font-size: 14px; line-height: 1.4; color: var(--hs-ink3); }
+.jvh .jlinks { display: flex; flex-wrap: wrap; gap: 0 20px; }
+.jvh .jlink { display: inline-flex; align-items: center; min-height: 44px; font-size: 16px; font-weight: 500; color: var(--hs-acc) !important; }
+.jvh .answer[data-busy="1"] #ansa .lead { color: var(--hs-ink2); }
+.jvh .answer.in > * { animation: jans .22s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes jans { from { opacity: 0; transform: translateY(6px); } }
+.jvh .fix { display: grid; gap: 10px; padding-top: 12px; border-top: 1px solid var(--hs-line); }
+.jvh .fix .req { margin: 0; font-size: 15px; color: var(--hs-ink2); overflow-wrap: anywhere; }
+.jvh .fix .bmsg:empty { display: none; }
+
+/* Brief me: the page's one filled button */
+[data-hs="jarvis"] .hs button.hs-next { width: calc(100% - 2 * var(--hs-gut)); margin: 14px var(--hs-gut) 0; min-height: 76px; padding: 14px 20px; background: var(--hs-acc); color: var(--hs-on-acc); }
+[data-hs="jarvis"] .hs button.hs-next[aria-pressed="true"] { background: var(--hs-fill2); color: var(--hs-ink); }
+.hs-next .t { margin: 0; }
+.bplay .s { display: none; } .hs-next[aria-pressed="true"] .bplay .p { display: none; } .hs-next[aria-pressed="true"] .bplay .s { display: block; }
+
+/* the questions and the quiet light */
+[data-hs="jarvis"] .sugg button.hs-row { width: 100%; grid-template-columns: 1fr; padding: 12px 0; border-top: 1px solid var(--hs-line); }
+[data-hs="jarvis"] .sugg button.hs-row:first-child { border-top: 0; }
+[data-hs="jarvis"] .sugg button.hs-row:active { opacity: .6; }
+[data-hs="jarvis"] .hs-row small { color: var(--hs-ink2); }
+[data-hs="jarvis"] .hs-row b { color: var(--hs-ink); }
+
+/* folds: tools, settings, the numbers, the brain */
+[data-hs="jarvis"] .hs-sec.jfolds { padding-top: 26px; }
+[data-hs="jarvis"] .jfolds .hs-fold:last-of-type { border-bottom: 1px solid var(--hs-line); }
+.jcore-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 16px; padding: 4px 0 22px; }
+.jcore-facts .jhud-p { display: flex; flex-direction: column; gap: 2px; }
+.jcore-facts .jhud-pl { font-size: 13px; line-height: 1.35; color: var(--hs-ink2); }
+.jcore-facts .jhud-pv { font: 600 20px/1.25 var(--hs-font); letter-spacing: -.015em; color: var(--hs-ink); }
+.jcore-facts [data-tone="bad"] .jhud-pv { color: var(--hs-bad); }
+.jcore-facts .jhud-ps { font-size: 14px; line-height: 1.4; color: var(--hs-ink2); }
+.jvh .jhist { list-style: none; margin: 0; padding: 0 0 16px; }
+.jvh .jhist li { padding: 10px 0; cursor: pointer; }
+.jvh .jhist b { display: block; font-weight: 500; font-size: 15px; color: var(--hs-ink); }
+.jvh .jhist span { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-line; font-size: 15px; color: var(--hs-ink2); }
+.jvh .jhist li.open span { -webkit-line-clamp: unset; display: block; }
+[data-hs="jarvis"] .hs .bpill { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 0; border-top: 1px solid var(--hs-line); font: 500 17px/1.3 var(--hs-font); }
+.jvh .bpill i { order: 2; margin-left: auto; width: 10px; height: 10px; border-radius: 50%; background: var(--hs-ink3); flex: none; }
+.jvh .bpill[data-s="smart"] i { background: var(--hs-good); }
+.jvh .bpill[data-s="err"] i { background: var(--hs-bad); }
+.jvh .bcard { display: grid; gap: 14px; padding: 4px 0 24px; font-size: 16px; color: var(--hs-ink2); }
+.jvh .bcard h3 { margin: 0; font: 600 18px/1.3 var(--hs-font); color: var(--hs-ink); }
+.jvh .bcard ol { margin: 0; padding-left: 22px; line-height: 1.55; }
+.jvh .bcard a { color: var(--hs-acc); display: inline-block; padding: 3px 0; }
+.jvh .bcard input { width: 100%; min-height: 52px; padding: 0 16px; border: 0; border-radius: 16px; background: var(--hs-fill2); color: var(--hs-ink); font: 400 17px/1.3 var(--hs-font); }
+.jvh .bcard input::placeholder { color: var(--hs-ink2); opacity: 1; }
+.jvh .bbtns { display: flex; gap: 8px; flex-wrap: wrap; }
+[data-hs="jarvis"] .hs .bbtns button { min-height: 46px; padding: 0 20px; border-radius: 23px; background: var(--hs-fill2); color: var(--hs-ink); font: 600 16px/1 var(--hs-font); }
+[data-hs="jarvis"] .hs .bbtns button.pri { background: var(--hs-acc); color: var(--hs-on-acc); }
+.jvh .bbtns button:disabled { opacity: .55; }
+.jvh .bmsg { min-height: 1.3em; font-size: 15px; } .jvh .bmsg[data-ok="1"] { color: var(--hs-good); } .jvh .bmsg[data-ok="0"] { color: var(--hs-bad); }
+.jvh .bnote { font-size: 14px; }
+/* tools + settings: flat rows inside their fold */
+[data-hs="jarvis"] .hs-fold .card.links { margin: 0; padding: 0 0 12px; border: 0; border-radius: 0; background: none; box-shadow: none; }
+[data-hs="jarvis"] .hs .links a, [data-hs="jarvis"] .hs .links .rowbtn { min-height: 62px; padding: 10px 0; display: flex; align-items: center; gap: 14px; width: 100%; border: 0; }
+[data-hs="jarvis"] .links .ic { width: 28px; height: 28px; background: none; color: var(--hs-acc); }
+[data-hs="jarvis"] .links .ic svg { width: 22px; height: 22px; }
+[data-hs="jarvis"] .links .t b { font: 500 16px/1.3 var(--hs-font); color: var(--hs-ink); }
+[data-hs="jarvis"] .links .t span, [data-hs="jarvis"] .links .r { font-size: 14px; color: var(--hs-ink2); }
+[data-hs="jarvis"] .links .chev { color: var(--hs-ink3); }
+[data-hs="jarvis"] .push-host { padding: 0 0 12px; }
+[data-hs="jarvis"] .pushc { border: 0; border-radius: 22px; padding: 16px; background: var(--hs-fill); color: var(--hs-ink); font: inherit; box-shadow: none; }
+[data-hs="jarvis"] .pushc .pushc-s, [data-hs="jarvis"] .pushc .pushc-n { color: var(--hs-ink2); }
+[data-hs="jarvis"] .hs .pushc button { min-height: 46px; padding: 0 20px; border-radius: 23px; background: var(--hs-acc); color: var(--hs-on-acc); font-weight: 600; font-size: 16px; }
+[data-hs="jarvis"] .hs .pushc button.alt { background: var(--hs-fill2); color: var(--hs-ink); }
+@media (prefers-reduced-motion: reduce) { .jvh .answer.in > * { animation: jansf .15s linear both; } @keyframes jansf { from { opacity: 0; } } }
+/* obsidian.css draws the old JARVIS card with the same names: undone here */
+[data-hs="jarvis"] .jv.jvh { display: block; padding: 0; text-align: left; overflow: visible; }
+[data-hs="jarvis"] .jv.jvh::before { content: none; }
+[data-hs="jarvis"] .hs .ask { width: auto; height: auto; }
+[data-hs="jarvis"] .hs .answer { display: grid; width: auto; margin: 0 var(--hs-gut); padding: 22px 0 6px; border: 0; border-radius: 0; background: none; }
+[data-hs="jarvis"] .hs .answer[data-empty="1"] { display: none; }
+[data-hs="jarvis"] .hs .sugg { display: block; }
+[data-hs="jarvis"] .hs .sugg button.hs-row { min-height: 66px; border: 0; border-top: 1px solid var(--hs-line); border-radius: 0; background: none; color: var(--hs-ink); font-size: 16px; }
+[data-hs="jarvis"] .hs .sugg button.hs-row:first-child { border-top: 0; }
+[data-hs="jarvis"] .jlight { min-height: 44px; }
+/* answer mode: a short hero, the rings whole above the words (the shader does the stepping back, so nothing is redrawn at a new size) */
+[data-hs="jarvis"] .hs-hero { transition: height .38s var(--hs-ease); }
+[data-hs="jarvis"] .hs-view { bottom: auto; height: clamp(440px, 62svh, 620px); }
+[data-hs="jarvis"] .jv[data-mode="answer"] .hs-hero { height: clamp(316px, 37svh, 380px); }
+[data-hs="jarvis"] .jv[data-mode="answer"] .hs-hero::after { height: 22%; }
+[data-hs="jarvis"] .jv[data-mode="answer"] #jsay { bottom: 4px; text-align: center; }
+[data-hs="jarvis"] .jv[data-mode="answer"] #jsay .hs-line, [data-hs="jarvis"] .jv[data-mode="answer"] #jsay .hs-sub { display: none; }
+[data-hs="jarvis"] .hs .answer { position: relative; }
+[data-hs="jarvis"] .hs .ansx { position: absolute; top: 10px; right: -12px; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: var(--hs-ink2); }
+[data-hs="jarvis"] .hs .answer .q { padding-right: 40px; }
+[data-hs="jarvis"] .hs .answer .jlinks { margin: 0; } [data-hs="jarvis"] .hs .answer .jlinks + .jlinks { margin-top: -10px; }
+[data-hs="jarvis"] .hs .jlink { padding: 0; border: 0; background: none; }
+[data-hs="jarvis"] .hs-top { --thm-bg: transparent; }
+[data-hs="jarvis"] .hs-top .thm-btn, [data-hs="jarvis"] .hs-top .thm-btn svg { color: #F5F7FB; } [data-hs="jarvis"] .hs-top .thm-btn::before { background: none; border-color: transparent; }
+/* the bot light: a line of text here, not a glowing pill; a real alarm keeps its colour */
+[data-hs="jarvis"] .hs .jlight .bl-pill { width: 100%; margin: 0; padding: 0; min-height: 52px; border: 0; border-top: 1px solid var(--hs-line); border-radius: 0; background: none; box-shadow: none; font: 400 15px/1.4 var(--hs-font); --bl-ink: var(--hs-ink); --bl-sub: var(--hs-ink2); color: var(--hs-ink2); }
+[data-hs="jarvis"] .hs .jlight .bl-pill .bl-w { font-weight: 500; } [data-hs="jarvis"] .hs .jlight .bl-dot { box-shadow: none; }

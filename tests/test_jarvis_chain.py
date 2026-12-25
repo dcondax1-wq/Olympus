@@ -79,7 +79,7 @@ try:
         check("b. the brain loads on the JARVIS tab: the status line says the basic brain (no key yet)", st["s"] == "basic" and "Basic brain" in st["t"]
               and p.evaluate("window.JARVIS_SMART.status().brain") == "brain", st)
         chips = p.evaluate("[...document.querySelectorAll('#sugg button')].map((b) => b.textContent)")
-        check("b. the chips follow the brain: 'Brief me' first, no 'Open <old app>' chip", chips and chips[0] == "Brief me" and not any(c.lower().startswith("open") for c in chips), chips)
+        check("b. three questions with their reasons, 'Brief me' its own button, no 'Open <old app>' chip", len(chips) == 3 and p.is_visible("#brief") and not any(c.lower().startswith("open") for c in chips), chips)
         r1 = p.evaluate(ASK, "how are my accounts")
         check("b. a dashboards question is answered with the PC report's numbers (not 'Thinking…', not the offline line)", r1["text"] and "Thinking" not in r1["text"]
               and "cannot reach" not in r1["text"] and "$" in r1["text"], r1)
@@ -87,7 +87,7 @@ try:
         check("b. a brain-only question (the assistant's maths) is answered on this page: the brain is live here", "84" in r2["text"], r2)
         hist = p.evaluate("[...document.querySelectorAll('#hist li b')].map((b) => b.textContent)")
         check("b. the earlier answers list grows (the last answer on screen, the one before it listed)", hist[:1] == ["how are my accounts"], hist)
-        p.evaluate("[...document.querySelectorAll('#sugg button')].find((b) => b.textContent === 'Brief me').click()")
+        p.click("#brief")
         p.wait_for_function("() => document.getElementById('ansq').textContent === 'Brief me' && !/Thinking/.test(document.getElementById('ansa').textContent)", timeout=40000)
         brief = p.evaluate("document.getElementById('ansa').textContent")
         check("b. 'Brief me' briefs from the PC report (the brain's briefing reads the live feed on this page)", len(brief) > 20 and "cannot reach" not in brief, brief[:300])

@@ -47,9 +47,9 @@ def static():
     check("a. jarvis/index.html: the HUD host first on the home (room held from the first frame), hud.css not render-blocking, hud.js + answers.js by import() only",
           'id="jhudHost"' in ix and re.search(r'href="hud\.css(\?v=\w+)?" media="print"', ix) and re.search(r"import\('\./hud\.js(\?v=\w+)?'\)", ix) and re.search(r"load\('answers', '\./answers\.js(\?v=\w+)?'", ix)
           and '<script type="module" src="./hud.js' not in ix and '<script type="module" src="./answers.js' not in ix and ix.find('id="jhudHost"') < ix.find('id="hero"'))
-    check("a. more.html: fullscreen.js kept, the 5-tab bar (JARVIS current), the core host + core.css + core.js + answers.js, ?q= read and cleaned",
-          "fullscreen.js" in more and 'href="more.html" aria-current="page"' in more and 'id="jhud"' in more and "../jarvis/hud.css" in more
-          and "../jarvis/core.css" in more and "../jarvis/core.js" in more and "../jarvis/answers.js" in more and 'searchParams.get("q")' in more and "history.replaceState" in more)
+    check("a. more.html: fullscreen.js kept, the 5-tab bar (JARVIS current), the hero's host + jarvis-home.css / .js (home wave 12-25: the rings of the film) + answers.js, ?q= read and cleaned",
+          "fullscreen.js" in more and 'href="more.html" aria-current="page"' in more and 'id="jhud"' in more and "jarvis-home.css" in more
+          and "jarvis-home.js" in more and "../jarvis/answers.js" in more and 'searchParams.get("q")' in more and "history.replaceState" in more)
 
 
 READ = """() => { const h = document.querySelector('.jhud'); if (!h) return null; const t = (s) => [...h.querySelectorAll(s)].map((e) => e.textContent).join(' | ');
