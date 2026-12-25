@@ -35,7 +35,8 @@ const pick = (l, b) => { const c = H.context({ lite: l, board: b, review }, now)
 const wk = { weeks: [{ current: true, accounts: [{ id: 'z50k', n: 1 }, { id: 'rapid3', n: 0, trades: [] }], twin: [{ id: 'z50k', expected: 2, missed: 1 }, { id: 'rapid3', expected: 5, missed: 5 }], totals: { missed: 6, twin_trades: 7 },
   waiting: { bots: [{ on: false }] }, grade: { rows: [{ k: 'Bot = backtest', v: '1 of 7 taken', t: 'Every twin trade should show up live. 6 did not: fix it.' }, { k: 'Armed', v: 'all armed, clocks ok' }] } }] };
 const base = { name: 'X', stage: 'eval', room: 900, toGo: 1000, profit: 500, goal: 1500, mll: 1000, clock: { hard: '2026-12-28' } };
-console.log(JSON.stringify({ paper: pick(paper, board), none: pick(null, board), sameLive: H.realPost(live, board, review, now) === live, isPaper: [H.paperPost(paper), H.paperPost(live)],
+const lw = (iso) => H.litWindow(Date.parse(iso) / 1000);
+console.log(JSON.stringify({ win: ['2026-12-23T21:00:00Z', '2026-12-24T18:05:00Z', '2026-12-24T18:20:00Z', '2026-12-25T15:00:00Z', '2026-12-31T21:00:00Z', '2026-12-28T15:00:00Z', '2026-12-28T06:00:00Z'].map(lw), paper: pick(paper, board), none: pick(null, board), sameLive: H.realPost(live, board, review, now) === live, isPaper: [H.paperPost(paper), H.paperPost(live)],
   openLoss: G.view({ ...base, position: { open: -200 } }, now), blank: G.view({ ...base, room: null }, now), lowv: G.view({ ...base, room: 250 }, now).low, wk: W.real(wk).weeks[0] }));
 """
 
@@ -55,6 +56,13 @@ def main():
     check("b. a report from the future is not used, an unbought slot (rapid3) never shows", (o["paper"].get("rapid1") or {}).get("bal") is None and "rapid3" not in o["paper"], o["paper"])
     check("c. an open $200 loss takes $200 off the room at once", o["openLoss"]["room"] == 700, o["openLoss"])
     check("c. room not known = no bead (nothing guessed); under 30% of the max loss = low", o["blank"]["p"] is None and o["blank"]["room"] is None and o["lowv"] is True, o["blank"])
+    t = [x["text"] for x in o["win"]]
+    check("b. LIT's fallback window skips Christmas and New Year's Day, ends before an early halt, and names no file",
+          "Dec 24" in t[0] and t[0].endswith("2:00 AM-1:10 PM ET") and t[1] == "entry window open until 1:10 PM ET" and "Dec 28" in t[2] and "Dec 28" in t[3] and "Jan 4" in t[4]
+          and t[5] == "entry window open until 3:30 PM ET" and t[6] == "next entry window today 2:00 AM-3:30 PM ET" and not any(x["src"] for x in o["win"]), t)
+    hq, tc = (open(os.path.join(WEB, *f), encoding="utf-8").read() for f in (("renaissance", "hqcore.js"), ("trading", "tradingcore.js")))
+    pull = lambda src: [re.search(r"const %s = (.*?);" % k, src).group(1) for k in ("SHUT", "HALTS")]
+    check("b. its holiday lists are the Trading page's", pull(hq) == pull(tc), pull(hq))
     w = o["wk"]
     check("d. week: the third Rapid (never bought) is off the page and its 5 misses are off the counts and the grade's words", [x["id"] for x in w["accounts"]] == ["z50k"] and w["totals"] == {"missed": 1, "twin_trades": 2}
           and w["grade"]["rows"][0]["v"] == "1 of 2 taken" and "1 did not" in w["grade"]["rows"][0]["t"], w)

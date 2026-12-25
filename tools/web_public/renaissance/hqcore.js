@@ -356,14 +356,18 @@
     }
     return out.sort((a, b) => (a.day + a.time).localeCompare(b.day + b.time));
   }
-  /** LIT's own window when the bot's card has none: entries 02:00-15:30 ET on weekdays (STRATEGY.md section 4) */
+  /** CME closures and early halts (minutes after 00:00 ET): the same lists as ../trading/tradingcore.js SHUT / HALTS (tests/test_accounts_gauge.py compares them) */
+  const SHUT = ['2026-12-25', '2027-01-01', '2027-12-24'];
+  const HALTS = { '2026-12-24': 795, '2027-01-18': 780, '2027-02-15': 780, '2027-03-26': 555, '2027-05-31': 780, '2027-06-18': 780, '2027-07-05': 780, '2027-09-06': 780, '2027-11-25': 780, '2027-11-26': 795 };
+  /** LIT's own window when the bot's card has none: entries 02:00-15:30 ET on days the market trades, to 5 minutes before an early halt */
   function litWindow(now) {
-    const p = parts(now), wd = p.wd, m = p.min;
-    const weekday = wd >= 1 && wd <= 5;
-    if (weekday && m >= 120 && m < 930) return { open: true, text: 'entry window open until 3:30 PM ET', src: 'STRATEGY.md' };
-    let d = etDate(now), k = 0;
-    if (!weekday || m >= 930) { do { d = addDays(d, 1); k += 1; } while ([0, 6].indexOf(new Date(d + 'T12:00:00Z').getUTCDay()) >= 0 && k < 8); }
-    return { open: false, text: 'next entry window ' + (d === etDate(now) ? 'today' : dayText(d, true)) + ' 2:00 AM-3:30 PM ET', src: 'STRATEGY.md' };
+    const m = parts(now).min, today = etDate(now);
+    const trades = (d) => { const w = new Date(d + 'T12:00:00Z').getUTCDay(); return w >= 1 && w <= 5 && SHUT.indexOf(d) < 0; };
+    const end = (d) => Math.min(930, HALTS[d] ? HALTS[d] - 5 : 930), hm = (x) => { const h = Math.floor(x / 60); return (h % 12 || 12) + ':' + String(x % 60).padStart(2, '0') + (h < 12 ? ' AM' : ' PM'); };
+    if (trades(today) && m >= 120 && m < end(today)) return { open: true, text: 'entry window open until ' + hm(end(today)) + ' ET', src: '' };
+    let d = today, k = 0;
+    if (!trades(d) || m >= end(d)) { do { d = addDays(d, 1); k += 1; } while (!trades(d) && k < 12); }
+    return { open: false, text: 'next entry window ' + (d === today ? 'today' : dayText(d, true)) + ' 2:00 AM-' + hm(end(d)) + ' ET', src: '' };
   }
 
   // ------------------------------------------------------------------------------------------------ "why now", in plain words
