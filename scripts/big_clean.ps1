@@ -6,8 +6,7 @@ One window: what GOES (ticked), YOUR CALL (not ticked, with the reason), what ST
 he presses the button. Then it
   1. asks Windows for a restore point
   2. removes the ticked programs with their own uninstallers (quiet where the uninstaller can be), Store apps, Steam and Epic games
-  3. junk: scripts\make_room.ps1 of the bot folder (temp, caches, old updates, Recycle Bin, sleep file, Windows clean-up, old bot
-     data to a second disk when there is one); without a bot folder the same basics here
+  3. junk: scripts\clean_storage.ps1 (temp, caches, old updates, Recycle Bin, old logs), the sleep file, Windows' own update clean-up
   4. memory: scripts\pc_care.ps1 -Yes (start-up programs off, background off; its own undo is UNDO_PC_TUNE.bat)
   5. shows before / after: disk, memory, and whether the PC has a free memory slot
 Never offered: NinjaTrader, TradingView, Claude, ChatGPT, Obsidian, Notion, the bot, python, git, Chrome, Edge, OneDrive (NinjaTrader's folder may
@@ -337,9 +336,8 @@ foreach ($r in $prog) {
 }
 try { $done | ForEach-Object { $_.Name } | Set-Content -LiteralPath (Join-Path $OutDir 'removed programs.txt') -Encoding UTF8 } catch { }
 if (-not $NoDeep -and @($todo | Where-Object { $_.Kind -eq 'junk' }).Count) {
-    Tell 'Clearing junk (10 to 30 minutes)'; $mr = ''; if ($Bot -and (Test-Path -LiteralPath (Join-Path $Bot 'tools\make_room.py')) -and (Test-Path -LiteralPath (Join-Path $Bot 'scripts\make_room.ps1'))) { $mr = Join-Path $Bot 'scripts\make_room.ps1' }
-    $ok = $false; if ($mr) { $ok = Run-Script $mr @() 60 }
-    if (-not $ok) { $cs = Get-Script 'clean_storage.ps1'; if ($cs) { $ok = Run-Script $cs @('-Yes', '-Extras') 30 }; & powercfg.exe /h off 2>&1 | Out-Null; $p = Start-Process -FilePath 'dism.exe' -ArgumentList '/Online /Cleanup-Image /StartComponentCleanup /Quiet' -WindowStyle Hidden -PassThru; [void](Wait-For { $p.HasExited } 2400) }
+    Tell 'Clearing junk (5 to 20 minutes)'; $ok = $false; $cs = Get-Script 'clean_storage.ps1'; if ($cs) { $ok = Run-Script $cs @('-Yes', '-Extras') 30 }
+    & powercfg.exe /h off 2>&1 | Out-Null; if (-not $env:LE_T_NODISM) { Tell 'Clearing old Windows updates'; $p = Start-Process -FilePath 'dism.exe' -ArgumentList '/Online /Cleanup-Image /StartComponentCleanup /Quiet' -WindowStyle Hidden -PassThru; [void](Wait-For { $p.HasExited } 1500) }
     Add-Line 'Junk' $(if ($ok) { 'Cleared' } else { 'Partly' }) '#FF6EE7A8'
 }
 if (-not $NoDeep) { Tell 'Freeing memory'; $pc = Get-Script 'pc_care.ps1'; $ok = $false; if ($pc) { $ok = Run-Script $pc @('-Yes') 15 }; Add-Line 'Programs that start by themselves' $(if ($ok) { 'Turned off' } else { 'Not changed' }) '#FF6EE7A8' }

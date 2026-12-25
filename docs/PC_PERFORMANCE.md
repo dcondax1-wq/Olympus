@@ -245,7 +245,7 @@ Logic + tests: `tools/make_room.py`, `tests/test_make_room.py` (area pc).
    sign-in). Every shortcut is copied first; Start menu > "Old desktop back" (or `desk.ps1 -Undo`) puts all of it back byte for byte. Store apps on the taskbar keep their own logo.
 2. **Clean my PC** (`scripts/big_clean.ps1`, also `tools/bat/BIG_CLEAN.bat`): one window with what goes (games, launchers, Skype / Teams, what came with Windows, junk), his call
    (Discord, Spotify, OBS, Zoom, a second browser, anything unknown: never ticked for him), what stays (NinjaTrader, TradingView, Claude, Roblox, the bot, browsers, drivers, Windows).
-   Nothing is removed before he presses the button. Then programs, junk (`make_room` / `clean_storage`), start-up programs (`pc_care -Yes`), before / after, and whether a memory slot is free.
+   Nothing is removed before he presses the button. Then programs, junk (`clean_storage`, sleep file, Windows' own clean-up), start-up programs (`pc_care -Yes`), before / after, and whether a memory slot is free.
    Log + list of what was removed: `%LOCALAPPDATA%\Olympus\big_clean`.
 - "Next up" on the widgets = `scripts/desk/next.json` on pc (read every 15 minutes): **the lead keeps it current**; ATLAS to go = `tools/web_public/board/board.json`.
 - Change it: push a branch with "bigclean" in its name; `.github/workflows/big-clean-test.yml` runs the three labs in `tests/win_harness/` on a real Windows (install, press the buttons,
