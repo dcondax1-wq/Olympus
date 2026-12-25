@@ -4,9 +4,9 @@
  *     ready            Promise: the book was read once
  *     warm()           starts the model in the background (its files are downloaded once, then kept); never needed for an answer
  *     find(q, { n, pub })  -> Promise<[{ line, score, sure, gap }]>   best first; pub = without the private lines
- *     answer(q)        -> Promise<{ text, say, lines, sure } | null>   what to say without a key: the line, or "Closest I have", or null
+ *     answer(q)        -> Promise<{ sure, hits, head } | null>   what to say without a key: the line, or "Closest I have" + 1 or 2, or no hits
  *     pack(q, maxTokens) -> Promise<string>   the 20 to 30 nearest public lines for an AI
- *     judge(q, text)   -> Promise<{ holds, top }>   does this other answer say what the nearest lines say?
+ *     judge(q, text, line) -> Promise<{ holds, rule, line }>   does another module's answer hold the line's figures; how near each is to the question
  *     status()         -> { model: 'off' | 'loading' | 'on' | 'failed', lines, by: 'meaning' | 'words' } }
  * How: hard slots first (which account, day, week, month, company, maturity, pass against lose, up against down, least against most): a line about another one is out,
  * whatever its words. Then meaning (the model's vectors of the topic lines) plus shared words (know.js: his typos, synonyms). No model = words alone.
@@ -70,12 +70,13 @@ const NUMS = /\$?\d[\d,]*(?:\.\d+)?/g;
 export const figures = (t) => [...new Set(arr(str(t).replace(/\b(as of|last report|updated)\b[^.;]*/gi, ' ').replace(/#\d|\b\d+K\b|\b20\d\d(-\d\d-\d\d)?\b|\b\d{1,2}:\d\d( ?[AP]M)?( ET)?|\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* \d{1,2}\b/gi, (m) => (/^[A-Z][a-z]{2}/.test(m) ? ` ${m.replace(/^([A-Za-z]{3})[a-z]* /, '$1')}` .replace(/ (\w{3})(\d+)/, ' $1_$2') + ' ' : ' ')).match(/[A-Z][a-z]{2}_\d+|\$?\d[\d,]*(?:\.\d+)?/g)).map((x) => x.replace(/[$,]/g, '').replace(/\.0+$/, '')))];
 
 const monthIn = (x) => { const m = / (january|february|march|april|june|july|august|september|october|november|december) /.exec(plain(x.topic)); return m && !x.day && !x.week ? m[1].slice(0, 3) : ''; };
+const shapes = new Map();                                          // topic text -> its slots and masked words, kept for the visit
 export function createMeaning(o) {
   const now = () => (typeof o.now === 'function' ? +o.now() : Date.now());
   let L = [], X = null, at = 0, busy = null, embed = typeof o.embed === 'function' ? o.embed : null, model = embed ? 'on' : 'off', warming = null, W = null;
   const vec = new Map();                                             // masked topic text -> its vector
   if (o.vecs) for (const [k, v] of o.vecs) vec.set(k, v);
-  const shapes = new Map(), shapeOf = (t) => { let s = shapes.get(t); if (!s) { s = shape(t); shapes.set(t, s); } return s; };
+  const shapeOf = (t) => { let s = shapes.get(t); if (!s) { s = shape(t); shapes.set(t, s); } return s; };
   async function read() {
     if (L.length && Date.now() - at < 60e3) return L; if (busy) return busy;
     busy = (async () => {
@@ -95,7 +96,7 @@ export function createMeaning(o) {
   /* the vectors that did not come with the site (a new topic): made on the phone, a few at a time, never in the way */
   let filling = null;
   function fill() {
-    if (filling || !embed) return filling; const want = []; L.groups.forEach((g) => g.phr.forEach((p) => { if (!vec.has(p) && want.indexOf(p) < 0) want.push(p); })); if (!want.length) return null;
+    if (filling || !embed || !L.groups) return filling; const want = []; (L.groups || []).forEach((g) => g.phr.forEach((p) => { if (!vec.has(p) && want.indexOf(p) < 0) want.push(p); })); if (!want.length) return null;
     filling = (async () => { for (let i = 0; i < want.length; i += 16) { const b = want.slice(i, i + 16), v = await embed(b); if (!v) break; b.forEach((t, j) => vec.set(t, v[j])); } if (typeof o.onVecs === 'function') o.onVecs(vec); })().catch(() => {}).then(() => { filling = null; }); return filling;
   }
   const within = (p, ms) => Promise.race([Promise.resolve(p).catch(() => null), new Promise((ok) => setTimeout(() => ok(null), ms))]);
@@ -137,7 +138,35 @@ export function createMeaning(o) {
     for (const x of r.rows) { if (out.length >= 30) break; const s = x.line.say; if (out.some((y) => y === s)) continue; if (n + s.length + 3 > max) { if (out.length > 12) break; continue; } out.push(s); n += s.length + 3; }
     return out.map((s) => '- ' + s).join('\n');
   }
-  return { ready: read().then(() => true, () => false), read, find, pack, score, fill: () => read().then(fill), vec, shape: (t) => shape(t, X && X.fix), figures,
+  /* yes or no first, when the line decides it by itself; else nothing: a wrong yes is worse than none */
+  function lead(q, hit, f) {
+    const t = hit.line.say, n = plain(q), side = f.sides || {}; if (/^(yes|no)\b/i.test(t) || !/^ (so |and |ok )*(is|are|was|were|am|do|does|did|can|could|has|have|will|may) /.test(n)) return '';
+    if (/ (or|which|how|what|when|why|who) /.test(n)) return ''; let m = / (\d+) (micros?|minis?) /.exec(n);
+    if (m) { const k = new RegExp(`(?:up to|at most|most|maximum|max|limit)[^.]*?(\\d+) ${m[2].replace(/s$/, '')}|(\\d+) ${m[2].replace(/s$/, '')}s?[^.]*(?:at most|at once|max|the most|limit)`, 'i').exec(t); if (k) return +m[1] <= +(k[1] || k[2]) ? 'Yes. ' : 'No. '; return ''; }
+    if (/ (not|never|without|no|if|still|enough) /.test(n) || hit.line.day && !f.per.any) return '';
+    const up = /\b(?:is|are|was) up\b|\bmade \$/.test(t), down = /\b(?:is|are|was) down\b|\blost \$/.test(t); if (up === down) return ''; const asks = / (up|green|ahead|positive|profitable|profit|made|make|winning|in the money) /.test(n) ? 'up' : / (down|red|behind|negative|underwater|lost|lose|losing) /.test(n) ? 'down' : '';
+    return asks && !(side.up && side.down) ? ((asks === 'up') === up ? 'Yes. ' : 'No. ') : '';
+  }
+  /* "which is closer to passing, the 50k or rapid 1": the same line for both, and who by the figures themselves */
+  const firstNum = (t) => { const m = /(-|\+)?\$?(\d[\d,]*(?:\.\d+)?)( in 100|%)?/.exec(str(t).replace(/#\d|\b\d+K\b|\b\d+-month\b|\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* \d{1,2}\b/g, ' ')); return m ? { v: (m[1] === '-' ? -1 : 1) * +m[2].replace(/,/g, ''), u: m[3] || '$' } : null; };
+  async function versus(q) {
+    const S = shape(q, X && X.fix).S, n = plain(q); if (S.a.length !== 2) return null; const less = / (closer|closest|nearer|nearest|less|least|lower|smaller|worse|sooner|cheaper|quicker|faster) /.test(n), more = / (more|most|bigger|higher|better|likelier|larger|safer|roomier) /.test(n); if (less === more) return null;
+    const r = await score(q); if (!r.rows.length) return null; const by = S.a.map(() => null), g = r.rows.find((x) => x.line.acct && S.a.every((a) => L.some((y) => y.line.acct === a && y.g.i === x.g))); if (!g || g.score < (r.by === 'meaning' ? LIMITS.near : LIMITS.wordsNear)) return null;
+    S.a.forEach((a, i) => { by[i] = r.rows.find((x) => x.g === g.g && x.line.acct === a); }); if (!by[0] || !by[1]) return null; const v = by.map((x) => firstNum(x.line.say)); if (!v[0] || !v[1] || v[0].u !== v[1].u || v[0].v === v[1].v) return { hits: by, head: '', sure: true };
+    const w = (v[0].v < v[1].v) === less ? 0 : 1, name = by[w].line.name || (/^(?:The [\w -]+? of |The chance that )?((?:Zlarior|ATLAS|Rapid)(?: EOD)?(?: \d+K| funded)?(?: #2)?)/.exec(by[w].line.say) || [])[1]; return { hits: by, head: name ? `${name}. ` : '', sure: true };
+  }
+  /** without a key: the line, or the closest one or two, or nothing. head goes in front of the lines. */
+  async function answer(q) {
+    await read(); const v = await versus(q); if (v) return v; const f = await find(q, { n: 6 }), top = f[0]; if (!top) return null;
+    if (top.sure) return { sure: true, hits: [top], head: lead(q, top, f), by: f.by }; if (!top.near) return { sure: false, hits: [], head: '', by: f.by };
+    const two = f.find((x, i) => i && top.score - x.score < 0.08 && !sameSay(top.line, x.line)); return { sure: false, hits: two ? [top, two] : [top], head: 'Closest I have: ', by: f.by };
+  }
+  /** another module's answer against the best line: does it hold the same figures, and how near is each to the question? */
+  async function judge(q, text, top) {
+    const f = figures(top.say), g = figures(text), holds = f.length > 0 && f.filter((x) => g.includes(x)).length >= Math.min(f.length, 1) && (g.includes(f[0]) || f.every((x) => g.includes(x)));
+    if (holds || !embed) return { holds, rule: null, line: null }; const cut = (t) => shape(str(t).replace(/([a-z)%\d]\.) /g, '$1\n').split('\n')[0].slice(0, 220)).text, v = await within(embed([shape(q, X.fix, periodOf(q, now())).text, cut(text), cut(top.say)]), 2500); return v ? { holds, rule: dot(v[0], v[1]), line: dot(v[0], v[2]) } : { holds, rule: null, line: null };
+  }
+  return { answer, judge, ready: read().then(() => true, () => false), read, find, pack, score, fill: () => read().then(fill), vec, shape: (t) => shape(t, X && X.fix), figures,
     setEmbed(f) { embed = f; model = f ? 'on' : model; if (f && L.length) return fill(); return null; }, status: () => ({ model, lines: L.length, groups: L.groups ? L.groups.length : 0, vecs: vec.size, by: embed ? 'meaning' : 'words' }) };
 }
 export default createMeaning;

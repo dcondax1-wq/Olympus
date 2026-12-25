@@ -167,7 +167,7 @@ async function run(e, keyOn) {
 }
 
 /* ------------------------------------------------------------------ the run */
-const only = arg('--only'), list = BANK.questions.filter((e) => !only || e.area === only || e.id === only || e.trap === only), rows = [];
+const only = arg('--only'), [SH, OF] = (arg('--shard') || '1/1').split('/').map(Number), list = BANK.questions.filter((e) => !only || e.area === only || e.id === only || e.trap === only).filter((e, i) => i % OF === SH - 1), rows = [];      // --shard 1/4: one part of four, side by side
 for (const e of list) {
   const a = await run(e, !!e.ai || e.area === 'trap' && !!e.script), row = { id: e.id, area: e.trap ? 'trap: ' + e.trap : e.area, q: e.q, lane: e.lane, ...a };
   if (!a.skip && !e.ai && !e.world && !e.script) { const b = await run(e, true); row.key = { ok: !b.bad.length && !b.hard.length, bad: b.bad, hard: b.hard, text: b.r.text, src: b.r.src }; }
@@ -185,7 +185,7 @@ if (arg('--json')) fs.writeFileSync(arg('--json'), JSON.stringify({ day: W.DAY, 
 const known = new Set(BANK.known || []), hard = rows.filter((x) => (x.hard && x.hard.length) || (x.key && x.key.hard.length)), fresh = hard.filter((x) => flag('--strict') || !known.has(x.id));
 const secs = Number(process.hrtime.bigint() - t0) / 1e9, slow = rows.filter((x) => x.ms > 3000);
 console.log(`\nhard lines broken: ${hard.length}${hard.length ? ' (' + hard.map((x) => x.id).join(', ') + ')' : ''} · slower than 3 s: ${slow.length} · ${secs.toFixed(0)} s`);
-const low = !only && BANK.floor && total.ok < BANK.floor;
+const low = !only && OF === 1 && BANK.floor && total.ok < BANK.floor;
 if (low) console.log(`FAIL the score fell: ${total.ok} right, the floor is ${BANK.floor}`);
 if (fresh.length) console.log('FAIL a hard line broke: ' + fresh.map((x) => x.id + ' ' + [...(x.hard || []), ...((x.key && x.key.hard) || [])][0]).join(' | '));
 if (!low && !fresh.length) console.log('PASS');

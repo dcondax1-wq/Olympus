@@ -9,6 +9,9 @@
 //                  (assistant.js: facts, reminders, to-dos), the tools (tools.js: weather, Wikipedia, units), and SMART MODE: the owner's
 //                  OWN key (localStorage 'jarvis.smart', this phone only, sent only to that provider; Groq and Gemini are free).
 //   unsure = the closest pages from the search index (answers.js).
+//   meaning.js (12-25) = the finder by meaning over book.js (every number of the dashboards as a line that names itself). After the exact rules: a rule's
+//              answer that is about something else loses to a sure line; not sure = "Closest I have:" + the line; with a key the AI gets the 20 to 30
+//              nearest lines. It runs on this phone (meaning-worker.js); no question is ever sent for it.
 //   agent.js (12-25) = the AI brain behind 3: every saved key as one brain, tools (packs: reach.js, act.js, eyes.js, visuals.js when they are there,
 //              tools.js, and "ask_dashboards" = answers 0 to 2 above), pictures, words while they arrive, checked numbers. No key = exactly the order above.
 // Read only: nothing here arms, sizes, places or cancels an order. A reply that wants an app (reply.open) gets an "Open <page>" link to the
@@ -33,7 +36,8 @@ const within = (p, ms) => Promise.race([Promise.resolve(p).catch(() => null), ne
 
 // the modules, at the same addresses as the old hub's (one copy of each in the phone's cache)
 export const PATHS = { data: './data.js', answers: './answers.js?v=18', biz: './biz.js?v=b20', brain: './brain.js', assistant: './assistant.js', tools: './tools.js',
-  plancore: '../renaissance/plancore.js', connect: './connect.js?v=8', fixit: './fixit.js?v=10', now: './now.js?v=3', agent: './agent.js?v=1' };
+  plancore: '../renaissance/plancore.js', connect: './connect.js?v=8', fixit: './fixit.js?v=10', now: './now.js?v=3', agent: './agent.js?v=1',
+  book: './book.js?v=1', meaning: './meaning.js?v=1', phone: './meaning-phone.js?v=1' };
 const OK = {
   plancore: (m) => typeof m.todaySummary === 'function' && typeof m.normTasks === 'function',
   data: (m) => typeof m.getFacts === 'function' && typeof m.refresh === 'function',
@@ -45,6 +49,7 @@ const OK = {
   connect: (m) => typeof m.createConnect === 'function',          // Phase 2: the new parts (hubs, spiders, bell, 7-day clocks, money plan, Personal, Google)
   now: (m) => typeof m.createNow === 'function' && typeof m.match === 'function',
   agent: (m) => typeof m.createAgent === 'function' && typeof m.loadPacks === 'function',
+  book: (m) => typeof m.createBook === 'function', meaning: (m) => typeof m.createMeaning === 'function', phone: (m) => typeof m.phoneModel === 'function',      // the book of facts and the finder by meaning (12-25)
   fixit: (m) => typeof m.createFixit === 'function',              // Phase 3: fix-it mode (the bot light's checks, the fix, a request to Claude)
 };
 // the new parts' answers that stay on this phone (Personal, Google): never sent to smart mode, never in the AI's facts
@@ -330,6 +335,7 @@ export function createJarvis(opts) {
       try { const b = m.brain.createBrain(deps); if (b && typeof b.ask === 'function') brain = b; } catch (_) { brain = null; }
     }
     if (agent) packsP = makePacks(tools, assistant);
+    if (m.book && m.meaning) meanP = packsP.then(() => makeMeaning(m)).catch(() => null);
     state = brain ? 'brain' : A || Biz ? 'answers' : 'offline';
     if (D && typeof document !== 'undefined') refresh(0);           // the page: today's numbers now (node tests: only when asked)
     if (typeof document !== 'undefined') warmMore();
@@ -355,7 +361,11 @@ export function createJarvis(opts) {
   const fire = (name, detail) => { try { if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') window.dispatchEvent(new CustomEvent(name, { detail })); } catch (_) { /* no page */ } };
   async function getCore(text) {
     const k = [DAY_RX, /\b(atlas|payouts?|odds|chance|pass|jan|back on|income|make)\b/i, /\b(agency|clients?|websites?|leads?|call|sell|money|business|income|month)\b/i].map((rx) => rx.test(text || '')).join(); if (coreC && coreC.k === k && Date.now() - coreC.at < 45e3) return coreC.v;
-    const bits = [], from = [];
+    const bits = [], from = []; const M = await within(meanP, 1500), pk = M ? await within(M.pack(text, 1500), 2500) : '';
+    if (pk) {                                                       // the 20 to 30 lines nearest to the question, in place of the few facts below
+      const p1 = await within(exact('is trading paused?'), 2500), v1 = { text: [also, 'The lines of his dashboards nearest to this question (each names its subject and day; not all are about it):\n' + pk, p1 && p1.text && !p1.private ? str(p1.text.replace(/\n/g, ' '), 300) : ''].filter(Boolean).join('\n'), from: 'Your dashboards' };
+      return v1;
+    }
     const [b, a, c] = await Promise.all([Now ? within(Now.brief(), 2500) : null, Now ? within(Now.ask('how are my accounts?'), 2500) : null, brain && typeof brain.core === 'function' ? within(brain.core(), 2500) : null]);
     [a, b].forEach((x) => { if (x && x.text) { bits.push(str(x.text.replace(/\n/g, ' ~ '), 1300).replace(/ ~ /g, '\n')); if (x.from && !from.length) from.push(str(x.from, 120)); } });
     const l = coreLines(isObj(c) && !planOk() ? { ...c, planner: typeof c.planner === 'string' ? c.planner : null, priorities: (Array.isArray(c.priorities) ? c.priorities : []).filter((x) => /\b(room|floor|payout|bot|PC|eval|account|pause|MFFU)\b/.test(x)) } : c, text); if (l) bits.push(l);
@@ -482,7 +492,7 @@ export function createJarvis(opts) {
       return norm({ ...(a && a.ok ? a : { text: `${str((a && a.error) || 'The AI could not be reached', 160).replace(/[.]?$/, '.')} Your message is still only on this phone.`, intent: 'ai_down' }), private: true }, 'agent');
     }
     held = '';
-    const r = await order(text0, opt);
+    const r1 = await order(text0, opt), mt = open && state !== 'offline' ? await settle(t, r1) : null; if (mt && mt.said) return mt.said; const r = r1;
     // private words no part of this phone understood: kept here, his word first
     if (t && !pics && agentOn() && stays(bare(t)) && !PRIVATE_C.test(cidOf(t) || '') && r.src !== 'act' && (r.intent === 'kept_private' || r.src === 'search' || WEAK.test(r.intent))) { held = t; return norm({ text: (Keep && Keep.KEPT) || 'That looks private, so I kept it here. Say "send it" to ask the AI.', intent: 'kept_private', private: true }, 'agent'); }
     const gonePage = r.src !== 'act' ? wrongPage(t, r) : '';
@@ -502,6 +512,38 @@ export function createJarvis(opts) {
     if (why.reason === 'numbers') return norm({ text: why.error, intent: 'ai_down', smartError: why.error, links: r.links }, 'agent');
     return norm({ text: `${str(why.error, 160).replace(/[.]?$/, '.')} I cannot answer that one without the AI brain; your accounts, payouts and pages still work.`, intent: 'ai_down', smartError: why.error, links: r.links }, 'agent');
   }
+  /* ------------------------------------------------------------------------------------ the finder by meaning (meaning.js) */
+  const BEATS = 0.12, DOUBTS = 0.1;                                  // how much nearer the line has to be than the rule's own answer (set on the tuning questions)
+  let near = null, also = '';
+  let Mean = null, meanP = Promise.resolve(null), Phone = null;
+  async function makeMeaning(m) {
+    const R = reachP(); if (!R || !R.C) return null; const book = m.book.createBook(R.C), mo = isObj(o.meaningOpts) ? o.meaningOpts : {};
+    Mean = m.meaning.createMeaning({ book, now: () => Date.now(), ...mo });
+    if (m.phone && !mo.embed) {                                   // the topics' own vectors come with the site; the model from its files, once, after his first question
+      if (!mo.vecs) m.phone.loadVecs(R.C.get).then((v) => v.forEach((x, k) => Mean.vec.set(k, x))).catch(() => {});
+      if (typeof Worker !== 'undefined' && typeof document !== 'undefined') { Phone = m.phone.phoneModel({ storage: o.storage, onReady: (f) => { Mean.setEmbed(f); } }); setTimeout(() => Phone.start('open'), 2500); }
+    }
+    J.meaning = Mean; return Mean;
+  }
+  // a rule's answer that no line may replace: he did something, it is private, a refusal, a page, a sum, the weather
+  const OWN = /^(refuse|secret|thanks|promise|maths|not_here|two|hello|confirm|done|draft|r_open|r_which|r_list|r_unknown|nav|no_page|kept_private|smalltalk|chat|stopped|picture|needs_key|empty|offline|n_hands|hands|memory\w*|x_z_order|z_order|help|skills_help|weather|time|clock|joke|r_new|r_search|c_time)$/;
+  const lineOf = (hits, t, head) => {
+    const l = hits.map((x) => x.line), P = extra && extra.reach && Array.isArray(extra.reach.PAGES) ? extra.reach.PAGES : [], links = l.map((x) => P.find((p) => p.id === x.page)).filter((p, i, a) => p && a.indexOf(p) === i).map((p) => ({ href: new URL(p.href, SITE).href, label: 'Open ' + p.name }));
+    return norm({ text: head + l.map((x) => x.say).join('\n'), intent: 'm_line', links, from: l[0].from || (links[0] ? links[0].label.replace(/^Open /, '') : 'Your dashboards'), private: l.some((x) => x.private) }, 'meaning');
+  };
+  const NOANS = (r) => WEAK.test(r.intent) || r.src === 'search' || /^no_answer$/.test(r.intent);
+  /** the rules have spoken (r): keep it, or a sure line of the book in its place, or let the AI read both. -> { said? } | { near? } | null */
+  async function settle(t, r) {
+    if (r.private || r.smart || /^(act|agent|eyes|rules)$/.test(r.src) || OWN.test(r.intent) || HUSH.test(t) && !ASKS.test(t)) return null;
+    const M = await within(meanP, 3000); if (!M) return null; if (Phone) Phone.start('question'); const a = await within(M.answer(t), 4000); if (!a || !a.hits.length) return null;
+    const none = NOANS(r) || !fits(t, r), top = a.hits[0].line;
+    if (none) { if (a.sure) return { said: lineOf(a.hits, t, a.head) }; near = agentOn() ? null : { t, r: lineOf(a.hits, t, a.head) }; return null; }
+    const j = await within(M.judge(t, r.text, top), 3000); if (typeof o.onJudge === 'function') o.onJudge({ t, r, a, j });
+    if (!j || j.holds || j.rule == null) return null; const off = j.line - j.rule;
+    if (a.sure && off > BEATS) return { said: lineOf(a.hits, t, a.head) };
+    if (agentOn() && off > DOUBTS) { also = `${r.from || 'His dashboards'}: ${str(r.text.replace(/\n/g, ' '), 500)}`; const x = await askAi(t); also = ''; if (x) return { said: x }; }
+    return null;
+  }
   const reachP = () => packs.find((p) => p.id === 'reach') || null;                  // the reach pack: its rules, know.js and the guard
   const fits = (q, r) => { const R = reachP(), k = R && typeof R.fits === 'function' && r.src !== 'reach' && !r.private && !r.smart ? R.fits : null; try { return k ? k(q, r) === true && fitsCard(q, r) : fitsCard(q, r); } catch (_) { return true; } };
   // know.js: is this the kind of thing he asked for (a date for "when", his account, his month)? A misfit is dropped, the next module tries; never on private replies
@@ -517,8 +559,9 @@ export function createJarvis(opts) {
   // nothing on file and no AI on: one honest line and the closest pages, never a dump of search hits
   const WX = /\b(weather|rain|snow|temperature|forecast|cold|hot|wiki|who (is|was)|convert|translate)\b/i;
   function plain(r, t) {
-    if (r.intent === 'tool_error' && WX.test(t)) return r;
+    if (r.intent === 'tool_error' && WX.test(t)) { near = null; return r; }
     if (r.src !== 'search' && !/^(tool_error|no_live|assistant_offline|fallback|unknown)$/.test(r.intent)) return r;
+    if (near && near.t === t) { const x = near.r; near = null; return x; }                    // not sure: the closest line, which names itself
     const hit = RESEARCH.test(t) && /^Closest matches: /.test(r.text) ? r.text.replace(/^Closest matches: /, 'From your research notes: ') : '';
     if (hit) return { ...r, text: str(hit, 700), say: str(hit, 300) };
     const l = r.links.length ? ' The closest page is below.' : '', x = `That is not in your files, so I will not guess.${l}\nWith the smart brain on (a free AI key, no card) I can answer it: say "set up smart mode".`;
@@ -709,7 +752,7 @@ export function createJarvis(opts) {
   function setPlanToAi(on) { try { (o.storage || localStorage).setItem('jarvis.plan2ai', on === true ? '1' : '0'); } catch (_) { /* stays off */ } coreC = null; return status(); }
   // the reminders whose time came (act.js, each once): the page asks on open and every 30 s
   function due() { try { const a = packs.find((p) => p.id === 'act'); const l = a && typeof a.due === 'function' ? a.due() : null; return Array.isArray(l) ? l : []; } catch (_) { return []; } }
-  const J = { ready, due, setPlanToAi, ask, stop: () => { if (agent) agent.stop(); }, briefing, suggestions, status, setSmart, testKey, forgetKey, KEY_PAGES };
+  const J = { ready, meaningReady: () => ready.then(() => meanP), due, setPlanToAi, ask, stop: () => { if (agent) agent.stop(); }, briefing, suggestions, status, setSmart, testKey, forgetKey, KEY_PAGES };
   return J;
 }
 

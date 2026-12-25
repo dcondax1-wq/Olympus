@@ -128,11 +128,14 @@ const BL = rq(path.join(WEB, 'renaissance', 'botlight.js'));
 globalThis.window = { PC_FEED: rq(path.join(WEB, 'pc_feed.js')), BOTLIGHT: BL, OLYMPUS_NAMES: { bot: 'Zlarior', agency: 'Mercury', me: '' }, addEventListener() {}, removeEventListener() {}, dispatchEvent() { return true; } };
 Object.defineProperty(globalThis.window, 'localStorage', { get: () => globalThis.localStorage });
 { const R = await import(pathToFileURL(path.join(WEB, 'renaissance', 'ren-live.js')).href + '?v=d16'); globalThis.window.REN = R; const raw = await R.load(); R.last.raw = raw; R.last.m = R.model(raw, Date.now() / 1000); }
+/* the finder by meaning: with the model's files (tests/jarvis_model.mjs says where) the real model runs here, the same code as on the phone; else the word index */
+import { modelHere } from './jarvis_model.mjs';
+let MO = null; const meaningOpts = () => (MO = MO || modelHere().then((m) => (m ? { embed: m.embed } : {})));
 export async function newJarvis(opt) {
   const x = opt || {}, st = phone(x.storage); useStorage(st);
   if (x.key) st.setItem('jarvis.smart', JSON.stringify({ on: true, provider: x.provider || 'groq', keys: { [x.provider || 'groq']: SECRET.key, ...(x.keys || {}) } }));
   const sk = x.skills === false ? undefined : await pageSkills(st);
-  const J = C.createJarvis({ storage: st, fixitOpts: { botlight: BL }, brainOpts: sk ? { skills: sk } : {} });
-  await J.ready;
+  const J = C.createJarvis({ storage: st, meaningOpts: await meaningOpts(), onJudge: x.onJudge, fixitOpts: { botlight: BL }, brainOpts: sk ? { skills: sk } : {} });
+  await J.ready; if (J.meaningReady) { const M = await J.meaningReady(); if (M) await M.fill(); }
   return { J, st };
 }

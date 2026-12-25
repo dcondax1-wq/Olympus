@@ -33,6 +33,8 @@ export async function createModel(x) {
     return out;
   }
   // q8 "dynamic" quantisation scales by the whole batch: one text at a time gives the same vector every time, whatever its neighbours are
-  async function embed(texts) { const out = []; for (const t of texts) out.push((await batch([t]))[0]); return out; }
-  return { embed, batch, known: T.known };
+  let line = Promise.resolve();                                      // the runtime takes one run at a time: the others wait
+  const one = (t) => { const p = line.then(() => batch([t])).then((v) => v[0]); line = p.catch(() => {}); return p; };
+  async function embed(texts) { const out = []; for (const t of texts) out.push(await one(t)); return out; }
+  return { embed, known: T.known };
 }
