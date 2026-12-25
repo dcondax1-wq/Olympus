@@ -31,7 +31,7 @@ REGIONS = {  # key: (name, one plain line)
     "memory": ("The memory", "What was tested before, so it is not tested twice."),
 }
 GRADES = {"A": "proven", "B": "likely", "C": "idea", "D": "false"}
-STATUS = {"kept": "we use it", "rejected": "tested, dropped", "waiting": "waits for data", "known": "known from outside"}
+STATUS = {"kept": "a fact we keep", "rejected": "tested, dropped", "waiting": "waits for data", "known": "known from outside"}
 MARKETS = {"NQ", "ES", "stocks", "crypto", "china", "general"}
 BANNED = [(re.compile(r"\bblitz\b", re.I), "names the hidden bot"), (re.compile(r"[\w.+-]+@[\w-]+\.\w+"), "holds an e-mail address"),
           (re.compile(r"\bMFFU[A-Z]*\d{4,}\b|\baccount\s*#?\s*\d{5,}\b", re.I), "holds an account id")]

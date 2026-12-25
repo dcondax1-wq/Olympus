@@ -1,6 +1,67 @@
 {
  "tests_run": {},
- "pins": {},
+ "pins": {
+  "tape": [
+   "library-001",
+   "k-papers-01",
+   "library-120"
+  ],
+  "book": [
+   "d-nqbook-09",
+   "k-ai-26",
+   "k-papers-05"
+  ],
+  "levels": [
+   "b-stops-02",
+   "b-stops-01",
+   "b-stops-03"
+  ],
+  "options": [
+   "k-options-02",
+   "library-065",
+   "library-059"
+  ],
+  "clock": [
+   "b-stops-16",
+   "k-pros-02",
+   "library-070"
+  ],
+  "cross": [
+   "library-078",
+   "k-papers-06",
+   "d-leadlag-11"
+  ],
+  "fills": [
+   "d-fills-03",
+   "library-089",
+   "d-fills-23"
+  ],
+  "risk": [
+   "b-stops-19",
+   "k-pros-07",
+   "b-stops-20"
+  ],
+  "mind": [
+   "a-reader-01",
+   "d-nqflow-13",
+   "b-stops-26"
+  ],
+  "news": [
+   "k-papers-32",
+   "k-papers-33",
+   "library-110"
+  ],
+  "data": [
+   "library-117",
+   "d-nqflow-12",
+   "a-reader-14"
+  ],
+  "memory": [
+   "k-papers-43",
+   "library-125",
+   "a-reader-16"
+  ]
+ },
  "void_tests": {
   "k-ai/A2-with-the-break": "the p comes from a fill rule that both the lane and the skeptic call wrong on 5-minute bars; the sign flips with the rule"
  },
