@@ -41,7 +41,7 @@
   function keep() { try { localStorage.setItem(LS, JSON.stringify({ tog: S.tog, tf: S.tf, v3d: S.v3d, view3d: S.view3d })); } catch (e) { /* private mode */ } }
 
   // ------------------------------------------------------------------ palette (from the CSS tokens: dark / light)
-  var P = {}, HEAT = [];
+  var P = {}, HEAT = [], MIX = { up: [], down: [] };
   function hex2rgb(c) {
     c = String(c || '').trim();
     var m = /^#([0-9a-f]{6})$/i.exec(c); if (m) { var n = parseInt(m[1], 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
@@ -53,6 +53,8 @@
     ['bg', 'panel', 'panel2', 'line', 'line2', 'grid', 'text', 'dim', 'faint', 'ice', 'ice2', 'ice3', 'white', 'up', 'down', 'edge', 'mono', 'sans'].forEach(function (k) { P[k] = g('--' + k); });
     P.light = ROOT.getAttribute('data-scheme') === 'light';
     var stops = ['--heat0', '--heat1', '--heat2', '--heat3', '--heat4'].map(function (k) { return hex2rgb(g(k)); }), at = [0, 0.3, 0.62, 0.86, 1];
+    MIX = { up: [], down: [] };                        // the footprint's 100 shades, made once: thousands of cells a draw only look one up
+    for (var m = 0; m <= 100; m++) { MIX.up.push(rgba(P.up, m / 100)); MIX.down.push(rgba(P.down, m / 100)); }
     HEAT = [];
     for (var i = 0; i < 256; i++) {
       var x = i / 255, j = 0; while (j < 3 && x > at[j + 1]) j++;
@@ -158,7 +160,7 @@
       else for (i = a; i <= b; i++) {
         var cs2 = V[i].cells, xl = this.xOf(i, n) - sp / 2;
         for (k = 0; k < cs2.length; k++) {
-          var f = (cs2[k][1] + cs2[k][2]) / maxCell; if (f < 0.015) continue;
+          var f = (cs2[k][1] + cs2[k][2]) / maxCell; if (f < (fpOn ? 0.08 : 0.015)) continue;       // under the footprint only the heavy prices glow
           x.fillStyle = HEAT[Math.min(255, Math.round(Math.sqrt(f) * 255))];
           var y1 = this.yOf(cs2[k][0] + bk), y0 = this.yOf(cs2[k][0]);
           x.fillRect(xl, y1, sp + 0.6, y0 - y1 + 0.6);
@@ -210,7 +212,7 @@
         for (k = 0; k < B.cells.length; k++) {
           var c = B.cells[k], yT = this.yOf(c[0] + bk), yB = this.yOf(c[0]), hh = Math.max(1, yB - yT - (cellH > 4 ? 1 : 0)), dd = c[1] - c[2];
           if (yB < 0 || yT > L.mh + L.top) continue;
-          x.fillStyle = rgba(dd >= 0 ? P.up : P.down, (nums ? 0.07 : 0.14) + 0.55 * Math.min(1, Math.abs(dd) / maxAbsD));
+          x.fillStyle = (dd >= 0 ? MIX.up : MIX.down)[Math.round((nums ? 7 : 14) + 55 * Math.min(1, Math.abs(dd) / maxAbsD))];
           x.fillRect(cx0, yT, xr - cx0, hh);
           if (c[1] + c[2] > pv) { pv = c[1] + c[2]; poc = [yT, hh]; }
           if (imb.buy[c[0]]) { x.fillStyle = P.up; x.fillRect(xr - 2, yT, 2, hh); }
