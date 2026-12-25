@@ -69,10 +69,25 @@ function fits(slot, T) {
   const pg = C.validDay(A.day || '') ? A.day : T.day, f = C.dayFocusOf(A.st, pg).toLowerCase(), g = C.suggestFocus(A.st, A.tasks, pg, ''), want = [...A.tasks.filter((t) => f && t.text.toLowerCase() === f).map((t) => t.id), ...C.dayTop3(A.st, A.tasks, pg).map((x) => x.task), ...(g && !f ? [g.task] : []), ...C.top3(A.tasks, pg).suggested.map((s) => s.t.id)];
   return [...want.map((id) => id && M.get(id)).filter((t) => t && ok(t)), ...sort([...L.overdue, ...L.today, ...on]), ...sort([...L.tomorrow, ...L.anytime])];
 }
-/** nothing of his own fits: the agency bot's call list, an hour of it (agency_bot.json queue; only while there are calls on it, once a day) */
+/** the shops are open: a weekday, 9 AM to 5 PM New York time for the whole hour, no US holiday (the federal ones and the day after Thanksgiving) */
+export function shopsOpen(day, min, len) {
+  const [y, m, d] = day.split('-').map(Number), P = {};
+  for (const p of new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' }).formatToParts(new Date(y, m - 1, d, 0, min))) P[p.type] = Number(p.value);
+  const t = P.hour * 60 + P.minute, on = (a, b, c) => new Date(Date.UTC(a, b - 1, c)), wd = on(P.year, P.month, P.day).getUTCDay(), nth = Math.ceil(P.day / 7);
+  if (wd === 0 || wd === 6 || t < 540 || t + len > 1020) return false;
+  const last = P.day + 7 > on(P.year, P.month + 1, 0).getUTCDate();
+  /* a holiday on a fixed date: the day itself, the Friday before a Saturday, the Monday after a Sunday */
+  for (const [a, b] of [[1, 1], [6, 19], [7, 4], [11, 11], [12, 25]]) for (const yy of [P.year, P.year + 1]) { const x = on(yy, a, b), k = x.getUTCDay(); x.setUTCDate(b + (k === 6 ? -1 : k === 0 ? 1 : 0)); if (x.getTime() === on(P.year, P.month, P.day).getTime()) return false; }
+  if (wd === 1 && ((P.month === 1 && nth === 3) || (P.month === 2 && nth === 3) || (P.month === 5 && last) || (P.month === 9 && nth === 1) || (P.month === 10 && nth === 2))) return false;
+  return !(P.month === 11 && ((wd === 4 && nth === 4) || (wd === 5 && Math.ceil((P.day - 1) / 7) === 4)));
+}
+/** nothing of his own fits: the agency bot's real list (agency_bot.json queue), each once a day. Calls while the shops are open, else its desk half:
+ *  the drafts still waiting for his OK */
 function offer(slot) {
-  const n = Math.min(10, A.calls || 0), text = `Call ${n} agency leads`; if (n < 3 || slot.to - slot.s < 60) return null;
-  const T = now(); return A.tasks.some((t) => /^Call \d+ agency leads$/.test(t.text) && (t.due === slot.day || (t.block && t.block.day === slot.day) || (t.doneAt && C.dayOf(new Date(t.doneAt)) === T.day))) ? null : { text, est: 60 };
+  const T = now(), Q = A.agency || [], n = Math.min(10, Q.filter((x) => x.channel === 'call').length), k = Q.filter((x) => x.stage === 'drafted' && !x.said).length, room = slot.to - slot.s;
+  const had = (re) => A.tasks.some((t) => re.test(t.text) && (t.due === slot.day || (t.block && t.block.day === slot.day) || (t.doneAt && C.dayOf(new Date(t.doneAt)) === T.day)));
+  if (n >= 3 && room >= 60 && shopsOpen(slot.day, slot.s, 60) && !had(/^Call \d+ agency leads$/)) return { text: `Call ${n} agency leads`, est: 60 };
+  return k >= 3 && room >= 30 && !had(/^Approve \d+ agency drafts$/) ? { text: `Approve ${k} agency drafts`, est: 30 } : null;
 }
 function put(t, slot) {
   const T = now(), end = slot.s + lenOf(t), u = snap();
@@ -168,7 +183,7 @@ function draw(c, w, hh, t, dt) {
   /* the bots' news and the account deadlines: a small ring over their hour (not his blocks; the reading names them) */
   for (const k of S.marks) { const [x, y] = edge(k.m, w, hh); c.globalAlpha = isPast(S.day, k.m, T) ? .45 : 1; c.strokeStyle = '#fff'; c.lineWidth = 1.8 * z; c.beginPath(); c.arc(x, y - 42 * z, 3.6 * z, 0, 7); c.stroke(); c.globalAlpha = 1; }
   /* the names of four hours, and the time now (or the time under his thumb) */
-  const base = edge(0, w, hh)[1] + 34 * z, lead = S.scrub ? S.scrub.m : isT ? T.min : -999, [lx, ly] = edge(lead, w, hh), say = lead < 0 ? '' : S.scrub ? short(Math.round(lead / SNAP) * SNAP) : at(lead);
+  const base = edge(0, w, hh)[1] + 34 * z, lead = S.scrub ? S.scrub.m : isT ? T.min : -999, [lx, ly] = edge(lead, w, hh), say = lead < 0 ? '' : S.scrub ? short(S.scrub.x ? Math.floor(lead / SNAP) * SNAP : S.scrub.s) : at(lead);
   c.textAlign = 'center'; c.textBaseline = 'alphabetic'; const fs = Math.max(13, 13 * Math.min(1.25, z)); let half = 0, cx = lx;
   if (say) {
     c.font = `600 ${fs}px -apple-system, "SF Pro Text", Inter, system-ui, sans-serif`; half = c.measureText(say).width / 2; cx = Math.max(half + 20, Math.min(w - half - 20, lx));

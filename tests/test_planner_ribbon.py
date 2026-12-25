@@ -161,20 +161,32 @@ def empty_day(br, origin):
     p = f.p
     p.wait_for_timeout(800)
     check("f. an empty day is one line, no ribbon; the ribbon opens on a tap", "Free until 10 PM" in p.inner_text("#wcSched") and not p.query_selector(".wc-rb"), p.inner_text("#wcSched"))
-    n = p.evaluate("async () => { try { return (await (await fetch('agency_bot.json')).json()).queue.filter((x) => x.channel === 'call').length; } catch (e) { return 0; } }")
+    Q = p.evaluate("async () => { try { return (await (await fetch('agency_bot.json')).json()).queue.map((x) => [x.channel, x.stage]); } catch (e) { return []; } }")
+    calls, drafts = min(10, sum(x[0] == "call" for x in Q)), sum(x[1] == "drafted" for x in Q)
+    want = lambda open_: f"Do: Call {calls} agency leads, 1 h" if open_ and calls >= 3 else f"Do: Approve {drafts} agency drafts, 30 min" if drafts >= 3 else "What goes there"  # noqa: E731
     txt = p.inner_text("#wcSlot")
-    check("f. with nothing of his own to do it offers the calls that really wait on the agency list, else asks what goes there", (f"Do: Call {min(10, n)} agency leads, 1 h" in txt) if n >= 3 else "What goes there" in txt, [n, txt])
-    if n >= 3:
+    check("f. a Thursday 10:42 with nothing of his own to do: the calls that really wait on the agency list, else its drafts, else what goes there", want(True) in txt, [calls, drafts, txt])
+    if calls >= 3:
         p.click("#wcSlot .dw-go")
         p.wait_for_timeout(250)
         T = f.data()["t"]
         check("f. Book it: one task, today at 10:45, an hour; not offered twice; Undo takes it back", len(T) == 1 and (T[0]["due"], T[0]["time"], T[0]["est"]) == (DAY, "10:45", 60) and "agency leads" not in p.inner_text("#wcSlot"), T)
         f.undo()
         check("f. after Undo nothing is saved", f.data()["t"] == [], f.data()["t"])
+    r = p.evaluate("async () => { const D = await import(new URL((await (await fetch('wcday.js')).text()).match(/wcdawn\\.js\\?v=\\d+/)[0], location.href).href), o = (d, h, l = 60) => D.shopsOpen(d, h * 60, l); return ["
+                   "[o('2026-12-29', 10), o('2026-12-24', 9), o('2026-12-28', 16), o('2026-07-06', 10), o('2026-11-19', 10), o('2027-01-04', 10)], "
+                   "[o('2026-12-25', 10), o('2026-12-26', 10), o('2026-12-27', 10), o('2026-12-29', 8.5), o('2026-12-29', 16.5), o('2026-07-03', 10), o('2027-07-05', 10), o('2027-12-31', 10), o('2027-01-01', 10), o('2027-01-18', 10), o('2027-02-15', 10), o('2027-05-31', 10), o('2026-09-07', 10), o('2026-10-12', 10), o('2026-11-26', 10), o('2026-11-27', 10)]]; }")
+    check("f. calls only while shops are open: working days 9 AM - 5 PM New York, never a weekend, a US holiday or the day it is kept on", all(r[0]) and not any(r[1]), r)
     p.click("#wcSched .dw-open")
     p.wait_for_timeout(250)
     check("f. a tap shows the hours, free time to tap", p.query_selector(".wc-rb .rb-free button") is not None and not f.errs and not AK.taps(p), [f.errs[:3], AK.taps(p)[:4]])
     f.ctx.close()
+    for name, at, open_ in (("Christmas Day", "2026-12-25T10:00:00-05:00", False), ("a Saturday", "2026-12-26T10:00:00-05:00", False), ("a Tuesday 10 AM", "2026-12-29T10:00:00-05:00", True)):
+        f = Phone(br, origin, {}, at=at)
+        f.p.wait_for_timeout(600)
+        txt = f.p.inner_text("#wcSlot")
+        check(f"f. {name}: " + ("calls" if open_ else "no calls, the desk half of the work"), want(open_) in txt and not f.errs, [txt, f.errs[:2]])
+        f.ctx.close()
 
 
 def sky(br, origin):
