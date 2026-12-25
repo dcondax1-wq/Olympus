@@ -3,7 +3,8 @@
 // room (renaissance/jarvis-room.js, WebGL) fades in over them when it is ready. WebGL exists only while the sheet is open: close() gives it back.
 // No WebGL, Reduce Motion or data saver: the still room, the small machine and every answer stay.
 //
-//   createStage(el, { root, calm }) -> { set(state), level(0..1), read(name), show(visual | null) -> Promise<bool>, open(), close(), get live }
+//   createStage(el, { root, calm, size?, still?, engine? }) -> { set(state), level(0..1), read(name), show(visual | null) -> Promise<bool>, open(), close(), get live }
+//   size = the small machine in CSS px, still = the still room's address, engine = () => ROOM (tools/jarvis_deep/ has no site to load them from)
 //   show: the exact numbers (jarvis/visuals.js draws them, nothing is typed here) on a pane of glass that unfolds out of the machine.
 // No outside host. No number is made here. Test: tests/test_jarvis_anywhere.py
 const CSS = `
@@ -30,12 +31,13 @@ const CSS = `
 [data-k] .gl, [data-k] .bm { display: none; }
 @media (prefers-reduced-motion: reduce) { .st * { animation: none !important; transition: none !important; } }
 `;
+const ROOMS = { hard: 'think' };                                      // the small machine has one more look: thinking hard, with violet light
 const mk = (tag, cls) => { const n = document.createElement(tag); if (cls) n.className = cls; return n; };
 export function createStage(el, cfg) {
   const calm = !!cfg.calm, room$ = mk('div', 'rm'), still = mk('img', 'bg'), big = mk('div', 'mc'), glass = mk('figure', 'gl'), sheen = mk('i', 'sh'), beam = mk('i', 'bm');
   const look = mk('style'); look.textContent = CSS; el.append(look);
-  still.alt = ''; still.src = cfg.root + 'renaissance/jarvis-mini-room.webp'; glass.hidden = true; glass.append(sheen); room$.append(still, big); el.append(room$, beam, glass);
-  const mini = window.JARVIS_MINI ? window.JARVIS_MINI.mount(big, { size: 216, calm }) : null;
+  still.alt = ''; still.src = cfg.still || cfg.root + 'renaissance/jarvis-mini-room.webp'; glass.hidden = true; glass.append(sheen); room$.append(still, big); el.append(room$, beam, glass);
+  const mini = window.JARVIS_MINI ? window.JARVIS_MINI.mount(big, { size: cfg.size || 216, calm }) : null;
   let state = 'idle', room = null, cv = null, opened = false, wait = null, beat = 0, seq = 0, vis = null, lib = null, name = null;
 
   /* ---- the live room: only while open */
@@ -44,6 +46,7 @@ export function createStage(el, cfg) {
     return typeof WebGL2RenderingContext === 'function';
   };
   const engine = () => {
+    if (cfg.engine) return Promise.resolve().then(cfg.engine).catch(() => null);
     if (window.ROOM) return Promise.resolve(window.ROOM);
     if (!lib) lib = new Promise((ok) => { const s = mk('script'); s.src = cfg.root + 'renaissance/jarvis-room.js?v=1'; s.onload = () => ok(window.ROOM || null); s.onerror = () => { lib = null; ok(null); }; document.head.append(s); });
     return lib;
@@ -55,9 +58,9 @@ export function createStage(el, cfg) {
     try {
       cv = mk('canvas', 'lv'); room$.append(cv);
       room = R.mount(cv, { slice: true, onReady: () => { if (room && room.slice) { el.setAttribute('data-live', ''); if (mini) mini.set('idle'); } else drop(); } });
-      room.set(state); if (name && room.read) room.read(name);
+      room.set(ROOMS[state] || state); if (name && room.read) room.read(name);
       cv.addEventListener('room:lost', drop); cv.addEventListener('webglcontextlost', drop);
-      import(cfg.root + 'renaissance/jarvis-screens.js').then((M) => M.screens()).then((L) => { if (room && L) room.screens(L); }).catch(() => { /* the machine alone */ });
+      if (cfg.root) import(cfg.root + 'renaissance/jarvis-screens.js').then((M) => M.screens()).then((L) => { if (room && L) room.screens(L); }).catch(() => { /* the machine alone */ });
     } catch (_) { drop(); }
   }
   function drop() {                                                  // the small machine takes over in the same place
@@ -72,14 +75,14 @@ export function createStage(el, cfg) {
     clearInterval(beat); beat = 0; if (calm || (state !== 'speak' && state !== 'listen')) return;
     let i = 0; beat = setInterval(() => { i++; if (state === 'speak') level(.3 + .34 * Math.abs(Math.sin(i * .9) * Math.sin(i * .37 + 1))); else level(.1); }, 110);
   }
-  function set(s) { state = s; if (room) room.set(s); if (mini && !el.hasAttribute('data-live')) mini.set(s); pulse(); }
+  function set(s) { state = s; if (room) room.set(ROOMS[s] || s); if (mini && !el.hasAttribute('data-live')) mini.set(s); pulse(); }
   function level(x) { if (room) room.level(x); if (mini && !el.hasAttribute('data-live')) mini.level(x); }
 
   /* ---- the glass */
   async function show(v) {
     const my = ++seq;
     if (!v) { glass.hidden = true; el.removeAttribute('data-glass'); el.style.removeProperty('--gh'); return false; }
-    if (!vis) vis = await import('./visuals.js').catch(() => null);
+    if (!vis) vis = await import(new URL('./visuals.js', import.meta.url).href).catch(() => null);
     if (my !== seq || !vis) return false;
     const c = mk('canvas'), w = Math.min(460, (el.clientWidth || 402) - 32); let d = null;
     try { d = vis.draw(c, v, { theme: 'dark', width: w }); } catch (_) { d = null; }

@@ -136,7 +136,7 @@ async function ask(br, b) {
   const ex = await said(p, 'Explain this page');
   check('ask, no key: "Explain this page" says what it is for and quotes the numbers on it, marked as the page\'s', /prop account/.test(ex[0]) && /\$\d/.test(ex[0]) && /numbers on this page|report/i.test(ex[1]), ex);
   const good = await said(p, 'Is this good or bad?');
-  check('ask, no key: "Is this good or bad?" gives the verdict from the files with its source, and no link to the page he is on', /tightest/.test(good[0]) && /report/i.test(good[1]) && good[3].length === 0, good);
+  check('ask, no key: "Is this good or bad?" gives the verdict from the files with its source, and no link to the page he is on', /tightest|least room/.test(good[0]) && /report/i.test(good[1]) && good[3].length === 0, good);
   const c1 = await said(p, 'What changed here?');
   check('ask, no key: "What changed here?" the first time says so', /First time/.test(c1[0]), c1);
   await p.evaluate(() => { const S = JSON.parse(localStorage.getItem('jarvis.any.seen.v1')), v = S['renaissance/mffu.html'].v, k = Object.keys(v)[0]; v[k] = '$1'; localStorage.setItem('jarvis.any.seen.v1', JSON.stringify(S)); });
@@ -173,11 +173,29 @@ async function ask(br, b) {
   check('voice: the mic asks what he said; the speaker switched off on the JARVIS page stays off here', sp[0] === 0 && sp[1] === 'false', sp);
   check('no page errors while asking', !errs.length, errs);
 }
+async function stage(br, b) {
+  const cx = await ctx(br, PHONE, 'dark'), p = await cx.newPage(), errs = [], late = []; p.on('pageerror', (e) => errs.push(e.message)); p.on('request', (r) => { if (/anywhere-stage|jarvis-room\.js|jarvis-mini-room|anywhere-ask/.test(r.url())) late.push(r.url()); });
+  await p.addInitScript(() => { const f = CanvasRenderingContext2D.prototype.clearRect; window.__p = 0; CanvasRenderingContext2D.prototype.clearRect = function (...a) { if (this.canvas.getAttribute('aria-hidden') === 'true' && this.canvas.style.width === '56px') window.__p++; return f.apply(this, a); }; });
+  await p.goto(b + 'renaissance/activity.html'); await there(p); await p.waitForFunction(() => JARVIS_ANY.root.querySelector('.b .face').jm && window.__p > 3);
+  await p.waitForFunction(() => !JARVIS_ANY.root.querySelector('.b .face').jm.running, null, { timeout: 15000 });
+  const a = await p.evaluate(async () => { const n = window.__p; await new Promise((r) => setTimeout(r, 1500)); return [n, window.__p]; });
+  check('button: one slow turn, then nothing is drawn at all (no battery at rest)', a[0] === a[1] && a[0] > 3, a);
+  check('nothing of the sheet is loaded before a tap', !late.length, late);
+  const st = await p.evaluate(async () => { const f = JARVIS_ANY.root.querySelector('.b .face'), c = f.jm.canvas, o = []; for (const s of ['idle', 'listen', 'think', 'answer', 'speak', 'alert']) { f.jm.at(s, 41); o.push(c.toDataURL().length + ':' + c.toDataURL().slice(-400)); } f.jm.set('idle'); return new Set(o).size; });
+  check('machine: every state is its own picture', st === 6, st);
+  await tapB(p); await p.waitForFunction(() => JARVIS_ANY.root.querySelector('.st').jm);
+  await ui(p, `($) => 1`); await p.waitForFunction(() => window.JARVIS_SMART || true); await said(p, 'How close is ATLAS to payout?'); await p.waitForFunction(() => JARVIS_ANY.root.querySelector('.st[data-glass] .gl canvas'));
+  const g = await ui(p, `($) => { const c = $('.gl canvas'), r = $('.gl').getBoundingClientRect(), t = $('.r').getBoundingClientRect(); return [c.getAttribute('aria-label'), $('.a').textContent, r.left >= 0 && r.right <= innerWidth, r.bottom <= t.top + 1]; }`);
+  const nums = (g[0].match(/\$[\d,]+/g) || []);
+  check('glass: the picture says its exact numbers in words, the same as the answer; it stands above the words, never on them', nums.length > 1 && nums.some((n) => g[1].includes(n)) && g[2] && g[3], g);
+  await said(p, 'Explain this page'); await p.waitForTimeout(200); check('glass: an answer with no picture takes the old one away', await ui(p, `($) => $('.gl').hidden`));
+  await p.evaluate(() => JARVIS_ANY.close()); await p.waitForTimeout(600); check('closing leaves no WebGL canvas behind', await ui(p, `($) => !$('.lv')`)); check('stage: no page errors', !errs.length, errs);
+}
 (async () => {
   const [s, b] = await serve(), br = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] }), part = process.argv[2];
   try {
     if (part === 'phone') await walk(br, b, PHONE, 'phone 402x874'); else if (part === 'desk') await walk(br, b, DESK, 'computer 1440 wide');
-    else if (part === 'sheet') await sheet(br, b); else if (part === 'ask') await ask(br, b);
+    else if (part === 'sheet') await sheet(br, b); else if (part === 'ask') await ask(br, b); else if (part === 'stage') await stage(br, b);
   } catch (e) { check(part + ' ran to its end', false, e.message.slice(0, 500)); }
   await br.close(); s.close(); process.exit(bad ? 1 : 0);
 })();
