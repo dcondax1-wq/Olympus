@@ -5,7 +5,7 @@ three r160 + its bloom pass.
     python -X utf8 -m tests.test_brainview          (~1 min; the browser part under the lock when run by tests/run_area.py)
 
 a. static: the page links brainview.css / brainview.js with ?v=, imports only the vendored three + three-addons (no CDN, no outside host),
-   builds no markup from data (no innerHTML), names no hidden bot, a back link to home.html, reduced motion in the JS and the CSS,
+   builds no markup from data (no innerHTML), names no hidden bot, a back link to data.html, reduced motion in the JS and the CSS,
    site_privacy --scan of the page + its data finds 0.
 b. browser, phone 390 x 844: 0 console errors; the counts on screen = kgraph.json (notes, links, each group's count); the WebGL canvas
    draws light; a tap on a hub opens its real summary, a tap on empty space backs out; Watch it grow starts at the core and counts up;
@@ -39,9 +39,9 @@ def read(name):
 def static_checks():
     html, js, css = read("brainview.html"), read("brainview.js"), read("brainview.css")
     d = json.loads(read("kgraph.json"))
-    check("a. brainview.html: brainview.css?v= and brainview.js?v= (module), the home-screen meta, a back link to home.html",
+    check("a. brainview.html: brainview.css?v= and brainview.js?v= (module), the home-screen meta, a back link to data.html (its room)",
           re.search(r'href="brainview\.css\?v=\d+"', html) and re.search(r'<script type="module" src="brainview\.js\?v=\d+"', html)
-          and "apple-mobile-web-app-capable" in html and "viewport-fit=cover" in html and 'href="home.html"' in html)
+          and "apple-mobile-web-app-capable" in html and "viewport-fit=cover" in html and 'class="bv-back" href="data.html"' in html)
     imports = re.findall(r"^import .* from '([^']+)';", js, re.M)
     check("a. imports: only the vendored three + the vendored three-addons (no CDN), no outside host in the page",
           imports and all(i == "../jarvis/three.module.min.js" or i.startswith("../olympus/three-addons/") for i in imports)

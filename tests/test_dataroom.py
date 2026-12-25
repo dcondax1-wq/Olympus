@@ -54,7 +54,7 @@ def static_checks():
 
     html, css, core, main = read(REN, "dataroom.html"), read(DR, "dataroom.css"), read(DR, "core.js"), read(DR, "main.js")
     check("a. the page loads hud.css, dataroom.css and main.js", all(x in html for x in ("hud.css", "dataroom/dataroom.css", "dataroom/main.js")))
-    check("a. back to Trading, play button with aria-pressed, scene dots", 'href="trading.html"' in html and 'aria-pressed' in html and 'id="drDots"' in html)
+    check("a. back to Data (its room in rooms.js), play button with aria-pressed, scene dots", 'class="dr-back" href="data.html"' in html and 'aria-pressed' in html and 'id="drDots"' in html)
     check("a. only the vendored three.js + addons (no CDN)", not re.search(r"https?://", core + main) and "three.module.min.js" in core)
     names = order()
     check("a. main.js lists the scenes in the edit's order (pulse first)", len(names) >= 8 and names[0] == "s_pulse", names)
