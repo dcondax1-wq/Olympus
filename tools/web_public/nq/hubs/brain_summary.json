@@ -1,7 +1,7 @@
 {
  "v": 1,
  "asof": "2026-12-24T21:47:54-05:00",
- "total": 1507,
+ "total": 1509,
  "areas": [
   {
    "id": "markets",
@@ -12,13 +12,13 @@
   {
    "id": "trading",
    "label": "Trading",
-   "n": 1019,
+   "n": 1020,
    "new7": 12
   },
   {
    "id": "research",
    "label": "Research",
-   "n": 392,
+   "n": 393,
    "new7": 36
   },
   {
@@ -35,6 +35,12 @@
   }
  ],
  "newest": [
+  {
+   "area": "research",
+   "text": "The finder loop logged 1 entry: 1 fixed.",
+   "from": "Finder loop ledger",
+   "day": "2026-12-25"
+  },
   {
    "area": "research",
    "text": "The finder loop logged 6 entries: 5 fixed, 1 new idea, 1 refuted.",
@@ -64,12 +70,6 @@
    "text": "Yield curve normal: 10-year minus 2-year is +0.19 points.",
    "from": "Scout: Yields",
    "day": "2026-12-24"
-  },
-  {
-   "area": "research",
-   "text": "The finder loop logged 6 entries: 3 fixed.",
-   "from": "Finder loop ledger",
-   "day": "2026-12-23"
   },
   {
    "area": "research",
@@ -122,5 +122,5 @@
    "day": "2026-12-24"
   }
  ],
- "headline": "Olympus' brain: 1,507 linked notes, 69 new this week. Latest: Next up: FOMC minutes 2026-12-30 14:00 ET - no reaction history for it in the repo."
+ "headline": "Olympus' brain: 1,509 linked notes, 69 new this week. Latest: Next up: FOMC minutes 2026-12-30 14:00 ET - no reaction history for it in the repo."
 }
