@@ -112,3 +112,72 @@ p.stale{margin:0 0 6px;padding:6px 10px;border-radius:10px;background:rgba(241,1
 .gi .gm{font-weight:900}.gi.hit .gm{color:#77db89}.gi.miss .gm{color:#ff6b81}
 
 .stamp{margin:0 0 8px;font-size:13px;font-weight:700;color:var(--mint)}.stamp.old{color:#ff8a8a;border:1px solid rgba(255,107,129,.5);border-radius:10px;padding:6px 10px;background:rgba(255,107,129,.08)}
+
+
+/* ---- t-dataroom 2026-12-25: one hero, then the ladder, then rows. No box inside a box, nothing under 13 px, old = grey (never red or orange) ---- */
+main{padding-left:20px;padding-right:20px}
+main .card.card,main .bn.bn{margin:0 0 32px;padding:0;border:0!important;border-radius:0;background:none!important;box-shadow:none!important;overflow:visible}
+main h2,main .bn-h h2{margin:0 0 8px;font-size:20px;line-height:26px;font-weight:600;letter-spacing:-.01em;text-transform:none;color:var(--fg)}
+main .hero h2{font-size:15px;line-height:20px;color:var(--gold);letter-spacing:0}
+.day{margin:0 0 12px;font-size:27px;line-height:33px;font-weight:600;letter-spacing:-.02em;text-wrap:balance}
+.day[hidden]{display:none}
+.say{font-size:22px;line-height:29px;font-weight:600;letter-spacing:-.015em;margin-bottom:14px}
+.day:not([hidden])+.say{font-size:16px;line-height:24px;font-weight:400;letter-spacing:0;color:var(--mut)}
+.chip.chip{border:0;padding:0;min-height:0;border-radius:0;background:none;font-size:15px;line-height:22px;font-weight:600}
+.chips{gap:4px 20px}
+.stamp,.stamp.old{margin:12px 0 0;padding:0;border:0;background:none;font-weight:500;font-size:13px;line-height:18px;color:var(--mut)}
+.stamp.ok{color:var(--mint)}
+.state{margin:2px 0 0;color:var(--mut)}
+.ladder.ladder{padding:0;border:0;border-radius:0;background:none;gap:0}
+.lv.lv{min-height:48px;padding:6px 0 6px 10px;border-radius:0;border-left-width:3px;grid-template-columns:80px minmax(0,1fr) 44px 38px;border-bottom:1px solid var(--line)}
+.ladder:not(.all) .lv.far{display:none}
+.lv.old{opacity:.7}
+.lp{font-size:15px;font-weight:600}.lm b{font-weight:600}
+.lt{height:6px;background:var(--line)}
+.lt i{box-shadow:none}
+.now.now{margin:8px 0;font-weight:600}
+.lvall{width:100%;min-height:44px;margin:4px 0 0;padding:0;border:0;background:none;color:var(--gold);font-family:inherit;font-size:15px;line-height:20px;font-weight:600;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.lvall[hidden]{display:none}
+.lvall:active,.hs:active,.fold summary:active,.grow summary:active{opacity:.6}
+.lvall:focus-visible,main summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.key{font-size:13px}
+.hublist{gap:0}
+.hub.hub{padding:0;border:0;border-top:1px solid var(--line);border-radius:0;background:none}
+.hub.missing{opacity:1}.hub.missing h3,.hub.missing .hl{color:var(--mut)}
+.hs{position:relative;display:block;padding:14px 28px 14px 0;min-height:44px;cursor:pointer;list-style:none;-webkit-tap-highlight-color:transparent}
+main summary::-webkit-details-marker{display:none}
+.hs::after,.fold>summary::after{content:"";position:absolute;right:4px;top:20px;width:8px;height:8px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg);transition:transform .2s ease}
+.hf[open]>.hs::after,.fold[open]>summary::after{transform:translateY(4px) rotate(-135deg)}
+.hh{flex-wrap:wrap;gap:2px 12px;margin-bottom:4px}
+.hh h3{font-size:16px;line-height:22px;font-weight:600}
+.score.score,.soon.soon{padding:0;border:0;border-radius:0;font-size:13px;line-height:18px;font-weight:500;white-space:normal;color:var(--mut)}
+.score.good{color:var(--mint)}
+.hs .hl{margin:0;font-size:14px;line-height:20px;font-weight:400;color:var(--mut);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.hf[open] .hl{display:block;color:var(--fg)}
+.hs p.stale{margin:4px 0 0;padding:0;border:0;background:none;color:var(--grey);font-size:13px;line-height:18px}
+.today{padding-bottom:8px}
+.kv{flex-wrap:wrap;gap:2px 10px}.kv .v{font-weight:600;text-align:left}
+.more{margin:0 0 8px}
+.fold>summary{position:relative;display:flex;align-items:center;min-height:52px;font-size:16px;font-weight:600;cursor:pointer;list-style:none}
+.surelist{gap:0}
+.sr.sr{padding:12px 0;border:0;border-top:1px solid var(--line);border-radius:0;background:none}
+.sr.missing{opacity:1}
+.srt{height:6px;background:var(--line)}
+.sureSay{font-weight:400;font-size:15px;line-height:22px}
+.gsay{font-size:16px;line-height:23px;font-weight:600}
+.glist{gap:0}
+.grow.grow{border:0;border-top:1px solid var(--line);border-radius:0;background:none}
+.grow summary{padding:0;min-height:48px}
+.gnum{font-weight:600}.gn,.gi{margin-left:0;margin-right:0}
+.bn .bn-feed.bn-feed{color:var(--mut)}.bn .bn-feed.bn-feed.ok{color:var(--mint)}
+.bn .bn-ph.bn-ph{padding:0;border:0;font-size:13px;font-weight:500}
+body[data-market="closed"] .bn .bn-ph{display:none}
+.bn .bn-src,.bn .bn-paper,.bn .bn-ts{font-size:13px;color:var(--mut)}
+.bn .bn-l>b{color:var(--fg);font-weight:600}
+[data-ox-tick]:has(.ox-ti.none){display:none}
+[data-ox-globe]{margin-bottom:32px!important}
+@media (min-width:980px){main{gap:0 48px}.lvls,.bn,.grade,.hubs,.sure{grid-column:auto}.hubs{grid-row:auto}}
+@media (prefers-reduced-motion:reduce){.hs::after,.fold>summary::after{transition:none}}
+body[data-market="closed"] .say::before{content:"The brain's last read: ";color:var(--fg);font-weight:600}
+main .chips .chip.chip{margin:0;padding:0!important}
+main .chips .chip::before{content:none}

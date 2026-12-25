@@ -48,7 +48,7 @@ function model(raw) {
 function hudOf(m, H) {
   const top = m.hubs[0], nm = nameOf(m.rows[top]);
   return {
-    caption: `Every dot is one of ${H.int(m.N)} notes in the bot's research memory, joined by ${H.int(m.links)} links. Gold = the ${m.hubs.length} most-linked notes; ${SAFE(H, nm) ? nm : 'the top note'} leads with ${H.int(m.deg[top])} links.`,
+    caption: `Every dot is one of ${H.int(m.N)} notes in the bot's research memory, joined by ${H.int(m.links)} links. Bright blue = the ${m.hubs.length} most-linked notes; ${SAFE(H, nm) ? nm : 'the top note'} leads with ${H.int(m.deg[top])} links.`,
     nums: [
       { v: H.int(m.N), k: 'notes', tone: 'acc' },
       { v: H.int(m.links), k: 'links' },
@@ -135,10 +135,10 @@ function tagTex(THREE, name, code, k) {
   g.font = f2; const w2 = Math.ceil(g.measureText(code).width) + 8;
   const off = Math.round(w1 * 0.3), W = Math.max(w1, off + w2), Hh = 29;
   c.width = Math.round(W * S); c.height = Math.round(Hh * S); g.scale(S, S); g.textBaseline = 'middle';
-  g.fillStyle = 'rgba(12,8,6,.8)'; g.fillRect(0, 0, w1, 15);
-  g.font = f1; g.fillStyle = '#f6eee8'; g.fillText(name, 5, 8);
-  g.fillStyle = 'rgba(12,8,6,.66)'; g.fillRect(off, 18, w2, 10);
-  g.font = f2; g.fillStyle = '#a8958a'; g.fillText(code, off + 4, 23.5);
+  g.fillStyle = 'rgba(5,8,12,.8)'; g.fillRect(0, 0, w1, 15);
+  g.font = f1; g.fillStyle = '#eef4fa'; g.fillText(name, 5, 8);
+  g.fillStyle = 'rgba(5,8,12,.66)'; g.fillRect(off, 18, w2, 10);
+  g.font = f2; g.fillStyle = '#9fb0c0'; g.fillText(code, off + 4, 23.5);
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
   return { tex, W, Hh };
 }
@@ -150,20 +150,20 @@ function infoCard(THREE, H, row, deg, folder, k) {
   const S = 2 * k, W = 184, Hh = 80;
   const c = document.createElement('canvas'); c.width = Math.round(W * S); c.height = Math.round(Hh * S);
   const g = c.getContext('2d'); g.scale(S, S); g.textBaseline = 'middle';
-  g.fillStyle = 'rgba(17,11,8,.86)'; g.fillRect(0, 0, W, Hh);
-  g.strokeStyle = 'rgba(255,196,140,.2)'; g.lineWidth = 1; g.strokeRect(0.5, 0.5, W - 1, Hh - 1);
-  g.font = `600 10px ${MONO}`; g.fillStyle = '#f7efe8'; g.fillText(fit(g, fileOf(row), W - 16), 8, 11);
+  g.fillStyle = 'rgba(7,10,14,.86)'; g.fillRect(0, 0, W, Hh);
+  g.strokeStyle = 'rgba(140,200,255,.24)'; g.lineWidth = 1; g.strokeRect(0.5, 0.5, W - 1, Hh - 1);
+  g.font = `600 10px ${MONO}`; g.fillStyle = '#eef4fa'; g.fillText(fit(g, fileOf(row), W - 16), 8, 11);
   const parts = String(row[6] || '').split(' · ').map((s) => s.trim()).filter((s) => s && SAFE(H, s));
   let y = 25;
   const kv = (key, v, col) => {
-    g.font = `500 6px ${MONO}`; g.fillStyle = '#8f7c71'; g.fillText(key, 8, y); y += 8;
-    g.font = `600 7.5px ${MONO}`; g.fillStyle = col || '#f1e6dd'; g.fillText(fit(g, v, W - 16), 8, y); y += 12;
+    g.font = `500 6px ${MONO}`; g.fillStyle = '#8597a8'; g.fillText(key, 8, y); y += 8;
+    g.font = `600 7.5px ${MONO}`; g.fillStyle = col || '#e3ebf3'; g.fillText(fit(g, v, W - 16), 8, y); y += 12;
   };
   if (parts[0]) kv('NOTE', parts[0]);
-  if (parts.length > 1) kv('HOLDS', parts.slice(1, 4).join(' · '), '#cdb8aa');
-  g.font = `500 6px ${MONO}`; g.fillStyle = '#8f7c71'; g.fillText('LINKS', 8, y);
+  if (parts.length > 1) kv('HOLDS', parts.slice(1, 4).join(' · '), '#b9c8d6');
+  g.font = `500 6px ${MONO}`; g.fillStyle = '#8597a8'; g.fillText('LINKS', 8, y);
   g.font = `600 7.5px ${MONO}`; g.fillStyle = '#47b5ff'; g.textAlign = 'right'; g.fillText(fit(g, `${deg} links · ${folder}`, W - 50), W - 8, y); g.textAlign = 'left';
-  g.fillStyle = 'rgba(214,96,62,.85)'; g.fillRect(8, Hh - 6, W * 0.42, 1.5);
+  g.fillStyle = 'rgba(71,181,255,.85)'; g.fillRect(8, Hh - 6, W * 0.42, 1.5);
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.minFilter = THREE.LinearFilter; tex.generateMipmaps = false;
   return { tex, W, Hh };
 }
@@ -195,7 +195,7 @@ export default {
       fragmentShader: `uniform float uT; uniform float uAsp; uniform vec2 uC; varying vec2 vUv;
         float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
         void main(){ vec2 d = vUv - uC; d.x *= uAsp; float r = length(d);
-          vec3 c = mix(vec3(.0064, .0043, .0041), vec3(.0015, .0011, .001), smoothstep(.02, .95, r));
+          vec3 c = mix(vec3(.0036, .0044, .006), vec3(.001, .0011, .0014), smoothstep(.02, .95, r));
           float g = h(floor(gl_FragCoord.xy) + floor(uT * 24.) * 17.13) - .5;
           gl_FragColor = vec4(max(vec3(0.), c * (1. + g * .5)), 1.); }`,
       depthTest: false, depthWrite: false,
@@ -436,14 +436,14 @@ export default {
         const ka = m.hubIx[a], kb = m.hubIx[b];
         if (ka >= 0 && kb >= 0) {
           const lo = ka < kb ? ka : kb, hi = ka < kb ? kb : ka, w = 0.45 + 0.55 * Math.pow(Math.min(m.deg[a], m.deg[b]) / maxD, 0.35);
-          const g = L3([0.95, 0.74, 0.45], w);                     // amber gold: the sum of many stays gold, not white
+          const g = L3([0.45, 0.74, 0.95], w);                     // amber gold: the sum of many stays gold, not white
           put(iP, iC, iA, ii * 6, kW[lo], kW[hi], g, g, kW[lo].distanceTo(kW[hi]), rr()); ii++;
         } else if (ka >= 0 || kb >= 0) {
           if (lite && e % 2) continue;
           const kh = ka >= 0 ? ka : kb, lf = ka >= 0 ? b : a;
           vb.set(F[lf * 3], F[lf * 3 + 1], F[lf * 3 + 2]);
           const w = 0.5 + 0.5 * Math.pow(m.deg[m.hubs[kh]] / maxD, 0.5), d = kW[kh].distanceTo(vb);
-          put(tP, tC, tA, ti * 6, kW[kh], vb, L3([1.0, 0.8, 0.52], w), L3([0.9, 0.56, 0.44], w), d, rr()); ti++;
+          put(tP, tC, tA, ti * 6, kW[kh], vb, L3([0.52, 0.8, 1.0], w), L3([0.44, 0.56, 0.9], w), d, rr()); ti++;
         } else if (!lite) {
           va.set(F[a * 3], F[a * 3 + 1], F[a * 3 + 2]); vb.set(F[b * 3], F[b * 3 + 1], F[b * 3 + 2]);
           put(wP, wC, wA, wi * 6, va, vb, cWeb, cWeb, va.distanceTo(vb), rr()); wi++;
@@ -472,12 +472,12 @@ export default {
           va.subVectors(vb, rootW); const dist = va.length(); va.multiplyScalar(1 / Math.max(1e-6, dist));
           const Lr = Math.min(dist, 0.1 + 0.62 * Math.pow(dk, 1.3));
           vb.copy(rootW).addScaledVector(va, Lr);
-          put(rP, rC, rA, q * 6, rootW, vb, L3([1.0, 0.86, 0.6], 0.4 + 0.6 * dk), c1, Lr, rr());
+          put(rP, rC, rA, q * 6, rootW, vb, L3([0.6, 0.86, 1.0], 0.4 + 0.6 * dk), c1, Lr, rr());
         }
         starR = lineObj(rP, rC, rA, { order: 6, glint: 0.35 });
       }
       /* the knot's own warm glow (the reference's golden haze round the cluster) */
-      kGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: H.glowTex(), color: SRGB(1, 0.66, 0.32), transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, opacity: 0 }));
+      kGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: H.glowTex(), color: SRGB(0.32, 0.66, 1), transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, opacity: 0 }));
       kGlow.position.copy(KC); kGlow.scale.set(KR * 3.4, KR * 3.6, 1); kGlow.renderOrder = 1; scene.add(kGlow);
 
       /* the knot's balls: a lit gold sphere per note (size = links), a soft halo behind each */
@@ -487,9 +487,9 @@ export default {
         const dk = m.deg[m.hubs[q]] / maxD;                         // the note's links: ball size and glow
         sS[q] = q === 0 ? 17 : 3.6 + 18 * Math.pow(dk, 0.55);
         sR[q] = q / K;
-        const c = L3(q === 0 ? [1.0, 0.9, 0.7] : [1.0, 0.78, 0.44], 0.75 + 0.15 * rr());
+        const c = L3(q === 0 ? [0.7, 0.9, 1.0] : [0.44, 0.78, 1.0], 0.75 + 0.15 * rr());
         sCo[q * 3] = c[0]; sCo[q * 3 + 1] = c[1]; sCo[q * 3 + 2] = c[2];
-        hS[q] = sS[q] * 3.4; const h = L3([0.78, 0.5, 0.22], 0.4 + 0.75 * Math.sqrt(dk)); hc[q * 3] = h[0]; hc[q * 3 + 1] = h[1]; hc[q * 3 + 2] = h[2];
+        hS[q] = sS[q] * 3.4; const h = L3([0.22, 0.5, 0.78], 0.4 + 0.75 * Math.sqrt(dk)); hc[q * 3] = h[0]; hc[q * 3 + 1] = h[1]; hc[q * 3 + 2] = h[2];
       }
       const sg = new THREE.BufferGeometry();
       sg.setAttribute('position', new THREE.BufferAttribute(sP, 3)); sg.setAttribute('color', new THREE.BufferAttribute(sCo, 3));
@@ -515,7 +515,7 @@ export default {
       halos.material.uniforms.uSize.value = 0.03 * (vh / 844); halos.renderOrder = 4; scene.add(halos);
 
       /* the root: glow, the gold line across the frame (always level on screen), a reticle */
-      rootGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: H.glowTex(), color: SRGB(1, 0.74, 0.4), transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, opacity: 0 }));
+      rootGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: H.glowTex(), color: SRGB(0.4, 0.74, 1), transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, opacity: 0 }));
       rootGlow.renderOrder = 6; rootGlow.position.copy(rootW); scene.add(rootGlow);
       holder = new THREE.Group(); holder.position.copy(rootW); scene.add(holder);
       const ray = (sgn, width, col, al, soft) => {
@@ -524,12 +524,12 @@ export default {
       };
       const coreA = (kk) => (0.5 + 1.2 * Math.exp((-24 * kk * kk) / 0.25)) * (1 - H.smooth(0.62, 1, kk));
       const glowA = (kk) => (0.14 + 0.7 * Math.exp((-24 * kk * kk) / 0.45)) * (1 - H.smooth(0.5, 1, kk));
-      for (const s of [-1, 1]) { ray(s, 0.014, [1.0, 0.84, 0.52], coreA, 0.25); ray(s, 0.1, [1.0, 0.62, 0.24], glowA, 1); }
+      for (const s of [-1, 1]) { ray(s, 0.014, [0.52, 0.84, 1.0], coreA, 0.25); ray(s, 0.1, [0.24, 0.62, 1.0], glowA, 1); }
       const circ = (r0, a0, a1, n) => { const p = []; for (let i = 0; i <= n; i++) { const a = a0 + ((a1 - a0) * i) / n; p.push(Math.cos(a) * r0, Math.sin(a) * r0, 0); } return new Float32Array(p); };
       const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.BufferAttribute(circ(1, 0, Math.PI * 2, 96), 3));
-      ring = new THREE.Line(rg, new THREE.LineBasicMaterial({ color: SRGB(1, 0.8, 0.46), transparent: true, opacity: 0, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending }));
+      ring = new THREE.Line(rg, new THREE.LineBasicMaterial({ color: SRGB(0.46, 0.8, 1), transparent: true, opacity: 0, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending }));
       const rg2 = new THREE.BufferGeometry(); rg2.setAttribute('position', new THREE.BufferAttribute(circ(1.5, 0.3, 5.2, 80), 3));
-      ring2 = new THREE.Line(rg2, new THREE.LineBasicMaterial({ color: SRGB(0.9, 0.62, 0.32), transparent: true, opacity: 0, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending }));
+      ring2 = new THREE.Line(rg2, new THREE.LineBasicMaterial({ color: SRGB(0.32, 0.62, 0.9), transparent: true, opacity: 0, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending }));
       ring.renderOrder = ring2.renderOrder = 8; holder.add(ring); holder.add(ring2);
 
       /* labels: the 3 most-linked notes (the side flips so a label never runs off the screen) */
@@ -540,7 +540,7 @@ export default {
         const h = ctx.label(txt, { cls: q ? 'is-dim' : '' });
         if (q === 0 && h.el) {                                      // the loaded node: the reference's gold-framed tag
           const s = h.el.querySelector('span');
-          if (s) { s.style.color = '#7acaff'; s.style.background = 'rgba(22,13,4,.8)'; s.style.border = '1px solid rgba(71,181,255,.78)'; s.style.boxShadow = '0 0 10px rgba(255,170,60,.25)'; }
+          if (s) { s.style.color = '#7acaff'; s.style.background = 'rgba(4,12,22,.8)'; s.style.border = '1px solid rgba(71,181,255,.78)'; s.style.boxShadow = '0 0 10px rgba(71,181,255,.25)'; }
         }
         L.push({ q, h, left: false, wpx: txt.length * 7.3 + 26 });
       }

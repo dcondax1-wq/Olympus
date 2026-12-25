@@ -112,3 +112,21 @@ body { font-size: 12px; }
 /* f-qa 12-22 (iPhone 390 px): the back arrow kept its 44 px (a flex row squeezed it to 34) and the legend filters are 44 px tall on touch */
 .bv-back { flex: none; min-width: 44px; }
 @media (pointer: coarse) { .bv-g { min-height: 44px; } }
+
+/* t-dataroom 2026-12-25: nothing under 13 px, sans for words (mono stays on the counts), a one-line header, 44 px links */
+body { font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 13px; }
+.bv-brk { display: none; }
+.bv-title { font: 600 17px/22px "Inter", system-ui, -apple-system, sans-serif; letter-spacing: -.01em; }
+.bv-sub { margin: 0; font-size: 13px; line-height: 18px; letter-spacing: 0; color: #b9b2c6; }
+.bv-btn span { font: 600 14px/20px "Inter", system-ui, -apple-system, sans-serif; letter-spacing: 0; padding: 9px 14px; border-radius: 20px; }
+.bv-btn[aria-pressed="true"] span { box-shadow: none; }
+.bv-hud-date, .bv-hud-n, .bv-foot, .bv-cdate, .bv-cmeta, .bv-clinked button, .bv-loading, .bv-g, .bv-tag { font-size: 13px; letter-spacing: 0; }
+.bv-tag { padding: 0; border: 0; text-transform: none; }
+.bv-g i { border-radius: 50%; box-shadow: none; width: 8px; height: 8px; }
+.bv-g[aria-pressed="true"] { text-shadow: none; }
+.bv-csum { font-size: 14px; }
+.bv-ctitle { font: 600 17px/23px "Inter", system-ui, -apple-system, sans-serif; }
+.bv-card { border-radius: 16px; box-shadow: 0 12px 40px rgba(0, 0, 0, .6); }
+.bv-copen { min-height: 44px; font-size: 14px; }
+.bv-clinked button { min-height: 44px; border-radius: 10px; }
+.bv-card :is(button, a):active, .bv-g:active { opacity: .6; }

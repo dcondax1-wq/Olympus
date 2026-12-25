@@ -18,7 +18,7 @@
   function when(v) {
     var n = num(v); if (n != null) return n > 1e11 ? Math.floor(n / 1000) : n;
     if (typeof v !== 'string' || !/^\d{4}-\d\d-\d\d/.test(v)) return null;
-    var s = v.trim();
+    var s = v.trim().replace(/\s*ET$/, '');                                          // two hubs write "2026-12-23T21:41 ET"
     if (/^\d{4}-\d\d-\d\d$/.test(s)) s += 'T00:00:00';
     if (!/(Z|[+-]\d\d:?\d\d)$/i.test(s)) { var mo = +s.slice(5, 7); s += (mo >= 4 && mo <= 10) ? '-04:00' : '-05:00'; }   // ET, close enough at the DST edges
     var t = Date.parse(s); return isFinite(t) ? Math.floor(t / 1000) : null;

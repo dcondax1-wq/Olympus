@@ -9,7 +9,7 @@ temp folder only; no network, nothing written in the repo, nothing that can trad
      an earlier verdict stays on the phone while it updates; holes = weekdays without a session
   d. tiny <= 200 bytes even with the biggest numbers
   e. pc_report: "c" rides the CORE inside "ods" and is the FIRST thing _fit_core drops (wb, ods kept); tickrec.autopilot calls it
-  f. node: the phone card ofcModel (pending "Runs tonight on the PC's full tick year", rows, partial, all-fail red)
+  f. node: the phone card ofcModel (pending "No result on the site yet", rows, partial, all-fail red)
     python -X utf8 -m tests.test_of_cands
 """
 from __future__ import annotations
@@ -283,8 +283,8 @@ console.log(JSON.stringify(out));
         check("f. node ran", False, r.stderr[-400:])
         o = None
     if o:
-        check("f. nothing posted yet -> 'Runs tonight on the PC's full tick year' (pending)", o["none"]["pending"] and o["none"]["big"] == "Runs tonight on the PC's full tick year"
-              and o["noc"]["pending"] and o["none"]["chip"] == "tonight", o["none"])
+        check("f. nothing posted yet -> 'No result on the site yet' (pending)", o["none"]["pending"] and o["none"]["big"] == "No result on the site yet"
+              and o["noc"]["pending"] and o["none"]["chip"] == "no result yet", o["none"])
         fu = o["full"]
         check("f. a verdict: 4 rows (TRIDENT first, its pick named), words FAIL / TOO FEW YET, $ per micro / at $250, halves in words, ran 2 h ago",
               [x["k"] for x in fu["rows"]] == ["S", "DF", "LF", "HC"] and "pick A" in fu["rows"][0]["name"] and fu["rows"][2]["word"] == "FAIL"

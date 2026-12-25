@@ -112,7 +112,7 @@ export function model({ room, lite, nowS }) {
   M.ladder = C.ladder || null;
   if (M.ladder) M.ring = { n: Math.max(0, num(M.ladder.n) ?? 0), need: num(M.ladder.need) || 30, label: 'first-of-day trades' };
   M.backtest = C.backtest || null;
-  M.oos = C.oos || { pending: true, when: 'tonight 10:30 PM ET' };
+  M.oos = C.oos || { pending: true };
   M.v5 = Array.isArray(C.v5) ? C.v5 : [];
   M.v5Line = C.v5_line || '';
   M.lane = laneOf(L, C.lane, pcT, now, today);
@@ -142,8 +142,8 @@ export function ofcModel(L, nowS) {
   const k = ods && ods.k && typeof ods.k === 'object' ? ods.k : null;
   const c = ods && ods.c && typeof ods.c === 'object' ? ods.c : (k || null);
   if (!c) {
-    return { pending: true, big: "Runs tonight on the PC's full tick year", chip: 'tonight', level: 'warn', rows: [],
-      note: 'TRIDENT (the order-flow strategy), 3 order-flow ideas and 6 continuation ideas (trade WITH the flow, each against the same trade on price alone), rules frozen before the data. The PC tests them on its own year of NQ ticks after the close; the verdict shows here the next time it posts. Paper only.' };
+    return { pending: true, big: 'No result on the site yet', chip: 'no result yet', level: 'warn', rows: [],
+      note: 'TRIDENT (the order-flow strategy), 3 order-flow ideas and 6 continuation ideas (trade WITH the flow, each against the same trade on price alone), rules frozen before the data. The PC tests them on its own year of NQ ticks; the verdict shows here once it posts one. Paper only.' };
   }
   const p = Array.isArray(c.p) && c.p.length === 2 && num(c.p[0]) !== null && num(c.p[1]) !== null ? c.p : null;
   const rows = [];
@@ -165,12 +165,12 @@ export function ofcModel(L, nowS) {
         `Jan-Jun ${halfWord(x.hv[0])} · Jul-Dec ${halfWord(x.hv[1])}`, x.n ? (x.twin ? 'beats price alone' : 'no better than price alone') : null].filter(Boolean) });
   }
   const pass = rows.filter((r) => r.kind === 'yes').length, allNo = rows.length > 0 && rows.every((r) => r.kind === 'no');
-  const big = !rows.length ? (p ? `Running: ${p[0]} of ${p[1]} days done` : "Runs tonight on the PC's full tick year")
+  const big = !rows.length ? (p ? `Running: ${p[0]} of ${p[1]} days done` : 'No result on the site yet')
     : pass ? `${pass} passed: a paper forward test is next, nothing live` : allNo ? 'Nothing passed on the full year' : 'Not enough trades yet to judge';
   const bits = [num(c.t) !== null ? `The PC ran it ${ago(now - c.t)}.` : null, p && rows.length ? `Updating now: ${p[0]} of ${p[1]} days.` : null,
     num(c.h) ? `${c.h} weekdays with no tick day (holidays included).` : null,
     'Only days the ideas were not found on count. A PASS starts a paper forward test; live money stays your call.'];
-  return { pending: !rows.length, big, rows, chip: num(c.s) !== null ? `${c.s} sessions${c.l ? ` to ${c.l}` : ''}` : (p ? 'running' : 'tonight'),
+  return { pending: !rows.length, big, rows, chip: num(c.s) !== null ? `${c.s} sessions${c.l ? ` to ${c.l}` : ''}` : (p ? 'running' : 'no result yet'),
     level: allNo ? 'bad' : 'warn', note: bits.filter(Boolean).join(' ') };       // a PASS is a candidate, never proven: gold, never green
 }
 
@@ -367,10 +367,11 @@ function drawLane(M) {
   meta.replaceChildren(); ul.replaceChildren();
   if (!X) {
     box.dataset.on = '0'; chip.textContent = 'no report yet'; chip.dataset.level = 'warn';
-    ul.append(el('li', 'of-lane-empty', 'The lane\'s state reaches this page with the PC\'s report. On the PC: /oflane status (Telegram).'));
+    ul.append(el('li', 'of-lane-empty', 'The PC has not reported this lane yet. It shows here on its own once the PC is on.'));
     return;
   }
   box.dataset.on = X.on ? '1' : '0';
+  if (X.on && X.src === 'live' && !box.dataset.seen) { box.dataset.seen = '1'; box.open = true; }     // trading today: open by itself, once
   chip.textContent = X.on ? `ON · ${X.account}` : `OFF · ${X.account}`; chip.dataset.level = X.on ? 'ok' : 'warn';
   const used = el('span', 'of-pill', `Day cap: ${X.used} of ${X.cap} used`); if (X.used >= X.cap) used.dataset.full = '1';
   meta.append(el('span', 'of-pill', `${X.account} (simulation)`), used, el('span', 'of-pill', X.src === 'live' ? 'live from the PC' : (X.day ? `as of ${X.day}` : 'room copy')));
@@ -434,8 +435,8 @@ function drawOos(M) {
   const O = M.oos || { pending: true }, box = document.getElementById('oos'), chip = document.getElementById('oosChip');
   box.dataset.pending = O.pending ? '1' : '0';
   if (O.pending) {
-    chip.textContent = 'pending'; chip.dataset.level = 'warn';
-    document.getElementById('oosBig').textContent = O.when ? O.when.replace(/^./, (c) => c.toUpperCase()) : 'Tonight';
+    chip.textContent = 'no result yet'; chip.dataset.level = 'warn';
+    document.getElementById('oosBig').textContent = 'No full-year result yet';
     document.getElementById('oosNote').textContent = 'Lane A on a full year of NQ ticks, rules frozen. The result shows here when the run finishes.';
     return;
   }
@@ -510,11 +511,22 @@ function drawV5(M) {
   }
 }
 
+const niceDay = (d) => { try { return window.MarketDay && /^\d{4}-\d\d-\d\d$/.test(d) ? window.MarketDay.nice(d) : String(d || ''); } catch (_) { return String(d || ''); } };
+// the day in one plain line, from the paper rows themselves (t-dataroom 2026-12-25)
+export function bigLine(M) {
+  if (M.state === 'empty' || M.state === 'loading') return 'No order-flow day yet.';
+  const t = M.rows.filter((r) => r.taken), usd = t.reduce((a, r) => a + (num(r.usd_1) ?? 0), 0), on = M.state === 'recorded' ? ` on ${niceDay(M.day)}` : ' today';
+  if (!t.length) return M.stats.length && M.stats[0].v !== '0' ? `The paper bot took ${M.stats[0].v} trade${M.stats[0].v === '1' ? '' : 's'}${on}.` : `The paper bot took no trade${on}.`;
+  if (t.some((r) => num(r.usd_1) === null)) return `The paper bot took ${t.length} trade${t.length === 1 ? '' : 's'}${on}.`;
+  return `The paper bot ${usd < 0 ? 'lost' : 'made'} $${Math.abs(Math.round(usd)).toLocaleString('en-US')} on ${t.length} trade${t.length === 1 ? '' : 's'}${on}.`;
+}
+
 function draw(M) {
   const app = document.getElementById('app');
   app.dataset.state = M.state;
   const c = document.getElementById('src'); c.textContent = M.chip.text; c.dataset.level = M.chip.level;
-  document.getElementById('heroH').textContent = M.state === 'recorded' ? `Last recorded day · ${M.day}` : M.state === 'empty' ? 'POSEIDON · order flow' : 'Today';
+  document.getElementById('heroH').textContent = M.state === 'recorded' ? `Last recorded day · ${niceDay(M.day)}` : M.state === 'empty' ? 'POSEIDON · order flow' : 'Today';
+  document.getElementById('heroBig').textContent = bigLine(M);
   document.getElementById('heroLine').textContent = M.line;
   const st = document.getElementById('stats'); st.replaceChildren();
   for (const s of M.stats) { const d = el('span', `of-stat ${s.cls}`); d.append(el('b', '', s.v), el('span', '', s.k)); st.append(d); }

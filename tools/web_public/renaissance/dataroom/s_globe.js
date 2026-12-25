@@ -118,11 +118,11 @@ export default {
     if (!P.length) return { caption: 'waiting for data: the 24 hours of NQ minutes are not loaded yet.', nums: [] };
     const big = P.reduce((a, b) => (b.range > a.range ? b : a)), last = M.segs[M.segs.length - 1];
     const out = {
-      caption: `${SESS[big.si].name} moved NQ the most in the last 24 h: ${H.int(big.range)} points${big.done ? '' : ' so far'}. ` +
+      caption: `${SESS[big.si].name} moved NQ the most in the last 24 h: ${H.int(big.range)} points${big.done ? '' : ` (to ${H.et(big.t1)} ET)`}. ` +
         'Each line is one minute, drawn over the part of the world trading it: pink Asia, green London, white New York.',
       nums: SESS.map((s, i) => ({ v: M.pick[i] ? H.int(M.pick[i].range) : '—', k: s.name + ' pts', tone: M.pick[i] === big ? 'acc' : '' })),
     };
-    if (last && !last.done && M.pick[last.si] !== last) out.asof = `${SESS[last.si].name} now: ${H.int(last.range)} pts so far (to ${H.et(last.t1)} ET)`;
+    if (last && !last.done && M.pick[last.si] !== last) out.asof = `Last on file, ${SESS[last.si].name}: ${H.int(last.range)} pts (to ${H.et(last.t1)} ET)`;
     return out;
   },
   build(ctx) {
@@ -363,7 +363,7 @@ export default {
     const L = [];
     for (const st of sats) {
       const S = M.pick[st.si];
-      L.push({ h: ctx.label(`${SESS[st.si].name} · ${H.int(S.range)} pts${S.done ? '' : ' so far'}`, { side: SAT[st.si].side }), st });
+      L.push({ h: ctx.label(`${SESS[st.si].name} · ${H.int(S.range)} pts${S.done ? '' : ` to ${H.et(S.t1)}`}`, { side: SAT[st.si].side }), st });
     }
     let evL = null, evLeft = false;
     if (next && has) {   // "next" is measured from the bars' own time: without bars it could tag an event that is already past

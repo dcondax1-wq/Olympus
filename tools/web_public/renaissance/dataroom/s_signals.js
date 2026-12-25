@@ -25,7 +25,7 @@ export default {
     const up = M.lv.filter((l) => l.px > M.P).length, dn = M.lv.filter((l) => l.px < M.P).length;
     const nr = M.lv.reduce((a, b) => (Math.abs(b.px - M.P) < Math.abs(a.px - M.P) ? b : a));
     const d = nr.px - M.P, ad = Math.abs(Math.round(d)), where = d >= 0 ? 'above' : 'below';
-    const side = up === 0 ? `all ${dn} levels sit below NQ` : dn === 0 ? `all ${up} levels sit above NQ` : `${up} levels sit above NQ, ${dn} below`;
+    const side = up === 0 ? `all ${dn} levels sit below NQ` : dn === 0 ? `all ${up} levels sit above NQ` : `${up} level${up === 1 ? ' sits' : 's sit'} above NQ, ${dn} below`;
     return {
       caption: M.bars.length
         ? `Each tower is a price level traders watch; each thread is a 5-minute bar tied to the level it came closest to. Now ${side}; nearest: ${nr.long}, ${ad} pts ${where}.`
@@ -234,7 +234,7 @@ export default {
       g.setAttribute('aS', new THREE.BufferAttribute(hs, 2)); g.setAttribute('aC', new THREE.BufferAttribute(hc, 3)); g.setAttribute('aQ', new THREE.BufferAttribute(hq, 4));
       g.setIndex(idx);
       haloMat = new THREE.ShaderMaterial({
-        uniforms: { uT: { value: 0 }, uOp: { value: 1 } },
+        uniforms: { uT: { value: 0 }, uOp: { value: 0.42 } },
         /* a camera-facing strip: each vertex steps sideways, across the line of sight */
         vertexShader: `attribute vec3 aTan; attribute vec2 aS; attribute vec3 aC; attribute vec4 aQ; varying vec3 vC; varying float vK; varying float vS; varying vec3 vQ;
           void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.); vec3 tv = (modelViewMatrix * vec4(aTan, 0.)).xyz;
@@ -257,7 +257,7 @@ export default {
       const haloMesh = new THREE.Mesh(g, haloMat); haloMesh.frustumCulled = false; haloMesh.renderOrder = 2; scene.add(haloMesh); mats.push(haloMat);
     }
     const fibMat = new THREE.ShaderMaterial({
-      uniforms: { uT: { value: 0 }, uOp: { value: 1 } },
+      uniforms: { uT: { value: 0 }, uOp: { value: 0.42 } },
       vertexShader: `attribute vec3 aC; attribute float aK; attribute vec2 aP; varying vec3 vC; varying float vK; varying vec2 vP;
         void main(){ vC = aC; vK = aK; vP = aP; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
       fragmentShader: `uniform float uT; uniform float uOp; varying vec3 vC; varying float vK; varying vec2 vP;
@@ -459,7 +459,7 @@ export default {
     }
 
     return {
-      scene, camera, bloom: { strength: 1.1, radius: 0.6, threshold: 0.15 },
+      scene, camera, bloom: { strength: 0.62, radius: 0.55, threshold: 0.3 },
       resize(w, h) {
         const asp = w / Math.max(1, h); VW = w; VH = h; placed = false;
         R0 = Math.max(4.9 / (fovT * asp), 6.6 / fovT);
