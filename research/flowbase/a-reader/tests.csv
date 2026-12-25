@@ -1,8 +1,0 @@
-test_id,family,p,n,effect
-H1,flow reader beats 50/50,0.81053,600,-0.00148
-H2,flow reader beats the formula,0.70334,600,-0.00113
-H5,"NQ $ on the 20% most confident, flow reader",0.85539,60,-29.72455
-H3,the guide makes it better,0.13943,600,0.00124
-H6,"NQ $ on the 20% most confident, guide reader",0.79094,60,-26.60611
-H4,seeing flow beats price only,0.82536,600,-0.00089
-H7,arguing both sides first makes it better,0.06485,600,0.00107
