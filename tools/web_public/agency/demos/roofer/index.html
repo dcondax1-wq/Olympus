@@ -22,7 +22,7 @@ h1 { font-size: clamp(2.75rem, 11.6vw, 4.9rem); line-height: .92; letter-spacing
 h2 { font-size: clamp(2.1rem, 8vw, 3rem); line-height: .98; } h3 { font-size: 1.5rem; } .logo { font-size: 1.375rem; }
 .stage { --stage-ratio: 960 / 1152; }
 .stage .after { clip-path: inset(0 0 0 calc((1 - var(--ba, .5)) * 100%)); }
-.chalk { position: absolute; z-index: 3; top: 0; bottom: 0; left: calc((1 - var(--ba, .5)) * 100%); width: 0; pointer-events: none; }
+.chalk { position: absolute; z-index: 3; top: 0; bottom: 0; left: 0; width: 100%; transform: translateX(calc((1 - var(--ba, .5)) * 100%)); will-change: transform; pointer-events: none; }
 .chalk::before { content: ""; position: absolute; top: 0; bottom: 0; left: -1.5px; width: 3px; background: #c62c22; box-shadow: 0 0 0 .5px rgba(255, 255, 255, .5); }
 .chalk i { position: absolute; top: 71%; left: -28px; width: 56px; height: 56px; border-radius: 50%; background: #c62c22; color: #fff; display: grid; place-items: center; box-shadow: 0 4px 14px rgba(0, 0, 0, .35); }
 .chalk svg { width: 30px; height: 30px; }
