@@ -160,3 +160,10 @@
 :root[data-theme="light"] .bh .bh-panel { box-shadow: 0 1px 2px rgba(16, 18, 22, .04), 0 6px 20px rgba(16, 18, 22, .04); }
 .bh .note { font-size: 13px; }
 .bh .bh-nums .hud-num small { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }   /* never cut: it wraps */
+/* no jump on open (t-bots 12-25): the page waits in its final shape; bots.js takes data-wait off with the first answer, or an error, so no gap stays */
+.bh #bTabs { min-height: 50px; }
+.bh .bh-why[data-wait] { min-height: 629px; }
+.bh .bh-why[data-wait] #whyPath:not(.dp)::before { content: ""; display: block; height: 232px; }
+.bh .bh-why[data-wait] #whyPath::after { content: ""; display: block; height: 224px; background: repeating-linear-gradient(to bottom, var(--hud-line) 0 1px, transparent 1px 56px); }
+@media (min-width: 700px) { .bh .bh-why[data-wait] { min-height: 697px; } .bh .bh-why[data-wait] #whyPath:not(.dp)::before { height: 300px; } }
+.bh #whyPath { font-family: Inter, -apple-system, BlinkMacSystemFont, system-ui, sans-serif; }
