@@ -18,7 +18,7 @@
  * ren.planner.backup (the planner's export shape). An unreadable planner save is never overwritten.
  * window.PERSONAL = { ready, data, nextShift, syncPlanner, setPasscode, removePasscode, lock, unlock, exportBackup, importBackup } for the tests. */
 
-import { parseQuick } from './personal_quick.js?v=1';
+import { parseQuick } from './personal_quick.js?v=2';
 
 const W = window, D = document;
 const $ = (s, r) => (r || D).querySelector(s);
@@ -258,7 +258,7 @@ function billRows(t) {
 }
 const monthly = (b) => (b.every === 'month' ? b.amount : b.every === 'year' ? b.amount / 12 : b.every === 'week' ? b.amount * 52 / 12 : 0);
 function billTotals(t) {
-  const rows = billRows(t), week = rows.filter((r) => r.inDays >= 0 && r.inDays <= 7);
+  const rows = billRows(t), week = rows.filter((r) => r.inDays >= 0 && r.inDays < 7);   /* the same seven days as the glass: today and the six after it */
   const late = rows.filter((r) => r.inDays < 0);
   return { rows, n7: week.length, sum7: week.reduce((a, r) => a + r.b.amount, 0), month: S.bills.reduce((a, b) => a + monthly(b), 0), late: late.length, repeats: S.bills.filter((b) => b.every !== 'once').length };
 }
@@ -340,7 +340,7 @@ function renderToday() {
   const box = $('#pToday'), hero = $('#pNext'); if (!box) return;
   const now = Date.now(), all = locked ? [] : ahead(now), one = all[0] || null, rest = [];
   for (const x of all.slice(1)) { if (rest.length < 4 && !(x.kind === 'shift' && rest.filter((y) => y.kind === 'shift').length > 1)) rest.push(x); }
-  const sig = JSON.stringify([locked, one, rest, G]); if (box.dataset.sig === sig) return;   /* nothing new: leave the page (and his finger) alone */
+  const sig = JSON.stringify([locked, one, rest, G, !S.notes.length]); if (box.dataset.sig === sig) return;   /* nothing new: leave the page (and his finger) alone */
   box.dataset.sig = sig; box.textContent = ''; hero.textContent = '';
   $('#pSay').dataset.tone = one && one.late ? 'bad' : '';
   if (one) {
@@ -716,7 +716,7 @@ F('fSec').addEventListener('submit', (e) => {
 });
 
 /* ------------------------------------------------------------------ quick add: a few words, read back before they save */
-const ASK = { '': 'Rent 1450 the 1st', shift: 'Work Mon to Fri 9-5', bill: 'Phone 45 the 12th', date: 'Passport Jun 3' };
+const ASK = { '': 'Shift, bill or date', shift: 'Work Mon to Fri 9-5', bill: 'Phone 45 the 12th', date: 'Passport Jun 3' };
 let want = '';
 /* two more things the box files by itself: 'paid rent' ticks that bill off, 'spare key is in the drawer' goes to Where things are */
 function quickMore(text) {
@@ -735,21 +735,29 @@ function quickWords(q) {
   if (q.kind === 'spot') return `Where things are: ${r.what} · ${r.where}`;
   return 'Note: ' + clip(r.text, 80);
 }
+/* only the day is missing: Today, 1st, 15th or a picked day goes in after his words. dayBase = his words while the phone's date wheel is open */
+let dayBase = '';
+function putDay(d, words) { F('pQ').value = `${words} ${d}`; quickSay(); }
+const mdy = (d) => { const [y, m, x] = d.split('-').map(Number); return `${m}/${x}/${y}`; };
+D.querySelectorAll('[data-day-put]').forEach((b) => b.addEventListener('click', () => { const v = b.dataset.dayPut; dayBase = ''; putDay(v === 'today' ? mdy(today()) : v, F('pQ').value.trim()); }));
+$('#pDayPick').addEventListener('input', (e) => { if (!e.target.value) return; dayBase = dayBase || F('pQ').value.trim(); putDay(mdy(e.target.value), dayBase); });
+$('#pDayPick').addEventListener('blur', (e) => { e.target.value = ''; dayBase = ''; quickSay(); });
 function quickSay() {
   const q = quick(), say = $('#pQSay'); say.className = 'p-qs' + (q && q.need ? ' need' : q ? ' ok' : '');
   say.textContent = q ? (q.need || quickWords(q)) : 'It files itself.';
+  $('#pDay').hidden = !(dayBase || (q && q.ask === 'day')); $('#pWant').hidden = !$('#pDay').hidden;
 }
 function setWant(k) { want = k; D.querySelectorAll('[data-want]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.want === k))); F('pQ').placeholder = ASK[k]; quickSay(); }
 D.querySelectorAll('[data-want]').forEach((b) => b.addEventListener('click', () => { setWant(want === b.dataset.want ? '' : b.dataset.want); F('pQ').focus({ preventScroll: true }); }));
-F('pQ').addEventListener('input', quickSay);
+F('pQ').addEventListener('input', () => { dayBase = ''; quickSay(); });
 F('pQ').addEventListener('focus', () => { $('#fQuick').dataset.typing = '1'; });   /* the three kinds show once he is typing */
 quickSay();
 F('fQuick').addEventListener('submit', (e) => {
   e.preventDefault();
   const q = quick(); if (!q) { F('pQ').focus({ preventScroll: true }); return; }
   if (q.need) { quickSay(); F('pQ').focus({ preventScroll: true }); return; }
-  const said = quickWords(q);
-  if (q.kind === 'paid') { payBill(q.rec.id, q.rec.due); F('pQ').value = ''; setWant(''); F('pQ').blur(); return; }
+  const said = quickWords(q).replace(/^[A-Z][a-z ]+: /, ''), where = { shift: 'Work schedule', bill: 'Bills', date: 'Important dates', spot: 'Where things are', note: 'Notes' }[q.kind]; dayBase = '';
+  if (q.kind === 'paid') { payBill(q.rec.id, q.rec.due); F('pQ').value = ''; setWant(''); F('pQ').blur(); delete $('#fQuick').dataset.typing; return; }
   weekPick = '';
   change(() => {
     if (q.kind === 'shift') S.shifts.push({ id: newId('k'), from: today(), ...q.rec });
@@ -757,8 +765,8 @@ F('fQuick').addEventListener('submit', (e) => {
     else if (q.kind === 'date') S.dates.push({ id: newId('d'), ...q.rec });
     else if (q.kind === 'spot') S.spots.push({ id: newId('w'), ...q.rec });
     else S.notes.push({ id: newId('n'), text: q.rec.text, pin: false, at: Date.now() });
-  }, 'Added. ' + said, true);
-  F('pQ').value = ''; setWant(''); F('pQ').blur();
+  }, `Saved in ${where}: ${said}`, true);
+  F('pQ').value = ''; setWant(''); F('pQ').blur(); delete $('#fQuick').dataset.typing;
 });
 
 /* ------------------------------------------------------------------ folded sections: a tap, a link (#bills, #security ...) or his edit opens one */

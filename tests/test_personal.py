@@ -106,6 +106,10 @@ QUICK = [   # (words, today, want) -> kind, the fields that matter (None = somet
     ("Netflix 15.49 the 12th autopay", "", "bill", {"amount": 15.49, "due": "2027-01-12", "autopay": True}),
     ("car repair 300 friday", "", "bill", {"every": "once", "due": "2026-12-25"}),
     ("rent 1450", "", "bill", None),
+    ("car insurance $120 due 28", "", "bill", {"name": "Car insurance", "amount": 120, "due": "2026-12-28", "every": "month"}),
+    ("car insurance $120 due the 28th", "", "bill", {"name": "Car insurance", "due": "2026-12-28"}),
+    ("phone 45 on 28", "", "bill", {"name": "Phone", "amount": 45, "due": "2026-12-28"}), ("phone 45 on the 3", "", "bill", {"due": "2027-01-03"}),
+    ("phone due 45", "", "bill", None), ("dinner for the 5 cousins", "", "note", {}), ("work fri 9-5 on 5th ave", "", "shift", {"start": "09:00"}),
     ("Passport Jun 3", "", "date", {"name": "Passport", "date": "2027-06-03", "kind": "Passport", "yearly": False}),
     ("mom's 21st birthday mar 4", "", "date", {"name": "Mom's 21st birthday", "date": "2027-03-04", "yearly": True}),
     ("feb 30 thing", "", "date", None),
@@ -200,6 +204,25 @@ def browser():
             for words in (f"Dentist {soon}", f"Work {soon} 9-5", f"Phone 45 {soon}"):
                 p.fill("#pQ", words)
                 p.press("#pQ", "Enter")
+            toast = p.inner_text("#pToast")
+            check("b. the message after saving says where it went", "Saved in Bills: Phone $45" in toast, toast)
+            n0 = p.evaluate("() => window.PERSONAL.data().bills.length")
+            p.fill("#pQ", "netflix 15.99")
+            check("b. only the day is missing: Today / 1st / 15th / Pick a day appear, in place of Shift / Bill / Date", p.is_visible("#pDay") and p.is_hidden("#pWant") and "day it is due" in p.inner_text("#pQSay"))
+            p.click('#pDay [data-day-put="the 15th"]')
+            one = p.inner_text("#pQSay")
+            p.fill("#pQ", "netflix 15.99")
+            p.click('#pDay [data-day-put="today"]')
+            two = p.inner_text("#pQSay")
+            p.fill("#pQ", "netflix 15.99")
+            p.focus("#pDayPick")
+            p.fill("#pDayPick", "2031-05-09")
+            p.fill("#pDayPick", "2031-05-20")
+            three = p.input_value("#pQ")
+            p.press("#pQ", "Enter")
+            check("b. a tapped day goes in after his words, a changed pick replaces the last one, and it saves", "Netflix $15.99" in one and " 15 " in one + " " and "every month" in two and three == "netflix 15.99 5/20/2031" and p.evaluate("() => window.PERSONAL.data().bills.slice(-1)[0].due") == "2031-05-20" and p.is_hidden("#pDay"), (one, two, three))
+            p.click("#pToastU")
+            check("b. ... Undo takes it back", p.evaluate("() => window.PERSONAL.data().bills.length") == n0)
             day = p.locator("#pWeek .p-day").nth(2)
             day.click()
             wl = p.inner_text("#pWeekLine")
@@ -364,6 +387,18 @@ def browser():
             q.click("#pNext [data-paid]")
             q.wait_for_timeout(100)
             check("b. an overdue one-off bill stays lit in today's column ('$30', read out as overdue) until 'Paid' is tapped", was[0] == "1" and "$30" in was[1] and "Water $30 overdue" in was[2] and "Water was due" in was[3] and td.get_attribute("data-layers") == "0", was)
+            p7 = "(n) => { const d = new Date(); d.setDate(d.getDate() + n); return (d.getMonth() + 1) + '/' + d.getDate() + '/' + d.getFullYear(); }"
+            sums = []
+            for n in (7, 6):
+                q.fill("#pQ", f"Rent 1450 {q.evaluate(p7, n)}")
+                q.press("#pQ", "Enter")
+                q.wait_for_timeout(100)
+                sums.append((q.inner_text("#pBillsSum"), q.locator("#pWeek .p-day").nth(6).get_attribute("data-layers"), q.evaluate("() => JSON.parse(localStorage.getItem('ren.personal.home')).bills7")))
+                q.click("#pToastU")
+            check("b. 'this week' is the glass's seven days: a bill 7 days out is in neither, 6 days out in both", "this week" not in sums[0][0] and sums[0][1:] == ("0", 0) and "$1,450 this week" in sums[1][0] and sums[1][1:] == ("1", 1), sums)
+            q.fill("#pQ", "gym")
+            q.press("#pQ", "Enter")
+            check("b. a note says so: 'Saved in Notes: gym'", "Saved in Notes: gym" in q.inner_text("#pToast") and q.is_hidden("#pTry"), q.inner_text("#pToast"))
             c3.close()
             # screenshots (owner's eyes) + the PC width
             for w, h, dpr, theme in ((402, 874, 3, "dark"), (402, 874, 3, "light"), (1600, 900, 1, "dark"), (1600, 900, 1, "light")):
