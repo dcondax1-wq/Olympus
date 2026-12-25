@@ -27,7 +27,7 @@ header{position:fixed;left:80px;right:12px;top:14px;pointer-events:none}
 .read{display:grid;grid-template-columns:repeat(4,1fr);gap:4px 10px}.read span{display:block;font-size:13px;color:#93a1bf;line-height:16px}.read b{font-weight:600;font-size:15px}
 footer{position:fixed;left:8px;right:12px;bottom:36px;height:48px;display:flex;align-items:center;gap:6px}
 #play{width:48px;flex:none}#play svg{display:block;margin:auto}
-#scrub{flex:1;height:44px;position:relative;touch-action:none;min-width:80px}
+#scrub{flex:1;margin-right:12px;height:44px;position:relative;touch-action:none;min-width:80px}
 #scrub i,#scrub b{position:absolute;left:0;top:21px;height:3px;border-radius:2px;background:#26304f;width:100%}
 #scrub b{background:#a9dcff}#scrub s{position:absolute;top:13px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:#fff}
 #hold,#day{font-size:14px;font-weight:600;color:#d7e1f6;padding:0 6px;white-space:nowrap}#hold.on{color:#a9dcff}
