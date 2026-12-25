@@ -1,0 +1,81 @@
+test_id,family,p,n,effect
+d-leadlag-t01,Q3 ES jump,0.2706,4279,ES 2t delay 1ms hold 1s: before costs 0.0708 USD; net -2.9457 USD
+d-leadlag-t02,Q3 ES jump,0.3728,4279,ES 2t delay 1ms hold 5s: before costs -0.1294 USD; net -3.1471 USD
+d-leadlag-t03,Q3 ES jump,0.03693,4279,ES 2t delay 1ms hold 60s: before costs -0.7993 USD; net -3.8038 USD
+d-leadlag-t04,Q3 ES jump,0.7992,4279,ES 2t delay 100ms hold 1s: before costs -0.0165 USD; net -2.9471 USD
+d-leadlag-t05,Q3 ES jump,0.2106,4279,ES 2t delay 100ms hold 5s: before costs -0.1637 USD; net -3.0928 USD
+d-leadlag-t06,Q3 ES jump,0.01867,4279,ES 2t delay 100ms hold 60s: before costs -0.853 USD; net -3.7731 USD
+d-leadlag-t07,Q3 ES jump,0.6103,4279,ES 2t delay 1s hold 1s: before costs -0.0287 USD; net -2.9576 USD
+d-leadlag-t08,Q3 ES jump,0.02287,4279,ES 2t delay 1s hold 5s: before costs -0.3277 USD; net -3.2538 USD
+d-leadlag-t09,Q3 ES jump,0.02983,4279,ES 2t delay 1s hold 60s: before costs -0.9025 USD; net -3.8169 USD
+d-leadlag-t10,Q3 ES jump,0.02964,4279,ES 2t delay 5s hold 1s: before costs -0.133 USD; net -3.0608 USD
+d-leadlag-t11,Q3 ES jump,0.01646,4279,ES 2t delay 5s hold 5s: before costs -0.2905 USD; net -3.2205 USD
+d-leadlag-t12,Q3 ES jump,0.03317,4279,ES 2t delay 5s hold 60s: before costs -0.853 USD; net -3.7678 USD
+d-leadlag-t13,Q3 ES jump,0.05749,258,ES 4t delay 1ms hold 1s: before costs 1.344 USD; net -2.5628 USD
+d-leadlag-t14,Q3 ES jump,0.2444,258,ES 4t delay 1ms hold 5s: before costs 1.5678 USD; net -2.2973 USD
+d-leadlag-t15,Q3 ES jump,0.3383,258,ES 4t delay 1ms hold 60s: before costs -3.0843 USD; net -6.8961 USD
+d-leadlag-t16,Q3 ES jump,0.7748,258,ES 4t delay 100ms hold 1s: before costs -0.1638 USD; net -3.2876 USD
+d-leadlag-t17,Q3 ES jump,0.9937,258,ES 4t delay 100ms hold 5s: before costs 0.0097 USD; net -3.1016 USD
+d-leadlag-t18,Q3 ES jump,0.1284,258,ES 4t delay 100ms hold 60s: before costs -4.8973 USD; net -7.9601 USD
+d-leadlag-t19,Q3 ES jump,0.7945,258,ES 4t delay 1s hold 1s: before costs 0.1153 USD; net -2.993 USD
+d-leadlag-t20,Q3 ES jump,0.9018,258,ES 4t delay 1s hold 5s: before costs 0.156 USD; net -2.9581 USD
+d-leadlag-t21,Q3 ES jump,0.1304,258,ES 4t delay 1s hold 60s: before costs -4.9399 USD; net -7.993 USD
+d-leadlag-t22,Q3 ES jump,0.9191,258,ES 4t delay 5s hold 1s: before costs -0.0504 USD; net -3.1248 USD
+d-leadlag-t23,Q3 ES jump,0.2581,258,ES 4t delay 5s hold 5s: before costs -0.7364 USD; net -3.8225 USD
+d-leadlag-t24,Q3 ES jump,0.1188,258,ES 4t delay 5s hold 60s: before costs -4.0426 USD; net -7.055 USD
+d-leadlag-t25,Q3 repeat no overlap,0.3506,3379,ES 2t delay 1ms hold 1s: before costs 0.0699 USD; net -2.9241 USD
+d-leadlag-t26,Q3 repeat no overlap,0.9911,1641,ES 2t delay 1ms hold 5s: before costs 0.0027 USD; net -2.9329 USD
+d-leadlag-t27,Q3 repeat no overlap,0.5735,306,ES 2t delay 1ms hold 60s: before costs 1.2247 USD; net -1.6108 USD
+d-leadlag-t28,Q3 repeat no overlap,0.4079,3379,ES 2t delay 100ms hold 1s: before costs -0.0685 USD; net -2.9707 USD
+d-leadlag-t29,Q3 repeat no overlap,0.4312,1641,ES 2t delay 100ms hold 5s: before costs -0.2246 USD; net -3.0639 USD
+d-leadlag-t30,Q3 repeat no overlap,0.6822,306,ES 2t delay 100ms hold 60s: before costs 0.8807 USD; net -1.9 USD
+d-leadlag-t31,Q3 repeat no overlap,0.0103,3379,ES 2t delay 1s hold 1s: before costs -0.1883 USD; net -3.0893 USD
+d-leadlag-t32,Q3 repeat no overlap,0.03451,1641,ES 2t delay 1s hold 5s: before costs -0.4605 USD; net -3.2982 USD
+d-leadlag-t33,Q3 repeat no overlap,0.5925,306,ES 2t delay 1s hold 60s: before costs 0.9714 USD; net -1.8265 USD
+d-leadlag-t34,Q3 repeat no overlap,0.001252,3379,ES 2t delay 5s hold 1s: before costs -0.2425 USD; net -3.1391 USD
+d-leadlag-t35,Q3 repeat no overlap,0.001781,1641,ES 2t delay 5s hold 5s: before costs -0.8083 USD; net -3.6532 USD
+d-leadlag-t36,Q3 repeat no overlap,0.6064,306,ES 2t delay 5s hold 60s: before costs 1.3276 USD; net -1.4654 USD
+d-leadlag-t37,Q3 repeat no overlap,0.009927,231,ES 4t delay 1ms hold 1s: before costs 1.9037 USD; net -2.019 USD
+d-leadlag-t38,Q3 repeat no overlap,0.4743,171,ES 4t delay 1ms hold 5s: before costs 1.2266 USD; net -2.5959 USD
+d-leadlag-t39,Q3 repeat no overlap,0.6557,76,ES 4t delay 1ms hold 60s: before costs -3.2039 USD; net -6.7618 USD
+d-leadlag-t40,Q3 repeat no overlap,0.7364,231,ES 4t delay 100ms hold 1s: before costs 0.2781 USD; net -2.8351 USD
+d-leadlag-t41,Q3 repeat no overlap,0.4515,171,ES 4t delay 100ms hold 5s: before costs -1.2675 USD; net -4.3386 USD
+d-leadlag-t42,Q3 repeat no overlap,0.4322,76,ES 4t delay 100ms hold 60s: before costs -5.6382 USD; net -8.5513 USD
+d-leadlag-t43,Q3 repeat no overlap,0.5701,231,ES 4t delay 1s hold 1s: before costs 0.4773 USD; net -2.5991 USD
+d-leadlag-t44,Q3 repeat no overlap,0.7975,171,ES 4t delay 1s hold 5s: before costs 0.4284 USD; net -2.5784 USD
+d-leadlag-t45,Q3 repeat no overlap,0.4378,76,ES 4t delay 1s hold 60s: before costs -5.5461 USD; net -8.4592 USD
+d-leadlag-t46,Q3 repeat no overlap,0.6423,231,ES 4t delay 5s hold 1s: before costs 0.2197 USD; net -2.8351 USD
+d-leadlag-t47,Q3 repeat no overlap,0.979,171,ES 4t delay 5s hold 5s: before costs -0.0205 USD; net -3.0462 USD
+d-leadlag-t48,Q3 repeat no overlap,0.2241,76,ES 4t delay 5s hold 60s: before costs -6.5132 USD; net -9.3934 USD
+d-leadlag-t49,Q4 gap,0.1595,262,gap 1s ahead 100ms: net -3.0851 USD
+d-leadlag-t50,Q4 gap,0.958,262,gap 1s ahead 1s: net -2.4172 USD
+d-leadlag-t51,Q4 gap,0.3538,262,gap 1s ahead 5s: net -4.3656 USD
+d-leadlag-t52,Q4 gap,0.8932,262,gap 1s ahead 60s: net -0.8561 USD
+d-leadlag-t53,Q4 gap,0.7738,238,gap 5s ahead 100ms: net -2.8748 USD
+d-leadlag-t54,Q4 gap,0.2954,238,gap 5s ahead 1s: net -2.879 USD
+d-leadlag-t55,Q4 gap,0.6949,238,gap 5s ahead 5s: net -3.7466 USD
+d-leadlag-t56,Q4 gap,0.9143,238,gap 5s ahead 60s: net 0.6378 USD
+d-leadlag-t57,B1 bars,0.3945,18858,B1 NQ next 1 min on (beta*ES - NQ) of the 5m bar just closed: net -0.61 USD
+d-leadlag-t58,B1 bars,0.5965,18857,B1 NQ next 2 min on (beta*ES - NQ) of the 5m bar just closed: net -0.81 USD
+d-leadlag-t59,B1 bars,0.4867,18857,B1 NQ next 5 min on (beta*ES - NQ) of the 5m bar just closed: net -3.15 USD
+d-leadlag-t60,B2 bars,0.01769,107,B2 ES->NQ big moves 09:30-10:30: net 21.92 USD
+d-leadlag-t61,B2 bars,0.977,609,B2 ES->NQ big moves 10:30-15:00: net -3.14 USD
+d-leadlag-t62,B2 bars,0.5127,127,B2 ES->NQ big moves 15:00-16:00: net 3.71 USD
+d-leadlag-t63,B2 bars,0.4458,83,B2 NQ->ES big moves 09:30-10:30: net -0.71 USD
+d-leadlag-t64,B2 bars,0.4696,595,B2 NQ->ES big moves 10:30-15:00: net -3.32 USD
+d-leadlag-t65,B2 bars,0.5524,136,B2 NQ->ES big moves 15:00-16:00: net -1.38 USD
+d-leadlag-t66,B3 bars,0.08146,80088,B3 ES->NQ night lag 1: net -3.15 USD
+d-leadlag-t67,B3 bars,0.9814,80088,B3 NQ->ES night lag 1: net -4.43 USD
+d-leadlag-t68,POSTHOC bars,0.6222,279,POSTHOC NQ own big bar -> NQ next bar 09:30-10:30: net -0.07 USD
+d-leadlag-t69,B1 bars repeat to 2026-10-16,0.8465,15592,B1 NQ next 1 min on (beta*ES - NQ) of the 5m bar just closed: net -1.64 USD
+d-leadlag-t70,B1 bars repeat to 2026-10-16,0.9135,15592,B1 NQ next 2 min on (beta*ES - NQ) of the 5m bar just closed: net -1.62 USD
+d-leadlag-t71,B1 bars repeat to 2026-10-16,0.6806,15592,B1 NQ next 5 min on (beta*ES - NQ) of the 5m bar just closed: net -2.45 USD
+d-leadlag-t72,B2 bars repeat to 2026-10-16,0.1995,86,B2 ES->NQ big moves 09:30-10:30: net 11.09 USD
+d-leadlag-t73,B2 bars repeat to 2026-10-16,0.5806,509,B2 ES->NQ big moves 10:30-15:00: net -1.36 USD
+d-leadlag-t74,B2 bars repeat to 2026-10-16,0.1953,105,B2 ES->NQ big moves 15:00-16:00: net 8.69 USD
+d-leadlag-t75,B2 bars repeat to 2026-10-16,0.6645,70,B2 NQ->ES big moves 09:30-10:30: net -6.2 USD
+d-leadlag-t76,B2 bars repeat to 2026-10-16,0.369,507,B2 NQ->ES big moves 10:30-15:00: net -2.92 USD
+d-leadlag-t77,B2 bars repeat to 2026-10-16,0.196,119,B2 NQ->ES big moves 15:00-16:00: net 1.28 USD
+d-leadlag-t78,B3 bars repeat to 2026-10-16,0.0002938,71994,B3 ES->NQ night lag 1: net -1.94 USD
+d-leadlag-t79,B3 bars repeat to 2026-10-16,0.2407,71994,B3 NQ->ES night lag 1: net -4.77 USD
+d-leadlag-t80,POSTHOC bars repeat to 2026-10-16,0.9032,266,POSTHOC NQ own big bar -> NQ next bar 09:30-10:30: net -2.78 USD

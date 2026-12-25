@@ -1,0 +1,6 @@
+test_id,family,p,n,effect
+T1a_lowrvol_eff,pros-rules,0.1475,13970,"A -0.0133; B -0.0137; worse p of the two"
+T1b_lowrvol_range,pros-rules,0.0005,13970,"A -0.0924; B -0.0967; worse p of the two"
+T2a_midday_eff,pros-rules,0.4895,16510,"A -0.0032; B -0.0255; worse p of the two"
+T2b_midday_range,pros-rules,0.0005,16510,"A -0.0876; B -0.1164; worse p of the two"
+T3_paid_U,pros-rules,0.9295,1288,"A +0.0026; B -0.0606; worse p of the two"

@@ -94,6 +94,8 @@ none('HARD LINE: JARVIS never tells the owner to arm, change a size or take a tr
   ok(!L.some((x) => x.private), 'PRIVATE: an empty phone gives no private line');
   const lk = await mk(get, store({ 'ren.personal.lock': { v: 1, ct: 'x' } })).lines(NOW); ok(!lk.some((x) => x.private), 'PRIVATE: a locked phone gives no private line');
   const br = await mk(get, { getItem: () => '{broken' }).lines(NOW); ok(br.length === L.length, 'PRIVATE: broken phone data breaks nothing'); }
+{ const z = A.find((a) => a.key === 'zlarior'), lv = { has: true, pc: { state: 'flat', label: 'Flat', age: 120, heardT: NOW / 1000 - 120 }, cards: { lit: {}, atlas: {} }, ops: { armed: { paused: 'Tue Jan 5' } }, accounts: [{ id: 'lit', balance: z.balance + 111, room: z.room + 111, toGo: z.to_pass - 111 }] };
+  const b = mk(get, null, lv), l = await b.lines(NOW), x = l.find((q) => q.id === 'acct.zlarior.balance'); ok(!b.log().errors.length && l.length > 1000 && x && x.say.includes(usd(z.balance + 111)) && /live from the PC/.test(x.say) && !l.some((q) => /undefined|NaN/.test(q.say)), 'LIVE: with the PC on the live balance is told', [b.log().errors, x]); console.log('     live line: ' + (x || {}).say); }
 { const t = await mk(get).lines(NOW + 12 * 864e5); ok(t.length > 700 && !t.some((x) => /undefined|NaN/.test(x.say)) && !t.some((x) => /^Trading is off/.test(x.say)), `LATER: twelve days on, ${t.length} lines and no old pause`, t.filter((x) => /^Trading is off/.test(x.say)).map((x) => x.say)); }
 
 /* ---------------------------------------------------------------- privacy, hard lines, a broken phone */

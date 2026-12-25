@@ -1,0 +1,44 @@
+"""writes findings.jsonl and tests.csv (every registered test, raw p) from results.json"""
+import csv, json, os
+H = os.path.dirname(os.path.abspath(__file__)); r = json.load(open(f"{H}/results.json")); S = "research/flowbase/b-stops/RESULT.md"
+F = []
+def f(region, claim, grade, status, n, effect, so, money=None, market="NQ", src=S):
+    F.append(dict(id=f"b-stops-{len(F) + 1:02d}", region=region, claim=claim, grade=grade, status=status, market=market, n=n, effect=effect, so_what=so, money=money, source=src, asof="2026-12-25"))
+f("levels", "After a sweep, price is back inside within 30 minutes about 80% of the time, at a real level and at a random price alike.", "A", "kept", 17409, "80.0% vs 81.2% random (2021-25); 81.1% vs 80.9% (2026)", "Never count a quick return as proof that the level worked.", "fading it lost $1.62 (2021-25) and $7.40 (2026) a micro trade after costs")
+f("levels", "After a sweep of a known high or low, going on or turning back is a coin flip, as at any random price.", "A", "kept", 16896, "goes on 49.9% vs 51.2% random (2021-25); 50.8% vs 51.2% (2026)", "A swept level alone gives no direction; ask for something else first.", "go with it: -$3.49 / -$0.26 a micro trade after costs")
+f("levels", "Fading every swept level makes money.", "D", "rejected", 16018, "-$1.62 (2021-25) and -$7.40 (2026) a micro trade, 60-minute exit, after $2.90 costs", "Do not test plain sweep fades again.", "-$1.62 / -$7.40 a micro trade")
+f("levels", "Going with every swept level for an hour makes money.", "D", "rejected", 17409, "-$3.49 (2021-25) and -$0.26 (2026) a micro trade after $2.90 costs (post hoc)", "Do not test plain sweep breakouts again.", "-$3.49 / -$0.26 a micro trade")
+f("levels", "Round hundreds in NQ are swept a little farther than other prices.", "A", "kept", 5335, "+0.15 ATR in 60 min (2021-25, p<0.001), +0.07 ATR (2026, p 0.048); 00 is first of 20 endings in both", "Give a stop near a round hundred a few points more thought; do not trade the number itself.", "none found: going with it made +$2.21 then -$1.38 a micro")
+f("levels", "After running through a round hundred, NQ comes back within 30 minutes a bit less often than elsewhere.", "A", "kept", 5335, "76.5% vs 79.9% (2021-25), 76.7% vs 80.4% (2026)", "Do not fade a break of a round hundred just because it is round.", "fading it: -$7.08 / -$3.02 a micro after costs")
+f("levels", "The bar that breaks a round hundred in NQ carries slightly more volume than at other prices.", "A", "kept", 5171, "+3.5% (2021-25) and +3.4% (2026); first minute +10% (1m, 2026)", "Fits clustered stops, but only order data can prove it: ask the order book lanes.")
+f("levels", "ES shows no clear round-number effect at 25-point steps.", "C", "known", 1497, "volume +0.2%, back in 30 min 80.6% vs 80.1%", "Do not carry the NQ round-hundred result over to ES.", None, "ES")
+f("levels", "Sweeps of the prior day's high or low carry more volume than sweeps of random prices.", "A", "kept", 1247, "+14% (2021-25), +20% (2026), ES +11%", "More trading there, but any fresh breakout has even more: not proof of a stop pool.")
+f("levels", "Heavy-volume sweeps of real levels come back a little less often than heavy-volume moves elsewhere.", "A", "kept", 5684, "73.2% vs 76.4% (2021-25), 75.2% vs 78.6% (2026) back in 30 min", "Heavy volume through a level is no reason to fade it.", "no profitable direction found")
+f("levels", "The second or later sweep of a level comes back slightly more often than at a random price.", "A", "kept", 7079, "83.4% vs 81.8% (2021-25), 83.5% vs 81.0% (2026, p 0.0498)", "Too small to trade; barely passes, so treat it as a hint.", "no profitable direction found")
+f("levels", "Equal highs and lows hold a bigger pool of stops than one plain swing.", "D", "rejected", 6781, "volume -1.7% (p 0.08) and -1.4% (p 0.48) vs single swings (post hoc)", "Do not rank equal highs above any other swing.")
+f("levels", "Equal highs get run: once taken, price keeps going.", "D", "rejected", 6674, "goes on 49.6% vs 50.1% random (2021-25), 49.7% vs 49.0% (2026)", "Drop the older 'equal highs get run' reading.")
+f("levels", "Asia highs and lows come back less often than random prices after a sweep.", "C", "waiting", 2236, "77.1% vs 80.4%, 78.1% vs 82.5% (2026); ES opposite sign", "Passed our rule but ES and a second random draw disagree: do not use.")
+f("levels", "Half of all first sweeps in 2026 went less than 12 to 32 points past the level; one in four went 41 to 80.", "A", "known", 2420, "middle 12.5 (Asia) to 31.4 (overnight) points; prior week left out for its range", "Use the size to judge what is normal, not to pick a side.")
+f("clock", "Sweeps between 09:30 and 10:30 go about three times as far as those between 02:00 and 05:00.", "A", "known", 812, "middle 29.5 vs 9.5 points (2026); 15.8 vs 6.0 (2021-25)", "Size by the clock: the same stop in points means a different risk at the open.", "about $40 a micro more at the open in 2026")
+f("clock", "No hour of the day makes a swept level behave better than a random price at the same hour.", "C", "rejected", 17409, "0 of 18 hour tests held in both periods", "Do not add an hour filter to a sweep idea on this evidence.")
+f("levels", "No VIX level makes a swept level behave differently from a random price.", "C", "rejected", 16760, "0 of 9 VIX tests held in both periods", "Do not add a VIX filter to a sweep idea on this evidence.")
+f("risk", "A stop 1 tick beyond a sweep is hit within an hour about as often as one beyond any random spike.", "A", "kept", 16018, "61% vs 65% random (2021-25), 65% vs 65% (2026), blind fades", "The level does not protect a stop. The entry has to earn it.")
+f("risk", "One more ATR of stop room cuts the one-hour stop-out rate from about 65% to 39%, the same as at random prices.", "A", "known", 2861, "65% to 39% (2026); random 65% to 40%", "Room is bought, never free: compare its cost with what it saves.", "about $52 more risk a micro (median ATR 26 points)")
+f("risk", "The stop beyond overnight levels is safer than elsewhere.", "D", "rejected", 1399, "raw 57% vs 64% hit; 57% vs 58% once stop size is equal (post hoc)", "The stop was only farther away. Compare stops at equal size.")
+f("risk", "In blind sweep fades the tightest stops do worst after costs.", "C", "known", 3917, "-0.35R (2021-25), -0.26R (2026) for the tightest third (post hoc)", "Costs eat small stops; keep a minimum stop.", "$2.90 is a quarter R on a 6-point stop")
+f("levels", "Shallow, quick, small-bar sweeps reach 3R more often, but so do the same moves at random prices.", "C", "rejected", 11751, "rank correlation -0.03 to -0.09, both periods; net R below zero in most groups", "Do not use these traits as a sign of a good sweep.")
+f("memory", "LIT's best and worst trades share no trait known before entry that holds in both 2021-25 and 2026.", "C", "rejected", 641, "0 of 12 features passed (511 trades 2021-25, 130 in 2026)", "No new LIT filter from this; agrees with two earlier autopsies.")
+f("risk", "LIT may do better when 5-minute volatility is high for the day's range.", "C", "waiting", 641, "rank correlation +0.13 (p 0.006, 2021-25), +0.09 (p 0.32, 2026)", "Waiting: needs the full LIT proof in CLAUDE.md before any change.")
+f("mind", "A control group that peeks at later highs and lows invents an edge: ours made random prices continue 54-59% of the time.", "A", "kept", 14284, "false edge of about $5 a micro trade in 2021-25, gone after the fix", "Check that random entries sit near 50/50 before believing any level study.", "saved us from trading a $0 edge", src="research/flowbase/b-stops/PREREG.md")
+f("data", "Bars cannot show where stops rest; they only show volume and speed after a level breaks.", "A", "known", None, "no resting-order data in 5m or 1m bars", "Stop clusters need order-by-order data: compare with lane d-nqbook.")
+F[14]["claim"] = "In 2026 the middle first sweep went 13 to 31 points past the level; one in four went 41 to 80 points."
+F[14]["effect"] = "middle 12.5 (Asia) to 31.4 (overnight) points, prior day / overnight / Asia / London / equal / round"; F[14]["n"] = 4380
+open(f"{H}/findings.jsonl", "w").write("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in F))
+with open(f"{H}/tests.csv", "w", newline="") as fh:
+    w = csv.writer(fh); w.writerow(["test_id", "family", "p", "n", "effect", "p_2026", "effect_2026", "kept"])
+    for k in ("F1", "F2", "F3", "F4"):
+        for i, t in enumerate(r[k], 1):
+            a = t.get("learn") or {}; b = t.get("check") or {}
+            if k == "F3": a, b = b, {}
+            nm = " ".join(str(t[x]) for x in ("sample", "type", "cond", "feature", "measure") if x in t)
+            w.writerow([f"{k}-{i:02d}", nm, a.get("p"), a.get("n"), a.get("diff"), b.get("p"), b.get("diff"), t.get("kept", t.get("kept_2026_only"))])

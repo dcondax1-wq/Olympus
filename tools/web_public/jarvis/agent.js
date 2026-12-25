@@ -132,6 +132,8 @@ const NUM_RX = /([-+−]?\s?\$\s?)?(\d{1,3}(?:,\d{3})+|\d+)(\.\d+)?(\s?%|\s?perc
 const WORDS = { two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12 };
 const HIS = '(?:\\w+ )?(?:accounts?|evals?|trades?|payouts?|wins?|loss(?:es)?|contracts?|micros?|minis?|bots?|sessions?|positions?|tasks?|decisions?|points?|ticks?|leads?|clients?|customers?|calls?|e-?mails?|sales?|bills?|followers?|payments?|dollars?|bucks|cents?|r\\b)';
 const HIS_NEXT = new RegExp('^[\\s-]*' + HIS, 'i'), WORD_RX = new RegExp('\\b(' + Object.keys(WORDS).join('|') + ')\\s+(?=' + HIS + ')', 'gi');
+/* a bare number next to a market's name is a quote, so it needs a source too (exam 4: a made-up "VIX is at 33.3" got through) */
+const MARKET = /\b(vix|vxn|vix3m|mnq|nq|es|nasdaq|s&p|dow|russell|gamma|yields?|treasury|gold|oil|bitcoin|btc|index|poc|vwap|support|resistance|floor|room|balance)\b/i;
 /** the numbers in a text: [{ raw, v, tol, kind: '$'|'%'|'his'|'n' }]; dates, times, years and list marks are not counted unless all = true */
 export function numbersIn(text, all) {
   let t = String(text || ''); if (!all) for (const rx of MASKS) t = t.replace(rx, (m) => ' '.repeat(m.length));
@@ -142,7 +144,7 @@ export function numbersIn(text, all) {
     const mul = suf === 'k' || suf === 'thousand' ? 1e3 : suf === 'million' || (suf === 'm' && cash) ? 1e6 : suf === 'billion' || (/^bn?$/.test(suf) && cash) ? 1e9 : 1;
     const n = +(m[2].replace(/,/g, '') + (m[3] || '')), dec = m[3] ? m[3].length - 1 : 0, kind = cash ? '$' : /%|percent/.test(suf) ? '%' : HIS_NEXT.test(suf === 'm' || suf === 'b' ? suf + next : next) ? 'his' : 'n';
     if (!all && kind === 'n' && mul === 1 && !m[3] && m[2].length === 4 && n >= 1900 && n <= 2099) continue;       // a year
-    out.push({ raw: m[0].trim(), v: n * mul, n, tol: 0.5 * Math.pow(10, -dec) * mul + 1e-9, kind });
+    out.push({ raw: m[0].trim(), v: n * mul, n, tol: 0.5 * Math.pow(10, -dec) * mul + 1e-9, kind, mkt: kind === 'n' && MARKET.test(t.slice(Math.max(0, m.index - 46), m.index + m[0].length + 24)) });
   }
   WORD_RX.lastIndex = 0;
   for (let m; (m = WORD_RX.exec(t));) out.push({ raw: m[1], v: WORDS[m[1].toLowerCase()], n: 0, tol: 1e-9, kind: 'his' });
@@ -158,7 +160,7 @@ export function numberBook() {
     else if (isObj(x) && (d || 0) < 8) Object.keys(x).forEach((k) => { if (/\d/.test(k)) add(k); add(x[k], (d || 0) + 1); });
   };
   const has = (n) => { for (const a of set) if (Math.abs(a - n.v) <= n.tol || (n.kind === '%' && a <= 1 && Math.abs(a * 100 - n.v) <= n.tol)) return true; return false; };
-  return { add, has, size: () => set.size, bad: (text, strict) => numbersIn(text).filter((n) => (strict || n.kind !== 'n') && !has(n)).map((n) => n.raw) };
+  return { add, has, size: () => set.size, bad: (text, strict) => numbersIn(text).filter((n) => (strict || n.kind !== 'n' || n.mkt) && !has(n)).map((n) => n.raw) };
 }
 
 /* ------------------------------------------------------------------------------------------------ calc (exact, no eval) */

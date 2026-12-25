@@ -1,0 +1,76 @@
+{
+ "NQ": {
+  "rows": 3622049,
+  "distinct_minutes": 3622049,
+  "first": "2016-05-29 22:01:00+00",
+  "last": "2026-10-20 23:59:00+00",
+  "by_year": {
+   "2021": {
+    "our_bars": 14811,
+    "found": 1.0,
+    "close_ok": 0.942,
+    "high_low_ok": 0.933,
+    "volume_ratio": 1.011
+   },
+   "2022": {
+    "our_bars": 70827,
+    "found": 0.993,
+    "close_ok": 0.967,
+    "high_low_ok": 0.982,
+    "volume_ratio": 1.003
+   },
+   "2023": {
+    "our_bars": 70689,
+    "found": 1.0,
+    "close_ok": 0.969,
+    "high_low_ok": 0.971,
+    "volume_ratio": 1.004
+   },
+   "2024": {
+    "our_bars": 71013,
+    "found": 1.0,
+    "close_ok": 0.976,
+    "high_low_ok": 0.992,
+    "volume_ratio": 1.002
+   },
+   "2025": {
+    "our_bars": 70518,
+    "found": 0.996,
+    "close_ok": 0.969,
+    "high_low_ok": 0.991,
+    "volume_ratio": 1.001
+   },
+   "2026": {
+    "our_bars": 56475,
+    "found": 0.995,
+    "close_ok": 0.957,
+    "high_low_ok": 0.975,
+    "volume_ratio": 0.971
+   }
+  }
+ },
+ "ES": {
+  "rows": 3645280,
+  "distinct_minutes": 3645280,
+  "first": "2016-05-29 22:01:00+00",
+  "last": "2026-10-20 23:59:00+00",
+  "by_year": {
+   "2025": {
+    "our_bars": 50832,
+    "found": 0.995,
+    "close_ok": 0.994,
+    "high_low_ok": 0.993,
+    "volume_ratio": 1.003
+   },
+   "2026": {
+    "our_bars": 56475,
+    "found": 0.995,
+    "close_ok": 0.981,
+    "high_low_ok": 0.93,
+    "volume_ratio": 0.972
+   }
+  }
+ },
+ "options_flow_daily": [],
+ "QQQ_by_year_days_volume_sided": []
+}
