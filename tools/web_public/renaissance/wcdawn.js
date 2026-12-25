@@ -89,8 +89,11 @@ function offer(slot) {
   if (n >= 3 && room >= 60 && shopsOpen(slot.day, slot.s, 60) && !had(/^Call \d+ agency leads$/)) return { text: `Call ${n} agency leads`, est: 60 };
   return k >= 3 && room >= 30 && !had(/^Approve \d+ agency drafts$/) ? { text: `Approve ${k} agency drafts`, est: 30 } : null;
 }
+/** t = one of his tasks, or an offer that becomes one */
 function put(t, slot) {
-  const T = now(), end = slot.s + lenOf(t), u = snap();
+  const T = now(), u = snap();
+  if (!t.id) { t = C.makeTask({ text: t.text, est: t.est, due: slot.day }, T.ms); if (!t) return; A.tasks.push(t); }
+  const end = slot.s + lenOf(t);
   C.applyBlocks(A.tasks, [{ id: t.id, day: slot.day, start: C.toHm(slot.s), end: C.toHm(Math.min(1439, end)) }], T.ms);
   if (slot.day > T.day) { if (t.due && t.due < slot.day) t.due = slot.day; else if (t.status === 'today') { t.status = ''; t.due = slot.day; } }
   S.pick = null; commit(`${t.text.length > 28 ? t.text.slice(0, 27) + '…' : t.text}: ${slot.day === T.day ? '' : C.dayWordLc(slot.day, T.day) + ' '}${at(slot.s)}`, u);
@@ -110,7 +113,7 @@ export function slotCard(day, T) {
     const free = `Free ${slot.day === T.day ? '' : C.dayWordLc(slot.day, T.day) + ' '}at ${at(slot.s)}`, line = top ? `${top.text}, ${C.fmtDur(lenOf(top))}` : call ? `${call.text}, ${C.fmtDur(call.est)}` : '';
     return line
       ? box('', h('button', { type: 'button', class: 'dw-main', onclick: open, 'aria-label': `${free}. Do: ${line}. Choose something else` }, h('b', { text: free }), h('span', { text: 'Do: ' + line })),
-        h('button', { type: 'button', class: 'dw-go', onclick: () => (top ? put(top, slot) : addAt(call.text, slot.day, slot.s, call.est)), 'aria-label': `Book ${(top || call).text} at ${at(slot.s)}` }, 'Book it'))
+        h('button', { type: 'button', class: 'dw-go', onclick: () => put(top || call, slot), 'aria-label': `Book ${(top || call).text} at ${at(slot.s)}` }, 'Book it'))
       : box('', h('button', { type: 'button', class: 'dw-main', onclick: open, 'aria-label': `${free}. What goes there?` }, h('b', { text: free }), h('span', { text: 'What goes there?' })), h('button', { type: 'button', class: 'dw-go', onclick: open }, 'Plan it'));
   }
   const inp = h('input', { type: 'text', id: 'dwNew', maxlength: '300', placeholder: `What at ${at(slot.s)}?`, 'aria-label': `Add at ${at(slot.s)}`, enterkeyhint: 'done', autocomplete: 'off' });
