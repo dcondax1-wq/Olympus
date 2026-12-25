@@ -5,16 +5,16 @@
 const $ = (id) => document.getElementById(id), esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])), show = (e, on) => { e.classList.toggle('on', on); e.classList.toggle('off', !on); }, qs = new URLSearchParams(location.search);
 let data = window.KNOWN; if (location.protocol.startsWith('http')) try { const r = await fetch('brain.json', { cache: 'no-cache' }); if (r.ok) { const j = await r.json(); if (j.regions && j.regions.length) data = j; } } catch (e) { /* the copy is fine */ }
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches; let V = null; try { await unpackShape(); V = makeView($('c'), data, { still: calm, keep: qs.has('keep') }); } catch (e) { console.error(e); }
-const R = {}; data.regions.forEach((r) => { R[r.id] = r; }); const WORD = { A: 'Proven', B: 'Likely', C: 'Idea', D: 'False' }, KINDS = [['kept', 'kept'], ['known', 'known elsewhere'], ['waiting', 'waiting for data'], ['rejected', 'tested, dropped']];
+const R = {}; data.regions.forEach((r) => { R[r.id] = r; }); const WG = (data.words && data.words.grade) || {}, up = (s) => s.charAt(0).toUpperCase() + s.slice(1), WORD = { A: up(WG.A || 'proven'), B: up(WG.B || 'likely'), C: up(WG.C || 'idea'), D: up(WG.D || 'no edge') }, KINDS = [['kept', 'kept'], ['known', 'known elsewhere'], ['waiting', 'waiting for data'], ['rejected', 'tested, dropped']];
 const total = data.regions.reduce((a, r) => a + r.count, 0), used = data.regions.reduce((a, r) => a + (r.status.kept || 0), 0); $('sum').textContent = `${total} things about the market, ${used} kept`;
 if (!V) { $('c').remove(); $('tip').hidden = true; }
-const g = (x) => `<span class="g g-${x}">${WORD[x] || ''}</span>`;
+const g = (x) => `<span class="g g-${x}">${WORD[x] || ''}</span>${x === 'D' ? ':' : '.'}`;
 
 /* ---- one part */
 let at = 'rest', from = null;
 function open(id, side) {
   const r = R[id]; if (!r) return; at = 'part'; from = document.activeElement; const n = KINDS.filter(([k]) => r.status[k]).map(([k, w]) => `<li><i class="dot d-${k}"></i><span><b>${r.status[k]}</b> ${w}</span></li>`).join('');
-  $('part').innerHTML = `<h2>${esc(r.name)}</h2><p class="line">${esc(r.line)}</p><ul class="tally">${n}</ul><ul class="best">${r.best.slice(0, 3).map((b) => { const t = [b.claim, String(b.so_what || '')].map((x) => esc(x.replace(/\.$/, ''))); if (b.grade === 'A' && t[1]) t.reverse(); /* proven: what it means first, then the number */ return `<li><p class="c">${g(b.grade)}. ${t[0]}</p><p class="s">${t[1]}</p></li>`; }).join('')}</ul>`; $('part').scrollTop = 0;
+  $('part').innerHTML = `<h2>${esc(r.name)}</h2><p class="line">${esc(r.line)}</p><ul class="tally">${n}</ul><ul class="best">${r.best.slice(0, 3).map((b) => { const t = [b.claim, String(b.so_what || '')].map((x) => esc(x.replace(/\.$/, ''))); if (b.grade === 'A' && t[1]) t.reverse(); /* proven: what it means first, then the number */ return `<li><p class="c">${g(b.grade)} ${t[0]}</p><p class="s">${t[1]}</p></li>`; }).join('')}</ul>`; $('part').scrollTop = 0;
   for (const e of ['head', 'foot', 'tip', 'all']) show($(e), false); show($('veil'), false); show($('part'), true); show($('back'), true); if (V) { V.open(V.IDS.indexOf(id), side); wake(); } $('back').focus({ preventScroll: true });
 }
 function rest() { at = 'rest'; clearTimeout(tm); run++; for (const e of ['part', 'back', 'all', 'talk', 'veil']) show($(e), false); for (const e of ['head', 'foot', 'tip']) show($(e), true); if (V) { V.close(); V.S.wantThink = 0; V.S.wantAct.fill(0); V.S.go = [-9, -9, 0, 0]; wake(); } if (from && from.isConnected && from !== document.body) from.focus({ preventScroll: true }); from = null; }
@@ -37,7 +37,7 @@ function think() {
     if (i === ORDER.length) { const A = data.regions.reduce((a, r) => a + (r.grades.A || 0), 0), k = W.levels, sure = k && k.grade === 'A'; if (V) { V.S.wantThink = 0; V.S.wantAct.fill(.30); V.S.go = [-9, -9, 0, 0]; }
       say('Pass', sure ? `${esc(k.so_what)} ${A} of the ${total} things we know are proven, and a broken low is not a reason to buy.` : `${A} of the ${total} things we know are proven. Without one of them behind this trade, it passes.`); $('stop').textContent = 'Done'; return; }
     const id = ORDER[i], r = R[id], b = W[id] || (r && r.best[0]), k = V ? V.IDS.indexOf(id) : 0; $('bar').children[i].classList.add('y'); if (V) { V.S.wantAct.fill(0); if (i) V.S.wantAct[V.IDS.indexOf(ORDER[i - 1])] = .35; V.S.wantAct[k] = 1; V.S.go = i ? [V.IDS.indexOf(ORDER[i - 1]), k, 0, 1] : [-9, -9, 0, 0]; if (id === 'data' || id === 'memory' || id === 'clock') V.S.wantYaw = -1.05; else if (id === 'mind' || id === 'risk') V.S.wantYaw = -.42; else V.S.wantYaw = -.80; V.S.idle = 0; wake(); }
-    say(ASK[id], b ? `${g(b.grade)}. ${esc(b.claim.replace(/\.$/, ''))}.` : 'Nothing yet.'); tm = setTimeout(() => step(i + 1), calm ? 4200 : 3400); };
+    say(ASK[id], b ? `${g(b.grade)} ${esc(b.claim.replace(/\.$/, ''))}.` : 'Nothing yet.'); tm = setTimeout(() => step(i + 1), calm ? 4200 : 3400); };
   tm = setTimeout(() => step(0), calm ? 0 : 500);
 }
 $('think').onclick = think; $('stop').onclick = rest; addEventListener('keydown', (e) => { if (e.key === 'Escape' && at !== 'rest') rest(); });
