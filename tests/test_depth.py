@@ -19,7 +19,7 @@ from tests import agora_kit as AK  # noqa: E402
 
 check = AK.check
 REN = os.path.join(AK.WEB, "renaissance")
-WIRED = {"trading.html": ('.hud-panel', 'a.hud-panel'), "money.html": ('.hud-panel', None), "bots.html": ('.bh-panel', None),
+WIRED = {"trading.html": ('.hud-panel', 'a.hud-panel'), "money.html": (".hs-sec", None), "bots.html": ('.bh-panel', None),
          "agency.html": ('.m-card', None), "mffu.html": (None, 'a.acc'), "more.html": ('.card.links', None)}
 
 
@@ -60,8 +60,8 @@ def browser():
             p.wait_for_function("window.OlyDepth && window.OlyDepth.settled() > 0", timeout=15000, polling=100)
             n = p.evaluate("window.OlyDepth.settled()")
             p.wait_for_timeout(1300)
-            left = p.evaluate("() => document.getAnimations().filter((a) => !(a instanceof CSSAnimation) && !(a instanceof CSSTransition) && a.effect && a.effect.target && a.effect.target.matches && a.effect.target.matches('.hud-panel')).length")   # ours only: the page's own CSS loops are its own
-            flat = p.evaluate(TRANSFORM, ".hud-panel")
+            left = p.evaluate("() => document.getAnimations().filter((a) => !(a instanceof CSSAnimation) && !(a instanceof CSSTransition) && a.effect && a.effect.target && a.effect.target.matches && a.effect.target.matches('.hs-sec')).length")   # ours only: the page's own CSS loops are its own
+            flat = p.evaluate(TRANSFORM, ".hs-sec")
             pe = [x for x in errs if "Failed to load" not in x]
             check(f"b. Money: {n} first-screen panel(s) settle in 3D, then nothing is left behind (flat, no animation), 0 page errors",
                   n >= 1 and left == 0 and flat == "none" and not pe, (n, left, flat, pe[:3]))
