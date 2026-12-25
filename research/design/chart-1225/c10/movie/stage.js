@@ -26,7 +26,7 @@ float bx(vec2 q, vec2 b){ return cov(q.x,b.x,c)*cov(q.y,b.y,c); }
 void main(){
   float st = k.x, a = 0.; vec3 C = col.rgb;
   float dx = (w.x - now.x), lit = mix(1., now.z + (1.-now.z)*exp(-abs(dx)/now.w), k.y);
-  if (st < .5) { a = bx(p, h); C *= mix(1., mix(.62, 1.18, smoothstep(0.,1.,u)), k.y); }                    // solid, lit from the present
+  if (st < .5) { a = bx(p, h); C *= mix(1., mix(.62, 1.04, smoothstep(0.,1.,u)), k.y); }                    // solid, lit from the present
   else if (st < 1.5) { vec2 i = max(h - min(vec2(1.15), h*.5), vec2(0.)); float O = bx(p,h), I = bx(p,i); a = (O - I) + I*.2; C *= mix(1., mix(.7,1.15,u), k.y); }   // hollow
   else if (st < 2.5) { vec2 v = p/h*.5+.5; float t = k.w > 0. ? 1.-v.y : v.y; a = bx(p,h) * smoothstep(0.,.02, v.x - t) * mix(.25,1.,v.x) * mix(.55,1.,t); }                 // a beam that opens to the right
   else if (st < 3.5) { vec2 v = p/h; float d = dot(v,v); a = exp(-d*4.5)*smoothstep(1.,.6,d); }              // a pool of light

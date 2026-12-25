@@ -46,7 +46,7 @@
         if (m) { const s = m.steps.find((x) => /swept/.test(x.code)).t; add({ key: 'no', rank: 9, plan: m.id, title: 'ATLAS says no', say: [[0, when(m.id, m.t0 + 1)], [s, when(m.id, s + 1)], [m.tEnd, when(m.id, m.tEnd + 1)]], T0: Math.max(m.t0, s - 12 * MIN), T1: m.tEnd + 2 * MIN, at: m.tEnd, dur: 7.5,
           a: { w0: s - 60 * MIN, w1: s + 28 * MIN, yaw: 20, pitch: 13, roll: 0 }, b: { w0: m.tEnd - 32 * MIN, w1: m.tEnd + 18 * MIN, yaw: 8, pitch: 8, roll: 0 } }); } }
       // the level that mattered most after the open
-      let best = null; const used = out.filter((x) => x.plan).map((x) => list.find((m) => m.id === x.plan).px); M.levels(end).filter((l) => l.taken && !used.includes(l.px) && l.taken >= ny + 15 * MIN && l.taken < end - 30 * MIN).forEach((l) => { const e = ext(l.taken, Math.min(end, l.taken + 3600)), s = Math.max(e.hi - l.px, l.px - e.lo); if (!best || s > best.s) best = { l, s }; });
+      let best = null; const used = out.filter((x) => x.plan).map((x) => list.find((m) => m.id === x.plan).px); M.levels(end).filter((l) => l.taken && !used.includes(l.px) && l.taken >= ny + 15 * MIN && l.taken < Math.min(end, M.midnight + 57600) - 30 * MIN).forEach((l) => { const e = ext(l.taken, Math.min(end, l.taken + 3600)), s = Math.max(e.hi - l.px, l.px - e.lo); if (!best || s > best.s) best = { l, s }; });
       if (best) { const { l } = best, tk = l.taken, k = Math.floor((tk - t0) / 300); let back = null; for (let j = k; j < k + 6 && j < five.length; j++) if (l.up ? five[j].c < l.px : five[j].c > l.px) { back = five[j].t + 300; break; }
         const T1 = tk + 32 * MIN, g = M.px(tk + 30 * MIN) - l.px, beyond = l.up ? g > 0 : g < 0;
         add({ key: 'sweep', rank: 8.5, level: l.id, title: `${cap(l.name)} ${back && !beyond ? 'is swept' : 'breaks'}`, say: [[0, `${fp(l.px)} is the line to watch.`], [tk, `${clock(tk)}: price trades through ${fp(l.px)}.`], [tk + 30 * MIN, `Thirty minutes later it is ${pts(g)} ${g >= 0 ? 'above' : 'under'} it` + (back && !beyond ? '. The break did not hold.' : '.')]], T0: tk - 14 * MIN, T1, at: tk, focus: l.px, dur: 6,
@@ -62,12 +62,14 @@
           a: { w0: f.t - 26 * MIN, w1: f.t + 14 * MIN, yaw: 16, pitch: 10, roll: 0 }, b: { w0: f.t - 7 * MIN, w1: f.t + 9 * MIN, yaw: 5, pitch: 5, roll: 0 } }); }
     }
     const P = M.profile(end), top = P.top;
-    add({ key: 'end', rank: 98, title: nyIn && end - M.midnight < 57600 ? `The recording stops at ${clock(end)}` : 'The close', say: [[0, `Most contracts traded near ${fp(Math.floor(top / 2) * 2)}. Fair price for the day: ${fp(Math.round(M.vw[M.n - 1] * 4) / 4)}.`], [end, `It ends at ${fp(last)}. Now it is yours: drag, pinch, hold.`]], T0: Math.max(ny, end - 150 * MIN), T1: end, at: end, dur: 6,
+    add({ key: 'end', rank: 98, title: nyIn && end - M.midnight < 57600 ? `The recording stops at ${clock(end)}` : 'The close', say: [[0, `The last stretch, from ${fp(M.px(Math.max(ny, end - 150 * MIN)))}.`], [end, `It ends at ${fp(last)}. Most contracts traded near ${fp(Math.floor(top / 2) * 2)}. Now it is yours: drag, pinch, hold.`]], T0: Math.max(ny, end - 150 * MIN), T1: end, at: end, dur: 6,
       a: { w0: end - 200 * MIN, w1: end + 20 * MIN, yaw: -16, pitch: 12, roll: 0 }, b: { w0: t0, w1: end + span * 0.05, yaw: 0, pitch: 0, roll: 0, flat: true } });
     // cut the film: in time order, one scene per moment, 40 to 60 seconds
     let s = out.filter((x) => x.rank >= 98), rest = out.filter((x) => x.rank < 98).sort((a, b) => b.rank - a.rank || a.at - b.at);
     for (const x of rest) { if (s.length >= 11) break; const clash = s.some((y) => y.rank < 98 && !(x.key === 'plan' && y.key === 'result' && x.plan === y.plan || x.key === 'result' && y.key === 'plan' && x.plan === y.plan) && Math.abs(y.at - x.at) < 10 * MIN); if (!clash) s.push(x); }
     s.sort((a, b) => (a.key === 'day' ? -1 : b.key === 'day' ? 1 : a.key === 'end' ? 1 : b.key === 'end' ? -1 : a.at - b.at));
+    // time runs on from scene to scene where it can; no shot looks at the empty hours before the session
+    s.forEach((x, i) => { const y = s[i - 1]; if (y && i > 1 && x.T0 < y.T1 && x.at - 4 * MIN > y.T0) x.T0 = Math.min(y.T1, x.at - 4 * MIN); for (const c of [x.a, x.b]) { const w = c.w1 - c.w0, lo = t0 - w * 0.04; if (c.w0 < lo && x.key !== 'day') { c.w0 = lo; c.w1 = Math.max(c.w1, lo + w * 0.8); } } });
     const sum = s.reduce((a, x) => a + x.dur, 0), q = sum > 60 ? 60 / sum : sum < 40 ? 40 / sum : 1; let at = 0;
     for (const x of s) { x.dur *= q; x.start = at; at += x.dur; for (const k of ['a', 'b']) { const c = x[k], e = ext(Math.max(t0, c.w0), Math.min(end, Math.max(c.w0 + 60, Math.min(c.w1, Math.max(x.T1, x.T0 + 60))))); let lo = e.lo, hi = e.hi;
       if (x.plan) { const m = M.plans(x.T1).find((y) => y.id === x.plan), use = m && m.tOn != null ? [m.stop, m.target] : m ? [m.px] : []; for (const p of use) if (p != null && Math.abs(p - M.px(x.at)) < 260) { lo = Math.min(lo, p); hi = Math.max(hi, p); } }
