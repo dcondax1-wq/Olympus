@@ -1,0 +1,24 @@
+{
+ "L_real": 0.0393,
+ "L_shuffled_days": [
+  0.0064,
+  -0.0008,
+  -0.0022,
+  0.0183,
+  0.0047
+ ],
+ "L_peek_feature": 0.2626,
+ "T_real": 0.0433,
+ "T_shuffled_days": [
+  0.0008,
+  0.0121
+ ],
+ "T_peek_feature": 0.272,
+ "L_42_more_shuffles": {
+  "same_clock_mean": 0.0034,
+  "moved_clock_mean": 0.0006,
+  "sd_each": 0.009,
+  "max_same_clock": 0.0263,
+  "real_for_comparison": 0.0393
+ }
+}
