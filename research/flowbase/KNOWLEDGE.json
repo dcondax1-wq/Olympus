@@ -1,24 +1,24 @@
 {
  "asof": "2026-12-25",
  "stats": {
-  "claims": 159,
+  "claims": 161,
   "grades": {
    "A": 0,
    "B": 40,
-   "C": 53,
-   "D": 66
+   "C": 60,
+   "D": 61
   },
   "status": {
-   "kept": 27,
-   "rejected": 73,
-   "waiting": 27,
+   "kept": 29,
+   "rejected": 69,
+   "waiting": 31,
    "known": 32
   },
   "lanes": {
    "k-pros": 32,
-   "library": 127
+   "library": 129
   },
-  "corrected": 0,
+  "corrected": 13,
   "tests_run": 5,
   "tests_standing": 2
  },
@@ -70,21 +70,6 @@
    "source": "research/flowbase/k-pros/check.json",
    "asof": "2026-12-25",
    "lane": "k-pros"
-  },
-  {
-   "id": "library-086",
-   "region": "fills",
-   "claim": "Our real entries slip far less than feared",
-   "grade": "B",
-   "status": "kept",
-   "market": "NQ",
-   "n": 29,
-   "effect": "median 0 ticks per fill, +4 per signal (29 fills)",
-   "so_what": "Plan 7-8 ticks on entries, about 1 on stops",
-   "money": "$3.50 to $4 a micro on an entry",
-   "source": "research/foundry/s-fills/RESULT.md",
-   "asof": "2026-12-23",
-   "lane": "library"
   },
   {
    "id": "k-pros-06",
@@ -177,6 +162,21 @@
    "lane": "library"
   },
   {
+   "id": "library-128",
+   "region": "data",
+   "claim": "The flow file in the main branch holds 43 full US sessions, not all 91",
+   "grade": "B",
+   "status": "kept",
+   "market": "NQ",
+   "n": 43,
+   "effect": "43 full sessions; the rest sit on branch of-days",
+   "so_what": "Load both before you quote a sample size",
+   "money": null,
+   "source": "research/flowbase/SKEPTIC.md",
+   "asof": "2026-12-25",
+   "lane": "library"
+  },
+  {
    "id": "library-093",
    "region": "risk",
    "claim": "No strategy we have pays out from a fresh eval more than 16% of the time over 2021-26",
@@ -252,21 +252,6 @@
    "lane": "library"
   },
   {
-   "id": "library-088",
-   "region": "fills",
-   "claim": "The seconds we lose are ours, not the broker's",
-   "grade": "B",
-   "status": "kept",
-   "market": "NQ",
-   "n": null,
-   "effect": "sent 3 to 15 s after the open; broker answers in 0.25 s",
-   "so_what": "Send all accounts at once: cheapest fill gain there is",
-   "money": null,
-   "source": "research/foundry/s-fills/RESULT.md",
-   "asof": "2026-12-23",
-   "lane": "library"
-  },
-  {
    "id": "library-095",
    "region": "risk",
    "claim": "The 50% best-day rule is what stalls funded accounts, not losing",
@@ -309,6 +294,21 @@
    "money": null,
    "source": "research/foundry/s-gatecheck/RESULT.md",
    "asof": "2026-12-23",
+   "lane": "library"
+  },
+  {
+   "id": "library-129",
+   "region": "data",
+   "claim": "NQ prices in our long files are shifted at every contract roll",
+   "grade": "B",
+   "status": "kept",
+   "market": "NQ",
+   "n": null,
+   "effect": "up to 3,979 points above the real price in old years",
+   "so_what": "Round numbers and percent moves need the real contract price",
+   "money": null,
+   "source": "data/NQ_rolls.json",
+   "asof": "2026-12-25",
    "lane": "library"
   },
   {
@@ -379,12 +379,16 @@
    "status": "known",
    "market": "stocks",
    "n": null,
-   "effect": "sign autocorrelation falls about like tau^-0.5",
+   "effect": "sign autocorrelation falls about like tau^-0.6 (London stocks)",
    "so_what": "The signs are predictable but the returns are not: no trade in it alone",
    "money": null,
    "source": "https://arxiv.org/abs/cond-mat/0311053",
    "asof": "2004-01-01",
-   "lane": "library"
+   "lane": "library",
+   "before": {
+    "effect": "sign autocorrelation falls about like tau^-0.5"
+   },
+   "corrected": "the paper's own summary gives 0.6, not 0.5"
   },
   {
    "id": "library-004",
@@ -464,17 +468,22 @@
   {
    "id": "library-029",
    "region": "book",
-   "claim": "Using ten book levels forecasts further ahead than the best quote",
+   "claim": "Ten book levels explain the price move of the same moment better than the best quote alone",
    "grade": "B",
    "status": "known",
    "market": "stocks",
    "n": null,
-   "effect": "useful horizon about 2 price changes",
+   "effect": "fit improves with each level, 6 Nasdaq stocks; same moment, not a forecast",
    "so_what": "Gone before a 1-2 second trader can act",
    "money": null,
    "source": "https://arxiv.org/abs/1907.06230",
    "asof": "2019-01-01",
-   "lane": "library"
+   "lane": "library",
+   "before": {
+    "claim": "Using ten book levels forecasts further ahead than the best quote",
+    "effect": "useful horizon about 2 price changes"
+   },
+   "corrected": "the linked paper fits the SAME-moment price change; the 'horizon of 2 price changes' is from another paper (Kolm et al. 2023), not from this link"
   },
   {
    "id": "library-030",
@@ -484,12 +493,16 @@
    "status": "known",
    "market": "stocks",
    "n": null,
-   "effect": "out-of-sample R2 below zero at 1 minute",
+   "effect": "out-of-sample R2 -0.37% (own flow) and -0.10% (with other stocks) at 1 minute; about 100 US stocks, 2017-2019",
    "so_what": "Do not build a 1-minute direction bot on the book",
    "money": null,
    "source": "https://arxiv.org/abs/2112.13213",
    "asof": "2023-01-01",
-   "lane": "library"
+   "lane": "library",
+   "before": {
+    "effect": "out-of-sample R2 below zero at 1 minute"
+   },
+   "corrected": "number read in the paper's Table 8"
   },
   {
    "id": "library-031",
@@ -554,17 +567,22 @@
   {
    "id": "library-083",
    "region": "cross",
-   "claim": "Flow in one stock helps forecast another",
+   "claim": "Flow in other stocks helps forecast a stock, only for minutes and before costs",
    "grade": "B",
    "status": "known",
    "market": "stocks",
    "n": null,
-   "effect": "mostly explained by its own flow; fades fast",
+   "effect": "better than own flow alone, but out-of-sample R2 stays below zero (-0.10%) and fades fast",
    "so_what": "Do not expect QQQ stock flow to call NQ minutes ahead",
    "money": null,
    "source": "https://arxiv.org/abs/2112.13213",
    "asof": "2023-01-01",
-   "lane": "library"
+   "lane": "library",
+   "before": {
+    "claim": "Flow in one stock helps forecast another",
+    "effect": "mostly explained by its own flow; fades fast"
+   },
+   "corrected": "the 'explained by its own flow' result is about the same moment; for forecasts the paper finds the opposite"
   },
   {
    "id": "library-117",
@@ -670,6 +688,48 @@
    "source": "research/foundry/s-fills/RESULT.md",
    "asof": "2026-12-23",
    "lane": "library"
+  },
+  {
+   "id": "library-086",
+   "region": "fills",
+   "claim": "Our real entries slip far less than feared",
+   "grade": "C",
+   "status": "kept",
+   "market": "NQ",
+   "n": 10,
+   "effect": "10 signals, 29 fills: median 0 ticks per fill, +4 per signal; planning number 7 to 8 ticks",
+   "so_what": "Plan 7-8 ticks on entries, about 1 on stops",
+   "money": "plan $3.50 to $4 a micro on an entry",
+   "source": "research/foundry/s-fills/RESULT.md",
+   "asof": "2026-12-23",
+   "lane": "library",
+   "before": {
+    "grade": "B",
+    "n": 29,
+    "effect": "median 0 ticks per fill, +4 per signal (29 fills)",
+    "money": "$3.50 to $4 a micro on an entry"
+   },
+   "corrected": "fills of one signal are one event, so n is 10; and the $ is the planning number, not the median next to it"
+  },
+  {
+   "id": "library-088",
+   "region": "fills",
+   "claim": "The seconds we lose are ours, not the broker's",
+   "grade": "C",
+   "status": "kept",
+   "market": "NQ",
+   "n": 1,
+   "effect": "sent 3 to 15 s after the open; broker answers in 0.25 s",
+   "so_what": "Send all accounts at once: cheapest fill gain there is",
+   "money": null,
+   "source": "research/foundry/s-fills/RESULT.md",
+   "asof": "2026-12-23",
+   "lane": "library",
+   "before": {
+    "grade": "B",
+    "n": null
+   },
+   "corrected": "send times come from the only day whose order log reached the cloud (12-09)"
   },
   {
    "id": "k-pros-25",
@@ -978,13 +1038,19 @@
    "grade": "C",
    "status": "waiting",
    "market": "NQ",
-   "n": 411,
-   "effect": "passed 6 of 6 gate checks, 1.7 trades a week",
+   "n": 456,
+   "effect": "passed 6 of 6 gate checks, 1.7 trades a week; PF 1.45 in 2021-25, 1.11 in Jul-Oct 2026",
    "so_what": "The best rule on forward paper; picked on the same data, so not proof",
-   "money": "about $320 a month at $250 risk",
+   "money": "$263 a month in 2021-25, $95 in Jul-Oct 2026, $319 over all years, at $250 risk",
    "source": "research/foundry/s-ibext/RESULT.md",
    "asof": "2026-12-23",
-   "lane": "library"
+   "lane": "library",
+   "before": {
+    "n": 411,
+    "effect": "passed 6 of 6 gate checks, 1.7 trades a week",
+    "money": "about $320 a month at $250 risk"
+   },
+   "corrected": "411 is the older cell with news days in; the tested rule has 456 trades, and the $320 average leans on two very good months in Oct-Dec 2026"
   },
   {
    "id": "library-011",
@@ -1000,6 +1066,48 @@
    "source": "research/foundry/orderflow/RESULT.md",
    "asof": "2026-12-21",
    "lane": "library"
+  },
+  {
+   "id": "library-014",
+   "region": "tape",
+   "claim": "A tiny print at the bar's extreme (exhaustion) marks the turn",
+   "grade": "C",
+   "status": "waiting",
+   "market": "NQ",
+   "n": 76,
+   "effect": "PF 0.52 in 76 trades on 89 in-sample days (5-minute smoke)",
+   "so_what": "Do not fade on an exhaustion print",
+   "money": "-$6,385 at $250 risk, 18 weeks",
+   "source": "research/foundry/orderflow/RESULT.md",
+   "asof": "2026-12-21",
+   "lane": "library",
+   "before": {
+    "grade": "D",
+    "status": "rejected",
+    "effect": "PF 0.52"
+   },
+   "corrected": "S01-S11 are frozen and wait for the PC year; RESULT.md calls this 5-minute smoke 'never a verdict', so it is not proven false. The bar-only version (library-015) stays false"
+  },
+  {
+   "id": "library-009",
+   "region": "tape",
+   "claim": "A new high on falling delta (divergence) is a sell",
+   "grade": "C",
+   "status": "waiting",
+   "market": "NQ",
+   "n": 53,
+   "effect": "PF 0.54 in 53 trades on 89 in-sample days (5-minute smoke)",
+   "so_what": "Do not fade NQ because delta disagrees; the 1-minute verdict (S01) waits",
+   "money": "-$4,325 at $250 risk, 18 weeks",
+   "source": "research/foundry/orderflow/RESULT.md",
+   "asof": "2026-12-21",
+   "lane": "library",
+   "before": {
+    "grade": "D",
+    "status": "rejected",
+    "effect": "PF 0.54 in the 91-session smoke"
+   },
+   "corrected": "S01-S11 are frozen and wait for the PC year; RESULT.md calls this 5-minute smoke 'never a verdict', so it is not proven false; and the smoke used 89 days, not 91"
   },
   {
    "id": "library-021",
@@ -1030,6 +1138,26 @@
    "source": "research/day-1215-flow/RESULT.md",
    "asof": "2026-12-15",
    "lane": "library"
+  },
+  {
+   "id": "library-016",
+   "region": "tape",
+   "claim": "Follow the big trades on the tape",
+   "grade": "C",
+   "status": "waiting",
+   "market": "NQ",
+   "n": 16,
+   "effect": "PF 0.68 (smoke, 16 trades)",
+   "so_what": "S10 waits for the year; a big print is a weak clue",
+   "money": "-$767 at $250 risk",
+   "source": "research/foundry/orderflow/RESULT.md",
+   "asof": "2026-12-21",
+   "lane": "library",
+   "before": {
+    "grade": "D",
+    "status": "rejected"
+   },
+   "corrected": "16 trades; S01-S11 are frozen and wait for the PC year; RESULT.md calls this 5-minute smoke 'never a verdict', so it is not proven false"
   },
   {
    "id": "library-054",
@@ -1105,6 +1233,26 @@
    "source": "research/quant/x-blind/RESULT.md",
    "asof": "2026-12-25",
    "lane": "library"
+  },
+  {
+   "id": "library-012",
+   "region": "tape",
+   "claim": "Coming back to a stacked-imbalance zone is a good entry",
+   "grade": "C",
+   "status": "waiting",
+   "market": "NQ",
+   "n": 9,
+   "effect": "PF 0.43 (9 trades, small sample)",
+   "so_what": "Do not trade zone retests on 5m",
+   "money": null,
+   "source": "research/day-1215-flow/PLAYBOOK.md",
+   "asof": "2026-12-15",
+   "lane": "library",
+   "before": {
+    "grade": "D",
+    "status": "rejected"
+   },
+   "corrected": "9 trades cannot show anything false; the playbook says the PC run is pending"
   },
   {
    "id": "k-pros-14",
@@ -1330,6 +1478,25 @@
    "source": "research/flowbase/k-pros/check.json",
    "asof": "2026-12-25",
    "lane": "k-pros"
+  },
+  {
+   "id": "library-057",
+   "region": "levels",
+   "claim": "Flow WITH the entry helps the reversal bots",
+   "grade": "C",
+   "status": "rejected",
+   "market": "NQ",
+   "n": 19,
+   "effect": "with -0.70R (5), against +2.20R (14)",
+   "so_what": "They win when the crowd is on the other side; tiny sample",
+   "money": "-$361 with, +$3,262 against, per micro",
+   "source": "research/wave1211/of-edge/RESULT.md",
+   "asof": "2026-12-11",
+   "lane": "library",
+   "before": {
+    "grade": "D"
+   },
+   "corrected": "19 trades (5 against 14), called noise-sized by its own report; the wider 'filters fail' claim is library-120"
   },
   {
    "id": "library-053",
@@ -1587,21 +1754,6 @@
    "lane": "library"
   },
   {
-   "id": "library-014",
-   "region": "tape",
-   "claim": "A tiny print at the bar's extreme (exhaustion) marks the turn",
-   "grade": "D",
-   "status": "rejected",
-   "market": "NQ",
-   "n": 76,
-   "effect": "PF 0.52",
-   "so_what": "Do not fade on an exhaustion print",
-   "money": "-$6,385 at $250 risk, 18 weeks",
-   "source": "research/foundry/orderflow/RESULT.md",
-   "asof": "2026-12-21",
-   "lane": "library"
-  },
-  {
    "id": "library-102",
    "region": "mind",
    "claim": "Claude's chart reading held up in the recent market",
@@ -1632,21 +1784,6 @@
    "lane": "library"
   },
   {
-   "id": "library-009",
-   "region": "tape",
-   "claim": "A new high on falling delta (divergence) is a sell",
-   "grade": "D",
-   "status": "rejected",
-   "market": "NQ",
-   "n": 53,
-   "effect": "PF 0.54 in the 91-session smoke",
-   "so_what": "Do not fade NQ because delta disagrees; the 1-minute verdict (S01) waits",
-   "money": "-$4,325 at $250 risk, 18 weeks",
-   "source": "research/foundry/orderflow/RESULT.md",
-   "asof": "2026-12-21",
-   "lane": "library"
-  },
-  {
    "id": "library-020",
    "region": "tape",
    "claim": "A pullback absorbed after a big one-way bar is a good trend entry",
@@ -1674,36 +1811,6 @@
    "money": "-$3.9k to -$6.6k",
    "source": "docs/TESTED_AND_REJECTED.md",
    "asof": "2026-12-02",
-   "lane": "library"
-  },
-  {
-   "id": "library-057",
-   "region": "levels",
-   "claim": "Flow WITH the entry helps the reversal bots",
-   "grade": "D",
-   "status": "rejected",
-   "market": "NQ",
-   "n": 19,
-   "effect": "with -0.70R (5), against +2.20R (14)",
-   "so_what": "They win when the crowd is on the other side; tiny sample",
-   "money": "-$361 with, +$3,262 against, per micro",
-   "source": "research/wave1211/of-edge/RESULT.md",
-   "asof": "2026-12-11",
-   "lane": "library"
-  },
-  {
-   "id": "library-016",
-   "region": "tape",
-   "claim": "Follow the big trades on the tape",
-   "grade": "D",
-   "status": "rejected",
-   "market": "NQ",
-   "n": 16,
-   "effect": "PF 0.68 (smoke, 16 trades)",
-   "so_what": "S10 waits for the year; a big print is a weak clue",
-   "money": "-$767 at $250 risk",
-   "source": "research/foundry/orderflow/RESULT.md",
-   "asof": "2026-12-21",
    "lane": "library"
   },
   {
@@ -1956,10 +2063,14 @@
    "n": null,
    "effect": "blow-ups fall, but so do passes",
    "so_what": "Keep 40% on Builder evals",
-   "money": "-$9 to -$29 a month at 20%",
+   "money": "-$9 to -$29 a month in 2026, +$14 to +$23 in 2021-25, at 20% of the room",
    "source": "research/foundry/s-size/RESULT.md",
    "asof": "2026-12-23",
-   "lane": "library"
+   "lane": "library",
+   "before": {
+    "money": "-$9 to -$29 a month at 20%"
+   },
+   "corrected": "the source shows a gain in 2021-25, which the line left out"
   },
   {
    "id": "library-110",
@@ -2124,21 +2235,6 @@
    "money": null,
    "source": "research/foundry/s-ml/RESULT.md",
    "asof": "2026-12-22",
-   "lane": "library"
-  },
-  {
-   "id": "library-012",
-   "region": "tape",
-   "claim": "Coming back to a stacked-imbalance zone is a good entry",
-   "grade": "D",
-   "status": "rejected",
-   "market": "NQ",
-   "n": 9,
-   "effect": "PF 0.43 (9 trades, small sample)",
-   "so_what": "Do not trade zone retests on 5m",
-   "money": null,
-   "source": "research/day-1215-flow/PLAYBOOK.md",
-   "asof": "2026-12-15",
    "lane": "library"
   },
   {

@@ -147,6 +147,8 @@ R = [
 ("memory","The old proof test could not pass even a real edge","B","kept","NQ",18036,"0% of planted edges passed, even PF 1.50","Use the CG-1 bar; it lets through about 1 lucky rule in 128",None,F+"s-gatecheck/RESULT.md","2026-12-23"),
 ("memory","Our bar finds a small edge only at high trade counts","B","kept","NQ",None,"PF 1.20 found 11% / 28% / 62% at 1 / 3 / 10 trades a week","A 'no' on a rare setup is weak evidence",None,F+"s-gatecheck/RESULT.md","2026-12-23"),
 ("memory","66 textbook quant ideas were tried in one hunt","D","rejected","NQ",66,"0 pass","Do not repeat them",None,T,"2026-12-07"),
+("data","The flow file in the main branch holds 43 full US sessions, not all 91","B","kept","NQ",43,"43 full sessions; the rest sit on branch of-days","Load both before you quote a sample size",None,"research/flowbase/SKEPTIC.md","2026-12-25"),
+("data","NQ prices in our long files are shifted at every contract roll","B","kept","NQ",None,"up to 3,979 points above the real price in old years","Round numbers and percent moves need the real contract price",None,"data/NQ_rolls.json","2026-12-25"),
 ]
 K = "region claim grade status market n effect so_what money source asof".split()
 out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "findings.jsonl")
