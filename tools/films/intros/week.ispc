@@ -64,9 +64,9 @@ static f3 glass(uniform const Par &w,Hit &h,f3 p,f3 d,float pw,float j,uniform i
 static f3 shade(uniform const Par &w,Ray &q,uniform float pix,float &t){
   Hit h; bool hh=cols(w,q.o,q.d,-1,h); float tf=q.d.y<-1e-5f?-q.o.y/q.d.y:1e9f; f3 c;
   if(hh&&h.t<tf){ t=h.t; c=glass(w,h,q.o+q.d*h.t,q.d,pix*h.t,q.r0,20,true); }
-  else if(tf<1e8f){ t=tf; f3 p=q.o+q.d*tf; float fo=1/(1+tf*tf*.012f); float a1=vnoise(mk(p.x*5.5f,w.time*.0f+3,p.z*2.4f))-.5f,a2=vnoise(mk(p.x*13.f,7,p.z*5.f))-.5f; f3 n=norm3(mk((a1*.030f+a2*.012f)*K_rip*fo+(q.r0-.5f)*.016f,1,(a2*.030f+a1*.03f)*K_rip*fo+(q.r1-.5f)*.055f)); f3 r=refl3(q.d,n); r.y=max(r.y,.002f); r=norm3(r);
+  else if(tf<1e8f){ t=tf; f3 p=q.o+q.d*tf; float fo=1/(1+tf*tf*.012f); float a1=vnoise(mk(p.x*5.5f,w.time*.0f+3,p.z*2.4f))-.5f,a2=vnoise(mk(p.x*13.f,7,p.z*5.f))-.5f; f3 n=norm3(mk((a1*.030f+a2*.012f)*K_rip*fo+(q.r0-.5f)*.007f,1,(a2*.030f+a1*.03f)*K_rip*fo+(q.r1-.5f)*.016f)); f3 r=refl3(q.d,n); r.y=max(r.y,.002f); r=norm3(r);
     float F=.10f+.90f*p5(1-max(0.f,-dot3(q.d,n))); F=.22f+.62f*F; Hit h2; f3 e; float fall=1; if(cols(w,p,r,-1,h2)){ f3 p2=p+r*h2.t; fall=.10f+.90f*exp(-p2.y*1.15f); e=glass(w,h2,p2,r,pix*(tf+h2.t)*2,q.r1,8,false); } else e=back(w,r); 
-    c=cap3(e,1.6f)*(F*fall)+pools(w,p); float T=exp(-sq(tf*.030f)); c=c*T+back(w,q.d)*(1-T); }
+    c=cap3(e,1.0f)*(F*fall)+pools(w,p); float T=exp(-sq(tf*.030f)); c=c*T+back(w,q.d)*(1-T); }
   else { t=1e3f; c=back(w,q.d); }
   return c;
 }

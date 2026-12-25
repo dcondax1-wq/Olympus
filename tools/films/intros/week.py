@@ -15,7 +15,7 @@ def cam(t):
 def wave(t):                                      # each day fills, stands, and hands its light on
     i = np.arange(N); a = ss5(0, 1, (t - .25 - .24 * i) / .75); b = ss5(0, 1, (t - 1.75 - .20 * i) / .95); return PILOT + (.97 - PILOT) * a * (1 - b)
 def scene(t, W, H, spp, sh, lev, amp, env=1.0, gls=1.0, haze=1.0, swp=0.0, ph=(0, 0, 0), c=None, rip=1.0):
-    ASP[0] = H / W; F = Frame(t, W, H, spp, sh, c or cam, 45, 5.0, 0.0); F.p.tanx = .5 / F0; F.p.tany = .5 / F0 * H / W
+    ASP[0] = H / W; F = Frame(t, W, H, spp, sh, c or cam, 45, 5.0, 0.0); F.seed = 7 if c else F.seed; F.p.tanx = .5 / F0; F.p.tany = .5 / F0 * H / W
     F.set('week', px=PX, pz=PZ, lev=lev, amp=amp, rad=RAD, hc=HC, env=env, swp=swp, gls=gls, ph=ph[:2], phk=ph[2], rip=rip, haze=haze, only=0); F.trace('week'); return F
 def render(t, W, H, spp, sh):
     F = scene(t, W, H, spp, sh, wave(t), np.ones(N) * .92, swp=.10 * (1 - float(ss5(0, 4.0, t))), ph=(t * .9 - DUR * .9, 0, 0)); return F.finish(float(ss(-.06, .30, t)), 1.45, .40, vig=.10)
