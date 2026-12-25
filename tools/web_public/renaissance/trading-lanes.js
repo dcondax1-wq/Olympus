@@ -6,7 +6,9 @@
  *   lanesOf(m, board, now)      -> [{ key, name, room, toGo, goal, at (0..1 between floor and goal), profit, asOf }] : live numbers, else the PC's last report, dated
  * Pure parts run in node (tests/test_ren_trading.py). Text only. */
 import { etParts, usd0 } from './home8.js?v=7';
-import { SHUT, dayWord } from './nqline.js?v=2';
+import { SHUT, dayWord as dayComma } from './nqline.js?v=2';
+
+const dayWord = (d) => dayComma(d).replace(',', '');      // 'Mon Dec 28', as on every home screen
 
 const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 const obj = (x) => (x && typeof x === 'object' && !Array.isArray(x) ? x : {});
@@ -17,7 +19,7 @@ const gap = (a, b) => Math.round((Date.parse(b + 'T12:00:00Z') - Date.parse(a + 
 const wd = (d) => new Date(d + 'T12:00:00Z').getUTCDay();
 export const trades = (d) => wd(d) >= 1 && wd(d) <= 5 && !SHUT.includes(d);
 const ORDER = ['lit', 'atlas', 'b25k_2', 'rapid', 'rapid2'];
-const NAME = { lit: '%B 50K', atlas: 'ATLAS 25K', b25k_2: '%B 25K #2', rapid: 'Rapid 25K', rapid2: 'Rapid 25K #2' };
+const NAME = { lit: '%B 50K', atlas: 'ATLAS 25K', b25k_2: '%B 25K #2', rapid: 'Rapid EOD 25K', rapid2: 'Rapid EOD 25K #2' };
 export const nameOf = (k, bot) => String(NAME[k] || k).replace('%B', bot || 'Zlarior');
 const PC = { mffu50k_eval: 'lit', lit: 'lit', acct_b: 'atlas', atlas: 'atlas', b25k_2: 'b25k_2', rapid: 'rapid', rapid2: 'rapid2' };
 const BOARD = { zlarior: 'lit', atlas: 'atlas', fresh25: 'b25k_2', rapid1: 'rapid', rapid2: 'rapid2' };
@@ -34,13 +36,12 @@ export function clocksOf(lite, review, nowS) {
     .sort((a, b) => a.hard.localeCompare(b.hard) || ORDER.indexOf(a.key) - ORDER.indexOf(b.key));
 }
 const list = (a) => (a.length < 2 ? a.join('') : a.length > 3 ? `${a.length} accounts` : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`);
-const LONG = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-export function aliveOf(clocks, nowS, bot, pcOff) {
+export function aliveOf(clocks, nowS, bot) {
   if (!clocks.length) return { head: 'No 7-day clock in the report yet', sub: 'The calendar fills in with the next report.', big: '', unit: '', lvl: 'none', note: '' };
-  const f = clocks[0], due = clocks.filter((c) => c.hard === f.hard), who = list(due.map((c) => nameOf(c.key, bot))), off = pcOff ? ' The bot is off right now, so no keep-alive trade can happen until it is back.' : '';
-  if (f.left < 0) return { head: `${who}: 7 days were up ${dayWord(f.hard)}`, sub: 'No newer trade is in the report. The MFFU center has the account.', big: '', unit: '', lvl: 'bad', note: off.trim() };
-  const day = LONG[wd(f.hard)], one = f.sessions === 1 && f.left > 0 ? `${day} is the only market day left on ${due.length > 1 ? 'those clocks' : 'that clock'}.` : '';
-  return { head: `Alive until ${dayWord(f.hard)}`, sub: who, big: f.left === 0 ? 'Today' : String(f.left), unit: f.left === 0 ? '' : f.left === 1 ? 'day' : 'days', lvl: f.left <= 1 ? 'warn' : 'ok', note: (one + off).trim() };
+  const f = clocks[0], due = clocks.filter((c) => c.hard === f.hard), who = list(due.map((c) => nameOf(c.key, bot)));
+  if (f.left < 0) return { head: `${who}: 7 days were up ${dayWord(f.hard)}`, sub: 'No newer trade is in the report. The MFFU center has the account.', big: '', unit: '', lvl: 'bad', note: '' };
+  const one = f.sessions === 1 && f.left > 0 ? `${dayWord(f.hard)} is the only market day left for ${who}.` : '';
+  return { head: `${due.length === 1 ? '1 account' : due.length + ' accounts'}: last day ${dayWord(f.hard)}`, sub: `${due.map((c) => nameOf(c.key, bot)).join(', ')}. Needs the bot on.`, big: f.left === 0 ? 'Today' : String(f.left), unit: f.left === 0 ? '' : f.left === 1 ? 'day' : 'days', lvl: f.left <= 1 ? 'warn' : 'ok', note: one };
 }
 export function lanesOf(m, board, nowS, bot) {
   const now = num(nowS) || Date.now() / 1000, rows = {}, out = [];
@@ -60,11 +61,11 @@ const $ = (id) => document.getElementById(id);
 const el = (tag, cls, t) => { const e = document.createElement(tag); if (cls) e.className = cls; if (t != null) e.textContent = t; return e; };
 const say = (e, s) => { if (e && e.textContent !== s) e.textContent = s; };
 /** the calendar: one row per account, a bar of light from its last trade to its last day; today is the bright column, shut days are dim */
-export function paintAlive(clocks, nowS, bot, pcOff, src) {
-  const A = aliveOf(clocks, nowS, bot, pcOff), go = $('trNext'); if (!go) return;
+export function paintAlive(clocks, nowS, bot, src) {
+  const A = aliveOf(clocks, nowS, bot), go = $('trNext'); if (!go) return;
   go.dataset.lvl = A.lvl; say($('trHead'), A.head); say($('trSub'), A.sub); say($('trBig'), A.big); say($('trUnit'), A.unit); say($('trNote'), A.note); $('trNote').hidden = !A.note;
   say($('trSrc'), src || ''); const cal = $('trCal'), today = etParts(nowS).ymd, ok = clocks.filter((c) => c.left >= 0), sig = JSON.stringify([clocks, today, bot]); if (cal.dataset.sig === sig) return; cal.dataset.sig = sig; cal.textContent = '';
-  cal.hidden = !ok.length; if (!ok.length) return;
+  cal.closest('details').hidden = !ok.length; if (!ok.length) return;
   const end = ok[ok.length - 1].hard; let from = ok.map((c) => c.last || add(c.hard, -7)).sort()[0]; if (gap(from, end) > 10) from = add(end, -10);
   const n = gap(from, end) + 1, days = Array.from({ length: n }, (_, i) => add(from, i)); cal.style.setProperty('--n', n);
   const hd = el('div', 'tr-days'); hd.setAttribute('aria-hidden', 'true');
@@ -78,13 +79,22 @@ export function paintAlive(clocks, nowS, bot, pcOff, src) {
 }
 /** the line itself (inside a lane's $ link): floor left, goal right, the light = where the account stands */
 export function track(l) { const t = el('span', 'tr-track'); t.setAttribute('aria-hidden', 'true'); if (l && l.at != null) t.style.setProperty('--at', l.at.toFixed(4)); else t.classList.add('is-none'); if (l && l.at != null && l.at < 0.2) t.classList.add('is-thin'); t.append(el('i', 'fill'), el('i', 'pt')); return t; }
+export const leftWords = (c) => (!c ? '' : c.left < 0 ? '7 days are up' : c.left === 0 ? 'last day today' : `${c.left} day${c.left === 1 ? '' : 's'} left`);
+/** the room counted in this account's own losing trades: the average of its last three real stops (trading/trades.json: src live, k STOP, by ak);
+ *  0 = no stops known. Said only when it is 3 or fewer. */
+const AK = { lit: 'z50k', b25k_2: 'z25k2', atlas: 'atlas25f', rapid: 'rapid25', rapid2: 'rapid2' };
+export function lossesOf(l, trades) {
+  const s = arr(obj(trades).trades).filter((t) => t && t.src === 'live' && t.k === 'STOP' && t.ak === AK[l.key] && num(t.usd) < 0).sort((a, b) => b.t - a.t).slice(0, 3).map((t) => -t.usd);
+  return l.room == null || !s.length ? null : Math.floor(l.room / (s.reduce((a, b) => a + b, 0) / s.length));
+}
+export const thinWords = (n) => (n == null || n > 3 ? '' : n < 1 ? 'Room for less than 1 losing trade' : `Room for about ${n} losing trade${n === 1 ? '' : 's'}`);
 export function paintOthers(lanes, box) {
   const rows = lanes.filter((l) => l.key !== 'lit' && l.key !== 'atlas'), sig = JSON.stringify(rows); if (!box || box.dataset.sig === sig) return; box.dataset.sig = sig; box.textContent = '';
   for (const l of rows) {
-    const a = el('a', 'tw-acc tr-lane'); a.href = 'mffu.html'; const h = el('span', 'tr-lh'); h.append(el('b', '', l.name), el('small', '', l.stage));
+    const a = el('a', 'tw-acc tr-lane'); a.href = 'mffu.html'; const h = el('span', 'tr-lh'); h.append(el('b', '', l.name), el('small', '', l.stage), el('span', 'days' + (l.left != null && l.left <= 1 ? ' is-warn' : ''), l.days || ''));
     const f = el('span', 'tr-ends tnum'), cell = (v, k) => { const c = el('span', 'cell'); c.append(el('b', '', v), el('small', 'k', k ? ' ' + k : '')); return c; };
     f.append(l.room == null ? el('span') : cell(usd0(l.room), 'room'), l.toGo != null && l.toGo <= 0 ? cell('At target', '') : cell(usd0(l.toGo), l.goal));
-    a.append(h, track(l), f); box.appendChild(a);
+    a.append(h); if (l.thin) a.append(el('span', 'thin', l.thin)); a.append(track(l), f); box.appendChild(a);
   }
 }
-export const asOfWords = (lanes) => { const t = lanes.map((l) => l.asOf).filter(Boolean).sort()[0]; if (!t) return ''; const e = etParts(t); return `From the PC's report of ${dayWord(e.ymd)}, ${Math.floor(e.min / 60) % 12 || 12}:${String(e.min % 60).padStart(2, '0')} ${e.min >= 720 ? 'PM' : 'AM'}`; };
+export const asOfWords = (lanes) => { const t = lanes.map((l) => l.asOf).filter(Boolean).sort()[0]; if (!t) return ''; const e = etParts(t); return `Numbers from ${dayWord(e.ymd)}, ${Math.floor(e.min / 60) % 12 || 12}:${String(e.min % 60).padStart(2, '0')} ${e.min >= 720 ? 'PM' : 'AM'} ET.`; };

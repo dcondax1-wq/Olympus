@@ -2,7 +2,7 @@
  * light. The camera, the pins and the light in the gaps are the film's own (tools/films/intros/hs_trading.py renders them without a path);
  * the ridge is drawn here from the page's own bars (nqline.js barsOf), pin by pin, through the same camera.
  *   gridOf(bars)        -> 78 columns { i, a, b, z0, z1 } : the session laid over the film's 78 pins, highest price farthest up the field
- *   project([x, y, z])  -> [px, py] on a 402-wide phone (scaleOf() fits it to the box, as object-fit: cover + top does for the picture)
+ *   project([x, y, z])  -> [px, py] on a 402-wide phone (scaleOf() lays it where the film's last frame was)
  *   readOf(bars, i)     -> { px, at, day, pts } : what the finger is on: price, time, points from the session's first price
  *   drawHero(m, file, now), wireRidge() : the page. Drag along the ridge (or arrow keys): the big number becomes that minute. Text only.
  * Moves: the glass (a muted loop) and, while the market trades, the newest pin breathes. The ridge is uncovered once per app open. */
@@ -16,8 +16,8 @@ const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 export function project(P) { const d = [P[0] - CAM.p[0], P[1] - CAM.p[1], P[2] - CAM.p[2]], z = dot(d, CAM.f); return [CAM.cx + dot(d, CAM.r) / z * CAM.focal, CAM.cy - dot(d, CAM.u) / z * CAM.focal]; }
 /** a point of the picture -> where it lies on the glass (world x, z) */
 function ground(px, py) { const a = (px - CAM.cx) / CAM.focal, b = (CAM.cy - py) / CAM.focal, d = [0, 1, 2].map((k) => CAM.f[k] + CAM.r[k] * a + CAM.u[k] * b), t = (GLASS - CAM.p[1]) / d[1]; return [CAM.p[0] + d[0] * t, CAM.p[2] + d[2] * t]; }
-/** the picture's scale and offset in a w x h box: cover, held at the top */
-export function scaleOf(w, h) { const s = Math.max(w / IW, h / IH); return { s, ox: (w - IW * s) / 2 }; }
+/** where the film's whole last frame (402 x 874) lies in a w x h box (cover); our picture is its rows 90 to 710 */
+export function scaleOf(w, h) { const s = Math.max(w / IW, h / 874); return { s, ox: (w - IW * s) / 2, oy: 90 * s }; }
 
 export function gridOf(bars) {
   const n = bars.length; if (n < 2) return [];
@@ -90,11 +90,11 @@ function build() {
 /* one frame, in the box's own px: the lit gaps, the bloom, the ridge; past the finger the ridge steps back */
 function draw(c, w, h, t) {
   const L = S.lay; if (!L) return;
-  const { s, ox } = scaleOf(w, h), W = IW * s, H = IH * s, now = performance.now();
+  const { s, ox, oy } = scaleOf(w, h), W = IW * s, H = IH * s, now = performance.now();
   let k = 1; if (S.born != null) { if (HSK().held && HSK().held()) S.born = 0; else if (!S.born) S.born = now; k = Math.min(1, Math.max(0, (now - (S.born || now)) / 1300)); k = k * k * (3 - 2 * k); if (k >= 1) S.born = null; }
-  const put = (im, a) => { c.globalAlpha = a; c.drawImage(im, ox, 0, W, H); };
+  const put = (im, a) => { c.globalAlpha = a; c.drawImage(im, ox, oy, W, H); };
   const pass = (x0, x1, a) => { if (x1 <= x0) return; c.save(); c.beginPath(); c.rect(x0, 0, x1 - x0, h); c.clip(); c.globalCompositeOperation = 'lighter'; put(L.G, a); put(L.b2, 0.85 * a); put(L.b1, 0.55 * a); c.globalCompositeOperation = 'source-over'; put(L.R, a); c.restore(); };
-  const at = (g, z) => { const q = project([g.x, RIDGE, z]); return [ox + q[0] * s, q[1] * s]; };
+  const at = (g, z) => { const q = project([g.x, RIDGE, z]); return [ox + q[0] * s, oy + q[1] * s]; };
   const P = S.pick == null ? null : S.grid.find((g) => S.pick <= g.b) || S.grid[COLS - 1], cut = P ? at(P, P.z)[0] + 2 : w;
   pass(0, cut, 1); if (P) pass(cut, w, 0.32);
   const last = S.grid[COLS - 1], e = P || last, q = at(e, e.z);
@@ -112,8 +112,8 @@ function draw(c, w, h, t) {
 function words() {
   const W = S.words; if (!W) return;
   const px = $('twPx'), k = $('twLast'), m = $('twMkt'), pts = $('twPts'); if (!px) return;
-  if (S.pick != null && S.bars[S.pick]) { const r = readOf(S.bars, S.pick); say(k, `NQ, ${r.day}, ${r.at}`); say(px, fmt(r.px, 2)); say(pts, points(r.pts)); pts.dataset.dir = r.pts < 0 ? 'dn' : 'up'; say(m, `from ${readOf(S.bars, 0).at}`); return; }
-  say(k, W.stamp ? `NQ, ${W.stamp}` : 'NQ'); say(px, W.px == null ? 'No price yet' : fmt(W.px)); px.classList.toggle('is-none', W.px == null); say(pts, W.mv ? `${W.mv} that session.` : ''); pts.dataset.dir = W.dir || ''; say(m, S.bars.length > 1 ? W.main : W.main.replace(/\.?$/, '. No bars to draw yet.'));
+  if (S.pick != null && S.bars[S.pick]) { const r = readOf(S.bars, S.pick); say(k, `NQ, ${r.day.replace(',', '')}, ${r.at} ET`); say(px, fmt(r.px, 2)); say(pts, points(r.pts)); pts.dataset.dir = r.pts < 0 ? 'dn' : 'up'; say(m, `from ${readOf(S.bars, 0).at}`); return; }
+  say(k, W.stamp ? `NQ, ${W.stamp.replace(/^(\w{3}),/, '$1')} ET` : 'NQ'); say(px, W.px == null ? 'No price yet' : fmt(W.px)); px.classList.toggle('is-none', W.px == null); say(pts, W.mv ? `${W.mv} that session.` : ''); pts.dataset.dir = W.dir || ''; say(m, S.bars.length > 1 ? W.main : W.main.replace(/\.?$/, '. No bars to draw yet.'));
 }
 export function drawHero(m, file, nowS) {
   const box = $('nqLine'); if (!box) return;

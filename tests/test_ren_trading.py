@@ -216,12 +216,14 @@ o.levels = ['Swept NY 09:30-10 high, London 03-04 low: waiting for a run of cand
 const HR = await import(tw.replace('twowords.js', 'trading-hero.js')), LN = await import(tw.replace('twowords.js', 'trading-lanes.js'));
 const t0 = ET(2026, 12, 22, 18, 0), bars = Array.from({ length: 255 }, (_, i) => [t0 + 300 * i, 26000 + 100 * Math.sin(i / 20) + (i === 254 ? 50 : 0), 0, 0, 26010]), G = HR.gridOf(bars), X = G.map((g) => HR.project([g.x, 2.3, g.z])[0]);
 o.hero = { n: G.length, first: G[0].a, last: G[77].b, cover: G.every((g, i) => !i || g.a === G[i - 1].b + 1), z: [Math.min(...G.map((g) => g.z0)), Math.max(...G.map((g) => g.z1))], mono: X.every((x, i) => !i || x > X[i - 1]), edge: [X[0], X[77]],
-  read: HR.readOf(bars, 12), pts: [HR.points(-42.25), HR.points(195)], few: HR.gridOf(bars.slice(0, 20)).length, none: HR.gridOf([]).length, scale: [HR.scaleOf(402, 542), HR.scaleOf(640, 620)] };
+  read: HR.readOf(bars, 12), pts: [HR.points(-42.25), HR.points(195)], few: HR.gridOf(bars.slice(0, 20)).length, none: HR.gridOf([]).length, scale: [HR.scaleOf(402, 874), HR.scaleOf(640, 874)] };
 const xm = ET(2026, 12, 25, 9, 0), wk = { weeks: [{ clock: [{ name: 'Zlarior 50K', last_fill: '2026-12-22', hard: '2026-12-29' }, { name: 'ATLAS 25K', last_fill: '2026-12-21', hard: '2026-12-28' }, { name: 'rapid2', last_fill: '2026-12-22', hard: '2026-12-29' }] }] };
 const prac = { pc: { running: false }, k7: { a: [{ id: 'atlas', lf: '2026-12-24', hard: '2026-12-31' }, { id: 'rapid', lf: '2026-12-21', hard: '2026-12-28' }, { id: 'acct_c', lf: '2026-12-21', hard: '2026-12-26' }] } };
 const C1 = LN.clocksOf(prac, wk, xm), C2 = LN.clocksOf({ ...prac, pc: { running: true } }, wk, xm), hb = (d) => LN.clocksOf(null, { weeks: [{ clock: [{ name: 'ATLAS 25K', last_fill: '2026-12-21', hard: d }] }] }, xm);
-o.k7 = { prac: C1.map((c) => [c.key, c.last, c.left, c.sessions]), live: C2.map((c) => [c.key, c.last]), a: LN.aliveOf(C1, xm, 'Hermes', true), today: LN.aliveOf(hb('2026-12-25'), xm), past: LN.aliveOf(hb('2026-12-24'), xm), none: LN.aliveOf([], xm) };
+o.k7 = { prac: C1.map((c) => [c.key, c.last, c.left, c.sessions]), live: C2.map((c) => [c.key, c.last]), a: LN.aliveOf(C1, xm, 'Hermes'), today: LN.aliveOf(hb('2026-12-25'), xm), past: LN.aliveOf(hb('2026-12-24'), xm), none: LN.aliveOf([], xm) };
 const bd = { accounts: [['zlarior', 51000, 1000, 2000], ['atlas', 25350, 500, null], ['rapid1', 25100, 100, 1400]].map(([key, balance, room, to_pass]) => ({ key, balance, room, to_pass, src: 'PC last report', src_t: xm - 3600 })) };
+const TR = { trades: [[1, -98.9], [2, -98.9], [3, -85.9], [0, -900]].map(([t, usd]) => ({ src: 'live', k: 'STOP', ak: 'z25k2', t, usd })).concat([{ src: 'live', k: 'STOP', ak: 'z50k', t: 9, usd: -10 }, { src: 'paper', k: 'STOP', ak: 'z25k2', t: 9, usd: -1 }]) };
+o.loss = [LN.lossesOf({ key: 'b25k_2', room: 274 }, TR), LN.lossesOf({ key: 'rapid', room: 274 }, TR), LN.lossesOf({ key: 'b25k_2', room: null }, TR), LN.thinWords(2), LN.thinWords(0), LN.thinWords(9)];
 o.lanes = { last: LN.lanesOf(R.model({ home: {}, board: bd }, xm), bd, xm, 'Hermes'), live: LN.lanesOf(M, { accounts: [{ ...bd.accounts[2], src_t: now - 3600 }] }, now, 'Hermes'), old: LN.lanesOf(null, { accounts: [{ ...bd.accounts[2], src_t: xm - 11 * 86400 }] }, xm) };
 /* every sentence any rule can say: short, plain */
 o.lines = Object.values(o.cases).map((x) => x[1]).concat([o.e2e.lit.line, o.e2e.atlas.line]);
@@ -315,14 +317,16 @@ def node_part():
     q = o["hero"]
     check("b. the ridge: 255 real bars -> the film's 78 pins, every bar used once in order, the high and the low at the field's edges, left to right on the screen, inside a 402 px phone",
           q["n"] == 78 and q["first"] == 0 and q["last"] == 254 and q["cover"] and [round(x, 6) for x in q["z"]] == [-25, 25] and q["mono"] and q["edge"][0] > 8 and q["edge"][1] < 398 and q["few"] == 78 and q["none"] == 0
-          and q["scale"][0] == {"s": 1, "ox": 0} and q["scale"][1]["s"] == 640 / 402, q)
+          and q["scale"][0] == {"s": 1, "ox": 0, "oy": 90} and q["scale"][1]["s"] == 640 / 402, q)
     check("b. the finger reads a real bar: price, 7:00 PM, the day, points from the session's first price", q["read"]["at"] == "7:00 PM" and q["read"]["day"] == "Tue, Dec 22" and abs(q["read"]["pts"] - (q["read"]["px"] - 26010)) < 1e-9 and q["pts"] == ["−42 points", "+195 points"], q)
     k = o["k7"]
     check("b. 7-day clocks: a stopped bot's post never moves ATLAS's last trade (practice), it only fills in an account the week file lacks; the hidden slot is never listed; soonest first; Monday = the only market day (Fri 12-25 is shut)",
           k["prac"] == [["atlas", "2026-12-21", 3, 1], ["rapid", "2026-12-21", 3, 1], ["lit", "2026-12-22", 4, 2], ["rapid2", "2026-12-22", 4, 2]] and ["atlas", "2026-12-24"] in k["live"], k)
-    check("b. the countdown says dates and facts: 'Alive until Mon, Dec 28', 3 days, who, the bot is off; last day = Today (amber); past = says so (red); no clock = says so",
-          k["a"]["head"] == "Alive until Mon, Dec 28" and k["a"]["big"] == "3" and k["a"]["sub"] == "ATLAS 25K and Rapid 25K" and k["a"]["lvl"] == "ok" and "Monday is the only market day left" in k["a"]["note"] and "The bot is off" in k["a"]["note"]
-          and k["today"]["big"] == "Today" and k["today"]["lvl"] == "warn" and k["past"]["lvl"] == "bad" and "were up Thu, Dec 24" in k["past"]["head"] and k["none"]["lvl"] == "none", k)
+    check("b. the countdown says dates and facts: '2 accounts: last day Mon Dec 28', 3 days, who, needs the bot on; last day = Today (amber); past = says so (red); no clock = says so",
+          k["a"]["head"] == "2 accounts: last day Mon Dec 28" and k["a"]["big"] == "3" and k["a"]["sub"] == "ATLAS 25K, Rapid EOD 25K. Needs the bot on." and k["a"]["lvl"] == "ok" and k["a"]["note"] == "Mon Dec 28 is the only market day left for ATLAS 25K and Rapid EOD 25K."
+          and k["today"]["big"] == "Today" and k["today"]["lvl"] == "warn" and k["past"]["lvl"] == "bad" and "were up Thu Dec 24" in k["past"]["head"] and k["none"]["lvl"] == "none", k)
+    check("b. room in losing trades: the account's own last three real stops ($94.57 on average) -> $274 = about 2; no stops or no room = nothing said; more than 3 = nothing said",
+          o["loss"] == [2, None, None, "Room for about 2 losing trades", "Room for less than 1 losing trade", ""], o["loss"])
     L = {x["key"]: x for x in o["lanes"]["last"]}
     V = {x["key"]: x for x in o["lanes"]["live"]}
     check("b. floor to goal: from the last report (dated): 50K $1,000 room / $2,000 to pass = a third of the way; ATLAS $350 -> $1,000 to payout; live: LIT and ATLAS undated, a live account with no room in the post uses the last report's, dated; a report over 10 days old = no line",

@@ -16,9 +16,9 @@
  * pause when it talks, else trading_state.json), so a day off reads as his decision with its date, never as a fault. An open position always
  * says 'In'. The price and the ridge of light are trading-hero.js; the 7-day clocks and the account lines trading-lanes.js. */
 import { etParts, usd0, usdC, todayOf, pill } from './home8.js?v=7';
-import { pauseOf, offUntil } from './nqline.js?v=2';
+import { pauseOf } from './nqline.js?v=2';
 import { drawHero, wireRidge } from './trading-hero.js?v=1';
-import { clocksOf, lanesOf, paintAlive, paintOthers, track, asOfWords, isPractice } from './trading-lanes.js?v=1';
+import { clocksOf, lanesOf, paintAlive, paintOthers, track, asOfWords, isPractice, leftWords, lossesOf, thinWords } from './trading-lanes.js?v=1';
 
 export const WORDS = ['Wait', 'Watch', 'Ready', 'In', 'Done'];
 export const STALE_S = 30 * 60;               // the PC posts every 15 min: quiet for 30 min = not fresh (pc_feed.js boardOver)
@@ -203,17 +203,12 @@ export function calmOf(key, w, P) {
   if (key === 'lit' && P && P.lit) return { ...w, word: 'Paused', step: 1, line: 'Its strategy is off until you turn it back on.', why: 'owner' };
   return P ? { ...w, word: 'Paused', step: 1, line: `No new trades until ${P.label}. Your call.`, why: 'owner' } : w;
 }
-/** the one line over the bots: when the PC is back + what still runs in the pause ('' = nothing to say) */
-export function stateLine(P, back) {
-  return [back ? `PC back on ${back}.` : '', P && P.ka ? 'Keep-alive trades only.' : ''].filter(Boolean).join(' ');
-}
-
 /* ------------------------------------------------------------------ the page (text only) */
 const $ = (id) => document.getElementById(id);
 function text(e, s) { if (e && e.textContent !== s) e.textContent = s; }
 function el(tag, cls, t) { const e = document.createElement(tag); if (cls) e.className = cls; if (t != null) e.textContent = t; return e; }
 const botName = () => (typeof window !== 'undefined' && window.OLYMPUS_NAMES && window.OLYMPUS_NAMES.bot) || 'Zlarior';
-let FILE = null, STATE = null, DAYS = [], BOARD = null, REVIEW = null;     // the published bars (nq/dataroom.json), trading_state.json, pc_off.json's days, the PC's last report
+let FILE = null, STATE = null, BOARD = null, REVIEW = null, TRADES = null;     // the published bars (nq/dataroom.json), trading_state.json, the PC's last report
 
 function paintBot(key, m, now, lane) {
   const box = document.querySelector(`[data-tw="${key}"]`); if (!box) return;
@@ -224,6 +219,7 @@ function paintBot(key, m, now, lane) {
   const word = box.querySelector('.tw-word');
   if (word.textContent !== w.word + '.') { word.textContent = w.word + '.'; word.classList.remove('tw-new'); void word.offsetWidth; word.classList.add('tw-new'); }
   text(box.querySelector('.tw-line'), w.line);
+  text(box.querySelector('.days'), lane ? lane.days : ''); text(box.querySelector('.thin'), lane ? lane.thin : '');
   const parts = moneyOf(key, m); if (lane && parts[parts.length - 1].v === '—' && lane.room != null) parts[parts.length - 1].v = usd0(lane.room);
   const mo = box.querySelector('.tw-money'), sig = parts.map((x) => x.v + ' ' + x.k).join(' · ') + '. Open the MFFU center.';
   if (mo.getAttribute('aria-label') !== sig) {                      // rebuilt only when a number changes (it was rebuilt on every draw)
@@ -244,17 +240,17 @@ export function draw(m) {
   const M = lastM, now = Date.now() / 1000, bot = botName();
   text($('twLitName'), bot);
   text($('twClock'), topOf(null, now).clock); drawHero(M, FILE, now);
-  const P = pauseOf(M, STATE, now), sl = [P ? `New trades are paused until ${P.label}, your call.` : '', stateLine(P, offUntil(DAYS, now))].filter(Boolean).join(' '), se = $('twState'); text(se, sl); if (se) se.hidden = !sl;
-  const lanes = lanesOf(M, BOARD, now, bot), lane = (k) => lanes.find((l) => l.key === k) || null;
+  const R = window.REN, lite = R && R.last && R.last.raw ? R.last.raw.lite : null, practice = isPractice(lite);                         // a stopped bot posts practice money: never his day's $
+  const P = pauseOf(M, STATE, now), sl = P ? `Paused until ${String(P.label).replace(',', '')}, your call${P.ka ? ': keep-alive trades only' : ''}.${P.lit ? ` ${bot} stays off until you turn it back on.` : ''}` : '', se = $('twState');
+  text(se, sl); if (se) se.hidden = !sl;
+  const clocks = clocksOf(lite, REVIEW, now), lanes = lanesOf(M, BOARD, now, bot).map((l) => { const c = clocks.find((x) => x.key === l.key); return { ...l, left: c ? c.left : null, days: leftWords(c), thin: thinWords(lossesOf(l, TRADES)) }; }), lane = (k) => lanes.find((l) => l.key === k) || null;
   if (M || draw.giveUp) { paintBot('lit', M, now, lane('lit')); paintBot('atlas', M, now, lane('atlas')); }
   const f = footerOf(M, now);
   text($('twToday'), f.today); text($('twYdayK'), f.yLabel); text($('twYday'), f.yday); text($('twBots'), f.bots);
   const bl = $('twBots'); if (bl) bl.setAttribute('data-lvl', f.lvl);
-  const R = window.REN, lite = R && R.last && R.last.raw ? R.last.raw.lite : null, practice = isPractice(lite);                         // a stopped bot posts practice money: never his day's $
-  if (practice && M && M.pc && M.pc.offDay) { text($('twBots'), 'Off today, your choice'); if (bl) bl.setAttribute('data-lvl', 'wait'); }
-  for (const id of ['twToday', 'twYday']) { const d = $(id); if (d) d.parentNode.hidden = (d.textContent === '—' && !!(M || draw.giveUp)) || (practice && id === 'twToday'); }    // nothing to say = no row of dashes
-  const off = !!(M && M.pc && (M.pc.state === 'down' || practice));
-  if (REVIEW || lite || draw.giveUp) paintAlive(clocksOf(lite, REVIEW, now), now, bot, off, REVIEW && num(REVIEW.built_t) ? `Last trades as of ${WD[etParts(REVIEW.built_t).wd]}, ${clockOf(REVIEW.built_t)}.` : '');
+  const hide = (id, on) => { const d = $(id); if (d) d.parentNode.hidden = on; }, done = !!(M || draw.giveUp);     // nothing to say = no row of dashes
+  hide('twToday', (f.today === '—' && done) || practice); hide('twYday', f.yday === '—' && done); hide('twBots', practice || !!(M && M.pc && M.pc.planned));      // off = the bot light's line says it, once
+  if (REVIEW || lite || draw.giveUp) paintAlive(clocks, now, bot, REVIEW && num(REVIEW.built_t) ? `Last trades as of ${WD3[etParts(REVIEW.built_t).wd]}, ${clockOf(REVIEW.built_t)} ET.` : '');
   const ag = $('twAge'); if (ag) ag.hidden = !!(M && M.pc && M.pc.planned);      // his day off: the bot light already says when the PC was heard
   text(ag, M ? ageOf(M, now) : draw.giveUp ? 'No PC report yet' : 'Checking the PC report…');
   paintOthers(lanes, $('twOthers')); text($('trAsOf'), asOfWords(lanes)); if (ag && lanes.some((l) => l.asOf)) ag.hidden = true;     // the numbers carry their own date
@@ -267,9 +263,9 @@ export function start() {
   const R = window.REN; draw(R && R.last && R.last.m ? R.last.m : null);
   const get = (u) => fetch(new URL(u, import.meta.url), { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
   get('trading_state.json').then((s) => { STATE = s; draw(null); });
-  get('../pc_off.json').then((o) => { DAYS = (o && o.days) || []; draw(null); });
   get('../board/board.json').then((b) => { BOARD = b; draw(null); });
   get('../nq/week_review.json').then((w) => { REVIEW = w || {}; draw(null); });
+  get('../trading/trades.json').then((x) => { TRADES = x; draw(null); });
   get('../nq/dataroom.json').then((f) => { FILE = f; draw(null); });
   wireRidge();
   setTimeout(() => { if (!lastM) { draw.giveUp = true; draw(null); } }, 20000);

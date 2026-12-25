@@ -25,16 +25,16 @@
 </head>
 <!-- TRADING, the home screen (h-trading 2026-12-25; docs/HOME_WAVE_1225.md). The film does not end, it becomes the page: the same black glass
      field, and NQ's real newest session is its ridge of light (trading-hero.js). Drag it: the big number is that minute. Then one calm thing,
-     the first of MFFU's 7-day last days, the calendar of all five clocks, and each account as one line from its floor to its goal, in $
+     the first of MFFU's 7-day last days, and each account as one line from its floor to its goal, in $, with its days left
      (trading-lanes.js; words of the two bots: twowords.js). Everything else is one tap down in "Everything". Numbers: ren-live.js (a stopped
      bot's post never counts as an account's) or the PC's last report, dated. Nothing here trades, arms or sizes. -->
 <body>
 <script src="intro.js?v=6" data-intro="intros/film.html?f=trading" data-intro-id="trading"></script><!-- the tab's film: full screen once per app open; its last picture is this page's hero -->
 <main class="hs tr">
   <div class="hs-hero">
-    <div class="hs-view"></div>
-    <header class="hs-top"><a class="hs-back" href="home.html" aria-label="Home"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></a><h1>Trading</h1><span id="twClock" class="tnum"></span><span class="thm-slot" data-theme-slot></span></header>
-    <div class="hs-say">
+    <div class="hs-view" data-film></div>
+    <header class="hs-top"><a class="hs-back" href="home.html" aria-label="Home"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></a><h1>Trading</h1><span class="thm-slot" data-theme-slot></span></header>
+    <div class="hs-say" data-top>
       <p class="hs-k tnum" id="twLast">NQ</p>
       <p class="hs-num tnum" id="twPx">—</p>
       <p class="hs-sub"><b id="twPts" class="tnum"></b> <span id="twMkt">Reading the market…</span></p>
@@ -50,35 +50,33 @@
   </a>
 
   <section class="hs-sec" id="alive" aria-labelledby="aliveH">
-    <div class="hs-h"><h2 id="aliveH">Keep the accounts alive</h2></div>
-    <p class="hs-quiet">MFFU closes an account after 7 days with no trade.</p>
-    <div class="tr-cal" id="trCal" hidden></div>
-    <p class="hs-quiet" id="trNote" hidden></p>
-    <p class="hs-quiet" id="trSrc"></p>
-    <div data-botlight style="min-height:44px"></div><!-- the bot light (botlight.js) -->
-  </section>
-
-  <section class="hs-sec" aria-labelledby="accH">
-    <div class="hs-h"><h2 id="accH">Floor to goal</h2><a href="mffu.html">MFFU center</a></div>
+    <div class="hs-h"><h2 id="aliveH">Floor to goal</h2><a href="mffu.html">MFFU center</a></div>
     <p class="hs-quiet" id="twState" hidden></p>
     <div class="tr-lanes">
         <section class="tw-bot tr-lane is-loading" data-tw="lit" data-step="1" aria-labelledby="twLitH">
-          <a class="tw-why" href="bots.html"><span class="tr-lh"><b><span id="twLitName" data-bot-name>Zlarior</span> 50K</b><small>eval</small></span><h3 class="tw-word" id="twLitH">Wait.</h3><span class="tw-step">1 of 5</span><p class="tw-line">Checking the PC report…</p></a>
+          <a class="tw-why" href="bots.html"><span class="tr-lh"><b><span id="twLitName" data-bot-name>Zlarior</span> 50K</b><small>eval</small><span class="days"></span></span><h3 class="tw-word" id="twLitH">Wait.</h3><span class="tw-step">1 of 5</span><p class="tw-line">Checking the PC report…</p><span class="thin"></span></a>
           <a class="tw-money hud-panel" href="mffu.html" aria-label="Loading. Open the MFFU center."><span class="cell c0"><b class="tnum">—</b><small class="k"> to pass</small></span><span class="dot"> · </span><span class="cell c1"><b class="tnum">—</b><small class="k"> room</small></span><span class="tr-track is-none" aria-hidden="true"><i class="fill"></i><i class="pt"></i></span></a>
         </section>
         <section class="tw-bot tr-lane is-loading" data-tw="atlas" data-step="1" aria-labelledby="twAtlasH">
-          <a class="tw-why" href="bots.html"><span class="tr-lh"><b>ATLAS 25K</b><small>funded</small></span><h3 class="tw-word" id="twAtlasH">Wait.</h3><span class="tw-step">1 of 5</span><p class="tw-line">Checking the PC report…</p></a>
+          <a class="tw-why" href="bots.html"><span class="tr-lh"><b>ATLAS 25K</b><small>funded</small><span class="days"></span></span><h3 class="tw-word" id="twAtlasH">Wait.</h3><span class="tw-step">1 of 5</span><p class="tw-line">Checking the PC report…</p><span class="thin"></span></a>
           <a class="tw-money hud-panel" href="mffu.html" aria-label="Loading. Open the MFFU center."><span class="cell c0"><b class="tnum">—</b><small class="k"> profit</small></span><span class="dot"> · </span><span class="cell c1"><b class="tnum">—</b><small class="k"> to payout</small></span><span class="dot"> · </span><span class="cell c2"><b class="tnum">—</b><small class="k"> room</small></span><span class="tr-track is-none" aria-hidden="true"><i class="fill"></i><i class="pt"></i></span></a>
         </section>
       <div id="twOthers"></div>
     </div>
-    <p class="hs-quiet"><span id="trAsOf"></span> <span id="twAge">Checking the PC report…</span></p>
-    <p class="hs-quiet">MFFU sim and eval accounts: their $ are not cash. ATLAS counts from $0, like MFFU shows it.</p>
+    <details class="hs-fold tr-calfold" hidden>
+      <summary>7-day calendar<small>Last trades, last days</small></summary>
+      <p class="hs-quiet">MFFU closes an account after 7 days with no trade.</p>
+      <div class="tr-cal" id="trCal"></div>
+      <p class="hs-quiet" id="trNote" hidden></p>
+      <p class="hs-quiet"><span id="trSrc"></span> Now <span id="twClock" class="tnum"></span>.</p>
+    </details>
     <dl class="tw-foot">
       <div><dt>Today</dt><dd id="twToday" class="tnum">—</dd></div>
       <div><dt id="twYdayK">Yesterday</dt><dd id="twYday" class="tnum">—</dd></div>
       <div><dt>Bots</dt><dd id="twBots" data-lvl="wait">—</dd></div>
     </dl>
+    <div data-botlight style="min-height:44px"></div><!-- the bot light (botlight.js), as one quiet line -->
+    <p class="hs-quiet"><span id="trAsOf"></span> <span id="twAge">Checking the PC report…</span></p>
   </section>
 
   <section class="hs-sec" id="more" aria-labelledby="moreH">
@@ -131,6 +129,7 @@
         </nav>
       </details>
     </div>
+    <p class="hs-quiet tr-fine">MFFU sim and eval accounts: their $ are not cash. ATLAS counts from $0, like MFFU shows it.</p>
   </section>
 </main>
 
