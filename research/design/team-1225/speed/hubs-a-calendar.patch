@@ -1,0 +1,14 @@
+--- a/tools/web_public/renaissance/hubs/s_calendar.js
++++ b/tools/web_public/renaissance/hubs/s_calendar.js
+@@ -9,9 +9,9 @@
+ import { RoomEnvironment } from '../../olympus/three-addons/RoomEnvironment.js';
+ 
+ const R = 7, DAY = 86400e3;
++const ETP = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', weekday: 'short' });
+ function etParts(ms) {
+-  const p = {}; new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', weekday: 'short' })
+-    .formatToParts(new Date(ms)).forEach((x) => { p[x.type] = x.value; });
++  const p = {}; ETP.formatToParts(new Date(ms)).forEach((x) => { p[x.type] = x.value; });
+   return p;
+ }
+ /** the UTC time of an ET wall clock (DST-safe: two corrections) */
