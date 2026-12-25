@@ -61,7 +61,8 @@ export function createStage(el, cfg) {
       room = R.mount(cv, { slice: true, wake: false, onTap() {}, onReady: () => { if (room && room.slice) { el.setAttribute('data-live', ''); if (mini) mini.set('idle'); } else drop(); } });
       room.set(ROOMS[state] || state); if (name && room.read) room.read(name);
       cv.addEventListener('room:lost', drop); cv.addEventListener('webglcontextlost', drop);
-      if (cfg.root) import(cfg.root + 'renaissance/jarvis-screens.js').then((M) => M.screens()).then((L) => { if (room && L) room.screens(L); }).catch(() => { /* the machine alone */ });
+      // The monitors stay empty glass here: this small, their words land behind the title, and the Planner has no business on another page.
+      if (room.screens) room.screens([1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => ({ id: 'glass' + i, title: '', draw() {} })));
     } catch (_) { drop(); }
   }
   function drop() {                                                  // the small machine takes over in the same place
