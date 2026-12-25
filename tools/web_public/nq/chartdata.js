@@ -251,27 +251,35 @@
       if (e && e.status === 404) { L.state = 'old'; L.why = 'Your PC runs an older version. It updates itself.'; }
       else if (e && (e.status === 403 || e.status === 503)) { L.state = 'off'; L.why = 'Your PC refused. Double-click LIVE_LINK on it once.'; }
       else if (e && e.said) { L.state = 'nodata'; L.why = 'Your PC answers but has no NQ prices. Is NinjaTrader open?'; }
-      else { L.state = 'lost'; L.why = 'No answer from your PC. Check it is on, and Tailscale is on here.'; }
+      else if (!L.old) { L.state = 'lost'; L.why = 'No answer from your PC. Check it is on, and Tailscale is on here.'; }
+      if (!(e && (e.status || e.said)) && L.fails % 5 === 1) knock();
       emit('age');
       after('poll', L.state === 'old' || L.state === 'off' ? 60000 : L.okAt && now() - L.okAt < 20000 ? 1000 : RETRY[Math.min(L.fails - 1, RETRY.length - 1)], linkTurn);
+    }
+    /** a PC that answers but does not name this site (older version) looks the same as no PC: one blind request tells them apart */
+    function knock() {
+      var r = run;
+      Promise.resolve(net(L.url + '/api/health/ping', { mode: 'no-cors', cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' })).then(function () {
+        if (on && r === run && L.fails && L.url) { L.old = true; L.state = 'old'; L.why = 'Your PC answers, but runs an older version. It updates itself.'; emit('age'); }
+      }).catch(function () { L.old = false; });
     }
     /** the whole session + the newest bars, shown only when both are here (one picture, no jump) */
     function linkOpen() {
       var r = run; L.state = L.okAt ? L.state : 'connecting';
       return Promise.all([ask('/api/chartlink/bars'), ask('/api/chartlink/now')]).then(function (q) {
         if (!on || r !== run) return;
-        var H = q[0], N = q[1], all = merge(linkBars(H.bars), linkBars(N.bars)); if (!all.length || num(N.last_ms) == null) { var e = new Error('no bars'); e.said = true; throw e; }
+        var H = q[0], N = q[1], all = merge(merge(linkBars(H.bars), linkBars(isObj(H.fp) ? H.fp.rows : [])), linkBars(N.bars)); if (!all.length || num(N.last_ms) == null) { var e = new Error('no bars'); e.said = true; throw e; }
         var day = sessionOf(all[all.length - 1].t), prevDay = null, same = core && core.src === 'link' && core.day === day && L.sym === N.sym;
         all.forEach(function (b) { var d = sessionOf(b.t); if (d < day) prevDay = d; });
         var bars = all.filter(function (b) { return sessionOf(b.t) === day; }); if (same) bars = keepSame(core.bars, merge(core.bars, bars));
         heard(N);
         var c = { src: 'link', day: day, bars: bars, prev: all.filter(function (b) { return sessionOf(b.t) === prevDay; }), prevDay: prevDay, last: N.last, asOf: N.last_ms / 1000, trades: [], sym: N.sym };
         core = c; emit(same ? 'bar' : 'reset');
-        if (H.building && L.again < 8) { L.again++; after('again', 5000, function () { linkOpen().catch(function () { /* the poll tells */ }); }); } else L.again = 0;
+        if (H.building && L.again < 20) { L.again++; after('again', L.again < 3 ? 4000 : 10000, function () { linkOpen().catch(function () { /* the poll tells */ }); }); } else L.again = 0;
       });
     }
     function keepSame(old, fresh) { var m = {}; old.forEach(function (b) { m[b.t] = b; }); return fresh.map(function (b) { var o = m[b.t]; return o && o.v === b.v && o.c === b.c && o.h === b.h && o.l === b.l && !o.cells === !b.cells ? o : b; }); }
-    function heard(N) { L.epoch = N.epoch; L.n = N.n; L.sym = N.sym; L.okAt = now(); L.fails = 0; L.state = 'ok'; L.why = ''; }
+    function heard(N) { L.epoch = N.epoch; L.n = N.n; L.sym = N.sym; L.okAt = now(); L.fails = 0; L.old = false; L.state = 'ok'; L.why = ''; }
     /** the light answer: the last bars whole, their cells only where something traded since the last answer */
     function linkNow() {
       var r = run;

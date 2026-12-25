@@ -208,6 +208,18 @@ def strip(st: dict) -> dict:
             "paper": True, "rows": st["rows"], "what": "NQ footprint by 5-minute bar, today, from the PC's tick recorder (market data only)"}
 
 
+def chart_rows(st: dict) -> list:
+    """Every 5-minute bar of the day (all hours) for the phone chart (engine/chartlink): [t (true unix s), o, h, l, c, v, d, cells]."""
+    step, out = BUCKET_TICKS, []
+    for k in sorted(st["bars"], key=int):
+        B, cells = st["bars"][k], {}
+        for pk, (a, s, _u) in B["fp"].items():
+            x = cells.setdefault(int(pk) // step * step * TICK, [0, 0])
+            x[0] += a; x[1] += s
+        out.append([int(k), B["o"], B["h"] * TICK, B["l"] * TICK, B["c"], B["vol"], B["buy"] - B["sell"], [[c, *cells[c]] for c in sorted(cells)]])
+    return out
+
+
 def _write_json(path: str, obj) -> None:
     tmp = path + ".tmp"
     with open(tmp, "w", encoding="utf-8") as fh:
@@ -241,6 +253,7 @@ def build(nd: str | None = None, out_dir: str = OUT_DIR, now: float | None = Non
     out["built"] = now
     out["behind"] = os.path.getsize(path) > st["off"] + 1        # more to read: the next run catches up
     _write_json(fpp, out)
+    _write_json(os.path.join(out_dir, "chart.json"), {"behind": out["behind"], "day": day, "rows": chart_rows(st)})   # "behind" first: the route reads only the head
     return {"ok": True, "day": day, "added": n, "rows": st["rows"], "bars": len(out["bars"]), "behind": out["behind"]}
 
 
@@ -258,8 +271,8 @@ def _spawn(argv=None):
     return subprocess.Popen(argv, **kw)
 
 
-def kick(now: float | None = None, out_dir: str = OUT_DIR, spawn=None) -> bool:
-    """Start one build child when fp.json is older than REFRESH_S and no child is running. Never waits for it."""
+def kick(now: float | None = None, out_dir: str = OUT_DIR, spawn=None, refresh: float = REFRESH_S) -> bool:
+    """Start one build child when fp.json is older than `refresh` and no child is running. Never waits for it."""
     now = time.time() if now is None else now
     p = _P["proc"]
     if p is not None and p.poll() is None:
@@ -272,7 +285,7 @@ def kick(now: float | None = None, out_dir: str = OUT_DIR, spawn=None) -> bool:
             pass
     fpp = os.path.join(out_dir, "fp.json")
     try:
-        if now - os.path.getmtime(fpp) < REFRESH_S:
+        if now - os.path.getmtime(fpp) < refresh:
             return False
     except OSError:
         pass
