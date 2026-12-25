@@ -34,6 +34,9 @@ The real "up" rate was 47.7% (NQ 50.3%, crypto 45.0%).
 | H6 the same, guide reader | -$27 a trade | 0.79 |
 | H7 arguing both sides first helps (added before grading) | better by 0.0011 | 0.065 |
 
+The study's checker asked for the same p values clustered by pack (20 readers), the worse of the two to decide: H1 0.83, H2 0.70, H3 0.14, H4 0.83, H5 0.88, H6 0.84, H7 0.073
+(`packs.txt`, `tests.csv`). The request was read after grading, so it is a later check, not a rule fixed beforehand. Nothing changes.
+
 Verdict rule fixed beforehand: all 5 conditions needed, **0 of 5 met** (normal cases are worse than 50/50, upside-down ones a hair better, so condition 4 fails too).
 
 ## Where Claude is better, worse, overconfident
@@ -71,6 +74,8 @@ These are proposals for the lead; this lane changed no page and no tool.
   **Other lanes that use 09-11 or 09-14 should drop them too.**
 - Audit: 80 readers, every tool call listed in `audit.txt`, nobody opened anything outside their pack. The first audit run missed the 4th arm and flagged the harness's own
   hand-back call; the script was fixed after the answers were locked, no answer changed.
+- NQ cases of one day are at least 60 minutes apart, but a case can show bars in which another case of that day was decided. They never share a reader; errors are by day.
+- No year / upside-down side question was asked (x-blind failed on that): with no skill found there is nothing for recognition to explain. A future pass would need it.
 - H7 and its arm were added after 3 of the first 60 readers had answered, before any grading (`PREREG.md`). `describe.txt` was looked at after the verdict.
 
 ## Re-run

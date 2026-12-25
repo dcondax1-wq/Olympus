@@ -1,0 +1,8 @@
+test_id,family,p,n,effect
+a-reader-H1,a-reader beats 50/50,0.8293,600,-0.0015 Brier gain
+a-reader-H2,a-reader beats formula,0.7033,600,-0.0011 Brier gain
+a-reader-H3,a-reader guide helps,0.1394,600,+0.0012 Brier gain
+a-reader-H4,a-reader flow beats price only,0.8254,600,-0.0009 Brier gain
+a-reader-H5,a-reader NQ $ boldest 20% flow,0.8831,60,-29.7246 $ a trade
+a-reader-H6,a-reader NQ $ boldest 20% guide,0.8431,60,-26.6061 $ a trade
+a-reader-H7,a-reader arguing both sides helps,0.0729,600,+0.0011 Brier gain
