@@ -11,7 +11,7 @@ import { CONNECT, FIXIT } from './mods.js';               // the Phase 2/3 modul
 import { createNow, safe } from '../jarvis/now.js';
 import { createDesk } from './desk.js';
 import { createBrain } from './brain.js';
-import { createApps, APPS } from './apps.js';
+import { createApps } from './apps.js';
 import { createMemory, memoryOrder, shrinkPhoto, speechLines, draw, rich } from './extras.js';
 import BOTLIGHT from '../renaissance/botlight.js';         // the bot light's pure checks (its CommonJS face: no feed, no page code here)
 
@@ -27,7 +27,7 @@ let M = null, SNAP = null, KNOW = [], INDEX = null, HUBS = '', FIND = null;
 let sample = null, tts = null, dict = null, mcp = null, connect = null, fixit = null, nowQ = null, desk = null, apps = null, mem = null;
 let busy = false, ctl = null, lastQ = '', lastA = '', lastHow = '';
 const turns = [];                                          // this visit's chat: [{role, content, private?}] (last 3 exchanges; private = about his mail, notes or calendar)
-let photos = [], lastPrivate = false, lastShown = null;
+let photos = [];
 
 /* ------------------------------------------------------------------ small helpers */
 function text(el, s) { if (el) el.textContent = s == null ? '' : String(s); }
@@ -132,12 +132,12 @@ function drawNow() {
   }
   $('evw').hidden = !ev.children.length;
   const D = M.decisions || { n: 0 };
-  text($('dec'), D.n ? `${D.n} decision${D.n === 1 ? '' : 's'} wait for you on the Decisions page.` : 'No decisions are waiting for you.');
+  text($('dec'), D.n ? `${D.n} ${D.n === 1 ? 'decision waits' : 'decisions wait'} for you on the Decisions page.` : 'No decisions are waiting for you.');
 }
 
 /* ------------------------------------------------------------------ the answer card */
 function show(q, a, how, r) {
-  r = r || {}; $('ans').hidden = false; lastShown = r;
+  r = r || {}; $('ans').hidden = false;
   text($('aq'), q); rich($('aa'), a); lastHow = how; text($('ahow'), how);
   const s = $('asrc'); s.replaceChildren();
   const line = (label, parts) => { const d = document.createElement('div'), b = document.createElement('b'); b.textContent = label; d.append(b, ...parts); s.append(d); };
@@ -149,7 +149,7 @@ function show(q, a, how, r) {
   const V = $('viz'); V.replaceChildren(); if (r.visual) { try { V.append(draw(r.visual)); } catch (e) { V.replaceChildren(); } } V.hidden = !V.children.length;
   const F = $('follow'); F.replaceChildren(...arr(r.follow).map((t) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.q = t; b.textContent = t; return b; })); F.hidden = !F.children.length;
   trail(r.steps, false);
-  const priv = how === 'Private' || !!r.private; lastPrivate = priv;       // about Personal, mail, notes, calendar: never handed on, never kept
+  const priv = how === 'Private' || !!r.private;       // about Personal, mail, notes, calendar: never handed on, never kept
   $('speak').hidden = !tts || !a; $('deeper').hidden = !sample || !q || priv || !!r.hard || !!r.memory; $('copy').hidden = !a; $('send').hidden = !q || priv || !!r.memory;
   $('confirm').hidden = true;
 }
@@ -173,7 +173,8 @@ async function ask(q, opt) {
   $('q').value = ''; $('draft').hidden = true;
   const order = memoryOrder(q); if (order) return memoryAsk(q, order);
   const mine = apps ? apps.wants(q).length > 0 : false;
-  if (!hard && !opt.deep && !mine && !pics.length) {
+  const open = /\b(picture|chart|graph|draw|compare|search the web|online|google it)\b/i.test(q);       // these need the tools, not a ready line
+  if (!hard && !opt.deep && !mine && !open && !pics.length) {
     busy = true; let quick = null; try { quick = await quickAnswer(q); } finally { busy = false; }
     if (quick) {
       lastA = safe(quick.text); if (quick.how !== 'Private') { remember(q, lastA, quick.how); turns.push({ role: 'user', content: q }, { role: 'assistant', content: lastA }); while (turns.length > 6) turns.shift(); }
@@ -323,7 +324,6 @@ async function addPhotos(list) {
 }
 
 /* ------------------------------------------------------------------ voice: Claude's voice, a sentence at a time; dictation where the app has it */
-let soundOwned = false;
 function stopVoice() { try { if (tts) tts.stop().catch(() => {}); } catch (e) { /* ignore */ } }
 async function speak(t) {
   const L = speechLines(t); if (!tts || !L.length) return;
@@ -392,7 +392,7 @@ async function send() {
       return { ok: false, code, msg: e && e.message };
     }
   };
-  /* a page is only ever given the task starter (never send_message); an unclear outcome is not resent */
+  /* a page is only ever given the task starter, no way to message a chat directly; an unclear outcome is not resent */
   const r = CFG.trigger ? await tryTool('fire_trigger', { trigger_id: CFG.trigger, text: t.slice(0, 60000) }) : { ok: false, code: 'not_set' };
   if (r.ok) { text($('cmsg'), 'Sent: the check round started now with your request. Claude Code answers in its chat.'); return; }
   $('csend').disabled = false;
@@ -411,7 +411,7 @@ function hist() {
   for (const h of H.slice(0, 8)) {
     if (!h || typeof h.q !== 'string') continue;
     const li = document.createElement('li'), b = document.createElement('button'), s = document.createElement('span');
-    b.type = 'button'; b.textContent = h.q; s.textContent = `${h.how || ''} · ${String(h.a || '').slice(0, 160)}`;
+    b.type = 'button'; b.textContent = h.q; s.textContent = `${h.how || ''} · ${String(h.a || '').replace(/\*\*/g, '').replace(/^\s*[-#]+\s+/gm, '').replace(/\s+/g, ' ').slice(0, 160)}`;
     b.onclick = () => { if (busy) return; lastQ = h.q; lastA = h.a; show(h.q, h.a, h.how || 'Earlier', {}); $('ans').scrollIntoView({ block: 'nearest' }); };
     li.append(b, s); L.append(li);
   }
@@ -458,7 +458,7 @@ use('sample').then(async (s) => {
 use('tts').then(async (t) => {
   tts = t; if (!t) return; $('voicew').hidden = false; $('voiceno').hidden = true; if (lastA) $('speak').hidden = false;
   t.onState(({ state }) => { text($('speak'), state === 'idle' ? 'Read aloud' : 'Stop reading'); $('speak').dataset.on = state === 'idle' ? '' : '1'; });
-  if (t.soundButton) { $('sound').hidden = false; soundOwned = await t.soundButton($('sound')).catch(() => false); $('sound').hidden = !soundOwned; }   // iPhone, Safari: the app draws its own sound button there
+  if (t.soundButton) { $('sound').hidden = false; $('sound').hidden = !(await t.soundButton($('sound')).catch(() => false)); }   // iPhone, Safari: the app draws its own sound button there
 });
 use('mcp').then((m) => { mcp = m; if (!m) return; let st = null; try { st = window.localStorage; } catch (e) { /* none */ } apps = createApps({ mcp: m, storage: st || { getItem: () => null, setItem() {} }, onChange: drawApps, onDraft: openDraft }); return apps.look(); });
 Promise.all([use('db'), use('user')]).then(async ([db, user]) => {

@@ -440,7 +440,9 @@ def page(js, cfg):
     html = re.sub(r"/\*CFG\*/.*?/\*END CFG\*/", lambda m: c, html, count=1, flags=re.S)
     js = js.replace("</script", "<\\/script")
     assert "<!--BUNDLE-->" in html
-    return html.replace("<!--BUNDLE-->", f'<script type="module">\n{js}</script>')
+    head, body = html.replace("<!--BUNDLE-->", f'<script type="module">\n{js}</script>').split("</style>", 1)
+    return ('<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
+            + head + "</style></head><body>" + body + "\n</body></html>\n")      # a whole document: published as a file, nothing else says it is UTF-8
 
 
 def lines_json(rows):
