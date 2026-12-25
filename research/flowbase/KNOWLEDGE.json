@@ -4,14 +4,14 @@
   "claims": 472,
   "grades": {
    "A": 8,
-   "B": 147,
-   "C": 199,
-   "D": 118
+   "B": 145,
+   "C": 202,
+   "D": 117
   },
   "status": {
    "kept": 138,
-   "rejected": 139,
-   "waiting": 63,
+   "rejected": 138,
+   "waiting": 64,
    "known": 132
   },
   "lanes": {
@@ -28,7 +28,7 @@
    "library": 129,
    "m-futures": 24
   },
-  "corrected": 61,
+  "corrected": 67,
   "tests_run": 603,
   "tests_standing": 13,
   "tests_aside": 156
@@ -1174,41 +1174,6 @@
    "so_what": "Stops do push price; the push alone barely covers our cost",
    "money": "+0.7 bp is about $4 a micro before a $2.90 cost",
    "source": "https://doi.org/10.1016/j.jimonfin.2004.12.002",
-   "asof": "2026-12-25",
-   "lane": "k-papers"
-  },
-  {
-   "id": "k-papers-25",
-   "region": "clock",
-   "claim": "Noise-band trend on NQ (go with price once it leaves its usual zone for the hour) made money in all 7 years",
-   "grade": "B",
-   "status": "known",
-   "market": "NQ",
-   "n": null,
-   "effect": "+$10.26 a day per micro after costs, Sharpe 1.14, 2020 to Jul 2026, all in-sample",
-   "so_what": "Not a new lead: our own study of 2026-10-26 found the family real but not a prop strategy alone (27% winners, long losing runs). No new work now",
-   "money": "about $4 a day per micro after the usual fade; the paper's own drawdown is $3,406 a micro, more than a $2,000 loss limit",
-   "source": "https://doi.org/10.2139/ssrn.7609644",
-   "asof": "2026-12-25",
-   "lane": "k-papers",
-   "before": {
-    "so_what": "Not a new lead: we tested this family on 2026-10-26, real but not a prop strategy alone; no new test",
-    "money": "about $215 a month per micro; bad-case drawdown $3,406 per micro, above a $2,000 loss limit"
-   },
-   "corrected": "docs/TESTED_AND_REJECTED.md, diversifier search; our data after that study is only two months, too short to prove anything"
-  },
-  {
-   "id": "k-papers-26",
-   "region": "clock",
-   "claim": "The same noise-band idea lost money on SPY in the last year measured",
-   "grade": "B",
-   "status": "known",
-   "market": "stocks",
-   "n": null,
-   "effect": "Sharpe 1.28 in the first 15 months after publication, then -0.46 to Aug 2026",
-   "so_what": "Size it small and stop it on a written rule",
-   "money": "-8.1% from Sept 2025 to Aug 2026",
-   "source": "https://doi.org/10.2139/ssrn.7323419",
    "asof": "2026-12-25",
    "lane": "k-papers"
   },
@@ -3852,6 +3817,46 @@
    "lane": "k-ai"
   },
   {
+   "id": "k-papers-25",
+   "region": "clock",
+   "claim": "Noise-band trend on NQ (go with price once it leaves its usual zone for the hour) made money in all 7 years",
+   "grade": "C",
+   "status": "known",
+   "market": "NQ",
+   "n": null,
+   "effect": "+$10.26 a day per micro after costs, Sharpe 1.14, 2020 to Jul 2026, all in-sample",
+   "so_what": "Not a new lead: our own study of 2026-10-26 found the family real but not a prop strategy alone (27% winners, long losing runs). No new work now",
+   "money": "about $4 a day per micro after the usual fade; the paper's own drawdown is $3,406 a micro, more than a $2,000 loss limit",
+   "source": "https://doi.org/10.2139/ssrn.7609644",
+   "asof": "2026-12-25",
+   "lane": "k-papers",
+   "before": {
+    "so_what": "Not a new lead: we tested this family on 2026-10-26, real but not a prop strategy alone; no new test",
+    "money": "about $215 a month per micro; bad-case drawdown $3,406 per micro, above a $2,000 loss limit",
+    "grade": "B"
+   },
+   "corrected": "docs/TESTED_AND_REJECTED.md, diversifier search; our data after that study is only two months, too short to prove anything"
+  },
+  {
+   "id": "k-papers-26",
+   "region": "clock",
+   "claim": "The same noise-band idea lost money on SPY in the last year measured",
+   "grade": "C",
+   "status": "known",
+   "market": "stocks",
+   "n": null,
+   "effect": "Sharpe 1.28 in the first 15 months after publication, then -0.46 to Aug 2026",
+   "so_what": "Size it small and stop it on a written rule",
+   "money": "-8.1% from Sept 2025 to Aug 2026",
+   "source": "https://doi.org/10.2139/ssrn.7323419",
+   "asof": "2026-12-25",
+   "lane": "k-papers",
+   "before": {
+    "grade": "B"
+   },
+   "corrected": "one 2026 working paper, only its public abstract was read; I could not open the source to check the numbers"
+  },
+  {
    "id": "k-pros-26",
    "region": "risk",
    "claim": "A stock desk risks 80, 30, 15 or 5% of the day's limit by setup grade",
@@ -4469,11 +4474,16 @@
    "market": "NQ",
    "n": 10000,
    "effect": "+$1,490 an account on average, 39.7% lose, simulated; halves differ a lot",
-   "so_what": "Run it with our own firm's rules and fees before believing it",
-   "money": "+$1,490 an account in the paper, not our firm",
+   "so_what": "Do not count on it: with no edge about 9 in 10 of our Builder 50K accounts would lose the fee",
+   "money": "+$1,490 an account in the paper, not our firm; under our Builder 50K rules a no-edge trader cannot average more than about +$550 before trading costs",
    "source": "https://doi.org/10.2139/ssrn.7514219",
    "asof": "2026-12-25",
-   "lane": "k-papers"
+   "lane": "k-papers",
+   "before": {
+    "money": "+$1,490 an account in the paper, not our firm",
+    "so_what": "Run it with our own firm's rules and fees before believing it"
+   },
+   "corrected": "own check with our firm's rules: 40% pass at best x $2,000 at risk x 80% split - $91.80; with $23 a day in costs my simulation gives -$76 to +$457, 85-99% lose the fee"
   },
   {
    "id": "b-stops-05",
@@ -4565,6 +4575,26 @@
    "source": "research/flowbase/d-leadlag/bars.json",
    "asof": "2026-12-25",
    "lane": "d-leadlag"
+  },
+  {
+   "id": "k-papers-35",
+   "region": "options",
+   "claim": "Frozen dealer-gamma rules on SPY failed their own pass mark in both test windows",
+   "grade": "C",
+   "status": "waiting",
+   "market": "stocks",
+   "n": 99,
+   "effect": "same 34 events: +$3,627 without a stop, -$606 with one",
+   "so_what": "Gamma says when to look, not what to buy",
+   "money": "no gamma subscription",
+   "source": "https://doi.org/10.2139/ssrn.7782238",
+   "asof": "2026-12-25",
+   "lane": "k-papers",
+   "before": {
+    "grade": "D",
+    "status": "rejected"
+   },
+   "corrected": "34 events from one 2026 working paper, abstract only: small losing samples are waiting, not false"
   },
   {
    "id": "library-011",
@@ -4847,11 +4877,15 @@
    "market": "china",
    "n": 700,
    "effect": "+0.3 bp net",
-   "so_what": "Weak lead: too few index trades (5) to say anything there",
+   "so_what": "No lead yet: p 0.12, and it is first of 22 only on commodities",
    "money": null,
    "source": "research/flowbase/m-futures/rules.csv",
    "asof": "2026-12-25",
-   "lane": "m-futures"
+   "lane": "m-futures",
+   "before": {
+    "so_what": "Weak lead: too few index trades (5) to say anything there"
+   },
+   "corrected": "the best of 22 rules looks good by luck alone"
   },
   {
    "id": "b-stops-25",
@@ -4877,11 +4911,15 @@
    "market": "china",
    "n": 608,
    "effect": "PF 1.04 after costs index, 0.75 commodities",
-   "so_what": "A lead at most: may be one of the few rules judged on the NQ year, with no change",
+   "so_what": "At chance for 43 tests, and the rank did not carry from index to commodities: no reason of its own to spend an NQ slot on S03",
    "money": null,
    "source": "research/flowbase/m-futures/rules.csv",
    "asof": "2026-12-25",
-   "lane": "m-futures"
+   "lane": "m-futures",
+   "before": {
+    "so_what": "A lead at most: may be one of the few rules judged on the NQ year, with no change"
+   },
+   "corrected": "best raw p 0.02 of 43 tests, where about one is expected by luck; PF 0.75 in commodities, second half 0 after costs"
   },
   {
    "id": "k-ai-02",
@@ -6098,21 +6136,6 @@
    "source": "research/day-1215-flow/PLAYBOOK.md",
    "asof": "2026-12-15",
    "lane": "library"
-  },
-  {
-   "id": "k-papers-35",
-   "region": "options",
-   "claim": "Frozen dealer-gamma rules on SPY failed their own pass mark in both test windows",
-   "grade": "D",
-   "status": "rejected",
-   "market": "stocks",
-   "n": 99,
-   "effect": "same 34 events: +$3,627 without a stop, -$606 with one",
-   "so_what": "Gamma says when to look, not what to buy",
-   "money": "no gamma subscription",
-   "source": "https://doi.org/10.2139/ssrn.7782238",
-   "asof": "2026-12-25",
-   "lane": "k-papers"
   },
   {
    "id": "library-023",
