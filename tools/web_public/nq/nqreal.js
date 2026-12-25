@@ -4,6 +4,7 @@
 //   window.NQ_REAL.ready -> a promise, true once the board and hqcore are in ('nq:real' fires too)
 //   window.NQ_REAL.of(lite) -> the post to show (the same object when it is real, or when nothing better is known)
 //   window.NQ_REAL.last      -> the time of that last real report while it is on screen, else null
+//   window.NQ_REAL.on        -> true while the PC reports (last 20 min) with its bot stopped
 //   window.NQ_REAL.date(t)  -> "Wed Dec 23"
 (function () {
   'use strict';
@@ -18,7 +19,8 @@
   });
   function swap(lite) {
     var L = window.HQ_CORE.realPost(lite, board, null, Date.now() / 1000), T = window.NQ_REAL;
-    if (L === lite || !L) { T.last = null; return L; }
+    if (L === lite || !L) { T.last = null; T.on = false; return L; }
+    T.on = !!(lite && lite.reporter && Date.now() / 1000 - lite.reporter.t < 1200);   // the PC itself is talking, only its bot is stopped
     delete L.pr;                                                          // the paper book's own payout rows and positions
     var g = L.pc && L.pc.glance; if (g && Array.isArray(g.bots)) g.bots.forEach(function (b) { if (b) delete b.pos; });
     if (!L.ar && !g) L.ar = { lit: [0, 0], atlas: [0, 0] };               // no post at all: the two bots are off
@@ -26,7 +28,7 @@
     return L;
   }
   window.NQ_REAL = {
-    ready: ready, last: null,
+    ready: ready, last: null, on: false,
     of: function (lite) { try { return board && window.HQ_CORE ? swap(lite) : lite; } catch (e) { return lite; } },
     date: function (t) { return new Date(t * 1000).toLocaleDateString('en-US', { timeZone: 'America/New_York', weekday: 'short', month: 'short', day: 'numeric' }).replace(',', ''); },
   };

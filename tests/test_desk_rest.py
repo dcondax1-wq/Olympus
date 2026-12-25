@@ -30,8 +30,8 @@ vm.runInThisContext(fs.readFileSync(W + '/nq/nqreal.js', 'utf8'));
 const R = window.NQ_REAL, bal = (L) => L.accounts.map((a) => a.eval.balance);
 const post = (running, adapter) => ({ t: now, pc: { running, adapter }, pr: { a: [{ ps: 2988 }] }, accounts: [{ id: 'mffu50k_eval', live: true, eval: { balance: 50012 } }] });
 const live = post(true, 'ninjatrader');
-R.ready.then(() => { const p = R.of(post(false, 'paper')), last = R.last, none = R.of(null), l = R.of(live);
-  console.log(JSON.stringify({ paper: bal(p), pr: 'pr' in p, last: last === board.accounts[0].src_t, none: bal(none), live: l === live, off: R.last })); });
+R.ready.then(() => { const pp = post(false, 'paper'); pp.reporter = { t: now - 60 }; const p = R.of(pp), on = R.on, last = R.last, none = R.of(null), quiet = R.on, l = R.of(live);
+  console.log(JSON.stringify({ paper: bal(p), pr: 'pr' in p, last: last === board.accounts[0].src_t, none: bal(none), live: l === live, off: R.last, on, quiet })); });
 """
 bad = 0
 def check(n, ok, got=""):
@@ -55,7 +55,7 @@ def main():
     r = subprocess.run([node, "-e", REAL, W], capture_output=True, text=True, encoding="utf-8", timeout=60)
     if r.returncode: print(r.stderr[-1500:]); return 1
     m = json.loads(r.stdout)
-    check("money: a stopped bot's paper balance and payout rows never show, the last real report does, with its time", m["paper"] == [51000] and not m["pr"] and m["last"], m)
+    check("money: a stopped bot's paper balance and payout rows never show, the last real report does, with its time", m["paper"] == [51000] and not m["pr"] and m["last"] and m["on"] is True and m["quiet"] is False, m)
     check("money: no post at all reads the last real report; a live bot's post is passed through", m["none"] == [51000] and m["live"] and m["off"] is None, m)
     print(f"{10 - bad}/10 passed"); return 1 if bad else 0
 if __name__ == "__main__": sys.exit(main())
