@@ -74,6 +74,7 @@ AREAS["jarvis"].append("jarvis_fx")  # owner 2026-11-20 "3D, effects, no gold": 
 AREAS["jarvis"].append("jarvis_money_answers")  # lead QA 2026-11-21: the 60 money questions, live + PC-silent
 AREAS["jarvis"].append("jarvis_daytruth")       # h7-voice 2026-12-02: "how did we do today" = NinjaTrader's numbers (bots.js ntDay + Siri shortcut)
 AREAS["jarvis"].append("jarvis_hud")      # night-jarvis 2026-12-13: the HUD (core, rings, live arcs) on /jarvis/ and the JARVIS tab, reduced motion, ?q=
+AREAS["jarvis"].append("jarvis_30")   # team wave 12-25 (t-jarvis): 30 likely questions answered while the PC is off
 AREAS["jarvis"].append("jarvis_answers")  # night-jarvis 2026-12-13: the 189-question bank (both pages, the exact number + an Open <page> link, >= 95%)
 AREAS["olympus"].append("pulse")         # day-arenas 2026-11-20: the shared prop-trader cards in the main apps (olympus/pulse.js), CLS 0, light + dark
 AREAS["olympus"].append("no_greek_theme")  # day-skin-shell 2026-12-15: no Greek serif / ornaments / purple on the owner's pages (static, seconds)
