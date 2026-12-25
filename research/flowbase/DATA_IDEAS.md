@@ -42,5 +42,7 @@ The year on the PC has about 265 sessions. A rule with a true profit factor of 1
 
 If he ever wants to pay: Sierra Chart, one month from $26, documents NQ trades with buy and sell volume since 2011. Ask them about export first.
 
+**Also off limits:** the free closing-imbalance posts on public Telegram pages. They open without a login, but Telegram's terms (telegram.org/tos/content-licensing) forbid collecting them. Lane d-close started, read the terms, stopped, and deleted everything before any price test. There is no long free history of the 15:50 imbalance.
+
 ## Free and worth recording from now on
 Every fill of our own bots with bid and ask at that moment: the only true record of what trading costs us (bot code, so the lead decides).
