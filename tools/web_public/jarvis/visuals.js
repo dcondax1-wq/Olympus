@@ -214,10 +214,11 @@ export function createVisuals(sources) {
   G.today = async (T, want) => { const W = await world(); if (want === 'steps') return G.next(); return (await marksOf(W.today, W)).marks.length ? dayPic(W.today) : G.next(); };
   G.clocks = async (T, want) => {
     const W = await world(), rx = arr(T.ks).length === 1 ? { zlarior: /50K/i, atlas: /ATLAS/i, fresh25: /^(?!Rapid).*#2/i, rapid1: /^Rapid(?!.*#2)/i, rapid2: /^Rapid.*#2/i }[T.ks[0]] : null;
-    const L = W.clock.filter((c) => YMD.test(c.date)).map((c) => ({ ...c, names: rx ? c.names.filter((n) => rx.test(n)) : c.names })).filter((c) => c.names.length); if (!L.length) return null;
+    const day0 = (c) => { if (YMD.test(c.date)) return c.date; for (let i = 0; i < 15; i++) { const d = etDay(now() + i * 864e5); if (dayName(d) === c.day) return d; } return ''; };      // the plan's own words carry a day name only
+    const L = W.clock.map((c) => ({ ...c, date: day0(c) })).filter((c) => c.date).map((c) => ({ ...c, names: rx ? c.names.filter((n) => rx.test(n)) : c.names })).filter((c) => c.names.length); if (!L.length) return null;
     if (want === 'day') return dayPic(L[0].date);
     const R = obj(await get('nq/week_review.json'));
-    return V('steps', 'Last day to trade before MFFU can close it', '', { items: L.map((c) => ({ t: `${c.day}: ${c.names.join(', ')}`, done: false })) }, reviewFrom(R));
+    return V('steps', 'Last day to trade before MFFU can close it', '', { items: L.map((c) => ({ t: `${c.day}: ${c.names.join(', ')}`, done: false })) }, arr(R.weeks).some((x) => isObj(x) && arr(x.clock).length) ? reviewFrom(R) : goalsFrom(W));
   };
 
   /* ---------------------------------------------------------------- the Planner: this phone only */
