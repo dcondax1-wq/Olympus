@@ -1,7 +1,7 @@
 {
  "v": 1,
  "title": "ZEUS this week",
- "built": "2026-12-24 19:01 ET",
+ "built": "2026-12-24 22:13 ET",
  "built_by": "tools/weekly_review.py",
  "week": {
   "from": "2026-12-21",
@@ -10,7 +10,7 @@
   "complete": false,
   "sessions_done": 4
  },
- "pc": "PC last reported Dec 24 16:33 ET",
+ "pc": "PC last reported Dec 24 22:02 ET",
  "accounts": [
   {
    "key": "zlarior",
@@ -18,7 +18,7 @@
    "plan": "MFFU Builder 50K",
    "stage": "eval",
    "end": null,
-   "src": "PC board, Dec 24 16:05 ET",
+   "src": "PC board, Dec 24 21:17 ET",
    "room": null,
    "to_pass": null,
    "trades": 0,
@@ -42,7 +42,7 @@
    "plan": "MFFU Builder 25K (funded)",
    "stage": "PASSED",
    "end": 26946.0,
-   "src": "PC board, Dec 24 16:05 ET",
+   "src": "PC board, Dec 24 21:17 ET",
    "room": null,
    "to_pass": 0.0,
    "trades": 0,
@@ -67,7 +67,7 @@
    "plan": "MFFU Rapid EOD 25K",
    "stage": "eval",
    "end": null,
-   "src": "PC board, Dec 24 16:05 ET",
+   "src": "PC board, Dec 24 21:17 ET",
    "room": null,
    "to_pass": null,
    "trades": 0,
@@ -91,7 +91,7 @@
    "plan": "MFFU Rapid EOD 25K",
    "stage": "eval",
    "end": null,
-   "src": "PC board, Dec 24 16:05 ET",
+   "src": "PC board, Dec 24 21:17 ET",
    "room": null,
    "to_pass": null,
    "trades": 0,
@@ -115,7 +115,7 @@
    "plan": "MFFU Builder 25K",
    "stage": "eval",
    "end": null,
-   "src": "PC board, Dec 24 16:05 ET",
+   "src": "PC board, Dec 24 21:17 ET",
    "room": 457.0,
    "to_pass": null,
    "trades": 2,
@@ -189,14 +189,14 @@
  "changes": {
   "n": 200,
   "items": [
+   "pc_feed: back under the size budget",
    "site data: rebuilt for this ship, hidden bots out of the public copies (tools/ship.py)",
    "vault: rebuilt for this landing (tools/obsidian_brain.py)",
-   "Goals page: January odds from the bot's own size functions, with the chance to lose the account",
-   "Site data as published 17:25 ET; clock times in tonight's notes corrected",
-   "Goals odds use each account's real size; ATLAS too-big-trade test + card; workflows card; ZEUS...",
-   "s-size-live: test plan written before the run (ATLAS funded, 1 contract too big)",
-   "Kalshi cloud paper: 2026-12-24 (27 live-leg bets +$12.39; all legs 46 bets +$2.17)",
-   "Site data as published 15:47 ET"
+   "Team wave 12-25 landed: a stopped bot's paper money never reaches a page, Home counts every...",
+   "Hubs nightly 12-24 landed: phone cache tag v413",
+   "Hubs nightly 2026-12-24: rebuild 7 hubs (12-23 not gradable yet)",
+   "Test: the market globe is measured where it now sits on the page",
+   "Button robot: final list, 0 dead buttons on the merge"
   ]
  },
  "next": {
@@ -401,12 +401,10 @@
    "src": "Decide card"
   }
  ],
- "missing": [
-  "PC live numbers: last report Dec 24 16:33 ET (2 h ago)"
- ],
+ "missing": [],
  "sources": {
   "trades": "PC status post",
   "plan_updated": "2026-12-18",
-  "board_pc": "Dec 24 16:33 ET"
+  "board_pc": "Dec 24 22:02 ET"
  }
 }

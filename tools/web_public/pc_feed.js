@@ -286,9 +286,8 @@
   }
   const absUrl = (u) => { try { return new URL(u, document.baseURI).href; } catch (e) { return String(u); } };
 
-  // each caller in its own task (no long task of all re-draws)
   // a STOPPED bot posts its PAPER twin's money: swap in the last REAL report (hqcore.js realPost), else blank
-  const paperPost = (j) => isObj(j) && isObj(j.pc) && (j.pc.running === false || String(j.pc.adapter || '').toLowerCase() === 'paper');
+  const paperPost = (j) => isObj(j) && isObj(j.pc) && (j.pc.running === false || /^paper$/i.test(j.pc.adapter));
   async function realMoney(j, feedUrl, f) {
     if (!paperPost(j) || j.last_report_t !== undefined) return j;
     let out = null;
