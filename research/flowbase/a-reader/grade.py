@@ -102,6 +102,8 @@ if __name__ == "__main__":
         T["H3 the guide makes it better"] = cl(b["flow"] - b["guide"], d); T["H6 NQ $ on the 20% most confident, guide reader"] = out["arms"]["guide"]["NQ"]["top20"]["usd"]
     if "price" in P and "flow" in P:
         T["H4 seeing flow beats price only"] = cl(b["price"] - b["flow"], d)
+    if "slow" in P and "flow" in P:
+        T["H7 arguing both sides first makes it better"] = cl(b["flow"] - b["slow"], d)
     out["tests"] = T
     json.dump(out, open(sys.argv[sys.argv.index("--out") + 1] if "--out" in sys.argv else os.path.join(HERE, "results.json"), "w"), indent=1)
     for k, v in T.items(): print(f"{k}: {v['mean']:+.4f} [{v['lo']:+.4f}, {v['hi']:+.4f}] p {v['p'] if v['p'] is not None else float('nan'):.3f} n {v['n']}")

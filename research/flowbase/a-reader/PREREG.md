@@ -44,3 +44,9 @@ Everything else is description and rescues nothing.
 Anything else = "not shown". The guide "helps" = H3 p < 0.05 AND the AUC does not fall; a better Brier with the same AUC only means "less overconfident", and is said so.
 What this can see: 600 cases find a hit rate of about 55% four times in five; the 60 NQ cases of H5 only a very large edge (about 66% right).
 A pass would only earn a forward paper test, never a live change.
+
+## Added after 3 of the 60 readers had answered, before anything was graded (key still locked)
+The readers answer 30 cases in about 15 seconds: a glance. So that a "no" is not only a no to glancing, a 4th arm **slow**: the flow cases, no guide, but for every case the
+reader first writes the best case for up, the best case for down and which is stronger, then the number (`prompts.py`). 20 fresh readers, run last.
+H7 (7th test): slow beats flow on the Brier score (paired, all 600). The verdict rule above stays on the flow reader; if only the slow reader meets it, the result is "only when arguing
+both sides, needs a repeat".
