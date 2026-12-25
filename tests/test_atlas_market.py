@@ -1,4 +1,4 @@
-"""ATLAS Research, market lane: the session table cannot look ahead, the calendar is right, outputs are sane. No network, < 60 s.
+"""Deep Field, market lane: the session table cannot look ahead, the calendar is right, outputs are sane. No network, < 60 s.
 
     python -X utf8 tests/test_atlas_market.py
 """
@@ -220,6 +220,7 @@ class Files(unittest.TestCase):
         for n in ("regimes", "similar", "unknown", "briefing", "datacenter", "sessions"):
             with open(os.path.join(OUT, n + ".json"), encoding="utf-8") as f:
                 t = f.read()
+            self.assertNotIn("ATLAS", t, "the app is called Deep Field; ATLAS is the trading bot")
             self.assertNotIn("NaN", t)
             self.assertNotIn("\u2014", t, "plain punctuation only")
 

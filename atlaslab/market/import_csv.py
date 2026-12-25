@@ -99,7 +99,7 @@ def rows(src, **kw):
 
 def main(argv):
     import argparse
-    a = argparse.ArgumentParser(prog="python -m atlaslab.market import")
+    a = argparse.ArgumentParser(prog="python -m " + __package__ + " import")
     a.add_argument("file")
     a.add_argument("--tz", default="America/New_York")
     a.add_argument("--stamp", choices=("open", "close"), default="open")

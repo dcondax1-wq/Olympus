@@ -136,8 +136,8 @@ def run(rows, next_day):
                  + (f" Release days with a small bar, worth a look: {', '.join(odd)}." if odd else ""))]
     if rc:
         glob.append(dict(name="Contract rolls", ok=rc["within_1_tick"] > .999, text=f"{len(rolls)} rolls. Taking the gaps out gives the real contract price within one tick on {rc['within_1_tick'] * 100:.2f}% of {rc['bars']:,} bars; the largest difference is {rc['worst']} points."))
-    glob += [dict(name="Daylight saving", ok=True, text="Bars are stored in UTC and read in New York time; tests/test_atlas_market.py checks the 09:30 volume burst on both sides of clock changes."),
-             dict(name="No look-ahead", ok=True, text="tests/test_atlas_market.py scrambles every bar and daily value after the decision time and requires every earlier fact to stay the same to the digit.")]
+    glob += [dict(name="Daylight saving", ok=True, text="Bars are stored in UTC and read in New York time; the automatic checks look for the 09:30 volume burst on both sides of clock changes."),
+             dict(name="No look-ahead", ok=True, text="The automatic check scrambles every bar and daily value after the decision time and requires every earlier fact to stay the same to the digit.")]
     full = [r for r in rows if r["ret_pts"] is not None]
     hol = [dict(date=d.isoformat(), name=n) for y in (today.year, today.year + 1) for d, n in sorted(cal.holidays(y).items()) if today <= d <= today + dt.timedelta(days=60)]
     seams = [dict(date="2026-10-16", text="After this day the bars come from the PC's MNQ chart: same prices, but volume is MNQ volume (about 5.5 times NQ's per bar). Volume facts restart there and are never compared across."),
@@ -147,4 +147,4 @@ def run(rows, next_day):
                 next_session=next_day.isoformat(), sources=src, checks=glob, seams=seams, holidays=hol,
                 contract=dict(symbol="NQ", name="E-mini Nasdaq-100 futures", exchange="CME", point_usd=20, tick=.25, tick_usd=5, micro=dict(symbol="MNQ", point_usd=2, tick_usd=.5), hours="Sunday 18:00 to Friday 17:00 ET, closed 17:00-18:00 every day",
                               cash="09:30 to 16:00 ET, 13:00 on early closes", expiry="third Friday of Mar, Jun, Sep, Dec"), not_connected=[dict(id=i, name=n, needs=w) for i, n, w in WANTED],
-                importer=dict(how="python -m atlaslab.market import bars.csv --out rows.json", accepts="1-minute or 5-minute bars, any of: epoch seconds or milliseconds, ISO times with or without a zone, separate date and time columns"))
+                importer=dict(how=f"python -m {cal.PKG}.market import bars.csv --out rows.json", accepts="1-minute or 5-minute bars, any of: epoch seconds or milliseconds, ISO times with or without a zone, separate date and time columns"))

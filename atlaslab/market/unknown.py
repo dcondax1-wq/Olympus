@@ -491,7 +491,7 @@ def run(rows, parts):
     dirs = sc["by_kind"]["direction"]
     head = (f"{sc['tried']:,} relationships were tried on 2021-10 to 2024-12. {sc['cuts_passed']} passed the false-discovery test ({sc['passed']} once near-copies are merged) and {sc['confirmed']} of those {sc['passed']} held again on 2025-01 to 2026-06. "
             f"About direction: {dirs['confirmed']} of {dirs['tried']} held. {sum(t['why'] is None and t['status'] == 'confirmed pattern' for t in sc['items'])} confirmed patterns have no known explanation.")
-    return dict(v=1, at=S.now(), kind="tested", source="tools/web_public/atlaslab/data/sessions.json", headline=head, counts=dict(tried=sc["tried"], passed=sc["passed"], confirmed=sc["confirmed"], all_tests=counted, by_kind=sc["by_kind"]),
+    return dict(v=1, at=S.now(), kind="tested", source=f"{cal.APP} session table (sessions.json)", headline=head, counts=dict(tried=sc["tried"], passed=sc["passed"], confirmed=sc["confirmed"], all_tests=counted, by_kind=sc["by_kind"]),
                 rules=[l.strip()[2:] for l in __doc__.splitlines() if l.strip().startswith("* ")],
                 legend={"confirmed pattern": "real in two separate periods after counting every try; not a trade by itself", "unconfirmed": "passed once, the second period leans the same way but does not prove it",
                         "faded": "passed once, gone in the second period", "passes this test only": "beats a coin flip after the count, but other tests or earlier work disagree", "unexplained": "unusual, no explanation yet, not an edge", "weak": "looks good alone, fails once every try is counted", "no edge": "nothing beyond luck"},

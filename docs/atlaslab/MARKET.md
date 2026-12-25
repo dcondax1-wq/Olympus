@@ -1,4 +1,4 @@
-# ATLAS Research, the market side (`atlaslab/market/`)
+# Deep Field, the market side (`atlaslab/market/`)
 
 `python -m atlaslab.market` rebuilds everything below in about 13 seconds. numpy + pandas only, no network, no keys.
 All files sit in `tools/web_public/atlaslab/data/`. Every file has `v`, `at` (ET), and where it makes sense `kind` and `source`.

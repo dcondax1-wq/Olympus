@@ -9,6 +9,8 @@ import os
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 D = dt.date
 ONE = dt.timedelta(days=1)
+APP = "Deep Field"                       # the name on screen; "ATLAS" is only ever the trading bot
+PKG = __name__.split(".")[0]             # the one place the folder name comes from: rename the package and every path below follows
 
 # BLS release days before the repo's calendar starts (Oct 2023). Typed from memory of the public BLS schedule and then checked
 # against the data: health.py measures the 08:30 bar on each of these days against ordinary days.

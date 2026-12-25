@@ -21,7 +21,7 @@ from . import cal
 
 ROOT = cal.ROOT
 DATA = os.path.join(ROOT, "data")
-OUT = os.path.join(ROOT, "tools", "web_public", "atlaslab", "data")
+OUT = os.path.join(ROOT, "tools", "web_public", cal.PKG, "data")
 VOL_SEAM = dt.date(2026, 10, 16)      # after this day the file holds MNQ volume (data/SEAMS.md): never compared across
 T = lambda hh, mm=0: ((hh * 60 + mm) - 1080) % 1440      # minutes since 18:00 ET
 O930, O1000, O1030, NOON, C1600, C1700 = T(9, 30), T(10), T(10, 30), T(12), T(16), T(17)
