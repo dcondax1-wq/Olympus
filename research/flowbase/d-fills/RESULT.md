@@ -3,7 +3,7 @@
 **In plain words.** Our tests are a little too kind, but not dangerously. On a real MNQ day a small market order (1 or 2 micros) costs about what we
 assume plus half a tick in London. The gap grows with size: 10 micros pay about 2.6 ticks a side in London, 40 micros 5.6, where our tests say 1.
 Stops are the larger leak: the typical stop fills 1 tick past its price, but the average is 1 to 4 ticks, because a few sudden jumps cost 40 to 100.
-In money, at the sizes in our 2026 trade lists: **LIT really costs about $100 to $140 a month more than its test says, ATLAS about $30 to $70**, roughly
+In money, at the sizes in our 2026 trade lists: **LIT really costs about $100 to $140 a month more than its test says, ATLAS about $30 to $70** (forecast from one day, before any cost of sending late), roughly
 2-3% and 1-2% of what those tests made in 2026. **No entry type saves real money.** A limit order looked $6 to $26 a month cheaper on random entries, but
 the saving is not there on the MNQ day when we enter with the last bar, as our bots do, and on our own trades limits lost $224-383 a month (s-fills)
 because they miss the runners. **Keep market entries, stop-market stops and limit targets. Keep size small: under 5 micros costs hardly matter.**
@@ -25,8 +25,18 @@ MFFU evals and sim-funded accounts are filled by a simulator, not by this queue;
 
 - The median spread was 3 ticks in London and 2 in New York on MNQ (4 and 2-3 on NQ), not 1. The book is thin: about 5 micros in total at the two best prices.
 - The first 3 seconds of a minute are no dearer than the rest (1.33 vs 1.31 ticks; 1.38 at a 5-minute open).
-- **Being late costs nothing on average, only luck.** Against "first trade of the minute + 1 tick", an order 0.25 s or 15 s late paid the same +0.3 ticks on MNQ (+1.0
-  on NQ). The scatter grows: in London about 5 ticks at 0.25 s, 13 at 2.75 s (roughly our bot's delay), 28 at 15 s. A faster bot buys steadier fills, not cheaper ones.
+- **Being late: more luck, and maybe a real cost.** (Corrected 14:45 ET: a first version said "costs nothing on average". That average mixes buys and sells at the same minute, so price
+  moves cancel by construction. It proves nothing about our signals.) Entering with the last 5-minute bar, against "first trade of the minute + 1 tick":
+
+| order arrives after | 0.25 s | 2.75 s | 5 s | 15 s |
+|---|---|---|---|---|
+| MNQ day | +0.3 (-0.7 to 1.2) | -0.1 (-2.8 to 2.7) | +0.1 (-2.6 to 3.2) | **+5.9 (0.2 to 11.9)** |
+| NQ day | +1.6 | +1.3 | +0.7 | +0.8 (-1.7 to 3.0) |
+| scatter in London, MNQ (1 sd) | 5 | 13 | 17 | 28 |
+
+- **Against our 29 live ATLAS fills** (sent 3-15 s after the open, s-fills): they were a median +6.5 ticks in London, +4 per signal over 10 signals, and 0 over all fills. The book explains about
+  0.5 of that. The rest is price moving in those seconds: with a scatter of 13 to 28 ticks, 10 signals cannot tell +4 from 0. If every ATLAS trade slipped like its London ones
+  (4.7 to 6.5 ticks) that would be **about $120-170 a month** in place of the $22 entry part below. Not proven, but the seconds are where it would be.
 
 ## 2. Limit orders (joining the back of the queue at the best price)
 | | filled in 10 s | in 60 s | in 15 min | typical wait |
@@ -63,7 +73,9 @@ MNQ day; "at once" = the book in the instant after the trigger, "5 ms" = five th
 - **Targets are safe:** of about 4,600 resting targets that were touched, 99.9-100% of 1-20 micro orders filled, 98% (1 micro) and 88% (10 micros) within a second. Agrees with `exitreal-2026-11-26`.
 
 ## 4. The money (2026 trade lists, Jan 2 - Oct 14; LIT 12.6 and ATLAS 16.8 trades a month)
-Extra $ a month beyond what the tests already charge ($1.90 a micro + 1 tick a fill). Low = stops at the 5 ms price, high = at once.
+Extra $ a month beyond what the tests already charge ($1.90 a micro + 1 tick a fill). Low = stops at the 5 ms price, high = at once. These are
+forecasts from ONE MNQ day (grade C). Source: `research/anatomy/trades_lit.json` (120 trades) and `trades_atlas.json` (160 trades) over 9.5 months; only size, time of day and exit type are used, no prices joined.
+Measured costs replace the 1 tick; the $1.90 stays. Cost of a late order is NOT in it.
 | micros a trade | LIT | ATLAS |
 |---|---|---|
 | 1 | $2 - $13 | $2 - $15 |
@@ -77,7 +89,7 @@ Extra $ a month beyond what the tests already charge ($1.90 a micro + 1 tick a f
 | limit 60 s, then market | saves $8 - $26 on paper | saves $6 - $20 on paper | no: not there with the last bar on MNQ; own trades lose (s-fills) |
 | stop-order entry instead of market | costs $69 more | costs $60 more | no |
 | 1 NQ mini instead of 10 micros | $14.32 commission per 10 micros | same | known, tiny: we rarely trade 10. No clear slippage gain (2.3 vs 2.6 ticks, different days) |
-| faster orders | $0 on average | $0 on average | only steadier |
+| faster orders | not known | $0 to about $150 | open: needs more live fills (section 1) |
 
 - Doubling size more than doubles the cost: 5 to 10 micros takes LIT's extra from about $44-89 to $157-233.
 - For ATLAS this is 1.2 to 2.7 extra ticks a round trip. The slippage study of 11-03 had its 2021-25 profit shrinking from $132 to about $30-81 a month at +2 to +4 ticks. 2026 barely feels it.
@@ -98,6 +110,7 @@ Tests of new ideas should charge by size: entry **1.5 ticks (1-2 micros), 2 (5),
   with the real fill order for 99% of the volume. 11 (NQ) and 225 (MNQ) stuck orders were removed.
 - Two fixes after the first run: trades during an exchange pause, and stuck orders that blinded 3 minutes of the NQ day. No main result changed sign or verdict.
 - **12 pre-registered tests, raw p:** limit-then-market 10 / 30 / 60 / 300 s NQ 0.0005, 0.0005, 0.0005, 0.002; MNQ 0.001, 0.002, 0.003, 0.19; with the last bar NQ 0.0005, MNQ 0.64; price 60 s after
-  a limit fill NQ 0.59, MNQ 0.68. 0.0005 is the smallest this method can give. Everything else is description.
+  a limit fill NQ 0.59, MNQ 0.68. 0.0005 is the smallest this method can give. Everything else is description; all other p values computed on the way are in `tests.csv` too. The delay table
+  in the signal direction was read closely only after the first result, so treat its one p of 0.04 (out of 20) as luck until shown otherwise.
 - Not seen: hidden size (would make us cheaper), how others react to our order (dearer), news days, other weekdays. NQ and MNQ are different days, so never read their gap as "NQ vs MNQ".
 - The "average" stop counts every order placed; counted once per trigger it is 2.1 ticks (MNQ 1 micro, at once).
