@@ -36,7 +36,7 @@ const wk = { weeks: [{ current: true, accounts: [{ id: 'z50k', n: 1 }, { id: 'ra
   waiting: { bots: [{ on: false }] }, grade: { rows: [{ k: 'Bot = backtest', v: '1 of 7 taken', t: 'Every twin trade should show up live. 6 did not: fix it.' }, { k: 'Armed', v: 'all armed, clocks ok' }] } }] };
 const base = { name: 'X', stage: 'eval', room: 900, toGo: 1000, profit: 500, goal: 1500, mll: 1000, clock: { hard: '2026-12-28' } };
 const lw = (iso) => H.litWindow(Date.parse(iso) / 1000);
-console.log(JSON.stringify({ win: ['2026-12-23T21:00:00Z', '2026-12-24T18:05:00Z', '2026-12-24T18:20:00Z', '2026-12-25T15:00:00Z', '2026-12-31T21:00:00Z', '2026-12-28T15:00:00Z', '2026-12-28T06:00:00Z'].map(lw), paper: pick(paper, board), none: pick(null, board), sameLive: H.realPost(live, board, review, now) === live, isPaper: [H.paperPost(paper), H.paperPost(live)],
+console.log(JSON.stringify({ win: ['2026-12-23T21:00:00Z', '2026-12-24T18:05:00Z', '2026-12-24T18:20:00Z', '2026-12-25T15:00:00Z', '2026-12-31T21:00:00Z', '2026-12-28T15:00:00Z', '2026-12-28T06:00:00Z'].map(lw), paper: pick(paper, board), none: pick(null, board), sameLive: H.realPost(live, board, review, now) === live, isPaper: [H.paperPost(paper), H.paperPost(live)], head: [H.context({ board, review }, now).feed.text, H.context({}, now).feed.text],
   openLoss: G.view({ ...base, position: { open: -200 } }, now), blank: G.view({ ...base, room: null }, now), lowv: G.view({ ...base, room: 250 }, now).low, wk: W.real(wk).weeks[0] }));
 """
 
@@ -52,6 +52,7 @@ def main():
     check("a. its last day comes from the week file (Tue 12-29) when the post carries no clock", z.get("last") == "2026-12-29", z)
     check("c. the funded account counts from $0: $400, never $25,400, $950 to the first payout", a.get("bal") == 400 and a.get("toGo") == 950 and a.get("word") == "to first payout", a)
     check("a. no post at all: the same last real numbers", (o["none"].get("z50k") or {}).get("bal") == 51000 and (o["none"].get("atlas") or {}).get("bal") == 400, o["none"])
+    check("a. no post but a last report: the header dates it, never says the numbers are blank; nothing at all still says so", re.match(r"Last PC report Dec 23, \d+:\d\d [AP]M$", o["head"][0]) and "No PC report" in o["head"][1], o["head"])
     check("b. a running bot's post is passed through untouched", o["sameLive"] and o["isPaper"] == [True, False], o["isPaper"])
     check("b. a report from the future is not used, an unbought slot (rapid3) never shows", (o["paper"].get("rapid1") or {}).get("bal") is None and "rapid3" not in o["paper"], o["paper"])
     check("c. an open $200 loss takes $200 off the room at once", o["openLoss"]["room"] == 700, o["openLoss"])

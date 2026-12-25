@@ -596,6 +596,8 @@
     for (const k of ['lite', 'trades', 'review', 'news', 'money', 'replay']) seenHidden(R[k]);
     const lite = isObj(R.lite) && (R.lite.kind === 'le-live' || R.lite.lite) ? R.lite : null;
     const last = lastReport(R.board, now), F = feed(lite, now), A = lite || Object.keys(last).length ? accounts(lite, now, { last, clocks: weekClocks(R.review, now) }) : [];
+    const lt = lite ? 0 : Math.max(0, ...Object.keys(last).map((k) => last[k].t || 0));   // no post, but the last real report is on the page: say that, nothing is blank
+    if (lt) { F.last = lt; F.text = 'Last PC report ' + dayText(etDate(lt)) + ', ' + clock(lt); }
     return { now, lite, feed: F, accounts: A, trades: trades(lite, R.trades), file: isObj(R.trades) ? R.trades : null, review: isObj(R.review) ? R.review : null,
              news: isObj(R.news) ? R.news : null, money: isObj(R.money) ? R.money : null, replay: isObj(R.replay) ? R.replay : null,
              ages: { trades: isObj(R.trades) && isObj(R.trades.upto) ? R.trades.upto : null, review: isObj(R.review) && num(R.review.built_t) ? now - R.review.built_t : null,

@@ -123,4 +123,4 @@ html:not(.framed) #app { padding-bottom: calc(96px + var(--sb)); }
 .jfold > section.card { border: 0; background: none; box-shadow: none; padding: 0 0 14px; -webkit-backdrop-filter: none; backdrop-filter: none; } .jfold > section.card > h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .go:active, .mini:active, .seg button:active, .chips button:active, .jfold > summary:active, nav.folded a:active { opacity: .6; }
 .go.quiet { background: none; width: 100%; margin-top: 10px; } .trade.later { display: none; } .tlist.all .trade.later { display: grid; }
-.chips button { padding: 0 6px; font-size: 13px; } .tlist .noterow input { font-size: 16px; }
+.chips button { flex: 1 1 auto; padding: 0 9px; font-size: 13px; } @media (max-width: 380px) { .chips { flex-wrap: wrap; } } .tlist .noterow input { font-size: 16px; }
