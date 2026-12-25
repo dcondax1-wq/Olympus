@@ -55,7 +55,7 @@ const hub = {
     if (age > 4) { const k = document.querySelector('.hub-kick'); if (k) { const o = document.createElement('span'); o.className = 'gm-old'; o.textContent = ' · ' + age + ' days old'; k.appendChild(o); } }
     facts(g, L);
     put('big', (L[1] >= 0 ? '+' : '') + H.pts(L[1], 1) + ' bn');
-    put('cap', 'Higher than ' + Math.round(100 * rows.filter((r) => r[1] < L[1]).length / rows.length) + '% of the last ' + rows.length + ' days. In the 3D view the near face is today and the far end is ' + rows.length + ' days ago; high clear water is positive gamma, red chop is negative.');
+    put('cap', ((g.regime && g.regime.say) || (L[1] >= 0 ? 'Dealers calm moves down' : 'Dealers make moves bigger')) + '. Today reads higher than ' + Math.round(100 * rows.filter((r) => r[1] < L[1]).length / rows.length) + '% of the last ' + rows.length + ' days. In the 3D view the near face is today and the far end is ' + rows.length + ' days ago; high clear water is positive gamma, red chop is negative.');
     put('dix', H.pts(L[2] * 100, 1) + '%');
     put('dixK', L[2] >= 0.45 ? 'Dark-pool index · buying' : 'Dark-pool index');
     const pct = rows.filter((r) => r[1] <= L[1]).length / rows.length;
