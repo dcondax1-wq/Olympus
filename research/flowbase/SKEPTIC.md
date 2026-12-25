@@ -22,7 +22,7 @@
 | m-futures (24) | final | **main result repeats in my own rebuild, 2 corrected, 0 broken** | 9 of the 39 contracts rebuilt |
 | a-reader (16) | final | **main result holds in my own grading, 6 corrected, 0 broken** | answer key rebuilt, outcomes from other price files |
 | d-close (NQ rules only) | not final | **N1-N6 repeat to the dollar: none passes** | the auction part has no result yet |
-| m-crypto (first result) | not final | **D08 repeats, but "REAL and PAYS" is too strong for S10, D04 and D08** | own rebuild from 7 years of 1-minute bars |
+| m-crypto (30) | final | **main verdict holds: order flow is not shown to add anything; 6 corrected, 0 broken** | D08 rebuilt, both controls tested; S10 and D04 themselves not rebuilt |
 | all others | running | - | - |
 
 "Stand" for the library means: I compared the line with its repo file or paper page for every claim with a grade A / B or a $ number, except the ones named under "Not checked".
@@ -130,6 +130,14 @@ Source: Binance's own 1-minute klines, which hold the taker buys, so not the lan
   minute are less extreme. So about 0.05 to 0.08 of any "flow adds" is what a rule with no flow gets too. S10's +0.047 is not above that; D08's is about 0.03 above the pure shock.
 - One minute late changes little for D08 and the twins (US): the holds are hours long. It is trend after a shock, not a fast flow signal.
 - BTC and ETH: the lane's shared coin flip per date is right. The explained kline gate does not matter: my source is the klines, and D08 is the same.
+
+## m-crypto, final 816f1efe (check_m_crypto_sib.py, 12 seconds)
+- **The new control ("same setup without flow") is fair for D08, tilted for S10.** 12 meaningless coin labels give +0.003 (S10 setup) and -0.008 R (D08 setup) on average, so the arithmetic is right. But inside heavy-volume
+  minutes a plain price label also comes out negative: with a big move minus without, -0.045 R (t -2.0). So S10's -0.030 looks lower than it should, by about 0.05. Taken out, S10 is about +0.015: still nothing shown.
+- My D08 gives the same as the lane: +0.092 R in the US session. All sessions p 0.065: not shown.
+- **One minute late:** counting missed trades as zero, D08 US +0.108 on time and +0.130 late. In the other sessions late is equal or a little worse.
+- **Power:** the lane pools all sessions. With US numbers only the best rule has 32% (before costs) or, for S10, 19% (after costs). The message stays: one year will probably not settle a single rule.
+- S10 and D04 need trade sizes (89 GB); I did not rebuild them.
 
 ## a-reader, detail (z-skeptic/check_a_reader.py, 3 seconds)
 - I rebuilt the key from the published seed: fingerprint 193ac748..., the one written down before the exam. Then I priced all 600 cases from other files (NQ 1-minute bars, Binance klines): 599 of 600 agree.
