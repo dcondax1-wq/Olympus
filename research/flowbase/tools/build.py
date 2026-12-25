@@ -100,7 +100,10 @@ def load_tests(folder, errs):
     path = os.path.join(folder, "tests.csv")
     if not os.path.exists(path): return out
     with open(path, encoding="utf-8-sig", newline="") as f:
-        for i, r in enumerate(csv.DictReader(f), 2):
+        rd = csv.DictReader(f); alias = {"test": "test_id", "id": "test_id", "raw_p": "p", "p_raw": "p", "what": "family", "p_is_for": "family", "net_usd_per_micro": "effect"}
+        rd.fieldnames = [alias.get(h, h) if alias.get(h, h) == h or alias[h] not in (rd.fieldnames or []) else h for h in rd.fieldnames or []]
+        if not {"test_id", "p"} <= set(rd.fieldnames): errs.append(f"{lane} tests.csv: needs the columns test_id and p, has {rd.fieldnames}")
+        for i, r in enumerate(rd, 2):
             raw = (r.get("p") or "").strip(); p = None
             if raw:
                 try: p = float(raw)
