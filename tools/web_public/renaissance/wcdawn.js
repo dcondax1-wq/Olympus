@@ -186,8 +186,8 @@ function draw(c, w, hh, t, dt) {
 function words() {
   const box = $('dwSay'), rd = $('dwRead'), P = S.scrub; if (!box || !rd) return;
   box.classList.toggle('off', !!P); rd.hidden = !P; if (!P) { S.say = ''; return; }
-  const k = P.x ? P.x.title : P.past ? at(P.s) : times(P.s, P.e), near = S.marks.find((y) => y.m >= P.s && y.m < P.s + 60), also = near ? `${near.x.title}, ${at(near.m)}` : '';
-  const sub = also || (P.x ? times(P.s, P.e) : P.past ? 'Already behind you' : `Free until ${till(P.to)}. Let go to plan it`);
+  const k = P.x ? P.x.title : P.past ? at(P.s) : times(P.s, P.e), near = S.marks.find((y) => y.m >= P.s && y.m < P.s + 60), also = near ? `${near.x.title} at ${at(near.m)}` : '';
+  const sub = (P.x ? times(P.s, P.e) : P.past ? 'Already behind you' : `Free until ${till(P.to)}`) + (also ? `. ${also}` : P.x || P.past ? '' : '. Let go to plan it');
   if (S.say === k + sub) return; S.say = k + sub;
   clear(rd); rd.append(h('p', { class: 'hs-line', text: k }), h('p', { class: 'hs-sub', text: sub }));
 }
