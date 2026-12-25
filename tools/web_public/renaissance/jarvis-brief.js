@@ -18,7 +18,7 @@ export const words = (t) => String(t || '').split(/\s+/).filter(Boolean).length;
 const hm = (s) => { const m = /^(\d{1,2}):(\d{2})$/.exec(String(s || '')); return m ? `${+m[1] % 12 || 12}:${m[2]} ${+m[1] < 12 ? 'AM' : 'PM'} ET` : ''; };
 const gap = (a, b) => Math.round((Date.parse(b + 'T12:00:00Z') - Date.parse(a + 'T12:00:00Z')) / 864e5);
 const cut = (t, n) => { t = String(t || '').trim(); if (t.length <= n) return t; const s = t.slice(0, n), i = s.lastIndexOf(' '); return (i > n * 0.6 ? s.slice(0, i) : s).replace(/[,;:.\s]+$/, '') + '…'; };
-const news = (t) => String(t || '').replace(/\s*\(.*\)\s*$/, '');
+const news = (t) => String(t || '').replace(/\s*\(.*\)\s*$/, '').replace(/^FOMC minutes/, 'Fed minutes');
 export const tight = (W) => arr(W && W.rows).filter((r) => num(r.room) != null && r.max).sort((a, b) => a.room / a.max - b.room / b.max)[0] || null;
 const atlas = (W) => arr(W && W.rows).find((r) => r.key === 'atlas') || null;
 /** the next dated thing that is HIS (goals.json week without "auto"): { date, day, t } in the words now.js allows */

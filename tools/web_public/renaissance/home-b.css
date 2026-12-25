@@ -91,9 +91,11 @@ html.forge-on [data-world="today"] .wb-pic { translate: 0 18.87vh; translate: 0 
 .wb-dots button[data-due="bad"]::before { background: #FF7070; }
 .wb-top, .wb-dots { transition: background-color .18s linear, color .18s linear; }
 html.wb-up .wb-top { background: var(--hs-bg); color: var(--hs-ink); --thm-ink: var(--hs-ink); }
-html.wb-up .wb-dots { background: var(--hs-bg); color: var(--hs-ink); box-shadow: 0 -1px 0 var(--hs-line); }
-html.wb-up[data-scheme="light"] .wb-dots button[aria-current] .ico { color: var(--hs-ink); }
-html.wb-up[data-scheme="light"] .wb-dots button[aria-current] span { color: var(--hs-ink); }
+.wb-crop { transition: opacity .3s linear; }
+html:is(.wb-in, .wb-up) .wb-crop { opacity: .4; }   /* the words travel over the picture while he scrolls: it steps back so they stay easy to read */
+html:is(.wb-in, .wb-up) .wb-dots { background: var(--hs-bg); color: var(--hs-ink); box-shadow: 0 -1px 0 var(--hs-line); }   /* from the first px of scroll: the sheet never runs through the icons */
+html:is(.wb-in, .wb-up)[data-scheme="light"] .wb-dots button[aria-current] .ico { color: var(--hs-ink); }
+html:is(.wb-in, .wb-up)[data-scheme="light"] .wb-dots button[aria-current] span { color: var(--hs-ink); }
 
 /* Find anything */
 .wb-find { position: absolute; z-index: 8; inset: 0; display: flex; flex-direction: column; background: var(--hs-bg); color: var(--hs-ink); padding-top: calc(var(--sat) + 8px); }
@@ -109,5 +111,5 @@ html.wb-up[data-scheme="light"] .wb-dots button[aria-current] span { color: var(
 @media (max-height: 700px) { .wb-pic::after { inset: 40% 0 0; background: linear-gradient(to bottom, transparent, rgba(0,0,0,.72) 26%, rgba(0,0,0,.9) 74%, #000); } .wb-low .hs-sub { min-height: 0; } .wb-low .hs-num { font-size: 52px; } }
 html.wb-up .is-here .wb-sheet { border-radius: 0; }
 .wb .wb-find-box input:focus-visible { outline: 0; }
-html:not(.wb-up) .wb-dots button[data-due]:not([data-due="bad"])::before { background: #FFB15C; }
+html:not(.wb-up):not(.wb-in) .wb-dots button[data-due]:not([data-due="bad"])::before { background: #FFB15C; }
 .hs .wb-low .hs-next b { text-wrap: balance; }

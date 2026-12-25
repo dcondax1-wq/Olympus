@@ -259,7 +259,7 @@ function pages() {
 let film = null, filmAt = -1, rest = 0;
 let glide = 0;                                     /* the summit glides up as a still: a moving sky would show its join */
 const held = () => D.hidden || (Date.now() < glide && !here) || H.classList.contains('forge-on') || H.classList.contains('oly-intro-on');
-function up(id) { if (IDS[here] !== id) return; const s = X[id].scroll; H.classList.toggle('wb-up', s.scrollTop > X[id].sheet.offsetTop - ($('.wb-top').offsetHeight || 60) - 8); }
+function up(id) { if (IDS[here] !== id) return; const s = X[id].scroll; H.classList.toggle('wb-in', s.scrollTop > 6); H.classList.toggle('wb-up', s.scrollTop > X[id].sheet.offsetTop - ($('.wb-top').offsetHeight || 60) - 8); }
 function pic(i) { const x = X[IDS[i]]; if (x && !x.im.getAttribute('src')) x.im.src = still(IDS[i]); }
 function mark(i) {
   if (i === here && X[IDS[i]].dot.hasAttribute('aria-current')) return;
