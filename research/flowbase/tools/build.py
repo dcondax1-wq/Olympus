@@ -62,7 +62,7 @@ def bad(row, lane, seen):
 
 def source_ok(s):
     """a url, or at least one path that exists in the repo"""
-    if re.search(r"https?://\S+\.\S+", s): return True
+    if re.search(r"https?://\S+\.\S+|\b[\w-]+\.(com|org|net|io|edu|gov|cn)/\S+", s): return True
     return any(os.path.exists(os.path.join(ROOT, p.split("#")[0].split(":")[0])) for p in re.split(r"[\s,;()`]+", s) if "/" in p and not p.startswith(("/", "..")))
 
 
