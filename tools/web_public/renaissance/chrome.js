@@ -49,7 +49,7 @@
   var FOLDER = { nq: 'trading', journal: 'trading', kalshi: 'trading', pc: 'trading', alerts: 'trading', aegis: 'trading', why: 'trading',
     ledger: 'money', business: 'money', widget: 'money', settings: 'jarvis', jarvis: 'jarvis', planner: 'planner', agency: 'agency' };
   // a page whose room (rooms.js, the one map) is not its folder's: Back and the lit tab follow the room
-  var PAGE = { 'nq/market.html': 'data', 'nq/orderflow.html': 'data', 'nq/payouts.html': 'money', 'research/foundry/': 'trading', 'research/litautopsy/': 'trading' };
+  var PAGE = { 'nq/market.html': 'data', 'nq/orderflow.html': 'data', 'nq/orderflow-live.html': 'data', 'nq/payouts.html': 'money', 'research/foundry/': 'trading', 'research/litautopsy/': 'trading' };
   var LOOK = AREA[html.getAttribute('data-oc-area')] || AREA[FOLDER[top]] || AREA.home;
   var A = AREA[BARE] || AREA[PAGE[path.replace(/index\.html$/, '')]] || LOOK;
 
