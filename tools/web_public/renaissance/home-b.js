@@ -19,7 +19,7 @@ let M = null, AGM = null, MKT = null, slow = false;
 /*NOW: pure, no page (the same rules as wallet.js; tests/test_home_b.py runs this block in node). It never says to arm, start or place anything. */
 const $0 = (v) => (v < 0 ? '\u2212' : '') + '$' + Math.abs(Math.round(v)).toLocaleString('en-US');
 const n1 = (n, one, many) => `${n} ${n === 1 ? one : many || one + 's'}`;
-const bare = (s) => String(s || '').replace(/\s*\(.*\)$/, '');
+const bare = (s) => String(s || '').replace(/\s*\(.*\)$/, '').replace(/\bFOMC\b/g, 'Fed');
 const dayName = (ymd, o) => new Date(ymd + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'long', month: 'short', day: 'numeric', ...(o || {}) });
 const day3 = (ymd) => dayName(ymd, { weekday: 'short' }).replace(',', '');      /* Mon Dec 28 */
 /* a calendar line in his words; the keep-alive only trades while the bot runs, so it never says that it will */
@@ -97,7 +97,7 @@ function faceOf(id, c) {
     const k7 = m.k7, left = k7 && k7.hard ? daysTo(k7.hard, m) : 99, soon = left <= 4, nd = soon ? k7.due || k7.n : 0;
     const act = m.pc.state === 'trade' ? { t: 'Watch the trade', s: 'Entry, stop and target', href: '../nq/live.html' } : soon ? { t: nd === 1 ? 'See which account' : 'See which accounts', s: 'Every 7-day clock', href: '../nq/accounts.html' } : all;
     const due = left <= 0 ? 'due' : '';
-    if (soon && m.pc.state !== 'trade') return { k: 'Left on the 7-day rule', ...(left <= 0 ? { line: 'Last day' } : { n: n1(left, 'day') }), s: `${n1(nd, 'account')} need${nd === 1 ? 's' : ''} a trade ${left <= 0 ? 'today' : 'by ' + day3(k7.hard)}. Needs the bot on${c.botBy ? ' ' + c.botBy : ''}.`, act, due };
+    if (soon && m.pc.state !== 'trade') return { k: 'Next deadline', ...(left <= 0 ? { line: 'Last day' } : { n: n1(left, 'day') }), s: `${n1(nd, 'account')} need${nd === 1 ? 's' : ''} a trade ${left <= 0 ? 'today' : 'by ' + day3(k7.hard)}. Needs the bot on${c.botBy ? ' ' + c.botBy : ''}.`, act, due };
     if (m.today && num(m.today.v) != null && Math.round(m.today.v) !== 0) return { k, n: (m.today.v > 0 ? '+' : '') + $0(m.today.v), s: 'today, all accounts together', act, due };
     const L = m.lit; if (L && num(L.toGo) != null) return L.toGo <= 0 ? { k, line: `${c.bot} 50K reached its target`, s: 'The eval is at its profit goal' + asOf(L), act, due }
       : { k, n: $0(L.toGo), s: `until ${L.name} passes. ${num(L.room) != null ? $0(L.room) + ' of room left' : 'Room not reported'}${asOf(L)}.`, act, due };

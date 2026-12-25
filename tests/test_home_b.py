@@ -33,7 +33,7 @@ const T = await import(process.argv[2]);
 const now = Date.UTC(2026, 11, 25, 15) / 1000, dec = { n: 2, top: [{ id: 'x', q: 'Skip it?' }] };
 const atlas = { name: 'ATLAS funded', profit: 429, goal: 1350, toGo: 921, asOf: 'Dec 23' }, lit = { name: 'Zlarior 50K', toGo: 1762, room: 1158.9, asOf: 'Dec 23' };
 const M = (o) => ({ now, pc: { state: 'flat' }, ops: { armed: {} }, atlas, lit, k7: null, trades: [], events: [], money: { drafts: { n: 0, total: 0 } }, decisions: { n: 0, top: [] }, today: { v: 0 }, ...o });
-const news = [{ kind: 'news', title: 'CPI (Nov)', dayWord: 'Today', dayLc: 'today', at: '8:30 AM' }], k = (hard) => ({ hard, n: 5, due: 3, on: true });
+const news = [{ kind: 'news', title: 'FOMC minutes (Dec)', dayWord: 'Today', dayLc: 'today', at: '8:30 AM' }], k = (hard) => ({ hard, n: 5, due: 3, on: true });
 const ag = (w, c) => ({ ok: true, pipeline: { waiting: w }, money: { clients: c, mrr: c * 200 } }), ms = now * 1000;
 const C = (o) => ({ m: M(), tasks: [], ag: ag(30, 0), mkt: { last: 28074.75, day: 'Wed, Dec 23', chg: 191.75, vix: 14.82, vixWord: 'calm' }, personal: null, bot: 'Zlarior', botBy: 'before 3:15 PM ET', slow: false, now: ms, ...o });
 const cases = {
@@ -73,7 +73,7 @@ def pure():
           and p3["line"] == "Nothing planned today" and p3["act"]["t"] == "3 accounts need a trade by Mon Dec 28" and p3["act"]["s"] == "Needs the bot on before 3:15 PM ET." and p3["open"] == "planner.html#daily", (p3, pt))
     dots = {c: sorted(i for i in IDS if o[c][i]["due"]) for c in o}
     check("a. a dot only for what is due today (or a PC that is down)", dots["usual"] == [] and dots["paused"] == [] and dots["lastday"] == ["trading"] and dots["tasks"] == ["planner"] and "trading" in dots["down"], dots)
-    check("a. the keep-alive always says it needs the bot", "Needs the bot on" in o["keep"]["planner"]["s"] and not re.search(r"keep-alive is on|if still quiet", json.dumps(o), re.I), o["keep"]["planner"])
+    check("a. the keep-alive always says it needs the bot", "Needs the bot on" in o["keep"]["planner"]["s"] and not re.search(r"keep-alive is on|if still quiet|FOMC", json.dumps(o), re.I), o["keep"]["planner"])
     bad = [(c, i) for c, i, f in faces if bool(f.get("n")) == bool(f.get("line")) or not f["act"]["t"] or not f["act"]["href"]]
     check(f"a. every world in {len(o)} situations: ONE number or ONE sentence, and one action", not bad, bad)
     check("a. no zero as the big number", not [(c, i) for c, i, f in faces if re.fullmatch(r"[+\u2212]?\$?0", f.get("n") or "")], None)
