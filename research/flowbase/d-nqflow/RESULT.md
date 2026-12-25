@@ -67,6 +67,9 @@ Every rule with its own line: `TABLES.md`. What follows from it:
 - **Correction after the captain's question (12-25, about 15:00 ET):** the contract changed at midnight inside the night before 09-11 (+299 points), so that day's overnight low was wrong. The prior-day levels of 09-14
   had been adjusted, but both days are now left out of grading (84 -> 82). What moved: 53.4% -> 53.3%, band 47.4-59.4 -> 47.0-59.4; prior-day cell 64.2% on 60 events, unchanged (q 0.23 -> 0.14 because other cells
   shifted, still not a pass); "far from any level" 46.0% -> 45.3% (p 0.047, q 0.33). No conclusion changed. The power study uses no flow day and repeats to the byte.
+- **Second correction (z-skeptic, 12-25):** the recorder's 15:55 bar is wrong on six Fridays (07-24, 08-21, 09-18, 10-02, 10-23, 11-20: close 21 to 130 points off; its own 16:00 open agrees with `NQ_5m`). High, low and close of
+  that bar now come from `data/NQ_5m`. Only one day high changed (09-18, 17 points). **Nothing moved:** 53.3% (47.0 to 59.4), prior-day cell 64.2% on 60 events, q 0.14, every other cell the same to the digit.
+  Taking the 15:55 bar of all 89 sessions from `NQ_5m` (`base.py --fix-all`) gives the same main lines and prior-day cell. 2026-12-11 was never in the sample (it ends 11-25).
 - Sample: 89 sessions pass the frozen thin-day guard (not 91); the first 5 only feed history, 2 are dropped (above). `research/athena/of_bars5m.parquet` alone has 44 weekdays.
 - Trade rates come from a 5-minute smoke run and a volume proxy, not from the real 1-minute year. Nine rules have no rate; they are shown at their best case. With the real rate, sessions = trades needed / rate.
 - The five-year control uses strong price bars, not flow (no flow exists before the PC's year). 67% of heavy-flow bars at extremes are also strong price bars, so it is a close cousin, not a twin.
