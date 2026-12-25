@@ -1,1 +1,7 @@
-{"tests_run": {}, "pins": {}}
+{
+ "tests_run": {},
+ "pins": {},
+ "void_tests": {
+  "k-ai/A2-with-the-break": "the p comes from a fill rule that both the lane and the skeptic call wrong on 5-minute bars; the sign flips with the rule"
+ }
+}

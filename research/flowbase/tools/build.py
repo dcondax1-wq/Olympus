@@ -7,7 +7,7 @@ Reads   research/flowbase/<lane>/findings.jsonl   one claim per line, the 12 key
         research/flowbase/<lane>/tests.csv        optional: test_id,family,p,n,effect  (one line per test RUN, raw p, blank p = none)
         research/flowbase/z-skeptic/corrections.jsonl, then research/flowbase/corrections.jsonl
                                                   {"id":..,"set":{key:value},"why":..,"by":"z-skeptic"}; applied last, original kept
-        research/flowbase/wave.json               {"tests_run":{lane:n},"pins":{region:[ids]}}  (captain only)
+        research/flowbase/wave.json               {"tests_run":{lane:n},"pins":{region:[ids]},"void_tests":{"lane/test_id":why}}  (captain only)
 Writes  research/flowbase/KNOWLEDGE.json, brain.json, WAVE_TESTS.md and docs/ORDER_FLOW_BASE.md
 A bad line is left out and named; it never stops the build. Wave correction: Benjamini-Hochberg at 5% over every test run; a test that
 was run but has no p counts as p = 1, so leaving p values out can only make it harder to pass."""
@@ -203,6 +203,9 @@ def build():
     run = dict(wave.get("tests_run", {})); listed = {}
     for t in tests: listed[t["lane"]] = listed.get(t["lane"], 0) + 1
     for k, v in listed.items(): run[k] = max(run.get(k, 0), v)
+    void = wave.get("void_tests", {})                    # {"lane/test_id": why}: stays in the count, loses its p
+    for t in tests:
+        if f"{t['lane']}/{t['test_id']}" in void: t["p"] = None
     m = sum(run.values()); have = bh(tests, m); stand = [t for t in have if t["q"] <= Q]
     stats = {"claims": len(rows), "grades": {g: sum(r["grade"] == g for r in rows) for g in GRADES}, "status": {s: sum(r["status"] == s for r in rows) for s in STATUS},
              "lanes": dict(lanes), "corrected": len(fixes), "tests_run": m, "tests_standing": len(stand)}
@@ -218,6 +221,7 @@ def build():
          f"Benjamini-Hochberg at {Q:.0%} over all {m} (a test without a p counts as p = 1): **{len(stand)} stand**.", "",
          "A test that stands is a real pattern in its own market, not an NQ edge after costs.", "", "| lane | test | family | raw p | corrected | n | effect |", "|---|---|---|---|---|---|---|"]
     t += [f"| {x['lane']} | {cell(x['test_id'])} | {cell(x['family'])} | {x['p']:.4g} | {x['q']:.3g}{' stands' if x['q'] <= Q else ''} | {cell(x['n'])} | {cell(x['effect'])} |" for x in have[:200]]
+    if void: t += ["", "Voided, counted as p = 1:", ""] + [f"- {k}: {v}" for k, v in void.items()]
     with open(os.path.join(BASE, "WAVE_TESTS.md"), "w", encoding="utf-8", newline="\n") as f: f.write("\n".join(t) + "\n")
     warns += [f"near twins: {a} / {b}" for a, b in twins(rows)]
     return stats, errs, warns

@@ -1,31 +1,48 @@
 {
  "asof": "2026-12-25",
  "stats": {
-  "claims": 161,
+  "claims": 197,
   "grades": {
-   "A": 0,
-   "B": 40,
-   "C": 60,
-   "D": 61
+   "A": 1,
+   "B": 56,
+   "C": 73,
+   "D": 67
   },
   "status": {
-   "kept": 29,
-   "rejected": 69,
-   "waiting": 31,
-   "known": 32
+   "kept": 38,
+   "rejected": 75,
+   "waiting": 32,
+   "known": 52
   },
   "lanes": {
+   "k-ai": 36,
    "k-pros": 32,
    "library": 129
   },
   "corrected": 13,
-  "tests_run": 5,
+  "tests_run": 7,
   "tests_standing": 2
  },
  "tests_run": {
+  "k-ai": 2,
   "k-pros": 5
  },
  "findings": [
+  {
+   "id": "k-ai-03",
+   "region": "mind",
+   "claim": "Distance alone gives honest morning odds that NQ reaches yesterday's high, low or close",
+   "grade": "A",
+   "status": "kept",
+   "market": "NQ",
+   "n": 1473,
+   "effect": "2021-24 table checked on 2025-26: Brier 0.177 vs 0.251 for the average (29% better)",
+   "so_what": "Claude starts from this table and must beat it, not a coin",
+   "money": null,
+   "source": "research/flowbase/k-ai/RESULT.md",
+   "asof": "2026-12-25",
+   "lane": "k-ai"
+  },
   {
    "id": "k-pros-02",
    "region": "clock",
@@ -132,6 +149,51 @@
    "lane": "library"
   },
   {
+   "id": "k-ai-12",
+   "region": "risk",
+   "claim": "A fixed stop and target written at entry beat the AI's own exits",
+   "grade": "B",
+   "status": "kept",
+   "market": "crypto",
+   "n": 6400,
+   "effect": "+0.39% a position (0.21 to 0.57); about 60% of it is avoided blow-ups",
+   "so_what": "Write stop and target first, then never touch them",
+   "money": null,
+   "source": "https://arxiv.org/abs/2609.05663",
+   "asof": "2026-12-25",
+   "lane": "k-ai"
+  },
+  {
+   "id": "k-ai-22",
+   "region": "mind",
+   "claim": "What makes AI forecasts good: separate runs averaged, pulled to the base rate, then calibrated",
+   "grade": "B",
+   "status": "kept",
+   "market": "general",
+   "n": 400,
+   "effect": "the full method beat the crowd price; most others only matched it",
+   "so_what": "Start at the formula, halve changes, average separate reads if any",
+   "money": null,
+   "source": "https://arxiv.org/abs/2604.18576",
+   "asof": "2026-12-25",
+   "lane": "k-ai"
+  },
+  {
+   "id": "k-ai-20",
+   "region": "mind",
+   "claim": "Models are too sure of themselves: above 90% sure they were wrong 27% of the time",
+   "grade": "B",
+   "status": "kept",
+   "market": "general",
+   "n": 300,
+   "effect": "5 models, 300 questions; one beat the base rate, by 0.057 Brier skill",
+   "so_what": "Cap odds at 90% and start from the base rate",
+   "money": null,
+   "source": "https://arxiv.org/abs/2512.16030",
+   "asof": "2026-12-25",
+   "lane": "k-ai"
+  },
+  {
    "id": "library-001",
    "region": "tape",
    "claim": "5-minute delta explains the bar it happens in, not the next one",
@@ -205,6 +267,21 @@
    "source": "research/flowbase/k-pros/RESULT.md",
    "asof": "2026-12-25",
    "lane": "k-pros"
+  },
+  {
+   "id": "k-ai-14",
+   "region": "mind",
+   "claim": "Telling a model to be careful does little; a hard rule in the code works",
+   "grade": "B",
+   "status": "kept",
+   "market": "crypto",
+   "n": null,
+   "effect": "making it state its liquidation distance did not help; the order bracket did",
+   "so_what": "Put limits in the checker and the bot, not in the prompt",
+   "money": null,
+   "source": "https://arxiv.org/abs/2609.05663",
+   "asof": "2026-12-25",
+   "lane": "k-ai"
   },
   {
    "id": "k-pros-31",
@@ -312,6 +389,66 @@
    "lane": "library"
   },
   {
+   "id": "k-ai-11",
+   "region": "mind",
+   "claim": "In the biggest public record of funded AI traders there is no sense of direction",
+   "grade": "B",
+   "status": "known",
+   "market": "crypto",
+   "n": 3505,
+   "effect": "win rate 41% vs 50% for retail; 16% of vaults profitable",
+   "so_what": "Do not ask the model where price goes",
+   "money": "-$217K over all agents",
+   "source": "https://arxiv.org/abs/2609.05663",
+   "asof": "2026-12-25",
+   "lane": "k-ai"
+  },
+  {
+   "id": "k-ai-10",
+   "region": "mind",
+   "claim": "Across Alpha Arena seasons 1 and 1.5, 31 of 38 AI accounts lost money",
+   "grade": "B",
+   "status": "known",
+   "market": "crypto",
+   "n": 38,
+   "effect": "season 1's winner lost 30% in season 1.5",
+   "so_what": "One winning contest is luck until it repeats",
+   "money": "$43k of fees on $380k of stakes",
+   "source": "https://tradingagentstack.com/alpha-arena-results",
+   "asof": "2026-12-25",
+   "lane": "k-ai"
+  },
+  {
+   "id": "k-ai-18",
+   "region": "mind",
+   "claim": "A plain 20-day momentum rule beat all 11 AI set-ups on seven stocks, 2021-25",
+   "grade": "B",
+   "status": "known",
+   "market": "stocks",
+   "n": 11,
+   "effect": "equal-weight 33% a year vs 4.65% for the best AI",
+   "so_what": "The simple rule is the bar to beat",
+   "money": "0.20% cost a trade wipes out most of the AI gains",
+   "source": "https://arxiv.org/abs/2612.01126",
+   "asof": "2026-12-25",
+   "lane": "k-ai"
+  },
+  {
+   "id": "k-ai-09",
+   "region": "mind",
+   "claim": "In the real-money contest Alpha Arena season 1, 4 of 6 AI models lost 42-59% in about 17 days",
+   "grade": "B",
+   "status": "known",
+   "market": "crypto",
+   "n": 6,
+   "effect": "+22%, +5%, -42%, -46%, -58%, -59%",
+   "so_what": "Free-hand AI trading with leverage is a fast way to blow an account",
+   "money": "$10,000 each at the start; worst ended near $4,100",
+   "source": "https://www.traderank.ai/alpha-arena-leaderboard",
+   "asof": "2026-12-25",
+   "lane": "k-ai"
+  },
+  {
    "id": "k-pros-10",
    "region": "tape",
    "claim": "Slow small traders paid fast firms for every contract in the S&P future",
@@ -325,6 +462,36 @@
    "source": "https://conference.nber.org/conf_papers/f64712/f64712.pdf",
    "asof": "2026-12-25",
    "lane": "k-pros"
+  },
+  {
+   "id": "k-ai-29",
+   "region": "mind",
+   "claim": "People who day trade futures for long almost all lose too",
+   "grade": "B",
+   "status": "known",
+   "market": "general",
+   "n": 1551,
+   "effect": "Brazil: 97% of those who lasted 300+ days lost, no learning seen (abstract only)",
+   "so_what": "Losing is the normal result; passing is a skill",
+   "money": null,
+   "source": "https://quantpedia.com/retail-day-trading-is-an-uphill-battle/",
+   "asof": "2026-12-25",
+   "lane": "k-ai"
+  },
+  {
+   "id": "k-ai-15",
+   "region": "mind",
+   "claim": "Most of what AI stock agents earn is the market itself, not skill",
+   "grade": "B",
+   "status": "known",
+   "market": "stocks",
+   "n": 91,
+   "effect": "91 runs, 6 models: no significant alpha, 78% of return is market and style",
+   "so_what": "Always compare with the simple rule on the same days",
+   "money": null,
+   "source": "https://arxiv.org/abs/2611.19530",
+   "asof": "2026-12-25",
+   "lane": "k-ai"
   },
   {
    "id": "library-002",
@@ -355,6 +522,96 @@
    "source": "https://www.worldcupchampionships.com/world-cup-trading-championship-historical-standings",
    "asof": "2026-12-25",
    "lane": "k-pros"
+  },
+  {
+   "id": "k-ai-13",
+   "region": "risk",
+   "claim": "AI agents do not cut size when the market gets wild",
+   "grade": "B",
+   "status": "known",
+   "market": "crypto",
+   "n": null,
+   "effect": "median leverage 5x in calm and wild markets; -0.11% calm vs -0.98% wild a position",
+   "so_what": "Size comes from a formula, not from the model",
+   "money": null,
+   "source": "https://arxiv.org/abs/2609.05663",
+   "asof": "2026-12-25",
+   "lane": "k-ai"
+  },
+  {
+   "id": "k-ai-16",
+   "region": "mind",
+   "claim": "AI strategy gains vanish when tested on many stocks and 20 years",
+   "grade": "B",
+   "status": "known",
+   "market": "stocks",
+   "n": null,
+   "effect": "2000-2024, no significant alpha; too shy in up years, too bold in down years",
+   "so_what": "A short, hand-picked AI backtest means nothing",
+   "money": null,
+   "source": "https://arxiv.org/abs/2505.07078",
+   "asof": "2026-12-25",
+   "lane": "k-ai"
+  },
+  {
+   "id": "k-ai-17",
+   "region": "memory",
+   "claim": "AI backtests on dates the model has read about are inflated",
+   "grade": "B",
+   "status": "known",
+   "market": "stocks",
+   "n": null,
+   "effect": "after the training cutoff return fell 50-72% and Sharpe 51-62%",
+   "so_what": "Only plans written before the open or masked charts count",
+   "money": null,
+   "source": "https://arxiv.org/abs/2510.07920",
+   "asof": "2026-12-25",
+   "lane": "k-ai"
+  },
+  {
+   "id": "k-ai-19",
+   "region": "mind",
+   "claim": "Chart-reading models mostly follow the past trend, not the evidence shown",
+   "grade": "B",
+   "status": "known",
+   "market": "stocks",
+   "n": null,
+   "effect": "the weight on the evidence was zero or had the wrong sign",
+   "so_what": "A nice chart story is not a signal",
+   "money": null,
+   "source": "https://arxiv.org/abs/2606.17423",
+   "asof": "2026-12-25",
+   "lane": "k-ai"
+  },
+  {
+   "id": "k-ai-24",
+   "region": "news",
+   "claim": "AI reading of stock headlines worked, then faded as it got popular",
+   "grade": "B",
+   "status": "known",
+   "market": "stocks",
+   "n": null,
+   "effect": "Sharpe 6.5 (end 2021), 3.7 (2022), 2.3 (2023), 1.2 (early 2024)",
+   "so_what": "An edge everyone can copy has a short life",
+   "money": null,
+   "source": "https://arxiv.org/abs/2304.07619",
+   "asof": "2026-12-25",
+   "lane": "k-ai"
+  },
+  {
+   "id": "k-ai-26",
+   "region": "book",
+   "claim": "Good forecasts from the order book are mostly not tradable",
+   "grade": "B",
+   "status": "known",
+   "market": "stocks",
+   "n": null,
+   "effect": "chance of a correct full trade about 5-15%",
+   "so_what": "Judge a flow signal by filled trades after costs, not by accuracy",
+   "money": null,
+   "source": "https://arxiv.org/abs/2403.09267",
+   "asof": "2026-12-25",
+   "lane": "k-ai"
   },
   {
    "id": "k-pros-11",
@@ -712,6 +969,36 @@
    "corrected": "fills of one signal are one event, so n is 10; and the $ is the planning number, not the median next to it"
   },
   {
+   "id": "k-ai-31",
+   "region": "risk",
+   "claim": "Passing an eval proves nothing: a trader with no edge passes about 1 in 4",
+   "grade": "C",
+   "status": "kept",
+   "market": "NQ",
+   "n": null,
+   "effect": "26-29% pass at $100-250 risk a trade (Builder 25K shape, one trade a day, simulated)",
+   "so_what": "Judge by scored trades, not by passes",
+   "money": "at zero edge about 3 of 4 eval fees are lost",
+   "source": "research/flowbase/k-ai/RESULT.md",
+   "asof": "2026-12-25",
+   "lane": "k-ai"
+  },
+  {
+   "id": "k-ai-32",
+   "region": "risk",
+   "claim": "With a small real edge, smaller risk passes more evals",
+   "grade": "C",
+   "status": "kept",
+   "market": "NQ",
+   "n": null,
+   "effect": "+0.1 R edge: 52% pass at $50, 43% at $150, 38% at $250 (simulated)",
+   "so_what": "For Claude's paper trades only; the bot's sizing was not tested here",
+   "money": "each 10 points of pass rate saves about a tenth of the eval fees",
+   "source": "research/flowbase/k-ai/RESULT.md",
+   "asof": "2026-12-25",
+   "lane": "k-ai"
+  },
+  {
    "id": "library-088",
    "region": "fills",
    "claim": "The seconds we lose are ours, not the broker's",
@@ -730,6 +1017,36 @@
     "n": null
    },
    "corrected": "send times come from the only day whose order log reached the cloud (12-09)"
+  },
+  {
+   "id": "k-ai-23",
+   "region": "mind",
+   "claim": "An odds change helps only if more than half of it is real information, so halve it",
+   "grade": "C",
+   "status": "kept",
+   "market": "general",
+   "n": null,
+   "effect": "Brier gain = change squared x (2 x real share - 1); arithmetic, checked by simulation",
+   "so_what": "Halving breaks even at a quarter real instead of half",
+   "money": null,
+   "source": "research/flowbase/k-ai/RESULT.md",
+   "asof": "2026-12-25",
+   "lane": "k-ai"
+  },
+  {
+   "id": "k-ai-30",
+   "region": "risk",
+   "claim": "30 trades prove nothing: with zero edge you are in profit half the time",
+   "grade": "C",
+   "status": "kept",
+   "market": "NQ",
+   "n": null,
+   "effect": "49% green at zero edge, 65% at +0.1 R; 1,259 trades needed to show +0.1 R (80% power)",
+   "so_what": "The scorecard's 30 days and 30 trades cannot judge the experiment",
+   "money": null,
+   "source": "research/flowbase/k-ai/RESULT.md",
+   "asof": "2026-12-25",
+   "lane": "k-ai"
   },
   {
    "id": "k-pros-25",
@@ -807,6 +1124,21 @@
    "lane": "library"
   },
   {
+   "id": "k-ai-35",
+   "region": "risk",
+   "claim": "Closing bot trades by hand cost money",
+   "grade": "C",
+   "status": "known",
+   "market": "NQ",
+   "n": null,
+   "effect": "small sample, one day drives it",
+   "so_what": "Let the bracket work",
+   "money": "-$1,756 on 12-04, -$120 net over all known cases",
+   "source": "research/discretion/d-review/REVIEW.md",
+   "asof": "2026-12-25",
+   "lane": "k-ai"
+  },
+  {
    "id": "k-pros-26",
    "region": "risk",
    "claim": "A stock desk risks 80, 30, 15 or 5% of the day's limit by setup grade",
@@ -820,6 +1152,36 @@
    "source": "https://chatwithtraders.com/episode/331-jeff-holden",
    "asof": "2026-12-25",
    "lane": "k-pros"
+  },
+  {
+   "id": "k-ai-21",
+   "region": "mind",
+   "claim": "More thinking can make odds worse",
+   "grade": "C",
+   "status": "known",
+   "market": "general",
+   "n": 300,
+   "effect": "the longest-thinking model had the largest calibration error, 0.395",
+   "so_what": "One pass, then write the number",
+   "money": null,
+   "source": "https://arxiv.org/abs/2512.16030",
+   "asof": "2026-12-25",
+   "lane": "k-ai"
+  },
+  {
+   "id": "k-ai-05",
+   "region": "mind",
+   "claim": "Claude overtrades: it wanted a trade on 226 of 240 blind charts",
+   "grade": "C",
+   "status": "known",
+   "market": "NQ",
+   "n": 240,
+   "effect": "94% traded; the prompt also rewarded trading, so part of it is the setup",
+   "so_what": "Pass is the default and a trade must clear a written gate",
+   "money": null,
+   "source": "research/quant/x-blind/RESULT.md",
+   "asof": "2026-12-25",
+   "lane": "k-ai"
   },
   {
    "id": "k-pros-12",
@@ -852,6 +1214,21 @@
    "lane": "k-pros"
   },
   {
+   "id": "k-ai-25",
+   "region": "mind",
+   "claim": "Trading-robot contest winners (reinforcement learning) did not beat buy and hold",
+   "grade": "C",
+   "status": "known",
+   "market": "stocks",
+   "n": 3,
+   "effect": "2023 winners +1.1 to +3.5% vs Dow +5.4% over 3 weeks",
+   "so_what": "No reason to train a self-learning robot on our small data",
+   "money": null,
+   "source": "https://arxiv.org/abs/2504.02281",
+   "asof": "2026-12-25",
+   "lane": "k-ai"
+  },
+  {
    "id": "k-pros-29",
    "region": "risk",
    "claim": "A loss limit that the trader can override will be overridden",
@@ -865,6 +1242,66 @@
    "source": "https://chatwithtraders.com/episode/336-scott-pulcini",
    "asof": "2026-12-25",
    "lane": "k-pros"
+  },
+  {
+   "id": "k-ai-07",
+   "region": "mind",
+   "claim": "Adding more reasons made the morning plan worse, not better",
+   "grade": "C",
+   "status": "known",
+   "market": "NQ",
+   "n": null,
+   "effect": "all 13 inputs stacked scored below the lean plan",
+   "so_what": "One or two named reasons, then stop",
+   "money": null,
+   "source": "research/discretion/d-read/RESULT.md",
+   "asof": "2026-12-25",
+   "lane": "k-ai"
+  },
+  {
+   "id": "k-ai-27",
+   "region": "mind",
+   "claim": "In a top-level return contest even a strong model explains only 1-2% of the moves",
+   "grade": "C",
+   "status": "known",
+   "market": "stocks",
+   "n": null,
+   "effect": "Jane Street contest write-up: R2 about 0.01; daily relearning was the largest gain",
+   "so_what": "Real edges are tiny and need thousands of trades",
+   "money": null,
+   "source": "https://github.com/evgeniavolkova/kagglejanestreet",
+   "asof": "2026-12-25",
+   "lane": "k-ai"
+  },
+  {
+   "id": "k-ai-28",
+   "region": "mind",
+   "claim": "Machine learning earns money in funds that spread thousands of small stock bets",
+   "grade": "C",
+   "status": "known",
+   "market": "stocks",
+   "n": null,
+   "effect": "Numerai 2024: +25.45% net, Sharpe 2.75 (its own numbers)",
+   "so_what": "That is breadth and hedging, not one futures trade a day",
+   "money": null,
+   "source": "https://blog.numer.ai/jpmorgan-secures-500m-capacity/",
+   "asof": "2026-12-25",
+   "lane": "k-ai"
+  },
+  {
+   "id": "k-ai-36",
+   "region": "data",
+   "claim": "The cloud often has no overnight prices when the morning plan is written",
+   "grade": "C",
+   "status": "known",
+   "market": "NQ",
+   "n": null,
+   "effect": "PC bars arrive after 17:05 ET; the 12-24 plan was written blind",
+   "so_what": "No fresh price means no trade and no odds; a 08:30 bar push would fix it",
+   "money": null,
+   "source": "research/discretion/journal",
+   "asof": "2026-12-25",
+   "lane": "k-ai"
   },
   {
    "id": "k-pros-13",
@@ -1203,6 +1640,21 @@
    "source": "research/orderflow/LITERATURE.md",
    "asof": "2026-11-26",
    "lane": "library"
+  },
+  {
+   "id": "k-ai-02",
+   "region": "levels",
+   "claim": "Going with the break of yesterday's high or low is not settled: the answer flips with the fill rule",
+   "grade": "C",
+   "status": "waiting",
+   "market": "NQ",
+   "n": 591,
+   "effect": "-0.50 R under the registered rule, +0.15 R under a softer one; 2026 1-minute bars: -0.06 to +0.25 R",
+   "so_what": "Needs ticks to settle; do not trade it from these numbers",
+   "money": null,
+   "source": "research/flowbase/k-ai/RESULT.md",
+   "asof": "2026-12-25",
+   "lane": "k-ai"
   },
   {
    "id": "library-026",
@@ -1649,6 +2101,21 @@
    "lane": "library"
   },
   {
+   "id": "k-ai-01",
+   "region": "levels",
+   "claim": "Fading the first touch of yesterday's high or low on NQ loses, in every period since 2021",
+   "grade": "D",
+   "status": "rejected",
+   "market": "NQ",
+   "n": 591,
+   "effect": "-0.20 R a trade, win 27.9% vs 33.3% by chance, PF 0.72; worse than random levels",
+   "so_what": "Never put the bare fade in the daily plan; two of the first three plans had it",
+   "money": "-$14 a trade, about -$140 a month per micro",
+   "source": "research/flowbase/k-ai/RESULT.md",
+   "asof": "2026-12-25",
+   "lane": "k-ai"
+  },
+  {
    "id": "library-044",
    "region": "levels",
    "claim": "A sweep of a prior level that closes back inside is a trade by itself",
@@ -1692,6 +2159,21 @@
    "source": "research/foundry/s-vix/RESULT.md",
    "asof": "2026-12-23",
    "lane": "library"
+  },
+  {
+   "id": "k-ai-04",
+   "region": "mind",
+   "claim": "Claude's blind chart reading at 10:00 showed no edge on NQ",
+   "grade": "D",
+   "status": "rejected",
+   "market": "NQ",
+   "n": 207,
+   "effect": "+0.13 R (95% -0.06 to +0.33), failed 2 of 6 checks; -0.15 R in 2025-26",
+   "so_what": "Claude's eye alone is no reason to trade",
+   "money": "+$12 a trade overall, but a plain opening range made +$31 on the same days",
+   "source": "research/quant/x-blind/RESULT.md",
+   "asof": "2026-12-25",
+   "lane": "k-ai"
   },
   {
    "id": "library-101",
@@ -1812,6 +2294,21 @@
    "source": "docs/TESTED_AND_REJECTED.md",
    "asof": "2026-12-02",
    "lane": "library"
+  },
+  {
+   "id": "k-ai-08",
+   "region": "memory",
+   "claim": "Our own machine learning found no edge on NQ: 5 models, 15 variants, none passed",
+   "grade": "D",
+   "status": "rejected",
+   "market": "NQ",
+   "n": 15,
+   "effect": "unseen AUC 0.50-0.53; the one hot streak came after losing years",
+   "so_what": "Do not rerun price-bar models; new data is the only new chance",
+   "money": "hot streak +$2,170 a month in one window, losses in 2021-25",
+   "source": "research/foundry/s-ml",
+   "asof": "2026-12-25",
+   "lane": "k-ai"
   },
   {
    "id": "library-010",
@@ -2208,6 +2705,21 @@
    "lane": "library"
   },
   {
+   "id": "k-ai-34",
+   "region": "memory",
+   "claim": "None of 32 sit-out rules helped the bots",
+   "grade": "D",
+   "status": "rejected",
+   "market": "NQ",
+   "n": 32,
+   "effect": "0 of 32 passed",
+   "so_what": "Claude's opinion must not switch a bot off",
+   "money": null,
+   "source": "research/discretion/d-skip/RESULT.md",
+   "asof": "2026-12-25",
+   "lane": "k-ai"
+  },
+  {
    "id": "library-122",
    "region": "memory",
    "claim": "Twenty-three taught order flow setups come with audited results",
@@ -2238,6 +2750,21 @@
    "lane": "library"
   },
   {
+   "id": "k-ai-33",
+   "region": "risk",
+   "claim": "No pro sizing habit we tested beat the live sizing",
+   "grade": "D",
+   "status": "rejected",
+   "market": "NQ",
+   "n": 11,
+   "effect": "0 of 11 rules",
+   "so_what": "Leave the bot's sizing alone",
+   "money": null,
+   "source": "research/discretion/d-risk/RESULT.md",
+   "asof": "2026-12-25",
+   "lane": "k-ai"
+  },
+  {
    "id": "library-039",
    "region": "levels",
    "claim": "Absorption at a level can be traded on 5-minute bars",
@@ -2251,6 +2778,21 @@
    "source": "research/day-1215-flow/RESULT.md",
    "asof": "2026-12-15",
    "lane": "library"
+  },
+  {
+   "id": "k-ai-06",
+   "region": "mind",
+   "claim": "Claude's morning bias on NQ is a coin flip",
+   "grade": "D",
+   "status": "rejected",
+   "market": "NQ",
+   "n": null,
+   "effect": "48-49% right; none of 13 inputs helped",
+   "so_what": "Keep the up/down odds between 47% and 53%",
+   "money": null,
+   "source": "research/discretion/d-read/RESULT.md",
+   "asof": "2026-12-25",
+   "lane": "k-ai"
   },
   {
    "id": "library-008",
