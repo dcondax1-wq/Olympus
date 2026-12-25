@@ -1,0 +1,75 @@
+test_id,family,p,n,effect
+d-itch Q1 A H1,d-itch Q1,0.559024,9,rank corr -0.0021
+d-itch Q1 B H1,d-itch Q1,0.74763,9,rank corr -0.0011
+d-itch Q1 C H1,d-itch Q1,0.519299,9,rank corr -0.0019
+d-itch Q1 D H1,d-itch Q1,0.751024,9,rank corr -0.0013
+d-itch Q1 E H1,d-itch Q1,0.000442906,9,rank corr 0.0148
+d-itch Q1 F H1,d-itch Q1,0.000535728,9,rank corr 0.0231
+d-itch Q1 G H1,d-itch Q1,0.968334,9,rank corr -0.0001
+d-itch Q1 A H5,d-itch Q1,0.00209229,9,rank corr -0.0220
+d-itch Q1 B H5,d-itch Q1,0.00445954,9,rank corr -0.0146
+d-itch Q1 C H5,d-itch Q1,0.315153,9,rank corr -0.0049
+d-itch Q1 D H5,d-itch Q1,0.00523143,9,rank corr -0.0170
+d-itch Q1 E H5,d-itch Q1,0.34129,9,rank corr 0.0063
+d-itch Q1 F H5,d-itch Q1,0.509122,9,rank corr -0.0026
+d-itch Q1 G H5,d-itch Q1,0.00218175,9,rank corr -0.0199
+d-itch Q1 A H30,d-itch Q1,0.0572348,9,rank corr 0.0185
+d-itch Q1 B H30,d-itch Q1,0.286699,9,rank corr 0.0158
+d-itch Q1 C H30,d-itch Q1,0.597283,9,rank corr -0.0039
+d-itch Q1 D H30,d-itch Q1,0.250862,9,rank corr 0.0155
+d-itch Q1 E H30,d-itch Q1,0.226351,9,rank corr 0.0233
+d-itch Q1 F H30,d-itch Q1,0.735852,9,rank corr 0.0019
+d-itch Q1 G H30,d-itch Q1,0.1353,9,rank corr 0.0161
+d-itch Q1 A H60,d-itch Q1,0.292625,9,rank corr 0.0167
+d-itch Q1 B H60,d-itch Q1,0.440193,9,rank corr 0.0171
+d-itch Q1 C H60,d-itch Q1,0.68906,9,rank corr -0.0042
+d-itch Q1 D H60,d-itch Q1,0.859156,9,rank corr -0.0042
+d-itch Q1 E H60,d-itch Q1,0.402876,9,rank corr 0.0184
+d-itch Q1 F H60,d-itch Q1,0.553604,9,rank corr -0.0077
+d-itch Q1 G H60,d-itch Q1,0.382506,9,rank corr 0.0148
+d-itch Q1 A H300,d-itch Q1,0.844672,9,rank corr -0.0072
+d-itch Q1 B H300,d-itch Q1,0.333475,9,rank corr -0.0299
+d-itch Q1 C H300,d-itch Q1,0.43058,9,rank corr 0.0263
+d-itch Q1 D H300,d-itch Q1,0.799429,9,rank corr 0.0092
+d-itch Q1 E H300,d-itch Q1,0.72202,9,rank corr 0.0072
+d-itch Q1 F H300,d-itch Q1,0.462731,9,rank corr -0.0239
+d-itch Q1 G H300,d-itch Q1,0.711273,9,rank corr -0.0123
+d-itch Q1 A H900,d-itch Q1,0.438042,9,rank corr -0.0393
+d-itch Q1 B H900,d-itch Q1,0.0924431,9,rank corr -0.0664
+d-itch Q1 C H900,d-itch Q1,0.313444,9,rank corr 0.0482
+d-itch Q1 D H900,d-itch Q1,0.582387,9,rank corr -0.0251
+d-itch Q1 E H900,d-itch Q1,0.134014,9,rank corr -0.0510
+d-itch Q1 F H900,d-itch Q1,0.519422,9,rank corr 0.0324
+d-itch Q1 G H900,d-itch Q1,0.301054,9,rank corr -0.0546
+d-itch Q2 H1,d-itch Q2,0.650676,9,R2 gain 0.00006
+d-itch Q2 H5,d-itch Q2,0.0170893,9,R2 gain -0.00092
+d-itch Q2 H30,d-itch Q2,0.00502235,9,R2 gain -0.00603
+d-itch Q4 H30 q0.95,d-itch Q4,0.000440374,9,net $-2.84 a trade
+d-itch Q4 H30 q0.99,d-itch Q4,0.00909913,9,net $-3.52 a trade
+d-itch Q2 H60,d-itch Q2,0.000351175,9,R2 gain -0.01208
+d-itch Q4 H60 q0.95,d-itch Q4,0.00279912,9,net $-4.24 a trade
+d-itch Q4 H60 q0.99,d-itch Q4,0.0172699,9,net $-5.48 a trade
+d-itch Q2 H300,d-itch Q2,0.129804,9,R2 gain -0.02065
+d-itch Q4 H300 q0.95,d-itch Q4,0.0401401,9,net $-8.33 a trade
+d-itch Q4 H300 q0.99,d-itch Q4,0.0768082,9,net $-9.55 a trade
+d-itch Q2 H900,d-itch Q2,0.0939302,9,R2 gain -0.04054
+d-itch Q4 H900 q0.95,d-itch Q4,0.530302,9,net $-5.33 a trade
+d-itch Q4 H900 q0.99,d-itch Q4,0.715792,9,net $-3.78 a trade
+d-itch Q3a A +5m,d-itch Q3a,0.684907,9,rank corr 0.0062
+d-itch Q3a A +15m,d-itch Q3a,0.335223,9,rank corr -0.0429
+d-itch Q3a B +5m,d-itch Q3a,0.37866,9,rank corr -0.0325
+d-itch Q3a B +15m,d-itch Q3a,0.0367782,9,rank corr -0.0827
+d-itch Q3a C +5m,d-itch Q3a,0.312238,9,rank corr 0.0511
+d-itch Q3a C +15m,d-itch Q3a,0.115162,9,rank corr 0.0848
+d-itch Q3a F +5m,d-itch Q3a,0.436887,9,rank corr -0.0250
+d-itch Q3a F +15m,d-itch Q3a,0.707803,9,rank corr 0.0201
+d-itch Q3b A +1m,d-itch Q3b,,2,rank corr 0.0303
+d-itch Q3b A +5m,d-itch Q3b,,2,rank corr 0.0369
+d-itch Q3b B +1m,d-itch Q3b,,2,rank corr 0.0115
+d-itch Q3b B +5m,d-itch Q3b,,2,rank corr 0.0278
+d-itch Q3b C +1m,d-itch Q3b,,2,rank corr -0.0169
+d-itch Q3b C +5m,d-itch Q3b,,2,rank corr -0.0364
+d-itch Q3b F +1m,d-itch Q3b,,2,rank corr 0.0214
+d-itch Q3b F +5m,d-itch Q3b,,2,rank corr -0.0027
+d-itch Q5 +5m,d-itch Q5,,2,-11.39 bps with minus against
+d-itch Q5 +15m,d-itch Q5,,2,-9.80 bps with minus against

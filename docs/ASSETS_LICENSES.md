@@ -128,3 +128,5 @@ and that the whole folder stays inside the size budget (<= 25 MB for the site, <
 | Worn Wooden Bookshelf | Ulan Cabanilla | https://polyhaven.com/a/wooden_bookshelf_worn | CC0 | assets/env/ph_wooden_bookshelf_worn.glb |
 | Horse Statue 01 | Rico Cilliers | https://polyhaven.com/a/horse_statue_01 | CC0 | assets/env/ph_horse_statue_01.glb |
 | Lion Head | Tina | https://polyhaven.com/a/lion_head | CC0 | assets/env/ph_lion_head.glb |
+| Brain shape (The giant) | BodyParts3D, (c) The Database Center for Life Science | https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html | CC BY 4.0 (changed; credit on the page) | renaissance/hubs/giant/figure.js |
+| Body (The giant) | MakeHuman base mesh | https://github.com/makehumancommunity/makehuman | CC0 | renaissance/hubs/giant/figure.js |
