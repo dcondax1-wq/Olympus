@@ -62,7 +62,7 @@ FAMILY, MANY = 3, 8                           # more than 8 rows of one kind in 
 JOB_S = 80                                    # a job longer than this = a frozen page
 CHUNK = 14                                    # taps per job: a long page is shared by several workers
 ASSET = re.compile(r"\.(json|css|js|png|jpe?g|svg|webp|gif|mp4|m4a|mp3|ico|webmanifest|pdf|csv|txt|md|zip|ics|scriptable)$", re.I)
-SCHEMES = ("mailto", "tel", "sms", "shortcuts", "scriptable", "obsidian", "facetime", "webcal", "calshow", "googlecalendar", "googlegmail")
+SCHEMES = ("mailto", "tel", "sms", "shortcuts", "scriptable", "obsidian", "facetime", "webcal", "calshow", "googlecalendar", "googlegmail", "app-prefs")
 
 # ------------------------------------------------------------------------------------------------ who owns a page (docs/TEAM_WAVE_1225.md)
 OWNERS = [
@@ -240,7 +240,9 @@ INIT = r"""(() => {
   EventTarget.prototype.addEventListener = function (t, f, o) { if (t === 'click' && this instanceof Element) B.clicky.add(this); return add.call(this, t, f, o); };
   /* software 3D at full speed starves the taps: about 14 frames a second is plenty for a robot */
   const RAF = W.requestAnimationFrame.bind(W), CAF = W.cancelAnimationFrame.bind(W);
-  W.requestAnimationFrame = (f) => setTimeout(() => RAF(f), 55); W.cancelAnimationFrame = (i) => { clearTimeout(i); CAF(i); };
+  const frames = new Map();                                            // our id -> the browser's own: a page that cancels a frame (Pause) must really stop
+  W.requestAnimationFrame = (f) => { const i = setTimeout(() => frames.set(i, RAF((t) => { frames.delete(i); f(t); })), 55); return i; };
+  W.cancelAnimationFrame = (i) => { clearTimeout(i); if (frames.has(i)) { CAF(frames.get(i)); frames.delete(i); } };
   const wrap = (o, k, n) => { try { const g = o[k]; if (typeof g !== 'function') return; o[k] = function (...a) { fx(n); return g.apply(this, a); }; } catch (e) { /* */ } };
   const stub = (o, k, n, v) => { try { Object.defineProperty(o, k, { configurable: true, writable: true, value: (...a) => { fx(n); return v(a); } }); } catch (e) { /* */ } };
   stub(W, 'open', 'new tab', (a) => { B.opened = String(a[0] || ''); return null; });
@@ -396,7 +398,7 @@ class Tab:
         self.ctx.route(re.compile(r"^(?!data:|blob:|about:|" + re.escape(base) + ")"), self.route)
         self.ctx.route_web_socket(re.compile(".*"), lambda ws: None)               # a socket that never answers: nothing leaves
         self.p = p = self.ctx.new_page()
-        p.on("pageerror", lambda e: self.errs.append(str(e)[:200]) if "Service worker is disabled because the context is sandboxed" not in str(e) else None)   # Playwright's own worker block
+        p.on("pageerror", lambda e: self.errs.append(str(e)[:200]) if not re.search(r"Service worker is disabled because the context is sandboxed|Transition was (aborted|skipped)", str(e)) else None)   # both made by the robot: its worker block, its stopped page moves
         p.on("console", lambda m: self.errs.append(m.text[:200]) if m.type == "error" and "Failed to load resource" not in m.text and "net::ERR" not in m.text else None)
         p.on("response", lambda r: self.http.append(f"{r.status} {urllib.parse.urlsplit(r.url).path}") if r.status >= 400 and r.url.startswith(base) and "favicon" not in r.url else None)
         p.on("dialog", lambda d: (self.extra.append("dialog"), d.dismiss()))
