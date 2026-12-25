@@ -43,12 +43,14 @@ const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
 const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
 const quad = (c, P) => { c.beginPath(); P.forEach((p, i) => { const q = project(p); if (i) c.lineTo(q[0], q[1]); else c.moveTo(q[0], q[1]); }); c.closePath(); };
 /** the lit pins, back to front: the front face glows from its top edge, the top holds the light, its cut edge is brightest */
-function ridge(grid, k) {
+function* ridge(grid, k) {
   const cv = canvas(IW * k, IH * k), c = cv.getContext('2d'); c.scale(k, k);
   const pins = [];
   for (const g of grid) for (let z = Math.floor(g.z0) + 0.5; z <= Math.floor(g.z1) + 0.51; z += 1) pins.push([g.x, z, g.i]);
   pins.sort((a, b) => b[1] - a[1]);
+  let n = 0;
   for (const [x, z, i] of pins) {
+    if ((n += 1) % 12 === 0) yield;
     const fresh = Math.max(0, (i - (COLS - 15)) / 14), col = mix(0.12 + 0.88 * fresh * fresh), h = HALF, y = RIDGE;
     const t = project([x, y, z - h]), b = project([x, GLASS, z - h]), f = c.createLinearGradient(0, t[1], 0, b[1]);
     f.addColorStop(0, rgba(col, 0.78)); f.addColorStop(1, rgba(col, 0.16));
@@ -61,17 +63,17 @@ function ridge(grid, k) {
 /** a soft copy (bloom) without ctx.filter, which older iPhones do not have: down in halves, then up */
 function soft(src, step) { let a = src; for (let i = 0; i < step; i += 1) { const b = canvas(a.width / 2, a.height / 2), c = b.getContext('2d'); c.imageSmoothingQuality = 'high'; c.drawImage(a, 0, 0, b.width, b.height); a = b; } return a; }
 /** light in the gaps of the glass round the ridge and under it (the film's own falloff), cut out of the all-lit picture */
-function gaps(grid, img, k) {
+function* gaps(grid, img, k) {
   const L = 4, mw = Math.ceil(IW / L), mh = Math.ceil(IH / L), m = canvas(mw, mh), mc = m.getContext('2d'), d = mc.createImageData(mw, mh);
-  for (let y = 0; y < mh; y += 1) for (let x = 0; x < mw; x += 1) {
+  for (let y = 0; y < mh; y += 1) { yield; for (let x = 0; x < mw; x += 1) {
     const [gx, gz] = ground((x + 0.5) * L, (y + 0.5) * L); let best = 1e9, line = null;
     for (const g of grid) { const dz = gz < g.z0 ? g.z0 - gz : gz > g.z1 ? gz - g.z1 : 0, q = (gx - g.x) ** 2 + dz * dz; if (q < best) best = q; if (Math.abs(gx - g.x) <= 0.5) line = g; }
     const r = Math.sqrt(best), e = Math.min(1, Math.max(0, (COLS / 2 + 1 - Math.abs(gx)) / 6)), under = line && gz < line.z0 ? Math.exp(-r / 34) * 0.46 * e : 0;
     d.data[(y * mw + x) * 4 + 3] = Math.round(255 * Math.min(1, 0.72 * Math.exp(-((r / 3.4) ** 2)) + 0.20 * Math.exp(-r / 9) + under));
-  }
-  mc.putImageData(d, 0, 0);
+  } }
+  mc.putImageData(d, 0, 0); yield;
   const cv = canvas(IW * k, IH * k), c = cv.getContext('2d'); c.imageSmoothingQuality = 'high'; c.drawImage(m, 0, 0, mw * L * k, mh * L * k);
-  if (img) { c.globalCompositeOperation = 'source-in'; c.drawImage(img, 0, 0, cv.width, cv.height); }
+  yield; if (img) { c.globalCompositeOperation = 'source-in'; c.drawImage(img, 0, 0, cv.width, cv.height); }
   return cv;
 }
 
@@ -79,36 +81,71 @@ function gaps(grid, img, k) {
 const $ = (id) => document.getElementById(id);
 const say = (e, s) => { if (e && e.textContent !== s) e.textContent = s; };
 const fmt = (v, d) => v.toLocaleString('en-US', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 });
-const S = { bars: [], grid: [], sig: '', lay: null, pick: null, open: false, img: null, view: null, born: null, words: null };
+const S = { bars: [], grid: [], sig: '', pick: null, open: false, img: null, view: null, lit: null, dim: null, dot: null, X: [], enter: false, ready: false, busy: false, words: null };
 const HSK = () => window.HS || {};
 
+/* The picture is drawn ONCE per set of bars, on two canvases laid on the film's field (speed, 12-25: every layer every frame was 6 fps on a slow phone):
+ *   .tr-lit  the finished ridge, bloom and lit gaps, with the light at its end;   .tr-dim  the same stepped back, shown past the finger.
+ * After that nothing is drawn: the finger slides two windows and one small light (.tr-dot), the end's pulse is that light's opacity. */
+const K = () => Math.min(3, window.devicePixelRatio || 1);
+const at = (g, z) => project([g.x, RIDGE, z]);
+const glow = (c, q, r, stops) => { const g = c.createRadialGradient(q[0], q[1], 0, q[0], q[1], r); stops.forEach(([p, col, a]) => g.addColorStop(p, rgba(col, a))); c.globalCompositeOperation = 'lighter'; c.fillStyle = g; c.fillRect(q[0] - r, q[1] - r, 2 * r, 2 * r); c.globalCompositeOperation = 'source-over'; };
+const END = 0.5;      // the light at the ridge's end when the market is shut; open, .tr-dot breathes over it
+function* mixed(cv, L, a, end) {
+  const c = cv.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); c.globalAlpha = a; c.globalCompositeOperation = 'lighter';
+  c.drawImage(L.G, 0, 0, cv.width, cv.height); yield; c.globalAlpha = 0.85 * a; c.drawImage(L.b2, 0, 0, cv.width, cv.height); c.globalAlpha = 0.55 * a; c.drawImage(L.b1, 0, 0, cv.width, cv.height); yield;
+  c.globalCompositeOperation = 'source-over'; c.globalAlpha = a; c.drawImage(L.R, 0, 0, cv.width, cv.height); c.globalAlpha = 1;
+  if (end) { const k = cv.width / IW; c.setTransform(k, 0, 0, k, 0, 0); glow(c, end, 26, [[0, HOT, 0.9 * END], [0.22, ICE, 0.42 * END], [1, ICE, 0]]); c.setTransform(1, 0, 0, 1, 0, 0); }
+}
+/** runs a generator in slices of about 5 ms, one per frame, so a tap never waits for the picture; a newer run stops an older one */
+let run = 0;
+function sliced(gen, done) {
+  const me = (run += 1), step = () => { if (me !== run) return; const t0 = performance.now(); let r; do { r = gen.next(); } while (!r.done && performance.now() - t0 < 5); if (r.done) done(r.value); else later(step); };
+  later(step);
+}
+const later = (f) => { if (document.hidden) setTimeout(f, 60); else requestAnimationFrame(() => setTimeout(f, 0)); };
 function build() {
-  if (S.grid.length < 2 || !S.img) return;
-  const k = Math.min(3, window.devicePixelRatio || 1), R = ridge(S.grid, k);
-  S.lay = { G: gaps(S.grid, S.img.naturalWidth ? S.img : null, k), R, b1: soft(R, 3), b2: soft(R, 5) };
+  if (S.grid.length < 2 || !S.img || !S.lit) return;
+  const k = K(), grid = S.grid, img = S.img.width ? S.img : null, end = at(grid[COLS - 1], grid[COLS - 1].z);
+  sliced((function* () {
+    const R = yield* ridge(grid, k); yield; const b1 = soft(R, 3); yield; const b2 = soft(b1, 2); yield;
+    const L = { G: yield* gaps(grid, img, k), R, b1, b2 }; yield;
+    if (S.enter) cut(S.lit, 0); fit(S.lit, k); yield; yield* mixed(S.lit, L, 1, end); yield;
+    fit(S.dim, k); yield* mixed(S.dim, L, 0.32, null);
+  })(), () => { S.ready = true; S.X = grid.map((g) => at(g, g.z)); if (S.enter) { S.enter = false; free(uncover); } else rest(); });
 }
-/* one frame, in the box's own px: the lit gaps, the bloom, the ridge; past the finger the ridge steps back */
-function draw(c, w, h, t) {
-  const L = S.lay; if (!L) return;
-  const { s, ox, oy } = scaleOf(w, h), W = IW * s, H = IH * s, now = performance.now();
-  let k = 1; if (S.born != null) { if (HSK().held && HSK().held()) S.born = 0; else if (!S.born) S.born = now; k = Math.min(1, Math.max(0, (now - (S.born || now)) / 1300)); k = k * k * (3 - 2 * k); if (k >= 1) S.born = null; }
-  const put = (im, a) => { c.globalAlpha = a; c.drawImage(im, ox, oy, W, H); };
-  const pass = (x0, x1, a) => { if (x1 <= x0) return; c.save(); c.beginPath(); c.rect(x0, 0, x1 - x0, h); c.clip(); c.globalCompositeOperation = 'lighter'; put(L.G, a); put(L.b2, 0.85 * a); put(L.b1, 0.55 * a); c.globalCompositeOperation = 'source-over'; put(L.R, a); c.restore(); };
-  const at = (g, z) => { const q = project([g.x, RIDGE, z]); return [ox + q[0] * s, oy + q[1] * s]; };
-  const P = S.pick == null ? null : S.grid.find((g) => S.pick <= g.b) || S.grid[COLS - 1], cut = P ? at(P, P.z)[0] + 2 : w;
-  pass(0, cut, 1); if (P) pass(cut, w, 0.32);
-  const last = S.grid[COLS - 1], e = P || last, q = at(e, e.z);
-  if (k < 1) {      // the uncovering: a soft edge with the film's light at its head
-    const x = w * k, m = c.createLinearGradient(x - 90, 0, x, 0); m.addColorStop(0, '#000'); m.addColorStop(1, 'rgba(0,0,0,0)'); c.globalCompositeOperation = 'destination-in'; c.fillStyle = m; c.fillRect(0, 0, w, h);
-    const p = S.grid.map((g) => at(g, g.z)).filter((v) => v[0] < x - 34).pop(); c.globalCompositeOperation = 'lighter';
-    if (p) { const o = c.createRadialGradient(p[0], p[1], 0, p[0], p[1], 46); o.addColorStop(0, rgba(HOT, 0.95)); o.addColorStop(0.14, rgba(ICE, 0.42)); o.addColorStop(0.45, rgba(ICE, 0.09)); o.addColorStop(1, rgba(ICE, 0)); c.fillStyle = o; c.fillRect(p[0] - 46, p[1] - 46, 92, 92); }
-    c.globalCompositeOperation = 'source-over'; return;
-  }
-  const beat = P ? 1 : S.open ? 0.72 + 0.28 * Math.sin(t * 2.1) : 0.5, r = P ? 34 : 26, g = c.createRadialGradient(q[0], q[1], 0, q[0], q[1], r);
-  g.addColorStop(0, rgba(HOT, 0.9 * beat)); g.addColorStop(0.22, rgba(ICE, 0.42 * beat)); g.addColorStop(1, rgba(ICE, 0));
-  c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = g; c.fillRect(q[0] - r, q[1] - r, 2 * r, 2 * r); c.restore();
-  if (P) { const l = c.createLinearGradient(0, q[1], 0, Math.min(h, q[1] + 150)); l.addColorStop(0, rgba(HOT, 0.8)); l.addColorStop(1, rgba(ICE, 0)); c.fillStyle = l; c.fillRect(q[0] - 0.75, q[1] + 6, 1.5, 144); }
+function fit(cv, k) { const w = Math.round(IW * k), h = Math.round(IH * k); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } }
+/** once no intro film covers the page */
+function free(fn) {
+  const held = () => document.hidden || (HSK().held && HSK().held()); if (!held()) { fn(); return; }
+  const go = () => { if (held()) return; mo.disconnect(); document.removeEventListener('visibilitychange', go); fn(); }, mo = new MutationObserver(go);
+  mo.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] }); document.addEventListener('visibilitychange', go);
 }
+/** the entrance, 1.3 s: the light runs along the ridge. The finished picture is uncovered by its window; only the soft edge, a narrow strip, is drawn */
+function uncover() {
+  const SOFT = 90, W = S.lit.width, H = S.lit.height, k = W / IW, sw = Math.round(SOFT * k), e = canvas(sw, H), c = e.getContext('2d'), me = run, t0 = performance.now(), fade = c.createLinearGradient(0, 0, sw, 0);
+  fade.addColorStop(0, '#000'); fade.addColorStop(1, 'rgba(0,0,0,0)'); e.className = 'tr-edge'; e.setAttribute('aria-hidden', 'true'); S.lit.parentNode.after(e); S.busy = true;
+  const end = () => { e.remove(); S.busy = false; rest(); };
+  const step = (now) => {
+    if (me !== run) { end(); return; }
+    let p = Math.min(1, Math.max(0, (now - t0) / 1300)); p = p * p * (3 - 2 * p); if (p >= 1) { end(); return; }
+    const a = Math.round((p * (IW + SOFT) - SOFT) * k), x = p * (IW + SOFT);      // a: the strip's left edge, in the picture's own dots
+    c.globalCompositeOperation = 'copy'; c.drawImage(S.lit, -a, 0); c.globalCompositeOperation = 'destination-in'; c.fillStyle = fade; c.fillRect(0, 0, sw, H);
+    cut(S.lit, Math.max(0, a) / W * 100); e.style.transform = `translateX(${(a / sw * 100).toFixed(3)}%)`;
+    light(S.X.filter((v) => v[0] < x - 34).pop(), 'head'); requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+/** the one small light: 'head' of the entrance, 'read' under the finger, 'live' breathing at the end while the market is open */
+function light(q, mode) { const d = S.dot; if (!d) return; d.dataset.mode = q ? mode : ''; if (q) d.style.transform = `translate(${(q[0] / IW * 100).toFixed(3)}%, ${(q[1] / IH * 100).toFixed(3)}%)`; }
+function rest() {
+  if (!S.ready || S.busy) return;
+  const P = S.pick == null ? null : S.grid.findIndex((g) => S.pick <= g.b), i = P == null ? COLS - 1 : P < 0 ? COLS - 1 : P, q = S.X[i];
+  if (P == null) { cut(S.lit, 100); cut(S.dim, 100); light(S.open ? q : null, 'live'); return; }
+  const x = Math.min(100, Math.max(0, (q[0] + 2) / IW * 100)); cut(S.lit, x); cut(S.dim, x); light(q, 'read');
+}
+/** shows .tr-lit left of x % and .tr-dim right of it: the window slides one way, its picture the other. Only movement, so no phone redraws a pixel */
+function cut(cv, x) { const d = cv === S.lit ? x - 100 : x; cv.parentNode.style.transform = `translateX(${d.toFixed(4)}%)`; cv.style.transform = `translateX(${(-d).toFixed(4)}%)`; cv.parentNode.style.visibility = Math.abs(d) >= 100 ? 'hidden' : ''; }
 function words() {
   const W = S.words; if (!W) return;
   const px = $('twPx'), k = $('twLast'), m = $('twMkt'), pts = $('twPts'); if (!px) return;
@@ -120,28 +157,29 @@ export function drawHero(m, file, nowS) {
   const B = barsOf(m, file, nowS), w = wordsOf(m, file, nowS); S.words = { ...w, px: priceOf(m, file, nowS).px }; S.open = marketOf(nowS).open && B.live;
   const sig = [B.t, B.bars.length, B.last].join();
   if (B.bars.length > 1 && sig !== S.sig) {
-    S.sig = sig; S.bars = B.bars; S.grid = gridOf(B.bars); if (S.pick != null) S.pick = Math.min(S.pick, B.bars.length - 1); build();
+    S.sig = sig; S.bars = B.bars; S.grid = gridOf(B.bars); if (S.pick != null) S.pick = Math.min(S.pick, B.bars.length - 1); if (HSK().once) HSK().once('ridge', () => { S.enter = true; }); build();
     const hi = Math.max(...B.bars.map((b) => num(b[2]) ?? b[1])), lo = Math.min(...B.bars.map((b) => num(b[3]) ?? b[1])), n = B.bars.length - 1;
     say($('nlA'), `${readOf(B.bars, 0).at}`); say($('nlHi'), `High ${fmt(hi)}`); say($('nlLo'), `Low ${fmt(lo)}`); say($('nlB'), clock(etParts(B.t).min));
     box.setAttribute('aria-valuemax', String(n)); aria(n); box.classList.remove('is-empty');
-    if (HSK().once) HSK().once('ridge', () => { S.born = 0; });
-    if (S.view) S.view.redraw();
   }
-  words();
+  words(); rest();
 }
 function aria(i) { const b = $('nqLine'), r = readOf(S.bars, i); b.setAttribute('aria-valuenow', String(i)); b.setAttribute('aria-valuetext', `${fmt(r.px, 2)}, ${r.day} ${r.at}, ${points(r.pts)}`); }
 export function wireRidge() {
   const box = $('nqLine'), el = document.querySelector('.hs-view'); if (!box || !el || !HSK().view) return;
-  S.view = HSK().view(el, { still: 'assets/hs-trading-base.webp', loop: 'assets/hs-trading-loop.mp4', draw });
-  S.img = new Image(); S.img.decoding = 'async'; S.img.onload = S.img.onerror = () => { build(); S.view.redraw(); }; S.img.src = 'assets/hs-trading-gaps.webp';
-  const pick = (i) => { if (i === S.pick) return; S.pick = i; words(); box.classList.toggle('is-read', i != null); if (i != null) aria(i); if (HSK().calm) S.view.redraw(); };
-  const at = (ev) => {
+  S.view = HSK().view(el, { still: 'assets/hs-trading-base.webp', loop: 'assets/hs-trading-loop.mp4' });
+  S.dim = canvas(1, 1); S.lit = canvas(1, 1); S.dot = document.createElement('i'); S.dim.className = 'tr-dim'; S.lit.className = 'tr-lit'; S.dot.className = 'tr-dot'; S.dot.appendChild(document.createElement('i'));
+  for (const e of [S.dim, S.lit, S.dot]) { let o = e; if (e !== S.dot) { o = document.createElement('div'); o.className = 'tr-win'; o.appendChild(e); cut(e, 100); } o.setAttribute('aria-hidden', 'true'); el.appendChild(o); }
+  const src = 'assets/hs-trading-gaps.webp', ok = (b) => { S.img = b; build(); }, plain = () => { const im = new Image(); im.decoding = 'async'; im.onload = im.onerror = () => ok(im); im.src = src; };
+  if (window.createImageBitmap) fetch(src).then((r) => (r.ok ? r.blob() : Promise.reject(r.status))).then((b) => createImageBitmap(b)).then(ok).catch(plain); else plain();      // decoded off the main thread
+  const pick = (i) => { if (i === S.pick) return; S.pick = i; words(); box.classList.toggle('is-read', i != null); if (i != null) aria(i); rest(); };
+  const find = (ev) => {
     if (S.grid.length < 2) return; const r = box.getBoundingClientRect(), { s, ox } = scaleOf(r.width, el.clientHeight), x = (ev.clientX - r.left - ox) / s;
     const X = S.grid.map((g) => project([g.x, RIDGE, g.z])[0]), n = COLS - 1; let i = 0; while (i < n - 1 && X[i + 1] < x) i += 1;
     const f = Math.min(1, Math.max(0, (x - X[i]) / (X[i + 1] - X[i] || 1))); pick(Math.min(S.bars.length - 1, Math.max(0, Math.round(S.grid[i].b + f * (S.grid[i + 1].b - S.grid[i].b)))));
   };
   const end = () => pick(null);
-  box.addEventListener('pointerdown', at); box.addEventListener('pointermove', (ev) => { if (ev.pointerType === 'mouse' || ev.buttons || ev.pressure) at(ev); });
+  box.addEventListener('pointerdown', find); box.addEventListener('pointermove', (ev) => { if (ev.pointerType === 'mouse' || ev.buttons || ev.pressure) find(ev); });
   for (const n of ['pointerup', 'pointercancel', 'pointerleave', 'blur']) box.addEventListener(n, end);
   box.addEventListener('keydown', (ev) => { const n = S.bars.length - 1, d = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, PageDown: -12, PageUp: 12 }[ev.key];
     if (n < 1 || (!d && !/^(Home|End|Escape)$/.test(ev.key))) return; ev.preventDefault(); pick(ev.key === 'Escape' ? null : ev.key === 'Home' ? 0 : ev.key === 'End' ? n : Math.max(0, Math.min(n, (S.pick ?? n) + d))); });
