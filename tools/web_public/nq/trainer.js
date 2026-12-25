@@ -38,7 +38,10 @@
       o.value = x.d; sel.appendChild(o);
     });
     if (keep) sel.value = keep;
+    ends();
   }
+  /** the first and the newest session: the arrow that leads nowhere is off */
+  function ends() { var ds = days(), i = ds.indexOf(day); if (i < 0) i = ds.length - 1; $('prevDay').disabled = i <= 0; $('nextDay').disabled = i >= ds.length - 1; }
   function dayWords(x) { return new Date(x + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }); }
   function days() { return index.filter(function (x) { return !quiz || x.lit > 0; }).map(function (x) { return x.d; }); }
   function open(d) {
@@ -49,7 +52,7 @@
     return p.then(function (j) {
       var s = RT.decode(j.sessions && j.sessions[d], d);
       if (!s || !s.bars.length) throw new Error('empty');
-      S = s; day = d; $('day').value = d;
+      S = s; day = d; $('day').value = d; ends();
       pref.day = d; save(PREF, pref);
       var first = S.lit[0];
       k = quiz && first ? Math.max(Math.min(12, first.k - 1), first.k - 30) : openBar();

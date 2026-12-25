@@ -68,6 +68,8 @@
   // ------------------------------------------------------------------ a crisp canvas
   function Surface(c, clear) { this.c = c; this.x = c.getContext('2d', { alpha: !!clear }); this.w = 0; this.h = 0; this.d = 1; this.dirty = true; this.on = true; }
   Surface.prototype.fit = function () {
+    if (this.fitted && this.fdpr === window.devicePixelRatio) return this.w > 2 && this.h > 2;     // measured once; the ResizeObserver clears it
+    this.fitted = typeof ResizeObserver === 'function' && this.watched; this.fdpr = window.devicePixelRatio;
     var r = this.c.getBoundingClientRect(), d = Math.min(3, window.devicePixelRatio || 1), w = Math.round(r.width), h = Math.round(r.height);
     if (w !== this.w || h !== this.h || d !== this.d) { this.w = w; this.h = h; this.d = d; this.c.width = Math.max(1, Math.round(w * d)); this.c.height = Math.max(1, Math.round(h * d)); this.dirty = true; }
     return w > 2 && h > 2;
@@ -1012,7 +1014,7 @@
     });
     document.addEventListener('visibilitychange', function () { if (!document.hidden) { last = 0; dirtyAll(); } });
     var mo = new MutationObserver(function () { pal(); dirtyAll(); main.lk = ''; quant(); }); mo.observe(ROOT, { attributes: true, attributeFilter: ['data-scheme', 'data-theme'] });
-    if (typeof ResizeObserver === 'function') { var ro = new ResizeObserver(function () { dirtyAll(); }); ['cMain', 'cDom', 'cTape', 'cFp', 'cCvd'].forEach(function (id) { ro.observe($(id)); }); }
+    if (typeof ResizeObserver === 'function') { var ro = new ResizeObserver(function () { [mainS, overS, domS, tapeS, flowS, fpS].forEach(function (s) { if (s) s.fitted = false; }); dirtyAll(); }); ['cMain', 'cDom', 'cTape', 'cFp', 'cCvd'].forEach(function (id) { ro.observe($(id)); }); }
     addEventListener('resize', function () { dirtyAll(); applyPhone(); });
   }
   function phone() { return matchMedia('(max-width: 820px), (max-height: 500px) and (pointer: coarse)').matches; }
@@ -1034,6 +1036,7 @@
   function boot() {
     pal();
     mainS = new Surface($('cMain')); overS = new Surface($('cOver'), true); domS = new Surface($('cDom')); tapeS = new Surface($('cTape')); flowS = new Surface($('cCvd')); fpS = new Surface($('cFp'));
+    [mainS, overS, domS, tapeS, flowS, fpS].forEach(function (s) { s.watched = true; });
     main = new Chart(mainS, overS, { vol: true, heat: true, prof: true, vwap: true, lv: true, legend: $('legend'), minSp: 1.6, maxSp: 200, auto: true, onView: function (moved) { $('fit').hidden = !moved; },
       sp0: function () {   // fill the width: n bars + the right pad (profile) + a half-slot margin; capped below the footprint-numbers zoom (62)
         var W = mainS.w || 1200, pw = W - 76, n = (S.mode === 'replay' && S.full ? S.full.V.length : S.V.length) || 40, pr = S.tog.prof && main ? main.profW(pw) : 0;
