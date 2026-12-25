@@ -14,9 +14,11 @@
  * text only (textContent, never HTML from data).
  * PAUSED (t-trading 2026-12-25): calmOf(key, w, P) turns a word into 'Paused' while the owner's pause runs (nqline.js pauseOf: the PC's own
  * pause when it talks, else trading_state.json), so a day off reads as his decision with its date, never as a fault. An open position always
- * says 'In'. The price, the market words and the line of light are nqline.js. */
+ * says 'In'. The price and the ridge of light are trading-hero.js; the 7-day clocks and the account lines trading-lanes.js. */
 import { etParts, usd0, usdC, todayOf, pill } from './home8.js?v=7';
-import { priceOf, wordsOf, drawLine, wireScrub, pauseOf, offUntil } from './nqline.js?v=2';
+import { pauseOf, offUntil } from './nqline.js?v=2';
+import { drawHero, wireRidge } from './trading-hero.js?v=1';
+import { clocksOf, lanesOf, paintAlive, paintOthers, track, asOfWords, isPractice } from './trading-lanes.js?v=1';
 
 export const WORDS = ['Wait', 'Watch', 'Ready', 'In', 'Done'];
 export const STALE_S = 30 * 60;               // the PC posts every 15 min: quiet for 30 min = not fresh (pc_feed.js boardOver)
@@ -29,6 +31,7 @@ const WD3 = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 function hm12(h, m) { const H = Number(h), M = Number(m) || 0; return `${H % 12 || 12}:${String(M).padStart(2, '0')} ${H % 24 >= 12 ? 'PM' : 'AM'}`; }
 /** '45 min', '3 h', '2 d' */
 export function ageWords(s) { const v = Math.max(0, num(s) || 0); return v < 90 ? '1 min' : v < 3600 ? `${Math.round(v / 60)} min` : v < 86400 ? `${Math.round(v / 3600)} h` : `${Math.round(v / 86400)} d`; }
+const clockOf = (t) => { const e = etParts(t); return hm12(Math.floor(e.min / 60), e.min % 60); };
 const addDays = (ymd, n) => { const [y, mo, d] = String(ymd).split('-').map(Number), x = new Date(Date.UTC(y, mo - 1, d + n)); return x.toISOString().slice(0, 10); };
 const wdOf = (ymd) => new Date(ymd + 'T12:00:00Z').getUTCDay();
 const nextWord = (e) => (e.wd === 5 ? 'Monday' : 'tomorrow');
@@ -210,9 +213,9 @@ const $ = (id) => document.getElementById(id);
 function text(e, s) { if (e && e.textContent !== s) e.textContent = s; }
 function el(tag, cls, t) { const e = document.createElement(tag); if (cls) e.className = cls; if (t != null) e.textContent = t; return e; }
 const botName = () => (typeof window !== 'undefined' && window.OLYMPUS_NAMES && window.OLYMPUS_NAMES.bot) || 'Zlarior';
-let FILE = null, STATE = null, DAYS = [], BOARD = null;     // the published bars (nq/dataroom.json), trading_state.json, pc_off.json's days, the PC's last report
+let FILE = null, STATE = null, DAYS = [], BOARD = null, REVIEW = null;     // the published bars (nq/dataroom.json), trading_state.json, pc_off.json's days, the PC's last report
 
-function paintBot(key, m, now) {
+function paintBot(key, m, now, lane) {
   const box = document.querySelector(`[data-tw="${key}"]`); if (!box) return;
   const w = calmOf(key, wordOf(key, m, now), pauseOf(m, STATE, now));
   box.classList.toggle('is-calm', w.why === 'owner');
@@ -221,7 +224,8 @@ function paintBot(key, m, now) {
   const word = box.querySelector('.tw-word');
   if (word.textContent !== w.word + '.') { word.textContent = w.word + '.'; word.classList.remove('tw-new'); void word.offsetWidth; word.classList.add('tw-new'); }
   text(box.querySelector('.tw-line'), w.line);
-  const mo = box.querySelector('.tw-money'), parts = moneyOf(key, m), sig = parts.map((x) => x.v + ' ' + x.k).join(' · ') + '. Open the MFFU center.';
+  const parts = moneyOf(key, m); if (lane && parts[parts.length - 1].v === '—' && lane.room != null) parts[parts.length - 1].v = usd0(lane.room);
+  const mo = box.querySelector('.tw-money'), sig = parts.map((x) => x.v + ' ' + x.k).join(' · ') + '. Open the MFFU center.';
   if (mo.getAttribute('aria-label') !== sig) {                      // rebuilt only when a number changes (it was rebuilt on every draw)
     mo.textContent = '';
     parts.forEach((x, i) => {
@@ -229,6 +233,7 @@ function paintBot(key, m, now) {
       const c = el('span', 'cell hud-num c' + i + (key === 'atlas' && i === 0 && x.v !== '—' ? (/^[−-]/.test(x.v) ? ' is-loss' : ' is-gain') : ''));
       c.append(el('b', 'tnum', x.v), el('small', 'k', ' ' + x.k)); mo.appendChild(c);
     });
+    mo.appendChild(track(lane));
     mo.setAttribute('aria-label', sig);
   }
 }
@@ -238,30 +243,21 @@ export function draw(m) {
   if (m) lastM = m;
   const M = lastM, now = Date.now() / 1000, bot = botName();
   text($('twLitName'), bot);
-  const px = priceOf(M, FILE, now).px, wd = wordsOf(M, FILE, now), tp = topOf({ nq: { price: px } }, now); text($('twPx'), tp.px); text($('twClock'), tp.clock);
-  text($('twMkt'), wd.main); text($('twLast'), wd.sub);
-  const sl = stateLine(pauseOf(M, STATE, now), offUntil(DAYS, now)), se = $('twState'); text(se, sl); if (se) se.hidden = !sl;
-  if (M || draw.giveUp) { paintBot('lit', M, now); paintBot('atlas', M, now); }
+  text($('twClock'), topOf(null, now).clock); drawHero(M, FILE, now);
+  const P = pauseOf(M, STATE, now), sl = [P ? `New trades are paused until ${P.label}, your call.` : '', stateLine(P, offUntil(DAYS, now))].filter(Boolean).join(' '), se = $('twState'); text(se, sl); if (se) se.hidden = !sl;
+  const lanes = lanesOf(M, BOARD, now, bot), lane = (k) => lanes.find((l) => l.key === k) || null;
+  if (M || draw.giveUp) { paintBot('lit', M, now, lane('lit')); paintBot('atlas', M, now, lane('atlas')); }
   const f = footerOf(M, now);
   text($('twToday'), f.today); text($('twYdayK'), f.yLabel); text($('twYday'), f.yday); text($('twBots'), f.bots);
   const bl = $('twBots'); if (bl) bl.setAttribute('data-lvl', f.lvl);
-  drawLine(M, FILE, now);
+  const R = window.REN, lite = R && R.last && R.last.raw ? R.last.raw.lite : null, practice = isPractice(lite);                         // a stopped bot posts practice money: never his day's $
+  if (practice && M && M.pc && M.pc.offDay) { text($('twBots'), 'Off today, your choice'); if (bl) bl.setAttribute('data-lvl', 'wait'); }
+  for (const id of ['twToday', 'twYday']) { const d = $(id); if (d) d.parentNode.hidden = (d.textContent === '—' && !!(M || draw.giveUp)) || (practice && id === 'twToday'); }    // nothing to say = no row of dashes
+  const off = !!(M && M.pc && (M.pc.state === 'down' || practice));
+  if (REVIEW || lite || draw.giveUp) paintAlive(clocksOf(lite, REVIEW, now), now, bot, off, REVIEW && num(REVIEW.built_t) ? `Last trades as of ${WD[etParts(REVIEW.built_t).wd]}, ${clockOf(REVIEW.built_t)}.` : '');
   const ag = $('twAge'); if (ag) ag.hidden = !!(M && M.pc && M.pc.planned);      // his day off: the bot light already says when the PC was heard
   text(ag, M ? ageOf(M, now) : draw.giveUp ? 'No PC report yet' : 'Checking the PC report…');
-  const box = $('twOthers');
-  if (box) {
-    const live = othersOf(M, bot), rows = live.length ? live : lastOthers(BOARD, bot, now), sig = JSON.stringify([rows, !!M]);
-    if (box.getAttribute('data-sig') !== sig) {
-      box.setAttribute('data-sig', sig); box.textContent = '';
-      if (!rows.length) box.appendChild(el('p', 'tw-msg', M ? 'No other account in the PC report.' : 'Waiting for the PC report…'));
-      for (const r of rows) {
-        const a = el('a', 'tw-acc'); a.href = 'mffu.html'; const go = el('span', 'go tnum', r.go);
-        a.append(el('span', 'nm', r.name), go);
-        if (r.pl) { const pl = el('span', 'pl tnum' + (/^\+/.test(r.pl) ? ' is-up' : ''), r.pl); a.appendChild(pl); }
-        box.appendChild(a);
-      }
-    }
-  }
+  paintOthers(lanes, $('twOthers')); text($('trAsOf'), asOfWords(lanes)); if (ag && lanes.some((l) => l.asOf)) ag.hidden = true;     // the numbers carry their own date
 }
 draw.giveUp = false;
 /** wire the page: the live model as it lands ('ren:data'), the published bars at once (the hero never waits for the PC), the clock and the
@@ -273,10 +269,9 @@ export function start() {
   get('trading_state.json').then((s) => { STATE = s; draw(null); });
   get('../pc_off.json').then((o) => { DAYS = (o && o.days) || []; draw(null); });
   get('../board/board.json').then((b) => { BOARD = b; draw(null); });
+  get('../nq/week_review.json').then((w) => { REVIEW = w; draw(null); });
   get('../nq/dataroom.json').then((f) => { FILE = f; draw(null); });
-  wireScrub();
-  let rt = 0; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => draw(null), 150); });
-  try { new MutationObserver(() => draw(null)).observe(document.documentElement, { attributes: true, attributeFilter: ['data-scheme'] }); } catch (e) { /* the next report redraws it */ }
+  wireRidge();
   setTimeout(() => { if (!lastM) { draw.giveUp = true; draw(null); } }, 20000);
   setInterval(() => { if (!document.hidden) draw(null); }, 30000);
 }

@@ -1,5 +1,5 @@
 <!doctype html>
-<html data-ag-nonav lang="en" data-ren-early class="tw">
+<html data-ag-nonav data-hs="trading" lang="en" data-ren-early>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -12,77 +12,84 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olympus">
 <script src="fullscreen.js?v=8" defer></script>
-<meta name="theme-color" content="#1a1b1e">
+<meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark">
 <title>NQ Trading</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="base.css">
-<link rel="stylesheet" href="twowords.css?v=5">
-<link rel="stylesheet" href="hud.css?v=2">
-<link rel="stylesheet" href="trading-hud.css?v=4"><!-- the hero line + the bot cards (t-trading 2026-12-25) -->
+<link rel="stylesheet" href="hs.css?v=1"><!-- the home screen kit -->
+<link rel="stylesheet" href="trading.css?v=1">
+<link rel="preload" as="image" href="assets/hs-trading-base.webp">
 </head>
-<!-- TRADING (t-trading 2026-12-25). One hero: the NQ price and its line of light (nqline.js: the PC's bars, else the last published session; calm
-     while the market is closed). Then the two bots, one word each (twowords.js, the owner's pick "two bots two words" 2026-12-10): Wait, Watch,
-     Ready, In, Done, or Paused with the date, one plain sentence, the account's $. Then one door to the rest, folded in groups.
-     Look: NQ Summit (the mountain, 2026-12-13), ice blue. Every number comes from the live model in ren-live.js (the one Home uses) or the
-     published bars; a part with no data says so, and an old report says how old. Nothing here trades, arms or sizes. -->
-<body class="hud">
-<script src="intro.js?v=6" data-intro="intros/film.html?f=trading" data-intro-id="trading"></script><!-- the tab's film (owner 2026-12-25 "I love those new dashboard intros replace all of those"): full screen once per app open; player: intros/film.html -->
-<main class="tw-page">
-  <h1 class="sr-only">Trading: two bots, two words</h1>
-
-  <div class="tw-stage">
-    <div class="tw-summit" aria-hidden="true"><picture><source media="(min-width: 900px)" srcset="assets/olympus-peak-wide.jpg"><img src="assets/olympus-peak-tall.jpg" alt="" width="1170" height="1500" decoding="async" fetchpriority="high"></picture></div>
-    <div class="tw-in tw-top">
-      <header class="tw-hd"><a class="tw-room" href="dataroom.html">Data room</a><span id="twClock"></span><span class="thm-slot" data-theme-slot></span></header>
-      <p class="tw-px tnum" id="twPx">NQ —</p>
-      <p class="tw-mkt" id="twMkt">Reading the market…</p>
-      <p class="tw-last tnum" id="twLast"></p>
+<!-- TRADING, the home screen (h-trading 2026-12-25; docs/HOME_WAVE_1225.md). The film does not end, it becomes the page: the same black glass
+     field, and NQ's real newest session is its ridge of light (trading-hero.js). Drag it: the big number is that minute. Then one calm thing,
+     the first of MFFU's 7-day last days, the calendar of all five clocks, and each account as one line from its floor to its goal, in $
+     (trading-lanes.js; words of the two bots: twowords.js). Everything else is one tap down in "Everything". Numbers: ren-live.js (a stopped
+     bot's post never counts as an account's) or the PC's last report, dated. Nothing here trades, arms or sizes. -->
+<body>
+<script src="intro.js?v=6" data-intro="intros/film.html?f=trading" data-intro-id="trading"></script><!-- the tab's film: full screen once per app open; its last picture is this page's hero -->
+<main class="hs tr">
+  <div class="hs-hero">
+    <div class="hs-view"></div>
+    <header class="hs-top"><a class="hs-back" href="home.html" aria-label="Home"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></a><h1>Trading</h1><span id="twClock" class="tnum"></span><span class="thm-slot" data-theme-slot></span></header>
+    <div class="hs-say">
+      <p class="hs-k tnum" id="twLast">NQ</p>
+      <p class="hs-num tnum" id="twPx">—</p>
+      <p class="hs-sub"><b id="twPts" class="tnum"></b> <span id="twMkt">Reading the market…</span></p>
     </div>
-    <!-- THE HERO (nqline.js): NQ's newest session as one line of light on black glass, real 5-minute closes only. Touch it to read a minute. -->
-    <div class="nq-line is-empty" id="nqLine" role="img" tabindex="0" aria-label="The NQ line: no bars yet">
-      <div class="nl-clip"><div class="nl-in"><canvas id="twNq" aria-hidden="true"></canvas></div></div>
-      <span class="nl-t tnum" id="nlHi" aria-hidden="true"></span><span class="nl-t tnum" id="nlLo" aria-hidden="true"></span>
-      <div class="nl-pin" id="nlPin" aria-hidden="true"><i></i></div><span class="nl-read tnum" id="nlRead" aria-hidden="true"></span>
-      <div class="nl-ax tnum" aria-hidden="true"><span id="nlA"></span><span id="nlNy" hidden></span><span id="nlB"></span></div>
-    </div>
-    <div class="tw-in tw-bottom">
-      <div data-botlight style="min-height:44px"></div><!-- the bot light (botlight.js, night-botlight) -->
-      <p class="tw-state" id="twState" hidden></p>
-      <div class="tw-pair">
-        <section class="tw-bot is-loading" data-tw="lit" data-step="1" aria-labelledby="twLitH">
-          <a class="tw-why" href="bots.html">
-            <span class="tw-meta"><span><span id="twLitName" data-bot-name>Zlarior</span> · 50K eval</span><span class="tw-step">1 of 5</span></span>
-            <h2 class="tw-word" id="twLitH">Wait.</h2>
-            <p class="tw-line">Checking the PC report…</p>
-          </a>
-          <a class="tw-money hud-panel hud-nums" href="mffu.html" aria-label="Loading. Open the MFFU center."><span class="cell hud-num c0"><b class="tnum">—</b><small class="k"> to pass</small></span><span class="dot"> · </span><span class="cell hud-num c1"><b class="tnum">—</b><small class="k"> room</small></span></a>
-        </section>
-        <section class="tw-bot tw-low is-loading" data-tw="atlas" data-step="1" aria-labelledby="twAtlasH">
-          <a class="tw-why" href="bots.html">
-            <span class="tw-meta"><span>ATLAS · funded 25K</span><span class="tw-step">1 of 5</span></span>
-            <h2 class="tw-word" id="twAtlasH">Wait.</h2>
-            <p class="tw-line">Checking the PC report…</p>
-          </a>
-          <a class="tw-money hud-panel hud-nums" href="mffu.html" aria-label="Loading. Open the MFFU center."><span class="cell hud-num c0"><b class="tnum">—</b><small class="k"> profit</small></span><span class="dot"> · </span><span class="cell hud-num c1"><b class="tnum">—</b><small class="k"> to payout</small></span><span class="dot"> · </span><span class="cell hud-num c2"><b class="tnum">—</b><small class="k"> room</small></span></a>
-        </section>
-      </div>
-      <div class="tw-go"><a href="#more">Show me everything</a><span id="twAge">Checking the PC report…</span></div>
-    </div>
+    <!-- the ridge: drag, or arrow keys; the page still scrolls up and down -->
+    <div class="tr-ridge is-empty" id="nqLine" role="slider" tabindex="0" aria-label="NQ's last session, minute by minute" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" aria-valuetext="No bars yet"></div>
+    <div class="tr-ax tnum" aria-hidden="true"><span id="nlA"></span><span id="nlHi"></span><span id="nlLo"></span><span id="nlB"></span></div>
   </div>
 
-  <div class="tw-in">
-    <section class="tw-more" id="more" aria-labelledby="moreH">
-      <h2 class="tw-h" id="moreH">Everything</h2>
-      <dl class="tw-foot">
-        <div><dt>Today</dt><dd id="twToday" class="tnum">—</dd></div>
-        <div><dt id="twYdayK">Yesterday</dt><dd id="twYday" class="tnum">—</dd></div>
-        <div><dt>Bots</dt><dd id="twBots" data-lvl="wait">—</dd></div>
-      </dl>
-      <details class="tw-fold" open>
-        <summary><span><b>Watch</b><small>Data room, Bots live, Live trades, NQ chart</small></span></summary>
+  <a class="hs-next" id="trNext" href="#alive" data-tone="calm" data-lvl="none">
+    <span class="tx"><b id="trHead">Reading the 7-day clocks…</b><span id="trSub"></span></span>
+    <span class="big tnum"><b id="trBig"></b><span id="trUnit"></span></span>
+  </a>
+
+  <section class="hs-sec" id="alive" aria-labelledby="aliveH">
+    <div class="hs-h"><h2 id="aliveH">Keep the accounts alive</h2></div>
+    <p class="hs-quiet">MFFU closes an account after 7 days with no trade.</p>
+    <div class="tr-cal" id="trCal" hidden></div>
+    <p class="hs-quiet" id="trNote" hidden></p>
+    <p class="hs-quiet" id="trSrc"></p>
+    <div data-botlight style="min-height:44px"></div><!-- the bot light (botlight.js) -->
+  </section>
+
+  <section class="hs-sec" aria-labelledby="accH">
+    <div class="hs-h"><h2 id="accH">Floor to goal</h2><a href="mffu.html">MFFU center</a></div>
+    <p class="hs-quiet" id="twState" hidden></p>
+    <div class="tr-lanes">
+        <section class="tw-bot tr-lane is-loading" data-tw="lit" data-step="1" aria-labelledby="twLitH">
+          <a class="tw-why" href="bots.html"><span class="tr-lh"><b><span id="twLitName" data-bot-name>Zlarior</span> 50K</b><small>eval</small></span><h3 class="tw-word" id="twLitH">Wait.</h3><span class="tw-step">1 of 5</span><p class="tw-line">Checking the PC report…</p></a>
+          <a class="tw-money hud-panel" href="mffu.html" aria-label="Loading. Open the MFFU center."><span class="cell c0"><b class="tnum">—</b><small class="k"> to pass</small></span><span class="dot"> · </span><span class="cell c1"><b class="tnum">—</b><small class="k"> room</small></span><span class="tr-track is-none" aria-hidden="true"><i class="fill"></i><i class="pt"></i></span></a>
+        </section>
+        <section class="tw-bot tr-lane is-loading" data-tw="atlas" data-step="1" aria-labelledby="twAtlasH">
+          <a class="tw-why" href="bots.html"><span class="tr-lh"><b>ATLAS 25K</b><small>funded</small></span><h3 class="tw-word" id="twAtlasH">Wait.</h3><span class="tw-step">1 of 5</span><p class="tw-line">Checking the PC report…</p></a>
+          <a class="tw-money hud-panel" href="mffu.html" aria-label="Loading. Open the MFFU center."><span class="cell c0"><b class="tnum">—</b><small class="k"> profit</small></span><span class="dot"> · </span><span class="cell c1"><b class="tnum">—</b><small class="k"> to payout</small></span><span class="dot"> · </span><span class="cell c2"><b class="tnum">—</b><small class="k"> room</small></span><span class="tr-track is-none" aria-hidden="true"><i class="fill"></i><i class="pt"></i></span></a>
+        </section>
+      <div id="twOthers"></div>
+    </div>
+    <p class="hs-quiet"><span id="trAsOf"></span> <span id="twAge">Checking the PC report…</span></p>
+    <p class="hs-quiet">MFFU sim and eval accounts: their $ are not cash. ATLAS counts from $0, like MFFU shows it.</p>
+    <dl class="tw-foot">
+      <div><dt>Today</dt><dd id="twToday" class="tnum">—</dd></div>
+      <div><dt id="twYdayK">Yesterday</dt><dd id="twYday" class="tnum">—</dd></div>
+      <div><dt>Bots</dt><dd id="twBots" data-lvl="wait">—</dd></div>
+    </dl>
+  </section>
+
+  <section class="hs-sec" id="more" aria-labelledby="moreH">
+    <div class="hs-h"><h2 id="moreH">Everything</h2></div>
+    <div class="hs-tiles">
+      <a class="hs-tile" href="dataroom.html"><img src="assets/hs-trading-room.webp" alt="" loading="lazy" decoding="async"><b>Data room</b><span>NQ's levels and order flow, full screen</span></a>
+      <a class="hs-tile" href="../nq/trainer.html"><img src="assets/hs-trading-trainer.webp" alt="" loading="lazy" decoding="async"><b>Replay trainer</b><span>Call a past session, scored in $</span></a>
+    </div>
+    <div class="tr-folds">
+      <details class="tw-fold hs-fold">
+        <summary>Watch<small>Live, trades, chart</small></summary>
         <nav class="tw-list" aria-label="Watch">
           <a href="dataroom.html"><span><b>Data room</b><small>All the NQ data full screen and moving: levels, order flow, every trade</small></span></a>
           <a href="../nq/"><span><b>Bots live</b><small>Both bots right now, with the age of the report</small></span></a>
@@ -90,8 +97,8 @@
           <a href="../nq/terminal.html"><span><b>NQ chart</b><small>The one chart: candles, footprint, DOM, tape and the quant strip, full screen</small></span></a>
         </nav>
       </details>
-      <details class="tw-fold">
-        <summary><span><b>Why the bots act</b><small>Bots HQ, Bot brains, Market brain, Order flow</small></span></summary>
+      <details class="tw-fold hs-fold">
+        <summary>Why the bots act<small>Rules, news, order flow</small></summary>
         <nav class="tw-list" aria-label="Why the bots act">
           <a href="bots.html"><span><b>Bots HQ</b><small>Why each bot trades or waits, in full</small></span></a>
           <a href="../nq/brains.html"><span><b>Bot brains</b><small>Every rule each bot checks, with the number it saw</small></span></a>
@@ -99,8 +106,8 @@
           <a href="../nq/orderflow.html"><span><b>Order flow</b><small>Key levels and the order-flow paper bot</small></span></a>
         </nav>
       </details>
-      <details class="tw-fold">
-        <summary><span><b>Accounts and money</b><small>MFFU center, Accounts, Payouts, Journal</small></span></summary>
+      <details class="tw-fold hs-fold">
+        <summary>Accounts and money<small>Rules, payouts</small></summary>
         <nav class="tw-list" aria-label="Accounts and money">
           <a href="mffu.html"><span><b>MFFU center</b><small>Every account, its rules and its payouts</small></span></a>
           <a href="../nq/accounts.html"><span><b>Accounts</b><small>Every account: balance, room, the rules it trades under</small></span></a>
@@ -108,26 +115,23 @@
           <a href="../journal/"><span><b>Journal</b><small>Rate each trade in 10 seconds</small></span></a>
         </nav>
       </details>
-      <details class="tw-fold">
-        <summary><span><b>Practice and tests</b><small>Replay trainer, Strategy tests, LIT autopsy</small></span></summary>
+      <details class="tw-fold hs-fold">
+        <summary>Practice and tests<small>Trainer, tests</small></summary>
         <nav class="tw-list" aria-label="Practice and tests">
           <a href="../nq/trainer.html"><span><b>Replay trainer</b><small>Call past NQ sessions bar by bar, scored in $, with LIT's real trades as a quiz</small></span></a>
           <a href="../research/foundry/"><span><b>Strategy tests</b><small>Every public strategy we put through the 4 market tests, ranked, with the near-misses we keep watching</small></span></a>
           <a href="../research/litautopsy/"><span><b>LIT autopsy</b><small>LIT's losing streak trade by trade on the chart, and what the textbook versions did</small></span></a>
         </nav>
       </details>
-      <details class="tw-fold">
-        <summary><span><b>Health</b><small>Alerts, PC health</small></span></summary>
+      <details class="tw-fold hs-fold">
+        <summary>Health<small>Alerts, PC</small></summary>
         <nav class="tw-list" aria-label="Health">
           <a href="../nq/alerts.html"><span><b>Alerts</b><small>The last 50 bot notices</small></span></a>
           <a href="../nq/pchealth.html"><span><b>PC health</b><small>Is the trading PC on and posting, and what to do if not</small></span></a>
         </nav>
       </details>
-      <h2 class="tw-h" id="othH">Other accounts</h2>
-      <div class="tw-accs" id="twOthers" aria-labelledby="othH"><p class="tw-msg">Waiting for the PC report…</p></div>
-      <p class="tw-note">MFFU sim and eval accounts: their $ are not cash. ATLAS counts from $0, like MFFU shows it.</p>
-    </section>
-  </div>
+    </div>
+  </section>
 </main>
 
 <nav class="tabbar" aria-label="Departments">
@@ -141,9 +145,9 @@
   </ul>
 </nav>
 <script src="names.js"></script>
-<script src="hud.js?v=5" defer></script><!-- the HUD kit's motion (window.HUD): runs before the modules below -->
+<script src="hs.js?v=1"></script><!-- the hero's player, before the modules -->
 <script type="module" src="ren-live.js"></script>
-<script type="module" src="twowords.js?v=12"></script>
+<script type="module" src="twowords.js?v=13"></script>
 <script src="botlight.js?v=12" defer></script>
 <script src="../olympus/meter.js" async></script><!-- day-1215-meter: phone meter (?meter=1, two-finger hold 1.5 s, More > Settings) -->
 <script src="depth.js?v=1" data-depth=".hud-panel" data-press="a.hud-panel" defer></script><!-- depth: 3D settle + press, no colour (owner 12-18) -->
