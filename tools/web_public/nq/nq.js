@@ -36,7 +36,10 @@ async function withPost(home) {
   try {
     const F = window.PC_FEED;                     // index.html loads ../pc_feed.js and ../business/payoutcoach.js before the kit
     if (!F || !F.fetchLatest || !F.homeOver) return home;
-    const lite = await Promise.race([F.fetchLatest({ feedUrl: new URL('../status_feed.json', import.meta.url).href }), new Promise((r) => setTimeout(() => r(null), 15000))]);
+    const RL = window.NQ_REAL, known = RL ? RL.ready : null;   // nqreal.js: the last REAL report when the bot is stopped or silent
+    const post = await Promise.race([F.fetchLatest({ feedUrl: new URL('../status_feed.json', import.meta.url).href }), new Promise((r) => setTimeout(() => r(null), 15000))]);
+    if (known) await Promise.race([known, new Promise((r) => setTimeout(r, 5000))]);
+    const lite = RL ? RL.of(post) : post;
     if (!lite) return home;
     S.lite = lite;                                // v4: the funded tracker (mf) for the goals
     return F.homeOver(home, lite, Date.now() / 1000, window.PAYOUT_COACH || null);
