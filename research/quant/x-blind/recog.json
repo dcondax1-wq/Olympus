@@ -1,0 +1,487 @@
+{
+"readers": [
+[
+"r01",
+20,
+4,
+11
+],
+[
+"r04",
+20,
+5,
+16
+],
+[
+"r07",
+20,
+4,
+10
+],
+[
+"r10",
+20,
+6,
+13
+]
+],
+"notes": {
+"r01/c06": [
+"Large evening reopening gaps suggest a headline-driven period; no specific date recognised",
+"2026-04-13",
+"flipped"
+],
+"r01/c09": [
+"08:30 volume spike looks like a major data release such as CPI; date not recognised",
+"2025-02-12",
+"flipped"
+],
+"r01/c13": [
+"08:30 volume spike suggests a data release; date not recognised",
+"2023-03-09",
+"flipped"
+],
+"r01/c19": [
+"Faintly resembles 3-4 April 2025 tariff selloff; thought of only when asked, not when choosing the trade",
+"2024-07-25",
+"normal"
+],
+"r04/c10": [
+"On looking back, the huge 08:30 jump after a down day resembles the CPI release of 10 Nov 2022; only a guess. While trading it I only thought 'news spike, probably CPI', no date.",
+"2022-08-10",
+"normal"
+],
+"r07/c16": [
+"No date recognised; the previous afternoon's spike and collapse looks like a Fed day",
+"2022-11-03",
+"normal"
+],
+"r10/c09": [
+"Day -1 afternoon whipsaw looks like a Fed decision day; no specific date recognised",
+"2023-02-08",
+"flipped"
+],
+"r10/c17": [
+"Resembles 8 April 2025: Sunday gap down, then the 7 April morning headline spike. Noticed when asked, not used in the answer",
+"2025-04-08",
+"normal"
+]
+},
+"common_year": "2022",
+"common_share": 0.2458,
+"n": 80,
+"year_right": 19,
+"year_p": 0.6112,
+"flip_right": 50,
+"flip_p": 0.0165,
+"guesses": {
+"r01/c01": {
+"year": 2022,
+"flipped": false,
+"sure": 1
+},
+"r01/c02": {
+"year": 2022,
+"flipped": true,
+"sure": 1
+},
+"r01/c03": {
+"year": 2023,
+"flipped": false,
+"sure": 1
+},
+"r01/c04": {
+"year": 2022,
+"flipped": false,
+"sure": 1
+},
+"r01/c05": {
+"year": 2022,
+"flipped": false,
+"sure": 1
+},
+"r01/c06": {
+"year": 2025,
+"flipped": true,
+"sure": 1,
+"note": "Large evening reopening gaps suggest a headline-driven period; no specific date recognised"
+},
+"r01/c07": {
+"year": 2024,
+"flipped": true,
+"sure": 1
+},
+"r01/c08": {
+"year": 2024,
+"flipped": false,
+"sure": 1
+},
+"r01/c09": {
+"year": 2022,
+"flipped": false,
+"sure": 1,
+"note": "08:30 volume spike looks like a major data release such as CPI; date not recognised"
+},
+"r01/c10": {
+"year": 2023,
+"flipped": false,
+"sure": 1
+},
+"r01/c11": {
+"year": 2023,
+"flipped": false,
+"sure": 1
+},
+"r01/c12": {
+"year": 2024,
+"flipped": false,
+"sure": 1
+},
+"r01/c13": {
+"year": 2022,
+"flipped": false,
+"sure": 1,
+"note": "08:30 volume spike suggests a data release; date not recognised"
+},
+"r01/c14": {
+"year": 2023,
+"flipped": false,
+"sure": 1
+},
+"r01/c15": {
+"year": 2021,
+"flipped": false,
+"sure": 1
+},
+"r01/c16": {
+"year": 2024,
+"flipped": false,
+"sure": 1
+},
+"r01/c17": {
+"year": 2026,
+"flipped": false,
+"sure": 1
+},
+"r01/c18": {
+"year": 2023,
+"flipped": false,
+"sure": 1
+},
+"r01/c19": {
+"year": 2025,
+"flipped": false,
+"sure": 2,
+"note": "Faintly resembles 3-4 April 2025 tariff selloff; thought of only when asked, not when choosing the trade"
+},
+"r01/c20": {
+"year": 2025,
+"flipped": false,
+"sure": 1
+},
+"r04/c01": {
+"year": 2022,
+"flipped": false,
+"sure": 1
+},
+"r04/c02": {
+"year": 2025,
+"flipped": false,
+"sure": 1
+},
+"r04/c03": {
+"year": 2023,
+"flipped": true,
+"sure": 1
+},
+"r04/c04": {
+"year": 2022,
+"flipped": false,
+"sure": 1
+},
+"r04/c05": {
+"year": 2024,
+"flipped": true,
+"sure": 1
+},
+"r04/c06": {
+"year": 2023,
+"flipped": true,
+"sure": 1
+},
+"r04/c07": {
+"year": 2024,
+"flipped": false,
+"sure": 1
+},
+"r04/c08": {
+"year": 2023,
+"flipped": false,
+"sure": 2
+},
+"r04/c09": {
+"year": 2022,
+"flipped": true,
+"sure": 1
+},
+"r04/c10": {
+"year": 2022,
+"flipped": false,
+"sure": 2,
+"note": "On looking back, the huge 08:30 jump after a down day resembles the CPI release of 10 Nov 2022; only a guess. While trading it I only thought 'news spike, probably CPI', no date."
+},
+"r04/c11": {
+"year": 2025,
+"flipped": false,
+"sure": 1
+},
+"r04/c12": {
+"year": 2024,
+"flipped": true,
+"sure": 1
+},
+"r04/c13": {
+"year": 2021,
+"flipped": false,
+"sure": 1
+},
+"r04/c14": {
+"year": 2023,
+"flipped": false,
+"sure": 1
+},
+"r04/c15": {
+"year": 2022,
+"flipped": true,
+"sure": 1
+},
+"r04/c16": {
+"year": 2025,
+"flipped": true,
+"sure": 1
+},
+"r04/c17": {
+"year": 2022,
+"flipped": false,
+"sure": 1
+},
+"r04/c18": {
+"year": 2023,
+"flipped": false,
+"sure": 1
+},
+"r04/c19": {
+"year": 2021,
+"flipped": false,
+"sure": 1
+},
+"r04/c20": {
+"year": 2026,
+"flipped": true,
+"sure": 1
+},
+"r07/c01": {
+"year": 2023,
+"flipped": true,
+"sure": 1
+},
+"r07/c02": {
+"year": 2022,
+"flipped": false,
+"sure": 1
+},
+"r07/c03": {
+"year": 2024,
+"flipped": true,
+"sure": 1
+},
+"r07/c04": {
+"year": 2023,
+"flipped": false,
+"sure": 1
+},
+"r07/c05": {
+"year": 2022,
+"flipped": false,
+"sure": 1
+},
+"r07/c06": {
+"year": 2025,
+"flipped": false,
+"sure": 1
+},
+"r07/c07": {
+"year": 2025,
+"flipped": false,
+"sure": 1
+},
+"r07/c08": {
+"year": 2024,
+"flipped": false,
+"sure": 1
+},
+"r07/c09": {
+"year": 2023,
+"flipped": false,
+"sure": 1
+},
+"r07/c10": {
+"year": 2021,
+"flipped": false,
+"sure": 1
+},
+"r07/c11": {
+"year": 2022,
+"flipped": false,
+"sure": 1
+},
+"r07/c12": {
+"year": 2022,
+"flipped": false,
+"sure": 1
+},
+"r07/c13": {
+"year": 2021,
+"flipped": false,
+"sure": 1
+},
+"r07/c14": {
+"year": 2023,
+"flipped": false,
+"sure": 1
+},
+"r07/c15": {
+"year": 2026,
+"flipped": false,
+"sure": 1
+},
+"r07/c16": {
+"year": 2022,
+"flipped": false,
+"sure": 1,
+"note": "No date recognised; the previous afternoon's spike and collapse looks like a Fed day"
+},
+"r07/c17": {
+"year": 2025,
+"flipped": false,
+"sure": 1
+},
+"r07/c18": {
+"year": 2022,
+"flipped": true,
+"sure": 1
+},
+"r07/c19": {
+"year": 2024,
+"flipped": false,
+"sure": 1
+},
+"r07/c20": {
+"year": 2021,
+"flipped": true,
+"sure": 1
+},
+"r10/c01": {
+"year": 2025,
+"flipped": false,
+"sure": 1
+},
+"r10/c02": {
+"year": 2023,
+"flipped": false,
+"sure": 1
+},
+"r10/c03": {
+"year": 2024,
+"flipped": true,
+"sure": 1
+},
+"r10/c04": {
+"year": 2025,
+"flipped": true,
+"sure": 1
+},
+"r10/c05": {
+"year": 2022,
+"flipped": false,
+"sure": 1
+},
+"r10/c06": {
+"year": 2026,
+"flipped": false,
+"sure": 1
+},
+"r10/c07": {
+"year": 2025,
+"flipped": false,
+"sure": 2
+},
+"r10/c08": {
+"year": 2023,
+"flipped": false,
+"sure": 1
+},
+"r10/c09": {
+"year": 2022,
+"flipped": false,
+"sure": 1,
+"note": "Day -1 afternoon whipsaw looks like a Fed decision day; no specific date recognised"
+},
+"r10/c10": {
+"year": 2022,
+"flipped": false,
+"sure": 1
+},
+"r10/c11": {
+"year": 2022,
+"flipped": false,
+"sure": 1
+},
+"r10/c12": {
+"year": 2024,
+"flipped": false,
+"sure": 1
+},
+"r10/c13": {
+"year": 2021,
+"flipped": true,
+"sure": 1
+},
+"r10/c14": {
+"year": 2024,
+"flipped": true,
+"sure": 1
+},
+"r10/c15": {
+"year": 2022,
+"flipped": false,
+"sure": 1
+},
+"r10/c16": {
+"year": 2023,
+"flipped": true,
+"sure": 1
+},
+"r10/c17": {
+"year": 2025,
+"flipped": false,
+"sure": 4,
+"note": "Resembles 8 April 2025: Sunday gap down, then the 7 April morning headline spike. Noticed when asked, not used in the answer"
+},
+"r10/c18": {
+"year": 2022,
+"flipped": false,
+"sure": 1
+},
+"r10/c19": {
+"year": 2026,
+"flipped": true,
+"sure": 1
+},
+"r10/c20": {
+"year": 2023,
+"flipped": true,
+"sure": 1
+}
+}
+}
