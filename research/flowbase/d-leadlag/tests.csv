@@ -1,0 +1,45 @@
+test,n,raw_p,net_usd_per_micro,p_is_for
+Q3 ES>=2t delay 1ms hold 1s,4279,0.2706,-2.9457,move before costs differs from 0
+Q3 ES>=2t delay 1ms hold 5s,4279,0.3728,-3.1471,move before costs differs from 0
+Q3 ES>=2t delay 1ms hold 60s,4279,0.03693,-3.8038,move before costs differs from 0
+Q3 ES>=2t delay 100ms hold 1s,4279,0.7992,-2.9471,move before costs differs from 0
+Q3 ES>=2t delay 100ms hold 5s,4279,0.2106,-3.0928,move before costs differs from 0
+Q3 ES>=2t delay 100ms hold 60s,4279,0.01867,-3.7731,move before costs differs from 0
+Q3 ES>=2t delay 1s hold 1s,4279,0.6103,-2.9576,move before costs differs from 0
+Q3 ES>=2t delay 1s hold 5s,4279,0.02287,-3.2538,move before costs differs from 0
+Q3 ES>=2t delay 1s hold 60s,4279,0.02983,-3.8169,move before costs differs from 0
+Q3 ES>=2t delay 5s hold 1s,4279,0.02964,-3.0608,move before costs differs from 0
+Q3 ES>=2t delay 5s hold 5s,4279,0.01646,-3.2205,move before costs differs from 0
+Q3 ES>=2t delay 5s hold 60s,4279,0.03317,-3.7678,move before costs differs from 0
+Q3 ES>=4t delay 1ms hold 1s,258,0.05749,-2.5628,move before costs differs from 0
+Q3 ES>=4t delay 1ms hold 5s,258,0.2444,-2.2973,move before costs differs from 0
+Q3 ES>=4t delay 1ms hold 60s,258,0.3383,-6.8961,move before costs differs from 0
+Q3 ES>=4t delay 100ms hold 1s,258,0.7748,-3.2876,move before costs differs from 0
+Q3 ES>=4t delay 100ms hold 5s,258,0.9937,-3.1016,move before costs differs from 0
+Q3 ES>=4t delay 100ms hold 60s,258,0.1284,-7.9601,move before costs differs from 0
+Q3 ES>=4t delay 1s hold 1s,258,0.7945,-2.993,move before costs differs from 0
+Q3 ES>=4t delay 1s hold 5s,258,0.9018,-2.9581,move before costs differs from 0
+Q3 ES>=4t delay 1s hold 60s,258,0.1304,-7.993,move before costs differs from 0
+Q3 ES>=4t delay 5s hold 1s,258,0.9191,-3.1248,move before costs differs from 0
+Q3 ES>=4t delay 5s hold 5s,258,0.2581,-3.8225,move before costs differs from 0
+Q3 ES>=4t delay 5s hold 60s,258,0.1188,-7.055,move before costs differs from 0
+Q4 gap 1s ahead 100ms,262,0.1595,-3.0851,forecast on the even half hours
+Q4 gap 1s ahead 1s,262,0.958,-2.4172,forecast on the even half hours
+Q4 gap 1s ahead 5s,262,0.3538,-4.3656,forecast on the even half hours
+Q4 gap 1s ahead 60s,262,0.8932,-0.8561,forecast on the even half hours
+Q4 gap 5s ahead 100ms,238,0.7738,-2.8748,forecast on the even half hours
+Q4 gap 5s ahead 1s,238,0.2954,-2.879,forecast on the even half hours
+Q4 gap 5s ahead 5s,238,0.6949,-3.7466,forecast on the even half hours
+Q4 gap 5s ahead 60s,238,0.9143,0.6378,forecast on the even half hours
+B1 NQ next 1 min on (beta*ES - NQ) of the 5m bar just closed,18858,0.3945,-0.61,effect differs from 0
+B1 NQ next 2 min on (beta*ES - NQ) of the 5m bar just closed,18857,0.5965,-0.81,effect differs from 0
+B1 NQ next 5 min on (beta*ES - NQ) of the 5m bar just closed,18857,0.4867,-3.15,effect differs from 0
+B2 ES->NQ big moves 09:30-10:30,107,0.01769,21.92,effect differs from 0
+B2 ES->NQ big moves 10:30-15:00,609,0.977,-3.14,effect differs from 0
+B2 ES->NQ big moves 15:00-16:00,127,0.5127,3.71,effect differs from 0
+B2 NQ->ES big moves 09:30-10:30,83,0.4458,-0.71,effect differs from 0
+B2 NQ->ES big moves 10:30-15:00,595,0.4696,-3.32,effect differs from 0
+B2 NQ->ES big moves 15:00-16:00,136,0.5524,-1.38,effect differs from 0
+B3 ES->NQ night lag 1,80088,0.08146,-3.15,effect differs from 0
+B3 NQ->ES night lag 1,80088,0.9814,-4.43,effect differs from 0
+POSTHOC NQ own big bar -> NQ next bar 09:30-10:30,279,0.6222,-0.07,effect differs from 0
