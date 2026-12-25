@@ -1,17 +1,17 @@
 # Luck check over the whole study
 
-Tests run: **55** (k-ai 14, k-options 36, k-pros 5). With a p value: 29.
-Benjamini-Hochberg at 5% over all 55 (a test without a p counts as p = 1): **3 stand**.
+Tests run: **99** (d-leadlag 44, k-ai 14, k-options 36, k-pros 5). With a p value: 29.
+Benjamini-Hochberg at 5% over all 99 (a test without a p counts as p = 1): **3 stand**.
 
 A test that stands is a real pattern in its own market, not an NQ edge after costs.
 
 | lane | test | family | raw p | corrected | n | effect |
 |---|---|---|---|---|---|---|
-| k-pros | T1b_lowrvol_range | pros-rules | 0.0005 | 0.0138 stands | 13970 | A -0.0924; B -0.0967; worse p of the two |
-| k-pros | T2b_midday_range | pros-rules | 0.0005 | 0.0138 stands | 16510 | A -0.0876; B -0.1164; worse p of the two |
-| k-options | Q1 | primary | 0.0015 | 0.0275 stands | 1018 | 0.99 % squared error cut |
-| k-options | R4 | rule | 0.0647 | 0.794 | 699 | $15943 all years; p = larger of placebo side 0.0647 and time 0.005 |
-| k-options | Q4 | primary | 0.0722 | 0.794 | 1290 | -8.4 bp per sd |
+| k-pros | T1b_lowrvol_range | pros-rules | 0.0005 | 0.0248 stands | 13970 | A -0.0924; B -0.0967; worse p of the two |
+| k-pros | T2b_midday_range | pros-rules | 0.0005 | 0.0248 stands | 16510 | A -0.0876; B -0.1164; worse p of the two |
+| k-options | Q1 | primary | 0.0015 | 0.0495 stands | 1018 | 0.99 % squared error cut |
+| k-options | R4 | rule | 0.0647 | 1 | 699 | $15943 all years; p = larger of placebo side 0.0647 and time 0.005 |
+| k-options | Q4 | primary | 0.0722 | 1 | 1290 | -8.4 bp per sd |
 | k-options | Q6 | primary | 0.1229 | 1 | 1096 | -6.0 bp per sd |
 | k-pros | T1a_lowrvol_eff | pros-rules | 0.1475 | 1 | 13970 | A -0.0133; B -0.0137; worse p of the two |
 | k-options | Q3 | primary | 0.156 | 1 | 1248 | -8.0 bp per sd |

@@ -2,25 +2,25 @@
 
 Built by `python -X utf8 research/flowbase/tools/build.py` from the lanes of the 2026-12-25 study. Do not edit by hand.
 
-**275 claims:** 0 proven, 79 likely, 108 ideas, 88 tested and false. 13 corrected by the skeptic.
+**294 claims:** 0 proven, 80 likely, 120 ideas, 94 tested and false. 13 corrected by the skeptic.
 
 How to read a grade: **proven** = held up on NQ on days it had not seen. **Likely** = strong public evidence, years of other markets, or our own measurement, but not a proven NQ edge. **Idea** = plausible, not shown. **False** = the sentence was tested and is wrong. Numbers from stocks, crypto or China teach method; they are never an NQ result. Effect sizes quoted from papers are order of magnitude until lane k-papers has checked them.
 
-Luck check over the whole study: 55 tests run, 3 still stand at 5% after correcting for that number (`research/flowbase/WAVE_TESTS.md`).
+Luck check over the whole study: 99 tests run, 3 still stand at 5% after correcting for that number (`research/flowbase/WAVE_TESTS.md`).
 
 | chapter | claims | proven | likely | ideas | false | waiting |
 |---|---|---|---|---|---|---|
 | The tape | 34 | 0 | 8 | 13 | 13 | 10 |
 | The order book | 32 | 0 | 9 | 19 | 4 | 10 |
-| Levels and stops | 36 | 0 | 1 | 16 | 19 | 5 |
+| Levels and stops | 37 | 0 | 1 | 16 | 20 | 5 |
 | Options and forced flow | 25 | 0 | 9 | 7 | 9 | 1 |
-| The clock | 28 | 0 | 8 | 12 | 8 | 3 |
-| Other markets | 14 | 0 | 4 | 5 | 5 | 1 |
-| Fills and costs | 9 | 0 | 1 | 7 | 1 | 1 |
+| The clock | 30 | 0 | 8 | 14 | 8 | 3 |
+| Other markets | 26 | 0 | 4 | 12 | 10 | 2 |
+| Fills and costs | 10 | 0 | 1 | 8 | 1 | 1 |
 | Size and rules | 25 | 0 | 8 | 12 | 5 | 1 |
-| The mind | 36 | 0 | 15 | 13 | 8 | 1 |
+| The mind | 37 | 0 | 15 | 14 | 8 | 1 |
 | News | 7 | 0 | 1 | 2 | 4 | 0 |
-| The data | 12 | 0 | 10 | 2 | 0 | 2 |
+| The data | 14 | 0 | 11 | 3 | 0 | 2 |
 | The memory | 17 | 0 | 5 | 0 | 12 | 2 |
 
 ## 1. The tape
@@ -130,6 +130,7 @@ Prices where stops and orders sit: sweeps, highs and lows, volume at price.
 | Waiting for a confirmation bar rescues the level fade | false, tested, dropped | NQ, n 921 | PF 0.72, 2021-25 | Confirmation made it worse | -$8,337 per micro over 5 years | library-042, `research/day-1215-flow/RESULT.md` |
 | Fading the first touch of yesterday's high or low on NQ loses, in every period since 2021 | false, tested, dropped | NQ, n 591 | -0.20 R a trade, win 27.9% vs 33.3% by chance, PF 0.72; worse than random levels | Known loser (day-1215-flow: 1,050 trades, PF 0.77), confirmed with the daily plan's own stop and target; never put it in the plan | -$14 a trade, about -$140 a month per micro | k-ai-01, `research/flowbase/k-ai/RESULT.md` |
 | A sweep of a prior level that closes back inside is a trade by itself | false, tested, dropped | NQ, n 567 | PF 0.98, 2021-25 | The bare sweep has no edge | -$418 per micro over 5 years | library-044, `research/day-1215-flow/RESULT.md` |
+| A big NQ 5m bar in the first hour does not carry into the next bar, 2021-26 (checked after the fact) | false, tested, dropped | NQ, n 279 | +0.6 bp, p 0.62 | No chase entry after a big opening bar | -$0.07 net per micro per trade | d-leadlag-15, `research/flowbase/d-leadlag/bars.json` |
 | Heavy volume clusters are good limit entries in a trend | false, tested, dropped | NQ, n 154 | PF 0.65, 2021-25 (bar volume twin) | Closed on bars | -$1,189 per micro over 5 years | library-048, `research/day-1215-flow/RESULT.md` |
 | Fading a poor high or low for its repair pays | false, tested, dropped | NQ | PF 0.91 / 0.16 / 0.16 / 1.51 | Closed | -$1,724 in 2021-25 at $250 risk | library-050, `research/foundry/auction` |
 | The 80% value-area rule works on NQ | false, tested, dropped | NQ | PF 0.93, 2021-25 | Closed | -$1,033 in 2021-25 at $250 risk | library-051, `research/foundry/auction` |
@@ -193,6 +194,8 @@ Time of day, the open, the close, the auctions.
 | TQQQ alone must trade about $2.2bn of Nasdaq-100 exposure per 1% move | likely, known from outside | stocks | 6 x $36.62bn x 1% (assets of 2026-09-18); files match the reset direction on 13 of 15 days | About 3,900 NQ contracts at 28,000: large, but known to everyone |  | k-options-33, [source](https://developer.stockfit.io/blog/leveraged-etf-rebalancing) |
 | In 2011 a 1% move forced about $1bn of leveraged fund trades and moved the S&P about 7 bp | likely, known from outside | stocks | $1.04bn; 6.9 bp | Flow has grown a lot since, yet our close rules still lose |  | k-options-35, [source](https://www.federalreserve.gov/pubs/feds/2013/201348/index.html) |
 | The first-hour direction tends to hold to the close | idea, we use it | NQ, n 975 | PF 1.31, all 5 years up; 2026 H1 PF 1.03 | Real but small; an eval is a coin flip with it | +$19,846 per micro in 2021-25 | library-068, `research/day-1215-flow/RESULT.md` |
+| At night ES leads MNQ a little more, still by about a millisecond | idea, we use it | NQ, n 545,836 | 64% ES first within 1 ms (62-66) | Nothing to trade at night either |  | d-leadlag-09, `research/flowbase/d-leadlag/jump.json` |
+| The ES-MNQ lag is no longer at the open or close than in the rest of the day (one day) | idea, we use it | NQ, n 487,233 | 57% ES first at the open, 58% at the close | No special open or close rule from ES |  | d-leadlag-08, `research/flowbase/d-leadlag/jump.json` |
 | Discretionary futures pros work the first two or three hours and sit out midday | idea, known from outside | general, n 4 | 4 of 4 who gave hours (FT71, Yush, Grady, Pulcini) | Reader trades 10:00 to 11:30 only; the hours differ a little by trader |  | k-pros-19, [source](https://bookmap.com/blog/trading-depth-interview-ft71) |
 | Leveraged funds were estimated to buy $41bn into one close (Nov 23, 2026) | idea, known from outside | stocks, n 1 | one bank's estimate, second hand | Shows the size on a big day; not a signal |  | k-options-34, [source](https://optionspilot.app/blog/nomura-estimates-41-billion-leveraged-etf-buying-into-close-soxl-up-39-percent-daily-reset-math-soxl-holiday-week-straddle-18-percent-options-nov-23-2026) |
 | Leave the first minutes after the bell alone | idea, known from outside | NQ | Bookmap: none in minutes 1 to 3, first setups 7 to 15; Axia and Valentini also wait, no minutes given | Reader takes no trade before 10:00; untested by us |  | k-pros-20, [source](https://bookmap.com/blog/trading-the-first-15-minutes-liquidity-patterns-at-the-open) |
@@ -223,11 +226,23 @@ The S&P future, the big stocks, who moves first.
 | When stocks are overweight, balanced funds sell and the S&P falls the next day | likely, known from outside | ES | about 16-17 bp per standard deviation, 1997-2023; reverts within two weeks | A context fact after big stock runs |  | k-options-24, [source](https://www.edhec.edu/sites/default/files/2026-03/Scientific%20paper.%20ssrn-5122748.pdf) |
 | Index futures move first; stocks and ETFs follow | likely, known from outside | ES | E-mini leads price discovery | Reading stocks to trade NQ is reading the follower |  | library-078, `research/orderflow/LITERATURE.md` |
 | Flow in other stocks helps forecast a stock, only for minutes and before costs | likely, known from outside (corrected) | stocks | better than own flow alone, but out-of-sample R2 stays below zero (-0.10%) and fades fast | Do not expect QQQ stock flow to call NQ minutes ahead |  | library-083, [source](https://arxiv.org/abs/2112.13213) |
+| 0.1 s after an ES jump of 2+ ticks, about 2 cents of the MNQ move is left over the next second | idea, we use it | NQ, n 4,279 | $0.02 per micro at mid price | At our speed the information is already in the price | $0.02 against at least $1.90 cost | d-leadlag-04, `research/flowbase/d-leadlag/events.json` |
+| Even with no delay at all, the MNQ move after a 2-tick ES jump is worth less than the commission | idea, we use it | NQ, n 4,279 | $0.48 per micro in 1 s | Faster hardware would not help us here | $0.48 gross against $1.90 commission | d-leadlag-05, `research/flowbase/d-leadlag/events.json` |
+| On big ES jumps (4+ ticks in 0.1 s) more is left: 71% done at once, 83% after 1 ms, but trading it still loses | idea, we use it | NQ, n 258 | 71% done at once | Big moves do not open a window for us | best cell -$2.30 per micro | d-leadlag-07, `research/flowbase/d-leadlag/events.json` |
+| ES and MNQ move as one market: 78% of a joint move happens within 1 ms, 93% within 10 ms (one day) | idea, we use it | NQ, n 487,233 | 78% within 1 ms | Stop looking for a lag between ES and NQ that a person or our bot could use |  | d-leadlag-01, `research/flowbase/d-leadlag/jump.json` |
+| Neither market clearly leads: ES is first 57% of the time within 1 ms, 50% within 1 s (one day, MNQ not NQ) | idea, we use it | NQ, n 487,233 | 57% ES first (95% range 55-59) | Do not treat ES as the leader on a chart |  | d-leadlag-02, `research/flowbase/d-leadlag/jump.json` |
+| When ES jumps 2+ ticks MNQ has done 84% of its move at that instant; when MNQ jumps the same size ES has done 91% | idea, we use it | NQ, n 4,279 | 84% against 91% | A small ES lean, too fast to trade |  | d-leadlag-06, `research/flowbase/d-leadlag/events.json` |
 | The price jump for stocks added to the S&P 500 has almost vanished | idea, known from outside | stocks | about 7.5% in the 1990s, under 1% in the 2010s (search summary, paper not opened) | Do not build index-rebalance trades |  | k-options-36, [source](https://www.nber.org/system/files/working_papers/w30748/w30748.pdf) |
 | We found no peer-reviewed proof that buyback blackouts pull the market down | idea, known from outside | stocks | one search; the one practitioner test found no gap (search summary; the page refused us) | Ignore blackout calendars |  | k-options-38, [source](https://alphaarchitect.com/2019/01/18/buyback-blackout-periods-do-not-negatively-impact-market-performance%ef%bb%bf/) |
+| After a big ES 5m bar at 09:30-10:30, NQ went on in that direction, but it fails the 11-test bar | idea, waits for data | NQ, n 107 | +4.4 bp, p 0.018 (needs 0.0045) | Recheck once on the PC ES history 2021-25; no use before | +$21.92 net per micro per trade, 62% of it from one month | d-leadlag-12, `research/flowbase/d-leadlag/bars.json` |
 | ES order flow leads NQ minutes ahead | idea, waits for data | NQ | D12, not run: no ES flow | Waits for the PC's ES files |  | library-084, `research/discretion/d-flow/PREREG.md` |
 | 60/40 funds' rebalancing leans on NQ the next session, but not provably in five years | idea, tested, dropped | NQ, n 1,290 | -8.4 bp per sd, p 0.07 (Holm 0.36); paper found -16 bp on the S&P | Closest of our six; not a card. Bonds were set to zero in our signal |  | k-options-08, `research/flowbase/k-options/RESULT.md` |
 | The 60/40 signal adds nothing on NQ once the last 1 and 5 days' S&P moves are known | idea, tested, dropped | NQ, n 1,290 | t falls from -1.80 to -0.03 (post-hoc control) | Do not rebuild it with bonds for NQ unless that control is passed first |  | k-options-10, `research/flowbase/k-options/RESULT.md` |
+| At night a faint ES to NQ 5-minute lag in 2025 and early 2026 turned negative from July 2026 | false, tested, dropped | NQ, n 80,088 | p 0.081 overall, sign flips | Not tradable, and an example of an effect that died | -$3.15 per micro per trade | d-leadlag-14, `research/flowbase/d-leadlag/bars.json` |
+| The gap "NQ still owes a move against ES" over 1 s or 5 s does not forecast the next 0.1 to 60 s | false, tested, dropped | NQ, n 23,280 | explains 0.01% at best, no p below 0.15 | Do not use an ES-NQ gap indicator for entries | 7 of 8 cells lose, the other is noise | d-leadlag-10, `research/flowbase/d-leadlag/events.json` |
+| After a 5-minute close, NQ does not catch up with ES in the next 1, 2 or 5 minutes | false, tested, dropped | NQ, n 18,858 | 1.3% of the gap in 1 min, p 0.39 | Drop catch-up entries on 5m bars | -$0.61 to -$3.15 per micro per trade | d-leadlag-11, `research/flowbase/d-leadlag/bars.json` |
+| Buying MNQ after an ES jump of 2+ or 4+ ticks loses at every delay from 1 ms to 5 s and every hold from 1 s to 60 s | false, tested, dropped | NQ, n 4,279 | -$2.30 to -$7.99 a trade, 24 of 24 cells | Never build an ES-triggered NQ entry | -$2.30 to -$7.99 per micro per trade | d-leadlag-03, `research/flowbase/d-leadlag/events.json` |
+| Big ES bars after 10:30, or big NQ bars at any hour, say nothing about the other market's next 5 minutes | false, tested, dropped | NQ, n 1,550 | 5 tests, p 0.45 to 0.98 | Ignore the other index after a large bar | -$3.32 to +$3.71 per micro per trade | d-leadlag-13, `research/flowbase/d-leadlag/bars.json` |
 | The 60/40 rule (short NQ when stocks are overweight, long when under) fails our bar | false, tested, dropped | NQ, n 699 | PF 1.14; placebo side p 0.065; ES loses $1,566 | Leave it on paper | 1 MNQ: +$15,943 in five years with an $8,379 drawdown: breaks a 50K eval's $2,000 limit | k-options-09, `research/flowbase/k-options/RESULT.md` |
 | ES leads NQ on 5-minute bars | false, tested, dropped | NQ | no lag effect in any period | Closed at 5m; seconds are lane d-leadlag's question | -$4,348 in Apr-Dec 2025 | library-079, `research/foundry/s-leadlag/RESULT.md` |
 | One index sweeps and the other does not (SMT) = reversal | false, tested, dropped | NQ | PF 0.67 / 1.41 / 0.30 / 0.98 | Do not trade SMT | -$2,582 in 2025, -$2,459 in Jul-Oct 2026 | library-080, `research/foundry/s-leadlag/RESULT.md` |
@@ -241,6 +256,7 @@ What an order really costs us.
 | claim | grade | market, sample | number | what we do | $ | from |
 |---|---|---|---|---|---|---|
 | Wide stops make commission almost free; tight stops do not | likely, we use it | NQ | median stop 86 points = 1.4 micros at $250 | Tight-stop order flow setups pay the most costs | $1.90 a micro round trip | library-091, `research/foundry/s-ibext/RESULT.md` |
+| MNQ spread averaged 1.74 ticks in the day session, sampled every second (one day) | idea, we use it | NQ, n 23,280 | 1.74 ticks | Our 1 tick a fill cost guess is fair for a market order | $0.87 a round trip per micro, on top of $1.90 | d-leadlag-19, `research/flowbase/d-leadlag/events.json` |
 | Small stop orders filled within 1 tick of the last trade 95% of the time | idea, we use it | NQ, n 5,974 | 1-lot mean 0.13 pts, worst 1.0; 20+ lots mean 1.28, worst 8 (floor, trigger price unseen) (one day 2026-08-24) | 1 tick stop slippage is a fair assumption for small size in calm to normal minutes | $0.26 per micro on average | d-nqbook-34, `research/flowbase/d-nqbook/RESULT.md` |
 | London entries cost more than New York ones | idea, we use it | NQ, n 20 | +6.5 ticks median, 20 fills | Most trades of the second bot are in London: the cost counts there | about $3.25 a micro | library-087, `research/foundry/s-fills/RESULT.md` |
 | Our real entries slip far less than feared | idea, we use it (corrected) | NQ, n 10 | 10 signals, 29 fills: median 0 ticks per fill, +4 per signal; planning number 7 to 8 ticks | Plan 7-8 ticks on entries, about 1 on stops | plan $3.50 to $4 a micro on an entry | library-086, `research/foundry/s-fills/RESULT.md` |
@@ -303,6 +319,7 @@ How an AI should read, decide and pass.
 | Best public proof: Fabio Valentini, NQ, took four podium quarters in an official real-money contest | likely, known from outside | NQ, n 4 | +68.6%, +89.5%, +218.3%, +169.7% in a quarter | Shows it can be done at high risk; no drawdowns or other quarters shown, so not a track record |  | k-pros-09, [source](https://www.worldcupchampionships.com/world-cup-trading-championship-historical-standings) |
 | AI strategy gains vanish when tested on many stocks and 20 years | likely, known from outside | stocks | 2000-2024, no significant alpha; too shy in up years, too bold in down years | A short, hand-picked AI backtest means nothing |  | k-ai-16, [source](https://arxiv.org/abs/2505.07078) |
 | Chart-reading models mostly follow the past trend, not the evidence shown | likely, known from outside | stocks | the weight on the evidence was zero or had the wrong sign | A nice chart story is not a signal |  | k-ai-19, [source](https://arxiv.org/abs/2606.17423) |
+| The usual lead-lag measure (Hayashi-Yoshida) names the market that changes price less often as leader, even a fake copy | idea, we use it | general, n 1 | fake copy scores 1.59, real ES 1.96 (1.0 = even) | Test any lead-lag claim on a fake no-news copy first |  | d-leadlag-16, `research/flowbase/d-leadlag/jump.json` |
 | An odds change helps only if more than half of it is real information, so halve it | idea, we use it | general | Brier gain = change squared x (2 x real share - 1); arithmetic, checked by simulation | Halving breaks even at a quarter real instead of half |  | k-ai-23, `research/flowbase/k-ai/RESULT.md` |
 | Write down before the entry which events are a reason to exit and which are not | idea, we use it | general | Axia desk rule, no number | No list means no trade in the routine |  | k-pros-30, [source](https://axiafutures.com/blog/how-to-build-exit-trading-strategy/) |
 | More thinking can make odds worse | idea, known from outside | general, n 300 | the longest-thinking model had the largest calibration error, 0.395 | One pass, then write the number |  | k-ai-21, [source](https://arxiv.org/abs/2512.16030) |
@@ -347,6 +364,7 @@ What we have, what we miss, where to get it.
 |---|---|---|---|---|---|---|
 | Free daily S&P dealer gamma since 2011 is already in the repo and updates itself | likely, we use it | ES | one number a day after the close; file opened 2026-12-25 | Enough for a day label; nothing to buy | $0 | k-options-39, [source](https://squeezemetrics.com/monitor/static/DIX.csv) |
 | The free NQ order-level day is complete and correct | likely, we use it | NQ, n 323,103 | 99.96% of trades at the rebuilt best price; 276 of 276 own bars same high and low (one day 2026-08-24) | Safe to use for d-fills and any later book study |  | d-nqbook-37, `huggingface.co/datasets/ticksstart/cme-nq-futures-order-book-mbo-1-day` |
+| The ticksstart ES and MNQ files share one exchange clock to about 2 microseconds, with no drift over the day | likely, we use it | general, n 390 | -0.03 us median, -1.7 to +1.7 us | The pair is safe for timing work on exchange time |  | d-leadlag-17, `research/flowbase/d-leadlag/clock.json` |
 | We have 91 real NQ flow sessions and every one is already used | likely, we use it | NQ, n 91 | 2026-07-23 to 11-26 | They can suggest, never prove |  | library-115, `research/day-1215-flow/RESULT.md` |
 | The flow file in the main branch holds 43 full US sessions, not all 91 | likely, we use it | NQ, n 43 | 43 full sessions; the rest sit on branch of-days | Load both before you quote a sample size |  | library-128, `research/flowbase/SKEPTIC.md` |
 | No NQ order flow before November 2025 exists on our side | likely, we use it | NQ | PC ticks start Nov 2025 | No order flow rule can be checked on 2021-25 |  | library-116, `research/foundry/orderflow/RESULT.md` |
@@ -355,6 +373,7 @@ What we have, what we miss, where to get it.
 | Cboe's free delayed option chains refused this machine | likely, known from outside | general, n 3 | HTTP 403 for NDX, SPX and QQQ on 2026-12-25 | Off limits by our rule; no workaround |  | k-options-41, [source](https://cdn.cboe.com/api/global/delayed_quotes/options/_NDX.json) |
 | The PC holds about 160 unseen NQ flow sessions | likely, waits for data | NQ, n 160 | Nov 2025 to Jul 22 2026 | One owner step at the PC unlocks the verdict on 23 rules |  | library-117, `research/day-1215-flow/RESULT.md` |
 | Zero days of order book depth were ever recorded here | likely, waits for data | NQ, n 0 | 0 depth days as of 12-15 | Every day not recorded is lost |  | library-118, `research/day-1215-flow/RESULT.md` |
+| MNQ data arrives later than ES in busy moments: slowest 1% 2.3 ms against 0.65 ms | idea, we use it | NQ, n 390 | 2.3 ms against 0.65 ms | Use exchange time, not arrival time, to say who moved first |  | d-leadlag-18, `research/flowbase/d-leadlag/clock.json` |
 | Delta guessed from price bars stands in for real delta | idea, we use it | NQ | r 0.71 per 5m bar, weaker over an hour | Fine for a rough look, never for a verdict |  | library-119, `research/day-1215-flow/RESULT.md` |
 | The cloud often has no overnight prices when the morning plan is written | idea, known from outside | NQ | PC bars arrive after 17:05 ET; the 12-24 plan was written blind | No fresh price means no trade and no odds; a 08:30 bar push would fix it |  | k-ai-36, `research/discretion/journal` |
 
@@ -402,4 +421,4 @@ What was tested before, so it is not tested twice.
 
 ## Lanes in this build
 
-d-nqbook (37), k-ai (36), k-options (41), k-pros (32), library (129)
+d-leadlag (19), d-nqbook (37), k-ai (36), k-options (41), k-pros (32), library (129)
