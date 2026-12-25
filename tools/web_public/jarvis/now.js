@@ -97,6 +97,7 @@ const INTENTS = [
 export function match(q0) { const q = N(q0); if (q.trim().length < 2 || has(q, OTHER)) return null; for (const [id, t] of INTENTS) { try { if (t(q)) return id; } catch (_) { /* next */ } } return null; }
 
 const ALWAYS = { hands: 1, buy: 1, cut: 1, claude: 1, odds: 1, danger: 1, pause: 1 };        // answered with the PC on too; the rest is the live report's then
+const LIVE_ONLY = { pc: 1, trades: 1, yest: 1, nq: 1, real: 1 };          // the PC posts but the bot is stopped (no balances): these still belong to the live report, the rest to the files
 const LINKS = { mffu: ['renaissance/mffu.html', 'MFFU center'], goals: ['business/goals.html', 'Goals'], bots: ['renaissance/bots.html', 'Bots HQ'], planner: ['renaissance/planner.html', 'Planner'],
   trading: ['renaissance/trading.html', 'Trading'], decide: ['business/plan.html#decide', 'Decisions'], money: ['renaissance/money.html', 'Money'], chart: ['nq/index.html#chartCard', 'NQ chart'] };
 const NAME = { zlarior: 'Zlarior 50K', atlas: 'ATLAS funded', fresh25: 'Zlarior 25K #2', rapid1: 'Rapid EOD 25K', rapid2: 'Rapid EOD 25K #2' };
@@ -138,10 +139,11 @@ export function createNow(opts) {
       const big = /50K/.test(a.plan), start = big ? 50000 : 25000, funded = a.stage === 'funded';
       const r = { key: a.key, name: NAME[a.key], funded, max: big ? 2000 : 1000, bal: funded && a.balance > 20000 ? a.balance - start : a.balance, room: num(a.room), floor: num(a.floor), go: num(a.to_pass), t: num(a.src_t), live: false };
       const L = W.fresh ? arr(M.accounts).find((x) => isObj(x) && LIVE_ID[a.key].includes(x.id)) : null;
-      if (L && num(L.balance) != null) Object.assign(r, { bal: L.balance, go: num(L.toGo) != null ? L.toGo : r.go, room: num(L.room), t: num(pc.heardT) || r.t, live: true });
+      if (L && num(L.balance) != null) Object.assign(r, { bal: L.balance, go: num(L.toGo) != null ? L.toGo : r.go, room: num(L.room), ...(L.src === 'PC last report' ? { t: num(L.srcT) || r.t } : { t: num(pc.heardT) || r.t, live: true }) });   // 12-25: a stopped bot's post carries no balances: those are the LAST report's, never 'live'
       if (r.funded) r.go = Math.max(0, FIRST.at - r.bal);
       return r;
     }).sort((x, y) => Object.keys(NAME).indexOf(x.key) - Object.keys(NAME).indexOf(y.key));
+    W.acct = W.fresh && W.rows.some((r) => r.live);                       // the balances themselves are the PC's own, now
     W.t0 = Math.max(0, ...W.rows.map((r) => r.t || 0)) || null;
     W.week = arr(W.goals.week).filter((x) => isObj(x) && /^\d{4}-\d\d-\d\d$/.test(x.date) && x.date >= today).sort((x, y) => x.date.localeCompare(y.date));
     W.isOff = W.off.includes(today);
@@ -152,11 +154,11 @@ export function createNow(opts) {
     return W;
   }
   const asOf = (W) => (W.t0 ? `${dayName(etDay(W.t0 * 1000))}, ${clock(W.t0 * 1000)} ET` : '');
-  const from = { acct: (W) => (W.fresh ? 'The PC, live' : `The PC's last report, ${asOf(W)}`), goals: (W) => `Goals page, ${dayName(String(W.goals.updated || '').slice(0, 10))}` };
+  const from = { acct: (W) => (W.acct ? 'The PC, live' : `The PC's last report, ${asOf(W)}`), goals: (W) => `Goals page, ${dayName(String(W.goals.updated || '').slice(0, 10))}` };
   const line = (r) => `${r.name}: ${usd(r.bal, r.funded)}, ${usd(r.go)} ${r.funded ? 'to the first payout' : 'to pass'}${r.room != null ? `, ${usd(r.room)} room` : ''}`;
   const reply = (id, text, src, links, say) => ({ text, say: say || text.replace(/\n+/g, ' '), from: src, intent: 'n_' + id, links: arr(links).map((k) => LINKS[k]).filter(Boolean).map((l) => ({ href: SITE + l[0], label: l[1] })) });
   const pauseShort = (W) => (W.paused ? `Trading is paused until ${W.pause.label}.` : '');
-  const offShort = (W) => { const last = addDays(W.back, -1); return last === W.today ? 'The PC and the bots are off today by your choice.' : `The PC and the bots are off by your choice through ${dayName(last)}.`; };
+  const offShort = (W) => { const last = addDays(W.back, -1), who = W.fresh ? 'The bots' : 'The PC and the bots'; return last === W.today ? `${who} are off today by your choice.` : `${who} are off by your choice through ${dayName(last)}.`; };
   const lastDays = (W) => { const out = []; W.week.forEach((w) => { const rx = /Last day ([A-Z][a-z]{2} [A-Z][a-z]{2} \d{1,2}): ([^.]+)\./g; let m; while ((m = rx.exec(String(w.why)))) out.push({ day: m[1], who: m[2].trim() }); }); return out; };
   const openDec = (W) => arr(W.dec).filter((x) => isObj(x) && x.status === 'open');
   const oddsLine = (W, k) => { const x = oddsOf(W.goals, k); return x ? `${NAME[k]}, ${x.word} by ${x.by}: ${x.good} in 100 in a market like 2026, ${x.bad} in 100 in one like 2021-25${x.lostGood != null ? `. ${k === 'atlas' ? 'Lost first' : 'Lost or too low to trade first'}: ${x.lostGood} and ${x.lostBad} in 100` : ''}.` : ''; };
@@ -216,19 +218,19 @@ export function createNow(opts) {
   };
   async function ask(q) {
     const id = match(q); if (!id) return null;
-    const W = await world(); if (W.fresh && !ALWAYS[id]) return null;
+    const W = await world(); if (W.fresh && !ALWAYS[id] && (W.acct || LIVE_ONLY[id])) return null;
     const r = await A[id](W, q); if (r) { r.text = safe(r.text); r.say = safe(r.say); } return r;
   }
   /** what he most likely wants now, while the PC is off or trading is paused ([] = the live chips) */
-  async function chips() { const W = await world(); return W.fresh || !(W.isOff || W.paused) ? [] : ['What should I do today?', 'How are my accounts?', 'When does trading come back?', 'What are the payout odds?']; }
-  async function brief() { const W = await world(); if (W.fresh || !(W.isOff || W.paused)) return null; const a = A.today(W), r = W.rows.slice().filter((x) => x.room != null).sort((x, y) => x.room / x.max - y.room / y.max)[0], p = W.rows.find((x) => x.key === 'atlas'); if (!a) return null;
+  async function chips() { const W = await world(); return W.acct || !(W.isOff || W.paused) ? [] : ['What should I do today?', 'How are my accounts?', 'When does trading come back?', 'What are the payout odds?']; }
+  async function brief() { const W = await world(); if (W.acct || !(W.isOff || W.paused)) return null; const a = A.today(W), r = W.rows.slice().filter((x) => x.room != null).sort((x, y) => x.room / x.max - y.room / y.max)[0], p = W.rows.find((x) => x.key === 'atlas'); if (!a) return null;
     const e = arr(W.news).find((x) => x.date >= W.today), t = [a.text, p ? `ATLAS: ${usd(p.go)} to its first payout.` : '', r ? `Tightest account: ${r.name}, ${usd(r.room)} room.` : '', e ? `Next big news: ${e.title}, ${dayName(e.date)}, ${hm12(e.time)} ET.` : ''].filter(Boolean).join('\n');
     return Object.assign(a, { text: safe(t), say: safe(t.replace(/\n+/g, ' ')), intent: 'n_brief', from: a.from + (W.t0 ? ` · the PC's last report, ${asOf(W)}` : '') }); }
   /** the same truth as rows, for the Night report and the Glance page (they draw it; the words are these) */
   async function night() {
     const W = await world(), x = openDec(W)[0], ev = arr(W.news).filter((e) => e.date >= W.today).slice(0, 1).map((e) => ({ date: e.date, t: `${e.title}, ${hm12(e.time)} ET`, why: 'Big US news. Prices can jump.' }));
     const dates = W.week.filter((w) => w.date > W.today).map((w) => ({ date: w.date, t: planLine(w), why: planWhy(w) })).concat(ev).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 5);
-    return { today: dayName(W.today), fresh: W.fresh, off: W.isOff, paused: W.paused, asOf: asOf(W), goalsOf: W.goals.updated ? from.goals(W) : '', offText: W.isOff ? offShort(W) : '', pauseText: pauseShort(W),
+    return { today: dayName(W.today), fresh: W.acct, off: W.isOff, paused: W.paused, asOf: asOf(W), goalsOf: W.goals.updated ? from.goals(W) : '', offText: W.isOff ? offShort(W) : '', pauseText: pauseShort(W),
       rows: W.rows.map((r) => ({ name: r.name, funded: r.funded, bal: usd(r.bal, r.funded), balance: r.bal, go: r.go, goText: `${usd(r.go)} ${r.funded ? 'to the first payout' : 'to pass'}`, room: r.room, roomText: r.room != null ? usd(r.room) : '', max: r.max, frac: r.room != null ? Math.max(0, Math.min(1, r.room / r.max)) : null, t: r.t })),
       dates: dates.map((d) => ({ day: dayName(d.date), t: safe(d.t).replace(/^[a-z]/, (c) => c.toUpperCase()), why: safe(d.why) })),
       dec: x ? { q: safe(x.question), why: safe(x.recommend_why || x.why || ''), n: openDec(W).length } : null, decKnown: !!W.dec,

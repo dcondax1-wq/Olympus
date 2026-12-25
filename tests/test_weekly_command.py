@@ -40,7 +40,7 @@ REN = os.path.join(AK.WEB, "renaissance")
 TZ = "America/New_York"
 FONTS = ("https://fonts.googleapis.com", "https://fonts.gstatic.com")
 SVGNS = "http://www.w3.org/2000/svg"
-MINE = ["planner.html", "planner.js", "wcweek.js", "wcday.js", "wcribbon.js", "wcgest.js", "wchero.js", "wc.css", "planui.js", "plancore.js", "WC_UI.md"]
+MINE = ["planner.html", "planner.js", "wcweek.js", "wcday.js", "wcribbon.js", "wcgest.js", "wchero.js", "wcdawn.js", "wcdawn.css", "wc.css", "planui.js", "plancore.js", "WC_UI.md"]
 SPEC = {"wc-bg": "#FAFAFA", "wc-surface": "#FFFFFF", "wc-surface2": "#F3F4F5", "wc-text": "#111111", "wc-text2": "#60656C", "wc-black": "#101010",
         "wc-border": "#E1E3E6", "wc-blue": "#326D98", "wc-blue-l": "#E4EEF8", "wc-green": "#538365", "wc-amber": "#D27625", "wc-red": "#B85C5C"}
 ROUTES = [("weekly", "This week"), ("daily", "Today"), ("daily/focus", "Day blocks")]
@@ -317,8 +317,8 @@ def browser():
                     bars = p.evaluate(BARS)
                     check(f"c. EMPTY {route} {w}x{hh}: title '{title}', 0 errors, no sideways scroll, taps >= 44 px, only local requests (+ Google Fonts)",
                           bars["title"] == title and not pe and side and not tp and not [u for u in off if not u.startswith(FONTS)], (bars["title"], pe[:3], tp[:4], side, off[:3]))
-                    check(f"c. EMPTY {route} {w}x{hh}: ONE bottom bar (the site's tab bar: white, black active), no other fixed bar at the bottom; the nav marks the destination",
-                          bars["tabbars"] == 1 and not bars["fixedLow"] and bars["bg"] in ("rgba(255, 255, 255, 0.97)", "rgb(255, 255, 255)") and bars["on"] == "rgb(16, 16, 16)"
+                    check(f"c. EMPTY {route} {w}x{hh}: ONE bottom bar (the site's tab bar: white, the kit's accent on the active tab), no other fixed bar at the bottom; the nav marks the destination",
+                          bars["tabbars"] == 1 and not bars["fixedLow"] and bars["bg"] == "rgba(255, 255, 255, 0.94)" and bars["on"] == "rgb(42, 85, 201)"
                           and len(bars["nav"]) == 5 and bars["nav"][0 if route.startswith("daily") else 1].endswith("*"), bars)
                     empty = p.evaluate("""(ids) => ids.map((id) => { const e = document.getElementById(id); return [id, !!e, !!(e && e.querySelector('.wc-empty button, .wc-btn, .wc-more')),
                       e ? e.querySelectorAll('.wc-row:not(.sug), .wc-appt, .wc-dl, .wc-hab').length : -1]; })""",
@@ -485,8 +485,8 @@ def browser():
             p.emulate_media(color_scheme="dark")
             opened(p, "weekly")
             look = p.evaluate(LOOK)
-            check("c. light by default: a phone in dark mode (and an old planner-only 'dark' key) with no light / dark choice made still gets the light page (#FAFAFA page, white panels, status bar #FAFAFA, the moon button)",
-                  look == ["light", "rgb(250, 250, 250)", "rgb(255, 255, 255)", "Switch to dark mode", None, "#FAFAFA"], look)
+            check("c. light by default: a phone in dark mode (and an old planner-only 'dark' key) with no light / dark choice made still gets the light page (white page and panels since the home-screen kit 12-25, status bar #FFFFFF, the moon button)",
+                  look == ["light", "rgb(255, 255, 255)", "rgb(255, 255, 255)", "Switch to dark mode", None, "#FFFFFF"], look)
             ctx.close()
             ctx, p, errs, seen, off = AK.page(br, origin, storage={"ren.theme": "dark"})
             opened(p, "weekly")
@@ -495,9 +495,9 @@ def browser():
             p.wait_for_function("document.documentElement.getAttribute('data-theme') === 'light'", timeout=5000)
             p.wait_for_timeout(600)
             back = p.evaluate(LOOK)
-            check("c. dark when he picks it (renaissance/theme.js, one choice for the whole app): 'ren.theme' = dark opens the night page (#0E0F11 page, #17181B panels, status bar #0E0F11, the sun button top right); one tap = the light page again, the choice saved, 0 errors",
-                  look == ["dark", "rgb(14, 15, 17)", "rgb(23, 24, 27)", "Switch to light mode", "dark", "#0E0F11"]
-                  and back == ["light", "rgb(250, 250, 250)", "rgb(255, 255, 255)", "Switch to dark mode", "light", "#FAFAFA"] and not errs, (look, back, errs[:3]))
+            check("c. dark when he picks it (renaissance/theme.js, one choice for the whole app): 'ren.theme' = dark opens the night page (black page, #17181B panels, status bar #000000, the sun button top right); one tap = the light page again, the choice saved, 0 errors",
+                  look == ["dark", "rgb(0, 0, 0)", "rgb(23, 24, 27)", "Switch to light mode", "dark", "#000000"]
+                  and back == ["light", "rgb(255, 255, 255)", "rgb(255, 255, 255)", "Switch to dark mode", "light", "#FFFFFF"] and not errs, (look, back, errs[:3]))
             ctx.close()
             # 6. Today with entries (night 12-17): Next up, the bots' windows, never the same task suggested twice, the Later row, the Today tab
             from tests import test_ascend_planner as TP
@@ -510,7 +510,7 @@ def browser():
               later: [...document.querySelectorAll('#wcChecklist .wc-later button')].map((b) => b.textContent),
               order: [...document.querySelectorAll('#view > section, #view > div, #view > button')].map((e) => e.id || e.className) })""")
             weekday = D.datetime.now(ZoneInfo(TZ)).weekday() < 5
-            check("c. Today reads top to bottom: Next up, Your day (the ribbon, t-planner 12-25), Focus, Top 3 must-dos, Tasks (the last)", r["order"][1:] == ["wcNext", "wcSched", "wcFocus", "wcTop3", "wcChecklist"], r["order"])
+            check("c. Today reads top to bottom: the horizon with Next up on it (h-planner 12-25), the next free block, Top 3, his focus on top of it, Your day (the ribbon), Tasks (the last)", p.query_selector("#wcDawn #wcNext") is not None and r["order"] == ["wcSlot", "wcTop3", "wcSched", "wcChecklist"] and p.query_selector("#wcTop3 > #wcFocus") is not None, r["order"])
             check("c. Today's Next up names the next event and how soon (the weekly team sync at 1:30 PM, 2 h 48 min after 10:42)",
                   "FIXTURE team sync" in r["next"] and "1:30 PM" in r["next"] and "in 2 h 48 min" in r["next"], r["next"])
             check("c. Today's ribbon keeps the bots in one fold under it, closed (t-planner 12-25): the 50K bot's usual hours 2:00 AM - 3:30 PM (no PC report here) and the cash session on a weekday, 'Market closed' on a weekend",

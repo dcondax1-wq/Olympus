@@ -1,5 +1,5 @@
 <!doctype html>
-<html data-ag-nonav lang="en">
+<html data-ag-nonav data-hs="money" lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -21,81 +21,120 @@
 <link rel="stylesheet" href="base.css">
 <link rel="stylesheet" href="obsidian.css">
 <link rel="stylesheet" href="ob2.css">
-<link rel="stylesheet" href="hud.css?v=2">
-<link rel="stylesheet" href="money-hud.css?v=5">
 <link rel="stylesheet" href="payroad.css?v=1">
-<link rel="stylesheet" href="emblem.css?v=2">
-<script src="../olympus/perf.js?v=p4"></script><!-- OlyPerf: tier full / lite / off, dpr caps, the one shared frame loop (hud.js rides it) -->
+<link rel="stylesheet" href="hs.css?v=2">
+<link rel="stylesheet" href="money-hs.css?v=4">
+<link rel="preload" as="image" href="assets/hs-money-coin.webp" fetchpriority="high">
+<script src="../olympus/perf.js?v=p4"></script><!-- OlyPerf: tier full / lite / off, dpr caps -->
 </head>
-<!-- MONEY CENTER + PROJECT FREEDOM (PROJECT ASCEND 2026-12-09, Olympus Home department). Real money from money/truth.json; everything the
-     repo cannot know is entered here by the owner and saved on this phone only (fincore.js, localStorage 'ren.money.v1'), labeled
-     "entered by you", with export / import. Simulated profit and ESTIMATES have their own boxes and never reach a total or Freedom.
-     HUD (day-hud-money 2026-12-17, owner-approved): the data panels wear the Data page's neon trading-desk HUD (hud.css + hud.js kit,
-     money-hud.css): hairline panels with corner brackets, mono labels, one row of big numerals, one accent per panel (pink = the cash-flow
-     hero, green = money in / on track, red = money out); the chrome (header, sub-nav, tab bar) stays the area's obsidian + ob2. -->
+<!-- MONEY, the home screen (home wave 12-25, docs/HOME_WAVE_1225.md). The film's struck coin stays on; the ring of light round it is
+     ATLAS's profit on its way to the first payout (business/goals.json through payroad.js PAYROAD.parse). Then: one next date, drag "$ a week"
+     to see when it could come beside the tested odds, real cash in one row, everything else folded.
+     Real money = money/truth.json plus what he typed on this phone (fincore.js, localStorage 'ren.money.v1'), labeled "entered by you".
+     MFFU sim profit and ESTIMATES keep their own places and never reach a total or Freedom. -->
 <body class="t-obsidian ob2" data-page="money">
 <script src="intro.js?v=6" data-intro="intros/film.html?f=money" data-intro-id="money"></script><!-- the tab's film (owner 2026-12-25 "I love those new dashboard intros replace all of those"): full screen once per app open; player: intros/film.html -->
-<main class="page hud mh">
-  <header class="hq-top">
-    <a class="brand" href="home.html" aria-label="Back to Olympus HQ">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
-      <span class="oe oe-still" data-emblem aria-hidden="true"></span>
-      <span class="wordmark silver">OLYMPUS</span>
-    </a>
-    <span class="thm-slot" data-theme-slot></span>
-    <span class="tag2 real">Real money</span>
+<main class="hs">
+  <header class="hs-hero" id="hero">
+    <div class="hs-view" id="coin" aria-hidden="true"></div>
+    <div class="hs-top">
+      <a class="hs-back" href="home.html" aria-label="Back to Home"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+      <h1>Money</h1>
+      <span data-theme-slot></span>
+    </div>
+    <div class="hs-say">
+      <p class="hs-k" id="hK">First payout</p>
+      <p class="hs-num" id="hNum">&nbsp;</p>
+      <p class="hs-sub" id="hSub">&nbsp;</p>
+    </div>
   </header>
-  <div data-botlight style="min-height:44px"></div><!-- the bot light (botlight.js, night-botlight) -->
-  <section class="stack" style="gap:4px">
-    <h1 class="t-display">Money center</h1>
-    <p class="t-body muted" style="margin:0" id="lead">Loading your money file…</p>
-  </section>
 
-  <!-- first thing to see (team wave 12-25): the road from today to the first payout, one line in real $ (payroad.js, business/goals.json) -->
-  <section class="hud-panel pr" id="road" data-payroad aria-label="The road to your first payout"></section>
+  <a class="hs-next" id="next" href="#road" hidden><div><b id="nT"></b><span id="nS"></span></div>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
 
-  <!-- second: real money this month, and one tap to add an entry -->
-  <section class="hud-panel hud-pink mh-hero anchor" id="overview" aria-labelledby="oh">
-    <div class="mh-monthh"><h2 class="mh-title" id="oh">Real money</h2><span class="hud-chip is-ghost" id="oAsof"></span></div>
-    <div class="hud-nums mh-nums">
-      <div class="hud-num"><small>In this month</small><b class="tnum" id="oIn">—</b><span class="mh-note" id="oInN"></span></div>
-      <div class="hud-num"><small>Out this month</small><b class="tnum" id="oOut">—</b><span class="mh-note" id="oOutN"></span></div>
-      <div class="hud-num is-accent"><small>Net cash flow</small><b class="tnum" id="oNet">—</b><span class="mh-note" id="oNetN"></span></div>
-    </div>
-    <div class="mh-add" role="group" aria-label="Add an entry"><span>Add</span><button type="button" data-add="fIn">Income</button><button type="button" data-add="fOut">Expense</button><button type="button" data-add="fRec">Bill</button><button type="button" data-add="fGoal">Goal</button></div>
-  </section>
-
-  <!-- the rest, folded: every number, id and form is inside. A link to money.html#tax (or any id) opens its fold. -->
-  <div class="mh-folds">
-  <section class="hud-panel mh-f hud-pink anchor" id="flow" aria-labelledby="flh">
-    <details class="mfold"><summary><h2 id="flh">12 months and estimates</h2><span class="fv tnum" id="vFlow"></span></summary>
-    <p class="hud-log mh-stamp" id="oStamp" role="status"></p>
-    <div class="mh-body">
-      <div class="split2">
-        <div class="box"><span class="l">Business operating profit, this year</span><b class="fig" id="oOp">—</b><span class="n">payouts + agency revenue − business costs</span></div>
-        <div class="box"><span class="l">Trading losses (cash)</span><b class="fig">$0</b><span class="n">your trades run on MFFU sim / eval accounts; the eval fee is the only cash at risk</span></div>
-      </div>
-      <div class="mh-block">
-        <div class="hud-head"><span class="hud-label"><b>12M</b> / Last 12 months</span><span class="hud-label">tap a month</span></div>
-        <div class="mh-scroll" id="oScroll"><div class="chart" id="oChart"></div></div>
-        <div class="legend" id="oLegend"></div>
-      </div>
-      <table class="tbl" aria-label="Month and year comparison">
-        <thead><tr><th>Period</th><th>In</th><th>Out</th><th>Net</th></tr></thead>
-        <tbody id="oCmp"></tbody>
-      </table>
-      <div class="mh-block">
-        <div class="hud-head"><span class="hud-label">Actual vs projected</span><span class="tag2 est">Estimates not counted</span></div>
-        <div class="rows" id="oProj"></div>
-      </div>
-    </div>
+  <!-- drag "$ a week": the date the first payout could be asked for, with the tested odds beside it -->
+  <section class="hs-sec mo-when" id="when" aria-labelledby="wkDate" hidden>
+    <p class="mo-at"><label for="wk">At <b id="wkUsd"></b> a week<span id="wkIf"></span></label></p>
+    <h2 id="wkDate"></h2>
+    <p class="mo-od" id="odBox"></p>
+    <div class="mo-tr" id="wkTr"><input class="mo-range" id="wk" type="range" min="20" max="600" step="5" value="100"><button type="button" id="wkOwn" hidden></button></div>
+    <details class="hs-fold" id="odds" hidden><summary><h3>The tested odds</h3></summary>
+      <table class="mo-odds"><thead><tr><th scope="col">Out of 100 test runs</th><th scope="col">Like 2026</th><th scope="col">Like 2021-25</th></tr></thead>
+        <tbody><tr><th scope="row">Paid by Jan 31</th><td id="odJ0"></td><td id="odJ1"></td></tr><tr><th scope="row">Account lost first</th><td id="odL0"></td><td id="odL1"></td></tr></tbody></table>
+      <p class="hs-quiet" id="wkFrom"></p>
     </details>
   </section>
 
-  <section class="hud-panel mh-f hud-green anchor" id="income" aria-labelledby="ih">
-    <details class="mfold"><summary><h2 id="ih">Income</h2><span class="fv tnum" id="vInc"></span></summary>
+  <!-- real cash this month, one row (the + on each fold adds) -->
+  <section class="hs-sec anchor" id="overview" aria-labelledby="oh">
+    <div class="hs-h"><h2 id="oh">Real cash</h2><span class="hs-quiet" id="oAsof"></span></div>
+    <div class="mo-cash">
+      <div><small>In</small><b class="tnum" id="oIn">—</b><span id="oInN"></span></div>
+      <div><small>Out</small><b class="tnum" id="oOut">—</b><span id="oOutN"></span></div>
+      <div><small>Net</small><b class="tnum" id="oNet">—</b><span id="oNetN"></span></div>
+    </div>
+    <p class="hs-quiet" id="evN"></p>
+    <p class="hs-quiet" id="cashN"></p>
+  </section>
+
+  <!-- the rest, folded: every number, id and form is inside. A link to money.html#tax (or any id) opens its fold. -->
+  <div class="hs-sec" id="folds">
+  <section class="mo-f anchor has-plus" id="bills">
+    <button class="mo-plus" type="button" data-add="fRec" aria-label="Add a bill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+    <details class="hs-fold"><summary><h3>Bills</h3><small class="fv tnum" id="bSum"></small></summary>
+    <p class="hs-quiet mo-in" id="bMonth"></p>
     <div class="mh-pad">
-      <div class="hud-head mh-head"><span class="hud-label">By source</span><span class="hud-label" id="iYr"></span></div>
+            <span class="mo-l mh-sub">Next 31 days</span>
+      <div class="rows mh-inset" id="bUp"></div>
+    </div>
+    <div class="rows" id="bList"></div>
+    <details class="add"><summary>+ Add a monthly bill or subscription</summary><div>
+      <form class="frm" id="fRec" autocomplete="off">
+        <div class="fld"><label for="rLab">Name</label><input id="rLab" name="label" maxlength="60" required placeholder="e.g. TradingView"></div>
+        <div class="fld"><label for="rUsd">$ a month</label><input id="rUsd" name="usd" type="number" inputmode="decimal" min="0" step="0.01" required></div>
+        <div class="fld"><label for="rDay">Due day (1-31)</label><input id="rDay" name="day" type="number" inputmode="numeric" min="1" max="31" value="1" required></div>
+        <details class="full mo-more"><summary><span id="rMore"></span></summary><div class="frm">
+        <div class="fld"><label for="rKind">Kind</label><select id="rKind" name="kind"><option value="bill">Bill</option><option value="subscription">Subscription</option></select></div>
+        <div class="fld"><label for="rScope">For</label><select id="rScope" name="scope"><option value="personal">Personal</option><option value="business">Business</option></select></div>
+        <div class="fld"><label for="rStart">Since (month)</label><input id="rStart" name="start" type="month" required></div>
+        <label class="full row t-small muted" style="gap:8px;min-height:44px"><input type="checkbox" name="essential" class="check"> An essential</label>
+        </div></details>
+        <div class="full"><button class="hs-btn" data-main type="submit">Add</button></div>
+      </form>
+    </div></details>
+    
+    </details>
+  </section>
+  <section class="mo-f anchor has-plus" id="goals">
+    <button class="mo-plus" type="button" data-add="fGoal" aria-label="Add a savings goal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+    <details class="hs-fold"><summary><h3>Savings goals</h3><small class="fv tnum" id="vGoal"></small></summary>
+        <div class="rows" id="gList"></div>
+    <details class="add"><summary>+ Add a savings goal</summary><div>
+      <form class="frm" id="fGoal" autocomplete="off">
+        <div class="fld full"><label for="gLab">Goal</label><input id="gLab" name="label" maxlength="60" required placeholder="e.g. Emergency fund"></div>
+        <div class="fld"><label for="gT">Target ($)</label><input id="gT" name="target" type="number" inputmode="decimal" min="1" step="1" required></div>
+        <div class="fld"><label for="gS">Saved so far ($)</label><input id="gS" name="saved" type="number" inputmode="decimal" min="0" step="1" value="0"></div>
+        <div class="full"><button class="hs-btn" data-main type="submit">Add goal</button></div>
+      </form>
+    </div></details>
+    
+    </details>
+  </section>
+  <section class="mo-f anchor" id="tax">
+    <details class="hs-fold"><summary><h3>Tax to set aside</h3><small class="fv tnum" id="vTax"></small></summary>
+        <div class="mo-cash">
+      <div><b class="tnum" id="tUsd">—</b><span class="mh-note" id="tWhy">—</span></div>
+    </div>
+    <form class="row mh-taxf" id="fTax" style="gap:8px"><div class="fld" style="flex:1"><label for="tPct">Set aside (% of business profit)</label><input id="tPct" type="number" inputmode="decimal" min="0" max="70" step="1"></div><button class="hs-btn" type="submit" style="align-self:flex-end">Save</button></form>
+    <p class="mh-more"><a class="mh-link" href="../business/taxes.html">Taxes page: dates, deductions, calculator</a></p>
+    
+    </details>
+  </section>
+  <section class="mo-f anchor has-plus" id="income">
+    <button class="mo-plus" type="button" data-add="fIn" aria-label="Add income"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+    <details class="hs-fold"><summary><h3>Income</h3><small class="fv tnum" id="vInc"></small></summary>
+    <div class="mh-pad">
+      <div class="mo-hd mh-head"><span class="mo-l">By source</span><span class="mo-l" id="iYr"></span></div>
       <div class="hbars" id="iSrc"></div>
     </div>
     <div class="rows" id="iList"></div>
@@ -105,19 +144,20 @@
         <div class="fld"><label for="inSrc">Source</label><select id="inSrc" name="src"><option value="job">Job (employment)</option><option value="mercury">Mercury agency</option><option value="biz">Other business</option><option value="other">Other income</option></select></div>
         <div class="fld"><label for="inLab">What</label><input id="inLab" name="label" maxlength="80" placeholder="e.g. December salary"></div>
         <div class="fld"><label for="inUsd">Amount ($)</label><input id="inUsd" name="usd" type="number" inputmode="decimal" min="0" step="0.01" required></div>
-        <div class="full"><button class="btn-gold" type="submit">Add income</button></div>
+        <div class="full"><button class="hs-btn" data-main type="submit">Add income</button></div>
       </form>
       <p class="t-cap muted" style="margin:8px 0 0">MFFU payouts come from the money file by themselves once one reaches your bank; do not add them here.</p>
     </div></details>
+    
     </details>
   </section>
-
-  <section class="hud-panel mh-f hud-red anchor" id="spending" aria-labelledby="xh">
-    <details class="mfold"><summary><h2 id="xh">Spending</h2><span class="fv tnum" id="vOut"></span></summary>
-    <div class="mh-pad"><span class="hud-label">Business and personal, this year</span></div>
-    <div class="hud-nums mh-nums">
-      <div class="hud-num"><small>Business (invested)</small><b class="tnum" id="xBiz">—</b><span class="mh-note" id="xBizN"></span></div>
-      <div class="hud-num"><small>Personal</small><b class="tnum" id="xPer">—</b><span class="mh-note" id="xPerN"></span></div>
+  <section class="mo-f anchor has-plus" id="spending">
+    <button class="mo-plus" type="button" data-add="fOut" aria-label="Add an expense"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+    <details class="hs-fold"><summary><h3>Spending</h3><small class="fv tnum" id="vOut"></small></summary>
+    <div class="mh-pad"><span class="mo-l">Business and personal, this year</span></div>
+    <div class="mo-cash">
+      <div><small>Business (invested)</small><b class="tnum" id="xBiz">—</b><span class="mh-note" id="xBizN"></span></div>
+      <div><small>Personal</small><b class="tnum" id="xPer">—</b><span class="mh-note" id="xPerN"></span></div>
     </div>
     <div class="rows" id="xList"></div>
     <details class="add"><summary>+ Add a purchase or expense</summary><div>
@@ -127,64 +167,51 @@
         <div class="fld"><label for="xLab">What</label><input id="xLab" name="label" maxlength="80" placeholder="e.g. groceries"></div>
         <div class="fld"><label for="xUsd">Amount ($)</label><input id="xUsd" name="usd" type="number" inputmode="decimal" min="0" step="0.01" required></div>
         <label class="full row t-small muted" style="gap:8px;min-height:44px"><input type="checkbox" name="essential" class="check"> An essential (rent, food, insurance...)</label>
-        <div class="full"><button class="btn-gold" type="submit">Add expense</button></div>
+        <div class="full"><button class="hs-btn" data-main type="submit">Add expense</button></div>
       </form>
     </div></details>
+    
     </details>
   </section>
-
-  <section class="hud-panel mh-f hud-red anchor" id="bills" aria-labelledby="bh">
-    <details class="mfold"><summary><h2 id="bh">Bills and subscriptions</h2><span class="fv tnum" id="bSum"></span></summary>
-    <div class="mh-pad">
-            <span class="hud-label mh-sub">Next 31 days</span>
-      <div class="rows mh-inset" id="bUp"></div>
+  </div>
+  <div class="hs-sec">
+    <div class="hs-h"><h2>The bigger picture</h2></div>
+  <section class="mo-f anchor" id="road">
+    <details class="hs-fold"><summary><h3>The road to the payout</h3><small class="fv tnum" id="vRoad"></small></summary>
+    <div class="pr" data-payroad="lite" aria-label="The road to your first payout"></div>
+    </details>
+  </section>
+  <section class="mo-f anchor" id="flow">
+    <details class="hs-fold"><summary><h3>12 months and estimates</h3><small class="fv tnum" id="vFlow"></small></summary>
+    <p class="mh-stamp" id="oStamp" role="status"></p>
+    <div class="mh-body">
+      <div class="split2">
+        <div class="box"><span class="l">Business operating profit, this year</span><b class="fig" id="oOp">—</b><span class="n">payouts + agency revenue − business costs</span></div>
+        <div class="box"><span class="l">Trading losses (cash)</span><b class="fig">$0</b><span class="n">your trades run on MFFU sim / eval accounts; the eval fee is the only cash at risk</span></div>
+      </div>
+      <div class="mh-block">
+        <div class="mo-hd"><span class="mo-l"><b>12M</b> / Last 12 months</span><span class="mo-l">tap a month</span></div>
+        <div class="mh-scroll" id="oScroll"><div class="chart" id="oChart"></div></div>
+        <div class="legend" id="oLegend"></div>
+      </div>
+      <table class="tbl" aria-label="Month and year comparison">
+        <thead><tr><th>Period</th><th>In</th><th>Out</th><th>Net</th></tr></thead>
+        <tbody id="oCmp"></tbody>
+      </table>
+      <div class="mh-block">
+        <div class="mo-hd"><span class="mo-l">Actual vs projected</span><span class="mo-tag">Estimates not counted</span></div>
+        <div class="rows" id="oProj"></div>
+      </div>
     </div>
-    <div class="rows" id="bList"></div>
-    <details class="add"><summary>+ Add a monthly bill or subscription</summary><div>
-      <form class="frm" id="fRec" autocomplete="off">
-        <div class="fld"><label for="rLab">Name</label><input id="rLab" name="label" maxlength="60" required placeholder="e.g. TradingView"></div>
-        <div class="fld"><label for="rUsd">$ a month</label><input id="rUsd" name="usd" type="number" inputmode="decimal" min="0" step="0.01" required></div>
-        <div class="fld"><label for="rKind">Kind</label><select id="rKind" name="kind"><option value="subscription">Subscription</option><option value="bill">Bill</option></select></div>
-        <div class="fld"><label for="rScope">For</label><select id="rScope" name="scope"><option value="business">Business</option><option value="personal">Personal</option></select></div>
-        <div class="fld"><label for="rDay">Due day (1-31)</label><input id="rDay" name="day" type="number" inputmode="numeric" min="1" max="31" value="1" required></div>
-        <div class="fld"><label for="rStart">Since (month)</label><input id="rStart" name="start" type="month" required></div>
-        <label class="full row t-small muted" style="gap:8px;min-height:44px"><input type="checkbox" name="essential" class="check"> An essential</label>
-        <div class="full"><button class="btn-gold" type="submit">Add</button></div>
-      </form>
-    </div></details>
+    
     </details>
   </section>
-
-  <section class="hud-panel mh-f  anchor" id="tax" aria-labelledby="th">
-    <details class="mfold"><summary><h2 id="th">Tax reserve</h2><span class="fv tnum" id="vTax"></span></summary>
-        <div class="hud-nums mh-nums">
-      <div class="hud-num"><b class="tnum" id="tUsd" data-hud-roll>—</b><span class="mh-note" id="tWhy">—</span></div>
-    </div>
-    <form class="row mh-taxf" id="fTax" style="gap:8px"><div class="fld" style="flex:1"><label for="tPct">Set aside (% of business profit)</label><input id="tPct" type="number" inputmode="decimal" min="0" max="70" step="1"></div><button class="btn-ghost" type="submit" style="align-self:flex-end">Save</button></form>
-    <p class="mh-more"><a class="mh-link" href="../business/taxes.html">Taxes page: dates, deductions, calculator</a></p>
-    </details>
-  </section>
-
-  <section class="hud-panel mh-f hud-green anchor" id="goals" aria-labelledby="gh">
-    <details class="mfold"><summary><h2 id="gh">Savings goals</h2><span class="fv tnum" id="vGoal"></span></summary>
-        <div class="rows" id="gList"></div>
-    <details class="add"><summary>+ Add a savings goal</summary><div>
-      <form class="frm" id="fGoal" autocomplete="off">
-        <div class="fld full"><label for="gLab">Goal</label><input id="gLab" name="label" maxlength="60" required placeholder="e.g. Emergency fund"></div>
-        <div class="fld"><label for="gT">Target ($)</label><input id="gT" name="target" type="number" inputmode="decimal" min="1" step="1" required></div>
-        <div class="fld"><label for="gS">Saved so far ($)</label><input id="gS" name="saved" type="number" inputmode="decimal" min="0" step="1" value="0"></div>
-        <div class="full"><button class="btn-gold" type="submit">Add goal</button></div>
-      </form>
-    </div></details>
-    </details>
-  </section>
-
-  <section class="hud-panel mh-f hud-green anchor" id="freedom" aria-labelledby="fh">
-    <details class="mfold"><summary><h2 id="fh">Project Freedom</h2><span class="fv tnum" id="vFree"></span></summary>
+  <section class="mo-f anchor" id="freedom">
+    <details class="hs-fold"><summary><h3>Project Freedom</h3><small class="fv tnum" id="vFree"></small></summary>
     <div class="mh-pad mh-free">
     <p class="t-small muted" style="margin:0">When could you leave your job? Measured only on business income that actually reached you (MFFU payouts and the income you entered). Sim profit and estimates are listed below, not counted.</p>
     <div class="row" style="gap:16px;align-items:center">
-      <div class="ring" aria-hidden="true"><svg viewBox="0 0 112 112"><circle class="tk" cx="56" cy="56" r="55" stroke="#2a2a2a" stroke-width="1" fill="none" stroke-dasharray="1 4.76"/><circle cx="56" cy="56" r="48" stroke="#1e2124" stroke-width="9" fill="none"/><circle id="fArc" cx="56" cy="56" r="48" stroke="#4baff1" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="301.6" stroke-dashoffset="301.6"/></svg><div class="c"><b class="fig" id="fScore" data-hud-roll>—</b><span>of 100</span></div></div>
+      <div class="ring" aria-hidden="true"><svg viewBox="0 0 112 112"><circle class="tk" cx="56" cy="56" r="55" stroke="#2a2a2a" stroke-width="1" fill="none" stroke-dasharray="1 4.76"/><circle cx="56" cy="56" r="48" stroke="#1e2124" stroke-width="9" fill="none"/><circle id="fArc" cx="56" cy="56" r="48" stroke="#4baff1" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="301.6" stroke-dashoffset="301.6"/></svg><div class="c"><b class="fig" id="fScore">—</b><span>of 100</span></div></div>
       <div class="stack" style="gap:4px;min-width:0"><span class="verdict" id="fVerdict">—</span><span class="t-small muted" id="fNeed">—</span><span class="t-small muted" id="fAvg">—</span></div>
     </div>
     <div class="stack" style="gap:6px">
@@ -193,7 +220,7 @@
       <span class="t-cap muted">Average real business income of the last 3 full months.</span>
     </div>
     <div class="mh-block">
-      <div class="hud-head"><span class="hud-label">Real business income, last 6 full months</span></div>
+      <div class="mo-hd"><span class="mo-l">Real business income, last 6 full months</span></div>
       <div class="chart" id="fChart"></div>
       <div class="legend" id="fLegend"></div>
     </div>
@@ -206,43 +233,46 @@
       <div class="fld"><label for="pSav">Savings today ($)</label><input id="pSav" name="savings" type="number" inputmode="decimal" min="0" step="1"></div>
       <div class="fld"><label for="pEm">Emergency fund target ($)</label><input id="pEm" name="emergency" type="number" inputmode="decimal" min="0" step="1"></div>
       <div class="fld"><label for="pMile">Milestone ($/mo)</label><input id="pMile" name="milestone" type="number" inputmode="decimal" min="1" step="1"></div>
-      <div class="fld" style="justify-content:flex-end"><button class="btn-gold" type="submit">Update</button></div>
+      <div class="fld" style="justify-content:flex-end"><button class="hs-btn" data-main type="submit">Update</button></div>
     </form>
-    <div class="simbox"><div class="between"><span class="t-small" style="font-weight:600">Not counted toward readiness</span><span class="tag2 est">Not income</span></div><div class="rows" id="fNot"></div></div>
+    <div class="simbox"><div class="between"><span class="t-small" style="font-weight:600">Not counted toward readiness</span><span class="mo-tag">Not income</span></div><div class="rows" id="fNot"></div></div>
     </div>
+    
     </details>
   </section>
-
-  <section class="simbox mh-sim mh-f anchor" id="sim" aria-labelledby="simh">
-    <details class="mfold"><summary><h2 id="simh">Simulated profit, not money</h2><b class="fv tnum" id="simT">—</b></summary>
+  <section class="mo-f anchor" id="sim">
+    <details class="hs-fold"><summary><h3>Simulated profit, not money</h3><small class="fv tnum" id="simT"></small></summary>
     <div class="mh-pad">
     <div class="mh-simrow"><span class="mh-txt">Open profit on the MFFU practice accounts (sim-funded accounts count from $0). Never in a total above.</span></div>
     <div class="hbars" id="simB"></div>
     </div>
+    
     </details>
   </section>
-  <section class="hud-panel mh-f  anchor" id="backup" aria-labelledby="kh">
-    <details class="mfold"><summary><h2 id="kh">Backup your entries</h2><span class="fv" id="kN"></span></summary>
+  <section class="mo-f anchor" id="backup">
+    <details class="hs-fold"><summary><h3>Backup your entries</h3><small class="fv tnum" id="kN"></small></summary>
     <div class="mh-pad">
     <p class="t-small muted" style="margin:0">Everything marked "entered by you" lives in this phone's browser only. Export a copy to keep it safe or move it to another device.</p>
     <div class="row" style="gap:8px;flex-wrap:wrap">
-      <button class="btn-gold" type="button" id="kExp">Export JSON</button>
-      <label class="btn-ghost" for="kFile" style="cursor:pointer">Import file</label><input id="kFile" type="file" accept="application/json,.json" class="sr-only">
-      <button class="btn-ghost" type="button" id="kClr">Clear all</button>
+      <button class="hs-btn" data-main type="button" id="kExp">Export JSON</button>
+      <label class="hs-btn" for="kFile" style="cursor:pointer">Import file</label><input id="kFile" type="file" accept="application/json,.json" class="sr-only">
+      <button class="hs-btn" type="button" id="kClr">Clear all</button>
     </div>
     <details class="add" style="border:0"><summary style="padding:0">Paste an export instead</summary><div style="padding:8px 0 0">
       <textarea id="kTxt" rows="4" style="width:100%;border-radius:0;border:1px solid var(--hud-line2);background:#000;color:var(--text);font:13px/1.4 ui-monospace,monospace;padding:10px" aria-label="Paste an Olympus money export"></textarea>
-      <button class="btn-ghost" type="button" id="kImp" style="margin-top:8px">Import pasted text</button>
+      <button class="hs-btn" type="button" id="kImp" style="margin-top:8px">Import pasted text</button>
     </div></details>
 
     </div>
+    
     </details>
   </section>
-
+    <p class="hs-quiet mo-src" id="lead">Loading your money file…</p>
+    <p class="hs-quiet mo-src">Real money comes from your payout and expense files. Draft expenses wait for your yes on the <a href="../ledger/">Ledger</a>.</p>
+    <div class="mo-light"><div data-botlight style="min-height:44px"></div></div><!-- the bot light (botlight.js): one quiet line, last -->
   </div>
-  <p class="t-cap muted" style="margin:0">Real money: research/business/payouts.csv and expenses.csv, published as money/truth.json. Draft expenses wait for your yes on the <a href="../ledger/" style="text-decoration:underline">Ledger</a>.</p>
 </main>
-<div class="mh-toast" id="toast" role="status" aria-live="polite" hidden><span id="kMsg"></span><button type="button" id="toastUndo" hidden>Undo</button></div>
+<div class="mo-toast" id="toast" role="status" aria-live="polite" hidden><span id="kMsg"></span><button type="button" id="toastUndo" hidden>Undo</button></div>
 
 <nav class="tabbar" aria-label="Departments">
   <ul>
@@ -254,12 +284,10 @@
     <li><a href="data.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="7.5" ry="2.8"/><path d="M4.5 6v12c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8V6"/><path d="M4.5 12c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8"/></svg><span>Data</span><i class="dot"></i></a></li>
   </ul>
 </nav>
-<script src="hud.js?v=5" defer></script>
-<script src="payroad.js?v=1" defer></script><!-- the road to the first payout -->
-<script type="module" src="money.js?v=5"></script>
-<script>setTimeout(function () { if (window.HUD) window.HUD.observe(document); }, 4000);</script><!-- safety: the panels show even if money.js never runs -->
+<script src="hs.js?v=1" defer></script>
+<script src="payroad.js?v=1" defer></script><!-- the road to the first payout; money.js reads PAYROAD.parse / .next -->
+<script type="module" src="money.js?v=10"></script>
 <script src="botlight.js?v=12" defer></script>
-<script src="emblem.js?v=2" defer></script><!-- the Olympus emblem in the header (owner 12-17 "Add everything") -->
-<script src="depth.js?v=1" data-depth=".hud-panel" defer></script><!-- depth: 3D settle + press, no colour (owner 12-18) -->
+<script src="depth.js?v=1" data-depth=".hs-sec" defer></script><!-- depth: 3D settle, no colour (owner 12-18) -->
 </body>
 </html>

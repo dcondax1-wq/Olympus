@@ -34,6 +34,7 @@ ORDER = ["trading", "data", "jarvis", "planner", "money", "agency", "personal"] 
 NAMES = ["Trading", "Data", "JARVIS", "Planner", "Money", "Agency", "Personal"]
 FIRST = {"trading": "trading.html", "money": "money.html", "data": "data.html", "planner": "planner.html", "agency": "agency.html", "jarvis": "more.html", "personal": "personal.html"}
 NOT_PAGES = {"home.html", "index.html", "_tabbar.html",   # Home itself (the 6 cards), the app's redirect, a shared snippet
+             "home-a.html", "home-b.html", "home-c.html",   # home wave 12-25: three versions of Home, previews until the owner picks one
              "personal_google_dev.html"}   # the Google sign-in test bench (tests/test_personal_google.py), not a page he opens
 # Detail pages (paths under the site, like the map's files): reached from their parent page, so they need no row of their own.
 KNOWN_DETAIL = {

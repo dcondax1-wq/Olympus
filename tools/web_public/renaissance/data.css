@@ -1,121 +1,103 @@
-/* DATA tab (t-dataroom 2026-12-25). Order = what he needs: NQ today in one line with its dated numbers, before the bell, the 3D hubs (one
-   swipe row), the Data room, the Knowledge Graph (the page's one moving thing), then two folds: what the graph holds, the sources.
-   Obsidian look: black (white in light mode), violet only as line, glow and accent. Mono for figures only. 13 px or larger, taps 44 px. */
+/* DATA, the home screen (h-data 2026-12-25, docs/HOME_WAVE_1225.md): the kit is hs.css; here is only what this page adds. Black (white in
+   light mode), violet as light, line and accent only. The hero, the hub pictures, the room and the graph are dark worlds in both modes.
+   So on those pictures ink is written white and ground black, by name: tools/neon_skin.py light turns #hex and rgb() around, never these.
+   13 px or larger, taps 44 px. */
 body.dt {
-  --bg: #000; --card: #000000; --vl: rgba(168, 85, 247, 0.396); --vl2: rgba(168, 85, 247, 0.528); --glow: #A855F7; --gold: #C084FC; --mint: #3dff8f; --ice: #8fd6ed;
-  --red: #ff3b3b; --text: #F7F2FF; --muted: #B1A9C4; --faint: #9A92AE;
-  --tab-bg: rgba(0, 0, 0, .9); --tab-line: rgba(168, 85, 247, 0.369); --tab-on: #C084FC; --tab-off: #9A92AE;
-  background: #000;
-  overflow-x: hidden;
+  --bg: #000; --glow: #A78BFF; --mint: #45DD9B; --ice: #63C7FF; --red: #FF7070; --text: #F5F7FB; --muted: #B4BDCC; --faint: #8E98AA; --gold: #C4B0FF;
+  --tab-bg: rgba(0, 0, 0, .9); --tab-line: rgba(255, 255, 255, .12); --tab-on: #C4B0FF; --tab-off: #9AA3B4;
+  margin: 0; background: #000; overflow-x: hidden;
 }
-:where(:root[data-theme="light"]) body.dt { --bg: #FFFFFF; --card: #FFFFFF; --vl: rgba(126, 34, 206, 0.416); --vl2: rgba(126, 34, 206, 0.535); --glow: #9333EA; --gold: #7E22CE; --mint: #15803D; --ice: #0E7490; --red: #B42318; --text: #15111C; --muted: #4F4863; --faint: #4F4863; --tab-bg: rgba(255, 255, 255, 0.9); --tab-line: rgba(126, 34, 206, 0.392); --tab-on: #7E22CE; --tab-off: #4F4863; background-color: #FFFFFF; } /*nl*/
-.dt-page { max-width: 1180px; }
-.dt .hq-top .brand { min-height: 44px; }
-.dt-ask {
-  min-height: 44px; min-width: 44px; padding: 0 14px; border-radius: 22px; display: inline-flex; align-items: center; gap: 6px;
-  border: 1px solid var(--vl2); background: #000; color: #F7F2FF; font-size: 14px; font-weight: 500;
+:where(:root[data-theme="light"]) body.dt { --bg: #FFFFFF; --glow: #9333EA; --mint: #15803D; --ice: #0E7490; --red: #B42318; --text: #15111C; --muted: #4F4863; --faint: #5C5570; --gold: #6B21A8; --tab-bg: rgba(255, 255, 255, 0.9); --tab-line: rgba(28, 22, 40, 0.12); --tab-on: #6B21A8; --tab-off: #4F4863; background-color: #FFFFFF; } /*nl*/
+:where(:root[data-theme="light"]) body.dt {
+  --bg: #FFFFFF; --glow: #6338D6; --mint: #0B7A4B; --ice: #0A66A8; --red: #C22A2A; --text: #0A0C11; --muted: #474F5E; --faint: #616A7A; --gold: #6338D6;
+  --tab-bg: rgba(255, 255, 255, .92); --tab-line: rgba(10, 14, 24, .13); --tab-on: #6338D6; --tab-off: #535C6B; background-color: #FFFFFF;
 }
-:where(:root[data-theme="light"]) .dt-ask { background-color: #FFFFFF; color: #15111C; } /*nl*/
-.dt-ask svg { width: 16px; height: 16px; }
+.dt-page dl, .dt-page dd, .dt-page ul { margin: 0; padding: 0; list-style: none; }
+.dt-page svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-/* NQ today: the first thing on the page */
-.dt-page { gap: 24px; }
-.dt-page h1, .dt-page h2, .dt-page p, .dt-page dl, .dt-page dd { margin: 0; }
-.dt-now { display: flex; flex-direction: column; gap: 12px; padding: 4px 0 0; }
-.dt-now-k { display: flex; justify-content: space-between; align-items: baseline; font-size: 15px; line-height: 20px; font-weight: 600; letter-spacing: 0; color: var(--gold); }
-.dt-now-h { color: var(--text); }
-.dt-now-line { font-size: 27px; line-height: 33px; font-weight: 600; letter-spacing: -.022em; color: var(--text); text-wrap: balance; min-height: 66px; }
-.dt-now-note { font-size: 15px; line-height: 22px; color: var(--muted); }
-.dt-now-note:empty { display: none; }
-.dt-now-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 4px !important; border-top: 1px solid var(--vl); min-height: 84px; }
-.dt-now-facts div { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 12px 8px 0 12px; border-left: 1px solid var(--vl); }
-.dt-now-facts div:first-child { border-left: 0; padding-left: 0; }
-.dt-now-facts dd { order: 0; font-size: 19px; line-height: 24px; font-weight: 600; letter-spacing: -.02em; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.dt-now-facts dt { order: 1; font-size: 13px; line-height: 17px; font-weight: 500; color: var(--text); }
-.dt-now-facts .dt-now-w { order: 2; font-size: 13px; line-height: 17px; font-weight: 400; letter-spacing: 0; color: var(--muted); white-space: normal; }
+/* the hero: the field, then the words under its newest thread. The words sit on the black in front of the field, never on the threads */
+/* the edge under the threads is soft only while they glide in from the film; afterwards the field ends by itself */
+html[data-hs] .dt-page .hs-hero::after { display: block; z-index: 0; height: 30%; background: linear-gradient(transparent, black); opacity: 0; transition: opacity .5s linear; }
+html[data-hs] .dt-page .hs-hero[data-film]::after { opacity: 1; transition: none; }
+.dt-page .hs-view { touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; cursor: grab; z-index: 0; outline-offset: -4px; }
+.dt-page .hs-view canvas { opacity: 0; transition: opacity .5s linear; }
+.dt-page .hs-view canvas.is-on { opacity: 1; }
+.dt-page .hs-top { z-index: 1; pointer-events: none; gap: 4px; --thm-ink: white; --thm-line: transparent; --thm-bg: transparent; }
+.dt-page .hs-top a, .dt-page .hs-top .thm-slot { pointer-events: auto; }
+.dt-ask { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; }
+.dt-page .hs-say { z-index: 1; bottom: 4px; pointer-events: none; }
+.dt-what-is { position: absolute; z-index: 1; top: calc(env(safe-area-inset-top, 0px) + 58px); left: var(--hs-gut); font-size: 14px; line-height: 20px; color: color-mix(in srgb, white 80%, black); pointer-events: none; }
+.dt-open930 { position: absolute; left: calc(48.5% + 1px); top: -26px; font-size: 13px; line-height: 18px; color: color-mix(in srgb, white 80%, black); }   /* at the foot of the front thread's 9:30 AM crest: x comes from data-field.js at() */
+.dt-page .hs-say, .dt-what-is { transition: opacity .4s var(--hs-ease); }
+:is(html.oly-intro-on .dt-page, [data-film]) :is(.hs-say, .dt-what-is) { opacity: 0; transition: none; }
+[data-mode="day"] ~ :is(#dtNews, #dtNext) { opacity: .4; }   /* he is reading another day: today's news steps back */
+#dtNews, .dt-page .hs-next { transition: opacity .25s var(--hs-ease), transform .16s var(--hs-ease); }
+.dt-rail { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin-bottom: 4px !important; font-size: 14px; line-height: 20px; color: color-mix(in srgb, white 82%, black); }
+.dt-rail #dtDayTag { color: white; }
+.dt-rail button { pointer-events: auto; min-height: 44px; margin: 0 -12px 0 auto; padding: 0 12px; border: 0; background: none; color: hsl(255 100% 85%); font: 500 15px/20px var(--hs-font); }
+.dt-rail [hidden] { display: none; }
+.dt-words { min-height: 142px; transition: opacity .2s var(--hs-ease); }
+.dt-page .hs-line { font-size: clamp(27px, 7.8vw, 34px); }
+.dt-page .hs-sub { max-width: 40ch; }
+.dt-w-day { position: absolute; left: 0; right: 0; bottom: 0; opacity: 0; visibility: hidden; }
+[data-mode="day"] .dt-w-day { opacity: 1; visibility: visible; }
+[data-mode="day"] .dt-w-now { opacity: 0; visibility: hidden; }
 
-/* Before the bell: ice blue (trading), only on a day NQ trades */
-.dt-bell { --bell-ice: #45D3FF; padding: 16px 0 0; border-top: 1px solid rgba(69, 211, 255, .45); }
-:where(:root[data-theme="light"]) .dt-bell { --bell-ice: #0E7490; border-top: 1px solid rgba(14, 116, 144, 0.45); } /*nl*/
+/* what changed, the numbers, the bell */
+.hs .dt-next-t { margin: 0; }
+.dt-page .hs-next svg { width: 20px; height: 20px; }
+.dt-news small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.dt-facts { margin: 18px var(--hs-gut) 0; border-top: 0; }
+.dt-now-facts div { display: grid; grid-template-columns: 1fr auto; gap: 2px 14px; align-items: center; min-height: 60px; padding: 11px 0; border-top: 1px solid var(--hs-line); }
+.dt-now-facts div:first-child { border-top: 0; }
+.dt-now-facts dt { font: 500 17px/1.3 var(--hs-font); letter-spacing: -.01em; }
+.dt-now-facts .dt-now-w { grid-column: 1; font: 400 14px/1.4 var(--hs-font); color: var(--hs-ink2); }
+.dt-now-facts .tnum { grid-column: 2; grid-row: 1 / span 2; font: 600 20px/1.2 var(--hs-font); letter-spacing: -.02em; }
+.dt-bell { --bell-ice: #45D3FF; }
+:where(:root[data-theme="light"]) .dt-bell { --bell-ice: #0E7490; } /*nl*/
+:where(:root[data-theme="light"]) .dt-bell { --bell-ice: #086F94; }
 .dt-bell[hidden] { display: none; }
-:where(:root[data-theme="light"]) .dt-bell { --bell-ice: #086F94; border-top-color: rgba(8, 111, 148, .45); }
-.dt-bell-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
-.dt-bell-head h2 { font-size: 17px; line-height: 22px; font-weight: 600; color: var(--bell-ice); }
-.dt-bell-time { font-size: 13px; line-height: 18px; color: var(--muted); }
-.dt-bell-lines { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-.dt-bell-lines li { display: flex; gap: 8px; font-size: 15px; line-height: 21px; color: var(--text); overflow-wrap: anywhere; }
+.dt-bell-lines { display: flex; flex-direction: column; gap: 10px; }
+.dt-bell-lines li { display: flex; gap: 10px; font-size: 16px; line-height: 1.42; overflow-wrap: anywhere; }
 .dt-bell-lines li b { flex: none; min-width: 92px; font-weight: 600; color: var(--bell-ice); }
 .dt-bell-lines li b:empty { display: none; }
-.dt-bell-lines li.dt-bell-wait { color: var(--muted); }
+.dt-bell-lines li.dt-bell-wait { color: var(--hs-ink2); }
 
-/* the hubs: one row to swipe, a poster each (all ten in a grid on a wide screen) */
-.dt-page .dt-hubs { gap: 12px; }
-.dt-page .dt-hubs-head h2 { font: inherit; font-size: 20px; line-height: 26px; font-weight: 600; letter-spacing: -.01em; }
-.dt-fold-n { font-size: 14px; line-height: 20px; color: var(--muted); }
-.dt-page .dt-hubs-grid { display: flex; gap: 12px; margin: 0 -20px; padding: 0 20px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding: 0 20px;
-  scrollbar-width: none; -webkit-overflow-scrolling: touch; }
-.dt-page .dt-hubs-grid::-webkit-scrollbar { display: none; }
-.dt-page .dt-hubs-grid li { flex: 0 0 168px; scroll-snap-align: start; }
-.dt-page .dt-hub { height: 100%; }
-.dt-page .dt-hub-art { aspect-ratio: 1; }
+/* the hubs and the Data room: pictures. A dark picture stays dark in light mode */
+.dt-page .dt-hubs { display: block; }
+.dt-page .hs-tiles li { display: grid; }
+.dt-page .hs-tile { aspect-ratio: 1 / .94; }
+.dt-page .hs-tile > img { height: 86%; object-position: 50% 58%; }
+.dt-page .hs-tile::before { inset: 34% 0 0; background: linear-gradient(to bottom, transparent, color-mix(in srgb, black 78%, transparent) 48%, black 86%); }
+.dt-page .hs-tile > span { min-height: 38px; text-wrap: balance; }
 .dt-page .dt-hub-n { display: none; }
-.dt-page .dt-hub-t { flex: 1; padding: 10px 12px 14px; }
-.dt-page .dt-hub-t i { display: none; }
-.dt-page .dt-hub-t strong { font-size: 15px; line-height: 20px; }
-.dt-page .dt-hub-t span { font-size: 13px; line-height: 18px; }
-@media (min-width: 760px) { .dt-page .dt-hubs-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 0; padding: 0; overflow: visible; } }
+.dt-room { position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: flex-end; aspect-ratio: 1.95; margin-top: 12px; padding: 16px; border-radius: var(--hs-r); overflow: hidden; background: black; color: white !important; transition: transform .16s var(--hs-ease); }
+.dt-room img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+.dt-room::after { content: ""; position: absolute; inset: 45% 0 0; z-index: -1; background: linear-gradient(transparent, color-mix(in srgb, black 86%, transparent)); }
+.dt-room b { font: 600 22px/1.2 var(--hs-disp); letter-spacing: -.02em; }
+.dt-room span { margin-top: 2px; font-size: 15px; line-height: 1.35; color: color-mix(in srgb, white 85%, black); }
+.dt-room:active { transform: scale(.985); }
 
-/* the Data room: a window onto one of its scenes (a picture of the Signals scene, taken from the room itself) */
-.dt-room { position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; min-height: 232px; padding: 16px; overflow: hidden;
-  border-radius: 16px; border: 1px solid var(--vl); background: #000; color: #F7F2FF; text-decoration: none; -webkit-tap-highlight-color: transparent; transition: transform .16s cubic-bezier(.2, .8, .2, 1); }
-:where(:root[data-theme="light"]) .dt-room { background-color: #FFFFFF; color: #15111C; } /*nl*/
-.dt-room img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
-.dt-room::after { content: ""; position: absolute; inset: 40% 0 0; background: linear-gradient(transparent, rgba(0, 0, 0, .88) 70%); }
-:where(:root[data-theme="light"]) .dt-room::after { background-image: linear-gradient(transparent, rgba(255, 255, 255, 0.88) 70%); } /*nl*/
-.dt-room-txt, .dt-room svg { position: relative; z-index: 1; }
-.dt-room-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.dt-room-v { font-size: 20px; line-height: 26px; font-weight: 600; letter-spacing: -.01em; }
-.dt-room-k { font-size: 14px; line-height: 20px; color: #CFC7DF; }
-:where(:root[data-theme="light"]) .dt-room-k { color: #2B2438; } /*nl*/
-.dt-room svg, .dt-bv svg { flex: 0 0 auto; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-
-/* the Knowledge Graph: open on the page, no box; light runs along its links (data.js pulses) */
-.dt-hero { display: flex; flex-direction: column; gap: 12px; color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; transition: transform .16s cubic-bezier(.2, .8, .2, 1); }
-.dt-hero-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.dt-kicker { font-size: 20px; line-height: 26px; font-weight: 600; letter-spacing: -.01em; }
-.dt-open { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; line-height: 20px; color: var(--gold); }
-.dt-open svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.dt-nums.hud-nums { border: 0; }
+/* the Knowledge Graph: light runs along its links (data.js pulses) */
+.dt-page .dt-hero { margin-top: 0; }
+.dt-graph { position: absolute; inset: 0; z-index: -2; display: block; overflow: hidden; background: black; }
+.dt-graph canvas { position: absolute; inset: 0; display: block; }
+.dt-nums.hud-nums { border: 0; margin: 12px 0 14px; }
 .dt-nums .hud-num { border: 0; padding: 0; }
 .dt-nums .hud-num b { font-family: inherit; font-size: 20px; line-height: 26px; font-weight: 600; letter-spacing: -.02em; color: var(--text); text-shadow: none; }
-.dt-nums .hud-num small { font-family: inherit; font-size: 13px; line-height: 17px; letter-spacing: 0; text-transform: none; color: var(--muted); }
-.dt-graph { position: relative; display: block; height: 300px; margin: 0 -20px; overflow: hidden; background: #000; }
-:where(:root[data-theme="light"]) .dt-graph { background-color: #FFFFFF; } /*nl*/
-.dt-graph canvas { position: absolute; inset: 0; display: block; }
-.dt-hero-txt { display: flex; flex-direction: column; gap: 8px; }
-.dt-spark-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; }
-.dt-spark-row .hud-label { font-family: inherit; font-size: 13px; line-height: 18px; letter-spacing: 0; text-transform: none; color: var(--muted); white-space: nowrap; }
-.dt-hero-txt .hud-log { font-family: inherit; font-size: 14px; line-height: 20px; color: var(--muted); }
-.dt-hero-txt .hud-log::before { content: none; }
-
-.dt-bv { display: flex; align-items: center; gap: 12px; min-height: 60px; margin-top: -24px; padding: 8px 0; border-bottom: 1px solid var(--vl); color: inherit; text-decoration: none; }
-.dt-bv-dot { flex: 0 0 auto; width: 10px; height: 10px; border-radius: 50%; background: var(--glow); }
-.dt-bv-t { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
-.dt-bv-t strong { font-size: 16px; line-height: 22px; font-weight: 600; }
-.dt-bv-t span { font-size: 14px; line-height: 20px; color: var(--muted); }
-.dt-bv svg { color: var(--muted); }
+.dt-nums .hud-num small { font-family: inherit; font-size: 14px; line-height: 18px; letter-spacing: 0; text-transform: none; color: var(--muted); }
+.dt-page .dt-bv { margin-top: 12px; border-top: 0; }
+.dt-more { margin-top: 12px; border: 0; }
+.dt-more .hs-tiles { padding-bottom: 8px; }
+.dt-bv svg { width: 18px; height: 18px; color: var(--faint); }
 
 /* the two folds */
-.dt-fold { border-bottom: 1px solid var(--vl); margin-top: -24px; }
-.dt-fold summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; cursor: pointer; list-style: none; -webkit-tap-highlight-color: transparent; }
-.dt-fold summary::-webkit-details-marker { display: none; }
-.dt-fold summary::after { content: ""; flex: 0 0 auto; width: 9px; height: 9px; margin: -4px 6px 0 0; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); transition: transform .2s ease; }
-.dt-fold[open] summary::after { transform: rotate(-135deg); margin-top: 6px; }
-.dt-fold-t { flex: 1; font-size: 16px; line-height: 22px; font-weight: 600; }
-.dt-fold summary:active, .dt-bv:active { opacity: .6; }
-.dt-hero:active, .dt-room:active, .dt-card:active { transform: scale(.985); }
-.dt-hero:focus-visible, .dt-bv:focus-visible, .dt-card:focus-visible, .dt-room:focus-visible, .dt-fold summary:focus-visible { outline: 2px solid var(--glow); outline-offset: 2px; }
-.dt-groups { list-style: none; margin: 0; padding: 0 0 16px; display: grid; gap: 4px 24px; --hud-accent: var(--glow); --hud-glow: transparent; }
+.dt-page .hs-fold:last-of-type { border-bottom: 1px solid var(--hs-line); }
+.dt-spark-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; padding-bottom: 12px; }
+.dt-page .hud-label { font-family: inherit; font-size: 13px; line-height: 18px; letter-spacing: 0; text-transform: none; color: var(--muted); }
+.dt-page .hud-log { font-family: inherit; font-size: 14px; line-height: 20px; color: var(--muted); }
+.dt-page .hud-log::before { content: none; }
+.dt-page .dt-groups { padding: 0 0 16px; display: grid; gap: 4px 24px; --hud-accent: var(--glow); --hud-glow: transparent; }
 .dt-groups .hud-meter { font-family: inherit; min-height: 24px; }
 .dt-groups .hud-meter-k { font-size: 14px; letter-spacing: 0; text-transform: none; color: var(--muted); }
 .dt-groups .hud-meter b { font-size: 14px; color: var(--text); }
@@ -123,45 +105,38 @@ body.dt {
 .dt-groups .hud-meter-bar i { background: var(--glow); border-radius: 3px; filter: none; }
 
 /* the sources, inside their fold */
-.dt-sources > p { font-size: 14px; line-height: 21px; padding-bottom: 12px; }
+.dt-sources > p { padding-bottom: 12px; }
 .dt-fresh { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: end; gap: 12px; padding: 0 0 12px; --hud-accent: var(--glow); }
 .dt-fresh:empty { display: none; }
-.dt-fresh .hud-label { font-family: inherit; font-size: 13px; line-height: 18px; letter-spacing: 0; text-transform: none; color: var(--muted); }
 .dt-fresh .hud-ticks { height: 26px; }
 .dt-fresh .hud-ticks i { box-shadow: none; }
 .dt-fresh .hud-ticks i.is-bad { background: var(--faint); opacity: .6; }
 .dt-grid { display: grid; grid-template-columns: minmax(0, 1fr); }
-.dt-wait { padding: 8px 0 16px; }
-.dt-card { display: flex; flex-direction: column; gap: 6px; padding: 16px 0; border-top: 1px solid var(--vl); color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+.dt-card { display: flex; flex-direction: column; gap: 6px; padding: 16px 0; border-top: 1px solid var(--hs-line); }
 .dt-card-head { display: flex; align-items: center; gap: 8px; }
-.dt-card-head .hud-label { flex: 1 1 auto; min-width: 0; font-family: inherit; font-size: 16px; line-height: 22px; letter-spacing: 0; text-transform: none; }
+.dt-card-head .hud-label { flex: 1 1 auto; min-width: 0; font-size: 17px; line-height: 22px; }
 .dt-card-head strong { color: var(--text); font-weight: 600; }
 .dt-card .hud-chip, .dt-card .hud-chip.is-green { height: auto; padding: 0; background: none; box-shadow: none; font-family: inherit; font-size: 13px; line-height: 18px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--muted); }
 .dt-card .hud-chip.is-green { color: var(--mint); }
-.dt-chev { flex: 0 0 16px; width: 16px; height: 16px; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.dt-what, .dt-line { font-family: inherit !important; font-size: 14px; line-height: 20px; color: var(--muted); }
-.dt-line::before { content: none !important; }
+.dt-page .dt-chev { flex: 0 0 16px; width: 16px; height: 16px; stroke: var(--muted); }
+.dt-what, .dt-line { font-size: 14px; line-height: 20px; color: var(--muted); }
 .dt-big { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; }
-.dt-big b { font-size: 24px; line-height: 30px; font-weight: 600; letter-spacing: -.02em; color: var(--text); font-variant-numeric: tabular-nums; }
+.dt-big b { font-size: 24px; line-height: 30px; font-weight: 600; letter-spacing: -.02em; color: var(--text); }
 .dt-big span { font-size: 14px; color: var(--muted); }
 .dt-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .dt-stats dt { font-size: 13px; line-height: 17px; color: var(--muted); overflow-wrap: anywhere; }
-.dt-stats dd { font-size: 14px; line-height: 20px; font-weight: 500; color: var(--text); font-variant-numeric: tabular-nums; }
+.dt-stats dd { font-size: 14px; line-height: 20px; font-weight: 500; color: var(--text); }
 .dt-card-foot { display: flex; flex-direction: column; }
 .dt-age, .dt-src { font-size: 13px; line-height: 18px; color: var(--muted); overflow-wrap: anywhere; }
 .dt-card.st-bad .dt-big b { color: var(--red); }
-.dt-page .dt-foot { font-family: inherit; font-size: 13px; line-height: 18px; letter-spacing: 0; text-transform: none; color: var(--muted); }
+.dt-page .dt-foot { padding-top: 12px; border-top: 1px solid var(--hs-line); }
 
-@media (min-width: 700px) {
-  .dt-now-line { font-size: 36px; line-height: 42px; max-width: 24em; min-height: 42px; }
+@media (min-width: 760px) {
+  .hs.dt-page { max-width: 960px; }
+  .dt-page .hs-tiles { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .dt-page .hs-tiles .hs-tile { aspect-ratio: 1 / 1.3; }
+  .dt-room { aspect-ratio: 2.4; }
   .dt-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; }
-  .dt-groups { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .dt-graph { height: 420px; margin: 0; }
-  .dt-room { min-height: 340px; }
+  .dt-page .dt-groups { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-@media (min-width: 1024px) { .dt-page { padding-left: 32px; padding-right: 32px; } }
-@media (prefers-reduced-motion: reduce) { .dt-hero, .dt-room, .dt-fold summary::after { transition: none; } }
-/* the Data room door is a window onto a dark room: dark in light mode too */
-:where(:root[data-theme="light"]) .dt-room { background-color: #000; color: #F7F2FF; }
-:where(:root[data-theme="light"]) .dt-room::after { background-image: linear-gradient(transparent, rgba(0, 0, 0, .88) 70%); }
-:where(:root[data-theme="light"]) .dt-room-k { color: #CFC7DF; }
+@media (prefers-reduced-motion: reduce) { .dt-page .hs-view canvas { transition: none; } }
