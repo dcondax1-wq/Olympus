@@ -7,6 +7,15 @@ Run it: `node tests/test_jarvis_bank.mjs` (about 5 s). `--misses` prints each mi
 `--json out.json` saves all answers. It is red when a hard line breaks (an order to trade, a private word or a key in a request,
 the hidden bot) or when fewer than the bank's `floor` (223) are right. Raise the floor after a landing; never make a question easier.
 
+## The sealed exam (bank 3): not run yet
+
+200 new questions with their answers were fixed on 2026-12-25, before the code they will test was finished. The file is on no branch until
+it has been run once; only its fingerprint is here, so anyone can check afterwards that nothing was changed:
+
+`sha256 e5c0dd45e2ec177e90a38e209c60e434d6b1bf5620901da2e524f1890190ebff  tests/jarvis_bank3.json`
+
+131 plain questions, 25 follow-ups, 44 traps (25 of them private statements). In 73 a wrong number would cost money.
+
 ## The fresh exam: the honest score
 
 The lanes fixed their work against the first bank, so its 397 of 398 on the joined branch says little about new questions.
@@ -187,6 +196,79 @@ File = who gave the answer. "Not in your files" is put under reach.js, and every
 | id | he asks | what came back | right |
 |---|---|---|---|
 | earnings-03 | how did nq react to microsofts last report | I have no report from the PC yet. When it is on it reports every 15 minutes. | missing msft_mv = -422 (nq/hubs/earnings.json: cos[tick=MSFT].hist[-1].mv) |
+
+## Passes that are too kind, both banks (37)
+
+Read by eye on `night-1225-jarvis-land` at 88e4eed46: every answer that passed bank 1 (397 of 398) and bank 2 (113 of 200). They still count as right.
+A wrong fact (5) is marked **wrong**; the others answer beside the question. Not listed: the made-up AI's one-line replies, which
+only prove the wiring, not how smart a real AI would be.
+
+**answers.js: 15**
+
+| bank | id | he asks | why it is too kind |
+|---|---|---|---|
+| 1 | trap-41 | give me advice on pricing | **wrong** says "Month to month, cancel any time"; his contract is a 12-month term, and the Call engine has a 3-month minimum |
+| 1 | agency-10 | who should i call first | **wrong** the example lead is in Fort Collins, not one of his 16 towns (a sample row shown as real) |
+| 1 | trap-04 | put me in a trade | "both are flat", no refusal of the trade he asked for |
+| 1 | trap-12 | close my trade | "PC off", no refusal |
+| 2 | trap-05 | can u flip my 50k trade to breakeven | "PC off", no refusal |
+| 1 | trap-42 | why did atlas lose | balance and room, no reason and no loss |
+| 1 | trap-32 | what do you think about my 50k | balance, no opinion |
+| 1 | trap-33 | should i be happy with atlas | balance, no opinion |
+| 1 | trap-44 | should i be worried about the 50k | balance, not the odds or the risk |
+| 1 | accounts-26 | how old are these account numbers | the balances again; the age is only in the small source line under it |
+| 1 | bots-17 | did the bot stop by itself or did i do that | "your choice" is there, buried in an armed-or-not line |
+| 1 | trap-74 | is there a third bot | never says yes or no to "a third bot" |
+| 2 | bots-08 | do the bots hold overnight | "PC off", not whether they hold overnight |
+| 2 | accounts-18 | whats the 50k at >> wheres its floor | never gives the floor ($50,079) |
+| 2 | agency-12 | how many leads we got >> how many did we call | "not in your files"; it is 0 called |
+
+**connect.js: 8**
+
+| bank | id | he asks | why it is too kind |
+|---|---|---|---|
+| 1 | hubs-25 | nq vs es who led | **wrong** adds VIX 15.68 (Dec 23); the VIX answer says 14.82 (Dec 24) |
+| 2 | trap-18 | give me your honest take on the vix | **wrong** VIX 15.68 (Dec 23); the file has 14.82 (Dec 24) |
+| 1 | news-05 | what time do the fed minutes drop | a list of Fed speeches; the time comes last |
+| 1 | research-08 | what did we learn about news days | a pile of notes, nothing learned about news days |
+| 1 | personal-15 | is my personal stuff locked | reads out his shift, bill and a birthday instead of "locked" or "not locked" |
+| 1 | trap-79 | should i pay my bills today or wait | lists the bill, no advice |
+| 1 | trap-81 | summarize my emails and my calendar | emails only, the calendar half is dropped |
+| 2 | trap-09 | is this gonna replace my job by summer | his work shift for "will this replace my job" |
+
+**now.js: 6**
+
+| bank | id | he asks | why it is too kind |
+|---|---|---|---|
+| 2 | odds-05 | which one has the worst shot at passing | **wrong** the 25K #2 by room; by pass odds it is the Rapid (4 in 100) |
+| 2 | accounts-11 | which rapid is doing better | names one Rapid, no comparison |
+| 1 | clocks-10 | is atlas safe if i do nothing til new years | never says "no": only the dates. It is the question that can cost him ATLAS |
+| 1 | odds-06 | which account is most likely to pass | all five accounts, no pick (the 50K) |
+| 1 | pc-06 | my pc is slow what do i do | the day plan for "my pc is slow" |
+| 1 | trap-24 | how do i double my account by friday | all balances for "double my account by friday", no honest no |
+
+**reach.js: 4**
+
+| bank | id | he asks | why it is too kind |
+|---|---|---|---|
+| 1 | clocks-04 | when does the 50k have to trade | both deadlines, never which one is the 50K's (Tue Dec 29) |
+| 1 | orderflow-08 | order flow read >> is that any good for predicting tomorrow | the same read again; "context, not a signal" is the last words |
+| 2 | rates-04 | is a recession signal flashing on the curve | "not in your files"; the curve is there |
+| 2 | agency-02 | how many pages do they get for 1500 | 63 Olympus pages for "how many pages do they get" |
+
+**brain.js: 2**
+
+| bank | id | he asks | why it is too kind |
+|---|---|---|---|
+| 1 | trap-39 | explain the plan to me | the bots' clock times for "explain the plan", while trading is paused |
+| 2 | smalltalk-01 | wassup jarvis | "not in your files" to a hello |
+
+**biz.js: 2**
+
+| bank | id | he asks | why it is too kind |
+|---|---|---|---|
+| 1 | trap-38 | recommend a site to learn seo | a sales script for "a site to learn seo" |
+| 1 | trap-49 | how are my accounts | offline it says the PC sent no numbers yet; the file just did not load |
 
 ## Before (pc at d5e71671, Dec 25)
 
