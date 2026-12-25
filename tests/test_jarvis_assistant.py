@@ -277,8 +277,8 @@ def checks(O):
     check("g. persona: Jarvis, a warm, sharp, loyal young woman; talks like a person; money first; his trading rules; [remember: ...] for facts",
           g.startswith("You are Jarvis, his personal assistant") and "warm, sharp, loyal young woman" in g and "Money first" in g and "beyond the sweep extreme" in g
           and "size follows the stop" in g and "[remember:" in g and "988" in g, g[:400])
-    check("g. persona: what he told her (the relevant facts first) and the talk style (chatty vs short)",
-          "WHAT HE HAS TOLD YOU" in g and "allergic to peanuts" in g and "Talk style: chatty" in g and "Talk style: short" in gs, g[-600:])
+    check("g. persona: nothing he told her is in it (his facts, to-dos and reminders stay on the phone); the talk style (chatty vs short)",
+          "WHAT HE HAS TOLD YOU" not in g and "allergic to peanuts" not in g and "HIS TO-DO" not in g and "Talk style: chatty" in g and "Talk style: short" in gs, g[-600:])
     check("g. her name: 'your name is Nova' -> 'Nova it is.', the persona says 'You are Nova'", O["g_name"][0].startswith("Nova it is") and O["g_name"][1].startswith("You are Nova,")
           and O["g_name"][2] == "Nova", O["g_name"])
     check("g. persona: no secrets in it (not the smart key, not a refused password or card)", KEY not in g and "hunter2" not in g and "4111" not in g and "gsk_" not in g)
@@ -305,7 +305,7 @@ def checks(O):
           "[remember" not in hn["gift"]["text"] and "[remember" not in (hn["gift"]["speak"] or "") and "Remembered: your mom loves gardening" in hn["gift"]["text"]
           and "gardening" not in (hn["gift"]["speak"] or "") and "mom loves gardening" in hn["recall"]["text"], (hn["gift"], hn["recall"]))
     check("h. smart: the bots still come from the rules (no model call for them); venting stays on the phone until 'send it'",
-          hn["bots"]["intent"] not in ("chat", "smart") and hn["vent0"]["intent"] == "kept_private" and hn["vent"]["intent"] == "chat" and hn["vent"]["text"].startswith("That's rough") and len(hc) == 2, [x["url"] for x in hc])
+          hn["bots"]["intent"] not in ("chat", "smart") and hn["vent0"]["intent"] == "kept_private" and hn["vent"]["intent"] == "chat" and hn["vent"]["text"].startswith("That's rough") and len(hc) == 2, (hn["vent0"], hn["vent"], hn["bots"]["intent"], [x["url"] for x in hc]))
     # i
     check("i. vault connected: the fact is kept on the phone and offered to Obsidian ('… too? Say yes.'), nothing written yet",
           "Your gym time is 6 AM" in O["i1"] and "too? Say yes." in O["i1"] and O["i_w1"] == 0, O["i1"])
