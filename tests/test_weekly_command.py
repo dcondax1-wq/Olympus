@@ -40,7 +40,7 @@ REN = os.path.join(AK.WEB, "renaissance")
 TZ = "America/New_York"
 FONTS = ("https://fonts.googleapis.com", "https://fonts.gstatic.com")
 SVGNS = "http://www.w3.org/2000/svg"
-MINE = ["planner.html", "planner.js", "wcweek.js", "wcday.js", "wc.css", "planui.js", "plancore.js", "WC_UI.md"]
+MINE = ["planner.html", "planner.js", "wcweek.js", "wcday.js", "wcribbon.js", "wcgest.js", "wchero.js", "wc.css", "planui.js", "plancore.js", "WC_UI.md"]
 SPEC = {"wc-bg": "#FAFAFA", "wc-surface": "#FFFFFF", "wc-surface2": "#F3F4F5", "wc-text": "#111111", "wc-text2": "#60656C", "wc-black": "#101010",
         "wc-border": "#E1E3E6", "wc-blue": "#326D98", "wc-blue-l": "#E4EEF8", "wc-green": "#538365", "wc-amber": "#D27625", "wc-red": "#B85C5C"}
 ROUTES = [("weekly", "This week"), ("daily", "Today"), ("daily/focus", "Day blocks")]
@@ -504,16 +504,17 @@ def browser():
             ctx, p, errs, seen, off = AK.page(br, origin, storage=TP.seed())
             opened(p, "daily")
             r = p.evaluate("""() => ({ next: (document.getElementById('wcNext') || {}).innerText || '',
+              fold: (() => { const d = document.querySelector('#wcSched details.wc-botsw'), was = !!d && d.open; if (d) d.open = true; return d ? was : null; })(),
               bots: [...document.querySelectorAll('#wcSched .wc-bots li')].map((li) => li.innerText.replace(/\\s+/g, ' ').trim()),
               sug: [...document.querySelectorAll('#wcFocus .wc-sug b, #wcTop3 .wc-row.sug .t')].map((e) => e.textContent),
               later: [...document.querySelectorAll('#wcChecklist .wc-later button')].map((b) => b.textContent),
               order: [...document.querySelectorAll('#view > section, #view > div, #view > button')].map((e) => e.id || e.className) })""")
             weekday = D.datetime.now(ZoneInfo(TZ)).weekday() < 5
-            check("c. Today reads top to bottom: Next up, Focus, Top 3 must-dos, Time blocks, Tasks (the last)", r["order"][1:] == ["wcNext", "wcFocus", "wcTop3", "wcSched", "wcChecklist"], r["order"])
+            check("c. Today reads top to bottom: Next up, Your day (the ribbon, t-planner 12-25), Focus, Top 3 must-dos, Tasks (the last)", r["order"][1:] == ["wcNext", "wcSched", "wcFocus", "wcTop3", "wcChecklist"], r["order"])
             check("c. Today's Next up names the next event and how soon (the weekly team sync at 1:30 PM, 2 h 48 min after 10:42)",
                   "FIXTURE team sync" in r["next"] and "1:30 PM" in r["next"] and "in 2 h 48 min" in r["next"], r["next"])
-            check("c. Today's Time blocks start with the bots: the 50K bot's usual hours 2:00 AM - 3:30 PM (no PC report here) and the cash session on a weekday, 'Market closed' on a weekend",
-                  (len(r["bots"]) == 2 and r["bots"][0].startswith("Zlarior 2:00 AM – 3:30 PM (usual hours)") and r["bots"][1].startswith("NQ market (cash session) 9:30 AM – 4:00 PM"))
+            check("c. Today's ribbon keeps the bots in one fold under it, closed (t-planner 12-25): the 50K bot's usual hours 2:00 AM - 3:30 PM (no PC report here) and the cash session on a weekday, 'Market closed' on a weekend",
+                  r["fold"] is False and (len(r["bots"]) == 2 and r["bots"][0].startswith("Zlarior 2:00 AM – 3:30 PM (usual hours)") and r["bots"][1].startswith("NQ market (cash session) 9:30 AM – 4:00 PM"))
                   if weekday else (len(r["bots"]) == 1 and r["bots"][0].startswith("Market closed")), r["bots"])
             check("c. Today never suggests the same task twice (the focus suggestion is left out of the top-3 suggestions)", r["sug"] and len(r["sug"]) == len(set(r["sug"])), r["sug"])
             check("c. Today's Tasks end with the Later row (the backlog: upcoming, inbox, someday)", any(x.startswith("Upcoming") for x in r["later"]) and any(x.startswith("Inbox") for x in r["later"]), r["later"])

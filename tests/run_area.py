@@ -940,6 +940,7 @@ AREAS["kalshi"].append("kalshi_health")  # night-1215-kalshi: K8 cloud paper gap
 AREAS["pc"].append("loopspeed"); AREAS["nq"].append("loopspeed")   # night-1215-loopspeed: ATLAS probes its open before the read-only work, budgeted tail
 SLOW.add("weekly_command")
 SLOW.add("wc_depts")
+AREAS["olympus"].append("planner_ribbon")  # t-planner 12-25: the day ribbon (drag / swipe / add / undo by touch) + his old save survives it; browser, ~25 s
 
 AREAS["pc"].append("of1m")                 # night-1215-ofdata: engine/of1m (1-minute order flow, OFF) + datafeed "of1m" asks + data_pull --of-harvest
 
