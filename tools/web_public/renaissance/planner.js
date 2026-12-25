@@ -258,7 +258,7 @@ export { renderSettings };
 
 /* ------------------------------------------------------------------ live data, reminders, boot */
 async function getJSON(path) { try { const r = await fetch(path + '?t=' + Math.floor(Date.now() / 6e5), { cache: 'no-store' }); return r.ok ? await r.json() : null; } catch (e) { return null; } }
-const calm = () => !document.querySelector('#sheet[open]') && !(document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
+const calm = () => !document.querySelector('#sheet[open]') && !($('dwNew') && $('dwNew').value) && !(document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
 function onLive(m) {
   A.M = m; const T = m && m.src && m.src.money; A.paid = T && T.realized && T.realized.state === 'ok' && typeof T.realized.total === 'number' ? T.realized.total : (m && m.money && typeof m.money.paid === 'number' ? m.money.paid : null);
   if (['weekly', 'daily', 'goals'].includes(A.route) && calm()) render();
@@ -321,7 +321,7 @@ function boot() {
   setInterval(() => {
     const T = now();
     if (T.day !== lastDay) { if (A.day === lastDay) A.day = T.day; lastDay = T.day; publishToday(); render(); return; }
-    if (A.route === 'daily' && T.min !== lastMin && calm()) { lastMin = T.min; if (T.min % 5 === 0) render(); }   // the now-marker and Next Up stay true
+    if (A.route === 'daily' && T.min !== lastMin && calm()) { lastMin = T.min; if (T.min % 5 === 0 || (!A.sub && window.scrollY < 500)) render(); }   // every minute while the horizon shows the time   // the now-marker and Next Up stay true
   }, 30000);
   window.PLANNER = { ready: () => true, A, C, go };
 }

@@ -128,13 +128,15 @@ CONTRAST = r"""() => {
   const memo = new Map();
   function backs(e) {
     if (memo.has(e)) return memo.get(e);
+    /* Today's header, places and Add lie over the horizon picture, not over the page (the real pixels: tests/test_planner_ribbon.py f.) */
+    const sky = document.documentElement.dataset.pl === 'today' && e.closest('.wc-head, .wc-dnav, html.dw-top .wc-fab');
     const layers = [];
-    for (let n = e; n && n.nodeType === 1; n = n.parentElement) {
+    for (let n = e; n && n.nodeType === 1 && !(sky && n.id === 'main'); n = n.parentElement) {
       const cs = getComputedStyle(n), c = parse(cs.backgroundColor), g = cs.backgroundImage && cs.backgroundImage !== 'none' ? stops(cs.backgroundImage) : [];
       if ((c && c[3] > 0) || g.length) layers.push({ c: c && c[3] > 0 ? c : null, g });
       if (c && c[3] >= 0.999) break;
     }
-    let cands = [[255, 255, 255, 1]];
+    let cands = [sky ? [0, 0, 0, 1] : [255, 255, 255, 1]];
     for (let i = layers.length - 1; i >= 0; i--) {
       const L = layers[i]; let nx = L.c ? cands.map((b) => over(L.c, b)) : cands;
       if (L.g.length) { const o = []; for (const b of nx) for (const s of L.g) o.push(over(s, b)); nx = o; }

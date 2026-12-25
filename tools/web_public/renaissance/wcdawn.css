@@ -2,6 +2,7 @@
    it, and the Weekly Command panels (wc.css) without their boxes on this one page. Week, Goals, Later and More keep wc.css as it is:
    everything here sits under html[data-pl="today"] (planner.html / planner.js set it). */
 html[data-pl="page"] #wcDawn { display: none; }
+html[data-pl="today"] { background: var(--hs-bg); }
 html[data-pl="today"] body.pl.wc { background: var(--hs-bg);
   --wc-bg: var(--hs-bg); --wc-text: var(--hs-ink); --wc-text2: var(--hs-ink2); --wc-hair: var(--hs-line); --wc-fs-min: 13px; }
 html[data-pl="today"][data-scheme="light"] body.pl.wc { --wc-text2: #474F5E; }
@@ -26,7 +27,7 @@ html[data-pl="today"] .hs-hero.dw::after, html[data-pl="today"][data-scheme="lig
 @media (min-width: 640px) { .dw-drag { bottom: 132px; } }
 .dw .dw-drag:focus-visible { outline-offset: -6px; }
 /* the day before and the day after, past the two ends of the horizon */
-.dw-days { position: absolute; left: 0; right: 0; bottom: 16px; }
+.dw-days { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 0 16px; background: linear-gradient(to bottom, transparent, rgba(0, 0, 0, .42) 34%, rgba(0, 0, 0, .5)); }   /* the lights of the towns stay under the words */
 .wc .dw-days .wc-datebar.named { margin: 0 8px; }
 .wc .dw-days .wc-datebar.named button { min-height: 44px; height: 44px; border: 0; background: none; box-shadow: none; color: #D5DDEC; font-size: 15px; font-weight: 500; }
 .wc .dw-days .wc-datebar .back-now { color: #fff; font-weight: 600; }
@@ -75,12 +76,12 @@ html[data-pl="today"] #view .wc-ph { margin-bottom: 8px; } html[data-pl="today"]
 html[data-pl="today"] #view .wc-ph h3 { font: 600 22px/1.2 var(--hs-disp); letter-spacing: -.02em; }
 html[data-pl="today"] #view .wc-empty { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 14px; margin: 0; padding: 0; text-align: left; border: 0; background: none; }
 html[data-pl="today"] #view .wc-empty p { margin: 0; max-width: none; text-align: left; color: var(--hs-ink2); }
-html[data-pl="today"] #wcSaved, html[data-pl="today"] main > [data-botlight] { margin: 28px var(--hs-gut) 0; }
+html[data-pl="today"] body.pl.wc #wcSaved, html[data-pl="today"] main > [data-botlight] { margin: 28px var(--hs-gut) 0; }
 html[data-pl="today"] main > [data-botlight] { margin-top: 10px; }
 html[data-pl="today"] body.pl.wc .wc-fab { background: var(--hs-fill2); color: var(--hs-ink); border: 0; box-shadow: 0 0 0 1px var(--hs-line), 0 10px 26px -8px rgba(0, 0, 0, .55); }
 html[data-pl="today"] .wc-fab { width: 56px; height: 56px; padding: 0; justify-content: center; border-radius: 28px; } html[data-pl="today"] .wc-fab span { display: none; }
 /* at the top of the page Add sits in the sky beside Search, so it covers nothing he wants to tap; scrolled, it is back under his thumb */
-html[data-pl="today"].dw-top body.pl.wc .wc-fab { position: absolute; z-index: 4; top: calc(var(--safe-t) + 8px); bottom: auto; right: calc(max(0px, (100vw - 640px) / 2) + 104px); width: 44px; height: 44px; background: none; box-shadow: none; color: #F5F7FB; transition: none; }
+html[data-pl="today"].dw-top body.pl.wc .wc-fab { position: absolute; z-index: 4; top: calc(var(--safe-t) + 8px); bottom: auto; min-height: 0; padding: 0; right: calc(max(0px, (100vw - 640px) / 2) + 108px); width: 44px; min-width: 44px; height: 44px; background: none; box-shadow: none; color: #F5F7FB; transition: none; }
 html[data-pl="today"] .wc-undo { right: calc(var(--wc-s4) + env(safe-area-inset-right, 0px) + 68px); bottom: calc(var(--tab-h) + var(--safe-b) + var(--wc-s4) + 2px); } html[data-pl="today"] .wc-undo.away { transform: translateX(68px); }
 html.dw-on .wc-fab, html.dw-on .wc-undo { opacity: 0; pointer-events: none; }
 html[data-pl="today"].dw-top .wc-undo { right: calc(var(--wc-s4) + env(safe-area-inset-right, 0px)); }

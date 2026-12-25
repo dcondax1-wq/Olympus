@@ -37,7 +37,7 @@
 
   <!-- the horizon: Today only. The picture and the hours are wcdawn.js; the words are wchero.js -->
   <section class="hs-hero dw" id="wcDawn" aria-label="Today on the horizon">
-    <div class="hs-view" id="dwView"></div>
+    <div class="hs-view" id="dwView"></div><script>(function(v){if(document.documentElement.dataset.pl!=='today')return;var d=new Date(),n=('0'+Math.round(d.getHours()+d.getMinutes()/60)).slice(-2),i=new Image();i.alt='';i.dataset.n=n;i.setAttribute('fetchpriority','high');i.src='assets/hs-planner-'+n+'.webp?v=1';v.appendChild(i)})(document.getElementById('dwView'))</script><!-- the sky of this hour at once; wcdawn.js takes it over -->
     <div class="dw-say" id="dwSay"></div>
     <div class="dw-say dw-read" id="dwRead" aria-hidden="true" hidden></div>
     <div class="dw-drag" id="dwDrag" role="slider" tabindex="0" aria-label="Plan an hour: slide along the day" aria-valuemin="0" aria-valuemax="1439" aria-valuenow="720"></div>

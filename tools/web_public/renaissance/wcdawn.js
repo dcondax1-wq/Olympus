@@ -87,7 +87,7 @@ export function slotCard(day, T) {
   if (!p) {
     const free = `Free ${word(slot)}`;
     return top
-      ? box('', h('button', { type: 'button', class: 'dw-main', onclick: open, 'aria-label': `${free}. ${top.text} fits. Choose something else` }, h('b', { text: top.text }), h('span', { text: `${slot.day === T.day ? '' : C.dayWord(slot.day, T.day) + ' '}${at(slot.s)}, your next free time` })),
+      ? box('', h('button', { type: 'button', class: 'dw-main', onclick: open, 'aria-label': `${free}. ${top.text} fits. Choose something else` }, h('b', { text: top.text }), h('span', { text: `${slot.day === T.day ? '' : C.dayWord(slot.day, T.day) + ' '}${at(slot.s)}, next free time` })),
         h('button', { type: 'button', class: 'dw-go', onclick: () => put(top, slot), 'aria-label': `Put ${top.text} at ${at(slot.s)}` }, 'Fill it'))
       : box('', h('button', { type: 'button', class: 'dw-main', onclick: open, 'aria-label': `${free}. What goes there?` }, h('b', { text: word(slot) }), h('span', { text: 'Free. What goes there?' })), h('button', { type: 'button', class: 'dw-go', onclick: open }, 'Plan it'));
   }
@@ -219,8 +219,8 @@ export function dawn(day, T, list, say, bar) {
   S.day = day; S.goal = home();
   clear(box); box.appendChild(say); const d = $('dwDays'); clear(d); d.appendChild(bar);
   if (!S.view) {
-    /* the film ends at noon on this horizon; the first time, the sun travels from there to now */
-    S.sun = S.goal; let sweep = false; if (window.HS && !calm()) window.HS.once('dawn', () => { sweep = true; });
+    /* the film ends at noon on this horizon: after it (once per app open) the sun travels from there to now; without a film it is there at once */
+    S.sun = S.goal; let sweep = false; if (window.HS && !calm() && root.classList.contains('oly-intro-on')) window.HS.once('dawn', () => { sweep = true; });
     if (sweep) S.sun = 720;
     const v = $('dwView'); S.still = v.querySelector('img') || v.appendChild(h('img', { alt: '', decoding: 'async' })); still(S.sun);
     S.view = window.HS ? window.HS.view(v, { draw }) : { redraw() {} }; wire(); film();
