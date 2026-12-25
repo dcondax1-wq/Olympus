@@ -22,7 +22,7 @@ Trading: longest freeze 74 -> 496 ms. Two causes, both in the new NQ line:
     renaissance/hubs/scout.html fps 60.0 -> 60.0 cost x 1.0 draws 0.0 -> 0.0 mpx 3.0 -> 3.0
 `hubs-sharpness.patch` (one round): start phones at 2x sharpness (`hubs.js:32`), Volatility with fewer cloud steps (`s_vol.js`).
 Vol 1.5 -> 3.8 fps, Twins 2.9 -> 5.5, Gamma 1.9 -> 3.9 against the new build. It also makes `filmkit.js:7` load the same `hubs.js?v=8` as the
-hubs, not a second copy (12.7 KB; no speed difference measured). The picture at 2x has not been looked at.
+hubs, not a second copy (12.7 KB; no speed difference measured). Screenshots of Vol and Twins, shrunk to 2x, look alike; the Vol cloud is a little grainier. Loss of fine sharpness needs a real phone.
 
 ## Every page, before -> after
 
