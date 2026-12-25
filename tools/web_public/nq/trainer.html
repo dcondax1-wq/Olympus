@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <!-- REPLAY TRAINER (night-1221-replay, owner: "making me the best I can be"). Past sessions only (tools/replay_build.py -> nq/trainer/).
      Practice only: nothing here places, sizes or changes a trade. Chart on canvas; text set with textContent only. Numbers: trainercore.js. -->
-<link rel="stylesheet" href="trainer.css?v=2">
+<link rel="stylesheet" href="trainer.css?v=3">
 <script src="../olympus/gate-nav.js?v=g31" defer></script><!-- the way home: on a current-app page it brings the Renaissance frame (renaissance/chrome.js); test_olympus_nav c / test_no_old_nav b -->
 </head>
 <body class="rt">
@@ -33,19 +33,20 @@
   </header>
 
   <section class="rt-chart" aria-label="NQ replay chart">
-    <canvas id="cv"></canvas>
+    <canvas id="cv" role="img" aria-label="The session's 5-minute candles so far. Slide with one finger, zoom with two, hold for the crosshair, tap twice to go back to the newest bar."></canvas>
     <div class="rt-legend" id="legend"></div>
+    <button type="button" class="rt-fit" id="fit" hidden>Back to now</button>
     <div class="rt-note" id="note" hidden></div>
   </section>
 
   <aside class="rt-side">
     <div class="rt-ctl" role="group" aria-label="Playback">
-      <button type="button" id="pp" class="rt-pp" aria-label="Play">&#9654;</button>
+      <button type="button" id="pp" class="rt-pp" aria-label="Play"><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 5h4v14h-4zM13.5 5h4v14h-4z"/></svg></button>
       <button type="button" id="step" aria-label="One bar forward">Step</button>
       <div class="rt-spd" role="group" aria-label="Speed">
         <button type="button" data-spd="1" aria-pressed="true">1&times;</button><button type="button" data-spd="2">2&times;</button><button type="button" data-spd="4">4&times;</button>
       </div>
-      <button type="button" id="ny" title="Jump to 09:25 ET, just before the NY open">NY open</button>
+      <button type="button" id="ny" title="Jump to 09:25 ET, just before the NY open, or back to the overnight">NY open</button>
       <span class="rt-clock" id="clock">–</span>
     </div>
 
@@ -92,6 +93,7 @@
   </aside>
 </div>
 <script src="trainercore.js?v=1"></script>
-<script src="trainer.js?v=1"></script>
+<script src="replaychart.js?v=1"></script>
+<script src="trainer.js?v=2"></script>
 </body>
 </html>
