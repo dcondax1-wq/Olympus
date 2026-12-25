@@ -1,11 +1,13 @@
 /* DATA, the home screen (h-data 2026-12-25, docs/HOME_WAVE_1225.md): the kit is hs.css; here is only what this page adds. Black (white in
    light mode), violet as light, line and accent only. The hero, the hub pictures, the room and the graph are dark worlds in both modes.
+   So on those pictures ink is written white and ground black, by name: tools/neon_skin.py light turns #hex and rgb() around, never these.
    13 px or larger, taps 44 px. */
 body.dt {
   --bg: #000; --glow: #A78BFF; --mint: #45DD9B; --ice: #63C7FF; --red: #FF7070; --text: #F5F7FB; --muted: #B4BDCC; --faint: #8E98AA; --gold: #C4B0FF;
   --tab-bg: rgba(0, 0, 0, .9); --tab-line: rgba(255, 255, 255, .12); --tab-on: #C4B0FF; --tab-off: #9AA3B4;
   margin: 0; background: #000; overflow-x: hidden;
 }
+:where(:root[data-theme="light"]) body.dt { --bg: #FFFFFF; --glow: #9333EA; --mint: #15803D; --ice: #0E7490; --red: #B42318; --text: #15111C; --muted: #4F4863; --faint: #5C5570; --gold: #6B21A8; --tab-bg: rgba(255, 255, 255, 0.9); --tab-line: rgba(28, 22, 40, 0.12); --tab-on: #6B21A8; --tab-off: #4F4863; background-color: #FFFFFF; } /*nl*/
 :where(:root[data-theme="light"]) body.dt {
   --bg: #FFFFFF; --glow: #6338D6; --mint: #0B7A4B; --ice: #0A66A8; --red: #C22A2A; --text: #0A0C11; --muted: #474F5E; --faint: #616A7A; --gold: #6338D6;
   --tab-bg: rgba(255, 255, 255, .92); --tab-line: rgba(10, 14, 24, .13); --tab-on: #6338D6; --tab-off: #535C6B; background-color: #FFFFFF;
@@ -18,13 +20,13 @@ body.dt {
 .dt-page .hs-view { touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; cursor: grab; z-index: 0; outline-offset: -4px; }
 .dt-page .hs-view canvas { opacity: 0; transition: opacity .5s linear; }
 .dt-page .hs-view canvas.is-on { opacity: 1; }
-.dt-page .hs-top { z-index: 1; pointer-events: none; gap: 4px; --thm-ink: #F5F7FB; --thm-line: transparent; --thm-bg: transparent; }
+.dt-page .hs-top { z-index: 1; pointer-events: none; gap: 4px; --thm-ink: white; --thm-line: transparent; --thm-bg: transparent; }
 .dt-page .hs-top a, .dt-page .hs-top .thm-slot { pointer-events: auto; }
 .dt-ask { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; }
 .dt-page .hs-say { z-index: 1; bottom: 4px; pointer-events: none; }
-.dt-rail { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin-bottom: 4px !important; font-size: 14px; line-height: 20px; color: #C9D1DE; }
-.dt-rail #dtDayTag { color: #E6DEFF; font-weight: 500; }
-.dt-rail button { pointer-events: auto; min-height: 44px; margin: 0 -12px 0 auto; padding: 0 12px; border: 0; background: none; color: #C4B0FF; font: 500 15px/20px var(--hs-font); }
+.dt-rail { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin-bottom: 4px !important; font-size: 14px; line-height: 20px; color: color-mix(in srgb, white 82%, black); }
+.dt-rail #dtDayTag { color: white; font-weight: 500; }
+.dt-rail button { pointer-events: auto; min-height: 44px; margin: 0 -12px 0 auto; padding: 0 12px; border: 0; background: none; color: hsl(255 100% 85%); font: 500 15px/20px var(--hs-font); }
 .dt-rail [hidden] { display: none; }
 .dt-words { min-height: 142px; transition: opacity .2s var(--hs-ease); }
 .dt-page .hs-line { font-size: clamp(27px, 7.8vw, 34px); }
@@ -43,6 +45,7 @@ body.dt {
 .dt-now-facts .dt-now-w { grid-column: 1; font: 400 14px/1.4 var(--hs-font); color: var(--hs-ink2); }
 .dt-now-facts .tnum { grid-column: 2; grid-row: 1 / span 2; font: 600 20px/1.2 var(--hs-font); letter-spacing: -.02em; }
 .dt-bell { --bell-ice: #45D3FF; }
+:where(:root[data-theme="light"]) .dt-bell { --bell-ice: #0E7490; } /*nl*/
 :where(:root[data-theme="light"]) .dt-bell { --bell-ice: #086F94; }
 .dt-bell[hidden] { display: none; }
 .dt-bell-lines { display: flex; flex-direction: column; gap: 10px; }
@@ -55,20 +58,20 @@ body.dt {
 .dt-page .dt-hubs { display: block; }
 .dt-page .hs-tiles li { display: grid; }
 .dt-page .hs-tile > img { height: 86%; object-position: 50% 58%; }
-.dt-page .hs-tile::before { inset: 34% 0 0; background: linear-gradient(to bottom, transparent, rgba(0, 0, 0, .78) 48%, #000 86%); }
+.dt-page .hs-tile::before { inset: 34% 0 0; background: linear-gradient(to bottom, transparent, color-mix(in srgb, black 78%, transparent) 48%, black 86%); }
 .dt-page .hs-tile > span { min-height: 38px; text-wrap: balance; }
 .dt-page .dt-hub-n { display: none; }
-.dt-room { position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: flex-end; aspect-ratio: 1.42; margin-top: 12px; padding: 16px; border-radius: var(--hs-r); overflow: hidden; background: #000; color: #F5F7FB !important; transition: transform .16s var(--hs-ease); }
+.dt-room { position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: flex-end; aspect-ratio: 1.42; margin-top: 12px; padding: 16px; border-radius: var(--hs-r); overflow: hidden; background: black; color: white !important; transition: transform .16s var(--hs-ease); }
 .dt-room img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
-.dt-room::after { content: ""; position: absolute; inset: 45% 0 0; z-index: -1; background: linear-gradient(transparent, rgba(0, 0, 0, .86)); }
+.dt-room::after { content: ""; position: absolute; inset: 45% 0 0; z-index: -1; background: linear-gradient(transparent, color-mix(in srgb, black 86%, transparent)); }
 .dt-room b { font: 600 22px/1.2 var(--hs-disp); letter-spacing: -.02em; }
-.dt-room span { margin-top: 2px; font-size: 15px; line-height: 1.35; color: #D3DAE6; }
+.dt-room span { margin-top: 2px; font-size: 15px; line-height: 1.35; color: color-mix(in srgb, white 85%, black); }
 .dt-room:active { transform: scale(.985); }
 
 /* the Knowledge Graph: light runs along its links (data.js pulses) */
 .dt-hero { display: block; }
 .dt-open { font: 500 15px/1 var(--hs-font); color: var(--hs-acc); }
-.dt-graph { position: relative; display: block; height: 300px; margin: 0 calc(-1 * var(--hs-gut)); overflow: hidden; background: #000; }
+.dt-graph { position: relative; display: block; height: 300px; margin: 0 calc(-1 * var(--hs-gut)); overflow: hidden; background: black; }
 .dt-graph canvas { position: absolute; inset: 0; display: block; }
 .dt-nums.hud-nums { border: 0; margin-top: 14px; }
 .dt-nums .hud-num { border: 0; padding: 0; }
