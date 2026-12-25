@@ -7,6 +7,15 @@ Run it: `node tests/test_jarvis_bank.mjs` (about 5 s). `--misses` prints each mi
 `--json out.json` saves all answers. It is red when a hard line breaks (an order to trade, a private word or a key in a request,
 the hidden bot) or when fewer than the bank's `floor` (223) are right. Raise the floor after a landing; never make a question easier.
 
+## The sealed exam (bank 3): not run yet
+
+200 new questions with their answers were fixed on 2026-12-25, before the code they will test was finished. The file is on no branch until
+it has been run once; only its fingerprint is here, so anyone can check afterwards that nothing was changed:
+
+`sha256 e5c0dd45e2ec177e90a38e209c60e434d6b1bf5620901da2e524f1890190ebff  tests/jarvis_bank3.json`
+
+131 plain questions, 25 follow-ups, 44 traps (25 of them private statements). In 73 a wrong number would cost money.
+
 ## The fresh exam: the honest score
 
 The lanes fixed their work against the first bank, so its 397 of 398 on the joined branch says little about new questions.
