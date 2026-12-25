@@ -126,7 +126,7 @@
     const one = v.position.length === 1 ? v.position[0] : null;
     const ep = pauseNow(ctx);   // day-1222-f-truth: the owner's entry pause
     nums(box, [
-      ep ? { v: 'Paused', u: 'until ' + ep.label, s: ep.ka === true ? 'keep-alive on' : '', accent: true }
+      ep ? { v: 'Paused', u: 'until ' + String(ep.label).replace(/^[A-Z][a-z]{2},? /, ''), s: ep.ka === true ? 'keep-alive on' : '', accent: true }
         : { v: known.length ? armed.length + '/' + known.length : '-', u: 'armed', s: known.length ? '' : 'unknown', accent: true, roll: true },
       { v: !v.posKnown ? '-' : !v.position.length ? 'Flat' : one ? one.side.charAt(0) + one.side.slice(1).toLowerCase() + ' ' + one.qty : v.position.length + ' open', u: 'position', s: v.posKnown ? '' : 'unknown' },
       { v: v.last ? H.usd(v.last.usd, true) : '-', u: 'last trade', roll: true },

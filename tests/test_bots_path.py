@@ -27,11 +27,11 @@ const s = (m) => ({ tone: m.tone, at: m.at, id: m.at < 0 ? null : m.gates[m.at].
 const go = (l, off, k) => s(P.path(k || 'lit', l, T, off || []));
 o.plan = ['lit', 'atlas', 'rapid', 'poseidon'].map((k) => go(lite(9000, false, { ep }), day, k));
 o.quiet = go(lite(9000, true)); o.stopped = go(lite(60, false)); o.paused = go(lite(60, true, { ep }));
-o.off = go(lite(60, true, { ar: { lit: [1, 0] } })); o.run = go(lite(60, true)); o.none = go(null, day); o.down = go(lite(60, true, { pc_verdict: { code: 'DOWN' } })); o.nolane = go(lite(60, true, { ar: {} }));
+o.off = go(lite(60, true, { ar: { lit: [1, 0] } })); o.run = go(lite(60, true)); o.none = go(null); o.noneToday = go(null, day); o.down = go(lite(60, true, { pc_verdict: { code: 'DOWN' } })); o.nolane = go(lite(60, true, { ar: {} }));
 const full = lite(9000, false, { ep, nt: { t: T - 90000, a: [['0001', null, null, 0, 51238, 0, 1]] }, arm: { a: [['Zlarior (LIT)', '...0001', 1, 1, '']] } });
 o.health = L.health(full, T, day); o.healthOld = L.health(full, T); o.cash = L.ntLast(full); o.cashRun = L.ntLast({ ...full, pc: { running: true, adapter: 'ninjatrader' } });
 const r = H.checks(full, { now: T }); o.pcRed = r.overall; const q = H.rest(full, r, day, T); o.pc = { overall: q.overall, say: q.say, states: q.checks.map((c) => c.state), n: q.checks.length, n0: r.checks.length };
-o.pcNo = H.rest(full, r, [], T); o.pcOn = H.rest(lite(60, true), H.checks(lite(60, true), { now: T }), day, T);
+o.pcNull = H.rest(null, H.checks(null, { now: T }), day, T).overall; o.per = L.periods(null, [{ key: 'zlarior', name: 'x' }], T); o.pcNo = H.rest(full, r, [], T); o.pcOn = H.rest(lite(60, true), H.checks(lite(60, true), { now: T }), day, T);
 const rd = (x) => H.checks({ ...lite(60, true, x), rd: { s: 'no', b: 'Bot is not running', f: 'Dashboard > Start.' } }, { now: T }).checks.find((c) => c.id === 'ready'); o.rdP = rd({ ep }); o.rdN = rd({});
 console.log(JSON.stringify(o));
 """
@@ -51,6 +51,7 @@ check("d. a bot that is switched off stops there", o["off"]["tone"] == "wait" an
 check("e. running: the first four checks pass and a strategy rule is where it stands", o["run"]["st"][:4] == ["pass"] * 4 and (o["run"]["at"] < 0 or o["run"]["at"] >= 4), o["run"])
 check("e2. a missing switch is left open, never guessed", o["nolane"]["st"][3] == "wait", o["nolane"])
 check("f. no report: nothing passed, one honest line", o["none"]["tone"] == "none" and set(o["none"]["st"]) == {"wait"} and "No report" in o["none"]["head"], o["none"])
+check("f2. no report on a planned day off: calm, off by his choice", o["noneToday"]["tone"] == "rest" and "your choice" in o["noneToday"]["head"] and "pass" not in o["noneToday"]["st"][:2], o["noneToday"])
 words = json.dumps([o["plan"], o["quiet"], o["stopped"], o["paused"], o["off"], o["run"]]) + open(os.path.join(W, "renaissance", "bots-path.js"), encoding="utf-8").read()
 check("g. no arm phrase, no order words, no account digits", not re.search(r"I ACCEPT|type (the|your) phrase|type your arm|\.\.\.\d{4}", words, re.I))
 check("h. Live on a planned day: idle, 'your choice', no bot marked stopped", o["health"]["level"] == "idle" and "your choice" in o["health"]["title"] and not o["health"]["bots"], o["health"])
@@ -59,5 +60,6 @@ check("h3. a stopped bot's paper book gives way to NinjaTrader's cash with its t
 check("h4. no account digits come out", "0001" not in json.dumps(o["cash"]) + json.dumps(o["health"]))
 check("i. PC Health on a planned day: rest, no red / amber, every line kept", o["pc"]["overall"] == "rest" and not {"red", "amber"} & set(o["pc"]["states"]) and o["pc"]["n"] == o["pc"]["n0"], o["pc"])
 check("i2. only on a planned day and only while it is quiet or stopped", o["pcNo"] is None and o["pcOn"] is None and o["pcRed"] in ("red", "amber"), [o["pcNo"], o["pcOn"], o["pcRed"]])
+check("i4. no report at all on a planned day: PC Health rests; Live shows unknown, never $0", o["pcNull"] == "rest" and o["per"][0]["week"] is None and o["per"][0]["month"] is None, [o["pcNull"], o["per"]])
 check("i3. entries paused: NOT READY is the plan (grey, no Start line); not paused: still red", o["rdP"]["state"] == "grey" and not o["rdP"]["fix"] and o["rdN"]["state"] == "red", [o["rdP"], o["rdN"]])
 print("ALL PASS" if not BAD else f"{len(BAD)} FAILED"); sys.exit(1 if BAD else 0)

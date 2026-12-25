@@ -28,8 +28,8 @@
     var calm = r.overall === 'rest', folded = document.getElementById('sig'); if (folded) folded.hidden = calm;
     var hero = document.getElementById('hero'); hero.setAttribute('data-s', r.overall);
     document.getElementById('orb').textContent = ICON[r.overall] || '?';
-    document.getElementById('say').textContent = lite ? r.say : 'No report from the PC yet.';
-    document.getElementById('meta').textContent = r.age == null ? 'No PC report' : (calm ? r.sub + ' Last report ' : 'PC reported ') + H.ageText(r.age) + ' ago' + (calm ? '.' : '');
+    document.getElementById('say').textContent = lite || calm ? r.say : 'No report from the PC yet.';
+    document.getElementById('meta').textContent = r.age == null ? (calm ? r.sub : 'No PC report') : (calm ? r.sub + ' Last report ' : 'PC reported ') + H.ageText(r.age) + ' ago' + (calm ? '.' : '');
     var chips = document.getElementById('chips'); chips.textContent = '';
     ['red', 'amber', 'later', 'green', 'grey'].forEach(function (k) { if (r.counts[k]) chips.appendChild(el('span', 'chip ' + k, r.counts[k] + ' ' + WORD[k])); });
     var need = document.getElementById('need'), ok = document.getElementById('ok'); need.textContent = ''; ok.textContent = '';
@@ -37,7 +37,7 @@
     r.checks.forEach(function (c, i) {
       if (c.state === 'red' || c.state === 'amber' || c.state === 'later') { need.appendChild(card(c, i)); n++; } else { ok.appendChild(card(c, i)); m++; }
     });
-    document.getElementById('needh').textContent = calm ? 'For the next start' : 'Needs you'; document.getElementById('okh').textContent = calm ? 'In the last report' : 'Fine';
+    document.getElementById('needh').textContent = calm ? 'For the next start' : 'Needs you'; document.getElementById('okh').textContent = calm ? (r.age == null ? 'The report' : 'In the last report') : 'Fine';
     document.getElementById('needh').hidden = !n; document.getElementById('okh').hidden = !m;
   }
   var NQF = window.NQ_FEED;   // night-nq-speed shared feed (nqfeed.js): kept post at once + every newer post; else the old 60 s read

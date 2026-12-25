@@ -59,7 +59,8 @@ function rules(key, lite, nowS) {
 }
 
 export function path(key, lite, nowS, offDays) {
-  const L = isObj(lite) ? lite : null, paper = key === 'poseidon';
+  const planned = Array.isArray(offDays) && offDays.map(String).includes(etDay(nowS));
+  const L = isObj(lite) ? lite : planned ? {} : null, paper = key === 'poseidon';
   const strat = rules(key, L || {}, nowS);
   if (!L) {
     return { tone: 'none', at: -1, head: 'No report from the PC yet', sub: 'The checks fill in when the PC posts.',
@@ -67,7 +68,7 @@ export function path(key, lite, nowS, offDays) {
   }
   const rep = isObj(L.reporter) ? L.reporter : {}, pc = isObj(L.pc) ? L.pc : {};
   const t = num(rep.t) ?? num(L.t), age = t === null ? null : Math.max(0, nowS - t);
-  const off = Array.isArray(offDays) && offDays.map(String).includes(etDay(nowS));
+  const off = planned;
   const pcOk = age !== null && age <= QUIET_S;
   const run = isObj(L.pc_verdict) && L.pc_verdict.code === 'DOWN' ? false : typeof pc.running === 'boolean' ? pc.running : null;   // the PC's own verdict first
   const ep = isObj(L.ep) && num(L.ep.until) !== null && nowS < L.ep.until ? L.ep : null;

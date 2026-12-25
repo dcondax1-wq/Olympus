@@ -1605,7 +1605,7 @@
     const sil = k8Silent(j);
     const m = $('#k8top-m'); if (m) { const t = sil ? 'PC SILENT' : st === 'live' ? 'LIVE' : st === 'paused' ? 'PAUSED' : st === 'stopped' ? 'STOPPED' : st === 'idle' ? 'ARMED, PC off' : 'PAPER'; if (m.textContent !== t) { m.textContent = t; m.className = 'k8t-m ' + (st === 'live' && !sil ? 'live' : sil || st === 'stopped' || st === 'idle' ? 'bad' : ''); } }
     const ag = $('#k8top-age');
-    if (ag) { const a = j ? rwAge({ updated: j.u }) : null, t = !a ? 'not published yet: no PC data' : sil ? `PC silent: last news ${a.s}` : st === 'stopped' && j.why ? `stopped: ${String(j.why).slice(0, 40)} · ${a.s}` : `PC data ${a.s}`; if (ag.textContent !== t) { ag.textContent = t; ag.className = 'k8t-age' + (!a || a.old || st === 'stopped' ? ' old' : ''); } }
+    if (ag) { const a = j ? rwAge({ updated: j.u }) : null, t = !a ? 'not published yet: no PC data' : sil ? `PC silent: last news ${a.s}` : st === 'stopped' && j.why ? `stopped: ${String(j.why).slice(0, 40)} · ${a.s}` : `PC data ${a.s}`; if (ag.textContent !== t) { ag.textContent = t; ag.className = 'k8t-age' + (!a || a.old || st === 'stopped' ? ' old' : a.quiet ? ' quiet' : ''); } }
     const W = k8NextLive(now), nx = $('#k8top-next');
     if (nx) {
       let t = 'Next: no live window this week';
