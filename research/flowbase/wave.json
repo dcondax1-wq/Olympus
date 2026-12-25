@@ -117,6 +117,16 @@
    "lane": "m-crypto",
    "family_has": "time-placebo",
    "why": "a control of the primary test"
+  },
+  {
+   "lane": "m-learn",
+   "family_has": "comparison",
+   "why": "the same models with other inputs, shown beside the judged ones"
+  },
+  {
+   "lane": "m-learn",
+   "family_has": "5m-bar models on crypto",
+   "why": "the same models rebuilt on 5-minute bars, a step before the NQ look"
   }
  ]
 }
