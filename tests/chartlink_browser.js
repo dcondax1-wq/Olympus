@@ -32,6 +32,14 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
   await p.click('#scan'); await p.waitForTimeout(50); await p.evaluate(() => { document.getElementById('stop').click(); }); await p.setInputFiles('#photo input', WORK + '/cam.jpg'); await p.waitForSelector('#done:not([hidden])', { timeout: 8000 }).catch(() => {}); check('a photo of the code works too', await p.isVisible('#done')); await p.click('#forget');
   await p.fill('#addr', 'evil.example'); await p.click('#typed button'); check('a wrong address is refused in plain words', /not your PC/.test(await p.textContent('#say')));
   await p.goto('about:blank'); await p.goto(`https://${SITE}/nq/pair.html#pc=https%3A%2F%2F${PC}%3A8444`); await p.waitForSelector('#done:not([hidden])'); check('opened from the link: the address leaves the address bar, and the site never saw it', !/pc=/.test(p.url()) && !siteSaw.some((u) => /tail1234/.test(u)), p.url());
+  // red team 12-25: a link to another PC never replaces his silently
+  const kept = () => p.evaluate(() => localStorage.getItem('olympus.chartlink.v1')), other = `https://${SITE}/nq/pair.html#pc=https%3A%2F%2Fstranger.x.ts.net`;
+  await p.goto('about:blank'); await p.goto(other); await p.waitForTimeout(400); const ask1 = await p.evaluate(() => (document.querySelector('section:not([hidden])') || {}).textContent || ''), f = await p.evaluate(() => (document.activeElement || {}).id);
+  check('a link to another PC: asks first, names both, nothing changed, "keep" is the ready button', /olympus-pc\.tail1234\.ts\.net/.test(ask1) && /stranger\.x\.ts\.net/.test(ask1) && /olympus-pc/.test(await kept()) && f === 'keep', [ask1.replace(/\s+/g, ' '), f]); await p.screenshot({ path: WORK + '/pair_swap.png' });
+  check('... it fits the phone', await p.evaluate(() => [...document.querySelectorAll('main *')].every((e) => e.getBoundingClientRect().right <= innerWidth)));
+  await p.click('#keep').catch(() => {}); check('... Keep: his PC stays, connected', /olympus-pc/.test(await kept()) && await p.isVisible('#done'));
+  await p.goto('about:blank'); await p.goto(other); await p.click('#swap').catch(() => {}); check('... only his tap switches', /stranger/.test(await kept()));
+  await p.goto('about:blank'); await p.goto(`https://${SITE}/nq/pair.html#pc=https%3A%2F%2F${PC}%3A8444`); await p.click('#swap').catch(() => {}); await p.goto('about:blank'); await p.goto(`https://${SITE}/nq/pair.html#pc=https%3A%2F%2F${PC}%3A8444`); await p.waitForTimeout(300); check('... the same PC again: no question', await p.isVisible('#done'));
   // the chart's feed
   await p.goto(`https://${SITE}/probe.html`);
   await p.evaluate(() => { window.S = []; window.d = ChartData.create({ base: '/nq/' }); d.subscribe((s, w) => S.push([w, s.mode, s.words, s.last, s.asOf, Date.now(), s.bars.length])); d.start(); });

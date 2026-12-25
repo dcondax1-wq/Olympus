@@ -15,6 +15,7 @@ Tailscale (free personal plan). docs\LIVE_DASHBOARD.md.
              OlympusLiveSite (tools\pc_publish.py --work data\live_site --provider none: builds, sends nothing anywhere)
   CHART      the live NQ price in the normal Olympus app: switched on (%USERPROFILE%\.olympus\chartlink.json) and a QR code to scan once
              (tools\chart_pair.py; docs\CHART_LIVE_LINK.md). Market data only, one named site, GET only: engine\chartlink.py
+             Only with -Chart, which only LIVE_LINK.bat passes: SETUP_EVERYTHING runs this script too and must never switch it on
   then the link to open on the iPhone (also on the clipboard and in %USERPROFILE%\.olympus\live_link.json)
 
   -KalshiUrl https://...   also show the Kalshi bot's feed from that address (publish.json "kalshi_feed_url", outside the repo)
@@ -25,6 +26,7 @@ Tests: tests\test_live_link.py (pwsh with a fake tailscale; LE_LL_T_LOG / LE_LL_
 param(
     [switch]$DryRun,
     [switch]$Remove,
+    [switch]$Chart,
     [string]$Python = "",
     [string]$Tailscale = "",
     [string]$KalshiUrl = "",
@@ -43,7 +45,7 @@ $Root = Split-Path -Parent $PSScriptRoot
 Set-Location -LiteralPath $Root
 function J2([string]$A, [string]$B) { return [System.IO.Path]::Combine($A, $B) }
 function Line([string]$Kind, [string]$Text) {
-    $c = 'Gray'; if ($Kind -eq 'OK') { $c = 'Green' } elseif ($Kind -eq 'FIX') { $c = 'Red' } elseif ($Kind -eq 'SKIP') { $c = 'Yellow' }
+    $c = 'Gray'; if ($Kind -eq 'OK') { $c = 'Green' } elseif ($Kind -eq 'FIX') { $c = 'Red' } elseif ($Kind -eq 'SKIP') { $c = 'Cyan' }
     Write-Host ("  [{0}] {1}" -f $Kind, $Text) -ForegroundColor $c
 }
 function TLog([string]$What) {
@@ -179,7 +181,7 @@ if ($DryRun) {
     Write-Host "    4 check the bot server answers at $Target and serves /site/"
     Write-Host "    5 a fresh site every 15 min: $PublishTask if present, else the build-only task $TaskName"
     if ($KalshiUrl) { Write-Host "    + Kalshi feed address -> $PubFile (kalshi_feed_url)" }
-    Write-Host "    + the live chart: switch on ($ChartSwitch) and show a QR code to scan once with the Olympus app"
+    if ($Chart) { Write-Host "    + the live chart: switch on ($ChartSwitch) and show a QR code to scan once with the Olympus app" }
     Write-Host "    then print the link, put it on the clipboard and in $LinkFile"
     exit 0
 }
@@ -389,6 +391,7 @@ if ($KalshiUrl) {
 }
 
 # ------------------------------------------------------------------------------------------------ the live chart in the Olympus app
+if ($Chart) {
 Write-Host '  + live NQ price in the Olympus app'
 $paired = $false
 try {
@@ -405,6 +408,7 @@ try {
 } catch { Line 'SKIP' "the chart switch could not be saved ($($_.Exception.Message))" }
 if ($paired) { Line 'OK' 'a code opened in your browser: Olympus app, the chart, Connect my PC, point the phone at it (once)' }
 else { Line 'SKIP' "no code: in the Olympus app tap Connect my PC and type  $at" }
+}
 
 # ------------------------------------------------------------------------------------------------ the link
 $url = "https://$at/"

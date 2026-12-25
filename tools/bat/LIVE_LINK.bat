@@ -12,7 +12,7 @@ cd /d "%LE_HOME%"
 where powershell >nul 2>&1
 if errorlevel 1 goto :nops
 if not exist "%LE_HOME%scripts\live_link.ps1" goto :old
-powershell -NoProfile -ExecutionPolicy Bypass -File "%LE_HOME%scripts\live_link.ps1" %* & echo. & pause & exit /b
+powershell -NoProfile -ExecutionPolicy Bypass -File "%LE_HOME%scripts\live_link.ps1" -Chart %* & echo. & pause & exit /b
 
 :old
 echo  [FIX] This bot folder has old code. Put the new code zip in Downloads and double-click UPDATE_FROM_ZIP.bat first,

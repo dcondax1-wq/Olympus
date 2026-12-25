@@ -15,7 +15,7 @@
 (function (root) {
   'use strict';
   var KEY = 'olympus.chartlink.v1', TF = 300, BUCKET = 2, DELAY_S = 600;
-  var POLL_MS = 1000, TIMEOUT_MS = 4000, LOST_MS = 5000, RETRY = [2000, 4000, 8000, 15000, 30000], DELAY_POLL_MS = 300000;
+  var POLL_MS = 1000, TIMEOUT_MS = 4000, LOST_MS = 5000, AHEAD_S = 5, RETRY = [2000, 4000, 8000, 15000, 30000], DELAY_POLL_MS = 300000;
   var WD = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   var CLOSED = { '2026-12-25': 1, '2027-01-01': 1, '2027-03-26': 1, '2027-12-24': 1 };      // no Globex session (engine/tickrec.CME_CLOSED)
   var isObj = function (x) { return !!x && typeof x === 'object' && !Array.isArray(x); };
@@ -137,6 +137,7 @@
   // ------------------------------------------------------------------ the feed
   function create(opts) {
     var O = opts || {}, now = O.now || function () { return Date.now(); };
+    var perf = root.performance, mono = O.mono || O.now || (perf && perf.now ? function () { return perf.now(); } : now);   // the phone's own watch: nobody can set it back
     var net = O.fetch || function (u, o) { return root.fetch(u, o); };
     var doc = O.document !== undefined ? O.document : (typeof document !== 'undefined' ? document : null);
     var win = O.window !== undefined ? O.window : (typeof window !== 'undefined' ? window : null);
@@ -145,7 +146,8 @@
     var subs = [], cur = null, on = false, run = 0, timers = {}, picked = null, files = {};
     var core = null;                                             // the picture on screen: { src, day, bars, prev, prevDay, last, asOf, trades, sym }
     var mock = { day: null, list: [] };
-    var L = { url: null, state: 'none', why: '', epoch: '', n: 0, off: 0, rtt: Infinity, okAt: 0, fails: 0, sym: '', busy: false, again: 0 };
+    var L = { url: null, state: 'none', why: '', epoch: '', n: 0, off: 0, rtt: Infinity, okAt: 0, fails: 0, sym: '', busy: false, again: 0, okM: 0, lastMs: 0, newAt: 0, newM: 0 };
+    function since(w, m) { return Math.max(now() - w, mono() - m); }                    // ms, by both clocks: the longer one counts (a phone's watch may stop while it sleeps)
 
     function hidden() { return !!(doc && doc.visibilityState === 'hidden'); }
     function linkUrl() {
@@ -159,9 +161,10 @@
     function truth(c) {
       var t = now() / 1000, open = marketOpen(wall(t));
       if (c.src === 'link') {
-        var age = Math.max(0, t + L.off - c.asOf), heard = now() - L.okAt <= LOST_MS;
+        var still = since(L.newAt, L.newM) / 1000, ahead = c.asOf - (t + L.off), age = Math.max(0, -ahead, still), heard = since(L.okAt, L.okM) <= LOST_MS;   // still = how long no NEW price came
         if (!heard) return { mode: age < DELAY_S && open ? 'delayed' : 'last', words: 'No answer from your PC. Last price ' + agoWords(age) + ' ago' };
         if (!open && age > 60) return { mode: 'last', words: 'Closed. ' + sessionWords(c.day, t) };
+        if (ahead > AHEAD_S) return { mode: 'delayed', words: "Your PC's clock is slow, so the time is not sure. Last new price " + agoWords(still) + ' ago' };
         if (age > 60) return { mode: 'delayed', words: 'Your PC is on, but the last trade it saw is ' + agoWords(age) + ' old' };
         return { mode: 'live', words: age <= 10 ? 'Live, ' + agoWords(age) + ' ago' : 'Live but quiet, last trade ' + agoWords(age) + ' ago' };
       }
@@ -243,7 +246,8 @@
     function ask(path) { var t0 = now(); return getJSON(L.url + path, { cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' }).then(function (j) { if (!isObj(j) || !j.ok) { var e = new Error(isObj(j) && j.why || 'no answer'); e.said = true; throw e; } heardClock(j, t0); return j; }); }
     function heardClock(j, t0) {
       var t1 = now(), rtt = t1 - t0; if (num(j.server_ms) == null) return;
-      if (rtt <= L.rtt * 1.5 || rtt < 150) { L.off = (j.server_ms - (t0 + t1) / 2) / 1000; L.rtt = Math.min(rtt, L.rtt); }   // the PC's clock, from the quickest answers
+      var off = (j.server_ms - (t0 + t1) / 2) / 1000;
+      if (rtt <= L.rtt * 1.5 || rtt < 150 || Math.abs(off - L.off) * 1000 > rtt + 1000) { L.off = off; L.rtt = Math.min(rtt, L.rtt); }   // the PC's clock, from the quickest answers, or when a clock was set
     }
     function linkBars(rows) { return byTime(arr(rows).map(function (r) { return Array.isArray(r) && num(r[0]) != null ? bar(wall(r[0]), r, Array.isArray(r[7]) ? cellsOf(r[7]) : null) : null; })); }
     function failed(e) {
@@ -254,13 +258,14 @@
       else if (!L.old) { L.state = 'lost'; L.why = 'No answer from your PC. Check it is on, and Tailscale is on here.'; }
       if (!(e && (e.status || e.said)) && L.fails % 5 === 1) knock();
       emit('age');
-      after('poll', L.state === 'old' || L.state === 'off' ? 60000 : L.okAt && now() - L.okAt < 20000 ? 1000 : RETRY[Math.min(L.fails - 1, RETRY.length - 1)], linkTurn);
+      after('poll', (L.state === 'old' && !L.okAt) || L.state === 'off' ? 60000 : L.okAt && now() - L.okAt < 20000 ? 1000 : RETRY[Math.min(L.fails - 1, RETRY.length - 1)], linkTurn);
     }
     /** a PC that answers but does not name this site (older version) looks the same as no PC: one blind request tells them apart */
     function knock() {
       var r = run;
       Promise.resolve(net(L.url + '/api/health/ping', { mode: 'no-cors', cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' })).then(function () {
-        if (on && r === run && L.fails && L.url) { L.old = true; L.state = 'old'; L.why = 'Your PC answers, but runs an older version. It updates itself.'; emit('age'); }
+        if (on && r === run && L.fails && L.url && !L.okAt) {      // (a PC that gave prices a moment ago is not old: the signal came back)
+          L.old = true; L.state = 'old'; L.why = 'Your PC answers, but runs an older version. It updates itself.'; emit('age'); }
       }).catch(function () { L.old = false; });
     }
     /** the whole session + the newest bars, shown only when both are here (one picture, no jump) */
@@ -279,7 +284,7 @@
       });
     }
     function keepSame(old, fresh) { var m = {}; old.forEach(function (b) { m[b.t] = b; }); return fresh.map(function (b) { var o = m[b.t]; return o && o.v === b.v && o.c === b.c && o.h === b.h && o.l === b.l && !o.cells === !b.cells ? o : b; }); }
-    function heard(N) { L.epoch = N.epoch; L.n = N.n; L.sym = N.sym; L.okAt = now(); L.fails = 0; L.old = false; L.state = 'ok'; L.why = ''; }
+    function heard(N) { L.epoch = N.epoch; L.n = N.n; L.sym = N.sym; L.okAt = now(); L.okM = mono(); if (N.last_ms !== L.lastMs) { L.lastMs = N.last_ms; L.newAt = L.okAt; L.newM = L.okM; } L.fails = 0; L.old = false; L.state = 'ok'; L.why = ''; }
     /** the light answer: the last bars whole, their cells only where something traded since the last answer */
     function linkNow() {
       var r = run;
@@ -299,7 +304,10 @@
           touched = true; if (old) bars[i] = b; else { m[t] = bars.length; bars.push(b); grew = true; }
         });
         heard(N);
-        if (!touched) { if (N.last_ms / 1000 > core.asOf) core.asOf = N.last_ms / 1000; return emit('age'); }
+        if (!touched) {                                            // no bar moved: after a contract roll the old contract's volume hides the new trades, the price still moves
+          if (N.last_ms / 1000 <= core.asOf && N.last === core.last) return emit('age');
+          core = Object.assign({}, core, { last: N.last, asOf: Math.max(core.asOf, N.last_ms / 1000) }); return emit('tick');
+        }
         bars.sort(function (a, z) { return a.t - z.t; });
         core = Object.assign({}, core, { bars: bars, last: N.last, asOf: N.last_ms / 1000 });
         emit(grew ? 'bar' : 'tick');

@@ -11,7 +11,7 @@
 <meta name="theme-color" content="#05070a">
 <meta name="color-scheme" content="dark light">
 <link rel="icon" href="icon.svg">
-<link rel="stylesheet" href="pair.css?v=1">
+<link rel="stylesheet" href="pair.css?v=2">
 <script src="../olympus/gate-nav.js?v=g32" defer></script><!-- the way home -->
 <!-- night-1225-chart-live, docs/CHART_LIVE_LINK.md: saves the PC's private address on this phone only (localStorage). Nothing is sent to the site. -->
 </head>
@@ -38,6 +38,12 @@
     <p class="hint">This opened in your browser. Copy the link, open the Olympus app, go to the chart, tap Connect my PC, then Paste the link.</p>
   </section>
 
+  <section id="swapbox" hidden>
+    <dl><dt>Yours now</dt><dd id="had"></dd><dt>In the link</dt><dd id="new"></dd></dl>
+    <button type="button" class="go" id="keep">Keep mine</button>
+    <button type="button" id="swap">Switch to the other PC</button>
+  </section>
+
   <section id="done" hidden>
     <p class="price" id="price"></p>
     <a class="go btn" href="terminal.html">Open the chart</a>
@@ -45,7 +51,7 @@
   </section>
   <p id="say" role="status"></p>
 </main>
-<script src="chartdata.js?v=1"></script>
-<script src="pair.js?v=1"></script>
+<script src="chartdata.js?v=2"></script>
+<script src="pair.js?v=2"></script>
 </body>
 </html>

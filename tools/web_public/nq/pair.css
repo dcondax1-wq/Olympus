@@ -19,6 +19,9 @@ form div { display: flex; gap: 8px; margin-top: 8px; }
 input:not([type=file]) { flex: 1; min-width: 0; font: inherit; color: var(--ink); background: none; border: 1px solid var(--line); border-radius: 14px; padding: 0 14px; min-height: 52px; }
 input::placeholder { color: var(--dim); }
 input[type=file] { position: absolute; opacity: 0; width: 1px; height: 1px; }
+dl { margin: 0 0 12px; }
+dt { color: var(--dim); font-size: 15px; }
+dd { margin: 0 0 12px; font-weight: 600; overflow-wrap: anywhere; }
 .hint { color: var(--dim); font-size: 15px; margin: 8px 0 0; }
 video { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 20px; background: #000; }
 .price { font-size: 48px; line-height: 1; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; margin: 0; min-height: 48px; }

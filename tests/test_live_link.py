@@ -429,7 +429,7 @@ def server_wiring():
 
 # ============================================================================================== 6 static
 def static():
-    for name, script, extra in (("tools/bat/LIVE_LINK.bat", b'scripts\\live_link.ps1" %* & echo. & pause & exit /b', b":old"),
+    for name, script, extra in (("tools/bat/LIVE_LINK.bat", b'scripts\\live_link.ps1" -Chart %* & echo. & pause & exit /b', b":old"),
                                 ("tools/bat/UNDO_LIVE_LINK.bat", b'scripts\\live_link.ps1" -Remove & echo. & pause & exit /b', b"")):
         b = rb(name)
         check(f"6. {name}: CRLF line endings, ASCII", b"\n" not in b.replace(b"\r\n", b"") and b.endswith(b"\r\n") and all(c < 128 for c in b))
@@ -543,11 +543,11 @@ class PsBox:
         except (OSError, ValueError):
             return None
 
-    def run(self, pwsh, args=(), ts=True, ping="1", tasks="", wait=4):
+    def run(self, pwsh, args=(), ts=True, ping="1", tasks="", wait=4, chart=True):
         env = {**os.environ, "FAKE_TS_LOG": self.tslog, "FAKE_TS_DIR": self.tsdir, "LE_LL_T_LOG": self.winlog, "LE_LL_T_PING": ping,
                "LE_LL_T_TASKS": tasks, "OLYMPUS_HOME": self.home}
         env.pop("PORT", None)
-        a = ["-Tailscale", self.ts if ts else os.path.join(self.dir, "missing-tailscale"), "-Python", self.py, "-LoginWait", str(wait), "-PollMs", "200"]
+        a = ["-Tailscale", self.ts if ts else os.path.join(self.dir, "missing-tailscale"), "-Python", self.py, "-LoginWait", str(wait), "-PollMs", "200"] + (["-Chart"] if chart else [])      # -Chart = what LIVE_LINK.bat passes
         r = subprocess.run([pwsh, "-NoProfile", "-NoLogo", "-NonInteractive", "-File", os.path.join(self.root, "scripts", "live_link.ps1"), *a, *args],
                            capture_output=True, text=True, timeout=180, env=env)
         return r.returncode, r.stdout + r.stderr
@@ -616,7 +616,17 @@ def pwsh_runs(pwsh):
         sw = os.path.join(b.home, "chartlink.json")
         check("7. the live chart: the switch file is on, outside the repo, no BOM; the code page opens once; Funnel never",
               json.load(open(sw)) == {"enabled": True} and win.count("OPEN " + os.path.join(b.home, "chart_pair.html")) == 1 and "Connect my PC" in out, (out, win))
+        # red team 12-25: SETUP_EVERYTHING runs this script too: it must neither switch the chart on nor off
+        os.remove(sw); os.remove(os.path.join(b.home, "chart_pair.html")) if os.path.exists(os.path.join(b.home, "chart_pair.html")) else None
+        b.clear()
+        rc, out = b.run(pwsh, chart=False)
+        check("7. without -Chart (SETUP_EVERYTHING): the link is there, the live chart stays off, no code page", rc == 0 and f"https://{DNS}/" in out
+              and not os.path.exists(sw) and not [w for w in b.lines(b.winlog) if "chart_pair" in w] and not [x for x in b.lines(b.pylog) if "chart_pair" in x] and "NQ price" not in out, (out, b.lines(b.winlog)))
+        bat, se = rb("tools/bat/LIVE_LINK.bat").decode("ascii"), rb("scripts/setup_everything.ps1").decode("utf-8", "replace")
+        check("7. only LIVE_LINK.bat passes -Chart; no yellow in the window", 'live_link.ps1" -Chart %*' in bat and "\r\n" in bat and "-Chart" not in se
+              and "yellow" not in rb("scripts/live_link.ps1").decode("utf-8", "replace").lower())
         # twice: nothing changes, no second serve
+        b.run(pwsh)
         b.clear()
         rc, out = b.run(pwsh, tasks="OlympusPublishNQ")
         ts_calls = b.lines(b.tslog)

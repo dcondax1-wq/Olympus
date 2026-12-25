@@ -13,12 +13,14 @@ Tested = a check in `tests/test_chartlink.py`, `test_chartdata.py` or `test_live
 | Account ids, names | the answers hold only bar, price, contract and clock fields (tested by name) | none known |
 
 ## What could hurt the bot
+SETUP_EVERYTHING never switches this on: only `LIVE_LINK.bat` passes `-Chart` (tested).
+
 | Risk | What stops it | Left over |
 |---|---|---|
 | A phone starts, stops or arms something | GET only; every POST over the link stays refused (tested on the real server) | none known |
 | The bot slows down | no thread, no schedule. One ask reads at most 1 MB of new ticks; answers within 0.7 s share one read. Measured 0.6 to 0.75% of one core at 60 trades a second (limit 1%, tested) | the first ask after a long pause took up to about 0.1 s of work on the test machine |
 | Memory on the 8 GB PC | 3 bars kept; day file at most 6 MB, passed through unread. Measured about 11 MB (limit 12, tested) | the day helper is a separate low-priority program for about a second |
-| The new code crashes the server | loaded inside its own try; every answer catches its own errors; a missing, torn or rewritten file is tested | none known |
+| The new code crashes the server | loaded inside its own try; every answer catches its own errors; a missing, torn or rewritten file, a line with "nan" / "inf" and a damaged chart.json (check sum, built again) are tested | none known |
 | It disturbs NinjaTrader | opens the recorder's file for reading, the same file the bot already reads | none known |
 | LIVE_LINK takes 443 from another app | when the bot server already has its own private port (8444), that one is used and 443 is left alone (tested) | with no such port it still takes 443, as before |
 
@@ -29,6 +31,10 @@ Tested = a check in `tests/test_chartlink.py`, `test_chartdata.py` or `test_live
 | A frozen picture | no answer for 5 s: "No answer from your PC. Last price 12 s ago" |
 | Test trades read as real ones | marked `src: 'test'`; the look must say so |
 | A mock-up read as an order | no route here can place, size or arm anything |
+
+| A slow PC clock hides a dead feed | a price "from the future" is never called live, and the phone's own watch times how long no new price came: 60 s = not live (tested, also with the phone's clock set back). Left over: a page opened for the first time on a frozen feed, at the very moment a slow PC clock passes its last price, can say Live for up to 60 s |
+| A link to someone else's PC | with a PC saved, the page asks first, names both, "Keep mine" is the ready button (tested). Left over: a phone with no PC saved yet connects to the link it opens: scan only the code on your own PC |
+| The contract rolls in the middle of a bar | the price moves on with the new contract (tested); that one bar keeps the old contract's volume until it closes |
 
 ## What could cost money
 | Risk | What stops it |

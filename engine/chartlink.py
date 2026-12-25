@@ -25,6 +25,7 @@ from __future__ import annotations
 import datetime as dt
 import itertools
 import json
+import math
 import os
 import threading
 import time
@@ -260,8 +261,10 @@ def bot_rows(bot) -> list:
     out = []
     for b in list(getattr(bot, "bars_tail", None) or [])[-400:]:
         try:
-            out.append([int(b["time"]), float(b["open"]), float(b["high"]), float(b["low"]), float(b["close"])])
-        except (KeyError, TypeError, ValueError):
+            r = [int(b["time"]), float(b["open"]), float(b["high"]), float(b["low"]), float(b["close"])]
+            if all(map(math.isfinite, r)):
+                out.append(r)
+        except (KeyError, TypeError, ValueError, OverflowError):
             continue
     return out
 
@@ -274,8 +277,9 @@ def bars_body(now=None) -> bytes:
     try:
         if os.path.getsize(p) <= CHART_MAX:
             with open(p, "rb") as fh:
-                raw = fh.read()
-            made = os.path.getmtime(p)
+                got = fh.read()
+            if F.chart_whole(got):                                       # damaged (a power cut) = as if it were not there: built again, never sent
+                raw, made = got, os.path.getmtime(p)
     except OSError:
         pass
     f = F.tick_file(F.et_day(now), READER.nd or F.nt_dir())

@@ -8,11 +8,20 @@
   var iphone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
   var stream = null, timer = 0, feed = null, link = '';
   function say(t) { $('say').textContent = t || ''; }
-  function step(id) { ['ask', 'cam', 'safari', 'done'].forEach(function (k) { $(k).hidden = k !== id; }); $('main').setAttribute('data-step', id); if (id === 'done') $('price').after($('say')); else $('main').appendChild($('say')); if (id !== 'cam') camOff(); }
+  function step(id) { ['ask', 'cam', 'safari', 'swapbox', 'done'].forEach(function (k) { $(k).hidden = k !== id; }); $('main').setAttribute('data-step', id); if (id === 'done') $('price').after($('say')); else $('main').appendChild($('say')); if (id !== 'cam') camOff(); }
+  function name(u) { return u.replace('https://', ''); }
   function take(text) {
-    var u = C.savePair(text);
+    var u = C.parsePair(text), had = C.readPair();
+    if (u && had && u !== had) { swap(had, u); return true; }       // another PC than the saved one: his tap decides, never the link
+    u = C.savePair(text);
     if (!u) { say(C.parsePair(text) ? 'This phone could not save it. Is private browsing on?' : 'That is not your PC\'s code. Use the one LIVE_LINK shows on the PC.'); return false; }
     connected(); return true;
+  }
+
+  function swap(had, u) {
+    step('swapbox'); say(''); $('title').textContent = 'Switch to another PC?'; $('lead').textContent = 'This link is for a different PC than the one this phone uses. If you did not make it yourself, keep yours.';
+    $('had').textContent = name(had); $('new').textContent = name(u);
+    $('keep').onclick = connected; $('swap').onclick = function () { C.savePair(u); connected(); }; $('keep').focus();
   }
 
   // the proof: the same feed the chart uses

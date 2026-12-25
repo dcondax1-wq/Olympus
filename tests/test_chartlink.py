@@ -153,7 +153,7 @@ def answers():
     j = r.json()
     check("d. bars: the bot's own bars, prices only; a build is started when the recorder has a file", j["ok"] and len(j["bars"]) == 4 and all(len(x) == 5 for x in j["bars"]) and j["fp"]["rows"] == [], j)
     allk = set(re.findall(r'"([A-Za-z_]+)":', r.text + c.get(C.NOW_PATH, headers=APP).text))
-    check("d. market data only: exactly these names in the answers, no account", allk <= {"ok", "v", "epoch", "n", "sym", "last", "last_ms", "behind", "server_ms", "bars", "building", "fp", "rows", "day"} and "SECRET" not in r.text, allk)
+    check("d. market data only: exactly these names in the answers, no account", allk <= {"ok", "v", "epoch", "n", "sym", "last", "last_ms", "behind", "server_ms", "bars", "building", "fp", "rows", "day", "crc"} and "SECRET" not in r.text, allk)
     os.environ[C.ENV] = "0"
     r = c.get(C.NOW_PATH, headers=APP)
     check("b. off: 503 with a plain reason, still named (the app can say what to do)", r.status_code == 503 and "LIVE_LINK" in r.text and r.headers.get("access-control-allow-origin") == C.SITE_ORIGIN, r.text)
@@ -217,6 +217,17 @@ def reader():
     m = b.R.n
     b.ask()
     check("c. junk, a price off the grid, a time in the future: never counted", b.R.n == m)
+    for i, bad in enumerate(("%d,nan,5,0,0", "%d,inf,5,0,0", "%d,-inf,5,0,0", "%d,21000.25,inf,0,0", "%d,21000.25,nan,0,0", "inf,21000.25,5,0,0", "nan,21000.25,5,0,0", "%d,21000.25,5,nan,inf", "%d,1e400,1e400,0,0")):
+        line = bad % (b.now * 1000) if "%" in bad else bad
+        good = (int(b.now * 1000), 21000.25, 1, 21000.0, 21000.25)
+        b.add([], raw=line + "\n" + text([good]))
+        try:
+            q = b.ask(ep, n)
+        except Exception as e:  # noqa: BLE001
+            q = {"n": e.__class__.__name__}
+        m += 1
+        check(f"c. a {line.split(',', 1)[1] if line[0].isdigit() else line} line is skipped, the next trade counts, the answer is plain JSON", q["n"] == m and json.dumps(q, allow_nan=False), q["n"])
+        b.R.off, b.R.n, m = os.path.getsize(b.R.path), m, m
     b.sym("NQ 06-27")
     q = b.ask(ep, n)
     check("c. the contract rolls: no price until the new contract trades", q["ok"] is False, q)
@@ -286,6 +297,39 @@ def bars():
     j = json.loads(C.bars_body(now))
     j2 = json.loads(C.bars_body(now))
     check("d. old: one low-priority child is started, never two", j["building"] and j2["building"] and len(kicked) == 1, kicked)
+    # red team 12-25: a damaged chart.json (power cut, half a disk block) with the market closed: nothing newer ever comes from the recorder
+    cp, fp = os.path.join(out, "chart.json"), os.path.join(out, "fp.json")
+
+    def child():
+        kicked.append(1)
+        F.build(b.d, out, now + 2000)
+        for x in (cp, fp):
+            os.utime(x, (now + 2000, now + 2000))
+        return subprocess.Popen([sys.executable, "-c", "pass"])
+    C._S["spawn"] = child
+    F._P["proc"] = None
+    F.build(b.d, out, now)
+    whole = open(cp, "rb").read()
+    dig = 900 + re.search(rb"\d{4}", whole[900:]).start() + 1
+    for name, bad in (("cut off", whole[:len(whole) // 2]), ("zeros in the middle", whole[:900] + b"\0" * 512 + whole[1412:]), ("one digit changed", whole[:dig] + (b"8" if whole[dig:dig + 1] != b"8" else b"7") + whole[dig + 1:]), ("empty", b""), ("junk", b"<html>")):
+        with open(cp, "wb") as fh:
+            fh.write(bad)
+        os.utime(fp, (now, now)); os.utime(cp, (now + 1900, now + 1900))
+        F._P["proc"], k = None, len(kicked)
+        os.utime(F.tick_file(F.et_day(now), b.d), (now, now))
+        try:
+            j = json.loads(C.bars_body(now + 2000))
+        except ValueError as e:
+            j = {"fp": {"rows": str(e)}, "building": None}
+        F._P["proc"] = None
+        try:
+            j2 = json.loads(C.bars_body(now + 2001))
+        except ValueError:
+            j2 = {"fp": {"rows": None}}
+        check(f"d. chart.json {name}, the market closed: never sent, built again, whole at the next ask", j["fp"]["rows"] == [] and j["building"] is True and len(kicked) == k + 1 and j2["fp"]["rows"] == by_hand(rows, 999), (j["fp"]["rows"] if isinstance(j["fp"]["rows"], str) else len(j["fp"]["rows"]), j["building"], len(kicked) - k))
+    kicked[:] = [1]
+    C._S["bot"].bars_tail = Bot.bars_tail + [{"time": 1798461000, "open": float("nan"), "high": 1.0, "low": 1.0, "close": 1.0}]
+    check("d. a bot bar without a number is left out, the answer stays plain JSON", b"NaN" not in C.bars_body(now) and len(json.loads(C.bars_body(now))["bars"]) == 4)
     j = json.loads(C.bars_body(now + 5 * 86400))
     check("d. no file today (the weekend): nothing to build, nothing started", j["building"] is False and len(kicked) == 1, kicked)
     C._S["spawn"] = None
