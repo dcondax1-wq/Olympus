@@ -92,7 +92,7 @@ export function wantsBrain(q) {
 const SITE = (() => { try { return new URL('../', import.meta.url).href; } catch (_) { return '/'; } })();
 // a link the page may show: this site only (the page's origin; in node tests, the site folder), never javascript: or another site
 const KINDS = /^(path|line|bars|day|compare|split|gauge|week|steps)$/;
-const okVisual = (v) => (isObj(v) && KINDS.test(v.kind) && isObj(v.data) ? { kind: v.kind, title: str(v.title, 80), unit: str(v.unit, 12), data: v.data, from: isObj(v.from) ? v.from : str(v.from, 160) } : null);
+const okVisual = (v) => (isObj(v) && KINDS.test(v.kind) && isObj(v.data) ? { kind: v.kind, title: str(v.title, 80), unit: str(v.unit, 12), data: v.data, from: isObj(v.from) ? v.from : str(v.from, 160), ...(v.private ? { private: true } : {}) } : null);
 const follows = (a) => (Array.isArray(a) ? a.map((x) => str(safe(isObj(x) ? x.text || x.q : x), 90)).filter(Boolean).slice(0, 3) : []);
 const okLink = (u) => {
   try {
@@ -138,15 +138,18 @@ export const KEY_PAGES = {
 };
 
 // the few exact numbers every AI question starts with, from brain.js core() (the live report, the Planner's day, Kalshi); BLITZ stays out
-export function coreLines(c) {
-  if (!isObj(c)) return '';
+// the Planner's lines only when he asks about his day, and never a bill or another private thing
+const DAY_RX = /\b(day|today|tonight|tomorrow|morning|week|plan(ner|s)?|schedule|agenda|calendar|tasks?|to-?dos?|events?|busy|free|focus|priorit\w+|next|do first|on my plate)\b/i;
+const HUSH = /\b(bills?|rent|loan|debt|insurance|credit card|doctor|dentist|therap\w+|appointment|birthday|e-?mail|bank|taxes)\b|\$/i;
+export function coreLines(c, text) {
+  if (!isObj(c)) return ''; const day = DAY_RX.test(text || '');
   const usd = (v) => (typeof v === 'number' && Number.isFinite(v) ? (v < 0 ? '-$' : '$') + Math.abs(v).toLocaleString('en-US', { maximumFractionDigits: 2 }) : ''), L = [];
   const acct = (a) => { if (!isObj(a)) return; const p = [['balance', a.balance], ['room', a.room], ['to target', a.to_target], ['today', a.today_pnl], ['this week', a.week_pnl]].map(([k, v]) => (usd(v) ? `${k} ${usd(v)}` : '')).filter(Boolean); if (p.length) L.push(`${str(a.name, 30)} (${[a.plan, a.stage, a.status].map((x) => str(x, 30)).filter(Boolean).join(', ')}): ${p.join(', ')}.`); };
   if (c.market) L.push(`Market: ${str(c.market, 160)}`);
   if (isObj(c.bots)) { if (c.bots.updated) L.push(`PC report: ${str(c.bots.updated, 40)}.`); acct(c.bots.zlarior); acct(c.bots.atlas); }
   if (isObj(c.kalshi)) { const k = c.kalshi, p = [['balance', k.balance], ['today', k.today_pnl], ['this week', k.week_pnl], ['total', k.total_pnl]].map(([n, v]) => (usd(v) ? `${n} ${usd(v)}` : '')).filter(Boolean); if (p.length) L.push(`Kalshi bot: ${p.join(', ')}.`); }
-  if (isObj(c.planner)) { const ev = (c.planner.events || []).slice(0, 4).map((e) => `${str(e.title, 60)} ${str(e.start, 8)}`), tk = (c.planner.open_tasks || []).slice(0, 5).map((t) => str(t.title, 80)); if (ev.length) L.push(`Today's events: ${ev.join('; ')}.`); if (tk.length) L.push(`Open tasks: ${tk.join('; ')}.`); }
-  const pr = (Array.isArray(c.priorities) ? c.priorities : []).filter((x) => !/blitz/i.test(x)).slice(0, 3).map((x) => str(x, 160)); if (pr.length) L.push(`Needs him first: ${pr.join(' | ')}`);
+  if (day && isObj(c.planner)) { const ok = (x) => isObj(x) && !HUSH.test(x.title), ev = (c.planner.events || []).filter(ok).slice(0, 4).map((e) => `${str(e.title, 60)} ${str(e.start, 8)}`), tk = (c.planner.open_tasks || []).filter(ok).slice(0, 5).map((t) => str(t.title, 80)); if (ev.length) L.push(`Today's events: ${ev.join('; ')}.`); if (tk.length) L.push(`Open tasks: ${tk.join('; ')}.`); }
+  const pr = (Array.isArray(c.priorities) ? c.priorities : []).filter((x) => !/blitz|^(next on your plan|overdue|open task)/i.test(x)).slice(0, 3).map((x) => str(x, 160)); if (pr.length) L.push(`Needs him first: ${pr.join(' | ')}`);
   return L.join('\n');
 }
 
@@ -205,6 +208,7 @@ export function createJarvis(opts) {
     try { tools = m.tools ? m.tools.createTools({ geo }) : null; } catch (_) { tools = null; }
     if (m.brain && D) {
       const deps = { getFacts: facts, open: () => {}, now: () => new Date(), autoOpen: false };
+      if (o.storage) deps.storage = o.storage;
       if (assistant) deps.assistant = assistant;
       if (tools) deps.tools = tools;
       // the AI behind the brain's own rules: through agentAsk, so a private question and a second try never reach a model
@@ -225,20 +229,20 @@ export function createJarvis(opts) {
   const cidOf = (t) => { try { return Con ? Con.match(t) : null; } catch (_) { return null; } };
   const isPrivate = (t) => PRIVATE_C.test(cidOf(t) || '');
   const fire = (name, detail) => { try { if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') window.dispatchEvent(new CustomEvent(name, { detail })); } catch (_) { /* no page */ } };
-  async function getCore() {
-    if (coreC && Date.now() - coreC.at < 45e3) return coreC.v;
+  async function getCore(text) {
+    const k = DAY_RX.test(text || ''); if (coreC && coreC.k === k && Date.now() - coreC.at < 45e3) return coreC.v;
     const bits = [], from = [];
     const [b, a, c] = await Promise.all([Now ? within(Now.brief(), 2500) : null, Now ? within(Now.ask('how are my accounts?'), 2500) : null, brain && typeof brain.core === 'function' ? within(brain.core(), 2500) : null]);
     [a, b].forEach((x) => { if (x && x.text) { bits.push(str(x.text.replace(/\n/g, ' ~ '), 1300).replace(/ ~ /g, '\n')); if (x.from && !from.length) from.push(str(x.from, 120)); } });
-    const l = coreLines(c); if (l) bits.push(l);
-    const v = { text: bits.join('\n'), from: from[0] || (l ? 'The PC report' : '') }; if (v.text) coreC = { at: Date.now(), v };
+    const l = coreLines(c, text); if (l) bits.push(l);
+    const v = { text: bits.join('\n'), from: from[0] || (l ? 'The PC report' : '') }; if (v.text) coreC = { at: Date.now(), k, v };
     return v;
   }
   // every exact answer JARVIS already has (steps 0 to 2 of the order), as one tool: the AI asks the dashboards in plain words and gets their numbers
   const dashPack = { id: 'site', pick: () => ['ask_dashboards'],
     defs: [{ name: 'ask_dashboards', description: 'His own dashboards answer one plain question with exact numbers: accounts, room, payouts, odds, the pause, news calendar, MFFU rules, agency, Kalshi, goals, decisions, market data. One topic per question, e.g. "how close is ATLAS to payout?".', step: 'Checked your dashboards',
       parameters: { type: 'object', properties: { question: { type: 'string', description: 'A short question.' } }, required: ['question'] } }],
-    async run(name, args) { const q = str(args && args.question, 200), r = q ? await exact(q) : null; if (!r) return { result: { found: false } }; return { result: { answer: r.text, source: r.from }, text: r.text, from: r.from, links: r.links, private: r.private }; } };
+    async run(name, args) { const q = str(args && args.question, 200), r = q ? await exact(q) : null; if (!r) return { result: { found: false } }; return { result: { answer: r.text, source: r.from }, text: r.text, from: r.from, links: r.links, visual: r.visual, private: r.private }; } };
   async function exact(q) {
     const cid = cidOf(q);
     if (PRIVATE_C.test(cid || '')) { const p = await within(Con.ask(q), 8000); return p && p.text ? { ...norm(p, 'connect'), private: true } : null; }
@@ -297,7 +301,7 @@ export function createJarvis(opts) {
     const request = r && isObj(r.request) && typeof r.request.text === 'string' && r.request.text
       ? { text: str(r.request.text, 1500), codes: Array.isArray(r.request.codes) ? r.request.codes.map((c) => str(c, 40)).filter(Boolean).slice(0, 12) : [] } : null;
     const steps = r && Array.isArray(r.steps) && r.steps.length ? r.steps.map((x) => str(isObj(x) ? x.text : x, 120)).filter(Boolean).slice(0, 12) : from && !(r && r.smart) ? [`Read: ${str(from, 100)}`] : [], visual = okVisual(r && r.visual), more1 = {};
-    if (visual) more1.visual = visual; if (r && r.pending) more1.pending = true;
+    if (visual) more1.visual = visual; if (r && r.pending) more1.pending = true; if (r && r.private) more1.private = true;
     return { ...more1, steps, follow: follows(r && r.follow), text, say: str(safe((r && (r.say || r.speak)) || text), 900), links, intent: str(r && r.intent, 40) || src, src,
       smart: !!(r && r.smart), smartError: r && r.smartError ? str(r.smartError, 160) : '', control: r && typeof r.control === 'string' ? r.control : '',
       from: str(from, 160), private: !!(r && r.private), findings, request };

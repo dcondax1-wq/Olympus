@@ -61,7 +61,7 @@ export const ORDER = {
 const OUT = { groq: { quick: 700, think: 1300, deep: 2200 }, other: { quick: 2048, think: 4096, deep: 8192 } };
 export const SYSTEM_TOKENS = 900, CORE_TOKENS = 900, MAX_TOOLS = 7, MAX_ROUNDS = 6;
 const HIST_TOKENS = 500, RESULT_CHARS = 1800, OLD_RESULT_CHARS = 500, MAX_ATTEMPTS = 9;
-const TIMES = { first: { quick: 8000, think: 16000, deep: 30000 }, idle: 12000, total: { quick: 22000, think: 40000, deep: 70000 }, tool: 9000, wait: 6000 };
+const TIMES = { first: { quick: 8000, think: 16000, deep: 30000 }, idle: 12000, total: { quick: 22000, think: 40000, deep: 70000 }, tool: 9000, wait: 9000 };
 const LIMIT_KEY = 'jarvis.limits', SMART_KEY = 'jarvis.smart';
 
 /** a rough, slightly high count (numbers and JSON cost more than prose) */
@@ -474,13 +474,16 @@ export function createAgent(opts) {
       const res = await guard(doFetch(req.url, { method: 'POST', headers: req.headers, body: JSON.stringify(req.body), signal: a.signal }));
       if (!res || !res.ok) { const body = res && typeof res.text === 'function' ? await guard(res.text()).catch((e) => { if (e.kind) throw e; return ''; }) : ''; const x = readRefusal(r.p, res ? res.status : 0, res && res.headers, body, now()); throw Object.assign(fail(x.kind, x.why), { x }); }
       readHeaders(r, res);
-      const col = collector(r.p), rd = sseReader((d) => { if (d === '[DONE]') return; let j = null; try { j = JSON.parse(d); } catch (_) { return; } if (!isObj(j)) return; const add = col.push(j); if (add) onText(add); });
+      let got = false, plain = ''; const col = collector(r.p), rd = sseReader((d) => { got = true; if (d === '[DONE]') return; let j = null; try { j = JSON.parse(d); } catch (_) { return; } if (!isObj(j)) return; const add = col.push(j); if (add) onText(add); });
       if (res.body && typeof res.body.getReader === 'function') {
         const R = res.body.getReader(), dec = new TextDecoder();
-        for (;;) { const { done, value } = await guard(R.read()); if (done) break; arm(Math.min(TM.idle + (r.p === 'anthropic' || r.p === 'gemini' ? tm.first : 0), tm.left())); rd.push(dec.decode(value, { stream: true })); }
+        for (;;) { const { done, value } = await guard(R.read()); if (done) break; arm(Math.min(TM.idle + (r.p === 'anthropic' || r.p === 'gemini' ? tm.first : 0), tm.left())); const s = dec.decode(value, { stream: true }); if (!got && plain.length < 2e5) plain += s; rd.push(s); }
         rd.push(dec.decode());
-      } else rd.push(await guard(res.text()));
-      rd.end(); const out = col.end(); if (out.usage && out.usage.in) slot[1] = out.usage.in + out.usage.out; save(); return out;
+      } else { plain = await guard(res.text()); rd.push(plain); }
+      rd.end();
+      // some answer in one piece instead of a stream
+      if (!got && /^\s*[{[]/.test(plain)) { let j = null; try { j = JSON.parse(plain); } catch (_) { j = null; } (Array.isArray(j) ? j : [j]).forEach((y) => { if (isObj(y)) { const add = col.push(y); if (add) onText(add); } }); }
+      const out = col.end(); if (out.usage && out.usage.in) slot[1] = out.usage.in + out.usage.out; save(); return out;
     } catch (e) { if (e && e.kind) throw e; throw fail(ctl.signal.aborted ? 'stopped' : late || (e && e.name === 'AbortError') ? 'slow' : 'network'); }
     finally { clearTimeout(timer); ctl.signal.removeEventListener('abort', stop); try { if (late || ctl.signal.aborted) a.abort(); } catch (_) { /* closed */ } }
   }
@@ -574,6 +577,7 @@ export function createAgent(opts) {
           if (e.x) rest(row, e.x); else if (/^(slow|down|network|minute|broken)$/.test(k)) rest(row, { scope: 'model', until: now() + { slow: 60e3, down: 20e3, network: 15e3, minute: 60e3, broken: 5e3 }[k], why: k === 'slow' ? `${nm} was too slow` : `${nm} could not be reached`, kind: k });
           if (k === 'field' && !(rec(mk(row)).lean > now())) { rec(mk(row)).lean = now() + 864e5; save(); continue; }       // it may not know one of the extra settings: once more without them, and remember
           if (k === 'declined') declined++; if (k !== 'declined') why = (e && e.why) || (k === 'slow' ? `${nm} was too slow` : why || `${nm} could not answer`);
+          if (e.x && k === 'minute' && e.x.until - now() < TM.wait) continue;                            // a short rest: the next one now, or this one again after the wait
           failed.add(mk(row)); if (e.x && e.x.scope === 'provider') order.forEach((r) => { if (r.p === row.p) failed.add(mk(r)); }); continue;
         }
         if (rep.calls.length && !closing) {
