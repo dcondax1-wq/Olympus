@@ -132,7 +132,8 @@ out.h_on.gift = await bk("what should I get my mom for her birthday");
 out.h_on.recall = await bk('what did I tell you about my mom');
 out.h_on.bots = await bk('how are the bots');
 reply = "That's rough. Breathe, then one page at a time. What's due first?";
-out.h_on.vent = await bk('ugh school was so stressful today');
+out.h_on.vent0 = await bk('ugh school was so stressful today');       // his day stays on the phone until he says "send it" (12-25)
+out.h_on.vent = await bk('send it');
 out.h_calls = calls.map((c) => ({ url: c.url, auth: c.headers.Authorization, body: c.body }));
 // i. the vault connected (a fake vault): the fact is offered, written only after "yes"
 const writes = [];
@@ -296,15 +297,15 @@ def checks(O):
           ho["how are the bots"]["intent"] not in ("chat", "assistant_offline") and ho["is the market open"]["intent"] == "market" and ho["hey"]["intent"] == "hello"
           and ho["thanks"]["intent"] == "smalltalk" and "remind me at 5" in t("help") and O["h_calls_off"] == 0, {k: v["intent"] for k, v in ho.items()})
     hn, hc = O["h_on"], O["h_calls"]
-    check("h. smart: open chat goes to Groq with the persona (+ what he told her) and the question; the key only in the Authorization header",
+    check("h. smart: open chat goes to Groq with the persona and the question, never what he told her about his family; the key only in the Authorization header",
           hn["gift"]["intent"] == "chat" and hc and hc[0]["url"] == "https://api.groq.com/openai/v1/chat/completions" and hc[0]["auth"] == "Bearer " + KEY
-          and KEY not in hc[0]["body"] and "warm, sharp, loyal young woman" in hc[0]["body"] and "sister's name is Mia" in hc[0]["body"]
+          and KEY not in hc[0]["body"] and "warm, sharp, loyal young woman" in hc[0]["body"] and "sister's name is Mia" not in hc[0]["body"]
           and "what should I get my mom for her birthday" in hc[0]["body"] and "Answer ONLY from the FACTS" in hc[0]["body"], hc[:1])
     check("h. smart: the '[remember: ...]' line is learned, never shown or said; the text notes it ('Remembered: your mom loves gardening')",
           "[remember" not in hn["gift"]["text"] and "[remember" not in (hn["gift"]["speak"] or "") and "Remembered: your mom loves gardening" in hn["gift"]["text"]
           and "gardening" not in (hn["gift"]["speak"] or "") and "mom loves gardening" in hn["recall"]["text"], (hn["gift"], hn["recall"]))
-    check("h. smart: the bots still come from the rules (no model call for them); venting goes to the model",
-          hn["bots"]["intent"] not in ("chat", "smart") and hn["vent"]["intent"] == "chat" and hn["vent"]["text"].startswith("That's rough") and len(hc) == 2, [x["url"] for x in hc])
+    check("h. smart: the bots still come from the rules (no model call for them); venting stays on the phone until 'send it'",
+          hn["bots"]["intent"] not in ("chat", "smart") and hn["vent0"]["intent"] == "kept_private" and hn["vent"]["intent"] == "chat" and hn["vent"]["text"].startswith("That's rough") and len(hc) == 2, [x["url"] for x in hc])
     # i
     check("i. vault connected: the fact is kept on the phone and offered to Obsidian ('… too? Say yes.'), nothing written yet",
           "Your gym time is 6 AM" in O["i1"] and "too? Say yes." in O["i1"] and O["i_w1"] == 0, O["i1"])

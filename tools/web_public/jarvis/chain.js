@@ -176,10 +176,18 @@ const CARD_FOR = { acct: /\b(balance|sitting|at|doing|look(ing)?|status|stand|ro
 const NOT_CARD = /\b(work|works|mean|means|why|risk|per trade|max|biggest|smallest|best|worst|trades? a day|likel\w+|odds|chance|come back|back on|(19|20)\d\d|last|make|month|benched|react|revisions?|scared|dentist|cutoff|sucks?|delta|newest|data)\b/i;
 /** does this rule's card answer that question? (reach.js / know.js may hand in a better fits(question, reply)) */
 export function fitsCard(q, r) { const rx = r && CARD_FOR[r.intentId || r.intent]; if (!rx) return true; if (/^(time|unrated|market)$/.test(r.intent)) return rx.test(q) && !/\b(dentist|cutoff|sucks?|scared|data|rates?|bill|inflation|doctor|appointment)\b/i.test(q); return !NOT_CARD.test(q); }
+/** a to-do list answers "what should I do", a status line answers "is it on": never a question about money, a past day or a date */
+export function cardOk(q0, r) {
+  const q = String(q0 || '').toLowerCase(), id = String((r && (r.intentId || r.intent)) || '');
+  if (/^(next_action|n_today|briefing|brief)$/.test(id)) return /\b(do|doing|today|tonight|now|next|first|morning|plan|brief|miss|missed|catch me up|matters?|focus|needs? me|waiting|going on|happening|up|new|start|priorit\w+)\b/.test(q) && !/\b(atlas|zlarior|rapids?|50k|25k|payouts?|paid|checks?|thousand|grand|withdraw\w*|odds|chances?)\b/.test(q);
+  if (/^(bots|pc)$/.test(id)) return !/\b(how did|did (?:the bots?|they|we|atlas|zlarior|lit|it) (?:do|make|win|lose)|made|won|lost|wins?|loss(es)?|profit|p&l|pnl)\b/.test(q) && !/^(so |and |ok )*(when|wen|what day|wat day|what time|wat time|which day)\b/.test(q);
+  return true;
+}
 /** "show me the dream journal screen" -> "dream journal" | '' */
 export function pageAsked(t) { const m = /^(?:(?:can you |could you |please |jarvis,? |yo |hey )*)(?:show me|open(?: up)?|take me to|go to|bring up|pull up|where(?:'s| is|s)) (?:the |my |our )?(.{2,40}?) (?:page|screen|scanner|dashboard|tab|app|view)\W*$/i.exec(String(t || '').trim()); return m ? m[1].toLowerCase() + (/ scanner\W*$/i.test(t) ? ' scanner' : '') : ''; }
 /** "50k balance and when is the next payout" -> the two questions | null */
 export function twoIn(t0) { const m = /^(.{6,}?)[,;]? and (?=(?:when|what|whats|what's|how|where|who|is|are|do|does)\b)(.{8,})$/i.exec(String(t0 || '').trim()); return m && !/\b(it|that|they|them|this|those)\b/i.test(m[2]) && !/^(remind|add|note|move|write|text|explain|why|should|compare)\b/i.test(m[1]) ? [m[1], m[2]] : null; }
+const MFFU_PAY = /\b(?:pay ?)?che(?:ck|que)s?(?: from (?:mffu|them|the firm))?\b|\bmoney from mffu\b/i;                     // "my first check from mffu" = a payout
 const SITE = (() => { try { return new URL('../', import.meta.url).href; } catch (_) { return '/'; } })();
 // a link the page may show: this site only (the page's origin; in node tests, the site folder), never javascript: or another site
 const KINDS = /^(path|line|bars|day|compare|split|gauge|week|steps)$/;
@@ -485,9 +493,9 @@ export function createJarvis(opts) {
   const reachP = () => packs.find((p) => p.id === 'reach') || null;                  // the reach pack: its rules, know.js and the guard
   const fits = (q, r) => { const R = reachP(), k = R && typeof R.fits === 'function' && r.src !== 'reach' && !r.private && !r.smart ? R.fits : null; try { return k ? k(q, r) === true && fitsCard(q, r) : fitsCard(q, r); } catch (_) { return true; } };
   // know.js: is this the kind of thing he asked for (a date for "when", his account, his month)? A misfit is dropped, the next module tries; never on private replies
-  const kindOk = (q, r, src) => { const R = reachP(); if (!R || typeof R.fits !== 'function' || r.private || r.smart) return true; try { return R.fits(q, { ...r, intent: r.intent || r.intentId, src }) === true; } catch (_) { return true; } };
+  const kindOk = (q, r, src) => { if (!cardOk(q, r)) return false; const R = reachP(); if (!R || typeof R.fits !== 'function' || r.private || r.smart) return true; try { return R.fits(q, { ...r, intent: r.intent || r.intentId, src }) === true; } catch (_) { return true; } };
   // know.js: the fact he means, however he words it (no key, no outside host)
-  async function knows(q) { const R = reachP(); if (!R || !R.know || isPrivate(q)) return null; try { const k = await within(R.know.ask(q), 12e3); return k && k.text ? norm(k, 'reach') : null; } catch (_) { return null; } }
+  async function knows(q) { const R = reachP(); if (!R || !R.know || isPrivate(q)) return null; try { const k = (await within(R.know.ask(q), 12e3)) || (MFFU_PAY.test(q) ? await within(R.know.ask(q.replace(MFFU_PAY, 'payout')), 12e3) : null); return k && k.text ? norm(k, 'reach') : null; } catch (_) { return null; } }
   // he named a page: is what came back that page? (its name or the other names it goes by)
   function wrongPage(t, r) {
     const want = pageAsked(t), P = extra && extra.reach && Array.isArray(extra.reach.PAGES) ? extra.reach.PAGES : null; if (!want || !P || !/^(r_open|nav)$/.test(r.intentId || r.intent)) return '';
@@ -617,7 +625,7 @@ export function createJarvis(opts) {
     await within(refresh(50e3), 4000);                   // the numbers the next two read: at most 50 s old (4 s at most)
     // 2. the business questions (biz.js): the real feeds, $ first, source + age
     try {
-      if (Biz && bizDeps && Biz.match(text)) { const r = await within(Biz.ask(text, bizDeps), 15e3); if (r && typeof r.text === 'string' && r.text) { if (kindOk(text, r, 'biz')) return norm(r, 'biz'); missed = true; } }
+      if (Biz && bizDeps && Biz.match(text)) { const r = await within(Biz.ask(text, bizDeps), 15e3); if (r && typeof r.text === 'string' && r.text) { const none = /^I have no (report|account numbers)/.test(r.text); if (none && !noData) noData = r; else if (!none && kindOk(text, r, 'biz')) return norm(r, 'biz'); missed = missed || !none; } }
     } catch (_) { /* the brain answers */ }
     if (gone) return norm(gone, 'reach');                 // the page he named has no file right now, and nobody else had it: say that
     // 3. the brain (its rules over every feed, the assistant, the tools, smart mode with the owner's key)
@@ -633,7 +641,7 @@ export function createJarvis(opts) {
             if (s && s.text && (found || (Array.isArray(s.links) && s.links.length))) return norm(s, 'search');
           }
         }
-        if (r && typeof r.text === 'string' && r.text && !(noData && FALLBACK_INTENTS.indexOf(r.intent) >= 0)) { if (kindOk(text, r, 'brain')) return norm(r, 'brain'); missed = true; }
+        if (r && typeof r.text === 'string' && r.text && !(noData && (FALLBACK_INTENTS.indexOf(r.intent) >= 0 || /^(tool_error|no_live|unknown)$/.test(r.intent)))) { if (kindOk(text, r, 'brain')) return norm(r, 'brain'); missed = true; }
       } else if (A && !noData) {
         const s = await within(A.ask(text), 9000);
         if (s && s.text) return norm(s, 'search');

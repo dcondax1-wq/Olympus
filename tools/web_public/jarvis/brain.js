@@ -582,8 +582,11 @@ function clauseStays(c0) {
   if (new1 && words(c).length > 3 && !/^(?:the |a |some )?(?:best|top|good|great|worst|biggest|cheap\w*|average|current|latest|new|capital|price|cost|difference|list|names?|history|definition|meaning|recipe|odds|chance|nq|es|mnq|cpi|fed|lit|atlas|rapid|zlarior|kalshi|us|usa)\b/i.test(c) && !/\b(?:recipe|weather|setup|meaning|definition|list|vs|versus|or)\b/i.test(c)) return true;
   return (num && !/^(?:top|best|the best|first|last|next|\d+ (?:best|ways|things|ideas|tips|percent|%))\b/i.test(c) && /[a-z]{3}/i.test(c) && new1) || (new1 && (self || /\bstill\b|\b(?:mon|tues|wednes|thurs|fri|satur|sun)days?\b|\b(?:log ?in|address|account|email|phone|cell|number)\b/i.test(c) || /^(?:been|behind|back|off|out|done|late|stuck|sick|sober|broke|home|here|interview|meeting|date|party|dinner|lunch|breakfast|drinks|class|exam|test|court|flight|trip|visit|call|cousin)\s+(?:at|in|on|with|from|to|for|by|again|since|sober|w)\b/i.test(c) || /^(?:been|sober|stuck)\b/i.test(c)));
 }
+// "what should I get my mom for her birthday": advice about an occasion, no name, no number, no date in it: a question like any other
+const OCCASION = /\b(?:birthdays?|bday|anniversary)\b/ig;
+const giftAsk = (x) => { const y = x.replace(OCCASION, 'party'); return y !== x && (ASK_START.test(x) || /^(?:gift|present|party)s? ideas?\b/i.test(x)) && /\b(?:get|buy|gifts?|presents?|ideas?|cook|bake|write|plan|do) \b|\b(?:gifts?|presents?|ideas?)\b/i.test(x) && !/\d/.test(x) && !looksPrivate(y) && !newWords(y.replace(/\b(?:party|what|her|his|their|him|them|gifts?|presents?)\b/gi, ' ').replace(new RegExp(CLOSE_TO_HIM.source, 'gi'), ' ').replace(/'s\b/g, ' ')).length; };
 export function staysHere(text) {
-  const x = bareOf(String(text == null ? '' : text).slice(0, 2000)).replace(/[\u2018\u2019]/g, "'").trim(); if (!x) return false; if (looksPrivate(x)) return true;
+  const x = bareOf(String(text == null ? '' : text).slice(0, 2000)).replace(/[\u2018\u2019]/g, "'").trim(); if (!x) return false; if (looksPrivate(x) && !giftAsk(x)) return true;
   if (/^[^.!?;\n]{1,60}\?$/.test(x) && !TELLS.test(x) && !CLOSE_TO_HIM.test(x) && !SIDEWAYS.test(x)) return false;      // "and 2022?": a short question about nobody
   return x.split(/(?:[.!?;\n]+(?=\s|$)|,\s+|\s+[-\u2013\u2014]+\s+|\s+(?:and|but|so|because|cuz|bc)\s+(?=(?:i|im|i'm|my|we|he|she|they)\b))/i).some(clauseStays);
 }
