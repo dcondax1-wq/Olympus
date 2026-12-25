@@ -12,3 +12,4 @@ Each world is the last picture of its tab film, kept alive: no fade to black, no
   file as the page behind it (`PICS` in `renaissance/home-b.js`). The other scenes here still render, if a full-height loop is ever wanted
   (`today` needs `ASCENT`, `agency` needs `STREET` when they are not in this folder's neighbours).
 - One key frame per loop. A second one makes a small jump in the middle; the loop point itself is no larger than normal movement.
+- Trading's master was brightened before the last encode (`colorlevels` rimax/gimax/bimax 0.80, still and loop alike).

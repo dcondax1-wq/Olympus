@@ -47,7 +47,7 @@ function nowLine(m, tasks, bot, botBy) {
     /* days away: his day is the line, the deadline is the button (Trading's world counts the days) */
     const n = m.decisions && m.decisions.n, e = (Array.isArray(m.events) ? m.events : []).map(evOf).find((x, i) => m.events[i].kind === 'news');
     return { t: T.length ? String(T[0].text) : 'Nothing planned today', s: T.length > 1 ? `First of ${T.length} tasks for today` : T.length ? 'Your task for today' : n ? `${n1(n, 'decision')} wait${n === 1 ? 's' : ''} for your yes or no.` : e ? `Next: ${e.t}, ${e.d}.` : 'The calendar is clear too.',
-      ...go, tone: '', act: need, sub: `By ${day3(k7.hard)}. Needs the bot on`, open: 'planner.html#daily' };
+      ...go, tone: '', act: `${need} by ${day3(k7.hard)}`, sub: by, open: 'planner.html#daily' };
   }
   if (T.length) return task();
   const dr = m.money && m.money.drafts, dec = m.decisions && Array.isArray(m.decisions.top) ? m.decisions.top[0] : null;
@@ -212,9 +212,7 @@ function drawOverlay(id, f) {
 }
 
 /* ------------------------------------------------------------------ writing the numbers */
-function dateText() {
-  try { const f = (o) => new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', ...o }).format(new Date()); return f({ weekday: 'long', month: 'short', day: 'numeric' }) + ', ' + f({ hour: 'numeric', minute: '2-digit' }) + ' New York'; } catch (e) { return ''; }
-}
+function dateText() { try { return new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'short', month: 'short', day: 'numeric' }).format(new Date()).replace(',', ''); } catch (e) { return ''; } }
 function render() {
   const c = ctx();
   IDS.forEach((id) => {
@@ -331,10 +329,10 @@ let agT = 0;
 function files() {
   agT = Date.now();
   json('agency_bot.json').then((d) => { AGM = AG.buildModel(d); }).catch(() => { AGM = { ok: false }; }).finally(render);
-  Promise.all([json('../nq/brief.json').catch(() => null), json('../nq/markets_daily.json').catch(() => null)]).then(([b, d]) => {
+  Promise.all([json('../nq/brief.json').catch(() => null), json('../nq/hubs/terrain.json').catch(() => null)]).then(([b, d]) => {
     const k = b && b.market; if (!k || num(k.last) == null || !b.data || !b.data.bars_to) return;
-    const day = String(b.data.bars_to).slice(0, 10), rows = (d && d.nq && d.nq.rows) || [], before = rows.filter((r) => r[0] < day).pop(), gap = before ? (Date.parse(day) - Date.parse(before[0])) / 864e5 : 99;
-    MKT = { last: k.last, day: day3(day), chg: gap <= 4 && num(before[4]) != null ? k.last - before[4] : null, vix: k.vix && num(k.vix.value), vixWord: (k.vix && k.vix.band) || '', vxn: k.vxn && num(k.vxn.value), vixDay: k.vix && k.vix.date ? day3(k.vix.date) : '' };
+    const day = String(b.data.bars_to).slice(0, 10), o = d && d.latest && d.latest.d === day ? num(d.latest.o) : null;      /* that session's own open, as on Trading and Data */
+    MKT = { last: k.last, day: day3(day), chg: o != null ? k.last - o : null, vix: k.vix && num(k.vix.value), vixWord: (k.vix && k.vix.band) || '', vxn: k.vxn && num(k.vxn.value), vixDay: k.vix && k.vix.date ? day3(k.vix.date) : '' };
     render();
   });
 }
