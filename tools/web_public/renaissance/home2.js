@@ -7,7 +7,8 @@
 import * as F from './fincore.js?v=1';
 import * as A from './actcore.js?v=4';
 import { el, row, list, monthBars, legend, hbars, C } from './ob2ui.js?v=3';
-import * as TOP from './home8.js?v=6';
+import * as TOP from './home8.js?v=7';
+import { marketOf, SHUT, HALTS } from './nqline.js?v=2';   // the CME closed days + early closes, the same list Trading reads
 
 C.out = '#8f97a3';   /* the gray look (owner 2026-12-10): business costs in cool gray beside the emerald money in (this page only) */
 const $ = (id) => document.getElementById(id);
@@ -104,7 +105,11 @@ function draw() {
 
 addEventListener('ren:data', (e) => { M = e.detail; draw(); });
 if (window.REN && window.REN.last && window.REN.last.m) M = window.REN.last.m;
-try { TOP.start(); } catch (e) { /* the first screen keeps its loading text */ }
+try {
+  TOP.setCal({ closed: (d) => (SHUT.includes(d) ? marketOf(Date.parse(d + 'T17:00:00Z') / 1000).words : ''), halt: (d) => HALTS[d] ?? null });
+  TOP.start();
+  fetch('../pc_off.json').then((r) => (r.ok ? r.json() : null)).then((o) => { if (o && Array.isArray(o.days)) TOP.setCal({ off: o.days }); }).catch(() => { /* the plan stays without the PC-off days */ });
+} catch (e) { /* the first screen keeps its loading text */ }
 A.load().then((s) => { SRC = s; draw(); });
 try { money(); } catch (e) { /* the page keeps its loading text */ }
 if (M) draw();
