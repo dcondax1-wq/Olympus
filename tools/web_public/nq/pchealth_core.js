@@ -116,7 +116,9 @@
         nores.length ? 'On the PC: TRADE_HOME, press 2 once more; it asks to keep it armed after restarts.' : null);
     } else add('armed', 'Accounts armed', 'grey', 'The PC did not send its account list.', null);
     // 6 the pre-window ready check (engine/readiness)
-    if (rd && (rd.s === 'ok' || rd.s === 'warn' || rd.s === 'no')) {
+    const ep = isObj(L.ep) && num(L.ep.until) != null && L.ep.until > now ? L.ep : null;   // the owner's own pause: "not ready to trade" is the plan, not a fault
+    if (ep && rd && rd.s === 'no') add('ready', 'Ready check', 'grey', 'Not needed now: no new trades until ' + String(ep.label || 'the date you set').slice(0, 30) + ' (your call).', null);
+    else if (rd && (rd.s === 'ok' || rd.s === 'warn' || rd.s === 'no')) {
       const dis = rd.s === 'no' ? rdDisagrees(L, rd) : null;
       add('ready', 'Ready check', dis ? 'amber' : rd.s === 'ok' ? 'green' : rd.s === 'warn' ? 'amber' : 'red',
         (dis ? 'The ready check says ' + dis + ' is not armed, but the PC\'s live state says it is armed: the two disagree, being checked.' :

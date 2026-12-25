@@ -142,7 +142,7 @@ function scene(cv) {
   function gate(i, K) {
     const g = m.gates[i], z = i * SP, dz = z - cam + 2.35;
     if (dz < 0.75) return;
-    const near = Math.min(1, (dz - 0.75) / 0.6), fog = near * Math.max(0.34, 1 - (dz - 2) / 13);
+    const near = Math.max(0, Math.min(1, (dz - 1.2) / 1.1)), fog = near * Math.max(0.34, 1 - (dz - 2) / 13);
     const lit = Math.max(0, Math.min(1, (light - z) / 0.35 + 1));  // 0 = the light is not here yet
     const stop = i === m.at, col = g.state === 'pass' ? K.on : stop ? (m.tone === 'bad' ? K.bad : g.state === 'now' ? K.on : K.stop) : K.off;
     const on = (g.state === 'pass' || stop) ? lit : 0;

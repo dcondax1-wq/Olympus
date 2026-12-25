@@ -164,7 +164,7 @@ function drawAccounts(M) {
     c.appendChild(kv(a.stage === 'Funded' ? 'Profit (MFFU)' : 'Balance', a.balance));
     c.appendChild(kv('Room left', a.room)); if (a.roomNote) { const rn = el('p', 'lv-ntdiff', a.roomNote); rn.dataset.open = '1'; c.appendChild(rn); } c.appendChild(bar(a.roomLvl === 'none' ? '' : a.roomLvl, a.roomFrac));   // find-site-openroom
     c.appendChild(kv(a.goal.label === 'To first payout' ? 'To payout' : a.goal.label, a.goal.text)); c.appendChild(bar('goal', a.goal.frac));
-    const f = el('div', 'lv-af'), chip = el('span', 'lv-chip', a.real ? `cash ${a.real.at.replace(' ET', '')}` : a.ageText.replace(/^PC /, '')); chip.dataset.level = M.health.rest || a.real ? 'idle' : a.has ? a.ageLvl : 'bad';
+    const f = el('div', 'lv-af'), chip = el('span', 'lv-chip', a.real ? `cash ${a.real.at.replace(' ET', '')}` : a.ageText.replace(/^PC /, '')); chip.dataset.level = M.health.rest || a.real || !a.has ? 'idle' : a.ageLvl;
     f.append(chip, el('small', null, a.bots)); c.appendChild(f);
     box.appendChild(c);
   }

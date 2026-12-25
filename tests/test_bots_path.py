@@ -32,6 +32,7 @@ const full = lite(9000, false, { ep, nt: { t: T - 90000, a: [['0001', null, null
 o.health = L.health(full, T, day); o.healthOld = L.health(full, T); o.cash = L.ntLast(full); o.cashRun = L.ntLast({ ...full, pc: { running: true, adapter: 'ninjatrader' } });
 const r = H.checks(full, { now: T }); o.pcRed = r.overall; const q = H.rest(full, r, day, T); o.pc = { overall: q.overall, say: q.say, states: q.checks.map((c) => c.state), n: q.checks.length, n0: r.checks.length };
 o.pcNo = H.rest(full, r, [], T); o.pcOn = H.rest(lite(60, true), H.checks(lite(60, true), { now: T }), day, T);
+const rd = (x) => H.checks({ ...lite(60, true, x), rd: { s: 'no', b: 'Bot is not running', f: 'Dashboard > Start.' } }, { now: T }).checks.find((c) => c.id === 'ready'); o.rdP = rd({ ep }); o.rdN = rd({});
 console.log(JSON.stringify(o));
 """
 u = lambda *p: "file://" + os.path.join(W, *p)
@@ -58,4 +59,5 @@ check("h3. a stopped bot's paper book gives way to NinjaTrader's cash with its t
 check("h4. no account digits come out", "0001" not in json.dumps(o["cash"]) + json.dumps(o["health"]))
 check("i. PC Health on a planned day: rest, no red / amber, every line kept", o["pc"]["overall"] == "rest" and not {"red", "amber"} & set(o["pc"]["states"]) and o["pc"]["n"] == o["pc"]["n0"], o["pc"])
 check("i2. only on a planned day and only while it is quiet or stopped", o["pcNo"] is None and o["pcOn"] is None and o["pcRed"] in ("red", "amber"), [o["pcNo"], o["pcOn"], o["pcRed"]])
+check("i3. entries paused: NOT READY is the plan (grey, no Start line); not paused: still red", o["rdP"]["state"] == "grey" and not o["rdP"]["fix"] and o["rdN"]["state"] == "red", [o["rdP"], o["rdN"]])
 print("ALL PASS" if not BAD else f"{len(BAD)} FAILED"); sys.exit(1 if BAD else 0)
