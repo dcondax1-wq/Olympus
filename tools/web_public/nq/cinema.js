@@ -80,7 +80,7 @@
   function drawTop(H) {
     var p = q('#cinePc'), lv = H.demo ? 'warn' : H.level === 'ok' ? 'ok' : H.level === 'warn' ? 'warn' : 'bad';
     var t = H.demo ? 'DEMO · example numbers' : H.ageS === null || H.ageS === undefined ? 'PC off · no report yet'
-      : lv === 'ok' ? 'PC live · ' + H.ageText : lv === 'warn' ? 'PC slow · ' + H.ageText : 'PC off · ' + H.ageText;
+      : H.rest && H.rest.pc ? H.rest.pc : lv === 'ok' ? 'PC live · ' + H.ageText : lv === 'warn' ? 'PC slow · ' + H.ageText : 'PC off · ' + H.ageText;
     p.setAttribute('data-lv', lv); clear(p); p.appendChild(el('i')); p.appendChild(document.createTextNode(t));
     box.setAttribute('data-tone', H.tone || 'none');
     var big = q('#cineBig');
@@ -88,7 +88,7 @@
     else { big.className = 'cine-big'; countTo(big, H.today, H.todayText); }
     var sub = q('#cineSub'); clear(sub);
     var parts = [];
-    if (H.today !== null && H.today !== undefined) parts.push(lv === 'bad' && !H.demo ? 'closed $ at the last report' : 'closed today');
+    if (H.today !== null && H.today !== undefined) parts.push(lv === 'bad' && !H.demo ? 'closed $ at the last report' + (H.rest && H.rest.ago ? ', ' + H.rest.ago : '') : 'closed today');
     if (H.nAcc) parts.push('across ' + H.nAcc + ' account' + (H.nAcc === 1 ? '' : 's'));
     sub.appendChild(document.createTextNode(parts.join(' ')));
     if (num(H.openUsd) !== null) {
@@ -108,6 +108,8 @@
       var r1 = el('div', 'cine-tr1'), tn = el('span', 'cine-tn');
       tn.appendChild(el('b', null, T.bot)); tn.appendChild(document.createTextNode(' · '));
       tn.appendChild(el('span', /SHORT|SELL/.test(T.side) ? 'short' : 'long', T.side || 'OPEN')); tn.appendChild(document.createTextNode(' NQ'));
+      var past = M.hero && M.hero.rest ? ' at the last report, ' + M.hero.rest.ago : '';   // nqrest.js: an old trade is dated, never shown as running now
+      if (past) tn.appendChild(el('span', null, past));
       r1.appendChild(tn); r1.appendChild(el('b', 'cine-tp' + (num(T.now) !== null && T.now < -0.5 ? ' neg' : ''), usd(T.now, true)));
       box2.appendChild(r1);
       var rail = el('div', 'cine-rail'), dot = el('i', num(T.now) !== null && T.now < -0.5 ? 'neg' : '');
@@ -119,10 +121,10 @@
       rail.appendChild(dot); rail.setAttribute('aria-hidden', 'true'); box2.appendChild(rail);
       var lv = el('div', 'cine-lv');
       var a = el('span', null, 'Stop ' + px(T.stop)); a.appendChild(el('b', 'r', usd(T.stopUsd, true))); lv.appendChild(a);
-      var b = el('span', null, 'Entry ' + px(T.entry)); b.appendChild(el('b', null, 'now ' + usd(T.now, true))); lv.appendChild(b);
+      var b = el('span', null, 'Entry ' + px(T.entry)); b.appendChild(el('b', null, (past ? 'then ' : 'now ') + usd(T.now, true))); lv.appendChild(b);
       var c = el('span', null, 'Target ' + px(T.target)); c.appendChild(el('b', 'g', usd(T.tgtUsd, true))); lv.appendChild(c);
       box2.appendChild(lv);
-      box2.setAttribute('aria-label', T.bot + ' in a ' + (T.side || '') + ' trade: ' + usd(T.now, true) + ' now, ' + usd(T.stopUsd, true) + ' at the stop, ' + usd(T.tgtUsd, true) + ' at the target');
+      box2.setAttribute('aria-label', T.bot + ' in a ' + (T.side || '') + ' trade' + past + ': ' + usd(T.now, true) + (past ? ' then, ' : ' now, ') + usd(T.stopUsd, true) + ' at the stop, ' + usd(T.tgtUsd, true) + ' at the target');
       return;
     }
     box2.setAttribute('data-mode', 'bots');

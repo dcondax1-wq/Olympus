@@ -73,6 +73,7 @@
 
     // (4) what to do: first, so it is the first thing read
     var td = v.todo;
+    if (!FX && window.NQ_REST) { td = window.NQ_REST.todo(td, !!v.report.t && !v.report.stale, S.lite); box.setAttribute('data-todo', td.lvl); }   // nqrest.js: PC off on purpose / bots paused = nothing to fix
     // polish 2026-12-10: the red order-problem banner (prcore.js) already says it: do not repeat it here
     try {
       if (window.NQ_PR && S.lite && window.NQ_PR.opBanner(S.lite, nowS()) && td.all && td.all.some(function (x) { return /^Order problem on /.test(x.text); })) {
@@ -119,6 +120,7 @@
   if (FX) { S.lite = FX.lite || null; S.ix = FX.ix || null; S.hubs = FX.hubs || null; draw(); if (!FX.ix && !FX.hubs && FX.fetchHubs) loadHubs(); return; }
   var F = window.NQ_FEED;
   if (F) { try { S.lite = F.cached() || null; F.on(function (lite) { S.lite = lite; draw(); }); } catch (e) { /* no feed */ } }
+  addEventListener('nq:rest', function () { if (S.drawn) draw(); });
   addEventListener('nq-feed', function () { if (window.NQ_FEED) { try { S.lite = window.NQ_FEED.cached() || S.lite; draw(); } catch (e) { /* keep */ } } });
   draw();
   loadHubs();
