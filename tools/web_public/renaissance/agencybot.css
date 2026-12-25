@@ -16,9 +16,10 @@ html[data-hs="agency"][data-scheme="light"] body.t-modern { --tab-bg: rgba(255,2
 html[data-hs="agency"] .hs-hero { height: clamp(400px, 53svh, 560px); }
 html[data-hs="agency"] .hs-view > img, html[data-hs="agency"] .hs-view > video { object-position: 50% 0; }
 html[data-hs="agency"] .hs-view > canvas { mix-blend-mode: screen; }
-html[data-hs="agency"] .hs-hero::after { height: 30%; background: linear-gradient(to bottom, transparent, rgba(0,0,0,.46) 30%, #000 97%); }
-html[data-hs="agency"][data-scheme="light"] .hs-hero::after { height: 30%; background: linear-gradient(to bottom, transparent, rgba(0,2,10,.5) 32%, rgba(0,2,10,.72)); }
+html[data-hs="agency"] .hs-hero::after { height: 25%; background: linear-gradient(to bottom, transparent, rgba(0,0,0,.6) 17%, #000 97%); }
+html[data-hs="agency"][data-scheme="light"] .hs-hero::after { height: 25%; background: linear-gradient(to bottom, transparent, rgba(0,2,10,.62) 18%, rgba(0,2,10,.72)); }
 html[data-hs="agency"] .hs-say { bottom: 14px; text-shadow: 0 1px 14px rgba(0,0,0,.7); }
+html[data-hs="agency"] .hs-say .hs-k { color: #E3E8F2; }
 html[data-hs="agency"] .hs-line { margin: 2px 0 2px !important; }
 
 /* ---------- the deck ---------- */
