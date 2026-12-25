@@ -15,6 +15,9 @@ NB = 400 if SMOKE else 4000
 COST = 1.45                                     # points a round trip on one MNQ: $1.90 / $2 + 2 ticks
 HRS = np.repeat(np.arange(7), [6, 12, 12, 12, 12, 12, 12])      # clock hours 9..15 of the 78 RTH bars
 DROP = {"2026-09-11", "2026-09-14"}        # contract change at 00:00 ET on 09-11 (+299 pts): bad overnight / prior-day levels, not graded
+FIX1555 = {"2026-07-24", "2026-08-21", "2026-09-18", "2026-10-02", "2026-10-23", "2026-11-20"}  # recorder's 15:55 bar is off: prices from NQ_5m
+if "--fix-all" in sys.argv:
+    FIX1555 = None                          # check: every session's 15:55 bar from NQ_5m (prints, writes nothing)
 HNAME = ["09:30", "10", "11", "12", "13", "14", "15"]
 
 
@@ -65,6 +68,11 @@ def flow_sessions(x):
         else:
             q = x[(x.sess == D.date) & ((x.hm >= 1800) | (x.hm < 930))]
             onh, onl, src = q.high.max() + off, q.low.min() + off, "NQ_5m"
+        if FIX1555 is None or D.date in FIX1555:
+            q = x[(x.sess == D.date) & (x.hm == 1555)].iloc[0]
+            D.h, D.l, D.c = D.h.copy(), D.l.copy(), D.c.copy()
+            for a, k in ((D.h, "high"), (D.l, "low"), (D.c, "close")):
+                a[77] = q[k] + off
         out.append(dict(date=D.date, o=D.o, h=D.h, l=D.l, c=D.c, v=D.vol, f=D.d, onh=onh, onl=onl, rh=D.h.max(), rl=D.l.min(), off=off, on_src=src))
     return out
 
@@ -253,7 +261,8 @@ def main():
                corr_z_price=round(float(np.corrcoef(e.z * e.s * e.s, e.m30 * e.s)[0, 1]), 3),
                primary=P, primary_z15=P15, cells=C, long=Lg, long_years=yr, long_sessions=len(ld), long_primary=LP, long_cells=LC, q=q, n_tests=m, extra=X,
                seconds=round(time.time() - t0))
-    json.dump(out, open(os.path.join(HERE, "base_smoke.json" if SMOKE else "base.json"), "w"), indent=1)
+    if FIX1555 is not None:
+        json.dump(out, open(os.path.join(HERE, "base_smoke.json" if SMOKE else "base.json"), "w"), indent=1)
     show = "n days p lo hi se deff n_eff mde be pts usd_net pval".split()
     print({k: v for k, v in out.items() if not isinstance(v, dict)}); print(X)
     for nm, T in (("PRIMARY", P), ("z1.5", P15), ("CELLS", C), ("LONG", Lg), ("YEARS", yr), ("LONG PRIMARY", LP), ("LONG CELLS", LC)):
