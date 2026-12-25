@@ -9,7 +9,7 @@
  * Seen first: the still (webp). Then the loop (one hidden video, one canvas). A phone that refuses video gets the same rings from the packed
  * still, light and all; no WebGL = the still. Nothing runs off screen, in the background, under a film; Reduce Motion = one picture per state.
  *   mountRings(host, { view, facts, base }) -> H   the same handle as jarvis/core.js: setState, setLevel, hear, word, setData, destroy, frames, motion
- * Test: tests/test_jarvis_core_live.cjs, tests/test_jarvis_rings.cjs. */
+ * Test: tests/test_jarvis_core_live.cjs, tests/test_jarvis_hud.py. */
 import { dataOf } from '../jarvis/hud.js?v=10';
 export { dataOf };
 const VS = 'attribute vec2 a;varying vec2 v;uniform vec4 c;void main(){v=c.xy+(a*.5+.5)*c.zw;gl_Position=vec4(a,0.,1.);}';

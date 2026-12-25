@@ -143,3 +143,8 @@ html[data-hs="jarvis"][data-scheme="light"] .hs-hero::after { height: 50%; backg
 /* the bot light: a line of text here, not a glowing pill; a real alarm keeps its colour */
 [data-hs="jarvis"] .hs .jlight .bl-pill { width: 100%; margin: 0; padding: 0; min-height: 52px; border: 0; border-top: 1px solid var(--hs-line); border-radius: 0; background: none; box-shadow: none; font: 400 15px/1.4 var(--hs-font); --bl-ink: var(--hs-ink); --bl-sub: var(--hs-ink2); color: var(--hs-ink2); }
 [data-hs="jarvis"] .hs .jlight .bl-pill .bl-w { font-weight: 500; } [data-hs="jarvis"] .hs .jlight .bl-dot { box-shadow: none; }
+/* thumbs: the key links and the copy buttons are full size targets */
+[data-hs="jarvis"] .hs li > a[href^="https://"], [data-hs="jarvis"] .hs .bnote > a[href^="https://"] { display: inline-flex; align-items: center; min-height: 44px; }
+/* the state word sits where the outer ring passes: its own soft shade keeps it readable (4.5:1) whatever is lit behind it */
+[data-hs="jarvis"] #jsay > :first-child { text-shadow: 0 0 3px rgba(0,0,0,.95), 0 0 8px rgba(0,0,0,.9), 0 0 16px rgba(0,0,0,.85); }
+[data-hs="jarvis"] #jsay::before { content: ''; position: absolute; z-index: -1; left: -20px; top: -14px; width: 190px; height: 50px; background: radial-gradient(closest-side, rgba(0,0,0,.72) 35%, transparent); pointer-events: none; }

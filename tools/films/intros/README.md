@@ -17,3 +17,6 @@ Same free renderer family as `../ascent` (ISPC + C++ + Python, no paid tool, no 
 
 Lessons: lamps at infinity flash a whole flat mirror at once, so give them a place (`coin.ispc` env); a camera that swings round needs its
 angle unwrapped or it goes the long way; bloom is a share of the picture size, so judge it at full size; near points must fade before the lens.
+
+Home screens: `OUT=/scratch bash jarvis_loop.sh 24` (about 6 min on 4 CPUs) renders the JARVIS hero: a 10 s loop that starts and ends on the film's last picture,
+every frame twice (at rest on top, fully lit below); `renaissance/jarvis-rings.js` mixes the two live, so a voice moves real light.

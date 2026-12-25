@@ -53,7 +53,7 @@ def static():
 
 
 READ = """() => { const h = document.querySelector('.jhud'); if (!h) return null; const t = (s) => [...h.querySelectorAll(s)].map((e) => e.textContent).join(' | ');
-  const r = h.getBoundingClientRect(), cv = h.querySelector('canvas'), card = h.closest('section'), ct = card ? card.getBoundingClientRect().top : 0;
+  const r = h.getBoundingClientRect(), cv = h.querySelector('canvas') || document.querySelector('#jview canvas'), card = h.closest('section'), ct = card ? card.getBoundingClientRect().top : 0;
   return { panels: t('.jhud-p') || [...document.querySelectorAll('#jfacts .jhud-p')].map((e) => [...e.children].map((c) => c.textContent).join(' ')).join(' | '), boot: t('.jhud-bt'), mid: t('.jhud-mid'), state: h.dataset.state, motion: h.dataset.motion, top: Math.round(r.top), intop: Math.round(r.top - ct), h: Math.round(r.height),
     cv: cv ? [cv.width, cv.height] : null, frames: window.__jhud ? window.__jhud.frames : -1 }; }"""
 
