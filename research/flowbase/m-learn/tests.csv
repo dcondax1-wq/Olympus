@@ -167,3 +167,15 @@ extra-FADE5_60_90-taker,after the fact: no-flow comparison,1,45690,-10.209 bp ne
 extra-FADE5_60_90-mnqlike,after the fact: no-flow comparison,0.908,45690,-0.534 bp net a trade
 extra-FADE5_60_99-taker,after the fact: no-flow comparison,1,8200,-12.519 bp net a trade
 extra-FADE5_60_99-mnqlike,after the fact: no-flow comparison,0.983,8200,-2.823 bp net a trade
+nq-repaired-L_PF_5,"NQ look, six bad Friday bars repaired (after the look, same models)",0.0195,23552,rank corr 0.0154; -3.39 $ net a micro a trade
+nq-repaired-T_PF_5,"NQ look, six bad Friday bars repaired (after the look, same models)",0.0306,23552,rank corr 0.0141; -2.03 $ net a micro a trade
+nq-repaired-L_P_5,"NQ look, six bad Friday bars repaired (after the look, same models)",0.0323,23552,rank corr 0.0169; -3.49 $ net a micro a trade
+nq-repaired-T_P_5,"NQ look, six bad Friday bars repaired (after the look, same models)",0.0185,23552,rank corr 0.0164; -2.38 $ net a micro a trade
+nq-repaired-L_PF_15,"NQ look, six bad Friday bars repaired (after the look, same models)",0.149,23376,rank corr 0.0111; -4.29 $ net a micro a trade
+nq-repaired-T_PF_15,"NQ look, six bad Friday bars repaired (after the look, same models)",0.175,23376,rank corr 0.0107; -3.06 $ net a micro a trade
+nq-repaired-L_P_15,"NQ look, six bad Friday bars repaired (after the look, same models)",0.244,23376,rank corr 0.011; -3.07 $ net a micro a trade
+nq-repaired-T_P_15,"NQ look, six bad Friday bars repaired (after the look, same models)",0.202,23376,rank corr 0.012; 0.35 $ net a micro a trade
+nq-repaired-L_PF_60,"NQ look, six bad Friday bars repaired (after the look, same models)",0.546,22590,rank corr -0.0045; -13.14 $ net a micro a trade
+nq-repaired-T_PF_60,"NQ look, six bad Friday bars repaired (after the look, same models)",0.454,22590,rank corr 0.0006; -0.93 $ net a micro a trade
+nq-repaired-L_P_60,"NQ look, six bad Friday bars repaired (after the look, same models)",0.641,22590,rank corr -0.0107; -8.96 $ net a micro a trade
+nq-repaired-T_P_60,"NQ look, six bad Friday bars repaired (after the look, same models)",0.548,22590,rank corr -0.0044; -2.98 $ net a micro a trade

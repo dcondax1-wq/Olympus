@@ -67,6 +67,8 @@ Models trained on crypto to 2026-07-20, NQ 2026-07-23 .. 11-26, 88 sessions; 09-
 
 - The pre-chosen one clears both pre-set bars, narrowly (0.0139; 95% of 120 random-walk paths stay under 0.0125). Corrected for the 12 NQ tests: p 0.33.
 - So: a trace of price reversal carries over, about a quarter of its crypto strength. Flow adds nothing. After costs it loses.
+- **After the look** the captain sent a list of six Friday 15:55 bars with a wrong close (21 to 130 points off). Same frozen test with those bars repaired from
+  `data/NQ_5m.csv` (`nq_fix.py`, `nq_look_repaired.json`): the pre-chosen model 0.0141, p 0.031, -$2.03 a trade. Nothing changes. The table shows the original look.
 - Too small a sample for the longer horizons: only a rank correlation above 0.028 (15 min) or 0.048 (60 min) would have been visible 4 times in 5.
 
 ## 5. Checks
@@ -80,7 +82,7 @@ Models trained on crypto to 2026-07-20, NQ 2026-07-23 .. 11-26, 88 sessions; 09-
   1.0% (ETH) of minutes disagree with Binance's own minute bars. Those minutes are blanked in the trade-level inputs; price and flow come from the minute bars.
 - No order book, so resting-order signals (seconds) are not covered. China futures not used (license unclear).
 - The brief's NQ file holds 53 day files, not 91 sessions; the 110-day store on branch `night-1215-ofdata` was used.
-- 168 tests in `tests.csv`: 88 pre-registered, 80 comparison rows (48 of them after the fact). The MNQ-like cost is a scaling, not a quote. One seed for the net.
+- 180 rows in `tests.csv`: 88 pre-registered, 80 comparison rows (48 of them after the fact), 12 repeats of the NQ look with repaired bars. The MNQ-like cost is a scaling, not a quote. One seed for the net.
 
 ## Rerun
 `python smoke.py` (seconds). Full: fetch klines and trades to `<scratch>/k`, `<scratch>/a` (`agg.c`), then `feats.py --rich`, `wf.py`, `stats.py`, `extra.py`, `transfer.py crypto`. The NQ look refuses to run twice.
