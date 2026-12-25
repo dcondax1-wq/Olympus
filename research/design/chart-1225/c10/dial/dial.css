@@ -19,7 +19,7 @@ header button{height:44px;display:flex;align-items:center;gap:7px;padding:0 6px;
 #card .h{display:flex;align-items:center;gap:8px;height:30px;color:var(--w);font-weight:600;font-size:15px}#card .h i{flex:1}
 #card .st{font-size:13px;font-weight:600;padding:2px 9px;border-radius:9px;border:1px solid var(--line);color:var(--w);line-height:18px;white-space:nowrap}.st.on{background:var(--w);color:#05080f!important}.st.won{background:rgba(143,220,255,.2);border-color:var(--ice)!important}.st.lost{background:rgba(150,110,255,.25);border-color:var(--vio)!important}
 #card p{margin:0 0 8px;color:var(--t)}
-.rail{display:flex;gap:2px;height:36px;margin:0 0 7px}.rail div{border-radius:7px;padding:0 9px;display:flex;align-items:center;gap:6px;min-width:132px;white-space:nowrap;color:var(--w);font-size:13px;overflow:hidden}.rail b{font-size:16px;font-weight:650}
+.rail{display:flex;gap:2px;height:36px;margin:0 0 7px}.rail div{border-radius:7px;padding:0 9px;display:flex;align-items:center;gap:6px;min-width:138px;white-space:nowrap;color:var(--w);font-size:13px;overflow:hidden}.rail b{font-size:16px;font-weight:650}
 .rail .r{background:repeating-linear-gradient(135deg,rgba(150,105,255,.42) 0 4px,rgba(150,105,255,.26) 4px 8px)}.rail .g{background:linear-gradient(90deg,rgba(120,210,255,.2),rgba(120,210,255,.42));justify-content:flex-end}
 .odds{display:grid;grid-template-columns:1fr;gap:3px;font-size:13px;line-height:18px;color:var(--t)}.odds b{color:var(--w);font-weight:600}.odds .bal{display:flex;gap:2px;height:4px}
 .foot{display:flex;align-items:center;font-size:13px;color:var(--d);line-height:18px;margin-top:4px}.foot i{flex:1}
@@ -29,3 +29,4 @@ footer{position:fixed;left:8px;right:16px;height:46px;display:flex;align-items:c
 #play{width:46px;height:46px;display:grid;place-items:center;color:var(--w);flex:none}#track{position:relative;flex:1;height:46px}#mini{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #scrub{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}#track:has(:focus-visible){outline:2px solid var(--ice);border-radius:8px}
 @media(min-width:900px){header{left:84px;right:28px;top:14px}#say{font-size:18px;left:auto;right:36px;width:400px;top:84px;height:56px;text-align:left;justify-content:flex-start;line-height:25px}#near{left:auto;right:36px;width:400px}#card{left:auto;right:32px;width:408px;font-size:15px;line-height:21px}footer{left:36px;right:36px}}
+@media(max-height:799px){#card .h{height:26px}.rail{height:30px;margin-bottom:5px}#card p{margin-bottom:5px}}

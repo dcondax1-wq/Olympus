@@ -11,7 +11,7 @@
   function layout() {
     W = innerWidth; H = $('pad').clientHeight || innerHeight; const wide = W >= 900, low = H < 800;
     if (wide) { const R = Math.min((W - 520) / 2, (H - 190) / 2), cx = 50 + (W - 500) / 2; lay = { cx, cy: 76 + R + (H - 190 - 2 * R) / 2, R, fs: 15, f: 1.35, flat: { x0: 28, x1: W - 540, y0: 84, y1: H - 110 } }; put($('near'), 160); put($('card'), 250, H - 350); put(document.querySelector('footer'), H - 84); }
-    else { const need = low ? 176 : 194, R = Math.min(W / 2 - 5.5, (H - 34 - 46 - need - 56 - 112) / 2), top = 110, end = H - 34 - 46 - need - 56; lay = { cx: W / 2, cy: top + (end - top) / 2, R, fs: R < 170 ? 12.99 : 13, f: 1, flat: { x0: 8, x1: W - 58, y0: 110, y1: end - 4 } }; put($('near'), end + 6); put($('card'), end + 58, need); put(document.querySelector('footer'), H - 34 - 46); }
+    else { const need = low ? 205 : 222, R = Math.min(W / 2 - 5.5, (H - 34 - 46 - need - 56 - 112) / 2), top = 110, end = H - 34 - 46 - need - 56; lay = { cx: W / 2, cy: top + (end - top) / 2, R, fs: R < 170 ? 12.99 : 13, f: 1, flat: { x0: 8, x1: W - 76, y0: 110, y1: end - 4 } }; put($('near'), end + 6); put($('card'), end + 58, need); put(document.querySelector('footer'), H - 34 - 46); }
     lay.flat.ax = lay.flat.x0 + (lay.flat.x1 - lay.flat.x0) * .67; chart.size(W, H, dpr, lay); mini(); S.dirty = true;
   }
   function put(e, top, h) { e.style.top = top + 'px'; if (h) e.style.height = h + 'px'; }
@@ -43,14 +43,14 @@
     const n = x => x.toLocaleString('en-US'), p = r.plans.find(q => q.entry != null && q.state !== 'cancelled');
     return `<div class="h">${clock(r.t)} to ${clock(r.t + (chart.tfNow || 5) * 60)}<i></i><span class="st">${fmt(r.at)}</span></div><div class="grid"><span>Open<b>${fmt(r.o)}</b></span><span>High<b>${fmt(r.h)}</b></span><span>Low<b>${fmt(r.l)}</b></span><span>Close<b>${fmt(r.c)}</b></span></div>
       <div class="grid two">${r.rec ? `<span>Bought (NQ)<b>${n(r.bought)}</b></span><span>Sold (NQ)<b>${n(r.sold)}</b></span>` : '<span>Bought<b>not recorded</b></span><span>Sold<b>not recorded</b></span>'}<span>Volume (MNQ)<b>${n(Math.round(r.v))}</b></span></div>
-      <p style="margin:0">${r.near ? `${pts(r.gap)} points ${r.gap >= 0 ? 'under' : 'above'} ${r.near.name}. ` : ''}${p ? `ATLAS then: ${state(p)[1].toLowerCase()}, $${p.risk} risk for $${p.win}.` : 'ATLAS had no plan here.'}</p>`;
+      <p style="margin:0">${r.near ? `${pts(r.gap)} points ${r.gap >= 0 ? 'under' : 'above'} ${G.the(r.near.name)}. ` : ''}${p ? `ATLAS then: ${state(p)[1].toLowerCase()}, $${p.risk} risk for $${p.win}.` : 'ATLAS had no plan here.'}</p>`;
   }
   function paper(L) {
     const T = S.T, px = D.price(T), { up, dn } = D.near(px, T);
     set($('say'), D.say(T, S.plans));
     const col = (l, d) => l ? `<b>${d ? '▼' : '▲'} ${Math.abs(l.px - px) >= 1000 ? fmt(Math.abs(l.px - px), 0) : pts(l.px - px)} pts</b><span>${l.name.replace("First half hour's", 'First 30 min')}</span>` : `<b>${d ? '▼' : '▲'} open</b><span>No level ${d ? 'below' : 'above'}</span>`;
     let bo = 0, so = 0; for (const b of D.tf[5]) if (b.rec && b.t + 300 <= T) { bo += b.bought; so += b.sold; } const f = bo + so ? bo / (bo + so) : null;
-    set($('near'), `<div>${col(up)}</div><div>${f == null ? '<b>Bought / sold</b><span>not recorded yet</span>' : `<b>${(f * 100).toFixed(1)}% bought</b><div class="bal"><u style="width:${f * 100}%"></u><s></s></div><span>since 9:30 AM</span>`}</div><div>${col(dn, 1)}</div>`);
+    set($('near'), `<div>${col(up)}</div><div>${f == null ? '<b>Bought / sold</b><span>' + (Object.keys(D.flow).length ? 'from 9:30 AM' : 'not recorded') + '</span>' : `<b>${(f * 100).toFixed(1)}% bought</b><div class="bal"><u style="width:${f * 100}%"></u><s></s></div><span>since 9:30 AM</span>`}</div><div>${col(dn, 1)}</div>`);
     set($('card'), S.read ? readCard(S.read) : planCard(L));
     set($('play'), S.play ? icons.pause : icons.play); $('play').setAttribute('aria-label', S.play ? 'Pause' : 'Play'); const fl = S.tu > .5; set($('roll'), fl ? icons.dial : icons.flat); $('roll').setAttribute('aria-label', fl ? 'Roll up into the dial' : 'Unroll into the flat chart');
     const tf = chart.tfNow || 15; set($('tf'), tf === 60 ? '1 hour' : tf + ' min'); $('tf').setAttribute('aria-label', 'Bar size, now ' + tf + ' minutes');
@@ -74,7 +74,7 @@
     if (S.play) { S.T = Math.min(D.tLast, S.T + (S.rate = mix(S.rate || 0, rate(), 1 - Math.exp(-dt * 3))) * dt); if (S.T >= D.tLast) { S.play = false; S.rate = 0; if (S.story) S.story = { k: 'end', t: 0 }; } if (S.follow) S.ft = S.T; ani = true; }
     if (Math.abs(S.tu - S.u) > .0005) { const k = calm() ? 1 : dt / 1.15; if (S.from == null || S.to !== S.tu) { S.from = S.u; S.to = S.tu; S.p = 0; } if (!S.pinch) { S.p = Math.min(1, S.p + k); S.u = mix(S.from, S.to, e3(S.p)); } ani = true; } else { S.u = S.tu; S.from = null; }
     if (!ani && !S.dirty && !S.easing) return; S.dirty = false;
-    const C = chart.cam; if (S.u < .002) seamFrom = null; if (S.u < .002 || seamFrom == null) seamFrom = S.ft - D.t0 > 43200; const w = ss(0, .8, S.u); C.u = S.u; C.t = mix(chart.seam(seamFrom), S.ft, w); C.sx = Math.exp(mix(Math.log(chart.sx0), Math.log(S.fsx), ss(.1, 1, S.u))); chart.lean = .6 + (S.T - D.t0) / 82800 * 1.6;
+    if (S.follow) S.ft = S.T - cl((S.fsx * 300 - 40) / 60, 0, 1) * 300; const C = chart.cam; if (S.u < .002) seamFrom = null; if (S.u < .002 || seamFrom == null) seamFrom = S.ft - D.t0 > 43200; const w = ss(0, .8, S.u); C.u = S.u; C.t = mix(chart.seam(seamFrom), S.ft, w); C.sx = Math.exp(mix(Math.log(chart.sx0), Math.log(S.fsx), ss(.1, 1, S.u))); chart.lean = .6 + (S.T - D.t0) / 82800 * 1.6;
     S.plans = plansAt(S.T); chart.plansNow = S.plans; const [lo, hi] = chart.want(S.T), g = S.snap || calm() ? 1 : 1 - Math.exp(-dt * (S.u > .01 && S.u < .99 ? 14 : 7)); C.lo = C.hi ? mix(C.lo, lo, g) : lo; C.hi = C.hi ? mix(C.hi, hi, g) : hi; S.easing = Math.abs(C.lo - lo) + Math.abs(C.hi - hi) > (hi - lo) * .0008; S.snap = false;
     const f = S.plans.find(p => p.id === S.focus) || S.plans[0]; if (S.hold) readAt(S.hold);
     chart.draw(S.T, { plans: S.plans, focus: f && f.id, read: S.read && { t: S.read.t, p: S.read.at, bar: S.read }, still: calm(), lit: S.T >= D.tLast && S.u < .5 && !S.play });

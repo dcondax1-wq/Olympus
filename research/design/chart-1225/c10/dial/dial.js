@@ -34,7 +34,7 @@
     word(s, x, y, size, col, al, align = 0, wt = 500, halo = 0) {
       if (al <= .02) return; const c = this.c, V = this.V; c.font = `${wt} ${size}px ${FONT}`; c.fillStyle = typeof col === 'string' ? col : rgba(col, al); c.globalAlpha = typeof col === 'string' ? al : 1; c.textBaseline = 'middle'; c.textAlign = 'center';
       const w = c.measureText(s).width, sc = 1 + y * V.k; let x0 = x + (align < 0 ? w / 2 : align > 0 ? -w / 2 : 0) / sc;
-      if (halo) { c.lineJoin = 'round'; c.lineWidth = halo; c.strokeStyle = 'rgba(3,4,8,.86)'; }
+      if (halo) { c.lineJoin = 'round'; c.lineWidth = halo; c.strokeStyle = `rgba(3,4,8,${.86 * al})`; }
       const put = (g, px, py, r) => { c.save(); c.translate(px, py); if (r) c.rotate(r); if (halo) c.strokeText(g, 0, .5); c.fillText(g, 0, .5); c.restore(); };
       if (V.k * w < .02) { const [px, py, t] = G.bend(V, x0, y); put(s, px, py, t); c.globalAlpha = 1; return; }
       const flip = Math.cos(x0 * V.k) < -.05 ? -1 : 1; let a = -w / 2, pre = 0;
@@ -115,27 +115,33 @@
       const fl = this.big >= 58 && end ? .25 : 1; L.box(a, Math.min(e, g), b, Math.max(e, g), ICE, .2 * al * fl, 1.5, 0); L.box(a, Math.min(e, r), b, Math.max(e, r), VIO, .3 * al * fl, 1.5, 0, 4);
       if (foc) { if (!end) this.occ.push([a, b, Math.min(g, r), Math.max(g, r)]); this.tags = V.flat > .6 && (!end || T - p.tEnd < 2400) ? [[a, e, g, r, s, p, al * ss(.6, 1, V.flat)]] : []; }
       L.box(a, e - .6, b, e + .6, WHT, .95 * al, .6, 0, about ? 5 : 0); if (g > B.p0 && g < B.p1) L.box(a, g - .8, b, g + .8, ICE, al, .8, 6, about ? 5 : 0); if (r > B.p0 && r < B.p1) L.box(a, r - .8, b, r + .8, VIO, al, .8, 4, about ? 5 : 0);
-      if (end) { const X = x(p.tEnd), Y = cy(y(p.x != null ? p.x : p.state === 'won' ? p.target : p.stop)), q = ss(0, 900, T - p.tEnd); L.seg(X, Y, X, Y, WHT, al, 5, 6 + 14 * (1 - q)); L.seg(a, e, X, Y, WHT, .8 * al, 1.2, 0, 5); }
+      if (end) { const X = x(p.tEnd), Y = cy(y(p.x != null ? p.x : p.state === 'won' ? p.target : p.stop)), q = ss(0, 900, T - p.tEnd); L.seg(X, Y, X, Y, WHT, al, 5, 6 + 14 * (1 - q)); if (this.big < 58) L.seg(a, e, X, Y, WHT, .8 * al, 1.2, 0, 5); }
       // both roads, as wide and as bright as the setup's own record; none when there is no record
       if (!end && p.odds && p.odds.ok && foc) { const w = p.odds.won / p.odds.n, x0 = on ? x(T) : a, y0 = on ? y(px) : e, m = (yy, pr, col) => { let q = null; for (let i = 0; i <= 14; i++) { const z = i / 14, X = mix(x0, b, z), Y = mix(y0, yy, z * z * (3 - 2 * z)) + Math.sin(z * Math.PI) * 0; if (q && i % 2) L.seg(q[0], q[1], X, Y, col, (.35 + .65 * pr) * al, .8 + 3.4 * pr, 4 * pr); q = [X, Y]; } }; if (b - x0 > 8) { m(g, w, ICE); m(r, 1 - w, VIO); } }
     }
+    /* what the two quiet bands are, written where they are empty */
+    _keys(V, T, now, fs, f) {
+      const { D } = this, B = V.B, u = V.flat, rec = Object.keys(D.flow).length > 0, col = [.62, .72, .84], dm = (B.d0 + B.d1) / 2;
+      if (u < .5) { const a = 1 - ss(.1, .4, u); this.word('Volume', V.x(D.t0 + 12.4 * 3600), (B.v0 + B.v1) / 2 + 1.5, 13, col, a, 0, 500); this.word(rec ? 'Bought / sold from 9:30' : 'Bought / sold not recorded', V.x(D.t0 + 6.2 * 3600), dm, 13, col, a, 0, 500, 5); }
+      else { const X = f.x1 - V.ox - 6, a = ss(.7, 1, u); if (X - now > 74) this.word('Volume', X, B.v0 + 11, 13, col, a, 1, 500); if (X - now > 90) this.word('Bought / sold', X, dm + 11, 13, col, a, 1, 500); } }
     /* free = no candle under these words */
-    _free(x0, x1, Y, h) { for (const o of this.occ) if (o[1] > x0 && o[0] < x1 && o[2] - h < Y && o[3] + h > Y) return false; for (const o of this.lab) if (o[1] > x0 && o[0] < x1 && Math.abs(o[2] - Y) < this.lay.fs + 2.5) return false; return true; }
+    _free(x0, x1, Y, h) { for (const o of this.occ) if (o[1] > x0 && o[0] < x1 && o[2] - h < Y && o[3] + h > Y) return false; const m = 9 / (1 + Y * this.V.k); for (const o of this.lab) if (o[1] > x0 - m && o[0] < x1 + m && Math.abs(o[2] - Y) < this.lay.fs + 2.5) return false; return true; }
     _words(T, V, A, known, nr, px, dial, flat, bars, st) {
-      const { D, S, c } = this, B = V.B, { x, y } = V, fs = this.lay.fs, mid = this.lab = []; c.textBaseline = 'middle';
+      const { D, S, c } = this, now0 = V.x(T), B = V.B, { x, y } = V, fs = this.lay.fs, mid = this.lab = []; c.textBaseline = 'middle';
       // hours and sessions
       const yh = (B.h0 + B.h1) / 2 + .6, H = [[2, '8 PM'], [6, '12 AM'], [8, '2 AM'], [11, '5 AM'], [13, '7 AM'], [15.5, '9:30'], [17, '11 AM'], [20, '2 PM'], [22, '4 PM']], u = V.flat;
       if (u < .5) { const al = 1 - ss(.2, .5, u); for (const [h, s] of H) this.word(s, x(D.t0 + h * 3600), yh, fs, T >= D.t0 + h * 3600 ? WHT : [.62, .7, .8], .9 * al, 0, 500); for (const [n, a, b] of SESS) { const on = T >= D.t0 + a * 3600; this.word(n, x(D.t0 + (a + b) / 2 * 3600), yh, fs, n === 'New York' ? WHT : n === 'London' ? ICE : [.74, .64, 1], al * (on ? 1 : .75), 0, 700); } }
-      else { const al = ss(.5, .8, u), f = this.lay.flat, sp = 62 / V.sx, g = [300, 900, 1800, 3600, 7200, 10800, 14400].find(v => v >= sp) || 14400; for (let t = D.t0; t <= D.t1; t += g) { const X = x(t), sx = V.ox + X; if (sx < f.x0 + 18 || sx > f.x1 - 14) continue; this.word(clock(t, g >= 3600), X, yh, 13, WHT, .82 * al, 0, 500); } }
+      else { const al = ss(.5, .8, u), f = this.lay.flat, sp = 62 / V.sx, g = [300, 900, 1800, 3600, 7200, 10800, 14400].find(v => v >= sp) || 14400; for (let t = D.t0; t <= D.t1; t += g) { const X = x(t), sx = V.ox + X; if (sx < f.x0 + 18 || sx > f.x1 - 30) continue; this.word(clock(t, g >= 3600), X, yh, 13, WHT, .82 * al, 0, 500); } }
       const hw = (s, w = 600) => { c.font = `${w} ${fs}px ${FONT}`; return c.measureText(s).width; };
       // names on the lines, only where no candle is
       const f = this.lay.flat, lo = u > .5 ? f.x0 - V.ox + 4 : V.xs[0] + 8, hi = u > .5 ? f.x1 - V.ox - 6 : V.xs[1] - 6;
       const name = (s, p, a, b, col, al, side = 1, wt = 600) => { const Y0 = y(p); if (Y0 < B.p0 + 4 || Y0 > B.p1 - 4) return; const w = hw(s, wt) / (1 + Y0 * V.k) + 8; a = Math.max(a, lo); b = Math.min(b, hi); for (const sd of [side, -side]) { const Y = Y0 + sd * (fs * .5 + 2.5); if (Y < B.p0 + fs * .4 || Y > B.p1 - fs * .3) continue; for (let e = b; e - w >= a; e -= 5 / Math.max(.5, 1 + Y0 * V.k)) if (this._free(e - w, e, Y, fs * .5 + 1)) { this.lab.push([e - w, e, Y]); this.word(s, e - w / 2, Y, fs, col, al, 0, wt); return true; } } };
-      for (const [a, , g, r, s, p, al] of this.tags) for (const [t, Y, sd, cc] of [[p.state === 'won' ? 'Goal reached' : `Goal +$${p.win}`, g, s, [.75, .92, 1]], [p.state === 'lost' ? 'Exit hit' : `Exit -$${p.risk}`, r, -s, [.82, .75, 1]]]) { const yy = Y + sd * (fs * .5 + 5), w = hw(t, 700); if (yy > B.p1 || yy < B.p0) continue; const X = Math.min(a + 3, f.x1 - V.ox - w - 4); this.lab.push([X, X + w, yy]); this.word(t, X, yy, 13, cc, al, -1, 700, 3); }
+      for (const [a, , g, r, s, p, al] of this.tags) for (const [t, Y, sd, cc] of [[p.state === 'won' ? 'Goal reached' : `Goal +$${p.win}`, g, s, [.75, .92, 1]], [p.state === 'lost' ? 'Exit hit' : `Exit -$${p.risk}`, r, -s, [.82, .75, 1]]]) { const yy = Y + sd * (fs * .5 + 5), w = hw(t, 700); if (yy > B.p1 || yy < B.p0) continue; const X = Math.min(a + 3, f.x1 - V.ox - w - 4); if (V.ox + X < f.x0 || V.ox + a > f.x1 - 12 || (/^(won|lost)$/.test(p.state) && !this._free(X, X + w, yy, 6))) continue; this.lab.push([X, X + w, yy]); this.word(t, X, yy, 13, cc, al, -1, 700, 3); }
       const w = [...known].sort((a, b) => (b === nr.up || b === nr.dn) - (a === nr.up || a === nr.dn) || Math.abs(a.px - px) - Math.abs(b.px - px)), end = V.xs[1];
       for (const n of D.news) { const s = (/jobs/i.test(n.name) ? 'Jobs report' : n.name.replace(/\(.*\)/, '').trim()) + ' ' + clock(n.t, false), ww = hw(s) / (1 + B.p0 * V.k) + 8, X = x(n.t); for (const yy of [B.p1 - fs * .7, B.p0 + fs * .8, B.p1 - fs * 2]) { const q = [[X + 4, X + 4 + ww], [X - 4 - ww, X - 4]].find(z => this._free(z[0], z[1], yy, fs * .5)); if (q) { this.lab.push([q[0], q[1], yy]); this.word(s, (q[0] + q[1]) / 2, yy, fs, WHT, 1, 0, 600); break; } } }
       name('Most traded', A.top, lo, end, [.62, .87, 1], 1);
-      let k = 0; for (const l of w) { if (k >= (u > .5 ? 7 : 6)) break; if (name(u > .5 ? l.name.replace("First half hour's", 'First 30 min') : l.name, l.px, x(l.k), l.taken ? x(l.taken) : end, l === nr.up || l === nr.dn ? WHT : [.7, .78, .88], 1, l.px >= px ? 1 : -1)) k++; }
+      let k = 0; for (const l of w) { if (k >= (u > .5 ? 7 : 6)) break; const nm = l.name.replace("First half hour's", 'First 30 min'), go = s => name(s, l.px, x(l.k), l.taken ? x(l.taken) : end, l === nr.up || l === nr.dn ? WHT : [.7, .78, .88], 1, l.px >= px ? 1 : -1); if ((l.taken && go(nm + ', broken ' + clock(l.taken, false))) || go(nm)) k++; }
+      if (u > .5) name('Value area', A.hi, lo, end, [.62, .8, .95], .95); this._keys(V, T, now0, fs, f, bars);
       { const i = Math.max(0, D.idx(T) - 1); name('Fair price', D.vw[i], x(T) - 200, x(T) + 160, WHT, .95); }
       // price scale: up the open seam of the dial, on the right of the flat chart
       const pxs = V.sy, sp = step(18.5 / pxs), rng = this.cam;

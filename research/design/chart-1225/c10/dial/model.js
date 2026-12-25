@@ -8,6 +8,7 @@
   const clock = (t, ap = true) => { const d = new Date(t * 1000), h = d.getUTCHours(); return (h % 12 || 12) + ':' + p2(d.getUTCMinutes()) + (ap ? (h < 12 ? ' AM' : ' PM') : ''); };
   const date = t => { const d = new Date(t * 1000); return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getUTCDay()] + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getUTCMonth()] + ' ' + d.getUTCDate(); };
   const pts = v => { const a = Math.abs(v); return a >= 10 ? String(Math.round(a)) : String(Math.round(a * 4) / 4); };
+  const the = n => /^(London|Asia)/.test(n) ? 'the ' + n : /^(Last|Today)/.test(n) ? n[0].toLowerCase() + n.slice(1) : /^(Overnight|First)/.test(n) ? 'the ' + n[0].toLowerCase() + n.slice(1) : n;
   const cap = s => s[0].toUpperCase() + s.slice(1);
 
   /* the feed every look shares (nq/chartdata.js): 5-minute bars, cells inside, levels, mock */
@@ -25,7 +26,8 @@
       const p = v => raw.base + v / 4;
       this.min = raw.rows || raw.mins.map(m => ({ t: raw.t0 + m[0] * 60, o: p(m[1]), h: p(m[2]), l: p(m[3]), c: p(m[4]), v: m[5] }));
       this.tLast = this.min[this.min.length - 1].t + this.step;
-      this.lo = Math.min(...this.min.map(m => m.l)); this.hi = Math.max(...this.min.map(m => m.h));
+      this.lo = Math.floor(Math.min(...this.min.map(m => m.l)) / 2) * 2;   // rows sit on fixed 2-point prices, never on the day's final low
+      this.hi = Math.max(...this.min.map(m => m.h));
       this.tf = {}; for (const k of [5, 15, 60]) this.tf[k] = this._group(k);
       this.vmax = {}; for (const k of [5, 15, 60]) { const v = this.tf[k].map(b => b.v).sort((a, b) => a - b); this.vmax[k] = v[Math.floor(v.length * .996)] || 1; }
       this.dmax = {}; for (const k of [5, 15, 60]) { const v = this.tf[k].filter(b => b.rec).map(b => Math.abs(b.d)).sort((a, b) => a - b); this.dmax[k] = v[Math.floor(v.length * .97)] || 1; }
@@ -63,7 +65,7 @@
       const i = this.idx(T) - 1; if (i < 0) return null; const m = this.min[i], f = Math.min(1, (T - m.t) / this.step); if (f >= 1) return { ...m, i };
       const w = m.c >= m.o ? [m.o, m.l, m.h, m.c] : [m.o, m.h, m.l, m.c], len = [0, 1, 2].map(k => Math.abs(w[k + 1] - w[k])); let d = f * (len[0] + len[1] + len[2]), c = m.o, h = m.o, l = m.o;
       for (let k = 0; k < 3; k++) { const s = Math.min(d, len[k]); c = len[k] ? w[k] + (w[k + 1] - w[k]) * s / len[k] : w[k]; h = Math.max(h, c); l = Math.min(l, c); d -= s; if (d <= 0) break; }
-      return { i, t: m.t, o: m.o, h, l, c, v: m.v * f };
+      const k4 = v => Math.round(v * 4) / 4; c = k4(c); h = k4(h); l = k4(l); return { i, t: m.t, o: m.o, h, l, c, v: m.v * f };
     }
     bars(T, tf) {
       const all = this.tf[tf], s = tf * 60; if (T >= this.tLast) return all;
@@ -101,11 +103,11 @@
       if (on) { const s = on.side === 'long' ? 1 : -1; return `ATLAS would be in: ${pts((on.target - px) * s)} points to the goal, ${pts((px - on.stop) * s)} to the exit.`; }
       const done = plans.find(q => (q.state === 'won' || q.state === 'lost') && T - q.tEnd < 1800); if (done) out.push(done.state === 'won' ? `ATLAS's plan reached its goal: +$${Math.round(done.usd)}.` : `ATLAS's plan was stopped: -$${Math.round(-done.usd)}.`);
       const L = this.known(T), sw = L.filter(l => l.taken && T - l.taken < 1500).sort((a, b) => b.taken - a.taken)[0], { up, dn } = this.near(px, T);
-      if (!out.length && sw) out.push(`Price went through ${/^(Overnight|London|Asia|First|Last)/.test(sw.name) ? 'the ' + sw.name[0].toLowerCase() + sw.name.slice(1) : sw.name} at ${clock(sw.taken)}.`.replace('the asia', 'the Asia').replace('the london', 'the London').replace('the last', 'last'));
-      if (!out.length) { const a = up ? up.px - px : 1e9, b = dn ? px - dn.px : 1e9, l = a < b ? up : dn; if (l) { const nm = /'s /.test(l.name) && !/^(First|Today|Last)/.test(l.name) ? l.name : /^(Last|Today)/.test(l.name) ? l.name[0].toLowerCase() + l.name.slice(1) : 'the ' + (/^(London|Asia)/.test(l.name) ? l.name : l.name[0].toLowerCase() + l.name.slice(1)); out.push(Math.min(a, b) < .5 ? `Price is right at ${nm}.` : `Price is ${pts(l.px - px)} points ${a < b ? 'under' : 'above'} ${nm}.`); } }
+      if (!out.length && sw) out.push(`Price went through ${the(sw.name)} at ${clock(sw.taken)}.`);
+      if (!out.length) { const a = up ? up.px - px : 1e9, b = dn ? px - dn.px : 1e9, l = a < b ? up : dn; if (l) out.push(Math.min(a, b) < .5 ? `Price is right at ${the(l.name)}.` : `Price is ${pts(l.px - px)} points ${a < b ? 'under' : 'above'} ${the(l.name)}.`); }
       const R = this.tf[5].filter(b => b.t + 300 <= T).slice(-3), v = px - this.vwap(T);
       if (R.length === 3 && R.every(b => b.rec)) { const k = R.filter(b => b.d > 0).length; out.push(k === 3 ? 'Buyers won the last 3 bars.' : k === 0 ? 'Sellers won the last 3 bars.' : `Buyers won ${k} of the last 3 bars.`); }
-      else out.push(Math.abs(v) < 2 ? "It sits at the day's fair price." : `It is ${pts(v)} points ${v > 0 ? 'above' : 'under'} the day's fair price.`);
+      else out.push(Math.abs(v) < 2 ? `${/^Price/.test(out[0] || '') ? 'It' : 'Price'} sits at the day's fair price.` : `${/^Price/.test(out[0] || '') ? 'It' : 'Price'} is ${pts(v)} points ${v > 0 ? 'above' : 'under'} the day's fair price.`);
       return out.join(' ');
     }
     /* everything about one spot (the reader) */
@@ -115,5 +117,5 @@
       return { ...b, end: e, near: n, gap: n ? n.px - b.c : 0, vwap: this.vwap(e), plans: this.plans(e) };
     }
   }
-  Object.assign(G, { Day, EST, SESS, fmt, clock, date, pts, cap });
+  Object.assign(G, { Day, EST, SESS, fmt, clock, date, pts, cap, the });
 })(typeof window !== 'undefined' ? (window.Dial = window.Dial || {}) : (globalThis.Dial = globalThis.Dial || {}));
