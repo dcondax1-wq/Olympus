@@ -237,36 +237,70 @@ export function odds(txt) {
   const p = /(\d+) in 100 to get there by Jan 31 in a 2026-like market, (\d+) in 100 in a 2021-25-like/.exec(txt || ''), l = /lost first: (\d+) and (\d+) in 100/.exec(txt || '');
   return p && l ? { paid: [p[1], p[2]], lost: [l[1], l[2]] } : null;
 }
-function ring(x, w, h, t) {
-  if (!X) return;
+/* The ring is drawn only when something changes (the entrance, the slider, a new size); at rest the canvas stands still and one small light breathes in CSS.
+   The costly soft light is painted once (`lamp`), then only copied. */
+function geo(w, h) {
   const W = w / h >= 0.8 ? h * COIN.ar : Math.max(w, h * COIN.ar);   // whole picture on a wide screen, else it covers the hero (money-hs.css does the same)
-  const cx = w / 2, cy = COIN.cy * W, R = COIN.r * W, fl = COIN.floor * W, r = R * 1.02, gap = 0.24, a0 = Math.PI / 2 + gap, span = Math.PI * 2 - gap * 2;
-  const at = (k) => a0 + span * k, p = (k, q = r) => [cx + Math.cos(at(k)) * q, cy + Math.sin(at(k)) * q], now = frac(X.now) * lit;
-  const arc = (k0, k1, lw, st) => { x.beginPath(); x.arc(cx, cy, r, at(k0), at(k1)); x.lineWidth = lw; x.strokeStyle = st; x.stroke(); };
-  const light = (a) => { x.globalCompositeOperation = 'lighter'; x.lineCap = 'round';
-    if (now > 0) for (const [lw, c, o] of GLOW) arc(0, now, lw, `rgba(${c},${o * a})`);
-    x.globalCompositeOperation = 'source-over'; };
-  /* on the glass, upside down, fading out */
-  x.save(); x.beginPath(); x.rect(0, fl, w, h - fl); x.clip(); x.translate(0, 2 * fl); x.scale(1, -1); arc(0, 1, 1.2, 'rgba(210,214,235,.10)'); light(.3); x.restore();
-  x.save(); x.globalCompositeOperation = 'destination-out'; const g = x.createLinearGradient(0, fl, 0, fl + R * 1.5); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,1)'); x.fillStyle = g; x.fillRect(0, fl, w, h - fl); x.restore();
-  /* the way still to go: a hairline, one bead for every week at the slider's pace */
-  x.lineCap = 'round'; arc(0, 1, 1.4, 'rgba(210,214,235,.30)');
-  if (wk > 0 && X.togo > 0) for (let i = 1, n = Math.ceil(X.togo / wk); i <= n; i++) {
-    const last = i === n, [bx, by] = p(frac(Math.min(X.goal, X.now + wk * i))); x.beginPath(); x.arc(bx, by, last ? 4 : 2.3, 0, 7); x.fillStyle = last ? '#fff' : `rgba(222,212,255,${.6 + .4 * hold})`; x.fill(); }
+  const cx = w / 2, cy = COIN.cy * W, R = COIN.r * W, fl = COIN.floor * W, r = R * 1.02, gap = 0.24, a0 = Math.PI / 2 + gap, span = Math.PI * 2 - gap * 2, at = (k) => a0 + span * k;
+  const x0 = Math.max(0, Math.floor(cx - r - 26)), y0 = Math.max(0, Math.floor(cy - r - 26));
+  return { cx, cy, R, fl, r, at, p: (k) => [cx + Math.cos(at(k)) * r, cy + Math.sin(at(k)) * r], x0, y0, w: Math.ceil(Math.min(w, cx + r + 26)) - x0, h: Math.ceil(Math.min(h, fl + R * 1.5)) - y0 };
+}
+const arc = (x, g, k0, k1, lw, st) => { x.beginPath(); x.arc(g.cx, g.cy, g.r, g.at(k0), g.at(k1)); x.lineWidth = lw; x.strokeStyle = st; x.stroke(); };
+/** the light at rest: the lit arc and its reflection on the glass */
+function lamp(x, g) {
+  const now = frac(X.now), light = (a) => { x.globalCompositeOperation = 'lighter'; x.lineCap = 'round'; if (now > 0) for (const [lw, c, o] of GLOW) arc(x, g, 0, now, lw, `rgba(${c},${o * a})`); x.globalCompositeOperation = 'source-over'; };
+  const X0 = g.x0, W = g.w, H = g.y0 + g.h - g.fl;
+  x.save(); x.beginPath(); x.rect(X0, g.fl, W, H); x.clip(); x.translate(0, 2 * g.fl); x.scale(1, -1); arc(x, g, 0, 1, 1.2, 'rgba(210,214,235,.10)'); light(.3); x.restore();
+  x.save(); x.globalCompositeOperation = 'destination-out'; const f = x.createLinearGradient(0, g.fl, 0, g.fl + g.R * 1.5); f.addColorStop(0, 'rgba(0,0,0,0)'); f.addColorStop(1, 'rgba(0,0,0,1)'); x.fillStyle = f; x.fillRect(X0, g.fl, W, H); x.restore();
   light(1);
-  if (now > 0) {                                                   // its light falls on the coin's own metal, softer toward the middle
-    x.save(); x.beginPath(); x.arc(cx, cy, R, 0, 7); x.clip(); x.globalCompositeOperation = 'lighter'; x.lineCap = 'round';
-    for (let i = 0; i < 14; i++) arc(0, now, R * (1.1 - i * .078), `rgba(132,74,255,${.008 + .0021 * i})`); x.restore();
+}
+/** its light on the coin's own metal, softer toward the middle */
+function spill(x, g) {
+  const now = frac(X.now);
+  if (now > 0) {
+    x.save(); x.beginPath(); x.arc(g.cx, g.cy, g.R, 0, 7); x.clip(); x.globalCompositeOperation = 'lighter'; x.lineCap = 'round';
+    for (let i = 0; i < 14; i++) arc(x, g, 0, now, g.R * (1.1 - i * .078), `rgba(132,74,255,${.008 + .0021 * i})`); x.restore();
   }
-  const [hx, hy] = p(now), br = 1 + .12 * Math.sin(t * 1.6), gl = x.createRadialGradient(hx, hy, 0, hx, hy, 22 * br);
-  gl.addColorStop(0, 'rgba(214,190,255,.85)'); gl.addColorStop(.3, 'rgba(160,104,255,.32)'); gl.addColorStop(1, 'rgba(120,60,255,0)');
-  x.globalCompositeOperation = 'lighter'; x.fillStyle = gl; x.beginPath(); x.arc(hx, hy, 22 * br, 0, 7); x.fill(); x.globalCompositeOperation = 'source-over';
-  x.fillStyle = '#fff'; x.beginPath(); x.arc(hx, hy, 3.6, 0, 7); x.fill();
 }
 let held = false;
-const VIEW = HS ? HS.view($('coin'), { still: 'assets/hs-money-coin.webp', loop: 'assets/hs-money-coin.mp4', draw: (x, w, h, t, dt) => {
-  if (X && lit < 1 && !HS.held()) lit = Math.min(1, lit + dt / 1.1); hold += ((held ? 1 : 0) - hold) * Math.min(1, dt * 9);
-  const k = lit; lit = 1 - Math.pow(1 - k, 3); ring(x, w, h, t); lit = k; } }) : { redraw() {} };
+const VIEW = (() => {
+  const box = $('coin'); if (!HS || !box) return { redraw() {} };
+  HS.view(box, { still: 'assets/hs-money-coin.webp', loop: 'assets/hs-money-coin.mp4' });
+  const c = el('canvas', 'mo-ring'), tip = el('i', 'mo-tip'), mk = () => { const q = document.createElement('canvas'); return [q, q.getContext('2d')]; }, A = mk(), B = mk(), x = c.getContext('2d'); tip.hidden = true; box.append(c, tip);
+  { const [q, o] = mk(), n = q.width = q.height = 148, f = o.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n / 2); f.addColorStop(0, 'rgba(214,190,255,.85)'); f.addColorStop(.3, 'rgba(160,104,255,.32)'); f.addColorStop(1, 'rgba(120,60,255,0)'); o.fillStyle = f; o.fillRect(0, 0, n, n); tip.append(q); }   // the halo at the tip
+  let g = null, d = 1, key = '', one = false, raf = 0, last = 0, dirty = true;
+  const fresh = () => { const k = `${c.width}x${c.height}:${X.now}/${X.goal}`; if (k === key && !(one && lit < 1)) return; key = k; one = false; for (const [[q, o], f] of [[A, lamp], [B, spill]]) { q.width = c.width; q.height = c.height; o.setTransform(d, 0, 0, d, -g.x0 * d, -g.y0 * d); f(o, g); } };
+  function paint() {
+    if (!X || !g || !(g.w > 0 && g.h > 0)) return; fresh();
+    const k = 1 - Math.pow(1 - lit, 3), now = frac(X.now) * k, blit = (q) => { x.globalCompositeOperation = 'lighter'; x.drawImage(q[0], g.x0, g.y0, g.w, g.h); x.globalCompositeOperation = 'source-over'; };
+    x.clearRect(g.x0, g.y0, g.w, g.h);
+    /* the way still to go: a hairline, one bead for every week at the slider's pace */
+    x.lineCap = 'round'; arc(x, g, 0, 1, 1.4, 'rgba(210,214,235,.30)');
+    if (wk > 0 && X.togo > 0) for (let i = 1, n = Math.ceil(X.togo / wk); i <= n; i++) {
+      const end = i === n, [bx, by] = g.p(frac(Math.min(X.goal, X.now + wk * i))); x.beginPath(); x.arc(bx, by, end ? 4 : 2.3, 0, 7); x.fillStyle = end ? '#fff' : `rgba(222,212,255,${.6 + .4 * hold})`; x.fill(); }
+    if (k >= 1 && !one) { const o = A[1]; o.globalCompositeOperation = 'lighter'; o.drawImage(B[0], g.x0, g.y0, g.w, g.h); o.globalCompositeOperation = 'source-over'; one = true; }   // the entrance is over: one layer from here on
+    if (k >= 1) blit(A);
+    else if (now > 0) for (const up of [true, false]) {             // the entrance: the finished light, uncovered as far as the tip has come (above the glass, then its mirror)
+      x.save(); x.beginPath(); x.rect(g.x0, up ? g.y0 : g.fl, g.w, up ? g.fl - g.y0 : g.y0 + g.h - g.fl); x.clip();
+      const L = g.r * 3, a = g.at(0) - .22, b = g.at(now); x.beginPath(); x.moveTo(g.cx, up ? g.cy : 2 * g.fl - g.cy); if (up) x.arc(g.cx, g.cy, L, a, b); else x.arc(g.cx, 2 * g.fl - g.cy, L, -a, -b, true); x.closePath(); x.clip(); blit(A); x.restore(); }
+    if (!one) { x.globalAlpha = k; blit(B); x.globalAlpha = 1; }
+    const [hx, hy] = g.p(now); tip.style.transform = `translate(${hx.toFixed(2)}px,${hy.toFixed(2)}px)`; tip.hidden = false;
+  }
+  function size() {
+    const r = box.offsetWidth, h = box.offsetHeight; if (!r || !h) return; g = geo(r, h); d = Math.min(3, window.devicePixelRatio || 1);
+    c.style.cssText = `left:${g.x0}px;top:${g.y0}px;width:${g.w}px;height:${g.h}px`; c.width = Math.round(g.w * d); c.height = Math.round(g.h * d); x.setTransform(d, 0, 0, d, -g.x0 * d, -g.y0 * d); key = ''; paint();
+  }
+  const busy = () => X && (dirty || lit < 1 || Math.abs((held ? 1 : 0) - hold) > .01);
+  function step(n) {
+    raf = 0; const dt = last ? Math.min(.05, (n - last) / 1000) : 0; last = n; dirty = false;
+    if (lit < 1) lit = Math.min(1, lit + dt / 1.1); const to = held ? 1 : 0; hold += (to - hold) * Math.min(1, dt * 9); if (Math.abs(to - hold) <= .01) hold = to;
+    paint(); go();
+  }
+  function go() { if (raf) return; if (!busy() || HS.held()) { last = 0; return; } raf = requestAnimationFrame(step); }
+  size(); try { new ResizeObserver(size).observe(box); } catch (e) { window.addEventListener('resize', size); }
+  try { new MutationObserver(go).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] }); } catch (e) { /* */ } document.addEventListener('visibilitychange', go);
+  return { redraw() { dirty = true; if (HS.held()) paint(); else go(); } };
+})();
 
 /** the nearest last day without a trade and how many accounts share it (nq/week_review.json, this week's clock, `hard` only) */
 export function lastDay(w, t) {
@@ -318,6 +352,6 @@ function slider(name, t) {
   $('odds').hidden = !O;
   S.oninput = put; put();
 }
-for (const [e, v] of [['pointerdown', true], ['pointerup', false], ['pointercancel', false]]) $('wk').addEventListener(e, () => { held = v; });
+for (const [e, v] of [['pointerdown', true], ['pointerup', false], ['pointercancel', false]]) $('wk').addEventListener(e, () => { held = v; VIEW.redraw(); });
 const get = (p) => fetch(ROOT + p, { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 Promise.all([get('business/goals.json'), get('nq/week_review.json')]).then(([g, w]) => { G = g; CLK = w; road(); });

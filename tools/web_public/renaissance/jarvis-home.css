@@ -10,7 +10,6 @@ html[data-hs="jarvis"], html[data-hs="jarvis"] body { background: var(--hs-bg); 
 [data-hs="jarvis"] .hs-hero::after { height: 50%; background: linear-gradient(to bottom, transparent, rgba(0, 0, 0, .84) 56%, #000); }
 html[data-hs="jarvis"][data-scheme="light"] .hs-hero { border-radius: 0 0 28px 28px; }   /* a white page: his black world ends on a clean edge, never in a grey fade */
 html[data-hs="jarvis"][data-scheme="light"] .hs-hero::after { height: 50%; background: linear-gradient(to bottom, transparent, rgba(0, 0, 0, .84) 56%, #000); }
-[data-hs="jarvis"] .hs .jme { width: 44px; height: 44px; margin-right: -6px; border-radius: 22px; text-align: center; font-weight: 600; font-size: 15px; color: #F5F7FB; }
 [data-hs="jarvis"] .hs-line { min-height: 1.1em; }
 [data-hs="jarvis"] .jcore-s { transition: color .2s linear; }
 [data-hs="jarvis"] .jcore:not([data-state="idle"]) .jcore-s { color: #9CC4FF; }

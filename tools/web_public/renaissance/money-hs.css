@@ -14,6 +14,14 @@ html[data-hs="money"] .hs-view { container-type: size; transform-origin: 50% 0; 
 @media (max-aspect-ratio: 8 / 10) { html[data-hs="money"].oly-intro-on .hs-view { transform: translateY(calc(48.6svh - 78.1vw)) scale(1.55); } }
 html[data-hs="money"] .hs-view > :is(img, video) { object-position: 50% 0; }
 @container (min-aspect-ratio: 8 / 10) { html[data-hs="money"] .hs-view > :is(img, video) { object-fit: contain; } }
+/* the ring (money.js): a canvas its own size, still at rest; the light at its tip breathes on its own */
+html[data-hs="money"] .hs-view > .mo-ring { inset: auto; object-fit: fill; }
+html[data-hs="money"] .hs-view > .mo-tip { inset: 0 auto auto 0; width: 0; height: 0; overflow: visible; }
+.mo-tip canvas { position: absolute; left: -24.6px; top: -24.6px; width: 49.2px; height: 49.2px; animation: mo-breath 1.963s ease-in-out infinite alternate; }
+.mo-tip::after { content: ""; position: absolute; border-radius: 50%; inset: -3.6px; width: 7.2px; height: 7.2px; background: #fff; }
+@keyframes mo-breath { from { transform: scale(.786); } to { transform: scale(1); } }
+html.oly-intro-on .mo-tip canvas { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .mo-tip canvas { animation: none; transform: scale(.894); } }
 html[data-hs="money"] .hs-view::after { content: ""; position: absolute; inset: 60% 0 0; height: auto; background: linear-gradient(to bottom, transparent, rgba(0,0,0,.62) 34%, rgba(0,0,0,.72)); }
 html[data-hs="money"] .hs-num { font-size: clamp(44px, 14.4vw, 66px); white-space: nowrap; }
 

@@ -27,13 +27,13 @@ const audit = () => { const o = { small: [], taps: [], boxes: 0, side: document.
   o.small = [...new Set(o.small)].slice(0, 6); o.taps = [...new Set(o.taps)].slice(0, 6); o.height = document.documentElement.scrollHeight; return o; };
 // what a finger does on each page to show its new thing: drag [selector, from x, to x (0..1 of the element), y (0..1)] or tap a selector
 const DEMO = { trading: { drag: ['#nqLine', .92, .3, .5] }, data: { drag: ['#dtView', .25, .8, .5] }, planner: { drag: ['#dwDrag', .45, .8, .6] }, money: { drag: ['#wk', .17, .55, .5] },
-  jarvis: { tap: '#briefBtn,[data-brief],.jb-go' }, agency: { drag: ['.ab-card,#ab-deck', .3, 1.1, .5] }, personal: { drag: ['#pWeek', .1, .9, .5] }, 'home-b': { drag: ['main', .85, .1, .45] }, 'home-c': { drag: ['#view', .14, .8, .75] } };
+  jarvis: { tap: '#brief' }, agency: { drag: ['.ab-card,#ab-deck', .3, 1.1, .5] }, personal: { drag: ['#pWeek', .1, .9, .5] }, 'home-b': { drag: ['main', .85, .1, .45] }, 'home-c': { drag: ['#view', .14, .8, .75] } };
 async function demo(P, cx, pg, t0, marks) {
   const c = await cx.newCDPSession(P), pt = (x, y) => [{ x: Math.round(x), y: Math.round(y) }], touch = (type, x, y) => c.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : pt(x, y) });
   await P.evaluate(() => { const d = document.createElement('div'); d.style.cssText = 'position:fixed;left:-60px;top:0;width:44px;height:44px;margin:-22px;border-radius:50%;background:rgba(255,255,255,.35);box-shadow:0 0 0 1.5px rgba(255,255,255,.7);z-index:2147483647;pointer-events:none;opacity:0;transition:opacity .15s';
     document.documentElement.append(d); const m = e => { const t = e.touches[0]; if (t) { d.style.left = t.clientX + 'px'; d.style.top = t.clientY + 'px'; d.style.opacity = 1; } else d.style.opacity = 0; }; ['touchstart', 'touchmove', 'touchend', 'touchcancel'].forEach(n => addEventListener(n, m, { capture: true, passive: true })); });
-  await P.waitForFunction(() => document.documentElement.classList.contains('oly-intro-on'), null, { timeout: 4000 }).catch(() => 0);
-  await P.waitForFunction(() => !document.documentElement.classList.contains('oly-intro-on'), null, { timeout: 15000 }).catch(() => console.log(pg, 'film did not end'));
+  await P.waitForFunction(() => /oly-intro-on|forge-on/.test(document.documentElement.className), null, { timeout: 4000 }).catch(() => 0);
+  await P.waitForFunction(() => !/oly-intro-on|forge-on/.test(document.documentElement.className), null, { timeout: 25000 }).catch(() => console.log(pg, 'film did not end'));
   marks.end = (Date.now() - t0) / 1000; await P.waitForTimeout(1200);
   const swipe = async (x0, y0, x1, y1, n, keep) => { await touch('touchStart', x0, y0); for (let i = 1; i <= n; i++) { const k = i / n, e = k * k * (3 - 2 * k); await touch('touchMove', x0 + (x1 - x0) * e, y0 + (y1 - y0) * e); await P.waitForTimeout(25); } await P.waitForTimeout(keep || 0); await touch('touchEnd'); };
   const d = DEMO[pg] || {}, sel = d.tap || (d.drag && d.drag[0]), el = sel && P.locator(sel).first(); let used = false;
