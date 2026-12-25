@@ -21,7 +21,8 @@
 
 import { createConnect, parseWhen, stamp, ago, usd as usdc, sayOf, dname, etParts, addDays } from './connect.js?v=7';
 import { createNow, safe, sentences, accountsIn, needs, oddsOf } from './now.js?v=3';
-import { createFacts } from './reach-facts.js?v=1';
+import { createFacts, RAPID25 } from './reach-facts.js?v=1';
+import { createKnow, fits } from './know.js?v=1';
 
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 const obj = (x) => (isObj(x) ? x : {});
@@ -823,7 +824,7 @@ export function createReachPack(opts) {
       else { const o1 = OPEN_RX.exec(n), h = pageIn(n) || (o1 ? pageIn(o1[o1.length - 1], true) : null); r = h ? (id === 'r_open' ? open(h.page, h.page.id === 'today' && !/ (today|daily|my day) /.test(n)) : await readJob(h.page, text)) : null; }
     } catch (_) { r = null; }
     if (!r) return null;
-    const { result, page, ...reply } = r; return reply;
+    const { result, page, ...reply } = r; return id.startsWith('x_') && fits(text, { ...reply, src: 'reach' }) !== true ? null : reply;      // the wrong kind of answer is no answer
   }
 
   /* ---------------------------------------------------------------------------------------------- the model's tools */
@@ -845,6 +846,15 @@ export function createReachPack(opts) {
     if (!r) return { result: { error: DEFS.some((d) => d.name === name) ? 'could not read it right now' : 'no such tool' } };
     return r;
   }
-  return { id: 'reach', defs: DEFS, pick, run, match, ask, read, search: (q) => search(q), whatsNew, PAGES };
+  /* know.js: the same facts found by meaning, for wordings no rule above knows */
+  const Q = async (q) => {
+    const m = match(q); if (m) { const a = await ask(q); if (a && a.text && !a.nodata) return { text: a.text, from: a.from, page: null, links: a.links, private: a.private }; }
+    for (const M of [Now, Con]) { const a = await M.ask(q); if (a && a.text && !a.nodata && !a.private) return { text: a.text, from: a.from, links: a.links, private: quotesPlan(a.text) }; }
+    if (typeof o.more === 'function') { const a = await o.more(q); if (a && a.text && !a.nodata && !a.private) return { text: a.text, from: a.from, links: a.links }; }
+    return null;
+  };
+  const know = createKnow({ get, world, weeks, Q, usd, usd2, n0, dn, plural, first, needs, oddsOf, day, addDays, acctSrc, from, RAPID25,
+    reply: (id, r) => { const p = r.page && BY.get(r.page); return rep(id, r.text, { from: words1(r.from || '', 200), private: !!r.private, links: p ? [link(p.href, 'Open ' + p.name)] : arr(r.links).slice(0, 3), steps: p ? [`Read ${p.name}`] : [] }); } });
+  return { id: 'reach', defs: DEFS, pick, run, match, ask, read, search: (q) => search(q), whatsNew, PAGES, know, fits };
 }
 export default createReachPack;
