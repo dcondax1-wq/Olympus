@@ -88,3 +88,22 @@ html[data-hs][data-scheme="light"] .hs-hero::after { height: 16%; }
 .hs-quiet { font: 400 14px/1.4 var(--hs-font); color: var(--hs-ink2); }
 .hs :focus-visible { outline: 2px solid var(--hs-acc); outline-offset: 3px; border-radius: 10px; }
 @media (prefers-reduced-motion: reduce) { .hs * { transition: none !important; } }
+
+/* CAPTAIN 12-25 09:20 ET: what every page shares, whatever older css it still loads */
+/* film -> page without a jump: <div class="hs-view" data-film style="--hs-lift:-110px">. The picture is the film's whole last frame (402 x 874), it
+   sits exactly where the film left it while the film is on, then glides up by --hs-lift so the subject clears the words. */
+.hs-view[data-film] { inset: 0 0 auto; height: 100svh; min-height: 720px; transform: translateY(var(--hs-lift, 0px)); transition: transform .8s var(--hs-ease); }
+html.oly-intro-on .hs-view[data-film], html.forge-on .hs-view[data-film] { transform: none; }
+/* the theme button sits over a dark picture in both modes */
+.hs-top { gap: 4px; --thm-ink: #F5F7FB; --thm-line: transparent; --thm-bg: rgba(10, 14, 22, .42); }
+/* one tab bar: same height, type and colours on all pages; only the accent of the current tab changes */
+html[data-hs] body nav:is(.tabbar, .oc-tabbar) { background: rgba(0, 0, 0, .9) !important; border-top: 1px solid var(--hs-line) !important; padding: 6px 8px calc(env(safe-area-inset-bottom, 0px) + 6px) !important; }
+html[data-hs][data-scheme="light"] body nav:is(.tabbar, .oc-tabbar) { background: rgba(255, 255, 255, .94) !important; }
+html[data-hs] body nav:is(.tabbar, .oc-tabbar) a { height: 52px !important; font: 500 13px/1.1 var(--hs-font) !important; letter-spacing: -.01em; color: var(--hs-ink2) !important; }
+html[data-hs] body nav:is(.tabbar, .oc-tabbar) a[aria-current="page"] { color: var(--hs-acc) !important; font-weight: 600 !important; }
+html[data-hs] body nav:is(.tabbar, .oc-tabbar) .dot { background: currentColor !important; }
+html[data-hs], html[data-hs] body { background: var(--hs-bg) !important; }
+@media (min-width: 900px) { html[data-hs] body nav:is(.tabbar, .oc-tabbar) { border: 1px solid var(--hs-line) !important; padding: 4px 8px !important; } }
+@media (prefers-reduced-motion: reduce) { .hs-view[data-film] { transition: none; } }
+/* words in the open sky above the picture (Planner, Trading): the same start line on every page that does it */
+.hs-say[data-top] { top: calc(env(safe-area-inset-top, 0px) + 72px); bottom: auto; }
