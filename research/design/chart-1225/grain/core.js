@@ -119,7 +119,7 @@
       if (T < B.t + 300) {
         live = true; h = l = o; const s = Math.floor(T - B.t);
         for (let k = 0; k <= s; k++) { const p = D.path.p[b * 300 + k]; if (p > h) h = p; if (p < l) l = p; }
-        c = D.path.at(T); h = Math.max(h, c); l = Math.min(l, c); f = (T - B.t) / 300;
+        const q = v => Math.round(v * 4) / 4; c = D.path.at(T); h = q(Math.max(h, c)); l = q(Math.min(l, c)); c = q(c); f = (T - B.t) / 300;
       }
       for (const x of B.cells) { buy += x[1]; sell += x[2]; }
       const k = Math.floor(B.t / w) * w; let G = out[out.length - 1];
@@ -152,7 +152,7 @@
   function slot(g, c, K, m, H) {
     const j = F(g, K) - F(c, K), col = Math.floor(j / m), r = j - col * m, p = pitch(H, m);
     const rr = (r % 2 ? -(r + 1) / 2 : r / 2) + (m % 2 ? 0 : .5);
-    return { rep: isRep(g, K), j, dx: (col + .5) * p * HEX, dy: rr * p + (col % 2 ? -p / 4 : p / 4), p };
+    return { rep: isRep(g, K), j, dx: (col + .5) * p * HEX, dy: rr * p + (m === 1 ? 0 : col % 2 ? -p / 4 : p / 4), p };
   }
 
   /* a plan as it stands at time T. Waiting plans have no real entry yet: they use the usual stop from history, and say so */

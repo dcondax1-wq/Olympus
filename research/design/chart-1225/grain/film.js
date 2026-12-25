@@ -1,0 +1,6 @@
+/* node film.js <out dir> <seconds,...> : frames of the story at exact times (30 steps a second, no real-time clock). */
+const { chromium } = require('playwright'), path = require('path'); const [out, list, q] = process.argv.slice(2);
+(async () => { const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }); const p = await b.newPage({ viewport: { width: 402, height: 874 }, deviceScaleFactor: 2 }); p.on('pageerror', e => console.log('ERR', e.message));
+  await p.goto('file://' + path.resolve(__dirname, 'index.html') + '?s=calm'); await p.waitForTimeout(300); await p.evaluate(() => { look.freeze(true); look.story(); }); let t = 0;
+  for (const s of list.split(',').map(Number)) { const info = await p.evaluate(n => { for (let i = 0; i < n; i++) look.step(1 / 30, false); look.render(); look.finish(); return [look.S.T - look.day().t0 + 34200, look.S.speed]; }, Math.round((s - t) * 30)); t = s; console.log(s, Math.floor(info[0] / 3600) + ':' + String(Math.floor(info[0] % 3600 / 60)).padStart(2, '0'), info[1].toFixed(0)); await p.screenshot({ path: `${out}/f${String(s).padStart(5, '0')}.png` }); }
+  await b.close(); })();

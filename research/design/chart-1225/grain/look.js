@@ -6,7 +6,7 @@
   const fmt = (p, d = 2) => p.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
   const usd = v => '$' + fmt(v, v % 1 ? 2 : 0), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), lerp = (a, b, f) => a + (b - a) * f;
   const ease = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
-  const hm = t => { const d = new Date(t * 1000); return d.getUTCHours() + ':' + String(d.getUTCMinutes()).padStart(2, '0'); };
+  const hm = t => { const d = new Date(t * 1000); return (d.getUTCHours() + 11) % 12 + 1 + ':' + String(d.getUTCMinutes()).padStart(2, '0'); };
   const FONT = getComputedStyle(document.body).fontFamily;
   const R = window.GRAIN_GL($('gl')), ink = $('ink'), g2 = ink.getContext('2d');
   if (!R) { $('say').textContent = 'This phone cannot draw the chart (WebGL 2 is missing).'; return; }
@@ -51,9 +51,9 @@
   const X = t => box.l + (t - S.cam.t) * S.cam.sx, Y = p => box.b - (p - S.cam.p) * S.cam.sy;
   const barPx = () => [wide() ? 44 : 33, wide() ? 70 : 52, wide() ? 160 : 92][S.k];
   function goal(plan) {
-    const w = box.r - box.l, tf = G.TF[S.k] * 60, end = Math.max(S.T, D.t0 + 60); let sx, t;
+    const w = box.r - box.l, tf = G.TF[S.k] * 60, end = Math.min(D.t1, (Math.floor(Math.max(S.T, D.t0) / tf) + 1) * tf); let sx, t;
     if (S.mode === 'day') { const a = Math.floor(D.t0 / tf) * tf, z = Math.ceil(D.t1 / tf) * tf; sx = (w - 10) / (z - a); t = a - 5 / sx; }
-    else { sx = barPx() / tf; const room = plan ? (wide() ? 400 : 122) : (wide() ? 120 : 34); t = Math.max(Math.floor(D.t0 / tf) * tf - 6 / sx, end + room / sx - w / sx); }
+    else { sx = barPx() / tf; const room = plan ? (wide() ? 460 : 122) : (wide() ? 90 : 12); sx *= clamp((w - room - 12) / ((end - Math.floor(D.t0 / tf) * tf) * sx), 1, wide() ? 2.1 : 1.9); t = Math.max(Math.floor(D.t0 / tf) * tf - 6 / sx, end + room / sx - w / sx); }
     let lo = 1e9, hi = -1e9; const t1 = t + w / sx;
     for (const b of S.bars) if (b.t + tf > t && b.t < t1) { lo = Math.min(lo, b.l); hi = Math.max(hi, b.h); }
     if (lo > hi) lo = hi = S.price;
@@ -61,18 +61,19 @@
     const h = box.b - box.t, span = Math.max(70, hi - lo), c = (hi + lo) / 2, sy = (h - 52) / span; return { t, sx, sy, p: c - (h / 2 - 8) / sy };
   }
   function moveCam(dt, plan, snap) {
-    if (S.manual && S.cam) return; const q = goal(plan); if (!S.cam || snap) { S.cam = q; return; }
-    const f = 1 - Math.exp(-dt * 3.4), c = S.cam, r = t => t.t + (box.r - box.l) / t.sx, rr = lerp(r(c), r(q), 1 - Math.exp(-dt * 6)); c.sx = Math.exp(lerp(Math.log(c.sx), Math.log(q.sx), f)); c.t = rr - (box.r - box.l) / c.sx;
+    if (S.manual && S.cam) { S.aim = null; return; } const q = S.aim = goal(plan); if (!S.cam || snap) { S.cam = q; return; }
+    const hurry = S.story && S.story.i === 1 ? 8 : 3.4 + S.speed / 110, f = 1 - Math.exp(-dt * hurry),   /* keeps up when the day runs fast */
+      c = S.cam, r = t => t.t + (box.r - box.l) / t.sx, rr = lerp(r(c), r(q), 1 - Math.exp(-dt * 6)); c.sx = Math.exp(lerp(Math.log(c.sx), Math.log(q.sx), f)); c.t = rr - (box.r - box.l) / c.sx;
     const top = lerp(c.p + (box.b - box.t) / c.sy, q.p + (box.b - box.t) / q.sy, f); c.p = lerp(c.p, q.p, f); c.sy = (box.b - box.t) / (top - c.p);
   }
 
   /* ---- packing: the finest speck that still reads, moved to in one smooth flight */
   function pack(dt, snap) {
-    const tf = G.TF[S.k] * 60, bw = tf * S.cam.sx, H = D.day.bucket * S.cam.sy, body = bodyW(bw), gap = body / 2 + (bw > 14 ? 1.6 : .6), half = Math.max(1, bw / 2 - gap - (bw > 14 ? 1.5 : .3));
-    const seen = []; const a = Math.floor(S.cam.t / tf), z = Math.floor(Math.min(S.cam.t + (box.r - box.l) / S.cam.sx, S.T + 1) / tf); for (const [k, v] of D.cellAll[S.k]) if (k >= a && k <= z) seen.push(...v); seen.sort((p, q) => p - q); const mx = seen.length ? seen[Math.floor((seen.length - 1) * .9)] : 1;   // nine steps in ten fit side by side; the heaviest pack tighter and glow
-    const smin = 2.5 / Math.min(2, dpr) * (dpr < 1.5 ? .8 : 1); S.gap = gap; S.maxN = mx; 
+    const A = S.aim || S.cam, tf = G.TF[S.k] * 60, bw = tf * A.sx, H = D.day.bucket * A.sy, room = bw < 26 ? 1 + (26 - bw) / 7 : 1, body = bodyW(bw), gap = body / 2 + (bw > 14 ? 1.6 : .6), half = Math.max(1, bw / 2 - gap - (bw > 14 ? 1.5 : .3));
+    const a = Math.floor(A.t / tf), z = Math.floor(Math.min(A.t + (box.r - box.l) / A.sx, S.T + 1) / tf); const ck = [D.day.day, S.k, a, z].join(); if (S.seenK !== ck) { S.seenK = ck; S.seen = []; for (const [k, v] of D.cellAll[S.k]) if (k >= a && k <= z) S.seen.push(...v); S.seen.sort((p, q) => p - q); } const seen = S.seen, mx = seen.length ? seen[Math.floor((seen.length - 1) * .8)] : 1;   // four steps in five fit side by side; the heaviest pack tighter and glow
+    const smin = Math.min(2.3 / Math.min(2, dpr) * (dpr < 1.5 ? .75 : 1), Math.max(.8, H * .62)); S.gap = bodyW(tf * S.cam.sx) / 2 + (tf * S.cam.sx > 14 ? 1.6 : .6); S.maxN = mx; 
     if (mix < 1) { mix = Math.min(1, mix + dt / mixDur); if (mix >= 1) Object.assign(LA, LB); if (!snap) return shade(dt); }
-    const changed = LB.k !== S.k, ok = !changed && G.fits(LB, H, half, mx, smin), P = G.choosePack(H, half * .985, mx, D.atom, smin);
+    const changed = LB.k !== S.k, ok = !changed && G.fits(LB, H, half * room, mx, smin), P = G.choosePack(H, half * room * .985, mx, D.atom, smin);
     if (changed || !ok || P.K < LB.K * .55) if (changed || P.K !== LB.K || P.m !== LB.m) { Object.assign(LA, LB); Object.assign(LB, P, { k: S.k }); mix = snap || still ? 1 : 0; mixDur = changed ? 1.25 : .55; if (mix) Object.assign(LA, LB); }
     shade(snap ? 9 : dt);
   }
@@ -100,9 +101,9 @@
     for (const id in anim) if (!live.has(id)) { anim[id].alpha -= dt * 2.2; if (anim[id].alpha <= 0) delete anim[id]; }
   }
   function mockUniforms(a) {
-    const o = a.o, ended = o.since !== undefined && o.since >= 0 && o.state !== 'on', bx = [box.l, box.t, box.r, box.b], xNow = X(S.T), xE = o.exact ? X(o.m.tOn) : xNow + (wide() ? 90 : 34), nowR = barC(S.T) + G.TF[S.k] * 30 * S.cam.sx + 5;
+    const o = a.o, ended = o.since !== undefined && o.since >= 0 && o.state !== 'on', bx = [box.l, box.t, box.r, box.b], xNow = X(S.T), xE = o.exact ? X(o.m.tOn) : xNow + (wide() ? 90 : 28), nowR = barC(S.T) + G.TF[S.k] * 30 * S.cam.sx + 5;
     const run = o.exact ? clamp(o.dr * (G.extreme(D, o.m.tOn, S.T, -o.dr) - o.entry) / (o.dr * (o.target - o.entry)), 0, 1) : 0; a.run = run;
-    const c = barC(S.T), xr = Math.max(xE + 60, Math.min(box.r - 3, box.r)); a.xE = xE; a.xR = xr; a.lx = o.exact ? Math.min(nowR, xr - 56) : Math.max(xE, Math.min(nowR, xr - 60)); a.fade = a.alpha * (ended ? 1 - ease(o.state === 'won' ? o.since / 110 : o.since / GONE) : 1);
+    const c = barC(S.T), xr = Math.max(xE + 60, Math.min(box.r - 3, wide() ? Math.max(nowR, xE) + 400 : box.r)); a.xE = xE; a.xR = xr; a.lx = o.exact ? Math.min(nowR, xr - 56) : Math.max(xE, Math.min(nowR, xr - 60)); a.fade = a.alpha * (ended ? 1 - ease(o.state === 'won' ? o.since / 110 : o.since / GONE) : 1);
     return { uDraw: a.draw, uAlpha: a.alpha, uClock: S.clock, uRun: run, uWin: o.state === 'won' ? ease(o.since / 110) : 0, uGone: ended ? (o.state === 'won' ? clamp((o.since - HOLD) / GONE, 0, 1) : clamp(o.since / GONE, 0, 1)) : 0,
       uZone: a.zone, uHot: o.near || 0, uWonShare: H0.won / H0.n, uFrom: a.from, uX: [c + 4, xE, xr, o.dr], uY: [Y(o.level), Y(a.x), Y(a.e), Y(a.s)], uE: [Y(a.g), Y(S.price)], uRunFrom: o.exact ? [Math.min(nowR, xr - 30), Y(S.price), Math.min(nowR, xr - 56), wide() ? 5 : 3.7] : [xE, Y(a.e), Math.max(xE, Math.min(nowR, xr - 60)), wide() ? 5 : 3.7], uBrain: brainXY, uBox: bx };
   }
@@ -112,9 +113,9 @@
   let said = ''; function say(t, odds, off) { const k = t + odds + off; if (k === said) return; said = k; $('say').textContent = t; $('odds').textContent = odds; $('off').hidden = !off; }
   const share = Math.round(H0.won / H0.n * 100), ODDS = `Since ${H0.since.slice(0, 4)}: ${H0.n} trades like this, ${share} in 100 won.`;
   function words(o) {
-    if (!o) { const e = S.T >= D.t1 - 1, noon = D.t0 - 34200 + 43200; say(e ? `${dayName(D.day.day, true)}. The session is over and no plan is open.` : S.T > noon ? 'No plan open. ATLAS only takes this trade before noon.' : 'No plan near the price.', e ? `${fmt(D.total, 0)} contracts recorded, every one of them on the chart.` : '', false); return; }
-    const m = o.m, L = o.dr > 0, lv = fmt(m.level), risk = Math.abs(o.entry - o.stop) * 2, win = risk * 2, act = L ? 'buy' : 'sell', name = m.levelName;
-    if (o.state === 'waiting' || (o.state === 'close' && !o.swept)) say(`If NQ ${L ? 'dips under' : 'pops over'} ${lv} and closes back ${L ? 'above' : 'below'}, ATLAS would ${act}. Usual risk ${usd(risk)}, goal ${usd(win)}.`, `${name[0].toUpperCase() + name.slice(1)}. ${ODDS}`, true);
+    if (!o) { const e = S.T >= D.t1 - 1, noon = D.t0 - 34200 + 43200; say(e ? `${dayName(D.day.day, true)}. The session is over and no plan is open.` : D.day.mock.some(m => m.tOn && S.T > m.tEnd) ? 'No plan open. ATLAS takes one trade a day, and today\'s is done.' : S.T > noon ? 'No plan open. ATLAS only takes this trade before noon.' : 'No plan yet. ATLAS waits for the next level to come close.', e ? `${fmt(D.total, 0)} contracts recorded that session.` : '', false); return; }
+    const m = o.m, L = o.dr > 0, lv = fmt(m.level), risk = Math.abs(o.entry - o.stop) * 2, win = risk * 2, act = L ? 'buy' : 'sell';
+    if (o.state === 'waiting' || (o.state === 'close' && !o.swept)) say(`If NQ ${L ? 'dips under' : 'pops over'} ${lv} and closes back ${L ? 'above' : 'below'}, ATLAS would ${act}. Usual risk ${usd(risk)}, goal ${usd(win)}.`, ODDS, true);
     else if (o.state === 'close') say(`NQ went ${L ? 'under' : 'over'} ${lv}. If it closes back ${L ? 'above' : 'below'} with strength, ATLAS would ${act}. Risk so far ${usd(risk)}, goal ${usd(win)}.`, ODDS, true);
     else if (o.state === 'on') say(`NQ closed back ${L ? 'above' : 'below'} ${lv}. ATLAS would ${act} at ${fmt(o.entry)}. Risk ${usd(m.risk)}, goal ${usd(m.win)}.`, ODDS, true);
     else if (o.state === 'won') say(`Goal reached at ${hm(m.tHit)}. That is ${usd(m.win)} on one micro, ${usd(Math.round(m.rNet * m.risk))} after costs.`, ODDS, true);
@@ -147,13 +148,13 @@
       g2.beginPath(); g2.moveTo(x, Y(b.h)); g2.lineTo(x, a); g2.moveTo(x, z); g2.lineTo(x, Y(b.l)); g2.stroke();
       if (u || w < 3) g2.fillRect(x - w / 2, a, w, h); else { g2.fillStyle = '#05040c'; g2.fillRect(x - w / 2, a, w, h); g2.strokeRect(x - w / 2 + .6, a + .6, w - 1.2, Math.max(.4, h - 1.2)); } }
     // plan words in the drawing
-    if (o0 && anim[o0.m.id]) { const a = anim[o0.m.id], k = clamp((a.draw - .72) / .25, 0, 1) * (o0.state === 'cancelled' ? 0 : o0.state === 'won' ? 1 - clamp((o0.since - HOLD) / GONE, 0, 1) : 1), xr = Math.min(a.xR, box.r) - 6, ex = o0.exact, r = Math.abs(o0.entry - o0.stop) * 2; g2.globalAlpha = k;
-      if (k > 0) { const up1 = o0.dr > 0 ? -1 : 1; text(`Goal ${usd(ex ? o0.m.win : r * 2)}`, xr, Y(a.g) - up1 * 13, '#fff', 600, 'right', 14, 1); text(`Risk ${usd(ex ? o0.m.risk : r)}`, xr, Y(a.s) + up1 * 13, '#dccfff', 600, 'right', 14, 1); if (ex) text(`${o0.dr > 0 ? 'Buy' : 'Sell'} ${fmt(o0.entry)}`, xr, Y(a.e) + (o0.dr > 0 ? -12 : 12), '#e9f8ff', 600, 'right', 13, 1);
+    if (o0 && anim[o0.m.id]) { const a = anim[o0.m.id], k = clamp((a.draw - .72) / .25, 0, 1) * (o0.state === 'cancelled' ? 0 : 1), won = o0.state === 'won', late = won ? 1 - clamp((o0.since - HOLD) / GONE, 0, 1) : 1, soon = won ? 1 - ease(o0.since / 90) : 1, xr = Math.min(a.xR, box.r) - 6, xl = (a.lx || 0) + 7, ex = o0.exact, r = Math.abs(o0.entry - o0.stop) * 2; g2.globalAlpha = k;
+      if (k > 0) { const up1 = o0.dr > 0 ? -1 : 1; g2.globalAlpha = k * late; text(won ? 'Goal reached' : `Goal ${usd(ex ? o0.m.win : r * 2)}`, won ? xr : xl, Y(a.g) + (won ? -up1 : up1) * 13, '#fff', 600, won ? 'right' : 'left', 14, 1); g2.globalAlpha = k * soon; text(`Risk ${usd(ex ? o0.m.risk : r)}`, xl, Y(a.s) + up1 * 13, '#dccfff', 600, 'left', 14, 1); if (ex) text(`${o0.dr > 0 ? 'Buy' : 'Sell'} ${fmt(o0.entry)}`, xr, Y(a.e) + (o0.dr > 0 ? -12 : 12), '#e9f8ff', 600, 'right', 13, 1);
         if (ex) { g2.strokeStyle = 'rgba(235,248,255,.8)'; g2.lineWidth = 1.2; g2.beginPath(); g2.moveTo(a.xE - 4, Y(a.e)); g2.lineTo(a.xR, Y(a.e)); g2.stroke(); } }
       g2.globalAlpha = 1; }
     // now
     const yl = clamp(Y(S.fine), box.t, box.b), xn = clamp(barC(Math.min(S.T, D.t1 - 1)), box.l, box.r); g2.setLineDash([2, 4]); g2.strokeStyle = 'rgba(190,230,255,.5)'; g2.lineWidth = 1; g2.beginPath(); g2.moveTo(xn, sn(yl)); g2.lineTo(box.r, sn(yl)); g2.stroke(); g2.setLineDash([]); g2.restore();
-    if (o0 && o0.exact && o0.state !== 'cancelled') { for (const [p, c, f] of [[o0.target, 'rgba(120,205,255,.24)', '#dff5ff'], [o0.stop, 'rgba(150,110,255,.30)', '#e4d9ff']]) { const y = Y(p); if (y > box.t && y < box.b && Math.abs(y - yl) > 20) pill(fmt(p), y, c, f); } }
+    if (o0 && o0.exact && o0.state !== 'cancelled') { for (const [p, c, f] of [[o0.target, 'rgba(120,205,255,.24)', '#dff5ff'], [o0.stop, 'rgba(150,110,255,.30)', '#e4d9ff']]) { if (o0.state === 'won' && p === o0.stop) continue; const y = Y(p); if (y > box.t && y < box.b && Math.abs(y - yl) > 20) pill(fmt(p), y, c, f); } }
     pill(fmt(S.price), yl, '#c9efff', '#04121c');
     if (S.read) reader();
   }
@@ -194,21 +195,21 @@
       else if (st.i === 1) { const u = ease(st.t / 2.9); S.T = lerp(D.t1, D.t0 + 1, u); if (st.t >= 2.9) { st.i = 2; S.playing = true; } }
     }
     const want = S.playing ? pace(S.T) : 0; S.speed = lerp(S.speed, want, 1 - Math.exp(-dt * 5)); S.fall = Math.max(.01, S.speed * .62);
-    if (S.playing) { S.T += S.speed * dt; if (S.T >= D.t1) { S.T = D.t1; S.playing = false; if (st) { S.story = null; S.mode = 'day'; tf(1); } } playIcon(); }
+    if (S.playing) { S.T += S.speed * dt; if (S.T >= D.t1) { S.T = D.t1; S.playing = false; if (st) { S.story = null; S.mode = 'day'; tf(2); } } playIcon(); }
     S.price = Math.round(D.path.at(S.T) * 4) / 4; S.fine = D.path.at(S.T); S.bars = G.barsAt(D, G.TF[S.k], S.T); if (!S.bars.length) S.bars = [{ t: Math.floor(D.t0 / (G.TF[S.k] * 60)) * G.TF[S.k] * 60, o: S.price, h: S.price, l: S.price, c: S.price, parts: [0], liveBar: 0, live: true }];
     const P = S.P = plans(); moveCam(dt, S.mode === 'follow' ? P[0] : null, snap); pack(dt, snap); animate(P, dt); return P;
   }
   function uniforms() {
     const c = S.cam, k = L => [L.k, L.K, L.m, Math.max(1, bright[L.k])]; let sw = [0, 0, 0, 1], tu = [0, 0, 0, 0];
     for (const m of D.day.mock) if (m.tSwept && S.T >= m.tSwept - S.fall) { const z = m.tReclaim || m.tEnd; if (S.T > z + 400 || (sw[1] && m.tSwept < sw[0] + D.t0)) continue; const dr = m.side === 'long' ? 1 : -1; sw = [m.tSwept - D.t0, Math.max(z, m.tSwept + 300) - D.t0, m.level - D.p0, dr]; tu = m.tReclaim ? [barC(m.tReclaim - 60), Y(D.path.at(m.tReclaim)), clamp((S.T - m.tReclaim) / 95, 0, 1), 1] : tu; }
-    return { uCam: [c.t - D.t0, c.sx, c.p - D.p0, c.sy], uBox: [box.l, box.t, box.r, box.b], uLa: k(LA), uLb: k(LB), uFit: [LA, LB].map(L => Math.max(1, G.TF[L.k] * 30 * c.sx - S.gap - 1.2)), uMix: mix, uT: S.T - D.t0, uFall: S.fall, uBucket: D.day.bucket, uGap: S.gap, uTf0: D.t0 % 3600, uDim: S.P[0] && S.P[0].exact ? .82 : 1, uGrow: 1, uSw: sw, uTurn: tu };
+    return { uCam: [c.t - D.t0, c.sx, c.p - D.p0, c.sy], uBox: [box.l, box.t, box.r, box.b], uLa: k(LA), uLb: k(LB), uFit: [LA, LB].map(L => Math.max(1, G.TF[L.k] * 30 * c.sx - S.gap - 1.2)), uMix: mix, uT: S.T - D.t0, uFall: S.fall, uBucket: D.day.bucket, uGap: S.gap, uTf0: D.t0 % 3600, uDim: S.P[0] && S.P[0].exact ? .9 : 1, uGrow: 1, uSw: sw, uTurn: tu };
   }
   function render() {
     const u = uniforms(), n = D.bars.length, b0 = clamp(Math.floor((S.cam.t - D.t0) / 300) - 14, 0, n), b1 = clamp(Math.ceil((Math.min(S.cam.t + (box.r - box.l) / S.cam.sx, S.T + S.fall) - D.t0) / 300) + 14, b0, n), last = clamp(Math.floor((S.T + S.fall - D.t0) / 300) + 1, 0, n);
     const ms = Object.values(anim).map(mockUniforms); S.range = [D.start[b0], D.start[Math.max(b0, Math.min(b1, last))]]; S.u = u;
     R.draw(D, u, S.range, ms, { uBrain: brainXY, uClock: S.clock, uAlpha: 1, uX: [0, 0, 0, 0], uY: [0, 0, 0, 0], uE: [0, 0], uBox: [0, 0, W, HH] });
     drawInk(S.P); tags(S.P); words(S.P[0]); mini(); const a = fmt(S.price); if ($('px').textContent !== a) $('px').textContent = a;
-    const end = S.T >= D.t1 - 1, sub = end ? `NQ closed. ${dayName(D.day.day)}, recorded to ${hm(D.t1)} ET` : `NQ replay, ${dayName(D.day.day)}, ${hm(S.T)} ET`; if ($('sub').textContent !== sub) $('sub').textContent = sub; if (document.activeElement !== $('scrub') || S.playing) $('scrub').value = (S.T - D.t0) / (D.t1 - D.t0) * 1000;
+    const end = S.T >= D.t1 - 1, sub = end ? `NQ closed. ${dayName(D.day.day)}, recorded to ${hm(D.t1)} PM ET` : `NQ replay, ${dayName(D.day.day)}, ${hm(S.T)} ET`; if ($('sub').textContent !== sub) $('sub').textContent = sub; if (document.activeElement !== $('scrub') || S.playing) $('scrub').value = (S.T - D.t0) / (D.t1 - D.t0) * 1000;
   }
   let lastT = 0, slow = 0, fast = 0, need = true; const kick = () => { need = true; };
   function frame(now) {
@@ -223,7 +224,7 @@
   function playIcon() { const d = S.playing ? 'M6 4.5h4.2v15H6zM13.8 4.5H18v15h-4.2z' : 'M7 4.5v15l12-7.5z', p = $('playp'); if (p.getAttribute('d') !== d) { p.setAttribute('d', d); $('play').setAttribute('aria-label', S.playing ? 'Pause' : 'Play'); } }
   function useDay(k) { D = load(k); S.cam = null; S.manual = false; S.focus = null; for (const a in anim) delete anim[a]; $('day').querySelectorAll('button').forEach(b => b.setAttribute('aria-checked', b.dataset.d === k)); mini(); kick(); }
   const own = () => { if (S.story) { S.story = null; } };
-  dayKeys.forEach(k => { const b = document.createElement('button'); b.dataset.d = k; b.setAttribute('role', 'radio'); b.textContent = dayName(k).replace(/ \w+ /, ' '); b.onclick = () => { own(); S.playing = false; useDay(k); S.T = D.t1; S.mode = 'day'; tf(1); settle(1); playIcon(); }; $('day').append(b); });
+  dayKeys.forEach(k => { const b = document.createElement('button'); b.dataset.d = k; b.setAttribute('role', 'radio'); b.textContent = dayName(k).replace(/ \w+ /, ' '); b.onclick = () => { own(); S.playing = false; useDay(k); S.T = D.t1; S.mode = 'day'; tf(2); settle(1); playIcon(); }; $('day').append(b); });
   $('tf').onclick = e => { const b = e.target.closest('button'); if (b) { own(); tf(+b.dataset.k); } };
   $('play').onclick = () => { own(); if (S.T >= D.t1 - 1) S.T = D.t0 + 1; S.playing = !S.playing; S.mode = 'follow'; if (S.playing) S.manual = false; playIcon(); kick(); };
   $('scrub').oninput = e => { own(); S.playing = false; S.mode = 'follow'; S.T = lerp(D.t0 + 1, D.t1, e.target.value / 1000); playIcon(); kick(); };
@@ -247,12 +248,12 @@
   const at = (h, m, s = 0) => D.t0 - 34200 + h * 3600 + m * 60 + s;
   function set(s) {
     S.story = null; S.playing = false; S.speed = 0; S.read = null; $('read').hidden = true; if (D) for (const a in anim) delete anim[a]; const A = dayKeys[0];
-    if (s === 'calm') { useDay(dayKeys[1]); S.T = D.t1; S.mode = 'day'; tf(1); }
+    if (s === 'calm') { useDay(dayKeys[1]); S.T = D.t1; S.mode = 'day'; tf(2); }
     else if (s === 'wide') { useDay(A); S.T = D.t1; S.mode = 'day'; tf(0); }
     else { useDay(A); S.mode = 'follow'; tf(0); S.T = s === 'on' ? at(10, 16, 40) : s === 'won' ? at(10, 19, 10) : at(10, 13, 48); }
     settle(); playIcon();
   }
-  function story() { useDay(dayKeys[0]); S.T = D.t1; S.mode = 'day'; tf(1); settle(4); S.story = { i: 0, t: 0 }; }
+  function story() { useDay(dayKeys[0]); S.T = D.t1; S.mode = 'day'; tf(2); settle(4); S.story = { i: 0, t: 0 }; }
   window.look = { set, story, S, step, render, freeze: v => { S.frozen = v; }, probe: () => { render(); const [a, b] = S.range, o = R.probe(D, S.u, a, b - a); return { a, b, o, D, X, Y, LB, box }; }, seek: t => { S.T = t; settle(); }, finish: R.finish, day: () => D, tf };
   layout(); const want = Q.get('s'); if (still) set(want || 'plan'); else if (want) set(want); else story(); playIcon(); requestAnimationFrame(frame);
 })();

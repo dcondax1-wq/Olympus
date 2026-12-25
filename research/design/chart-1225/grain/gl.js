@@ -28,7 +28,7 @@ vec4 place(vec4 L,float fit,float t0,float side,float yc,float H,out float n,out
   float odd=mod(r,2.),rr=(odd>.5?-(r+1.)*.5:r*.5)+(mod(m,2.)>.5?0.:.5);
   float cols=ceil(ceil(n/K)/m),sq=min(1.,fit/max(cols*p*HEX,.001));
   float xc=(floor((t0+uTf0)/w)*w+w*.5-uTf0-uCam.x)*uCam.y+uBox.x;
-  return vec4(xc+side*(uGap+(col+.5)*p*HEX*sq),yc+rr*p+(mod(col,2.)>.5?-p*.25:p*.25),p,xc);
+  return vec4(xc+side*(uGap+(col+.5)*p*HEX*sq),yc+rr*p+(m<1.5?0.:mod(col,2.)>.5?-p*.25:p*.25),p,xc);
 }
 void main(){
   float side=sign(aA.w),seed=(abs(aA.w)-1.)/.98,H=uBucket*uCam.w,yc=uBox.w-(aA.x+uBucket*.5-uCam.z)*uCam.w;
@@ -36,25 +36,25 @@ void main(){
   float w=ease(uMix*1.6-seed*.6); vec2 pos=mix(A.xy,B.xy,w); float arc=sin(3.14159*w),dx=abs(B.x-A.x);
   pos.y-=arc*min(46.,dx*.22)*(.4+seed);
   float p=mix(A.z,B.z,w),vis=mix(ra,rb,w),n=mix(na/uLa.w,nb/uLb.w,w);
-  float age=uT-aA.z,q=clamp(1.+age/max(uFall,.001),0.,1.),lv=pow(clamp(n,0.,1.),.62);
+  float age=uT-aA.z,q=clamp(1.+age/max(uFall,.001),0.,1.),lv=pow(clamp(n,0.,1.),.5);
   if(age<=-uFall)vis=0.;
   bool sw=uSw.y>uSw.x&&aA.y>=uSw.x&&aA.y<uSw.y&&(uSw.w>0.?aA.x+uBucket<=uSw.z+1.:aA.x>=uSw.z-1.);
-  float heat=0.;
+  float heat=0.,big=1.;
   if(q<1.){
     if(sw){ float yl=uBox.w-(uSw.z-uCam.z)*uCam.w,e=ease(q);        // stopped-out side: out of the level, along it, then down to its price
-      pos.x=mix(pos.x-(40.+170.*seed),pos.x,e); pos.y=mix(yl,pos.y,q*q*q); vis*=smoothstep(0.,.25,q); heat=.5*(1.-q);
-    } else { pos.y-=(1.-q*q)*(70.+190.*seed); vis*=smoothstep(0.,.5,q)*.62; }   // falls in and lands with weight
+      pos.x=mix(pos.x-(40.+170.*seed),pos.x,e); pos.y=mix(yl,pos.y,q*q*q); vis*=smoothstep(0.,.2,q); heat=.95-.45*q; big=1.75-.75*q*q;
+    } else { pos.y-=(1.-q*q)*(70.+190.*seed); vis*=smoothstep(0.,.35,q)*.95; big=1.5-.5*q; heat=.35; }   // falls in and lands with weight
   } else heat=exp(-age/max(uFall*1.3,.001))*(.25+.75*lv);
   if(sw&&uTurn.z>0.&&uTurn.z<1.){                                     // drawn into the turn, then home again
     float u=uTurn.z*1.7-seed*.7,b=ease(u/.42)*(1.-ease((u-.58)/.42)); vec2 d=uTurn.xy-pos; float a=seed*40.+uTurn.z*9.;
-    pos+=d*b+vec2(-d.y,d.x)*.35*sin(3.14159*b)*(seed-.3)+vec2(cos(a),sin(a))*b*(3.+9.*seed); heat+=b*.9;
+    pos+=d*b+vec2(-d.y,d.x)*.35*sin(3.14159*b)*(seed-.3)+vec2(cos(a),sin(a))*b*(4.+16.*sqrt(seed)); heat+=b; big+=.8*b;
   }
   vec3 dimC=side>0.?vec3(.07,.27,.40):vec3(.20,.11,.47), mid=side>0.?vec3(.16,.70,1.):vec3(.50,.27,1.), hot=side>0.?vec3(.66,.95,1.):vec3(.80,.66,1.);
-  vec3 col=lv<.55?mix(dimC,mid,lv/.55):mix(mid,hot,(lv-.55)/.45*.9);
+  vec3 col=lv<.5?mix(dimC,mid,lv/.5):mix(mid,hot,(lv-.5)/.5*.8);
   col=mix(col*uDim,hot,clamp(heat,0.,1.)*.75);
   vPos=pos; vVis=vis;
   float edge=step(uBox.x-20.,pos.x)*step(pos.x,uBox.z-1.)*smoothstep(uBox.y-6.,uBox.y+34.,pos.y)*step(pos.y,uBox.w);
-  vis*=edge; float d=p*.88*mix(.4,1.,uGrow);
+  vis*=edge; float d=p*1.02*uGrow*big;
   vCol=vec4(col,vis); vPx=max(d*uDpr,1.5);
   gl_Position=vis<.004?vec4(2.,2.,2.,1.):vec4(pos.x/uView.x*2.-1.,1.-pos.y/uView.y*2.,0.,1.); gl_PointSize=vPx+1.;
 }`;
@@ -80,7 +80,7 @@ void main(){
   float role=aR.x,u=aR.y,v=aR.z,sd=aR.w; vec2 dst; float a=1.,px=1.5,ord; vec3 ice=vec3(.52,.88,1.),vio=vec3(.56,.40,1.),wh=vec3(.90,.98,1.),col=ice;
   if(role<.5){ float uu=max(u,uFrom); dst=path(u); ord=u*.5; col=u<.3?mix(vio,wh,smoothstep(.12,.3,u)):mix(wh,ice,.35); px=2.; a=u<uFrom?0.:(.6+.3*uHot);
     float lit=step(.3,u)*(1.-smoothstep(0.,.02,(u-.3)/.7-uRun)); col=mix(col,vec3(1.),lit*.7); a=mix(a,1.,lit); px+=lit*.4;
-    a*=.62+.38*sin((u*5.-uClock*.45)*6.283); }
+    a*=(.62+.38*sin((u*5.-uClock*.45)*6.283))*(1.-smoothstep(0.,.35,uWin)); }
   else if(role<2.5){ float g=role<1.5?0.:1.; float yb=g<.5?uY.w:uE.x; float s=uRunFrom.w,w=uX.z-uRunFrom.z,cn=max(1.,floor(w/s)),rw=floor(u/cn+.0001),cl=u-rw*cn,hh=abs(yb-uY.z),dy=(rw+.5)*s*.866;
     dst=vec2(uRunFrom.z+(cl+.25+.5*mod(rw,2.))*s,uY.z+sign(yb-uY.z)*dy); v=dy/max(hh,1.); sd=fract(cl*.7548777+rw*.5698403+.31); ord=.42+.35*min(v,1.)+.15*sd; if(v>1.)a=0.; float keep=a;
     if(g<.5){ col=vio; a=keep*(.16+.5*v*v)*uZone; px=1.6; }
@@ -89,8 +89,8 @@ void main(){
   else if(role<3.5){ dst=vec2(mix(uRunFrom.z,uX.z,u),uE.x); ord=.85+.1*u; col=wh; px=2.2; a=(.7+.3*uWin)*uZone; }
   else { dst=uBrain.xy+vec2(u,v)*uBrain.z; ord=0.; col=mix(vio,ice,.5+.5*u); a=.55+.45*sin(uClock*.9+u*3.+v*2.); a=.45+.5*a; px=1.7; }
   float q=role>3.5?1.:clamp((uDraw*1.35-ord)/.35,0.,1.),e=ease(q); vec2 pos=dst;
-  if(q<1.){ vec2 b0=uBrain.xy+vec2(cos(sd*50.),sin(sd*37.))*uBrain.z*.4, st=path(max(.02,uFrom)), c1=vec2(b0.x-10.+30.*sd,mix(b0.y,st.y,.55)),c2=mix(st,dst,.35)+vec2(0.,(sd-.5)*26.);
-    float k=1.-e; pos=k*k*k*b0+3.*k*k*e*c1+3.*k*e*e*c2+e*e*e*dst; a=mix(.55,a,e)*smoothstep(0.,.06,q); }
+  if(q<1.){ vec2 h=fract(sin(vec2(u*12.9898+role*7.1+aR.w*3.,u*78.233+aR.w*11.))*43758.5453); vec2 b0=uBrain.xy+(h-.5)*uBrain.z*1.3, st=path(max(.02,uFrom)), c1=vec2(b0.x-6.+34.*h.x,mix(b0.y,st.y,.6)),c2=mix(st,dst,.3)+(h.yx-.5)*vec2(20.,44.);
+    float k=1.-e; pos=k*k*k*b0+3.*k*k*e*c1+3.*k*e*e*c2+e*e*e*dst; a=mix(role<.5?.6:.34,a,e)*smoothstep(0.,.06,q); }
   if(role<3.5){ float gs=ease(uGone*1.5-sd*.5); pos.y+=gs*(14.+30.*sd); a*=(1.-gs)*uAlpha;
     a*=smoothstep(uBox.y-4.,uBox.y+16.,pos.y)*step(uBox.x,pos.x)*step(pos.x,uBox.z+1.); if(q>=1.)a*=step(pos.y,uBox.w); }
   vPos=pos; vVis=a; vCol=vec4(col,a); vPx=px*uDpr; gl_Position=a<.004?vec4(2.,2.,2.,1.):vec4(pos.x/uView.x*2.-1.,1.-pos.y/uView.y*2.,0.,1.); gl_PointSize=vPx+1.;
@@ -134,7 +134,7 @@ void main(){ vec3 c=texture(s,v).rgb+(texture(b,v).rgb*.75+texture(b2,v).rgb*1.1
       gl.disable(gl.BLEND); if (!bloom) return;
       gl.useProgram(Q.p); const pass = (src, dst, dx, dy, th) => { gl.bindFramebuffer(gl.FRAMEBUFFER, dst.f); gl.viewport(0, 0, dst.w, dst.h); tex(0, src.t); set(Q, { s: 0, d: [dx / dst.w, dy / dst.h], th }); tri(); };
       pass(S, B[0], 1, 0, .34); pass(B[0], B[1], 0, 1, 0); pass(B[1], B2[0], 1, 0, 0); pass(B2[0], B2[1], 0, 1, 0);
-      gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height); gl.useProgram(C.p); tex(0, S.t); tex(1, B[1].t); tex(2, B2[1].t); set(C, { s: 0, b: 1, b2: 2, k: 1.35 }); tri();
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height); gl.useProgram(C.p); tex(0, S.t); tex(1, B[1].t); tex(2, B2[1].t); set(C, { s: 0, b: 1, b2: 2, k: 1.1 }); tri();
     }
     /* what the shader really did: places and visibility read back from the GPU (tests only) */
     function probe(D, u, first, count) {

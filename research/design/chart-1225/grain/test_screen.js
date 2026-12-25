@@ -1,0 +1,33 @@
+/* node test_screen.js : the real page. Reads speck places back from the GPU and compares them with the price axis; then hands, words, clock. */
+const { chromium } = require('playwright'), path = require('path'); let bad = 0, n = 0; const ok = (c, w) => { n++; if (!c) bad++; console.log((c ? 'ok   ' : 'FAIL ') + w); };
+(async () => {
+  const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  for (const [w, h, d] of [[402, 874, 2], [1440, 900, 1]]) {
+    const c = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: d, hasTouch: true }), p = await c.newPage(), errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type() === 'error' && errs.push(m.text()));
+    await p.goto('file://' + path.resolve(__dirname, 'index.html') + '?s=calm'); await p.waitForTimeout(500); await p.evaluate(() => look.freeze(true));
+    for (const [s, k] of [['plan', 0], ['on', 0], ['won', 0], ['calm', 2], ['wide', 0], ['on', 1], ['on', 2]]) {
+      const r = await p.evaluate(([s, k]) => {
+        look.set(s); look.tf(k); for (let i = 0; i < 200; i++) look.step(1 / 30, false); look.S.speed = 0; look.S.fall = .01;
+        const q = look.probe(), { D, Y, X, LB, box } = q, tf = [5, 15, 60][k] * 60, rows = new Map(), cnt = new Map(); let worst = 0, over = 0, seen = 0;
+        for (let i = 0; i < q.b - q.a; i++) { const j = q.a + i, px = D.f32[j * 4] + D.p0, t = D.t0 + D.f32[j * 4 + 1], side = D.f32[j * 4 + 3] > 0 ? 1 : 0; if (D.f32[j * 4 + 2] > look.S.T - D.t0) continue;
+          const g = D.u16[j * 10 + k * 3], rep = GRAIN.isRep(g, LB.K); if (!rep) continue; const bar = Math.floor(t / tf), id = bar + '|' + side; cnt.set(id, (cnt.get(id) || 0) + 1);
+          const x = q.o[i * 3], y = q.o[i * 3 + 1], hi = Y(px + D.day.bucket), lo = Y(px); worst = Math.max(worst, hi - y, y - lo); const cx = X(bar * tf + tf / 2); if ((x - cx) * (side ? 1 : -1) <= 0 || Math.abs(x - cx) > tf * look.S.cam.sx / 2 + .5) over++; seen++; }
+        let off = 0; const con = LB.K * D.atom; for (const [id, v] of cnt) { const [bar, side] = id.split('|').map(Number); let tot = 0, whole = true; for (const B of D.bars) if (Math.floor(B.t / tf) === bar) { if (B.t + 300 > look.S.T || B.t < look.S.cam.t) whole = false; for (const c of B.cells) tot += side ? c[1] : c[2]; } if (whole) off = Math.max(off, Math.abs(v - tot / con)); }
+        return { worst, over, seen, off, con };
+      }, [s, k]);
+      ok(r.seen > 50 && r.worst <= 1 && r.over === 0 && r.off <= 1, `${w} ${s} ${[5, 15, 60][k]}m: ${r.seen} specks of ${r.con}; furthest outside its price step ${Math.max(0, r.worst).toFixed(2)} px; count off by ${r.off.toFixed(2)}; wrong side or bar ${r.over}`);
+    }
+    // the drawn price sits on the axis price
+    await p.evaluate(() => { look.set('on'); look.freeze(false); }); await p.waitForTimeout(400);
+    const t0 = await p.evaluate(() => look.S.cam.t); await p.mouse.move(w * .5, h * .4); await p.mouse.down(); await p.mouse.move(w * .5 + 60, h * .4, { steps: 4 }); await p.mouse.up(); await p.waitForTimeout(150); ok(await p.evaluate(t => look.S.manual && look.S.cam.t < t, t0), w + ' drag moves the chart');
+    await p.mouse.move(w * .4, h * .4); await p.mouse.down(); await p.waitForTimeout(650); const txt = await p.locator('#read').innerText(); ok(/Open[\s\S]*High[\s\S]*Low[\s\S]*Close[\s\S]*Bought[\s\S]*Sold/.test(txt), w + ' press and hold reads the bar: ' + txt.replace(/\s+/g, ' ').slice(0, 130)); await p.mouse.up(); ok(await p.locator('#read').isHidden(), w + ' reader closes');
+    const cd = await c.newCDPSession(p), touch = (type, pts) => cd.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y], id) => ({ x, y, id })) }), sx = await p.evaluate(() => look.S.cam.sx); await touch('touchStart', [[w * .4, h * .4]]); await touch('touchStart', [[w * .4, h * .4], [w * .5, h * .45]]); for (let i = 1; i < 8; i++) await touch('touchMove', [[w * .4 - i * 6, h * .4 - i * 5], [w * .5 + i * 6, h * .45 + i * 5]]); await touch('touchEnd', []); await p.waitForTimeout(150); ok(await p.evaluate(s => look.S.cam.sx > s * 1.3, sx), w + ' pinch zooms in, ' + await p.locator('#speck').innerText());
+    await p.mouse.dblclick(w * .4, h * .4); await p.waitForTimeout(300); ok(await p.evaluate(() => !look.S.manual), w + ' double tap fits');
+    await p.locator('#tf button').nth(1).click(); ok(await p.evaluate(() => look.S.k === 1), w + ' 15m'); await p.locator('#day button').nth(1).click(); await p.waitForTimeout(300); ok(/Wed/.test(await p.locator('#sub').innerText()), w + ' other session');
+    await p.locator('#play').click(); await p.waitForTimeout(700); ok(await p.evaluate(() => look.S.playing && look.S.T > look.day().t0), w + ' plays'); await p.locator('#play').click(); await p.locator('#scrub').fill('300'); await p.waitForTimeout(200); ok(await p.evaluate(() => Math.abs((look.S.T - look.day().t0) / (look.day().t1 - look.day().t0) - .3) < .01), w + ' scrubs');
+    for (const s of ['plan', 'on', 'won', 'calm', 'wide']) { const r = await p.evaluate(s => { look.set(s); look.render(); const f = [...document.querySelectorAll('body *')].filter(e => e.childNodes.length && [...e.childNodes].some(x => x.nodeType === 3 && x.data.trim()) && e.offsetParent !== null && !['SCRIPT', 'STYLE'].includes(e.tagName)); const small = f.filter(e => parseFloat(getComputedStyle(e).fontSize) < 13).length, out = f.filter(e => { const r = e.getBoundingClientRect(); return r.right > innerWidth + 1 || r.left < -1; }).length, card = document.getElementById('card').getBoundingClientRect(), ctl = document.getElementById('ctl').getBoundingClientRect(), hitX = card.right > ctl.left && card.left < ctl.right; return { small, out, clash: hitX && card.bottom > ctl.top, corner: f.some(e => { const r = e.getBoundingClientRect(); return r.left < 64 && r.top < 64; }), off: !document.getElementById('off').hidden }; }, s); ok(!r.small && !r.out && !r.clash && !r.corner && (r.off || s === 'calm' || s === 'wide'), `${w} ${s}: words ${JSON.stringify(r)}`); }
+    ok(!errs.length, w + ' no errors ' + errs.join(' | ').slice(0, 200)); await c.close();
+  }
+  const c = await b.newContext({ viewport: { width: 402, height: 874 }, reducedMotion: 'reduce' }), p = await c.newPage(); await p.goto('file://' + path.resolve(__dirname, 'index.html')); await p.waitForTimeout(500); const a = await p.evaluate(() => [look.S.T, look.S.clock]); await p.waitForTimeout(500); const z = await p.evaluate(() => [look.S.T, look.S.clock]); ok(a[0] === z[0] && a[1] === z[1], 'reduced motion: a still picture'); await b.close();
+  console.log(bad ? `FAILED ${bad} of ${n}` : `PASS ${n}`); process.exit(bad ? 1 : 0);
+})();
