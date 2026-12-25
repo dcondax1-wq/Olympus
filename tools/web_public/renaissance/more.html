@@ -33,7 +33,6 @@
         <header class="hs-top">
           <a class="hs-back" href="home.html" aria-label="Back to Home"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></a>
           <h1 id="jh">JARVIS</h1>
-          <button class="jme" type="button" id="meBtn" aria-label="What Olympus calls you" data-me-initial>O</button>
           <span class="thm-slot" data-theme-slot></span>
         </header>
         <div class="hs-say" id="jsay">
@@ -451,7 +450,6 @@
   $("nb").addEventListener("click", function () { window.OLYMPUS_NAMES.edit("bot"); });
   $("na").addEventListener("click", function () { window.OLYMPUS_NAMES.edit("agency"); });
   $("nm").addEventListener("click", function () { window.OLYMPUS_NAMES.edit("me"); });
-  $("meBtn").addEventListener("click", function () { window.OLYMPUS_NAMES.edit("me"); });
 })();
 </script>
 <script src="../jarvis/push-ui.js?v=pu6" defer></script><!-- phone notifications (#pushCard, More > Settings; was the old JARVIS home's card): the same jarvis/ worker and relay -->
