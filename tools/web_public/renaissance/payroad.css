@@ -62,4 +62,6 @@ details.mfold > summary > .fv { flex: none; max-width: 52%; text-align: right; f
 #app details.mfold > :not(summary) + :not(summary):not(.mfold) { margin-top: 12px; }
 /* the fold's own row already carries the chart's title */
 #app .mdash > .mdash-in .dk-head > h3 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-#app details.mfold .dk-btn { min-height: 44px; }
+#app details.mfold :is(.dk-btn, summary) { min-height: 44px; }
+#app#app details.mfold > summary { min-height: 56px; }
+
