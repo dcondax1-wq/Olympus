@@ -202,8 +202,8 @@ export async function start(any, ui, cfg) {
   function links(l) {
     ui.links.textContent = '';
     (l || []).slice(0, 3).forEach((x) => {
-      if (!x || typeof x.href !== 'string' || x.href.indexOf(location.origin + '/') !== 0) return;
-      const a = document.createElement('a'); a.href = x.href; a.textContent = 'Open ' + one(x.label || 'page', 40); ui.links.appendChild(a);
+      if (!x || typeof x.href !== 'string' || x.href.indexOf(location.origin + '/') !== 0 || x.href === location.href) return;
+      const a = document.createElement('a'); a.href = x.href; a.textContent = 'Open ' + one(x.label || 'page', 40).replace(/^open /i, ''); ui.links.appendChild(a);
     });
   }
   function chips(list) {
