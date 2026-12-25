@@ -1,0 +1,268 @@
+{
+ "2021-25|live|18": {
+  "first": 10.2,
+  "lost": 29.2,
+  "usd": 22,
+  "net": 4,
+  "trades": 15.0
+ },
+ "2021-25|onh-|18": {
+  "first": 9.3,
+  "lost": 29.9,
+  "usd": 20,
+  "net": 1,
+  "trades": 14.4
+ },
+ "2021-25|orh-|18": {
+  "first": 10.2,
+  "lost": 25.9,
+  "usd": 22,
+  "net": 6,
+  "trades": 14.7
+ },
+ "2021-25|ALL PICKED|18": {
+  "first": 9.3,
+  "lost": 26.1,
+  "usd": 20,
+  "net": 4,
+  "trades": 14.0
+ },
+ "2024-25|live|18": {
+  "first": 11.0,
+  "lost": 29.6,
+  "usd": 23,
+  "net": 4,
+  "trades": 14.8
+ },
+ "2024-25|onh-|18": {
+  "first": 10.1,
+  "lost": 28.4,
+  "usd": 20,
+  "net": 3,
+  "trades": 14.2
+ },
+ "2024-25|orh-|18": {
+  "first": 11.0,
+  "lost": 27.5,
+  "usd": 23,
+  "net": 6,
+  "trades": 14.4
+ },
+ "2024-25|ALL PICKED|18": {
+  "first": 9.8,
+  "lost": 25.6,
+  "usd": 20,
+  "net": 4,
+  "trades": 13.8
+ },
+ "2026H1|live|18": {
+  "first": 47.2,
+  "lost": 7.8,
+  "usd": 131,
+  "net": 126,
+  "trades": 13.8
+ },
+ "2026H1|onh-|18": {
+  "first": 46.1,
+  "lost": 9.2,
+  "usd": 131,
+  "net": 125,
+  "trades": 13.3
+ },
+ "2026H1|orh-|18": {
+  "first": 46.5,
+  "lost": 8.6,
+  "usd": 126,
+  "net": 120,
+  "trades": 12.9
+ },
+ "2026H1|ALL PICKED|18": {
+  "first": 45.9,
+  "lost": 8.9,
+  "usd": 126,
+  "net": 121,
+  "trades": 12.4
+ },
+ "2026H2|live|18": {
+  "first": 26.5,
+  "lost": 7.3,
+  "usd": 58,
+  "net": 53,
+  "trades": 10.3
+ },
+ "2026H2|onh-|18": {
+  "first": 23.9,
+  "lost": 7.2,
+  "usd": 51,
+  "net": 47,
+  "trades": 9.9
+ },
+ "2026H2|orh-|18": {
+  "first": 26.4,
+  "lost": 5.9,
+  "usd": 57,
+  "net": 53,
+  "trades": 9.7
+ },
+ "2026H2|ALL PICKED|18": {
+  "first": 24.2,
+  "lost": 4.5,
+  "usd": 50,
+  "net": 47,
+  "trades": 9.2
+ },
+ "2021-25|live|126": {
+  "first": 28.1,
+  "lost": 78.8,
+  "usd": 129,
+  "net": 79,
+  "trades": 49.7
+ },
+ "2021-25|onh-|126": {
+  "first": 26.1,
+  "lost": 80.0,
+  "usd": 123,
+  "net": 73,
+  "trades": 46.5
+ },
+ "2021-25|orh-|126": {
+  "first": 30.6,
+  "lost": 75.5,
+  "usd": 147,
+  "net": 99,
+  "trades": 51.4
+ },
+ "2021-25|ALL PICKED|126": {
+  "first": 28.7,
+  "lost": 76.3,
+  "usd": 133,
+  "net": 85,
+  "trades": 48.2
+ },
+ "2024-25|live|126": {
+  "first": 31.4,
+  "lost": 76.6,
+  "usd": 166,
+  "net": 118,
+  "trades": 50.5
+ },
+ "2024-25|onh-|126": {
+  "first": 30.1,
+  "lost": 76.7,
+  "usd": 153,
+  "net": 105,
+  "trades": 48.0
+ },
+ "2024-25|orh-|126": {
+  "first": 32.4,
+  "lost": 74.5,
+  "usd": 166,
+  "net": 119,
+  "trades": 50.9
+ },
+ "2024-25|ALL PICKED|126": {
+  "first": 31.3,
+  "lost": 75.2,
+  "usd": 152,
+  "net": 104,
+  "trades": 48.2
+ },
+ "2026H1|live|126": {
+  "first": 89.5,
+  "lost": 11.1,
+  "usd": 2094,
+  "net": 2087,
+  "trades": 70.0
+ },
+ "2026H1|onh-|126": {
+  "first": 87.0,
+  "lost": 13.7,
+  "usd": 1977,
+  "net": 1969,
+  "trades": 67.9
+ },
+ "2026H1|orh-|126": {
+  "first": 88.0,
+  "lost": 12.4,
+  "usd": 2001,
+  "net": 1993,
+  "trades": 67.3
+ },
+ "2026H1|ALL PICKED|126": {
+  "first": 86.5,
+  "lost": 14.1,
+  "usd": 1930,
+  "net": 1921,
+  "trades": 64.3
+ },
+ "2026H2|live|126": {
+  "first": 84.0,
+  "lost": 16.8,
+  "usd": 1568,
+  "net": 1557,
+  "trades": 58.3
+ },
+ "2026H2|onh-|126": {
+  "first": 83.0,
+  "lost": 17.3,
+  "usd": 1397,
+  "net": 1386,
+  "trades": 57.6
+ },
+ "2026H2|orh-|126": {
+  "first": 85.9,
+  "lost": 14.4,
+  "usd": 1463,
+  "net": 1454,
+  "trades": 57.6
+ },
+ "2026H2|ALL PICKED|126": {
+  "first": 87.1,
+  "lost": 13.2,
+  "usd": 1341,
+  "net": 1333,
+  "trades": 56.3
+ },
+ "2021-25|STORED|18": {
+  "first": 9.2,
+  "lost": 31.6,
+  "usd": 20,
+  "net": 0,
+  "trades": 15.9
+ },
+ "2026H1|STORED|18": {
+  "first": 55.1,
+  "lost": 8.1,
+  "usd": 164,
+  "net": 159,
+  "trades": 14.5
+ },
+ "2026H2|STORED|18": {
+  "first": 26.1,
+  "lost": 10.4,
+  "usd": 55,
+  "net": 48,
+  "trades": 10.4
+ },
+ "2021-25|STORED|126": {
+  "first": 26.9,
+  "lost": 80.5,
+  "usd": 112,
+  "net": 61,
+  "trades": 50.8
+ },
+ "2026H1|STORED|126": {
+  "first": 89.8,
+  "lost": 11.1,
+  "usd": 2205,
+  "net": 2198,
+  "trades": 66.2
+ },
+ "2026H2|STORED|126": {
+  "first": 78.2,
+  "lost": 22.8,
+  "usd": 1009,
+  "net": 995,
+  "trades": 61.1
+ }
+}
