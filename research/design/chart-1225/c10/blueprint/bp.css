@@ -27,3 +27,8 @@ button:focus-visible,input:focus-visible{outline:1px dashed var(--ice);outline-o
 @media(min-width:900px){#pad{top:96px;right:400px;bottom:90px}header{display:flex;align-items:baseline;gap:18px;top:16px}#last{font-size:42px;line-height:44px}#when{font-size:16px}#now{top:66px;left:78px;right:420px;height:20px;font-size:16px}
 #panel{left:calc(100% - 372px);right:24px;top:20px;bottom:40px;height:auto;overflow:auto;scrollbar-width:none}#h{font-size:22px;line-height:27px;margin-top:10px}#t{font-size:16px;line-height:22px;margin-top:8px}#rec{font-size:14px;line-height:19px;margin-top:8px}#open{display:none}#deskparts{display:block;margin-top:22px}#nums button{max-width:44px}
 footer{left:22px;right:410px;bottom:22px}#days{right:410px;bottom:70px}#read{left:auto;right:24px;top:20px;width:348px;padding:14px}#read .g{font-size:14px;line-height:21px}#read p{font-size:14px;line-height:19px}}
+.pl ol{list-style:none;padding:0;font-size:15px;line-height:20px}.pl li{border-top:1px solid #a9cbe433;padding:9px 0;display:flex;gap:12px;color:var(--ink)}.pl li i{font-style:normal;color:var(--dim);min-width:12px}.pl li.on{color:#fff;font-weight:700}#rec span{white-space:nowrap}
+#badge{position:absolute;right:6px;width:104px;top:calc(100% - 292px);font-size:13px;line-height:17px;color:var(--ink);pointer-events:none}#tf.on{color:#fff;font-weight:700;text-decoration:underline;text-underline-offset:5px}
+@media(min-width:900px){#badge{right:410px;width:auto;white-space:nowrap;top:36px;font-size:14px}}
+#badge{white-space:pre-line}#read.low{top:auto;bottom:84px}
+@media(min-width:900px){#badge{white-space:nowrap}}

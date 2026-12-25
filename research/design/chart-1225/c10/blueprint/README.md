@@ -1,1 +1,11 @@
-# The blueprint (idea 7 of ten): the market as an engineer's drawing that measures and explains itself. In progress.
+# The blueprint (idea 7 of ten): the market as an engineer's drawing that measures and explains itself
+- Open `index.html`. It draws a day by itself (about 40 s), stops at every numbered note, then it is yours: drag, pinch, double tap = whole day, hold = exact numbers, tap a number = that moment.
+- Three views lined up as on paper: front = price over time, side = volume at each price, below = volume and bought less sold. Zoom: 1 hour, 30, 15, 5 minute bars, then sold | bought at each price.
+- Files: `data.js` (numbers, made by `build_data.py`), `planner_core.js` (ATLAS's rules, unchanged copy), `model.js` (bars, levels, notes; no drawing; `fromChart()` takes the `chartdata.js` shape), `draw.js` (one canvas, no page), `app.js` (story, fingers, words), `draft.css` (our own lettering, `tools/make_font.py`).
+- Exact: open, high, low, close, volume (one-minute file, equal to `data/NQ_5m.csv`), bought / sold (recorded strips, Dec 22 and 23 from 9:30 AM), levels, plans, odds, dollars (`nq/mockups.json`). `test_exact.js` checks ten random bars in the pixels.
+- Not exact: volume at price spreads each minute's volume evenly over that minute's range, so the most traded price, the value area and the fair price are close estimates.
+- Volume is in micro contracts, bought / sold in NQ contracts (two recordings). Dec 4 and 8 have no bought / sold, and the page says so.
+- News: our files name reports only for Dec 4; for the other three days there is none on file, so none is drawn.
+- Session bands: Asia 6 PM to 2 AM, London 2 to 9:30 AM, New York 9:30 AM to 4 PM. Level names follow the planner's own windows.
+- `?s=still|plan|on|won|lost|sweep|close|wide|night`, `?day=2026-12-22`, `window.look.set(state)`. Tests: `node test_exact.js`, `node test_hand.js`.
+- Live data was only tried with a small made-up sample in the same shape, never with the real feed. Frame rate was measured on a computer, not on an iPhone.
