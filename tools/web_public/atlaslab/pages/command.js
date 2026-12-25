@@ -1,0 +1,1 @@
+export default { id: 'command', title: 'Command Center', async mount(el, { ui, chart, feed, off }) { const b = ui.h('div', { style: { height: '480px' } }); el.append(ui.panel('NQ', { cls: 'flush' }, b)); const c = await chart.nq(b, { feed }); off(() => c.destroy()); }, unmount() {} };
