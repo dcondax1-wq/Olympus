@@ -1,6 +1,6 @@
 # Stock lab: what the proof says
 
-Updated 2026-12-24 01:52 UTC by `python -X utf8 tools/stocks/nightly.py`. Status: **pending_prices** (no stock price feed yet: Tiingo not answering with data yet (HTTP 403 {"detail":"Invalid token."})).
+Updated 2026-12-25 01:52 UTC by `python -X utf8 tools/stocks/nightly.py`. Status: **pending_prices** (no stock price feed yet: Tiingo not answering with data yet (HTTP 403 {"detail":"Invalid token."})).
 
 Research only, not advice; money put in can be lost. Proof below comes from the academic return series every factor paper uses (Kenneth French's library, built from CRSP, through 2026-10; AQR data sets). Judged on the BIG-company, long-only side (what you can actually buy) against the whole US market, after costs.
 

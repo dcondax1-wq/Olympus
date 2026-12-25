@@ -1,6 +1,6 @@
 {
  "v": 1,
- "asof": "2026-12-23T21:47:03-05:00",
+ "asof": "2026-12-24T20:59:05-05:00",
  "total": 1507,
  "areas": [
   {
@@ -13,7 +13,7 @@
    "id": "trading",
    "label": "Trading",
    "n": 1019,
-   "new7": 15
+   "new7": 12
   },
   {
    "id": "research",
@@ -39,6 +39,12 @@
    "area": "research",
    "text": "The finder loop logged 5 entries: 4 fixed, 1 new idea, 1 refuted.",
    "from": "Finder loop ledger",
+   "day": "2026-12-24"
+  },
+  {
+   "area": "markets",
+   "text": "Yield curve normal: 10-year minus 2-year is +0.19 points.",
+   "from": "Scout: Yields",
    "day": "2026-12-24"
   },
   {
@@ -91,12 +97,6 @@
   },
   {
    "area": "markets",
-   "text": "Yield curve normal: 10-year minus 2-year is +0.17 points.",
-   "from": "Scout: Yields",
-   "day": "2026-12-23"
-  },
-  {
-   "area": "markets",
    "text": "This week NQ went up 7.0%, and its days ran 1.1x as wide as the 60-day normal (781 points a day).",
    "from": "Scout: NQ",
    "day": "2026-12-22"
@@ -111,16 +111,16 @@
  "lessons": [
   {
    "text": "It never worked: less than +0.5R in our favour before the stop. 196 of the 2026 losing trades had this reason.",
-   "day": "2026-12-23"
+   "day": "2026-12-24"
   },
   {
    "text": "It worked (+0.5R or more), then turned and lost. 84 of the 2026 losing trades had this reason.",
-   "day": "2026-12-23"
+   "day": "2026-12-24"
   },
   {
    "text": "Late: the day had already moved 1 daily ATR or more before the entry. 81 of the 2026 losing trades had this reason.",
-   "day": "2026-12-23"
+   "day": "2026-12-24"
   }
  ],
- "headline": "Olympus' brain: 1,507 linked notes, 72 new this week. Latest: Next big one: Jobless claims Thu 08:30 ET - 4 times in 5 NQ runs less than 129 pts within the hour; size it, don't guess its direction."
+ "headline": "Olympus' brain: 1,507 linked notes, 69 new this week. Latest: Yield curve normal: 10-year minus 2-year is +0.19 points."
 }

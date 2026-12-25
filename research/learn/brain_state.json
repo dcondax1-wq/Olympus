@@ -1,12 +1,12 @@
 {
  "v": 1,
  "kind": "brain-state",
- "built": "2026-12-24 01:51 UTC",
+ "built": "2026-12-25 01:51 UTC",
  "paper_only": true,
  "market": {
   "regime": "trend",
   "regime_er5": 0.761,
-  "vix": 17.35,
+  "vix": 15.68,
   "vix_band": "VIX 15-20",
   "prior_day": "normal",
   "as_of": "2026-12-22",
@@ -33,11 +33,11 @@
    "name": "LIT (Zlarior)",
    "confidence": 85,
    "lessons": 3,
-   "watching": 38,
+   "watching": 36,
    "rejected": 3,
    "needs_owner_yes": 0,
    "last_learned": {
-    "date": "2026-12-24",
+    "date": "2026-12-25",
     "what": "LIT (Zlarior) does worse when: the day half used (0.5-0.8 ATR). avg R 0.491 / 0.455 / -0.123 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
     "status": "watching"
    },
@@ -112,13 +112,13 @@
   },
   "atlas": {
    "name": "ATLAS",
-   "confidence": 85,
+   "confidence": 100,
    "lessons": 1,
    "watching": 4,
-   "rejected": 1,
+   "rejected": 0,
    "needs_owner_yes": 0,
    "last_learned": {
-    "date": "2026-12-24",
+    "date": "2026-12-25",
     "what": "ATLAS does better when: VIX 15-20 + London 02-05. avg R 1.698 / 0.95 / 0.439 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
     "status": "confirmed"
    },
@@ -134,7 +134,7 @@
    "rejected": 5,
    "needs_owner_yes": 0,
    "last_learned": {
-    "date": "2026-12-24",
+    "date": "2026-12-25",
     "what": "BLITZ does better when: VIX 20-25 + Thursdays. avg R 0.309 / 0.342 / 0.166 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
     "status": "watching"
    },
@@ -163,7 +163,7 @@
    "needs_owner_yes": 0,
    "last_learned": {
     "date": "2026-11-25",
-    "what": "idea mill: 58160 ideas tested so far; 0 passed discovery (FDR), 0 the many-tests haircut, 0 all 3 hold-outs; a random-sign placebo gives 0 / 0 / 0; family-first (v3): 0 of 52 families passed, 0 variants survived the hold-outs",
+    "what": "idea mill: 58360 ideas tested so far; 0 passed discovery (FDR), 0 the many-tests haircut, 0 all 3 hold-outs; a random-sign placebo gives 0 / 0 / 0; family-first (v3): 0 of 52 families passed, 0 variants survived the hold-outs",
     "status": "watching"
    },
    "testing_next": "watching: the day after an inside day: an expansion day (1.5+ ATR) 15.0%, 21.4%, 0.0% of the time (2021-25 / Jan-Jun / Jul-now) vs 13.0%, 17.2%, 12.6% normally - mixed",
@@ -173,10 +173,10 @@
  },
  "added_today": 11,
  "ideamill": {
-  "made": "2026-12-24 01:51 UTC",
+  "made": "2026-12-25 01:51 UTC",
   "data_end": "2026-12-23",
-  "tested_this_week": 600,
-  "tested_total": 58160,
+  "tested_this_week": 800,
+  "tested_total": 58360,
   "passed_discovery": 0,
   "passed_haircut": 0,
   "passed_holdouts": 0,
