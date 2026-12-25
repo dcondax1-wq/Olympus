@@ -1,5 +1,5 @@
 <!doctype html>
-<html data-ag-nonav lang="en" data-theme-default="light">
+<html data-ag-nonav lang="en" data-theme-default="light" data-hs="planner">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -26,10 +26,23 @@
 <link rel="stylesheet" href="plan.css?v=5">
 <link rel="stylesheet" href="wc.css?v=8">
 <link rel="stylesheet" href="wcdepts.css?v=3">
+<link rel="stylesheet" href="hs.css?v=1"><!-- the home-screen kit (docs/HOME_WAVE_1225.md) -->
+<link rel="stylesheet" href="wcdawn.css?v=1"><!-- Today: the dawn horizon and everything under it -->
+<script src="hs.js?v=1"></script>
 </head>
 <body class="t-zen pl wc">
 <script src="intro.js?v=6" data-intro="intros/film.html?f=planner" data-intro-id="planner"></script><!-- the tab's film (owner 2026-12-25 "I love those new dashboard intros replace all of those"): full screen once per app open; player: intros/film.html -->
 <main class="page" id="main">
+<script>(function(d,h){var t=!h||/^#\/?(daily|today)?$/.test(h),m=document.getElementById('main');d.setAttribute('data-pl',t?'today':'page');if(t)m.classList.add('hs')})(document.documentElement,location.hash)</script><!-- Today or not, before the first paint -->
+
+  <!-- the horizon: Today only. The picture and the hours are wcdawn.js; the words are wchero.js -->
+  <section class="hs-hero dw" id="wcDawn" aria-label="Today on the horizon">
+    <div class="hs-view" id="dwView"></div><script>(function(v){if(document.documentElement.dataset.pl!=='today')return;var d=new Date(),n=('0'+Math.round(d.getHours()+d.getMinutes()/60)).slice(-2),i=new Image();i.alt='';i.dataset.n=n;i.setAttribute('fetchpriority','high');i.src='assets/hs-planner-'+n+'.webp?v=1';v.appendChild(i)})(document.getElementById('dwView'))</script><!-- the sky of this hour at once; wcdawn.js takes it over -->
+    <div class="dw-say" id="dwSay"></div>
+    <div class="dw-say dw-read" id="dwRead" aria-hidden="true" hidden></div>
+    <div class="dw-drag" id="dwDrag" role="slider" tabindex="0" aria-label="Plan an hour: slide along the day" aria-valuemin="0" aria-valuemax="1439" aria-valuenow="720"></div>
+    <div class="dw-days" id="dwDays"></div>
+  </section>
 
   <header class="wc-head">
     <div class="wc-ttl">
@@ -62,7 +75,7 @@
 <button type="button" class="wc-fab" id="wcAdd" aria-label="Add: a task, event, priority or goal" title="Add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Add</span></button>
 
 <script type="module" src="ren-live.js"></script>
-<script type="module" src="planner.js?v=10"></script>
+<script type="module" src="planner.js?v=11"></script>
 
 <nav class="tabbar" aria-label="Departments">
   <ul>

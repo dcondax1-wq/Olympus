@@ -17,7 +17,7 @@ const calm = () => { try { return document.documentElement.classList.contains('o
 const leastOf = (y) => (y.x.title.length > (y.of > 1 ? 9 : 22) ? 64 : MINH);
 const canMove = (x) => !x.done && (x.kind === 'event' || x.kind === 'task' || x.kind === 'block');
 const keyOf = (x) => `${x.kind}:${x.id || x.title + x.start}`;
-const times = (s, e) => { const a = C.fmtTime(C.toHm(s)), b = C.fmtTime(C.toHm(Math.min(1439, e))); return a.slice(-2) === b.slice(-2) ? `${a.slice(0, -3)} – ${b}` : `${a} – ${b}`; };
+export const times = (s, e) => { const a = C.fmtTime(C.toHm(s)), b = C.fmtTime(C.toHm(Math.min(1439, e))); return a.slice(-2) === b.slice(-2) ? `${a.slice(0, -3)} – ${b}` : `${a} – ${b}`; };
 
 /** the hours the ribbon covers: his day (Settings), stretched to every item and to now, whole hours */
 export function spanOf(day, T, rows) {
@@ -164,19 +164,20 @@ function item(y, day, T, S, at) {
 }
 
 /* ------------------------------------------------------------------ add: a line opens right where he tapped */
+/** words -> a task on this day at this minute (his own time, day or length in the words wins); est = its length when he gives none. false = no words left */
+export function addAt(text, day, min, est) {
+  const T = now(), p = C.parseQuick(text, day, day === T.day ? T.min : 0, { status: '' }); if (!p.text) return false;
+  if (p.project) { p.tags.push(String(p.project).slice(0, 24)); p.project = ''; }
+  if (!p.due) p.due = day; if (!p.time) p.time = C.toHm(min); if (!p.est && est) p.est = est; if (p.status !== 'waiting') p.status = '';
+  const t = C.makeTask(p, T.ms); if (!t) return false;
+  const u = snap(); A.tasks.push(t); commit(`Added at ${C.fmtTime(t.time)}${t.due === day ? '' : ' · ' + C.dayWord(t.due, T.day)}`, u); return true;
+}
 function compose(ol, S, day, min) {
   const old = ol.querySelector('.rb-new'); if (old) old.remove();
   const at = C.fmtTime(C.toHm(min)), inp = h('input', { type: 'text', maxlength: '300', placeholder: `What at ${at}?`, 'aria-label': `Add at ${at}`, enterkeyhint: 'done', autocomplete: 'off' });
   const drop = () => setTimeout(() => { if (li.isConnected && !inp.value.trim() && document.activeElement !== inp) li.remove(); }, 180);
   inp.addEventListener('blur', drop); inp.addEventListener('keydown', (e) => { if (e.key === 'Escape') li.remove(); });
-  const add = (e) => {
-    e.preventDefault(); const T = now(), p = C.parseQuick(inp.value, day, day === T.day ? T.min : 0, { status: '' });
-    if (!p.text) { inp.focus(); return; }
-    if (p.project) { p.tags.push(String(p.project).slice(0, 24)); p.project = ''; }
-    if (!p.due) p.due = day; if (!p.time) p.time = C.toHm(min); if (p.status !== 'waiting') p.status = '';
-    const t = C.makeTask(p, T.ms); if (!t) return;
-    const u = snap(); A.tasks.push(t); inp.blur(); commit(`Added at ${C.fmtTime(t.time)}${t.due === day ? '' : ' · ' + C.dayWord(t.due, T.day)}`, u);
-  };
+  const add = (e) => { e.preventDefault(); if (!inp.value.trim()) { inp.focus(); return; } inp.blur(); if (!addAt(inp.value, day, min)) inp.focus(); };
   const li = h('li', { class: 'rb-new' }, h('form', { onsubmit: add, autocomplete: 'off' }, inp, h('button', { type: 'submit', class: 'go', 'aria-label': 'Add' }, icon('check'))));
   li.style.top = Math.min(S.y(min), S.height - MINH - 4).toFixed(1) + 'px';
   /* the line sits in the upper half of the screen before the keyboard comes up */
