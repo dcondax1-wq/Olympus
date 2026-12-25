@@ -542,10 +542,10 @@ export async function start() {
   });
   S.count = DOC.getElementById('drCount');
   resize();
-  try {                                             // Back goes where he came from: the Data tab links here too
+  try {                                             // Back = Data, its room (rooms.js); opened from Trading, it goes back there
     const r = new URL(DOC.referrer), bk = DOC.querySelector('.dr-back');
-    if (r.origin === location.origin && /\/renaissance\/data\.html$/.test(r.pathname)) { bk.href = 'data.html'; bk.setAttribute('aria-label', 'Back to Data'); bk.querySelector('span').textContent = 'Data'; }
-  } catch (e) { /* no referrer: Trading */ }
+    if (r.origin === location.origin && /\/renaissance\/trading\.html$/.test(r.pathname)) { bk.href = 'trading.html'; bk.setAttribute('aria-label', 'Back to Trading'); bk.querySelector('span').textContent = 'Trading'; }
+  } catch (e) { /* no referrer: Data */ }
   W.addEventListener('resize', resize); if (W.visualViewport) W.visualViewport.addEventListener('resize', resize);
   await loadData();
   W.DR = { D, S };
