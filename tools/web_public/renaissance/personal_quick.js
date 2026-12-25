@@ -4,7 +4,7 @@
  *   parseQuick('Rent 1450 the 1st', day)             -> { kind: 'bill',  rec: {...} }
  *   parseQuick('Passport Jun 3', day)                -> { kind: 'date',  rec: {...} }
  *   parseQuick('Return the ladder', day)             -> { kind: 'note',  rec: { text } }
- *   something missing                                -> { kind, need: 'what to type' }
+ *   something missing                                -> { kind, need: 'what to type', ask: 'day' when only the day is missing }
  * want = 'shift' | 'bill' | 'date' when he tapped that chip first; nowHm = 'HH:MM' (a shift already over today means tomorrow). */
 const pad = (n) => String(n).padStart(2, '0');
 const parse = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
@@ -63,7 +63,7 @@ export function parseQuick(text, today, want, nowHm) {
   else if ((m = eat(new RegExp(`\\b(\\d{1,2})(?:st|nd|rd|th)?(?: of)? ${M}(?:,? (20\\d{2}))?(?=[ ,.])`, 'i')))) date = m[3] ? real(+m[3], mi(m[2]), +m[1]) : next(mi(m[2]), +m[1]);
   else if ((m = eat(/\b(today|tonight|tomorrow|tmrw)\b/i))) { date = /^to[dn]/i.test(m[1]) ? today : plus(today, 1); loose = true; }
   else if ((m = eat(/\bin (\d{1,3}) (day|week)s?\b/i))) { date = plus(today, +m[1] * (/^w/i.test(m[2]) ? 7 : 1)); loose = true; }
-  else if ((m = eat(/\b(?:the )?(\d{1,2})(?:st|nd|rd|th)\b/i)) && +m[1] >= 1 && +m[1] <= 31) {
+  else if ((m = eat(/\b(?:the )?(\d{1,2})(?:st|nd|rd|th)\b/i) || eat(/\b(?:due|by)(?: on)?(?: the)? (3[01]|[12]\d|[1-9])(?![\w.:\/]|,\d| ?-| (?:[ap]m|to|till|until|dollars|bucks)\b)/i) || eat(/\b(?:on(?: the)?|the) (3[01]|[12]\d|[1-9])(?= *[,.]? *$)/i)) && +m[1] >= 1 && +m[1] <= 31) {
     const t = parse(today); for (let i = 0; i < 13 && !date; i++) { const q = new Date(t.getFullYear(), t.getMonth() + i, 1), x = real(q.getFullYear(), q.getMonth() + 1, +m[1]); if (x && x >= today) date = x; }
   }
   const hadDate = !!m;
@@ -111,11 +111,11 @@ export function parseQuick(text, today, want, nowHm) {
     amt = Math.round(+m[1].replace(/,/g, '') * 100) / 100;
     const name = tidy(s.slice(0, m.index) + ' ' + s.slice(m.index + m[0].length), 40);
     if (!name) return { kind: 'bill', need: 'Add what it is for' };
-    if (!date) return { kind: 'bill', need: 'Add the day it is due, like the 1st' };
+    if (!date) return { kind: 'bill', need: 'Add the day it is due, like the 1st', ask: 'day' };
     return { kind: 'bill', rec: { name, amount: amt, due: date, every: every || (repeat ? 'week' : loose ? 'once' : 'month'), cat: cat || 'Other', autopay } };
   }
   if (want === 'date' || date) {
-    if (!date) return { kind: 'date', need: 'Add the day, like Jun 3' };
+    if (!date) return { kind: 'date', need: 'Add the day, like Jun 3', ask: 'day' };
     const name = tidy(s, 40); if (!name) return { kind: 'date', need: 'Add what it is' };
     const kind = guess(DATE, s) || 'Other';
     return { kind: 'date', rec: { name, date, kind, yearly: every === 'year' || kind === 'Birthday' || /\banniversary\b/i.test(s) } };

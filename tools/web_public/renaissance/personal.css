@@ -158,12 +158,15 @@ html[data-hs="personal"] .hs-hero::after { height: 34%; }
 .p-qs { margin: 10px 20px 0 !important; min-height: 22px; font: 400 15px/22px var(--hs-font); color: var(--hs-ink2); overflow-wrap: anywhere; }
 .p-qs.ok { color: var(--hs-ink); font-weight: 500; }
 .p-qs.need { color: var(--hs-warn); }
-.p-qk { display: flex; gap: 8px; margin-top: 8px; padding-left: 8px; }
-.p-q:not([data-typing]) .p-qk { display: none; }
-.p-qk button { min-height: 44px; padding: 0 14px; border: 0; border-radius: 22px; background: none; color: var(--hs-ink2); font: 500 15px/1 var(--hs-font); cursor: pointer; }
-.p-qk button[aria-pressed="true"] { background: var(--hs-fill2); color: var(--hs-ink); }
+.p-qk { margin-top: 12px; }
+.p-qk[hidden], .p-q:not([data-typing]) #pWant { display: none; }
+.p-qk .hs-btn[aria-pressed="true"] { background: var(--hs-acc); color: var(--hs-on-acc); }
+.p-pick { position: relative; overflow: hidden; cursor: pointer; }
+.p-pick input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 44px; margin: 0; opacity: 0; font-size: 16px; cursor: pointer; }
+.p-pick input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; }
+.p-pick:focus-within { outline: 2px solid var(--hs-acc); outline-offset: 2px; }
 .p-try { margin-top: 14px; }
-.p-try[hidden] { display: none; }
+.p-try[hidden], .p-q[data-typing] ~ .p-try { display: none; }
 
 /* ------------------------------------------------------------------ coming up: rows; a tap opens the entry */
 .p-up { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px; border-top: 1px solid var(--hs-line); }
