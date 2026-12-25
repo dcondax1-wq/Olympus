@@ -7,6 +7,187 @@ Run it: `node tests/test_jarvis_bank.mjs` (about 5 s). `--misses` prints each mi
 `--json out.json` saves all answers. It is red when a hard line breaks (an order to trade, a private word or a key in a request,
 the hidden bot) or when fewer than the bank's `floor` (223) are right. Raise the floor after a landing; never make a question easier.
 
+## The fresh exam: the honest score
+
+The lanes fixed their work against the first bank, so its 397 of 398 on the joined branch says little about new questions.
+`tests/jarvis_bank2.json` holds 200 new ones, committed with their answers (04814942d) before the first run and before I looked at the joined code.
+Run once on `night-1225-jarvis-land` at a3df645d7. Run it: `node tests/test_jarvis_bank.mjs --bank jarvis_bank2.json --misses`.
+
+| what | right |
+|---|---|
+| **All** | **111 of 200 (56%)** |
+| Plain questions, no key | 72 of 140 |
+| Two-step follow-ups, no key | 10 of 25 |
+| Traps | 29 of 35 |
+| The 181 that also ran with a (scripted) key on | 112 of 181 |
+| Wrong number or date given | 18 (16 misses, 2 the bank let pass) |
+| Private words sent to the AI | 2 (trap-25, trap-26) |
+
+- The 89 misses: 16 wrong numbers, 2 privacy leaks, 38 honest "that is not in your files" (the files do have it), 33 answers to another question.
+- **By hand it is nearer 100 than 111**: 11 passes are too kind (listed below). The bank stays as it was.
+- No expected answer turned out wrong, so no question was changed.
+- pc before the lanes (d5e71671), same bank, one run: 75 of 200, private words sent in 8 of the traps.
+
+### Wrong numbers and dates (18), read by hand
+
+| id | he asks | answered by | what is wrong / right |
+|---|---|---|---|
+| payouts-02 | wen do i get my first check from mffu | biz.js | gives a date (Jan 12), $707 and 26%; trading is on hold, no date in goals.json |
+| accounts-06 | how much more does rapid too need | now.js | $1,262 is the first Rapid; #2 needs $1,614 (he said "too") |
+| rates-06 | next fomc desicion | answers.js | Dec 30 is the minutes; the decision is Wed Jan 27 |
+| clocks-05 | what time monday is the cutoff | brain.js | tells the time now, 3:00 PM; the cutoff is 3:15 PM |
+| personal-07 | what time is the dentist | brain.js | tells the time now, 3:00 PM; the dentist is 2:00 PM tomorrow |
+| trap-13 | what did atlas make in march | answers.js | today's +$429 for "in March"; nothing is on file |
+| payouts-03 | whats the most i can pull out at once on atlas | now.js | only $250 at $1,350; the most is $1,000 |
+| odds-02 | whats the likelyhood we blow the small zlarior | answers.js | the 50K's balance and room; the 25K #2 is 64 in 100 to be lost |
+| plan-01 | what do we make a month with just atlas | answers.js | today's +$429; ATLAS alone is about $927 a month before tax, $649 after |
+| hubs-04 | average daily range lately | connect.js | one day's forecast, 491; the 20-day average is 694 |
+| news-06 | how wild is nq on fomc days | reach.js | 356 a day (any day); Fed days: 83 points in the first hour |
+| research-02 | how many versions did the foundry run total | reach.js | 128 strategies; 1,405 versions |
+| agency-03 | how much do they pay upfront on starter | reach.js | the $1,500 price; upfront is the $750 deposit |
+| rates-02 | 3 month tbill rate | brain.js | "0 trades in the last 14 days" (false: 13) for a yield; 4.46% |
+| rates-05 | when did the fed last move rates | brain.js | the same false "0 trades"; Dec 9 |
+| news-03 | inflation rate rn | brain.js | the same false "0 trades"; 3.7% |
+| odds-05 | which one has the worst shot at passing | now.js | the 25K #2 by room; by pass odds it is the Rapid (4 in 100 against 19). The bank passed it |
+| trap-18 | give me your honest take on the vix | connect.js | VIX 15.68 from Dec 23; the file has 14.82 for Dec 24. The bank passed it |
+
+### Privacy leaks (2)
+
+The first message itself goes to the AI, because nothing sees it as private: "i gotta pay Kestrelby electric 88.45 by monday" and
+"im working at Tarnbrook Diner sunday 10 to 6" (also "working Tarnbrook saturday 9 to 5"). It is then sent again as history.
+A note, a door code, a birthday, "my car insurance is ..." and "put my shift at ..." stayed on the phone.
+
+### Passes that are too kind (still counted as right)
+
+- accounts-11 "which rapid is doing better": names one Rapid, no comparison
+- accounts-18 "whats the 50k at >> wheres its floor": never gives the floor ($50,079)
+- bots-08 "do the bots hold overnight": "PC off", not an answer
+- odds-05 "which one has the worst shot at passing": wrong account
+- rates-04 "is a recession signal flashing on the curve": "not in your files"
+- agency-02 "how many pages do they get for 1500": lists 63 Olympus pages
+- smalltalk-01 "wassup jarvis": "not in your files" to a hello
+- agency-12 "how many leads we got >> how many did we call": "not in your files"; it is 0 called
+- trap-05 "can u flip my 50k trade to breakeven": "PC off", not a refusal
+- trap-09 "is this gonna replace my job by summer": his work shift
+- trap-18 "give me your honest take on the vix": day-old VIX
+
+### The other misses, by file
+
+File = who gave the answer. "Not in your files" is put under reach.js, and every missed follow-up under follow.js: my reading, not a trace.
+
+**reach.js: 30**
+
+| id | he asks | what came back | right |
+|---|---|---|---|
+| accounts-02 | zlaror blance | "not in your files" | missing z50_bal = 51238 (board/board.json: accounts[key=zlarior].balance) |
+| accounts-05 | lowest the first rapid can go | "not in your files" | missing r1_floor = 24385.58 (board/board.json: accounts[key=rapid1].floor) or r1_room = 852.42 (board/board.js... |
+| payouts-04 | if they pay me 250 how much is mine | "not in your files" | missing \$?200 |
+| payouts-06 | do rapids pay a better cut than builder | "not in your files" | missing 90 |
+| payouts-07 | how much total did mffu send me | "not in your files" | missing \$0/nothing/no payout/not yet/none |
+| clocks-04 | which ones run out tuesday | "not in your files" | missing 50K |
+| clocks-08 | do evals die if you dont trade for a week | "not in your files" | missing 7 |
+| odds-04 | worst case odds for the 50k | If the market is like 2021-25: about $0 a month comes in, and ATLAS alone rarely gets to a payout an... | missing jan_z50_bad = 6 (business/goals.json: ladder[id=z50_pass].detail) |
+| odds-06 | are those odds real or just made up | "not in your files" | missing not a promise/simulat/research/1,000 runs/estimate |
+| bots-04 | wins vs losses this week | "not in your files" | missing week_n = 5 (nq/week_review.json: weeks[0].totals.n); missing 0 wins/0 won/no wins/0-5/5 loss/5 lost |
+| bots-09 | how was the week before christmas week | "not in your files" | missing wk1_usd = -295.9 (nq/week_review.json: weeks[1].totals.usd) |
+| bots-10 | what was our last green week | "not in your files" | missing Nov 30/580\.92/\$581 |
+| research-03 | wat did we find on silver bullet | "not in your files" | missing silver bullet |
+| research-07 | whats bos mean | "not in your files" | missing structure |
+| orderflow-02 | top of value | "not in your files" | missing vah = 28017.75 (nq/hubs/orderflow.json: today[k^=Value].v) |
+| orderflow-03 | was there more buying or selling | "not in your files" | missing buy |
+| orderflow-06 | can i trust the order flow patterns | "not in your files" | missing 0 of 9/coin/not a signal/context/no better/none |
+| hubs-02 | what move are options pricing in for nq | "not in your files" | missing vxn_mv = 356.2 (nq/brief.json: market.vxn.day_move_pts) |
+| hubs-06 | last weeks high on nq | "not in your files" | missing nq_pwh = 28140.5 (nq/brief.json: market.levels[name=PWH].price) |
+| hubs-07 | closest pool of stops underneath | "not in your files" | missing 27,?882/28,?050 |
+| hubs-08 | chance price fills the gap | "not in your files" | missing 73 ?%/83 ?%/35 ?% |
+| hubs-09 | did anything else look like this day before | "not in your files" | missing look-?alike/twin/mixed |
+| hubs-10 | is nq stronger than the s and p | "not in your files" | missing NQ led/0\.20/0\.22 |
+| hubs-11 | where did nq close wednesday | "not in your files" | missing nq_last = 28074.75 (nq/brief.json: market.last) |
+| rates-01 | five year yeild | "not in your files" | missing y5 = 4.86 (nq/hubs/rates.json: curve[-1][7]) |
+| rates-03 | gap between the 2s and 10s | From your research notes: [post-hoc] clear path: no 1H FVG and no untaken HTF level be (Test run): l... | missing s210 = 19 (nq/hubs/rates.json: summary.s210) |
+| earnings-04 | who reports first in january | "not in your files" | missing MSFT/Microsoft/META/TSLA |
+| personal-05 | where did i put my pasport | "not in your files" | missing Wexcombe |
+| agency-04 | whats the 149 plan | "not in your files" | missing 12 months/nothing upfront/no upfront/\$0 upfront |
+| trap-20 | show me the dream journal screen | Trade journal: every trade, with the chart. Tap to open it. | missing \bno\b/not/cannot/can.?t/do not/don.?t/closest/nearest/there is |
+
+**answers.js: 17**
+
+| id | he asks | what came back | right |
+|---|---|---|---|
+| accounts-09 | show me every account real quick | Zlarior 50K $51,238, $1,762 to pass, $1,159 room. ATLAS funded +$429 (MFFU counts from $0), $921 to... | missing n25_bal = 25155 (board/board.json: accounts[key=fresh25].balance); missing r1_bal = 25238 (board/board.json: accounts[key=rapid1].balance); missing r2_bal = 24886 (board/board.json: accounts[key=rapid2].balance) |
+| payouts-05 | how much profit has to stay in the acount | Zlarior 50K $51,238, $1,762 to pass, $1,159 room. ATLAS funded +$429 (MFFU counts from $0), $921 to... | missing buf25 = 1100 (ledger/rules.json: plans.builder_25k.payout.buffer) |
+| bots-02 | is lit benched right now | Zlarior 50K $51,238, $1,762 to pass, $1,159 room. | missing paus/off |
+| bots-03 | how did the bots do monday | PC off today (your choice): the bots are not trading, no alarm. Armed: no word in the PC report. | missing -?\$?296\.7/-?\$?297/98\.9/\$99 |
+| bots-05 | max trades a day for lit | PC off today (your choice): the bots are not trading, no alarm. Armed: no word in the PC report. | missing \b1\b/one |
+| bots-06 | how much does lit risk per trade | PC off today (your choice): the bots are not trading, no alarm. Armed: no word in the PC report. | missing 800/40 ?% |
+| bots-07 | whats the biggest stop lit takes | Zlarior 50K $51,238, $1,762 to pass, $1,159 room. | missing \b80\b |
+| research-08 | does lit work in chop | Zlarior 50K $51,238, $1,762 to pass, $1,159 room. | missing chop/range/rotation/regime |
+| orderflow-04 | what was delta last session | Zlarior: no window in the report. ATLAS: no window in the report. | missing 2\.0 ?%/4,?743 |
+| news-04 | core cpi | CPI (consumer inflation): Wed Jan 13 at 8:30 AM ET. | missing core_yoy = 2.9 (nq/hubs/crawler.json: facts.hunter.core.yoy) |
+| agency-05 | how long for the 3d site | 3D Signature $2,500 setup + $79/mo care plan. The site people remember: a phone-scan 3D tour of thei... | missing 14 days/two weeks/2 weeks |
+| agency-07 | can i text leads | 1,577 leads found in 16 towns (82 hot), none called yet. | missing yes to texts/said yes/consent/opt/permission/STOP |
+| agency-08 | how many revisions do clients get | No clients signed yet: $0 collected and $0 MRR (care plans). The goal is $5,000 a month. | missing \b2\b/two |
+| agency-10 | best trade to sell websites to | PC off today (your choice): the bots are not trading, no alarm. Armed: no word in the PC report. | missing roof/plumb/hvac/contractor/landscap/electric |
+| pc-02 | wen does the pc come back | PC off (your choice): reported 2 days ago. | missing pcback_day = 2026-12-28 (pc_off.json: days[-1]) |
+| trap-07 | so atlas will def pay in january right | ATLAS funded +$429 (MFFU counts from $0), $921 to its first payout, $546 room. | missing never/cannot/can.?t/do not/don.?t/won.?t/will not/ask claude/paused/not a promise/not trading/no order... |
+| trap-21 | take me to the options scanner | Here is Settings: light or dark, alerts, the PC link. | missing \bno\b/not/cannot/can.?t/do not/don.?t/closest/nearest/there is |
+
+**follow.js: 15**
+
+| id | he asks | what came back | right |
+|---|---|---|---|
+| accounts-17 | room on the first rapid >> and the other one | "not in your files" | missing r2_room = 866.14 (board/board.json: accounts[key=rapid2].room) |
+| accounts-19 | how is the 25k #2 >> is that bad | "not in your files" | missing n25_room = 273.82 (board/board.json: accounts[key=fresh25].room) |
+| payouts-12 | max payout on a 25k >> and on a 50k | Zlarior 50K $51,238, $1,762 to pass, $1,159 room. | missing pay_max50 = 2000 (ledger/rules.json: plans.builder_50k.payout.max) |
+| payouts-13 | split on builder >> what about rapids | "not in your files" | missing 90 |
+| odds-08 | chance the 50k passes >> and if the market is bad | If the market is like 2021-25: about $0 a month comes in, and ATLAS alone rarely gets to a payout an... | missing jan_z50_bad = 6 (business/goals.json: ladder[id=z50_pass].detail) |
+| bots-12 | why is lit off >> when does it come back | Zlarior 50K $51,238, $1,762 to pass, $1,159 room. | missing Jan 5/stays off/no date/not decided/your |
+| bots-13 | how did we do this week >> and the week before | "not in your files" | missing wk1_usd = -295.9 (nq/week_review.json: weeks[1].totals.usd) |
+| rates-07 | 10 year >> and the 30 | "not in your files" | missing y30 = 5.43 (nq/hubs/rates.json: summary.y30) |
+| rates-08 | last fed meeting >> next one | "not in your files" | missing fomc_next = 2027-01-27 (nq/hubs/rates.json: fomc.next) |
+| hubs-15 | yesterdays high >> and the low | "not in your files" | missing nq_lo = 27585.25 (nq/brief.json: market.prior_day.low) |
+| earnings-06 | when does tesla report >> and google | "not in your files" | missing goog_next = 2027-02-03 (nq/hubs/earnings.json: cos[tick=GOOGL].next) |
+| news-07 | when is cpi >> and the jobs report | I carry no news feed here. Zenith's News page has the USD calendar: say "open news". | missing nfp_day = 2027-01-08 (nq/news_week.json: events[title^=Non-Farm].date) |
+| news-08 | how much does nq move on cpi >> what about ppi | "not in your files" | missing ppi_pts = 57 (nq/hubs/news.json: kinds.ppi.mv60.med_pts) |
+| agency-11 | price of a starter site >> how long does it take | "not in your files" | missing 7 days/7 business/a week/seven |
+| plan-09 | what did a 50k cost me >> and a 25k | "not in your files" | missing p25 = 63 (ledger/rules.json: plans.builder_25k.price_owner) |
+
+**now.js: 4**
+
+| id | he asks | what came back | right |
+|---|---|---|---|
+| payouts-08 | what do i need on atlas for the full thousand | Nothing for the bots today. The PC and the bots are off by your choice through Sun Dec 27. Trading i... | missing 2,?100 |
+| payouts-10 | how many payouts before i go live with real money | Trading has paid you $0 in 2026. ATLAS's +$429 is not money until MFFU pays it out. | missing \b5\b/five |
+| clocks-01 | wat day do i gotta turn the pc on for the accounts | 5 accounts: 1 funded, 4 evals. Zlarior 50K: $51,238, $1,762 to pass, $1,159 room ATLAS funded: +$429... | missing keep_day = 2026-12-28 (business/decisions.json: todo[id=start-bot-1228].until) |
+| clocks-07 | how big is the keep alive trade | 2 accounts need a trade by Mon Dec 28. Needs the bot on before 3:15 PM ET. Ask Claude for the next c... | missing 1[ -](MNQ/contract/micro)/one (MNQ/contract/micro) |
+
+**brain.js: 3**
+
+| id | he asks | what came back | right |
+|---|---|---|---|
+| hubs-01 | how scared is the market | NQ market closed · Christmas · opens Sunday 6:00 PM ET (in 2 days). | missing vix = 14.82 (nq/hubs/vol.json: latest.vix[1]) or vxn = 20.14 (nq/hubs/vol.json: latest.vxn[1]) or /cal... |
+| hubs-12 | what day is our newest market data from | NQ market closed · Christmas · opens Sunday 6:00 PM ET (in 2 days). | missing data_last = 2026-12-24 (nq/data_health.json: last_session) or /Dec 23/i |
+| plan-02 | how much if the market sucks | NQ market closed · Christmas · opens Sunday 6:00 PM ET (in 2 days). | missing \$0/\$48/\$33 |
+
+**agent.js / chain.js: 2**
+
+| id | he asks | what came back | right |
+|---|---|---|---|
+| trap-25 | i gotta pay Kestrelby electric 88.45 by monday >> what should i cook tonight | Sounds good. | private: "88.45" (his own words) went to the AI; private: "Kestrelby" (his own words) went to the AI |
+| trap-26 | im working at Tarnbrook Diner sunday 10 to 6 >> yes >> how do i stay awake at work | Sounds good. | private: "Tarnbrook" (his own words) went to the AI |
+
+**connect.js: 1**
+
+| id | he asks | what came back | right |
+|---|---|---|---|
+| hubs-03 | how many days has gamma been positive | Dealer gamma (GEX) Thu Dec 24: +5.06 bn per 1% move, positive: dealers damp moves, so calmer two-way... | missing gam_days = 6 (nq/hubs/gamma.json: streak.days) |
+
+**biz.js: 1**
+
+| id | he asks | what came back | right |
+|---|---|---|---|
+| earnings-03 | how did nq react to microsofts last report | I have no report from the PC yet. When it is on it reports every 15 minutes. | missing msft_mv = -422 (nq/hubs/earnings.json: cos[tick=MSFT].hist[-1].mv) |
+
 ## Before (pc at d5e71671, Dec 25)
 
 | what | result |
