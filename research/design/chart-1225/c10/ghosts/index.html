@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#04050b">
+<title>Ghost days</title><link rel="stylesheet" href="ghosts.css"></head>
+<body>
+<canvas id="cv" aria-label="Price chart with the twenty days that looked most like this one"></canvas>
+<header><div id="price">&nbsp;</div><div id="when"></div><nav id="tf" aria-label="Bar size"><button data-tf="5">5m</button><button data-tf="15">15m</button><button data-tf="60">1h</button></nav></header>
+<p id="matter"></p>
+<section id="panel">
+  <div class="tabs"><button data-tab="ghosts">20 ghosts</button><button data-tab="plan">ATLAS</button><button id="proof">Does it work?</button></div>
+  <div id="body"></div>
+</section>
+<footer><button id="play" aria-label="Play"></button><div id="scrub" role="slider" tabindex="0" aria-label="Time of day"><i></i><b></b><s></s></div><button id="hold"></button><button id="day"></button></footer>
+<div id="sheet" hidden><div class="card"></div></div>
+<script src="core.js"></script><script src="draw.js"></script><script src="days.js"></script><script src="planner_core.js"></script><script src="plans.js"></script><script src="score.js"></script><script src="library.js"></script><script src="app.js"></script>
+</body></html>

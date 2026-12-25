@@ -1,0 +1,4 @@
+/* node shoot.js OUTDIR name,query,w,h,scale,wait ... */
+const { chromium } = require('playwright');
+(async () => { const b = await chromium.launch(), jobs = process.argv.slice(3); const one = async j => { const [name, q, w = 402, h = 874, d = 2, wait = 700] = j.split(','), p = await b.newPage({ viewport: { width: +w, height: +h }, deviceScaleFactor: +d }); p.on('console', m => console.log(name, m.text())); p.on('pageerror', e => console.log(name, 'ERR', e.stack)); await p.goto('file://' + __dirname + '/index.html?' + q); await p.waitForFunction(() => window.look && window.look.ready, null, { timeout: 20000 }); await p.waitForTimeout(+wait); await p.screenshot(name.endsWith('.jpg') ? { path: `${process.argv[2]}/${name}`, quality: 88, type: 'jpeg' } : { path: `${process.argv[2]}/${name}.png` }); await p.close(); };
+  await Promise.all([0, 1, 2].map(async () => { while (jobs.length) await one(jobs.shift()); })); await b.close(); })();

@@ -1,0 +1,41 @@
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#04050b;color:#e8f0ff;overflow:hidden;overscroll-behavior:none;font:500 15px/1.36 -apple-system,"SF Pro Text",Inter,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums;-webkit-user-select:none;user-select:none;-webkit-font-smoothing:antialiased}
+body{background:radial-gradient(120% 46% at 78% 40%,#0b0e20 0,#04050b 70%)}
+#cv{position:fixed;inset:0;touch-action:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;min-height:44px;min-width:44px;cursor:pointer}
+button:focus-visible,#scrub:focus-visible{outline:2px solid #a9dcff;outline-offset:-2px;border-radius:8px}
+header{position:fixed;left:80px;right:12px;top:14px;pointer-events:none}
+#price{font-size:32px;line-height:36px;font-weight:650;letter-spacing:-.02em}
+#when{font-size:14px;color:#a8b7d6;margin-top:1px;white-space:nowrap}
+#tf{position:absolute;right:0;top:-4px;display:flex;pointer-events:auto}
+#tf button{font-size:14px;color:#93a1bf;min-width:44px}
+#tf .on{color:#fff;text-decoration:underline;text-decoration-color:#a9dcff;text-decoration-thickness:2px;text-underline-offset:7px}
+#matter{position:fixed;left:20px;right:20px;top:78px;font-size:15px;line-height:20px;color:#d7e1f6;pointer-events:none;height:40px;display:flex;align-items:center}
+#panel{position:fixed;left:20px;right:20px;top:576px;height:196px}
+.tabs{display:flex;gap:18px;margin:0}
+.tabs button{color:#93a1bf;font-weight:600;font-size:15px}
+.tabs .on{color:#fff}
+#proof{margin-left:auto;color:#a9dcff;font-weight:500}
+.big{font-size:20px;line-height:25px;font-weight:650;letter-spacing:-.01em}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.dim{color:#a0aecb;font-size:14px;line-height:19px}
+.up{color:#b4e1ff}.dn{color:#c9adff}
+#jury{display:block;width:100%;height:58px;margin:5px 0 3px;touch-action:none}
+.pill{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:9px;background:#1a2140;color:#d7e1f6;margin-right:8px}
+.pill.on{background:#f4f9ff;color:#05070d}.pill.won{background:#a9dcff;color:#05070d}.pill.lost{background:#8d5cf0;color:#fff}
+.read{display:grid;grid-template-columns:repeat(4,1fr);gap:4px 10px}.read span{display:block;font-size:13px;color:#93a1bf;line-height:16px}.read b{font-weight:600;font-size:15px}
+footer{position:fixed;left:8px;right:12px;bottom:36px;height:48px;display:flex;align-items:center;gap:6px}
+#play{width:48px;flex:none}#play svg{display:block;margin:auto}
+#scrub{flex:1;height:44px;position:relative;touch-action:none;min-width:80px}
+#scrub i,#scrub b{position:absolute;left:0;top:21px;height:3px;border-radius:2px;background:#26304f;width:100%}
+#scrub b{background:#a9dcff}#scrub s{position:absolute;top:13px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:#fff}
+#hold,#day{font-size:14px;font-weight:600;color:#d7e1f6;padding:0 6px;white-space:nowrap}#hold.on{color:#a9dcff}
+#sheet{position:fixed;inset:0;background:rgba(2,3,8,.72);z-index:5;display:flex;align-items:flex-end;justify-content:center}#sheet[hidden]{display:none}
+.card{background:#0c1020;border-radius:22px 22px 0 0;width:100%;max-width:460px;padding:22px 20px 44px;max-height:88%;overflow:auto;box-shadow:0 -1px 0 #2a3560}
+.card h2{font-size:21px;line-height:27px;margin-bottom:8px;letter-spacing:-.01em}.card p{margin:8px 0;color:#c3cfe8}.card table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px}.card td,.card th{padding:7px 0;text-align:right;border-top:1px solid #1d2644;font-weight:500}.card th{color:#93a1bf;border:0;font-size:13px;line-height:16px;vertical-align:bottom;padding-left:8px}.card td:first-child,.card th:first-child{text-align:left;padding-left:0}
+.card .pick{display:block;width:100%;text-align:left;padding:10px 0;border-top:1px solid #1d2644}.card .pick span{display:block;color:#a0aecb;font-size:14px}.card .close{width:100%;margin-top:8px;color:#a9dcff;font-weight:600}
+@media(min-width:900px){
+ header{left:88px;right:auto;width:420px;top:18px}#price{font-size:38px;line-height:42px}#tf{right:-60px}
+ #matter{left:600px;right:32px;top:26px;height:44px;font-size:17px;line-height:24px;justify-content:flex-end;text-align:right}
+ #panel{left:auto;right:32px;top:120px;width:340px;height:auto}#jury{height:96px;margin:12px 0}
+.both{margin-top:22px;padding-top:20px;border-top:1px solid #1d2644}footer{left:16px;right:404px;bottom:36px}#sheet{align-items:center}.card{border-radius:22px;padding-bottom:22px}}
