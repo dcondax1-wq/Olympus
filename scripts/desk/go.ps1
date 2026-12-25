@@ -15,10 +15,12 @@ if ([string]$e.DayOfWeek -notmatch '^S' -and $m -ge 75 -and $m -lt 965 -and @(Ge
 $ref = 'pc'; if ($env:LE_REF) { $ref = $env:LE_REF }; $raw = 'https://raw.githubusercontent.com/dcondax1-wq/Olympus/' + $ref + '/scripts/'
 $d = Join-Path $env:LOCALAPPDATA 'Olympus\desk'; New-Item -ItemType Directory -Path $d -Force | Out-Null; $ProgressPreference = 'SilentlyContinue'
 try {
-    foreach ($f in @('desk/look.zip', 'desk/widgets.ps1', 'desk/desk.ps1', 'desk/go.ps1', 'desk/next.json', 'hidden_run.vbs', 'big_clean.ps1')) { Invoke-WebRequest -UseBasicParsing -Uri ($raw + $f) -OutFile (Join-Path $d (Split-Path -Leaf $f)) }
+    foreach ($f in @('desk/look.zip', 'desk/widgets.ps1', 'desk/desk.ps1', 'desk/go.ps1', 'desk/next.json', 'hidden_run.vbs', 'big_clean.ps1')) {
+        for ($i = 1; ; $i++) { try { Invoke-WebRequest -UseBasicParsing -Uri ($raw + $f) -OutFile (Join-Path $d (Split-Path -Leaf $f)); break } catch { if ($i -ge 5) { throw }; Start-Sleep -Seconds (2 * $i) } }   # GitHub answers "503" now and then
+    }
     try { Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" | Where-Object { $_.CommandLine -match '(?i)-File\s+"?[^"]*\\Olympus\\desk\\widgets\.ps1' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force } } catch { }
     Expand-Archive -LiteralPath (Join-Path $d 'look.zip') -DestinationPath $d -Force
-} catch { Write-Host ('  The download did not work: ' + $_.Exception.Message + ' Nothing was changed.') -ForegroundColor Red; Start-Sleep -Seconds 12; return }
+} catch { Write-Host ('  The download did not work: ' + $_.Exception.Message + ' Nothing was changed. Wait a minute, then paste the line again.') -ForegroundColor Red; Start-Sleep -Seconds 12; return }
 & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $d 'desk.ps1') -NoRestart
 Write-Host ''; Write-Host '  Now Windows asks one question: click Yes. Then your cleaning list opens.' -ForegroundColor Cyan
 $sid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
