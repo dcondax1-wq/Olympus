@@ -48,7 +48,7 @@ html[data-scheme="light"] .ab-deck { padding-top: 18px; }
 .ab-call { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 14px; align-items: center; padding: 12px 0 14px; border-top: 1px solid var(--hs-line); }
 .ab-call:first-child { border-top: 0; }
 .ab-call .ab-q-name { padding: 6px 0 2px; }
-.ab-call .ab-q-meta { grid-column: 1 / -1; }
+.ab-call > .ab-web { justify-self: end; }
 .ab-res { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
 .ab-res .hs-btn { min-height: 44px; padding: 0 6px; font-weight: 500; font-size: 15px; }
 .ab-res .hs-btn[aria-pressed="true"] { background: var(--hs-acc); color: var(--hs-on-acc); font-weight: 600; }

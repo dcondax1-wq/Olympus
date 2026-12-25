@@ -247,6 +247,8 @@ function wireDeck() {
 const CALLS = 'agency.bot.calls';
 const RESULTS = [['none', 'No answer'], ['no', 'Not now'], ['yes', 'Yes']];
 function readCalls() { try { const o = JSON.parse(localStorage.getItem(CALLS) || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (_) { return {}; } }
+/** the before-and-after page (../agency/melt.html) with this shop filled in; b = what they have now */
+function meltHref(q) { return '../agency/melt.html#' + new URLSearchParams({ n: q.name, t: q.trade || '', w: q.town || '', b: q.site === 'none' || q.site === 'down' ? 'none' : 'own' }); }
 function renderCalls(m) {
   const st = readStore(), done = readCalls(), ul = $('ab-calls'), find = ul.getAttribute('data-find');
   const all = m.queue.filter((q) => (st.decisions[q.id] || {}).s === 'approve' && q.channel === 'call');
@@ -259,6 +261,7 @@ function renderCalls(m) {
     h('p', { class: 'ab-q-name', text: q.name }),
     h('a', { class: 'ab-web', href: find + encodeURIComponent([q.name, q.town, 'phone number'].filter(Boolean).join(' ')), target: '_blank', rel: 'noopener noreferrer', 'aria-label': 'Find the number of ' + q.name, text: 'Find number' }),
     h('p', { class: 'ab-q-meta', text: [q.trade, q.town].filter(Boolean).map((x) => x.charAt(0).toUpperCase() + x.slice(1)).join(' \u00b7 ') }),
+    h('a', { class: 'ab-web', href: meltHref(q), 'aria-label': 'Show ' + q.name + ' a before and after', text: 'Show them' }),
     h('div', { class: 'ab-res', role: 'group', 'aria-label': 'How the call to ' + q.name + ' went' }, ...RESULTS.map(([k, t]) =>
       h('button', { class: 'hs-btn', type: 'button', 'data-res': k, 'aria-pressed': done[q.id] === k ? 'true' : 'false', text: t }))),
     done[q.id] === 'yes' && pay ? h('p', { class: 'ab-call-next', text: pay.text }) : null)));
