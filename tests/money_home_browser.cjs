@@ -11,6 +11,9 @@ const now = (over) => ({ v: 1, updated: '2026-12-25T09:00:00-05:00', hold: { unt
 const TRUTH = { v: 1, asof: '2026-12-25T09:00:00', realized: { state: 'ok', total: 700, items: [{ date: '2026-12-02', usd: 700 }] },
   spent: { state: 'ok', confirmed_total: 120, items: [{ date: '2026-12-03', what: 'Fixture eval', usd: 120 }], drafts: [{ date: '2026-12-04', what: 'Fixture draft eval', usd: 55.5 }], draft_total: 55.5, questions: [] },
   open: { state: 'ok', total: 4321, items: [{ name: 'ATLAS', stage: 'funded', profit: 4321 }] }, projections: [{ id: 'atlas_month', label: 'ESTIMATE: fixture a month', usd: 382, range: { bad_market: -2, good_market: 568 }, asof: '2026-11-16' }] };
+const mk = (pay_jan, pay_6m, lost_6m) => ({ accounts: { 'ATLAS funded': { pay_jan, pay_6m, lost_6m } } });
+const ODDS = { from: '2027-01-05', n: 2000, sessions: 126, rows: { H2: mk(24.9, 79.2, 21.6), H1: mk(50.9, 91.7, 8.8), REF: mk(9.7, 28.4, 78.5) } };
+const WEEK = { weeks: [{ current: true, clock: [{ name: 'ATLAS 25K', due: '2026-12-27', hard: '2026-12-28' }], accounts: [{ name: 'ATLAS', now: '$50,012' }] }] };
 function serve(over) {
   return new Promise((r) => { const s = http.createServer((q, a) => {
     const u = q.url.split('?')[0]; if (u in over) { if (over[u] == null) { a.statusCode = 404; return a.end(); } a.setHeader('content-type', 'application/json'); return a.end(JSON.stringify(over[u])); }
@@ -26,20 +29,20 @@ const T = (p, id) => p.evaluate((i) => { const e = document.getElementById(i); r
 const lit = (p) => p.evaluate(() => { const c = document.querySelector('#coin canvas'); if (!c || !c.width) return -1; const d = c.getContext('2d').getImageData(0, 0, c.width, Math.round(c.height * .6)).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 110 && d[i] > 150) n++; return n; });
 
 async function main(br) {
-  const [s, url] = await serve({ '/business/goals.json': now(), '/money/truth.json': TRUTH }), p = await phone(br, { calm: true });
+  const [s, url] = await serve({ '/business/goals.json': now(), '/business/atlas_only.json': ODDS, '/nq/week_review.json': WEEK, '/money/truth.json': TRUTH }), p = await phone(br, { calm: true });
   await p.goto(url); await p.waitForTimeout(700);
   const h = { k: await T(p, 'hK'), n: await T(p, 'hNum'), s: await T(p, 'hSub'), nT: await T(p, 'nT') };
-  check('b. hero: $921 to go, $429 of $1,350, $250 comes out, $200 is his; the next date under it', h.n === '$921 to go' && /\$429 of \$1,350/.test(h.s) && /\$250 comes out and \$200 is yours/.test(h.s) && h.nT === 'Next date: Mon, Dec 28', h);
-  check('b. the slider starts at its own pace ($429 over the weeks since Nov 17) and counts trading days from Jan 5', await T(p, 'wkDate') === 'Mon, Mar 22' && await T(p, 'wkUsd') === '$85' && /Jan 5, when the pause ends/.test(await T(p, 'wkFrom')), [await T(p, 'wkDate'), await T(p, 'wkUsd')]);
-  check('b. the tested odds stand beside it: 39 and 9 get there, 11 and 32 lose the account', (await Promise.all(['odA', 'odB', 'odC', 'odD'].map((i) => T(p, i)))).join() === '39 in 100,9 in 100,11 in 100,32 in 100');
+  check('b. hero: $921 to go, $429 of $1,350, $250 comes out, $200 is his; the next date under it', h.n === '$921 to go' && /\$429 of \$1,350/.test(h.s) && /\$250 comes out and \$200 is yours/.test(h.s) && h.nT === 'Keep ATLAS alive by Mon Dec 28' && /Needs the bot on/.test(await T(p, 'nS')), h);
+  check('b. the slider starts at its own pace ($429 over the weeks since Nov 17) and counts trading days from Jan 5', await T(p, 'wkDate') === 'Mon Mar 22' && await T(p, 'wkUsd') === '$85' && /Jan 5, when the pause ends/.test(await T(p, 'wkFrom')), [await T(p, 'wkDate'), await T(p, 'wkUsd')]);
+  check('b. the tested odds stand beside it: one source (atlas_only.json), on the first screen, no other odds on the page', (await Promise.all(['odJ0', 'odJ1', 'odJ2', 'odL2', 'odB'].map((i) => T(p, i)))).join() === '24.9,50.9,9.7,78.5,79.2 in 100' && await p.evaluate(() => { const a = document.getElementById('odBox').getBoundingClientRect(), b = document.getElementById('wkDate').getBoundingClientRect(); return a.bottom < 790 && a.left >= b.right && !/39 in 100/.test(document.body.innerText); }));
   const b0 = await p.locator('#wk').boundingBox(), l0 = await lit(p);
   await p.touchscreen.tap(b0.x + b0.width - 15, b0.y + b0.height / 2); await p.waitForTimeout(150);
-  const fast = [await T(p, 'wkUsd'), await T(p, 'wkDate'), await T(p, 'odN')];
-  check('b. a finger on the far end: about $600 a week, a January date, still called a hope, not a plan', Number(fast[0].slice(1)) >= 580 && /Jan/.test(fast[1]) && /hope, not a plan/.test(fast[2]), fast);
+  const fast = [await T(p, 'wkUsd'), await T(p, 'wkDate'), await T(p, 'odB'), await T(p, 'odBn')];
+  check('b. a finger on the far end: about $600 a week, a January date, the Jan 31 odds beside it, the bad market too', Number(fast[0].slice(1)) >= 580 && /Jan/.test(fast[1]) && fast[2] === '24.9 in 100' && /by Jan 31, 9.7 in a bad market/.test(fast[3]), fast);
   check('b. the weeks on the ring follow the slider (other pixels)', l0 > 0 && await lit(p) !== l0, l0);
-  await p.click('#wkOwn'); check('b. one tap brings its own pace back', await T(p, 'wkDate') === 'Mon, Mar 22');
+  await p.click('#wkOwn'); check('b. one tap brings its own pace back', await T(p, 'wkDate') === 'Mon Mar 22');
   const cash = [await T(p, 'oIn'), await T(p, 'oOut'), await T(p, 'oNet'), await T(p, 'cashN'), await T(p, 'simT')];
-  check('b. real cash $700 in, $120 out, $580 net; sim profit never in it and said so', cash[0] === '$700' && cash[1] === '$120' && cash[2] === '$580' && /sim profit, not cash/.test(cash[3]) && cash[4] === '+$4,321', cash);
+  check('b. real cash $700 in, $120 out, $580 net; sim profit never in it and said so', cash[0] === '$700' && cash[1] === '$120' && cash[2] === '$580' && /sim profit, not cash/.test(cash[3]) && /3:11 PM ET/.test(cash[3]) && await T(p, 'evN') === 'Evals so far: $120 spent, $700 paid out.' && cash[4] === '+$4,321', cash);
   /* one-tap add, edit, delete, undo, export, import */
   await p.click('#bills .mo-plus'); await p.waitForTimeout(100);
   check('b. + on Bills opens its form with the cursor in it', await p.evaluate(() => document.activeElement.id === 'rLab' && document.getElementById('fRec').offsetHeight > 0));
@@ -75,11 +78,11 @@ async function main(br) {
   s.close();
 }
 async function edges(br) {
-  const run = async (name, over, fn) => { const [s, url] = await serve({ '/money/truth.json': null, ...over }), p = await phone(br, { calm: true }); await p.goto(url); await p.waitForTimeout(700); const r = await fn(p); check(name, r === true && !p.errs.length, [r, p.errs]); await p.context().close(); s.close(); };
-  await run('c. no plan file: said plainly, no slider, no made-up number, the entries still work', { '/business/goals.json': null }, async (p) => (await T(p, 'hNum') === 'The plan file did not load' && await p.locator('#when').isHidden() && await p.locator('#next').isHidden() && /did not load/.test(await T(p, 'lead'))) || await T(p, 'hNum'));
+  const run = async (name, over, fn) => { const [s, url] = await serve({ '/money/truth.json': null, '/business/atlas_only.json': null, '/nq/week_review.json': null, ...over }), p = await phone(br, { calm: true }); await p.goto(url); await p.waitForTimeout(700); const r = await fn(p); check(name, r === true && !p.errs.length, [r, p.errs]); await p.context().close(); s.close(); };
+  await run('c. no plan file: said plainly, no slider, no made-up number, the entries still work', { '/business/goals.json': null }, async (p) => (await T(p, 'hNum') === 'The plan file did not load' && await p.locator('#when').isHidden() && await p.locator('#next').isHidden() && /did not load/.test(await T(p, 'lead')) && await T(p, 'oOut') === '\u2014' && /did not load/.test(await T(p, 'evN'))) || await T(p, 'hNum'));
   const neg = now(); neg.now[0][1] = '-$120 profit (MFFU counts from $0), $80 of room. First payout: $250 at $1,350 ($1,470 to go). [PC last report, Jan 8 15:11 ET]'; neg.updated = '2027-01-09';
   await run('c. a loss: $1,470 to go, no "own pace", an empty ring', { '/business/goals.json': neg }, async (p) => (await T(p, 'hNum') === '$1,470 to go' && await p.locator('#wkOwn').isHidden() && /\u2212\$120 of/.test(await T(p, 'hSub'))) || await T(p, 'hSub'));
-  const w = now(); w.ladder[1].detail = 'If ATLAS trades: new words.'; await run('c. the odds reworded: the sentence as it is, no table', { '/business/goals.json': w }, async (p) => (await p.locator('#odds').isHidden() && /new words/.test(await T(p, 'odN'))) || await T(p, 'odN'));
+  const w = now(); w.ladder[1].detail = 'If ATLAS trades: new words.'; await run('c. no odds file: said, no table, the next date of the plan instead of the clock', { '/business/goals.json': w }, async (p) => (await p.locator('#odds').isHidden() && /only arithmetic/.test(await T(p, 'odN')) && await T(p, 'nT') === 'Next date: Mon Dec 28') || await T(p, 'odN'));
   const d = now(); d.now[0][1] = d.now[0][1].replace('$429', '$1,360').replace('($921 to go)', '($0 to go)'); await run('c. reached: says so, the slider is gone', { '/business/goals.json': d }, async (p) => (await T(p, 'hNum') === 'Reached' && await p.locator('#when').isHidden()) || await T(p, 'hNum'));
 }
 (async () => { const br = await chromium.launch(); try { await Promise.all([main(br), edges(br)]); } catch (e) { check('the browser run finished', false, String(e)); } await br.close(); console.log(JSON.stringify(OUT)); })();
