@@ -95,7 +95,7 @@
     }
     /* named levels known at T; id, name, px, from, taken in session minutes */
     levels(T) {
-      const m = t => t == null ? null : (t - this.t0) / 60, L = this.P.levels(this.day, this.real(T)).filter(l => l.id !== 'pwh' && l.id !== 'pwl').map(l => ({ id: l.id, name: l.name.replace(/^the /, '').replace(/^./, c => c.toUpperCase()), px: l.px, from: Math.max(0, m(l.k)), taken: m(l.taken), side: /h$/.test(l.id) ? 'above' : 'below' }));
+      const m = t => t == null ? null : (t - this.t0) / 60, L = this.P.levels(this.day, this.real(T)).map(l => ({ id: l.id, name: l.name.replace(/^the /, '').replace(/^./, c => c.toUpperCase()), px: l.px, from: Math.max(0, m(l.k)), taken: m(l.taken), side: /h$/.test(l.id) ? 'above' : 'below' }));
       const same = {}; for (const l of [...L].sort((a, b) => 'ol'.indexOf(a.id[0]) - 'ol'.indexOf(b.id[0]))) same[l.px + l.side] = l;      // one price, one line
       const out = L.filter(l => same[l.px + l.side] === l);
       out.push({ id: 'pdc', name: `${this.prev}'s close`, px: this.pclose, from: 0, taken: null, soft: true });
