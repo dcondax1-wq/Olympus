@@ -43,4 +43,14 @@ foreach ($n in @('NinjaTrader 8', 'TradingView', 'Roblox Player for runner', 'Cl
 Check 'his own file is there' (Test-Path (Join-Path $docs 'my file.txt')); Check 'the photo and the NinjaTrader installer are there' ((Test-Path (Join-Path $dl 'photo.jpg')) -and (Test-Path (Join-Path $dl 'NinjaTrader.Install.msi')))
 Check 'the game folder is gone' (-not (Test-Path 'C:\Program Files\Epic Games\Fortnite'))
 Copy-Item (Join-Path $env:LOCALAPPDATA 'Olympus\big_clean\*') $out -Force -ErrorAction SilentlyContinue
+# the memory advice on his last screen: the exact stick to buy, from what Windows reports (the function alone, made-up PCs)
+$ast = [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path 'scripts\big_clean.ps1').Path, [ref]$null, [ref]$null)
+$fn = $ast.Find({ param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -eq 'Get-MemAdvice' }, $true); . ([scriptblock]::Create($fn.Extent.Text))
+function Mem($Slots, $Sticks, $Max = 64) { return (Get-MemAdvice @{ ram = [int64](7.9GB); slots = $Slots; used = @($Sticks).Count; max = [int64]$Max * 1GB; sticks = @($Sticks) }) }
+$d4 = @{ gb = 8; type = 26; mhz = 3200; form = 8 }; $lap = @{ gb = 4; type = 26; mhz = 2666; form = 12 }
+$r = Mem 2 @($d4); Check 'memory: one free slot names the stick' ($r -match '8 GB of memory' -and $r -match 'one more 8 GB stick, DDR4-3200, desktop size') $r
+$r = Mem 2 @($lap, $lap); Check 'memory: full slots name the pair' ($r -match 'no empty slot' -and $r -match '2 x 8 GB, DDR4-2666, laptop size' -and $r -match 'replace the 2 inside') $r
+$r = Mem 2 @($lap, $lap) 8; Check 'memory: already the most it takes' ($r -match 'the most it can take') $r
+$r = Mem 1 @(@{ gb = 8; type = 35; mhz = 6400; form = 0 }); Check 'memory: soldered says so' ($r -match 'built in') $r
+$r = Mem 2 @(@{ gb = 8; type = 0; mhz = 0; form = 0 }); Check 'memory: unknown type asks for a photo, names no stick' ($r -match 'photo' -and $r -notmatch 'To buy') $r
 Write-Host ("$script:bad failed"); if ($script:bad) { exit 1 }; exit 0

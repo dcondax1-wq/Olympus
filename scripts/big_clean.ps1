@@ -278,11 +278,24 @@ function Save-Shot([string]$File) { $script:W.Show(); $script:W.UpdateLayout(); 
 
 # ------------------------------------------------------------------ facts: disk, memory, slots
 function Get-Facts {
-    $o = @{ free = [int64]0; total = [int64]0; ram = [int64]0; ramfree = [int64]0; slots = 0; used = 0; max = [int64]0 }
+    $o = @{ free = [int64]0; total = [int64]0; ram = [int64]0; ramfree = [int64]0; slots = 0; used = 0; max = [int64]0; sticks = @() }
     try { $d = New-Object IO.DriveInfo ($env:SystemDrive.Substring(0, 1)); $o.free = $d.AvailableFreeSpace; $o.total = $d.TotalSize } catch { }
     try { $w = Get-CimInstance Win32_OperatingSystem -ErrorAction Stop; $o.ram = [int64]$w.TotalVisibleMemorySize * 1KB; $o.ramfree = [int64]$w.FreePhysicalMemory * 1KB } catch { }
-    try { $a = @(Get-CimInstance Win32_PhysicalMemoryArray -ErrorAction Stop)[0]; $o.slots = [int]$a.MemoryDevices; $o.used = @(Get-CimInstance Win32_PhysicalMemory -ErrorAction Stop).Count } catch { }
+    try { $a = @(Get-CimInstance Win32_PhysicalMemoryArray -ErrorAction Stop)[0]; $o.slots = [int]$a.MemoryDevices; $m = @(Get-CimInstance Win32_PhysicalMemory -ErrorAction Stop); $o.used = $m.Count
+        $o.max = [int64]$a.MaxCapacity * 1KB; if ($a.MaxCapacityEx) { $o.max = [int64]$a.MaxCapacityEx * 1KB }
+        $o.sticks = @($m | ForEach-Object { @{ gb = [int]([int64]$_.Capacity / 1GB); type = [int]$_.SMBIOSMemoryType; mhz = [int]$_.Speed; form = [int]$_.FormFactor } }) } catch { }
     return $o
+}
+function Get-MemAdvice($F) {                               # which memory to buy, from what Windows says about the sticks inside
+    $have = 'This PC has ' + [Math]::Round($F.ram / 1GB) + ' GB of memory'; if (-not $F.slots) { return $have + '.' }
+    $free = $F.slots - $F.used; $s = $null; if (@($F.sticks).Count) { $s = @($F.sticks)[0] }
+    if ($s -and (@(30, 35) -contains $s.type)) { return $have + '. It is built in, so it cannot be changed.' }
+    $k = ''; if ($s) { $k = @{ 24 = 'DDR3'; 26 = 'DDR4'; 34 = 'DDR5' }[[int]$s.type] }
+    if (-not $k) { if ($free -gt 0) { return $have + " and $free empty slot(s). One more stick is the biggest speed-up you can buy. Send Claude a photo of this screen." }; return $have + ' and no empty slot.' }
+    $kind = $k + $(if ($s.mhz) { '-' + $s.mhz } else { '' }) + ', ' + $(if ($s.form -eq 12) { 'laptop size (SODIMM)' } else { 'desktop size (DIMM)' })
+    if ($free -gt 0) { return "$have and $free empty slot$(if ($free -gt 1) { 's' }). To buy: one more $($s.gb) GB stick, $kind. Nothing has to come out." }
+    $each = 2 * $s.gb; if ($F.max -and $each * $F.slots * 1GB -gt $F.max) { return "$have, the most it can take." }
+    return "$have and no empty slot. To buy: $($F.slots) x $each GB, $kind. They replace the $($F.used) inside."
 }
 function Get-BigThings {                                   # read only: what is big in his own folders, for the next decision
     $r = @(); foreach ($n in @('Videos', 'Downloads', 'Documents', 'Pictures', 'Desktop', 'Music')) { $p = Join-Path $Prof $n; if (Test-Path -LiteralPath $p) { $z = Get-Size $p 5000; if ($z -gt 1GB) { $r += (New-Object PSObject -Property @{ Name = $n; Size = $z }) } } }
@@ -343,14 +356,14 @@ if (-not $NoDeep -and @($todo | Where-Object { $_.Kind -eq 'junk' }).Count) {
 }
 if (-not $NoDeep) { Tell 'Freeing memory'; $pc = Get-Script 'pc_care.ps1'; $ok = $false; if ($pc) { $ok = Run-Script $pc @('-Yes') 15 }; Add-Line 'Programs that start by themselves' $(if ($ok) { 'Turned off' } else { 'Not changed' }) '#FF6EE7A8' }
 $F1 = Get-Facts; $freed = [Math]::Max([int64]0, $F1.free - $F0.free)
-Note ('RESULT freed ' + (GB $freed) + '; free now ' + (GB $F1.free) + '; removed ' + $done.Count + '; left ' + $left.Count + '; memory free ' + (GB $F0.ramfree) + ' -> ' + (GB $F1.ramfree) + '; memory slots used ' + $F1.used + ' of ' + $F1.slots)
-@{ t = (Get-Date).ToString('s'); freed_gb = [Math]::Round($freed / 1GB, 1); free_gb = [Math]::Round($F1.free / 1GB, 1); removed = $done.Count; left = @($left | ForEach-Object { $_.Name }); ram_gb = [Math]::Round($F1.ram / 1GB, 1); slots = $F1.slots; slots_used = $F1.used } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $OutDir 'last.json') -Encoding UTF8
+Note ('RESULT freed ' + (GB $freed) + '; free now ' + (GB $F1.free) + '; removed ' + $done.Count + '; left ' + $left.Count + '; memory free ' + (GB $F0.ramfree) + ' -> ' + (GB $F1.ramfree) + '; memory slots used ' + $F1.used + ' of ' + $F1.slots + '; ' + (Get-MemAdvice $F1))
+@{ t = (Get-Date).ToString('s'); freed_gb = [Math]::Round($freed / 1GB, 1); free_gb = [Math]::Round($F1.free / 1GB, 1); removed = $done.Count; left = @($left | ForEach-Object { $_.Name }); ram_gb = [Math]::Round($F1.ram / 1GB, 1); slots = $F1.slots; slots_used = $F1.used; memory = (Get-MemAdvice $F1) } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $OutDir 'last.json') -Encoding UTF8
 if ($Auto) { if ($left.Count) { exit 3 }; exit 0 }
 Tell 'Looking for what is still big'; $big = Get-BigThings
 $script:W.FindName('Title').Text = 'Your PC is clean'; $script:W.FindName('Sub').Text = ((GB $F1.free) + ' free now. ' + $(if ($freed -ge 1MB) { (GB $freed) + ' more than before.' } else { '' }))
 if ($left.Count) { Add-Head 'Still there' 'Open Settings, Apps, Installed apps, and remove these by hand.'; foreach ($r in $left) { Add-Line $r.Name (GB $r.Size) '#FFD8D5DF' } }
 if ($big.Count) { Add-Head 'Your biggest folders' 'Your own files. I did not touch them.'; foreach ($b in $big) { Add-Line $b.Name (GB $b.Size) '#FFD8D5DF' } }
-if ($F1.slots -gt 0) { $free = $F1.slots - $F1.used; Add-Head 'Memory' $(if ($free -gt 0) { "This PC has $(GB $F1.ram) and $free empty memory slot(s). One more stick is the biggest speed-up you can buy." } else { "This PC has $(GB $F1.ram) and no empty memory slot." }) }
+Add-Head 'Memory' (Get-MemAdvice $F1)
 $script:W.FindName('Now').Text = 'Restart to finish'; $script:W.FindName('Small').Text = 'Restarting frees the memory.'; $y = $script:W.FindName('Yes'); $y.Content = 'Restart now'; $y.Visibility = 'Visible'; $n = $script:W.FindName('No'); $n.Content = 'Later'; $n.Visibility = 'Visible'
 $script:Phase = 'done'; while ($script:Phase -eq 'done') { Pump; Start-Sleep -Milliseconds 25 }
 $go = ($script:Phase -eq 'restart'); try { $script:W.Close() } catch { }
