@@ -211,15 +211,22 @@ export async function start(any, ui, cfg) {
     list.slice(0, 3).forEach((q) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = q; b.addEventListener('click', () => ask(q)); ui.chips.appendChild(b); });
   }
   const own = () => { const P = page(); return onPhone ? [P.q, P.q2, EXPLAIN].filter(Boolean) : [P.q || 'What needs me today?', P.good && P.good !== P.q ? GOOD : CHANGED, EXPLAIN]; };
+  /* the first short sentence stands large, the rest under it; the text itself is the same */
+  function words(t) {
+    const m = /^(.{2,58}?[.!?])(\s+)(?=\S)/.exec(t) || (t.length < 59 && t !== 'Thinking…' && !/\n/.test(t) ? [t, t, ''] : null);
+    ui.a.textContent = ''; if (!m) { ui.a.textContent = t; return; }
+    const b = document.createElement('b'), i = document.createElement('i'); b.textContent = m[1]; i.textContent = m[2]; i.hidden = true; ui.a.append(b, i, t.slice(m[0].length));
+  }
+  const stage = () => ui.face.jm || null;                            // the slice of the room (anywhere-stage.js), when it is there
   function show(h) {
-    ui.box.hidden = false; ui.q.textContent = h.q; ui.a.textContent = h.a;
+    ui.box.hidden = false; ui.q.textContent = h.q; words(h.a);
     ui.from.textContent = [h.from ? 'From: ' + h.from : '', h.private ? 'Stayed on this phone' : ''].filter(Boolean).join(' · ');
     links(h.links);
   }
   async function ask(q0, spoken) {
     const q = one(q0, 300); if (!q) return;
     const my = ++seq; hush(); if (rec) stop(); clearTimeout(timer);
-    ui.note.textContent = onPhone ? PHONE : ''; show({ q, a: 'Thinking…' }); ui.input.blur(); face('think');
+    ui.note.textContent = onPhone ? PHONE : ''; show({ q, a: 'Thinking…' }); ui.input.blur(); if (stage()) stage().show(null); face('think');
     let r = null;
     try {
       const kind = deictic(q), P = page();
@@ -227,20 +234,21 @@ export async function start(any, ui, cfg) {
       r = kind ? await about(kind) : await engine(q, opt);
     } catch (_) { r = null; }
     if (my !== seq) return;
-    r = r && r.text ? r : { text: 'I could not answer that one. Try again in a moment.', links: [] };
+    const ok = !!(r && r.text);
+    r = ok ? r : { text: 'I could not answer that one. Try again in a moment.', links: [] };
     const h = { q, a: String(r.text).slice(0, 2400), from: one(r.from, 160), private: !!r.private, links: (r.links || []).slice(0, 3).map((l) => ({ href: String(l.href), label: one(l.label, 40) })) };
     show(h);
     const H = get(HKEY); put(HKEY, [Object.assign({}, h, { a: h.a.slice(0, 1500) })].concat(Array.isArray(H) ? H : []).slice(0, 6));
     chips(r.pending ? ['Yes', 'No'] : Array.isArray(r.follow) && r.follow.length ? r.follow.map((x) => one(x, 60)) : own().filter((x) => x !== q));
     if (r.control === 'ai_setup') links([{ href: cfg.root + 'renaissance/more.html#settings', label: 'JARVIS settings' }]);
     if (r.control === 'mute' || r.control === 'unmute') { try { localStorage.setItem('jarvis.speak', r.control === 'mute' ? 'off' : 'on'); } catch (_) { /* not kept */ } }
-    face('answer');
-    if (!(spoken && r.control !== 'mute' && r.control !== 'stop' && say(r.say || r.text, my))) timer = setTimeout(() => face('idle'), 1600);
+    face(ok ? 'answer' : 'alert'); if (stage()) stage().show(r.visual || null);
+    if (!(spoken && r.control !== 'mute' && r.control !== 'stop' && say(r.say || r.text, my))) timer = setTimeout(() => face('idle'), 2600);
     remember();
   }
   /* a brain that streams its words or tells its steps (docs/JARVIS_FULL.md): shown while he thinks */
   addEventListener('jarvis:words', (e) => { if (ui.face.dataset.s === 'think' && e.detail && e.detail.text) ui.a.textContent = String(e.detail.text).slice(0, 2400); });
-  addEventListener('jarvis:step', (e) => { if (ui.face.dataset.s === 'think' && e.detail && !onPhone) ui.note.textContent = one(e.detail.text, 80); });
+  addEventListener('jarvis:step', (e) => { if (ui.face.dataset.s === 'think' && e.detail && !onPhone) { ui.note.textContent = one(e.detail.text, 80); if (stage()) stage().read(e.detail.page || e.detail.text); } });
 
   /* ---- voice: as on the JARVIS page. The phone's own speech recognition; a spoken question is answered aloud unless his speaker is off */
   const speakOn = () => { try { return localStorage.getItem('jarvis.speak') !== 'off'; } catch (_) { return true; } };
@@ -251,7 +259,7 @@ export async function start(any, ui, cfg) {
     const end = () => { if (my === seq && !rec) face('idle'); };
     speaker().then((sp) => {
       if (my !== seq || rec) return;
-      try { if (sp) talk = sp.speak(String(text).slice(0, 600), { onend: end }); else { const u = new SpeechSynthesisUtterance(String(text).slice(0, 600)); u.onend = end; speechSynthesis.speak(u); } } catch (_) { end(); }
+      try { if (sp) talk = sp.speak(String(text).slice(0, 600), { onstart: () => { if (my === seq && !rec) face('speak'); }, onboundary: () => { if (stage()) stage().level(1); }, onend: end }); else { const u = new SpeechSynthesisUtterance(String(text).slice(0, 600)); u.onend = end; speechSynthesis.speak(u); } } catch (_) { end(); }
     });
     return true;
   }
@@ -268,7 +276,8 @@ export async function start(any, ui, cfg) {
     let r, heard = '';
     try { r = new SR(); r.lang = 'en-US'; r.interimResults = true; r.maxAlternatives = 1; } catch (_) { note('Voice is not available here. Type your question instead.'); return; }
     rec = r; mark(true); note('Listening…');
-    r.onresult = (e) => { let t = '', fin = false; for (let i = 0; i < e.results.length; i++) { t += e.results[i][0].transcript; if (e.results[i].isFinal) fin = true; } heard = one(t); ui.input.value = heard; if (fin && rec === r) stop(); };
+    r.onspeechstart = () => { if (stage()) stage().level(.8); };          // his real voice, as the phone reports it: no second microphone is opened
+    r.onresult = (e) => { let t = '', fin = false; for (let i = 0; i < e.results.length; i++) { t += e.results[i][0].transcript; if (e.results[i].isFinal) fin = true; } if (one(t) !== heard && stage()) stage().level(1); heard = one(t); ui.input.value = heard; if (fin && rec === r) stop(); };
     r.onerror = (e) => { const k = e && e.error; note(/not-allowed/.test(k) ? 'The microphone is blocked: iPhone Settings, Privacy, Microphone, allow Safari / Olympus.' : k === 'no-speech' ? 'I did not hear anything. Tap the mic and speak.' : k === 'aborted' ? '' : 'Voice stopped. Tap the mic to try again.'); if (rec === r) stop(); };
     r.onend = () => { if (rec === r) stop(); if (heard && ui.input.value === heard) { const q = heard; heard = ''; ui.input.value = ''; note(''); ask(q, true); } };
     try { r.start(); } catch (_) { rec = null; mark(false); note('Voice could not start. Tap the mic to try again.'); }

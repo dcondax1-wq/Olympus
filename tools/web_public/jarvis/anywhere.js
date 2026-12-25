@@ -1,7 +1,9 @@
 /* JARVIS ON EVERY PAGE (owner 2026-12-25). Loaded by renaissance/theme.js after the page is idle. This file = the round button and the sheet
- * (with anywhere.css under 12 KB); what he answers = anywhere-ask.js, loaded on the tap. No numbers and no network here.
+ * (with anywhere.css and renaissance/jarvis-mini.js, the small machine, under 12 KB); on the tap: anywhere-ask.js (what he answers) and
+ * anywhere-stage.js (the slice of the command room). No numbers and no network here.
  * window.JARVIS_ANY = { never(path), path, face(el, state), open(), close(), place(), root }
- *   face: the temporary plain look, states idle | listen | think | answer. The picked look replaces JARVIS_ANY.face, nothing else.
+ *   face(el, state): the machine in el, states idle | listen | think | answer | speak | alert. el.jm = what draws it (the small machine or the stage).
+ *   At rest the button draws nothing: one slow turn when it comes back into view, then still.
  *   NEVER: the one list of pages without him (films, full-screen 3D, client pages, his own page). Test: tests/test_jarvis_anywhere.py */
 (function () {
   'use strict';
@@ -16,7 +18,7 @@
   function clean(p) { return String(p).split(/[?#]/)[0].replace(/index\.html$/, ''); }
   function never(p) { p = clean(p); return NEVER.some(function (r) { return r.test(p); }); }
   var path = location.href.indexOf(ROOT) ? '' : clean(location.href.slice(ROOT.length));
-  var A = W.JARVIS_ANY = { never: never, path: path, face: function (el, s) { el.setAttribute('data-s', s); } };
+  var A = W.JARVIS_ANY = { never: never, path: path, face: function (el, s) { el.setAttribute('data-s', s); if (el.jm) el.jm.set(s); } };
   var framed = true; try { framed = W.top !== W; } catch (e) { /* another site's frame */ }
   if (framed || never(path)) return;
 
@@ -25,10 +27,14 @@
   var host = el('div'), root = A.root = host.attachShadow({ mode: 'open' }), css = el('link'), btn = el('button', 'b'), ring = el('i', 'face');
   host.id = 'jarvis-any'; host.setAttribute('data-oc-keep', '');   // chrome.css: shown as drawn on a page that is its own negative
   host.hidden = true;                                              // until the stylesheet is there
-  css.rel = 'stylesheet'; css.href = BASE + 'anywhere.css?v=1'; css.onload = function () { host.hidden = false; look(); place(); };
+  css.rel = 'stylesheet'; css.href = BASE + 'anywhere.css?v=2'; css.onload = function () { host.hidden = false; look(); place(); };
   btn.type = 'button'; btn.setAttribute('aria-label', 'Ask JARVIS about this page'); btn.setAttribute('aria-haspopup', 'dialog');
   btn.appendChild(ring); A.face(ring, 'idle');
-  root.appendChild(css); root.appendChild(btn); H.appendChild(host);
+  var ms = el('script'), woke = 0;   // the small machine; without it the plain ring of anywhere.css stays
+  ms.src = ROOT + 'renaissance/jarvis-mini.js?v=1';
+  ms.onload = function () { if (W.JARVIS_MINI) { ring.jm = W.JARVIS_MINI.mount(ring, { size: 56 }); ring.setAttribute('data-m', ''); wake(); } };
+  function wake() { var n = Date.now(); if (ring.jm && !host.hidden && !host.hasAttribute('data-away') && n - woke > 12000) { woke = n; ring.jm.wake(); } }
+  root.appendChild(css); root.appendChild(btn); H.appendChild(host); D.head.appendChild(ms);
 
   /* ---- the page's own accent (never a gold one) and its light / dark */
   function look() {
@@ -79,7 +85,7 @@
     });
     for (y = up; y < vh * .42; y += 8) { s = under(x, y0 - y); if (s !== 1) break; }
     if (!s) host.style.setProperty('--y', -y + 'px');
-    away(!!s);
+    away(!!s); wake();
   }
   A.place = place;
   function soon(ms) { clearTimeout(timer); timer = setTimeout(place, ms || 180); }
@@ -94,22 +100,31 @@
   /* ---- the sheet */
   var ui = null, mind = null, y1 = 0, was = false;
   function brain() {
-    if (!mind) mind = import(BASE + 'anywhere-ask.js?v=1').then(function (m) { return m.start(A, ui, { base: BASE, root: ROOT }); });
+    if (!mind) mind = import(BASE + 'anywhere-ask.js?v=2').then(function (m) { return m.start(A, ui, { base: BASE, root: ROOT }); });
     return mind.catch(function () { mind = null; ui.a.textContent = 'I could not load. Check the signal and try again.'; ui.box.hidden = false; return null; });
+  }
+  /* the slice of the room; until it is there (or if it never comes) the words work without it */
+  function stage() {
+    import(BASE + 'anywhere-stage.js?v=1').then(function (m) {
+      if (ui.face.jm) return; ui.face.jm = m.createStage(ui.face, { root: ROOT, calm: W.matchMedia('(prefers-reduced-motion: reduce)').matches });
+      A.face(ui.face, ui.face.getAttribute('data-s')); if (opened) ui.face.jm.open();
+    }).catch(function () { /* the plain dark header stays */ });
   }
   function build() {
     var s = el('div', 'w');
-    s.innerHTML = '<div class="v"></div><section class="s" role="dialog" aria-modal="true" aria-labelledby="t" tabindex="-1"><i class="g"></i>'
-      + '<header><i class="face"></i><h2 id="t">JARVIS</h2><span class="p"></span><button class="x" type="button" aria-label="Close">' + icon('<path d="m6 6 12 12M18 6 6 18"/>') + '</button></header>'
+    s.innerHTML = '<div class="v"></div><section class="s" role="dialog" aria-modal="true" aria-labelledby="t" tabindex="-1">'
+      + '<div class="st face"></div><i class="g"></i><header><div><h2 id="t">JARVIS</h2><span class="p"></span></div>'
+      + '<a class="x o" aria-label="Open the JARVIS page">' + icon('<path d="M14 5h5v5M19 5l-7 7M10 19H5v-5M5 19l5-5"/>') + '</a>'
+      + '<button class="x" type="button" aria-label="Close">' + icon('<path d="m6 6 12 12M18 6 6 18"/>') + '</button></header>'
       + '<div class="m"><p class="n" role="status"></p><div class="r" hidden><p class="q"></p><p class="a" aria-live="polite"></p><p class="f"></p><p class="l"></p></div><div class="c"></div></div>'
       + '<form><input type="text" aria-label="Ask JARVIS" placeholder="Ask anything" autocomplete="off" enterkeyhint="send" maxlength="300">'
-      + '<button class="mic" type="button" aria-label="Talk to JARVIS" aria-pressed="false">' + icon('<rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>') + '</button></form>'
-      + '<a class="o">Open JARVIS</a></section>';
+      + '<button class="mic" type="button" aria-label="Talk to JARVIS" aria-pressed="false">' + icon('<rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>') + '</button></form></section>';
     root.appendChild(s);
     var $ = function (q) { return s.querySelector(q); };
     ui = { w: s, s: $('.s'), face: $('.face'), page: $('.p'), note: $('.n'), box: $('.r'), q: $('.q'), a: $('.a'), from: $('.f'), links: $('.l'), chips: $('.c'), form: $('form'), input: $('input'), mic: $('.mic'), more: $('.o') };
     ui.more.href = ROOT + 'renaissance/more.html'; A.face(ui.face, 'idle');
-    $('.v').addEventListener('click', close); $('.x').addEventListener('click', close);
+    $('.v').addEventListener('click', close); $('button.x').addEventListener('click', close);
+    stage();
     ui.form.addEventListener('submit', function (e) { e.preventDefault(); var q = ui.input.value.trim(); if (q) { ui.input.value = ''; brain().then(function (m) { if (m) m.ask(q); }); } });
     ui.mic.addEventListener('click', function () { brain().then(function (m) { if (m) m.mic(); }); });
     drag($('.m'));
@@ -142,11 +157,13 @@
     if (!ui) build();
     opened = true; y1 = W.scrollY; was = D.body.inert; D.body.inert = true;
     fit(); ui.w.offsetWidth; host.setAttribute('data-open', ''); ui.s.focus({ preventScroll: true });   // offsetWidth: the first frame is the closed one
+    if (ui.face.jm) ui.face.jm.open();
     brain().then(function (m) { if (m && opened) m.opened(); });
   }
   function close() {
     if (!opened) return;
-    opened = false; D.body.inert = was; host.removeAttribute('data-open');
+    opened = false; D.body.inert = was; host.removeAttribute('data-open'); woke = 0;
+    if (ui.face.jm) setTimeout(function () { if (!opened) ui.face.jm.close(); }, 320);   // after the sheet is down: the GPU is given back
     if (mind) mind.then(function (m) { if (m) m.closed(); }, function () { /* never loaded */ });
     if (W.scrollY !== y1) W.scrollTo({ top: y1, behavior: 'instant' });
     place(); btn.focus({ preventScroll: true });

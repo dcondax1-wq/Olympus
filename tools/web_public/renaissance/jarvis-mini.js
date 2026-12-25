@@ -1,6 +1,5 @@
 /* THE SMALL MACHINE (owner 2026-12-25, the command room): the same light rings around the same glass core as renaissance/jarvis-room.js, drawn
- * with canvas 2D so it can stand on every page. No WebGL, no network, no numbers. Used by jarvis/anywhere.js (the 56 px button, and the picture
- * in the sheet until the room is there or when there is no WebGL) and by tools/jarvis_deep/.
+ * with canvas 2D: the 56 px button and the sheet (jarvis/anywhere*.js), tools/jarvis_deep/. No WebGL, no network, no numbers.
  *   JARVIS_MINI.mount(el, { size, calm }) -> m      a canvas inside el; size in CSS px (default: el's own width)
  *   m.set('idle'|'listen'|'think'|'answer'|'speak'|'alert')     eased, any order, any time
  *   m.level(0..1)   his voice or JARVIS's       m.wake()   one slow turn, then still       m.free()
