@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="robots" content="noindex"><title>NQ, the cockpit</title>
+<link rel="stylesheet" href="cockpit.css"></head><body>
+<canvas id="room" aria-hidden="true"></canvas><canvas id="pic" role="img" aria-label="NQ candles on a cockpit windshield, with instruments below"></canvas>
+<header id="head"><div id="last"></div><div id="when"></div></header>
+<div id="tfs" role="group" aria-label="Bar size"><button data-tf="5">5m</button><button data-tf="15">15m</button><button data-tf="60">1h</button></div>
+<div id="read" role="status"></div>
+<div id="ctl"><button id="play" aria-label="Play"></button><canvas id="scrub" role="slider" tabindex="0" aria-label="Time of day" aria-valuemin="0" aria-valuemax="1380"></canvas><button id="dayb" aria-expanded="false"></button></div>
+<div id="days" role="menu"></div><div id="say" class="sr" aria-live="polite"></div>
+<script src="data.js"></script><script src="plans.js"></script><script src="planner_core.js"></script><script src="model.js"></script><script src="light.js"></script><script src="glass.js"></script><script src="gauges.js"></script><script src="app.js"></script>
+</body></html>

@@ -1,0 +1,3 @@
+// node jpg.js in.png out.jpg [quality]: screenshots to small jpgs, with the browser itself
+const { chromium } = require('playwright'), fs = require('fs');
+(async () => { const [i, o, q = '86'] = process.argv.slice(2), b = await chromium.launch(), p = await b.newPage(); const u = await p.evaluate(async ([s, q]) => { const m = new Image(); m.src = s; await m.decode(); const c = document.createElement('canvas'); c.width = m.width; c.height = m.height; c.getContext('2d').drawImage(m, 0, 0); return c.toDataURL('image/jpeg', q / 100); }, ['data:image/png;base64,' + fs.readFileSync(i, 'base64'), +q]); fs.writeFileSync(o, Buffer.from(u.split(',')[1], 'base64')); await b.close(); })();
