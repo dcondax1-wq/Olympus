@@ -1,7 +1,9 @@
 # x-team RESULT (2026-12-24 ET; plan in PREREG.md, pushed before the first variant run)
 
-**Answer: NO change. Keep all accounts on the same ATLAS trade.** Taking turns cuts January's odds by 36% to 82%. Benching the weak account pays
-less in every period; what it "saves" is mostly the word *lost*: the benched account never trades again.
+**Answer: NO change. Keep all accounts on the same ATLAS trade.** Taking turns cuts January's odds by 36% to 82%. Benching the weak account
+brings in smaller payouts in every period, but it is NOT worse on every line: net of replacing lost accounts, C200 and C300 match or beat A in January, and beat it
+over 6 months in the 2021-25 market. That net does not charge for a benched account, which never trades again. Charge it like a lost one (post-hoc) and A is ahead everywhere.
+**C200 passed the rule I fixed beforehand; I overruled it to NO with a check made after the run.**
 
 2,000 runs each, same paths, ATLAS only, the bot's own size functions, fees + $2 slippage a contract, his balances of 12-23. All percentages are "in 100".
 
@@ -40,6 +42,14 @@ the rule had a hole: it did not count a benched account as gone. A benched accou
 | C200 | 10.8 | 16.4 | 44.5 |
 | C300 | 22.0 | 25.8 | 60.8 |
 
+**Net when a parked account is charged its replacement price like a lost one (post-hoc, from `check_18.json` / `check_126.json`):**
+
+| Variant | January: 2026 Jan-Jun / Jul-Dec / 2021-25 | 6 months: 2026 Jan-Jun / Jul-Dec / 2021-25 |
+|---|---|---|
+| A | $103 / $11 / -$64 | $15,760 / $5,490 / -$69 |
+| C200 | $98 / $5 / -$91 | $15,315 / $5,333 / -$140 |
+| C300 | $56 / -$35 / -$145 | $13,451 / $4,683 / -$204 |
+
 C300 also benches the 25K #2 on day one ($273 of room) and throws away its 21.5 / 16.7 in 100 pass chance (2.2 in the 2021-25 market).
 
 ## MFFU rules
@@ -51,8 +61,13 @@ C300 also benches the 25K #2 on day one ($273 of room) and throws away its 21.5 
 
 ## Card text (one yes / no)
 > **Should the weakest account sit out so they don't all lose together? My answer: NO.** All together gives a 44 to 58 in 100 chance of a payout or a pass in
-> January if the market is like 2026 (11 in 100 if it is like 2021-25). Sitting out the weak account (under $200 or $300 of room) pays about $1 to $11 less in January and $39 to $2,198 less
-> over 6 months, and a benched account does not come back. Taking turns pays $12 to $125 less in January, and MFFU's rules do not clearly allow it. Yes = keep it as it is.
+> January if the market is like 2026 (11 in 100 if it is like 2021-25). Sitting out does save money on replacing lost accounts: under a $300 limit January nets
+> $135 / $55 / $17 against $103 / $11 / -$64 now (2026 Jan-Jun / Jul-Dec / 2021-25). Still NO: that saving leaves out that a benched account never comes back, and over
+> 6 months it nets $614 to $2,143 less in a 2026-like market ($254 more in a 2021-25-like one).
+> **Know this before you decide:** the $200 limit passed the test rule I wrote beforehand. I overruled it with a check made after the run: count benched accounts as
+> gone and all together comes out ahead in every period. NO = keep it as it is.
+
+Taking turns is not on the card: its payouts are $12 to $125 smaller in January, and MFFU's rules do not clearly allow it.
 
 ## Can the numbers be trusted?
 - **Gate passed before any variant ran:** all 20 numbers of `live_odds.json` match (Builders and ATLAS funded exact at 2,000 runs; the Rapid rows exact at 1,000,
@@ -70,6 +85,7 @@ C300 also benches the 25K #2 on day one ($273 of room) and throws away its 21.5 
 
 For the captain, line for `docs/TESTED_AND_REJECTED.md`: `- 2026-12-24 Five accounts on one ATLAS trade: turns (1 account / 2 teams) or bench under $200 / $300 / $500 of room
 (research/quant/x-team/, PREREG 1d9188a2, real size functions, January odds of a payout or pass 26H1 / 26H2 / 2021-25): together 57.5 / 44.2 / 11.2; turns 19.4 / 13.2 / 2.0
-and 34.6 / 28.5 / 5.6; bench $200 57.0 / 44.0 / 11.0 but 6-month $ lower in all 3 and more accounts out of play. Rejected.`
+and 34.6 / 28.5 / 5.6; bench $200 57.0 / 44.0 / 11.0, passed the pre-set rule, overruled post-hoc: payouts lower
+in all 3, more accounts out of play, net behind once parked accounts are priced. Rejected.`
 
 Files: `run.py` (gate + variants, about 6 minutes), `results.json`, `check.py` (post-hoc), `check_18.json`, `check_126.json`.
