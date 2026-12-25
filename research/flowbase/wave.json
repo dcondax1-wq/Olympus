@@ -1,0 +1,137 @@
+{
+ "tests_run": {},
+ "pins": {
+  "tape": [
+   "library-001",
+   "k-papers-01",
+   "m-crypto-25"
+  ],
+  "book": [
+   "d-nqbook-09",
+   "k-ai-26",
+   "k-papers-05"
+  ],
+  "levels": [
+   "b-stops-02",
+   "b-stops-01",
+   "b-stops-03"
+  ],
+  "options": [
+   "k-options-02",
+   "library-065",
+   "library-059"
+  ],
+  "clock": [
+   "b-stops-16",
+   "k-pros-02",
+   "library-070"
+  ],
+  "cross": [
+   "library-078",
+   "k-papers-06",
+   "d-leadlag-11"
+  ],
+  "fills": [
+   "d-fills-03",
+   "library-089",
+   "d-fills-23"
+  ],
+  "risk": [
+   "b-stops-19",
+   "k-pros-07",
+   "b-stops-20"
+  ],
+  "mind": [
+   "a-reader-01",
+   "d-nqflow-13",
+   "b-stops-26"
+  ],
+  "news": [
+   "k-papers-32",
+   "k-papers-33",
+   "library-110"
+  ],
+  "data": [
+   "library-117",
+   "d-nqflow-12",
+   "a-reader-14"
+  ],
+  "memory": [
+   "k-papers-43",
+   "library-125",
+   "a-reader-16"
+  ]
+ },
+ "void_tests": {
+  "k-ai/A2-with-the-break": "the p comes from a fill rule that both the lane and the skeptic call wrong on 5-minute bars; the sign flips with the rule",
+  "m-crypto/S10-price-twin": "biased control: also positive for rules that never look at flow (z-skeptic); replaced by the with / without flow test",
+  "m-crypto/D04-price-twin": "biased control: also positive for rules that never look at flow (z-skeptic); replaced by the with / without flow test",
+  "m-crypto/D08-price-twin": "biased control: also positive for rules that never look at flow (z-skeptic); replaced by the with / without flow test",
+  "m-crypto/D03-price-twin": "biased control: also positive for rules that never look at flow (z-skeptic); replaced by the with / without flow test",
+  "m-crypto/S05-price-twin": "biased control: also positive for rules that never look at flow (z-skeptic); replaced by the with / without flow test",
+  "m-crypto/D09-price-twin": "biased control: also positive for rules that never look at flow (z-skeptic); replaced by the with / without flow test",
+  "m-crypto/S03-price-twin": "biased control: also positive for rules that never look at flow (z-skeptic); replaced by the with / without flow test",
+  "m-crypto/D11-price-twin": "biased control: also positive for rules that never look at flow (z-skeptic); replaced by the with / without flow test",
+  "m-crypto/S04-price-twin": "biased control: also positive for rules that never look at flow (z-skeptic); replaced by the with / without flow test",
+  "m-crypto/S01-price-twin": "biased control: also positive for rules that never look at flow (z-skeptic); replaced by the with / without flow test",
+  "m-crypto/D06-price-twin": "biased control: also positive for rules that never look at flow (z-skeptic); replaced by the with / without flow test",
+  "m-crypto/D10-price-twin": "biased control: also positive for rules that never look at flow (z-skeptic); replaced by the with / without flow test",
+  "m-crypto/D05-price-twin": "biased control: also positive for rules that never look at flow (z-skeptic); replaced by the with / without flow test",
+  "m-crypto/D01-price-twin": "biased control: also positive for rules that never look at flow (z-skeptic); replaced by the with / without flow test",
+  "m-crypto/S08P-price-twin": "biased control: also positive for rules that never look at flow (z-skeptic); replaced by the with / without flow test",
+  "m-crypto/S06-price-twin": "biased control: also positive for rules that never look at flow (z-skeptic); replaced by the with / without flow test",
+  "m-crypto/S07P-price-twin": "biased control: also positive for rules that never look at flow (z-skeptic); replaced by the with / without flow test",
+  "m-crypto/D02-price-twin": "biased control: also positive for rules that never look at flow (z-skeptic); replaced by the with / without flow test",
+  "m-crypto/D07-price-twin": "biased control: also positive for rules that never look at flow (z-skeptic); replaced by the with / without flow test",
+  "m-crypto/S02-price-twin": "biased control: also positive for rules that never look at flow (z-skeptic); replaced by the with / without flow test",
+  "m-crypto/S09P-price-twin": "biased control: also positive for rules that never look at flow (z-skeptic); replaced by the with / without flow test",
+  "m-crypto/D12-price-twin": "biased control: also positive for rules that never look at flow (z-skeptic); replaced by the with / without flow test",
+  "m-crypto/S11-price-twin": "biased control: also positive for rules that never look at flow (z-skeptic); replaced by the with / without flow test"
+ },
+ "aside": [
+  {
+   "lane": "d-fills",
+   "why": "cost measurements"
+  },
+  {
+   "lane": "d-leadlag",
+   "family_has": "repeat",
+   "why": "stricter repeats of tests already counted"
+  },
+  {
+   "lane": "b-stops",
+   "id_starts": "F3-",
+   "why": "1-minute look at the same 2026 days as the main test"
+  },
+  {
+   "lane": "m-crypto",
+   "family_has": "repeat",
+   "why": "the same rules on other sessions and coins"
+  },
+  {
+   "lane": "m-crypto",
+   "family_has": "sensitivity",
+   "why": "the same rules with one setting moved"
+  },
+  {
+   "lane": "m-crypto",
+   "family_has": "time-placebo",
+   "why": "a control of the primary test"
+  },
+  {
+   "lane": "m-learn",
+   "family_has": "comparison",
+   "why": "the same models with other inputs, shown beside the judged ones"
+  },
+  {
+   "lane": "m-learn",
+   "family_has": "5m-bar models on crypto",
+   "why": "the same models rebuilt on 5-minute bars, a step before the NQ look"
+  },
+  {
+   "lane": "m-learn",
+   "family_has": "repaired",
+   "why": "the same NQ look with six bad bars repaired"
+  }
+ ]
+}

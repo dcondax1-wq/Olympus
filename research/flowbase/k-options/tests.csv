@@ -1,0 +1,37 @@
+test_id,family,p,n,effect
+Q1,primary,0.0015,1018,0.99 % squared error cut
+Q2,primary,0.7278,12480,0.0054 interaction
+Q3,primary,0.156,1248,-8.0 bp per sd
+Q4,primary,0.0722,1290,-8.4 bp per sd
+Q5,primary,0.236,62,20.2 bp
+Q6,primary,0.1229,1096,-6.0 bp per sd
+Q2-1000,half-hour,0.2398,1040,0.046 interaction
+Q2-1030,half-hour,0.9325,1040,0.003 interaction
+Q2-1100,half-hour,0.221,1040,0.054 interaction
+Q2-1130,half-hour,0.8532,1040,-0.007 interaction
+Q2-1200,half-hour,0.3057,1040,-0.043 interaction
+Q2-1230,half-hour,0.3406,1040,-0.053 interaction
+Q2-1300,half-hour,0.9746,1040,0.002 interaction
+Q2-1330,half-hour,0.243,1040,-0.047 interaction
+Q2-1400,half-hour,0.6835,1040,-0.024 interaction
+Q2-1430,half-hour,0.396,1040,-0.049 interaction
+Q2-1500,half-hour,0.9575,1040,0.003 interaction
+Q2-1530,half-hour,0.7977,1040,-0.021 interaction
+R3,rule,0.4577,244,$680 all years; p = larger of placebo side 0.4577 and time 0.194
+R3-nb1,rule-neighbour,,,$4044 2021-25
+R3-nb2,rule-neighbour,,,$3459 2021-25
+R3-ES,rule-ES,,36,$357 all ES data
+R4,rule,0.0647,699,$15943 all years; p = larger of placebo side 0.0647 and time 0.005
+R4-nb1,rule-neighbour,,,$1669 2021-25
+R4-nb2,rule-neighbour,,,$9248 2021-25
+R4-ES,rule-ES,,230,$-1566 all ES data
+R5,rule,0.2935,124,$1710 all years; p = larger of placebo side 0.2935 and time 0.2537
+R5-nb1,rule-neighbour,,,$4014 2021-25
+R5-nb2,rule-neighbour,,,$2528 2021-25
+R5-ES,rule-ES,,40,$8 all ES data
+R6,rule,0.9303,236,$-9651 all years; p = larger of placebo side 0.9055 and time 0.9303
+R6-nb1,rule-neighbour,,,$-5926 2021-25
+R6-nb2,rule-neighbour,,,$-1804 2021-25
+R6-ES,rule-ES,,63,$-1099 all ES data
+A1,post-hoc,0.9744,1290,t -0.03
+A2,post-hoc,,699,"long $5579, short $10364"

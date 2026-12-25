@@ -1,0 +1,51 @@
+test_id,family,p,n,effect
+P1 heavy flow into an extreme,primary,0.2953,406,53.3% continue
+"P2 heavy minus light flow, same places",primary,0.5952,406,1.9 points
+P3 buying at highs,primary,0.4371,205,53.7% continue
+P4 selling at lows,primary,0.4817,201,53.0% continue
+P5 BREAK minus TOUCH,primary,0.6843,305,2.4 points
+P6 at an extreme minus elsewhere,primary,0.1081,406,6.3 points
+hour 09:30 | extreme,cell,0.7165,84,52.4% continue
+hour 10 | extreme,cell,0.02364,111,61.3% continue
+hour 11 | extreme,cell,0.3706,61,43.4% continue
+hour 12 | extreme,cell,0.02031,50,65.0% continue
+hour 13 | extreme,cell,0.4206,38,57.9% continue
+hour 14 | extreme,cell,0.2543,45,41.1% continue
+hour 15 | extreme,cell,0.1183,17,29.4% continue
+place BREAK,cell,0.2499,305,53.9% continue
+place TOUCH,cell,0.7933,101,51.5% continue
+place NEAR,cell,0.4002,159,46.5% continue
+place MID,cell,0.8225,322,50.8% continue
+place FAR,cell,0.04675,684,45.3% continue
+day so far WITH | extreme,cell,0.7284,233,51.5% continue
+day so far BALANCED | extreme,cell,0.1827,172,56.1% continue
+VIX high | extreme,cell,0.3984,131,54.2% continue
+VIX low | extreme,cell,0.4701,275,52.9% continue
+gamma high | extreme,cell,0.1202,183,57.7% continue
+gamma low | extreme,cell,0.9554,223,49.8% continue
+day range high | extreme,cell,0.3109,219,54.3% continue
+day range low | extreme,cell,0.6091,187,52.1% continue
+level DAY | extreme,cell,0.4578,259,52.9% continue
+level PD | extreme,cell,0.005187,60,64.2% continue
+level ON | extreme,cell,0.6795,87,47.1% continue
+hour 09:30 | BREAK,cell,0.2067,66,59.1% continue
+hour 09:30 | TOUCH,cell,0.04347,18,27.8% continue
+hour 10 | BREAK,cell,0.08897,81,59.3% continue
+hour 10 | TOUCH,cell,0.05839,30,66.7% continue
+hour 11 | BREAK,cell,0.2255,42,39.3% continue
+hour 11 | TOUCH,cell,0.8372,19,52.6% continue
+hour 12 | BREAK,cell,0.02714,39,65.4% continue
+hour 12 | TOUCH,cell,0.3336,11,63.6% continue
+hour 13 | BREAK,cell,0.2646,33,60.6% continue
+hour 14 | BREAK,cell,0.1395,31,37.1% continue
+hour 14 | TOUCH,cell,1,14,50.0% continue
+hour 15 | BREAK,cell,0.1701,13,30.8% continue
+hour 09:30 | all heavy flow,cell,0.6832,139,48.2% continue
+hour 10 | all heavy flow,cell,0.237,302,53.6% continue
+hour 11 | all heavy flow,cell,0.7393,289,49.0% continue
+hour 12 | all heavy flow,cell,0.1341,270,45.4% continue
+hour 13 | all heavy flow,cell,0.705,253,51.2% continue
+hour 14 | all heavy flow,cell,0.5275,244,47.7% continue
+hour 15 | all heavy flow,cell,0.005527,74,33.8% continue
+"L1 strong bar at an extreme, all years",long,0.1653,8526,50.8% continue
+L2 the flow sessions minus the rest,long,0.5204,482,1.7 points

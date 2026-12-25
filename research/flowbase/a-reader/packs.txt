@@ -1,0 +1,7 @@
+H1 beats 50/50: mean -0.0015 | by date p 0.811 | by pack p 0.829 [-0.0047, +0.0017]
+H2 beats formula: mean -0.0011 | by date p 0.703 | by pack p 0.679 [-0.0062, +0.0039]
+H3 guide helps: mean +0.0012 | by date p 0.139 | by pack p 0.111 [-0.0008, +0.0033]
+H4 flow beats price only: mean -0.0009 | by date p 0.825 | by pack p 0.815 [-0.0029, +0.0011]
+H5 NQ $ boldest 20% flow: mean -29.7246 | by date p 0.855 | by pack p 0.883 [-80.3087, +20.8596]
+H6 NQ $ boldest 20% guide: mean -26.6061 | by date p 0.791 | by pack p 0.843 [-80.5464, +27.3342]
+H7 arguing both sides helps: mean +0.0011 | by date p 0.065 | by pack p 0.073 [-0.0004, +0.0025]
