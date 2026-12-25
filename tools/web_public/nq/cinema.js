@@ -98,7 +98,6 @@
     }
     var nx = (H.phase && H.phase.label ? H.phase.label : '') + (H.nextText ? (H.phase && H.phase.label ? ' · next: ' : 'Next: ') + H.nextText : '');
     if (nx) { sub.appendChild(el('br')); sub.appendChild(document.createTextNode(nx)); }
-    q('#cineHonest').textContent = H.honest || '';
   }
   function drawTrade(M) {
     var box2 = q('#cineTrade'); clear(box2);
@@ -211,7 +210,8 @@
     S.accts.map(function (a) { return [a.key, a.frac, funded(a), a.balText, a.goalText]; })]); }
   function scene() {
     var c = readBars(); S.bars = c ? c.length : 0;
-    q('#cineMsg').textContent = c ? '' : "Waiting for the PC's chart: no bars yet, nothing made up.";
+    var H = S.M && S.M.hero || {}, back = H.rest && H.rest.pc, no = [c ? '' : 'prices', H.honest ? 'account numbers' : ''].filter(Boolean).join(' or ');   // one waiting line, not two
+    q('#cineMsg').textContent = !no ? '' : back ? 'No ' + no + ' while the PC is off.' : 'No ' + no + ' from the PC yet.';
     var ds = dataSig(c); if (ds === S.dsig && (GL || FB)) return; S.dsig = ds;
     if (GL) { GL.data(c); kick(); return; }
     if (FB) { FB.data(c); return; }

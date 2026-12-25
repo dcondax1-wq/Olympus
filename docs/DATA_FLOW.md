@@ -301,7 +301,7 @@ JARVIS brain (`tools/web_public/jarvis/connect.js`) loads, with its builder: `py
 | `renaissance/agency_bot.json` | `agency/bot.py` | - | renaissance/agencybot.js, renaissance/home5.js, renaissance/intros/agency-a.html +1 |
 | `renaissance/databrain.json` | `tools/data_brain_build.py` | - | renaissance/data.html, renaissance/data.js |
 | `renaissance/kgraph.json` | `tools/kgraph_build.py` | - | renaissance/brainview.html, renaissance/brainview.js, renaissance/data.html +6 |
-| `renaissance/trading_state.json` | hand: hand-kept: the owner's trading pause dates, for pages with no PC report (edit when he changes it; nqline.js, twowords.js, bots.js, nqrest.js) | - | nq/nqrest.js, renaissance/bots.js, renaissance/twowords.js |
+| `renaissance/trading_state.json` | hand: hand-written: the owner's trading pause in dates (edit it when he renews or lifts it; ignored past its end and while the PC talks) | - | nq/nqrest.js, renaissance/bots.js, renaissance/twowords.js |
 | `research/foundry/leaderboard.json` | `research/foundry/s-gatecheck/gatecheck.py`, `tools/foundry/run.py` | cloud runner: research/runner/JOBS.md (Claude scheduled jobs) | research/foundry/index.html |
 | `research/hub.json` | `tools/research_hub.py`, `tools/world_build.py` | cloud night: tools/learn_night.py; cloud runner: research/runner/JOBS.md (Claude scheduled jobs) | cities/world/ow-main.js, omega/cortex.js, omega/genesis.js +5 |
 | `settings/jarvis.json` | `tools/ares_plutus_build.py`, `tools/athena_build.py`, `tools/biz_publish.py` | - | settings/index.html |
