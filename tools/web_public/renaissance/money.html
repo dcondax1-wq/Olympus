@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="ob2.css">
 <link rel="stylesheet" href="payroad.css?v=1">
 <link rel="stylesheet" href="hs.css?v=2">
-<link rel="stylesheet" href="money-hs.css?v=3">
+<link rel="stylesheet" href="money-hs.css?v=4">
 <link rel="preload" as="image" href="assets/hs-money-coin.webp" fetchpriority="high">
 <script src="../olympus/perf.js?v=p4"></script><!-- OlyPerf: tier full / lite / off, dpr caps -->
 </head>
@@ -65,7 +65,7 @@
     </details>
   </section>
 
-  <!-- real cash this month, one row; one tap to add -->
+  <!-- real cash this month, one row (the + on each fold adds) -->
   <section class="hs-sec anchor" id="overview" aria-labelledby="oh">
     <div class="hs-h"><h2 id="oh">Real cash</h2><span class="hs-quiet" id="oAsof"></span></div>
     <div class="mo-cash">
@@ -75,7 +75,6 @@
     </div>
     <p class="hs-quiet" id="evN"></p>
     <p class="hs-quiet" id="cashN"></p>
-    <div class="hs-chips mo-add" role="group" aria-label="Add an entry"><button class="hs-btn" type="button" data-add="fOut">+ Expense</button><button class="hs-btn" type="button" data-add="fIn">+ Income</button><button class="hs-btn" type="button" data-add="fRec">+ Bill</button><button class="hs-btn" type="button" data-add="fGoal">+ Goal</button></div>
   </section>
 
   <!-- the rest, folded: every number, id and form is inside. A link to money.html#tax (or any id) opens its fold. -->
@@ -93,11 +92,13 @@
       <form class="frm" id="fRec" autocomplete="off">
         <div class="fld"><label for="rLab">Name</label><input id="rLab" name="label" maxlength="60" required placeholder="e.g. TradingView"></div>
         <div class="fld"><label for="rUsd">$ a month</label><input id="rUsd" name="usd" type="number" inputmode="decimal" min="0" step="0.01" required></div>
-        <div class="fld"><label for="rKind">Kind</label><select id="rKind" name="kind"><option value="subscription">Subscription</option><option value="bill">Bill</option></select></div>
-        <div class="fld"><label for="rScope">For</label><select id="rScope" name="scope"><option value="business">Business</option><option value="personal">Personal</option></select></div>
         <div class="fld"><label for="rDay">Due day (1-31)</label><input id="rDay" name="day" type="number" inputmode="numeric" min="1" max="31" value="1" required></div>
+        <details class="full mo-more"><summary><span id="rMore"></span></summary><div class="frm">
+        <div class="fld"><label for="rKind">Kind</label><select id="rKind" name="kind"><option value="bill">Bill</option><option value="subscription">Subscription</option></select></div>
+        <div class="fld"><label for="rScope">For</label><select id="rScope" name="scope"><option value="personal">Personal</option><option value="business">Business</option></select></div>
         <div class="fld"><label for="rStart">Since (month)</label><input id="rStart" name="start" type="month" required></div>
         <label class="full row t-small muted" style="gap:8px;min-height:44px"><input type="checkbox" name="essential" class="check"> An essential</label>
+        </div></details>
         <div class="full"><button class="hs-btn" data-main type="submit">Add</button></div>
       </form>
     </div></details>
@@ -285,7 +286,7 @@
 </nav>
 <script src="hs.js?v=1" defer></script>
 <script src="payroad.js?v=1" defer></script><!-- the road to the first payout; money.js reads PAYROAD.parse / .next -->
-<script type="module" src="money.js?v=8"></script>
+<script type="module" src="money.js?v=9"></script>
 <script src="botlight.js?v=12" defer></script>
 <script src="depth.js?v=1" data-depth=".hs-sec" defer></script><!-- depth: 3D settle, no colour (owner 12-18) -->
 </body>

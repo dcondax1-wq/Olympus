@@ -52,6 +52,7 @@ function stopEdit() {
 function startEdit(kind, r) {
   stopEdit(); EDIT = { kind, id: r.id }; const f = $(FORM[kind]);
   for (const n of f.elements) if (n.name && n.name in r) { if (n.type === 'checkbox') n.checked = !!r[n.name]; else n.value = r[n.name] == null ? '' : String(r[n.name]); }
+  if (kind === 'recur') more();
   const s = f.querySelector('[type=submit]'); s.textContent = 'Save changes';
   const c = el('button', 'btn-ghost mh-cancel', 'Cancel'); c.type = 'button'; c.addEventListener('click', stopEdit); s.after(c);
   showForm(f.id);
@@ -125,7 +126,8 @@ function draw() {
   let PB = null; try { PB = JSON.parse(localStorage.getItem('ren.personal.home') || 'null'); } catch (e) { /* no storage */ }
   const up = F.upcoming(E, t, 31);
   list($('bUp'), up, (b) => row({ dept: b.scope === 'personal' ? 'planner' : 'home', title: b.label, sub: `${b.kind} · ${b.scope} · due ${b.due}${b.inDays === 0 ? ' (today)' : b.inDays === 1 ? ' (tomorrow)' : ` (in ${b.inDays} days)`}`, right: F.money(b.usd), rightUp: true }), 'Nothing due: add your bills and subscriptions below.');
-  $('bSum').textContent = up.length ? `${up[0].label.slice(0, 18)} ${F.money(up[0].usd)}, ${up[0].inDays === 0 ? 'today' : up[0].inDays === 1 ? 'tomorrow' : day(up[0].due)}` : PB && PB.bills7 ? `${PB.bills7} due in 7 days` : 'add your first';
+  const late = PB && PB.late ? `${PB.late} late, ` : '';
+  $('bSum').textContent = late + (up.length ? `${up[0].label.slice(0, 18)} ${F.money(up[0].usd)}, ${up[0].inDays === 0 ? 'today' : up[0].inDays === 1 ? 'tomorrow' : day(up[0].due)}` : late || (PB && PB.bills7) ? `${(PB && PB.bills7) || 0} due in 7 days` : 'add your first');
   $('bMonth').textContent = ov.recurring.n ? `${F.money(ov.recurring.biz + ov.recurring.personal)} a month in all` : PB && PB.bills7 ? `On your Personal page: ${PB.bills7} bill${PB.bills7 === 1 ? '' : 's'} in the next 7 days${PB.sum7 != null ? `, ${F.money(PB.sum7)}` : ''}${PB.late ? `, ${PB.late} late` : ''}.` : 'Rent, phone, subscriptions: add one and its next date shows here.';
   list($('bList'), E.recur, (r) => entryRow('recur', r, r.label, `${r.kind} · ${r.scope} · day ${r.day} · since ${r.start}${r.essential ? ' · essential' : ''} · entered by you`, `${F.money(r.usd)}/mo`), '');
   /* tax */
@@ -175,7 +177,10 @@ function freedom() {
 /* forms */
 const num = (v) => { const n = Number(String(v || '').replace(/[$,\s]/g, '')); return Number.isFinite(n) && n >= 0 ? n : null; };
 function form(id, fn) { const f = $(id); f.addEventListener('submit', (e) => { e.preventDefault(); const d = Object.fromEntries(new FormData(f).entries()); const was = snapshot(), did = fn(d); if (!did) { msg('Check the amount and the date.'); return; } E = F.clean(E); const ok = persist(), kind = Object.keys(FORM).find((k) => FORM[k] === id); if (EDIT) stopEdit(); else { f.reset(); defaults(); } draw(); if (ok) msg(`${did === 'changed' ? 'Saved' : 'Added'}: ${d.label || NAMES[kind]}`, was); }); }
-function defaults() { const d = today(); for (const id of ['inDate', 'xDate']) if (!$(id).value) $(id).value = d; if (!$('rStart').value) $('rStart').value = d.slice(0, 7); }
+function defaults() { const d = today(); for (const id of ['inDate', 'xDate']) if (!$(id).value) $(id).value = d; if (!$('rStart').value) $('rStart').value = d.slice(0, 7); more(); }
+/* what the folded half of the bill form will save, in words */
+function more() { const o = (id) => $(id).selectedOptions[0].textContent, m = /^(\d{4})-(\d\d)$/.exec($('rStart').value); $('rMore').textContent = `${o('rScope')} ${o('rKind').toLowerCase()}${m ? `, since ${F.MON[m[2] - 1]} ${m[1]}` : ''}. Change`; }
+$('fRec').addEventListener('change', more);
 form('fIn', (d) => { const u = num(d.usd); return u != null && d.date && put('income', { date: d.date, src: d.src, label: d.label, usd: u }); });
 form('fOut', (d) => { const u = num(d.usd); return u != null && d.date && put('spend', { date: d.date, scope: d.scope, label: d.label, usd: u, essential: !!d.essential }); });
 form('fRec', (d) => { const u = num(d.usd); return u != null && d.label.trim() && d.start && put('recur', { label: d.label, usd: u, kind: d.kind, scope: d.scope, day: Number(d.day) || 1, start: d.start, essential: !!d.essential }); });
@@ -304,7 +309,7 @@ function slider(name, t) {
   $('wkIf').textContent = start > t ? `, if trading restarts ${day(start)}` : `, if ${name} is trading`;
   $('wkFrom').textContent = `Tests are not a promise. MFFU also wants 2 traded days and no day above half the profit.`;
   if (O) [['paid', 'J'], ['lost', 'L']].forEach(([k, id]) => O[k].forEach((v, i) => { $(`od${id}${i}`).textContent = v; }));
-  $('odBox').textContent = O ? `${O.paid[0]} in 100 by Jan 31 in a market like 2026, ${O.paid[1]} in 100 like 2021-25` : 'The tested odds did not load, so this date is only arithmetic.';
+  $('odBox').textContent = O ? `Tested chance of a payout by Jan 31: ${O.paid[0]} in 100 in a market like 2026, ${O.paid[1]} in 100 like 2021-25` : 'The tested odds did not load, so this date is only arithmetic.';
   $('odds').hidden = !O;
   S.oninput = put; put();
 }

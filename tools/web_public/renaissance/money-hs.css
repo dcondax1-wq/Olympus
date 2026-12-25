@@ -52,7 +52,7 @@ html[data-hs="money"] .mo-when { padding-top: 24px; }
 .mo-cash b { font: 600 26px/1.2 var(--hs-disp); letter-spacing: -.03em; white-space: nowrap; overflow: hidden; }
 .mo-cash span:not(b span) { font: 400 13px/1.35 var(--hs-font); color: var(--hs-ink2); }
 .mo-cash b .mk { display: none; }
-.hs .hs-chips.mo-add { margin-top: 14px; }
+.mo-more > summary { display: flex; align-items: center; min-height: 44px; font: 500 15px/1.35 var(--hs-font); color: var(--hs-acc); cursor: pointer; list-style: none; } .mo-more > summary::-webkit-details-marker { display: none; }
 
 /* the folds */
 .mo-f { position: relative; scroll-margin-top: 12px; }
