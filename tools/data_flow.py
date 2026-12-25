@@ -54,6 +54,7 @@ HAND = {
     "world/fixture.json": "test fixture",
     "colosseum/fixture.json": "test fixture",
     "pc_off.json": "hand-kept copy of research/livegap/pc_off.json (the owner's planned PC-off days, added only on his word)",
+    "renaissance/trading_state.json": "hand-written: the owner's trading pause in dates (edit it when he renews or lifts it; ignored past its end and while the PC talks)",
 }
 RUNNERS = [  # (label, files whose text names the builders they run)
     ("cloud runner: research/runner/JOBS.md (Claude scheduled jobs)", ["research/runner/JOBS.md"]),

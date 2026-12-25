@@ -63,7 +63,7 @@ JARVIS brain (`tools/web_public/jarvis/connect.js`) loads, with its builder: `py
 
 ## Every data file a page loads (generated)
 
-251 files. Builder = the script that writes it (found by search); where = the runner that starts that builder (blank = by hand / a helper session: no schedule names it). Pages = up to 3 readers.
+252 files. Builder = the script that writes it (found by search); where = the runner that starts that builder (blank = by hand / a helper session: no schedule names it). Pages = up to 3 readers.
 
 | file (site path) | builder | where it runs | read by |
 |---|---|---|---|
@@ -103,20 +103,20 @@ JARVIS brain (`tools/web_public/jarvis/connect.js`) loads, with its builder: `py
 | `athena/jarvis.json` | `tools/athena_build.py`, `tools/pantheon/build.py`, `tools/pinakes_build.py` | site publish: tools/build_web_dashboard.py | athena/athena.js |
 | `athena/library.json` | `tools/athena_build.py`, `tools/obsidian_pack.py`, `tools/pinakes_build.py` | site publish: tools/build_web_dashboard.py | athena/athena.js, cities/datasets.js |
 | `atlas/jarvis.json` | `tools/ares_plutus_build.py`, `tools/biz_publish.py`, `tools/fates/build.py` | GitHub Actions (NOT running: workflows only run from main) | atlas/atlas.js |
-| `board/board.json` | `tools/board.py` | GitHub Actions (NOT running: workflows only run from main); PC; site publish: tools/build_web_dashboard.py | board/board.js, board/index.html, business/decide.js +7 |
+| `board/board.json` | `tools/board.py` | GitHub Actions (NOT running: workflows only run from main); PC; cloud runner: research/runner/JOBS.md (Claude scheduled jobs); site publish: tools/build_web_dashboard.py | board/board.js, board/index.html, business/decide.js +8 |
 | `board/fixture.json` | `tools/jarvis_search_build.py`, `tools/obsidian_sync.py`, `tools/pinakes_build.py` | PC; site publish: tools/build_web_dashboard.py | board/board.js |
 | `brain/fixture.json` | `tools/obsidian_sync.py` | PC | brain/brain.js, pillars/data.js |
 | `brain/learn.json` | `tools/build_brain_learn.py` | cloud runner: research/runner/JOBS.md (Claude scheduled jobs) | brain/brain.js, brain/braincore.js, brain/learned.js +3 |
 | `bridge/deliveries.json` | `tools/bridge_sync.py`, `tools/pinakes_build.py` | site publish: tools/build_web_dashboard.py | bridge/index.html |
 | `bridge/jobs.json` | `tools/bridge_jobs_build.py` | - | bridge/index.html |
 | `bridge/status.json` | `tools/bridge_sync.py` | site publish: tools/build_web_dashboard.py | bridge/index.html, inbox/inbox.js |
-| `business/accounts.json` | `tools/board.py` | GitHub Actions (NOT running: workflows only run from main); PC; site publish: tools/build_web_dashboard.py | board/board.js, brain/brain.js, business/accounts.js +19 |
+| `business/accounts.json` | `tools/board.py` | GitHub Actions (NOT running: workflows only run from main); PC; cloud runner: research/runner/JOBS.md (Claude scheduled jobs); site publish: tools/build_web_dashboard.py | board/board.js, brain/brain.js, business/accounts.js +19 |
 | `business/dash.json` | `tools/money/dash_build.py` | PC | business/dashkit.js, jarvis/biz.js |
 | `business/decisions.json` | `engine/blitz_grad.py`, `engine/combo50k.py`, `engine/fleet_mgr.py` | PC | business/decide.js, business/plan.html, business/plan.js +7 |
 | `business/fixture.json` | `tools/biz_publish.py` | - | business/business.js |
 | `business/fleet_plan.json` | `tools/money/fleet_months.py` | - | business/businesscore.js, business/decide.js, business/ninety.js +2 |
 | `business/forecast.json` | `tools/build_money_health.py` | cloud runner: research/runner/JOBS.md (Claude scheduled jobs); site publish: tools/build_web_dashboard.py | business/mffu.js, nq/accounts.js, nq/x-accounts.js |
-| `business/goals.json` | `tools/money/goals_build.py` | - | business/goals.js, nq/brain.html, nq/brain.js +3 |
+| `business/goals.json` | `tools/money/goals_build.py` | cloud runner: research/runner/JOBS.md (Claude scheduled jobs) | business/goals.js, nq/brain.html, nq/brain.js +3 |
 | `business/handclose.json` | `tools/handclose_cost.py` | PC | business/handclose.html, main.js, nq/hccards.js |
 | `business/lab.json` | `tools/learn_night.py`, `tools/world_build.py`, `tools/zeus_lab.py` | PC; cloud night: tools/learn_night.py; cloud runner: research/runner/JOBS.md (Claude scheduled jobs) | business/dashkit.js, business/lab.js, cities/world/ow-main.js |
 | `business/pass.json` | `engine/pass_protocol.py` | PC | business/pass.js |
@@ -213,7 +213,7 @@ JARVIS brain (`tools/web_public/jarvis/connect.js`) loads, with its builder: `py
 | `nq/brief.json` | `tools/premarket_brief.py` | PC; cloud runner: research/runner/JOBS.md (Claude scheduled jobs); site publish: tools/build_web_dashboard.py | brain/brain.js, gate/arenas.js, gate/omega-home.js +23 |
 | `nq/core.json` | `tools/core_build.py` | PC; cloud night: tools/learn_night.py | nq/x-core.js, renaissance/dataroom/core.js |
 | `nq/data_health.json` | `tools/data_brain_build.py` | - | nq/datahealth.js, nq/markets.js, nq/x-market.js +3 |
-| `nq/dataroom.json` | `tools/dataroom_build.py` | - | renaissance/dataroom.html, renaissance/dataroom/core.js, renaissance/hubs/s_terrain.js +3 |
+| `nq/dataroom.json` | `tools/dataroom_build.py` | - | renaissance/dataroom.html, renaissance/dataroom/core.js, renaissance/hubs/s_terrain.js +4 |
 | `nq/december.json` | `tools/december_plan.py` | - | nq/december.js, nq/x-market.js, nq/x-ports.js +1 |
 | `nq/district.json` | `tools/core_build.py` | PC; cloud night: tools/learn_night.py | nq/x-core.js |
 | `nq/dol_hub.json` | `tools/dol_hub_export.py` | - | nq/dol.js |
@@ -280,7 +280,7 @@ JARVIS brain (`tools/web_public/jarvis/connect.js`) loads, with its builder: `py
 | `pantheon/jarvis.json` | `tools/site_refresh.py` | - | pantheon/pantheon.js |
 | `pantheon/pantheon.json` | `tools/site_refresh.py` | - | cities/datasets.js, datacity/city.js, forum/forum.js +6 |
 | `pantheon/states.json` | `tools/site_refresh.py` | - | cities/datasets.js |
-| `pc_off.json` | `tools/run_everything.py` | - | jarvis/fixit.js, renaissance/botlight.js, renaissance/ren-live.js |
+| `pc_off.json` | `tools/money/goals_build.py`, `tools/run_everything.py` | cloud runner: research/runner/JOBS.md (Claude scheduled jobs) | board/board.js, jarvis/fixit.js, jarvis/home-data.js +5 |
 | `pheme/fixture.json` | `tools/olympus_map_build.py`, `tools/pinakes_build.py` | site publish: tools/build_web_dashboard.py | pheme/pheme.js |
 | `pheme/stats.json` | `tools/pheme_build.py` | - | pheme/index.html, pheme/pheme.js |
 | `pillars/pillars-data.json` | `tools/build_pillars.py` | cloud runner: research/runner/JOBS.md (Claude scheduled jobs) | brain/brain.js, pillars/data.js, pillars/pillars.js +1 |
@@ -301,7 +301,8 @@ JARVIS brain (`tools/web_public/jarvis/connect.js`) loads, with its builder: `py
 | `renaissance/agency_bot.json` | `agency/bot.py` | - | renaissance/agencybot.js, renaissance/home5.js, renaissance/intros/agency-a.html +1 |
 | `renaissance/databrain.json` | `tools/data_brain_build.py` | - | renaissance/data.html, renaissance/data.js |
 | `renaissance/kgraph.json` | `tools/kgraph_build.py` | - | renaissance/brainview.html, renaissance/brainview.js, renaissance/data.html +6 |
-| `research/foundry/leaderboard.json` | `tools/foundry/run.py` | cloud runner: research/runner/JOBS.md (Claude scheduled jobs) | research/foundry/index.html |
+| `renaissance/trading_state.json` | hand: hand-written: the owner's trading pause in dates (edit it when he renews or lifts it; ignored past its end and while the PC talks) | - | nq/nqrest.js, renaissance/twowords.js |
+| `research/foundry/leaderboard.json` | `research/foundry/s-gatecheck/gatecheck.py`, `tools/foundry/run.py` | cloud runner: research/runner/JOBS.md (Claude scheduled jobs) | research/foundry/index.html |
 | `research/hub.json` | `tools/research_hub.py`, `tools/world_build.py` | cloud night: tools/learn_night.py; cloud runner: research/runner/JOBS.md (Claude scheduled jobs) | cities/world/ow-main.js, omega/cortex.js, omega/genesis.js +5 |
 | `settings/jarvis.json` | `tools/ares_plutus_build.py`, `tools/athena_build.py`, `tools/biz_publish.py` | - | settings/index.html |
 | `sibyl/fixture.json` | `tools/jarvis_search_build.py`, `tools/olympus_map_build.py`, `tools/pinakes_build.py` | site publish: tools/build_web_dashboard.py | cities/athens-villages.js, sibyl/sibyl.js |
