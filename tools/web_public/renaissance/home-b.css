@@ -19,6 +19,8 @@ body.wb { font-family: var(--hs-font); }
 .wb-world { position: relative; flex: 0 0 100%; height: 100%; overflow: hidden; scroll-snap-align: start; scroll-snap-stop: always; isolation: isolate; contain: layout paint style; background: #000; }
 .wb-pic { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
 .wb-pic > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+/* a short screen crops the picture: keep its bottom, so the candles move up and clear the words */
+.wb-world[data-world="trading"] > .wb-pic > :is(img, video) { object-position: 50% 100%; }
 .wb-pic > video { opacity: 0; transition: opacity .3s linear; }
 .wb-pic > video.is-on { opacity: 1; }
 .wb-world.is-here > .wb-pic { view-transition-name: hs-world; }
