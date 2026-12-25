@@ -25,7 +25,7 @@ for k,(s,mv,f) in rules.items():
     g=(s*mv)[q]*2; net=g-COST; P=per(g.index.values); a=g.values
     sh=(rng.choice([-1,1],(N,len(a)))*a).mean(1); p=(1+(abs(sh)>=abs(a.mean())).sum())/(N+1)
     r={'n':len(g),'gross_$':round(a.mean(),2),'p':round(p,4),'t':round(a.mean()/a.std(ddof=1)*len(a)**.5,2),'sd_$':round(a.std(ddof=1),1),'win':round((net>0).mean()*100,1),'worst_$':round(net.min(),0)}
-    b=a[P!='2021-25']; sh=(rng.choice([-1,1],(N,len(b)))*b).mean(1); r['p_2026']=round((1+(abs(sh)>=abs(b.mean())).sum())/(N+1),4)
+    b=a[P!='2021-25']; sh=(rng.choice([-1,1],(N,len(b)))*b).mean(1); r['gross_2026_$']=round(b.mean(),2); r['p_2026']=round((1+(abs(sh)>=abs(b.mean())).sum())/(N+1),4)
     for pp in ['2021-25','2026H1','Jul1-Oct16','fresh']:
         z=net[P==pp]; r[pp]={'n':len(z),'net_$':round(z.sum(),0),'per_trade':round(z.mean(),2),'PF':round(z[z>0].sum()/max(1e-9,-z[z<0].sum()),2)}
     r['goes_on']=all(r[x]['net_$']>0 for x in ['2021-25','2026H1','Jul1-Oct16']); out[k]=r

@@ -102,5 +102,6 @@ if jump:
     J=pd.DataFrame(jump); print(J.round(2).to_string()); out['jump']={}
     for h,g in J.groupby('at'):
         for lab,gg in (('all',g),('ex_half',g[g.day!=HALF])):
+            if not len(gg): continue
             nn,m,p,_=signflip(gg.signed1.values); out['jump'][f'{h}|{lab}']=dict(n=nn,abs1_bp=round(gg.move1.abs().mean(),2),abs5_bp=round(gg.move5.abs().mean(),2),signed1_bp=round(m,2),p=round(p,4),right=int((gg.signed1>0).sum()),after_paying_spread_bp=round(gg.paid1.mean(),2),spread_bp=round(gg.spread.mean(),2),shares_in_second=int(gg.vol.median()),x_normal_volume=round(gg.volx.median(),1)); print(h,lab,out['jump'][f'{h}|{lab}'])
 if not SM: json.dump(out,open(f'{H}/auctions.json','w'),indent=1,default=float); ds.to_json(f'{RAW}/sides.json')
