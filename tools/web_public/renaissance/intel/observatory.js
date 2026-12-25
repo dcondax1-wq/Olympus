@@ -8,113 +8,121 @@
 
 // ------------------------------------------------------------------------------------------------------------------ the model (pure)
 export const DAY = 86400e3;
-export const AREAS = [
-  { id: 'olympus', name: 'Olympus', c: [0.70, 0.45, 1.0], css: '#B98CFF', r: 1.0, p: [0, 0, 0], line: 'The whole app: its health, its history, and what connects the parts.' },
-  { id: 'jarvis', name: 'JARVIS', c: [0.42, 0.80, 1.0], css: '#8FD8FF', r: 0.46, p: [1.05, 4.25, -0.7], line: 'The assistant: what it does, knows and learns.' },
-  { id: 'business', name: 'Business', c: [1.0, 0.44, 0.66], css: '#FF9FC0', r: 0.46, p: [-1.62, 3.15, 0.7], line: 'The marketing company: clients, pipeline, delivery.' },
-  { id: 'trading', name: 'Trading', c: [0.34, 0.56, 1.0], css: '#8DB4FF', r: 0.54, p: [1.95, 1.72, 1.1], line: 'Bots, accounts, risk and the NQ session.' },
-  { id: 'planner', name: 'Planner', c: [0.62, 0.68, 1.0], css: '#B6C0FF', r: 0.40, p: [-2.12, 0.62, -1.5], line: 'Time, tasks and the shape of the day.' },
-  { id: 'research', name: 'Research', c: [0.28, 0.90, 0.82], css: '#7FE3D6', r: 0.48, p: [2.12, -1.28, -1.1], line: 'Experiments, discoveries and open questions.' },
-  { id: 'money', name: 'Money', c: [0.38, 0.92, 0.60], css: '#8CE0B2', r: 0.46, p: [-1.88, -2.02, 1.0], line: 'Cash, income, costs and where capital sits.' },
-  { id: 'goals', name: 'Goals', c: [1.0, 0.46, 0.38], css: '#FFA08E', r: 0.38, p: [1.42, -3.42, 0.7], line: 'Where it is all going, and the decisions on the way.' },
-  { id: 'knowledge', name: 'Knowledge', c: [0.78, 0.82, 0.94], css: '#D5DBEA', r: 0.42, p: [-0.92, -4.35, -0.6], line: 'Everything written down, and how it links.' },
+const lin = (hex) => [1, 3, 5].map((i) => Math.pow(parseInt(hex.slice(i, i + 2), 16) / 255, 1.9));
+const W = (id, name, css, r, p, wide, line) => ({ id, name, css, c: lin(css), r, p, wide, line });
+export const AREAS = [   // p = the place on a phone, wide = on a wide screen; colours are the Data page's own (registry.json categories)
+  W('olympus', 'Olympus', '#A78BFF', 1.0, [0, 0, 0], [0, 0, 0], 'The whole app: its health, its history, and what connects the parts.'),
+  W('jarvis', 'JARVIS', '#8DB6FF', 0.45, [1.02, 4.5, -0.7], [-6.6, 0.95, -0.7], 'The assistant: what it does, knows and learns.'),
+  W('business', 'Agency', '#FF8A78', 0.46, [-1.62, 3.5, 0.6], [-5.0, -1.75, 0.7], 'The marketing company: clients, pipeline, delivery.'),
+  W('trading', 'Trading', '#63C7FF', 0.52, [1.92, 2.32, 1.0], [-3.7, 1.95, 1.1], 'The bots, the accounts, the proof and the risk.'),
+  W('planner', 'Planner', '#6FE0D2', 0.40, [-2.12, 1.32, -1.4], [-2.3, -2.05, -1.5], 'Time, tasks and the shape of the day.'),
+  W('market', 'The market', '#57E389', 0.46, [2.2, -0.22, -1.2], [2.35, 2.05, -1.1], 'NQ and everything around it: rates, gamma, earnings, news.'),
+  W('money', 'Money', '#45DD9B', 0.44, [-2.0, -1.42, 0.9], [3.4, -1.95, 1.0], 'Cash, income, costs and where capital sits.'),
+  W('research', 'Research', '#B4BFFF', 0.46, [1.82, -2.45, 0.4], [4.75, 1.75, 0.4], 'Experiments, discoveries and open questions.'),
+  W('goals', 'Goals', '#FFB0C4', 0.38, [-1.52, -3.38, -0.9], [6.75, 0.35, 0.7], 'Where it is all going, and the decisions on the way.'),
+  W('knowledge', 'Knowledge', '#F28BD6', 0.41, [0.62, -4.5, 0.5], [5.75, -1.65, -0.6], 'Everything written down, and how it links.'),
 ];
 const AIX = Object.fromEntries(AREAS.map((a, i) => [a.id, i]));
 export const STATES = { live: 'Live', partial: 'Partly live', needs: 'Waiting', planned: 'Planned' };
 
-export function ms(v) {   // any stamp -> epoch ms (a bare date counts from the end of that day in UTC, never later than now)
+// any stamp -> epoch ms. A bare date carries no hour: it becomes noon in New York plus 1 ms, and that odd millisecond marks "day only"
+export function ms(v) {
   if (v == null || v === '') return null;
-  if (typeof v === 'number') return v > 1e11 ? v : v * 1000;
-  if (/^\d{4}-\d{2}-\d{2}$/.test(v)) return Math.min(Date.parse(v + 'T23:59:59Z'), Date.now());
-  const t = Date.parse(v); return Number.isFinite(t) ? t : null;
+  if (typeof v === 'number') return Math.floor((v > 1e11 ? v : v * 1000) / 1000) * 1000;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(v)) return Date.parse(v + 'T17:00:00Z') + 1;
+  const t = Date.parse(v); return Number.isFinite(t) ? Math.floor(t / 1000) * 1000 : null;
 }
+const dayOnly = (t) => t % 1000 === 1;
 const list = (j, ...keys) => { if (Array.isArray(j)) return j; for (const k of keys) { const v = j && j[k]; if (Array.isArray(v)) return v; if (v && typeof v === 'object') return Object.entries(v).map(([id, o]) => (o && typeof o === 'object' ? { id, ...o } : { id, at: o })); } return []; };
 const path = (s) => String(s || '').replace(/[?#].*$/, '').replace(/^(\.\.?\/)+/, '').replace(/^\/+/, '').replace(/^tools\/web_public\//, '');
 
-export function catNo(c) {
-  if (typeof c === 'number') return c;
-  if (/^\d+$/.test(c || '')) return +c;
-  const s = String(c || '').toLowerCase();
-  return /jarvis|assistant/.test(s) ? 2 : /cross|connect/.test(s) ? 8 : /trad|market(?!ing)|bots?\b/.test(s) ? 3 : /business|agency|client|company|marketing/.test(s) ? 4
-    : /plan|personal|time|habit/.test(s) ? 5 : /financ|money|cash/.test(s) ? 6 : /know|research/.test(s) ? 7 : 1;
+// which world a hub lives in: its category in the registry, with research and goals (their own worlds in the brief) taken out of it
+export function areaOf(id, cat) {
+  const s = String(id || '').toLowerCase(), c = String(cat || '').toLowerCase();
+  if (/^(quant-research|market-discoveries|research-hq|discoveries|unknown)$/.test(s) || c === 'research') return 'research';
+  if (/^(goals|decisions|development|habits|financial-goals)$/.test(s) || c === 'goals') return 'goals';
+  if (/^(nq-market|market-regime|economy)$/.test(s)) return 'market';
+  if (/^(agency|business|marketing)$/.test(c)) return 'business';
+  return AIX[c] != null ? c : 'olympus';                                      // olympus, data, cross
 }
-export function areaOf(id, cat, name) {
-  const s = (String(id || '') + ' ' + String(name || '')).toLowerCase(), n = catNo(cat);
-  if (n === 2) return 'jarvis';
-  if (n === 3) return /quant|discover|research/.test(s) ? 'research' : 'trading';
-  if (n === 4) return 'business';
-  if (n === 5) return /goal|decision|development|habit/.test(s) ? 'goals' : 'planner';
-  if (n === 6) return /goal/.test(s) ? 'goals' : 'money';
-  if (n === 7) return /research|discover|unknown/.test(s) ? 'research' : 'knowledge';
-  return 'olympus';
+// which world an event belongs to: its own area word; market news and goal records by where they come from
+function eventArea(area, from, href) {
+  if (/^(goals|decisions)$/i.test(from)) return 'goals';
+  if (area === 'trading' && (/^(scout|us calendar|sec filings|nq futures)/i.test(from) || /renaissance\/hubs\//.test(href))) return 'market';
+  return areaOf('', area);
 }
-function areaWord(a) {   // an event's own area word
-  const s = String(a == null ? '' : a).toLowerCase();
-  if (AIX[s] != null) return s;
-  if (/goal/.test(s)) return 'goals';
-  if (/research|lab|discover/.test(s)) return 'research';
-  if (/know|docs|note/.test(s)) return 'knowledge';
-  return areaOf('', a, '');
+const NY = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }), dayMemo = new Map();
+const nyDay = (t) => { const k = Math.floor(t / 36e5); let d = dayMemo.get(k); if (!d) { d = NY.format(k * 36e5); if (dayMemo.size > 6000) dayMemo.clear(); dayMemo.set(k, d); } return d; };
+// what every hub reads: the files behind its numbers (the registry's metric ids -> the shared definitions in core.js), and his own private
+// stores on this phone (only whether they are there and their date; nothing private is drawn or sent)
+export async function reads(reg, core) {
+  const out = {}, own = new Map();
+  for (const x of list(reg, 'hubs')) {
+    const s = new Set(); for (const id of (x.metrics || [])) { const d = core.def(id); if (!d || !d.source) continue; if (d.private) { const k = 'phone:' + d.source.name; s.add(k); if (!own.has(k)) own.set(k, { id: k, name: d.source.name.replace(/, this phone$/, ''), private: true, ids: [] }); own.get(k).ids.push(id); } else if (d.source.path) s.add(d.source.path); }
+    out[x.id] = [...s];
+  }
+  for (const o of own.values()) { const ms_ = await Promise.all([...new Set(o.ids)].map((i) => core.metric(i).catch(() => null))); const on = ms_.filter((q) => q && q.value != null); o.used = !!on.length; o.at = on.map((q) => q.at).filter(Boolean).sort().pop() || null; }
+  return { hubs: out, own: [...own.values()] };
 }
 
-export function build(reg, src, ev, nowMs) {
-  const now = nowMs || Date.now();
-  const files = new Map();
-  for (const s of list(src, 'sources', 'files', 'items')) {
-    const f = path(s.path || s.file || s.src || s.id || s.name); if (!f) continue;
-    files.set(f, { id: s.id || f, file: f, label: String(s.label || s.title || s.name || f), at: ms(s.asof ?? s.at ?? s.updated ?? s.date ?? s.mtime), how: s.how || '', hubs: [], feeds: s.hubs || s.feeds || s.used_by || s.usedBy || [], private: !!s.private });
-  }
-  const byId = new Map([...files.values()].map((f) => [String(f.id), f]));
-  const hubs = list(reg, 'hubs', 'items').filter((h) => h && h.id && h.id !== 'observatory' && h.id !== 'the-observatory').map((h) => ({
-    id: String(h.id), name: String(h.name || h.id), line: String(h.line || ''), needs: h.needs ? (Array.isArray(h.needs) ? h.needs.join(', ') : String(h.needs)) : '',
-    state: STATES[h.state] ? h.state : 'planned', area: areaOf(h.id, h.cat, h.name), href: h.href || '', files: [], last: null, raw: h,
+export function build(reg, src, ev, nowMs, rd) {
+  const now = nowMs || Date.now(), files = new Map();
+  const file = (f, o) => { files.set(f, { file: f, label: f, at: null, maxH: 48, by: '', private: false, used: true, hubs: [], ...o }); };
+  for (const s of list(src, 'sources')) { const f = path(s.path || s.id); if (f) file(f, { label: String(s.name || f), at: ms(s.at ?? s.asof), maxH: +s.maxH || 48, by: s.by || '' }); }
+  for (const [f, j, n] of [['renaissance/intel/events.json', ev, 'Event history'], ['renaissance/intel/sources.json', src, 'Dates of every file']]) if (!files.has(f) && j && j.built) file(f, { label: n, at: ms(j.built), maxH: 48 });
+  for (const o of (rd && rd.own) || []) file(o.id, { label: o.name, at: ms(o.at), maxH: 72, private: true, used: o.used });
+  const cats = new Map(list(reg, 'categories').map((c) => [c.id, c]));
+  const all = list(reg, 'hubs').filter((x) => x && x.id), hubs = all.filter((x) => x.id !== 'observatory').map((x) => ({
+    id: String(x.id), name: String(x.name || x.id), line: String(x.line || ''), needs: String(x.needs || ''), state: STATES[x.state] ? x.state : 'planned', area: areaOf(x.id, x.cat), href: x.href || '', goes: x.links || [], files: [], last: null,
   }));
-  const hub = new Map(hubs.map((h) => [h.id, h]));
-  const join = (h, f) => { if (h && f && !h.files.includes(f)) { h.files.push(f); f.hubs.push(h); } };
-  for (const h of hubs) {
-    const r = h.raw, refs = [].concat(r.sources || [], r.src || [], r.files || [], r.reads || [], r.data || []);
-    for (const m of (Array.isArray(r.metrics) ? r.metrics : [])) if (m && typeof m === 'object') refs.push(...[].concat(m.source || m.src || []));
-    for (const x of refs) { const k = typeof x === 'string' ? x : x && (x.path || x.file || x.id); if (!k) continue; join(h, byId.get(String(k)) || files.get(path(k))); }
-    delete h.raw;
-  }
-  for (const f of files.values()) for (const id of f.feeds) join(hub.get(String(id)), f);
-  const events = list(ev, 'events', 'items').map((e) => {
-    const h = e.hub && hub.get(String(e.hub));
-    return { at: ms(e.at ?? e.t ?? e.ts ?? e.time), title: String(e.title || e.text || e.what || e.kind || ''), kind: String(e.kind || e.type || ''), hub: h ? h.id : '', area: h ? h.area : areaWord(e.area ?? e.cat), source: String(e.source || e.src || '') };
-  }).filter((e) => e.at && e.at <= now + 6e4).sort((a, b) => a.at - b.at);
-  const byArea = AREAS.map((a) => events.filter((e) => e.area === a.id));
-  for (const h of hubs) h.last = h.files.reduce((m, f) => (f.at && (m == null || f.at > m) ? f.at : m), null);
-  // a thread = the files two worlds share. The middle reads from every world that has files of its own (its hubs watch every file).
-  const links = new Map();
-  const add = (a, b, f) => { const k = [a, b].sort().join('|'); let l = links.get(k); if (!l) { l = { a: k.split('|')[0], b: k.split('|')[1], files: [] }; links.set(k, l); } if (!l.files.includes(f)) l.files.push(f); };
-  for (const f of files.values()) {
-    const as = [...new Set(f.hubs.map((h) => h.area))];
-    for (let i = 0; i < as.length; i++) for (let j = i + 1; j < as.length; j++) add(as[i], as[j], f);
-  }
-  const L = [...links.values()].map((l) => ({ ...l, at: l.files.reduce((m, f) => Math.max(m, f.at || 0), 0) })).sort((x, y) => y.files.length - x.files.length).slice(0, 36);
-  const areas = AREAS.map((a, i) => { const hs = hubs.filter((h) => h.area === a.id); return { ...a, i, hubs: hs, live: hs.filter((h) => h.state === 'live').length, partial: hs.filter((h) => h.state === 'partial').length, last: Math.max(0, ...hs.map((h) => h.last || 0)), ev: byArea[i] }; });
-  return { now, areas, hubs, hub, files: [...files.values()], links: L, events, demo: !!((reg && reg.demo) || (src && src.demo) || (ev && ev.demo)) };
+  const hub = new Map(hubs.map((x) => [x.id, x]));
+  for (const x of all) { const q = hub.get(String(x.id)); if (q) for (const k of [].concat((rd && rd.hubs[x.id]) || [], x.sources || [])) { const f = files.get(path(k)) || files.get(k); if (f && !q.files.includes(f)) { q.files.push(f); f.hubs.push(q); } } }
+  for (const x of hubs) x.last = x.files.reduce((m, f) => (f.used && f.at && (m == null || f.at > m) ? f.at : m), null);
+  // the event list holds the headlines; `days` holds the full count of every day. A day with work in an area but no headline still counts
+  const from = arr(ev && ev.src), events = arr(ev && ev.events).map((e) => (Array.isArray(e) ? { t: e[1], kind: e[2], area: e[3], title: e[5], from: from[e[6]] || '', href: e[7] || '' } : { t: e.t ?? e.at, kind: e.kind, area: e.area, title: e.title, from: e.source || '', href: e.href || '' }))
+    .map((e) => { const at = ms(e.t); return { at, raw: e.t, title: String(e.title || e.kind || ''), kind: String(e.kind || ''), area: eventArea(e.area, e.from, e.href), from: e.from }; }).filter((e) => e.at && (e.at <= now + 6e4 || dayOnly(e.at)) && !(typeof e.raw === 'string' && e.raw.slice(0, 10) > nyDay(now)) && e.kind !== 'upcoming').sort((a, b) => a.at - b.at);
+  const by = new Map(), dayRow = (d) => { if (!by.has(d)) by.set(d, { day: d, n: 0, a: AREAS.map(() => 0) }); return by.get(d); };
+  for (const e of events) { e.day = typeof e.raw === 'string' && e.raw.length === 10 ? e.raw : nyDay(e.at); dayRow(e.day).a[AIX[e.area]]++; }
+  for (const r of by.values()) r.n = r.a.reduce((x, y) => x + y, 0);
+  for (const [d, n, k] of arr(ev && ev.days)) { const r = dayRow(d), a = AREAS.map(() => 0); for (const [w, c] of Object.entries(k || {})) a[AIX[areaOf('', w)]] += c; for (let i = 0; i < a.length; i++) if (!a[i] && r.a[i]) { a[i] = r.a[i]; const o = AREAS[i].id === 'market' ? AIX.trading : AIX.olympus; a[o] = Math.max(0, a[o] - r.a[i]); } r.a = a; r.n = n; }
+  const days = [...by.values()].sort((x, y) => (x.day < y.day ? -1 : 1));
+  const ev2 = AREAS.map((a) => events.filter((e) => e.area === a.id));
+  for (const r of days) r.a.forEach((c, i) => { if (c && !ev2[i].some((e) => e.day === r.day)) ev2[i].push({ at: Date.parse(r.day + 'T17:00:00Z') + 1, title: `${c} ${c === 1 ? 'change' : 'changes'} logged`, area: AREAS[i].id, day: r.day }); });
+  ev2.forEach((l) => l.sort((a, b) => a.at - b.at));
+  // a thread = the files two worlds both read
+  const links = new Map(), add_ = (a, b, f) => { const k = [a, b].sort().join('|'); let l = links.get(k); if (!l) { l = { a: k.split('|')[0], b: k.split('|')[1], files: [] }; links.set(k, l); } if (!l.files.includes(f)) l.files.push(f); };
+  for (const f of files.values()) { const as = [...new Set(f.hubs.map((x) => x.area))]; for (let i = 0; i < as.length; i++) for (let j = i + 1; j < as.length; j++) add_(as[i], as[j], f); }
+  const L = [...links.values()].map((l) => ({ ...l, at: l.files.reduce((m, f) => Math.max(m, (f.used && f.at) || 0), 0), light: Math.max(0, ...l.files.map((f) => fileLight(f, now))) })).sort((x, y) => y.files.length - x.files.length || y.light - x.light);
+  const areas = AREAS.map((a, i) => { const hs = hubs.filter((x) => x.area === a.id), c = cats.get(a.id === 'business' ? 'agency' : a.id), css = (c && /^#[0-9a-f]{6}$/i.test(c.c) && c.c) || a.css; return { ...a, css, c: lin(css), i, hubs: hs, live: hs.filter((x) => x.state === 'live').length, partial: hs.filter((x) => x.state === 'partial').length, last: Math.max(0, ...hs.map((x) => x.last || 0)), ev: ev2[i] }; });
+  const st = (k) => all.filter((x) => x.state === k).length;
+  const start = Date.parse((ev && /^\d{4}-\d{2}-\d{2}$/.test(ev.from) ? ev.from : days.length ? days[0].day : nyDay(now)) + 'T05:00:00Z');   // the record is complete from here on
+  return { now, start, areas, hubs, hub, files: [...files.values()], links: L, events, days, n: { all: all.length, live: st('live'), partial: st('partial') }, demo: !!((reg && reg.demo) || (src && src.demo) || (ev && ev.demo)) };
 }
+const arr = (x) => (Array.isArray(x) ? x : []);
+// a file is judged by its own rhythm (sources.json maxH): on time = full light, overdue = half, long overdue = a glimmer
+export function fileLight(f, t) { if (!f.used) return 0.08; if (!f.at) return 0.3; const h = (t - f.at) / 36e5 - (dayOnly(f.at) ? 28 : 0); return h <= f.maxH ? 1 : h <= f.maxH * 3 ? 0.5 : 0.22; }
+const endOf = (t) => Date.parse(nyDay(t) + 'T05:00:00Z') + DAY - 1;
 export function upto(ev, t) { let a = 0, b = ev.length; while (a < b) { const m = (a + b) >> 1; if (ev[m].at <= t) a = m + 1; else b = m; } return a; }
 export function light(age) { return age == null ? 0.12 : age < DAY * 1.01 ? 1 : age < DAY * 3 ? 0.78 : age < DAY * 10 ? 0.48 : age < DAY * 45 ? 0.26 : 0.16; }
 // the light of a world at a moment: now = its newest file or event; then = its newest event before that moment (nothing yet = dark)
 export function areaLight(m, a, t) {
-  const n = upto(a.ev, t), e = n ? a.ev[n - 1] : null, live = t >= m.now - 6e4;
+  const live = t >= m.now - 6e4, n = upto(a.ev, live ? Infinity : endOf(t)), e = n ? a.ev[n - 1] : null;
   const last = live ? Math.max(a.last || 0, e ? e.at : 0) : e ? e.at : 0;
-  return { last: last || null, e, v: last ? light(t - last) : 0.03 };
+  if (live) { const on = a.hubs.filter((x) => x.state === 'live' || x.state === 'partial'); if (on.length) return { last: last || null, e, v: Math.max(0.06, on.reduce((s, x) => s + hubLight(m, x, t), 0) / on.length) }; }
+  return { last: last || null, e, v: last ? light(Math.max(0, t - last)) : 0.03 };
 }
 export function hubLight(m, h, t) {
-  if (t < m.now - 6e4) {   // history: only the event record may light it
-    if (!h.ev) h.ev = m.events.filter((e) => e.hub === h.id || (e.source && h.files.some((f) => f.file === path(e.source))));
-    const n = upto(h.ev, t); return n ? light(t - h.ev[n - 1].at) : 0;
-  }
-  return h.state === 'live' || h.state === 'partial' ? (h.last ? light(t - h.last) : 0.4) : 0;
+  if (h.state !== 'live' && h.state !== 'partial') return 0;
+  if (t < m.now - 6e4) return Math.max(0.05, areaLight(m, m.areas[AIX[h.area]], t).v * 0.8);   // looking back: the record is kept per area, so its hubs share that light
+  return h.files.length ? h.files.reduce((s, f) => s + fileLight(f, t), 0) / h.files.length : 0.3;
 }
-export function ago(d) {
-  if (d == null) return 'no date';
-  const m = d / 6e4; if (m < 1.5) return 'just now'; if (m < 60) return Math.round(m) + ' min ago'; if (m < 36 * 60) return Math.round(m / 60) + ' h ago';
-  return Math.round(m / 1440) + ' days ago';
+const gapDays = (t, at) => Math.round((Date.parse(nyDay(t)) - Date.parse(nyDay(at))) / DAY);
+export function ago(t, at) {   // how long ago, never finer than what the stamp knows
+  if (!at) return 'no date'; const m = (t - at) / 6e4, g = gapDays(t, at);
+  if (dayOnly(at) || m >= 36 * 60) return g <= 0 ? 'today' : g === 1 ? 'yesterday' : g + ' days ago';
+  return m < 1.5 ? 'just now' : m < 60 ? Math.round(m) + ' min ago' : Math.round(m / 60) + ' h ago';
 }
+export const before = (t, at) => { const g = gapDays(t, at); return g <= 0 ? 'that day' : g === 1 ? 'the day before' : g + ' days before'; };
 
 // ------------------------------------------------------------------------------------------------------------------ shaders
 const HEAD = '#version 300 es\nprecision highp float;precision highp int;\n';
@@ -159,8 +167,8 @@ const F_BD = HEAD + NOISE + `in vec2 q;flat in vec3 C;flat in vec4 I,A;out vec4 
 void main(){float r=length(q),aa=fwidth(r)*1.2;vec3 V=normalize(eye-C),L=normalize(-C);vec3 ac=A.rgb;float st=I.x,seed=A.w;
 float sideL=dot(normalize(R*q.x+U*q.y+V*.25),L)*.5+.5;float glow=(exp(-(max(r,1.)-1.)*7.5)*.34+exp(-(max(r,1.)-1.)*2.6)*.06)*(.10+st)*(.12+pow(sideL,1.6)*1.25)*smoothstep(2.,1.3,r);
 vec3 outc=ac*glow;float in_=1.-smoothstep(1.-aa,1.+aa*.2,r);vec3 col=vec3(0.);if(in_>0.){float z=sqrt(max(0.,1.-r*r));vec3 n=normalize(R*q.x+U*q.y+V*z);
-float s=T*.035+seed;vec3 m=vec3(n.x*cos(s)-n.z*sin(s),n.y,n.x*sin(s)+n.z*cos(s));float w=fbm(m*vec3(2.2,4.2,2.2)+seed*7.);float f=fbm(m*vec3(3.,9.,3.)+w*2.4+seed);float g2=ns(m*34.+seed);
-vec3 nn=normalize(n+(vec3(f,w,f)-.5)*.30);float d=dot(nn,L),lit=smoothstep(-.16,1.,d);lit=pow(lit,1.55);vec3 key=mix(vec3(.80,.72,1.),ac,.42);
+float s=T*.035+seed;vec3 m=vec3(n.x*cos(s)-n.z*sin(s),n.y,n.x*sin(s)+n.z*cos(s));float w=fbm(m*vec3(2.2,4.2,2.2)+seed*7.);float f=fbm(m*vec3(3.,9.,3.)+w*2.4+seed);float g2=ns(m*34.+seed);float fine=fbm(m*vec3(13.,24.,13.)+w*3.);f=f+(fine-.47)*.34;
+vec3 nn=normalize(n+(vec3(f,w,fine)-.5)*.36);float d=dot(nn,L),lit=smoothstep(-.16,1.,d);lit=pow(lit,1.55);vec3 key=mix(vec3(.80,.72,1.),ac,.42);
 vec3 alb=mix(vec3(.030,.026,.042),mix(vec3(.34),ac,.60)*.62,smoothstep(.30,.78,f))*(.80+.36*g2);col=alb*key*lit*2.7*(.35+.65*st);
 vec3 H=normalize(L+V);float sp=max(dot(nn,H),0.);col+=key*(pow(sp,90.)*1.5+pow(sp,14.)*.13)*(.3+.7*st)*smoothstep(-.1,.3,d);
 float fr=pow(1.-z,3.2);col+=ac*fr*(.05+st*1.15)*(.10+1.35*pow(smoothstep(-.55,.9,dot(n,L)),1.5));
@@ -267,7 +275,7 @@ class Sky {
     ribbons(P.rg, m.rings, 96);
     // worlds, hub lights and the eclipse from far to near
     for (const it of m.order) {
-      if (it.k === 'core') { use(P.co); gl.uniform1f(p.u.st, s.core); gl.uniform1f(p.u.yaw, s.yaw); gl.uniform1f(p.u.fl, s.flash); gl.uniform1f(p.u.S, 4.4); gl.bindVertexArray(this.none); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+      if (it.k === 'core') { use(P.co); gl.uniform1f(p.u.st, s.core); gl.uniform1f(p.u.yaw, s.yaw); gl.uniform1f(p.u.fl, s.flash); gl.uniform1f(p.u.S, 3.5); gl.bindVertexArray(this.none); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
       else if (it.k === 'body') { use(P.bd); gl.bindVertexArray(m.one.a); this.put(m.one, it.d, 1); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, 1); }
       else if (it.n) { use(P.hb); gl.bindVertexArray(m.hv.a); gl.drawArrays(gl.POINTS, it.o, it.n); }
     }
@@ -288,18 +296,19 @@ function start() {
   const RM = matchMedia('(prefers-reduced-motion: reduce)'), OP = window.OlyPerf;
   const lite = () => !!(OP && OP.tier === 'lite'), still = () => RM.matches || (OP && OP.tier === 'off');
   const h = (tag, at, ...kids) => { const el = document.createElement(tag); for (const [k, v] of Object.entries(at || {})) { if (v == null || v === false) continue; if (k === 'class') el.className = v; else if (k === 'text') el.textContent = v; else if (k === 'on') el.addEventListener('click', v); else el.setAttribute(k, v === true ? '' : v); } for (const k of kids.flat()) if (k) el.append(k); return el; };
-  const hubHref = (x) => x.href || 'hub.html?id=' + encodeURIComponent(x.id);
+  const hubHref = (x) => (x.href && '../' + x.href) || 'hub.html?id=' + encodeURIComponent(x.id);
   let M = null, sky = null, G = null, view = 'map', focus = null, pick = null, T = Infinity, playing = false, W = 0, H = 0, wide = false, clock = 0, dirty = true, past = 0, flash = 0;
   const cam = { yaw: -0.16, pitch: 0.06, d: 40, t: [0, 0, 0], off: 0, ox: 0 }, goal = { yaw: -0.16, pitch: 0.06, d: 17, t: [0, 0, 0], off: 0, ox: 0 }, vel = { yaw: 0, pitch: 0 };
   let res = 0, slow = 0, lastTouch = performance.now(), free = { x: 0, w: 1, h: 1 }, glow = AREAS.map(() => 0), spark = AREAS.map(() => 0);
   const S = window.OBS = { ready: false, err: '', get model() { return M; }, get focus() { return focus && focus.id; }, get view() { return view; }, get time() { return T; }, frames: 0, enter: (id) => go(id), at: (t) => setTime(t), freeze: false, draw: (t) => { if (t != null) clock = t; settle(); frame(0); }, cam, goal, settle };
-  const now = () => (T === Infinity ? M.now : T);
+  const now = () => (T === Infinity ? M.now : T);   // a moment in the past means that whole day
 
-  async function get(f) { const base = Q.get('fixture') === '1' && /^(localhost|127\.)/.test(location.hostname) ? '../../../tests/observatory_fixture/' : 'intel/'; const r = await fetch(base + f, { cache: 'no-cache' }); if (!r.ok) throw new Error(f + ' ' + r.status); return r.json(); }
+  async function get(f) { const r = await fetch('intel/' + f, { cache: 'no-cache' }); if (!r.ok) throw new Error(f + ' ' + r.status); return r.json(); }
   (async () => {
     const [a, b, c] = await Promise.allSettled([get('registry.json'), get('sources.json'), get('events.json')]);
     if (a.status !== 'fulfilled') { S.err = String(a.reason); document.body.classList.add('is-empty'); $('obEmpty').hidden = false; $('obSum').textContent = 'No map yet'; root.dataset.view = 'empty'; S.ready = true; return; }
-    M = build(a.value, b.status === 'fulfilled' ? b.value : {}, c.status === 'fulfilled' ? c.value : {});
+    let rd = null; if (!a.value.demo) try { rd = await reads(a.value, (await import('./core.js?v=1')).default); } catch (e) { S.err = 'core: ' + String(e && e.message || e); }
+    M = build(a.value, b.status === 'fulfilled' ? b.value : {}, c.status === 'fulfilled' ? c.value : {}, 0, rd);
     $('obDemo').hidden = !M.demo;
     listView(); strip(); labels();
     try { if (Q.get('gl') === '0') throw new Error('WebGL off'); sky = new Sky($('obGl'), lite()); } catch (e) { S.err = String(e && e.message || e); document.body.classList.add('no-gl'); }
@@ -311,8 +320,7 @@ function start() {
   })().catch((e) => { S.err = String(e && e.stack || e); console.error(e); });
 
   // ---------------------------------------------------------------------------------------------------- placing things
-  const WIDE = { jarvis: [-6.5, 1.0, -0.7], trading: [-3.7, 1.95, 1.1], business: [-5.0, -1.75, 0.7], planner: [-2.35, -2.0, -1.5], research: [3.0, 1.95, -1.1], money: [3.7, -1.9, 1.0], goals: [6.0, 1.3, 0.7], knowledge: [6.5, -1.35, -0.6] };
-  function spot(a) { return (wide && WIDE[a.id]) || a.p; }
+  const spot = (a) => (wide ? a.wide : a.p);
   function scene() {
     const N = M.areas; G = { rings: null, one: sky.vao([[new Array(12).fill(0), [4, 4, 4], 1]], 1), hv: sky.vao([[new Array(12).fill(0), [4, 4, 4], 0]], 0), order: [] };
     const rg = [], hs = []; G.pos = N.map(spot);
@@ -341,11 +349,12 @@ function start() {
   const hubPos = (x) => { const a = x.an + clock * x.sp, c = Math.cos(a), s = Math.sin(a), o = G.pos[x.i]; return [o[0] + x.A[0] * c + x.B[0] * s, o[1] + x.A[1] * c + x.B[1] * s, o[2] + x.A[2] * c + x.B[2] * s]; };
 
   // ---------------------------------------------------------------------------------------------------- the camera
+  const homeD = () => Math.max((wide ? 3.45 : 5.62) / (free.h / H) / TANF, (wide ? 7.75 : 2.9) / (TANF * W / H));
   function fit() {   // where the eye wants to be, given the free part of the screen
-    const top = $('obTop').offsetHeight, dock = $('obDock').offsetHeight, side = wide && focus ? 400 : 0; goal.ox = -side / W; free.h = Math.max(120, H - top - dock); free.w = W - side;
+    const top = free.top = $('obTop').offsetHeight, dock = free.dock = $('obDock').offsetHeight, side = wide && focus ? 400 : 0; goal.ox = -side / W; free.h = Math.max(120, H - top - dock); free.w = W - side;
     goal.off = ((dock - top) / H);
     if (goal.free) return;
-    if (!focus) { goal.t = [0, 0, 0]; const hh = wide ? 3.25 : 5.15, hw = wide ? 7.6 : 2.86; goal.d = Math.max(hh / (free.h / H) / TANF, hw / (TANF * free.w / H)); }
+    if (!focus) { goal.t = [0, wide ? -0.12 : -0.24, 0]; goal.d = homeD(); }
     else { const a = M.areas[focus.i]; goal.t = G ? G.pos[focus.i].slice() : a.p; const r = a.reach * (focus.i ? 1.16 : 1.12); goal.d = Math.max(r * 1.02 / (free.h / H) / TANF, (r + (focus.i ? 0.12 : 0.2)) / (TANF * free.w / H)); }
   }
   function settle() { fit(); for (const k of ['yaw', 'pitch', 'd', 'off', 'ox']) cam[k] = goal[k]; cam.t = goal.t.slice(); vel.yaw = vel.pitch = 0; if (M) M.areas.forEach((a, i) => { glow[i] = areaLight(M, a, now()).v; }); past = T === Infinity ? 0 : 1; dirty = true; }
@@ -386,8 +395,8 @@ function start() {
     // threads: how bright (shared files), whether light travels (the freshest shared file, or that day's events when looking back)
     sky.LK.fill(0); M.links.forEach((l, i) => {
       if (i > 59) return; const on = !focus || l.i === focus.i || l.j === focus.i, sel = focus && on, both = Math.sqrt(glow[l.i] * glow[l.j]);
-      const fl = live ? (l.at ? light(t - l.at) : 0) : Math.max(spark[l.i], spark[l.j]) + (both > 0.9 ? 0.5 : 0);
-      sky.LK[i * 4] = (on ? 0.62 : 0.10) * (0.30 + 0.80 * both) * (sel ? 0.85 : 1) * (0.7 + Math.min(1, l.files.length / 6) * 0.6); sky.LK[i * 4 + 1] = fl > 0.4 ? fl * (on ? 0.8 : 0.2) : 0; sky.LK[i * 4 + 2] = 0;
+      const fl = live ? l.light : Math.max(spark[l.i], spark[l.j]) + (both > 0.9 ? 0.5 : 0);
+      sky.LK[i * 4] = (on ? 0.62 : 0.10) * (0.30 + 0.80 * both) * (sel ? 0.85 : 1) * (0.7 + Math.min(1, l.files.length / 6) * 0.6); sky.LK[i * 4 + 1] = fl > 0.45 ? fl * (on ? 0.8 : 0.2) : 0; sky.LK[i * 4 + 2] = 0;
     });
     M.areas.forEach((a, i) => { const foc = focus && focus.i === i; sky.LK[i * 4 + 3] = (foc ? 0.42 : focus ? 0.05 : 0.17) * (0.35 + glow[i] * 0.65); });
     // hub lights, split per world into the half behind it and the half in front
@@ -408,23 +417,25 @@ function start() {
   function labels() {
     const box = $('obLabels');
     M.areas.forEach((a, i) => { const sub = h('small', {}), b = h('button', { type: 'button', class: 'ob-tag', 'data-area': a.id, style: `--c:${a.css}`, on: () => go(a.id) }, h('b', { text: a.name }), sub); box.append(b); tags[i] = { b, sub, txt: '' }; });
-    for (const x of M.hubs) { const a = AREAS[AIX[x.area]], b = h('button', { type: 'button', class: 'ob-hub st-' + x.state, style: `--c:${a.css}`, tabindex: '-1', text: x.name, on: () => choose(x) }); b.hidden = true; box.append(b); hubTags.set(x.id, { b, on: false, w: 0 }); }
+    for (const x of M.hubs) { const a = M.areas[AIX[x.area]], b = h('button', { type: 'button', class: 'ob-hub st-' + x.state, style: `--c:${a.css}`, tabindex: '-1', text: x.name, on: () => choose(x) }); b.hidden = true; box.append(b); hubTags.set(x.id, { b, on: false, w: 0 }); }
   }
   function sub(a) {
     if (!a.hubs.length) return 'no hubs yet';
     const L = a.L || areaLight(M, a, now()), n = a.live + a.partial;
-    if (T !== Infinity) return L.last ? before(now() - L.last) : 'not recorded yet';
-    return `${n} of ${a.hubs.length} on` + (L.last && a.i ? ' · ' + ago(M.now - L.last) : '');
+    if (T !== Infinity) return L.last ? before(now(), L.last) : 'not recorded yet';
+    return `${n} of ${a.hubs.length} on` + (L.last && a.i ? ' · ' + ago(M.now, L.last) : '');
   }
   function place(proj) {
-    const used = [], hit = (r) => used.some((u) => r[0] < u[2] && r[2] > u[0] && r[1] < u[3] && r[3] > u[1]), topY = $('obTop').offsetHeight - 6, botY = H - $('obDock').offsetHeight;
-    M.areas.forEach((a, i) => {
-      const g = tags[i], p = proj(G.pos[i]), R = a.r * H / (2 * TANF * p[2]), foc = focus && focus.i === i; const s = sub(a); if (g.txt !== s) { g.txt = s; g.sub.textContent = s; g.wd = 0; }
-      if (!g.wd) g.wd = g.b.offsetWidth;
-      const y = i ? p[1] + R + 7 : p[1] - 21, wd = g.wd / 2, x = clamp(p[0], wd + 6, W - wd - 6); const vis = p[2] > 0.5 && !foc && (!focus || (p[2] < cam.d * 1.9 && y < botY - 44 && y > topY && Math.abs(p[0] - W / 2) < W / 2 + 10)) ;
-      const show = vis && (!focus || !i); g.b.style.opacity = show ? clamp(1.35 - (p[2] - cam.d) * 0.09, 0.45, 1) * (focus ? 0.5 : 1) : 0; g.b.style.pointerEvents = show ? '' : 'none'; g.b.tabIndex = show ? 0 : -1;
-      g.b.style.transform = `translate3d(${(x - wd).toFixed(1)}px,${y.toFixed(1)}px,0)`; if (foc) { const q = R * (i ? 0.86 : 0.8); used.push([p[0] - q, p[1] - q, p[0] + q, p[1] + q]); }
-    });
+    const used = [], hit = (r) => used.some((u) => r[0] < u[2] && r[2] > u[0] && r[1] < u[3] && r[3] > u[1]), topY = free.top - 6, botY = H - free.dock;
+    const at = M.areas.map((a, i) => { const p = proj(G.pos[i]); return { a, i, p, R: a.r * H / (2 * TANF * p[2]) }; });
+    for (const q of at.slice().sort((x, y) => (y.i === 0) - (x.i === 0) || x.p[2] - y.p[2])) {   // the middle first, then near before far
+      const { a, i, p, R } = q, g = tags[i], foc = focus && focus.i === i, s = sub(a); if (g.txt !== s) { g.txt = s; g.sub.textContent = s; g.wd = 0; } if (!g.wd) g.wd = g.b.offsetWidth;
+      if (foc) { const k = R * (i ? 0.86 : 0.8); used.push([p[0] - k, p[1] - k, p[0] + k, p[1] + k]); }
+      const wd = g.wd / 2, x = clamp(p[0], wd + 6, W - wd - 6), hid = at.some((o) => o.p[2] < p[2] - 0.2 && o.p[2] > 0.3 && Math.hypot(o.p[0] - p[0], o.p[1] - p[1]) < o.R * 0.92);   // behind another world: no name
+      let y = null; if (p[2] > 0.5 && !foc && !hid && (!focus || (i && focus.i)) && p[0] > -10 && p[0] < W + 10) for (const Y of i ? [p[1] + R + 5, p[1] - R - 45] : [p[1] - 21]) { const b = [x - wd + 6, Y + 3, x + wd - 6, Y + 37]; if (Y > topY - 4 && Y + 38 < botY + 4 && !hit(b)) { y = Y; used.push(b); break; } }
+      const o = y == null ? 0 : clamp(1.35 - (p[2] - cam.d) * 0.09, 0.5, 1) * (focus ? 0.6 : 1); if (y != null) { g.y = y - p[1]; } else y = p[1] + (g.y || R + 5);
+      g.b.style.opacity = o; g.b.style.pointerEvents = o ? '' : 'none'; g.b.tabIndex = o ? 0 : -1; g.b.style.transform = `translate3d(${(x - wd).toFixed(1)}px,${y.toFixed(1)}px,0)`;
+    }
     const near = G.hubs.filter((x) => focus && x.i === focus.i).sort((a, b) => (b.h === pick) - (a.h === pick) || rank(b.h) - rank(a.h) || a.w - b.w), keep = new Set();
     for (const x of near) {
       const g = hubTags.get(x.h.id), p = proj(x.p); if (!g.w) { g.b.hidden = false; g.w = g.b.offsetWidth; g.h = g.b.offsetHeight; }
@@ -434,7 +445,6 @@ function start() {
     }
     for (const [id, g] of hubTags) if (g.on && !keep.has(id)) { g.on = false; g.b.style.opacity = 0; g.b.style.pointerEvents = 'none'; g.b.tabIndex = -1; }
   }
-  const before = (d) => ago(d).replace(' ago', ' before');
   const rank = (x) => ({ live: 3, partial: 2, needs: 1, planned: 0 })[x.state];
 
   // ---------------------------------------------------------------------------------------------------- moving about
@@ -449,12 +459,14 @@ function start() {
   const drag = { n: 0, p: new Map(), moved: 0 }, gl = $('obGl');
   const two = () => { const [a, b] = [...drag.p.values()]; return { d: Math.hypot(a.x - b.x, a.y - b.y), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
   function pan(dx, dy) { const s = 2 * TANF * cam.d / H, y = cam.yaw, R = [Math.cos(y), 0, -Math.sin(y)]; goal.t = add(add(goal.t, R, -dx * s), [0, 1, 0], dy * s); goal.t = goal.t.map((v, i) => clamp(v, -(wide ? 9 : 6), wide ? 9 : 6)); }
-  function zoom(k, x, y) { const d0 = goal.d; goal.free = true; goal.d = clamp(goal.d * k, 1.9, 42); const s = 2 * TANF * (d0 - goal.d) / H; const yw = cam.yaw, R = [Math.cos(yw), 0, -Math.sin(yw)]; goal.t = add(add(goal.t, R, (x - W / 2 - cam.ox * W / 2) * s), [0, 1, 0], -(y - H / 2 + cam.off * H / 2) * s); arrive(); }
+  function zoom(k, x, y) { const d0 = goal.d; goal.free = true; goal.d = clamp(goal.d * k, 2.6, 42); const s = 2 * TANF * (d0 - goal.d) / H; const yw = cam.yaw, R = [Math.cos(yw), 0, -Math.sin(yw)]; goal.t = add(add(goal.t, R, (x - W / 2 - cam.ox * W / 2) * s), [0, 1, 0], -(y - H / 2 + cam.off * H / 2) * s); arrive(); }
   let arriveT = 0;
   function arrive() {   // flown close enough: the nearest world opens by itself; far enough out: the whole sky again
     clearTimeout(arriveT); arriveT = setTimeout(() => {
-      if (!G || !G.proj) return; const full = wide ? 9 : 12; if (focus && goal.d > full * 1.15) { focus = null; pick = null; panel(); return; }
-      if (goal.d < full * 0.72) { const cx = W / 2 * (1 + cam.ox), cy = ($('obTop').offsetHeight + H - $('obDock').offsetHeight) / 2; let b = null; M.areas.forEach((a, i) => { const p = G.proj(G.pos[i]), q = Math.hypot(p[0] - cx, p[1] - cy); if (p[2] > 0 && (!b || q < b.q)) b = { i, q }; }); if (b && (!focus || focus.i !== b.i) && b.q < Math.min(W, H) * 0.45) { focus = { id: AREAS[b.i].id, i: b.i }; pick = null; panel(); } }
+      if (!G) return; const y = cam.yaw, flat = (p) => { const q = add(p, goal.t, -1); return Math.hypot(q[0] * Math.cos(y) - q[2] * Math.sin(y), q[1]); }, home = homeD();
+      if (goal.d > home * 1.04) { go(null); return; }
+      if (goal.d < home * 0.62) { let b = null; M.areas.forEach((a, i) => { const q = flat(G.pos[i]) - (i ? 0 : 0.5); if (!b || q < b.q) b = { i, q }; }); if (b.q < 1.7 && (!focus || focus.i !== b.i)) { focus = { id: AREAS[b.i].id, i: b.i }; pick = null; panel(); } }
+      else if (focus && goal.d > home * 0.8) { focus = null; pick = null; panel(); }
       dirty = true; kick();
     }, 160);
   }
@@ -483,22 +495,23 @@ function start() {
 
   // ---------------------------------------------------------------------------------------------------- the card under the sky
   const chip = (x) => h('button', { type: 'button', class: 'ob-chip st-' + x.state + (pick === x ? ' is-on' : ''), on: () => choose(x) }, h('i', { 'aria-hidden': 'true' }), x.name);
-  const shares = (l, id) => { const o = l.a === id ? l.b : l.a, a = AREAS[AIX[o]]; return h('button', { type: 'button', class: 'ob-flow', style: `--c:${a.css}`, on: () => go(o) }, h('b', { text: a.name }), h('span', { text: `${l.files.length} shared ${l.files.length === 1 ? 'file' : 'files'}, ${l.at ? 'newest ' + ago(M.now - l.at) : 'no date'}` })); };
+  const shares = (l, id) => { const o = l.a === id ? l.b : l.a, a = M.areas[AIX[o]]; return h('button', { type: 'button', class: 'ob-flow', style: `--c:${a.css}`, on: () => go(o) }, h('b', { text: a.name }), h('span', { text: `${l.files.length} shared ${l.files.length === 1 ? 'file' : 'files'}, ${l.at ? 'newest ' + ago(M.now, l.at) : 'no date'}` })); };
   function panel() {
     const el = $('obCard'), w = wide; el.replaceChildren(); el.hidden = !focus; root.dataset.focus = focus ? focus.id : ''; if (!M) return;
-    const on = M.hubs.filter((x) => x.state === 'live').length, pt = M.hubs.filter((x) => x.state === 'partial').length; $('obSum').textContent = `${M.hubs.length} hubs · ${on} live · ${pt} partly · ${M.hubs.length - on - pt} waiting`;
+    $('obSum').textContent = `${M.n.all} hubs · ${M.n.live} live · ${M.n.partial} partly · ${M.n.all - M.n.live - M.n.partial} waiting`;
     if (focus) {
       const a = M.areas[focus.i]; el.style.setProperty('--c', a.css);
       const back = h('button', { type: 'button', class: 'ob-x', 'aria-label': pick ? 'Back to ' + a.name : 'Back to the whole system', on: () => go(pick ? a.id : null) }); back.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>';
       if (pick) {
         const x = pick; el.append(h('div', { class: 'ob-head' }, h('div', {}, h('p', { class: 'ob-kick', text: a.name }), h('h2', { text: x.name })), h('span', { class: 'ob-state st-' + x.state, text: STATES[x.state] }), back));
         if (x.line) el.append(h('p', { class: 'ob-line', text: x.line }));
-        if (x.needs && x.state !== 'live') el.append(h('p', { class: 'ob-needs', text: (/^needs/i.test(x.needs) ? '' : 'Needs ') + x.needs }));
-        if (x.files.length) el.append(h('ul', { class: 'ob-src' }, x.files.slice(0, 4).map((f) => { const o = [...new Set(f.hubs.filter((q) => q !== x).map((q) => q.name))]; return h('li', {}, h('span', { text: f.label }), h('em', { text: f.private ? 'on this phone' : f.at ? ago(M.now - f.at) : 'no date' }), o.length ? h('small', { text: 'also feeds ' + o.slice(0, 3).join(', ') + (o.length > 3 ? ` and ${o.length - 3} more` : '') }) : null); })));
+        if (x.needs && x.state !== 'live') el.append(h('p', { class: 'ob-needs', text: (/^needs/i.test(x.needs) ? '' : 'Still needs: ') + x.needs }));
         el.append(h('a', { class: 'ob-go', href: hubHref(x), text: x.state === 'live' || x.state === 'partial' ? 'Open ' + x.name : 'See what it will show' }));
+        if (x.files.length) el.append(h('ul', { class: 'ob-src' }, x.files.slice(0, 4).map((f) => { const o = [...new Set(f.hubs.filter((q) => q !== x).map((q) => q.name))]; return h('li', {}, h('span', { text: f.label }), h('em', { class: fileLight(f, M.now) < 0.9 ? 'is-old' : '', text: f.private ? (f.used ? 'on this phone' : 'not used here yet') : f.at ? ago(M.now, f.at) + (fileLight(f, M.now) < 0.9 ? ', overdue' : '') : 'no date' }), o.length ? h('small', { text: 'also feeds ' + o.slice(0, 3).join(', ') + (o.length > 3 ? ` and ${o.length - 3} more` : '') }) : null); })));
+        const goes = x.goes.map((id) => M.hub.get(id)).filter(Boolean); if (goes.length) el.append(h('p', { class: 'ob-last', text: 'Goes with' }), h('div', { class: 'ob-chips' }, goes.map((g) => { const c = chip(g); c.style.setProperty('--c', M.areas[AIX[g.area]].css); return c; })));
       } else {
         const L = areaLight(M, a, now()); el.append(h('div', { class: 'ob-head' }, h('div', {}, h('h2', { text: a.name }), h('p', { class: 'ob-line', text: a.line })), back));
-        el.append(h('p', { class: 'ob-last' }, h('b', { text: `${a.live} live · ${a.partial} partly · ${a.hubs.length - a.live - a.partial} waiting` }), L.e ? h('span', { text: `${L.e.title} · ${T === Infinity ? ago(now() - L.e.at) : before(now() - L.e.at)}` }) : h('span', { text: 'No recorded event yet' })));
+        el.append(h('p', { class: 'ob-last' }, h('b', { text: `${a.live} live · ${a.partial} partly · ${a.hubs.length - a.live - a.partial} waiting` }), L.e ? h('span', { text: `${L.e.title} · ${T === Infinity ? ago(M.now, L.e.at) : before(now(), L.e.at)}` }) : h('span', { text: 'No recorded event yet' })));
         el.append(h('div', { class: 'ob-chips' }, a.hubs.slice().sort((x, y) => rank(y) - rank(x)).map(chip)));
         const ls = M.links.filter((l) => l.a === a.id || l.b === a.id); if (ls.length) el.append(h('div', { class: 'ob-flows' }, ls.slice(0, w ? 8 : 4).map((l) => shares(l, a.id))));
       }
@@ -507,10 +520,10 @@ function start() {
   }
 
   // ---------------------------------------------------------------------------------------------------- time
-  let t0 = 0, bins = null, NB = 0, played = 0;
+  let t0 = 0;
   function strip() {
     const el = $('obStrip'); if (!M.events.length) { $('obTime').hidden = true; $('obWhen').textContent = 'No recorded history yet'; return; }
-    t0 = M.events[0].at; const span = Math.max(M.now - t0, 36e5); t0 -= span * 0.01;
+    t0 = M.start;
     el.setAttribute('aria-valuemin', '0'); el.setAttribute('aria-valuemax', '1000');
     const to = (x) => { const r = el.getBoundingClientRect(), k = clamp((x - r.left) / r.width, 0, 1); playing = false; setTime(k > 0.985 ? Infinity : t0 + (M.now - t0) * k); };
     let on = false; el.addEventListener('pointerdown', (e) => { on = true; try { el.setPointerCapture(e.pointerId); } catch (x) { /* synthetic */ } to(e.clientX); }); el.addEventListener('pointermove', (e) => { if (on) to(e.clientX); }); const end = () => { on = false; }; el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
@@ -520,25 +533,25 @@ function start() {
     drawStrip(); when();
   }
   function playList() { let p = performance.now(); const id = setInterval(() => { const q = performance.now(); if (!playing || view !== 'list') return clearInterval(id); step(Math.min(0.2, (q - p) / 1000)); p = q; }, 60); }
-  function step(dt) { const t = now() + (M.now - t0) * dt / 36; if (t >= M.now) { playing = false; setTime(Infinity); } else setTime(t); }
+  function step(dt) { const t = now() + (M.now - t0) * dt / 40; if (t >= M.now) { playing = false; setTime(Infinity); } else setTime(t); }
   function setTime(t) {
     if (!M) return; const a = now(); T = t === Infinity || t >= M.now ? Infinity : Math.max(t0 || 0, t); const b = now();
-    if (b > a && b - a < (M.now - t0) * 0.2) { let n = 0; for (let i = upto(M.events, a), e = upto(M.events, b); i < e && n < 60; i++, n++) { const k = AIX[M.events[i].area]; spark[k] = Math.min(1.2, spark[k] + 0.55); flash = Math.min(1, flash + 0.12); } }
+    if (b > a && b - a < (M.now - t0) * 0.2) { let n = 0; for (let i = upto(M.events, a), e = upto(M.events, b); i < e && n < 400; i++, n++) { const k = AIX[M.events[i].area]; spark[k] = Math.min(1.2, spark[k] + 0.30); flash = Math.min(1, flash + 0.03); } }
     if (!playing) { $('obPlay').classList.remove('is-on'); $('obPlay').setAttribute('aria-label', 'Replay the history'); }
     when(); drawHead(); if (focus && !playing) panel(); dirty = true; kick();
   }
-  const fD = new Intl.DateTimeFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric' }), fT = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit' });
+  const fD = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'short', month: 'short', day: 'numeric' });
   function when() {
-    const live = T === Infinity, t = now(), n = upto(M.events, t), e = n ? M.events[n - 1] : null, d0 = new Date(t); d0.setHours(0, 0, 0, 0); const day = n - upto(M.events, +d0 - 1);
-    $('obWhen').textContent = live ? 'Now' : `${fD.format(t)}, ${fT.format(t)}`; $('obNow').hidden = live; root.dataset.past = live ? '0' : '1';
-    $('obWhat').textContent = e ? (live ? 'Last: ' : day + ' that day: ') + e.title : 'Nothing recorded yet'; $('obWhat').style.setProperty('--c', e ? AREAS[AIX[e.area]].css : '#888');
-    const s = $('obStrip'); s.setAttribute('aria-valuenow', String(Math.round((t - t0) / (M.now - t0) * 1000))); s.setAttribute('aria-valuetext', live ? 'Now' : fD.format(t) + ' ' + fT.format(t));
+    const live = T === Infinity, t = now(), n = upto(M.events, live ? Infinity : endOf(t)), e = n ? M.events[n - 1] : null, dd = nyDay(t), row = M.days.find((r) => r.day === dd), day = row ? row.n : 0;
+    $('obWhen').textContent = live ? 'Now' : fD.format(t); $('obNow').hidden = live; root.dataset.past = live ? '0' : '1';
+    $('obWhat').textContent = e ? (live ? 'Last: ' : day ? day + (day === 1 ? ' event: ' : ' events: ') : 'Quiet. Before: ') + e.title : 'Nothing recorded yet'; $('obWhat').style.setProperty('--c', e ? M.areas[AIX[e.area]].css : '#888');
+    const s = $('obStrip'); s.setAttribute('aria-valuenow', String(Math.round((t - t0) / (M.now - t0) * 1000))); s.setAttribute('aria-valuetext', live ? 'Now' : fD.format(t));
   }
   function drawStrip() {
     const cv = $('obBars'); if (!M || !M.events.length || !cv.clientWidth) return; const w = cv.clientWidth, H0 = cv.clientHeight, r = Math.min(3, devicePixelRatio || 1); cv.width = w * r; cv.height = H0 * r; const c = cv.getContext('2d'); c.scale(r, r);
-    NB = Math.floor(w / 4); bins = Array.from({ length: NB }, () => new Array(AREAS.length).fill(0)); for (const e of M.events) bins[clamp(Math.floor((e.at - t0) / (M.now - t0) * NB), 0, NB - 1)][AIX[e.area]]++;
-    const tot = bins.map((b) => b.reduce((x, y) => x + y, 0)), mx = Math.log1p(Math.max(...tot, 1));
-    bins.forEach((b, i) => { const hh = tot[i] ? Math.max(2, Math.log1p(tot[i]) / mx * (H0 - 4)) : 0; let y = H0 - 1; if (!tot[i]) { c.fillStyle = 'rgba(150,140,175,.28)'; c.fillRect(i * 4 + 1, H0 - 2, 2, 1); return; } b.forEach((n, k) => { if (!n) return; const q = hh * n / tot[i]; c.fillStyle = AREAS[k].css; c.fillRect(i * 4 + 1, y - q, 2, q); y -= q; }); });
+    const D0 = Date.parse(nyDay(t0) + 'T05:00:00Z'), nd = Math.max(1, (M.now - t0) / DAY), bw = w / nd, mx = Math.sqrt(Math.max(...M.days.map((r) => r.n), 1)), g = bw > 3 ? 1 : 0;
+    c.fillStyle = 'rgba(150,140,175,.34)'; c.fillRect(0, H0 - 1, w, 1);
+    for (const r of M.days) { if (r.day < nyDay(t0)) continue; const x = (Date.parse(r.day + 'T05:00:00Z') - D0) / DAY * bw, hh = Math.max(2, Math.sqrt(r.n) / mx * (H0 - 3)), tot = r.a.reduce((p, q) => p + q, 0) || 1; let y = H0 - 1; r.a.forEach((n, k) => { if (!n) return; const q = hh * n / tot; c.fillStyle = M.areas[k].css; c.fillRect(x, y - q, Math.max(1.5, Math.min(bw - g, w - x)), q + 0.3); y -= q; }); }
     drawHead();
   }
   function drawHead() { const k = M.events.length ? (now() - t0) / (M.now - t0) : 1; $('obHead').style.left = (k * 100).toFixed(2) + '%'; $('obBars').style.setProperty('--k', (k * 100).toFixed(2) + '%'); }
@@ -546,12 +559,12 @@ function start() {
   // ---------------------------------------------------------------------------------------------------- the list: the same facts, to read
   function listView() {
     const el = $('obList'); el.replaceChildren();
-    const key = [['on', 'Bright: its newest file is from today'], ['dim', 'Dim: the newest file is older, the dimmer the older'], ['ring', 'Hollow ring: waiting for a connection, no data'], ['line', 'A thread: two areas read the same file. Light moves on it while that file is fresh']];
+    const key = [['on', 'Bright: the files behind it came in on time'], ['dim', 'Dim: files are overdue, the longer the dimmer'], ['ring', 'Hollow ring: waiting for a connection, no data'], ['line', 'A thread: two areas read the same file. Light moves on it while a shared file is on time']];
     el.append(h('details', { class: 'ol-key' }, h('summary', { text: 'How to read the light' }), h('ul', {}, key.map(([k, t]) => h('li', { class: 'k-' + k }, h('i', { 'aria-hidden': 'true' }), t)), h('li', { class: 'k-no' }, h('i', { 'aria-hidden': 'true' }), 'Stars and dust are scenery and mean nothing'))));
     for (const a of M.areas) {
       const L = areaLight(M, a, M.now), ls = M.links.filter((l) => l.a === a.id || l.b === a.id);
-      el.append(h('section', { class: 'ol-area', id: 'la-' + a.id, style: `--c:${a.css}` }, h('header', {}, h('h2', { text: a.name }), h('p', { text: `${a.live} live, ${a.partial} partly, ${a.hubs.length - a.live - a.partial} waiting${L.last ? ' · newest ' + ago(M.now - L.last) : ''}` })),
-        h('ul', { class: 'ol-hubs' }, a.hubs.slice().sort((x, y) => rank(y) - rank(x)).map((x) => h('li', {}, h('a', { href: hubHref(x), class: 'st-' + x.state }, h('i', { 'aria-hidden': 'true', style: `--l:${hubLight(M, x, M.now)}` }), h('span', {}, h('b', { text: x.name }), h('small', { text: x.state !== 'live' && x.needs ? (/^needs/i.test(x.needs) ? '' : 'Needs ') + x.needs : x.line })), h('em', { text: x.state === 'live' || x.state === 'partial' ? (x.last ? ago(M.now - x.last) : STATES[x.state]) : STATES[x.state] }))))),
+      el.append(h('section', { class: 'ol-area', id: 'la-' + a.id, style: `--c:${a.css}` }, h('header', {}, h('h2', { text: a.name }), h('p', { text: `${a.live} live, ${a.partial} partly, ${a.hubs.length - a.live - a.partial} waiting${L.last ? ' · newest ' + ago(M.now, L.last) : ''}` })),
+        h('ul', { class: 'ol-hubs' }, a.hubs.slice().sort((x, y) => rank(y) - rank(x)).map((x) => h('li', {}, h('a', { href: hubHref(x), class: 'st-' + x.state }, h('i', { 'aria-hidden': 'true', style: `--l:${hubLight(M, x, M.now)}` }), h('span', {}, h('b', { text: x.name }), h('small', { text: x.state !== 'live' && x.needs ? (/^needs/i.test(x.needs) ? '' : 'Needs ') + x.needs : x.line })), h('em', { text: x.state === 'live' || x.state === 'partial' ? (x.last ? ago(M.now, x.last) : STATES[x.state]) : STATES[x.state] }))))),
         ls.length ? h('p', { class: 'ol-flow', text: 'Shares files with ' + ls.map((l) => `${AREAS[AIX[l.a === a.id ? l.b : l.a]].name} (${l.files.length})`).join(', ') }) : null));
     }
   }

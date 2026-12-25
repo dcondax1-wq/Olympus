@@ -28,7 +28,7 @@ body.ob-page { margin: 0; background: #000; overscroll-behavior: none; }
 /* names */
 #obLabels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .ob-tag, .ob-hub { position: absolute; left: 0; top: 0; pointer-events: auto; will-change: transform; text-align: center; color: var(--ink); text-shadow: 0 0 10px #000, 0 0 4px #000, 0 1px 2px #000; }
-.ob .ob-tag { min-height: 44px; min-width: 76px; padding: 0 6px; opacity: 0; }
+.ob .ob-tag { min-height: 44px; min-width: 76px; padding: 0 6px; opacity: 0; transition: opacity .3s ease; }
 .ob-tag b { display: block; font-size: 14px; line-height: 18px; font-weight: 600; letter-spacing: -.005em; }
 .ob-tag small { display: block; font-size: 11px; line-height: 14px; color: color-mix(in srgb, var(--c) 62%, #D9D3E6); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ob-tag[data-area="olympus"] b { font-size: 16px; line-height: 21px; }
@@ -70,8 +70,9 @@ body.ob-page { margin: 0; background: #000; overscroll-behavior: none; }
 .ob-src li { display: flex; flex-wrap: wrap; gap: 0 10px; padding: 7px 0; border-bottom: 1px solid var(--ln); font-size: 13px; line-height: 18px; }
 .ob-src span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ob-src em { font-style: normal; color: var(--c); font-variant-numeric: tabular-nums; }
+.ob-src em.is-old { color: var(--mut); }
 .ob-src small { flex: 0 0 100%; font-size: 12px; line-height: 16px; color: var(--fnt); }
-.ob-go { display: grid; place-items: center; min-height: 48px; margin: 12px 0 4px; border-radius: 14px; background: color-mix(in srgb, var(--c) 88%, #FFF); color: #0A0612; font-size: 16px; font-weight: 600; }
+.ob-go { display: grid; place-items: center; min-height: 48px; margin: 12px 0 10px; border-radius: 14px; background: color-mix(in srgb, var(--c) 88%, #FFF); color: #0A0612; font-size: 16px; font-weight: 600; }
 
 .ob-time { display: grid; grid-template-columns: 44px 1fr; column-gap: 8px; align-items: center; }
 .ob-say { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 10px; min-height: 22px; font-size: 13px; line-height: 20px; color: var(--mut); min-width: 0; }
