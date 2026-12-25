@@ -2,22 +2,24 @@
 bars   data/NQ_1m.csv (one-minute, CME futures); checked against data/NQ_5m.csv
        after 2026-10-16 the bars are the PC's MNQ chart: volume is MNQ contracts (data/SEAMS.md); the bought / sold cells are NQ
 cells  tools/web_public/nq/of_strip.json (bought / sold at each 2-point price, only for the day it was recorded)
-mock   ATLAS's own rules: engine/second.py macd_sweep on the same bars; history = its costs-in backtest (md_best.json)
+mock   Dec 2 story: engine/second.py macd_sweep on the same bars. Every other plan, and every history count: the planner
+       (branch night-1225-chart-plan, nq/mockups.json, drawn by its planner_core.js, copied here unedited)
 Run from anywhere: python build_data.py"""
 import json, os, sys
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), *[".."] * 4))
 sys.path.insert(0, ROOT); os.chdir(ROOT)
 import pandas as pd
 from engine import second as S
+HERE = os.path.dirname(os.path.abspath(__file__))
 
 NY = "America/New_York"
 one, five = pd.read_csv("data/NQ_1m.csv"), pd.read_csv("data/NQ_5m.csv")
 now = int(five.time.iloc[-1]) + 300
 cfg = S.load_cfg()["strategies"]["macd_sweep"]
 res = S.PLUGINS[cfg["kind"]](five, one, {**cfg, "_marks": True}, now, [])
-hist_t = json.load(open("research/second/md_best.json"))["trades"]
-rs = [t["r"] for t in hist_t]
-HIST = {"n": len(rs), "won": sum(r > 0 for r in rs), "avgR": round(sum(rs) / len(rs), 2), "since": hist_t[0]["day"][:4]}
+MOCKUPS = sys.argv[1] if len(sys.argv) > 1 else "tools/web_public/nq/mockups.json"   # the planner's file, wherever it is checked out
+doc = json.load(open(MOCKUPS))
+HIST = doc["hist0"]["macd"]
 
 
 def wall(t):  # real unix -> New York wall time as unix s
@@ -89,7 +91,7 @@ def build(day):
         lab = {"asia20_l": "overnight low", "asia20_h": "overnight high"}.get(mk["level"]["name"], "level")
         mocks.append(dict(id=f"atlas-{t['entry_t']}", bot="ATLAS", side="long" if t["dir"] > 0 else "short", level=mk["level"]["px"], levelName=lab,
                           when="from 2:00 AM", entry=t["entry"], stop=t["stop"], target=t["target"], r=round(abs(t["target"] - t["entry"]) / t["risk_pts"], 2),
-                          risk=round(t["risk_pts"] * 2, 2), win=round(abs(t["target"] - t["entry"]) * 2, 2), hist=HIST, tSeen=W(f"{day} 01:20"),
+                          risk=round((t["risk_pts"] + .25) * 2 + 1.9), win=round(abs(t["target"] - t["entry"]) * 2 - 1.9), hist=HIST, tSeen=W(f"{day} 01:20"),
                           tSweep=int(one.w[(one.w >= wall(mk["sweep"]["t"])) & ((one.low < mk["level"]["px"]) if t["dir"] > 0 else (one.high > mk["level"]["px"]))].iloc[0]),
                           tExt=wall(mk["sweep"]["ext_t"]), ext=mk["sweep"]["ext_px"], turn=mk["cisd"]["px"],
                           tOn=wall(t["entry_t"]), tEnd=wall(t["exit_t"]), end="won" if t["r"] > 0 else "lost", outR=t["r"], out=t["exit"],
@@ -108,7 +110,7 @@ def build(day):
         band = op + s * move
         tg = min((band - e) * s, 8 * dist)
         est = dict(entry=e, stop=e - s * dist, target=round((e + s * tg) * 4) / 4)
-        est.update(risk=round(dist * 2, 2), win=round(abs(est["target"] - e) * 2, 2), r=round(tg / dist, 2))
+        est.update(risk=round((dist + .25) * 2 + 1.9), win=round(abs(est["target"] - e) * 2 - 1.9), r=round(tg / dist, 2), band=round(band * 4) / 4)   # one micro, costs in
         if tg < 1.5 * dist:
             continue
         hit = next((x for x in mocks if x["level"] == e), None)
@@ -123,13 +125,18 @@ def build(day):
         for x in strip["bars"]:
             cells[W(f"{day} {x['t']}")] = {"v": x["v"], "d": x["d"], "cells": x["cells"]}
     last = m.iloc[-1]
+    if day != "2026-12-02": mocks = []      # the planner draws these days
     return {"day": day, "t0": a, "base": base, "mins": mins, "tick": .25, "levels": lv, "mock": mocks, "flow": cells,
             "tLast": int(last.w) + 60, "last": float(last.close), "unit": "MNQ traded" if day > "2026-10-16" else "NQ traded", "name": d0.strftime("%A"), "full": bool(last.w >= b - 600)}
 
 
-out = {d: build(d) for d in ("2026-12-02", "2026-12-23")}
+out = {d: build(d) for d in ("2026-12-02", "2026-12-22", "2026-12-23")}
 for d in out.values():
     for x in d["levels"]: print("  ", x)
     for x in d["mock"]: print("  ", x)
 with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data.js"), "w") as fh:
     fh.write("// made by build_data.py from recorded bars and ATLAS's own rules\nwindow.GLASS_DATA=" + json.dumps(out, separators=(",", ":")) + ";\n")
+doc["days"] = {k: v for k, v in doc["days"].items() if k in out}
+pause = json.load(open("tools/web_public/renaissance/trading_state.json"))["pause"]
+with open(os.path.join(HERE, "plans.js"), "w") as fh:
+    fh.write("// made by build_data.py: the planner's mock-ups for these days and the next session, and the published pause\nwindow.GLASS_PLANS=" + json.dumps({"doc": doc, "state": {"pause": pause}}, separators=(",", ":")) + ";\n")

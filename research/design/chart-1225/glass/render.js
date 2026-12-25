@@ -100,7 +100,7 @@ void main(){ float w=prof(vS.y)*uW, x=uBox.z-vS.x; float dy=1.5; float g=(prof(v
   float m=smoothstep(-.6,.6,d); float dens=clamp(w/max(uW,1.),0.,1.);
   vec3 c=mix(vec3(.010,.012,.040),vec3(.010,.026,.062),dens)*(.12+1.1*key*key)+vec3(.045,.085,.20)*strip*.55*(.35+dens);
   c*=mix(1.,.30,smoothstep(0.,uW*.75,w-x))*smoothstep(-4.,34.,x);
-  float a=m*uShow*smoothstep(uFloor,uFloor-46.,vS.y)*smoothstep(uBox.y+8.,uBox.y+90.,vS.y); o=vec4(c*a,0.); o.a=a; }`];
+  float a=m*uShow*smoothstep(-4.,34.,x)*smoothstep(uFloor,uFloor-46.,vS.y)*smoothstep(uBox.y+8.,uBox.y+90.,vS.y); o=vec4(c*a,0.); o.a=a; }`];
   /* ---- a level: a sheet of glass; its front edge is the exact price */
   S.sheet = [COMMON + `
 in vec2 p; uniform vec4 uL; uniform float uSd; out vec3 vP; out vec2 q; void main(){ q=p*.5+.5; vP=vec3(mix(uL.x,uL.y,q.x),uL.z,-uSd*(1.-q.y)); gl_Position=proj(vP); }`, COMMON + `
@@ -108,10 +108,10 @@ in vec3 vP; in vec2 q; out vec4 o; uniform vec4 uL; uniform vec4 uK; uniform vec
 void main(){ float d=1.-q.y; vec3 tint=mix(vec3(.42,.60,.95),PALE,uM.x);
   float r=fbm(vec2(vP.x*.006+3.,vP.z*.02+uL.z)); float c=(.018+.075*uM.x)*(1.-d*.75)*(.55+.9*r)+.05*smoothstep(.94,1.,d)*(.3+uM.x);
   float cr=uK.y*exp(-abs(vP.x-uK.x)/170.); c*=1.-.6*uM.y; 
-  float facet=abs(fract((vP.x*.021+vP.z*.045*(h1(floor(vP.x/47.))-.5)))-.5); c+=cr*(.02+.10*smoothstep(.05,.0,facet));
+  float facet=abs(fract((vP.x*.021+vP.z*.045*(h1(floor(vP.x/47.))-.5)))-.5); c+=cr*(.02+.10*smoothstep(.05,.0,facet))*mix(.08,1.,uDof);
   float ends=smoothstep(uL.x,uL.x+30.,vP.x); o=vec4(tint*c*ends*uL.w,0.); }`];
   S.edge = [COMMON + `
-in vec2 p; uniform vec4 uL; out vec3 vP; void main(){ vP=vec3(mix(uL.x,uL.y,p.x*.5+.5),uL.z+p.y*110.,0.); gl_Position=proj(vP); }`, COMMON + `
+in vec2 p; uniform vec4 uL; out vec3 vP; void main(){ vP=vec3(mix(uL.x,uL.y,p.x*.5+.5),uL.z+p.y*175.,0.); gl_Position=proj(vP); }`, COMMON + `
 in vec3 vP; out vec4 o; uniform vec4 uL; uniform vec4 uK; uniform vec4 uM; uniform int uDebug;
 float seg(vec2 p,vec2 a,vec2 b){ vec2 q=p-a,e=b-a; return length(q-e*clamp(dot(q,e)/dot(e,e),0.,1.)); }
 void main(){ float dy=vP.y-uL.z, x=vP.x-uK.x; float aa=.5/uDpr;
@@ -122,7 +122,15 @@ void main(){ float dy=vP.y-uL.z, x=vP.x-uK.x; float aa=.5/uDpr;
   float a=line*(.26+.95*uM.x)*glint*(1.-.55*uM.y)*(1.-broken*.9);
   a+=exp(-abs(dy)*.55)*.05*uM.x*2.;
   vec3 c=tint*a;
-  if(uK.y>0.){ float reach=260.*uK.y, on=smoothstep(reach,reach-60.,abs(x)); float lit=smoothstep(0.,.9,uK.z)*mix(1.,.10,smoothstep(1.6,6.5,uK.z));
+  if(uK.y>0.&&uK.z<8.&&abs(x)<130.){                                  // the glass splits: a fissure, light through it, shards that sink and go out
+    float z=uK.z, op=smoothstep(0.,1.1,z)*(1.-smoothstep(2.8,6.8,z)), dn=dy*uK.w; float t=dn>0.?1.-dn/135.:1.+dn/13.;
+    float fx=((n1(dy*.075+2.)-.5)*20.+(n1(dy*.29+5.)-.5)*6.)*smoothstep(0.,12.,abs(dy)), wd=op*7.*pow(max(t,0.),.8), df=abs(x-fx)-wd;
+    if(t>0.){ c*=mix(1.,smoothstep(-1.,1.5,df),op); float edg=exp(-abs(df)*1.1)*op, in_=smoothstep(.8,-.8,df)*op; c+=mix(PALE,vec3(1),.5)*edg*(.35+.95*t)+mix(ICE,PALE,.45)*in_*(.10+.75*t*t)+ICE*exp(-max(df,0.)/11.)*op*t*.30; }
+    for(int i=0;i<11;i++){ float k=float(i), a=h1(k*3.31+.7), b=h1(k*5.17+1.9), e=h1(k*7.73+4.1); float tt=max(z-.25-.5*b,0.); float dr=1.-exp(-tt*.55);
+      vec2 p=vec2(x-(a-.5)*(26.+92.*dr), dn-(4.+(40.+105.*e)*dr)); float an=e*6.28+(b-.5)*1.5*tt; p=mat2(cos(an),-sin(an),sin(an),cos(an))*p; float sz=3.2+7.*b*b;
+      float sd=max(max(dot(p,vec2(.0,-1.)),dot(p,vec2(.90,.44))),dot(p,vec2(-.66,.75)))-sz*.5; float lv=smoothstep(0.,.35,tt)*(1.-smoothstep(3.,6.6,z)); float fl=.25+.75*abs(sin(an*1.3+k));
+      c+=(PALE*exp(-abs(sd)*1.6)*(.25+.95*fl)+ICE*smoothstep(.6,-.6,sd)*.30*fl)*lv; } }
+  if(uK.y>0.){ float reach=260.*uK.y, on=smoothstep(reach,reach-60.,abs(x)); float lit=smoothstep(0.,.9,uK.z)*mix(1.,.14,smoothstep(2.4,7.,uK.z));
     float jag=(n1(x*.13+9.)-.5)*4.2+(n1(x*.41)-.5)*1.8; jag*=smoothstep(0.,14.,abs(x)); float dc=abs(dy-jag);
     float fine=1./(1.+dc*dc*3.2); float cell=floor(x/21.); 
     for(int i=-1;i<=1;i++){ float k=cell+float(i), r=h1(k+4.7); float xs=(k+r)*21.; float s=h1(k*3.1)>.42?uK.w:-uK.w; float L=(10.+34.*h1(k*7.7))*exp(-abs(xs)/150.);
@@ -130,8 +138,8 @@ void main(){ float dy=vP.y-uL.z, x=vP.x-uK.x; float aa=.5/uDpr;
       float q=min(seg(vec2(x,dy),a0,b0),seg(vec2(x,dy),b0,c0)); fine+=.55/(1.+q*q*9.)*step(6.,L); }
     fine*=on*exp(-abs(x)/190.);
     float down=dy*uK.w; float ray=pow(n1((x-dy*.22)*.085+3.),2.)*.75+pow(n1((x+dy*.12)*.21+8.),3.)*.5+.12;
-    float spill=ray*exp(-max(down,0.)/38.)*smoothstep(-5.,3.,down)*exp(-abs(x)/(14.+44.*uK.y))*on*smoothstep(108.,60.,down);
-    c+=mix(PALE,vec3(1),.3)*fine*(.06+1.35*lit)+mix(ICE,PALE,.35)*spill*lit*1.05; }
+    float spill=ray*exp(-max(down,0.)/58.)*smoothstep(-5.,3.,down)*exp(-abs(x)/(18.+30.*uK.y+max(down,0.)*.25))*on*smoothstep(172.,90.,down);
+    c+=mix(PALE,vec3(1),.3)*fine*(.06+1.35*lit)+mix(ICE,PALE,.35)*spill*lit*1.7; }
   o=vec4(c*ends*uL.w,0.); }`];
   /* ---- the mock-up: volumes of light. five faces of a box, seen from the front */
   S.vol = [COMMON + `
@@ -145,6 +153,21 @@ void main(){ vec2 sz=uBox.zw-uBox.xy; vec2 u=(vP.xy-uBox.xy)/sz; float d=-vP.z/u
   float e=0.; if(vN.z>.5){ vec2 q=min(vP.xy-uBox.xy,uBox.zw-vP.xy); q=abs(q); float t=vP.y<vP.y?0.:min(q.y,q.x+(vP.x>uBox.z-40.?50.:0.)); e=smoothstep(1.1,.2,t)*.42; a*=.42; }
   else if(abs(vN.y)>.5) a*=1.5*(1.-d*.5); else if(abs(vN.x)>.5) a*=.9; else a*=.75;
   vec3 lc=uV.x<.5?LAV:ICE; o=vec4((c*a*(.45+.75*uV.w)+lc*e*(.35+.65*uV.w))*uV.y*right*soft,.4*uV.y*soft); }`];
+  /* the case: a thick cut-glass block around the plan. Its inner edge is the exact price; the bevel stands outside it and bends what is behind */
+  S.case = [COMMON + `
+in vec2 p; uniform vec4 uBox; out vec3 vP; const float BV=9.; void main(){ vec2 u=p*.5+.5; vP=vec3(mix(uBox.x-BV,uBox.z+BV,u.x),mix(uBox.y-BV,uBox.w+BV,u.y),0.); gl_Position=proj(vP); }`, COMMON + `
+in vec3 vP; out vec4 o; uniform sampler2D uB; uniform vec4 uBox; uniform vec4 uV; const float BV=9.; // uV: strength, sweep, y of entry, long 1 / short -1
+void main(){ vec2 uv=gl_FragCoord.xy/(uWH*uDpr), sz=uBox.zw-uBox.xy, mid=(uBox.xy+uBox.zw)*.5; vec2 c=max(abs(vP.xy-mid)-sz*.5,0.); float r=length(c), aa=.7/uDpr; vec2 u=(vP.xy-uBox.xy)/sz;
+  bool risk=(vP.y-uV.z)*uV.w>0.; vec3 tint=risk?LAV:PALE, deep=risk?VIO:ICE; float right=1.-smoothstep(.45,1.,u.x)*.55;
+  float g=(vP.x-uBox.x)+(vP.y-uBox.y)*.32, W=sz.x+sz.y*.32, gc=mix(-90.,W+90.,fract(uV.y)); float sw=exp(-pow((g-gc)/24.,2.))+.55*exp(-pow((g-gc-46.)/5.,2.));   // one slow sweep of the softbox
+  if(r<=0.){ float in_=min(min(vP.x-uBox.x,uBox.z-vP.x),min(vP.y-uBox.y,uBox.w-vP.y)); o=vec4((mix(deep,tint,.6)*sw*.050+deep*exp(-in_/7.)*.10)*right*uV.x,0.); return; }
+  vec2 d=c/r*sign(vP.xy-mid); float k=clamp(r/BV,0.,1.), a=smoothstep(BV,BV-2.*aa-.2,r); vec2 of=-d*(7.+20.*k*k)/uWH; of.y=-of.y;
+  vec3 b=vec3(texture(uB,uv+of*.93).r,texture(uB,uv+of).g,texture(uB,uv+of*1.08).b);                  // the bent view, colours a hair apart
+  float li=max(dot(d,normalize(vec2(-.55,-.83))),0.), lo=max(dot(d,normalize(vec2(.7,.7))),0.), f=.20+.85*li*li+.42*lo*lo;
+  vec3 col=b*mix(vec3(1.),tint,.35)*.95+deep*(.05+.10*f)*(1.-.5*k)+tint*sw*.16;
+  col+=tint*f*(smoothstep(1.3+aa,.2,BV-.6-r)*1.05+smoothstep(1.1,.2,abs(r-.7))*.55);                  // two bright cuts: the outer rim and the inner edge
+  col+=vec3(.9,.96,1.)*smoothstep(.42,.5,k)*smoothstep(.68,.6,k)*f*.10;
+  float m=a*uV.x*mix(1.,.55,1.-right); o=vec4(col*m,m); }`];
   /* the entry: a thin bright plane */
   S.plane = [COMMON + `
 in vec2 p; uniform vec4 uL; uniform float uSd; uniform int uUp; out vec3 vP; out vec2 q; void main(){ q=p*.5+.5; vP=uUp==0?vec3(mix(uL.x,uL.y,q.x),uL.z,-uSd*(1.-q.y)):vec3(mix(uL.x,uL.y,q.x),uL.z+p.y*9.,0.); gl_Position=proj(vP); }`, COMMON + `
@@ -157,7 +180,7 @@ in vec3 vP; in vec2 q; out vec4 o; uniform vec4 uL; uniform int uUp; uniform flo
 in vec4 a; in vec2 b; uniform float uWd; out vec2 q; out vec3 vP; void main(){ vP=vec3(a.xy+a.zw*b.y*uWd,-1.); q=vec2(b.x,b.y); gl_Position=proj(vP); }`, COMMON + `
 in vec2 q; in vec3 vP; out vec4 o; uniform vec4 uP; uniform vec3 uCol; uniform float uWd,uLen; // uP: drawn to 0..1, run light 0..1 (<0 none), strength, dashed
 void main(){ float d=abs(q.y)*uWd; float on=smoothstep(uP.x+.004,uP.x-.004,q.x); float core=smoothstep(1.25,.35,d), halo=exp(-d*.42)*.20;
-  float dash=uP.w>.5?.25+.75*smoothstep(.38,.46,abs(fract(q.x*uLen/11.)-.5)*1.7):1.; float s=(core*.62+halo)*dash;
+  float dash=uP.w>.5?.25+.75*smoothstep(.38,.46,abs(fract(q.x*uLen/11.)-.5)*1.7):1.; float s=core*.62*dash+halo*(uP.w>.5?.5:1.);
   float tip=exp(-pow((q.x-uP.x)*uLen/9.,2.))*step(uP.x,.995)*step(.005,uP.x); s+=tip*(core*1.6+halo*2.);
   if(uP.y>=0.){ float g=(uP.y-q.x)*uLen; float run=g>0.?exp(-g/46.):exp(-g*g/14.); s+=run*(core*1.5+halo*2.4); }
   o=vec4(mix(uCol,vec3(1),core*.35)*s*on*uP.z,0.); }`];
@@ -240,7 +263,7 @@ in vec2 q; out vec4 o; uniform vec4 uDt; uniform vec3 uCol; void main(){ float d
       gl.disable(gl.BLEND); gl.bindFramebuffer(gl.READ_FRAMEBUFFER, T.ms.f); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, T.main.f); gl.blitFramebuffer(0, 0, T.main.w, T.main.h, 0, 0, T.main.w, T.main.h, gl.COLOR_BUFFER_BIT, gl.NEAREST); gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER, [gl.COLOR_ATTACHMENT0, gl.DEPTH_ATTACHMENT]);
       // 4 the lens, then everything drawn in light stays sharp
       this.to(T.sharp); this.q('dof', { uB: T.main.t }); add(); if (dbg !== 2) for (const l of f.levels) this.q('edge', { uL: half(l), uK: l.K, uM: l.M });
-      if (!dbg) { for (const p of f.planes) this.q('plane', { uL: p.L, uSd: 64, uUp: 1, uSolid: p.solid });
+      if (!dbg) { gl.blendFuncSeparate(gl.ONE, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE); for (const k of f.cases || []) this.q('case', { uB: T.main.t, uBox: k.box, uV: k.v }); add(); for (const p of f.planes) this.q('plane', { uL: p.L, uSd: 64, uUp: 1, uSolid: p.solid });
         for (const p of f.paths) { const b = this.path(p.pts, p.w); this.use('path', { uP: p.P, uCol: p.col, uWd: p.w, uLen: b.L }); gl.drawArrays(gl.TRIANGLE_STRIP, 0, b.n); }
         for (const d of f.dots) this.q('dot', { uDt: d.d, uCol: d.col }); }
       gl.disable(gl.BLEND);
