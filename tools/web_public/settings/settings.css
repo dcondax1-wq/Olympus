@@ -169,3 +169,10 @@ html:not(.framed) #app { padding-bottom: calc(96px + var(--sb)); }
 /* day-arenas DESIGN: the state pill's other two states (Phone notifications, How old the numbers are; settings/extras.js) */
 .st.warn { color: var(--ag-sun, #e29c5e); border-color: rgba(var(--oly-th-warn-rgb, 226, 156, 94), .5); background: rgba(var(--oly-th-warn-rgb, 226, 156, 94), .08); }
 .st.off { color: var(--ag-terra-text, #e08a6b); border-color: rgba(var(--oly-th-r8-rgb, 201, 106, 74), .5); background: rgba(var(--oly-th-r8-rgb, 201, 106, 74), .08); }
+
+/* t-home 12-25: the settings come first. No empty row above the title (the new chrome has its own back row), the one-line note is plain text
+   instead of a card, and the 3D emblem sits at the end of the page. */
+html:not(.framed) main#app#app > header.top.top { grid-template-rows: auto; padding-top: 0; }
+html:not(.framed) main#app#app > header.top.top > .brand { grid-row: 1; grid-column: 1; }
+#app > .hero.card#hero { padding: 0 !important; background: none !important; border: 0 !important; box-shadow: none !important; }
+#app > .hero.card#hero::before, #app > .hero.card#hero::after { display: none; }

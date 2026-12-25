@@ -68,6 +68,7 @@ export function todayOf(m) {
 export function pill(m) {
   const o = m && m.ops;
   if (!m || !m.has || !o || !o.has) return { text: 'No report yet', lvl: 'wait' };
+  if (m.pc && m.pc.planned) return { text: 'PC off (your choice)', lvl: 'idle' };   // a planned PC-off day is calm, never red
   if (o.bot && !o.bot.ok) return { text: o.bot.text, lvl: 'bad' };
   const a = o.armed || {};
   if (a.paused) return { text: `Paused until ${a.paused}`, lvl: 'ok' };   // day-1222-f-truth: the owner's entry pause
@@ -106,6 +107,7 @@ export function nowCard(m, P, nowS, bot) {
   const hol = P.holiday ? `${P.holiday}: check CME hours` : '';
   const j = (...xs) => xs.filter(Boolean).join(' · ');
   if (!m || (!m.has && st === 'none')) return { title: 'Waiting for the PC report', sub: j(hol, px) || 'Nothing heard from the PC yet', tone: 'wait' };
+  if (st === 'down' && pc.planned) return { title: 'PC off (your choice)', sub: j('No trades today', P.holiday && `${P.nextDay || 'today'} is ${P.holiday}`), tone: 'idle' };
   if (st === 'down') return { title: String(pc.label || 'Bot down').replace(/ on the PC$/, ''), sub: pc.code === 'DOWN' ? 'At the PC: double-click START_BOT.bat, type your phrase' : 'Check the PC is on and the bot is running', tone: 'bad' };
   if (st === 'trade') {
     const o = (Array.isArray(m.trades) ? m.trades : []).find((x) => x && x.open);
@@ -139,10 +141,11 @@ function agoW(s) { return s < 3600 ? `${Math.round(s / 60)} min ago` : s < 86400
 export function slots(P, m, items, nowS, bot) {
   const st = (m && m.pc && m.pc.state) || 'none', heard = st === 'flat' || st === 'trade';
   const T = P.mode === 'today' ? tradesToday(m, items, P.ymd) : [], lon = T.filter((x) => x.min < 570), ny = T.filter((x) => x.min >= 570);
+  const off = !!(m && m.pc && m.pc.planned) || !!(m && m.ops && m.ops.armed && m.ops.armed.paused), rest = off ? 'Bots are off: no trades' : '';   // the clock still shows; no window is offered while nothing can trade
   const quiet = (none) => (heard ? none : st === 'down' ? 'No word from the PC' : 'No PC report yet');
   const sub = {
-    london: P.past.includes('london') ? lineOf(lon, bot) || quiet('Watched · no trade') : "LIT's main window · ATLAS 2-5 AM",   // ATLAS (macd_sweep): 02:00-05:00 + 09:30-11:00 ET (engine/live_board.ATLAS_WINDOWS)
-    ny: P.past.includes('ny') ? lineOf(ny, bot) || quiet(P.min < 660 ? 'ATLAS window open · no trade yet' : 'No trade') : "ATLAS's 2nd window, to 11 AM",
+    london: P.past.includes('london') ? lineOf(lon, bot) || quiet('Watched · no trade') : rest || "LIT's main window · ATLAS 2-5 AM",   // ATLAS (macd_sweep): 02:00-05:00 + 09:30-11:00 ET (engine/live_board.ATLAS_WINDOWS)
+    ny: P.past.includes('ny') ? lineOf(ny, bot) || quiet(P.min < 660 ? 'ATLAS window open · no trade yet' : 'No trade') : rest || "ATLAS's 2nd window, to 11 AM",
     last: P.past.includes('last') ? 'Passed · flat by 15:55' : 'No new trades after this',
     pc: 'Automatic, nothing to do',
   };

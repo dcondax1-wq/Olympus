@@ -22,6 +22,7 @@
 <link rel="stylesheet" href="emblem.css?v=2">
 <link rel="stylesheet" href="wallet.css?v=4">
 <link rel="stylesheet" href="pfcard.css?v=3"><!-- the Chart button + the Portfolio card (owner 12-21) -->
+<link rel="stylesheet" href="home9.css?v=1"><!-- the glass stack + the "what matters now" line; stays last -->
 <style>/* THE APP-OPEN INTRO (owner 12-18 14:12 ET): one film sized for his iPhone, his song over it, nothing written on it. */
 #forge{position:fixed;inset:0;z-index:2147483000;background:#000;opacity:1;transition:opacity .45s ease;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 #forge[hidden]{display:none}
@@ -67,6 +68,7 @@ html.forge-on::after{display:none!important}   /* the light-mode strip under the
     <div class="w-hd"><h1 class="w-name" id="wname">Olympus</h1><p class="w-date" id="wdate"></p></div><!-- the date sits under the name (12-21: room for the Portfolio card) -->
     <span class="thm-slot" data-theme-slot></span>
   </header>
+  <a class="h9-now" id="h9now" href="trading.html" data-tone="calm"><span class="h9-tx"><span class="h9-t">Checking your day</span><span class="h9-s">Reading the latest report</span></span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-chev-right"/></svg></a><!-- the ONE thing that matters now (home9.js nowLine) -->
   <div data-botlight style="min-height:44px" class="w-bot"></div><!-- the bot light (botlight.js): the owner's main safety signal, on every page -->
   <div class="w-find" role="search">
     <div class="w-find-row">
@@ -90,12 +92,15 @@ html.forge-on::after{display:none!important}   /* the light-mode strip under the
     <div class="w-scrim" aria-hidden="true"></div>
     <button class="w-tuck" id="wtuck" type="button" aria-label="Close the card" tabindex="-1"></button>
   </div>
+  <button class="h9-allb" id="h9allb" type="button" aria-expanded="false" aria-controls="h9all"><span>Everything</span><span id="h9alln"></span></button>
+  <div class="h9-all" id="h9all" hidden></div><!-- every page by area, from rooms.js -->
   <p class="w-foot"><span>Live from your PC, money file, agency bot and planner.</span><a href="today.html">Classic view</a></p>
 </main>
 <script src="names.js"></script>
 <script src="rooms.js?v=10" defer></script><!-- THE ONE MAP (owner 12-19): every page, one home in one of the 6 cards (tests/test_rooms_map.py) -->
 <script type="module" src="ren-live.js?v=d15"></script>
 <script type="module" src="wallet.js?v=3"></script>
+<script type="module" src="home9.js?v=1"></script><!-- the now line, the press, Back to the same place, Everything -->
 <script src="pfcard.js?v=3" defer></script><!-- the Portfolio card's live line (owner 12-21) -->
 <script src="botlight.js?v=12" defer></script>
 <script src="emblem.js?v=2" defer></script><!-- the Olympus emblem next to the name (owner 12-16, from intro 3) -->
