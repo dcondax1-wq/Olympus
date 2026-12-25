@@ -11,12 +11,12 @@
 import * as C from './plancore.js?v=6';
 import * as F from './fincore.js?v=1';
 import { A, h, $, clear, now, load, save, backup, commit, snap, btn, iconBtn, field, select, seg, sheet, closeSheet, closeAll, toast, icon, ico, quickAdd, savedEl, savedNote, localEpoch, openTask, publishToday, undoLast, undoTop,
-  wcPanel, wcBtn, wcEmpty, textSheet } from './planui.js?v=8';
+  wcPanel, wcBtn, wcEmpty, textSheet, lsGet } from './planui.js?v=8';
 import { renderCal, openEvent, openItem } from './plancal.js?v=9';
 import { renderProjects, openGoal, openProject } from './plangoal.js?v=8';
 import { renderFocus, renderHabits, renderReview, tick, focusTask } from './planlife.js?v=8';
 import { renderWeekly, addWeeklyGoal, editPriorities, addWin, addWaiting, addTaskSheet, editWin, editWaiting } from './wcweek.js?v=7';
-import { renderDaily } from './wcday.js?v=9';
+import { renderDaily } from './wcday.js?v=10';
 import { gestures, arm } from './wcgest.js?v=2';
 
 /* ------------------------------------------------------------------ routes */
@@ -314,7 +314,12 @@ function boot() {
   /* the other departments warm up in the background once the landing page is drawn (they are small; no request leaves this site) */
   setTimeout(() => { mod('wctasks.js'); mod('wcgoals.js'); mod('wcmore.js'); }, 900);
   getJSON('../pc_off.json').then((j) => { A.pcOff = j && Array.isArray(j.days) ? j.days : []; if (A.route === 'daily' && calm()) render(); });
-  getJSON('agency_bot.json').then((j) => { const n = j && Array.isArray(j.queue) ? j.queue.filter((x) => x && x.channel === 'call').length : 0; A.calls = n; if (n && A.route === 'daily' && calm()) render(); });   // the agency bot's call list: what a free hour is offered when his own list has nothing for it (wcdawn.js)
+  /* the agency bot's list with his Approve / Skip taps (read only, 'agency.bot.v1'): what a free hour is offered when his own list has nothing for it (wcdawn.js) */
+  getJSON('agency_bot.json').then((j) => {
+    let D = {}; try { D = (JSON.parse(lsGet('agency.bot.v1') || '{}') || {}).decisions || {}; } catch (e) { /* none yet */ }
+    A.agency = (j && Array.isArray(j.queue) ? j.queue : []).filter((x) => x && !(D[x.id] && D[x.id].s === 'skip')).map((x) => ({ channel: x.channel, stage: x.stage, said: !!D[x.id] }));
+    if (A.agency.length && A.route === 'daily' && calm()) render();
+  });
   getJSON('../nq/news_week.json').then((j) => { A.econ = j; if (['weekly', 'daily'].includes(A.route) && calm()) render(); });
   setInterval(() => { try { tick(); } catch (e) { /* the focus module changed */ } }, 1000);
   setInterval(reminders, 20000);
