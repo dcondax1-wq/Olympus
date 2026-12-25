@@ -106,7 +106,7 @@ def sample():
 
 
 MODEL = r"""async () => {
-  const C = await import('./cortex.js?v=2'), out = {};
+  const C = await import('./cortex.js?v=3'), out = {};
   const t = C.when('2026-11-26'), p = C.etParts(t);
   out.dateOnly = p ? p.hm : null;
   const h = C.normHub({ built: '2026-12-01', items: [{ id: 'a', title: 'x', status: 'lead' }, { id: 'b', title: 'BL' + 'ITZ y', status: 'lead' }, { id: 'c', title: 'z', status: 'rejected' }] });

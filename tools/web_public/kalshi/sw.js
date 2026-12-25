@@ -9,10 +9,10 @@
 //   (raw.githubusercontent.com / api.github.com) is never touched or cached;
 // - Jarvis's fonts (../jarvis/*.woff2, the page's @font-face) and its three.js (the 3D header, korb.js) are saved here too and
 //   answered from the copy first, so the page keeps its Orbitron / Rajdhani look and its orb offline.
-const CACHE = 'kalshi-k92';                      // = 'kalshi-' + the ?v= of kalshi.css / kalshi.js (index.html, SHELL): a new version, a new cache
+const CACHE = 'kalshi-k93';                      // = 'kalshi-' + the ?v= of kalshi.css / kalshi.js (index.html, SHELL): a new version, a new cache
 const NAV_WAIT_MS = 3500;
-const SHELL = ['./', './index.html', './kalshi.css?v=k92', './kalshi.js?v=k92', './kfx.js?v=k26', './kit.json', '../olympus/warp.css?v=w5', '../olympus/warp.js?v=w5',
-  '../renaissance/theme.js?v=2', '../renaissance/chrome.css?v=3', '../renaissance/chrome.js?v=4'];   // the light / dark switch + the new frame (owner 12-18), offline too
+const SHELL = ['./', './index.html', './kalshi.css?v=k93', './kalshi.js?v=k93', './kfx.js?v=k26', './kit.json', '../olympus/warp.css?v=w5', '../olympus/warp.js?v=w5',
+  '../renaissance/theme.js?v=2', '../renaissance/chrome.css?v=3', '../renaissance/chrome.js?v=5'];   // the light / dark switch + the new frame (owner 12-18), offline too
 const FONTS = ['../jarvis/orbitron.woff2', '../jarvis/rajdhani-400.woff2', '../jarvis/rajdhani-500.woff2', '../jarvis/rajdhani-600.woff2',
   '../jarvis/rajdhani-700.woff2', '../jarvis/three.module.min.js'];   // + the 3D header's three.js (korb.js): offline, and never a hung fetch
 const FONT_URLS = FONTS.map((f) => new URL(f, self.registration.scope).href);

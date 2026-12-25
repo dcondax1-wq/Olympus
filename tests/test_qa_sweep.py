@@ -84,7 +84,7 @@ def static():
           and "polis-life.js" not in rd("journal", "index.html"))   # NQ Summit look 2026-12-15: the trade journal carries no Stoic tablet
     ask = rd("jarvis", "ask.js")
     check("a. the Ask Jarvis button steps out of the way while a finger scrolls (it sat over the cards' left edge), back 0.9 s later",
-          "oly-ask-away" in ask and "addEventListener('scroll'" in ask and "jarvis/ask.js?v=20" in rd("olympus", "olympus.js"))
+          "oly-ask-away" in ask and "addEventListener('scroll'" in ask and "jarvis/ask.js?v=21" in rd("olympus", "olympus.js"))
     mf = rd("olympus", "moneyfx.js")
     check("a. the payout card never stays on 'Loading the funded account...' (no copy / an error says so)",
           "if (!home) { if (note) note.textContent = 'No account numbers yet" in mf and "/^Loading/.test(n.textContent)" in mf)

@@ -3,7 +3,7 @@
 // "last output" = the time stamp inside the job's own file; completed / failed only where a file says so (cronos/status.json tasks,
 // olympus/sla.json per-file status). The core's glow = Research Hub items dated in the last 14 days. No file -> "waiting for data".
 import { boot, getJSON, esc, sheet, fresh, mode } from './kit.js';
-import { loadHub, hubCounts, recentOf, when, ageText, etStamp, etParts, int } from './cortex.js?v=2';
+import { loadHub, hubCounts, recentOf, when, ageText, etStamp, etParts, int } from './cortex.js?v=3';
 
 const $ = (id) => document.getElementById(id);
 boot({ art: 'bg-reactor', nav: 'intel', motes: 'gold', back: 'prometheus.html', backLabel: 'Brain', glows: [[50, 31, 230, 'v', 0], [50, 50, 160, 'g', 2.5]] });

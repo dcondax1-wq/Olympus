@@ -126,9 +126,9 @@ def part_c():
                 o = p.evaluate("""() => { const b = document.getElementById('prCard'), rows = [...b.querySelectorAll('.pr-row')];
                     return { lv: b.dataset.level, n: rows.length, lvs: rows.map((r) => r.dataset.lv), txt: b.textContent,
                              col: rows.map((r) => getComputedStyle(r.querySelector('.pr-ln')).color), w: b.getBoundingClientRect().width }; }""")
-                check(f"c. {w} px Accounts: the Payout readiness card, 5 rows coloured red / gold / mint by lv",
+                check(f"c. {w} px Accounts: the Payout readiness card, 5 rows coloured red / amber / mint by lv",
                       o["n"] == 5 and o["lv"] == "bad" and o["lvs"] == ["bad", "warn", "ok", "ok", "ok"] and "Payout readiness" in o["txt"]
-                      and o["col"][2] == "rgb(119, 219, 137)" and o["col"][1] == "rgb(75, 175, 241)", o)
+                      and o["col"][2] == "rgb(119, 219, 137)" and o["col"][1] == "rgb(241, 152, 75)", o)
                 check(f"c. {w} px Accounts: taps >= 44 px, no sideways scroll, nothing off the site, no console error",
                       not AK.taps(p) and AK.no_sideways(p) and not off and not errs, (AK.taps(p)[:4], off[:3], errs[:3]))
                 ctx.close()

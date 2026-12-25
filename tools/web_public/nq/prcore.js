@@ -33,6 +33,10 @@
   }
   /** the "pr" rows as the card shows them: [{name, line, lv}] (lv ok | warn | bad; anything else = ok), at most 8; [] = no card */
   function prRows(lite) {
+    // 12-25: a STOPPED bot's readiness lines are its paper twin's ('floor $1,169 away' while the 50K held $1,159): no card then; the gauges
+    // above show the PC's last real report (same test as renaissance/hqcore.js paperPost)
+    const pc = isObj(lite) && isObj(lite.pc) ? lite.pc : null;
+    if (pc && (pc.running === false || String(pc.adapter || '').toLowerCase() === 'paper')) return [];
     const pr = isObj(lite) && isObj(lite.pr) ? lite.pr : null;
     if (!pr || !Array.isArray(pr.a)) return [];
     const out = [];

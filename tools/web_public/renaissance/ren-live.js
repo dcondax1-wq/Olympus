@@ -4,7 +4,7 @@
  *   bot's high-impact calendar); the PC's signed NQ 5-minute bars (nq/nqbars.js, verified like the NQ chart).
  * model(raw, nowS) is pure (tests run it in node). load() fetches; fill() writes text only (textContent, never HTML from data).
  * Nothing is invented: a part with no data says "waiting for data"; old data says how old. window.REN = { model, load, fill, last }. */
-import * as T from '../olympus/truth.js?v=r21';
+import * as T from '../olympus/truth.js?v=r22';
 import * as B from '../nq/nqbars.js?v=b4';
 
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
@@ -107,7 +107,7 @@ const WHY = { TARGET: 'target hit', STOP: 'stopped out', BE: 'break-even', TIME:
 function why(x) { const k = String(x || '').toUpperCase(); if (/moved by hand/i.test(String(x))) return 'stop moved by hand'; return WHY[k] || (k ? k.toLowerCase() : 'closed'); }
 
 /** raw = { home, lite, money, dec, news, off, board, bars, feedOk }, nowS -> everything the screens show (off = pc_off.json: the planned PC-off days;
- *  board = board/board.json: the PC's last report, its time only) */
+ *  board = board/board.json: the PC's last report; review = nq/week_review.json: the 7-day clocks a stopped bot's post leaves out) */
 export function model(raw, nowS) {
   const R = obj(raw), lite = isObj(R.lite) ? R.lite : null, h = isObj(R.home) ? R.home : {};
   const now = num(nowS) || Date.now() / 1000;
@@ -145,7 +145,12 @@ export function model(raw, nowS) {
     nt: rep0.nt === true ? true : ntClosed ? false : null, marketOpen: mktOpen, offDay };
   out.ops = ops(lite, out.pc, now);
   /* accounts */
-  out.accounts = accountsOf(h, lite);
+  /* 12-25: a STOPPED bot (or the paper adapter) posts its paper twin's balance and room, never the account's (same test as renaissance/hqcore.js
+     paperPost and tools/board.py): then the PC's last real report below speaks for Zlarior 50K and ATLAS */
+  const paper = isObj(obj(lite).pc) && (lp.running === false || String(lp.adapter || '').toLowerCase() === 'paper');
+  const lastRows = arr(obj(R.board).accounts).filter((b) => obj(b).src === 'PC last report' && num(b.balance) != null && num(b.src_t) != null && now - b.src_t <= 10 * 86400 && b.src_t <= now + 600);
+  const lastRep = (id) => lastRows.some((b) => b.key === (id === 'lit' ? 'zlarior' : id));
+  out.accounts = accountsOf(h, lite).filter((a) => !(paper && (a.id === 'lit' || a.id === 'atlas') && lastRep(a.id)));
   /* 12-18 (PC off for the weekend: Trading and Home read '-' while the MFFU page showed the numbers): no live numbers for Zlarior 50K /
      ATLAS = the PC's last report (board/board.json, the copy the MFFU page falls back on; written from the PC's own numbers), labelled
      src 'PC last report' + asOf, only when under 10 days old. Live numbers always win (a row already there is never replaced). */
@@ -220,13 +225,23 @@ export function model(raw, nowS) {
     ev.push({ date: e.date, time: String(e.time || ''), at: hm12(e.time), title: String(e.title || ''), kind: 'news', impact: String(e.impact || '') });
   }
   const K7ID = { mffu50k_eval: 'lit' }, have = new Set(out.accounts.map((a) => a.id));   // a slot that never traded (not bought) has no clock
+  const BID = { zlarior: 'lit', atlas: 'atlas', rapid1: 'rapid', rapid2: 'rapid2', fresh25: 'b25k_2' };   // a stopped bot's post drops the other accounts: the last report still counts them
+  for (const b of paper || !lite ? lastRows : []) if (BID[b.key]) have.add(BID[b.key]);
   const k7 = arr(obj(obj(lite).k7).a).filter((a) => isObj(a) && a.hard && a.hard >= today && have.has(K7ID[a.id] || String(a.id)));
+  /* 12-25 (Home said '1 account needs a trade by Monday' with 2 due): with no post at all (the PC off past 12 h) the clocks come from the week
+     file (nq/week_review.json weeks[].clock, the source the Accounts page falls back on). A post's own row wins. */
+  const nmKey = (s) => { const n = String(s || '').toLowerCase(); return /atlas/.test(n) ? 'atlas' : /rapid/.test(n) ? (/#\s*2|rapid\s*2/.test(n) ? 'rapid2' : 'rapid') : /25k/.test(n) ? 'b25k_2' : 'lit'; };
+  const seen7 = new Set(k7.map((a) => nmKey(a.nm || a.id))), wk7 = arr(obj(R.review).weeks).find((w) => isObj(w) && arr(w.clock).length);
+  for (const c of wk7 ? wk7.clock : []) {
+    const k = isObj(c) ? nmKey(c.name) : ''; if (!k || seen7.has(k) || !/^\d{4}-\d{2}-\d{2}$/.test(String(c.hard)) || c.hard < today || String(c.last_fill || '') > today) continue;
+    seen7.add(k); k7.push({ id: k, nm: String(c.name), hard: c.hard, act: '', on: c.on === true });
+  }
   if (k7.length) {
     const hard = k7.map((a) => String(a.hard)).sort()[0], act = k7.map((a) => String(a.act || '')).filter(Boolean).sort()[0] || '';
     const due = k7.filter((a) => String(a.hard) <= hard).length;
     // day-1222-f-truth: the keep-alive acts 15:33 ET on a full day (engine/keepalive FULL_WINDOW), only on the accounts whose act day it is;
     // the first deadline counts only the accounts due that day (was: every account, e.g. '5 need a trade by Mon 28' with 3 due Tue 29)
-    const actN = act ? k7.filter((a) => String(a.act || '') === act).length : 0;
+    const actN = act ? k7.filter((a) => String(a.act || '') === act || (!a.act && String(a.hard) <= hard)).length : 0;
     out.k7 = { n: k7.length, due, hard, act, on: k7.every((a) => a.on), names: k7.map((a) => String(a.nm || '')) };
     if (act && act >= today) ev.push({ date: act, time: '15:33', at: '3:33 PM', title: `7-day keep-alive: ${actN} account${actN === 1 ? '' : 's'} trade 1 micro if still quiet`, kind: 'own' });
     ev.push({ date: hard, time: '16:00', at: 'by close', title: `7-day rule deadline (${due} account${due === 1 ? '' : 's'})`, kind: 'own' });
@@ -263,7 +278,7 @@ async function getJSON(path, ms) {
 let feedLib = null;
 function pcFeed() {
   if (window.PC_FEED) return Promise.resolve(window.PC_FEED);
-  if (!feedLib) feedLib = new Promise((res) => { const s = document.createElement('script'); s.src = ROOT + 'pc_feed.js?v=n15'; s.async = true; s.onload = () => res(window.PC_FEED || null); s.onerror = () => res(null); document.head.appendChild(s); });
+  if (!feedLib) feedLib = new Promise((res) => { const s = document.createElement('script'); s.src = ROOT + 'pc_feed.js?v=n16'; s.async = true; s.onload = () => res(window.PC_FEED || null); s.onerror = () => res(null); document.head.appendChild(s); });
   return feedLib;
 }
 async function liveBars(feed) {
@@ -285,9 +300,11 @@ export async function load(early) {
     try { lite = await Promise.race([F.fetchLatest({ feedUrl: ROOT + 'status_feed.json' }), new Promise((r) => setTimeout(() => r(null), 6000))]); } catch (e) { lite = null; }
     if (lite && home && typeof F.overlayHome === 'function') { try { h = F.overlayHome(home, lite, Date.now() / 1000); } catch (e) { h = home; } }
   }
-  if (feed && typeof early === 'function') { try { early({ home: h, lite, money, dec, news, off, board, bars: [] }); } catch (e) { /* the full fill below still runs */ } }
+  // the week file (58 kB) only when the post carries no 7-day clocks
+  const review = !arr(obj(obj(lite).k7).a).length ? await getJSON('nq/week_review.json', 6000) : null;
+  if (feed && typeof early === 'function') { try { early({ home: h, lite, money, dec, news, off, board, review, bars: [] }); } catch (e) { /* the full fill below still runs */ } }
   const bars = feed ? await Promise.race([liveBars(feed), new Promise((r) => setTimeout(() => r([]), 7000))]) : [];
-  return { home: h, lite, money, dec, news, off, board, bars };
+  return { home: h, lite, money, dec, news, off, board, review, bars };
 }
 
 /* ------------------------------------------------------------------ the page: [data-live] text, [data-tone] classes, lists */

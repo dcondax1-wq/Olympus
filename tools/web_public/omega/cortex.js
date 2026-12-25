@@ -5,7 +5,7 @@
 //   loadAtomic()      -> omega/data/atomic.json (the atomic validation tests) or null
 //   brainRegions(src) -> the 10 PROMETHEUS regions, each wired to a real part of the system (pure: tests call it with fixtures)
 import { ROOT, getJSON, tsec } from './kit.js';
-import * as T from '../olympus/truth.js?v=r21';
+import * as T from '../olympus/truth.js?v=r22';
 
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 const obj = (x) => (isObj(x) ? x : {});
@@ -53,7 +53,7 @@ function pcFeedScript() {
   if (!feedP) {
     feedP = new Promise((res) => {
       try {
-        const s = document.createElement('script'); s.src = ROOT + 'pc_feed.js?v=n15'; s.async = true;   // the same file + version truth.js loads
+        const s = document.createElement('script'); s.src = ROOT + 'pc_feed.js?v=n16'; s.async = true;   // the same file + version truth.js loads
         s.onload = () => res(window.PC_FEED || null); s.onerror = () => res(null); document.head.appendChild(s);
       } catch (e) { res(null); }
     });

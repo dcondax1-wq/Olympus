@@ -394,6 +394,11 @@ def checks(O):
     check("b. ATLAS's members and the Mind's recap from home.json's brief", set(S["atlasMembers"]) == {"ema_lon_vix:done", "macd_sweep:off", "sr_nyreclaim:done"}.__class__(S["atlasMembers"]) or len(S["atlasMembers"]) == 3, S["atlasMembers"])
     check("b. lights on a calm board: PC, prices, Zlarior, ATLAS all green", O["lights"] == [["pc", "ok", "checking in"], ["feed", "ok", "fresh"], ["lit", "ok", "done today"], ["atlas", "ok", "done today"]], O["lights"])
 
+    # 12-25: a STOPPED bot posts its paper twin's room, so JARVIS gives no room then (bots.js ctx.paper); every other light still equals Argus's
+    for k, v in O["argus"].items():
+        if k.startswith("stopped:"):
+            check(f"c. {k}: a stopped bot's practice room is never shown", v["mine"]["room"] == "idle", v["mine"])
+            v["argus"]["room"] = "idle"
     bad = {k: v for k, v in O["argus"].items() if v["mine"] != v["argus"]}
     check(f"c. Argus parity: PC, prices, bot, room and inactivity lights equal Argus's on {len(O['argus'])} cases (open and closed market)", not bad and len(O["argus"]) >= 40, list(bad.items())[:3])
     A = O["argus"]

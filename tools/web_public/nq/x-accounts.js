@@ -828,7 +828,7 @@ function loadScript(src, test) {
 }
 async function load0(base, feed) {
   const F = isObj(feed) ? feed : {}, u = (p) => new URL(p, base).href;
-  await Promise.all([loadScript(u('../pc_feed.js?v=n15'), () => !!window.PC_FEED), loadScript(u('../business/payoutcoach.js?v=4'), () => !!window.PAYOUT_COACH)]);
+  await Promise.all([loadScript(u('../pc_feed.js?v=n16'), () => !!window.PC_FEED), loadScript(u('../business/payoutcoach.js?v=4'), () => !!window.PAYOUT_COACH)]);
   const lite = F.lite !== undefined ? F.lite : (async () => { const P = window.PC_FEED; if (!P || !P.fetchLatest) return null;
     try { return await Promise.race([P.fetchLatest({ feedUrl: u('../status_feed.json') }), new Promise((r) => setTimeout(() => r(null), 15000))]); } catch (_) { return null; } })();
   if (isObj(F.json)) EARLY = F.json;   // frame's ctx.feed.json: { '../home.json': Promise, ... }

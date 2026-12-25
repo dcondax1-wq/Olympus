@@ -94,7 +94,7 @@ async function getJSON(path, ms) {
   return p;
 }
 let renP = null;
-const ren = () => { if (!renP) renP = (typeof window !== 'undefined' && window.REN && window.REN.model ? Promise.resolve(window.REN) : import('../renaissance/ren-live.js?v=d15').catch(() => null)); return renP; };
+const ren = () => { if (!renP) renP = (typeof window !== 'undefined' && window.REN && window.REN.model ? Promise.resolve(window.REN) : import('../renaissance/ren-live.js?v=d16').catch(() => null)); return renP; };
 /** the dashboards' live model + the raw PC post: the copy the page already holds (<= 2 min old), else a fresh load */
 async function live() {
   const R = await ren(); if (!R || !R.last) return null;
@@ -118,7 +118,7 @@ function withPc(R, W) {
   } catch (e) { return W; }
 }
 let truthP = null;
-const truth = () => { if (!truthP) truthP = import('../olympus/truth.js?v=r21').catch(() => null); return truthP; };
+const truth = () => { if (!truthP) truthP = import('../olympus/truth.js?v=r22').catch(() => null); return truthP; };
 /* every account: the dashboards' rows (Zlarior 50K, ATLAS funded, the PC's fleet) + the PC's other real accounts (truth.extraOf: Zlarior 25K #2) */
 async function accountsAll(W) {
   const base = arr(W && W.m && W.m.accounts), T = await truth();

@@ -3,7 +3,7 @@
 // absorption marks), nq/of_days.json (one row per recorded day: delta, volume, open, close, running delta), nq/of_room.json (the paper
 // research verdicts), the PC's status post "ods" (the drive-stack test on the PC's own order-flow year). No file = "waiting for data".
 import { boot, getJSON, esc, mode, fresh } from './kit.js';
-import { pcPost, ageText, when, int, usd } from './cortex.js?v=2';
+import { pcPost, ageText, when, int, usd } from './cortex.js?v=3';
 
 const $ = (id) => document.getElementById(id);
 const C = { buy: [92, 232, 214], sell: [255, 122, 146], gold: [241, 193, 75], lit: [120, 200, 255] };

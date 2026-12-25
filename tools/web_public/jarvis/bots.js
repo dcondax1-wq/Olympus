@@ -159,6 +159,9 @@ function botOf(key, c, ctx) {
   const setupOpen = ls && !/filled|expired|done|cancel/i.test(str(ls.status, 20));
   // find-site-openroom2 2026-12-02: an open LOSING trade counts against the room (MFFU's floor counts open $ intraday; every NQ page's rule)
   const openL = position && num(position.unreal) != null && position.unreal < 0 ? position.unreal : null;
+  // 12-25: a STOPPED bot (or the paper adapter) posts its paper twin's room / balance / day ('Room $1,169' while the 50K held $1,159): no
+  // number beats a wrong one (same test as renaissance/hqcore.js paperPost); pc_feed.js already laid in the last real report when the card says so
+  if (ctx.paper && str(c.badge, 20) !== 'LAST REPORT') c = { ...c, room: null, room_frac: null, floor: null, balance: null, to_target: null, today_pnl: null, week_pnl: null, dll_used: null };
   const mll = num(c.mll), room0 = num(c.room), room = room0 != null && openL != null ? Math.round((room0 + openL) * 100) / 100 : room0;
   const rf = openL == null && num(c.room_frac) != null ? num(c.room_frac) : room != null && mll ? Math.max(0, Math.min(1, room / mll)) : null;
   const today = num(c.today_pnl), dll = num(c.dll);
@@ -223,7 +226,7 @@ export function snapshot(src, nowMs) {
   const lp = items.loop;                                   // "Last poll": the bot's own loop; the PC can check in while the bot has stopped polling
   out.loop = { level: !out.open ? 'idle' : lvOf(lp), value: lp ? str(lp.value, 20) : '' };
   const lastSetup = isObj(health.lit) && isObj(health.lit.last_setup) ? health.lit.last_setup : null;
-  const ctx = { now, day: out.day, account: isObj(health.account) ? health.account : null, lastSetup };
+  const ctx = { paper: running === false || str(pc.adapter, 20).toLowerCase() === 'paper', now, day: out.day, account: isObj(health.account) ? health.account : null, lastSetup };
   for (const k of ['lit', 'atlas']) if (cards[k]) out.bots[k] = botOf(k, cards[k], ctx);
   // the trades: the live ones for a LIVE card (the paper twin has the same entry time and would count twice)
   const all = arr(board.trades).length ? arr(board.trades) : arr(s.trades);
@@ -497,7 +500,7 @@ export function recapCard(snap, now) {
     const ts = dayTrades(snap, k, e.td);
     const pnl = b.today_pnl != null ? b.today_pnl : ts.reduce((s, t) => s + (t.usd || 0), 0);
     if (b.today_pnl != null) { tot += b.today_pnl; any = true; }
-    const wk = b.week && b.week.n != null ? ` Week: ${b.week.n} trade${b.week.n === 1 ? '' : 's'}${b.week.lo != null ? ` (goal ${b.week.lo}-${b.week.hi})` : ''}.` : '';
+    const wk = b.week && b.week.n != null ? ` Week: ${b.week.n} trade${b.week.n === 1 ? '' : 's'}.` : '';
     if (ts.length) {
       L.push(`${b.name}: ${ts.length === 1 ? tradeLine(ts[0]) : plural(ts.length, 'trade') + ' (' + ts.map((t) => usd(t.usd, true)).join(', ') + ')'}. Day ${usd(pnl, true)}.${b.room != null ? ` Room left ${usd(b.room)}.` : ''}${wk}`);
       say.push(`${b.name} ${ts.length === 1 ? 'traded once' : 'traded ' + ts.length + ' times'} and the day is ${saySigned(pnl)}.${b.room != null ? ` Room left ${sayAmt(b.room)}.` : ''}`);

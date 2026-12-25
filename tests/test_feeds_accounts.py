@@ -301,6 +301,7 @@ def browser_part():
             out["jarvis"] = pg.evaluate("() => ({ n: document.querySelector('#nsub').textContent, k: document.querySelector('#kpct').textContent, ku: document.querySelector('#kusd').textContent })")
             pg.goto(base + "business/accounts.html", wait_until="domcontentloaded")
             pg.wait_for_function("() => /Live numbers from your PC/.test(document.getElementById('status').textContent) && document.querySelector('#coach .st')", timeout=30000)
+            pg.evaluate("() => { const f = document.getElementById('listFold'); if (f) f.open = true; }")   # 12-25: the per-account list is folded by design
             out["acc"] = pg.evaluate("""() => ({ names: [...document.querySelectorAll('#list h3')].map((h) => h.textContent), coach: document.querySelector('#coach .st').textContent,
                 text: document.getElementById('list').innerText })""")
             pg.goto(base + "board/", wait_until="domcontentloaded")
