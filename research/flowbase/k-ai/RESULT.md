@@ -13,10 +13,13 @@ and says in advance which score would prove an edge and which would end the expe
 | A1 by period | 2021-24 -$4,590, 2025 -$1,309, 2026 Jan-Jun -$994, Jul on -$1,382 | negative every time |
 | A1 on 1-minute bars, 2026 only (113 trades, after the fact) | -0.17 R, -$17.54 a trade | same answer |
 | A2: go with the break instead | -0.50 R as registered, p 0.02 against random levels | **FAIL** the money check, but see below |
-| Morning odds from distance alone (table D) | made on 2021-24, checked on 2025-26: Brier 0.177 vs 0.251, **29% better** than the average | the base Claude must beat |
+| Morning odds from distance alone (table D) | made on 2021-24, checked on 2025-26: Brier 0.177 vs 0.251, **29% better** than the average (95% 24 to 35%, by day, 491 days) | the base Claude must beat |
 
 **A2 is unsettled, not a find.** On 5-minute bars my registered fill rule stops trades out on prices that printed before the entry. With a softer rule, chosen after seeing this, the trade shows +0.15 R;
 2026 1-minute bars give anything from -0.06 to +0.25 R depending on the rule. It needs ticks.
+
+**The fade was already known to lose** (I missed this before testing): `research/day-1215-flow/RESULT.md`, rows LT and AKP: 1,050 trades, PF 0.77, -$4,908 per micro, and 921 trades, PF 0.72, -$8,337.
+What is new here is only the daily plan's own stop, target and hours, plus random levels to compare with. Same answer, so it counts as a confirmation.
 
 ## How long does proof take? (simulated)
 | true edge per trade | in profit after 30 trades | trades needed to show it (80% sure) | passes a Builder 25K shape at $50 / $150 / $250 risk |
@@ -58,9 +61,10 @@ What the few good ones do: a tested rule supplies the edge, the model only follo
 3. The plan is written at 08:41 ET but the cloud often has no overnight bars. A PC push at 08:30 would fix it; without it many days must be "stand aside".
 
 ## Method and limits
-`PREREG.md` was pushed before the runs (A, B, C) and its addendum before the odds table and the odds simulation. Two tests with a p-value, both in `tests.csv`. Random-level comparison: same days, same distance rules.
+`PREREG.md` was pushed before the runs (A, B, C) and its addendum before the odds table and the odds simulation. Two tests with a p-value; `tests.csv` also lists the 12 after-the-fact variants, without p. Random-level comparison: same days, same distance rules.
 Rerun: `python -X utf8 run.py [--smoke]`, `check_1m.py` (after the fact), `odds.py table | days | score | selftest`, `mk.py` (writes findings.jsonl).
-- Table D has up to three levels per day, so its 1,473 checks are not independent; the range is wider than the count suggests.
+- Table D has up to three levels per day, so its error bar is counted by day (`boot.py`). It is a base rate, not a trade: graded B, no $ claim. That distance is the best input was already found in `d-read`.
+- Test A charges one entry tick on top of the $2.90, which already holds two ticks. That is $0.50 a trade too harsh: the fade is about -$13.50 instead of -$14.00. The verdict does not change.
 - PREREG said the simulated loss floor stops at the start balance; the code uses the real lock at +$100 (disclosed in the addendum).
 - Known days: Claude helped design A1 after seeing two plans; the 2021-26 test itself has no choices made from its results.
 
