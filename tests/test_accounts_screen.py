@@ -371,6 +371,7 @@ def part_d():
                 ctx, p, errs, seen, off = AK.page(br, origin, w=390, h=844, mock={"json?poll=1": ndjson(core, exts)})
                 p.goto(f"{origin}/nq/accounts.html?at={at}")
                 p.wait_for_function("window.NQ_ACCOUNTS && window.NQ_ACCOUNTS.ready()", timeout=60000)
+                p.evaluate("() => document.querySelectorAll('details').forEach((d) => { d.open = true; })")   # "Every number" + Estimates are folded (t-accounts 12-25)
                 p.wait_for_timeout(700)
                 p.evaluate("document.getAnimations().forEach((a) => { try { a.finish(); } catch (e) {} })")
                 o = p.evaluate("""() => ({ pc: document.getElementById('pc').textContent, lvl: document.getElementById('pc').dataset.level,
@@ -400,6 +401,7 @@ def part_d():
             ctx, p, errs, seen, off = AK.page(br, origin, w=390, h=844, mock={"json?poll=1": ndjson(core, exts)})
             p.goto(f"{origin}/nq/accounts.html?at={at}")
             p.wait_for_function("window.NQ_ACCOUNTS && window.NQ_ACCOUNTS.ready()", timeout=60000)
+            p.evaluate("() => document.querySelectorAll('details').forEach((d) => { d.open = true; })")   # "Every number" + Estimates are folded (t-accounts 12-25)
             p.wait_for_timeout(700)
             p.evaluate("document.getAnimations().forEach((a) => { try { a.finish(); } catch (e) {} })")
             o = p.evaluate("""() => { const z = document.getElementById('acct-zlarior'); return { nt: [...document.querySelectorAll('.ac-nt')].map((e) => e.textContent),
@@ -421,6 +423,7 @@ def part_d():
             ctx, p, errs, seen, off = AK.page(br, origin, w=390, h=844, mock={"json?poll=1": ndjson(core, exts)})
             p.goto(f"{origin}/nq/accounts.html?at={at}")
             p.wait_for_function("window.NQ_ACCOUNTS && window.NQ_ACCOUNTS.ready()", timeout=60000)
+            p.evaluate("() => document.querySelectorAll('details').forEach((d) => { d.open = true; })")   # "Every number" + Estimates are folded (t-accounts 12-25)
             o = p.evaluate("() => ({ pc: document.getElementById('pc').textContent, lvl: document.getElementById('pc').dataset.level, bx: document.getElementById('bannerText').textContent })")
             check("d. a PC quiet 3 h: 'PC 3 h ... ago' in red, the banner says to turn it on", o["pc"].startswith("PC 3 h") and o["lvl"] == "bad" and "turn it on" in o["bx"], o)
             if shots:

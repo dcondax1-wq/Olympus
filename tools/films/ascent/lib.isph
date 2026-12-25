@@ -1,0 +1,30 @@
+#pragma once
+typedef float<3> f3;
+static inline f3 mk(float x,float y,float z){f3 r;r.x=x;r.y=y;r.z=z;return r;}
+static inline f3 mk3(uniform const float a[3]){f3 r;r.x=a[0];r.y=a[1];r.z=a[2];return r;}
+static inline float dot3(f3 a,f3 b){return a.x*b.x+a.y*b.y+a.z*b.z;}
+static inline f3 cross3(f3 a,f3 b){return mk(a.y*b.z-a.z*b.y,a.z*b.x-a.x*b.z,a.x*b.y-a.y*b.x);}
+static inline float length_(f3 a){return sqrt(dot3(a,a));}
+static inline f3 norm3(f3 a){return a*rsqrt(max(dot3(a,a),1e-20f));}
+static inline f3 mix3(f3 a,f3 b,float k){return a+(b-a)*k;}
+static inline float mixf(float a,float b,float k){return a+(b-a)*k;}
+static inline float sat(float x){return clamp(x,0.f,1.f);}
+static inline float sstep(float a,float b,float x){float k=sat((x-a)/(b-a));return k*k*(3-2*k);}
+static inline f3 refl3(f3 d,f3 n){return d-n*(2*dot3(d,n));}
+static inline float sq(float x){return x*x;}
+static inline float gauss(float x){return exp(-x*x);}
+static inline float p5(float x){float y=x*x;return y*y*x;}
+static inline unsigned int hu(unsigned int x){x^=x>>16;x*=0x7feb352du;x^=x>>15;x*=0x846ca68bu;x^=x>>16;return x;}
+static inline float hf(unsigned int x){return (hu(x)>>8)*(1.f/16777216.f);}
+static inline float fr1(float x){return x-floor(x);}
+static inline float safeinv(float x){return abs(x)<1e-7f?(x<0?-1e7f:1e7f):1.f/x;}
+// value noise 3D (hash lattice), smooth
+static inline float h3(int x,int y,int z){return hf((unsigned int)(x*73856093)^(unsigned int)(y*19349663)^(unsigned int)(z*83492791));}
+static float vnoise(f3 p){
+  float fx=floor(p.x),fy=floor(p.y),fz=floor(p.z);int ix=(int)fx,iy=(int)fy,iz=(int)fz;
+  float x=p.x-fx,y=p.y-fy,z=p.z-fz;x=x*x*x*(x*(x*6-15)+10);y=y*y*y*(y*(y*6-15)+10);z=z*z*z*(z*(z*6-15)+10);
+  float a=mixf(mixf(h3(ix,iy,iz),h3(ix+1,iy,iz),x),mixf(h3(ix,iy+1,iz),h3(ix+1,iy+1,iz),x),y);
+  float b=mixf(mixf(h3(ix,iy,iz+1),h3(ix+1,iy,iz+1),x),mixf(h3(ix,iy+1,iz+1),h3(ix+1,iy+1,iz+1),x),y);
+  return mixf(a,b,z);
+}
+struct Cam { float p[3],r[3],u[3],f[3]; };

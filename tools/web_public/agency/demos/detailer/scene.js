@@ -1,68 +1,53 @@
-/* Glossworks demo: the 3D showroom car (made in code: an extruded side profile, a glass cabin, wheels, lights) on a glossy floor
-   under a light ring. Picks: paint colour; finish 'before' (dull, swirled) / 'after' (ceramic: clear coat, mirror reflections). */
-import { mountStage, lights } from '../stage.js';
-import { RoomEnvironment } from '../../../olympus/three-addons/RoomEnvironment.js';
+/* Glossworks demo: rub the hood. Two of our own renders of one car (agency/demos_art/detailer.py): dull and swirled underneath, corrected and
+   coated on top; the finger paints a soft mask that lets the polished one through. Loaded by lazy3d.js after first paint. */
+const D = document, pct = D.getElementById('pct'), note = D.querySelector('[data-note-for="finish"]');
+const picks = () => window.DEMO_PICKS || {};
+const pair = p => Promise.all([window.demoPic(p + '_before.webp'), window.demoPic(p + '_after.webp')]);
+let dull, shine, last = null, sweep = null, done = false, W = 1, H = 1, dirty = true;
+const mask = D.createElement('canvas'), mc = mask.getContext('2d', { willReadFrequently: true });
+const top = D.createElement('canvas'), tc = top.getContext('2d');
+mask.width = 192; mask.height = 240;                               // a small mask: soft edges, cheap to read
+const cells = new Uint8Array(12 * 15); let hit = 0;
 
-const PAINT = { black: 0x15171b, white: 0xe6e9ec, red: 0xa3121a, blue: 0x1a3566 };
+function reset(full) { mc.clearRect(0, 0, 192, 240); if (full) { mc.fillStyle = '#fff'; mc.fillRect(0, 0, 192, 240); } cells.fill(full ? 1 : 0); hit = full ? cells.length : 0; done = !!full; last = null; dirty = true; meter(); }
+function meter() { const hood = 12 * 9, n = Math.min(1, Math.max(0, hit - (done ? 0 : 0)) / hood); pct.textContent = Math.round((done ? 1 : n) * 100) + '%'; }
+function dab(x, y, r) {
+  const X = x * 192, Y = y * 240, g = mc.createRadialGradient(X, Y, 0, X, Y, r); g.addColorStop(0, 'rgba(255,255,255,.75)'); g.addColorStop(.55, 'rgba(255,255,255,.45)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+  mc.fillStyle = g; mc.fillRect(X - r, Y - r, r * 2, r * 2); dirty = true;
+  for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const a = Math.floor(x * 12 + i * .8), b = Math.floor(y * 15 + j * .8); if (a >= 0 && a < 12 && b >= 6 && b < 15 && !cells[b * 12 + a]) { cells[b * 12 + a] = 1; hit++; } }
+}
+function stroke(x, y, r = 31) { if (!last) last = [x, y]; const d = Math.hypot((x - last[0]) * 192, (y - last[1]) * 240), n = Math.max(1, Math.ceil(d / 6)); for (let i = 1; i <= n; i++) dab(last[0] + (x - last[0]) * i / n, last[1] + (y - last[1]) * i / n, r); last = [x, y]; meter(); }
 
-mountStage({
-  host: '#stage', shadows: true, exposure: 1.0, spin: .3,
-  view: { yaw: .9, pitch: .22, dist: 8.2, target: [0, .65, 0], minPitch: .05, maxPitch: .9 },
-  build(api) {
-    const { THREE, scene, renderer } = api;
-    const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture; pm.dispose();
-    lights(api, { hemi: .35, key: 1.8, keyPos: [3, 8, 4], shadow: true });
-    const back = new THREE.DirectionalLight(0xbfe9ff, 2.2); back.position.set(-6, 3, -5); scene.add(back);
-
-    // the floor: dark, glossy; the light ring above
-    const floor = new THREE.Mesh(new THREE.CircleGeometry(9, 64), new THREE.MeshStandardMaterial({ color: 0x15191f, roughness: .75, metalness: 0, envMapIntensity: .15 }));
-    floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(3.2, .04, 8, 96), new THREE.MeshBasicMaterial({ color: 0xbfe9ff })); ring.rotation.x = Math.PI / 2; ring.position.y = 4.2; scene.add(ring);
-    const disc = new THREE.Mesh(new THREE.RingGeometry(2.9, 3.05, 96), new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: .35 })); disc.rotation.x = -Math.PI / 2; disc.position.y = .005; scene.add(disc);
-
-    const car = new THREE.Group(); scene.add(car);
-    const paint = new THREE.MeshPhysicalMaterial({ color: PAINT.black, metalness: .5, roughness: .15, clearcoat: 1, clearcoatRoughness: .04 });
-    // body: the side profile (front = +x) with two wheel arches, extruded across the width with rounded edges
-    // the body: the side profile (front = +x), the bottom edge walks round the two wheel arches
-    const b = new THREE.Shape(); b.moveTo(2.2, .32); b.lineTo(2.3, .5); b.quadraticCurveTo(2.33, .7, 2.05, .74); b.quadraticCurveTo(1.6, .8, 1.1, .9); b.lineTo(-1.6, .94); b.quadraticCurveTo(-2.2, .95, -2.26, .74); b.lineTo(-2.22, .4); b.lineTo(-2.1, .32);
-    b.lineTo(-1.85, .32); b.lineTo(-1.85, .4); b.absarc(-1.35, .4, .5, Math.PI, 0, true); b.lineTo(-.85, .32);
-    b.lineTo(.85, .32); b.lineTo(.85, .4); b.absarc(1.35, .4, .5, Math.PI, 0, true); b.lineTo(1.85, .32); b.closePath();
-    const W = 1.7, bodyG = new THREE.ExtrudeGeometry(b, { depth: W, bevelEnabled: true, bevelThickness: .14, bevelSize: .1, bevelSegments: 5, curveSegments: 18 });
-    bodyG.translate(0, 0, -W / 2);
-    const body = new THREE.Mesh(bodyG, paint); body.castShadow = true; car.add(body);
-    // the glass cabin
-    const c = new THREE.Shape(); c.moveTo(1.12, .88); c.quadraticCurveTo(.55, 1.34, .1, 1.4); c.lineTo(-.85, 1.4); c.quadraticCurveTo(-1.3, 1.36, -1.62, .92); c.closePath();
-    const CW = 1.42, cabG = new THREE.ExtrudeGeometry(c, { depth: CW, bevelEnabled: true, bevelThickness: .1, bevelSize: .08, bevelSegments: 4, curveSegments: 12 });
-    cabG.translate(0, 0, -CW / 2);
-    const glass = new THREE.MeshPhysicalMaterial({ color: 0x0b1016, metalness: .2, roughness: .05, clearcoat: 1 });
-    const cab = new THREE.Mesh(cabG, glass); cab.castShadow = true; car.add(cab);
-    // the roof panel in paint over the glass
-    const roof = new THREE.Mesh(new THREE.BoxGeometry(1.0, .04, CW - .1), paint); roof.position.set(-.35, 1.5, 0); car.add(roof);
-    // wheels
-    const tyre = new THREE.MeshStandardMaterial({ color: 0x0b0b0c, roughness: .9 }), rim = new THREE.MeshStandardMaterial({ color: 0xc9ced6, metalness: 1, roughness: .2 });
-    const wheels = [];
-    for (const x of [-1.35, 1.35]) for (const z of [-1, 1]) {
-      const w = new THREE.Group(); w.position.set(x, .4, z * (W / 2 + .06));
-      const t = new THREE.Mesh(new THREE.CylinderGeometry(.4, .4, .28, 32), tyre); t.rotation.x = Math.PI / 2; w.add(t);
-      const r = new THREE.Mesh(new THREE.CylinderGeometry(.27, .27, .3, 24), rim); r.rotation.x = Math.PI / 2; w.add(r);
-      for (let i = 0; i < 5; i++) { const sp = new THREE.Mesh(new THREE.BoxGeometry(.06, .46, .04), rim); sp.rotation.z = i * Math.PI * 2 / 5; sp.position.z = z * .16; w.add(sp); }
-      w.traverse(o => { if (o.isMesh) o.castShadow = true; }); car.add(w); wheels.push(w);
+const art = window.demoArt({
+  free: false,
+  ready: pair(picks().paint || 'red').then(a => { [dull, shine] = a; }),
+  size(w, h, k) { W = w; H = h; top.width = Math.round(w * k); top.height = Math.round(h * k); dirty = true; },
+  drag(x, y, phase) {
+    if (phase === 'up') { last = null; if (!done && hit > 12 * 9 * .82) finish(); return; }
+    if (phase === 'down') { sweep = null; last = null; if (done) { choose('touch'); reset(false); } }
+    stroke(x, y);
+  },
+  draw(c, w, h, t, dt, api) {
+    if (sweep) {                                                   // the machine's own pass: to teach the gesture, or to finish the job
+      sweep.t = Math.min(1, sweep.t + dt / sweep.s); const k = sweep.t, e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; sweep.at(e);
+      if (k >= 1) { const s = sweep; sweep = null; last = null; if (s.end) s.end(); }
     }
-    // lights
-    const head = new THREE.MeshStandardMaterial({ color: 0xe8f6ff, emissive: 0xdff3ff, emissiveIntensity: 2 });
-    const tail = new THREE.MeshStandardMaterial({ color: 0x8a0c12, emissive: 0xff2a2a, emissiveIntensity: 1.6 });
-    for (const z of [-.55, .55]) { const h = new THREE.Mesh(new THREE.BoxGeometry(.08, .1, .42), head); h.position.set(2.27, .68, z); car.add(h);
-      const t = new THREE.Mesh(new THREE.BoxGeometry(.06, .09, .46), tail); t.position.set(-2.33, .76, z); car.add(t); }
-    const grille = new THREE.Mesh(new THREE.BoxGeometry(.06, .16, .9), new THREE.MeshStandardMaterial({ color: 0x0a0a0a, roughness: .4 })); grille.position.set(2.33, .5, 0); car.add(grille);
-    for (const z of [-1, 1]) { const m = new THREE.Mesh(new THREE.BoxGeometry(.2, .1, .14), paint); m.position.set(.85, 1.0, z * (CW / 2 + .12)); car.add(m); }
-
-    function setFinish(f) {
-      const before = f === 'before';
-      paint.roughness = before ? .55 : .12; paint.clearcoat = before ? 0 : 1; paint.metalness = before ? .2 : .55;
-      paint.envMapIntensity = before ? .35 : 1.2; paint.needsUpdate = true; api.dirty(); api.kick && api.kick();
-    }
-    function setPaint(id) { paint.color.setHex(PAINT[id] || PAINT.black); api.dirty(); api.kick && api.kick(); }
-    const P = window.DEMO_PICKS || {}; setPaint(P.paint || 'red'); setFinish(P.finish || 'after');
-    window.addEventListener('demo:pick', e => { const d = e.detail || {}; if (d.group === 'paint') setPaint(d.value); if (d.group === 'finish') setFinish(d.value); });
+    if (dirty) { tc.globalCompositeOperation = 'copy'; tc.imageSmoothingQuality = 'high'; tc.drawImage(mask, 0, 0, top.width, top.height); tc.globalCompositeOperation = 'source-in'; tc.drawImage(shine, 0, 0, top.width, top.height); dirty = false; }
+    c.drawImage(dull, 0, 0, w, h); c.drawImage(top, 0, 0, w, h);
+    return !!sweep;
   },
 });
+function choose(v) { D.querySelectorAll('[data-group="finish"] .pick').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.value === v))); picks().finish = v; }
+function finish() {
+  const end = () => { reset(true); choose('after'); if (note) note.textContent = 'That took you ten seconds. On a real car it takes us four hours. Book the bay.'; };
+  if (!art || art.reduce) { end(); if (art) art.kick(); return; }
+  sweep = { t: 0, s: .7, at: e => { const y = 1.1 - 1.2 * e; for (let x = 0; x <= 1; x += .12) dab(x, y, 46); }, end }; art.kick();
+}
+function hint() { if (!art || art.reduce || !art.auto) return; sweep = { t: 0, s: 1.25, at: e => stroke(.16 + .70 * e, .74 - .17 * Math.sin(e * 3.14159) + .06 * e, 29) }; art.kick(); }
+window.addEventListener('demo3d', () => { if (hit === 0 && picks().finish === 'touch') hint(); }, { once: true });
+window.addEventListener('demo:pick', e => {
+  const d = e.detail || {}; if (!art) return;
+  if (d.group === 'finish') { sweep = null; if (d.value === 'after') { finishFrom(); } else { reset(false); if (d.value === 'touch') hint(); } art.kick(); }
+  if (d.group === 'paint') pair(d.value).then(a => { if (picks().paint !== d.value) return; [dull, shine] = a; dirty = true; art.kick(); }, () => {});
+});
+function finishFrom() { if (art.reduce) { reset(true); return; } sweep = { t: 0, s: .8, at: e => { const y = 1.1 - 1.2 * e; for (let x = 0; x <= 1; x += .12) dab(x, y, 46); }, end: () => reset(true) }; }

@@ -35,3 +35,6 @@ h1 b{color:inherit}
 @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes ring{0%,80%,100%{transform:rotate(0)}84%{transform:rotate(14deg)}88%{transform:rotate(-12deg)}92%{transform:rotate(8deg)}96%{transform:rotate(-4deg)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.hero{transform:none}}
+
+/* 2026-12-24 (t-bots): a losing close never wears the green icon; a problem that already fixed itself is grey */
+.ic.down { background: #ff6b81; transform: scaleY(-1); } .ic.over { background: #8b939d; }

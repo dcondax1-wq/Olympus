@@ -743,10 +743,11 @@ function drawPage(g, R, t, v) {
     for (let i = i0; i < i1; i++) {
       const k = L.toks[i];
       let a = 0, c = '';
-      if (k.k === 'n' && k.done) { const age = t - k.read, b = age < 0.32 ? 3 * (1 - age / 0.32) : 0; g.globalAlpha = fa * (0.3 + 0.65 * clamp(1 - age / 2.4, 0, 1)); g.strokeStyle = col; g.lineWidth = age < 2.4 ? 1.2 : 1; g.strokeRect(k.x - 2.5 - b, k.y + 1 - b, k.w + 5 + 2 * b, k.h - 1.5 + 2 * b); g.lineWidth = 1; continue; }
+      if (k.k === 'n' && k.done) { const age = t - k.read, b = age < 0.32 ? 3 * (1 - age / 0.32) : 0; g.globalAlpha = fa * ((CALM ? 0.14 : 0.3) + 0.65 * clamp(1 - age / 2.4, 0, 1)); g.strokeStyle = col; g.lineWidth = age < 2.4 ? 1.2 : 1; g.strokeRect(k.x - 2.5 - b, k.y + 1 - b, k.w + 5 + 2 * b, k.h - 1.5 + 2 * b); g.lineWidth = 1; continue; }
+      if (CALM && k.k !== 'n') continue;            // team-1225: a box = a figure it read, nothing else
       if (k.k === 'd' && k.done) { a = 0.3; c = col; }
       else if (k.box && k.done && t - k.read < 2.3) { a = 0.9 * (1 - (t - k.read) / 2.3); c = k.c === 'pink' ? col : p.blue; }
-      if (t - k.touch < 0.9) { const at = 0.95 * (1 - (t - k.touch) / 0.9); if (at > a) { a = at; c = p.blue; } }
+      if (!CALM && t - k.touch < 0.9) { const at = 0.95 * (1 - (t - k.touch) / 0.9); if (at > a) { a = at; c = p.blue; } }
       if (a > 0.02) { g.globalAlpha = fa * a; g.strokeStyle = c; g.strokeRect(k.x - 1.5, k.y + 1.5, k.w + 3, k.h - 2.5); }
     }
     g.globalAlpha = fa;
@@ -787,7 +788,7 @@ function drawPage(g, R, t, v) {
   for (const q of R.pops) {
     const k = L.toks[q.a], age = t - q.t;
     const w = g.measureText(q.l).width + 18 * R.fs, h = (R.framed ? 21 : 27) * R.fs;
-    const x = clamp(k.x - 6, R.docX, R.docX + R.docW - w), y = k.y - h - 6;
+    const x = clamp(k.x - 6, R.docX, R.docX + R.docW - w), y = k.y - h - 6 < v + (R.framed ? R.titleH : 0) + 3 ? k.y + k.h + 6 : k.y - h - 6;   // never cut by the page's top edge
     const u = clamp(age / 0.3, 0, 1), sc = REDUCE ? 1 : Math.max(0.05, 1 + 2.70158 * Math.pow(u - 1, 3) + 1.70158 * Math.pow(u - 1, 2));
     const al = age > 3.25 ? clamp(1 - (age - 3.25) / 0.35, 0, 1) : 1;
     g.save();
@@ -798,6 +799,7 @@ function drawPage(g, R, t, v) {
     g.shadowBlur = 0; g.lineWidth = 1.6; g.strokeStyle = col; g.stroke(); g.lineWidth = 1;
     g.fillStyle = col; g.fillText(q.l, -w / 2 + 9 * R.fs, h / 2 - (R.framed ? 6 : 8) * R.fs);
     g.restore();
+    if (CALM) continue;
     g.globalAlpha = R.fade * al * 0.9; g.strokeStyle = col; g.lineWidth = 1;
     g.beginPath(); g.moveTo(R.bx + Math.cos(R.ang) * 14 * R.s, R.by + Math.sin(R.ang) * 14 * R.s); g.lineTo(x + w * 0.5, y + h); g.stroke();
   }
@@ -807,7 +809,7 @@ function drawPage(g, R, t, v) {
 
 function drawWeb(g, R, t) {
   const L = R.L, p = S.pal, gold = R.sp === 'weaver';
-  if (!R.web.length) return;
+  if (!R.web.length || (CALM && !gold)) return;          // team-1225: silk only where it is the point (the Weaver's own curve)
   g.strokeStyle = gold ? p.gold : p[R.spec.col];
   for (const w of R.web) {
     const a = L.toks[w.a], b = L.toks[w.b];
@@ -844,6 +846,7 @@ function chipX(R, k, w) {
 }
 
 function threads(g, R, t) {
+  if (CALM) return;                    // team-1225: no loose lines across the words
   const L = R.L, p = S.pal, s = R.s, col = p[R.spec.col];
   const tailX = R.bx - Math.cos(R.ang) * 24 * s, tailY = R.by - Math.sin(R.ang) * 24 * s;
   g.strokeStyle = col; g.lineWidth = 1;
@@ -1380,19 +1383,21 @@ function drawCatch(g, t) {
     let txt = txt0; while (txt.length > 12 && g.measureText(txt).width + 16 > maxW) txt = txt.slice(0, -2);
     if (txt !== txt0) txt = txt.trim() + '\u2026';
     const E = OB.rect || COL.nodes[COL.entry] || { x: 30, y: S.H - 60 };
-    const u = clamp((age - 2.7) / 0.9, 0, 1), e = u * u * (3 - 2 * u);
+    const u = clamp((age - 2.7) / 0.9, 0, 1), e = CALM ? 0 : u * u * (3 - 2 * u);   // calm: it fades where it is
+    if (CALM && u > 0.5) return;
     const x = cx + (E.x - cx) * e, y = cy + (E.y - cy) * e - Math.sin(Math.PI * e) * 90, sc = 1 - e * 0.75;
     const pop = Math.min(1, (age - 0.5) / 0.25);
-    g.save(); g.translate(x, y); g.scale(sc * (0.6 + 0.4 * pop), sc * (0.6 + 0.4 * pop));
+    g.save(); if (CALM) { g.globalAlpha = Math.min(pop, 1 - u * 2); g.translate(x, y); } else { g.translate(x, y); g.scale(sc * (0.6 + 0.4 * pop), sc * (0.6 + 0.4 * pop)); }
     const tw = g.measureText(txt).width + 18, hh = fs + 12;
     if (!CALM) { g.shadowColor = col; g.shadowBlur = 22; } rr(g, -tw / 2, -hh / 2, tw, hh, hh / 2); g.fillStyle = p.card; g.fill();
     g.shadowBlur = 0; g.lineWidth = 1.6; g.strokeStyle = col; g.stroke();
     g.fillStyle = p.head; g.textBaseline = 'middle'; g.fillText(txt, -tw / 2 + 9, 0.5);
-    if (F.c.why && u === 0) {
-      const why = String(F.c.why).slice(0, 60);
+    if (F.c.why && (u === 0 || CALM)) {
       g.font = `500 ${fs * 0.85}px ${SANS}`;
+      const full = String(F.c.why); let why = full; while (why.length > 12 && g.measureText(why).width + 14 > maxW) why = why.slice(0, -2);
+      if (why !== full) why = why.trim() + '\u2026';
       const ww = g.measureText(why).width + 14, wh = fs * 0.85 + 9;
-      rr(g, -ww / 2, hh / 2 + 5, ww, wh, wh / 2); g.fillStyle = p.card; g.fill(); g.lineWidth = 1; g.strokeStyle = col; g.globalAlpha = 0.6; g.stroke(); g.globalAlpha = 1;
+      rr(g, -ww / 2, hh / 2 + 5, ww, wh, wh / 2); g.fillStyle = p.card; g.fill(); g.lineWidth = 1; g.strokeStyle = col; g.stroke();
       g.fillStyle = p.head; g.textAlign = 'center'; g.fillText(why, 0, hh / 2 + 5 + wh / 2 + 0.5); g.textAlign = 'left';
     }
     g.textBaseline = 'alphabetic'; g.restore();
@@ -1692,6 +1697,9 @@ function wire() {
   $('crLive').addEventListener('click', () => { if (S.focus >= 0) S.R[S.focus].live = true; S.run = true; hud(true); });
   $('crJump').addEventListener('click', jump);
   $('crHiveB').addEventListener('click', () => setMode(-1));
+  $('crMoreB').addEventListener('click', () => {                    // team-1225: the extras fold away; the wall never moves under them
+    const on = D.body.classList.toggle('cr-open'); $('crMoreB').setAttribute('aria-expanded', String(on)); $('crMoreB').firstElementChild.textContent = on ? 'Less' : 'More';
+  });
   $('crAsk').addEventListener('click', openAsk);
   $('crAsk2').addEventListener('click', openAsk);
   $('crReplay').addEventListener('click', tlStart);
@@ -1758,10 +1766,17 @@ function wire() {
   cv.addEventListener('pointerup', up);
   cv.addEventListener('pointercancel', () => { S.drag = null; for (const R of S.R) R.drag = null; });
   let rz = 0;
-  WIN.addEventListener('resize', () => {
+  const refit = () => {
     clearTimeout(rz);
     rz = setTimeout(() => { if (!S.R.length) return; setMode(S.focus); if (S.focus >= 0) return; for (const R of S.R) relayout(R); }, 160);
-  });
+  };
+  WIN.addEventListener('resize', refit);
+  if (WIN.ResizeObserver) {             // the controls grow when a file lands (the sentence, the stone): the pages end above them again
+    const hudEl = $('crHud'); let hh = 0;
+    let ht = 0;
+    const fit = () => { const h = hudEl.offsetHeight; if (D.body.classList.contains('cr-open') || S.focus >= 0 || Math.abs(h - hh) < 3) return; hh = h; refit(); };
+    new ResizeObserver(() => { clearTimeout(ht); ht = setTimeout(fit, 320); }).observe(hudEl);      // after the fold has finished moving
+  }
   new MutationObserver(() => { S.pal = palette(); queenText(); for (const R of S.R) if (R.L) { R.L.bmp = null; if (visibleWall(R)) paint(R.L, R); } if (S.still) render(nowS()); })
     .observe(D.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 }
@@ -1964,7 +1979,9 @@ async function start() {
     }
     if (t - (S.qT || 0) > 30) { S.qT = t; queenText(); }
     hud();
-    if (!covered()) render(t);                          // the Obsidian sheet / the 3D web cover the wall: no paint under them
+    /* calm: a wall at rest is painted 30 times a second; under a finger, while it slides and in fx mode every frame */
+    const busy = !CALM || S.drag || S.wallX !== S.wall || S.tl;
+    if (busy || t - (S.paintT || 0) > 0.03) { S.paintT = t; if (!covered()) render(t); }                          // the Obsidian sheet / the 3D web cover the wall: no paint under them
     obFrame(t, dt);
     HUB.frames++;
     if (HUB.frames > 2) HUB.ready = true;

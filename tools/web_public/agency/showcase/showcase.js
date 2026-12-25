@@ -11,8 +11,9 @@
   var B = null;
   var st = w.__showcase = { brand: false, demos: 0, offers: 0, three: 'waiting', why: '', form: '' };
 
-  var DEF_DEMOS = [['restaurant', 'Restaurant', '#ff8a5c'], ['salon', 'Salon / barber', '#ff5ca8'], ['home-services', 'Plumber / HVAC', '#5cc8ff'], ['dentist', 'Dentist', '#7cffd1'],
-    ['gym', 'Gym / coach', '#5cbeff'], ['real-estate', 'Real estate', '#b49cff'], ['landscaping', 'Landscaping', '#8dff7c'], ['auto', 'Auto shop', '#ff6b6b']];
+  var DEF_DEMOS = [['restaurant', 'Restaurant', '#ff8a5c'], ['roofer', 'Roofer / contractor', '#5cc8ff'], ['detailer', 'Car detailer', '#ff6b6b'], ['estate', 'Real estate / venue', '#b79bff']];
+  var DOES = { restaurant: 'Carry the lantern over dinner, then book a table.', roofer: 'Drag the storm off the roof, then book a check.', detailer: 'Rub the paint to a shine, then book a bay.',
+    estate: 'Walk through a flat room by room.', shed: 'Build a shed and watch its price.' };
   function demos() {
     var list = B && B.demos instanceof Array ? B.demos : DEF_DEMOS.map(function (x) { return { slug: x[0], label: x[1], color: x[2] }; });
     return list.filter(function (x) { return x && /^[a-z0-9-]+$/.test(String(x.slug || '')) && x.label; });
@@ -69,7 +70,7 @@
     var box = $('#demoList'); box.textContent = '';
     demos().forEach(function (x) {
       var a = el('a', 'card case'); a.href = demoHref(x.slug); a.style.borderColor = 'color-mix(in srgb,' + x.color + ' 40%, transparent)';
-      a.appendChild(el('span', 'kind', 'Live demo')); a.appendChild(el('h3', '', x.label)); a.appendChild(el('p', '', 'Open it on your phone: menu, booking, map, reviews.'));
+      a.appendChild(el('span', 'kind', 'Live demo')); a.appendChild(el('h3', '', x.label)); a.appendChild(el('p', '', DOES[x.slug] || 'Open it on your phone: call, booking, map.'));
       box.appendChild(a);
     });
     st.demos = box.children.length;

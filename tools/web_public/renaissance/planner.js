@@ -10,17 +10,18 @@
  * calendar), his Money savings goals (fincore.js). Writes: only this phone's storage (planui.js). No sample data anywhere. */
 import * as C from './plancore.js?v=6';
 import * as F from './fincore.js?v=1';
-import { A, h, $, clear, now, load, save, backup, commit, snap, btn, iconBtn, field, select, seg, sheet, closeSheet, closeAll, toast, icon, ico, quickAdd, savedEl, savedNote, localEpoch, openTask, publishToday,
-  wcPanel, wcBtn, wcEmpty, textSheet } from './planui.js?v=7';
-import { renderCal, openEvent, openItem } from './plancal.js?v=8';
-import { renderProjects, openGoal, openProject } from './plangoal.js?v=7';
-import { renderFocus, renderHabits, renderReview, tick, focusTask } from './planlife.js?v=7';
-import { renderWeekly, addWeeklyGoal, editPriorities, addWin, addWaiting, addTaskSheet, editWin, editWaiting } from './wcweek.js?v=6';
-import { renderDaily } from './wcday.js?v=6';
+import { A, h, $, clear, now, load, save, backup, commit, snap, btn, iconBtn, field, select, seg, sheet, closeSheet, closeAll, toast, icon, ico, quickAdd, savedEl, savedNote, localEpoch, openTask, publishToday, undoLast, undoTop,
+  wcPanel, wcBtn, wcEmpty, textSheet } from './planui.js?v=8';
+import { renderCal, openEvent, openItem } from './plancal.js?v=9';
+import { renderProjects, openGoal, openProject } from './plangoal.js?v=8';
+import { renderFocus, renderHabits, renderReview, tick, focusTask } from './planlife.js?v=8';
+import { renderWeekly, addWeeklyGoal, editPriorities, addWin, addWaiting, addTaskSheet, editWin, editWaiting } from './wcweek.js?v=7';
+import { renderDaily } from './wcday.js?v=7';
+import { gestures, arm } from './wcgest.js?v=1';
 
 /* ------------------------------------------------------------------ routes */
 const MAIN = {
-  daily: { title: 'Today', sub: '' }, weekly: { title: 'This week', sub: '' }, tasks: { title: 'Later', sub: 'Upcoming, inbox, waiting and someday' },
+  daily: { title: 'Today', sub: '' }, weekly: { title: 'This week', sub: '' }, tasks: { title: 'Later', sub: 'Everything not for today' },
   goals: { title: 'Goals', sub: 'What the days and weeks add up to' }, more: { title: 'More', sub: 'Calendar, projects, habits, money, notes, settings' },
 };
 const FOCUSDAY = { title: 'Day blocks', sub: '' };
@@ -65,6 +66,7 @@ export function go(k, params) {
   if (location.hash !== want) { try { history.replaceState(null, '', want); } catch (e) { location.hash = want; } }
   render(); window.scrollTo({ top: 0, behavior: 'instant' });
   const fab = $('wcAdd'); if (fab) fab.classList.remove('away');
+  const ub = $('wcUndo'); if (ub) ub.classList.remove('away');
 }
 A.go = go;
 
@@ -72,7 +74,7 @@ A.go = go;
 const MODS = {}, LOADED = {};
 /* plain quoted URLs, so tools/bump_versions.py bumps them together with the static imports of the same files (wcmore.js / wcgoals.js import
    './wctasks.js?v=N'): ONE tag per module, else a phone keeps an old copy or loads a second one (night 12-17) */
-const MOD_URL = { 'wctasks.js': './wctasks.js?v=5', 'wcgoals.js': './wcgoals.js?v=5', 'wcmore.js': './wcmore.js?v=6' };
+const MOD_URL = { 'wctasks.js': './wctasks.js?v=6', 'wcgoals.js': './wcgoals.js?v=6', 'wcmore.js': './wcmore.js?v=7' };
 function mod(name) {
   if (!MODS[name]) MODS[name] = import(MOD_URL[name]).then((m) => { LOADED[name] = m; return m; }).catch((e) => { LOADED[name] = null; console.warn('Planner: ' + name + ' did not load', e); return null; });
   return MODS[name];
@@ -135,6 +137,7 @@ function navInd(still) {
   if (!glide) { ind.classList.add('on'); requestAnimationFrame(() => requestAnimationFrame(() => ind.classList.add('glide'))); }
 }
 function render() {
+  if (A.drag) { A.drag.late = true; return; }   // never redraw under his thumb: the drop draws
   head();
   const root = $('view'), y = window.scrollY; clear(root);
   root.classList.toggle('wc-dense', A.route === 'weekly' || A.route === 'daily');   // a hook for Today / Week (rows are 48 px everywhere since night 12-17)
@@ -152,6 +155,7 @@ function render() {
     console.error(e); clear(root);
     root.appendChild(wcEmpty('This part could not be drawn: ' + (e && e.message ? e.message : 'error') + '. Your entries are safe on this phone.', 'Back to Today', () => go('daily')));
   }
+  arm(root);
   head();   // a lazily loaded department may name itself
   const sv = $('wcSaved'); if (sv) savedNote(sv); else root.appendChild(savedEl());   // the page's one "Saved on this phone" note, under the view
   window.scrollTo({ top: y, behavior: 'instant' });
@@ -276,11 +280,14 @@ function boot() {
   if (location.hash !== hashOf(r.route, r.sub)) { try { history.replaceState(null, '', hashOf(r.route, r.sub)); } catch (e) { /* file:// */ } }
   $('wcSearch').addEventListener('click', openSearch);
   $('wcAdd').addEventListener('click', openCreate);
+  const und = $('wcUndo'); A.onUndo = (x) => { und.hidden = !x; und.setAttribute('aria-label', x ? 'Undo: ' + x.label : 'Undo'); };
+  A.onUndo(undoTop()); und.addEventListener('click', () => { undoLast(); });
+  gestures($('view'));
   /* the Add button tucks away while he scrolls down (it never covers the row he is reaching for) and comes back when he scrolls back up a
      little, near the top, at the end of the page, or when it gets the keyboard focus. The anchor moves with the scroll in the current
      direction and the state flips only after 48 px down / 24 px up, so slow scrolling works too. */
   const fab = $('wcAdd'); let anchor = window.scrollY || 0;
-  const setAway = (on) => { if (fab.classList.contains('away') !== on) { fab.classList.toggle('away', on); } anchor = window.scrollY || 0; };
+  const setAway = (on) => { if (fab.classList.contains('away') !== on) { fab.classList.toggle('away', on); $('wcUndo').classList.toggle('away', on); } anchor = window.scrollY || 0; };
   fab.addEventListener('focus', () => setAway(false));
   addEventListener('scroll', () => {
     const y = window.scrollY || 0, away = fab.classList.contains('away');
@@ -295,13 +302,15 @@ function boot() {
   addEventListener('hashchange', () => { const x = parse(location.hash); if (x.route !== A.route || x.sub !== A.sub) go(hashOf(x.route, x.sub).slice(1)); });
   addEventListener('ren:data', (e) => onLive(e.detail));
   if (window.REN && window.REN.last && window.REN.last.m) onLive(window.REN.last.m);
-  addEventListener('storage', (e) => { if (e.key === C.TASKS_KEY || e.key === C.KEY) { load(); render(); } });
+  /* one event per key, and another page writes two: read once both are there */
+  let stT = 0; addEventListener('storage', (e) => { if (e.key === C.TASKS_KEY || e.key === C.KEY) { clearTimeout(stT); stT = setTimeout(() => { load(); render(); }, 0); } });
   /* back from another page (JARVIS adds tasks here too): a page restored from the back-forward cache missed the storage events, so it
      reads the store again before he can change anything (a stale copy would otherwise be saved over what the other page wrote) */
   addEventListener('pageshow', (e) => { if (e.persisted) { load(); render(); } });
   render();
   /* the other departments warm up in the background once the landing page is drawn (they are small; no request leaves this site) */
   setTimeout(() => { mod('wctasks.js'); mod('wcgoals.js'); mod('wcmore.js'); }, 900);
+  getJSON('../pc_off.json').then((j) => { A.pcOff = j && Array.isArray(j.days) ? j.days : []; if (A.route === 'daily' && calm()) render(); });
   getJSON('../nq/news_week.json').then((j) => { A.econ = j; if (['weekly', 'daily'].includes(A.route) && calm()) render(); });
   setInterval(() => { try { tick(); } catch (e) { /* the focus module changed */ } }, 1000);
   setInterval(reminders, 20000);

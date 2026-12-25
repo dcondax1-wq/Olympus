@@ -32,7 +32,7 @@ a { color: inherit; }
 .pf-back svg { width: 22px; height: 22px; }
 .pf-title { margin: 0; flex: 1; font: 650 22px/1.2 var(--font); letter-spacing: -0.015em; }
 .thm-slot { display: flex; align-items: center; }
-.pf-honest { display: inline-flex; align-items: center; gap: 8px; margin: 2px 0 14px; padding: 6px 11px; border-radius: 999px; font-size: 12.5px; color: var(--ink-2);
+.pf-honest { display: inline-flex; align-items: center; gap: 8px; margin: 2px 0 14px; padding: 6px 11px; border-radius: 999px; font-size: 13px; color: var(--ink-2);
   box-shadow: inset 0 0 0 1px var(--line); }
 .pf-honest::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
 
@@ -44,7 +44,7 @@ a { color: inherit; }
 .card h2 { margin: 0 0 10px; font: 650 16px/1.3 var(--font); letter-spacing: -0.005em; }
 .card h2 small { font-weight: 500; color: var(--ink-3); font-size: 13px; margin-left: 6px; }
 .muted { color: var(--ink-2); }
-.tiny { color: var(--ink-3); font-size: 12.5px; }
+.tiny { color: var(--ink-3); font-size: 13px; }
 
 /* hero: one big number + the line */
 .pf-hero .lab { color: var(--ink-2); font-size: 13.5px; }
@@ -63,7 +63,7 @@ html[data-scheme="light"] .pf-chart .ln-p { filter: none; }
 .pf-chart .zero { stroke: var(--line-soft); stroke-width: 1; }
 .pf-chart .ax { fill: var(--ink-3); font: 500 11px var(--font); }
 .pf-chart .area { opacity: .9; }
-.pf-legend { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 8px; font-size: 12.5px; color: var(--ink-2); }
+.pf-legend { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 8px; font-size: 13px; color: var(--ink-2); }
 .pf-legend i { display: inline-block; width: 18px; height: 0; vertical-align: middle; margin-right: 6px; border-top: 2.4px solid var(--accent); }
 .pf-legend i.b { border-top: 1.6px dashed var(--bench); }
 .pf-empty { display: grid; place-items: center; height: 100%; text-align: center; color: var(--ink-3); font-size: 13.5px; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--line-soft); padding: 12px; }
@@ -84,8 +84,8 @@ html[data-scheme="light"] .pf-chart .ln-p { filter: none; }
 .idea .tk em { font-style: normal; color: var(--ink-3); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .idea .res { font: 650 17px/1.2 var(--font); text-align: right; white-space: nowrap; }
 .idea .res.pos { color: var(--pos); } .idea .res.neg { color: var(--neg); } .idea .res.pend { color: var(--ink-3); font-size: 13px; font-weight: 500; }
-.idea .meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12.5px; color: var(--ink-2); min-width: 0; }
-.idea .wt { text-align: right; font-size: 12.5px; color: var(--ink-2); white-space: nowrap; }
+.idea .meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 13px; color: var(--ink-2); min-width: 0; }
+.idea .wt { text-align: right; font-size: 13px; color: var(--ink-2); white-space: nowrap; }
 .chip { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 600; letter-spacing: .02em; box-shadow: inset 0 0 0 1px var(--line); color: var(--ink-2); white-space: nowrap; }
 .chip.long { color: var(--pos); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pos) 55%, transparent); }
 .chip.short { color: var(--neg); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--neg) 55%, transparent); }
@@ -109,9 +109,9 @@ html[data-scheme="light"] .pf-chart .ln-p { filter: none; }
 .rows li:first-child { border-top: 0; padding-top: 2px; }
 .rows li .r { text-align: right; white-space: nowrap; font-weight: 600; }
 .rows li .r.pos { color: var(--pos); } .rows li .r.neg { color: var(--neg); }
-.rows li .s { grid-column: 1 / -1; color: var(--ink-3); font-size: 12.5px; }
+.rows li .s { grid-column: 1 / -1; color: var(--ink-3); font-size: 13px; }
 .lessons { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 13.5px; color: var(--ink-2); }
-.pf-foot { margin: 18px 0 0; font-size: 12.5px; color: var(--ink-3); display: grid; gap: 6px; }
+.pf-foot { margin: 18px 0 0; font-size: 13px; color: var(--ink-3); display: grid; gap: 6px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 
 /* Spider Picks (owner 12-21): levels row, the 'not price-tested yet' tag, the spiders' own words in Watching, the smaller proof chart */
@@ -137,7 +137,7 @@ html[data-scheme="light"] .pf-chart .ln-p { filter: none; }
 .pf-chart .ln-p { filter: none; }
 .conv .bar i { box-shadow: none; }
 .tiny, .pf-legend, .idea .meta, .idea .wt, .conv, .ev li span, .kv div, .rows li .s, .pf-foot, .pf-stat span, .lv span { font-size: 13px; }
-.chip { font-size: 12.5px; }
+.chip { font-size: 13px; }
 .pf-chart .ax { font-size: 12px; }
 .idea .body h3 { font-size: 13px; letter-spacing: .03em; }
 #pfWatch li { gap: 4px 10px; padding: 12px 0; }
@@ -146,3 +146,10 @@ html[data-scheme="light"] .pf-chart .ln-p { filter: none; }
 #pfWatch li .q { font-size: 15.5px; line-height: 1.4; }
 #pfWatch li .s { line-height: 1.45; }
 .card h2 small { display: block; margin: 2px 0 0; }
+
+/* team wave 12-25: three thoughts, then one tap for the rest; proof, lab, records and lessons fold (payroad.css .mfold) */
+.rows.short > li:nth-child(n + 4) { display: none; }
+.pf-more { width: 100%; min-height: 44px; margin-top: 8px; border: 0; border-radius: 12px; background: var(--card-2); color: var(--accent); font: 600 15px/20px var(--font); }
+.pf-more:active { transform: scale(.98); }
+.card.mfold { padding: 0 16px; } .card.mfold[open] { padding-bottom: 16px; }
+.card.mfold > summary { min-height: 56px; } .card.mfold > summary h2 { margin: 0; } .card.mfold > summary .fv { font-size: 13px; color: var(--ink-2); opacity: 1; }

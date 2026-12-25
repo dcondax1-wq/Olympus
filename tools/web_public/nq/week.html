@@ -1,8 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme-own data-oc data-oc-area="trading">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="../renaissance/theme.js?v=3"></script><!-- light / dark + the frame before the first paint (t-feel 12-25) -->
 <title>NQ Week in Review</title>
 <meta name="description" content="Your week in plain words: $ and trades per account, every trade as a card with why it won or lost, setups the bots rejected, trades the backtest took that the account missed, what each bot waits for, the 7-day clock and payout progress, then a Grade.">
 <meta name="theme-color" content="#0f1012">
@@ -14,11 +15,12 @@
 <link rel="manifest" href="manifest.webmanifest">
 <!-- day-weekreview 2026-11-27: WEEK IN REVIEW, phone first, OLYMPUS NIGHT. Read only: week_review.json (tools/week_review.py, built in the site build).
      No account numbers, no keys; text only via textContent. The four weeks are selectable; every empty state says why it is empty. -->
-<link rel="stylesheet" href="week.css?v=3">
-<script src="../olympus/gate-nav.js?v=g31" defer></script><!-- olyorg: the way home (Home > group > page) + Go to; framed copies stay bare; no data-app: not the NQ app itself, so no "Main copy" chip -->
+<link rel="stylesheet" href="week.css?v=4">
+<script src="../olympus/gate-nav.js?v=g32" defer></script><!-- olyorg: the way home (Home > group > page) + Go to; framed copies stay bare; no data-app: not the NQ app itself, so no "Main copy" chip -->
 <!-- NQ Summit look (day-skin-trading 2026-12-15): the Summit skin, last, so this page matches the Trading tab (no outside address:
      Inter where the phone has it, else the system sans) -->
 <link rel="stylesheet" href="summit.css">
+<link rel="stylesheet" href="../renaissance/chrome.css?v=4">
 </head>
 <body>
 <main id="app" data-state="loading">
@@ -40,8 +42,8 @@
   <div id="gradeBox"></div>
   <p class="wk-foot">Read only: nothing on this page places, sizes or changes a trade. Built from the PC's public status feed, the bots' backtest twins and the audited trade days. Backtest $ are at the twin's size; "would have made" is hindsight.</p>
 </main>
-<script src="weekcore.js?v=3"></script>
-<script src="week.js?v=8"></script>
+<script src="weekcore.js?v=4"></script>
+<script src="week.js?v=9"></script>
 <script src="nqnav.js?v=7e6" defer></script>
 </body>
 </html>

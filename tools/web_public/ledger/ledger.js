@@ -15,6 +15,9 @@ const reduced = () => (O ? O.reduced() : !!(window.matchMedia && matchMedia('(pr
 function h(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; }
 const kids = (el, ...c) => { el.replaceChildren(...c.flat().filter(Boolean)); return el; };
 function sv(tag, attrs, text) { const e = document.createElementNS(SVGNS, tag); for (const k of Object.keys(attrs || {})) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = String(text); return e; }
+/* a card that starts folded; what he opened stays open while the page redraws */
+const OPEN = new Set();
+const foldCard = (title, val, ...c) => { const a = h('article', 'card foldc'), e = h('details', 'mfold'), s = h('summary'); a.setAttribute('data-oly-fx', 'glassSpecular'); s.append(h('h2', '', title)); if (val) s.append(h('span', 'fv', val)); e.append(s, ...c.flat().filter(Boolean)); e.open = OPEN.has(title); e.addEventListener('toggle', () => { if (e.open) OPEN.add(title); else OPEN.delete(title); }); a.append(e); return a; };
 const card = (title, ...c) => { const e = h('article', 'card'); e.setAttribute('data-oly-fx', 'glassSpecular'); if (title) e.append(h('h2', '', title)); e.append(...c.flat().filter(Boolean)); return e; };
 const sign = (x) => (x > 0.004 ? 'pos' : x < -0.004 ? 'neg' : 'dim');
 const kv = (rows) => { const ul = h('ul', 'kv'); for (const r of rows) { if (!r) continue; const li = h('li', r[3] || ''); li.append(h('span', 'k', r[0]), h('span', `v ${r[2] || ''}`, r[1])); ul.append(li); } return ul; };
@@ -100,12 +103,13 @@ function renderHero() {
   const nIn = m.list.filter((e) => !e.auto).length, k = t.kalshi;
   $('netNote').textContent = S.demo ? 'Example numbers: add your first entry to start your real ledger.' : `Payouts received + other income - costs${k.basis !== 'none' ? ` + your Kalshi result` : ''}. ${m.auto.length ? `${m.auto.length} filled from the site. ` : ''}${nIn} dated ${nIn === 1 ? 'entry' : 'entries'}.`;
   const mn = $('mNet'); mn.textContent = C.moneyS(t.month.net); mn.className = sign(t.month.net);
+  $('hero').dataset.evals = S.demo ? '' : String(m.list.filter((e) => e.kind === 'fee').length);   // realtotal.js: "n of all evals"
   $('beChip').textContent = beText(m.be);
   $('demo').hidden = !S.demo; $('demoBanner').hidden = !S.demo;
   const sc = S.scene;
   if (sc) {
     sc.set({ net: t.net });
-    $('coinNote').textContent = t.net > 0 ? `${sc.coins()} gold coins in the vault: 1 coin = $${sc.unit()}.` : 'No coins: the vault is empty while your net is at or below zero.';
+    $('coinNote').textContent = t.net > 0 ? `${sc.coins()} coins in the vault: 1 coin = $${sc.unit()}.` : 'No coins: the vault is empty while your net is at or below zero.';
   } else $('coinNote').textContent = '';
 }
 
@@ -126,7 +130,7 @@ function snapCard(m, t) {
 /** the Scoreboard (2026-11-13): the site's money/scoreboard.json (tools/money_scoreboard.py) = every money source in one place, read only, with ages */
 function scoreCard() {
   const v = SB.view(S.score, Date.now() / 1000), title = 'Every money source, in real $';
-  if (!v.ok) { const c = card(title, h('p', '', v.text)); c.id = 'score'; return c; }
+  if (!v.ok) { const c = foldCard(title, 'not here yet', h('p', '', v.text)); c.id = 'score'; return c; }
   const tile = (x) => { const d = h('div', 'snapt'); d.append(h('span', 'ag-cap', x.k), h('b', 'ag-money ' + x.cls, x.v), h('small', 'ag-cap', x.note)); return d; };
   const grid = h('div', 'snap'); grid.append(...v.tiles.map(tile));
   const src = h('ul', 'kv sbsrc');
@@ -137,7 +141,7 @@ function scoreCard() {
     li.append(k, val); src.append(li);
   }
   const notes = v.bySource.filter((r) => r[3]).map((r) => h('p', '', `${r[0]}: ${r[3]}`));
-  const c = card(title, h('p', 'strong', 'Only real cash counts here. Paper (practice) results and estimates are shown but not added in.'), grid,
+  const c = foldCard(title, '', h('p', 'strong', 'Only real cash counts here. Paper (practice) results and estimates are shown but not added in.'), grid,
     kv(v.rows), h('p', '', v.nextText),
     h('h3', '', 'By source (cash)'), kv(v.bySource.map((r) => [r[0], r[1], r[2]])), ...notes,
     v.paper.length ? h('h3', '', 'On paper (not cash)') : null, v.paper.length ? kv(v.paper) : null,
@@ -167,10 +171,10 @@ function overView() {
   else if (be.state === 'stalled') lines.push(`You still need ${C.money(be.deficit)}, and at the pace of your recent months (${C.moneyS(be.rate)} a month) you do not get there.`);
   else lines.push(`${C.money(be.deficit == null ? 0 : be.deficit)} still to pay back. There are not enough full months yet to give a pace.`);
   const rv = S.roadmap ? C.roadmapVsActual(m.list, S.roadmap, m.today) : null, planLines = rv ? planCheck(rv) : [];
-  out.push(card('Break-even tracker', h('p', 'strong', `${C.money(t.income + Math.max(0, t.kalshiAll))} back of ${C.money(t.costs)} spent (${pct0(paid)})`), bar, ...lines.map((x) => h('p', '', x)),
+  out.push(foldCard('Break-even tracker', `${pct0(paid)} back`, h('p', 'strong', `${C.money(t.income + Math.max(0, t.kalshiAll))} back of ${C.money(t.costs)} spent (${pct0(paid)})`), bar, ...lines.map((x) => h('p', '', x)),
     h('p', 'warn', be.early ? `Only ${be.monthsOfData} full month${be.monthsOfData === 1 ? '' : 's'} of data: treat this as a rough guess, not a forecast.` : 'A pace from the recent past, not a promise. Payouts come in lumps; one month can swing it.'), ...planLines));
   const mo = t.month;
-  out.push(card('This month', kv([['Income', C.money(mo.income), 'pos'], ['Costs', C.money(-mo.costs), 'neg'], k.basis !== 'none' ? ['Kalshi (bot days)', C.moneyS(mo.kalshi), sign(mo.kalshi)] : null, ['Net', C.moneyS(mo.net), sign(mo.net), 'tot'],
+  out.push(foldCard('This month', C.moneyS(mo.net), kv([['Income', C.money(mo.income), 'pos'], ['Costs', C.money(-mo.costs), 'neg'], k.basis !== 'none' ? ['Kalshi (bot days)', C.moneyS(mo.kalshi), sign(mo.kalshi)] : null, ['Net', C.moneyS(mo.net), sign(mo.net), 'tot'],
     m.burn > 0 ? ['Repeating costs a month', C.money(-m.burn), 'neg'] : null])));
   if (m.auto.length) {
     const ul = h('ul', 'list');
@@ -319,8 +323,8 @@ function listView() {
     li.append(b); ul.append(li);
   }
   const body = [fl];
-  if (S.demo) body.push(h('p', 'strong', 'These are example numbers, so there is nothing to edit. Tap the gold + to add your first real entry.'));
-  else if (!rows.length) body.push(h('p', '', st.entries.length ? 'Nothing under this filter.' : 'No entries yet. Tap the gold + to add one.'));
+  if (S.demo) body.push(h('p', 'strong', 'These are example numbers, so there is nothing to edit. Tap + to add your first real entry.'));
+  else if (!rows.length) body.push(h('p', '', st.entries.length ? 'Nothing under this filter.' : 'No entries yet. Tap + to add one.'));
   else body.push(ul);
   out.push(card('Your entries', ...body));
   const a = h('article', 'card'); a.setAttribute('data-oly-fx', 'glassSpecular'); a.append(h('h2', '', 'Your data'));

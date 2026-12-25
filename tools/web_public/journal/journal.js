@@ -46,7 +46,7 @@ function bars(ins) {
   items.forEach(([k, label, usd, n], i) => {
     const x = 12 + i * (w + gap), hh = Math.max(n ? 2 : 0, Math.abs(usd) * scale), y = usd >= 0 ? mid - hh : mid;
     svg.appendChild(sv('rect', { x, y, width: w, height: hh, rx: 3, fill: usd < 0 ? '#ff8a8a' : '#77db89', opacity: n ? 1 : 0.25 }));
-    svg.appendChild(sv('text', { x: x + w / 2, y: 70, 'text-anchor': 'middle', style: 'fill: var(--ag-soft, #d0d3d7)', 'font-size': 10.5 }, `${label} (${n})`));
+    svg.appendChild(sv('text', { x: x + w / 2, y: 70, 'text-anchor': 'middle', style: 'fill: var(--ag-soft, #d0d3d7)', 'font-size': 13 }, `${label.replace('Followed plan', 'Plan')} (${n})`));
   });
 }
 
@@ -59,6 +59,7 @@ function renderInsights() {
   { const I = ins.byRating.interfered, P = ins.byRating.plan, el = $('ifplan');   // AGORA: what discipline is worth, in dollars
     if (el) { const extra = I.n && P.n ? I.n * (P.avg - I.avg) : 0; el.hidden = !(extra > 0);
       if (extra > 0) el.textContent = `If every trade had gone like your plan trades, you would be ${K.plainMoney(extra)} richer.`; } }
+  $('bars').toggleAttribute('hidden', !ins.rated);   // no empty chart before the first rating
   $('progress').textContent = ins.rated === ins.n ? `All ${ins.n} trades rated. Nice.` : `${ins.rated} of ${ins.n} trades rated. Each one takes about 10 seconds.`;
   bars(ins);
   // moods
@@ -106,7 +107,7 @@ function tradeCard(t, i) {
   const rate = chipGroup('How did you trade it?', K.RATINGS, e.rating, (v) => { const nv = (S.store.entries[t.id]?.rating === v) ? null : v; set({ rating: nv }); mark(rate, nv); }, 'seg');
   const mood = chipGroup('How did you feel?', K.MOODS, e.mood, (v) => { const nv = (S.store.entries[t.id]?.mood === v) ? null : v; set({ mood: nv }); mark(mood, nv); }, 'chips');
   const row = h('div', 'noterow'), inp = document.createElement('input'), cnt = h('span', 'cnt', String(K.NOTE_MAX - (e.note || '').length));
-  inp.type = 'text'; inp.maxLength = K.NOTE_MAX; inp.value = e.note || ''; inp.placeholder = 'One line, if you like (140 characters)'; inp.setAttribute('aria-label', 'Note for this trade'); inp.autocomplete = 'off';
+  inp.type = 'text'; inp.maxLength = K.NOTE_MAX; inp.value = e.note || ''; inp.placeholder = 'A short note, if you like'; inp.setAttribute('aria-label', 'Note for this trade'); inp.autocomplete = 'off';
   let timer = 0;
   const commit = () => { clearTimeout(timer); if (K.cleanNote(inp.value) !== (S.store.entries[t.id]?.note || '')) set({ note: inp.value }); };
   inp.addEventListener('input', () => { cnt.textContent = String(K.NOTE_MAX - inp.value.length); clearTimeout(timer); timer = setTimeout(commit, 300); });
@@ -118,7 +119,9 @@ function tradeCard(t, i) {
 }
 function renderTrades() {
   const ul = $('tlist'); clear(ul); S.cards.clear();
-  S.trades.forEach((t, i) => ul.appendChild(tradeCard(t, i)));
+  S.trades.forEach((t, i) => { const li = tradeCard(t, i); if (i >= 3) li.classList.add('later'); ul.appendChild(li); });   // the 3 newest, the rest one tap away
+  const more = $('moreTrades'), n = S.trades.length;
+  if (more) { more.hidden = n <= 3 || ul.classList.contains('all'); more.textContent = `Show all ${n} trades`; more.onclick = () => { ul.classList.add('all'); more.hidden = true; }; }
 }
 
 // ------------------------------------------------------------------------------------------------ tools: export, Markdown, import, erase
@@ -240,7 +243,7 @@ async function main() {
   if (S.demo) $('trHint').textContent = 'DEMO: these are made-up trades so you can try the journal. The real ones appear here once the bot has trades to show. ' + $('trHint').textContent;
   // day-archive 2026-11-20: the site's trade list (odeon/trades.json) can stop days before today: say where it ends
   const upto = !S.demo && raw && typeof raw.upto === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.upto) ? raw.upto : null, oldDays = upto ? Math.floor((Date.now() - Date.parse(upto + 'T21:00:00Z')) / 86400000) : null;
-  if (oldDays != null && oldDays > 2) $('trHint').textContent = `As of ${new Date(upto + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })}: the site's trade list ends there (${oldDays} days ago). ` + $('trHint').textContent;
+  if (oldDays != null && oldDays > 2) $('trHint').textContent = `Trades up to ${new Date(upto + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })}. Newer ones are in Week in review. ` + $('trHint').textContent;
   try { const lite = !!(O && O.lite && O.lite()); if (O && O.mode) O.mode(lite); $('lite').hidden = !lite; } catch (_) { /* no tag */ }
   seedDemo();
   S.first = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);

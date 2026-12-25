@@ -112,11 +112,11 @@ check('a. whoOf(): Rapids = both Rapids (+ #3 when it exists), "Rapid #2", ATLAS
   check('b1. Rapids missing (market open): ONE nt_missing + ONE k7_unreachable finding (the same problem on both = one finding naming both), both bad (the bot light\'s own lost = armed, not in its list)',
     nm.length === 1 && nm[0].level === 'bad' && nm[0].who === BOTH && nm[0].text.startsWith(BOTH + ' cannot trade: they are armed') && nm[0].fix.includes('connect the logins of ' + BOTH)
     && k.length === 1 && k[0].level === 'bad' && k[0].who === BOTH && k[0].text.startsWith('7-day rule: ' + BOTH + ' have had no trade since Tue Dec 15')
-    && k[0].fix.includes('place 1 MNQ by hand on each before 4:05 PM ET today') && r.intent === 'fixit'
+    && k[0].fix.includes('ask Claude for the next click: they need the keep-alive trade before 4:05 PM ET today') && r.intent === 'fixit'
     && BL.model(BL.slim(post(MON10, { nt: { t: MON10, a: NT3 } })), MON10 - 180, MON10, OFF).lost.join() === 'rapid,rapid2', r.findings);
-  check('b1. the cause and the fix in plain words: Control Center > Connections, the Accounts tab, the light green in 15 min else BOTS_BACK.bat, 1 MNQ by hand before 4:05 PM ET today, MFFU\'s last day Tue Dec 22',
+  check('b1. the cause and the fix in plain words: Control Center > Connections, the Accounts tab, the light green in 15 min else BOTS_BACK.bat, ask Claude for the next click before 4:05 PM ET today, MFFU\'s last day Tue Dec 22',
     /^Rapid EOD 25K and Rapid EOD 25K #2 cannot trade: they are armed, but NinjaTrader does not list them/.test(r.text) && r.text.includes('Control Center > Connections')
-    && r.text.includes('Accounts tab') && r.text.includes('BOTS_BACK.bat') && r.text.includes('place 1 MNQ by hand on each before 4:05 PM ET today (MFFU\'s last day is Tue Dec 22)')
+    && r.text.includes('Accounts tab') && r.text.includes('BOTS_BACK.bat') && r.text.includes('ask Claude for the next click: they need the keep-alive trade before 4:05 PM ET today (MFFU\'s last day is Tue Dec 22)')
     && /\n1\. .*\n2\. .*\n3\. /.test(r.text) && r.text.includes('The bot itself is fine (Bot ON, 5/5 armed'), r.text);
   check('b1. $ at stake: 2 evals, $194.40 of fees (the owner\'s Rapid EOD 25K price $97.20 x 2, never the list price)', r.text.includes('At stake: 2 evals, $194.40 of fees') && !r.text.includes('$162'), r.text);
   check('b1. say = a short spoken copy (no $ or > symbols), from = the PC report age + "same checks as the bot light", links = Bots HQ + MFFU center (this site only)',
@@ -190,12 +190,12 @@ check('a. whoOf(): Rapids = both Rapids (+ #3 when it exists), "Rapid #2", ATLAS
 {
   const rows = k7({ ...FAR, rapid: '2026-12-15' }, { rapid: false });
   const r = await ask(world(TUE11, post(TUE11, { k7rows: rows })), 'check the bots');
-  check('b6. 7-day last day, keep-alive off: k7_last_day bad, "today is MFFU\'s last day", fix = place 1 MNQ by hand on it before 4:05 PM ET today, $97.20 of fees at stake',
+  check('b6. 7-day last day, keep-alive off: k7_last_day bad, "today is MFFU\'s last day", fix = ask Claude for the next click before 4:05 PM ET today, $97.20 of fees at stake',
     by(r, 'k7_last_day', 'Rapid EOD 25K').level === 'bad' && r.text.startsWith("7-day rule: today is MFFU's last day for a trade on Rapid EOD 25K (no trade since Tue Dec 15). The keep-alive is off for it.")
-    && r.text.includes('1. Place 1 MNQ by hand on it before 4:05 PM ET today.') && r.text.includes('At stake: 1 eval, $97.20 of fees') && r.request.codes[0] === 'k7_last_day', r.text);
+    && r.text.includes('1. Ask Claude for the next click: it needs the keep-alive trade before 4:05 PM ET today.') && r.text.includes('At stake: 1 eval, $97.20 of fees') && r.request.codes[0] === 'k7_last_day', r.text);
   const r2 = await ask(world(TUE11, post(TUE11, { k7rows: k7({ ...FAR, rapid: '2026-12-15' }) })), 'check the bots');
-  check('b6. keep-alive on: warn, it trades 1 micro by itself 3:33-3:48 PM ET; hand trade only if no fill by 3:50 PM ET',
-    by(r2, 'k7_last_day').level === 'warn' && r2.text.includes('The keep-alive should trade 1 micro by itself between 3:33-3:48 PM ET') && r2.text.includes('If there is no keep-alive fill by 3:50 PM ET, place 1 MNQ by hand on it before 4:05 PM ET today'), r2.text);
+  check('b6. keep-alive on: warn, it trades 1 micro by itself 3:33-3:48 PM ET; Claude only if no fill by 3:50 PM ET',
+    by(r2, 'k7_last_day').level === 'warn' && r2.text.includes('The keep-alive should trade 1 micro by itself between 3:33-3:48 PM ET') && r2.text.includes('If there is no keep-alive fill by 3:50 PM ET, ask Claude for the next click at once: it needs the keep-alive trade before 4:05 PM ET today'), r2.text);
   const r3 = await ask(world(TUE1630, post(TUE1630, { k7rows: rows })), 'check the bots');
   check("b6. past 4:05 PM ET on the last day: no hand-trade time promised; check MFFU's dashboard and send it to Claude", r3.text.includes("Check the account in MFFU's dashboard, then send this to Claude.") && !r3.text.includes('before 4:05 PM ET today'), r3.text);
 }
@@ -300,8 +300,8 @@ check("d. fixit.js: its one POST is send()'s to the inbox; no PC address (:8444,
   (SRC.match(/method: 'POST'/g) || []).length === 1 && !/:8444|\/api\/|\/arm\b|\/order|\/kill|\/flatten|\/size/.test(SRC), '');
 const ACTION = /\b(re-?arm|arm) (it|them|the|your|this|that|each|both|all|atlas|rapid|zlarior)\b|\btype (the |your )?(live )?phrase|I ACCEPT|live phrase|(change|raise|lower|increase|decrease) (the )?(siz|contracts|micros)|size (it )?up|place (an? )?(order|trade|market order)|buy \d|sell \d|KEEPALIVE_ON|GO_LIVE|START_BOT/i;
 const words = replies.map((r) => [r.text, r.say, ...r.findings.map((f) => f.fix + ' ' + f.text), r.request ? r.request.text : ''].join('\n')).join('\n');
-check(`d. no reply (${replies.length} of them) tells him to arm, type the live phrase, change sizing or place an order; the one hand trade is the keep-alive's "1 MNQ by hand"`,
-  !ACTION.test(words) && /place 1 MNQ by hand/.test(words), (words.match(ACTION) || [])[0]);
+check(`d. no reply (${replies.length} of them) tells him to arm, type the live phrase, change sizing or place an order, the keep-alive trade included (12-25): that is "ask Claude for the next click"`,
+  !ACTION.test(words) && !/\bby hand\b/i.test(words) && /ask Claude for the next click/i.test(words), (words.match(ACTION) || words.match(/.{40}by hand/i) || [])[0]);
 check('d. BLITZ (the hidden paper bot) is never named in any reply', !/blitz/i.test(words), '');
 check('d. findings: one per problem (the same code is never repeated for the same account), every bad / warn one has its own sentence',
   replies.every((r) => r.findings.every((f, i, a) => a.findIndex((x) => x.code === f.code && x.who === f.who) === i && (f.level === 'ok' || f.level === 'info' || f.text.length > 30))),

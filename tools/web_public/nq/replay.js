@@ -1,4 +1,4 @@
-// NQ REPLAY THEATER (nq/replay.html; night 2026-11-27). A recent trading day played back like a film: the 5-minute candles draw bar by bar
+// NQ REPLAY (nq/replay.html; night 2026-11-27, chart by touch 2026-12-25: replaychart.js). A recent trading day played back: whole 5-minute bars
 // (1x / 5x / 15x / 60x = bars a second, a scrub bar, jump to the next event), LIT's steps light up as they happened, the bots' entries / stops /
 // targets are drawn, R and $ tick, one narration line per event. Data: replay/index.json + replay/<day>.json (tools/build_replay.py: the
 // bots' backtest twins on the PC's own bars). Honest: a day with no bot event says so. Text only through textContent; no storage; GET only.
@@ -10,7 +10,10 @@ const REDUCE = (() => { try { return matchMedia('(prefers-reduced-motion: reduce
 const S = { idx: null, day: null, D: null, p: 0, playing: false, speed: 15, last: 0, raf: 0, shown: 0, ready: false, frames: 0, trades: [] };
 const MD = (s) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])) : null; };
 const dayLabel = (s, long) => { const d = MD(s); return d ? d.toLocaleDateString('en-US', long ? { weekday: 'long', month: 'short', day: 'numeric', timeZone: 'UTC' } : { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }) : s; };
-const hm = (t) => { try { return new Date(t * 1000).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'America/New_York' }); } catch (_) { return '--:--'; } };
+const ET = (() => { try { return new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'America/New_York' }); } catch (_) { return null; } })();
+const hm = (t) => (ET ? ET.format(new Date(t * 1000)) : '--:--');
+const V = window.RCHART.view(54, () => (S.D ? S.D.bars.length : 0), 7), EASE = { on: false };
+let cross = null;
 const money = (v) => `${v < 0 ? '-' : '+'}$${Math.abs(Math.round(v)).toLocaleString('en-US')}`;
 const fmtR = (v) => `${v > 0 ? '+' : ''}${v.toFixed(2)}R`;
 async function getJSON(u) { try { const r = await fetch(u, { cache: 'no-cache' }); return r.ok ? await r.json() : null; } catch (_) { return null; } }
@@ -32,9 +35,9 @@ function drawDays() {
 async function openDay(day) {
   pause();
   const D = await getJSON(`replay/${day}.json`);
-  S.day = day; S.D = D; S.p = 0; S.shown = -1;
+  S.day = day; S.D = D; S.p = 0; S.shown = -1; V.fit(); follow(); cross = null; hud(); EASE.lo = undefined;
   for (const b of document.querySelectorAll('.rday')) b.setAttribute('aria-pressed', String(b.dataset.day === day));
-  try { history.replaceState(null, '', `?day=${day}`); } catch (_) { /* file:// */ }
+  try { const u = new URL(location.href); u.searchParams.set('day', day); history.replaceState(null, '', u.pathname + u.search + u.hash); } catch (_) { /* file:// */ }
   $('thH').textContent = dayLabel(day, true);
   if (!D || !(D.bars || []).length) { $('rNow').textContent = 'This day could not be loaded.'; draw(); return; }
   const tix = D.bars.map((b) => b[0]);
@@ -52,17 +55,17 @@ async function openDay(day) {
 }
 
 /* ---------------- playback ---------------- */
-function play() { if (!S.D || S.playing) return; if (S.p >= S.D.bars.length - 1) S.p = 0; S.playing = true; S.last = performance.now(); $('rPlay').textContent = '❚❚'; $('rPlay').setAttribute('aria-label', 'Pause'); loop(); }
-function pause() { S.playing = false; cancelAnimationFrame(S.raf); const b = $('rPlay'); if (b) { b.textContent = '▶'; b.setAttribute('aria-label', 'Play'); } }
+function play() { if (!S.D || S.playing) return; if (S.p >= S.D.bars.length - 1) S.p = 0; S.playing = true; S.last = performance.now(); EASE.on = true; $('rPlay').classList.add('on'); $('rPlay').setAttribute('aria-label', 'Pause'); loop(); }
+function pause() { S.playing = false; EASE.on = false; cancelAnimationFrame(S.raf); const b = $('rPlay'); if (b) { b.classList.remove('on'); b.setAttribute('aria-label', 'Play'); } }
 function loop() {
   if (!S.playing) return;
   const now = performance.now(), dt = Math.min(0.25, (now - S.last) / 1000); S.last = now;
   S.p = Math.min(S.D.bars.length - 1, S.p + dt * S.speed);
   update(false);
-  if (S.p >= S.D.bars.length - 1) { pause(); return; }
+  if (S.p >= S.D.bars.length - 1) { pause(); draw(); return; }
   S.raf = requestAnimationFrame(loop);
 }
-function seek(p) { S.p = Math.max(0, Math.min(S.D.bars.length - 1, p)); update(true); }
+function seek(p) { if (!S.D) return; S.p = Math.max(0, Math.min(S.D.bars.length - 1, p)); update(true); }
 function nextEvent() {
   if (!S.D) return;
   const cur = Math.floor(S.p);
@@ -70,12 +73,21 @@ function nextEvent() {
   if (e) seek(e.i); else seek(S.D.bars.length - 1);
 }
 
+/** the part of the scrub bar already played (a CSS variable: the track is drawn in replay.css) */
+function fill(sc) { sc.style.setProperty('--f', `${(100 * Number(sc.value) / Math.max(1, Number(sc.max))).toFixed(2)}%`); }
+/** "Back to now" shows only while a finger has moved the chart away from the play head */
+function follow() { $('rFit').hidden = V.start === null && V.n === V.base; }
+function hud() { $('rStage').classList.toggle('xh', !!cross); }
+
 /* ---------------- state at the playhead ---------------- */
 function update(force) {
   const D = S.D; if (!D) return;
   const i = Math.floor(S.p), bar = D.bars[i];
-  $('rScrub').value = String(i);
-  $('rClock').textContent = `${hm(bar[0] + 300)} ET`;
+  if (!force && i === S.at) { draw(); return; }                 // the same bar: only the chart slides
+  S.at = i;
+  $('rScrub').value = String(i); fill($('rScrub'));
+  const t = hm(bar[0] + 300);                                     // the session opens the evening before: say which evening
+  $('rClock').textContent = `${t >= '17:00' ? `${new Date(bar[0] * 1000).toLocaleDateString('en-US', { weekday: 'short', timeZone: 'America/New_York' })} ` : ''}${t} ET`;
   const seen = S.events.filter((e) => e.i <= i);
   if (seen.length !== S.shown || force) { drawStory(seen); S.shown = seen.length; }
   // LIT's steps for the newest LIT setup at the playhead
@@ -123,75 +135,43 @@ function drawNotes() {
   for (const n of N) ul.appendChild(h('li', '', n.text));
 }
 
-/* ---------------- the chart: candles on a perspective floor ---------------- */
+/* ---------------- the chart ---------------- */
 function draw() {
   const cv = $('rChart'); if (!cv || !cv.getContext) return;
-  const W = Math.max(280, cv.clientWidth), H = cv.clientHeight || 300, dpr = Math.min(2, window.devicePixelRatio || 1);
-  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
-  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
   S.frames++;
-  const D = S.D; if (!D) return;
-  const B = D.bars, i = Math.floor(S.p), frac = REDUCE ? 1 : S.p - i;
-  const N = W > 700 ? 96 : 60, a = Math.max(0, i - N + 8), z = Math.min(B.length - 1, Math.max(i, a + N - 1));
-  const vis = B.slice(a, i + 1);
-  // the price scale: the visible bars + the open trades' levels
-  let lo = Infinity, hi = -Infinity;
-  for (const b of vis) { lo = Math.min(lo, b[3]); hi = Math.max(hi, b[2]); }
-  const live = S.trades.filter((T) => T.entry.i <= i && T.entry.i >= a - 40 && (!T.exit || T.exit.i >= a));
+  const D = S.D; if (!D || !(D.bars || []).length) { cv.width = cv.width; return; }
+  const i = Math.floor(S.p), start = V.at(REDUCE ? i : S.p);
+  const live = S.trades.filter((T) => T.entry.i <= i && T.entry.i <= start + V.n && (!T.exit || T.exit.i > i || T.exit.i >= start));
   const near = (e) => e.target && Math.abs(e.target - e.px) <= 3 * Math.abs(e.px - e.stop);     // a far target (7R+) would squash the candles
-  for (const T of live) for (const v of [T.entry.px, T.entry.stop, near(T.entry) ? T.entry.target : null]) if (v) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
-  const pad = (hi - lo) * 0.08 || 5; lo -= pad; hi += pad;
-  const top = 34, bot = H - 26, L = 8, R = W - 58;
-  const x = (k) => L + (R - L) * ((k - a + 0.5) / (z - a + 1)), y = (v) => bot - (bot - top) * ((v - lo) / (hi - lo));
-  // the perspective floor (subtle 3D depth)
-  g.save(); g.strokeStyle = 'rgba(122, 125, 129, .16)'; g.lineWidth = 1;
-  const vx = W / 2, vy = top - 120;
-  for (let k = 0; k <= 12; k++) { const fx = L + (R - L) * k / 12; g.beginPath(); g.moveTo(fx, bot + 22); g.lineTo(vx + (fx - vx) * 0.55, top + (bot - top) * 0.35); g.stroke(); }
-  for (let k = 0; k < 7; k++) { const t = k / 6, yy = top + (bot - top) * (0.35 + 0.65 * t * t) + 22 * t; g.beginPath(); g.moveTo(L, yy); g.lineTo(R, yy); g.stroke(); }
-  g.restore();
-  // price labels
-  g.fillStyle = 'rgba(207, 210, 214, .75)'; g.font = '12px system-ui, sans-serif'; g.textAlign = 'left';
-  for (let k = 0; k <= 4; k++) { const v = lo + (hi - lo) * k / 4; g.fillText(Math.round(v).toLocaleString('en-US'), R + 6, y(v) + 4); }
-  // trade boxes + levels
-  for (const T of live) {
-    const e = T.entry, xi = T.exit && T.exit.i <= i ? T.exit.i : i, x0 = x(Math.max(a, e.i)), x1 = x(xi) + 4, long = e.side === 'long';
-    if (e.target) { const tv = near(e) ? e.target : (e.target > e.px ? hi : lo); g.fillStyle = 'rgba(119,219,137,.08)'; g.fillRect(x0, Math.min(y(e.px), y(tv)), x1 - x0, Math.abs(y(tv) - y(e.px))); }
-    g.fillStyle = 'rgba(239,68,68,.08)'; g.fillRect(x0, Math.min(y(e.px), y(e.stop)), x1 - x0, Math.abs(y(e.stop) - y(e.px)));
-    const line = (v, col, dash) => { g.setLineDash(dash); g.strokeStyle = col; g.lineWidth = 1.4; g.beginPath(); g.moveTo(x0, y(v)); g.lineTo(x1, y(v)); g.stroke(); g.setLineDash([]); };
-    line(e.px, '#4baff1', []); line(e.stop, '#ef4444', [5, 4]);
-    if (e.target && near(e)) line(e.target, '#77db89', [5, 4]);
-    else if (e.target) {                                       // off the scale: an arrow at the edge with its price
-      const up = e.target > e.px, yy = up ? top + 4 : bot - 4;
-      g.fillStyle = '#77db89'; g.font = '700 12px system-ui, sans-serif'; g.textAlign = 'left';
-      g.textAlign = 'right';
-      g.fillText(`${up ? '\u2191' : '\u2193'} target ${Math.round(e.target).toLocaleString('en-US')}`, R - 4, up ? yy + 26 : yy - 14);
-    }
-    g.fillStyle = '#4baff1'; g.font = '700 12px system-ui, sans-serif'; g.textAlign = 'left';
-    g.fillText(`${e.bot === 'LIT' ? 'LIT' : (e.member || 'ATLAS')} ${long ? '▲' : '▼'}`, x0 + 2, y(e.px) - 5);
-  }
-  // candles (the last one grows while the playhead moves through it)
-  const cw = Math.max(2, (R - L) / (z - a + 1) * 0.62);
-  for (let k = a; k <= i; k++) {
-    const b = B[k], grow = k === i ? frac : 1, o = b[1], c = o + (b[4] - o) * grow, hh = o + (b[2] - o) * Math.min(1, grow * 1.4), ll = o + (b[3] - o) * Math.min(1, grow * 1.4);
-    const up = c >= o, col = up ? '#77db89' : '#7a7d81';
-    g.strokeStyle = col; g.lineWidth = 1; g.beginPath(); g.moveTo(x(k), y(hh)); g.lineTo(x(k), y(ll)); g.stroke();
-    g.fillStyle = up ? 'rgba(119,219,137,.85)' : 'rgba(122, 125, 129, .85)';
-    if (k === i) { g.shadowColor = col; g.shadowBlur = 14; }
-    g.fillRect(x(k) - cw / 2, y(Math.max(o, c)), cw, Math.max(1, Math.abs(y(o) - y(c))));
-    g.shadowBlur = 0;
-  }
-  // event markers
-  for (const e of S.events) {
-    if (e.i < a || e.i > i) continue;
-    const b = B[e.i], yy = e.kind === 'exit' ? y(b[4]) : e.side === 'long' ? y(b[3]) + 12 : y(b[2]) - 12;
-    g.beginPath(); g.arc(x(e.i), yy, e.kind === 'setup' ? 3 : 5, 0, Math.PI * 2);
-    g.fillStyle = e.kind === 'exit' ? ((e.r || 0) >= 0 ? '#77db89' : '#ef4444') : e.kind === 'setup' ? 'rgba(207, 210, 214, .7)' : '#4baff1';
-    g.shadowColor = g.fillStyle; g.shadowBlur = 10; g.fill(); g.shadowBlur = 0;
-  }
-  // the playhead
-  g.strokeStyle = 'rgba(75,175,241,.6)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x(i) + cw / 2 + 2, top - 6); g.lineTo(x(i) + cw / 2 + 2, bot + 6); g.stroke();
-  g.fillStyle = 'rgba(207, 210, 214, .8)'; g.font = '12px system-ui, sans-serif'; g.textAlign = 'center';
-  for (let k = a; k <= z; k += Math.max(6, Math.round((z - a) / 5))) if (B[k] && x(k) > 22 && x(k) < R - 16) g.fillText(hm(B[k][0]), x(k), H - 8);
+  const levels = []; for (const T of live) levels.push(T.entry.px, T.entry.stop, near(T.entry) ? T.entry.target : 0);
+  window.RCHART.paint(cv, { bars: D.bars, upto: i, start, n: V.n, levels, ease: EASE, cross, hm,
+    under: (C) => {
+      const { g, X, Y, P } = C;
+      for (const T of live) {
+        const e = T.entry, x0 = X(e.i) - C.px / 2, x1 = X(T.exit && T.exit.i <= i ? T.exit.i : i) + C.px / 2;
+        if (e.target) { const tv = near(e) ? e.target : e.target > e.px ? C.hi : C.lo; g.fillStyle = P.winBg; g.fillRect(x0, Math.min(Y(e.px), Y(tv)), x1 - x0, Math.abs(Y(tv) - Y(e.px))); }
+        g.fillStyle = P.lossBg; g.fillRect(x0, Math.min(Y(e.px), Y(e.stop)), x1 - x0, Math.abs(Y(e.stop) - Y(e.px)));
+        const line = (v, col, dash) => { g.setLineDash(dash); g.strokeStyle = col; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x0, Y(v)); g.lineTo(x1, Y(v)); g.stroke(); g.setLineDash([]); g.lineWidth = 1; };
+        line(e.px, P.ice, []); line(e.stop, P.loss, [5, 4]); if (near(e)) line(e.target, P.win, [5, 4]);
+      }
+    },
+    over: (C) => {
+      const { g, X, Y, P } = C;
+      // one dot per event: blue = in, green / red = out, small grey = a setup that stopped short
+      for (const e of S.events) {
+        if (e.i < C.a || e.i > i) continue;
+        const b = D.bars[e.i], y = e.kind === 'exit' ? Y(b[4]) : e.side === 'long' ? Y(b[3]) + 12 : Y(b[2]) - 12;
+        g.beginPath(); g.arc(X(e.i), y, e.kind === 'setup' ? 3 : 5.5, 0, Math.PI * 2);
+        g.fillStyle = e.kind === 'exit' ? ((e.r || 0) >= 0 ? P.win : P.loss) : e.kind === 'setup' ? P.text : P.ice; g.fill();
+        if (e.kind !== 'setup') { g.strokeStyle = P.bg; g.lineWidth = 2; g.stroke(); g.lineWidth = 1; }
+      }
+      const tag = (t, x, y, col) => { C.font(700, 13); const w = g.measureText(t).width + 12, l = Math.max(4, Math.min(C.R - w - 4, x)); g.fillStyle = P.bg; g.globalAlpha = .85; g.fillRect(l, y - 10, w, 20); g.globalAlpha = 1; g.fillStyle = col; g.textAlign = 'left'; g.fillText(t, l + 6, y + .5); };
+      for (const T of live) {
+        const e = T.entry, long = e.side === 'long';
+        tag(`${e.bot === 'LIT' ? 'LIT' : `ATLAS ${e.member || ''}`.trim()} ${e.side}`, X(e.i) - 4, Y(e.px) + (long ? -13 : 13), P.ice);
+        if (e.target && !near(e) && (!T.exit || T.exit.i > i)) tag(`${long ? '↑' : '↓'} target ${window.RCHART.num(e.target)}`, C.R, long ? C.top + 10 : C.bot - 12, P.win);
+      }
+    } });
 }
 
 /* ---------------- boot ---------------- */
@@ -202,7 +182,13 @@ async function boot() {
   for (const b of document.querySelectorAll('.rspeed .btn')) b.addEventListener('click', () => {
     S.speed = Number(b.dataset.x); for (const o of document.querySelectorAll('.rspeed .btn')) o.setAttribute('aria-pressed', String(o === b));
   });
+  window.RCHART.touch($('rChart'), { min: 16, max: 276,
+    get: () => ({ start: V.at(REDUCE ? Math.floor(S.p) : S.p), n: V.n, px: ($('rChart').clientWidth - 60) / V.n }),
+    set: (a, n) => { V.set(a, n, Math.floor(S.p)); follow(); draw(); }, fit: () => { V.fit(); follow(); draw(); },
+    cross: (p) => { cross = p; hud(); draw(); } });
+  $('rFit').addEventListener('click', () => { V.fit(); follow(); draw(); });
   addEventListener('resize', () => draw());
+  new MutationObserver(() => requestAnimationFrame(draw)).observe(document.documentElement, { attributes: true, attributeFilter: ['data-scheme', 'data-oly-scheme'] });
   document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
   S.idx = await getJSON('replay/index.json');
   const want = new URLSearchParams(location.search).get('day');

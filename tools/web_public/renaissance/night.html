@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script src="once.js?v=1"></script><!-- animations one time only per app open (owner 12-22) -->
-<script src="theme.js?v=2"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash -->
+<script src="theme.js?v=3"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash -->
 <link rel="apple-touch-icon" href="../jarvis/apple-touch-icon.png?v=j10">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#000000">
 <meta name="robots" content="noindex">
 <title>Night report</title>
-<!-- Claude's night report (12-14, owner 12-13: "a full report ... push to the dashboard"). Static, plain words, $; linked from the JARVIS tab. -->
+<!-- The Night report (12-14; live since the 12-25 wave): tonight from the site's own files through ../jarvis/now.js, the same words JARVIS answers with. The Dec 14 report stays folded below. -->
 <style>
 :root{--bg:#000;--card:#000;--line:rgba(168,85,247,.38);--line2:rgba(168,85,247,.6);--glow:#A855F7;--gold:#C084FC;--amber:#f1984b;--mint:#77db89;--red:#ff8a8a;--text:#F7F2FF;--mute:#B1A9C4;--rule:rgba(168,85,247,.2);--code:#14101C;--thm-ink:#E9D5FF;--thm-line:rgba(168,85,247,.6);--thm-bg:#000;--thm-focus:#C084FC}
 /* neon purple (owner 2026-12-17 "I like neon purple as the main one"): black page and cards, purple only as lines and accent; light = white */
@@ -34,7 +34,29 @@ th{color:var(--mute);font-weight:600;font-size:13px;border-top:0}
 td:first-child{font-weight:600;width:34%}
 .ok{color:var(--mint);font-weight:600}.no{color:var(--red);font-weight:600}.wait{color:var(--amber);font-weight:600}
 ol,ul{padding-left:20px;margin:6px 0}li{margin:6px 0}
-.small{font-size:14px;color:var(--mute)}
+.small{font-size:14px;color:var(--mute);margin:6px 0 0}
+.src{margin:0 2px}
+.big{font-size:24px;line-height:1.2;font-weight:650;letter-spacing:-.015em;margin:0;text-wrap:balance}
+.sub{margin:8px 0 0;color:var(--mute)}
+.q{margin:0;font-weight:600}
+h3{font-size:16px;margin:20px 0 8px}
+.go{display:inline-flex;align-items:center;min-height:44px;margin-top:12px;padding:0 16px;border:1px solid var(--line2);border-radius:12px;font-weight:600;text-decoration:none;transition:opacity 60ms}
+.go:active,.back:active,summary:active{opacity:.55}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:8px}
+.acc{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:12px 0;border-top:1px solid var(--rule)}
+.acc:first-child,.day:first-child{border-top:0}
+.acc b{font-weight:600}.acc .v{justify-self:end;font-weight:650;font-variant-numeric:tabular-nums}
+.acc small{font-size:14px;color:var(--mute)}.acc small:last-of-type{justify-self:end}
+.room{grid-column:1/-1;height:6px;border-radius:3px;background:var(--rule);margin-top:8px;overflow:hidden}
+.room i{display:block;height:100%;border-radius:3px;background:var(--gold);transform-origin:0 50%;transform:scaleX(var(--f))}
+.room.low i{background:var(--amber)}
+@media (prefers-reduced-motion:no-preference){html:not(.oly-seen) .room i{animation:fill .7s cubic-bezier(.2,.8,.2,1) both}@keyframes fill{from{transform:scaleX(0)}}}
+.day{padding:12px 0;border-top:1px solid var(--rule)}.day b{display:block;font-size:14px;color:var(--gold)}.day p{margin:2px 0 0}
+.fold summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;font-weight:600;cursor:pointer;list-style:none;margin:-8px 0;-webkit-tap-highlight-color:transparent}
+.fold summary::-webkit-details-marker{display:none}.fold summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg) translate(-3px,-3px)}
+.fold[open] summary::after{transform:rotate(225deg)}.fold summary span{margin-left:auto;font-size:14px;font-weight:400;color:var(--mute)}
+.fold .card{border:0;padding:0;box-shadow:none}
+[hidden]{display:none!important}
 code{background:var(--code);border-radius:6px;padding:1px 6px;font-size:14px;word-break:break-all}
 </style>
 </head>
@@ -43,14 +65,42 @@ code{background:var(--code);border-radius:6px;padding:1px 6px;font-size:14px;wor
   <div class="top"><a class="back" href="more.html">‹ JARVIS</a><span class="thm-slot" data-theme-slot></span></div>
   <div data-botlight style="min-height:44px"></div>
   <h1>Night report</h1>
+  <p class="when" id="when">Reading tonight's files…</p>
+
+  <section class="card lead" aria-live="polite">
+    <p class="big" id="head">…</p>
+    <p class="sub" id="sub"></p>
+  </section>
+
+  <section id="secDec" hidden>
+    <h2>Waiting for your yes or no</h2>
+    <div class="card"><p class="q" id="decQ"></p><p class="small" id="decWhy"></p><a class="go" href="../business/plan.html#decide">Open Decisions</a></div>
+  </section>
+
+  <section>
+    <h2>Accounts</h2>
+    <div class="card" id="rows"><p class="small">Reading the last report…</p></div>
+    <p class="small src" id="rowsOf"></p>
+  </section>
+
+  <section id="secNext" hidden>
+    <h2>Next dates</h2>
+    <div class="card list" id="dates"></div>
+    <p class="small src" id="datesOf"></p>
+  </section>
+
+  <details class="card fold" id="notesBox" hidden><summary>Claude's last notes</summary><div id="notes"></div></details>
+
+  <details class="card fold" id="old"><summary>The December 14 report <span>old numbers</span></summary>
+  <p class="small">Kept as it was written. Its dollar amounts and plans are from December 14, not today.</p>
   <p class="when">Monday December 14, 5 AM ET · by Claude · your bot and accounts were not touched</p>
 
-  <div class="card lead">
+  <div class="card">
     <b>In one line:</b> every screen you asked for is better and on your phone; the order-flow hunt found <b>no</b> strategy that makes money;
     AETHER now answers anything for <b>$0</b> on your Claude plan; ATLAS is <b>$715</b> from its first payout ($635 now, $250 payout at $1,350).
   </div>
 
-  <h2>What changed on your phone</h2>
+  <h3>What changed on your phone</h3>
   <div class="card"><table>
     <tr><th>What</th><th>Result</th></tr>
     <tr><td>Bot light (see it at all times)</td><td>A pill on every Olympus page: green <b>Bot ON · 5/5 armed · heard 3 min ago</b>, amber <b>Late</b>, red <b>Bot OFF</b> with the reason (stopped, NinjaTrader closed, ...). Tap it for the details. It turns red within about 2 minutes once the PC takes today's update (Mon 4:00-5:30 PM ET); until then it follows the 15-minute reports.</td></tr>
@@ -63,7 +113,7 @@ code{background:var(--code);border-radius:6px;padding:1px 6px;font-size:14px;wor
     <tr><td>Home timeline</td><td>Now says ATLAS trades 2-5 AM and 9:30-11 AM ET (it said 9:30 only).</td></tr>
   </table></div>
 
-  <h2>Order flow / DOM strategy: the honest result</h2>
+  <h3>Order flow / DOM strategy: the honest result</h3>
   <div class="card">
     <ul>
       <li>Checked 17 methods pro order-flow traders teach (Jigsaw, Axia, Bookmap, Dalton...). <b>11 were already tested here and failed</b> on a full year of PC ticks.</li>
@@ -74,7 +124,7 @@ code{background:var(--code);border-radius:6px;padding:1px 6px;font-size:14px;wor
     </ul>
   </div>
 
-  <h2>AETHER (the new assistant): free</h2>
+  <h3>AETHER (the new assistant): free</h3>
   <div class="card">
     <ul>
       <li>Lives as a <b>private page in your Claude app</b> (the link is in my message). It runs on your own Claude plan: <b>$0</b>, no API bill, no new service.</li>
@@ -84,23 +134,44 @@ code{background:var(--code);border-radius:6px;padding:1px 6px;font-size:14px;wor
     </ul>
   </div>
 
-  <h2>Money: the biggest yes / no on your Decisions</h2>
+  <h3>Money: the biggest yes / no on your Decisions</h3>
   <div class="card"><table>
     <tr><th>Decision</th><th>What it's worth</th></tr>
     <tr><td>Rapid EOD 50K ($165), at most 2 re-buys ($495 max at risk)</td><td>About <b>+$2,282 a month</b> in a Jul-Oct-like market (+$5,001 Jan-Jun-like). The biggest lever. Risk: in a 2025-like market it passes only 14% (about -$300 to -$600 over 6 months), which the 2-re-buy stop caps at $495.</td></tr>
-    <tr><td>Zlarior also trades ATLAS's funded 25K (card 2: same 40% risk, never 2 trades at once)</td><td><b>+$1,099 to +$2,097 over 6 months</b> in a 2026-like market (-$36 in 2021-25-like); chance of no payout in 6 months 8.2% → 0.6%. Cost: the chance of losing that funded account roughly doubles (about 11-16% → 23-25%). Needs your phrase.</td></tr>
+    <tr><td>Zlarior also trades ATLAS's funded 25K (card 2: same 40% risk, never 2 trades at once)</td><td><b>+$1,099 to +$2,097 over 6 months</b> in a 2026-like market (-$36 in 2021-25-like); chance of no payout in 6 months 8.2% → 0.6%. Cost: the chance of losing that funded account roughly doubles (about 11-16% → 23-25%). Needs your yes.</td></tr>
     <tr><td>Fast entry (orders on the minute's first trade)</td><td>$0 to $160 a month (about <b>$100</b>). Cannot be proven from 1-minute bars.</td></tr>
     <tr><td>ATLAS's first payout</td><td>$715 to go. Waiting until $1,600 (ask $500) instead of $1,350 (ask $250): +$87 over 6 months. Small; today's plan is fine.</td></tr>
   </table>
   <p class="small">All four are on Home → Decisions with yes / no / later. Backtests, not promises. Sim profit is not real money until paid out.</p></div>
 
-  <h2>Honest limits</h2>
+  <h3>Honest limits</h3>
   <div class="card"><ul>
     <li>Your price files stop at Dec 3: the PC now charts the March contract and the December-to-March gap can't be measured from March bars alone. The bot trades fine; the nightly learning and hub scores wait on it.</li>
     <li>The bot-light "instant OFF" and the order-flow nightly test start only after the PC's 4:00-5:30 PM ET update today.</li>
     <li>Nothing here changes strategy, size or arming. Those stay your yes.</li>
   </ul></div>
+  </details>
 </main>
 <script src="botlight.js?v=12" defer></script>
+<script type="module">/* tonight, from the same files JARVIS answers from; text only (textContent) */
+import { createNow } from '../jarvis/now.js?v=1';
+const $ = (id) => document.getElementById(id), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x) e.textContent = x; return e; };
+async function draw() {
+  const n = await createNow().night(), any = n.rows.length || n.dates.length;
+  $('when').textContent = n.today + ', from the site\u2019s own files';
+  $('head').textContent = !any ? 'No signal right now' : n.off ? 'Quiet night. The bots are off.' : n.paused ? 'Quiet night. Trading is paused.' : n.asOf ? 'Last word from the PC: ' + n.asOf : 'No report from the PC yet';
+  $('sub').textContent = !any ? 'I could not read tonight\u2019s files. Open the page again when you are online.' : [n.offText, n.pauseText, n.dec ? '' : n.decKnown ? 'Nothing is waiting for your yes or no.' : ''].filter(Boolean).join(' ');
+  if (n.rows.length) $('rows').replaceChildren(...n.rows.map((r) => { const d = el('div', 'acc'); d.append(el('b', '', r.name), el('span', 'v', r.bal), el('small', '', r.goText), el('small', '', r.roomText ? r.roomText + ' room' : 'room unknown'));
+    if (r.frac != null) { const b = el('div', 'room' + (r.frac < 0.35 ? ' low' : '')), i = el('i'); i.style.setProperty('--f', r.frac.toFixed(3)); b.setAttribute('role', 'img'); b.setAttribute('aria-label', Math.round(r.frac * 100) + '% of the ' + '$' + r.max.toLocaleString('en-US') + ' room left'); b.append(i); d.append(b); } return d; }));
+  else $('rows').replaceChildren(el('p', 'small', 'No account report on the site right now.'));
+  $('rowsOf').textContent = n.rows.length && n.asOf ? 'Bar = room left. From the PC\u2019s last report, ' + n.asOf + '.' : '';
+  $('secDec').hidden = !n.dec; if (n.dec) { $('decQ').textContent = n.dec.q; $('decWhy').textContent = n.dec.why; }
+  $('secNext').hidden = !n.dates.length; $('dates').replaceChildren(...n.dates.map((x) => { const d = el('div', 'day'); d.append(el('b', '', x.day), el('p', '', x.t)); if (x.why) d.append(el('p', 'small', x.why)); return d; }));
+  $('datesOf').textContent = n.goalsOf ? 'From the ' + n.goalsOf + '.' : '';
+  $('notesBox').hidden = !n.notes.length; $('notes').replaceChildren(...n.notes.map((x) => { const d = el('div', 'day'); d.append(el('b', '', x.day), el('p', '', x.t)); return d; }));
+  document.documentElement.dataset.ready = '1';
+}
+draw().catch(() => { $('when').textContent = ''; $('head').textContent = 'No signal right now'; $('sub').textContent = 'Open the page again when you are online.'; });
+</script>
 </body>
 </html>

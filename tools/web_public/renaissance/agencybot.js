@@ -59,7 +59,7 @@ function renderStatus(m) {
   main.textContent = (m.status === 'stale' ? 'Last run: ' : 'Updated ') + m.madeText + ' (' + m.ageText + ') \u00b7 ' + m.area.label;
   sub.hidden = false;
   sub.textContent = m.status === 'stale'
-    ? 'These numbers are more than ' + C.STALE_HOURS + ' hours old: the nightly run may have stopped.'
+    ? 'These numbers are more than ' + C.STALE_HOURS + ' hours old. They update when the PC is on again and the nightly run works.'
     : (m.area.about ? 'Area: ' + m.area.about + '.' : '');
   if (!sub.textContent) sub.hidden = true;
 }
@@ -74,9 +74,9 @@ function renderKpis(m) {
   setText('k-pipe', C.money(p.firstYear));
   setText('k-pipe-cap', 'first year, if all ' + p.open + ' open leads signed \u00b7 forecast ' + C.money(p.forecast) + ' (not money)');
   const pill = $('ab-pill');
-  pill.textContent = mo.clients ? C.plural(mo.clients, 'client') : 'Pre-launch';
+  pill.textContent = mo.clients ? C.plural(mo.clients, 'client') : 'Not started';
   pill.className = 'm-pill ' + (mo.clients ? 'live' : 'pre');
-  setText('ab-sub', 'Websites for local businesses in the ' + m.area.label + '. The bot finds them every night; you approve and send.');
+  setText('ab-sub', 'Websites for local businesses in the ' + m.area.label + '.');
 }
 
 function renderPipeline(m) {

@@ -1,9 +1,9 @@
 // PC HEALTH page (night-nq-home 2026-11-27): renders window.PCHEALTH.checks(lite). textContent only; GET only.
 (function () {
   'use strict';
-  var ICON = { green: '✓', amber: '!', red: '×', grey: '?' };
-  var WORD = { red: 'need you now', amber: 'to watch', green: 'fine', grey: 'not sent' };
-  var lite = null, last = null;
+  var ICON = { green: '✓', amber: '!', red: '×', grey: '?', rest: '' };
+  var WORD = { red: 'need you now', amber: 'to watch', green: 'fine', grey: 'not known now', later: 'for the next start' };
+  var lite = null, last = null, off = [];
   function plain(r) {   // the whole page as plain text, to paste into a chat with Claude (ids already masked by the core)
     var lines = ['PC Health: ' + r.say + (r.age == null ? ' (no PC report)' : ' (PC reported ' + window.PCHEALTH.ageText(r.age) + ' ago)')];
     r.checks.forEach(function (c) { lines.push('- [' + c.state + '] ' + c.title + ': ' + c.say + (c.fix ? ' Fix: ' + c.fix : '')); });
@@ -24,18 +24,20 @@
     return li;
   }
   function render() {
-    var H = window.PCHEALTH, r = H.checks(lite); last = r;
+    var H = window.PCHEALTH, r = H.checks(lite); r = H.rest(lite, r, off, Date.now() / 1000) || r; last = r;
+    var calm = r.overall === 'rest', folded = document.getElementById('sig'); if (folded) folded.hidden = calm;
     var hero = document.getElementById('hero'); hero.setAttribute('data-s', r.overall);
     document.getElementById('orb').textContent = ICON[r.overall] || '?';
-    document.getElementById('say').textContent = lite ? r.say : 'No report from the PC yet.';
-    document.getElementById('meta').textContent = r.age == null ? 'No PC report' : 'PC reported ' + H.ageText(r.age) + ' ago';
+    document.getElementById('say').textContent = lite || calm ? r.say : 'No report from the PC yet.';
+    document.getElementById('meta').textContent = r.age == null ? (calm ? r.sub : 'No PC report') : (calm ? r.sub + ' Last report ' : 'PC reported ') + H.ageText(r.age) + ' ago' + (calm ? '.' : '');
     var chips = document.getElementById('chips'); chips.textContent = '';
-    ['red', 'amber', 'green', 'grey'].forEach(function (k) { if (r.counts[k]) chips.appendChild(el('span', 'chip ' + k, r.counts[k] + ' ' + WORD[k])); });
+    ['red', 'amber', 'later', 'green', 'grey'].forEach(function (k) { if (r.counts[k]) chips.appendChild(el('span', 'chip ' + k, r.counts[k] + ' ' + WORD[k])); });
     var need = document.getElementById('need'), ok = document.getElementById('ok'); need.textContent = ''; ok.textContent = '';
     var n = 0, m = 0;
     r.checks.forEach(function (c, i) {
-      if (c.state === 'red' || c.state === 'amber') { need.appendChild(card(c, i)); n++; } else { ok.appendChild(card(c, i)); m++; }
+      if (c.state === 'red' || c.state === 'amber' || c.state === 'later') { need.appendChild(card(c, i)); n++; } else { ok.appendChild(card(c, i)); m++; }
     });
+    document.getElementById('needh').textContent = calm ? 'For the next start' : 'Needs you'; document.getElementById('okh').textContent = calm ? (r.age == null ? 'The report' : 'In the last report') : 'Fine';
     document.getElementById('needh').hidden = !n; document.getElementById('okh').hidden = !m;
   }
   var NQF = window.NQ_FEED;   // night-nq-speed shared feed (nqfeed.js): kept post at once + every newer post; else the old 60 s read
@@ -45,6 +47,7 @@
     window.PC_FEED.fetchLatest({ feedUrl: new URL('../status_feed.json', location.href).href })
       .then(function (j) { lite = j || null; render(); }, function () { render(); });
   }
+  fetch('../pc_off.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (o) { if (o && Array.isArray(o.days)) { off = o.days; render(); } }, function () {});
   document.getElementById('copy').addEventListener('click', copy);
   render();
   if (NQF) { var first = NQF.cached(); if (first) { lite = first; render(); } NQF.on(function (j) { lite = j || lite; render(); }); }

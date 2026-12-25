@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script src="../once.js?v=1"></script><!-- animations one time only per app open (owner 12-22) -->
-<script src="../theme.js?v=2"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash; the 3D view itself stays dark -->
+<script src="../theme.js?v=3"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash; the 3D view itself stays dark -->
 <link rel="manifest" href="../manifest.webmanifest?v=2">
 <link rel="apple-touch-icon" href="../../jarvis/apple-touch-icon.png?v=j10">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -17,9 +17,9 @@
 <link rel="stylesheet" href="../base.css">
 <link rel="stylesheet" href="../obsidian.css">
 <link rel="stylesheet" href="hubs.css?v=5">
-<link rel="stylesheet" href="hubs2.css?v=1">
-<link rel="stylesheet" href="earnings.css?v=1"><!-- day-1220-hubs-twins: season band, chips with dates, the report card -->
-<link rel="stylesheet" href="calm.css?v=1"><!-- night-1222-d-data: the calm layer (decongested sheet, one ambient effect) -->
+<link rel="stylesheet" href="hubs2.css?v=2">
+<link rel="stylesheet" href="earnings.css?v=2"><!-- day-1220-hubs-twins: season band, chips with dates, the report card -->
+<link rel="stylesheet" href="calm.css?v=2"><!-- night-1222-d-data: the calm layer (decongested sheet, one ambient effect) -->
 <script src="../../olympus/perf.js?v=p4"></script><!-- OlyPerf: tier, dpr cap, the WebGL budget, the one shared frame loop -->
 </head>
 <!-- DATA HUB 9 (day-1219-newhubs, owner 12-19: "Lock in with all of the data ports ... get more data hubs").
@@ -35,7 +35,7 @@
   <span class="hub-where"><b>Hub 9</b> / 10 · Earnings</span>
   <span class="thm-slot" data-theme-slot></span>
 </header>
-<p class="hub-hint" id="hubHint">Drag to turn · tap a light</p>
+<p class="hub-hint" id="hubHint">Drag to turn · tap a company</p>
 <section class="hub-sheet" aria-label="What you are looking at">
   <div class="hub-card">
     <p class="hub-kick"><b>8 NQ heavyweights</b> · SEC 8-K · <span data-k="span">—</span></p>
@@ -47,7 +47,7 @@
       <p class="er-bandk" id="erBandK"></p>
     </div>
     <div class="er-chips" id="erChips" role="group" aria-label="Pick a company"></div>
-    <div class="er-sel" id="erSel" hidden></div>
+    <div class="er-sel hub-keep" id="erSel" hidden></div>
     <ul class="hub-stats">
       <li class="c-a"><b data-k="pn">—</b><span data-k="pnK">NQ after a print</span></li>
       <li><b data-k="on">—</b><span data-k="onK">NQ other nights</span></li>
@@ -60,6 +60,6 @@
     </nav>
   </div>
 </section>
-<script type="module" src="s_earnings.js?v=7"></script>
+<script type="module" src="s_earnings.js?v=8"></script>
 </body>
 </html>

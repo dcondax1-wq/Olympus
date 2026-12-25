@@ -5,11 +5,11 @@
 // createElement(NS). Sends nothing, stores nothing. ?at=<ISO time> pins the clock (tests and screenshots only).
 import * as D from './nqdesk.js?v=19e6m';
 import * as K7 from './clock7.js?v=4';
-import * as A from './acctcore.js?v=12';
+import * as A from './acctcore.js?v=13';
 import { model as payModel } from './payready.js?v=10';
 
 const $ = (id) => document.getElementById(id);
-const S = { home: null, lite: null, biz: null, payday: null, forecast: null, plan: null, ready: false, model: null, open: new Set() };
+const S = { home: null, lite: null, biz: null, payday: null, forecast: null, plan: null, ready: false, model: null, open: new Set(), all: new Set(), board: null, review: null };
 const AT = (() => { try { const v = new URLSearchParams(location.search).get('at'); const t = v ? Date.parse(v) : NaN; return Number.isFinite(t) ? t / 1000 : null; } catch (_) { return null; } })();
 const T0 = Date.now() / 1000;
 const nowS = () => (AT ? AT + (Date.now() / 1000 - T0) : Date.now() / 1000);
@@ -35,20 +35,29 @@ function etNow(t) {
   } catch (_) { return { date: null, min: null }; }
 }
 
+// t-accounts 12-25: ONE truth with the MFFU center (../renaissance/hqcore.js): a stopped bot's post carries its PAPER twin's balance, so its
+// money is swapped for the last real report the site published (../board/board.json), its time kept
+const HQ = () => window.HQ_CORE || null, GA = () => window.ACCT_GAUGE || null;
+const SLUG = { zlarior: 'z50k', fresh25: 'z25k2', atlas: 'atlas', rapid1: 'rapid1', rapid2: 'rapid2' };
 export function model(t) {
   const home = S.home || {}, F = window.PC_FEED;
-  const h = S.lite && F && F.homeOver ? F.homeOver(home, S.lite, t, window.PAYOUT_COACH || null) : home;
+  const L = HQ() ? HQ().realPost(S.lite, S.board, S.review, t) : S.lite;
+  const h = L && F && F.homeOver ? F.homeOver(home, L, t, window.PAYOUT_COACH || null) : home;
   const accts = D.accounts(h, S.biz, t);
-  const k7 = K7.rows(S.lite, t), et = etNow(t);
-  const ctx = { ntTruth: D.ntTruth, lite: S.lite, biz: S.biz, payday: S.payday, forecast: S.forecast, nowS: t, today: K7.tradingDay(t), minuteET: et.min, etDate: et.date };
+  const k7 = K7.rows(L, t), et = etNow(t);
+  const ctx = { ntTruth: D.ntTruth, lite: L, biz: S.biz, payday: S.payday, forecast: S.forecast, nowS: t, today: K7.tradingDay(t), minuteET: et.min, etDate: et.date };
   const M = A.build(accts, k7, ctx);
   let pay = [];
-  try { pay = window.PAYOUT_COACH ? payModel(S.lite, h, S.biz, window.PAYOUT_COACH, et.date || K7.tradingDay(t)) : []; } catch (_) { pay = []; }
+  try { pay = window.PAYOUT_COACH ? payModel(L, h, S.biz, window.PAYOUT_COACH, et.date || K7.tradingDay(t)) : []; } catch (_) { pay = []; }
   for (const c of M.cards) {
     c.x = A.extras(c, ctx);                                        // day-nttruth: c.x.nt = NinjaTrader's word (ctx.ntTruth)
     if (c.stage === 'Funded') c.x.pay = pay.find((p) => c.x.ids.includes(String(p.id))) || null;   // lead 2026-12-03: never an account's last 4 digits on a page; matched by the PC id
   }
-  M.biz = A.business(S.plan, S.lite);
+  M.biz = A.business(S.plan, L); M.lite = L;
+  M.hq = HQ() ? HQ().context({ lite: S.lite, board: S.board, review: S.review }, t) : null;
+  M.off = !!(HQ() && L && HQ().paperPost(L));
+  // the pause (pc_feed.js ep): the replay's dates were made for an account that trades every day, so they are on hold until it does
+  M.hold = L && L.ep && t < L.ep.until ? String(L.ep.label || '') : '';
   return M;
 }
 
@@ -120,16 +129,17 @@ function k7Box(c) {
   const big = el('div', 'k7-num', k.left < 0 ? '!' : String(k.left)); big.appendChild(el('small', null, k.left === 1 ? 'day' : 'days'));
   dial.appendChild(big);
   const txt = el('div', 'k7-txt');
-  txt.append(el('div', 't strong', k.leftText + (k.ses != null && k.left >= 0 ? ` · ${k.ses} session${k.ses === 1 ? '' : 's'}` : '')), el('div', 't', `${k.lastText} · ${k.hardText}`));
+  txt.append(el('div', 't strong', k.leftText + (k.left > 0 && / left$/.test(k.leftText) ? ' to trade safely' : '') + (k.ses != null && k.left >= 0 ? ` · ${k.ses} session${k.ses === 1 ? '' : 's'}` : '')), el('div', 't', `${k.lastText} · ${k.hardText}`));
   const ka = el('div', 't'); ka.appendChild(el('span', 'ka ' + (k.on === true ? 'on' : k.on === false ? 'off' : 'unk'), k.kaText));
   if (k.actText) ka.appendChild(document.createTextNode(' · ' + k.actText));
   txt.appendChild(ka);
   w.append(dial, txt);
   return w;
 }
-function forecastChip(c) {
+function forecastChip(c, hold) {
   const f = c.x.fc;
   const w = el('div', 'ac-fc');
+  if (hold) { w.appendChild(el('span', 'fc-none', `Forecast on hold: no trading until ${hold}`)); return w; }
   if (!f) { w.appendChild(el('span', 'fc-none', 'Forecast: not made for this account yet')); return w; }
   const b = el('div', 'fc-big ' + (f.pct >= 60 ? 'ok' : f.pct >= 30 ? 'warn' : 'bad'));
   b.append(el('b', null, `${Math.round(f.pct)}%`), el('small', null, f.label));
@@ -139,8 +149,9 @@ function forecastChip(c) {
   w.append(b, t);
   return w;
 }
-function payLine(c) {
+function payLine(c, hold) {
   const p = c.x.pay;
+  if (hold && !(p && p.has)) return null;                        // no replay date while nothing trades
   if (!p) return c.eta ? (() => { const e = el('p', 'ac-eta', c.eta + ' '); e.appendChild(el('small', null, c.etaNote)); return e; })() : null;
   const box = el('div', 'ac-pay ' + (p.status === 'ready' ? 'ready' : p.status === 'allowed' ? 'allowed' : p.has ? '' : 'wait'));
   if (!p.has) {                          // no tracker yet (or a plan the coach does not cover): the estimate, in plain words
@@ -173,15 +184,21 @@ function historyBox(c) {
   return w;
 }
 
-function drawCard(c) {
+function drawCard(c, M, i) {
   const box = el('article', 'ac-card'); box.id = 'acct-' + c.key; box.dataset.key = c.key;
   box.dataset.k7 = c.clock ? c.clock.lvl : 'none'; box.dataset.stale = c.fresh ? '0' : '1'; box.dataset.stage = c.stage.toLowerCase();
   const head = el('div', 'ac-head'), nm = el('div', 'ac-name');
   nm.append(el('h2', null, c.name), el('p', null, [c.plan].filter(Boolean).join(' · ') || ' '));
   const right = el('div', 'ac-tags');
   right.append(el('span', 'ac-stage' + (c.stage === 'Funded' ? ' funded' : ''), c.stage === 'Funded' ? 'FUNDED' : 'EVAL'));
-  right.appendChild(el('span', 'ac-age ' + (c.dot === 'live' ? '' : c.dot === 'stale' ? 'warn' : 'bad'), c.ageText));
+  right.appendChild(M.off && c.has ? el('span', 'ac-age off', 'last report') : el('span', 'ac-age ' + (c.dot === 'live' ? '' : c.dot === 'stale' ? 'warn' : 'bad'), c.ageText));
   head.append(nm, right); box.appendChild(head);
+
+  // the gauge first: room to the floor, $ to the goal, MFFU's last day; every other number one tap away
+  const ga = M.hq && GA() ? M.hq.accounts.find((a) => a.slug === SLUG[c.key]) : null;
+  if (ga) box.appendChild(GA().card(ga, M.hq.now, { bare: true, move: M.mv, i }));
+  const all = el('details', 'ac-all'), sm = el('summary', null, 'Every number'); all.appendChild(sm); all.open = S.all.has(c.key);
+  all.addEventListener('toggle', () => { if (all.open) S.all.add(c.key); else S.all.delete(c.key); });
 
   const hero = el('div', 'ac-hero');
   const nums = el('div', 'ac-nums');
@@ -191,25 +208,26 @@ function drawCard(c) {
     el('b', ntd !== null ? (ntd > 0 ? 'ok' : ntd < 0 ? 'bad' : 'none') : c.todayLvl, ntd !== null ? A.money(ntd, true) : c.today));
   const n3 = el('div', 'ac-num'); n3.append(el('span', null, 'Room left'), el('b', c.roomLvl === 'bad' ? 'bad' : '', c.room)); if (c.roomNote) { const rn = el('small', null, c.roomNote); rn.dataset.open = '1'; n3.appendChild(rn); }   // find-site-openroom
   nums.append(n1, n2, n3);
-  hero.append(nums, ring(c)); box.appendChild(hero);
+  hero.append(nums, ring(c)); all.appendChild(hero);
   const lv = c.x.live;                                             // day-healthqa: what this account is doing now (the PC's glance row)
   const off = !!(nt && nt.differs);                                // day-nttruth: the bot's record differs: no "In a trade" claim, one plain line
   if (lv && lv.state !== 'none' && !(off && lv.state === 'in')) box.appendChild(el('p', 'ac-now ' + lv.state, `${lv.icon} ${lv.line}`));
-  if (nt) box.appendChild(el('p', 'ac-nt' + (nt.fresh ? '' : ' old'), nt.line));
+  if (nt) all.appendChild(el('p', 'ac-nt' + (nt.fresh ? '' : ' old'), nt.line));
   if (off) box.appendChild(el('p', 'ac-ntdiff', nt.diffLine));
   if (lv && lv.pos && !off) box.appendChild(openBox(lv.pos));
 
-  box.appendChild(bar('goal', `${c.goal.label} (${c.goal.sub})`, c.goal.text, c.goal.frac));
-  if (c.goal.note) box.appendChild(el('p', 'ac-mini dim', c.goal.note));
+  box.appendChild(all);
+  all.appendChild(bar('goal', `${c.goal.label} (${c.goal.sub})`, c.goal.text, c.goal.frac));
+  if (c.goal.note) all.appendChild(el('p', 'ac-mini dim', c.goal.note));
   const dl = c.x.dll;
-  box.appendChild(dl ? bar('dll ' + dl.lvl, 'Daily loss used (soft stop)', dl.text, dl.frac) : (() => { const p = el('p', 'ac-mini dim', c.has ? 'Daily loss used: the PC has not sent it yet' : 'Daily loss used: no PC numbers yet'); return p; })());
-  box.appendChild(forecastChip(c));
-  const pl = payLine(c); if (pl) box.appendChild(pl);
+  all.appendChild(dl ? bar('dll ' + dl.lvl, 'Daily loss used (soft stop)', dl.text, dl.frac) : (() => { const p = el('p', 'ac-mini dim', c.has ? 'Daily loss used: the PC has not sent it yet' : 'Daily loss used: no PC numbers yet'); return p; })());
+  all.appendChild(forecastChip(c, M.hold));
+  const pl = payLine(c, M.hold); if (pl) all.appendChild(pl);
 
   const ul = el('ul', 'ac-bots'); ul.setAttribute('aria-label', 'Bots on this account');
   for (const b of c.bots) ul.appendChild(el('li', b.state, `${b.name} · ${A.BOT_WORD[b.state] || b.state}`));
-  box.appendChild(ul);
-  box.appendChild(k7Box(c));
+  all.appendChild(ul);
+  all.appendChild(k7Box(c));
 
   const more = el('button', 'ac-more', S.open.has(c.key) ? 'Hide history' : 'History'); more.type = 'button';
   more.setAttribute('aria-expanded', String(S.open.has(c.key))); more.setAttribute('aria-controls', 'hist-' + c.key);
@@ -218,7 +236,7 @@ function drawCard(c) {
     const open = hist.hidden; hist.hidden = !open; more.setAttribute('aria-expanded', String(open)); more.textContent = open ? 'Hide history' : 'History';
     if (open) S.open.add(c.key); else S.open.delete(c.key);
   });
-  box.append(more, hist);
+  all.append(more, hist);
   return box;
 }
 
@@ -248,8 +266,9 @@ function drawBiz(B) {
 
 function render() {
   const t = nowS(), M = model(t); S.model = M;
-  const pc = $('pc'); pc.textContent = M.pc.text; pc.dataset.level = M.pc.level;
+  const pc = $('pc'); pc.textContent = M.off ? 'Bot off' : M.pc.text; pc.dataset.level = M.off ? 'off' : M.pc.level;
   const bn = $('banner');
+  if (M.banner && M.off && M.banner.level !== 'bad') M.banner = null;      // the bot is off: the line under the gauges says so, no alarm
   if (M.banner) { bn.hidden = false; bn.dataset.level = M.banner.level; $('bannerTitle').textContent = M.banner.title; $('bannerText').textContent = M.banner.text; } else bn.hidden = true;
   const c = M.counts;
   const AC = A.armedCount(M.cards);   // olyfx: the one armed count (the post's "ar", = the PC pill and Live), not "has a fresh number"
@@ -258,14 +277,18 @@ function render() {
   if (tt) {
     tt.textContent = '';
     const cell = (lab, val, cls) => { const d = el('div', 'tt-cell'); d.append(el('span', null, lab), el('b', cls || null, val)); return d; };
-    tt.append(cell('Today, all accounts', T.todayText, T.todayLvl), cell('Room left, all', T.roomText), AC.paused && !AC.n ? cell('Trading', 'Paused') : cell('Armed now', `${AC.n} of ${AC.of}`));
+    tt.append(M.off ? cell('Today', 'No trading') : cell('Today, all accounts', T.todayText, T.todayLvl), cell('Room left, all', T.roomText), AC.paused && !AC.n ? cell('Trading', 'Paused') : cell('Armed now', `${AC.n} of ${AC.of}`));
     tt.hidden = !T.n;
   }
   const box = $('cards'); box.textContent = '';
-  for (const card of M.cards) box.appendChild(drawCard(card));
+  M.mv = !!(M.hq && GA() && M.hq.accounts.length && GA().mayMove('accounts'));
+  M.cards.forEach((card, i) => box.appendChild(drawCard(card, M, i)));
+  const ld = $('lead'), gs = $('gsrc');
+  if (ld) { ld.textContent = ''; if (M.hq && GA() && M.hq.accounts.length) { const w = GA().lead(M.hq.accounts, M.hq.now); ld.append(el('b', null, w.t)); if (w.s) ld.append(el('span', null, w.s)); gs.textContent = GA().source(M.hq.accounts, M.hq.feed); } }
   if (!S.counted && T.n) { S.counted = true; countUp(box); }
   drawBiz(M.biz);
-  handsBox(A.handsSteps(S.lite, t));
+  const en = $('estNote'); if (en) en.textContent = M.hold ? `Made before the pause. Their dates are on hold until ${M.hold}.` : 'Payout replays, the next buy, 12 months. Not a promise.';
+  handsBox(A.handsSteps(M.lite, t));
   const rc = $('roiCard');                                         // day-evalroi: the best next money move -> roi.html
   if (rc) {
     rc.textContent = '';
@@ -321,8 +344,9 @@ function feedOn() {
 }
 
 async function load(first) {
-  const [home, biz, payday, fc, plan] = await Promise.all([getJSON('../home.json'), first || !S.biz ? getJSON('../business/accounts.json') : S.biz,
-    first || !S.payday ? getJSON('../business/payday.json') : S.payday, getJSON('../business/forecast.json'), first || !S.plan ? getJSON('./plan12.json') : S.plan]);
+  const [home, biz, payday, fc, plan, board, review] = await Promise.all([getJSON('../home.json'), first || !S.biz ? getJSON('../business/accounts.json') : S.biz,
+    first || !S.payday ? getJSON('../business/payday.json') : S.payday, getJSON('../business/forecast.json'), first || !S.plan ? getJSON('./plan12.json') : S.plan, getJSON('../board/board.json'), first || !S.review ? getJSON('./week_review.json') : S.review]);
+  S.board = board || S.board; S.review = review || S.review;
   S.home = home; S.biz = biz; S.payday = payday; S.forecast = fc || S.forecast; S.plan = plan || S.plan;
   if (first || !S.roi) S.roi = (await getJSON('./roi.json')) || S.roi;
   if (first) render();                 // the plan rows at once; the PC's numbers a moment later

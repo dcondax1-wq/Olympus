@@ -1,0 +1,11 @@
+--- a/tools/web_public/nq/replay.js
++++ b/tools/web_public/nq/replay.js
+@@ -74,6 +74,8 @@
+ function update(force) {
+   const D = S.D; if (!D) return;
+   const i = Math.floor(S.p), bar = D.bars[i];
++  if (!force && i === S.bi) { draw(); return; }
++  S.bi = i;
+   $('rScrub').value = String(i);
+   $('rClock').textContent = `${hm(bar[0] + 300)} ET`;
+   const seen = S.events.filter((e) => e.i <= i);

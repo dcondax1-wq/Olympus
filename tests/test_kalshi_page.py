@@ -228,7 +228,7 @@ def site(tmp):
     # the OLYMPUS theme engine the page loads (../olympus/themes.js), published with the site
     shutil.copytree(os.path.join(os.path.dirname(KS), "olympus"), os.path.join(base, "olympus"))
     shutil.copytree(os.path.join(os.path.dirname(KS), "renaissance", "skin"), os.path.join(base, "renaissance", "skin"))   # the Renaissance skin (renaissance/skin/neutral.css, 2026-12-15)
-    for f in ("theme.js", "chrome.js", "chrome.css"):   # the light / dark switch and the new frame (owner 12-18)
+    for f in ("theme.js", "feel.js", "chrome.js", "chrome.css"):   # the light / dark switch and the new frame (owner 12-18)
         shutil.copy(os.path.join(os.path.dirname(KS), "renaissance", f), os.path.join(base, "renaissance", f))
     os.makedirs(os.path.join(base, "jarvis"))
     if os.path.exists(JV_ICON):
@@ -2135,8 +2135,8 @@ def part_rewards(br, url, tmp):
               all(w in kt for w in ("14", "6", "−$0.80", "2.5", "−$0.12 per $1", "from the PC", "updated")) and "K1 rules (−$0.80 over 2.5 days)" in p.inner_text("#kpaused"), kt[:300])
         # Kalshi LIVE executor (engine/kalshi_live.py, night-klive): OFF = the plain PAUSED line; its PC card (key kalshi_live) = LIVE / STOPPED
         check("kl0. no PC card: the status line says plainly 'PAPER: the PC records every window with no money' (night-kalshi8), "
-              "'Live only when you type the phrase' and '$0 at risk'",
-              "PAPER: the PC records every window with no money" in k0 and "Live only when you type the phrase" in k0 and "$0 at risk" in k0, k0[:300])
+              "'No real bets' and '$0 at risk' (no page asks him to type a phrase, t-bots 2026-12-24)",
+              "PAPER: the PC records every window with no money" in k0 and "No real bets" in k0 and "phrase" not in k0 and "$0 at risk" in k0, k0[:300])
         # phone QA 2026-11-19: the live line names the bot the owner knows (K8, gold and silver) and, with the PC's Kalshi numbers in, the
         # header says the PC runs Kalshi (with their age) instead of the old kalshi-server's "Not connected yet"
         sub = p.inner_text("#sub")
@@ -2157,8 +2157,8 @@ def part_rewards(br, url, tmp):
         open_()
         p.wait_for_function("document.querySelector('#kpaused-live').textContent.indexOf('STOPPED') >= 0", timeout=20000)
         kl = p.inner_text("#kpaused")
-        check("kl2. after a stop: 'Kalshi: STOPPED (daily loss stop ...)': it is OFF, today -$8.40, type the phrase on the PC to restart",
-              "KALSHI: STOPPED" in kl.upper() and all(w in kl for w in ("daily loss stop", "OFF", "−$8.40", "type the phrase", "No new orders")), kl[:400])
+        check("kl2. after a stop: 'Kalshi: STOPPED (daily loss stop ...)': it is OFF, today -$8.40, it stays off until he decides",
+              "KALSHI: STOPPED" in kl.upper() and all(w in kl for w in ("daily loss stop", "OFF", "−$8.40", "stays off until you decide", "No new orders")), kl[:400])
         # K8 status card (night-kalshi8): the card's k8 block = mode, bankroll, a bet, today, next window, last 10, week / peak stops
         k8 = {"m": "P", "nx": 4102444800, "b": 55, "s": 2.5, "td": [3, 2, 1.85], "l": "WWLWLLWWWL", "wk": [4.3, 13.75], "dd": [6.2, 16.5],
               "wr": [41, 71], "lp": 1}

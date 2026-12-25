@@ -19,7 +19,7 @@ html:where([data-theme="light"]).h8 { background-color: #FFFFFF; } /*nl*/
 html.h8 .h8-page { width: 100%; max-width: 600px; margin: 0 auto; padding: 0 var(--pad) calc(var(--tab-h) + var(--safe-b) + 28px); display: flex; flex-direction: column; gap: 22px; }
 
 /* ------------------------------------------------------------------ the first screen */
-.h8-hero { position: relative; display: flex; flex-direction: column; padding-top: calc(var(--safe-t) + 98px); }
+.h8-hero { position: relative; display: flex; flex-direction: column; padding-top: calc(var(--safe-t) + 112px); }
 .h8-banner { position: absolute; top: 0; left: calc(var(--pad) * -1); right: calc(var(--pad) * -1); height: calc(var(--safe-t) + 150px); overflow: hidden; pointer-events: none; }
 .h8-banner img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 35%; filter: grayscale(.3) brightness(.85); display: block; }
 .h8-banner::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 0, 0, 0.25) 0%, rgba(0, 0, 0, 0.2) 45%, #000000 100%); }
@@ -234,3 +234,15 @@ html.h8 #pulse { view-transition-name: none; }   /* the opener's strip glides in
 :root[data-theme="light"] .h8-banner::after { background-image: linear-gradient(180deg, rgba(255, 255, 255, .62) 0%, rgba(255, 255, 255, .55) 45%, #FFFFFF 100%); }
 :root[data-theme="light"] .h8-brand .h8-wm { color: #15111C; font-weight: 600; text-shadow: 0 0 12px rgba(255, 255, 255, .95), 0 1px 2px rgba(255, 255, 255, .9); }
 :root[data-theme="light"] .h8-arm .pl { background: rgba(255, 255, 255, .88); }
+
+/* t-home 12-25: on a planned PC-off day the bot light under the header already says it; the second pill steps aside and NOW reads calm grey */
+.h8-arm[data-lvl="idle"] { display: none; }
+.h8-tl > li.is-now.t-idle .rail i { background: #8E8E9C; box-shadow: none; }
+:where(:root[data-theme="light"]) .h8-tl > li.is-now.t-idle .rail i { background-color: #C4C4D0; } /*nl*/
+/* a planned PC-off day (Ops says "idle"): the Bots tile is calm grey, no red dot or border */
+html.h8 .pulse:has(.ops[data-lvl="idle"]) .pz-dot { background: var(--pz-faint); box-shadow: none; }
+html.h8 .pulse:has(.ops[data-lvl="idle"]) .pz-bots { border-color: var(--pz-vio); }
+/* phones: Net cash gets its own row, so a value with cents is never cut off at the edge */
+@media (max-width: 560px) { html.h8 #money .mo-top { grid-template-columns: repeat(2, minmax(0, 1fr)); } html.h8 #money .mo-top .kp:last-child { grid-column: 1 / -1; } }
+.h8-tl > li[hidden] { display: none; }
+.h8-tl > li:not(.is-now) .tm b { white-space: nowrap; }

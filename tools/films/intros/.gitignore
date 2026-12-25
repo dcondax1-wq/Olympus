@@ -1,0 +1,9 @@
+o/
+*.so
+*.npy
+params.isph
+seg_*/
+sh_*/
+*.mkv
+*.png
+__pycache__/

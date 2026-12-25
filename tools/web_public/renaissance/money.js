@@ -1,8 +1,9 @@
 /* MONEY CENTER + PROJECT FREEDOM page (PROJECT ASCEND 2026-12-09). Reads money/truth.json (the repo's real money) and this phone's entries
  * (fincore.js). Writes text only. Every entered row shows "entered by you"; sim profit and ESTIMATES stay in their own boxes.
  * HUD (day-hud-money 2026-12-17): the panels wear the hud.css kit (money-hud.css); hud.js (window.HUD) scans each panel in once and rolls its
- * big numbers up to the exact text, once the money file has answered; the hero's pink particle wave is the one endless effect (asleep off
- * screen, still under reduced motion). The numbers and their text are the same as before: only where they sit and how they look changed. */
+ * big numbers up to the exact text, once the money file has answered.
+ * Team wave 12-25: the road to the first payout (payroad.js) is the page's one effect (the pink particle wave is gone); everything under
+ * "Real money" is folded, one row each with its key figure; every entry can be added, edited and deleted (with Undo) in place. */
 import * as F from './fincore.js?v=1';
 import { el, row, list, monthBars, legend, hbars, barsWithLine } from './ob2ui.js?v=3';
 
@@ -14,7 +15,14 @@ let T = null, E = F.load();
 const now = () => Date.now() / 1000;
 const today = () => F.etDay(now());
 const persist = () => { const ok = F.save(E); if (!ok) msg('Could not save on this phone (private mode?). Export to keep a copy.'); return ok; };
-function msg(t) { const m = $('kMsg'); if (m) m.textContent = t; }
+/* one line at the bottom, with Undo when there is something to take back */
+let toastT = 0, undoTo = null;
+function msg(t, undo) {
+  $('kMsg').textContent = t; $('toast').hidden = false; undoTo = undo || null; $('toastUndo').hidden = !undo;
+  clearTimeout(toastT); toastT = setTimeout(() => { $('toast').hidden = true; undoTo = null; }, undo ? 7000 : 4000);
+}
+const snapshot = () => JSON.stringify(E);
+$('toastUndo').addEventListener('click', () => { if (!undoTo) return; E = F.clean(JSON.parse(undoTo)); undoTo = null; stopEdit(); if (persist()) msg('Put back.'); draw(); });
 function fig(id, v, opts) {
   const b = $(id); if (!b) return; b.textContent = '';
   if (v == null) { b.textContent = '—'; return; }
@@ -36,32 +44,44 @@ function reveal() {
   if (shown) return; shown = true;
   if (!HUD) return;
   HUD.observe(document);
-  moneyWave();                                                                                            // the one endless effect: the hero's wave
 }
-/* the hero's wave in the page's own pink (--hud-pink: neon at night, a deep pink on white), redrawn when light / dark flips */
-let mW = null, mWc = '';
-function moneyWave() {
-  let c = '#ff2e7e';
-  try { const v = getComputedStyle(document.body).getPropertyValue('--hud-pink').trim(); if (/^#[\da-f]{6}$/i.test(v)) c = v; } catch (e) { /* */ }
-  if (mW && mWc === c) return;
-  if (mW) { try { mW.stop(); } catch (e) { /* */ } }
-  const old = $('oWave'); if (!old) return;
-  const cv = old.cloneNode(false); old.replaceWith(cv);
-  try { mW = HUD.wave(cv, { color: c, count: HUD.lite() ? 500 : 1000 }); mWc = c; } catch (e) { mW = null; }
+const FORM = { income: 'fIn', spend: 'fOut', recur: 'fRec', goals: 'fGoal' }, NAMES = { income: 'income', spend: 'expense', recur: 'bill', goals: 'goal' };
+const LAB = {}; for (const id of Object.values(FORM)) LAB[id] = $(id).querySelector('[type=submit]').textContent;
+let EDIT = null;                                                   // { kind, id } while a saved entry is open in its form
+function openTo(node) { for (let d = node && node.closest('details'); d; d = d.parentElement && d.parentElement.closest('details')) d.open = true; }
+function showForm(id) {
+  const f = $(id); openTo(f); f.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  const i = f.querySelector('[name=usd], [name=label]'); if (i) i.focus({ preventScroll: true });
 }
-new MutationObserver(() => { if (mWc && HUD) moneyWave(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-scheme'] });
-function del(kind, id) {
-  const b = el('button', 'xbtn', '×'); b.type = 'button'; b.setAttribute('aria-label', 'Delete');
-  b.addEventListener('click', (e) => { e.preventDefault(); E[kind] = E[kind].filter((r) => r.id !== id); persist(); draw(); });
+function stopEdit() {
+  if (!EDIT) return; const f = $(FORM[EDIT.kind]); EDIT = null; f.reset(); defaults();
+  f.querySelector('[type=submit]').textContent = LAB[f.id]; const c = f.querySelector('.mh-cancel'); if (c) c.remove();
+}
+function startEdit(kind, r) {
+  stopEdit(); EDIT = { kind, id: r.id }; const f = $(FORM[kind]);
+  for (const n of f.elements) if (n.name && n.name in r) { if (n.type === 'checkbox') n.checked = !!r[n.name]; else n.value = r[n.name] == null ? '' : String(r[n.name]); }
+  const s = f.querySelector('[type=submit]'); s.textContent = 'Save changes';
+  const c = el('button', 'btn-ghost mh-cancel', 'Cancel'); c.type = 'button'; c.addEventListener('click', stopEdit); s.after(c);
+  showForm(f.id);
+}
+/* add a new row, or put the edited one back in its place */
+function put(kind, row) {
+  if (EDIT && EDIT.kind === kind) { const i = E[kind].findIndex((r) => r.id === EDIT.id); if (i >= 0) { E[kind][i] = { ...E[kind][i], ...row }; return 'changed'; } }
+  E[kind].push({ id: F.newId(), ...row }); return 'added';
+}
+function del(kind, id, name) {
+  const b = el('button', 'xbtn', '×'); b.type = 'button'; b.setAttribute('aria-label', `Delete ${name}`);
+  b.addEventListener('click', (e) => { e.preventDefault(); const was = snapshot(); if (EDIT && EDIT.id === id) stopEdit(); E[kind] = E[kind].filter((r) => r.id !== id); const ok = persist(); draw(); if (ok) msg(`Deleted: ${name}`, was); });
   return b;
 }
+function edit(kind, r, name) { const b = el('button', 'mh-edit', 'Edit'); b.type = 'button'; b.setAttribute('aria-label', `Edit ${name}`); b.addEventListener('click', () => startEdit(kind, r)); return b; }
 function entryRow(kind, r, title, sub, right) {
-  const x = row({ dept: r.scope === 'personal' ? 'planner' : 'home', title, sub, right, rightUp: true }); x.appendChild(del(kind, r.id)); return x;
+  const x = row({ dept: r.scope === 'personal' ? 'planner' : 'home', title, sub, right, rightUp: true }); x.classList.add('mine'); x.append(edit(kind, r, title), del(kind, r.id, title)); return x;
 }
 
 function draw() {
   const t = now(), ov = F.overview(T, E, t), R = ov.repo, cur = ov.cur, prev = ov.prev;
-  $('lead').textContent = R.has ? `Real money from your money file (${R.asof.slice(0, 10) || 'date unknown'}) plus what you entered on this phone.` : 'The money file did not load: showing only what you entered on this phone.';
+  $('lead').textContent = R.has ? `Money file of ${R.asof.slice(0, 10) || 'an unknown date'}, plus what you typed on this phone.` : 'The money file did not load: showing only what you entered on this phone.';
   /* as-of stamp (night-d-ops 2026-12-10): which money these numbers are, and when it was written; a $0 is never presented as a real zero without it */
   $('oStamp').textContent = R.has ? `Real money file as of ${R.asof.slice(0, 10) || 'a date it does not give'}, plus ${E.income.length + E.spend.length + E.recur.length} rows entered on this phone. Trades are sim, not cash.` : 'The money file did not load, so $0 below means nothing entered on this phone, not a confirmed zero.';
   $('oAsof').textContent = cur.partial ? `${cur.label} so far` : cur.label;
@@ -122,8 +142,12 @@ function draw() {
     const inp = el('input'); inp.type = 'number'; inp.inputMode = 'decimal'; inp.min = '0'; inp.value = String(g.saved); inp.setAttribute('aria-label', `Saved for ${g.label}`);
     inp.className = 'mh-in';
     inp.addEventListener('change', () => { const v = Number(inp.value); if (Number.isFinite(v) && v >= 0) { g.saved = v; persist(); draw(); } });
-    r.appendChild(el('span', 'dt home')); r.appendChild(tx2); r.appendChild(inp); r.appendChild(del('goals', g.id)); return r;
+    r.appendChild(el('span', 'dt home')); r.appendChild(tx2); r.classList.add('mine'); r.append(inp, edit('goals', g, g.label), del('goals', g.id, g.label)); return r;
   }, 'No goals yet.');
+  /* each fold's key figure */
+  const set = (id, t2) => { $(id).textContent = t2; };
+  set('vFlow', `${ov.year.y}: ${F.money(ov.year.net)}`); set('vInc', `${F.money(ov.year.in)} in ${ov.year.y}`); set('vOut', `${F.money(ov.year.out)} in ${ov.year.y}`);
+  set('vTax', F.money(tx.usd)); set('vGoal', E.goals.length ? `${F.money(E.goals.reduce((a, g) => a + g.saved, 0))} of ${F.money(E.goals.reduce((a, g) => a + g.target, 0))}` : 'none yet');
   freedom();
   fitNums();
   const n = E.income.length + E.spend.length + E.recur.length + E.goals.length;
@@ -134,7 +158,7 @@ function freedom() {
   const fr = F.freedom(T, E, now()), P = E.plan;
   for (const [id, k] of [['pJob', 'job'], ['pEss', 'essentials'], ['pBiz', 'bizCosts'], ['pTax', 'taxPct'], ['pSav', 'savings'], ['pEm', 'emergency'], ['pMile', 'milestone']]) { const i = $(id); if (document.activeElement !== i) i.value = P[k] == null ? '' : String(P[k]); }
   $('pBiz').placeholder = fr.bizCosts ? `${Math.round(fr.bizCosts)} (your subscriptions)` : '0';
-  $('fScore').textContent = String(fr.score);
+  $('fScore').textContent = String(fr.score); $('vFree').textContent = `${fr.score} of 100`;
   $('fArc').setAttribute('stroke-dashoffset', String(301.6 * (1 - fr.score / 100)));
   const v = $('fVerdict'); v.textContent = fr.verdict.word; v.className = 'verdict ' + fr.verdict.tone;
   $('fNeed').textContent = fr.need ? `You need ${F.money(fr.need)} a month of business income (before ${Math.round(fr.tax * 100)}% tax, with ${F.money(fr.bizCosts)} business costs).` : 'Enter the job income to replace, or your essential expenses.';
@@ -152,30 +176,41 @@ function freedom() {
 
 /* forms */
 const num = (v) => { const n = Number(String(v || '').replace(/[$,\s]/g, '')); return Number.isFinite(n) && n >= 0 ? n : null; };
-function form(id, fn) { const f = $(id); f.addEventListener('submit', (e) => { e.preventDefault(); const d = Object.fromEntries(new FormData(f).entries()); if (fn(d, f) !== false) { persist(); f.reset(); defaults(); draw(); } }); }
+function form(id, fn) { const f = $(id); f.addEventListener('submit', (e) => { e.preventDefault(); const d = Object.fromEntries(new FormData(f).entries()); const was = snapshot(), did = fn(d); if (!did) { msg('Check the amount and the date.'); return; } E = F.clean(E); const ok = persist(), kind = Object.keys(FORM).find((k) => FORM[k] === id); if (EDIT) stopEdit(); else { f.reset(); defaults(); } draw(); if (ok) msg(`${did === 'changed' ? 'Saved' : 'Added'}: ${d.label || NAMES[kind]}`, was); }); }
 function defaults() { const d = today(); for (const id of ['inDate', 'xDate']) if (!$(id).value) $(id).value = d; if (!$('rStart').value) $('rStart').value = d.slice(0, 7); }
-form('fIn', (d) => { const u = num(d.usd); if (u == null || !d.date) return false; E.income.push({ id: F.newId(), date: d.date, src: d.src, label: d.label, usd: u }); E = F.clean(E); });
-form('fOut', (d) => { const u = num(d.usd); if (u == null || !d.date) return false; E.spend.push({ id: F.newId(), date: d.date, scope: d.scope, label: d.label, usd: u, essential: !!d.essential }); E = F.clean(E); });
-form('fRec', (d) => { const u = num(d.usd); if (u == null || !d.label) return false; E.recur.push({ id: F.newId(), label: d.label, usd: u, kind: d.kind, scope: d.scope, day: Number(d.day) || 1, start: d.start, essential: !!d.essential }); E = F.clean(E); });
-form('fGoal', (d) => { const tg = num(d.target); if (!tg || !d.label) return false; E.goals.push({ id: F.newId(), label: d.label, target: tg, saved: num(d.saved) || 0 }); E = F.clean(E); });
-$('fTax').addEventListener('submit', (e) => { e.preventDefault(); const v = num($('tPct').value); if (v != null && v <= 70) { E.plan.taxPct = v; persist(); draw(); } });
+form('fIn', (d) => { const u = num(d.usd); return u != null && d.date && put('income', { date: d.date, src: d.src, label: d.label, usd: u }); });
+form('fOut', (d) => { const u = num(d.usd); return u != null && d.date && put('spend', { date: d.date, scope: d.scope, label: d.label, usd: u, essential: !!d.essential }); });
+form('fRec', (d) => { const u = num(d.usd); return u != null && d.label.trim() && d.start && put('recur', { label: d.label, usd: u, kind: d.kind, scope: d.scope, day: Number(d.day) || 1, start: d.start, essential: !!d.essential }); });
+form('fGoal', (d) => { const tg = num(d.target); return !!tg && d.label.trim() && put('goals', { label: d.label, target: tg, saved: num(d.saved) || 0 }); });
+$('fTax').addEventListener('submit', (e) => { e.preventDefault(); const v = num($('tPct').value); if (v != null && v <= 70) { E.plan.taxPct = v; const ok = persist(); draw(); if (ok) msg('Tax percent saved.'); } });
 $('fPlan').addEventListener('submit', (e) => {
   e.preventDefault(); const d = Object.fromEntries(new FormData($('fPlan')).entries());
   for (const k of ['job', 'essentials', 'bizCosts', 'savings', 'emergency']) E.plan[k] = d[k] === '' ? null : num(d[k]);
   if (num(d.taxPct) != null && num(d.taxPct) <= 70) E.plan.taxPct = num(d.taxPct);
-  E.plan.milestone = num(d.milestone) || F.MILESTONE; E = F.clean(E); persist(); draw(); msg('Freedom numbers saved on this phone.');
+  E.plan.milestone = num(d.milestone) || F.MILESTONE; E = F.clean(E); const ok = persist(); draw(); if (ok) msg('Freedom numbers saved on this phone.');
 });
 /* backup */
 $('kExp').addEventListener('click', () => {
   const txt = F.exportText(E, now());
   try { const a = el('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'application/json' })); a.download = `olympus-money-${today()}.json`; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); msg('Exported. Keep the file somewhere safe.'); }
-  catch (e) { $('kTxt').value = txt; msg('Copy the text in the box below to keep it.'); }
+  catch (e) { $('kTxt').value = txt; openTo($('kTxt')); msg('Copy the text in the box to keep it.'); }
 });
-function doImport(text) { const r = F.importText(text); if (!r.ok) { msg(r.error); return; } if (!confirm(`Replace this phone's entries with the ${r.n} in the export?`)) return; E = r.E; persist(); draw(); msg(`Imported ${r.n} entries.`); }
+function doImport(text) { const r = F.importText(text); if (!r.ok) { msg(r.error); return; } if (!confirm(`Replace this phone's entries with the ${r.n} in the export?`)) return; const was = snapshot(); stopEdit(); E = r.E; const ok = persist(); draw(); if (ok) msg(`Imported ${r.n} entries.`, was); }
 $('kFile').addEventListener('change', () => { const f = $('kFile').files[0]; if (!f) return; f.text().then(doImport).catch(() => msg('Could not read the file.')); $('kFile').value = ''; });
 $('kImp').addEventListener('click', () => doImport($('kTxt').value));
-$('kClr').addEventListener('click', () => { if (!confirm('Delete every entry on this phone? Export first if you want a copy.')) return; E = F.blank(); persist(); draw(); msg('Cleared.'); });
+$('kClr').addEventListener('click', () => { if (!confirm('Delete every entry on this phone? Export first if you want a copy.')) return; const was = snapshot(); stopEdit(); E = F.blank(); const ok = persist(); draw(); if (ok) msg('Cleared.', was); });
 
-defaults(); draw();
+/* one-tap add, and a link to money.html#tax (or any id inside a fold) opens its fold */
+for (const b of document.querySelectorAll('[data-add]')) b.addEventListener('click', () => { stopEdit(); showForm(b.dataset.add); });
+function openHash() { const t = /^#[\w-]+$/.test(location.hash) && document.getElementById(location.hash.slice(1)); if (!t) return; const d = t.querySelector(':scope > details'); if (d) d.open = true; openTo(t); t.scrollIntoView({ block: 'start' }); }
+window.addEventListener('hashchange', openHash);
+/* the other tab (or Home) changed the entries: show the same ones here, never write an old copy over them */
+window.addEventListener('storage', (e) => { if (e.key === F.KEY) { stopEdit(); E = F.load(); draw(); } });
+window.addEventListener('pageshow', (e) => { if (e.persisted && !EDIT) { E = F.load(); draw(); } });
+
+/* the 12 months are wider than the phone (44 px a month to tap): start at the newest */
+const newest = () => { const s = $('oScroll'); s.scrollLeft = s.scrollWidth; };
+$('flow').querySelector('details').addEventListener('toggle', newest);
+defaults(); draw(); openHash(); newest();
 setTimeout(reveal, 1500);
 fetch(ROOT + 'money/truth.json?t=' + Math.floor(Date.now() / 60000), { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null).then((j) => { T = j; draw(); reveal(); });

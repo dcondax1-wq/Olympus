@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script src="once.js?v=1"></script><!-- animations one time only per app open (owner 12-22) -->
-<script src="theme.js?v=2"></script><!-- light / dark (owner 2026-12-17): sets data-theme on the page before the first paint; light until he picks dark anywhere -->
+<script src="theme.js?v=3"></script><!-- light / dark (owner 2026-12-17): sets data-theme on the page before the first paint; light until he picks dark anywhere -->
 <link rel="manifest" href="manifest.webmanifest?v=2"><!-- full screen from the Home Screen icon (day-w1211-dash-entry): Olympus, start Home, scope = the whole site -->
 <link rel="apple-touch-icon" href="../jarvis/apple-touch-icon.png?v=j10">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -19,11 +19,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="base.css">
 <link rel="stylesheet" href="modern.css">
-<link rel="stylesheet" href="agencybot.css?v=3">
+<link rel="stylesheet" href="agencybot.css?v=4">
 </head>
 <!-- The agency name lives here only. Change data-agency and every [data-agency-name] follows. -->
 <body class="t-modern" data-agency="Mercury">
-<script src="intro.js?v=4" data-intro="intros/agency-a.html" data-intro-id="agency"></script><!-- the tab's intro (owner 2026-12-17: an intro on every dashboard): The bot's last run, full screen the first time the tab opens after the app starts; tap to skip. The examples: intros/*.html -->
+<script src="intro.js?v=5" data-intro="intros/agency-a.html" data-intro-id="agency"></script><!-- the tab's intro (owner 2026-12-17: an intro on every dashboard): The bot's last run, full screen the first time the tab opens after the app starts; tap to skip. The examples: intros/*.html -->
 <div class="m-shell">
 
   <!-- desktop: slim black icon rail -->
@@ -47,14 +47,14 @@
     <!-- header -->
     <header class="stack" style="gap:12px">
       <div class="m-top">
-        <a class="m-back" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg>Olympus</a>
+        <a class="m-back" href="home.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg>Olympus</a>
         <span class="thm-slot" data-theme-slot></span><!-- the light / dark button (theme.js), top right -->
       </div>
       <div class="m-title-row">
         <div class="m-title-block">
-          <div class="m-over-row"><span class="t-over m-over">Website agency</span><span class="m-pill pre" id="ab-pill">Pre-launch</span></div>
+          <div class="m-over-row"><span class="t-over m-over">Website business</span><span class="m-pill pre" id="ab-pill">Not started</span></div>
           <h1 class="m-title" data-agency-name>Mercury</h1>
-          <p class="m-sub" id="ab-sub">Websites for local businesses. The bot finds them every night; you approve and send.</p>
+          <p class="m-sub" id="ab-sub">Websites for local businesses.</p>
         </div>
       </div>
     </header>
@@ -71,6 +71,19 @@
       <a href="../agency/expert/">Expert</a>
       <a href="../ledger/">Finance</a>
     </nav>
+
+    <!-- the one first thing (t-agency 12-25): the business waits for his yes, so the thing to do here is look at what he would sell -->
+    <section class="m-card ab-first" aria-labelledby="first-h">
+      <h2 class="ab-first-h" id="first-h">See what you would sell</h2>
+      <p class="ab-first-p">Three sample shops to hand someone on your phone: drag a storm off a roof, rub a car to a shine, carry a lantern over dinner.</p>
+      <div class="ab-first-row">
+        <a class="ab-shop" href="../agency/demos/roofer/"><img src="../agency/demos/roofer/thumb.jpg" width="560" height="476" alt="" loading="lazy"><span>Roofer</span></a>
+        <a class="ab-shop" href="../agency/demos/detailer/"><img src="../agency/demos/detailer/thumb.jpg" width="560" height="476" alt="" loading="lazy"><span>Car detailer</span></a>
+        <a class="ab-shop" href="../agency/demos/restaurant/"><img src="../agency/demos/restaurant/thumb.jpg" width="560" height="476" alt="" loading="lazy"><span>Restaurant</span></a>
+      </div>
+      <a class="ab-btn ab-btn-1 ab-first-go" href="../agency/demos/">Open the demo sites</a>
+      <p class="ab-note">Nothing is sent, called or signed up for until you say start. The drafts below just wait.</p>
+    </section>
 
     <!-- the bot's last run: loading / last run / stale / no data yet (agencybot.js) -->
     <section class="ab-status" id="ab-status" aria-label="The agency bot's last run">
@@ -108,6 +121,7 @@
     </section>
 
     <!-- pipeline by stage + next steps to the first $ -->
+    <details class="ab-fold ab-data" hidden><summary><span class="ab-fold-t">Pipeline and first steps</span><span class="ab-fold-c">Every stage, and the 6 steps to a first client</span></summary>
     <div class="m-grid2 ab-data" hidden>
       <section class="m-card" aria-labelledby="pipe-h">
         <div class="m-card-head">
@@ -136,6 +150,7 @@
         <ol class="ab-steps" id="ab-steps"></ol>
       </section>
     </div>
+    </details>
 
     <!-- drafts waiting for the owner's OK (decisions stay in this browser) + the AI assistant -->
     <div class="m-grid2 b">
@@ -179,6 +194,7 @@
     </div>
 
     <!-- today's top leads (business name, town, trade, website status and score only: nothing private) -->
+    <details class="ab-fold ab-data" hidden><summary><span class="ab-fold-t">Top leads</span><span class="ab-fold-c">The best businesses the bot found</span></summary>
     <section class="m-card ab-data" aria-labelledby="top-h" hidden>
       <div class="m-card-head">
         <div>
@@ -189,8 +205,10 @@
       <ol class="ab-leads" id="ab-top"></ol>
       <button class="ab-btn ab-btn-2 ab-more" type="button" id="top-more" aria-controls="ab-top" hidden>Show all</button>
     </section>
+    </details>
 
     <!-- offers: the one price book (agency/pricebook.json), through the bot's file -->
+    <details class="ab-fold ab-data" hidden><summary><span class="ab-fold-t">Offers and prices</span><span class="ab-fold-c">What each package costs</span></summary>
     <div class="m-sec-head ab-data" hidden>
       <div>
         <h2 class="m-card-title">Offers</h2>
@@ -198,8 +216,10 @@
       </div>
     </div>
     <section class="m-offers ab-offers ab-data" id="ab-offers" aria-label="Packages" hidden></section>
+    </details>
 
     <!-- where the leads come from -->
+    <details class="ab-fold ab-data" hidden><summary><span class="ab-fold-t">Where the leads come from</span><span class="ab-fold-c">Counts and sources</span></summary>
     <section class="m-card ab-data" aria-labelledby="src-h" hidden>
       <div class="m-card-head">
         <div>
@@ -214,6 +234,7 @@
       <ul class="ab-sources" id="ab-sources"></ul>
       <p class="ab-never" id="ab-never"></p>
     </section>
+    </details>
 
     <p class="m-foot" id="ab-foot">Numbers from agency_bot.json, written by the nightly agency bot (agency/bot.py).</p>
   </main>
@@ -235,7 +256,7 @@
   document.title = n + ' · Olympus';
 })();
 </script>
-<script type="module" src="agencybot.js?v=2"></script>
+<script type="module" src="agencybot.js?v=3"></script>
 
 <nav class="tabbar" aria-label="Departments">
   <ul>

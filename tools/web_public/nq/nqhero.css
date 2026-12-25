@@ -80,6 +80,8 @@ box-shadow:0 14px 30px rgba(0,0,0,.55),0 0 0 1px rgba(0, 0, 0, .08) inset,0 0 22
 html[data-oly-scheme="light"] .hx{background:radial-gradient(120% 70% at 50% 0%,rgba(83, 86, 90, .16),transparent 60%),var(--ag-night);border-color:var(--ag-line);}
 html[data-oly-scheme="light"] .hx-acc,html[data-oly-scheme="light"] .hx-bot{background:rgba(255,255,255,.88);border-color:var(--ag-line);}
 html[data-oly-scheme="light"] :is(.hx-big,.hx-acc-nm,.hx-bal-v,.hx-gl b,.hx-bot-h b){color:var(--ag-text);text-shadow:none;}
+/* 12-25: the old back link's empty 44 px row above the title is gone */
+main#app > header.top:not(:has(> .ag-navback)){grid-template-rows:0 auto auto !important}
 main#app > header.top > .brand .sub{font-size:13px;color:var(--ag-muted);margin:0;}
 main#app > header.top > .tags{grid-column:1 / -1 !important;grid-row:3 !important;padding-top:2px !important;justify-content:flex-start !important;flex-wrap:nowrap !important;display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;padding:2px 2px 6px;margin:0 -2px;
 -webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent);}
@@ -115,6 +117,7 @@ body .oly-ask-btn,body .oly-home{background:rgba(4, 5, 7, .82)!important;border:
 .nq-fold>summary::after{content:'';position:absolute;right:18px;top:50%;width:10px;height:10px;border-right:2px solid var(--ag-gold);border-bottom:2px solid var(--ag-gold);transform:translateY(-70%) rotate(45deg);transition:transform .25s}
 .nq-fold[open]>summary::after{transform:translateY(-30%) rotate(225deg)}
 .nq-fold>summary:focus-visible{outline:2px solid var(--nq-cyan-hi);outline-offset:-2px}
+.nq-more:not(:has(>:not(summary):not([hidden]))){display:none}
 .nq-fold[open]{padding-bottom:12px}
 .nq-fold>:not(summary){margin:0 12px 12px}
 @media (min-width:1100px){#app>.nq-fold{grid-column:1/-1}#app>.nq-fold[open]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}#app>.nq-fold>summary{grid-column:1/-1}#app>.nq-fold>#acctCard,#app>.nq-fold>#goalCard{grid-column:1/-1}}
@@ -192,3 +195,4 @@ main#app{--ag-fs-cap:12px}
 #pillarsStrip.phero .pc i.ok{background:#77db89}
 #pillarsStrip.phero .pc i.warn{background:#f1984b}
 #pillarsStrip.phero .pc i.off{background:#3a3d42}
+#pillarsStrip.phero .ph-chips{grid-template-columns:repeat(3,1fr)}#pillarsStrip.phero .pc{min-height:56px}

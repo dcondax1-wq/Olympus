@@ -3,8 +3,15 @@
 (function () {
   'use strict';
   const U = window.HQ_UI, H = window.HQ_CORE, el = U.el, $ = U.$;
-  const S = { ctx: null, key: 'fleet', done: false };
+  const S = { ctx: null, key: 'fleet', done: false, open: {} };
   const card = (col, id) => { const s = el('section', 'card blk rise'); if (id) s.id = id; col.appendChild(s); return s; };
+  /** a folded card: its title (and one plain line) always there, the rest one tap away (t-accounts 12-25) */
+  const fold = (col, title, sub, badge) => {
+    const s = el('details', 'card blk rise fold'), h = el('summary'), t = el('div', 'fold-t'); t.appendChild(el('h2', '', title)); if (sub) t.appendChild(el('p', '', sub));
+    h.appendChild(t); if (badge) h.appendChild(badge); s.appendChild(h); s.dataset.k = title; if (S.open[title]) s.open = true;
+    s.addEventListener('toggle', () => { S.open[title] = s.open; }); col.appendChild(s); return s;
+  };
+  const G = window.ACCT_GAUGE;
   const okI = (ok) => el('span', 'ok-i' + (ok === true ? '' : ok === false ? ' no' : ok === 'warn' ? ' wn' : ' unk'), ok === true ? '✓' : ok === false || ok === 'warn' ? '!' : '?');
   const stageWord = (a) => (a.stage === 'funded' ? 'Sim funded' : 'Evaluation');
   const goalWord = (a) => (a.stage === 'funded' ? 'to the first payout' : 'to pass');
@@ -137,8 +144,14 @@
   function fleet(ctx) {
     const A = U.clear($('colA')), B = U.clear($('colB')), F = H.fleetMffu(ctx);
     $('mName').textContent = 'MFFU center'; $('mSub').textContent = F.n + ' account' + (F.n === 1 ? '' : 's') + ' · ' + F.evals + ' eval' + (F.evals === 1 ? '' : 's') + ' · ' + F.funded + ' sim funded';
-    for (const a of ctx.accounts) thermo(A, a);
-    const s1 = card(A); U.head(s1, 'Fleet', U.badge('sim', 'sim / eval'));
+    const s0 = card(A, 'gauges'), mv = ctx.accounts.length ? G.mayMove('mffu') : false;
+    if (ctx.accounts.length) {
+      const L = G.lead(ctx.accounts, ctx.now), ld = el('div', 'ag-lead'); ld.appendChild(el('b', '', L.t)); if (L.s) ld.appendChild(el('span', '', L.s)); s0.appendChild(ld);
+      const gl = el('div', 'ag-list');
+      ctx.accounts.forEach((a, i) => gl.appendChild(G.card(a, ctx.now, { href: '?a=' + a.slug, onOpen: () => { show(a.slug); scrollTo(0, 0); }, move: mv, i })));
+      s0.appendChild(gl); s0.appendChild(el('p', 'ag-src', G.source(ctx.accounts, ctx.feed)));
+    } else s0.appendChild(el('p', 'empty2', 'Accounts appear when the PC reports.'));
+    const s1 = card(A); U.head(s1, 'Money', U.badge('sim', 'sim / eval'));
     if (!F.n) { s1.appendChild(el('p', 'empty2', ctx.feed.state === 'none' ? 'No PC report reached this phone, so no account numbers. The rules and fees below still hold.' : 'The PC post lists no account.')); }
     const t = el('div', 'tiles');
     U.tile(t, 'Open sim profit', F.sim == null ? '-' : H.usd(F.sim, true), F.sim > 0 ? 'pos' : F.sim < 0 ? 'neg' : '', 'not money until paid out');
@@ -146,32 +159,17 @@
     U.tile(t, 'Fees paid', F.fees ? H.usd(F.fees.paid, false, true) : '-', '', F.fees ? (F.fees.drafts ? F.fees.drafts + ' more (' + H.usd(F.fees.draft, false, true) + ') wait for your yes' : 'all confirmed') : 'money file not loaded');
     U.tile(t, 'Payouts received', F.payouts ? H.usd(F.payouts.total) : '-', F.payouts && F.payouts.total > 0 ? 'gold' : '', F.payouts ? F.payouts.n + ' so far (real cash)' : 'money file not loaded');
     s1.appendChild(t);
-    s1.appendChild(el('p', 'src', ctx.feed.text + (ctx.ages.money != null ? ' · money file ' + H.ago(ctx.ages.money) : '') + ' · funded slots ' + F.limit.funded + ' of ' + F.limit.max + ' (MFFU limit)'));
-
-    const s2 = card(A); U.head(s2, 'Accounts');
-    const list = el('div', 'rows');
-    for (const a of ctx.accounts) {
-      const r = el('a', 'acc card-link'); r.href = '?a=' + a.slug; r.addEventListener('click', (e) => { e.preventDefault(); show(a.slug); scrollTo(0, 0); });
-      const top = el('div', 'top'); top.appendChild(el('span', 'nm', a.name)); top.appendChild(U.badge(a.stage === 'funded' ? 'fund' : 'sim', stageWord(a)));
-      top.appendChild(el('b', 'tnum', mffuBal(a))); r.appendChild(top);
-      prog(r, a.progress, Math.round((a.progress || 0) * 100) + '% ' + goalWord(a));
-      const m = el('div', 'meta');
-      m.appendChild(el('span', '', a.toGo == null ? 'progress unknown' : a.toGo > 0 ? H.usd(a.toGo) + ' ' + goalWord(a) : (a.stage === 'funded' ? 'at the payout line' : 'target reached')));
-      m.appendChild(el('span', '', a.room == null ? 'cushion unknown' : (a.roomSrc === 'closes' ? '≈ ' : '') + H.usd(a.room) + ' cushion'));
-      r.appendChild(m); list.appendChild(r);
-    }
-    if (!ctx.accounts.length) list.appendChild(el('p', 'empty2', 'Accounts appear when the PC reports.'));
-    s2.appendChild(list);
+    s1.appendChild(el('p', 'src', [ctx.feed.last ? '' : ctx.feed.text, ctx.ages.money != null ? 'money file ' + H.ago(ctx.ages.money) : '', 'funded slots ' + F.limit.funded + ' of ' + F.limit.max + ' (MFFU limit)'].filter(Boolean).join(' · ')));
 
     exposureCard(B, ctx, F.exposure);
     clocksCard(B, ctx, F.clocks, 'Keep-alive clocks (7 days)');
-    const s5 = card(B); U.head(s5, 'Rule history', U.badge('real', 'checked ' + H.dayText(H.RULES_CHECKED)));
+    const s5 = fold(B, 'MFFU rule history', 'Last full check ' + H.dayText(H.RULES_CHECKED));
     timeline(s5, H.RULE_HISTORY.slice().reverse());
     s5.appendChild(el('p', 'note', 'Source: docs/ACCOUNT_RULES.md and research/lit/mffu_rules.json (MFFU\'s help center, each value with its link). The PC re-reads 46 rules every weekday and pushes one alert if MFFU changes one.'));
   }
 
   function exposureCard(col, ctx, X) {
-    const s = card(col); U.head(s, 'Correlated exposure');
+    const s = fold(col, 'Same trade, many accounts', X.signals ? X.shared + ' of ' + X.signals + ' signals went to 2 or more accounts' : 'How often accounts win and lose together');
     s.appendChild(el('p', 'note', 'Every account trades NQ (MNQ micros) and one signal is often copied to several accounts: a bad day hits them together.'));
     const t = el('div', 'tiles');
     U.tile(t, 'Open now', !X.known ? 'unknown' : X.openN ? (X.long ? X.long + ' long' : '') + (X.long && X.short ? ' · ' : '') + (X.short ? X.short + ' short' : '') : 'all flat', '', X.known ? X.openN + ' of ' + X.accounts + ' accounts in a trade' : 'NinjaTrader rows not in the post');
@@ -188,7 +186,7 @@
   }
 
   function clocksCard(col, ctx, rows, title) {
-    const s = card(col); U.head(s, title, ctx.feed.t ? U.badge('real', 'PC ' + H.ago(ctx.feed.age)) : null);
+    const s = fold(col, title, rows.length ? 'First last day: ' + H.dayText(rows[0].hard, true) : 'Not reported yet');
     if (!rows.length) { s.appendChild(el('p', 'empty2', ctx.feed.state === 'none' ? 'Unknown without the PC report.' : 'No clock in the PC post.')); return; }
     const r = el('div', 'rows');
     for (const c of rows) {
@@ -231,8 +229,9 @@
     const a = v.account, R = a.rules;
     $('mName').textContent = a.name; $('mSub').textContent = R.label + ' · ' + stageWord(a) + (a.bot === 'lit' ? ' · Zlarior (LIT)' : a.bot === 'atlas' ? ' · ATLAS' : ' · LIT + ATLAS lanes');
 
+    const s0 = card(A, 'gauges'); s0.appendChild(G.card(a, ctx.now, { tag: 'h2', move: G.mayMove('mffu') })); s0.appendChild(el('p', 'ag-src', G.source([a], ctx.feed)));
     thermo(A, a);
-    const s1 = card(A); U.head(s1, 'Progress', U.badge('sim', a.stage === 'funded' ? 'sim funded' : 'eval'));
+    const s1 = fold(A, 'Every number', 'Floor, daily loss, best and worst day', U.badge('sim', a.stage === 'funded' ? 'sim funded' : 'eval'));
     const big = el('div', 'tiles');
     U.tile(big, a.stage === 'funded' ? 'MFFU balance' : 'Balance', mffuBal(a), a.stage === 'funded' && a.profit != null ? H.tone(a.profit) : '', a.balance ? (a.stage === 'funded' ? 'counts from $0 · ' : '') + a.balance.src : 'not in the PC post');
     U.tile(big, a.stage === 'funded' ? 'To the first payout' : 'To pass', a.toGo == null ? '-' : H.usd(a.toGo), 'gold', a.goal ? 'line ' + H.usd(a.goal) + (a.stage === 'funded' ? ' profit' : ' profit target') : '');
@@ -246,11 +245,11 @@
       ['Cushion left', a.room == null ? 'unknown: check MFFU' : (a.roomSrc === 'closes' ? 'about ' : '') + H.usd(a.room), a.room != null && a.room < 300 ? 'warn' : ''],
       ['Daily loss limit', a.dll ? H.usd(a.dll.v) + (a.dll.used != null ? ' · used ' + H.usd(a.dll.used) + ' today' : '') : 'none'],
       ['Today', a.today == null ? 'not in the PC post' : H.usd(a.today, true) + ' (' + a.todaySrc + ')', H.tone(a.today)],
-      ['Trading days', a.stats.td + (a.stats.sd ? ' since ' + H.dayText(a.stats.sd) : '')],
+      ['Trading days', !a.statsKnown ? 'not in the PC post' : a.stats.td + (a.stats.sd ? ' since ' + H.dayText(a.stats.sd) : '')],
       ['Best / worst day', (a.stats.bd ? H.usd(a.stats.bd.v, true) + ' ' + H.dayText(a.stats.bd.day) : '-') + ' / ' + (a.stats.wd ? H.usd(a.stats.wd.v, true) + ' ' + H.dayText(a.stats.wd.day) : '-')],
     ]);
     if (roomFrac != null) { prog(s1, roomFrac, 'Cushion ' + Math.round(roomFrac * 100) + '% of the drawdown limit', 'room'); s1.appendChild(el('p', 'note', 'Cushion bar: ' + Math.round(roomFrac * 100) + '% of the ' + H.usd(R.mll) + ' drawdown limit left (red = near the floor).')); }
-    s1.appendChild(el('p', 'src', (a.roomSrc === 'pc' ? 'Floor and cushion from the bot\'s own card' : a.roomSrc === 'closes' ? '"About": read from the PC\'s last ' + a.stats.eq.length + ' end-of-day closes; an older higher close would lift the floor, so MFFU\'s cushion can be smaller' : '') + ' · ' + ctx.feed.text));
+    s1.appendChild(el('p', 'src', (a.roomSrc === 'pc' ? 'Floor and cushion from the bot\'s own card' : a.roomSrc === 'last' ? 'Floor and cushion from the last PC report' : a.roomSrc === 'closes' ? '"About": read from the PC\'s last ' + a.stats.eq.length + ' end-of-day closes; an older higher close would lift the floor, so MFFU\'s cushion can be smaller' : '') + ' · ' + ctx.feed.text));
 
     const s2 = card(A); U.head(s2, 'Payout', U.badge(v.payout.ok ? 'real' : 'sim', v.payout.kind === 'funded' ? (v.payout.ok ? 'eligible' : 'not yet') : 'eval first'));
     s2.appendChild(el('p', 't-body', v.payout.text));
@@ -262,7 +261,7 @@
       if (v.payout.plan) s2.appendChild(el('p', 'note', v.payout.plan));
     } else s2.appendChild(el('p', 'note', 'Payouts start once this evaluation passes and the account is sim funded (' + (R.family === 'rapid' ? 'daily, ' + H.usd(R.pay_min) + ' minimum, 90% to you' : H.usd(R.pay_min) + '-' + H.usd(R.pay_max) + ', 80% to you') + ').'));
 
-    const s3 = card(A); U.head(s3, 'Risk simulation', U.badge('est', 'estimate'));
+    const s3 = fold(A, 'Risk simulation', v.mc.ok ? H.pct(v.mc.pass) + ' reach the line, ' + H.pct(v.mc.fail) + ' hit the floor first' : 'Not enough trades yet', U.badge('est', 'estimate'));
     const M = v.mc;
     if (!M.ok) s3.appendChild(el('p', 'empty2', 'No simulation: ' + M.why + '.'));
     else {
@@ -295,11 +294,11 @@
 
     clocksCard(B, ctx, v.clock ? [v.clock] : [], 'Keep-alive clock (7 days)');
 
-    const s6 = card(B); U.head(s6, 'Account history');
+    const s6 = fold(B, 'Account history', v.history.length ? 'Last: ' + v.history[v.history.length - 1].what : '');
     if (v.history.length) timeline(s6, v.history); else s6.appendChild(el('p', 'empty2', 'No dates published for this account yet.'));
     const d = el('details', 'more'); d.appendChild(el('summary', '', 'Rule history (all MFFU accounts)')); timeline(d, H.RULE_HISTORY.slice().reverse()); s6.appendChild(d);
 
-    const s7 = card(B); U.head(s7, R.label + ' rules', U.badge('real', 'checked ' + H.dayText(H.RULES_CHECKED)));
+    const s7 = fold(B, R.label + ' rules', 'Checked ' + H.dayText(H.RULES_CHECKED));
     U.kv(s7, rulesRows(a));
     s7.appendChild(el('p', 'note', 'From docs/ACCOUNT_RULES.md (MFFU\'s help center). Anything not listed there: check MFFU.'));
 
@@ -326,7 +325,7 @@
   }
   async function run() {
     try {
-      const raw = await U.load(['trades', 'money', 'news']);
+      const raw = await U.load(['trades', 'money', 'news', 'review', 'board']);
       S.ctx = H.context(raw, Date.now() / 1000);
       U.fresh(S.ctx.feed);
       show(S.key);

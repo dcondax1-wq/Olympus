@@ -20,6 +20,13 @@ function ago(s) {
 function clock(t) {
   try { return new Date(t * 1000).toLocaleTimeString('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' }) + ' ET'; } catch (e) { return ''; }
 }
+/** the ET time, with the day in front when it was not today: '3:11 PM ET', 'Wed 3:11 PM ET' (older than 6 days: 'Dec 12, 3:11 PM ET') */
+function when(t, now) {
+  try {
+    const f = (x, o) => new Date(x * 1000).toLocaleDateString('en-US', { timeZone: 'America/New_York', ...o }), d = { year: 'numeric', month: 'numeric', day: 'numeric' };
+    return (f(t, d) === f(now, d) ? '' : now - t < 6 * 86400 ? f(t, { weekday: 'short' }) + ' ' : f(t, { month: 'short', day: 'numeric' }) + ', ') + clock(t);
+  } catch (e) { return clock(t); }
+}
 
 /** the live model -> the few plain values the block shows (pure; also what is kept on this phone) */
 export function derive(m, nowS) {
@@ -33,7 +40,8 @@ export function derive(m, nowS) {
     /* today: NinjaTrader's own realized + open $ over every account it reports; else the bot's record from the same report */
     today: m && m.nt && num(m.nt.today) != null ? { v: m.nt.today + (num(m.nt.open) || 0), open: num(m.nt.open) || 0, n: m.nt.n, src: 'nt' }
       : { v: m && m.today ? num(m.today.v) : null, open: 0, n: accts, src: 'bot' }, accts,
-    bots: { state: String(pc.state || 'none'), label: String(pc.label || 'No PC report yet').replace(/ on the PC$/, '').replace(/^No PC report yet$/, 'No report yet') },
+    /* the PC off on purpose (the same planned state that writes the label): 'off' = calm grey, never the red 'down'; the why goes in the small line */
+    bots: pc.planned ? { state: 'off', label: 'PC off', why: 'your choice' } : { state: String(pc.state || 'none'), label: String(pc.label || 'No PC report yet').replace(/ on the PC$/, '').replace(/^No PC report yet$/, 'No report yet') },
     pay,
     ops: ops ? { has: !!ops.has, level: String(ops.level || 'wait'), text: String(ops.text || '') } : { has: false, level: 'wait', text: '' },
   };
@@ -55,7 +63,7 @@ function paint(P, cached, why) {
   const st = P.bots.state;
   root.setAttribute('data-bots', st);
   text('pzBots', P.bots.label);
-  text('pzBotsS', P.heardT ? `${C ? '' : 'heard '}${ago(now - P.heardT)}` : 'not heard yet');
+  text('pzBotsS', P.bots.why ? P.bots.why : P.heardT ? `${C ? '' : 'heard '}${ago(now - P.heardT)}` : 'not heard yet');
   /* next payout */
   const p = P.pay;
   text('pzPay', !p.has ? '—' : p.toGo > 0 ? `${usd(p.toGo)} to go` : 'Ready to ask');
@@ -70,7 +78,7 @@ function paint(P, cached, why) {
     o.setAttribute('aria-label', `Ops health: ${P.ops.has ? P.ops.text : 'waiting for the PC report'}. Open Bots HQ.`);
   }
   /* the source line */
-  text('pzNote', cached ? `Last seen ${clock(P.t)} · ${why || 'updating…'}` : P.heardT ? `Live from your PC · ${clock(P.heardT)}` : 'Waiting for the PC report');
+  text('pzNote', cached ? `Last seen ${when(P.t, now)} · ${why || 'updating…'}` : P.heardT ? (st === 'flat' || st === 'trade' ? `Live from your PC · ${clock(P.heardT)}` : `Last heard ${when(P.heardT, now)}`) : 'Waiting for the PC report');
 }
 
 function load() {

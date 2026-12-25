@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script src="once.js?v=1"></script><!-- animations one time only per app open (owner 12-22) -->
-<script src="theme.js?v=2"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash -->
+<script src="theme.js?v=3"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash -->
 <link rel="manifest" href="manifest.webmanifest?v=2">
 <link rel="apple-touch-icon" href="../jarvis/apple-touch-icon.png?v=j10">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -19,7 +19,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="portfolio.css?v=3">
+<link rel="stylesheet" href="payroad.css?v=1">
+<link rel="stylesheet" href="portfolio.css?v=4">
 </head>
 <!-- SPIDER PICKS (owner 2026-12-21: "the stocks I need to be good ... It shouldn't be paper ... I need accurate data of what the spiders
      are thinking"). nq/hubs/portfolio.json from tools/money/portfolio.py (nightly): real tickers with a buy zone, stop, target, horizon,
@@ -51,30 +52,31 @@
       <section class="card" id="pfWatchCard" aria-labelledby="pfWatchH" hidden>
         <h2 id="pfWatchH">What the spiders are thinking<small>not counted yet</small></h2>
         <ul class="rows" id="pfWatch"></ul>
+        <button type="button" class="pf-more" id="pfWatchAll" aria-expanded="false" aria-controls="pfWatch" hidden></button>
       </section>
     </div>
     <div class="pf-col">
-      <section class="card" aria-labelledby="pfTrackH">
-        <h2 id="pfTrackH">Proof: every pick followed<small>in the background</small></h2>
+      <details class="card mfold" aria-labelledby="pfTrackH">
+        <summary><h2 id="pfTrackH">Proof: every pick followed</h2><small class="fv">in the background</small></summary>
         <p class="pf-track" id="pfTrack"></p>
         <div class="pf-chart pf-chart-sm" id="pfChart"></div>
         <div class="pf-legend" aria-hidden="true"><span><i></i>Every pick, followed</span><span><i class="b"></i><span id="pfBench">QQQ</span></span></div>
         <p class="tiny" id="pfTrackNote" style="margin:8px 0 0"></p>
         <ul class="rows" id="pfClosed" style="margin-top:6px"></ul>
-      </section>
-      <section class="card" id="pfLabCard" aria-labelledby="pfLabH">
-        <h2 id="pfLabH">Stock lab<small id="pfLabS"></small></h2>
+      </details>
+      <details class="card mfold" id="pfLabCard" aria-labelledby="pfLabH">
+        <summary><h2 id="pfLabH">Stock lab</h2><small class="fv" id="pfLabS"></small></summary>
         <p class="tiny" id="pfLabNote" style="margin:0 0 6px"></p>
         <ul class="rows" id="pfFactors"></ul>
-      </section>
-      <section class="card" id="pfGradesCard" aria-labelledby="pfGradesH" hidden>
-        <h2 id="pfGradesH">The spiders' graded records</h2>
+      </details>
+      <details class="card mfold" id="pfGradesCard" aria-labelledby="pfGradesH" hidden>
+        <summary><h2 id="pfGradesH">The spiders' graded records</h2></summary>
         <ul class="rows" id="pfGrades"></ul>
-      </section>
-      <section class="card" aria-labelledby="pfLessonsH">
-        <h2 id="pfLessonsH">What the spiders learned</h2>
+      </details>
+      <details class="card mfold" aria-labelledby="pfLessonsH">
+        <summary><h2 id="pfLessonsH">What the spiders learned</h2></summary>
         <ul class="lessons" id="pfLessons"></ul>
-      </section>
+      </details>
     </div>
   </div>
   <footer class="pf-foot">
@@ -83,6 +85,7 @@
     <span id="pfAsof"></span>
   </footer>
 </main>
-<script src="portfolio.js?v=3" defer></script>
+<script src="portfolio.js?v=4" defer></script>
+<script src="payroad.js?v=1" defer></script>
 </body>
 </html>

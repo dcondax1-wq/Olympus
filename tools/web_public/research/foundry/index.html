@@ -1,6 +1,6 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<script src="../../renaissance/theme.js?v=2"></script><!-- the light / dark switch, before the CSS: no flash -->
+<html lang="en" data-oc-area="trading"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script src="../../renaissance/theme.js?v=3"></script><!-- the light / dark switch, before the CSS: no flash -->
 <title>Strategy Foundry</title>
 <meta name="theme-color" content="#07090c">
 <style>
@@ -14,16 +14,16 @@ h2{font-size:17px;margin:24px 0 10px;color:var(--ice)}main{max-width:980px;margi
 .note{color:var(--mute);font-size:13px}
 .big{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
 .stat{flex:1 1 140px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
-.stat b{display:block;font-size:26px;color:var(--ice);font-variant-numeric:tabular-nums}.stat span{font-size:12.5px;color:var(--mute)}
+.stat b{display:block;font-size:26px;color:var(--ice);font-variant-numeric:tabular-nums}.stat span{font-size:13px;color:var(--mute)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:0 0 12px;overflow:hidden}
 .card.s{border-color:var(--ice)}
 summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;gap:10px;align-items:center;min-height:44px}
 summary::-webkit-details-marker{display:none}
-summary .n{flex:1;min-width:0;font-weight:600;overflow-wrap:anywhere}summary .k{font-size:12.5px;color:var(--mute);text-align:right;font-variant-numeric:tabular-nums}
+summary .n{flex:1;min-width:0;font-weight:600;overflow-wrap:anywhere}summary .k{font-size:13px;color:var(--mute);text-align:right;font-variant-numeric:tabular-nums}
 .body{padding:0 14px 14px}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chip{font-size:12.5px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;background:var(--chip)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chip{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;background:var(--chip)}
 .chip.g{background:var(--good);color:var(--goodfg)}.chip.b{background:var(--bad);color:var(--badfg)}
-.tag{font-size:11px;border:1px solid var(--ice);color:var(--ice);border-radius:6px;padding:1px 6px;white-space:nowrap}
+.tag{font-size:13px;border:1px solid var(--ice);color:var(--ice);border-radius:6px;padding:1px 6px;white-space:nowrap}
 table{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0;font-variant-numeric:tabular-nums}
 td,th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:right;vertical-align:top}td:first-child,th:first-child{text-align:left}
 th{color:var(--mute);font-weight:500}.wrap{overflow-x:auto}
@@ -31,28 +31,37 @@ th{color:var(--mute);font-weight:500}.wrap{overflow-x:auto}
 .neg{color:var(--badfg)}.pos{color:var(--goodfg)}
 #err{display:none;background:var(--bad);color:var(--badfg);padding:10px 14px;border-radius:12px;margin:12px 0}
 a{color:var(--ice)}
+.vd{font-size:26px;line-height:1.2;letter-spacing:-.01em;font-weight:700;margin:14px 0 6px}
+.fold{border-top:1px solid var(--line);margin-top:20px}.fold>summary{padding:6px 0;font-weight:600;font-size:16px}
+summary{touch-action:manipulation;-webkit-tap-highlight-color:transparent}summary:active,#more:active{opacity:.6}summary:focus-visible,#more:focus-visible{outline:2px solid var(--ice);outline-offset:-2px}
+#more{width:100%;min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ice);font:inherit;font-weight:600;cursor:pointer}
 </style>
-<script src="../../olympus/gate-nav.js?v=g31" defer></script><!-- the way home + the Renaissance frame (research/ is a current app since 12-22) -->
+<script src="../../olympus/gate-nav.js?v=g32" defer></script><!-- the way home + the Renaissance frame (research/ is a current app since 12-22) -->
 </head><body>
 <header><div class="t"><h1>Strategy Foundry</h1>
 <div class="note">Research only. Published strategies tested with their book parameters, no tuning. $ per 1 micro, costs in ($1.90 + 1 tick a side).</div></div>
 <span data-theme-slot></span></header>
 <main>
 <div id="err"></div>
+<p class="vd" id="verdict">Loading the results</p>
+<p class="note">A survivor would be research, not a live change.</p>
 <div class="big">
   <div class="stat"><b id="tested">-</b><span>strategies tested</span></div>
   <div class="stat"><b id="survived">-</b><span>survived every rule</span></div>
   <div class="stat"><b id="variants">-</b><span>variants counted (wave-wide correction)</span></div>
 </div>
-<p class="note" id="honest"></p>
 <h2>Survivors</h2>
 <div id="surv"><p class="note">Loading...</p></div>
 <h2>Closest misses</h2>
 <p class="note">Fewest rules failed first; the first rule each one failed is shown.</p>
 <div id="miss"></div>
+<button type="button" id="more" hidden></button>
+<details class="fold"><summary>How they were judged</summary>
+<p class="note" id="honest"></p>
 <h2>The rules (all must pass)</h2>
 <ol id="rules" class="note"></ol>
 <p class="note" id="gen"></p>
+</details>
 </main>
 <script>
 (function () {
@@ -101,19 +110,24 @@ a{color:var(--ice)}
   function render(lb) {
     var rules = lb.rules || {};
     $('tested').textContent = lb.tested; $('survived').textContent = lb.survived; $('variants').textContent = lb.n_variants_total;
+    $('verdict').textContent = lb.survived ? lb.survived + ' of ' + lb.tested + ' strategies passed every rule.' : 'None of the ' + lb.tested + ' strategies passed every rule.';
     $('honest').textContent = lb.tested + ' tested, ' + lb.survived + ' survived. Every deflated Sharpe uses all ' + lb.n_variants_total +
       ' variants of the wave; placebo p values are Holm-adjusted across all ' + lb.tested + ' strategies. A survivor is research, not a live change.' +
       ((lb.pending || []).length ? ' ' + lb.pending.length + ' more are pre-registered and waiting for their data (order flow), not counted yet.' : '');
     $('surv').innerHTML = (lb.survivors || []).length ? lb.survivors.map(function (r) { return card(r, true, rules); }).join('') :
       '<p class="note">None yet. Nothing passed every rule' + (lb.tested ? '' : ' (no lane has reported)') + '.</p>';
     $('miss').innerHTML = (lb.misses || []).slice(0, 40).map(function (r) { return card(r, false, rules); }).join('') || '<p class="note">-</p>';
+    var rest = [].slice.call($('miss').children, 8), more = $('more');   // the 8 closest first, the rest one tap away
+    rest.forEach(function (c) { c.hidden = true; });
+    more.hidden = !rest.length; more.textContent = 'Show all ' + $('miss').children.length;
+    more.onclick = function () { rest.forEach(function (c) { c.hidden = false; }); more.hidden = true; if (rest[0]) rest[0].querySelector('summary').focus({ preventScroll: true }); };
     $('rules').innerHTML = Object.keys(rules).map(function (k) { return '<li>' + esc(rules[k]) + '</li>'; }).join('');
     $('gen').textContent = 'Built ' + (lb.generated || '?') + (lb.lanes && lb.lanes.length ? ' from lanes: ' + lb.lanes.join(', ') : '') + '.';
   }
   window.FOUNDRY_RENDER = render;
   fetch('leaderboard.json', {cache: 'no-store'}).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }).then(function (t) { return JSON.parse(t.replace(/:\s*(-?)Infinity\b/g, ': "$1inf"')); })   /* night-1222-d-data: a PF with no losses is written as a bare Infinity (not valid JSON): read it as 'inf' */
     .then(render).catch(function (e) {
-      $('err').style.display = 'block'; $('err').textContent = 'Could not load the leaderboard (' + e.message + ').'; $('surv').innerHTML = '';
+      $('err').style.display = 'block'; $('err').textContent = 'Could not load the leaderboard (' + e.message + ').'; $('surv').innerHTML = ''; $('verdict').textContent = 'No results to show right now';
     });
 })();
 </script>

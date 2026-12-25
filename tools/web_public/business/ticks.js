@@ -15,7 +15,7 @@
     let done = 0;
     all.forEach((b) => { if (b.checked) done += 1; });
     document.querySelectorAll('[data-count]').forEach((pill) => {
-      const box = pill.closest('section');
+      const box = pill.closest('section, details');
       const bs = box ? box.querySelectorAll('input[type=checkbox][data-k]') : [];
       let n = 0; bs.forEach((b) => { if (b.checked) n += 1; });
       pill.textContent = n + ' of ' + bs.length;
