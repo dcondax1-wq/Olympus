@@ -280,10 +280,12 @@ SONG0, END = 2 * 2.5996, 21.9
 _TAU = pchip([0, 1.325, 9.124, 11.723, 14.973, 16.9228, END], [0, 1.325, 11.723, IGN, T_IN, T_OUT, T_END])
 def TAU(t): return float(_TAU(min(max(t, 0), END)))
 def RATE(t): return (TAU(t + .01) - TAU(t - .01)) / (min(t + .01, END) - max(t - .01, 0))
-def shot(t, W, H, spp, sh=.55 / 60, hdr=False): return render(TAU(t), W, H, spp, sh * RATE(t), hdr=hdr)
+def shot(t, W, H, spp, sh=.55 / 60, hdr=False, log=False): return render(TAU(t), W, H, spp, sh * RATE(t), hdr=hdr, log=log)
 def buffers(W, H): return np.zeros((H, W, 3), FP), np.zeros((H, W), FP), np.zeros((H, W), FP)
+def fade_(t): return float(ss(0, .5, t) * (1 - ss(T_END - .75, T_END - .05, t)))
+def hk_(t): return float(3.4 * (1 - .55 * math.exp(-((t - T_OUT) / .45)**2)) * (1 - .35 * ss(T_IN - .3, T_IN + .2, t) * (t < T_OUT)))
 def lens(t): return float(.26 * (1 - .8 * math.exp(-((t - DROP - .35) / .5)**2)) * (1 - .75 * ss(9, 12, t)) * (1 - ss(IGN, IGN + .6, t)) + .20 * ss(T_OUT + .3, T_OUT + 1.2, t))
-def render(t, W, H, spp, sh=.55 / 60, raw=False, hdr=False):
+def render(t, W, H, spp, sh=.55 / 60, raw=False, hdr=False, log=False):
     f = C.c_float; fr = int(round(t * 60)); fl = np.zeros(3, FP); shaft, sx, sy, bloom, expo = 0.0, 0.0, 0.0, .50, 1.0; tt, tk = None, 0.0; rgb, dep, fm = buffers(W, H); XF0, XF1 = T_IN - .28, T_IN + .14
     if t < XF1:
         w, keep = world_params(t, W, H, sh); LW.render_world(C.byref(w), W, H, 0, W, 0, H, spp, C.c_uint32(fr + 1), ptr(rgb), ptr(dep), ptr(fm)); world_dots(rgb, dep, fm, t, sh, w, W, H)
@@ -297,11 +299,11 @@ def render(t, W, H, spp, sh=.55 / 60, raw=False, hdr=False):
         if t < T_OUT + .42:                       # the last fibres of light fly past while the summit appears
             r2, d2, _ = buffers(W, H); render_tunnel(t, W, H, max(4, spp // 2), sh, r2, d2); q = 1 - (t - T_OUT) / .42; rgb = rgb * float(1 - .75 * q * q) + np.minimum(r2, 7) * float(q**1.7)
     a = ss5(T_OUT - .55, T_OUT, t) if t < T_OUT else math.exp(-(t - T_OUT) * 8.0); fl[:] = np.array([.30, .10, .85]) * a * .95
-    b = math.exp(-((t - T_IN) / (.20 if t < T_IN else .42))**2); fl += (np.array([.10, .03, .30]) * b).astype(FP); fade = float(ss(0, .5, t) * (1 - ss(T_END - .75, T_END - .05, t)))
+    b = math.exp(-((t - T_IN) / (.20 if t < T_IN else .42))**2); fl += (np.array([.10, .03, .30]) * b).astype(FP); fade = fade_(t)
     bad = ~np.isfinite(rgb)
     if bad.any(): print('BAD PIXELS', round(t, 3), int(bad.sum()), file=sys.stderr); rgb[bad] = 0
     if raw: return rgb
-    out = np.zeros((H, W, 3), np.uint16); h2 = np.zeros((H, W, 3), np.uint16) if hdr else None; LP.finish(ptr(rgb), W, H, f(expo * 1.55), f(bloom), f(shaft), f(sx), f(sy), f(.32), f(.010), f(fade), ptr(fl), C.c_uint32(fr), ptr(tt) if tt is not None else None, f(tk), ptr(out), f(lens(t)), f(3.4 * (1 - .55 * math.exp(-((t - T_OUT) / .45)**2)) * (1 - .35 * ss(T_IN - .3, T_IN + .2, t) * (t < T_OUT))), ptr(h2) if hdr else None); return (out, h2) if hdr else out
+    lg = np.zeros((3, H, W), np.uint16) if log else None; out = np.zeros((H, W, 3), np.uint16); h2 = np.zeros((H, W, 3), np.uint16) if hdr else None; LP.finish(ptr(rgb), W, H, f(expo * 1.55), f(bloom), f(shaft), f(sx), f(sy), f(.32), f(.010), f(fade), ptr(fl), C.c_uint32(fr), ptr(tt) if tt is not None else None, f(tk), ptr(out), f(lens(t)), f(hk_(t)), ptr(h2) if hdr else None, ptr(lg) if log else None); return lg if log else (out, h2) if hdr else out
 if __name__ == '__main__':
     import time
     W, H, spp = int(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3]); ims = []
