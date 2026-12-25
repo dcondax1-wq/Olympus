@@ -97,7 +97,7 @@ function stepStreet(n) {
 function startStreet() {
   const box = $('ab-view'), S = STREET;
   if (!window.HS) return;
-  window.HS.view(box, { still: 'assets/hs-agency-street.webp?v=2', loop: 'assets/hs-agency-street.mp4?v=2' });
+  window.HS.view(box, { still: 'assets/hs-agency-street.webp?v=3', loop: 'assets/hs-agency-street.mp4?v=2' });
   S.c = h('canvas', { 'aria-hidden': 'true' });
   S.x = S.c.getContext('2d');
   box.append(S.c);

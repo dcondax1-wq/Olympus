@@ -68,14 +68,16 @@ static f3 front(uniform const Par &w,Hit &h,f3 p,f3 rd,float pw,f3 &N,float &gls
     if(l.y<3.35f){ // the shop
       alb=mix3(mk(.05f,.055f,.075f),mk(.09f,.06f,.075f),h3(si,8,1)); float dx=l.x-(h3(si,3,9)>.5f?1.f:-1.f)*(hw-.95f); bool door=abs(dx)<.50f&&l.y>.08f&&l.y<2.75f; bool win=ax<hw-.30f&&l.y>.62f&&l.y<2.95f&&abs(dx)>.66f; float mu=abs(fr1((l.x+hw)/1.45f)-.5f)*1.45f; bool mul=mu<.030f+aa*.3f||abs(l.y-2.35f)<.024f+aa*.3f;
       bool dg=door&&abs(dx)<.37f&&l.y>.45f&&l.y<2.6f; if((win&&!mul)||dg){ em=room(w,l,D,hw,hd,seed,lit,tint); gls=1; alb=mk(.004f,.006f,.010f); }
-      else if(win||door) alb=mk(.03f,.03f,.04f); 
+      else if(win||door) alb=mk(.12f,.145f,.19f);
+      else { float wx=max(max(ax-(hw-.30f),.66f-abs(dx)),max(.62f-l.y,l.y-2.95f)),dw=max(abs(dx)-.50f,l.y-2.75f); if((wx>0&&wx<.07f&&dx*(h3(si,3,9)>.5f?1.f:-1.f)<0)||(dw>0&&dw<.06f&&l.y>.08f)) alb=mk(.21f,.25f,.33f); }   // the frames catch the nearest lamp: a dark shop still reads as a shop
+
     } else if(l.y<4.15f&&l.y>3.6f&&ax<hw-.35f){ // the sign board: a line of light
       alb=mk(.05f,.06f,.085f); float sw=hw*(.34f+.3f*h3(si,6,6)),g=abs(l.y-3.87f); if(ax<sw){ em=em+mix3(tint,mk(1,.9f,.88f),.35f)*(lit*1.7f*gauss(g/max(.045f,aa*.8f))*min(1.f,.045f/(aa*.8f))); } em=em+tint*(lit*.10f*exp(-g*6)*sstep(sw+.8f,sw,ax)); }
     else { // homes above: tall windows, a few people still up
       float fl=(l.y-4.55f)/2.75f,fi=floor(fl),fy=(fl-fi)*2.75f; float nw=hw>2.7f?3.f:2.f,u=(l.x/hw*.5f+.5f)*nw,ui=floor(u),fx=(u-ui-.5f)*2*hw/nw; bool fits=l.y>4.55f&&4.55f+fi*2.75f+1.95f<H+(ge>0?.9f:-.35f); 
       if(fits&&abs(fx)<.62f&&fy>.10f&&fy<1.85f){ bool g=abs(fx)<.50f&&fy>.24f&&fy<1.74f&&abs(fx)>.025f&&abs(fy-1.05f)>.03f; alb=mk(.10f,.115f,.15f); if(g){ gls=1; alb=mk(.005f,.007f,.012f); float up=h3((int)ui+si,(int)fi,21); int wi=(int)(fi*3+ui); float mine=(wi>=0&&wi<6)?w.A[o+12+clamp(wi,0,5)]:0.f; if(mine>.001f) em=mix3(tint,mk(1.f,.50f,.54f),.40f)*(mine*(.55f+.9f*fy/1.7f)*(.55f+.55f*sstep(.0f,.45f,abs(fx)))*.95f); else if(up>K_up){ float cu=sstep(.0f,.5f,abs(fx)); em=mix3(mk(.30f,.42f,.75f),mk(.80f,.36f,.44f),step_(.93f,up))*(.20f*(.4f+.6f*fy/1.7f)*(.6f+.5f*cu)); } } }
       else { float cr=fr1(l.y*8.5f),br=fr1(l.x*3.1f+(fr1(floor(l.y*8.5f)*.5f)>.2f?.5f:0.f)); float bk=sstep(.045f,.012f,pw); alb=alb*(1-.26f*bk*(cr<.14f||br<.06f?1.f:0.f))*(.86f+.28f*vnoise(mk(l.x*7,l.y*7,seed*50))); } }
-  } else if(h.part==5){ float st=fr1(l.x*1.25f); alb=mix3(mk(.05f,.055f,.08f),mk(.24f,.25f,.30f),(st>.5f?1.f:0.f)); if(D.y>0||n.y<0) em=em+tint*(lit*.16f*(st>.5f?1.f:.35f)); else em=em+tint*(lit*.045f*(st>.5f?1.f:.3f)); }
+  } else if(h.part==5){ float st=fr1(l.x*1.25f); alb=mix3(mk(.05f,.055f,.08f),mk(.24f,.25f,.30f),(st>.5f?1.f:0.f)); if(l.z>hd+1.17f) alb=alb*2.2f; if(D.y>0||n.y<0) em=em+tint*(lit*.16f*(st>.5f?1.f:.35f)); else em=em+tint*(lit*.045f*(st>.5f?1.f:.3f)); }
   else if(h.part==3) alb=mk(.055f,.065f,.09f)*(.7f+.5f*(fr1(l.y*3.2f)>.15f?1.f:0.f)); else if(h.part==4||h.part==6) alb=alb*1.35f;
   N=mk(n.x*cs-n.z*sn,n.y,n.x*sn+n.z*cs); return em+alb*(K_ice*(K_amb*(.35f+.65f*sat(N.y*.5f+.5f))+K_moon*max(0.f,dot3(N,mk(-.45f,.62f,-.64f))))+light(w,p,N,rd,0)*(gls>0?0.f:1.f));
 }
