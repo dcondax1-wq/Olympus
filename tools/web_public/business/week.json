@@ -1,7 +1,7 @@
 {
  "v": 1,
  "title": "ZEUS this week",
- "built": "2026-12-24 17:23 ET",
+ "built": "2026-12-24 19:01 ET",
  "built_by": "tools/weekly_review.py",
  "week": {
   "from": "2026-12-21",
@@ -191,12 +191,12 @@
   "items": [
    "site data: rebuilt for this ship, hidden bots out of the public copies (tools/ship.py)",
    "vault: rebuilt for this landing (tools/obsidian_brain.py)",
+   "Goals page: January odds from the bot's own size functions, with the chance to lose the account",
+   "Site data as published 17:25 ET; clock times in tonight's notes corrected",
    "Goals odds use each account's real size; ATLAS too-big-trade test + card; workflows card; ZEUS...",
    "s-size-live: test plan written before the run (ATLAS funded, 1 contract too big)",
    "Kalshi cloud paper: 2026-12-24 (27 live-leg bets +$12.39; all legs 46 bets +$2.17)",
-   "Site data as published 15:47 ET",
-   "JARVIS knows half days, holidays and planned PC-off days; next keep-alive after Monday on Goals;...",
-   "Site data as published 12:49 ET"
+   "Site data as published 15:47 ET"
   ]
  },
  "next": {
@@ -402,7 +402,7 @@
   }
  ],
  "missing": [
-  "PC live numbers: last report Dec 24 16:33 ET (49 min ago)"
+  "PC live numbers: last report Dec 24 16:33 ET (2 h ago)"
  ],
  "sources": {
   "trades": "PC status post",
