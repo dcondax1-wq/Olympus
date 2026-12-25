@@ -22,3 +22,4 @@ angle unwrapped or it goes the long way; bloom is a share of the picture size, s
 `street.py` does not fade out: its last picture is the top of the Agency page. `street_hero.py still|loop|glow <assets>` makes that page's own
 files from the same frame (the still, an 8 s loop that starts where the film ends, and the light of each other window cut out of real
 renders so the page can switch them on one by one). `bash build.sh street` first.
+`hs_trading.py` + `hs_trading.sh`: the Trading home screen's hero from the film's last camera, without the path (still, all-lit gaps, 8 s loop); the page draws the real session on it.

@@ -40,7 +40,7 @@ REN = os.path.join(AK.WEB, "renaissance")
 TZ = "America/New_York"
 FONTS = ("https://fonts.googleapis.com", "https://fonts.gstatic.com")
 SVGNS = "http://www.w3.org/2000/svg"
-MINE = ["planner.html", "planner.js", "wcweek.js", "wcday.js", "wcribbon.js", "wcgest.js", "wchero.js", "wc.css", "planui.js", "plancore.js", "WC_UI.md"]
+MINE = ["planner.html", "planner.js", "wcweek.js", "wcday.js", "wcribbon.js", "wcgest.js", "wchero.js", "wcdawn.js", "wcdawn.css", "wc.css", "planui.js", "plancore.js", "WC_UI.md"]
 SPEC = {"wc-bg": "#FAFAFA", "wc-surface": "#FFFFFF", "wc-surface2": "#F3F4F5", "wc-text": "#111111", "wc-text2": "#60656C", "wc-black": "#101010",
         "wc-border": "#E1E3E6", "wc-blue": "#326D98", "wc-blue-l": "#E4EEF8", "wc-green": "#538365", "wc-amber": "#D27625", "wc-red": "#B85C5C"}
 ROUTES = [("weekly", "This week"), ("daily", "Today"), ("daily/focus", "Day blocks")]
@@ -510,7 +510,7 @@ def browser():
               later: [...document.querySelectorAll('#wcChecklist .wc-later button')].map((b) => b.textContent),
               order: [...document.querySelectorAll('#view > section, #view > div, #view > button')].map((e) => e.id || e.className) })""")
             weekday = D.datetime.now(ZoneInfo(TZ)).weekday() < 5
-            check("c. Today reads top to bottom: Next up, Your day (the ribbon, t-planner 12-25), Focus, Top 3 must-dos, Tasks (the last)", r["order"][1:] == ["wcNext", "wcSched", "wcFocus", "wcTop3", "wcChecklist"], r["order"])
+            check("c. Today reads top to bottom: the horizon with Next up on it (h-planner 12-25), the next free block, Top 3, Your day (the ribbon), Focus, Tasks (the last)", p.query_selector("#wcDawn #wcNext") is not None and r["order"] == ["wcSlot", "wcTop3", "wcSched", "wcFocus", "wcChecklist"], r["order"])
             check("c. Today's Next up names the next event and how soon (the weekly team sync at 1:30 PM, 2 h 48 min after 10:42)",
                   "FIXTURE team sync" in r["next"] and "1:30 PM" in r["next"] and "in 2 h 48 min" in r["next"], r["next"])
             check("c. Today's ribbon keeps the bots in one fold under it, closed (t-planner 12-25): the 50K bot's usual hours 2:00 AM - 3:30 PM (no PC report here) and the cash session on a weekday, 'Market closed' on a weekend",
