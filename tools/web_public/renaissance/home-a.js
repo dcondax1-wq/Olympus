@@ -196,6 +196,24 @@ function clocksOf(post, week, today) {
 }
 const clocks7 = () => { const l = (REN().last && REN().last.raw && REN().last.raw.lite) || {}; return clocksOf(l.k7 && Array.isArray(l.k7.a) ? l.k7.a : [], WK, etParts(Date.now() / 1000).ymd); };
 const todoOpen = () => TODO.filter((o) => o.what && (!o.until || daysTo(o.until) >= 0) && !(M && M.k7 && o.until === M.k7.hard));
+/* the Planner tile: today's next block (his events, time blocks and timed tasks, read with the planner's own code), then his first task of today */
+let PC = null;
+function nextBlock(P, st, tasks, now) {      /* -> { t, on } | null (nothing timed today) | 'over' */
+  const day = P.dayOf(now), min = now.getHours() * 60 + now.getMinutes(), L = [];
+  P.expand(st.events, day, day).forEach((e) => { if (e.start) L.push({ t: e.title, s: P.toMin(e.start), e: e.end ? P.toMin(e.end) : P.toMin(e.start) + 60 }); });
+  tasks.forEach((t) => { if (t.done) return; if (t.due === day && t.time) L.push({ t: t.text, s: P.toMin(t.time), e: P.toMin(t.time) + (t.est || 30) }); else if (t.block && t.block.day === day) L.push({ t: t.text, s: P.toMin(t.block.start), e: P.toMin(t.block.end) }); });
+  if (!L.length) return null; L.sort((a, b) => a.s - b.s);
+  const n = L.find((x) => x.s > min), c = L.find((x) => x.s <= min && x.e > min), x = c || n; return x ? { t: x.t, on: !!c, at: P.fmtTime(P.toHm(x.s)) } : 'over';
+}
+function planFact(now) {
+  let b = null;
+  if (PC) try { b = nextBlock(PC, PC.normState(JSON.parse(localStorage.getItem(PC.KEY) || 'null')), PC.normTasks(JSON.parse(localStorage.getItem(PC.TASKS_KEY) || '[]')), now); } catch (e) { b = null; /* an unreadable plan says nothing */ }
+  if (b && b !== 'over') return b.on ? 'Now: ' + b.t : b.at + ' ' + b.t;
+  return TASKS[0] ? cap(TASKS[0].text) : b === 'over' ? 'Nothing more today' : 'Nothing planned yet';
+}
+async function loadPlan() {
+  try { if (PC || !(localStorage.getItem('ren.planner.v2') || localStorage.getItem('ren.planner.tasks'))) return; PC = await import('./plancore.js'); render(); } catch (e) { /* the first task of today still shows */ }
+}
 const cap = (s) => { const t = String(s || ''); return t.charAt(0).toUpperCase() + t.slice(1); };
 /* the tile's ONE fact, in plain words, from the same band the wallet shows */
 function factOf(id) {
@@ -204,6 +222,7 @@ function factOf(id) {
     const a = (M.ops && M.ops.armed) || {}, v = M.today && num(M.today.v);
     if (M.pc.state === 'trade') return 'In a trade now';
     if (v) return usd0(v, true) + ' today';
+    const ask = todoOpen().find((o) => /\?$/.test(o.what) && /ATLAS|Zlarior|Rapid|trading/i.test(o.what)); if (ask) return ask.what;   /* an open trading decision; the deadline is the pink card's */
     if (M.k7 && M.k7.hard) { const d = daysTo(M.k7.hard); if (d >= 0 && d <= 7) return d === 0 ? 'Deadline today' : plural(d, 'day') + ' to the next deadline'; }
     if (a.paused) return 'Paused until ' + a.paused;
   }
@@ -212,8 +231,7 @@ function factOf(id) {
     if (P.px != null) { const e = P.t ? etParts(P.t) : null; return 'NQ ' + P.px.toLocaleString('en-US', { maximumFractionDigits: 0 }) + (P.live || !e ? '' : ', ' + mdy(e.ymd)); }
   }
   if (id === 'jarvis') return 'What should I do today?';
-  if (id === 'planner') { const x = TASKS[0] ? TASKS[0].text : (todoOpen().find((o) => !/^until/.test(o.by)) || {}).what; if (x) return cap(x); }
-  if (id === 'planner' && b.n && b.n !== '-' && b.n !== '0') return b.n + (b.n === '1' ? ' thing needs you' : ' things need you');
+  if (id === 'planner') return planFact(new Date());
   if (id === 'money' && /^\$/.test(b.n) && b.live === 'to the first payout') return b.n + ' to a payout';
   return cap(b.live);
 }
@@ -373,7 +391,7 @@ function dateLine() { put($('#wdate'), mdy(etParts(Date.now() / 1000).ymd)); }
 /* ------------------------------------------------------------------ data */
 function onData(m) { if (!m || typeof m !== 'object' || !m.pc) return; M = m; TASKS = plannerTasks(); render(); }
 W.addEventListener('ren:data', (e) => onData(e.detail));
-W.addEventListener('storage', (e) => { if (e.key === 'ren.planner.tasks' || e.key === 'ren.personal.home') { TASKS = plannerTasks(); render(); } });
+W.addEventListener('storage', (e) => { if (/^ren\.planner\.(tasks|v2)$/.test(e.key) || e.key === 'ren.personal.home') { loadPlan(); TASKS = plannerTasks(); render(); } });
 let agT = 0;
 async function loadAgency() {
   agT = Date.now();
@@ -398,7 +416,7 @@ function start() {
   build(); dateLine(); render(); handOver(); pictures();
   setTimeout(() => { slow = true; if (!M) render(); }, 12000);
   try { const m0 = REN().last && REN().last.m; if (m0) onData(m0); } catch (e) { /* the first 'ren:data' draws it */ }
-  loadAgency(); loadBars(); loadTodo(); loadWeek(); const h = fromHash(); if (h) open(h, true); restore();
+  loadAgency(); loadBars(); loadTodo(); loadWeek(); loadPlan(); const h = fromHash(); if (h) open(h, true); restore();
 }
 if (W.OLY_ROOMS && W.HS) start(); else if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', start); else start();
 
