@@ -228,7 +228,7 @@ def site(tmp):
     # the OLYMPUS theme engine the page loads (../olympus/themes.js), published with the site
     shutil.copytree(os.path.join(os.path.dirname(KS), "olympus"), os.path.join(base, "olympus"))
     shutil.copytree(os.path.join(os.path.dirname(KS), "renaissance", "skin"), os.path.join(base, "renaissance", "skin"))   # the Renaissance skin (renaissance/skin/neutral.css, 2026-12-15)
-    for f in ("theme.js", "chrome.js", "chrome.css"):   # the light / dark switch and the new frame (owner 12-18)
+    for f in ("theme.js", "feel.js", "chrome.js", "chrome.css"):   # the light / dark switch and the new frame (owner 12-18)
         shutil.copy(os.path.join(os.path.dirname(KS), "renaissance", f), os.path.join(base, "renaissance", f))
     os.makedirs(os.path.join(base, "jarvis"))
     if os.path.exists(JV_ICON):
