@@ -7,6 +7,8 @@
   var mix = C.mix = function (a, b, f) { return a + (b - a) * f; };
   C.PRESS = 0.05;                       // bought minus sold, as a share of the volume, that counts as full pressure (fixed, no look-ahead)
 
+  C.MAXSTOP = 80;                       // points, second_model.json sr_nyreclaim max_stop
+
   /* price inside a minute: open, near extreme, far extreme, close. The four prices are recorded; only the glide between them is drawn */
   function inMinute(m, f) {
     var up = m[4] >= m[1], P = [m[1], up ? m[3] : m[2], up ? m[2] : m[3], m[4]], k = clamp(f, 0, 1) * 3, i = Math.min(2, Math.floor(k)), g = k - i;
@@ -77,8 +79,9 @@
         bars.forEach(function (b) { if (b.t + 300 > m.tSweep && (m.tBack == null || b.t < m.tBack)) { var x = lng ? b.l - 0.25 : b.h + 0.25; if (s * x < s * p.stop) p.stop = x; } });
         p.target = Math.round((p.entry + 2 * (p.entry - p.stop)) * 4) / 4;
       }
+      if (Math.abs(p.entry - p.stop) > C.MAXSTOP) { p.wide = true; p.ready = false; }   // its rule: no trade with a stop this wide
       p.state = p.near > 0.5 && p.ready ? 'close' : 'waiting';
-      if (m.tIn != null && T >= m.tIn) { p.state = 'on'; p.est = false; p.entry = m.entry; p.stop = m.stop; p.target = m.target; p.tIn = m.tIn; p.near = 1; p.prog = clamp((last - m.entry) / (m.target - m.entry), -1, 1); }
+      if (m.tIn != null && T >= m.tIn) { p.state = 'on'; p.est = false; p.ready = true; p.wide = false; p.entry = m.entry; p.stop = m.stop; p.target = m.target; p.tIn = m.tIn; p.near = 1; p.prog = clamp((last - m.entry) / (m.target - m.entry), -1, 1); }
       if (T >= m.tEnd) { p.state = m.final; p.since = T - m.tEnd; p.tOut = m.tEnd; p.why = m.why; p.out = m.out; }
       p.risk = 2 * (Math.abs(p.entry - p.stop) + 0.25) + 1.9; p.win = 2 * Math.abs(p.target - p.entry) - 1.9;   // one micro, $1.90 costs, 1 tick on the stop
       out.push(p);
@@ -111,11 +114,13 @@
     if (p.state === 'won') return [p.name, 'Goal reached at ' + C.px(p.target) + '. This mock-up made $' + f0(p.win) + ' on one micro.'];
     if (p.state === 'lost') return [p.name, 'Stop hit at ' + C.px(p.stop) + '. This mock-up lost $' + f0(p.risk) + ' on one micro.'];
     if (p.state === 'cancelled') return [p.name, 'No trade here. ' + p.why + '.'];
+    if (p.wide) return [p.name, (p.swept ? 'NQ is ' + un + ' ' + lv + '. ' : 'ATLAS watches ' + lv + '. ') + 'The stop would be wider than its ' + C.MAXSTOP + ' point limit, so it would skip a trade here.'];
+    if (p.swept && !p.ready) return [p.name, 'NQ is ' + un + ' ' + lv + ', but no small swing was taken on the way. ATLAS would skip this one.'];
     if (p.swept) return [p.name, 'NQ is ' + un + ' ' + lv + '. If a strong 5-minute bar closes back ' + back + ', ATLAS would ' + buy + ' near ' + f0(p.entry) + '. ' + money];
     if (!p.ready) return [p.name, 'ATLAS watches ' + lv + '. Its rules first need a small swing ' + (L ? 'low just above' : 'high just below') + ' it.'];
     return [p.name, 'If NQ ' + dips + lv + ' and closes back ' + back + ', ATLAS would ' + buy + ' near ' + f0(p.entry) + '. ' + money];
   };
-  C.stateWord = function (p) { return { waiting: 'Waiting', close: p.swept ? 'Swept' : 'Close', on: 'On', won: 'Won', lost: 'Lost', cancelled: 'No trade' }[p.state]; };
+  C.stateWord = function (p) { if (p.swept && !p.ready && C.alive(p)) return 'No trade'; return { waiting: 'Waiting', close: p.swept ? 'Swept' : 'Near', on: 'On', won: 'Won', lost: 'Lost', cancelled: 'No trade' }[p.state]; };
 
   /* ---- view: x(t), y(p) in CSS px on the flat plane; lean() is the camera (0 = straight down = exact) */
   C.View = function () { this.W = 402; this.H = 874; this.tRef = 0; this.ax = 0; this.kx = 0.03; this.pRef = 0; this.yRef = 0; this.ky = 1; this.lean = 0; };

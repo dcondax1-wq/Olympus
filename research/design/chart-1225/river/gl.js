@@ -15,12 +15,13 @@ float TT(float x){ return uX.z+(x-uX.x)/uX.y; } float PP(float y){ return uY.z+(
 uniform highp sampler2D uB; // row 0: lo hi open close, row 1: volume pressure recorded -, row 2+: thread price, thread pressure
 uniform vec4 uN;            // bars, seconds a bar, head time, first bar time
 void at(float t,out int i,out int j,out float f){ float x=(t-uN.w)/uN.y-.5; float n=uN.x-1.; float k=clamp(floor(x),0.,n); i=int(k); j=int(min(n,k+1.)); f=clamp(x-k,0.,1.); f=f*f*(3.-2.*f); }
+float tipk(float t){ float k=clamp((t-uN.z)/(uN.y*.5),0.,1.); return k*k*(3.-2.*k); }
 vec4 row(float t,int r){ int i,j; float f; at(t,i,j,f); return mix(texelFetch(uB,ivec2(i,r),0),texelFetch(uB,ivec2(j,r),0),f); }`;
   var NOISE = `
 float h1(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x); }
 float n2(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*f*(f*(f*6.-15.)+10.); return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y); }`;
   var PAL = `
-const vec3 ICE=vec3(.36,.80,1.), VIO=vec3(.60,.34,1.), MOON=vec3(.60,.70,.82);
+const vec3 ICE=vec3(.27,.76,1.), VIO=vec3(.58,.29,1.), MOON=vec3(.60,.70,.82);
 vec3 tint(float p,float k){ return mix(MOON, p>0.?mix(MOON,ICE,smoothstep(0.,.55,p)):mix(MOON,VIO,smoothstep(0.,.55,-p)), k); }`;
   var H = '#version 300 es\nprecision highp float;precision highp int;\n';
   var FS_V = H + 'out vec2 v;void main(){ v=vec2((gl_VertexID<<1)&2,gl_VertexID&2); gl_Position=vec4(v*2.-1.,0.,1.); }';
@@ -33,7 +34,7 @@ out float vE; out vec4 vC; out float vS;
 float seedf(float i){ return fract(i*.61803399); }
 float ty(float t,float q,float id){ float r=clamp(q*${Q}.-.5,0.,${Q - 1}.); int k=int(r); float g=r-float(k); float a=0.,w=0.;
   for(int s=-2;s<=2;s++){ float u=t+float(s)*uN.y*.42; float e=exp(-float(s*s)*.55); u=min(u,uN.z); a+=e*mix(row(u,2+k).x,row(u,2+min(k+1,${Q - 1})).x,g); w+=e; }
-  a/=w; vec4 b=row(min(t,uN.z),0); float m=(b.y-b.x)*.03; return clamp(a,b.x+m,b.y-m); }
+  a/=w; vec4 b=row(min(t,uN.z),0); float m=(b.y-b.x)*.03; float hk=tipk(t); return mix(clamp(a,b.x+m,b.y-m),b.w,hk); }
 void main(){ float id=float(gl_InstanceID), q=(id+.5)/uT.x; q=clamp(q+(seedf(id)-.5)/uT.x,.004,.996);
   int seg=gl_VertexID/2; float side=float(gl_VertexID&1)*2.-1.; float t=mix(uT.w,uTo,float(seg)/uT.y);
   float bend=(n2(vec2(t/uN.y*.55-uS.w*.05,id*.37))-.5)*.10+(n2(vec2(t/uN.y*.21+uS.w*.03,id*.09+7.))-.5)*.12;
@@ -42,7 +43,7 @@ void main(){ float id=float(gl_InstanceID), q=(id+.5)/uT.x; q=clamp(q+(seedf(id)
   float w=uT.z*(.7+.8*seedf(id+3.)); vec2 e=P+n*side*(w+.7/uS.z);
   gl_Position=proj(e,2.); vE=side*(w+.7/uS.z); vS=w;
   int k=2+int(clamp(qq*${Q}.,0.,${Q - 1}.)); vec4 b1=row(min(t,uN.z),1); float pr=mix(b1.y,row(min(t,uN.z),k).y,.45);
-  float edge=smoothstep(uN.w-uN.y*.2,uN.w+uN.y*.8,t)*(1.-smoothstep(uN.z-uN.y*.02,uN.z+uN.y*.12,t));
+  float edge=smoothstep(uN.w-uN.y*.2,uN.w+uN.y*.8,t)*(1.-smoothstep(uN.z+uN.y*.3,uN.z+uN.y*.5,t));
   vec4 b0=row(min(t,uN.z),0); float rng=max(4.,(b0.y-b0.x)*uY.y);
   float tm=min(t,uN.z); vec4 bL=row(tm-uN.y*.3,0), bR=row(tm+uN.y*.3,0); float sl=((bR.x+bR.y)-(bL.x+bL.y))*.5*uY.y/(uN.y*.6*uX.y); rng/=sqrt(1.+sl*sl);
   float dens=clamp(rng/uT.x*3.,.10,1.7);                                   // same light a pixel whether the river is narrow, steep or wide
@@ -54,29 +55,29 @@ void main(){ float a=1.-smoothstep(vS-.35/uS.z,vS+.65/uS.z,abs(vE));
   float x=vT/uN.y*1.15; float g1=n2(vec2(x-f1*sp*4.,vI*1.7)), g2=n2(vec2(x-f2*sp*4.+5.3,vI*1.7+9.)); float g=mix(g1,g2,abs(f1*2.-1.));
   float gl=smoothstep(.45,.95,g);
   float L=(.13+1.15*pow(vC.w,1.1))*(.32+1.6*gl); vec3 col=tint(vC.x,vC.y); col=mix(col,vec3(.92,.97,1.),gl*gl*.34*vC.w);
-  o=vec4(col*L*a*vC.z*uG,0.); }`;
+  o=vec4(col*L*a*vC.z*uG*mix(.46,1.12,vC.y),0.); }`;
   THREAD_V = THREAD_V.replace('out float vS;', 'out float vS; flat out float vI; out float vT;').replace('vS=w; }', 'vS=w; vI=id; vT=t; }');
 
   /* ---- the water itself: exact high and low */
   var BODY_V = H + VIEW + 'uniform vec4 uR; out vec2 q; void main(){ vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1); q=mix(uR.xy,uR.zw,c); gl_Position=proj(q,1.); }';
   var BODY_F = H + VIEW + BARS + NOISE + PAL + `
 in vec2 q; uniform float uG; out vec4 o;
-void main(){ float t=TT(q.x); if(t<uN.w||t>uN.z+uN.y*.1){ discard; } float tt=min(t,uN.z); vec4 b=row(tt,0), v=row(tt,1); float yh=Y(b.y), yl=Y(b.x);
+void main(){ float t=TT(q.x); if(t<uN.w||t>uN.z+uN.y*.5){ discard; } float tt=min(t,uN.z); vec4 b=row(tt,0), v=row(tt,1); float tk=tipk(t), yc=Y(b.w), yh=mix(Y(b.y),yc-.8,tk), yl=mix(Y(b.x),yc+.8,tk);
   float d=uN.y*.02; float sh=(Y(row(tt+d,0).y)-Y(row(tt-d,0).y))/(2.*d*uX.y), sl=(Y(row(tt+d,0).x)-Y(row(tt-d,0).x))/(2.*d*uX.y);
   float a=1./uS.z, eh=(q.y-yh)/sqrt(1.+sh*sh), el=(yl-q.y)/sqrt(1.+sl*sl); float in_=smoothstep(-a,a,eh)*smoothstep(-a,a,el);
   float rim=(1.-smoothstep(.25,.25+1.6*a,abs(eh)))*step(-2.,el)+(1.-smoothstep(.25,.25+1.6*a,abs(el)))*step(-2.,eh);
   float dep=min(eh,el), soft=exp(-max(0.,dep)/7.);
-  float head=smoothstep(uN.w,uN.w+uN.y,t)*(1.-smoothstep(uN.z,uN.z+uN.y*.1,t));
+  float head=smoothstep(uN.w,uN.w+uN.y,t)*(1.-smoothstep(uN.z+uN.y*.35,uN.z+uN.y*.5,t));
   vec3 c=tint(v.y,v.z); vec3 body=c*(.050+.17*v.x)*(1.+soft*1.1);
-  float ym=Y(row(tt,14).x), hw=max(3.,(yl-yh)*.22); float core=exp(-pow((q.y-ym)/hw,2.)); body+=mix(c,vec3(.85,.94,1.),.25)*core*(.10+.50*v.x);
-  o=vec4((body*in_+c*rim*(.30+.55*v.x))*head*uG, in_*head*.50); }`;
+  float ym=mix(Y(row(tt,14).x),yc,tk), hw=max(3.,(yl-yh)*.22); float core=exp(-pow((q.y-ym)/hw,2.)); body+=mix(c,vec3(.85,.94,1.),.25)*core*(.10+.50*v.x);
+  o=vec4((body*in_*mix(.55,1.1,v.z)+c*rim*(.30+.55*v.x))*head*uG, in_*head*.50); }`;
 
   /* ---- the land, lit by the water */
   var LAND_F = H + VIEW + NOISE + PAL + `
 in vec2 v; out vec4 o; uniform sampler2D uL, uW1, uW2; uniform vec4 uD; uniform vec4 uM; uniform vec4 uPl; uniform vec4 uPt; uniform vec2 uC; uniform float uNow; uniform vec2 uRk;
 // uD: land t0, 1/seconds, p0, 1/points   uPl: entry stop target amount   uPt: from, to, side, progress  uC: chart top, bottom
 float hh(vec2 tp){ return texture(uL,vec2((tp.x-uD.x)*uD.y,(tp.y-uD.z)*uD.w)).r; }
-float caus(vec2 g){ vec2 p=vec2(g.x*.030,g.y*.052)-vec2(60.,40.), i=p; float c=1., t=uS.w*.42; for(int n=1;n<4;n++){ float k=t*(1.-2.2/float(n)); i=p+vec2(cos(k-i.x)+sin(k+i.y),sin(k-i.y)+cos(k+i.x)); c+=1./length(vec2(p.x/(sin(i.x+k)/.006),p.y/(cos(i.y+k)/.006))); } c=1.17-pow(c/3.,1.4); return smoothstep(.35,1.25,pow(clamp(c,0.,1.3),5.)); }
+float caus(vec2 g){ vec2 p=vec2(g.x*.032,g.y*.060); float t=uS.w*.38; p+=.9*vec2(sin(p.y*1.3+t),cos(p.x*1.1-t*.8)); p+=.5*vec2(sin(p.y*2.1-t*1.2),cos(p.x*1.9+t)); float v=sin(p.x)+sin(p.y); return exp(-abs(v)*5.5); }
 float rock(vec2 p){ float a=.5,s=0.; mat2 m=mat2(1.6,1.2,-1.2,1.6); for(int i=0;i<5;i++){ float n=n2(p); n=1.-abs(n*2.-1.); s+=a*n*n; p=m*p; a*=.5; } return s; }
 void main(){ vec2 s=vec2(v.x,1.-v.y)*uS.xy; vec2 g=unproj(s), gp=g; float ta=tan(uX.w); float Z=46.; 
   if(ta>0.) for(int i=0;i<5;i++){ float h0=hh(vec2(TT(g.x),PP(g.y))); g=unproj(s); g.y+=h0*Z*ta; }
@@ -86,7 +87,7 @@ void main(){ vec2 s=vec2(v.x,1.-v.y)*uS.xy; vec2 g=unproj(s), gp=g; float ta=tan
   vec3 n=normalize(vec3(-hx*Z*.42-(rx-r0)*am*7., -hy*Z*.42+(ry-r0)*am*7., 1.));
   vec3 moon=normalize(vec3(-.45,-.75,.62)); float dif=max(0.,dot(n,moon)), ao=mix(.55,1.,smoothstep(0.,.5,h));
   vec3 base=mix(vec3(.019,.026,.046),vec3(.054,.080,.135),smoothstep(.02,.95,h)); vec3 col=base*(.22+1.25*dif*dif)*ao*(.75+.5*r0);
-  float c=(h+(r0-.5)*.085*smoothstep(.0,.3,h))*8., w=fwidth(c)+1e-4, ln=(1.-smoothstep(0.,1.3,abs(fract(c-.5)-.5)/w))*smoothstep(.02,.1,h)*(1.-smoothstep(.28,.6,w)); col+=vec3(.16,.27,.44)*ln*(.06+.30*h);
+  float c=(h+(r0-.5)*.085*smoothstep(.0,.3,h))*8., w=fwidth(c)+1e-4, ln=(1.-smoothstep(0.,1.3,abs(fract(c-.5)-.5)/w))*smoothstep(.02,.1,h)*(1.-smoothstep(.28,.6,w)); col+=vec3(.16,.27,.44)*ln*(.06+.30*h)*(1.-.75*step(.01,uX.w));
   vec2 uv=v; vec3 L1=texture(uW1,uv).rgb, L2=texture(uW2,uv).rgb; vec2 px=9./uS.xy; float l=dot(L2,vec3(.4));
   vec2 gd=vec2(dot(texture(uW2,uv+vec2(px.x,0.)).rgb-texture(uW2,uv-vec2(px.x,0.)).rgb,vec3(.4)), -dot(texture(uW2,uv+vec2(0.,px.y)).rgb-texture(uW2,uv-vec2(0.,px.y)).rgb,vec3(.4)));
   vec2 ld=gd/(length(gd)+.02); float fac=max(0.,.42+dot(n.xy,ld)*1.55);
@@ -221,7 +222,7 @@ void main(){ float px=1./uS.z; vec2 bc=vec2(0.,(vB.y+vB.z)*.5), hs=vec2(uC.x,max
     return u;
   };
   RP.river = function (V, gain, wide) {
-    var g = this.g, tA = Math.max(this.first, V.t(-this.W * 0.35) - this.t0), tB = Math.min(this.headT + this.tfs * 0.15, V.t(this.W * 1.35) - this.t0); if (tB <= tA) return;
+    var g = this.g, tA = Math.max(this.first, V.t(-this.W * 0.35) - this.t0), tB = Math.min(this.headT + this.tfs * 0.5, V.t(this.W * 1.35) - this.t0); if (tB <= tA) return;
     var px = (tB - tA) * V.kx, segs = Math.min(1400, Math.max(48, Math.ceil(px / (wide ? 3.5 : 2)))), N = Math.round((this.W > 700 ? 150 : 110) * (wide ? 0.4 : this.q)), u;
     g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA);
     u = this.use('body', V); g.uniform4f(u.uR, V.x(tA + this.t0), -400, V.x(tB + this.t0), this.H + 400); g.uniform1f(u.uG, gain); g.drawArrays(g.TRIANGLE_STRIP, 0, 4);

@@ -39,7 +39,7 @@
   function hud() {
     var x = dt(A.day), p = A.plan; $('last').textContent = C.f2(C.tick(A.last));
     var wd = WL[x.getUTCDay()], d = wd + ', ' + MO[x.getUTCMonth()] + ' ' + x.getUTCDate(); $('words').textContent = A.closed ? 'Closed. ' + wd + "'s session." : 'Replay, ' + C.hm(A.T) + ' ET';
-    var pill, w, h; if (p) { w = C.words(p); pill = C.stateWord(p); h = C.histWords(p.hist); $('pill').dataset.s = p.state; }
+    var pill, w, h; if (p) { w = C.words(p); pill = C.stateWord(p); h = C.histWords(p.hist); $('pill').dataset.s = pill === 'No trade' ? 'cancelled' : p.state; }
     else { var t = A.S.trades[0]; w = ['ATLAS', A.closed ? 'The session is over' + (t ? '. ATLAS had one mock-up trade: ' + (t.r > 0 ? 'it won.' : 'it lost.') : '. No level gave ATLAS a trade.') + ' Its plans start again at 9:30 AM ET.' : A.T >= A.S.mins[0][0] + 9000 ? 'Its hours at the levels end at noon. No plan is open.' : 'No plan is open.']; pill = A.closed ? 'Calm' : 'No plan'; h = 'Hold the chart to read a bar.'; $('pill').dataset.s = 'none'; }
     set('pill', pill); set('ttl', w[0]); set('say', w[1]); set('hist', h);
     var f = clamp((A.T - A.T0) / (A.T1 - A.T0), 0, 1); if (document.activeElement !== $('scrub') || !A.drag) $('scrub').value = Math.round(f * 1000); $('scrub').style.setProperty('--p', (f * 100).toFixed(1) + '%'); $('scrub').setAttribute('aria-valuetext', C.hm(A.T) + ' ET');
@@ -55,7 +55,7 @@
     else { var room = live ? (W > 700 ? 0.68 : 0.60) : 0.90; o.kx = pw * (W > 700 ? 0.68 : 0.60) / (nb * 300); o.ax = pw * room; o.tRef = A.head; }
     var tl = o.tRef - o.ax / o.kx, lo = 1e9, hi = -1e9; A.bars.forEach(function (b) { if (b.t + A.tfs > tl) { lo = Math.min(lo, b.l); hi = Math.max(hi, b.h); } });
     if (!wide && live && A.plan.ready) { lo = Math.min(lo, A.plan.stop, A.plan.target); hi = Math.max(hi, A.plan.stop, A.plan.target); }
-    if (!wide && live) { lo = Math.min(lo, A.plan.px); hi = Math.max(hi, A.plan.px); }
+    if (!wide && live && (A.plan.ready || A.plan.near > 0.05)) { lo = Math.min(lo, A.plan.px); hi = Math.max(hi, A.plan.px); }
     var h = H - BOT - TOP, pad = 34; o.ky = (h - 2 * pad) / Math.max(30, hi - lo); o.mid = (hi + lo) / 2; o.yRef = TOP + h / 2; return o;
   }
   function camera(dts) {
@@ -65,7 +65,7 @@
       V.ky = Math.exp(mix(Math.log(A.snap ? o.ky : V.ky), Math.log(o.ky), k)); V.pRef = mix(A.snap ? o.mid : V.pRef, o.mid, k); V.yRef = o.yRef;
     } else if (A.autoY) { var tl = V.t(0), tr = V.t(plotW()), lo = 1e9, hi = -1e9; A.bars.forEach(function (b) { if (b.t + A.tfs > tl && b.t < tr) { lo = Math.min(lo, b.l); hi = Math.max(hi, b.h); } }); if (hi > lo) { var h = H - BOT - TOP; V.ky = Math.exp(mix(Math.log(V.ky), Math.log((h - 80) / Math.max(20, hi - lo)), k)); V.pRef = mix(V.pRef, (hi + lo) / 2, k); V.yRef = TOP + h / 2; } }
     A.lean = A.snap ? A.leanTo : mix(A.lean, A.leanTo, 1 - Math.exp(-dts * 3)); if (Math.abs(A.lean - A.leanTo) < 0.002) A.lean = A.leanTo; V.lean = A.lean;
-    var bw = V.kx * A.tfs, ck = A.can === 'on' ? 1 : A.can === 'off' ? 0 : ss(5.5, 11, bw); A.canK = A.snap ? ck : mix(A.canK, ck, 1 - Math.exp(-dts * 6)); A.snap = false;
+    var bw = V.kx * A.tfs, ck = A.can === 'on' ? 1 : A.can === 'off' ? 0 : ss(9, 12.5, bw); A.canK = A.snap ? ck : mix(A.canK, ck, 1 - Math.exp(-dts * 6)); A.snap = false;
   }
 
   /* ---- the futures */
@@ -75,7 +75,7 @@
       out.push([h00 * b[0] + h10 * mx1 + h01 * c[0] + h11 * mx2, h00 * b[1] + h10 * s1 + h01 * c[1] + h11 * s2, mix(b[2], c[2], e)]); } } return out;
   }
   function futures() {
-    var P = [], x0 = V.x(A.head), y0 = V.y(A.last), xr = plotW() - 6, F = xr - x0, box = null; A.marks = [];
+    var P = [], x0 = V.x(A.head + A.tfs * 0.45), y0 = V.y(A.last), xr = plotW() - 6, F = xr - x0, box = null; A.marks = [];
     if (F > 40) A.plans.forEach(function (p) {
       var sh = C.show(p), foc = p === A.plan; if (!C.alive(p) || sh <= 0) return;
       if (!foc && !(p.ready && p.near > 0.15)) return;
@@ -118,7 +118,7 @@
     var occ = [], free = function (y, h) { return occ.every(function (o) { return Math.abs(o - y) >= (h || 18); }); }, tag = function (y, s, fg, bg, force) { if (y < TOP - 4 || y > yb + 4) return; if (!force && !free(y)) return; occ.push(y); x2.font = '650 13px ' + FONT; if (bg) { x2.fillStyle = bg; x2.beginPath(); x2.roundRect(pw + 3, y - 9.5, AX - 5, 19, 5); x2.fill(); x2.fillStyle = fg; x2.textAlign = 'right'; x2.fillText(s, W - 6, y + 0.5); } else txt(s, W - 6, y + 0.5, fg, 13, 550, 'right'); };
     var at = function (t, p) { return V.to(V.x(t), V.y(p)); }, py = function (p) { return V.to(pw, V.y(p))[1]; };
     // the last price, a thin line back to the water
-    var yl = py(A.last); x2.strokeStyle = 'rgba(190,232,255,.30)'; x2.lineWidth = 1; x2.setLineDash([1, 4]); x2.beginPath(); var h0 = at(A.head, A.last), h1 = V.to(pw, V.y(A.last)); x2.moveTo(h0[0], h0[1]); x2.lineTo(h1[0], h1[1]); x2.stroke(); x2.setLineDash([]);
+    var yl = py(A.last); x2.strokeStyle = 'rgba(190,232,255,.30)'; x2.lineWidth = 1; x2.setLineDash([1, 4]); x2.beginPath(); var h0 = at(A.head + A.tfs * 0.5, A.last), h1 = V.to(pw, V.y(A.last)); x2.moveTo(h0[0], h0[1]); x2.lineTo(h1[0], h1[1]); x2.stroke(); x2.setLineDash([]);
     tag(yl, C.f0(A.last), '#04121c', '#c9f0ff', true);
     var p = A.plan, sh = p ? C.show(p) : 0, showP = p && p.ready && sh > 0.05 && p.state !== 'cancelled';
     if (showP && !A.hold) { x2.globalAlpha = Math.min(1, sh * 1.2) * (p.state === 'waiting' ? 0.75 : 1); tag(py(p.target), C.f0(p.target), '#bfeeff', 'rgba(20,74,104,.95)'); tag(py(p.stop), C.f0(p.stop), '#e3d6ff', 'rgba(66,36,124,.95)'); tag(py(p.entry), C.f0(p.entry), '#fff', 'rgba(70,86,112,.95)');
@@ -131,7 +131,7 @@
     var L = A.levels.filter(function (l) { return l.taken == null || A.plan && A.plan.px === l.px; }).sort(function (u, w) { var pu = p && p.px === u.px, pw_ = p && p.px === w.px; return pw_ - pu || Math.abs(u.px - A.last) - Math.abs(w.px - A.last); }), ly = []; A.hits = [];
     L.forEach(function (l) { var y = V.to(12, V.y(l.px))[1], on = p && p.px === l.px, x = Math.max(12, V.x(l.from) + 6); if (l.taken != null && !on) x = Math.max(x, 12); y += A.last > l.px ? 13 : -12; if (y < TOP + 2 || y > yb - 6 || !ly.every(function (o) { return Math.abs(o - y) > 17; })) return; ly.push(y); A.hits.push([y, l.px]); var s = l.name + '  ' + C.px(l.px); x2.font = '650 13px ' + FONT; x = Math.min(x, pw - 10 - x2.measureText(s).width); if (x < 4) return; x2.globalAlpha = l.taken != null && !on ? 0.7 : 1; txt(s, x, y, on ? '#dff6ff' : '#a9bdd6', 13, on ? 650 : 550); x2.globalAlpha = 1; });
     // the entry mark
-    if (showP) (A.marks || []).forEach(function (m) { if (m[0] === 'won' || m[0] === 'lost') { var w0 = V.to(m[1], m[2]); txt(m[3] + ' ' + m[0], w0[0], w0[1], m[0] === 'won' ? '#bfeeff' : '#d9c9ff', 13, 600, m[0] === 'won' ? 'right' : 'left'); return; } if (m[0] !== 'entry') return; var z = V.to(m[1], m[2]); x2.beginPath(); x2.arc(z[0], z[1], 4, 0, 7); x2.fillStyle = '#04060b'; x2.fill(); x2.lineWidth = 1.8; x2.strokeStyle = '#eafaff'; x2.stroke(); });
+    if (showP) (A.marks || []).forEach(function (m) { if (m[0] === 'won' || m[0] === 'lost') { var w0 = V.to(m[1], m[2]); if (w0[1] < TOP + 8 || w0[1] > yb - 10 || ly.some(function (o) { return Math.abs(o - w0[1]) < 17; })) return; txt(m[3] + ' ' + m[0], w0[0], w0[1], m[0] === 'won' ? '#bfeeff' : '#d9c9ff', 13, 600, m[0] === 'won' ? 'right' : 'left'); return; } if (m[0] !== 'entry') return; var z = V.to(m[1], m[2]); x2.beginPath(); x2.arc(z[0], z[1], 4, 0, 7); x2.fillStyle = '#04060b'; x2.fill(); x2.lineWidth = 1.8; x2.strokeStyle = '#eafaff'; x2.stroke(); });
     if (A.hold) reader(at, pw, yb); else $('read').hidden = true;
   }
   function reader(at, pw, yb) {

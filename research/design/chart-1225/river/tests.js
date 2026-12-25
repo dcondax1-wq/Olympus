@@ -8,7 +8,7 @@ for (const [day, S] of Object.entries(D.sessions)) {
   // nothing early: a plan at T is the same when everything after T is cut away
   for (let T = S.mins[0][0] + 60; T < S.mins[0][0] + 10800; T += 437) { const cut = JSON.parse(JSON.stringify(S)); cut.bars = cut.bars.filter(b => b.t < T); cut.mins = cut.mins.filter(m => m[0] < T); cut.mock.forEach(m => { m.est = m.est.filter(e => e[0] <= T); if (m.tSweep > T) m.tSweep = null; if (m.tIn > T || m.tIn == null) { m.tIn = m.tBack = null; ['entry', 'stop', 'target', 'out', 'r'].forEach(k => delete m[k]); } if (m.tEnd > T) { m.final = 'x'; delete m.why; } });
     const f = (s) => C.plansAt(s, T, C.barsAt(s, T)).map(p => [p.id, p.state, p.entry, p.stop, p.target, C.words(p)]); assert.deepStrictEqual(f(S), f(cut), day + ' looks ahead at ' + C.hm(T)); n++;
-    for (const p of C.plansAt(S, T, C.barsAt(S, T))) { ok(p.s * (p.entry - p.stop) > 0 && p.s * (p.target - p.entry) > 0); ok(!/NaN|undefined|null|BLITZ|\u2014/.test(C.words(p).join() + C.histWords(p.hist))); } }
+    for (const p of C.plansAt(S, T, C.barsAt(S, T))) { ok(!(p.ready && C.alive(p) && Math.abs(p.entry - p.stop) > 80), 'open channel with a stop its rules forbid'); ok(p.s * (p.entry - p.stop) > 0 && p.s * (p.target - p.entry) > 0); ok(!/NaN|undefined|null|BLITZ|\u2014/.test(C.words(p).join() + C.histWords(p.hist))); } }
 }
 (async () => { const { chromium } = require('playwright'), b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   for (const [w, h, d, s] of [[402, 874, 2, 'plan'], [1440, 900, 1, 'wide']]) {
