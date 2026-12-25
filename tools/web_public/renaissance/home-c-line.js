@@ -10,7 +10,7 @@
 import * as C from './plancore.js?v=6';
 export const H = 36e5, DAY = 864e5;
 const arr = (x) => (Array.isArray(x) ? x : []), obj = (x) => (x && typeof x === 'object' && !Array.isArray(x) ? x : {});
-const short = (s) => String(s || '').replace(/\s*\([^)]*\)\s*$/, '').trim();
+const short = (s) => String(s || '').replace(/\s*\([^)]*\)\s*$/, '').replace(/\bFOMC\b/g, 'Fed').trim();   /* the Data page's word */
 const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
 export const localAt = (day, hm) => { const [y, m, d] = day.split('-').map(Number), k = C.toMin(hm) || 0; return new Date(y, m - 1, d, Math.floor(k / 60), k % 60).getTime(); };
 const dayOf = (ms) => C.dayOf(new Date(ms));
@@ -44,8 +44,8 @@ const usd = (v) => (typeof v === 'number' && isFinite(v) && v > 0 ? '$' + v.toLo
 const moveOf = (hub, e) => { const r = obj(obj(obj(hub).reactions)[e.react]); return r.m60 && r.n >= 20 ? 'NQ usually moves ' + r.m60 + ' points in the first hour, $' + r.m60 * 2 + ' on 1 micro' : ''; };
 
 /* the 7-day trade is taken 3:33 to 3:48 PM ET, so 3:15 is the last safe moment to have the bot on (the same words as the Trading page); a short day ends
-   earlier: its close, and no hour is named */
-const lastSafe = (day, cal) => { const k = market(day, cal); return k.early ? k.b : C.etEpoch(day, '15:15'); };
+   earlier: marked at the open, to be safe, and no hour is named */
+const lastSafe = (day, cal) => { const k = market(day, cal); return k.early ? k.a : C.etEpoch(day, '15:15'); };
 export const needs = (day, cal) => 'Needs the bot on' + (market(day, cal).early ? ' that day' : ' before 3:15 PM ET');
 
 export function line(x) {
@@ -74,14 +74,15 @@ export function line(x) {
   const k7 = m && m.k7;
   if (k7 && k7.hard) {
     const seen = new Set([k7.hard]);
-    const row = (hard, n, need) => put({ t: lastSafe(hard, x.cal), kind: 'keep', title: plural(n, 'account') + ', last day to trade', sub: needs(hard, x.cal), href: 'mffu.html', need });
+    const row = (hard, n, need) => put({ t: lastSafe(hard, x.cal), kind: 'keep', title: 'Bot on by now for ' + plural(n, 'account'), sub: 'Last day for their 7-day trade', href: 'mffu.html', need });
     row(k7.hard, k7.due || k7.n, true);
     const R = obj(x.review), wk = arr(R.weeks).find((w) => w && arr(w.clock).length), heard = m.pc && m.pc.heardT || 0;
     if (wk && (R.feed_t || R.built_t || 0) >= heard - 60) {
       const by = {}; for (const c of wk.clock) if (c && C.validDay(c.hard) && c.hard > k7.hard && !seen.has(c.hard)) by[c.hard] = (by[c.hard] || 0) + 1;
       for (const d of Object.keys(by)) row(d, by[d], false);
     }
-    const act = arr(m.events).find((e) => e.kind === 'own' && e.time === '15:33'); if (act && m.pc && m.pc.state !== 'down') put({ t: C.etEpoch(act.date, '15:33'), kind: 'keep', title: 'Keep-alive trade', sub: '1 micro, only if the account is still quiet', href: 'mffu.html' });
+    const act = arr(m.events).find((e) => e.kind === 'own' && e.time === '15:33'); if (act && m.pc && (m.pc.state === 'flat' || m.pc.state === 'trade')) put({   /* only while the bot itself reports: a silent or unknown one promises nothing */
+       t: C.etEpoch(act.date, '15:33'), kind: 'keep', title: 'Keep-alive trade', sub: '1 micro, only if the account is still quiet', href: 'mffu.html' });
   }
   const pz = obj(obj(x.trading).pause); if (C.validDay(pz.until) && (!pz.from || pz.from <= e0)) put({ t: C.etEpoch(pz.until, '00:00'), kind: 'keep', title: 'Trading pause ends', sub: 'The date you set', href: 'trading.html' });
 
