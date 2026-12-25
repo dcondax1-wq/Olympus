@@ -1,0 +1,169 @@
+test_id,family,p,n,effect
+skill-L_PF_1,skill (prereg),2.79e-168,1243670,rank corr 0.0788
+skill-L_PF_5,skill (prereg),0,1243670,rank corr 0.0579
+skill-L_PF_15,skill (prereg),1.89e-270,1243670,rank corr 0.0608
+skill-L_PF_60,skill (prereg),3.98e-75,1243670,rank corr 0.0482
+skill-T_PF_1,skill (prereg),2.34e-231,1243670,rank corr 0.086
+skill-T_PF_5,skill (prereg),0,1243670,rank corr 0.0622
+skill-T_PF_15,skill (prereg),0,1243670,rank corr 0.0651
+skill-T_PF_60,skill (prereg),4.43e-102,1243670,rank corr 0.0579
+skill-N_PF_1,skill (prereg),1.14e-229,1243670,rank corr 0.084
+skill-N_PF_5,skill (prereg),0,1243670,rank corr 0.0584
+skill-N_PF_15,skill (prereg),2.19e-277,1243670,rank corr 0.0614
+skill-N_PF_60,skill (prereg),1.17e-82,1243670,rank corr 0.0494
+added-L_PF-P_1,flow added (prereg),0.973,2160,rank corr -0.0006
+added-L_PF-P_5,flow added (prereg),0.00518,2160,rank corr +0.0007
+added-L_PF-P_15,flow added (prereg),0.0303,2160,rank corr +0.0006
+added-L_PF-P_60,flow added (prereg),0.178,2160,rank corr +0.0005
+added-L_PFR-PF_1,flow added (prereg),0.888,2160,rank corr -0.0006
+added-L_PFR-PF_5,flow added (prereg),0.000113,2160,rank corr +0.0007
+added-L_PFR-PF_15,flow added (prereg),0.0442,2160,rank corr +0.0005
+added-L_PFR-PF_60,flow added (prereg),0.0509,2160,rank corr +0.001
+added-T_PF-P_1,flow added (prereg),0.0212,2160,rank corr +0.0007
+added-T_PF-P_5,flow added (prereg),0.219,2160,rank corr +0.0002
+added-T_PF-P_15,flow added (prereg),0.148,2160,rank corr +0.0004
+added-T_PF-P_60,flow added (prereg),0.632,2160,rank corr -0.0002
+added-T_PFR-PF_1,flow added (prereg),1.09e-06,2160,rank corr +0.0035
+added-T_PFR-PF_5,flow added (prereg),0.232,2160,rank corr +0.0002
+added-T_PFR-PF_15,flow added (prereg),0.0334,2160,rank corr +0.0007
+added-T_PFR-PF_60,flow added (prereg),0.174,2160,rank corr +0.0008
+money-L_PF_1_90-taker,money (prereg),1,122776,-9.886 bp net a trade
+money-L_PF_1_90-mnqlike,money (prereg),0.999,122776,-0.191 bp net a trade
+money-L_PF_1_99-taker,money (prereg),1,12356,-8.99 bp net a trade
+money-L_PF_1_99-mnqlike,money (prereg),0.00972,12356,0.714 bp net a trade
+money-L_PF_5_90-taker,money (prereg),1,121881,-10.311 bp net a trade
+money-L_PF_5_90-mnqlike,money (prereg),1,121881,-0.615 bp net a trade
+money-L_PF_5_99-taker,money (prereg),1,12274,-8.461 bp net a trade
+money-L_PF_5_99-mnqlike,money (prereg),0.00416,12274,1.243 bp net a trade
+money-L_PF_15_90-taker,money (prereg),1,73600,-10.406 bp net a trade
+money-L_PF_15_90-mnqlike,money (prereg),1,73600,-0.698 bp net a trade
+money-L_PF_15_99-taker,money (prereg),1,10039,-8.94 bp net a trade
+money-L_PF_15_99-mnqlike,money (prereg),0.0768,10039,0.762 bp net a trade
+money-L_PF_60_90-taker,money (prereg),1,34762,-10.792 bp net a trade
+money-L_PF_60_90-mnqlike,money (prereg),0.994,34762,-1.075 bp net a trade
+money-L_PF_60_99-taker,money (prereg),1,5986,-9.357 bp net a trade
+money-L_PF_60_99-mnqlike,money (prereg),0.396,5986,0.373 bp net a trade
+money-T_PF_1_90-taker,money (prereg),1,122446,-9.656 bp net a trade
+money-T_PF_1_90-mnqlike,money (prereg),0.28,122446,0.037 bp net a trade
+money-T_PF_1_99-taker,money (prereg),1,12312,-8.8 bp net a trade
+money-T_PF_1_99-mnqlike,money (prereg),3.91e-10,12312,0.896 bp net a trade
+money-T_PF_5_90-taker,money (prereg),1,121689,-9.916 bp net a trade
+money-T_PF_5_90-mnqlike,money (prereg),0.994,121689,-0.224 bp net a trade
+money-T_PF_5_99-taker,money (prereg),1,12226,-7.82 bp net a trade
+money-T_PF_5_99-mnqlike,money (prereg),3.96e-06,12226,1.878 bp net a trade
+money-T_PF_15_90-taker,money (prereg),1,73735,-9.527 bp net a trade
+money-T_PF_15_90-mnqlike,money (prereg),0.176,73735,0.165 bp net a trade
+money-T_PF_15_99-taker,money (prereg),1,9088,-8.59 bp net a trade
+money-T_PF_15_99-mnqlike,money (prereg),0.0199,9088,1.1 bp net a trade
+money-T_PF_60_90-taker,money (prereg),1,31196,-8.844 bp net a trade
+money-T_PF_60_90-mnqlike,money (prereg),0.0274,31196,0.851 bp net a trade
+money-T_PF_60_99-taker,money (prereg),1,4734,-7.482 bp net a trade
+money-T_PF_60_99-mnqlike,money (prereg),0.0589,4734,2.23 bp net a trade
+money-N_PF_1_90-taker,money (prereg),1,123927,-9.709 bp net a trade
+money-N_PF_1_90-mnqlike,money (prereg),0.584,123927,-0.014 bp net a trade
+money-N_PF_1_99-taker,money (prereg),1,12696,-8.6 bp net a trade
+money-N_PF_1_99-mnqlike,money (prereg),6.57e-05,12696,1.108 bp net a trade
+money-N_PF_5_90-taker,money (prereg),1,121879,-10.159 bp net a trade
+money-N_PF_5_90-mnqlike,money (prereg),1,121879,-0.466 bp net a trade
+money-N_PF_5_99-taker,money (prereg),1,12350,-8.284 bp net a trade
+money-N_PF_5_99-mnqlike,money (prereg),0.00244,12350,1.423 bp net a trade
+money-N_PF_15_90-taker,money (prereg),1,75053,-10.007 bp net a trade
+money-N_PF_15_90-mnqlike,money (prereg),0.969,75053,-0.302 bp net a trade
+money-N_PF_15_99-taker,money (prereg),1,9519,-8.446 bp net a trade
+money-N_PF_15_99-mnqlike,money (prereg),0.057,9519,1.272 bp net a trade
+money-N_PF_60_90-taker,money (prereg),1,38323,-10.296 bp net a trade
+money-N_PF_60_90-mnqlike,money (prereg),0.913,38323,-0.599 bp net a trade
+money-N_PF_60_99-taker,money (prereg),1,6306,-8.128 bp net a trade
+money-N_PF_60_99-mnqlike,money (prereg),0.123,6306,1.555 bp net a trade
+nq-L_PF_5,"NQ look (prereg, in-sample)",0.0205,23552,rank corr 0.0152; -3.42 $ net a micro a trade
+nq-T_PF_5,"NQ look (prereg, in-sample) PRIMARY",0.0329,23552,rank corr 0.0139; -2.09 $ net a micro a trade
+nq-L_P_5,"NQ look (prereg, in-sample)",0.0334,23552,rank corr 0.0167; -3.33 $ net a micro a trade
+nq-T_P_5,"NQ look (prereg, in-sample)",0.0205,23552,rank corr 0.0161; -2.44 $ net a micro a trade
+nq-L_PF_15,"NQ look (prereg, in-sample)",0.151,23376,rank corr 0.011; -4.28 $ net a micro a trade
+nq-T_PF_15,"NQ look (prereg, in-sample)",0.172,23376,rank corr 0.0108; -2.49 $ net a micro a trade
+nq-L_P_15,"NQ look (prereg, in-sample)",0.247,23376,rank corr 0.0109; -3.16 $ net a micro a trade
+nq-T_P_15,"NQ look (prereg, in-sample)",0.198,23376,rank corr 0.0121; 0.17 $ net a micro a trade
+nq-L_PF_60,"NQ look (prereg, in-sample)",0.546,22590,rank corr -0.0045; -13.81 $ net a micro a trade
+nq-T_PF_60,"NQ look (prereg, in-sample)",0.452,22590,rank corr 0.0007; -0.99 $ net a micro a trade
+nq-L_P_60,"NQ look (prereg, in-sample)",0.64,22590,rank corr -0.0107; -9.09 $ net a micro a trade
+nq-T_P_60,"NQ look (prereg, in-sample)",0.542,22590,rank corr -0.0041; -5.25 $ net a micro a trade
+skill-L_P_1,"skill, comparison sets",7.22e-166,1243670,rank corr 0.0793
+skill-L_P_5,"skill, comparison sets",0,1243670,rank corr 0.0572
+skill-L_P_15,"skill, comparison sets",5.66e-272,1243670,rank corr 0.0602
+skill-L_P_60,"skill, comparison sets",6.1e-74,1243670,rank corr 0.0477
+skill-L_F_1,"skill, comparison sets",1.83e-137,1243670,rank corr 0.0623
+skill-L_F_5,"skill, comparison sets",4.63e-265,1243670,rank corr 0.0533
+skill-L_F_15,"skill, comparison sets",9.09e-219,1243670,rank corr 0.0553
+skill-L_F_60,"skill, comparison sets",5.75e-66,1243670,rank corr 0.0456
+skill-L_PFR_1,"skill, comparison sets",2.7e-168,1243670,rank corr 0.0781
+skill-L_PFR_5,"skill, comparison sets",0,1243670,rank corr 0.0585
+skill-L_PFR_15,"skill, comparison sets",4.74e-272,1243670,rank corr 0.0613
+skill-L_PFR_60,"skill, comparison sets",2.37e-77,1243670,rank corr 0.0492
+skill-T_P_1,"skill, comparison sets",1.5e-228,1243670,rank corr 0.0853
+skill-T_P_5,"skill, comparison sets",0,1243670,rank corr 0.0619
+skill-T_P_15,"skill, comparison sets",0,1243670,rank corr 0.0648
+skill-T_P_60,"skill, comparison sets",8.66e-103,1243670,rank corr 0.0581
+skill-T_PFR_1,"skill, comparison sets",3.35e-237,1243670,rank corr 0.0895
+skill-T_PFR_5,"skill, comparison sets",0,1243670,rank corr 0.0624
+skill-T_PFR_15,"skill, comparison sets",0,1243670,rank corr 0.0659
+skill-T_PFR_60,"skill, comparison sets",1.58e-103,1243670,rank corr 0.0587
+transfer-crypto-L_PF_5,5m-bar models on crypto,3.1e-311,,rank corr 0.0572
+transfer-crypto-T_PF_5,5m-bar models on crypto,0,,rank corr 0.0596
+transfer-crypto-L_P_5,5m-bar models on crypto,0,,rank corr 0.0566
+transfer-crypto-T_P_5,5m-bar models on crypto,0,,rank corr 0.059
+transfer-crypto-L_PF_15,5m-bar models on crypto,1.9e-269,,rank corr 0.0609
+transfer-crypto-T_PF_15,5m-bar models on crypto,3.58e-316,,rank corr 0.0625
+transfer-crypto-L_P_15,5m-bar models on crypto,1.12e-273,,rank corr 0.0603
+transfer-crypto-T_P_15,5m-bar models on crypto,0,,rank corr 0.063
+transfer-crypto-L_PF_60,5m-bar models on crypto,6.03e-80,,rank corr 0.0495
+transfer-crypto-T_PF_60,5m-bar models on crypto,5.76e-100,,rank corr 0.0531
+transfer-crypto-L_P_60,5m-bar models on crypto,1.89e-79,,rank corr 0.0491
+transfer-crypto-T_P_60,5m-bar models on crypto,4.72e-100,,rank corr 0.0534
+extra-T_P_1_90-taker,after the fact: no-flow comparison,1,122447,-9.678 bp net a trade
+extra-T_P_1_90-mnqlike,after the fact: no-flow comparison,0.388,122447,0.019 bp net a trade
+extra-T_P_1_99-taker,after the fact: no-flow comparison,1,12289,-8.987 bp net a trade
+extra-T_P_1_99-mnqlike,after the fact: no-flow comparison,1.72e-07,12289,0.717 bp net a trade
+extra-T_P_5_90-taker,after the fact: no-flow comparison,1,121725,-9.914 bp net a trade
+extra-T_P_5_90-mnqlike,after the fact: no-flow comparison,0.994,121725,-0.216 bp net a trade
+extra-T_P_5_99-taker,after the fact: no-flow comparison,1,12126,-8.37 bp net a trade
+extra-T_P_5_99-mnqlike,after the fact: no-flow comparison,8.75e-05,12126,1.331 bp net a trade
+extra-T_P_15_90-taker,after the fact: no-flow comparison,1,73488,-9.546 bp net a trade
+extra-T_P_15_90-mnqlike,after the fact: no-flow comparison,0.189,73488,0.152 bp net a trade
+extra-T_P_15_99-taker,after the fact: no-flow comparison,1,9010,-8.841 bp net a trade
+extra-T_P_15_99-mnqlike,after the fact: no-flow comparison,0.0407,9010,0.855 bp net a trade
+extra-T_P_60_90-taker,after the fact: no-flow comparison,1,30135,-8.555 bp net a trade
+extra-T_P_60_90-mnqlike,after the fact: no-flow comparison,0.00735,30135,1.144 bp net a trade
+extra-T_P_60_99-taker,after the fact: no-flow comparison,1,4464,-7.001 bp net a trade
+extra-T_P_60_99-mnqlike,after the fact: no-flow comparison,0.0224,4464,2.704 bp net a trade
+extra-L_P_1_90-taker,after the fact: no-flow comparison,1,122785,-9.887 bp net a trade
+extra-L_P_1_90-mnqlike,after the fact: no-flow comparison,0.998,122785,-0.186 bp net a trade
+extra-L_P_1_99-taker,after the fact: no-flow comparison,1,12425,-8.925 bp net a trade
+extra-L_P_1_99-mnqlike,after the fact: no-flow comparison,0.0103,12425,0.787 bp net a trade
+extra-L_P_5_90-taker,after the fact: no-flow comparison,1,121818,-10.466 bp net a trade
+extra-L_P_5_90-mnqlike,after the fact: no-flow comparison,1,121818,-0.766 bp net a trade
+extra-L_P_5_99-taker,after the fact: no-flow comparison,1,12306,-9.012 bp net a trade
+extra-L_P_5_99-mnqlike,after the fact: no-flow comparison,0.0885,12306,0.699 bp net a trade
+extra-L_P_15_90-taker,after the fact: no-flow comparison,1,72276,-10.654 bp net a trade
+extra-L_P_15_90-mnqlike,after the fact: no-flow comparison,1,72276,-0.936 bp net a trade
+extra-L_P_15_99-taker,after the fact: no-flow comparison,1,9313,-9.064 bp net a trade
+extra-L_P_15_99-mnqlike,after the fact: no-flow comparison,0.168,9313,0.656 bp net a trade
+extra-L_P_60_90-taker,after the fact: no-flow comparison,1,33697,-10.917 bp net a trade
+extra-L_P_60_90-mnqlike,after the fact: no-flow comparison,0.994,33697,-1.195 bp net a trade
+extra-L_P_60_99-taker,after the fact: no-flow comparison,1,5036,-9.146 bp net a trade
+extra-L_P_60_99-mnqlike,after the fact: no-flow comparison,0.371,5036,0.573 bp net a trade
+extra-FADE5_1_90-taker,after the fact: no-flow comparison,1,122874,-10.414 bp net a trade
+extra-FADE5_1_90-mnqlike,after the fact: no-flow comparison,1,122874,-0.708 bp net a trade
+extra-FADE5_1_99-taker,after the fact: no-flow comparison,1,12470,-9.643 bp net a trade
+extra-FADE5_1_99-mnqlike,after the fact: no-flow comparison,0.43,12470,0.071 bp net a trade
+extra-FADE5_5_90-taker,after the fact: no-flow comparison,1,122874,-10.347 bp net a trade
+extra-FADE5_5_90-mnqlike,after the fact: no-flow comparison,1,122874,-0.641 bp net a trade
+extra-FADE5_5_99-taker,after the fact: no-flow comparison,1,12470,-9.821 bp net a trade
+extra-FADE5_5_99-mnqlike,after the fact: no-flow comparison,0.564,12470,-0.106 bp net a trade
+extra-FADE5_15_90-taker,after the fact: no-flow comparison,1,86596,-10.576 bp net a trade
+extra-FADE5_15_90-mnqlike,after the fact: no-flow comparison,1,86596,-0.883 bp net a trade
+extra-FADE5_15_99-taker,after the fact: no-flow comparison,1,10432,-12.214 bp net a trade
+extra-FADE5_15_99-mnqlike,after the fact: no-flow comparison,0.999,10432,-2.504 bp net a trade
+extra-FADE5_60_90-taker,after the fact: no-flow comparison,1,45690,-10.209 bp net a trade
+extra-FADE5_60_90-mnqlike,after the fact: no-flow comparison,0.908,45690,-0.534 bp net a trade
+extra-FADE5_60_99-taker,after the fact: no-flow comparison,1,8200,-12.519 bp net a trade
+extra-FADE5_60_99-mnqlike,after the fact: no-flow comparison,0.983,8200,-2.823 bp net a trade
