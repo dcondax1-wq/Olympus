@@ -230,6 +230,7 @@ const hub = {
           const to = picked >= 0 && picked !== k ? 1 : 0; dim[k] += (to - dim[k]) * (dt ? 1 - Math.exp(-dt * 10) : 1);
           q.m.color.copy(q.c0).lerp(grey, dim[k] * 0.9); q.m.emissiveIntensity = q.e0 * (1 - dim[k]) + (picked === k ? 0.25 : 0);
         });
+        mir.sync();
         for (const g of tags) g.hide = t < g.at || (picked >= 0 && g.k != null && g.k !== picked);
       },
     };

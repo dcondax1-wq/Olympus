@@ -25,12 +25,12 @@ export class Grade extends Pass {
   constructor(o = {}) {
     super();
     this.m = new THREE.ShaderMaterial({
-      uniforms: { tDiffuse: { value: null }, uE: { value: o.exposure || 1 }, uV: { value: o.vignette ?? 0.32 }, uS: { value: o.sat ?? 1.06 } }, depthTest: false, depthWrite: false,
+      uniforms: { tDiffuse: { value: null }, tGlow: { value: null }, uGl: { value: 0 }, uE: { value: o.exposure || 1 }, uV: { value: o.vignette ?? 0.32 }, uS: { value: o.sat ?? 1.06 } }, depthTest: false, depthWrite: false,
       vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 1.0, 1.0); }',
-      fragmentShader: `uniform sampler2D tDiffuse; uniform float uE; uniform float uV; uniform float uS; varying vec2 vUv;
+      fragmentShader: `uniform sampler2D tDiffuse; uniform sampler2D tGlow; uniform float uGl; uniform float uE; uniform float uV; uniform float uS; varying vec2 vUv;
         float h(vec2 p){ vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
         void main(){
-          vec3 c = max(texture2D(tDiffuse, vUv).rgb, 0.0) * uE;
+          vec3 c = texture2D(tDiffuse, vUv).rgb; if (uGl > 0.5) c += texture2D(tGlow, vUv).rgb; c = max(c, 0.0) * uE;
           vec2 d = (vUv - vec2(0.5, 0.58)) * vec2(0.9, 1.0); c *= 1.0 - uV * smoothstep(0.12, 0.62, dot(d, d) * 1.9);
           c = (c * (2.51 * c + 0.03)) / (c * (2.43 * c + 0.59) + 0.14);
           float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); c = max(mix(vec3(l), c, uS), 0.0);
@@ -40,6 +40,11 @@ export class Grade extends Pass {
         }`,
     });
     this.q = new FullScreenQuad(this.m);
+  }
+  /** the bloom pass hands its soft glow over and this pass adds it: the same sum, without drawing the glow back onto the edge-smoothed full-size image */
+  takeGlow(bloom) {
+    const q = bloom.fsQuad, draw = q.render.bind(q); q.render = (r) => { if (q.material !== bloom.blendMaterial) draw(r); };
+    this.m.uniforms.tGlow.value = bloom.renderTargetsHorizontal[0].texture; this.m.uniforms.uGl.value = 1;
   }
   render(r, write, read) { this.m.uniforms.tDiffuse.value = read.texture; r.setRenderTarget(this.renderToScreen ? null : write); this.q.render(r); }
   dispose() { this.m.dispose(); this.q.dispose(); }
@@ -59,12 +64,20 @@ export function backdrop(scene, top, low) {
  *  Call sync() once a frame when the group moves. */
 export function mirror(scene, group, o = {}) {
   const y = o.y || 0, twin = new THREE.Group(); twin.scale.y = -1; twin.position.y = 2 * y; scene.add(twin);
-  const pairs = [];
+  const pairs = [], dull = [];
+  /* a reflection shows at about a sixth of the light: a plain lit material with the same shader edits is enough (no studio lookups, a third of the cost) */
+  const matte = (m) => {
+    if (!m.isMeshStandardMaterial) return m;
+    let d = dull.find((q) => q[0] === m);
+    if (!d) { const l = new THREE.MeshLambertMaterial({ color: m.color, side: m.side }); l.onBeforeCompile = m.onBeforeCompile; l.customProgramCacheKey = m.customProgramCacheKey; d = [m, l]; dull.push(d); }
+    return d[1];
+  };
   const copy = (src, into) => {
     for (const c of src.children) {
       if (c.userData.noMirror || c.isSprite) continue;
-      const k = c.isMesh ? new THREE.Mesh(c.geometry, c.material) : new THREE.Group();
-      k.renderOrder = c.renderOrder + 0.4; k.matrixAutoUpdate = false; into.add(k);         // after the real thing: what it hides is never shaded pairs.push([c, k]); copy(c, k);
+      const k = c.isMesh ? new THREE.Mesh(c.geometry, matte(c.material)) : new THREE.Group();
+      k.renderOrder = c.renderOrder + 0.4; k.matrixAutoUpdate = false; into.add(k);         // after the real thing: what it hides is never shaded
+      pairs.push([c, k]); copy(c, k);
     }
   };
   copy(group, twin);
@@ -77,15 +90,19 @@ export function mirror(scene, group, o = {}) {
         gl_FragColor = vec4(c * (1.0 - smoothstep(0.7, 2.2, r) * 0.7), a); }`,
   }));
   f.rotation.x = -Math.PI / 2; f.position.y = y; f.renderOrder = 1; scene.add(f);
-  const sync = () => { for (const [a, b] of pairs) { a.updateMatrix(); b.matrix.copy(a.matrix); b.visible = a.visible; b.matrixWorldNeedsUpdate = true; } };
+  const sync = () => { for (const [a, b] of pairs) { a.updateMatrix(); b.matrix.copy(a.matrix); b.visible = a.visible; b.matrixWorldNeedsUpdate = true; }
+    for (const [m, l] of dull) { l.color.copy(m.color); l.emissive.copy(m.color).multiplyScalar(o.lift ?? 0.3); } };
   sync();
   return { floor: f, twin, sync };
 }
 
 /** a surface-ripple chunk for a standard material: bends the shading normal by fine moving waves (needs varying vP and uniform uT) */
 export const RIPPLE = `
+#ifndef RIP
+#define RIP 5
+#endif
   vec2 rp(vec2 p, float t){ vec2 g = vec2(0.0); float a = 1.0, f = 2.1; vec2 d = vec2(0.8, 0.6);
-    for (int i = 0; i < 5; i++) { float q = dot(d, p) * f + t * (0.8 + 0.35 * float(i)); g += d * cos(q + 1.3 * sin(q * 0.37 + float(i))) * a; a *= 0.72; f *= 1.72; d = mat2(-0.62, 0.785, -0.785, -0.62) * d; } return g; }`;
+    for (int i = 0; i < RIP; i++) { float q = dot(d, p) * f + t * (0.8 + 0.35 * float(i)); g += d * cos(q + 1.3 * sin(q * 0.37 + float(i))) * a; a *= 0.72; f *= 1.72; d = mat2(-0.62, 0.785, -0.785, -0.62) * d; } return g; }`;
 
 /** a flat ribbon with real thickness along a 2D profile: pts = [[x, y, z]...], w = width across z, h = thickness in y. Bevel-free, smooth
  *  normals along the run, sharp edges across: it catches the soft boxes like a polished blade. aU = 0..1 along the run. */
