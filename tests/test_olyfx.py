@@ -236,8 +236,10 @@ def browser():
             gl = run(br, "nq/market.html", wait=300, act=lambda pg: pg.evaluate("""async () => {
                 const w = (ms) => new Promise((r) => setTimeout(r, ms)); for (let i = 0; i < 200 && !(window.OlyM3 && document.querySelector('.ox-globe')); i++) await w(50);
                 const g = document.querySelector('.ox-globe');   // the first read turns it 3 s, then it holds still
+                // 12-25: the globe now sits low on the page: bring it into view for 'on', then leave to the page top for 'off'
+                g.scrollIntoView({ block: 'center', behavior: 'instant' }); await w(150);
                 const a = OlyM3.stats().hostFrames; await w(1200); const on = OlyM3.stats().hostFrames - a;
-                window.scrollTo(0, document.scrollingElement.scrollHeight); await w(700); const b = OlyM3.stats().hostFrames; await w(1500);
+                window.scrollTo({ top: 0, behavior: 'instant' }); await w(700); const b = OlyM3.stats().hostFrames; await w(1500);
                 return { on, off: OlyM3.stats().hostFrames - b, read: g && g.getAttribute('data-state'), inview: g && g.classList.contains('ox-in') }; }"""))["act"]
             check("b. lag: the market globe turns on screen right after its read, no frame once it is off screen", gl["off"] == 0 and (gl["on"] >= 3 or gl["read"] != "live") and not gl["inview"], gl)
             ho = run(br, "nq/live.html", wait=1500, act=lambda pg: pg.evaluate("""async () => {
