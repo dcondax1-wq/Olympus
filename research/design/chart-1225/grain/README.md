@@ -21,7 +21,11 @@ Violet left = sold, ice right = bought, thin candle in the middle. Open `index.h
 - Plans: ATLAS's own sweep-and-reclaim rule (`engine/second.py`, `sr_nyreclaim`) run on `data/NQ_5m.csv`. It covers this one ATLAS rule, not the EMA or MACD ones.
 - History: the same rule on every session 2021-10-20 to 2026-12-22, costs in: 383 trades, 149 won, +0.156 of the risk per trade. That share of the goal zone's specks is lit.
 - Before the turn there is no real entry yet, so a waiting plan is drawn with the usual stop (38 points, the median of the 383) and says "Usual risk"; once the level is swept it uses the actual low so far.
-- The mock-up's specks are a drawing, not contracts.
+- The two dashed roads are as bright as their odds (39 and 61 in 100). In the replay neither is favoured before it happens.
+- A speck starts to fall only after its volume has traded, and drifts for a moment before it settles exactly on its price.
+- Glow follows the volume at each price. The files count big prints per bar only, not per price, so no single big trade is lit.
+- The mock-up's specks are a drawing, not contracts. They leave the empty top left corner, where the bot's face will sit.
+- The Dec 22 plan agrees with the plan lane's `mockups.json` (entry, stop, goal, $155.10 after costs).
 
 ## Files
 `core.js` maths, no screen (atoms, packing, plan states). `gl.js` WebGL2: grains, mock-up, glow. `look.js` camera, clock, story, hands, words.

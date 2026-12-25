@@ -26,30 +26,26 @@
     W = innerWidth; HH = innerHeight; dpr = Math.min(cap, devicePixelRatio || 1); R.size(W, HH, dpr);
     const id = Math.min(3, devicePixelRatio || 1); ink.width = Math.round(W * id); ink.height = Math.round(HH * id); ink._d = id;
     box = wide() ? { l: 12, t: 104, r: W - 88, b: HH - 190 } : { l: 4, t: 104, r: W - 74, b: HH - 268 };
-    const c = $('card').style, bs = wide() ? 34 : 27; brainXY = [wide() ? 58 : 38, box.b + (wide() ? 82 : 68), bs];
-    c.left = (wide() ? 112 : 78) + 'px'; c.top = (box.b + (wide() ? 42 : 32)) + 'px'; c.width = Math.min(620, W - (wide() ? 740 : 92)) + 'px';
+    const c = $('card').style, q = 0; brainXY = [34, 38, 22];
+    c.left = (wide() ? 24 : 16) + 'px'; c.top = (box.b + (wide() ? 42 : 32)) + 'px'; c.width = Math.min(620, W - (wide() ? 640 : 32)) + 'px';
     const L = $('legend').style; L.left = (wide() ? 14 : 8) + 'px'; L.top = (wide() ? 66 : 68) + 'px';
     const h = $('how').style; h.left = '12px'; h.top = '112px'; mini();
   }
 
-  /* ---- the mock-up's own light: sketch, risk, goal, the mark */
+  /* ---- the mock-up's own light: sketch, two roads, risk, goal. It leaves the top left corner, where the bot's face will sit */
   (function lightBuffer() {
-    const a = [], f = G.fract, P1 = .7548776662466927;
-    for (let i = 0; i < 360; i++) a.push(0, i / 360, f(i * P1), f(i * .61803));
+    const a = [], f = G.fract;
+    for (let i = 0; i < 110; i++) a.push(0, i / 110 * .3, 0, f(i * .61803));
+    for (const lose of [0, 1]) for (let i = 0; i < 420; i++) a.push(0, .3 + (i + .5) / 420 * .7, lose, f(i * .61803));
     for (let i = 0; i < 4500; i++) a.push(1, i, 0, f(i * .61803));
     for (let i = 0; i < 8500; i++) a.push(2, i, 0, f(i * .61803));
-    for (let i = 0; i < 90; i++) a.push(3, (i + .5) / 90, f(i * P1), f(i * .61803));
-    const from = a.length / 4, c = document.createElement('canvas'), n = 120; c.width = c.height = n; const x = c.getContext('2d', { willReadFrequently: true });
-    x.lineWidth = 5; x.lineCap = 'round'; x.translate(60, 60);          // a brain from above: two halves, folds, the gap between
-    for (const s of [-1, 1]) { x.save(); x.scale(s, 1); x.beginPath(); x.moveTo(5, -46); x.bezierCurveTo(30, -56, 46, -36, 44, -18); x.bezierCurveTo(56, -2, 52, 22, 42, 28); x.bezierCurveTo(38, 48, 16, 54, 5, 46); x.closePath(); x.stroke();
-      x.beginPath(); x.moveTo(6, -24); x.bezierCurveTo(20, -30, 18, -12, 31, -18); x.moveTo(6, 2); x.bezierCurveTo(16, -8, 24, 10, 40, 2); x.moveTo(6, 25); x.bezierCurveTo(18, 14, 20, 34, 31, 24); x.stroke(); x.restore(); }
-    const im = x.getImageData(0, 0, n, n).data; for (let v = 0; v < n; v += 3.1) for (let u = (Math.round(v / 3.1) % 2) * 1.6; u < n; u += 3.1) if (im[(Math.floor(v) * n + Math.floor(u)) * 4 + 3] > 120) a.push(4, (u - 60) / 60, (v - 60) / 60, f(a.length * .1545));
-    R.mock(new Float32Array(a), from);
+    for (let i = 0; i < 90; i++) a.push(3, (i + .5) / 90, 0, f(i * .61803));
+    R.mock(new Float32Array(a));
   })();
 
   /* ---- camera */
   const X = t => box.l + (t - S.cam.t) * S.cam.sx, Y = p => box.b - (p - S.cam.p) * S.cam.sy;
-  const barPx = () => [wide() ? 44 : 33, wide() ? 70 : 52, wide() ? 160 : 92][S.k];
+  const barPx = () => [wide() ? 46 : 37, wide() ? 70 : 52, wide() ? 160 : 92][S.k];
   function goal(plan) {
     const w = box.r - box.l, tf = G.TF[S.k] * 60, end = Math.min(D.t1, (Math.floor(Math.max(S.T, D.t0) / tf) + 1) * tf); let sx, t;
     if (S.mode === 'day') { const a = Math.floor(D.t0 / tf) * tf, z = Math.ceil(D.t1 / tf) * tf; sx = (w - 10) / (z - a); t = a - 5 / sx; }
@@ -58,11 +54,11 @@
     for (const b of S.bars) if (b.t + tf > t && b.t < t1) { lo = Math.min(lo, b.l); hi = Math.max(hi, b.h); }
     if (lo > hi) lo = hi = S.price;
     if (plan) { for (const p of [plan.stop, plan.target, plan.level]) if (Math.abs(p - S.price) < 200) { lo = Math.min(lo, p); hi = Math.max(hi, p); } }
-    const h = box.b - box.t, span = Math.max(70, hi - lo), c = (hi + lo) / 2, sy = (h - 52) / span; return { t, sx, sy, p: c - (h / 2 - 8) / sy };
+    const h = box.b - box.t, span = Math.max(70, hi - lo), c = (hi + lo) / 2, sy = (h - 76) / span; return { t, sx, sy, p: c - (h / 2 - 2) / sy };
   }
   function moveCam(dt, plan, snap) {
     if (S.manual && S.cam) { S.aim = null; return; } const q = S.aim = goal(plan); if (!S.cam || snap) { S.cam = q; return; }
-    const hurry = S.story && S.story.i === 1 ? 8 : 3.4 + S.speed / 110, f = 1 - Math.exp(-dt * hurry),   /* keeps up when the day runs fast */
+    const hurry = S.story && S.story.i === 1 ? 8 : 3.4 + S.speed / 55, f = 1 - Math.exp(-dt * hurry),   /* keeps up when the day runs fast */
       c = S.cam, r = t => t.t + (box.r - box.l) / t.sx, rr = lerp(r(c), r(q), 1 - Math.exp(-dt * 6)); c.sx = Math.exp(lerp(Math.log(c.sx), Math.log(q.sx), f)); c.t = rr - (box.r - box.l) / c.sx;
     const top = lerp(c.p + (box.b - box.t) / c.sy, q.p + (box.b - box.t) / q.sy, f); c.p = lerp(c.p, q.p, f); c.sy = (box.b - box.t) / (top - c.p);
   }
@@ -70,8 +66,8 @@
   /* ---- packing: the finest speck that still reads, moved to in one smooth flight */
   function pack(dt, snap) {
     const A = S.aim || S.cam, tf = G.TF[S.k] * 60, bw = tf * A.sx, H = D.day.bucket * A.sy, room = bw < 26 ? 1 + (26 - bw) / 7 : 1, body = bodyW(bw), gap = body / 2 + (bw > 14 ? 1.6 : .6), half = Math.max(1, bw / 2 - gap - (bw > 14 ? 1.5 : .3));
-    const a = Math.floor(A.t / tf), z = Math.floor(Math.min(A.t + (box.r - box.l) / A.sx, S.T + 1) / tf); const ck = [D.day.day, S.k, a, z].join(); if (S.seenK !== ck) { S.seenK = ck; S.seen = []; for (const [k, v] of D.cellAll[S.k]) if (k >= a && k <= z) S.seen.push(...v); S.seen.sort((p, q) => p - q); } const seen = S.seen, mx = seen.length ? seen[Math.floor((seen.length - 1) * .8)] : 1;   // four steps in five fit side by side; the heaviest pack tighter and glow
-    const smin = Math.min(2.3 / Math.min(2, dpr) * (dpr < 1.5 ? .75 : 1), Math.max(.8, H * .62)); S.gap = bodyW(tf * S.cam.sx) / 2 + (tf * S.cam.sx > 14 ? 1.6 : .6); S.maxN = mx; 
+    const a = Math.floor(A.t / tf), z = Math.floor(Math.min(A.t + (box.r - box.l) / A.sx, S.T + 1) / tf); const ck = [D.day.day, S.k, a, z].join(); if (S.seenK !== ck) { S.seenK = ck; S.seen = []; for (const [k, v] of D.cellAll[S.k]) if (k >= a && k <= z) S.seen.push(...v); S.seen.sort((p, q) => p - q); } const seen = S.seen, mx = seen.length ? seen[Math.floor((seen.length - 1) * .66)] : 1;   // two steps in three fit side by side; the heaviest pack tighter and glow
+    const smin = Math.min(3 / Math.min(2, dpr) * (dpr < 1.5 ? .68 : 1), Math.max(.8, H * .62)); S.gap = bodyW(tf * S.cam.sx) / 2 + (tf * S.cam.sx > 14 ? 1.6 : .6); S.maxN = seen.length ? seen[Math.floor((seen.length - 1) * .95)] : 1; 
     if (mix < 1) { mix = Math.min(1, mix + dt / mixDur); if (mix >= 1) Object.assign(LA, LB); if (!snap) return shade(dt); }
     const changed = LB.k !== S.k, ok = !changed && G.fits(LB, H, half * room, mx, smin), P = G.choosePack(H, half * room * .985, mx, D.atom, smin);
     if (changed || !ok || P.K < LB.K * .55) if (changed || P.K !== LB.K || P.m !== LB.m) { Object.assign(LA, LB); Object.assign(LB, P, { k: S.k }); mix = snap || still ? 1 : 0; mixDur = changed ? 1.25 : .55; if (mix) Object.assign(LA, LB); }
@@ -143,13 +139,14 @@
     }
     const am = o0 && anim[o0.m.id]; if (am && am.lx && am.alpha > .01) for (const [p, c] of [[am.g, '70,185,255'], [am.s, '130,85,255']]) { const y0 = Y(am.e), y1 = Y(p), q = g2.createLinearGradient(0, y0, 0, y1), k = am.fade * am.zone * clamp(am.draw * 2 - 1, 0, 1); q.addColorStop(0, `rgba(${c},0)`); q.addColorStop(1, `rgba(${c},${.2 * k})`); g2.fillStyle = q; g2.fillRect(am.lx, Math.min(y0, y1), am.xR - am.lx, Math.abs(y1 - y0)); }
     // the spine: rising bars are filled, falling bars are hollow
-    const w = bodyW(bw), up = '#e9f8ff', dn = '#b9a1ff';
+    const w = bodyW(bw), up = '#e9f8ff', dn = '#b9a1ff'; g2.globalAlpha = bw < 14 ? .62 : 1;   // whole-day view: let the volume lead
     for (const b of S.bars) { const x = X(b.t + tf / 2); if (x < box.l - bw || x > box.r + bw) continue; const u = b.c >= b.o, c = u ? up : dn, a = Y(Math.max(b.o, b.c)), z = Y(Math.min(b.o, b.c)), h = Math.max(1, z - a); g2.strokeStyle = c; g2.fillStyle = c; g2.lineWidth = bw > 14 ? 1.3 : 1;
       g2.beginPath(); g2.moveTo(x, Y(b.h)); g2.lineTo(x, a); g2.moveTo(x, z); g2.lineTo(x, Y(b.l)); g2.stroke();
       if (u || w < 3) g2.fillRect(x - w / 2, a, w, h); else { g2.fillStyle = '#05040c'; g2.fillRect(x - w / 2, a, w, h); g2.strokeRect(x - w / 2 + .6, a + .6, w - 1.2, Math.max(.4, h - 1.2)); } }
+    g2.globalAlpha = 1;
     // plan words in the drawing
-    if (o0 && anim[o0.m.id]) { const a = anim[o0.m.id], k = clamp((a.draw - .72) / .25, 0, 1) * (o0.state === 'cancelled' ? 0 : 1), won = o0.state === 'won', late = won ? 1 - clamp((o0.since - HOLD) / GONE, 0, 1) : 1, soon = won ? 1 - ease(o0.since / 90) : 1, xr = Math.min(a.xR, box.r) - 6, xl = (a.lx || 0) + 7, ex = o0.exact, r = Math.abs(o0.entry - o0.stop) * 2; g2.globalAlpha = k;
-      if (k > 0) { const up1 = o0.dr > 0 ? -1 : 1; g2.globalAlpha = k * late; text(won ? 'Goal reached' : `Goal ${usd(ex ? o0.m.win : r * 2)}`, won ? xr : xl, Y(a.g) + (won ? -up1 : up1) * 13, '#fff', 600, won ? 'right' : 'left', 14, 1); g2.globalAlpha = k * soon; text(`Risk ${usd(ex ? o0.m.risk : r)}`, xl, Y(a.s) + up1 * 13, '#dccfff', 600, 'left', 14, 1); if (ex) text(`${o0.dr > 0 ? 'Buy' : 'Sell'} ${fmt(o0.entry)}`, xr, Y(a.e) + (o0.dr > 0 ? -12 : 12), '#e9f8ff', 600, 'right', 13, 1);
+    if (o0 && anim[o0.m.id]) { const a = anim[o0.m.id], k = clamp((a.draw - .72) / .25, 0, 1) * (o0.state === 'cancelled' ? 0 : 1), won = o0.state === 'won', late = won ? 1 - clamp((o0.since - HOLD) / GONE, 0, 1) : 1, soon = won ? 1 - ease(o0.since / 90) : 1, xr = Math.min(a.xR, box.r) - 6, ex = o0.exact, r = Math.abs(o0.entry - o0.stop) * 2; g2.globalAlpha = k;
+      if (k > 0) { const up1 = o0.dr > 0 ? -1 : 1; g2.globalAlpha = k * late; text(won ? 'Goal reached' : `Goal ${usd(ex ? o0.m.win : r * 2)}`, xr, Y(a.g) + up1 * 13, '#fff', 600, 'right', 14, 1); g2.globalAlpha = k * soon; text(`Risk ${usd(ex ? o0.m.risk : r)}`, xr, Y(a.s) - up1 * 14, '#dccfff', 600, 'right', 14, 1); if (ex) text(`${o0.dr > 0 ? 'Buy' : 'Sell'} ${fmt(o0.entry)}`, xr, Y(a.e) + (o0.dr > 0 ? -12 : 12), '#e9f8ff', 600, 'right', 13, 1);
         if (ex) { g2.strokeStyle = 'rgba(235,248,255,.8)'; g2.lineWidth = 1.2; g2.beginPath(); g2.moveTo(a.xE - 4, Y(a.e)); g2.lineTo(a.xR, Y(a.e)); g2.stroke(); } }
       g2.globalAlpha = 1; }
     // now
@@ -194,20 +191,20 @@
       if (st.i === 0 && st.t > 3) { st.i = 1; st.t = 0; tf(0); S.mode = 'follow'; }
       else if (st.i === 1) { const u = ease(st.t / 2.9); S.T = lerp(D.t1, D.t0 + 1, u); if (st.t >= 2.9) { st.i = 2; S.playing = true; } }
     }
-    const want = S.playing ? pace(S.T) : 0; S.speed = lerp(S.speed, want, 1 - Math.exp(-dt * 5)); S.fall = Math.max(.01, S.speed * .62);
-    if (S.playing) { S.T += S.speed * dt; if (S.T >= D.t1) { S.T = D.t1; S.playing = false; if (st) { S.story = null; S.mode = 'day'; tf(2); } } playIcon(); }
+    if (S.playing) S.hang = 0; const want = S.playing ? pace(S.T) : 0; S.speed = lerp(S.speed, want, 1 - Math.exp(-dt * 5)); S.fall = Math.max(.01, Math.min(230, S.speed * 1.05), S.hang || 0);
+    if (S.playing) { S.T += S.speed * dt; if (S.T >= D.t1) { S.T = D.t1; S.playing = false; S.speed = 0; if (st) { S.story = null; S.mode = 'day'; tf(2); } } playIcon(); }
     S.price = Math.round(D.path.at(S.T) * 4) / 4; S.fine = D.path.at(S.T); S.bars = G.barsAt(D, G.TF[S.k], S.T); if (!S.bars.length) S.bars = [{ t: Math.floor(D.t0 / (G.TF[S.k] * 60)) * G.TF[S.k] * 60, o: S.price, h: S.price, l: S.price, c: S.price, parts: [0], liveBar: 0, live: true }];
     const P = S.P = plans(); moveCam(dt, S.mode === 'follow' ? P[0] : null, snap); pack(dt, snap); animate(P, dt); return P;
   }
   function uniforms() {
     const c = S.cam, k = L => [L.k, L.K, L.m, Math.max(1, bright[L.k])]; let sw = [0, 0, 0, 1], tu = [0, 0, 0, 0];
-    for (const m of D.day.mock) if (m.tSwept && S.T >= m.tSwept - S.fall) { const z = m.tReclaim || m.tEnd; if (S.T > z + 400 || (sw[1] && m.tSwept < sw[0] + D.t0)) continue; const dr = m.side === 'long' ? 1 : -1; sw = [m.tSwept - D.t0, Math.max(z, m.tSwept + 300) - D.t0, m.level - D.p0, dr]; tu = m.tReclaim ? [barC(m.tReclaim - 60), Y(D.path.at(m.tReclaim)), clamp((S.T - m.tReclaim) / 95, 0, 1), 1] : tu; }
+    for (const m of D.day.mock) if (m.tSwept && S.T >= m.tSwept) { const z = m.tReclaim || m.tEnd; if (S.T > z + 400 || (sw[1] && m.tSwept < sw[0] + D.t0)) continue; const dr = m.side === 'long' ? 1 : -1; sw = [m.tSwept - D.t0, Math.max(z, m.tSwept + 300) - D.t0, m.level - D.p0, dr]; tu = m.tReclaim ? [barC(m.tReclaim - 60), Y(D.path.at(m.tReclaim)), clamp((S.T - m.tReclaim) / 95, 0, 1), 1] : tu; }
     return { uCam: [c.t - D.t0, c.sx, c.p - D.p0, c.sy], uBox: [box.l, box.t, box.r, box.b], uLa: k(LA), uLb: k(LB), uFit: [LA, LB].map(L => Math.max(1, G.TF[L.k] * 30 * c.sx - S.gap - 1.2)), uMix: mix, uT: S.T - D.t0, uFall: S.fall, uBucket: D.day.bucket, uGap: S.gap, uTf0: D.t0 % 3600, uDim: S.P[0] && S.P[0].exact ? .9 : 1, uGrow: 1, uSw: sw, uTurn: tu };
   }
   function render() {
     const u = uniforms(), n = D.bars.length, b0 = clamp(Math.floor((S.cam.t - D.t0) / 300) - 14, 0, n), b1 = clamp(Math.ceil((Math.min(S.cam.t + (box.r - box.l) / S.cam.sx, S.T + S.fall) - D.t0) / 300) + 14, b0, n), last = clamp(Math.floor((S.T + S.fall - D.t0) / 300) + 1, 0, n);
     const ms = Object.values(anim).map(mockUniforms); S.range = [D.start[b0], D.start[Math.max(b0, Math.min(b1, last))]]; S.u = u;
-    R.draw(D, u, S.range, ms, { uBrain: brainXY, uClock: S.clock, uAlpha: 1, uX: [0, 0, 0, 0], uY: [0, 0, 0, 0], uE: [0, 0], uBox: [0, 0, W, HH] });
+    R.draw(D, u, S.range, ms);
     drawInk(S.P); tags(S.P); words(S.P[0]); mini(); const a = fmt(S.price); if ($('px').textContent !== a) $('px').textContent = a;
     const end = S.T >= D.t1 - 1, sub = end ? `NQ closed. ${dayName(D.day.day)}, recorded to ${hm(D.t1)} PM ET` : `NQ replay, ${dayName(D.day.day)}, ${hm(S.T)} ET`; if ($('sub').textContent !== sub) $('sub').textContent = sub; if (document.activeElement !== $('scrub') || S.playing) $('scrub').value = (S.T - D.t0) / (D.t1 - D.t0) * 1000;
   }
@@ -247,10 +244,11 @@
   function settle(n = 90) { step(1 / 30, true); for (let i = 0; i < n; i++) step(1 / 30, false); if (!S.manual) { moveCam(0, S.mode === 'follow' ? S.P[0] : null, true); pack(9, true); } kick(); }
   const at = (h, m, s = 0) => D.t0 - 34200 + h * 3600 + m * 60 + s;
   function set(s) {
-    S.story = null; S.playing = false; S.speed = 0; S.read = null; $('read').hidden = true; if (D) for (const a in anim) delete anim[a]; const A = dayKeys[0];
+    S.story = null; S.playing = false; S.speed = 0; S.hang = 0; S.read = null; $('read').hidden = true; if (D) for (const a in anim) delete anim[a]; const A = dayKeys[0];
     if (s === 'calm') { useDay(dayKeys[1]); S.T = D.t1; S.mode = 'day'; tf(2); }
     else if (s === 'wide') { useDay(A); S.T = D.t1; S.mode = 'day'; tf(0); }
     else { useDay(A); S.mode = 'follow'; tf(0); S.T = s === 'on' ? at(10, 16, 40) : s === 'won' ? at(10, 19, 10) : at(10, 13, 48); }
+    if (s !== 'calm' && s !== 'wide') S.hang = pace(S.T) * 1.05;                // the last second of volume is still coming down
     settle(); playIcon();
   }
   function story() { useDay(dayKeys[0]); S.T = D.t1; S.mode = 'day'; tf(2); settle(4); S.story = { i: 0, t: 0 }; }

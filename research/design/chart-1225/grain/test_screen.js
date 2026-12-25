@@ -7,7 +7,7 @@ const { chromium } = require('playwright'), path = require('path'); let bad = 0,
     await p.goto('file://' + path.resolve(__dirname, 'index.html') + '?s=calm'); await p.waitForTimeout(500); await p.evaluate(() => look.freeze(true));
     for (const [s, k] of [['plan', 0], ['on', 0], ['won', 0], ['calm', 2], ['wide', 0], ['on', 1], ['on', 2]]) {
       const r = await p.evaluate(([s, k]) => {
-        look.set(s); look.tf(k); for (let i = 0; i < 200; i++) look.step(1 / 30, false); look.S.speed = 0; look.S.fall = .01;
+        look.set(s); look.tf(k); for (let i = 0; i < 200; i++) look.step(1 / 30, false); look.S.speed = 0; look.S.hang = 0; look.S.fall = .01;
         const q = look.probe(), { D, Y, X, LB, box } = q, tf = [5, 15, 60][k] * 60, rows = new Map(), cnt = new Map(); let worst = 0, over = 0, seen = 0;
         for (let i = 0; i < q.b - q.a; i++) { const j = q.a + i, px = D.f32[j * 4] + D.p0, t = D.t0 + D.f32[j * 4 + 1], side = D.f32[j * 4 + 3] > 0 ? 1 : 0; if (D.f32[j * 4 + 2] > look.S.T - D.t0) continue;
           const g = D.u16[j * 10 + k * 3], rep = GRAIN.isRep(g, LB.K); if (!rep) continue; const bar = Math.floor(t / tf), id = bar + '|' + side; cnt.set(id, (cnt.get(id) || 0) + 1);

@@ -17,7 +17,7 @@ button:focus-visible,input:focus-visible+*,#scrubw:focus-within{outline:2px soli
 #say{font-size:16px;line-height:1.36;font-weight:500;text-wrap:pretty;transition:opacity .25s}
 #odds{font-size:13px;color:var(--soft);margin-top:5px}
 #off{font-size:13px;color:#c3b2ff;margin-top:3px}
-#tags button{position:fixed;z-index:2;font-size:13px;color:var(--soft);padding:0 8px;height:44px;margin-top:-22px;white-space:nowrap;text-shadow:0 0 6px #020205,0 0 3px #020205,0 0 2px #020205,0 0 10px #020205}
+#tags button{position:fixed;z-index:2;font-size:13px;color:var(--soft);padding:0 18px 0 6px;height:44px;margin-top:-22px;white-space:nowrap;background:linear-gradient(90deg,rgba(2,2,5,.96) 86%,transparent) center/100% 19px no-repeat}
 #tags button.f{color:var(--ink)}
 #ctl{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));display:grid;grid-template-columns:48px 1fr 1fr;gap:8px}
 #play{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:rgba(120,170,255,.08);display:grid;place-items:center}#play path{fill:var(--ice)}
