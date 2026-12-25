@@ -40,12 +40,12 @@ A test that stands is a real pattern in its own market, not an NQ edge after cos
 | m-futures | m-futures-A-IDX-A2-1m | BOOK | below 0.001 | 0.0101 stands | 7397 | -0.206 bp gross |
 | d-itch | d-itch Q4 H30 q0.95 | d-itch Q4 | below 0.001 | 0.0117 stands | 9 | net $-2.84 a trade |
 | d-itch | d-itch Q1 E H1 | d-itch Q1 | below 0.001 | 0.0117 stands | 9 | rank corr 0.0148 |
-| k-pros | T1b_lowrvol_range | pros-rules | below 0.001 | 0.0124 stands | 13970 | A -0.0924; B -0.0967; worse p of the two |
-| k-pros | T2b_midday_range | pros-rules | below 0.001 | 0.0124 stands | 16510 | A -0.0876; B -0.1164; worse p of the two |
-| d-itch | d-itch Q1 F H1 | d-itch Q1 | below 0.001 | 0.0129 stands | 9 | rank corr 0.0231 |
-| m-futures | m-futures-A-COM-A3-1m | CONFIRM | below 0.001 | 0.0143 stands | 71576 | -0.0745 bp gross |
-| d-close | P1 | auction-stock-panel | 0.001 | 0.0217 stands | 11 | 0.157 |
-| d-close | jump-155000 | auction-jump | 0.001 | 0.0217 stands | 11 | 3.99 |
+| d-close | P1 | auction-stock-panel | below 0.001 | 0.0118 stands | 12 | 0.162 |
+| d-close | jump-155000 | auction-jump | below 0.001 | 0.0118 stands | 12 | 4.18 |
+| k-pros | T1b_lowrvol_range | pros-rules | below 0.001 | 0.0118 stands | 13970 | A -0.0924; B -0.0967; worse p of the two |
+| k-pros | T2b_midday_range | pros-rules | below 0.001 | 0.0118 stands | 16510 | A -0.0876; B -0.1164; worse p of the two |
+| d-itch | d-itch Q1 F H1 | d-itch Q1 | below 0.001 | 0.0123 stands | 9 | rank corr 0.0231 |
+| m-futures | m-futures-A-COM-A3-1m | CONFIRM | below 0.001 | 0.0136 stands | 71576 | -0.0745 bp gross |
 | m-crypto | S05-primary-US-both | m-crypto-primary | 0.001 | 0.0217 stands | 2360 | +0.070 R gross |
 | m-crypto | S03-primary-US-both | m-crypto-primary | 0.0014 | 0.0297 stands | 3429 | +0.119 R gross |
 | k-options | Q1 | primary | 0.0015 | 0.0311 stands | 1018 | 0.99 % squared error cut |
@@ -90,16 +90,16 @@ A test that stands is a real pattern in its own market, not an NQ edge after cos
 | d-nqflow | hour 12 / BREAK | cell | 0.0271 | 0.287 | 39 | 65.4% continue |
 | m-futures | m-futures-A-COM-A6-30m | EXHAUSTION | 0.0272 | 0.287 | 2170 | -2.21 bp gross |
 | m-learn | money-T_PF_60_90-mnqlike | money (prereg) | 0.0274 | 0.287 | 31196 | 0.851 bp net a trade |
-| d-leadlag | d-leadlag-t10 | Q3 ES jump | 0.0296 | 0.303 | 4279 | ES 2t delay 5s hold 1s: before costs -0.133 USD; net -3.0608 USD |
-| d-leadlag | d-leadlag-t09 | Q3 ES jump | 0.0298 | 0.303 | 4279 | ES 2t delay 1s hold 60s: before costs -0.9025 USD; net -3.8169 USD |
-| d-close | P2 | auction-stock-panel | 0.0303 | 0.303 | 11 | -0.1 |
-| m-learn | added-L_PF-P_15 | flow added (prereg) | 0.0303 | 0.303 | 2160 | rank corr +0.0006 |
-| m-futures | m-futures-A-IDX-A8-5m | CONTROL | 0.0319 | 0.312 | 7895 | 1.13 bp gross |
-| d-nqbook | d-nqbook-T33 | 8-point mark | 0.0322 | 0.312 | 540 | 0.557 (0.5 = nothing; 8-point mark: stop_share) |
-| m-learn | nq-T_PF_5 | NQ look (prereg, in-sample) PRIMARY | 0.0329 | 0.312 | 23552 | rank corr 0.0139; -2.09 $ net a micro a trade |
-| d-leadlag | d-leadlag-t12 | Q3 ES jump | 0.0332 | 0.312 | 4279 | ES 2t delay 5s hold 60s: before costs -0.853 USD; net -3.7678 USD |
-| m-learn | added-T_PFR-PF_15 | flow added (prereg) | 0.0334 | 0.312 | 2160 | rank corr +0.0007 |
-| m-learn | nq-L_P_5 | NQ look (prereg, in-sample) | 0.0334 | 0.312 | 23552 | rank corr 0.0167; -3.33 $ net a micro a trade |
+| d-leadlag | d-leadlag-t10 | Q3 ES jump | 0.0296 | 0.305 | 4279 | ES 2t delay 5s hold 1s: before costs -0.133 USD; net -3.0608 USD |
+| d-leadlag | d-leadlag-t09 | Q3 ES jump | 0.0298 | 0.305 | 4279 | ES 2t delay 1s hold 60s: before costs -0.9025 USD; net -3.8169 USD |
+| m-learn | added-L_PF-P_15 | flow added (prereg) | 0.0303 | 0.307 | 2160 | rank corr +0.0006 |
+| m-futures | m-futures-A-IDX-A8-5m | CONTROL | 0.0319 | 0.315 | 7895 | 1.13 bp gross |
+| d-nqbook | d-nqbook-T33 | 8-point mark | 0.0322 | 0.315 | 540 | 0.557 (0.5 = nothing; 8-point mark: stop_share) |
+| m-learn | nq-T_PF_5 | NQ look (prereg, in-sample) PRIMARY | 0.0329 | 0.315 | 23552 | rank corr 0.0139; -2.09 $ net a micro a trade |
+| d-leadlag | d-leadlag-t12 | Q3 ES jump | 0.0332 | 0.315 | 4279 | ES 2t delay 5s hold 60s: before costs -0.853 USD; net -3.7678 USD |
+| m-learn | added-T_PFR-PF_15 | flow added (prereg) | 0.0334 | 0.315 | 2160 | rank corr +0.0007 |
+| m-learn | nq-L_P_5 | NQ look (prereg, in-sample) | 0.0334 | 0.315 | 23552 | rank corr 0.0167; -3.33 $ net a micro a trade |
+| d-close | P2 | auction-stock-panel | 0.0337 | 0.315 | 12 | -0.09 |
 | d-nqbook | d-nqbook-T03 | 1 queue imbalance | 0.0357 | 0.33 | 4461 | 0.635 pts gross (1 queue imbalance, 300s) |
 | d-itch | d-itch Q3a B +15m | d-itch Q3a | 0.0368 | 0.335 | 9 | rank corr -0.0827 |
 | d-leadlag | d-leadlag-t03 | Q3 ES jump | 0.0369 | 0.335 | 4279 | ES 2t delay 1ms hold 60s: before costs -0.7993 USD; net -3.8038 USD |
@@ -144,16 +144,16 @@ A test that stands is a real pattern in its own market, not an NQ edge after cos
 | d-leadlag | d-leadlag-t66 | B3 bars | 0.0815 | 0.525 | 80088 | B3 ES->NQ night lag 1: net -3.15 USD |
 | m-futures | m-futures-B-IDX-S01 | DIVERGENCE | 0.0826 | 0.529 | 299 | 0.912 bp gross |
 | d-nqbook | d-nqbook-T01 | 1 queue imbalance | 0.0857 | 0.544 | 4509 | -0.072 pts gross (1 queue imbalance, 5s) |
-| d-nqflow | hour 10 / BREAK | cell | 0.089 | 0.559 | 81 | 59.3% continue |
-| d-close | jump-155500 | auction-jump | 0.0898 | 0.559 | 11 | 1.47 |
-| b-stops | F4-05 | all named sweeps, 3R race minutes_from_0930 | 0.0899 | 0.559 | 9724 | 0.0409 |
+| d-nqflow | hour 10 / BREAK | cell | 0.089 | 0.561 | 81 | 59.3% continue |
+| b-stops | F4-05 | all named sweeps, 3R race minutes_from_0930 | 0.0899 | 0.563 | 9724 | 0.0409 |
+| d-close | jump-155500 | auction-jump | 0.0918 | 0.57 | 12 | 1.32 |
 | d-itch | d-itch Q1 B H900 | d-itch Q1 | 0.0924 | 0.57 | 9 | rank corr -0.0664 |
 | d-itch | d-itch Q2 H900 | d-itch Q2 | 0.0939 | 0.575 | 9 | R2 gain -0.04054 |
 | d-nqbook | d-nqbook-T39 | after a 20-point move | 0.0945 | 0.575 | 30 | -3.72 pts gross (after a 20-point move, with it, 60s) |
-| d-close | O1-ALL | auction-direction | 0.0986 | 0.596 | 11 | 3.02 |
-| m-futures | m-futures-A-COM-A3-5m | CONFIRM | 0.0997 | 0.598 | 69292 | -0.111 bp gross |
-| b-stops | F1-19 | LO ov60 | 0.106 | 0.633 | 1723 | -0.1317 |
-| d-nqflow | P6 at an extreme minus elsewhere | primary | 0.108 | 0.64 | 406 | 6.3 points |
+| m-futures | m-futures-A-COM-A3-5m | CONFIRM | 0.0997 | 0.602 | 69292 | -0.111 bp gross |
+| b-stops | F1-19 | LO ov60 | 0.106 | 0.637 | 1723 | -0.1317 |
+| d-nqflow | P6 at an extreme minus elsewhere | primary | 0.108 | 0.644 | 406 | 6.3 points |
+| d-close | O1-ALL | auction-direction | 0.109 | 0.644 | 12 | 2.69 |
 | d-nqbook | d-nqbook-T19 | 7 large aggressors 10s | 0.11 | 0.644 | 2762 | -0.16 pts gross (7 large aggressors 10s, 5s) |
 | m-futures | m-futures-A-COM-A8-30m | CONTROL | 0.112 | 0.653 | 82428 | 0.749 bp gross |
 | d-nqbook | d-nqbook-T31 | 8-point mark | 0.113 | 0.654 | 540 | 0.543 (0.5 = nothing; 8-point mark: volume) |
@@ -169,7 +169,7 @@ A test that stands is a real pattern in its own market, not an NQ edge after cos
 | d-nqbook | d-nqbook-T10 | 4 signed trades 1s | 0.123 | 0.67 | 2738 | -0.1 pts gross (4 signed trades 1s, 5s) |
 | m-futures | m-futures-A-IDX-A5-30m | ABSORPTION | 0.126 | 0.679 | 297 | 3.22 bp gross |
 | d-leadlag | d-leadlag-t18 | Q3 ES jump | 0.128 | 0.679 | 258 | ES 4t delay 100ms hold 60s: before costs -4.8973 USD; net -7.9601 USD |
-| d-close | C3-QQQ | auction-direction | 0.129 | 0.679 | 11 | 4.05 |
+| d-close | C3-QQQ | auction-direction | 0.129 | 0.679 | 12 | 3.71 |
 | d-itch | d-itch Q2 H300 | d-itch Q2 | 0.13 | 0.679 | 9 | R2 gain -0.02065 |
 | b-stops | F2-37 | bar size mid rec30 | 0.13 | 0.679 | 4761 | -0.0157 |
 | d-leadlag | d-leadlag-t21 | Q3 ES jump | 0.13 | 0.679 | 258 | ES 4t delay 1s hold 60s: before costs -4.9399 USD; net -7.993 USD |
@@ -185,9 +185,9 @@ A test that stands is a real pattern in its own market, not an NQ edge after cos
 | k-pros | T1a_lowrvol_eff | pros-rules | 0.147 | 0.727 | 13970 | A -0.0133; B -0.0137; worse p of the two |
 | m-learn | added-T_PF-P_15 | flow added (prereg) | 0.148 | 0.727 | 2160 | rank corr +0.0004 |
 | m-learn | nq-L_PF_15 | NQ look (prereg, in-sample) | 0.151 | 0.738 | 23376 | rank corr 0.011; -4.28 $ net a micro a trade |
-| k-options | Q3 | primary | 0.156 | 0.756 | 1248 | -8.0 bp per sd |
-| d-nqbook | d-nqbook-T20 | 7 large aggressors 10s | 0.157 | 0.756 | 2747 | -1.0 pts gross (7 large aggressors 10s, 60s) |
-| d-close | P3 | auction-stock-panel | 0.159 | 0.762 | 11 | -0.032 |
+| d-close | P3 | auction-stock-panel | 0.155 | 0.752 | 12 | -0.03 |
+| k-options | Q3 | primary | 0.156 | 0.752 | 1248 | -8.0 bp per sd |
+| d-nqbook | d-nqbook-T20 | 7 large aggressors 10s | 0.157 | 0.752 | 2747 | -1.0 pts gross (7 large aggressors 10s, 60s) |
 | d-leadlag | d-leadlag-t49 | Q4 gap | 0.16 | 0.762 | 262 | gap 1s ahead 100ms: net -3.0851 USD |
 | m-futures | m-futures-A-COM-A4-60m | DIVERGENCE | 0.161 | 0.764 | 769 | 2.14 bp gross |
 | d-nqflow | L1 strong bar at an extreme, all years | long | 0.165 | 0.782 | 8526 | 50.8% continue |
@@ -198,15 +198,15 @@ A test that stands is a real pattern in its own market, not an NQ edge after cos
 | m-learn | nq-T_PF_15 | NQ look (prereg, in-sample) | 0.172 | 0.792 | 23376 | rank corr 0.0108; -2.49 $ net a micro a trade |
 | m-learn | added-T_PFR-PF_60 | flow added (prereg) | 0.174 | 0.797 | 2160 | rank corr +0.0008 |
 | m-learn | money-T_PF_15_90-mnqlike | money (prereg) | 0.176 | 0.802 | 73735 | 0.165 bp net a trade |
-| m-learn | added-L_PF-P_60 | flow added (prereg) | 0.178 | 0.806 | 2160 | rank corr +0.0005 |
-| d-close | O5-BIG15 | auction-direction | 0.179 | 0.806 | 12 | 10.95 |
-| m-crypto | D05-primary-US-both | m-crypto-primary | 0.18 | 0.808 | 1700 | +0.069 R gross |
-| m-futures | m-futures-A-IDX-A8-15m | CONTROL | 0.181 | 0.809 | 7415 | 1.26 bp gross |
-| d-nqflow | day so far BALANCED / extreme | cell | 0.183 | 0.811 | 172 | 56.1% continue |
-| m-crypto | D04-sibling-A | m-crypto-sibling | 0.186 | 0.823 | 10181 | +0.040 R added by flow |
-| b-stops | F2-28 | touch 1 rec30 | 0.196 | 0.861 | 8483 | -0.0325 |
-| b-stops | F1-21 | LO go | 0.197 | 0.861 | 1685 | -0.0411 |
-| m-learn | nq-T_P_15 | NQ look (prereg, in-sample) | 0.198 | 0.861 | 23376 | rank corr 0.0121; 0.17 $ net a micro a trade |
+| m-learn | added-L_PF-P_60 | flow added (prereg) | 0.178 | 0.807 | 2160 | rank corr +0.0005 |
+| m-crypto | D05-primary-US-both | m-crypto-primary | 0.18 | 0.812 | 1700 | +0.069 R gross |
+| m-futures | m-futures-A-IDX-A8-15m | CONTROL | 0.181 | 0.813 | 7415 | 1.26 bp gross |
+| d-nqflow | day so far BALANCED / extreme | cell | 0.183 | 0.815 | 172 | 56.1% continue |
+| m-crypto | D04-sibling-A | m-crypto-sibling | 0.186 | 0.827 | 10181 | +0.040 R added by flow |
+| b-stops | F2-28 | touch 1 rec30 | 0.196 | 0.865 | 8483 | -0.0325 |
+| b-stops | F1-21 | LO go | 0.197 | 0.865 | 1685 | -0.0411 |
+| m-learn | nq-T_P_15 | NQ look (prereg, in-sample) | 0.198 | 0.866 | 23376 | rank corr 0.0121; 0.17 $ net a micro a trade |
+| d-nqflow | hour 09:30 / BREAK | cell | 0.207 | 0.889 | 66 | 59.1% continue |
 
 Kept apart (493): cost measurements and repeats of tests counted above. They answer 'how much does it cost', not 'is there an edge';
 in one pool their tiny p values would make weak patterns look proven.
