@@ -1,6 +1,6 @@
 # Look C: the river
 
-Open `index.html` from the folder. It tells the story by itself; `?s=plan | sweep | on | won | lost | calm | wide | lean` opens a state, `&d=2026-12-04` another session.
+Open `index.html` from the folder. It tells the story by itself (the last session, calm, then Dec 4 plays, then calm again); `?s=plan | sweep | on | won | lost | calm | wide | lean` opens a state, `&d=2026-12-04` another session.
 
 **What the light means**
 - Edges of the water = each bar's exact high and low, at the middle of the bar. Brightness = volume. Ice = buyers lead, violet = sellers lead, grey-white = bought / sold not recorded.

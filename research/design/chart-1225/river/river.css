@@ -38,3 +38,5 @@ select{appearance:none;-webkit-appearance:none;padding:0 6px;text-align:center;m
 @media(min-width:900px){#top{left:84px;right:24px;top:18px}.q b{font-size:34px}
 #foot{display:flex;align-items:flex-end;gap:48px;padding:0 28px 18px}#card{width:640px;height:100px;justify-content:flex-start;flex:none}#bar{flex:1;margin:0;gap:8px}#read{left:84px;top:84px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+canvas,#say{transition:opacity .35s ease}
+.dip canvas,.dip #say{opacity:0}

@@ -168,10 +168,11 @@
   }
   function story(dts) {
     var s = A.story; if (!s) return; s.t += dts;
-    if (s.k === 0) { A.mode = 'wide'; A.leanTo = 0.0; if (s.t > 3) { s.k = 1; s.t = 0; } }
-    else if (s.k === 1) { var f = ss(0, 2.4, s.t); A.T = mix(A.T1, A.start, f); A.dirty = true; if (s.t > 0.8) A.mode = 'follow'; if (f >= 1) { s.k = 2; A.playing = true; btn(); } }
-    else if (s.k === 2 && A.T >= A.T1) { A.mode = 'wide'; A.story = null; }
+    if (s.k === 0) { A.mode = 'wide'; dip(s.t > 3.6); if (s.t > 4) { s.k = 1; s.t = 0; open(D.first); A.T = A.start; A.mode = 'follow'; A.playing = true; btn(); } }   // the last session, calm, then the day that plays
+    else if (s.k === 1) { dip(false); var e = A.mom.reduce(function (m, q) { return q.tIn != null ? Math.max(m, q.tEnd) : m; }, 0); if (A.T >= (e ? e + 2700 : A.T1)) { s.k = 2; s.t = 0; } }
+    else if (s.k === 2) { dip(true); if (s.t > 0.4) { open(CALM); A.playing = false; btn(); A.mode = 'wide'; A.story = null; dip(false); } }
   }
+  var CALM = '2026-12-23'; function dip(on) { document.documentElement.classList.toggle('dip', !!on); }
   function step(dts) {
     A.time += dts; story(dts); if (A.playing) { A.T = Math.min(A.T1, A.T + rate() * dts * (A.speed || 1)); A.dirty = true; if (A.T >= A.T1) { A.playing = false; A.mode = 'wide'; btn(); } }
   }
@@ -194,7 +195,7 @@
 
   /* ---- fingers, mouse, keys */
   var pts = {}, g0 = null, holdT = 0, moved = false, tap = 0;
-  function took() { A.story = null; A.need = true; }
+  function took() { dip(false); A.story = null; A.need = true; }
   function free() { if (A.follow) { A.follow = false; A.autoY = true; } A.need = true; }
   function zoom(f, x) { free(); var t = V.t(x), k = clamp(V.kx * f, plotW() / 90000, 60 / 300); V.tRef = t; V.ax = x; V.kx = k; bound(); }
   function bound() { var x = V.x(A.head), pw = plotW(); if (x < pw * 0.2) V.ax += pw * 0.2 - x; var xa = V.x(A.bars[0].t); if (xa > pw * 0.6) V.ax -= xa - pw * 0.6; }
@@ -230,7 +231,7 @@
     set: function (s) {
       A.story = null; A.playing = false; btn(); A.follow = true; A.hold = null; A.focus = null; A.leanTo = 0; A.mode = 'follow'; A.stillWave = null; var day = s === 'lost' ? '2026-12-08' : D.first; if (qs.get('d') && D.sessions[qs.get('d')]) day = qs.get('d'); open(day); var m = hero();
       if (m) { if (s === 'plan') { for (var bk = 0; bk < 60; bk++) { A.T = (m.tSweep || m.tIn) - 20 - bk * 60; A.dirty = true; A.focus = m.id; know(); if (A.plan && A.plan.id === m.id && /wait|near/.test(A.plan.code || '') && !A.plans.some(function (p) { return p.through; })) break; } } else if (s === 'sweep') { A.T = m.tSweep + 75; A.stillWave = 0.8; } else if (s === 'on') A.T = m.tIn + 85; else if (s === 'won' || s === 'lost') A.T = m.tEnd + 200; }
-      if (s === 'wide' || s === 'calm') { A.T = A.T1; A.mode = 'wide'; } if (s === 'calm') { open('2026-12-23'); A.mode = 'wide'; }
+      if (s === 'wide' || s === 'calm') { A.T = A.T1; A.mode = 'wide'; } if (s === 'calm') { open(CALM); A.mode = 'wide'; }
       if (s === 'lean') { A.leanTo = 1; A.T = m.tIn + 85; }
       A.box = { a: 0 }; A.dirty = true; A.snap = true; A.need = true; A.still = true; know(); return s;
     },
@@ -238,7 +239,7 @@
       var out = { edges: [], levels: [] }, pw = plotW(); A.bars.forEach(function (b) { var x = V.x(b.t + A.tfs / 2); if (x < 4 || x > pw || b.t + A.tfs / 2 > A.head - 1) return; var col = gl.column(V, 'body', x), y = V.y(b.h), z = V.y(b.l); if (z - y < 4) return; var on = col.filter(function (c) { return c[1] > 0.2; }); if (!on.length) return; var hp = 0.5 / gl.d; out.edges.push({ what: C.hm(b.t) + ' high', err: on[0][0] - hp - y }, { what: C.hm(b.t) + ' low', err: on[on.length - 1][0] + hp - z }); });
       A.levels.forEach(function (l) { var y = V.y(l.px); if (y < TOP || y > H - BOT) return; var col = gl.column(V, 'level', pw * 0.6, l), top = col.filter(function (c) { return Math.abs(c[0] - y) < 12; }).sort(function (a, b) { return b[1] - a[1]; })[0]; out.levels.push({ name: l.name, err: top[0] - y }); }); return out;
     },
-    seek: function (T) { A.T = T; A.dirty = true; A.need = true; }, frame: function (d) { frame(d); }, story: function () { open(D.first); A.still = false; A.mode = 'wide'; A.story = { k: 0, t: 0 }; }
+    seek: function (T) { A.T = T; A.dirty = true; A.need = true; }, frame: function (d) { frame(d); }, story: function () { open(CALM); A.still = false; A.mode = 'wide'; A.story = { k: 0, t: 0 }; }
   };
   resize(); var s = qs.get('s'); if (s) look.set(s); else if (RED) look.set('calm'); else look.story(); if (s) A.still = true; if (qs.get('t')) A.time = +qs.get('t'); else A.time = 11; know(); resize(); A.snap = true; frame(0.016); window.riverReady = performance.now(); requestAnimationFrame(loop);
 })();
