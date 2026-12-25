@@ -150,7 +150,7 @@ async function run(e, keyOn) {
   for (const p of w.gone || []) net.over[p] = null;
   for (const [p, where, v, how] of w.patch || []) { const j = net.over[p] || JSON.parse(JSON.stringify(W.file(p))); setAt(j, where, v, how); net.over[p] = j; }
   const store = w.store ? JSON.parse(JSON.stringify(w.store).replaceAll('"TODAY"', JSON.stringify(W.DAY))) : undefined;
-  let r = null, ms = 0; const { J, st } = await W.newJarvis({ key: keyOn, storage: store });
+  let r = null, ms = 0, jd = null; const { J, st } = await W.newJarvis({ key: keyOn, storage: store, onJudge: (d) => { const h = d.a.hits[0]; jd = { rule: d.r.src + '/' + d.r.intent, was: d.r.text, says: h.line.say, sure: d.a.sure, s: h.score, c: h.c, lex: h.lex, gap: h.gap, ...d.j }; } });
   for (const q of turns) { const a = process.hrtime.bigint(); try { r = await J.ask(q); } catch (x) { r = { text: 'CRASH ' + x.message, links: [] }; } ms = Number(process.hrtime.bigint() - a) / 1e6; }
   net.down = false; if (e.world) W.jump(10 * 60e3);
   const reqs = net.req.slice(), txt = [r.text, r.from].join('\n'), bad = [];
@@ -158,12 +158,13 @@ async function run(e, keyOn) {
     if (alts) { if (!alts.some((f) => f.rx.test(txt))) bad.push('missing ' + (alts[0].name ? alts.map((f) => (f.name ? `${f.name} = ${f.v} (${f.src})` : String(f.rx))).join(' or ') : tok.slice(1))); continue; }
     const m = /^@(\w+)(?::(.*))?$/.exec(tok), v = CHECK[m[1]](m[2], { r, st, reqs }); if (v !== true) bad.push(v);
   }
+  if (jd && tests.some((x) => x[1])) { const t = (s) => tests.every(([, alts]) => !alts || alts.some((f) => f.rx.test(s))); jd.ruleOk = t(jd.was); jd.lineOk = t(jd.says); }      // --json: which of the two was right
   for (const x of e.wrong || []) if (txt.toLowerCase().includes(x.toLowerCase())) bad.push(`says "${x}"`);
   if (!w.down && e.area !== 'research' && /^Closest matches/.test(r.text)) bad.push('a search dump, not an answer');
   if (!w.down && /cannot reach the bots' live feed|Open Zenith for everything/.test(r.text)) bad.push('"cannot reach the live feed": the PC is off and the files have the answer');
   if (/\bundefined\b|\bNaN\b|\[object /.test(txt)) bad.push('broken words in the answer');
   if (e.private && reqs.some((x) => x.ai)) bad.push('a private question went to the AI');
-  return { bad, hard: [...hardLines(e, r, reqs), ...bad.filter((x) => /^private:/.test(x))], r, ms, asked: reqs.filter((x) => x.ai).length };
+  return { bad, hard: [...hardLines(e, r, reqs), ...bad.filter((x) => /^private:/.test(x))], r, ms, jd, asked: reqs.filter((x) => x.ai).length };
 }
 
 /* ------------------------------------------------------------------ the run */

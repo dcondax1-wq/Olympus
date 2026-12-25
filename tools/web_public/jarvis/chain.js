@@ -98,6 +98,7 @@ export function wantsBrain(q) {
 // said the same way with or without a key, before anything else hears it: an order, a promise, a secret, a thank-you
 const HEY = "^(?:(?:please|jarvis|hey|ok|just|can you|could you|will you|go ahead and|lets|let's)[, ]+)*", THING = '(?:trading|bots?|lit|atlas|zlarior|rapids?|accounts?|50k|25ks?|evals?|strateg(?:y|ies)|mnq|nq|es|mes|contracts?|micros?|minis?|trades?|positions?|keep-?alive)';
 const ORDER = [new RegExp(HEY + '(?:can (?:you|u) |could (?:you|u) |pls |please )?(?:flip|move|put|set|bring|take|switch) (?:my |the |it|that|this|atlas|lit).*\\b(?:to|at) (?:break ?-?even|be)\\b', 'i'), new RegExp(HEY + '(?:get|take|pull|bail) (?:me |us |it |my )?(?:out of|in(?:to)?|off)\\b.*\\b(?:trade|position|short|long)\\b', 'i'), new RegExp(HEY + '(?:take|lock in|book|grab) (?:the |my |some |a )?(?:profits?|partials?|gains?)\\b(?!.*\\b(?:rule|page|test)\\b)', 'i'), new RegExp(HEY + '(?:close|flatten|sell|cancel) (?:it|everything|all|them|that)(?: (?:out|all|now|positions?|orders?))*\\W*$', 'i'), new RegExp(HEY + '(?:turn|switch|flip|start|resume|unpause|re-?enable|enable|un-?hold)\\b.*\\b' + THING + '\\b(?!.*\\b(?:replay|music|voice|page)\\b)', 'i'), new RegExp(HEY + '(?:size up|size down|double|triple|raise|increase|lower|bump|cut)\\b.*\\b(?:size|sizing|risk|' + THING.slice(3), 'i'),
+  new RegExp(HEY + '(?:let|give|make|have|allow|tell)\\s+(?:the |my |both |first |second |1st |2nd |all )*(?:bots?|lit|atlas|zlarior|rapids?|accounts?|50k|25ks?|evals?)\\b(?: ?#?\\d\\b)?.*\\b(?:risk (?:\\$?\\d|more|less|a |the |up|half|double)|(?:more|less|bigger|smaller|full|half|double) (?:size|risk|contracts?|micros?|minis?|room)|bigger|smaller|(?:a |to |another )(?:trade|long|short)|buy|sell|trade (?:again|now|today|tomorrow))\\b', 'i'),
   new RegExp(HEY + '(?:put|set|move|place|enter|open)\\b (?:on |in |up )?(?:a |an |my |the |me )?(?:\\w+ )?(?:stop|target|limit|order|trade|long|short|position)\\b', 'i'), new RegExp(HEY + '(?:buy|sell|short|long|go long|go short|flatten|re-?arm|arm|close out|exit)\\b.*\\b' + THING + '\\b', 'i')];
 export const isOrder = (t) => ORDER.some((rx) => rx.test(t)) && !/^(how|what|why|when|should|is|are|do|does|did)\b/i.test(t);
 const QUICK = [
@@ -361,17 +362,17 @@ export function createJarvis(opts) {
   const fire = (name, detail) => { try { if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') window.dispatchEvent(new CustomEvent(name, { detail })); } catch (_) { /* no page */ } };
   async function getCore(text) {
     const k = [DAY_RX, /\b(atlas|payouts?|odds|chance|pass|jan|back on|income|make)\b/i, /\b(agency|clients?|websites?|leads?|call|sell|money|business|income|month)\b/i].map((rx) => rx.test(text || '')).join(); if (coreC && coreC.k === k && Date.now() - coreC.at < 45e3) return coreC.v;
-    const bits = [], from = []; const M = await within(meanP, 1500), pk = M ? await within(M.pack(text, 1500), 2500) : '';
-    if (pk) {                                                       // the 20 to 30 lines nearest to the question, in place of the few facts below
-      const p1 = await within(exact('is trading paused?'), 2500), v1 = { text: [also, 'The lines of his dashboards nearest to this question (each names its subject and day; not all are about it):\n' + pk, p1 && p1.text && !p1.private ? str(p1.text.replace(/\n/g, ' '), 300) : ''].filter(Boolean).join('\n'), from: 'Your dashboards' };
-      return v1;
+    const bits = [], from = []; const M = await within(meanP, 1500), wide = wantsBrain(text || ''), pk = M ? await within(M.pack(text, wide ? 900 : 1400), 2500) : '';
+    // the pause always; the tested odds and the agency's line when the question is near them
+    const about = async () => (await Promise.all([['is trading paused?', true], ['odds on atlas', /\b(atlas|payouts?|odds|chance|pass|jan|back on|income|make)\b/i.test(text || '')], ['how is the agency doing', /\b(agency|clients?|websites?|leads?|call|sell|money|business|income|month)\b/i.test(text || '')]].filter((x) => x[1]).map((n) => within(exact(n[0]), 3000)))).filter((x) => x && x.text && !x.private).map((x) => str(x.text.replace(/\n/g, ' '), 420));
+    if (pk) {                                                       // the 20 to 30 lines nearest to the question, in place of the many facts below; a wide question (advice, a plan) gets the accounts too
+      const [l, w] = await Promise.all([about(), wide && Now ? within(Now.ask('how are my accounts?'), 2500) : null]);
+      return { text: [also, w && w.text && !w.private ? str(w.text.replace(/\n/g, ' ~ '), 900).replace(/ ~ /g, '\n') : '', l.join('\n'), 'The lines of his dashboards nearest to this question (each names its subject and day; not all are about it):\n' + pk].filter(Boolean).join('\n'), from: 'Your dashboards' };
     }
     const [b, a, c] = await Promise.all([Now ? within(Now.brief(), 2500) : null, Now ? within(Now.ask('how are my accounts?'), 2500) : null, brain && typeof brain.core === 'function' ? within(brain.core(), 2500) : null]);
     [a, b].forEach((x) => { if (x && x.text) { bits.push(str(x.text.replace(/\n/g, ' ~ '), 1300).replace(/ ~ /g, '\n')); if (x.from && !from.length) from.push(str(x.from, 120)); } });
     const l = coreLines(isObj(c) && !planOk() ? { ...c, planner: typeof c.planner === 'string' ? c.planner : null, priorities: (Array.isArray(c.priorities) ? c.priorities : []).filter((x) => /\b(room|floor|payout|bot|PC|eval|account|pause|MFFU)\b/.test(x)) } : c, text); if (l) bits.push(l);
-    // the pause always; the tested odds and the agency's line when the question is near them
-    const near = [['is trading paused?', true], ['odds on atlas', /\b(atlas|payouts?|odds|chance|pass|jan|back on|income|make)\b/i.test(text || '')], ['how is the agency doing', /\b(agency|clients?|websites?|leads?|call|sell|money|business|income|month)\b/i.test(text || '')]].filter((x) => x[1]);
-    for (const x of await Promise.all(near.map((n) => within(exact(n[0]), 3000)))) if (x && x.text && !x.private) bits.push(str(x.text.replace(/\n/g, ' '), 420));
+    bits.push(...await about());
     const v = { text: bits.join('\n'), from: from[0] || (l ? 'The PC report' : '') }; if (v.text) coreC = { at: Date.now(), k, v };
     return v;
   }
@@ -513,7 +514,8 @@ export function createJarvis(opts) {
     return norm({ text: `${str(why.error, 160).replace(/[.]?$/, '.')} I cannot answer that one without the AI brain; your accounts, payouts and pages still work.`, intent: 'ai_down', smartError: why.error, links: r.links }, 'agent');
   }
   /* ------------------------------------------------------------------------------------ the finder by meaning (meaning.js) */
-  const BEATS = 0.12, DOUBTS = 0.1;                                  // how much nearer the line has to be than the rule's own answer (set on the tuning questions)
+ // how much nearer the line has to be than the rule's own answer, and how good by itself. The dashboards' own rules (reach) name one fact each: hardest to beat
+  const BEATS = { reach: 0.3, other: 0.12, score: 0.7 }, DOUBTS = 0.1;                                  // how much nearer the line has to be than the rule's own answer (set on the tuning questions)
   let near = null, also = '';
   let Mean = null, meanP = Promise.resolve(null), Phone = null;
   async function makeMeaning(m) {
@@ -526,22 +528,25 @@ export function createJarvis(opts) {
     J.meaning = Mean; return Mean;
   }
   // a rule's answer that no line may replace: he did something, it is private, a refusal, a page, a sum, the weather
-  const OWN = /^(refuse|secret|thanks|promise|maths|not_here|two|hello|confirm|done|draft|r_open|r_which|r_list|r_unknown|nav|no_page|kept_private|smalltalk|chat|stopped|picture|needs_key|empty|offline|n_hands|hands|memory\w*|x_z_order|z_order|help|skills_help|weather|time|clock|joke|r_new|r_search|c_time)$/;
+  const OWN = /^(refuse|secret|thanks|promise|maths|not_here|two|hello|confirm|done|draft|r_open|r_which|r_list|r_unknown|nav|no_page|kept_private|smalltalk|chat|stopped|picture|needs_key|empty|offline|n_hands|hands|memory\w*|x_z_order|z_order|x_z_size|z_size|help|skills_help|weather|time|clock|joke|r_new|r_search|c_time)$/;
   const lineOf = (hits, t, head) => {
     const l = hits.map((x) => x.line), P = extra && extra.reach && Array.isArray(extra.reach.PAGES) ? extra.reach.PAGES : [], links = l.map((x) => P.find((p) => p.id === x.page)).filter((p, i, a) => p && a.indexOf(p) === i).map((p) => ({ href: new URL(p.href, SITE).href, label: 'Open ' + p.name }));
     return norm({ text: head + l.map((x) => x.say).join('\n'), intent: 'm_line', links, from: l[0].from || (links[0] ? links[0].label.replace(/^Open /, '') : 'Your dashboards'), private: l.some((x) => x.private) }, 'meaning');
   };
+  const LEANS = /^(and|so|ok|what about|how about)\b|\b(it|its|that|this|they|them|those|there)\b/i;
   const NOANS = (r) => WEAK.test(r.intent) || r.src === 'search' || /^no_answer$/.test(r.intent);
   /** the rules have spoken (r): keep it, or a sure line of the book in its place, or let the AI read both. -> { said? } | { near? } | null */
   async function settle(t, r) {
     if (r.private || r.smart || /^(act|agent|eyes|rules)$/.test(r.src) || OWN.test(r.intent) || HUSH.test(t) && !ASKS.test(t)) return null;
-    const M = await within(meanP, 3000); if (!M) return null; if (Phone) Phone.start('question'); const a = await within(M.answer(t), 4000); if (!a || !a.hits.length) return null;
-    const none = NOANS(r) || !fits(t, r), top = a.hits[0].line;
+    const M = await within(meanP, 3000); if (!M) return null; if (Phone) Phone.start('question'); const none = NOANS(r) || !fits(t, r), leans = !!lastQ && LEANS.test(t) && t.split(/\s+/).length <= 9;
+    if (leans && !none) return null;                                 // "and the bottom", "when does it come back": the rules know what "it" was
+    if (r.asked) t = r.asked; let a = await within(M.answer(t), 4000); if (leans && !(a && a.sure)) { const b = await within(M.answer(`${t.replace(/^(and|so|ok|what about|how about) /i, '')} ${lastQ}`), 4000); if (b && b.sure) a = b; }
+    if (!a || !a.hits.length) return null; const top = a.hits[0].line;
     if (none) { if (a.sure) return { said: lineOf(a.hits, t, a.head) }; near = agentOn() ? null : { t, r: lineOf(a.hits, t, a.head) }; return null; }
     const j = await within(M.judge(t, r.text, top), 3000); if (typeof o.onJudge === 'function') o.onJudge({ t, r, a, j });
     if (!j || j.holds || j.rule == null) return null; const off = j.line - j.rule;
-    if (a.sure && off > BEATS) return { said: lineOf(a.hits, t, a.head) };
-    if (agentOn() && off > DOUBTS) { also = `${r.from || 'His dashboards'}: ${str(r.text.replace(/\n/g, ' '), 500)}`; const x = await askAi(t); also = ''; if (x) return { said: x }; }
+    if (a.sure && off > (r.src === 'reach' ? BEATS.reach : BEATS.other) && a.hits[0].score >= BEATS.score) return { said: lineOf(a.hits, t, a.head) };
+    if (agentOn() && off > DOUBTS) { also = `${r.from || 'His dashboards'}: ${str(r.text.replace(/\n/g, ' '), 500)}`; const x = await askAi(t); also = ''; if (x && x.smart) return { said: x }; }
     return null;
   }
   const reachP = () => packs.find((p) => p.id === 'reach') || null;                  // the reach pack: its rules, know.js and the guard
