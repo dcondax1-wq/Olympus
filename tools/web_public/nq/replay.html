@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>NQ Replay Theater</title>
+<title>NQ Replay</title>
 <meta name="description" content="OLYMPUS NQ Replay Theater: replay your real trades (every account's $ and what the bot would have made) and watch a recent trading day play back like a film, candle by candle, with every LIT and ATLAS decision narrated as it happened.">
 <meta name="theme-color" content="#0f1012">
 <meta name="mobile-web-app-capable" content="yes">
@@ -28,7 +28,7 @@
 <link rel="stylesheet" href="nq.css?v=a15">
 <link rel="stylesheet" href="nqtheme.css?v=13">
 <link rel="stylesheet" href="brain.css?v=5">
-<link rel="stylesheet" href="replay.css?v=r4">
+<link rel="stylesheet" href="replay.css?v=r5">
 <script src="../pc_feed.js?v=n15"></script><script src="nqfeed.js?v=3"></script>
 <!-- NQ Summit look (day-skin-trading 2026-12-15): the Summit skin, last, so this page matches the Trading tab (no outside address:
      Inter where the phone has it, else the system sans) -->
@@ -36,10 +36,40 @@
 </head>
 <body>
 <main id="app">
-  <header class="top">
-    <div class="brand"><img src="icon.svg" alt="" width="44" height="44"><div><h1 class="ag-title">Replay Theater</h1><p class="sub">Watch a trading day play back, every bot decision as it happened.</p></div></div>
+  <header class="top rtop">
+    <div class="brand"><h1 class="ag-title">Replay</h1></div>
+    <a class="rjump" id="tJump" href="#tradeCard" hidden>Your real trades</a>
   </header>
-  <nav class="nqtabs" aria-label="NQ"><a href="./">Desk</a><a href="brain.html">Brain</a><a href="replay.html" aria-current="page">Replay</a></nav>
+
+  <!-- the player first: a recent day, bar by bar, with every bot decision as it happened (replay.js + replaychart.js) -->
+  <section class="ag-card card rtheater" id="theater" aria-labelledby="thH">
+    <div id="dayCard" role="group" aria-labelledby="dayH">
+      <div class="row rhead"><h2 id="dayH">Pick a day</h2><span class="rrange" id="dayRange">-</span></div>
+      <div class="rdays" id="rDays" role="group" aria-label="Trading days"></div>
+    </div>
+    <div class="row rnowrow"><h2 id="thH">-</h2><span class="rclock" id="rClock">--:-- ET</span></div>
+    <div class="rstage" id="rStage">
+      <canvas id="rChart" role="img" aria-label="The day's 5-minute candles drawn bar by bar, with the bots' entries, stops and targets; the story below says it in words. Slide with one finger, zoom with two, hold for the crosshair, tap twice to go back."></canvas>
+      <div class="rhud"><b id="rPrice">-</b><span id="rOpen"></span></div>
+      <button type="button" class="btn rfit" id="rFit" hidden>Back to now</button>
+    </div>
+    <div class="rctl">
+      <button type="button" class="btn rbtn" id="rPlay" aria-label="Play"><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 5h4v14h-4zM13.5 5h4v14h-4z"/></svg></button>
+      <input type="range" class="rscrub" id="rScrub" min="0" max="0" step="1" value="0" aria-label="Scrub through the day">
+      <button type="button" class="btn rbtn" id="rNext" aria-label="Jump to the next bot event"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v14l10-7zM16.5 5h2.5v14h-2.5z"/></svg></button>
+    </div>
+    <div class="rspeed" role="group" aria-label="Speed (5-minute bars a second)">
+      <button type="button" class="btn" data-x="1" aria-pressed="false">1x</button><button type="button" class="btn" data-x="5" aria-pressed="false">5x</button><button type="button" class="btn" data-x="15" aria-pressed="true">15x</button><button type="button" class="btn" data-x="60" aria-pressed="false">60x</button>
+    </div>
+    <p class="rnow" id="rNow" aria-live="polite">-</p>
+    <ol class="rsteps" id="rSteps" aria-label="LIT's steps for the current setup">
+      <li data-s="2">Sweep</li><li data-s="3">Induce</li><li data-s="5">CISD</li><li data-s="8">Entry</li><li data-s="x">Exit</li>
+    </ol>
+    <div class="rtot" id="rTot"></div>
+  </section>
+
+  <section class="ag-card card" id="storyCard" aria-labelledby="storyH"><h2 id="storyH">The story so far</h2><ol class="rstory" id="rStory"></ol></section>
+  <section class="ag-card card" id="notesCard" aria-labelledby="notesH"><h2 id="notesH">That day, also</h2><ul class="rnotes" id="rNotes"></ul></section>
 
   <!-- day-replay 2026-12-02: a REAL trade from the PC's feed played back, every account's $ and the "what if" (replaytrades.js + replaycore.js) -->
   <section class="ag-card card rtheater" id="tradeCard" aria-labelledby="trH">
@@ -52,49 +82,23 @@
         <canvas id="tChart" role="img" aria-label="The trade's 5-minute candles with its entry, the bot's stop and target, and each account's exit; the list below says it in words"></canvas>
         <div class="rhud"><b id="tPrice">-</b><span id="tClock"></span></div>
       </div>
-      <p class="rnow" id="tNow" aria-live="polite">-</p>
       <div class="rctl">
-        <button type="button" class="btn rbtn" id="tPlay" aria-label="Play the trade">&#9654;</button>
-        <button type="button" class="btn rbtn" id="tEnd" aria-label="Jump to the end of the trade">&#9197;</button>
+        <button type="button" class="btn rbtn" id="tPlay" aria-label="Play the trade"><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 5h4v14h-4zM13.5 5h4v14h-4z"/></svg></button>
+        <input type="range" class="rscrub" id="tScrub" min="0" max="0" step="1" value="0" aria-label="Scrub through the trade">
+        <button type="button" class="btn rbtn" id="tEnd" aria-label="Jump to the end of the trade"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v14l10-7zM16.5 5h2.5v14h-2.5z"/></svg></button>
       </div>
-      <input type="range" class="rscrub" id="tScrub" min="0" max="0" step="1" value="0" aria-label="Scrub through the trade">
+      <p class="rnow" id="tNow" aria-live="polite">-</p>
       <ol class="taccts" id="tAccts" aria-label="Every account in this trade"></ol>
       <div class="twhatbox" id="tWhat"></div>
     </div>
   </section>
 
-  <section class="ag-card card" id="dayCard" aria-labelledby="dayH">
-    <div class="row"><h2 id="dayH">Pick a day</h2><span class="pill" id="dayRange">-</span></div>
-    <div class="rdays" id="rDays" role="group" aria-label="Trading days"></div>
-  </section>
-
-  <section class="ag-card card rtheater" id="theater" aria-labelledby="thH">
-    <div class="row"><h2 id="thH">-</h2><span class="pill" id="rClock">--:-- ET</span></div>
-    <div class="rstage" id="rStage">
-      <canvas id="rChart" role="img" aria-label="The day's 5-minute candles drawn bar by bar, with the bots' entries, stops and targets; the story below says it in words"></canvas>
-      <div class="rhud"><b id="rPrice">-</b><span id="rOpen"></span></div>
-    </div>
-    <ol class="rsteps" id="rSteps" aria-label="LIT's steps for the current setup">
-      <li data-s="2">Sweep</li><li data-s="3">Induce</li><li data-s="5">CISD</li><li data-s="8">Entry</li><li data-s="x">Exit</li>
-    </ol>
-    <p class="rnow" id="rNow" aria-live="polite">-</p>
-    <div class="rctl">
-      <button type="button" class="btn rbtn" id="rPlay" aria-label="Play">&#9654;</button>
-      <button type="button" class="btn rbtn" id="rNext" aria-label="Jump to the next bot event">&#9197;</button>
-      <div class="rspeed" role="group" aria-label="Speed (5-minute bars a second)">
-        <button type="button" class="btn" data-x="1">1x</button><button type="button" class="btn" data-x="5">5x</button><button type="button" class="btn" data-x="15" aria-pressed="true">15x</button><button type="button" class="btn" data-x="60">60x</button>
-      </div>
-    </div>
-    <input type="range" class="rscrub" id="rScrub" min="0" max="0" step="1" value="0" aria-label="Scrub through the day">
-    <div class="rtot" id="rTot"></div>
-  </section>
-
-  <section class="ag-card card" id="storyCard" aria-labelledby="storyH"><h2 id="storyH">The story so far</h2><ol class="rstory" id="rStory"></ol></section>
-  <section class="ag-card card" id="notesCard" aria-labelledby="notesH"><h2 id="notesH">That day, also</h2><ul class="rnotes" id="rNotes"></ul></section>
+  <nav class="nqtabs" aria-label="NQ"><a href="./">Desk</a><a href="brain.html">Brain</a><a href="replay.html" aria-current="page">Replay</a></nav>
   <p class="foot">Your real trades: the PC's own feed (each account's real $; a "what if" is about the same trade the bot's way, before costs). The days: the bots' backtest twins on your PC's own 5-minute bars (what the PC bot runs). LIT $ at its real size; ATLAS $ at a fixed $250 risk a trade. Read only: nothing here trades.</p>
 </main>
-<script type="module" src="replay.js?v=r3"></script>
-<script type="module" src="replaytrades.js?v=1e6"></script>
+<script src="replaychart.js?v=1"></script>
+<script type="module" src="replay.js?v=r4"></script>
+<script type="module" src="replaytrades.js?v=3"></script>
 <script src="nqnav.js?v=7e6" data-tab="brain" defer></script>
 </body>
 </html>
