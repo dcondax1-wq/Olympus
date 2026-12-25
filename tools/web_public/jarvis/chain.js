@@ -1,6 +1,8 @@
 // JARVIS's smart chain for the JARVIS tab (renaissance/more.html). Owner 2026-12-19: "I want jarvis back. Our smart jarvis we had. That's
 // connected to everything on olympus, our bots, planner, data to the point it's a smart AI and can answer / assist with any fixes, or needs."
 // The old JARVIS hub's order (jarvis/index.html think()), now on the current page:
+//   0. now.js      (12-25) the questions he asks most, from the site's published files when the PC is off or quiet; safe() = no answer of ANY
+//                  engine ever tells him to arm, type the live phrase, change sizing or place an order ("Ask Claude for the next click.")
 //   1. answers.js  the dashboards' own answers: the exact number + an "Open <page>" link. r.nodata (no file here) lets 2 and 3 try first.
 //   2. biz.js      the business answers from the real feeds: $ first, the source and its age.
 //   3. brain.js    every feed through data.js getFacts() (the PC report, the Planner, Kalshi, the MFFU rules), the personal assistant
@@ -17,13 +19,15 @@
 //   opts.mods = { data, answers, biz, brain, assistant, tools }: modules handed in (node tests); a key set to null = that module is absent
 // Plain ES2020 (Safari 15+), no lookbehind. tests/test_jarvis_chain.mjs runs it in node.
 
+import { safe } from './now.js?v=1';
+
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 const str = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u0008\u000b-\u001f]/g, ' ').replace(/[ \t]+/g, ' ').trim().slice(0, n || 2000);
 const within = (p, ms) => Promise.race([Promise.resolve(p).catch(() => null), new Promise((ok) => setTimeout(() => ok(null), ms))]);
 
 // the modules, at the same addresses as the old hub's (one copy of each in the phone's cache)
-export const PATHS = { data: './data.js', answers: './answers.js?v=14', biz: './biz.js?v=b17', brain: './brain.js', assistant: './assistant.js', tools: './tools.js',
-  plancore: '../renaissance/plancore.js', connect: './connect.js?v=6', fixit: './fixit.js?v=8' };
+export const PATHS = { data: './data.js', answers: './answers.js?v=15', biz: './biz.js?v=b17', brain: './brain.js', assistant: './assistant.js', tools: './tools.js',
+  plancore: '../renaissance/plancore.js', connect: './connect.js?v=6', fixit: './fixit.js?v=9', now: './now.js?v=1' };
 const OK = {
   plancore: (m) => typeof m.todaySummary === 'function' && typeof m.normTasks === 'function',
   data: (m) => typeof m.getFacts === 'function' && typeof m.refresh === 'function',
@@ -33,11 +37,23 @@ const OK = {
   assistant: (m) => typeof m.createAssistant === 'function',
   tools: (m) => typeof m.createTools === 'function',
   connect: (m) => typeof m.createConnect === 'function',          // Phase 2: the new parts (hubs, spiders, bell, 7-day clocks, money plan, Personal, Google)
+  now: (m) => typeof m.createNow === 'function' && typeof m.match === 'function',
   fixit: (m) => typeof m.createFixit === 'function',              // Phase 3: fix-it mode (the bot light's checks, the fix, a request to Claude)
 };
 // the new parts' answers that stay on this phone (Personal, Google): never sent to smart mode, never in the AI's facts
 export const PRIVATE_C = /^c_(gcal|gmail|work|bills|dates|personal)$/;
 const NAMES = Object.keys(PATHS);
+// where a dashboards answer came from (12-25: every answer names its source on the card)
+export const FROM = { acct: 'The PC report', bots: 'The PC report', pc: 'The PC report', home: 'The PC report', rules: 'MFFU rules on file', plan: 'Your Planner and the news calendar', nq: 'The news calendar and market hours',
+  money: 'Money page', tax: 'Money rules on file', agency: 'Agency files', kalshi: 'The Kalshi card' };
+/** the age note or the source line at the end of a text belongs in the card's source line -> [text, from] */
+export function splitSource(text, from) {
+  let t = String(text || ''), f = String(from || '');
+  t = t.replace(/\s*\(PC report ([^():]+)(?:: may be old)?\)/g, (_, a) => { f = `The PC's last report, ${a.trim()}`; return ''; });
+  const m = /\n\s*(?:Source: |From )([^\n]+?)\.?\s*$/.exec(t);
+  if (m && t.slice(0, m.index).trim()) { if (!f) f = m[1]; t = t.slice(0, m.index); }
+  return [t.trim(), f.trim()];
+}
 // a module whose download failed is tried once more after a moment, under a new address (a browser keeps a failed import for the old one)
 function load(name) {
   const path = PATHS[name], ok = OK[name];
@@ -117,7 +133,7 @@ export function createJarvis(opts) {
   const given = isObj(o.mods) ? o.mods : null;
   const get = (name) => (given && name in given ? Promise.resolve(given[name] && OK[name](given[name]) ? given[name] : null) : load(name));
   let D = null, A = null, AM = null, Biz = null, brain = null, bizDeps = null, state = 'loading', lastSmartError = '';
-  let Con = null, Fix = null, more = '', moreT = 0;               // connect.js, fixit.js; more = connect's facts block for the smart brain (no Personal)
+  let Now = null, Con = null, Fix = null, more = '', moreT = 0;               // connect.js, fixit.js; more = connect's facts block for the smart brain (no Personal)
   const pageLink = (id) => { const P = AM && isObj(AM.PAGES) ? AM.PAGES : null, p = P && Array.isArray(P[id]) ? P[id] : null; return p ? { href: SITE + p[0], label: str(p[1], 40) } : null; };
   // the PC's own feed (../pc_feed.js, loaded by the page's ren-live.js) before the first read, so data.js asks it first (2.5 s at most)
   const feedWait = (ms) => new Promise((ok) => {
@@ -156,7 +172,9 @@ export function createJarvis(opts) {
     if (D) bizDeps = { facts, refreshLive: D.refreshLive, refreshKalshi: D.refreshKalshi, kalshiView: D.kalshiView };
     try { Con = m.connect ? m.connect.createConnect(isObj(o.connectOpts) ? o.connectOpts : {}) : null; } catch (_) { Con = null; }
     try { Fix = m.fixit ? m.fixit.createFixit(isObj(o.fixitOpts) ? o.fixitOpts : {}) : null; } catch (_) { Fix = null; }
-    J.connect = Con; J.fixit = Fix;
+    try { Now = m.now ? m.now.createNow(isObj(o.nowOpts) ? o.nowOpts : {}) : null; } catch (_) { Now = null; }
+    J.connect = Con; J.fixit = Fix; J.now = Now;
+    if (Now && typeof document !== 'undefined') Promise.resolve(Now.chips()).then((c) => { calm = Array.isArray(c) ? c : []; if (calm.length) window.dispatchEvent(new Event('jarvis:chips')); }).catch(() => {});
     let assistant = null, tools = null;
     try { assistant = m.assistant ? m.assistant.createAssistant() : null; } catch (_) { assistant = null; }
     try { tools = m.tools ? m.tools.createTools({ geo }) : null; } catch (_) { tools = null; }
@@ -173,8 +191,12 @@ export function createJarvis(opts) {
     return J;
   });
 
+  let calm = [];                                                  // now.js chips while the PC is off / trading is paused
   function norm(r, src) {
-    const text = str(r && r.text, 2400);
+    let [text, from] = splitSource(str(safe(r && r.text), 2400), r && r.from);
+    if (!from && src === 'answers') from = FROM[r && r.intentId] || '';
+    if (!from && r && r.smart) from = 'The AI brain, not your files';
+    else if (!from && src === 'brain' && r && r.intent === 'market') from = 'CME market hours and holidays';
     let links = [];
     const raw = r && Array.isArray(r.links) ? r.links : r && isObj(r.link) ? [r.link] : [];
     raw.forEach((l) => { if (isObj(l) && typeof l.href === 'string' && l.href) links.push({ href: l.href, label: str(l.label || 'page', 40) }); });
@@ -186,9 +208,9 @@ export function createJarvis(opts) {
       .map((x) => ({ code: str(x.code, 40), level: str(x.level, 8), who: str(x.who, 60), text: str(x.text, 400), fix: str(x.fix, 500) })) : [];
     const request = r && isObj(r.request) && typeof r.request.text === 'string' && r.request.text
       ? { text: str(r.request.text, 1500), codes: Array.isArray(r.request.codes) ? r.request.codes.map((c) => str(c, 40)).filter(Boolean).slice(0, 12) : [] } : null;
-    return { text, say: str((r && (r.say || r.speak)) || text, 900), links, intent: str(r && r.intent, 40) || src, src,
+    return { text, say: str(safe((r && (r.say || r.speak)) || text), 900), links, intent: str(r && r.intent, 40) || src, src,
       smart: !!(r && r.smart), smartError: r && r.smartError ? str(r.smartError, 160) : '', control: r && typeof r.control === 'string' ? r.control : '',
-      from: str(r && r.from, 160), private: !!(r && r.private), findings, request };
+      from: str(from, 160), private: !!(r && r.private), findings, request };
   }
   // connect's facts block (every new part, sources + ages, no Personal / Google) for smart mode: kept for 2 min, read again in the background
   function warmMore() {
@@ -204,6 +226,8 @@ export function createJarvis(opts) {
     if (!text) return norm({ text: 'Ask me anything: your accounts, the bots, payouts, the planner, the market or the agency.', intent: 'empty' }, 'empty');
     await within(ready, 6000);
     let noData = null, navA = null, fixLast = null;
+    // 0. where he stands (now.js): his own numbers and dates, before anything that would guess; null = the order below
+    try { if (Now && Now.match(text)) { const r = await within(Now.ask(text), 9000); if (r && r.text) return norm(r, 'now'); } } catch (_) { /* the order below answers */ }
     // 0a. fix-it mode (Phase 3): "why aren't the Rapids trading?" runs the bot light's own checks: the cause, the fix, the $ at stake, a request
     //     Claude can pick up. When no check could run (the bot light did not load) the order below answers and this is the last line.
     try {
@@ -243,7 +267,7 @@ export function createJarvis(opts) {
       const id = A ? A.match(text) : null;
       if (id) {
         const r = await within(A.ask(text), 15e3);
-        if (r && typeof r.text === 'string' && r.text) { if (id === 'nav') navA = r; else if (!r.nodata) return norm(r, 'answers'); else noData = r; }
+        if (r && typeof r.text === 'string' && r.text) { if (id === 'nav') navA = r; else if (!r.nodata) return norm(Object.assign({ intentId: id }, r), 'answers'); else noData = r; }
       }
     } catch (_) { /* biz.js and the brain answer */ }
     if (navA) return norm(navA, 'answers');            // "open X": the link to the current page (never a jump)
@@ -274,11 +298,13 @@ export function createJarvis(opts) {
   }
   async function briefing() {
     await within(ready, 6000);
+    try { if (Now) { const r = await within(Now.brief(), 9000); if (r && r.text) return norm(r, 'now'); } } catch (_) { /* the brain briefs */ }
     await within(refresh(50e3), 4000);
     try { if (brain) { const r = await within(brain.briefing(), 15e3); if (r && r.text) return norm(r, 'brain'); } } catch (_) { /* the dashboards' answer */ }
     return ask("What's on today?");
   }
   function suggestions() {
+    if (calm.length) return ['Brief me'].concat(calm).slice(0, 6);
     let s = [];
     try { s = brain && typeof brain.suggestions === 'function' ? brain.suggestions() : []; } catch (_) { s = []; }
     const out = ['Brief me'];

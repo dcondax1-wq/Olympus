@@ -389,8 +389,8 @@ def static():
     missing = [x for x in pages if not os.path.exists(os.path.join(WEB, x if not x.endswith("/") else x + "index.html"))]
     check(f"a. every page answers.js links to exists in the site ({len(pages)} pages)", pages and not missing, missing)
     more = AK.read(os.path.join(WEB, "renaissance", "more.html"))
-    check("a. more.html: the shared engine (../jarvis/answers.js) + the HUD (../jarvis/hud.js), fullscreen.js kept, the 5-tab bar with JARVIS current",
-          "../jarvis/answers.js" in more and "../jarvis/hud.js" in more and "fullscreen.js" in more and 'href="more.html" aria-current="page"' in more)
+    check("a. more.html: the shared engine (../jarvis/answers.js) + the core (../jarvis/core.js), fullscreen.js kept, the 5-tab bar with JARVIS current",
+          "../jarvis/answers.js" in more and "../jarvis/core.js" in more and "fullscreen.js" in more and 'href="more.html" aria-current="page"' in more)
     check(f"a. the bank holds >= 150 questions over every area ({len(BANK)})", len(BANK) >= 150 and len({b[0] for b in BANK}) == len(BANK))
 
 

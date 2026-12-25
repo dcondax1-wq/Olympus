@@ -674,7 +674,7 @@ export function answer(raw, snap, now, extra) {
       const what = b.position ? `It is in a ${b.position.side.toLowerCase()} trade right now.` : b.armed_setup ? 'A setup is armed and waiting for price.' : b.done ? 'It is done for today.' : b.waiting ? (b.waiting.indexOf('. ') > 0 ? b.waiting.slice(0, b.waiting.indexOf('. ') + 1) : b.waiting) : 'No setup yet.';
       if (snap.pc.level === 'bad') { out.push(`${b.name}${acct}: I cannot confirm: the PC has not checked in for ${ageText(snap.hb_age || 0)}.`); say.push(`I cannot confirm ${b.name}. The PC has been silent for ${ageText(snap.hb_age || 0)}.`); continue; }
       if (b.armed === true) { out.push(`${b.name}${acct}: Yes, it is armed. It can send real orders to the ${b.size} account through NinjaTrader. ${what}`); say.push(`Yes, ${b.name} is armed and routes orders to the ${b.size} account. ${what.replace(/^It is /, 'It is ')}`); }
-      else if (b.armed === false) { out.push(`${b.name}${acct}: It is running but NOT armed, so it will not send orders. If you want it trading, arm it yourself on the PC Start page. I cannot arm it.`); say.push(`${b.name} is running but not armed. It will not send orders. Arming is yours to do on the PC.`); }
+      else if (b.armed === false) { out.push(`${b.name}${acct}: It is running but NOT armed, so it will not send orders. That stays off unless you want it on: ask Claude for the next click. I cannot arm it.`); say.push(`${b.name} is running but not armed. It will not send orders. Ask Claude for the next click.`); }
       else { out.push(`${b.name}${acct}: The feed does not say if it is armed (badge ${b.badge || 'missing'}). ${what}`); say.push(`The feed does not say if ${b.name} is armed. ${what}`); }
     }
     if (fn) out.push(fn);
