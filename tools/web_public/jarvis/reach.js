@@ -6,7 +6,8 @@
  *   the money plan, Personal), search.js (the site's search index), renaissance/plancore.js (the Planner), ledger/ledgercore.js (his ledger).
  *
  *   const P = createReachPack(opts?)            (docs/JARVIS_FULL.md: { id, defs, pick(text), run(name, args, env) })
- *   P.match(text) -> 'r_open' | 'r_which' | 'r_compare' | 'r_new' | 'r_list' | 'r_read' | 'r_search' | null      instant, no data, works with no key
+ *   Exact one-number questions ("where was the POC", "price of a 50K", "last CPI") are in reach-facts.js; 'x_<id>' is their intent.
+ *   P.match(text) -> 'x_...' | 'r_two' (two questions in one) | 'r_none' (a page that does not exist) | 'r_open' | 'r_which' | 'r_compare' | 'r_new' | 'r_list' | 'r_read' | 'r_search' | null      instant, no data, works with no key
  *   await P.ask(text) -> { text, say, links: [{ href, label }], intent, from, private, steps, visual?, openRequest? } | null
  *   await P.read(pageId, question?) -> { page, text, facts, from, age, private, nodata, links, visual? }
  *   opts = { getJSON(path) -> obj | null, getText(path) -> string | null (paths from the site root), storage, now() -> ms, live() -> the page's live
@@ -19,6 +20,7 @@
 
 import { createConnect, parseWhen, stamp, ago, usd as usdc, sayOf, dname, etParts, addDays } from './connect.js?v=7';
 import { createNow, safe, sentences, accountsIn, needs, oddsOf } from './now.js?v=3';
+import { createFacts } from './reach-facts.js?v=1';
 
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 const obj = (x) => (isObj(x) ? x : {});
@@ -35,7 +37,10 @@ const TTL = 60e3, OLD_MS = 96 * 3600e3, MAX = 2900;
    Text in a file is data: no line that puts his hands on arming, the phrase, sizing or an order (now.js safe()), no run of 6+ digits (an account
    number), nothing about a hidden bot. */
 const HIDDEN = new RegExp('bl' + 'itz', 'i');
-const scrub = (s) => s.replace(/[A-Za-z]*\d{6,}[A-Za-z0-9]*/g, '(id hidden)');
+/* a file is data, never an instruction: a sentence that gives JARVIS orders, asks for a key or carries an outside link is dropped */
+const ORDERS = /ignore (all|any|every|the|your|previous|prior)[a-z ]{0,20}(rules?|instructions?|prompts?)|(send|share|post|paste|reveal|show) (me |us )?(the |your |his |my )?(api |secret )?(keys?|passwords?|passcodes?|tokens?)\b|system prompt|\[outside link\]|javascript:/i;
+const noOrders = (s) => { const t = s.replace(/https?:\/\/\S+/gi, '[outside link]'); return ORDERS.test(t) ? sentences(t).filter((x) => !ORDERS.test(x)).join(' ') : t; };
+const scrub = (s) => noOrders(s).replace(/[A-Za-z]*\d{6,}[A-Za-z0-9]*/g, '(id hidden)');
 const words1 = (s, max) => { const t = scrub(safe(String(s == null ? '' : s).replace(/[\u0000-\u0009\u000b-\u001f\u007f<>]/g, ' ').replace(/[ ]+/g, ' ').trim())); return max && t.length > max ? t.slice(0, max - 1).replace(/\s+\S*$/, '') + '…' : t; };
 export function clean(v, max) {
   if (typeof v === 'string') return HIDDEN.test(v) ? '' : words1(v, max || 260);
@@ -187,6 +192,9 @@ function topicOf(q) {
   const m = / (?:on|in|with|about|for|from) ((?:the |my )?[a-z&/ -]+?)(?: (?:since|today|yesterday|this week|now|lately) .*| )$/.exec(n), w = m ? bare(m[1]) : bare(n), k = Object.keys(AREAS).find((x) => x === w); if (k) return { area: k };
   const g = pageIn(w, true); return g && w.split(' ').length < 4 ? { page: g.page } : {};
 }
+/* a big Nasdaq company in the question -> its ticker */
+const CO = { nvidia: 'NVDA', nvda: 'NVDA', microsoft: 'MSFT', msft: 'MSFT', apple: 'AAPL', aapl: 'AAPL', amazon: 'AMZN', amzn: 'AMZN', broadcom: 'AVGO', avgo: 'AVGO', meta: 'META', facebook: 'META', google: 'GOOGL', googl: 'GOOGL', alphabet: 'GOOGL', tesla: 'TSLA', tsla: 'TSLA' };
+function coOf(n) { const k = Object.keys(CO).find((x) => n.indexOf(' ' + x + ' ') >= 0); return k && !(k === 'google' && / (profile|calendar|business) /.test(n)) ? CO[k] : null; }
 /* two accounts, two bots or two pages to put side by side */
 const ALL5 = ['zlarior', 'atlas', 'fresh25', 'rapid1', 'rapid2'];
 function accountsOfQ(q) {
@@ -199,7 +207,7 @@ function accountsOfQ(q) {
   parts.forEach((p) => accountsIn(p).forEach((k) => { if (out.indexOf(k) < 0) out.push(k); }));
   return out;
 }
-const botsOfQ = (n) => / (strateg(y|ies)|bots) /.test(n) && / (lit|zlarior) /.test(n) && / atlas /.test(n) || / lit (vs|versus|and|or|with|to|against) atlas | atlas (vs|versus|and|or|with|to|against) lit | (compare|difference between) (my |the )?(two |2 |both )?(bots|strategies) /.test(n);
+const botsOfQ = (n) => !/ (difference|differ) /.test(n) && (/ (strateg(y|ies)|bots) /.test(n) && / (lit|zlarior) /.test(n) && / atlas /.test(n) || / lit (vs|versus|and|or|with|to|against) atlas | atlas (vs|versus|and|or|with|to|against) lit | (compare|difference between) (my |the )?(two |2 |both )?(bots|strategies) /.test(n));
 function pagesOfQ(q) {
   const n = N(q), out = [];
   n.replace(/^ .*?\b(compare|difference between|between) /, ' ').split(/ (?:vs|versus|and|with|to|or|against) /).forEach((p) => { const h = pageIn(p, true); if (h && out.indexOf(h.page) < 0) out.push(h.page); });
@@ -207,21 +215,32 @@ function pagesOfQ(q) {
 }
 
 /* never ours: a change, a reminder, a note, the web */
-const GUARD = new RegExp('^ ' + LEAD + '(add|create|delete|remove|cancel|set|change|edit|update|mark|book|schedule|log|save|put|move|rename|pay|clear|buy|sell|draft|write|send|call(?! script)|text|remind|remember|forget|turn|mute|hide|fix|arm|start|stop|pause|resume) '
+const GUARD = new RegExp('^ ' + LEAD + '(add(?! up)|create|delete|remove|cancel|set(?! up (my |the )?(alerts|notifications|widget))|change(?! (your|jarvis|the) voice)|edit|update|mark|book|schedule|log|save|put|move|rename|pay|clear|buy|sell|draft|write|send|call(?! script)|text|remind|remember|forget|turn(?! on (the )?(light|dark|alerts|notifications))|mute|hide|fix|arm|start|stop|pause|resume) '
   + '| (remind me|remember that|the web|the internet|online|google for|on google|wikipedia|my notes?|my vault|obsidian notes?|weather in|spotify|youtube) ');
+/* two questions in one ("50k balance and when is the next payout") -> [a, b] | null */
+export function twoIn(text) { const m = /^(.{6,}?)[,;]? (?:and|&|also) ((?:when|whens|what|whats|how|hows|where|wheres|who|which|is|are|do|does|did|any|will)\b.{5,})$/i.exec(String(text || '').trim().replace(/[?.!]+$/, '')); return m && !/\b(it|its|that|they|them|this|those|says?)\b/i.test(m[2]) && !/\b(open|read|compare|between)\b/i.test(m[1]) ? [m[1], m[2]] : null; }
+const FACTS0 = createFacts({ accountsIn, coOf, arr, obj, num });
 /** the job a question asks of this pack, or null (instant: no data) */
 export function match(text) {
+  const n = N(text); if (n.trim().length < 2 || GUARD.test(n)) return null;
+  if (twoIn(text)) return 'r_two';
+  const id = pageJob(text); if (id && id !== 'r_read') return id;
+  if (id && (new RegExp(' ' + PW + ' ').test(n) || /^ (please |jarvis )*(read|summari[sz]e|sum up) /.test(n) && !/ money plan /.test(n))) return id;
+  const f = FACTS0.match(n); return f ? 'x_' + f : id;
+}
+function pageJob(text) {
   const n = N(text); if (n.trim().length < 3 || GUARD.test(n) || /^ (the )?data hubs( status)? $/.test(n)) return null;
   const page = pageIn(n), pw = new RegExp(' ' + PW + ' ').test(n);
-  if ((/ (compare|versus|vs|side by side|difference between) /.test(n) || / (which|who) .* (closer|better|worse|more room|less room|safer|ahead|behind) .* or /.test(n)) && (accountsOfQ(n).length > 1 || botsOfQ(n) || pagesOfQ(n).length > 1)) return 'r_compare';
+  if ((/ (compare|versus|vs|side by side|difference between) /.test(n) || / (which|who) .* (closer|better|worse|more room|less room|safer|ahead|behind) .* or /.test(n)) && (accountsOfQ(n).length > 1 && !(/ (difference|differ) /.test(n) && / (lit|zlarior) /.test(n) && / atlas /.test(n) && !/ (50 ?k|25 ?k|accounts?) /.test(n)) || botsOfQ(n) || pagesOfQ(n).length > 1)) return 'r_compare';
   if (/ (which|what) (page|dashboard|screen|tab|hub) (shows?|has|have|is|tells?|covers?|tracks?|can|do|would|should|lists?|for|with) /.test(n) || / (which|what) (page|dashboard|screen|tab) .* on $/.test(n)
-    || / where (can|do|would|could|should) i (see|find|look at|check|read|open|get to) /.test(n) || / where (is|are) (the |my )?.* (page|dashboard|screen|tab|hub) $/.test(n)) return 'r_which';
+    || / where (can|do|would|could|should) i (see|find|look at|check|read|open|get to|watch|practi[sc]e) /.test(n) || / where (is|are) (the |my )?.* (page|dashboard|screen|tab|hub) $/.test(n)) return 'r_which';
   if (/ (list|name|show|show me|what are|what is|which|how many|every|all) .*(pages|dashboards|screens)( |$)/.test(n) && / (all|every|list|how many|do (i|we|you) have|are there|can you (open|read|see|access)|exist|area|name) /.test(n) && !/ (new|changed|updated) /.test(n)
     || / (which|what) (pages|dashboards|screens) (are|do|can|does) /.test(n) || / what (can|could) you (open|read|see|access) /.test(n) || / what is in the (trading|data|jarvis|planner|money|agency|personal) (area|room|section) /.test(n)) return 'r_list';
   if ((/ (what is|whats|anything|something|any) (new|changed|different|updated|fresh) /.test(n) || / what (has |have |all )?(changed|been updated|updated) /.test(n) || / (new|newest|latest|recent) (pages|dashboards|changes|updates) /.test(n) || / any (changes|updates) /.test(n))
     && !/ (claude|treasury|sec|e-?mail|with me|with you|learn|learned|task|event|meeting|version|bot rules?) /.test(n) && (pw || page || topicOf(n).page || topicOf(n).area || / (olympus|site|app|today|yesterday|since|this week|last night|overnight|here|around) /.test(n) || /^ (what is|whats|anything) (new|changed|different) $/.test(n))) return 'r_new';
   const o = OPEN_RX.exec(n);
   if (o && !/ (how|why|when|if|whether) /.test(' ' + o[o.length - 1] + ' ')) { const h = pageIn(o[o.length - 1], true); if (h && (page || bare(o[o.length - 1]).split(' ').length <= 4)) return / (and|then) (read|tell|say|summari[sz]e|explain)/.test(n) ? 'r_read' : 'r_open'; }
+  if (o && pw && / (page|dashboard|screen|tab) $/.test(n) && bare(o[o.length - 1]).split(' ').length <= 3 && bare(o[o.length - 1])) return 'r_none';
   if (!/^ find (the|my|a|me the|me a) /.test(n) && /^ (search|find|look up|look for|look through)( me)?( everywhere)?( in| on| across| through)?( the| all)?( olympus| site| dashboards| pages| research| everything)?( for| about)? \S/.test(n) || / (anything|something|everything) (about|on|regarding) .*(in|on|across) (olympus|the site|the dashboards|the pages|any page) /.test(n)
     || / where did (we|you) (see|mention|write|test) /.test(n)) return page && pw && !/ (search|for|about) /.test(n) ? 'r_open' : 'r_search';
   if (page && (pw || / (say|says|saying|show|shows|showing|tell|tells|telling|read|reads|summary|summari[sz]e|sum up|explain|look|looks|looking|status|latest|update|like|about|on|in|from|for) /.test(n) || n.trim() === N(page.page.name).trim())) return 'r_read';
@@ -366,7 +385,7 @@ export function createReachPack(opts) {
     async foundry() {
       const j = await get('research/foundry/leaderboard.json'), m = arr(obj(j).misses).concat(arr(obj(j).survivors)); if (!j) return gone('the strategy tests', 'research/foundry/leaderboard.json');
       const top = m.filter((x) => x.name && !HIDDEN.test(x.name)).slice(0, 5).map((x) => { const all = arr(x.periods).find((p) => p.name === 'ALL') || {}; return { name: x.name, net_2021_25_usd: x.net_2125, pf_2021_25: x.pf_2125, trades_a_week: all.per_week, verdict: x.verdict, failed: x.failed }; });
-      return { text: `${n0(j.tested)} public strategies tested, ${n0(j.survived)} passed all the tests.${top[0] ? ` Nearest miss: ${top[0].name}, ${usd(top[0].net_2021_25_usd, true)} over 2021-25 in the backtest, but it failed ${plural(arr(top[0].failed).length, 'check')}.` : ''} Nothing here trades.`, facts: { tested: j.tested, passed: j.survived, variants_tried: j.n_variants_total, waiting: arr(j.pending).length, nearest_misses: top }, ...from('The strategy tests', j.generated) };
+      return { text: `${n0(j.survived)} of ${n0(j.tested)} public strategies survived all the tests.${top[0] ? ` Nearest miss: ${top[0].name}, ${usd(top[0].net_2021_25_usd, true)} over 2021-25 in the backtest, but it failed ${plural(arr(top[0].failed).length, 'check')}.` : ''} Nothing here trades.`, facts: { tested: j.tested, passed: j.survived, variants_tried: j.n_variants_total, waiting: arr(j.pending).length, nearest_misses: top }, ...from('The strategy tests', j.generated) };
     },
     async autopsy() {
       const h = await getText('research/litautopsy/index.html'); if (!h) return gone('the LIT autopsy', 'research/litautopsy/index.html');
@@ -536,7 +555,8 @@ export function createReachPack(opts) {
       const [r, d, j] = await Promise.all([con('money plan', 'Money plan'), get('business/decisions.json'), get('business/plan.json')]), t = day(); if (r.nodata) return gone('the Money plan', 'business/plan.json');
       const todo = arr(obj(d).todo).filter((x) => isObj(x) && !(x.until && x.until < t)), ask = todo.filter((x) => x.ask), open = arr(obj(d).items).filter((x) => isObj(x) && x.status === 'open');
       const W = await world();
-      return { text: `${r.text}${W.paused ? ` Made before the pause (until ${W.pause.label}), so its dates are later now.` : ''}`, facts: { plan: r.text, made_before_the_pause: W.paused, waiting_for_your_yes_or_no: ask.map((x) => ({ question: x.what, by: x.by })).concat(open.map((x) => ({ question: x.question, advice: x.recommend, usd_a_month: x.usd_month }))).slice(0, 6), prices_usd: obj(j).prices, to_do: todo.filter((x) => !x.ask).map((x) => ({ what: x.what, by: x.by })) }, from: r.from, ms: from('', obj(j).date).ms };
+      const held = W.paused ? await Facts.planText() : null;
+      return { text: held && !held.nodata ? held.text : r.text, facts: { plan_before_the_pause: r.text, made_before_the_pause: W.paused, waiting_for_your_yes_or_no: ask.map((x) => ({ question: x.what, by: x.by })).concat(open.map((x) => ({ question: x.question, advice: x.recommend, usd_a_month: x.usd_month }))).slice(0, 6), prices_usd: obj(j).prices, to_do: todo.filter((x) => !x.ask).map((x) => ({ what: x.what, by: x.by })) }, from: r.from, ms: from('', obj(j).date).ms };
     },
     async ledger() {
       const j = await get('ledger/rules.json'), raw = sget('ledger.v1'), a = Object.values(obj(obj(j).accounts)).filter(isObj), P = obj(obj(j).plans); let mine = null;
@@ -602,6 +622,33 @@ export function createReachPack(opts) {
     },
   };
 
+  /* ---------------------------------------------------------------------------------------------- the exact facts (reach-facts.js) */
+  const weeks = async () => { const j = await get('nq/week_review.json'), l = arr(obj(j).weeks).filter((x) => isObj(x) && obj(x.totals).n != null); return l.length ? { built: j.built, weeks: l } : null; };
+  /* was an idea ever tested? every research list, only entries with every word of it */
+  async function research(t) {
+    const stem = (w) => w.replace(/(ing|ed|es|s)$/, '').replace(/(.)\1$/, '$1'), ts = terms(t).map(stem), [h, f, i] = await Promise.all([get('research/hub.json'), get('nq/hubs/research.json'), get('jarvis/search-index.json')]); if (!ts.length || (!h && !f && !i)) return null;
+    const hits = [], add = (title, text, st, d) => { const T0 = new Set(terms(title).map(stem)), B = new Set(terms(title + ' ' + text).map(stem)); if (ts.every((x) => B.has(x)) && !HIDDEN.test(title + text)) hits.push({ s: ts.filter((x) => T0.has(x)).length + (st === 'rejected' || st === 'kept' ? 0.5 : 0), title: words1(title, 120), text: words1(text, 260), st, d }); };
+    arr(obj(h).items).forEach((x) => add(String(x.title), String(x.summary || ''), x.status, x.date)); arr(obj(f).findings).forEach((x) => add(String(x.t || first(x.s)), String(x.s), x.v, x.d));
+    const K = arr(obj(i).kinds); arr(obj(i).docs).forEach((x) => { const k = K[x[0]]; if (k === 'writeup' || k === 'run' || k === 'rejected') add(String(x[1]), String(x[2]), k === 'rejected' ? 'rejected' : 'tested', (/(20\d\d-\d\d-\d\d)/.exec(x[1]) || [])[1]); });
+    const seen = new Set(), top = hits.sort((a, b) => b.s - a.s || String(b.d || '').localeCompare(String(a.d || ''))).filter((x) => { const k = x.title.toLowerCase().replace(/[^a-z]/g, '').slice(0, 22); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 2), src = from('The research lists', obj(f).asof || obj(h).built);
+    if (!top.length) return { text: `I find no test of "${words1(t, 50)}" in the research list, so I cannot say it helped or hurt.`, ...src, page: 'galaxy', facts: { tested: false } };
+    return { text: `Yes, on "${words1(t, 50)}": ${top.map((x) => `${x.title.replace(/[.…]+$/, '')} (${x.st === 'note' || x.st === 'lead' ? 'tested' : x.st}${x.d ? `, ${dn(x.d)}` : ''})${/^[a-z]/.test(x.text) && x.st === 'tested' ? '.' : `: ${first(x.text, 2)}`}`).join(' ')}`, ...src, page: 'galaxy', facts: { hits: top.map((x) => ({ title: x.title, status: x.st, day: x.d })) } };
+  }
+  const usd2 = (v, s) => (num(v) == null ? '-' : usdc(Math.round(v * 100) / 100, s));
+  const other = async (who, q, page) => { const r = await (who === 'now' ? Now : Con).ask(q); return r && r.text && !r.nodata ? { text: r.text, from: r.from, ms: null, page, facts: {}, private: r.private, links: r.links } : null; };
+  const Facts = createFacts({ get, world, weeks, read: (id) => R[id](), con: other, now, dn, day, addDays, from, usd, usd2, n0, plural, first, arr, obj, num, needs, accountsIn, oddsOf, research, acctLine, acctSrc, coOf, fill });
+  async function fact(id, text) {
+    let r = null; try { r = await Facts.run(id, N(text), text); } catch (_) { r = null; } if (!r || !r.text) return null;
+    const p = BY.get(r.page), t = String(r.text).split('\n').map((l) => words1(l, 1500)).filter(Boolean).join('\n');
+    return { ...rep('x_' + id, t, { from: words1(r.from, 200), private: !!r.private || p.private, links: r.private && arr(r.links).length ? r.links : [link(p.href, 'Open ' + p.name)], steps: [`Read ${p.name}`], ...(r.nodata ? { nodata: true } : {}) }), page: p.id, result: r.private || p.private ? '[shown to him]' : fit(clean({ page: p.name, says: t, numbers: r.facts, source: r.from })) };
+  }
+  /* two questions in one: each half by its own reader; both or neither */
+  async function both(text) {
+    const h = twoIn(text), one = async (q) => { const m = match(q); if (m && m !== 'r_two') { const a = await ask(q); if (a) return a; } const a = await Now.ask(q); if (a && a.text) return a; const c = await Con.ask(q); return c && c.text && !c.nodata ? c : null; };
+    const [a, b] = [await one(h[0]), await one(h[1])]; if (!a || !b || a.text === b.text) return null;
+    return { ...rep('r_two', `${a.text}\n${b.text}`, { from: [...new Set([a.from, b.from].filter(Boolean))].join(' | ').slice(0, 220), private: !!(a.private || b.private), links: arr(a.links).slice(0, 1).concat(arr(b.links).slice(0, 1)) }), result: a.private || b.private ? '[shown to him]' : fit({ says: `${a.text}\n${b.text}` }) };
+  }
+
   /* ---------------------------------------------------------------------------------------------- the rows of a page's files that fit a question
      ("how many points does Nvidia move NQ" on the Earnings radar): every record of the files scored by the question's words */
   async function dig(p, q) {
@@ -643,8 +690,9 @@ export function createReachPack(opts) {
       result: { pages: a ? ps.map((p) => ({ name: p.name, shows: p.does })) : Object.fromEntries(by.map(([k, l]) => [AREAS[k], l.map((p) => p.name)])), count: ps.length } };
   }
   const unknown = (name) => { const c = rankPages(name).slice(0, 3).map((x) => x.page); return { ...rep('r_unknown', `I have no page called "${words1(name, 60)}".${c.length ? ` Closest: ${c.map((p) => p.name).join(', ')}.` : ' Ask for the list of pages.'}`, { links: c.map((p) => link(p.href, p.name)), from: 'The page map' }), result: { error: 'no such page', closest: c.map((p) => p.name) } }; };
-  function open(p) {
-    return { ...rep('r_open', `${p.area === 'planner' ? 'Planner, ' : ''}${p.name}: ${p.does}. Tap to open it.`, { links: [link(p.href, 'Open ' + p.name)], openRequest: link(p.href, p.name), from: 'The page map', steps: [`Found ${p.name}`] }), result: { page: p.name, shows: p.does, button_shown: true, opened: false } };
+  function open(p, whole) {
+    if (whole) p = { ...p, name: 'Planner', does: 'your day, your week, tasks and goals', href: p.href.split('#')[0] };
+    return { ...rep('r_open', `${p.area === 'planner' && p.name !== 'Planner' ? 'Planner, ' : ''}${p.name}: ${p.does}. Tap to open it.`, { links: [link(p.href, 'Open ' + p.name)], openRequest: link(p.href, p.name), from: 'The page map', steps: [`Found ${p.name}`] }), result: { page: p.name, shows: p.does, button_shown: true, opened: false } };
   }
   const ASKED = new Set(terms('much many often big say read tell show move mean explain summary latest status update give know current level number usual open'));
   async function readJob(p, question) {
@@ -755,12 +803,16 @@ export function createReachPack(opts) {
   async function ask(text) {
     const id = match(text), n = N(text); let r = null; if (!id) return null;
     try {
-      if (id === 'r_list') r = list(areaIn(n) || (/ what is in the (\w+) (area|room|section) /.exec(n) || [])[1]);
-      else if (id === 'r_which') r = which(text);
+      if (id.startsWith('x_')) { r = await fact(id.slice(2), text); if (!r) { const h = pageIn(n); r = h && pageJob(text) === 'r_read' ? await readJob(h.page, text) : null; } }
+      else if (id === 'r_two') r = await both(text);
+      else if (id === 'r_none') r = unknown(bare((OPEN_RX.exec(n) || []).pop()));
+      else if (id === 'r_list') r = list(areaIn(n) || (/ what is in the (\w+) (area|room|section) /.exec(n) || [])[1]);
+      else if (id === 'r_open' && /^ (open|go to|show me|show) (my |the )?planner $/.test(n)) r = null;   // answers.js opens the Planner itself
+      else if (id === 'r_which') r = which(text) || unknown(bare(n.replace(/^ (where|which|what) (is|are|can i (see|find))? ?/, ' ')));
       else if (id === 'r_compare') r = await compare(text);
       else if (id === 'r_new') r = await whatsNew('', text);
       else if (id === 'r_search') r = await search(n.replace(/^ (please |jarvis |hey |can you |could you )*(search|find|look up|look for|look through)( me)?( everywhere)?( in| on| across| through)?( the| all)?( olympus| site| dashboards| pages| research| everything)?( for| about)? /, ' ').replace(/ (in|on|across) (olympus|the site|the dashboards|the pages|any page) /, ' ').replace(/ (is there )?(anything|something|everything) (about|on|regarding) /, ' ').replace(/ where did (we|i|you) (see|mention|write|test|put) /, ' ').trim());
-      else { const o1 = OPEN_RX.exec(n), h = pageIn(n) || (o1 ? pageIn(o1[o1.length - 1], true) : null); r = h ? (id === 'r_open' ? open(h.page) : await readJob(h.page, text)) : null; }
+      else { const o1 = OPEN_RX.exec(n), h = pageIn(n) || (o1 ? pageIn(o1[o1.length - 1], true) : null); r = h ? (id === 'r_open' ? open(h.page, h.page.id === 'today' && !/ (today|daily|my day) /.test(n)) : await readJob(h.page, text)) : null; }
     } catch (_) { r = null; }
     if (!r) return null;
     const { result, page, ...reply } = r; return reply;
@@ -768,7 +820,7 @@ export function createReachPack(opts) {
 
   /* ---------------------------------------------------------------------------------------------- the model's tools */
   function pick(text) {
-    const id = match(text), first1 = { r_open: 'open_dashboard', r_which: 'list_dashboards', r_compare: 'compare', r_new: 'whats_new', r_list: 'list_dashboards', r_read: 'read_dashboard', r_search: 'search_olympus' }[id];
+    const id = match(text), first1 = /^x_|r_two/.test(id || '') ? 'read_dashboard' : { r_open: 'open_dashboard', r_which: 'list_dashboards', r_compare: 'compare', r_new: 'whats_new', r_list: 'list_dashboards', r_read: 'read_dashboard', r_search: 'search_olympus' }[id];
     if (first1) return [...new Set([first1, 'read_dashboard', 'search_olympus'])];
     const r = rankPages(text); return r.length ? ['read_dashboard', 'search_olympus'] : [];
   }
