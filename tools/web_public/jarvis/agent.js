@@ -130,7 +130,7 @@ const MASKS = [/\b\d{4}-\d{2}-\d{2}\b/g, /\b\d{1,2}:\d{2}(:\d{2})?\s*([ap]\.?m\.
   /\b\d{1,2}(st|nd|rd|th)?\s+(of\s+)?(jan|feb|mar|apr|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b/gi, /\b20\d{2}-\d{2}\b/g, /\b24\/7\b/g, /\bs&p 500\b/gi, /\b(nasdaq|russell|dow)[- ]?\d+\b/gi, /\b401\s?\(?k\)?/gi, /^\s*\d{1,2}[.)]\s/gm, /\bin 100\b/g];
 const NUM_RX = /([-+−]?\s?\$\s?)?(\d{1,3}(?:,\d{3})+|\d+)(\.\d+)?(\s?%|\s?percent\b|\s?(?:k|thousand|million|billion)\b|m\b|bn?\b)?/gi;
 const WORDS = { two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12 };
-const HIS = '(?:\\w+ )?(?:accounts?|evals?|trades?|payouts?|wins?|loss(?:es)?|contracts?|micros?|minis?|bots?|sessions?|positions?|tasks?|decisions?|points?|ticks?|dollars?|bucks|cents?|r\\b)';
+const HIS = '(?:\\w+ )?(?:accounts?|evals?|trades?|payouts?|wins?|loss(?:es)?|contracts?|micros?|minis?|bots?|sessions?|positions?|tasks?|decisions?|points?|ticks?|leads?|clients?|customers?|calls?|e-?mails?|sales?|bills?|followers?|payments?|dollars?|bucks|cents?|r\\b)';
 const HIS_NEXT = new RegExp('^[\\s-]*' + HIS, 'i'), WORD_RX = new RegExp('\\b(' + Object.keys(WORDS).join('|') + ')\\s+(?=' + HIS + ')', 'gi');
 /** the numbers in a text: [{ raw, v, tol, kind: '$'|'%'|'his'|'n' }]; dates, times, years and list marks are not counted unless all = true */
 export function numbersIn(text, all) {
@@ -324,7 +324,7 @@ function wire(row, key, sys, T, defs, o) {
 
 /* ------------------------------------------------------------------------------------------------ what he asked */
 const DEEP_RX = /\b(think (hard|deeply|it through)|deep dive|in depth|should (i|we)|worth it|decide|decision|strateg(y|ies)|business plan|invest(ing)?|pricing|compare|trade-?offs?|pros and cons|plan (for|my|the)|roadmap|analy[sz]e|why (is|are|did|do|does|has|have)|root cause|step by step|how (can|could|do|should) (i|we) (make|grow|get|build|pass|reach|scale))\b/i;
-export const HIS_RX = /\b(accounts?|evals?|atlas|zlarior|lit|rapids?|builder|mffu|payouts?|bots?|trad(e|es|ed|ing)|pnl|p&l|balance|room|floor|drawdown|profit|kalshi|nq|mnq|money|agency|client|planner|tasks?|goals?|pass(ed|ing)?|my (day|week|numbers|plan|stats))\b/i;
+export const HIS_RX = /\b(accounts?|evals?|atlas|zlarior|lit|rapids?|builder|mffu|payouts?|bots?|trad(e|es|ed|ing)|pnl|p&l|balance|room|floor|drawdown|profit|kalshi|nq|mnq|money|agency|clients?|leads?|sales?|calls?|bills?|planner|tasks?|goals?|pass(ed|ing)?|my (day|week|numbers|plan|stats))\b/i;
 export function kindOf(text, o) {
   const x = isObj(o) ? o : {}, d = str(x.depth, 10).toLowerCase(), n = String(text || '').trim().split(/\s+/).length;
   if (d === 'deep' || d === 'expert') return 'deep'; if (d === 'quick' || d === 'think') return d;
@@ -381,6 +381,9 @@ export function worldPack(tools, getEnv, o) {
 const YES = /^(yes|yep|yeah|yup|sure|ok|okay|confirm|do it|go ahead|please do|yes please|y)[.! ]*$/i, NO = /^(no|nope|nah|cancel|stop|don'?t|never ?mind|forget it|no thanks|n)[.! ]*$/i;
 const tidy = (t) => String(t || '').replace(/<think>[\s\S]*?(<\/think>|$)/gi, '').replace(/!?\[([^\]\n]*)\]\((?:https?:|javascript:|data:)[^)\s]*\)/gi, '$1').replace(/\b(?:https?|javascript|data):\S+/gi, '').replace(/<\/?[a-z][^>\n]*>/gi, '').replace(/\[shown to him\]/gi, '')
   .replace(/\*\*|__|`+/g, '').replace(/^#+\s*/gm, '').replace(/^\s*[-*]\s+/gm, '• ').replace(/[ \t]+/g, ' ').replace(/ +([.,!?])/g, '$1').replace(/\n{3,}/g, '\n\n').trim();
+// a promise of profit is never true: the sentence goes ("not guaranteed" stays)
+const PROMISE = /\b(guarantee[ds]?|risk[- ]free|can'?t lose|cannot lose|sure (thing|profit|win)|will make (you|him) rich|definitely (pass|win|profit)|certain to (pass|win|pay))\b/i, NOT = /\b(not?|never|nobody|nothing|no one|isn'?t|aren'?t|don'?t|doesn'?t|cannot|can'?t (promise|guarantee|be)|without)\b/i;
+const honest = (t) => { if (!PROMISE.test(t)) return t; const out = String(t).split('\n').map((l) => (l.match(/[^.!?]+[.!?]*\s*/g) || [l]).filter((x) => !PROMISE.test(x) || NOT.test(x)).join('')).join('\n').trim(); return out || 'Nobody can promise that. I can show you the tested odds instead.'; };
 const spoken = (t, n) => { const s = one(String(t).replace(/•/g, '')); if (s.length <= n) return s; const c = s.slice(0, n), k = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); return k > 60 ? c.slice(0, k + 1) : c.slice(0, c.lastIndexOf(' ')) + '…'; };
 const whole = (t) => { let k = -1; const rx = /[.!?](?=\s)|\n/g; for (let m; (m = rx.exec(t));) k = m.index + 1; return k > 0 ? t.slice(0, k) : ''; };
 /** a tool's own rules checked before it runs: [args, error] */
@@ -506,14 +509,24 @@ export function createAgent(opts) {
   let pend = null;
   const waiting = () => (pend && now() - pend.at < 10 * 60e3 ? pend : (pend = null));
   async function answer(text) {
-    const w = waiting(), t = str(text, 60); if (!w) return null;
-    if (NO.test(t)) { pend = null; for (const x of w.list) { try { if (typeof x.cancel === 'function') await x.cancel(); } catch (_) { /* nothing was written */ } } return { ok: true, text: 'Okay, nothing changed.', say: 'Okay, nothing changed.', intent: 'cancelled', steps: [], links: [] }; }
-    if (!YES.test(t)) { pend = null; return null; }                       // he asked something else: the offer is gone, never written later by surprise
-    pend = null; const out = []; let links = [];
-    for (const x of w.list) { try { const r = await x.commit(); out.push(str(typeof r === 'string' ? r : isObj(r) && (r.text || r.say), 600) || 'Done.'); if (isObj(r) && Array.isArray(r.links)) links = links.concat(r.links); } catch (_) { out.push('That did not save. Nothing changed.'); } }
-    const s = safe(out.join('\n')); return { ok: true, text: s, say: spoken(s, 300), intent: 'done', steps: [], links };
+    const w = waiting(), t = str(text, 60), yes = YES.test(t), no = NO.test(t);
+    if (!w) { if (yes || no) for (const p of packsNow()) if (ownYes(p) && p.pending) { const r = await p.ask(text); if (r) return done(r); } return null; }
+    pend = null;
+    if (no) { for (const x of w.list) { try { if (typeof x.cancel === 'function') await x.cancel(); } catch (_) { /* nothing was written */ } } return { ok: true, text: 'Okay, nothing changed.', say: 'Okay, nothing changed.', intent: 'cancelled', steps: [], links: [] }; }
+    if (!yes) return null;                       // he asked something else: the offer is gone, never written later by surprise
+    const all = []; for (const x of w.list) { try { const r = await x.commit(); all.push(isObj(r) ? r : { text: str(r, 600) }); } catch (_) { all.push({ text: 'That did not save. Nothing changed.' }); } }
+    return done(all.length === 1 ? all[0] : { text: all.map((r) => str(r.text || r.say, 600) || 'Done.').join('\n'), links: all.reduce((l, r) => l.concat(arr(r.links)), []), private: all.some((r) => r.private) });
   }
-  const commitOf = (r, p) => { const q = isObj(r.pending) ? r.pending : {}, f = typeof r.pending === 'function' ? r.pending : q.commit || q.run || q.yes || q.do || r.commit || (typeof p.confirm === 'function' ? () => p.confirm(q.id != null ? q.id : r.pending) : null); return typeof f === 'function' ? { commit: f, cancel: q.cancel || q.no || (typeof p.cancel === 'function' ? () => p.cancel(q.id != null ? q.id : r.pending) : null) } : null; };
+  // what a "yes" brought back, as a reply; it may ask the next thing (a picture read, now "add this bill?")
+  function done(r) {
+    const text = safe(str(r.text || r.say, 2600) || 'Done.'), next = hold(r);
+    return { ok: true, text, say: spoken(str(r.say) ? safe(r.say) : text, 300), intent: next ? 'confirm' : r.intent || 'done', steps: arr(r.steps), links: arr(r.links), from: str(r.from, 220), private: !!r.private, visual: isObj(r.visual) ? r.visual : null, file: r.file, ...(next ? { pending: true } : {}) };
+  }
+  /** a reply that carries its own { confirm, cancel }: his next "yes" or "no" goes to it */
+  function hold(r) { const c = isObj(r) && isObj(r.pending) ? commitOf(r, {}) : null; if (c) pend = { at: now(), list: [c] }; return !!c; }
+  const commitOf = (r, p) => { const q = isObj(r.pending) ? r.pending : {}, f = typeof r.pending === 'function' ? r.pending : q.commit || q.confirm || q.run || q.yes || q.do || r.commit || (typeof p.confirm === 'function' ? () => p.confirm(key) : null), key = q.token != null ? q.token : q.id != null ? q.id : r.pending; return typeof f === 'function' ? { commit: f, cancel: q.cancel || q.no || (typeof p.cancel === 'function' ? () => p.cancel(key) : null) } : null; };
+  // a pack that hears his own "yes" itself (act.js) keeps its offer: it is asked, never confirmed behind its back
+  const ownYes = (p) => typeof p.ask === 'function' && 'pending' in p;
 
   const running = new Set();
   function stop() { running.forEach((c) => { try { c.abort(); } catch (_) { /* done */ } }); }
@@ -523,22 +536,23 @@ export function createAgent(opts) {
     const no = (reason, error) => ({ ok: false, reason, error, steps });
     if (!active()) return no('no_key', 'No AI key is saved on this phone.'); if (!text) return no('failed', 'Ask me something.'); if (offline()) return no('offline', 'No signal right now.');
     if (arr(x.images).length && !images.length) return no('failed', 'I could not read that picture. Try a normal photo or screenshot.');
-    const depth = x.depth && x.depth !== 'auto' ? x.depth : c.depth !== 'auto' ? c.depth : '', kind = kindOf(text, { voice: x.voice, depth }), order = rows(images.length ? 'picture' : kind, c);
+    const only = arr(x.only).concat(typeof x.only === 'string' ? x.only : []);
+    const depth = x.depth && x.depth !== 'auto' ? x.depth : c.depth !== 'auto' ? c.depth : '', kind = kindOf(text, { voice: x.voice, depth }), order = rows(images.length ? 'picture' : kind, c).filter((r) => !only.length || only.indexOf(r.p) >= 0);
     if (!order.length) return no('no_key', images.length ? 'I need a Gemini, Groq, OpenRouter or Anthropic key to see pictures.' : 'No AI key is saved on this phone.');
     const ctl = new AbortController(), ext = x.signal; if (ext) { if (ext.aborted) return no('stopped', 'Stopped.'); ext.addEventListener('abort', () => ctl.abort(), { once: true }); } running.add(ctl);
     const total = TM.total[kind] || TM.total.think, left = () => Math.max(1, total - (Date.now() - t0));
     const step = (s, page) => { const w = one(s, 120); if (!w || steps.indexOf(w) >= 0) return; steps.push(w); try { if (typeof x.onStep === 'function') x.onStep({ text: w, page: page || undefined }); } catch (_) { /* the page's own trouble */ } };
     try {
-      let core = null; try { core = typeof o.getCore === 'function' ? await Promise.race([o.getCore(text), new Promise((ok) => setTimeout(() => ok(null), 3000))]) : null; } catch (_) { core = null; }
+      let core = null; try { core = typeof o.getCore === 'function' && !x.bare ? await Promise.race([o.getCore(text), new Promise((ok) => setTimeout(() => ok(null), 3000))]) : null; } catch (_) { core = null; }
       const coreText = cutTo(typeof core === 'string' ? core : isObj(core) ? str(core.text, 9000) : '', CORE_TOKENS), coreFrom = isObj(core) ? str(core.from, 160) : '';
       const page = isObj(x.page) ? one(x.page.title || x.page.label || x.page.id, 80) : one(x.page, 80), when = et(now());
-      const sys = `${SYSTEM}\n\nNOW: ${when}, ${new Date(now()).toLocaleDateString('en-US', { timeZone: 'America/New_York', month: 'long', day: 'numeric', year: 'numeric' })}.${page ? ` He is looking at the page "${page}".` : ''}${x.voice ? ' This is spoken aloud: at most 2 short sentences, no symbols.' : ''}\n\nFACTS${coreFrom ? ` (${coreFrom})` : ''}:\n${coreText || 'none loaded; say so if he asks about his numbers.'}`;
+      let sys = `${SYSTEM}\n\nNOW: ${when}, ${new Date(now()).toLocaleDateString('en-US', { timeZone: 'America/New_York', month: 'long', day: 'numeric', year: 'numeric' })}.${page ? ` He is looking at the page "${page}".` : ''}${x.voice ? ' This is spoken aloud: at most 2 short sentences, no symbols.' : ''}\n\nFACTS${coreFrom ? ` (${coreFrom})` : ''}:\n${coreText || 'none loaded; say so if he asks about his numbers.'}`; if (x.bare) sys = `${SYSTEM}\n\nNOW: ${when}.`;
       const book = numberBook(); [coreText, text, SYSTEM.slice(SYSTEM.indexOf('Accounts:'))].forEach((s) => book.add(s));
       // the old turns, squeezed: the last few, his words and the answers' first lines
       let hist = ''; for (const h of arr(x.history).slice(-8).reverse()) { if (!isObj(h) || h.private) continue; const s = `${h.role === 'user' ? 'He' : 'You'}: ${one(h.text || h.content, h.role === 'user' ? 200 : 300)}\n`; if (tokens(hist + s) > HIST_TOKENS) break; hist = s + hist; } book.add(hist);
-      const T = [{ user: (hist ? `Before this:\n${hist}\nNow he asks: ` : '') + text, images }], tl = offer(text), about = HIS_RX.test(text) || HIS_RX.test(hist);
+      const T = [{ user: (hist ? `Before this:\n${hist}\nNow he asks: ` : '') + text, images }], tl = x.bare ? { defs: [], find: () => null } : offer(text), about = HIS_RX.test(text) || HIS_RX.test(hist);
       const shown = [], toolText = [], froms = [], seen = {}, failed = new Set(), made = { in: 0, out: 0, calls: 0, est: 0 }; let links = [], visual = null, opened = null, cur = null, tries = 0, why = '', priv = false, usedData = false, rounds = 0, fixed = false, declined = 0;
-      const strict = () => about || usedData, onWords = (s, done) => { try { if (typeof x.onWords === 'function') x.onWords({ text: s, done: !!done }); } catch (_) { /* the page's own trouble */ } };
+      const strict = () => about || usedData, onWords = (s, done) => { try { if (typeof x.onWords === 'function') x.onWords({ text: s, done: !!done, private: priv }); } catch (_) { /* the page's own trouble */ } };
       const finish = (t1, more) => {
         const body = safe([shown.join('\n'), t1].filter(Boolean).join('\n\n')).slice(0, 2600), pic = images.length ? 'Read from your picture by the AI, not from your files' : '';
         onWords(body, true);
@@ -567,7 +581,7 @@ export function createAgent(opts) {
           rep = await call(row, c.keys[row.p], req, est, ctl, { first: TM.first[kind] || TM.first.think, left }, (add) => {
             raw += add; if (shut) return; const s = whole(tidy(raw)); if (!s || s === sent) return;
             if (!images.length && book.bad(s, strict()).length) { shut = true; return; }                 // a number from nowhere: hold the words, the end decides
-            sent = s; onWords(safe([shown.join('\n'), s].filter(Boolean).join('\n\n')));
+            sent = s; onWords(safe([shown.join('\n'), honest(s)].filter(Boolean).join('\n\n')));
           });
           if (!rep.text.trim() && !rep.calls.length) throw fail(rep.cut ? 'big' : 'empty');
           made.calls++; if (rep.usage) { made.in += rep.usage.in; made.out += rep.usage.out; }
@@ -596,7 +610,7 @@ export function createAgent(opts) {
             const env = { ...(isObj(x.env) ? x.env : {}), question: text, page: x.page, now: now(), voice: !!x.voice, step };
             let r = null; try { r = await Promise.race([Promise.resolve().then(() => f.p.run(cl.name, a, env)), new Promise((ok) => setTimeout(() => ok({ result: { error: 'took too long' } }), Math.min(TM.tool, left())))]); } catch (_) { r = { result: { error: 'the tool failed' } }; }
             r = isObj(r) ? r : { result: { error: 'the tool failed' } }; const err = isObj(r.result) && r.result.error && !r.text;
-            if (!err) step(r.step || f.d.step || `Used ${one(f.d.title || cl.name).replace(/[_-]+/g, ' ')}`, r.page);
+            if (!err) (arr(r.steps).length ? arr(r.steps).slice(0, 4) : [r.step || f.d.step || `Used ${one(f.d.title || cl.name).replace(/[_-]+/g, ' ')}`]).forEach((s1) => step(isObj(s1) ? s1.text : s1, r.page));
             if (r.pending) { asks.push({ r, p: f.p }); return { result: { status: 'waiting for his yes' } }; }
             if (f.d.write && !err) return { result: r.result, text: r.text };
             if (r.from) froms.push(one(isObj(r.from) ? `${r.from.source || r.from.text || ''}${r.from.age ? ', ' + r.from.age : ''}` : r.from, 160)); if (Array.isArray(r.links)) links = links.concat(r.links.filter((l) => isObj(l) && l.href)); if (isObj(r.visual)) visual = r.visual; if (r.open) opened = { open: r.open, route: r.route };
@@ -608,8 +622,8 @@ export function createAgent(opts) {
           for (let i = 0; i < calls.length; i++) if (isW(calls[i])) got[i] = await runOne(calls[i]);
           if (ctl.signal.aborted) throw fail('stopped');
           if (asks.length) {
-            const list = asks.map((q) => commitOf(q.r, q.p)).filter(Boolean), words = asks.map((q) => str((isObj(q.r.pending) && q.r.pending.text) || q.r.text || 'Do this?', 1200));
-            pend = list.length ? { at: now(), list } : null; const q = words.join('\n'); return finish(q + (/\b(yes|no)\b/i.test(q) ? '' : ' Say yes or no.'), { pending: true, intent: list.length ? 'confirm' : 'memory_confirm' });
+            const own = asks.some((q) => ownYes(q.p)), list = asks.filter((q) => !ownYes(q.p)).map((q) => commitOf(q.r, q.p)).filter(Boolean), words = asks.map((q) => str((isObj(q.r.pending) && (q.r.pending.text || (!q.r.text && q.r.pending.summary))) || q.r.text || 'Do this?', 1200));
+            priv = priv || asks.some((q) => q.r.private); pend = list.length ? { at: now(), list } : null; const q = words.join('\n'); return finish(q + (/\b(yes|no)\b/i.test(q) ? '' : ' Say yes or no.'), { pending: true, intent: list.length || own ? 'confirm' : 'memory_confirm' });
           }
           const share = Math.max(500, Math.floor(RESULT_CHARS * 2.2 / Math.max(2, calls.length)));
           got.forEach((g, i) => { errors[i] = !!g.error; results[i] = g.hidden ? '[shown to him]' : g.error ? JSON.stringify({ error: g.error }) : short(JSON.stringify({ data: g.result == null ? {} : g.result }), Math.min(RESULT_CHARS, share)); });
@@ -617,13 +631,20 @@ export function createAgent(opts) {
         }
         const words = tidy(rep.text) + (rep.cut ? ' …' : ''); if (!words.trim()) { if (shown.length) return finish(''); failed.add(mk(row)); continue; }
         const bad = images.length ? [] : book.bad(words, strict());
-        if (!bad.length) return finish(words);
+        if (!bad.length) return finish(honest(words));
         if (!fixed) { fixed = true; step('Checked the numbers'); T.push({ fam: row.p, turn: rep.turn, text: words, note: `These numbers are not in the facts or a tool result: ${bad.slice(0, 8).join(', ')}. Write the answer again using only numbers you were given, or leave them out and say what is missing. Reply with the answer only.` }); continue; }
         return exact() || no('numbers', 'The AI used a number I could not check, so I left its answer out.');
       }
     } catch (e) {
       if (ctl.signal.aborted || (e && e.kind === 'stopped')) return no('stopped', 'Stopped.'); return no('failed', 'The AI could not answer just now.');
     } finally { running.delete(ctl); }
+  }
+  /** the companies that can read a picture with his keys (eyes.js names them before anything leaves) */
+  const seers = () => { const c = cfg(); return active() ? ORDER.picture.map((i) => MODELS[i].p).filter((p, i, a) => c.keys[p] && a.indexOf(p) === i) : []; };
+  /** eyes.js's model call: the pictures and its own question, to the companies his yes was for; no facts, no tools, no history */
+  async function look(v) {
+    const x = isObj(v) ? v : {}, r = await ask(str(x.prompt, 2000), { images: x.images, only: x.provider, bare: true, depth: 'think', signal: x.signal });
+    if (!r.ok) throw Object.assign(new Error(r.reason), { reason: r.reason, plain: r.error }); return { text: r.text, provider: r.provider };
   }
   // more calls than we run in one round: the ones left out leave the model's message too (every call needs its answer)
   function trimTurn(t, n, all) {
@@ -650,7 +671,7 @@ export function createAgent(opts) {
     }
     return { ok: false, provider: p, ms: Date.now() - t0, error: why };
   }
-  return { ask, stop, answer, status, testKey, fresh, cleanKey, keyOwner, get active() { return active(); }, get pending() { return !!waiting(); }, models: MODELS };
+  return { ask, look, seers, stop, answer, hold, drop: () => { pend = null; }, status, testKey, fresh, cleanKey, keyOwner, get active() { return active(); }, get pending() { return !!waiting(); }, models: MODELS };
 }
 
 /* ------------------------------------------------------------------------------------------------ the packs of the other lanes */

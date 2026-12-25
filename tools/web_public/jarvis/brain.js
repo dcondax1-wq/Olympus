@@ -2425,7 +2425,7 @@ export function createBrain(opts) {
     forgetKey(provider) { if (PROVIDERS[provider]) S.keys[provider] = ''; else for (const p of Object.keys(PROVIDERS)) S.keys[p] = ''; hop(); saveSmart(); return smartView(); },
     // for agent.js: the exact numbers in short, and what its tools may touch
     core: async () => { try { return compactFacts(view(await loadFacts())); } catch (_) { return null; } },
-    // a manual order, an arming or a size question: refused here in plain words, before any model hears it (null = not one)
+    // what these rules answer before any model hears it: "I traded both by hand" (kept, as always) and the skills' own refusals (null = neither)
     guard: async (text) => { try { const raw = String(text == null ? '' : text).slice(0, 600), q = norm(raw), V = view(await loadFacts()); const r = MANUAL_RX.test(q) ? manualTrade(q, V) : skills && typeof skills.guard === 'function' ? safeCall(() => skills.guard(raw)) : null; return r && r.text ? finish(r) : null; } catch (_) { return null; } },
     agentEnv: async () => { try { return toolEnv(view(await loadFacts())); } catch (_) { return null; } },
     idle: () => IDLE_LINE,
