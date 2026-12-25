@@ -8,7 +8,7 @@
   b. Chromium 390 x 844 (Node Playwright, 3D forced with ?fx=3d): Home (band at the top, 6 dashboards still on the first screen, toast once,
      not twice), Zenith (hero on Today, hidden on another route, back on Today), NQ (hero, no toast, no pillars data file read), the Pillars
      page (particle field behind the content and capped, lessons panel + SAMPLE, the soft tab change, a number change glows, the field
-     sleeps on a hidden tab), reduced motion = no field, Accounts (field behind the cards, taps reach the cards), the Brain's pillar sheet
+     sleeps on a hidden tab), reduced motion = no field, Accounts (no field: the gauges are its one effect; taps reach the cards), the Brain's pillar sheet
      with its lessons. PILLARS2_SHOTS=<dir> saves the shots. PH_NO_BROWSER=1 skips b.
     python -X utf8 -m tests.test_pillars_hero
 """
@@ -148,7 +148,9 @@ def browser():
     check("b. Pillars: the field keeps drawing on a visible tab", fr[1] > fr[0], fr)
     check("b. reduced motion: no particle field", (o.get("reduced") or {}).get("canvas") is False, o.get("reduced"))
     A = o.get("acc") or {}
-    check("b. Accounts: the particle field is behind the cards and a tap reaches the card", A.get("canvas") and A.get("z") == "-1" and A.get("hit") == "content", A)
+    # t-accounts 12-25: the field was removed on purpose (one signature effect per dashboard = the gauges, nothing moves behind text)
+    check("b. Accounts: no particle field behind the text, the gauges card is there, a tap reaches the card, 0 page errors",
+          A.get("canvas") is False and A.get("gauges") == 1 and A.get("hit") == "content" and o.get("accErrors") == [], (A, o.get("accErrors")))
     check("b. Strategy Brain: a pillar sheet (ATLAS; BLITZ hidden) has 'What the market taught us' and What's next",
           {"What the market taught us", "What's next"} <= set(o.get("brain") or []), o.get("brain"))
 
