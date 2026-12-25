@@ -7,8 +7,6 @@
   var mix = C.mix = function (a, b, f) { return a + (b - a) * f; };
   C.PRESS = 0.05;                       // bought minus sold, as a share of the volume, that counts as full pressure (fixed, no look-ahead)
 
-  C.MAXSTOP = 80;                       // points, second_model.json sr_nyreclaim max_stop
-
   /* price inside a minute: open, near extreme, far extreme, close. The four prices are recorded; only the glide between them is drawn */
   function inMinute(m, f) {
     var up = m[4] >= m[1], P = [m[1], up ? m[3] : m[2], up ? m[2] : m[3], m[4]], k = clamp(f, 0, 1) * 3, i = Math.min(2, Math.floor(k)), g = k - i;
@@ -65,28 +63,25 @@
 
   function atr(b) { var n = Math.min(14, b.length - 1), s = 0, i; for (i = b.length - n; i < b.length; i++) s += Math.max(b[i].h, b[i - 1].c) - Math.min(b[i].l, b[i - 1].c); return n > 0 ? s / n : 40; }
   C.atr = atr;
-  /** every plan as it stood at T: state, prices (exact once known, `est` before), how near price is (0..1), words */
-  C.plansAt = function (S, T, bars) {
-    var last = bars.length ? bars[bars.length - 1].c : S.last, A = atr(bars), out = [];
-    S.mock.forEach(function (m) {
-      if (T < m.tOn) return;
-      var lng = m.side === 'long', s = lng ? 1 : -1, p = { id: m.id, m: m, side: m.side, s: s, px: m.px, name: m.name, hist: m.hist, mins: m.mins, est: true, ready: true, swept: false };
-      var e = m.est[0]; m.est.forEach(function (q) { if (q[0] <= T) e = q; });
-      p.entry = e[1]; p.stop = e[2]; p.target = e[3]; p.ready = !!e[4];
-      p.near = 1 - ss(0.35 * A, 2.6 * A, Math.abs(last - m.px)); p.gap = Math.abs(last - m.px);
-      if (m.tSweep != null && T >= m.tSweep) {
-        p.swept = true; p.near = 1;
-        bars.forEach(function (b) { if (b.t + 300 > m.tSweep && (m.tBack == null || b.t < m.tBack)) { var x = lng ? b.l - 0.25 : b.h + 0.25; if (s * x < s * p.stop) p.stop = x; } });
-        p.target = Math.round((p.entry + 2 * (p.entry - p.stop)) * 4) / 4;
-      }
-      if (Math.abs(p.entry - p.stop) > C.MAXSTOP) { p.wide = true; p.ready = false; }   // its rule: no trade with a stop this wide
-      p.state = p.near > 0.5 && p.ready ? 'close' : 'waiting';
-      if (m.tIn != null && T >= m.tIn) { p.state = 'on'; p.est = false; p.ready = true; p.wide = false; p.entry = m.entry; p.stop = m.stop; p.target = m.target; p.tIn = m.tIn; p.near = 1; p.prog = clamp((last - m.entry) / (m.target - m.entry), -1, 1); }
-      if (T >= m.tEnd) { p.state = m.final; p.since = T - m.tEnd; p.tOut = m.tEnd; p.why = m.why; p.out = m.out; }
-      p.risk = 2 * (Math.abs(p.entry - p.stop) + 0.25) + 1.9; p.win = 2 * Math.abs(p.target - p.entry) - 1.9;   // one micro, $1.90 costs, 1 tick on the stop
-      out.push(p);
+  var cap = function (t) { return t.charAt(0).toUpperCase() + t.slice(1); };
+  /** every plan as the shared planner (planner_core.js) knew it at T: state, prices, how near price is (0..1) */
+  C.plansAt = function (S, T, bars, PL, next) {
+    var last = bars.length ? bars[bars.length - 1].c : S.last, A = atr(bars), off = S.off, L = next ? PL.next().mock : PL.day(S.day, T + off);
+    return (L || []).filter(function (m) { return m.entry != null && m.stop != null && m.target != null; }).map(function (m) {
+      var s = m.side === 'long' ? 1 : -1, p = { id: m.id, m: m, kind: m.kind, side: m.side, s: s, px: m.px, name: cap(m.level), hist: m.hist, est: m.about, swept: /swept|signal/.test(m.code), state: m.state, code: m.code, entry: m.entry, stop: m.stop, target: m.target, risk: m.risk, win: m.win, usd: m.usd, next: !!next };
+      p.ready = m.code !== 'deep' && m.code !== 'nogoal'; p.gap = Math.abs(last - m.px); p.near = Math.max(1 - ss(0.35 * A, 2.6 * A, p.gap), m.state === 'close' ? 0.7 : m.state === 'on' ? 1 : next ? 0.45 : 0);
+      var fb = bars[bars.length - 1]; if (!next && fb && fb.forming && /^sr\.(wait|near)$/.test(m.code) && s * ((s > 0 ? fb.l : fb.h) - m.px) < 0) { p.through = p.swept = true; p.near = 1; }   // inside the bar: price is through, the bar has not closed
+      if (m.tOn != null) p.tIn = m.tOn - 1 - off;
+      if (m.tEnd != null) { p.tOut = m.tEnd - off; p.since = T - p.tOut; }
+      return p;
     });
-    return out;
+  };
+  /** the moments of a day where something happens: [from, to, a trade?] */
+  C.moments = function (S, PL) {
+    return ((PL.doc.days[S.day] || {}).mock || []).filter(function (m) { return m.kind === 'sr' && m.steps.some(function (z) { return z.s === 'on' || z.c === 'sr.swept'; }); }).map(function (m) {
+      var g = function (f) { var z = m.steps.filter(f)[0]; return z ? z.t - S.off : null; }, on = g(function (z) { return z.s === 'on'; }), sw = g(function (z) { return z.c === 'sr.swept'; });
+      var lv = S.levels.filter(function (l) { return l.px === m.px && l.taken != null; })[0]; if (lv && (sw == null || lv.taken < sw)) sw = lv.taken;
+      return { id: m.id, tSweep: sw, tIn: on == null ? null : on - 1, tEnd: m.steps[m.steps.length - 1].t - S.off }; });
   };
   C.alive = function (p) { return p.state === 'waiting' || p.state === 'close' || p.state === 'on'; };
   /** how much a plan still shows (a finished one resolves, then goes) */
@@ -105,22 +100,11 @@
   C.px = function (x) { return x % 1 ? C.f2(x) : f0(x); };
   C.tick = function (x) { return Math.round(x * 4) / 4; };
   C.hm = function (t) { var m = Math.floor(t / 60) % 1440, h = Math.floor(m / 60); return (h % 12 || 12) + ':' + ('0' + m % 60).slice(-2) + (h < 12 ? ' AM' : ' PM'); };
-  C.histWords = function (h) { return !h ? 'No trade of this kind since 2021: no odds to show.' : h.n < 10 ? 'Only ' + h.n + ' trade' + (h.n > 1 ? 's' : '') + ' like this since ' + h.since + ': too few for odds.' : 'Won ' + h.won + ' of ' + h.n + ' since ' + h.since + ': ' + (h.avgR > 0.05 ? 'made money' : h.avgR < -0.05 ? 'lost money' : 'about break-even') + ' after costs.'; };
-  /** the plan in plain words: [headline, sentence] */
-  C.words = function (p) {
-    var L = p.s > 0, lv = C.px(p.px), buy = L ? 'buy' : 'sell', dips = L ? 'dips under ' : 'pushes over ', back = L ? 'above' : 'below', un = L ? 'under' : 'over';
-    var money = 'Risk ' + (p.est ? 'about ' : '') + '$' + f0(p.risk) + ', goal ' + (p.est ? 'about ' : '') + '$' + f0(p.win) + ' on one micro.';
-    if (p.state === 'on') return [p.name, 'NQ closed back ' + back + ' ' + lv + '. ATLAS would ' + buy + ' ' + C.px(p.entry) + '. ' + money];
-    if (p.state === 'won') return [p.name, 'Goal reached at ' + C.px(p.target) + '. This mock-up made $' + f0(p.win) + ' on one micro.'];
-    if (p.state === 'lost') return [p.name, 'Stop hit at ' + C.px(p.stop) + '. This mock-up lost $' + f0(p.risk) + ' on one micro.'];
-    if (p.state === 'cancelled') return [p.name, 'No trade here. ' + p.why + '.'];
-    if (p.wide) return [p.name, (p.swept ? 'NQ is ' + un + ' ' + lv + '. ' : 'ATLAS watches ' + lv + '. ') + 'The stop would be wider than its ' + C.MAXSTOP + ' point limit, so it would skip a trade here.'];
-    if (p.swept && !p.ready) return [p.name, 'NQ is ' + un + ' ' + lv + ', but no small swing was taken on the way. ATLAS would skip this one.'];
-    if (p.swept) return [p.name, 'NQ is ' + un + ' ' + lv + '. If a strong 5-minute bar closes back ' + back + ', ATLAS would ' + buy + ' near ' + f0(p.entry) + '. ' + money];
-    if (!p.ready) return [p.name, 'ATLAS watches ' + lv + '. Its rules first need a small swing ' + (L ? 'low just above' : 'high just below') + ' it.'];
-    return [p.name, 'If NQ ' + dips + lv + ' and closes back ' + back + ', ATLAS would ' + buy + ' near ' + f0(p.entry) + '. ' + money];
-  };
-  C.stateWord = function (p) { if (p.swept && !p.ready && C.alive(p)) return 'No trade'; return { waiting: 'Waiting', close: p.swept ? 'Swept' : 'Near', on: 'On', won: 'Won', lost: 'Lost', cancelled: 'No trade' }[p.state]; };
+  C.histWords = function (h) { return !h ? 'No past trades to count.' : h.n < 10 ? 'Only ' + h.n + ' past trades: too few for odds.' : 'Won ' + h.won + ' of ' + h.n + ' since ' + String(h.since).slice(0, 4) + ', ' + (Math.abs(h.avg) < 3 ? 'about break-even' : (h.avg > 0 ? '+$' : '-$') + f0(Math.abs(h.avg)) + ' a trade') + ' after costs.'; };
+  C.KIND = { sr: 'turn-back', macd: 'fading push', ema: 'pullback' };
+  /** [headline, sentence]: the planner's own words */
+  C.words = function (p) { return [p.name + ', ' + C.KIND[p.kind], p.through ? 'NQ just went ' + (p.s > 0 ? 'under ' : 'over ') + C.px(p.px) + '. ATLAS waits: only a 5-minute bar that closes back ' + (p.s > 0 ? 'above' : 'below') + ' it counts.' : p.m.when]; };
+  C.stateWord = function (p) { return p.next ? 'Next session' : !p.ready && C.alive(p) ? 'Skips' : { waiting: 'Waiting', close: p.swept ? 'Swept' : 'Near', on: 'On', won: 'Won', lost: 'Lost', cancelled: 'No trade' }[p.state]; };
 
   /* ---- view: x(t), y(p) in CSS px on the flat plane; lean() is the camera (0 = straight down = exact) */
   C.View = function () { this.W = 402; this.H = 874; this.tRef = 0; this.ax = 0; this.kx = 0.03; this.pRef = 0; this.yRef = 0; this.ky = 1; this.lean = 0; };

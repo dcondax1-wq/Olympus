@@ -33,6 +33,7 @@ input[type=range]::-moz-range-track{height:3px;border-radius:2px;background:rgba
 select{appearance:none;-webkit-appearance:none;padding:0 6px;text-align:center;max-width:70px}option{background:#0a0f18;color:#fff}
 #read{position:absolute;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 74px);padding:10px 12px;border-radius:14px;background:rgba(6,10,18,.9);box-shadow:0 0 0 1px var(--line);display:grid;grid-template-columns:repeat(4,auto);gap:5px 12px;font-size:14px;font-variant-numeric:tabular-nums;pointer-events:none;max-width:440px}
 #read[hidden]{display:none}#read span{color:var(--dim);font-size:13px;display:block}#read .w{grid-column:1/-1;color:#fff;font-weight:650}
+#read .n{grid-column:1/-1}
 #err{position:absolute;inset:auto 24px 45%;font-size:16px;text-align:center}
 @media(min-width:900px){#top{left:84px;right:24px;top:18px}.q b{font-size:34px}
 #foot{display:flex;align-items:flex-end;gap:48px;padding:0 28px 18px}#card{width:640px;height:100px;justify-content:flex-start;flex:none}#bar{flex:1;margin:0;gap:8px}#read{left:84px;top:84px}}

@@ -6,10 +6,8 @@ Out: ../data.js = window.RIVER_DATA {sessions: {day: chartdata shape + one-minut
   bars    data/NQ_5m.csv; bought / sold per 2-point price from the public order-flow strip of that day (nq/of_strip.json; older days:
           the same file as it was published that evening, given with --strips). No strip = bought / sold stay null, never guessed.
   vp      volume at price of a bar without a strip: its one-minute volume (data/NQ_1m.csv) spread over each minute's own range.
-  mock    ATLAS's level rule (second_model.json "sr_nyreclaim") through tools/second_sr.py itself. What a plan shows at a time uses only
-          bars closed by then. Before the sweep the entry and stop are not known yet: `est` = the level +/- the MEDIAN distance (in
-          average bar ranges) of all its earlier trades on that side; from the signal on, the rule's exact entry, stop and target.
-  hist    its earlier trades at that same level and side only (before the session), costs in: engine/costs.py fills + $1.90 a micro.
+  trades  ATLAS's level rule (second_model.json "sr_nyreclaim") through tools/second_sr.py itself. The mock-ups on the page come from lane
+          plan (plans.js + planner_core.js); this independent run of the engine's own code is only here so tests.js can compare the two.
 """
 import argparse, bisect, collections, datetime as dt, glob, json, os, sys
 from zoneinfo import ZoneInfo
@@ -23,7 +21,7 @@ from tools import retail_standalone as RS, second_sr as SR          # noqa: E402
 
 NY = ZoneInfo("America/New_York")
 DAYS = ["2026-12-04", "2026-12-08", "2026-12-22", "2026-12-23"]
-FIRST = "2026-12-22"
+FIRST = "2026-12-04"
 TICK = .25
 wall = lambda t: int(t) + int(dt.datetime.fromtimestamp(int(t), NY).utcoffset().total_seconds())
 f2 = lambda x: round(float(x), 2)
@@ -133,7 +131,7 @@ def main():
                     k0 = min(acc); row["vp"] = [k0, [round(acc.get(k, 0)) for k in range(k0, max(acc) + 1, 4)]]
                     prof.update({k: round(v) for k, v in acc.items()})
             bars.append(row)
-        rth = M[(M.time >= d["t"][a] + 15.5 * 3600)]
+        rth = M[(M.time >= d["t"][a] + 8 * 3600)]                         # from 2 AM: the first hour ATLAS can trade
         mins = [[wall(r.time), f2(r.open), f2(r.high), f2(r.low), f2(r.close), int(r.volume)] for r in rth.itertuples()]
         levels, mock, seen = [], [], {}
         flat_t = lambda i: int(d["t"][i])
@@ -200,15 +198,10 @@ def main():
         for m in sorted(mock, key=lambda m: (m["tIn"] is None, m["tOn"])):
             keep.setdefault((m["px"], m["side"]), m)
         mock = sorted(keep.values(), key=lambda m: m["tOn"])
-        pv, vv, vw = 0., 0., []
-        for r in mins:
-            q = (r[2] + r[3] + r[4]) / 3; pv += q * r[5]; vv += r[5]
-            if (r[0] // 60) % 5 == 4 and vv:
-                vw.append([r[0] + 60, f2(pv / vv)])
         out[day] = {"mode": "last", "asOf": bars[-1]["t"] + 300, "day": day, "tf": 5, "tick": .25, "words": f"Closed. {WD[dt.date.fromisoformat(day).weekday()]}'s session.",
-                    "bars": bars, "last": bars[-1]["c"], "levels": levels, "vwap": vw, "profile": sorted([k, v] for k, v in prof.items()), "mins": mins,
+                    "bars": bars, "last": bars[-1]["c"], "levels": levels, "open": wall(flat_t(i930)), "off": int(d["t"][a]) - wall(d["t"][a]), "profile": sorted([k, v] for k, v in prof.items()), "mins": mins,
                     "trades": [{"bot": "ATLAS", "side": m["side"], "tIn": m["tIn"], "in": m["entry"], "stop": m["stop"], "target": m["target"], "tOut": m["tEnd"], "out": m["out"], "r": m["r"]}
-                               for m in mock if m["tIn"]], "mock": mock}
+                               for m in mock if m["tIn"]]}
         print(day, "bars", len(bars), "flow", sum(1 for x in bars if x["cells"]), "minutes", len(mins), "plans", [(m["id"], m["final"], m.get("why"), m["hist"]) for m in mock])
         if trade:
             assert any(m["tIn"] for m in mock), day
