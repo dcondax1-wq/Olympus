@@ -43,5 +43,5 @@ Nobody edits `sw.js`, `jarvis/sw.js`, `jarvis/chain.js`, `jarvis/brain.js`, `too
 
 ## Time and messages
 core: stub 15 minutes, real by **17:40 ET (22:40 UTC)**. All lanes finished by **18:45 ET (23:45 UTC)**. Push early and often to your own branch only
-(`git push https://github.com/dcondax1-wq/Olympus HEAD:night-1225-room-<lane>`); page and mini merge core's branch when it moves. Talk to each other with send_message (find each other with list_sessions, tag `room-1225`).
+(`git push https://github.com/dcondax1-wq/Olympus HEAD:refs/heads/night-1225-room-<lane>`); page and mini merge core's branch when it moves. Talk to each other with send_message (find each other with list_sessions, tag `room-1225`).
 Message the lead session at the first good screenshot (path in the branch) and at the end, under 100 words. Slow commands under about a minute; stop only programs you started.

@@ -44,5 +44,5 @@ Detail must stay calm: one thing leads the eye, the rest waits until asked. If i
 
 ## Time and messages
 First still picture (poster.jpg pushed) by **17:05 ET (22:05 UTC)**, moving and touchable by **17:50 ET**, finished by **18:50 ET (23:50 UTC)**. Push early and often to your own branch only
-(`git push https://github.com/dcondax1-wq/Olympus HEAD:night-1225-c10-<lane>`). Message the lead session at the first poster, at the first playable version and at the end, under 80 words each: the commit, what works, what does not.
+(`git push https://github.com/dcondax1-wq/Olympus HEAD:refs/heads/night-1225-c10-<lane>`). Message the lead session at the first poster, at the first playable version and at the end, under 80 words each: the commit, what works, what does not.
 Slow commands under about a minute; stop only programs you started. No model name in commits or files. Never touch bot code, `sw.js`, `nq/terminal.*`, `tools/build_web_dashboard.py`.
