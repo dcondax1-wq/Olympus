@@ -269,11 +269,11 @@
     const base = String(feed.ntfy || 'https://ntfy.sh').replace(/\/+$/, '');
     if (!/^https:\/\//.test(base)) return [];
     const t = encodeURIComponent(feed.topic);
-    // day-archive 2026-11-20: then 3 h, then 12 h (a quiet PC's 'latest' is often only an ext part: its last real post, with its age)
+    // then 3 h, then 12 h (a quiet PC's 'latest' is often only an ext part)
     return [`${base}/${t}/json?poll=1&since=70m`, `${base}/${t}/json?poll=1&since=latest`, `${base}/${t}/json?poll=1&since=3h`, `${base}/${t}/json?poll=1&since=12h`];
   }
 
-  // ONE answer per page (night-feedsA 2026-11-18): 3-4 modules ask at load; they share one in-flight answer for SHARE_MS (own copies; a miss is never kept).
+  // ONE answer per page: modules share one in-flight answer for SHARE_MS (own copies; a miss is never kept).
   const SHARE_MS = 20000, SHARED = typeof window !== 'undefined' && typeof document !== 'undefined' ? new Map() : null;
   function shared(key, make) {
     if (!SHARED) return make();
@@ -287,7 +287,7 @@
   const absUrl = (u) => { try { return new URL(u, document.baseURI).href; } catch (e) { return String(u); } };
 
   // each caller in its own task (no long task of all re-draws)
-  // 12-25: a STOPPED bot posts its PAPER twin's money: swap it for the last REAL report (hqcore.js realPost), else blank; a running bot's post is untouched
+  // a STOPPED bot posts its PAPER twin's money: swap in the last REAL report (hqcore.js realPost), else blank
   const paperPost = (j) => isObj(j) && isObj(j.pc) && (j.pc.running === false || String(j.pc.adapter || '').toLowerCase() === 'paper');
   async function realMoney(j, feedUrl, f) {
     if (!paperPost(j) || j.last_report_t !== undefined) return j;
@@ -714,7 +714,7 @@
     if (age < FRESH_S && isObj(lite.pc_verdict)) nl.pc_verdict = lite.pc_verdict;
     if (isObj(lite.reporter)) nl.reporter = lite.reporter;
     if (isObj(lite.ar)) nl.ar = { ...lite.ar };
-    if (isObj(lite.ep)) nl.ep = { ...lite.ep };   // day-1222-f-truth: the entry pause (merge / entryPause)   // olyfx 2026-12-07: per account [on, armed]: the ONE armed field every screen counts
+    if (isObj(lite.ep)) nl.ep = { ...lite.ep };   // day-1222-f-truth: the entry pause (merge / entryPause)   // ar: per account [on, armed]
     return { ...home, live: nl, board: boardOver(home.board, lite, now) };
   }
 
