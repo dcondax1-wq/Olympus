@@ -2,12 +2,12 @@
 import glob, json
 import numpy as np, pandas as pd
 import lab, stats
-H = lab.HERE; J = json.load(open(f"{H}/results.json"))["rules"]; C = json.load(open(f"{H}/control.json")); T, ch = stats.load(); M = T[T["var"] == "main"]; rng = np.random.default_rng(7)
+H = lab.HERE; J = json.load(open(f"{H}/results.json"))["rules"]; C = json.load(open(f"{H}/control.json")); SB = json.load(open(f"{H}/sibling.json")); T, ch = stats.load(); M = T[T["var"] == "main"]; rng = np.random.default_rng(7)
 FAM = {"S06": "OFI", "D01": "OFI", "D12": "OFI", "S07": "BOOK", "S08": "BOOK", "S09": "BOOK", "S01": "DIVERGENCE", "S02": "ABSORPTION", "D02": "ABSORPTION", "S04": "EXHAUSTION", "D11": "EXHAUSTION", "S10": "LARGE", "D04": "LARGE",
        "S03": "CONFIRM", "S05": "CONFIRM", "D05": "CONFIRM", "D06": "CONFIRM", "D08": "CONFIRM", "D10": "CONFIRM", "D03": "TOXIC", "D07": "FADE", "S11": "TRAPPED", "D09": "VALUE"}
 rows = []; add = lambda i, f, p, n, e: rows.append((i, f, "" if p is None else round(p, 5), n, e))
 ct = pd.concat([pd.read_pickle(p) for p in glob.glob(f"{lab.MC}/ct/*.pkl")]); ct = ct[ct.twin.notna()]; ct["d"] = ct.g - ct.twin
-W = ["| rank | rule | family | trades US / all | R before | R after NQ-sized costs | R after real Binance fees | PF after | side p | flow adds over price twin, all sessions (95% range) | main session 2025-26: R before / after (trades) | class |", "|" + "---|" * 12]
+W = ["| rank | rule | family | trades US / all | R before | R after NQ-sized costs | R after real Binance fees | PF after | side p | flow against the same setup without flow, all sessions (95% range, p) | main session 2025-26: R before / after (trades) | class |", "|" + "---|" * 12]
 for r in J:
     s = r["id"]; b = s.rstrip("P"); x = M[(M.sid == b) & ((b != "D12") | (M.coin == "ETHUSDT"))]; P = r["primary"]
     add(f"{s}-primary-US-both", "m-crypto-primary", r["side"]["p"], P["n"], f"{P['g']:+.3f} R gross"); add(f"{s}-primary-US-both-time", "m-crypto-time-placebo", r["time"]["p"], P["n"], f"{P['net']:+.3f} R net")
@@ -15,9 +15,11 @@ for r in J:
     for (c, q), g in x.groupby(["coin", "sess"]): add(f"{s}-{c[:3]}-{q}", "m-crypto-repeat", stats.side_p(g, 2000, rng)["p"], len(g), f"{g.g.mean():+.3f} R gross")
     for v, g in r["neighbours"].items(): add(f"{s}-{v}", "m-crypto-sensitivity", None, g["n"], f"{g['net']:+.3f} R net")
     k = C[s]; add(f"{s}-price-twin", "m-crypto-posthoc-control", k["p"], k["n"], f"{k['adds']:+.3f} R added")
-    z = ct[(ct.sid == b) & ((b != "D12") | (ct.coin == "ETHUSDT"))]; se = stats.cl_se(z.d, z.day)                      # one calendar day = one unit, both coins and all sessions together
+    q = SB.get(b); sib = f"{q['A'][0]:+.3f} ({q['A'][1]:+.3f} to {q['A'][2]:+.3f}, {q['A'][3]:.3f})" if q else "not tested"
+    if q:
+        for m in ("A", "B", "A_US", "A_REP"): add(f"{s}-sibling-{m}", "m-crypto-sibling" if m in "AB" else "m-crypto-repeat", q[m][3], sum(q["n"]), f"{q[m][0]:+.3f} R added by flow")
     e = x[(x.sess == "US") & (x.year >= 2025)]
-    W.append(f"| {r['rank']} | {s} {r['name']} | {FAM[b]} | {P['n']} / {len(x)} | {P['g']:+.3f} | {P['net']:+.3f} | {P['g'] - r['fee_R_binance']:+.2f} | {P['pf']} | {r['side']['p']:.4f} | {z.d.mean():+.3f} ({z.d.mean() - 1.96 * se:+.3f} to {z.d.mean() + 1.96 * se:+.3f}) | "
+    W.append(f"| {r['rank']} | {s} {r['name']} | {FAM[b]} | {P['n']} / {len(x)} | {P['g']:+.3f} | {P['net']:+.3f} | {P['g'] - r['fee_R_binance']:+.2f} | {P['pf']} | {r['side']['p']:.4f} | {sib} | "
              + (f"{e.g.mean():+.3f} / {e.r.mean():+.3f} ({len(e)})" if len(e) else "no data") + f" | {r['class']} |")
 if any(r["id"] == "D12" for r in J): add("D12-reversed", "m-crypto-sensitivity", None, next(r for r in J if r["id"] == "D12")["reverse_ETH_leads_BTC"]["n"], "ETH leads BTC")
 pd.DataFrame(rows, columns=["test_id", "family", "p", "n", "effect"]).to_csv(f"{H}/tests.csv", index=False)
