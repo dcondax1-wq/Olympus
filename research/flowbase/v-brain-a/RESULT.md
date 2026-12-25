@@ -23,3 +23,4 @@ proportions, so it is nobody real. The brain is grown by our own code (`build/br
 Speed: the page's own code takes about 0.2 ms a frame. This machine has no graphics chip, so the 60 frames a second on an iPhone is NOT measured, only
 planned for: if a phone runs slower than 51 frames a second for two seconds, the page draws fewer pixels, then fewer points.
 Reduced motion: one still, finished picture; parts still open. One mirrored pair of neurons stands for one finding.
+At the start the person gathers out of dust around the finished brain (3.4 s). Check: `node build/check.cjs` (taps, back, opened as a file, no errors, no outside request).

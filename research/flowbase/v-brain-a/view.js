@@ -19,7 +19,7 @@ void bend(inout vec3 p,inout vec3 n){float w=smoothstep(-1.62,-.62,p.y),h=smooth
  p.y+=b*.016*(1.-.25*h);p.z+=b*.030*exp(-pow((p.y+2.0)/.55,2.))*step(0.,n.z+.2);p.x*=1.+b*.006*(1.-h);
  vec3 c=vec3(0,-.78,.05);mat3 m=rz(uPose.w*h)*rx(uPose.y*h);p=m*(p-c)+c;n=m*n;mat3 r=ry(uPose.x*mix(.26,1.,w));vec3 a=vec3(0,0,-.02);p=r*(p-a)+a;n=r*n;}
 float h1(float n){return fract(sin(n)*43758.5453);}
-float behind(float y){return mix(1.,.03,smoothstep(-.1,.45,cos(uPose.x))*smoothstep(.17,.0,y));}
+uniform float uShow;float behind(float y){return mix(1.,.03,smoothstep(.45,1.,uShow)*smoothstep(-.1,.45,cos(uPose.x))*smoothstep(.24,-.10,y));}
 float n3(vec3 x){vec3 p=floor(x),f=fract(x);f=f*f*(3.-2.*f);float n=p.x+p.y*57.+113.*p.z;return mix(mix(mix(h1(n),h1(n+1.),f.x),mix(h1(n+57.),h1(n+58.),f.x),f.y),mix(mix(h1(n+113.),h1(n+114.),f.x),mix(h1(n+170.),h1(n+171.),f.x),f.y),f.z);}
 vec3 fl(vec3 p){return vec3(n3(p),n3(p+vec3(3.7,0,9.2)),n3(p+vec3(8.3,2.9,0)))*2.-1.;}
 float lin(float d){float z=d*2.-1.;return ${(2 * NEAR * FAR).toFixed(3)}/(${(FAR + NEAR).toFixed(3)}-z*${(FAR - NEAR).toFixed(3)});}
@@ -28,11 +28,12 @@ float seen(sampler2D t,vec4 P,float a,float b){vec2 u=P.xy/P.w*.5+.5;float d=lin
 float put(vec4 P,float s){gl_Position=P;float c=abs(P.w-uFocus)*uBlur/P.w;float px=s*uPx/P.w;float q=sqrt(px*px+c*c);float g=max(q,1.5);gl_PointSize=min(g,64.);return (px*px)/(g*g);}
 `;
 const V_SKIN = `#version 300 es
-precision highp float;precision highp sampler2D;in vec3 p,d,n;in vec4 a;uniform float Q,DQ,uOpen,uThink,uShow;uniform vec3 uGaze,uEl,uEr;uniform sampler2D uD;out vec3 c;` + LIB + `
+precision highp float;precision highp sampler2D;in vec3 p,d,n;in vec4 a;uniform float Q,DQ,uOpen,uThink;uniform vec3 uGaze,uEl,uEr;uniform sampler2D uD;out vec3 c;` + LIB + `
 void main(){int k=int(a.z*255.+.5);float id=float(gl_VertexID),sd=h1(id*.731),cv=a.w*2.-1.;vec3 x=p*Q,x0=x,m=normalize(n);
  if(k>=3&&k<=5){vec3 e=x.x>0.?uEl:uEr;mat3 g=ry(uGaze.x)*rx(uGaze.y);x=g*(x-e)+e;m=g*m;}else x+=d*DQ*uClose;
  float low=smoothstep(-1.45,-2.7,x.y)+smoothstep(1.25,2.2,abs(x.x))*.8;float loose=step(.965,sd)*smoothstep(-.2,-.6,x.z)*step(-.9,x.y);vec3 w=low+loose>0.?fl(x*1.7+vec3(0,uT*.10,0)):vec3(0);x+=w*low*vec3(.20,.16,.20)*(.4+sd);x.y+=low*low*.10*sd;
  float t0=fract(uT*.028+sd*37.);x+=(m*.55+vec3(0,.12,-.25)+w*.22)*loose*t0*.8;
+ {float g=1.-uShow;if(g>.002){float a=g*g*(.9+sd*1.6);x+=(fl(x*1.3+sd*3.)*1.3+m*.4+vec3(0,-.6,0))*g*g*(.5+sd);x.xz*=mat2(cos(a),-sin(a),sin(a),cos(a));}}      // at the start: dust that gathers into the person
  bend(x,m);vec4 v=uV*vec4(x,1);vec4 P=uP*v;vec3 e=normalize(-v.xyz),q=mat3(uV)*m;float f=dot(q,e);
  bool ey=k>=3&&k<6;float vis=ey?seen(uD,P,.004,.016):seen(uD,P,.018,.050);
  float key=max(0.,dot(q,normalize(vec3(-.52,.50,.62)))),fill=max(0.,dot(q,normalize(vec3(.75,-.05,.35)))),back=pow(max(0.,dot(q,normalize(vec3(.86,.25,-.42)))),1.4),rim=pow(1.-clamp(f,0.,1.),3.2);
@@ -49,25 +50,25 @@ void main(){int k=int(a.z*255.+.5);float id=float(gl_VertexID),sd=h1(id*.731),cv
  col*=mix(1.,.10+.30*smoothstep(.9,.2,f),uOpen);col*=1.-smoothstep(uFocus*.62,uFocus*.40,P.w)*uOpen;col*=1.-.18*uThink*(1.-a.y);
  float en=put(P,s);c=col*en*1.20;}`;
 const V_BRAIN = `#version 300 es
-precision highp float;precision highp sampler2D;in vec3 p,n;in vec2 a;uniform float Q,uOpen,uThink,uSel,uShow;uniform float uG[12],uA[12];uniform vec3 uC0;uniform sampler2D uD;out vec3 c;` + LIB + `
+precision highp float;precision highp sampler2D;in vec3 p,n;in vec2 a;uniform float Q,uOpen,uThink,uSel;uniform float uG[12],uA[12];uniform vec3 uC0;uniform sampler2D uD;out vec3 c;` + LIB + `
 void main(){int k=int(a.y*255.+.5);float sd=h1(float(gl_VertexID)*.617),h=a.x;vec3 x=p*Q,m=normalize(n);float me=uSel<0.?1.:(abs(float(k)-uSel)<.5?1.:0.),op=uOpen*me*step(0.,uSel);
  float act=uA[k],g=uG[k];x+=m*op*(.012+.004*sin(uT*.9+sd*6.)*uCalm);
  bend(x,m);vec4 v=uV*vec4(x,1);vec4 P=uP*v;vec3 e=normalize(-v.xyz),q=mat3(uV)*m;float f=dot(q,e),vis=seen(uD,P,.016,.045+.05*op);
  float key=max(0.,dot(q,normalize(vec3(-.42,.62,.60)))),rim=pow(1.-clamp(f,0.,1.),2.4);
  float l=(.12+.95*pow(key,1.25)+.10*rim)*(.03+.97*h*h);
- vec3 lo=vec3(.26,.10,.88),mi=vec3(.56,.38,1.),hi=vec3(.90,.92,1.);float know=.62+.50*g;vec3 col=mix(lo,mi,smoothstep(.05,.45,l*know));col=mix(col,hi,smoothstep(.45,1.0,l*know));col*=l*know*1.75;
+ vec3 lo=vec3(.26,.10,.88),mi=vec3(.56,.38,1.),hi=vec3(.84,.84,1.);float know=.62+.50*g;vec3 col=mix(lo,mi,smoothstep(.05,.45,l*know));col=mix(col,hi,smoothstep(.45,1.0,l*know));col*=l*know*1.5;
  float wv=.5+.5*sin(uT*1.1-length(x-uC0)*7.+float(k));col+=vec3(.22,.55,1.)*h*act*(.55+.55*wv)*.85+vec3(.8,.9,1.)*h*h*act*.28;
  col+=vec3(.30,.18,.9)*h*g*.10*(1.+.5*sin(uT*.7+float(k)*2.)*uCalm);
  col*=mix(.050,1.,vis);col*=mix(behind(p.y*Q),1.,uOpen);col*=mix(1.,.11,uOpen*(1.-me));col*=1.+op*.10;col*=1.-.30*uThink*(1.-act);
  float s=.0056*(.72+.62*sd*sd*sd)*(1.-.18*op);col*=(.92+.14*sin(uT*1.7+sd*50.)*uCalm)*uShow;float en=put(P,s);c=col*en*1.10;}`;
 const V_NEU = `#version 300 es
-precision highp float;precision highp sampler2D;in vec3 p,n;in vec4 a;uniform float uOpen,uThink,uSel,uShow;uniform float uA[12];uniform sampler2D uD;out vec3 c;` + LIB + `
+precision highp float;precision highp sampler2D;in vec3 p,n;in vec4 a;uniform float uOpen,uThink,uSel;uniform float uA[12];uniform sampler2D uD;out vec3 c;` + LIB + `
 /* a: region, kind (0 in use, 1 known, 2 waiting, 3 dropped), seed, light */
 void main(){int k=int(a.x+.5);float me=uSel<0.?0.:(abs(a.x-uSel)<.5?1.:0.),op=uOpen*me;vec3 x=p,m=n;x+=m*(.012+op*(.030+.075*a.z));bend(x,m);vec4 v=uV*vec4(x,1);vec4 P=uP*v;float vis=seen(uD,P,.02,.09);
  float pu=.5+.5*sin(uT*1.6+a.z*6.283)*uCalm;vec3 col=a.y<.5?vec3(2.4,2.7,3.2):a.y<1.5?vec3(1.,1.,2.):a.y<2.5?vec3(.5,1.3,2.4)*(.25+1.0*pu):vec3(.50,.26,1.10);
  float s=(a.y<.5?.022:a.y<1.5?.016:a.y<2.5?.020:.013)*mix(1.,1.15,op)*a.w;col*=mix(.10,1.,vis)*mix(.55,.80,op)*mix(1.,.10,uOpen*(1.-me));col*=1.+1.4*uA[k];col*=mix(behind(p.y),1.,uOpen);float en=put(P,s);c=col*en*uShow;}`;
 const V_FIB = `#version 300 es
-precision highp float;precision highp sampler2D;in vec3 A,B,C;in vec4 a;uniform float uOpen,uThink,uSel,uShow;uniform vec4 uGo;uniform float uA[12];out vec3 c;` + LIB + `
+precision highp float;precision highp sampler2D;in vec3 A,B,C;in vec4 a;uniform float uOpen,uThink,uSel;uniform vec4 uGo;uniform float uA[12];out vec3 c;` + LIB + `
 /* a: t, seed, from, to. uGo: from, to, how far, how strong */
 void main(){float t=a.x,sp=.035+.03*a.y;t=fract(t+uT*sp*.35*uCalm);vec3 x=mix(mix(A,C,t),mix(C,B,t),t);x+=fl(x*5.+a.y*20.)*.018;float y0=x.y;vec3 m=vec3(0,0,1);bend(x,m);vec4 v=uV*vec4(x,1);vec4 P=uP*v;
  float ends=smoothstep(0.,.10,t)*smoothstep(1.,.90,t),pu=fract(t-uT*(.10+.07*a.y)*uCalm-a.y*7.);float sig=exp(-pow((pu-.5)*10.,2.))*step(.74,fract(a.y*13.7));
@@ -75,7 +76,7 @@ void main(){float t=a.x,sp=.035+.03*a.y;t=fract(t+uT*sp*.35*uCalm);vec3 x=mix(mi
  float tie=uSel<0.?0.:(abs(a.z-uSel)<.5||abs(a.w-uSel)<.5?1.:0.);
  vec3 col=vec3(.26,.15,.85)*.050+vec3(.25,.62,1.)*sig*.26+vec3(.42,.78,1.)*run*.62;col*=mix(1.,.25+.9*tie,uOpen);col*=ends*uShow*mix(behind(y0),1.,uOpen);float en=put(P,.0058+.0035*run+.003*sig);c=col*en;}`;
 const V_DUST = `#version 300 es
-precision highp float;in vec4 a;uniform float uShow;out vec3 c;` + LIB + `
+precision highp float;in vec4 a;out vec3 c;` + LIB + `
 void main(){vec3 x=a.xyz;x+=fl(x*.6+uT*.03)*.35;x.y=mod(x.y+uT*.012*(1.+a.w)+3.,6.)-3.;vec4 P=uP*uV*vec4(x,1);float en=put(P,.006+.006*a.w);c=vec3(.30,.26,.85)*(.10+.25*a.w)*en*uShow*smoothstep(.6,2.,P.w);}`;
 const F_PT = `#version 300 es
 precision mediump float;in vec3 c;out vec4 o;void main(){vec2 q=gl_PointCoord*2.-1.;float d=dot(q,q);if(d>1.)discard;o=vec4(c*exp(-d*2.4)*1.35,1);}`;
@@ -145,7 +146,7 @@ window.makeView = function (cv, data, opt) {
   /* ---- life */
   const S = { t: 40, yaw: .62, pitch: .02, wantYaw: .62, wantPitch: .02, vy: 0, vp: 0, gaze: [0, 0], close: still ? .17 : 0, wantClose: .17, open: 0, wantOpen: 0, sel: -1, think: 0, wantThink: 0, act: new Float32Array(12), wantAct: new Float32Array(12), go: [-9, -9, 0, 0], show: still ? 1 : 0, cam: null, touch: 0, idle: 9, blink: 3, blinkAt: 9, frames: 0, low: 0 };
   const base = () => { const asp = W / H, wide = asp > .8; const f = .42; const need = wide ? 3.15 : Math.max(2.02 / asp, 3.6), d = need / (2 * Math.tan(f / 2)); return { t: [0, wide ? -.32 : 1.30 - need * .5 + (opt.top || .30), 0], a: 0, e: wide ? .02 : .05, d, f }; };
-  function goal() { const b = base(); if (S.wantOpen < .5 || S.sel < 0) return b; const m = mid[S.sel], side = S.side, id = IDS[S.sel], n = [m.n[0] * side, m.n[1], m.n[2]], c = [m.c[0] * side, m.c[1], m.c[2]]; let a = Math.atan2(n[0], n[2]), e = clamp(Math.asin(clamp(n[1], -1, 1)), -.35, .75); if (id !== 'options' && Math.abs(a) < .5) a = .5 * side; const asp = W / H, d = clamp((m.far * 2 + .34) / Math.min(asp, .9) / (2 * Math.tan(b.f / 2)), 1.7, 4.4); const p = c; return { t: [p[0], p[1] - d * (asp < .8 ? .115 : .03), p[2]], a, e, d, f: b.f, x: asp < .8 ? 0 : d * .19 }; }
+  function goal() { const b = base(); if (S.wantOpen < .5 || S.sel < 0) return b; const m = mid[S.sel], side = S.side, id = IDS[S.sel], n = [m.n[0] * side, m.n[1], m.n[2]], c = [m.c[0] * side, m.c[1], m.c[2]]; const A = ({ memory: [1.42, -.16], news: [1.50, .02], levels: [1.95, .22] })[id]; let a = A ? A[0] * side : Math.atan2(n[0], n[2]), e = A ? A[1] : clamp(Math.asin(clamp(n[1], -1, 1)), -.35, .75); if (id !== 'options' && Math.abs(a) < .5) a = .5 * side; const asp = W / H, d = clamp((m.far * 2 + .34) / Math.min(asp, .9) / (2 * Math.tan(b.f / 2)), 1.7, 4.4); const p = c; return { t: [p[0], p[1] - d * (asp < .8 ? .115 : .03), p[2]], a, e, d, f: b.f, x: asp < .8 ? 0 : d * .19 }; }
   function bendJ(p) { let [x, y, z] = p; const b = S.breath || 0; y += b * .012; const c = [0, -.78, .05]; let Y = y - c[1], Z = z - c[2]; const s = Math.sin(S.pitch), k = Math.cos(S.pitch); y = Y * k - Z * s + c[1]; z = Y * s + Z * k + c[2] + .02; const s2 = Math.sin(S.yaw), k2 = Math.cos(S.yaw); return [x * k2 + z * s2, y, -x * s2 + z * k2 - .02]; }
   const nrmJ = (n) => { const s = Math.sin(S.pitch), k = Math.cos(S.pitch), y = n[1] * k - n[2] * s, z = n[1] * s + n[2] * k, s2 = Math.sin(S.yaw), k2 = Math.cos(S.yaw); return [n[0] * k2 + z * s2, y, -n[0] * s2 + z * k2]; };
   let VPm = null, Vm = null, eyeAt = [0, 0, 1];
@@ -153,13 +154,13 @@ window.makeView = function (cv, data, opt) {
     const k = (s) => still ? 1 : 1 - Math.exp(-dt * s); S.t += dt; S.idle += dt; S.breath = still ? .3 : Math.sin(S.t * 1.05) * .5 + .5;
     const free = S.wantOpen < .5; let y = S.wantYaw, p = S.wantPitch; if (free && !still) { const f = ease((S.idle - 1.5) / 5); y += Math.sin(S.t * .23) * .13 * f; p += Math.sin(S.t * .31 + 1) * .025 * f; } if (!free) { y = 0; p = 0; }
     if (still) { S.yaw = y; S.pitch = p; } else { const w = free ? 4.2 : 3.2; S.vy += ((y - S.yaw) * w * w - 2 * w * S.vy) * dt; S.vp += ((p - S.pitch) * w * w - 2 * w * S.vp) * dt; S.yaw += S.vy * dt; S.pitch += S.vp * dt; }
-    S.open = mix(S.open, S.wantOpen, k(3)); S.think = mix(S.think, S.wantThink, k(1.6)); S.show = mix(S.show, 1, k(1.1)); for (let i = 0; i < 12; i++) S.act[i] = mix(S.act[i], S.wantAct[i], k(S.wantAct[i] > S.act[i] ? 3.5 : .9));
+    S.open = mix(S.open, S.wantOpen, k(3)); S.think = mix(S.think, S.wantThink, k(1.6)); S.show = Math.min(1, S.show + (still ? 1 : dt / 3.4)); for (let i = 0; i < 12; i++) S.act[i] = mix(S.act[i], S.wantAct[i], k(S.wantAct[i] > S.act[i] ? 3.5 : .9));
     let c = S.wantThink > .5 ? 1 : S.wantClose; if (!still && S.wantThink < .5) { S.blinkAt -= dt; if (S.blinkAt < 0) { S.blink = 0; S.blinkAt = 4 + 4.5 * Math.random(); } } S.close = mix(S.close, c, k(2.2)); S.blink += dt; const bl = S.blink < .42 ? Math.sin(Math.PI * clamp(S.blink / .42)) ** 1.5 : 0; S.lid = Math.max(S.close, bl);
     const gx = clamp(S.wantYaw - S.yaw, -.3, .3) - S.yaw * .12, gy = clamp(S.wantPitch - S.pitch, -.2, .2); S.gaze[0] = mix(S.gaze[0], gx, k(9)); S.gaze[1] = mix(S.gaze[1], gy, k(9));
     const g = goal(), m = S.cam || (S.cam = { ...g, t: g.t.slice(), x: g.x || 0 }), q2 = k(2.5); for (let i = 0; i < 3; i++) m.t[i] = mix(m.t[i], g.t[i], q2); m.a = mix(m.a, g.a, q2); m.e = mix(m.e, g.e, q2); m.d = mix(m.d, g.d, q2); m.x = mix(m.x, g.x || 0, q2); m.f = g.f;
     const dir = [Math.sin(m.a) * Math.cos(m.e), Math.sin(m.e), Math.cos(m.a) * Math.cos(m.e)], rt = [Math.cos(m.a), 0, -Math.sin(m.a)], tg = [m.t[0] + rt[0] * m.x, m.t[1], m.t[2] + rt[2] * m.x]; eyeAt = [tg[0] + dir[0] * m.d, tg[1] + dir[1] * m.d, tg[2] + dir[2] * m.d]; Vm = look(eyeAt, tg); S.Pm = persp(m.f, W / H, NEAR, FAR); VPm = mul(S.Pm, Vm);
   }
-  function use(p) { gl.useProgram(p.p); const U = p.U, f1 = (k, v) => U[k] && gl.uniform1f(U[k], v); U.uV && gl.uniformMatrix4fv(U.uV, false, Vm); U.uP && gl.uniformMatrix4fv(U.uP, false, S.Pm); U.uPose && gl.uniform4f(U.uPose, S.yaw, S.pitch, S.breath, 0); f1('uT', still ? 40 : S.t); f1('uPx', H / (2 * Math.tan(S.cam.f / 2)) * 1.42); f1('uClose', S.lid); f1('uCalm', still ? 0 : 1); f1('uFocus', S.cam.d - mix(.45, .02, S.open)); f1('uBlur', H * mix(.0022, .010, S.open)); f1('Q', SH.q); f1('DQ', SH.dq); f1('uOpen', S.open); f1('uThink', S.think); f1('uSel', S.sel); f1('uShow', ease(S.show * 1.05)); U.uG && gl.uniform1fv(U.uG, glow); U.uA && gl.uniform1fv(U.uA, S.act); U.uGo && gl.uniform4fv(U.uGo, S.go); U.uGaze && gl.uniform3f(U.uGaze, S.gaze[0], S.gaze[1], 0); U.uEl && gl.uniform3fv(U.uEl, SH.eye[0]); U.uEr && gl.uniform3fv(U.uEr, SH.eye[1]); U.uC0 && gl.uniform3fv(U.uC0, C0); return p; }
+  function use(p) { gl.useProgram(p.p); const U = p.U, f1 = (k, v) => U[k] && gl.uniform1f(U[k], v); U.uV && gl.uniformMatrix4fv(U.uV, false, Vm); U.uP && gl.uniformMatrix4fv(U.uP, false, S.Pm); U.uPose && gl.uniform4f(U.uPose, S.yaw, S.pitch, S.breath, 0); f1('uT', still ? 40 : S.t); f1('uPx', H / (2 * Math.tan(S.cam.f / 2)) * 1.42); f1('uClose', S.lid); f1('uCalm', still ? 0 : 1); f1('uFocus', S.cam.d - mix(.45, .02, S.open)); f1('uBlur', H * mix(.0022, .010, S.open)); f1('Q', SH.q); f1('DQ', SH.dq); f1('uOpen', S.open); f1('uThink', S.think); f1('uSel', S.sel); f1('uShow', ease(S.show)); U.uG && gl.uniform1fv(U.uG, glow); U.uA && gl.uniform1fv(U.uA, S.act); U.uGo && gl.uniform4fv(U.uGo, S.go); U.uGaze && gl.uniform3f(U.uGaze, S.gaze[0], S.gaze[1], 0); U.uEl && gl.uniform3fv(U.uEl, SH.eye[0]); U.uEr && gl.uniform3fv(U.uEr, SH.eye[1]); U.uC0 && gl.uniform3fv(U.uC0, C0); return p; }
   const bind = (t, u, loc) => { gl.activeTexture(gl.TEXTURE0 + u); gl.bindTexture(gl.TEXTURE_2D, t.x); gl.uniform1i(loc, u); };
   function draw() {
     gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); use(P.mesh); for (const [t, g] of [[T.dh, gHead], [T.db, gCore]]) { gl.bindFramebuffer(gl.FRAMEBUFFER, t.f); gl.viewport(0, 0, t.w, t.h); gl.clear(gl.DEPTH_BUFFER_BIT); gl.bindVertexArray(g.v); gl.uniform1f(P.mesh.U.uClose, g === gHead ? S.lid : 0); gl.drawElements(gl.TRIANGLES, g.n, gl.UNSIGNED_SHORT, 0); }
@@ -174,7 +175,7 @@ window.makeView = function (cv, data, opt) {
   /** a place in the head -> where it is on the page (css px), and how much it faces us */
   function proj(p, n) { const x = bendJ(p), w = VPm[3] * x[0] + VPm[7] * x[1] + VPm[11] * x[2] + VPm[15], b = cv.getBoundingClientRect(); const u = (VPm[0] * x[0] + VPm[4] * x[1] + VPm[8] * x[2] + VPm[12]) / w, v = (VPm[1] * x[0] + VPm[5] * x[1] + VPm[9] * x[2] + VPm[13]) / w; return [(u * .5 + .5) * b.width, (.5 - v * .5) * b.height, w, n ? dot(nrmJ(n), nor(sub(eyeAt, x))) : 1]; }
   /** which region is under the finger (-1: none) */
-  function pick(px, py) { let best = -1, bw = 1e9; for (let i = 0; i < NB; i += 3) { const s = proj(bpos(i), bnor(i)); if (s[3] < .05) continue; const d = Math.hypot(s[0] - px, s[1] - py); if (d < 13) { const w = s[2] + d * .012; if (w < bw) { bw = w; best = ba[i * 2 + 1]; } } } return best; }
+  function pick(px, py) { let best = -1, bw = 1e9; const face = Math.cos(S.yaw) > .3; for (let i = 0; i < NB; i += 3) { if (face && bp[i * 3 + 1] * q < .04) continue; const s = proj(bpos(i), bnor(i)); if (s[3] < .05) continue; const d = Math.hypot(s[0] - px, s[1] - py); if (d < 13) { const w = s[2] + d * .025; if (w < bw) { bw = w; best = ba[i * 2 + 1]; } } } return best; }
   return { S, IDS, ORDER, mid, know: glow, counts: { skin: NS, brain: NB, fibres: NF, neurons: NN, dust: ND, total: NS + NB + NF + NN + ND }, size, step, draw, proj, pick, gl, setScale(s) { scale = s; W = 0; size(); }, get scale() { return scale; }, px: () => [W, H],
     open(k, side) { S.sel = k; S.side = side || (S.yaw > 0 ? -1 : 1); S.wantOpen = 1; }, close() { S.wantOpen = 0; } };
 };
