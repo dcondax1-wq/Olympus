@@ -2,7 +2,7 @@
 
 Built by `python -X utf8 research/flowbase/tools/build.py` from the lanes of the 2026-12-25 study. Do not edit by hand.
 
-**274 claims:** 0 proven, 78 likely, 108 ideas, 88 tested and false. 13 corrected by the skeptic.
+**275 claims:** 0 proven, 79 likely, 108 ideas, 88 tested and false. 13 corrected by the skeptic.
 
 How to read a grade: **proven** = held up on NQ on days it had not seen. **Likely** = strong public evidence, years of other markets, or our own measurement, but not a proven NQ edge. **Idea** = plausible, not shown. **False** = the sentence was tested and is wrong. Numbers from stocks, crypto or China teach method; they are never an NQ result. Effect sizes quoted from papers are order of magnitude until lane k-papers has checked them.
 
@@ -20,7 +20,7 @@ Luck check over the whole study: 55 tests run, 3 still stand at 5% after correct
 | Size and rules | 25 | 0 | 8 | 12 | 5 | 1 |
 | The mind | 36 | 0 | 15 | 13 | 8 | 1 |
 | News | 7 | 0 | 1 | 2 | 4 | 0 |
-| The data | 11 | 0 | 9 | 2 | 0 | 2 |
+| The data | 12 | 0 | 10 | 2 | 0 | 2 |
 | The memory | 17 | 0 | 5 | 0 | 12 | 2 |
 
 ## 1. The tape
@@ -346,6 +346,7 @@ What we have, what we miss, where to get it.
 | claim | grade | market, sample | number | what we do | $ | from |
 |---|---|---|---|---|---|---|
 | Free daily S&P dealer gamma since 2011 is already in the repo and updates itself | likely, we use it | ES | one number a day after the close; file opened 2026-12-25 | Enough for a day label; nothing to buy | $0 | k-options-39, [source](https://squeezemetrics.com/monitor/static/DIX.csv) |
+| The free NQ order-level day is complete and correct | likely, we use it | NQ, n 323,103 | 99.96% of trades at the rebuilt best price; 276 of 276 own bars same high and low (one day 2026-08-24) | Safe to use for d-fills and any later book study |  | d-nqbook-37, `huggingface.co/datasets/ticksstart/cme-nq-futures-order-book-mbo-1-day` |
 | We have 91 real NQ flow sessions and every one is already used | likely, we use it | NQ, n 91 | 2026-07-23 to 11-26 | They can suggest, never prove |  | library-115, `research/day-1215-flow/RESULT.md` |
 | The flow file in the main branch holds 43 full US sessions, not all 91 | likely, we use it | NQ, n 43 | 43 full sessions; the rest sit on branch of-days | Load both before you quote a sample size |  | library-128, `research/flowbase/SKEPTIC.md` |
 | No NQ order flow before November 2025 exists on our side | likely, we use it | NQ | PC ticks start Nov 2025 | No order flow rule can be checked on 2021-25 |  | library-116, `research/foundry/orderflow/RESULT.md` |
@@ -401,4 +402,4 @@ What was tested before, so it is not tested twice.
 
 ## Lanes in this build
 
-d-nqbook (36), k-ai (36), k-options (41), k-pros (32), library (129)
+d-nqbook (37), k-ai (36), k-options (41), k-pros (32), library (129)

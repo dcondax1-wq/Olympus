@@ -1,21 +1,21 @@
 {
  "asof": "2026-12-25",
  "stats": {
-  "claims": 274,
+  "claims": 275,
   "grades": {
    "A": 0,
-   "B": 78,
+   "B": 79,
    "C": 108,
    "D": 88
   },
   "status": {
-   "kept": 64,
+   "kept": 65,
    "rejected": 99,
    "waiting": 37,
    "known": 74
   },
   "lanes": {
-   "d-nqbook": 36,
+   "d-nqbook": 37,
    "k-ai": 36,
    "k-options": 41,
    "k-pros": 32,
@@ -178,6 +178,21 @@
    "so_what": "A person or a 1-second bot cannot react to single orders in the book",
    "money": null,
    "source": "research/flowbase/d-nqbook/RESULT.md",
+   "asof": "2026-12-25",
+   "lane": "d-nqbook"
+  },
+  {
+   "id": "d-nqbook-37",
+   "region": "data",
+   "claim": "The free NQ order-level day is complete and correct",
+   "grade": "B",
+   "status": "kept",
+   "market": "NQ",
+   "n": 323103,
+   "effect": "99.96% of trades at the rebuilt best price; 276 of 276 own bars same high and low (one day 2026-08-24)",
+   "so_what": "Safe to use for d-fills and any later book study",
+   "money": null,
+   "source": "huggingface.co/datasets/ticksstart/cme-nq-futures-order-book-mbo-1-day",
    "asof": "2026-12-25",
    "lane": "d-nqbook"
   },
