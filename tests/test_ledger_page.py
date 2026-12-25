@@ -257,7 +257,7 @@ def make_site(tmp, home=False, mode="x"):
     for d in ("jarvis", "olympus"):
         shutil.copytree(os.path.join(WEB, d), os.path.join(site, d))
     os.makedirs(os.path.join(site, "renaissance"), exist_ok=True)
-    for f in ("theme.js", "chrome.js", "chrome.css"):   # the light / dark switch and the new frame (owner 12-18)
+    for f in ("theme.js", "feel.js", "chrome.js", "chrome.css"):   # the light / dark switch and the new frame (owner 12-18)
         shutil.copy(os.path.join(WEB, "renaissance", f), os.path.join(site, "renaissance", f))
     if home:
         with open(os.path.join(site, "home.json"), "w", encoding="utf-8") as fh:
@@ -598,7 +598,7 @@ def part_roadmap_browser(rm):
         for d in ("jarvis", "olympus"):
             shutil.copytree(os.path.join(WEB, d), os.path.join(site, d))
         os.makedirs(os.path.join(site, "renaissance"), exist_ok=True)
-        for f in ("theme.js", "chrome.js", "chrome.css"):   # the light / dark switch and the new frame (owner 12-18)
+        for f in ("theme.js", "feel.js", "chrome.js", "chrome.css"):   # the light / dark switch and the new frame (owner 12-18)
             shutil.copy(os.path.join(WEB, "renaissance", f), os.path.join(site, "renaissance", f))
         if with_plan:
             os.makedirs(os.path.join(site, "plutus"))
