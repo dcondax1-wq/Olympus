@@ -77,6 +77,7 @@ AREAS["jarvis"].append("jarvis_hud")      # night-jarvis 2026-12-13: the HUD (co
 AREAS["jarvis"].append("jarvis_30")   # team wave 12-25 (t-jarvis): 30 likely questions answered while the PC is off
 AREAS["jarvis"].append("jarvis_answers")  # night-jarvis 2026-12-13: the 189-question bank (both pages, the exact number + an Open <page> link, >= 95%)
 AREAS["olympus"].append("pulse")         # day-arenas 2026-11-20: the shared prop-trader cards in the main apps (olympus/pulse.js), CLS 0, light + dark
+AREAS["olympus"].append("button_robot")  # team 1225: the robot that taps every control (tools/button_robot.py)
 AREAS["olympus"].append("no_greek_theme")  # day-skin-shell 2026-12-15: no Greek serif / ornaments / purple on the owner's pages (static, seconds)
 AREAS["olympus"].append("entry_pause_view")  # day-1222-f-truth: the owner's entry pause on every page (pc_feed.js ep, bot light, Live, Accounts)
 AREAS["nq"].append("entry_pause_view")
