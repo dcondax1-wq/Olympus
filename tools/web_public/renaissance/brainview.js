@@ -610,13 +610,13 @@ function project(i, out) {
 function measure() {
   for (const h of HUBS) {
     const name = shortName(h), tag = gm(D.gkey[h]).w;
-    octx.font = `700 10px ${MONO}`; const nw = octx.measureText(name).width;
-    octx.font = `500 8px ${MONO}`; const tw = octx.measureText(tag).width;
+    octx.font = `600 13px ${MONO}`; const nw = octx.measureText(name).width;
+    octx.font = `500 13px ${MONO}`; const tw = octx.measureText(tag).width;
     LB.set(h, { name, tag, nw, tw, w: Math.max(nw + 6, tw + 10), ox: 0, oy: 0, side: 1, a: 0, k: -1, init: false });
   }
 }
 const overl = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
-function labelBox(ax, ay, side, w) { return side > 0 ? [ax - 1, ay - 13, ax + w + 1, ay + 17] : [ax - w - 1, ay - 13, ax + 1, ay + 17]; }
+function labelBox(ax, ay, side, w) { return side > 0 ? [ax - 1, ay - 17, ax + w + 1, ay + 23] : [ax - w - 1, ay - 17, ax + 1, ay + 23]; }
 let UIR = { list: [0, 0, 0, 0], card: [0, 0, 0, 0] };
 function uiRects() {                                 // read once a frame (never inside the label loop: no layout thrash)
   const l = el.list.getBoundingClientRect(), c = el.card.getBoundingClientRect(), ty = (x) => { const m = /translateY\(([-\d.]+)px\)/.exec(x.style.transform || ''); return m ? +m[1] : 0; };
@@ -696,10 +696,10 @@ function layoutLabels(dt, st) {
     if (pick !== EV.i) {
       EV.i = pick; EV.a = 0; EV.init = false; EV.k = -1;
       if (pick >= 0) {
-        EV.l1 = `NEW ${gm(D.gkey[pick]).w.toUpperCase()} · ${md(D.date[pick]).toUpperCase()}`;
-        const nm = fullName(pick); EV.l2 = nm.length > 30 ? nm.slice(0, 29).trimEnd() + '…' : nm;
-        octx.font = `600 7.5px ${MONO}`; const w1 = octx.measureText(EV.l1).width;
-        octx.font = `700 9px ${MONO}`; const w2 = octx.measureText(EV.l2).width;
+        EV.l1 = `New ${gm(D.gkey[pick]).w.toLowerCase()} · ${md(D.date[pick])}`;
+        const nm = fullName(pick); EV.l2 = nm.length > 24 ? nm.slice(0, 23).trimEnd() + '…' : nm;
+        octx.font = `600 13px ${MONO}`; const w1 = octx.measureText(EV.l1).width;
+        octx.font = `600 13px ${MONO}`; const w2 = octx.measureText(EV.l2).width;
         EV.w = Math.ceil(Math.max(w1, w2)) + 30;
       }
     }
@@ -745,12 +745,12 @@ function layoutLabels(dt, st) {
     for (const e of extra) {
       if (n >= 14) break;
       const name = e.big ? shortName(e.i) : shortName(e.i);
-      octx.font = e.big ? `700 10px ${MONO}` : `500 8.5px ${MONO}`;
+      octx.font = e.big ? `600 13px ${MONO}` : `500 13px ${MONO}`;
       const w = octx.measureText(name).width + 4;
       const opts = e.big ? [[1, 24, -24], [-1, -24, -24], [1, 24, 26], [-1, -24, 26]] : [[1, 6, -4], [-1, -6, -4], [1, 6, 10], [-1, -6, 10]];
       for (const [side, dx, dy] of opts) {
         const x = e.p.x + dx, y = e.p.y + dy;
-        const box = e.big ? labelBox(x, y, side, w + 8) : (side > 0 ? [x, y - 9, x + w, y + 3] : [x - w, y - 9, x, y + 3]);
+        const box = e.big ? labelBox(x, y, side, w + 8) : (side > 0 ? [x, y - 13, x + w, y + 4] : [x - w, y - 13, x, y + 4]);
         if (box[0] < 4 || box[2] > VW - 4 || box[1] < FRAME.top + 2 || box[3] > VH - 4) continue;
         if (blocks.some((b) => overl(box, b))) continue;
         blocks.push(box); NB.push({ i: e.i, x, y, side, name, w, big: !!e.big, p: e.p }); n++; break;
@@ -760,7 +760,7 @@ function layoutLabels(dt, st) {
 }
 let NB = [];
 const EV = { i: -1, a: 0, ox: 0, oy: 0, side: 1, k: -1, init: false, vis: false, w: 120, l1: '', l2: '', p: null };
-function evBox(ax, ay, side, w) { return side > 0 ? [ax, ay - 15, ax + w, ay + 15] : [ax - w, ay - 15, ax, ay + 15]; }
+function evBox(ax, ay, side, w) { return side > 0 ? [ax, ay - 21, ax + w, ay + 21] : [ax - w, ay - 21, ax, ay + 21]; }
 function iconPath(k) { if (!ICONS[k]) { try { ICONS[k] = new Path2D(gm(k).i); } catch (e) { ICONS[k] = null; } } return ICONS[k]; }
 // a glyph (ring + icon + its glow) is drawn once per group and size into a small sprite: per frame only drawImage (cheap on Safari)
 const GLYPHS = new Map();
@@ -790,16 +790,15 @@ function drawCallout(c, p, ox, oy, side, name, tag, w, nw, a, col, big) {
   c.globalAlpha = a;
   c.strokeStyle = 'rgba(232,226,244,.78)'; c.lineWidth = 1; c.lineJoin = 'miter';
   c.beginPath(); c.moveTo(sx, sy); c.lineTo(ax, ay); c.lineTo(ax + side * w, ay); c.stroke();
-  c.fillStyle = '#fff'; c.font = `700 ${big ? 10.5 : 10}px ${MONO}`; c.textBaseline = 'alphabetic';
+  c.fillStyle = '#fff'; c.font = `600 13px ${MONO}`; c.textBaseline = 'alphabetic';
   c.textAlign = side > 0 ? 'left' : 'right';
   c.strokeStyle = 'rgba(0,0,0,.8)'; c.lineWidth = 3; c.lineJoin = 'round';
   c.strokeText(name, ax + side * 2, ay - 3.5); c.fillText(name, ax + side * 2, ay - 3.5);
   if (tag) {
-    c.font = `500 8px ${MONO}`; const tw = c.measureText(tag).width + 7;
+    c.font = `500 13px ${MONO}`; const tw = c.measureText(tag).width + 7;
     const bx = side > 0 ? ax + 1 : ax - 1 - tw;
-    c.fillStyle = 'rgba(0,0,0,.55)'; c.fillRect(bx, ay + 3, tw, 12);
-    c.strokeStyle = 'rgba(232,226,244,.6)'; c.lineWidth = 1; c.strokeRect(bx + 0.5, ay + 3.5, tw - 1, 11);
-    c.fillStyle = col; c.textAlign = 'left'; c.fillText(tag, bx + 3.5, ay + 12);
+    c.fillStyle = 'rgba(0,0,0,.55)'; c.fillRect(bx, ay + 3, tw, 18);
+        c.fillStyle = col; c.textAlign = 'left'; c.fillText(tag, bx + 3.5, ay + 17);
   }
 }
 function drawOverlay(st) {
@@ -832,8 +831,8 @@ function drawOverlay(st) {
     const ip = iconPath(D.gkey[EV.i]);
     if (ip) { const sc = 11 / 24; c.save(); c.translate(b[0] + 7, b[1] + 9.5); c.scale(sc, sc); c.strokeStyle = col; c.lineWidth = 1.6 / sc; c.lineCap = 'round'; c.lineJoin = 'round'; c.stroke(ip); c.restore(); }
     c.textAlign = 'left'; c.textBaseline = 'alphabetic';
-    c.font = `600 7.5px ${MONO}`; c.fillStyle = col; c.fillText(EV.l1, b[0] + 24, b[1] + 12);
-    c.font = `700 9px ${MONO}`; c.fillStyle = '#fff'; c.fillText(EV.l2, b[0] + 24, b[1] + 24);
+    c.font = `600 13px ${MONO}`; c.fillStyle = col; c.fillText(EV.l1, b[0] + 24, b[1] + 17);
+    c.font = `600 13px ${MONO}`; c.fillStyle = '#fff'; c.fillText(EV.l2, b[0] + 24, b[1] + 34);
   }
   // the picked note's neighbours
   for (const n of NB) {
@@ -843,7 +842,7 @@ function drawOverlay(st) {
       continue;
     }
     c.globalAlpha = 0.85 * st.selA * (1 - 0.5 * n.p.dd);
-    c.font = `500 8.5px ${MONO}`; c.textAlign = n.side > 0 ? 'left' : 'right'; c.textBaseline = 'alphabetic';
+    c.font = `500 13px ${MONO}`; c.textAlign = n.side > 0 ? 'left' : 'right'; c.textBaseline = 'alphabetic';
     c.fillStyle = '#e9e4f4'; c.fillText(n.name, n.x, n.y);
   }
   // a slow ring around the picked note
@@ -876,7 +875,7 @@ function buildList() {
   const f = el.foot; f.replaceChildren();
   const B = (t) => { const x = document.createElement('b'); x.textContent = t; return x; };
   f.append(B(fmt(D.N)), ' notes. Each one is real. ', B(fmt(D.E)), ' links. Bigger dot = more links.');
-  el.sub.textContent = `ZEUS Brain vault${D.asof ? ' · as of ' + fmtDate(D.asof).replace(/, \d{4}$/, '') : ''}`;
+  el.sub.textContent = D.asof ? 'As of ' + fmtDate(D.asof).replace(/, \d{4}$/, '') : 'ZEUS Brain vault';
 }
 function listCounts(grow) {
   const done = grow >= 1 + SOFT * 0.5;

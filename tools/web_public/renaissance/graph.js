@@ -365,7 +365,7 @@ function makeGL() {
       }
       r.render(GL.scene, GL.cam);
       if (GL.bloom) {
-        GL.quad.material = GL.add; GL.add.uniforms.tSrc.value = GL.rtA.texture; GL.add.uniforms.uK.value = S.bloomK;
+        GL.quad.material = GL.add; GL.add.uniforms.tSrc.value = GL.rtA.texture; GL.add.uniforms.uK.value = S.bloomK * (isPhone() ? clamp(0.55 + 0.25 * (zf - 1), 0.5, 1) : 1);
         r.autoClear = false; r.render(GL.qscene, GL.cam); r.autoClear = true;
       }
     },
@@ -385,7 +385,9 @@ function makeGL() {
 }
 function edgeGain(zf) {
   const d = S.dpr >= 2.5 ? 1.3 : S.dpr >= 1.5 ? 1.15 : 0.95;
-  return d * clamp(0.82 + 0.22 * Math.log2(Math.max(zf, 0.5)), 0.7, 1.6);
+  // a phone squeezes all the links into 400 px: dimmer at fit (or the middle burns out white), full light by 3x zoom
+  const sq = isPhone() ? clamp(0.55 + 0.25 * (zf - 1), 0.5, 1) : 1;
+  return d * sq * clamp(0.82 + 0.22 * Math.log2(Math.max(zf, 0.5)), 0.7, 1.6);
 }
 
 // ------------------------------------------------------------------------------------------------ Canvas 2D fallback (no WebGL)
@@ -546,7 +548,7 @@ function frame(now) {
 const LW = new Map();
 const FONT = ' -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif';
 // tiny and thin like the reference ([3] = the picked note); the phone a size smaller, it is the more crowded screen
-const FONT_PX = { desk: [9, 8, 7.5, 11.5], phone: [8.5, 7.5, 7.5, 11] };
+const FONT_PX = { desk: [9, 8, 7.5, 11.5], phone: [13, 13, 13, 14] };
 const fontOf = (t, phone) => `${t === 3 ? 600 : t === 0 ? 500 : 400} ${(phone ? FONT_PX.phone : FONT_PX.desk)[t]}px` + FONT;
 function tier(i) { const d = S.deg[i]; return d >= 70 ? 0 : d >= 14 ? 1 : 2; }
 function textW(i, t, phone) {
@@ -565,8 +567,8 @@ function drawLabels(follow) {
   if (!S.labels || !S.ready) { S.labelCount = 0; S.placedPrev = null; return; }
   const phone = isPhone(), FP = phone ? FONT_PX.phone : FONT_PX.desk;
   const zf = S.s / S.fitS, z = clamp(Math.pow(zf, 0.42), 0.7, 3.2) * (phone ? 0.92 : 1);
-  const minDeg = Math.max(0, Math.round((phone ? 12 : 1) / Math.pow(zf, 1.25)));      // the phone names hub-size notes at fit, more as you zoom
-  const budget = Math.round(W * H / (phone ? 1200 : 600));
+  const minDeg = Math.max(0, Math.round((phone ? 24 : 1) / Math.pow(zf, 1.25)));      // the phone names hub-size notes at fit, more as you zoom
+  const budget = Math.round(W * H / (phone ? 6000 : 600));
   const PAD = 2, cell = 40, cols = Math.ceil(W / cell) + 2, grid = new Map();
   const cellsOf = (b, fn) => {
     for (let gx = Math.floor(b[0] / cell); gx <= Math.floor(b[2] / cell); gx++) for (let gy = Math.floor(b[1] / cell); gy <= Math.floor(b[3] / cell); gy++) fn(gy * cols + gx);
@@ -635,9 +637,10 @@ function drawLabels(follow) {
   }
   for (const [i, lx, ly, t, strong] of placed) {
     lctx.font = fontOf(t, phone);
-    if (strong) { lctx.lineJoin = 'round'; lctx.lineWidth = 3; lctx.strokeStyle = 'rgba(4,4,7,.85)'; lctx.strokeText(S.label[i], lx, ly); lctx.fillStyle = '#f4fbff'; }
+    lctx.lineJoin = 'round'; lctx.lineWidth = phone ? 4 : strong ? 3 : 2; lctx.strokeStyle = 'rgba(4,4,7,.8)'; lctx.strokeText(S.label[i], lx, ly);   // a dark edge: readable over the links
+    if (strong) lctx.fillStyle = '#f4fbff';
     else if (focus) lctx.fillStyle = 'rgba(184,200,210,.92)';
-    else lctx.fillStyle = t === 0 ? '#c6ced6' : t === 1 ? '#9aa3ad' : '#7f8791';                  // light grey, no outline; hubs a shade brighter
+    else lctx.fillStyle = t === 0 ? '#eaf2f8' : t === 1 ? '#c6ced6' : '#aab2bb';                  // light grey; hubs a shade brighter
     lctx.fillText(S.label[i], lx, ly);
   }
   S.labelCount = placed.length;
