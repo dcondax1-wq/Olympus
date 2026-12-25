@@ -71,7 +71,7 @@ _Built 2026-11-19 01:42, research/anatomy/explain.json._
 
 ## Rejected idea families
 
-390 entries from docs/TESTED_AND_REJECTED.md, newest first.
+392 entries from docs/TESTED_AND_REJECTED.md, newest first.
 
 - **2026-12-23 s-jan add-ons next to ATLAS on the ATLAS funded 25K for a JANUARY ...** · [[ATLAS]]
 - **2026-12-23 FOUNDRY W5 s-atlas-sr ATLAS S/R member ALONE on the ATLAS funded ...** · [[ATLAS]]
@@ -463,6 +463,8 @@ _Built 2026-11-19 01:42, research/anatomy/explain.json._
 - **2026-12-23 d-native ICT sweep**
 - **2026-12-23 d-native Raschke**
 - **2026-12-23 d-native overnight**
+- **2026-12-25 x-blind, Claude reading anonymous NQ charts at 10:00 ET ...**
+- **2026-12-24 Five accounts on one ATLAS trade: turns** · [[ATLAS]]
 
 ## Rejected in the write-ups
 
