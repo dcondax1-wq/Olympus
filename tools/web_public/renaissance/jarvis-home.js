@@ -97,9 +97,9 @@ function mode() {
 function lay() {
   const head = $('toDesk').getBoundingClientRect().bottom + 6, h = vh(), band = clamp(h * 0.37, 200, 350), dockTop = $('dock').getBoundingClientRect().top + kb();
   let top = place === 'think' ? h * 0.6 : head + band;
-  if (room) { try { room.space({ top: Math.round(head), bottom: Math.round(place === 'home' || place === 'think' ? Math.max(120, h - dockTop) : h - head - band) }); if (front && alive() && place !== 'think') { const r = room.rect(); if (r && r.h > 40) top = clamp(r.y + r.h, 180, h * 0.56); } } catch (e) { /* the band */ } }
+  if (room) { try { room.space({ top: Math.round(head), bottom: Math.round(place === 'home' || place === 'think' ? Math.max(120, h - dockTop) : h - head - band) }); if (front && alive() && place !== 'think') { const r = room.rect(); if (r && r.h > 40) top = clamp(r.y + r.h + (lastV ? 22 : 0), 180, h * 0.58); } } catch (e) { /* the band */ } }
   if (place !== 'think' && !(front && alive())) top = h * (alive() ? 0.47 : 0.4);
-  R.style.setProperty('--top', Math.round(top + 8) + 'px'); const f = $('ask').getBoundingClientRect(); R.style.setProperty('--dock', Math.round(h - f.top - kb() + 8) + 'px');
+  R.style.setProperty('--top', Math.round(top + 8) + 'px'); const f = ([...$('dock').children].find((e) => /jbell|jline2/.test(e.className) && !e.hidden) || $('ask')).getBoundingClientRect(); R.style.setProperty('--dock', Math.round(h - f.top - kb() + 8) + 'px');
 }
 const later1 = () => { lay(); setTimeout(lay, 420); setTimeout(lay, 1100); };
 function dim() { const y = Math.max(0, scrollY), h = vh(); R.style.setProperty('--dim', clamp((y - (place === 'home' ? 0 : 6)) / (h * (place === 'home' ? 0.34 : 0.2)), 0, 1).toFixed(3)); const d = $('desk').getBoundingClientRect().top < h * 0.55; if (d !== deskIn) { deskIn = d; $('toDesk').setAttribute('aria-label', d ? 'Back to the room' : 'Monitors, tools and settings'); R.classList.toggle('desk', d); run1(); } }

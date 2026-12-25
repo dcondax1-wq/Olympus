@@ -79,7 +79,7 @@ export function briefPlan(state, nowMs, cfg) {
 const usd = (v, hide) => { const n = num(v); if (n == null) return 'unknown'; if (hide) return 'hidden'; return (n < 0 ? '-' : '') + '$' + Math.abs(Math.round(n)).toLocaleString('en-US'); };
 const sgn = (v, hide) => { const n = num(v); if (n == null) return 'unknown'; if (hide) return 'hidden'; return (n > 0 ? '+' : n < 0 ? '-' : '') + '$' + Math.abs(Math.round(n)).toLocaleString('en-US'); };
 // spoken: dollars as words, no symbols
-const said = (s) => String(s || '').replace(/([+-]?)\$([\d,]+)/g, (m0, sg, n) => (sg === '-' ? 'minus ' : sg === '+' ? 'plus ' : '') + n.replace(/,/g, '') + ' dollars')
+const said = (s) => String(s || '').replace(/([+-]?)\$(\d+(?:,\d{3})*)/g, (m0, sg, n) => (sg === '-' ? 'minus ' : sg === '+' ? 'plus ' : '') + n.replace(/,/g, '') + ' dollars')
   .replace(/(\d)%/g, '$1 percent').replace(/\bMNQ\b/g, 'micro').replace(/\bNQ\b/g, 'N Q').replace(/\bMFFU\b/g, 'M F F U').replace(/[·•|→]/g, ',').replace(/[*_#`[\]<>]/g, '').replace(/\s+/g, ' ').trim();
 const hm12 = (min) => { const h = Math.floor(min / 60) % 24, m = min % 60; return `${((h + 11) % 12) + 1}${m ? ':' + String(m).padStart(2, '0') : ''} ${h < 12 ? 'AM' : 'PM'}`; };
 const joinWords = (a) => (a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : a[0] || '');

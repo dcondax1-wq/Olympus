@@ -95,7 +95,7 @@ const row = el('div', 'jline2'), keep = btn('rm-chip', 'Keep talking, no taps', 
 const live = () => !!talk && talk.active();
 const warmLine = () => { if (!lineP) lineP = Promise.all([import('../jarvis/voice-mode.js'), import('../jarvis/voice-engines.js')]).then(([a, b]) => { VM = a; VE = b; lineRow(); }).catch(() => { lineP = null; }); };
 $('mic').addEventListener('pointerdown', warmLine, { passive: true });
-function lineRow() { const on = live(); keep.textContent = on ? 'End the talk' : 'Keep talking, no taps'; row.hidden = !(on || (VM && $('mic').getAttribute('aria-pressed') === 'true')); }
+function lineRow() { const on = live(); keep.textContent = on ? 'End the talk' : 'Keep talking, no taps'; const h = !(on || (VM && $('mic').getAttribute('aria-pressed') === 'true')); if (row.hidden !== h) { row.hidden = h; dispatchEvent(new Event('resize')); } }
 new MutationObserver(lineRow).observe($('mic'), { attributes: true, attributeFilter: ['aria-pressed'] });
 const keyOf = () => { try { const v = JSON.parse(localStorage.getItem('jarvis.smart') || '{}'); return v && v.on && v.keys ? { groq: v.keys.groq, gemini: v.keys.gemini } : {}; } catch (_) { return {}; } };
 function open() {

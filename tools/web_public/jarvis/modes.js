@@ -30,7 +30,7 @@ const usd = (v, sign) => { const n = num(v); if (n == null) return '—'; return
 const WD = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const MON = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 const dayNum = (y, mo, d) => Math.round(Date.UTC(y, mo - 1, d) / 864e5);
-const plain = (s) => String(s || '').replace(/([+-]?)\$([\d,]+)(?:\.(\d\d))?/g, (m0, sg, n, c) => (sg === '-' ? 'minus ' : sg === '+' ? 'plus ' : '') + n.replace(/,/g, '') + ' dollars' + (c && c !== '00' ? ' ' + (+c) : ''))
+const plain = (s) => String(s || '').replace(/([+-]?)\$(\d+(?:,\d{3})*)(?:\.(\d\d))?/g, (m0, sg, n, c) => (sg === '-' ? 'minus ' : sg === '+' ? 'plus ' : '') + n.replace(/,/g, '') + ' dollars' + (c && c !== '00' ? ' ' + (+c) : ''))
   .replace(/(\d)%/g, '$1 percent').replace(/\b1 MNQ\b/g, 'one micro').replace(/\bMNQ\b/g, 'micro').replace(/[·•|→]/g, ',').replace(/[*_#`[\]<>]/g, '').replace(/\s+/g, ' ').trim();
 
 // ------------------------------------------------------------------------------------------------ the modes

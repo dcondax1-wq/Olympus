@@ -86,8 +86,8 @@ const scrub = (s, n) => clean(s, n || 200).replace(/\b[A-Z]{4,}[A-Z0-9]*\s*(…|
   .replace(/\b\d{6,}\b/g, '[number]').replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, '[email]');
 /** the spoken copy: no symbols read out wrong */
 export function sayOf(t) {
-  return String(t || '').replace(/\n\d+\. /g, ' ').replace(/\$(\d[\d,]*)\.(\d\d)\b/g, (m, a, c) => `${a} dollars${c === '00' ? '' : ` ${+c} cents`}`)
-    .replace(/\$(\d[\d,]*)/g, '$1 dollars').replace(/BOTS_BACK\.bat/g, 'BOTS BACK').replace(/ > /g, ', then ').replace(/(\d+)\/(\d+) armed/g, '$1 of $2 armed')
+  return String(t || '').replace(/\n\d+\. /g, ' ').replace(/\$(\d+(?:,\d{3})*)\.(\d\d)\b/g, (m, a, c) => `${a} dollars${c === '00' ? '' : ` ${+c} cents`}`)
+    .replace(/\$(\d+(?:,\d{3})*)/g, '$1 dollars').replace(/BOTS_BACK\.bat/g, 'BOTS BACK').replace(/ > /g, ', then ').replace(/(\d+)\/(\d+) armed/g, '$1 of $2 armed')
     .replace(/#(\d)/g, 'number $1').replace(/·/g, ',').replace(/\s+/g, ' ').trim();
 }
 

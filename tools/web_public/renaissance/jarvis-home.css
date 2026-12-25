@@ -42,7 +42,7 @@ html[data-hs="jarvis"] .rm-top h1 { text-align: center; font: 600 15px/1 var(--h
 /* the dock */
 .rm-dock { position: fixed; z-index: 4; left: 0; right: 0; bottom: calc(var(--tab) + 6px); transform: translate3d(0, calc(var(--kb) * -1), 0); display: grid; gap: 14px; width: min(100%, 600px); margin: 0 auto; pointer-events: none; }
 html.kb .rm-dock { bottom: 10px; } html.kb nav.tabbar { visibility: hidden; }
-.rm-dock::before { content: ""; position: absolute; z-index: -1; left: -50vw; right: -50vw; bottom: calc(var(--tab) * -1 - 6px); height: calc(var(--tab) + 104px); background: linear-gradient(to top, #000 calc(100% - 40px), transparent); opacity: var(--dim); }
+.rm-dock::before { content: ""; position: absolute; z-index: -1; left: -50vw; right: -50vw; bottom: calc(var(--tab) * -1 - 6px); height: calc(var(--dock) + 32px); background: linear-gradient(to top, #000 calc(100% - 36px), transparent); opacity: var(--dim); }
 [data-jm="answer"] .rm-dock::before, [data-jm="mon"] .rm-dock::before { opacity: 1; }
 .rm-say { padding: 0 var(--hs-gut); transition: opacity .28s linear; opacity: calc(1 - var(--dim) * 2.4); }
 html[data-hs="jarvis"] .rm-k { font: 500 15px/1.35 var(--hs-font); color: #A9D9F7; transition: color .2s linear; }
