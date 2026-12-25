@@ -1,0 +1,139 @@
+/* JARVIS MEANING (12-25): the line of the book (book.js) he means, however he words it. Nothing here sends anything: the question goes from this page
+ * to a worker of this site on the same phone, and that worker has no way out once its files are in (meaning-worker.js).
+ *   createMeaning({ book, embed?, vecs?, now?, storage?, worker? }) -> {
+ *     ready            Promise: the book was read once
+ *     warm()           starts the model in the background (its files are downloaded once, then kept); never needed for an answer
+ *     find(q, { n, pub })  -> Promise<[{ line, score, sure, gap }]>   best first; pub = without the private lines
+ *     answer(q)        -> Promise<{ text, say, lines, sure } | null>   what to say without a key: the line, or "Closest I have", or null
+ *     pack(q, maxTokens) -> Promise<string>   the 20 to 30 nearest public lines for an AI
+ *     judge(q, text)   -> Promise<{ holds, top }>   does this other answer say what the nearest lines say?
+ *     status()         -> { model: 'off' | 'loading' | 'on' | 'failed', lines, by: 'meaning' | 'words' } }
+ * How: hard slots first (which account, day, week, month, company, maturity, pass against lose, up against down, least against most): a line about another one is out,
+ * whatever its words. Then meaning (the model's vectors of the topic lines) plus shared words (know.js: his typos, synonyms). No model = words alone.
+ * Accounts and companies are masked in both texts ("the account"), so five accounts share one vector and the slot decides which.
+ * The limits were set on tests/jarvis_meaning_tune.json and the book's own wordings, never on the exams. Plain ES2020, no DOM. */
+import { slotsOf, kindOf, plain, createIndex } from './know.js?v=1';
+
+const arr = (x) => (Array.isArray(x) ? x : []), str = (x) => String(x == null ? '' : x);
+export const LIMITS = { sure: 0.62, gap: 0.035, near: 0.44, wordsSure: 0.72, wordsGap: 0.1, wordsNear: 0.42 };
+
+/* ------------------------------------------------------------------ days, weeks, months he names (New York) */
+const DAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'], MON = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+const ymd = (ms) => new Date(ms).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+export const plusDays = (d, n) => { const x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+export const dowOf = (d) => new Date(d + 'T12:00:00Z').getUTCDay();
+export const mondayOf = (d) => plusDays(d, -((dowOf(d) + 6) % 7));
+/** -> { day, week, month, any } ; week = its Monday, month = 'YYYY-MM' */
+export function periodOf(text, nowMs) {
+  const n = plain(text), t = ymd(nowMs), o = { day: null, week: null, month: null }, mon = mondayOf(t); let m;
+  const ahead = / (will|next|upcoming|coming|when|until|till|by|before|due|deadline|if) /.test(n) && !/ (did|was|were|made|lost|won|went|happened) /.test(n);
+  if (/ (two|2) weeks ago | week before last /.test(n)) o.week = plusDays(mon, -14); else if (/ (three|3) weeks ago /.test(n)) o.week = plusDays(mon, -21); else if (/ (last|previous|prior|past) week | week before | a week ago /.test(n)) o.week = plusDays(mon, -7); else if (/ this week /.test(n)) o.week = mon; else if (/ next week /.test(n)) o.week = plusDays(mon, 7);
+  if (/ day before yesterday /.test(n)) o.day = plusDays(t, -2); else if (/ yesterday | last night /.test(n)) o.day = plusDays(t, -1); else if (/ (today|tonight) /.test(n)) o.day = t; else if (/ tomorrow /.test(n)) o.day = plusDays(t, 1);
+  const y0 = +t.slice(0, 4), mk = (mi, d) => { let y = y0; const s = () => `${y}-${String(mi + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`; const far = (Date.parse(s()) - Date.parse(t)) / 864e5; if (far > 200) y--; else if (far < -200) y++; return s(); };
+  if ((m = / (jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]* (?:the )?(\d{1,2})(?:st|nd|rd|th)? /.exec(n))) o.day = mk(MON.indexOf(m[1]), +m[2]);
+  else if ((m = / (\d{1,2})(?:st|nd|rd|th) (?:of )?(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]* /.exec(n))) o.day = mk(MON.indexOf(m[2]), +m[1]);
+  else if ((m = / (?:the |on )(\d{1,2})(?:st|nd|rd|th) /.exec(n)) && +m[1] >= 1 && +m[1] <= 31) { let d = `${t.slice(0, 8)}${String(+m[1]).padStart(2, '0')}`; if (!ahead && d > t) { const x = new Date(t.slice(0, 8) + '01T12:00:00Z'); x.setUTCMonth(x.getUTCMonth() - 1); d = x.toISOString().slice(0, 8) + d.slice(8); } o.day = d; }
+  else if (!o.day && (m = / (sun|mon|tues?|wed|wednes|thur?s?|fri|sat|satur)(?:day)?s? /.exec(n)) && !/^ (sun|sat) /.test(m[0] + (/day/.test(m[0]) ? '' : 'x'))) {
+    const w = DAYS.findIndex((d) => d.slice(0, 3) === m[1].slice(0, 3)), b = o.week ? plusDays(o.week, (w + 6) % 7) : ahead ? plusDays(t, (w - dowOf(t) + 7) % 7) : plusDays(t, -((dowOf(t) - w + 7) % 7)); if (!/day/.test(m[0]) && /^(sun|sat|wed)$/.test(m[1]) && n.split(' ').length > 8) { /* a word */ } else { o.day = b; o.week = null; }
+  }
+  if (!o.day) { if (/ last month /.test(n)) { const x = new Date(t.slice(0, 7) + '-15T12:00:00Z'); x.setUTCMonth(x.getUTCMonth() - 1); o.month = x.toISOString().slice(0, 7); } else if (/ this month /.test(n)) o.month = t.slice(0, 7); else if ((m = / (january|february|march|april|june|july|august|september|october|november|december|jan|feb|apr|jun|jul|aug|sept?|oct|nov|dec|in may) /.exec(n))) o.month = mk(MON.indexOf(m[1].replace('in ', '').slice(0, 3)), 15).slice(0, 7); }
+  if (o.day) o.week = null; o.any = !!(o.day || o.week || o.month); return o;
+}
+
+/* ------------------------------------------------------------------ the side he asks about */
+const RX = {
+  lose: / (lose|loses|lost|losing|blow|blows|blew|blown|blowing|bust|busts|die|dies|dead|death|kill|kills|killed|fail|fails|failed|wiped?|gone|toast|breach\w*|shuts?|closed first|goes under|go under) /, pass: / (pass|passes|passed|passing|make it|makes it|get there|gets there|finish|finishes|clear|clears|graduates?|done|win|payout|paid|check) /,
+  down: / (down|fell|fall|drop|dropped|drops|below|under|underneath|beneath|lower|support|losing|red|behind|declin\w*) /, up: / (up|rose|rise|gain|gained|gains|above|over|overhead|higher|resistance|ahead|green|positive) /,
+  min: / (least|smallest|lowest|minimum|min|tiniest|fewest|cheapest|worst|weakest|tightest|closest|nearest|low|bottom) /, max: / (most|biggest|largest|highest|maximum|max|top|best|strongest|greatest|cap|roomiest|high) /,
+};
+const PAIRS = [['lose', 'pass'], ['down', 'up'], ['min', 'max']], OPP = { lose: 'pass', pass: 'lose', down: 'up', up: 'down', min: 'max', max: 'min' };
+export function sidesOf(text) {
+  const n = plain(text), s = {}; PAIRS.forEach(([a, b]) => { const x = RX[a].test(n), y = RX[b].test(n); if (x !== y) s[x ? a : b] = 1; else if (x && y && a === 'lose') s.lose = 1; }); return s;       // "lose it before it passes" = lose
+}
+
+/* ------------------------------------------------------------------ one text for the model: names masked, his typos fixed */
+const MASK = [[/~acct/g, 'the account'], [/~co/g, 'the company'], [/~r50/g, 'the rapid 50k'], [/~rel|~mat|~per/g, ' ']];
+const HAS = { ev: { cpi: / (cpi|inflation|consumer prices?) /, nfp: / (nfp|payrolls?|jobs) /, ppi: / (ppi|producer) /, claims: / claims /, ism: / ism /, fomc: / (fed|fomc) /, fomc_min: / minutes / } };
+function shape(text, fix) {
+  const S = slotsOf(text, true); let t = plain(text);
+  // the masked words come from know.js's own marks: the rest keeps its order, the marks turn into the general name
+  let r = S.rest; const ev = / ~rel /.test(r) ? (S.core ? 'core ' : '') + ({ cpi: 'cpi inflation', nfp: 'jobs report', ppi: 'ppi producer prices', claims: 'jobless claims', ism: 'ism', fomc: 'the fed', fomc_min: 'fed minutes' }[S.ev] || '') : '', mat = S.y ? `${S.y.slice(0, -1)} ${S.y.endsWith('y') ? 'year' : 'month'}` : '';
+  r = r.replace(/~rel/g, ev).replace(/~mat/g, `${mat} yield`); MASK.forEach(([a, b]) => { r = r.replace(a, b); });
+  if (fix) r = r.split(' ').map((w) => (/^[a-z]{4,}$/.test(w) ? fix(w) : w)).join(' ');
+  return { S, text: r.replace(/\s+/g, ' ').trim(), plain: t };
+}
+const dot = (a, b) => { let s = 0; for (let i = 0; i < a.length; i++) s += a[i] * b[i]; return s; };
+const NUMS = /\$?\d[\d,]*(?:\.\d+)?/g;
+/** the figures of a sentence that say something: no year, no "25K", no "#2", no as-of stamp */
+export const figures = (t) => [...new Set(arr(str(t).replace(/\b(as of|last report|updated)\b[^.;]*/gi, ' ').replace(/#\d|\b\d+K\b|\b20\d\d(-\d\d-\d\d)?\b|\b\d{1,2}:\d\d( ?[AP]M)?( ET)?|\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* \d{1,2}\b/gi, (m) => (/^[A-Z][a-z]{2}/.test(m) ? ` ${m.replace(/^([A-Za-z]{3})[a-z]* /, '$1')}` .replace(/ (\w{3})(\d+)/, ' $1_$2') + ' ' : ' ')).match(/[A-Z][a-z]{2}_\d+|\$?\d[\d,]*(?:\.\d+)?/g)).map((x) => x.replace(/[$,]/g, '').replace(/\.0+$/, '')))];
+
+export function createMeaning(o) {
+  const now = () => (typeof o.now === 'function' ? +o.now() : Date.now());
+  let L = [], X = null, at = 0, busy = null, embed = typeof o.embed === 'function' ? o.embed : null, model = embed ? 'on' : 'off', warming = null, W = null;
+  const vec = new Map();                                             // masked topic text -> its vector
+  if (o.vecs) for (const [k, v] of o.vecs) vec.set(k, v);
+  const shapes = new Map(), shapeOf = (t) => { let s = shapes.get(t); if (!s) { s = shape(t); shapes.set(t, s); } return s; };
+  async function read() {
+    if (L.length && Date.now() - at < 60e3) return L; if (busy) return busy;
+    busy = (async () => {
+      let l = null; try { l = await o.book.lines(now()); } catch (_) { l = null; } if (!Array.isArray(l) || !l.length) { busy = null; return L; }
+      const out = [], groups = new Map();
+      for (const x of l) {
+        if (!x || !x.topic || !x.say) continue; const texts = [x.topic].concat(arr(x.also)).filter(Boolean).slice(0, 6).map((t) => shapeOf(str(t))), S = texts[0].S;
+        const acct = x.acct ? [].concat(x.acct) : S.a, key = texts.map((t) => t.text).join('|'); let g = groups.get(key);
+        if (!g) { g = { i: groups.size, id: 'g' + groups.size, kind: 'text', phr: texts.map((t) => t.text), sides: sidesOf(x.topic), texts }; groups.set(key, g); }
+        out.push({ line: x, g, acct, co: S.co, ev: S.ev, y: S.y, r50: S.r50, sides: x.pol ? { [x.pol]: 1 } : g.sides, core: S.core });
+      }
+      const G = [...groups.values()]; X = createIndex(G); G.forEach((g) => { g.w = g.phr.map((p) => X.words(p)); });
+      const df = new Map(); G.forEach((g) => { const s = new Set(); g.w.forEach((w) => w.forEach((k) => s.add(k))); s.forEach((k) => df.set(k, (df.get(k) || 0) + 1)); }); X.idf = (k) => (df.has(k) ? Math.log(1 + G.length / df.get(k)) : 3);
+      L = out; L.groups = G; at = Date.now(); busy = null; if (embed) fill(); return L;
+    })(); return busy;
+  }
+  /* the vectors that did not come with the site (a new topic): made on the phone, a few at a time, never in the way */
+  let filling = null;
+  function fill() {
+    if (filling || !embed) return filling; const want = []; L.groups.forEach((g) => g.phr.forEach((p) => { if (!vec.has(p) && want.indexOf(p) < 0) want.push(p); })); if (!want.length) return null;
+    filling = (async () => { for (let i = 0; i < want.length; i += 16) { const b = want.slice(i, i + 16), v = await embed(b); if (!v) break; b.forEach((t, j) => vec.set(t, v[j])); } if (typeof o.onVecs === 'function') o.onVecs(vec); })().catch(() => {}).then(() => { filling = null; }); return filling;
+  }
+  const within = (p, ms) => Promise.race([Promise.resolve(p).catch(() => null), new Promise((ok) => setTimeout(() => ok(null), ms))]);
+
+  async function score(q, op) {
+    const l = await read(); if (!l.length) return { rows: [], by: 'words' };
+    const t = now(), Q = shape(q, X.fix), S = Q.S, per = periodOf(q, t), sides = sidesOf(q), kind = kindOf(q), qw = X.words(Q.text), today = ymd(t);
+    let qv = null; if (embed) { if (filling && op && op.wait) await filling; qv = await within(embed([Q.text]), 1500); qv = qv && qv[0]; }
+    const tot = [...qw].reduce((a, k) => a + X.idf(k), 0) || 1, gs = l.groups.map((g) => {
+      let c = 0, lex = 0; g.phr.forEach((p, i) => { const v = qv && vec.get(p); if (v) { const d = dot(qv, v); if (d > c) c = d; } let hit = 0, all = 0; g.w[i].forEach((k) => { all += X.idf(k); if (qw.has(k)) hit += X.idf(k); }); const f = 2 * hit / (tot + all || 1); if (f > lex) lex = f; });
+      return { c, lex };
+    });
+    const seen = !!qv && gs.some((x) => x.c > 0), rows = [];
+    for (const x of l) {
+      if (op && op.pub && x.line.private) continue; const g = gs[x.g.i]; let s = seen ? 0.72 * g.c + 0.28 * g.lex : g.lex, why = '';
+      // who
+      if (S.a.length || S.any25) { const want = S.a.length ? S.a : ['atlas', 'fresh25', 'rapid1', 'rapid2']; if (x.acct.length) { if (!x.acct.some((a) => want.includes(a))) continue; s += 0.05; } else s -= 0.07; } else if (x.acct.length === 1) s -= 0.05;
+      if (!!S.r50 !== !!x.r50) continue; if ((S.co || null) !== (x.co || null)) { if (S.co || x.co) continue; } if (S.y && x.y !== S.y) { if (x.y) continue; s -= 0.15; } else if (!S.y && x.y) s -= 0.04;
+      if (S.ev && x.ev !== S.ev) { if (x.ev) continue; s -= 0.15; } else if (!S.ev && x.ev) s -= 0.05; if (!!S.core !== !!x.core && x.ev) s -= 0.1;
+      // when
+      const d = x.line.day, w = x.line.week, m = x.line.month;
+      if (per.any) { if (per.day) { if (d) { if (d !== per.day) continue; s += 0.06; } else if (w || m) continue; else s -= 0.1; } else if (per.week) { if (w) { if (w !== per.week) continue; s += 0.06; } else if (d) { if (mondayOf(d) !== per.week) continue; s -= 0.06; } else if (m) continue; else s -= 0.1; } else if (per.month) { if (m) { if (m !== per.month) continue; s += 0.06; } else if (d) { if (d.slice(0, 7) !== per.month) continue; s -= 0.06; } else if (w) continue; else s -= 0.07; } }
+      else if (d && d !== today) s -= 0.09; else if (w || m) s -= 0.05;
+      // which side
+      const mine = x.sides; let bad = false; for (const k of Object.keys(sides)) { if (mine[OPP[k]] && !mine[k]) { if (x.line.pol) bad = true; else s -= 0.12; } else if (mine[k]) s += 0.03; } if (bad) continue;
+      rows.push({ line: x.line, g: x.g.i, score: s, c: g.c, lex: g.lex });
+    }
+    rows.sort((a, b) => b.score - a.score); return { rows, by: seen ? 'meaning' : 'words', S, per, sides, kind, q: Q };
+  }
+  const sameSay = (a, b) => { const f = figures(a.say), g = figures(b.say); return f.length > 0 && g.length > 0 && (f.every((x) => g.includes(x)) || g.every((x) => f.includes(x))); };
+  async function find(q, op) {
+    const r = await score(str(q).slice(0, 400), op), n = (op && op.n) || 5, k = LIMITS, m = r.by === 'meaning', top = r.rows[0], out = r.rows.slice(0, n).map((x) => ({ line: x.line, score: +x.score.toFixed(4), sure: false, c: x.c, lex: x.lex })); if (!top) return Object.assign(out, { by: r.by });
+    const o2 = r.rows.find((x) => x !== top && !sameSay(top.line, x.line)), gap = top.score - (o2 ? o2.score : 0); out[0].gap = +gap.toFixed(4); out[0].sure = top.score >= (m ? k.sure : k.wordsSure) && gap >= (m ? k.gap : k.wordsGap); out[0].near = top.score >= (m ? k.near : k.wordsNear);
+    return Object.assign(out, { by: r.by, S: r.S, sides: r.sides, kind: r.kind, per: r.per });
+  }
+  async function pack(q, maxTokens, op) {
+    const r = await score(str(q).slice(0, 400), { ...(op || {}), pub: true }), max = (maxTokens || 1500) * 3.6, out = []; let n = 0;
+    for (const x of r.rows) { if (out.length >= 30) break; const s = x.line.say; if (out.some((y) => y === s)) continue; if (n + s.length + 3 > max) { if (out.length > 12) break; continue; } out.push(s); n += s.length + 3; }
+    return out.map((s) => '- ' + s).join('\n');
+  }
+  return { ready: read().then(() => true, () => false), read, find, pack, score, fill: () => read().then(fill), vec, shape: (t) => shape(t, X && X.fix), figures,
+    setEmbed(f) { embed = f; model = f ? 'on' : model; if (f && L.length) return fill(); return null; }, status: () => ({ model, lines: L.length, groups: L.groups ? L.groups.length : 0, vecs: vec.size, by: embed ? 'meaning' : 'words' }) };
+}
+export default createMeaning;
