@@ -1,0 +1,158 @@
+/* JARVIS ON EVERY PAGE (owner 2026-12-25). Loaded by renaissance/theme.js after the page is idle. This file = the round button and the sheet
+ * (with anywhere.css under 12 KB); what he answers = anywhere-ask.js, loaded on the tap. No numbers and no network here.
+ * window.JARVIS_ANY = { never(path), path, face(el, state), open(), close(), place(), root }
+ *   face: the temporary plain look, states idle | listen | think | answer. The picked look replaces JARVIS_ANY.face, nothing else.
+ *   NEVER: the one list of pages without him (films, full-screen 3D, client pages, his own page). Test: tests/test_jarvis_anywhere.py */
+(function () {
+  'use strict';
+  var W = window, D = document, H = D.documentElement;
+  if (W.JARVIS_ANY) return;
+  var me = D.currentScript, BASE = new URL('./', (me && me.src) || location.href).href, ROOT = new URL('../', BASE).href;
+  var NEVER = [
+    /^$/, /^(gate|hub|jarvis)\//,                                                                        // the opening film, the old doors, JARVIS
+    /^renaissance\/(|more\.html|dataroom(\.html|\/.*)|brainview\.html|graph\.html|(intros|preview)\/.*)$/,   // his page, films, full-screen 3D
+    /^agency\/(demos|audit|showcase|factory|portal|f|launch|intake)\//                                   // what a client may see (chrome.js PUBLIC)
+  ];
+  function clean(p) { return String(p).split(/[?#]/)[0].replace(/index\.html$/, ''); }
+  function never(p) { p = clean(p); return NEVER.some(function (r) { return r.test(p); }); }
+  var path = location.href.indexOf(ROOT) ? '' : clean(location.href.slice(ROOT.length));
+  var A = W.JARVIS_ANY = { never: never, path: path, face: function (el, s) { el.setAttribute('data-s', s); } };
+  var framed = true; try { framed = W.top !== W; } catch (e) { /* another site's frame */ }
+  if (framed || never(path)) return;
+
+  function el(tag, cls, text) { var n = D.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; }
+  function icon(d) { return '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">' + d + '</svg>'; }
+  var host = el('div'), root = A.root = host.attachShadow({ mode: 'open' }), css = el('link'), btn = el('button', 'b'), ring = el('i', 'face');
+  host.id = 'jarvis-any'; host.setAttribute('data-oc-keep', '');   // chrome.css: shown as drawn on a page that is its own negative
+  host.hidden = true;                                              // until the stylesheet is there
+  css.rel = 'stylesheet'; css.href = BASE + 'anywhere.css?v=1'; css.onload = function () { host.hidden = false; look(); place(); };
+  btn.type = 'button'; btn.setAttribute('aria-label', 'Ask JARVIS about this page'); btn.setAttribute('aria-haspopup', 'dialog');
+  btn.appendChild(ring); A.face(ring, 'idle');
+  root.appendChild(css); root.appendChild(btn); H.appendChild(host);
+
+  /* ---- the page's own accent (never a gold one) and its light / dark */
+  function look() {
+    var cs = getComputedStyle(D.body), names = ['--hs-acc', '--accent', '--ice', '--wc-blue'], i, v, c;
+    for (i = 0; i < names.length; i++) {
+      v = cs.getPropertyValue(names[i]).trim(); if (!v || !CSS.supports('color', v)) continue;
+      ring.style.color = v; c = (getComputedStyle(ring).color.match(/[\d.]+/g) || []).map(Number); ring.style.color = '';
+      if (c[0] > c[2] + 40 && c[1] > c[2] + 20) continue;
+      host.style.setProperty('--a', v); break;
+    }
+    host.setAttribute('data-l', H.getAttribute('data-scheme') === 'light' ? '1' : '0');
+  }
+
+  /* ---- the place: bottom right, above the tab bar; up to the first free spot when it would cover a control, a chart or a map; else away */
+  var CTRL = 'a[href],button,input,select,textarea,summary,label,canvas,video,iframe,[onclick],[role=button],[role=tab],[role=switch],[role=slider],[contenteditable=true],[draggable=true],.hub-sheet';
+  function wordsIn(n, x, y) {
+    for (var c = n.firstChild; c; c = c.nextSibling) {
+      if (c.nodeType !== 3 || !c.data.trim()) continue;
+      var r = D.createRange(), l, i; r.selectNodeContents(c); l = r.getClientRects();
+      for (i = 0; i < l.length; i++) if (l[i].right > x - 4 && l[i].left < x + 60 && l[i].bottom > y - 4 && l[i].top < y + 60) return true;
+    }
+    return false;
+  }
+  function under(x, y) {   // 0 free, 1 a control, 2 a sheet or a film of the page's own lies over everything
+    var seen = [], i, j, k, l, n, c, r, vw = W.innerWidth, vh = W.innerHeight;
+    for (i = 0; i < 4; i++) for (j = 0; j < 4; j++) {
+      l = D.elementsFromPoint(x + 1 + i * 18, y + 1 + j * 18); k = l[0] === host ? 1 : 0; n = l[k];
+      if (!n || seen.indexOf(n) >= 0) continue; seen.push(n);
+      c = n.closest(CTRL);
+      if (c && !n.closest('.hub-stage')) {
+        r = c.getBoundingClientRect();
+        if (c.tagName !== 'A' || r.width < 200 || r.height < 84 || n !== c && /^(svg|path|img)$/i.test(n.tagName) || wordsIn(n, x, y)) return 1;   // a big card that is a link: only its empty edge
+      }
+      for (c = n; c && c !== H; c = c.parentElement) {
+        if (c.className !== 'hub-stage' && getComputedStyle(c).position === 'fixed') { r = c.getBoundingClientRect(); if (r.width > vw * .6 && r.height > vh * .3) return 2; }
+      }
+    }
+    return 0;
+  }
+  var timer = 0, opened = false;
+  function away(on) { host.toggleAttribute('data-away', on); btn.tabIndex = on ? -1 : 0; }
+  function place() {
+    if (opened || host.hidden) return;
+    var f = D.activeElement, y, s = 1, up = 0, vh = W.innerHeight, cs = getComputedStyle(btn), x = H.clientWidth - parseFloat(cs.right) - 56, y0 = vh - parseFloat(cs.bottom) - 56;
+    if (/\b(forge-on|oly-intro-on)\b/.test(H.className) || D.fullscreenElement || (f && f.matches('input,textarea,select,[contenteditable=true]'))) return away(true);
+    D.querySelectorAll('.tabbar').forEach(function (t) {
+      var r = t.getBoundingClientRect(); if (r.height && r.top > vh * .7 && r.top < vh && r.right > x) up = Math.max(up, y0 + 64 - r.top);
+    });
+    for (y = up; y < vh * .42; y += 8) { s = under(x, y0 - y); if (s !== 1) break; }
+    if (!s) host.style.setProperty('--y', -y + 'px');
+    away(!!s);
+  }
+  A.place = place;
+  function soon(ms) { clearTimeout(timer); timer = setTimeout(place, ms || 180); }
+  W.addEventListener('scroll', function (e) { if (e.target === D && !opened) { away(true); soon(); } }, { passive: true, capture: true });   // nothing is ever covered while the page moves
+  W.addEventListener('resize', function () { soon(); });
+  D.addEventListener('click', function () { soon(450); }, true);
+  D.addEventListener('focusin', function () { soon(60); }); D.addEventListener('focusout', function () { soon(300); });
+  D.addEventListener('fullscreenchange', function () { soon(60); });
+  if (W.ResizeObserver) new ResizeObserver(function () { soon(); }).observe(D.body);
+  new MutationObserver(function () { look(); soon(120); }).observe(H, { attributes: true, attributeFilter: ['class', 'data-scheme'] });
+
+  /* ---- the sheet */
+  var ui = null, mind = null, y1 = 0, was = false;
+  function brain() {
+    if (!mind) mind = import(BASE + 'anywhere-ask.js?v=1').then(function (m) { return m.start(A, ui, { base: BASE, root: ROOT }); });
+    return mind.catch(function () { mind = null; ui.a.textContent = 'I could not load. Check the signal and try again.'; ui.box.hidden = false; return null; });
+  }
+  function build() {
+    var s = el('div', 'w');
+    s.innerHTML = '<div class="v"></div><section class="s" role="dialog" aria-modal="true" aria-labelledby="t" tabindex="-1"><i class="g"></i>'
+      + '<header><i class="face"></i><h2 id="t">JARVIS</h2><span class="p"></span><button class="x" type="button" aria-label="Close">' + icon('<path d="m6 6 12 12M18 6 6 18"/>') + '</button></header>'
+      + '<div class="m"><p class="n" role="status"></p><div class="r" hidden><p class="q"></p><p class="a" aria-live="polite"></p><p class="f"></p><p class="l"></p></div><div class="c"></div></div>'
+      + '<form><input type="text" aria-label="Ask JARVIS" placeholder="Ask anything" autocomplete="off" enterkeyhint="send" maxlength="300">'
+      + '<button class="mic" type="button" aria-label="Talk to JARVIS" aria-pressed="false">' + icon('<rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>') + '</button></form>'
+      + '<a class="o">Open JARVIS</a></section>';
+    root.appendChild(s);
+    var $ = function (q) { return s.querySelector(q); };
+    ui = { w: s, s: $('.s'), face: $('.face'), page: $('.p'), note: $('.n'), box: $('.r'), q: $('.q'), a: $('.a'), from: $('.f'), links: $('.l'), chips: $('.c'), form: $('form'), input: $('input'), mic: $('.mic'), more: $('.o') };
+    ui.more.href = ROOT + 'renaissance/more.html'; A.face(ui.face, 'idle');
+    $('.v').addEventListener('click', close); $('.x').addEventListener('click', close);
+    ui.form.addEventListener('submit', function (e) { e.preventDefault(); var q = ui.input.value.trim(); if (q) { ui.input.value = ''; brain().then(function (m) { if (m) m.ask(q); }); } });
+    ui.mic.addEventListener('click', function () { brain().then(function (m) { if (m) m.mic(); }); });
+    drag($('.m'));
+  }
+  /* it follows the finger down; past a third or a flick it closes. The page behind never scrolls. */
+  function drag(mid) {
+    var y0, x0, t0, d, on;
+    ui.w.addEventListener('touchstart', function (e) { var t = e.touches[0]; y0 = t.clientY; x0 = t.clientX; t0 = e.timeStamp; d = 0; on = 0; }, { passive: true });
+    ui.w.addEventListener('touchmove', function (e) {
+      var t = e.touches[0], dy = t.clientY - y0, inside = mid.contains(e.target) && mid.scrollHeight > mid.clientHeight;
+      if (!on) on = inside && (dy < 0 || mid.scrollTop > 0) ? 2 : Math.abs(t.clientX - x0) > Math.abs(dy) ? 0 : 1;
+      if (on === 2) return;
+      e.preventDefault(); if (on !== 1) return;
+      d = Math.max(0, dy); ui.s.style.transition = 'none'; ui.s.style.transform = 'translate3d(0,calc(var(--k, 0px) + ' + d + 'px),0)';
+    }, { passive: false });
+    var end = function (e) { if (on !== 1) return; on = 0; ui.s.style.transition = ui.s.style.transform = ''; if (d > ui.s.offsetHeight / 3 || d > 24 && d / (e.timeStamp - t0) > .5) close(); };
+    ui.w.addEventListener('touchend', end); ui.w.addEventListener('touchcancel', end);
+    ui.w.addEventListener('wheel', function (e) { if (!mid.contains(e.target) || mid.scrollHeight <= mid.clientHeight) e.preventDefault(); }, { passive: false });
+  }
+  /* the iPhone keyboard: the sheet stands on top of it */
+  var vv = W.visualViewport;
+  function fit() {
+    if (!opened || !vv) return;
+    var k = Math.max(0, W.innerHeight - vv.height - vv.offsetTop);
+    ui.w.style.setProperty('--k', -k + 'px'); ui.w.style.setProperty('--h', vv.height + 'px'); ui.w.toggleAttribute('data-k', k > 80);
+  }
+  if (vv) { vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); }
+  function open() {
+    if (opened) return;
+    if (!ui) build();
+    opened = true; y1 = W.scrollY; was = D.body.inert; D.body.inert = true;
+    fit(); ui.w.offsetWidth; host.setAttribute('data-open', ''); ui.s.focus({ preventScroll: true });   // offsetWidth: the first frame is the closed one
+    brain().then(function (m) { if (m && opened) m.opened(); });
+  }
+  function close() {
+    if (!opened) return;
+    opened = false; D.body.inert = was; host.removeAttribute('data-open');
+    if (mind) mind.then(function (m) { if (m) m.closed(); }, function () { /* never loaded */ });
+    if (W.scrollY !== y1) W.scrollTo({ top: y1, behavior: 'instant' });
+    place(); btn.focus({ preventScroll: true });
+  }
+  A.open = open; A.close = close;
+  btn.addEventListener('pointerdown', function () { if (!ui) build(); brain(); }, { passive: true });   // he answers sooner: loading starts with the finger
+  btn.addEventListener('click', open);
+  W.addEventListener('keydown', function (e) { if (opened && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } }, true);
+})();
