@@ -11,3 +11,5 @@ overdue = dimmer; waiting or planned = a hollow ring. An area = the mean of its 
 light travels only while a shared file is on time. His private stores on the phone are read for "there / its date" only. Looking back uses the event record, a day at a time.
 Research, Goals and The market are worlds of their own (the registry keeps research and goals inside other categories; `areaOf` in observatory.js takes them out by hub id: a new research or goal hub needs its id there).
 Needs `intel/core.js` + `intel/metrics.js` beside it (imported as `./core.js?v=1`).
+
+Open: not run on a real iPhone (software rendering only here); it lowers its own resolution when frames are slow. Past days are kept per area, not per hub, so hubs share their area's light when looking back.

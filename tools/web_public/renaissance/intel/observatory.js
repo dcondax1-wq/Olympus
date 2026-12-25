@@ -498,7 +498,7 @@ function start() {
   const shares = (l, id) => { const o = l.a === id ? l.b : l.a, a = M.areas[AIX[o]]; return h('button', { type: 'button', class: 'ob-flow', style: `--c:${a.css}`, on: () => go(o) }, h('b', { text: a.name }), h('span', { text: `${l.files.length} shared ${l.files.length === 1 ? 'file' : 'files'}, ${l.at ? 'newest ' + ago(M.now, l.at) : 'no date'}` })); };
   function panel() {
     const el = $('obCard'), w = wide; el.replaceChildren(); el.hidden = !focus; root.dataset.focus = focus ? focus.id : ''; if (!M) return;
-    $('obSum').textContent = `${M.n.all} hubs · ${M.n.live} live · ${M.n.partial} partly · ${M.n.all - M.n.live - M.n.partial} waiting`;
+    $('obSum').textContent = `${M.n.live} live · ${M.n.partial} partly · ${M.n.all - M.n.live - M.n.partial} waiting`;
     if (focus) {
       const a = M.areas[focus.i]; el.style.setProperty('--c', a.css);
       const back = h('button', { type: 'button', class: 'ob-x', 'aria-label': pick ? 'Back to ' + a.name : 'Back to the whole system', on: () => go(pick ? a.id : null) }); back.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>';
