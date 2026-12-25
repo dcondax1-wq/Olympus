@@ -224,6 +224,16 @@ export function createNow(opts) {
   async function brief() { const W = await world(); if (W.fresh || !(W.isOff || W.paused)) return null; const a = A.today(W), r = W.rows.slice().filter((x) => x.room != null).sort((x, y) => x.room / x.max - y.room / y.max)[0], p = W.rows.find((x) => x.key === 'atlas'); if (!a) return null;
     const e = arr(W.news).find((x) => x.date >= W.today), t = [a.text, p ? `ATLAS: ${usd(p.go)} to its first payout.` : '', r ? `Tightest account: ${r.name}, ${usd(r.room)} room.` : '', e ? `Next big news: ${e.title}, ${dayName(e.date)}, ${hm12(e.time)} ET.` : ''].filter(Boolean).join('\n');
     return Object.assign(a, { text: safe(t), say: safe(t.replace(/\n+/g, ' ')), intent: 'n_brief', from: a.from + (W.t0 ? ` · the PC's last report, ${asOf(W)}` : '') }); }
-  return { match, ask, chips, brief, world };
+  /** the same truth as rows, for the Night report and the Glance page (they draw it; the words are these) */
+  async function night() {
+    const W = await world(), x = openDec(W)[0], ev = arr(W.news).filter((e) => e.date >= W.today).slice(0, 1).map((e) => ({ date: e.date, t: `${e.title}, ${hm12(e.time)} ET`, why: 'Big US news. Prices can jump.' }));
+    const dates = W.week.filter((w) => w.date > W.today).map((w) => ({ date: w.date, t: planLine(w), why: planWhy(w) })).concat(ev).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 5);
+    return { today: dayName(W.today), fresh: W.fresh, off: W.isOff, paused: W.paused, asOf: asOf(W), goalsOf: W.goals.updated ? from.goals(W) : '', offText: W.isOff ? offShort(W) : '', pauseText: pauseShort(W),
+      rows: W.rows.map((r) => ({ name: r.name, funded: r.funded, bal: usd(r.bal, r.funded), balance: r.bal, go: r.go, goText: `${usd(r.go)} ${r.funded ? 'to the first payout' : 'to pass'}`, room: r.room, roomText: r.room != null ? usd(r.room) : '', max: r.max, frac: r.room != null ? Math.max(0, Math.min(1, r.room / r.max)) : null, t: r.t })),
+      dates: dates.map((d) => ({ day: dayName(d.date), t: safe(d.t).replace(/^[a-z]/, (c) => c.toUpperCase()), why: safe(d.why) })),
+      dec: x ? { q: safe(x.question), why: safe(x.recommend_why || x.why || ''), n: openDec(W).length } : null, decKnown: !!W.dec,
+      notes: W.events.filter((e) => e.kind === 'claude_note').slice(0, 3).map((e) => ({ day: dayName(etDay(e.t * 1000)), t: safe(sentences(String(e.text).replace(/^[\d-]+ ~?[\d:]+ ET: /, ''))[0] || '') })) };
+  }
+  return { match, ask, chips, brief, night, world };
 }
 export default createNow;

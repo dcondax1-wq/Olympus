@@ -123,5 +123,7 @@ for (const f of fs.readdirSync(path.join(WEB, 'jarvis')).filter((x) => /^(now|ch
   check(`d. ${f}: no "START_BOT", "live phrase" or hand trade in its words`, !/START_BOT|type your (live )?phrase|MNQ by hand|micro by hand/.test(code), (code.match(/.{60}(START_BOT|type your (live )?phrase|MNQ by hand|micro by hand).{40}/) || [])[0]);
 }
 { const s = C.splitSource('Zlarior 50K $5. (PC report 1 day ago: may be old)', ''), t = C.splitSource('Do this.\nSource: hub/steps.json (2026-11-20).', ''); check("d. a text's age note / source line moves to the card's source line", s[0] === 'Zlarior 50K $5.' && /1 day ago/.test(s[1]) && t[0] === 'Do this.' && t[1].startsWith('hub/steps.json'), [s, t]); }
+// no line in JARVIS's own code tells him to place a trade himself or type the phrase (the guard words in now.js / fixit.js are patterns)
+for (const f of fs.readdirSync(path.join(WEB, 'jarvis')).filter((x) => /\.js$/.test(x))) { const m = /[^\n]{0,40}(place (1 MNQ|one micro) by hand|type (the|your) phrase)[^\n]{0,40}/i.exec(fs.readFileSync(path.join(WEB, 'jarvis', f), 'utf8').replace(/^\s*(\/\/|\*|\/\*).*$/gm, '').replace(/\s\/\/ .*$/gm, '')); check(`d. ${f}: never tells him to place a trade or type the phrase`, !m, m && m[0]); }
 console.log(`\n${pass}/${pass + fail} passed`);
 process.exit(fail ? 1 : 0);

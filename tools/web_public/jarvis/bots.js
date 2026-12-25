@@ -395,8 +395,8 @@ export function diff(prev, cur, now) {
     const q = b.quiet_days;
     if (q != null && q >= 4 && !(a && a.quiet_days === q)) {
       const left = Math.max(0, INACTIVITY_DAYS - q), lv = quietLevel(q);
-      out.push(EV('quiet', k, lv, lv === 'bad' ? 2.6 : 4, `quiet:${k}:${q}:${cur.day}`, `${nm} has had no trade for ${plural(q, 'day')}. MFFU can close an eval after ${INACTIVITY_DAYS}: ${plural(left, 'day')} left.${lv === 'bad' ? ' Place 1 MNQ by hand today so the clock restarts.' : ''}`,
-        `${nm} has gone ${plural(q, 'day')} with no trade. MFFU closes an eval at ${INACTIVITY_DAYS}.${lv === 'bad' ? ' Place one micro by hand today.' : ''}`, { cool: 20 * 3600 }));
+      out.push(EV('quiet', k, lv, lv === 'bad' ? 2.6 : 4, `quiet:${k}:${q}:${cur.day}`, `${nm} has had no trade for ${plural(q, 'day')}. MFFU can close an eval after ${INACTIVITY_DAYS}: ${plural(left, 'day')} left.${lv === 'bad' ? ' It needs the keep-alive trade today: ask Claude for the next click.' : ''}`,
+        `${nm} has gone ${plural(q, 'day')} with no trade. MFFU closes an eval at ${INACTIVITY_DAYS}.${lv === 'bad' ? ' Ask Claude for the next click today.' : ''}`, { cool: 20 * 3600 }));
     }
   }
   return out.sort((x, y) => x.p - y.p);

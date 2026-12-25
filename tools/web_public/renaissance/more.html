@@ -352,7 +352,7 @@ try { const h = mountCore(document.getElementById('jhud'), { facts: document.get
       remember(q, text);
       var quiet = r && r.control ? control(r.control) : false;
       if (J) { pill(); chips(); }
-      if (spoken && !quiet && r && (r.say || r.text)) { say(r.say || r.text); done(); return; }
+      if (spoken && !quiet && r && (r.say || r.text) && say(r.say || r.text)) { box.dataset.n = String(+(box.dataset.n || 0) + 1); return; }   /* the core keeps thinking until the voice starts, then speaks, then rests (say) */
       if (window.__jhud) { window.__jhud.setState("speaking"); setTimeout(function () { if (my === seq) done(); else box.dataset.n = String(+(box.dataset.n || 0) + 1); }, 900); } else done();
     }, function () { if (my !== seq) return; var a1 = old(q, kind || route(q)); land(); if (spoken && a1) say(a1); done(); });
   }
@@ -443,21 +443,24 @@ try { const h = mountCore(document.getElementById('jhud'), { facts: document.get
   }
   function hush() { try { if (talk && talk.cancel) talk.cancel(); } catch (e) { /* done */ } talk = null; try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { /* none */ } }
   function say(text) {
-    if (!speakOn() || !text || !window.speechSynthesis) return;
-    var end = function () { if (window.__jhud && !rec) window.__jhud.setState("idle"); };
+    if (!speakOn() || !text || !window.speechSynthesis) return false;
+    var mine = seq;
+    var end = function () { if (window.__jhud && !rec && mine === seq) window.__jhud.setState("idle"); };
     speaker().then(function (sp) {
+      if (mine !== seq || rec) return;   /* a newer question already took over */
       if (window.__jhud) window.__jhud.setState("speaking");
       try {
         if (sp) talk = sp.speak(String(text).slice(0, 600), { onend: end, onboundary: function () { if (window.__jhud && window.__jhud.word) window.__jhud.word(); } });
         else { var u = new SpeechSynthesisUtterance(String(text).slice(0, 600)); u.onend = end; u.onboundary = function () { if (window.__jhud && window.__jhud.word) window.__jhud.word(); }; speechSynthesis.speak(u); }
       } catch (e) { end(); }
     });
+    return true;
   }
   function prime() {   /* inside the tap: an iPhone only lets a page talk after one utterance started by a tap (a silent one) */
     try { if (speakOn() && window.speechSynthesis) { var u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); } } catch (e) { /* no voice */ }
     speaker();
   }
-  function stop() { var r = rec; rec = null; if (r) { try { r.stop(); } catch (e) { /* ended */ } } listening(false); }
+  function stop() { var r = rec; rec = null; listening(false); if (r) { try { r.stop(); } catch (e) { /* ended */ } } }
   mic.addEventListener("click", function () {
     if (rec) { stop(); return; }
     hush();
