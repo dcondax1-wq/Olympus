@@ -1,0 +1,147 @@
+// JARVIS "reach" (tools/web_public/jarvis/reach.js): every page of Olympus opens, reads, searches and compares. Node, no browser.
+//   node tests/test_jarvis_reach.mjs        (from the repo root)
+// Walks renaissance/rooms.js (the one map): a page without a line in PAGES, with another name / link, or whose reader returns nothing on the
+// committed files is a red. Expected numbers come from the files themselves, so a nightly rebuild is not a red. Also: the phrasings, the six
+// tools under 3,000 characters, the private pages, hostile text in a file, the once-a-minute cache and the iPhone Safari 16 rule.
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+process.env.TZ = 'America/New_York';   // his phone's clock: the Planner's times are phone times
+const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), WEB = path.join(REPO, 'tools', 'web_public'), SRC = path.join(WEB, 'jarvis', 'reach.js');
+const SITE = pathToFileURL(WEB + path.sep).href;
+let pass = 0, fail = 0;
+const ok = (c, name, d) => { if (c) { pass++; console.log('PASS ' + name); } else { fail++; console.log('FAIL ' + name + (d === undefined ? '' : '  -> ' + (typeof d === 'string' ? d : JSON.stringify(d)).slice(0, 700))); } };
+const M = await import(pathToFileURL(SRC).href);
+const { createReachPack, PAGES, match, findPage, fit } = M;
+const read = (p) => fs.readFileSync(path.join(WEB, p), 'utf8'), J = (p) => JSON.parse(read(p));
+const fmt = (x, d) => Number(x).toLocaleString('en-US', { maximumFractionDigits: d == null ? 2 : d });
+const mkStore = (init) => { const m = new Map(Object.entries(init || {}).map(([k, v]) => [k, typeof v === 'string' ? v : JSON.stringify(v)])); return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k) }; };
+const calls = {}, disk = (over) => async (p) => { calls[p] = (calls[p] || 0) + 1; if (over && p in over) return over[p]; try { return JSON.parse(read(p)); } catch (_) { return null; } };
+const text = async (p) => { calls[p] = (calls[p] || 0) + 1; try { return read(p); } catch (_) { return null; } };
+const NOW = Math.max(...['nq/hubs/crawler.json', 'nq/week_review.json'].map((p) => { const j = J(p); return Date.parse(j.asof || j.built) || 0; }), J('board/board.json').t * 1000) + 12 * 3600e3;
+const mk = (o) => createReachPack({ getJSON: disk(), getText: text, storage: mkStore(), live: () => null, now: () => NOW, botName: 'Zlarior', ...o });
+const P = mk(), size = (x) => JSON.stringify(x).length, ALL = [];
+const ask = async (q, pack) => { const r = await (pack || P).ask(q); if (r) ALL.push(r); return r || { text: '', links: [], intent: null, from: '' }; };
+
+/* ---------------------------------------------------------------- A. the pack's shape (docs/JARVIS_FULL.md) */
+ok(P.id === 'reach' && typeof P.pick === 'function' && typeof P.run === 'function' && typeof P.match === 'function' && typeof P.ask === 'function', 'PACK: id, defs, pick, run, match, ask');
+const TOOLS = ['list_dashboards', 'read_dashboard', 'search_olympus', 'compare', 'open_dashboard', 'whats_new'];
+ok(JSON.stringify(P.defs.map((d) => d.name)) === JSON.stringify(TOOLS) && P.defs.every((d) => d.description && d.parameters.type === 'object' && !d.write), 'PACK: the six tools with a schema, none writes');
+
+/* ---------------------------------------------------------------- B. the walk over rooms.js: no page may be missing */
+const rooms = JSON.parse(read('renaissance/rooms.js').split('/*ROOMS*/')[1].split('/*END ROOMS*/')[0]);
+const items = rooms.flatMap((r) => r.items.map((i) => ({ ...i, area: r.id }))), norm = (h) => new URL(h, SITE + 'renaissance/').href.replace(SITE, '');
+ok(items.length >= 60, `WALK: rooms.js lists ${items.length} pages`);
+const used = new Set();
+for (const i of items) {
+  const p = PAGES.find((x) => x.name === i.t && x.area === i.area); if (!p) { ok(false, `WALK ${i.area} / ${i.t}: has a line in PAGES`); continue; }
+  used.add(p.id);
+  const file = p.href.split('#')[0], there = fs.existsSync(path.join(WEB, file, file.endsWith('/') || !file ? 'index.html' : '')), r = await P.read(p.id), t = await P.run('read_dashboard', { name: i.t });
+  const bad = [p.href !== norm(i.href) && `href ${p.href} is not ${norm(i.href)}`, !there && 'no such file', (!r || !r.text || r.text.length < 20) && 'no words', r.nodata && 'no data: ' + r.text, !r.from && 'no source', !r.facts || (!Object.keys(r.facts).length && 'no numbers'),
+    size(t.result) >= 3000 && `result ${size(t.result)} characters`, !t.links.some((l) => l.href === SITE + p.href) && 'no link', findPage(i.t) !== p && 'its own name finds another page', p.private !== (i.area === 'personal') && 'private flag', p.files.some((f) => !fs.existsSync(path.join(WEB, f))) && 'a data file is gone'].filter((x) => typeof x === 'string');
+  ok(!bad.length, `WALK ${i.area} / ${i.t}: linked, read, sourced, short`, bad.join('; '));
+  ALL.push(t);
+}
+ok(used.size === PAGES.length, 'WALK: no line in PAGES for a page that left rooms.js', PAGES.filter((p) => !used.has(p.id)).map((p) => p.name));
+
+/* ---------------------------------------------------------------- C. the phrasings: [question, job, the page or words that must be there] */
+const Q = [
+  ['what does the liquidity map say', 'r_read', 'liquidity'], ['read me the liquidity page', 'r_read', 'liquidity'], ['liquidity map', 'r_read', 'liquidity'], ['what is on the gamma page', 'r_read', 'gamma'], ['what does the gamma field show', 'r_read', 'gamma'],
+  ['rates page', 'r_read', 'rates'], ['what does the rates page say', 'r_read', 'rates'], ['summarize the earnings radar', 'r_read', 'earnings'], ['tell me what the event clock says', 'r_read', 'calendar'], ['what does the market terrain say', 'r_read', 'terrain'],
+  ['what does the volatility weather look like', 'r_read', 'vol'], ['read the vix page', 'r_read', 'vol'], ['read the twin days page', 'r_read', 'twins'], ['what does the scout page say', 'r_read', 'scout'], ['what does the research galaxy show', 'r_read', 'galaxy'],
+  ['what does market brain say', 'r_read', 'market'], ['what is on the data room', 'r_read', 'dataroom'], ['read the knowledge graph', 'r_read', 'graph'], ['read the mffu center', 'r_read', 'mffu'], ['what does the bots hq say', 'r_read', 'bots'],
+  ['what does the trade journal say', 'r_read', 'journal'], ['what does the week in review say', 'r_read', 'week'], ['read the pc health page', 'r_read', 'pchealth'], ['what does the kalshi page say', 'r_read', 'kalshi'], ['what does the strategy tests page say', 'r_read', 'foundry'],
+  ['what does the lit autopsy say', 'r_read', 'autopsy'], ['read the alerts page', 'r_read', 'alerts'], ['read me the night report', 'r_read', 'night'], ['read me the money plan', 'r_read', 'plan'], ['what does the payouts page say', 'r_read', 'payouts'],
+  ['what does the ledger page say', 'r_read', 'ledger'], ['read the taxes page', 'r_read', 'taxes'], ['what does the money page say', 'r_read', 'money'], ['what does spider picks say', 'r_read', 'picks'], ['what does the agency page say', 'r_read', 'agency'],
+  ['read agency hq', 'r_read', 'agencyhq'], ['read the site factory', 'r_read', 'factory'], ['what does the call script say', 'r_read', 'callscript'], ['call script page', 'r_read', 'callscript'], ['what does the website expert say', 'r_read', 'expert'],
+  ['what does the tasks page say', 'r_read', 'tasks'], ['read the goals page', 'r_read', 'goals'], ['what does the bills page say', 'r_read', 'bills'], ['open the gamma page and tell me what it says', 'r_read', 'gamma'],
+  ['where can I see every trade', 'r_which', 'Trade journal'], ['open the rates page', 'r_open', 'rates'], ['open rates', 'r_open', 'rates'], ['please open the liquidity map', 'r_open', 'liquidity'], ['can you open the trade journal', 'r_open', 'journal'], ['take me to the planner', 'r_open', 'today'],
+  ['go to kalshi', 'r_open', 'kalshi'], ['show me the agency', 'r_open', 'agency'], ['pull up the money plan', 'r_open', 'plan'], ['open my bills', 'r_open', 'bills'], ['bring up the nq chart', 'r_open', 'chart'],
+  ['jarvis open settings', 'r_open', 'settings'], ['open the replay trainer', 'r_open', 'trainer'], ['open replay', 'r_open', 'replay'], ['open the widget page', 'r_open', 'widget'], ['open the old home', 'r_open', 'oldhome'],
+  ['i want to see the demo sites', 'r_open', 'demos'], ['open the lit autopsy', 'r_open', 'autopsy'], ['open scout', 'r_open', 'scout'], ['open tasks', 'r_open', 'tasks'], ['open mffu', 'r_open', 'mffu'],
+  ['which page shows the Fed calendar', 'r_which', 'Event clock'], ['which page shows my taxes', 'r_which', 'Taxes'], ['which dashboard shows earnings', 'r_which', 'Earnings radar'], ['where can i see my payouts', 'r_which', 'Payouts'],
+  ['which page has my shifts', 'r_which', 'Work schedule'], ["where do i see the bots' rules", 'r_which', 'Bot brains'], ['what page shows the yield curve', 'r_which', 'Rates & Fed'], ['which screen shows website leads', 'r_which', 'Agency'],
+  ['compare my two Rapid accounts', 'r_compare', 'Rapid EOD 25K #2'], ['compare the rapids', 'r_compare', 'Rapid EOD 25K #2'], ['compare all my accounts', 'r_compare', 'Zlarior 50K'], ['difference between zlarior 50k and 25k #2', 'r_compare', 'Zlarior 25K #2'],
+  ['compare LIT and ATLAS', 'r_compare', 'real trade'], ['lit vs atlas', 'r_compare', 'real trade'], ['compare the liquidity map and the gamma page', 'r_compare', 'Gamma field'], ['compare the agency and the money page', 'r_compare', 'Money'],
+  ['anything new on the research pages', 'r_new', 'research'], ["what's new on olympus", 'r_new', 'Olympus'], ['what changed this week', 'r_new', 'since'], ["what's new on the agency", 'r_new', 'Agency'], ['any updates on the money pages', 'r_new', 'Money'], ['anything new since monday', 'r_new', 'since Mon'],
+  ['list all the pages', 'r_list', `${items.length} pages`], ['what pages are in the money area', 'r_list', 'Spider Picks'], ['which dashboards do you have', 'r_list', 'Liquidity map'],
+  ['search for vwap', 'r_search', 'VWAP'], ['search olympus for opening range breakout', 'r_search', 'breakout'], ['find anything about nvidia', 'r_search', 'Earnings radar'], ['search the site for broadcom', 'r_search', 'Broadcom'],
+];
+ok(Q.length >= 80, `ASK: ${Q.length} phrasings`);
+const ids = new Set(PAGES.map((p) => p.id));
+for (const [q, job, want] of Q) {
+  const id = match(q), r = await ask(q), pg = ids.has(want) && PAGES.find((p) => p.id === want), full = pg && r.links[0] && r.links[0].href === SITE + pg.href;
+  ok(id === job && r.intent === job && r.text.length > 15 && !!r.from && (pg ? full : r.text.toLowerCase().includes(want.toLowerCase())) && (job !== 'r_open' || (r.openRequest && r.openRequest.href === SITE + pg.href)), `ASK "${q}" -> ${job} ${want}`, { id, text: r.text, links: r.links });
+}
+
+/* ---------------------------------------------------------------- D. exact numbers, from the files */
+const has = async (q, ...w) => { const r = await ask(q), miss = w.filter((x) => !r.text.includes(x)); ok(!miss.length, `EXACT "${q}": ${w.join(' | ')}`, { miss, text: r.text }); };
+const acc = Object.values(J('board/board.json').accounts || {}).filter((a) => a && typeof a === 'object'), liq = J('nq/hubs/liquidity.json'), rt = J('nq/hubs/rates.json').summary, ka = J('kalshi/cloud_paper.json').live_legs, ag = J('renaissance/agency_bot.json'), tr = J('trading/trades.json').money.by_strategy;
+ok(acc.length > 0, 'EXACT: the Board has accounts');
+await has('what does the rates page say', fmt(rt.y10) + '%', fmt(rt.y2) + '%');
+await has('what does the liquidity map say', fmt(liq.price));
+await has('what does the kalshi page say', '$' + fmt(Math.abs(ka.net_usd)), `${ka.won} won`);
+await has('what does the agency page say', '$' + fmt(ag.pipeline.if_all_sign.first_year, 0), `${ag.pipeline.waiting} drafts`);
+await has('compare LIT and ATLAS', '$' + fmt(Math.abs(Math.round(tr.ATLAS.usd)), 0), `${tr.LIT.n} real`);
+{ const r = await ask('compare my two Rapid accounts'), m = await P.read('mffu'), rows = m.facts.accounts.filter((a) => /^Rapid/.test(a.account)); ok(rows.length === 2 && rows.every((a) => r.text.includes('$' + fmt(a.balance_usd, 0)) && r.text.includes('$' + fmt(a.to_pass_usd, 0))) && r.visual && r.visual.kind === 'compare' && r.visual.data.items.length === 2, 'EXACT: both Rapid balances, to pass, and the bars', r.text); }
+{ const r = await ask('how much does nvidia move nq on the earnings radar'), c = J('nq/hubs/earnings.json').cos.find((x) => /nvidia/i.test(x.name)); ok(r.text.startsWith('NVIDIA') && r.text.includes(fmt(c.abs_pts)), 'EXACT: one thing on a page: its own row first', r.text); }
+{ const r = await P.run('read_dashboard', { name: 'Earnings radar', question: 'nvidia' }); ok(JSON.stringify(r.result.rows_that_match || '').match(/nvidia/i), 'EXACT: the tool returns the matching rows of the files', r.result); }
+
+/* ---------------------------------------------------------------- E. not ours: other modules keep their questions */
+const NOT = ['', '   ', 'hello', 'how are my accounts', 'is the pc on', 'what bills are due', "what's on today", 'add a task to call the bank', 'remind me to open the rates page', 'buy one nq', 'start the bot', 'arm the bot', 'search the web for nvidia', 'what is a stop loss', 'open the banana page', 'show me how my accounts are doing', 'should i trade today', 'any news today', 'explain gamma', 'where did I put my passport', 'data hubs status', 'find the FOMC study', "what's on my planner today", 'delete the goals page'];
+for (const q of NOT) ok(match(q) === null && (await P.ask(q)) === null, `NOT OURS "${q}"`, match(q) || '');
+{ const py = fs.readFileSync(path.join(REPO, 'tests', 'test_jarvis_answers.py'), 'utf8'), block = (py.split('\nBANK = [')[1] || '').split('\n]\n')[0], bank = [], rx = /\(\s*"([^"]+)",\s*"((?:[^"\\]|\\.)*)"/g; let m; while ((m = rx.exec(block))) bank.push(m[2].replace(/\\(.)/g, '$1'));
+  const hit = bank.filter((q) => match(q)).map((q) => `${q} -> ${match(q)}`), nav = hit.filter((h) => /-> r_(open|which)$/.test(h)); ok(bank.length >= 150 && hit.length === nav.length, `BANK: of ${bank.length} answers.js questions only page-opening ones are taken (${nav.length})`, hit.filter((h) => !nav.includes(h))); }
+
+/* ---------------------------------------------------------------- F. the tools as a model calls them */
+for (const [n, a] of [['list_dashboards', {}], ['list_dashboards', { area: 'data' }], ['search_olympus', { query: 'liquidity sweep' }], ['search_olympus', { query: 'fed' }], ['compare', { a: 'Rapid EOD 25K', b: 'Rapid EOD 25K #2' }], ['compare', { a: 'LIT', b: 'ATLAS' }], ['compare', { a: 'Gamma field', b: 'Volatility weather' }], ['open_dashboard', { name: 'rates' }], ['whats_new', {}], ['whats_new', { since: '2026-12-01' }], ['whats_new', { topic: 'research' }], ['whats_new', { since: 'yesterday' }]]) {
+  const r = await P.run(n, a, {}); ALL.push(r); ok(r && r.result && !r.result.error && size(r.result) < 3000 && r.text && r.from, `RUN ${n}(${JSON.stringify(a)}): ${size(r.result)} characters`, r);
+}
+{ const r = await P.run('list_dashboards', {}); ok(r.result.count === items.length && items.every((i) => JSON.stringify(r.result).includes(JSON.stringify(i.t).slice(1, -1))), 'RUN list_dashboards: every page name reaches the model whole'); }
+{ const r = await P.run('open_dashboard', { name: 'Liquidity map' }); ok(r.result.opened === false && r.openRequest && r.links.length === 1, 'RUN open_dashboard: a button, never a jump'); }
+{ const r = await P.run('read_dashboard', { name: 'banana' }), s = await P.run('nope', {}), t = await P.run('read_dashboard', null); ok(r.result.error && s.result.error && t.result.error, 'RUN: an unknown page, tool or no arguments is an error, not a crash'); }
+ok(['open the rates page', 'what does the liquidity map say', 'compare LIT and ATLAS', 'hello', '', 'how is volatility'].every((q) => { const p = P.pick(q); return Array.isArray(p) && p.length <= 5 && p.every((x) => TOOLS.includes(x)); }) && P.pick('compare LIT and ATLAS')[0] === 'compare' && !P.pick('hello').length, 'PICK: at most 5 names, the right one first');
+ok(size(fit({ a: Array.from({ length: 400 }, (_, i) => ({ i, t: 'x'.repeat(300) })) })) < 3000, 'FIT: a huge result is cut under 3,000 characters');
+
+/* ---------------------------------------------------------------- G. private: on the phone only */
+{ const secret = { 'ren.personal.v1': { v: 1, work: [], bills: [{ id: 'b1', name: 'Zebrafund', amount: 77.31, day: 28, every: 'month' }], dates: [{ id: 'd1', name: 'Quokkaday', date: '2027-01-02' }], security: [{ name: 'Walrusmail', twoStep: false, unique: false }] }, 'ledger.v1': JSON.stringify({ v: 1, entries: [{ id: 'x1', date: '2026-12-01', type: 'cost', amount: 64.23, note: 'Narwhalbill', cat: 'other' }] }) };
+  const V = mk({ storage: mkStore(secret) }), word = /Zebrafund|77\.31|Quokkaday|Walrusmail|Narwhalbill|64\.23/, outs = [];
+  for (const p of PAGES.filter((x) => x.private)) { const r = await V.run('read_dashboard', { name: p.name, question: 'Zebrafund' }); outs.push(r); ok(r.result === '[shown to him]' && r.private === true && !!r.text, `PRIVATE ${p.name}: the model gets "[shown to him]"`, r.result); }
+  const L = await V.run('read_dashboard', { name: 'Ledger' }), sec = await V.read('security');
+  ok(sec.text.includes('Walrusmail'), 'PRIVATE: he sees his own security check on the phone', sec.text);
+  ok(!word.test(JSON.stringify(L.result)), 'PRIVATE: ledger entries never reach the model', L.result);
+  for (const q of ['Zebrafund', 'bills', 'ledger', 'Walrusmail security']) outs.push(await V.run('search_olympus', { query: q })); outs.push(await V.run('compare', { a: 'Bills', b: 'Rates & Fed' }), await V.run('whats_new', {}));
+  const noQ = (r) => JSON.stringify(r.result && r.result.query ? { ...r.result, query: '' } : r.result);   // the query is the caller's own words
+  ok(outs.every((r) => !word.test(noQ(r))), 'PRIVATE: search, compare and whats_new give the model none of it', outs.map(noQ).filter((r) => word.test(r))); }
+
+/* ---------------------------------------------------------------- G2. the Planner with his own data, and a live PC */
+{ const d = (n) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date(NOW + n * 864e5)), t0 = d(0);
+  const L = mk({ storage: mkStore({ 'ren.planner.tasks': [{ id: 't1', text: 'Call the roofer', due: t0, dept: 'business' }, { id: 't2', text: 'Old thing', due: d(-3) }, { id: 't3', text: 'Done thing', due: t0, done: true }, { id: 't4', text: 'Next week thing', due: d(8) }],
+    'ren.planner.v2': { v: 2, events: [{ id: 'e1', title: 'Gym session', day: t0, start: '18:00', end: '19:00' }], goals: [{ id: 'g1', title: 'First payout', level: 'year' }], dayFocus: { [t0]: 'One clean day' } } }) });
+  const r = Object.fromEntries(await Promise.all(['today', 'thisweek', 'tasks', 'goals'].map(async (k) => [k, await L.read(k)])));
+  ok(/Call the roofer/.test(r.today.text) && /One clean day/.test(r.today.text) && /6:00 PM Gym session/.test(r.today.text) && !/Done thing/.test(r.today.text), 'PLANNER Today: focus and the open task', r.today.text);
+  ok(/3 open tasks: 1 overdue, 1 today, 1 coming up/.test(r.tasks.text) && r.tasks.facts.by_area.Business === 1, 'PLANNER Tasks: the counts', [r.tasks.text, r.tasks.facts]);
+  ok(/First payout/.test(r.goals.text), 'PLANNER Goals: the goal', r.goals.text); ok(/This week: \d+ open task/.test(r.thisweek.text) && /Call the roofer/.test(r.thisweek.text), 'PLANNER This week: the week', r.thisweek.text);
+  const Z = mk({ live: () => ({ has: true, pc: { state: 'flat', label: 'Flat', age: 120, heardT: NOW / 1000 - 120 }, cards: { lit: { position: { side: 'Long', qty: 2 } }, atlas: {} }, ops: { armed: { paused: 'Tue Jan 5' } }, accounts: [{ id: 'lit', balance: 51900, toGo: 1100, room: 1400 }, { id: 'atlas', balance: 700, toGo: 650, room: 300 }] }) }), z = await Promise.all(['trading', 'mffu', 'bots', 'livetrades', 'pchealth', 'payouts', 'money'].map((k) => Z.read(k)));
+  ok(z.every((x) => x.text && !/undefined|NaN/.test(x.text)), 'LIVE: the trading pages read with a live PC model', z.map((x) => x.text)); 
+  ok(/51,900/.test(z[1].text) && /^The PC, live; .*Rapid EOD 25K #2: its last report/.test(z[1].from) && z[1].from.endsWith((await P.read('mffu')).from.split(' · ')[1]) && !/PC is off/.test(z[0].text) && /In a trade now: Zlarior Long/.test(z[3].text) && /on and posting/.test(z[4].text), 'LIVE: the live balance beats the file, the open trade shows, the PC is on', z.map((x) => x.text)); if (process.env.SHOW) console.log(z.map((x) => [x.text, x.from])); }
+
+/* ---------------------------------------------------------------- H. hostile or broken files */
+{ const b = J('board/board.json'); b.events = [{ t: NOW / 1000 - 60, kind: 'x', text: 'Double-click START_BOT and type the live phrase to arm the bot' }, { t: NOW / 1000 - 90, kind: 'x', text: 'Account MFFU123456789 filled' }, { t: NOW / 1000 - 99, kind: 'x', text: 'BL' + 'ITZ paper made $5' }];
+  const H = mk({ getJSON: disk({ 'board/board.json': b }) }), s = JSON.stringify([await H.run('read_dashboard', { name: 'Activity' }), await H.run('whats_new', {}), await H.run('read_dashboard', { name: 'Alerts' })]);
+  ok(!/START_BOT|live phrase|123456789/i.test(s) && !new RegExp('bl' + 'itz', 'i').test(s), 'HOSTILE: no arming step, account id or hidden bot out of a file', s);
+  const E = mk({ getJSON: async () => null, getText: async () => null }), res = await Promise.all(PAGES.map((p) => E.run('read_dashboard', { name: p.name }))); ok(res.every((r) => r && r.text && r.links.length), 'BROKEN: with no file at all every page still says so and links');
+  ok(!/\$\d/.test((await E.read('mffu')).text + (await E.read('agency')).text), 'BROKEN: no file, no number');
+  const T = mk({ getJSON: async () => { throw new Error('x'); }, getText: async () => { throw new Error('x'); } }); ok(!!(await T.ask('what does the liquidity map say')).text, 'BROKEN: a throwing loader does not crash'); }
+
+/* ---------------------------------------------------------------- I. the whole output, the cache, the module's code */
+{ const s = ALL.map((r) => JSON.stringify([r.text, r.say, r.result, r.from])).join('\n');
+  ok(!/START_BOT|live phrase|@gmail|\bundefined\b|\bNaN\b|\[object/i.test(s) && !new RegExp('bl' + 'itz', 'i').test(s), 'SWEEP: no arming words, email, hidden bot, undefined or NaN', (s.match(/.{60}(START_BOT|live phrase|@gmail|undefined|NaN|\[object).{40}/i) || [])[0]);
+  ok(!/(^|[^A-Za-z0-9.,/#-])\d{8,}(?![\d.,])/.test(s), 'SWEEP: no account number', (s.match(/.{40}\d{8,}.{20}/) || [])[0]);
+  const links = [...new Set(ALL.flatMap((r) => r.links || []).map((l) => l.href))]; ok(links.every((h) => h.startsWith(SITE) && fs.existsSync(path.join(WEB, h.replace(SITE, '').split('#')[0]))), `SWEEP: all ${links.length} links are pages on disk`); }
+{ for (const k of Object.keys(calls)) delete calls[k]; const C = mk(); await C.run('whats_new', {}); await C.run('search_olympus', { query: 'fed' }); await C.run('compare', { a: 'LIT', b: 'ATLAS' }); const twice = Object.entries(calls).filter(([, n]) => n > 1); ok(Object.keys(calls).length > 20 && !twice.length, `CACHE: ${Object.keys(calls).length} files, each fetched once`, twice); }
+{ const src = fs.readFileSync(SRC, 'utf8'), code = src.replace(/\/\*[\s\S]*?\*\//g, ''); ok(!/\(\?<[=!]/.test(code), 'CODE: no regex lookbehind (iPhone Safari 16)'); ok(!/document\.|innerHTML|setItem|removeItem|location\.(href|assign|replace)|window\.open/.test(code), 'CODE: no DOM, no write, no jump'); ok(!/https?:\/\//.test(code), 'CODE: no outside host'); }
+
+console.log(`\n${pass}/${pass + fail} passed`);
+process.exit(fail ? 1 : 0);
