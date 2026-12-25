@@ -232,7 +232,7 @@ def build():
     with open(os.path.join(ROOT, "docs", "ORDER_FLOW_BASE.md"), "w", encoding="utf-8", newline="\n") as f: f.write(book(rows, by, lanes, fixes, m, len(stand)))
     t = ["# Luck check over the whole study", "", f"Tests run: **{m}** ({', '.join(f'{k} {v}' for k, v in sorted(run.items())) or 'none reported yet'}). With a p value: {len(have)}.",
          f"Benjamini-Hochberg at {Q:.0%} over all {m} (a test without a p counts as p = 1): **{len(stand)} stand**.", "",
-         "A test that stands is a real pattern in its own market, not an NQ edge after costs. k-pros T1b and T2b only say how far price moves, not which way; the m-futures ones are far smaller than the spread; the m-crypto ones say that going with the move paid in crypto, not that order flow works (no with / without flow test stands).", "", "| lane | test | family | raw p | corrected | n | effect |", "|---|---|---|---|---|---|---|"]
+         "A test that stands is a real pattern in its own market, not an NQ edge after costs. k-pros T1b and T2b only say how far price moves, not which way; the m-futures ones are far smaller than the spread; the m-crypto ones say that going with the move paid in crypto, not that order flow works (no with / without flow test stands). Most m-learn ones say that crypto price moves partly reverse. With them left out, S03 and F4-02 would just miss.", "", "| lane | test | family | raw p | corrected | n | effect |", "|---|---|---|---|---|---|---|"]
     t += [f"| {x['lane']} | {cell(x['test_id'])} | {cell(x['family'])} | {x['p']:.4g} | {x['q']:.3g}{' stands' if x['q'] <= Q else ''} | {cell(x['n'])} | {cell(x['effect'])} |" for x in have[:200]]
     if aside:
         n = {}

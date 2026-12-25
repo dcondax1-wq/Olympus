@@ -3,7 +3,7 @@
 Tests run: **756** (a-reader 7, b-stops 123, d-leadlag 44, d-nqbook 210, d-nqflow 50, k-ai 14, k-options 36, k-pros 5, m-crypto 58, m-futures 121, m-learn 88). With a p value: 543.
 Benjamini-Hochberg at 5% over all 756 (a test without a p counts as p = 1): **38 stand**.
 
-A test that stands is a real pattern in its own market, not an NQ edge after costs. k-pros T1b and T2b only say how far price moves, not which way; the m-futures ones are far smaller than the spread; the m-crypto ones say that going with the move paid in crypto, not that order flow works (no with / without flow test stands).
+A test that stands is a real pattern in its own market, not an NQ edge after costs. k-pros T1b and T2b only say how far price moves, not which way; the m-futures ones are far smaller than the spread; the m-crypto ones say that going with the move paid in crypto, not that order flow works (no with / without flow test stands). Most m-learn ones say that crypto price moves partly reverse. With them left out, S03 and F4-02 would just miss.
 
 | lane | test | family | raw p | corrected | n | effect |
 |---|---|---|---|---|---|---|
