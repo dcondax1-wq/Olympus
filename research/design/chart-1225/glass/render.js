@@ -156,17 +156,21 @@ void main(){ vec2 sz=uBox.zw-uBox.xy; vec2 u=(vP.xy-uBox.xy)/sz; float d=-vP.z/u
   /* the case: a thick cut-glass block around the plan. Its inner edge is the exact price; the bevel stands outside it and bends what is behind */
   S.case = [COMMON + `
 in vec2 p; uniform vec4 uBox; out vec3 vP; const float BV=9.; void main(){ vec2 u=p*.5+.5; vP=vec3(mix(uBox.x-BV,uBox.z+BV,u.x),mix(uBox.y-BV,uBox.w+BV,u.y),0.); gl_Position=proj(vP); }`, COMMON + `
-in vec3 vP; out vec4 o; uniform sampler2D uB; uniform vec4 uBox; uniform vec4 uV; const float BV=9.; // uV: strength, sweep, y of entry, long 1 / short -1
+in vec3 vP; out vec4 o; uniform sampler2D uB; uniform vec4 uBox; uniform vec4 uV; uniform float uWon; const float BV=9.; // uWon: seconds since the goal was hit, <0 none   uV: strength, sweep, y of entry, long 1 / short -1
 void main(){ vec2 uv=gl_FragCoord.xy/(uWH*uDpr), sz=uBox.zw-uBox.xy, mid=(uBox.xy+uBox.zw)*.5; vec2 c=max(abs(vP.xy-mid)-sz*.5,0.); float r=length(c), aa=.7/uDpr; vec2 u=(vP.xy-uBox.xy)/sz;
   bool risk=(vP.y-uV.z)*uV.w>0.; vec3 tint=risk?LAV:PALE, deep=risk?VIO:ICE; float right=1.-smoothstep(.45,1.,u.x)*.55;
   float g=(vP.x-uBox.x)+(vP.y-uBox.y)*.32, W=sz.x+sz.y*.32, gc=mix(-90.,W+90.,fract(uV.y)); float sw=exp(-pow((g-gc)/24.,2.))+.55*exp(-pow((g-gc-46.)/5.,2.));   // one slow sweep of the softbox
-  if(r<=0.){ float in_=min(min(vP.x-uBox.x,uBox.z-vP.x),min(vP.y-uBox.y,uBox.w-vP.y)); o=vec4((mix(deep,tint,.6)*sw*.050+deep*exp(-in_/7.)*.10)*right*uV.x,0.); return; }
+  float run=0.,wave=0.; if(uWon>=0.){ float yt=uV.w>0.?uBox.y:uBox.w, dt=abs(vP.y-yt), dr=max(uBox.z-vP.x,0.); vec4 e=vec4(dt,dr,abs(vP.x-uBox.x),abs(sz.y-dt)); float m4=min(min(e.x,e.y),min(e.z,e.w));   // the goal: light leaves the point that was hit, runs both ways round the edge and meets on the far side
+    float s=m4==e.x?dr:m4==e.y?dt:m4==e.z?sz.x+dt:sz.y+dr, h=clamp(uWon/2.8,0.,1.); h=h*h*(3.-2.*h)*(sz.x+sz.y+30.); float q=h-s, out_=1.-smoothstep(3.6,6.5,uWon);
+    run=((q>0.?exp(-q/90.):exp(-q*q/90.))+.22*step(0.,q))*out_; float rr=length(vP.xy-vec2(uBox.z,yt))-uWon*150.; wave=(exp(-pow(rr/16.,2.))+.5*exp(-pow((rr+44.)/10.,2.)))*exp(-uWon*.55)*smoothstep(0.,.3,uWon); }   // and one ring crosses the glass
+  if(r<=0.){ float in_=min(min(vP.x-uBox.x,uBox.z-vP.x),min(vP.y-uBox.y,uBox.w-vP.y)); o=vec4((mix(deep,tint,.6)*sw*.050+deep*exp(-in_/7.)*(.10+.9*run)+mix(deep,tint,.5)*wave*.22)*right*uV.x,0.); return; }
   vec2 d=c/r*sign(vP.xy-mid); float k=clamp(r/BV,0.,1.), a=smoothstep(BV,BV-2.*aa-.2,r); vec2 of=-d*(7.+20.*k*k)/uWH; of.y=-of.y;
   vec3 b=vec3(texture(uB,uv+of*.93).r,texture(uB,uv+of).g,texture(uB,uv+of*1.08).b);                  // the bent view, colours a hair apart
   float li=max(dot(d,normalize(vec2(-.55,-.83))),0.), lo=max(dot(d,normalize(vec2(.7,.7))),0.), f=.20+.85*li*li+.42*lo*lo;
   vec3 col=b*mix(vec3(1.),tint,.35)*.95+deep*(.05+.10*f)*(1.-.5*k)+tint*sw*.16;
   col+=tint*f*(smoothstep(1.3+aa,.2,BV-.6-r)*1.05+smoothstep(1.1,.2,abs(r-.7))*.55);                  // two bright cuts: the outer rim and the inner edge
   col+=vec3(.9,.96,1.)*smoothstep(.42,.5,k)*smoothstep(.68,.6,k)*f*.10;
+  col+=mix(tint,vec3(1),.4)*run*(.25+1.5*smoothstep(.75,0.,abs(k-.5)*2.));
   float m=a*uV.x*mix(1.,.55,1.-right); o=vec4(col*m,m); }`];
   /* the entry: a thin bright plane */
   S.plane = [COMMON + `
@@ -178,8 +182,8 @@ in vec3 vP; in vec2 q; out vec4 o; uniform vec4 uL; uniform int uUp; uniform flo
   /* paths of light */
   S.path = [COMMON + `
 in vec4 a; in vec2 b; uniform float uWd; out vec2 q; out vec3 vP; void main(){ vP=vec3(a.xy+a.zw*b.y*uWd,-1.); q=vec2(b.x,b.y); gl_Position=proj(vP); }`, COMMON + `
-in vec2 q; in vec3 vP; out vec4 o; uniform vec4 uP; uniform vec3 uCol; uniform float uWd,uLen; // uP: drawn to 0..1, run light 0..1 (<0 none), strength, dashed
-void main(){ float d=abs(q.y)*uWd; float on=smoothstep(uP.x+.004,uP.x-.004,q.x); float core=smoothstep(1.25,.35,d), halo=exp(-d*.42)*.20;
+in vec2 q; in vec3 vP; out vec4 o; uniform vec4 uP; uniform vec3 uCol; uniform float uWd,uLen,uTk; // uTk: thickness   uP: drawn to 0..1, run light 0..1 (<0 none), strength, dashed
+void main(){ float d=abs(q.y)*uWd; float on=smoothstep(uP.x+.004,uP.x-.004,q.x); float core=smoothstep(.55+.7*uTk,max(.35,.8*uTk-.45),d), halo=exp(-d*.42)*.20;
   float dash=uP.w>.5?.25+.75*smoothstep(.38,.46,abs(fract(q.x*uLen/11.)-.5)*1.7):1.; float s=core*.62*dash+halo*(uP.w>.5?.5:1.);
   float tip=exp(-pow((q.x-uP.x)*uLen/9.,2.))*step(uP.x,.995)*step(.005,uP.x); s+=tip*(core*1.6+halo*2.);
   if(uP.y>=0.){ float g=(uP.y-q.x)*uLen; float run=g>0.?exp(-g/46.):exp(-g*g/14.); s+=run*(core*1.5+halo*2.4); }
@@ -263,8 +267,8 @@ in vec2 q; out vec4 o; uniform vec4 uDt; uniform vec3 uCol; void main(){ float d
       gl.disable(gl.BLEND); gl.bindFramebuffer(gl.READ_FRAMEBUFFER, T.ms.f); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, T.main.f); gl.blitFramebuffer(0, 0, T.main.w, T.main.h, 0, 0, T.main.w, T.main.h, gl.COLOR_BUFFER_BIT, gl.NEAREST); gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER, [gl.COLOR_ATTACHMENT0, gl.DEPTH_ATTACHMENT]);
       // 4 the lens, then everything drawn in light stays sharp
       this.to(T.sharp); this.q('dof', { uB: T.main.t }); add(); if (dbg !== 2) for (const l of f.levels) this.q('edge', { uL: half(l), uK: l.K, uM: l.M });
-      if (!dbg) { gl.blendFuncSeparate(gl.ONE, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE); for (const k of f.cases || []) this.q('case', { uB: T.main.t, uBox: k.box, uV: k.v }); add(); for (const p of f.planes) this.q('plane', { uL: p.L, uSd: 64, uUp: 1, uSolid: p.solid });
-        for (const p of f.paths) { const b = this.path(p.pts, p.w); this.use('path', { uP: p.P, uCol: p.col, uWd: p.w, uLen: b.L }); gl.drawArrays(gl.TRIANGLE_STRIP, 0, b.n); }
+      if (!dbg) { gl.blendFuncSeparate(gl.ONE, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE); for (const k of f.cases || []) this.q('case', { uB: T.main.t, uBox: k.box, uV: k.v, uWon: k.won }); add(); for (const p of f.planes) this.q('plane', { uL: p.L, uSd: 64, uUp: 1, uSolid: p.solid });
+        for (const p of f.paths) { const b = this.path(p.pts, p.w); this.use('path', { uP: p.P, uCol: p.col, uWd: p.w, uLen: b.L, uTk: p.k || 1 }); gl.drawArrays(gl.TRIANGLE_STRIP, 0, b.n); }
         for (const d of f.dots) this.q('dot', { uDt: d.d, uCol: d.col }); }
       gl.disable(gl.BLEND);
       // 5 bloom, then the film

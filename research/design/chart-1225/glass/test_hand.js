@@ -16,7 +16,7 @@ const { chromium } = require('playwright'); let bad = 0; const ok = (n, v, x = '
         const f = { mode: 'live', words: 'Live, 1 s ago', day: 'feed', tf: 5, tick: .25, bars, last: bars.at(-1).c, levels: [{ id: 'a', name: 'Overnight low', px: 27585.25, side: 'below', taken: null }], vwap: [], profile: [], trades: [],
           mock: [{ id: 'm', bot: 'ATLAS', side: 'long', state: 'waiting', level: 28050, when: '', entry: 28050, stop: 28040, target: 28120, r: 7, risk: 20, win: 140, hist: null, tOn: null, tEnd: null }] };
         const wait = ms => new Promise(r => setTimeout(r, ms)); look.setData(f); await wait(500); const n = look.probe().bars.length, g = JSON.parse(JSON.stringify(f)); g.bars.at(-1).c -= 6; g.mock[0].state = 'on'; g.mock[0].tOn = g.bars.at(-1).t; look.setData(g);
-        const ys = []; for (let i = 0; i < 40; i++) { await wait(40); ys.push(look.probe().bars.at(-1).c); }
+        const ys = []; for (let i = 0; i < 200 && (i < 40 || Math.abs(ys.at(-1) - g.bars.at(-1).c) > .04); i++) { await wait(40); ys.push(look.probe().bars.at(-1).c); } /* slow frames take longer to arrive; at most 8 s */
         return { words: document.getElementById('words').textContent, n, ys, want: g.bars.at(-1).c, from: f.bars.at(-1).c, pick: document.getElementById('picks').textContent }; });
       ok('the shared live feed draws', r.n > 20 && r.words === 'Live, 1 s ago' && r.pick.includes('Buy 28,050 (on)'), r.pick);
       ok('a new live price slides to its place', Math.abs(r.ys.at(-1) - r.want) < .05 && r.ys.some(y => y < r.from - .05 && y > r.want + .05), r.from + ' to ' + r.want); })(),

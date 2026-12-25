@@ -12,7 +12,8 @@ Open `index.html` (works from a plain folder). `?s=plan|sweep|on|won|lost|droppe
 
 Honest notes
 - The Dec 2 trade is ATLAS's rules on recorded bars (a backtest trade), not a fill. Every other plan is the planner's. All history counts are the planner's too, costs in, as known that day.
-- The two dashed paths are not a forecast: each is as bright as the setup's own history (won 78 of 389 = "about 1 in 5"). The odds are those of the setup, not updated while a trade runs. Most of that history's profit is from 2026; 2021-25 was about break-even.
+- A level's name is never drawn over a candle; when there is no free spot it is left out and the price stays on the scale.
+- The two dashed paths are not a forecast: each is as wide and bright as the setup's own history (won 78 of 389 = "about 1 in 5"). The odds are those of the setup, not updated while a trade runs. Most of that history's profit is from 2026; 2021-25 was about break-even.
 - Bars with no recorded volume are drawn from price alone; the reader says "not recorded".
 - Before the sweep the entry, stop and goal are estimates ("about"): the rule's smallest sweep (half an ATR), stop one tick beyond, goal one VIX day move or 8 to 1.
 - Bar brightness = bought against sold where it was recorded (Dec 23, day session); elsewhere how much of the bar's range the body covers.
