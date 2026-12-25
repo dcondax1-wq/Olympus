@@ -11,8 +11,8 @@
   "status": {
    "kept": 130,
    "rejected": 129,
-   "waiting": 58,
-   "known": 131
+   "waiting": 57,
+   "known": 132
   },
   "lanes": {
    "b-stops": 27,
@@ -1225,6 +1225,26 @@
    "lane": "k-papers"
   },
   {
+   "id": "k-papers-25",
+   "region": "clock",
+   "claim": "Noise-band trend on NQ (go with price once it leaves its usual zone for the hour) made money in all 7 years",
+   "grade": "B",
+   "status": "known",
+   "market": "NQ",
+   "n": null,
+   "effect": "+$10.26 a day per micro after costs, Sharpe 1.14, 2020 to Jul 2026, all in-sample",
+   "so_what": "Not a new lead: our own study of 2026-10-26 found the family real but not a prop strategy alone (27% winners, long losing runs). No new work now",
+   "money": "about $4 a day per micro after the usual fade; the paper's own drawdown is $3,406 a micro, more than a $2,000 loss limit",
+   "source": "https://doi.org/10.2139/ssrn.7609644",
+   "asof": "2026-12-25",
+   "lane": "k-papers",
+   "before": {
+    "so_what": "Not a new lead: we tested this family on 2026-10-26, real but not a prop strategy alone; no new test",
+    "money": "about $215 a month per micro; bad-case drawdown $3,406 per micro, above a $2,000 loss limit"
+   },
+   "corrected": "docs/TESTED_AND_REJECTED.md, diversifier search; our data after that study is only two months, too short to prove anything"
+  },
+  {
    "id": "k-papers-26",
    "region": "clock",
    "claim": "The same noise-band idea lost money on SPY in the last year measured",
@@ -2392,26 +2412,6 @@
    "source": "https://databento.com/pricing",
    "asof": "2026-12-25",
    "lane": "k-data"
-  },
-  {
-   "id": "k-papers-25",
-   "region": "clock",
-   "claim": "Noise-band trend on NQ (go with price once it leaves its usual zone for the hour) made money in all 7 years",
-   "grade": "B",
-   "status": "waiting",
-   "market": "NQ",
-   "n": null,
-   "effect": "+$10.26 a day per micro after costs, Sharpe 1.14, 2020 to Jul 2026, all in-sample",
-   "so_what": "Not a new lead: our own study of 2026-10-26 found the family real but not a prop strategy alone (27% winners, long losing runs). No new work now",
-   "money": "about $4 a day per micro after the usual fade; the paper's own drawdown is $3,406 a micro, more than a $2,000 loss limit",
-   "source": "https://doi.org/10.2139/ssrn.7609644",
-   "asof": "2026-12-25",
-   "lane": "k-papers",
-   "before": {
-    "so_what": "Best lead in the papers: get the exact rule (we have the abstract only), then one try on Aug-Dec 2026, which the author never saw",
-    "money": "about $215 a month per micro; bad-case drawdown $3,406 per micro"
-   },
-   "corrected": "docs/TESTED_AND_REJECTED.md, diversifier search; our data after that study is only two months, too short to prove anything"
   },
   {
    "id": "k-data-11",
