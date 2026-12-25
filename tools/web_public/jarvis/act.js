@@ -172,6 +172,8 @@ export function readStep(seg0, P, today) {
   if (is(/^(?:post|tweet|publish)\b/i)) return { v: 'no', why: 'post' };
   if (is(/^(?:what (?:should|do) i (?:need to )?know(?: about)?(?: right now| now| today)?|what needs (?:me|my attention|doing)(?: right now| today| now| most)?|what(?:'s| is) (?:urgent|due|important|the most important thing)(?: right now| today| now)?|(?:is there )?anything (?:urgent|i should know|i need to (?:do|know)|need(?:s|ing) me|due)(?: right now| today| now)?|do i need to do anything(?: right now| today| now)?|what do i need to do (?:right )?now|know now)$/i)) return { v: 'know' };
   if (is(/^(?:plan|organi[sz]e|map out|lay out|sort out|schedule|build|make|time ?block)(?: out)?(?: me)?(?: a plan for| (?:the )?rest of)?(?: (?:my|the))? ?(?:day|today|tomorrow|rest of (?:my|the) day|day plan)(?: (?:for|today|tomorrow|out|please|for me|for (?:today|tomorrow)|plan))*$/i)) return { v: 'plan', day: /tomorrow/i.test(seg) ? P.addDays(today, 1) : today };
+  if (is(/^(?:how many (?:things?|tasks?|to-?dos?|items?) (?:are |do i have |have i got )?(?:open |left )?(?:on|in) (?:my|the) (?:to-?do )?(?:list|planner)|how many (?:open )?(?:tasks?|to-?dos?) (?:do i have|are (?:open|left))(?: open| left)?|(?:what(?:'?s| is)|show(?: me)?|read(?: me)?|list) (?:(?:all|on) )?(?:my (?:open )?(?:tasks|to-?dos?|(?:to-?do |task )?list)))$/i)) return { v: 'list' };
+  if (is(/^(?:what(?:'?s| is| does) (?:my |the |this |the rest of (?:my |the |this ))?(next )?week (?:look(?:s|ing)?(?: like)?|like)|how(?:'?s| is| does) (?:my |the |this )?(next )?week (?:look(?:s|ing)?(?: like)?|shaping up)|(?:what(?:'?s| is)|what do i have|what have i got|anything) (?:on |happening |coming up |planned )?(?:for )?(?:this |my )?(next )?week|show(?: me)? my (next )?week)$/i)) return { v: 'week', next: !!(m[1] || m[2] || m[3] || m[4]) };
   if (is(/^(?:plan|fit|slot)(?: in)? (?:all )?my (?:open )?tasks(?: in(?:to)?)?(?: my day| today| tomorrow)?$/i)) return { v: 'plan', day: /tomorrow/i.test(seg) ? P.addDays(today, 1) : today };
 
   /* drafts: his Messages / Mail, never sent from here */
@@ -451,7 +453,7 @@ export function createActPack(opts) {
 
   /* ---------------------------------------------------------------------------------------------- the thing he means */
   function find(S, src, kinds, verb) {
-    let q = String(src.rest || '').replace(/^(?:(?:my|the|that|this|a|an) )+/i, '').trim(); const P = S.P, out = [];
+    let q = String(src.rest || '').replace(/^(?:(?:my|the|that|this|a|an) )+/i, '').replace(/(\S) (?:one|thing)$/i, '$1').trim(); const P = S.P, out = [];
     if (/^(?:it|that|this|that one|one)?$/i.test(q) && !src.day && !src.t && last) { const L = LISTS.find((x) => x[0] === last.k), x = L && kinds.includes(last.k) && L[1](S).find((y) => y.id === last.id); if (x) return { k: last.k, x, occ: last.k === 'event' ? last.occ || x.day : '' }; }
     if (kinds.includes('rem') && /\b(?:reminder|alarm)\b/i.test(q)) { kinds = ['rem']; q = q.replace(/\b(?:the |my )?(?:reminder|alarm)(?: (?:to|for|about))?\b/ig, ' ').trim(); }
     const qt = tokens(q).filter((t) => !['task', 'event', 'the', 'my'].includes(t));
@@ -727,6 +729,32 @@ export function createActPack(opts) {
   /** a date in the published plan that is about MFFU's 7 days: the deadline in words, never the click */
   function moneyDay(goals, day) { const w = arr(obj(goals).week).find((x) => isObj(x) && x.date === day && /7 days without a trade|keep-alive/i.test(`${x.what} ${x.why}`)); if (!w) return null; const c = /before (\d{1,2}:\d\d [AP]M) ET/.exec(w.what || ''); return { what: `MFFU 7-day deadline${c ? ` (${c[1]} ET)` : ''}`, hm: c ? HM12(c[1]) : '', cut: c ? c[1] : '' }; }
 
+  /** his open tasks, counted and read out (nothing is changed) */
+  async function openList() {
+    const S = await load(), P = S.P; if (S.bad.planner) return err('list', 'Your saved Planner could not be read. Open the Planner to look at it.');
+    const t = S.tasks.filter((x) => !x.done).sort(P.sortTasks), td = S.asst.todos.filter((x) => !x.done), n = t.length + td.length, from = 'The Planner on this phone';
+    if (!n) return reply('list', 'Your list is empty.', { from, links: [LINK.planner] });
+    const rows = t.map((x) => `${x.text}${P.isOverdue(x, S.today) ? ` (overdue, ${P.dayWordLc(x.due, S.today)})` : P.isToday(x, S.today) ? ' (today)' : x.due ? ` (${P.dayWordLc(x.due, S.today)})` : ''}`).concat(td.map((x) => x.text));
+    return reply('list', `${n} ${n === 1 ? 'thing' : 'things'} on your list:\n${rows.slice(0, 8).map((x, i) => `${i + 1}. ${x}`).join('\n')}${n > 8 ? `\nand ${n - 8} more.` : ''}`, { say: `${n} ${n === 1 ? 'thing' : 'things'} on your list. First: ${dot(rows[0])}`, from, links: [LINK.planner] });
+  }
+  /** the next 7 days (or next Monday to Sunday), day by day: events, tasks due, shifts, bills, big news, MFFU's 7-day dates */
+  async function week(next) {
+    const S = await load(), P = S.P, today = S.today; if (S.bad.planner) return err('week', 'Your saved Planner could not be read. Open the Planner to look at it.');
+    const [news, goals] = await Promise.all(['nq/news_week.json', 'business/goals.json'].map((p) => Promise.resolve().then(() => get(p)).catch(() => null)));
+    const d0 = next ? P.addDays(P.weekStart(today), 7) : today, days = Array.from({ length: 7 }, (_, i) => P.addDays(d0, i)), L = {}; let priv = false;
+    const add = (day, hm, t, p) => { if (days.includes(day)) { (L[day] = L[day] || []).push({ hm: hm || '', t, p: !!p }); if (p) priv = true; } };
+    for (const e of P.expand(S.st.events, d0, days[6])) if (!(e.occ === today && e.start && wall(today, e.end || e.start) <= nowMs())) add(e.occ, e.start, e.title, e.id.startsWith('pws'));
+    for (const t of S.tasks) if (!t.done && t.due) add(!next && t.due < today ? today : t.due, t.time, t.text + (t.due < today ? ' (overdue)' : ''));
+    for (const x of shiftsFrom(S, Math.max(wall(d0, '00:00'), next ? 0 : nowMs()), 8)) if (!S.st.events.some((e) => e.id.startsWith('pws' + x.shift.id + 'd'))) add(x.day, x.shift.start, `Work to ${P.fmtTime(x.shift.end)}`, true);
+    if (S.per) for (const b of S.per.bills) if (okBill(P, b)) add(nextBill(P, b, d0), '', `${b.name}, ${usd(+b.amount || 0)}, due`, true);
+    for (const e of arr(obj(news).events)) if (isObj(e) && P.validDay(e.date) && P.hmOk(e.time)) { const l = P.etToLocal(e.date, e.time); if (wall(l.day, l.time) > nowMs()) add(l.day, l.time, `${str(e.title, 80)} (news)`); }
+    for (const d of days) { const m = moneyDay(goals, d); if (m && P.etEpoch(d, m.hm || '16:00') > nowMs()) add(d, '', m.what); }
+    const from = 'The Planner on this phone, the news calendar', name = next ? 'Next week' : 'The next 7 days', used = days.filter((d) => L[d]);
+    if (!used.length) return reply('week', `${name}: nothing planned.`, { from, links: [LINK.planner] });
+    const one = (x) => (x.hm ? P.fmtTime(x.hm) + ' ' : '') + x.t, row = (d, keep) => { const a = L[d].filter(keep).sort((x, y) => x.hm.localeCompare(y.hm)); return a.length ? `${dayName(d)}: ${a.slice(0, 5).map(one).join('; ')}${a.length > 5 ? `; and ${a.length - 5} more` : ''}` : ''; };
+    return reply('week', `${name}:\n${used.map((d) => row(d, () => true)).join('\n')}`, { from, links: [LINK.planner], private: priv, result: { week: used.map((d) => row(d, (x) => !x.p)).filter(Boolean), private_items: days.reduce((n, d) => n + (L[d] || []).filter((x) => x.p).length, 0) } });
+  }
+
   /* ---------------------------------------------------------------------------------------------- what needs him right now */
   const CLK = { rapid2: 'Rapid EOD 25K #2' };
   async function knowNow() {
@@ -764,12 +792,12 @@ export function createActPack(opts) {
 
   /* ---------------------------------------------------------------------------------------------- drafts, copy, share: no write, never sent */
   function draft(d) {
-    const kind = d.kind === 'email' ? 'email' : 'text', num1 = (/\+?\d[\d() -]{6,}\d/.exec(d.to || '') || [''])[0].replace(/[^\d+]/g, ''), mail = (/[^\s@<>]+@[^\s@<>]+\.\w{2,}/.exec(d.to || '') || [''])[0], hi = /^(?:my|the) /i.test(d.to || '') && !/^(?:my|the) (?:mom|dad|mother|father)/i.test(d.to), who = cap(String(d.to || '').replace(/^(?:my|the) /i, '').replace(mail || '\u0002', '').replace(num1 ? /\+?\d[\d() -]{6,}\d/ : /\u0002/, '').trim());
+    const kind = d.kind === 'email' ? 'email' : 'text', num1 = (/\+?\d[\d() -]{6,}\d/.exec(d.to || '') || [''])[0].replace(/[^\d+]/g, ''), mail = (/[^\s@<>]+@[^\s@<>]+\.\w{2,}/.exec(d.to || '') || [''])[0], hi = /^(?:my|the|an?) /i.test(d.to || '') && !/^(?:my|the) (?:mom|dad|mother|father)/i.test(d.to), who = ((n) => (/^an? /i.test(n) ? n : cap(n)))(String(d.to || '').replace(/^(?:my|the) /i, '').replace(mail || '\u0002', '').replace(num1 ? /\+?\d[\d() -]{6,}\d/ : /\u0002/, '').trim());
     if (!d.text) { question = { at: nowMs(), drafts: [{ ...d, v: 'draft' }], i: 0, field: 'text', options: [], raw: '', text: `What should the ${kind}${who ? ' to ' + who : ''} say?` }; pending = null; return reply('ask', question.text, { ask: { field: 'text', options: [] } }); }
     if (hasSecret(d.text)) return err('stop', 'I do not put passwords, keys or card numbers in a message.');
     let body = String(d.text).replace(/[\u0000-\u0009\u000b-\u001f]/g, ' ').trim().slice(0, 3000); const subject = str(d.subject, 120) || (kind === 'email' ? cap(str(body, 60).replace(/[.!?].*$/, '')) : '');
     if (d.about) body = kind === 'email' ? `Hi${who && !hi ? ' ' + who : ''},\n\nI wanted to ask you about ${body}.\n\nThanks` : `Hey${who && !hi ? ' ' + who : ''}, quick question about ${body}.`;
-    else { body = cap(body.replace(/^i'm\b/i, "I'm").replace(/\bi\b/g, 'I')); if (!/[.!?)]$/.test(body)) body += '.'; if (kind === 'email' && !/^(?:hi|hey|hello|dear)\b/i.test(body)) body = `Hi${who && !hi ? ' ' + who : ''},\n\n${body}\n\nThanks`; }
+    else { body = cap(body.replace(/\bi'?m\b/gi, "I'm").replace(/\bi\b/g, 'I')); if (!/[.!?)]$/.test(body)) body += '.'; if (kind === 'email' && !/^(?:hi|hey|hello|dear)\b/i.test(body)) body = `Hi${who && !hi ? ' ' + who : ''},\n\n${body}\n\nThanks`; }
     const enc = encodeURIComponent, href = kind === 'email' ? `mailto:${enc(mail).replace(/%40/g, '@')}?subject=${enc(subject)}&body=${enc(body)}` : `sms:${num1}?&body=${enc(body)}`;
     lastText = body;
     return reply('draft', `Draft ${kind}${who ? ' to ' + who : ''}${kind === 'email' ? `\nSubject: ${subject}` : ''}\n\n${body}\n\nNot sent. Copy it, or open it in ${kind === 'email' ? 'Mail' : 'Messages'} and press send yourself.`, { say: `Here is the draft${who ? ' to ' + who : ''}. It is not sent.`, copy: body, apps: [{ href, label: kind === 'email' ? 'Open in Mail' : 'Open in Messages' }], draft: { kind, to: who, subject, body } });
@@ -796,18 +824,18 @@ export function createActPack(opts) {
     }
     return out.length ? { list: out } : null;
   }
-  const ALONE = new Set(['undo', 'redo', 'know', 'plan', 'share', 'draft', 'no']);
+  const ALONE = new Set(['undo', 'redo', 'know', 'plan', 'list', 'week', 'share', 'draft', 'no']);
   async function doDrafts(list, raw, env) {
     if (list.some((d) => d.v === 'no')) return err('never', NOPE[list.find((d) => d.v === 'no').why] + (list.length > 1 ? ' Nothing was changed.' : ''));
     if (list.length === 1 || list.every((d) => ALONE.has(d.v))) {
       const d = list[0];
-      if (d.v === 'undo') return undo(false); if (d.v === 'redo') return undo(true); if (d.v === 'know') return knowNow(); if (d.v === 'plan') return planDay(d.day); if (d.v === 'share') return share(d.how, env); if (d.v === 'draft') return draft(d);
+      if (d.v === 'undo') return undo(false); if (d.v === 'redo') return undo(true); if (d.v === 'know') return knowNow(); if (d.v === 'plan') return planDay(d.day); if (d.v === 'list') return openList(); if (d.v === 'week') return week(d.next); if (d.v === 'share') return share(d.how, env); if (d.v === 'draft') return draft(d);
     }
     const alone = list.filter((d) => ALONE.has(d.v)), work = list.filter((d) => !ALONE.has(d.v));
     const r = await propose(work, raw);
     /* "delete X and Y" read as two steps, but the second is not a thing of its own: it was part of the first one's words */
     if (r && r.missing && r.step > 0 && work[r.step].raw && work[r.step - 1].raw && /^(?:remind|add|remember|note)$/.test(work[r.step - 1].v)) { const P = await planner(), g = readStep(work[r.step - 1].raw + ' and ' + work[r.step].raw, P, P.dayOf(new Date(nowMs()))); if (g) { g.raw = work[r.step - 1].raw + ' and ' + work[r.step].raw; return doDrafts([...work.slice(0, r.step - 1), g, ...work.slice(r.step + 1), ...alone], raw, env); } }
-    if (r && alone.length) { const n = alone.map((d) => ({ draft: 'the message', plan: 'the day plan', know: 'what needs you', undo: 'the undo', redo: 'the redo', share: 'the copy' }[d.v])); r.text += `\nAsk me for ${andList(n)} on its own after this.`; }
+    if (r && alone.length) { const n = alone.map((d) => ({ draft: 'the message', plan: 'the day plan', know: 'what needs you', list: 'your list', week: 'your week', undo: 'the undo', redo: 'the redo', share: 'the copy' }[d.v])); r.text += `\nAsk me for ${andList(n)} on its own after this.`; }
     return r;
   }
   /** an answer to the one open question -> the drafts with the hole filled, or null (it was something else) */
