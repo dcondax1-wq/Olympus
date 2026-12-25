@@ -31,9 +31,9 @@ Total 74 tests (66 without Q3b). Pass inside the lane: Benjamini-Hochberg 5%. Pl
 NQ traders can use: NQ may have moved first and these files have no NQ ticks. Only Q3 tests NQ itself. Any rule that looks good = a new
 pre-registered test on tick data, never a trade.
 
-## Addendum, 2026-12-25 17:20 ET (before any test day was looked at)
+## Addendum, 2026-12-25 16:17 ET (before any test day was looked at)
 
-Cut-off by the clock, not by results: the single look at the test days happens when all 12 files are in, or at 18:10 ET
+Cut-off by the clock, not by results: the single look at the test days happens when all 12 files are in, or at 18:10 ET (23:10 UTC)
 with every test day complete at that moment, whichever comes first. Days not in by then are left out and named. Questions,
 features and tests do not change; the p values use the number of days actually in. Grade C at best either way.
 At this moment 8 of 12 days are in (2 calibration, 6 test). No result on a test day has been computed.
