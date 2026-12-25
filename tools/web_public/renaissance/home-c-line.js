@@ -14,7 +14,8 @@ const short = (s) => String(s || '').replace(/\s*\([^)]*\)\s*$/, '').replace(/\b
 const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
 export const localAt = (day, hm) => { const [y, m, d] = day.split('-').map(Number), k = C.toMin(hm) || 0; return new Date(y, m - 1, d, Math.floor(k / 60), k % 60).getTime(); };
 const dayOf = (ms) => C.dayOf(new Date(ms));
-const etDay = (ms) => { try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date(ms)); } catch (e) { return dayOf(ms); } };
+let etF = null, etK = -1, etV = '';   /* one formatter for good, and one answer a minute: the line asks on every frame of a drag */
+const etDay = (ms) => { const k = Math.floor(ms / 6e4); if (k === etK) return etV; try { if (!etF) etF = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }); etV = etF.format(new Date(ms)); } catch (e) { return dayOf(ms); } etK = k; return etV; };
 
 /** one New York day of the US stock market: { known, open, a, b, why, early } */
 export function market(day, cal) {

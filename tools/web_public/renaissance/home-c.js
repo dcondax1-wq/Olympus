@@ -73,7 +73,7 @@ function build() {
   try {
     LN = L.line({ now: Date.now(), m: M, ...X, plan: ls('ren.planner.v2'), tasks: ls('ren.planner.tasks'), home: P(), personal: ls('ren.personal.v1'), money: ls('ren.money.v1'), google: ls('ren.personal.google.events') });
   } catch (e) { /* the last good line stays */ }
-  drawNext(); drawDock(); drawDays(); drawWeek(); dirty = true; place(); if (HS.calm) view.redraw();   /* Reduce Motion: no frames run, so new data draws itself */
+  drawNext(); drawDock(); drawDays(); drawWeek(); dirty = true; place(); if (HS.calm && view) view.redraw();   /* Reduce Motion: no frames run, so new data draws itself */
 }
 async function get(u) { try { const r = await fetch(u + '?t=' + Math.floor(Date.now() / 600000), { cache: 'no-cache' }); return r.ok ? await r.json() : null; } catch (e) { return null; } }
 let gotT = 0;
@@ -162,7 +162,7 @@ function drawDays() {
 }
 /** the look-ahead a day button stands for: that day from 6 AM (today = now) */
 const offOf = (i) => { if (!i) return 0; const n = new Date(); return Math.max(0, new Date(n.getFullYear(), n.getMonth(), n.getDate() + i, 6).getTime() - Date.now()); };
-function setGoal(v, keep) { goal = Math.max(0, Math.min(MAX, v)); hold = !!keep && goal > 0; if (HS.calm) { off = goal; place(); view.redraw(); } }
+function setGoal(v, keep) { goal = Math.max(0, Math.min(MAX, v)); hold = !!keep && goal > 0; if (HS.calm) { off = goal; place(); if (view) view.redraw(); } }
 function hint() { $('#back').hidden = !hold; $('#hint').hidden = used; }
 let used = false; try { used = localStorage.getItem('ren.home.line.used') === '1'; } catch (e) { /* the hint stays */ }
 const learned = () => { if (!used) { used = true; try { localStorage.setItem('ren.home.line.used', '1'); } catch (e) { /* */ } } };
@@ -172,7 +172,7 @@ const learned = () => { if (!used) { used = true; try { localStorage.setItem('re
 const PW = 1080, PH = 1860, LIGHT = [537, 480], FOOT = 1136;
 const RP = [[146,1135,1,98],[193,1134,1,99],[243,1131,1,100],[295,1128,1,100],[348,1124,1,100],[400,1120,1,100],[452,1114,1,100],[501,1109,1,99],[547,1102,1,99],[590,1095,1,98],[629,1088,1,97],[664,1081,1,96],[696,1074,1,95],[725,1067,1,94],[751,1060,1,93],[775,1053,1,93],[796,1046,1,92],[816,1040,1,91],[835,1033,1,90],[852,1027,1,89],[869,1021,1,88],[884,1015,1,88],[898,1009,1,87],[910,1003,1,86],[921,996,1,85],[929,990,1,84],[934,984,1,83],[935,978,1,82],[933,972,1,81],[928,967,1,80],[920,961,1,80],[908,956,1,79],[893,950,0,78],[875,946,0,77],[856,941,0,77],[834,936,0,76],[812,932,0,76],[788,929,0,75],[764,925,0,75],[741,922,0,75],[718,918,0,74],[695,916,0,74],[673,913,0,74],[651,910,0,74],[631,907,0,74],[612,905,0,74],[593,902,0,74],[575,900,0,74],[558,897,0,74],[542,895,0,74],[525,892,0,74],[509,890,0,74],[492,887,0,75],[476,885,0,75],[458,882,0,75],[441,880,0,75],[424,878,0,75],[407,876,0,75],[390,874,0,75],[374,872,0,76],[359,870,0,76],[346,868,0,76],[333,866,1,77],[323,864,1,77],[314,863,1,78],[307,861,1,78],[302,859,1,79],[299,858,1,80],[298,856,1,80],[299,854,1,81],[303,853,1,81],[308,851,1,82],[316,849,1,82],[324,847,1,83],[335,845,1,83],[347,842,1,84],[360,840,1,84],[373,838,1,84],[387,835,1,84],[402,833,1,84],[416,830,1,85],[429,828,1,85],[443,825,1,85],[456,822,1,85],[468,819,1,85],[480,817,1,85],[491,814,1,85],[502,811,1,85],[514,808,1,85],[525,806,1,86],[536,803,1,86],[548,800,1,86],[560,797,1,86],[572,794,1,86],[586,792,1,86],[599,789,1,86],[613,786,1,86],[627,783,1,86],[641,780,1,86],[655,777,1,85],[668,774,1,85],[682,771,1,85],[694,768,1,85],[706,765,1,84],[715,762,1,84],[724,759,1,84],[730,756,1,83],[734,754,1,83],[736,751,1,82],[737,748,1,82],[735,745,1,81],[731,742,1,81],[726,739,0,80],[720,736,0,80],[712,734,0,80],[703,731,0,79],[693,728,0,79],[682,726,0,79],[671,723,0,79],[659,721,0,78],[646,718,0,78],[634,716,0,78],[622,713,0,78],[610,710,0,78],[599,708,0,78],[588,705,0,78],[578,703,0,78],[570,700,0,79],[562,698,0,79],[555,695,0,79],[548,693,0,79],[543,690,0,79],[538,688,0,79],[533,685,0,79],[528,682,0,79],[523,680,0,79],[519,677,0,79],[514,675,0,79],[509,672,0,79],[504,670,0,79],[500,667,0,79],[495,664,0,80],[491,662,0,80],[487,659,0,80],[484,656,0,80],[481,654,1,80],[478,651,1,80],[476,648,1,80],[475,646,1,80],[474,643,1,80],[474,640,1,81],[474,638,1,81],[475,635,1,81],[476,632,1,81],[478,630,1,81],[480,627,1,81],[483,624,1,82],[486,621,1,82],[490,619,1,82],[494,616,1,82],[497,613,1,82],[501,611,1,82],[505,608,1,82],[509,605,1,82],[513,603,1,82],[517,600,1,82],[521,598,1,82],[524,595,1,82],[527,592,1,82],[530,590,1,82],[533,587,1,82],[536,585,1,82],[538,582,1,82],[540,580,1,82],[541,574,1,82],[542,567,1,81],[542,561,1,81],[542,557,1,81],[541,556,1,81],[541,556,1,81]];
 const GHOST = .3;   /* the stretches behind the mountain take less of the day: most of his 24 hours stay in sight */
-const glow = new Image(); glow.decoding = 'async'; glow.onload = () => { if (G) { bakeLine(); dirty = true; if (HS.calm) view.redraw(); } }; glow.src = 'assets/hs-home-c-glow.webp?v=1';   /* the pink light the path throws on the snow */
+const glow = new Image(); glow.decoding = 'async'; glow.onload = () => { if (G) bakeLine(); }; glow.onerror = glow.onload; glow.src = 'assets/hs-home-c-glow.webp?v=1';   /* the pink light the path throws on the snow */
 let G = null;   /* { w, h, p: [[x, y, nx, ny, seen, near]], at(s), seen(s) } */
 function geo(w, h) {
   const sc = Math.max(w / PW, h / PH), ox = (w - PW * sc) / 2, foot = h - 172, ly = LIGHT[1] * sc, k = Math.min(1, (foot - ly) / (FOOT * sc - ly));
@@ -188,43 +188,65 @@ function ribbon(x, a, b, k, back) {
   const N = G.p.length - 1, i0 = Math.max(0, Math.floor(a * N)), i1 = Math.min(N, Math.ceil(b * N));
   for (let i = i0; i < i1;) { const v = G.p[i][4]; let e = i; while (e < i1 && G.p[e][4] === v) e++; if (!!v !== !!back && e > i) { x.beginPath(); for (let j = i; j <= e; j++) { const q = G.p[j], t = thick(q) * k / 2; j === i ? x.moveTo(q[0] + q[2] * t, q[1] + q[3] * t) : x.lineTo(q[0] + q[2] * t, q[1] + q[3] * t); } for (let j = e; j >= i; j--) { const q = G.p[j], t = thick(q) * k / 2; x.lineTo(q[0] - q[2] * t, q[1] - q[3] * t); } x.closePath(); x.fill(); } i = Math.max(e, i + 1); }
 }
-const px3 = () => Math.min(3, W.devicePixelRatio || 1);
+const px3 = () => Math.min(3, W.devicePixelRatio || 1);   /* the phone's sharpness */
 const sheet = (c) => { const d = px3(), w = Math.round(G.w * d), h = Math.round(G.h * d); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.globalCompositeOperation = 'source-over'; x.shadowBlur = 0; x.clearRect(0, 0, G.w, G.h); return x; };
 const lit = (x, color, blur) => { x.shadowColor = color; x.shadowBlur = blur * px3(); };
-let base0 = null, pic = null;
-function bakeLine() {   /* the line itself: once per screen size. Its light on the snow, a faint trace where rock hides it, then the parts in sight, dimmer with height */
-  if (!base0) base0 = D.createElement('canvas'); const x = sheet(base0), S = 1;
+/* two layers. baseC = the pink line and its light on the snow, drawn once per screen size and left alone. Over it a strip just as tall as the line (box) that is
+   redrawn: the hours, the ice blue stretches, the lights and dots. iceC = the whole line in ice blue, drawn once; a frame only cuts pieces from it. */
+const baseC = D.createElement('canvas'), iceC = D.createElement('canvas'), box = el('div', 'hc-line'); baseC.setAttribute('aria-hidden', 'true'); baseC.className = 'hc-base';
+function bakeLine() {   /* its light on the snow, a faint trace where rock hides it, then the parts in sight, dimmer with height */
+  const x = sheet(baseC), S = 1;
   if (glow.naturalWidth) { const iw = glow.naturalWidth, ih = glow.naturalHeight, cut = LIGHT[1] / PH, y1 = G.ly; x.drawImage(glow, 0, ih * cut, iw, ih * (1 - cut), G.ox, y1, PW * G.sc, (PH * G.sc - y1) * G.k); }
   x.globalAlpha = .2; x.fillStyle = '#FF9AD6'; ribbon(x, 0, S, .8, true); x.globalAlpha = 1;
   const up = (c, a0, a1) => { const g = x.createLinearGradient(0, G.p[0][1], 0, G.ly + 74 * G.sc); g.addColorStop(0, 'rgba(' + c + ',' + a0 + ')'); g.addColorStop(1, 'rgba(' + c + ',' + a1 + ')'); return g; };
   lit(x, 'rgba(255,70,170,.8)', 15); x.fillStyle = up('255,92,184', .9, .45); ribbon(x, 0, S, 1.5); lit(x, 'rgba(255,120,200,.7)', 5); ribbon(x, 0, S, 1.15);
   x.shadowBlur = 0; x.fillStyle = up('255,230,243', 1, .72); ribbon(x, 0, S, .82);
 }
-function bake() {   /* what moves with the time: the hours, and the ice blue stretches where the market is open */
-  const now = Date.now(); if (!pic) pic = D.createElement('canvas'); const x = sheet(pic); x.drawImage(base0, 0, 0, G.w, G.h);
-  for (const s of LN.sessions) { const a = (s.a - now - off) / DAY, b = (s.b - now - off) / DAY; if (b <= 0 || a >= 1) continue;   /* the market is open: the line turns ice blue */
-    const A = Math.max(0, a), B = Math.min(.95, b); if (B <= A) continue; x.globalAlpha = .35; x.fillStyle = '#7CC6FF'; ribbon(x, A, B, .9, true); x.globalAlpha = 1; lit(x, 'rgba(60,165,255,1)', 11); x.fillStyle = '#58B8FF'; ribbon(x, A, B, 1.7); x.shadowBlur = 0; x.fillStyle = '#E2F5FF'; ribbon(x, A, B, .92); }
-  x.font = '500 13px -apple-system, "SF Pro Text", Inter, system-ui, sans-serif'; x.textBaseline = 'middle';
-  const t0 = new Date(now + off); t0.setMinutes(0, 0, 0); const step = 6 * H, room3 = grab || off > 6e5 ? 9 : 3 - boxes.length; let hrs = 0, t = new Date(t0.getFullYear(), t0.getMonth(), t0.getDate(), 0).getTime();
-  for (let i = 0; i < 12; i++, t += step) { const s = (t - now - off) / DAY; if (s < .05 || s > .84 || !G.seen(s) || hrs >= room3) continue;   /* behind the rock, or on the bright summit: no words. At rest three labels at most */ const [px, py] = G.at(s), hr = new Date(t).getHours();
+function bakeIce() {
+  const d = px3(), w = Math.round(G.w * d), h = Math.round(G.bh * d); iceC.width = w; iceC.height = h; const x = iceC.getContext('2d'); x.setTransform(d, 0, 0, d, 0, -G.by * d);
+  x.globalAlpha = .35; x.fillStyle = '#7CC6FF'; ribbon(x, 0, .95, .9, true); x.globalAlpha = 1; lit(x, 'rgba(60,165,255,1)', 11); x.fillStyle = '#58B8FF'; ribbon(x, 0, .95, 1.7); x.shadowBlur = 0; x.fillStyle = '#E2F5FF'; ribbon(x, 0, .95, .92); G.ice = true;
+}
+/** the ice blue between two moments: that piece of iceC, cut across the line, only its own little box copied */
+function ice(x, a, b) {
+  const N = G.p.length - 1, i0 = Math.floor(a * N), i1 = Math.min(N, Math.ceil(b * N)), W2 = 17; if (i1 <= i0) return; if (!G.ice) bakeIce();
+  let l = 1e9, t = 1e9, r = -1e9, m = -1e9; const rim = (i, k) => { const q = G.p[i], X = q[0] + q[2] * k, Y = q[1] + q[3] * k; l = Math.min(l, X); r = Math.max(r, X); t = Math.min(t, Y); m = Math.max(m, Y); return [X, Y]; };
+  x.save(); x.beginPath(); for (let i = i0; i <= i1; i += 1) x.lineTo(...rim(i, W2)); for (let i = i1; i >= i0; i -= 1) x.lineTo(...rim(i, -W2)); x.closePath(); x.clip();
+  l = Math.max(0, Math.floor(l)); t = Math.max(G.by, Math.floor(t)); r = Math.min(G.w, Math.ceil(r)); m = Math.min(G.by + G.bh, Math.ceil(m)); const d = iceC.width / G.w;
+  if (r > l && m > t) x.drawImage(iceC, l * d, (t - G.by) * d, (r - l) * d, (m - t) * d, l, t, r - l, m - t); x.restore();
+}
+const words = new Map(), WF = '500 13px -apple-system, "SF Pro Text", Inter, system-ui, sans-serif';
+function word(txt) {   /* an hour mark, drawn once with its shadow */
+  let o = words.get(txt); if (o) return o; const c = D.createElement('canvas'), x = c.getContext('2d'), d = px3(); x.font = WF; const tw = x.measureText(txt).width; c.width = Math.ceil((tw + 16) * d); c.height = Math.ceil(32 * d);
+  x.setTransform(d, 0, 0, d, 0, 0); x.font = WF; x.textBaseline = 'middle'; lit(x, 'rgba(18,0,16,.95)', 5); x.fillStyle = '#EADFEE'; x.fillText(txt, 8, 16); x.fillText(txt, 8, 16); o = { c, tw, w: tw + 16 }; words.set(txt, o); return o;
+}
+let marks = [], blue = [];
+function bake() {   /* what moves with the time, as a list: the hours, and the stretches where the market is open */
+  const now = Date.now(); marks = []; blue = [];
+  for (const s of LN.sessions) { const a = (s.a - now - off) / DAY, b = (s.b - now - off) / DAY; if (b <= 0 || a >= 1) continue; const A = Math.max(0, a), B = Math.min(.95, b); if (B > A) blue.push([A, B]); }
+  const t0 = new Date(now + off), step = 6 * H, room3 = grab || off > 6e5 ? 9 : 3 - boxes.length; let hrs = 0, t = new Date(t0.getFullYear(), t0.getMonth(), t0.getDate(), 0).getTime();
+  for (let i = 0; i < 12; i++, t += step) { const s = (t - now - off) / DAY;
+    if (s < .05 || s > .84 || !G.seen(s) || hrs >= room3) continue;   /* behind the rock, or on the bright summit: no words. At rest three labels at most */
     if (vis.some((v) => Math.abs(v.it.t - t) < 9e5)) continue;   /* a thing at that hour already says it */
-    x.fillStyle = 'rgba(255,235,245,.95)'; x.beginPath(); x.arc(px, py, 2.6 - s, 0, 7); x.fill();
-    const txt = hr === 0 ? 'Midnight' : hr === 12 ? 'Noon' : hm(t).replace(':00', ''), tw = x.measureText(txt).width, b = spot(px, py, tw, 16, 11); if (!b) continue;
-    boxes.push(b); hrs++; lit(x, 'rgba(18,0,16,.95)', 5); x.fillStyle = '#EADFEE'; x.fillText(txt, b[0], b[1] + 8); x.fillText(txt, b[0], b[1] + 8); x.shadowBlur = 0; }
-  boxes.length -= hrs;
-  dirty = false;
+    const [px, py] = G.at(s), hr = new Date(t).getHours(), o = word(hr === 0 ? 'Midnight' : hr === 12 ? 'Noon' : hm(t).replace(':00', '')), b = spot(px, py, o.tw, 16, 11); marks.push([px, py, 2.6 - s, b && o, b]); if (b) { boxes.push(b); hrs++; } }
+  boxes.length -= hrs; dirty = false;
 }
 let vis = [];
+function fit() {   /* the picture's size changed (or the first time): the path, then the line, then where the strip sits */
+  const n = $('#view'), w = n.clientWidth, h = n.clientHeight; if (!w || !h || (G && G.w === w && G.h === h)) return;
+  geo(w, h); G.by = Math.floor(G.ly); G.bh = Math.ceil(Math.max(...G.p.map((q) => q[1])) + 40 - G.by); box.style.top = G.by + 'px'; box.style.height = G.bh + 'px'; words.clear(); if (glow.complete) bakeLine(); dirty = true; place(); if (HS.calm && view) view.redraw();
+}
 function draw(x, w, h, t) {
-  if (!G || G.w !== w || G.h !== h) { geo(w, h); bakeLine(); dirty = true; place(); }
+  if (!G || h < 2) return;
   if (Math.abs(goal - off) > 2e4) { off += (goal - off) * (grab ? .38 : .13); if (Math.abs(goal - off) <= 6e4) off = goal; dirty = true; place(); }
   if (dirty) bake();
-  x.drawImage(pic, 0, 0, w, h);
+  x.save(); x.translate(0, -G.by);
+  for (const [a, b] of blue) ice(x, a, b);
+  for (const [px, py, rr, o, b] of marks) { x.fillStyle = 'rgba(255,235,245,.95)'; x.beginPath(); x.arc(px, py, rr, 0, 7); x.fill(); if (o) x.drawImage(o.c, b[0] - 8, b[1] - 8, o.w, 32); }
   x.globalCompositeOperation = 'lighter';
   for (let i = 0; i < 9; i++) { const s = ((t * .022 + i / 9) % 1), [px, py] = G.at(s), a = Math.sin(Math.PI * s) * (G.seen(s) ? .85 : .12), r = 5 * (1 - s) + 2.2, g = x.createRadialGradient(px, py, 0, px, py, r); g.addColorStop(0, 'rgba(255,190,226,' + a + ')'); g.addColorStop(1, 'rgba(255,80,170,0)'); x.fillStyle = g; x.beginPath(); x.arc(px, py, r, 0, 7); x.fill(); }   /* light climbing the line */
   x.globalCompositeOperation = 'source-over';
   for (const v of vis.slice().sort((a, b) => b.r - a.r)) { const [px, py] = v.p, r = v.it.need ? 6.5 : 5.2 - 1.6 * v.s, c = v.it.need ? '#FF5CB8' : v.it.kind === 'market' ? '#8FD6FF' : '#FFFFFF'; x.fillStyle = 'rgba(16,0,14,.75)'; x.beginPath(); x.arc(px, py, r + 2.5, 0, 7); x.fill(); x.fillStyle = c; x.beginPath(); x.arc(px, py, r, 0, 7); x.fill(); }
-  const [nx, ny] = G.at(0), g = x.createRadialGradient(nx, ny, 0, nx, ny, 26); g.addColorStop(0, 'rgba(255,255,255,.95)'); g.addColorStop(.22, 'rgba(255,170,220,.75)'); g.addColorStop(1, 'rgba(255,60,160,0)'); x.fillStyle = g; x.beginPath(); x.arc(nx, ny, 26, 0, 7); x.fill();
+  const [nx, ny] = G.at(0), g = x.createRadialGradient(nx, ny, 0, nx, ny, 26); g.addColorStop(0, 'rgba(255,255,255,.95)'); g.addColorStop(.22, 'rgba(255,170,220,.75)'); g.addColorStop(1, 'rgba(255,60,160,0)'); x.fillStyle = g; x.beginPath(); x.arc(nx, ny, 26, 0, 7); x.fill(); x.restore();
 }
 
 /* where words may sit: right, left, above, below of their point; never on another word or on a mark, and on the line itself as little as possible */
@@ -272,7 +294,9 @@ function say(now, base) {
   const i = Math.min(6, Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(new Date(now).getFullYear(), new Date(now).getMonth(), new Date(now).getDate())) / DAY));
   [...$('#days').children].forEach((b, k) => { if (k === i) b.setAttribute('aria-current', 'date'); else b.removeAttribute('aria-current'); }); hint();
 }
-const view = HS.view($('#view'), { still: 'assets/hs-home-c-summit.webp?v=1', loop: 'assets/hs-home-c-summit.mp4?v=1', draw });
+HS.view($('#view'), { still: 'assets/hs-home-c-summit.webp?v=1', loop: 'assets/hs-home-c-summit.mp4?v=1' }); $('#view').append(baseC, box);
+let view = null;   /* the strip starts one frame after the picture: the first screen never waits for it */
+requestAnimationFrame(() => { fit(); view = HS.view(box, { draw }); try { new ResizeObserver(fit).observe($('#view')); } catch (e) { W.addEventListener('resize', fit); } if (HS.calm) view.redraw(); });
 
 /* the finger: anywhere on the picture (further from where it started = further ahead), or along the days */
 const hero = $('#hero'), days = $('#days');
