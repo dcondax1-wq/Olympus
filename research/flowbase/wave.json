@@ -127,6 +127,11 @@
    "lane": "m-learn",
    "family_has": "5m-bar models on crypto",
    "why": "the same models rebuilt on 5-minute bars, a step before the NQ look"
+  },
+  {
+   "lane": "m-learn",
+   "family_has": "repaired",
+   "why": "the same NQ look with six bad bars repaired"
   }
  ]
 }

@@ -208,7 +208,7 @@ A test that stands is a real pattern in its own market, not an NQ edge after cos
 | m-futures | m-futures-A-IDX-A5-5m | ABSORPTION | 0.2443 | 0.924 | 392 | 0.792 bp gross |
 | d-leadlag | d-leadlag-t14 | Q3 ES jump | 0.2444 | 0.924 | 258 | ES 4t delay 1ms hold 5s: before costs 1.5678 USD; net -2.2973 USD |
 
-Kept apart (478): cost measurements and repeats of tests counted above. They answer 'how much does it cost', not 'is there an edge';
+Kept apart (490): cost measurements and repeats of tests counted above. They answer 'how much does it cost', not 'is there an edge';
 in one pool their tiny p values would make weak patterns look proven.
 
 - b-stops: EQ ov3 (1)
@@ -239,6 +239,7 @@ in one pool their tiny p values would make weak patterns look proven.
 - m-crypto: m-crypto-sensitivity (49)
 - m-crypto: m-crypto-time-placebo (23)
 - m-learn: 5m-bar models on crypto (12)
+- m-learn: NQ look, six bad Friday bars repaired (after the look, same models) (12)
 - m-learn: after the fact: no-flow comparison (48)
 - m-learn: skill, comparison sets (20)
 
