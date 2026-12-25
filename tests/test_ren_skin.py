@@ -52,7 +52,7 @@ def main():
     for page, area in PAGES.items():
         html = read(page)
         head = re.sub(r"<!--.*?-->", "", html.split("</head>")[0], flags=re.S)
-        sheets = re.findall(r'<link rel="stylesheet" href="([^"]+)"', head)
+        sheets = [x for x in re.findall(r'<link rel="stylesheet" href="([^"]+)"', head) if "renaissance/chrome.css" not in x]   # the shared tab bar's own sheet, in <head> since team 1225 (no jump on load)
         if f'data-rs="{area}"' not in html.split(">", 2)[1] + ">":
             bad.append((page, "data-rs"))
         if not sheets or not re.search(rf"(\.\./)+renaissance/skin/{area}\.css\?v=\d+$", sheets[-1]):

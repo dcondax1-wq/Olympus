@@ -10,7 +10,7 @@
  * (olympus/olympus.js), the breadcrumb, "Go to" and the "Main copy" chips (olympus/gate-nav.js), the AGORA shell's back row and
  * compact bar (olympus/agora-ui.js); an old in-page "← NQ" / "← Olympus" / "← Business" back link is folded into the top row.
  * Loaded by those shared scripts (so every page that used them changes at once) and directly by the pages the Home lists:
- *     <script src="../renaissance/chrome.js?v=4" defer></script>      (+ chrome.css in <head>: no jump at first paint)
+ *     <script src="../renaissance/chrome.js?v=5" defer></script>      (+ chrome.css in <head>: no jump at first paint)
  * A page may name its area: <html data-oc-area="money"> (trading | money | jarvis | planner | agency | home), the scheme it was drawn in:
  * <html data-oc-base="light"> (the Modern / Weekly Command skins are found by themselves); <html data-oc-off> opts out (the NQ lab frame).
  * Never inside a frame, never on a Renaissance page (they carry their own), never on the public client pages (agency demos, audits,
@@ -31,7 +31,10 @@
   var path = here.split(/[?#]/)[0], top = path.split('/')[0], file = path.slice(path.lastIndexOf('/') + 1);
   var PUBLIC = /^agency\/(demos|audit|showcase|factory|portal|f|launch|intake)\//;
   if (framed) html.setAttribute('data-oc-framed', '');   // inside JARVIS / a hub: the host's frame (chrome.css: no tab bar room, no lift)
-  if (!BASE || framed || top === 'renaissance' || PUBLIC.test(path) || html.hasAttribute('data-oc-off')) { W.OlyChrome = { on: false }; return; }
+  // three Renaissance pages were drawn without the bottom bar (t-feel 12-25): they get the bar only, their own top row stays. Asked for by
+  // feel.js. Home (its cards are the switcher), the films and the full-screen 3D views keep none.
+  var BARE = { 'renaissance/personal.html': 'home', 'renaissance/portfolio.html': 'home', 'renaissance/night.html': 'jarvis' }[path];
+  if (!BASE || framed || (top === 'renaissance' && !BARE) || PUBLIC.test(path) || html.hasAttribute('data-oc-off')) { W.OlyChrome = { on: false }; return; }
 
   // the area of a folder: [area, back label, back page (renaissance/), tab id]
   var AREA = {
@@ -40,11 +43,15 @@
     jarvis: ['jarvis', 'JARVIS', 'more.html', 'jarvis'],
     planner: ['planner', 'Planner', 'planner.html', 'planner'],
     agency: ['agency', 'Agency', 'agency.html', 'agency'],
-    home: ['home', 'Home', 'home.html', 'home']
+    home: ['home', 'Home', 'home.html', 'home'],
+    data: ['trading', 'Data', 'data.html', 'data']   // the Trading look, the Data tab
   };
   var FOLDER = { nq: 'trading', journal: 'trading', kalshi: 'trading', pc: 'trading', alerts: 'trading', aegis: 'trading', why: 'trading',
     ledger: 'money', business: 'money', widget: 'money', settings: 'jarvis', jarvis: 'jarvis', planner: 'planner', agency: 'agency' };
-  var A = AREA[html.getAttribute('data-oc-area')] || AREA[FOLDER[top]] || AREA.home;
+  // a page whose room (rooms.js, the one map) is not its folder's: Back and the lit tab follow the room
+  var PAGE = { 'nq/market.html': 'data', 'nq/orderflow.html': 'data', 'nq/orderflow-live.html': 'data', 'nq/payouts.html': 'money', 'research/foundry/': 'trading', 'research/litautopsy/': 'trading' };
+  var LOOK = AREA[html.getAttribute('data-oc-area')] || AREA[FOLDER[top]] || AREA.home;
+  var A = AREA[BARE] || AREA[PAGE[path.replace(/index\.html$/, '')]] || LOOK;
 
   var TABS = [   // renaissance/_tabbar.html, unchanged
     ['home', 'Home', 'home.html', '<path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9v10.5h13V9"/><path d="M10 19.5v-5h4v5"/>'],
@@ -64,7 +71,7 @@
   function el(tag, cls, text) { var e = d.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function css() {
     if (d.querySelector('link[href*="renaissance/chrome.css"], link[data-oc-css]')) return;
-    var l = d.createElement('link'); l.rel = 'stylesheet'; l.href = BASE + 'chrome.css?v=3'; l.setAttribute('data-oc-css', '');
+    var l = d.createElement('link'); l.rel = 'stylesheet'; l.href = BASE + 'chrome.css?v=4'; l.setAttribute('data-oc-css', '');
     (d.head || html).appendChild(l);
   }
   // the scheme a page was drawn in: the agency (Modern) and planner (Weekly Command) pages are light, the rest dark (chrome.css shows a
@@ -75,7 +82,7 @@
     if (html.getAttribute('data-oc-base') === 'light' && !html.hasAttribute('data-theme-default')) html.setAttribute('data-theme-default', 'light');   // until the owner taps: as drawn
     html.setAttribute('data-theme-own', '');   // these pages style data-theme for their own look (agora, kalshi): theme.js sets data-scheme only
     if (d.querySelector('script[src*="renaissance/theme.js"]')) return;
-    var s = d.createElement('script'); s.src = BASE + 'theme.js?v=2'; (d.head || html).appendChild(s);
+    var s = d.createElement('script'); s.src = BASE + 'theme.js?v=3'; (d.head || html).appendChild(s);
   }
   function backIcon() {
     var s = d.createElementNS(SVG, 'svg'), p = d.createElementNS(SVG, 'path');
@@ -139,13 +146,24 @@
     foldOldBacks();
   }
 
+  if (BARE) {
+    html.setAttribute('data-oc-bar', ''); css();
+    W.OlyChrome = { on: false, bar: true, tab: A[3] };
+    var bar = function () { if (d.body && !d.querySelector('nav.tabbar')) d.body.appendChild(tabBar()); };
+    if (d.body) bar(); else d.addEventListener('DOMContentLoaded', bar);
+    return;
+  }
   html.setAttribute('data-oc', '');
-  if (!html.getAttribute('data-oc-area')) html.setAttribute('data-oc-area', A[0]);
+  if (!html.getAttribute('data-oc-area')) html.setAttribute('data-oc-area', LOOK[0]);
   if (LIGHT && !html.hasAttribute('data-oc-base')) html.setAttribute('data-oc-base', 'light');
   css();
   theme();
-  W.OlyChrome = { on: true, v: 1, area: A[0], back: BASE + A[2], tab: A[3] };
-  if (d.body) mount(); else d.addEventListener('DOMContentLoaded', mount);
+  W.OlyChrome = { on: true, v: 1, area: LOOK[0], back: BASE + A[2], tab: A[3] };
+  // as soon as <body> starts (theme.js loads this file early on these pages), so the first paint already has the row and the bar: no jump
+  if (d.body) mount(); else {
+    if (W.MutationObserver) { var mo = new W.MutationObserver(function () { if (d.body) { mo.disconnect(); mount(); } }); mo.observe(html, { childList: true }); }
+    d.addEventListener('DOMContentLoaded', function () { mount(); var n = d.querySelector('[data-oc="tabbar"]'); if (n && n !== d.body.lastElementChild) d.body.appendChild(n); });   // last in the page again, for screen readers
+  }
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', foldOldBacks);   // a back link the page's own script adds
   if (d.readyState !== 'complete') W.addEventListener('load', foldOldBacks);
 })();

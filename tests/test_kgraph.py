@@ -81,9 +81,9 @@ def data_checks():
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     html, js, css = read("graph.html"), read("graph.js"), read("graph.css")
-    check("a. graph.html: graph.css?v= and graph.js?v= (module), the home-screen meta, a back link to more.html",
+    check("a. graph.html: graph.css?v= and graph.js?v= (module), the home-screen meta, a back link to data.html (its room)",
           re.search(r'href="graph\.css\?v=\d+"', html) and re.search(r'<script type="module" src="graph\.js\?v=\d+"', html)
-          and 'apple-mobile-web-app-capable' in html and 'viewport-fit=cover' in html and 'href="more.html"' in html)
+          and 'apple-mobile-web-app-capable' in html and 'viewport-fit=cover' in html and 'class="kg-back" href="data.html"' in html)
     check("a. graph.js imports the vendored three (no CDN), no outside host in the page",
           "from '../jarvis/three.module.min.js'" in js and not re.search(r"https?://", re.sub(r"http://www\.w3\.org/2000/svg", "", js + css + html)))
     check("a. no markup built from data (no innerHTML / insertAdjacentHTML); storage only in try / catch",

@@ -4,12 +4,13 @@
 // the chart is SVG made with createElementNS. Sends nothing, stores nothing. ?at=<ISO time> pins the clock (tests and screenshots only).
 import * as D from './nqdesk.js?v=19e6m';
 import * as K7 from './clock7.js?v=4';
-import * as A from './acctcore.js?v=12';
+import * as A from './acctcore.js?v=13';
 import * as B from './nqbars.js?v=b4';
-import * as L from './livecore.js?v=5';
+import * as L from './livecore.js?v=6';
+import { pauseFrom } from '../renaissance/bots-path.js?v=1';
 
 const $ = (id) => document.getElementById(id);
-const S = { home: null, lite: null, biz: null, payday: null, bars: null, feed: null, model: null, ready: false, loaded: false, polls: 0, barsAt: 0, seen: new Set(), fresh: new Map(), seenOnce: false };
+const S = { home: null, lite: null, biz: null, payday: null, bars: null, off: [], feed: null, model: null, ready: false, loaded: false, polls: 0, barsAt: 0, seen: new Set(), fresh: new Map(), seenOnce: false };
 const AT = (() => { try { const v = new URLSearchParams(location.search).get('at'); const t = v ? Date.parse(v) : NaN; return Number.isFinite(t) ? t / 1000 : null; } catch (_) { return null; } })();
 const T0 = Date.now() / 1000;
 const nowS = () => (AT ? AT + (Date.now() / 1000 - T0) : Date.now() / 1000);
@@ -44,16 +45,23 @@ const signCls = (v) => (L.num(v) === null || Math.round(v) === 0 ? '' : v > 0 ? 
 
 function cards(t) {
   const home = S.home || {}, F = window.PC_FEED;
-  const h = S.lite && F && F.homeOver ? F.homeOver(home, S.lite, t, window.PAYOUT_COACH || null) : home;
+  const Q = window.HQ_CORE, lite = Q && S.board ? Q.realPost(S.lite, S.board, null, t) : S.lite;   // a stopped bot's paper book gives way to the last real report (the same numbers as Accounts)
+  const h = lite && F && F.homeOver ? F.homeOver(home, lite, t, window.PAYOUT_COACH || null) : home;
   try {
     const et = L.et(t);
-    return A.build(D.accounts(h, S.biz, t), K7.rows(S.lite, t), { lite: S.lite, biz: S.biz, payday: S.payday, nowS: t, today: K7.tradingDay(t), minuteET: et ? +et.hm.slice(0, 2) * 60 + +et.hm.slice(3) : null, etDate: et && et.day }).cards;
+    return A.build(D.accounts(h, S.biz, t), K7.rows(lite, t), { lite, biz: S.biz, payday: S.payday, nowS: t, today: K7.tradingDay(t), minuteET: et ? +et.hm.slice(0, 2) * 60 + +et.hm.slice(3) : null, etDate: et && et.day }).cards;
   } catch (_) { return []; }
+}
+/** { cardKey: last report time } for the accounts whose money comes from the last real report */
+function lastTimes(t) {
+  const Q = window.HQ_CORE, o = {}; if (!Q || !S.board || (S.lite && !Q.paperPost(S.lite))) return o;
+  const m = Q.lastReport(S.board, t); for (const [k, s] of Object.entries({ zlarior: 'z50k', fresh25: 'z25k2', atlas: 'atlas', rapid1: 'rapid1', rapid2: 'rapid2' })) if (m[s]) o[k] = m[s].t;
+  return o;
 }
 export function model(t) {
   const bars = S.bars ? { ...S.bars } : null;
   if (bars) { const u = B.unpack(bars); bars._last = u.length ? u[u.length - 1] : null; bars._u = u; }
-  return L.build({ lite: S.lite, bars, cards: cards(t), nowS: t, ntTruth: D.ntTruth });   // day-nttruth: NinjaTrader's word per account (nqdesk)
+  return L.build({ lite: S.lite, bars, cards: cards(t), nowS: t, off: S.off, last: lastTimes(t), pause: pauseFrom(S.ts, t), ntTruth: D.ntTruth });   // day-nttruth: NinjaTrader's word per account (nqdesk)
 }
 
 // ------------------------------------------------------------------------------------------------ draw
@@ -65,6 +73,7 @@ function drawHealth(M) {
   for (const b of H.bots || []) ul.appendChild(el('li', b.state, `${b.name}: ${b.text}`));
   const ll = $('healthLines'); ll.textContent = '';
   for (const x of H.lines) ll.appendChild(el('li', x.level, x.text));
+  $('ekgBox').hidden = !!H.rest;
   const pc = $('pc'); pc.textContent = M.pc.text; pc.dataset.level = M.pc.level;
 }
 
@@ -73,10 +82,11 @@ function drawTrade(M) {
   app.dataset.trade = O ? '1' : '0';
   box.hidden = !O; flat.hidden = !!O;
   if (!O) {
+    const fh = flat.querySelector('h2'); if (fh) fh.textContent = S.lite ? 'No open trade' : 'Open trade';
     const fa = $('flatAge'); fa.textContent = M.pc.ageS === null ? '' : `as of ${L.ago(M.pc.ageS)}`; fa.dataset.level = M.pc.level;
     const armed = M.accounts.filter((a) => a.state === 'armed').map((a) => a.name);
     const next = M.setups.find((s) => s.id === 'lit') || M.setups[0];
-    $('flatText').textContent = !S.lite ? 'Waiting for the PC\'s report.' : M.ntFlat ? `NinjaTrader: FLAT. ${D.NT_DIFF_LINE}.`
+    $('flatText').textContent = !S.lite ? (M.health.rest ? 'Not known while the PC is off.' : 'Waiting for the PC\'s report.') : M.ntFlat ? `NinjaTrader: FLAT. ${D.NT_DIFF_LINE}.`
       : M.health.paused ? `Flat. No new trades until ${M.health.paused.label} (your call)${M.health.paused.ka === true ? '; the 7-day keep-alive stays on' : ''}.`
       : `Flat right now. ${armed.length ? `Armed: ${armed.join(', ')}.` : 'No account is armed.'}${next && next.label ? ` ${next.name} is at step ${next.n ?? '?'}/${next.of}: ${next.label}.` : ''}`;
     $('chart').textContent = ''; $('chartNote').textContent = '';
@@ -143,7 +153,7 @@ function drawChart(O) {
   if (ei >= 0) svg.appendChild(sv('path', { d: O.dir === 1 ? `M${x(ei)} ${y(O.entry) + 4} l-5 9 h10 z` : `M${x(ei)} ${y(O.entry) - 4} l-5 -9 h10 z`, fill: '#4baff1' }));
   box.appendChild(svg);
   const last = use[use.length - 1], age = Math.max(0, nowS() - (last[0] + 300));
-  note.textContent = `5-minute candles from the PC's NinjaTrader, last one ${L.ago(age)}. Gold = entry, red = stop, mint = target.`;
+  note.textContent = `5-minute candles from the PC's NinjaTrader, last one ${L.ago(age)}. Blue = entry, red = stop, green = target.`;
 }
 
 function bar(cls, frac) { const w = el('div', 'lv-bar ' + (cls || '')), i = el('i'); i.style.width = frac == null ? '0%' : `${Math.round(frac * 100)}%`; w.appendChild(i); return w; }
@@ -155,7 +165,7 @@ function drawAccounts(M) {
     const hd = el('div', 'lv-an'); hd.append(el('h3', null, a.name), el('span', 'lv-st ' + (inT ? 'trade' : a.state), inT ? 'IN TRADE' : a.stateText)); c.appendChild(hd);
     const ntd = N && N.todayUsd !== null ? N.todayUsd : null;              // NinjaTrader's today $ when its row is fresh
     const td = el('p', 'lv-today ' + (ntd !== null ? signCls(ntd) : a.todayLvl === 'ok' ? 'ok' : a.todayLvl === 'bad' ? 'bad' : ''), ntd !== null ? L.usd(ntd, true) : a.today);
-    td.appendChild(el('small', null, ntd !== null ? 'today · NinjaTrader' : 'today')); c.appendChild(td);
+    td.appendChild(el('small', null, ntd !== null ? 'today · NinjaTrader' : 'today')); if (!(M.health.rest && ntd === null && a.today === '-')) c.appendChild(td);   // a resting day has no $ of its own
     const mine = M.open && M.open.accounts.find((x) => (L.IDS_OF[a.key] || [a.key]).includes(x.id));
     if (mine && mine.usd !== null && !off) { const o = el('p', 'lv-open ' + signCls(mine.usd), `${L.usd(mine.usd, true)} open`); o.dataset.open = '1'; c.appendChild(o); }
     if (N) c.appendChild(el('p', 'lv-nt' + (N.fresh ? '' : ' old'), N.line));
@@ -164,29 +174,31 @@ function drawAccounts(M) {
     c.appendChild(kv(a.stage === 'Funded' ? 'Profit (MFFU)' : 'Balance', a.balance));
     c.appendChild(kv('Room left', a.room)); if (a.roomNote) { const rn = el('p', 'lv-ntdiff', a.roomNote); rn.dataset.open = '1'; c.appendChild(rn); } c.appendChild(bar(a.roomLvl === 'none' ? '' : a.roomLvl, a.roomFrac));   // find-site-openroom
     c.appendChild(kv(a.goal.label === 'To first payout' ? 'To payout' : a.goal.label, a.goal.text)); c.appendChild(bar('goal', a.goal.frac));
-    const f = el('div', 'lv-af'), chip = el('span', 'lv-chip', a.ageText.replace(/^PC /, '')); chip.dataset.level = a.has ? a.ageLvl : 'bad';
+    const f = el('div', 'lv-af'), chip = el('span', 'lv-chip', a.real ? (a.real.last ? 'last report' : `cash ${a.real.at.replace(' ET', '')}`) : a.ageText.replace(/^PC /, '')); chip.dataset.level = M.health.rest || a.real || !a.has ? 'idle' : a.ageLvl;
     f.append(chip, el('small', null, a.bots)); c.appendChild(f);
     box.appendChild(c);
   }
+  const lr = M.accounts.filter((a) => a.real && a.real.last).map((a) => a.real.t), ln = $('acctLast'); ln.hidden = !lr.length;
+  if (lr.length) ln.textContent = `From the last PC report, ${window.HQ_CORE.dayText(window.HQ_CORE.etDate(Math.min(...lr)), true)} ${window.HQ_CORE.clock(Math.min(...lr))} ET.`;
   const armed = M.accounts.filter((a) => a.state === 'armed').length;
-  $('acctSum').textContent = M.health.paused ? `${M.accounts.length} accounts · paused until ${M.health.paused.label}` : `${armed} of ${M.accounts.length} armed`;
+  $('acctSum').textContent = M.health.paused ? `${M.accounts.length} accounts · paused until ${M.health.paused.label}` : M.accounts.every((a) => a.state === 'unknown') ? `${M.accounts.length} accounts` : `${armed} of ${M.accounts.length} armed`;
 }
 
 function drawSetups(M) {
   const box = $('setups'); box.textContent = '';
-  if (!M.setups.length) { box.appendChild(el('p', 'lv-note', S.lite ? 'The PC\'s report has no setup words yet.' : 'Waiting for the PC\'s report.')); }
+  if (!M.setups.length) { box.appendChild(el('p', 'lv-note', S.lite ? 'The PC\'s report has no setup words yet.' : '')); }
   for (const s of M.setups) {
     const w = el('div', 'lv-setup'); w.dataset.bot = s.id;
     const h = el('div', 'lv-sh'), n = el('span', 'lv-n', s.n === null ? '?' : String(s.n)); n.appendChild(el('small', null, `/${s.of}`));
-    h.append(el('b', null, `${s.name}${s.label ? ' · ' + s.label : ''}`), n); w.appendChild(h);
+    h.append(el('b', null, `${s.name}${s.label ? ' · ' + s.label : ''}`)); if (!(M.health.rest && s.n === null)) h.append(n); w.appendChild(h);
     const st = el('div', 'lv-steps');
     for (let i = 1; i <= s.of; i++) st.appendChild(el('i', s.n === null ? '' : i < s.n ? 'done' : i === s.n ? (s.n === s.of ? 'done' : 'now') : ''));
     w.appendChild(st);
-    if (s.wait) w.appendChild(el('p', 'lv-wait', s.wait));
+    if (s.wait && !M.health.rest) w.appendChild(el('p', 'lv-wait', s.wait));
     const meta = el('p', 'lv-meta');
     if (s.dist !== null) meta.appendChild(el('span', null, `${L.ptsTxt(s.dist)} away${s.distTo ? ` (${s.distTo})` : ''}`));
     if (s.window) meta.appendChild(el('span', null, s.window));
-    const chip = el('span', 'lv-chip', s.ageText); chip.dataset.level = s.lvl; meta.appendChild(chip);
+    const chip = el('span', 'lv-chip', s.ageText); chip.dataset.level = M.health.rest ? 'idle' : s.lvl; meta.appendChild(chip);
     w.appendChild(meta); box.appendChild(w);
   }
   const src = $('setupSrc'); src.textContent = M.rich.bf ? 'Brain feed' : M.setups.length ? 'bot glance' : ''; src.dataset.level = 'ok';
@@ -194,7 +206,7 @@ function drawSetups(M) {
 
 function drawToday(M) {
   const ol = $('today'); ol.textContent = '';
-  if (!M.today.length) ol.appendChild(el('li', 'empty', S.lite ? 'No trade yet today.' : 'Waiting for the PC\'s report.'));
+  if (!M.today.length) ol.appendChild(el('li', 'empty', S.lite ? 'No trade yet today.' : 'Not known yet.'));
   for (const t of M.today) {
     const li = el('li'); li.dataset.open = t.open ? '1' : '0';
     if (t.nofill) {   // day-appqa: the PC lists an order with no fill price (a hand-placed one?): say so, claim no side
@@ -288,11 +300,11 @@ function drawTimeline(M) {
   defs.appendChild(g); svg.appendChild(defs);
   svg.appendChild(sv('rect', { x: 10, y: Y - 2, width: W - 20, height: 4, rx: 2, fill: '#24272b' }));
   if (T.now !== null) svg.appendChild(sv('rect', { x: 10, y: Y - 2, width: Math.max(0, x(T.now) - 10), height: 4, rx: 2, fill: 'url(#lvTlG)' }));
-  svg.appendChild(sv('text', { x: 10, y: Y + 24, 'font-size': 12, fill: '#818488' }, '18:00'));
+  svg.appendChild(sv('text', { x: 10, y: Y + 24, 'font-size': 13.2, fill: '#818488' }, '18:00'));
   for (const m of T.marks) {
     if (m.x === null) continue;
     svg.appendChild(sv('line', { x1: x(m.x), x2: x(m.x), y1: Y - 7, y2: Y + 7, stroke: '#3c3f43', 'stroke-width': 1 }));
-    svg.appendChild(sv('text', { x: x(m.x), y: Y + 24, 'text-anchor': 'middle', 'font-size': 12, fill: '#9fa2a6' }, m.label));
+    svg.appendChild(sv('text', { x: x(m.x), y: Y + 24, 'text-anchor': 'middle', 'font-size': 13.2, fill: '#9fa2a6' }, m.label));
   }
   const col = (p) => (p.open ? '#4baff1' : p.usd === null ? '#9fa2a6' : p.usd > 0 ? '#77db89' : p.usd < 0 ? '#ff5d6c' : '#9fa2a6');
   const pins = T.pins.filter((p) => p.x0 !== null).sort((a, b) => a.x0 - b.x0);
@@ -309,12 +321,12 @@ function drawTimeline(M) {
     if (open) parts.push(`${open > 1 ? open + ' ' : ''}OPEN`);
     if (closed.length) parts.push(L.usd(sum, true));
     const cx = Math.min(W - 44, Math.max(44, x(g1.reduce((s, p) => s + p.x0, 0) / g1.length)));
-    svg.appendChild(sv('text', { x: cx, y: Y - 14, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 800,
+    svg.appendChild(sv('text', { x: cx, y: Y - 14, 'text-anchor': 'middle', 'font-size': 13.2, 'font-weight': 800,
       fill: open && closed.length ? '#eef1f5' : col(g1[0]) }, parts.join(' · ') || g1[0].side));
   }
   if (T.now !== null) {
     svg.appendChild(sv('line', { x1: x(T.now), x2: x(T.now), y1: Y - 9, y2: Y + 9, stroke: '#eef1f5', 'stroke-width': 1.4 }));
-    svg.appendChild(sv('text', { x: x(T.now), y: H - 2, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 700, fill: '#eef1f5' }, 'now'));
+    svg.appendChild(sv('text', { x: x(T.now), y: H - 2, 'text-anchor': 'middle', 'font-size': 13.2, 'font-weight': 700, fill: '#eef1f5' }, 'now'));
   }
   box.appendChild(svg);
   remember(T.pins.map((p) => 'tl:' + p.key));
@@ -324,7 +336,7 @@ function drawJournal(M) {
   const ol = $('jr'), st = $('streak'); ol.textContent = ''; st.textContent = '';
   const J = M.journal, K = M.streak;
   $('jrCount').textContent = J.length ? `last ${J.length}` : '';
-  if (!J.length) ol.appendChild(el('li', 'empty', S.lite ? 'No closed trade in the PC\'s report yet.' : 'Waiting for the PC\'s report.'));
+  if (!J.length) ol.appendChild(el('li', 'empty', S.lite ? 'No closed trade in the PC\'s report yet.' : 'Not known yet.'));
   if (K.count) {
     const chip = (cls, big, small) => { const d = el('div', 'lv-sk ' + cls); d.append(el('b', null, big), el('small', null, small)); st.appendChild(d); };
     chip(K.kind === 'W' ? 'ok' : K.kind === 'L' ? 'bad' : '', K.kind ? `${K.n} ${K.kind === 'W' ? 'win' : 'loss'}${K.n > 1 ? (K.kind === 'W' ? 's' : 'es') : ''}` : '-', 'in a row now');
@@ -364,8 +376,9 @@ function render() {
 
 async function load(first, force) {
   if (first) {
-    const [home, biz, payday] = await Promise.all([getJSON('../home.json'), getJSON('../business/accounts.json'), getJSON('../business/payday.json')]);
-    S.home = home; S.biz = biz; S.payday = payday;
+    getJSON('../pc_off.json').then((o) => { if (o && Array.isArray(o.days)) { S.off = o.days; render(); } });
+    const [home, biz, payday, board, ts] = await Promise.all([getJSON('../home.json'), getJSON('../business/accounts.json'), getJSON('../business/payday.json'), getJSON('../board/board.json'), getJSON('../renaissance/trading_state.json')]);
+    S.board = board; S.ts = ts; S.home = home; S.biz = biz; S.payday = payday;
     render();
   }
   const wantBars = first || Date.now() - S.barsAt > BARS_MS - 1000;

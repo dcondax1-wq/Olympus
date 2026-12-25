@@ -1,0 +1,41 @@
+/* THE DECISION PATH (bots-path.js, lane t-bots 2026-12-24): the glass gates, the answer under them, then the checks. Trading accent = ice blue.
+   Fonts and page colours come from the page it sits on; light mode through <html data-scheme>. Motion: opacity / transform only. */
+.dp { --dp-on: #7ecdff; --dp-ink: #f1f5f9; --dp-mut: #a9b3be; --dp-line: rgba(160, 185, 210, .16); --dp-bg: #05070a; --dp-bad: #ff8a8a;
+  display: block; min-width: 0; background: var(--dp-bg); border: 1px solid var(--dp-line); border-radius: 20px; overflow: hidden; color: var(--dp-ink); }
+:root[data-scheme="light"]:not([data-oc]) .dp, :root[data-scheme="light"][data-oc-native] .dp { --dp-on: #0668b2; --dp-ink: #14181d; --dp-mut: #4b5560; --dp-line: rgba(20, 40, 60, .14); --dp-bg: #fff; --dp-bad: #b42318; }
+.dp .dp-cv { display: block; width: 100%; height: 232px; }
+.dp .dp-t { padding: 4px 16px 16px; }
+.dp .dp-h { margin: 0; font-size: 24px; line-height: 29px; font-weight: 650; letter-spacing: -.02em; color: var(--dp-ink); text-wrap: balance; }
+.dp .dp-s { margin: 6px 0 0; font-size: 15px; line-height: 22px; color: var(--dp-mut); }
+.dp[data-tone="bad"] .dp-h { color: var(--dp-bad); }
+.dp .dp-l { list-style: none; margin: 0; padding: 0; }
+.dp .dp-r { margin: 0; padding: 0; border-top: 1px solid var(--dp-line); opacity: .42; transition: opacity .35s ease-out; }
+.dp .dp-r.is-lit, .dp .dp-more .dp-r { opacity: 1; }
+.dp .dp-b { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; margin: 0; padding: 8px 16px; border: 0; border-radius: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.dp .dp-b:active { background: rgba(126, 205, 255, .08); }
+.dp .dp-b:focus-visible { outline: 2px solid var(--dp-on); outline-offset: -3px; }
+.dp .dp-r.is-look .dp-b { background: rgba(126, 205, 255, .06); }
+.dp .dp-n { flex: 0 0 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--dp-line); font-size: 13px; line-height: 1; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--dp-mut); }
+.dp .dp-w { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.dp .dp-w b { font-size: 15px; line-height: 20px; font-weight: 600; color: var(--dp-ink); }
+.dp .dp-w span { font-size: 13px; line-height: 18px; color: var(--dp-mut); overflow-wrap: anywhere; }
+.dp .dp-st { flex: 0 0 auto; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--dp-mut); }
+.dp .is-pass .dp-n { border-color: var(--dp-on); color: var(--dp-on); }
+.dp .is-pass .dp-st, .dp .is-now .dp-st { color: var(--dp-on); }
+.dp .is-stop .dp-n, .dp .is-now .dp-n { border-color: transparent; background: var(--dp-ink); color: var(--dp-bg); }
+.dp .is-now .dp-n { background: var(--dp-on); }
+.dp .is-stop .dp-st { color: var(--dp-ink); }
+.dp[data-tone="bad"] .is-stop .dp-n { background: var(--dp-bad); }
+.dp[data-tone="bad"] .is-stop .dp-st { color: var(--dp-bad); }
+.dp .dp-more { border-top: 1px solid var(--dp-line); }
+.dp .dp-more[hidden] { display: none; }
+.dp .dp-more > summary { display: flex; align-items: center; min-height: 52px; padding: 0 16px; font-size: 15px; font-weight: 600; color: var(--dp-on); cursor: pointer; list-style: none; -webkit-tap-highlight-color: transparent; }
+.dp .dp-more > summary::-webkit-details-marker { display: none; }
+.dp .dp-more > summary::after { content: ""; width: 8px; height: 8px; margin-left: auto; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); transition: transform .2s ease-out; }
+.dp .dp-more[open] > summary::after { transform: translateY(2px) rotate(225deg); }
+.dp .dp-more > summary:focus-visible { outline: 2px solid var(--dp-on); outline-offset: -3px; }
+.dp .dp-o { margin: 0; padding: 0 16px 14px; font-size: 13px; line-height: 18px; color: var(--dp-mut); }
+.dp .dp-o[hidden] { display: none; }
+@media (min-width: 700px) { .dp .dp-cv { height: 300px; } }
+@media (prefers-reduced-motion: reduce) { .dp .dp-r, .dp .dp-more > summary::after { transition: none; } }
+.bh .dp { font-family: Inter, -apple-system, BlinkMacSystemFont, system-ui, sans-serif; letter-spacing: 0; text-transform: none; }

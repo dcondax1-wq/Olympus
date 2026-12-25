@@ -24,7 +24,7 @@
 <style>
 :root{--bg:#0b0b1a;--bg2:#12122a;--card:#16163a;--line:rgba(255,255,255,.12);--ink:#f4f2ff;--soft:#c9c6e6;--muted:#a19dc8;--accent:#6b63dd;--accent2:#5ce1ff;--good:#7cffb2;
   --r:18px;--sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif;--disp:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",system-ui,sans-serif}
-@media (prefers-color-scheme:light){:root{--bg:#f6f7f9;--bg2:#eceef2;--card:#fff;--line:rgba(20,22,40,.12);--ink:#14123a;--soft:#3d3a66;--muted:#5d5a86;--accent:#5b3df5;--accent2:#0a8fb8;--good:#0a7a45}}
+@media (prefers-color-scheme:light){:root{--bg:#f6f7f9;--bg2:#eceef2;--card:#fff;--line:rgba(20,22,40,.12);--ink:#14123a;--soft:#3d3a66;--muted:#5d5a86;--accent:#5b3df5;--accent2:#08728f;--good:#0a7a45}}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
@@ -170,7 +170,7 @@ footer .wrap{display:grid;gap:6px}
       <label>Plan<select name="offer" id="offerSel"><option value="starter">Starter site ($1,500)</option><option value="engine" selected>Call engine ($500)</option><option value="signature">3D Signature ($2,500)</option><option value="unsure">Not sure yet</option></select></label>
       <label>What do you need? <textarea name="msg" placeholder="e.g. online booking, a menu, more calls from Google"></textarea></label>
       <div class="how-send"><button class="btn primary" type="submit" data-via="email">Send by email</button><button class="btn ghost" type="submit" data-via="sms">Send by text</button></div>
-      <p class="note" id="formNote" role="status" aria-live="polite">Or call <a href="tel:+15550100" data-b="phone-link">+1-555-0100</a>.</p>
+      <p class="note" id="formNote" role="status" aria-live="polite">Or call <a href="tel:+15550100" data-b="phone-link" style="display:inline-flex;align-items:center;min-height:44px">+1-555-0100</a>.</p>
     </form>
   </section>
 
@@ -190,6 +190,6 @@ footer .wrap{display:grid;gap:6px}
   <span>Prices in USD. This page stores nothing about you.</span>
 </div></footer>
 <div class="sticky-cta" id="stickyCta"><a class="btn ghost" href="tel:+15550100" data-b="phone-link">Call</a><a class="btn primary" href="#contact">Free mockup</a></div>
-<script src="showcase.js?v=s2" defer></script>
+<script src="showcase.js?v=s3" defer></script>
 </body>
 </html>

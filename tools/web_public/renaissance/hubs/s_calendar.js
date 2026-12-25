@@ -4,14 +4,16 @@
  * day (Mondays long, weekends dim). Moons sit in three lanes by impact: big moons on tall pillars (high), mid moons (medium), small dim
  * moons near the rim (low: one a day, holding that day's small releases). The inner heat ring has one wedge per coming day, brighter the
  * more that day carries. The bright hand is now; a stream of light runs from now to the next big release while the sheet counts down
- * live (real seconds). Look: black glass dial, mint metal, cool white light. Focal point: the next big moon. */
-import { boot, json, maybe, put, H, THREE } from './hubs.js?v=7';
-import { RoomEnvironment } from '../../olympus/three-addons/RoomEnvironment.js';
+ * live (real seconds). Look: black glass dial, mint metal, cool white light. Focal point: the next big moon.
+ * team wave 12-25 (t-hubs-a): a watch you could pick up. A sunray-brushed black dial under a studio light, a polished bezel, cut metal markers
+ * and lacquered balls on steel posts, every one of them casting its own soft shadow. The radar sweep, ripples and halos are gone. */
+import { boot, json, maybe, put, H, THREE } from './hubs.js?v=8';
+import { GLSL, WVERT, polish, filmed, sheet } from './filmkit.js?v=2';
 
 const R = 7, DAY = 86400e3;
+const ETP = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', weekday: 'short' });
 function etParts(ms) {
-  const p = {}; new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', weekday: 'short' })
-    .formatToParts(new Date(ms)).forEach((x) => { p[x.type] = x.value; });
+  const p = {}; ETP.formatToParts(new Date(ms)).forEach((x) => { p[x.type] = x.value; });
   return p;
 }
 /** the UTC time of an ET wall clock (DST-safe: two corrections) */
@@ -101,16 +103,21 @@ function slots(ev) {
 
 const hub = {
   id: 'calendar', still: 8, clear: 0x030303,
-  bloom: { strength: 0.9, radius: 0.55, threshold: 0.5 },
-  orbit: { yaw: -0.25, pitch: 0.62, dist: 25, minPitch: 0.2, maxPitch: 1.4, drift: 0.12 },
+  bloom: { strength: 0.35, radius: 0.5, threshold: 0.85 },
+  orbit: { yaw: -0.25, pitch: 1.05, dist: 25, minPitch: 0.2, maxPitch: 1.4, drift: 0.08 },
   scout: { match: /^FOMC/, prefer: /New this time|Dropped since/i },
-  one({ sl, wk }) {                                         // day-1219-hubplus: today in one line
+  full({ sl, wk }) {                                         // day-1219-hubplus: today in one line
     const now = Date.now(), nx = sl.find((s) => s.imp === 'high' && s.ms > now);
     const busy = (wk || []).reduce((a, d) => (!a || d.load > a.load ? d : a), null);
     const b = busy && busy.load > 0 ? ' Busiest of the next 7 days: ' + busy.wd + ' ' + H.md(busy.date) + ' (' + busy.high + ' big, ' + busy.medium + ' medium, ' + busy.low + ' small).' : ' The next 7 days are quiet.';
     if (!nx) return 'No big US release before the calendar ends.' + b;
     const days = Math.round((etMs(nx.date, '00:00') - etMs(iso(etParts(now)), '00:00')) / DAY);
     return 'Next big one: ' + short(nx.items[0].title) + ', ' + wd(nx.date) + ' ' + H.md(nx.date) + ' at ' + clock(nx.time) + ' ET (' + inDays(days) + ').' + b;
+  },
+  one(data) {                                               // 12-25: one plain sentence; the longer line stays in 'More'
+    sheet(hub.full(data));
+    const nx = data.sl.find((q) => q.imp === 'high' && q.ms > Date.now()); if (!nx) return 'No big US release is on the calendar that could swing NQ hard.';
+    return 'The next release that can swing NQ hard is ' + short(nx.items[0].title) + ', ' + wd(nx.date) + ' ' + H.md(nx.date) + (nx.time ? ' at ' + clock(nx.time) + ' ET.' : '.');
   },
   async data() {
     const ej = await maybe('../../nq/hubs/events.json');
@@ -178,88 +185,82 @@ const hub = {
     tick(); setInterval(tick, 1000);
   },
   build(ctx, { sl, wk, start, days, today }) {
-    const { renderer } = ctx;
     const scene = new THREE.Scene();
-    const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; pm.dispose();
     const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 500);
     const ang = (ms) => ((ms - start) / (days * DAY)) * Math.PI * 2;          // 0 = top of the dial, clockwise
     const at = (a, r, y = 0) => new THREE.Vector3(Math.sin(a) * r, y, -Math.cos(a) * r);
     const MINT = 0x8be9ad, tags = [];
 
-    /* a dark room with a cool pool of light under the dial */
+    /* a black room */
     scene.add(new THREE.Mesh(new THREE.SphereGeometry(240, 32, 16), new THREE.ShaderMaterial({
       side: THREE.BackSide, depthWrite: false,
       vertexShader: 'varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-      fragmentShader: 'varying vec3 vD; void main(){ float y = vD.y; vec3 c = mix(vec3(0.02,0.045,0.035), vec3(0.004,0.005,0.006), smoothstep(-0.2, 0.5, y)); gl_FragColor = vec4(c,1.0); }',
+      fragmentShader: GLSL + 'varying vec3 vD; void main(){ float y = normalize(vD).y; gl_FragColor = vec4(film(vec3(.0010,.0024,.0019) * smoothstep(-1.2, .3, y)), 1.); }',
     })));
-    const floor = new THREE.Mesh(new THREE.CircleGeometry(30, 64), new THREE.ShaderMaterial({
-      transparent: true, depthWrite: false,
-      vertexShader: 'varying vec2 vU; void main(){ vU = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-      fragmentShader: 'varying vec2 vU; void main(){ float r = length(vU); float a = exp(-r*r/60.0) * 0.5; gl_FragColor = vec4(vec3(0.06,0.14,0.10) * a, a); }',
-    }));
-    floor.rotation.x = -Math.PI / 2; floor.position.y = -1.2; scene.add(floor);
 
-    /* the dial: black glass face, engraved circles (one per impact lane), a mint metal bezel */
-    const face = new THREE.Mesh(new THREE.CylinderGeometry(R + 0.6, R + 0.75, 0.5, 128), new THREE.MeshStandardMaterial({ color: 0x060606, metalness: 0.7, roughness: 0.18, envMapIntensity: 0.35 }));
-    face.position.y = -0.25; scene.add(face);
-    const eng = new THREE.Mesh(new THREE.CircleGeometry(R + 0.5, 128), new THREE.ShaderMaterial({
-      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uA: { value: 0 } },
-      vertexShader: 'varying vec2 vU; void main(){ vU = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-      fragmentShader: `uniform float uA; varying vec2 vU; void main(){ float r = length(vU);
-        float g = smoothstep(0.03, 0.0, abs(fract(r / 0.9) - 0.5) - 0.48) * 0.05
-          + smoothstep(0.05, 0.0, abs(r - ${LANE.high.r.toFixed(2)})) * 0.16 + smoothstep(0.04, 0.0, abs(r - ${LANE.medium.r.toFixed(2)})) * 0.10
-          + smoothstep(0.03, 0.0, abs(r - ${LANE.low.r.toFixed(2)})) * 0.07;
-        gl_FragColor = vec4(vec3(0.55, 0.95, 0.70) * g * uA, 1.0); }`,
-    }));
-    eng.rotation.x = -Math.PI / 2; eng.position.y = 0.011; scene.add(eng);
-    const metal = new THREE.MeshStandardMaterial({ color: MINT, metalness: 1, roughness: 0.28 });
-    const bezel = new THREE.Mesh(new THREE.TorusGeometry(R + 0.68, 0.11, 16, 160), metal); bezel.rotation.x = Math.PI / 2; scene.add(bezel);
-    const hubM = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.62, 0.36, 48), new THREE.MeshStandardMaterial({ color: 0x3c6e4e, metalness: 1, roughness: 0.5, envMapIntensity: 0.5 })); hubM.position.y = 0.18; scene.add(hubM);
+    /* the dial: one shader paints the brushed face, the engraved lanes, the week ring and the shadow of everything standing on it */
+    const TINT = 0x9fe8c0, WR0 = 1.35, WR1 = 2.75, loads = new Float32Array(7), topI = wk.reduce((b, d, i) => (d.load > (wk[b] ? wk[b].load : -1) ? i : b), 0);
+    for (let i = 0; i < 7; i++) loads[i] = wk[i] ? wk[i].load : 0;
+    const NSH = 28, shB = [...Array(NSH)].map(() => new THREE.Vector4(0, -9, 0, 0));      // xyz + size of each ball (set below)
+    const nxI = sl.findIndex((s) => s.imp === 'high' && s.ms > Date.now()), aN0 = ang(Date.now()), aN1 = nxI >= 0 ? ang(sl[nxI].ms) : aN0;
+    const DU = { uA: { value: 0 }, uL: { value: loads }, uTop: { value: topI }, uSh: { value: shB }, uGo: { value: 0 }, uArc: { value: new THREE.Vector2(aN0, aN1) }, uHand: { value: aN0 } };
+    const face = new THREE.Mesh(new THREE.CircleGeometry(R + 0.62, 160), new THREE.ShaderMaterial({ uniforms: DU, vertexShader: WVERT,
+      fragmentShader: GLSL + `uniform float uL[7]; uniform float uA; uniform float uTop; uniform vec4 uSh[${NSH}]; uniform float uGo; uniform vec2 uArc; uniform float uHand; varying vec3 vW;
+        float ln(float r, float at, float w){ float f = fwidth(r); return 1. - smoothstep(w, w + f * 1.5, abs(r - at)); }
+        void main(){ vec2 p = vW.xz; float r = length(p), a = mod(atan(p.x, -p.y) + 6.283185, 6.283185); vec3 V = normalize(cameraPosition - vW), L = normalize(vec3(-.55,.72,.42)), tint = vec3(.45,.86,.62);
+          /* sunray brushing: the grain runs out from the centre, so the light opens in two fans that turn with the view */
+          vec3 T = vec3(p.x, 0., p.y) / max(r, .001), h = normalize(L + V); float gr = n2(vec2(a * 210., r * .35)) * .6 + n2(vec2(a * 620., r * .2)) * .4;
+          float inner = 1. - smoothstep(${WR0.toFixed(2)} - .1, ${WR0.toFixed(2)} - .06, r), ring = smoothstep(${WR0.toFixed(2)}, ${WR0.toFixed(2)} + .02, r) * (1. - smoothstep(${WR1.toFixed(2)}, ${WR1.toFixed(2)} + .02, r));
+          vec3 G = normalize(cross(vec3(0.,1.,0.), T)); float th = dot(h, G) + (gr - .5) * .05, fan = pow(max(1. - th * th, 0.), 90.) , wide = pow(max(1. - th * th, 0.), 9.);
+          vec3 c = vec3(.0045,.0062,.0056) + tint * (wide * .020 + fan * .13) * (.55 + .9 * gr); vec3 rf = studio(reflect(-V, vec3(0.,1.,0.)), tint, .35);
+          c += rf * (.015 + .5 * pow(1. - V.y, 5.));
+          /* the week heat ring: seven enamel plates let into the dial, lit by how much each day carries */
+          float f = a / 6.283185 * 7.; int id = int(floor(f)); float l = 0.; for (int k = 0; k < 7; k++) if (k == id) l = uL[k];
+          float gp = min(fract(f), 1. - fract(f)) * r * .9, pl = ring * smoothstep(.03, .045, gp), bev = ring * (1. - smoothstep(.045, .10, min(gp, min(r - ${WR0.toFixed(2)}, ${WR1.toFixed(2)} - r))));
+          vec3 en = mix(vec3(.004,.010,.008), vec3(.10,.42,.24), smoothstep(0., 1., l)) * (.6 + .5 * smoothstep(${WR0.toFixed(2)}, ${WR1.toFixed(2)}, r)) + rf * .05;
+          c = mix(c, vec3(.0008), ring); c = mix(c, en * (float(id) == uTop && l > 0. ? 1.7 : 1.), pl); c += tint * bev * pl * .05 * (.4 + .6 * dot(T.xz, normalize(vec2(-.55,.42))));
+          /* engraved lanes */
+          float eg = ln(r, ${LANE.high.r.toFixed(2)}, .010) + ln(r, ${LANE.medium.r.toFixed(2)}, .008) * .7 + ln(r, ${LANE.low.r.toFixed(2)}, .008) * .5; c += tint * eg * .035;
+          /* the way from now to the next big release, a lit channel in its lane */
+          float da = mod(a - uArc.x + 6.283185, 6.283185), sp = mod(uArc.y - uArc.x + 6.283185, 6.283185);
+          float on = step(da, sp * uGo) * step(.0001, sp); float d = abs(r - ${LANE.high.r.toFixed(2)}); c += vec3(.35,1.,.62) * on * (.75 * (1. - smoothstep(.028, .045, d)) + .07 * exp(-d * 9.));
+          /* shadows and the light each ball gives back */
+          float sh = 1.; for (int i = 0; i < ${NSH}; i++) { vec4 b = uSh[i]; if (b.w <= 0.) continue; vec2 q = p - (b.xz - L.xz / L.y * b.y); float w = b.w * (1. + b.y * .16); sh *= 1. - .78 * (1. - smoothstep(w * .45, w * 1.35, length(q))) * (1. - b.y * .06);
+            vec2 e = p - b.xz, dir = -normalize(L.xz); float al = clamp(dot(e, dir), 0., b.y / L.y * length(L.xz)); sh *= 1. - .45 * (1. - smoothstep(.02, .06 + al * .02, length(e - dir * al))); }
+          vec2 hd = vec2(sin(uHand), -cos(uHand)), hs = p + L.xz / L.y * .16; float hl = clamp(dot(hs, hd), .4, 6.6); sh *= 1. - .6 * (1. - smoothstep(.05, .14, length(hs - hd * hl)));
+          c *= sh; c *= 1. - .6 * smoothstep(R0 - .55, R0, r);
+          gl_FragColor = vec4(film(c * uA), 1.); }`.replace(/R0/g, (R + 0.62).toFixed(2)) }));
+    face.rotation.x = -Math.PI / 2; scene.add(face);
+
+    /* the case: a polished bezel turned from one profile (inner chamfer, crown, outer flank), standing on black */
+    const prof = [[R + 0.60, -0.02], [R + 0.62, 0.10], [R + 0.74, 0.30], [R + 0.80, 0.33], [R + 0.98, 0.33], [R + 1.04, 0.30], [R + 1.12, 0.12], [R + 1.13, -0.5], [R + 0.9, -0.9]].map(([x, y]) => new THREE.Vector2(x, y));
+    const fine = []; for (let i = 0; i < prof.length - 1; i++) for (let k = 0; k < 6; k++) fine.push(prof[i].clone().lerp(prof[i + 1], k / 6)); fine.push(prof[prof.length - 1]);
+    const metal = polish({ color: 0x5f7268, metal: 1, rough: 0.14, tint: TINT }), steel = polish({ color: 0xc4d2ca, metal: 1, rough: 0.22, tint: TINT });
+    const bezel = new THREE.Mesh(new THREE.LatheGeometry(fine, 192), metal); metal.side = THREE.DoubleSide; scene.add(bezel);
+    const hubM = new THREE.Mesh(new THREE.LatheGeometry([[0, 0.34], [0.30, 0.34], [0.38, 0.30], [0.42, 0.20], [0.42, 0]].map(([x, y]) => new THREE.Vector2(x, y)), 64), steel); scene.add(hubM);
 
     /* one tick a day: Mondays long and bright, weekends dim */
-    const ticks = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0.9, roughness: 0.3, emissive: 0x102a1a }), days);
+    const ticks = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), polish({ color: 0xffffff, metal: 1, rough: 0.2, tint: TINT, emi: 0x9fffc8, emiK: 0.10 }), days);
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), c = new THREE.Color(), up = new THREE.Vector3(0, 1, 0);
     for (let i = 0; i < days; i++) {
       const p = etParts(start + i * DAY + 12 * 3600e3), dow = WD.indexOf(p.weekday), mon = dow === 1, we = dow === 0 || dow === 6;
       const a = ang(start + i * DAY), L = mon ? 0.95 : 0.5;
-      q.setFromAxisAngle(up, -a); m4.compose(at(a, R + 0.05 - L / 2, 0.06), q, new THREE.Vector3(mon ? 0.09 : 0.05, 0.06, L)); ticks.setMatrixAt(i, m4);
+      q.setFromAxisAngle(up, -a); m4.compose(at(a, R + 0.4 - L / 2, 0.05), q, new THREE.Vector3(mon ? 0.13 : 0.07, 0.10, L)); ticks.setMatrixAt(i, m4);
       c.set(we ? 0x304a3a : mon ? 0xd6ffe5 : MINT); ticks.setColorAt(i, c);
-      if (mon && i > 1) tags.push({ el: ctx.tag('<i>' + esc(H.md(iso(p))) + '</i>', '#7AB991'), p: at(a, R + 1.3, 0.1), hide: true });
+      if (mon && i > 1) tags.push({ el: ctx.tag('<i>' + esc(H.md(iso(p))) + '</i>', '#7AB991'), p: at(a, R + 1.5, 0.1), hide: true });
     }
     ticks.instanceColor.needsUpdate = true; scene.add(ticks);
 
     /* now: the hand */
     const now0 = Date.now(), aNow = ang(now0);
-    const hand = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.05, R - 0.9), new THREE.MeshBasicMaterial({ color: 0xe6fff0 }));
-    hand.geometry.translate(0, 0, -(R - 0.9) / 2 - 0.5); hand.position.y = 0.12; hand.rotation.y = -aNow; scene.add(hand);
-    const tip = new THREE.Sprite(new THREE.SpriteMaterial({ map: ctx.glowTexture(), color: 0xd6ffe5, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
-    tip.position.copy(at(aNow, R - 0.4, 0.14)); tip.scale.setScalar(1.1); scene.add(tip);
-    tags.push({ el: ctx.tag('<b>Now</b>', '#D6FFE5'), p: at(aNow, R + 1.0, 0.2), hide: true });
+    const hs = new THREE.Shape(); hs.moveTo(-0.10, 0.9); hs.lineTo(0.10, 0.9); hs.lineTo(0.05, -(R - 0.5)); hs.lineTo(0, -(R - 0.3)); hs.lineTo(-0.05, -(R - 0.5)); hs.closePath();
+    const hg = new THREE.ExtrudeGeometry(hs, { depth: 0.05, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.025, bevelSegments: 2 }); hg.rotateX(Math.PI / 2);
+    const hand = new THREE.Mesh(hg, polish({ color: 0xeef8f2, metal: 1, rough: 0.14, tint: TINT, emi: 0xd6ffe5, emiK: 0.06 })); hand.position.y = 0.30; hand.rotation.y = -aNow; scene.add(hand);
+    tags.push({ key: true, el: ctx.tag('<b>Now</b>', '#D6FFE5'), p: at(aNow, R + 1.0, 0.2), hide: true });
 
-    /* the seconds ring: one turn a minute, real time */
-    const sec = new THREE.Mesh(new THREE.TorusGeometry(1.0, 0.02, 8, 96), new THREE.MeshBasicMaterial({ color: 0x3c6b4d })); sec.rotation.x = Math.PI / 2; sec.position.y = 0.06; scene.add(sec);
-    const secDot = new THREE.Sprite(new THREE.SpriteMaterial({ map: ctx.glowTexture(), color: 0xb0ffcd, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); secDot.scale.setScalar(0.5); scene.add(secDot);
+    /* the seconds: a small bright bead inside the week ring, one turn a minute, real time */
+    const secDot = new THREE.Mesh(new THREE.SphereGeometry(0.07, 20, 14), polish({ color: 0xffffff, metal: 0, rough: 0.2, tint: TINT, emi: 0xc8ffdc, emiK: 1.2 })); scene.add(secDot);
 
-    /* day-1220: the week heat ring: 7 wedges (today first, clockwise from the top), each lit by how loaded that day is */
-    const WR0 = 1.35, WR1 = 2.75, loads = new Float32Array(7), topI = wk.reduce((b, d, i) => (d.load > (wk[b] ? wk[b].load : -1) ? i : b), 0);
-    for (let i = 0; i < 7; i++) loads[i] = wk[i] ? wk[i].load : 0;
-    const heat = new THREE.Mesh(new THREE.RingGeometry(WR0, WR1, 140, 1), new THREE.ShaderMaterial({
-      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-      uniforms: { uL: { value: loads }, uA: { value: 0 }, uT: { value: 0 }, uTop: { value: topI } },
-      vertexShader: 'varying vec2 vU; void main(){ vU = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-      fragmentShader: `uniform float uL[7]; uniform float uA; uniform float uT; uniform float uTop; varying vec2 vU;
-        void main(){ float r = length(vU); float a = mod(atan(vU.x, vU.y) + 6.283185, 6.283185); float f = a / 6.283185 * 7.0; int i = int(floor(f)); float e = fract(f);
-          float l = 0.0; for (int k = 0; k < 7; k++) { if (k == i) l = uL[k]; }
-          float gap = smoothstep(0.0, 0.035, e) * smoothstep(1.0, 0.965, e);
-          float rr = (r - ${WR0.toFixed(2)}) / ${(WR1 - WR0).toFixed(2)}; float fill = step(rr, 0.12 + 0.88 * l);
-          float edge = smoothstep(0.0, 0.08, rr) * smoothstep(1.0, 0.9, rr);
-          float pulse = (float(i) == uTop && l > 0.0) ? 0.85 + 0.15 * sin(uT * 2.2) : 1.0;
-          vec3 cool = vec3(0.10, 0.32, 0.24), hot = vec3(0.62, 1.0, 0.78), white = vec3(0.92, 1.0, 0.96);
-          vec3 col = mix(cool, hot, smoothstep(0.0, 0.6, l)); col = mix(col, white, smoothstep(0.7, 1.0, l));
-          float base = 0.10 * gap * edge; float lit = fill * gap * edge * (0.25 + 0.75 * l) * pulse;
-          gl_FragColor = vec4((vec3(0.18, 0.4, 0.3) * base + col * lit) * uA, 1.0); }`,
-    }));
-    heat.rotation.x = -Math.PI / 2; heat.position.y = 0.03; scene.add(heat);
     for (let i = 0; i < wk.length && i < 7; i++) {
       const d = wk[i], a = (i + 0.5) / 7 * Math.PI * 2, lab = d.date === today ? 'Today' : d.wd;
       if (d.load > 0 || i === 0) tags.push({ el: ctx.tag('<i>' + esc(lab) + (i === topI && d.load > 0 ? ' · busiest' : '') + '</i>', i === topI ? '#D6FFE5' : '#7AB991'), p: at(a, (WR0 + WR1) / 2, 0.15), hide: true, small: true });
@@ -268,32 +269,21 @@ const hub = {
     /* the releases: moons on pillars of light, sized by impact */
     let sel = -1;
     const moons = [], picks = [], nextI = sl.findIndex((s) => s.imp === 'high' && s.ms > now0);
-    const pilMat = (k) => new THREE.ShaderMaterial({
-      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uA: { value: 0 } },
-      vertexShader: 'varying float vY; void main(){ vY = uv.y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-      fragmentShader: `uniform float uA; varying float vY; void main(){ float a = (0.25 + 0.75 * vY) * uA; gl_FragColor = vec4(vec3(${k}) * a, a); }`,
-    });
+    const POST = new THREE.CylinderGeometry(0.03, 0.03, 1, 16, 1, true), BALL = new THREE.SphereGeometry(1, 64, 48), BALL2 = new THREE.SphereGeometry(1, 32, 24), CAP = new THREE.CylinderGeometry(0.09, 0.12, 0.06, 32);
     sl.forEach((s, i) => {
       const L = LANE[s.imp], nx = i === nextI, past = s.ms <= now0;
       const a = ang(s.imp === 'low' ? etMs(s.date, '12:00') : s.ms), base = at(a, L.r, 0), Hh = nx ? L.h + 0.9 : L.h, sz = nx ? L.s * 1.25 : L.s;
-      const pil = new THREE.Mesh(new THREE.CylinderGeometry(s.imp === 'high' ? 0.035 : 0.025, s.imp === 'high' ? 0.035 : 0.025, Hh, 8, 1, true),
-        pilMat(s.imp === 'high' ? '0.60, 1.00, 0.75' : s.imp === 'medium' ? '0.45, 0.92, 0.82' : '0.45, 0.62, 0.55'));
-      pil.position.copy(base).setY(Hh / 2); scene.add(pil);
-      const moon = new THREE.Mesh(new THREE.SphereGeometry(sz, s.imp === 'low' ? 24 : 48, s.imp === 'low' ? 16 : 32),
-        new THREE.MeshStandardMaterial({ color: 0x0c1a12, metalness: 0.4, roughness: 0.35, emissive: nx ? 0xb0ffcd : L.emi, emissiveIntensity: 0 }));
-      moon.position.copy(base).setY(Hh); scene.add(moon);
-      const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: ctx.glowTexture(), color: nx ? 0xa0ffc3 : L.halo, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
-      halo.position.copy(moon.position); scene.add(halo);
-      const orbit = nx ? new THREE.Mesh(new THREE.TorusGeometry(0.8, 0.012, 6, 96), new THREE.MeshBasicMaterial({ color: 0xb0ffcd, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })) : null;
-      if (orbit) { orbit.position.copy(moon.position); orbit.rotation.set(1.2, 0.3, 0); scene.add(orbit); }
-      const foot = new THREE.Sprite(new THREE.SpriteMaterial({ map: ctx.glowTexture(), color: 0x7affab, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
-      foot.position.copy(base).setY(0.05); foot.scale.setScalar(s.imp === 'high' ? 1 : 0.6); scene.add(foot);
-      if (s.imp === 'high' && (i === nextI || tags.length < 12)) {
+      const pil = new THREE.Mesh(POST, steel); pil.scale.set(s.imp === 'high' ? 1.2 : 0.8, Hh, s.imp === 'high' ? 1.2 : 0.8); pil.position.copy(base).setY(Hh / 2); scene.add(pil);
+      const moon = new THREE.Mesh(s.imp === 'low' ? BALL2 : BALL, polish({ color: past ? 0x26302b : nx ? 0xd8ffe8 : s.imp === 'high' ? 0x1f9a5c : s.imp === 'medium' ? 0x13705f : 0x3d5549, metal: 0, rough: 0.12, tint: TINT, emi: nx ? 0xb8ffd4 : L.emi, emiK: nx ? 0.34 : 0.05 }));
+      moon.scale.setScalar(sz); moon.position.copy(base).setY(Hh); scene.add(moon);
+      if (i < NSH) shB[i].set(moon.position.x, moon.position.y, moon.position.z, sz);
+      const cap = new THREE.Mesh(CAP, steel); cap.scale.setScalar(s.imp === 'high' ? 1.3 : 0.8); cap.position.copy(base).setY(0.03); scene.add(cap);
+      if (s.imp === 'high' && (i === nextI || tags.length < 14)) {
         const rr = s.rx && s.rx.m5 ? '<i>· NQ ~' + esc(s.rx.m5) + ' pts in 5 min</i>' : '';
-        tags.push({ el: ctx.tag('<b>' + esc(H.md(s.date)) + '</b> <i>' + esc(short(s.items[0].title).replace(/ Price Index| m\/m| q\/q/g, '').slice(0, 22)) + '</i>' + rr, nx ? '#B0FFCD' : L.tag, Math.sin(a) > 0.2 ? 'r' : ''),
+        tags.push({ key: nx, el: ctx.tag('<b>' + esc(H.md(s.date)) + '</b> <i>' + esc(short(s.items[0].title).replace(/ Price Index| m\/m| q\/q/g, '').slice(0, 22)) + '</i>' + rr, nx ? '#B0FFCD' : L.tag, Math.sin(a) > 0.2 ? 'r' : ''),
           p: moon.position.clone().add(new THREE.Vector3(0, sz + 0.65, 0)), hide: true });
       }
-      moons.push({ pil, moon, halo, orbit, foot, next: nx, past, imp: s.imp, i });
+      moons.push({ pil, moon, cap, Hh, sz, next: nx, past, imp: s.imp, i });
       const dd = Math.round((etMs(s.date, '00:00') - start) / DAY);
       const rows = [['Day', wd(s.date) + ' ' + H.md(s.date)], ['Time', s.imp === 'low' && s.items.length > 1 ? 'through the day (ET)' : (s.time ? clock(s.time) + ' ET' : 'all day')],
         ['Impact', IMPWORD[s.imp]], ['From today', inDays(dd)]];
@@ -305,64 +295,20 @@ const hub = {
       if (s.imp === 'low' && s.items.length > 4) picks[picks.length - 1].rows.push(['And', (s.items.length - 4) + ' more small ones']);
     });
 
-    /* time left: a stream of light along the dial from now to the next big release */
-    let flow = null;
-    if (nextI >= 0) {
-      const a0 = aNow, a1 = ang(sl[nextI].ms), n = 96, pts = [], rL = LANE.high.r;
-      for (let k = 0; k <= n; k++) pts.push(at(a0 + (a1 - a0) * k / n, rL, 0.08));
-      flow = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 160, 0.045, 6, false), new THREE.ShaderMaterial({
-        transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uT: { value: 0 }, uA: { value: 0 }, uL: { value: (a1 - a0) * rL } },
-        vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-        fragmentShader: `uniform float uT; uniform float uA; uniform float uL; varying vec2 vUv; void main(){
-          float s = vUv.x * uL; float dash = smoothstep(0.55, 0.0, abs(fract(s / 1.4 - uT * 0.35) - 0.5) * 2.0 - 0.15);
-          float a = (0.25 + 0.75 * dash) * uA * (0.55 + 0.45 * vUv.x);
-          gl_FragColor = vec4(vec3(0.52, 1.00, 0.69) * a, a); }`,
-      }));
-      scene.add(flow);
-    }
-
-    /* day-1219: a radar sweep turns round the dial (8 s a turn, from now), and ripples ring out from the next big release on the glass */
-    const nxP = nextI >= 0 ? at(ang(sl[nextI].ms), LANE.high.r, 0) : null;
-    const radar = new THREE.Mesh(new THREE.RingGeometry(WR1 + 0.1, R - 0.35, 128, 1), new THREE.ShaderMaterial({
-      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-      uniforms: { uS: { value: aNow }, uA: { value: 0 }, uT: { value: 0 }, uN: { value: new THREE.Vector2(nxP ? nxP.x : 0, nxP ? -nxP.z : 0) }, uHasN: { value: nxP ? 1 : 0 } },
-      vertexShader: 'varying vec2 vU; void main(){ vU = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-      fragmentShader: `uniform float uS; uniform float uA; uniform float uT; uniform vec2 uN; uniform float uHasN; varying vec2 vU;
-        void main(){ float r = length(vU); float a = atan(vU.x, vU.y); float d = mod(uS - a + 12.566371, 6.283185);
-          float trail = exp(-d * 2.2) * 0.42 + smoothstep(0.035, 0.0, d) * 0.7;
-          float e = smoothstep(${(WR1 + 0.1).toFixed(2)}, ${(WR1 + 0.9).toFixed(2)}, r) * smoothstep(${(R - 0.35).toFixed(2)}, ${(R - 1.3).toFixed(2)}, r);
-          float rp = 0.0; if (uHasN > 0.5) { float q = length(vU - uN); for (int k = 0; k < 2; k++) { float ph = fract(uT * 0.32 + float(k) * 0.5); rp += exp(-pow((q - ph * 4.5) * 5.0, 2.0)) * (1.0 - ph) * 0.9; } }
-          gl_FragColor = vec4(vec3(0.45, 1.0, 0.62) * (trail * e + rp * smoothstep(${(R - 0.35).toFixed(2)}, ${(R - 0.9).toFixed(2)}, r)) * uA, 1.0); }`,
-    }));
-    radar.rotation.x = -Math.PI / 2; radar.position.y = 0.035; scene.add(radar);
-
-    return {
-      scene, camera, target: new THREE.Vector3(0, 0.6, 0), tags, picks,
+    return filmed({
+      scene, camera, target: new THREE.Vector3(0, 0.5, 0), tags, picks,
       onPick: (it) => { sel = it ? it.i : -1; },
-      fit: (a) => (a < 0.7 ? 1.55 : a < 1.1 ? 1.15 : 0.95),
-      shift: (a) => (a < 0.8 ? 0.16 : 0),
       update(t) {
-        eng.material.uniforms.uA.value = H.ease(t / 1.6);
-        heat.material.uniforms.uA.value = H.smooth(0.6, 2.0, t); heat.material.uniforms.uT.value = t;
-        radar.material.uniforms.uS.value = aNow + Math.max(0, t - 2.0) * (Math.PI * 2 / 8); radar.material.uniforms.uT.value = t; radar.material.uniforms.uA.value = H.smooth(2.0, 3.0, t);
-        const sa = (((Date.now() / 1000) % 60) / 60) * Math.PI * 2;
-        secDot.position.set(Math.sin(sa) * 1.0, 0.08, -Math.cos(sa) * 1.0);
-        for (let k = 0; k < moons.length; k++) {
-          const m = moons[k], q2 = H.smooth(1.0 + Math.min(m.i, 24) * 0.08, 2.2 + Math.min(m.i, 24) * 0.08, t), pulse = m.next ? 0.5 + 0.5 * Math.sin(t * 2.0) : 0.5;
-          const w = m.imp === 'high' ? 1 : m.imp === 'medium' ? 0.75 : 0.5, dim = m.past ? 0.45 : 1;
-          m.pil.material.uniforms.uA.value = q2 * (m.next ? 0.9 : 0.5 * w) * dim;
-          m.moon.material.emissiveIntensity = q2 * (m.next ? 0.9 + 0.3 * pulse : 0.55 * (0.6 + 0.4 * w)) * dim;
-          const on = sel === m.i;
-          m.halo.material.opacity = q2 * (on ? 0.85 : m.next ? 0.55 + 0.35 * pulse : 0.3 * w) * dim;
-          m.halo.scale.setScalar((on ? 3.0 + 0.4 * Math.sin(t * 4) : m.next ? 2.4 + 0.5 * pulse : 1.4) * (m.imp === 'low' ? 0.55 : m.imp === 'medium' ? 0.75 : 1));
-          if (on) m.pil.material.uniforms.uA.value = q2;
-          m.foot.material.opacity = q2 * 0.5 * w * dim;
-          if (m.orbit) { m.orbit.material.opacity = q2 * 0.6; m.orbit.rotation.z = t * 0.5; }
+        DU.uA.value = H.ease(t / 1.6); DU.uGo.value = H.smooth(1.4, 3.2, t);
+        const sa = (((Date.now() / 1000) % 60) / 60) * Math.PI * 2; secDot.position.set(Math.sin(sa) * 0.9, 0.08, -Math.cos(sa) * 0.9);
+        for (const m of moons) {                                  // each ball rises out of the dial on its post, once
+          const q2 = H.ease((t - 0.6 - Math.min(m.i, 24) * 0.05) / 1.3), y = Math.max(0.02, m.Hh * q2), on = sel === m.i;
+          m.pil.scale.y = y; m.pil.position.y = y / 2; m.moon.position.y = y; m.moon.scale.setScalar(m.sz * (on ? 1.18 : 1) * (0.2 + 0.8 * q2)); m.moon.material.uniforms.uEK.value = (m.next ? 0.34 : 0.05) + (on ? 0.4 : 0);
+          if (m.i < NSH) { shB[m.i].y = y; shB[m.i].w = m.sz * q2; }
         }
-        if (flow) { flow.material.uniforms.uT.value = t; flow.material.uniforms.uA.value = H.smooth(1.8, 3.0, t); }
-        for (let k = 0; k < tags.length; k++) tags[k].hide = t < 2.4;
+        for (const g of tags) g.hide = t < 2.4;
       },
-    };
+    }, { redraw: ctx.redraw, dist: 25, hw: R + 0.9, hh: 7.6 });
   },
 };
 boot(hub);

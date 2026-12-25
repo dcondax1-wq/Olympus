@@ -53,8 +53,8 @@ def main():
           and k["datach"]["say"].startswith("Data channel OK: last check 3 min ago") and "180 of 250" in k["datach"]["say"] and "2.0 h" in k["datach"]["say"], k["datach"])
     check("c. failed check + 247 of 250: red, the error, 'the budget resets by itself'", b["datach"]["state"] == "red"
           and "FAILED" in b["datach"]["say"] and "rate limit" in b["datach"]["say"] and "resets by itself" in (b["datach"]["fix"] or ""), b["datach"])
-    check("d. ATLAS funded: no open trade, 1 skip + its reason, combo on …7316, …7361: green", k["atlasrec"]["state"] == "green"
-          and "No open trade" in k["atlasrec"]["say"] and "size 0" in k["atlasrec"]["say"] and "…7316, …7361" in k["atlasrec"]["say"], k["atlasrec"])
+    check("d. ATLAS funded: no open trade, 1 skip + its reason, combo on 2 accounts (counted: no account digits on a public page): green", k["atlasrec"]["state"] == "green"
+          and "No open trade" in k["atlasrec"]["say"] and "size 0" in k["atlasrec"]["say"] and "ATLAS combo on 2 accounts" in k["atlasrec"]["say"] and "7316" not in k["atlasrec"]["say"], k["atlasrec"])
     check("e. a trade of 2026-11-20 still open + STARTUP DISARMED: red, plain fix, combo off", b["atlasrec"]["state"] == "red"
           and "2026-11-20 is still marked OPEN" in b["atlasrec"]["say"] and "combo: off" in b["atlasrec"]["say"] and "Nothing to type" in (b["atlasrec"]["fix"] or ""), b["atlasrec"])
     w, wa = o["sw"]["atlasrec"], o["swarm"]["atlasrec"]

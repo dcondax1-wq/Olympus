@@ -15,7 +15,7 @@ import * as THREE from '../../jarvis/three.module.min.js';
 import { EffectComposer } from '../../olympus/three-addons/EffectComposer.js';
 import { RenderPass } from '../../olympus/three-addons/RenderPass.js';
 import { UnrealBloomPass } from '../../olympus/three-addons/UnrealBloomPass.js';
-import { strip } from './strip.js?v=1';             // day-1220-hubs-rates: the shared strip (freshness, how right, what it means)
+import { strip } from './strip.js?v=2';             // day-1220-hubs-rates: the shared strip (freshness, how right, what it means)
 export { THREE };
 
 THREE.ColorManagement.enabled = false;            // colours are display values, written as they are (as brainview.js)
@@ -89,8 +89,9 @@ export function boot(mod) {
     let data;
     try { data = await mod.data(); } catch (e) { W.HUB.error = String(e && e.message || e); fail('Waiting for data: ' + W.HUB.error); return; }
     if (mod.text) { try { mod.text(data); } catch (e) { /* the sheet keeps its plain words */ } }
-    if (mod.one) { try { oneLine(mod.one(data)); } catch (e) { /* no takeaway: the sheet still reads */ } }      // day-1219-hubplus
+    if (mod.one) { try { W.HUB.oneK = mod.oneK || ''; oneLine(mod.one(data)); } catch (e) { /* no takeaway: the sheet still reads */ } }      // day-1219-hubplus
     if (mod.scout) scoutStrip(mod.scout);
+    fold(S);                                                            // team-1225: a phone shows one sentence first, the rest behind More
     strip(mod.id);                                                      // day-1220-hubs-rates: freshness dot, 'how right', 'what it means'
     const ctx = (P() && P().gl) ? P().gl(canvas, { antialias: false, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: false })
       : (canvas.getContext('webgl2') || canvas.getContext('webgl'));
@@ -109,7 +110,8 @@ export function boot(mod) {
       S.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), (b.strength || 1) * (lite ? 0.85 : 1), b.radius ?? 0.6, b.threshold ?? 0.1);
       const ss = S.bloom.setSize.bind(S.bloom), k = lite ? 0.35 : 0.5;
       S.bloom.setSize = (w, h) => ss(Math.max(4, Math.round(w * k)), Math.max(4, Math.round(h * k)));
-      S.composer.addPass(S.bloom);
+      if (b.strength !== 0) S.composer.addPass(S.bloom);      // strength 0 = no glow pass at all (gamma): it costs a sixth of a frame
+      for (const p of S.built.passes || []) { S.composer.addPass(p); if (p.takeGlow && b.strength !== 0) p.takeGlow(S.bloom); }       // team-1225: a film scene's own grade (hubs/film.js)
     } catch (e) { W.HUB.error = String(e && e.message || e); fail('3D could not start on this phone'); W.HUB.ready = true; return; }
 
     orbitSetup(S, canvas, mod.orbit || {});
@@ -132,7 +134,7 @@ export function boot(mod) {
       if (!W.HUB.ready && S.frames > 2) W.HUB.ready = true;
     };
     S.stop = P() && P().raf ? P().raf(frame, { el: canvas, always: calm }) : (() => { let on = true; const f = (n) => { if (!on) return; if (frame(n) !== false) requestAnimationFrame(f); }; requestAnimationFrame(f); return () => { on = false; }; })();
-    setTimeout(() => hint(false), 6000);
+    const bye = () => (S.frames < 60 ? setTimeout(bye, 1500) : hint(false)); setTimeout(bye, 6000);       // a slow start never eats the hint
   })();
 
   addEventListener('pagehide', () => dispose(S));
@@ -143,6 +145,8 @@ export function boot(mod) {
 function fail(msg) {
   DOC.body.classList.add('hub-nogl');
   const f = DOC.getElementById('hubFallback'); if (f) f.textContent = msg;
+  const id = (location.pathname.match(/(\w+)\.html$/) || [])[1];
+  if (id) { const p = new Image(); p.className = 'hub-still'; p.alt = ''; p.onerror = () => p.remove(); p.src = 'poster-' + id + '.jpg'; DOC.body.prepend(p); }      // no 3D here: its still picture instead of a black screen
 }
 function hint(on) { const h = DOC.getElementById('hubHint'); if (h) h.classList.toggle('is-gone', !on); }
 
@@ -154,10 +158,37 @@ function resize(S) {
   S.renderer.setPixelRatio(S.dpr); S.renderer.setSize(S.w, S.h, false);
   S.composer.setPixelRatio(S.dpr); S.composer.setSize(S.w, S.h);
   const cam = S.built.camera; cam.aspect = S.w / S.h;
-  const sh = S.built.shift ? S.built.shift(cam.aspect) : 0;          // lift the scene above the plain-words sheet on a tall phone
-  if (sh) cam.setViewOffset(S.w, S.h, 0, S.h * sh, S.w, S.h); else cam.clearViewOffset();
-  cam.updateProjectionMatrix();
+  S.hb = null; S.view = room(S, true); aim(S);
   if (S.built.resize) S.built.resize(S.w, S.h, S.dpr);
+}
+
+/* team-1225: the part of the screen the sheet leaves free. The scene sits in the middle of it and glides when the sheet opens or closes.
+   frame: { w, h } (world half sizes that must fit) from build() = the runtime also picks the distance; a scene with its own shift() keeps
+   it, scaled by the sheet's real height. */
+function room(S, measure) {
+  if (measure || !S.rect) {
+    const c = DOC.querySelector('.hub-card'), t = DOC.querySelector('.hub-top'), b = c && c.getBoundingClientRect(), wide = S.w >= 900;
+    S.rect = { top: t ? t.getBoundingClientRect().bottom : 60, bottom: !wide && b && b.height ? b.top : S.h, left: wide && b ? b.right : 0 };
+  }
+  const R = S.rect, B = S.built, a = S.w / S.h;
+  if (B.frame) {
+    const top = R.top, fw = Math.max(80, S.w - R.left), fh = Math.max(120, R.bottom - top);
+    return { x: -(R.left + fw / 2 - S.w / 2), y: S.h / 2 - (top + fh / 2), fw, fh };
+  }
+  if (R.sh == null) R.sh = B.shift ? B.shift(a) : 0;                    // asked once per measure, never per frame
+  if (S.w < 900 && B.shift && DOC.body.classList.contains('sheet-open')) return { x: 0, y: S.h / 2 - (R.top + R.bottom) / 2 };   // open sheet: the scene sits in the strip above it
+  return { x: 0, y: S.h * R.sh * (S.w < 900 ? H.clamp((S.h - R.bottom) / (S.h * 0.54), 0, 1.1) : 1) };
+}
+function aim(S) {
+  const cam = S.built.camera, v = S.view;
+  if (v.x || v.y) cam.setViewOffset(S.w, S.h, v.x, v.y, S.w, S.h); else cam.clearViewOffset();
+  cam.updateProjectionMatrix();
+}
+function glide(S, dt) {
+  const to = room(S), v = S.view; if (!v) return;
+  const k = dt ? 1 - Math.exp(-dt * 7) : 1; let move = false;
+  for (const p in to) { const d = to[p] - v[p]; if (Math.abs(d) > 0.4) { v[p] += d * k; move = true; } else v[p] = to[p]; }
+  if (move) aim(S);
 }
 
 /* touch orbit: drag turns, pinch / wheel zooms, a flick keeps turning and slows down; the drift runs on top, slow */
@@ -188,6 +219,12 @@ function orbitSetup(S, el, o) {
   el.addEventListener('wheel', (e) => { e.preventDefault(); O.dist = H.clamp(O.dist * (1 + H.clamp(e.deltaY, -60, 60) * 0.0015), O.minD, O.maxD); }, { passive: false });
 }
 
+/* the distance at which the scene's half sizes fill the free part of the screen */
+function frameDist(S) {
+  const f = S.built.frame, k = Math.tan(S.built.camera.fov * Math.PI / 360) * 2 / S.h, v = S.view;
+  return Math.max(2 * f.w / (v.fw * k), 2 * f.h / (v.fh * k));
+}
+
 const _v = new THREE.Vector3();
 function draw(S, t, dt) {
   const B = S.built, O = S.orbit, cam = B.camera;
@@ -195,7 +232,8 @@ function draw(S, t, dt) {
     if (!O.down.size) { O.yaw += O.vy; O.pitch = H.clamp(O.pitch + O.vp, O.minP, O.maxP); O.vy *= 0.93; O.vp *= 0.9; }
     O.yaw += O.spin * dt;
   }
-  const fit = B.fit ? B.fit(cam.aspect) : 1;
+  glide(S, dt);
+  const fit = B.frame ? frameDist(S) / (B.frame.dist0 || (B.frame.dist0 = O.dist)) : B.fit ? B.fit(cam.aspect) : 1;
   const yaw = O.yaw + Math.sin(t * 0.07) * O.drift, pitch = H.clamp(O.pitch + Math.sin(t * 0.05 + 1.3) * O.drift * 0.25, O.minP, O.maxP);
   const d = O.dist * fit, tg = B.target;
   cam.position.set(tg.x + d * Math.cos(pitch) * Math.sin(yaw), tg.y + d * Math.sin(pitch), tg.z + d * Math.cos(pitch) * Math.cos(yaw));
@@ -217,6 +255,7 @@ function place(S, tags, cam) {
     const vis = _v.z < 1 && Math.abs(_v.x) < 1.8 && Math.abs(_v.y) < 1.05;   // a little off the side: held at the edge (like a price axis)
     if (vis) {
       const x = (_v.x * 0.5 + 0.5) * S.w, y = (-_v.y * 0.5 + 0.5) * S.h;
+      const R = S.rect; if (R && S.w < 900 && (y > R.bottom - 14 || y < R.top - 4)) { if (g.on) { g.el.classList.remove('is-on'); g.on = false; } continue; }   // never under the sheet or the top bar
       if (g.w == null) { g.w = g.el.offsetWidth || 0; g.h = g.el.offsetHeight || 20; }
       const w = g.w, xx = H.clamp(g.el.classList.contains('is-r') ? x - w + 3 : x - 3, 16, S.w - w - 16);   // every label stays 16 px inside the screen
       on.push({ g, x: xx, y: y - 7 });
@@ -308,12 +347,35 @@ export function oneLine(text) {
   const t = safe(text); if (!t) return '';
   let el = DOC.querySelector('.hub-one');
   if (!el) { el = DOC.createElement('p'); el.className = 'hub-one'; afterRow(el); }
-  el.innerHTML = '<b>Today</b> '; el.appendChild(DOC.createTextNode(t));
+  el.innerHTML = '<b></b> '; el.firstChild.textContent = (W.HUB && W.HUB.oneK) || 'Today'; el.appendChild(DOC.createTextNode(t));
   DOC.body.classList.add('has-one');                       // on a phone the 'how to read' caption folds to 2 lines; a tap opens it
   const cap = DOC.querySelector('.hub-card .hub-cap');
   if (cap && !cap.dataset.fold) { cap.dataset.fold = '1'; cap.addEventListener('click', () => cap.classList.toggle('is-open')); }
   if (W.HUB) W.HUB.one = t;
   return t;
+}
+
+/** team-1225, the folded sheet (a phone): More / Less in the middle of the hub arrows; calm.css hides the rest while it is closed */
+function fold(S) {
+  const c = card(), nav = c && c.querySelector('.hub-nav'); if (!nav || c.querySelector('.hub-more')) return;
+  const b = DOC.createElement('button'); b.type = 'button'; b.className = 'hub-more'; b.setAttribute('aria-expanded', 'false');
+  b.innerHTML = '<span>More</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>';
+  nav.insertBefore(b, nav.lastElementChild); DOC.body.classList.add('has-fold');
+  const kick = c.querySelector('.hub-kick'), one = c.querySelector('.hub-one') || c.querySelector('.hub-row');
+  if (kick && one && W.matchMedia('(max-width: 899px)').matches) one.after(kick);       // the source line opens under the sentence: the title never jumps
+  let an = null;
+  b.addEventListener('click', () => {
+    const h0 = c.offsetHeight, on = !c.classList.contains('is-open');
+    if (an) an.cancel();
+    c.classList.toggle('is-open', on); c.scrollTop = 0; DOC.body.classList.toggle('sheet-open', on);
+    b.setAttribute('aria-expanded', String(on)); b.firstChild.textContent = on ? 'Less' : 'More';
+    const h1 = c.offsetHeight;
+    const d = DOC.querySelector('.hub-detail'); if (on && d && !d.hidden) { const x = d.querySelector('.hub-detail-x'); if (x) x.click(); }
+    if (c.animate && !reduced() && h0 !== h1) { an = c.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }], { duration: 280, easing: 'cubic-bezier(.2,.8,.2,1)' }); }
+    if (S.still && S.composer) { S.rect = null; draw(S, S.t, 0); }
+  });
+  /* the 3D view re-centres in whatever room the sheet leaves (also when a line wraps or a list opens); never measured inside a frame */
+  if (W.ResizeObserver) new ResizeObserver(() => { if (S.built && S.renderer) { room(S, true); if (S.still) draw(S, S.t, 0); } }).observe(c);
 }
 
 /** pick the newest fitting lesson from the Scout's memory (crawler.json); null when none fits or none may be shown */
@@ -338,7 +400,10 @@ export async function scoutStrip(o) {
   a.innerHTML = '<span class="hub-scout-k"><i aria-hidden="true"></i>Scout found · <b></b><em></em></span><span class="hub-scout-t"></span>';
   a.querySelector('b').textContent = src; a.querySelector('em').textContent = when ? ' · ' + when : '';
   a.querySelector('.hub-scout-t').textContent = m.t;
-  DOC.body.appendChild(a); DOC.body.classList.add('has-scout');
+  const c = card(), nav = c && c.querySelector('.hub-nav'), small = W.matchMedia('(max-width: 899px)');
+  const seat = () => { if (small.matches && nav) c.insertBefore(a, nav); else DOC.body.appendChild(a); };    // a phone: inside the sheet, under More
+  seat(); if (small.addEventListener) small.addEventListener('change', seat);
+  DOC.body.classList.add('has-scout');
   if (W.HUB) W.HUB.scout = { id: m.id, src: m.src, t: m.t, d: m.d };
   return m;
 }
@@ -355,15 +420,39 @@ export function scrub(o) {
   inp.max = String(n - 1); inp.value = String(o.value == null ? n - 1 : o.value); inp.setAttribute('aria-label', o.label || 'Scrub');
   const st = { held: false, i: +inp.value };
   const show = (i) => { out.textContent = o.fmt ? o.fmt(i) : String(i); };
-  const setBtn = () => { box.classList.toggle('is-held', st.held); btn.setAttribute('aria-label', st.held ? 'Play' : 'Playing'); };
-  inp.addEventListener('input', () => { st.held = true; st.i = +inp.value; show(st.i); setBtn(); if (o.on) o.on(st.i, true); });
-  btn.addEventListener('click', () => { st.held = false; setBtn(); if (o.on) o.on(st.i, false); });
+  /* the round button (team-1225): one honest toggle, pause icon while something moves, play icon while it rests. Three kinds: a loop that runs from the
+     start (the terrain), a replay the scene runs once (the liquidity map), a walk over days to today that runs here in 6 s. Reduced motion: no button, the slider does it. */
+  const last = o.value == null || +o.value === n - 1, walks = o.walk == null ? /^Walk/.test(o.label || '') : !!o.walk; let loops = !walks && !last;
+  let raf = 0; st.run = loops;
+  const setBtn = () => {
+    box.classList.toggle('is-held', st.held); btn.setAttribute('aria-label', st.run ? 'Pause' : 'Play');
+    btn.querySelector('path').setAttribute('d', st.run ? 'M7 5h4v14H7zM13 5h4v14h-4z' : 'M8 5v14l11-7z');
+  };
+  const halt = () => { if (raf) cancelAnimationFrame(raf); raf = 0; st.run = false; };
+  const walk = () => {
+    const a = st.i >= n - 1 ? 0 : st.i, ms = Math.max(400, 6000 * (n - 1 - a) / (n - 1)); let t0 = 0;
+    const step = (t) => {
+      if (!t0) t0 = t;
+      const k = Math.min(1, (t - t0) / ms), i = Math.round(a + (n - 1 - a) * k);
+      if (i !== st.i || !k) { st.i = i; inp.value = String(i); show(i); if (o.on) o.on(i, true); }
+      if (k < 1) raf = requestAnimationFrame(step); else { halt(); st.held = false; setBtn(); if (o.on) o.on(st.i, false); }
+    };
+    raf = requestAnimationFrame(step);
+  };
+  inp.addEventListener('input', () => { halt(); st.held = true; st.i = +inp.value; show(st.i); setBtn(); if (o.on) o.on(st.i, true); });
+  btn.addEventListener('click', () => {
+    if (st.run) { halt(); st.held = true; setBtn(); if (o.on) o.on(st.i, true); return; }
+    st.run = true; st.held = walks; setBtn();
+    if (walks) walk(); else if (o.on) o.on(st.i, false);
+  });
+  try { btn.hidden = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { /* shown */ }
   const stats = c.querySelector('.hub-stats'); if (stats) c.insertBefore(box, stats); else c.appendChild(box);
   show(st.i); setBtn();
   return {
     get held() { return st.held; },
     get i() { return st.i; },
-    value(i) { i = H.clamp(Math.round(i), 0, n - 1); if (i !== st.i) { st.i = i; inp.value = String(i); show(i); } },
+    value(i) { i = H.clamp(Math.round(i), 0, n - 1); if (!walks && !st.run && !st.held && i < n - 1) { loops = st.run = true; setBtn(); }      // the scene moves it by itself: a loop
+      if (!walks && !loops && st.run && i === n - 1) { st.run = false; setBtn(); } if (i !== st.i) { st.i = i; inp.value = String(i); show(i); } },
   };
 }
 

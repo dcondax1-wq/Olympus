@@ -1,13 +1,13 @@
 <!doctype html>
-<html lang="en" data-theme="agora">
+<html lang="en" data-theme="agora" data-rs="modern" data-btn3d="off">
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Website leads</title>
 <meta name="description" content="OLYMPUS Agency: local Maryland businesses with no website, from OpenStreetMap, as a phone list to work through.">
-<meta name="theme-color" content="#000000">
-<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#f6f7fb">
+<meta name="color-scheme" content="light">
 <link rel="icon" href="../call-icon.svg">
 <!-- WEB LEADS (day-web-leads 2026-11-20): tools/web_leads.py asks OpenStreetMap (public Overpass API, one small query per business type
      and town, >= 1 s apart) for named businesses with NO website tag and writes leads.json next to this page. This page reads only that
@@ -20,8 +20,9 @@
 <link rel="stylesheet" href="../../olympus/a11y.css?v=a4">
 <script src="../../olympus/themes.js?v=o14"></script>
 <script src="../../olympus/a11y.js" defer></script>
-<script src="../../olympus/gate-nav.js?v=g31" defer></script>
-<link rel="stylesheet" href="leads.css?v=l7">
+<script src="../../olympus/gate-nav.js?v=g32" defer></script>
+<link rel="stylesheet" href="leads.css?v=l8">
+<link rel="stylesheet" href="../../renaissance/skin/modern.css?v=2"><!-- the area's look, last (tools/build_skin.py) -->
 </head>
 <body>
 <main id="app">
@@ -33,7 +34,7 @@
   <section class="ag-card card" id="sumCard" aria-labelledby="sumH">
     <h2 id="sumH">Your list</h2>
     <div class="tiles" id="tiles"></div>
-    <p class="note" id="srcNote"></p>
+    <p class="note" id="srcNote"></p><details id="srcBox"><summary>Where this list comes from, town by town</summary><p class="note" id="srcTowns"></p></details>
   </section>
 
   <section class="ag-card card" id="filterCard" aria-labelledby="filterH">
@@ -72,6 +73,6 @@
   </section>
   <p class="foot" id="foot">Data &copy; OpenStreetMap contributors (ODbL). Your marks stay on this phone.</p>
 </main>
-<script type="module" src="leads.js?v=l6"></script>
+<script type="module" src="leads.js?v=l7"></script>
 </body>
 </html>

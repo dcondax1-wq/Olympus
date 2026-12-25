@@ -15,14 +15,14 @@
      drawn with WebGL (three r160). Data: kgraph.json (tools/kgraph_build.py: positions precomputed, the phone never runs the layout). -->
 <link rel="preload" href="kgraph.json" as="fetch" crossorigin>
 <link rel="modulepreload" href="../jarvis/three.module.min.js">
-<link rel="stylesheet" href="graph.css?v=5">
+<link rel="stylesheet" href="graph.css?v=6">
 <link rel="stylesheet" href="emblem.css?v=2">
 <script src="once.js?v=1"></script><!-- animations one time only per app open (owner 12-22) -->
 </head>
 <body>
 <div class="kg" id="kg">
   <header class="kg-top">
-    <a class="kg-back" href="more.html" aria-label="Back to JARVIS"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <a class="kg-back" href="data.html" aria-label="Back to Data"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
     <span class="kg-mark oe oe-still" data-emblem aria-hidden="true"></span>
     <h1 class="kg-title">Knowledge Graph</h1>
     <span class="kg-sub" id="kgSub">ZEUS Brain</span>
@@ -106,7 +106,7 @@
     <span id="kgMode"></span>
   </footer>
 </div>
-<script type="module" src="graph.js?v=3"></script>
+<script type="module" src="graph.js?v=4"></script>
 <script src="emblem.js?v=2" defer></script><!-- the Olympus emblem (owner 12-17 "Add everything") -->
 </body>
 </html>

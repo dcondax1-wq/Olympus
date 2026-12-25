@@ -68,7 +68,7 @@ def browser():
             p.goto(f"{origin}/renaissance/trading.html?depth=1&intro=0", wait_until="load")
             p.wait_for_function("window.OlyDepth && window.OlyDepth.on", timeout=15000, polling=100)
             p.wait_for_timeout(900)
-            box = p.evaluate("() => { const e = document.querySelector('a.hud-panel'); if (!e) return null; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { x: r.left + r.width * 0.85, y: r.top + r.height * 0.2 }; }")
+            box = p.evaluate("() => { const e = document.querySelector('a.hud-panel'); if (!e) return null; e.scrollIntoView({ block: 'center', behavior: 'instant' }); const r = e.getBoundingClientRect(); return { x: r.left + r.width * 0.85, y: r.top + r.height * 0.2 }; }")
             tipped = back = None
             if box:
                 p.wait_for_timeout(300)

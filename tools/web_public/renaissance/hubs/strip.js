@@ -166,7 +166,11 @@ export async function strip(id) {
     box.appendChild(mean);
   }
   const card = DOC.querySelector('.hub-card'), where = DOC.querySelector('.hub-top .hub-where');
-  if (card) card.insertBefore(box, card.firstChild);
+  if (card) {
+    card.insertBefore(box, card.firstChild);
+    const after = card.querySelector('.hub-one') || card.querySelector('.hub-row');      // team-1225: the title keeps its place when the sheet opens
+    if (mean && after) after.after(mean);
+  }
   else if (where) {                                                   // the Scout: a slim line in the top bar; the dot opens 'what it means'
     box.classList.add('is-head'); where.appendChild(box);
     if (mean) {

@@ -6,8 +6,11 @@
  * day-1220-hubs-events: research stars wear their verdict (kept green, testing blue, rejected rose, notes grey; key in the sheet), a
  * constellation line runs through the findings behind the live strategy (oldest to newest), tap a star = the finding in plain words,
  * search lights the matching stars, and a comet circles the rim carrying what was learned this week. The words come from
- * nq/hubs/research.json (tools/hubs/research_build.py, nightly: public-safe, no $, no names); without it the page works as before. */
-import { boot, json, maybe, put, H, THREE } from './hubs.js?v=7';
+ * nq/hubs/research.json (tools/hubs/research_build.py, nightly: public-safe, no $, no names); without it the page works as before.
+ * team wave 12-25 (t-hubs-a): photographed, not drawn: five sheets of gas and dust give the disc thickness (the arms are the notes' own three
+ * spirals, dust lanes on their inner edge), the core is a warm bulge that no longer burns out, stars are small and sharp. Sparks removed. */
+import { boot, json, maybe, put, H, THREE } from './hubs.js?v=8';
+import { bake, filmed, sheet } from './filmkit.js?v=2';
 
 const ARM = { research: 0, decide: 0, trade: 1, day: 2, week: 2, month: 2 };
 const COL = { research: 0x5fe1ff, decide: 0xc6ff5a, trade: 0xff8a6b, day: 0x9db8ff, week: 0xd9e4ff, month: 0xffffff,
@@ -15,7 +18,7 @@ const COL = { research: 0x5fe1ff, decide: 0xc6ff5a, trade: 0xff8a6b, day: 0x9db8
 const ARMNAME = ['Research + decisions', 'Backtest trades', 'Days and weeks'];
 const RMAX = 62, RMIN = 7;
 const VCOL = { kept: 0x57e389, testing: 0x6cb8ff, rejected: 0xff5470, note: 0x8fa3b8 };
-const VWORD = { kept: 'Kept: passed the proof', testing: 'Testing: promising, still being checked', rejected: 'Rejected: failed the proof', note: 'Note: a finding or background' };
+const VWORD = { kept: 'Kept: a rule or finding we use', testing: 'Testing: promising, still being checked', rejected: 'Rejected: failed the proof', note: 'Note: a finding or background' };
 const VKICK = { kept: 'Kept finding', testing: 'Being tested', rejected: 'Rejected idea', note: 'Research note' };
 
 /** FNV-1a 32-bit, hex: the public id research_build.py gives a write-up (its file name is never published in research.json) */
@@ -32,15 +35,22 @@ function when(row) {
 
 const hub = {
   id: 'brain', still: 7, clear: 0x000104,
-  bloom: { strength: 0.95, radius: 0.6, threshold: 0.3 },
-  orbit: { yaw: 0.2, pitch: 0.78, dist: 150, minPitch: 0.15, maxPitch: 1.45, drift: 0.12 },
+  bloom: { strength: 0.4, radius: 0.6, threshold: 0.7 },
+  orbit: { yaw: 0.2, pitch: 0.82, dist: 150, minPitch: 0.12, maxPitch: 1.45, drift: 0.08 },
   scout: { prefer: /revenue|margin/i },
-  one({ keep }) {                                           // day-1219-hubplus: today in one line
+  full({ keep }) {                                           // day-1219-hubplus: today in one line
     const ts = keep.map((n) => n.t).filter((t) => t != null && t <= Date.now()); if (!ts.length) return '';
     const t1 = Math.max(...ts), wk = keep.filter((n) => n.t != null && n.t > t1 - 7 * 864e5 && n.t <= t1), by = {};
     wk.forEach((n) => { const a = ARM[n.k]; if (a !== undefined) by[a] = (by[a] || 0) + 1; });
     const top = Object.entries(by).sort((a, b) => b[1] - a[1])[0];
     return H.int(wk.length) + ' notes added in the week to ' + H.md(new Date(t1).toISOString()) + (top ? ', most on the ' + ARMNAME[+top[0]].toLowerCase() + ' arm' : '') + '; the rim is the newest memory, the core the rules it keeps.';
+  },
+  one(data) {                                               // 12-25: one plain sentence; the longer line stays in 'More'
+    sheet(hub.full(data));
+    const c = data.rj && data.rj.counts; if (!c) return H.int(data.keep.length) + ' linked notes hold what Olympus has learned about NQ.';
+    /* counts are write-ups, not ideas, and 'kept' ones are not all wins: never say that many ideas passed */
+    const n = ['kept', 'testing', 'rejected', 'note'].reduce((a, k) => a + (c[k] || 0), 0);
+    return H.int(n) + ' research write-ups on NQ: ' + H.int(c.rejected || 0) + ' reject an idea and ' + H.int(c.testing || 0) + ' are still being tested.';
   },
   async data() {
     const g = await json('../kgraph.json');
@@ -119,7 +129,7 @@ const hub = {
           float tw = 0.85 + 0.15 * sin(uT * 1.7 + position.x * 0.9 + position.z * 0.7);
           gl_PointSize = size * uPx * tw * (1.0 + 1.1 * h) * (190.0 / -mv.z) * (0.4 + 0.6 * vA); gl_Position = projectionMatrix * mv; }`,
       fragmentShader: `varying vec3 vC; varying float vA; void main(){ vec2 d = gl_PointCoord - 0.5; float r = length(d) * 2.0; if (r > 1.0) discard;
-          float a = exp(-r * r * 5.0) + 0.6 * exp(-r * r * 40.0); gl_FragColor = vec4(mix(vC, vec3(1.0), 0.35 * exp(-r * r * 30.0)) * a * vA, a * vA); }`,
+          float a = 0.16 * exp(-r * r * 5.0) + 1.1 * exp(-r * r * 46.0); gl_FragColor = vec4(mix(vC, vec3(1.0), 0.55 * exp(-r * r * 70.0)) * a * vA, a * vA); }`,
     }));
     gal.add(stars);
 
@@ -128,7 +138,7 @@ const hub = {
     for (let k = 0; k < ne; k++) {
       const a = e[2 * k], b = e[2 * k + 1];
       const dx = pos[3 * a] - pos[3 * b], dy = pos[3 * a + 1] - pos[3 * b + 1], dz = pos[3 * a + 2] - pos[3 * b + 2], L = Math.sqrt(dx * dx + dy * dy + dz * dz);
-      const al = 0.2 * Math.exp(-L / 9) + 0.0035;
+      const al = L > 22 ? 0 : 0.05 * Math.exp(-L / 7);
       lp.set([pos[3 * a], pos[3 * a + 1], pos[3 * a + 2], pos[3 * b], pos[3 * b + 1], pos[3 * b + 2]], 6 * k);
       lc.set([col[3 * a] * al, col[3 * a + 1] * al, col[3 * a + 2] * al, col[3 * b] * al, col[3 * b + 1] * al, col[3 * b + 2] * al], 6 * k);
     }
@@ -136,36 +146,29 @@ const hub = {
     const lm = new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
     gal.add(new THREE.LineSegments(lg, lm));
 
-    /* day-1219: thought sparks: points of light running along real links (short local links first), each one then jumps to a link of
-       the note it reached, so the memory looks like it is being read */
-    const NS = ctx.lite ? 36 : 80, sr = H.rng(4), adj = new Map();
-    for (let k = 0; k < ne; k++) { const a = e[2 * k], b = e[2 * k + 1]; if (!adj.has(a)) adj.set(a, []); if (!adj.has(b)) adj.set(b, []); adj.get(a).push(b); adj.get(b).push(a); }
-    const nodes = [...adj.keys()], sp = new Float32Array(NS * 3), sc = new Float32Array(NS * 3);
-    const sparks = [...Array(NS)].map(() => { const a = nodes[Math.floor(sr() * nodes.length)] ?? 0; const nb = adj.get(a) || [a]; return { a, b: nb[Math.floor(sr() * nb.length)], f: sr(), v: 0.5 + sr() * 0.9 }; });
-    const spg = new THREE.BufferGeometry(); spg.setAttribute('position', new THREE.BufferAttribute(sp, 3)); spg.setAttribute('color', new THREE.BufferAttribute(sc, 3));
-    const spm = new THREE.PointsMaterial({ size: 6.0, map: ctx.glowTexture(64), vertexColors: true, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
-    if (nodes.length) gal.add(new THREE.Points(spg, spm));
-    const runSparks = (dt) => {
-      for (let i = 0; i < NS; i++) {
-        const s0 = sparks[i]; s0.f += dt * s0.v;
-        if (s0.f >= 1) { s0.f = 0; s0.a = s0.b; const nb = adj.get(s0.a) || [s0.a]; s0.b = nb[Math.floor(sr() * nb.length)]; }
-        const a = s0.a, b = s0.b, f = s0.f, g = Math.sin(f * Math.PI);
-        sp[3 * i] = pos[3 * a] + (pos[3 * b] - pos[3 * a]) * f; sp[3 * i + 1] = pos[3 * a + 1] + (pos[3 * b + 1] - pos[3 * a + 1]) * f; sp[3 * i + 2] = pos[3 * a + 2] + (pos[3 * b + 2] - pos[3 * a + 2]) * f;
-        sc[3 * i] = (0.5 + 0.5 * col[3 * b]) * g; sc[3 * i + 1] = (0.5 + 0.5 * col[3 * b + 1]) * g; sc[3 * i + 2] = (0.5 + 0.5 * col[3 * b + 2]) * g;
-      }
-      spg.attributes.position.needsUpdate = true; spg.attributes.color.needsUpdate = true;
-    };
-
-    /* the core's glow and a thin haze in the disc plane (light, not data) */
-    const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: ctx.glowTexture(256, 0.08), color: 0xfff1e0, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
-    glow.scale.setScalar(46); gal.add(glow);
-    const haze = new THREE.Mesh(new THREE.CircleGeometry(RMAX * 1.15, 96), new THREE.ShaderMaterial({
-      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uA: { value: 0 } },
-      vertexShader: 'varying vec2 vU; void main(){ vU = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-      fragmentShader: `uniform float uA; varying vec2 vU; void main(){ float r = length(vU) / ${(RMAX * 1.15).toFixed(1)};
-        float a = exp(-r * r * 6.0) * 0.10 + exp(-r * r * 60.0) * 0.12; gl_FragColor = vec4(vec3(0.35, 0.62, 0.9) * a * uA, 1.0); }`,
-    }));
-    haze.rotation.x = -Math.PI / 2; gal.add(haze);
+    /* the gas: five sheets a little apart in height, so the disc has a thickness when it turns. The arms are the notes' own spirals */
+    const gasU = { uA: { value: 0 }, uT: U.uT }, gas = [], gasG = new THREE.CircleGeometry(RMAX * 1.28, 96);
+    for (const [i, h] of (ctx.lite ? [-1.6, 0, 1.6] : [-3.4, -1.6, 0, 1.6, 3.4]).entries()) {
+      const w = Math.exp(-h * h / 7) * (ctx.lite ? 0.5 : 0.34);
+      /* painted once at the start (it never changes), then shown as a picture: five sheets of moving maths would warm the phone */
+      const map = bake(ctx.renderer, ctx.lite ? 512 : 1024, `uniform float uW; uniform float uH;
+          void main(){ vec2 vU = (vUv * 2. - 1.) * ${(RMAX * 1.28).toFixed(2)}; float r = length(vU); float f = clamp((r - ${RMIN.toFixed(1)}) / ${(RMAX - RMIN).toFixed(1)}, -.1, 1.3), th = atan(vU.y, vU.x);
+            float wob = (fbm2(vU * .09 + uH) - .47) * 2.4, best = 0., lane = 0., arm = 0.;
+            for (int k = 0; k < 3; k++) { float d = mod(th - (float(k) * 2.0943951 + f * 5.0265482) + 3.14159265, 6.2831853) - 3.14159265; d = d * r * .62 + wob * (2. + 5. * f); float w = 4.2 + 8.5 * f;
+              float g = exp(-d * d / (w * w)); if (g > best) { best = g; arm = float(k); } lane = max(lane, exp(-pow((d + w * .62) / (w * .30), 2.))); }
+            float cl = fbm2(vU * .17 + uH * .3), fi = fbm2(vU * .52 - uH), out1 = smoothstep(1.28, .75, r / ${RMAX.toFixed(1)}), n = .10 + 1.5 * pow(smoothstep(.26, .86, cl * .62 + fi * .45), 1.6);
+            vec3 cool = arm < .5 ? vec3(.26,.52,.62) : arm < 1.5 ? vec3(.62,.40,.36) : vec3(.34,.42,.70);
+            vec3 c = mix(vec3(1.,.80,.64) * 1.1, cool, smoothstep(4., 30., r)) * (best * n * 1.15 + .16 * exp(-r * .03) * (.4 + fi)) * out1;
+            c += vec3(1.,.36,.44) * best * pow(smoothstep(.52, .86, fbm2(vU * .33 + 9.)), 2.) * smoothstep(12., 26., r) * out1 * .9;                    /* knots where stars are born */
+            float bu = exp(-r * r / 52.) + .35 * exp(-r / 7.); c += vec3(1.,.83,.68) * bu * 1.0;
+            float du = lane * smoothstep(.30, .62, fi * .6 + cl * .5) * smoothstep(5., 12., r) * out1;
+            c *= 1. - .72 * du; float a = clamp(du * .55 + best * n * .18, 0., 1.) * uW;
+            gl_FragColor = vec4((film(c * uW * .34) - film(vec3(0.))), a); }`, { uniforms: { uW: { value: w }, uH: { value: h } } });
+      const m = new THREE.Mesh(gasG, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, premultipliedAlpha: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
+        uniforms: { ...gasU, uMap: { value: map } }, vertexShader: 'varying vec2 vU; void main(){ vU = vec2(uv.x, 1. - uv.y); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+        fragmentShader: 'uniform sampler2D uMap; uniform float uA; varying vec2 vU; void main(){ gl_FragColor = texture2D(uMap, vU) * uA; }' }));
+      m.rotation.x = -Math.PI / 2; m.position.y = h; m.renderOrder = i - 10; gal.add(m); gas.push(m);
+    }
 
     /* far stars behind everything (decoration, never counted: the caption counts notes only) */
     const NB = 900, bp = new Float32Array(NB * 3), r2 = H.rng(9);
@@ -179,16 +182,16 @@ const hub = {
     let path = null; const pathU = { uT: { value: 0 }, uA: { value: 0 } };
     if (live.length > 1) {
       const pts = live.map((i) => new THREE.Vector3(pos[3 * i], pos[3 * i + 1] + 0.6, pos[3 * i + 2]));
-      path = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, 'centripetal'), live.length * 24, 0.2, 6, false), new THREE.ShaderMaterial({
+      path = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, 'centripetal'), live.length * 24, 0.16, 8, false), new THREE.ShaderMaterial({
         uniforms: pathU, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
         vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
         fragmentShader: `uniform float uT; uniform float uA; varying vec2 vUv; void main(){ float run = exp(-pow((fract(vUv.x - uT * 0.06) - 0.5) * 9.0, 2.0));
-          float a = (0.28 + 0.9 * run) * uA; gl_FragColor = vec4(mix(vec3(0.34, 0.89, 0.54), vec3(0.9, 1.0, 0.95), run) * a, a); }`,
+          float a = (0.45 + 0.5 * run) * uA; gl_FragColor = vec4(mix(vec3(0.34, 0.89, 0.54), vec3(0.9, 1.0, 0.95), run) * a, a); }`,
       }));
       gal.add(path);
-      for (const i of live) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: ctx.glowTexture(), color: 0x8dffb4, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending })); sp.position.set(pos[3 * i], pos[3 * i + 1] + 0.6, pos[3 * i + 2]); sp.scale.setScalar(4.5); gal.add(sp); pathSprites.push(sp); }
+      for (const i of live) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: ctx.glowTexture(), color: 0x8dffb4, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending })); sp.position.set(pos[3 * i], pos[3 * i + 1] + 0.6, pos[3 * i + 2]); sp.scale.setScalar(2.6); gal.add(sp); pathSprites.push(sp); }
       const li = live[live.length - 1], lp = new THREE.Vector3(pos[3 * li], pos[3 * li + 1] + 5, pos[3 * li + 2]);
-      tags.push({ el: ctx.tag('<b>The live strategy</b> <i>its path · ' + H.int(live.length) + ' findings</i>', '#8DFFB4'), p: lp.clone(), local: lp, hide: true });
+      tags.push({ key: true, el: ctx.tag('<b>The live strategy</b> <i>its path · ' + H.int(live.length) + ' findings</i>', '#8DFFB4'), p: lp.clone(), local: lp, hide: true });
     }
 
     /* day-1220: the comet of what was learned this week: circles the rim on a tilted orbit, a fading tail behind it */
@@ -201,7 +204,7 @@ const hub = {
       fragmentShader: 'uniform float uA; varying float vA; void main(){ vec2 d = gl_PointCoord - 0.5; float r = dot(d, d) * 4.0; if (r > 1.0) discard; float a = exp(-r * 4.0) * vA * uA; gl_FragColor = vec4(mix(vec3(0.42, 0.95, 0.85), vec3(1.0), vA) * a, a); }' }));
     tail.frustumCulled = false; if (week.length) scene.add(tail);
     const head = new THREE.Sprite(new THREE.SpriteMaterial({ map: ctx.glowTexture(), color: 0xe8fffa, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
-    head.scale.setScalar(9); if (week.length) scene.add(head);
+    head.scale.setScalar(6); if (week.length) scene.add(head);
     const cometAt = (t, out) => { const a = t * 0.16 + 1.2; return out.set(Math.cos(a) * RMAX * 0.92, 12 + Math.sin(a * 2.0) * 6, Math.sin(a) * RMAX * 0.8); };
     let tailInit = false;
     const runComet = (t) => {
@@ -210,7 +213,7 @@ const hub = {
       else { tp.copyWithin(3, 0, (NT - 1) * 3); tp[0] = cHead.x; tp[1] = cHead.y; tp[2] = cHead.z; }
       tg.attributes.position.needsUpdate = true;
     };
-    const cometTag = week.length ? { el: ctx.tag('<b>' + (week.some((w) => !w.older) ? 'Learned this week' : 'Newest findings') + '</b> <i>tap the comet</i>', '#BFFFF2'), p: new THREE.Vector3(), hide: true } : null;
+    const cometTag = week.length ? { key: true, el: ctx.tag('<b>' + (week.some((w) => !w.older) ? 'Learned this week' : 'Newest findings') + '</b> <i>tap the comet</i>', '#BFFFF2'), p: new THREE.Vector3(), hide: true } : null;
     if (cometTag) tags.push(cometTag);
 
     /* labels: each arm at its newest end, the core */
@@ -274,21 +277,18 @@ const hub = {
     };
     if (sIn && sRes) { sIn.addEventListener('input', doSearch); sIn.form && sIn.form.addEventListener('submit', (ev) => { ev.preventDefault(); const f = sRes.querySelector('button'); if (f) f.click(); }); }
 
-    return {
+    return filmed({
       scene, camera, target: new THREE.Vector3(0, 0, 0), tags, picks,
-      fit: (a) => (a < 0.7 ? 1.32 : a < 1.1 ? 1.0 : 0.8),
-      shift: (a) => (a < 0.8 ? 0.14 : 0),
       resize: (w, h, dpr) => { U.uPx.value = dpr * Math.min(1.4, Math.max(0.8, h / 800)); },
       update(t, dt) {
         U.uT.value = t; U.uGrow.value = H.ease(t / 3.6) * 1.06;
-        if (nodes.length) { spm.opacity = H.smooth(3.0, 4.4, t); runSparks(dt || (ctx.still ? 0 : 0.016)); }
-        lm.opacity = H.smooth(2.4, 4.2, t); glow.material.opacity = 0.16 * H.smooth(0.2, 1.6, t); haze.material.uniforms.uA.value = H.smooth(0.5, 2.5, t);
+        lm.opacity = H.smooth(2.4, 4.2, t); gasU.uA.value = H.smooth(0.2, 2.6, t);
         gal.rotation.y = -t * 0.018;
         if (path) { pathU.uT.value = t; pathU.uA.value = H.smooth(3.6, 5.0, t); for (let k = 0; k < pathSprites.length; k++) pathSprites[k].material.opacity = 0.5 * pathU.uA.value; }
         if (week.length) { runComet(t); const ca = H.smooth(4.0, 5.2, t); tU.uA.value = ca; head.material.opacity = ca; cometTag.p.copy(head.position).y += 5; }
         for (let k = 0; k < tags.length; k++) { const g = tags[k]; if (g.local) g.p.copy(g.local).applyMatrix4(gal.matrixWorld); g.hide = t < 3.4; }
       },
-    };
+    }, { redraw: ctx.redraw, dist: 150, hw: 58, hh: 56 });
   },
 };
 boot(hub);

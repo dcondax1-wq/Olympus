@@ -274,12 +274,12 @@ export function analyze(I) {
     } else if (stuck) {
       add('k7_unreachable', 'bad', name, r.id, (ns, same) => ({
         text: `7-day rule: ${since(ns, same)}; MFFU's last day is ${dw}, and the keep-alive cannot reach ${they(ns.length, 'it', 'them')} ${whyTxt(why, ns.length)}.`,
-        fixes: [hand ? `${ifNot(why, ns.length)}: place 1 MNQ by hand on ${each(ns)} ${handTxt}.` : STEP.mffu],
+        fixes: [hand ? `${ifNot(why, ns.length)}: ask Claude for the next click: ${they(ns.length, 'it needs', 'they need')} the keep-alive trade ${handTxt}.` : STEP.mffu],
         short: `7-day last day ${md(r.hard)}, keep-alive cannot reach ${they(ns.length, 'it', 'them')}` }), g('k7_unreachable'), { _st: st });
     } else if (left === 0) {
       add('k7_last_day', r.on === true ? 'warn' : 'bad', name, r.id, (ns, same) => ({
         text: `7-day rule: today is MFFU's last day for a trade on ${subj(ns, same)} (${r.lf ? `no trade since ${md(r.lf)}` : 'no trade yet'}).${r.on === true ? ` The keep-alive should trade 1 micro by itself between ${KA_WIN}.` : r.on === false ? ` The keep-alive is off for ${they(ns.length, 'it', 'them')}.` : ''}`,
-        fixes: [!hand ? STEP.mffu : r.on === true ? `If there is no keep-alive fill by 3:50 PM ET, place 1 MNQ by hand on ${each(ns)} before 4:05 PM ET today.` : `Place 1 MNQ by hand on ${each(ns)} before 4:05 PM ET today.`],
+        fixes: [!hand ? STEP.mffu : r.on === true ? `If there is no keep-alive fill by 3:50 PM ET, ask Claude for the next click at once: ${they(ns.length, 'it needs', 'they need')} the keep-alive trade before 4:05 PM ET today.` : `Ask Claude for the next click: ${they(ns.length, 'it needs', 'they need')} the keep-alive trade before 4:05 PM ET today.`],
         short: `7-day last day TODAY for ${join(ns, ' + ')}${r.on === false ? ' (keep-alive off)' : ''}` }), g('k7_last_day'), { _st: st });
     } else if (left <= 3) {
       const ka = r.on === true, missed = ka && r.act === today && tmin >= 15 * 60 + 55;     // its window was today and no fill shows yet
@@ -289,7 +289,7 @@ export function analyze(I) {
         : r.on === false ? ` The keep-alive is off for ${they(n, 'it', 'them')}.` : '');
       add('k7_soon', calm ? 'info' : left <= 1 ? 'bad' : 'warn', name, r.id, (ns, same) => ({
         text: `7-day rule: ${since(ns, same)}; MFFU's last day is ${dw}.${kaTxt(ns.length)}`,
-        fixes: calm || !hand ? [] : [ka && !missed ? `If ${they(ns.length, 'it is', 'they are')} still quiet then: place 1 MNQ by hand on ${each(ns)} ${handTxt}.` : `Place 1 MNQ by hand on ${each(ns)} ${handTxt}.`],
+        fixes: calm || !hand ? [] : [ka && !missed ? `If ${they(ns.length, 'it is', 'they are')} still quiet then, ask Claude for the next click: ${they(ns.length, 'it needs', 'they need')} the keep-alive trade ${handTxt}.` : `Ask Claude for the next click: ${they(ns.length, 'it needs', 'they need')} the keep-alive trade ${handTxt}.`],
         short: `7-day last day ${md(r.hard)}${r.on === false ? ' (keep-alive off)' : missed ? ' (keep-alive fill not seen)' : why ? ' (keep-alive blocked now)' : ''}` }), g('k7_soon'), calm ? {} : { _st: st });
     } else if (!k7Next || r.hard < k7Next) k7Next = r.hard;
   }

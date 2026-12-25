@@ -6,7 +6,8 @@
  *   ren.personal.lock   the same data encrypted { kind: 'olympus-personal-lock', v, iter, salt, iv, ct } (lock on: v1 is removed)
  *                       PBKDF2-SHA256 (ITER iterations, random 16-byte salt) -> AES-GCM 256, a fresh random 12-byte iv on every save.
  *                       The key lives only in this page's memory; a reload asks for the passcode again. Forgotten passcode = data gone.
- *   ren.personal.prev   the stored copy (plain or locked) from before the last restore / erase
+ *   ren.personal.prev   the stored copy (plain or locked) from before the last restore / erase (encrypted too when the lock goes on)
+ *   ren.personal.saved  the day of the last backup download (a date, nothing else)
  *   ren.personal.home   a tiny summary for Home's card: upcoming shift times, bills in 7 days (never names, notes or amounts when locked)
  * Backup = a downloaded .json (encrypted when the lock is on); Restore = pick that file. No fetch, no outside request, no markup from his
  * values (DOM + textContent only). Passwords are never stored: the Security check points to the iPhone Passwords app.
@@ -17,9 +18,11 @@
  * ren.planner.backup (the planner's export shape). An unreadable planner save is never overwritten.
  * window.PERSONAL = { ready, data, nextShift, syncPlanner, setPasscode, removePasscode, lock, unlock, exportBackup, importBackup } for the tests. */
 
+import { parseQuick } from './personal_quick.js?v=1';
+
 const W = window, D = document;
 const $ = (s, r) => (r || D).querySelector(s);
-const KEY = 'ren.personal.v1', LOCK_KEY = 'ren.personal.lock', PREV_KEY = 'ren.personal.prev', HOME_KEY = 'ren.personal.home';
+const KEY = 'ren.personal.v1', LOCK_KEY = 'ren.personal.lock', PREV_KEY = 'ren.personal.prev', HOME_KEY = 'ren.personal.home', SAVED_KEY = 'ren.personal.saved', BAD_KEY = 'ren.personal.v1.bad';
 const PLAN_KEY = 'ren.planner.v2', PLAN_TASKS = 'ren.planner.tasks', PLAN_BACKUP = 'ren.planner.backup';
 const KIND = 'olympus-personal', V = 1, ITER = 250000, MARK = 'pws';
 
@@ -35,7 +38,7 @@ const clip = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f]
 const clipML = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u0009\u000b-\u001f\u007f]+/g, ' ').trim().slice(0, n);
 const HM = /^([01]\d|2[0-3]):[0-5]\d$/, DAY = /^\d{4}-\d{2}-\d{2}$/;
 const hmOk = (s) => typeof s === 'string' && HM.test(s);
-const dayOk = (s) => typeof s === 'string' && DAY.test(s) && !isNaN(Date.parse(s + 'T12:00:00'));
+const dayOk = (s) => typeof s === 'string' && DAY.test(s) && dayOf(parseDay(s)) === s;   /* a real day: Feb 30 is not one */
 const arr = (x) => (Array.isArray(x) ? x : []);
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 let seq = 0;
@@ -111,7 +114,7 @@ function norm(raw) {
     if (!isObj(b) || !clip(b.name, 40) || !dayOk(b.due)) return null;
     const amt = Math.round(Math.max(0, +b.amount || 0) * 100) / 100;
     return { id: idOk(b.id) || newId('b'), name: clip(b.name, 40), amount: amt, due: b.due, every: ['month', 'year', 'week', 'once'].includes(b.every) ? b.every : 'month',
-      cat: clip(b.cat, 24) || 'Other', autopay: b.autopay === true };
+      cat: clip(b.cat, 24) || 'Other', autopay: b.autopay === true, dom: Number.isInteger(b.dom) && b.dom >= 1 && b.dom <= 31 ? b.dom : +b.due.slice(8) };
   }).filter(Boolean).slice(0, 120);
   o.dates = arr(raw.dates).map((x) => (isObj(x) && clip(x.name, 40) && dayOk(x.date) ? { id: idOk(x.id) || newId('d'), name: clip(x.name, 40), date: x.date, kind: clip(x.kind, 20) || 'Other', yearly: x.yearly === true } : null)).filter(Boolean).slice(0, 200);
   o.notes = arr(raw.notes).map((n) => (isObj(n) && clipML(n.text, 2000) ? { id: idOk(n.id) || newId('n'), text: clipML(n.text, 2000), pin: n.pin === true, at: +n.at || 0 } : null)).filter(Boolean).slice(0, 300);
@@ -154,10 +157,11 @@ function load() {
   if (rec) { locked = !LK; return; }
   locked = false;
   const raw = lsGet(KEY);
-  if (raw) { try { S = norm(JSON.parse(raw)); } catch (e) { lsSet(KEY + '.bad', raw); S = blank(); } } else S = blank();
+  if (raw) { try { S = norm(JSON.parse(raw)); } catch (e) { lsSet(BAD_KEY, raw); S = blank(); } } else S = blank();
 }
 let saving = Promise.resolve();
 function save() {
+  if (locked) return saving;   /* locked = nothing of his is in memory: never write over the encrypted copy */
   S.updated = Date.now();
   const snap = JSON.parse(JSON.stringify(S));
   if (LK) {
@@ -237,12 +241,13 @@ function syncPlanner() {
 }
 
 /* ------------------------------------------------------------------ bills and dates */
+/* b.dom = the day of the month the bill is really due: a bill of the 31st paid in February goes back to the 31st in March */
 function nextDue(b, t) {
   let d = b.due, n = 0;
   if (b.every === 'once') return d;
   while (d < t && n++ < 600) {
     if (b.every === 'week') d = addDays(d, 7);
-    else { const [y, m, dd] = b.due.split('-').map(Number), k = b.every === 'year' ? 12 : 1; const steps = monthsBetween(b.due, d) + k; d = monthAdd(y, m, dd, steps); }
+    else { const [y, m, d0] = b.due.split('-').map(Number), dd = b.dom || d0, k = b.every === 'year' ? 12 : 1; const steps = monthsBetween(b.due, d) + k; d = monthAdd(y, m, dd, steps); }
   }
   return d;
 }
@@ -255,7 +260,7 @@ const monthly = (b) => (b.every === 'month' ? b.amount : b.every === 'year' ? b.
 function billTotals(t) {
   const rows = billRows(t), week = rows.filter((r) => r.inDays >= 0 && r.inDays <= 7);
   const late = rows.filter((r) => r.inDays < 0);
-  return { rows, n7: week.length, sum7: week.reduce((a, r) => a + r.b.amount, 0), month: S.bills.reduce((a, b) => a + monthly(b), 0), late: late.length };
+  return { rows, n7: week.length, sum7: week.reduce((a, r) => a + r.b.amount, 0), month: S.bills.reduce((a, b) => a + monthly(b), 0), late: late.length, repeats: S.bills.filter((b) => b.every !== 'once').length };
 }
 function dateRows(t) {
   return S.dates.map((x) => {
@@ -285,6 +290,7 @@ function h(tag, attrs, ...kids) {
   return n;
 }
 let toastT = 0, undoFn = null;
+function toastOff() { clearTimeout(toastT); undoFn = null; const t = $('#pToast'); if (t) { t.hidden = true; $('#pToastT').textContent = ''; } }
 function toast(msg, undo) {
   const t = $('#pToast'); if (!t) return;
   $('#pToastT').textContent = msg; undoFn = undo || null; $('#pToastU').hidden = !undo; t.hidden = false;
@@ -292,38 +298,94 @@ function toast(msg, undo) {
 }
 /** a change with an Undo: snapshot, change, save, render */
 function change(fn, msg, undoable) {
+  if (locked) return;
   const snap = JSON.stringify(S);
   fn(); save(); afterChange();
-  if (msg) toast(msg, undoable ? () => { S = norm(JSON.parse(snap)); save(); afterChange(); toast('Undone'); } : null);
+  if (msg) toast(msg, undoable ? () => { if (locked) return; S = norm(JSON.parse(snap)); save(); afterChange(); toast('Undone'); } : null);
 }
 function afterChange() { const r = syncPlanner(); if (!r.ok && r.why) toast(r.why); render(); }
 
 /* ------------------------------------------------------------------ rendering */
+/** a row's text is its edit button: tap the words to change them */
+function rowText(label, onclick, ...kids) { return h('button', { class: 'p-itx p-tap', type: 'button', 'aria-label': 'Edit ' + label, onclick }, ...kids); }
 function empty(text) { return h('li', { class: 'p-empty', text }); }
 function tile(label, val, sub, tone, href) {
   const kids = [h('span', { class: 'p-tl', text: label }), h('span', { class: 'p-tv', text: val }), h('span', { class: 'p-ts', text: sub })];
   return href ? h('a', { class: 'p-tile ' + (tone || ''), href }, ...kids) : h('div', { class: 'p-tile ' + (tone || '') }, ...kids);
 }
 let G = { unread: null, nextEvent: null, live: false };
+/** the first thing that matters: the next shift; with no shift, the bill or the date that comes first. The rest sits under it, smaller. */
 function renderToday() {
   const box = $('#pToday'); if (!box) return;
-  box.textContent = '';
-  const t = today(), now = Date.now();
-  const o = nextShift(now), w = shiftWords(o, now);
-  box.appendChild(w ? tile('Work', w.big.replace(/^Next shift /, ''), w.small, o.s <= now ? 'on' : '', '#work') : tile('Work', 'No shifts', 'Add your schedule', 'mute', '#work'));
-  const br = billTotals(t).rows.find((r) => r.inDays >= 0) || null;
-  box.appendChild(br ? tile('Next bill', usd(br.b.amount), `${br.b.name} · ${daysWords(br.inDays)}`, br.inDays <= 3 ? 'warn' : '', '#bills') : tile('Next bill', 'None', 'Add your bills', 'mute', '#bills'));
-  const dr = dateRows(t).find((r) => r.inDays >= 0) || null;
-  box.appendChild(dr ? tile('Next date', dr.inDays === 0 ? 'Today' : `${dr.inDays} d`, `${dr.x.name} · ${fmtDay(dr.d)}`, dr.inDays <= 7 ? 'warn' : dr.inDays <= 30 ? 'soon' : '', '#dates') : tile('Next date', 'None', 'Licence, birthdays...', 'mute', '#dates'));
-  if (G.live) box.appendChild(tile('Google', G.unread == null ? '-' : `${G.unread} unread`, G.nextEvent ? 'Next: ' + clip(G.nextEvent, 60) : 'No events soon', '', '#pGoogle'));
-  else box.appendChild(tile('Google', 'Soon', 'Gmail + Calendar here', 'mute', null));
+  const t = today(), now = Date.now(), o = nextShift(now), w = shiftWords(o, now), bt = billTotals(t);
+  const late = bt.rows.filter((r) => r.inDays < 0), br = late[0] || bt.rows[0] || null, dr = dateRows(t).find((r) => r.inDays >= 0) || null;
+  const work = w ? ['Next shift', o.s <= now ? 'On now' : w.big.replace(/^Next shift /, ''), w.small, o.s <= now ? 'on' : '', '#work'] : null;
+  const bill = br ? [late.length ? 'Bill overdue' : 'Next bill', usd(br.b.amount), `${br.b.name} · ${daysWords(br.inDays)}`, br.inDays <= 3 ? 'warn' : '', '#bills'] : null;
+  const date = dr ? ['Next date', dr.inDays === 0 ? 'Today' : dr.inDays === 1 ? 'Tomorrow' : `${dr.inDays} days`, `${dr.x.name} · ${fmtDay(dr.d)}`, dr.inDays <= 7 ? 'warn' : '', '#dates'] : null;
+  const have = [work, bill, date].filter(Boolean), list = have.length ? have : [['Next up', 'Nothing yet', 'Type your next shift, a bill or a date below.', 'mute', null]];
+  if (have.length && !work) list.push(['Next shift', 'None', 'Add your schedule', 'mute', '#work']);
+  if (have.length && !bill) list.push(['Next bill', 'None', 'Add your bills', 'mute', '#bills']);
+  if (have.length && !date) list.push(['Next date', 'None', 'Licence, birthdays', 'mute', '#dates']);
+  if (G.live) list.push(['Google', G.unread == null ? 'Calendar' : `${G.unread} unread`, G.nextEvent ? 'Next: ' + clip(G.nextEvent, 60) : 'No events soon', 'wide', '#google']);
+  const sig = JSON.stringify(list); if (box.dataset.sig === sig) return;   /* nothing new: leave the page (and his finger) alone */
+  box.dataset.sig = sig; box.textContent = '';
+  list.forEach((x, i) => box.appendChild(tile(x[0], x[1], x[2], x[3] + (i ? '' : ' first'), x[4])));
+}
+
+/* ------------------------------------------------------------------ the week ahead: seven glass days, real hours as light */
+let weekPick = '', weekSeen = null;
+/** one day: { day, bars: [{ a, b }] in hours 0..24, shifts, bills, dates } */
+function weekDays(t) {
+  const occ = occurrences(S.shifts, epoch(t, '00:00'), 7), bills = billRows(t), dates = dateRows(t), out = [];
+  for (let i = 0; i < 7; i++) {
+    const day = addDays(t, i), a = epoch(day, '00:00'), z = epoch(addDays(day, 1), '00:00');
+    const hour = (ms) => { const d = new Date(ms); return ms >= z ? 24 : d.getHours() + d.getMinutes() / 60; };
+    out.push({ day, bars: occ.filter((o) => o.s < z && o.e > a).map((o) => ({ a: o.s <= a ? 0 : hour(o.s), b: hour(o.e) })), shifts: occ.filter((o) => o.day === day),
+      bills: bills.filter((r) => r.due === day), dates: dates.filter((r) => r.d === day) });
+  }
+  return out;
+}
+function dayWords(x, t) {
+  const bits = x.shifts.map((o) => `Work ${fmtTime(o.shift.start)} to ${fmtTime(o.shift.end)}`).concat(x.bills.map((r) => `${r.b.name} ${usd(r.b.amount)}`), x.dates.map((r) => r.x.name));
+  return { day: x.day === t ? 'Today' : fmtDay(x.day), text: bits.length ? bits.join(' · ') : 'Free' };
+}
+function renderWeek() {
+  const box = $('#pWeek'), line = $('#pWeekLine'); if (!box) return;
+  const t = today(), n = new Date(), days = weekDays(t);
+  if (!days.some((x) => x.day === weekPick)) weekPick = '';
+  const sig = JSON.stringify([days.map((x) => [x.day, x.bars, dayWords(x, t)]), weekPick, Math.floor(n.getHours() * 4 + n.getMinutes() / 15)]);
+  if (box.dataset.sig === sig) return;
+  box.dataset.sig = sig;
+  const had = D.activeElement && box.contains(D.activeElement) ? D.activeElement.dataset.day : '';
+  const keys = new Set(); box.textContent = '';
+  days.forEach((x, i) => {
+    const w = dayWords(x, t), d = parseDay(x.day), slab = h('span', { class: 'p-slab', 'aria-hidden': 'true' });
+    for (const b of x.bars) {
+      const k = `${x.day}|${b.a}|${b.b}`, el = h('i', { class: 'p-lit' + (weekSeen && weekSeen.has(k) ? '' : ' new') }); keys.add(k);
+      el.style.setProperty('--a', b.a / 24); el.style.setProperty('--h', Math.max(b.b - b.a, .75) / 24); el.style.setProperty('--i', i); slab.appendChild(el);
+    }
+    if (!i) { const l = h('i', { class: 'p-now' }); l.style.setProperty('--a', (n.getHours() + n.getMinutes() / 60) / 24); slab.appendChild(l); }
+    box.appendChild(h('button', { type: 'button', class: 'p-day' + (i ? '' : ' today'), 'data-day': x.day, 'aria-pressed': String(weekPick === x.day), 'aria-label': `${w.day}: ${w.text}`,
+      onclick: () => { weekPick = weekPick === x.day ? '' : x.day; renderWeek(); } },
+      h('span', { class: 'p-dw', 'aria-hidden': 'true', text: WD[d.getDay()] }), slab,
+      h('span', { class: 'p-dm', 'aria-hidden': 'true' }, x.bills.length ? h('i', { class: 'b', text: '$' }) : null, x.dates.length ? h('i', { class: 'd' }) : null)));
+  });
+  weekSeen = keys;
+  if (had) { const b = box.querySelector(`[data-day="${had}"]`); if (b) b.focus({ preventScroll: true }); }
+  line.textContent = '';
+  if (weekPick) { const w = dayWords(days.find((x) => x.day === weekPick), t); line.appendChild(h('b', { text: w.day })); line.appendChild(D.createTextNode(' ' + w.text)); }
+  else {
+    const hrs = days.reduce((a, x) => a + x.shifts.reduce((c, o) => c + (o.e - o.s) / 36e5, 0), 0), b = days.reduce((a, x) => a + x.bills.reduce((c, r) => c + r.b.amount, 0), 0);
+    const bits = []; if (hrs) bits.push(`${Math.round(hrs * 10) / 10} h of work`); if (b) bits.push(`${usd(b)} in bills`); const nd = days.reduce((a, x) => a + x.dates.length, 0); if (nd) bits.push(nd === 1 ? '1 date' : nd + ' dates');
+    line.appendChild(h('b', { text: 'Next 7 days' })); line.appendChild(D.createTextNode(' ' + (bits.length ? bits.join(' · ') : 'clear')));
+  }
 }
 function renderWork() {
   const now = Date.now(), o = nextShift(now), w = shiftWords(o, now), big = $('#pShiftBig');
   big.textContent = '';
-  if (w) { big.appendChild(h('b', { text: w.big })); big.appendChild(h('span', { text: w.small })); } else big.appendChild(h('span', { class: 'p-muted', text: 'Add your weekly shifts once: they count down here and show in the Planner.' }));
+  if (w) { big.appendChild(h('b', { text: w.big })); big.appendChild(h('span', { text: w.small })); } 
   const ul = $('#pShifts'); ul.textContent = '';
-  if (!S.shifts.length) ul.appendChild(empty('No shifts yet. Tap Add shift: pick the days, start and end.'));
+  if (!S.shifts.length) ul.appendChild(empty('No shifts yet. Add them once: they count down here and show in the Planner.'));
   for (const sh of S.shifts) {
     const s = shiftSummary(sh);
     ul.appendChild(h('li', { class: 'p-item' }, h('div', { class: 'p-itx' }, h('span', { class: 'p-it', text: s.t }), h('span', { class: 'p-id', text: s.d })),
@@ -331,7 +393,7 @@ function renderWork() {
       h('button', { class: 'p-mini p-x', type: 'button', 'aria-label': 'Remove shift ' + s.t, onclick: () => change(() => { S.shifts = S.shifts.filter((x) => x.id !== sh.id); }, 'Shift removed (and from the Planner)', true) }, '×')));
   }
 }
-let editingTiles = false;
+let editingTiles = false, pending = null;   /* pending = a locked backup waiting for its passcode */
 function iconBox(name) {
   const NS = 'http://www.w3.org/2000/svg', sv = D.createElementNS(NS, 'svg'), u = D.createElementNS(NS, 'use');
   sv.setAttribute('class', 'p-ico'); sv.setAttribute('aria-hidden', 'true'); sv.setAttribute('focusable', 'false');
@@ -366,16 +428,16 @@ function renderTiles() {
 function renderBills() {
   const t = today(), bt = billTotals(t), k = $('#pBillKpi'); k.textContent = '';
   k.appendChild(h('div', { class: 'p-kpi' }, h('span', { text: 'Next 7 days' }), h('b', { text: usd(bt.sum7) }), h('small', { text: bt.n7 === 1 ? '1 bill' : bt.n7 + ' bills' })));
-  k.appendChild(h('div', { class: 'p-kpi' }, h('span', { text: 'Every month' }), h('b', { text: usd(bt.month) }), h('small', { text: S.bills.length === 1 ? '1 bill in total' : S.bills.length + ' bills in total' })));
+  k.appendChild(h('div', { class: 'p-kpi' }, h('span', { text: 'Every month' }), h('b', { text: usd(bt.month) }), h('small', { text: bt.repeats === 1 ? '1 repeating bill' : bt.repeats + ' repeating bills' })));
   const ul = $('#pBills'); ul.textContent = '';
   if (!S.bills.length) ul.appendChild(empty('No bills yet. Add rent, phone, car, subscriptions: you will see what is due this week.'));
   for (const r of bt.rows) {
     const b = r.b, badge = r.inDays < 0 ? ['late', 'Overdue'] : r.inDays <= 3 ? ['warn', r.inDays === 0 ? 'Today' : daysWords(r.inDays)] : r.inDays <= 7 ? ['soon', daysWords(r.inDays)] : null;
     ul.appendChild(h('li', { class: 'p-item' },
-      h('div', { class: 'p-itx' }, h('span', { class: 'p-it' }, b.name, badge ? h('em', { class: 'p-badge ' + badge[0], text: badge[1] }) : null),
-        h('span', { class: 'p-id', text: `${fmtDay(r.due)} · ${b.cat}${b.autopay ? ' · autopay' : ''}${b.every === 'once' ? '' : ' · every ' + b.every}` })),
+      rowText(b.name, () => editBill(b, r.due), h('span', { class: 'p-it' }, b.name, badge ? h('em', { class: 'p-badge ' + badge[0], text: badge[1] }) : null),
+        h('span', { class: 'p-id' }, `${fmtDay(r.due)}${b.every === 'once' ? '' : ' · every ' + b.every}${b.autopay ? ' · autopay' : ''} · `, h('u', { text: 'Edit' }))),
       h('b', { class: 'p-amt', text: usd(b.amount) }),
-      h('button', { class: 'p-mini', type: 'button', 'aria-label': 'Mark ' + b.name + ' paid', onclick: () => change(() => { if (b.every === 'once') S.bills = S.bills.filter((x) => x.id !== b.id); else { const x = S.bills.find((y) => y.id === b.id); x.due = nextDue({ ...x, due: x.due }, addDays(r.due, 1)); } }, b.name + ' marked paid', true) }, 'Paid'),
+      h('button', { class: 'p-mini', type: 'button', 'aria-label': 'Mark ' + b.name + ' paid', onclick: () => change(() => { if (b.every === 'once') S.bills = S.bills.filter((x) => x.id !== b.id); else { const x = S.bills.find((y) => y.id === b.id); x.due = nextDue(x, addDays(r.due, 1)); } }, b.name + ' marked paid', true) }, 'Paid'),
       h('button', { class: 'p-mini p-x', type: 'button', 'aria-label': 'Remove ' + b.name, onclick: () => change(() => { S.bills = S.bills.filter((x) => x.id !== b.id); }, b.name + ' removed', true) }, '×')));
   }
 }
@@ -385,26 +447,28 @@ function renderDates() {
   for (const r of dateRows(today())) {
     const x = r.x, badge = r.inDays < 0 ? ['late', 'Expired'] : r.inDays <= 7 ? ['warn', r.inDays === 0 ? 'Today' : r.inDays + ' days'] : r.inDays <= 30 ? ['soon', r.inDays + ' days'] : null;
     ul.appendChild(h('li', { class: 'p-item' },
-      h('div', { class: 'p-itx' }, h('span', { class: 'p-it' }, x.name, badge ? h('em', { class: 'p-badge ' + badge[0], text: badge[1] }) : null),
-        h('span', { class: 'p-id', text: `${x.kind} · ${fmtDay(r.d)} · ${daysWords(r.inDays)}${x.yearly ? ' · every year' : ''}` })),
+      rowText(x.name, () => editDate(x), h('span', { class: 'p-it' }, x.name, badge ? h('em', { class: 'p-badge ' + badge[0], text: badge[1] }) : null),
+        h('span', { class: 'p-id' }, `${fmtDay(r.d)}${badge ? '' : ' · ' + daysWords(r.inDays)}${x.yearly ? ' · every year' : ''} · `, h('u', { text: 'Edit' }))),
       h('button', { class: 'p-mini p-x', type: 'button', 'aria-label': 'Remove ' + x.name, onclick: () => change(() => { S.dates = S.dates.filter((y) => y.id !== x.id); }, x.name + ' removed', true) }, '×')));
   }
 }
 function renderNotes() {
   const ul = $('#pNotes'); ul.textContent = '';
+  $('#pNotesSum').textContent = S.notes.length ? String(S.notes.length) : 'None';
   const list = S.notes.slice().sort((a, b) => (b.pin - a.pin) || b.at - a.at);
   if (!list.length) ul.appendChild(empty('No notes. Type above and Save: pin the ones you need often.'));
   for (const n of list) {
     ul.appendChild(h('li', { class: 'p-item p-note' + (n.pin ? ' pinned' : '') },
-      h('div', { class: 'p-itx' }, h('span', { class: 'p-nt', text: n.text }), h('span', { class: 'p-id', text: (n.pin ? 'Pinned · ' : '') + new Date(n.at || Date.now()).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) })),
+      rowText('note', () => editNote(n), h('span', { class: 'p-nt', text: n.text }), h('span', { class: 'p-id' }, (n.pin ? 'Pinned · ' : '') + new Date(n.at || Date.now()).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ' · ', h('u', { text: 'Edit' }))),
       h('button', { class: 'p-mini', type: 'button', 'aria-pressed': String(n.pin), 'aria-label': (n.pin ? 'Unpin' : 'Pin') + ' note', onclick: () => change(() => { n.pin = !n.pin; }) }, n.pin ? 'Unpin' : 'Pin'),
       h('button', { class: 'p-mini p-x', type: 'button', 'aria-label': 'Delete note', onclick: () => change(() => { S.notes = S.notes.filter((x) => x.id !== n.id); }, 'Note deleted', true) }, '×')));
   }
 }
 function renderSpots() {
   const ul = $('#pSpots'); ul.textContent = '';
+  $('#pSpotsSum').textContent = S.spots.length ? String(S.spots.length) : 'None';
   if (!S.spots.length) ul.appendChild(empty('Spare key, car title, warranty papers: note where they are, find them in seconds.'));
-  for (const s of S.spots) ul.appendChild(h('li', { class: 'p-item' }, h('div', { class: 'p-itx' }, h('span', { class: 'p-it', text: s.what }), h('span', { class: 'p-id', text: s.where })),
+  for (const s of S.spots) ul.appendChild(h('li', { class: 'p-item' }, rowText(s.what, () => editSpot(s), h('span', { class: 'p-it', text: s.what }), h('span', { class: 'p-id' }, s.where + ' · ', h('u', { text: 'Edit' }))),
     h('button', { class: 'p-mini p-x', type: 'button', 'aria-label': 'Remove ' + s.what, onclick: () => change(() => { S.spots = S.spots.filter((x) => x.id !== s.id); }, s.what + ' removed', true) }, '×')));
 }
 function secScore() {
@@ -414,6 +478,7 @@ function secScore() {
 }
 function renderSecurity() {
   const sc = secScore(), box = $('#pSecScore'); box.textContent = '';
+  $('#pSecSum').textContent = S.security.length ? sc + '% locked down' : 'No accounts';
   const tone = sc >= 80 ? 'good' : sc >= 50 ? 'mid' : 'low';
   box.appendChild(h('b', { class: 'p-sc ' + tone, text: sc + '%' }));
   box.appendChild(h('span', { text: sc >= 80 ? 'Locked down well. Re-check every 6 months.' : sc >= 50 ? 'Getting there. Turn on 2-step for the rest.' : 'Start with Gmail and your bank: 2-step on, a unique password.' }));
@@ -432,28 +497,41 @@ function renderSecurity() {
   }
 }
 function renderLock() {
-  const on = !!LK;
-  $('#pLockState').textContent = !cryptoOk() ? 'The lock needs a secure (https) page: it is not available here.' : on ? 'The lock is on: your personal data on this device is encrypted with your passcode.' : 'The lock is off. Add a passcode to encrypt your personal data on this device.';
+  const on = !!LK, saved = lsGet(SAVED_KEY);
+  $('#pBkSum').textContent = (on ? 'Locked · ' : 'Lock off · ') + (dayOk(saved) ? 'backup ' + fmtDay(saved).slice(4) : 'no backup');
+  $('#pLockState').textContent = !cryptoOk() ? 'The lock needs a secure (https) page: it is not available here.' : on ? 'The lock is on: your personal data on this device is encrypted with your passcode. Shifts you show in the Planner stay readable there.' : 'The lock is off. Add a passcode to encrypt your personal data on this device.';
   $('#fPassL').textContent = on ? 'New passcode (to change it)' : 'New passcode (4+ characters)';
   $('#fPassB').textContent = on ? 'Change passcode' : 'Turn on the lock';
   $('#fPass').hidden = !cryptoOk();
   $('#pLockBtns').hidden = !on;
 }
 function render() {
-  if (locked) { $('#pLock').hidden = false; $('#pApp').hidden = true; return; }
-  $('#pLock').hidden = true; $('#pApp').hidden = false;
-  renderToday(); renderWork(); renderTiles(); renderBills(); renderDates(); renderNotes(); renderSpots(); renderSecurity(); renderLock();
-  if (!saveOk) $('#pLead').textContent = 'Could not save on this device (storage full or private mode). Download a backup.';
+  $('#pLock').hidden = !locked; $('#pApp').hidden = locked;   /* locked: the lists are drawn from the empty copy, so nothing of his stays behind the lock screen */
+  renderToday(); renderWeek(); renderWork(); renderTiles(); renderBills(); renderDates(); renderNotes(); renderSpots(); renderSecurity(); renderLock();
+  $('#pLead').textContent = saveOk ? 'Stays on this device only.' : 'Could not save on this device (storage full or private mode). Download a backup.';
 }
 
 /* ------------------------------------------------------------------ forms */
 function formErr(f, msg) { const e = $('.p-err', f); if (e) e.textContent = msg || ''; }
+/* a form that also edits: its button's words when adding, when changing */
+const FORM_WORDS = { fShift: ['Save shift', 'Save changes'], fBill: ['Save bill', 'Save changes'], fDate: ['Save date', 'Save changes'], fSpot: ['Save', 'Save changes'] };
+function editForm(id, rec, vals) {
+  const f = D.getElementById(id); openForm(id, false); openForm(id, true); f.dataset.edit = rec.id; $('button[type=submit]', f).textContent = FORM_WORDS[id][1];
+  for (const k of Object.keys(vals)) { const el = f.elements[k]; if (el.type === 'checkbox') el.checked = !!vals[k]; else { if (el.tagName === 'SELECT' && ![...el.options].some((o) => o.value === vals[k])) el.add(new Option(vals[k], vals[k])); el.value = vals[k]; } }
+  toView(f);
+}
+const still = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+function toView(el) { el.scrollIntoView({ block: 'center', behavior: still() ? 'auto' : 'smooth' }); }
+const editBill = (b, due) => editForm('fBill', b, { name: b.name, amount: b.amount, due, every: b.every, cat: b.cat, autopay: b.autopay });
+const editDate = (x) => editForm('fDate', x, { name: x.name, date: x.date, kind: x.kind, yearly: x.yearly });
+const editSpot = (s) => editForm('fSpot', s, { what: s.what, where: s.where });
+function editNote(n) { const f = F('fNote'); f.dataset.edit = n.id; f.elements.text.value = n.text; $('#fNoteB').textContent = 'Save changes'; f.elements.text.focus({ preventScroll: true }); toView(f); }
 function openForm(id, on) {
   const f = D.getElementById(id); if (!f) return;
   f.hidden = !on;
   const b = D.querySelector(`[data-open="${id}"]`); if (b) b.setAttribute('aria-expanded', String(on));
-  if (on) { formErr(f, ''); const i = f.querySelector('input:not([type=radio]):not([type=checkbox]),textarea'); if (i) setTimeout(() => { try { i.focus({ preventScroll: true }); } catch (e) { /* */ } }, 30); }
-  else { f.reset(); delete f.dataset.edit; }
+  if (on) { formErr(f, ''); const i = f.querySelector('input:not([type=radio]):not([type=checkbox]),textarea'); if (i) { try { i.focus({ preventScroll: true }); } catch (e) { /* */ } } }   /* in the same tap, or the iPhone keeps its keyboard down */
+  else { f.reset(); delete f.dataset.edit; if (FORM_WORDS[id]) $('button[type=submit]', f).textContent = FORM_WORDS[id][0]; }
 }
 D.addEventListener('click', (e) => {
   const o = e.target.closest && e.target.closest('[data-open]'); if (o) { const f = D.getElementById(o.dataset.open); openForm(o.dataset.open, f.hidden); if (o.dataset.open === 'fShift') shiftKind(); return; }
@@ -466,10 +544,10 @@ function shiftKind() {
 }
 F('fShift').addEventListener('change', (e) => { if (e.target.name === 'kind') shiftKind(); });
 function editShift(sh) {
-  const f = F('fShift'); openForm('fShift', true); f.dataset.edit = sh.id;
+  const f = F('fShift'); openForm('fShift', true); f.dataset.edit = sh.id; $('button[type=submit]', f).textContent = FORM_WORDS.fShift[1];
   f.elements.kind.value = sh.kind; f.querySelectorAll('input[name=d]').forEach((c) => { c.checked = sh.days.includes(+c.value); });
   f.elements.date.value = sh.date; f.elements.start.value = sh.start; f.elements.end.value = sh.end; f.elements.place.value = sh.place; f.elements.planner.checked = sh.planner;
-  shiftKind(); F('work').scrollIntoView({ block: 'start', behavior: 'smooth' });
+  shiftKind(); toView(f);
 }
 F('fShift').addEventListener('submit', (e) => {
   e.preventDefault();
@@ -492,27 +570,31 @@ F('fBill').addEventListener('submit', (e) => {
   if (!name) return formErr(f, 'Give it a name.');
   if (!(amount >= 0)) return formErr(f, 'Type the amount.');
   if (!dayOk(due)) return formErr(f, 'Pick the next due date.');
-  change(() => { S.bills.push({ id: newId('b'), name, amount: Math.round(amount * 100) / 100, due, every: f.elements.every.value, cat: f.elements.cat.value, autopay: f.elements.autopay.checked }); }, name + ' saved');
+  const id = f.dataset.edit, rec = { name, amount: Math.round(amount * 100) / 100, due, every: f.elements.every.value, cat: f.elements.cat.value, autopay: f.elements.autopay.checked, dom: +due.slice(8) };
+  change(() => { const old = id && S.bills.find((x) => x.id === id); if (old) { if (due === nextDue(old, today()) && old.dom) rec.dom = old.dom; Object.assign(old, rec); } else S.bills.push({ id: newId('b'), ...rec }); }, name + (id ? ' updated' : ' saved'), true);
   openForm('fBill', false);
 });
 F('fDate').addEventListener('submit', (e) => {
   e.preventDefault();
   const f = e.target, name = clip(f.elements.name.value, 40), date = f.elements.date.value;
   if (!name || !dayOk(date)) return formErr(f, 'Type what it is and pick the date.');
-  change(() => { S.dates.push({ id: newId('d'), name, date, kind: f.elements.kind.value, yearly: f.elements.yearly.checked }); }, name + ' saved');
+  const id = f.dataset.edit, rec = { name, date, kind: f.elements.kind.value, yearly: f.elements.yearly.checked };
+  change(() => { const old = id && S.dates.find((x) => x.id === id); if (old) Object.assign(old, rec); else S.dates.push({ id: newId('d'), ...rec }); }, name + (id ? ' updated' : ' saved'), true);
   openForm('fDate', false);
 });
 F('fDate').elements.kind.addEventListener('change', (e) => { if (e.target.value === 'Birthday') F('fDate').elements.yearly.checked = true; });
 F('fNote').addEventListener('submit', (e) => {
   e.preventDefault();
   const f = e.target, text = clipML(f.elements.text.value, 2000); if (!text) return;
-  change(() => { S.notes.push({ id: newId('n'), text, pin: false, at: Date.now() }); }, 'Note saved');
-  f.reset();
+  const id = f.dataset.edit;
+  change(() => { const old = id && S.notes.find((x) => x.id === id); if (old) old.text = text; else S.notes.push({ id: newId('n'), text, pin: false, at: Date.now() }); }, id ? 'Note updated' : 'Note saved', true);
+  f.reset(); delete f.dataset.edit; $('#fNoteB').textContent = 'Save note';
 });
 F('fSpot').addEventListener('submit', (e) => {
   e.preventDefault();
   const f = e.target, what = clip(f.elements.what.value, 40), where = clip(f.elements.where.value, 80); if (!what || !where) return;
-  change(() => { S.spots.push({ id: newId('w'), what, where }); }, what + ' saved');
+  const id = f.dataset.edit;
+  change(() => { const old = id && S.spots.find((x) => x.id === id); if (old) Object.assign(old, { what, where }); else S.spots.push({ id: newId('w'), what, where }); }, what + (id ? ' updated' : ' saved'), true);
   openForm('fSpot', false);
 });
 F('fSec').addEventListener('submit', (e) => {
@@ -521,6 +603,47 @@ F('fSec').addEventListener('submit', (e) => {
   change(() => { S.security.push({ id: newId('s'), name, twoStep: false, unique: false, codes: false, checked: '' }); }, name + ' added');
   openForm('fSec', false);
 });
+
+/* ------------------------------------------------------------------ quick add: a few words, read back before they save */
+const ASK = { '': 'Add: Rent 1450 the 1st', shift: 'Work Mon to Fri 9-5', bill: 'Phone 45 the 12th', date: 'Passport Jun 3' };
+let want = '';
+const quick = () => { const n = new Date(); return parseQuick(F('pQ').value, today(), want, `${pad(n.getHours())}:${pad(n.getMinutes())}`); };
+function quickWords(q) {
+  const r = q.rec;
+  if (q.kind === 'shift') return 'Shift: ' + shiftSummary({ ...r, planner: false }).t + (r.place ? ' · ' + r.place : '');
+  if (q.kind === 'bill') return `Bill: ${r.name} ${usd(r.amount)} · ${fmtDay(r.due)}${r.every === 'once' ? ' · just once' : ' · every ' + r.every}`;
+  if (q.kind === 'date') return `Date: ${r.name} · ${fmtDay(r.date)}${r.date.slice(0, 4) === today().slice(0, 4) ? '' : ' ' + r.date.slice(0, 4)}${r.yearly ? ' · every year' : ''}`;
+  return 'Note: ' + clip(r.text, 80);
+}
+function quickSay() {
+  const q = quick(), say = $('#pQSay'); say.className = 'p-qs' + (q && q.need ? ' need' : q ? ' ok' : '');
+  say.textContent = q ? (q.need || quickWords(q)) : 'You see it here before you add it.';
+}
+function setWant(k) { want = k; D.querySelectorAll('[data-want]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.want === k))); F('pQ').placeholder = ASK[k]; quickSay(); }
+D.querySelectorAll('[data-want]').forEach((b) => b.addEventListener('click', () => { setWant(want === b.dataset.want ? '' : b.dataset.want); F('pQ').focus({ preventScroll: true }); }));
+F('pQ').addEventListener('input', quickSay);
+quickSay();
+F('fQuick').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const q = quick(); if (!q) { F('pQ').focus({ preventScroll: true }); return; }
+  if (q.need) { quickSay(); F('pQ').focus({ preventScroll: true }); return; }
+  const said = quickWords(q);
+  change(() => {
+    if (q.kind === 'shift') S.shifts.push({ id: newId('k'), from: today(), ...q.rec });
+    else if (q.kind === 'bill') S.bills.push({ id: newId('b'), ...q.rec, dom: +q.rec.due.slice(8) });
+    else if (q.kind === 'date') S.dates.push({ id: newId('d'), ...q.rec });
+    else S.notes.push({ id: newId('n'), text: q.rec.text, pin: false, at: Date.now() });
+  }, 'Added. ' + said, true);
+  F('pQ').value = ''; setWant(''); F('pQ').blur();
+});
+
+/* ------------------------------------------------------------------ folded sections: a tap, a link (#bills, #security ...) or his edit opens one */
+function fold(sec, on) { const b = sec && $('.p-ft', sec); if (!b) return; b.setAttribute('aria-expanded', String(on)); D.getElementById(b.getAttribute('aria-controls')).hidden = !on; }
+D.querySelectorAll('.p-ft').forEach((b) => b.addEventListener('click', () => fold(b.closest('.p-fold'), b.getAttribute('aria-expanded') !== 'true')));
+function openHash(id, jump) { if (!/^[a-zA-Z]{2,20}$/.test(id)) return; const el = D.getElementById(id), sec = el && el.closest('.p-fold'); if (sec) fold(sec, true); if (jump && el && !locked) (sec || el).scrollIntoView({ block: 'start' }); }
+D.addEventListener('click', (e) => { const a = e.target.closest && e.target.closest('a[href^="#"]'); if (a) openHash(a.getAttribute('href').slice(1)); });
+W.addEventListener('hashchange', () => openHash(location.hash.slice(1), true));
+
 /* tiles */
 $('#pTilesEdit').addEventListener('click', (e) => { editingTiles = !editingTiles; e.currentTarget.setAttribute('aria-pressed', String(editingTiles)); e.currentTarget.textContent = editingTiles ? 'Done' : 'Edit'; if (!editingTiles) openForm('fTile', false); renderTiles(); });
 function tileWhat() { const f = F('fTile'), k = f.elements.kind.value; $('#fTileWhat').textContent = k === 'tel' ? 'Phone number' : k === 'sms' ? 'Phone number to text' : 'Link (https://...)'; f.elements.url.inputMode = k === 'link' ? 'url' : 'tel'; }
@@ -558,6 +681,8 @@ async function setPasscode(pw) {
   if (!cryptoOk()) throw new Error('no crypto');
   const salt = crypto.getRandomValues(new Uint8Array(16)), key = await deriveKey(pw, salt, ITER);
   const rec = await seal(S, key, salt, ITER);
+  /* the older copies kept on this device (before a restore, an unreadable save) are encrypted with the same key: no plain text stays */
+  for (const k of [PREV_KEY, BAD_KEY]) { const old = lsGet(k); if (!old || old.includes(KIND + '-lock')) continue; let o; try { o = JSON.parse(old); } catch (e) { o = { raw: old }; } if (!lsSet(k, JSON.stringify(await seal(o, key, salt, ITER)))) lsDel(k); }
   const prev = lsGet(KEY);
   if (!lsSet(LOCK_KEY, JSON.stringify(rec))) throw new Error('save');
   LK = { key, salt, iter: ITER }; locked = false;
@@ -572,7 +697,13 @@ async function unlock(pw) {
   S = norm(r.data); LK = { key: r.key, salt: r.salt, iter: r.iter }; locked = false; writeHome();
   return true;
 }
-function lockNow() { LK = null; S = blank(); locked = true; render(); }
+function lockNow() {
+  if (!readLockRec()) return;
+  LK = null; S = blank(); locked = true; editingTiles = false; pending = null; toastOff();
+  D.querySelectorAll('#pApp form').forEach((f) => { f.reset(); delete f.dataset.edit; if (D.querySelector(`[data-open="${f.id}"]`) || f.id === 'fTile' || f.id === 'fRestorePw') openForm(f.id, false); });
+  $('#fNoteB').textContent = 'Save note'; $('#pTilesEdit').textContent = 'Edit'; $('#pTilesEdit').setAttribute('aria-pressed', 'false'); shiftKind(); setWant(''); weekPick = '';
+  render(); W.scrollTo(0, 0);
+}
 F('fPass').addEventListener('submit', async (e) => {
   e.preventDefault();
   const f = e.target, a = f.elements.pw.value, b = f.elements.pw2.value;
@@ -589,12 +720,12 @@ $('#pUnlockOff').addEventListener('click', async () => {
 F('pUnlock').addEventListener('submit', async (e) => {
   e.preventDefault();
   const f = e.target, err = $('#pUnlockErr'); err.textContent = '';
-  try { await unlock(f.elements[0].value); f.reset(); syncPlanner(); render(); } catch (x) { err.textContent = 'Wrong passcode. Try again.'; }
+  try { await unlock(f.elements[0].value); f.reset(); syncPlanner(); render(); openHash(location.hash.slice(1), true); } catch (x) { err.textContent = 'Wrong passcode. Try again.'; }
 });
 $('#pErase').addEventListener('click', () => {
   if (!W.confirm('Erase all personal data on this device? This cannot be undone.')) return;
   const r = lsGet(LOCK_KEY); if (r) lsSet(PREV_KEY, r);
-  lsDel(LOCK_KEY); lsDel(KEY); LK = null; S = blank(); locked = false; save(); syncPlanner(); render(); toast('Erased. You can restore a backup below.');
+  lsDel(LOCK_KEY); lsDel(KEY); LK = null; S = blank(); locked = false; save(); syncPlanner(); fold(F('backup'), true); render(); toast('Erased. You can restore a backup below.');
 });
 
 /* ------------------------------------------------------------------ backup / restore */
@@ -622,21 +753,28 @@ $('#pBackup').addEventListener('click', async () => {
   const blob = new Blob([JSON.stringify(obj, null, 1)], { type: 'application/json' });
   const a = h('a', { download: `olympus-personal-${today()}.json` }); a.href = URL.createObjectURL(blob);
   D.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  lsSet(SAVED_KEY, today()); renderLock();
   $('#pBkNote').textContent = 'Backup downloaded' + (obj.locked ? ' (encrypted: you need the passcode to restore it).' : '. It is not encrypted: keep it somewhere private.');
 });
-let pending = null;
+function restored(was) {
+  const n = S.shifts.length + S.bills.length + S.dates.length + S.notes.length + S.spots.length;
+  $('#pBkNote').textContent = 'Restored.'; render();
+  toast(`Restored: ${n} ${n === 1 ? 'item' : 'items'}`, () => { if (locked) return; S = norm(JSON.parse(was)); save(); afterChange(); $('#pBkNote').textContent = ''; toast('Your earlier data is back'); });
+}
 $('#pRestore').addEventListener('change', async (e) => {
   const file = e.target.files && e.target.files[0]; e.target.value = '';
   if (!file) return;
   let obj; try { obj = JSON.parse(await file.text()); } catch (x) { $('#pBkNote').textContent = 'That file could not be read.'; return; }
   if (!W.confirm('Replace the personal data on this device with this backup? (The current copy is kept once, just in case.)')) return;
-  try { await importBackup(obj); $('#pBkNote').textContent = 'Restored.'; render(); }
+  const was = JSON.stringify(S);
+  try { await importBackup(obj); restored(was); }
   catch (x) { if (x.need) { pending = obj; openForm('fRestorePw', true); } else $('#pBkNote').textContent = x.message || 'Could not restore.'; }
 });
 F('fRestorePw').addEventListener('submit', async (e) => {
   e.preventDefault();
   const f = e.target;
-  try { await importBackup(pending, f.elements.pw.value); pending = null; openForm('fRestorePw', false); $('#pBkNote').textContent = 'Restored.'; render(); }
+  const was = JSON.stringify(S);
+  try { await importBackup(pending, f.elements.pw.value); pending = null; openForm('fRestorePw', false); restored(was); }
   catch (x) { formErr(f, 'Wrong passcode for this backup.'); }
 });
 
@@ -648,10 +786,18 @@ function googlePlaceholder(el) {
     h('div', { class: 'p-head' }, h('h2', { text: 'Gmail + Calendar' }), h('em', { class: 'p-badge soon', text: 'Coming' })),
     h('p', { class: 'p-muted', text: 'Connect Gmail + Calendar here (coming): unread mail and your next event, right on this page. Until then, use the Gmail and Calendar tiles below.' })));
 }
+function googleSum() { const st = $('#pgState'); $('#pGoogleSum').textContent = G.live && G.unread != null ? G.unread + ' unread' : st ? st.textContent : 'Not set up'; }
 function mountGoogle() {
   const el = D.getElementById('pGoogle');
-  import('./personal_google.js?v=1').then((m) => m.mount(el, { onCounts: (c) => { if (!isObj(c)) return; G = { unread: Number.isFinite(+c.unread) && c.unread != null ? +c.unread : null, nextEvent: c.nextEvent ? clip(c.nextEvent, 80) : null, live: true }; renderToday(); } }))
-    .catch(() => googlePlaceholder(el));
+  const back = /(^#|&)(access_token|error)=/.test(location.hash);   /* back from Google's sign-in: show what it said */
+  if (back) fold(F('google'), true);
+  import('./personal_google.js?v=1').then((m) => m.mount(el, { onCounts: (c) => {
+    if (!isObj(c)) return;
+    const ev = isObj(c.nextEvent) ? [c.nextEvent.title, c.nextEvent.when].filter(Boolean).join(', ') : c.nextEvent;
+    G = { unread: Number.isFinite(+c.unread) && c.unread != null ? +c.unread : null, nextEvent: ev ? clip(ev, 80) : null, live: c.unread != null || !!ev };
+    googleSum(); renderToday();
+  } })).then(() => { googleSum(); if (back) F('google').scrollIntoView({ block: 'start' }); })
+    .catch(() => { googlePlaceholder(el); googleSum(); });
 }
 
 /* ------------------------------------------------------------------ start */
@@ -659,9 +805,10 @@ function start() {
   load(); render();
   if (!locked) { syncPlanner(); writeHome(); }
   mountGoogle();
-  setInterval(() => { if (!D.hidden && !locked) { renderToday(); renderWork(); } }, 30000);
+  openHash(location.hash.slice(1), true);
+  setInterval(() => { if (!D.hidden && !locked) { renderToday(); renderWeek(); renderWork(); } }, 30000);
   W.addEventListener('storage', (e) => { if ((e.key === KEY || e.key === LOCK_KEY) && !LK) { load(); render(); } });
-  D.addEventListener('visibilitychange', () => { if (!D.hidden && !locked) { renderToday(); renderWork(); renderBills(); renderDates(); } });
+  D.addEventListener('visibilitychange', () => { if (!D.hidden && !locked) { renderToday(); renderWeek(); renderWork(); renderBills(); renderDates(); } });
 }
 start();
 

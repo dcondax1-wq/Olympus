@@ -73,9 +73,9 @@ def test_static():
           re.search(r"var PUBLIC_PRICES = 'off';", read("terminal.js")) is not None and "DELAY_S = 600" in read("terminal.js"))
     html = read("terminal.html")
     head = html.split("</head>", 1)[0]
-    m = re.search(r'<script src="\.\./renaissance/theme\.js\?v=2"></script>', head)
+    m = re.search(r'<script src="\.\./renaissance/theme\.js\?v=\d+"></script>', head)
     css_at = head.find('rel="stylesheet"')
-    check("a. theme.js (?v=2) in <head>, before the stylesheet (no flash)", m is not None and css_at > m.start())
+    check("a. theme.js in <head>, before the stylesheet (no flash)", m is not None and css_at > m.start())
     css = read("terminal.css")
     golds = []
     for src, txt in (("css", css), ("js", js)):
@@ -220,7 +220,7 @@ const base = process.argv[2], out = {};
   out.pc.tf60 = await p.evaluate(() => __tq.S.V.length);
   for (const t of ['fp', 'heat', 'vwap', 'prof', 'lv']) { await p.click(`.tq-tog button[data-t="${t}"]`); await p.waitForTimeout(120); await p.click(`.tq-tog button[data-t="${t}"]`); }
   await p.mouse.move(800, 400); await p.mouse.wheel(0, -600); await p.waitForTimeout(200); await p.mouse.move(900, 420);
-  await p.click('#spd'); await p.waitForTimeout(1500);
+  await p.click('#pp'); await p.click('#spd'); await p.waitForTimeout(1500);
   out.pc.moved = a1 !== await p.textContent('#asof');
   out.pc.sideways = await p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
   out.pc.stats = await p.evaluate(() => __tq.stats);

@@ -44,6 +44,15 @@
 .hq-crm { margin: 6px 2px 0; font: 700 var(--ag-fs-sub, 1.0625rem)/1.2 var(--ag-serif); color: var(--ag-soft); }
 @media (min-width: 700px) { .hq-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } .hq-tile[data-slice="calls"] { grid-column: auto; } }
 @media (prefers-reduced-motion: reduce) { .hq * { transition: none !important; animation: none !important; } }
-/* the Ask Jarvis button (fixed bottom-left, 44 px, olympus.js) sits over the first tile row on the first phone screen (lead review 2026-11-20):
-   on narrow phones the row's left tile keeps its text right of the button */
-@media (max-width: 560px) { .hq-tiles > .hq-tile:first-child { padding-left: 50px; } }
+
+/* t-agency 12-25: where this stands, folds, short lists, and a press you can feel */
+.hq-wait { display: grid; gap: 4px; }
+.hq-wait p { margin: 0; font-size: var(--ag-fs-body, .9375rem); line-height: 1.45; }
+.hq-wait a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: var(--acc, var(--ag-gold)); }
+.hq-fold { border: 1px solid var(--ag-line); border-radius: var(--ag-radius, 16px); background: var(--ag-s2); }
+.hq-fold > summary { display: flex; align-items: center; min-height: 56px; padding: 0 16px; font: 700 1.0625rem/1.3 var(--ag-sans); color: var(--ag-text); cursor: pointer; }
+.hq-fold > .card { border: 0; box-shadow: none; }
+.hq-short > :nth-child(n+6) { display: none; }
+.hq-all { width: 100%; min-height: 48px; margin-top: 10px; }
+.hq-tile:active, .hq-go:active, .hq-all:active, .hq-fold > summary:active, .hq-week a:active { opacity: .7; }
+.hq-week .hq-what small { font-size: .8125rem; }

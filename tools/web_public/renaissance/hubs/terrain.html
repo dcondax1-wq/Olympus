@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script src="../once.js?v=1"></script><!-- animations one time only per app open (owner 12-22) -->
-<script src="../theme.js?v=2"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash; the 3D view itself stays dark -->
+<script src="../theme.js?v=3"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash; the 3D view itself stays dark -->
 <link rel="manifest" href="../manifest.webmanifest?v=2">
 <link rel="apple-touch-icon" href="../../jarvis/apple-touch-icon.png?v=j10">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -18,13 +18,14 @@
 <link rel="stylesheet" href="../obsidian.css">
 <link rel="stylesheet" href="hubs.css?v=5">
 <link rel="stylesheet" href="tv.css?v=1">
-<link rel="stylesheet" href="calm.css?v=1"><!-- night-1222-d-data: the calm layer (decongested sheet, one ambient effect) -->
+<link rel="stylesheet" href="calm.css?v=2"><!-- night-1222-d-data: the calm layer (decongested sheet, one ambient effect) -->
+<link rel="stylesheet" href="filmkit.css?v=1"><!-- team wave 12-25: the 3D view first, the sheet folds -->
 <script src="../../olympus/perf.js?v=p4"></script><!-- OlyPerf: tier, dpr cap, the WebGL budget, the one shared frame loop -->
 </head>
 <!-- DATA HUB 1 (day-1218-hubs, owner 12-18: "After the data intro I want multiple data hubs ... Each data hub should look unique").
      The last three NQ sessions (nq/dataroom.json) as a lit 3D landscape, key levels as light planes, the volume profile as 3D bars. -->
 <body class="t-obsidian hub hub-terrain" style="--hub-acc: #FFB46A; --hub-acc-l: #9A4A0B">
-<div class="hub-stage"><canvas id="hubGl" role="img" aria-label="3D landscape: the last three NQ sessions as ridges, key levels as glass planes, the volume profile as bars"></canvas></div>
+<div class="hub-stage"><canvas id="hubGl" role="img" aria-label="3D landscape: the last three NQ sessions as mountain ridges, key levels as lines of light, the volume profile as bars"></canvas></div>
 <div class="hub-tags" id="hubTags" aria-hidden="true"></div>
 <p class="hub-fallback" id="hubFallback"></p>
 <header class="hub-top">
@@ -37,7 +38,7 @@
   <div class="hub-card">
     <p class="hub-kick"><b>NQ1!</b> · <span class="tv-sess" data-sess="" id="tvSess"><i aria-hidden="true"></i><span data-k="sessText">3 sessions</span></span></p>
     <div class="hub-row"><h1>Market terrain</h1><p class="hub-big"><span data-k="big">—</span><small data-k="asof">last close</small></p></div>
-    <p class="hub-cap">The last three NQ sessions as ridges, newest in front: height is price, 6 PM to 5 PM ET. Glass planes are key levels; the far bars show where 5 days of volume traded. The pale corridor is the range the options market expected that day (from VXN); flags mark the overnight high and low and the first half hour (opening range). The sky follows the trading session.</p>
+    <p class="hub-cap">The last three NQ sessions as ridges, newest in front: height is price, 6 PM to 5 PM ET. The coloured lines are key levels. Tap Labels to add the names, the 5-day volume bars, the range the options market expected that day (from VXN), and flags on the overnight high and low and the first half hour (opening range). The light follows the trading session.</p>
     <ul class="hub-stats">
       <li class="c-a"><b data-k="range">—</b><span data-k="rangeK">Range</span></li>
       <li><b data-k="exp">—</b><span data-k="expK">Expected range today</span></li>
@@ -55,6 +56,6 @@
     </nav>
   </div>
 </section>
-<script type="module" src="s_terrain.js?v=9"></script>
+<script type="module" src="s_terrain.js?v=11"></script>
 </body>
 </html>

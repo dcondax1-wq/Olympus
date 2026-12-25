@@ -3,7 +3,7 @@
    every number, line and control stays; the sheet scrolls inside itself on a phone so the 3D view keeps the top half.
    - one ambient effect per screen = the 3D scene itself; the pulsing dots, glows and the selection pulse stop
    - no blur over the moving 3D (iPhone 60 fps): solid glass instead of backdrop-filter
-   - type: nothing under 12px, labels in sentence case, tabular numbers; spacing on 4 / 8 / 12 / 16 / 24 */
+   - type: nothing under 13px (team-1225), labels in sentence case, tabular numbers; spacing on 4 / 8 / 12 / 16 / 24 */
 
 body.hub {
   --hub-glass: rgba(8, 10, 13, 0.9);
@@ -17,48 +17,48 @@ body.hub .hub-card { box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5); }
 body.hub .hub-back { background: var(--hub-glass); }
 
 /* top bar: where you are, readable */
-body.hub .hub-where { font-size: 12px; line-height: 16px; letter-spacing: .04em; text-transform: none; }
+body.hub .hub-where { font: 500 13px/18px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: 0; text-transform: none; }
 
 /* the 'Scout found' strip: a quiet line, no glow, no pulse, no slide-in */
 body.hub a.hub-scout { animation: none; box-shadow: inset 2px 0 0 var(--hub-acc); padding: 8px 32px 8px 12px; }
-body.hub .hub-scout-k { font-size: 12px; line-height: 16px; letter-spacing: .02em; text-transform: none; }
+body.hub .hub-scout-k { font-size: 13px; line-height: 18px; letter-spacing: .02em; text-transform: none; }
 body.hub .hub-scout-k i { animation: none; box-shadow: none; }
 body.hub .hub-scout-t { font-size: 13px; line-height: 18px; }
 body.hub a.hub-scout::after { top: 50%; transform: translateY(-50%); font-size: 16px; }
 
 /* the 'drag to turn' hint */
-body.hub .hub-hint { font-size: 12px; line-height: 16px; letter-spacing: .02em; text-transform: none; }
+body.hub .hub-hint { font-size: 13px; line-height: 18px; letter-spacing: .02em; text-transform: none; }
 
 /* the sheet: one title + one number first, then the lines; small labels in sentence case */
 body.hub .hub-card { padding: 16px 16px 0; }
-body.hub .hub-kick { font-size: 12px; line-height: 16px; letter-spacing: .02em; text-transform: none; }
-body.hub .hub-big small { font-size: 12px; line-height: 16px; letter-spacing: .02em; text-transform: none; }
+body.hub .hub-kick { font-size: 13px; line-height: 18px; letter-spacing: .02em; text-transform: none; }
+body.hub .hub-big small { font-size: 13px; line-height: 18px; letter-spacing: .02em; text-transform: none; }
 body.hub .hub-cap { font-size: 13px; line-height: 20px; }
 body.hub .hub-one { margin-top: 12px; padding: 8px 12px; border-radius: 8px; font-size: 13px; line-height: 20px; }
-body.hub .hub-one b, body.hub .hub-means b { font-size: 12px; letter-spacing: .02em; text-transform: none; margin-right: 6px; }
+body.hub .hub-one b, body.hub .hub-means b { font-size: 13px; letter-spacing: .02em; text-transform: none; margin-right: 6px; }
 body.hub .hub-means { font-size: 13px; line-height: 20px; margin-top: 8px; }
 body.hub .hub-stats { gap: 12px; margin-top: 16px; padding-top: 12px; }
 body.hub .hub-stats b { font-size: 14px; line-height: 20px; }
-body.hub .hub-stats span { font-size: 12px; line-height: 16px; letter-spacing: .01em; text-transform: none; }
-body.hub .hub-scrub-k { font-size: 12px; line-height: 16px; letter-spacing: .02em; text-transform: none; }
+body.hub .hub-stats span { font-size: 13px; line-height: 18px; letter-spacing: .01em; text-transform: none; }
+body.hub .hub-scrub-k { font-size: 13px; line-height: 18px; letter-spacing: .02em; text-transform: none; }
 body.hub .hub-scrub output { font-size: 13px; }
-body.hub :is(.hub-fresh, .hub-right) { font-size: 12px; line-height: 16px; letter-spacing: .02em; text-transform: none; }
+body.hub :is(.hub-fresh, .hub-right) { font-size: 13px; line-height: 18px; letter-spacing: .02em; text-transform: none; }
 body.hub :is(.hub-fresh.is-fresh, .hub-fresh.is-aging, .hub-fresh.is-stale) i { box-shadow: none; }
-body.hub :is(.hub-right-k, .hub-right-h) { font-size: 12px; line-height: 16px; }
-body.hub .hub-right-list li b { font-size: 12px; letter-spacing: .02em; text-transform: none; }
-body.hub .hub-right-list li em { font-size: 12px; }
-body.hub .hub-nav a { font-size: 12px; letter-spacing: .04em; text-transform: none; }
+body.hub :is(.hub-right-k, .hub-right-h) { font-size: 13px; line-height: 18px; }
+body.hub .hub-right-list li b { font-size: 13px; letter-spacing: .02em; text-transform: none; }
+body.hub .hub-right-list li em { font-size: 13px; }
+body.hub .hub-nav a { font-size: 13px; letter-spacing: .04em; text-transform: none; }
 body.hub .hub-dots i.on { width: 16px; }
 
 /* the detail card a tap opens: no glow pulse on the picked point */
 body.hub .hub-detail { box-shadow: inset 0 2px 0 var(--d-c, var(--hub-acc)), 0 8px 32px rgba(0, 0, 0, 0.5); }
-body.hub .hub-detail-k { font-size: 12px; line-height: 16px; letter-spacing: .02em; text-transform: none; }
-body.hub .hub-detail dt { font-size: 12px; letter-spacing: .02em; text-transform: none; }
+body.hub .hub-detail-k { font-size: 13px; line-height: 18px; letter-spacing: .02em; text-transform: none; }
+body.hub .hub-detail dt { font-size: 13px; letter-spacing: .02em; text-transform: none; }
 body.hub .hub-detail dd, body.hub .hub-detail-n { font-size: 13px; line-height: 18px; }
 body.hub .hub-sel.is-on { animation: none; box-shadow: 0 0 0 1px rgba(0, 0, 0, .5); }
 
 /* 3D labels: no glow halo, readable size */
-body.hub .hub-tag { font-size: 11px; letter-spacing: .04em; }
+body.hub .hub-tag { font-size: 13px; letter-spacing: .04em; }
 body.hub .hub-tag::before { box-shadow: none; }
 
 /* earnings chips / rates: no glow dots */
@@ -68,10 +68,75 @@ body.hub .er-chip b::before { box-shadow: none; }
 @media (max-width: 899px) {
   body.hub .hub-card { max-height: min(54vh, 54dvh); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
   body.hub .hub-card::-webkit-scrollbar { display: none; }
-  body.hub .hub-nav { position: sticky; bottom: 0; margin: 8px -16px 0; padding: 0 12px; background: var(--hub-glass); border-top: 1px solid var(--hub-hair); }
+  body.hub .hub-nav { position: sticky; bottom: 0; z-index: 5; margin: 8px -16px 0; padding: 0 12px; background: var(--hub-glass); border-top: 1px solid var(--hub-hair); }
   body.hub .hub-scout-t { -webkit-line-clamp: 1; }
 }
 @media (max-width: 899px) and (max-height: 700px) { body.hub .hub-card { max-height: 50vh; } }
 body.hub .hub-row { min-width: 0; }
 body.hub .hub-big { min-width: 0; flex: 0 1 auto; }
-body.hub .hub-big small { white-space: normal; max-width: 16ch; margin-left: auto; }
+body.hub .hub-big small { white-space: normal; max-width: 24ch; margin-left: auto; font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: 0; text-wrap: balance; }
+
+/* ---- team-1225 t-hubs-b: the folded sheet (a phone). First: how fresh, the hub's name and number, ONE sentence, the hub's own control, the
+   arrows. Everything else waits behind More (hubs.js fold()); an element with .hub-keep stays in view. The 3D view gets the room. */
+.hub-more { display: none; }
+body.hub .hub-nav { gap: 4px; }
+body.hub .hub-kick, body.hub .hub-scrub output, body.hub .hub-stats b, body.hub .hub-right { font-variant-numeric: tabular-nums; }
+body.hub .hub-one { margin-top: 8px; padding: 0; border: 0; background: none; font-size: 15px; line-height: 21px; letter-spacing: -.005em; text-wrap: pretty; }
+body.hub .hub-one b { color: var(--hub-acc-ink); }
+body.hub .hub-means { font-size: 14px; line-height: 20px; }
+body.hub :is(.hub-fresh, .hub-right) { min-height: 26px; }
+body.hub .hub-stats span { letter-spacing: 0; }
+/* the slider: a thumb a finger can find */
+body.hub .hub-scrub { gap: 12px; }
+body.hub .hub-scrub label { gap: 0; }
+body.hub .hub-scrub input { -webkit-appearance: none; appearance: none; height: 44px; margin: 0; cursor: pointer; touch-action: none; }
+body.hub .hub-scrub input::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: var(--hub-hair2); }
+body.hub .hub-scrub input::-moz-range-track { height: 4px; border-radius: 2px; background: var(--hub-hair2); }
+body.hub .hub-scrub input::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -12px; border-radius: 50%; border: 0; background: var(--hub-ink); box-shadow: 0 1px 6px rgba(0, 0, 0, .5); }
+body.hub .hub-scrub input::-moz-range-thumb { width: 28px; height: 28px; border-radius: 50%; border: 0; background: var(--hub-ink); }
+body.hub .hub-scrub input:focus-visible { outline: 2px solid var(--hub-acc); outline-offset: -8px; border-radius: 22px; }
+body.hub .hub-scrub-b { transition: transform .12s ease-out; }
+body.hub .hub-scrub-b:active, body.hub .hub-back:active, body.hub .hub-nav a:active { transform: scale(.96); }
+
+@media (max-width: 899px) {
+  body.hub .hub-more { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 88px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 22px;
+    background: transparent; color: var(--hub-ink); font: 600 14px/1 "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .12s ease-out; }
+  body.hub .hub-more:active { transform: scale(.96); }
+  body.hub .hub-more:focus-visible { outline: 2px solid var(--hub-acc); outline-offset: -2px; }
+  body.hub .hub-more svg { width: 16px; height: 16px; transition: transform .24s cubic-bezier(.2, .8, .2, 1); }
+  body.hub .hub-more[aria-expanded="true"] svg { transform: rotate(180deg); }
+  body.has-fold .hub-dots { display: none; }                   /* 'Hub 6 / 10' in the top bar says where you are */
+  body.has-fold .hub-nav { margin-top: 4px; }
+  body.has-fold .hub-nav a { flex: 1 1 0; min-width: 0; white-space: nowrap; }
+  body.has-fold .hub-nav a:last-child { justify-content: flex-end; }
+  body.has-fold .hub-card { padding-top: 14px; scroll-behavior: auto; }
+  body.has-fold .hub-card:not(.is-open) > :not(.hub-strip, .hub-row, .hub-one, .hub-scrub, .hub-keep, .hub-nav) { display: none !important; }
+  body.has-fold .hub-card:not(.is-open) .hub-means { display: none; }
+  body.has-fold .hub-card:not(.is-open) { overflow: hidden auto; }
+  body.has-fold .hub-card.is-open { max-height: min(68vh, 68dvh); }
+  body.has-fold .hub-card.is-open .hub-means { display: block; }
+  body.sheet-open .hub-tags { visibility: hidden; }            /* reading: the 3D view keeps its shape, not its labels */
+  body.has-fold .hub-nav { background: #0A0C10; }
+  :where(:root[data-theme="light"]) body.has-fold .hub-nav { background: #FFFFFF; }
+  /* opened: every folded line is whole (one tap, not two) */
+  body.has-fold.has-one .hub-card.is-open .hub-cap, body.has-fold.hub-rates .hub-card.is-open .rt-red:not(:empty) { display: block !important; }
+  body.has-fold .hub-kick { margin-top: 12px; }
+  /* the Scout's find moves inside the sheet */
+  body.hub .hub-card a.hub-scout { position: relative; top: auto; left: auto; transform: none; width: auto; max-width: none; margin-top: 16px; min-height: 44px; }
+  body.hub .hub-card a.hub-scout:active { transform: scale(.99); }
+  body.hub .hub-card .hub-scout-t { -webkit-line-clamp: 3; }
+  body.has-fold .hub-hint, body.has-fold.has-scout .hub-hint { top: calc(env(safe-area-inset-top, 0px) + 64px); }
+  body.has-fold .hub-detail { top: calc(env(safe-area-inset-top, 0px) + 64px); left: 12px; right: 12px; width: auto; }
+}
+@media (prefers-reduced-motion: reduce) { body.hub .hub-more svg { transition: none; } }
+@media (max-width: 899px) { body.has-fold .hub-card:not(.is-open) .hub-right span { display: none; } }   /* 'last 7 days' waits behind More: one line of chips */
+@media (max-width: 899px) { body.has-fold :is(.hub-fresh, .hub-right) { font-family: Inter, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; letter-spacing: 0; } }   /* both chips on one line at 390 */
+@media (min-width: 900px) { body.hub .hub-card { max-height: calc(100vh / var(--hz, 1) - 104px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; } }   /* a long sheet scrolls, it never climbs under the top bar */
+@media (min-width: 1600px) and (min-height: 900px) { body.hub { --hz: 1.3; } }
+.hub-still { position: fixed; z-index: 1; left: 0; top: 60px; width: 100%; height: 56vh; object-fit: contain; pointer-events: none; }   /* no 3D on this device: the hub's still picture */
+@media (min-width: 900px) { .hub-still { left: 40%; top: 10vh; width: 56%; height: 80vh; } }
+.hub-nogl #hubGl { display: none; }
+body.hub-nogl .hub-fallback { background: none; align-items: flex-start; padding-top: 84px; font-size: 13px; letter-spacing: 0; text-transform: none; }
+.hub-scrub-b[hidden] { display: none; }
+body.hub .hub-right { position: relative; }
+body.hub .hub-right::after { content: ""; position: absolute; inset: -9px 0; }   /* a 44 px tap on a 26 px chip */

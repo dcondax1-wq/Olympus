@@ -11,21 +11,21 @@ h1, h2, h3, h4, p, ul { margin: 0; }
 .po-top { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; margin: 2px 0 10px; }
 .po-top h1 { flex: 1 1 auto; font-size: 22px; color: #eef0f3; font-weight: 600; letter-spacing: -.01em; text-shadow: none; }
 .po-back { display: inline-flex; align-items: center; justify-content: center; min-width: 52px; min-height: 44px; padding: 0 10px; border-radius: 12px; color: var(--ink); text-decoration: none; border: 1px solid var(--line); background: var(--card); font-weight: 600; }
-.po-chip { display: inline-flex; align-items: center; min-height: 28px; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; border: 1px solid var(--line2); background: var(--card); color: var(--gold); }
+.po-chip { display: inline-flex; align-items: center; min-height: 28px; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; border: 1px solid var(--line2); background: var(--card); color: var(--gold); }
 .po-chip[data-level="ok"] { color: var(--mint); border-color: var(--mint); }
-.po-h { font-size: 12px; font-weight: 600; color: #8c9199; margin: 18px 2px 6px; letter-spacing: .2em; text-transform: uppercase; }
+.po-h { font-size: 13px; font-weight: 600; color: #8c9199; margin: 18px 2px 6px; letter-spacing: .2em; text-transform: uppercase; }
 .po-hero, .po-card { position: relative; margin: 10px 0; padding: 14px; border-radius: 18px; background: linear-gradient(180deg, #181b1f, var(--card)); border: 1px solid var(--line);
   box-shadow: 0 0 0 1px rgba(0, 0, 0, .08) inset, 0 10px 30px rgba(0, 0, 0, .55), 0 0 26px rgba(0, 0, 0, .14); }
 .po-hero { border-color: var(--line2); box-shadow: 0 0 30px rgba(0, 0, 0, .3), 0 10px 30px rgba(0, 0, 0, .55); }
 .po-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .po-head h3 { font-size: 18px; color: var(--ink); }
-.po-pill { font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line2); color: var(--dim); white-space: nowrap; }
+.po-pill { font-size: 13px; font-weight: 800; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line2); color: var(--dim); white-space: nowrap; }
 .po-pill.ok { color: #000; background: var(--mint); border-color: var(--mint); box-shadow: none; }
 .po-pill.warn { color: var(--gold); border-color: var(--gold); } .po-pill.bad { color: var(--red); border-color: var(--red); } .po-pill.wait { color: var(--gold); }
-.po-sub { font-size: 12px; color: var(--dim); margin-top: 4px; } .po-sub.warn { color: var(--gold); }
-.po-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
+.po-sub { font-size: 13px; color: var(--dim); margin-top: 4px; } .po-sub.warn { color: var(--gold); }
+.po-stats { display: grid; grid-template-columns: 1fr 1fr 1.5fr; gap: 6px; margin-top: 10px; }
 .po-st { padding: 6px 8px; border-radius: 10px; background: #0f1012; border: 1px solid var(--line); display: flex; flex-direction: column; min-width: 0; }
-.po-st span { font-size: 12px; color: var(--dim); } .po-st b { font-size: 15px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.po-st span { font-size: 13px; color: var(--dim); } .po-st b { font-size: 15px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .po-bar { margin-top: 12px; height: 12px; border-radius: 999px; background: #0f1012; border: 1px solid var(--line2); overflow: hidden; }
 .po-bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--glow), var(--gold)); box-shadow: none; }
 .po-barl { font-size: 13px; color: var(--ink); margin-top: 4px; }
@@ -34,6 +34,6 @@ h1, h2, h3, h4, p, ul { margin: 0; }
 .po-hist { margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--line2); }
 .po-hist h4 { font-size: 14px; color: #eef0f3; }
 .po-hrow { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; min-height: 32px; font-size: 13px; }
-.po-foot { font-size: 12px; color: var(--dim); margin: 16px 2px; }
+.po-foot { font-size: 13px; color: var(--dim); margin: 16px 2px; }
 @media (min-width: 900px) { .po-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .po-back:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }

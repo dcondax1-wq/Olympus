@@ -27,7 +27,7 @@
     });
   }
 
-  function row(a) {
+  function row(a, off) {
     var li = el('li', 'tdc-a ' + a.state + ' ' + a.level); li.setAttribute('data-acct', a.id); li.setAttribute('data-level', a.level); li.setAttribute('data-state', a.state);
     var top = el('div', 'tdc-at');
     var dot = el('i', 'tdc-dot ' + a.state); dot.setAttribute('aria-hidden', 'true'); top.appendChild(dot);
@@ -42,7 +42,7 @@
     fill.style.setProperty('--v', still || S.drawn ? String(v) : '0'); head.style.setProperty('--v', still || S.drawn ? String(v) : '0');
     bar.appendChild(fill); bar.appendChild(head); li.appendChild(bar);
     if (!still && !S.drawn) requestAnimationFrame(function () { requestAnimationFrame(function () { fill.style.setProperty('--v', String(v)); head.style.setProperty('--v', String(v)); }); });
-    li.appendChild(el('p', 'tdc-room' + (a.room == null ? ' wait' : ''), a.roomText + (a.nt ? ' · NinjaTrader' : '') + (a.state === 'unarmed' && a.nar ? ' · ' + a.nar : '')));
+    if (!(off && a.room == null)) li.appendChild(el('p', 'tdc-room' + (a.room == null ? ' wait' : ''), a.roomText + (a.nt ? ' · NinjaTrader' : '') + (a.state === 'unarmed' && a.nar ? ' · ' + a.nar : '')));
     return li;
   }
   function mline(label, text, cls) { var p = el('p', 'tdc-m ' + (cls || '')); p.appendChild(el('b', null, label)); p.appendChild(el('span', null, ' ' + text)); return p; }
@@ -62,17 +62,19 @@
     if (ch) { try { localStorage.setItem(MEMO_KEY, JSON.stringify(m)); } catch (e) { /* private mode */ } }
   }
   function draw() {
-    var v = C.build({ lite: S.lite, ix: S.ix, hubs: S.hubs, M: window.MarketCore || null, now: nowS(), memo: memoGet() });
+    var L = !FX && window.NQ_REAL ? window.NQ_REAL.of(S.lite) : S.lite;   // nqreal.js: never a stopped bot's paper money
+    var v = C.build({ lite: L, ix: S.ix, hubs: S.hubs, M: window.MarketCore || null, now: nowS(), memo: memoGet() });
     memoKeep(v);
     box.textContent = '';
     box.hidden = false;
     box.setAttribute('data-todo', v.todo.lvl);
     var h = el('div', 'tdc-h'); var h2 = el('h2', null, 'Today'); h2.id = 'tdcH'; h.appendChild(h2);
-    var age = el('span', 'tdc-age ' + (!v.report.t || v.report.stale ? 'bad' : 'ok'), v.report.t ? 'PC ' + (v.report.ageText === 'just now' ? 'just now' : v.report.ageText + ' ago') : 'no PC report');
+    var age = el('span', 'tdc-age ' + (!v.report.t || v.report.stale ? 'bad' : 'ok'), !FX && window.NQ_REAL && window.NQ_REAL.last ? 'last report ' + window.NQ_REAL.date(window.NQ_REAL.last) : v.report.t ? 'PC ' + (v.report.ageText === 'just now' ? 'just now' : v.report.ageText + ' ago') : 'no PC report');
     age.id = 'tdcAge'; h.appendChild(age); box.appendChild(h);
 
     // (4) what to do: first, so it is the first thing read
-    var td = v.todo;
+    var td = v.todo, off = !FX && window.NQ_REST && (!v.report.t || v.report.stale) && window.NQ_REST.now().back;   // the PC is off on purpose: nothing on this card "waits" for it
+    if (!FX && window.NQ_REST) { td = window.NQ_REST.todo(td, !!v.report.t && !v.report.stale, S.lite); box.setAttribute('data-todo', td.lvl); }   // nqrest.js: PC off on purpose / bots paused = nothing to fix
     // polish 2026-12-10: the red order-problem banner (prcore.js) already says it: do not repeat it here
     try {
       if (window.NQ_PR && S.lite && window.NQ_PR.opBanner(S.lite, nowS()) && td.all && td.all.some(function (x) { return /^Order problem on /.test(x.text); })) {
@@ -95,8 +97,8 @@
     // (1) the accounts
     if (v.accounts.length) {
       var ul = el('ul', 'tdc-accts'); ul.id = 'tdcAccts'; ul.setAttribute('aria-label', 'Each account: armed, $ to pass or payout, room left');
-      v.accounts.forEach(function (a) { ul.appendChild(row(a)); }); box.appendChild(ul);
-    } else box.appendChild(el('p', 'tdc-m', S.lite ? 'The PC report has no account lines yet.' : 'Waiting for the PC report...'));
+      v.accounts.forEach(function (a) { ul.appendChild(row(a, off)); }); box.appendChild(ul);
+    } else if (!off) box.appendChild(el('p', 'tdc-m', S.lite ? 'The PC report has no account lines yet.' : 'Waiting for the PC report...'));
 
     // (2) the next entry windows
     if (v.windowText) { var w = mline('Entries', v.windowText, 'tdc-win' + (v.windows.some(function (x) { return x.open; }) ? ' open' : '')); w.id = 'tdcWin'; box.appendChild(w); }
@@ -107,20 +109,23 @@
     else {
       if (mk.range) mb.appendChild(mline('Range', mk.range.text + ' = ' + mk.range.usd + ' · ' + mk.range.what));
       if (mk.levels.length) mb.appendChild(mline('Likely taken', mk.levels.map(function (x) { return x.name + (x.price ? ' ' + x.price : '') + ' ' + x.pText; }).join(' · ')));
-      if (mk.news) mb.appendChild(mline('News', mk.news.name + ' ' + mk.news.time + ' (' + mk.news.inText + ')' + (mk.news.band ? ': moves ' + mk.news.band + ' (' + mk.news.bandUsd + ')' : '')));
+      if (mk.news) mb.appendChild(mline('News', mk.news.name + ', ' + new Date(mk.news.t * 1000).toLocaleDateString('en-US', { timeZone: 'America/New_York', weekday: 'short', month: 'short', day: 'numeric' }).replace(',', '') + ', ' + mk.news.time + (mk.news.just || mk.news.t - nowS() < 86400 ? ' (' + mk.news.inText + ')' : '') + (mk.news.band ? ': moves ' + mk.news.band + ' (' + mk.news.bandUsd + ')' : '')));
       mb.appendChild(el('p', 'tdc-honest', mk.honest));
     }
     box.appendChild(mb);
     var go = el('a', 'tdc-go', 'Market Brain ›'); go.href = 'market.html'; box.appendChild(go);
-    S.drawn = true;
+    S.drawn = true; if (v.market.ok || Date.now() - T0 > 4000) box.style.minHeight = '0';   // the held space goes once the card is in
     if (window.Motion3D) { try { window.Motion3D.today(box); } catch (e) { /* the card stays as drawn */ } }   // day-olymp3d: 3D numbers, glass, tilt
   }
 
   if (FX) { S.lite = FX.lite || null; S.ix = FX.ix || null; S.hubs = FX.hubs || null; draw(); if (!FX.ix && !FX.hubs && FX.fetchHubs) loadHubs(); return; }
   var F = window.NQ_FEED;
   if (F) { try { S.lite = F.cached() || null; F.on(function (lite) { S.lite = lite; draw(); }); } catch (e) { /* no feed */ } }
+  addEventListener('nq:rest', function () { if (S.drawn) draw(); });
+  addEventListener('nq:real', draw);
   addEventListener('nq-feed', function () { if (window.NQ_FEED) { try { S.lite = window.NQ_FEED.cached() || S.lite; draw(); } catch (e) { /* keep */ } } });
   draw();
   loadHubs();
+  setTimeout(function () { if (S.drawn) box.style.minHeight = '0'; }, 4500);
   setInterval(function () { if (document.hidden) return; if (Date.now() - S.hubsAt > HUB_MS) loadHubs(); draw(); }, TICK_MS);
 })();

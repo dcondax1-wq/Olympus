@@ -6,10 +6,14 @@
  * day-1220-hubs-terrain (owner 12-20 "make each one look better with more information"): the sky follows the trading session (Asia,
  * London, New York, closed: its own horizon colour, a soft sun / moon and the key light), the expected-range corridor on the front ridge
  * (nq/hubs/terrain.json band: price x VXN / 100 / sqrt(252) from the VXN close the evening before), flags for the overnight high / low
- * and the opening range (9:30 -> 10:00 AM ET), and the weekday-norms strip in the sheet (terrain.json norms, NQ futures bars). */
-import { boot, json, maybe, put, H, THREE } from './hubs.js?v=7';
+ * and the opening range (9:30 -> 10:00 AM ET), and the weekday-norms strip in the sheet (terrain.json norms, NQ futures bars).
+ * team wave 12-25 (t-hubs-a): a real mountain range. Eroded slopes under each crest (the crest itself stays the exact closes), the key light's
+ * own shadows and the sky's occlusion worked out once from the height field, snow on what faces up, mist in the valleys. The key levels are
+ * snow lines on the rock in place of glass planes; the camera stands across the range so the newest session reads left to right. */
+import { boot, json, maybe, put, H, THREE } from './hubs.js?v=8';
+import { GLSL, NOISE, noiseTile, polish, lines, segs, filmed, sheet, labelsOn } from './filmkit.js?v=2';
 
-const WX = 150, GAP = 26, SIG = 9, F = 3, RISE = 58;
+const WX = 150, GAP = 46, SIG = 17, F = 6, RISE = 64;
 const SIDE = { buy: '#5EE6D0', sell: '#FF7A8C', mid: '#EAF0F4' };
 const KEEP = ['pdh', 'vah', 'poc', 'val', 'pdl'];
 
@@ -37,8 +41,9 @@ export function sessionAt(ms, days) {
   return { k: 'ny', p: (x - 570) / 450, hm: e.hm, note: st === 'short' ? 'short day' : '' };
 }
 
+const DAYF = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' });          // made once: one per bar froze the page for half a second
 function etDay(t) {
-  const p = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date(t * 1000));
+  const p = DAYF.formatToParts(new Date(t * 1000));
   const g = (k) => (p.find((x) => x.type === k) || {}).value;
   return g('year') + '-' + g('month') + '-' + g('day');
 }
@@ -93,12 +98,20 @@ export function sheetExtras(tv, ses) {
   box.hidden = false;
 }
 
+/* the same sessions as light on snow (linear values: film() turns them into screen colour): a blue night, a rose dawn, clear day, moonlight */
+const LIGHT = {
+  asia: { top: [0.0006, 0.0014, 0.005], hor: [0.006, 0.017, 0.042], key: [0.42, 0.62, 1.05] },
+  london: { top: [0.0012, 0.0024, 0.009], hor: [0.030, 0.014, 0.019], key: [1.25, 0.74, 0.62] },
+  ny: { top: [0.001, 0.004, 0.012], hor: [0.012, 0.026, 0.046], key: [1.02, 0.99, 0.94] },
+  closed: { top: [0.0005, 0.0009, 0.0026], hor: [0.0045, 0.0085, 0.017], key: [0.50, 0.62, 0.86] },
+};
+const AOX = [1, 0.5, -0.5, -1, -0.5, 0.5], AOZ = [0, 0.87, 0.87, 0, -0.87, -0.87];
 const hub = {
   id: 'terrain', still: 9, clear: 0x020203,
-  bloom: { strength: 0.85, radius: 0.5, threshold: 0.42 },
-  orbit: { yaw: 0.98, pitch: 0.52, dist: 240, minPitch: 0.12, maxPitch: 1.2, drift: 0.14 },
+  bloom: { strength: 0.42, radius: 0.5, threshold: 0.86 },
+  orbit: { yaw: 0.46, pitch: 0.44, dist: 330, minPitch: 0.12, maxPitch: 1.2, drift: 0.08 },
   scout: { match: /^NQ WEEK/, prefer: /This week NQ|weekday/i },
-  one({ d, tv }) {                                              // day-1219-hubplus: today in one line, from the sessions on the page
+  full({ d, tv }) {                                              // day-1219-hubplus: today in one line, from the sessions on the page
     const S = d.sessions || [], a = S[S.length - 1], b = S[S.length - 2]; if (!a) return '';
     const rg = a.h - a.l, prev = S.slice(-21, -1), avg = prev.reduce((x, q) => x + (q.h - q.l), 0) / Math.max(1, prev.length);
     const ch = b ? a.c - b.c : a.c - a.o, pct = b ? (100 * ch) / b.c : 0, at = (a.c - a.l) / Math.max(1, rg);
@@ -107,6 +120,12 @@ const hub = {
     return H.md(a.d) + ': NQ ' + (ch >= 0 ? '+' : '−') + H.int(Math.abs(ch)) + ' pts (' + (pct >= 0 ? '+' : '−') + Math.abs(pct).toFixed(1) + '%) to ' + H.int(a.c)
       + ', a ' + H.int(rg) + '-pt day, ' + (rg / Math.max(1, avg)).toFixed(1) + 'x its ' + prev.length + '-day normal'
       + (wk ? ' and ' + (rg / wk.med).toFixed(1) + 'x a usual ' + wk.name + ' this year' : '') + '; closed ' + (at > 0.8 ? 'near the high.' : at < 0.2 ? 'near the low.' : 'mid-range.');
+  },
+  one(data) {                                                   // 12-25: one plain sentence; the longer line stays in 'More'
+    sheet(hub.full(data));
+    const S = data.d.sessions || [], a = S[S.length - 1], b = S[S.length - 2]; if (!a) return '';
+    const ch = b ? a.c - b.c : a.c - a.o, at = (a.c - a.l) / Math.max(1, a.h - a.l);
+    return 'NQ ' + (ch >= 0 ? 'rose ' : 'fell ') + H.int(Math.abs(ch)) + ' points on ' + H.md(a.d) + ' and closed ' + (at > 0.8 ? 'near its high.' : at < 0.2 ? 'near its low.' : 'in the middle of its range.');
   },
   async data() {
     const [d, tv] = await Promise.all([json('../../nq/dataroom.json'), maybe('../../nq/hubs/terrain.json')]);
@@ -154,95 +173,126 @@ const hub = {
       const k = (tt - t[j]) / Math.max(1, t[j + 1] - t[j]); return s.c[j] + (s.c[j + 1] - s.c[j]) * H.clamp(k, 0, 1);
     };
 
-    /* sky: dark at the top, the session's own band at the horizon and its soft sun / moon (day-1220: follows the trading session) */
+    /* sky: the session's own light at the horizon, stars above it when it is dark */
     const SK = { uTop: { value: new THREE.Vector3() }, uHor: { value: new THREE.Vector3() }, uSunD: { value: new THREE.Vector3(0, 0.1, -1) }, uSunC: { value: new THREE.Vector3() } };
-    const sky = new THREE.Mesh(new THREE.SphereGeometry(1400, 48, 24), new THREE.ShaderMaterial({
-      side: THREE.BackSide, depthWrite: false, uniforms: SK,
-      vertexShader: 'varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-      fragmentShader: `uniform vec3 uTop; uniform vec3 uHor; uniform vec3 uSunD; uniform vec3 uSunC; varying vec3 vD;
-        void main(){ vec3 d = normalize(vD); float y = d.y;
-          vec3 c = mix(uHor, uTop, pow(clamp(y*2.2+0.08,0.0,1.0), 0.55));
-          float s = max(dot(d, normalize(uSunD)), 0.0);
-          c += uSunC * (smoothstep(0.99955, 0.99975, s) * 1.5 + pow(s, 60.0) * 0.28 + pow(s, 7.0) * 0.07);
-          c *= smoothstep(-0.25, 0.02, y); gl_FragColor = vec4(c,1.0); }`,
-    }));
-    scene.add(sky);
     const LC = new THREE.Vector3(1.0, 0.56, 0.26), FOG = new THREE.Vector3(0.07, 0.035, 0.016);
+    const SKYFN = `uniform vec3 uTop; uniform vec3 uHor; uniform vec3 uSunC;
+        vec3 skyCol(vec3 d){ float y = d.y, g = pow(max(dot(normalize(vec3(d.x, 0., d.z) + 1e-4), normalize(vec3(-.55, 0., -.83))), 0.), 3.);
+          vec3 c = mix(uHor * (1.1 + 1.2 * g), uTop, pow(clamp(y * 2.4 + .02, 0., 1.), .55)); return c + uSunC * g * .02 * exp(-max(y, 0.) * 9.); }
+        /* the mist lies round the range and thins out to the dark, so the picture has an edge */
+        vec3 airAt(vec3 V, vec2 p){ return skyCol(normalize(vec3(V.x, .02, V.z))) * (.16 + .84 * exp(-dot(p, p) / 15000.)); }`;
+    const sky = new THREE.Mesh(new THREE.SphereGeometry(1400, 48, 24), new THREE.ShaderMaterial({
+      side: THREE.BackSide, depthWrite: false, uniforms: { uTop: SK.uTop, uHor: SK.uHor, uSunC: SK.uSunC },
+      vertexShader: 'varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+      fragmentShader: GLSL + SKYFN + `varying vec3 vD;
+        void main(){ vec3 d = normalize(vD); vec3 c = skyCol(d);
+          vec2 q = vec2(atan(d.x, d.z) * 90., d.y * 110.); vec2 id = floor(q); float r = h21(id); vec2 o = fract(q) - .5 - (vec2(h21(id + 7.), h21(id + 13.)) - .5) * .7;
+          c += vec3(.7,.82,1.) * step(.93, r) * smoothstep(.09, .0, length(o)) * smoothstep(.06, .4, d.y) * (r - .92) * 9. * clamp(1. - uSunC.r * .9, 0., 1.);
+          gl_FragColor = vec4(film(c), 1.); }`,
+    }));
+    sky.renderOrder = 1; scene.add(sky);                       // drawn after the rock: hidden sky costs nothing
 
-    /* the terrain: a height field, ridge crests = the closes */
-    const NX = ctx.lite ? 180 : 260, NZ = ctx.lite ? 90 : 140, Z0 = GAP + 22, Z1 = -GAP - 26;
-    const geo = new THREE.PlaneGeometry(WX, Z0 - Z1, NX - 1, NZ - 1); geo.rotateX(-Math.PI / 2); geo.translate(0, 0, (Z0 + Z1) / 2);
-    const pos = geo.attributes.position, crest = ses.map((s) => { const a = new Float32Array(NX); for (let i = 0; i < NX; i++) a[i] = yOf(closeAt(s, i / (NX - 1))); return a; });
-    for (let v = 0; v < pos.count; v++) {
-      const ix = v % NX, z = pos.getZ(v);
-      let y = 0;
-      for (let s = 0; s < ses.length; s++) { const dz = z - zOf(s), g = Math.exp(-(dz * dz) / (2 * SIG * SIG)); y = Math.max(y, crest[s][ix] * g); }
-      const ex = Math.min(1, (WX / 2 - Math.abs(pos.getX(v))) / 6);   // the field rounds off at its ends
-      pos.setY(v, y * (0.35 + 0.65 * H.clamp(ex, 0, 1)));
-    }
-    geo.computeVertexNormals();
+    /* the range: a height field. A crest is the exact close at that minute; the slope under it is worn into spurs and gullies (seeded noise
+       that is zero at the crest, so the rock never says a price that was not there) */
+    const GX = ctx.lite ? 256 : 420, GZ = ctx.lite ? 176 : 288, X0 = -WX / 2 - 60, X1 = WX / 2 + 60, Z0 = GAP + 62, Z1 = -GAP - 62;
+    const perm = (() => { const r = H.rng(1225), a = new Float32Array(65536); for (let i = 0; i < 65536; i++) a[i] = r(); return a; })();
+    const vn = (x, y) => { const i = Math.floor(x), j = Math.floor(y); let u = x - i, v = y - j; u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v);
+      const P = (a, b) => perm[((b & 255) << 8) | (a & 255)], a0 = P(i, j), a1 = P(i + 1, j), b0 = P(i, j + 1), b1 = P(i + 1, j + 1); return a0 + (a1 - a0) * u + (b0 - a0) * v + (a0 - a1 - b0 + b1) * u * v; };
+    const ridged = (x, y) => { let a = 0.55, s = 0; for (let o = 0; o < 4; o++) { const n = 1 - Math.abs(2 * vn(x, y) - 1); s += a * n * n; x = x * 2.07 + 11.3; y = y * 2.07 + 5.1; a *= 0.48; } return s; };
+    const HT = new Float32Array(GX * GZ), dx = (X1 - X0) / (GX - 1), dz = (Z1 - Z0) / (GZ - 1);
+    const crest = ses.map((s) => { const a = new Float32Array(GX); for (let i = 0; i < GX; i++) { const x = X0 + i * dx, out = Math.max(0, Math.abs(x) - WX / 2);
+      a[i] = yOf(closeAt(s, H.clamp(x / WX + 0.5, 0, 1))) * Math.exp(-Math.pow(out / 26, 1.6)); } return a; });
+    for (let j = 0; j < GZ; j++) { const z = Z0 + j * dz; for (let i = 0; i < GX; i++) {
+      const x = X0 + i * dx, rn = ridged(x * 0.045, z * 0.03 + 4), base = 2.2 + 3.2 * rn; let y = base;
+      for (let s = 0; s < ses.length; s++) {
+        const q = Math.abs(z - zOf(s)), e = 1 - Math.exp(-(q * q) / 14), sp = ridged(x * 0.075 + s * 31, z * 0.022 + s * 7);
+        const w = SIG * (0.8 + 0.75 * sp), g = Math.exp(-Math.pow(q / w, 1.25)), hh = crest[s][i] * g * (1 - 0.30 * e * (1 - ridged(x * 0.16 + s * 9, z * 0.11))) ;
+        y = Math.max(y, hh + base * e * 0.35);
+      }
+      HT[j * GX + i] = y;
+    } }
+    /* light, once: the key's shadow (a march toward it) and how much sky each point sees; R shadow, G sky, BA the slope */
+    const LK = new THREE.Vector3(-0.72, 0.40, 0.36).normalize(), bake = new Uint8Array(GX * GZ * 4);
+    { const lh = Math.hypot(LK.x, LK.z), sx = LK.x / lh / dx, sz = LK.z / lh / dz, sy = LK.y / lh, at = (a, b) => HT[H.clamp(b | 0, 0, GZ - 1) * GX + H.clamp(a | 0, 0, GX - 1)];
+      for (let j = 0; j < GZ; j++) for (let i = 0; i < GX; i++) {
+        const k = j * GX + i, h0 = HT[k]; let sh = 1;
+        for (let m = 1, t = 1.1; m < 22; m++, t *= 1.2) { const d = at(i + sx * t + 0.5, j + sz * t + 0.5) - (h0 + sy * t + 0.2); if (d > 0) { sh = Math.min(sh, 1 - (d * 5) / (1 + t * 0.25)); if (sh <= 0) { sh = 0; break; } } }
+        let oc = 0; for (let m = 0; m < 6; m++) { const c = AOX[m], q = AOZ[m]; for (const r of [3, 8]) oc += Math.max(0, Math.min(1.4, (at(i + c * r, j + q * r) - h0) / (r * 0.7))); }
+        const ax = (at(i + 1, j) - at(i - 1, j)) / (2 * dx), az = (at(i, j + 1) - at(i, j - 1)) / (2 * dz);
+        bake[4 * k] = 255 * sh; bake[4 * k + 1] = 255 / (1 + oc * 0.32); bake[4 * k + 2] = 127.5 + 127.5 * H.clamp(ax / 6, -1, 1); bake[4 * k + 3] = 127.5 + 127.5 * H.clamp(az / 6, -1, 1);
+      } }
+    const bakeT = new THREE.DataTexture(bake, GX, GZ, THREE.RGBAFormat); bakeT.magFilter = THREE.LinearFilter; bakeT.minFilter = THREE.LinearFilter; bakeT.needsUpdate = true;
+    /* the mesh keeps every row near a crest (the price line is exact) and every third row on the slopes, where the baked light carries the detail */
+    const ZR = []; for (let j = 0; j < GZ; j++) if (j % 3 === 0 || j === GZ - 1 || ses.some((s, si) => Math.abs(Z0 + j * dz - zOf(si)) < 5)) ZR.push(j);
+    const nz = ZR.length, geo = new THREE.BufferGeometry(), gp = new Float32Array(GX * nz * 3), gi = new Uint32Array((GX - 1) * (nz - 1) * 6);
+    for (let r = 0, q = 0; r < nz; r++) for (let i = 0; i < GX; i++) { const k = r * GX + i, j = ZR[r]; gp[3 * k] = X0 + i * dx; gp[3 * k + 1] = HT[j * GX + i]; gp[3 * k + 2] = Z0 + j * dz;
+      if (i < GX - 1 && r < nz - 1) { gi[q++] = k; gi[q++] = k + 1; gi[q++] = k + GX; gi[q++] = k + 1; gi[q++] = k + GX + 1; gi[q++] = k + GX; } }
+    geo.setAttribute('position', new THREE.BufferAttribute(gp, 3)); geo.setIndex(new THREE.BufferAttribute(gi, 1));
+    const lv = (d.levels || []).filter((x) => KEEP.includes(x.k)), lvY = new Float32Array(5).fill(-99), lvC = [...Array(5)].map(() => new THREE.Vector3());
+    lv.slice(0, 5).forEach((L, i) => { lvY[i] = yOf(L.px); const c = new THREE.Color(SIDE[L.side] || SIDE.mid); lvC[i].set(c.r * c.r, c.g * c.g, c.b * c.b); });
     const tMat = new THREE.ShaderMaterial({
-      extensions: { derivatives: true },
-      uniforms: { uKey: { value: new THREE.Vector3(-0.55, 0.42, -0.72).normalize() }, uPmin: { value: pmin }, uK: { value: K }, uF: { value: F }, uRise: { value: 0 },
-        uTr: { value: new THREE.Vector3() }, uTrA: { value: 0 }, uLc: { value: LC }, uFog: { value: FOG } },   // day-1219 tracer; day-1220 session light
-      vertexShader: `uniform float uRise; varying vec3 vW; varying vec3 vN; varying float vY;
-        void main(){ vec3 p = position; vY = p.y; p.y *= uRise; vec4 w = modelMatrix * vec4(p,1.0); vW = w.xyz; vN = normalize(mat3(modelMatrix) * normal);
-          gl_Position = projectionMatrix * viewMatrix * w; }`,
-      fragmentShader: `uniform vec3 uKey; uniform float uPmin; uniform float uK; uniform float uF; uniform float uRise; uniform vec3 uTr; uniform float uTrA; uniform vec3 uLc; uniform vec3 uFog; varying vec3 vW; varying vec3 vN; varying float vY;
-        float grid(float v){ float f = abs(fract(v - 0.5) - 0.5) / max(fwidth(v), 1e-4); return 1.0 - min(f, 1.0); }
-        void main(){
-          vec3 n = normalize(vN); vec3 V = normalize(cameraPosition - vW);
-          float h = clamp(vY / ${RISE.toFixed(1)}, 0.0, 1.0);
-          float dif = max(dot(n, uKey), 0.0); float hemi = 0.5 + 0.5 * n.y;
-          vec3 rock = mix(vec3(0.030,0.032,0.038), vec3(0.085,0.072,0.064), h);
-          vec3 col = rock * (0.55 + 0.6 * hemi) + uLc * dif * (0.07 + 0.32 * h);
-          float rim = pow(1.0 - max(dot(n, V), 0.0), 4.0); col += uLc * 1.08 * rim * 0.10 * (0.3 + h);
-          float pr = uPmin + (vY - uF) / uK; float on = smoothstep(0.6, 3.0, vY) * uRise;
-          col += vec3(1.0,0.66,0.36) * (grid(pr / 50.0) * 0.045 + grid(pr / 250.0) * 0.26) * on;
-          vec2 dq = vW.xz - uTr.xz; float pool = exp(-dot(dq, dq) / 90.0); float slice = exp(-pow((vW.x - uTr.x) * 0.9, 2.0)) * smoothstep(0.5, 4.0, vY);
-          col += vec3(1.0, 0.6, 0.28) * (pool * 1.1 + slice * 0.38) * uTrA * (0.35 + 0.65 * h);
-          float d = length(cameraPosition - vW); float fg = 1.0 - exp(-pow(d * 0.0023, 2.0));
-          col = mix(col, uFog, fg * 0.85);
-          gl_FragColor = vec4(col, 1.0);
+      uniforms: { uNt: { value: noiseTile(ctx.renderer) }, uKey: { value: LK }, uB: { value: bakeT }, uBox: { value: new THREE.Vector4(X0, Z0, X1 - X0, Z1 - Z0) }, uRise: { value: 0 }, uLv: { value: lvY }, uLvC: { value: lvC }, uLvA: { value: 0 }, uZ: { value: zOf(0) },
+        uTr: { value: new THREE.Vector3() }, uTrA: { value: 0 }, uLc: { value: LC }, uFog: { value: FOG }, uTop: SK.uTop, uHor: SK.uHor, uSunC: SK.uSunC },   // day-1219 tracer; day-1220 session light
+      /* the air (mist, haze, the picture's soft edge) changes slowly over the rock, so each corner of the mesh works it out, not each pixel */
+      vertexShader: GLSL.replace(/vec3 film[^\n]*\n/, '') + SKYFN + `uniform vec4 uBox; uniform float uRise; varying vec3 vW; varying float vY; varying vec4 vAir;
+        void main(){ vec3 p = position; vY = p.y; p.y *= uRise; vW = p; gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.);
+          vec3 d = p - cameraPosition; float dist = length(d), mist = exp(-max(p.y, 0.) * .085) * (.55 + .45 * fbm2(p.xz * .028)), fg = 1. - exp(-pow(dist * .0016, 2.2));
+          vec2 ed = min(p.xz - vec2(uBox.x, uBox.y + uBox.w), vec2(uBox.x + uBox.z, uBox.y) - p.xz); float rim = smoothstep(0., 34., min(ed.x, ed.y));
+          vAir = vec4(airAt(d / dist, p.xz), rim * (1. - clamp(mist * .72 + fg * .8, 0., .96))); }`,
+      fragmentShader: GLSL + NOISE + SKYFN + `uniform vec3 uKey; uniform sampler2D uB; uniform vec4 uBox; uniform float uRise; uniform float uLv[5]; uniform vec3 uLvC[5]; uniform float uLvA; uniform float uZ; uniform vec3 uTr; uniform float uTrA; uniform vec3 uLc; varying vec3 vW; varying float vY; varying vec4 vAir;
+        void main(){ if (vAir.a < .02) { gl_FragColor = vec4(film(vAir.rgb), 1.); return; }
+          vec4 b = texture2D(uB, (vW.xz - uBox.xy) / uBox.zw); vec2 sl = (b.ba * 2. - 1.) * 6. * uRise;
+          float dist = length(cameraPosition - vW), near = smoothstep(560., 200., dist);
+          vec2 q = vec2(vW.x + vY * .35, vW.z - vY * .2);                         /* rock grain: fine relief from noise, only up close */
+          vec4 gr = nt(q * 1.1); float g0 = gr.r * 1.6; vec2 gd = gr.gb * .34;
+          vec3 n = normalize(vec3(-sl.x - gd.x * 2.4 * near, 1., -sl.y - gd.y * 2.4 * near)), V = normalize(cameraPosition - vW);
+          float up = n.y, snow = smoothstep(.30, .62, up + (g0 - .75) * .30) * smoothstep(3., 16., vY);
+          float strata = .8 + .4 * nt(vec2(vY * 1.3, vW.x * .04)).r;
+          vec3 alb = mix(vec3(.050,.054,.062) * strata, vec3(.62,.68,.76), snow);
+          float dif = max(dot(n, uKey), 0.) * b.r;
+          vec3 amb = (uHor * 2.6 + uTop * 2. + vec3(.010,.014,.022)) * (.35 + .65 * up) * b.g * b.g;
+          vec3 col = alb * (uLc * dif * 2.7 + amb);
+          vec3 hv = normalize(uKey + V); col += uLc * snow * pow(max(dot(n, hv), 0.), 40.) * b.r * .35;                  /* snow glints toward the light */
+          col += uLc * pow(1. - max(dot(n, V), 0.), 4.) * .12 * b.r;
+          vec2 dq = vW.xz - uTr.xz; col += alb * vec3(.55,.8,1.) * uTrA * 3.2 * exp(-dot(dq, dq) / 60.);                  /* the walking light lights the rock */
+          float front = smoothstep(26., 18., abs(vW.z - uZ)), fw = max(fwidth(vY), 1e-3);
+          for (int i = 0; i < 5; i++) { float k = 1. - smoothstep(.6, 1.6, abs(vY - uLv[i]) / fw); col += uLvC[i] * k * front * uLvA * .8; }
+          col = mix(vAir.rgb, col, vAir.a);
+          gl_FragColor = vec4(film(col), 1.);
         }`,
     });
-    const terrain = new THREE.Mesh(geo, tMat); scene.add(terrain);
+    const terrain = new THREE.Mesh(geo, tMat); terrain.frustumCulled = false; scene.add(terrain);
+    const seaM = new THREE.Mesh(new THREE.CircleGeometry(1300, 64), new THREE.ShaderMaterial({ uniforms: { uTop: SK.uTop, uHor: SK.uHor, uSunC: SK.uSunC },
+      vertexShader: 'varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position,1.); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
+      fragmentShader: GLSL + SKYFN + 'varying vec3 vW; void main(){ vec3 V = normalize(vW - cameraPosition); gl_FragColor = vec4(film(airAt(V, vW.xz)), 1.); }' }));
+    seaM.rotation.x = -Math.PI / 2; seaM.position.y = 0.4; scene.add(seaM);
 
-    /* the crests: the real close path of each session, lit */
+    /* the crests: the real close path of each session, a line of light on the snow */
     const crests = ses.map((s, si) => {
       const n = s.t.length, a = new Float32Array(n * 3);
-      for (let i = 0; i < n; i++) { a[3 * i] = -WX / 2 + (s.t[i] / SPAN) * WX; a[3 * i + 1] = yOf(s.c[i]) + 0.25; a[3 * i + 2] = zOf(si); }
-      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(a, 3));
-      const m = new THREE.LineBasicMaterial({ color: si === 0 ? 0xdcf1ff : si === 1 ? 0xffa45c : 0xc0743a, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
-      const l = new THREE.Line(g, m); scene.add(l); return { l, m, a, n, si };
+      for (let i = 0; i < n; i++) { a[3 * i] = -WX / 2 + (s.t[i] / SPAN) * WX; a[3 * i + 1] = yOf(s.c[i]) + 0.35; a[3 * i + 2] = zOf(si); }
+      const l = lines(segs(a), new THREE.Color(si === 0 ? 0xe4f5ff : si === 1 ? 0x6f9dbd : 0x46667f), si === 0 ? 2.4 : 1.4, { solid: true }); l.mesh.renderOrder = 2; scene.add(l.mesh);
+      return { l, a, n, si };
     });
 
-    /* key levels: glass planes with a bright edge */
-    const lv = (d.levels || []).filter((x) => KEEP.includes(x.k)), planes = [], tags = [];
-    const zf = Z0 - 4, zb = Z1 + 4, xr = WX / 2 + 4;
-    for (const L of lv) {
-      const y = yOf(L.px), col = new THREE.Color(SIDE[L.side] || SIDE.mid);
-      const pm = new THREE.Mesh(new THREE.PlaneGeometry(WX + 8, zf - zb), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending }));
-      pm.rotation.x = -Math.PI / 2; pm.position.set(0, y, (zf + zb) / 2); scene.add(pm);
-      const eg = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-xr, y, zf), new THREE.Vector3(xr, y, zf), new THREE.Vector3(xr, y, zb)]);
-      const em = new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
-      scene.add(new THREE.Line(eg, em));
+    /* key levels: a coloured snow line at that price on the newest ridge (drawn in the rock), a label at its left end */
+    const planes = [], tags = [];
+    lv.forEach((L) => {
       const el = ctx.tag('<b>' + L.k.toUpperCase() + '</b> <i>' + H.pts(L.px) + '</i>', SIDE[L.side] || SIDE.mid);
-      const g = { el, p: new THREE.Vector3(-WX * 0.18, y, zf), hide: true }; tags.push(g);
-      planes.push({ pm, em, g });
-    }
+      const g = { el, p: new THREE.Vector3(-WX / 2 - 1, yOf(L.px), zOf(0)), hide: true }; tags.push(g); planes.push({ g });
+    });
 
     /* volume profile: 5 days of volume at each 5-point price, as glowing bars on the right */
     let vpm = null; const vmax = Math.max(1, ...vp.vol), nb = vp.vol.length;
     if (nb) {
-      vpm = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.88 }), nb);
+      vpm = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), polish({ color: 0xffffff, metal: 0, rough: 0.25, tint: 0x7fb8e6, emi: 0x1a4a6c, emiK: 0.5 }), nb);
       const c = new THREE.Color(), lo = new THREE.Color(0x0b141c), hi = new THREE.Color(0x2e86b8), top = new THREE.Color(0x9ad7ff);
       let poc = 0; for (let i = 1; i < nb; i++) if (vp.vol[i] > vp.vol[poc]) poc = i;
       for (let i = 0; i < nb; i++) { const k = vp.vol[i] / vmax; c.copy(lo).lerp(hi, Math.pow(k, 0.8)); if (i === poc) c.copy(top); vpm.setColorAt(i, c); }
       vpm.instanceColor.needsUpdate = true; scene.add(vpm);
       vpm.userData = { poc };
     }
-    const VX = -WX / 2 - 9, VZ = Z1 + 2, VL = 40, m4 = new THREE.Matrix4(), qd = new THREE.Quaternion(), sc = new THREE.Vector3(), ps = new THREE.Vector3();
+    const VX = -WX / 2 - 12, VZ = -GAP - 18, VL = 40, m4 = new THREE.Matrix4(), qd = new THREE.Quaternion(), sc = new THREE.Vector3(), ps = new THREE.Vector3();
     const vpGrow = (k) => {
       if (!vpm) return;
       for (let i = 0; i < nb; i++) {
@@ -256,7 +306,7 @@ const hub = {
 
     /* the focal point: the last close, a beam of light at the end of the front ridge */
     const s0 = crests[0], lx = s0.a[3 * (s0.n - 1)], ly = s0.a[3 * (s0.n - 1) + 1], lz = s0.a[3 * (s0.n - 1) + 2];
-    const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 90, 10, 1, true), new THREE.ShaderMaterial({
+    const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 90, 10, 1, true), new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uA: { value: 0 } },
       vertexShader: 'varying float vY; void main(){ vY = position.y / 90.0 + 0.5; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
       fragmentShader: 'uniform float uA; varying float vY; void main(){ float a = pow(1.0 - vY, 2.2) * uA; gl_FragColor = vec4(vec3(0.66, 0.86, 1.00) * a, a); }',
@@ -264,7 +314,7 @@ const hub = {
     beam.position.set(lx, ly + 45, lz); scene.add(beam);
     const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: ctx.glowTexture(), color: 0xa8dcff, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 }));
     halo.position.set(lx, ly, lz); scene.add(halo);
-    tags.push({ el: ctx.tag('<b>Last</b> <i>' + H.pts(d.last) + ' · ' + H.md(ses[0].day) + '</i>', '#BCE4FF'), p: new THREE.Vector3(lx, ly + 6, lz), hide: true });
+    tags.push({ key: true, el: ctx.tag('<b>Last</b> <i>' + H.pts(d.last) + ' · ' + H.md(ses[0].day) + '</i>', '#BCE4FF'), p: new THREE.Vector3(lx, ly + 15, lz), hide: true });
 
     /* a tracer replays the newest session along its crest */
     const TR = 28, tra = new Float32Array(TR * 3), trc = new Float32Array(TR * 3), tg = new THREE.BufferGeometry();
@@ -273,7 +323,7 @@ const hub = {
     const tracer = new THREE.Points(tg, tm); scene.add(tracer);
 
     /* session names on the ridges */
-    ses.forEach((s, si) => { if (si) tags.push({ el: ctx.tag('<i>' + H.md(s.day) + '</i>', '#C98A55', 'r'), p: new THREE.Vector3(WX / 2 - 3, yOf(s.c[s.c.length - 1]) + 4, zOf(si)), hide: true }); });
+    ses.forEach((s, si) => { if (si) tags.push({ el: ctx.tag('<i>' + H.md(s.day) + '</i>', '#8FB6D2', 'r'), p: new THREE.Vector3(WX / 2 - 3, yOf(s.c[s.c.length - 1]) + 4, zOf(si)), hide: true }); });
 
     /* day-1219-hubplus: tap a ridge (every half hour of each session) or a level for its card; the slider replays the newest session */
     const etHM = (sec) => { const m = Math.round(sec / 60) + 18 * 60; const h = Math.floor(m / 60) % 24, mm = m % 60; return (h % 12 || 12) + ':' + String(mm).padStart(2, '0') + (h < 12 ? ' AM' : ' PM'); };
@@ -282,7 +332,7 @@ const hub = {
       const s = ses[c.si], o = s.c[0];
       for (let i = 0; i < c.n; i += 6) {
         const ch = s.c[i] - o;
-        picks.push({ p: new THREE.Vector3(c.a[3 * i], c.a[3 * i + 1], c.a[3 * i + 2]), kick: 'Session ' + H.md(s.day), title: etHM(s.t[i]) + ' ET', color: c.si === 0 ? '#DCF1FF' : '#FFA45C',
+        picks.push({ p: new THREE.Vector3(c.a[3 * i], c.a[3 * i + 1], c.a[3 * i + 2]), kick: 'Session ' + H.md(s.day), title: etHM(s.t[i]) + ' ET', color: c.si === 0 ? '#DCF1FF' : '#8FB6D2',
           rows: [['Price', H.pts(s.c[i])], ['From the open', (ch >= 0 ? '+' : '−') + H.pts(Math.abs(ch)) + ' pts'], ['Session range', H.pts(s.h - s.l) + ' pts']] });
       }
     });
@@ -290,7 +340,7 @@ const hub = {
       rows: [['Price', H.pts(L.px)], ['From last', ((L.px - d.last) >= 0 ? '+' : '−') + H.pts(Math.abs(L.px - d.last)) + ' pts']],
       note: L.side === 'buy' ? 'Above price: buy stops rest here.' : L.side === 'sell' ? 'Below price: sell stops rest here.' : '' }); });
     let held = -1;
-    const scr = (ctx.scrub || (() => null))({ label: 'Replay ' + H.md(ses[0].day), n: s0.n, value: s0.n - 1,
+    const scr = (ctx.scrub || (() => null))({ label: 'Replay ' + H.md(ses[0].day), walk: true, n: s0.n, value: s0.n - 1,
       fmt: (i) => etHM(ses[0].t[i]) + ' · ' + H.int(ses[0].c[i]),
       on: (i, h) => { held = h ? i : -1; if (ctx.redraw) ctx.redraw(); } });
     void scr;
@@ -301,15 +351,7 @@ const hub = {
     let cor = null;
     if (band) {
       const y0 = yOf(band.anchor - band.pts), y1 = yOf(band.anchor + band.pts), CC = new THREE.Color(0x8fe6ff);
-      const fill = new THREE.Mesh(new THREE.PlaneGeometry(WX, Math.max(0.5, y1 - y0)), new THREE.ShaderMaterial({
-        transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, uniforms: { uA: { value: 0 }, uC: { value: CC } },
-        vertexShader: 'varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-        fragmentShader: `uniform float uA; uniform vec3 uC; varying vec2 vU; void main(){ float e = min(vU.y, 1.0 - vU.y);
-          float a = (0.05 + 0.32 * exp(-e * 30.0)) * smoothstep(0.0, 0.05, min(vU.x, 1.0 - vU.x)) * uA; gl_FragColor = vec4(uC * a, a); }`,
-      }));
-      fill.position.set(0, (y0 + y1) / 2, ZC); fill.renderOrder = 3; scene.add(fill);
-      const em = new THREE.LineDashedMaterial({ color: CC, dashSize: 2.2, gapSize: 1.4, transparent: true, opacity: 0, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending });
-      const edges = [y0, y1].map((y) => { const g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-WX / 2, y, ZC), new THREE.Vector3(WX / 2, y, ZC)]); const l = new THREE.Line(g, em); l.computeLineDistances(); l.renderOrder = 4; scene.add(l); return l; });
+      const ed = lines(new Float32Array([-WX / 2, y0, ZC, WX / 2, y0, ZC, -WX / 2, y1, ZC, WX / 2, y1, ZC]), CC, 1.4, { dash: 4, depthTest: false }); ed.mesh.renderOrder = 4; scene.add(ed.mesh);
       const out = band.c > band.anchor + band.pts ? 'NQ closed above it, ' + H.int(band.c - band.anchor - band.pts) + ' pts past the top.'
         : band.c < band.anchor - band.pts ? 'NQ closed below it, ' + H.int(band.anchor - band.pts - band.c) + ' pts past the bottom.' : 'NQ closed inside it.';
       const g = { el: ctx.tag('<b>Expected ' + H.md(band.d) + '</b> <i>±' + H.int(band.pts) + '</i>', '#8FE6FF', 'r'), p: new THREE.Vector3(WX / 2 - 2, y1, ZC), hide: true, own: true };
@@ -317,7 +359,7 @@ const hub = {
       picks.push({ p: new THREE.Vector3(WX * 0.3, y1, ZC), kick: 'Expected range · ' + H.md(band.d), title: '±' + H.int(band.pts) + ' points', color: '#8FE6FF',
         rows: [['From', H.pts(band.anchor - band.pts)], ['To', H.pts(band.anchor + band.pts)], ['VXN the evening before', H.pts(band.vxn)], ['Day high / low', H.int(band.h) + ' / ' + H.int(band.l)]],
         note: 'The move the options market priced for that day (about 2 days in 3 close inside). ' + out });
-      cor = { fill, em, g };
+      cor = { em: ed, g };
     }
 
     /* day-1220: flags on the front ridge: the overnight high and low (6 PM -> 9:30 AM ET) and the opening range (9:30 -> 10:00 AM ET) */
@@ -330,9 +372,7 @@ const hub = {
       }
       const pole = (i, px, up, name, col, rows, note) => {
         const x = xOf(S0.t[i]), y = yOf(px), z = zOf(0), top = y + (up ? 9 : 7), c = new THREE.Color(col);
-        const lg = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x, y, z), new THREE.Vector3(x, top, z)]);
-        const lm = new THREE.LineBasicMaterial({ color: c, transparent: true, opacity: 0, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending });
-        const pl = new THREE.Line(lg, lm); pl.renderOrder = 5; scene.add(pl);
+        const lm = lines(new Float32Array([x, y, z, x, top, z]), c, 1.4, { depthTest: false }); lm.mesh.renderOrder = 5; scene.add(lm.mesh);
         const fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.BufferAttribute(new Float32Array([x, top, z, x, top - 2.4, z, x + 4.2, top - 1.2, z]), 3));
         const fm = new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0, side: THREE.DoubleSide, depthTest: false, depthWrite: false });
         const fl = new THREE.Mesh(fg, fm); fl.renderOrder = 5; scene.add(fl);
@@ -347,9 +387,7 @@ const hub = {
       if (il >= 0) pole(il, S0.ll[il], false, 'Overnight low', '#D8F1FF', [['Price', H.pts(S0.ll[il])], ['When', etT(S0.t[il])], ['From last', ((S0.ll[il] - d.last) >= 0 ? '+' : '−') + H.pts(Math.abs(S0.ll[il] - d.last)) + ' pts']], 'The lowest price from 6 PM to 9:30 AM ET, before New York opened.');
       if (o0 >= 0) {
         const xa = xOf(S0.t[o0]), xb = xOf(S0.t[o1] + 300), ya = yOf(ol), yb = yOf(oh), z = zOf(0), c = new THREE.Color(0xffb46a);
-        const bg = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(xa, ya, z), new THREE.Vector3(xb, ya, z), new THREE.Vector3(xb, yb, z), new THREE.Vector3(xa, yb, z), new THREE.Vector3(xa, ya, z)]);
-        const lm = new THREE.LineBasicMaterial({ color: c, transparent: true, opacity: 0, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending });
-        const box = new THREE.Line(bg, lm); box.renderOrder = 4; scene.add(box);
+        const lm = lines(segs([xa, ya, z, xb, ya, z, xb, yb, z, xa, yb, z], true), c, 1.6, { depthTest: false }); lm.mesh.renderOrder = 4; scene.add(lm.mesh);
         const fm = new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0, side: THREE.DoubleSide, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending });
         const fb = new THREE.Mesh(new THREE.PlaneGeometry(Math.max(0.6, xb - xa), Math.max(0.4, yb - ya)), fm); fb.position.set((xa + xb) / 2, (ya + yb) / 2, z); fb.renderOrder = 3; scene.add(fb);
         const g = { el: ctx.tag('<b>Opening range</b> <i>' + H.int(oh - ol) + ' pts</i>', '#FFB46A', 'r'), p: new THREE.Vector3(xa - 1, yb + 1.5, z), hide: true, own: true }; tags.push(g);
@@ -368,7 +406,7 @@ const hub = {
     const sessCheck = (now) => {
       const se = force && SESS[force] ? { k: force, p: 0.45, hm: '', note: '' } : sessionAt(now, tv && tv.days);
       const P = SESS[se.k];
-      tgt.top.fromArray(P.top); tgt.hor.fromArray(P.hor); tgt.sun.fromArray(P.sun).multiplyScalar(P.sunK); tgt.key.fromArray(P.key).multiplyScalar(P.keyK);
+      tgt.top.fromArray(LIGHT[se.k].top); tgt.hor.fromArray(LIGHT[se.k].hor); tgt.sun.fromArray(P.sun).multiplyScalar(P.sunK); tgt.key.fromArray(LIGHT[se.k].key);
       const el = se.k === 'london' ? P.el[0] + (P.el[1] - P.el[0]) * se.p : P.el[0] + (P.el[1] - P.el[0]) * Math.sin(se.p * Math.PI);
       const az = AZ + (se.p - 0.5) * 1.2;
       tgt.dir.set(Math.cos(el) * Math.sin(az), Math.sin(el), Math.cos(el) * Math.cos(az));
@@ -376,43 +414,34 @@ const hub = {
       sessChip(se, P);
       if (window.HUB) window.HUB.session = se.k;
     };
-    let sessEase = (k) => {
+    const sessEase = (k) => {
       cur.top.lerp(tgt.top, k); cur.hor.lerp(tgt.hor, k); cur.sun.lerp(tgt.sun, k); cur.key.lerp(tgt.key, k); SK.uSunD.value.lerp(tgt.dir, k);
       SK.uTop.value.copy(cur.top); SK.uHor.value.copy(cur.hor); SK.uSunC.value.copy(cur.sun); LC.copy(cur.key);
       FOG.copy(cur.hor).multiplyScalar(0.42);
     };
-    /* the session light seen from the default view: a wide soft glow rising behind the far ridge (occluded by the rock) */
-    const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: ctx.glowTexture(128, 0.05), color: 0xffffff, transparent: true, opacity: 1, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
-    glow.scale.set(520, 260, 1); scene.add(glow);
-    const GD = new THREE.Vector3(), GC = new THREE.Color();
-    const glowAt = () => { GD.set(SK.uSunD.value.x, 0, SK.uSunD.value.z).normalize(); glow.position.set(GD.x * 260 - 4, -18 + SK.uSunD.value.y * 160, GD.z * 260); GC.setRGB(cur.sun.x * 0.42, cur.sun.y * 0.42, cur.sun.z * 0.42); glow.material.color.copy(GC); };
-    const sessEase0 = sessEase;
-    sessEase = (k) => { sessEase0(k); glowAt(); };
     sessCheck(Date.now()); sessEase(1);
 
-    const target = new THREE.Vector3(-4, RISE * 0.3, 0);
-    return {
+    const target = new THREE.Vector3(0, RISE * 0.42, 0);
+    return filmed({
       scene, camera, target, tags, picks,
-      fit: (a) => (a < 0.7 ? 1.0 : a < 1.1 ? 0.95 : 0.8),
-      shift: (a) => (a < 0.8 ? 0.13 : 0),
       update(t, dt) {
+        const more = labelsOn() ? 1 : 0; if (vpm) vpm.visible = !!more;       // 12-25: volume bars, expected range and flags come with 'Labels'
         const r = H.ease(t / 2.6); tMat.uniforms.uRise.value = 0.03 + 0.97 * r;
         if (t >= nextCheck) { nextCheck = t + 20; sessCheck(Date.now()); }
         if (dt) sessEase(Math.min(1, dt * 1.5));
-        if (cor) { const k = H.smooth(3.0, 4.2, t); cor.fill.material.uniforms.uA.value = k; cor.em.opacity = 0.8 * k; cor.g.hide = k < 0.5; }
+        if (cor) { const k = H.smooth(3.0, 4.2, t) * more; cor.em.opacity = 0.6 * k; cor.g.hide = k < 0.5; }
         for (let i = 0; i < flags.length; i++) {
-          const f = flags[i], k = H.smooth(3.4 + i * 0.15, 4.4 + i * 0.15, t);
-          f.lm.opacity = (f.box ? 0.85 : 0.75) * k; f.fm.opacity = (f.box ? 0.07 : 0.9) * k; if (f.dot) f.dot.material.opacity = 0.9 * k; f.g.hide = k < 0.5;
+          const f = flags[i], k = H.smooth(3.4 + i * 0.15, 4.4 + i * 0.15, t) * more;
+          f.lm.opacity = (f.box ? 0.85 : 0.75) * k; f.fm.opacity = (f.box ? 0.07 : 0.9) * k; if (f.dot) f.dot.material.opacity = 0.9 * k; f.g.hide = k < 0.5; if (f.fm) f.fm.visible = k > 0;
         }
-        crests.forEach((c) => { c.m.opacity = H.smooth(1.6 + c.si * 0.25, 2.8 + c.si * 0.25, t) * (c.si === 0 ? 1 : 0.6); });
-        planes.forEach((p, i) => { const k = H.smooth(2.0 + i * 0.18, 3.0 + i * 0.18, t); p.pm.material.opacity = 0.055 * k; p.em.opacity = 0.85 * k; p.g.hide = k < 0.5; });
+        crests.forEach((c) => { c.l.opacity = H.smooth(1.6 + c.si * 0.25, 2.8 + c.si * 0.25, t); });
+        planes.forEach((p, i) => { const k = H.smooth(2.0 + i * 0.18, 3.0 + i * 0.18, t); p.g.hide = k < 0.5; }); tMat.uniforms.uLvA.value = H.smooth(2.0, 3.4, t);
         const vk = H.ease((t - 2.2) / 1.6); if (vk < 1.001 && vk > 0) vpGrow(vk); else if (t > 4 && !vpm?.userData.done && vpm) { vpGrow(1); vpm.userData.done = true; }
         for (const g of tags) if (!g.own && !planes.some((p) => p.g === g) && t > 3.2) g.hide = false;
-        const pulse = 0.5 + 0.5 * Math.sin(t * 2.2);
-        beam.material.uniforms.uA.value = H.smooth(2.6, 3.6, t) * (0.32 + 0.14 * pulse);
-        halo.material.opacity = H.smooth(2.6, 3.6, t) * (0.75 + 0.25 * pulse); const hs = 9 + 2.5 * pulse; halo.scale.set(hs, hs, 1);
+        beam.material.uniforms.uA.value = H.smooth(2.6, 3.6, t) * 0.3;
+        halo.material.opacity = H.smooth(2.6, 3.6, t) * 0.7; const hs = 9; halo.scale.set(hs, hs, 1);
         // the tracer: 10 s along the newest crest, then again (it starts where the session starts)
-        const T = 10, n = s0.n, k = held >= 0 ? Math.max(0.0001, held / (n - 1)) : ((t - 3.6) % T + T) % T / T, on = held >= 0 || t > 3.6 ? 1 : 0;
+        const T = 10, n = s0.n, k = held >= 0 ? Math.max(0.0001, held / (n - 1)) : Math.min(1, Math.max(0, (t - 3.6) / T)), on = held >= 0 || t > 3.6 ? 1 : 0;          // once on opening, then it rests on the last close
         if (held < 0 && scr && on) scr.value(k * (n - 1));
         for (let j = 0; j < TR; j++) {
           const f = Math.max(0, k - j * 0.0025), x = f * (n - 1), i0 = Math.floor(x), i1 = Math.min(n - 1, i0 + 1), u = x - i0;
@@ -423,7 +452,7 @@ const hub = {
         tg.attributes.position.needsUpdate = true; tg.attributes.color.needsUpdate = true;
         tMat.uniforms.uTr.value.set(tra[0], tra[1], tra[2]); tMat.uniforms.uTrA.value = on * (held >= 0 ? 1 : H.smooth(0, 0.04, k) * (1 - H.smooth(0.96, 1, k)));
       },
-    };
+    }, { redraw: ctx.redraw, dist: 330, hw: WX * 0.5, hh: RISE * 0.95 });
   },
 };
 boot(hub);

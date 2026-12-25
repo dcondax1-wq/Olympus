@@ -223,7 +223,9 @@
   // day-guard2: keys = vk + vks + this phone's trusted ones; a rotation post / 3 h with no trusted post -> pc_key_trust.js (lazy)
   const okVk = (k) => VK_RX.test(String(k || ''));
   const feedKeys = (f) => { let l = []; try { l = JSON.parse(localStorage.getItem('olympus.pc_vks') || '[]'); } catch (e) { /* none */ } return [...new Set([f && f.vk, ...((f && f.vks) || []), ...(f && f.vk && Array.isArray(l) ? l : [])].filter(okVk))]; };
-  const ME = typeof document !== 'undefined' && document.currentScript ? document.currentScript.src : '';
+  const ME = typeof document !== 'undefined' && document.currentScript ? document.currentScript.src : (() => {
+    try { const e = performance.getEntriesByType('resource').filter((x) => /\/pc_feed\.js(\?|$)/.test(x.name) && new URL(x.name).origin === location.origin); return e.length ? e[e.length - 1].name : ''; } catch (_) { return ''; }
+  })();   // import('…/pc_feed.js') has no currentScript: the browser's own list of loaded files says where this one is
   let CAND = null;
   const keyCandidate = () => CAND;
   async function keepSigned(text, vk) {

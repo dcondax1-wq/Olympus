@@ -94,8 +94,8 @@
         frame: function (t) {
           if (tIn === -1) tIn = t;
           var tt = t - tIn, Wd = k.W, Ht = k.H, v = new T.Vector3();
-          var r = Ht / Wd < 0.45 ? 3.9 : 5.2;
-          cam.position.set(Math.sin(k.tilt.x * 0.4) * r, 1.5 - k.tilt.y * 0.5, Math.cos(k.tilt.x * 0.4) * r); cam.lookAt(0, 0.5, 0);
+          var r = Ht / Wd < 0.45 ? 5 : 5.2;
+          cam.position.set(Math.sin(k.tilt.x * 0.4) * r, 1.5 - k.tilt.y * 0.5, Math.cos(k.tilt.x * 0.4) * r); cam.lookAt(0, 0.28, 0);
           orb.rotation.y = k.still ? 0.4 : t * 0.45; orb.rotation.x = k.still ? 0 : Math.sin(t * 0.3) * 0.12;
           core.material.uniforms.t.value = t; halo.material.opacity = 0.42 + (k.still ? 0 : Math.sin(t * 1.6) * 0.1);
           deck.rotation.y = k.still ? 0.3 : t * 0.16;

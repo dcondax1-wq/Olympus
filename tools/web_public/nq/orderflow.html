@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script src="../renaissance/theme.js?v=2"></script><!-- the light / dark switch (one choice for the whole app), before the CSS: no flash -->
+<script src="../renaissance/theme.js?v=3"></script><!-- the light / dark switch (one choice for the whole app), before the CSS: no flash -->
 <title>Order flow</title>
 <meta name="description" content="POSEIDON, the order-flow room (PAPER): today's key levels with the absorption read at each, the order-flow paper bot's trades, Zlarior's 'flow says' vs result, the forward score and the real-data verdict.">
 <meta name="theme-color" content="#0f1012">
@@ -16,14 +16,14 @@
 <!-- night-nq-of 2026-11-27 (owner: "make everything better, 3D, higher quality, effects, features"): the ORDER FLOW ROOM, phone first, OLYMPUS NIGHT.
      Read only: of_room.json (tools/build_of_room.py, cloud) + the PC's public status post (../pc_feed.js + the shared nqfeed.js: core "price", ext "ofp" = the paper bot
      today, engine/oflive.paper_tiny), polled every 30 s while on screen. Everything here is PAPER research: nothing trades. Text only via textContent. -->
-<link rel="stylesheet" href="orderflow.css?v=9">
+<link rel="stylesheet" href="orderflow.css?v=10">
 <link rel="stylesheet" href="ofstrip.css?v=3">
 <script src="../olympus/perf.js?v=p3"></script><script src="../pc_feed.js?v=n15"></script><script src="nqfeed.js?v=3"></script>
-<script src="../olympus/gate-nav.js?v=g31" defer></script><!-- olyorg: the way home (Home > group > page) + Go to; framed copies stay bare; no data-app: not the NQ app itself, so no "Main copy" chip -->
+<script src="../olympus/gate-nav.js?v=g32" defer></script><!-- olyorg: the way home (Home > group > page) + Go to; framed copies stay bare; no data-app: not the NQ app itself, so no "Main copy" chip -->
 <!-- NQ Summit look (day-skin-trading 2026-12-15): the Summit skin, last, so this page matches the Trading tab (no outside address:
      Inter where the phone has it, else the system sans) -->
 <link rel="stylesheet" href="summit.css">
-<link rel="stylesheet" href="../renaissance/chrome.css?v=3"><!-- the new chrome (day-1218-oldlook): top row, tab bar, light mode; last -->
+<link rel="stylesheet" href="../renaissance/chrome.css?v=4"><!-- the new chrome (day-1218-oldlook): top row, tab bar, light mode; last -->
 </head>
 <body>
 <main id="app" data-state="loading">
@@ -31,11 +31,11 @@
     <h1><span class="of-name">Order flow <small>· paper bot</small></span> <span class="of-paper">PAPER</span></h1>
     <span class="of-chip" id="src" data-level="warn" role="status" aria-live="polite">Loading…</span>
   </header>
-  <div data-ox-tick style="height:34px;margin:0 0 12px"></div>
 
   <section class="of-hero" aria-labelledby="heroH">
     <div class="of-hero-txt">
       <h2 id="heroH">Today</h2>
+      <p class="of-big" id="heroBig"></p>
       <p class="of-line" id="heroLine">Reading the order flow…</p>
       <div class="of-stats" id="stats"></div>
     </div>
@@ -54,50 +54,6 @@
     <div class="of-row"><h2 id="stripH">Footprint</h2><span class="of-chip" id="stripChip" data-level="warn">-</span></div>
     <p class="of-note">Every 5-minute bar: who was aggressive at each price, where a push was absorbed, the big prints. Tap a bar or slide.</p>
     <div id="strip"></div>
-  </section>
-
-  <section class="of-card of-lane" id="lane" data-on="0" aria-labelledby="laneH">
-    <div class="of-row"><h2 id="laneH">Practice lane</h2><span class="of-chip" id="laneChip" data-level="warn">-</span></div>
-    <p class="of-note" id="laneNote">Lane A on a NinjaTrader simulation account: the first absorbed signal of the day, 1 a day. Simulation money only.</p>
-    <div class="of-lane-meta" id="laneMeta"></div>
-    <ul class="of-lane-trades" id="laneTrades"></ul>
-  </section>
-
-  <section class="of-card" id="gate" aria-labelledby="gateH">
-    <div class="of-row"><h2 id="gateH">The ladder: step 0</h2><span class="of-chip" id="gateChip" data-level="warn">-</span></div>
-    <p class="of-note" id="gateNote">Paper forward, judged on the first trade of each day. Fixed before any forward trade.</p>
-    <div class="of-prog" role="progressbar" aria-labelledby="gateH" id="gateBar" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0"><span id="gateFill"></span></div>
-    <p class="of-prog-txt" id="gateTxt"></p>
-    <ul class="of-checks" id="gateChecks"></ul>
-  </section>
-
-  <section class="of-card" id="bt" aria-labelledby="btH">
-    <div class="of-row"><h2 id="btH">The honest backtest</h2><span class="of-chip" id="btChip">in-sample</span></div>
-    <p class="of-note" id="btNote"></p>
-    <div class="of-tiles" id="btTiles"></div>
-    <p class="of-warn" id="btLater" hidden></p>
-  </section>
-
-  <section class="of-card of-oos" id="oos" data-pending="1" aria-labelledby="oosH">
-    <div class="of-row"><h2 id="oosH">Full-year result</h2><span class="of-chip" id="oosChip" data-level="warn">-</span></div>
-    <p class="of-oos-big" id="oosBig"></p>
-    <p class="of-note" id="oosNote"></p>
-    <div class="of-tiles" id="oosTiles"></div>
-    <ul class="of-books" id="oosBooks"></ul>
-  </section>
-
-  <!-- day-ofstrat 2026-12-07: the order-flow STRATEGY TEST on the PC's full tick year (status core "ods" -> "c", engine/of_cands) -->
-  <section class="of-card of-oos" id="ofc" data-pending="1" aria-labelledby="ofcH">
-    <div class="of-row"><h2 id="ofcH">Order-flow strategy test (PC, full year)</h2><span class="of-chip" id="ofcChip" data-level="warn">tonight</span></div>
-    <p class="of-oos-big" id="ofcBig">Runs tonight on the PC's full tick year</p>
-    <p class="of-note" id="ofcNote"></p>
-    <ol class="of-v5" id="ofcList"></ol>
-  </section>
-
-  <section class="of-card" id="v5" aria-labelledby="v5H">
-    <div class="of-row"><h2 id="v5H">v5: 8 new ideas tested</h2><span class="of-chip" id="v5Chip">no new edge</span></div>
-    <p class="of-note" id="v5Line"></p>
-    <ol class="of-v5" id="v5List"></ol>
   </section>
 
   <section class="of-card of-ladder-card" aria-labelledby="ladH">
@@ -128,27 +84,76 @@
     <p class="of-empty" id="litEmpty" hidden>No Zlarior entry today.</p>
   </section>
 
-  <section class="of-card of-verdict" id="verdict" data-level="warn" aria-labelledby="verH">
-    <div class="of-row"><h2 id="verH">Real-data verdict</h2><span class="of-chip" id="verChip" data-level="warn">-</span></div>
+  <div class="of-folds">
+  <h2 class="of-sec">The proof so far</h2>
+  <details class="of-card of-fold of-lane" id="lane" data-on="0">
+    <summary class="of-row"><h2 id="laneH">Practice lane</h2><span class="of-chip" id="laneChip" data-level="warn">-</span></summary>
+    <p class="of-note" id="laneNote">Lane A on a NinjaTrader simulation account: the first absorbed signal of the day, 1 a day. Simulation money only.</p>
+    <div class="of-lane-meta" id="laneMeta"></div>
+    <ul class="of-lane-trades" id="laneTrades"></ul>
+  </details>
+
+  <details class="of-card of-fold" id="gate">
+    <summary class="of-row"><h2 id="gateH">The ladder: step 0</h2><span class="of-chip" id="gateChip" data-level="warn">-</span></summary>
+    <p class="of-note" id="gateNote">Paper forward, judged on the first trade of each day. Fixed before any forward trade.</p>
+    <div class="of-prog" role="progressbar" aria-labelledby="gateH" id="gateBar" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0"><span id="gateFill"></span></div>
+    <p class="of-prog-txt" id="gateTxt"></p>
+    <ul class="of-checks" id="gateChecks"></ul>
+  </details>
+
+  <details class="of-card of-fold of-verdict" id="verdict" data-level="warn">
+    <summary class="of-row"><h2 id="verH">Real-data verdict</h2><span class="of-chip" id="verChip" data-level="warn">-</span></summary>
     <dl class="of-vgrid" id="vgrid"></dl>
     <p class="of-note" id="verNote"></p>
-  </section>
+  </details>
+
+  <details class="of-card of-fold" id="bt">
+    <summary class="of-row"><h2 id="btH">The honest backtest</h2><span class="of-chip" id="btChip">in-sample</span></summary>
+    <p class="of-note" id="btNote"></p>
+    <div class="of-tiles" id="btTiles"></div>
+    <p class="of-warn" id="btLater" hidden></p>
+  </details>
+
+  <details class="of-card of-fold of-oos" id="oos" data-pending="1">
+    <summary class="of-row"><h2 id="oosH">Full-year result</h2><span class="of-chip" id="oosChip" data-level="warn">-</span></summary>
+    <p class="of-oos-big" id="oosBig"></p>
+    <p class="of-note" id="oosNote"></p>
+    <div class="of-tiles" id="oosTiles"></div>
+    <ul class="of-books" id="oosBooks"></ul>
+  </details>
+
+  <!-- day-ofstrat 2026-12-07: the order-flow STRATEGY TEST on the PC's full tick year (status core "ods" -> "c", engine/of_cands) -->
+  <details class="of-card of-fold of-oos" id="ofc" data-pending="1">
+    <summary class="of-row"><h2 id="ofcH">Order-flow strategy test (PC, full year)</h2><span class="of-chip" id="ofcChip" data-level="warn">no result yet</span></summary>
+    <p class="of-oos-big" id="ofcBig">No result on the site yet</p>
+    <p class="of-note" id="ofcNote"></p>
+    <ol class="of-v5" id="ofcList"></ol>
+  </details>
+
+  <details class="of-card of-fold" id="v5">
+    <summary class="of-row"><h2 id="v5H">v5: 8 new ideas tested</h2><span class="of-chip" id="v5Chip">no new edge</span></summary>
+    <p class="of-note" id="v5Line"></p>
+    <ol class="of-v5" id="v5List"></ol>
+  </details>
 
   <!-- day-poscap 2026-11-28: research/orderflow/poscap/results.json (made 2026-11-28), baked in; rerun run.py and update -->
-  <section class="of-card" id="capCard" aria-labelledby="capH">
-    <div class="of-row"><h2 id="capH">Risk cap options</h2><span class="of-chip" data-level="warn">research</span></div>
+  <details class="of-card of-fold" id="capCard">
+    <summary class="of-row"><h2 id="capH">Risk cap options</h2><span class="of-chip" data-level="warn">research</span></summary>
     <p class="of-note">Lane A first-of-day, 1 micro, 43 real days (2026-09-28 to 2026-11-25), 39 trades. A trade whose stop costs more than the cap is skipped. Eval odds: lane A alone, up to 60 trading days, Builder rules.</p>
     <div class="of-capwrap"><table class="of-cap"><thead><tr><th scope="col">cap</th><th scope="col">trades</th><th scope="col">net $</th><th scope="col">25K pass / blown</th><th scope="col">50K pass / blown</th></tr></thead>
     <tbody><tr><th scope="row">$50</th><td>15</td><td>+$272</td><td>0% / 0%</td><td>0% / 0%</td></tr><tr><th scope="row">$75</th><td>22</td><td>+$400</td><td>2% / 0%</td><td>0% / 0%</td></tr><tr><th scope="row">$100</th><td>23</td><td>+$323</td><td>1% / 0%</td><td>0% / 0%</td></tr><tr><th scope="row">$150</th><td>26</td><td>+$606</td><td>17% / 0%</td><td>0% / 0%</td></tr><tr><th scope="row">none</th><td>39</td><td>+$2,931</td><td>91% / 7%</td><td>77% / 0%</td></tr></tbody></table></div>
     <p class="of-note">The caps keep the safe trades and drop the money: lane A's big winners have wide stops. $50 stays while the forward ladder runs; a wider cap only makes sense once the edge is proven.</p>
-  </section>
+  </details>
+  </div>
+  <div data-ox-tick style="height:34px;margin:0"></div>
 
   <p class="of-foot">Paper research only: nothing on this page places, sizes or changes a trade. Rules frozen before the data
     (research/orderflow/DESIGN_paper.md). <span id="made"></span></p>
 </main>
-<script type="module" src="orderflow.js?v=7"></script>
+<script src="marketday.js?v=1"></script>
+<script type="module" src="orderflow.js?v=8"></script>
 <script src="nqnav.js?v=7e6" defer></script>
-<script>addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.src='../olympus/motion3d.js?v=4';s.dataset.page='nq-flow';document.body.appendChild(s)},400)})</script><!-- olyfx -->
-<script src="../renaissance/chrome.js?v=4" defer></script><!-- the new chrome: "‹ area" + the light / dark button, the tab bar (no old dock / pill / seal / Go to) -->
+<script>addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.src='../olympus/motion3d.js?v=5';s.dataset.page='nq-flow';document.body.appendChild(s)},400)})</script><!-- olyfx -->
+<script src="../renaissance/chrome.js?v=5" defer></script><!-- the new chrome: "‹ area" + the light / dark button, the tab bar (no old dock / pill / seal / Go to) -->
 </body>
 </html>

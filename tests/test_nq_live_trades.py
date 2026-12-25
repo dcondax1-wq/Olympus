@@ -68,7 +68,7 @@ def part_a():
           "prefers-reduced-motion: reduce" in f["live.css"] and "animation: none !important" in f["live.css"])
     check("a. still read only: no innerHTML / storage / POST; versions bumped (live.js / live.css / livecore v2)",
           not re.search(r"innerHTML|insertAdjacentHTML|localStorage|sessionStorage|method:\s*['\"]POST|sendBeacon", f["live.js"] + f["livecore.js"])
-          and "live.js?v=12" in f["live.html"] and "nqfeed.js?v=3" in f["live.html"] and "live.css?v=8" in f["live.html"] and "livecore.js?v=5" in f["live.js"])
+          and "live.js?v=12" in f["live.html"] and "nqfeed.js?v=3" in f["live.html"] and "live.css?v=9" in f["live.html"] and "livecore.js?v=6" in f["live.js"])
 
 
 # ------------------------------------------------------------------------------------------------ b. node
@@ -150,7 +150,8 @@ const TAPS = `(${C.taps})()`, SIDE = `(${C.side})()`;
       opensHidden: document.getElementById('opens') ? document.getElementById('opens').hidden : null,
       jr: [...document.querySelectorAll('#jr li')].map((e) => e.textContent), streak: [...document.querySelectorAll('.lv-sk b')].map((e) => e.textContent),
       pins: document.querySelectorAll('#tl circle').length, tlText: [...document.querySelectorAll('#tl text')].map((e) => e.textContent),
-      wide: [...document.querySelectorAll('#app *')].filter((e) => e.offsetParent && e.getBoundingClientRect().right > innerWidth + 0.5).map((e) => e.className + ':' + Math.round(e.getBoundingClientRect().right)),
+      // the heartbeat's trace is two screens wide on purpose (it scrolls inside .ox-ekg, which clips it): the one thing not asked
+      wide: [...document.querySelectorAll('#app *')].filter((e) => e.offsetParent && !e.closest('.ox-ekstrip') && e.getBoundingClientRect().right > innerWidth + 0.5).map((e) => e.className + ':' + Math.round(e.getBoundingClientRect().right)),
       tiny: [...document.querySelectorAll('body *')].filter((e) => !e.closest('.nqn-dock, nav.oc-tabbar') && (e.offsetParent !== null || e instanceof SVGElement)).filter((e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()))
         .map((e) => { let px = parseFloat(getComputedStyle(e).fontSize); const svg = e instanceof SVGElement && e.ownerSVGElement;
           if (svg) { const vb = svg.viewBox && svg.viewBox.baseVal, r = svg.getBoundingClientRect(); if (vb && vb.height && r.height) px *= r.height / vb.height; if (!r.height) return null; }

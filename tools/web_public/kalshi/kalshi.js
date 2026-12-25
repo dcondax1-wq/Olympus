@@ -1357,12 +1357,15 @@
   const rwUsd = (x, sign) => { const v = num(x); return v == null ? '–' : (v < -0.004 ? '−' : sign && v > 0.004 ? '+' : '') + '$' + Math.abs(v).toFixed(2); };
   function rwOk(j) { return isObj(j) && j.kind === 'kalshi_rewards_pub' && j.paper_only === true && num(j.reward) != null; }
   // how old the numbers are (the PC child writes every minute, the PC posts every 15 min; over 1 h old = the PC copy is late)
+  let KOFF = [];
+  fetch('../pc_off.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).then((o) => { if (o && Array.isArray(o.days)) { KOFF = o.days.map(String); K8T.key = ''; K8V.key = ''; k8Tick(); } }).catch(() => null);
   function rwAge(j) {
     const up = Date.parse((j && j.updated) || '');
     if (!Number.isFinite(up)) return { s: 'age unknown', old: true };
     const m = Math.max(0, (Date.now() - up) / 60000);
     const s = m < 2 ? 'just now' : m < 60 ? Math.round(m) + ' min ago' : m < 48 * 60 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' days ago';
-    return { s, old: m > 60 };
+    const rest = m > 60 && KOFF.includes(new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' }));   // a day the owner switched the PC off: said, never flagged
+    return { s: rest ? s + ' (PC off today, your choice)' : s, old: m > 60 && !rest, quiet: m > 60 };
   }
   function rwLine() {                                 // the status line's rewards part (#kpaused-rw)
     const el = $('#kpaused-rw'), j = RW.j;
@@ -1529,7 +1532,7 @@
     const fair = {};
     for (const L of k8Legs()) fair[L.c] = L.x || {};
     const n = W.legs.length, will = n > Math.min(fit, slots) ? Math.min(fit, slots) : n;
-    const what = !live ? `<p class="k8d-w paper"><b>PAPER:</b> at ${esc(k8HM(W.t))}:20 ET it records ${esc(names)} with no money. Real bets start only after you type the phrase on :8444/kalshi-live/.</p>`
+    const what = !live ? `<p class="k8d-w paper"><b>PAPER:</b> at ${esc(k8HM(W.t))}:20 ET it records ${esc(names)} with no money. No real bets.</p>`
       : will <= 0 ? `<p class="k8d-w stop"><b>It will NOT bet:</b> ${fit <= 0 ? 'a stop is reached (no $2.50 bet fits in the $ left below)' : 'today\'s 3 bets are used'}.</p>`
         : `<p class="k8d-w live"><b>At ${esc(k8HM(W.t))}:20 ET it buys ${will < n ? will + ' of ' : ''}${esc(names)}</b>: ${W.legs.map((L) => (L.n.indexOf('DOWN') >= 0 ? 'NO' : 'YES')).join(' / ')}, about 4-6 contracts each at up to 70¢, at most $2.50 a bet (+ 7-9¢ fee). It skips a bet if the price is over 70¢ or a stop would be passed. A push comes when it is in, and one with the result.</p>`;
     const legs = W.legs.map((L) => {
@@ -1546,11 +1549,11 @@
   const KGO_KEY = 'kalshi.golive.v1';
   const KGO = [
     { id: 'dep', t: 'Kalshi account has the $55 (no more deposits)' },
-    { id: 'key', t: 'Kalshi API key saved on the PC (phone: your PC link :8444/kalshi-live/, "Key OK · balance $55.00")', pc: (k) => (k.kk === 1 ? true : k.kk === 0 ? false : null) },
+    { id: 'key', t: 'Kalshi API key saved on the PC', pc: (k) => (k.kk === 1 ? true : k.kk === 0 ? false : null) },
     { id: 'pc', t: 'The PC is on and running K8', pc: (k) => (k.lp === 1 ? true : k.lp === 0 ? false : null) },
     { id: 'stake', t: 'Bet size $2.50 (the rule for $55)', pc: (k) => (num(k.s) == null ? null : Math.abs(num(k.s) - 2.5) < 1e-9) },
     { id: 'alerts', t: 'Phone alerts on (ntfy): a push when a bet goes in and when it settles', pc: (k) => (k.al === 1 ? true : k.al === 0 ? false : null) },
-    { id: 'live', t: 'Phrase typed: I ACCEPT KALSHI LIVE RISK (K8 shows LIVE)', pc: (k, st) => (st === 'live' || st === 'paused' ? true : st ? false : null) }];
+    { id: 'live', t: 'Real bets (off = paper only)', pc: (k, st) => (st === 'live' || st === 'paused' ? true : st ? false : null) }];
   function kgoMine() { try { const j = JSON.parse(localStorage.getItem(KGO_KEY) || '{}'); return isObj(j) ? j : {}; } catch (_) { return {}; } }
   function kgoSave(m) { try { localStorage.setItem(KGO_KEY, JSON.stringify(m)); } catch (_) { /* private mode: ticks last this visit only */ } }
   const KGOM = { m: null };
@@ -1584,7 +1587,7 @@
     kgo();
   }
   // day-kalshi QA 2026-11-21: the PC posts every 15 min; over 60 min without news an old LIVE must not look current
-  function k8Silent(j) { if (!j || !klOk(j) || !['live', 'paused', 'idle'].includes(j.st)) return ''; const a = rwAge({ updated: j.u }); return a.old ? '(last news ' + a.s + ')' : ''; }
+  function k8Silent(j) { if (!j || !klOk(j) || !['live', 'paused', 'idle'].includes(j.st)) return ''; const a = rwAge({ updated: j.u }); return a.quiet ? '(last news ' + a.s + ')' : ''; }
   function k8Sub() {                                  // the header line: K8's state, never the old bot's
     const m = $('#k8sub-m');
     if (!m) return;
@@ -1602,7 +1605,7 @@
     const sil = k8Silent(j);
     const m = $('#k8top-m'); if (m) { const t = sil ? 'PC SILENT' : st === 'live' ? 'LIVE' : st === 'paused' ? 'PAUSED' : st === 'stopped' ? 'STOPPED' : st === 'idle' ? 'ARMED, PC off' : 'PAPER'; if (m.textContent !== t) { m.textContent = t; m.className = 'k8t-m ' + (st === 'live' && !sil ? 'live' : sil || st === 'stopped' || st === 'idle' ? 'bad' : ''); } }
     const ag = $('#k8top-age');
-    if (ag) { const a = j ? rwAge({ updated: j.u }) : null, t = !a ? 'not published yet: no PC data' : sil ? `PC silent: last news ${a.s}` : st === 'stopped' && j.why ? `stopped: ${String(j.why).slice(0, 40)} · ${a.s}` : `PC data ${a.s}`; if (ag.textContent !== t) { ag.textContent = t; ag.className = 'k8t-age' + (!a || a.old || st === 'stopped' ? ' old' : ''); } }
+    if (ag) { const a = j ? rwAge({ updated: j.u }) : null, t = !a ? 'not published yet: no PC data' : sil ? `PC silent: last news ${a.s}` : st === 'stopped' && j.why ? `stopped: ${String(j.why).slice(0, 40)} · ${a.s}` : `PC data ${a.s}`; if (ag.textContent !== t) { ag.textContent = t; ag.className = 'k8t-age' + (!a || a.old || st === 'stopped' ? ' old' : a.quiet ? ' quiet' : ''); } }
     const W = k8NextLive(now), nx = $('#k8top-next');
     if (nx) {
       let t = 'Next: no live window this week';
@@ -1695,11 +1698,7 @@
     if (fxStill()) { if ($('#k8fx-c')) k8FxDraw(1800); return; }
     const NQ = FXK.nq, pn = K8T.pn, p = $('#k8top-pnl');
     if (NQ && pn && p && JSON.stringify(pn) !== JSON.stringify(FXK.pn)) {
-      const from = FXK.pn;
-      FXK.pn = pn;
-      try { NQ.roll(p, { to: pn[2], from: from ? from[2] : 0, duration: 1.1 }); } catch (_) { /* the text stays right */ }
-      const fix = () => { const k = K8D.k || {}, st = KLV.j && klOk(KLV.j) ? KLV.j.st : null, led = k.m === 'L' ? 'Live' : (st === 'live' || st === 'paused' ? 'No live bets yet · paper' : 'Paper'); p.textContent = `${led} $: today ${usd(pn[0], true)} · this week ${usd(pn[1], true)} · since the start ${usd(pn[2], true)}`; };
-      setTimeout(fix, 1300);
+      FXK.pn = pn;   // no $ roll-up: it rolled the total through the first number of the line, so "today" read the since-the-start $ for a second (t-bots 2026-12-24)
     }
     if (!NQ || !K8T.legs) return;
     let seen = FXK.seen;
@@ -1921,7 +1920,7 @@
     const j = KLV.j, ln = $('#kpaused-live'), hd = $('#kpaused-h'), risk = $('#kpaused-risk');
     k8Show(j);
     if (j && j.st === 'paper' && ln) {
-      ln.innerHTML = '<b>K8, the gold and silver clock bot · PAPER:</b> running on the PC with no money (the K8 status card below). Live only when you type the phrase on the PC\'s private page (your PC link :8444/kalshi-live/).';
+      ln.innerHTML = '<b>K8, the gold and silver clock bot · PAPER:</b> running on the PC with no money (the K8 status card below). No real bets.';
       return;
     }
     if (!ln || !klOk(j) || j.st === 'off') return;
@@ -1930,7 +1929,7 @@
     const today = num(j.net) != null ? `today ${usd(j.net, true)}` : 'today not known yet';
     if (j.st === 'stopped') {
       if (hd) hd.textContent = 'Kalshi: STOPPED';
-      ln.textContent = `K8 (gold and silver) STOPPED${j.why ? ' (' + String(j.why).slice(0, 40) + ')' : ''}: it is OFF now, ${today}. To restart, type the phrase on the PC (tools/bat/KALSHI_LIVE.bat). Updated ${age.s}.`;
+      ln.textContent = `K8 (gold and silver) STOPPED${j.why ? ' (' + String(j.why).slice(0, 40) + ')' : ''}: it is OFF now, ${today}. It stays off until you decide. Updated ${age.s}.`;
       if (risk) risk.textContent = 'No new orders.';
       return;
     }

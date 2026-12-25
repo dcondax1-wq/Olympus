@@ -117,6 +117,7 @@ const T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', 
       return { hidden: c.hidden, pill: (c.querySelector('.pill') || {}).textContent, n: cells.length, accts: c.querySelectorAll('.dc-acc').length,
         minH: cells.length ? Math.min(...cells.map((x) => x.getBoundingClientRect().height)) : 0, sw: document.documentElement.scrollWidth - innerWidth,
         none: (c.querySelector('.dc-none') || {}).textContent || '' }; });
+    await p.click('#planMore > summary');   // 12-25: December sits in the 'Battle plan, week and December' fold: open it as the owner does
     if (withFile) { await p.click('#decCard .dc-cell[data-day="2026-12-10"]'); o.tap = await p.evaluate(() => [document.getElementById('decDay').textContent, document.querySelector('.dc-cell[data-day="2026-12-10"]').getAttribute('aria-pressed')]); }
     o[k].errs = errs; await ctx.close();
   }

@@ -135,10 +135,10 @@ label.f.amt input { font: 800 24px/1 var(--oly-display, sans-serif); }
 #app > .panel > .card { margin: 0; }
 html[data-oly-scheme="light"] .top { padding: 8px 12px; }
 /* the vault sits under the title block (not behind its text): the shell's header is taller than the old one-line title */
-#vault { top: calc(var(--st) + 128px); height: 330px; -webkit-mask-image: linear-gradient(transparent 0, var(--oly-th-n3, #161310) 22%, var(--oly-th-n3, #161310) 70%, transparent);
+#vault { top: calc(var(--st) + 128px); height: 250px; -webkit-mask-image: linear-gradient(transparent 0, var(--oly-th-n3, #161310) 22%, var(--oly-th-n3, #161310) 70%, transparent);
   mask-image: linear-gradient(transparent 0, var(--oly-th-n3, #161310) 22%, var(--oly-th-n3, #161310) 70%, transparent); }
 html.framed #vault { top: 72px; }
-#app .hero { margin-top: 228px; padding: 20px; border-radius: 22px; -webkit-backdrop-filter: none; backdrop-filter: none;
+#app .hero { margin-top: 140px; padding: 20px; border-radius: 22px; -webkit-backdrop-filter: none; backdrop-filter: none;
   background: radial-gradient(130% 90% at 0% 0%, rgba(var(--g-gold-rgb), .14), rgba(var(--g-gold-rgb), 0) 60%), linear-gradient(180deg, rgba(var(--oly-th-n6-rgb, 44, 37, 28), .96), rgba(var(--oly-th-n4-rgb, 30, 25, 20), .97));
   border: 1px solid var(--ag-line-gold, rgba(74, 150, 200, .32)); box-shadow: var(--ag-e3); }
 #app .hero .k { font: 600 var(--ag-fs-foot, 13px)/1.2 var(--ag-sans); color: var(--ag-soft, #b2c3cf); }
@@ -202,7 +202,7 @@ html .oly-ask-btn { bottom: calc(var(--sb, env(safe-area-inset-bottom, 0px)) + 9
 /* day-1218-oldlook: the new frame's top row (renaissance/chrome.css .oc-top, 52 px) sits above the title, so the vault moves down with the
    title block: under it again, not behind its text (the light look keeps the vault a dark 3D scene, so the subtitle must not sit on it) */
 html[data-oc]:not(.framed):not([data-oc-framed]) #vault { top: calc(var(--st) + 180px); }
-html[data-oc]:not(.framed):not([data-oc-framed]) #app .hero { margin-top: 252px; }   /* the coin pile stays clear of the hero card */
+html[data-oc]:not(.framed):not([data-oc-framed]) #app .hero { margin-top: 150px; }   /* the coin pile stays clear of the hero card */
 
 /* DESIGN WAVE 12-22 (owner 12-21 "make it look professional"): the 3D vault fades out on every side (no hard square edge
    around the scene), and the page ends with room under the last line so the + button never sits on text. */
@@ -211,3 +211,15 @@ html[data-oc]:not(.framed):not([data-oc-framed]) #app .hero { margin-top: 252px;
 html[data-scheme="light"] #vault { display: none; }
 html[data-scheme="light"]:not(#lg-x) #app .hero { margin-top: 16px; }
 #app { padding-bottom: calc(var(--sb, 0px) + 112px); }
+
+/* team wave 12-25: the + lives in the header (it covered numbers when it floated); the real total sits right under this ledger's own */
+#app .top .fab { position: static; width: 64px; height: 44px; border-radius: 22px; font-size: 28px; box-shadow: none; display: grid; place-items: center; }
+#app .top .tags { align-items: center; }
+#app .real-total { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding-top: 8px; border-top: 1px solid var(--ag-line, rgba(127, 127, 127, .3)); color: inherit; text-decoration: none; }
+#app .real-total span { font-size: 15px; line-height: 20px; font-weight: 600; }
+#app .real-total small { display: block; font-size: 13px; line-height: 18px; font-weight: 400; color: var(--ag-soft, #b2c3cf); }
+#app .real-total b { font-size: 22px; line-height: 28px; font-weight: 700; font-variant-numeric: tabular-nums; }
+#app .real-total b::after { content: ""; display: inline-block; width: 8px; height: 8px; margin: 0 2px 3px 12px; border-right: 2px solid currentColor; border-top: 2px solid currentColor; transform: rotate(45deg); opacity: .6; }
+#app .real-total:active { opacity: .7; }
+/* room kept for the lines that fill in after load, so nothing below them moves */
+#app #netNote { min-height: 2.8em; } #app #coinNote { min-height: 2.9em; } #app .hero .pair { min-height: 90px; }

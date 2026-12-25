@@ -1,0 +1,2092 @@
+{
+"r01/c01": {
+"conf": 3,
+"entry": null,
+"side": "long",
+"stop": 10950,
+"target": 11700,
+"type": "market",
+"why": "Swept prior day low, based, strong reclaim on rising volume; room to overnight high"
+},
+"r01/c02": {
+"conf": 3,
+"entry": 9890,
+"side": "long",
+"stop": 9580,
+"target": 10650,
+"type": "limit",
+"why": "Trend open through prior day high; buy retest, open gap area above"
+},
+"r01/c03": {
+"conf": 3,
+"entry": 13750,
+"side": "short",
+"stop": 13965,
+"target": 13470,
+"type": "limit",
+"why": "Failed at overnight high, heavy volume break of opening low; gap to prior high below"
+},
+"r01/c04": {
+"conf": 3,
+"entry": 13690,
+"side": "long",
+"stop": 13380,
+"target": 14250,
+"type": "limit",
+"why": "Strong uptrend, breakout above overnight high; buy shallow pullback"
+},
+"r01/c05": {
+"conf": 3,
+"entry": null,
+"side": "short",
+"stop": 6770,
+"target": 6130,
+"type": "market",
+"why": "Drive through overnight and prior day lows, weak bounces, room to 6100"
+},
+"r01/c06": {
+"conf": 3,
+"entry": 9180,
+"side": "short",
+"stop": 9420,
+"target": 8720,
+"type": "limit",
+"why": "Persistent selling all night, gap filled, lower highs; sell bounce toward prior low break"
+},
+"r01/c07": {
+"conf": 2,
+"entry": 5850,
+"side": "long",
+"stop": 5700,
+"target": 6140,
+"type": "stop",
+"why": "Higher lows pressing overnight high and prior close; breakout has room to prior high"
+},
+"r01/c08": {
+"conf": 3,
+"entry": 11090,
+"side": "long",
+"stop": 10790,
+"target": 11650,
+"type": "limit",
+"why": "Trend day up, new highs on rising volume; buy pullback to breakout"
+},
+"r01/c09": {
+"conf": 2,
+"entry": null,
+"side": "long",
+"stop": 5780,
+"target": 6330,
+"type": "market",
+"why": "News spike retraced half onto prior day high, selling volume drying up"
+},
+"r01/c10": {
+"conf": 3,
+"entry": null,
+"side": "short",
+"stop": 12715,
+"target": 12140,
+"type": "market",
+"why": "Failed opening pop, broke overnight and prior day lows, closing on lows"
+},
+"r01/c11": {
+"conf": 2,
+"entry": 11680,
+"side": "long",
+"stop": 11365,
+"target": 12120,
+"type": "limit",
+"why": "Climax flush then V reversal in an uptrend; buy pullback toward prior close"
+},
+"r01/c12": {
+"conf": 3,
+"entry": 11210,
+"side": "short",
+"stop": 11385,
+"target": 10820,
+"type": "limit",
+"why": "Downtrend, broke prior day low; sell retest of broken lows"
+},
+"r01/c13": {
+"conf": 3,
+"entry": 5120,
+"side": "short",
+"stop": 5415,
+"target": 4600,
+"type": "limit",
+"why": "News selloff continues below all lows, little bounce; sell small retrace"
+},
+"r01/c14": {
+"conf": 3,
+"entry": 11650,
+"side": "long",
+"stop": 11360,
+"target": 12200,
+"type": "limit",
+"why": "Uptrend, strong drive through overnight and prior highs; buy retest"
+},
+"r01/c15": {
+"conf": 3,
+"entry": null,
+"side": "short",
+"stop": 9290,
+"target": 8770,
+"type": "market",
+"why": "False breakout at highs, big rejection, lower highs under overnight low"
+},
+"r01/c16": {
+"side": "skip",
+"why": "Two-sided whipsaw both sides of the open, price mid-range, no edge"
+},
+"r01/c17": {
+"conf": 2,
+"entry": 9775,
+"side": "short",
+"stop": 9995,
+"target": 9330,
+"type": "stop",
+"why": "Lower highs; break of multi-day 9800 support opens thin area below"
+},
+"r01/c18": {
+"conf": 3,
+"entry": 9550,
+"side": "long",
+"stop": 9290,
+"target": 9960,
+"type": "limit",
+"why": "Opening dip bought hard, pressing overnight high; pullback entry toward 9987 high"
+},
+"r01/c19": {
+"conf": 3,
+"entry": 13930,
+"side": "short",
+"stop": 14300,
+"target": 13100,
+"type": "limit",
+"why": "Strong downtrend, new lows on volume; sell retest of overnight low"
+},
+"r01/c20": {
+"conf": 2,
+"entry": 8020,
+"side": "long",
+"stop": 7825,
+"target": 8380,
+"type": "limit",
+"why": "Overnight low swept and reclaimed on volume after exhausted selloff"
+},
+"r02/c01": {
+"conf": 2,
+"entry": null,
+"side": "long",
+"stop": 11585,
+"target": 12080,
+"type": "market",
+"why": "Prior-day low swept premarket, repeated lower wicks hold above overnight low, target prior close"
+},
+"r02/c02": {
+"conf": 4,
+"entry": null,
+"side": "long",
+"stop": 7210,
+"target": 8200,
+"type": "market",
+"why": "Strong uptrend, overnight low sweep rejected, higher low and strong close"
+},
+"r02/c03": {
+"conf": 3,
+"entry": 8110,
+"side": "long",
+"stop": 7840,
+"target": 8580,
+"type": "limit",
+"why": "Prior-day low held three times, strong reversal bar, target overnight high"
+},
+"r02/c04": {
+"conf": 3,
+"entry": null,
+"side": "short",
+"stop": 6320,
+"target": 5500,
+"type": "market",
+"why": "Broke prior-day and overnight lows, weak bounce, open room below"
+},
+"r02/c05": {
+"conf": 3,
+"entry": 11800,
+"side": "long",
+"stop": 11530,
+"target": 12400,
+"type": "limit",
+"why": "Breaking overnight high with rising closes, buy pullback, room to prior-day high"
+},
+"r02/c06": {
+"conf": 3,
+"entry": null,
+"side": "long",
+"stop": 13560,
+"target": 14350,
+"type": "market",
+"why": "Overnight low sweep reclaimed, higher lows, base after capitulation"
+},
+"r02/c07": {
+"conf": 3,
+"entry": 7830,
+"side": "long",
+"stop": 7630,
+"target": 8200,
+"type": "limit",
+"why": "Swept prior-day and overnight lows, then new session high; target prior-day high"
+},
+"r02/c08": {
+"conf": 2,
+"entry": 11360,
+"side": "long",
+"stop": 11190,
+"target": 11700,
+"type": "limit",
+"why": "Opening drive off exhausted low, higher low holding, room to fill the drop"
+},
+"r02/c09": {
+"conf": 4,
+"entry": null,
+"side": "long",
+"stop": 10840,
+"target": 11550,
+"type": "market",
+"why": "Opening drive through overnight high, tight flag at the highs"
+},
+"r02/c10": {
+"conf": 3,
+"entry": 5560,
+"side": "short",
+"stop": 5722,
+"target": 5285,
+"type": "limit",
+"why": "Failed overnight high breakout, lower highs, gap below to prior-day high"
+},
+"r02/c11": {
+"conf": 3,
+"entry": null,
+"side": "long",
+"stop": 5510,
+"target": 6300,
+"type": "market",
+"why": "Holding above prior-day and overnight highs, dips bought"
+},
+"r02/c12": {
+"conf": 2,
+"entry": 9650,
+"side": "short",
+"stop": 9865,
+"target": 9250,
+"type": "limit",
+"why": "Rejected three times above prior-day high, opening drive fully reversed"
+},
+"r02/c13": {
+"conf": 3,
+"entry": 13590,
+"side": "short",
+"stop": 13850,
+"target": 13050,
+"type": "limit",
+"why": "Overnight rally failed, sellers at 13800s, new session low"
+},
+"r02/c14": {
+"conf": 2,
+"entry": 10720,
+"side": "long",
+"stop": 10465,
+"target": 11090,
+"type": "limit",
+"why": "Overnight low swept and rejected in uptrend, prior-day low held"
+},
+"r02/c15": {
+"side": "skip",
+"why": "Balanced after selloff, no control by either side, middle of the range"
+},
+"r02/c16": {
+"conf": 4,
+"entry": null,
+"side": "short",
+"stop": 10995,
+"target": 10150,
+"type": "market",
+"why": "Strong downtrend, overnight base breaking to new lows after failed bounce"
+},
+"r02/c17": {
+"conf": 3,
+"entry": null,
+"side": "long",
+"stop": 13690,
+"target": 14500,
+"type": "market",
+"why": "Strong uptrend, opening dip bought, coiling just under the highs"
+},
+"r02/c18": {
+"conf": 4,
+"entry": null,
+"side": "long",
+"stop": 6070,
+"target": 7200,
+"type": "market",
+"why": "High-volume opening trend, clear breakout, holding highs without pullback"
+},
+"r02/c19": {
+"conf": 3,
+"entry": 8710,
+"side": "long",
+"stop": 8350,
+"target": 9250,
+"type": "limit",
+"why": "V reversal to session high on volume, higher low versus overnight"
+},
+"r02/c20": {
+"side": "skip",
+"why": "Two-way chop in the middle of the overnight range, no edge"
+},
+"r03/c01": {
+"conf": 3,
+"entry": null,
+"side": "long",
+"stop": 9650,
+"target": 10200,
+"type": "market",
+"why": "Uptrend; swept overnight low, long lower wick, reclaimed, two strong green bars"
+},
+"r03/c02": {
+"conf": 4,
+"entry": null,
+"side": "long",
+"stop": 13690,
+"target": 14400,
+"type": "market",
+"why": "Strong uptrend, breakout above overnight and prior-day high, higher lows, closing on highs"
+},
+"r03/c03": {
+"conf": 3,
+"entry": null,
+"side": "short",
+"stop": 14160,
+"target": 13600,
+"type": "market",
+"why": "One-way selling from open, breaking below three-day range lows, weak bounces"
+},
+"r03/c04": {
+"conf": 3,
+"entry": null,
+"side": "short",
+"stop": 14060,
+"target": 13500,
+"type": "market",
+"why": "Failed overnight high, lost overnight low, retest rejected, little support below"
+},
+"r03/c05": {
+"conf": 4,
+"entry": null,
+"side": "short",
+"stop": 12060,
+"target": 11250,
+"type": "market",
+"why": "News breakdown, base failed after open, steady lower closes, trend day down"
+},
+"r03/c06": {
+"conf": 3,
+"entry": null,
+"side": "short",
+"stop": 10370,
+"target": 9760,
+"type": "market",
+"why": "Rejected at prior-day high, sold from open, closing below overnight low"
+},
+"r03/c07": {
+"conf": 3,
+"entry": null,
+"side": "short",
+"stop": 13080,
+"target": 12430,
+"type": "market",
+"why": "Heavy news selloff, opening bounce failed, back at overnight low"
+},
+"r03/c08": {
+"conf": 3,
+"entry": 7050,
+"side": "long",
+"stop": 6830,
+"target": 7480,
+"type": "limit",
+"why": "Open drive above prior-day high; buy first pullback, stop back inside range"
+},
+"r03/c09": {
+"conf": 3,
+"entry": 12710,
+"side": "long",
+"stop": 12530,
+"target": 13120,
+"type": "limit",
+"why": "News drop bought from open, reclaimed prior-day low, room to fill gap"
+},
+"r03/c10": {
+"conf": 2,
+"entry": 10530,
+"side": "short",
+"stop": 10700,
+"target": 10120,
+"type": "limit",
+"why": "News spike fully faded, lower highs, below prior close; sell a bounce"
+},
+"r03/c11": {
+"conf": 3,
+"entry": null,
+"side": "short",
+"stop": 6890,
+"target": 6100,
+"type": "market",
+"why": "Bounce after crash day repeatedly rejected near overnight high, strong red bar"
+},
+"r03/c12": {
+"conf": 3,
+"entry": 11660,
+"side": "long",
+"stop": 11420,
+"target": 12100,
+"type": "limit",
+"why": "Strong open drive out of overnight range, room to prior-day high"
+},
+"r03/c13": {
+"conf": 3,
+"entry": 11520,
+"side": "long",
+"stop": 11300,
+"target": 11950,
+"type": "limit",
+"why": "Swept overnight low, reversed over prior close with volume, uptrend; buy pullback"
+},
+"r03/c14": {
+"conf": 2,
+"entry": 5420,
+"side": "short",
+"stop": 5660,
+"target": 4900,
+"type": "limit",
+"why": "Breakout above overnight high failed hard after extended rally; sell bounce"
+},
+"r03/c15": {
+"conf": 3,
+"entry": 10790,
+"side": "short",
+"stop": 10990,
+"target": 10250,
+"type": "limit",
+"why": "Swept overnight high, sharp high-volume reversal below open; sell bounce"
+},
+"r03/c16": {
+"conf": 3,
+"entry": 9930,
+"side": "long",
+"stop": 9660,
+"target": 10500,
+"type": "limit",
+"why": "Six straight green bars from open, multi-day uptrend; buy shallow pullback"
+},
+"r03/c17": {
+"conf": 4,
+"entry": null,
+"side": "short",
+"stop": 13350,
+"target": 12500,
+"type": "market",
+"why": "Back under prior-day high and overnight low, rising volume, thin area below"
+},
+"r03/c18": {
+"conf": 3,
+"entry": null,
+"side": "short",
+"stop": 11830,
+"target": 11000,
+"type": "market",
+"why": "Downtrend; swept overnight high, failed, closed below prior-day low"
+},
+"r03/c19": {
+"conf": 2,
+"entry": null,
+"side": "long",
+"stop": 10395,
+"target": 10800,
+"type": "market",
+"why": "Swept overnight and prior-day lows, dips bought repeatedly, tight risk"
+},
+"r03/c20": {
+"conf": 3,
+"entry": 11870,
+"side": "long",
+"stop": 11740,
+"target": 12200,
+"type": "limit",
+"why": "Uptrend, overnight low held, higher lows since open; buy dip toward highs"
+},
+"r04/c01": {
+"conf": 3,
+"entry": 12270,
+"side": "long",
+"stop": 12055,
+"target": 12600,
+"type": "limit",
+"why": "Strong open drive off overnight low, trend up from yesterday; buy the dip toward prior high"
+},
+"r04/c02": {
+"conf": 3,
+"entry": 9100,
+"side": "short",
+"stop": 9300,
+"target": 8600,
+"type": "limit",
+"why": "Extended gap up, failed new high at open, heavy selling; room down to gap"
+},
+"r04/c03": {
+"conf": 2,
+"entry": 14850,
+"side": "long",
+"stop": 14755,
+"target": 15080,
+"type": "limit",
+"why": "Prior day low and overnight low held, higher lows; bounce toward pre-news range"
+},
+"r04/c04": {
+"conf": 3,
+"entry": null,
+"side": "short",
+"stop": 9240,
+"target": 8800,
+"type": "market",
+"why": "Steady overnight downtrend, opening rally fully rejected, back at the open"
+},
+"r04/c05": {
+"conf": 3,
+"entry": 5390,
+"side": "short",
+"stop": 5600,
+"target": 4900,
+"type": "limit",
+"why": "Opening drive broke overnight and prior day lows; sell the retest"
+},
+"r04/c06": {
+"conf": 3,
+"entry": 9660,
+"side": "long",
+"stop": 9430,
+"target": 10150,
+"type": "limit",
+"why": "Powerful opening drive, tight consolidation under prior day high; buy small pullback"
+},
+"r04/c07": {
+"conf": 3,
+"entry": null,
+"side": "short",
+"stop": 15150,
+"target": 14350,
+"type": "market",
+"why": "Persistent downtrend, bounce rejected at broken overnight low, new lows on volume"
+},
+"r04/c08": {
+"conf": 4,
+"entry": null,
+"side": "long",
+"stop": 14140,
+"target": 14700,
+"type": "market",
+"why": "Multi-day uptrend, breakout above overnight and prior highs, tight flag holding"
+},
+"r04/c09": {
+"conf": 3,
+"entry": 14085,
+"side": "long",
+"stop": 13900,
+"target": 14450,
+"type": "limit",
+"why": "Higher lows, broke overnight high; buy pullback for break of prior day high"
+},
+"r04/c10": {
+"conf": 3,
+"entry": 5560,
+"side": "long",
+"stop": 5400,
+"target": 6000,
+"type": "limit",
+"why": "Big news breakout holding its gains; buy the low part of the consolidation"
+},
+"r04/c11": {
+"conf": 3,
+"entry": 8180,
+"side": "short",
+"stop": 8430,
+"target": 7600,
+"type": "limit",
+"why": "Overnight reversal, lower highs, open sold heavily and bounce rejected"
+},
+"r04/c12": {
+"conf": 3,
+"entry": 10840,
+"side": "long",
+"stop": 10640,
+"target": 11300,
+"type": "limit",
+"why": "Strong uptrend, overnight dip recovered, higher lows after the open near highs"
+},
+"r04/c13": {
+"conf": 3,
+"entry": 14150,
+"side": "long",
+"stop": 13990,
+"target": 14600,
+"type": "limit",
+"why": "Break above overnight high out of a base after selloff; buy the retest"
+},
+"r04/c14": {
+"conf": 3,
+"entry": 14600,
+"side": "short",
+"stop": 14780,
+"target": 14200,
+"type": "limit",
+"why": "Gap up failed under overnight high, sharp rejection, lower closes; gap fill room"
+},
+"r04/c15": {
+"side": "skip",
+"why": "Choppy, overlapping bars in mid range, rejection at the high, no clean edge"
+},
+"r04/c16": {
+"conf": 3,
+"entry": 9860,
+"side": "long",
+"stop": 9570,
+"target": 10450,
+"type": "limit",
+"why": "Trend open with rising volume, reclaimed prior low and close; buy pullback"
+},
+"r04/c17": {
+"conf": 2,
+"entry": 9835,
+"side": "long",
+"stop": 9620,
+"target": 10200,
+"type": "limit",
+"why": "Overnight low swept and quickly reclaimed after yesterday's strong up day"
+},
+"r04/c18": {
+"conf": 3,
+"entry": 10285,
+"side": "long",
+"stop": 10070,
+"target": 10700,
+"type": "limit",
+"why": "Strong uptrend, opening flush bought back; buy pullback for new highs"
+},
+"r04/c19": {
+"conf": 2,
+"entry": 10695,
+"side": "long",
+"stop": 10535,
+"target": 11030,
+"type": "limit",
+"why": "Opening selloff held above overnight low, strong rebound; range back to highs"
+},
+"r04/c20": {
+"conf": 3,
+"entry": 12450,
+"side": "short",
+"stop": 12720,
+"target": 11850,
+"type": "limit",
+"why": "Broke overnight low and prior day low, weak bounce; sell the retest"
+},
+"r05/c01": {
+"conf": 4,
+"entry": null,
+"side": "short",
+"stop": 12160,
+"target": 11380,
+"type": "market",
+"why": "Strong open drive down through overnight low, closing on lows with volume, room to prior day low"
+},
+"r05/c02": {
+"conf": 3,
+"entry": null,
+"side": "long",
+"stop": 13265,
+"target": 13800,
+"type": "market",
+"why": "Strong uptrend, swept overnight low and reclaimed prior close and high"
+},
+"r05/c03": {
+"conf": 3,
+"entry": null,
+"side": "long",
+"stop": 8460,
+"target": 9850,
+"type": "market",
+"why": "Early flush bought, strong reversal through the open, thin area above overnight high"
+},
+"r05/c04": {
+"conf": 3,
+"entry": null,
+"side": "long",
+"stop": 10225,
+"target": 10730,
+"type": "market",
+"why": "Open dip bought, holding at overnight high, room to prior day high"
+},
+"r05/c05": {
+"conf": 4,
+"entry": null,
+"side": "short",
+"stop": 12060,
+"target": 11430,
+"type": "market",
+"why": "Trend down from open, broke overnight and prior day lows on rising volume"
+},
+"r05/c06": {
+"conf": 3,
+"entry": null,
+"side": "short",
+"stop": 7125,
+"target": 6620,
+"type": "market",
+"why": "Rejected at prior day high, broke overnight low, larger trend down"
+},
+"r05/c07": {
+"conf": 4,
+"entry": null,
+"side": "long",
+"stop": 8590,
+"target": 9350,
+"type": "market",
+"why": "Clean open drive to new highs above all levels, shallow pullbacks"
+},
+"r05/c08": {
+"conf": 2,
+"entry": 9110,
+"side": "short",
+"stop": 9260,
+"target": 8800,
+"type": "limit",
+"why": "Failed breakout above overnight and prior highs, sell retest of prior close"
+},
+"r05/c09": {
+"conf": 2,
+"entry": 9170,
+"side": "long",
+"stop": 8990,
+"target": 9510,
+"type": "limit",
+"why": "Dips toward prior close keep getting bought, higher lows, buy pullback toward prior high"
+},
+"r05/c10": {
+"conf": 3,
+"entry": 8400,
+"side": "long",
+"stop": 8190,
+"target": 8800,
+"type": "limit",
+"why": "Strong push from open to overnight high, buy pullback for prior day high"
+},
+"r05/c11": {
+"conf": 3,
+"entry": 13810,
+"side": "short",
+"stop": 13985,
+"target": 13430,
+"type": "limit",
+"why": "Multi-day downtrend, below prior low and overnight low, sell weak bounce"
+},
+"r05/c12": {
+"conf": 4,
+"entry": null,
+"side": "short",
+"stop": 14495,
+"target": 13850,
+"type": "market",
+"why": "Persistent downtrend, gap below prior low, lower highs and new lows"
+},
+"r05/c13": {
+"conf": 4,
+"entry": null,
+"side": "short",
+"stop": 6085,
+"target": 5400,
+"type": "market",
+"why": "Open drive down through prior and overnight lows, volume expanding"
+},
+"r05/c14": {
+"conf": 2,
+"entry": null,
+"side": "long",
+"stop": 10830,
+"target": 11330,
+"type": "market",
+"why": "Uptrend of rising daily lows, held above overnight low, higher lows building"
+},
+"r05/c15": {
+"conf": 2,
+"entry": 10535,
+"side": "long",
+"stop": 10285,
+"target": 11000,
+"type": "stop",
+"why": "Choppy but rising highs, buy only breakout above repeated rejection zone"
+},
+"r05/c16": {
+"conf": 3,
+"entry": 9450,
+"side": "short",
+"stop": 9650,
+"target": 8900,
+"type": "limit",
+"why": "Below prior day low with lower highs, thin area beneath overnight low"
+},
+"r05/c17": {
+"conf": 4,
+"entry": null,
+"side": "long",
+"stop": 10595,
+"target": 11350,
+"type": "market",
+"why": "News breakout, big gap holding, new highs after the open with higher lows"
+},
+"r05/c18": {
+"conf": 3,
+"entry": 11800,
+"side": "short",
+"stop": 12000,
+"target": 11350,
+"type": "stop",
+"why": "Downtrend, open bounce sold, short break of the overnight low"
+},
+"r05/c19": {
+"conf": 4,
+"entry": null,
+"side": "short",
+"stop": 5350,
+"target": 4730,
+"type": "market",
+"why": "Overnight downtrend, broke overnight and prior day lows, room to earlier low"
+},
+"r05/c20": {
+"conf": 3,
+"entry": null,
+"side": "short",
+"stop": 8135,
+"target": 7825,
+"type": "market",
+"why": "Gap up failing back under prior high, lower lows, gap fill below"
+},
+"r06/c01": {
+"conf": 2,
+"entry": null,
+"side": "long",
+"stop": 11100,
+"target": 11490,
+"type": "market",
+"why": "Pullback after strong up day held overnight low, higher lows since open, room to prior close and high"
+},
+"r06/c02": {
+"conf": 4,
+"entry": null,
+"side": "long",
+"stop": 10670,
+"target": 11200,
+"type": "market",
+"why": "Gap and go, steady overnight trend, opening dip bought, breakout above overnight high holding"
+},
+"r06/c03": {
+"conf": 3,
+"entry": null,
+"side": "short",
+"stop": 9075,
+"target": 8540,
+"type": "market",
+"why": "Multi-day downtrend, overnight rally rejected, lower lows after open, repeated upper wicks, room to prior close"
+},
+"r06/c04": {
+"conf": 2,
+"entry": null,
+"side": "short",
+"stop": 12055,
+"target": 11400,
+"type": "market",
+"why": "Overnight spike fading with lower highs, opening bounce failed at 12040, back below prior high"
+},
+"r06/c05": {
+"conf": 3,
+"entry": 5330,
+"side": "long",
+"stop": 4900,
+"target": 6050,
+"type": "limit",
+"why": "Powerful opening drive through all levels on rising volume, buy a small dip for trend day"
+},
+"r06/c06": {
+"conf": 2,
+"entry": 13300,
+"side": "long",
+"stop": 12990,
+"target": 13800,
+"type": "limit",
+"why": "Opening flush fully reversed on heavy volume, buy pullback toward prior day low and close"
+},
+"r06/c07": {
+"conf": 3,
+"entry": null,
+"side": "long",
+"stop": 7890,
+"target": 8500,
+"type": "market",
+"why": "Overnight recovery trend, breakout above overnight high retested and held, room into yesterday's selloff"
+},
+"r06/c08": {
+"side": "skip",
+"why": "Wide two-sided chop around overnight high, no clear direction"
+},
+"r06/c09": {
+"conf": 2,
+"entry": 9930,
+"side": "long",
+"stop": 9770,
+"target": 10290,
+"type": "limit",
+"why": "Double bottom above prior close, strong thrust, buy the pullback with room to upper range"
+},
+"r06/c10": {
+"conf": 3,
+"entry": null,
+"side": "long",
+"stop": 5120,
+"target": 5750,
+"type": "market",
+"why": "Overnight uptrend, opening shakeout reclaimed prior high and open, thin area above from yesterday's drop"
+},
+"r06/c11": {
+"conf": 3,
+"entry": null,
+"side": "short",
+"stop": 8775,
+"target": 8130,
+"type": "market",
+"why": "Failed breakout above prior high, whole opening spike given back on high volume, below open"
+},
+"r06/c12": {
+"conf": 3,
+"entry": 10985,
+"side": "short",
+"stop": 11155,
+"target": 10560,
+"type": "limit",
+"why": "Overnight downtrend, broke overnight low, sell bounce into resistance toward prior day low"
+},
+"r06/c13": {
+"conf": 3,
+"entry": null,
+"side": "short",
+"stop": 15065,
+"target": 14300,
+"type": "market",
+"why": "Persistent overnight downtrend, opening break on rising volume, lower highs, closing at lows"
+},
+"r06/c14": {
+"conf": 3,
+"entry": null,
+"side": "long",
+"stop": 13300,
+"target": 13880,
+"type": "market",
+"why": "Rising overnight, opening dip bought, higher lows, pressing above overnight high with room"
+},
+"r06/c15": {
+"conf": 3,
+"entry": 8020,
+"side": "long",
+"stop": 7770,
+"target": 8480,
+"type": "limit",
+"why": "News drop fully reversed from a higher low at prior day low, strong momentum"
+},
+"r06/c16": {
+"conf": 3,
+"entry": null,
+"side": "long",
+"stop": 14080,
+"target": 14590,
+"type": "market",
+"why": "Strong trend from the night, retest of overnight high held, room to prior day high"
+},
+"r06/c17": {
+"conf": 3,
+"entry": 5710,
+"side": "long",
+"stop": 5440,
+"target": 6250,
+"type": "limit",
+"why": "Uptrend, sweep of overnight low then high volume breakout over prior high, buy retest"
+},
+"r06/c18": {
+"conf": 3,
+"entry": null,
+"side": "short",
+"stop": 13640,
+"target": 12850,
+"type": "market",
+"why": "Overnight downtrend, opening rally above prior low failed and fully reversed, at overnight low"
+},
+"r06/c19": {
+"side": "skip",
+"why": "Choppy open inside overnight range, stuck under prior day low, no edge"
+},
+"r06/c20": {
+"conf": 3,
+"entry": 8290,
+"side": "long",
+"stop": 8070,
+"target": 8720,
+"type": "limit",
+"why": "Overnight low swept, strong high volume reversal through overnight high, dips bought, room to prior high"
+},
+"r07/c01": {
+"conf": 3,
+"entry": 12850,
+"side": "long",
+"stop": 12550,
+"target": 13280,
+"type": "limit",
+"why": "Strong uptrend, swept overnight low and reclaimed prior high; buy pullback toward overnight high"
+},
+"r07/c02": {
+"conf": 3,
+"entry": 9750,
+"side": "long",
+"stop": 9560,
+"target": 10070,
+"type": "limit",
+"why": "Swept overnight low, reclaimed prior low and close; buy dip toward overnight high"
+},
+"r07/c03": {
+"conf": 3,
+"entry": 7450,
+"side": "short",
+"stop": 7680,
+"target": 7090,
+"type": "limit",
+"why": "Open drive down through overnight low; sell bounce toward prior day low"
+},
+"r07/c04": {
+"conf": 3,
+"entry": null,
+"side": "long",
+"stop": 7230,
+"target": 7850,
+"type": "market",
+"why": "Strong uptrend, breakout above overnight high, pullback held the breakout level"
+},
+"r07/c05": {
+"conf": 3,
+"entry": null,
+"side": "short",
+"stop": 11020,
+"target": 10540,
+"type": "market",
+"why": "Failed break of prior and overnight highs, back below open; target prior close"
+},
+"r07/c06": {
+"conf": 3,
+"entry": 11920,
+"side": "short",
+"stop": 12330,
+"target": 11300,
+"type": "limit",
+"why": "Powerful drive down through all overnight support; sell a bounce toward prior low"
+},
+"r07/c07": {
+"side": "skip",
+"why": "Balanced chop in the middle of the range, no edge"
+},
+"r07/c08": {
+"conf": 3,
+"entry": null,
+"side": "short",
+"stop": 13010,
+"target": 12400,
+"type": "market",
+"why": "Broke overnight low, weak consolidation below it, multi-day downtrend"
+},
+"r07/c09": {
+"conf": 2,
+"entry": null,
+"side": "long",
+"stop": 7000,
+"target": 7600,
+"type": "market",
+"why": "Uptrend, opening pullback held above 7078 and turned back over the open"
+},
+"r07/c10": {
+"conf": 3,
+"entry": 5410,
+"side": "long",
+"stop": 5230,
+"target": 5800,
+"type": "limit",
+"why": "Uptrend, swept overnight low and drove to new highs; buy pullback at prior close"
+},
+"r07/c11": {
+"conf": 3,
+"entry": 11830,
+"side": "long",
+"stop": 11430,
+"target": 12380,
+"type": "limit",
+"why": "V-shaped overnight recovery, higher low after open, new highs; buy the pullback"
+},
+"r07/c12": {
+"conf": 3,
+"entry": 13360,
+"side": "short",
+"stop": 13560,
+"target": 13000,
+"type": "stop",
+"why": "Opening rally failed fully, lower highs, prior low about to break"
+},
+"r07/c13": {
+"conf": 3,
+"entry": 12930,
+"side": "long",
+"stop": 12680,
+"target": 13400,
+"type": "limit",
+"why": "High volume breakout above prior day high, holding gains; buy a shallow dip"
+},
+"r07/c14": {
+"conf": 2,
+"entry": 13290,
+"side": "long",
+"stop": 13060,
+"target": 13640,
+"type": "limit",
+"why": "Break above overnight high after low swept; buy retrace toward prior day high"
+},
+"r07/c15": {
+"conf": 3,
+"entry": null,
+"side": "long",
+"stop": 10780,
+"target": 11350,
+"type": "market",
+"why": "Uptrend, higher lows since 07:45, pressing above open with room to prior high"
+},
+"r07/c16": {
+"conf": 4,
+"entry": null,
+"side": "short",
+"stop": 6170,
+"target": 5450,
+"type": "market",
+"why": "Strong downtrend, clean break of overnight low, no support nearby"
+},
+"r07/c17": {
+"conf": 3,
+"entry": 11960,
+"side": "long",
+"stop": 11650,
+"target": 12430,
+"type": "limit",
+"why": "Swept overnight low, held prior low, strong reclaim; target overnight high"
+},
+"r07/c18": {
+"conf": 2,
+"entry": 8790,
+"side": "long",
+"stop": 8590,
+"target": 9200,
+"type": "limit",
+"why": "Morning reversal up, buy dip into open and prior close support"
+},
+"r07/c19": {
+"conf": 3,
+"entry": 9930,
+"side": "short",
+"stop": 10150,
+"target": 9450,
+"type": "limit",
+"why": "Downtrend, bounce rejected, new low below prior day and overnight lows"
+},
+"r07/c20": {
+"conf": 3,
+"entry": 6330,
+"side": "long",
+"stop": 5960,
+"target": 7000,
+"type": "limit",
+"why": "Trend day up on high volume through overnight high; buy shallow pullback"
+},
+"r08/c01": {
+"conf": 3,
+"entry": 7290,
+"side": "long",
+"stop": 7145,
+"target": 7600,
+"type": "limit",
+"why": "Strong opening drive through overnight high; buy shallow pullback, two-day recovery trend."
+},
+"r08/c02": {
+"conf": 3,
+"entry": 13720,
+"side": "long",
+"stop": 13400,
+"target": 14240,
+"type": "limit",
+"why": "Persistent overnight uptrend, open drive above overnight high; buy pullback toward the breakout."
+},
+"r08/c03": {
+"conf": 3,
+"entry": 5270,
+"side": "long",
+"stop": 4810,
+"target": 5950,
+"type": "limit",
+"why": "Higher low held, broke overnight high; buy pullback, room to previous day high."
+},
+"r08/c04": {
+"conf": 4,
+"entry": null,
+"side": "long",
+"stop": 9080,
+"target": 10000,
+"type": "market",
+"why": "News gap held, opening drive to new highs on heavy volume, shallow pauses."
+},
+"r08/c05": {
+"side": "skip",
+"why": "Mid-range chop between overnight extremes, wicks both ways, no clear edge."
+},
+"r08/c06": {
+"conf": 3,
+"entry": 12860,
+"side": "short",
+"stop": 13160,
+"target": 12380,
+"type": "limit",
+"why": "Rejected at open under previous day low; sell bounce toward overnight low."
+},
+"r08/c07": {
+"conf": 4,
+"entry": null,
+"side": "short",
+"stop": 7170,
+"target": 6700,
+"type": "market",
+"why": "Steady downtrend, broke overnight low, weak bounces, closing near lows."
+},
+"r08/c08": {
+"conf": 2,
+"entry": 7040,
+"side": "long",
+"stop": 6740,
+"target": 7550,
+"type": "limit",
+"why": "Strong trend but extended; only buy a deeper pullback to premarket support."
+},
+"r08/c09": {
+"conf": 3,
+"entry": 14580,
+"side": "short",
+"stop": 14790,
+"target": 14170,
+"type": "limit",
+"why": "Overnight spike fading all night, sharp open sell-off; sell bounce toward open."
+},
+"r08/c10": {
+"side": "skip",
+"why": "Strong uptrend against heavy news selling, wide two-way swings, no clean level."
+},
+"r08/c11": {
+"conf": 4,
+"entry": null,
+"side": "short",
+"stop": 14560,
+"target": 13600,
+"type": "market",
+"why": "Trend day down, below all levels, rising volume, no bounce."
+},
+"r08/c12": {
+"conf": 3,
+"entry": null,
+"side": "long",
+"stop": 8640,
+"target": 9380,
+"type": "market",
+"why": "Strong uptrend, every opening dip bought, pressing back to overnight high."
+},
+"r08/c13": {
+"conf": 4,
+"entry": null,
+"side": "long",
+"stop": 10150,
+"target": 11400,
+"type": "market",
+"why": "News breakout, opening dip bought, new highs on rising volume."
+},
+"r08/c14": {
+"conf": 2,
+"entry": 13210,
+"side": "short",
+"stop": 13390,
+"target": 12900,
+"type": "limit",
+"why": "Overnight high swept and rejected, then overnight low broken; sell bounce."
+},
+"r08/c15": {
+"side": "skip",
+"why": "Directionless chop inside overnight range, wicks both ways."
+},
+"r08/c16": {
+"conf": 3,
+"entry": null,
+"side": "short",
+"stop": 9310,
+"target": 8730,
+"type": "market",
+"why": "Downtrend, broke overnight low, bounce rejected near the open; previous low is target."
+},
+"r08/c17": {
+"conf": 3,
+"entry": 12620,
+"side": "long",
+"stop": 12380,
+"target": 12950,
+"type": "limit",
+"why": "Swept overnight and previous day lows, fast reclaim; uptrend consolidation."
+},
+"r08/c18": {
+"conf": 2,
+"entry": 9345,
+"side": "short",
+"stop": 9570,
+"target": 9010,
+"type": "stop",
+"why": "Failed breakout over previous high fully reversed; sell break of overnight low."
+},
+"r08/c19": {
+"conf": 3,
+"entry": null,
+"side": "short",
+"stop": 6300,
+"target": 5600,
+"type": "market",
+"why": "Failed overnight-high breakout, sharp reversal, larger downtrend, sitting on lows."
+},
+"r08/c20": {
+"conf": 4,
+"entry": null,
+"side": "short",
+"stop": 7840,
+"target": 7180,
+"type": "market",
+"why": "Persistent downtrend, below overnight low, bounces sold, lower lows."
+},
+"r09/c01": {
+"conf": 3,
+"entry": null,
+"side": "short",
+"stop": 14385,
+"target": 13900,
+"type": "market",
+"why": "Persistent downtrend, below prior day low, bounce to 14359 rejected"
+},
+"r09/c02": {
+"conf": 3,
+"entry": null,
+"side": "long",
+"stop": 8700,
+"target": 9400,
+"type": "market",
+"why": "Strong uptrend, overnight low swept and reclaimed, back above prior close"
+},
+"r09/c03": {
+"side": "skip",
+"why": "Choppy range, price near its lower edge, no clear direction or room"
+},
+"r09/c04": {
+"conf": 3,
+"entry": null,
+"side": "short",
+"stop": 6430,
+"target": 5750,
+"type": "market",
+"why": "Downtrend below prior low, bounce to 6497 failed, sellers back at lows"
+},
+"r09/c05": {
+"conf": 2,
+"entry": 10260,
+"side": "short",
+"stop": 10470,
+"target": 9870,
+"type": "limit",
+"why": "Failed break of overnight high, lower highs, back under prior day high"
+},
+"r09/c06": {
+"conf": 3,
+"entry": null,
+"side": "long",
+"stop": 10880,
+"target": 11500,
+"type": "market",
+"why": "Base breakout above prior day high, higher lows, room above"
+},
+"r09/c07": {
+"conf": 3,
+"entry": null,
+"side": "long",
+"stop": 5520,
+"target": 6250,
+"type": "market",
+"why": "Strong trend with volume, shallow pullback, dips near 5600 bought"
+},
+"r09/c08": {
+"conf": 2,
+"entry": null,
+"side": "long",
+"stop": 13540,
+"target": 14100,
+"type": "market",
+"why": "Two-day base, open dip below prior low reclaimed, higher low"
+},
+"r09/c09": {
+"conf": 4,
+"entry": null,
+"side": "short",
+"stop": 13160,
+"target": 12350,
+"type": "market",
+"why": "Clean break of prior day and overnight lows, weak bounces"
+},
+"r09/c10": {
+"conf": 2,
+"entry": 10500,
+"side": "long",
+"stop": 10380,
+"target": 10850,
+"type": "limit",
+"why": "Uptrend consolidating, buy pullback above defended overnight low"
+},
+"r09/c11": {
+"conf": 4,
+"entry": null,
+"side": "short",
+"stop": 13140,
+"target": 12400,
+"type": "market",
+"why": "Overnight downtrend extends, open pop rejected, overnight low broken on volume"
+},
+"r09/c12": {
+"conf": 3,
+"entry": null,
+"side": "long",
+"stop": 6920,
+"target": 7550,
+"type": "market",
+"why": "Strong opening drive, holding near overnight high in uptrend"
+},
+"r09/c13": {
+"conf": 2,
+"entry": 6620,
+"side": "long",
+"stop": 6455,
+"target": 6950,
+"type": "limit",
+"why": "Opening drop held above overnight low, strong reversal bar, uptrend intact"
+},
+"r09/c14": {
+"conf": 3,
+"entry": null,
+"side": "long",
+"stop": 9130,
+"target": 9850,
+"type": "market",
+"why": "Overnight low swept, strong reversal, pullback bought at 9185"
+},
+"r09/c15": {
+"conf": 4,
+"entry": null,
+"side": "long",
+"stop": 11970,
+"target": 12850,
+"type": "market",
+"why": "Breakout above range and overnight high, higher lows, holding gains"
+},
+"r09/c16": {
+"side": "skip",
+"why": "Wide chop after news spike, no clear control by either side"
+},
+"r09/c17": {
+"conf": 2,
+"entry": 14550,
+"side": "long",
+"stop": 14390,
+"target": 14950,
+"type": "limit",
+"why": "Opening flush fully reclaimed, buy pullback toward the open"
+},
+"r09/c18": {
+"conf": 3,
+"entry": 7255,
+"side": "short",
+"stop": 7430,
+"target": 6800,
+"type": "stop",
+"why": "Heavy open selloff, weak flag, short break of overnight low"
+},
+"r09/c19": {
+"conf": 4,
+"entry": null,
+"side": "long",
+"stop": 11240,
+"target": 11950,
+"type": "market",
+"why": "Steady uptrend, new highs above overnight high, strong last bar"
+},
+"r09/c20": {
+"conf": 3,
+"entry": null,
+"side": "long",
+"stop": 11130,
+"target": 11850,
+"type": "market",
+"why": "Strong opening drive on volume, consolidating at prior day high"
+},
+"r10/c01": {
+"conf": 2,
+"entry": 5470,
+"side": "short",
+"stop": 5690,
+"target": 5050,
+"type": "limit",
+"why": "Strong multi-day downtrend, rejected under prior day low; sell a bounce toward the open"
+},
+"r10/c02": {
+"conf": 3,
+"entry": 8440,
+"side": "long",
+"stop": 8245,
+"target": 8840,
+"type": "limit",
+"why": "Overnight low swept and strongly reclaimed inside a larger uptrend"
+},
+"r10/c03": {
+"conf": 2,
+"entry": 13760,
+"side": "short",
+"stop": 14010,
+"target": 13400,
+"type": "limit",
+"why": "Two rejections near 14000 after extended run; sell bounce toward prior day low"
+},
+"r10/c04": {
+"conf": 3,
+"entry": null,
+"side": "short",
+"stop": 5575,
+"target": 5080,
+"type": "market",
+"why": "Opening drive down, open retest failed, room to prior day low"
+},
+"r10/c05": {
+"conf": 3,
+"entry": 6055,
+"side": "short",
+"stop": 6205,
+"target": 5800,
+"type": "stop",
+"why": "Bear flag sitting on multi-day low after hard opening drop; sell the break"
+},
+"r10/c06": {
+"conf": 2,
+"entry": 5365,
+"side": "long",
+"stop": 5185,
+"target": 5640,
+"type": "stop",
+"why": "Higher low above prior day low, buying at open; breakout targets overnight high"
+},
+"r10/c07": {
+"conf": 4,
+"entry": null,
+"side": "long",
+"stop": 5820,
+"target": 6350,
+"type": "market",
+"why": "Steady uptrend, opening range and overnight high broken on strong close"
+},
+"r10/c08": {
+"conf": 3,
+"entry": 6900,
+"side": "long",
+"stop": 6725,
+"target": 7235,
+"type": "limit",
+"why": "Uptrend pullback held overnight low with sharp recovery; buy dip toward overnight high"
+},
+"r10/c09": {
+"conf": 3,
+"entry": 11430,
+"side": "long",
+"stop": 11230,
+"target": 11900,
+"type": "limit",
+"why": "Overnight grind up, broke overnight high; buy retest with room into yesterday's range"
+},
+"r10/c10": {
+"conf": 3,
+"entry": 8320,
+"side": "long",
+"stop": 8050,
+"target": 8900,
+"type": "limit",
+"why": "News drive holding highs, every dip bought after the open"
+},
+"r10/c11": {
+"conf": 3,
+"entry": 9790,
+"side": "long",
+"stop": 9540,
+"target": 10220,
+"type": "limit",
+"why": "News drop fully reversing on heavy volume, prior day low reclaimed; buy retest"
+},
+"r10/c12": {
+"conf": 3,
+"entry": 7900,
+"side": "short",
+"stop": 8130,
+"target": 7520,
+"type": "limit",
+"why": "False break above overnight high, then heavy selling through prior close"
+},
+"r10/c13": {
+"conf": 2,
+"entry": 9450,
+"side": "long",
+"stop": 9280,
+"target": 9830,
+"type": "limit",
+"why": "Strong opening drive into gap; buy pullback for gap fill"
+},
+"r10/c14": {
+"conf": 2,
+"entry": 14020,
+"side": "long",
+"stop": 13800,
+"target": 14450,
+"type": "stop",
+"why": "Double bottom near overnight low; break above 14000 opens gap fill"
+},
+"r10/c15": {
+"conf": 3,
+"entry": 8925,
+"side": "long",
+"stop": 8745,
+"target": 9285,
+"type": "limit",
+"why": "Opening trend drive above all overnight levels; buy dip toward prior day high"
+},
+"r10/c16": {
+"conf": 2,
+"entry": null,
+"side": "long",
+"stop": 7375,
+"target": 7790,
+"type": "market",
+"why": "Repeated lower wicks under overnight low show absorption; bounce toward prior close and above"
+},
+"r10/c17": {
+"conf": 3,
+"entry": 14510,
+"side": "long",
+"stop": 14160,
+"target": 15200,
+"type": "limit",
+"why": "Strong recovery trend breaking overnight high; buy retest"
+},
+"r10/c18": {
+"conf": 2,
+"entry": 13270,
+"side": "long",
+"stop": 13070,
+"target": 13700,
+"type": "limit",
+"why": "Low sweep before open reclaimed prior day low, higher lows since"
+},
+"r10/c19": {
+"conf": 3,
+"entry": 5985,
+"side": "long",
+"stop": 5810,
+"target": 6400,
+"type": "limit",
+"why": "Strong drive from the open to prior day high; buy shallow pullback"
+},
+"r10/c20": {
+"conf": 3,
+"entry": 12140,
+"side": "short",
+"stop": 12340,
+"target": 11800,
+"type": "limit",
+"why": "News spike and opening bounce both failed, downtrend pressing prior day low"
+},
+"r11/c01": {
+"conf": 3,
+"entry": 6600,
+"side": "short",
+"stop": 6745,
+"target": 6200,
+"type": "limit",
+"why": "Multi-day downtrend, open pop rejected back under prior low; sell retest of open"
+},
+"r11/c02": {
+"conf": 3,
+"entry": 5620,
+"side": "long",
+"stop": 5380,
+"target": 6100,
+"type": "limit",
+"why": "Strong open drive on high volume through prior and overnight highs; buy shallow pullback"
+},
+"r11/c03": {
+"conf": 3,
+"entry": null,
+"side": "long",
+"stop": 7360,
+"target": 7840,
+"type": "market",
+"why": "Uptrend, sweep below prior low reclaimed, higher lows after open"
+},
+"r11/c04": {
+"conf": 3,
+"entry": null,
+"side": "short",
+"stop": 6200,
+"target": 5450,
+"type": "market",
+"why": "Heavy-volume trend down, below overnight low, weak bounces, closing at lows"
+},
+"r11/c05": {
+"conf": 3,
+"entry": 9100,
+"side": "short",
+"stop": 9260,
+"target": 8700,
+"type": "limit",
+"why": "Open drive down through prior and overnight lows; sell the bounce"
+},
+"r11/c06": {
+"conf": 2,
+"entry": 7810,
+"side": "short",
+"stop": 7990,
+"target": 7420,
+"type": "limit",
+"why": "Failed breakout above overnight high, sliding lower; room to prior high"
+},
+"r11/c07": {
+"conf": 3,
+"entry": 12750,
+"side": "short",
+"stop": 12970,
+"target": 12200,
+"type": "limit",
+"why": "Drive down through prior high, close and overnight low; sell retest"
+},
+"r11/c08": {
+"conf": 3,
+"entry": null,
+"side": "short",
+"stop": 7250,
+"target": 6620,
+"type": "market",
+"why": "Persistent selling since prior high, broke overnight low, bounce rejected"
+},
+"r11/c09": {
+"conf": 3,
+"entry": 12620,
+"side": "long",
+"stop": 12390,
+"target": 13180,
+"type": "limit",
+"why": "Capitulation flush then V reversal above the open; buy pullback"
+},
+"r11/c10": {
+"conf": 3,
+"entry": 6950,
+"side": "short",
+"stop": 7120,
+"target": 6620,
+"type": "limit",
+"why": "Downtrend, rejected repeatedly around prior day low; target overnight low"
+},
+"r11/c11": {
+"conf": 3,
+"entry": 11745,
+"side": "short",
+"stop": 11880,
+"target": 11420,
+"type": "limit",
+"why": "Broke prior and overnight lows on volume; sell bounce toward breakdown"
+},
+"r11/c12": {
+"side": "skip",
+"why": "Two-sided chop after huge news spike, no clean edge"
+},
+"r11/c13": {
+"conf": 3,
+"entry": null,
+"side": "short",
+"stop": 9240,
+"target": 8580,
+"type": "market",
+"why": "Persistent downtrend, bounce rejected above 9200, rolling over"
+},
+"r11/c14": {
+"conf": 3,
+"entry": null,
+"side": "short",
+"stop": 12220,
+"target": 11780,
+"type": "market",
+"why": "Rejected at overnight high, sharp drop, weak bounce; gap fill in reach"
+},
+"r11/c15": {
+"conf": 3,
+"entry": 10920,
+"side": "long",
+"stop": 10740,
+"target": 11350,
+"type": "limit",
+"why": "Uptrend, broke overnight high with higher low; pullback buy for prior high break"
+},
+"r11/c16": {
+"conf": 3,
+"entry": 5300,
+"side": "long",
+"stop": 5070,
+"target": 5750,
+"type": "limit",
+"why": "Breakout above prior and overnight highs with volume; buy pullback"
+},
+"r11/c17": {
+"conf": 3,
+"entry": 5620,
+"side": "short",
+"stop": 5800,
+"target": 5200,
+"type": "limit",
+"why": "Steady selloff from overnight high through prior close; sell bounce"
+},
+"r11/c18": {
+"conf": 3,
+"entry": 5250,
+"side": "long",
+"stop": 5030,
+"target": 5720,
+"type": "limit",
+"why": "Uptrend, overnight low swept and strongly reclaimed; target prior close"
+},
+"r11/c19": {
+"conf": 3,
+"entry": 5290,
+"side": "long",
+"stop": 5060,
+"target": 5850,
+"type": "limit",
+"why": "Strong open drive in uptrend, holding near highs; buy pullback"
+},
+"r11/c20": {
+"conf": 3,
+"entry": 7630,
+"side": "long",
+"stop": 7410,
+"target": 8080,
+"type": "limit",
+"why": "Strong uptrend, deep flush bought, back above open; target overnight high"
+},
+"r12/c01": {
+"conf": 3,
+"entry": null,
+"side": "short",
+"stop": 8530,
+"target": 7800,
+"type": "market",
+"why": "News spike to 8727 fading, lower closes, retrace of prior crash rejected, room below"
+},
+"r12/c02": {
+"conf": 3,
+"entry": null,
+"side": "short",
+"stop": 10420,
+"target": 9400,
+"type": "market",
+"why": "Strong downtrend, below all levels, weak bounce rejected at 10400"
+},
+"r12/c03": {
+"conf": 3,
+"entry": 6810,
+"side": "short",
+"stop": 6980,
+"target": 6500,
+"type": "limit",
+"why": "Rejected under PDH, steady selling since open, room to PDC 6502"
+},
+"r12/c04": {
+"conf": 3,
+"entry": null,
+"side": "short",
+"stop": 6200,
+"target": 5480,
+"type": "market",
+"why": "Failed retest of overnight high, momentum down, large gap to fill toward PDH"
+},
+"r12/c05": {
+"conf": 4,
+"entry": null,
+"side": "short",
+"stop": 9780,
+"target": 8800,
+"type": "market",
+"why": "Opening push rejected at PDL and overnight high, downtrend resuming"
+},
+"r12/c06": {
+"conf": 3,
+"entry": 7200,
+"side": "long",
+"stop": 6985,
+"target": 7650,
+"type": "limit",
+"why": "Swept prior day low premarket, reclaimed PDC, higher lows since the open"
+},
+"r12/c07": {
+"conf": 3,
+"entry": 5870,
+"side": "short",
+"stop": 5990,
+"target": 5610,
+"type": "limit",
+"why": "Opening drive down back under PDH, weak base, room to PDC"
+},
+"r12/c08": {
+"conf": 4,
+"entry": null,
+"side": "long",
+"stop": 13620,
+"target": 14450,
+"type": "market",
+"why": "V reversal on rising volume breaking PDH and overnight high, base breakout"
+},
+"r12/c09": {
+"conf": 4,
+"entry": null,
+"side": "short",
+"stop": 7640,
+"target": 6700,
+"type": "market",
+"why": "News breakdown, bounce above PDL failed, new lows on high volume"
+},
+"r12/c10": {
+"conf": 2,
+"entry": 12470,
+"side": "long",
+"stop": 12270,
+"target": 12890,
+"type": "limit",
+"why": "Overnight low swept, strong push up, buy the pullback toward overnight high"
+},
+"r12/c11": {
+"conf": 2,
+"entry": null,
+"side": "long",
+"stop": 10555,
+"target": 11140,
+"type": "market",
+"why": "10600-10620 floor held repeatedly at PDC, buyers on dips, room to PDH"
+},
+"r12/c12": {
+"conf": 3,
+"entry": 6590,
+"side": "long",
+"stop": 6400,
+"target": 7100,
+"type": "limit",
+"why": "Uptrend, strong open, dip to 6530 bought, breakout over PDH likely"
+},
+"r12/c13": {
+"conf": 3,
+"entry": null,
+"side": "long",
+"stop": 10120,
+"target": 10950,
+"type": "market",
+"why": "Holding news gains above PDH, open void above to 11000"
+},
+"r12/c14": {
+"conf": 4,
+"entry": null,
+"side": "short",
+"stop": 8200,
+"target": 7450,
+"type": "market",
+"why": "Trend down, open bounce failed, broke overnight low and three-day lows on volume"
+},
+"r12/c15": {
+"conf": 2,
+"entry": 8590,
+"side": "long",
+"stop": 8380,
+"target": 9050,
+"type": "limit",
+"why": "Overnight low swept and strongly reclaimed after extended decline"
+},
+"r12/c16": {
+"conf": 4,
+"entry": null,
+"side": "long",
+"stop": 5060,
+"target": 5900,
+"type": "market",
+"why": "Uptrend pullback, swept overnight and prior day lows, powerful reclaim on volume"
+},
+"r12/c17": {
+"conf": 3,
+"entry": null,
+"side": "long",
+"stop": 9900,
+"target": 10560,
+"type": "market",
+"why": "Opening drive above overnight high, tight flag holding, room to PDH"
+},
+"r12/c18": {
+"conf": 2,
+"entry": 12410,
+"side": "short",
+"stop": 12540,
+"target": 12110,
+"type": "limit",
+"why": "Steady slide under overnight low, sell the retest toward PDL"
+},
+"r12/c19": {
+"side": "skip",
+"why": "Low swept and bounced but rejected under PDL; mixed signals mid-range"
+},
+"r12/c20": {
+"conf": 3,
+"entry": null,
+"side": "short",
+"stop": 13600,
+"target": 12960,
+"type": "market",
+"why": "Prior day high sweep failed, lower highs, lost PDC, room to PDL"
+}
+}

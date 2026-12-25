@@ -134,7 +134,7 @@ def main():
         check("e. no recording is downloaded before the first tap", not reqs, reqs[:4])
         # b. the first tap
         p.locator("#gCues button", has_text="Success").first.tap()
-        p.wait_for_timeout(300)
+        p.wait_for_function("OLYMPUS_SFX.state().reverb", timeout=20000)   # worked out in slices after the tap
         st = p.evaluate("({ ac: window.__acNew, s: OLYMPUS_SFX.state() })")
         check("b. the first tap creates exactly one AudioContext, unlocks, and the cue plays (a voice, reverb on)",
               st["ac"] == 1 and st["s"]["unlocked"] and st["s"]["scheduled"] > 0 and st["s"]["reverb"], st)

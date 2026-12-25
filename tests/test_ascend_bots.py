@@ -390,7 +390,7 @@ def browser():
     from playwright.sync_api import sync_playwright  # noqa: F401
     now = int(time.time()) - 60
     lite, trades, review, news, money, replay = fixtures(now)
-    srv, origin = AK.serve(overrides={"/money/truth.json": json.dumps(money), "/trading/trades.json": json.dumps(trades), "/nq/week_review.json": json.dumps(review),
+    srv, origin = AK.serve(overrides={"/pc_off.json": json.dumps({"days": []}), "/money/truth.json": json.dumps(money), "/trading/trades.json": json.dumps(trades), "/nq/week_review.json": json.dumps(review),
                                       "/nq/news_week.json": json.dumps(news), "/nq/replay/index.json": json.dumps(replay)})
     down = copy.deepcopy(lite)
     down["pc_verdict"].update(code="DOWN", reason="fixture bot down")
@@ -403,6 +403,9 @@ def browser():
                 ctx, p, errs, seen, off = AK.page(br, origin, w=w, h=h, mock={TOPIC: feeds[feed]})
                 p.goto(f"{origin}/renaissance/{rel}", wait_until="load")
                 p.wait_for_function("window.HQ && window.HQ.ready()", timeout=30000, polling=200)
+                p.evaluate("document.querySelectorAll('.bh-fold').forEach((b) => b.click())")   # t-bots 2026-12-24: panels 03-07 open on a tap; read them open
+                p.wait_for_timeout(1800)
+                p.evaluate("() => document.querySelectorAll('details').forEach((d) => { d.open = true; })")   # folded parts (t-accounts 12-25)
                 p.wait_for_timeout(400)
                 p.evaluate("document.getAnimations().forEach((a) => { try { a.finish(); } catch (e) {} })")
                 return ctx, p, errs, off
@@ -449,8 +452,20 @@ def browser():
                 ctx, p, errs, off = visit(rel, 390, 844, "none")
                 body = p.evaluate(TXT)
                 pe = [x for x in errs if "Failed to load" not in x]
-                check(f"c. {rel} with no PC report: an honest empty state (no made-up account or number), 0 page errors, no sideways scroll",
-                      not pe and AK.no_sideways(p) and ("No PC report" in body or "no PC report" in body or "not reached" in body) and "$2,516" not in body and "$777" not in body, (pe[:3], body[:300]))
+                # t-accounts 12-25 (captain's call): mffu.html now shows the board's last REAL report when no post arrives, so it must date it right next to the numbers;
+                # with no such report on the board it stays the empty state
+                rows = [r for r in json.load(open(os.path.join(ROOT, "tools", "web_public", "board", "board.json"), encoding="utf-8"))["accounts"] if str(r.get("src") or "").startswith("PC") and r.get("balance") is not None and not r.get("plan_only")]
+                if rel == "mffu.html" and rows:
+                    d = datetime.fromtimestamp(max(r["src_t"] for r in rows), ZoneInfo("America/New_York"))
+                    day, hm = f"{d:%b} {d.day}", f"{d.hour % 12 or 12}:{d:%M %p}"
+                    g = p.evaluate("() => { const c = document.querySelector('.ag-src'), k = c && c.parentElement; return { src: c ? c.textContent : '', card: k ? k.innerText : '' }; }")
+                    bal = [f"${r['balance'] - (25000 if 'fund' in str(r.get('stage')).lower() else 0):,.0f}" for r in rows]   # a funded account counts from $0
+                    check("c. mffu.html with no PC report: the last report's balances, dated in the header and in the same card as the numbers; never called blank; 0 page errors, no sideways scroll",
+                          not pe and AK.no_sideways(p) and f"Last PC report {day}, {hm}" in body and day in g["src"] and hm in g["src"] and not [x for x in bal if x not in g["card"]]
+                          and "No PC report" not in body and "$2,516" not in body and "$777" not in body, (pe[:3], day, hm, bal, g, body[:300]))
+                else:
+                    check(f"c. {rel} with no PC report: an honest empty state (no made-up account or number), 0 page errors, no sideways scroll",
+                          not pe and AK.no_sideways(p) and ("No PC report" in body or "no PC report" in body or "not reached" in body) and "$2,516" not in body and "$777" not in body, (pe[:3], body[:300]))
                 ctx.close()
     finally:
         srv.shutdown()

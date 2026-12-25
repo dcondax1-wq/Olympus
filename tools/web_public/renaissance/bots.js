@@ -2,19 +2,17 @@
 // HUD look (day-hud-bots 2026-12-17, owner-approved, the Data page's neon trading-desk HUD): every data panel is a hud.css panel (black,
 // hairlines, corner brackets, mono labels, one row of big numerals, ONE accent: pink = the "why now" hero, green = running / up,
 // red = down / risk). Same numbers and words as before, only drawn differently; hqui.js (shared with the MFFU center) is untouched.
-// Motion (hud.js, window.HUD; the page works without it): the panels scan in and their numerals roll up ONCE per page load; the hero's
-// particle ribbon is the one endless effect (flows while the PC reports live, frozen when it does not; asleep off screen / hidden);
-// reduced motion = the still final state.
+// Motion (hud.js, window.HUD; the page works without it): the panels scan in and their numerals roll up ONCE per page load; the hero is
+// the decision path (bots-path.js, 2026-12-24, in place of the particle ribbon): the light runs once to the check that stopped the bot,
+// then the canvas sleeps. A planned rest (PC off by the owner's choice / his pause) is drawn calm, never red. Panels 03-07 show their
+// big numbers and fold the rest behind one button.
 // window.HQ = the test hook: { ready(), ctx, key, show(key) }.
 (function () {
   'use strict';
   const U = window.HQ_UI, H = window.HQ_CORE, el = U.el, $ = U.$;
   const HUD = window.HUD || null;
-  const S = { ctx: null, key: 'lit', done: false, scanned: false, wave: null, waveKey: '' };
+  const S = { ctx: null, key: 'lit', done: false, scanned: false, off: [], path: null, rest: false };
   const KEYS = ['lit', 'atlas', 'rapid'];
-  const PINK = '#ff2e7e', RED = '#ff3b3b';
-  /** the hero's accent as the theme paints it (hud.css: #ff2e7e / #ff3b3b dark, #c3125a / #b42318 light, owner 2026-12-17) */
-  const ink = (name, dflt) => { try { const v = getComputedStyle(document.body).getPropertyValue(name).trim(); return /^#[\da-f]{6}$/i.test(v) ? v : dflt; } catch (e) { return dflt; } };
   const ACCENTS = ['hud-pink', 'hud-green', 'hud-red'];
   const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
 
@@ -85,26 +83,38 @@
   }
 
   // ------------------------------------------------------------------------------------------------ 01 the hero: why now
+  const plain = (t) => String(t == null ? '' : t).replace(/\s*\(?(?:[\w/]+\/)?[A-Z][A-Z_]+\.md\)?/g, '').replace(/ ·\s*$/, '');   // no file names in his text
+  const etDay = (t) => new Date(t * 1000).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+  /** the pause he set: the PC's own word when its report is fresh, else the report's, else trading_state.json (dates he decided) */
+  function pauseNow(ctx) {
+    const L = ctx.lite, ep = L && L.ep && typeof L.ep.until === 'number' && ctx.now < L.ep.until ? L.ep : null, BP = window.BOTS_PATH;
+    return ep || ctx.feed.state === 'live' || !BP ? ep : BP.pauseFrom(S.ts, ctx.now);
+  }
+  /** the next entry window, only when one can really happen: never inside his pause, never on a day the PC is off */
+  function windowText(v, ctx) {
+    const ep = pauseNow(ctx), w = v.status.win;
+    if (ep) return 'None until ' + ep.label + ' (your pause)';
+    if (S.off.includes(etDay(ctx.now)) && ctx.feed.state !== 'live') return 'When the PC is back on';
+    return w ? w.text : 'Not published';
+  }
+
   function hero(v, ctx) {
-    const F = ctx.feed, bad = F.down || v.why.tone === 'bad', w = $('why');
-    ACCENTS.forEach((c) => w.classList.toggle(c, c === (bad ? 'hud-red' : 'hud-pink')));
-    w.dataset.tone = v.why.tone;
+    const F = ctx.feed, w = $('why'), BP = window.BOTS_PATH, ep = pauseNow(ctx);
+    const base = ctx.lite ? (ep ? Object.assign({}, ctx.lite, { ep }) : ctx.lite) : S.off.includes(etDay(ctx.now)) ? (ep ? { ep } : {}) : null;
+    const M = BP ? BP.path(v.key, base, ctx.now, S.off, S.ts) : null, rest = S.rest = !!(M && M.tone === 'rest');
+    const bad = !rest && (F.down || v.why.tone === 'bad');
+    ACCENTS.forEach((c) => w.classList.toggle(c, c === (bad ? 'hud-red' : 'hud-pink') && !rest));
+    w.dataset.tone = rest ? 'rest' : v.why.tone;
     const L = U.clear($('whyL')); L.appendChild(el('b', '', '01')); L.appendChild(document.createTextNode(' / Why now / ' + v.name));
     const c = $('whyChip');                                                           // the PC report's state, in the feed's own words
-    c.textContent = F.state === 'none' ? 'No report' : F.down ? (F.code === 'DOWN' ? 'Bot down' : 'Silent') : F.state === 'live' ? 'Live' : 'Old report';
-    c.className = 'hud-chip ' + (F.state === 'live' && !F.down ? 'is-pink' : F.down ? 'is-red' : 'is-ghost');
-    $('whyH').textContent = v.why.head; $('whyS').textContent = v.why.sub; $('whySrc').textContent = 'From: ' + v.why.src;
-    S.waveBad = bad; S.waveFlow = F.state === 'live' && !bad;
-    wave(bad ? ink('--hud-red', RED) : ink('--hud-pink', PINK), S.waveFlow);
-  }
-  /** the page's ONE endless effect: the kit's particle ribbon; flows while the PC reports live, a still frame otherwise */
-  function wave(color, flow) {
-    if (!HUD || !HUD.wave) return;
-    const key = color + (flow ? '+' : '-');
-    if (S.wave && S.waveKey === key) return;
-    if (S.wave) S.wave.stop();
-    const old = $('whyWave'), cv = old.cloneNode(false); old.replaceWith(cv);         // a fresh canvas: the old one's resize watch goes with it
-    try { S.wave = HUD.wave(cv, { color }); S.waveKey = key; if (!flow) S.wave.stop(); } catch (e) { S.wave = null; }
+    c.textContent = rest ? (F.state === 'live' ? 'Paused' : 'Resting') : F.state === 'none' ? 'No report' : F.down ? (F.code === 'DOWN' ? 'Bot down' : 'Silent') : F.state === 'live' ? 'Live' : 'Old report';
+    c.className = 'hud-chip ' + (rest ? 'is-ghost' : F.state === 'live' && !F.down ? 'is-pink' : F.down ? 'is-red' : 'is-ghost');
+    const own = rest || (M && F.state === 'none');   // no post at all: the path's words, never "the PC post lists no account"
+    $('whyH').textContent = own ? M.head : v.why.head; $('whyS').textContent = own ? M.sub : v.why.sub; $('whySrc').textContent = 'From: ' + plain(v.why.src);
+    if (rest) { $('freshT').textContent = F.state === 'none' ? 'PC off today' : 'Last word ' + H.ago(F.age); $('fresh').classList.remove('ok'); }
+    if (!M) { w.removeAttribute('data-wait'); return; }
+    if (!S.path) S.path = BP.mount($('whyPath'), { text: $('whyT') });
+    S.path.update(M); w.removeAttribute('data-wait');
   }
 
   // ------------------------------------------------------------------------------------------------ 02 status and position
@@ -113,37 +123,37 @@
     head(box, '02', 'Status and position', 'hSt');
     const known = v.accounts.filter((a) => a.armed), armed = known.filter((a) => a.armed.on && a.armed.armed);
     const one = v.position.length === 1 ? v.position[0] : null;
-    const L = ctx.lite, ep = L && L.ep && typeof L.ep.until === 'number' && ctx.now < L.ep.until ? L.ep : null;   // day-1222-f-truth: the owner's entry pause
+    const ep = pauseNow(ctx);   // day-1222-f-truth: the owner's entry pause
     nums(box, [
-      ep ? { v: 'Paused', u: 'until ' + ep.label, s: ep.ka === true ? 'keep-alive on' : '', accent: true }
+      ep ? { v: 'Paused', u: 'until ' + String(ep.label).replace(/^[A-Z][a-z]{2},? /, ''), s: ep.ka === true ? 'keep-alive on' : '', accent: true }
         : { v: known.length ? armed.length + '/' + known.length : '-', u: 'armed', s: known.length ? '' : 'unknown', accent: true, roll: true },
       { v: !v.posKnown ? '-' : !v.position.length ? 'Flat' : one ? one.side.charAt(0) + one.side.slice(1).toLowerCase() + ' ' + one.qty : v.position.length + ' open', u: 'position', s: v.posKnown ? '' : 'unknown' },
       { v: v.last ? H.usd(v.last.usd, true) : '-', u: 'last trade', roll: true },
     ], ep ? 'Paused, position and last trade' : 'Armed, position and last trade');
-    accent(box, ctx.feed.down || (!ep && known.length && !armed.length) ? 'hud-red' : ep ? '' : ctx.feed.state === 'live' && known.length && armed.length === known.length ? 'hud-green' : '');
+    accent(box, S.rest ? '' : ctx.feed.down || (!ep && known.length && !armed.length) ? 'hud-red' : ep ? '' : ctx.feed.state === 'live' && known.length && armed.length === known.length ? 'hud-green' : '');
     const acc = v.accounts.map((a) => a.name).join(', ') || 'none reported';
     const pos = !v.posKnown ? 'Unknown (NinjaTrader rows not in the PC post)' : v.position.length ? v.position.map((p) => p.name + ': ' + p.side.toLowerCase() + ' ' + p.qty + (p.open != null ? ' (' + H.usd(p.open, true) + ')' : '')).join(' · ') : 'Flat on ' + (v.accounts.length === 1 ? 'its account' : 'all ' + v.accounts.length + ' accounts');
     const last = v.last ? H.when(v.last.xt || v.last.t, ctx.now) + ' · ' + (H.ACCOUNTS[v.last.slug] || {}).name + ' · ' + H.usd(v.last.usd, true) : 'none yet';
     kv(box, [
-      ['Live status', ctx.feed.state === 'none' ? 'No PC report' : (ctx.feed.label || ctx.feed.code || 'reported') + ' · ' + H.ago(ctx.feed.age), ctx.feed.down ? 'neg' : ''],
+      ['Live status', ctx.feed.state === 'none' ? 'No PC report' : (ctx.feed.label || ctx.feed.code || 'reported') + ' · ' + H.ago(ctx.feed.age), ctx.feed.down && !S.rest ? 'neg' : ''],
       ['Strategy', v.method],
       ['Accounts', acc],
       ['Position', pos],
       ['Last trade', last, v.last ? H.tone(v.last.usd) : ''],
       ['Last signal', v.status.lastSignal || 'Not published for this bot'],
-      ['Next window', v.status.win ? v.status.win.text + (v.status.win.src ? ' (' + v.status.win.src + ')' : '') : 'Not published'],
+      ['Next window', windowText(v, ctx)],
     ]);
     if (v.accounts.length) {                                                         // armed, per account (the same words as the old chips)
       const list = el('div', 'bh-arm'); list.appendChild(el('span', 'hud-label', ep ? 'Per account (entries paused)' : 'Armed / account'));
       for (const a of v.accounts) {
         const ok = a.armed && a.armed.on && a.armed.armed, r = el('div', 'bh-arm-r');
         r.appendChild(el('span', 'bh-arm-n', a.name));
-        r.appendChild(ep && ok ? chip('paused · keep-alive only', 'is-ghost') : chip(a.armed ? (ok ? 'armed' : a.armed.on ? 'on, not armed' : 'off') : 'armed unknown', a.armed ? (ok ? 'is-green' : 'is-red') : 'is-ghost'));
+        r.appendChild(ep && ok ? chip('paused · keep-alive only', 'is-ghost') : chip(a.armed ? (ok ? 'armed' : a.armed.on ? 'on, not armed' : 'off') : 'armed unknown', a.armed ? (ok ? 'is-green' : S.rest ? 'is-ghost' : 'is-red') : 'is-ghost'));
         list.appendChild(r);
       }
       box.appendChild(list);
     }
-    note(box, v.strategy);
+    note(box, plain(v.strategy));
   }
 
   // ------------------------------------------------------------------------------------------------ 03 risk and P&L
@@ -216,7 +226,7 @@
   function execBox(v, ctx) {
     const box = U.clear($('bExec')), E = v.execution;
     head(box, '05', 'Execution', 'hEx', E.t ? chip('PC ' + H.ago(ctx.now - E.t)) : null);
-    accent(box, v.health.some((x) => x.ok === false) ? 'hud-red' : 'hud-green');
+    accent(box, S.rest ? '' : v.health.some((x) => x.ok === false) ? 'hud-red' : 'hud-green');
     if (E.audit) {
       const a = E.audit;
       kv(box, [
@@ -239,10 +249,10 @@
     const okN = v.health.filter((x) => x.ok === true).length;
     const hd = el('div', 'hud-head bh-sub-head'), h3 = el('h3', 'hud-label', 'Data connection');
     hd.appendChild(h3); hd.appendChild(el('span', 'hud-label', okN + ' of ' + v.health.length + ' OK')); box.appendChild(hd);
-    ticks(box, v.health.map((x) => ({ h: 1, cls: x.ok === true ? 'is-ok' : x.ok === false ? 'is-bad' : x.ok === 'warn' ? 'is-mid' : '' })),
+    ticks(box, v.health.map((x) => ({ h: 1, cls: x.ok === true ? 'is-ok' : x.ok === false ? (S.rest ? 'is-mid' : 'is-bad') : x.ok === 'warn' ? 'is-mid' : '' })),
       'Data connection: ' + v.health.map((x) => x.k + ' ' + (x.ok === true ? 'OK' : x.ok === false ? 'not OK' : x.ok === 'warn' ? 'check' : 'unknown')).join(', ')).classList.add('bh-health');
     const r = el('div', 'bh-rows');
-    for (const x of v.health) row(r, okMark(x.ok), x.k, x.v);
+    for (const x of v.health) row(r, okMark(x.ok === false && S.rest ? 'warn' : x.ok), x.k, x.v);
     box.appendChild(r);
   }
 
@@ -301,16 +311,32 @@
     btn(box, 'Every trade (Journal)', '../journal/');
   }
 
+  /** panels 03-07: the label row and the big numbers stay, the rest opens with one button (remembered while the page is open) */
+  function folds() {
+    for (const id of ['bRisk', 'bStats', 'bExec', 'bMissed', 'bTrades']) {
+      const box = $(id), sec = box.closest('section'); let b = sec.querySelector('.bh-fold');
+      const rest = [...box.children].filter((x) => !x.matches('.bh-head, .bh-nums')).length;
+      if (!b) {
+        b = el('button', 'bh-fold'); b.type = 'button'; b.setAttribute('aria-controls', id); sec.classList.add('is-fold'); sec.appendChild(b);
+        b.addEventListener('click', () => { sec.classList.toggle('is-fold'); folds(); fitNums(); });
+      }
+      const shut = sec.classList.contains('is-fold'); b.hidden = !rest; b.setAttribute('aria-expanded', shut ? 'false' : 'true');
+      const t = (box.querySelector('.hud-label') || {}).lastChild; const nm = t ? t.textContent.replace(/^\s*\/\s*/, '') : '';
+      b.textContent = shut ? 'Show details' : 'Show less'; b.setAttribute('aria-label', (shut ? 'Show details: ' : 'Show less: ') + nm);
+    }
+  }
+
   function show(key) {
     if (!S.ctx) return;
     S.key = KEYS.indexOf(key) >= 0 ? key : 'lit';
     U.setQuery('b', S.key === 'lit' ? null : S.key);
     const ctx = S.ctx, v = H.botView(S.key, ctx), fleet = H.fleetBots(ctx);
-    U.tabs($('bTabs'), fleet.map((b) => ({ key: b.key, label: b.name, tone: b.why.tone })), S.key, show);
-    $('bName').textContent = v.name; $('bMethod').textContent = v.method + ' · ' + (v.accounts.length ? v.accounts.length + ' account' + (v.accounts.length === 1 ? '' : 's') : 'no account reported');
+    hero(v, ctx);
+    U.tabs($('bTabs'), fleet.map((b) => ({ key: b.key, label: b.name, tone: S.rest && b.why.tone === 'bad' ? 'none' : b.why.tone })), S.key, show);
+    $('bName').textContent = v.name; $('bMethod').textContent = v.method + (v.accounts.length ? ' · ' + v.accounts.length + ' account' + (v.accounts.length === 1 ? '' : 's') : S.rest ? '' : ' · accounts unknown');   // one line: the header never grows
     $('core').className = 'core3d ' + S.key;
-    hero(v, ctx); status(v, ctx); risk(v, ctx); statsBox(v); execBox(v, ctx); missedBox(v, ctx); tradesBox(v, ctx);
-    fitNums();
+    status(v, ctx); risk(v, ctx); statsBox(v); execBox(v, ctx); missedBox(v, ctx); tradesBox(v, ctx);
+    folds(); fitNums();
     document.title = v.name + ' · Bots HQ';
     if (!S.scanned && HUD) {                                                         // the scan-in + roll-up: once per page load, never on a refresh
       S.scanned = true;
@@ -321,18 +347,16 @@
 
   async function run() {
     try {
-      const raw = await U.load(['trades', 'review', 'news', 'replay']);
+      const BP = window.BOTS_PATH || await new Promise((ok) => { window.addEventListener('bots-path', () => ok(window.BOTS_PATH), { once: true }); setTimeout(() => ok(window.BOTS_PATH || null), 2500); });
+      const got = await Promise.all([U.load(['trades', 'review', 'news', 'replay']), BP ? BP.offDays() : [], BP ? BP.tradingState() : null]), raw = got[0];
+      S.off = got[1]; S.ts = got[2];
       S.ctx = H.context(raw, Date.now() / 1000);
-      U.fresh(S.ctx.feed);
+      U.fresh(S.ctx.feed); if (S.ctx.feed.state === 'none') { $('freshT').textContent = 'No PC report'; $('fresh').title = S.ctx.feed.text; }   // one line: the header never grows
       show(S.key);
-    } catch (e) { $('whyH').textContent = 'Could not draw this page'; $('whyS').textContent = String(e && e.message || e).slice(0, 120); }
+    } catch (e) { $('why').removeAttribute('data-wait'); $('whyH').textContent = 'Could not draw this page'; $('whyS').textContent = String(e && e.message || e).slice(0, 120); }
     S.done = true;
   }
   S.key = U.query('b') || 'lit';
-  try {                                                                               // the light / dark button: the ribbon takes the new accent
-    new MutationObserver(() => { if (S.waveKey) wave(S.waveBad ? ink('--hud-red', RED) : ink('--hud-pink', PINK), S.waveFlow); })
-      .observe(document.documentElement, { attributes: true, attributeFilter: ['data-scheme'] });
-  } catch (e) { /* old browser: the colour follows on the next refresh */ }
   window.HQ = { ready: () => S.done, get ctx() { return S.ctx; }, get key() { return S.key; }, show };
   let rt = 0, rw = innerWidth;                                                      // re-fit the numerals when the width changes (not the URL bar)
   window.addEventListener('resize', () => { if (innerWidth === rw) return; rw = innerWidth; clearTimeout(rt); rt = setTimeout(() => fitNums(), 150); });

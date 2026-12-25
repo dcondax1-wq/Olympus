@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script src="once.js?v=1"></script><!-- animations one time only per app open (owner 12-22) -->
-<script src="theme.js?v=2"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash -->
+<script src="theme.js?v=3"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash -->
 <link rel="manifest" href="manifest.webmanifest?v=2"><!-- full screen from the Home Screen icon (day-w1211-dash-entry): Olympus, start Home, scope = the whole site -->
 <link rel="apple-touch-icon" href="../jarvis/apple-touch-icon.png?v=j10">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -22,6 +22,20 @@
 <link rel="stylesheet" href="obsidian.css">
 <link rel="stylesheet" href="ob2.css">
 <link rel="stylesheet" href="emblem.css?v=2">
+<style>
+.a-filt { padding: 0; overflow: hidden; }
+.a-filt > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 14px; font-size: 14px; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.a-filt > summary::-webkit-details-marker { display: none; }
+.a-filt > summary:active { opacity: .7; }
+.a-filt > summary:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; border-radius: inherit; }
+.a-fk { color: var(--muted); }
+.a-filt b { flex: 1; min-width: 0; font-weight: 600; }
+.a-filt svg { width: 18px; height: 18px; flex: none; color: var(--muted); transition: transform .2s ease-out; }
+.a-filt[open] svg { transform: rotate(180deg); }
+.a-fb { gap: 10px; padding: 2px 14px 14px; }
+.a-fb .fl { flex-wrap: wrap; overflow: visible; margin: 0; padding: 2px 0; }
+@media (prefers-reduced-motion: reduce) { .a-filt svg { transition: none; } }
+</style>
 </head>
 <!-- ACTIVITY CENTER (PROJECT ASCEND 2026-12-09): one feed of meaningful events from the feeds the site already publishes (actcore.js lists
      them). Technical logs stay in diagnostics (nq/pchealth.html). Filters: department, importance, date, status (remembered on this phone). -->
@@ -39,22 +53,24 @@
   <div data-botlight style="min-height:44px"></div><!-- the bot light (botlight.js, night-botlight) -->
   <section class="stack" style="gap:6px">
     <h1 class="t-display">Activity</h1>
-    <p class="t-body muted" style="margin:0;min-height:6.2em" id="aLead">Loading the feeds…</p>
+    <p class="t-small muted" style="margin:0;min-height:2.8em" id="aLead">Loading the feeds…</p>
   </section>
-  <section class="stack" style="gap:10px" aria-label="Filters">
+  <details class="card a-filt" id="aFilt"><!-- 12-25: the feed first; the four filter rows fold into one line that says what is on -->
+    <summary><span class="a-fk">Showing</span><b id="aNow">Normal and up, 30 days</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+  <div class="stack a-fb" role="group" aria-label="Filters">
     <div class="fgroup"><span class="t-over">Department</span><div class="fl" data-f="dept" role="group" aria-label="Department"></div></div>
     <div class="fgroup"><span class="t-over">Importance</span><div class="fl" data-f="imp" role="group" aria-label="Importance"></div></div>
     <div class="fgroup"><span class="t-over">When</span><div class="fl" data-f="when" role="group" aria-label="When"></div></div>
     <div class="fgroup"><span class="t-over">Status</span><div class="fl" data-f="status" role="group" aria-label="Status"></div></div>
-  </section>
+  </div></details>
   <p class="t-small muted" id="aCount" role="status" aria-live="polite" style="margin:0"></p>
   <div class="stack" id="aFeed" style="gap:16px"></div>
   <p class="t-cap muted" style="margin:0">From the PC's live trades (MFFU sim / eval accounts, not cash), the money file, the Decide cards, the research hub, Claude's watch and the bot's calendar.</p>
 </main>
 <nav class="tabbar" aria-label="Departments">
   <ul>
-    <li><a href="home.html" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9v10.5h13V9"/><path d="M10 19.5v-5h4v5"/></svg><span>Home</span><i class="dot"></i></a></li>
-    <li><a href="trading.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5v3M7 15.5v5"/><rect x="5" y="6.5" width="4" height="9" rx="1"/><path d="M17 3.5v5M17 15.5v5"/><rect x="15" y="8.5" width="4" height="7" rx="1"/></svg><span>Trading</span><i class="dot"></i></a></li>
+    <li><a href="home.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9v10.5h13V9"/><path d="M10 19.5v-5h4v5"/></svg><span>Home</span><i class="dot"></i></a></li>
+    <li><a href="trading.html" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5v3M7 15.5v5"/><rect x="5" y="6.5" width="4" height="9" rx="1"/><path d="M17 3.5v5M17 15.5v5"/><rect x="15" y="8.5" width="4" height="7" rx="1"/></svg><span>Trading</span><i class="dot"></i></a></li>
     <li><a href="planner.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8.5 14.5l2 2 4-4"/></svg><span>Planner</span><i class="dot"></i></a></li>
     <li><a href="agency.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="7" width="17" height="13" rx="3"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7"/><path d="M3.5 12.5h17"/></svg><span>Agency</span><i class="dot"></i></a></li>
     <li><a href="more.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.2"/></svg><span>JARVIS</span><i class="dot"></i></a></li>
@@ -79,13 +95,16 @@ document.querySelectorAll('[data-f]').forEach((box) => {
 });
 const dayLabel = (t, now) => { const f = (x) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date(x * 1000)); const d = f(t), td = f(now), yd = f(now - 86400);
   return d === td ? 'Today' : d === yd ? 'Yesterday' : new Date(t * 1000).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'America/New_York' }); };
+/** the four filters in words: "Normal and up, 30 days" */
+const nowWords = () => { const w = ['dept', 'imp', 'status', 'when'].filter((k) => F[k] !== 'all').map((k) => OPTS[k].find((o) => o[0] === F[k])[1]); if (F.when === 'all') w.push('All time'); return w.join(', '); };
 function draw() {
+  $('aNow').textContent = nowWords();
   const now = Date.now() / 1000, all = A.build(SRC || {}, M || {}, now), shown = A.filter(all, F, now);
   const R = window.REN, heard = M && M.pc && M.pc.heardT ? M.pc.heardT : null, mAsof = SRC && SRC.money && SRC.money.asof ? String(SRC.money.asof).slice(0, 10) : '';
   /* as-of stamps (night-d-ops 2026-12-10): when the PC last spoke and which day the money file is from; nothing guessed */
-  const stamp = M ? ` PC: ${heard ? 'last heard ' + (R && R.et ? R.et(heard).hm + ' ET' : 'recently') : 'no report yet'}. Money file: ${mAsof || 'not loaded'}.` : '';
-  $('aLead').textContent = SRC || M ? `${all.length} events from the published feeds. Trades are on MFFU sim / eval accounts: not cash.${stamp}` : 'Loading the feeds…';
-  $('aCount').textContent = `${shown.length} shown`;
+  const stamp = M ? ` PC: ${heard ? 'last heard ' + (R && R.et ? (now - heard > 72000 ? dayLabel(heard, now) + ' ' : '') + R.et(heard).hm + ' ET' : 'recently') : 'no report yet'}. Money file: ${mAsof || 'not loaded'}.` : '';
+  $('aLead').textContent = SRC || M ? `Trades are on MFFU sim / eval accounts, not cash.${stamp}` : 'Loading the feeds…';
+  $('aCount').textContent = `${shown.length} of ${all.length} events`;
   const feed = $('aFeed'); feed.textContent = '';
   const up = shown.filter((x) => x.status === 'upcoming').sort((a, b) => a.t - b.t), past = shown.filter((x) => x.status !== 'upcoming');
   const groups = []; if (up.length) groups.push(['Coming up', up]);

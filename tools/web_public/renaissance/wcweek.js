@@ -7,8 +7,8 @@
  * the PC report (ren-live.js: the MFFU 7-day rule, account milestones) and the money file (real payouts). No sample data. */
 import * as C from './plancore.js?v=6';
 import { A, h, clear, now, save, commit, snap, sheet, closeSheet, closeAll, repaintSheet, toast, icon, ico, btn, field, select, openTask, toggleDone, quickAdd,
-  wcPanel, wcCheck, wcNum, wcBar, wcProg, wcChip, wcBtn, wcEmpty, wcMore, wcStrip, textSheet, CAT_ICON, catColor, whereOf } from './planui.js?v=7';
-import { itemsFor, openItem, openEvent } from './plancal.js?v=8';
+  wcPanel, wcCheck, wcNum, wcBar, wcProg, wcChip, wcBtn, wcEmpty, wcMore, wcStrip, textSheet, CAT_ICON, catColor, whereOf } from './planui.js?v=8';
+import { itemsFor, openItem, openEvent } from './plancal.js?v=9';
 
 const md = (d) => `${C.WD[C.dow(d)]}, ${C.MON[Number(d.slice(5, 7)) - 1]} ${Number(d.slice(8))}`;   // 'Mon, Jan 20'
 const lines = (s) => String(s || '').split('\n').map((x) => x.replace(/^\s*[-•*]\s*/, '').trim()).filter(Boolean);
@@ -313,7 +313,7 @@ function upcoming(T, ws, we, cur) {
   if (!L.length) p.appendChild(wcEmpty(taskFilter === 'overdue' ? 'Nothing overdue.' : taskFilter === 'all' ? 'No open tasks.' : 'No tasks due in this range.', 'Add task', () => addTaskSheet()));
   else p.appendChild(h('ul', { class: 'wc-list' }, L.slice(0, 6).map((t) => {
     const late = C.isOverdue(t, T.day);
-    return h('li', { class: 'wc-row' }, wcCheck(false, 'Done: ' + t.text, () => toggleDone(t.id)),
+    return h('li', { class: 'wc-row', 'data-id': t.id }, wcCheck(false, 'Done: ' + t.text, () => toggleDone(t.id)),
       h('button', { type: 'button', class: 'main', onclick: () => openTask(t.id) }, h('span', { class: 't', text: t.text })),
       t.due ? h('span', { class: 'r' + (late ? ' late' : ' m'), text: late ? 'Late: ' + md(t.due).slice(5) : md(t.due) }) : h('span', { class: 'r m', text: 'Anytime' }));
   })));

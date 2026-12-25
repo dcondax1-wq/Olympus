@@ -80,7 +80,8 @@ INIT = r"""
 
 # short finite animations / transitions still running (an entrance playing), and scan-in panels not yet in
 RUNNING = """() => {
-  const a = document.getAnimations().filter((x) => { try { const t = x.effect.getComputedTiming();
+  const a = document.getAnimations().filter((x) => { try { if (/^::view-transition/.test(x.effect.pseudoElement || '')) return false;   /* the page slide (theme.js) is the way there, not an entrance */
+    const t = x.effect.getComputedTiming();
     return x.playState === 'running' && isFinite(t.endTime) && t.endTime <= 4000; } catch (e) { return false; } });
   return { run: a.length, instant: !!(window.OlyOnce && OlyOnce.instant), seen: document.documentElement.classList.contains('oly-seen') };
 }"""

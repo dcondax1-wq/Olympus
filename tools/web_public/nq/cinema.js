@@ -80,16 +80,20 @@
   function drawTop(H) {
     var p = q('#cinePc'), lv = H.demo ? 'warn' : H.level === 'ok' ? 'ok' : H.level === 'warn' ? 'warn' : 'bad';
     var t = H.demo ? 'DEMO · example numbers' : H.ageS === null || H.ageS === undefined ? 'PC off · no report yet'
-      : lv === 'ok' ? 'PC live · ' + H.ageText : lv === 'warn' ? 'PC slow · ' + H.ageText : 'PC off · ' + H.ageText;
+      : H.rest && H.rest.pc ? H.rest.pc : lv === 'ok' ? 'PC live · ' + H.ageText : lv === 'warn' ? 'PC slow · ' + H.ageText : 'PC off · ' + H.ageText;
+    if (!H.demo && lv === 'bad' && window.NQ_REAL && window.NQ_REAL.on) t = 'PC on · bot stopped';
     p.setAttribute('data-lv', lv); clear(p); p.appendChild(el('i')); p.appendChild(document.createTextNode(t));
     box.setAttribute('data-tone', H.tone || 'none');
     var big = q('#cineBig');
-    if (H.today === null || H.today === undefined) { S.shown = null; big.className = 'cine-big none'; big.textContent = 'No report yet'; }
+    var real = !H.demo && lv === 'bad' && window.NQ_REAL && window.NQ_REAL.last, off = H.rest && /Bots paused/.test(H.rest.line || '');   // nqreal.js: balances from the last real report carry no day result
+    if (real) { S.shown = null; big.className = 'cine-big none'; big.textContent = off ? 'Bots paused' : 'PC off'; }
+    else if (H.today === null || H.today === undefined) { S.shown = null; big.className = 'cine-big none'; big.textContent = 'No report yet'; }
     else { big.className = 'cine-big'; countTo(big, H.today, H.todayText); }
     var sub = q('#cineSub'); clear(sub);
     var parts = [];
-    if (H.today !== null && H.today !== undefined) parts.push(lv === 'bad' && !H.demo ? 'closed $ at the last report' : 'closed today');
-    if (H.nAcc) parts.push('across ' + H.nAcc + ' account' + (H.nAcc === 1 ? '' : 's'));
+    if (real) parts.push('Balances from the last report, ' + window.NQ_REAL.date(real));
+    else if (H.today !== null && H.today !== undefined) parts.push(lv === 'bad' && !H.demo ? 'closed $ at the last report' + (H.rest && H.rest.ago ? ', ' + H.rest.ago : '') : 'closed today');
+    if (H.nAcc && !real) parts.push('across ' + H.nAcc + ' account' + (H.nAcc === 1 ? '' : 's'));
     sub.appendChild(document.createTextNode(parts.join(' ')));
     if (num(H.openUsd) !== null) {
       sub.appendChild(document.createTextNode(parts.length ? ' · ' : ''));
@@ -98,7 +102,6 @@
     }
     var nx = (H.phase && H.phase.label ? H.phase.label : '') + (H.nextText ? (H.phase && H.phase.label ? ' · next: ' : 'Next: ') + H.nextText : '');
     if (nx) { sub.appendChild(el('br')); sub.appendChild(document.createTextNode(nx)); }
-    q('#cineHonest').textContent = H.honest || '';
   }
   function drawTrade(M) {
     var box2 = q('#cineTrade'); clear(box2);
@@ -108,6 +111,8 @@
       var r1 = el('div', 'cine-tr1'), tn = el('span', 'cine-tn');
       tn.appendChild(el('b', null, T.bot)); tn.appendChild(document.createTextNode(' · '));
       tn.appendChild(el('span', /SHORT|SELL/.test(T.side) ? 'short' : 'long', T.side || 'OPEN')); tn.appendChild(document.createTextNode(' NQ'));
+      var past = M.hero && M.hero.rest ? ' at the last report, ' + M.hero.rest.ago : '';   // nqrest.js: an old trade is dated, never shown as running now
+      if (past) tn.appendChild(el('span', null, past));
       r1.appendChild(tn); r1.appendChild(el('b', 'cine-tp' + (num(T.now) !== null && T.now < -0.5 ? ' neg' : ''), usd(T.now, true)));
       box2.appendChild(r1);
       var rail = el('div', 'cine-rail'), dot = el('i', num(T.now) !== null && T.now < -0.5 ? 'neg' : '');
@@ -119,10 +124,10 @@
       rail.appendChild(dot); rail.setAttribute('aria-hidden', 'true'); box2.appendChild(rail);
       var lv = el('div', 'cine-lv');
       var a = el('span', null, 'Stop ' + px(T.stop)); a.appendChild(el('b', 'r', usd(T.stopUsd, true))); lv.appendChild(a);
-      var b = el('span', null, 'Entry ' + px(T.entry)); b.appendChild(el('b', null, 'now ' + usd(T.now, true))); lv.appendChild(b);
+      var b = el('span', null, 'Entry ' + px(T.entry)); b.appendChild(el('b', null, (past ? 'then ' : 'now ') + usd(T.now, true))); lv.appendChild(b);
       var c = el('span', null, 'Target ' + px(T.target)); c.appendChild(el('b', 'g', usd(T.tgtUsd, true))); lv.appendChild(c);
       box2.appendChild(lv);
-      box2.setAttribute('aria-label', T.bot + ' in a ' + (T.side || '') + ' trade: ' + usd(T.now, true) + ' now, ' + usd(T.stopUsd, true) + ' at the stop, ' + usd(T.tgtUsd, true) + ' at the target');
+      box2.setAttribute('aria-label', T.bot + ' in a ' + (T.side || '') + ' trade' + past + ': ' + usd(T.now, true) + (past ? ' then, ' : ' now, ') + usd(T.stopUsd, true) + ' at the stop, ' + usd(T.tgtUsd, true) + ' at the target');
       return;
     }
     box2.setAttribute('data-mode', 'bots');
@@ -209,7 +214,8 @@
     S.accts.map(function (a) { return [a.key, a.frac, funded(a), a.balText, a.goalText]; })]); }
   function scene() {
     var c = readBars(); S.bars = c ? c.length : 0;
-    q('#cineMsg').textContent = c ? '' : "Waiting for the PC's chart: no bars yet, nothing made up.";
+    var H = S.M && S.M.hero || {}, back = H.rest && H.rest.pc, no = [c ? '' : 'prices', H.honest ? 'account numbers' : ''].filter(Boolean).join(' or ');   // one waiting line, not two
+    q('#cineMsg').textContent = !no || back ? '' : 'No ' + no + ' from the PC yet.';
     var ds = dataSig(c); if (ds === S.dsig && (GL || FB)) return; S.dsig = ds;
     if (GL) { GL.data(c); kick(); return; }
     if (FB) { FB.data(c); return; }

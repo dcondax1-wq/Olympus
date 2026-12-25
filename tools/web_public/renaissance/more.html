@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script src="once.js?v=1"></script><!-- animations one time only per app open (owner 12-22) -->
-<script src="theme.js?v=2"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash -->
+<script src="theme.js?v=3"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash -->
 <link rel="manifest" href="manifest.webmanifest?v=2"><!-- full screen from the Home Screen icon (day-w1211-dash-entry): Olympus, start Home, scope = the whole site -->
 <link rel="apple-touch-icon" href="../jarvis/apple-touch-icon.png?v=j10">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -21,28 +21,21 @@
 <link rel="stylesheet" href="obsidian.css">
 <link rel="stylesheet" href="../jarvis/hud.css?v=4">
 <link rel="stylesheet" href="emblem.css?v=2">
-<style>/* night-jarvis 2026-12-13: the JARVIS card looks like Jarvis (the holographic HUD, ice blue on black, the Olympus gold accent) */
+<style>/* night-jarvis 2026-12-13: the JARVIS card looks like Jarvis (one core of light, ice blue on black; 12-25: ../jarvis/core.js + core.css) */
   .jv.jvh { background: #000; border-color: rgba(95, 214, 255, .22); padding: 12px 12px 16px; gap: 12px; }
   .jv.jvh::before { background: radial-gradient(closest-side, rgba(42, 168, 255, .14), transparent); }
-  .jvh #jhud { min-height: calc(min(100vw - 72px, 300px) * 1.46 + 46px); border: 0; padding: 0; background: transparent; }
-  .jvh #jh { font-family: ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: .32em; color: #d8f4ff; font-size: 20px; }
+  .jvh #jhud { min-height: 268px; }   /* the core's room, held from the first frame */
   .jvh .ask { border-color: rgba(95, 214, 255, .35); background: #03090d; }
   .jvh .mic { background: linear-gradient(180deg, #8ee6ff, #2aa8ff); }
   .jvh .sugg button { min-height: 44px; border-color: rgba(95, 214, 255, .3); color: #bfeeff; background: rgba(42, 168, 255, .06); }
-  .jvh .answer { background: #03090d; border-color: rgba(95, 214, 255, .25); }
-  .jvh .answer .q { color: #7fb6cc; }
-  .jvh #ansa { white-space: pre-line; }
   /* Phase 2: where the numbers came from; Phase 3: the fix-it card (the request Claude gets, shown before one tap sends it) */
-  .jvh .afrom { display: block; margin-top: 6px; font-size: 13px; color: #7fb6cc; }
-  .jvh .afrom[hidden], .jvh .fix[hidden], .jvh .fix .bmsg:empty { display: none; }
+  .jvh .fix[hidden], .jvh .fix .bmsg:empty { display: none; }
   .jvh .fix { display: grid; gap: 10px; margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(95, 214, 255, .18); text-align: left; }
   .jvh .fix .req { margin: 0; font-size: 13px; color: #9fc4d3; border: 1px dashed rgba(95, 214, 255, .3); border-radius: 12px; padding: 8px 10px; overflow-wrap: anywhere; }
   /* VOICE (owner 2026-12-18: one JARVIS, in this look): the mic listens here, never a jump to the old JARVIS screen */
   .jvh .mic { cursor: pointer; transition: box-shadow .2s ease, transform .2s ease; }
   .jvh .mic:active { transform: scale(.96); }
-  .jvh .mic[aria-pressed="true"] { box-shadow: 0 0 0 3px rgba(95, 214, 255, .35), 0 0 22px rgba(42, 168, 255, .65); animation: mic-pulse 1.4s ease-in-out infinite; }
-  @keyframes mic-pulse { 50% { box-shadow: 0 0 0 6px rgba(95, 214, 255, .18), 0 0 30px rgba(42, 168, 255, .8); } }
-  @media (prefers-reduced-motion: reduce) { .jvh .mic[aria-pressed="true"] { animation: none; } }
+  .jvh .mic[aria-pressed="true"] { box-shadow: 0 0 0 3px rgba(95, 214, 255, .35), 0 0 22px rgba(42, 168, 255, .65); }   /* 12-25: the core answers the voice; the button only shows it is on */
   .jvh .mic:focus-visible { outline: 2px solid #5fd6ff; outline-offset: 2px; }
   .jvh .vhint { margin: -4px 0 0; text-align: center; color: #9fd9ee; }
   .jvh .vhint[hidden] { display: none; }
@@ -93,9 +86,10 @@
   .jvh .jhist li.open span { -webkit-line-clamp: unset; display: block; }
   :root[data-theme="light"] .jvh .bcard p, :root[data-theme="light"] .jvh .bnote { color: #bfdbe6; }
 </style>
+<link rel="stylesheet" href="../jarvis/core.css?v=1">
 </head>
 <body class="t-obsidian">
-<script src="intro.js?v=4" data-intro="intros/jarvis-a.html?on=more" data-intro-id="jarvis"></script><!-- the tab's intro (owner 2026-12-17): Reactor boot, full screen the first time the tab opens after the app starts; tap to skip. The examples: intros/*.html -->
+<script src="intro.js?v=5" data-intro="intros/jarvis-a.html?on=more" data-intro-id="jarvis"></script><!-- the tab's intro (owner 2026-12-17): Reactor boot, full screen the first time the tab opens after the app starts; tap to skip. The examples: intros/*.html -->
 <main class="page">
   <header class="hq-top">
     <a class="brand" href="home.html" aria-label="Back to Olympus HQ">
@@ -108,26 +102,17 @@
   <div data-botlight style="min-height:44px"></div><!-- the bot light (botlight.js, night-botlight) -->
 
   <section class="card jv jvh rise" aria-labelledby="jh">
-    <div id="jhud" class="jhud-host" aria-label="JARVIS heads-up display: your accounts, the bots and what is next"></div>
-    <div class="stack" style="gap:2px;align-items:center">
-      <h1 class="t-title" id="jh">JARVIS</h1>
-      <span class="t-small muted">Ask anything: trading, money, planner, agency</span>
-    </div>
+    <h1 class="sr-only" id="jh">JARVIS</h1>
+    <div id="jhud" class="jhud-host" aria-label="JARVIS"></div>
     <form class="ask" id="ask" role="search">
       <label class="sr-only" for="q">Ask JARVIS</label>
       <input id="q" type="text" placeholder="Ask anything…" autocomplete="off">
       <button class="mic" type="button" id="mic" aria-label="Talk to JARVIS" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
     </form>
     <p class="t-small vhint" id="vhint" role="status" hidden></p>
-    <div class="sugg" id="sugg">
-      <button type="button" data-a="trades">Any trades today?</button>
-      <button type="button" data-a="payout">How close is ATLAS to payout?</button>
-      <button type="button" data-a="week">What's on this week?</button>
-      <button type="button">How many hot leads?</button>
-    </div>
     <div class="answer" id="ans" aria-live="polite">
-      <span class="q" id="ansq">Ask me about your bots, accounts, money, the planner or the agency.</span>
-      <span class="t-body" id="ansa">I answer from the same live files your dashboards read.</span>
+      <span class="q" id="ansq">Ask me anything</span>
+      <span id="ansa">Your accounts, the bots, payouts, dates, the planner or the agency.</span>
       <span class="afrom" id="ansFrom" hidden></span>
       <div class="fix" id="fix" hidden>
         <p class="req" id="fixReq"></p>
@@ -137,6 +122,14 @@
       <span class="jlinks" id="ansLinks"></span>
       <span class="jlinks"><a class="jlink" id="ansDeep" href="https://claude.ai/new" target="_blank" rel="noopener noreferrer" title="Opens Claude with this question and your live data (free on your plan)" hidden>Think deeper with Claude</a></span>
     </div>
+    <div class="sugg" id="sugg">
+      <button type="button">What should I do today?</button>
+      <button type="button">How are my accounts?</button>
+      <button type="button" data-a="payout">How close is ATLAS to payout?</button>
+      <button type="button" data-a="week">What's on this week?</button>
+    </div>
+    <details class="jfold" id="factsBox"><summary>Right now</summary><div class="jcore-facts" id="jfacts" aria-label="Your accounts, the bots and what is next"></div></details>
+    <details class="jfold" id="histBox" hidden><summary>Earlier answers</summary><ol class="jhist" id="hist" aria-label="Earlier answers" hidden></ol></details>
     <div class="brow"><button class="bpill" type="button" id="bpill" data-s="load" aria-expanded="false" aria-controls="bcard"><i aria-hidden="true"></i><span id="btxt">Brain starting…</span></button></div>
     <div class="bcard" id="bcard" hidden>
       <h3>JARVIS's AI brain</h3>
@@ -152,7 +145,6 @@
       <p class="t-small bmsg" id="bmsg" role="status"></p>
       <p class="t-small bnote">Or Google's free Gemini key: <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">aistudio.google.com/apikey</a> (starts with AIza). The key stays on this phone only and goes only to that AI company. JARVIS reads your dashboards; it never trades, arms or changes a bot.</p>
     </div>
-    <ol class="jhist" id="hist" aria-label="Earlier answers" hidden></ol>
   </section>
 
   <section class="stack rise" aria-labelledby="th">
@@ -194,10 +186,10 @@
 </nav>
 <script src="names.js"></script>
 <script type="module" src="ren-live.js"></script>
-<script type="module" src="../jarvis/answers.js?v=14"></script>
-<script type="module">/* night-jarvis: the compact holographic HUD (../jarvis/hud.js), fed by this page's live model (ren-live.js 'ren:data') */
-import { mountHud } from '../jarvis/hud.js?v=8';
-try { const h = mountHud(document.getElementById('jhud'), { compact: true }); if (h) window.__jhud = h; } catch (e) { /* the card keeps its ask box */ }
+<script type="module" src="../jarvis/answers.js?v=15"></script>
+<script type="module">/* 12-25: JARVIS's core (../jarvis/core.js; its numbers = ../jarvis/hud.js dataOf), fed by this page's live model (ren-live.js 'ren:data') */
+import { mountCore } from '../jarvis/core.js?v=1';
+try { const h = mountCore(document.getElementById('jhud'), { facts: document.getElementById('jfacts') }); if (h) window.__jhud = h; } catch (e) { /* the card keeps its ask box */ }
 </script>
 <script>
 (function () {
@@ -209,14 +201,14 @@ try { const h = mountHud(document.getElementById('jhud'), { compact: true }); if
     var R = window.REN, bot = (window.OLYMPUS_NAMES || {}).bot || "Zlarior";
     if (!M || !R) return "Still loading your live data. Try again in a few seconds.";
     var planned = M.pc.state === "down" && M.pc.planned;   /* 12-18: a planned PC-off day (pc_off.json) is calm, never a "Heads up" */
-    var pcLine = planned ? " " + M.pc.label + "." : M.pc.state === "down" ? " Heads up: " + M.pc.label + " (at the PC: double-click START_BOT.bat, type your phrase)." : "";
+    var pcLine = planned ? " " + M.pc.label + "." : M.pc.state === "down" ? " Heads up: " + M.pc.label + ". Ask Claude for the next click." : "";
     if (kind === "trades") { var t = M.trades[0], open = M.trades.filter(function (x) { return x.open; });
       return (open.length ? open.length + " trade" + (open.length === 1 ? " is" : "s are") + " open right now." : "No open trade. Today across your accounts: " + M.today.text + ".") + (t ? " The last one was " + (t.bot === "lit" ? bot : t.who) + " " + t.side + " on " + t.when + ", " + (t.open ? "still open" : R.usd(t.usd, true)) + "." : "") + pcLine; }
     if (kind === "payout") { var a = M.atlas; return a ? (a.toGo > 0 ? "ATLAS shows " + R.usd0(a.balance) + " (MFFU counts from $0). The first payout ($250) unlocks at $1,350, so it is " + R.usd0(a.toGo) + " away." : "ATLAS is at " + R.usd0(a.balance) + ": you can ask MFFU for the first payout now.") : "No ATLAS numbers in the PC report yet."; }
     if (kind === "week") { return M.events.length ? M.events.slice(0, 5).map(function (e) { return e.title.replace(/\s*\(.*\)$/, "") + " " + e.dayLc + " " + e.at; }).join(". ") + "." : "Nothing high-impact this week."; }
     if (kind === "accounts") { return M.accounts.map(function (a) { return a.name + " " + R.usd0(a.balance) + (a.toGo != null ? ", " + R.usd0(a.toGo) + " " + a.goalWord : ""); }).join(". ") + "."; }
     if (kind === "money") { var m = M.money; return "Real money: paid " + R.usd(m.paid) + ", spent " + R.usd(m.spent) + ", net " + R.usd(m.net) + ". Eval and sim profit " + R.usd(m.sim, true) + " is not money until paid out." + (m.drafts.n ? " " + m.drafts.n + " draft expenses (" + R.usd(m.drafts.total) + ") wait for your OK." : ""); }
-    if (kind === "bot") { return bot + ": " + M.pc.label + ". " + (planned ? "Off today on purpose: the bots are not trading, no alarm." : M.pc.state === "down" ? "At the PC, double-click START_BOT.bat and type your live phrase yourself (Telegram /restart only reaches a running server, and not 1:50 AM to 4 PM ET on weekdays)." : M.pc.modelState); }
+    if (kind === "bot") { return bot + ": " + M.pc.label + ". " + (planned ? "Off today on purpose: the bots are not trading, no alarm." : M.pc.state === "down" ? "Ask Claude for the next click." : M.pc.modelState); }
     return null;
   }
   function route(v) {
@@ -229,7 +221,33 @@ try { const h = mountHud(document.getElementById('jhud'), { compact: true }); if
     if (/trade|position|today|pnl|p&l/.test(x)) return "trades";
     return null;
   }
-  function old(q, kind) { var a = kind && answer(kind); $("ansa").textContent = a || "I cannot answer that one offline. Ask about your trades, accounts, money or this week."; return a; }
+  function old(q, kind) { var a = kind && answer(kind); put(a || "I cannot answer that one offline. Ask about your trades, accounts, money or this week."); return a; }
+  /* the answer card (12-25): the answer in one line, the detail under it; the text is the same, only set in two sizes */
+  function put(text) {
+    var a = $("ansa"), t = String(text || ""), i = t.indexOf("\n"), k = -1, m, rx = /[.!?](?=\s+[A-Z0-9$+])/g;
+    if (i < 0 || i > 110) { while ((m = rx.exec(t)) && m.index < 24) { /* a very short first sentence takes the next one with it */ } k = m ? m.index + 1 : -1; if (k > 0 && (i < 0 || k < i)) i = k; }
+    a.textContent = "";
+    if (i < 0 && t.length > 110 || i > 130 || /^[^\n]{3,24}: [^\n]*\n[^\n]{3,24}: /.test(t)) { lines(a, t); return; }
+    var L = document.createElement("span"); L.className = "lead"; L.textContent = i < 0 ? t : t.slice(0, i); a.appendChild(L);
+    if (i > 0 && t.slice(i).trim()) { L.textContent = t.slice(0, t[i] === "\n" ? i + 1 : i); var R2 = document.createElement("span"); R2.className = "rest"; lines(R2, t.slice(t[i] === "\n" ? i + 1 : i).replace(/^ /, "")); if (t[i] !== "\n") a.appendChild(document.createTextNode(" ")); a.appendChild(R2); }
+  }
+  /* the detail, line by line; "Name: $value, the rest" lines of a list line up as rows, "Name: words" gets its name in bold (the words never change) */
+  function lines(to, t) {
+    var L = t.split("\n"), named = L.filter(function (x) { return /^[A-Z][^:.$]{2,24}: \S/.test(x); }).length;
+    function add(p, tag, cls, x) { var e = document.createElement(tag); if (cls) e.className = cls; e.textContent = x; p.appendChild(e); return e; }
+    L.forEach(function (x, i) {
+      var nl = i < L.length - 1 ? "\n" : "", m = named > 1 && /^([A-Z][^:.$]{2,24}): (?:([+-]?\$[\d,.]+), )?(.+)$/.exec(x), e;
+      if (!m) { add(to, "span", "ln", x + nl); return; }
+      e = add(to, "span", m[2] ? "ln row" : "ln", ""); add(e, "b", "", m[1]);
+      if (m[2]) { add(e, "span", "sr", ": "); add(e, "span", "v", m[2]); add(e, "span", "sr", ", "); add(e, "span", "d", m[3] + nl); } else e.appendChild(document.createTextNode(": " + m[3] + nl));
+    });
+  }
+  /* a new answer lands: a short rise, and the page moves only when the card would end under the tab bar */
+  function land() {
+    box.dataset.busy = "0"; box.classList.remove("in"); void box.offsetWidth; box.classList.add("in");
+    var bar = document.querySelector(".tabbar"), end = bar ? bar.getBoundingClientRect().top : innerHeight, b = box.getBoundingClientRect();
+    if (b.bottom > end - 8 && b.top > 80) { var calm = false; try { calm = matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { /* no word */ } scrollBy({ top: Math.min(b.bottom - end + 12, b.top - 72), behavior: calm ? "auto" : "smooth" }); }
+  }
   /* night-jarvis 2026-12-13: the SAME answer engine as the full JARVIS (../jarvis/answers.js): the exact number + one-tap "Open <page>" links;
      unsure = the closest pages from Jarvis's search index. Without it (an old copy offline): the six answers above. */
   var box = $("ans"), seq = 0;
@@ -248,7 +266,7 @@ try { const h = mountHud(document.getElementById('jhud'), { compact: true }); if
   function deep(q, r) {
     var a = $("ansDeep"); a.hidden = true;
     if (!q || (r && r.private)) return;
-    if (!dbp) dbp = import("../jarvis/deep-brain.js?v=2").catch(function () { dbp = null; return null; });
+    if (!dbp) dbp = import("../jarvis/deep-brain.js?v=3").catch(function () { dbp = null; return null; });
     var my = seq;
     dbp.then(function (D) {
       if (!D || my !== seq) return;
@@ -287,7 +305,7 @@ try { const h = mountHud(document.getElementById('jhud'), { compact: true }); if
      the dashboards' answers (answers.js), the business feeds (biz.js), then the brain (brain.js: every feed, the assistant, the tools, and
      smart mode with his own free key, localStorage 'jarvis.smart', this phone only). Loaded at once; until it is there the dashboards answer. */
   var bp = null;
-  function brainGo() { if (!bp) bp = import("../jarvis/chain.js?v=12").then(function (m) { pill(); return m; }, function () { return null; }); return bp; }
+  function brainGo() { if (!bp) bp = import("../jarvis/chain.js?v=13").then(function (m) { pill(); return m; }, function () { return null; }); return bp; }
   function J1() { return window.JARVIS_SMART || null; }
   function st() { var J = J1(); try { return J ? J.status() : null; } catch (e) { return null; } }
   /* the earlier answers (this visit, kept for the session on this phone only): newest first, 5 shown, a tap opens one in full */
@@ -302,7 +320,7 @@ try { const h = mountHud(document.getElementById('jhud'), { compact: true }); if
       li.addEventListener("click", function () { li.classList.toggle("open"); });
       L.appendChild(li);
     });
-    L.hidden = !L.children.length;
+    L.hidden = !L.children.length; $("histBox").hidden = L.hidden;
   }
   function remember(q, a) {
     H.unshift({ q: String(q).slice(0, 200), a: String(a).slice(0, 1500) }); H = H.slice(0, 6); shown = true;
@@ -324,19 +342,19 @@ try { const h = mountHud(document.getElementById('jhud'), { compact: true }); if
     var my = ++seq, J = J1(), E = window.JARVIS_ANSWERS;
     $("ansq").textContent = q; links([]); $("ansDeep").hidden = true; from(null); fixit(null);
     if (!J && !E) { var a0 = old(q, kind || route(q)); if (a0) remember(q, a0); if (spoken && a0) say(a0); done(); return; }
-    $("ansa").textContent = "Thinking…"; if (window.__jhud) window.__jhud.setState("thinking");
+    box.dataset.busy = "1"; put("Thinking…"); if (window.__jhud) window.__jhud.setState("thinking");
     var p = J ? (brief ? J.briefing() : J.ask(q, { voice: !!spoken })) : E.ask(q);
     p.then(function (r) {
       if (my !== seq) return;
       var text = r && r.text ? r.text : "I could not answer that one.";
-      $("ansa").textContent = text;
-      links(r && r.links); deep(q, r); from(r); fixit(r);
+      put(text);
+      links(r && r.links); deep(q, r); from(r); fixit(r); land();
       remember(q, text);
       var quiet = r && r.control ? control(r.control) : false;
       if (J) { pill(); chips(); }
-      if (spoken && !quiet && r && (r.say || r.text)) { say(r.say || r.text); done(); return; }
+      if (spoken && !quiet && r && (r.say || r.text) && say(r.say || r.text)) { box.dataset.n = String(+(box.dataset.n || 0) + 1); return; }   /* the core keeps thinking until the voice starts, then speaks, then rests (say) */
       if (window.__jhud) { window.__jhud.setState("speaking"); setTimeout(function () { if (my === seq) done(); else box.dataset.n = String(+(box.dataset.n || 0) + 1); }, 900); } else done();
-    }, function () { if (my !== seq) return; var a1 = old(q, kind || route(q)); if (spoken && a1) say(a1); done(); });
+    }, function () { if (my !== seq) return; var a1 = old(q, kind || route(q)); land(); if (spoken && a1) say(a1); done(); });
   }
   /* the brain's status line and its card (Test / Save / Turn off / Forget key): the key is checked before it is kept, a refused one never is */
   var NAMES = { groq: "Groq", gemini: "Gemini", openrouter: "OpenRouter", anthropic: "Anthropic" };
@@ -410,6 +428,7 @@ try { const h = mountHud(document.getElementById('jhud'), { compact: true }); if
     });
   }
   addEventListener("jarvis:smart", function () { pill(); chips(); });
+  addEventListener("jarvis:chips", chips);   /* the PC is off or trading is paused: the questions that fit a day off */
   /* VOICE (owner 2026-12-18: "get rid of all this old stuff": the old JARVIS screen is retired, so its voice lives here). The mic listens once
      with the phone's own speech recognition (Safari / Chrome: webkitSpeechRecognition, nothing sent anywhere by this page), then asks like a
      typed question. Answers to spoken questions are read aloud with JARVIS's voice (../jarvis/tts.js: the owner's pick, the phone's voices,
@@ -424,21 +443,24 @@ try { const h = mountHud(document.getElementById('jhud'), { compact: true }); if
   }
   function hush() { try { if (talk && talk.cancel) talk.cancel(); } catch (e) { /* done */ } talk = null; try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { /* none */ } }
   function say(text) {
-    if (!speakOn() || !text || !window.speechSynthesis) return;
-    var end = function () { if (window.__jhud && !rec) window.__jhud.setState("idle"); };
+    if (!speakOn() || !text || !window.speechSynthesis) return false;
+    var mine = seq;
+    var end = function () { if (window.__jhud && !rec && mine === seq) window.__jhud.setState("idle"); };
     speaker().then(function (sp) {
+      if (mine !== seq || rec) return;   /* a newer question already took over */
       if (window.__jhud) window.__jhud.setState("speaking");
       try {
-        if (sp) talk = sp.speak(String(text).slice(0, 600), { onend: end });
-        else { var u = new SpeechSynthesisUtterance(String(text).slice(0, 600)); u.onend = end; speechSynthesis.speak(u); }
+        if (sp) talk = sp.speak(String(text).slice(0, 600), { onend: end, onboundary: function () { if (window.__jhud && window.__jhud.word) window.__jhud.word(); } });
+        else { var u = new SpeechSynthesisUtterance(String(text).slice(0, 600)); u.onend = end; u.onboundary = function () { if (window.__jhud && window.__jhud.word) window.__jhud.word(); }; speechSynthesis.speak(u); }
       } catch (e) { end(); }
     });
+    return true;
   }
   function prime() {   /* inside the tap: an iPhone only lets a page talk after one utterance started by a tap (a silent one) */
     try { if (speakOn() && window.speechSynthesis) { var u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); } } catch (e) { /* no voice */ }
     speaker();
   }
-  function stop() { var r = rec; rec = null; if (r) { try { r.stop(); } catch (e) { /* ended */ } } listening(false); }
+  function stop() { var r = rec; rec = null; listening(false); if (r) { try { r.stop(); } catch (e) { /* ended */ } } }
   mic.addEventListener("click", function () {
     if (rec) { stop(); return; }
     hush();
@@ -451,9 +473,11 @@ try { const h = mountHud(document.getElementById('jhud'), { compact: true }); if
     r.onresult = function (e) {
       var t = "", fin = false;
       for (var i = 0; i < e.results.length; i++) { t += e.results[i][0].transcript; if (e.results[i].isFinal) fin = true; }
+      if (window.__jhud && window.__jhud.hear) window.__jhud.hear();
       heard = t.replace(/\s+/g, " ").trim().slice(0, 200); $("q").value = heard;
       if (fin && rec === r) stop();
     };
+    r.onspeechstart = function () { if (window.__jhud && window.__jhud.hear) window.__jhud.hear(); };
     r.onerror = function (e) {
       var k = e && e.error;
       note(k === "not-allowed" || k === "service-not-allowed" ? "The microphone is blocked: iPhone Settings, Privacy, Microphone (and Speech Recognition), allow Safari / Olympus."
@@ -467,7 +491,7 @@ try { const h = mountHud(document.getElementById('jhud'), { compact: true }); if
     try { r.start(); } catch (e) { rec = null; listening(false); note("Voice could not start. Tap the mic to try again."); }
   });
   document.querySelectorAll("#sugg button").forEach(function (b) { b.addEventListener("click", function () { show(b.textContent, b.dataset.a); }); });
-  $("ask").addEventListener("submit", function (e) { e.preventDefault(); if (rec) stop(); var v = $("q").value.trim(); if (v) show(v, null); });
+  $("ask").addEventListener("submit", function (e) { e.preventDefault(); if (rec) stop(); var v = $("q").value.trim(); if (v) { $("q").value = ""; $("q").blur(); show(v, null); } });
   /* more.html?q=<text> (the Agency tab's AI Assistant box) and more.html?ask=<text> (Siri shortcuts and every old "Open Jarvis" link: the old
      JARVIS screen forwards jarvis/?ask=X here): asked once at load, the address cleaned; an ?ask= answer is also read aloud (as before) */
   function ready() {

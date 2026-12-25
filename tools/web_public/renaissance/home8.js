@@ -19,10 +19,11 @@ const WD = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'S
 const KEY = 'ren.home8.v1', KEEP_S = 12 * 3600;
 
 /** New York clock of epoch seconds -> { ymd, wd (0 = Sunday), min (minutes after midnight), hm '10:42' } */
+let ET_FMT = null;   // building a formatter is the slow part: one for the whole page
 export function etParts(t) {
   try {
     const p = {};
-    new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+    (ET_FMT = ET_FMT || new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }))
       .formatToParts(new Date(t * 1000)).forEach((x) => { p[x.type] = x.value; });
     const h = Number(p.hour) % 24, mi = Number(p.minute);
     return { ymd: `${p.year}-${p.month}-${p.day}`, wd: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(p.weekday), min: h * 60 + mi, hm: `${String(h).padStart(2, '0')}:${String(mi).padStart(2, '0')}` };
@@ -31,18 +32,27 @@ export function etParts(t) {
 const addDays = (ymd, n) => { const [y, m, d] = ymd.split('-').map(Number), x = new Date(Date.UTC(y, m - 1, d + n)); return x.toISOString().slice(0, 10); };
 
 /** the day the timeline shows and where NOW sits. hol(ymd) -> a US / CME holiday name or null (sessioncore.js rules).
- *  Weekdays before 16:00 ET: today. After 16:00, Friday evening and the weekend: the next session (tomorrow / Monday), NOW first. */
-export function plan(nowS, hol) {
-  const e = etParts(num(nowS) || Date.now() / 1000), H = typeof hol === 'function' ? hol : () => null;
+ *  Weekdays before 16:00 ET: today. After 16:00, Friday evening and the weekend: the next session (tomorrow / Monday), NOW first.
+ *  cal (home2.js: the CME days of nqline.js + pc_off.json) = { closed(ymd) -> 'Closed for Christmas. Reopens Sun 6:00 PM.' or '', halt(ymd) -> minute or null, off: [ymd] }:
+ *  a closed day is ONE row, an early close ends the day's rows, a planned PC-off day has no update row. */
+function dayRows(ymd, C, offNow) {
+  const w = String((C.closed && C.closed(ymd)) || ''), halt = num(C.halt && C.halt(ymd)), off = offNow || (Array.isArray(C.off) && C.off.map(String).includes(ymd));
+  if (w) { const [a, b] = w.replace(/\.$/, '').split('. '); return { closed: true, events: [{ k: 'shut', min: 0, at: 'All day', title: `Market ${a.charAt(0).toLowerCase()}${a.slice(1)}`, sub: b || '' }] }; }
+  const L = EVENTS.filter((x) => !(off && x.k === 'pc') && !(halt != null && x.k !== 'pc' && x.min >= halt));
+  if (halt != null) { L.push({ k: 'halt', min: halt, at: `${String(Math.floor(halt / 60)).padStart(2, '0')}:${String(halt % 60).padStart(2, '0')}`, title: 'Market closes early', sub: 'CME holiday hours' }); L.sort((a, b) => a.min - b.min); }
+  return { closed: false, halt, events: L };
+}
+export function plan(nowS, hol, cal, offNow) {
+  const e = etParts(num(nowS) || Date.now() / 1000), H = typeof hol === 'function' ? hol : () => null, C = cal || {};
   if (e.wd >= 1 && e.wd <= 5 && e.min < 960) {
-    const past = EVENTS.filter((x) => x.min <= e.min).map((x) => x.k);
+    const D = dayRows(e.ymd, C, offNow), past = D.closed ? [] : D.events.filter((x) => x.min <= e.min).map((x) => x.k);
     const phase = e.min < 120 ? 'pre' : e.min < 930 ? 'open' : e.min < 955 ? 'late' : 'close';
-    return { mode: 'today', title: "Today's plan", ymd: e.ymd, wd: e.wd, min: e.min, hm: e.hm, nowAt: past.length, past, phase, holiday: H(e.ymd) };
+    return { mode: 'today', title: "Today's plan", ymd: e.ymd, wd: e.wd, min: e.min, hm: e.hm, nowAt: past.length, past, phase, ...D, holiday: D.closed || D.halt != null ? null : H(e.ymd) };
   }
   const add = e.wd === 5 ? 3 : e.wd === 6 ? 2 : 1, ymd = addDays(e.ymd, add), wd = (e.wd + add) % 7;
-  const weekend = (e.wd === 5 && e.min >= 1020) || e.wd === 6 || (e.wd === 0 && e.min < 1080);
+  const D = dayRows(ymd, C, false), weekend = (e.wd === 5 && e.min >= 1020) || e.wd === 6 || (e.wd === 0 && e.min < 1080);
   return { mode: 'next', title: add === 1 ? "Tomorrow's plan" : `${WD[wd]}'s plan`, ymd, wd, min: e.min, hm: e.hm, nowAt: 0, past: [],
-    phase: weekend ? 'weekend' : e.wd === 0 ? 'reopen' : 'over', nextDay: add === 1 ? 'tomorrow' : WD[wd], holiday: H(ymd) };
+    phase: weekend ? 'weekend' : e.wd === 0 ? 'reopen' : 'over', nextDay: add === 1 ? 'tomorrow' : WD[wd], ...D, holiday: D.closed || D.halt != null ? null : H(ymd) };
 }
 
 /* ------------------------------------------------------------------ $ */
@@ -68,6 +78,7 @@ export function todayOf(m) {
 export function pill(m) {
   const o = m && m.ops;
   if (!m || !m.has || !o || !o.has) return { text: 'No report yet', lvl: 'wait' };
+  if (m.pc && m.pc.planned) return { text: 'PC off (your choice)', lvl: 'idle' };   // a planned PC-off day is calm, never red
   if (o.bot && !o.bot.ok) return { text: o.bot.text, lvl: 'bad' };
   const a = o.armed || {};
   if (a.paused) return { text: `Paused until ${a.paused}`, lvl: 'ok' };   // day-1222-f-truth: the owner's entry pause
@@ -106,6 +117,7 @@ export function nowCard(m, P, nowS, bot) {
   const hol = P.holiday ? `${P.holiday}: check CME hours` : '';
   const j = (...xs) => xs.filter(Boolean).join(' · ');
   if (!m || (!m.has && st === 'none')) return { title: 'Waiting for the PC report', sub: j(hol, px) || 'Nothing heard from the PC yet', tone: 'wait' };
+  if (st === 'down' && pc.planned) return { title: 'PC off (your choice)', sub: 'No trades today', tone: 'idle' };
   if (st === 'down') return { title: String(pc.label || 'Bot down').replace(/ on the PC$/, ''), sub: pc.code === 'DOWN' ? 'At the PC: double-click START_BOT.bat, type your phrase' : 'Check the PC is on and the bot is running', tone: 'bad' };
   if (st === 'trade') {
     const o = (Array.isArray(m.trades) ? m.trades : []).find((x) => x && x.open);
@@ -114,10 +126,11 @@ export function nowCard(m, P, nowS, bot) {
   }
   if (st === 'none') return { title: 'Waiting for the PC report', sub: j(hol, px) || 'Nothing heard from the PC yet', tone: 'wait' };
   const arm = a.paused ? `paused until ${a.paused}` : a.n == null ? '' : !a.of ? 'no account on' : a.n === a.of ? `${a.n} armed` : `${a.n} of ${a.of} armed`;
-  if (a.paused) return { title: `Paused until ${a.paused}`, sub: j('No new trades (your call)' + (a.ka === true ? ' · keep-alive on' : ''), hol, px, old), tone: 'ok' };
+  if (a.paused) return { title: `Paused until ${a.paused}`, sub: 'No new trades' + (a.ka === true ? ' · keep-alive on' : ' (your call)'), tone: 'ok' };   // one short line: it is never cut on a phone
+  if (P.closed && P.mode === 'today') return { title: 'Market closed', sub: j(arm || 'Live', old), tone: 'ok' };
   if (P.mode === 'next') {
     const title = P.phase === 'weekend' ? 'Weekend · market closed' : P.phase === 'reopen' ? 'Futures open again' : 'Session over';
-    return { title, sub: j(arm || 'Live', `next London 03:00 ${P.nextDay}`, hol, old), tone: 'ok' };
+    return { title, sub: j(arm || 'Live', P.closed ? '' : `next London 03:00 ${P.nextDay}`, hol, old), tone: 'ok' };
   }
   const title = a.n == null ? 'Live and flat' : !a.of ? 'No account on' : a.n === a.of ? `All ${a.n} armed and flat` : `${a.n} of ${a.of} armed · flat`;
   const news = newsNear(m, P), phase = news || { pre: 'Waiting for London', open: 'Watching for a setup', late: 'No new LIT entries', close: 'Flat by the close' }[P.phase] || '';
@@ -135,18 +148,19 @@ function newsNear(m, P) {
 }
 function agoW(s) { return s < 3600 ? `${Math.round(s / 60)} min ago` : s < 86400 ? `${Math.round(s / 3600)} h ago` : `${Math.round(s / 86400)} d ago`; }
 
-/** the 5 slots in order: the 4 events with NOW placed by the ET clock -> [{ k, at, title, sub, cls }] */
+/** the slots in order (5 on a normal day): the day's events with NOW placed by the ET clock -> [{ k, at, title, sub, cls }] */
 export function slots(P, m, items, nowS, bot) {
   const st = (m && m.pc && m.pc.state) || 'none', heard = st === 'flat' || st === 'trade';
   const T = P.mode === 'today' ? tradesToday(m, items, P.ymd) : [], lon = T.filter((x) => x.min < 570), ny = T.filter((x) => x.min >= 570);
+  const off = !!(m && m.pc && m.pc.planned) || !!(m && m.ops && m.ops.armed && m.ops.armed.paused), rest = off ? 'Bots are off: no trades' : '';   // the clock still shows; no window is offered while nothing can trade
   const quiet = (none) => (heard ? none : st === 'down' ? 'No word from the PC' : 'No PC report yet');
   const sub = {
-    london: P.past.includes('london') ? lineOf(lon, bot) || quiet('Watched · no trade') : "LIT's main window · ATLAS 2-5 AM",   // ATLAS (macd_sweep): 02:00-05:00 + 09:30-11:00 ET (engine/live_board.ATLAS_WINDOWS)
-    ny: P.past.includes('ny') ? lineOf(ny, bot) || quiet(P.min < 660 ? 'ATLAS window open · no trade yet' : 'No trade') : "ATLAS's 2nd window, to 11 AM",
+    london: P.past.includes('london') ? lineOf(lon, bot) || quiet('Watched · no trade') : rest || "LIT's main window · ATLAS 2-5 AM",   // ATLAS (macd_sweep): 02:00-05:00 + 09:30-11:00 ET (engine/live_board.ATLAS_WINDOWS)
+    ny: P.past.includes('ny') ? lineOf(ny, bot) || quiet(P.min < 660 ? 'ATLAS window open · no trade yet' : 'No trade') : rest || "ATLAS's 2nd window, to 11 AM",
     last: P.past.includes('last') ? 'Passed · flat by 15:55' : 'No new trades after this',
     pc: 'Automatic, nothing to do',
   };
-  const ev = EVENTS.map((x) => ({ k: x.k, at: x.at, title: x.title, sub: sub[x.k], cls: P.past.includes(x.k) ? 'is-past' : 'is-next' }));
+  const ev = (P.events || EVENTS).map((x) => ({ k: x.k, at: x.at, title: x.title, sub: x.sub || sub[x.k], cls: P.past.includes(x.k) ? 'is-past' : 'is-next' }));
   const c = nowCard(m, P, nowS, bot);
   ev.splice(P.nowAt, 0, { k: 'now', at: 'NOW', clock: P.hm, title: c.title, sub: c.sub, cls: 'is-now', tone: c.tone });
   return ev;
@@ -171,6 +185,7 @@ const holiday = (ymd) => { try { const S = window.SessionDay; return S && S.holi
 
 function paintTimeline(list) {
   const lis = document.querySelectorAll('#h8Tl > li');
+  lis.forEach((li, i) => { li.hidden = i >= list.length; });
   list.forEach((s, i) => {
     const li = lis[i]; if (!li) return;
     const cls = `${s.cls}${i === list.length - 1 ? ' is-end' : ''}${s.tone ? ' t-' + s.tone : ''}`;
@@ -207,11 +222,13 @@ function paintToday(P, v, cached) {
 function load() { try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && num(s.t) && Date.now() / 1000 - s.t < KEEP_S && Array.isArray(s.rows) && s.pill) return s; } catch (e) { /* private mode */ } return null; }
 function save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* private mode: nothing kept */ } }
 
-let lastM = null, lastItems = [];
+let lastM = null, lastItems = [], CAL = {};
+/** the calendar the plan reads (see plan) */
+export function setCal(c) { CAL = { ...CAL, ...c }; draw(null, null); }
 /** draw the first screen from the live model m (or nothing yet: the timeline + the numbers last seen on this phone) */
 export function draw(m, items) {
   if (m) lastM = m; if (items) lastItems = items;
-  const M = lastM, now = Date.now() / 1000, P = plan(now, holiday), bot = botName();
+  const M = lastM, now = Date.now() / 1000, P = plan(now, holiday, CAL, !!(M && M.pc && M.pc.planned)), bot = botName();
   paintTimeline(slots(P, M, lastItems, now, bot));
   const kept = !M || !M.has ? load() : null;
   if (kept) {               /* no fresh report: the last numbers seen on this phone, faded, until it lands */

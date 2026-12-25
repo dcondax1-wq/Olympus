@@ -7,11 +7,11 @@
  * chips); a scrub chart in the sheet (touch and drag on the phone, the mouse on a PC) moves a light across every path in 3D and reads
  * the half hour; the verdict bar (up / flat / down next session); each twin's date with that day's releases (data/news/events.csv +
  * the heavyweights' report dates); the hit rate with the last 20 calls (the builder's walk-forward score). Data text goes in as text. */
-import { boot, json, put, H, THREE } from './hubs.js?v=7';
+import { boot, json, put, H, THREE } from './hubs.js?v=8';
+import { studio, Grade, backdrop, mirror, ribbon, drawn } from './film.js?v=1';
 
 const X0 = -6, X1 = 0, X2 = 6;          // the last session runs X0 -> X1, the next one X1 -> X2
 const YS = 3.4;                               // one day-range = 3.4 units
-const C_TODAY = 0xcdd3da, C_GHOST = 0xcfd8ff, C_UP = 0x6fe8ff, C_DN = 0xff6fae;
 const DOC = document;
 const ST = { i: -1, pick: -1, scene: null, chips: [], svg: null };
 const yr = (d) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(d || ''); return m ? H.MON[+m[2] - 1] + ' ' + (+m[3]) + " '" + m[1].slice(2) : ''; };
@@ -89,7 +89,7 @@ function sheet(d, atr) {
   ST.svg = svg; ST.show = show;
 
   /* the verdict bar: how many twins closed up / flat / down the session after */
-  const b = (d.verdict && d.verdict.bar) || { up: tw.filter((t) => dirOf(t) === 'up').length, flat: tw.filter((t) => dirOf(t) === 'flat').length, down: tw.filter((t) => dirOf(t) === 'down').length };
+  const b = barOf(d) || { up: tw.filter((t) => dirOf(t) === 'up').length, flat: tw.filter((t) => dirOf(t) === 'flat').length, down: tw.filter((t) => dirOf(t) === 'down').length };
   const vb = DOC.getElementById('twVbar');
   if (vb) for (const k of ['up', 'flat', 'down']) if (b[k]) { const i = el('i', k); i.style.flexGrow = String(b[k]); vb.appendChild(i); }
   const vk = DOC.getElementById('twVk'); if (vk) vk.textContent = b.up + ' up · ' + b.flat + ' flat · ' + b.down + ' down';
@@ -125,16 +125,20 @@ function pick(k) {
   if (ST.show && ST.i >= 0) ST.show(ST.i);
 }
 
+const times = (n) => (n === 0 ? 'never' : n === 1 ? 'once' : n === 2 ? 'twice' : n + ' times');
+/* up / flat / down after the look-alikes, one count for the whole page */
+const barOf = (d) => (d.verdict && d.verdict.bar) || { up: d.twins.filter((t) => dirOf(t) === 'up').length, flat: d.twins.filter((t) => dirOf(t) === 'flat').length, down: d.twins.filter((t) => dirOf(t) === 'down').length };
+
 const hub = {
   id: 'twins', still: 9, clear: 0x030302,
-  bloom: { strength: 0.95, radius: 0.5, threshold: 0.3 },
-  orbit: { yaw: -0.22, pitch: 0.16, dist: 19, minPitch: -0.3, maxPitch: 1.1, drift: 0.12 },
+  bloom: { strength: 0.35, radius: 0.6, threshold: 1.0 },
+  orbit: { yaw: -1.32, pitch: 0.42, dist: 19, minPitch: 0.04, maxPitch: 1.3, drift: 0.09 },
   scout: { match: /^NQ WEEK/, prefer: /2% up day/i },
-  one(d) {                                                  // day-1219-hubplus: today in one line
-    const v = d.verdict || {}, n = v.n || d.twins.length, up = v.up || 0, med = v.median_pts || 0, s = d.score || {};
-    const hit = s.tries ? Math.round((100 * s.hits) / s.tries) : null;
-    return (up * 2 > n ? up + ' of ' + n + ' twins went up next' : up * 2 < n ? (n - up) + ' of ' + n + ' twins went down next' : 'The twins split evenly')
-      + ', median ' + (med > 0 ? '+' : med < 0 ? '−' : '') + H.int(Math.abs(med)) + ' pts. ' + (hit != null ? 'Their calls are right ' + hit + '% of the time: a coin, so context only.' : 'Context only.');
+  oneK: 'For NQ',
+  one(d) {                                                  // team-1225: one sentence on NQ
+    const b = barOf(d), s = d.score || {}, hit = s.tries ? Math.round((100 * s.hits) / s.tries) : null, k = Math.abs(b.up - b.down);
+    return (k < 2 ? 'No lean. ' : b.up > b.down ? 'A lean up, but a weak one. ' : 'A lean down, but a weak one. ') + 'After the ' + d.twins.length + ' past days most like this one, NQ rose ' + times(b.up) + (b.flat ? ', fell ' + times(b.down) + ' and was flat ' + times(b.flat) : ' and fell ' + times(b.down))
+      + (hit != null ? '; these calls are right ' + hit + '% of the time, a coin flip.' : '.');
   },
   async data() {
     const d = await json('../../nq/hubs/twin_days.json');
@@ -142,11 +146,11 @@ const hub = {
     return d;
   },
   text(d) {
-    const v = d.verdict || {}, atr = d.today.atr || 0, up = v.up || 0, n = v.n || d.twins.length;
+    const v = d.verdict || {}, atr = d.today.atr || 0, n = v.n || d.twins.length;
     put('span', 'after ' + H.md(d.today.d));
-    put('big', up + ' of ' + n);
+    put('big', barOf(d).up + ' of ' + n);
     put('bigK', 'twins went up next');
-    put('cap', 'The light is the last session. The ghosts are the ' + n + ' past sessions most like it; past the split they show what came next. '
+    put('cap', 'The white path is the last session. Past the white line, the ' + n + ' coloured paths are what the most similar past sessions did next. '
       + 'Context only: twins call the next day about as well as a coin.');
     const med = v.median_pts; put('med', (med > 0 ? '+' : med < 0 ? '−' : '') + H.int(Math.abs(med || 0)) + ' pts'); put('medK', 'Median next session');
     const b = d.twins[0]; put('best', yr(b.d)); put('bestK', 'Closest twin · ' + b.sim + '%');
@@ -157,125 +161,77 @@ const hub = {
     sheet(d, atr);
   },
   build(ctx, d) {
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 400);
-    const T = d.today.path, n0 = T.length, end = T[n0 - 1], atr = d.today.atr || 0;
+    /* team-1225: a road into the distance. The near half is the last session (a white ceramic path), the far half is what each look-alike
+       day did next: five polished paths, up in cyan, down in pink, mirrored in a black floor. One effect: the light that lays each path. */
+    const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(36, 1, 0.1, 400);
+    const T = d.today.path, n0 = T.length, end = T[n0 - 1], atr = d.today.atr || 0, tw = d.twins, nT = tw.length, G = glows(tw);
+    backdrop(scene, 0x010202, 0x020406);
+    scene.environment = studio(ctx.renderer, { keyK: 7, rimK: 9, fillK: 0.8, fill: 0x9fb4c8 });
+    const sun = new THREE.DirectionalLight(0xffffff, 0.8); sun.position.set(-4, 9, 4); scene.add(sun);
     const xa = (i, n, a, b) => a + (b - a) * (n === 1 ? 1 : i / (n - 1));
-    const tags = [], seg = [];
-
-    scene.add(new THREE.Mesh(new THREE.SphereGeometry(180, 32, 16), new THREE.ShaderMaterial({
-      side: THREE.BackSide, depthWrite: false,
-      vertexShader: 'varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-      fragmentShader: 'varying vec3 vD; void main(){ float y = vD.y; vec3 c = mix(vec3(0.035,0.03,0.018), vec3(0.004,0.004,0.006), smoothstep(-0.2,0.5,y)); gl_FragColor = vec4(c,1.0); }',
-    })));
-
-    /* a line of light along points; drawn in over time with setDrawRange (TubeGeometry indices run along the curve) */
-    const line = (pts, rad, col, op, segs) => {
-      const curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal');
-      const g = new THREE.TubeGeometry(curve, segs, rad, 6, false);
-      const m = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
-      const mesh = new THREE.Mesh(g, m); scene.add(mesh);
-      const total = g.index ? g.index.count : g.attributes.position.count;
-      g.setDrawRange(0, 0);
-      return { mesh, g, m, total, curve, op };
+    /* a real path is jagged: a light 3-point blend and a spline make it a road, the picks and the reading keep the exact values */
+    const road = (pts, m) => {
+      const sm = pts.map((q, i) => (i && i < pts.length - 1 ? [q[0], (pts[i - 1][1] + 2 * q[1] + pts[i + 1][1]) / 4, q[2]] : q));
+      return new THREE.CatmullRomCurve3(sm.map((q) => new THREE.Vector3(...q)), false, 'centripetal').getSpacedPoints(m).map((v) => [v.x, v.y, v.z]);
     };
-
-    /* the last session: a bright tube + a soft wide glow tube under it */
-    const tp = T.map((v, i) => new THREE.Vector3(xa(i, n0, X0, X1), v * YS, 0));
-    const today = line(tp, 0.07, C_TODAY, 1, 180), todayGlow = line(tp, 0.2, 0x49515b, 0.35, 120);
-    seg.push({ L: today, t0: 0.3, t1: 2.6 }, { L: todayGlow, t0: 0.3, t1: 2.6 });
-
-    /* the twins: their own day as a ghost (almost on top of the light), then their next session peeling off in depth */
-    const heads = [], nT = d.twins.length, picks = [], G = glows(d.twins), paths = [];
-    let picked = -1;
-    d.twins.forEach((tw, k) => {
-      const zf = (k - (nT - 1) / 2) * 1.25, g = G[k];                              // g: 1 = the closest twin, the brightest glow
-      const gp = tw.path.map((v, i) => new THREE.Vector3(xa(i, tw.path.length, X0, X1), v * YS, -0.12 * (k + 1)));
-      const gL = line(gp, 0.018 + 0.014 * g, C_GHOST, 0.2 + 0.4 * g, 120); seg.push({ L: gL, t0: 1.6 + k * 0.12, t1: 3.0 + k * 0.12 });
-      const nx = tw.next, nn = nx.length, col = dirOf(tw) === 'flat' ? 0xb8c0cc : tw.next_move >= 0 ? C_UP : C_DN;
-      const np = [new THREE.Vector3(X1, end * YS, -0.12 * (k + 1))];
-      nx.forEach((v, i) => { const f = (i + 1) / nn, e = f * f * (3 - 2 * f); np.push(new THREE.Vector3(xa(i + 1, nn + 1, X1, X2), (end + v) * YS, H.lerp(-0.12 * (k + 1), zf, e))); });
-      const nL = line(np, 0.03 + 0.025 * g, col, 0.45 + 0.55 * g, 160), nG = line(np, 0.1 + 0.12 * g, col, 0.06 + 0.24 * g, 100);
-      paths.push({ day: gp, next: np, col });
-      const t0 = 3.2 + k * 0.35; seg.push({ L: nL, t0, t1: t0 + 2.2 }, { L: nG, t0, t1: t0 + 2.2 });
-      const last = np[np.length - 1];
-      const hd = new THREE.Sprite(new THREE.SpriteMaterial({ map: ctx.glowTexture(), color: col, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
-      hd.scale.setScalar(0.45 + 0.45 * g); scene.add(hd); heads.push({ hd, curve: nL.curve, t0, t1: t0 + 2.2, nL, nG, gL, op: [nL.op, nG.op, gL.op] });
-      const sgA = (x) => (x > 0 ? '+' : x < 0 ? '−' : '') + H.int(Math.abs(x * atr));
-      picks.push({ p: last, kick: 'Twin ' + (k + 1) + ' of ' + nT + ' · ' + tw.sim + '% alike', title: yr(tw.d), color: '#' + new THREE.Color(col).getHexString(), k,
-        rows: [['That day', (tw.events || []).join(', ') || 'No big release'], ['Next session', H.md(tw.next_d)], ['Close vs open', sgA(tw.next_move) + ' pts'], ['Best high', sgA(tw.next_hi) + ' pts'], ['Worst low', sgA(tw.next_lo) + ' pts']],
-        note: 'Its path past the split is what that day did next; the others dim while it is picked.' });
-      picks.push({ ...picks[picks.length - 1], p: np[Math.floor(np.length / 2)] });
-      const pts = Math.round(tw.next_move * atr);
-      tags.push({ el: ctx.tag('<b>' + yr(tw.d) + '</b> <i>next ' + (pts > 0 ? '+' : pts < 0 ? '−' : '') + H.int(Math.abs(pts)) + ' pts</i>', '#' + new THREE.Color(col).getHexString(), ''), p: last.clone().add(new THREE.Vector3(0.15, 0, 0)), hide: true, at: t0 + 2.0 });
+    const world = new THREE.Group(); scene.add(world);
+    const tpts = T.map((v, i) => [xa(i, n0, X0, X1), v * YS, 0]), segs = ctx.lite ? 90 : 200;
+    const mNow = drawn({ color: 0xb9c2cc, roughness: 0.3, metalness: 0.35 });
+    const now = new THREE.Mesh(ribbon(road(tpts, segs), 1.15, 0.13), mNow); world.add(now);
+    /* the twins: side by side past the split, the most alike in the middle */
+    const order = tw.map((t, k) => k).sort((a, b) => tw[a].next_move - tw[b].next_move), seat = []; order.forEach((k, i) => { seat[k] = (i - (nT - 1) / 2) * 1.15; });
+    const paths = [], tags = [], picks = [];
+    let low = Math.min(0, ...tpts.map((q) => q[1]));
+    tw.forEach((t, k) => {
+      const dir = dirOf(t), col = dir === 'flat' ? 0x9aa6b4 : dir === 'up' ? 0x0a9fd0 : 0xe01860, css = dir === 'flat' ? '#C4CCD6' : dir === 'up' ? '#6FE8FF' : '#FF8FC0';
+      const nn = t.next.length, np = [[X1 + 0.02, end * YS, seat[k] * 0.2]];
+      t.next.forEach((v, i) => { const f = (i + 1) / nn, e = H.smooth(0, 0.42, f); np.push([xa(i + 1, nn + 1, X1, X2), (end + v) * YS, H.lerp(seat[k] * 0.2, seat[k], e)]); });
+      np.forEach((q) => { low = Math.min(low, q[1]); });
+      const m = drawn({ color: col, roughness: 0.3, metalness: 0.45, emissive: col, emissiveIntensity: 0.05 + 0.1 * G[k] });
+      const mesh = new THREE.Mesh(ribbon(road(np, segs), 0.66, 0.1), m); world.add(mesh);
+      const day = t.path.map((v, i) => new THREE.Vector3(xa(i, t.path.length, X0, X1), v * YS, 0)), next = np.map((q) => new THREE.Vector3(...q)), last = next[next.length - 1];
+      paths.push({ day, next, m, mesh, col, css, e0: m.emissiveIntensity, c0: new THREE.Color(col), t0: 1.5 + order.indexOf(k) * 0.16 });
+      const sgA = (x) => sg(Math.round(x * atr)), it = { kick: 'Twin ' + (k + 1) + ' of ' + nT + ' · ' + t.sim + '% alike', title: yr(t.d), color: css, k,
+        rows: [['That day', (t.events || []).join(', ') || 'No big release'], ['Next session', H.md(t.next_d)], ['Close vs open', sgA(t.next_move) + ' pts'], ['Best high', sgA(t.next_hi) + ' pts'], ['Worst low', sgA(t.next_lo) + ' pts']],
+        note: 'Its path past the split is what that day did next; the others dim while it is picked.' };
+      for (const f of [0.35, 0.6, 1]) picks.push({ ...it, p: next[Math.round((next.length - 1) * f)] });
+      tags.push({ el: ctx.tag('<b>' + sgA(t.next_move) + '</b>', css, ''), p: last.clone().add(new THREE.Vector3(0, 0.35, 0)), hide: true, at: 3.1 + order.indexOf(k) * 0.1, k });
     });
-
-    /* the split: a tall glass pane where the last session ends */
-    const pane = new THREE.Mesh(new THREE.PlaneGeometry(7.5, 9), new THREE.ShaderMaterial({
-      uniforms: { uA: { value: 0 }, uT: { value: 0 } }, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
-      vertexShader: 'varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-      fragmentShader: 'uniform float uA; uniform float uT; varying vec2 vU; void main(){ float e = smoothstep(0.0, 0.25, vU.y) * smoothstep(1.0, 0.75, vU.y) * smoothstep(0.0, 0.2, vU.x) * smoothstep(1.0, 0.8, vU.x); float s = smoothstep(0.985, 1.0, sin((vU.y - uT * 0.05) * 60.0) * 0.5 + 0.5); gl_FragColor = vec4(vec3(0.65, 0.69, 0.75) * (0.04 + 0.08 * s) * e * uA, 1.0); }',
-    }));
-    pane.rotation.y = Math.PI / 2; pane.position.set(X1, end * YS * 0.5, 0); scene.add(pane);
-    const split = new THREE.Sprite(new THREE.SpriteMaterial({ map: ctx.glowTexture(), color: 0xdfe3e8, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
-    split.position.set(X1, end * YS, 0); split.scale.setScalar(1.4); scene.add(split);
-
-    /* floor: the zero line (the open) and +-1 day-range, faint */
-    const fl = [], fc = [];
-    for (const y of [-1, -0.5, 0, 0.5, 1]) { const k = y === 0 ? 0.35 : 0.12; fl.push(X0, y * YS, 0, X2, y * YS, 0); fc.push(k, k * 0.9, k * 0.6, k, k * 0.9, k * 0.6); }
-    const fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.Float32BufferAttribute(fl, 3)); fg.setAttribute('color', new THREE.Float32BufferAttribute(fc, 3));
-    const fm = new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
-    scene.add(new THREE.LineSegments(fg, fm));
-
     const mv = Math.round(end * atr);
-    tags.push({ el: ctx.tag('<b>Last session</b> <i>' + H.md(d.today.d) + ' · ' + (mv >= 0 ? '+' : '−') + H.int(Math.abs(mv)) + ' pts</i>', '#cdd3da', 'r'), p: new THREE.Vector3(X1 - 0.2, end * YS + 0.55, 0), hide: true, at: 2.4 });
-    tags.push({ el: ctx.tag('<i>Open · 6 PM ET</i>', '#cdd3da', ''), p: new THREE.Vector3(X0, 0.35, 0), hide: true, at: 2.4 });
-    tags.push({ el: ctx.tag('<i>What came next →</i>', '#dfe3e8', ''), p: new THREE.Vector3(X1 + 0.3, end * YS + 2.6, 0), hide: true, at: 3.2 });
+    tags.push({ el: ctx.tag('<b>' + H.md(d.today.d) + '</b> <i>' + sg(mv) + ' pts</i>', '#F2F5F8', ''), p: new THREE.Vector3((X0 + X1) / 2, T[Math.floor(n0 / 2)] * YS + 0.7, 0), hide: true, at: 1.6 });
+    /* the split: a thin gate of light where the last session ends */
+    const gate = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.02, 6.4), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0 }));
+    const fy = low - 0.55; gate.position.set(X1, end * YS + 0.03, 0); scene.add(gate);
+    const mir = mirror(scene, world, { y: fy, keep: 0.84, fade: 13, color: 0x04060a, glow: 0x03070c });
 
-    /* the scrub (day-1220-hubs-twins): a thin pane of light at the half hour the finger is on, a bead on every path there */
-    const cur = new THREE.Mesh(new THREE.PlaneGeometry(0.05, 9), new THREE.MeshBasicMaterial({ color: 0xeef1f5, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
-    cur.rotation.y = Math.PI / 2; scene.add(cur);
-    const bead = (c, sz) => { const b = new THREE.Sprite(new THREE.SpriteMaterial({ map: ctx.glowTexture(), color: c, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending })); b.scale.setScalar(sz); scene.add(b); return b; };
-    const bNow = bead(0xffffff, 0.9), bTw = paths.map((p) => bead(p.col, 0.6));
-    let scrubI = -1, scrubA = 0;
-    const scrubTo = (i) => {
-      scrubI = i; if (i < 0) return;
-      const inDay = i <= 45, P = inDay ? tp[i] : null;
-      if (P) bNow.position.copy(P);
-      paths.forEach((p, k) => { const q = inDay ? p.day[Math.min(i, p.day.length - 1)] : p.next[Math.min(i - 45, p.next.length - 1)]; bTw[k].position.copy(q); });
-      const x = inDay ? tp[i].x : paths.length ? paths[0].next[Math.min(i - 45, paths[0].next.length - 1)].x : X1;
-      cur.position.set(x, end * YS * 0.5, 0);
+    /* the finger on the chart: a bead on every path at that half hour */
+    const ball = new THREE.SphereGeometry(1, 24, 16);
+    const bead = (c, r) => { const b = new THREE.Mesh(ball, new THREE.MeshStandardMaterial({ color: c, roughness: 0.15, emissive: c, emissiveIntensity: 0.9 })); b.scale.setScalar(r); b.visible = false; scene.add(b); return b; };
+    const bNow = bead(0xffffff, 0.24), bTw = paths.map((q) => bead(q.col, 0.2));
+    let scrubI = -1, picked = -1; const up = new THREE.Vector3(0, 0.22, 0), tV = tpts.map((q) => new THREE.Vector3(...q));
+    ST.scene = {
+      scrub: (i) => {
+        scrubI = i; const inDay = i <= 45; bNow.visible = i >= 0 && inDay; if (bNow.visible) bNow.position.copy(tV[Math.min(i, n0 - 1)]).add(up);
+        paths.forEach((q, k) => { bTw[k].visible = i > 45 && (picked < 0 || picked === k); if (i > 45) bTw[k].position.copy(q.next[Math.min(i - 45, q.next.length - 1)]).add(up); });
+        if (ctx.redraw) ctx.redraw();
+      },
+      pick: (k) => { picked = k; if (ctx.redraw) ctx.redraw(); },
     };
-    ST.scene = { scrub: (i) => { scrubTo(i); if (ctx.redraw) ctx.redraw(); }, pick: (k) => { picked = k; if (ctx.redraw) ctx.redraw(); } };
-
-    const midY = H.clamp(end * YS * 0.5, -3, 3);
+    const grey = new THREE.Color(0x1c222a), dim = paths.map(() => 0);
     return {
-      scene, camera, target: new THREE.Vector3(0.3, midY - 0.4, 0), tags, picks,
-      onPick: (it) => { picked = it ? it.k : -1; ST.chips.forEach((c, i) => c.setAttribute('aria-pressed', String(i === picked))); },
-      fit: (a) => (a < 0.7 ? 2.3 : a < 1.1 ? 1.2 : 0.85),
-      shift: (a) => (a < 0.8 ? 0.2 : 0),
-      update(t) {
-        for (const s of seg) {
-          const k = H.ease(H.clamp((t - s.t0) / (s.t1 - s.t0), 0, 1));
-          s.L.g.setDrawRange(0, Math.floor(s.L.total * k / 6) * 6);
-          s.L.m.opacity = s.L.op * Math.min(1, k * 4);
-        }
-        scrubA = H.clamp(scrubA + (scrubI >= 0 ? 0.15 : -0.08), 0, 1);
-        cur.material.opacity = 0.35 * scrubA;
-        bNow.material.opacity = scrubI >= 0 && scrubI <= 45 ? scrubA : 0;
-        bTw.forEach((b, i) => { b.material.opacity = scrubA * (scrubI >= 0 && (picked < 0 || picked === i) ? 0.95 : 0); });
-        if (picked >= 0) heads.forEach((h, i) => { const dim = i === picked ? 1.25 : 0.18; h.nL.m.opacity = Math.min(1, h.op[0] * dim); h.nG.m.opacity = h.op[1] * dim; h.gL.m.opacity = h.op[2] * dim; });
-        for (const h of heads) {
-          const k = H.clamp((t - h.t0) / (h.t1 - h.t0), 0, 1);
-          const loop = t > h.t1 + 1.5 ? ((t - h.t1 - 1.5) * 0.18) % 1 : null;           // after the reveal, a spark keeps running each path
-          const f = loop == null ? H.ease(k) : loop;
-          h.hd.position.copy(h.curve.getPointAt(Math.min(0.999, f)));
-          h.hd.material.opacity = (loop == null ? (k > 0 && k < 1 ? 1 : k >= 1 ? 0.8 : 0) : 0.55 + 0.45 * Math.sin(f * Math.PI)) * (picked >= 0 && heads.indexOf(h) !== picked ? 0.2 : 1);
-        }
-        pane.material.uniforms.uA.value = H.smooth(2.2, 3.2, t); pane.material.uniforms.uT.value = t;
-        split.material.opacity = H.smooth(2.3, 3.0, t) * (0.75 + 0.25 * Math.sin(t * 2.2));
-        fm.opacity = H.smooth(0.2, 1.4, t);
-        for (const g of tags) g.hide = t < g.at;
+      scene, camera, target: new THREE.Vector3(0.6, end * YS * 0.55 - 0.3, 0), tags, picks, passes: [new Grade({ exposure: 1.0 })],
+      frame: { w: 3.8, h: 4.2 },
+      onPick: (it) => { pick(it ? it.k : -1); },
+      update(t, dt) {
+        mNow.k.uCut.value = H.ease(t / 1.5) * 1.02; mNow.k.uGlow.value = 5 * (1 - H.smooth(1.2, 1.7, t));
+        gate.material.opacity = 0.75 * H.smooth(1.2, 1.7, t);
+        paths.forEach((q, k) => {
+          const f = H.clamp((t - q.t0) / 1.6, 0, 1); q.m.k.uCut.value = H.ease(f) * 1.02 - 0.001; q.m.k.uGlow.value = 5 * (1 - H.smooth(0.75, 1, f));
+          const to = picked >= 0 && picked !== k ? 1 : 0; dim[k] += (to - dim[k]) * (dt ? 1 - Math.exp(-dt * 10) : 1);
+          q.m.color.copy(q.c0).lerp(grey, dim[k] * 0.9); q.m.emissiveIntensity = q.e0 * (1 - dim[k]) + (picked === k ? 0.25 : 0);
+        });
+        mir.sync();
+        for (const g of tags) g.hide = t < g.at || (picked >= 0 && g.k != null && g.k !== picked);
       },
     };
   },

@@ -2,11 +2,11 @@
 <html lang="en" data-theme="kalshi" data-rs="neutral" data-theme-own data-oc data-oc-area="trading">
 <head>
 <meta charset="utf-8">
-<script src="../renaissance/theme.js?v=2"></script><!-- the light / dark switch (one choice for the whole app), before the CSS: no flash -->
+<script src="../renaissance/theme.js?v=3"></script><!-- the light / dark switch (one choice for the whole app), before the CSS: no flash -->
 <style>@view-transition{navigation:auto;types:oly-warp}</style><link rel="stylesheet" href="../olympus/warp.css?v=w5" media="print" onload="this.media='all'"><!-- the world-to-world jump (olympus/warp.js): this page opts in before any style is computed; the arrival sheet never holds the first frame -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kalshi</title>
-<meta name="description" content="The Kalshi bot (paused: ready to go live when you type the phrase): balance, $ won or lost, alerts, open bets, and the paper tests.">
+<meta name="description" content="The Kalshi bot (paper, no money): balance, $ won or lost, alerts, open bets, and the paper tests.">
 <meta name="theme-color" content="#090a0c">
 <link rel="apple-touch-icon" href="../jarvis/apple-touch-icon.png?v=j10">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -25,7 +25,7 @@
 <script>(function () { var d = document.documentElement; d.setAttribute('data-theme', 'kalshi');
   /* inside Jarvis (a frame under its bar) the notch is Jarvis's: no second top inset */
   try { if (window.top !== window) d.classList.add('framed'); } catch (e) { d.classList.add('framed'); } })();</script>
-<link rel="stylesheet" href="kalshi.css?v=k92">
+<link rel="stylesheet" href="kalshi.css?v=k93">
 <link rel="stylesheet" href="../olympus/a11y.css?v=a4"><!-- with a11y.js: in the head so the text never jumps when it arrives (CLS) -->
 <!-- OLYMPUS theme (../olympus/themes.js, key 'olympus.theme', picked on the Gate's Look row or in Jarvis's Look sheet): every colour of
      kalshi.css reads a theme slot with its AGORA colour as the fallback (tools/theme_tokenize.py), on the full 'page' palette since
@@ -48,7 +48,7 @@
   function go() { var T = window.OLYMPUS_THEMES; if (T) T.apply('page', { meta: true }); }
   var s = document.createElement('script'); s.src = '../olympus/themes.js?v=o14'; s.async = true; s.onload = go; document.head.appendChild(s);
 })();</script>
-<link rel="stylesheet" href="../renaissance/chrome.css?v=3"><!-- the new chrome (day-1218-oldlook): top row, tab bar, light mode; the area skin stays last -->
+<link rel="stylesheet" href="../renaissance/chrome.css?v=4"><!-- the new chrome (day-1218-oldlook): top row, tab bar, light mode; the area skin stays last -->
 <link rel="stylesheet" href="../renaissance/skin/neutral.css?v=2"><!-- the Renaissance skin (obsidian) over the shared chrome: no OLYMPUS NIGHT violet -->
 </head>
 <body>
@@ -60,7 +60,6 @@
       <p class="sub" id="k8sub" aria-live="polite">K8 gold &amp; silver bot · <b id="k8sub-m">PAPER</b> · $55, $2.50 a bet</p>
     </div>
   </header>
-  <div data-ox-tick style="height:34px;margin:0 0 12px"></div>
   <!-- K8 status (night-kalshi8 2026-11-20): engine/kalshi_clock.card_k8 rides the PC's card (key kalshi_live, block k8); kalshi.js k8Show.
        Without the PC's numbers it still shows the $55 rule and the next window (computed here from the clock legs). -->
   <!-- K8 TODAY (Olympus 2, the one Kalshi home): everything that matters above the fold at 390 px: LIVE / PAPER + the PC data's age, the next
@@ -71,7 +70,7 @@
     <p class="k8t-n" id="k8top-next" aria-live="off">Next: …</p>
     <ul class="k8t-l" id="k8top-legs"></ul>
     <p class="k8t-p" id="k8top-pnl">Paper $: no settled bets yet</p>
-    <a class="k8t-c" id="k8top-go" href="#kgo">Monday go-live checklist <b id="k8top-gon">…</b></a></section>
+    <a class="k8t-c" id="k8top-go" href="#kgo">What is set up <b id="k8top-gon">…</b></a></section>
   <!-- K8 FX hero (Olympus 2 FX, owner "it needs some 3D, some effects"): the 3 live bets as glowing orbs on a tilted orbit (canvas 2D,
        no WebGL needed), coloured by today's state (won green / lost red / bet in cyan / waiting violet), sparks drifting. Its height is
        kept from the first paint (CLS 0); it starts only after load + idle, after the K8 today card; reduced motion = one still frame. kalshi.js k8Fx -->
@@ -81,12 +80,12 @@
   <section class="note k8d" id="k8d" aria-label="K8 live day"><h2>K8 live day</h2>
     <div class="k8d-cd"><span class="k8d-lab" id="k8d-lab">Next live bet</span><b class="k8d-big" id="k8d-big">…</b><span class="k8d-at" id="k8d-at"></span></div>
     <div id="k8d-x"></div>
-    <div class="k8d-help" id="k8d-help"><p class="k8w-h">If something looks wrong</p><ol>
+    <div class="k8d-help" id="k8d-help"><details class="kh-d"><summary>If something looks wrong: how to switch it off</summary><ol>
       <li><b>Phone:</b> your home-computer link <b>:8444/kalshi-live/</b> &rarr; <b>STOP (off now)</b>. One tap; no new bets.</li>
       <li><b>Phone:</b> the ZEUS Safety page &rarr; <b>PAUSE</b> (no new Kalshi bets until 4 PM ET or RESUME) or <b>KILL</b> (off + the kill switch).</li>
       <li><b>At the computer:</b> double-click <b>tools/bat/KALSHI_STOP.bat</b>, type Y: cancels anything waiting and switches Kalshi off.</li>
       <li><b>Kalshi app:</b> Portfolio &rarr; cancel any open order (an unfilled K8 order dies by itself 40 s after the open).</li></ol>
-      <p class="krw-f">A bet that already filled is held to its result and settles by itself within 15 minutes. To start again: type the phrase on :8444/kalshi-live/.</p></div></section>
+      <p class="krw-f">A bet that already filled is held to its result and settles by itself within 15 minutes.</p></details></div></section>
   <section class="note k8s" id="k8s" aria-label="K8 status"><h2>K8 status <b class="k8s-m" id="k8s-m">PAPER</b></h2>
     <dl class="krw-g" id="k8s-g"><div><dt>Bankroll</dt><dd>$55.00</dd></div><div><dt>A bet</dt><dd>$2.50</dd></div><div><dt>Today</dt><dd>no bets yet</dd></div><div><dt>Next window</dt><dd id="k8s-cd">…</dd></div></dl>
     <div id="k8s-w" class="k8w-box" aria-label="Today's K8 windows"></div>
@@ -94,7 +93,7 @@
     <div id="k8s-y"></div></section>
   <!-- Monday go-live checklist (day-kalshi, Olympus 2): ticks itself from the PC's card where it can (key on the PC, LIVE, $2.50, alerts,
        the loop running); the rest the owner ticks (kept on this phone only). kalshi.js kgo. -->
-  <section class="note kgo" id="kgo" aria-labelledby="kgo-h"><h2 id="kgo-h">Monday go-live checklist <b class="kgo-n" id="kgo-n" aria-live="polite"></b></h2>
+  <section class="note kgo" id="kgo" aria-labelledby="kgo-h"><h2 id="kgo-h">What is set up <b class="kgo-n" id="kgo-n" aria-live="polite"></b></h2>
     <ul class="kgo-l" id="kgo-l"></ul>
     <p class="krw-f" id="kgo-f">Ticks with "from your PC" come from the PC's last report; the others you tick yourself (saved on this phone only).</p>
     <button type="button" class="kgo-r" id="kgo-reset">Untick mine</button></section>
@@ -103,11 +102,11 @@
   <!-- the live line (night-klive 2026-11-19): engine/kalshi_live.py, OFF until the owner types the phrase at the PC (tools/bat/KALSHI_LIVE.bat); its <=200-byte
        card (key kalshi_live, the PC's ntfy ext post) turns this into LIVE / PAUSED from the phone / STOPPED with today's $ (kalshi.js klShow) -->
   <div class="note" id="kpaused" role="note" style="border-color: rgba(var(--warn-rgb), .5)"><p><b style="color: var(--warn)" id="kpaused-h">Kalshi: PAUSED</b> for real money. Paper tests running: <span id="kpaused-rw">rewards (no numbers yet)</span>, <span id="kpaused-k1">K1 rules (not running yet)</span>. <span id="kpaused-risk">$0 at risk.</span></p>
-    <p id="kpaused-live"><b>K8, the gold and silver clock bot · PAPER:</b> the PC records every window with no money. Live only when you type the phrase on the PC's private page (your PC link :8444/kalshi-live/). Small limits, checked before every order; it switches itself off after any stop.</p></div>
+    <p id="kpaused-live"><b>K8, the gold and silver clock bot · PAPER:</b> the PC records every window with no money. No real bets. Small limits, checked before every order; it switches itself off after any stop.</p></div>
   <section class="note krw" id="krw" aria-label="Rewards test (paper)" hidden></section>
   <section class="note krw" id="kk1" aria-label="K1 rules test (paper)"><p><b>K1 rules test (paper)</b> No numbers yet. It was meant to run on the Kalshi server, but nothing there reaches this page. It now starts on the PC with the next update, and its numbers will show here. $0 at risk.</p></section>
   <section class="note khub" id="khub" aria-label="Kalshi home">
-    <h2>What we tested and why it's paused</h2>
+    <details class="kh-d"><summary>What we tested and why it's paused</summary>
     <ul class="kh-l">
       <li><a href="../clio/?q=kalshi%20edge%20v2">The bot's own 1,836 bets</a> <span>+$10 before fees, about −$63 after: the fee eats it. <i>Loses</i></span></li>
       <li><a href="../clio/?q=calibration%20base%20rate">A: odds vs how often things happen</a> <span><i>No edge</i></span></li>
@@ -119,25 +118,25 @@
       <li><a href="../clio/?q=team%20k5">K5: late favourites on public-number markets</a> <span>about +$3 a month. <i>Too weak</i></span></li>
       <li><a href="../clio/?q=liquidity%20rewards">Rewards (paid to rest orders)</a> <span>30-day replay +$0.33 / −$0.22 a day per $100. <i>Paper test</i></span></li>
     </ul>
-    <h2>Other Kalshi apps</h2>
+    </details><h2>Other Kalshi apps</h2>
     <ul class="kh-a">
       <li><a href="../kalshicity/">Kalshi City</a> <span>The bot's past bets as a city: which edges made or lost $.</span></li>
       <li><a href="../dionysus/">Kalshi desk</a> <span>Balance, results, guard, what-if of past bets.</span></li>
       <li><a href="../sibyl/">Prediction-market picks</a> <span>Today's odds ranked by edge after fees, paper stakes only.</span></li>
     </ul>
-    <h2>What would turn it back on</h2>
+    <details class="kh-d"><summary>What would turn it back on</summary>
     <ul class="kh-b">
       <li>A paper test with 100+ settled bets over 4+ weeks and 20+ days.</li>
       <li>Net $ positive after fees, at the price it would really pay, and its 95% range above $0.</li>
       <li>Rewards: net positive in both halves of the paper run (the program ends Jan 1, 2027).</li>
       <li>Then $3 a bet for 2 weeks before any size change. You decide; Claude never bets.</li>
-    </ul>
+    </ul></details>
   </section>
   <section class="note k8top" id="kcloud" aria-labelledby="kcloud-h" hidden>
     <div class="k8t-r"><h2 id="kcloud-h">K8 cloud paper</h2><b class="k8t-m">NO PC</b><span class="k8t-age" id="kcloud-age">…</span></div>
     <p class="k8t-n" id="kcloud-sum">…</p>
     <ul class="k8t-l" id="kcloud-l"></ul>
-    <p class="krw-f">Runs every weekday from a Claude cloud session: Kalshi's public prices, no key, no orders, $0 at risk. Real money stays on the PC with your phrase.</p></section>
+    <p class="krw-f">Runs every weekday from a Claude cloud session: Kalshi's public prices, no key, no orders, $0 at risk.</p></section>
   <div class="oldhead" id="oldhead"><div class="top-t"><h2>Old crypto bot <span>(retired 2026-11-19, history)</span></h2>
       <p class="sub" id="sub" aria-live="polite">Loading…</p>
     </div>
@@ -153,16 +152,16 @@
   <p class="foot" id="foot"></p>
 </main>
 <script src="../olympus/perf.js?v=p3"></script><script src="../olympus/quiet-net.js?v=q9" data-fresh="site:kalshi.json"></script>
-<script src="../olympus/gate-nav.js?v=g31" defer></script><!-- the way back to the Gate + Go to (olympus/gate-nav.js) -->
+<script src="../olympus/gate-nav.js?v=g32" defer></script><!-- the way back to the Gate + Go to (olympus/gate-nav.js) -->
 <script src="../olympus/intro-app.js?v=i17" data-app="kalshi" data-name="Kalshi" data-glyph="K" data-color="#8fa07a" defer></script><!-- the app intro without the kit (olympus/intro-app.js) -->
 <!-- defer (night-bugsweep 2026-11-19): the page's own scripts run after the document is parsed, in this order, before DOMContentLoaded; they no
      longer hold the first paint (the phone budget: 300 kB / 9 render-blocking files; kalshi.js alone is 190 kB) -->
 <script src="kfx.js?v=k26" defer></script>
-<script src="kalshi.js?v=k92" defer></script>
+<script src="kalshi.js?v=k93" defer></script>
 <script src="kcloud.js?v=1" defer></script>
 <script src="../olympus/a11y.js" defer></script>
-<script>addEventListener('load', function () { setTimeout(function () { var b = '../', d = document, l = d.createElement('link'); l.rel = 'stylesheet'; l.href = b + 'olympus/stage3d.css?v=3'; d.head.appendChild(l);   /* night-dash3dA: the K8 orb in real 3D, after the page (olympus/stage3d.js) */ var a = d.createElement('script'); a.src = b + 'olympus/stage3d.js?v=p1'; a.onload = function () { var s = d.createElement('script'); s.src = b + 'kalshi/k8orb3d.js?v=3'; d.body.appendChild(s); }; d.body.appendChild(a); }, 500); });</script>
-<script>addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.src='../olympus/motion3d.js?v=4';s.dataset.page='kalshi';document.body.appendChild(s)},400)})</script><!-- olyfx -->
-<script src="../renaissance/chrome.js?v=4" defer></script><!-- the new chrome: "‹ area" + the light / dark button, the tab bar (no old dock / pill / seal / Go to) -->
+<script>addEventListener('load', function () { setTimeout(function () { var b = '../', d = document, l = d.createElement('link'); l.rel = 'stylesheet'; l.href = b + 'olympus/stage3d.css?v=3'; d.head.appendChild(l);   /* night-dash3dA: the K8 orb in real 3D, after the page (olympus/stage3d.js) */ var a = d.createElement('script'); a.src = b + 'olympus/stage3d.js?v=p1'; a.onload = function () { var s = d.createElement('script'); s.src = b + 'kalshi/k8orb3d.js?v=4'; d.body.appendChild(s); }; d.body.appendChild(a); }, 500); });</script>
+<script>addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.src='../olympus/motion3d.js?v=5';s.dataset.page='kalshi';document.body.appendChild(s)},400)})</script><!-- olyfx -->
+<script src="../renaissance/chrome.js?v=5" defer></script><!-- the new chrome: "‹ area" + the light / dark button, the tab bar (no old dock / pill / seal / Go to) -->
 </body>
 </html>

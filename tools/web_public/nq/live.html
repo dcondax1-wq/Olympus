@@ -1,8 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme-own data-oc data-oc-area="trading">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="../renaissance/theme.js?v=3"></script><!-- light / dark + the frame before the first paint (t-feel 12-25) -->
 <title>NQ Live trades</title>
 <meta name="description" content="Live trades and where we're at: each account (armed, today's $, balance, room, to pass / payout), the open trade with live $ and R on a mini chart, each bot's setup step, today's trades and this week / month.">
 <meta name="theme-color" content="#0f1012">
@@ -15,12 +16,13 @@
 <!-- day-livedash 2026-11-26 (owner: "I want to see live trades on the dashboard, where we're at"): ONE live screen, phone first, OLYMPUS NIGHT.
      Read only: ../home.json, ../business/accounts.json, ../business/payday.json, the PC's public status post (../pc_feed.js) and its chart post
      (nqbars.js), polled every 20 s while on screen. livecore.js = the pure rules (node-tested), live.js = the page. Text only through textContent. -->
-<link rel="stylesheet" href="live.css?v=8">
+<link rel="stylesheet" href="live.css?v=9">
 <script src="../olympus/perf.js?v=p3"></script><script src="../pc_feed.js?v=n15"></script><script src="nqfeed.js?v=3"></script>
-<script src="../olympus/gate-nav.js?v=g31" defer></script><!-- olyorg: the way home (Home > group > page) + Go to; framed copies stay bare; no data-app: not the NQ app itself, so no "Main copy" chip -->
+<script src="../olympus/gate-nav.js?v=g32" defer></script><!-- olyorg: the way home (Home > group > page) + Go to; framed copies stay bare; no data-app: not the NQ app itself, so no "Main copy" chip -->
 <!-- NQ Summit look (day-skin-trading 2026-12-15): the Summit skin, last, so this page matches the Trading tab (no outside address:
      Inter where the phone has it, else the system sans) -->
 <link rel="stylesheet" href="summit.css">
+<link rel="stylesheet" href="../renaissance/chrome.css?v=4">
 </head>
 <body>
 <main id="app" data-trade="0">
@@ -59,17 +61,14 @@
 
   <section aria-labelledby="acctH">
     <h2 class="lv-h2" id="acctH">Accounts <small id="acctSum"></small></h2>
+    <p class="lv-note" id="acctLast" hidden></p>
     <div class="lv-accts" id="accts"></div>
   </section>
 
-  <!-- polish 2026-12-10: the trade and the accounts come first; the activity strip, heartbeat and session clock sit below them -->
-  <div data-ox-tick style="height:34px;margin:0 0 12px"></div>
-  <div data-ox-ekg role="img" style="height:64px;margin:0 0 12px"></div>
-  <div data-ox-clock role="img" style="height:150px;margin:0 0 12px"></div>
-
   <section class="lv-card" aria-labelledby="setupH">
-    <div class="lv-trow"><h2 id="setupH">Setup progress</h2><span class="lv-chip" id="setupSrc"></span></div>
+    <div class="lv-trow"><h2 id="setupH">Where each bot stands</h2><span class="lv-chip" id="setupSrc"></span></div>
     <div id="setups"></div>
+    <a class="lv-door" href="../renaissance/bots.html">See every check, step by step</a>
   </section>
 
   <section class="lv-card" aria-labelledby="todayH">
@@ -81,20 +80,29 @@
     <p class="lv-note" id="perNote"></p>
   </section>
 
+  <details class="lv-fold"><summary>Trade journal and results</summary>
   <section class="lv-card lv-journal" aria-labelledby="jrH">
     <div class="lv-trow"><h2 id="jrH">Trade journal</h2><span class="lv-chip" id="jrCount"></span></div>
     <div class="lv-streak" id="streak" aria-live="polite"></div>
     <ol class="lv-jr" id="jr"></ol>
     <p class="lv-note" id="jrNote"></p>
-  </section>
+  </section></details>
+
+  <details class="lv-fold" id="pcFold"><summary>The PC's log, heartbeat and session clock</summary>
+  <div data-ox-tick style="height:34px;margin:0 0 12px"></div>
+  <div id="ekgBox"><div data-ox-ekg role="img" style="height:64px;margin:0 0 12px"></div></div><!-- hidden on a planned PC-off day: no flat red line for a rest -->
+  <div data-ox-clock role="img" style="height:150px;margin:0 0 12px"></div></details>
 
   <footer class="lv-foot">
     <p>Asks your PC's public report every 22 seconds while this screen is open; the PC posts every few minutes (a trade at once), so each block shows its own age. Live $ and R use the newest NQ price in the report (MNQ: $2 a point a micro). Read only: this screen never places, arms or changes anything.</p>
     <p><a href="accounts.html">Every account in detail</a> · <a href="brain.html">The bots' brains</a> · <a href="./">NQ dashboard</a></p>
   </footer>
 </main>
+<script>document.querySelectorAll('details').forEach(function(x){x.addEventListener('toggle',function(){if(x.open)dispatchEvent(new Event('resize'))})})</script><!-- the kit's canvases measure themselves again when their fold opens -->
+<script defer src="../renaissance/hqcore.js"></script>
+<script defer src="marketday.js?v=1"></script>
 <script type="module" src="live.js?v=12e7"></script>
 <script src="nqnav.js?v=7e6" defer></script>
-<script>addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.src='../olympus/motion3d.js?v=4';s.dataset.page='nq-live';document.body.appendChild(s)},400)})</script><!-- olyfx -->
+<script>addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.src='../olympus/motion3d.js?v=5';s.dataset.page='nq-live';document.body.appendChild(s)},400)})</script><!-- olyfx -->
 </body>
 </html>

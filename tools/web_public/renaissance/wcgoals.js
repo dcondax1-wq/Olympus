@@ -5,13 +5,13 @@
  * Built only on his own goal tree (vision -> day) and projects in plangoal.js / plancore.js: same data, nothing invented, nothing lost. */
 import * as C from './plancore.js?v=6';
 import * as W from './wccore.js?v=1';
-import { A, h, now, sheet, closeSheet, closeAll, commit, snap, toast, quickAdd, openTask, toggleDone, field } from './planui.js?v=7';
-import { openGoal, openProject, gctx, renderGoals as goalTree, renderProjects as projectList } from './plangoal.js?v=7';
-import { wico, head, panel, check, wbar, chip, meta, wbtn, empty, tabs, page, exec, execCommit, go, TAP } from './wctasks.js?v=5';
+import { A, h, now, sheet, closeSheet, closeAll, commit, snap, toast, quickAdd, openTask, toggleDone, field } from './planui.js?v=8';
+import { openGoal, openProject, gctx, renderGoals as goalTree, renderProjects as projectList } from './plangoal.js?v=8';
+import { wico, head, panel, check, wbar, chip, meta, wbtn, empty, tabs, page, exec, execCommit, go, TAP } from './wctasks.js?v=6';
 
 const LV = (id) => (C.LEVELS.find((l) => l[0] === id) || [, ''])[1];
 const TABS = [['overview', 'Overview'], ['projects', 'Projects'], ['goals', 'Goals'], ['roadmap', 'Roadmap'], ['archive', 'Archive']];
-let tab = 'overview';
+let moreOpen = false, tab = 'overview';
 
 /* ------------------------------------------------------------------ the item behind the overview (a goal or a project), in one shape */
 function linkedTasks(kind, item) {
@@ -140,7 +140,7 @@ function actionsPanel(v, today) {
     }
     p.appendChild(empty(null, 'No next action yet.', ['Add next action', () => addAction(v)])); return p;
   }
-  p.appendChild(h('ul', { class: 'wc-list' }, shown.map((t) => h('li', { class: 'wc-row wd-act' + (t.done ? ' done' : '') },
+  p.appendChild(h('ul', { class: 'wc-list' }, shown.map((t) => h('li', { class: 'wc-row wd-act' + (t.done ? ' done' : ''), 'data-id': t.id },
     check(t.done, (t.done ? 'Mark not done: ' : 'Done: ') + t.text, () => toggleDone(t.id)),
     h('button', { type: 'button', class: 'main', onclick: () => openTask(t.id) }, h('span', { class: 't', text: t.text }),
       t.due ? meta('Due: ' + W.wmd(t.due) + (C.isOverdue(t, today) ? ' · overdue' : ''), C.isOverdue(t, today) ? 'late' : '') : meta(t.status === 'waiting' ? 'Waiting' + (t.waitFor ? ' on ' + t.waitFor : '') : 'No due date'))))));
@@ -196,8 +196,13 @@ function overview(box, T) {
   }
   const v = view(m.kind, m.item, T.day);
   box.appendChild(mainCard(v, T.day));
-  box.appendChild(h('div', { class: 'wc-grid2 wd-g2' }, milestonesPanel(v, T.day), h('div', { class: 'wc-col' }, actionsPanel(v, T.day), deadlinesPanel(v, T.day))));
-  box.appendChild(h('div', { class: 'wc-grid2 wd-g2 wd-g2b' }, roadmapPanel(v, T.day), alignPanel(v, T.day)));
+  box.appendChild(h('div', { class: 'wc-grid2 wd-g2' }, actionsPanel(v, T.day), milestonesPanel(v, T.day)));
+  /* what to do next first; the dates, the roadmap and the blockers of the same goal fold under one line */
+  const D = W.deadlines(v.item, v.tasks, T.day, 4), d = h('details', { class: 'wc-fold wd-more', open: moreOpen || null },
+    h('summary', {}, wico('nodes'), h('span', { class: 'ft' }, h('b', { text: 'Dates, roadmap and blockers' }), h('span', { text: D.length ? `Next: ${D[0].text}, ${near(D[0].due, T.day)}` : 'No dates yet' })), wico('chev-d', 'chev')),
+    h('div', { class: 'wc-fold-b' }, deadlinesPanel(v, T.day), roadmapPanel(v, T.day), alignPanel(v, T.day)));
+  d.addEventListener('toggle', () => { moreOpen = d.open; });
+  box.appendChild(d);
 }
 
 /* ------------------------------------------------------------------ Roadmap: every dated step of every live goal and project, by month */

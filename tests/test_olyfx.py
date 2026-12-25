@@ -34,10 +34,10 @@ sys.path.insert(0, ROOT)
 WEB = os.path.join(ROOT, "tools", "web_public")
 OLY = os.path.join(WEB, "olympus")
 RESULTS = []
-PAGES = {"nq/live.html": "nq-live", "nq/accounts.html": "nq-accounts", "nq/orderflow.html": "nq-flow", "nq/brains.html": "nq-brains",
+PAGES = {"nq/live.html": "nq-live", "nq/orderflow.html": "nq-flow", "nq/brains.html": "nq-brains",
          "nq/brain.html": "nq-brain", "nq/pchealth.html": "nq-pc", "nq/market.html": "nq-market", "business/mffu.html": "mffu",
          "jarvis/index.html": "jarvis", "kalshi/index.html": "kalshi", "atlas/index.html": "atlas", "cities/index.html": "cities",
-         "brain/index.html": "brain", "settings/index.html": "settings", "nq/index.html": "nq-home"}
+         "brain/index.html": "brain", "settings/index.html": "settings"}   # 12-25 (team wave): nq/index.html keeps ONE effect, the cinema; no motion3d there
 
 
 def check(name, cond, info=""):
@@ -86,11 +86,12 @@ class _Quiet(http.server.SimpleHTTPRequestHandler):
         pass
 
 
+# t-bots 12-25: on Live and Brains the log sits in a fold, closed by default (innerText is empty there): its textContent is read, same lines asked
 READ = """() => { const q = (s) => [...document.querySelectorAll(s)], O = window.OlyM3;
   const anims = document.getAnimations ? document.getAnimations().filter((a) => { const t = a.effect && a.effect.target; return t && ((t.className && String(t.className.baseVal != null ? t.className.baseVal : t.className).match(/(^|\\s)ox-/)) || (t.closest && t.closest('.ox-tick,.ox-card,.ox-fill,.ox-live,.ox-chart'))) && a.playState === 'running'; }).length : -1;
   return { kit: !!O, tier: O && O.tier(), st: O && O.stats(), off: document.documentElement.classList.contains('ox-off'),
     nums: q('.ox-cnt').map((e) => [e.textContent, e.getAttribute('data-ox-show'), e.getAttribute('data-ox-done'), e.getAttribute('data-ox-to')]),
-    tick: (document.querySelector('[data-ox-tick]') || {}).innerText || '', ekg: (document.querySelector('.ox-eklab') || {}).textContent || '',
+    tick: ((e) => (e ? e.innerText || e.textContent : ''))(document.querySelector('[data-ox-tick]')), ekg: (document.querySelector('.ox-eklab') || {}).textContent || '',
     clock: (document.querySelector('.ox-cklab') || {}).textContent || '', brain: (document.querySelector('.ox-brain') || { getAttribute: () => null }).getAttribute('data-state'),
     brcap: (document.querySelector('.ox-brcap') || {}).textContent || '', amb: q('.ox-amb').length, burst: q('.ox-burst,.ox-btag').length,
     anims, side: document.documentElement.scrollWidth - document.documentElement.clientWidth }; }"""
@@ -99,6 +100,13 @@ READ = """() => { const q = (s) => [...document.querySelectorAll(s)], O = window
 def num_of(txt):
     m = re.search(r"[+\-−]?\$(\d{1,3}(?:,\d{3})+|\d+)(\.\d+)?", txt) or re.search(r"(\d{1,3}(?:,\d{3})+|\d+)(\.\d+)?", txt)
     return float(m.group(1).replace(",", "") + (m.group(2) or "")) if m else None
+
+
+# t-accounts 12-25: Accounts shows the real gauges (nq/accounts_gauge.js) in place of the kit's vault dials and system log, so the page no longer
+# loads the kit; its two boxes and the script are put back here only, to keep testing the kit on that page's own markup.
+KIT_ON_ACCOUNTS = """() => { if (window.OlyM3 || document.querySelector('[data-ox-vault]')) return; const m = document.querySelector('main') || document.body;
+      for (const k of ['data-ox-tick', 'data-ox-vault']) { const d = document.createElement('div'); d.setAttribute(k, ''); d.style.cssText = 'height:112px;margin:0 0 12px'; m.prepend(d); }
+      const s = document.createElement('script'); s.src = '../olympus/motion3d.js?v=5'; s.dataset.page = 'nq-accounts'; document.body.appendChild(s); }"""
 
 
 def browser():
@@ -128,8 +136,13 @@ def browser():
         errs = []
         pg.on("pageerror", lambda e, errs=errs: errs.append(str(e)[:200]))
         pg.route("**/ntfy.sh/**", lambda route: route.abort())
+        if not fix:   # no PC numbers at all: not the last real report either (board/board.json, t-accounts 12-25)
+            pg.route("**/board/board.json*", lambda route: route.abort())
         pg.goto(base + page + ("" if (reduced or perf) else "?oly-tier=full"), wait_until="load", timeout=40000)   # a loaded test machine must not drop OlyPerf to lite
-        pg.wait_for_function("() => window.OlyM3", timeout=20000)
+        if page == "nq/accounts.html":
+            pg.evaluate(KIT_ON_ACCOUNTS)
+        # the NQ desk no longer loads this kit (t-trading 12-25: one effect on that page, half the freeze); its check below reads the cinema only
+        pg.wait_for_function("() => document.querySelector('.cine-tag')" if page == "nq/index.html" else "() => window.OlyM3", timeout=20000)
         pg.wait_for_timeout(wait)
         o = pg.evaluate(READ)
         if act:
@@ -195,7 +208,7 @@ def browser():
             pg = ctx.new_page(); pg.route("**/ntfy.sh/**", lambda route: route.abort())
             seen = []
             for i in range(2):
-                pg.goto(base + "nq/accounts.html?oly-tier=full", wait_until="load"); pg.wait_for_function("() => window.OlyM3", timeout=20000)
+                pg.goto(base + "nq/accounts.html?oly-tier=full", wait_until="load"); pg.evaluate(KIT_ON_ACCOUNTS); pg.wait_for_function("() => window.OlyM3", timeout=20000)
                 if i == 0:   # wait for the burst itself (a loaded machine is slow), not a fixed time
                     try:
                         pg.wait_for_function("() => document.querySelector('.ox-btag')", timeout=8000)
@@ -223,8 +236,10 @@ def browser():
             gl = run(br, "nq/market.html", wait=300, act=lambda pg: pg.evaluate("""async () => {
                 const w = (ms) => new Promise((r) => setTimeout(r, ms)); for (let i = 0; i < 200 && !(window.OlyM3 && document.querySelector('.ox-globe')); i++) await w(50);
                 const g = document.querySelector('.ox-globe');   // the first read turns it 3 s, then it holds still
+                // 12-25: the globe now sits low on the page: bring it into view for 'on', then leave to the page top for 'off'
+                g.scrollIntoView({ block: 'center', behavior: 'instant' }); await w(150);
                 const a = OlyM3.stats().hostFrames; await w(1200); const on = OlyM3.stats().hostFrames - a;
-                window.scrollTo(0, document.scrollingElement.scrollHeight); await w(700); const b = OlyM3.stats().hostFrames; await w(1500);
+                window.scrollTo({ top: 0, behavior: 'instant' }); await w(700); const b = OlyM3.stats().hostFrames; await w(1500);
                 return { on, off: OlyM3.stats().hostFrames - b, read: g && g.getAttribute('data-state'), inview: g && g.classList.contains('ox-in') }; }"""))["act"]
             check("b. lag: the market globe turns on screen right after its read, no frame once it is off screen", gl["off"] == 0 and (gl["on"] >= 3 or gl["read"] != "live") and not gl["inview"], gl)
             ho = run(br, "nq/live.html", wait=1500, act=lambda pg: pg.evaluate("""async () => {

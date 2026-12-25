@@ -1,18 +1,13 @@
-/* LIGHT / DARK SWITCH (owner 2026-12-17: "top corner we have a button to change to light / dark mode on each page").
- * ONE choice for the whole app: localStorage 'ren.theme' = 'light' | 'dark'. Until the owner taps, each page keeps its own
- * default: <html data-theme-default="light"> (planner, agency), else dark. Loaded in <head> WITHOUT defer, before the
- * stylesheets, so the first paint is already right (no flash). Sets <html data-theme> + data-scheme + color-scheme; the theme
- * files style :root[data-theme="light"] / :root[data-theme="dark"]. A page that owns data-theme for something else (JARVIS:
- * "agora") marks <html data-theme-own> and styles :root[data-scheme="light"] instead.
- * The button: 44 x 44, sun in dark mode (tap = light), moon in light mode (tap = dark), aria-label says what a tap does.
- * It goes into the page's [data-theme-slot] (its header, top right) or, with no slot, floats top right under the safe area.
- * Pages can colour it with --thm-ink / --thm-line / --thm-bg. Other open pages follow at once (storage event); framed
- * pages (intros, the data room) get ?theme= from their parent instead and show no button. window.OlyTheme = {get, set,
- * toggle}. Never throws: with storage blocked the switch still works for the page you are on. */
+/* LIGHT / DARK SWITCH (owner 2026-12-17). ONE choice for the whole app: localStorage 'ren.theme'; until he taps, the page's own default
+ * (<html data-theme-default="light">, else dark). In <head>, NOT deferred, before the stylesheets: no flash. Sets data-theme + data-scheme +
+ * color-scheme; a page that owns data-theme marks <html data-theme-own> and styles data-scheme. The 44 px button goes into
+ * [data-theme-slot], else floats top right (--thm-ink / --thm-line / --thm-bg). Framed pages take ?theme= and show no button.
+ * window.OlyTheme = {get, set, toggle}. Never throws; storage blocked: this page still switches. */
 (function () {
   'use strict';
   var K = 'ren.theme', d = document.documentElement, W = window;
   var framed = false; try { framed = W.top !== W; } catch (e) { framed = true; }
+  if (framed) document.documentElement.setAttribute('data-oc-framed', '');   // inside JARVIS / a hub: chrome.css leaves no room for a tab bar (chrome.js may not load there)
   function stored() { try { var v = W.localStorage.getItem(K); return v === 'light' || v === 'dark' ? v : null; } catch (e) { return null; } }
   function fromUrl() { var m = /[?&]theme=(light|dark)(&|$)/.exec(location.search); return m ? m[1] : null; }
   function dflt() { return d.getAttribute('data-theme-default') === 'light' ? 'light' : 'dark'; }
@@ -25,17 +20,21 @@
       if (!m || !b) return;
       var c = getComputedStyle(b).backgroundColor;
       if (!c || c === 'transparent' || /rgba\(.*,\s*0\)$/.test(c)) c = d.getAttribute('data-scheme') === 'light' ? '#FFFFFF' : '#000000';
-      if (d.classList.contains('forge-on')) c = '#000000';   // the app-open film (forge.js) is black: so are the phone's bars around it (owner 12-18 PM: no white bars)
-      var x = /rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)/.exec(c);   // as #RRGGBB, the way the pages write it (#FAFAFA, #000000)
+      if (d.classList.contains('forge-on')) c = '#000000';   // the app-open film is black, so are the bars around it
+      var x = /rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)/.exec(c);   // as #RRGGBB
       if (x) c = '#' + [x[1], x[2], x[3]].map(function (v) { return ('0' + (+v).toString(16)).slice(-2); }).join('').toUpperCase();
       m.setAttribute('content', c);
     } catch (e) { /* */ }
   }
+  var still = 0;
   function apply(t) {
-    if (!d.hasAttribute('data-theme-own')) d.setAttribute('data-theme', t);   // JARVIS keeps its own data-theme ("agora"): it reads data-scheme
+    if (d.getAttribute('data-scheme') !== t && document.body) {   // every colour in one frame
+      d.classList.add('thm-now'); clearTimeout(still); still = setTimeout(function () { d.classList.remove('thm-now'); }, 90);
+    }
+    if (!d.hasAttribute('data-theme-own')) d.setAttribute('data-theme', t);   // JARVIS keeps its own data-theme
     d.setAttribute('data-scheme', t);
     d.style.colorScheme = t;
-    if (document.body) { paintMeta(); setTimeout(paintMeta, 60); setTimeout(paintMeta, 480); }   // again once the page's colour transition (even the 1 ms reduced-motion one) is over
+    if (document.body) { paintMeta(); setTimeout(paintMeta, 60); setTimeout(paintMeta, 480); }   // again after the page's colour transition
     var b = document.getElementById('thm-btn');
     if (b) label(b, t);
   }
@@ -49,12 +48,12 @@
     if (!reduce && document.startViewTransition) {
       try { d.classList.add('thm-vt'); var vt = document.startViewTransition(function () { apply(t); });
         var off = function () { d.classList.remove('thm-vt'); }; vt.finished.then(off, off);
-        if (vt.ready) vt.ready.catch(function () { /* skipped: a newer animation took over, the switch itself still happened */ }); return; } catch (e) { d.classList.remove('thm-vt'); }
+        if (vt.ready) vt.ready.catch(function () { /* skipped */ }); return; } catch (e) { d.classList.remove('thm-vt'); }
     }
     apply(t);
   }
   function toggle() { set(d.getAttribute('data-scheme') === 'light' ? 'dark' : 'light'); }
-  W.OlyTheme = { get: function () { return d.getAttribute('data-scheme') || get(); }, set: set, toggle: toggle, paint: paintMeta };   /* paint: the bar colour again (forge.js, after its film) */
+  W.OlyTheme = { get: function () { return d.getAttribute('data-scheme') || get(); }, set: set, toggle: toggle, paint: paintMeta };   /* paint: for forge.js */
 
   W.addEventListener('storage', function (e) { if (e.key === K) apply(get()); });
   W.addEventListener('pageshow', function () { apply(get()); });   // back/forward cache: catch up with a switch made elsewhere
@@ -82,9 +81,7 @@
     + '.thm-slot{display:inline-flex;align-items:center}'
     + 'html.thm-vt::view-transition-old(root),html.thm-vt::view-transition-new(root){animation-duration:.22s;animation-timing-function:ease-out}'
     + '@media print{.thm-btn{display:none}}'
-    /* Home Screen app: the status bar is "black-translucent" (white clock and battery over the page). On a light page they would vanish,
-       so a strip in the page's ink sits under them (only in the installed app, only in light mode). Never over a full-screen intro (Home's
-       film html.forge-on, a dashboard's html.oly-intro-on): it was the white bar across the top of the black film (owner 12-18 PM) */
+    /* Home Screen app, light: an ink strip under the white clock and battery; never over a black film (forge-on, oly-intro-on) */
     + '@media (display-mode:standalone){html[data-scheme="light"]:not(.forge-on):not(.oly-intro-on)::after{content:"";position:fixed;z-index:2147483000;top:0;left:0;right:0;'
     + 'height:env(safe-area-inset-top,0px);background:var(--thm-sb,#111114);pointer-events:none}}';
 
@@ -100,4 +97,82 @@
     if (slot) slot.appendChild(b); else { b.classList.add('thm-float'); document.body.appendChild(b); }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
+})();
+
+/* GETTING AROUND (t-feel 12-25): only what must run before the first paint; the full note and the rest: feel.js. Test: test_feel. */
+(function () {
+  'use strict';
+  var W = window, D = document, H = D.documentElement, L = location;
+  if (W.OlyTravel) return;
+  try { if (W.top !== W) return; } catch (e) { return; }
+  function get(k) { try { return JSON.parse(W.sessionStorage.getItem(k) || 'null'); } catch (e) { return null; } }
+  function norm(p) { return String(p || '').replace(/\/index\.html$/, '/'); }
+  var HERE = norm(L.pathname), bot = navigator.webdriver === true;
+
+  /* how this page was reached */
+  var nt = ''; try { nt = (performance.getEntriesByType('navigation')[0] || {}).type || ''; } catch (e) { /* no timing API */ }
+  function forward() {   // Safari 26+, Chrome
+    try { var a = W.navigation && W.navigation.activation; return !!(a && a.navigationType === 'traverse' && a.from && a.entry && a.from.index < a.entry.index); } catch (e) { return false; }
+  }
+  function reached(traverse) {
+    var g = get('oly.go'); try { W.sessionStorage.removeItem('oly.go'); } catch (e) { /* */ }
+    var fresh = g && Date.now() - g.t < 9000;
+    if (fresh && g.k === 'none') return 'none';
+    if (traverse) return forward() ? 'push' : 'pop';
+    return fresh && g.to === HERE ? g.k : nt === 'reload' ? 'none' : 'fade';
+  }
+  var api = W.OlyTravel = { kind: reached(nt === 'back_forward'), nt: nt, forward: forward, norm: norm, trail: function () { return null; } };
+
+  /* ---- the slide */
+  var EASE = 'cubic-bezier(.32,.72,0,1) ', A = ':root:active-view-transition-type(', O = ')::view-transition-old(root)', N = ')::view-transition-new(root)';
+  var calm = false; try { calm = W.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { /* */ }
+  var css = '@view-transition{navigation:auto}'
+    + 'html{-webkit-tap-highlight-color:transparent}'
+    + 'html.thm-now,html.thm-now *,html.thm-now *::before,html.thm-now *::after{transition:none!important}'
+    + '::view-transition{pointer-events:none}'
+    + '::view-transition-group(rn-tabbar){animation-duration:0s;z-index:2}'
+    // a page shown as its negative (chrome.css): the held bar's picture is taken without that filter
+    + ':root[data-oc]:not([data-oc-native]):is(:not([data-oc-base="light"])[data-scheme="light"],[data-oc-base="light"][data-scheme="dark"])::view-transition-new(rn-tabbar){filter:invert(1) hue-rotate(180deg)}';
+  if (!calm) {
+    var Z = 'both;mix-blend-mode:normal', P = A + 'oly-push', B = A + 'oly-pop', F = '{from{transform:translate3d(', G = '{to{transform:translate3d(', U = '-26%,0,0);opacity:.55}}';
+    css += A + 'oly-push,oly-pop)::view-transition{background:#000}:root[data-scheme="light"]:active-view-transition-type(oly-push,oly-pop)::view-transition{background:#c9ccd3}'
+      + P + O + '{animation:oly-uo .32s ' + EASE + Z + '}' + P + N + '{animation:oly-oi .32s ' + EASE + Z + '}'
+      + B + O + '{animation:oly-oo .28s ' + EASE + Z + ';z-index:1}' + B + N + '{animation:oly-ui .28s ' + EASE + Z + '}'
+      + '@keyframes oly-oi' + F + '100%,0,0)}}@keyframes oly-oo' + G + '100%,0,0)}}@keyframes oly-uo' + G + U + '@keyframes oly-ui' + F + U;
+  }
+  css += A + 'oly-fade' + O + ',' + A + 'oly-fade' + N + '{animation-duration:.14s;animation-timing-function:ease-out}';
+  try { var st = D.createElement('style'); st.id = 'oly-travel'; st.textContent = css; (D.head || H).appendChild(st); } catch (e) { /* */ }
+
+  var live = null, shown = false;
+  W.addEventListener('pagereveal', function (e) {
+    if (shown) api.kind = reached(true);   // the same page again: back from the back/forward cache
+    shown = true;
+    var v = e.viewTransition; if (!v) return;
+    try {
+      // once.js ends running entrances on a page seen before; the slide is none
+      if (v.ready) v.ready.then(function () {
+        D.getAnimations().forEach(function (a) { if (a.effect && /^::view-transition/.test(a.effect.pseudoElement || '')) a.finish = function () { /* */ }; });
+      }, function () { /* skipped */ });
+      if (v.finished) { live = v; var end = function () { live = null; }; v.finished.then(end, end); }
+      if (api.kind === 'none' || H.classList.contains('forge-on') || H.classList.contains('oly-intro-on')) { v.skipTransition(); return; }
+      if (v.types) { if (v.types.delete) v.types.delete('oly-warp'); v.types.add(calm || bot || (api.kind !== 'push' && api.kind !== 'pop') ? 'oly-fade' : 'oly-' + api.kind); }
+    } catch (x) { /* a plain page load */ }
+  });
+  D.addEventListener('pointerdown', function () { if (live) { try { live.skipTransition(); } catch (e) { /* */ } } }, { passive: true, capture: true });
+
+  /* names.js moves between pages itself and lets no later listener see the tap: ours is first */
+  W.addEventListener('click', function (e) { if (api.tap) api.tap(e); }, true);
+
+  /* the tool pages' frame (<html data-oc>) comes with the first paint, not after it; feel.js too on a way back (the scroll place).
+     blocking="render": Safari 18.2+, Chrome */
+  function load(f, wait) {
+    try {
+      var s = D.createElement('script'); s.src = new URL(f, base).href; s.async = true;
+      if (wait && !D.body) s.setAttribute('blocking', 'render');
+      (D.head || H).appendChild(s);
+    } catch (e) { /* */ }
+  }
+  var base = (D.currentScript && D.currentScript.src) || L.href;
+  if (H.hasAttribute('data-oc') && !D.body) load('chrome.js?v=5', true);
+  load('feel.js?v=1', api.kind === 'pop' || api.kind === 'tab');
 })();

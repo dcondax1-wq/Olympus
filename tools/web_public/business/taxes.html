@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script src="../renaissance/theme.js?v=2"></script><!-- the light / dark switch (one choice for the whole app), before the CSS: no flash -->
+<script src="../renaissance/theme.js?v=3"></script><!-- the light / dark switch (one choice for the whole app), before the CSS: no flash -->
 <title>Taxes</title>
 <meta name="description" content="How prop-firm payouts are taxed in the US, what you can deduct, the quarterly dates and how much of each payout to set aside. Education, not tax advice.">
 <meta name="theme-color" content="#000000">
@@ -47,8 +47,12 @@
   .tbl { overflow-x: auto; } .tbl table { width: 100%; border-collapse: collapse; font-size: .88rem; font-variant-numeric: tabular-nums; }
   .tbl th, .tbl td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--ag-line); vertical-align: top; } .tbl th { font-weight: 600; color: var(--ag-soft); } .tbl small { color: var(--ag-soft); }
   main { max-width: 720px; margin: 0 auto; padding: 12px 16px 40px; }
+  #app #job { appearance: none; -webkit-appearance: none; flex: none; width: 44px; height: 44px; margin: 0 0 0 -11px; padding: 0; border: 0; background: none; display: inline-grid; place-content: center; vertical-align: middle; }
+  #app #job::before { content: ""; box-sizing: border-box; width: 22px; height: 22px; border-radius: 7px; border: 2px solid var(--ag-soft, #a8bdcb); }
+  #app #job:checked::before { border: 7px solid var(--oly-accent, #4baff1); }
 </style>
-<link rel="stylesheet" href="../renaissance/chrome.css?v=3"><!-- the new chrome (day-1218-oldlook): top row, tab bar, light mode; the area skin stays last -->
+<link rel="stylesheet" href="../renaissance/chrome.css?v=4"><!-- the new chrome (day-1218-oldlook): top row, tab bar, light mode; the area skin stays last -->
+<link rel="stylesheet" href="../renaissance/payroad.css?v=1">
 <link rel="stylesheet" href="../renaissance/skin/money.css?v=2"><!-- the area's Renaissance look, last (tools/build_skin.py) -->
 </head>
 <body>
@@ -67,8 +71,8 @@
     </ul>
   </section>
 
-  <section class="ag-card card" id="s-how" aria-labelledby="howH">
-    <h2 id="howH">How your payouts are taxed</h2>
+  <details class="ag-card card mfold" id="s-how" aria-labelledby="howH">
+    <summary><h2 id="howH">How your payouts are taxed</h2></summary>
     <dl class="rules">
       <dt>The form</dt><dd>A 1099 (normally 1099-NEC) in late January or February. Paid through Rise: Rise mails it. Paid by bank (Plaid/ACH): MFFU mails it.</dd>
       <dt>No form?</dt><dd>From 2026 a firm only has to send one at $2,000 or more. The money is taxable either way.</dd>
@@ -79,10 +83,10 @@
       <dt>Rise payouts</dt><dd>Rise pays in USDC (a stablecoin), so you likely answer <b>Yes</b> to the "digital assets" question at the top of Form 1040. Payouts by MFFU's bank route (ACH / Plaid) avoid it. Either way the income is the same.</dd>
       <dt>Losing year</dt><dd>If fees beat payouts and you run it like a business, the loss can lower other income. Ask a pro.</dd>
     </dl>
-  </section>
+  </details>
 
-  <section class="ag-card card" id="s-ded" aria-labelledby="dedH">
-    <h2 id="dedH">What you can deduct</h2>
+  <details class="ag-card card mfold" id="s-ded" aria-labelledby="dedH">
+    <summary><h2 id="dedH">What you can deduct</h2></summary>
     <ul>
       <li><b>Eval fees, resets, activation fees</b> (Builder 50K $91.80, 25K $63 / $43). Keep each receipt email.</li>
       <li><b>Market data, NinjaTrader, VPS</b> and other trading tools.</li>
@@ -92,10 +96,10 @@
       <li><b>Agency costs</b> if you start it: domain, hosting, software, ads.</li>
     </ul>
     <p class="note">Not deductible: personal costs and the private share of anything.</p>
-  </section>
+  </details>
 
-  <section class="ag-card card" id="s-dates" aria-labelledby="datesH">
-    <div class="row"><h2 id="datesH">Quarterly dates</h2><span class="pill info">1040-ES</span></div>
+  <details class="ag-card card mfold" id="s-dates" aria-labelledby="datesH">
+    <summary><h2 id="datesH">Quarterly dates</h2><span class="pill info">1040-ES</span><span class="fv" data-fv="#nextDue"></span></summary>
     <ol class="dates" id="dates">
       <li><span>Sep - Dec 2026</span><b>Jan 15, 2027</b></li>
       <li><span>Jan - Mar 2027</span><b>Apr 15, 2027</b></li>
@@ -108,10 +112,10 @@
       <li>Pay free at IRS Direct Pay or your IRS online account: pick "estimated tax, 1040-ES" and the right year.</li>
     </ul>
     <p class="note" id="datesNote">A date on a weekend or holiday moves to the next business day. 2027 dates follow the usual IRS schedule; check the 2027 Form 1040-ES.</p>
-  </section>
+  </details>
 
-  <section class="ag-card card" id="s-pot" aria-labelledby="potH">
-    <div class="row"><h2 id="potH">Set aside per payout</h2><span class="pill warn">ESTIMATE</span></div>
+  <details class="ag-card card mfold" id="s-pot" aria-labelledby="potH">
+    <summary><h2 id="potH">Set aside per payout</h2><span class="pill warn">ESTIMATE</span></summary>
     <div class="calc">
       <label>Payout received ($)<input id="pay" type="number" inputmode="decimal" min="0" step="1" value="800"></label>
       <label>Tax pot (%)<input id="pct" type="number" inputmode="numeric" min="0" max="60" step="1" value="30"></label>
@@ -136,10 +140,10 @@
     <p class="note" id="wfDue">Money landing today is 2026 tax: pay the $240 pot to the IRS and Maryland by Jan 15, 2027 (1040-ES 2026, for Sep - Dec 2026).</p>
     <p class="note" id="month">At $2,800 a month: $840 to the pot, $1,960 yours, about $2,520 ready each quarter.</p>
     <p class="note">The "payout" is what lands in your bank (MFFU keeps 20%, so a $1,000 request = $800). Picking your year and the day-job box fills the Maryland % from the table below; you can still type your own. A full bucket gives its share back to you.</p>
-  </section>
+  </details>
 
-  <section class="ag-card card" id="s-pct" aria-labelledby="pctH">
-    <div class="row"><h2 id="pctH">How much to set aside</h2><span class="pill info">Maryland 2026</span></div>
+  <details class="ag-card card mfold" id="s-pct" aria-labelledby="pctH">
+    <summary><h2 id="pctH">How much to set aside</h2><span class="pill info">Maryland 2026</span></summary>
     <div class="tbl" role="region" aria-label="Set-aside table" tabindex="0">
       <table>
         <thead><tr><th>Profit a year (after fees)</th><th>Only trading</th><th>Plus a $50k day job</th></tr></thead>
@@ -153,10 +157,10 @@
       </table>
     </div>
     <p class="note">Federal income tax + 15.3% self-employment tax + Maryland state tax + county tax, single, 2026 (2027 is within 1 point). The $ range = the lowest county rate (2.25%, Worcester) to the highest (3.30%); the % uses the highest, rounded up to the next 5%. It leaves out the 20% QBI deduction on purpose (likely, not certain for prop payouts): if it applies you get 2-5 points back when you file. <b>Our expected year (~$30,000 - $60,000, no day job): 30%.</b> With a day job: 40%.</p>
-  </section>
+  </details>
 
-  <section class="ag-card card" id="s-pen" aria-labelledby="penH">
-    <h2 id="penH">Never pay a penalty</h2>
+  <details class="ag-card card mfold" id="s-pen" aria-labelledby="penH">
+    <summary><h2 id="penH">Never pay a penalty</h2></summary>
     <ul>
       <li><b>Your 2026 tax was $0?</b> (a full year, no tax owed) Then there is no underpayment penalty for 2027 at all. You still owe the 2027 tax by Apr 15, 2028, so keep the pot anyway.</li>
       <li><b>Otherwise:</b> by each due date pay a quarter of 100% of your 2026 total tax (110% if your 2026 income was over $150,000). Then no penalty, however big 2027 gets.</li>
@@ -165,10 +169,10 @@
       <li>The year is the day the money lands: a January payout is 2027 tax, due Apr 15, 2027 (the calculator above picks the right date).</li>
       <li>Pay from the pot on the four dates above, free at IRS Direct Pay. Keep every confirmation number.</li>
     </ul>
-  </section>
+  </details>
 
-  <section class="ag-card card" id="s-ladder" aria-labelledby="ladH">
-    <div class="row"><h2 id="ladH">Keep more: do this at $X a year</h2><span class="pill">ladder</span></div>
+  <details class="ag-card card mfold" id="s-ladder" aria-labelledby="ladH">
+    <summary><h2 id="ladH">Keep more: do this at $X a year</h2><span class="pill">ladder</span></summary>
     <ol class="ladder">
       <li><b>Day 1, any amount</b><span>Separate savings for the tax pot. Save every MFFU receipt (eval fees, resets, data, NinjaTrader). Write down the business % of the PC and internet. Each $100 of fees saves you about $15 - $30 of tax.</span></li>
       <li><b>Under $15,000</b><span>Your income tax is near $0, so a <b>Roth IRA</b> beats a deduction: up to $7,500 a year (2026 and 2027) goes in after tax and comes out tax free later. Open one free at any big broker.</span></li>
@@ -178,10 +182,10 @@
       <li><b>LLC?</b><span>An LLC only protects your personal things; it changes no tax by itself (a one-owner LLC is taxed just like you now). In Maryland it costs $100 + $300 every year, so only worth it with the S-corp.</span></li>
     </ol>
     <p class="note">Retirement money is locked until about 59 1/2 (Roth IRA contributions, not growth, can come out any time). Deadlines: a sole owner can open a Solo 401(k) for a year even after Dec 31, up to the tax filing date (Apr 15, no extension), and put that first year's employee money in by then; employer money can wait until the filing date with extensions. A SEP-IRA can be opened up to the filing date with extensions but allows less at these incomes. 2027 limits: 401(k) $25,500, IRA $7,500, HSA $4,500.</p>
-  </section>
+  </details>
 
-  <section class="ag-card card" id="s-live" aria-labelledby="liveH">
-    <div class="row"><h2 id="liveH">When to open a live account</h2><span class="pill warn">YOUR MONEY</span></div>
+  <details class="ag-card card mfold" id="s-live" aria-labelledby="liveH">
+    <summary><h2 id="liveH">When to open a live account</h2><span class="pill warn">YOUR MONEY</span></summary>
     <dl class="rules">
       <dt>The trigger</dt><dd><b>$5,000 in the live fund, all from payouts, and at least 4 payouts received.</b> At 20% of each payout that is about 6 - 9 months.</dd>
       <dt>Start at</dt><dd><b>1 MNQ per bot</b> (LIT and ATLAS, at most 2 micros open). Add 1 micro per bot for each extra $5,000.</dd>
@@ -193,20 +197,20 @@
       <dt>Losses</dt><dd>A net 60/40 loss can be carried back 3 years against 60/40 gains (Form 6781). Prop fees can't.</dd>
     </dl>
     <p class="note">Prop first, live as an add-on: a prop account risks only its fee ($43 - $97). Keep every MFFU slot full (max 2 funded Builder 25K, 1 Builder 50K, 5 funded in all); after the 5th payout a Builder moves to MFFU live and the sim accounts go dormant. Never trade against yourself across accounts (MFFU bans hedging). The live account stays paper-off until you arm it yourself.</p>
-  </section>
+  </details>
 
-  <section class="ag-card card" id="s-kalshi" aria-labelledby="kalH">
-    <div class="row"><h2 id="kalH">Kalshi</h2><span class="pill">paused</span></div>
+  <details class="ag-card card mfold" id="s-kalshi" aria-labelledby="kalH">
+    <summary><h2 id="kalH">Kalshi</h2><span class="pill">paused</span></summary>
     <ul>
       <li>Kalshi sends a 1099-INT (interest), 1099-MISC (rewards), 1099-B or 1099-DA only for some items. Your trading profit is usually <b>not</b> on a form.</li>
       <li>Download the yearly profit and loss file (Account, Tax Info / Documents) and keep it.</li>
       <li><b>Unclear:</b> the IRS has not said how event contracts are taxed (capital gain, 60/40 or ordinary income). Ask a pro before a year with real Kalshi profit.</li>
       <li>It is separate from the MFFU income.</li>
     </ul>
-  </section>
+  </details>
 
-  <section class="ag-card card" id="s-state" aria-labelledby="stH">
-    <div class="row"><h2 id="stH">Your state: Maryland</h2><span class="pill warn">TELL CLAUDE</span></div>
+  <details class="ag-card card mfold" id="s-state" aria-labelledby="stH">
+    <summary><h2 id="stH">Your state: Maryland</h2><span class="pill warn">TELL CLAUDE</span></summary>
     <dl class="rules">
       <dt>State tax</dt><dd>2% rising to 4.75% from $3,000 (5% from $100,000; new 6.25% / 6.5% top brackets above $500,000 / $1,000,000). Standard deduction $3,350, personal exemption $3,200.</dd>
       <dt>County tax</dt><dd>On top: 2.25% to 3.30% depending on your county (most are 3.20%; Anne Arundel and Frederick use bands). It adds about $700 - $1,000 at $30,000.</dd>
@@ -218,10 +222,10 @@
       <dt>S-corp</dt><dd>Maryland follows the federal S election (still the $300 report), plus Maryland unemployment tax (1% - 2.6% of the first $8,500 of your salary).</dd>
     </dl>
     <p class="note"><b>Tell Claude your county and whether you have a day job</b>: the % above then becomes one exact number.</p>
-  </section>
+  </details>
 
-  <section class="ag-card card" id="s-rec" aria-labelledby="recH">
-    <h2 id="recH">Records to keep</h2>
+  <details class="ag-card card mfold" id="s-rec" aria-labelledby="recH">
+    <summary><h2 id="recH">Records to keep</h2></summary>
     <ul>
       <li>Every payout: date, account, amount, the Rise or bank statement.</li>
       <li>Every fee, reset, data and platform receipt.</li>
@@ -230,21 +234,21 @@
       <li>Last year's return (for the no-penalty rule) and the Kalshi yearly file.</li>
     </ul>
     <p class="note">Keep them at least 3 years after you file. The Ledger app already holds your fees and payouts.</p>
-  </section>
+  </details>
 
-  <section class="ag-card card" id="s-help" aria-labelledby="helpH">
-    <h2 id="helpH">Get help free</h2>
+  <details class="ag-card card mfold" id="s-help" aria-labelledby="helpH">
+    <summary><h2 id="helpH">Get help free</h2></summary>
     <ul>
       <li><b>VITA</b>: free IRS volunteers, usually for income around $70,000 or less. Some do not take business returns with many costs, so ask when you book. Find one with the VITA locator on IRS.gov.</li>
       <li><b>IRS Free File</b>: free guided software if your income qualifies.</li>
       <li>Above that, one visit a year to a tax preparer or enrolled agent is usually worth it for a business return with quarterly payments.</li>
     </ul>
-  </section>
+  </details>
 
   <footer class="ag-card card src" aria-labelledby="srcH">
     <h2 id="srcH">Education, not tax advice</h2>
-    <p class="note">General US federal rules checked on IRS.gov on Nov 17 and Nov 20, 2026. Your own numbers, state and situation can change the answer. Sources:</p>
-    <ul class="note">
+    <p class="note">General US federal rules checked on IRS.gov on Nov 17 and Nov 20, 2026. Your own numbers, state and situation can change the answer.</p>
+    <details class="mfold" id="srcFold"><summary><h2>Sources</h2></summary><ul class="note">
       <li><a href="https://www.irs.gov/businesses/small-businesses-self-employed/estimated-taxes" rel="noopener" target="_blank">IRS: Estimated taxes</a></li>
       <li><a href="https://www.irs.gov/publications/p505" rel="noopener" target="_blank">IRS: Publication 505 (dates, 110% rule)</a></li>
       <li><a href="https://www.irs.gov/businesses/small-businesses-self-employed/self-employment-tax-social-security-and-medicare-taxes" rel="noopener" target="_blank">IRS: Self-employment tax</a></li>
@@ -265,10 +269,11 @@
       <li><a href="https://dat.maryland.gov/businesses/Documents/FEES.pdf" rel="noopener" target="_blank">Maryland SDAT: LLC fees</a></li>
       <li><a href="https://help.myfundedfutures.com/en/articles/13337287-your-1099-tax-documents" rel="noopener" target="_blank">MFFU: Your 1099 tax documents</a></li>
       <li><a href="https://help.kalshi.com/en/articles/13823849-what-tax-documentation-does-kalshi-provide" rel="noopener" target="_blank">Kalshi: Tax documentation</a></li>
-    </ul>
+    </ul></details>
   </footer>
 </main>
 <script src="taxes.js?v=4"></script>
-<script src="../renaissance/chrome.js?v=4" defer></script><!-- the new chrome: "‹ area" + the light / dark button, the tab bar (no old dock / pill / seal / Go to) -->
+<script src="../renaissance/chrome.js?v=5" defer></script><!-- the new chrome: "‹ area" + the light / dark button, the tab bar (no old dock / pill / seal / Go to) -->
+<script src="../renaissance/payroad.js?v=1" defer></script>
 </body>
 </html>
