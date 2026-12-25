@@ -110,6 +110,8 @@ Tests of new ideas should charge by size: entry **1.5 ticks (1-2 micros), 2 (5),
 `python run.py --smoke` (1 second, a hand-made book with known answers), `python run.py --data <scratch dir>` (all, about 3 minutes). Rules: `PREREG.md`, committed before the first run.
 - 87 and 22 million-row files, front month only, rebuilt order by order. The first trade of each event is at our best price 99.93% (MNQ) and 99.96% (NQ) of the time; our queue order agrees
   with the real fill order for 99% of the volume. 11 (NQ) and 225 (MNQ) stuck orders were removed.
+- **Checked by a second program:** lane d-nqbook rebuilt the same NQ day with its own code. Cost of 1 mini from the mid: 0.65 points overnight and 0.38 at 09:30-10:00; ours is 0.65 (18-02) and 0.38.
+- Real NQ stops (inferred by d-nqbook) of 1 lot filled 0.13 points past the last trade on average in the US day, worst 1.0: a floor, see section 3.
 - Two fixes after the first run: trades during an exchange pause, and stuck orders that blinded 3 minutes of the NQ day. No main result changed sign or verdict.
 - **12 pre-registered tests, raw p:** limit-then-market 10 / 30 / 60 / 300 s NQ 0.0005, 0.0005, 0.0005, 0.002; MNQ 0.001, 0.002, 0.003, 0.19; with the last bar NQ 0.0005, MNQ 0.64; price 60 s after
   a limit fill NQ 0.59, MNQ 0.68. 0.0005 is the smallest this method can give. Everything else is description; all other p values computed on the way are in `tests.csv` too. The delay table
