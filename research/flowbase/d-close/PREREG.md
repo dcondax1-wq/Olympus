@@ -101,7 +101,7 @@ Posts are quoted nowhere and not committed; only statistics are.
 # Addendum A WITHDRAWN (Fri 2026-12-25, ~15:20 ET), not run
 The public channel's terms of service (telegram.org/tos/content-licensing) prohibit scraping, harvesting and aggregating its content. I started collecting before
 reading them; that was my mistake. The collection was stopped, every collected post deleted, the collector and test code removed. No post was joined to any price, so
-no result exists and M1-M5 count as 0 tests run. What stays: five posting times found through a normal web search (55-65 s after 15:50 on three 2026 days).
+no result exists and M1-M5 count as 0 tests run. What stays: posting times of the same account's X posts found through a normal web search (55-58 s after 15:50 on three 2026 days, 3 min 11 s on a fourth).
 A long imbalance history needs a licensed source.
 
 # Addendum B (same time): checks on the one-second jump, asked for by the captain. Description, set A, no new trading rule

@@ -74,9 +74,11 @@ for n in names:
         P.setdefault(k,[]).append((day,len(j),x.rank().corr(y.rank()),float((np.sign(x)*y)[abs(x)>.3].median())))
     z=zz['c0']; z=z[z.index.isin(BIG)]; a,b=C('15:50:06'),C('15:59:50'); x=z.usd/(z.pusd+z.usd.abs()); y=pd.Series({k:(px(M,k,b)/px(M,k,a)-1)*1e4 for k in z.index})-r(a,b)
     P.setdefault('P4',[]).append((day,len(x),x.rank().corr(y.rank()),float((np.sign(x)*y).mean())))
+HALF='2025-11-28'
 out={'days':[DAY[n] for n in names],'tests':{},'panel':{}}
 for (k,g),x in T.items():
     nn,m,p,sd=signflip(list(x.values())); a=np.array([z for z in x.values() if z==z]); out['tests'][f'{k}|{g}']={'n':nn,'mean_bp':round(m,2),'p':round(p,4),'sd_bp':round(sd,1),'hits':int((a>0).sum())}
+    n2,m2,p2,_=signflip([z for dd,z in x.items() if dd!=HALF]); out['tests'][f'{k}|{g}'].update(n_ex_half=n2,mean_ex_half=round(m2,2),p_ex_half=round(p2,4))
     print(k,g,out['tests'][f'{k}|{g}'])
 for k,x in P.items():
     ic=[y[2] for y in x]; nn,m,p,sd=signflip(ic); out['panel'][k]={'days':nn,'stocks_per_day':int(np.mean([y[1] for y in x])),'mean_IC':round(m,3),'t':round(m/sd*nn**.5,2) if nn>1 else None,'p':round(p,4) if p==p else None,'days_pos':int(sum(i>0 for i in ic)),'signed_bp':round(float(np.nanmean([y[3] for y in x])),2)}; print(k,out['panel'][k])
@@ -85,4 +87,20 @@ out['description_median']={k:round(float(x),3) for k,x in de.median(numeric_only
 if react:
     rr=pd.DataFrame(react); out['reaction']={}
     for w,g in rr.groupby('w'): out['reaction'][int(w)]={'abs_move_bp':round(g.move.mean(),2),'ordinary_bp':round(g.base.mean(),2),'days_top':int((g['rank']>=.9).sum()),'signed_big15_bp':round(float(np.mean([s['BIG15'] for s in g.signed])),2),'signed_all_bp':round(float(np.mean([s['ALL'] for s in g.signed])),2)}; print(w,out['reaction'][int(w)])
-if not SM: json.dump(out,open(f'{H}/auctions.json','w'),indent=1); ds.to_json(f'{RAW}/sides.json')
+def tick(n,t0): # addendum B: one event second
+    day=DAY[n]; x=pd.read_csv(f'{RAW}/{n}.sec.csv'); x=x[x.stock=='QQQ'].set_index('sec'); b,a=x.loc[t0-1,['bid','ask']]; m=(a+b)/2; o={}
+    for w in (1,5): bb,aa=x.loc[t0-1+w,['bid','ask']]; o[f'move{w}']=((aa+bb)/2/m-1)*1e4; o[f'long{w}']=(bb/a-1)*1e4; o[f'short{w}']=(b/aa-1)*1e4
+    z=x.loc[t0]; vol=x.buyvol+x.sellvol+x.hidden; o['spread']=(a-b)/m*1e4; o['vol']=z.buyvol+z.sellvol+z.hidden; o['volx']=o['vol']/max(1,vol.loc[t0-600:t0-1].median()); o['bv']=z.buyvol; o['sv']=z.sellvol; return o
+jump=[]
+for n in names:
+    day=DAY[n]
+    if day=='2022-05-09': continue
+    s0=np.sign(ds.loc[day,'BIG15_c0']); sh=-10800 if day==HALF else 0
+    for h in ('15:45:00','15:50:00','15:55:00'):
+        o=tick(n,hm(h)+sh); jump.append(dict(day=day,at=h,signed1=s0*o['move1'],signed5=s0*o['move5'],paid1=o['long1'] if s0>0 else o['short1'],flow_with=s0*(o['bv']-o['sv'])/max(1,o['bv']+o['sv']),**{k:o[k] for k in('spread','vol','volx','move1','move5')}))
+if jump:
+    J=pd.DataFrame(jump); print(J.round(2).to_string()); out['jump']={}
+    for h,g in J.groupby('at'):
+        for lab,gg in (('all',g),('ex_half',g[g.day!=HALF])):
+            nn,m,p,_=signflip(gg.signed1.values); out['jump'][f'{h}|{lab}']=dict(n=nn,abs1_bp=round(gg.move1.abs().mean(),2),abs5_bp=round(gg.move5.abs().mean(),2),signed1_bp=round(m,2),p=round(p,4),right=int((gg.signed1>0).sum()),after_paying_spread_bp=round(gg.paid1.mean(),2),spread_bp=round(gg.spread.mean(),2),shares_in_second=int(gg.vol.median()),x_normal_volume=round(gg.volx.median(),1)); print(h,lab,out['jump'][f'{h}|{lab}'])
+if not SM: json.dump(out,open(f'{H}/auctions.json','w'),indent=1,default=float); ds.to_json(f'{RAW}/sides.json')
