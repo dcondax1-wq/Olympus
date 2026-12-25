@@ -307,6 +307,7 @@ if ((Test-Trading) -and -not $ListOnly -and -not $Shot) {
 $F0 = Get-Facts
 if (-not $ListOnly -and -not $Auto) {
     try { Open-Window } catch { Note ('window: ' + $_.Exception.Message); Write-Host '  The window did not open. Send Claude a photo of this.' -ForegroundColor Red; Start-Sleep -Seconds 20; exit 1 }
+    try { Add-Type -Namespace LE -Name Dwm -MemberDefinition '[DllImport("dwmapi.dll")] public static extern int DwmSetWindowAttribute(IntPtr h, int a, ref int v, int n);'; $h = (New-Object System.Windows.Interop.WindowInteropHelper $script:W).EnsureHandle(); $on = 1; [void][LE.Dwm]::DwmSetWindowAttribute($h, 20, [ref]$on, 4) } catch { }      # a dark title bar
     $script:W.FindName('Now').Text = 'Looking at your programs...'; $script:W.FindName('Yes').Visibility = 'Hidden'; $script:W.Show(); [void]$script:W.Activate(); Pump
 }
 $script:Rows = @(Get-Rows)

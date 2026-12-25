@@ -7,7 +7,7 @@ ONE LINE FOR THE OWNER (2026-12-25, "Install it" + "clean my pc"):
 #>
 param([switch]$After, [string]$Sid = '', [string]$Prof = '')
 $ErrorActionPreference = 'Stop'
-if ($After) { & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'desk.ps1') -Public; & (Join-Path $PSScriptRoot 'big_clean.ps1') -Elevated -Sid $Sid -Prof $Prof; exit $LASTEXITCODE }
+if ($After) { Write-Host ''; Write-Host '  Your cleaning list opens in a moment. Leave this window open: it is the cleaner at work.' -ForegroundColor Cyan; & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'desk.ps1') -Public; & (Join-Path $PSScriptRoot 'big_clean.ps1') -Elevated -Sid $Sid -Prof $Prof; exit $LASTEXITCODE }
 try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12 } catch { }
 Write-Host ''; Write-Host '  Your new desktop: about a minute. The screen blinks once.' -ForegroundColor Cyan
 $e = [TimeZoneInfo]::ConvertTimeFromUtc([DateTime]::UtcNow, [TimeZoneInfo]::FindSystemTimeZoneById('Eastern Standard Time')); $m = $e.Hour * 60 + $e.Minute
