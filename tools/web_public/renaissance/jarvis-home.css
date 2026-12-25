@@ -9,7 +9,7 @@ html[data-hs="jarvis"], html[data-hs="jarvis"][data-scheme="light"] {
   --hs-good: #6FE3B4; --hs-bad: #FF7A8A; --hs-warn: #CFE6FF; --hs-acc: #8FD3FF; --hs-on-acc: #03141F;
   --s1: #0B1120; --s2: #10172A; --s3: #10172A; --text: #F4F8FF; --muted: #B9C6E0; --faint: #8F9DBB; --line: rgba(143, 211, 255, .16); --line2: rgba(143, 211, 255, .28); --bg: #000; --accent: #8FD3FF;
   --st: env(safe-area-inset-top, 0px); --sb: env(safe-area-inset-bottom, 0px); --tab: calc(var(--sb) + 65px); --head: calc(var(--st) + 56px);
-  --top: 48svh; --dock: 160px; --kb: 0px; --vt: 0px; --dim: 0; color-scheme: dark !important; background: #000; scroll-padding: calc(var(--st) + 68px) 0 calc(var(--tab) + 90px);
+  --top: 48svh; --dock: 160px; --shade: 300px; --kb: 0px; --vt: 0px; --dim: 0; color-scheme: dark !important; background: #000; scroll-padding: calc(var(--st) + 68px) 0 calc(var(--tab) + 90px);
 }
 html[data-hs="jarvis"][data-scheme="light"]::after { display: none !important; }
 [data-hs="jarvis"] body.t-room { margin: 0; background: #000 !important; color: var(--hs-ink); overflow-x: clip; -webkit-text-size-adjust: 100%; }
@@ -25,6 +25,7 @@ html[data-hs="jarvis"] body nav.tabbar a[aria-current="page"] { color: var(--hs-
 .rm[data-on="1"] > canvas { opacity: 1; } .rm[data-on="1"] > img { visibility: hidden; }
 .rm[data-on="0"] > canvas { display: none; }
 .rm-shade { position: fixed; z-index: 1; inset: 0; pointer-events: none; background: linear-gradient(to top, #000 0, rgba(0, 0, 0, .94) calc(var(--tab) + var(--kb) + 70px), rgba(0, 0, 0, .74) calc(var(--tab) + var(--kb) + 180px), rgba(0, 0, 0, .3) calc(var(--tab) + var(--kb) + 270px), transparent calc(var(--tab) + var(--kb) + 350px)); }
+html[data-jm="home"]:not(.kb) .rm-shade { background: linear-gradient(to top, #000 0, rgba(0, 0, 0, .94) calc(var(--tab) + 70px), rgba(0, 0, 0, .84) calc(var(--shade) - 70px), rgba(0, 0, 0, .74) calc(var(--shade) - 14px), transparent calc(var(--shade) + 56px)); }
 .rm-shade::after { content: ""; position: absolute; inset: 0; background: #000; opacity: calc(var(--dim) * .9); }
 /* the words are up while the keyboard is open: the room steps back into the dark */
 html.kb .rm-shade::after { opacity: .55; } html.kb[data-jm="answer"] .rm-shade::after, html.kb[data-jm="mon"] .rm-shade::after { opacity: .9; }

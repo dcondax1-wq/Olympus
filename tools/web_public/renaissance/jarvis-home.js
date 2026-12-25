@@ -19,7 +19,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), el = (tag, cls, text) =>
 const WORDS = { idle: 'Standing by', listening: 'Listening', thinking: 'Thinking', speaking: 'Speaking', alert: 'For you, now' };
 const TO = { listening: 'listen', thinking: 'think', speaking: 'speak', alert: 'alert' };
 let room = null, front = null, list = [], place = 'home', raf = 0, lastT = 0, drawn = 0, heardT = 0;
-const alive = () => !!room && !room.lost && view.dataset.on === '1';
+const alive = () => !!room && view.dataset.on === '1';   // with no 3D the engine paints the same room, still, by itself
 const H = { state: 'idle', level: 0, data: null, motion: calm() ? 'off' : 'on', talk: false, get frames() { try { const t = room && room.stats, x = t ? (typeof t === 'function' ? room.stats() : t).frames : NaN; return Number.isFinite(x) && x > 0 ? x : drawn; } catch (e) { return drawn; } }, get gl() { return alive(); },
   setState(s) { const was = H.state; H.state = WORDS[s] ? s : 'idle'; host.dataset.state = H.state; if (H.state === 'idle') { H.level = 0; send(0); } if (H.state === 'listening' && was !== 'listening') { heardT = 0; host.dataset.heard = '0'; $('jline').textContent = 'Go ahead.'; host.querySelector('.jcore-b').textContent = ''; } else if (was === 'listening') { host.dataset.heard = '0'; draw(); } said(); mode(); },
   setLevel(v) { H.level = clamp(+v || 0, 0, 1); decay(); }, hear() { if (H.state === 'listening') { H.level = Math.min(0.85, 0.45 + H.level * 0.5); decay(); } },
@@ -72,9 +72,9 @@ $('monX').addEventListener('click', back); $('monQ').addEventListener('click', (
 addEventListener('jarvis:ask', () => { $('mon').hidden = true; fly(null); });
 
 /* which monitor an answer belongs to: his question first, then the pages it links to, then the file it came from */
-const KNOW = [['planner', /planner|tasks?|to-?do|remind|my (day|list|calendar)|calendar\/|what should i do/i], ['payout', /payout|pay ?out|first \$?250|my cut|mffu\.html/i], ['news', /news|cpi|nfp|fed|fomc|earnings|on this week|economic/i],
-  ['agency', /leads?|agency|clients?|call first|web ?sites?|proposal/i], ['data', /gamma|gex|vix|vxn|volatil|liquidity|dix|dark ?pool|regime|curve|levels?|hubs\//i],
-  ['accounts', /accounts?|balance|room|danger|draw ?down|to pass|(25|50)k|rapid|atlas|zlarior|odds/i], ['bots', /bots?|pc|paused?|trading come back|keep-?alive|armed|bots\.html/i], ['trading', /trades?|nq|session|candle|journal|strategy|chart|trading\.html/i], ['personal', /personal\.html/i]];
+const KNOW = [['planner', /\bplanner\b|\btasks?\b|to-?do|remind|my (day|list|calendar)|calendar\/|what should i do/i], ['payout', /payout|pay ?out|first \$?250|my cut|mffu\.html/i], ['news', /\bnews\b|\bcpi\b|\bnfp\b|\bfed\b|\bfomc\b|earnings|on this week|economic/i],
+  ['agency', /\bleads?\b|agency|clients?\b|call first|web ?sites?|proposal/i], ['data', /gamma|\bgex\b|vix|vxn|volatil|liquidity|\bdix\b|dark ?pool|regime|curve|\blevels?\b|hubs\//i],
+  ['accounts', /accounts?\b|balance|\broom\b|danger|draw ?down|to pass|\b(25|50)k\b|rapid|atlas|zlarior|\bodds\b/i], ['bots', /\bbots?\b|\bpc\b|paused?|trading come back|keep-?alive|armed|bots\.html/i], ['trading', /\btrades?\b|\bnq\b|session|candle|journal|strategy|chart|trading\.html/i], ['personal', /personal\.html/i]];
 export function wallOf(r, q) {
   const v = (r && r.visual) || {}, tries = [q, v.title, ((r && r.links) || []).map((l) => l && l.href).join(' '), r && r.from];
   for (const t of tries) { if (!t) continue; const k = KNOW.find((x) => x[1].test(String(t))); if (k) return k[0]; } return null;
@@ -97,6 +97,7 @@ function mode() {
 function lay() {
   const head = $('toDesk').getBoundingClientRect().bottom + 6, h = vh(), band = clamp(h * 0.37, 200, 350), dockTop = $('dock').getBoundingClientRect().top + kb();
   let top = place === 'think' ? h * 0.6 : head + band;
+  R.style.setProperty('--shade', Math.round(clamp(h - dockTop, 200, h * 0.6)) + 'px');
   if (room) { try { room.space({ top: Math.round(head), bottom: Math.round(place === 'home' || place === 'think' ? Math.max(120, h - dockTop) : h - head - band) }); if (front && alive() && place !== 'think') { const r = room.rect(); if (r && r.h > 40) top = clamp(r.y + r.h + (lastV ? 22 : 0), 180, h * 0.58); } } catch (e) { /* the band */ } }
   if (place !== 'think' && !(front && alive())) top = h * (alive() ? 0.47 : 0.4);
   R.style.setProperty('--top', Math.round(top + 8) + 'px'); const f = ([...$('dock').children].find((e) => /jbell|jline2/.test(e.className) && !e.hidden) || $('ask')).getBoundingClientRect(); R.style.setProperty('--dock', Math.round(h - f.top - kb() + 8) + 'px');
@@ -123,8 +124,8 @@ function run1() { if (!room) return; try { if (D.hidden || film() || (deskIn && 
 function lost(x) { view.dataset.on = x ? '0' : '1'; host.dataset.gl = x ? '0' : '1'; lay(); }
 function mount() {
   if (room || film() || !window.ROOM) return;
-  try { room = window.ROOM.mount(cv, { still: calm(), onTap: tapped, onReady: () => { if (room && !room.lost) { lost(false); later1(); } } }); } catch (e) { room = null; }
-  if (!room || room.lost) { lost(true); return; } cv.addEventListener('room:lost', () => lost(true)); cv.addEventListener('room:back', () => { lost(false); if (front) fly(front, lastV); });
+  try { room = window.ROOM.mount(cv, { still: calm(), onTap: tapped, onReady: () => { lost(false); later1(); } }); } catch (e) { room = null; }
+  if (!room) { lost(true); return; } cv.addEventListener('room:lost', later1); cv.addEventListener('room:back', () => { lost(false); if (front) fly(front, lastV); });
   try { if (list.length) room.screens(list); } catch (e) { /* bare glass */ } mode(); later1(); run1();
 }
 new MutationObserver(() => { mount(); run1(); }).observe(R, { attributes: true, attributeFilter: ['class'] }); D.addEventListener('visibilitychange', run1);
