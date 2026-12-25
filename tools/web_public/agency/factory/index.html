@@ -43,7 +43,7 @@ padding:12px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:o
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </main>
 <script>(function(){'use strict';
-var list=document.getElementById('list'),q=document.getElementById('q'),toast=document.getElementById('toast'),n=document.getElementById('n'),more=document.getElementById('more'),cur='all',D=[],STEP=12,lim=STEP;
+var list=document.getElementById('list'),q=document.getElementById('q'),toast=document.getElementById('toast'),n=document.getElementById('n'),more=document.getElementById('more'),cur='all',D=[],STEP=12,M=[],shown=0;
 var BASE=location.href.replace(/factory\/(index\.html)?(\?.*)?(#.*)?$/,'');
 function say(s){toast.textContent=s;toast.classList.add('on');setTimeout(function(){toast.classList.remove('on')},1800)}
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
@@ -52,18 +52,20 @@ var io='IntersectionObserver' in window?new IntersectionObserver(function(es){es
 var f=document.createElement('iframe');f.src=p.getAttribute('data-src');f.title='Preview of '+p.getAttribute('data-name');f.setAttribute('tabindex','-1');
 f.setAttribute('loading','lazy');f.setAttribute('sandbox','allow-scripts');p.appendChild(f);fit()}})},{rootMargin:'400px'}):null;
 function copy(s){if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(s).then(function(){return true},function(){return false});return Promise.resolve(false)}
-function draw(){list.textContent='';var s=(q.value||'').toLowerCase(),k=0;
-D.forEach(function(x){if(cur==='ready'?!(x.ready&&!x.chain):(cur!=='all'&&x.niche!==cur))return;if(s&&(x.name+' '+x.town+' '+x.kind).toLowerCase().indexOf(s)<0)return;k++;if(k>lim)return;
+function draw(){list.textContent='';shown=0;var w=(q.value||'').toLowerCase();
+M=D.filter(function(x){return !(cur==='ready'?!(x.ready&&!x.chain):(cur!=='all'&&x.niche!==cur))&&(!w||(x.name+' '+x.town+' '+x.kind).toLowerCase().indexOf(w)>=0)});add()}
+function add(){if(shown>=M.length&&M.length)return;var part=M.slice(shown,shown+STEP);shown+=part.length;part.forEach(function(x){
 var url=BASE+x.path,c=el('article','c');c.appendChild(el('h2',null,x.name+(x.code?'  ·  '+x.code:'')));if(x.ready&&!x.chain)c.appendChild(el('div','ok','Ready to send: phone or street address'));c.appendChild(el('div','m',x.kind+' · '+x.town+(x.hours?' · hours':'')+(x.phone?' · phone':' · no phone on file')));
 if(x.chain)c.appendChild(el('div','w','Probably a chain: it likely has a website. Check before you send.'));
 var p=el('div','pv');p.setAttribute('data-src','../'+x.path);p.setAttribute('data-name',x.name);c.appendChild(p);if(io)io.observe(p);
 c.appendChild(el('div','u',url));var r=el('div','r'),o=el('a','p','Open');o.href='../'+x.path;o.target='_blank';o.rel='noopener noreferrer';r.appendChild(o);
 var b=el('button',null,'Copy link');b.type='button';b.onclick=function(){copy(url).then(function(ok){say(ok?'Link copied':'Long-press Open to copy')})};r.appendChild(b);
 if(navigator.share){var sh=el('button',null,'Share');sh.type='button';sh.onclick=function(){navigator.share({title:x.name,url:url}).catch(function(){})};r.appendChild(sh)}
-c.appendChild(r);list.appendChild(c)});n.textContent=k?(Math.min(k,lim)+' shown of '+k.toLocaleString('en-US')+(k<D.length?' that match ('+D.length.toLocaleString('en-US')+' in all)':' sites')):'No site matches. Try a shorter name or another town.';more.hidden=k<=lim;fit()}
-Array.prototype.forEach.call(document.querySelectorAll('.bar button'),function(b){b.onclick=function(){cur=b.getAttribute('data-n');lim=STEP;
+c.appendChild(r);list.appendChild(c)});n.textContent=M.length?(shown+' shown of '+M.length.toLocaleString('en-US')+(M.length<D.length?' that match ('+D.length.toLocaleString('en-US')+' in all)':' sites')):'No site matches. Try a shorter name or another town.';more.hidden=shown>=M.length;fit()}
+Array.prototype.forEach.call(document.querySelectorAll('.bar button'),function(b){b.onclick=function(){cur=b.getAttribute('data-n');
 Array.prototype.forEach.call(document.querySelectorAll('.bar button'),function(x){x.setAttribute('aria-pressed',String(x===b))});draw()}});
-var tq;q.oninput=function(){clearTimeout(tq);tq=setTimeout(function(){lim=STEP;draw()},120)};more.onclick=function(){lim+=STEP;draw()};addEventListener('resize',fit);
+var tq;q.oninput=function(){clearTimeout(tq);tq=setTimeout(draw,150)};more.onclick=add;
+if('IntersectionObserver' in window)new IntersectionObserver(function(es){if(es[0].isIntersecting&&shown)add()},{rootMargin:'300px'}).observe(more);addEventListener('resize',fit);
 fetch('sites.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){D=j.sites||[];draw()},function(){n.textContent='The list did not load. Pull down to refresh.'});
 })();</script>
 </body>
