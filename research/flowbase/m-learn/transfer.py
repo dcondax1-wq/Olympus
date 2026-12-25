@@ -45,19 +45,19 @@ def run_nq(S):
     out = f"{HERE}/nq_look.json"
     if os.path.exists(out): sys.exit("the one NQ look was already taken")
     fz = json.load(open(f"{HERE}/frozen.json")); b = pd.read_pickle(f"{S}/nq.pkl"); b = b[b.day <= "2026-11-26"].sort_values("t").reset_index(drop=True); o, h, l, c = (b[k].to_numpy(float) for k in "ohlc"); t = b.t.to_numpy()
-    P, F, r1, sg = price_flow(o, h, l, c, b.vol.to_numpy(float), b.buy.to_numpy(float), None, **KW)
-    X = pd.DataFrame({**{f"P_{k}": x for k, x in P.items()}, **{f"F_{k}": x for k, x in F.items()}}).astype("f4"); n = len(b); i = np.arange(n)
-    et = pd.to_datetime(b.t, unit="s", utc=True).dt.tz_convert("America/New_York"); mm = (et.dt.hour * 60 + et.dt.minute).to_numpy(); ses = (et + pd.Timedelta(hours=6)).dt.date.astype(str).to_numpy()
-    jump = np.r_[False, (np.abs(np.log(o[1:] / c[:-1])) > 8 * np.nan_to_num(sg[:-1], nan=1)) & (b.day.to_numpy()[1:] != b.day.to_numpy()[:-1]) & (et.dt.month.to_numpy()[1:] == 9)]
-    print("bars", n, "contract jumps", [str(et[j]) for j in np.where(jump)[0]]); ji = np.where(jump)[0]; near = np.zeros(n, bool)
-    for j in ji: near[max(0, j - 14):j + 48] = True
-    import lightgbm as lgb; R = {"bars": n, "sessions": int(len(set(ses))), "primary": fz["primary"], "tests": {}}; S0 = {}
+    n = len(b); i = np.arange(n); et = pd.to_datetime(b.t, unit="s", utc=True).dt.tz_convert("America/New_York"); mm = (et.dt.hour * 60 + et.dt.minute).to_numpy(); ses = (et + pd.Timedelta(hours=6)).dt.date.astype(str).to_numpy()
+    seg = np.where(ses < "2026-09-11", 0, np.where(ses > "2026-09-14", 1, -1)); parts = []; sg = np.full(n, np.nan); warm = np.zeros(n, bool)      # amendment 1
+    for q in (0, 1):
+        m = np.where(seg == q)[0]; P, F, _, s_ = price_flow(o[m], h[m], l[m], c[m], b.vol.to_numpy(float)[m], b.buy.to_numpy(float)[m], None, **KW); sg[m] = s_; warm[m[300:]] = True
+        parts.append(pd.DataFrame({**{f"P_{k}": x for k, x in P.items()}, **{f"F_{k}": x for k, x in F.items()}}, index=m))
+    X = pd.concat(parts).reindex(i).astype("f4"); big = np.abs(np.log(o[1:] / c[:-1])) > 8 * np.nan_to_num(sg[:-1], nan=1); print("bars", n, "gaps over 8 sigma left in:", [str(et[j + 1])[:16] for j in np.where(big & (seg[1:] >= 0))[0]])
+    import lightgbm as lgb; R = {"bars": n, "sessions": int(len(set(ses[warm]))), "excluded": ["2026-09-11", "2026-09-14"], "primary": fz["primary"], "tests": {}}; S0 = {}
     for key, m in fz["models"].items():
         M, st, mins = key.split("_"); k = int(mins) // 5; Z = np.nan_to_num(X[m["cols"]].to_numpy(float))
         if M == "L": s = 1 / (1 + np.exp(-(np.clip(Z, -5, 5) @ np.array(m["w"]) + m["b"])))
         else:
             tx = open(f"{S}/frozen_{key}.txt", "rb").read(); assert hashlib.sha256(tx).hexdigest() == m["sha256"]; s = lgb.Booster(model_str=tx.decode()).predict(X[m["cols"]].to_numpy("f4"))
-        ok = (i >= 600 // 2) & (i + 1 + k < n) & ~near; j = np.where(ok)[0]; j = j[t[np.minimum(j + 1 + k, n - 1)] - t[j] == 300 * (1 + k)]; y = o[j + 1 + k] - o[j + 1]; yn = y / (o[j] * sg[j])
+        ok = warm & (i + 1 + k < n) & (seg[np.minimum(i + 1 + k, n - 1)] == seg); j = np.where(ok)[0]; j = j[t[np.minimum(j + 1 + k, n - 1)] - t[j] == 300 * (1 + k)]; y = o[j + 1 + k] - o[j + 1]; yn = y / (o[j] * sg[j])
         def one(q):
             pr = zr(s[j[q]]) * zr(yn[q]); d = pd.Series(pr).groupby(ses[j[q]]).mean(); mu, tt, p = nw(d, 2); se = d.std() / np.sqrt(len(d)); return dict(n=int(q.sum()), sessions=len(d), ic=round(float(pr.mean()), 4), t=round(tt, 2), p=p, auc=round(auc(s[j[q]], y[q]), 4), smallest_ic_80pct_power=round(float(2.49 * se), 4))
         al = np.ones(len(j), bool); rth = (mm[j] >= 565) & (mm[j] + 5 * k <= 950); r = one(al); r["day_session"] = one(rth); a = np.abs(s[j] - 0.5); th = pd.Series(a).rolling(1380, min_periods=1380).quantile(0.9).shift(1).to_numpy(); last = -1; g, sd = [], []

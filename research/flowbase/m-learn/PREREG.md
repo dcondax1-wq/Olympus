@@ -68,3 +68,10 @@ Skill "kept" = Holm p < 0.05 AND IC > 0 in at least 5 of 6 years AND both coins.
   in September) are dropped. Entry = open of the next 5m bar. Also shown: day session only, and the top-10% rule after $2.90 a micro.
 - Reading: PASS = "the pattern carries over, worth a frozen test on the PC's tick year". FAIL = "crypto flow skill does not carry to NQ in
   this sample". Neither is a trading rule. The smallest IC the sample could have shown (power) is reported beside it.
+
+## Amendment 1 (2026-12-25 ~16:00 ET, before the NQ look; asked for by the captain after lane a-reader's finding)
+The recorder changed futures contract inside session 2026-09-11 (a jump of about 299 points). Sessions 2026-09-11 and 2026-09-14 are left out. So
+the jump cannot leak into the trailing volatility either, features are computed separately before 09-11 and from 09-15 on, each part with a
+300-bar warm-up. This replaces the "8 sigma jump between day files" rule (kept as a printed check). All NQ sessions were used by earlier studies: the
+look is one frozen, in-sample look, grade C at most, never a pass for trading.
+Also logged: crypto results are always shown beside the price-only model; two baselines (last bar's sign, always long) were added on z-skeptic's checklist.
