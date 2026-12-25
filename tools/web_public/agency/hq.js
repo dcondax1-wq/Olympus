@@ -123,9 +123,24 @@
     count();
   }
 
+  /** long lists start short ('Show the whole list' opens them); a link into a folded part opens it first */
+  function folds() {
+    [].forEach.call(d.querySelectorAll('.hq-all'), function (b) {
+      var box = $(b.getAttribute('data-for')); if (!box) return;
+      var see = function () { b.hidden = !box.classList.contains('hq-short') || box.children.length <= 5; };
+      b.addEventListener('click', function () { box.classList.remove('hq-short'); b.hidden = true; });
+      if (root.MutationObserver) new MutationObserver(see).observe(box, { childList: true });
+      see();
+    });
+    d.addEventListener('click', function (e) {
+      var a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null, h = a ? a.getAttribute('href').slice(1) : '', t = h ? $(h) : null;
+      for (var x = t; x; x = x.parentElement) if (x.tagName === 'DETAILS') x.open = true;
+    });
+  }
+
   function boot() {
     if (!$('hq')) return;
-    drawWeek();
+    drawWeek(); folds();
     var sums = {}, ex = {};
     SLICES.forEach(function (k) { var s = lsGet('agency.' + k + '.summary'); if (s) sums[k] = s; });
     // the lead list: the one agency.js (the CRM below) already loaded (window.AGENCY.S.data), so nothing is fetched twice; leads.json after 8 s
@@ -150,6 +165,8 @@
     Promise.all([leadsP, exP]).then(function (r) {
       var data = r[0] || {}, R = compute({ crm: lsGet('agency.crm.v1'), leads: data.leads || [], sums: sums, exists: ex, today: localDay() });
       draw(R, ex);
+      var smp = $('hqWaitSample'); if (smp) smp.hidden = !(data.sample || data.demo);
+      if ((data.sample || data.demo) && R.next.to === '#today' && !R.due) $('hqNextWhy').textContent = 'Practice only: these are sample businesses, not your leads. Read the opener out loud once; do not dial.';
       API.ready = true; API.last = R;
     });
   }

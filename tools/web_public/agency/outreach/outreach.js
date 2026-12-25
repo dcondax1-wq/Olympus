@@ -69,7 +69,7 @@ function card(L) {
   const heat = h('span', 'pill ' + (L.heat || ''), (L.heat || '').toUpperCase() || 'LEAD'); heat.setAttribute('aria-label', `${L.heat || 'unrated'} lead`); top.appendChild(heat); li.appendChild(top);
   li.appendChild(h('p', 'meta', [w.v.niche, w.v.town, L.phone || 'no phone on the map: look it up first'].join(' · ')));
   li.appendChild(h('p', 'step ' + w.p.step, w.p.label));
-  const demo = h('a', 'demo', w.v.demo_own ? 'Their site (built)' : 'Niche demo (their own site not built yet)'); demo.href = w.v.demo; demo.target = '_blank'; demo.rel = 'noopener';
+  const demo = h('a', 'demo', w.v.demo_own ? 'Their site (built)' : 'Niche demo (their own site not built yet)'); demo.href = /^https:/.test(w.v.demo) ? w.v.demo : '../demos/'; if (demo.getAttribute('href') === '../demos/') demo.textContent = 'See the sample sites'; demo.target = '_blank'; demo.rel = 'noopener';
   demo.setAttribute('aria-label', `Open the demo for ${L.name}`); li.appendChild(demo);
   const act = h('div', 'btns');
   if (L.phone) { const tel = h('a', 'ag-btn primary', 'Call'); tel.href = 'tel:' + L.phone.replace(/[^\d+]/g, ''); tel.setAttribute('aria-label', `Call ${L.name}, ${L.phone}`); act.appendChild(tel); }
