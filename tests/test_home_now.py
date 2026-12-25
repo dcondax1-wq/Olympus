@@ -1,4 +1,4 @@
-"""HOME'S TOP LINE + PLACE (renaissance/home9.js, home9.css; t-home 2026-12-25).
+"""HOME'S TOP LINE + PLACE (renaissance/wallet.js + wallet.css; t-home 2026-12-25).
 
     python -X utf8 -m tests.test_home_now        (~20 s; node + a local copy of the site, no network)
 
@@ -54,12 +54,15 @@ def pure():
     if not exe:
         return check("a. node is here", False)
     with tempfile.TemporaryDirectory() as tmp:
-        shutil.copy(os.path.join(REN, "home9.js"), os.path.join(tmp, "h9.mjs"))
+        with open(os.path.join(REN, "wallet.js"), encoding="utf-8") as f:
+            block = f.read().split("/*NOW:", 1)[1].split("*/", 1)[1].split("/*END NOW*/", 1)[0]
+        with open(os.path.join(tmp, "now.mjs"), "w", encoding="utf-8") as f:
+            f.write("const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);\n" + block + "\nexport { nowLine, todayTasks };\n")
         with open(os.path.join(tmp, "h.mjs"), "w", encoding="utf-8") as f:
             f.write(HARNESS)
-        r = subprocess.run([exe, os.path.join(tmp, "h.mjs"), "file://" + os.path.join(tmp, "h9.mjs")], capture_output=True, text=True, timeout=60)
+        r = subprocess.run([exe, os.path.join(tmp, "h.mjs"), "file://" + os.path.join(tmp, "now.mjs")], capture_output=True, text=True, timeout=60)
     if r.returncode:
-        return check("a. node runs home9.js", False, r.stderr[-600:])
+        return check("a. node runs the NOW block of wallet.js", False, r.stderr[-600:])
     o = json.loads(r.stdout)
     t = {k: (v or {}).get("t") if isinstance(v, dict) else v for k, v in o.items()}
     check("a. an open trade beats everything", t["trade"] == "ATLAS is long now" and o["trade"]["area"] == "trading", o["trade"])
@@ -85,7 +88,7 @@ def browser():
             p.goto(url, wait_until="load")
             p.wait_for_function("window.WALLET && window.WALLET.ready()", timeout=30000)
             p.wait_for_timeout(300)
-            L = p.evaluate("""() => { const a = document.getElementById('h9now'), r = a.getBoundingClientRect(); return { t: a.querySelector('.h9-t').textContent, area: a.dataset.area, h: r.height, top: r.top,
+            L = p.evaluate("""() => { const a = document.getElementById('wnow'), r = a.getBoundingClientRect(); return { t: a.querySelector('.w-nt').textContent, area: a.dataset.area, h: r.height, top: r.top,
               lit: [...document.querySelectorAll('.w-card.is-lit')].map((c) => c.dataset.id), sh: document.documentElement.scrollHeight, foot: document.querySelector('.w-foot').getBoundingClientRect().bottom }; }""")
             check("b. the line is on the first screen, 44 px or more, and only its own card is lit", len(L["t"]) > 5 and L["h"] >= 44 and L["top"] < 200 and L["lit"] == ([L["area"]] if L["area"] else []), L)
             check("b. no empty scroll under the page (it was 400 px)", L["sh"] - L["foot"] < 60, L)
@@ -110,17 +113,17 @@ def browser():
             p.wait_for_timeout(450)
 
             # Everything
-            p.click("#h9allb")
+            p.click("#wallb")
             p.wait_for_timeout(700)
             want = [it["href"] for r in rooms() for it in r["items"]]
-            got = p.evaluate("[...document.querySelectorAll('#h9all a')].map((a) => a.getAttribute('href'))")
+            got = p.evaluate("[...document.querySelectorAll('#wall a')].map((a) => a.getAttribute('href'))")
             check(f"b. Everything lists all {len(want)} pages of rooms.js, by area, taps 44 px or more", got == want and not AK.taps(p), (len(got), AK.taps(p)[:4]))
             p.evaluate("window.scrollTo(0, 1500)")
             y0 = p.evaluate("window.scrollY")
-            p.evaluate("document.querySelector('#h9all a[href=\"activity.html\"]').click()")
+            p.evaluate("document.querySelector('#wall a[href=\"activity.html\"]').click()")
             p.wait_for_url(re.compile("activity"))
             p.go_back(wait_until="load")
-            p.wait_for_function("!document.getElementById('h9all').hidden", timeout=15000)
+            p.wait_for_function("!document.getElementById('wall').hidden", timeout=15000)
             p.wait_for_timeout(400)
             y1 = p.evaluate("window.scrollY")
             check("b. Back = Everything still open at the same place", abs(y1 - y0) < 80, (y0, y1))

@@ -86,7 +86,7 @@ AREAS["olympus"].append("dash_intros")   # owner 2026-12-17: the Trading / Plann
 AREAS["olympus"].append("motion_once")   # fix wave 12-22 f-motion: once per app open (renaissance/once.js; browser ~1 min)
 AREAS["olympus"].append("open_film")   # owner 2026-12-17: his picked film on every open (home.html #forge; a saved copy in le-film-v1; the animated copy when video is refused; browser, ~40 s)
 AREAS["olympus"].append("home_cards")   # owner 2026-12-19: Home = the Wallet, 6 cards (renaissance/home.html + wallet.js/css; home5 + the Deck retired); classic Home = today.html (browser, ~1 min)
-AREAS["olympus"].append("home_now")    # t-home 2026-12-25: Home's "what matters now" line, press, Back to the same place, Everything (home9.js; node + browser, ~20 s)
+AREAS["olympus"].append("home_now")    # t-home 2026-12-25: Home's "what matters now" line, press, Back to the same place, Everything (wallet.js; node + browser, ~20 s)
 AREAS["olympus"].append("rooms_map")   # owner 2026-12-19 "table contents": THE ONE MAP (renaissance/rooms.js) - every app page one home, Home's Everything drawn from it (static, < 1 s)
 AREAS["olympus"].append("personal")   # owner 2026-12-19: Home's 7th card, Personal (renaissance/personal.*: shifts -> Planner, bills, dates, lock, backup; static + browser ~1 min)
 AREAS["olympus"].append("no_old_nav")   # day-1218-oldstuff (owner 12-18 "get rid of all this old stuff"): no way from the current app into an old screen; JARVIS = more.html (voice, ?ask=); old shells forward a person (browser, ~2 min)
