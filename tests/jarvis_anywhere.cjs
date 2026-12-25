@@ -136,7 +136,7 @@ async function ask(br, b) {
   const ex = await said(p, 'Explain this page');
   check('ask, no key: "Explain this page" says what it is for and quotes the numbers on it, marked as the page\'s', /prop account/.test(ex[0]) && /\$\d/.test(ex[0]) && /numbers on this page|report/i.test(ex[1]), ex);
   const good = await said(p, 'Is this good or bad?');
-  check('ask, no key: "Is this good or bad?" gives the verdict from the files with its source', /tightest/.test(good[0]) && /report/i.test(good[1]) && good[3].length > 0, good);
+  check('ask, no key: "Is this good or bad?" gives the verdict from the files with its source, and no link to the page he is on', /tightest/.test(good[0]) && /report/i.test(good[1]) && good[3].length === 0, good);
   const c1 = await said(p, 'What changed here?');
   check('ask, no key: "What changed here?" the first time says so', /First time/.test(c1[0]), c1);
   await p.evaluate(() => { const S = JSON.parse(localStorage.getItem('jarvis.any.seen.v1')), v = S['renaissance/mffu.html'].v, k = Object.keys(v)[0]; v[k] = '$1'; localStorage.setItem('jarvis.any.seen.v1', JSON.stringify(S)); });
