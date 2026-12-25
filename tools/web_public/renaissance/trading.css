@@ -14,8 +14,8 @@ html[data-hs="trading"][data-scheme="light"] body { --tab-bg: rgba(255,255,255,.
 .tr .hs-view { --hs-lift: calc(-1 * min(76px, max(14.9vw, 6.9svh))); container-type: size; }
 .tr .hs-view > :is(img, video) { inset: auto; --fw: max(100cqw, 46cqh); left: calc((100cqw - var(--fw)) / 2); top: calc(var(--fw) * .22388); width: var(--fw); height: calc(var(--fw) * 1.54229); }
 .tr .hs-hero::after { height: 24%; }
-html[data-hs="trading"][data-scheme="light"] .hs-hero::after { height: 26px; }      /* daylight: the glass ends in a short melt, its times stay on the dark */
-html[data-hs="trading"][data-scheme="light"] .tr-ax { bottom: 38px; }
+html[data-hs="trading"][data-scheme="light"] .tr-ax { bottom: 22px; }
+html[data-hs="trading"][data-scheme="light"] .hs-next { margin-top: 12px; }
 .tr .hs-say { pointer-events: none; }
 .tr .hs-num { margin: 2px 0 4px !important; }
 .tr .hs-num.is-none { font-size: 32px; line-height: 1.15; letter-spacing: -.02em; }

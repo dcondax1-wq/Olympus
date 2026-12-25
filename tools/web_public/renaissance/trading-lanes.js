@@ -63,7 +63,7 @@ const say = (e, s) => { if (e && e.textContent !== s) e.textContent = s; };
 /** the calendar: one row per account, a bar of light from its last trade to its last day; today is the bright column, shut days are dim */
 export function paintAlive(clocks, nowS, bot, src) {
   const A = aliveOf(clocks, nowS, bot), go = $('trNext'); if (!go) return;
-  go.dataset.lvl = A.lvl; say($('trHead'), A.head); say($('trSub'), A.sub); say($('trBig'), A.big); say($('trUnit'), A.unit); say($('trNote'), A.note); $('trNote').hidden = !A.note;
+  go.dataset.lvl = A.lvl; say($('trHead'), A.head); say($('trSub'), String(A.sub || '').replace('Needs the bot on.', 'Needs\u00a0the\u00a0bot\u00a0on.')); say($('trBig'), A.big); say($('trUnit'), A.unit); say($('trNote'), A.note); $('trNote').hidden = !A.note;
   say($('trSrc'), src || ''); const cal = $('trCal'), today = etParts(nowS).ymd, ok = clocks.filter((c) => c.left >= 0), sig = JSON.stringify([clocks, today, bot]); if (cal.dataset.sig === sig) return; cal.dataset.sig = sig; cal.textContent = '';
   cal.closest('details').hidden = !ok.length; if (!ok.length) return;
   const end = ok[ok.length - 1].hard; let from = ok.map((c) => c.last || add(c.hard, -7)).sort()[0]; if (gap(from, end) > 10) from = add(end, -10);
