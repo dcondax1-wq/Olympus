@@ -665,12 +665,12 @@ export function createActPack(opts) {
     const body = head ? head : one ? `${steps[0]}.` : `${steps.length} changes:\n${steps.map((s, i) => `${i + 1}. ${s}`).join('\n')}`;
     const text = `${body}\n${one || head ? 'Yes or no?' : `Save ${steps.length === 2 ? 'both' : 'all ' + steps.length}? Yes or no.`}${old ? `\n(Not saved, because you did not say yes: ${old.steps.join('; ')}.)` : ''}`;
     pending.summary = body;
-    return reply('confirm', text, { say: `${one ? steps[0] + '.' : head ? head.split('\n')[0] : `${steps.length} changes. ` + steps.join('. ') + '.'} Yes or no?`, pending: { token: pending.token, id: 'act', summary: body, steps }, private: priv, ...obj(extra), result: priv ? { waiting_for_his_yes: '[private, shown to him]' } : { waiting_for_his_yes: steps, saved: false } });
+    return reply('confirm', text, { say: `${one ? steps[0] + '.' : head ? head.split('\n')[0] : `${steps.length} changes. ` + steps.join('. ') + '.'} Yes or no?`, pending: { token: pending.token, id: pending.token, summary: body, steps }, private: priv, ...obj(extra), result: priv ? { waiting_for_his_yes: '[private, shown to him]' } : { waiting_for_his_yes: steps, saved: false } });
   }
   const live = () => { if (pending && nowMs() - pending.at > PENDING_MS) { lapsed = pending; pending = null; } if (question && nowMs() - question.at > PENDING_MS) question = null; return pending; };
   async function confirm(token) {
     const p = live();
-    if (!p) return lapsed && (!token || token === lapsed.token) ? late() : null;
+    if (!p) return lapsed && (!token || token === lapsed.token) ? late() : token ? err('gone', 'That one is no longer waiting, so nothing was changed.') : null;
     if (token && token !== p.token) return err('gone', 'That one is no longer waiting, so nothing was changed.');
     pending = null;
     try {
@@ -865,13 +865,13 @@ export function createActPack(opts) {
   async function ask(text0, env) {
     const text = str(text0, 900), t = plain(text); if (!text) return null; live();
     if (YES.test(t) && !(question && question.options.some((x) => x.yes))) {
-      if (pending && pending.cut) { pending.cut = false; pending.at = nowMs(); return reply('confirm', `You asked me something else in between, so to be sure:\n${pending.summary}\nYes or no?`, { pending: { token: pending.token, id: 'act', summary: pending.summary, steps: pending.steps }, private: pending.priv }); }
+      if (pending && pending.cut) { pending.cut = false; pending.at = nowMs(); return reply('confirm', `You asked me something else in between, so to be sure:\n${pending.summary}\nYes or no?`, { pending: { token: pending.token, id: pending.token, summary: pending.summary, steps: pending.steps }, private: pending.priv }); }
       if (pending) return confirm(); if (lapsed) return late(); if (!question) return null;
       return reply('ask', `I still need this first: ${question.text}`, { private: !!question.priv, ask: { field: question.field, options: question.options.map((x) => x.label) } });
     }
     if (NO.test(t)) { const c = cancel(); return c; }
     if (question) { const l = await answer(text); if (l) { const raw = question.raw; question = null; return l[0].v === 'draft' ? draft({ ...l[0], text: l[0].text.replace(/^(?:(?:to )?say|saying|that says|tell (?:him|her|them))(?: that)? /i, '') }) : propose(l, raw); } }
-    if (pending && /^(?:yes|yeah|yep|ok|okay|sure)\b.{0,3}\b(?:and|but|also|to|for|plus|except)\b/i.test(text)) return reply('confirm', `Just "yes" saves this, "no" drops it:\n${pending.summary}\nThe rest you can say after.`, { pending: { token: pending.token, id: 'act', summary: pending.summary, steps: pending.steps }, private: pending.priv });
+    if (pending && /^(?:yes|yeah|yep|ok|okay|sure)\b.{0,3}\b(?:and|but|also|to|for|plus|except)\b/i.test(text)) return reply('confirm', `Just "yes" saves this, "no" drops it:\n${pending.summary}\nThe rest you can say after.`, { pending: { token: pending.token, id: pending.token, summary: pending.summary, steps: pending.steps }, private: pending.priv });
     const am = pending && pending.ops.length === 1 && pending.src && /^(?:no,? |actually,? |wait,? )*(?:make it|change it to|do|at|instead at)\s+(.+?)(?: instead)?$/i.exec(text);
     if (am) { const P = await planner(), w = readWhen(am[1], P, P.dayOf(new Date(nowMs()))), d = pending.src; if (w.any && !w.rest && d.w) { pending = null; const r = await propose([{ ...d, w: { ...d.w, ...(w.t ? { t: w.t, t2: w.t2, rel: 0, mid: false } : {}), ...(w.day ? { day: w.day } : {}), ...(w.rel ? { rel: w.rel } : {}), any: true } }], text); if (pending) pending.src = d; return r; } }
     const D = await drafts(text);
@@ -925,6 +925,6 @@ export function createActPack(opts) {
   }
   const ready = planner().then(() => true, () => false);
   try { undoList(); } catch (_) { /* pruned next time */ }
-  return { id: 'act', defs: DEFS.map((d) => ({ ...d })), ready, pick, match, run, ask, confirm, cancel, due, knowNow, planDay: (d) => run('plan_day', { day: d }), get pending() { const p = live(); return p ? { token: p.token, id: 'act', summary: p.summary, steps: p.steps.slice() } : null; }, undoable: () => undoList().filter((x) => !x.undone).map((x) => ({ t: x.t, say: x.say })) };
+  return { id: 'act', defs: DEFS.map((d) => ({ ...d })), ready, pick, match, run, ask, confirm, cancel, due, knowNow, planDay: (d) => run('plan_day', { day: d }), get pending() { const p = live(); return p ? { token: p.token, id: p.token, summary: p.summary, steps: p.steps.slice() } : null; }, undoable: () => undoList().filter((x) => !x.undone).map((x) => ({ t: x.t, say: x.say })) };
 }
 export default createActPack;

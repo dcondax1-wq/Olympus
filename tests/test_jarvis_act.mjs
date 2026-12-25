@@ -29,6 +29,12 @@ const local = (ms) => { const d = new Date(ms); return `${P.dayOf(d)} ${String(d
   check('the week shows a bill on the phone', /Mon Dec 28: Rent, \$1,450, due; 6:00 PM Gym/.test(r.text) && r.private === true, r.text); check('and the model never gets it', !/rent|1,450/i.test(JSON.stringify(r.result)) && r.result.private_items === 1, r.result);
   const e = phone({}); check('an empty list says so', T(await e.say('how many things are on my list')) === 'Your list is empty.'); check('reading writes nothing', !e.m.has(P.TASKS_KEY) && !e.m.has(P.KEY)); }
 
+/* the AI brain (agent.js) holds { pending } and calls confirm(pending.id) / cancel(pending.id) on his yes / no */
+{ const S = phone(); await S.act.ready; let r = await S.act.run('act_add', { kind: 'event', title: 'Gym', when: 'today 6pm' }); const id = r.pending.id; r = await S.act.confirm(id);
+  check("the brain's yes saves it", /^Done\./.test(T(r)) && S.st().events.length === 1, T(r)); check('a second yes to it says so, never nothing', /no longer waiting/.test(T(await S.act.confirm(id))));
+  r = await S.act.run('act_add', { kind: 'task', title: 'One' }); const old = r.pending.id; await S.act.run('act_add', { kind: 'task', title: 'Two' }); r = await S.act.confirm(old); check('a yes to the older offer never saves the newer', /no longer waiting/.test(T(r)) && !S.tasks().length, T(r));
+  r = await S.act.run('act_add', { kind: 'task', title: 'Three' }); S.min(5); const l = await S.act.confirm(r.pending.id); check('a late yes asks again', /Yes or no|still/i.test(T(l)) && !S.tasks().length, T(l)); }
+
 /* ---------------------------------------------------------------- 1. his words: what he says -> the exact summary (or the one question) */
 const SEED = async (S) => { await S.say('add call with the accountant at 2:30 pm', 'yes', 'add gym at 6pm', 'yes', 'add task write the invoice', 'yes', 'add task order printer ink tomorrow', 'yes', 'remind me at 8pm to stretch', 'yes', 'add a bill: rent 1450 on the 1st', 'yes', 'remember that I trade best before 10', 'yes', 'add team meeting Monday 10am to 11am', 'yes'); };
 const SAYS = [
@@ -79,7 +85,7 @@ check('every seed step was saved', await (async () => { const S = phone(); await
   const S = phone(); let r = await S.say('add gym at 6pm'), tok = r.pending.token; r = await S.say('yes');
   check('yes saves and reads it back', r.saved && /Gym: today at 6:00 PM/.test(r.text) && S.st().events[0].start === '18:00' && S.json(P.TODAY_KEY).events.some((e) => e.title === 'Gym'), r.text);
   check('a second yes does nothing', (await S.say('yes')) === null && S.st().events.length === 1, '');
-  r = await S.act.confirm(tok); check('an old Yes button does nothing', r === null && S.st().events.length === 1, r);
+  r = await S.act.confirm(tok); check('an old Yes button says so and writes nothing', /no longer waiting/.test(T(r)) && r.ok === false && S.st().events.length === 1, r);
   await S.say('add a nap at 4pm'); r = await S.act.confirm('nope'); check('a wrong token changes nothing', !r.ok && S.st().events.length === 1 && S.act.pending, r);
   r = await S.say('no'); check('no drops it', /nothing was changed/.test(r.text) && !S.act.pending && (await S.say('yes')) === null, r);
   await S.say('add a nap at 4pm'); S.min(4); r = await S.say('yes'); check('a late yes changes nothing and says so', r.intent === 'act_late' && /more than 3 minutes/.test(r.text) && S.st().events.length === 1, T(r));
