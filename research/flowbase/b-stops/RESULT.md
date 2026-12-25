@@ -83,6 +83,9 @@ before anything was reported (PREREG amendment 1). **Check that the random group
   Benjamini-Hochberg 5% per family on 2021-25, then same sign with p < 0.10 in 2026. Everything in `posthoc.py` is unregistered.
 - Where the registered wording was loose: "bar size" is the sweep bar's range in ATR. The LIT ledgers do not store touch or time beyond: "room to the next level" and "minutes from sweep to entry" stand in.
 - Bars cannot see stop orders. Extra volume beyond a level fits stops but does not prove them.
+- Round numbers use true contract prices (roll gaps removed; the total shifts match z-skeptic's). Three gaps (2024-06, 2025-06, 2026-06) are estimates, so older prices could be off by
+  tens of points. Post hoc check (`roundcheck.py`, 22 stretches between rolls): farther in 20 of 22, comes back less in 20 of 22, more volume in 20 of 22. From 2026-06-15 on, where
+  the gaps are surest: farther +0.11 ATR (p 0.03), comes back 2.7 points less (p 0.04), volume +1.7% (p 0.12, not clear on its own).
 - ES starts 2025-04. After 2026-10-16 the NQ bars are MNQ (volume ratios dropped for 20 days). The 1-minute look uses the same 2026 days, so it is not independent proof.
 - Every p, count and range: `results.json`, `posthoc.json`. Six named-level results were repeated with a second random draw.
 
