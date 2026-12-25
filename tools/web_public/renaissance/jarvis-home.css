@@ -133,7 +133,7 @@ html[data-hs="jarvis"][data-scheme="light"] .hs-hero::after { height: 50%; backg
 [data-hs="jarvis"] .jv[data-mode="answer"] #jsay { bottom: 4px; text-align: center; }
 [data-hs="jarvis"] .jv[data-mode="answer"] #jsay .hs-line, [data-hs="jarvis"] .jv[data-mode="answer"] #jsay .hs-sub { display: none; }
 [data-hs="jarvis"] .hs .answer { position: relative; }
-[data-hs="jarvis"] .hs .ansx { position: absolute; top: 10px; right: -12px; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: var(--hs-ink2); }
+[data-hs="jarvis"] .hs .ansx { position: absolute; z-index: 2; top: 10px; right: -12px; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: var(--hs-ink2); }
 [data-hs="jarvis"] .hs .answer .q { padding-right: 40px; }
 [data-hs="jarvis"] .hs .answer .jlinks { margin: 0; } [data-hs="jarvis"] .hs .answer .jlinks + .jlinks { margin-top: -10px; }
 [data-hs="jarvis"] .hs .jlink { padding: 0; border: 0; background: none; }
