@@ -74,7 +74,7 @@ const ago = (s) => (s == null ? 'unknown' : s < 90 ? 'just now' : s < 3600 ? `${
 const etHm = (t) => { try { return new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' }).format(new Date(t * 1000)) + ' ET'; } catch (e) { return ''; } };
 /** the plain-words copy for the voice: no $ signs or symbols read out wrong */
 export function sayOf(t) {
-  return String(t || '').replace(/\$(\d[\d,]*)(\.\d\d)?/g, (m, a, c) => `${a}${c && c !== '.00' ? c : ''} dollars`).replace(/(^|\s)-(\d[\d,.]* dollars)/g, '$1minus $2')
+  return String(t || '').replace(/\$(\d+(?:,\d{3})*)(\.\d\d)?/g, (m, a, c) => `${a}${c && c !== '.00' ? c : ''} dollars`).replace(/(^|\s)-(\d[\d,.]* dollars)/g, '$1minus $2')
     .replace(/\+(\d[\d,.]* dollars)/g, 'plus $1').replace(/%/g, ' percent').replace(/·/g, ',').replace(/\s+/g, ' ').trim();
 }
 
@@ -94,7 +94,7 @@ async function getJSON(path, ms) {
   return p;
 }
 let renP = null;
-const ren = () => { if (!renP) renP = (typeof window !== 'undefined' && window.REN && window.REN.model ? Promise.resolve(window.REN) : import('../renaissance/ren-live.js?v=d16').catch(() => null)); return renP; };
+const ren = () => { if (!renP) renP = (typeof window !== 'undefined' && window.REN && window.REN.model ? Promise.resolve(window.REN) : import('../renaissance/ren-live.js?v=d17').catch(() => null)); return renP; };
 /** the dashboards' live model + the raw PC post: the copy the page already holds (<= 2 min old), else a fresh load */
 async function live() {
   const R = await ren(); if (!R || !R.last) return null;

@@ -32,8 +32,8 @@ const str = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u0008\u000b-\
 const within = (p, ms) => Promise.race([Promise.resolve(p).catch(() => null), new Promise((ok) => setTimeout(() => ok(null), ms))]);
 
 // the modules, at the same addresses as the old hub's (one copy of each in the phone's cache)
-export const PATHS = { data: './data.js', answers: './answers.js?v=17', biz: './biz.js?v=b19', brain: './brain.js', assistant: './assistant.js', tools: './tools.js',
-  plancore: '../renaissance/plancore.js', connect: './connect.js?v=7', fixit: './fixit.js?v=9', now: './now.js?v=3', agent: './agent.js?v=1' };
+export const PATHS = { data: './data.js', answers: './answers.js?v=18', biz: './biz.js?v=b20', brain: './brain.js', assistant: './assistant.js', tools: './tools.js',
+  plancore: '../renaissance/plancore.js', connect: './connect.js?v=8', fixit: './fixit.js?v=10', now: './now.js?v=3', agent: './agent.js?v=1' };
 const OK = {
   plancore: (m) => typeof m.todaySummary === 'function' && typeof m.normTasks === 'function',
   data: (m) => typeof m.getFacts === 'function' && typeof m.refresh === 'function',
@@ -160,6 +160,13 @@ export function followUps(t0, last) {
     if (k === 'week') { add(q.replace(rx, /before|last/.test(a[0]) ? 'last week' : a[0])); break; }
     add(q.replace(rx, k === 'tenor' && !/year|yr|month/.test(a[0]) ? `${a[0].replace(/^the /, '')} year` : k === 'edge' ? a[0].replace(/^the /, '') : a[0])); if (k === 'firm' || k === 'event') { add(`when is ${a[0]}`); } break;
   }
+  // "nq low wednesday" -> "and high"; "last cpi" -> "and core"; "top of value" -> "and the bottom"; "call engine cost" -> "and the 3d one"; "the keep alive" -> "and the one after"
+  const pair = [['low', 'high'], ['high', 'low'], ['top', 'bottom'], ['bottom', 'top'], ['up', 'down'], ['wins', 'losses'], ['first', 'second'], ['buyers', 'sellers']].find(([a, b]) => new RegExp(`^(?:the )?${b}$`).test(x) && new RegExp(`\\b${a}\\b`).test(q)); if (pair) add(q.replace(new RegExp(`\\b${pair[0]}\\b`), pair[1]));
+  if (/^(?:the )?core(?: one)?$/.test(x) && /\b(cpi|inflation|pce)\b/.test(q)) add(q.replace(/\b(cpi|inflation|pce)\b/, 'core $1'));
+  if (/^(?:the )?(?:one|time|day) after(?: that)?$|^after that$|^then what$/.test(x) && /keep ?-?alive/.test(q)) add('when is the keep alive after the next one');
+  const offer = /\b(starter|3d|signature|call engine|care plan)\b/.exec(x), was = /\b(starter|3d|signature|call engine|care plan)(?: (?:site|plan|one))?\b/.exec(q); if (offer && was && few <= 4) add(q.replace(was[0], offer[1] === 'starter' ? 'starter site' : offer[1] === '3d' || offer[1] === 'signature' ? '3d signature site' : offer[1]));
+  if (/\b(?:bad|worse|ugly|down|rough) (?:market|year|month|case|one)\b/.test(x) && /\b(odds|chances?|pass|passes|pays?|payout)\b/.test(q)) add(/\bodds\b/.test(q) ? q : `odds on ${(SLOTS[0][1].exec(q) || ['atlas'])[0]}`);
+  if (/^why(?: not)?$/.test(x) && /\b(pay|pays|paid|payout|money)\b/.test(q)) add('when is my next payout');
   if (/^if (?:the )?(?:market|it|things?) .*\b(?:bad|worse|sucks?|ugly|good|better)\b/.test(x)) add(`odds on ${(SLOTS[0][1].exec(q) || ['the 50k'])[0]}`);
   const who = SLOTS[0][1].exec(q), it = /\b(its|it|that|this|they|them|those)\b/.exec(x), own = SLOTS.some(([k, rx]) => k !== 'edge' && k !== 'tenor' && rx.test(x)) || TOPIC_OF.some(([rx]) => rx.test(x));
   if (!own && who && it) {
@@ -194,7 +201,7 @@ const MFFU_PAY = /\b(?:pay ?)?che(?:ck|que)s?(?: from (?:mffu|them|the firm))?\b
 const SITE = (() => { try { return new URL('../', import.meta.url).href; } catch (_) { return '/'; } })();
 // a link the page may show: this site only (the page's origin; in node tests, the site folder), never javascript: or another site
 const KINDS = /^(path|line|bars|day|compare|split|gauge|week|steps)$/;
-const okVisual = (v) => (isObj(v) && KINDS.test(v.kind) && isObj(v.data) ? { kind: v.kind, title: str(v.title, 80), unit: str(v.unit, 12), data: v.data, from: isObj(v.from) ? v.from : str(v.from, 160), ...(v.private ? { private: true } : {}) } : null);
+const okVisual = (v) => (isObj(v) && KINDS.test(v.kind) && isObj(v.data) ? { kind: v.kind, title: str(v.title, 80), unit: str(v.unit, 24), data: v.data, from: isObj(v.from) ? v.from : str(v.from, 160), ...(v.private ? { private: true } : {}) } : null);
 const follows = (a) => (Array.isArray(a) ? a.map((x) => str(safe(isObj(x) ? x.text || x.q : x), 90)).filter(Boolean).slice(0, 3) : []);
 const okLink = (u) => {
   try {
@@ -444,7 +451,9 @@ export function createJarvis(opts) {
   const smartActive = () => { try { const s = brain && brain.smart; return !!(s && s.active); } catch (_) { return false; } };
 
   // every exact answer, pages first (no AI, nothing sent)
-  async function lookup(q) {
+  const said = (q) => { const R = packs.find((p) => p.id === 'reach'); try { return R && typeof R.canon === 'function' && !isPrivate(q) ? R.canon(q) : q; } catch (_) { return q; } };
+  async function lookup(q0) {
+    const q = said(q0);
     const R = packs.find((p) => p.id === 'reach');
     if (!PRIVATE_C.test(cidOf(q) || '')) { try { if (R && R.match(q)) { const r = await within(R.ask(q), 12e3); if (r && r.text && !r.nodata) return norm(r, 'reach'); } } catch (_) { /* the others */ } const k = await knows(q); if (k) return k; }
     return exact(q);
@@ -517,6 +526,7 @@ export function createJarvis(opts) {
   }
   // exact, on the phone, with or without a key: maths, an account that is not here, how LIT works, two questions in one, a follow-up on the last one
   async function plainly(t, open) {
+    if (/^\W*(?:please |can you |jarvis,? )*(?:write|make|tell|sing|give) (?:me |us )?(?:a |an |some )?(?:\w+ )?(?:rap|poem|song|story|haiku|joke|lyrics|speech)\b/i.test(t) && !agentOn() && !smartActive()) return norm({ text: NO_KEY, intent: 'assistant_offline' }, 'brain');
     const mt = quickMaths(t); if (mt) return norm({ text: mt, intent: 'maths' }, 'rules');
     const no = notMine(t); if (no) return norm({ text: `I do not have ${no}. Here I only follow your MFFU accounts, the bots, the agency and your own pages. Ask "how are my accounts" for the ones I know.`, intent: 'not_here' }, 'rules');
     await within(ready, 6000); await within(packsP, 4000);
@@ -527,7 +537,7 @@ export function createJarvis(opts) {
     }
     if (agent && agent.pending) return null; const act = packs.find((p) => p.id === 'act'); if (act && act.pending) return null;
     // "what about the 50k?" = the question before, about someone else
-    const whole = open ? followOn(t, lastQ) : null; if (whole) { const x = await lookup(whole); if (x && x.text) return { ...x, asked: whole }; }
+    const whole = open ? followOn(said(t), said(lastQ)) : null; if (whole) { const x = await lookup(whole); if (x && x.text) return { ...x, asked: whole }; }
     if (open && EXPLAIN.test(t)) { const R = packs.find((p) => p.id === 'reach'); if (R && /^x_/.test(R.match(t) || '')) { const x = await lookup(t); if (x && x.text) return x; } }      // the rule itself is on file: exact, no AI needed
     const how = LIT_NAMED.test(t) && !/\batlas|kalshi|jarvis\b/i.test(t) ? LIT_HOW.find((x, i) => x[0].test(t) && (i < 2 || !agentOn())) : null; if (how) return norm({ text: how[1], intent: 'lit_how', from: 'The LIT rules (STRATEGY.md)', links: SITE ? [{ href: new URL('../renaissance/bots.html', SITE).href, label: 'Bots HQ' }] : [] }, 'rules');
     const two = twoIn(t);
@@ -536,7 +546,7 @@ export function createJarvis(opts) {
       if (a && b && a.text && b.text && a.text !== b.text) return norm({ text: a.text + '\n' + b.text, say: `${a.say} ${b.say}`, intent: 'two', links: a.links.concat(b.links), private: a.private || b.private, from: [a.from, b.from].filter((x, i, l) => x && l.indexOf(x) === i).join(' | '), steps: a.steps.concat(b.steps) }, a.private || b.private ? 'connect' : a.src);
     }
     if (lastR && lastR.private && lastR.src === 'connect' && /^(and |so )*(till? when|until when|what time|when (is|does) (it|that)( end| start| finish)?|where( is it| at)?)\W*$/i.test(t)) return { ...lastR };
-    if (open) for (const f1 of followUps(t, lastQ)) { const x = await lookup(f1); if (x && x.text && !x.nodata && fits(f1, x)) return { ...x, asked: f1 }; }
+    if (open) for (const f1 of followUps(said(t), said(lastQ))) { const x = await lookup(f1); if (x && x.text && !x.nodata && fits(f1, x)) return { ...x, asked: f1 }; }
     const f = followUp(t, lastQ); if (!f) return null;
     const r = await within(exact(f), 9000) || (await (async () => { const R = packs.find((p) => p.id === 'reach'); try { return R && R.match(f) ? await within(R.ask(f), 9000) : null; } catch (_) { return null; } })());
     return r && r.text && !r.nodata ? { ...(r.src ? r : norm(r, 'reach')), asked: f } : null;
@@ -548,7 +558,7 @@ export function createJarvis(opts) {
     const a = await within(agentAsk(t, {}), 80e3); return a && a.ok ? norm(a, 'agent') : a && a.reason === 'stopped' ? norm({ text: 'Stopped.', intent: 'stopped' }, 'agent') : null;
   }
   async function order(text0, opt) {
-    const text = str(text0, 600), voice = !!(isObj(opt) && opt.voice), images = Array.isArray(opt.images) ? opt.images : [];
+    let text = str(text0, 600); const voice = !!(isObj(opt) && opt.voice), images = Array.isArray(opt.images) ? opt.images : [];
     if (images.length) {                                 // a picture: only a model can look at it
       await within(ready, 6000);
       if (!agentOn()) return norm({ text: 'I need an AI key to look at pictures. Tap the brain line at the top of JARVIS and paste a free Gemini key.', intent: 'needs_key' }, 'agent');
@@ -570,6 +580,7 @@ export function createJarvis(opts) {
     try { if (Act && typeof Act.ask === 'function') { const r = await within(Act.ask(text, { ...(isObj(opt.env) ? opt.env : {}), last: lastText }), 12e3); if (r && r.text) { if (agent) agent.drop(); return norm(r, 'act'); } } } catch (_) { /* the order below answers */ }
     // a change the AI prepared waits for his "yes" or "no"
     try { if (agent && agent.pending) { const r = await within(agent.answer(text), 20e3); if (r) return norm(r, 'agent'); } } catch (_) { /* a new question */ }
+    text = said(text);                                    // "zlarrior 25" = the 25K #2, "the big one" = the 50K, "wut" = what: the same names for every module
     // 0-. any page of Olympus by name, its numbers, compare, search, what is new (reach.js); null = the order below
     try { if (Reach && typeof Reach.ask === 'function' && Reach.match(text)) { const r = await within(Reach.ask(text), 12e3); if (r && r.text && !r.nodata) return norm(r, 'reach'); if (r && r.text) gone = r; } } catch (_) { /* the order below answers */ }
     if (!PRIVATE_C.test(cidOf(text) || '')) { const k = await knows(text); if (k) return k; }

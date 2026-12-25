@@ -1,4 +1,4 @@
-{
+{"floor": 190, 
 "v": 1,
 "kind": "jarvis-bank-fresh",
 "about": "The fresh exam (2026-12-25): 200 questions written before anyone looked at the joined code, run once for an honest score. Same format as jarvis_bank.json. Run: node tests/test_jarvis_bank.mjs --bank jarvis_bank2.json. Only a question whose own expected answer was wrong may change (docs/JARVIS_PROOF.md lists those).",

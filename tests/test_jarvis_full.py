@@ -6,7 +6,7 @@ import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SUITES = ["test_jarvis_follow.mjs", "test_jarvis_visuals.mjs", "test_jarvis_senses.mjs", "test_jarvis_bank.mjs", "test_jarvis_page.cjs"]
+SUITES = ["test_jarvis_know.mjs", "test_jarvis_follow.mjs", "test_jarvis_visuals.mjs", "test_jarvis_senses.mjs", "test_jarvis_bank.mjs", "test_jarvis_bank.mjs --bank jarvis_bank2.json", "test_jarvis_bank.mjs --bank jarvis_bank3.json", "test_jarvis_page.cjs"]
 
 
 def main():
@@ -15,7 +15,7 @@ def main():
         if s.endswith(".cjs") and "--quick" in sys.argv:
             continue
         try:
-            r = subprocess.run(["node", os.path.join(HERE, s)], cwd=os.path.dirname(HERE), capture_output=True, text=True, encoding="utf-8", timeout=400)
+            r = subprocess.run(["node", os.path.join(HERE, s.split()[0])] + s.split()[1:], cwd=os.path.dirname(HERE), capture_output=True, text=True, encoding="utf-8", timeout=400)
             out, code = r.stdout + r.stderr, r.returncode
         except (OSError, subprocess.TimeoutExpired) as e:
             out, code = str(e), 1

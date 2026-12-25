@@ -182,7 +182,9 @@ const unq = (s) => str(s, 400).replace(/^["']+|["']+$/g, '').replace(/[.!]+$/, '
 
 /** one step's words -> a draft { v, ... } | null. P + today: only to read the day words */
 export function readStep(seg0, P, today) {
-  const seg = str(seg0, 600).replace(LEAD, '').replace(/[?]+$/, '').trim(), W = (x) => readWhen(x, P, today); let m;
+  const seg = str(seg0, 600).replace(LEAD, '').replace(/[?]+$/, '').trim()      // "throw laundry on tomorrow's list" = add it, for that day
+    .replace(/^(?:throw|toss|stick|slap|chuck|drop|pop|jot) (.{2,80}?) (?:on|in|onto|into|to) (?:my |the )?(today|tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday)(?:'?s)? (?:to-?do )?(?:list|planner)$/i, 'add $1 to my list for $2')
+    .replace(/^(?:throw|toss|stick|slap|chuck|drop|pop) (.{2,80}?) (?:on|in|onto|into|to) (?:my |the )?((?:to-?do )?list|planner)$/i, 'add $1 to my $2'), W = (x) => readWhen(x, P, today); let m;
   const is = (rx) => (m = rx.exec(seg));
   if (is(/^(?:undo|undo (?:it|that|this|the last (?:one|change|thing)|my last change|what you (?:just )?did)|take (?:that|it) back|revert(?: (?:that|it))?|put (?:it|that) back)$/i)) return { v: 'undo' };
   if (is(/^redo(?: (?:it|that))?$/i)) return { v: 'redo' };

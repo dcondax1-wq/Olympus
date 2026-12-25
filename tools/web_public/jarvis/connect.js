@@ -145,7 +145,7 @@ const pctOf = (x, d) => { const v = num(x); return v == null ? '-' : `${pts(v, d
 const scrub = (s) => String(s == null ? '' : s).replace(/[A-Za-z]*\d{6,}[A-Za-z0-9]*/g, '(id hidden)');
 /** the plain-words copy for the voice: no $ signs or symbols read out wrong (answers.js sayOf + points, basis points, ET) */
 export function sayOf(t) {
-  return String(t || '').replace(/\$(\d[\d,]*)(\.\d\d)?/g, (m, a, c) => `${a}${c && c !== '.00' ? c : ''} dollars`)
+  return String(t || '').replace(/\$(\d+(?:,\d{3})*)(\.\d\d)?/g, (m, a, c) => `${a}${c && c !== '.00' ? c : ''} dollars`)
     .replace(/(^|\s)-(\d[\d,.]* dollars)/g, '$1minus $2').replace(/\+(\d[\d,.]* dollars)/g, 'plus $1')
     .replace(/\/MNQ\b/g, ' per MNQ').replace(/(\d) ?pts\b/g, '$1 points').replace(/(\d) ?bp\b/g, '$1 basis points').replace(/~/g, 'about ')
     .replace(/%/g, ' percent').replace(/·/g, ',').replace(/\bET\b/g, 'Eastern').replace(/&/g, 'and').replace(/\s+/g, ' ').trim();
@@ -175,12 +175,12 @@ const INTENTS = [
     + '|\\bany (meetings?|appointments?)\\b|\\b(meetings?|appointments?) (today|tomorrow|tonight|this week)\\b|\\bmy (meetings?|appointments?)\\b|\\bwhen is my (next )?(meeting|appointment)\\b').test(n)],
   ['gmail', (n) => /\bgmail\b|\bunread\b|\b(new|any) e-?mails?\b|\bmy (inbox|e-?mails?)\b|\bhow many e-?mails?\b|\bcheck (my )?e-?mail\b/.test(n)],
   ['work', (n) => !R(ACCTW).test(n) && !/\b(replace|quit|lose|leave|find|get|got|new|better|dream) (me at )?(my |a |the |this )?(\w+ )?job\b/.test(n) && R('\\bshifts?\\b|\\bwhen do i (work|start work|go to work|go in to work|get off work|get off|finish work|clock in|clock out)\\b'
-    + '|\\b(do|am) i (work|working|have work)\\b|\\bwork schedule\\b|\\bmy (next )?(work|job)( schedule| shift)?\\b|\\bwhat time (do i (start work|get off|go to work)|is my shift)\\b').test(n)],
+    + '|\\b(do|am) i (work|working|have work)\\b|\\bwork schedule\\b|\\bmy (next )?(work|job)( schedule| shift)?\\b|\\bwhat time (do i (start work|get off|go to work)|is my shift)\\b|\\b(done|finished|off|out) (with |at |from |of )?(my )?work\\b|\\bwhen am i (off|done|free|working)\\b').test(n)],
   ['bills', (n) => /\bbills?\b|\bsubscriptions?\b|\bwhat do i owe\b|\bautopay\b|\b(rent|mortgage|car payment|phone bill|utilities) (due|is due|this month)\b/.test(n) && !/\bdollar bills?\b/.test(n)],
   ['dates', (n) => R('\\bbirthdays?\\b|\\banniversar(y|ies)\\b|\\bimportant dates\\b|\\bmy dates\\b|\\b(licen[cs]e|registration|insurance|passport|lease|inspection)\\b.*\\b(expire[sd]?|expiring|expiry|expiration|due|renew\\w*|run out|up for renewal)\\b'
     + '|\\b(when|what) (does|do|is|are) my (licen[cs]e|registration|insurance|passport|lease)\\b').test(n)],
   ['personal', (n) => R('\\bpersonal (notes?|card|page|tab|summary|stuff|info|strip|today)\\b|\\bnotes? (on|in) (my )?personal\\b'
-    + '|\\bwhere (is|are|did i put|did i leave|do i keep) (my|the) (spare )?(keys?|car title|title|warranty|papers|documents|passport|birth certificate|social security card)\\b').test(n)],
+    + '|\\bwheres? (is |are |did i put |did i leave |do i keep )?(my|the|that) (spare )?(keys?|car title|title|warranty|papers|documents|passport|birth certificate|social security card)\\b').test(n)],
   ['brain', (n) => !/\babout (me|you|myself|yourself)\b|\bmy (notes|vault|obsidian)\b|\b(connected|linked|synced|connect|sync|link)\b/.test(n)
     && (/\bwhat (have|did|has) (we|olympus|you|the brain|zeus|jarvis|the obsidian) (learn|learned|learnt)\b|\bwhat (have|has) (we|olympus) (figured out|found out)\b/.test(n)
       || /\b(whats|what is|what are|anything) in (the |our )?(obsidian|zeus brain|vault|second brain)\b|\b(obsidian|zeus brain|second brain) (summary|stats|notes|headline)\b/.test(n)
@@ -271,7 +271,7 @@ export function createConnect(opts) {
     if (typeof o.model === 'function') return o.model();
     if (typeof window === 'undefined') return null;
     let Rv = window.REN && typeof window.REN.model === 'function' ? window.REN : null;
-    if (!Rv) { try { Rv = await import('../renaissance/ren-live.js?v=d16'); } catch (_) { Rv = null; } if (window.REN && typeof window.REN.model === 'function') Rv = window.REN; }
+    if (!Rv) { try { Rv = await import('../renaissance/ren-live.js?v=d17'); } catch (_) { Rv = null; } if (window.REN && typeof window.REN.model === 'function') Rv = window.REN; }
     if (!Rv || typeof Rv.model !== 'function') return null;
     const L = Rv.last || {}, s = Date.now() / 1000;
     if (L.m && L.raw && s - L.m.now < 120) return { m: L.m, raw: L.raw };
@@ -722,6 +722,28 @@ export function createConnect(opts) {
     const spots = arr(j.spots).filter((x) => isObj(x) && txt(x.what, 40) && txt(x.where, 80)).map((x) => ({ what: txt(x.what, 40), where: txt(x.where, 80) }));
     return { data: { shifts, bills, dates, notes, spots, updated: num(+j.updated) || 0 } };
   }
+  /* the words he saved himself: "how much is billco", "wheres that passport of mine", "when is my dentist thing" are about his card, whatever the grammar */
+  const COMMON = new Set(('bill bills phone card rent payment loan insurance credit internet electric water home house work shift place birthday anniversary important date other blue black white green spare mine that this thing with from your about today tomorrow account accounts money market trade trading '
+    + 'atlas zlarior rapid builder kalshi nasdaq futures payout payouts client clients agency website call lead leads invoice send check meeting appointment lunch dinner class event monday tuesday wednesday thursday friday saturday sunday tesla apple amazon google meta microsoft nvidia broadcom netflix chase claude jarvis olympus').split(' '));
+  const wordsOf = (x) => String(x || '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').split(' ').filter((w) => w.length > 3 && !COMMON.has(w) && !/^\d+$/.test(w));
+  const near = (a, b) => a === b || a.replace(/s$/, '') === b.replace(/s$/, '');
+  const namesIt = (n, name) => { const q = n.trim().split(' '); return wordsOf(name).some((w) => q.some((x) => near(x, w))); };
+  function owned(n) {
+    try {
+      const P = personal(), D = P.data; if (D) {
+        if (/ (how much|when|whens|due|pay|owe|cost|costs|what|whats|is|bill) /.test(n) && D.bills.some((b) => namesIt(n, b.name))) return 'bills';
+        if (/ (where|wheres) /.test(n) && D.spots.some((x) => namesIt(n, x.what))) return 'personal';
+        if (/ (when|whens|what day|how long|date|how many days) /.test(n) && D.dates.some((x) => namesIt(n, x.name))) return 'dates';
+      }
+      if (/ (when|whens|what time|what day|where|wheres) /.test(n)) { const G = gcache(); if (G && G.ev.some((e) => e.e > now() && namesIt(n, e.t))) return 'gcal'; }
+    } catch (_) { /* his words stay his: the order below answers */ }
+    return null;
+  }
+  function matchHis(q) {
+    const base = match(q); if (/^c_(gcal|gmail|work|bills|dates|personal)$/.test(base || '')) return base;
+    const n = N(q); if (n.length < 3 || GUARD.test(n)) return base;
+    const own = owned(n); return own ? 'c_' + own : base;
+  }
   const pFrom = (P) => (P.data && P.data.updated ? `Your Personal card (this phone) · saved ${stamp(P.data.updated, now())}` : P.locked ? 'Your Personal card (this phone, locked)' : 'Your Personal card (this phone)');
   /* shifts in ET wall time (the phone's own clock in New York), the same occurrences personal.js counts down */
   function occurrences(shifts, fromMs, days) {
@@ -790,6 +812,8 @@ export function createConnect(opts) {
     const end = /\bthis month\b/.test(n) ? `${t.slice(0, 8)}${String(new Date(Date.UTC(+t.slice(0, 4), +t.slice(5, 7), 0)).getUTCDate()).padStart(2, '0')}` : addDays(t, 7);
     const due = rows.filter((r) => r.in >= 0 && r.due <= end), late = rows.filter((r) => r.in < 0), sum = due.reduce((a, r) => a + r.b.amount, 0);
     const one = (r) => `${r.b.name} ${r.b.amount ? usd(r.b.amount) : '(no amount)'} (${dname(r.due, t)}${r.in <= 1 ? ', ' + relDays(r.due, t) : ''}${r.b.autopay ? ', autopay' : ''})`;
+    const named = rows.filter((r) => namesIt(n, r.b.name));
+    if (named.length) return reply('bills', named.slice(0, 3).map((r) => `${one(r)}, ${r.in < 0 ? 'overdue' : relDays(r.due, t)}${r.b.every === 'month' ? ', every month' : r.b.every === 'year' ? ', every year' : r.b.every === 'week' ? ', every week' : ''}.`).join(' ').replace(/, today\), today/g, ', today)').replace(/, tomorrow\), tomorrow/g, ', tomorrow)'), pFrom(P), ['bills'], true);
     const per = bills.reduce((a, b) => a + monthly(b), 0), parts = [];
     if (due.length) parts.push(`Bills due ${/\bthis month\b/.test(n) ? 'by the end of the month' : 'in the next 7 days'}: ${due.slice(0, 6).map(one).join(', ')}: ${usd(Math.round(sum * 100) / 100)} in all.`);
     else { const nx = rows.find((r) => r.in >= 0); parts.push(`Nothing due ${/\bthis month\b/.test(n) ? 'for the rest of the month' : 'in the next 7 days'}.${nx ? ` Next: ${one(nx)}, ${relDays(nx.due, t)}.` : ''}`); }
@@ -811,7 +835,7 @@ export function createConnect(opts) {
     }).sort((a, b) => a.d.localeCompare(b.d));
     const kindRx = /\bbirthdays?\b/.test(n) ? /birthday/i : /\banniversar/.test(n) ? /anniversar/i : /\blicen[cs]e\b/.test(n) ? /licen[cs]e/i : /\bregistration\b/.test(n) ? /registration/i
       : /\binsurance\b/.test(n) ? /insurance/i : /\bpassport\b/.test(n) ? /passport/i : /\blease\b/.test(n) ? /lease/i : null;
-    const sel = kindRx ? rows.filter((r) => kindRx.test(r.x.kind) || kindRx.test(r.x.name)) : rows;
+    const named = rows.filter((r) => namesIt(n, r.x.name)), sel = named.length ? named : kindRx ? rows.filter((r) => kindRx.test(r.x.kind) || kindRx.test(r.x.name)) : rows;
     const one = (r) => `${r.x.name}${kindRx || /birthday/i.test(r.x.name) ? '' : ` (${r.x.kind})`} ${dname(r.d, t)} (${relDays(r.d, t)})`;
     const soon = sel.filter((r) => r.in >= 0), exp = sel.filter((r) => r.in < 0);
     let text;
@@ -828,8 +852,8 @@ export function createConnect(opts) {
     if (P.locked) return reply('personal', 'Your Personal card is locked with a passcode: unlock it on Personal to see it.', pFrom(P), ['personal'], true);
     if (!P.data) return reply('personal', 'Nothing saved on your Personal card on this phone yet: your shifts, bills, dates and notes go there (they never leave this phone).', pFrom(P), ['personal'], true, { nodata: true });
     const D = P.data;
-    if (/\bwhere\b/.test(n)) {
-      const words = n.split(' ').filter((x) => x.length > 2 && !/^(where|did|put|leave|keep|the|spare|my|are|is)$/.test(x));
+    if (/\bwheres?\b/.test(n)) {
+      const words = n.split(' ').filter((x) => x.length > 2 && !/^(where|wheres|did|put|leave|keep|the|spare|my|are|is|that|this|those|mine|was|again|jarvis|got|thing)$/.test(x));
       const hit = D.spots.filter((s) => words.some((wd) => s.what.toLowerCase().indexOf(wd.replace(/s$/, '')) >= 0));
       return reply('personal', hit.length ? hit.slice(0, 3).map((s) => `${s.what}: ${s.where}.`).join(' ') : `Nothing about that under "Where things are" on your Personal card${D.spots.length ? ` (it lists ${D.spots.slice(0, 4).map((s) => s.what).join(', ')})` : ''}.`, pFrom(P), ['personal'], true);
     }
@@ -866,8 +890,9 @@ export function createConnect(opts) {
     const evOne = (e) => (e.ad ? `${e.t} (all day ${e.day === t ? 'today' : dname(e.day, t)})` : `${e.t}, ${stamp(e.s, nowMs).replace(/^today /, 'today at ')}`);
     const timed = G.ev.filter((e) => !e.ad && e.e > nowMs).sort((a, b) => a.s - b.s), allToday = G.ev.filter((e) => e.ad && e.s <= nowMs && e.e > nowMs);
     const day = /\btomorrow\b/.test(n) ? addDays(t, 1) : /\btoday\b|\btonight\b/.test(n) ? t : '';
-    let text;
-    if (day) {
+    let text; const mine = G.ev.filter((e) => e.e > nowMs && namesIt(n, e.t)).sort((a, b) => a.s - b.s);
+    if (mine.length) text = `${mine.slice(0, 2).map(evOne).join('; ')}.`;
+    else if (day) {
       const on = G.ev.filter((e) => (e.ad ? e.s <= etToMs(day, '12:00') && e.e > etToMs(day, '12:00') : e.day === day)).sort((a, b) => a.s - b.s);
       text = on.length ? `${day === t ? 'Today' : 'Tomorrow'} on your Google calendar: ${on.slice(0, 6).map((e) => (e.ad ? `${e.t} (all day)` : `${clock(`${etParts(e.s).h}:${String(etParts(e.s).mi).padStart(2, '0')}`)} ${e.t}`)).join('; ')}.` : `Nothing on your Google calendar ${day === t ? 'today' : 'tomorrow'}.`;
     } else if (/\b(meeting|appointment|appt)s?\b/.test(n) && !/\bany\b/.test(n)) {
@@ -893,7 +918,7 @@ export function createConnect(opts) {
 
   /* ---------------------------------------------------------------------------------------------- the API */
   async function ask(q0) {
-    const q = txt(q0, 300), id = match(q);
+    const q = txt(q0, 300), id = matchHis(q);
     if (!id) return null;
     const fn = A[id.slice(2)];
     if (typeof fn !== 'function') return null;
@@ -918,6 +943,6 @@ export function createConnect(opts) {
     } while (out.length > FACTS_MAX && cap >= 90);
     return out.slice(0, FACTS_MAX);
   }
-  return { match, ask, facts, FILES, PAGES };
+  return { match: matchHis, ask, facts, FILES, PAGES };
 }
 export default createConnect;
