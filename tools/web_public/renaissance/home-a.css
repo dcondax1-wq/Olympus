@@ -43,7 +43,7 @@ html[data-hs="home"] .ha-bot .bl-pill { min-height: 44px; margin: 0; padding: 0;
 html[data-hs="home"] .ha-bot .bl-pill .bl-w { font-weight: 500; }
 
 .ha-places { padding-top: 10px !important; }
-.hs-tile[data-id="trading"] { grid-column: 1 / -1; aspect-ratio: 1.75; }
+.hs-tile[data-id="trading"] { grid-column: 1 / -1; aspect-ratio: 2.3; }
 .hs-tile video { opacity: 0; transition: opacity .4s linear; }
 .hs-tile video.is-on { opacity: 1; }
 .hs-tile:is([data-id="data"], [data-id="jarvis"])::before { inset: 34% 0 0; background: linear-gradient(to bottom, transparent, rgba(0,0,0,.72) 42%, rgba(0,0,0,.9)); }

@@ -74,9 +74,9 @@ function sayLine(m, nowS, market) {
   const day = a.paused ? String(a.paused).replace(',', '') : '';
   if (pc.state === 'trade') return { t: 'A trade is on right now', s: up ? `${usd0(up, true)} so far today.` : 'Entry, stop and target are one tap away.' };
   const money = up ? (up > 0 ? `Up ${usd0(up)} today` : `Down ${usd0(-up)} today`) : '';
-  if (!mk.open && why) return { t: money || 'The market is ' + why.charAt(0).toLowerCase() + why.slice(1), s: `${money ? 'The market is closed. ' : ''}${re}${day ? ` Your bots rest until ${day}.` : ''}`.trim() };
+  if (!mk.open && why) return { t: money || 'The market is ' + why.charAt(0).toLowerCase() + why.slice(1), s: `${money ? 'The market is closed. ' : ''}${re}${day ? ` No strategy trades until ${day}.` : ''}`.trim() };
   if (!m || !m.pc) return { t: 'The market is open', s: 'Reading the latest report.' };
-  if (day) return { t: money || `The market is open, your bots rest until ${day}`, s: money ? `Your bots rest until ${day}.` : 'No new trades until then, your call.' };
+  if (day) return { t: money || `The market is open, no strategy trades until ${day}`, s: money ? `No strategy trades until ${day}.` : 'The pause is your call.' };
   if (pc.state === 'down') return { t: 'The market is open, your PC is off', s: pc.sub || '' };
   return { t: money || 'The market is open, no trade yet', s: a.n ? `${plural(a.n, 'account')} ready.` : '' };
 }
