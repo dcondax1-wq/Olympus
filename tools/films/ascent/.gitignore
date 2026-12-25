@@ -1,0 +1,8 @@
+dl/
+o/
+*.so
+*.npy
+ispc
+params.isph
+seg_*/
+*.mkv
