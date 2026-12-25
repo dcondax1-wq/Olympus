@@ -71,8 +71,9 @@ _Built 2026-11-19 01:42, research/anatomy/explain.json._
 
 ## Rejected idea families
 
-392 entries from docs/TESTED_AND_REJECTED.md, newest first.
+393 entries from docs/TESTED_AND_REJECTED.md, newest first.
 
+- **2026-12-25 ATLAS S/R member without one level + side ...** · [[Zlarior (LIT)]], [[ATLAS]] · [[atlas-levels-2026-12-25|ATLAS levels]]
 - **2026-12-23 s-jan add-ons next to ATLAS on the ATLAS funded 25K for a JANUARY ...** · [[ATLAS]]
 - **2026-12-23 FOUNDRY W5 s-atlas-sr ATLAS S/R member ALONE on the ATLAS funded ...** · [[ATLAS]]
 - **2026-12-23 FOUNDRY W5 s-freq d-playbook leans as intraday rules, CG-1 FAILS ...**
@@ -468,6 +469,7 @@ _Built 2026-11-19 01:42, research/anatomy/explain.json._
 
 ## Rejected in the write-ups
 
+- 2026-12-25 [[atlas-levels-2026-12-25|ATLAS levels]] ([[Family second|second]])
 - 2026-12-21 [[foundry-calendar-2026-12-21|Foundry calendar / events / volatility regimes]] ([[Family other|other]])
 - 2026-12-20 [[day-1220-quant-markets|New markets]] ([[Family quant|quant]])
 - 2026-11-28 [[setup-grades-2026-11-28|Setup grades A+/A/B/C + conviction sizing for LIT, ATLAS, BLITZ]] ([[Family other|other]])

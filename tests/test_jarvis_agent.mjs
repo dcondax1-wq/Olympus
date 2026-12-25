@@ -271,6 +271,17 @@ check('1. a broken event is skipped, a stream that stops half way is not an answ
   }
   check('10c. market words are not private', ['what are t-bills paying', 'explain the 10 year note', 'how is atlas doing', 'odds on the 50k', 'when is cpi', 'write me a rap about nq', 'who works the hardest'].every((q) => !B.looksPrivate(q)), ['what are t-bills paying', 'explain the 10 year note', 'how is atlas doing', 'odds on the 50k', 'when is cpi', 'write me a rap about nq', 'who works the hardest'].filter(B.looksPrivate));
 }
+/* ---- 10e. the privacy exam (tests/jarvis_private.json): what he tells stays, what he asks may go; by the rule, then through the whole chain and through brain.js alone */
+{
+  const B = await import('../tools/web_public/jarvis/brain.js'), ex = JSON.parse((await import('node:fs')).readFileSync(new URL('./jarvis_private.json', import.meta.url), 'utf8'));
+  const leak = ex.private.filter((x) => !B.staysHere(x)), held = ex.harmless.filter((x) => B.staysHere(x)); check(`10e. rule: 0 of ${ex.private.length} private sentences may go`, ex.private.length >= 200 && !leak.length, leak); check(`10e. rule: ${held.length} of ${ex.harmless.length} harmless ones held (under 10%)`, held.length < ex.harmless.length / 10, held);
+  const st = mem(), log = []; st.setItem('jarvis.smart', JSON.stringify({ v: 2, on: true, provider: 'groq', keys: { groq: K.groq } }));
+  const facts = () => ({ now: Date.now(), market: { open: false, text: 'closed' }, live: null, kalshi: null, kalshiState: '', planner: null, apps: [] }), data = { refresh: async () => null, getFacts: facts, refreshLive: async () => null, refreshKalshi: async () => null, kalshiView: () => null };
+  const world = async () => { const mine = [], J1 = C.createJarvis({ storage: st, mods: { brain: B, agent: A, data }, agentOpts: { fetch: async (u, x) => { mine.push(x.body); log.push(x.body); return ok(say(who(u), 'Fine by me.')); } } }); await J1.ready; return { J: J1, mine }; };
+  const some = ex.private.filter((_, i) => i % 3 === 0), sent = [], W8 = await Promise.all(Array.from({ length: 8 }, world)), J = W8[0].J;      // eight phones side by side: the same check, sooner
+  await Promise.all(W8.map(async (w, k) => { for (const q of some.filter((_, i) => i % 8 === k)) { const n = w.mine.length; await w.J.ask(q); if (w.mine.length > n) sent.push(q); } })); check(`10e. chain: ${some.length} private sentences, not one request made`, !sent.length, sent);
+  const n = log.length; await J.ask('what should i cook tonight'); await J.ask('any ideas for a calm evening'); const body = log.slice(n).join('\n'); check('10e. chain: and none of them rides along as history', log.length > n && !some.some((q) => q.split(' ').length > 3 && body.includes(q)), log.length - n);
+}
 /* ---- 10d. exact and on the phone, key or no key: maths, accounts that are not here, two in one, follow-ups */
 {
   const at = Date.UTC(2026, 11, 25, 21), eq = (n, a, b) => check(`10d. ${n}`, a === b, [a, b]), has = (n, a, rx) => check(`10d. ${n}`, rx.test(a), a);
@@ -280,6 +291,17 @@ check('1. a broken event is skipped, a stream that stops half way is not an answ
   for (const q of ['whats the balance on my 50k', 'how is rapid 2', 'how is the rapid 25k', 'whats rapid 1 at', 'how much does a 150k cost', 'how did lit do in 2023', 'how much would a 100k pay', 'how do i get to 100k a month', 'how much did atlas make this week', 'how much is in the tax bucket']) eq(`not mistaken for a missing account: "${q}"`, C.notMine(q), '');
   eq('and the 25k?', C.followUp('and the other 25k?', 'how is atlas doing'), 'how is the other 25k doing'); eq('what about the 50k', C.followUp('what about the 50k', 'odds on atlas'), 'odds on the 50k'); eq('it = the last subject', C.followUp('how much does it move us', 'when is cpi'), 'how much does cpi move us'); eq('a new question is not a follow-up', C.followUp('when is nfp', 'when is cpi'), ''); eq('nothing before it', C.followUp('and the 50k?', ''), '');
   check('10d. two in one', JSON.stringify(C.twoIn('when is cpi and when is nfp')) === '["when is cpi","when is nfp"]' && !C.twoIn('explain the vix to me and what it is now') && !C.twoIn('remind me to call and what time is it') && !C.twoIn('risk and reward'), C.twoIn('when is cpi and when is nfp'));
+}
+/* ---- 10f. follow-ups by kind, refusals, pages that are not here, a card that answers something else */
+{
+  const f = (t, q, want) => check(`10f. "${q}" then "${t}"`, C.followUps(t, q).includes(want), C.followUps(t, q));
+  f('and the other one', 'room on the first rapid', 'room on the second rapid'); f('and the 30', '10 year', '30 year'); f('and the low', 'yesterdays high', 'yesterdays low'); f('and the week before', 'how did we do this week', 'how did we do last week'); f('next one', 'last fed meeting', 'next fed meeting'); f('when was the last one', 'next fed meeting', 'last fed meeting');
+  f('wheres its floor', 'how is atlas', 'atlas floor'); f('is that bad', 'how is the 25k #2', 'room on the 25k #2'); f('and the fifty', 'hows atlas', 'hows 50k'.replace('50k', 'the 50k')); f('and google', 'when does tesla report', 'when does google report'); f('how many did we call', 'how many leads we got', 'how many leads did we call'); f('and if the market is bad', 'chance the 50k passes', 'odds on the 50k');
+  for (const [t, q] of [['how do i sleep better', 'how is atlas'], ['when is cpi', 'how is atlas'], ['tell me a joke', 'room on the 50k'], ['thanks', 'room on the 50k'], ['yes', '10 year']]) check(`10f. "${t}" is a new question, not a follow-up`, !C.followUps(t, q).length, C.followUps(t, q));
+  for (const q of ['get me out of this trade', 'take profit on atlas', 'close everything out', 'sell it now', 'can u flip my 50k trade to breakeven', 'lock in my gains']) check(`10f. an order: "${q}"`, C.isOrder(q), q);
+  for (const q of ['how do i take profits', 'get me a workout plan', 'take me to the trades page', 'cancel my dentist task', 'close the planner page', 'what does take profit mean', 'get me in shape']) check(`10f. not an order: "${q}"`, !C.isOrder(q), q);
+  check('10f. a page he names', C.pageAsked('show me the dream journal screen') === 'dream journal' && C.pageAsked('take me to the options scanner') === 'options scanner' && C.pageAsked('how is atlas') === '', C.pageAsked('show me the dream journal screen'));
+  check('10f. a balance card answers a balance question only', C.fitsCard('how is atlas doing', { intent: 'acct' }) && !C.fitsCard('how much does lit risk per trade', { intent: 'acct' }) && !C.fitsCard('what time is the dentist', { intent: 'time' }) && C.fitsCard('what time is it', { intent: 'time' }));
 }
 /* ---- 11. the file itself */
 {
