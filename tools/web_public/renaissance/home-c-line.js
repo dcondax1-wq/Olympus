@@ -68,7 +68,7 @@ export function line(x) {
   const k7 = m && m.k7;
   if (k7 && k7.hard) {
     const on = k7.on ? 'Keep-alive trades 1 micro at 3:33 PM New York if the PC is on' : 'MFFU 7-day rule, keep-alive is off', seen = new Set([k7.hard]);
-    const row = (hard, n, need) => put({ t: C.etEpoch(hard, '16:00'), kind: 'keep', title: plural(n, 'account') + ': last day to trade', sub: on, href: 'mffu.html', need });
+    const row = (hard, n, need) => put({ t: C.etEpoch(hard, '16:00'), kind: 'keep', title: plural(n, 'account') + ', last day to trade', sub: on, href: 'mffu.html', need });
     row(k7.hard, k7.due || k7.n, true);
     const R = obj(x.review), wk = arr(R.weeks).find((w) => w && arr(w.clock).length), heard = m.pc && m.pc.heardT || 0;
     if (wk && (R.feed_t || R.built_t || 0) >= heard - 60) {

@@ -72,7 +72,7 @@ function build() {
   try {
     LN = L.line({ now: Date.now(), m: M, ...X, plan: ls('ren.planner.v2'), tasks: ls('ren.planner.tasks'), home: P(), personal: ls('ren.personal.v1'), money: ls('ren.money.v1'), google: ls('ren.personal.google.events') });
   } catch (e) { /* the last good line stays */ }
-  drawNext(); drawDock(); drawDays(); drawWeek(); dirty = true; place();
+  drawNext(); drawDock(); drawDays(); drawWeek(); dirty = true; place(); if (HS.calm) view.redraw();   /* Reduce Motion: no frames run, so new data draws itself */
 }
 async function get(u) { try { const r = await fetch(u + '?t=' + Math.floor(Date.now() / 600000), { cache: 'no-cache' }); return r.ok ? await r.json() : null; } catch (e) { return null; } }
 let gotT = 0;
@@ -202,7 +202,7 @@ function bake() {   /* what moves with the time: the hours, and the ice blue str
     const A = Math.max(0, a), B = Math.min(.95, b); if (B <= A) continue; lit(x, 'rgba(60,165,255,1)', 11); x.fillStyle = '#58B8FF'; ribbon(x, A, B, 1.75); x.shadowBlur = 0; x.fillStyle = '#E2F5FF'; ribbon(x, A, B, .95); }
   x.font = '500 13px -apple-system, "SF Pro Text", Inter, system-ui, sans-serif'; x.textBaseline = 'middle';
   const t0 = new Date(now + off); t0.setMinutes(0, 0, 0); const step = 6 * H; let hrs = 0, t = new Date(t0.getFullYear(), t0.getMonth(), t0.getDate(), 0).getTime();
-  for (let i = 0; i < 12; i++, t += step) { const s = (t - now - off) / DAY; if (s < .05 || s > .93) continue; const [px, py] = G.at(s), hr = new Date(t).getHours();
+  for (let i = 0; i < 12; i++, t += step) { const s = (t - now - off) / DAY; if (s < .05 || s > .8) continue;   /* above that the summit is too bright for small words */ const [px, py] = G.at(s), hr = new Date(t).getHours();
     if (vis.some((v) => Math.abs(v.it.t - t) < 9e5)) continue;   /* a thing at that hour already says it */
     x.fillStyle = 'rgba(255,235,245,.95)'; x.beginPath(); x.arc(px, py, 2.6 - s, 0, 7); x.fill();
     const txt = hr === 0 ? WD[new Date(t).getDay()] + ', midnight' : hr === 12 ? 'Noon' : hm(t).replace(':00', ''), tw = x.measureText(txt).width, b = spot(px, py, tw, 16, 11); if (!b) continue;
