@@ -19,13 +19,13 @@ let M = null, AGM = null, MKT = null, slow = false;
 /*NOW: pure, no page (the same rules as wallet.js; tests/test_home_b.py runs this block in node). It never says to arm, start or place anything. */
 const $0 = (v) => (v < 0 ? '\u2212' : '') + '$' + Math.abs(Math.round(v)).toLocaleString('en-US');
 const n1 = (n, one, many) => `${n} ${n === 1 ? one : many || one + 's'}`;
-const bare = (s) => String(s || '').replace(/\s*\(.*\)$/, '');
+const bare = (s) => String(s || '').replace(/\s*\(.*\)$/, '').replace(/\bFOMC\b/g, 'Fed');
 const dayName = (ymd, o) => new Date(ymd + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'long', month: 'short', day: 'numeric', ...(o || {}) });
 const day3 = (ymd) => dayName(ymd, { weekday: 'short' }).replace(',', '');      /* Mon Dec 28 */
 /* a calendar line in his words; the keep-alive only trades while the bot runs, so it never says that it will */
-function evOf(e) {
-  const ka = /keep-alive: (\d+) account/.exec(e.title), own = e.kind !== 'news', d = /^(Today|Tomorrow)$/.test(e.dayWord) || !e.date ? e.dayWord : day3(e.date), at = /M$/.test(e.at || '') ? e.at + ' ET' : e.at || '';
-  return { t: ka ? 'Keep-alive trades' : own ? '7-day rule deadline' : bare(e.title), s: ka ? `${n1(+ka[1], 'account')}, 1 micro each. Needs the bot on` : own ? (/\((.*)\)/.exec(e.title) || [])[1] || 'MFFU rule' : 'High-impact news', d, at };
+function evOf(e, botBy) {
+  const ka = /keep-alive: (\d+) account/.exec(e.title), own = e.kind !== 'news', d = /^(Today|Tomorrow)$/.test(e.dayWord) || !e.date ? e.dayWord : day3(e.date), at = /M$/.test(e.at || '') ? e.at + ' ET' : own ? '' : e.at || '';
+  return { t: ka ? 'Keep-alive trades' : own ? '7-day rule deadline' : bare(e.title), s: ka ? `${n1(+ka[1], 'account')}, 1 micro each. Needs the bot on` : own ? `${(/\((.*)\)/.exec(e.title) || [])[1] || 'MFFU rule'}. Needs the bot on${botBy ? ' ' + botBy : ''}` : 'High-impact news', d, at };
 }
 const daysTo = (ymd, m) => Math.round((Date.parse(ymd + 'T12:00:00Z') - (num(m.now) || Date.now() / 1000) * 1000) / 864e5);
 
@@ -97,7 +97,7 @@ function faceOf(id, c) {
     const k7 = m.k7, left = k7 && k7.hard ? daysTo(k7.hard, m) : 99, soon = left <= 4, nd = soon ? k7.due || k7.n : 0;
     const act = m.pc.state === 'trade' ? { t: 'Watch the trade', s: 'Entry, stop and target', href: '../nq/live.html' } : soon ? { t: nd === 1 ? 'See which account' : 'See which accounts', s: 'Every 7-day clock', href: '../nq/accounts.html' } : all;
     const due = left <= 0 ? 'due' : '';
-    if (soon && m.pc.state !== 'trade') return { k, ...(left <= 0 ? { line: 'Last day' } : { n: n1(left, 'day') }), s: `${n1(nd, 'account')} need${nd === 1 ? 's' : ''} a trade ${left <= 0 ? 'today' : 'by ' + day3(k7.hard)}. Needs the bot on${c.botBy ? ' ' + c.botBy : ''}.`, act, due };
+    if (soon && m.pc.state !== 'trade') return { k: 'Next deadline', ...(left <= 0 ? { line: 'Last day' } : { n: n1(left, 'day') }), s: `${n1(nd, 'account')} need${nd === 1 ? 's' : ''} a trade ${left <= 0 ? 'today' : 'by ' + day3(k7.hard)}. Needs the bot on${c.botBy ? ' ' + c.botBy : ''}.`, act, due };
     if (m.today && num(m.today.v) != null && Math.round(m.today.v) !== 0) return { k, n: (m.today.v > 0 ? '+' : '') + $0(m.today.v), s: 'today, all accounts together', act, due };
     const L = m.lit; if (L && num(L.toGo) != null) return L.toGo <= 0 ? { k, line: `${c.bot} 50K reached its target`, s: 'The eval is at its profit goal' + asOf(L), act, due }
       : { k, n: $0(L.toGo), s: `until ${L.name} passes. ${num(L.room) != null ? $0(L.room) + ' of room left' : 'Room not reported'}${asOf(L)}.`, act, due };
@@ -231,13 +231,14 @@ function sheet(id, c) {
   const add = (t, rows) => { rows = rows.filter(Boolean); if (rows.length) out.push([t, rows]); };
   if (id === 'today') {
     let pr = []; try { pr = m && REN().priorities ? REN().priorities(m) : []; } catch (e) { pr = []; }
-    add('Needs you', pr.slice(0, 3).map((p) => [m.k7 && /^7-day rule/.test(p.text) ? `${n1(m.k7.due || m.k7.n, 'account')} need${(m.k7.due || m.k7.n) === 1 ? 's' : ''} a trade by ${day3(m.k7.hard)}` : p.text, p.due === 'Keep-alive on' ? 'Needs the bot on' : p.due, null, p.href]).concat(c.tasks.slice(0, 3).map((t) => [String(t.text), 'Your task', null, 'planner.html#daily'])));
-    add('Coming up', ((m && m.events) || []).slice(0, 4).map((e) => { const v = evOf(e); return [v.t, v.s, v.d, e.kind === 'news' ? 'hubs/calendar.html' : 'mffu.html', v.at]; }));
+    add('Needs you', pr.slice(0, 3).map((p) => [m.k7 && /^7-day rule/.test(p.text) ? `${n1(m.k7.due || m.k7.n, 'account')} need${(m.k7.due || m.k7.n) === 1 ? 's' : ''} a trade by ${day3(m.k7.hard)}` : p.due === 'Decide' && m.decisions && m.decisions.top && m.decisions.top[0] && m.decisions.top[0].q.startsWith(p.text.slice(0, 20)) ? m.decisions.top[0].q : p.text, p.due === 'Keep-alive on' ? 'Needs the bot on' : p.due, null, p.href]).concat(c.tasks.slice(0, 3).map((t) => [String(t.text), 'Your task', null, 'planner.html#daily'])));
+    add('Coming up', ((m && m.events) || []).slice(0, 4).map((e) => { const v = evOf(e, c.botBy); return [v.t, v.s, v.d, e.kind === 'news' ? 'hubs/calendar.html' : 'mffu.html', v.at]; }));
   }
+  if (id === 'trading' && m && m.ops && m.ops.armed && m.ops.armed.paused) add('Bots', [[`Paused until ${m.ops.armed.paused}`, 'No new trades, your choice', null, 'trading.html']]);
   if (id === 'trading') add('Accounts', ((m && m.accounts) || []).map((a) => [a.name, `${num(a.room) != null ? $0(a.room) + ' above its floor' : 'Room not reported'}${a.asOf ? ', ' + a.asOf + ' report' : ''}`, num(a.toGo) == null ? '-' : a.toGo <= 0 ? 'Reached' : $0(a.toGo), 'mffu.html', a.goalWord, num(a.goal) && num(a.profit) != null ? Math.max(0, Math.min(1, a.profit / a.goal)) : null]));
   if (id === 'data' && c.mkt) add('Last closes', [num(c.mkt.vix) != null && ['VIX', `The market\u2019s fear, ${c.mkt.vixWord}`, c.mkt.vix.toFixed(2), 'hubs/vol.html', c.mkt.vixDay], num(c.mkt.vxn) != null && ['VXN', 'The same for the Nasdaq', c.mkt.vxn.toFixed(2), 'hubs/vol.html', c.mkt.vixDay]]);
   if (id === 'jarvis') add('Ask one of these', questions(m, c.tasks).map((q) => [q, '', null, 'more.html?q=' + encodeURIComponent(q)]));
-  if (id === 'planner') { add('Open today', c.tasks.slice(0, 5).map((t) => [String(t.text), t.due && t.due < today() ? 'Late' : 'Today', null, 'planner.html#daily'])); add('Coming up', ((m && m.events) || []).slice(0, 4).map((e) => { const v = evOf(e); return [v.t, v.s, v.d, 'planner.html#weekly', v.at]; })); }
+  if (id === 'planner') { add('Open today', c.tasks.slice(0, 5).map((t) => [String(t.text), t.due && t.due < today() ? 'Late' : 'Today', null, 'planner.html#daily'])); add('Coming up', ((m && m.events) || []).slice(0, 4).map((e) => { const v = evOf(e, c.botBy); return [v.t, v.s, v.d, 'planner.html#weekly', v.at]; })); }
   if (id === 'agency' && c.ag && c.ag.ok) add('The pipeline', [['Waiting for your OK', '', String(c.ag.pipeline.waiting), 'agency.html'], ['Clients', c.ag.money.clients ? '' : 'None yet', c.ag.money.clients ? $0(c.ag.money.mrr) : '', 'agency.html', c.ag.money.clients ? 'a month' : '']]);
   const sig = JSON.stringify(out); if (sig === x.sig) return; x.sig = sig;   /* nothing changed: a finger on a row keeps it */
   x.live.textContent = '';
