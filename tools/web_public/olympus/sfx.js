@@ -183,35 +183,50 @@
       } catch (e) { errors++; ctx = null; }
       return ctx;
     }
-    /* the shared reverb: an impulse generated in code (noise with a decay that darkens over time + a few early reflections) */
-    function makeIR(name) {
+    /* the shared reverb: an impulse generated in code (noise with a decay that darkens over time + a few early reflections). 2.8 s of it is
+       100-200 ms of sums on a phone, so it is worked out in slices of a few ms after the tap has been answered (dry until then), never inside it */
+    function makeIR(name, done) {
       var S = { hall: { len: 2.8, dec: 2.5, damp: 0.6, pre: 0.02, er: [0.013, 0.021, 0.034, 0.047, 0.066] },
         courtyard: { len: 1.5, dec: 1.15, damp: 0.4, pre: 0.008, er: [0.009, 0.017, 0.029, 0.052, 0.081, 0.12] },
         tent: { len: 0.6, dec: 0.4, damp: 0.75, pre: 0.003, er: [0.004, 0.009] } }[name];
       var sr = ctx.sampleRate, len = S.len * (lite() ? 0.6 : 1), n = Math.max(8, Math.floor(sr * len)), b = ctx.createBuffer(2, n, sr), seed = 20261111;
-      for (var ch = 0; ch < 2; ch++) {
-        var d = b.getChannelData(ch), lp = 0, pre = Math.floor(S.pre * sr);
-        for (var i = 0; i < n; i++) {
-          seed = (seed * 1664525 + 1013904223) >>> 0;
-          var w = (seed / 4294967296) * 2 - 1, t = i / sr, c = 0.92 - 0.8 * S.damp * Math.min(1, t / len);
-          lp += (w - lp) * c;
-          d[i] = i < pre ? 0 : lp * Math.exp(-6.9 * t / S.dec) * Math.min(1, (i - pre) / (sr * 0.004 + 1));
-        }
-        S.er.forEach(function (et, k) { var j = Math.floor((et + ch * 0.0017 * (k + 1)) * sr); if (j < n) d[j] += (k % 2 ? -1 : 1) * 0.55 * Math.pow(0.78, k); });
+      var pre = Math.floor(S.pre * sr), ch = 0, i = 0, lp = 0, d = b.getChannelData(0);
+      function slice() {
+        var end = Date.now() + 5;
+        do {
+          for (var stop = Math.min(n, i + 2000); i < stop; i++) {
+            seed = (seed * 1664525 + 1013904223) >>> 0;
+            var w = (seed / 4294967296) * 2 - 1, t = i / sr, c = 0.92 - 0.8 * S.damp * Math.min(1, t / len);
+            lp += (w - lp) * c;
+            d[i] = i < pre ? 0 : lp * Math.exp(-6.9 * t / S.dec) * Math.min(1, (i - pre) / (sr * 0.004 + 1));
+          }
+          if (i >= n) {
+            S.er.forEach(function (et, k) { var j = Math.floor((et + ch * 0.0017 * (k + 1)) * sr); if (j < n) d[j] += (k % 2 ? -1 : 1) * 0.55 * Math.pow(0.78, k); });
+            if (++ch > 1) { done(b); return; }
+            d = b.getChannelData(1); i = 0; lp = 0;
+          }
+        } while (Date.now() < end);
+        setTimeout(slice, 12);
       }
-      return b;
+      setTimeout(slice, 350);                                   // after the press and the page slide have started
     }
     function setRoom(name) {
       if (ROOMS.indexOf(name) < 0) return room;
-      if (!ctx || !wetIn) { room = name; return room; }
-      if (name === room && conv) return room;
+      var same = name === room; room = name;
+      if (!ctx || !wetIn || (same && (conv || irs[name] === 1))) return room;
+      if (irs[name] === 1) return room;                         // being worked out: it is hung up when ready, if this is still the room
+      if (irs[name]) { hang(name); return room; }
+      irs[name] = 1;
+      try { makeIR(name, function (b) { irs[name] = b; if (room === name) hang(name); }); } catch (e) { errors++; delete irs[name]; }
+      return room;
+    }
+    function hang(name) {
       try {
-        var nc = ctx.createConvolver(); nc.buffer = irs[name] || (irs[name] = makeIR(name)); nc.connect(wetOut);
-        var old = conv; conv = nc; room = name;
+        var nc = ctx.createConvolver(); nc.buffer = irs[name]; nc.connect(wetOut);
+        var old = conv; conv = nc;
         if (old) { try { wetIn.disconnect(old); } catch (e) { try { wetIn.disconnect(); } catch (x) {} } setTimeout(function () { try { old.disconnect(); } catch (e) {} }, 3200); }
         wetIn.connect(nc);
       } catch (e) { errors++; }
-      return room;
     }
 
     /* ---------------------------------------------------------------- unlock (the first tap) */

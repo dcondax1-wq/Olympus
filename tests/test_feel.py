@@ -40,7 +40,33 @@ def read(p):
         return f.read()
 
 
+PULSE = r"""
+const el = {}; const mk = () => ({ textContent: '', a: {}, style: {}, classList: { contains: () => false }, setAttribute(k, v) { this.a[k] = v; }, toggleAttribute() {}, parentNode: { setAttribute() {} } });
+globalThis.document = { hidden: false, getElementById: (id) => el[id] || (el[id] = mk()) };
+globalThis.window = globalThis; globalThis.addEventListener = () => {}; globalThis.localStorage = { getItem: () => null, setItem() {} }; globalThis.setInterval = () => 0;
+const now = Date.now() / 1000;
+const at = (iso) => Date.parse(iso) / 1000;
+await import(process.argv[1]);
+const show = (pc, t) => { const m = { has: true, now: t, accounts: [], pc }; const P = window.REN_PULSE.derive(m, t); Date.now = () => t * 1000; window.REN_PULSE.paint(P, false);
+  return [el.pulse.a['data-bots'], el.pzBots.textContent, el.pzBotsS.textContent, el.pzNote.textContent]; };
+const T = at('2026-12-24T20:11:00Z');
+console.log(JSON.stringify({ today: show({ state: 'down', planned: true, label: 'PC off (your choice)', heardT: T }, T + 7200 * 1.5), next: show({ state: 'down', planned: true, label: 'PC off (your choice)', heardT: T }, T + 86400),
+  silent: show({ state: 'down', label: 'PC silent', heardT: T }, T + 10800), live: show({ state: 'flat', label: 'Live \u00b7 flat', heardT: T }, T + 60), never: show({ state: 'none', label: 'No PC report yet' }, T) }));
+"""
+
+
+def pulse_card():
+    """captain 12-25: the Bots card never says 'Live' or turns red while the PC is off on purpose"""
+    r = subprocess.run(["node", "--input-type=module", "-e", PULSE, "file://" + os.path.join(WEB, "renaissance", "pulse.js")], capture_output=True, text=True, timeout=30)
+    o = json.loads(r.stdout) if r.returncode == 0 else {"error": r.stderr[-400:]}
+    check("a. PC off on purpose: grey (state off), 'PC off' / 'your choice', 'Last heard' with the day when it was not today",
+          o.get("today") == ["off", "PC off", "your choice", "Last heard 3:11 PM ET"] and (o.get("next") or [""])[-1] == "Last heard Thu 3:11 PM ET", o)
+    check("a. a silent PC stays red and says 'Last heard'; a live one 'Live from your PC'; no report = waiting",
+          (o.get("silent") or [""])[0] == "down" and o["silent"][-1] == "Last heard 3:11 PM ET" and o["live"][-1].startswith("Live from your PC") and o["never"][-1] == "Waiting for the PC report", o)
+
+
 def static():
+    pulse_card()
     t, f, c = read("renaissance/theme.js"), read("renaissance/feel.js"), read("renaissance/chrome.js")
     check("a. theme.js opts into page-to-page transitions and loads feel.js", "@view-transition{navigation:auto}" in t and "'feel.js?v=" in t)
     check("a. both honour Reduce Motion and test browsers", all("prefers-reduced-motion" in x and "navigator.webdriver" in x for x in (t, f)))
