@@ -46,7 +46,7 @@ function nowLine(m, tasks, bot, by) {
     const days = Math.round((Date.parse(k7.hard + 'T12:00:00Z') - (num(m.now) || Date.now() / 1000) * 1000) / 864e5);
     if (days <= 4) {
       const c = k7.due || k7.n;
-      return { t: `${n1(c, 'account')} need${c === 1 ? 's' : ''} a trade by ${mdy(k7.hard)}`, s: !k7.on ? 'Keep-alive is off.' : by ? `Needs the bot on before ${by}.` : 'Needs the bot on that day.', href: 'mffu.html', area: 'trading', tone: '' };
+      return { t: `${n1(c, 'account')} need${c === 1 ? 's' : ''} a trade by ${mdy(k7.hard)}`, s: !k7.on ? 'Keep-alive is off.' : by ? `Needs the bot on before ${by.replace(/ /g, '\u00a0')}.` : 'Needs the bot on that day.', href: 'mffu.html', area: 'trading', tone: '' };
     }
   }
   if (T.length) return task();

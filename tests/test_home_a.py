@@ -69,7 +69,7 @@ console.log(JSON.stringify({
     o = json.loads(r.stdout)
     check("b. a trade first, then a payout, then the 7-day rule", "long now" in o["trade"] and "payout" in o["pay"] and o["on"]["t"].replace("\u00a0", " ") == "2 accounts need a trade by Mon Dec 28", o)
     check("b. the 7-day line always says it needs the bot on, with the to-do's time only when there is one; it never promises",
-          o["on"]["s"] == o["off"] == "Needs the bot on before 3:15 PM ET." and o["unk"] == "Needs the bot on that day.", o)
+          o["on"]["s"] == o["off"] == "Needs the bot on before 3:15\u00a0PM\u00a0ET." and o["unk"] == "Needs the bot on that day.", o)
     check("b. the sentence: closed says when it reopens; paused says until when; a loss is said plainly; a live trade first; no data is no claim",
           o["s1"]["t"] == "The market is closed for Christmas" and "Sun 6:00 PM" in o["s1"]["s"] and "Tue Jan 5" in o["s2"]["t"] and o["s3"]["t"] == "Down $120 today"
           and "trade is on" in o["s4"]["t"] and "$85" in o["s4"]["s"] and o["s5"]["t"] == "The market is open", o)
