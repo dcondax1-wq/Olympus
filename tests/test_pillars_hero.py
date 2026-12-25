@@ -129,8 +129,9 @@ def browser():
     check("b. Home: the search and the Right now strip on the first 390 x 844 screen (day-olyorg: the groups follow); no sideways scroll", o.get("gateNow", 999) <= 844 and o.get("gateWide") is False, (o.get("gateNow"), o.get("gateMore")))
     check("b. Home: the 'What's new: The Four Pillars' toast the first time, not the second", (o.get("toast1") or "").startswith("What's new: The Four Pillars") and o.get("toast2") is False, (o.get("toast1"), o.get("toast2")))
     Z = o.get("zen") or {}
-    check("b. Zenith: the big hero on Today (live, 3D, 3 chips: BLITZ retired 12-07), hidden on another route, back on Today",
-          Z.get("live") == "1" and not Z.get("hidden") and Z.get("mode") == "3d" and len(Z.get("chips", [])) == 3 and o.get("zenOther") is True and o.get("zenBack") is False, (Z, o.get("zenOther"), o.get("zenBack")))
+    # t-home 12-25 (owner 12-15: no Greek theme): the old root page keeps the block's links in its HTML but never shows the temple or its toast
+    check("b. Zenith: the temple hero is not shown (0 px tall, no 3D), its 3 chip links stay in the page",
+          Z.get("h") == 0 and Z.get("mode") != "3d" and len(Z.get("chips", [])) == 3, Z)
     N = o.get("nq") or {}
     check("b. NQ: the hero (live, 3 chips: BLITZ retired 12-07, taps >= 44 px), no toast, no pillars / lab / insights data file read",
           N.get("live") == "1" and len(N.get("chips", [])) == 3 and N.get("small") == 0 and o.get("nqToast") is False and o.get("nqData") == [], (N, o.get("nqToast"), o.get("nqData")))
