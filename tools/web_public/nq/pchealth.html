@@ -9,7 +9,7 @@
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="icon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="pchealth.css?v=5">
+<link rel="stylesheet" href="pchealth.css?v=6">
 <script src="../olympus/perf.js?v=p3"></script><script src="../pc_feed.js"></script><script src="nqfeed.js?v=3"></script>
 <!-- PC HEALTH (night-nq-home 2026-11-27). Reads ONLY the PC's public report through ../pc_feed.js; sends nothing, arms nothing.
      Rules in pchealth_core.js (node-tested); text set with textContent only. -->
@@ -25,8 +25,8 @@
   <div class="orb" id="orb" aria-hidden="true">?</div>
   <div><div class="big" id="say">Loading the PC report...</div><div class="meta" id="meta"></div><div class="chips" id="chips"></div></div>
 </section>
-<div data-ox-tick style="height:34px;margin:0 0 12px"></div>
-<div data-ox-ekg role="img" style="height:64px;margin:0 0 12px"></div>
+<div id="sig"><div data-ox-tick style="height:34px;margin:0 0 12px"></div>
+<div data-ox-ekg role="img" style="height:64px;margin:0 0 12px"></div></div><!-- hidden on a planned PC-off day: no flat red line for a rest -->
 <button class="copy" id="copy" type="button">Copy for Claude</button>
 <h2 id="needh" hidden>Needs you</h2>
 <ul class="grid" id="need"></ul>

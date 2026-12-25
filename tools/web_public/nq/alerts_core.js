@@ -129,11 +129,12 @@
    *  problem (NinjaTrader closed, a rejected order, an account locked...) stays open until it ages out, so nothing real is hidden.
    *  Returns { open: item | null, fixed: { t: the problem's, by: the recovery's } | null (newest resolved one, only when nothing is open) }. */
   const DOWN = /bot server is down|bot (?:is )?(?:stopped|down)|bots_back|server (?:is )?down|PC SILENT/i, BACK = /^bot (?:started|running)\b/i;
+  const HEALED = /^PC posts were silent .*\bok\)/i;   // the PC's own note that it already came back: over, not open
   function openProblem(list, nowS) {
     const now = okN(nowS) ? nowS : Date.now() / 1000, L = arr(list).filter((x) => isObj(x) && okN(x.t) && now - x.t < 86400 && x.t <= now + 600);
     const back = L.filter((x) => x.cat === 'updates' && BACK.test(String(x.text || ''))).map((x) => x.t);
     let fixed = null;
-    for (const x of L.filter((y) => y.cat === 'problems').sort((a, b) => b.t - a.t)) {
+    for (const x of L.filter((y) => y.cat === 'problems' && !HEALED.test(String(y.text || ''))).sort((a, b) => b.t - a.t)) {
       const by = DOWN.test(String(x.text || '')) ? back.filter((t) => t > x.t).sort((a, b) => a - b)[0] : null;
       if (by == null) return { open: x, fixed: null };
       if (!fixed) fixed = { t: x.t, by };

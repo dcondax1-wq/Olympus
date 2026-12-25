@@ -5,7 +5,7 @@ import * as D from './nqdesk.js?v=19e6m';
 import * as K7 from './clock7.js?v=4';
 import * as A from './acctcore.js?v=12';
 import * as B from './nqbars.js?v=b4';
-import * as L from './livecore.js?v=5';
+import * as L from './livecore.js?v=6';
 import { cardModel, draw, textOf, SIZES } from './sharecard.js?v=7';
 
 const $ = (id) => document.getElementById(id);

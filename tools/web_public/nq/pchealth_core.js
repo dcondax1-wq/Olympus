@@ -109,7 +109,7 @@
       const off = acc.filter((r) => !r[1]);
       add('armed', 'Accounts armed', off.length ? 'red' : 'green',
         off.length ? off.map((r) => r[0]).join(', ') + ' NOT armed (' + (acc.length - off.length) + ' of ' + acc.length + ' armed).' : 'All ' + acc.length + ' armed: ' + acc.map((r) => r[0]).join(', ') + '.',
-        off.length ? 'On the PC: TRADE_HOME, press 2 (Start bot) and type your arm phrase yourself.' : null);
+        off.length ? 'Look at the bot window on the PC when you are there.' : null);
       const nores = acc.filter((r) => r[1] && !r[2]);
       add('resume', 'Comes back after a restart', nores.length ? 'amber' : 'green',
         nores.length ? nores.map((r) => r[0]).join(', ') + ': auto-resume is off (after a PC restart it stays disarmed).' : 'Every armed account re-arms by itself after a restart.',
@@ -127,7 +127,7 @@
     // 7 keep-alive (MFFU closes an account after 7 idle days)
     const ka = Array.isArray(ck.ka) ? ck.ka : null;
     if (ka) add('keepalive', 'Keep-alive', ka[0] >= ka[1] ? 'green' : 'amber', ka[0] + ' of ' + ka[1] + ' armed accounts have keep-alive on (MFFU closes an account after 7 idle days).',
-      ka[0] >= ka[1] ? null : 'On the PC: TRADE_HOME, press 3, type KEEP ALIVE ON yourself.');
+      ka[0] >= ka[1] ? null : 'Ask Claude to check it before the 7 days run out.');
     // 8 clock
     const clk = Array.isArray(ck.clk) ? ck.clk : null;
     add('clock', 'PC clock', !clk ? 'grey' : clk[0] ? 'green' : 'red',
@@ -184,7 +184,7 @@
     else {
       const o = num(ab.o), h = Array.isArray(ab.h) ? ab.h.filter((r) => Array.isArray(r)) : [], last = h.length ? h[h.length - 1] : null;
       const stuck = o && etDay(o) !== etDay(now), dis = last && /^STARTUP DISARMED/.test(String(last[2] || ''));
-      const cb = Array.isArray(ab.cb) ? ab.cb.map((x) => '…' + String(x).slice(-4)) : null;
+      const cb = Array.isArray(ab.cb) ? ab.cb : null;   // counted, never listed: no account digits on a page
       // wave1211 shield-shadow: ab.sw = the ATLAS shield SW1 PAPER shadow (engine/atlas_shield.tiny: on, l = last-40-trades line R,
       // n trades in it, t tagged, w would skip, u their $). Display only: it never changes this check's colour.
       const sw = isObj(ab.sw) ? ab.sw : null, swl = sw ? num(sw.l) : null, swu = sw ? num(sw.u) : null;
@@ -197,7 +197,7 @@
           : 'One trade open now' + (ab.oc ? ', its close not confirmed yet' : '') + '.') : 'No open trade.') +
           ' Today: ' + (num(ab.hn) || 0) + ' signal(s) not taken' + (last ? ', last: ' + mask(String(last[2] || '')) : '') + '.' +
           (Array.isArray(ab.sc) && num(ab.sc[0]) ? ' Cleared a stuck record ' + ageText(now - num(ab.sc[0])) + ' ago.' : '') +
-          (cb ? (cb.length ? ' ATLAS combo on: ' + cb.join(', ') + '.' : ' ATLAS combo: off.') : '') + swTxt,
+          (cb ? (cb.length ? ' ATLAS combo on ' + cb.length + ' account' + (cb.length === 1 ? '' : 's') + '.' : ' ATLAS combo: off.') : '') + swTxt,
         dis ? 'Nothing to type: the bot clears the hold itself once NinjaTrader shows the account flat (about 5 minutes after the open).' : null);
     }
     // 14 not in the public post yet (honest): Telegram alerts, OneDrive, last update time
@@ -211,6 +211,18 @@
     if (stale) for (const c of out) if (c.id !== 'report' && c.state === 'green') { c.state = 'grey'; c.say = 'Old report: ' + c.say; }
     return finish(out, age);
   }
+  /** a day the owner switched the PC off on purpose (pc_off.json, New York days) while it is quiet or the bot is stopped: every line of the last
+   *  report is kept, but nothing is an alarm; what the report asked for waits for the next start (t-bots 2026-12-24) */
+  function rest(lite, r, offDays, now) {
+    const L = isObj(lite) ? lite : null, day = new Date(now * 1000).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+    if (!L || !Array.isArray(offDays) || offDays.map(String).indexOf(day) < 0) return null;
+    if (L && r.age != null && r.age <= FRESH_S && !(isObj(L.pc) && L.pc.running === false)) return null;
+    const own = { report: 1, server: 1, ready: 1, selfheal_age: 1, datach: 1, armed: 1 };   // these only say "the PC is off" in other words
+    const list = r.checks.map((c) => (c.state === 'red' || c.state === 'amber' ? Object.assign({}, c, { state: own[c.id] ? 'grey' : 'later', fix: own[c.id] ? null : c.fix }, c.id === 'report' && r.age != null ? { say: 'Its last report came ' + ageText(r.age) + ' ago.' } : null) : c));
+    const later = list.filter((c) => c.state === 'later'), ep = L && isObj(L.ep) && num(L.ep.until) > now ? L.ep : null;
+    return { overall: 'rest', say: 'PC off today, your choice', sub: ep ? 'No new trades until ' + String(ep.label || '').slice(0, 30) + ' (your call).' : 'Nothing needs you while it is off.', age: r.age,
+      checks: later.concat(list.filter((c) => c.state !== 'later')), counts: { red: 0, amber: 0, later: later.length, green: list.filter((c) => c.state === 'green').length, grey: list.filter((c) => c.state === 'grey').length } };
+  }
   function finish(list, age) {
     const worst = list.reduce((m, c) => (RANK[c.state] > RANK[m] ? c.state : m), 'grey');
     const overall = list.length ? (worst === 'grey' ? 'grey' : worst) : 'grey';
@@ -222,7 +234,7 @@
     return { overall, say, age, checks: order, counts: { red: bad.filter((c) => c.state === 'red').length, amber: bad.filter((c) => c.state === 'amber').length,
       green: list.filter((c) => c.state === 'green').length, grey: list.filter((c) => c.state === 'grey').length } };
   }
-  const API = { checks, mask, tidyCut, ageText, FRESH_S, LATE_S };
+  const API = { checks, rest, mask, tidyCut, ageText, FRESH_S, LATE_S };
   root.PCHEALTH = API;
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })(typeof window !== 'undefined' ? window : globalThis);
