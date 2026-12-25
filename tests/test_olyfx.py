@@ -86,11 +86,12 @@ class _Quiet(http.server.SimpleHTTPRequestHandler):
         pass
 
 
+# t-bots 12-25: on Live and Brains the log sits in a fold, closed by default (innerText is empty there): its textContent is read, same lines asked
 READ = """() => { const q = (s) => [...document.querySelectorAll(s)], O = window.OlyM3;
   const anims = document.getAnimations ? document.getAnimations().filter((a) => { const t = a.effect && a.effect.target; return t && ((t.className && String(t.className.baseVal != null ? t.className.baseVal : t.className).match(/(^|\\s)ox-/)) || (t.closest && t.closest('.ox-tick,.ox-card,.ox-fill,.ox-live,.ox-chart'))) && a.playState === 'running'; }).length : -1;
   return { kit: !!O, tier: O && O.tier(), st: O && O.stats(), off: document.documentElement.classList.contains('ox-off'),
     nums: q('.ox-cnt').map((e) => [e.textContent, e.getAttribute('data-ox-show'), e.getAttribute('data-ox-done'), e.getAttribute('data-ox-to')]),
-    tick: (document.querySelector('[data-ox-tick]') || {}).innerText || '', ekg: (document.querySelector('.ox-eklab') || {}).textContent || '',
+    tick: ((e) => (e ? e.innerText || e.textContent : ''))(document.querySelector('[data-ox-tick]')), ekg: (document.querySelector('.ox-eklab') || {}).textContent || '',
     clock: (document.querySelector('.ox-cklab') || {}).textContent || '', brain: (document.querySelector('.ox-brain') || { getAttribute: () => null }).getAttribute('data-state'),
     brcap: (document.querySelector('.ox-brcap') || {}).textContent || '', amb: q('.ox-amb').length, burst: q('.ox-burst,.ox-btag').length,
     anims, side: document.documentElement.scrollWidth - document.documentElement.clientWidth }; }"""

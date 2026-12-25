@@ -88,11 +88,17 @@
     <p class="lv-note" id="jrNote"></p>
   </section></details>
 
+  <details class="lv-fold" id="pcFold"><summary>The PC's log, heartbeat and session clock</summary>
+  <div data-ox-tick style="height:34px;margin:0 0 12px"></div>
+  <div id="ekgBox"><div data-ox-ekg role="img" style="height:64px;margin:0 0 12px"></div></div><!-- hidden on a planned PC-off day: no flat red line for a rest -->
+  <div data-ox-clock role="img" style="height:150px;margin:0 0 12px"></div></details>
+
   <footer class="lv-foot">
     <p>Asks your PC's public report every 22 seconds while this screen is open; the PC posts every few minutes (a trade at once), so each block shows its own age. Live $ and R use the newest NQ price in the report (MNQ: $2 a point a micro). Read only: this screen never places, arms or changes anything.</p>
     <p><a href="accounts.html">Every account in detail</a> · <a href="brain.html">The bots' brains</a> · <a href="./">NQ dashboard</a></p>
   </footer>
 </main>
+<script>document.querySelectorAll('details').forEach(function(x){x.addEventListener('toggle',function(){if(x.open)dispatchEvent(new Event('resize'))})})</script><!-- the kit's canvases measure themselves again when their fold opens -->
 <script defer src="../renaissance/hqcore.js"></script>
 <script type="module" src="live.js?v=12e7"></script>
 <script src="nqnav.js?v=7e6" defer></script>

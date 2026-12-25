@@ -150,7 +150,8 @@ const TAPS = `(${C.taps})()`, SIDE = `(${C.side})()`;
       opensHidden: document.getElementById('opens') ? document.getElementById('opens').hidden : null,
       jr: [...document.querySelectorAll('#jr li')].map((e) => e.textContent), streak: [...document.querySelectorAll('.lv-sk b')].map((e) => e.textContent),
       pins: document.querySelectorAll('#tl circle').length, tlText: [...document.querySelectorAll('#tl text')].map((e) => e.textContent),
-      wide: [...document.querySelectorAll('#app *')].filter((e) => e.offsetParent && e.getBoundingClientRect().right > innerWidth + 0.5).map((e) => e.className + ':' + Math.round(e.getBoundingClientRect().right)),
+      // the heartbeat's trace is two screens wide on purpose (it scrolls inside .ox-ekg, which clips it): the one thing not asked
+      wide: [...document.querySelectorAll('#app *')].filter((e) => e.offsetParent && !e.closest('.ox-ekstrip') && e.getBoundingClientRect().right > innerWidth + 0.5).map((e) => e.className + ':' + Math.round(e.getBoundingClientRect().right)),
       tiny: [...document.querySelectorAll('body *')].filter((e) => !e.closest('.nqn-dock, nav.oc-tabbar') && (e.offsetParent !== null || e instanceof SVGElement)).filter((e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()))
         .map((e) => { let px = parseFloat(getComputedStyle(e).fontSize); const svg = e instanceof SVGElement && e.ownerSVGElement;
           if (svg) { const vb = svg.viewBox && svg.viewBox.baseVal, r = svg.getBoundingClientRect(); if (vb && vb.height && r.height) px *= r.height / vb.height; if (!r.height) return null; }
