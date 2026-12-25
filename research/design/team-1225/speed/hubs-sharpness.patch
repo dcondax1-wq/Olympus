@@ -1,0 +1,60 @@
+--- a/tools/web_public/renaissance/hubs/hubs.js
++++ b/tools/web_public/renaissance/hubs/hubs.js
+@@ -29,7 +29,7 @@
+    screen's own sharpness (a phone up to 3x, a computer up to 2x) with edge smoothing and full glow. Only a weak or slow device gets the
+    lighter look, never the reduce-motion switch (that only calms the motion); slow frames still step the sharpness down (tune). */
+ const phone = () => { try { return W.matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600; } catch (e) { return false; } };
+-const dprMax = (lite) => (lite ? 1.5 : phone() ? 3 : 2);
++const dprMax = (lite) => (lite ? 1.5 : 2);
+ const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+ 
+ export const H = {
+--- a/tools/web_public/renaissance/hubs/filmkit.js
++++ b/tools/web_public/renaissance/hubs/filmkit.js
+@@ -4,7 +4,7 @@
+  *   2. the page: the 3D view first. On a phone the sheet opens folded to the title, the number, one plain sentence and the slider; 'More'
+  *      (or a swipe up) opens the rest: the Scout line, freshness, how right, every number. A 'Labels' button shows all 3D labels.
+  * No data is read here. No URL text, no unseeded random. */
+-import { H, THREE } from './hubs.js?v=7';
++import { H, THREE } from './hubs.js?v=8';
+ 
+ const DOC = document;
+ const VP = { value: new THREE.Vector2(390, 844) }, DPR = { value: 2 };
+--- a/tools/web_public/renaissance/hubs/s_vol.js
++++ b/tools/web_public/renaissance/hubs/s_vol.js
+@@ -152,7 +152,7 @@
+     })));
+ 
+     /* the orb: one shader for the glass and the weather in it. 22 steps of cloud, each lit by the moon through the cloud above it */
+-    const FY = -3.02, cloud = cloudTexture(ctx.lite ? 32 : 48);
++    const FY = -3.02, cloud = cloudTexture(ctx.lite ? 24 : 32);
+     const U = { uT: { value: 0 }, uS: { value: storm }, uF: { value: 0 }, uA: { value: 0 }, uFp: { value: new THREE.Vector3(0.6, 0.4, 0.2) }, uN: { value: cloud }, uNt: { value: noiseTile(ctx.renderer) } };
+     const WEATHER = `precision highp sampler3D; uniform sampler3D uN; uniform float uT; uniform float uS; uniform float uF; uniform float uA; uniform vec3 uFp;
+       const float R = ${R.toFixed(2)};
+@@ -167,7 +167,7 @@
+         float st = (h.y - h.x) / float(N), t = h.x + st * n0, T = 1.; vec3 c = vec3(0.), L = normalize(vec3(-.55, .72, .35));
+         float mu = dot(d, L), ph = .55 + .9 * pow(max(mu, 0.), 6.) + .25 * (1. + mu);
+         for (int i = 0; i < 40; i++) { if (i >= N || T < .03) break; vec3 p = o + d * t; float q = dens(p, true);
+-          if (q > .01) { float s = dens(p + L * .28, false) + dens(p + L * .75, false) * 1.3, li = exp(-s * 1.9), k = 1. - exp(-q * st * 3.4);
++          if (q > .01) { float s = dens(p + L * .45, false) * 2.3, li = exp(-s * 1.9), k = 1. - exp(-q * st * 3.4);
+             vec3 amb = mix(vec3(.030,.066,.125), vec3(.012,.022,.05), uS) * (.6 + .4 * p.y / R + .5);
+             vec3 fl = vec3(.75,.86,1.) * uF * 5. * exp(-dot(p - uFp, p - uFp) * .55);
+             c += T * k * (vec3(.62,.78,1.05) * li * ph * .85 + amb + fl); T *= 1. - k; }
+@@ -178,7 +178,7 @@
+       fragmentShader: GLSL + WEATHER + `varying vec3 vW; varying vec3 vN;
+         void main(){ vec3 n = normalize(vN), V = normalize(cameraPosition - vW), tint = vec3(.45,.68,1.); float nv = max(dot(n, V), 0.), fr = .04 + .96 * pow(1. - nv, 5.);
+           vec3 rd = refract(-V, n, 1. / 1.10);                                                       /* thick glass bends the view a little */
+-          vec4 w = weather(vW, rd, h21(gl_FragCoord.xy), ${ctx.lite ? 14 : 22});
++          vec4 w = weather(vW, rd, h21(gl_FragCoord.xy), ${ctx.lite ? 10 : 14});
+           vec3 bk = studio(refract(rd, -n, 1.1) + rd * .5, tint, .5) * .05 + vec3(.0015,.004,.010);
+           vec3 col = w.rgb + bk * w.a; float gone = w.a;
+           vec3 rf = reflect(-V, n); float win = smoothstep(.955, .985, dot(rf, normalize(vec3(-.55,.72,.42)))) * (.55 + .45 * smoothstep(-.1, .1, rf.x + .55 + (rf.y - .72) * .4)); col += vec3(.8,.9,1.) * win * .10 + studio(rf, tint, .3) * fr * .8; col += tint * pow(1. - nv, 3.2) * (.10 + uF * .5);
+@@ -246,7 +246,7 @@
+           float rg = nt(p * .9).r, wet = smoothstep(.35, .62, rg); vec2 g = nt(p * 2.1).gb * .18;
+           vec3 n = normalize(vec3(-g.x * mix(.55, .10, wet), 1., -g.y * mix(.55, .10, wet))), rd = reflect(-V, n); float fr = .05 + .95 * pow(1. - max(dot(n, V), 0.), 4.);
+           vec3 c = vec3(.0016,.0030,.0062) * (.5 + rg) * exp(-r * r / 120.); vec2 h = ball(vW, rd, R);
+-          if (h.y > 0. && r < 14.) { vec3 q = vW + rd * h.x, nn = normalize(q); vec4 w = weather(vW, rd, h21(gl_FragCoord.xy), ${ctx.lite ? 6 : 8}); float nv = max(dot(nn, -rd), 0.);
++          if (h.y > 0. && r < 14.) { vec3 q = vW + rd * h.x, nn = normalize(q); vec4 w = weather(vW, rd, h21(gl_FragCoord.xy), ${ctx.lite ? 5 : 6}); float nv = max(dot(nn, -rd), 0.);
+             c += (w.rgb + vec3(.45,.68,1.) * pow(1. - nv, 3.) * .3) * (fr * 1.3 + .10) * mix(.45, 1., wet); }
+           c += vec3(.30,.5,.9) * exp(-r * r / 6.) * (.012 + uF * .5); c *= 1. - .75 * exp(-r * r / .9);
+           gl_FragColor = vec4(film(c), uA * smoothstep(38., 12., r)); }` }));
