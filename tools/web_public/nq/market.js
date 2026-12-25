@@ -71,6 +71,9 @@
     var dl = $('dayLine'); dl.hidden = DAY.open || !DAY.opens;
     if (!dl.hidden) dl.textContent = 'NQ is closed. It opens ' + DAY.opens + '.';
     document.body.setAttribute('data-market', DAY.open ? 'open' : 'closed');
+    // closed: the news hub's "next big one" may already be over, so take the first other fresh hub's words
+    var alt = !dl.hidden && /news/i.test(v.headFrom || '') ? v.cards.filter(function (c) { return c.raw && !c.stale && c.id !== 'news' && c.headline; })[0] : null;
+    if (alt) { v.headline = alt.headline; v.headFrom = alt.title; }
     $('say').textContent = v.headline;
     var b = $('bias'); b.textContent = v.bias.text; b.className = 'chip bias ' + (v.bias.word || 'none');
     var r = $('range');
