@@ -97,3 +97,14 @@ Goes to the CG-1 bar only if (a) or (b) is net > 0 in both halves of the sample,
 Set A check: does the post's sign agree with D(15:50) rebuilt from the exchange's own messages on the same days?
 The opening post arrives about 60 s AFTER 09:30, so it cannot be a pre-open signal: not tested.
 Posts are quoted nowhere and not committed; only statistics are.
+
+# Addendum A WITHDRAWN (Fri 2026-12-25, ~15:20 ET), not run
+The public channel's terms of service (telegram.org/tos/content-licensing) prohibit scraping, harvesting and aggregating its content. I started collecting before
+reading them; that was my mistake. The collection was stopped, every collected post deleted, the collector and test code removed. No post was joined to any price, so
+no result exists and M1-M5 count as 0 tests run. What stays: five posting times found through a normal web search (55-65 s after 15:50 on three 2026 days).
+A long imbalance history needs a licensed source.
+
+# Addendum B (same time): checks on the one-second jump, asked for by the captain. Description, set A, no new trading rule
+On the same days, at 15:45:00, 15:50:00 and 15:55:00: QQQ's absolute mid move over the first 1 s and 5 s, the spread just before, traded volume in that second, and the
+move measured bid-to-ask (buy at the ask / sell at the bid one second BEFORE, so the spread is paid). Signed by D(15:50:05), which is only known after the jump.
+2025-11-28 (half day, futures halt that morning) is shown apart: every Part 2 table is also given without it.
