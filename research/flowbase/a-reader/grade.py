@@ -1,5 +1,6 @@
 """Grade the exam. python grade.py <secret_dir> <answers.json> [--out results.json]   (answers.json = {arm: {rNN/cNN: {p, act, why}}})"""
-import json, os, sys
+import json, os, sys, warnings
+warnings.filterwarnings("ignore", category=FutureWarning)
 import numpy as np
 from scipy import stats
 from sklearn.linear_model import LogisticRegression
@@ -58,7 +59,7 @@ def describe(p, act, K, fold):
     y = np.array([k["y"] for k in K]); d = np.array([k["day"] for k in K]); o = dict(n=len(K), up_rate=float(y.mean()))
     b = (p - y) ** 2; o["brier"] = float(b.mean()); o["skill_vs_50"] = cl(.25 - b, d); o["auc"] = float(roc_auc_score(y, p))
     rs = np.random.default_rng(1); u, gi = np.unique(d, return_inverse=True); idx = [np.nonzero(gi == i)[0] for i in range(len(u))]; A = []
-    for _ in range(1000):
+    for _ in range(300):
         s = np.concatenate([idx[i] for i in rs.integers(0, len(u), len(u))])
         if 0 < y[s].mean() < 1: A.append(roc_auc_score(y[s], p[s]))
     o["auc_ci"] = np.percentile(A, [2.5, 97.5]).round(3).tolist()
@@ -103,7 +104,7 @@ if __name__ == "__main__":
         T["H4 seeing flow beats price only"] = cl(b["price"] - b["flow"], d)
     out["tests"] = T
     json.dump(out, open(sys.argv[sys.argv.index("--out") + 1] if "--out" in sys.argv else os.path.join(HERE, "results.json"), "w"), indent=1)
-    for k, v in T.items(): print(f"{k}: {v['mean']:+.4f} [{v['lo']:+.4f}, {v['hi']:+.4f}] p {v['p']:.3f} n {v['n']}")
+    for k, v in T.items(): print(f"{k}: {v['mean']:+.4f} [{v['lo']:+.4f}, {v['hi']:+.4f}] p {v['p'] if v['p'] is not None else float('nan'):.3f} n {v['n']}")
     for arm in out["arms"]:
         for s in ("all", "NQ", "crypto"):
             o = out["arms"][arm][s]; q = o["top20"]; t = o.get("trades")

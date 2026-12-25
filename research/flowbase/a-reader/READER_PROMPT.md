@@ -26,4 +26,4 @@ FLOW (arms flow and guide):
 FLOW (arm price): empty.
 GUIDE (arm guide): First read {GUIDEPATH}, a one-page guide on what the evidence says about order flow, and apply it.
 GUIDE (arms flow and price): empty.
-GUIDEFILE (arm guide): , on the guide
+GUIDEFILE (arm guide): (and on the guide file)

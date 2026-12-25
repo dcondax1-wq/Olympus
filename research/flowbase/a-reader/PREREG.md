@@ -15,7 +15,8 @@ Research only. Trading is off; no bot, engine, sizing or data file is touched. C
 - Shown: 24 bars (open, high, low, close, relative volume, delta %, running delta, net big trades %), a footprint of the last 4 bars, 7 levels. Units: last price 0,
   100 = one risk. Hidden: date, time of day, market, real prices and volume. Half of the cases per market are upside down (price flipped, buy and sell swapped).
 - 20 packs of 30 (15 NQ + 15 crypto, no date twice), same packs in every arm.
-- Seed sha256 `ab0fb4247b84958948b04528361d082b4d43feca9b2fa814629d1e437df00b52`. The key's sha256 is committed with the packs built, before the first answer.
+- Seed sha256 `ab0fb4247b84958948b04528361d082b4d43feca9b2fa814629d1e437df00b52`. Answer key sha256 `193ac7489654059035f63d7e5918497d22dfc7f91fd13cc0b40e527fdeb62ac4`
+  (built from 86 sessions; 34 of 600 cases touch neither side; moments inside an exchange outage are left out; training rows 1,798).
 
 ## Three arms, 20 fresh Claude helpers each, one pack each (READER_PROMPT.md word for word)
 1. **flow** (main): everything above. 2. **guide**: the same plus `GUIDE.md` (written before any case). 3. **price**: the same cases without delta, big trades and footprint.

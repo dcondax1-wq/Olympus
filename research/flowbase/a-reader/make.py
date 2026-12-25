@@ -40,6 +40,8 @@ def cr_cases(sec, kind, slots, per):
             continue
         D = load_crypto(fn); n = 0
         for i in r.permutation(slots):
+            if (D["B"]["vol"].iloc[i - NBAR:i + 1] <= 0).any():
+                continue                                     # exchange outage
             o = outcome(D, int(i), risk(D, int(i))) if risk(D, int(i)) > 0 else None
             if o:
                 C.append((dict(mkt="CR", sym=sym, day=day, slot=int(i), i=int(i), **o), D)); n += 1
