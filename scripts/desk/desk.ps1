@@ -3,17 +3,17 @@ THE DESKTOP (2026-12-25; owner: "Install it"). His own wallpaper stays as it is.
 already has (desktop, taskbar pins, Recycle Bin), the widgets (widgets.ps1, also at sign-in), dark taskbar and apps, loose pictures and
 documents from the desktop into one folder "My files". Nothing is deleted; every shortcut is copied first, and -Undo puts all of it back.
 Never touches the bot, NinjaTrader or its files. Started by scripts/desk/go.ps1 (one line for the owner) from %LOCALAPPDATA%\Olympus\desk.
-  -Public   the shortcuts that belong to all users (needs the Windows Yes)      -Undo   the old desktop back (Start menu: "Old desktop back")
+  -Public   what needs the Windows Yes: the shortcuts of all users, no little arrows on the logos   -Bar   only restart the taskbar      -Undo   the old desktop back (Start menu: "Old desktop back")
   -NoRestart   do not restart the taskbar (tests)
 Tests: tests/test_desk_install.py, tests/win_harness/desk_lab.ps1 (a real Windows).
 #>
-param([switch]$Undo, [switch]$Public, [switch]$NoRestart)
+param([switch]$Undo, [switch]$Public, [switch]$Bar, [switch]$NoRestart)
 $ErrorActionPreference = 'Continue'
 $Here = $PSScriptRoot; $StateFile = Join-Path $Here 'state.json'; $Bak = Join-Path $Here 'backup'
 function Say([string]$T, [string]$C = 'Gray') { Write-Host ('  ' + $T) -ForegroundColor $C }
 function Prop($O, [string]$N) { if ($null -eq $O) { return $null }; $p = $O.PSObject.Properties[$N]; if ($null -eq $p) { return $null }; return $p.Value }
-$S = @{ links = @(); regs = @(); moves = @(); folder = ''; public = @() }
-if (Test-Path -LiteralPath $StateFile) { try { $j = Get-Content -LiteralPath $StateFile -Raw -Encoding UTF8 | ConvertFrom-Json; foreach ($k in @('links', 'regs', 'moves', 'public')) { $v = Prop $j $k; if ($null -ne $v) { $S[$k] = @($v | Where-Object { $null -ne $_ }) } }; $S.folder = [string](Prop $j 'folder') } catch { } }
+$S = @{ links = @(); regs = @(); moves = @(); folder = ''; arrow = '' }
+if (Test-Path -LiteralPath $StateFile) { try { $j = Get-Content -LiteralPath $StateFile -Raw -Encoding UTF8 | ConvertFrom-Json; foreach ($k in @('links', 'regs', 'moves')) { $v = Prop $j $k; if ($null -ne $v) { $S[$k] = @($v | Where-Object { $null -ne $_ }) } }; $S.folder = [string](Prop $j 'folder'); $S.arrow = [string](Prop $j 'arrow') } catch { } }
 function Save-State { $S | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $StateFile -Encoding UTF8 }
 
 # first match wins; the names are the ones on his desktop and taskbar
@@ -58,22 +58,28 @@ $StartLnk = Join-Path ([Environment]::GetFolderPath('Startup')) 'Olympus widgets
 $Vbs = Join-Path $Here 'hidden_run.vbs'; $WArgs = '//B //Nologo "' + $Vbs + '" powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File "' + (Join-Path $Here 'widgets.ps1') + '"'
 $Files = Join-Path $Desk 'My files'
 
+$ShIc = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Shell Icons'   # value 29 = the little arrow on shortcuts
+if ($Bar) { Restart-Bar; exit 0 }
 if ($Undo) {
     Say 'Putting your old desktop back' 'Cyan'; Stop-Widgets
     $adm = @(); foreach ($l in $S.links) { if ((Test-Path -LiteralPath $l.bak) -and (Test-Path -LiteralPath $l.file)) { try { Copy-Item -LiteralPath $l.bak -Destination $l.file -Force -ErrorAction Stop } catch { $adm += $l } } }
-    if ($adm.Count -and -not $Public) { try { Start-Process powershell.exe -Verb RunAs -Wait -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', ('"' + $PSCommandPath + '"'), '-Undo', '-Public', '-NoRestart') -ErrorAction Stop } catch { Say 'A few shared shortcuts keep the new logo, because Windows did not get its Yes.' } }
-    if ($Public) { exit 0 }
+    if (($adm.Count -or $S.arrow) -and -not $Public) { try { Start-Process powershell.exe -Verb RunAs -Wait -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', ('"' + $PSCommandPath + '"'), '-Undo', '-Public', '-NoRestart') -ErrorAction Stop } catch { Say 'A few shared shortcuts keep the new logo, because Windows did not get its Yes.' } }
+    if ($Public) { if ($S.arrow -eq 'none') { Remove-ItemProperty -LiteralPath $ShIc -Name '29' -Force -ErrorAction SilentlyContinue } elseif ($S.arrow) { Set-ItemProperty -LiteralPath $ShIc -Name '29' -Value $S.arrow }; exit 0 }
     foreach ($r in $S.regs) { $n = $r.name; if (-not $n) { $n = '(default)' }; try { if ($r.had) { New-ItemProperty -LiteralPath $r.path -Name $n -Value $r.old -PropertyType $r.kind -Force -ErrorAction Stop | Out-Null } else { Remove-ItemProperty -LiteralPath $r.path -Name $n -Force -ErrorAction Stop } } catch { } }
     foreach ($m in $S.moves) { if ((Test-Path -LiteralPath $m.to) -and -not (Test-Path -LiteralPath $m.from)) { try { Move-Item -LiteralPath $m.to -Destination $m.from -ErrorAction Stop } catch { } } }
     if ($S.folder) { $ini = Join-Path $S.folder 'desktop.ini'; Remove-Item -LiteralPath $ini -Force -ErrorAction SilentlyContinue; if ((Test-Path -LiteralPath $S.folder) -and -not (Get-ChildItem -LiteralPath $S.folder -Force -ErrorAction SilentlyContinue)) { Remove-Item -LiteralPath $S.folder -Force -ErrorAction SilentlyContinue } }
     Remove-Item -LiteralPath $StartLnk, $UndoLnk, $StateFile -Force -ErrorAction SilentlyContinue; Restart-Bar; Say 'Done: the old desktop is back.' 'Green'; if (-not $NoRestart) { Start-Sleep -Seconds 4 }; exit 0
 }
-if ($Public) { $r = Set-Logos $PubDesk; if ($r[0] -and -not $NoRestart) { try { & ie4uinit.exe -show } catch { } }; Say ("$($r[0]) shared logos"); exit 0 }
+if ($Public) {
+    $r = Set-Logos $PubDesk
+    try { if (-not $S.arrow) { $old = [string](Get-ItemProperty -LiteralPath $ShIc -ErrorAction SilentlyContinue).'29'; if (-not $old) { $old = 'none' }; $S.arrow = $old; Save-State }; if (-not (Test-Path -LiteralPath $ShIc)) { New-Item -Path $ShIc -Force | Out-Null }; New-ItemProperty -LiteralPath $ShIc -Name '29' -Value ((Join-Path $Here 'ico\blank.ico') + ',0') -PropertyType String -Force | Out-Null } catch { }
+    Restart-Bar; exit 0
+}
 
 # 1. logos
-$a = Set-Logos $Desk; $b = Set-Logos $PubDesk; $c = Set-Logos $Pins
+$a = Set-Logos $Desk; $c = Set-Logos $Pins
 $binKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\CLSID\{645FF040-5081-101B-9F08-00AA002F954E}\DefaultIcon'; $bin = (Join-Path $Here 'ico\bin.ico') + ',0'; foreach ($n in @('', 'empty', 'full')) { Set-Value $binKey $n $bin 'ExpandString' }
-Say ("Logos: $($a[0] + $b[0]) on the desktop, $($c[0]) on the taskbar") 'Green'
+Say ("Logos: $($a[0]) on your desktop, $($c[0]) on the taskbar") 'Green'
 # 2. loose files into one folder (pictures, films, songs, documents; never shortcuts, programs, .bat, .csv, .zip, .txt, .json or anything from the last day)
 $wall = ''; try { $wall = [string](Get-ItemProperty 'HKCU:\Control Panel\Desktop').Wallpaper } catch { }
 $n = 0; foreach ($f in @(Get-ChildItem -LiteralPath $Desk -File -ErrorAction SilentlyContinue)) {
@@ -89,7 +95,7 @@ $P = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize'; Set-V
 # 4. widgets now and at every sign-in, and the way back
 $sh = New-Object -ComObject WScript.Shell; $l = $sh.CreateShortcut($StartLnk); $l.TargetPath = Join-Path $env:SystemRoot 'System32\wscript.exe'; $l.Arguments = $WArgs; $l.WorkingDirectory = $Here; $l.Save()
 $l = $sh.CreateShortcut($UndoLnk); $l.TargetPath = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'; $l.Arguments = '-NoProfile -ExecutionPolicy Bypass -File "' + $PSCommandPath + '" -Undo'; $l.IconLocation = (Join-Path $Here 'ico\bin.ico') + ',0'; $l.Save()
-Restart-Bar; Stop-Widgets; Start-Process -FilePath (Join-Path $env:SystemRoot 'System32\wscript.exe') -ArgumentList $WArgs -WorkingDirectory $Here
+Stop-Widgets; Start-Process -FilePath (Join-Path $env:SystemRoot 'System32\wscript.exe') -ArgumentList $WArgs -WorkingDirectory $Here
 Start-Sleep -Seconds 6; $w = $null; try { $w = Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" | Where-Object { $_.CommandLine -match '(?i)widgets\.ps1' -and $_.CommandLine -match '-File' } | Select-Object -First 1 } catch { }
 if ($w) { Say ('Widgets are on. They use ' + [int]((Get-Process -Id $w.ProcessId).PrivateMemorySize64 / 1MB) + ' MB of memory.') 'Green' } else { Say 'The widgets did not start. Send Claude a photo of this.' 'Red' }
-exit 0
+Restart-Bar; exit 0

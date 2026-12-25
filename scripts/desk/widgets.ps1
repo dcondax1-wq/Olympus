@@ -46,10 +46,10 @@ function Test-Open([DateTime]$U) {
 function Get-NQ([DateTime]$U) {
     $is = Test-Open $U; $q = [TimeSpan]::FromMinutes(15).Ticks; $t = New-Object DateTime ((([Math]::Floor($U.Ticks / $q)) + 1) * $q), 'Utc'
     for ($i = 0; $i -lt 700 -and (Test-Open $t) -eq $is; $i++) { $t = $t.AddMinutes(15) }
-    $m = [Math]::Max(0, [Math]::Ceiling(($t - $U).TotalMinutes)); $a = [Math]::Floor($m / 1440); $b = [Math]::Floor($m / 60) % 24; $c = $m % 60
+    $m = [Math]::Max([double]0, [Math]::Ceiling([double]($t - $U).TotalMinutes)); $a = [Math]::Floor($m / 1440); $b = [Math]::Floor($m / 60) % 24; $c = $m % 60
     $left = "${c}m"; if ($b) { $left = "${b}h ${c}m" }; if ($a) { $left = "${a}d ${b}h ${c}m" }
     $e = [TimeZoneInfo]::ConvertTimeFromUtc($t, $ET); $span = 2 * 1440 + 300; if ($is) { $span = 1380 }
-    return @{ is = $is; left = $left; at = ($e.ToString('dddd h:mm tt', [Globalization.CultureInfo]::InvariantCulture) + ' ET'); f = [Math]::Max(0.02, [Math]::Min(1, 1 - $m / $span)) }
+    return @{ is = $is; left = $left; at = ($e.ToString('dddd h:mm tt', [Globalization.CultureInfo]::InvariantCulture) + ' ET'); f = [Math]::Max([double]0.02, [Math]::Min([double]1, [double](1 - $m / $span))) }
 }
 
 # ---------------------------------------------------------------- the picture (drawn for a 1080-high screen, scaled to his)
@@ -59,7 +59,7 @@ $Card = '<Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint=".3,1
 function Ring([string]$N) { return "<Grid Width='84' Height='84' Margin='0,0,20,0'><Ellipse Stroke='#26FFFFFF' StrokeThickness='7.6' Margin='1.2'/><Ellipse x:Name='$N' Stroke='#FFFF4A4F' StrokeThickness='7.6' Margin='1.2' StrokeDashCap='Round' StrokeDashArray='0 1000' RenderTransformOrigin='.5,.5'><Ellipse.RenderTransform><RotateTransform Angle='-90'/></Ellipse.RenderTransform></Ellipse></Grid>" }
 function Row([string]$N) { return "<DockPanel x:Name='${N}Row' Margin='0,0,0,26'>" + (Ring "${N}Ring") + "<StackPanel VerticalAlignment='Center'><TextBlock x:Name='${N}A' FontSize='18'/><TextBlock x:Name='${N}B' FontFamily='$F6' FontSize='30' Margin='0,1,0,1'/><TextBlock x:Name='${N}C' FontSize='16.5' Foreground='#B8FFFFFF'/></StackPanel></DockPanel>" }
 function Bar([string]$N, [string]$T, [int]$C) { return "<StackPanel Grid.Column='$C'><DockPanel><TextBlock x:Name='${N}T' DockPanel.Dock='Right' FontSize='15.5' Foreground='#B8FFFFFF'/><TextBlock Text='$T' FontSize='15.5'/></DockPanel><Border Height='6' CornerRadius='3' Background='#26FFFFFF' Margin='0,9,0,0'><Border x:Name='${N}F' CornerRadius='3' Background='#FFFF4A4F' HorizontalAlignment='Left' Width='0'/></Border></StackPanel>" }
-$Eq = ''; foreach ($h in @(10, 26, 38, 30, 44, 28, 16, 34, 46, 30, 20, 40, 32, 18, 36, 28, 42, 30)) { $Eq += "<Border Width='3.5' Height='$h' CornerRadius='1.7' Background='#FFFF4A4F' Margin='0,0,3.4,0' VerticalAlignment='Center'/>" }
+$Eq = ''; foreach ($h in @(12, 28, 40, 24, 46, 30, 18, 38, 26, 14)) { $Eq += "<Border Width='3.5' Height='$h' CornerRadius='1.7' Background='#FFFF4A4F' Margin='0,0,3.4,0' VerticalAlignment='Center'/>" }
 $Xaml = @"
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Olympus widgets" WindowStyle="None" AllowsTransparency="True" Background="Transparent" ShowInTaskbar="False" ShowActivated="False" ResizeMode="NoResize" Foreground="White" FontFamily="$F5" UseLayoutRounding="True" IsHitTestVisible="False" TextOptions.TextRenderingMode="Grayscale">
  <Grid x:Name="Root" Width="396" HorizontalAlignment="Left" VerticalAlignment="Top"><Grid.LayoutTransform><ScaleTransform x:Name="Sc"/></Grid.LayoutTransform>
@@ -75,12 +75,12 @@ $Xaml = @"
 "@
 function G([string]$N) { return $script:W.FindName($N) }
 function Put([string]$N, [string]$T) { $x = G $N; if ($x.Text -cne $T) { $x.Text = $T } }
-function Set-Ring([string]$N, [double]$F) { $c = [Math]::PI * (81.6 - 7.6) / 7.6; (G $N).StrokeDashArray = New-Object System.Windows.Media.DoubleCollection (, [double[]]@([Math]::Max(0.01, $c * [Math]::Min(1, $F)), 1000)) }
+function Set-Ring([string]$N, [double]$F) { $c = [Math]::PI * (81.6 - 7.6) / 7.6; (G $N).StrokeDashArray = New-Object System.Windows.Media.DoubleCollection (, [double[]]@([Math]::Max([double]0.01, [double]($c * [Math]::Min([double]1, [double]$F))), 1000)) }
 function Place { $sw = [System.Windows.SystemParameters]::PrimaryScreenWidth; $sh = [System.Windows.SystemParameters]::PrimaryScreenHeight; $wa = [System.Windows.SystemParameters]::WorkArea; $k = "$sw $sh $wa"; if ($k -eq $script:Pl) { return }; $script:Pl = $k
     $s = [Math]::Min($sw / 1920, $sh / 1080); $s = [Math]::Max($s, 0.62); (G 'Sc').ScaleX = $s; (G 'Sc').ScaleY = $s; $script:W.Width = 396 * $s + 2; $script:W.Left = $wa.Right - (396 + 48) * $s; $script:W.Top = $wa.Top + 40 * $s; $hh = $wa.Height - 72 * $s; $script:W.Height = $hh; (G 'Root').Height = $hh / $s }
 function Show-Data {
-    $p = $script:Data.profit; $r = G 'PayRow'; if ($null -eq $p) { $r.Visibility = 'Collapsed' } else { $r.Visibility = 'Visible'; $go = [Math]::Max(0, $script:Data.goal - $p); Put 'PayA' 'ATLAS first payout'; $in = [Globalization.CultureInfo]::InvariantCulture
-        if ($go -gt 0) { Put 'PayB' ('$' + $go.ToString('N0', $in) + ' to go'); Put 'PayC' ('It pays $' + $script:Data.pays + ' at $' + ([double]$script:Data.goal).ToString('N0', $in)) } else { Put 'PayB' 'Ready'; Put 'PayC' 'Ask Claude for the next click' }; Set-Ring 'PayRing' ([Math]::Max(0, $p) / $script:Data.goal) }
+    $p = $script:Data.profit; $r = G 'PayRow'; if ($null -eq $p) { $r.Visibility = 'Collapsed' } else { $r.Visibility = 'Visible'; $go = [Math]::Max([double]0, [double]($script:Data.goal - $p)); Put 'PayA' 'ATLAS first payout'; $in = [Globalization.CultureInfo]::InvariantCulture
+        if ($go -gt 0) { Put 'PayB' ('$' + $go.ToString('N0', $in) + ' to go'); Put 'PayC' ('It pays $' + $script:Data.pays + ' at $' + ([double]$script:Data.goal).ToString('N0', $in)) } else { Put 'PayB' 'Ready'; Put 'PayC' 'Ask Claude for the next click' }; Set-Ring 'PayRing' ([Math]::Max([double]0, [double]$p) / $script:Data.goal) }
     $n = G 'Next'; while ($n.Children.Count -gt 1) { $n.Children.RemoveAt(1) }
     $up = @($script:Data.next | Where-Object { [DateTime]::Parse($_.t, [Globalization.CultureInfo]::InvariantCulture, 'AdjustToUniversal') -gt [DateTime]::UtcNow } | Select-Object -First 2)
     foreach ($e in $up) { $g = New-Object System.Windows.Controls.DockPanel; $g.Margin = '0,10,0,0'; $a = New-Object System.Windows.Controls.TextBlock; $a.Text = $e.d; $a.Width = 112; $a.FontSize = 16.5; $a.Foreground = (New-Object System.Windows.Media.SolidColorBrush ([System.Windows.Media.Color]::FromArgb(184, 255, 255, 255))); $b = New-Object System.Windows.Controls.TextBlock; $b.Text = $e.x; $b.FontSize = 18.5; $b.FontFamily = New-Object System.Windows.Media.FontFamily $F6; $b.TextWrapping = 'Wrap'; [void]$g.Children.Add($a); [void]$g.Children.Add($b); [void]$n.Children.Add($g) }
