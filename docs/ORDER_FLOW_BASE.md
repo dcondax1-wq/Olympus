@@ -2,11 +2,11 @@
 
 Built by `python -X utf8 research/flowbase/tools/build.py` from the lanes of the 2026-12-25 study. Do not edit by hand.
 
-**238 claims:** 1 proven, 75 likely, 84 ideas, 78 tested and false. 13 corrected by the skeptic.
+**238 claims:** 0 proven, 76 likely, 84 ideas, 78 tested and false. 13 corrected by the skeptic.
 
 How to read a grade: **proven** = held up on NQ on days it had not seen. **Likely** = strong public evidence, years of other markets, or our own measurement, but not a proven NQ edge. **Idea** = plausible, not shown. **False** = the sentence was tested and is wrong. Numbers from stocks, crypto or China teach method; they are never an NQ result. Effect sizes quoted from papers are order of magnitude until lane k-papers has checked them.
 
-Luck check over the whole study: 7 tests run, 2 still stand at 5% after correcting for that number (`research/flowbase/WAVE_TESTS.md`).
+Luck check over the whole study: 19 tests run, 2 still stand at 5% after correcting for that number (`research/flowbase/WAVE_TESTS.md`).
 
 | chapter | claims | proven | likely | ideas | false | waiting |
 |---|---|---|---|---|---|---|
@@ -18,7 +18,7 @@ Luck check over the whole study: 7 tests run, 2 still stand at 5% after correcti
 | Other markets | 14 | 0 | 5 | 4 | 5 | 1 |
 | Fills and costs | 7 | 0 | 1 | 5 | 1 | 1 |
 | Size and rules | 24 | 0 | 8 | 11 | 5 | 1 |
-| The mind | 36 | 1 | 14 | 13 | 8 | 1 |
+| The mind | 36 | 0 | 15 | 13 | 8 | 1 |
 | News | 7 | 0 | 1 | 2 | 4 | 0 |
 | The data | 11 | 0 | 9 | 2 | 0 | 2 |
 | The memory | 17 | 0 | 5 | 0 | 12 | 2 |
@@ -98,7 +98,7 @@ Prices where stops and orders sit: sweeps, highs and lows, volume at price.
 | The point of control pulls price back inside value | idea, tested, dropped | NQ | PF 1.80 / 1.93 / 1.78 / 1.41 but 0.41 a week, placebo p 0.08 | Nice shape, too rare and not beyond luck; ES lost | +$6,876 in 2021-25 at $250 risk | library-053, `research/foundry/auction` |
 | Fading the first touch of a level that closes back works | false, tested, dropped | NQ, n 1,050 | PF 0.77, 2021-25 | Do not fade levels without more | -$4,908 per micro over 5 years | library-041, `research/day-1215-flow/RESULT.md` |
 | Waiting for a confirmation bar rescues the level fade | false, tested, dropped | NQ, n 921 | PF 0.72, 2021-25 | Confirmation made it worse | -$8,337 per micro over 5 years | library-042, `research/day-1215-flow/RESULT.md` |
-| Fading the first touch of yesterday's high or low on NQ loses, in every period since 2021 | false, tested, dropped | NQ, n 591 | -0.20 R a trade, win 27.9% vs 33.3% by chance, PF 0.72; worse than random levels | Never put the bare fade in the daily plan; two of the first three plans had it | -$14 a trade, about -$140 a month per micro | k-ai-01, `research/flowbase/k-ai/RESULT.md` |
+| Fading the first touch of yesterday's high or low on NQ loses, in every period since 2021 | false, tested, dropped | NQ, n 591 | -0.20 R a trade, win 27.9% vs 33.3% by chance, PF 0.72; worse than random levels | Known loser (day-1215-flow: 1,050 trades, PF 0.77), confirmed with the daily plan's own stop and target; never put it in the plan | -$14 a trade, about -$140 a month per micro | k-ai-01, `research/flowbase/k-ai/RESULT.md` |
 | A sweep of a prior level that closes back inside is a trade by itself | false, tested, dropped | NQ, n 567 | PF 0.98, 2021-25 | The bare sweep has no edge | -$418 per micro over 5 years | library-044, `research/day-1215-flow/RESULT.md` |
 | Heavy volume clusters are good limit entries in a trend | false, tested, dropped | NQ, n 154 | PF 0.65, 2021-25 (bar volume twin) | Closed on bars | -$1,189 per micro over 5 years | library-048, `research/day-1215-flow/RESULT.md` |
 | Fading a poor high or low for its repair pays | false, tested, dropped | NQ | PF 0.91 / 0.16 / 0.16 / 1.51 | Closed | -$1,724 in 2021-25 at $250 risk | library-050, `research/foundry/auction` |
@@ -252,7 +252,7 @@ How an AI should read, decide and pass.
 
 | claim | grade | market, sample | number | what we do | $ | from |
 |---|---|---|---|---|---|---|
-| Distance alone gives honest morning odds that NQ reaches yesterday's high, low or close | proven, we use it | NQ, n 1,473 | 2021-24 table checked on 2025-26: Brier 0.177 vs 0.251 for the average (29% better) | Claude starts from this table and must beat it, not a coin |  | k-ai-03, `research/flowbase/k-ai/RESULT.md` |
+| Distance alone gives honest morning odds that NQ reaches yesterday's high, low or close | likely, we use it | NQ, n 491 | 2021-24 table checked on 491 days of 2025-26: Brier 0.177 vs 0.251 for the average, 29% better (95% 24 to 35%, by day) | Claude starts from this table and must beat it, not a coin |  | k-ai-03, `research/flowbase/k-ai/RESULT.md` |
 | What makes AI forecasts good: separate runs averaged, pulled to the base rate, then calibrated | likely, we use it | general, n 400 | the full method beat the crowd price; most others only matched it | Start at the formula, halve changes, average separate reads if any |  | k-ai-22, [source](https://arxiv.org/abs/2604.18576) |
 | Models are too sure of themselves: above 90% sure they were wrong 27% of the time | likely, we use it | general, n 300 | 5 models, 300 questions; one beat the base rate, by 0.057 Brier skill | Cap odds at 90% and start from the base rate |  | k-ai-20, [source](https://arxiv.org/abs/2512.16030) |
 | No teacher of tape, footprint or DOM trading we found publishes an audited list of trades | likely, we use it | general, n 11 | 0 of 11 people or firms checked | Treat every taught setup as an idea until our own data confirms it |  | k-pros-08, `research/flowbase/k-pros/RESULT.md` |

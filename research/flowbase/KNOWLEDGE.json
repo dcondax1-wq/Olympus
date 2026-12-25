@@ -3,8 +3,8 @@
  "stats": {
   "claims": 238,
   "grades": {
-   "A": 1,
-   "B": 75,
+   "A": 0,
+   "B": 76,
    "C": 84,
    "D": 78
   },
@@ -21,29 +21,14 @@
    "library": 129
   },
   "corrected": 13,
-  "tests_run": 7,
+  "tests_run": 19,
   "tests_standing": 2
  },
  "tests_run": {
-  "k-ai": 2,
+  "k-ai": 14,
   "k-pros": 5
  },
  "findings": [
-  {
-   "id": "k-ai-03",
-   "region": "mind",
-   "claim": "Distance alone gives honest morning odds that NQ reaches yesterday's high, low or close",
-   "grade": "A",
-   "status": "kept",
-   "market": "NQ",
-   "n": 1473,
-   "effect": "2021-24 table checked on 2025-26: Brier 0.177 vs 0.251 for the average (29% better)",
-   "so_what": "Claude starts from this table and must beat it, not a coin",
-   "money": null,
-   "source": "research/flowbase/k-ai/RESULT.md",
-   "asof": "2026-12-25",
-   "lane": "k-ai"
-  },
   {
    "id": "k-pros-02",
    "region": "clock",
@@ -223,6 +208,21 @@
    "source": "research/flowbase/k-options/RESULT.md",
    "asof": "2026-12-25",
    "lane": "k-options"
+  },
+  {
+   "id": "k-ai-03",
+   "region": "mind",
+   "claim": "Distance alone gives honest morning odds that NQ reaches yesterday's high, low or close",
+   "grade": "B",
+   "status": "kept",
+   "market": "NQ",
+   "n": 491,
+   "effect": "2021-24 table checked on 491 days of 2025-26: Brier 0.177 vs 0.251 for the average, 29% better (95% 24 to 35%, by day)",
+   "so_what": "Claude starts from this table and must beat it, not a coin",
+   "money": null,
+   "source": "research/flowbase/k-ai/RESULT.md",
+   "asof": "2026-12-25",
+   "lane": "k-ai"
   },
   {
    "id": "k-ai-22",
@@ -2575,7 +2575,7 @@
    "market": "NQ",
    "n": 591,
    "effect": "-0.20 R a trade, win 27.9% vs 33.3% by chance, PF 0.72; worse than random levels",
-   "so_what": "Never put the bare fade in the daily plan; two of the first three plans had it",
+   "so_what": "Known loser (day-1215-flow: 1,050 trades, PF 0.77), confirmed with the daily plan's own stop and target; never put it in the plan",
    "money": "-$14 a trade, about -$140 a month per micro",
    "source": "research/flowbase/k-ai/RESULT.md",
    "asof": "2026-12-25",
