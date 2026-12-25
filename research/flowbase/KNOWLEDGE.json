@@ -4,8 +4,8 @@
   "claims": 518,
   "grades": {
    "A": 8,
-   "B": 161,
-   "C": 227,
+   "B": 158,
+   "C": 230,
    "D": 122
   },
   "status": {
@@ -30,7 +30,7 @@
    "m-crypto": 30,
    "m-futures": 24
   },
-  "corrected": 77,
+  "corrected": 83,
   "tests_run": 668,
   "tests_standing": 17,
   "tests_aside": 398
@@ -836,17 +836,22 @@
   {
    "id": "m-crypto-24",
    "region": "mind",
-   "claim": "One NQ tick year cannot prove any single one of these rules if its effect is as small as in crypto",
+   "claim": "One NQ tick year will probably not prove any single one of these rules if its effect is as small as in crypto",
    "grade": "B",
    "status": "kept",
    "market": "crypto",
    "n": null,
-   "effect": "best rule: 23% chance to show in one year; the five together 30% before costs",
+   "effect": "best rule: 23% chance to show in one year with all sessions, 32% with the US session only, before costs; after costs 19% at best",
    "so_what": "Keep collecting ticks; never put account money on one good year",
    "money": "Avoids paying eval fees for luck",
    "source": "research/flowbase/m-crypto/RESULT.md",
    "asof": "2026-12-25",
-   "lane": "m-crypto"
+   "lane": "m-crypto",
+   "before": {
+    "claim": "One NQ tick year cannot prove any single one of these rules if its effect is as small as in crypto",
+    "effect": "best rule: 23% chance to show in one year; the five together 30% before costs"
+   },
+   "corrected": "NQ trades the US session, where the effects are larger; own redo from the lane's numbers"
   },
   {
    "id": "k-data-04",
@@ -1378,47 +1383,42 @@
   {
    "id": "m-crypto-26",
    "region": "tape",
-   "claim": "Fading heavy flow (divergence, absorption, exhaustion, trapped traders) never worked in crypto over seven years",
+   "claim": "Fading heavy flow (divergence, absorption, exhaustion, trapped traders) lost after costs in crypto over seven years",
    "grade": "B",
    "status": "kept",
    "market": "crypto",
    "n": null,
-   "effect": "0 of 7 fade rules pass; all lose after costs",
+   "effect": "0 of 7 fade rules pass; all lose after NQ-sized costs, though some had a winning year",
    "so_what": "Do not take a fade because the footprint 'shows absorption'",
    "money": null,
    "source": "research/flowbase/m-crypto/RESULT.md",
    "asof": "2026-12-25",
-   "lane": "m-crypto"
-  },
-  {
-   "id": "m-crypto-27",
-   "region": "tape",
-   "claim": "One-sided price shocks (D08) lost money after costs in the main session in 2025 and 2026",
-   "grade": "B",
-   "status": "kept",
-   "market": "crypto",
-   "n": null,
-   "effect": "2025 -0.029 R, 2026 -0.104 R after NQ-sized costs",
-   "so_what": "A seven-year average can hide a dead edge: read the newest years first",
-   "money": null,
-   "source": "research/flowbase/m-crypto/RESULT.md",
-   "asof": "2026-12-25",
-   "lane": "m-crypto"
+   "lane": "m-crypto",
+   "before": {
+    "claim": "Fading heavy flow (divergence, absorption, exhaustion, trapped traders) never worked in crypto over seven years",
+    "effect": "0 of 7 fade rules pass; all lose after costs"
+   },
+   "corrected": "'never worked' is too strong: S02 and D11 are just above zero before costs and three rules had winning years"
   },
   {
    "id": "m-crypto-29",
    "region": "fills",
-   "claim": "These small edges survive entering one minute late, so our 1-5 second speed is not what limits them",
+   "claim": "In the US session these small crypto edges survive entering one minute late, so 1-5 seconds of delay is not what limits them",
    "grade": "B",
    "status": "kept",
    "market": "crypto",
    "n": null,
    "effect": "US session, before costs: D03 +0.133, D08 +0.135, S05 +0.113 R",
-   "so_what": "Work on costs and size, not on speed, for this family",
+   "so_what": "For slow trend rules like these, work on costs and size before speed",
    "money": null,
    "source": "research/flowbase/m-crypto/RESULT.md",
    "asof": "2026-12-25",
-   "lane": "m-crypto"
+   "lane": "m-crypto",
+   "before": {
+    "claim": "These small edges survive entering one minute late, so our 1-5 second speed is not what limits them",
+    "so_what": "Work on costs and size, not on speed, for this family"
+   },
+   "corrected": "checked with missed trades counted as zero: D08 +0.108 on time, +0.130 late; outside the US session late is a little worse, and it says nothing about ATLAS or LIT"
   },
   {
    "id": "m-crypto-30",
@@ -2741,36 +2741,6 @@
    "market": "crypto",
    "n": 1654,
    "effect": "+0.121 R a trade before, +0.063 R after NQ-sized costs, PF 1.11, side p 0.0002; flow adds +0.022 R over the same setup without flow (p 0.21)",
-   "so_what": "Runs frozen on NQ's tick year like the rest; no head start, compare it with the same setup without flow",
-   "money": null,
-   "source": "research/flowbase/m-crypto/RESULT.md",
-   "asof": "2026-12-25",
-   "lane": "m-crypto"
-  },
-  {
-   "id": "m-crypto-03",
-   "region": "tape",
-   "claim": "A price shock with one-sided flow continues (D08) makes a little in crypto at NQ-sized costs, but flow is not shown to be the reason",
-   "grade": "B",
-   "status": "waiting",
-   "market": "crypto",
-   "n": 1348,
-   "effect": "+0.104 R a trade before, +0.085 R after NQ-sized costs, PF 1.16, side p 0.0180; flow adds +0.035 R over the same setup without flow (p 0.06)",
-   "so_what": "Runs frozen on NQ's tick year like the rest; no head start, compare it with the same setup without flow",
-   "money": null,
-   "source": "research/flowbase/m-crypto/RESULT.md",
-   "asof": "2026-12-25",
-   "lane": "m-crypto"
-  },
-  {
-   "id": "m-crypto-02",
-   "region": "tape",
-   "claim": "Following big lots against small lots (D04) makes a little in crypto at NQ-sized costs, but flow is not shown to be the reason",
-   "grade": "B",
-   "status": "waiting",
-   "market": "crypto",
-   "n": 535,
-   "effect": "+0.215 R a trade before, +0.122 R after NQ-sized costs, PF 1.21, side p 0.0002; flow adds +0.040 R over the same setup without flow (p 0.19)",
    "so_what": "Runs frozen on NQ's tick year like the rest; no head start, compare it with the same setup without flow",
    "money": null,
    "source": "research/flowbase/m-crypto/RESULT.md",
@@ -4189,6 +4159,26 @@
    "lane": "library"
   },
   {
+   "id": "m-crypto-27",
+   "region": "tape",
+   "claim": "One-sided price shocks (D08) lost money after costs in the main session in 2025 and 2026",
+   "grade": "C",
+   "status": "kept",
+   "market": "crypto",
+   "n": null,
+   "effect": "2025 -0.029 R, 2026 -0.104 R after NQ-sized costs, 384 trades in all; not clear of luck (own rebuild -0.075 R, t -1.1)",
+   "so_what": "A seven-year average can hide a dead edge: read the newest years first",
+   "money": null,
+   "source": "research/flowbase/m-crypto/RESULT.md",
+   "asof": "2026-12-25",
+   "lane": "m-crypto",
+   "before": {
+    "grade": "B",
+    "effect": "2025 -0.029 R, 2026 -0.104 R after NQ-sized costs"
+   },
+   "corrected": "a split made after seeing the years, on about 190 trades each"
+  },
+  {
    "id": "b-stops-22",
    "region": "risk",
    "claim": "In blind sweep fades the tightest stops do worst after costs.",
@@ -5471,6 +5461,25 @@
    "lane": "m-crypto"
   },
   {
+   "id": "m-crypto-03",
+   "region": "tape",
+   "claim": "A price shock with one-sided flow continues (D08) makes a little in crypto at NQ-sized costs, but flow is not shown to be the reason",
+   "grade": "C",
+   "status": "waiting",
+   "market": "crypto",
+   "n": 1348,
+   "effect": "+0.104 R a trade before, +0.085 R after NQ-sized costs, PF 1.16, side p 0.0180; flow adds +0.035 R over the same setup without flow (p 0.06)",
+   "so_what": "Runs frozen on NQ's tick year like the rest; no head start, compare it with the same setup without flow",
+   "money": null,
+   "source": "research/flowbase/m-crypto/RESULT.md",
+   "asof": "2026-12-25",
+   "lane": "m-crypto",
+   "before": {
+    "grade": "B"
+   },
+   "corrected": "lost after costs in 2025 and 2026; repeats in my own rebuild (+0.090 R), but so does the fade"
+  },
+  {
    "id": "m-crypto-23",
    "region": "levels",
    "claim": "Fading a failed first-hour breakout with trapped traders (S11) shows no usable effect in crypto over seven years",
@@ -5627,6 +5636,25 @@
    "source": "research/flowbase/k-ai/RESULT.md",
    "asof": "2026-12-25",
    "lane": "k-ai"
+  },
+  {
+   "id": "m-crypto-02",
+   "region": "tape",
+   "claim": "Following big lots against small lots (D04) makes a little in crypto at NQ-sized costs, but flow is not shown to be the reason",
+   "grade": "C",
+   "status": "waiting",
+   "market": "crypto",
+   "n": 535,
+   "effect": "+0.215 R a trade before, +0.122 R after NQ-sized costs, PF 1.21, side p 0.0002; flow adds +0.040 R over the same setup without flow (p 0.19)",
+   "so_what": "Runs frozen on NQ's tick year like the rest; no head start, compare it with the same setup without flow",
+   "money": null,
+   "source": "research/flowbase/m-crypto/RESULT.md",
+   "asof": "2026-12-25",
+   "lane": "m-crypto",
+   "before": {
+    "grade": "B"
+   },
+   "corrected": "535 main-session trades, t 1.8 after costs, 2026 loses and its own 50-lot version loses"
   },
   {
    "id": "m-crypto-16",
