@@ -56,7 +56,7 @@ export function mountRings(host, opts) {
   const H = { frames: 0, motion: reduced() ? 'off' : 'on', state: 'idle', level: 0, data: null, gl: false, src: '', setState, setLevel, setData, hear, word: say, setSmall, destroy };
   let G = null; try { G = glOf(cv); } catch (e) { G = null; } H.gl = !!G;
   const mix = { hs: 0, th: 0 }, out = [9, 9, 9, 9], inn = [9, 9, 9, 9];
-  let small = 0, zoom = 0, raf = 0, last = 0, T = 0, spin = 0, amp = 0, on = true, dead = false, seen = 0, lastWord = 0, rest = 0, fit = true, slow = 0, scale = 1, vid = null, tex = false, fresh = false, io = null, ro = null, mo = null;
+  let small = 0, zoom = 0, raf = 0, last = 0, T = 0, spin = 0, amp = 0, on = true, dead = false, seen = 0, lastWord = 0, rest = 0, fit = true, slow = 0, heavy = 0, scale = 1, vid = null, tex = false, fresh = false, io = null, ro = null, mo = null;
   const held = () => D.hidden || root.classList.contains('oly-intro-on') || root.classList.contains('forge-on');
   const active = () => H.state !== 'idle' || out.some((x) => x < 1) || inn.some((x) => x < 1) || amp > 0.03 || Math.abs(zoom - goal()) > 0.002;
   const goal = () => (small ? 0.72 : home);                          // an answer is on the page: the rings step back, still whole, still alive
@@ -86,7 +86,8 @@ export function mountRings(host, opts) {
       for (let i = 0; i < 4; i++) { if (out[i] < 1) out[i] += dt / 0.95; if (inn[i] < 1) inn[i] += dt / 0.75; }
     } else { amp = H.state === 'speaking' ? 0.8 : H.state === 'listening' ? 0.3 : 0; spin = 1; }
     H.frames++; if (!G || !tex && !vid) return;
-    if (vid && fresh && vid.readyState >= 2) { fresh = !vid.requestVideoFrameCallback; if (!upload(vid)) { noVideo(); return; } }
+    if (vid && fresh && vid.readyState >= 2) { fresh = !vid.requestVideoFrameCallback; const t0 = performance.now(); if (!upload(vid)) { noVideo(); return; }
+      heavy = performance.now() - t0 > 24 ? heavy + 1 : 0; if (heavy > 11) noVideo(); }   // a phone that copies video frames slowly (12 in a row) gets the still: same light, no stutter
     if (!tex) return;
     const { g, U } = G, sr = cv.width / cv.height, pr = PW / PH; let w = 1, h = 1; if (sr > pr) h = pr / sr; else w = sr / pr;
     g.viewport(0, 0, cv.width, cv.height); const ih = Math.max(view.offsetWidth * PH / PW, view.offsetHeight), m = clamp((home - zoom) / Math.max(0.01, home - 0.72), 0, 1), up = CORE - mid / (ih * zoom), top = home > 0.725 ? up + ((1 - h) * 0.216 - up) * m : small ? (1 - h) * 0.216 : up; g.uniform4f(U.c, 0.5 - w / zoom / 2, top + h / zoom, w / zoom, -h / zoom); g.uniform1f(U.zm, Math.min(1, (1 - zoom) * 40));
