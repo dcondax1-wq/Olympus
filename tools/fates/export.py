@@ -122,15 +122,19 @@ def jarvis_card(doc: dict) -> dict:
     z, a = S["eval:zlarior:2026"]["summary"], S["eval:atlas:2026"]["summary"]
     zr, ar = S["eval:zlarior:2021-25"]["summary"], S["eval:atlas:2021-25"]["summary"]
     m = S["money:2026"]["books"]["2"]["12m"]
+    # 12-25: a funded ATLAS has nothing left to pass ('ATLAS pass 100%' said nothing); the odds assume the bot trades every day
+    bots = (doc.get("live") or {}).get("bots") or {}
+    done = str((bots.get("atlas") or {}).get("status") or "").lower() == "funded"
     lvl = "ok" if z["pass"] >= 50 else "warn" if z["pass"] >= 30 else "bad"
     return {
         "v": 1, "name": "FATES",
         "status": {"level": lvl, "label": f"Zlarior pass odds {pct(z['pass'])}"[:48]},
         "kpis": [{"label": "Zlarior pass", "value": pct(z["pass"]), "delta": f"-{pct(z['fail'])} fail"[:16]},
+                 {"label": "ATLAS", "value": "funded", "delta": "eval passed"} if done else
                  {"label": "ATLAS pass", "value": pct(a["pass"]), "delta": f"-{pct(a['fail'])} fail"[:16]},
                  {"label": "$/mo (2 accts)", "value": f"${m['pm_p50']:,}"}],
-        "lines": [f"Pass odds this eval: {pct(z['pass'])} (Zlarior, 2026 sample; 2021-25: {pct(zr['pass'])})"[:120],
-                  f"ATLAS: {pct(a['pass'])} (2026), {pct(ar['pass'])} (2021-25)"[:120],
+        "lines": [f"If the bot trades every day: Zlarior passes {pct(z['pass'])} (2026 sample; 2021-25: {pct(zr['pass'])})"[:120],
+                  "ATLAS: eval passed, funded" if done else f"ATLAS: {pct(a['pass'])} (2026), {pct(ar['pass'])} (2021-25)"[:120],
                   f"{doc['paths']:,} futures from today, MFFU rules, paper only"[:120]],
         "t": int(doc["t"]), "open": "#zlarior", "theme": THEME,
     }
