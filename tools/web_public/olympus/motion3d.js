@@ -1,7 +1,7 @@
 /* OLYMPUS MOTION3D shared kit (day-olyfx 2026-12-07; owner: "I want everything 3D, moving, charts, brains, cities ... it must not lag";
    "super computer" theme: Olympus as a Wall Street AI). Promoted from nq/motion3d.js (NQ Home keeps its own layer for the Today card,
    the price tag and #m3Tick; this kit skips what that layer already moved). One loader line per page, after the load event:
-     <script>addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.src='../olympus/motion3d.js?v=4';
+     <script>addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.src='../olympus/motion3d.js?v=5';
        s.dataset.page='nq-live';document.body.appendChild(s)},400)})</script>
    It adds its own motion3d.css (same ?v=). No libraries, no CDN, no new data: it reads the page's own DOM and the PC post the page
    already keeps (NQ_FEED / its localStorage copy). Text is never changed: the rolling digits are a ::after layer (data-ox-show).
@@ -660,11 +660,12 @@
     function inS(h, a, b) { return b > 24 ? (h >= a || h < b - 24) : (h >= a && h < b); }
     function draw(t) {
       var x = C.ctx; if (!x) return; x.clearRect(0, 0, C.w, C.h);
+      var MD = window.MarketDay, mk = MD && MD.now ? MD.now(Date.now() / 1000) : null, shut = !!mk && !mk.open;   // holidays, weekends, the 5-6 PM break (nq/marketday.js, when the page loads it)
       var h = etNow(), r = Math.min(C.h / 2 - 8, 66), cx = r + 12, cy = C.h / 2, pulse = 1;
       x.lineCap = 'round';
       x.strokeStyle = 'rgba(47,50,53,.8)'; x.lineWidth = 9; x.beginPath(); x.arc(cx, cy, r, 0, 6.283); x.stroke();
       S.forEach(function (s, i) {
-        var on = inS(h, s[1], s[2]); x.strokeStyle = s[3] + (on ? (0.7 + 0.3 * pulse).toFixed(2) : '0.95') + ')'; x.lineWidth = on ? 9 : 3;
+        var on = !shut && inS(h, s[1], s[2]); x.strokeStyle = s[3] + (on ? (0.7 + 0.3 * pulse).toFixed(2) : '0.95') + ')'; x.lineWidth = on ? 9 : 3;
         x.beginPath(); x.arc(cx, cy, r - (i === 2 ? 0 : 0), ang(s[1]) + 0.03, ang(s[2]) - 0.03); x.stroke();
       });
       x.strokeStyle = 'rgba(206,209,212,.55)'; x.lineWidth = 3; x.beginPath(); x.arc(cx, cy, r - 13, ang(2), ang(15 + 55 / 60)); x.stroke();
@@ -672,14 +673,14 @@
       var na = ang(h); x.strokeStyle = 'rgba(75,175,241,.25)'; x.lineWidth = 6; x.beginPath(); x.moveTo(cx, cy); x.lineTo(cx + Math.cos(na) * (r + 2), cy + Math.sin(na) * (r + 2)); x.stroke();
       x.strokeStyle = '#4baff1'; x.lineWidth = 2; x.stroke();
       x.fillStyle = '#4baff1'; x.beginPath(); x.arc(cx, cy, 3, 0, 6.283); x.fill();
-      var live = S.filter(function (s) { return inS(h, s[1], s[2]); }).map(function (s) { return s[0]; });
+      var live = shut ? [] : S.filter(function (s) { return inS(h, s[1], s[2]); }).map(function (s) { return s[0]; });
       var hh = Math.floor(h), mm = Math.floor((h - hh) * 60), txt = (hh % 12 || 12) + ':' + (mm < 10 ? '0' : '') + mm + (hh < 12 ? ' am' : ' pm') + ' ET';
-      if (lab.__t !== txt + live.join()) {
-        lab.__t = txt + live.join(); lab.textContent = '';
-        lab.appendChild(el('b', null, txt)); lab.appendChild(el('span', 'on', live.length ? live.join(' + ') + ' open' : 'between sessions'));
+      if (lab.__t !== txt + shut + live.join()) {
+        lab.__t = txt + shut + live.join(); lab.textContent = '';
+        lab.appendChild(el('b', null, txt)); lab.appendChild(el('span', shut ? null : 'on', shut ? 'NQ closed' + (mk.opens ? ', opens ' + mk.opens : '') : live.length ? live.join(' + ') + ' open' : 'between sessions'));
         lab.appendChild(el('span', null, 'Asia 6p-3a · London 3a-11:30a · New York 9:30a-4p'));
         lab.appendChild(el('span', 'bw', 'inner arc: the bots watch 2:00a-3:55p'));
-        host.setAttribute('aria-label', 'Session clock: ' + txt + ', ' + (live.length ? live.join(' and ') + ' open' : 'between sessions'));
+        host.setAttribute('aria-label', 'Session clock: ' + txt + ', ' + (shut ? 'NQ closed' : live.length ? live.join(' and ') + ' open' : 'between sessions'));
       }
     }
     draw(now()); setInterval(function () { if (d.visibilityState !== 'hidden' && host.classList.contains('ox-in')) draw(now()); }, 15000); watch(host);   // the hand moves with the real clock: a redraw every 15 s, no loop
