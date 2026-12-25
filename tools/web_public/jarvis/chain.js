@@ -300,7 +300,7 @@ export function createJarvis(opts) {
     const bits = [], from = [];
     const [b, a, c] = await Promise.all([Now ? within(Now.brief(), 2500) : null, Now ? within(Now.ask('how are my accounts?'), 2500) : null, brain && typeof brain.core === 'function' ? within(brain.core(), 2500) : null]);
     [a, b].forEach((x) => { if (x && x.text) { bits.push(str(x.text.replace(/\n/g, ' ~ '), 1300).replace(/ ~ /g, '\n')); if (x.from && !from.length) from.push(str(x.from, 120)); } });
-    const l = coreLines(isObj(c) && !planOk() ? { ...c, planner: null, priorities: (Array.isArray(c.priorities) ? c.priorities : []).filter((x) => /\b(room|floor|payout|bot|PC|eval|account|pause|MFFU)\b/.test(x)) } : c, text); if (l) bits.push(l);
+    const l = coreLines(isObj(c) && !planOk() ? { ...c, planner: typeof c.planner === 'string' ? c.planner : null, priorities: (Array.isArray(c.priorities) ? c.priorities : []).filter((x) => /\b(room|floor|payout|bot|PC|eval|account|pause|MFFU)\b/.test(x)) } : c, text); if (l) bits.push(l);
     // the pause always; the tested odds and the agency's line when the question is near them
     const near = [['is trading paused?', true], ['odds on atlas', /\b(atlas|payouts?|odds|chance|pass|jan|back on|income|make)\b/i.test(text || '')], ['how is the agency doing', /\b(agency|clients?|websites?|leads?|call|sell|money|business|income|month)\b/i.test(text || '')]].filter((x) => x[1]);
     for (const x of await Promise.all(near.map((n) => within(exact(n[0]), 3000)))) if (x && x.text && !x.private) bits.push(str(x.text.replace(/\n/g, ' '), 420));
