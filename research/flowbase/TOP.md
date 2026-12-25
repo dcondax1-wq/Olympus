@@ -28,4 +28,5 @@ The 23 written-down rules stay frozen and run once on the PC's year, each beside
 - Crypto, China and stock results teach method. They are never an NQ result.
 - The cost numbers come from one or two calm days. The order book results come from one day.
 - The 91 NQ flow sessions were used before, so nothing found on them can count as proof.
-- A second session checked every lane, not every claim. Not checked: the two big-trade rules in crypto (S10, D04), the limit order numbers behind line 7, 12 papers that would not open. Full list: "Not checked" in `SKEPTIC.md`.
+- A second session checked every lane, not every claim. Not checked: the raw files behind line 13, the two big-trade rules in crypto (S10, D04), the limit order numbers behind line 7, 12 papers that would not open. Full list: "Not checked" in `SKEPTIC.md`.
+- 46 of 870 tests hold up after the luck check. None is a trade that pays on NQ.

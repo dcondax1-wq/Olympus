@@ -33,7 +33,7 @@
    "m-futures": 24,
    "m-learn": 18
   },
-  "corrected": 99,
+  "corrected": 102,
   "tests_run": 870,
   "tests_standing": 46,
   "tests_aside": 493
@@ -2168,12 +2168,16 @@
    "status": "known",
    "market": "stocks",
    "n": null,
-   "effect": "8.1 bp average deviation",
+   "effect": "8.1 bp average over all stocks, only 2.7 bp for large ones",
    "so_what": "The give-back is overnight, when prop accounts must be flat",
    "money": null,
    "source": "https://aeaweb.org/conference/2021/preliminary/paper/H9T4hef7",
    "asof": "2026-12-25",
-   "lane": "d-close"
+   "lane": "d-close",
+   "before": {
+    "effect": "8.1 bp average deviation"
+   },
+   "corrected": "read in the paper itself: small stocks carry the average (20.6 bp)"
   },
   {
    "id": "k-ai-13",
@@ -3382,12 +3386,16 @@
    "status": "kept",
    "market": "NQ",
    "n": 245,
-   "effect": "-$5.17 a MNQ to 15:55, +$0.34 to 16:00",
+   "effect": "6.5 bp against 2.4 the minute before (about $37 against $14 a micro on average, median $28); from 15:51: -$5.17 a MNQ to 15:55, +$0.34 to 16:00",
    "so_what": "The futures jump too, and it is over within the minute (one look, price only)",
    "money": "-$5.17 a MNQ to 15:55",
    "source": "data/NQ_1m.csv",
    "asof": "2026-12-25",
-   "lane": "d-close"
+   "lane": "d-close",
+   "before": {
+    "effect": "-$5.17 a MNQ to 15:55, +$0.34 to 16:00"
+   },
+   "corrected": "own NQ number, so nobody has to convert QQQ's $20; it is the size of the minute, not a profit"
   },
   {
    "id": "d-fills-26",
@@ -4398,11 +4406,15 @@
    "market": "stocks",
    "n": 11,
    "effect": "91% absorbed",
-   "so_what": "A big headline number is an invitation to the other side, not a forecast",
+   "so_what": "The 15:50 number says how much is still open then, not which way the close will go",
    "money": null,
    "source": "research/flowbase/d-close/auctions.json",
    "asof": "2026-12-25",
-   "lane": "d-close"
+   "lane": "d-close",
+   "before": {
+    "so_what": "A big headline number is an invitation to the other side, not a forecast"
+   },
+   "corrected": "'an invitation to the other side' is a reading, not something 11 days measured"
   },
   {
    "id": "d-close-18",
