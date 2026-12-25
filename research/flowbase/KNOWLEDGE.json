@@ -27,7 +27,7 @@
    "k-pros": 32,
    "library": 129
   },
-  "corrected": 32,
+  "corrected": 41,
   "tests_run": 482,
   "tests_standing": 8,
   "tests_aside": 156
@@ -2138,7 +2138,7 @@
   {
    "id": "library-003",
    "region": "tape",
-   "claim": "Buy and sell signs repeat for a long time because big orders are split up",
+   "claim": "Buy and sell signs repeat for a long time",
    "grade": "B",
    "status": "known",
    "market": "stocks",
@@ -2150,9 +2150,10 @@
    "asof": "2004-01-01",
    "lane": "library",
    "before": {
+    "claim": "Buy and sell signs repeat for a long time because big orders are split up",
     "effect": "sign autocorrelation falls about like tau^-0.5"
    },
-   "corrected": "the paper's own summary gives 0.6, not 0.5"
+   "corrected": "the abstract shows the long memory, not its cause; order splitting is library-005's paper (k-papers)"
   },
   {
    "id": "library-004",
@@ -2177,12 +2178,16 @@
    "status": "known",
    "market": "stocks",
    "n": null,
-   "effect": "no effect size quoted",
+   "effect": "overwhelmingly splitting on time scales under a few hours; London stocks with member ids",
    "so_what": "Only useful if we could see who trades; we cannot",
    "money": null,
    "source": "https://arxiv.org/abs/1108.1632",
    "asof": "2015-01-01",
-   "lane": "library"
+   "lane": "library",
+   "before": {
+    "effect": "no effect size quoted"
+   },
+   "corrected": "limit added from the abstract (k-papers)"
   },
   {
    "id": "library-006",
@@ -2192,12 +2197,18 @@
    "status": "known",
    "market": "general",
    "n": null,
-   "effect": "impact ~ size^0.5",
-   "so_what": "Our 1 to 40 micros have close to no lasting impact of their own",
+   "effect": "impact ~ size^0.5 in all Tokyo stocks",
+   "so_what": "Our reading, not the paper's: 1 to 40 micros have close to no lasting impact",
    "money": null,
-   "source": "https://arxiv.org/abs/1105.1694",
+   "source": "https://arxiv.org/abs/2411.13965",
    "asof": "2011-01-01",
-   "lane": "library"
+   "lane": "library",
+   "before": {
+    "source": "https://arxiv.org/abs/1105.1694",
+    "effect": "impact ~ size^0.5",
+    "so_what": "Our 1 to 40 micros have close to no lasting impact of their own"
+   },
+   "corrected": "stronger source; the so_what is our inference (k-papers)"
   },
   {
    "id": "library-027",
@@ -2207,27 +2218,36 @@
    "status": "known",
    "market": "stocks",
    "n": null,
-   "effect": "strong for big-tick stocks, weak for small-tick",
+   "effect": "20-30% better forecast for large-tick stocks, 2-6% for small-tick; 10 Nasdaq stocks, 2014",
    "so_what": "NQ is small-tick and the signal lasts moments: entry timing only",
    "money": null,
    "source": "https://arxiv.org/abs/1512.03492",
    "asof": "2016-01-01",
-   "lane": "library"
+   "lane": "library",
+   "before": {
+    "effect": "strong for big-tick stocks, weak for small-tick"
+   },
+   "corrected": "numbers read in the paper (k-papers)"
   },
   {
    "id": "library-028",
    "region": "book",
-   "claim": "The micro-price (book-weighted fair price) beats the mid for the next few ticks",
+   "claim": "The micro-price (book-weighted fair price) beats the mid for very short-term prices",
    "grade": "B",
    "status": "known",
    "market": "stocks",
    "n": null,
-   "effect": "next few ticks",
+   "effect": "no effect size in the abstract",
    "so_what": "Could choose between limit and market order; no direction trade",
    "money": null,
    "source": "research/orderflow/LITERATURE.md",
    "asof": "2026-11-26",
-   "lane": "library"
+   "lane": "library",
+   "before": {
+    "claim": "The micro-price (book-weighted fair price) beats the mid for the next few ticks",
+    "effect": "next few ticks"
+   },
+   "corrected": "'next few ticks' is not in the abstract (k-papers)"
   },
   {
    "id": "library-029",
@@ -2257,7 +2277,7 @@
    "status": "known",
    "market": "stocks",
    "n": null,
-   "effect": "out-of-sample R2 -0.37% (own flow) and -0.10% (with other stocks) at 1 minute; about 100 US stocks, 2017-2019",
+   "effect": "out-of-sample R2 -0.37 (own flow) and -0.10 (with other stocks) at 1 minute, unit not stated in the table; about 100 US stocks, 2017-2019",
    "so_what": "Do not build a 1-minute direction bot on the book",
    "money": null,
    "source": "https://arxiv.org/abs/2112.13213",
@@ -2266,7 +2286,7 @@
    "before": {
     "effect": "out-of-sample R2 below zero at 1 minute"
    },
-   "corrected": "number read in the paper's Table 8"
+   "corrected": "the table gives no unit, so no percent sign; the sign (below zero) is what matters (k-papers)"
   },
   {
    "id": "library-031",
@@ -2276,12 +2296,17 @@
    "status": "known",
    "market": "ES",
    "n": null,
-   "effect": "no effect size quoted",
+   "effect": "9% of ES book volume was icebergs in 2011; one ES day in 2019: 4% native, 3-14% synthetic",
    "so_what": "Could confirm absorption; needs recorded depth",
    "money": null,
-   "source": "research/orderflow/LITERATURE.md",
+   "source": "https://arxiv.org/abs/1909.09495",
    "asof": "2026-11-26",
-   "lane": "library"
+   "lane": "library",
+   "before": {
+    "effect": "no effect size quoted",
+    "source": "research/orderflow/LITERATURE.md"
+   },
+   "corrected": "numbers added; the 2011 one is doi.org/10.3905/jot.2013.8.3.068 (k-papers)"
   },
   {
    "id": "library-043",
@@ -2291,12 +2316,17 @@
    "status": "known",
    "market": "general",
    "n": null,
-   "effect": "FX order book data",
+   "effect": "FX: after a round number breaks 0.061% against 0.054% in 15 minutes; bounces about 3.4 points in 100 more often",
    "so_what": "The idea behind sweep trading: ask if the run is absorbed or keeps going",
    "money": null,
-   "source": "research/orderflow/LITERATURE.md",
+   "source": "https://doi.org/10.1016/j.jimonfin.2004.12.002",
    "asof": "2026-11-26",
-   "lane": "library"
+   "lane": "library",
+   "before": {
+    "effect": "FX order book data",
+    "source": "research/orderflow/LITERATURE.md"
+   },
+   "corrected": "numbers read in the papers (k-papers)"
   },
   {
    "id": "library-061",
@@ -4202,12 +4232,17 @@
    "status": "known",
    "market": "ES",
    "n": null,
-   "effect": "claimed 2012, disputed 2014",
+   "effect": "claimed 2012; a later study finds nothing extra once volume and volatility are known",
    "so_what": "At best a size read, never a direction read",
    "money": null,
-   "source": "research/orderflow/LITERATURE.md",
+   "source": "https://repec.econ.au.dk/repec/creates/rp/13/rp13_43.pdf",
    "asof": "2026-11-26",
-   "lane": "library"
+   "lane": "library",
+   "before": {
+    "effect": "claimed 2012, disputed 2014",
+    "source": "research/orderflow/LITERATURE.md"
+   },
+   "corrected": "number and source from Andersen and Bondarenko (k-papers)"
   },
   {
    "id": "library-108",
