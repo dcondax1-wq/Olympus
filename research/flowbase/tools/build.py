@@ -109,6 +109,8 @@ def load_tests(folder, errs):
                 try: p = float(raw)
                 except ValueError: p = -1
                 if not 0 <= p <= 1: errs.append(f"{lane} tests.csv line {i}: p {raw!r} is not between 0 and 1"); p = None
+            if p is not None and (r.get("p_2026") or "").strip():       # a two-period test is as good as its worse period; other sign = no pattern
+                p = max(p, float(r["p_2026"])) if float(r.get("effect") or 0) * float(r.get("effect_2026") or 0) >= 0 else 1.0
             out.append({"lane": lane, "test_id": r.get("test_id") or str(i), "family": r.get("family") or "", "p": p,
                         "n": r.get("n") or "", "effect": r.get("effect") or ""})
     return out
@@ -124,7 +126,7 @@ def bh(tests, m):
 
 def is_aside(t, rules):
     """rules = [{"lane":..,"family_has":".."}] from wave.json: set by the KIND of question, never by the result"""
-    return any(t["lane"] == r["lane"] and r.get("family_has", "") in t["family"] for r in rules)
+    return any(t["lane"] == r["lane"] and r.get("family_has", "") in t["family"] and t.get("test_id", "").startswith(r.get("id_starts", "")) for r in rules)
 
 
 def score(r, pins):

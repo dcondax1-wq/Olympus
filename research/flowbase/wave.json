@@ -13,6 +13,11 @@
    "lane": "d-leadlag",
    "family_has": "repeat",
    "why": "stricter repeats of tests already counted"
+  },
+  {
+   "lane": "b-stops",
+   "id_starts": "F3-",
+   "why": "1-minute look at the same 2026 days as the main test"
   }
  ]
 }
