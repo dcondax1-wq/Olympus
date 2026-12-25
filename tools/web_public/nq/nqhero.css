@@ -193,3 +193,4 @@ main#app{--ag-fs-cap:12px}
 #pillarsStrip.phero .pc i.ok{background:#77db89}
 #pillarsStrip.phero .pc i.warn{background:#f1984b}
 #pillarsStrip.phero .pc i.off{background:#3a3d42}
+#pillarsStrip.phero .ph-chips{grid-template-columns:repeat(3,1fr)}#pillarsStrip.phero .pc{min-height:56px}

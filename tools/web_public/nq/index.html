@@ -47,7 +47,7 @@
 <link rel="stylesheet" href="plan.css?v=6" media="print" onload="this.media='all'"><link rel="stylesheet" href="december.css?v=3" media="print" onload="this.media='all'"><link rel="stylesheet" href="ports.css?v=3" media="print" onload="this.media='all'"><link rel="stylesheet" href="story.css?v=5" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="nqgoals.css?v=14" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="nqtheme.css?v=13">
-<link rel="stylesheet" href="cinema.css?v=6"><!-- cinema (look A): the first screen's size from the first frame (CLS) -->
+<link rel="stylesheet" href="../renaissance/chrome.css?v=3" media="print" onload="this.media='all'"><!-- the top rows styled before chrome.js adds them: no jump --><link rel="stylesheet" href="cinema.css?v=6"><!-- cinema (look A): the first screen's size from the first frame (CLS) -->
 <link rel="stylesheet" href="pillarstrip.css" id="pheroCss" media="print" onload="this.media='all'"><!-- the Pillars strip without the Greek pillars/hero.css --><link rel="stylesheet" href="stratnav.css?v=3" media="print" onload="this.media='all'"><!-- f2-budget: the strategy-room links sit below the chart: not render-blocking -->
 <link rel="stylesheet" href="newsstrip.css?v=3" media="print" onload="this.media='all'"><!-- f2-budget: the JS-drawn cards' css (news strip, Brain now, week ahead, bias) never blocks the first paint: each card is hidden / made by its script after the css -->
 <script defer src="newsstrip.js?v=1"></script>
@@ -62,6 +62,13 @@
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><linearGradient id="glGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="gl-g0"/><stop offset="1" class="gl-g1"/></linearGradient></defs></svg>
+<style>/* 12-25: room held for what arrives late, so nothing jumps: the top rows (renaissance/chrome.js) and the cards that draw from their own files */
+html:not(.framed) body:not(:has(> .oc-top))::before{content:"";display:block;height:calc(114px + env(safe-area-inset-top,0px))}
+html.nq-late #stratHealth[hidden]{display:block!important;visibility:hidden;box-sizing:border-box;min-height:523px}
+html.nq-late #newsStrip[hidden]{display:block!important;visibility:hidden;box-sizing:border-box;min-height:236px}
+html.nq-late #brainNow[hidden]{display:block!important;visibility:hidden;box-sizing:border-box;min-height:360px}
+html.nq-late #hcCard[hidden]{display:block!important;visibility:hidden;box-sizing:border-box;min-height:404px}
+@media print{body::before{display:none!important}}</style><script>document.documentElement.classList.add('nq-late');addEventListener('load',function(){setTimeout(function(){document.documentElement.classList.remove('nq-late')},9000)})</script>
 <main id="app">
   <!-- cinema 2026-12-06 (owner picked look A, "I honestly like the look of A"): the ONE Today screen. A 3D film set (cinema.js, three r160 lazy):
        today's NQ ribbon, the open trade's TARGET / ENTRY / STOP light planes, one glass tower per account (tap = the camera flies to it).
@@ -103,8 +110,6 @@
   <!-- night-d-polish 2026-12-10: Strategy health (stratcard.js: ../aegis/data/health.json, else health.fixture.json as EXAMPLE, else hidden) -->
   <section class="sh" id="stratHealth" aria-label="Strategy health" hidden></section>
   <style>.sh{padding:12px 14px;border-radius:16px;border:1px solid #3c3f43;background:#121519;margin:0 0 12px}.sh-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.sh-h h2{margin:0;font-size:1.05rem}.sh-age{font-size:.78rem;font-weight:700;color:#77db89}.sh-age.old{color:#f1984b}.sh-say{margin:6px 0 8px;font-size:.9rem;line-height:1.35}.sh-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.sh-c{padding:8px 10px;border-radius:12px;border:1px solid #2f3236;background:#0f1012;min-width:0}.sh-l{display:block;font-size:.72rem;opacity:.75}.sh-v{display:block;font-size:1.15rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.sh-n{display:block;font-size:.72rem;opacity:.7}.sh-c.ok .sh-v{color:#77db89}.sh-c.warn .sh-v{color:#f1984b}.sh-c.bad .sh-v{color:#ff8a8a}.sh-vd{margin:8px 0 0;font-size:.82rem;font-weight:700}.sh-a{display:inline-flex;align-items:center;min-height:44px;color:#f1984b;font-weight:700;text-decoration:none}</style>
-  <!-- day-olymp3d: the activity strip (motion3d.js), height held (no CLS) -->
-  <div class="m3-tick" id="m3Tick" role="region" aria-label="Latest activity" style="box-sizing:border-box;height:36px;margin:0 0 12px;overflow:hidden"></div>
   <!-- night-nq-main 2026-11-27: the hero (nqdesk.js hero / drawHero / heroScene; nqhero.css) -->
   <section class="hx" id="hero" aria-labelledby="hxTitle" data-tone="none">
     <canvas class="hx-scene" id="heroScene" aria-hidden="true"></canvas>
@@ -184,10 +189,9 @@
     <p class="btext" id="bannerText">The bots may still be trading; this page just is not hearing from them.</p>
     <button type="button" class="btn primary" id="bannerBtn" data-howto aria-haspopup="dialog" aria-expanded="false">Bring the bots back (3 steps)</button>
   </section>
-  <section class="phero" id="pillarsStrip" data-auto="nq" data-toast="0" aria-label="The Pillars" hidden>
+  <section class="phero" id="pillarsStrip" aria-label="The Pillars">
     <div class="ph-head"><b>The Pillars</b><span class="ph-acts"><a class="ph-open ph-brain" href="../brain/" aria-label="Open the Brain: every bot thinking, in 3D">Brain</a><a class="ph-open" href="../pillars/">Open</a></span></div>
-    <div class="ph-stage" aria-hidden="true"></div>
-    <nav class="ph-chips"></nav>
+    <nav class="ph-chips"><a class="pc" data-p="lit" style="--c:#4baff1" href="../pillars/#lit"><b>LIT</b><span>Zlarior</span></a><a class="pc" data-p="atlas" style="--c:#9da0a4" href="../pillars/#atlas"><b>ATLAS</b><span>its three setups</span></a><a class="pc" data-p="of" style="--c:#a7acb3" href="../pillars/#of"><b>POSEIDON</b><span>order flow, paper</span></a></nav>
   </section>
 
   <details class="nq-fold nq-more" id="marketMore"><summary><b>Today's story and the wider market</b><span>what happened so far, and what other markets say</span></summary>
@@ -347,18 +351,14 @@
 <script>addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.src='stratcard.js?v=1';document.body.appendChild(s)},300)})</script><!-- polish 2026-12-10: Strategy health card, off the eager-JS budget -->
 <script type="module" src="nq.js?v=r54d9"></script>
 <script type="module" src="nqchartfeed.js?v=m3d2"></script>
+<script>/* 12-25: ONE effect on this page, the cinema (its first screen). The other 3D / motion layers are gone: they froze a phone for 0.9 s. The zoom chart loads when its fold opens. */
+document.getElementById('zoomMore').addEventListener('toggle', function () { if (!this.open || window.OLYMPUS_FX10) return; var s = document.createElement('script'); s.src = '../olympus/fx10.js?v=1'; s.setAttribute('data-v', 'p1'); s.setAttribute('data-fx', 'chartzoom'); s.setAttribute('data-page', 'nq'); document.body.appendChild(s); });</script>
 <script>addEventListener('load',function(){import('./nqrest.js?v=1').catch(function(){})})</script><!-- the desk at rest: market shut, bots paused, PC off on purpose -->
 <!-- QA round 6: the 3D loads after the first paint, and not at all on LITE (olympus/lazy3d.js) -->
 <script src="../olympus/lazy3d.js?v=l2" data-src="nqscene.js?v=q11" data-near="#sceneCard" data-skip="lite" data-event="nq3d" defer></script>
 <script src="../olympus/lazy3d.js?v=l2" data-src="nqland.js?v=6" data-near="#landCard" data-skip="lite" data-event="nqland" defer></script>
-<script>addEventListener('load',function(){setTimeout(function(){import('../pillars/hero.js?v=c12e6m').catch(function(){})},400)})</script>
-<script defer src="../olympus/fx10.js?v=1" data-v="p1" data-fx="atmos scroll3d zoomnav num3d chartzoom" data-page="nq"></script><!-- fx10 (owner 12-05 "more 3D, zoom in and out"): every module after load, on idle -->
 <script src="nqnav.js?v=7e6" defer></script><link rel="stylesheet" href="weekahead.css?v=3" media="print" onload="this.media='all'"><script src="weekahead.js?v=3" defer></script>
 <link rel="stylesheet" href="biascard.css?v=4" media="print" onload="this.media='all'"><script defer src="biascard.js?v=4"></script><!-- team-biascard: bias card under the chart; "not a trade signal" (research rejected 11-28) -->
-<script>addEventListener('load', function () { setTimeout(function () { var d = document, l = d.createElement('link'); l.rel = 'stylesheet'; l.href = 'motion3d.css?v=3';
-  l.onload = function () { var s = d.createElement('script'); s.src = 'motion3d.js?v=2'; d.body.appendChild(s); }; l.onerror = l.onload; d.head.appendChild(l); }, 250); });</script><!-- day-olymp3d: MOTION3D after load -->
-<script>addEventListener('load', function () { setTimeout(function () { var b = '../', d = document, l = d.createElement('link'); l.rel = 'stylesheet'; l.href = b + 'olympus/stage3d.css?v=3'; d.head.appendChild(l);   /* night-dash3dA: the accounts + trades strip in 3D, after the page (olympus/stage3d.js) */ var a = d.createElement('script'); a.src = b + 'olympus/stage3d.js?v=p1'; a.onload = function () { var s = d.createElement('script'); s.src = b + 'nq/deck3d.js?v=3'; d.body.appendChild(s); }; d.body.appendChild(a); }, 700); });</script>
-<script>addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.src='../olympus/motion3d.js?v=4';s.dataset.page='nq-home';s.dataset.ox='noamb';document.body.appendChild(s)},400)})</script><!-- olyfx -->
 <script>addEventListener('load',function(){var s=document.createElement('script');s.src='../olympus/meter.js';document.head.appendChild(s)})</script><!-- day-1215-meter: phone meter (?meter=1, two-finger hold 1.5 s, More > Settings), after load: eager-JS budget -->
 <!-- day-1215-nqclean: never-ending CSS animations pause while their card is off-screen (reduced motion: nq.css already stops them) -->
 <style>[data-nq-idle] *, [data-nq-idle] *::before, [data-nq-idle] *::after, [data-nq-idle]::before, [data-nq-idle]::after { animation-play-state: paused !important; }</style>
