@@ -10,9 +10,9 @@
     static tf(bw) { return bw >= 4 ? 5 : bw * 3 >= 2.3 ? 15 : 60; }
     draw(q) {
       const c = this.c, { D, T, S, cam, L, dpr } = q, bw = cam.bw, R = L.x + L.w, B = L.y + L.h, X = t => L.x + ((t - D.t0) / STEP - cam.x0) * bw, Y = p => B - (p - cam.p0) * cam.pp, P = y => cam.p0 + (B - y) / cam.pp;
-      Object.assign(this, { X, Y, P, L, R, B, q }); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, L.W, L.H); c.textBaseline = 'middle'; this.boxes = []; const now = X(Math.min(T, D.end)), close = smooth(52, 92, bw); this.now = now; this.close = close;
+      Object.assign(this, { X, Y, P, L, R, B, q }); this.drawn = []; this.shown = []; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, L.W, L.H); c.textBaseline = 'middle'; this.boxes = []; const now = X(Math.min(T, D.end)), close = smooth(52, 92, bw); this.now = now; this.close = close;
       const tf = Chart.tf(bw), bars = D.group(T, tf), n5 = tf / 5; this.tf = tf;
-      c.save(); c.beginPath(); c.rect(L.x, L.y - 8, L.w, L.h + 8); c.clip();
+      c.save(); c.beginPath(); c.rect(L.x, L.y, L.w, L.h); c.clip();
       this.sessions(); const seen = [];
       for (const b of bars) { const x = X(b.t), w = bw * n5; if (x + w < L.x || x > R) continue; seen.push({ b, x, w }); this.boxes.push([x - 1, Y(b.h) - 3, x + w + 1, Y(b.l) + 3]); }
       this.levels(); this.fair(); this.doneTrades(); this.candles(seen); if (close > .5) this.numbers(seen);
@@ -57,7 +57,7 @@
       for (const pass of [0, 1]) for (const { b, x, w } of seen) {
         const up = b.c >= b.o, cw = Math.max(1, k > .5 ? 7 : Math.min(15, w * .62)), cx = k > .5 ? x + 6.5 : x + w / 2, yo = Y(b.o), yc = Y(b.c), yh = Y(b.h), yl = Y(b.l), t = Math.min(yo, yc), h = Math.max(1.2, Math.abs(yo - yc)), thin = cw < 3.4;
         if (!pass) { c.fillStyle = 'rgba(1,3,10,.62)'; c.fillRect(cx - 1.7, yh - 1, 3.4, yl - yh + 2); c.fillRect(cx - cw / 2 - 1.3, t - 1.3, cw + 2.6, h + 2.6); continue; }
-        const col = up ? ICE2 : VIO; c.fillStyle = col; const ww = Math.max(1, Math.min(1.4, w * .3)); c.globalAlpha = .92; c.fillRect(cx - ww / 2, yh, ww, t - yh); c.fillRect(cx - ww / 2, t + h, ww, yl - t - h); c.globalAlpha = 1;
+        this.drawn.push({ t: b.t, x: cx, yo, yh, yl, yc, live: !!b.live }); const col = up ? ICE2 : VIO; c.fillStyle = col; const ww = Math.max(1, Math.min(1.4, w * .3)); c.globalAlpha = .92; c.fillRect(cx - ww / 2, yh, ww, t - yh); c.fillRect(cx - ww / 2, t + h, ww, yl - t - h); c.globalAlpha = 1;
         if (up || thin) c.fillRect(cx - cw / 2, t, cw, h); else { c.fillStyle = '#150b30'; c.fillRect(cx - cw / 2, t, cw, h); c.strokeStyle = col; c.lineWidth = 1.2; c.strokeRect(cx - cw / 2 + .6, t + .6, cw - 1.2, Math.max(.4, h - 1.2)); }
       }
     }
@@ -65,8 +65,8 @@
       const c = this.c, q = this.q, D = q.D, rh = ROW * q.cam.pp; if (rh < 12.5) return; const bw = q.cam.bw, a = smooth(.5, 1, this.close); c.globalAlpha = a;
       for (const { b, x, w } of seen) {
         const mid = x + (bw + 15) / 2; let top = 0; if (b.cells) for (const z of b.cells) top = Math.max(top, z[1] + z[2]);
-        const put = (p, bo, so, n) => { const y = this.Y(p + 1); if (y < this.L.y || y > this.B) return; if (n != null) { this.font(13, 500); this.text(Math.round(n), mid, y + .5, '#c6d3ea', 'center'); return; } const hot = bo + so === top; this.font(13, so >= 3 * bo && so > 20 ? 700 : 500); this.text(so, mid - 6, y + .5, so >= 3 * bo && so > 20 ? '#fff' : '#d9c9ff', 'right'); this.font(13, bo >= 3 * so && bo > 20 ? 700 : 500); this.text(bo, mid + 6, y + .5, bo >= 3 * so && bo > 20 ? '#fff' : '#c9ecff'); if (hot) { c.strokeStyle = '#fff'; c.lineWidth = 1.2; RR(c, x + 15.5, y - rh / 2 + 1, bw - 19, rh - 2, 3); c.stroke(); } };
-        if (b.cells) for (const z of b.cells) put(z[0], z[1], z[2]); else { const N = D.rows; for (let r = Math.max(0, D.row(b.l)); r <= D.row(b.h) && r < N; r++) { const v = b.live ? D._form[r] : D.cT[b.i * N + r]; if (v >= .5) put(D.p0 + r * ROW, 0, 0, v); } }
+        const put = (p, bo, so, n) => { const y = this.Y(p + 1); if (y < this.L.y || y > this.B) return; if (n != null) { this.font(13, 500); this.text(Math.round(n), mid, y + .5, '#c6d3ea', 'center'); return; } const hot = bo + so === top; this.font(13, so >= 3 * bo && so > 20 ? 700 : 500); this.text(so, mid - 6, y + .5, so >= 3 * bo && so > 20 ? '#fff' : '#e6dcff', 'right'); this.font(13, bo >= 3 * so && bo > 20 ? 700 : 500); this.text(bo, mid + 6, y + .5, bo >= 3 * so && bo > 20 ? '#fff' : '#dcf3ff'); if (hot) { c.strokeStyle = '#fff'; c.lineWidth = 1.2; RR(c, x + 15.5, y - rh / 2 + 1, bw - 19, rh - 2, 3); c.stroke(); } };
+        if (b.cells) for (const z of b.cells) { put(z[0], z[1], z[2]); this.shown.push([b.t, z[0], z[1], z[2]]); } else { const N = D.rows; for (let r = Math.max(0, D.row(b.l)); r <= D.row(b.h) && r < N; r++) { const v = b.live ? D._form[r] : D.cT[b.i * N + r]; if (v >= .5) put(D.p0 + r * ROW, 0, 0, v); } }
       }
       c.globalAlpha = 1;
     }
@@ -90,7 +90,7 @@
         c.fillStyle = '#fff'; c.beginPath(); c.arc(sx, sy, 4, 0, 7); c.fill(); c.globalAlpha = 1;
       }
       if (a > .7) { const up = yt < ye, R = this.R - 8, xs = s => { this.font(13, 600); const k = this.c.measureText(s).width + 14; return [R - k - 2, this.now + 14, x0 + 6]; }, g = `Goal +${cash(F.win)}, ${pts(F.target - F.entry)}`, r = `Risk ${cash(F.risk)}, ${pts(F.entry - F.stop)}`, en = `${F.side === 'long' ? 'Buy' : 'Sell'} ${F.about ? 'near ' : ''}${fmt(F.entry)}`;
-        this.put(g, yt, { col: ICE, w: 600, xs: xs(g), dy: up ? [-13, 13, -34] : [13, -13, 34] }); this.put(r, ys, { col: '#d2bfff', w: 600, xs: xs(r), dy: up ? [13, -13, 34] : [-13, 13, -34] }); this.put(en, ye, { col: '#fff', w: 600, xs: xs(en), dy: up ? [13, -13] : [-13, 13] }); }
+        const gd = { col: ICE, w: 600, dy: up ? [-13, 13, -34] : [13, -13, 34] }, gs = `Goal +${cash(F.win)}`; this.put(g, yt, { ...gd, xs: xs(g) }) || this.put(gs, yt, { ...gd, xs: xs(gs) }); this.put(r, ys, { col: '#d2bfff', w: 600, xs: xs(r), dy: up ? [13, -13, 34] : [-13, 13, -34] }); this.put(en, ye, { col: '#fff', w: 600, xs: xs(en), dy: up ? [13, -13] : [-13, 13] }); }
     }
     doneTrades() {
       const { D, T } = this.q, c = this.c; for (const m of D.done(T)) { const x = this.X(m.wOn), x1 = Math.max(x + 6, this.X(m.wEnd)); if (x1 < this.L.x || x > this.R || m.target == null) continue; const ye = this.Y(m.entry), yx = this.Y(m.x), won = m.state === 'won', col = won ? ICE : VIO; const fresh = T - m.wEnd < 1500 ? 1 : .6;
@@ -100,8 +100,8 @@
     lastLine() { const { S } = this.q, y = this.Y(S.price), c = this.c; if (y < this.L.y || y > this.B) return; if (this.now > this.L.x) this.line(Math.round(this.now) + .5, this.L.y, Math.round(this.now) + .5, this.B, 'rgba(255,255,255,.22)', 1); this.line(Math.max(this.now, this.L.x), Math.round(y) + .5, this.R, Math.round(y) + .5, 'rgba(255,255,255,.75)', 1, [1, 4]); c.fillStyle = '#fff'; c.beginPath(); c.arc(this.now, y, 3.4, 0, 7); c.fill(); }
     labels() {
       for (const [s, x, y, col] of this.tags || []) this.put(s, y, { col, w: 600, xs: [x + 10, x - 100, x + 40], dy: [0, -16, 16, -36, 36, 60, -60] }); this.tags = null; if (this.newsAt) { this.put(this.newsAt[1], this.L.y + 14, { xs: [this.newsAt[0] + 6, this.newsAt[0] - 160], dy: [0, 24] }); this.newsAt = null; }
-      const busy = this.q.focus && this.q.focus.roads, max = this.L.wide ? 11 : busy ? 4 : 6; let n = 0; if (this.close > .5) return; for (const w of this.want.sort((a, b) => a.k - b.k)) { if (n >= max) break; if (this.put(w.s, w.y, { col: w.col })) n++; }
-      { for (const [name, a, b] of this.q.D.sessions) { if (a > this.q.T) continue; const x0 = Math.max(this.L.x + 4, this.X(a) + 4), x1 = Math.min(this.R, this.X(Math.min(b, this.q.T))); this.font(13, 500); if (x1 - x0 > this.c.measureText(name).width + 12) { const b4 = [x0, this.L.y, x0 + this.c.measureText(name).width + 8, this.L.y + 18]; if (this.free(b4)) { this.boxes.push(b4); this.text(name, x0 + 2, this.L.y + 9, DIM); } } } }
+      const busy = this.q.focus && this.q.focus.roads, max = this.close > .5 ? 3 : this.L.wide ? 11 : busy ? 4 : 6; let n = 0; for (const w of this.want.sort((a, b) => a.k - b.k)) { if (n >= max) break; if (this.put(w.s, w.y, { col: w.col })) n++; }
+      { for (const [name, a, b] of this.q.D.sessions) { if (a > this.q.T) continue; const x0 = Math.max(this.L.x + 4, this.X(a) + 4), x1 = name === 'New York' ? this.R : this.X(name === 'London' ? b + 5400 : b); this.font(13, 500); if (x1 - x0 > this.c.measureText(name).width + 12) { const b4 = [x0, this.L.y, x0 + this.c.measureText(name).width + 8, this.L.y + 18]; if (this.free(b4)) { this.boxes.push(b4); this.text(name, x0 + 2, this.L.y + 9, DIM); } } } }
     }
     axis() {
       const c = this.c, L = this.L, q = this.q, lo = this.P(this.B), hi = this.P(L.y), st = [2, 5, 10, 20, 25, 50, 100, 200, 250, 500].find(s => s * q.cam.pp >= (L.wide ? 54 : 46)) || 500, py = this.Y(q.S.price); this.font(13, 500); const tags = [[py, 14]], F = q.focus;
@@ -116,7 +116,7 @@
     flow(seen) {
       const c = this.c, L = this.L, q = this.q, D = q.D, f = L.flow, m = f.y + f.h / 2, k = D.ratio; c.save(); c.beginPath(); c.rect(L.x, f.y - 2, L.w, f.h + 4); c.clip(); let top = 1; for (const { b } of seen) top = Math.max(top, b.rec ? Math.max(b.b, b.s) : b.v * k / 2); q.flowTop = q.flowTop0 ? q.flowTop0 + (top - q.flowTop0) * .2 : top; const u = (f.h / 2 - 1) / top; let any = false, none = false, net = 1; for (const { b } of seen) if (b.rec) net = Math.max(net, Math.abs(b.b - b.s));
       for (const { b, x, w } of seen) { const bw = Math.max(1, Math.min(w - 1, w * .74)), x0 = x + (w - bw) / 2; if (b.rec) { any = true; c.fillStyle = 'rgba(120,205,255,.42)'; c.fillRect(x0, m - b.b * u, bw, b.b * u); c.fillStyle = 'rgba(160,120,255,.46)'; c.fillRect(x0, m, bw, b.s * u); const d = b.b - b.s, h = Math.max(1.5, Math.abs(d) / net * (f.h / 2 - 1)), nw = Math.max(1, bw * .42); c.fillStyle = d >= 0 ? '#f0faff' : '#cdb8ff'; c.fillRect(x + (w - nw) / 2, d >= 0 ? m - h : m, nw, h); if (w >= 46) { this.font(13, 600); const s = (d > 0 ? '+' : d < 0 ? '-' : '') + Math.abs(d).toLocaleString('en-US'); const y = d >= 0 ? f.y + f.h - 9 : f.y + 9; c.fillStyle = 'rgba(3,5,14,.7)'; const tw = c.measureText(s).width; RR(c, x + w / 2 - tw / 2 - 5, y - 9, tw + 10, 18, 5); c.fill(); this.text(s, x + w / 2, y, '#fff', 'center'); } } else { none = true; const h = b.v * k / 2 * u; c.fillStyle = b.live ? 'rgba(210,222,245,.62)' : 'rgba(150,170,210,.42)'; c.fillRect(x0, m - h, bw, h * 2); } }
-      c.restore(); this.line(L.x, Math.round(m) + .5, this.R, Math.round(m) + .5, 'rgba(200,220,255,.25)', 1); this.font(13, 500); if (any) { this.text('bought', L.W0 - 10, f.y + 12, ICE, 'right'); this.text('sold', L.W0 - 10, f.y + f.h - 12, VIO, 'right'); } else this.text('volume', L.W0 - 10, m, DIM, 'right');
+      c.restore(); this.line(L.x, Math.round(m) + .5, this.R, Math.round(m) + .5, 'rgba(200,220,255,.25)', 1); this.font(13, 500); if (any) { this.text('bought', L.W0 - 10, f.y + 10, ICE, 'right'); this.text('sold', L.W0 - 10, f.y + f.h - 10, VIO, 'right'); this.text('net', L.W0 - 10, m, '#fff', 'right'); } else this.text('volume', L.W0 - 10, m, DIM, 'right');
     }
     cross(h) {
       const c = this.c, L = this.L, y = Math.max(L.y, Math.min(this.B, h.y)), x = h.b ? this.X(h.b.t) + this.q.cam.bw / 2 : h.x; this.line(x, L.y, x, L.flow.y + L.flow.h, 'rgba(255,255,255,.55)', 1); this.line(L.x, y, this.R, y, 'rgba(255,255,255,.55)', 1); this.font(13, 700); const s = fmt(h.p, 2), w = c.measureText(s).width + 12; c.fillStyle = '#0b1a33'; c.strokeStyle = '#a9e2ff'; c.lineWidth = 1; RR(c, L.W0 - w - 3, y - 11, w, 22, 6); c.fill(); c.stroke(); this.text(s, L.W0 - 9, y + .5, '#fff', 'right');

@@ -3,6 +3,7 @@
 (function (root) {
   'use strict';
   const PL = root.PLANNER || (typeof require === 'function' ? require('./planner_core.js') : null);
+  const NQ_PER_MNQ = .1867;   // both recorded days together: 584,766 NQ against 3,131,298 MNQ in the same bars. One fixed number, so nothing of a day is known early
   const ROW = 2, STEP = 300, OFF = -18000;
   const DAYN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const fmt = (p, d) => { const n = d == null ? (Number.isInteger(p) ? 0 : 2) : d; return p.toLocaleString('en-US', { minimumFractionDigits: n, maximumFractionDigits: n }); };
@@ -22,10 +23,10 @@
       for (let i = 0; i < this.cols; i++) this.bars.push({ i, t: this.t0 + i * STEP, o: null, h: -1e9, l: 1e9, c: null, v: 0, nq: null, b: null, s: null, d: null, rec: false });
       this.first = new Int32Array(this.cols + 1).fill(-1);
       M.forEach((m, k) => { const b = this.bars[(m.t - this.t0) / STEP | 0]; if (b.o == null) { b.o = m.o; this.first[b.i] = k; } b.h = Math.max(b.h, m.h); b.l = Math.min(b.l, m.l); b.c = m.c; b.v += m.v; });
-      let nq = 0, mq = 0;
-      for (const k in raw.cells) { const b = this.bars[(+k - this.t0) / STEP | 0], [c0, L] = raw.cells[k]; b.rec = true; b.cells = L.map(c => [c0 + c[0] * ROW, c[1], c[2]]); b.b = b.s = 0; for (const c of L) { b.b += c[1]; b.s += c[2]; } b.d = b.b - b.s; b.nq = b.b + b.s; nq += b.nq; mq += b.v; }
-      this.hasSides = nq > 0; this.ratio = nq ? nq / mq : 1; this.unit = nq ? 'NQ' : 'MNQ';      // bricks without a recording: one-minute volume spread evenly over the minute's prices, scaled to the recorded unit
-      const S = this.cols * N; this.cT = new Float32Array(S); this.cD = new Float32Array(S); this.uT = new Float32Array(S); this.uD = new Float32Array(S);
+      let nq = 0;
+      for (const k in raw.cells) { const b = this.bars[(+k - this.t0) / STEP | 0], [c0, L] = raw.cells[k]; b.rec = true; b.cells = L.map(c => [c0 + c[0] * ROW, c[1], c[2]]); b.b = b.s = 0; for (const c of L) { b.b += c[1]; b.s += c[2]; } b.d = b.b - b.s; b.nq = b.b + b.s; nq += b.nq; }
+      this.hasSides = nq > 0; this.ratio = nq ? NQ_PER_MNQ : 1; this.unit = nq ? 'NQ' : 'MNQ';      // bricks without a recording: one-minute volume spread evenly over the minute's prices, scaled to the recorded unit
+      if (raw.unit) this.unit = raw.unit; const S = this.cols * N; this.cT = new Float32Array(S); this.cD = new Float32Array(S); this.uT = new Float32Array(S); this.uD = new Float32Array(S);
       for (const m of M) { const b = this.bars[(m.t - this.t0) / STEP | 0]; if (!b.rec) this._spread(this.cT, b.i * N, m.l, m.h, m.v * this.ratio); }
       for (const b of this.bars) if (b.rec) for (const c of b.cells) { const r = this.row(c[0]); if (r >= 0 && r < N) { this.cT[b.i * N + r] += c[1] + c[2]; this.cD[b.i * N + r] += c[1] - c[2]; } }
       for (let i = 0; i < this.cols; i++) for (let r = 0; r < N; r++) { const k = i * N + r; this.uT[k] = this.cT[k] + (i ? this.uT[k - N] : 0); this.uD[k] = this.cD[k] + (i ? this.uD[k - N] : 0); }
@@ -39,7 +40,7 @@
       const L = [], add = (id, name, px, k) => { const same = L.find(x => x.px === px); if (same) { if (!same.name.includes(name)) same.also = name; return; } L.push({ id, name: cap(name.replace(/^the /, '')), px, k, tk: null }); };
       const rank = ['pdh', 'pdl', 'onh', 'onl', 'loh', 'lol', 'orh', 'orl', 'ash', 'asl', 'pwh', 'pwl'];
       if (this.P) for (const x of this.P.levels(this.day).slice().sort((a, b) => rank.indexOf(a.id) - rank.indexOf(b.id))) add(x.id, x.name, x.px, x.k + OFF);
-      add('pdc', raw.yname + "'s close", raw.yclose, this.t0); const o = this.min.find(m => m.t >= this.midnight + 9.5 * 3600); if (o) add('open', "New York's open", o.o, o.t);
+      for (const x of raw.levels || []) add(x.id, x.name, x.px, x.from || this.t0); if (raw.yclose) add('pdc', raw.yname + "'s close", raw.yclose, this.t0); const o = this.min.find(m => m.t >= this.midnight + 9.5 * 3600); if (o) add('open', "New York's open", o.o, o.t);
       for (const x of L) { const at = this.min.findIndex(m => m.t >= x.k); if (at < 0) continue; const from = at ? this.min[at - 1].c : this.min[0].o; x.side = from <= x.px ? 1 : -1; if (x.id === 'pdc' || x.id === 'open') continue; const m = this.min.slice(at).find(q => x.side > 0 ? q.h > x.px : q.l < x.px); x.tk = m ? m.t : null; }
       return L;
     }
@@ -96,7 +97,7 @@
       const S = this.at(T), p = S.price, out = [], sh = this.shelves(T), closed = this.bars.slice(0, S.n).filter(b => b.o != null), sw = this.known(T).filter(l => l.taken && T - l.taken < 1200).sort((a, b) => b.taken - a.taken)[0];
       const inn = sh.find(s => p >= s.lo && p < s.hi);
       if (sw) out.push(`Price went through ${low(sw.name)} at ${clock(sw.taken)}.`);
-      else if (inn) out.push(`Price sits in a hot shelf at ${fmt(inn.px)}: ${inn.vol.toLocaleString('en-US')} traded there.`);
+      else if (inn) out.push(`Price sits in the hot shelf at ${fmt(inn.px)}.`);
       else { const s = sh.slice().sort((a, b) => Math.abs(a.mid - p) - Math.abs(b.mid - p))[0]; if (s) out.push(`Price is ${pts(p - s.px)} ${p > s.px ? 'above' : 'under'} the hot shelf at ${fmt(s.px)}.`); }
       const rec = closed.slice(-3); if (rec.length === 3 && rec.every(b => b.rec)) { const w = rec.filter(b => b.d > 0).length; out.push(w === 3 ? 'Buyers won the last 3 bars.' : w === 0 ? 'Sellers won the last 3 bars.' : w === 2 ? 'Buyers won 2 of the last 3 bars.' : 'Sellers won 2 of the last 3 bars.'); }
       else { const v = this.vwap(T); out.push(`${cap(pts(p - v))} ${p >= v ? 'above' : 'under'} the day's fair price.`); }
@@ -111,7 +112,13 @@
       return { b, t: b ? b.t : t, p: Math.round(p * 4) / 4, row, bought: c ? c[1] : b && b.rec ? 0 : null, sold: c ? c[2] : b && b.rec ? 0 : null, here: !ok || !b ? null : A ? Math.round(A[r]) : Math.round(this.cT[k]), sofar: so, near: this.near(tEnd, p), plan: this.plans(tEnd)[0] || null, unit: this.unit };
     }
   }
+  /* the shape every page shares (nq/chartdata.js) in, the shape of data.js out. f.mins = one-minute bars when there are any; else a 5-minute bar appears at once */
+  function fromFeed(f) {
+    const q = p => Math.round(p * 4), noon = Math.floor(f.bars[f.bars.length - 1].t / 86400) * 86400, t0 = f.t0 || (f.day ? Date.parse(f.day) / 1000 : noon) - 21600, cells = {};
+    for (const b of f.bars) if (b.cells && b.cells.length) { const c0 = b.cells[0][0]; cells[b.t] = [c0, b.cells.map(c => [Math.round((c[0] - c0) / ROW), c[1], c[2]])]; }
+    return { day: f.day, t0, base: 0, mins: (f.mins || f.bars).map(b => [Math.round((b.t - t0) / 60), q(b.o), q(b.h), q(b.l), q(b.c), b.v || 0]), cells, levels: f.levels, news: f.news || [], unit: f.unit };
+  }
   const low = s => s.replace(/^(First|Overnight|Asia|London|Last)/, m => 'the ' + (m === 'Asia' || m === 'London' ? m : m.toLowerCase()));
-  const api = { Day, ROW, STEP, OFF, fmt, clock, date, cash, cap, pts, low, planner: PL };
+  const api = { Day, fromFeed, ROW, STEP, OFF, fmt, clock, date, cash, cap, pts, low, planner: PL };
   root.HEAT = Object.assign(root.HEAT || {}, api); if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

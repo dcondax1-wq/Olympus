@@ -37,7 +37,7 @@
       if(near>0.){ float x=fu*cw, spine=15., mid=(cw+spine)*.5; float gap=smoothstep(0.,1.,x-spine)*smoothstep(0.,1.,cw-3.-x)*smoothstep(.0,1.,abs(x-mid)-1.);
         float bo=(cell+cd)*.5, so=(cell-cd)*.5; bool R=x>mid; float amt=sides>.5?(R?bo:so)*2.:cell; float hh=clamp(amt/cref,0.,1.4);
         float lead=R?bo/max(so,1.):so/max(bo,1.);
-        vec3 k=ramp(.10+hh*.50,sides>.5?(R?1.:-1.):0.)*step(.5,cell); if(sides>.5&&lead>=3.&&amt>cref*.12) k+=(R?vec3(.10,.24,.32):vec3(.20,.12,.36));
+        vec3 k=ramp(.09+hh*.31,sides>.5?(R?1.:-1.):0.)*step(.5,cell); if(sides>.5&&lead>=3.&&amt>cref*.12) k+=(R?vec3(.03,.12,.16):vec3(.11,.06,.18));
         col=mix(col,col*.7+k*gap,near); }
     } else {
       /* the shelves shine on into the empty side: as long as the volume at that price */
@@ -54,7 +54,7 @@
     float n=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453); o=vec4(col+(n-.5)/255.,1.); }`;
   class Wall {
     constructor(cv) {
-      this.cv = cv; const g = this.g = cv.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: /still|dbg/.test(location.search) }); if (!g) return;
+      this.cv = cv; this.a = this.b = null; const g = this.g = cv.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: /still|dbg/.test(location.search) }); if (!g) return;
       const sh = (t, s) => { const x = g.createShader(t); g.shaderSource(x, s); g.compileShader(x); if (!g.getShaderParameter(x, g.COMPILE_STATUS)) throw Error(g.getShaderInfoLog(x)); return x; };
       const p = this.p = g.createProgram(); g.attachShader(p, sh(g.VERTEX_SHADER, VS)); g.attachShader(p, sh(g.FRAGMENT_SHADER, FS)); g.linkProgram(p); g.useProgram(p); this.u = new Proxy({}, { get: (o, k) => k in o ? o[k] : o[k] = g.getUniformLocation(p, k) }); g.bindVertexArray(g.createVertexArray());
     }

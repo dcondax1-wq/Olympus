@@ -2,13 +2,13 @@
 (function (G) {
   'use strict';
   const $ = id => document.getElementById(id), { Day, Chart, Wall, fmt, clock, date, cash, cap, STEP, ROW, OFF } = G, Q = new URLSearchParams(location.search), still = matchMedia('(prefers-reduced-motion: reduce)').matches || Q.has('still') || Q.get('s') === 'still';
-  const P = G.planner.open(window.HEAT_PLANS.doc, window.HEAT_PLANS.state), RAW = window.HEAT_DATA, DAYS = Object.keys(RAW), wall = new Wall($('wall')), chart = new Chart($('chart')), cache = {};
+  const P = G.planner.open(window.HEAT_PLANS.doc, window.HEAT_PLANS.state), RAW = window.HEAT_DATA, DAYS = Object.keys(RAW), chart = new Chart($('chart')), cache = {};
   const cam = { x0: 0, bw: 1, p0: 0, pp: 1 }, goal = { ...cam }, st = { T: 0, play: false, z: 'day', free: false, hold: null, pick: 0, flash: {}, planKey: null, planA: 0, story: null, ref: 0, cref: 0, peak: 0, gl: 2, flow: 0, wallFlash: 0 };
-  let D, L, dpr = 1, need = true, last = 0, raf = 0, slow = 0, seenFast = 0;
+  let wall = new Wall($('wall')), D, L, dpr = 1, need = true, last = 0, raf = 0, slow = 0, seenFast = 0;
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), wake = () => { need = true; if (!raf && !document.hidden) { last = 0; raf = requestAnimationFrame(frame); } };
 
   function layout() {
-    const W = innerWidth, H = innerHeight, wide = W >= 900; dpr = Math.min(2, +Q.get('dpr') || devicePixelRatio || 1); const g = wide ? 74 : 68, W0 = wide ? W - 376 : W, top = wide ? 122 : 136, nav = H - 80, cardH = wide ? 0 : 128, fh = wide ? 92 : 58, fy = nav - 10 - cardH - fh - (wide ? 10 : 0);
+    const W = innerWidth, H = innerHeight, wide = W >= 900; dpr = Math.min(2, +Q.get('dpr') || devicePixelRatio || 1); const g = wide ? 74 : 68, W0 = wide ? W - 376 : W, top = wide ? 122 : 136, nav = H - 80, cardH = wide ? 0 : W < 390 ? 166 : 148, fh = wide ? 92 : 58, fy = nav - 10 - cardH - fh - (wide ? 10 : 0);
     L = { W, H, W0, wide, x: 0, y: top, w: W0 - g, h: fy - 30 - top, flow: { y: fy, h: fh } }; for (const [id, k] of [['wall', Math.min(dpr, st.gl)], ['chart', dpr]]) { const c = $(id); c.width = Math.round(W * k); c.height = Math.round(H * k); }
     for (const id of ['card', 'read']) $(id).style.top = (wide ? top + 10 : fy + fh + 10) + 'px'; const s = $('scrub'), r = s.getBoundingClientRect(); s.width = r.width * dpr; s.height = r.height * dpr; skyline = null; aim(true); wake();
   }
@@ -36,20 +36,25 @@
   }
 
   const set = (id, s) => { const e = $(id); if (e.textContent !== s) e.textContent = s; };
-  const WORD = { waiting: 'Waiting', close: 'Close', on: 'On', won: 'Won', lost: 'Lost', cancelled: 'Off' };
+  const WORD = { waiting: 'Waiting', close: 'Near', on: 'On', won: 'Won', lost: 'Lost', cancelled: 'Off' };
   function words(S, L2, F) {
     set('last', fmt(S.price, 2)); set('when', (st.T >= D.end ? 'To ' : '') + clock(Math.min(st.T, D.end)) + ' ET, recorded'); set('matter', D.matter(st.T));
     if (st.hold) return reader(); $('read').hidden = true; $('card').hidden = false; const s = $('state'), badge = P.badge(Date.now() / 1000);
     if (!F) { const d = D.done(st.T), l = d[d.length - 1]; set('state', ''); set('title', 'ATLAS is watching. No plan right now.'); set('say', l ? `Earlier: ${l.state} ${l.usd > 0 ? '+' : ''}${cash(l.usd)} at ${l.level}.` : 'It waits for price to dip through a level and turn back.'); set('hist', ''); set('mock', badge); $('more').hidden = true; return; }
-    set('state', F.next ? 'Next' : WORD[F.state]); s.dataset.s = F.state; const act = F.side === 'long' ? 'buy' : 'sell'; set('title', F.next ? `ATLAS ${act}, ${new Date(F.next.day + 'T12:00Z').toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' })}` : `ATLAS ${act}, ${F.level}`);
+    set('state', F.next ? 'Next' : WORD[F.state]); s.dataset.s = F.state; const act = F.side === 'long' ? 'buy' : 'sell'; set('title', F.next ? `ATLAS ${act}, ${new Date(F.next.day + 'T12:00Z').toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' })}` : L2.length > 1 && !L.wide ? `ATLAS ${act} near ${fmt(F.entry ?? F.px, 0)}` : `ATLAS ${act}, ${F.level}`);
     let say = cap(F.when.replace(/^About \$[\d,]+ at risk for \$[\d,]+[.:] /, '').replace(/^Close now: /, '')); if (F.state === 'on') { const now = (S.price - F.entry) * (F.side === 'long' ? 1 : -1) * 2; say = `In since ${clock(F.wOn)} at ${fmt(F.entry)}: ${now >= 0 ? 'up' : 'down'} ${cash(Math.abs(now))} now. ${D.way(st.T, F)}`; } set('say', say);
-    set('hist', F.odds && F.odds.ok ? `Before: won ${F.odds.won} of ${F.odds.n}, ${F.hist.avg >= 0 ? '+' : ''}${cash(F.hist.avg)} a trade after costs.` : F.odds ? F.odds.text : ''); set('mock', badge + ' Sizes are for 1 micro.'); $('more').hidden = L2.length < 2; set('more', `${st.pick % L2.length + 1} of ${L2.length}`);
+    set('hist', F.odds && F.odds.ok ? `Before: won ${F.odds.won} of ${F.odds.n}, ${F.hist.avg >= 0 ? '+' : ''}${cash(F.hist.avg)} a trade after costs.` : F.odds ? F.odds.text : ''); set('mock', badge + ' Dollars are for 1 micro.'); $('more').hidden = L2.length < 2; set('more', `${st.pick % L2.length + 1} of ${L2.length}`);
+  }
+  /* wide screens have room for the two short lists */
+  function side(S) {
+    const e = $('side'); if (!L.wide) return; const K = D.known(st.T).map(l => ({ n: l.name, p: l.px, d: l.px - S.price, tk: l.taken })).concat([{ n: 'Fair price', p: Math.round(D.vwap(st.T) * 4) / 4, d: D.vwap(st.T) - S.price }]).sort((a, b) => b.p - a.p), up = K.filter(k => k.d > 0).slice(-4), dn = K.filter(k => k.d <= 0).slice(0, 4), row = k => `<tr><td>${k.n}</td><td>${fmt(k.p, 2)}</td><td>${k.d > 0 ? '+' : '-'}${Math.round(Math.abs(k.d))}</td></tr>`, sh = D.shelves(st.T);
+    const s = `<h2>Above and below price</h2><table>${up.map(row).join('')}<tr class="now"><td>Price now</td><td>${fmt(S.price, 2)}</td><td></td></tr>${dn.map(row).join('')}</table><h2>Hot shelves</h2><table>${sh.map(x => `<tr><td>${fmt(x.px)}</td><td>${x.vol.toLocaleString('en-US')} traded</td><td>turned ${x.turned}, through ${x.through}</td></tr>`).join('')}</table>`; if (e._s !== s) e.innerHTML = e._s = s;
   }
   function reader() {
     const h = st.hold, r = h.r, b = r.b, f = v => v == null ? 'none' : fmt(v, 2), n = v => v == null ? 'not recorded' : v.toLocaleString('en-US'); $('card').hidden = true; const e = $('read'); e.hidden = false; const cell = (k, v) => `<div><span>${k}</span>${v}</div>`;
     const near = r.near, d = near && Math.round(Math.abs(near.d) * 4) / 4, side = b && b.rec; let s = b ? cell('Open', f(b.o)) + cell('High', f(b.h)) + cell('Low', f(b.l)) + cell('Close', f(b.c)) : '';
     if (b) s += side ? cell('Bought', n(b.b)) + cell('Sold', n(b.s)) + cell('Bought here', n(r.bought)) + cell('Sold here', n(r.sold)) : cell('Volume', n(Math.round(b.v))) + cell('Here, about', n(r.here)) + cell('Bought', '–') + cell('Sold', '–');
-    s += `<p>${b ? `${fmt(r.row, 0)} to ${fmt(r.row + 2, 0)}: ${n(r.sofar)} ${D.unit} traded by then. ` : 'Nothing traded here yet. '}${near ? (d < .25 ? `Right at ${G.low(near.l.name)}. ` : `${fmt(d)} points ${near.d > 0 ? 'above' : 'under'} ${G.low(near.l.name)}. `) : ''}${r.plan ? `ATLAS then: ${WORD[r.plan.state].toLowerCase()}, ${r.plan.side === 'long' ? 'buy' : 'sell'} near ${fmt(r.plan.entry ?? r.plan.px)}.` : 'ATLAS had no plan.'}</p>`; if (e._s !== s) e.innerHTML = e._s = s;
+    s += `<p>${b ? `${fmt(r.row, 0)} to ${fmt(r.row + 2, 0)}: ${n(r.sofar)} ${D.unit} traded by then. ` : 'Nothing traded here yet. '}${near ? (d < .25 ? `Right at ${G.low(near.l.name)}. ` : `${fmt(d)} points ${near.d > 0 ? 'above' : 'under'} ${G.low(near.l.name)}. `) : ''}${r.plan ? `ATLAS then: ${WORD[r.plan.state].toLowerCase()}, ${r.plan.side === 'long' ? 'buy' : 'sell'} at ${fmt(r.plan.entry ?? r.plan.px)}.` : 'ATLAS had no plan.'}</p>`; if (e._s !== s) e.innerHTML = e._s = s;
   }
 
   function frame(ms) {
@@ -68,7 +73,7 @@
     const key = F ? F.key + (F.state === 'on') : null; if (key !== st.planKey) { st.planKey = key; st.planA = still ? 1 : 0; } if (F && st.planA < 1) { st.planA = Math.min(1, st.planA + dt / 1.1); moving = true; }
     if (st.hold) { const h = st.hold; const c = chart; if (c.P) { h.r = D.read(D.t0 + (cam.x0 + (h.x - L.x) / cam.bw) * STEP, cam.p0 + (L.y + L.h - h.y) / cam.pp, st.T); h.b = h.r.b; h.p = h.r.p; h.t = h.r.t; } }
     const B = L.y + L.h; wall.form(S); wall.draw({ dpr: Math.min(dpr, st.gl), view: [cam.x0, 1 / cam.bw, (cam.p0 - D.p0) / ROW, 1 / (cam.pp * ROW)], box: [L.x, L.y, L.x + L.w, B], now: n, ref: st.ref, cref: st.cref, peak: st.peak, flash: st.wallFlash, val0: (V.lo - D.p0) / ROW, val1: (V.hi - D.p0) / ROW, ray: Math.max(40, (L.w - (n - cam.x0) * cam.bw) * .92), lean: 0, sides: D.hasSides && D.bars[clamp(Math.floor(n) - 1, 0, D.cols - 1)].rec ? 1 : 0, dim: 1 });
-    words(S, PLN, F); chart.draw({ D, T: st.T, S, cam, L, dpr, val: V, focus: F, planA: st.planA, flash: st.flash, hold: st.hold }); scrub(); const m = mode(); for (const b of $('lod').children) b.setAttribute('aria-pressed', b.dataset.z === m); return moving;
+    words(S, PLN, F); side(S); chart.draw({ D, T: st.T, S, cam, L, dpr, val: V, focus: F, planA: st.planA, flash: st.flash, hold: st.hold }); scrub(); const m = mode(); for (const b of $('lod').children) b.setAttribute('aria-pressed', b.dataset.z === m); return moving;
   }
 
   function play(on) { st.play = on && !still; if (on && st.T >= D.end - 1) { st.T = D.midnight + 9.4 * 3600; st.free = false; } $('pp').setAttribute('d', st.play ? 'M7 5h3.6v14H7zM13.4 5H17v14h-3.6z' : 'M8 5l11 7-11 7z'); $('play').setAttribute('aria-label', st.play ? 'Pause' : 'Play'); if (!st.play) st.story = null; wake(); }
@@ -100,8 +105,9 @@
   $('lod').onclick = e => { const z = e.target.dataset.z; if (!z) return; clearTimeout(st.tm); st.auto = false; st.story = null; st.z = z; st.free = false; wake(); };
   const NOTE = { '2026-12-23': 'The newest full session', '2026-12-22': 'One plan lost, one won', '2026-12-08': 'A plan that lost', '2026-12-04': 'Jobs report, a plan that won' }; for (const d of DAYS) { const b = document.createElement('button'); b.dataset.d = d; const D2 = Date.parse(d) / 1000; b.innerHTML = `${date(D2)}<span>${NOTE[d] || ''}</span>`; b.onclick = () => { $('days').hidden = true; show(d, 9.5, 'bars'); if (still) { st.T = D.end; aim(true); } else play(true); }; $('days').append(b); }
   $('day').onclick = () => { const h = $('days').hidden = !$('days').hidden; $('day').setAttribute('aria-expanded', !h); };
+  $('wall').addEventListener('webglcontextlost', e => e.preventDefault()); $('wall').addEventListener('webglcontextrestored', () => { wall = new Wall($('wall')); wall.load(D); wake(); });
   addEventListener('resize', layout); document.addEventListener('visibilitychange', () => { if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } else wake(); });
   /* setData: the shared feed with one-minute bars, in the raw shape of data.js; live later calls it as bars come in */
-  window.look = { set: s => (STATES[s] || STATES.still)(), setData: raw => { RAW[raw.day] = raw; delete cache[raw.day]; if (D && D.day === raw.day) { load(raw.day); st.T = D.end; aim(); wake(); } }, get: () => ({ D, st, cam, L, chart, wall }), show };
+  window.look = { set: s => (STATES[s] || STATES.still)(), setData: raw => { if (raw.bars) raw = G.fromFeed(raw); RAW[raw.day] = raw; delete cache[raw.day]; if (D && D.day === raw.day) { load(raw.day); st.T = D.end; aim(); wake(); } }, get: () => ({ D, st, cam, L, chart, wall }), tick: () => { aim(); render(1 / 60); }, show };
   load(DAYS[0]); st.T = D.end; layout(); const s = Q.get('s'); if (s && STATES[s]) STATES[s](); else if (Q.get('d')) show(Q.get('d'), +Q.get('h') || null, Q.get('z') || 'bars'); else story();
 })(window.HEAT);
