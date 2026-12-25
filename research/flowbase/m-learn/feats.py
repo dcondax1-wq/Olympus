@@ -52,13 +52,19 @@ def build(S, coin, want_rich=True):
     hr = (t % 1440) / 1440 * 2 * np.pi; P["hsin"], P["hcos"] = np.sin(hr), np.cos(hr); P["wkend"] = (((t // 1440 + 3) % 7) >= 5).astype(float)
     R = {}; A = None
     if want_rich:
-        A = rich(S, coin, t); tot = A[:, :8].sum(1)
+        A = rich(S, coin, t); tot = A[:, :8].sum(1).astype(float)
+        wrong = np.abs(tot - usd) > 0.01 * usd + 1; A[wrong] = np.nan; tot[wrong] = np.nan      # Binance's monthly trade files miss or repeat whole days
         for w in (5, 60):
             T = rsum(tot, w)
             for k, nm in enumerate(["s", "m", "l", "xl"]): R[f"net_{nm}{w}"] = div(rsum(A[:, k] - A[:, 4 + k], w), T)
             R[f"ordimb{w}"] = div(rsum(A[:, 8] - A[:, 9], w), rsum(A[:, 8] + A[:, 9], w)); R[f"sweep{w}"] = div(rsum(A[:, 10] - A[:, 11], w), rsum(A[:, 10] + A[:, 11], w))
         R["last10"] = div(A[:, 12] - A[:, 13], A[:, 12] + A[:, 13]); R["big"] = div(np.where(A[:, 14] > A[:, 15], A[:, 14], -A[:, 15]), rsum(tot, 5))
-        chk = np.isfinite(tot) & ~miss; print(coin, "agg vs klines: buy r", np.corrcoef(A[chk, :4].sum(1), buy[chk])[0, 1].round(6), "sum ratio", (tot[chk].sum() / usd[chk].sum()).round(6), "minutes", chk.sum())
+        for w in (5, 60):
+            hole = rsum(wrong.astype(float), w) > 0
+            for k_ in R:
+                if k_.endswith(str(w)) and not k_.startswith("big"): R[k_][hole] = np.nan
+        R["big"][rsum(wrong.astype(float), 5) > 0] = np.nan
+        chk = np.isfinite(tot) & ~miss; print(coin, "agg vs klines: buy r", np.corrcoef(A[chk, :4].sum(1), buy[chk])[0, 1].round(6), "sum ratio", (tot[chk].sum() / usd[chk].sum()).round(6), "minutes", chk.sum(), "wrong share", round(float(wrong.mean()), 4))
     bad = rsum(miss.astype(float), 240) > 0
     keep = np.where(((t + 1) % 5 == 0) & ~bad & (np.arange(len(t)) > 3000) & (np.arange(len(t)) < len(t) - 65))[0]
     X = pd.DataFrame({**{f"P_{k}": v[keep] for k, v in P.items()}, **{f"F_{k}": v[keep] for k, v in F.items()}, **{f"R_{k}": v[keep] for k, v in R.items()}}).astype("f4")

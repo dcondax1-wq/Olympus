@@ -64,10 +64,17 @@ class Lab:
         for nm in ("s1", "s5", "z"):
             col = f"{nm}{h}" if nm == "z" else f"{nm}_{h}"
             if col in s.D: v = s.D[col].to_numpy()[r]; lat[{"s1": "+1s", "s5": "+5s", "z": "+60s"}[nm]] = round(float(np.nanmean(sd * v)), 3)
-        res["gross_if_late"] = lat; return res
+        res["gross_if_late"] = lat; n = g - cb; dd = pd.Series(n).groupby(s.day[r]).sum(); res["mnqlike"]["net_bp_without_best_3_days"] = round(float((dd.sum() - dd.nlargest(3).sum()) / len(r)), 3)
+        res["same_trades_always_long_bp"] = round(float(s.y[h][r].mean()), 3); res["same_trades_fade_last_5m_bp"] = round(float((-np.sign(s.D["P_ret5"].to_numpy()[r]) * s.y[h][r]).mean()), 3); return res
+    def baselines(s):
+        o = {"flow_vs_same_bar_move_r": round(float(np.corrcoef(np.nan_to_num(s.D["F_imb5"]), np.nan_to_num(s.D["P_ret5"]))[0, 1]), 3)}; test = s.yr >= 2021
+        for nm, c in (("last_5m_return", "P_ret5"), ("last_5m_flow", "F_imb5"), ("last_60m_return", "P_ret60"), ("last_60m_flow", "F_imb60"), ("flow5_beyond_price", None)):
+            f5, r5 = (np.clip(np.nan_to_num(s.D[q].to_numpy(float)), -5, 5) for q in ("F_imb5", "P_ret5")); v = s.D[c].to_numpy(float) if c else f5 - (f5 @ r5) / (r5 @ r5) * r5   # descriptive, one slope for all years
+            for h in HS: k, _ = s.skill(np.where(test, v, np.nan), h); o[f"{nm}_{h}"] = dict(ic=k["ic"], t=k["t"], years=[round(float(np.mean(list(x.values()))), 3) for x in k["years"].values()])
+        return o
 
 if __name__ == "__main__":
-    S, out = sys.argv[1:3]; L = Lab(S); R = {"skill": {}, "added": {}, "money": {}, "ageing": {}, "gain": {}}; day = {}
+    S, out = sys.argv[1:3]; L = Lab(S); R = {"skill": {}, "added": {}, "money": {}, "ageing": {}, "gain": {}, "baselines": L.baselines()}; day = {}
     for M in ("L", "T", "N"):
         for st in ("P", "F", "PF", "PFR"):
             f = f"{S}/sc_{M}_{st}.npz"
@@ -93,6 +100,7 @@ if __name__ == "__main__":
     if mk:
         for (k, c), a in zip(mk, holm(np.array([R["money"][k][c]["p"] for k, c in mk]))): R["money"][k][c]["holm"] = float(a)
     json.dump(R, open(out, "w"), indent=1)
-    for k, v in R["skill"].items(): print(k, "IC", v["ic"], "t", v["t"], "AUC", v["auc"], "yrs", [round(np.mean(list(x.values())), 3) for x in v["years"].values()], "coins", v["coins"], "slope", v["slope_per_year"])
+    for k, v in R["skill"].items(): print(k, "IC", v["ic"], "t", v["t"], "AUC", v["auc"], "yrs", [round(float(np.mean(list(x.values()))), 3) for x in v["years"].values()], "coins", v["coins"], "slope", v["slope_per_year"])
+    for k, v in R["baselines"].items(): print(k, v)
     for k, v in R["added"].items(): print(k, v["d_ic"], "t", v["t"], list(v["years"].values()))
     for k, v in R["money"].items(): print(k, v["trades"], "gross", v["gross_bp"], "hit", v["hit"], "late", v["gross_if_late"], "| mnq cost", v["mnq_cost_bp"], "net", v["mnqlike"]["net_bp"], "t", v["mnqlike"]["t"], list(v["mnqlike"]["years"].values()), "| taker net", v["taker"]["net_bp"])
