@@ -193,6 +193,65 @@ def _open(p, origin):
     p.wait_for_timeout(300)
 
 
+TOP = "(document.querySelector('#ab-cards .ab-card:not([inert]):not(.end)') || { getAttribute: () => null }).getAttribute('data-id')"
+STORE = "JSON.parse(localStorage.getItem('agency.bot.v1') || '{\"decisions\":{}}').decisions"
+LIT = """(() => { const c = document.querySelector('#ab-view canvas'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0;
+  for (let i = 3; i < d.length; i += 64) if (d[i] > 8) n++; return n; })()"""      # painted light on the hero's canvas
+READY = "[...document.querySelectorAll('#ab-ready li')].map((e) => e.classList.contains('done'))"
+
+
+def _drag(p, dx, dy=0, steps=8):
+    b = p.evaluate("(() => { document.getElementById('ab-cards').scrollIntoView({ block: 'center' }); const r = document.getElementById('ab-cards').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()")
+    p.mouse.move(*b)
+    p.mouse.down()
+    for i in range(1, steps + 1):
+        p.mouse.move(b[0] + dx * i / steps, b[1] + dy * i / steps)
+        p.wait_for_timeout(16)
+    p.mouse.up()
+    p.wait_for_timeout(500)
+
+
+def deck(p, origin, q):
+    """the swipe deck (home wave 12-25): one shop at a time, saved in the same format, undo, the ready list, the finished state"""
+    ids = [x["id"] for x in q]
+    check("d. the deck starts on the first draft, Undo off, 0 of 4 ready", p.evaluate(TOP) == ids[0] and p.evaluate("document.getElementById('deck-undo').disabled")
+          and p.evaluate(READY) == [False] * 4 and p.evaluate(f"Object.keys({STORE}).length") == 0)
+    up = "({ ready: document.getElementById('ab-ready-sec').offsetParent !== null, hint: document.getElementById('deck-hint').offsetParent !== null })"
+    check("d. before the first choice: how to swipe is said, Ready to send waits for a yes", p.evaluate(up) == {"ready": False, "hint": True}, p.evaluate(up))
+    dark = p.evaluate(LIT)
+    _drag(p, 24)
+    a = p.evaluate(f"Object.keys({STORE}).length")
+    _drag(p, 20, 150)
+    check("d. a small nudge or a scroll decides nothing", a == 0 and p.evaluate(f"Object.keys({STORE}).length") == 0 and p.evaluate(TOP) == ids[0])
+    _drag(p, 170)
+    d1 = p.evaluate(STORE)
+    _drag(p, -170)
+    d2 = p.evaluate(STORE)
+    check("d. right = approve, left = skip, one shop at a time, in the bot's import shape ({id: {s, t}})",
+          d1.get(ids[0], {}).get("s") == "approve" and len(d1) == 1 and d2.get(ids[1], {}).get("s") == "skip" and len(d2) == 2 and re.match(r"\d{4}-\d\d-\d\dT", d2[ids[1]]["t"])
+          and p.evaluate(TOP) == ids[2], (d1, d2))
+    check("d. after the first yes: Ready to send is there, the swipe hint is gone", p.evaluate(up) == {"ready": True, "hint": False}, p.evaluate(up))
+    p.wait_for_timeout(900)
+    lit = p.evaluate(LIT)
+    check("d. no choice = no window lit; every choice lights the street up more", dark == 0 and lit > 0, (dark, lit))
+    check("d. the hero counts along", p.evaluate("document.getElementById('ab-line').textContent") == f"{len(ids) - 2} shops to decide" and p.evaluate(READY)[0] is True,
+          p.evaluate("document.getElementById('ab-line').textContent"))
+    p.click("#deck-undo")
+    p.wait_for_timeout(500)
+    check("d. Undo brings the last shop back on top", p.evaluate(TOP) == ids[1] and list(p.evaluate(STORE)) == [ids[0]])
+    for _ in ids[1:]:
+        p.click("#deck-skip")
+        p.wait_for_timeout(340)
+    e = p.evaluate("({ line: document.getElementById('ab-line').textContent, exp: document.getElementById('deck-export').offsetParent !== null, skip: document.getElementById('deck-skip').offsetParent !== null })")
+    check("d. after the last one: every window lit, Export is the one button", p.evaluate(f"Object.keys({STORE}).length") == len(ids) and e == {"line": "Every window is lit", "exp": True, "skip": False}, e)
+    with p.expect_download():
+        p.click("#deck-export")
+    p.wait_for_timeout(100)
+    check("d. exporting ticks its line in Ready to send; sending and the start stay his", p.evaluate(READY) == [True, True, False, False], p.evaluate(READY))
+    p.evaluate("localStorage.removeItem('agency.bot.v1'); localStorage.removeItem('agency.bot.exported')")
+    _open(p, origin)
+
+
 def browser():
     try:
         import playwright  # noqa: F401
@@ -219,7 +278,9 @@ def browser():
                       d["pipe"] == money(pipe["if_all_sign"]["first_year"]) and d["collected"] == money(doc["money"]["collected"]) and d["stages"] == 8
                       and d["queue"] == min(3, len(q)) and d["top"] == min(3, len(doc["top"])) and d["offers"] == len(doc["offers"]) and d["steps"] == len(doc["first_dollar"])
                       and d["hidden"] == 0 and (d["status"].startswith("Updated") or d["status"].startswith("Last run")), d)
-                check(f"c. {w}px: the light Mercury look (#f6f7fb page, Inter, no serif)", d["bg"] == "rgb(246, 247, 251)" and "Inter" in d["font"] and "serif," not in d["font"].replace("sans-serif", ""), d)
+                check(f"c. {w}px: the home-screen kit's light page (white, no serif)", d["bg"] == "rgb(255, 255, 255)" and "Inter" in d["font"] and "serif," not in d["font"].replace("sans-serif", ""), d)
+                p.evaluate("document.querySelectorAll('details').forEach((x) => { x.open = true; })")      # the folded parts too
+                p.wait_for_timeout(600)                     # the folds' own 0.2 s arrows have settled: nothing may loop
                 n = p.evaluate(ANIMS)
                 taps, small, low = AK.taps(p), p.evaluate(SMALL_TEXT), p.evaluate(CONTRAST)
                 check(f"c. {w}px: 0 page errors, 0 running animations, no sideways scroll, every tap target >= 44 px, no visible text under 12 px",
@@ -230,6 +291,8 @@ def browser():
                       sum(1 for u in own if u.split("?")[0].endswith("/agency_bot.json")) == 1 and not [u for u in own if not u.split("?")[0].endswith(("/agency_bot.json", "/manifest.webmanifest"))]
                       and not any(re.search(r"today\.html|drafts\.json|state\.json|my_", u) for u in seen), own)
                 if w == 390 and q:
+                    deck(p, origin, q)
+                    p.evaluate("document.querySelectorAll('details').forEach((x) => { x.open = true; })")
                     first = q[0]["id"]
                     if len(q) > 5:
                         p.click("#queue-more")
@@ -240,6 +303,7 @@ def browser():
                     p.wait_for_timeout(150)
                     store = json.loads(p.evaluate("localStorage.getItem('agency.bot.v1')") or "{}")
                     _open(p, origin)
+                    p.evaluate("document.querySelectorAll('details').forEach((x) => { x.open = true; })")
                     row = p.evaluate(f"(() => {{ const r = document.querySelector(\"#ab-queue li[data-id='{first}']\"); return r && {{ cls: r.className, done: (r.querySelector('.ab-done') || {{}}).textContent }}; }})()")
                     check("c. Approve is saved on the device and still shown after a reload (the row says Approved, with Undo)",
                           store.get("decisions", {}).get(first, {}).get("s") == "approve" and row and "decided" in row["cls"] and row["done"] == "Approved", (store, row))

@@ -11,13 +11,13 @@
 import * as C from './plancore.js?v=6';
 import * as F from './fincore.js?v=1';
 import { A, h, $, clear, now, load, save, backup, commit, snap, btn, iconBtn, field, select, seg, sheet, closeSheet, closeAll, toast, icon, ico, quickAdd, savedEl, savedNote, localEpoch, openTask, publishToday, undoLast, undoTop,
-  wcPanel, wcBtn, wcEmpty, textSheet } from './planui.js?v=8';
+  wcPanel, wcBtn, wcEmpty, textSheet, lsGet } from './planui.js?v=8';
 import { renderCal, openEvent, openItem } from './plancal.js?v=9';
 import { renderProjects, openGoal, openProject } from './plangoal.js?v=8';
 import { renderFocus, renderHabits, renderReview, tick, focusTask } from './planlife.js?v=8';
 import { renderWeekly, addWeeklyGoal, editPriorities, addWin, addWaiting, addTaskSheet, editWin, editWaiting } from './wcweek.js?v=7';
-import { renderDaily } from './wcday.js?v=7';
-import { gestures, arm } from './wcgest.js?v=1';
+import { renderDaily } from './wcday.js?v=10';
+import { gestures, arm } from './wcgest.js?v=2';
 
 /* ------------------------------------------------------------------ routes */
 const MAIN = {
@@ -112,8 +112,10 @@ function deptTitle(id) {
 
 /* ------------------------------------------------------------------ header + nav + the view */
 function head() {
+  const td = A.route === 'daily' && A.sub !== 'focus', H = document.documentElement;   // Today wears the horizon (planner.html #wcDawn, wcdawn.js); the other four keep the plain header
+  if ((H.dataset.pl === 'today') !== td) { H.dataset.pl = td ? 'today' : 'page'; $('main').classList.toggle('hs', td); if (window.OlyTheme && window.OlyTheme.paint) window.OlyTheme.paint(); }
   const day = C.validDay(A.day || '') ? A.day : now().day;
-  const d = A.route === 'daily' ? (A.sub === 'focus' ? { title: FOCUSDAY.title, sub: dayHead(day).title === 'Today' ? 'Today · ' + C.dayLong(day) : C.dayLong(day) } : dayHead(day))
+  const d = A.route === 'daily' ? (A.sub === 'focus' ? { title: FOCUSDAY.title, sub: dayHead(day).title === 'Today' ? 'Today · ' + C.dayLong(day) : C.dayLong(day) } : { title: dayHead(day).title, sub: C.dayShort(day) })
     : A.route === 'weekly' ? weekHead(day) : A.route === 'more' && A.sub ? deptTitle(A.sub) : MAIN[A.route];
   $('wcTitle').textContent = d.title; $('wcSub').textContent = d.sub || '';
   const bk = $('wcBack'), toDay = A.route === 'daily' && A.sub === 'focus';
@@ -256,7 +258,7 @@ export { renderSettings };
 
 /* ------------------------------------------------------------------ live data, reminders, boot */
 async function getJSON(path) { try { const r = await fetch(path + '?t=' + Math.floor(Date.now() / 6e5), { cache: 'no-store' }); return r.ok ? await r.json() : null; } catch (e) { return null; } }
-const calm = () => !document.querySelector('#sheet[open]') && !(document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
+const calm = () => !document.querySelector('#sheet[open]') && !($('dwNew') && $('dwNew').value) && !(document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
 function onLive(m) {
   A.M = m; const T = m && m.src && m.src.money; A.paid = T && T.realized && T.realized.state === 'ok' && typeof T.realized.total === 'number' ? T.realized.total : (m && m.money && typeof m.money.paid === 'number' ? m.money.paid : null);
   if (['weekly', 'daily', 'goals'].includes(A.route) && calm()) render();
@@ -289,8 +291,9 @@ function boot() {
   const fab = $('wcAdd'); let anchor = window.scrollY || 0;
   const setAway = (on) => { if (fab.classList.contains('away') !== on) { fab.classList.toggle('away', on); $('wcUndo').classList.toggle('away', on); } anchor = window.scrollY || 0; };
   fab.addEventListener('focus', () => setAway(false));
+  const top = () => document.documentElement.classList.toggle('dw-top', (window.scrollY || 0) < 40); top();   // Today: where Add sits (wcdawn.css)
   addEventListener('scroll', () => {
-    const y = window.scrollY || 0, away = fab.classList.contains('away');
+    top(); const y = window.scrollY || 0, away = fab.classList.contains('away');
     if (y < 40 || y + innerHeight >= document.documentElement.scrollHeight - 160) { if (away) setAway(false); anchor = y; return; }
     if (!away) { if (y - anchor > 48) setAway(true); else if (y < anchor) anchor = y; }
     else if (anchor - y > 24) setAway(false); else if (y > anchor) anchor = y;
@@ -311,6 +314,12 @@ function boot() {
   /* the other departments warm up in the background once the landing page is drawn (they are small; no request leaves this site) */
   setTimeout(() => { mod('wctasks.js'); mod('wcgoals.js'); mod('wcmore.js'); }, 900);
   getJSON('../pc_off.json').then((j) => { A.pcOff = j && Array.isArray(j.days) ? j.days : []; if (A.route === 'daily' && calm()) render(); });
+  /* the agency bot's list with his Approve / Skip taps (read only, 'agency.bot.v1'): what a free hour is offered when his own list has nothing for it (wcdawn.js) */
+  getJSON('agency_bot.json').then((j) => {
+    let D = {}; try { D = (JSON.parse(lsGet('agency.bot.v1') || '{}') || {}).decisions || {}; } catch (e) { /* none yet */ }
+    A.agency = (j && Array.isArray(j.queue) ? j.queue : []).filter((x) => x && !(D[x.id] && D[x.id].s === 'skip')).map((x) => ({ channel: x.channel, stage: x.stage, said: !!D[x.id] }));
+    if (A.agency.length && A.route === 'daily' && calm()) render();
+  });
   getJSON('../nq/news_week.json').then((j) => { A.econ = j; if (['weekly', 'daily'].includes(A.route) && calm()) render(); });
   setInterval(() => { try { tick(); } catch (e) { /* the focus module changed */ } }, 1000);
   setInterval(reminders, 20000);
@@ -318,7 +327,7 @@ function boot() {
   setInterval(() => {
     const T = now();
     if (T.day !== lastDay) { if (A.day === lastDay) A.day = T.day; lastDay = T.day; publishToday(); render(); return; }
-    if (A.route === 'daily' && T.min !== lastMin && calm()) { lastMin = T.min; if (T.min % 5 === 0) render(); }   // the now-marker and Next Up stay true
+    if (A.route === 'daily' && T.min !== lastMin && calm()) { lastMin = T.min; if (T.min % 5 === 0 || (!A.sub && window.scrollY < 500)) render(); }   // every minute while the horizon shows the time   // the now-marker and Next Up stay true
   }, 30000);
   window.PLANNER = { ready: () => true, A, C, go };
 }

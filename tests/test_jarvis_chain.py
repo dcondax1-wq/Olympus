@@ -113,6 +113,7 @@ try:
               fx2["from"].startswith("From: ") and fx2["hidden"] and r6["text"] and "cannot reach" not in r6["text"], {"r": r6, "fx": fx2})
 
         # c. the key card
+        p.evaluate("() => { document.getElementById('setBox').open = true; }")   # 12-25: the brain lives in Settings
         p.click("#bpill")
         check("c. the status line opens the key card (free steps, Test, Save)", p.is_visible("#bcard") and p.is_visible("#btest") and p.is_visible("#bsave")
               and "console.groq.com/keys" in p.inner_text("#bcard"))

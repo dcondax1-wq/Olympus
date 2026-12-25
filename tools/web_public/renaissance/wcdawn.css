@@ -1,0 +1,105 @@
+/* TODAY, the Planner's home screen (h-planner 2026-12-25). The kit is hs.css; this file is only the Planner's: the horizon (wcdawn.js), the slot under
+   it, and the Weekly Command panels (wc.css) without their boxes on this one page. Week, Goals, Later and More keep wc.css as it is:
+   everything here sits under html[data-pl="today"] (planner.html / planner.js set it). */
+html[data-pl="page"] #wcDawn { display: none; }
+html[data-pl="page"] body.pl.wc { --wc-bg: var(--hs-bg); } html[data-pl="page"] body.pl.wc .wc-dnav { background: var(--hs-bg); }   /* the kit's page colour behind the header too: no grey band */
+html[data-pl="today"] { background: var(--hs-bg); }
+html[data-pl="today"] body.pl.wc { background: var(--hs-bg);
+  --wc-bg: var(--hs-bg); --wc-text: var(--hs-ink); --wc-text2: var(--hs-ink2); --wc-hair: var(--hs-line); --wc-fs-min: 13px; }
+html[data-pl="today"][data-scheme="light"] body.pl.wc { --wc-text2: #474F5E; }
+html[data-pl="today"] body.pl.wc .page { position: relative; display: block; padding: 0 0 calc(var(--tab-h) + var(--safe-b) + 96px); }
+
+/* the horizon */
+html[data-pl="today"] .dw { height: clamp(486px, 66svh, 660px); }
+.dw .hs-view > img, .dw .hs-view > video { height: auto; top: auto; bottom: 0; aspect-ratio: 402 / 660; }
+.dw .hs-view > video { transition: opacity .25s linear; }
+html[data-pl="today"] .hs-hero.dw::after { height: 34px; }
+.dw::before { content: ""; position: absolute; inset: 0 0 auto; height: 74%; z-index: -1; pointer-events: none; background: linear-gradient(to bottom, rgba(0, 0, 0, .5) 40%, transparent); }
+.dw-say { position: absolute; left: var(--hs-gut); right: var(--hs-gut); top: calc(var(--safe-t) + 126px); transition: opacity .16s linear; }
+.dw-say.off { opacity: 0; pointer-events: none; }
+.dw .dw-w { display: block; width: 100%; padding: 4px 0; border: 0; background: none; color: #F5F7FB; text-align: left; font: inherit; }
+.dw .dw-w .hs-k { display: block; }
+.dw .dw-w .hs-k .big { color: #fff; font-weight: 600; }
+.dw .dw-w .hs-line { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; padding-bottom: 2px; }
+.dw .dw-w .hs-sub { display: flex; flex-wrap: wrap; gap: 2px 12px; max-width: none; }
+.dw .wh { display: inline-flex; align-items: center; gap: 5px; } .dw .wh svg { width: 16px; height: 16px; }
+.dw .none .hs-sub { max-width: 34ch; }
+.dw-drag { position: absolute; left: 0; right: 0; bottom: calc(100vw * 112 / 402 - 46px); height: 150px; touch-action: pan-y; cursor: ew-resize; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+@media (max-width: 374px) { html[data-pl="today"] .wc .wc-head .wc-sub { display: none; } }
+@media (min-width: 640px) { .dw-drag { bottom: 132px; } }
+.dw .dw-drag:focus-visible { outline-offset: -6px; }
+/* the day before and the day after, past the two ends of the horizon */
+.dw-days { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 0 16px; background: linear-gradient(to bottom, transparent, rgba(0, 0, 0, .42) 34%, rgba(0, 0, 0, .5)); }   /* the lights of the towns stay under the words */
+.wc .dw-days .wc-datebar.named { margin: 0 8px; }
+.wc .dw-days .wc-datebar.named button { min-height: 44px; height: 44px; border: 0; background: none; box-shadow: none; color: #D5DDEC; font-size: 15px; font-weight: 500; }
+.wc .dw-days .wc-datebar .back-now { color: #fff; font-weight: 600; }
+
+/* the header and the five places lie in the sky */
+html[data-pl="today"] .wc .wc-head { position: absolute; z-index: 3; top: calc(var(--safe-t) + 6px); left: var(--hs-gut); right: var(--hs-gut); padding: 0; min-height: 48px; color: #F5F7FB; }
+html[data-pl="today"] .wc .wc-head .wc-ttl { display: flex; align-items: center; gap: 4px; }
+html[data-pl="page"] :is(#dwBack, .dw-name) { display: none; }
+html[data-pl="today"] #wcTitle { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+html[data-pl="today"] .wc .wc-head h1 { font: 600 17px/1.2 var(--hs-font); letter-spacing: -.01em; color: #F5F7FB; }
+html[data-pl="today"] .wc .wc-head .hs-back { color: #F5F7FB; }
+html[data-pl="today"] .wc .wc-head .wc-sub { margin: 0 0 0 6px; font-size: 15px; line-height: 1.2; color: #C9D1DE; white-space: nowrap; }
+html[data-pl="today"] .wc .wc-head .wc-acts button { color: #F5F7FB; }
+html[data-pl="today"] .wc .wc-head .wc-acts button:active { background: rgba(255, 255, 255, .14); }
+html[data-pl="today"] body.pl.wc .wc-head { --thm-ink: #F5F7FB; }
+html[data-pl="today"] .wc .wc-dnav { position: absolute; z-index: 3; top: calc(var(--safe-t) + 60px); left: 0; right: 0; margin: 0; padding: 0 12px; background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html[data-pl="today"] .wc .wc-dnav a { min-height: 44px; color: #C9D1DE; font-size: 15px; font-weight: 500; }
+html[data-pl="today"] .wc .wc-dnav a svg { display: none; }
+html[data-pl="today"] .wc .wc-dnav a[aria-current="page"] { color: #fff; font-weight: 600; }
+html[data-pl="today"] .wc .wc-dnav a:active { background: rgba(255, 255, 255, .1); }
+html[data-pl="today"] .wc .wc-dnav-ind { border-radius: 22px; background: rgba(214, 228, 255, .18); box-shadow: none; }
+
+/* the one next thing */
+.hs .hs-next.dw-slot { margin: 14px var(--hs-gut) 0; padding: 14px 14px 14px 18px; }
+.dw-slot p { margin: 0; } .dw-slot button { font-family: inherit; }
+.dw-slot.hs-next:active { transform: none; }
+.dw-main { display: block; padding: 0; min-height: 44px; border: 0; background: none; color: inherit; text-align: left; }
+.dw-main b, .dw-slot p b { overflow-wrap: anywhere; }
+.dw-go { min-width: 76px; min-height: 48px; padding: 0 18px; border: 0; border-radius: 24px; background: var(--hs-on-acc); color: #fff; font: 600 16px/1 var(--hs-font); transition: transform .16s var(--hs-ease); }
+html[data-scheme="light"] .dw-go { background: #fff; color: #1E3F9E; }
+.dw-go:active, .dw-fit button:active { transform: scale(.96); }
+.hs .dw-slot :focus-visible { outline-color: currentColor; }
+.dw-x { width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 22px; background: none; color: inherit; } .dw-x svg { width: 20px; height: 20px; }
+.dw-slot > .dw-two { display: flex; align-items: center; margin: 0; } .dw-slot[data-tone="calm"] .hs-btn { background: var(--hs-ink); color: var(--hs-bg); }
+.dw-slot form { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin: 0; }
+html[data-pl="today"] body.pl.wc .dw-slot input { width: 100%; height: 48px; padding: 0 16px; border: 1.5px solid rgba(10, 20, 48, .55); border-radius: 24px; background: #fff; color: #0A0C11; font: 400 17px/1 var(--hs-font); }
+.dw-slot input::placeholder { color: #5A6374; opacity: 1; }
+.dw-fit { grid-column: 1 / -1; display: flex; gap: 8px; overflow-x: auto; margin: 0 -14px 0 -18px; padding: 0 14px 0 18px; scrollbar-width: none; } .dw-fit::-webkit-scrollbar { display: none; }
+.dw-fit button { flex: none; display: inline-flex; align-items: center; gap: 8px; max-width: 250px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 22px; background: rgba(10, 20, 48, .12); color: inherit; font: 500 15px/1.2 var(--hs-font); }
+html[data-scheme="light"] .dw-fit button { background: rgba(255, 255, 255, .17); }
+.hs .dw-fit button span { margin: 0; font: inherit; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .dw-fit small { flex: none; font-size: 14px; }
+
+/* the sections: Weekly Command panels without the boxes */
+html[data-pl="today"] #view { display: block; }
+html[data-pl="today"] #view > .wc-panel { margin: 0; padding: 34px var(--hs-gut) 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+html[data-pl="today"] #view .wc-ph { margin-bottom: 8px; } html[data-pl="today"] #view .wc-ph > .wc-ico { display: none; }
+html[data-pl="today"] #view .wc-ph h3 { font: 600 22px/1.2 var(--hs-disp); letter-spacing: -.02em; }
+html[data-pl="today"] #view .wc-empty { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 14px; margin: 0; padding: 0; text-align: left; border: 0; background: none; }
+html[data-pl="today"] #view .wc-empty p { margin: 0; max-width: none; text-align: left; color: var(--hs-ink2); }
+/* buttons: filled, no outline, the kit's .hs-btn */
+html[data-pl="today"] body.pl.wc #view :is(.wc-btn, .wc-empty .wc-btn) { min-height: 44px; padding: 0 18px; border: 0; border-radius: 24px; background: var(--hs-fill2); color: var(--hs-ink); box-shadow: none; font: 600 15px/1 var(--hs-font); }
+html[data-pl="today"] body.pl.wc #view .wc-btn svg { color: inherit; stroke: currentColor; }
+/* the focus is the first line of Top 3 */
+.dw-focus + .wc-list, .dw-focus + .wc-empty { margin-top: 0; }
+html[data-pl="today"] #view .dw-focus + .wc-empty { margin-top: 12px; }
+.dw-f { display: block; width: 100%; min-height: 56px; padding: 4px 0 12px; border: 0; background: none; color: inherit; text-align: left; font: inherit; }
+.dw-f .k { display: block; font: 400 14px/1.4 var(--hs-font); color: var(--hs-ink2); }
+html[data-pl="today"] body.pl.wc .dw-f .wc-focus { display: block; margin: 2px 0 0; padding: 0; border: 0; background: none; font: 600 20px/1.25 var(--hs-disp); letter-spacing: -.018em; color: var(--hs-ink); overflow-wrap: anywhere; }
+html[data-pl="today"] body.pl.wc .dw-focus .wc-sug { margin: 0 0 10px; padding: 0 0 14px; border: 0; border-radius: 0; background: none; }
+/* an empty day: one line */
+.dw-open { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 52px; padding: 0; border: 0; background: none; color: var(--hs-ink); text-align: left; font: 400 15px/1.3 var(--hs-font); }
+.dw-open b { margin-right: auto; font: 500 17px/1.3 var(--hs-font); } .dw-open span { color: var(--hs-ink2); } .dw-open svg { width: 18px; height: 18px; color: var(--hs-ink3); }
+/* the end of the page: one quiet line */
+html[data-pl="today"] body.pl.wc .dw-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; margin: 28px var(--hs-gut) 0; }
+html[data-pl="today"] body.pl.wc .dw-foot :is(#wcSaved, .bl-pill) { margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--hs-ink2); font: 400 14px/1.4 var(--hs-font); letter-spacing: 0; text-align: left; justify-content: flex-start; }
+html[data-pl="today"] body.pl.wc .dw-foot #wcSaved svg { display: none; } html[data-pl="today"] .dw-foot .bl-w { font-weight: 500; }
+html[data-pl="today"] body.pl.wc .wc-fab { background: var(--hs-fill2); color: var(--hs-ink); border: 0; box-shadow: 0 0 0 1px var(--hs-line), 0 10px 26px -8px rgba(0, 0, 0, .55); }
+html[data-pl="today"] .wc-fab { width: 56px; height: 56px; padding: 0; justify-content: center; border-radius: 28px; } html[data-pl="today"] .wc-fab span { display: none; }
+/* at the top of the page Add sits in the sky beside Search, so it covers nothing he wants to tap; scrolled, it is back under his thumb */
+html[data-pl="today"].dw-top body.pl.wc .wc-fab { position: absolute; z-index: 4; top: calc(var(--safe-t) + 8px); bottom: auto; min-height: 0; padding: 0; right: calc(max(0px, (100vw - 640px) / 2) + 108px); width: 44px; min-width: 44px; height: 44px; background: none; box-shadow: none; color: #F5F7FB; transition: none; }
+html[data-pl="today"] .wc-undo { right: calc(var(--wc-s4) + env(safe-area-inset-right, 0px) + 68px); bottom: calc(var(--tab-h) + var(--safe-b) + var(--wc-s4) + 2px); } html[data-pl="today"] .wc-undo.away { transform: translateX(68px); }
+html.dw-on .wc-fab, html.dw-on .wc-undo { opacity: 0; pointer-events: none; }
+html[data-pl="today"].dw-top .wc-undo { right: calc(var(--wc-s4) + env(safe-area-inset-right, 0px)); }

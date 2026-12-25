@@ -5,7 +5,7 @@
  *   headOf(W, night, M) -> { line, sub } | null      the one sentence over the rings (null = the live greeting stays)
  *   questionsOf(W, night, asked) -> [{ q, why }]     three, the most pressing first; one he already asked makes room for the next
  * He is never told to arm, start the bot, change a size or place an order: every line goes through now.js safe(). Test: tests/test_jarvis_brief.mjs. */
-import { safe, dayName } from '../jarvis/now.js?v=1';
+import { safe, dayName, needs } from '../jarvis/now.js?v=1';
 export const WPS = 2.75, LIMIT = 56;                                   // words a second at JARVIS's pace; 56 words = 20 seconds
 const arr = (x) => (Array.isArray(x) ? x : []), num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 const usd = (v) => (num(v) == null ? '' : '$' + Math.round(Math.abs(v)).toLocaleString('en-US'));
@@ -25,7 +25,8 @@ const atlas = (W) => arr(W && W.rows).find((r) => r.key === 'atlas') || null;
 export function nextHis(W, night) {
   const w = arr(W && W.week).find((x) => !x.auto && x.date >= W.today); if (!w) return null;
   const day = dayName(w.date), d = arr(night && night.dates).find((x) => x.day === day);
-  return { date: w.date, day, t: d ? d.t : '', keep: /7 days|keep-alive/i.test(`${w.what} ${w.why}`) };
+  const c = arr(W.clock)[0], cut = (/\bbefore (\d{1,2}:\d\d [AP]M ET)/.exec(String(w.what)) || [])[1];
+  return { date: w.date, day, t: d ? d.t : '', clock: c && c.date === w.date ? c : null, by: cut || '', keep: /7 days|keep-alive/i.test(`${w.what} ${w.why}`) };
 }
 
 export function briefOf(W, night, M, tasks) {
@@ -37,7 +38,8 @@ export function briefOf(W, night, M, tasks) {
   } else if (W.isOff || W.paused) add('Right now', `${W.isOff ? 'The bots are off, by your choice.' : ''}${W.paused ? ` Trading is paused until ${W.pause.label}.` : ''}`);
   else if (night && night.asOf) add('Right now', `The PC is quiet. Its last report is from ${night.asOf}.`);
   const n = nextHis(W, night), a = atlas(W), t = tight(W), tk = arr(tasks).filter(Boolean);
-  if (n && n.t) add(n.date === W.today ? 'Today' : 'Next for you', `${n.date === W.today ? '' : n.day + ', '}${n.date === W.today ? n.t : n.t.charAt(0).toLowerCase() + n.t.slice(1)}.`.replace(/\.\.$/, '.'));
+  if (n && n.clock) add(n.date === W.today ? 'Today' : 'Next for you', `${needs(n.clock)} Needs the bot on${n.by ? ` before ${n.by}` : ''}.`);
+  else if (n && n.t) add(n.date === W.today ? 'Today' : 'Next for you', `${n.date === W.today ? '' : n.day + ', '}${n.date === W.today ? n.t : n.t.charAt(0).toLowerCase() + n.t.slice(1)}.`.replace(/\.\.$/, '.'));
   if (a && num(a.go) != null) add('First payout', a.go > 0 ? `ATLAS is ${usd(a.go)} away from it.` : 'ATLAS is there: you can ask for it now.', a.go > 0 ? `ATLAS is ${usd(a.go)} away from its first payout.` : '');
   if (t) add('Tightest account', `${t.name}: ${usd(t.room)} of room left.`);
   if (tk.length) add('Your planner', `${tk.length === 1 ? 'One thing' : tk.length + ' things'} today: ${cut(tk.slice(0, 2).join(', '), 60)}.`);
@@ -51,17 +53,17 @@ export function headOf(W, night, M) {
   const n = nextHis(W, night), sub = [W.paused ? `Trading is paused until ${W.pause.label}.` : '', W.isOff ? 'The bots are off, by your choice.' : ''].filter(Boolean).join(' ');
   if (!n) return arr(W.week).length ? { line: 'Nothing is due this week.', sub } : null;
   const d = gap(W.today, n.date);
-  if (d === 0) return { line: n.keep ? 'Today keeps your accounts alive.' : 'One thing is due today.', sub: safe(n.t ? n.t + '.' : sub) };
-  return { line: `Nothing is due until ${d === 1 ? 'tomorrow' : d < 7 ? DAYS[n.day.slice(0, 3)] : n.day}.`, sub };
+  if (d === 0) return { line: n.keep ? 'Today keeps your accounts alive.' : 'One thing is due today.', sub: n.clock ? `${needs(n.clock)} Needs the bot on${n.by ? ` before ${n.by}` : ''}.` : safe(n.t ? n.t + '.' : sub) };
+  return { line: `Nothing is due until ${d === 1 ? 'tomorrow' : d < 7 ? DAYS[n.day.slice(0, 3)] : n.day}.`, sub: n.clock ? `Then ${needs(n.clock).replace(/ by .*/, '')}.${W.paused ? ` Trading is paused until ${W.pause.label}.` : ''}` : sub };
 }
 
 export function questionsOf(W, night, asked) {
   const Q = [], add = (w, q, why) => { if (why) Q.push({ w, q, why: safe(why) }); }, done = arr(asked).map((x) => String(x).toLowerCase());
   if (W) {
     const n = nextHis(W, night), t = tight(W), a = atlas(W), e = arr(W.news).find((x) => x.date >= W.today), dc = night && night.dec;
-    if (n && n.keep) { const d = gap(W.today, n.date); add(d <= 1 ? 100 : d <= 4 ? 80 : 40, 'When is the next keep-alive?', `${d === 0 ? 'Today' : d === 1 ? 'Tomorrow' : n.day} is the last day for some of them`); }
+    if (n && n.keep) { const d = gap(W.today, n.date); add(d <= 1 ? 100 : d <= 4 ? 80 : 40, n.clock ? `Which accounts need a trade by ${d === 0 ? 'today' : d < 7 ? DAYS[n.day.slice(0, 3)] : n.day}?` : 'When is the next keep-alive?', n.clock ? `${n.clock.names.length} of ${W.rows.length}, ${n.by ? `before ${n.by}` : n.day}` : `${d === 0 ? 'Today' : d === 1 ? 'Tomorrow' : n.day} is the last day for some of them`); }
     if (t) { const f = t.room / t.max; add(f < 0.15 ? 95 : f < 0.35 ? 70 : 25, `Is ${t.name} in danger?`, `${usd(t.room)} of its ${usd(t.max)} room is left`); }
-    if (dc && dc.q) add(60, 'What is waiting on me?', cut(dc.q, 46));
+    if (dc && dc.q) add(60, 'What is waiting on me?', dc.n > 1 ? `${dc.n} yes-or-no decisions` : 'One yes-or-no decision');
     if (W.paused) add(50, 'When does trading come back?', `Paused until ${W.pause.label}`);
     if (e && gap(W.today, e.date) <= 1) add(75, "What's on this week?", `${news(e.title)}, ${e.date === W.today ? 'today' : 'tomorrow'}, ${hm(e.time)}`);
     if (a && num(a.go) != null) add(a.go <= 0 ? 98 : a.go < 300 ? 72 : 45, 'How close is ATLAS to payout?', a.go > 0 ? `${usd(a.go)} to go` : 'It is there');

@@ -51,7 +51,7 @@ $('ansX').addEventListener('click', () => { if (window.JPAGE) window.JPAGE.hush(
 /* ------------------------------------------------------------------ Brief me */
 let run = 0, talk = null, tick = 0;
 const btn = $('brief');
-function face(on, line, of) { btn.setAttribute('aria-pressed', on ? 'true' : 'false'); $('briefb').textContent = on ? 'Stop' : 'Brief me'; $('briefs').textContent = on ? (of ? `Line ${line} of ${of}` : 'Reading your files') : 'Your day in 20 seconds, out loud'; }
+function face(on, line, of) { btn.setAttribute('aria-pressed', on ? 'true' : 'false'); $('briefb').textContent = on ? 'Stop' : 'Brief me'; $('briefs').textContent = on ? (of ? `Line ${line} of ${of}` : 'Reading your files') : '20 seconds'; }
 function caption(l, i, n) {
   $('jsay').hidden = true; $('jcap').hidden = false; mode(); $('capk').textContent = l.k; const t = $('capt'); t.textContent = ''; t.dataset.long = l.cap.length > 62 ? '1' : '0';
   const ws = l.cap.split(' ').map((w, k) => { const s = document.createElement('span'); s.textContent = w; if (k) t.append(' '); t.append(s); return s; });

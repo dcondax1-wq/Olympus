@@ -10,6 +10,9 @@ c. THUMB (real touch events): the grip drags a block to a new time; hold + drag 
    moves on this day only.
 d. UNDO: on screen whenever there is something to take back (also scrolled down), survives a reload, brings back exactly the first state;
    Redo works; a row another page wrote meanwhile (JARVIS, Home) is never wiped by it.
+f. THE HORIZON (wcdawn.js, h-planner 2026-12-25): x -> minute -> x agree; the day film is wound to the time it is now; the sun, his blocks and
+   the next free block; Book it = one block and nothing else touched; drag + let go = that hour, typed or tapped; the past plans nothing; a
+   stroke up scrolls; the keys work; late at night it offers tomorrow; Undo brings back exactly the first save.
 e. 0 console errors, taps >= 44 px, no sideways scroll, in the dark and the light theme; three things at once stay readable.
 """
 from __future__ import annotations
@@ -64,7 +67,7 @@ class Phone:
 
     def open(self):
         self.p.goto(self.origin + "/renaissance/planner.html?nointro=1#daily")
-        self.p.wait_for_selector(".wc-rb")
+        self.p.wait_for_selector("#wcSched")
         self.p.wait_for_timeout(900)
 
     def data(self):
@@ -96,10 +99,128 @@ class Phone:
         self.p.wait_for_timeout(120)
 
 
+def horizon(br, origin):
+    f = Phone(br, origin, SAVE)
+    p = f.p
+    st = "async () => { const D = await import(new URL(document.querySelector('script[src^=\"planner.js\"]') ? (await (await fetch('wcday.js')).text()).match(/wcdawn\\.js\\?v=\\d+/)[0] : '', location.href).href); return D; }"
+    r = p.evaluate("async () => { const D = await (" + st + """)(); let err = 0; for (const w of [320, 402, 640]) for (let m = 0; m < 1440; m += 5) err = Math.max(err, Math.abs(D.minuteAt(D.edge(m, w, 500)[0], w) - m));
+      const S = D.dawnState; return { err, in: D.edge(0, 402, 500)[0] > 14 && D.edge(1439, 402, 500)[0] < 388, sun: S.sun, rows: S.rows.length }; }""")
+    check("f. the horizon: a point on it reads back its own minute at 3 widths, all 24 hours fit on the screen, his 5 blocks are on it", r["err"] < 0.1 and r["in"] and r["rows"] == 5, r)
+    p.wait_for_timeout(1800)
+    r = p.evaluate("async () => { const S = (await (" + st + ")()).dawnState; return { sun: S.sun, t: S.vid ? S.vid.currentTime : -1, still: S.still.dataset.n }; }")
+    check("f. the sun stands at now (10:42): the day film is wound there, or the 11 o'clock still shows", abs(r["sun"] - 642) < 8 and (abs(r["t"] - 86.5 / 30) < 0.05 or r["still"] == "11"), r)
+    check("f. the next free block names the time and the most pressing task that fits", "Old invoice" in p.inner_text("#wcSlot") and "10:45 AM" in p.inner_text("#wcSlot"), p.inner_text("#wcSlot"))
+    check("f. all that wrote nothing", f.data() == {"t": TASKS, "s": STATE})
+    p.click("#wcSlot .dw-go")
+    p.wait_for_timeout(250)
+    d = f.data()
+    check("f. Book it: that task gets the block, no other field of any row changes", f.task("t5")["block"] == {"day": DAY, "start": "10:45", "end": "11:15"} and not [x for x in lost(TASKS, d["t"]) if x != "t5.block"]
+          and not lost(STATE["events"], d["s"]["events"]), [f.task("t5"), lost(TASKS, d["t"])])
+    q = p.evaluate("() => { const r = document.getElementById('dwDrag').getBoundingClientRect(); return [r.left, r.top + r.height * .6, r.width]; }")
+    x = lambda m: p.evaluate("async (a) => { const D = await (" + st + ")(); return D.edge(a[0], a[1], 500)[0]; }", [m, q[2]]) + q[0]  # noqa: E731
+    f.stroke((x(700), q[1]), (x(1155), q[1] + 6))
+    check("f. drag to 7:15 PM and let go: that hour is open to plan, still nothing written", "7:00" in p.inner_text("#wcSlot") and p.is_visible("#dwNew") and f.data()["t"] == d["t"], p.inner_text("#wcSlot"))
+    p.fill("#dwNew", "Edit the reel !2")
+    p.keyboard.press("Enter")
+    p.wait_for_timeout(250)
+    t = f.data()["t"][-1]
+    check("f. typed there: a task on this day at 7 PM, an hour long, the old rows as they were", (t["text"], t["due"], t["time"], t["est"], t["prio"]) == ("Edit the reel", DAY, "19:00", 60, 2) and not lost(d["t"], f.data()["t"]), t)
+    f.stroke((x(700), q[1]), (x(750), q[1]))
+    check("f. let go on a taken hour: it says what is there and opens it", "Lunch" in p.inner_text("#wcSlot") and p.is_visible("#wcSlot >> text=Open"))
+    n = f.data()
+    f.stroke((x(700), q[1]), (x(200), q[1]))
+    check("f. let go on a time that has passed: nothing opens, nothing is written", not p.query_selector("#dwNew") and f.data() == n)
+    f.stroke((x(1000), q[1]), (x(1000), q[1] - 160))
+    check("f. a stroke up over the horizon scrolls the page and picks nothing", p.evaluate("scrollY") > 60 and not p.query_selector("#dwNew") and f.data() == n, p.evaluate("scrollY"))
+    p.evaluate("() => { scrollTo(0, 0); document.getElementById('dwDrag').focus(); }")
+    for _ in range(3):
+        p.keyboard.press("ArrowRight")
+    check("f. the arrow keys walk the hours and say them", "PM" in (p.get_attribute("#dwDrag", "aria-valuetext") or "") or "AM" in (p.get_attribute("#dwDrag", "aria-valuetext") or ""), p.get_attribute("#dwDrag", "aria-valuetext"))
+    p.keyboard.press("Escape")
+    k = 0
+    while p.is_visible("#wcUndo") and k < 9:
+        f.undo()
+        k += 1
+    d = f.data()
+    check("f. Undo takes both changes back: the first save is there again", k == 2 and not lost(TASKS, d["t"]) and len(d["t"]) == len(TASKS) and not lost(STATE["events"], d["s"]["events"]), k)
+    check("f. 0 console errors, taps >= 44 px, no sideways scroll", not f.errs and not AK.taps(p) and AK.no_sideways(p), [f.errs[:3], AK.taps(p)[:4]])
+    f.ctx.close()
+    f = Phone(br, origin, SAVE, theme="light", at="2026-12-24T22:30:00-05:00")
+    p = f.p
+    txt = p.inner_text("#wcSlot")
+    p.click("#wcSlot .dw-go")
+    p.wait_for_timeout(250)
+    t5 = f.task("t5")
+    check("f. late at night it offers tomorrow, and the task goes there whole (due and block)", "tomorrow" in txt and t5["block"]["day"] == t5["due"] == "2026-12-25" and not f.errs, [txt, t5])
+    f.ctx.close()
+
+
+def empty_day(br, origin):
+    """nothing planned: one line instead of blank hours, and the free block offers a real thing (the agency bot's call list), never an invented one"""
+    f = Phone(br, origin, {})
+    p = f.p
+    p.wait_for_timeout(800)
+    check("f. an empty day is one line, no ribbon; the ribbon opens on a tap", "Free until 10 PM" in p.inner_text("#wcSched") and not p.query_selector(".wc-rb"), p.inner_text("#wcSched"))
+    Q = p.evaluate("async () => { try { return (await (await fetch('agency_bot.json')).json()).queue.map((x) => [x.channel, x.stage]); } catch (e) { return []; } }")
+    calls, drafts = min(10, sum(x[0] == "call" for x in Q)), sum(x[1] == "drafted" for x in Q)
+    want = lambda open_: f"Do: Call {calls} agency leads, 1 h" if open_ and calls >= 3 else f"Do: Approve {drafts} agency drafts, 30 min" if drafts >= 3 else "What goes there"  # noqa: E731
+    txt = p.inner_text("#wcSlot")
+    check("f. a Thursday 10:42 with nothing of his own to do: the calls that really wait on the agency list, else its drafts, else what goes there", want(True) in txt, [calls, drafts, txt])
+    if calls >= 3:
+        p.click("#wcSlot .dw-go")
+        p.wait_for_timeout(250)
+        T = f.data()["t"]
+        check("f. Book it: one task, today at 10:45, an hour; not offered twice; Undo takes it back", len(T) == 1 and (T[0]["due"], T[0]["time"], T[0]["est"]) == (DAY, "10:45", 60) and "agency leads" not in p.inner_text("#wcSlot"), T)
+        f.undo()
+        check("f. after Undo nothing is saved", f.data()["t"] == [], f.data()["t"])
+    r = p.evaluate("async () => { const D = await import(new URL((await (await fetch('wcday.js')).text()).match(/wcdawn\\.js\\?v=\\d+/)[0], location.href).href), o = (d, h, l = 60) => D.shopsOpen(d, h * 60, l); return ["
+                   "[o('2026-12-29', 10), o('2026-12-24', 9), o('2026-12-28', 16), o('2026-07-06', 10), o('2026-11-19', 10), o('2027-01-04', 10)], "
+                   "[o('2026-12-25', 10), o('2026-12-26', 10), o('2026-12-27', 10), o('2026-12-29', 8.5), o('2026-12-29', 16.5), o('2026-07-03', 10), o('2027-07-05', 10), o('2027-12-31', 10), o('2027-01-01', 10), o('2027-01-18', 10), o('2027-02-15', 10), o('2027-05-31', 10), o('2026-09-07', 10), o('2026-10-12', 10), o('2026-11-26', 10), o('2026-11-27', 10)]]; }")
+    check("f. calls only while shops are open: working days 9 AM - 5 PM New York, never a weekend, a US holiday or the day it is kept on", all(r[0]) and not any(r[1]), r)
+    p.click("#wcSched .dw-open")
+    p.wait_for_timeout(250)
+    check("f. a tap shows the hours, free time to tap", p.query_selector(".wc-rb .rb-free button") is not None and not f.errs and not AK.taps(p), [f.errs[:3], AK.taps(p)[:4]])
+    f.ctx.close()
+    for name, at, open_ in (("Christmas Day", "2026-12-25T10:00:00-05:00", False), ("a Saturday", "2026-12-26T10:00:00-05:00", False), ("a Tuesday 10 AM", "2026-12-29T10:00:00-05:00", True)):
+        f = Phone(br, origin, {}, at=at)
+        f.p.wait_for_timeout(600)
+        txt = f.p.inner_text("#wcSlot")
+        check(f"f. {name}: " + ("calls" if open_ else "no calls, the desk half of the work"), want(open_) in txt and not f.errs, [txt, f.errs[:2]])
+        f.ctx.close()
+
+
+def sky(br, origin):
+    """the words over the picture, against the real pixels behind them (the brightest 5 % of each box), at five times of the day"""
+    import io
+    from PIL import Image
+    lin = lambda v: v / 12.92 if v <= .03928 else ((v + .055) / 1.055) ** 2.4  # noqa: E731
+    lum = lambda c: sum(k * lin(v / 255) for k, v in zip((.2126, .7152, .0722), c[:3]))  # noqa: E731
+    bad, n = [], 0
+    for hm in ("00:30", "06:50", "11:59", "17:30", "19:10"):
+        f = Phone(br, origin, SAVE, at=f"2026-12-24T{hm}:00-05:00")
+        f.p.wait_for_timeout(1500)
+        R = f.p.evaluate("""() => { const out = []; for (const e of document.querySelectorAll('.wc-head h1, .wc-sub, .wc-dnav a span, #dwSay .hs-k, #dwSay .hs-line, #dwSay .hs-sub, #dwDays button')) {
+          const r = document.createRange(); r.selectNodeContents(e); const q = r.getBoundingClientRect(); if (q.width > 1) out.push([e.textContent.trim().slice(0, 20), q.x, q.y, q.width, q.height, getComputedStyle(e).color.match(/[\\d.]+/g).map(Number)]); }
+          const w = innerWidth, y = document.getElementById('wcDawn').getBoundingClientRect().bottom - 112 * w / 402; out.push(['the hours', 20, y + 24, w - 40, 14, [195, 206, 226]]);
+          document.querySelectorAll('.wc-head, .wc-dnav, #dwSay, #dwDays, #dwView canvas').forEach((e) => { e.style.visibility = 'hidden'; e.querySelectorAll('*').forEach((k) => { k.style.visibility = 'hidden'; }); }); return out; }""")
+        im = Image.open(io.BytesIO(f.p.screenshot())).convert("RGB")
+        for name, x, y, w, hh, col in R:
+            px = sorted(lum(c) for c in im.crop((int(x), int(y), int(x + w), int(y + hh))).get_flattened_data())
+            c = (lum(col) + .05) / (px[int(len(px) * .95)] + .05)
+            n += 1
+            if c < 4.5:
+                bad.append((hm, name, round(c, 2)))
+        f.ctx.close()
+    check(f"f. every word over the picture >= 4.5:1 against the pixels really behind it, at 5 times of the day ({n} measured)", n > 50 and not bad, bad[:8])
+
+
 def browser():
     srv, origin = AK.serve()
     try:
         with AK.browser() as br:
+            horizon(br, origin)
+            empty_day(br, origin)
+            sky(br, origin)
             f = Phone(br, origin, SAVE)
             p = f.p
             # a

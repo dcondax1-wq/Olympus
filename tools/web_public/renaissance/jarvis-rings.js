@@ -56,14 +56,22 @@ export function mountRings(host, opts) {
   const H = { frames: 0, motion: reduced() ? 'off' : 'on', state: 'idle', level: 0, data: null, gl: false, src: '', setState, setLevel, setData, hear, word: say, setSmall, destroy };
   let G = null; try { G = glOf(cv); } catch (e) { G = null; } H.gl = !!G;
   const mix = { hs: 0, th: 0 }, out = [9, 9, 9, 9], inn = [9, 9, 9, 9];
-  let small = 0, zoom = 1, raf = 0, last = 0, T = 0, spin = 0, amp = 0, on = true, dead = false, seen = 0, lastWord = 0, rest = 0, fit = true, slow = 0, scale = 1, vid = null, tex = false, fresh = false, io = null, ro = null, mo = null;
+  let small = 0, zoom = 0, raf = 0, last = 0, T = 0, spin = 0, amp = 0, on = true, dead = false, seen = 0, lastWord = 0, rest = 0, fit = true, slow = 0, scale = 1, vid = null, tex = false, fresh = false, io = null, ro = null, mo = null;
   const held = () => D.hidden || root.classList.contains('oly-intro-on') || root.classList.contains('forge-on');
   const active = () => H.state !== 'idle' || out.some((x) => x < 1) || inn.some((x) => x < 1) || amp > 0.03 || Math.abs(zoom - goal()) > 0.002;
-  const goal = () => (small ? 0.72 : 1);                             // an answer is on the page: the rings step back, still whole, still alive
+  const goal = () => (small ? 0.72 : home);                          // an answer is on the page: the rings step back, still whole, still alive
+  let home = 0.92, mid = 0;                                          // home = how big, mid = where the core sits (px): the whole outer ring between the top line and the words
+  const TOP = 50, SAY = 186, CORE = 0.452, RING = 0.816;            // px kept for the top line and for the words; the core's place and the outer ring's width in the picture
+  /** the rings' place for this screen, for the canvas (home, mid), the still under it, and the film's end (css: .hs-view under html.oly-intro-on) */
+  function place(w, h) {
+    const iw = Math.max(w, h * PW / PH), ih = iw * PH / PW, room = h - TOP - SAY; home = clamp(room / (RING * iw), 0.6, 0.96); mid = TOP + room / 2;
+    const st = view.style, d = RING * iw * home; st.setProperty('--jr-s', home.toFixed(4)); st.setProperty('--jr-y', (mid - (CORE * ih - (ih - h) * 0.3) * home).toFixed(1) + 'px');
+    st.setProperty('--jr-core', mid.toFixed(1) + 'px'); st.setProperty('--jr-fs', (0.95 * Math.min(w, innerHeight * 402 / 874) / d).toFixed(4)); st.setProperty('--jr-fy', (innerHeight / 2 - mid).toFixed(1) + 'px');
+  }
 
   function size() {
-    const b = view.getBoundingClientRect(), k = Math.min(3, window.devicePixelRatio || 1) * scale, W = Math.max(64, Math.round(Math.min(1206, b.width * k))), Q = Math.max(64, Math.round(W * b.height / Math.max(1, b.width)));
-    if (cv.width !== W || cv.height !== Q) { cv.width = W; cv.height = Q; } fit = false;
+    const b = { width: view.offsetWidth, height: view.offsetHeight }, k = Math.min(3, window.devicePixelRatio || 1) * scale, W = Math.max(64, Math.round(Math.min(1206, b.width * k))), Q = Math.max(64, Math.round(W * b.height / Math.max(1, b.width)));
+    if (cv.width !== W || cv.height !== Q) { cv.width = W; cv.height = Q; } place(b.width, b.height); if (!zoom) zoom = goal(); fit = false;
   }
   function upload(src) { try { G.g.texImage2D(G.g.TEXTURE_2D, 0, G.g.RGB, G.g.RGB, G.g.UNSIGNED_BYTE, src); tex = true; return true; } catch (e) { return false; } }
   function paint(now) {
@@ -81,7 +89,7 @@ export function mountRings(host, opts) {
     if (vid && fresh && vid.readyState >= 2) { fresh = !vid.requestVideoFrameCallback; if (!upload(vid)) { noVideo(); return; } }
     if (!tex) return;
     const { g, U } = G, sr = cv.width / cv.height, pr = PW / PH; let w = 1, h = 1; if (sr > pr) h = pr / sr; else w = sr / pr;
-    g.viewport(0, 0, cv.width, cv.height); const top = (1 - h) * 0.3 * zoom; g.uniform4f(U.c, 0.5 - w / zoom / 2, top + h / zoom, w / zoom, -h / zoom); g.uniform1f(U.zm, Math.min(1, (1 - zoom) * 8));
+    g.viewport(0, 0, cv.width, cv.height); const ih = Math.max(view.offsetWidth * PH / PW, view.offsetHeight), m = clamp((home - zoom) / Math.max(0.01, home - 0.72), 0, 1), up = CORE - mid / (ih * zoom), top = home > 0.725 ? up + ((1 - h) * 0.216 - up) * m : small ? (1 - h) * 0.216 : up; g.uniform4f(U.c, 0.5 - w / zoom / 2, top + h / zoom, w / zoom, -h / zoom); g.uniform1f(U.zm, Math.min(1, (1 - zoom) * 40));
     g.uniform1f(U.rest, (rest ? 0.34 : 0.46) + (move ? 0.07 * Math.sin(T * 1.15) : 0)); g.uniform1f(U.amp, amp); g.uniform1f(U.hs, mix.hs); g.uniform1f(U.th, mix.th); g.uniform1f(U.spin, spin); g.uniform1f(U.sd, (H.frames % 61) * 1.7);
     g.uniform4f(U.ro, out[0], out[1], out[2], out[3]); g.uniform4f(U.ri, inn[0], inn[1], inn[2], inn[3]); g.drawArrays(g.TRIANGLES, 0, 3); cv.style.opacity = '1';
   }
@@ -136,7 +144,7 @@ export function mountRings(host, opts) {
   try { ro = new ResizeObserver(() => { fit = true; redraw(); }); ro.observe(view); } catch (e) { /* fixed size */ }
   try { mo = new MutationObserver(kick); mo.observe(root, { attributes: true, attributeFilter: ['class'] }); } catch (e) { /* stays */ }
   try { matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', () => { H.motion = reduced() ? 'off' : 'on'; host.dataset.motion = H.motion; redraw(); }); } catch (e) { /* old Safari */ }
-  host.dataset.motion = H.motion; host.dataset.gl = G ? '1' : '0'; setState('idle');
+  size(); host.dataset.motion = H.motion; host.dataset.gl = G ? '1' : '0'; setState('idle');
   setData(dataOf(window.REN && window.REN.last ? window.REN.last.m : null));
   if (G) { if (H.motion === 'on') { video(); drive(); setTimeout(() => { if (!dead && vid && !tex && !held()) noVideo(); }, 6000); } else noVideo(); }
   return H;
