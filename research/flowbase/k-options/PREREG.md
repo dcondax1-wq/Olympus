@@ -47,3 +47,7 @@ Charm and vanna by the hour, 0DTE gamma by strike, call / put walls, buyback win
 (or, for buybacks, about 20 windows in five years). Literature only.
 
 Re-run: `python -X utf8 research/flowbase/k-options/run.py` (`--smoke`: no placebos, 300 shuffles).
+
+## Addendum A (2026-12-25, written AFTER the main run, before its own run; +2 looks = 36)
+Q4 came closest (slope p 0.07; R4 net > 0 in every period, fails on ES). Two controls, post-hoc and labelled so: (A1) does the slope survive adding
+yesterday's S&P return and the last 5 days' S&P return (is it only short-term reversal)? (A2) R4 net split into its long and short trades. Neither can rescue the verdict.
