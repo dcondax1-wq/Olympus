@@ -260,6 +260,9 @@ export function passClose(S, nowIn) {
       oddsSrc: a.oddsSrc, status: a.status, tpw: a.key === 'lit' ? P.expectedTpw : null };
   });
 }
+// a Fates card is one simulation run on one day: older than 3 days (or undated) it says nothing about today's balance, so it is left out
+const FATES_MAX_MS = 3 * 86400e3;
+function fatesFresh(S, now) { const t = num(obj(S && S.fatesCard).t); return t != null && t * 1000 <= now + 3600e3 && now - t * 1000 <= FATES_MAX_MS; }
 function fatesPct(S, name) {
   const k = arr(obj(S && S.fatesCard).kpis).find((x) => isObj(x) && new RegExp('^' + name, 'i').test(String(x.label || '')));
   const m = k && /(\d+(?:\.\d+)?)\s*%/.exec(String(k.value || ''));
@@ -269,18 +272,18 @@ function passReply(S, now) {
   if (!homeOf(S)) return NO_HOME('your profit target');
   const L = passClose(S, now);
   if (!L.length) return NO_HOME('your profit target (home.json has no target numbers)');
-  const lines = [];
+  const lines = [], fates = fatesFresh(S, now);
   for (const x of L) {
     if (x.status === 'passed') { lines.push(`${x.name}: passed. Well done: the target is met.`); continue; }
     let s = `${x.name}: ${usd(x.left)} to go to the ${usd(x.target)} profit target (${x.profit != null ? `profit so far ${usd(x.profit, true)}, ` : ''}${Math.round((x.done || 0) * 100)}% done).`;
     if (x.wins != null && x.left > 0) s += ` At ${usd(x.win.usd)} a win (${x.win.src}) that is ${plural(x.wins, 'winning trade')}${x.trades != null ? `, about ${plural(x.trades, 'trade')} at a ${Math.round(x.winRate * 100)}% win rate` : ''}${x.trades != null && x.tpw ? ` (~${Math.max(1, Math.round(x.trades / x.tpw))} ${Math.round(x.trades / x.tpw) === 1 ? 'week' : 'weeks'} at ${Math.round(x.tpw * 10) / 10} a week)` : ''}.`;
     if (x.odds) s += ` Odds from the backtest (${x.odds.label}, live switches): ${pct(x.odds.p10)} pass within 10 sessions, ${pct(x.odds.f10)} fail${x.odds.med != null ? `, median pass after ${x.odds.med} sessions` : ''}.`;
-    const f = fatesPct(S, x.name.split(' ')[0]);
-    if (f != null && !x.paper) s += ` Fates' simulation from today: ${f}% pass.`;
+    const f = fates ? fatesPct(S, x.name.split(' ')[0]) : null;
+    if (f != null && !x.paper) s += ` Fates' simulation (${agoText(num(S.fatesCard.t) * 1000, now)}): ${f}% pass.`;
     lines.push(s);
   }
   lines.push('Odds are simulations of past markets, not a promise.');
-  return done(S, now, ['home', 'odeon', 'fatesCard'], lines, { intent: 'copilot_pass_close', app: 'fates', speak: lines[0] });
+  return done(S, now, fates ? ['home', 'odeon', 'fatesCard'] : ['home', 'odeon'], lines, { intent: 'copilot_pass_close', app: 'fates', speak: lines[0] });
 }
 
 // ------------------------------------------------------------------------------------------------ 5. what changed since yesterday (this phone keeps one snapshot per ET day)

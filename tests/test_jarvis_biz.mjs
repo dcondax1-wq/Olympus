@@ -162,8 +162,8 @@ ok(nok === null, 'kalshi without a K8 card: left to the brain');
 // QA 2026-11-21 (tests/test_jarvis_money_answers.py): "how much room do I have" is answered here, every account in MFFU terms with the report's age
 // (the brain's said ATLAS had "$1,401 of the $1,000 max loss" and left the 25K #2 out); BLITZ stays hidden here (accountsOf)
 ok(B.match('how much room do I have') === 'room' && B.match('how far to target') === null, 'generic room questions answered here (every account, MFFU terms); "how far to target" stays with the brain');
-// size of the saved copies stays small
+// size of the saved copies stays small (a phone keeps about 5 MB; the agency playbook is 23 KB of it)
 let bytes = 0; for (const [k, v] of store) if (k.startsWith('jarvis.biz.')) bytes += v.length;
-ok(bytes < 40000, `saved copies small (${bytes} bytes)`);
+ok(bytes < 60000, `saved copies small (${bytes} bytes)`);
 console.log(`${n - fails}/${n} passed`);
 process.exit(fails ? 1 : 0);
