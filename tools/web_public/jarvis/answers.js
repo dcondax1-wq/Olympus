@@ -413,7 +413,7 @@ A.plan = async (q, o) => {
       return done(`MFFU's 7-day rule: 7 calendar days with no trade and an account can be closed.${rows.length ? ' ' + rows.join('; ') + '.' : ' No 7-day clock in the PC report right now.'}${ageNote(m)}`, link('mffu'), [L]);
     }
     const extra = has(n, '\\bdeadlines?\\b') ? T.filter((t) => t.due && t.due >= today && t.due <= addDays(today, 7)).map((t) => `${t.text} (${md(t.due)})`) : [];
-    return done(k ? `7-day rule: ${plural(k.n, 'account')} need a trade by ${md(k.hard)} (${k.names.join(', ')}). The keep-alive ${k.on ? 'is on and trades 1 micro' : 'is OFF: ask Claude for the next click'} on ${md(k.act)} if still quiet.${extra.length ? ' Also due: ' + extra.join('; ') + '.' : ''}` : 'No 7-day clock in the PC report right now.', link('mffu'), [L]);
+    return done(k ? `7-day rule: ${plural(k.due != null ? k.due : k.n, 'account')} ${(k.due != null ? k.due : k.n) === 1 ? 'needs' : 'need'} a trade by ${md(k.hard)}${k.due == null || k.due === k.n ? ` (${k.names.join(', ')})` : `; ${k.n - k.due} more after that`}. The keep-alive ${k.on ? 'is on and trades 1 micro' : 'is OFF: ask Claude for the next click'} on ${md(k.act)} if still quiet.${extra.length ? ' Also due: ' + extra.join('; ') + '.' : ''}` : 'No 7-day clock in the PC report right now.', link('mffu'), [L]);
   }
   const WDN = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
   const wdAsk = WDN.findIndex((w) => has(n, '\\b' + w + '\\b'));

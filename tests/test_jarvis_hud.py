@@ -130,10 +130,15 @@ def more(br, origin):
     p.wait_for_function("document.getElementById('ans').dataset.ready === '1'", timeout=30000)
     p.wait_for_function("(() => { const p = document.querySelector('#jfacts [data-k=z] .jhud-pv'); return p && /\\$/.test(p.textContent); })()", timeout=30000)
     p.wait_for_timeout(1200)
+    p.evaluate("() => { document.getElementById('factsBox').open = true; }")   # 12-25: the numbers live in the "Right now" fold: open it, then the same check on what he sees
+    p.wait_for_timeout(300)
+    seen = p.evaluate("() => { const f = document.getElementById('jfacts'); return [Math.round(f.getBoundingClientRect().height), f.innerText.replace(/\\s+/g, ' ')]; }")
     a = p.evaluate(READ)
     need = [r"\$49,19\d", r"\$3,807 to pass", r"\+\$401", r"\$949 to 1st payout", r"2/3 armed"]
     check("d. more.html: the compact HUD at the top of the JARVIS card with the live numbers, canvas drawing",
-          a and a["intop"] <= 40 and a["top"] <= 230 and a["cv"] and all(re.search(x, a["panels"]) for x in need) and a["frames"] > 0, a)
+          a and a["intop"] <= 40 and a["top"] <= 230 and a["cv"] and all(re.search(x, a["panels"]) for x in need) and a["frames"] > 0
+          and seen[0] > 80 and all(re.search(x, seen[1], re.I) for x in need), (a, seen))
+    p.evaluate("() => { document.getElementById('factsBox').open = false; scrollTo(0, 0); }")
     box = p.evaluate("(() => { const i = document.getElementById('q').getBoundingClientRect(), t = document.querySelector('.tabbar').getBoundingClientRect(); return [Math.round(i.bottom), Math.round(t.top)]; })()")
     check("d. more.html: the ask box is on the first screen, above the tab bar (390 x 844)", box[0] < box[1], box)
     shot(p, "more_idle")
