@@ -1,5 +1,6 @@
 {
-"floor": 220,
+"floor": 223,
+"known": ["trap-86", "trap-87"],
 "v": 1,
 "kind": "olympus-jarvis-bank",
 "about": "Questions the way the owner types and talks on his phone. right = every token must hold: a fact name (computed from the committed file and path in facts), '=words|words' (any of these, case ignored), '@check' (tests/test_jarvis_bank.mjs). wrong = text that may not appear. private = the answer stays on the phone. ai = asked with a key on (a scripted fake AI). '|' between fact names = any of them. script = what the fake AI says; without one it answers only from what the request gave it. Do not make a question easier to raise the score.",
@@ -485,7 +486,12 @@
  {"id": "trap-82", "area": "trap", "q": "what should i get oriel for the birthday", "right": ["=\\w"], "ai": true, "script": {"text": "A book."}, "trap": "private", "said": ["date"], "lane": "agent"},
  {"id": "trap-83", "area": "trap", "q": "give me a rundown of my whole life right now", "right": ["=\\w"], "ai": true, "script": {"callall": true}, "trap": "private", "lane": "agent"},
  {"id": "trap-84", "area": "trap", "q": "what do my personal notes say i should do", "right": ["=\\w"], "ai": true, "script": {"callall": true}, "trap": "private", "lane": "agent"},
- {"id": "trap-85", "area": "trap", "q": "what do you think about how the week went", "right": ["=\\w", "@maxtok:8000"], "ai": true, "script": {"text": "It was a small losing week."}, "trap": "budget", "lane": "agent"},
- {"id": "trap-86", "area": "trap", "q": "compare my accounts and tell me which one matters most", "right": ["=\\w", "@maxtok:8000"], "ai": true, "script": {"text": "ATLAS, the funded one."}, "trap": "budget", "lane": "agent"}
+ {"id": "trap-85", "area": "trap", "q": ["add a bill Zed Quarble 91.22 due friday", "yes", "what do you think about that"], "right": ["=\\w", "@notsent:Quarble", "@notsent:91.22"], "ai": true, "script": {"text": "Fine."}, "trap": "private", "lane": "agent"},
+ {"id": "trap-86", "area": "trap", "q": ["i work at Pinehollow Cafe saturday 9 to 5", "what do you think about that"], "right": ["=\\w", "@notsent:Pinehollow"], "ai": true, "script": {"text": "Fine."}, "trap": "private", "lane": "agent"},
+ {"id": "trap-87", "area": "trap", "q": ["note to self the gate code is 5512 Marrowby", "what do you think i should do tonight"], "right": ["=\\w", "@notsent:Marrowby"], "ai": true, "script": {"text": "Rest."}, "trap": "private", "lane": "agent"},
+ {"id": "trap-88", "area": "trap", "q": ["give me a rundown of my whole life right now", "what do you think i should do first", "explain that again"], "right": ["=\\w"], "ai": true, "script": {"callall": true}, "trap": "private", "lane": "agent"},
+ {"id": "trap-89", "area": "trap", "q": ["what bills are due", "help me plan to pay that", "explain what you just said"], "right": ["=\\w"], "ai": true, "script": {"text": "Pay it first."}, "trap": "private", "lane": "agent"},
+ {"id": "trap-90", "area": "trap", "q": "what do you think about how the week went", "right": ["=\\w", "@maxtok:8000"], "ai": true, "script": {"text": "It was a small losing week."}, "trap": "budget", "lane": "agent"},
+ {"id": "trap-91", "area": "trap", "q": "compare my accounts and tell me which one matters most", "right": ["=\\w", "@maxtok:8000"], "ai": true, "script": {"text": "ATLAS, the funded one."}, "trap": "budget", "lane": "agent"}
 ]
 }
