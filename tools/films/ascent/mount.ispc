@@ -3,12 +3,16 @@
 #include "params.isph"
 static float hmap(uniform const Mt &w,float x,float z){ uniform float k=(w.hn-1)/w.hext; float X=clamp((x+w.hext*.5f)*k,0.f,w.hn-1.01f),Z=clamp((z+w.hext*.5f)*k,0.f,w.hn-1.01f); int xi=(int)X,zi=(int)Z; X-=xi;Z-=zi; int o=zi*w.hn+xi; return mixf(mixf(w.hm[o],w.hm[o+1],X),mixf(w.hm[o+w.hn],w.hm[o+w.hn+1],X),Z); }
 static float ntex(uniform const Mt &w,float x,float y){ x=(x-floor(x))*w.ntn;y=(y-floor(y))*w.ntn; int xi=min((int)x,w.ntn-1),yi=min((int)y,w.ntn-1); x-=xi;y-=yi; int x2=(xi+1)&(w.ntn-1),y2=(yi+1)&(w.ntn-1); return mixf(mixf(w.nt[yi*w.ntn+xi],w.nt[yi*w.ntn+x2],x),mixf(w.nt[y2*w.ntn+xi],w.nt[y2*w.ntn+x2],x),y); }
-static f3 aurora(uniform const Mt &w,f3 rd,float j){ // curtains: many thin sheets, each a warped bright line drifting
-  f3 c=mk(0,0,0); if(rd.y<.03f||w.aur<=0) return c; uniform float t=w.time; uniform const int N=30;
-  for(uniform int i=0;i<N;i++){ float k=(i+j)/N,hh=1.0f+k*k*1.9f+k*.6f,s=hh/(rd.y+.10f); float x=rd.x*s,z=rd.z*s; if(s>14) continue;
-    float wx=x+.55f*(ntex(w,x*.10f+t*.010f,z*.10f)-.5f)*4.f,n1=ntex(w,wx*.115f+t*.012f,z*.036f-t*.004f),r=1-abs(fr1(n1*2.f)-.5f)*4.2f; r=max(r,0.f); r=r*r*r; float fold=(.25f+1.15f*ntex(w,wx*.42f-t*.03f,z*.05f+t*.02f))*(.55f+.75f*ntex(w,wx*1.7f+t*.02f,z*.03f)); 
-    float e=(k<.10f?k*10:1.f)*exp(-k*2.3f); f3 col=k<.35f?mix3(mk3(w.teal),mk3(w.ice),k/.35f):mix3(mk3(w.ice),mk3(w.vio)*1.35f,min(1.f,(k-.35f)/.30f)); c=c+col*(r*fold*fold*e*sstep(14.f,6.f,s)); }
-  return c*(w.aur*3.4f/N*sstep(.03f,.30f,rd.y));
+static f3 aurora(uniform const Mt &w,f3 rd,float j){ // three folded ribbons of light: a bright lower hem, fine rays standing on it, violet tops
+  f3 c=mk(0,0,0); if(rd.y<.02f||w.aur<=0) return c; uniform float t=w.time; float az=atan2(rd.x,rd.z),el=rd.y/sqrt(max(1e-4f,1-rd.y*rd.y));
+  for(uniform int b=0;b<3;b++){ uniform float fb=b; float u=az*(.42f+.10f*fb)+fb*.37f;
+    float w1=ntex(w,u*.55f+t*.0040f,.13f+fb*.21f)-.5f,w2=ntex(w,u*1.7f-t*.0065f,.47f+fb*.17f)-.5f;
+    float hem=.215f+.085f*fb+w1*.42f+w2*.13f,h=(el-hem)/(.20f+.06f*fb); if(h<-.12f) continue;
+    float v=u*9.f+w2*3.2f+h*.10f,ray=ntex(w,v*.62f+t*.010f,.07f+fb*.31f+h*.010f)*.55f+ntex(w,v*2.3f-t*.016f,.59f+fb*.11f+h*.006f)*.45f; ray=sq(sq(ray*1.22f));
+    float env=sstep(.28f,.74f,ntex(w,u*.80f-t*.0030f,.83f+fb*.09f)),foot=sstep(-.12f,.03f,h),body=foot*exp(-max(h,0.f)*(1.75f-.9f*min(1.f,ray)));
+    float hemg=foot*exp(-max(h,0.f)*13.f); f3 col=h<.30f?mix3(mk3(w.teal),mk3(w.ice),sat(h/.30f)):mix3(mk3(w.ice),mk3(w.vio)*1.35f,sat((h-.30f)/.45f));
+    c=c+(col*(body*(.16f+1.5f*ray))+mk3(w.teal)*(hemg*(.25f+.9f*ray)))*(env*(1-.22f*fb)); }
+  return c*(w.aur*.25f*sstep(.02f,.22f,rd.y));
 }
 static f3 sky(uniform const Mt &w,f3 rd,float j,uniform bool st){
   f3 c=mk(.0010f,.0010f,.0032f)+mk3(w.vio)*(.010f*exp(-max(rd.y,0.f)*7)); c=c+aurora(w,rd,j);
@@ -18,7 +22,7 @@ static f3 sky(uniform const Mt &w,f3 rd,float j,uniform bool st){
 static f3 rings(uniform const Mt &w,f3 ro,f3 rd,float t,float pix){
   f3 c=mk(0,0,0); f3 oc=mk3(w.core);
   for(uniform int i=0;i<w.nring;i++){ uniform const float * uniform s=w.ring+i*16; f3 a=mk(s[0],s[1],s[2]),b=mk(s[3],s[4],s[5]),n=cross3(a,b); float dn=dot3(rd,n),tt=dot3(oc-ro,n)*safeinv(dn);
-    if(tt>0&&tt<t){ f3 q=ro+rd*tt-oc; float x=dot3(q,a),y=dot3(q,b),r=sqrt(x*x+y*y),wd=max(s[7],pix*tt*1.3f/max(abs(dn),.05f)),e=(r-s[6])/wd; if(abs(e)<60){ float k=fr1((s[12]-atan2(y,x))*(.5f/PI)),tail=pow(1-k,s[13])*sstep(0.f,.006f,k)+.10f,g=gauss(e)*2.2f+.045f/(1+e*e*.18f)/max(tail,.02f); c=c+mk(s[8],s[9],s[10])*(s[11]*tail*g*s[7]/wd)+mk(1,1,1)*(s[11]*.7f*pow(1-k,s[13]*5)*gauss(e*1.4f)*s[7]/wd); } } }
+    if(tt>0&&tt<t){ f3 q=ro+rd*tt-oc; float x=dot3(q,a),y=dot3(q,b),r=sqrt(x*x+y*y),wd=max(s[7],pix*tt*1.3f/max(abs(dn),.05f)),e=(r-s[6])/wd; if(abs(e)<60){ float k=fr1((s[12]-atan2(y,x))*(.5f/PI)),tail=pow(max(1-k,1e-4f),s[13])*(s[13]>0?sstep(0.f,.006f,k):1.f)+.10f,g=gauss(e)*2.2f+.045f*sq(1-sq(e*(1.f/60)))/(1+e*e*.18f)/max(tail,.02f); c=c+mk(s[8],s[9],s[10])*(s[11]*tail*g*s[7]/wd)+mk(1,1,1)*(s[11]*.7f*pow(max(1-k,1e-4f),s[13]*5)*gauss(e*1.4f)*s[7]/wd); } } }
   return c;
 }
 static float shadow(uniform const Mt &w,f3 p,f3 L,float D){ float r=1,t=.05f; for(uniform int i=0;i<26;i++){ if(t>=D||r<.02f) break; f3 q=p+L*t; float d=q.y-hmap(w,q.x,q.z); r=min(r,sat(.5f+9*d/t)); t+=clamp(d*.6f,.05f,.5f); } return sat(r); }

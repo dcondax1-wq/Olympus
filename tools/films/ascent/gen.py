@@ -4,7 +4,7 @@ F='f';I='i';P='p';PI_='q'
 WORLD=[('p0',F,3),('r0',F,3),('u0',F,3),('f0',F,3),('p1',F,3),('r1',F,3),('u1',F,3),('f1',F,3),('tanx',F,1),('tany',F,1),('apert',F,1),('focus',F,1),
  ('nx',I,1),('nz',I,1),('cx',F,1),('cz',F,1),('x0',F,1),('z0',F,1),('ymax',F,1),
  ('ylo',P,1),('yhi',P,1),('wlo',P,1),('whi',P,1),('lum',P,1),('hue',P,1),('hw',P,1),('ripa',P,1),('ript',P,1),
- ('time',F,1),('rt',F,1),('ramp',F,1),('micro',F,1),('rough',F,1),
+ ('time',F,1),('rt',F,1),('ramp',F,1),('ramp2',F,1),('rt2',F,1),('rx2',F,1),('rz2',F,1),('micro',F,1),('rough',F,1),
  ('s0',F,3),('s1',F,3),('scol',F,3),('spow',F,1),('sair',F,1),
  ('oon',I,1),('oc',F,3),('orad',F,1),('odisp',F,1),('ospike',F,1),('sp',P,1),('seam',P,1),('spn',I,1),('corona',F,1),('fbox',F,1),('ofreq',F,1),('ovein',F,1),('ocol',F,3),('opow',F,1),('oair',F,1),
  ('nring',I,1),('ring',P,1),('nsh',I,1),('sh',P,1),('shR',F,1),

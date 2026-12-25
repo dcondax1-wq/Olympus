@@ -131,14 +131,16 @@ def world_params(t, W, H, sh):
     for n, v in zip(('ylo', 'yhi', 'wlo', 'whi', 'lum', 'hue', 'hw', 'ripa', 'ript'), A): setattr(w, n, v.ctypes.data)
     w.ymax = float(max(4.0, np.where(on, whi - drop, 0).max() + .4)); w.time = t; w.rt = t - DROP; w.ramp = .15 if t > DROP and t < 9 else 0; w.micro = lerp(.0045, .013, ss(1.4, 5, t)); w.rough = .012
     set3(w.s0, spark(t - sh / 2)); set3(w.s1, spark(t + sh / 2)); set3(w.scol, (.62, .30, 1.0))
-    fl = 1 + 2.6 * math.exp(-max(0, t - DROP) * 3.2) * (t >= DROP); w.spow = 1.5 * ss(.05, .5, t) * fl * lerp(1, 2.6, ss(3, 5, t)) * (1 - ss(IGN - .2, IGN + .15, t)); w.sair = .0009
+    fl = 1 + 1.3 * math.exp(-max(0, t - DROP) * 3.2) * (t >= DROP); w.spow = 1.5 * ss(.05, .5, t) * fl * lerp(1, 2.6, ss(3, 5, t)) * (1 - ss(IGN - .2, IGN + .15, t)); w.sair = .0009
     ig = ss5(IGN - .1, IGN + 1.6, t); w.oon = 1 if t > 8 else 0; set3(w.oc, ORB + [0, .25 * math.sin(t * .9), 0]); w.orad = ORAD; w.odisp = .07 + .05 * ig; w.ospike = .03 + .30 * ig * (1 - .5 * ss(18.6, 19.5, t)); w.sp = SPIKE.ctypes.data; w.seam = SEAM.ctypes.data; w.spn = SPIKE.shape[0]; w.corona = .24 * ss(7, 10.5, t) - .06 * ig; w.fbox = .62 * (1 - ss(3.0, 5.0, t)) * ss(.2, 1.4, t); w.ofreq = 1.35; w.ovein = .03 + 1.15 * ig + 2.2 * ss(18.3, 19.5, t)
     set3(w.ocol, lerp(np.array([.34, .20, 1.0]), np.array([.55, .30, 1.0]), ig)); w.opow = 5 * ss(8, 12, t) + 22 * ig; w.hglow = .34 * ss(7, 11, t) * (1 - .6 * ss(13, 15, t)) + .10 * ig; w.oair = .002 * ss(8, 12, t) + .006 * ig
     R = []; sp = ss5(13.6, 16.2, t)
-    for i, (r, wd, c, br, tilt, az, v) in enumerate([(7.2, .050, VIO, 9, 1.18, .3, 1.5), (8.5, .034, ICE, 8, 1.36, 2.2, -1.1), (10.4, .028, VIO, 6, .98, 4.0, .8), (12.2, .020, ICE, 4, 1.25, 5.3, -.6)]):
+    for i, (r, wd, c, br, tilt, az, v) in enumerate([(7.2, .050, VIO, 9, 1.18, .3, 1.5), (8.5, .034, ICE, 8, 1.36, 2.2, -1.1), (10.4, .028, VIO, 6, .98, 4.0, .8)]):
         n = np.array([math.sin(tilt) * math.cos(az + t * .10 * v), math.cos(tilt), math.sin(tilt) * math.sin(az + t * .10 * v)]); n = np.array([n[0], abs(n[1]) + .1, n[2]]); n = unit(n); a1 = unit(np.cross(n, [0, 0, 1.0])); b1 = np.cross(n, a1)
         R += [*a1, *b1, r * (1.25 - .25 * sp), wd, *c, br * sp * (1 - ss(18.5, 19.25, t)), (t * v * 1.6 + i) % (2 * math.pi), 2.2, 0, 0]
-    ring = np.array(R, FP); w.nring = 4 if sp > .001 else 0; w.ring = ring.ctypes.data; keep.append(ring)
+    v = t - IGN
+    if 0 < v < 2.6: n = unit(unit(a[0] - ORB) + np.array([.10, .34, 0])); a1 = unit(np.cross(n, [1.0, 0, 0])); R += [*a1, *np.cross(n, a1), 5.2 + 26 * (1 - math.exp(-v * 1.5)), .055, *(ICE * .6 + VIO * .5), 12 * math.exp(-v * 2.6) * float(ss(0, .10, v)), 0, 0, 0, 0]
+    ring = np.array(R, FP); w.nring = len(R) // 16 if sp > .001 else 0; w.ring = ring.ctypes.data; keep.append(ring); w.rt2 = v; w.ramp2 = .20 if 0 < v < 4.5 else 0; w.rx2, w.rz2 = float(ORB[0]), float(ORB[2])
     sh_ = shards(t); w.nsh = len(sh_); w.shR = 21.0; w.sh = sh_.ctypes.data; keep.append(sh_)
     set3(w.haze, np.array([.0046, .0020, .0150]) * lerp(.12, 1.0, ss(1.5, 6, t))); w.dens = lerp(.010, .0135, ss(3, 6, t)) * (1 - .35 * ss(9, 11, t)); w.hedge = 7.0; set3(w.vio, VIO); set3(w.ice, ICE); w.studio = .8
     return w, keep
@@ -178,10 +180,10 @@ def dots(rgb, dep, fm, P, size, col, t, sh, w, W, H, camf, P1=None, shape=0, mir
         q = np.zeros((len(i), 8), FP); q[:, 0], q[:, 1], q[:, 2], q[:, 3] = lerp(x0[i], x1[i], k), lerp(y0[i], y1[i], k), r[i], z0[i]; q[:, 4:7] = E * (mirror if mir else 1); q[:, 7] = shape if not mir else 0
         LP.splat(ptr(rgb), ptr(dep), ptr(fm), W, H, len(q), ptr(q), mir)
 _rd = np.random.default_rng(3); DUST = np.stack([_rd.uniform(-9, 9, 9000), _rd.uniform(.05, 13, 9000), _rd.uniform(-6, 190, 9000)], 1); DUSTC = _rd.random(9000); DUSTS = _rd.uniform(.006, .020, 9000)
-SPL = np.random.default_rng(5); _n = 26 * 9; _f = np.repeat(np.arange(26), 9); _q = np.tile(np.arange(9) / 8, 26)       # 26 fingers of 9 beads, plus a fine mist
-SA = np.r_[_f * 2 * np.pi / 26 + SPL.normal(0, .03, _n) + np.repeat(SPL.normal(0, .06, 26), 9), SPL.uniform(0, 6.283, 220)]
-SU = np.r_[np.repeat(SPL.uniform(1.9, 2.6, 26), 9) * (.45 + .55 * _q), SPL.gamma(3, .45, 220)]; SV = np.r_[np.repeat(SPL.uniform(.95, 1.25, 26), 9) * (.62 + .38 * _q), SPL.gamma(4, .22, 220)]
-SS = np.r_[.0045 + .010 * _q**3, SPL.uniform(.002, .006, 220)]; SL = np.r_[.35 + .65 * _q, SPL.uniform(.2, .9, 220)]
+SPL = np.random.default_rng(5); _NF, _NB, _NM = 38, 26, 900; _n = _NF * _NB; _f = np.repeat(np.arange(_NF), _NB); _q = np.tile(np.arange(_NB) / (_NB - 1), _NF)       # fingers of fine beads, plus mist
+SA = np.r_[_f * 2 * np.pi / _NF + SPL.normal(0, .012, _n) + np.repeat(SPL.normal(0, .05, _NF), _NB), SPL.uniform(0, 6.283, _NM)]
+SU = np.r_[np.repeat(SPL.uniform(1.75, 2.75, _NF), _NB) * (.38 + .62 * _q), SPL.gamma(3, .50, _NM)]; SV = np.r_[np.repeat(SPL.uniform(.90, 1.30, _NF), _NB) * (.60 + .40 * _q), SPL.gamma(4, .26, _NM)]
+SS = np.r_[.0024 + .0022 * _q + .0036 * _q**14, SPL.uniform(.0012, .0036, _NM)]; SL = np.r_[(.30 + .70 * _q) * SPL.uniform(.5, 1.3, _n), SPL.uniform(.3, 1.2, _NM)]
 def world_dots(rgb, dep, fm, t, sh, w, W, H):
     s = spark(t); s1 = spark(t + sh / 2); s0 = spark(t - sh / 2); on = ss(.05, .5, t) * (1 - ss(IGN - .1, IGN + .1, t))
     if on > 0:
@@ -198,7 +200,7 @@ def world_dots(rgb, dep, fm, t, sh, w, W, H):
                     dots(rgb, dep, fm, P + sd * (np.cos(tw) * rad)[:, None] + uu * (np.sin(tw) * rad)[:, None], th * .35, np.outer(f, (ICE if q % 2 else VIO) * 3.0) * den[:, None] * on, t, sh, w, W, H, cam_world, mirror=.8)
     if t > DROP and t < DROP + 2.0:                                                           # the splash: a crown of glowing beads
         def pos(tt): d = max(0, tt - DROP); r = .05 + SV * (1 - math.exp(-d * 1.5)) / 1.5; return np.stack([np.cos(SA) * r, SU * d - 2.9 * d * d, np.sin(SA) * r], 1)
-        P0, P1 = pos(t - sh / 2), pos(t + sh / 2); al = (P0[:, 1] > 0) * SL * (1 - ss(1.0, 1.8, t - DROP)) * ss(0, .06, t - DROP); dots(rgb, dep, fm, P0, SS, np.outer(al, VIO * 9 + ICE * 2 + 1.2), t, sh, w, W, H, cam_world, P1, mirror=1.0)
+        P0, P1 = pos(t - sh / 2), pos(t + sh / 2); al = (P0[:, 1] > 0) * SL * (1 - ss(1.0, 1.8, t - DROP)) * ss(0, .06, t - DROP); dots(rgb, dep, fm, P0, SS, np.outer(al, VIO * 6.5 + ICE * 3 + .8), t, sh, w, W, H, cam_world, P1, mirror=1.0)
     k = ss(.8, 3.0, t) * .8 + .2; dr = np.stack([np.sin(t * .3 + DUSTC * 40) * .3, np.sin(t * .23 + DUSTC * 70) * .25, np.cos(t * .27 + DUSTC * 50) * .3], 1)
     sel = np.abs(DUST[:, 2] - cam_world(t)[0][2]) < 46; D = DUST[sel] + dr[sel]; ds = np.linalg.norm(D - s, axis=1); g = (.10 + 2.2 / (1 + ds**2 * .5)) * k
     dots(rgb, dep, fm, D, DUSTS[sel], np.outer(g, VIO * .9 + ICE * .5 + .05) * 2.0, t, sh, w, W, H, cam_world, shape=1)
@@ -208,8 +210,12 @@ T_IN, T_OUT, T_END = bar(7), bar(8), 27.9
 _TV = lerp(20, 95, ss(T_IN - .4, T_OUT, _T)**1.4); _TZ = np.cumsum(_TV) * (_T[1] - _T[0])
 def render_tunnel(t, W, H, spp, sh, rgb, dep):
     w = Tun(); z = float(np.interp(t, _T, _TZ)); u = t - T_IN; _, r, up, f = look(np.zeros(3), (.10 * math.sin(u * 1.3), .10 * math.cos(u * 1.1), 1), .35 * u + .10 * u * u)
-    set3(w.p0, (0, 0, 0)); set3(w.r0, r); set3(w.u0, up); set3(w.f0, f); w.tany = math.tan(math.radians(lerp(78, 112, ss(T_IN, T_OUT, t))) / 2); w.tanx = w.tany * W / H; w.z, w.dz, w.time, w.twist = z, float(np.interp(t + sh / 2, _T, _TZ) - np.interp(t - sh / 2, _T, _TZ)) * 1.5, t, .5
-    set3(w.bend, (3.6 * (1 - ss(T_OUT - 1.2, T_OUT - .1, t)), 3.0 * (1 - ss(T_OUT - 1.2, T_OUT - .1, t)), z * .040)); w.bright = lerp(1.1, 1.8, ss(T_IN, T_OUT, t)); w.core = lerp(.35, 1.2, ss(T_IN, T_OUT - .5, t)) + 9 * ss5(T_OUT - .7, T_OUT + .02, t); set3(w.vio, VIO); set3(w.ice, ICE)
+    w.tany = math.tan(math.radians(lerp(78, 112, ss(T_IN, T_OUT, t))) / 2); w.tanx = w.tany * W / H; ka = float(ss(T_OUT - .9, T_OUT - .02, t))
+    if ka > 0:
+        tm = max(t, T_OUT); ty = math.tan(math.radians(lerp(64, 47, ss(0, 3, tm - T_OUT))) / 2); X, Y, _z = project((mount_data()['top'] + [0, .62, 0])[None], cam_mount(tm), ty * W / H, ty, 1, 1); A = np.array([0, 0, 1.0]); q0 = np.array([A @ r, A @ up, A @ f]); q0 /= q0[2]
+        q = lerp(q0, np.array([(2 * X[0] - 1) * w.tanx, (1 - 2 * Y[0]) * w.tany, 1]), ka); D = unit(q[0] * r + q[1] * up + q[2] * f); v = np.cross(D, A); c = D @ A; K = np.array([[0, -v[2], v[1]], [v[2], 0, -v[0]], [-v[1], v[0], 0]]); Rm = np.eye(3) + K + K @ K / (1 + c); r, up, f = Rm @ r, Rm @ up, Rm @ f
+    set3(w.p0, (0, 0, 0)); set3(w.r0, r); set3(w.u0, up); set3(w.f0, f); w.z, w.dz, w.time, w.twist = z, float(np.interp(t + sh / 2, _T, _TZ) - np.interp(t - sh / 2, _T, _TZ)) * 1.5, t, .5
+    set3(w.bend, (3.6 * (1 - ss(T_OUT - 1.2, T_OUT - .1, t)), 3.0 * (1 - ss(T_OUT - 1.2, T_OUT - .1, t)), z * .040)); w.bright = lerp(1.1, 1.8, ss(T_IN, T_OUT, t)); w.core = lerp(.35, 1.2, ss(T_IN, T_OUT - .5, t)) + 5.5 * ss5(T_OUT - .6, T_OUT + .02, t); set3(w.vio, VIO); set3(w.ice, ICE)
     LT.render_tunnel(C.byref(w), W, H, spp, C.c_uint32(int(round(t * 60)) + 9), ptr(rgb), ptr(dep))
 # ---------------------------------------------------------------------------------------------------- the summit
 _M = {}
@@ -217,6 +223,13 @@ def mount_data():
     if not _M:
         _M['h'], _M['n'] = cached('mount2', _mount2), cached('noise', _noise); c = _M['h'][HN // 2 - 60:HN // 2 + 60, HN // 2 - 60:HN // 2 + 60]; q = np.unravel_index(c.argmax(), c.shape); _M['top'] = np.array([(q[1] - 60 + HN // 2) / (HN - 1) * HEXT - HEXT / 2, float(c.max()), (q[0] - 60 + HN // 2) / (HN - 1) * HEXT - HEXT / 2])
     return _M
+_SD = {}
+def spindrift(n=5200):                            # where the wind lifts snow: the sharp edges near the top
+    if not _SD:
+        h = mount_data()['h']; m = HN // 2; q = 330; c = h[m - q:m + q, m - q:m + q]; e = c - (np.roll(c, 14, 0) + np.roll(c, -14, 0) + np.roll(c, 14, 1) + np.roll(c, -14, 1)) / 4; p = np.clip(e, 0, None)**1.4 * (c > c.max() * .42) * (c / c.max())**2; p[:16] = p[-16:] = 0; p[:, :16] = p[:, -16:] = 0
+        g = np.random.default_rng(21); i = g.choice(p.size, n, p=(p / p.sum()).ravel()); y, x = np.unravel_index(i, p.shape); k = HEXT / (HN - 1)
+        _SD['v'] = np.stack([(x + m - q) * k - HEXT / 2, c[y, x] + .01, (y + m - q) * k - HEXT / 2], 1), g.random(n), g.uniform(.6, 1.4, n), g.random(n)
+    return _SD['v']
 def cam_mount(t):
     top = mount_data()['top']; u = t - T_OUT; k = 1 - (1 - min(1, max(0, u / 3.3)))**3; k = k + .030 * max(0, u - 1.2); an = math.radians(lerp(-38, -14, min(1.2, k)) + .8 * u); D = lerp(3.4, 17.6, k); y = lerp(top[1] + .9, top[1] - .9, k)
     pos = np.array([top[0] + math.sin(an) * D, y, top[2] - math.cos(an) * D]); tgt = np.array([top[0], lerp(top[1] + .55, top[1] - 1.05, k), top[2]]); return look(pos, tgt, math.radians(lerp(7, 0, min(1, k))))
@@ -230,12 +243,17 @@ def render_mount(t, W, H, spp, sh, rgb, dep):
     R = []; sp = ss5(-.1, 1.7, u)
     for i, (r, wd, c, br, tilt, az, v) in enumerate([(1.02, .0085, VIO, 13, .62, .5, 1.1), (1.46, .0060, ICE, 11, -.50, 2.2, -.85)]):
         n = unit(np.array([math.sin(tilt) * math.cos(az + t * .06), math.cos(tilt), math.sin(tilt) * math.sin(az + t * .06)])); a1 = unit(np.cross(n, [0, 0, 1.0])); R += [*a1, *np.cross(n, a1), r * lerp(2.4, 1, sp), wd, *c, br * sp, (t * v * 2.0 + i * 2) % (2 * math.pi), 2.0, 0, 0]
-    ring = np.array(R, FP); w.nring, w.ring = 2, ring.ctypes.data; fm = np.zeros((1, 1), FP)
+    if 0 <= u < 2.6: n = unit(unit(a[0] - core) + np.array([.12, .36, 0])); a1 = unit(np.cross(n, [1.0, 0, 0])); R += [*a1, *np.cross(n, a1), .4 + 13 * (1 - math.exp(-u * 1.1)), .016, *(ICE * .6 + VIO * .5), 6 * math.exp(-u * 2.0) * float(ss(.05, .3, u)), 0, 0, 0, 0]
+    ring = np.array(R, FP); w.nring, w.ring = len(R) // 16, ring.ctypes.data; fm = np.zeros((1, 1), FP)
     LM.render_mount(C.byref(w), W, H, spp, C.c_uint32(int(round(t * 60)) + 5), ptr(rgb), ptr(dep)); w.apert, w.focus = 0.0, 10.0
     dots(rgb, dep, fm, core[None], np.array([.075]), np.array([[26., 17., 44.]]), t, sh, w, W, H, cam_mount, coc=False)
     g = np.random.default_rng(8); n = 240; A, Rr, Y, F = g.uniform(0, 6.283, n), g.gamma(2.0, .55, n) + .2, g.uniform(-2.5, 6.5, n), g.uniform(.3, 1, n)                    # embers rising round the peak
     def pos(tt): q = (Y + 2.5 + tt * .55 * F) % 9 - 2.5; return core + np.stack([np.cos(A + tt * .35 * F) * Rr, q - 1.0, np.sin(A + tt * .35 * F) * Rr], 1)
     P0 = pos(t - sh / 2); dots(rgb, dep, fm, P0, np.full(n, .0085), np.outer(F * ss(.1, 1.2, u) * (1 / (1 + np.linalg.norm(P0 - core, axis=1)**2 * .10)), VIO * 6 + ICE * 1.5), t, sh, w, W, H, cam_mount, pos(t + sh / 2), coc=False)
+    q0, ph, sp_, sd = spindrift(); k0 = ss(.0, .8, u)                                     # snow blown off the ridges, lit by the light on the peak
+    def drift(tt): a = (ph + tt * .26 * sp_) % 1; return q0 + np.stack([a * 1.9 * sp_ + .10 * np.sin(tt * 2.1 + sd * 40), .05 + a * .34 * (.4 + sd) + .06 * np.sin(tt * 1.7 + sd * 70), -a * .7 + .10 * np.cos(tt * 1.9 + sd * 55)], 1), a
+    (S0, a0), (S1, a1_) = drift(t - sh / 2), drift(t + sh / 2); S1 = np.where((a1_ < a0)[:, None], S0, S1); al = np.sin(np.pi * a0)**1.3 * (.25 + .75 * sd) / (.22 + np.linalg.norm(S0 - core, axis=1)**1.6 * .30) * k0
+    dots(rgb, dep, fm, S0, .0034 + .0050 * sd**3, np.outer(al, np.array([.62, .50, 1.35]) * 1.7), t, sh, w, W, H, cam_mount, S1, coc=False)
     x, y, z = project(core[None], cam_mount(t), w.tanx, w.tany, W, H); return float(x[0]), float(y[0])
 def _title(W, H):                                  # OLYMPUS in polished metal: the letters' own bevel bends a studio sky
     from PIL import ImageDraw, ImageFont, ImageFilter
@@ -253,8 +271,19 @@ def title(t, W, H):
     x = np.arange(W)[None, :] / W; y = np.arange(hh)[:, None] / W; sw = np.exp(-((x + y * .35 - lerp(-.15, 1.25, ss(2.7, 4.1, u))) / .055)**2)[..., None]; hot = 1 + 2.2 * np.exp(-((u - 1.75 - idx * .10) / .28)**2)[..., None]
     y0 = int(H * .742) - hh // 2; dy = 0; c = (col * hot + m[..., None] * sw * np.array([1.6, 1.5, 2.2])) * k; out[y0 + dy:y0 + dy + hh, :, :3] = c; out[y0 + dy:y0 + dy + hh, :, 3] = m * k[..., 0]; return out
 
+def pchip(X, Y):                                  # smooth curve through the points that never runs backwards
+    X, Y = np.array(X, float), np.array(Y, float); h = np.diff(X); d = np.diff(Y) / h; m = np.zeros(len(X)); w1, w2 = 2 * h[1:] + h[:-1], h[1:] + 2 * h[:-1]
+    m[1:-1] = (w1 + w2) / (w1 / d[:-1] + w2 / d[1:]); m[0], m[-1] = d[0], d[-1]
+    def f(x): i = int(np.clip(np.searchsorted(X, x) - 1, 0, len(h) - 1)); u = (x - X[i]) / h[i]; return Y[i] * (1 + 2 * u) * (1 - u)**2 + h[i] * m[i] * u * (1 - u)**2 + Y[i + 1] * u * u * (3 - 2 * u) + h[i] * m[i + 1] * u * u * (u - 1)
+    return f
+SONG0, END = 2 * 2.5996, 21.9
+_TAU = pchip([0, 1.325, 9.124, 11.723, 14.973, 16.9228, END], [0, 1.325, 11.723, IGN, T_IN, T_OUT, T_END])
+def TAU(t): return float(_TAU(min(max(t, 0), END)))
+def RATE(t): return (TAU(t + .01) - TAU(t - .01)) / (min(t + .01, END) - max(t - .01, 0))
+def shot(t, W, H, spp, sh=.55 / 60, hdr=False): return render(TAU(t), W, H, spp, sh * RATE(t), hdr=hdr)
 def buffers(W, H): return np.zeros((H, W, 3), FP), np.zeros((H, W), FP), np.zeros((H, W), FP)
-def render(t, W, H, spp, sh=.55 / 60, raw=False):
+def lens(t): return float(.26 * (1 - .8 * math.exp(-((t - DROP - .35) / .5)**2)) * (1 - .75 * ss(9, 12, t)) * (1 - ss(IGN, IGN + .6, t)) + .20 * ss(T_OUT + .3, T_OUT + 1.2, t))
+def render(t, W, H, spp, sh=.55 / 60, raw=False, hdr=False):
     f = C.c_float; fr = int(round(t * 60)); fl = np.zeros(3, FP); shaft, sx, sy, bloom, expo = 0.0, 0.0, 0.0, .50, 1.0; tt, tk = None, 0.0; rgb, dep, fm = buffers(W, H); XF0, XF1 = T_IN - .28, T_IN + .14
     if t < XF1:
         w, keep = world_params(t, W, H, sh); LW.render_world(C.byref(w), W, H, 0, W, 0, H, spp, C.c_uint32(fr + 1), ptr(rgb), ptr(dep), ptr(fm)); world_dots(rgb, dep, fm, t, sh, w, W, H)
@@ -269,13 +298,15 @@ def render(t, W, H, spp, sh=.55 / 60, raw=False):
             r2, d2, _ = buffers(W, H); render_tunnel(t, W, H, max(4, spp // 2), sh, r2, d2); q = 1 - (t - T_OUT) / .42; rgb = rgb * float(1 - .75 * q * q) + np.minimum(r2, 7) * float(q**1.7)
     a = ss5(T_OUT - .55, T_OUT, t) if t < T_OUT else math.exp(-(t - T_OUT) * 8.0); fl[:] = np.array([.30, .10, .85]) * a * .95
     b = math.exp(-((t - T_IN) / (.20 if t < T_IN else .42))**2); fl += (np.array([.10, .03, .30]) * b).astype(FP); fade = float(ss(0, .5, t) * (1 - ss(T_END - .75, T_END - .05, t)))
+    bad = ~np.isfinite(rgb)
+    if bad.any(): print('BAD PIXELS', round(t, 3), int(bad.sum()), file=sys.stderr); rgb[bad] = 0
     if raw: return rgb
-    out = np.zeros((H, W, 3), np.uint16); LP.finish(ptr(rgb), W, H, f(expo * 1.55), f(bloom), f(shaft), f(sx), f(sy), f(.32), f(.010), f(fade), ptr(fl), C.c_uint32(fr), ptr(tt) if tt is not None else None, f(tk), ptr(out)); return out
+    out = np.zeros((H, W, 3), np.uint16); h2 = np.zeros((H, W, 3), np.uint16) if hdr else None; LP.finish(ptr(rgb), W, H, f(expo * 1.55), f(bloom), f(shaft), f(sx), f(sy), f(.32), f(.010), f(fade), ptr(fl), C.c_uint32(fr), ptr(tt) if tt is not None else None, f(tk), ptr(out), f(lens(t)), f(3.4 * (1 - .55 * math.exp(-((t - T_OUT) / .45)**2)) * (1 - .35 * ss(T_IN - .3, T_IN + .2, t) * (t < T_OUT))), ptr(h2) if hdr else None); return (out, h2) if hdr else out
 if __name__ == '__main__':
     import time
     W, H, spp = int(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3]); ims = []
     for s in sys.argv[5:]:
-        t0 = time.time(); a = render(float(s), W, H, spp); print(s, round(time.time() - t0, 2), 's', flush=True); ims.append(Image.fromarray((a >> 8).astype(np.uint8)))
+        t0 = time.time(); a = shot(float(s), W, H, spp); print(s, round(time.time() - t0, 2), 's', flush=True); ims.append(Image.fromarray((a >> 8).astype(np.uint8)))
     n = len(ims); c = min(n, 8); r = (n + c - 1) // c; S = Image.new('RGB', (c * W, r * H))
     for i, m in enumerate(ims): S.paste(m, ((i % c) * W, (i // c) * H))
     S.save(sys.argv[4])

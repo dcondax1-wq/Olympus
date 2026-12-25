@@ -30,13 +30,16 @@ static void upadd(Img&dst,const Img&s,float g){ // bilinear
       for(int i=0;i<3;i++) o[i]+=g*((a[i]*(1-tx)+b[i]*tx)*(1-ty)+(c[i]*(1-tx)+e[i]*tx)*ty); } } }
 extern "C" {
 // bloom: levels /2../2^n added back; shafts: light streaming from (sx,sy) px; then the tone curve, vignette, grain, fade -> u16
-void finish(const float*rgb,int W,int H,float expo,float bloom,float shaft,float sx,float sy,float vig,float grain,float fade,const float*flash,uint32_t seed,const float*title,float tk,uint16_t*out){
+void finish(const float*rgb,int W,int H,float expo,float bloom,float shaft,float sx,float sy,float vig,float grain,float fade,const float*flash,uint32_t seed,const float*title,float tk,uint16_t*out,float streak,float hk,uint16_t*hdr){
   Img full(W,H); size_t N=(size_t)W*H*3; for(size_t i=0;i<N;i++){ float v=rgb[i]; full.d[i]=v>0&&v<1e4f?v:(v>=1e4f?1e4f:0.f); }
   if(title) for(size_t i=0;i<(size_t)W*H;i++){ float a=title[4*i+3]*tk; if(a>0) for(int c=0;c<3;c++) full.d[3*i+c]=full.d[3*i+c]*(1-a)+title[4*i+c]*tk; }
   vector<Img> L; L.push_back(down(full)); int nl=7; for(int i=1;i<nl;i++) L.push_back(down(L.back()));
   if(shaft>0){ Img&q=L[2]; Img r(q.w,q.h); float cx=sx/W*q.w,cy=sy/H*q.h; const int S=48;
     for(int y=0;y<q.h;y++)for(int x=0;x<q.w;x++){ float a[3]={0,0,0},w=1,ws=0; float jit=(hu(y*7919+x*104729+seed)&255)/255.f; for(int s=0;s<S;s++){ float k=(s+jit)/S*.82f; int X=(int)(x+(cx-x)*k),Y=(int)(y+(cy-y)*k); if(X>=0&&Y>=0&&X<q.w&&Y<q.h){ const float*p=&q.d[3*(Y*q.w+X)]; for(int c=0;c<3;c++)a[c]+=min(p[c],6.f)*w; } ws+=w; w*=.965f; } for(int c=0;c<3;c++) r.d[3*(y*q.w+x)+c]=a[c]/ws; }
     blur(r); upadd(full,r,shaft); }
+  if(streak>0){ Img&q=L[1]; Img r(q.w,q.h); float dk=expf(-1.f/(q.w*.085f)),nm=(1-dk)*.5f; const float tn[3]={.34f,.42f,1.f}; // the lens: a soft horizontal streak from the brightest points only
+    for(int y=0;y<q.h;y++){ float a=0; for(int x=0;x<q.w;x++){ const float*p=&q.d[3*(y*q.w+x)]; float v=min(max(0.f,max(max(p[0],p[1]),p[2])-3.f),30.f); a=a*dk+v*nm; for(int c=0;c<3;c++) r.d[3*(y*q.w+x)+c]=a*tn[c]; } a=0; for(int x=q.w-1;x>=0;x--){ const float*p=&q.d[3*(y*q.w+x)]; float v=min(max(0.f,max(max(p[0],p[1]),p[2])-3.f),30.f); for(int c=0;c<3;c++) r.d[3*(y*q.w+x)+c]+=a*tn[c]; a=a*dk+v*nm; } }
+    upadd(full,r,streak); }
   static const float g[7]={.30f,.26f,.22f,.18f,.15f,.13f,.10f};
   for(int i=0;i<nl;i++) blur(L[i]);
   for(int i=nl-1;i>0;i--) upadd(L[i-1],L[i],g[i]/g[i-1]*1.0f);
@@ -46,8 +49,11 @@ void finish(const float*rgb,int W,int H,float expo,float bloom,float shaft,float
     float u=(x+.5f)/W*2-1,v=(y+.5f)/H*2-1,vg=1-vig*(.55f*u*u*u*u+.75f*v*v*v*v); for(float&q:c) q*=vg;
     float m=max(max(c[0],c[1]),c[2]); if(m<1e-6f) m=1e-6f; float tm=1-expf(-m*1.15f); // hue-keeping curve with a way to white
     float wh=m<=1.2f?0:min(1.f,(m-1.2f)/9.f); wh=wh*(2-wh)*.85f;
-    for(int i=0;i<3;i++){ float a=c[i]/m; a=a+(1-a)*wh; float hp=a*tm,pc=1-expf(-c[i]*1.25f); float q=hp*.68f+pc*.32f; q=q*(q+.004f)/(q+.050f)*1.045f*min(1.f,fade*6); if(q<0)q=0;
+    float hl[3]; float hg=1+hk*(1-expf(-max(0.f,m-.9f)/7.f)); for(int i=0;i<3;i++){ float a=c[i]/m,a0=a; a=a+(1-a)*wh; float hp=a*tm,pc=1-expf(-c[i]*1.25f); float q=hp*.68f+pc*.32f; q=q*(q+.004f)/(q+.050f)*1.045f*min(1.f,fade*6); if(q<0)q=0; { float b=a0+(1-a0)*wh*.55f,hp2=b*tm,w2=hp2*.68f+pc*.32f; w2=w2*(w2+.004f)/(w2+.050f)*1.045f*min(1.f,fade*6); hl[i]=max(0.f,min(q,w2))*hg; }
       float s=q<=.0031308f?12.92f*q:1.055f*powf(q,1/2.4f)-.055f; uint32_t r=hu(sd+(uint32_t)(y*W+x)*3u+(grain>0?0:i)); float n=((r&0xffff)+(r>>16))/65535.f-1; s+=n*(grain*(.35f+.65f*(1-s))*min(1.f,s*14+.12f)+.0006f); 
-      out[o+i]=(uint16_t)(min(1.f,max(0.f,s))*65535.f+.5f); } }
+      out[o+i]=(uint16_t)(min(1.f,max(0.f,s))*65535.f+.5f); }
+    if(hdr){ float R=.6274f*hl[0]+.3293f*hl[1]+.0433f*hl[2],G=.0691f*hl[0]+.9195f*hl[1]+.0114f*hl[2],B=.0164f*hl[0]+.0880f*hl[1]+.8956f*hl[2]; const float wn=203.f/1000.f; R*=wn;G*=wn;B*=wn; float Yd=max(1e-6f,.2627f*R+.6780f*G+.0593f*B),k=powf(Yd,-1.f/6.f); float e[3]={R*k,G*k,B*k};
+      for(int i=0;i<3;i++){ float E=min(1.f,max(0.f,e[i])),s=E<=1/12.f?sqrtf(3*E):.17883277f*logf(12*E-.28466892f)+.55991073f; uint32_t r=hu(sd+(uint32_t)(y*W+x)*3u); float n=((r&0xffff)+(r>>16))/65535.f-1; s+=n*(grain*.55f*(1-s)*min(1.f,s*14+.10f)+.0005f); hdr[o+i]=(uint16_t)(min(1.f,max(0.f,s))*65535.f+.5f); } }
+  }
 }
 }

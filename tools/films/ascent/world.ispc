@@ -108,9 +108,9 @@ static f3 rings(uniform const World &w,f3 ro,f3 rd,float t,float pix){
     if(tt>0&&tt<t){
       f3 q=ro+rd*tt-oc; float x=dot3(q,a),y=dot3(q,b),r=sqrt(x*x+y*y),wd=max(s[7],pix*tt*1.2f/max(abs(dn),.05f)),e=(r-s[6])/wd;
       if(abs(e)<60){
-        float k=fr1((s[12]-atan2(y,x))*(.5f/PI)),tail=pow(1-k,s[13])*sstep(0.f,.006f,k)+.10f; float nr=sstep(3.f,9.f,tt);
-        float g=gauss(e)*2.2f+.045f/(1+e*e*.18f)/max(tail,.02f);
-        c=c+mk(s[8],s[9],s[10])*(s[11]*nr*tail*g*s[7]/wd)*exp(-tt*w.dens)+mk(1,1,1)*(s[11]*nr*.6f*pow(1-k,s[13]*5)*gauss(e*1.4f)*s[7]/wd);
+        float k=fr1((s[12]-atan2(y,x))*(.5f/PI)),tail=pow(max(1-k,1e-4f),s[13])*(s[13]>0?sstep(0.f,.006f,k):1.f)+.10f; float nr=sstep(3.f,9.f,tt);
+        float g=gauss(e)*2.2f+.045f*sq(1-sq(e*(1.f/60)))/(1+e*e*.18f)/max(tail,.02f);
+        c=c+mk(s[8],s[9],s[10])*(s[11]*nr*tail*g*s[7]/wd)*exp(-tt*w.dens)+mk(1,1,1)*(s[11]*nr*.6f*pow(max(1-k,1e-4f),s[13]*5)*gauss(e*1.4f)*s[7]/wd);
       }
     }
   }
@@ -191,6 +191,7 @@ static void wave(float &gx,float &gz,float x,float z,float r,float tau,float c,f
 }
 static f3 floorn(uniform const World &w,f3 p,float pw,float &rgh){
   float gx=0,gz=0;
+  if(w.ramp2>0&&w.rt2>0){ float X=p.x-w.rx2,Z=p.z-w.rz2,r=sqrt(X*X+Z*Z),a=w.ramp2*exp(-w.rt2*.9f)/(1+.05f*r),at=1/(1+sq(pw*2.2f)); wave(gx,gz,X,Z,r,w.rt2,15.f,2.2f,1.1f+1.2f*w.rt2,a*at); }
   if(w.ramp>0&&w.rt>0){
     float r=sqrt(p.x*p.x+p.z*p.z),a=w.ramp*exp(-w.rt*.42f)/(1+.9f*r); float k1=17/(1+.42f*w.rt),at=1/(1+sq(pw*k1*.9f));
     wave(gx,gz,p.x,p.z,r,w.rt,1.35f,k1,.16f+.24f*w.rt,a*at); wave(gx,gz,p.x,p.z,r,w.rt,.72f,k1*1.5f,.10f+.16f*w.rt,a*.55f*at);
