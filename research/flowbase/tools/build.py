@@ -5,7 +5,8 @@
 
 Reads   research/flowbase/<lane>/findings.jsonl   one claim per line, the 12 keys of docs/FLOWBASE_1225.md
         research/flowbase/<lane>/tests.csv        optional: test_id,family,p,n,effect  (one line per test RUN, raw p, blank p = none)
-        research/flowbase/corrections.jsonl       {"id":..,"set":{key:value},"why":..,"by":"z-skeptic"}; applied last, original kept
+        research/flowbase/z-skeptic/corrections.jsonl, then research/flowbase/corrections.jsonl
+                                                  {"id":..,"set":{key:value},"why":..,"by":"z-skeptic"}; applied last, original kept
         research/flowbase/wave.json               {"tests_run":{lane:n},"pins":{region:[ids]}}  (captain only)
 Writes  research/flowbase/KNOWLEDGE.json, brain.json, WAVE_TESTS.md and docs/ORDER_FLOW_BASE.md
 A bad line is left out and named; it never stops the build. Wave correction: Benjamini-Hochberg at 5% over every test run; a test that
@@ -185,9 +186,9 @@ def build():
     if os.path.exists(wp):
         with open(wp, encoding="utf-8") as f: wave = json.load(f)
     # corrections
-    byid, fixes, cp = {r["id"]: r for r in rows}, [], os.path.join(BASE, "corrections.jsonl")
-    if os.path.exists(cp):
-        for i, c in read_jsonl(cp):
+    byid, fixes = {r["id"]: r for r in rows}, []
+    for cp in (os.path.join(BASE, "z-skeptic", "corrections.jsonl"), os.path.join(BASE, "corrections.jsonl")):  # the captain's file has the last word
+        for i, c in read_jsonl(cp) if os.path.exists(cp) else ():
             if not isinstance(c, dict) or not {"id", "set", "why"} <= set(c) or not isinstance(c["set"], dict): errs.append(f"corrections line {i}: needs id, set, why"); continue
             r = byid.get(c["id"])
             if r is None: errs.append(f"corrections line {i}: no claim {c['id']}"); continue
@@ -195,7 +196,7 @@ def build():
             e = [f"unknown key {k}" for k in c["set"] if k not in KEYS or k == "id"] + bad(new, r["lane"], set())
             if e: errs.append(f"corrections line {i} ({c['id']}): " + "; ".join(e)); continue
             change = "; ".join(f"{k}: {r[k]} -> {v}" for k, v in c["set"].items() if r[k] != v)
-            r.setdefault("before", {k: r[k] for k in c["set"]}); r.update(c["set"]); r["corrected"] = c["why"]
+            r["before"] = {**{k: r[k] for k in c["set"]}, **r.get("before", {})}; r.update(c["set"]); r["corrected"] = c["why"]
             fixes.append({"id": c["id"], "change": change or "no change", "why": c["why"]})
     pins = wave.get("pins", {}); rows.sort(key=lambda r: score(r, pins)); by = {k: [r for r in rows if r["region"] == k] for k in REGIONS}
     # wave correction
