@@ -91,7 +91,7 @@
     "say": [
       ["Walk in", "Hi, is the owner in? I'm (name), I make websites for shops here in (city). I noticed you don't have a website I could find, so I built you a free preview. Can I show you on my phone? It takes 30 seconds. If you like it, it's $1,500 and $79 a month, or $149 a month with nothing upfront. I'll leave this page with the link."],
       ["DM", "Hi! I'm (name), a local web designer in (city). I made (business) a free preview website: (link). No cost to look. If you like it, I can make it yours this week. Want the details?"],
-      ["Follow-up", "Hi, it's (name). Did you get a chance to look at the preview for (business)? I can switch it on with your logo and photos in 2 days: $1,500 to start (or $149 a month, nothing upfront), $79 a month care plan, cancel any time. Want me to go ahead, or should I take it down?"],
+      ["Follow-up", "Hi, it's (name). Did you get a chance to look at the preview for (business)? I can switch it on with your logo and photos in 2 days: $1,500 to start (or $149 a month, nothing upfront), then a 12-month care plan at $79 a month. Want me to go ahead, or should I take it down?"],
       ["How much?", "$1,500 to set it up, then $79 a month for hosting and small changes (a 12-month care plan), or $149 a month for 12 months with nothing upfront."]
     ],
     "rules": "Take the setup fee before the site goes live (the billing kit makes the invoice). Demos: Netlify's free plan allows about 20 a month, after that drop them on Cloudflare Pages (free). One message, one follow-up, then stop. Put 30% of every payment in the tax pot."

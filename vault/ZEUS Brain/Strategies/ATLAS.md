@@ -64,6 +64,10 @@ _backtest = the bot's rules replayed on futures data (costs in); paper / live = 
 
 ## Tested and rejected
 
+> [!failure]- 2026-12-25 ATLAS S/R member without one level + side ...
+> 2026-12-25 ATLAS S/R member without one level + side (`research/foundry/atlas-levels/`, PREREG 97ac76b3e, 24 cells = 12 levels x buy / short, 25 tries, whole live ATLAS re-run: LIT no-opposite rule, one position, max 2 a day; $250 a trade, $1.90 + 1 tick; net $ vs live in 2024-25 / 2026 Jan-Jun / 2026 Jul-Dec): the rule (loses 2021-23 with 20+ trades) picked first-half-hour (opening range) HIGH shorts +$1,455 / -$882 / -$317 and overnight-HIGH shorts -$1,266 / -$576 / -$765; both +$247 / -$1,229 / -$951. Same signs in 2026 at heavy fills. Opening-range-high shorts: 53 trades, 15 won, -$1,891 in 5 years but 5 of 12 and +$990 in 2026; best drop of 24 by luck in 8 of 100 name shuffles. Funded ...
+> Write-ups: [[atlas-levels-2026-12-25|ATLAS levels]]
+
 > [!failure]- 2026-12-23 s-jan add-ons next to ATLAS on the ATLAS funded 25K for a JANUARY ...
 > 2026-12-23 s-jan add-ons next to ATLAS on the ATLAS funded 25K for a JANUARY first payout (`research/foundry/s-jan/`, PREREG 13759a93d, s-size engine, 2,000 paths, from today's balances, 18 sessions from Jan 5): ATLAS alone 30.1% / 7.8% (2026 / 2021-25 pool), + BOOK-B 32.5% / 10.7%, + A- 33.4% / 11.2% (one more blown path), + R2/R5, opening drive, Crabel ORB 30-32% / 7.8-9.2%: none reaches the pre-registered +5 points in both pools. Why: at 20% of the room ($109 risk today) the add-ons' stops ($240-500 a micro vs ATLAS ~$93) fit no micro, so 0.2-2.5 add-on trades in 18 sessions; every add-on also raises Rapid 25K blow-ups in 2021-25 (11% -> 14-17%). NO CARD. Also no early start: ATLAS Dec ...
 
@@ -351,6 +355,7 @@ _backtest = the bot's rules replayed on futures data (costs in); paper / live = 
 
 | Date | Write-up | Verdict |
 |---|---|---|
+| 2026-12-25 | [[atlas-levels-2026-12-25\|ATLAS levels]] | rejected |
 | 2026-12-22 | [[2026-12-22-s-atlasx\|ATLAS members in other sessions]] | research |
 | 2026-12-02 | [[newsday-skip-2026-12-02\|Tier-1 news days]] | research |
 | 2026-11-28 | [[setup-grades-2026-11-28\|Setup grades A+/A/B/C + conviction sizing for LIT, ATLAS, BLITZ]] | rejected |
@@ -390,9 +395,8 @@ _backtest = the bot's rules replayed on futures data (costs in); paper / live = 
 | 2026-11-17 | [[builder25k-eval-sizing-2026-11-17\|Eval sizing for a FRESH MFFU Builder 25K]] | adopt-candidate |
 | 2026-11-17 | [[atlas-revive-2026-11-17\|ATLAS revive]] | research |
 | 2026-11-16 | [[stack-one-account-2026-11-16\|More strategies on ONE MFFU account]] | promising |
-| 2026-11-16 | [[builder-levers-2026-11-16\|Three MFFU Builder levers for money sooner]] | adopt-candidate |
 
-... and 36 older (see the families).
+... and 37 older (see the families).
 
 ## Links
 
