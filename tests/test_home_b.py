@@ -69,7 +69,7 @@ def pure():
           t("trade", "today") == "ATLAS is long now" and o["down"]["today"]["due"] == "bad" and "first payout" in t("payout", "today") and t("eve", "today") == "3 accounts need a trade by Sat Dec 26" and t("lastday", "today") == "3 accounts need a trade today"
           and t("tasks", "today") == "Call the bank" and t("news", "today") == "2 expenses to confirm" and t("usual", "today") == "Nothing needs you right now", {c: t(c, "today") for c in o})
     p3, pt = o["paused"]["today"], o["paused"]["trading"]
-    check("a. a 7-day deadline days away: Trading counts the days, Today is his day with the deadline as its button", pt["n"] == "3 days" and pt["s"] == "3 accounts need a trade by Mon Dec 28. Needs the bot on before 3:15 PM ET."
+    check("a. a 7-day deadline days away: Trading counts the days, Today is his day with the deadline as its button", pt["n"] == "3 days" and "aused" not in pt["k"] and pt["s"] == "3 accounts need a trade by Mon Dec 28. Needs the bot on before 3:15 PM ET."
           and p3["line"] == "Nothing planned today" and p3["act"]["t"] == "3 accounts need a trade by Mon Dec 28" and p3["act"]["s"] == "Needs the bot on before 3:15 PM ET." and p3["open"] == "planner.html#daily", (p3, pt))
     dots = {c: sorted(i for i in IDS if o[c][i]["due"]) for c in o}
     check("a. a dot only for what is due today (or a PC that is down)", dots["usual"] == [] and dots["paused"] == [] and dots["lastday"] == ["trading"] and dots["tasks"] == ["planner"] and "trading" in dots["down"], dots)
