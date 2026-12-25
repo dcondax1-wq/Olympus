@@ -50,7 +50,7 @@ export function answer(q, m, R, names) {
   if (!m || !m.pc) return { kind, text: 'Your Olympus data is still loading. Ask again in a few seconds.', sources: [] };
   const bot = (names && names.bot) || 'Zlarior';
   const down = m.pc.state === 'down' && !m.pc.planned;   // a planned PC-off day (pc_off.json) is no alarm and no restart advice
-  const pcLine = down ? ` Heads up: ${m.pc.label}. At the PC, double-click START_BOT.bat and type your phrase.` : '';
+  const pcLine = down ? ` Heads up: ${m.pc.label}. Ask Claude for the next click.` : '';
   const out = (text, which) => ({ kind, text, sources: src(m, R, which) });
   if (kind === 'attention') {
     const P = arr(R.priorities(m));
@@ -91,7 +91,7 @@ export function answer(q, m, R, names) {
       + (M.drafts && M.drafts.n ? ` ${M.drafts.n} draft expense${M.drafts.n === 1 ? '' : 's'} (${R.usd(M.drafts.total)}) wait for your OK.` : ''), ['money']);
   }
   if (kind === 'bot') {
-    return out(`${bot}: ${m.pc.label}. ` + (m.pc.planned && m.pc.state === 'down' ? 'Off today on purpose: the bots are not trading, no alarm.' : down ? 'At the PC, double-click START_BOT.bat and type your live phrase yourself (Telegram /restart only reaches a running server).' : (m.pc.modelState || m.pc.sub || '')), ['pc']);
+    return out(`${bot}: ${m.pc.label}. ` + (m.pc.planned && m.pc.state === 'down' ? 'Off today on purpose: the bots are not trading, no alarm.' : down ? 'Ask Claude for the next click.' : (m.pc.modelState || m.pc.sub || '')), ['pc']);
   }
   if (kind === 'machine') {
     const o = m.ops || {};
