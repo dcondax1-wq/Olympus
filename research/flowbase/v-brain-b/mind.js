@@ -39,7 +39,7 @@
     $('sheet').innerHTML = `<h2>${esc(r.name)}</h2><p class="line">${esc(r.line)}</p><p class="seat">${place ? (place === 'heart' ? 'The last gate before a decision leaves.' : 'Comes in through the hand.') : SEAT[id][1]}</p><p class="dots">${list.map((x) => `<span><b>${x[1]}</b> ${x[0]}</span>`).join('')}</p><ol>${r.best.slice(0, 3).map((b) => `<li><span class="g g${b.grade}">${esc(word(b))}</span><span>${esc(dot(b.claim))}<span class="do">${esc(dot(b.so_what))}</span></span></li>`).join('')}</ol><p class="credit">${CREDIT}</p>`; $('sheet').scrollTop = 0; ui();
   }
   // ---- one question walked from data to decision
-  const best = (id, like) => { const l = (R[id] && R[id].best) || [], b = (like && l.find((x) => like.test(x.claim))) || l[0]; return b ? dot(b.claim) : ''; };
+  const best = (id, like) => { const all = (R[id] && R[id].best) || [], sound = all.filter((x) => x.grade !== 'D'), l = sound.length ? sound : all, b = (like && l.find((x) => like.test(x.claim))) || l[0]; return b ? (b.grade === 'D' ? `${word(b)}: ` : '') + dot(b.claim) : ''; };
   const WALK = [
     { t: 'Price ran the stops under yesterday’s low. Buy it?', s: 'One example question, from data to decision.', g: ov, f() { rest(); LG.lev0 = 1.5; } },
     { t: 'Hands: the tape comes in', id: 'tape', like: /delta|sign|size|follow/i, g: handCam(0), f() { rest(); LG.lev0 = 1.9; actG[2] = actG[3] = .95; wave = [1.7, .13, 1]; waveV = -.5; waveL = new Float32Array([.12, 0, 1, 1, 0, 0]); } },
