@@ -160,3 +160,12 @@ html[data-hs="jarvis"].oly-intro-on .hs-view { transform: translateY(var(--jr-fy
 [data-hs="jarvis"] .hs-sec:not(.jfolds) { padding-top: 26px; }
 /* the answer ends in one button: the page that finishes the job */
 [data-hs="jarvis"] .hs #ansLinks .jlink:first-child { padding: 0 20px; min-height: 48px; border-radius: 24px; background: var(--hs-fill2); font-weight: 600; }
+/* watch him think, see the answer take shape (jarvis-mind.js, owner 12-25): the same place as the rings, only while an answer is open */
+[data-hs="jarvis"] .hs-view > .jm { inset: 0 0 auto; height: clamp(316px, 37svh, 380px); overflow: hidden; opacity: 0; transition: opacity .42s var(--hs-ease); pointer-events: none; background: #000; }
+[data-hs="jarvis"] .hs-view.jm-on > .jm { opacity: 1; }
+[data-hs="jarvis"] .jm > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.jm-l { position: absolute; z-index: 1; left: 0; top: 0; max-width: 216px; font: 600 15px/1.25 var(--hs-font); letter-spacing: -.01em; color: #F5F7FB; white-space: nowrap; text-shadow: 0 0 3px #000, 0 0 10px rgba(0, 0, 0, .9), 0 0 18px rgba(0, 0, 0, .8); will-change: transform, opacity; }
+.jm-l b { display: block; font-weight: inherit; } .jm-l small { display: block; font-size: 13px; font-weight: 500; color: #B9C4D8; }
+.jm-l[data-k="src"]::before { content: ''; position: absolute; z-index: -1; inset: -12px -18px; border-radius: 30px; background: radial-gradient(closest-side, rgba(2, 4, 10, .88) 40%, rgba(2, 4, 10, .6) 70%, transparent); }
+.jm-l[data-k="cap"] { font-weight: 500; color: #B9C4D8; }
+.jm-l[data-k="bar"] { text-align: center; font-size: 13px; } .jm-l[data-k="bar"] small { font-size: 14px; font-weight: 600; color: #F5F7FB; } .jm-l[data-k="bar"] b { font-weight: 500; color: #B9C4D8; }

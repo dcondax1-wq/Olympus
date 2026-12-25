@@ -53,11 +53,12 @@ export function mountRings(host, opts) {
   const cv = el('canvas', 'jhud-cv'); cv.setAttribute('aria-hidden', 'true'); cv.style.opacity = '0'; view.append(cv);
   const fh = o.facts || null, P = {};                               // the numbers: their own quiet grid, folded
   if (fh) { fh.textContent = ''; for (const k of ['z', 'a', 'b', 'n', 'p']) { const p = el('div', 'jhud-p'); p.dataset.k = k; const l = el('span', 'jhud-pl'), v = el('b', 'jhud-pv'), s = el('span', 'jhud-ps'); p.append(l, v, s); if (k === 'p') p.hidden = true; fh.append(p); P[k] = { p, l, v, s }; } }
-  const H = { frames: 0, motion: reduced() ? 'off' : 'on', state: 'idle', level: 0, data: null, gl: false, src: '', setState, setLevel, setData, hear, word: say, setSmall, destroy };
+  const H = { frames: 0, motion: reduced() ? 'off' : 'on', state: 'idle', level: 0, data: null, gl: false, src: '', setState, setLevel, setData, hear, word: say, setSmall, hold: (v) => { quiet = !!v; kick(); }, destroy };
   let G = null; try { G = glOf(cv); } catch (e) { G = null; } H.gl = !!G;
   const mix = { hs: 0, th: 0 }, out = [9, 9, 9, 9], inn = [9, 9, 9, 9];
   let small = 0, zoom = 0, raf = 0, last = 0, T = 0, spin = 0, amp = 0, on = true, dead = false, seen = 0, lastWord = 0, rest = 0, fit = true, slow = 0, scale = 1, vid = null, tex = false, fresh = false, io = null, ro = null, mo = null;
-  const held = () => D.hidden || root.classList.contains('oly-intro-on') || root.classList.contains('forge-on');
+  let quiet = false;                                                 // something else stands in their place (jarvis-mind.js)
+  const held = () => quiet || D.hidden || root.classList.contains('oly-intro-on') || root.classList.contains('forge-on');
   const active = () => H.state !== 'idle' || out.some((x) => x < 1) || inn.some((x) => x < 1) || amp > 0.03 || Math.abs(zoom - goal()) > 0.002;
   const goal = () => (small ? 0.72 : home);                          // an answer is on the page: the rings step back, still whole, still alive
   let home = 0.92, mid = 0;                                          // home = how big, mid = where the core sits (px): the whole outer ring between the top line and the words

@@ -138,6 +138,7 @@
 <script type="module" src="../jarvis/answers.js?v=15"></script>
 <script src="hs.js?v=1"></script>
 <script type="module" src="jarvis-home.js?v=1"></script><!-- the rings (jarvis-rings.js), "Brief me" and the three questions (jarvis-brief.js) -->
+<script type="module" src="jarvis-mind.js?v=1"></script><!-- watch him think, the answer takes shape (hs-gl.js, jarvis-figure.js) -->
 <script>
 (function () {
   function $(id) { return document.getElementById(id); }
@@ -204,6 +205,7 @@
       var a = document.createElement("a"); a.className = "jlink"; a.href = l.href; a.textContent = "Open " + String(l.label || "page").slice(0, 40); L.appendChild(a);
     });
   }
+  function tell(k, d) { dispatchEvent(new CustomEvent("jarvis:" + k, { detail: d })); }   /* jarvis-mind.js: the thinking and the figure */
   function done() { box.dataset.n = String(+(box.dataset.n || 0) + 1); if (window.__jhud) window.__jhud.setState("idle"); }
   /* Phase 4 (owner 12-20 "finish Jarvis"): any answer can go deeper. "Think deeper with Claude" opens claude.ai on his own plan with the
      question + the live data (../jarvis/deep-brain.js handoffUrl: the rules, the model's facts, capped). Never under a private answer
@@ -287,7 +289,7 @@
   function show(q, kind, spoken, brief) {
     if (window.JHOME) { if (/^(brief me|give me (my|the) brief(ing)?|morning brief(ing)?)[.!]?$/i.test(String(q).trim())) { window.JHOME.brief(); return; } window.JHOME.stop(); }
     var my = ++seq, J = J1(), E = window.JARVIS_ANSWERS;
-    box.dataset.empty = "0"; $("ansq").textContent = q; links([]); $("ansDeep").hidden = true; from(null); fixit(null);
+    tell("ask", q); box.dataset.empty = "0"; $("ansq").textContent = q; links([]); $("ansDeep").hidden = true; from(null); fixit(null);
     if (!J && !E) { var a0 = old(q, kind || route(q)); if (a0) remember(q, a0); if (spoken && a0) say(a0); done(); return; }
     box.dataset.busy = "1"; put("Thinking…"); if (window.__jhud) window.__jhud.setState("thinking");
     var p = J ? (brief ? J.briefing() : J.ask(q, { voice: !!spoken })) : E.ask(q);
@@ -295,13 +297,13 @@
       if (my !== seq) return;
       var text = r && r.text ? r.text : "I could not answer that one.";
       put(text);
-      links(r && r.links); deep(q, r); from(r); fixit(r); land();
+      links(r && r.links); deep(q, r); from(r); fixit(r); land(); tell("reply", { text: text, from: r && r.from });
       remember(q, text);
       var quiet = r && r.control ? control(r.control) : false;
       if (J) { pill(); chips(); }
       if (spoken && !quiet && r && (r.say || r.text) && say(r.say || r.text)) { box.dataset.n = String(+(box.dataset.n || 0) + 1); return; }   /* the core keeps thinking until the voice starts, then speaks, then rests (say) */
       if (window.__jhud) { window.__jhud.setState("speaking"); setTimeout(function () { if (my === seq) done(); else box.dataset.n = String(+(box.dataset.n || 0) + 1); }, 900); } else done();
-    }, function () { if (my !== seq) return; var a1 = old(q, kind || route(q)); land(); if (spoken && a1) say(a1); done(); });
+    }, function () { if (my !== seq) return; var a1 = old(q, kind || route(q)); land(); tell("reply", { text: a1 }); if (spoken && a1) say(a1); done(); });
   }
   /* the brain's status line and its card (Test / Save / Turn off / Forget key): the key is checked before it is kept, a refused one never is */
   var NAMES = { groq: "Groq", gemini: "Gemini", openrouter: "OpenRouter", anthropic: "Anthropic" };
