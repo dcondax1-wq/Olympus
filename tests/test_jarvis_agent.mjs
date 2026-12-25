@@ -303,6 +303,32 @@ check('1. a broken event is skipped, a stream that stops half way is not an answ
   check('10f. a page he names', C.pageAsked('show me the dream journal screen') === 'dream journal' && C.pageAsked('take me to the options scanner') === 'options scanner' && C.pageAsked('how is atlas') === '', C.pageAsked('show me the dream journal screen'));
   check('10f. a balance card answers a balance question only', C.fitsCard('how is atlas doing', { intent: 'acct' }) && !C.fitsCard('how much does lit risk per trade', { intent: 'acct' }) && !C.fitsCard('what time is the dentist', { intent: 'time' }) && C.fitsCard('what time is it', { intent: 'time' }));
 }
+/* ---- 10g. a question loses the address, number or password in it before it leaves; a statement with one still stays */
+{
+  const B = await import('../tools/web_public/jarvis/brain.js');
+  const Y = [['can they evict Rosalind Fairweather from 1420 Marlowe Street, Apt 4B, Trenton, NJ 08608', /Rosalind|Fairweather|1420|Marlowe|4B|Trenton|08608/], ['who called me from (609) 555 0177', /609|0177/], ['is 4539 1488 0343 6467 a visa card', /4539|6467/], ['can someone steal my id with 078-05-1120', /078|1120/], ['what bank has routing number 021000021', /021000021/], ['should i worry that my card ending in 4417 got declined', /4417/], ['is hunter2xyz a strong password', /hunter2/], ['is my password demelza too weak', /demelza/], ['is it bad that my password is "purple goat lamp"', /purple|goat|lamp/], ['Can Tobias Wrenfield at 12 Oak Lane sue me', /Tobias|Wrenfield|Oak/], ['how far is 88 n birch ave from the beach', /88|birch/]];
+  for (const [q, rx] of Y) { const x = B.redact(q); check(`10g. cut: "${q.slice(0, 44)}"`, x.what.length && !rx.test(x.text) && !B.staysHere(x.text), x); }
+  const N = ['how do i make a strong password', 'reset my password how', 'is 28,075.75 a big level', 'is 10 minutes a long drive', 'what is 1000000000 divided by 4', 'who is Warren Buffett', 'balance on account 2', 'how much is a 15000 dollar loan', 'what happened on 2026-12-15', 'how do i get to 100k a month', 'how much is 1,577 leads times 79'];
+  check('10g. nothing cut from plain questions', N.every((q) => B.redact(q).text === q && !B.redact(q).what.length), N.filter((q) => B.redact(q).what.length));
+  for (const q of ['i moved to 1420 Marlowe Street', 'my wifi password is Plum!tree22', 'Tobias Wrenfield lives at 12 Oak Lane', 'my card is 4539 1488 0343 6467']) check(`10g. a statement still stays: "${q}"`, B.staysHere(B.redact(q).text) && B.staysHere(q), B.redact(q).text);
+  const st = mem(), log = []; st.setItem('jarvis.smart', JSON.stringify({ v: 2, on: true, provider: 'groq', keys: { groq: K.groq } }));
+  const data = { refresh: async () => null, getFacts: () => ({ now: Date.now(), market: { open: false, text: 'closed' }, live: null, kalshi: null, kalshiState: '', planner: null, apps: [] }), refreshLive: async () => null, refreshKalshi: async () => null, kalshiView: () => null };
+  const J = C.createJarvis({ storage: st, mods: { brain: B, agent: A, data }, agentOpts: { fetch: async (u, x) => { log.push(x.body); return ok(say(who(u), 'Ask a tenant lawyer.')); } } }); await J.ready;
+  for (const [q, rx] of Y.slice(0, 8)) { const n = log.length, r = await J.ask(q), b = log.slice(n).join('\n'); check(`10g. chain: "${q.slice(0, 44)}" goes without it, and says so`, log.length > n && b.includes('[kept on your phone]') && !rx.test(b) && /I kept .* on your phone/.test(r.text) && /kept/.test(r.say), [r.src, r.intent, r.text]); }
+  const n = log.length; await J.ask('any ideas for a calm evening'); check('10g. chain: and not one of them as history', log.length > n && !Y.some(([, rx]) => rx.test(log.slice(n).join('\n').replace(/\[\w+ kept/g, ''))), '');
+  const m = log.length, h = await J.ask('Tobias Wrenfield lives at 12 Oak Lane'); check('10g. chain: a statement: held, no request', log.length === m && h.intent === 'kept_private', h.intent); await J.ask('send it'); check('10g. chain: "send it" sends it without the address', log.length > m && !/Wrenfield|Oak Lane/.test(log.slice(m).join('')), log.length - m);
+  const b = B.createBrain({ getFacts: data.getFacts, now: () => new Date(), storage: st, open() {}, autoOpen: false, fetch: async (u, x) => { log.push(x.body); return new Response(JSON.stringify({ choices: [{ message: { role: 'assistant', content: 'Ask a tenant lawyer.' } }] }), { status: 200, headers: { 'content-type': 'application/json' } }); } }), k = log.length, r1 = await b.ask(Y[0][0]); check('10g. brain.js alone: cut too', log.length > k && !Y[0][1].test(log.slice(k).join('\n')) && /I kept/.test(r1.text), [log.length - k, r1.intent, r1.text]);
+}
+/* ---- 10h. no AI on: the free look-ups never get an address or a number either */
+{
+  const B = await import('../tools/web_public/jarvis/brain.js'), T = await import('../tools/web_public/jarvis/tools.js'), urls = [], was = globalThis.fetch;
+  globalThis.fetch = async (u) => { urls.push(decodeURIComponent(String(u))); throw new TypeError('offline'); };
+  try {
+    const J = C.createJarvis({ storage: mem(), mods: { brain: B, agent: A, tools: T, data: { refresh: async () => null, getFacts: () => ({ now: Date.now(), market: { open: false, text: 'closed' }, live: null, kalshi: null, kalshiState: '', planner: null, apps: [] }), refreshLive: async () => null, refreshKalshi: async () => null, kalshiView: () => null } } }); await J.ready;
+    for (const q of ['who is 4539 1488 0343 6467', 'what is 1420 Marlowe Street worth', 'search the web for 1420 Marlowe Street', 'who is at 609-555-0177']) await J.ask(q); check('10h. look-ups: nothing private in any request', !urls.some((u) => /4539|6467|marlowe|0177/i.test(u)), urls);
+    await J.ask('who is albert einstein'); check('10h. look-ups: a plain one still goes', urls.some((u) => /wikipedia/.test(u) && /einstein/i.test(u)), urls.slice(-3));
+  } finally { globalThis.fetch = was; }
+}
 /* ---- 11. the file itself */
 {
   const src = fs.readFileSync(path.join(JV, 'agent.js'), 'utf8'); check('11. iPhone Safari 16: no lookbehind', !/\(\?<[=!]/.test(src)); const hosts = [...new Set(src.match(/https:\/\/[a-z0-9.-]+/g) || [])]; check('11. only the four providers\' hosts', hosts.every((h) => /api\.groq\.com|generativelanguage\.googleapis\.com|openrouter\.ai|api\.anthropic\.com/.test(h)), hosts); check('11. no console, no eval', !/\bconsole\.(log|warn|error|info)|\beval\(|new Function/.test(src));

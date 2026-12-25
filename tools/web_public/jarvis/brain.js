@@ -582,9 +582,38 @@ function clauseStays(c0) {
   return (num && !/^(?:top|best|the best|first|last|next|\d+ (?:best|ways|things|ideas|tips|percent|%))\b/i.test(c) && /[a-z]{3}/i.test(c) && new1) || (new1 && (self || /\bstill\b|\b(?:mon|tues|wednes|thurs|fri|satur|sun)days?\b|\b(?:log ?in|address|account|email|phone|cell|number)\b/i.test(c) || /^(?:been|behind|back|off|out|done|late|stuck|sick|sober|broke|home|here|interview|meeting|date|party|dinner|lunch|breakfast|drinks|class|exam|test|court|flight|trip|visit|call|cousin)\s+(?:at|in|on|with|from|to|for|by|again|since|sober|w)\b/i.test(c) || /^(?:been|sober|stuck)\b/i.test(c)));
 }
 export function staysHere(text) {
-  const x = String(text == null ? '' : text).slice(0, 2000).replace(/[\u2018\u2019]/g, "'").trim(); if (!x) return false; if (looksPrivate(x)) return true;
+  const x = bareOf(String(text == null ? '' : text).slice(0, 2000)).replace(/[\u2018\u2019]/g, "'").trim(); if (!x) return false; if (looksPrivate(x)) return true;
   return x.split(/(?:[.!?;\n]+(?=\s|$)|,\s+|\s+[-\u2013\u2014]+\s+|\s+(?:and|but|so|because|cuz|bc)\s+(?=(?:i|im|i'm|my|we|he|she|they)\b))/i).some(clauseStays);
 }
+/* redact(text) -> { text, what }: a question that may go still loses an address, a phone or mail, a card / bank / SSN-like number, a password, and the
+   full name beside one of them. what: the plain names of the parts cut ("the address"), for the line under the answer. */
+export const CUT = '[kept on your phone]';
+const PW_PLAIN = /^(?:manager|managers|reset|resets|generator|protected|protect|strong|weak|safe|secure|strength|length|policy|change|changed|expired|forgotten|leaked|hacked|stolen|long|enough|rules?|tips?|ideas?|app|apps|for|every|each|without|between|across|how|what|why|when|where|who|please|now|help)$/i;
+export function redact(text) {
+  const what = []; let x = String(text == null ? '' : text).replace(/[\u2018\u2019]/g, "'");
+  const cut = (rx, name, f) => { x = x.replace(rx, (...m) => { const y = f ? f(...m) : CUT; if (y !== m[0] && what.indexOf(name) < 0) what.push(name); return y; }); };
+  cut(/[^\s@<>]+@[^\s@<>]+\.\w{2,}/g, 'the e-mail address');
+  // passwords first: what follows the word, what is in quotes, and any mix of letters and figures near it
+  if (/\b(?:pass ?(?:word|code|phrase)s?|pwd?|log ?in|user ?name|wi-?fi)\b/i.test(x)) {
+    cut(/(["\u201c])[^"\u201c\u201d]{2,60}(["\u201d])/g, 'the password');
+    cut(/\b(pass ?(?:word|code|phrase)|pwd?|user ?name|log ?in)((?: (?:for|to|on|of) (?:my |the |our )?[\w-]+)?(?: (?:is|was|be|to|as)|\s*[:=])? *)([^\s,?]+)/gi, 'the password', (m, a, b, c) => { const w = c.toLowerCase().replace(/[.!']+$/, ''); return c[0] === '[' || ((GENERAL_WORDS.has(w) || PW_PLAIN.test(w)) && !/\d/.test(w)) ? m : a + b + CUT; });
+    cut(/(?:^|\s)((?=[^\s]*\d)(?=[^\s]*[a-z])[^\s?,]{5,})/gi, 'the password', (m, c) => (/^\$?[\d.,]+(?:k|m|mg|pm|am|st|nd|rd|th|%)?$/i.test(c) ? m : m.replace(c, CUT)));
+  }
+  cut(/\b(pin|cvv|cvc|passcode|code|combo|combination)((?: (?:number|no\.?|for (?:my |the )?\w+))?(?: (?:is|was)|\s*[:#=])? *)\d[\d-]{2,}\b/gi, 'the code', (m, a, b) => a + b + CUT);
+  cut(/\b((?:account|acct|card|routing|bank|policy|licen[cs]e|passport|member|ssn|social(?: security)?)(?: (?:number|no\.?|ending(?: in)?|is|was|last (?:four|4)))*(?:\s*[:#=])? *)((?:[a-z]{0,2}\d[\d -]{2,}\d|\d{4}))\b/gi, 'the number', (m, a, b) => (/^(?:account|acct|bank|card|policy)\s*$/i.test(a) && b.replace(/\D/g, '').length < 7 ? m : a + CUT));
+  cut(/\b\d{3}[- ]\d{2}[- ]\d{4}\b/g, 'the number'); cut(/\b(?:\d[ -]?){12,18}\d\b/g, 'the number');
+  cut(/(?:\+?\d{1,2}[ .-]?)?(?:\(\d{3}\)|\b\d{3})[ .-]?\d{3}[ .-]?\d{4}\b|\+\d[\d .-]{8,}\d|\b\d{3}[-.]\d{4}\b/g, 'the phone number', (m) => (/^\d+0{6,}$/.test(m) ? m : CUT));
+  cut(/\b\d{9,19}\b/g, 'the number', (m) => (/0{6,}$/.test(m) ? m : CUT));
+  cut(/\b\d{1,5}[a-z]? (?!(?:min|minute|hour|hr|mile|day|week|month|year|block|percent|point|dollar|buck|time|people|more|k)s?\b)(?:[NSEW]\.? |north |south |east |west )?(?:[A-Za-z0-9.'-]+ ){1,3}?(?:st|street|ave|avenue|rd|road|blvd|boulevard|ln|lane|dr|drive|ct|court|pl|place|way|ter|terrace|pkwy|parkway|hwy|highway|cir|circle)\b\.?(?:,? (?:apt|apartment|unit|suite|ste|floor|fl|#)\.? ?#?[\w-]+)?|\bp\.? ?o\.? box \d+\b/gi, 'the address');
+  cut(/(\[kept on your phone\]),? (?:(?:[A-Z][a-z]+,? ){1,3}(?:[A-Z]{2}\b(?:,? \d{5}(?:-\d{4})?\b)?|\d{5}(?:-\d{4})?\b)|[A-Z]{2},? \d{5}\b|\d{5}(?:-\d{4})?\b)/g, 'the address', (m, a) => a);
+  // a full name beside one of those: the pair is what points at a person
+  if (what.length) cut(/\b[A-Z][a-z'-]+(?: [A-Z][a-z'-]+){1,3}\b/g, 'the name', (m) => { const w = m.split(' '); let i = 0; while (i < w.length && (GENERAL_WORDS.has(w[i].toLowerCase()) || ASK_START.test(w[i] + ' x'))) i++; return w.length - i < 2 ? m : w.slice(0, i).concat(CUT).join(' '); });
+  return { text: what.length ? x : String(text == null ? '' : text), what };
+}
+/** the same text for the "does it stay?" rules: a part already cut is one unknown word, and the word "password" beside it gives nothing away any more */
+export const bareOf = (t) => { const x = String(t == null ? '' : t); return x.indexOf(CUT) < 0 ? x : x.split(CUT).join('zzkept').replace(/\b(?:wi-?fi )?(?:pass ?(?:word|code|phrase)|log ?in|user ?name|pin|code)s?\b/gi, 'thing'); };
+/** the line under the answer, and its spoken form */
+export const cutLine = (what) => `I kept ${what.length > 1 ? `${what.slice(0, -1).join(', ')} and ${what[what.length - 1]}` : what[0]} on your phone. The AI did not get ${what.length > 1 ? 'them' : 'it'}.`;
 const storeOf = (st) => { if (st) return st; try { return typeof localStorage !== 'undefined' ? localStorage : null; } catch (_) { return null; } };
 export function planToAi(storage) { try { return storeOf(storage).getItem(PLAN_AI_KEY) === '1'; } catch (_) { return false; } }
 // one plain word of the app's own ("Trading", "Payout") says nothing about him, and cutting it would cut the facts
@@ -616,6 +645,8 @@ export function createBrain(opts) {
   const assistant = isObj(o.assistant) && typeof o.assistant.handle === 'function' ? o.assistant : null;
   // the tools (tools.js, optional): function calling for smart mode, and the no-key answers (weather, Wikipedia, units ...)
   const tools = isObj(o.tools) && typeof o.tools.run === 'function' ? o.tools : null;
+  // the free look-ups (Wikipedia, DuckDuckGo ...) send his words out as typed: never a question with an address, a number or a password in it
+  const webLocal = async (raw, q, env, op) => (redact(raw).what.length ? null : tools.local(raw, q, env, op));
   // the modes (modes.js, optional, 2026-11-03): Trading / Research / Business / Life / Auto, and "think for me"
   const modes = isObj(o.modes) && typeof o.modes.think === 'function' ? o.modes : null;
   // the bots (bots.js, optional, 2026-11-04): Jarvis x the two live bots. answer() = armed / did we trade today / yesterday / the game
@@ -1963,7 +1994,7 @@ export function createBrain(opts) {
   // the talk an AI may see is an allow list: a turn an AI answered itself, or one of the public answers below. Never his notes, bills, shifts, dates,
   // codes or numbers, never a "yes" / "no", never his Planner's words: those turns stay on this phone, his side and ours.
   const PUBLIC_TURN = /^(kalshi|market|pnl_?|trades|target|rules|room|pace|eval|dll|balance|waiting|last_trade|trading|time|quote|positions|pc|no_live|next_setup|price|crypto|deals|verse|weather|convert|world_clock|define)$/;
-  const okTurn = (raw, r) => !!r && !r.private && !r.pending && !staysHere(raw) && !looksPrivate(r.text) && !YES_RX.test(norm(raw)) && !NO_RX.test(norm(raw)) && (r.smart === true || PUBLIC_TURN.test(r.intent || ''));
+  const okTurn = (raw, r) => !!r && !r.private && !r.pending && !staysHere(raw) && !redact(raw).what.length && !looksPrivate(r.text) && !YES_RX.test(norm(raw)) && !NO_RX.test(norm(raw)) && (r.smart === true || PUBLIC_TURN.test(r.intent || ''));
   function smartMessages(text, turns) {
     const msgs = [], clean = planScrub(store());
     for (const m of hist.filter((h) => h.ok).slice(-(turns || 6))) {
@@ -2098,6 +2129,8 @@ export function createBrain(opts) {
     return { ...fallback, text: fallback.text + (r && /^(numbers|stopped|private)$/.test(r.reason) ? '' : `\n(Smart mode is unavailable: ${why}.)`), smartError: why };
   }
   async function smartAnswer(text, V, fallback, voice, chat) {
+    const cutQ = redact(text);                                                     // the AI gets the question without the address, number or password in it
+    if (cutQ.what.length) { const r = await smartAnswer(cutQ.text, V, fallback, voice, chat), l = cutLine(cutQ.what); return r && r.smart ? { ...r, text: `${r.text}\n${l}`, speak: `${r.speak || ''} ${l}`.trim() } : r; }
     lastPlan = V && V.plan ? { ev: V.plan.ev, tasks: V.plan.tasks, projects: V.plan.projects } : lastPlan;
     if (text !== heldPrivate && staysHere(text)) {                                 // his private words: the local answer, or his word first
       if (fallback && fallback.text && !/^(fallback|chat)$/.test(fallback.intent || '')) return { ...fallback, private: true };
@@ -2257,7 +2290,7 @@ export function createBrain(opts) {
   // open conversation: the model with the persona when smart mode is on, else her offline line and the 3-step key hint
   async function chatReply(raw, V, voice) {
     if (!smartOn() && tools) {                       // no key: "who is ...", "what is ..." from Wikipedia before the offline line
-      const lk = await tools.local(raw, norm(raw), toolEnv(V), { late: true }).catch(() => null);
+      const lk = await webLocal(raw, norm(raw), toolEnv(V), { late: true }).catch(() => null);
       if (isObj(lk) && lk.text) return offerOnce(lk);
     }
     const off = safeCall(() => assistant.offline(raw, norm(raw))) || { text: FALLBACK, intent: 'fallback' };
@@ -2405,7 +2438,7 @@ export function createBrain(opts) {
           if (!good(mr) && !asked) mr = await memAsk();
           // the tools' own answers (tools.js): the weather, a time zone, units, a definition, "look up ...", and follow-ups on them
           let tr = null;
-          if (!good(mr) && tools) { try { tr = await tools.local(raw, q, toolEnv(V), { late: false }); } catch (_) { tr = null; } }
+          if (!good(mr) && tools) { try { tr = await webLocal(raw, q, toolEnv(V), { late: false }); } catch (_) { tr = null; } }
           if (good(tr)) r = tr;
           else if (!good(mr) && smartOn() && WANTS_MODEL_RX.test(q) && !NOT_MODEL_RX.test(q)) {
             // "make me a leg day plan and save it", "write a text to her", "explain ...": the model's job, with the rule answer as fallback
@@ -2425,7 +2458,7 @@ export function createBrain(opts) {
       if (skills && !bySkill && r && r.intent !== 'fallback' && typeof skills.heard === 'function') safeCall(() => skills.heard());        // another part answered: a follow-up no longer refers to the skills' last answer
       if (r && r.intent === 'fallback' && missedSkill && !(S.on && S.keys[S.provider])) r = missedSkill;       // a skill's honest "I don't have that" beats the generic line
       if (!r && assistant) r = await chatReply(raw, V, voice);                       // anything else: open conversation
-      if (!r && tools && !smartOn()) { const lk = await tools.local(raw, q, toolEnv(V), { late: true }).catch(() => null); if (isObj(lk) && lk.text) r = offerOnce(lk); }
+      if (!r && tools && !smartOn()) { const lk = await webLocal(raw, q, toolEnv(V), { late: true }).catch(() => null); if (isObj(lk) && lk.text) r = offerOnce(lk); }
       if (!r && missedSkill) r = missedSkill;
       if (!r) {
         r = { text: FALLBACK, speak: 'Pardon me, I did not catch that. Try asking how the bots are doing, or what is on today.', intent: 'fallback' };
