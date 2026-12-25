@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>The day dial</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#030407">
+<link rel="stylesheet" href="dial.css"></head>
+<body>
+<canvas id="light"></canvas><canvas id="words"></canvas><div id="pad" tabindex="0" role="img" aria-label="NQ, the day as a 24-hour dial. Hold to read a spot, drag to turn the hand, tap to unroll."></div>
+<header><button id="day" aria-haspopup="listbox" aria-expanded="false"><span></span><svg width="11" height="7" viewBox="0 0 11 7"><path d="M1 1l4.5 4.5L10 1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button><i></i><button id="tf"></button><button id="roll"></button></header>
+<ul id="days" role="listbox" hidden></ul>
+<p id="say" aria-live="polite"></p>
+<section id="near"></section>
+<section id="card"></section>
+<footer><button id="play" aria-label="Play"></button><div id="track"><canvas id="mini"></canvas><input id="scrub" type="range" min="0" max="1" step="any" aria-label="Time of day"></div></footer>
+<noscript>This chart needs JavaScript.</noscript>
+<script src="data.js"></script><script src="plans.js"></script><script src="planner_core.js"></script><script src="model.js"></script><script src="gl.js"></script><script src="dial.js"></script><script src="app.js"></script>
+</body></html>
