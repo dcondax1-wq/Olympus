@@ -4,7 +4,7 @@
  *   2. the page: the 3D view first. On a phone the sheet opens folded to the title, the number, one plain sentence and the slider; 'More'
  *      (or a swipe up) opens the rest: the Scout line, freshness, how right, every number. A 'Labels' button shows all 3D labels.
  * No data is read here. No URL text, no unseeded random. */
-import { H, THREE } from './hubs.js?v=7';
+import { H, THREE } from './hubs.js?v=8';
 
 const DOC = document;
 const VP = { value: new THREE.Vector2(390, 844) }, DPR = { value: 2 };

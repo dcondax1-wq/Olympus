@@ -19,10 +19,11 @@ const WD = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'S
 const KEY = 'ren.home8.v1', KEEP_S = 12 * 3600;
 
 /** New York clock of epoch seconds -> { ymd, wd (0 = Sunday), min (minutes after midnight), hm '10:42' } */
+let ET_FMT = null;   // building a formatter is the slow part: one for the whole page
 export function etParts(t) {
   try {
     const p = {};
-    new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+    (ET_FMT = ET_FMT || new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }))
       .formatToParts(new Date(t * 1000)).forEach((x) => { p[x.type] = x.value; });
     const h = Number(p.hour) % 24, mi = Number(p.minute);
     return { ymd: `${p.year}-${p.month}-${p.day}`, wd: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(p.weekday), min: h * 60 + mi, hm: `${String(h).padStart(2, '0')}:${String(mi).padStart(2, '0')}` };
