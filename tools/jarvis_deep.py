@@ -16,6 +16,7 @@ Publish: docs/JARVIS_DEEP.md (declare the capabilities first, then publish_files
 """
 from __future__ import annotations
 
+import base64
 import glob
 import json
 import os
@@ -439,6 +440,8 @@ def page(js, cfg):
     c = json.dumps(cfg, separators=(",", ":")).replace("<", "\\u003c")
     html = re.sub(r"/\*CFG\*/.*?/\*END CFG\*/", lambda m: c, html, count=1, flags=re.S)
     js = js.replace("</script", "<\\/script")
+    room = base64.b64encode(open(os.path.join(WEB, "renaissance", "jarvis-mini-room.webp"), "rb").read()).decode()      # the still command room, inside the page
+    html = html.replace("{{ROOM}}", "data:image/webp;base64," + room)
     assert "<!--BUNDLE-->" in html
     head, body = html.replace("<!--BUNDLE-->", f'<script type="module">\n{js}</script>').split("</style>", 1)
     return ('<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
