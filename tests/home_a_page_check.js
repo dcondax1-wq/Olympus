@@ -26,7 +26,7 @@ srv.listen(0, '127.0.0.1', async () => {
     const a = await p.evaluate(audit);
     say('c. seven tiles in order, each with one fact and a real page', a.tiles.map((t) => t[0]).join() === IDS.join() && a.tiles.every((t) => t[1] && !/undefined|NaN|null/.test(t[1]) && fs.existsSync(path.join(WEB, 'renaissance', t[2]))), a.tiles);
     say('c. every tap is 44 px or more', !a.taps.length, a.taps);
-    const body = await p.evaluate(() => document.querySelector('.hs').innerText); say('c. the PC start file and phrase are never on the page; the kicker is a day, not a clock', !/START_BOT|phrase|\.bat/i.test(body) && /^\w{3}.\w{3}.\d{1,2}$/.test(await p.innerText('#wdate')), await p.innerText('#wdate'));
+    const body = await p.evaluate(() => document.querySelector('.hs').innerText); say('c. the PC start file, the phrase and 'FOMC' (it says Fed) are never on the page; the kicker is a day, not a clock', !/FOMC|START_BOT|phrase|\.bat/i.test(body) && /^\w{3}.\w{3}.\d{1,2}$/.test(await p.innerText('#wdate')), await p.innerText('#wdate'));
     const ck = await p.evaluate(() => WALLET.clocksOf([{ nm: 'ATLAS 25K', hard: '2026-12-30' }], [{ name: 'ATLAS 25K', hard: '2026-12-28' }, { name: 'Rapid EOD 25K', hard: '2026-12-28' }, { name: 'rapid2', hard: '2026-12-29' }, { name: 'Zlarior 50K', hard: '2026-12-29' }, { name: 'Zlarior 25K #2', hard: '2026-12-20' }], '2026-12-25').map((c) => c.d + ' ' + c.n));
     say('c. the 7-day clocks: accounts by last day, the PC post wins over the week file, a past day is not shown', ck.join() === '2026-12-28 1,2026-12-29 2,2026-12-30 1', ck);
     say('c. nothing says a trade happens by itself', !/by itself|keep-alive (on|does)/i.test(body));

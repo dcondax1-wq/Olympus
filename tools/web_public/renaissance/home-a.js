@@ -24,6 +24,7 @@ const priorities = () => { try { return M && REN().priorities ? REN().priorities
 
 /*NOW: pure, no page; tests/test_home_now.py runs this block in node. It never says to arm, start or place anything. */
 const $0 = (v) => '$' + Math.round(v).toLocaleString('en-US');
+const fed = (t) => String(t).replace(/\bFOMC\b/g, 'Fed');   /* the word he knows */
 const n1 = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`;
 
 /* 2026-12-28 -> Mon Dec 28 */
@@ -54,8 +55,8 @@ function nowLine(m, tasks, bot, by) {
   if (dec) return { t: m.decisions.n > 1 ? `${m.decisions.n} decisions wait for your yes or no` : 'One decision waits for your yes or no', s: dec.q, href: '../business/plan.html#decide', area: 'planner', tone: '' };
   if (dr && dr.n) return { t: `${n1(dr.n, 'expense')} to confirm`, s: num(dr.total) != null ? `${$0(dr.total)}, not counted until you say yes` : 'Not counted until you say yes', href: '../ledger/', area: 'money', tone: '' };
   const e = Array.isArray(m.events) ? m.events.find((x) => x.kind === 'news') : null;
-  if (e && e.dayWord === 'Today') return { t: `${String(e.title).replace(/\s*\(.*\)$/, '')} today${e.at ? ' at ' + e.at : ''}`, s: 'High-impact news · New York time', href: 'hubs/calendar.html', area: 'data', tone: '' };
-  const next = a.paused ? `Trading is paused until ${a.paused}` : at && num(at.toGo) != null ? `ATLAS is ${$0(at.toGo)} from its first payout` : e ? `Next: ${String(e.title).replace(/\s*\(.*\)$/, '')} ${e.dayLc}` : pc.planned ? 'The PC is off today, your choice' : 'No report from the PC yet';
+  if (e && e.dayWord === 'Today') return { t: `${fed(e.title).replace(/\s*\(.*\)$/, '')} today${e.at ? ' at ' + e.at : ''}`, s: 'High-impact news · New York time', href: 'hubs/calendar.html', area: 'data', tone: '' };
+  const next = a.paused ? `Trading is paused until ${a.paused}` : at && num(at.toGo) != null ? `ATLAS is ${$0(at.toGo)} from its first payout` : e ? `Next: ${fed(e.title).replace(/\s*\(.*\)$/, '')} ${e.dayLc}` : pc.planned ? 'The PC is off today, your choice' : 'No report from the PC yet';
   return { t: 'Nothing needs you right now', s: next, href: a.paused ? 'trading.html' : at ? 'mffu.html' : 'planner.html#daily', area: '', tone: 'calm' };
 }
 
@@ -260,7 +261,7 @@ function upcoming(x) {
   const y0 = etParts(Date.now() / 1000).ymd, MON = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
   /* the 7-day clocks, one row per last day (never 'fires by itself': that reads as handled while the bot is off), then the big news */
   const by = k7By(), L = clocks7().map((c) => ({ d: c.d, t: `${n1(c.n, 'account')} need${c.n === 1 ? 's' : ''} a trade`, s: by ? `Bot on before ${by}` : 'Bot on that day', at: '', href: 'mffu.html' }));
-  (M.events || []).filter((e) => e.kind === 'news').forEach((e) => L.push({ d: e.date, t: String(e.title), s: 'Big news', at: e.at || '', href: 'hubs/calendar.html' }));
+  (M.events || []).filter((e) => e.kind === 'news').forEach((e) => L.push({ d: e.date, t: fed(e.title), s: 'Big news', at: e.at || '', href: 'hubs/calendar.html' }));
   todoOpen().forEach((o) => {        /* his own dated to-dos: 'Sun Jan 3, 11 AM ET' */
     const q = /(\w{3}) (\d{1,2})(?:, (.*?))?(?: ET)?$/.exec(o.by || ''), mo = q ? MON.indexOf(q[1]) : -1; if (mo < 0 || /^until/.test(o.by)) return;
     let y = +y0.slice(0, 4), d = `${y}-${String(mo + 1).padStart(2, '0')}-${q[2].padStart(2, '0')}`; if (daysTo(d) < -180) { y += 1; d = y + d.slice(4); } if (daysTo(d) < 0) return;
