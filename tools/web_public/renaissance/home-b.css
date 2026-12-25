@@ -5,7 +5,7 @@ html, body.wb { height: 100%; margin: 0; background: #000; overflow: hidden; ove
 body.wb { font-family: var(--hs-font); }
 .wb .ico { width: 24px; height: 24px; display: block; }
 .wb-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.hs.wb-main { position: fixed; inset: 0; max-width: none; margin: 0; padding: 0; background: #000; overflow: hidden; --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px); --dots: calc(var(--sab) * .72 + 52px); }
+.hs.wb-main { position: fixed; inset: 0; max-width: none; margin: 0; padding: 0; background: #000; overflow: hidden; --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px); --dots: calc(var(--sab) * .72 + 60px); }
 @media (min-aspect-ratio: 3/4) { .hs.wb-main { left: 50%; right: auto; width: min(100vw, 62vh); transform: translateX(-50%); } }
 
 /* each world's one colour (the kit's own accents): the button, the ring, the lit icon */
@@ -18,11 +18,21 @@ body.wb { font-family: var(--hs-font); }
 .wb-track::-webkit-scrollbar, .wb-scroll::-webkit-scrollbar { display: none; }
 .wb-world { position: relative; flex: 0 0 100%; height: 100%; overflow: hidden; scroll-snap-align: start; scroll-snap-stop: always; isolation: isolate; contain: layout paint style; background: #000; }
 .wb-pic { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
-.wb-pic > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
-/* a short screen crops the picture: keep its bottom, so the candles move up and clear the words */
-.wb-world[data-world="trading"] > .wb-pic > :is(img, video) { object-position: 50% 100%; }
-.wb-pic > video { opacity: 0; transition: opacity .3s linear; }
-.wb-pic > video.is-on { opacity: 1; }
+.wb-pic { container-type: size; }
+/* the picture hangs from the top at full width and ends in black. --top lifts a picture whose subject sits low, so it clears the words */
+.wb-crop { position: absolute; left: 0; right: 0; top: var(--top, 0px); overflow: hidden; -webkit-mask: linear-gradient(#000 74%, transparent); mask: linear-gradient(#000 74%, transparent); }
+.wb-crop > * { position: absolute; left: 0; top: 0; width: 100%; height: auto; display: block; }
+[data-world="trading"] .wb-crop { --top: min(0px, 62cqh - 136cqw); }
+[data-world="planner"] .wb-crop { --top: min(0px, 45cqh - 137.5cqw); }
+.wb-crop > video { opacity: 0; transition: opacity .3s linear; }
+.wb-crop > video.is-on { opacity: 1; }
+/* the opening film leaves the summit lower on the screen: Today starts there and glides up (same numbers as home-c.css).
+   translate, not transform: the sideways depth below animates transform and would win */
+[data-world="today"] .wb-pic { transition: translate .8s .36s var(--hs-ease); }
+html.forge-on [data-world="today"] .wb-pic { translate: 0 18.87vh; translate: 0 18.87lvh; transition: none; overflow: visible; }
+[data-world="today"] .wb-pic::before { content: ""; position: absolute; left: 0; right: 0; bottom: calc(100% - 1px); height: 20lvh; background: url(assets/hs-home-c-sky.webp?v=1) 50% 100% / 100% auto no-repeat; }
+[data-world="today"] .wb-pic { overflow: visible; }
+@media (prefers-reduced-motion: reduce) { [data-world="today"] .wb-pic { transition: none; } }
 .wb-world.is-here > .wb-pic { view-transition-name: hs-world; }
 .wb-pic::after { content: ""; position: absolute; inset: 46% 0 0; background: linear-gradient(to bottom, transparent, rgba(0,0,0,.62) 38%, rgba(0,0,0,.9) 78%, #000); }
 /* depth: the picture moves a little slower than the finger (browsers that can do it without a script) */
@@ -72,18 +82,18 @@ body.wb { font-family: var(--hs-font); }
 .wb-ib:active { background: rgba(128,140,160,.28); }
 /* where every world is, always in the same place: eight small signs, the lit one is where he is */
 .wb-dots { position: absolute; z-index: 5; left: 0; right: 0; bottom: 0; height: var(--dots); display: flex; justify-content: center; padding: 0 8px; color: #F5F7FB; }
-.wb-dots button { position: relative; flex: 0 1 48px; height: 48px; padding: 0; border: 0; background: none; color: inherit; display: flex; align-items: center; justify-content: center; -webkit-tap-highlight-color: transparent; }
+.wb-dots button { position: relative; flex: 0 1 48px; height: 54px; padding: 0 0 14px; border: 0; background: none; color: inherit; display: flex; align-items: center; justify-content: center; -webkit-tap-highlight-color: transparent; }
 .wb-dots .ico { width: 22px; height: 22px; opacity: .62; transition: opacity .2s linear; }
 .wb-dots button[aria-current] .ico { opacity: 1; color: var(--w); }
-.wb-dots button::after { content: ""; position: absolute; left: 50%; bottom: 3px; width: 18px; height: 3px; margin-left: -9px; border-radius: 2px; background: var(--w); opacity: 0; transform: scaleX(.3); transition: opacity .2s linear, transform .25s var(--hs-ease); }
-.wb-dots button[aria-current]::after { opacity: 1; transform: none; }
+.wb-dots span { position: absolute; left: 50%; bottom: 3px; transform: translateX(-50%); font: 600 13px/1.2 var(--hs-font); white-space: nowrap; opacity: 0; transition: opacity .2s linear; }
+.wb-dots button[aria-current] span { opacity: 1; color: var(--w); }
 .wb-dots button[data-due]::before { content: ""; position: absolute; top: 9px; left: calc(50% + 9px); width: 7px; height: 7px; border-radius: 4px; background: var(--hs-warn); }
 .wb-dots button[data-due="bad"]::before { background: #FF7070; }
 .wb-top, .wb-dots { transition: background-color .18s linear, color .18s linear; }
 html.wb-up .wb-top { background: var(--hs-bg); color: var(--hs-ink); --thm-ink: var(--hs-ink); }
 html.wb-up .wb-dots { background: var(--hs-bg); color: var(--hs-ink); box-shadow: 0 -1px 0 var(--hs-line); }
 html.wb-up[data-scheme="light"] .wb-dots button[aria-current] .ico { color: var(--hs-ink); }
-html.wb-up[data-scheme="light"] .wb-dots button::after { background: var(--hs-ink); }
+html.wb-up[data-scheme="light"] .wb-dots button[aria-current] span { color: var(--hs-ink); }
 
 /* Find anything */
 .wb-find { position: absolute; z-index: 8; inset: 0; display: flex; flex-direction: column; background: var(--hs-bg); color: var(--hs-ink); padding-top: calc(var(--sat) + 8px); }
@@ -95,7 +105,7 @@ html.wb-up[data-scheme="light"] .wb-dots button::after { background: var(--hs-in
 .wb-find-box:focus-within { box-shadow: 0 0 0 2px var(--hs-ink2); }
 .wb-res { flex: 1; overflow-y: auto; overscroll-behavior: contain; list-style: none; margin: 0; padding: 0 var(--hs-gut) 40vh; }
 .wb-res p { padding: 24px 0; color: var(--hs-ink2); }
-@media (prefers-reduced-motion: reduce) { .wb-pic > video { display: none; } }
+@media (prefers-reduced-motion: reduce) { .wb-crop > video { display: none; } }
 @media (max-height: 700px) { .wb-pic::after { inset: 40% 0 0; background: linear-gradient(to bottom, transparent, rgba(0,0,0,.72) 26%, rgba(0,0,0,.9) 74%, #000); } .wb-low .hs-sub { min-height: 0; } .wb-low .hs-num { font-size: 52px; } }
 html.wb-up .is-here .wb-sheet { border-radius: 0; }
 .wb .wb-find-box input:focus-visible { outline: 0; }

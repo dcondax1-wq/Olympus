@@ -7,6 +7,7 @@
  *   in the background, with Reduce Motion and with Data Saver; the sharp still is always underneath (its first frame).
  * window.WORLDS = { ids, ready, at, go(id), face(id), video } for the tests. */
 import * as AG from './agencybotcore.js?v=1';
+import { botOnBy } from './trading-lanes.js?v=1';
 
 const W = window, D = document, H = D.documentElement, V = '?v=1';
 const $ = (s, r) => (r || D).querySelector(s);
@@ -20,10 +21,16 @@ const $0 = (v) => (v < 0 ? '\u2212' : '') + '$' + Math.abs(Math.round(v)).toLoca
 const n1 = (n, one, many) => `${n} ${n === 1 ? one : many || one + 's'}`;
 const bare = (s) => String(s || '').replace(/\s*\(.*\)$/, '');
 const dayName = (ymd, o) => new Date(ymd + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'long', month: 'short', day: 'numeric', ...(o || {}) });
+const day3 = (ymd) => dayName(ymd, { weekday: 'short' }).replace(',', '');      /* Mon Dec 28 */
+/* a calendar line in his words; the keep-alive only trades while the bot runs, so it never says that it will */
+function evOf(e) {
+  const ka = /keep-alive: (\d+) account/.exec(e.title), own = e.kind !== 'news', d = /^(Today|Tomorrow)$/.test(e.dayWord) || !e.date ? e.dayWord : day3(e.date), at = /M$/.test(e.at || '') ? e.at + ' ET' : e.at || '';
+  return { t: ka ? 'Keep-alive trades' : own ? '7-day rule deadline' : bare(e.title), s: ka ? `${n1(+ka[1], 'account')}, 1 micro each. Needs the bot on` : own ? (/\((.*)\)/.exec(e.title) || [])[1] || 'MFFU rule' : 'High-impact news', d, at };
+}
 const daysTo = (ymd, m) => Math.round((Date.parse(ymd + 'T12:00:00Z') - (num(m.now) || Date.now() / 1000) * 1000) / 864e5);
 
 /** -> { t: the line, s: the detail, href, area, tone: '' | 'bad' | 'calm', act: the button } */
-function nowLine(m, tasks, bot) {
+function nowLine(m, tasks, bot, botBy) {
   const T = Array.isArray(tasks) ? tasks : [], B = bot || 'Zlarior';
   const task = () => ({ t: String(T[0].text), s: T.length > 1 ? `First of ${T.length} tasks for today` : 'Your task for today', href: 'planner.html#daily', area: 'planner', tone: '', act: 'Open today\u2019s plan' });
   if (!m || !m.pc) return T.length ? task() : null;
@@ -35,8 +42,12 @@ function nowLine(m, tasks, bot) {
   if (pc.state === 'down' && !pc.planned) return { t: pc.label || 'PC silent', s: pc.sub || 'No word from the PC', href: '../nq/pchealth.html', area: 'trading', tone: 'bad', act: 'See what the PC said last' };
   if (at && num(at.toGo) != null && at.toGo <= 0) return { t: 'ATLAS can ask for its first payout', s: 'The payout line is reached', href: '../nq/payouts.html', area: 'money', tone: '', act: 'See the payout line' };
   if (k7 && k7.hard && daysTo(k7.hard, m) <= 4) {
-    const c = k7.due || k7.n;
-    return { t: `${n1(c, 'account')} need${c === 1 ? 's' : ''} a trade by ${dayName(k7.hard)}`, s: k7.on ? 'Keep-alive is on: it trades 1 micro while the PC is on' : 'MFFU 7-day rule. Keep-alive is off', href: 'mffu.html', area: 'trading', tone: '', act: c === 1 ? 'See which account' : 'See which accounts' };
+    const c = k7.due || k7.n, need = `${n1(c, 'account')} need${c === 1 ? 's' : ''} a trade`, by = `Needs the bot on${botBy ? ' ' + botBy : ''}.`, go = { href: 'mffu.html', area: 'trading' };
+    if (daysTo(k7.hard, m) <= 1) return { t: `${need} ${daysTo(k7.hard, m) <= 0 ? 'today' : 'by ' + day3(k7.hard)}`, s: by, ...go, tone: '', act: c === 1 ? 'See which account' : 'See which accounts' };
+    /* days away: his day is the line, the deadline is the button (Trading's world counts the days) */
+    const n = m.decisions && m.decisions.n, e = (Array.isArray(m.events) ? m.events : []).map(evOf).find((x, i) => m.events[i].kind === 'news');
+    return { t: T.length ? String(T[0].text) : 'Nothing planned today', s: T.length > 1 ? `First of ${T.length} tasks for today` : T.length ? 'Your task for today' : n ? `${n1(n, 'decision')} wait${n === 1 ? 's' : ''} for your yes or no.` : e ? `Next: ${e.t}, ${e.d}.` : 'The calendar is clear too.',
+      ...go, tone: '', act: need, sub: `By ${day3(k7.hard)}. Needs the bot on`, open: 'planner.html#daily' };
   }
   if (T.length) return task();
   const dr = m.money && m.money.drafts, dec = m.decisions && Array.isArray(m.decisions.top) ? m.decisions.top[0] : null;
@@ -74,18 +85,19 @@ function faceOf(id, c) {
   const m = c.m, wait = c.slow ? 'No data yet. It fills in when the phone is online.' : 'Reading the latest report';
   const asOf = (x) => (x && x.asOf ? `, ${x.asOf} report` : '');
   if (id === 'today') {
-    const x = nowLine(m, c.tasks, c.bot);
+    const x = nowLine(m, c.tasks, c.bot, c.botBy);
     if (!x) return { k: '', line: c.slow ? 'No report yet' : 'Checking your day', s: wait, act: { t: 'Open Trading', s: 'Bots, accounts and the NQ price', href: 'trading.html' }, due: '' };
-    return { k: '', line: x.t, s: x.s, act: { t: x.act, s: '', href: x.href }, due: x.tone === 'bad' ? 'bad' : '', tone: x.tone };
+    return { k: '', line: x.t, s: x.s, act: { t: x.act, s: x.sub || '', href: x.href }, due: x.tone === 'bad' ? 'bad' : '', tone: x.tone, open: x.open };
   }
   if (id === 'trading') {
     const all = { t: 'See every account', s: 'Balance, room and goal', href: 'mffu.html' };
     if (!m) return { k: '', line: 'Your bots and accounts', s: wait, act: all, due: '' };
     if (m.pc.state === 'down' && !m.pc.planned) return { k: '', line: m.pc.label || 'PC silent', s: m.pc.sub || '', act: { t: 'See what the PC said last', s: 'PC health', href: '../nq/pchealth.html' }, due: 'bad' };
     const a = (m.ops && m.ops.armed) || {}, k = m.pc.state === 'trade' ? 'In a trade now' : a.paused ? `Paused until ${a.paused}` : m.pc.planned ? 'PC off today, your choice' : 'No open trade';
-    const k7 = m.k7, soon = k7 && k7.hard && daysTo(k7.hard, m) <= 4, nd = soon ? k7.due || k7.n : 0;
-    const act = m.pc.state === 'trade' ? { t: 'Watch the trade', s: 'Entry, stop and target', href: '../nq/live.html' } : soon ? { t: 'Check the 7-day clocks', s: `${n1(nd, 'account')}, last day ${dayName(k7.hard, { weekday: 'short' })}`, href: '../nq/accounts.html' } : all;
-    const due = soon ? 'due' : '';
+    const k7 = m.k7, left = k7 && k7.hard ? daysTo(k7.hard, m) : 99, soon = left <= 4, nd = soon ? k7.due || k7.n : 0;
+    const act = m.pc.state === 'trade' ? { t: 'Watch the trade', s: 'Entry, stop and target', href: '../nq/live.html' } : soon ? { t: nd === 1 ? 'See which account' : 'See which accounts', s: 'Every 7-day clock', href: '../nq/accounts.html' } : all;
+    const due = left <= 0 ? 'due' : '';
+    if (soon && m.pc.state !== 'trade') return { k, ...(left <= 0 ? { line: 'Last day' } : { n: n1(left, 'day') }), s: `${n1(nd, 'account')} need${nd === 1 ? 's' : ''} a trade ${left <= 0 ? 'today' : 'by ' + day3(k7.hard)}. Needs the bot on${c.botBy ? ' ' + c.botBy : ''}.`, act, due };
     if (m.today && num(m.today.v) != null && Math.round(m.today.v) !== 0) return { k, n: (m.today.v > 0 ? '+' : '') + $0(m.today.v), s: 'today, all accounts together', act, due };
     const L = m.lit; if (L && num(L.toGo) != null) return L.toGo <= 0 ? { k, line: `${c.bot} 50K reached its target`, s: 'The eval is at its profit goal' + asOf(L), act, due }
       : { k, n: $0(L.toGo), s: `until ${L.name} passes. ${num(L.room) != null ? $0(L.room) + ' of room left' : 'Room not reported'}${asOf(L)}.`, act, due };
@@ -99,17 +111,17 @@ function faceOf(id, c) {
   }
   if (id === 'jarvis') { const q = questions(m, c.tasks)[0]; return { k: 'Worth asking now', line: q, s: 'JARVIS answers from today\u2019s files.', act: { t: 'Ask it', s: 'Or say something else there', href: 'more.html?q=' + encodeURIComponent(q) }, due: '' }; }
   if (id === 'planner') {
-    const n = c.tasks.length, e = m && Array.isArray(m.events) ? m.events[0] : null, nx = e ? `Next: ${bare(e.title)}, ${e.dayWord}${e.at ? ' ' + e.at : ''}` : '';
+    const n = c.tasks.length, e = m && Array.isArray(m.events) ? m.events[0] : null, v = e && evOf(e), nx = v ? `Next: ${v.t}, ${v.d}${v.at ? ' ' + v.at : ''}.${/keep-alive/.test(e.title) ? ' Needs the bot on.' : ''}` : '';
     const act = { t: n ? 'Work the list' : 'Plan today', s: n ? String(c.tasks[0].text).slice(0, 60) : 'Your three things, then the hours', href: 'planner.html#daily' };
-    if (n) return { k: 'On for today', n: String(n), s: `${n === 1 ? 'task is' : 'tasks are'} open. ${nx}`, act, due: '' };
+    if (n) return { k: 'On for today', n: String(n), s: `${n === 1 ? 'task is' : 'tasks are'} open. ${nx}`, act, due: 'due' };
     return { k: 'Today', line: 'Your day is still open', s: nx || 'Nothing on the calendar for 7 days', act, due: '' };
   }
   if (id === 'money') {
     const at = m && m.atlas, dr = (m && m.money && m.money.drafts && m.money.drafts.n) || 0;
     const act = dr ? { t: `Confirm ${n1(dr, 'expense')}`, s: 'Not counted until you say yes', href: '../ledger/' } : { t: 'See the payout path', s: '$250 first, then up to $1,000', href: '../nq/payouts.html' };
-    if (!at || num(at.toGo) == null) return { k: '', line: 'The first payout', s: m ? 'Waiting for ATLAS\u2019s numbers from the PC' : wait, act, due: dr ? 'due' : '' };
+    if (!at || num(at.toGo) == null) return { k: '', line: 'The first payout', s: m ? 'Waiting for ATLAS\u2019s numbers from the PC' : wait, act, due: '' };
     if (at.toGo <= 0) return { k: 'ATLAS', line: 'The first payout is ready to ask for', s: `${$0(at.profit)} made${asOf(at)}`, act, due: 'due', ring: 1 };
-    return { k: 'ATLAS, first payout', n: $0(at.toGo), s: `to go. ${$0(at.profit)} of ${$0(at.goal)} is made${asOf(at)}.`, act, due: dr ? 'due' : '', ring: Math.max(0, Math.min(1, at.profit / at.goal)) };
+    return { k: 'ATLAS, first payout', n: $0(at.toGo), s: `to go. ${$0(at.profit)} of ${$0(at.goal)} is made${asOf(at)}.`, act, due: '', ring: Math.max(0, Math.min(1, at.profit / at.goal)) };
   }
   if (id === 'agency') {
     const A = c.ag, act = { t: 'Read the first one', s: 'Approve or skip, nothing sends itself', href: 'agency.html' };
@@ -117,7 +129,7 @@ function faceOf(id, c) {
     if (!A.ok) return { k: '', line: 'Websites for local shops', s: 'The agency bot has no list yet', act: { ...act, t: 'Open Agency', s: 'Leads, drafts and offers' }, due: '' };
     const w = A.pipeline.waiting, cl = A.money.clients;
     if (!w) return { k: cl ? `${n1(cl, 'client')}, ${$0(A.money.mrr)} a month` : 'No client yet', line: 'Every draft is answered', s: 'The bot looks for new shops at night', act: { ...act, t: 'See the leads', s: 'Newest first' }, due: '' };
-    return { k: cl ? `${n1(cl, 'client')}, ${$0(A.money.mrr)} a month` : 'The first client starts here', n: String(w), s: `${w === 1 ? 'email is' : 'emails are'} written and wait${w === 1 ? 's' : ''} for your OK.`, act, due: 'due' };
+    return { k: cl ? `${n1(cl, 'client')}, ${$0(A.money.mrr)} a month` : 'The first client starts here', n: String(w), s: `${w === 1 ? 'email is' : 'emails are'} written and wait${w === 1 ? 's' : ''} for your OK.`, act, due: '' };
   }
   if (id === 'personal') {
     const P = c.personal, now = c.now, sh = P && (Array.isArray(P.shifts) ? P.shifts : []).find((o) => o && o.e > now);
@@ -138,7 +150,7 @@ const NAME = { today: 'Today', trading: 'Trading', data: 'Data', jarvis: 'JARVIS
 const PAGE = { trading: 'trading.html', data: 'data.html', jarvis: 'more.html', planner: 'planner.html', money: 'money.html', agency: 'agency.html', personal: 'personal.html' };
 const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 const store = (k) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
-const ctx = () => { const P = store('ren.personal.home'); return { m: M, tasks: todayTasks(store('ren.planner.tasks'), today()), ag: AGM, mkt: MKT, personal: P && typeof P === 'object' ? P : null, bot: (W.OLYMPUS_NAMES || {}).bot || 'Zlarior', slow, now: Date.now() }; };
+const ctx = () => { const P = store('ren.personal.home'); return { m: M, botBy: M && M.k7 && M.k7.hard ? ((/on (before .*)\.$/.exec(botOnBy(M.k7.hard)) || [])[1] || '') : '', tasks: todayTasks(store('ren.planner.tasks'), today()), ag: AGM, mkt: MKT, personal: P && typeof P === 'object' ? P : null, bot: (W.OLYMPUS_NAMES || {}).bot || 'Zlarior', slow, now: Date.now() }; };
 
 const el = (tag, cls, text) => { const n = D.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
 const NS = 'http://www.w3.org/2000/svg';
@@ -164,7 +176,7 @@ let here = 0;
 function build() {
   IDS.forEach((id, i) => {
     const w = el('section', 'wb-world'); w.id = 'world-' + id; w.dataset.world = id; w.setAttribute('aria-label', NAME[id]);
-    const pic = el('div', 'wb-pic'), im = el('img'); im.alt = ''; im.decoding = i ? 'async' : 'sync'; im.addEventListener('error', () => { im.style.visibility = 'hidden'; }); im.addEventListener('load', () => { im.style.visibility = ''; }); pic.appendChild(im);
+    const pic = el('div', 'wb-pic'), crop = el('div', 'wb-crop'), im = el('img'); im.alt = ''; im.decoding = i ? 'async' : 'sync'; im.addEventListener('error', () => { im.style.visibility = 'hidden'; }); im.addEventListener('load', () => { im.style.visibility = ''; }); crop.style.aspectRatio = `${PICS[id][0]} / ${PICS[id][1]}`; crop.appendChild(im); pic.appendChild(crop);
     const scroll = el('div', 'wb-scroll'), face = el('div', 'wb-face'), open = el('a', 'wb-open'), low = el('div', 'wb-low');
     const say = el('div', 'hs-say'), k = el('p', 'hs-k'), n = el('p', 'hs-num'), s = el('p', 'hs-sub'), act = el('a', 'hs-next'), at = el('b'), as = el('span'), tx = el('div');
     say.append(k, n, s); tx.append(at, as); act.append(tx, icon('chev-right'));
@@ -175,31 +187,28 @@ function build() {
     scroll.append(face, sheet); w.append(pic, scroll); track.appendChild(w);
     pull.addEventListener('click', () => scroll.scrollTo({ top: sheet.offsetTop - ($('.wb-top').offsetHeight || 60), behavior: calm ? 'auto' : 'smooth' }));
     scroll.addEventListener('scroll', () => up(id), { passive: true });
-    const d = el('button'); d.type = 'button'; d.dataset.world = id; d.setAttribute('aria-label', NAME[id]); d.appendChild(icon(id)); d.addEventListener('click', () => go(id, true)); dots.appendChild(d);
-    X[id] = { w, pic, im, scroll, open, k, n, s, act, at, as, live, pages, sheet, dot: d, sig: '' };
-    if (id === 'money' || id === 'planner') overlay(id);
+    const d = el('button'); d.type = 'button'; d.dataset.world = id; d.setAttribute('aria-label', NAME[id]); d.append(icon(id), el('span', '', NAME[id])); d.addEventListener('click', () => go(id, true)); dots.appendChild(d);
+    X[id] = { w, pic, crop, im, scroll, open, k, n, s, act, at, as, live, pages, sheet, dot: d, sig: '' };
+    if (id === 'money') overlay();
   });
 }
-/* live data on the picture, in the picture's own pixels (1206 x 2622, cut exactly like object-fit: cover) */
-const HOURS = { x0: 73, dx: (1056 - 73) / 23, base: (j) => 1366 + 15 * Math.pow((j - 11.5) / 11.5, 2) };
-const RING = { x: 603, y: 1080, r: 556 };
-function overlay(id) {
-  const o = sv('svg', { class: 'wb-live', viewBox: '0 0 1206 2622', preserveAspectRatio: 'xMidYMid slice', 'aria-hidden': 'true' });
-  if (id === 'money') {   /* the ring round the coin: how much of the first payout is made */
-    const len = 2 * Math.PI * RING.r, a = { cx: RING.x, cy: RING.y, r: RING.r, fill: 'none', 'stroke-linecap': 'round', transform: `rotate(-90 ${RING.x} ${RING.y})` };
-    o.append(sv('circle', { ...a, stroke: 'rgba(195,166,255,.2)', 'stroke-width': 7 }), sv('circle', { ...a, stroke: '#C3A6FF', 'stroke-width': 9, 'stroke-dasharray': `0 ${len}`, class: 'wb-ring' }));
-    o.dataset.len = len; o.style.visibility = 'hidden';
-  } else {                /* the hour it is now, on the film's own 24 hour marks (midnight on the left) */
-    o.append(sv('line', { stroke: '#fff', 'stroke-width': 9, 'stroke-linecap': 'round' }), sv('text', { 'text-anchor': 'middle' }));
-  }
-  X[id].pic.appendChild(o); X[id].o = o;
+/* the pictures: the same files as the pages behind them, so a tap keeps the world. Width : height, still, loop (none = a still picture).
+   JARVIS's loop holds two rings, one above the other: the crop shows the upper one. Planner's sky is this hour's (h-planner lane, one per hour). */
+const hourPic = () => { const d = new Date(); return `hs-planner-${String(Math.round(d.getHours() + d.getMinutes() / 60)).padStart(2, '0')}`; };
+const PICS = { today: [1206, 2077, 'hs-home-c-summit', 1], trading: [1206, 2622, 'hs-world-trading', 1], data: [1206, 1626, 'hs-data-still'], jarvis: [1080, 1456, 'hs-jarvis-still', 'hs-jarvis-loop'], planner: [1206, 1980, hourPic], money: [1206, 1626, 'hs-money-coin', 1], agency: [1206, 1860, 'hs-agency-street', 1], personal: [1206, 2622, 'hs-personal-full'] };
+const still = (id) => { const f = PICS[id][2]; return `assets/${typeof f === 'function' ? f() : f}.webp${V}`; };
+const loop = (id) => { const f = PICS[id][3]; return f ? `assets/${f === 1 ? PICS[id][2] : f}.mp4${V}` : ''; };
+/* the ring round the coin: how much of the first payout is made (in the picture's own pixels) */
+const RING = { x: 603, y: 597, r: 374 };
+function overlay() {
+  const len = 2 * Math.PI * RING.r, o = sv('svg', { class: 'wb-live', viewBox: '0 0 1206 1626', 'aria-hidden': 'true' }), a = { cx: RING.x, cy: RING.y, r: RING.r, fill: 'none', 'stroke-linecap': 'round', transform: `rotate(-90 ${RING.x} ${RING.y})` };
+  o.append(sv('circle', { ...a, stroke: 'rgba(195,166,255,.2)', 'stroke-width': 7 }), sv('circle', { ...a, stroke: '#C3A6FF', 'stroke-width': 9, 'stroke-dasharray': `0 ${len}`, class: 'wb-ring' }));
+  o.dataset.len = len; o.style.visibility = 'hidden'; X.money.crop.appendChild(o); X.money.o = o;
 }
 function drawOverlay(id, f) {
+  if (id === 'planner' && X.planner.im.getAttribute('src')) { const u = still(id); if (X.planner.im.getAttribute('src') !== u) X.planner.im.src = u; }
   const o = X[id].o; if (!o) return;
-  if (id === 'money') { const on = num(f.ring) != null, len = +o.dataset.len; o.style.visibility = on ? '' : 'hidden'; if (on) $('.wb-ring', o).setAttribute('stroke-dasharray', `${(len * f.ring).toFixed(1)} ${len.toFixed(1)}`); return; }
-  const d = new Date(), h = d.getHours() + d.getMinutes() / 60, x = HOURS.x0 + HOURS.dx * h, y = HOURS.base(h), l = o.firstChild, t = o.lastChild;
-  l.setAttribute('x1', x); l.setAttribute('x2', x); l.setAttribute('y1', y); l.setAttribute('y2', y - 150);
-  t.setAttribute('x', Math.min(1110, Math.max(96, x))); t.setAttribute('y', y - 178); put(t, d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }));
+  const on = num(f.ring) != null, len = +o.dataset.len; o.style.visibility = on ? '' : 'hidden'; if (on) $('.wb-ring', o).setAttribute('stroke-dasharray', `${(len * f.ring).toFixed(1)} ${len.toFixed(1)}`);
 }
 
 /* ------------------------------------------------------------------ writing the numbers */
@@ -213,9 +222,9 @@ function render() {
     put(x.k, id === 'today' ? dateText() : f.k); x.k.hidden = !x.k.textContent;
     x.n.className = f.n ? 'hs-num' : 'hs-line'; put(x.n, f.n || f.line); put(x.s, f.s);
     put(x.at, f.act.t); put(x.as, f.act.s || ''); x.as.hidden = !f.act.s; if (x.act.getAttribute('href') !== f.act.href) x.act.setAttribute('href', f.act.href);
-    x.open.href = PAGE[id] || f.act.href; x.open.setAttribute('aria-label', id === 'today' ? f.act.t : 'Open ' + NAME[id]);
+    x.open.href = PAGE[id] || f.open || f.act.href; x.open.setAttribute('aria-label', id === 'today' ? (f.open ? 'Open today\u2019s plan' : f.act.t) : 'Open ' + NAME[id]);
     if (f.due) x.dot.dataset.due = f.due; else delete x.dot.dataset.due;
-    x.dot.setAttribute('aria-label', NAME[id] + (f.due ? ', needs a look' : ''));
+    x.dot.setAttribute('aria-label', NAME[id] + (f.due ? ', due today' : ''));
     drawOverlay(id, f); sheet(id, c);
   });
 }
@@ -224,13 +233,13 @@ function sheet(id, c) {
   const add = (t, rows) => { rows = rows.filter(Boolean); if (rows.length) out.push([t, rows]); };
   if (id === 'today') {
     let pr = []; try { pr = m && REN().priorities ? REN().priorities(m) : []; } catch (e) { pr = []; }
-    add('Needs you', pr.slice(0, 3).map((p) => [p.text, p.due, null, p.href]).concat(c.tasks.slice(0, 3).map((t) => [String(t.text), 'Your task', null, 'planner.html#daily'])));
-    add('Coming up', ((m && m.events) || []).slice(0, 4).map((e) => [bare(e.title), e.kind === 'news' ? 'High-impact news' : 'Your accounts', e.dayWord, e.kind === 'news' ? 'hubs/calendar.html' : 'mffu.html', e.at]));
+    add('Needs you', pr.slice(0, 3).map((p) => [p.text, p.due === 'Keep-alive on' ? 'Needs the bot on' : p.due, null, p.href]).concat(c.tasks.slice(0, 3).map((t) => [String(t.text), 'Your task', null, 'planner.html#daily'])));
+    add('Coming up', ((m && m.events) || []).slice(0, 4).map((e) => { const v = evOf(e); return [v.t, v.s, v.d, e.kind === 'news' ? 'hubs/calendar.html' : 'mffu.html', v.at]; }));
   }
   if (id === 'trading') add('Accounts', ((m && m.accounts) || []).map((a) => [a.name, `${num(a.room) != null ? $0(a.room) + ' above its floor' : 'Room not reported'}${a.asOf ? ', ' + a.asOf + ' report' : ''}`, num(a.toGo) == null ? '-' : a.toGo <= 0 ? 'Reached' : $0(a.toGo), 'mffu.html', a.goalWord, num(a.goal) && num(a.profit) != null ? Math.max(0, Math.min(1, a.profit / a.goal)) : null]));
   if (id === 'data' && c.mkt) add('Last closes', [num(c.mkt.vix) != null && ['VIX', `The market\u2019s fear, ${c.mkt.vixWord}`, c.mkt.vix.toFixed(2), 'hubs/vol.html', c.mkt.vixDay], num(c.mkt.vxn) != null && ['VXN', 'The same for the Nasdaq', c.mkt.vxn.toFixed(2), 'hubs/vol.html', c.mkt.vixDay]]);
   if (id === 'jarvis') add('Ask one of these', questions(m, c.tasks).map((q) => [q, '', null, 'more.html?q=' + encodeURIComponent(q)]));
-  if (id === 'planner') { add('Open today', c.tasks.slice(0, 5).map((t) => [String(t.text), t.due && t.due < today() ? 'Late' : 'Today', null, 'planner.html#daily'])); add('Coming up', ((m && m.events) || []).slice(0, 4).map((e) => [bare(e.title), '', e.dayWord, 'planner.html#weekly', e.at])); }
+  if (id === 'planner') { add('Open today', c.tasks.slice(0, 5).map((t) => [String(t.text), t.due && t.due < today() ? 'Late' : 'Today', null, 'planner.html#daily'])); add('Coming up', ((m && m.events) || []).slice(0, 4).map((e) => { const v = evOf(e); return [v.t, v.s, v.d, 'planner.html#weekly', v.at]; })); }
   if (id === 'agency' && c.ag && c.ag.ok) add('The pipeline', [['Waiting for your OK', '', String(c.ag.pipeline.waiting), 'agency.html'], ['Clients', c.ag.money.clients ? '' : 'None yet', c.ag.money.clients ? $0(c.ag.money.mrr) : '', 'agency.html', c.ag.money.clients ? 'a month' : '']]);
   const sig = JSON.stringify(out); if (sig === x.sig) return; x.sig = sig;   /* nothing changed: a finger on a row keeps it */
   x.live.textContent = '';
@@ -249,9 +258,10 @@ function pages() {
 
 /* ------------------------------------------------------------------ where he is */
 let film = null, filmAt = -1, rest = 0;
-const held = () => D.hidden || H.classList.contains('forge-on') || H.classList.contains('oly-intro-on');
+let glide = 0;                                     /* the summit glides up as a still: a moving sky would show its join */
+const held = () => D.hidden || (Date.now() < glide && !here) || H.classList.contains('forge-on') || H.classList.contains('oly-intro-on');
 function up(id) { if (IDS[here] !== id) return; const s = X[id].scroll; H.classList.toggle('wb-up', s.scrollTop > X[id].sheet.offsetTop - ($('.wb-top').offsetHeight || 60) - 8); }
-function pic(i) { const x = X[IDS[i]]; if (x && !x.im.getAttribute('src')) x.im.src = `assets/hs-world-${IDS[i]}.webp${V}`; }
+function pic(i) { const x = X[IDS[i]]; if (x && !x.im.getAttribute('src')) x.im.src = still(IDS[i]); }
 function mark(i) {
   if (i === here && X[IDS[i]].dot.hasAttribute('aria-current')) return;
   here = i; IDS.forEach((id, j) => { X[id].w.classList.toggle('is-here', j === i); if (j === i) X[id].dot.setAttribute('aria-current', 'true'); else X[id].dot.removeAttribute('aria-current'); });
@@ -272,7 +282,9 @@ function play() {
     film.addEventListener('error', () => film.classList.remove('is-on'));   /* the still stays */
   }
   if (held()) { film.pause(); return; }
-  if (filmAt !== here) { film.classList.remove('is-on'); film.pause(); filmAt = here; X[IDS[here]].pic.insertBefore(film, X[IDS[here]].im.nextSibling); film.src = `assets/hs-world-${IDS[here]}.mp4${V}`; }
+const src = loop(IDS[here]);
+  if (filmAt !== here) { film.classList.remove('is-on'); film.pause(); filmAt = here; if (src) { X[IDS[here]].crop.insertBefore(film, X[IDS[here]].im.nextSibling); film.src = src; } else { film.removeAttribute('src'); film.load(); film.remove(); } }
+  if (!src) return;
   const p = film.play(); if (p && p.catch) p.catch(() => { /* Low Power Mode: the still stays */ });
 }
 const NOVID = /[?&]still=1(&|$)/.test(location.search);
@@ -289,7 +301,7 @@ D.addEventListener('keydown', (e) => {
 });
 /* the opening film ends on the summit: under it, Home always stands on Today */
 let was = H.classList.contains('forge-on');
-new MutationObserver(() => { const f = H.classList.contains('forge-on'); if (f && !was) { find(false); X.today.scroll.scrollTop = 0; go('today'); } was = f; if (track.firstChild) play(); }).observe(H, { attributes: true, attributeFilter: ['class'] });
+new MutationObserver(() => { const f = H.classList.contains('forge-on'); if (f && !was) { find(false); X.today.scroll.scrollTop = 0; go('today'); } if (!f && was) { glide = Date.now() + 1200; setTimeout(play, 1250); } was = f; if (track.firstChild) play(); }).observe(H, { attributes: true, attributeFilter: ['class'] });
 
 /* ------------------------------------------------------------------ Find anything */
 const box = $('#wbfind'), inp = $('#wfind'), res = $('#wres');
@@ -322,7 +334,7 @@ function files() {
   Promise.all([json('../nq/brief.json').catch(() => null), json('../nq/markets_daily.json').catch(() => null)]).then(([b, d]) => {
     const k = b && b.market; if (!k || num(k.last) == null || !b.data || !b.data.bars_to) return;
     const day = String(b.data.bars_to).slice(0, 10), rows = (d && d.nq && d.nq.rows) || [], before = rows.filter((r) => r[0] < day).pop(), gap = before ? (Date.parse(day) - Date.parse(before[0])) / 864e5 : 99;
-    MKT = { last: k.last, day: dayName(day, { weekday: 'short' }), chg: gap <= 4 && num(before[4]) != null ? k.last - before[4] : null, vix: k.vix && num(k.vix.value), vixWord: (k.vix && k.vix.band) || '', vxn: k.vxn && num(k.vxn.value), vixDay: k.vix && k.vix.date ? dayName(k.vix.date, { weekday: 'short' }) : '' };
+    MKT = { last: k.last, day: day3(day), chg: gap <= 4 && num(before[4]) != null ? k.last - before[4] : null, vix: k.vix && num(k.vix.value), vixWord: (k.vix && k.vix.band) || '', vxn: k.vxn && num(k.vxn.value), vixDay: k.vix && k.vix.date ? day3(k.vix.date) : '' };
     render();
   });
 }

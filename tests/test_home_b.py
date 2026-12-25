@@ -25,6 +25,7 @@ from tests.test_rooms_map import rooms  # noqa: E402
 
 REN = os.path.join(AK.WEB, "renaissance")
 check = AK.check
+STILL = ("data", "planner", "personal")
 IDS = ["today", "trading", "data", "jarvis", "planner", "money", "agency", "personal"]
 
 HARNESS = r"""
@@ -34,10 +35,11 @@ const atlas = { name: 'ATLAS funded', profit: 429, goal: 1350, toGo: 921, asOf: 
 const M = (o) => ({ now, pc: { state: 'flat' }, ops: { armed: {} }, atlas, lit, k7: null, trades: [], events: [], money: { drafts: { n: 0, total: 0 } }, decisions: { n: 0, top: [] }, today: { v: 0 }, ...o });
 const news = [{ kind: 'news', title: 'CPI (Nov)', dayWord: 'Today', dayLc: 'today', at: '8:30 AM' }], k = (hard) => ({ hard, n: 5, due: 3, on: true });
 const ag = (w, c) => ({ ok: true, pipeline: { waiting: w }, money: { clients: c, mrr: c * 200 } }), ms = now * 1000;
-const C = (o) => ({ m: M(), tasks: [], ag: ag(30, 0), mkt: { last: 28074.75, day: 'Wed, Dec 23', chg: 191.75, vix: 14.82, vixWord: 'calm' }, personal: null, bot: 'Zlarior', slow: false, now: ms, ...o });
+const C = (o) => ({ m: M(), tasks: [], ag: ag(30, 0), mkt: { last: 28074.75, day: 'Wed, Dec 23', chg: 191.75, vix: 14.82, vixWord: 'calm' }, personal: null, bot: 'Zlarior', botBy: 'before 3:15 PM ET', slow: false, now: ms, ...o });
 const cases = {
   usual: C(), nothing: C({ m: null, ag: null, mkt: null }), noagency: C({ ag: { ok: false } }), slow: C({ m: null, ag: null, mkt: null, slow: true }), tasks: C({ tasks: [{ text: 'Call the bank' }, { text: 'b' }] }),
   paused: C({ m: M({ ops: { armed: { paused: 'Tue Jan 5' } }, k7: k('2026-12-28'), decisions: dec }) }), trade: C({ m: M({ pc: { state: 'trade' }, trades: [{ open: true, who: 'ATLAS', side: 'long' }], today: { v: 212 } }) }),
+  lastday: C({ m: M({ k7: k('2026-12-25') }) }), eve: C({ m: M({ k7: k('2026-12-26') }) }), keep: C({ m: M({ events: [{ kind: 'own', title: '7-day keep-alive: 5 accounts trade 1 micro if still quiet', date: '2026-12-28', dayWord: 'Mon 28', at: '3:33 PM' }] }) }),
   down: C({ m: M({ pc: { state: 'down', label: 'Bot down on the PC', sub: 'last heard 9 min ago' } }) }), payout: C({ m: M({ atlas: { ...atlas, profit: 1400, toGo: 0 }, today: { v: -96 } }), ag: ag(0, 2) }),
   news: C({ m: M({ events: news, money: { drafts: { n: 2, total: 80 } } }) }), work: C({ personal: { any: true, shifts: [{ s: ms + 72e5, e: ms + 36e6 }], bills7: 2, sum7: 140 } }), clear: C({ personal: { any: true, shifts: [] } }), bills: C({ personal: { any: true, bills7: 1, sum7: 90, late: 1 } }),
 };
@@ -64,8 +66,14 @@ def pure():
     t = lambda c, i: o[c][i].get("n") or o[c][i].get("line")  # noqa: E731
     faces = [(c, i, f) for c, w in o.items() for i, f in w.items()]
     check("a. Today's line: the trade, the PC down (red), the payout, the 7-day rule, the task, the news, calm",
-          t("trade", "today") == "ATLAS is long now" and o["down"]["today"]["due"] == "bad" and "first payout" in t("payout", "today") and t("paused", "today") == "3 accounts need a trade by Monday, Dec 28"
+          t("trade", "today") == "ATLAS is long now" and o["down"]["today"]["due"] == "bad" and "first payout" in t("payout", "today") and t("eve", "today") == "3 accounts need a trade by Sat Dec 26" and t("lastday", "today") == "3 accounts need a trade today"
           and t("tasks", "today") == "Call the bank" and t("news", "today") == "2 expenses to confirm" and t("usual", "today") == "Nothing needs you right now", {c: t(c, "today") for c in o})
+    p3, pt = o["paused"]["today"], o["paused"]["trading"]
+    check("a. a 7-day deadline days away: Trading counts the days, Today is his day with the deadline as its button", pt["n"] == "3 days" and pt["s"] == "3 accounts need a trade by Mon Dec 28. Needs the bot on before 3:15 PM ET."
+          and p3["line"] == "Nothing planned today" and p3["act"]["t"] == "3 accounts need a trade" and p3["open"] == "planner.html#daily", (p3, pt))
+    dots = {c: sorted(i for i in IDS if o[c][i]["due"]) for c in o}
+    check("a. a dot only for what is due today (or a PC that is down)", dots["usual"] == [] and dots["paused"] == [] and dots["lastday"] == ["trading"] and dots["tasks"] == ["planner"] and "trading" in dots["down"], dots)
+    check("a. the keep-alive always says it needs the bot", "Needs the bot on" in o["keep"]["planner"]["s"] and not re.search(r"keep-alive is on|if still quiet", json.dumps(o), re.I), o["keep"]["planner"])
     bad = [(c, i) for c, i, f in faces if bool(f.get("n")) == bool(f.get("line")) or not f["act"]["t"] or not f["act"]["href"]]
     check(f"a. every world in {len(o)} situations: ONE number or ONE sentence, and one action", not bad, bad)
     check("a. no zero as the big number", not [(c, i) for c, i, f in faces if re.fullmatch(r"[+\u2212]?\$?0", f.get("n") or "")], None)
@@ -79,9 +87,10 @@ def pure():
     check("a. static: theme.js before the styles, the slot, the opening film (cover + forge.js), rooms.js, the live model, the bot light, Spider Picks",
           h.index("theme.js") < h.index("hs.css") < h.index("home-b.css") and h.count("data-theme-slot") == 1 and h.index('id="forge"') < h.index("forge.js?v=") and all(x in h for x in ("rooms.js?v=", "ren-live.js?v=d16", "data-botlight", 'id="pfcard"', 'id="wfind"', 'id="wchart"')))
     check("a. swiping is the browser's own: scroll-snap, and the script never steers a finger", "scroll-snap-type: x mandatory" in css and not re.search(r"touch(start|move|end)|pointermove|passive: false", src))
-    big = [(f, os.path.getsize(os.path.join(REN, "assets", f))) for f in os.listdir(os.path.join(REN, "assets")) if f.startswith("hs-world-")]
-    want = {f"hs-world-{i}.{e}" for i in IDS for e in ("webp", "mp4")}
-    check("a. a still (under 250 KB) and a loop (under 3.5 MB) for each world", want == {f for f, _ in big} and all(s < (250e3 if f.endswith("webp") else 3.5e6) for f, s in big), (sorted(want - {f for f, _ in big}), [x for x in big if x[1] > 250e3 and x[0].endswith("webp")]))
+    pics = src.split("const PICS = ", 1)[1].split("\n", 1)[0]
+    names = sorted({f"{n}.webp" for n in re.findall(r"'(hs-[a-z-]+)'", pics) if not n.endswith("-loop")} | {f"hs-planner-{h:02d}.webp" for h in range(25)} | {f"{n}.mp4" for n in re.findall(r"'(hs-[a-z-]+)', 1\]", pics)} | {"hs-jarvis-loop.mp4"})
+    size = {f: os.path.getsize(p) if os.path.isfile(p := os.path.join(REN, "assets", f)) else 0 for f in names}
+    check(f"a. {len(size)} pictures are here: stills under 250 KB, loops under 3.5 MB", len(size) == 37 and all(0 < n < (250e3 if f.endswith("webp") else 3.5e6) for f, n in size.items()), {f: n for f, n in size.items() if not 0 < n < (250e3 if f.endswith("webp") else 3.5e6)} or len(size))
 
 
 def browser():
@@ -96,18 +105,18 @@ def browser():
             p.wait_for_function("window.WORLDS && window.WORLDS.ready()", timeout=30000)
             got = p.evaluate("[...document.querySelectorAll('.wb-world')].map((w) => w.dataset.world)")
             check("b. eight worlds in the owner's order, Today first", got == IDS and p.evaluate("window.WORLDS.at()") == "today", got)
-            p.wait_for_function("[...document.querySelectorAll('.wb-pic img')].every((i) => i.naturalWidth === 1206)", timeout=15000)
+            p.wait_for_function("[...document.querySelectorAll('.wb-pic img')].every((i) => i.naturalWidth >= 1080)", timeout=15000)
             geo, vid = [], []
             for i in IDS:
                 p.click(f'#wbdots button[data-world="{i}"]')
                 p.wait_for_function(at % i, timeout=5000)
                 p.wait_for_timeout(420)
-                vid.append(p.evaluate(vids) == [i])
+                vid.append(p.evaluate(vids) == ([] if i in STILL else [i]))
                 g = p.evaluate("""(i) => { const w = document.getElementById('world-' + i), r = (s) => w.querySelector(s).getBoundingClientRect(), t = r('.hs-say'), a = r('.hs-next'), u = r('.wb-pull'), d = document.getElementById('wbdots').getBoundingClientRect();
                   return { x: Math.round(w.getBoundingClientRect().left), top: t.top, a: a.height, aIn: a.left >= 0 && a.right <= 402, order: t.bottom <= a.top && a.bottom <= u.top + 1 && u.bottom <= d.top + 1, clip: [...w.querySelectorAll('.wb-low *')].some((n) => n.scrollWidth > n.clientWidth + 1 && getComputedStyle(n).display !== 'inline'), hash: location.hash }; }""", i)
                 geo.append((i, g))
             check("b. each dot brings its world exactly on screen, words under the picture, button, pull-up and dots in order, nothing cut", all(g["x"] == 0 and g["top"] > 400 and g["a"] >= 44 and g["aIn"] and g["order"] and not g["clip"] for _, g in geo), geo)
-            check("b. one video at a time, in the world on screen", all(vid), vid)
+            check("b. one video at a time, only in the world on screen (none where the picture is a still)", all(vid), vid)
             check("b. the address follows the world", [g["hash"] for _, g in geo] == [""] + ["#" + i for i in IDS[1:]], [g["hash"] for _, g in geo])
             want = {r["id"]: [it["href"] for it in r["items"]] for r in rooms()}
             have = p.evaluate("Object.fromEntries([...document.querySelectorAll('.wb-world')].slice(1).map((w) => [w.dataset.world, [...w.querySelectorAll('.wb-pages a')].map((a) => a.getAttribute('href'))]))")
