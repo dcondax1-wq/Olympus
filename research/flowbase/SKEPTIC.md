@@ -20,6 +20,7 @@
 | b-stops (27) | final | **attacked: all 14 grade A claims. 8 keep A, 6 lose it, 1 more number added, 0 broken** | own rebuild with a different control group |
 | k-papers (51) | final | **every number I could open is right; 4 corrected, 0 broken; 12 claims could not be opened** | 11 full texts and 14 abstracts opened again |
 | m-futures (24) | final | **main result repeats in my own rebuild, 2 corrected, 0 broken** | 9 of the 39 contracts rebuilt |
+| a-reader (16) | final | **main result holds in my own grading, 6 corrected, 0 broken** | answer key rebuilt, outcomes from other price files |
 | m-crypto (first result) | not final | **D08 repeats, but "REAL and PAYS" is too strong for S10, D04 and D08** | own rebuild from 7 years of 1-minute bars |
 | all others | running | - | - |
 
@@ -123,8 +124,25 @@ Source: Binance's own 1-minute klines, which hold the taker buys, so not the lan
 - **S10 is mostly a big minute, not big traders.** I cannot rebuild S10 itself (klines do not show trade size). Twins that never look at who bought: biggest-volume minutes +0.078 R (PF 1.13), biggest-move minutes
   +0.057 (1.10); S10 has +0.092 (1.16). In EU + ASIA the twins do better than S10 before costs: +0.082 and +0.084 against +0.050.
 - **D04:** not rebuilt. 534 trades, 2026 loses (PF 0.84), its own 50-lot version loses (-0.051 R).
+- **The lane's price-twin control (1884b509b) is not neutral** (check_m_crypto_twins.py, 30 seconds). Rules that never look at who bought should add nothing over price look-alikes. They do: a pure
+  price shock "adds" +0.049 R (t 2.7), biggest-move minutes +0.053 (t 2.7), biggest-volume minutes +0.080 (t 4.2). My D08 adds +0.078 (lane +0.082). Likely reason: the look-alikes of an extreme
+  minute are less extreme. So about 0.05 to 0.08 of any "flow adds" is what a rule with no flow gets too. S10's +0.047 is not above that; D08's is about 0.03 above the pure shock.
 - One minute late changes little for D08 and the twins (US): the holds are hours long. It is trend after a shock, not a fast flow signal.
 - BTC and ETH: the lane's shared coin flip per date is right. The explained kline gate does not matter: my source is the klines, and D08 is the same.
+
+## a-reader, detail (z-skeptic/check_a_reader.py, 3 seconds)
+- I rebuilt the key from the published seed: fingerprint 193ac748..., the one written down before the exam. Then I priced all 600 cases from other files (NQ 1-minute bars, Binance klines): 599 of 600 agree.
+- Own grading: Brier 0.2513 / 0.2502 / 0.2505 / 0.2503 (flow, guide, price, slow), right side 48.1 / 50.2 / 48.9 / 49.3%. Better than 50/50: t -0.8 by day, -0.9 by reader. Boldest 60 on NQ -$28 (lane -$30).
+- Odds follow the last 30 minutes at +0.68, the outcome at +0.03. True in all four versions (0.53 to 0.72), so -09 keeps its B.
+- p by reader was asked for before grading but read after it; the worse of the two is in tests.csv and changes nothing.
+- What it cannot say: nothing about slow, careful reads, faster data, or a hit rate under about 55%.
+
+## Data traps found on the way (tick-recorder store of night-1215-ofdata, against data/NQ_5m.csv)
+- Contract change at 00:00 New York time on 2026-09-11 (+299 points). Only the evening part of that session is in the old contract: overnight high / low of 09-11 are wrong if mixed. d-nqflow moves
+  the night by one median, so its 09-11 overnight level is off (1 of 84 sessions). 09-14 is clean.
+- **Stray prints in the 15:55 bar on six Fridays** (07-24, 08-21, 09-18, 10-02, 10-23, 11-20): the recorder's close is 21 to 130 points off, NQ_5m and NQ_1m agree with each other and with the next open.
+  Use NQ_5m for the 15:55 close, day high and day low; this touches anything that exits at the close on recorder bars.
+- 2026-12-11 in the store is a nearly empty night in another contract: leave it out.
 
 ## Luck check across lanes
 Keeping cost measurements and repeats aside is fair, although it was decided late: it makes the bar harder. With only the 12 planned d-fills tests added, k-options Q1 and the prior-day cell come close to or under the line on borrowed luck.
