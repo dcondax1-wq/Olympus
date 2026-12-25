@@ -4,9 +4,9 @@
 after the second or so we need to act. In the S&P future a burst of buying is in the price within about one second. A round trip costs us $2.90 a micro at best; the average burst of
 flow is worth about $2.70, and it is gone before our order arrives. So there is no paper that hands us a flow signal at our speed. What is left for a small, slow trader is less exciting
 and still worth money: do not overpay for fills, do not have orders waiting in the seconds before news, use flow to judge **how big** a move will be and not which way, and hold longer.
-**The best money lead is not order flow at all:** a 2026 paper reports $10.26 a day per micro after costs (about $215 a month) from a simple "price left its normal zone for this hour" rule on NQ, positive in
-all seven years (two of them barely). That number is the author's own backtest, the bad-case drawdown is $3,406 per micro, and the same idea lost money on the S&P fund in the last year measured. It needs our own test on
-months the author never saw. **Nothing here changes LIT or ATLAS today.**
+**The best after-cost NQ number in the papers is not order flow, and it is not a new lead for us:** a 2026 paper reports $10.26 a day per micro after costs from a simple "price left its normal zone for this hour"
+rule on NQ, in the author's own backtest. We tested that family on 2026-10-26 (`docs/TESTED_AND_REJECTED.md`): real, but not a prop strategy alone. The paper's own bad-case drawdown, $3,406 per micro, is above a $2,000 loss
+limit, and the same idea lost money on the S&P fund in the last year measured. So we do not test it again. **Nothing here changes LIT or ATLAS today.**
 
 Tests run on NQ in this lane: **0**. This is reading, not proof.
 
@@ -17,7 +17,7 @@ At NQ 28,075 one basis point is $5.61 on a micro. Our cheapest round trip ($1.90
 | # | effect | how strong in the papers | what is left for us | grade |
 |---|---|---|---|---|
 | 1 | **Fills cost more than they look.** A limit order fills mostly when price is about to go through it | -0.45 tick after a fill (Treasury future); -0.78 to -1.16 bp one second later at the back of the queue (live Bitcoin orders) | A saving, every trade. One tick saved on one fill is $0.50 a micro, $20 on 40 micros. First step is an honest NQ measurement (lane d-fills) | B |
-| 2 | **Noise-band trend on NQ**, minutes to hours, not a flow signal | +$10.26 a day per micro net, Sharpe 1.14, 2020 to Jul 2026, in-sample. On SPY: Sharpe 1.28 for 15 months after publication, then -0.46 | The best net-of-cost NQ result we found. Our own 2026-10-26 test of the family was positive too (PF 1.24 in 2021-25, 1.52 in 2026) but with drawdowns prop rules punish | B, not proven |
+| 2 | **Noise-band trend on NQ**, minutes to hours, not a flow signal | +$10.26 a day per micro net, Sharpe 1.14, 2020 to Jul 2026, in-sample. On SPY: Sharpe 1.28 for 15 months after publication, then -0.46 | The best net-of-cost NQ result we found. Our own 2026-10-26 test of the family was positive too (PF 1.24 in 2021-25, 1.52 in 2026) but with drawdowns prop rules punish. **Not a new lead, no new test** | B, not proven |
 | 3 | **How big the next move is** (orderly tape, book stress, time of day) | next 5 minutes 2.89 times bigger when the tape turns orderly, direction 45% right (SPY, only 36 days); stress 10 minutes ahead r2 0.75 | Stop and size help, no entries. k-options found gamma adds only about $0.60 a day on top of VIX, so the bar is high | C |
 | 4 | **The book empties before news** | last 10 seconds: spread +5.3%, best size -8.7% (ES, 78 releases) | Avoid it: no market order or stop placement in those seconds. A saving on a few days a month | B |
 | 5 | **Pull the limit order when the book leans against it** | saves up to 0.21 bp, on 10 of 12 stocks; delay eats most of it | At most $1.20 a micro per limit order, likely much less at our speed | C |
@@ -55,11 +55,11 @@ and it is another firm's rules. The lesson is that rules and fees can be worth m
 
 ## What we would test next, in order
 
-1. The noise-band rule of Chuk 2026 on Aug to Dec 2026 NQ bars, which the author never saw. One rule, no tuning, one try. **We only have the abstract, not the exact rule** (SSRN refuses robots). Either a person
-   downloads the free PDF, or we use the version we already tested on 2026-10-26 (`research/writeups/diversifier-search.md`), for which only the bars after that date are new.
-2. Drift after a limit fill on NQ, split by which way the book leans (d-fills has started on fills).
-3. Orderly tape against the size of the next 5 minutes, only counted if it beats VIX plus time of day.
-4. First ten seconds of each quarter hour on NQ. Expected answer: too small.
+1. Drift after a limit fill on NQ, split by which way the book leans (d-fills has started on fills).
+2. Orderly tape against the size of the next 5 minutes, only counted if it beats VIX plus time of day.
+3. First ten seconds of each quarter hour on NQ. Expected answer: too small.
+
+The noise-band rule is left out on purpose: already tested here, and only about two months of our data are newer than that study, too short to prove anything.
 
 ## How this was made
 
