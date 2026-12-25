@@ -30,7 +30,7 @@ void main(){
  float rough=(1.-.7*far)*1.5*smoothstep(.02,.3,h)*D3; // rock grain: light only, never height
  vec3 N=normalize(vec3(-hx-(n2-n1)*rough,1.,-hz-(n3-n1)*rough));
  vec3 key=normalize(vec3(-.70,.50,-.34)), fil=normalize(vec3(.55,.45,.62)); float df=max(dot(N,key),0.), ff=max(dot(N,fil),0.), sky=.5+.5*N.y;
- vec3 ice=vec3(.30,.76,1.), vio=vec3(.60,.38,1.), slate=vec3(.26,.42,.70);
+ vec3 ice=vec3(.30,.76,1.), vio=vec3(.60,.38,1.), slate=vec3(.30,.52,.92);
  float tint=L.g; vec3 hue=mix(slate,tint>0.?ice:vio,smoothstep(.03,.6,abs(tint)));
  float up=smoothstep(.0,.9,h);
  vec3 rock=vec3(.010,.016,.032)*sky+hue*(df*(.16+.75*up)+pow(df,5.)*.35*up)+vec3(.24,.22,.62)*ff*(.05+.20*up)+hue*.05*up;
@@ -74,7 +74,7 @@ precision highp float;layout(location=0)in vec4 a;layout(location=1)in vec4 c;${
 precision highp float;in vec4 k;in vec3 w;out vec4 o;void main(){o=vec4(k.rgb*k.a,0.);}`;
   const FS_CUT = `#version 300 es
 precision highp float;in vec4 k;in vec3 w;out vec4 o;${HT}uniform vec4 uA;void main(){float h=land(w.xy).r*uG.w,d=h-w.z,f=fwidth(d)+1e-4;vec3 hue=k.rgb;float s=fract(w.z/9.);float fs=fwidth(w.z/9.);
- vec3 c=hue*(.05+.30*exp(-d*.09))+hue*.12*(1.-smoothstep(0.,1.3,abs(s-.5)/fs))+hue*1.0*(1.-smoothstep(.6,1.9,d/f))*.8;c*=smoothstep(0.,1.5,h);o=vec4(c,k.a);}`;
+ vec3 c=hue*(.045+.05*fs*0.+.50*exp(-d*.07))+hue*.20*(1.-smoothstep(0.,1.3,abs(s-.5)/fs))+hue*1.0*(1.-smoothstep(.6,1.9,d/f))*.8;c*=smoothstep(0.,1.5,h);o=vec4(c,k.a);}`;
   const VS_LINE = `#version 300 es
 precision highp float;layout(location=0)in vec2 q;layout(location=1)in vec4 a;layout(location=2)in vec4 b;layout(location=3)in vec4 ca;layout(location=4)in vec4 cb;layout(location=5)in vec3 s;${CAM}${HT}out vec4 k;out vec2 e;flat out vec2 wd;out float al;
 vec4 P(vec4 v){return cam(vec3(v.xy,v.z+(v.w>0.?land(v.xy).r*uG.w*v.w:0.)));}

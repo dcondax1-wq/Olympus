@@ -56,11 +56,13 @@
       const x = clamp((p - this.p0) / ROW - .5, 0, this.cols - 1.001), y = clamp(u, 0, this.n - .001), i = Math.floor(x), j = Math.floor(y), f = x - i, g = y - j, q = (a, b) => this.tex[(b * this.cols + a) * 4];
       return (q(i, j) * (1 - f) + q(i + 1, j) * f) * (1 - g) + (q(i, j + 1) * (1 - f) + q(i + 1, j + 1) * f) * g;
     }
-    _vwap() { this.vw = new Float32Array(this.n + 1); let a = 0, b = 0, j = 0; for (let i = 0; i < this.n; i++) { for (; j < this.min.length && this.min[j].t < this.t0 + (i + 1) * STEP; j++) { const m = this.min[j]; a += (m.h + m.l + m.c) / 3 * m.v; b += m.v; } this.vw[i] = a / b; } this.vw[this.n] = this.vw[this.n - 1]; }
+    _vwap() { this.vw = new Float32Array(this.n + 1); this.va = new Float64Array(this.n + 1); this.vb = new Float64Array(this.n + 1); for (let i = 0; i < this.n; i++) { this.vw[i] = this._fair(i, null); } this.vw[this.n] = this.vw[this.n - 1]; }
+    /* fair price after bar i, or inside it from the minutes that are over at T */
+    _fair(i, T) { let a = this.va[i], b = this.vb[i]; for (const m of this.minsOf(i, T)) { a += (m.h + m.l + m.c) / 3 * m.v; b += m.v; } if (T == null) { this.va[i + 1] = a; this.vb[i + 1] = b; } return b ? a / b : this.min[0].o; }
     /* the bar forming at T: the minutes that are over, plus the running minute walked open -> near extreme -> far extreme -> close */
     forming(T) {
       const j = this.idx(T) - 1; if (j < 0) return null;
-      const m = this.min[j], f = Math.min(1, (T - m.t) / 60), up = m.c >= m.o, w = up ? [m.o, m.l, m.h, m.c] : [m.o, m.h, m.l, m.c], s = f * 3, e = Math.min(2, Math.floor(s)), px = w[e] + (w[e + 1] - w[e]) * (s - e);
+      const m = this.min[j], f = Math.min(1, (T - m.t) / 60), up = m.c >= m.o, w = up ? [m.o, m.l, m.h, m.c] : [m.o, m.h, m.l, m.c], s = f * 3, e = Math.min(2, Math.floor(s)), px = Math.round((w[e] + (w[e + 1] - w[e]) * (s - e)) * 4) / 4;
       let h = m.o, l = m.o; for (let q = 0; q <= e; q++) { h = Math.max(h, w[q]); l = Math.min(l, w[q]); } h = Math.max(h, px); l = Math.min(l, px);
       const i = Math.floor((m.t - this.t0) / STEP), b = { i, t: this.t0 + i * STEP, o: m.o, h, l, c: f >= 1 ? m.c : px, v: m.v * f, forming: true, bought: 0, sold: 0, rec: false };
       for (let q = j - 1; q >= 0 && this.min[q].t >= b.t; q--) { const x = this.min[q]; b.o = x.o; b.h = Math.max(b.h, x.h); b.l = Math.min(b.l, x.l); b.v += x.v; }
@@ -69,8 +71,8 @@
     /* everything known at T. Rows of the land after T are never shown; the running bar's row is rebuilt from its own minutes */
     at(T) {
       const end = this.t0 + this.uEnd * STEP; T = Math.min(T, end); const done = T >= end, u = (T - this.t0) / STEP, b = done ? null : this.forming(T), i = b ? b.i : this.n;
-      if (this._dirty != null && (!b || this._dirty !== b.i)) { const q = this._dirty, V = new Float32Array(this.cols), S = new Float32Array(this.cols); this.split(this.bars[q], this.minsOf(q), V, S); this._row(q, V, S); this.touched = q + 1; this._dirty = null; this._dm = -1; }
-      if (b) { const M = this.minsOf(b.i, T); if (this._dm !== M.length || this._dirty !== b.i) { const V = new Float32Array(this.cols), S = new Float32Array(this.cols); this.split(b, M, V, S); this._row(b.i, V, S); this.touched = b.i + 1; this._dirty = b.i; this._dm = M.length; } }
+      if (this._dirty != null && (!b || this._dirty !== b.i)) { const q = this._dirty; this.vw[q] = this._fair(q, null); const V = new Float32Array(this.cols), S = new Float32Array(this.cols); this.split(this.bars[q], this.minsOf(q), V, S); this._row(q, V, S); this.touched = q + 1; this._dirty = null; this._dm = -1; }
+      if (b) { const M = this.minsOf(b.i, T - 59); if (this._dm !== M.length || this._dirty !== b.i) { this.vw[b.i] = this._fair(b.i, T - 59); const V = new Float32Array(this.cols), S = new Float32Array(this.cols); this.split(b, M, V, S); this._row(b.i, V, S); this.touched = b.i + 1; this._dirty = b.i; this._dm = M.length; } }
       const bars = this.bars.slice(0, i); if (b) bars.push(b); let hi = -1e9, lo = 1e9; for (const x of bars) if (x) { hi = Math.max(hi, x.h); lo = Math.min(lo, x.l); }
       const last = bars[bars.length - 1], row = Math.min(this.n, i + (b ? 1 : 0));
       return { T, u, bars, last: last.c, bar: last, hi, lo, row, done, vwap: this.vw[Math.max(0, row - 1)], levels: this.levels.filter(l => l.from <= T).map(l => ({ ...l, taken: l.taken != null && l.taken < T ? l.taken : null })) };
@@ -107,10 +109,10 @@
     /* one plain sentence: what matters now */
     now(S) {
       const px = S.last, swept = S.levels.filter(l => l.taken && S.T - l.taken < 1200).sort((a, b) => b.taken - a.taken)[0], n = this.near(px, S), out = [];
-      if (swept) { const m = Math.max(1, Math.round((S.T - swept.taken) / 60)), back = swept.side === 'above' ? px < swept.px : px > swept.px; out.push(`Price went ${swept.side === 'above' ? 'over' : 'under'} ${swept.name} ${m} ${m === 1 ? 'minute' : 'minutes'} ago${back ? ' and is back ' + (swept.side === 'above' ? 'below' : 'above') + ' it' : ''}.`); }
+      if (swept) { const m = Math.max(1, Math.round((S.T - swept.taken) / 60)), back = swept.side === 'above' ? px < swept.px : px > swept.px; out.push(`Price went ${swept.side === 'above' ? 'over' : 'under'} ${swept.name} ${m} min ago${back ? ', now back ' + (swept.side === 'above' ? 'below' : 'above') : ''}.`); }
       else { const a = n.up && n.up.px - px, b = n.dn && px - n.dn.px, up = a != null && (b == null || a <= b), l = up ? n.up : n.dn; if (l) out.push(`Price is ${Math.round(up ? a : b)} ${Math.round(up ? a : b) === 1 ? 'point' : 'points'} ${up ? 'under' : 'over'} ${l.name}.`); }
       const L = S.bars.filter(b => b && !b.forming).slice(-3);
-      if (L.length === 3 && L.every(b => b.rec)) { const k = L.filter(b => b.d > 0).length; out.push(k === 3 ? 'Buyers won the last 3 bars.' : k === 0 ? 'Sellers won the last 3 bars.' : `${k > 1 ? 'Buyers' : 'Sellers'} won 2 of the last 3 bars.`); }
+      if (L.length === 3 && L.every(b => b.rec)) { const k = L.filter(b => b.d > 0).length; out.push(k === 3 ? 'Buyers won the last 3 bars.' : k === 0 ? 'Sellers won the last 3 bars.' : `${k > 1 ? 'Buyers' : 'Sellers'} won 2 of the last 3.`); }
       else if (L.length === 3) { const k = L.filter(b => b.c > b.o).length; out.push(k === 3 ? 'The last 3 bars closed up.' : k === 0 ? 'The last 3 bars closed down.' : `${k} of the last 3 bars closed up.`); }
       return out.join(' ');
     }
