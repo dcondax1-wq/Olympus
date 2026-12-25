@@ -25,6 +25,9 @@ html[data-hs][data-scheme="light"] .hc-hero::after { height: 166px; bottom: 0; b
 .hc .hc-mk[data-need] { background: #FF5CB8; color: #26000F; } .hc .hc-mk[data-need] span { color: #3A0018; }
 .hc-mk[hidden] { display: none; }
 
+/* the line's own strip on the picture: only this is redrawn (home-c.js) */
+.hc-hero .hs-view > .hc-line { inset: auto 0 auto 0; height: 0; } .hc-line canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
 /* the seven days: tap one, or drag along them */
 .hc-days { display: grid; grid-template-columns: repeat(7, 1fr); margin: 0 10px; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
 .hc-days button { position: relative; min-height: 54px; padding: 6px 0 12px; border: 0; background: none; color: var(--hs-ink2); font: 500 13px/1.25 var(--hs-font); }
