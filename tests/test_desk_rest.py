@@ -21,6 +21,18 @@ console.log(JSON.stringify({
   todo: R.todoAt(td, X, false), keep: R.todoAt(op, X, false).all.map((x) => x.text), none: R.todoAt(td, Q, false) === td,
   talks: L.pauseOf({ pc: { state: 'flat' } }, st, xmas) }));
 """
+REAL = r"""
+const fs = require('fs'), vm = require('vm'), W = process.argv[1], now = Date.now() / 1000;
+const board = { accounts: [{ key: 'zlarior', src: 'PC last report', src_t: now - 9e4, stage: 'eval', balance: 51000, room: 1100, floor: 49900, pc: ['mffu50k_eval', 'lit'] }] };
+global.window = global; global.dispatchEvent = () => {}; global.CustomEvent = class {}; window.HQ_CORE = require(W + '/renaissance/hqcore.js');
+global.fetch = async () => ({ ok: true, json: async () => board });
+vm.runInThisContext(fs.readFileSync(W + '/nq/nqreal.js', 'utf8'));
+const R = window.NQ_REAL, bal = (L) => L.accounts.map((a) => a.eval.balance);
+const post = (running, adapter) => ({ t: now, pc: { running, adapter }, pr: { a: [{ ps: 2988 }] }, accounts: [{ id: 'mffu50k_eval', live: true, eval: { balance: 50012 } }] });
+const live = post(true, 'ninjatrader');
+R.ready.then(() => { const p = R.of(post(false, 'paper')), last = R.last, none = R.of(null), l = R.of(live);
+  console.log(JSON.stringify({ paper: bal(p), pr: 'pr' in p, last: last === board.accounts[0].src_t, none: bal(none), live: l === live, off: R.last })); });
+"""
 bad = 0
 def check(n, ok, got=""):
     global bad; bad += not ok; print(f"[{'PASS' if ok else 'FAIL'}] {n}" + ("" if ok else f"  -> {got}"))
@@ -40,5 +52,10 @@ def main():
     check("the Today line: nothing to fix on a PC he switched off, never 'arm it' while paused; an order problem stays",
           o["todo"]["lvl"] == "ok" and o["keep"] == ["Order problem on LIT: x"] and o["none"], o["todo"])
     check("a demo is never touched", o["demo"])
-    print(f"{8 - bad}/8 passed"); return 1 if bad else 0
+    r = subprocess.run([node, "-e", REAL, W], capture_output=True, text=True, encoding="utf-8", timeout=60)
+    if r.returncode: print(r.stderr[-1500:]); return 1
+    m = json.loads(r.stdout)
+    check("money: a stopped bot's paper balance and payout rows never show, the last real report does, with its time", m["paper"] == [51000] and not m["pr"] and m["last"], m)
+    check("money: no post at all reads the last real report; a live bot's post is passed through", m["none"] == [51000] and m["live"] and m["off"] is None, m)
+    print(f"{10 - bad}/10 passed"); return 1 if bad else 0
 if __name__ == "__main__": sys.exit(main())

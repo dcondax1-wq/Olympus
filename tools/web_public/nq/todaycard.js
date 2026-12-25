@@ -62,13 +62,14 @@
     if (ch) { try { localStorage.setItem(MEMO_KEY, JSON.stringify(m)); } catch (e) { /* private mode */ } }
   }
   function draw() {
-    var v = C.build({ lite: S.lite, ix: S.ix, hubs: S.hubs, M: window.MarketCore || null, now: nowS(), memo: memoGet() });
+    var L = !FX && window.NQ_REAL ? window.NQ_REAL.of(S.lite) : S.lite;   // nqreal.js: never a stopped bot's paper money
+    var v = C.build({ lite: L, ix: S.ix, hubs: S.hubs, M: window.MarketCore || null, now: nowS(), memo: memoGet() });
     memoKeep(v);
     box.textContent = '';
     box.hidden = false;
     box.setAttribute('data-todo', v.todo.lvl);
     var h = el('div', 'tdc-h'); var h2 = el('h2', null, 'Today'); h2.id = 'tdcH'; h.appendChild(h2);
-    var age = el('span', 'tdc-age ' + (!v.report.t || v.report.stale ? 'bad' : 'ok'), v.report.t ? 'PC ' + (v.report.ageText === 'just now' ? 'just now' : v.report.ageText + ' ago') : 'no PC report');
+    var age = el('span', 'tdc-age ' + (!v.report.t || v.report.stale ? 'bad' : 'ok'), !FX && window.NQ_REAL && window.NQ_REAL.last ? 'last report ' + window.NQ_REAL.date(window.NQ_REAL.last) : v.report.t ? 'PC ' + (v.report.ageText === 'just now' ? 'just now' : v.report.ageText + ' ago') : 'no PC report');
     age.id = 'tdcAge'; h.appendChild(age); box.appendChild(h);
 
     // (4) what to do: first, so it is the first thing read
@@ -108,7 +109,7 @@
     else {
       if (mk.range) mb.appendChild(mline('Range', mk.range.text + ' = ' + mk.range.usd + ' · ' + mk.range.what));
       if (mk.levels.length) mb.appendChild(mline('Likely taken', mk.levels.map(function (x) { return x.name + (x.price ? ' ' + x.price : '') + ' ' + x.pText; }).join(' · ')));
-      if (mk.news) mb.appendChild(mline('News', mk.news.name.replace('FOMC_MIN', 'FOMC minutes') + ' ' + mk.news.time + ' (' + mk.news.inText + ')' + (mk.news.band ? ': moves ' + mk.news.band + ' (' + mk.news.bandUsd + ')' : '')));
+      if (mk.news) mb.appendChild(mline('News', mk.news.name + ', ' + new Date(mk.news.t * 1000).toLocaleDateString('en-US', { timeZone: 'America/New_York', weekday: 'short', month: 'short', day: 'numeric' }).replace(',', '') + ', ' + mk.news.time + (mk.news.just || mk.news.t - nowS() < 86400 ? ' (' + mk.news.inText + ')' : '') + (mk.news.band ? ': moves ' + mk.news.band + ' (' + mk.news.bandUsd + ')' : '')));
       mb.appendChild(el('p', 'tdc-honest', mk.honest));
     }
     box.appendChild(mb);
@@ -121,6 +122,7 @@
   var F = window.NQ_FEED;
   if (F) { try { S.lite = F.cached() || null; F.on(function (lite) { S.lite = lite; draw(); }); } catch (e) { /* no feed */ } }
   addEventListener('nq:rest', function () { if (S.drawn) draw(); });
+  addEventListener('nq:real', draw);
   addEventListener('nq-feed', function () { if (window.NQ_FEED) { try { S.lite = window.NQ_FEED.cached() || S.lite; draw(); } catch (e) { /* keep */ } } });
   draw();
   loadHubs();

@@ -237,7 +237,7 @@
       var nx = L.news && L.news.next, just = L.news && L.news.just;
       var ev = just || nx;
       if (ev) {
-        o.news = { name: ev.name, just: !!just, time: ampm(ev.time), inText: just ? 'out ' + M.durText(now - ev.t) + ' ago' : 'in ' + M.durText(ev.t - now),
+        o.news = { name: ev.name === 'FOMC_MIN' ? 'FOMC minutes' : ev.name, t: ev.t, just: !!just, time: ampm(ev.time), inText: just ? 'out ' + M.durText(now - ev.t) + ' ago' : 'in ' + M.durText(ev.t - now),
           band: ev.b60 ? Math.round(ev.b60.p50) + '-' + Math.round(ev.b60.p80) + ' pts in 60 min' : '', bandUsd: ev.b60 ? '$' + Math.round(ev.b60.p50 * 2) + '-$' + Math.round(ev.b60.p80 * 2) + '/MNQ' : '' };
       }
       var h = [];

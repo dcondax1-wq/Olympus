@@ -103,7 +103,7 @@ JARVIS brain (`tools/web_public/jarvis/connect.js`) loads, with its builder: `py
 | `athena/jarvis.json` | `tools/athena_build.py`, `tools/pantheon/build.py`, `tools/pinakes_build.py` | site publish: tools/build_web_dashboard.py | athena/athena.js |
 | `athena/library.json` | `tools/athena_build.py`, `tools/obsidian_pack.py`, `tools/pinakes_build.py` | site publish: tools/build_web_dashboard.py | athena/athena.js, cities/datasets.js |
 | `atlas/jarvis.json` | `tools/ares_plutus_build.py`, `tools/biz_publish.py`, `tools/fates/build.py` | GitHub Actions (NOT running: workflows only run from main) | atlas/atlas.js |
-| `board/board.json` | `tools/board.py` | GitHub Actions (NOT running: workflows only run from main); PC; cloud runner: research/runner/JOBS.md (Claude scheduled jobs); site publish: tools/build_web_dashboard.py | board/board.js, board/index.html, business/decide.js +11 |
+| `board/board.json` | `tools/board.py` | GitHub Actions (NOT running: workflows only run from main); PC; cloud runner: research/runner/JOBS.md (Claude scheduled jobs); site publish: tools/build_web_dashboard.py | board/board.js, board/index.html, business/decide.js +12 |
 | `board/fixture.json` | `tools/jarvis_search_build.py`, `tools/obsidian_sync.py`, `tools/pinakes_build.py` | PC; site publish: tools/build_web_dashboard.py | board/board.js |
 | `brain/fixture.json` | `tools/obsidian_sync.py` | PC | brain/brain.js, pillars/data.js |
 | `brain/learn.json` | `tools/build_brain_learn.py` | cloud runner: research/runner/JOBS.md (Claude scheduled jobs) | brain/brain.js, brain/braincore.js, brain/learned.js +3 |
