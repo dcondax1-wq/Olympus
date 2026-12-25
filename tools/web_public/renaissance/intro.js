@@ -1,6 +1,6 @@
 /* DASHBOARD INTROS (owner 2026-12-17: "I also want an intro specific to each dashboard ... we need a really well made one for planner,
  * Jarvis, and trading"). One classic script at the TOP of <body> (not deferred, so the cover is up before the page's first paint):
- *   <script src="intro.js?v=5" data-intro="intros/trading-b.html" data-intro-id="trading"></script>
+ *   <script src="intro.js?v=6" data-intro="intros/trading-b.html" data-intro-id="trading"></script>
  * It plays that intro full screen in a frame over the page the first time the tab opens after the app is launched (sessionStorage;
  * data-intro-every = every open, like the Data room). The intro is one of renaissance/intros/*.html: it posts {dr:'intro-start'} on its
  * first drawn frame and {dr:'intro-done', id} when it ends (the end, three quick taps, Esc, Reduce Motion, no WebGL), both to location.origin.
@@ -12,6 +12,8 @@
  * the Settings switches (Intros off / battery saver 'oly.intro', 3D Off 'jfx') - the owner asked for these films on every dashboard on
  * 12-17 and a switch set long ago must not silently hide them (to honour them later: add ls('oly.intro') === 'off' to the off test).
  * The intro gets the page's theme (theme.js data-scheme: ?theme=light|dark), so a light page gets the light ending.
+ * A film (owner 12-25: intros/film.html?f=<tab>, five videos) is black from its first to its last picture, so its cover is black from the
+ * tap on, past the screen's edges, and stays black until the fade (no light bar at the top or bottom, as on Home and the Data tab).
  * While it plays, <html> has the class oly-intro-on (a page may hold back work nobody sees under it). Never throws. */
 (function () {
   'use strict';
@@ -42,10 +44,14 @@
     + '.oly-intro.is-on{background:transparent}.oly-intro.is-out{opacity:0;pointer-events:none}'
     + '.oly-intro iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:transparent;color-scheme:normal}'
     + '@media (prefers-reduced-motion:reduce){.oly-intro{transition:none}}';
+  var film = /(?:^|\/)film\.html/.test(src);
+  if (film) css.textContent += '.oly-intro.is-film,.oly-intro.is-film.is-on,.oly-intro.is-film iframe{background:#000}'
+    + '.oly-intro.is-film::before{content:"";position:absolute;left:0;right:0;top:-160px;bottom:-160px;background:#000}'
+    + '.oly-intro.is-film{transition-duration:.5s}html.oly-intro-on.oly-film-on,html.oly-intro-on.oly-film-on body{background:#000 !important}';
   (document.head || d).appendChild(css);
 
   var box = document.createElement('div'), fr = document.createElement('iframe'), done = false, began = false;
-  box.className = 'oly-intro';
+  box.className = film ? 'oly-intro is-film' : 'oly-intro';
   var bg = theme === 'light' ? '#FFFFFF' : '#000000';
   try {   // the page's own background (its stylesheets are in by now), so the cover is the page's colour to the shade
     var c = getComputedStyle(document.body || d).backgroundColor, m = /rgba?\((\d+)[,\s]+(\d+)[,\s]+(\d+)(?:[,\s/]+([\d.]+))?\)/.exec(c || '');
@@ -57,13 +63,13 @@
   fr.src = src + (src.indexOf('?') < 0 ? '?' : '&') + 'theme=' + theme;
   box.appendChild(fr);
   (document.body || d).appendChild(box);
-  d.classList.add('oly-intro-on');
+  d.classList.add('oly-intro-on'); if (film) d.classList.add('oly-film-on');
   function end() {
     if (done) return; done = true;
     W.removeEventListener('message', on);
-    d.classList.remove('oly-intro-on');
+    d.classList.remove('oly-intro-on'); d.classList.remove('oly-film-on');
     box.classList.add('is-out');
-    setTimeout(function () { try { box.remove(); } catch (e) { /* */ } }, 450);
+    setTimeout(function () { try { box.remove(); } catch (e) { /* */ } }, film ? 600 : 450);
   }
   function on(e) {
     if (e.source !== fr.contentWindow || e.origin !== location.origin || !e.data || typeof e.data !== 'object') return;

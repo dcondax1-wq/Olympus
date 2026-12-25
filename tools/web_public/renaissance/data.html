@@ -42,11 +42,12 @@ html.oly-intro-on::after { display: none !important; }
      counts, its as-of date and a link to its own page. Counts come from databrain.json (tools/data_brain_build.py), never typed in. -->
 <body class="t-obsidian dt hud" data-page="data">
 <script>
-/* The intro: dataroom.html?intro=1 in a full-screen frame over this page when he taps Data (owner 12-19: "It should only go once when
+/* The intro: the Data film (owner 12-25 "I love those new dashboard intros replace all of those"; intros/film.html?f=data; the Data
+   room's reel stays in the room itself) in a full-screen frame over this page when he taps Data (owner 12-19: "It should only go once when
    I click the data ... not just go back from tabs": no replay on Back/Forward, a reload, or a return from a page inside Data - a hub,
-   the room, the graph - by its back arrow). The room says
-   when it is done (the reel ended, three quick taps, Esc, or no reel on this phone; owner 12-18: nothing on screen says skip), then the frame fades out and is removed. A frame that never
-   starts drawing gives the page back after 7 s; nothing holds the page past 16 s. Off: ?intro=0, reduced motion, the still tier, and
+   the room, the graph - by its back arrow). The film says
+   when it is done (it ended, three quick taps, Esc, or no reel on this phone; owner 12-18: nothing on screen says skip), then the frame fades out and is removed. A frame that never
+   starts drawing gives the page back after 3.5 s; nothing holds the page past 9 s. Off: ?intro=0, reduced motion, the still tier, and
    test browsers (unless ?intro=1). */
 (function () {
   var q = new URLSearchParams(location.search), f = q.get('intro');
@@ -66,7 +67,7 @@ html.oly-intro-on::after { display: none !important; }
     var old = document.getElementById('dtIntro'); if (old) old.remove();
     var box = document.createElement('div'), fr = document.createElement('iframe'), done = false, began = false;
     box.className = 'dt-intro'; box.id = 'dtIntro';
-    fr.title = 'Data room intro'; fr.src = 'dataroom.html?intro=1';
+    fr.title = 'Data intro'; fr.src = 'intros/film.html?f=data';
     box.appendChild(fr); document.body.appendChild(box); document.documentElement.classList.add('oly-intro-on');
     function end() {
       if (done) return; done = true; removeEventListener('message', on);
@@ -78,8 +79,8 @@ html.oly-intro-on::after { display: none !important; }
       if (e.data.dr === 'intro-start') began = true; else if (e.data.dr === 'intro-done') end();
     }
     addEventListener('message', on);
-    setTimeout(function () { if (!began) end(); }, 7000);
-    setTimeout(end, 16000);
+    setTimeout(function () { if (!began) end(); }, 3500);
+    setTimeout(end, 9000);
   }
   play();
 })();

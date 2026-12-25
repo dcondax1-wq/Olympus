@@ -106,9 +106,10 @@ def static_checks():
     check("a. projected labels never run off the screen (flip to the other side of the dot, else slide in)",
           "function fitLabel" in core and "fitLabel(l, x)" in core)
     dh = read(os.path.dirname(DR), "data.html") if os.path.exists(os.path.join(os.path.dirname(DR), "data.html")) else ""
-    check("a. the dashboard's Data tab opens with the reel: a full-screen frame of dataroom.html?intro=1, told when it is done, never stuck",
-          all(k in dh for k in ("dataroom.html?intro=1", "class=\"t-obsidian dt hud\"", "'intro-done'", "e.origin !== location.origin",
-                                "navigator.webdriver", "setTimeout(end, 16000)"))
+    # 12-25 (owner "I love those new dashboard intros replace all of those"): the Data tab opens with its film; the room keeps its reel
+    check("a. the dashboard's Data tab opens with its film: a full-screen frame of intros/film.html?f=data, told when it is done, never stuck; the room keeps its intro mode",
+          all(k in dh for k in ("intros/film.html?f=data", "class=\"t-obsidian dt hud\"", "'intro-done'", "e.origin !== location.origin",
+                                "navigator.webdriver", "setTimeout(end, 9000)"))
           and all(k in core for k in ("const INTRO = Q.get('intro') === '1'", "introSay('intro-start')", "introSay('intro-done')",
                                       "if (INTRO && !S.reel) introSay('intro-done')")))
     check("a. the intro fills a phone screen: while the reel plays each portrait scene is lifted to the middle and pushed in, then eases back",
@@ -229,13 +230,13 @@ def browser_checks(names):
             check("b. the reel shows no Skip (its button hidden), a tap and a double tap leave it playing, three quick taps end it, then the feed scrolls and the button says Reel",
                   shown == ["hidden", 0] and still and gone is not None and gone < 1.6 and after2[0] > before and after2[1] == "auto" and after2[2] == "Reel" and after2[3] == "visible",
                   (shown, still, gone and round(gone, 2), [b - a for a, b in zip(pd, pd[1:])], before, after2))
-            # the dashboard's Data tab (owner 12-17 "the data doesn't have it still when I open data"): the reel over data.html, then gone
+            # the dashboard's Data tab (owner 12-17 "the data doesn't have it still when I open data"; 12-25 the new film): over data.html, then gone
             p.goto(origin + "/renaissance/data.html?intro=1")
-            p.wait_for_function("(() => { const f = document.querySelector('#dtIntro iframe'); try { return !!(f && f.contentWindow.DR"
-                                " && f.contentWindow.DR.S.reel && f.contentWindow.DR.S.reel.t0); } catch (e) { return false; } })()", timeout=90000)
+            p.wait_for_function("(() => { const f = document.querySelector('#dtIntro iframe'); try { return !!(f && f.contentWindow.__intro"
+                                " && f.contentWindow.__intro.t0); } catch (e) { return false; } })()", timeout=90000)
             p.wait_for_function("!document.getElementById('dtIntro')", timeout=60000)
             back = p.evaluate("!!document.querySelector('.dt-room') && !!document.querySelector('.tabbar')")
-            check("b. the Data tab plays the reel full screen, then hands the Data page back", back, back)
+            check("b. the Data tab plays its film full screen, then hands the Data page back", back, back)
             ctx.close()
     finally:
         srv.shutdown()

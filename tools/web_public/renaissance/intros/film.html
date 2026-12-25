@@ -1,0 +1,82 @@
+<!doctype html><html lang="en" data-ag-nonav><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Intro</title>
+<!-- THE DASHBOARD FILMS (owner 2026-12-25: "I love those new dashboard intros replace all of those"): one player for Trading, Data, JARVIS,
+     Planner and Money. ?f=<tab> plays ../assets/olympus-intro-tab-<tab>.mp4 (1080 x 2348, 60 fps, 4.4 to 4.6 s, no sound, no words, no
+     account) in the frame of renaissance/intro.js (the Data tab: data.html). Protocol: {dr:'intro-start'} on the first picture shown,
+     {dr:'intro-done', id} at the end, on three quick taps / Esc, when the app goes away, or when nothing can play; to location.origin.
+     The phone's saved copy first (Cache API 'le-film-v1', filled by forge.js on Home), then the network. Video refused (Low Power Mode):
+     the same film as an animated image (.webp). A stall of 2 s gives the page back. New cut of a film: raise its number in V here AND in
+     forge.js TABS. Guard: tests/test_dash_intros.py. -->
+<style>
+html, body { margin: 0; height: 100%; background: #000; overflow: hidden; touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+video, img { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #000; border: 0; display: block; pointer-events: none; }
+[hidden] { display: none; }
+@media (min-aspect-ratio: 3/4) { video, img { object-fit: contain; } }
+</style></head><body>
+<video muted playsinline webkit-playsinline preload="auto" disablepictureinpicture disableremoteplayback aria-hidden="true" tabindex="-1"></video><img alt="" hidden>
+<script>
+(function () {
+  'use strict';
+  var V = { trading: 1, data: 1, jarvis: 1, planner: 1, money: 1 }, SECS = { trading: 4.4, data: 4.4, jarvis: 4.5, planner: 4.6, money: 4.4 };
+  var W = window, d = document, v = d.querySelector('video'), im = d.querySelector('img');
+  var id = (location.search.match(/[?&]f=(\w+)/) || [])[1], began = false, over = false, tried = false, taps = [], dog = 0;
+  function say(k) { try { if (W.parent !== W) W.parent.postMessage({ dr: k, id: id }, location.origin); } catch (e) { /* */ } }
+  function end(why) {
+    if (over) return; over = true; clearInterval(dog);
+    d.documentElement.setAttribute('data-intro-end', why);
+    say('intro-done');                                             /* the last picture stays while the frame fades into the page */
+    if (why !== 'end') try { v.pause(); } catch (e) { /* */ }
+  }
+  if (!V[id]) { end('none'); return; }
+  var name = '../assets/olympus-intro-tab-' + id, FILM = name + '.mp4?v=' + V[id], IMG = name + '.webp?v=' + V[id];
+  function kept(u) {                                               /* the phone's saved copy -> a blob: URL (null = none) */
+    try {
+      if (!W.caches) return Promise.resolve(null);
+      return caches.open('le-film-v1').then(function (c) { return c.match(new URL(u, location.href).href); })
+        .then(function (r) { return r && r.ok ? r.blob() : null; }).then(function (b) { return b && b.size ? URL.createObjectURL(b) : null; })
+        .catch(function () { return null; });
+    } catch (e) { return Promise.resolve(null); }
+  }
+  function start(at) { if (began || over) return; began = true; W.__intro = { t0: performance.now(), id: id, by: at }; say('intro-start'); }
+  function image() {                                               /* Low Power Mode, or a phone that cannot play the file */
+    if (over || !im.hidden) return;
+    try { localStorage.setItem('oly.film.img', '1'); } catch (e) { /* Home then saves the images too */ }
+    kept(IMG).then(function (x) {
+      if (over) return;
+      im.onload = function () { v.hidden = true; start('image'); setTimeout(function () { end('end'); }, SECS[id] * 1000 + 60); };
+      im.onerror = function () { end('error'); };
+      im.hidden = false; im.src = x || IMG;
+    });
+  }
+  function load(src) {
+    v.onerror = function () { again(null); };
+    v.src = src;
+    var p; try { p = v.play(); } catch (e) { again(e); return; }
+    if (p && p.catch) p.catch(again);
+  }
+  function again(e) {
+    if (began || over) return;
+    if (e && e.name === 'NotAllowedError') { image(); return; }
+    if (!tried) { tried = true; load(FILM); } else image();
+  }
+  v.onplaying = function () {
+    if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(function () { start('film'); }); else start('film');
+    if (dog) return;
+    var last = -1, still = 0;                                      /* a film that stops moving for 2 s gives the page back */
+    dog = setInterval(function () { if (v.currentTime === last) { if (++still >= 8) end('stall'); } else { still = 0; last = v.currentTime; } }, 250);
+  };
+  v.onended = function () { end('end'); };
+  kept(FILM).then(function (x) { if (!over) { tried = !x; load(x || FILM); } });
+  d.addEventListener('pointerdown', function (e) {                 /* three quick taps end it, silently; one or two do nothing */
+    if (e.isPrimary === false) return;
+    var n = performance.now();
+    if (taps.length && n - taps[taps.length - 1] > 450) taps = [];
+    taps.push(n);
+    while (n - taps[0] > 1000) taps.shift();
+    if (taps.length >= 3) { taps = []; end('skip'); }
+  });
+  W.addEventListener('keydown', function (e) { if (e.key === 'Escape') end('skip'); });
+  d.addEventListener('visibilitychange', function () { if (d.hidden) end('away'); });
+})();
+</script></body></html>

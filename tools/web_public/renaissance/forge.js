@@ -6,14 +6,13 @@
    Owner 12-18 ~16:00 ET: "I don't hear the sound".
    One file for BOTH Homes (home.html and the classic today.html: <div id="forge"> + this script right after it, parser-blocking).
 
-   ONE FILM WITH HIS SONG IN IT, assets/olympus-intro.mp4 (tools/films/reel2.py): his opening film (intro 3 'Neural Cascade', 6.5 s;
-   the ONLY Olympus part, owner 12-18 PM "to many Olympus intros"), then JARVIS linking Trading, Money, Planner and Agency, THE DATA
-   INTRO (the Data tab's reel, owner 12-18 PM "it should have the data intro too": the NQ starburst, the signal beams, the session city,
-   the order-flow vortex), NQ's day rising into a mountain, the song's lift flying through a canyon of NQ and ES candles, NQ yesterday
-   closing into a ring of light, the globe, and JARVIS's orb gathering to black on the last note. EVERY SHOT ONCE (owner 12-18 PM
-   "Why does it repeat you can definitely do better be more creative"), each with its own camera move and way in, cuts on the beat. Data and design only: no account, no balance, no account name (the room's account scenes are left out).
-   1080 x 2348 = his iPhone 16 Pro's own shape (402 x 874), so it fills the screen with nothing cut.
-   THE SONG IS THE FILM'S OWN SOUND TRACK (40 s; the pictures end at 36.5 s and the song plays on to its own fade-out under Home):
+   ONE FILM WITH HIS SONG IN IT, 'ASCENT' (owner 12-24 ~18:38 ET "Make the intro screen ... better. Higher quality, change the effects,
+   videos and all", 19:12 ET "a little quicker, improved effects and quality"): a spark falls into black water, an avenue of glass candles
+   rises, the orb wakes, a dive through light, and at the song's drop the summit with the name. 21.9 s, 60 fps, 1206 x 2622 = his iPhone 16
+   Pro's own pixels, ray traced by our own renderer (tools/films/ascent). One Olympus part, every shot once, no account, no balance.
+   TWO FILES, one picture: olympus-intro-hdr.mp4 (HEVC 10-bit HLG, for HDR screens) and olympus-intro.mp4 (H.264, every other screen and
+   the fallback).
+   THE SONG IS THE FILM'S OWN SOUND TRACK (it starts two bars into his song, so the drop falls on the summit, and fades out with the last picture):
    one file = one clock, and an iPhone plays a video's sound even on silent (the old Web Audio song was muted by the silent switch and
    needed its own touch). The rules an iPhone sets: a page's video may start by itself only without sound, and a touch lets it sound.
    So: the film starts silent by itself; his first touch anywhere turns its sound on where the film is (no restart); a touch on Home
@@ -35,7 +34,7 @@
      back/forward, or a reload inside a minute.
    The phone keeps one saved copy of the film and the stand-in (Cache API 'le-film-v1', read as blob: URLs; the film is saved after a
    network play, also a skipped one, never while it plays; the worker leaves these files alone): the next open starts at once.
-   Video refused (Low Power Mode): the opening film as an animated image (7 s); his first touch then starts the real film, with its
+   Video refused (Low Power Mode): the film's last 6.7 s (the drop and the summit) as an animated image; his first touch then starts the real film, with its
    sound, where the image is (a touch may start a video in Low Power Mode). Slow line and no saved copy: 6 s to start, else Home.
    NO LIGHT EDGES (owner 12-18 PM: "glitchy sometimes with white bars on the top or bottom"): while it plays the page behind is black, the
    cover reaches past the screen's edges, the light-mode strip under the clock stays off (theme.js) and the phone's bar colour is black;
@@ -44,12 +43,12 @@
 (function () {
   var d = document, H = d.documentElement, el = d.getElementById('forge'), q = location.search, W = window;
   if (!el) return;
-  var FILM = 'assets/olympus-intro.mp4?v=6', ANIM = 'assets/olympus-cascade-anim.webp?v=3', BOX = 'le-film-v1';
+  var STD = 'assets/olympus-intro.mp4?v=7', HDRF = 'assets/olympus-intro-hdr.mp4?v=1', FILM = STD, ANIM = 'assets/olympus-cascade-anim.webp?v=4', BOX = 'le-film-v1';
   var OLD = ['assets/olympus-cascade.mp4?v=1', 'assets/olympus-cascade.mp4?v=2', 'assets/olympus-cascade-anim.webp?v=1', 'assets/olympus-reel.mp4?v=1',
     'assets/olympus-reel.mp4?v=2', 'assets/olympus-intro.mp4?v=1', 'assets/olympus-intro.mp4?v=2', 'assets/olympus-intro.mp4?v=3', 'assets/olympus-intro.mp4?v=4',
-    'assets/olympus-intro.mp4?v=5', 'assets/olympus-cascade-anim.webp?v=2',
+    'assets/olympus-intro.mp4?v=5', 'assets/olympus-intro.mp4?v=6', 'assets/olympus-cascade-anim.webp?v=2', 'assets/olympus-cascade-anim.webp?v=3',
     'assets/olympus-song.m4a?v=1'];   /* saved copies these files replaced */
-  var FILM_END = 6.52, END_S = 36.5, SONG_S = 40, ANIM_S = 7, FADE_IN = 2.2, FADE_OUT = 0.9, WAIT_MS = 6000, IMG_WAIT_MS = 6000, BACK_MS = 1000;
+  var FILM_END = 6.52, END_S = 21.9, SONG_S = 21.9, ANIM_S = 6.7, ANIM_AT = 15.2, FADE_IN = 2.2, FADE_OUT = 0.9, WAIT_MS = 6000, IMG_WAIT_MS = 6000, BACK_MS = 1000;
   var ST = 'ren.forge.st';
   var force = /[?&]intro=1(&|$)/.test(q), noReel = /[?&]reel=0(&|$)/.test(q);
   var IOS = false, VOL = false;
@@ -65,6 +64,9 @@
     if (navigator.webdriver && !force) return;
   } catch (e) { return; }
   if (!v) return;
+  try {                              /* an HDR screen (iPhone, MacBook): the 10-bit HDR film; every other screen, and any trouble: the standard one */
+    if (W.matchMedia && matchMedia('(dynamic-range: high)').matches && v.canPlayType('video/mp4; codecs="hvc1.2.4.L150.B0"')) FILM = HDRF;
+  } catch (e) {}
   function abs(u) { try { return new URL(u, location.href).href; } catch (e) { return u; } }
   function bars() { try { if (W.OlyTheme && W.OlyTheme.paint) W.OlyTheme.paint(); } catch (e) {} }   /* the phone's bar colour: black under the film, the page's after */
   function later(f, ms) { timers.push(setTimeout(f, ms)); }
@@ -111,7 +113,7 @@
       }
       if (refused && el.classList.contains('fb')) {      /* Low Power Mode: a touch may start the real film, where the image is */
         refused = false;
-        try { var t0 = now() || 0; if (t0 > 0.3 && t0 < FILM_END - 0.3) v.currentTime = t0; } catch (x) {}
+        try { var t0 = now() || 0; if (t0 > 0.3 && t0 < ANIM_S - 0.3) v.currentTime = ANIM_AT + t0;   /* the image shows the film from ANIM_AT on */ } catch (x) {}
       }
       if (v.paused) { try { var p = v.play(); if (p && p.catch) p.catch(function () {}); } catch (x) {} }
       return;
@@ -216,7 +218,7 @@
     }
     kept(FILM).then(function (x) {
       if (done || g !== gen) return;
-      srcs = x ? [x, FILM, FILM] : [FILM, FILM];
+      srcs = x ? [x, FILM, STD] : [FILM, STD];
       v.onplaying = function () {
         if (done || g !== gen) return;
         if (!v.muted) heard = true;
@@ -268,6 +270,30 @@
     cut = false; hiddenAt = 0; note('shown');
     if (back) play();                /* the app opened again (Home Screen icon, app switcher, unlocked), or the intro was cut: again */
   });
+  /* ---- the dashboards' films (owner 12-25; intros/film.html): once Home is quiet, the phone saves the five of them one by one, so a
+     tapped tab starts its film at once. Once per new cut (raise the number here AND in intros/film.html V); a phone that refused video
+     (Low Power Mode) saves the animated images as well. Not on a data saver. */
+  var TABS = { trading: 1, data: 1, jarvis: 1, planner: 1, money: 1 }, warmed = false;
+  function warm() {
+    if (warmed || !W.caches || navigator.webdriver) return;
+    if (!done || tail || !el.hidden || d.hidden) { setTimeout(warm, 4000); return; }   /* never while the film plays */
+    warmed = true;
+    try { if (navigator.connection && navigator.connection.saveData) return; } catch (e) {}
+    var list = [], imgs = false;
+    try { imgs = localStorage.getItem('oly.film.img') === '1'; } catch (e) {}
+    for (var k in TABS) { list.push('assets/olympus-intro-tab-' + k + '.mp4?v=' + TABS[k]); if (imgs) list.push('assets/olympus-intro-tab-' + k + '.webp?v=' + TABS[k]); }
+    caches.open(BOX).then(function (c) {
+      return c.keys().then(function (ks) {      /* an older cut of a dashboard film: out */
+        var want = list.map(abs);
+        ks.forEach(function (r) { if (/olympus-intro-tab-/.test(r.url) && want.indexOf(r.url) < 0) c['delete'](r); });
+      }).then(function () {
+        return list.reduce(function (p, u) {
+          return p.then(function () { return c.match(abs(u)); }).then(function (r) { return r || c.add(abs(u)); }).catch(function () {});
+        }, Promise.resolve());
+      });
+    }).catch(function () {});
+  }
+  setTimeout(warm, 5000);
   var go1 = launch();
   if (go1 && W.OlyOnce) W.OlyOnce.reset();   /* a real app open (owner 12-22 "one time only"): every film and entrance may play once again */
   note('shown');

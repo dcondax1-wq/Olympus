@@ -5,7 +5,7 @@ now shows THE SAME FILM as an animated image (assets/olympus-cascade-anim.webp),
 copy of each file (Cache API 'le-film-v1', read by the page as a blob: URL); the service worker leaves the files alone.
 Owner 12-18 14:12 ET: his song fading in and out over the intro "when I first click the app all the way through the end of the
 animations", "don't have the tap to skip showing, ... tap 3 times then it skips with no message on the screen", "the sizing is
-wrong", "don't have any of my accounts through it". So: ONE film (assets/olympus-intro.mp4, 1080 x 2348 = the iPhone's shape: the
+wrong", "don't have any of my accounts through it". So: ONE film (assets/olympus-intro.mp4, the iPhone's shape; since 12-24 the 21.9 s film 'Ascent', 1206 x 2622, tools/films/ascent; before it: the
 opening film, then the data/design cuts on the beat), his song in step with it, nothing written on it.
 Owner 12-18 ~16:00 ET: "I don't hear the sound". The song is now the FILM'S OWN SOUND TRACK (tools/films/reel2.py add_song): one
 clock, and an iPhone plays a video's sound even on silent (the old Web Audio song was muted by the silent switch). The film starts
@@ -84,9 +84,12 @@ check("d. sw.js: isFilm covers the film, its animated copy, the intro and the so
 intro = open(os.path.join(WEB, "renaissance", "assets", "olympus-intro.mp4"), "rb").read()
 mv = intro.find(b"mvhd")
 INTRO_S = (int.from_bytes(intro[mv + 20:mv + 24], "big") / max(1, int.from_bytes(intro[mv + 16:mv + 20], "big"))) if mv > 0 else 0
-check("e. the intro file: H.264 + his song as its own sound track (AAC), moov before mdat (plays while it downloads), 3-18 MB, ~40 s",
-      b"avc1" in intro and b"mp4a" in intro and 0 < intro.find(b"moov") < intro.find(b"mdat") and 3e6 < len(intro) < 18e6
-      and 39.5 < INTRO_S < 41, (len(intro), INTRO_S))
+check("e. the intro file ('Ascent', 12-24): H.264 + his song as its own sound track (AAC), moov before mdat (plays while it downloads), 8-32 MB, ~21.9 s",
+      b"avc1" in intro and b"mp4a" in intro and 0 < intro.find(b"moov") < intro.find(b"mdat") and 8e6 < len(intro) < 32e6
+      and 21.5 < INTRO_S < 22.5, (len(intro), INTRO_S))
+hdr = open(os.path.join(WEB, "renaissance", "assets", "olympus-intro-hdr.mp4"), "rb").read()
+check("e. the HDR copy for his iPhone's screen: HEVC (hvc1) + the same song, moov before mdat, 8-32 MB",
+      b"hvc1" in hdr and b"mp4a" in hdr and 0 < hdr.find(b"moov") < hdr.find(b"mdat") and 8e6 < len(hdr) < 32e6, len(hdr))
 song = open(os.path.join(WEB, "renaissance", "assets", "olympus-song.m4a"), "rb").read()
 check("e. the song file (the source of the film's sound track): AAC, moov before mdat, 0.3-1.5 MB",
       b"mp4a" in song and 0 < song.find(b"moov") < song.find(b"mdat") and 3e5 < len(song) < 1.5e6, len(song))
@@ -96,11 +99,21 @@ check("e. reel2.py builds the film WITH his song (add_song: the picture copied, 
 check("e. the old reel (and its 'Tap for sound' / Skip) is gone",
       not os.path.exists(os.path.join(WEB, "renaissance", "assets", "olympus-reel.mp4")))
 anim = open(os.path.join(WEB, "renaissance", "assets", "olympus-cascade-anim.webp"), "rb").read()
+def whole_frames(b):
+    """every ANMF frame covers the whole canvas (tools/films/still_copy.py): no patch-on-patch blocks"""
+    n24 = lambda i: int.from_bytes(b[i:i + 3], "little")
+    size, k, ok = (n24(24), n24(27)), b.find(b"ANMF"), True
+    while k > 0 and ok:
+        ok = (n24(k + 14), n24(k + 17)) == size
+        k = b.find(b"ANMF", k + 8)
+    return ok
+
+
 FILM_BYTES = os.path.getsize(os.path.join(WEB, "renaissance", "assets", "olympus-intro.mp4"))
 i = anim.find(b"ANIM")
-check("d. the animated copy: an animated WebP, 150+ frames, plays once, under 3.5 MB",
+check("d. the animated copy: an animated WebP, 150+ frames, plays once, every frame whole (no blocky dark pictures, 12-25), under 6 MB",
       anim[:4] == b"RIFF" and anim[8:12] == b"WEBP" and i > 0 and anim.count(b"ANMF") >= 150
-      and int.from_bytes(anim[i + 12:i + 14], "little") == 1 and len(anim) < 3.5e6, (len(anim), anim.count(b"ANMF")))
+      and int.from_bytes(anim[i + 12:i + 14], "little") == 1 and len(anim) < 6e6 and whole_frames(anim), (len(anim), anim.count(b"ANMF")))
 home = open(os.path.join(WEB, "renaissance", "home.html"), encoding="utf-8").read()
 today = open(os.path.join(WEB, "renaissance", "today.html"), encoding="utf-8").read()
 forge = open(os.path.join(WEB, "renaissance", "forge.js"), encoding="utf-8").read()
@@ -119,6 +132,7 @@ check("e. forge.js: the one film (its own sound) + its animated copy, three-tap 
       "assets/olympus-intro.mp4?v=" in forge and "olympus-cascade-anim.webp?v=" in forge and "v.muted = false" in forge
       and "AudioContext" not in forge and "createBufferSource" not in forge and "decodeAudioData" not in forge
       and "taps.length >= 3" in forge and "sessionStorage.setItem('ren.forge'" not in forge and "visibilitychange" in forge
+      and "assets/olympus-intro-hdr.mp4?v=" in forge and "(dynamic-range: high)" in forge and "[FILM, STD]" in forge   # HDR first, the standard film as the way back
       and "el.addEventListener('click', unlock)" in forge and "W.addEventListener(evs[i], unlock" in forge)   # an iPhone: the cover takes the tap's click
 fs = open(os.path.join(WEB, "renaissance", "fullscreen.js"), encoding="utf-8").read()
 a11y = open(os.path.join(WEB, "olympus", "a11y.js"), encoding="utf-8").read()
@@ -172,7 +186,7 @@ if shutil.which("ffmpeg"):
         mid = sum(fr[FH // 3 * FW:2 * FH // 3 * FW]) / ((2 * FH // 3 - FH // 3) * FW)
         if (top > 170 or bot > 170) and mid < 120:
             edge.append((k / 10, round(top), round(mid), round(bot)))
-    check("j. the film: no light bar at its top or bottom edge in any frame (10 frames a second checked)", nfr > 300 and not edge, (nfr, edge[:5]))
+    check("j. the film: no light bar at its top or bottom edge in any frame (10 frames a second checked)", nfr > 200 and not edge, (nfr, edge[:5]))
     # l. owner 12-19 "nothing is that gold stuff": every film frame (4 a second) through the gold rule of tools/gold_scan.py
     # (hue 38-55 deg, saturation >= 30 %, lightness 35-80 %); the sources (tools/films) draw the core / title / underline in neon purple
     try:
@@ -499,14 +513,14 @@ with sync_playwright() as pw:
                                 " && v.currentSrc.startsWith('blob:'); })()", timeout=8000)
             k.mouse.click(201, 437)
             k.wait_for_timeout(300)
-            k.evaluate("document.querySelector('#forge video').currentTime = 35.6")
+            k.evaluate("document.querySelector('#forge video').currentTime = 21.0")
             k.wait_for_function("document.getElementById('forge').classList.contains('out')", timeout=6000)
             k.wait_for_timeout(200)
             t = k.evaluate("""(() => { const f = document.getElementById('forge'), v = f.querySelector('video');
               return {on: document.documentElement.classList.contains('forge-on'), pe: getComputedStyle(f).pointerEvents,
                       playing: !v.paused, muted: v.muted, t: v.currentTime}; })()""")
-            check("i. the pictures end: Home is back at once (scrolls, taps go through) and the song plays on to its own fade-out",
-                  t["on"] is False and t["pe"] == "none" and t["playing"] and t["muted"] is False and t["t"] > 36.4, t)
+            check("i. the film ends (his song has faded out with it): Home is back at once (scrolls, taps go through)",
+                  t["on"] is False and t["pe"] == "none" and t["t"] > 21.6, t)
             k.wait_for_function(gone, timeout=7000)
             check("i. then the player is emptied (no sound left, nothing loaded)",
                   k.evaluate("(() => { const v = document.querySelector('#forge video'); return v.paused && !v.getAttribute('src'); })()"))

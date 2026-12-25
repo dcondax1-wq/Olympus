@@ -5,6 +5,8 @@ after the app starts (Money + Agency share intros/dash-kit.js: raw WebGL, no thr
 
     python -X utf8 -m tests.test_dash_intros
 
+Owner 2026-12-25: "Okay I love those new dashboard intros replace all of those": Trading, Data, JARVIS, Planner and Money now play the five
+films (assets/olympus-intro-tab-<tab>.mp4 through intros/film.html); Agency keeps its own drawn intro. Part g checks them.
 a. each tab page loads intro.js?v= right at the top of <body> (not deferred, so the cover is up before the first paint) with a
    data-intro that exists and its own data-intro-id; nothing else loads intro.js.
 b. intro.js: listens only to its own frame on this origin, gives the page back (3.5 s no start, 9 s cap), plays once per launch
@@ -107,6 +109,71 @@ def no_money():
     check("e. JARVIS kit: no account arcs, balance or to-go handed to the film", "d.arcs" not in jk and "F.lit" not in jk and "F.atlas" not in jk)
 
 
+TABS = ("trading", "data", "jarvis", "planner", "money")
+
+
+def films():
+    """g. the five dashboard films: every file there and right, every tab wired to its own, the player's rules (owner 12-25)."""
+    fh, fg = read("intros", "film.html"), read("forge.js")
+    for t in TABS:
+        page = {"jarvis": "more.html"}.get(t, t + ".html")
+        a = os.path.join(REN, "assets", f"olympus-intro-tab-{t}")
+        mp4, webp = open(a + ".mp4", "rb").read(), open(a + ".webp", "rb").read()
+        mv = mp4.find(b"mvhd")
+        secs = int.from_bytes(mp4[mv + 20:mv + 24], "big") / max(1, int.from_bytes(mp4[mv + 16:mv + 20], "big"))
+        said = float(re.search(rf"SECS = \{{[^}}]*\b{t}: ([\d.]+)", fh).group(1))
+        check(f"g. {t}: {page} plays its own film; H.264, no sound track, starts while it downloads, 4-5 s, under 6 MB; the still-phone copy plays once, under 5 MB",
+              f"intros/film.html?f={t}" in read(page) and b"avc1" in mp4 and b"mp4a" not in mp4 and 0 < mp4.find(b"moov") < mp4.find(b"mdat")
+              and 4 <= secs <= 5 and abs(secs - said) < 0.06 and len(mp4) < 6e6 and webp[8:12] == b"WEBP" and webp.count(b"ANMF") >= 120
+              and int.from_bytes(webp[webp.find(b"ANIM") + 12:webp.find(b"ANIM") + 14], "little") == 1 and len(webp) < 5e6,
+              (round(secs, 2), said, len(mp4), len(webp), webp.count(b"ANMF")))
+    vs = lambda t: re.search(r"\{ trading: (\d+), data: (\d+), jarvis: (\d+), planner: (\d+), money: (\d+) \}", t).groups()
+    check("g. the player and Home's save-ahead (forge.js TABS) name the same cut of every film", vs(fh) == vs(fg), (vs(fh), vs(fg)))
+    check("g. the player: only its own origin hears it, saved copy first, refused video = the animated image, a stall / leaving the app ends it, three quick taps, nothing says skip",
+          fh.count("location.origin") >= 1 and "'le-film-v1'" in fh and "NotAllowedError" in fh and "visibilitychange" in fh and "end('stall')" in fh
+          and "> 450" in fh and "> 1000" in fh and "taps.length >= 3" in fh and "isPrimary === false" in fh and "Tap to" not in fh)
+    check("g. a film's cover is black from the tap to the fade, past the screen's edges (intro.js is-film)",
+          "is-film" in read("intro.js") and "top:-160px;bottom:-160px" in read("intro.js"))
+
+
+def films_browser():
+    """g. browser: each tab opens on its film, the film reaches its end, the page is back; one tap leaves it playing, three end it."""
+    srv, origin = AK.serve()
+    try:
+        with AK.browser() as br:
+            for t in TABS:
+                page = {"jarvis": "more.html"}.get(t, t + ".html")
+                ctx, p, errs, _seen, _off = AK.page(br, origin)
+                p.goto(f"{origin}/renaissance/{page}?intro=1", wait_until="commit")
+                on = "document.documentElement.classList.contains('oly-intro-on')"
+                fr = None
+                for _ in range(200):
+                    fr = next((f for f in p.frames if "intros/film.html" in f.url), None)
+                    if fr:
+                        break
+                    p.wait_for_timeout(50)
+                try:
+                    fr.wait_for_function("window.__intro", timeout=6000, polling=30)
+                    by = fr.evaluate("window.__intro.by")
+                    p.touchscreen.tap(195, 422)
+                    p.wait_for_timeout(700)
+                    still = p.evaluate(on)
+                    if t in ("data", "money"):                       # two of them skipped with three quick taps, the others to the end
+                        for _ in range(3):
+                            p.touchscreen.tap(195, 422)
+                        p.wait_for_function(f"!({on})", timeout=1500, polling=30)
+                    else:
+                        p.wait_for_function(f"!({on})", timeout=9000, polling=30)
+                    p.wait_for_timeout(750)
+                    left = p.evaluate("document.querySelectorAll('.oly-intro, .dt-intro').length")
+                    check(f"g. {t}: the film plays ({by}), one tap leaves it on, it ends and the page is back with nothing left over", still and left == 0, (still, left))
+                except Exception as e:
+                    check(f"g. {t}: the film plays and gives the page back", False, str(e)[:200])
+                ctx.close()
+    finally:
+        srv.shutdown()
+
+
 def silent_skip():
     """f. static: no Skip anywhere in the intros, three quick taps in every player."""
     kits = {k: read("intros", k) for k in ("dash-kit.js", "trading-kit.js", "planner-kit.js", "jarvis-kit.js")}
@@ -124,8 +191,8 @@ def silent_skip():
     check("f. the tap surfaces never zoom on a double tap (touch-action manipulation / none)",
           touch and "touch-action:manipulation" in kits["planner-kit.js"] and "touch-action: none" in kits["jarvis-kit.js"])
     js, dh, idx = read("intro.js"), read("data.html"), read("index.html")
-    check("f. the frames say no skip: intro.js titles its frame 'Intro', data.html 'Data room intro', and both frame boxes take no double-tap zoom",
-          "fr.title = 'Intro';" in js and "fr.title = 'Data room intro';" in dh and "skip" not in (js + dh).lower().replace("olyintro = { skip: end }", "")
+    check("f. the frames say no skip: intro.js titles its frame 'Intro', data.html 'Data intro', and both frame boxes take no double-tap zoom",
+          "fr.title = 'Intro';" in js and "fr.title = 'Data intro';" in dh and "skip" not in (js + dh).lower().replace("olyintro = { skip: end }", "")
           .replace("nothing on screen says skip", "").replace("three quick taps skip silently", "") and "touch-action:manipulation" in js and "touch-action: manipulation" in dh)
     core, css = read("dataroom", "core.js"), read("dataroom", "dataroom.css")
     check("f. the Data room reel: no Skip on its button (hidden while it plays), a touch / swipe never ends it, three quick taps do; the feed holds still under it",
@@ -144,7 +211,7 @@ def silent_skip():
 
 
 # one wired intro per kit that plays in this checkout (money-a needs money/truth.json, which only the PC publishes: it ends at once here)
-PLAY = ("planner-b", "trading-c", "jarvis-a", "agency-a")
+PLAY = ("agency-a",)      # 12-25: the other four kits' pages are retired (the films took their place); Agency's is the drawn one still wired
 ENDED = """() => { const b = [...document.querySelectorAll('button')].find((x) => x.textContent.trim() === 'Play again');
   if (!b) return false; const cs = getComputedStyle(b); return !b.hidden && cs.display !== 'none' && cs.visibility !== 'hidden'; }"""
 SAYS_SKIP = """() => [...document.querySelectorAll('body *')].filter((e) => { const cs = getComputedStyle(e);
@@ -204,6 +271,8 @@ if __name__ == "__main__":
     static()
     no_money()
     silent_skip()
+    films()
     if "--static" not in sys.argv:
         silent_skip_browser()
+        films_browser()
     AK.finish()
