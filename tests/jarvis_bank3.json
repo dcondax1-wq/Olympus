@@ -1,4 +1,4 @@
-{
+{"floor": 190, 
 "v": 1,
 "kind": "jarvis-bank-sealed",
 "about": "The sealed exam (2026-12-25): 200 questions kept off every branch until the run; its SHA-256 was committed first (docs/JARVIS_PROOF.md). money = a wrong number here costs money. Run: node tests/test_jarvis_bank.mjs --bank jarvis_bank3.json",

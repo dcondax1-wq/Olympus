@@ -135,6 +135,45 @@ export function dist(a, b) {
 /* everyday words that must never be "corrected" into one of ours */
 const REAL = new Set('march may april june july august world would could should hour house phone photo place plane plan train rain gate late mate date data mail main man men money honey cook book look took cool pool tool food good wood mood foot boot root room groom broom dentist doctor pizza rice song sing king ring thing bring string cat dog car bar far tar war jar star card cart part party family friend mother father brother sister wife girl boy kid baby gym chest arm leg head hand shift work job boss email text send read write joke story movie music game team win won lose close clothes dinner lunch breakfast coffee water beer wine weather snow rainy sunny warm cold hot color colour green blue red black white mouse horse birth birthday gift present flight hotel trip travel visa passport license rent landlord loan bill bills bank store shop order ship shoe shoes shirt capital country state city town street address name number letter word sentence paragraph essay poem rap recipe ingredient health sleep tired happy sad angry love hate life death school class teacher student exam grade math maths history science planet moon sun earth mars ocean river lake mountain tree flower plant animal bird fish translate spanish french german convert miles kilometers pounds inches feet meters explain teach learn understand meaning mean define president king queen war peace vote law lawyer court police sold sale sell seller fold gold bold cold told hold mold'.split(' '));
 
+/* ================================================================ his own short names and typos -> the names every module knows (chain.js, once, after act.js heard his words) */
+const SHORT = [[/ (wut|wat|wht) /g, ' what '], [/ (wen|wehn|whn) /g, ' when '], [/ (2day|2dy) /g, ' today '], [/ (2moro|2morrow|tmrw|tmr|tomorow|tommorow|tommorrow) /g, ' tomorrow '], [/ b4 /g, ' before '], [/ (wensday|wendsday|wednsday|weds) /g, ' wednesday '], [/ (acount|accont|acct|accnt)(s?) /g, ' account$2 '],
+  [/ (balence|balanse|blance|ballance) /g, ' balance '], [/ (alot) /g, ' a lot '], [/ (pasport|passprt|pass port|passort) /g, ' passport '], [/ (til|till|untill) /g, ' until '], [/ (strats) /g, ' strategies '], [/ (payot|pay out|payoff)(s?) /g, ' payout$2 ']];
+/* the same question in his other words -> the wording a rule already answers (whole question; the first that fits) */
+const OTHER = [
+  [/ (show|give|list|pull up|see) (me )?(every|all|all my|all the|each) (accounts?|evals?|balances?) | every account /, 'how are all my accounts'],
+  [/ whats left (for me |to do )?(today|tonight) | what (else )?(do i|have i) (still )?(got|have) (left )?(to do )?today /, 'what do i have to do today'],
+  [/ (odds|chances|numbers|percent\w*) .*(real|made up|fake|legit|accurate|bs) | (made up|fake|legit) .*(odds|chances) /, 'how sure are those odds'],
+  [/ (lit|zlarior) .*(benched|sidelined|sitting out|shelved|frozen) /, 'is lit paused'], [/ atlas .*(benched|sidelined|sitting out|shelved|frozen) /, 'is atlas paused'],
+  [/ (evals?|accounts?|it|they) (die|dies|close|closes|expire|expires|get closed) if .*(dont|do not|no|not|stop) trad\w* .*(week|days) | (go|goes|gone) a week without trad/, 'how many days does mffu give me without a trade'],
+  [/ (better|bigger|higher|more) (cut|split|share|percent\w*) | (cut|split) (is )?better /, 'whats the payout split'],
+  [/ how (scared|nervous|fearful|jumpy|calm) (is|are) (the )?(market|markets|traders|people|everyone|it) | fear (index|gauge|level) /, 'where is the vix'],
+  [/ (options?|option market) (is |are |market |traders )*(pricing|price|expect\w*|implying|imply|say\w*) /, 'how many points a day does vxn expect'],
+  [/ (pool|pools|cluster|bunch) of (stops|liquidity|orders) .*(under|below|underneath|down|lower|beneath) | (stops|liquidity) (sitting |resting )?(right )?(under|below|underneath|beneath) /, 'nearest level below'],
+  [/ (pool|pools|cluster|bunch) of (stops|liquidity|orders) .*(over|above|up|higher|overhead) | (stops|liquidity) (sitting |resting )?(right )?(over|above|overhead) /, 'nearest level above'],
+  [/ (look|looks|looked) like (this|that|today|yesterday|it) .*(before|past|history)?/, 'twin days'], [/ (seen|had) (a |any )?days? like (this|that|today) /, 'twin days'],
+  [/ (nq|nasdaq|tech) .*(stronger|weaker|leading|lagging|outperform\w*|beating|behind|ahead of) .*(s and p|s&p|sp500|spx|spy|es|spoos?) | (s and p|s&p|spx|es) .*(stronger|weaker|leading|beating) .*(nq|nasdaq) /, 'nq vs es'],
+  [/ (fed|fomc|powell) (last |just )?(move|moved|touch|touched|hike|hiked|cut|raise|raised) (the )?(rates?)?.*$/, null],
+  [/ who (reports|report|is reporting|goes) (first|next|soonest) | (first|next) (company |one )?to report /, 'who reports next'],
+  [/ (pay|paid|put) (me |us )?(up ?front|down) .*(starter|site|website|start) | (up ?front|down payment) (on|for) (a |the )?(starter|site|website) /, 'whats the deposit'],
+  [/ (the |\$)?149 (a month |per month |monthly )?(plan|option|deal|one|month) | whats (the )?\$?149 /, 'no upfront option'],
+  [/ (if|when) (the )?(market|markets|things|it) (\w+ )?(suck|sucks|tank|tanks|crash|crashes|goes bad|turns bad|go bad|is bad|gets bad|stinks) /, 'whats the bad case'],
+  [/ (more|heavier) (buying|buyers) (or|than|vs) (selling|sellers) | (more|heavier) (selling|sellers) (or|than|vs) (buying|buyers) | (what|whats|how) (was |is |did )?(the )?(cumulative )?delta (last|yesterday|look|do|for|on|in|session)/, 'who was in control'],
+];
+const NOT_OTHER = / (test|tested|page|remind|add|why|explain|mean|means) /;
+const ABOUT_ACCT = / (worth|balance|room|floor|pass|passes|passed|blow|blows|blown|blew|bust|lose|lost|left|payout|payouts|funded|doing|sitting|at|account|eval|up|down|odds|chance|toast|dead|dies|die|limit|need|needs|cost|good shape|today|now) /;
+export function canon(q) {
+  const q0 = String(q == null ? '' : q); if (!q0.trim() || q0.length > 220) return q0;
+  let n = ' ' + q0.replace(/\s+/g, ' ').trim().replace(/([?!.,;]+)(?=\s|$)/g, ' $1') + ' ', low = n.toLowerCase(); const was = low;
+  for (const [rx, to] of SHORT) { low = low.replace(rx, to); low = low.replace(rx, to); }
+  low = low.replace(/ zl[a-z]{2,8} /g, (w) => (dist(w.trim().replace(/s$/, ''), 'zlarior') <= 3 ? ' zlarior ' : w)).replace(/ (atlus|atls|altas|atlast) /g, ' atlas ').replace(/ (rapd|rappid|rapdi)(s?) /g, ' rapid$2 ');
+  low = low.replace(/ (?:the |my )?(?:zlarior 25 ?k?|zlarior (?:small|mini|two|2|#2)|(?:small|smaller|little|mini|baby) (?:zlarior 25 ?k?|zlarior|builder(?= (?:account|eval|one|balance|room)))(?: (?:one|account|eval))?) /g, ' the 25k #2 ');
+  low = low.replace(/ (?:the |my )?(?:big|bigger|large) zlarior /g, ' the 50k ').replace(/ fifty ?(?:k|grand|thousand) /g, ' 50k ').replace(/ twenty ?five ?(?:k|grand|thousand) /g, ' 25k ');
+  if (ABOUT_ACCT.test(low) || / (and|what about|how about) (the |my )?(big|fifty|50 ?k) /.test(low) && low.split(' ').length < 9) low = low.replace(/ (?:the |my )(?:fifty|big (?:one|account|eval)) /g, ' the 50k ').replace(/ fifty (?=blow|blown|pass|room|balance|floor)/g, ' 50k ');
+  low = low.replace(/ rapid (?:one|1|#1|number one|number 1|no 1) /g, ' the first rapid ').replace(/ rapid (?:two|number two|number 2|no 2|2|too(?= (?:need|at|have|has|do|is|above|below))) /g, ' rapid #2 ').replace(/ the the /g, ' the ');
+  if (!NOT_OTHER.test(low)) { const n1 = low.replace(/['’]/g, '').replace(/ [?!.,;]+(?= )/g, '').replace(/\bwhat is\b/g, 'whats'); for (const [rx, to] of OTHER) if (rx.test(n1)) { if (to) return to; if (/ (when|last time) /.test(n1)) return 'when did the fed last change rates'; } }
+  return low === was ? q0 : low.replace(/ ([?!.,;]+)(?=\s|$)/g, '$1').trim();
+}
+
 /* ================================================================ slots: the thing he names */
 const ACCTS = ['zlarior', 'atlas', 'fresh25', 'rapid1', 'rapid2'], CO = { nvidia: 'NVDA', nvda: 'NVDA', microsoft: 'MSFT', msft: 'MSFT', apple: 'AAPL', aapl: 'AAPL', amazon: 'AMZN', amzn: 'AMZN', broadcom: 'AVGO', avgo: 'AVGO', meta: 'META', facebook: 'META', google: 'GOOGL', googl: 'GOOGL', goog: 'GOOGL', alphabet: 'GOOGL', tesla: 'TSLA', tsla: 'TSLA' };
 const PER = '(yesterday|last (?:week|month|year|quarter|night)|this (?:year|quarter)|next (?:week|month|year)|(?:in|for|during|since|back in|of|last|this) (?:january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec)|(?:19|20)\\d\\d|(?:on |last )?(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)s?|tomorrow|tonight|this week|this month)';

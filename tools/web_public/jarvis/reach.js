@@ -22,7 +22,7 @@
 import { createConnect, parseWhen, stamp, ago, usd as usdc, sayOf, dname, etParts, addDays } from './connect.js?v=8';
 import { createNow, safe, sentences, accountsIn, needs, oddsOf } from './now.js?v=3';
 import { createFacts, RAPID25 } from './reach-facts.js?v=1';
-import { createKnow, fits as why } from './know.js?v=1';
+import { canon, createKnow, fits as why } from './know.js?v=1';
 /** does this reply have the kind of thing he asked for? true / false, for chain.js (every module's reply); why() says the reason in words */
 export const fits = (q, r) => why(q, r) === true;
 
@@ -229,6 +229,7 @@ const FACTS0 = createFacts({ accountsIn, coOf, arr, obj, num });
 /** the job a question asks of this pack, or null (instant: no data) */
 export function match(text) {
   const n = N(text); if (/^ (please |jarvis )*(put|get) (me|us) in(to)? /.test(n) && FACTS0.match(n) === 'q_order') return 'x_q_order';
+  const od = n.trim().length > 5 ? FACTS0.match(n) : null; if (/^z_(order|turnon|size)$/.test(od || '')) return 'x_' + od;      // an order gets its plain no here, never silence
   if (n.trim().length < 2 || GUARD.test(n)) return null;
   if (/ how many pages /.test(n) && FACTS0.match(n) === 'q_pages') return 'x_q_pages';
   if (twoIn(text)) return 'r_two';
@@ -863,6 +864,6 @@ export function createReachPack(opts) {
   let tradingOn = false; const prep = async () => { try { const W = await world(); tradingOn = !!W && !W.paused && !W.isOff; } catch (_) { tradingOn = false; } };
   const know = createKnow({ get, world, weeks, Q, usd, usd2, n0, dn, plural, first, needs, oddsOf, day, addDays, acctSrc, from, RAPID25, since: (ms) => ago((now() - ms) / 1000),
     reply: (id, r) => { const p = r.page && BY.get(r.page), h = AG_PAGE(id); return rep(id, r.text, { from: words1(r.from || '', 200), private: !!r.private, links: h ? [link(h[0], h[1])] : p ? [link(p.href, 'Open ' + p.name)] : arr(r.links).slice(0, 3), steps: p ? [`Read ${p.name}`] : [] }); } });
-  return { id: 'reach', defs: DEFS, pick, run, match, ask, read, search: (q) => search(q), whatsNew, PAGES, know, prep, fits: (q, r) => why(q, { ...r, tradingOn }) === true, why };
+  return { id: 'reach', defs: DEFS, pick, run, match, ask, read, search: (q) => search(q), whatsNew, PAGES, know, canon, prep, fits: (q, r) => why(q, { ...r, tradingOn }) === true, why };
 }
 export default createReachPack;
