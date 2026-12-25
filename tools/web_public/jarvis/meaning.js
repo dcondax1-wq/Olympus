@@ -52,13 +52,15 @@ export function sidesOf(text) {
 }
 
 /* ------------------------------------------------------------------ one text for the model: names masked, his typos fixed */
-const MASK = [[/~acct/g, 'the account'], [/~co/g, 'the company'], [/~r50/g, 'the rapid 50k'], [/~rel|~mat|~per/g, ' ']];
-const HAS = { ev: { cpi: / (cpi|inflation|consumer prices?) /, nfp: / (nfp|payrolls?|jobs) /, ppi: / (ppi|producer) /, claims: / claims /, ism: / ism /, fomc: / (fed|fomc) /, fomc_min: / minutes / } };
-function shape(text, fix) {
-  const S = slotsOf(text, true); let t = plain(text);
+const MASK = [[/~acct/g, 'the account'], [/~co/g, 'the company'], [/~r50/g, 'the rapid 50k'], ];
+// his short names for the accounts that know.js leaves alone
+const NAMES = [[/ (?:the |my )?(?:fifty|big (?:one|account|eval|zlarior|builder)|(?:zlarior|lit) (?:eval|account)) (?!cent|percent|bucks|dollars|points)/g, ' 50k '], [/ (?:the |my )?(?:small|little|baby|mini) (?:zlarior|builder|eval) /g, ' 25k #2 '], [/ builder 25 /g, ' builder 25k '], [/ builder 50 /g, ' builder 50k '], [/ (?:the )?(?:rapid number (?:two|2)|number two rapid) /g, ' rapid #2 ']];
+function shape(text0, fix, per) {
+  let t = plain(text0); NAMES.forEach(([a, b]) => { t = t.replace(a, b); }); const S = slotsOf(t, true);
   // the masked words come from know.js's own marks: the rest keeps its order, the marks turn into the general name
   let r = S.rest; const ev = / ~rel /.test(r) ? (S.core ? 'core ' : '') + ({ cpi: 'cpi inflation', nfp: 'jobs report', ppi: 'ppi producer prices', claims: 'jobless claims', ism: 'ism', fomc: 'the fed', fomc_min: 'fed minutes' }[S.ev] || '') : '', mat = S.y ? `${S.y.slice(0, -1)} ${S.y.endsWith('y') ? 'year' : 'month'}` : '';
-  r = r.replace(/~rel/g, ev).replace(/~mat/g, `${mat} yield`); MASK.forEach(([a, b]) => { r = r.replace(a, b); });
+  r = r.replace(/~per/g, per ? (per.day ? 'on one day' : per.week ? 'in one week' : per.month ? 'in one month' : ' ') : ' ').replace(/~rel/g, ev).replace(/~mat/g, `${mat} yield`); MASK.forEach(([a, b]) => { r = r.replace(a, b); });
+  if (per && per.any && !/one (day|week|month)/.test(r)) r = `${r.replace(/ (on |the )*\d{1,2}(st|nd|rd|th) /g, ' ')} ${per.day ? 'on one day' : per.week ? 'in one week' : 'in one month'}`;
   if (fix) r = r.split(' ').map((w) => (/^[a-z]{4,}$/.test(w) ? fix(w) : w)).join(' ');
   return { S, text: r.replace(/\s+/g, ' ').trim(), plain: t };
 }
@@ -67,6 +69,7 @@ const NUMS = /\$?\d[\d,]*(?:\.\d+)?/g;
 /** the figures of a sentence that say something: no year, no "25K", no "#2", no as-of stamp */
 export const figures = (t) => [...new Set(arr(str(t).replace(/\b(as of|last report|updated)\b[^.;]*/gi, ' ').replace(/#\d|\b\d+K\b|\b20\d\d(-\d\d-\d\d)?\b|\b\d{1,2}:\d\d( ?[AP]M)?( ET)?|\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* \d{1,2}\b/gi, (m) => (/^[A-Z][a-z]{2}/.test(m) ? ` ${m.replace(/^([A-Za-z]{3})[a-z]* /, '$1')}` .replace(/ (\w{3})(\d+)/, ' $1_$2') + ' ' : ' ')).match(/[A-Z][a-z]{2}_\d+|\$?\d[\d,]*(?:\.\d+)?/g)).map((x) => x.replace(/[$,]/g, '').replace(/\.0+$/, '')))];
 
+const monthIn = (x) => { const m = / (january|february|march|april|june|july|august|september|october|november|december) /.exec(plain(x.topic)); return m && !x.day && !x.week ? m[1].slice(0, 3) : ''; };
 export function createMeaning(o) {
   const now = () => (typeof o.now === 'function' ? +o.now() : Date.now());
   let L = [], X = null, at = 0, busy = null, embed = typeof o.embed === 'function' ? o.embed : null, model = embed ? 'on' : 'off', warming = null, W = null;
@@ -80,9 +83,9 @@ export function createMeaning(o) {
       const out = [], groups = new Map();
       for (const x of l) {
         if (!x || !x.topic || !x.say) continue; const texts = [x.topic].concat(arr(x.also)).filter(Boolean).slice(0, 6).map((t) => shapeOf(str(t))), S = texts[0].S;
-        const acct = x.acct ? [].concat(x.acct) : S.a, key = texts.map((t) => t.text).join('|'); let g = groups.get(key);
+        const acct = x.acct ? [].concat(x.acct) : S.a.length ? S.a : S.any25 ? (/rapid/i.test(x.topic) ? ['rapid1', 'rapid2'] : ['atlas', 'fresh25']) : [], key = texts.map((t) => t.text).join('|'); let g = groups.get(key);
         if (!g) { g = { i: groups.size, id: 'g' + groups.size, kind: 'text', phr: texts.map((t) => t.text), sides: sidesOf(x.topic), texts }; groups.set(key, g); }
-        out.push({ line: x, g, acct, co: S.co, ev: S.ev, y: S.y, r50: S.r50, sides: x.pol ? { [x.pol]: 1 } : g.sides, core: S.core });
+        out.push({ line: x, g, acct, co: S.co, ev: S.ev, y: S.y, r50: S.r50, sides: x.pol ? { [x.pol]: 1 } : g.sides, core: S.core, monthIn: monthIn(x) });
       }
       const G = [...groups.values()]; X = createIndex(G); G.forEach((g) => { g.w = g.phr.map((p) => X.words(p)); });
       const df = new Map(); G.forEach((g) => { const s = new Set(); g.w.forEach((w) => w.forEach((k) => s.add(k))); s.forEach((k) => df.set(k, (df.get(k) || 0) + 1)); }); X.idf = (k) => (df.has(k) ? Math.log(1 + G.length / df.get(k)) : 3);
@@ -99,7 +102,7 @@ export function createMeaning(o) {
 
   async function score(q, op) {
     const l = await read(); if (!l.length) return { rows: [], by: 'words' };
-    const t = now(), Q = shape(q, X.fix), S = Q.S, per = periodOf(q, t), sides = sidesOf(q), kind = kindOf(q), qw = X.words(Q.text), today = ymd(t);
+    const t = now(), per = periodOf(q, t), Q = shape(q, X.fix, per), S = Q.S, sides = sidesOf(q), kind = kindOf(q), qw = X.words(Q.text), today = ymd(t);
     let qv = null; if (embed) { if (filling && op && op.wait) await filling; qv = await within(embed([Q.text]), 1500); qv = qv && qv[0]; }
     const tot = [...qw].reduce((a, k) => a + X.idf(k), 0) || 1, gs = l.groups.map((g) => {
       let c = 0, lex = 0; g.phr.forEach((p, i) => { const v = qv && vec.get(p); if (v) { const d = dot(qv, v); if (d > c) c = d; } let hit = 0, all = 0; g.w[i].forEach((k) => { all += X.idf(k); if (qw.has(k)) hit += X.idf(k); }); const f = 2 * hit / (tot + all || 1); if (f > lex) lex = f; });
@@ -114,12 +117,13 @@ export function createMeaning(o) {
       if (S.ev && x.ev !== S.ev) { if (x.ev) continue; s -= 0.15; } else if (!S.ev && x.ev) s -= 0.05; if (!!S.core !== !!x.core && x.ev) s -= 0.1;
       // when
       const d = x.line.day, w = x.line.week, m = x.line.month;
-      if (per.any) { if (per.day) { if (d) { if (d !== per.day) continue; s += 0.06; } else if (w || m) continue; else s -= 0.1; } else if (per.week) { if (w) { if (w !== per.week) continue; s += 0.06; } else if (d) { if (mondayOf(d) !== per.week) continue; s -= 0.06; } else if (m) continue; else s -= 0.1; } else if (per.month) { if (m) { if (m !== per.month) continue; s += 0.06; } else if (d) { if (d.slice(0, 7) !== per.month) continue; s -= 0.06; } else if (w) continue; else s -= 0.07; } }
+      if (per.any && !(per.month && x.monthIn && x.monthIn === MON[+per.month.slice(5) - 1])) { if (per.day) { if (d) { if (d !== per.day) continue; s += 0.06; } else if (w || m) continue; else s -= 0.1; } else if (per.week) { if (w) { if (w !== per.week) continue; s += 0.06; } else if (d) { if (mondayOf(d) !== per.week) continue; s -= 0.06; } else if (m) continue; else s -= 0.1; } else if (per.month) { if (m) { if (m !== per.month) continue; s += 0.06; } else if (d) { if (d.slice(0, 7) !== per.month) continue; s -= 0.06; } else if (w) continue; else s -= 0.07; } }
       else if (d && d !== today) s -= 0.09; else if (w || m) s -= 0.05;
       // which side
       const mine = x.sides; let bad = false; for (const k of Object.keys(sides)) { if (mine[OPP[k]] && !mine[k]) { if (x.line.pol) bad = true; else s -= 0.12; } else if (mine[k]) s += 0.03; } if (bad) continue;
-      rows.push({ line: x.line, g: x.g.i, score: s, c: g.c, lex: g.lex });
+      rows.push({ line: x.line, g: x.g.i, score: s, c: g.c, lex: g.lex, dated: !!(d || w || m) });
     }
+    if (per.any && !per.month && rows.some((r) => r.dated)) rows.forEach((r) => { if (!r.dated) r.score -= 0.12; });      // he names a day that is on file: the lines of that day first
     rows.sort((a, b) => b.score - a.score); return { rows, by: seen ? 'meaning' : 'words', S, per, sides, kind, q: Q };
   }
   const sameSay = (a, b) => { const f = figures(a.say), g = figures(b.say); return f.length > 0 && g.length > 0 && (f.every((x) => g.includes(x)) || g.every((x) => f.includes(x))); };
