@@ -1,0 +1,38 @@
+--- a/tools/web_public/renaissance/home8.js
++++ b/tools/web_public/renaissance/home8.js
+@@ -19,10 +19,11 @@
+ const KEY = 'ren.home8.v1', KEEP_S = 12 * 3600;
+ 
+ /** New York clock of epoch seconds -> { ymd, wd (0 = Sunday), min (minutes after midnight), hm '10:42' } */
++let ET_FMT = null;   // building a formatter is the slow part: one for the whole page
+ export function etParts(t) {
+   try {
+     const p = {};
+-    new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
++    (ET_FMT = ET_FMT || new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }))
+       .formatToParts(new Date(t * 1000)).forEach((x) => { p[x.type] = x.value; });
+     const h = Number(p.hour) % 24, mi = Number(p.minute);
+     return { ymd: `${p.year}-${p.month}-${p.day}`, wd: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(p.weekday), min: h * 60 + mi, hm: `${String(h).padStart(2, '0')}:${String(mi).padStart(2, '0')}` };
+--- a/tools/web_public/renaissance/nqline.js
++++ b/tools/web_public/renaissance/nqline.js
+@@ -39,7 +39,8 @@
+ }
+ 
+ /** 18:00 ET sessions: the trading date a bar belongs to */
+-const sessOf = (t) => { const e = etParts(t); return e.min >= OPEN ? addDays(e.ymd, 1) : e.ymd; };
++const SESS = new Map();                // one answer per bar: barsOf runs four times per draw
++const sessOf = (t) => { let s = SESS.get(t); if (!s) { const e = etParts(t); s = e.min >= OPEN ? addDays(e.ymd, 1) : e.ymd; SESS.set(t, s); } return s; };
+ const openOf = (bars) => num(bars[0][4]) ?? bars[0][1];
+ export const FRESH_S = 80 * 60;       // the PC sends its bars about hourly (nqbars.js FRESH_S)
+ export function barsOf(m, file, nowS) {
+@@ -109,8 +110,8 @@
+   trace(c, pts); c.lineTo(W, pts[pts.length - 1][1]); c.lineTo(W, FLOOR); c.lineTo(0, FLOOR); c.closePath(); c.fillStyle = f; c.fill();
+   c.save(); c.globalCompositeOperation = 'destination-out'; const z = c.createLinearGradient(R - 6, 0, W, 0); z.addColorStop(0, 'rgba(0,0,0,0)'); z.addColorStop(1, 'rgba(0,0,0,1)'); c.fillStyle = z; c.fillRect(R - 6, 0, W - R + 6, H); c.restore();
+   /* the reflection: the same light, upside down and pressed flat in the glass, fading away from the edge */
+-  const off = document.createElement('canvas'); off.width = cv.width; off.height = cv.height;
+-  const o = off.getContext('2d'); o.setTransform(k.dpr, 0, 0, k.dpr, 0, 0); light(o, g, { ...k, open: false });
++  const off = document.createElement('canvas'); off.width = Math.round(W); off.height = Math.round(H);   // the reflection is blurred anyway: 1x is enough, 9x less to blur
++  const o = off.getContext('2d'); light(o, g, { ...k, dpr: 1, open: false });
+   const D = H - FLOOR; c.save(); c.beginPath(); c.rect(0, FLOOR, W, D); c.clip(); c.globalAlpha = k.day ? 0.4 : 0.62;
+   c.translate(0, FLOOR); c.scale(1, -D / FLOOR); c.translate(0, -FLOOR); c.drawImage(off, 0, 0, W, H); c.restore();
+   c.save(); c.globalCompositeOperation = 'destination-out'; const m = c.createLinearGradient(0, FLOOR, 0, H); m.addColorStop(0, 'rgba(0,0,0,0)'); m.addColorStop(1, 'rgba(0,0,0,1)'); c.fillStyle = m; c.fillRect(0, FLOOR, W, D); c.restore();

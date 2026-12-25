@@ -170,6 +170,13 @@ def slower(b, a):
             continue
         if y > x * (1 + share) and y > x + floor:
             out.append((kk, x, y))
+    if not a.get("gl"):                    # frames: only where the software drawing is not the judge
+        for ph in ("idle", "scroll", "fx"):
+            x, y = b.get("fps_" + ph), a.get("fps_" + ph)
+            if x and y is not None and y < x * .8 and y < BUDGET["fps"]:
+                out.append(("fps_" + ph, x, y))
+    if (a.get("cls") or 0) > max(.1, (b.get("cls") or 0) + .1):
+        out.append(("cls", b.get("cls"), a["cls"]))
     return out
 
 

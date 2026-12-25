@@ -1,0 +1,5893 @@
+{
+ "when": "2026-12-25 01:44",
+ "rows": [
+  {
+   "page": "renaissance/home.html",
+   "fcp": 356,
+   "lcp": 376,
+   "use": 741,
+   "kb": 249,
+   "js_kb": 119,
+   "req": 49,
+   "lt_max": 207,
+   "lt_n": 1,
+   "gl": 0,
+   "mpx": 0,
+   "cls": 0.0,
+   "err": 0,
+   "fps_load": 48.0,
+   "fps_idle": 60.0,
+   "fps_fx": 60.0,
+   "work_load": 4.4,
+   "work_idle": 1.3,
+   "work_fx": 1.2,
+   "dpc": 0.0,
+   "fx": "page",
+   "top": [
+    [
+     24,
+     "renaissance/assets/emblem-base.webp"
+    ],
+    [
+     21,
+     "business/decisions.json"
+    ],
+    [
+     19,
+     "pc_feed.js"
+    ],
+    [
+     15,
+     "renaissance/more.html"
+    ],
+    [
+     14,
+     "renaissance/ren-live.js"
+    ]
+   ],
+   "text": 1039,
+   "errors": [],
+   "at": "/renaissance/home.html",
+   "fps_scroll": 60.0,
+   "work_scroll": 0.5,
+   "lt_at": 481
+  },
+  {
+   "page": "renaissance/trading.html",
+   "fcp": 344,
+   "lcp": 416,
+   "use": 2155,
+   "kb": 342,
+   "js_kb": 124,
+   "req": 49,
+   "lt_max": 496,
+   "lt_n": 5,
+   "gl": 0,
+   "mpx": 0.8,
+   "cls": 0,
+   "err": 0,
+   "fps_load": 18.7,
+   "fps_idle": 60.0,
+   "fps_fx": 60.0,
+   "work_load": 16.7,
+   "work_idle": 0.1,
+   "work_fx": 2.0,
+   "dpc": 0.0,
+   "fx": "canvas#twNq",
+   "top": [
+    [
+     102,
+     "renaissance/assets/olympus-peak-tall.jpg"
+    ],
+    [
+     43,
+     "nq/dataroom.json"
+    ],
+    [
+     21,
+     "business/decisions.json"
+    ],
+    [
+     19,
+     "pc_feed.js"
+    ],
+    [
+     15,
+     "renaissance/more.html"
+    ]
+   ],
+   "text": 1513,
+   "errors": [],
+   "at": "/renaissance/trading.html",
+   "fps_scroll": 60.0,
+   "work_scroll": 0.2,
+   "lt_at": 615
+  },
+  {
+   "page": "renaissance/mffu.html",
+   "fcp": 264,
+   "lcp": 448,
+   "use": 371,
+   "kb": 237,
+   "js_kb": 93,
+   "req": 36,
+   "lt_max": 61,
+   "lt_n": 1,
+   "gl": 0,
+   "mpx": 0,
+   "cls": 0,
+   "err": 0,
+   "fps_load": 57.5,
+   "fps_idle": 60.0,
+   "fps_fx": 60.0,
+   "work_load": 1.2,
+   "work_idle": 0.1,
+   "work_fx": 0.2,
+   "dpc": 0.0,
+   "fx": "page",
+   "top": [
+    [
+     85,
+     "renaissance/assets/galaxy.jpg"
+    ],
+    [
+     20,
+     "renaissance/hqcore.js"
+    ],
+    [
+     19,
+     "pc_feed.js"
+    ],
+    [
+     18,
+     "trading/trades.json"
+    ],
+    [
+     14,
+     "renaissance/botlight.js"
+    ]
+   ],
+   "text": 1409,
+   "errors": [],
+   "at": "/renaissance/mffu.html",
+   "fps_scroll": 60.0,
+   "work_scroll": 0.1,
+   "lt_at": 555
+  },
+  {
+   "page": "renaissance/bots.html",
+   "fcp": 308,
+   "lcp": 508,
+   "use": 457,
+   "kb": 267,
+   "js_kb": 116,
+   "req": 43,
+   "lt_max": 74,
+   "lt_n": 1,
+   "gl": 0,
+   "mpx": 0.7,
+   "cls": 0.7,
+   "err": 0,
+   "fps_load": 44.4,
+   "fps_idle": 60.0,
+   "fps_fx": 60.0,
+   "work_load": 2.3,
+   "work_idle": 0.5,
+   "work_fx": 0.7,
+   "dpc": 0.0,
+   "fx": "canvas",
+   "top": [
+    [
+     85,
+     "renaissance/assets/galaxy.jpg"
+    ],
+    [
+     20,
+     "renaissance/hqcore.js"
+    ],
+    [
+     19,
+     "pc_feed.js"
+    ],
+    [
+     18,
+     "trading/trades.json"
+    ],
+    [
+     14,
+     "renaissance/botlight.js"
+    ]
+   ],
+   "text": 1651,
+   "errors": [],
+   "at": "/renaissance/bots.html",
+   "fps_scroll": 60.0,
+   "work_scroll": 1.5,
+   "lt_at": 864
+  },
+  {
+   "page": "nq/terminal.html",
+   "fcp": 380,
+   "lcp": 984,
+   "use": 1098,
+   "kb": 145,
+   "js_kb": 101,
+   "req": 28,
+   "lt_max": 143,
+   "lt_n": 17,
+   "gl": 0,
+   "mpx": 2.9,
+   "cls": 0,
+   "err": 0,
+   "fps_load": 50.1,
+   "fps_idle": 60.0,
+   "fps_fx": 39.6,
+   "work_load": 3.4,
+   "work_idle": 1.3,
+   "work_fx": 4.9,
+   "dpc": 0.0,
+   "fx": "canvas#cMain",
+   "top": [
+    [
+     27,
+     "nq/terminal.js"
+    ],
+    [
+     19,
+     "pc_feed.js"
+    ],
+    [
+     14,
+     "olympus/gate-nav.js"
+    ],
+    [
+     12,
+     "nq/of_strip.json"
+    ],
+    [
+     9,
+     "olympus/btn3d.js"
+    ]
+   ],
+   "text": 721,
+   "errors": [],
+   "at": "/nq/terminal.html",
+   "lt_at": 469
+  },
+  {
+   "page": "nq/live.html",
+   "fcp": 356,
+   "lcp": 356,
+   "use": 534,
+   "kb": 253,
+   "js_kb": 215,
+   "req": 42,
+   "lt_max": 80,
+   "lt_n": 2,
+   "gl": 0,
+   "mpx": 0,
+   "cls": 0,
+   "err": 0,
+   "fps_load": 55.5,
+   "fps_idle": 60.0,
+   "fps_fx": 60.0,
+   "work_load": 4.2,
+   "work_idle": 0.5,
+   "work_fx": 3.1,
+   "dpc": 0.0,
+   "fx": "page",
+   "top": [
+    [
+     24,
+     "nq/nqdesk.js"
+    ],
+    [
+     24,
+     "olympus/motion3d.js"
+    ],
+    [
+     20,
+     "renaissance/hqcore.js"
+    ],
+    [
+     19,
+     "pc_feed.js"
+    ],
+    [
+     14,
+     "olympus/gate-nav.js"
+    ]
+   ],
+   "text": 1568,
+   "errors": [],
+   "at": "/nq/live.html",
+   "fps_scroll": 60.0,
+   "work_scroll": 3.1,
+   "lt_at": 597
+  },
+  {
+   "page": "nq/",
+   "fcp": 572,
+   "lcp": 1308,
+   "use": 1532,
+   "kb": 912,
+   "js_kb": 690,
+   "req": 148,
+   "lt_max": 595,
+   "lt_n": 60,
+   "gl": 2,
+   "mpx": 0.4,
+   "cls": 1.1,
+   "err": 0,
+   "fps_load": 5.3,
+   "fps_idle": 25.8,
+   "fps_fx": 20.6,
+   "work_load": 91.6,
+   "work_idle": 33.6,
+   "work_fx": 17.5,
+   "dpc": 9.0,
+   "fx": "canvas#cineGl",
+   "top": [
+    [
+     163,
+     "jarvis/three.module.min.js"
+    ],
+    [
+     61,
+     "nq/vendor/lightweight-charts.standalone.production.js"
+    ],
+    [
+     32,
+     "olympus/sfx.js"
+    ],
+    [
+     24,
+     "nq/nqdesk.js"
+    ],
+    [
+     20,
+     "renaissance/hqcore.js"
+    ]
+   ],
+   "text": 7626,
+   "errors": [],
+   "at": "/nq/",
+   "fps_scroll": 33.4,
+   "work_scroll": 5.4,
+   "lt_at": 1674,
+   "cpu_use": 1532,
+   "cpu_lt_max": 191,
+   "cpu_fps_idle": 37.3,
+   "cpu_fps_scroll": 39.1,
+   "cpu_fps_fx": 35.8,
+   "cpu_work_idle": 15.6,
+   "cpu_work_scroll": 4.9,
+   "cpu_work_fx": 12.1,
+   "use_soft": 2733
+  },
+  {
+   "page": "renaissance/activity.html",
+   "fcp": 372,
+   "lcp": 1148,
+   "use": 562,
+   "kb": 254,
+   "js_kb": 95,
+   "req": 47,
+   "lt_max": 63,
+   "lt_n": 1,
+   "gl": 0,
+   "mpx": 0,
+   "cls": 0.0,
+   "err": 0,
+   "fps_load": 54.0,
+   "fps_idle": 60.0,
+   "fps_fx": 60.0,
+   "work_load": 1.4,
+   "work_idle": 0.1,
+   "work_fx": 0.2,
+   "dpc": 0.0,
+   "fx": "page",
+   "top": [
+    [
+     24,
+     "renaissance/assets/emblem-base.webp"
+    ],
+    [
+     23,
+     "research/hub.json"
+    ],
+    [
+     21,
+     "business/decisions.json"
+    ],
+    [
+     19,
+     "pc_feed.js"
+    ],
+    [
+     18,
+     "trading/trades.json"
+    ]
+   ],
+   "text": 1260,
+   "errors": [],
+   "at": "/renaissance/activity.html",
+   "fps_scroll": 60.0,
+   "work_scroll": 0.1,
+   "lt_at": 301
+  },
+  {
+   "page": "nq/accounts.html",
+   "fcp": 408,
+   "lcp": 408,
+   "use": 578,
+   "kb": 246,
+   "js_kb": 191,
+   "req": 51,
+   "lt_max": 83,
+   "lt_n": 1,
+   "gl": 0,
+   "mpx": 0,
+   "cls": 0,
+   "err": 0,
+   "fps_load": 51.9,
+   "fps_idle": 60.0,
+   "fps_fx": 60.0,
+   "work_load": 3.6,
+   "work_idle": 0.9,
+   "work_fx": 1.1,
+   "dpc": 0.0,
+   "fx": "page",
+   "top": [
+    [
+     24,
+     "nq/nqdesk.js"
+    ],
+    [
+     20,
+     "renaissance/hqcore.js"
+    ],
+    [
+     19,
+     "pc_feed.js"
+    ],
+    [
+     14,
+     "olympus/gate-nav.js"
+    ],
+    [
+     13,
+     "nq/acctcore.js"
+    ]
+   ],
+   "text": 1757,
+   "errors": [],
+   "at": "/nq/accounts.html",
+   "fps_scroll": 58.1,
+   "work_scroll": 0.8,
+   "lt_at": 783
+  },
+  {
+   "page": "nq/brains.html",
+   "fcp": 472,
+   "lcp": 876,
+   "use": 808,
+   "kb": 281,
+   "js_kb": 221,
+   "req": 44,
+   "lt_max": 99,
+   "lt_n": 3,
+   "gl": 0,
+   "mpx": 0.7,
+   "cls": 0.0,
+   "err": 0,
+   "fps_load": 38.8,
+   "fps_idle": 60.0,
+   "fps_fx": 57.6,
+   "work_load": 5.8,
+   "work_idle": 0.6,
+   "work_fx": 2.4,
+   "dpc": 0.0,
+   "fx": "canvas",
+   "top": [
+    [
+     32,
+     "olympus/sfx.js"
+    ],
+    [
+     24,
+     "olympus/motion3d.js"
+    ],
+    [
+     19,
+     "pc_feed.js"
+    ],
+    [
+     17,
+     "olympus/olympus.js"
+    ],
+    [
+     16,
+     "olympus/themes.js"
+    ]
+   ],
+   "text": 1244,
+   "errors": [],
+   "at": "/nq/brains.html",
+   "fps_scroll": 60.0,
+   "work_scroll": 0.4,
+   "lt_at": 622
+  },
+  {
+   "page": "journal/",
+   "fcp": 736,
+   "lcp": 1056,
+   "use": 815,
+   "kb": 276,
+   "js_kb": 197,
+   "req": 36,
+   "lt_max": 85,
+   "lt_n": 5,
+   "gl": 0,
+   "mpx": 0,
+   "cls": 0,
+   "err": 0,
+   "fps_load": 56.0,
+   "fps_idle": 60.0,
+   "fps_fx": 55.0,
+   "work_load": 2.4,
+   "work_idle": 0.4,
+   "work_fx": 3.7,
+   "dpc": 0.0,
+   "fx": "page",
+   "top": [
+    [
+     32,
+     "olympus/sfx.js"
+    ],
+    [
+     19,
+     "pc_feed.js"
+    ],
+    [
+     18,
+     "trading/trades.json"
+    ],
+    [
+     17,
+     "olympus/olympus.js"
+    ],
+    [
+     16,
+     "olympus/themes.js"
+    ]
+   ],
+   "text": 1434,
+   "errors": [],
+   "at": "/journal/",
+   "fps_scroll": 59.5,
+   "work_scroll": 0.2,
+   "lt_at": 627
+  },
+  {
+   "page": "nq/replay.html",
+   "fcp": 528,
+   "lcp": 1104,
+   "use": 778,
+   "kb": 289,
+   "js_kb": 228,
+   "req": 47,
+   "lt_max": 95,
+   "lt_n": 15,
+   "gl": 0,
+   "mpx": 1.0,
+   "cls": 0.0,
+   "err": 0,
+   "fps_load": 30.0,
+   "fps_idle": 49.2,
+   "fps_fx": 29.4,
+   "work_load": 16.7,
+   "work_idle": 8.8,
+   "work_fx": 15.9,
+   "dpc": 0.0,
+   "fx": "canvas#rChart",
+   "top": [
+    [
+     32,
+     "olympus/sfx.js"
+    ],
+    [
+     19,
+     "pc_feed.js"
+    ],
+    [
+     17,
+     "olympus/olympus.js"
+    ],
+    [
+     16,
+     "olympus/themes.js"
+    ],
+    [
+     14,
+     "olympus/gate-nav.js"
+    ]
+   ],
+   "text": 1448,
+   "errors": [],
+   "at": "/nq/replay.html",
+   "fps_scroll": 26.9,
+   "work_scroll": 15.1,
+   "lt_at": 6754
+  },
+  {
+   "page": "nq/trainer.html",
+   "fcp": 324,
+   "lcp": 628,
+   "use": 448,
+   "kb": 117,
+   "js_kb": 61,
+   "req": 15,
+   "lt_max": 102,
+   "lt_n": 2,
+   "gl": 0,
+   "mpx": 1.8,
+   "cls": 0,
+   "err": 0,
+   "fps_load": 57.5,
+   "fps_idle": 60.0,
+   "fps_fx": 59.4,
+   "work_load": 1.0,
+   "work_idle": 0.5,
+   "work_fx": 2.6,
+   "dpc": 0.0,
+   "fx": "canvas#cv",
+   "top": [
+    [
+     41,
+     "nq/trainer/2026-12.json"
+    ],
+    [
+     14,
+     "olympus/gate-nav.js"
+    ],
+    [
+     10,
+     "nq/trainer.js"
+    ],
+    [
+     9,
+     "olympus/btn3d.js"
+    ],
+    [
+     7,
+     "renaissance/feel.js"
+    ]
+   ],
+   "text": 5514,
+   "errors": [],
+   "at": "/nq/trainer.html",
+   "fps_scroll": 60.0,
+   "work_scroll": 0.6,
+   "lt_at": 346
+  },
+  {
+   "page": "research/foundry/",
+   "fcp": 268,
+   "lcp": 268,
+   "use": 522,
+   "kb": 151,
+   "js_kb": 41,
+   "req": 10,
+   "lt_max": 108,
+   "lt_n": 1,
+   "gl": 0,
+   "mpx": 0,
+   "cls": 0,
+   "err": 0,
+   "fps_load": 54.5,
+   "fps_idle": 60.0,
+   "fps_fx": 60.0,
+   "work_load": 1.8,
+   "work_idle": 0.6,
+   "work_fx": 0.7,
+   "dpc": 0.0,
+   "fx": "page",
+   "top": [
+    [
+     100,
+     "research/foundry/leaderboard.json"
+    ],
+    [
+     14,
+     "olympus/gate-nav.js"
+    ],
+    [
+     9,
+     "olympus/btn3d.js"
+    ],
+    [
+     7,
+     "renaissance/feel.js"
+    ],
+    [
+     5,
+     "renaissance/theme.js"
+    ]
+   ],
+   "text": 1144,
+   "errors": [],
+   "at": "/research/foundry/",
+   "fps_scroll": 60.0,
+   "work_scroll": 0.3,
+   "lt_at": 414
+  },
+  {
+   "page": "research/litautopsy/",
+   "fcp": 300,
+   "lcp": 300,
+   "use": 403,
+   "kb": 57,
+   "js_kb": 41,
+   "req": 9,
+   "lt_max": 57,
+   "lt_n": 1,
+   "gl": 0,
+   "mpx": 0,
+   "cls": 0,
+   "err": 0,
+   "fps_load": 59.5,
+   "fps_idle": 60.0,
+   "fps_fx": 60.0,
+   "work_load": 1.7,
+   "work_idle": 0.6,
+   "work_fx": 0.6,
+   "dpc": 0.0,
+   "fx": "page",
+   "top": [
+    [
+     14,
+     "olympus/gate-nav.js"
+    ],
+    [
+     9,
+     "olympus/btn3d.js"
+    ],
+    [
+     7,
+     "renaissance/feel.js"
+    ],
+    [
+     5,
+     "renaissance/theme.js"
+    ],
+    [
+     5,
+     "renaissance/chrome.js"
+    ]
+   ],
+   "text": 1030,
+   "errors": [],
+   "at": "/research/litautopsy/",
+   "fps_scroll": 60.0,
+   "work_scroll": 0.2,
+   "lt_at": 233
+  },
+  {
+   "page": "nq/week.html",
+   "fcp": 428,
+   "lcp": 428,
+   "use": 560,
+   "kb": 83,
+   "js_kb": 54,
+   "req": 16,
+   "lt_max": 133,
+   "lt_n": 2,
+   "gl": 0,
+   "mpx": 0,
+   "cls": 0,
+   "err": 0,
+   "fps_load": 60.0,
+   "fps_idle": 60.0,
+   "fps_fx": 60.0,
+   "work_load": 1.1,
+   "work_idle": 0.6,
+   "work_fx": 0.7,
+   "dpc": 0.0,
+   "fx": "page",
+   "top": [
+    [
+     14,
+     "olympus/gate-nav.js"
+    ],
+    [
+     9,
+     "olympus/btn3d.js"
+    ],
+    [
+     7,
+     "renaissance/feel.js"
+    ],
+    [
+     7,
+     "nq/week_review.json"
+    ],
+    [
+     6,
+     "nq/week.js"
+    ]
+   ],
+   "text": 1125,
+   "errors": [],
+   "at": "/nq/week.html",
+   "fps_scroll": 60.0,
+   "work_scroll": 0.2,
+   "lt_at": 427
+  },
+  {
+   "page": "nq/alerts.html",
+   "fcp": 436,
+   "lcp": 436,
+   "use": 450,
+   "kb": 106,
+   "js_kb": 84,
+   "req": 27,
+   "lt_max": 62,
+   "lt_n": 2,
+   "gl": 0,
+   "mpx": 0,
+   "cls": 0,
+   "err": 0,
+   "fps_load": 60.0,
+   "fps_idle": 60.0,
+   "fps_fx": 60.0,
+   "work_load": 1.3,
+   "work_idle": 1.0,
+   "work_fx": 0.9,
+   "dpc": 0.0,
+   "fx": "page",
+   "top": [
+    [
+     19,
+     "pc_feed.js"
+    ],
+    [
+     14,
+     "olympus/gate-nav.js"
+    ],
+    [
+     9,
+     "olympus/btn3d.js"
+    ],
+    [
+     7,
+     "renaissance/feel.js"
+    ],
+    [
+     6,
+     "nq/nqfeed.js"
+    ]
+   ],
+   "text": 571,
+   "errors": [],
+   "at": "/nq/alerts.html",
+   "lt_at": 366
+  },
+  {
+   "page": "nq/pchealth.html",
+   "fcp": 444,
+   "lcp": 444,
+   "use": 444,
+   "kb": 139,
+   "js_kb": 112,
+   "req": 27,
+   "lt_max": 64,
+   "lt_n": 2,
+   "gl": 0,
+   "mpx": 0.0,
+   "cls": 0.0,
+   "err": 0,
+   "fps_load": 60.0,
+   "fps_idle": 60.0,
+   "fps_fx": 60.0,
+   "work_load": 1.5,
+   "work_idle": 0.6,
+   "work_fx": 0.9,
+   "dpc": 0.0,
+   "fx": "page",
+   "top": [
+    [
+     24,
+     "olympus/motion3d.js"
+    ],
+    [
+     19,
+     "pc_feed.js"
+    ],
+    [
+     14,
+     "olympus/gate-nav.js"
+    ],
+    [
+     9,
+     "olympus/btn3d.js"
+    ],
+    [
+     8,
+     "nq/pchealth_core.js"
+    ]
+   ],
+   "text": 452,
+   "errors": [],
+   "at": "/nq/pchealth.html",
+   "lt_at": 338
+  },
+  {
+   "page": "pc/",
+   "fcp": 372,
+   "lcp": 372,
+   "use": 344,
+   "kb": 241,
+   "js_kb": 228,
+   "req": 14,
+   "lt_max": 270,
+   "lt_n": 3,
+   "gl": 1,
+   "mpx": 0.2,
+   "cls": 0,
+   "err": 0,
+   "fps_load": 47.9,
+   "fps_idle": 60.0,
+   "fps_fx": 60.0,
+   "work_load": 3.9,
+   "work_idle": 1.8,
+   "work_fx": 1.9,
+   "dpc": 6.0,
+   "fx": "canvas",
+   "top": [
+    [
+     163,
+     "jarvis/three.module.min.js"
+    ],
+    [
+     14,
+     "olympus/gate-nav.js"
+    ],
+    [
+     13,
+     "olympus/dash3d-scenes.js"
+    ],
+    [
+     9,
+     "olympus/btn3d.js"
+    ],
+    [
+     7,
+     "renaissance/feel.js"
+    ]
+   ],
+   "text": 640,
+   "errors": [],
+   "at": "/pc/",
+   "fps_scroll": 60.0,
+   "work_scroll": 0.8,
+   "lt_at": 900,
+   "cpu_use": 344,
+   "cpu_lt_max": 89,
+   "cpu_fps_idle": 60.0,
+   "cpu_fps_scroll": 60.0,
+   "cpu_fps_fx": 60.0,
+   "cpu_work_idle": 1.9,
+   "cpu_work_scroll": 0.8,
+   "cpu_work_fx": 1.9,
+   "use_soft": 1170
+  },
+  {
+   "page": "kalshi/",
+   "fcp": 448,
+   "lcp": 448,
+   "use": 793,
+   "kb": 500,
+   "js_kb": 400,
+   "req": 41,
+   "lt_max": 364,
+   "lt_n": 12,
+   "gl": 2,
+   "mpx": 0.3,
+   "cls": 0,
+   "err": 0,
+   "fps_load": 32.0,
+   "fps_idle": 47.5,
+   "fps_fx": 42.8,
+   "work_load": 14.0,
+   "work_idle": 9.0,
+   "work_fx": 9.7,
+   "dpc": 17.0,
+   "fx": "canvas#k8fx-c",
+   "top": [
+    [
+     163,
+     "jarvis/three.module.min.js"
+    ],
+    [
+     71,
+     "kalshi/kalshi.js"
+    ],
+    [
+     42,
+     "jarvis/icon-192.png"
+    ],
+    [
+     24,
+     "olympus/motion3d.js"
+    ],
+    [
+     23,
+     "kalshi/kalshi.css"
+    ]
+   ],
+   "text": 4604,
+   "errors": [],
+   "at": "/kalshi/",
+   "fps_scroll": 38.7,
+   "work_scroll": 8.4,
+   "lt_at": 2372,
+   "cpu_use": 793,
+   "cpu_lt_max": 160,
+   "cpu_fps_idle": 58.7,
+   "cpu_fps_scroll": 50.0,
+   "cpu_fps_fx": 57.6,
+   "cpu_work_idle": 6.6,
+   "cpu_work_scroll": 6.3,
+   "cpu_work_fx": 7.0,
+   "use_soft": 835
+  },
+  {
+   "page": "renaissance/data.html",
+   "fcp": 460,
+   "lcp": 804,
+   "use": 1253,
+   "kb": 636,
+   "js_kb": 43,
+   "req": 37,
+   "lt_max": 453,
+   "lt_n": 4,
+   "gl": 0,
+   "mpx": 0.4,
+   "cls": 0.1,
+   "err": 0,
+   "fps_load": 56.0,
+   "fps_idle": 60.0,
+   "fps_fx": 60.0,
+   "work_load": 0.8,
+   "work_idle": 0.2,
+   "work_fx": 0.2,
+   "dpc": 0.0,
+   "fx": "page",
+   "top": [
+    [
+     102,
+     "renaissance/hubs/poster-scout.jpg"
+    ],
+    [
+     75,
+     "renaissance/hubs/poster-terrain.jpg"
+    ],
+    [
+     62,
+     "renaissance/kgraph.json"
+    ],
+    [
+     40,
+     "renaissance/hubs/poster-liquidity.jpg"
+    ],
+    [
+     39,
+     "renaissance/hubs/poster-earnings.jpg"
+    ]
+   ],
+   "text": 4761,
+   "errors": [],
+   "at": "/renaissance/data.html",
+   "fps_scroll": 59.1,
+   "work_scroll": 1.1,
+   "lt_at": 800
+  },
+  {
+   "page": "nq/market.html",
+   "fcp": 420,
+   "lcp": 844,
+   "use": 505,
+   "kb": 204,
+   "js_kb": 134,
+   "req": 48,
+   "lt_max": 88,
+   "lt_n": 4,
+   "gl": 0,
+   "mpx": 0.1,
+   "cls": 0,
+   "err": 0,
+   "fps_load": 51.1,
+   "fps_idle": 60.0,
+   "fps_fx": 60.0,
+   "work_load": 3.6,
+   "work_idle": 0.9,
+   "work_fx": 1.1,
+   "dpc": 0.0,
+   "fx": "canvas",
+   "top": [
+    [
+     24,
+     "olympus/motion3d.js"
+    ],
+    [
+     19,
+     "pc_feed.js"
+    ],
+    [
+     14,
+     "olympus/gate-nav.js"
+    ],
+    [
+     12,
+     "nq/marketcore.js"
+    ],
+    [
+     11,
+     "nq/nqbars.js"
+    ]
+   ],
+   "text": 11812,
+   "errors": [],
+   "at": "/nq/market.html",
+   "fps_scroll": 60.0,
+   "work_scroll": 0.7,
+   "lt_at": 1114
+  },
+  {
+   "page": "renaissance/dataroom.html",
+   "fcp": 252,
+   "lcp": 940,
+   "use": 574,
+   "kb": 668,
+   "js_kb": 403,
+   "req": 70,
+   "lt_max": 648,
+   "lt_n": 31,
+   "gl": 1,
+   "mpx": 0.5,
+   "cls": 0,
+   "err": 0,
+   "fps_load": 47.1,
+   "fps_idle": 20.8,
+   "fps_fx": 12.5,
+   "work_load": 5.2,
+   "work_idle": 21.8,
+   "work_fx": 19.4,
+   "dpc": 39.5,
+   "fx": "canvas#drGL",
+   "top": [
+    [
+     163,
+     "jarvis/three.module.min.js"
+    ],
+    [
+     62,
+     "renaissance/kgraph.json"
+    ],
+    [
+     43,
+     "nq/dataroom.json"
+    ],
+    [
+     43,
+     "nq/dataroom.json"
+    ],
+    [
+     21,
+     "business/decisions.json"
+    ]
+   ],
+   "text": 3302,
+   "errors": [],
+   "at": "/renaissance/dataroom.html",
+   "lt_at": 4225,
+   "cpu_use": 587,
+   "cpu_lt_max": 355,
+   "cpu_fps_idle": 50.8,
+   "cpu_fps_fx": 50.0,
+   "cpu_work_idle": 6.4,
+   "cpu_work_fx": 7.5,
+   "use_soft": 574
+  },
+  {
+   "page": "nq/orderflow.html",
+   "fcp": 484,
+   "lcp": 484,
+   "use": 835,
+   "kb": 167,
+   "js_kb": 120,
+   "req": 29,
+   "lt_max": 160,
+   "lt_n": 8,
+   "gl": 0,
+   "mpx": 0,
+   "cls": 0.1,
+   "err": 0,
+   "fps_load": 39.0,
+   "fps_idle": 58.0,
+   "fps_fx": 59.4,
+   "work_load": 9.3,
+   "work_idle": 2.0,
+   "work_fx": 2.7,
+   "dpc": 0.0,
+   "fx": "page",
+   "top": [
+    [
+     24,
+     "olympus/motion3d.js"
+    ],
+    [
+     19,
+     "pc_feed.js"
+    ],
+    [
+     14,
+     "olympus/gate-nav.js"
+    ],
+    [
+     14,
+     "nq/orderflow.js"
+    ],
+    [
+     12,
+     "nq/of_strip.json"
+    ]
+   ],
+   "text": 5884,
+   "errors": [],
+   "at": "/nq/orderflow.html",
+   "fps_scroll": 48.5,
+   "work_scroll": 3.0,
+   "lt_at": 675
+  },
+  {
+   "page": "renaissance/hubs/terrain.html",
+   "fcp": 352,
+   "lcp": 352,
+   "use": 1915,
+   "kb": 373,
+   "js_kb": 246,
+   "req": 32,
+   "lt_max": 761,
+   "lt_n": 26,
+   "gl": 1,
+   "mpx": 3.0,
+   "cls": 0.0,
+   "err": 0,
+   "fps_load": 11.5,
+   "fps_idle": 2.2,
+   "fps_fx": 2.3,
+   "work_load": 14.2,
+   "work_idle": 13.5,
+   "work_fx": 11.7,
+   "dpc": 23.0,
+   "fx": "canvas#hubGl",
+   "top": [
+    [
+     163,
+     "jarvis/three.module.min.js"
+    ],
+    [
+     43,
+     "nq/dataroom.json"
+    ],
+    [
+     43,
+     "nq/dataroom.json"
+    ],
+    [
+     15,
+     "renaissance/hubs/s_terrain.js"
+    ],
+    [
+     15,
+     "nq/hubs/crawler.json"
+    ]
+   ],
+   "text": 470,
+   "errors": [],
+   "at": "/renaissance/hubs/terrain.html",
+   "lt_at": 742,
+   "cpu_use": 1915,
+   "cpu_lt_max": 808,
+   "cpu_fps_idle": 14.2,
+   "cpu_fps_fx": 14.3,
+   "cpu_work_idle": 6.3,
+   "cpu_work_fx": 7.8,
+   "use_soft": 12365
+  },
+  {
+   "page": "renaissance/hubs/vol.html",
+   "fcp": 340,
+   "lcp": 340,
+   "use": 1642,
+   "kb": 290,
+   "js_kb": 240,
+   "req": 33,
+   "lt_max": 1137,
+   "lt_n": 21,
+   "gl": 1,
+   "mpx": 3.0,
+   "cls": 0.0,
+   "err": 0,
+   "fps_load": 10.3,
+   "fps_idle": 1.1,
+   "fps_fx": 1.3,
+   "work_load": 16.1,
+   "work_idle": 17.8,
+   "work_fx": 10.4,
+   "dpc": 28.0,
+   "fx": "canvas#hubGl",
+   "top": [
+    [
+     163,
+     "jarvis/three.module.min.js"
+    ],
+    [
+     15,
+     "nq/hubs/crawler.json"
+    ],
+    [
+     13,
+     "renaissance/hubs/hubs.js"
+    ],
+    [
+     13,
+     "renaissance/hubs/hubs.js"
+    ],
+    [
+     10,
+     "renaissance/hubs/s_vol.js"
+    ]
+   ],
+   "text": 396,
+   "errors": [],
+   "at": "/renaissance/hubs/vol.html",
+   "lt_at": 1010,
+   "cpu_use": 1642,
+   "cpu_lt_max": 351,
+   "cpu_fps_idle": 14.0,
+   "cpu_fps_fx": 13.6,
+   "cpu_work_idle": 4.5,
+   "cpu_work_fx": 5.9,
+   "use_soft": 16472
+  },
+  {
+   "page": "renaissance/hubs/calendar.html",
+   "fcp": 384,
+   "lcp": 384,
+   "use": 1211,
+   "kb": 282,
+   "js_kb": 241,
+   "req": 30,
+   "lt_max": 775,
+   "lt_n": 33,
+   "gl": 1,
+   "mpx": 3.0,
+   "cls": 0.0,
+   "err": 0,
+   "fps_load": 12.0,
+   "fps_idle": 2.8,
+   "fps_fx": 2.9,
+   "work_load": 18.1,
+   "work_idle": 11.4,
+   "work_fx": 7.5,
+   "dpc": 48.0,
+   "fx": "canvas#hubGl",
+   "top": [
+    [
+     163,
+     "jarvis/three.module.min.js"
+    ],
+    [
+     15,
+     "nq/hubs/crawler.json"
+    ],
+    [
+     13,
+     "renaissance/hubs/hubs.js"
+    ],
+    [
+     13,
+     "renaissance/hubs/hubs.js"
+    ],
+    [
+     11,
+     "renaissance/hubs/s_calendar.js"
+    ]
+   ],
+   "text": 438,
+   "errors": [],
+   "at": "/renaissance/hubs/calendar.html",
+   "lt_at": 958,
+   "cpu_use": 1211,
+   "cpu_lt_max": 320,
+   "cpu_fps_idle": 14.2,
+   "cpu_fps_fx": 13.5,
+   "cpu_work_idle": 5.8,
+   "cpu_work_fx": 6.1,
+   "use_soft": 12332
+  },
+  {
+   "page": "renaissance/hubs/brain.html",
+   "fcp": 424,
+   "lcp": 424,
+   "use": 1958,
+   "kb": 428,
+   "js_kb": 240,
+   "req": 30,
+   "lt_max": 1474,
+   "lt_n": 26,
+   "gl": 1,
+   "mpx": 3.0,
+   "cls": 0.2,
+   "err": 0,
+   "fps_load": 55.9,
+   "fps_idle": 1.5,
+   "fps_fx": 1.6,
+   "work_load": 15.7,
+   "work_idle": 20.5,
+   "work_fx": 8.9,
+   "dpc": 35.0,
+   "fx": "canvas#hubGl",
+   "top": [
+    [
+     163,
+     "jarvis/three.module.min.js"
+    ],
+    [
+     62,
+     "renaissance/kgraph.json"
+    ],
+    [
+     62,
+     "renaissance/kgraph.json"
+    ],
+    [
+     25,
+     "nq/hubs/research.json"
+    ],
+    [
+     15,
+     "nq/hubs/crawler.json"
+    ]
+   ],
+   "text": 437,
+   "errors": [],
+   "at": "/renaissance/hubs/brain.html",
+   "lt_at": 1467,
+   "cpu_use": 1958,
+   "cpu_lt_max": 404,
+   "cpu_fps_idle": 12.8,
+   "cpu_fps_fx": 13.1,
+   "cpu_work_idle": 5.7,
+   "cpu_work_fx": 5.9,
+   "use_soft": 17381
+  },
+  {
+   "page": "renaissance/hubs/liquidity.html",
+   "fcp": 364,
+   "lcp": 364,
+   "use": 1362,
+   "kb": 333,
+   "js_kb": 241,
+   "req": 33,
+   "lt_max": 838,
+   "lt_n": 27,
+   "gl": 1,
+   "mpx": 3.0,
+   "cls": 0.1,
+   "err": 0,
+   "fps_load": 17.6,
+   "fps_idle": 2.5,
+   "fps_fx": 2.6,
+   "work_load": 13.2,
+   "work_idle": 10.5,
+   "work_fx": 7.7,
+   "dpc": 41.0,
+   "fx": "canvas#hubGl",
+   "top": [
+    [
+     163,
+     "jarvis/three.module.min.js"
+    ],
+    [
+     43,
+     "nq/dataroom.json"
+    ],
+    [
+     15,
+     "nq/hubs/crawler.json"
+    ],
+    [
+     13,
+     "renaissance/hubs/hubs.js"
+    ],
+    [
+     13,
+     "renaissance/hubs/hubs.js"
+    ]
+   ],
+   "text": 523,
+   "errors": [],
+   "at": "/renaissance/hubs/liquidity.html",
+   "lt_at": 1234,
+   "cpu_use": 1362,
+   "cpu_lt_max": 268,
+   "cpu_fps_idle": 17.3,
+   "cpu_fps_fx": 17.4,
+   "cpu_work_idle": 3.9,
+   "cpu_work_fx": 4.1,
+   "use_soft": 11341
+  },
+  {
+   "page": "renaissance/hubs/gamma.html",
+   "fcp": 308,
+   "lcp": 1796,
+   "use": 1464,
+   "kb": 263,
+   "js_kb": 223,
+   "req": 27,
+   "lt_max": 884,
+   "lt_n": 27,
+   "gl": 1,
+   "mpx": 3.0,
+   "cls": 0.0,
+   "err": 0,
+   "fps_load": 9.2,
+   "fps_idle": 2.1,
+   "fps_fx": 2.1,
+   "work_load": 13.2,
+   "work_idle": 9.0,
+   "work_fx": 6.3,
+   "dpc": 18.0,
+   "fx": "canvas#hubGl",
+   "top": [
+    [
+     163,
+     "jarvis/three.module.min.js"
+    ],
+    [
+     15,
+     "nq/hubs/crawler.json"
+    ],
+    [
+     13,
+     "renaissance/hubs/hubs.js"
+    ],
+    [
+     7,
+     "renaissance/feel.js"
+    ],
+    [
+     6,
+     "olympus/perf.js"
+    ]
+   ],
+   "text": 352,
+   "errors": [],
+   "at": "/renaissance/hubs/gamma.html",
+   "lt_at": 904,
+   "cpu_use": 1464,
+   "cpu_lt_max": 297,
+   "cpu_fps_idle": 12.6,
+   "cpu_fps_fx": 12.6,
+   "cpu_work_idle": 3.7,
+   "cpu_work_fx": 3.6,
+   "use_soft": 13812
+  },
+  {
+   "page": "renaissance/hubs/twins.html",
+   "fcp": 328,
+   "lcp": 1792,
+   "use": 1524,
+   "kb": 267,
+   "js_kb": 224,
+   "req": 29,
+   "lt_max": 846,
+   "lt_n": 31,
+   "gl": 1,
+   "mpx": 3.0,
+   "cls": 0.0,
+   "err": 0,
+   "fps_load": 10.2,
+   "fps_idle": 2.7,
+   "fps_fx": 2.8,
+   "work_load": 12.6,
+   "work_idle": 10.3,
+   "work_fx": 8.0,
+   "dpc": 29.0,
+   "fx": "canvas#hubGl",
+   "top": [
+    [
+     163,
+     "jarvis/three.module.min.js"
+    ],
+    [
+     15,
+     "nq/hubs/crawler.json"
+    ],
+    [
+     13,
+     "renaissance/hubs/hubs.js"
+    ],
+    [
+     8,
+     "renaissance/hubs/s_twins.js"
+    ],
+    [
+     7,
+     "renaissance/feel.js"
+    ]
+   ],
+   "text": 341,
+   "errors": [],
+   "at": "/renaissance/hubs/twins.html",
+   "lt_at": 936,
+   "cpu_use": 1524,
+   "cpu_lt_max": 322,
+   "cpu_fps_idle": 11.5,
+   "cpu_fps_fx": 11.8,
+   "cpu_work_idle": 6.1,
+   "cpu_work_fx": 5.0,
+   "use_soft": 12599
+  },
+  {
+   "page": "renaissance/hubs/scout.html",
+   "fcp": 344,
+   "lcp": 1068,
+   "use": 1786,
+   "kb": 144,
+   "js_kb": 76,
+   "req": 22,
+   "lt_max": 213,
+   "lt_n": 94,
+   "gl": 0,
+   "mpx": 3.0,
+   "cls": 0.0,
+   "err": 0,
+   "fps_load": 13.7,
+   "fps_idle": 16.2,
+   "fps_fx": 13.4,
+   "work_load": 13.6,
+   "work_idle": 7.6,
+   "work_fx": 41.8,
+   "dpc": 0.0,
+   "fx": "canvas#crawl",
+   "top": [
+    [
+     38,
+     "renaissance/hubs/s_scout.js"
+    ],
+    [
+     15,
+     "nq/hubs/crawler.json"
+    ],
+    [
+     15,
+     "nq/hubs/crawler.json"
+    ],
+    [
+     9,
+     "renaissance/hubs/crawler.css"
+    ],
+    [
+     7,
+     "renaissance/feel.js"
+    ]
+   ],
+   "text": 224,
+   "errors": [],
+   "at": "/renaissance/hubs/scout.html",
+   "lt_at": 537
+  },
+  {
+   "page": "renaissance/hubs/earnings.html",
+   "fcp": 336,
+   "lcp": 1888,
+   "use": 1933,
+   "kb": 274,
+   "js_kb": 225,
+   "req": 28,
+   "lt_max": 919,
+   "lt_n": 30,
+   "gl": 1,
+   "mpx": 3.0,
+   "cls": 0.0,
+   "err": 0,
+   "fps_load": 9.8,
+   "fps_idle": 2.7,
+   "fps_fx": 2.7,
+   "work_load": 19.0,
+   "work_idle": 14.8,
+   "work_fx": 9.0,
+   "dpc": 33.0,
+   "fx": "canvas#hubGl",
+   "top": [
+    [
+     163,
+     "jarvis/three.module.min.js"
+    ],
+    [
+     15,
+     "nq/hubs/crawler.json"
+    ],
+    [
+     13,
+     "renaissance/hubs/hubs.js"
+    ],
+    [
+     8,
+     "renaissance/hubs/s_earnings.js"
+    ],
+    [
+     7,
+     "renaissance/feel.js"
+    ]
+   ],
+   "text": 381,
+   "errors": [],
+   "at": "/renaissance/hubs/earnings.html",
+   "lt_at": 958,
+   "cpu_use": 1933,
+   "cpu_lt_max": 289,
+   "cpu_fps_idle": 11.3,
+   "cpu_fps_fx": 10.9,
+   "cpu_work_idle": 6.7,
+   "cpu_work_fx": 6.8,
+   "use_soft": 12474
+  },
+  {
+   "page": "renaissance/hubs/rates.html",
+   "fcp": 324,
+   "lcp": 1916,
+   "use": 1447,
+   "kb": 277,
+   "js_kb": 223,
+   "req": 27,
+   "lt_max": 918,
+   "lt_n": 28,
+   "gl": 1,
+   "mpx": 3.0,
+   "cls": 0.0,
+   "err": 0,
+   "fps_load": 11.7,
+   "fps_idle": 2.7,
+   "fps_fx": 2.6,
+   "work_load": 13.7,
+   "work_idle": 10.7,
+   "work_fx": 7.0,
+   "dpc": 69.0,
+   "fx": "canvas#hubGl",
+   "top": [
+    [
+     163,
+     "jarvis/three.module.min.js"
+    ],
+    [
+     15,
+     "nq/hubs/crawler.json"
+    ],
+    [
+     13,
+     "renaissance/hubs/hubs.js"
+    ],
+    [
+     10,
+     "nq/hubs/rates.json"
+    ],
+    [
+     10,
+     "nq/hubs/rates.json"
+    ]
+   ],
+   "text": 348,
+   "errors": [],
+   "at": "/renaissance/hubs/rates.html",
+   "lt_at": 987,
+   "cpu_use": 1447,
+   "cpu_lt_max": 299,
+   "cpu_fps_idle": 12.3,
+   "cpu_fps_fx": 12.3,
+   "cpu_work_idle": 5.5,
+   "cpu_work_fx": 5.2,
+   "use_soft": 11876
+  },
+  {
+   "page": "renaissance/graph.html",
+   "fcp": 292,
+   "lcp": 292,
+   "use": 1514,
+   "kb": 318,
+   "js_kb": 188,
+   "req": 13,
+   "lt_max": 1080,
+   "lt_n": 28,
+   "gl": 2,
+   "mpx": 5.9,
+   "cls": 0,
+   "err": 0,
+   "fps_load": 4.5,
+   "fps_idle": 2.4,
+   "fps_fx": 2.4,
+   "work_load": 18.6,
+   "work_idle": 7.9,
+   "work_fx": 7.3,
+   "dpc": 9.0,
+   "fx": "canvas#kgGL",
+   "top": [
+    [
+     163,
+     "jarvis/three.module.min.js"
+    ],
+    [
+     62,
+     "renaissance/kgraph.json"
+    ],
+    [
+     24,
+     "renaissance/assets/emblem-base.webp"
+    ],
+    [
+     20,
+     "renaissance/graph.js"
+    ],
+    [
+     14,
+     "renaissance/assets/emblem-r1.webp"
+    ]
+   ],
+   "text": 94,
+   "errors": [],
+   "at": "/renaissance/graph.html",
+   "lt_at": 1030,
+   "cpu_use": 1514,
+   "cpu_lt_max": 507,
+   "cpu_fps_idle": 18.2,
+   "cpu_fps_fx": 15.5,
+   "cpu_work_idle": 3.7,
+   "cpu_work_fx": 5.1,
+   "use_soft": 13411
+  },
+  {
+   "page": "renaissance/brainview.html",
+   "fcp": 300,
+   "lcp": 2048,
+   "use": 1452,
+   "kb": 265,
+   "js_kb": 198,
+   "req": 15,
+   "lt_max": 767,
+   "lt_n": 53,
+   "gl": 1,
+   "mpx": 1.8,
+   "cls": 0.0,
+   "err": 0,
+   "fps_load": 6.3,
+   "fps_idle": 7.9,
+   "fps_fx": 12.0,
+   "work_load": 24.9,
+   "work_idle": 13.1,
+   "work_fx": 10.3,
+   "dpc": 17.0,
+   "fx": "canvas#bvGL",
+   "top": [
+    [
+     163,
+     "jarvis/three.module.min.js"
+    ],
+    [
+     62,
+     "renaissance/kgraph.json"
+    ],
+    [
+     22,
+     "renaissance/brainview.js"
+    ],
+    [
+     3,
+     "renaissance/once.js"
+    ],
+    [
+     3,
+     "renaissance/brainview.css"
+    ]
+   ],
+   "text": 350,
+   "errors": [],
+   "at": "/renaissance/brainview.html",
+   "lt_at": 522,
+   "cpu_use": 1452,
+   "cpu_lt_max": 732,
+   "cpu_fps_idle": 29.3,
+   "cpu_fps_fx": 30.3,
+   "cpu_work_idle": 5.6,
+   "cpu_work_fx": 5.8,
+   "use_soft": 7711
+  },
+  {
+   "page": "renaissance/more.html",
+   "fcp": 340,
+   "lcp": 392,
+   "use": 546,
+   "kb": 635,
+   "js_kb": 382,
+   "req": 92,
+   "lt_max": 97,
+   "lt_n": 3,
+   "gl": 1,
+   "mpx": 0.3,
+   "cls": 0.0,
+   "err": 0,
+   "fps_load": 42.4,
+   "fps_idle": 60.0,
+   "fps_fx": 56.8,
+   "work_load": 2.9,
+   "work_idle": 0.3,
+   "work_fx": 0.5,
+   "dpc": 0.5,
+   "fx": "canvas",
+   "top": [
+    [
+     65,
+     "jarvis/brain.js"
+    ],
+    [
+     30,
+     "renaissance/plancore.js"
+    ],
+    [
+     30,
+     "jarvis/connect.js"
+    ],
+    [
+     24,
+     "renaissance/assets/emblem-base.webp"
+    ],
+    [
+     23,
+     "jarvis/answers.js"
+    ]
+   ],
+   "text": 1356,
+   "errors": [],
+   "at": "/renaissance/more.html",
+   "fps_scroll": 56.6,
+   "work_scroll": 0.4,
+   "lt_at": 628,
+   "cpu_use": 546,
+   "cpu_lt_max": 65,
+   "cpu_fps_idle": 60.0,
+   "cpu_fps_scroll": 60.0,
+   "cpu_fps_fx": 60.0,
+   "cpu_work_idle": 0.2,
+   "cpu_work_scroll": 0.4,
+   "cpu_work_fx": 0.3,
+   "use_soft": 611
+  },
+  {
+   "page": "renaissance/night.html",
+   "fcp": 236,
+   "lcp": 484,
+   "use": 321,
+   "kb": 86,
+   "js_kb": 46,
+   "req": 18,
+   "lt_max": 0,
+   "lt_n": 0,
+   "gl": 0,
+   "mpx": 0,
+   "cls": 0,
+   "err": 0,
+   "fps_load": 58.0,
+   "fps_idle": 60.0,
+   "fps_fx": 60.0,
+   "work_load": 1.1,
+   "work_idle": 0.1,
+   "work_fx": 0.2,
+   "dpc": 0.0,
+   "fx": "page",
+   "top": [
+    [
+     21,
+     "business/decisions.json"
+    ],
+    [
+     14,
+     "renaissance/botlight.js"
+    ],
+    [
+     12,
+     "jarvis/now.js"
+    ],
+    [
+     7,
+     "renaissance/feel.js"
+    ],
+    [
+     5,
+     "renaissance/theme.js"
+    ]
+   ],
+   "text": 1794,
+   "errors": [],
+   "at": "/renaissance/night.html",
+   "fps_scroll": 60.0,
+   "work_scroll": 0.1,
+   "lt_at": null
+  },
+  {
+   "page": "settings/",
+   "fcp": 556,
+   "lcp": 992,
+   "use": 739,
+   "kb": 279,
+   "js_kb": 223,
+   "req": 38,
+   "lt_max": 114,
+   "lt_n": 7,
+   "gl": 0,
+   "mpx": 0.3,
+   "cls": 0,
+   "err": 0,
+   "fps_load": 52.0,
+   "fps_idle": 60.0,
+   "fps_fx": 57.0,
+   "work_load": 4.8,
+   "work_idle": 1.7,
+   "work_fx": 3.6,
+   "dpc": 0.0,
+   "fx": "canvas#fxCanvas",
+   "top": [
+    [
+     32,
+     "olympus/sfx.js"
+    ],
+    [
+     24,
+     "olympus/motion3d.js"
+    ],
+    [
+     17,
+     "olympus/olympus.js"
+    ],
+    [
+     16,
+     "olympus/themes.js"
+    ],
+    [
+     14,
+     "olympus/warp.js"
+    ]
+   ],
+   "text": 3188,
+   "errors": [],
+   "at": "/settings/",
+   "fps_scroll": 58.6,
+   "work_scroll": 1.8,
+   "lt_at": 426
+  },
+  {
+   "page": "widget/",
+   "fcp": 392,
+   "lcp": 392,
+   "use": 392,
+   "kb": 66,
+   "js_kb": 52,
+   "req": 11,
+   "lt_max": 0,
+   "lt_n": 0,
+   "gl": 0,
+   "mpx": 0,
+   "cls": 0,
+   "err": 0,
+   "fps_load": 60.0,
+   "fps_idle": 60.0,
+   "fps_fx": 60.0,
+   "work_load": 0.8,
+   "work_idle": 0.5,
+   "work_fx": 1.1,
+   "dpc": 0.0,
+   "fx": "page",
+   "top": [
+    [
+     14,
+     "olympus/gate-nav.js"
+    ],
+    [
+     12,
+     "widget/olympus-widget.js"
+    ],
+    [
+     9,
+     "olympus/btn3d.js"
+    ],
+    [
+     7,
+     "renaissance/feel.js"
+    ],
+    [
+     5,
+     "renaissance/theme.js"
+    ]
+   ],
+   "text": 832,
+   "errors": [],
+   "at": "/widget/",
+   "fps_scroll": 60.0,
+   "work_scroll": 0.4,
+   "lt_at": null
+  },
+  {
+   "page": "renaissance/today.html",
+   "fcp": 452,
+   "lcp": 484,
+   "use": 684,
+   "kb": 408,
+   "js_kb": 142,
+   "req": 59,
+   "lt_max": 117,
+   "lt_n": 2,
+   "gl": 0,
+   "mpx": 0,
+   "cls": 0.0,
+   "err": 0,
+   "fps_load": 52.1,
+   "fps_idle": 60.0,
+   "fps_fx": 60.0,
+   "work_load": 3.0,
+   "work_idle": 1.0,
+   "work_fx": 0.9,
+   "dpc": 0.0,
+   "fx": "page",
+   "top": [
+    [
+     95,
+     "renaissance/assets/olympus-peak-wide.jpg"
+    ],
+    [
+     24,
+     "renaissance/assets/emblem-base.webp"
+    ],
+    [
+     23,
+     "research/hub.json"
+    ],
+    [
+     21,
+     "business/decisions.json"
+    ],
+    [
+     19,
+     "pc_feed.js"
+    ]
+   ],
+   "text": 3750,
+   "errors": [],
+   "at": "/renaissance/today.html",
+   "fps_scroll": 60.0,
+   "work_scroll": 0.8,
+   "lt_at": 302
+  },
+  {
+   "page": "renaissance/planner.html",
+   "fcp": 324,
+   "lcp": 368,
+   "use": 779,
+   "kb": 344,
+   "js_kb": 254,
+   "req": 57,
+   "lt_max": 142,
+   "lt_n": 2,
+   "gl": 0,
+   "mpx": 0,
+   "cls": 0,
+   "err": 0,
+   "fps_load": 51.9,
+   "fps_idle": 60.0,
+   "fps_fx": 60.0,
+   "work_load": 2.8,
+   "work_idle": 0.1,
+   "work_fx": 0.3,
+   "dpc": 0.0,
+   "fx": "page",
+   "top": [
+    [
+     30,
+     "renaissance/plancore.js"
+    ],
+    [
+     21,
+     "business/decisions.json"
+    ],
+    [
+     19,
+     "pc_feed.js"
+    ],
+    [
+     17,
+     "renaissance/wc.css"
+    ],
+    [
+     15,
+     "renaissance/planui.js"
+    ]
+   ],
+   "text": 828,
+   "errors": [],
+   "at": "/renaissance/planner.html",
+   "fps_scroll": 60.0,
+   "work_scroll": 0.6,
+   "lt_at": 602
+  },
+  {
+   "page": "renaissance/money.html",
+   "fcp": 356,
+   "lcp": 748,
+   "use": 564,
+   "kb": 182,
+   "js_kb": 76,
+   "req": 36,
+   "lt_max": 80,
+   "lt_n": 2,
+   "gl": 0,
+   "mpx": 0.6,
+   "cls": 0,
+   "err": 0,
+   "fps_load": 53.4,
+   "fps_idle": 60.0,
+   "fps_fx": 60.0,
+   "work_load": 3.2,
+   "work_idle": 0.1,
+   "work_fx": 0.2,
+   "dpc": 0.0,
+   "fx": "canvas",
+   "top": [
+    [
+     24,
+     "renaissance/assets/emblem-base.webp"
+    ],
+    [
+     14,
+     "renaissance/botlight.js"
+    ],
+    [
+     14,
+     "renaissance/assets/emblem-r1.webp"
+    ],
+    [
+     11,
+     "renaissance/assets/emblem-r0.webp"
+    ],
+    [
+     10,
+     "renaissance/assets/emblem-core.webp"
+    ]
+   ],
+   "text": 1406,
+   "errors": [],
+   "at": "/renaissance/money.html",
+   "fps_scroll": 60.0,
+   "work_scroll": 0.5,
+   "lt_at": 453
+  },
+  {
+   "page": "renaissance/portfolio.html",
+   "fcp": 260,
+   "lcp": 388,
+   "use": 293,
+   "kb": 63,
+   "js_kb": 35,
+   "req": 17,
+   "lt_max": 0,
+   "lt_n": 0,
+   "gl": 0,
+   "mpx": 0,
+   "cls": 0,
+   "err": 0,
+   "fps_load": 60.0,
+   "fps_idle": 60.0,
+   "fps_fx": 60.0,
+   "work_load": 0.7,
+   "work_idle": 0.1,
+   "work_fx": 0.2,
+   "dpc": 0.0,
+   "fx": "page",
+   "top": [
+    [
+     7,
+     "renaissance/feel.js"
+    ],
+    [
+     6,
+     "renaissance/payroad.js"
+    ],
+    [
+     5,
+     "renaissance/theme.js"
+    ],
+    [
+     5,
+     "renaissance/portfolio.js"
+    ],
+    [
+     5,
+     "renaissance/chrome.js"
+    ]
+   ],
+   "text": 2263,
+   "errors": [],
+   "at": "/renaissance/portfolio.html",
+   "fps_scroll": 60.0,
+   "work_scroll": 0.1,
+   "lt_at": null
+  },
+  {
+   "page": "nq/payouts.html",
+   "fcp": 380,
+   "lcp": 380,
+   "use": 446,
+   "kb": 145,
+   "js_kb": 114,
+   "req": 30,
+   "lt_max": 53,
+   "lt_n": 1,
+   "gl": 0,
+   "mpx": 0,
+   "cls": 0,
+   "err": 0,
+   "fps_load": 59.0,
+   "fps_idle": 60.0,
+   "fps_fx": 60.0,
+   "work_load": 0.7,
+   "work_idle": 0.2,
+   "work_fx": 0.8,
+   "dpc": 0.0,
+   "fx": "page",
+   "top": [
+    [
+     20,
+     "renaissance/hqcore.js"
+    ],
+    [
+     19,
+     "pc_feed.js"
+    ],
+    [
+     14,
+     "olympus/gate-nav.js"
+    ],
+    [
+     9,
+     "olympus/btn3d.js"
+    ],
+    [
+     7,
+     "renaissance/feel.js"
+    ]
+   ],
+   "text": 1295,
+   "errors": [],
+   "at": "/nq/payouts.html",
+   "fps_scroll": 60.0,
+   "work_scroll": 0.1,
+   "lt_at": 382
+  },
+  {
+   "page": "business/plan.html",
+   "fcp": 416,
+   "lcp": 1068,
+   "use": 529,
+   "kb": 210,
+   "js_kb": 103,
+   "req": 33,
+   "lt_max": 100,
+   "lt_n": 2,
+   "gl": 0,
+   "mpx": 0.6,
+   "cls": 0,
+   "err": 0,
+   "fps_load": 49.5,
+   "fps_idle": 60.0,
+   "fps_fx": 60.0,
+   "work_load": 4.2,
+   "work_idle": 0.5,
+   "work_fx": 0.7,
+   "dpc": 0.0,
+   "fx": "canvas",
+   "top": [
+    [
+     21,
+     "business/decisions.json"
+    ],
+    [
+     21,
+     "business/decisions.json"
+    ],
+    [
+     16,
+     "olympus/themes.js"
+    ],
+    [
+     14,
+     "olympus/warp.js"
+    ],
+    [
+     14,
+     "olympus/gate-nav.js"
+    ]
+   ],
+   "text": 1589,
+   "errors": [],
+   "at": "/business/plan.html",
+   "fps_scroll": 60.0,
+   "work_scroll": 0.2,
+   "lt_at": 741
+  },
+  {
+   "page": "ledger/",
+   "fcp": 504,
+   "lcp": 1256,
+   "use": 1502,
+   "kb": 563,
+   "js_kb": 481,
+   "req": 69,
+   "lt_max": 542,
+   "lt_n": 5,
+   "gl": 1,
+   "mpx": 0.7,
+   "cls": 0.0,
+   "err": 0,
+   "fps_load": 23.2,
+   "fps_idle": 31.3,
+   "fps_fx": 27.9,
+   "work_load": 14.6,
+   "work_idle": 3.7,
+   "work_fx": 5.4,
+   "dpc": 17.6,
+   "fx": "canvas#vault",
+   "top": [
+    [
+     163,
+     "jarvis/three.module.min.js"
+    ],
+    [
+     32,
+     "olympus/sfx.js"
+    ],
+    [
+     19,
+     "pc_feed.js"
+    ],
+    [
+     18,
+     "trading/trades.json"
+    ],
+    [
+     18,
+     "olympus/render.js"
+    ]
+   ],
+   "text": 1513,
+   "errors": [],
+   "at": "/ledger/",
+   "fps_scroll": 52.0,
+   "work_scroll": 1.9,
+   "lt_at": 1556,
+   "cpu_use": 1502,
+   "cpu_lt_max": 178,
+   "cpu_fps_idle": 60.0,
+   "cpu_fps_scroll": 60.0,
+   "cpu_fps_fx": 59.4,
+   "cpu_work_idle": 1.9,
+   "cpu_work_scroll": 1.9,
+   "cpu_work_fx": 3.6,
+   "use_soft": 2098
+  },
+  {
+   "page": "business/taxes.html",
+   "fcp": 416,
+   "lcp": 800,
+   "use": 514,
+   "kb": 146,
+   "js_kb": 94,
+   "req": 23,
+   "lt_max": 70,
+   "lt_n": 2,
+   "gl": 0,
+   "mpx": 0,
+   "cls": 0,
+   "err": 0,
+   "fps_load": 58.5,
+   "fps_idle": 60.0,
+   "fps_fx": 60.0,
+   "work_load": 1.6,
+   "work_idle": 0.4,
+   "work_fx": 1.2,
+   "dpc": 0.0,
+   "fx": "page",
+   "top": [
+    [
+     16,
+     "olympus/themes.js"
+    ],
+    [
+     14,
+     "olympus/warp.js"
+    ],
+    [
+     14,
+     "olympus/gate-nav.js"
+    ],
+    [
+     12,
+     "olympus/agora.css"
+    ],
+    [
+     9,
+     "olympus/btn3d.js"
+    ]
+   ],
+   "text": 1223,
+   "errors": [],
+   "at": "/business/taxes.html",
+   "fps_scroll": 60.0,
+   "work_scroll": 0.2,
+   "lt_at": 468
+  },
+  {
+   "page": "renaissance/agency.html",
+   "fcp": 272,
+   "lcp": 272,
+   "use": 377,
+   "kb": 216,
+   "js_kb": 50,
+   "req": 27,
+   "lt_max": 53,
+   "lt_n": 1,
+   "gl": 0,
+   "mpx": 0,
+   "cls": 0,
+   "err": 0,
+   "fps_load": 58.0,
+   "fps_idle": 60.0,
+   "fps_fx": 60.0,
+   "work_load": 0.9,
+   "work_idle": 0.1,
+   "work_fx": 0.2,
+   "dpc": 0.0,
+   "fx": "page",
+   "top": [
+    [
+     52,
+     "agency/demos/roofer/thumb.jpg"
+    ],
+    [
+     41,
+     "agency/demos/restaurant/thumb.jpg"
+    ],
+    [
+     38,
+     "agency/demos/detailer/thumb.jpg"
+    ],
+    [
+     14,
+     "renaissance/botlight.js"
+    ],
+    [
+     7,
+     "renaissance/feel.js"
+    ]
+   ],
+   "text": 3084,
+   "errors": [],
+   "at": "/renaissance/agency.html",
+   "fps_scroll": 59.5,
+   "work_scroll": 0.6,
+   "lt_at": 428
+  },
+  {
+   "page": "agency/",
+   "fcp": 592,
+   "lcp": 1000,
+   "use": 1672,
+   "kb": 399,
+   "js_kb": 342,
+   "req": 34,
+   "lt_max": 316,
+   "lt_n": 3,
+   "gl": 1,
+   "mpx": 0.3,
+   "cls": 0,
+   "err": 0,
+   "fps_load": 43.1,
+   "fps_idle": 60.0,
+   "fps_fx": 58.1,
+   "work_load": 3.8,
+   "work_idle": 0.2,
+   "work_fx": 1.8,
+   "dpc": 0.0,
+   "fx": "page",
+   "top": [
+    [
+     163,
+     "jarvis/three.module.min.js"
+    ],
+    [
+     32,
+     "olympus/sfx.js"
+    ],
+    [
+     17,
+     "olympus/olympus.js"
+    ],
+    [
+     16,
+     "olympus/themes.js"
+    ],
+    [
+     14,
+     "olympus/warp.js"
+    ]
+   ],
+   "text": 4347,
+   "errors": [],
+   "at": "/agency/",
+   "fps_scroll": 41.7,
+   "work_scroll": 2.1,
+   "lt_at": 1400,
+   "cpu_use": 1672,
+   "cpu_lt_max": 198,
+   "cpu_fps_idle": 60.0,
+   "cpu_fps_scroll": 58.1,
+   "cpu_fps_fx": 58.8,
+   "cpu_work_idle": 0.1,
+   "cpu_work_scroll": 1.9,
+   "cpu_work_fx": 1.7,
+   "use_soft": 1716
+  },
+  {
+   "page": "agency/demos/",
+   "fcp": 284,
+   "lcp": 304,
+   "use": 284,
+   "kb": 152,
+   "js_kb": 12,
+   "req": 7,
+   "lt_max": 57,
+   "lt_n": 1,
+   "gl": 0,
+   "mpx": 0,
+   "cls": 0,
+   "err": 0,
+   "fps_load": 60.0,
+   "fps_idle": 60.0,
+   "fps_fx": 60.0,
+   "work_load": 0.1,
+   "work_idle": 0.1,
+   "work_fx": 0.2,
+   "dpc": 0.0,
+   "fx": "page",
+   "top": [
+    [
+     52,
+     "agency/demos/roofer/thumb.jpg"
+    ],
+    [
+     41,
+     "agency/demos/restaurant/thumb.jpg"
+    ],
+    [
+     38,
+     "agency/demos/detailer/thumb.jpg"
+    ],
+    [
+     7,
+     "renaissance/feel.js"
+    ],
+    [
+     5,
+     "renaissance/theme.js"
+    ]
+   ],
+   "text": 2651,
+   "errors": [],
+   "at": "/agency/demos/",
+   "fps_scroll": 60.0,
+   "work_scroll": 0.1,
+   "lt_at": 217
+  },
+  {
+   "page": "agency/factory/",
+   "fcp": 268,
+   "lcp": 268,
+   "use": 268,
+   "kb": 255,
+   "js_kb": 12,
+   "req": 7,
+   "lt_max": 64,
+   "lt_n": 1,
+   "gl": 0,
+   "mpx": 0,
+   "cls": 0,
+   "err": 4,
+   "fps_load": 55.5,
+   "fps_idle": 60.0,
+   "fps_fx": 60.0,
+   "work_load": 0.5,
+   "work_idle": 0.2,
+   "work_fx": 0.2,
+   "dpc": 0.0,
+   "fx": "iframe",
+   "top": [
+    [
+     239,
+     "agency/factory/sites.json"
+    ],
+    [
+     7,
+     "renaissance/feel.js"
+    ],
+    [
+     5,
+     "renaissance/theme.js"
+    ],
+    [
+     0,
+     "favicon.ico"
+    ],
+    [
+     0,
+     "agency/f/22vzyrf2/"
+    ]
+   ],
+   "text": 2470,
+   "errors": [
+    "Failed to read the 'serviceWorker' property from 'Navigator': Service worker is disabled because the context is sandboxed and lacks the 'all",
+    "Failed to read the 'serviceWorker' property from 'Navigator': Service worker is disabled because the context is sandboxed and lacks the 'all",
+    "Failed to read the 'serviceWorker' property from 'Navigator': Service worker is disabled because the context is sandboxed and lacks the 'all"
+   ],
+   "at": "/agency/factory/",
+   "fps_scroll": 58.6,
+   "work_scroll": 0.3,
+   "lt_at": 490
+  },
+  {
+   "page": "agency/audit/",
+   "fcp": 196,
+   "lcp": 196,
+   "use": 196,
+   "kb": 2,
+   "js_kb": 0,
+   "req": 2,
+   "lt_max": 0,
+   "lt_n": 0,
+   "gl": 0,
+   "mpx": 0,
+   "cls": 0,
+   "err": 0,
+   "fps_load": 60.0,
+   "fps_idle": 60.0,
+   "fps_fx": 60.0,
+   "work_load": 0.2,
+   "work_idle": 0.1,
+   "work_fx": 0.2,
+   "dpc": 0.0,
+   "fx": "page",
+   "top": [
+    [
+     0,
+     "favicon.ico"
+    ]
+   ],
+   "text": 394,
+   "errors": [],
+   "at": "/agency/audit/",
+   "lt_at": null
+  },
+  {
+   "page": "agency/call.html",
+   "fcp": 592,
+   "lcp": 1340,
+   "use": 687,
+   "kb": 228,
+   "js_kb": 169,
+   "req": 28,
+   "lt_max": 90,
+   "lt_n": 4,
+   "gl": 0,
+   "mpx": 0,
+   "cls": 0,
+   "err": 0,
+   "fps_load": 57.0,
+   "fps_idle": 60.0,
+   "fps_fx": 57.6,
+   "work_load": 1.2,
+   "work_idle": 0.1,
+   "work_fx": 2.1,
+   "dpc": 0.0,
+   "fx": "svg#funnel",
+   "top": [
+    [
+     32,
+     "olympus/sfx.js"
+    ],
+    [
+     17,
+     "olympus/olympus.js"
+    ],
+    [
+     16,
+     "olympus/themes.js"
+    ],
+    [
+     15,
+     "agency/callcore.js"
+    ],
+    [
+     14,
+     "olympus/gate-nav.js"
+    ]
+   ],
+   "text": 3747,
+   "errors": [],
+   "at": "/agency/call.html",
+   "fps_scroll": 59.5,
+   "work_scroll": 0.2,
+   "lt_at": 494
+  },
+  {
+   "page": "agency/expert/",
+   "fcp": 452,
+   "lcp": 452,
+   "use": 477,
+   "kb": 119,
+   "js_kb": 77,
+   "req": 18,
+   "lt_max": 55,
+   "lt_n": 3,
+   "gl": 0,
+   "mpx": 0,
+   "cls": 0,
+   "err": 0,
+   "fps_load": 60.0,
+   "fps_idle": 60.0,
+   "fps_fx": 60.0,
+   "work_load": 0.4,
+   "work_idle": 0.1,
+   "work_fx": 0.1,
+   "dpc": 0.0,
+   "fx": "page",
+   "top": [
+    [
+     16,
+     "olympus/themes.js"
+    ],
+    [
+     14,
+     "olympus/warp.js"
+    ],
+    [
+     14,
+     "olympus/gate-nav.js"
+    ],
+    [
+     12,
+     "olympus/agora.css"
+    ],
+    [
+     9,
+     "agency/expert/playbook.json"
+    ]
+   ],
+   "text": 4468,
+   "errors": [],
+   "at": "/agency/expert/",
+   "fps_scroll": 60.0,
+   "work_scroll": 0.1,
+   "lt_at": 437
+  },
+  {
+   "page": "renaissance/personal.html",
+   "fcp": 284,
+   "lcp": 308,
+   "use": 447,
+   "kb": 152,
+   "js_kb": 58,
+   "req": 23,
+   "lt_max": 54,
+   "lt_n": 1,
+   "gl": 0,
+   "mpx": 0,
+   "cls": 0,
+   "err": 0,
+   "fps_load": 57.5,
+   "fps_idle": 60.0,
+   "fps_fx": 60.0,
+   "work_load": 1.3,
+   "work_idle": 0.1,
+   "work_fx": 0.1,
+   "dpc": 0.0,
+   "fx": "page",
+   "top": [
+    [
+     24,
+     "renaissance/assets/emblem-base.webp"
+    ],
+    [
+     19,
+     "renaissance/personal.js"
+    ],
+    [
+     14,
+     "renaissance/assets/emblem-r1.webp"
+    ],
+    [
+     11,
+     "renaissance/assets/emblem-r0.webp"
+    ],
+    [
+     10,
+     "renaissance/assets/emblem-core.webp"
+    ]
+   ],
+   "text": 1237,
+   "errors": [],
+   "at": "/renaissance/personal.html",
+   "fps_scroll": 59.5,
+   "work_scroll": 0.1,
+   "lt_at": 377
+  }
+ ],
+ "before": [
+  {
+   "page": "renaissance/home.html",
+   "fcp": 496,
+   "lcp": 556,
+   "use": 907,
+   "kb": 236,
+   "js_kb": 108,
+   "req": 48,
+   "lt_max": 203,
+   "lt_n": 3,
+   "gl": 0,
+   "mpx": 0,
+   "cls": 0.0,
+   "err": 0,
+   "fps_load": 44.9,
+   "fps_idle": 60.0,
+   "fps_fx": 60.0,
+   "work_load": 4.8,
+   "work_idle": 1.2,
+   "work_fx": 1.2,
+   "dpc": 0.0,
+   "fx": "page",
+   "top": [
+    [
+     24,
+     "renaissance/assets/emblem-base.webp"
+    ],
+    [
+     21,
+     "business/decisions.json"
+    ],
+    [
+     19,
+     "pc_feed.js"
+    ],
+    [
+     14,
+     "renaissance/ren-live.js"
+    ],
+    [
+     14,
+     "renaissance/botlight.js"
+    ]
+   ],
+   "text": 858,
+   "errors": [],
+   "at": "/renaissance/home.html",
+   "fps_scroll": 60.0,
+   "work_scroll": 0.8,
+   "lt_at": 647
+  },
+  {
+   "page": "renaissance/trading.html",
+   "fcp": 392,
+   "lcp": 448,
+   "use": 569,
+   "kb": 276,
+   "js_kb": 108,
+   "req": 43,
+   "lt_max": 74,
+   "lt_n": 1,
+   "gl": 0,
+   "mpx": 0.0,
+   "cls": 0.0,
+   "err": 0,
+   "fps_load": 58.0,
+   "fps_idle": 60.0,
+   "fps_fx": 60.0,
+   "work_load": 1.7,
+   "work_idle": 0.1,
+   "work_fx": 0.2,
+   "dpc": 0.0,
+   "fx": "page",
+   "top": [
+    [
+     102,
+     "renaissance/assets/olympus-peak-tall.jpg"
+    ],
+    [
+     21,
+     "business/decisions.json"
+    ],
+    [
+     19,
+     "pc_feed.js"
+    ],
+    [
+     14,
+     "renaissance/ren-live.js"
+    ],
+    [
+     14,
+     "renaissance/botlight.js"
+    ]
+   ],
+   "text": 1938,
+   "errors": [],
+   "at": "/renaissance/trading.html",
+   "fps_scroll": 60.0,
+   "work_scroll": 0.4,
+   "lt_at": 286
+  },
+  {
+   "page": "renaissance/mffu.html",
+   "fcp": 260,
+   "lcp": 444,
+   "use": 306,
+   "kb": 210,
+   "js_kb": 78,
+   "req": 31,
+   "lt_max": 0,
+   "lt_n": 0,
+   "gl": 0,
+   "mpx": 0,
+   "cls": 0,
+   "err": 0,
+   "fps_load": 58.5,
+   "fps_idle": 60.0,
+   "fps_fx": 60.0,
+   "work_load": 1.0,
+   "work_idle": 0.5,
+   "work_fx": 0.5,
+   "dpc": 0.0,
+   "fx": "page",
+   "top": [
+    [
+     85,
+     "renaissance/assets/galaxy.jpg"
+    ],
+    [
+     19,
+     "pc_feed.js"
+    ],
+    [
+     18,
+     "renaissance/hqcore.js"
+    ],
+    [
+     18,
+     "trading/trades.json"
+    ],
+    [
+     14,
+     "renaissance/botlight.js"
+    ]
+   ],
+   "text": 2377,
+   "errors": [],
+   "at": "/renaissance/mffu.html",
+   "fps_scroll": 60.0,
+   "work_scroll": 0.4,
+   "lt_at": null
+  },
+  {
+   "page": "renaissance/bots.html",
+   "fcp": 340,
+   "lcp": 508,
+   "use": 370,
+   "kb": 236,
+   "js_kb": 89,
+   "req": 37,
+   "lt_max": 93,
+   "lt_n": 1,
+   "gl": 0,
+   "mpx": 0.1,
+   "cls": 0,
+   "err": 0,
+   "fps_load": 56.0,
+   "fps_idle": 60.0,
+   "fps_fx": 60.0,
+   "work_load": 1.4,
+   "work_idle": 0.4,
+   "work_fx": 0.6,
+   "dpc": 0.0,
+   "fx": "page",
+   "top": [
+    [
+     85,
+     "renaissance/assets/galaxy.jpg"
+    ],
+    [
+     19,
+     "pc_feed.js"
+    ],
+    [
+     18,
+     "renaissance/hqcore.js"
+    ],
+    [
+     18,
+     "trading/trades.json"
+    ],
+    [
+     14,
+     "renaissance/botlight.js"
+    ]
+   ],
+   "text": 2529,
+   "errors": [],
+   "at": "/renaissance/bots.html",
+   "fps_scroll": 60.0,
+   "work_scroll": 1.3,
+   "lt_at": 572
+  },
+  {
+   "page": "nq/terminal.html",
+   "fcp": 380,
+   "lcp": 612,
+   "use": 1061,
+   "kb": 129,
+   "js_kb": 88,
+   "req": 26,
+   "lt_max": 167,
+   "lt_n": 112,
+   "gl": 0,
+   "mpx": 3.6,
+   "cls": 0,
+   "err": 0,
+   "fps_load": 16.6,
+   "fps_idle": 18.6,
+   "fps_fx": 17.1,
+   "work_load": 19.5,
+   "work_idle": 12.4,
+   "work_fx": 14.0,
+   "dpc": 0.0,
+   "fx": "canvas#cMain",
+   "top": [
+    [
+     23,
+     "nq/terminal.js"
+    ],
+    [
+     19,
+     "pc_feed.js"
+    ],
+    [
+     14,
+     "olympus/gate-nav.js"
+    ],
+    [
+     12,
+     "nq/of_strip.json"
+    ],
+    [
+     9,
+     "olympus/btn3d.js"
+    ]
+   ],
+   "text": 1353,
+   "errors": [],
+   "at": "/nq/terminal.html",
+   "fps_scroll": 16.8,
+   "work_scroll": 13.3,
+   "lt_at": 894
+  },
+  {
+   "page": "nq/live.html",
+   "fcp": 272,
+   "lcp": 1108,
+   "use": 437,
+   "kb": 201,
+   "js_kb": 168,
+   "req": 35,
+   "lt_max": 83,
+   "lt_n": 2,
+   "gl": 0,
+   "mpx": 0.4,
+   "cls": 0,
+   "err": 0,
+   "fps_load": 55.5,
+   "fps_idle": 60.0,
+   "fps_fx": 59.4,
+   "work_load": 3.1,
+   "work_idle": 0.8,
+   "work_fx": 1.0,
+   "dpc": 0.0,
+   "fx": "page",
+   "top": [
+    [
+     24,
+     "nq/nqdesk.js"
+    ],
+    [
+     24,
+     "olympus/motion3d.js"
+    ],
+    [
+     19,
+     "pc_feed.js"
+    ],
+    [
+     14,
+     "olympus/gate-nav.js"
+    ],
+    [
+     13,
+     "nq/acctcore.js"
+    ]
+   ],
+   "text": 1930,
+   "errors": [],
+   "at": "/nq/live.html",
+   "fps_scroll": 60.0,
+   "work_scroll": 1.0,
+   "lt_at": 528
+  },
+  {
+   "page": "nq/",
+   "fcp": 708,
+   "lcp": 1092,
+   "use": 7351,
+   "kb": 952,
+   "js_kb": 728,
+   "req": 152,
+   "lt_max": 1290,
+   "lt_n": 47,
+   "gl": 2,
+   "mpx": 0.8,
+   "cls": 0.8,
+   "err": 0,
+   "fps_load": 5.2,
+   "fps_idle": 7.7,
+   "fps_fx": 12.7,
+   "work_load": 153.5,
+   "work_idle": 107.1,
+   "work_fx": 46.2,
+   "dpc": 21.9,
+   "fx": "canvas",
+   "top": [
+    [
+     163,
+     "jarvis/three.module.min.js"
+    ],
+    [
+     61,
+     "nq/vendor/lightweight-charts.standalone.production.js"
+    ],
+    [
+     32,
+     "olympus/sfx.js"
+    ],
+    [
+     24,
+     "nq/nqdesk.js"
+    ],
+    [
+     24,
+     "olympus/motion3d.js"
+    ]
+   ],
+   "text": 13911,
+   "errors": [],
+   "at": "/nq/",
+   "fps_scroll": 17.8,
+   "work_scroll": 28.8,
+   "lt_at": 9770,
+   "cpu_use": 7351,
+   "cpu_lt_max": 1003,
+   "cpu_fps_idle": 8.5,
+   "cpu_fps_scroll": 21.3,
+   "cpu_fps_fx": 19.0,
+   "cpu_work_idle": 93.0,
+   "cpu_work_scroll": 24.1,
+   "cpu_work_fx": 28.0,
+   "use_soft": 7696
+  },
+  {
+   "page": "renaissance/activity.html",
+   "fcp": 336,
+   "lcp": 336,
+   "use": 627,
+   "kb": 245,
+   "js_kb": 87,
+   "req": 46,
+   "lt_max": 59,
+   "lt_n": 2,
+   "gl": 0,
+   "mpx": 0,
+   "cls": 0.0,
+   "err": 0,
+   "fps_load": 53.7,
+   "fps_idle": 60.0,
+   "fps_fx": 60.0,
+   "work_load": 1.6,
+   "work_idle": 0.2,
+   "work_fx": 0.2,
+   "dpc": 0.0,
+   "fx": "page",
+   "top": [
+    [
+     24,
+     "renaissance/assets/emblem-base.webp"
+    ],
+    [
+     23,
+     "research/hub.json"
+    ],
+    [
+     21,
+     "business/decisions.json"
+    ],
+    [
+     19,
+     "pc_feed.js"
+    ],
+    [
+     18,
+     "trading/trades.json"
+    ]
+   ],
+   "text": 1432,
+   "errors": [],
+   "at": "/renaissance/activity.html",
+   "fps_scroll": 60.0,
+   "work_scroll": 0.1,
+   "lt_at": 735
+  },
+  {
+   "page": "nq/accounts.html",
+   "fcp": 296,
+   "lcp": 296,
+   "use": 533,
+   "kb": 237,
+   "js_kb": 188,
+   "req": 50,
+   "lt_max": 72,
+   "lt_n": 1,
+   "gl": 0,
+   "mpx": 0,
+   "cls": 0.1,
+   "err": 0,
+   "fps_load": 46.4,
+   "fps_idle": 60.0,
+   "fps_fx": 60.0,
+   "work_load": 8.4,
+   "work_idle": 0.8,
+   "work_fx": 0.9,
+   "dpc": 0.0,
+   "fx": "page",
+   "top": [
+    [
+     24,
+     "nq/nqdesk.js"
+    ],
+    [
+     24,
+     "olympus/motion3d.js"
+    ],
+    [
+     19,
+     "pc_feed.js"
+    ],
+    [
+     14,
+     "olympus/gate-nav.js"
+    ],
+    [
+     13,
+     "nq/acctcore.js"
+    ]
+   ],
+   "text": 6283,
+   "errors": [],
+   "at": "/nq/accounts.html",
+   "fps_scroll": 52.3,
+   "work_scroll": 1.9,
+   "lt_at": 738
+  },
+  {
+   "page": "nq/brains.html",
+   "fcp": 456,
+   "lcp": 772,
+   "use": 641,
+   "kb": 254,
+   "js_kb": 198,
+   "req": 38,
+   "lt_max": 145,
+   "lt_n": 3,
+   "gl": 0,
+   "mpx": 0.2,
+   "cls": 0,
+   "err": 0,
+   "fps_load": 55.5,
+   "fps_idle": 60.0,
+   "fps_fx": 55.9,
+   "work_load": 3.5,
+   "work_idle": 0.9,
+   "work_fx": 3.0,
+   "dpc": 0.0,
+   "fx": "page",
+   "top": [
+    [
+     32,
+     "olympus/sfx.js"
+    ],
+    [
+     24,
+     "olympus/motion3d.js"
+    ],
+    [
+     19,
+     "pc_feed.js"
+    ],
+    [
+     17,
+     "olympus/olympus.js"
+    ],
+    [
+     16,
+     "olympus/themes.js"
+    ]
+   ],
+   "text": 1640,
+   "errors": [],
+   "at": "/nq/brains.html",
+   "fps_scroll": 60.0,
+   "work_scroll": 0.7,
+   "lt_at": 5554
+  },
+  {
+   "page": "journal/",
+   "fcp": 640,
+   "lcp": 924,
+   "use": 897,
+   "kb": 257,
+   "js_kb": 182,
+   "req": 33,
+   "lt_max": 192,
+   "lt_n": 5,
+   "gl": 0,
+   "mpx": 0,
+   "cls": 0,
+   "err": 0,
+   "fps_load": 53.5,
+   "fps_idle": 60.0,
+   "fps_fx": 53.0,
+   "work_load": 3.4,
+   "work_idle": 0.6,
+   "work_fx": 4.3,
+   "dpc": 0.0,
+   "fx": "page",
+   "top": [
+    [
+     32,
+     "olympus/sfx.js"
+    ],
+    [
+     19,
+     "pc_feed.js"
+    ],
+    [
+     18,
+     "trading/trades.json"
+    ],
+    [
+     17,
+     "olympus/olympus.js"
+    ],
+    [
+     16,
+     "olympus/themes.js"
+    ]
+   ],
+   "text": 5920,
+   "errors": [],
+   "at": "/journal/",
+   "fps_scroll": 60.0,
+   "work_scroll": 0.3,
+   "lt_at": 5555
+  },
+  {
+   "page": "nq/replay.html",
+   "fcp": 668,
+   "lcp": 1096,
+   "use": 715,
+   "kb": 274,
+   "js_kb": 213,
+   "req": 46,
+   "lt_max": 234,
+   "lt_n": 7,
+   "gl": 0,
+   "mpx": 0.4,
+   "cls": 0.1,
+   "err": 0,
+   "fps_load": 38.5,
+   "fps_idle": 32.0,
+   "fps_fx": 26.2,
+   "work_load": 16.0,
+   "work_idle": 20.5,
+   "work_fx": 24.1,
+   "dpc": 0.0,
+   "fx": "page",
+   "top": [
+    [
+     32,
+     "olympus/sfx.js"
+    ],
+    [
+     19,
+     "pc_feed.js"
+    ],
+    [
+     17,
+     "olympus/olympus.js"
+    ],
+    [
+     16,
+     "olympus/themes.js"
+    ],
+    [
+     14,
+     "olympus/gate-nav.js"
+    ]
+   ],
+   "text": 1651,
+   "errors": [],
+   "at": "/nq/replay.html",
+   "fps_scroll": 25.4,
+   "work_scroll": 20.7,
+   "lt_at": 5775
+  },
+  {
+   "page": "nq/trainer.html",
+   "fcp": 248,
+   "lcp": 568,
+   "use": 280,
+   "kb": 93,
+   "js_kb": 45,
+   "req": 13,
+   "lt_max": 0,
+   "lt_n": 0,
+   "gl": 0,
+   "mpx": 1.9,
+   "cls": 0,
+   "err": 0,
+   "fps_load": 57.0,
+   "fps_idle": 60.0,
+   "fps_fx": 60.0,
+   "work_load": 1.2,
+   "work_idle": 0.4,
+   "work_fx": 0.5,
+   "dpc": 0.0,
+   "fx": "canvas#cv",
+   "top": [
+    [
+     35,
+     "nq/trainer/2026-12.json"
+    ],
+    [
+     14,
+     "olympus/gate-nav.js"
+    ],
+    [
+     9,
+     "nq/trainer.js"
+    ],
+    [
+     9,
+     "olympus/btn3d.js"
+    ],
+    [
+     5,
+     "nq/trainercore.js"
+    ]
+   ],
+   "text": 6163,
+   "errors": [],
+   "at": "/nq/trainer.html",
+   "fps_scroll": 60.0,
+   "work_scroll": 0.2,
+   "lt_at": null
+  },
+  {
+   "page": "research/foundry/",
+   "fcp": 304,
+   "lcp": 620,
+   "use": 542,
+   "kb": 141,
+   "js_kb": 32,
+   "req": 9,
+   "lt_max": 111,
+   "lt_n": 2,
+   "gl": 0,
+   "mpx": 0,
+   "cls": 0,
+   "err": 0,
+   "fps_load": 54.5,
+   "fps_idle": 60.0,
+   "fps_fx": 60.0,
+   "work_load": 1.8,
+   "work_idle": 0.6,
+   "work_fx": 0.7,
+   "dpc": 0.0,
+   "fx": "page",
+   "top": [
+    [
+     100,
+     "research/foundry/leaderboard.json"
+    ],
+    [
+     14,
+     "olympus/gate-nav.js"
+    ],
+    [
+     9,
+     "olympus/btn3d.js"
+    ],
+    [
+     5,
+     "renaissance/chrome.js"
+    ],
+    [
+     4,
+     "renaissance/theme.js"
+    ]
+   ],
+   "text": 4321,
+   "errors": [],
+   "at": "/research/foundry/",
+   "fps_scroll": 60.0,
+   "work_scroll": 0.2,
+   "lt_at": 431
+  },
+  {
+   "page": "research/litautopsy/",
+   "fcp": 412,
+   "lcp": 412,
+   "use": 425,
+   "kb": 99,
+   "js_kb": 32,
+   "req": 9,
+   "lt_max": 157,
+   "lt_n": 2,
+   "gl": 0,
+   "mpx": 0,
+   "cls": 0,
+   "err": 0,
+   "fps_load": 58.5,
+   "fps_idle": 60.0,
+   "fps_fx": 60.0,
+   "work_load": 1.6,
+   "work_idle": 0.5,
+   "work_fx": 0.6,
+   "dpc": 0.0,
+   "fx": "page",
+   "top": [
+    [
+     53,
+     "research/litautopsy/charts/streak/2026-10-26_0837.webp"
+    ],
+    [
+     14,
+     "olympus/gate-nav.js"
+    ],
+    [
+     9,
+     "olympus/btn3d.js"
+    ],
+    [
+     5,
+     "renaissance/chrome.js"
+    ],
+    [
+     4,
+     "renaissance/theme.js"
+    ]
+   ],
+   "text": 25630,
+   "errors": [],
+   "at": "/research/litautopsy/",
+   "fps_scroll": 60.0,
+   "work_scroll": 0.2,
+   "lt_at": 237
+  },
+  {
+   "page": "nq/week.html",
+   "fcp": 280,
+   "lcp": 280,
+   "use": 720,
+   "kb": 72,
+   "js_kb": 44,
+   "req": 15,
+   "lt_max": 211,
+   "lt_n": 4,
+   "gl": 0,
+   "mpx": 0,
+   "cls": 0.4,
+   "err": 0,
+   "fps_load": 45.4,
+   "fps_idle": 60.0,
+   "fps_fx": 60.0,
+   "work_load": 5.1,
+   "work_idle": 0.7,
+   "work_fx": 1.0,
+   "dpc": 0.0,
+   "fx": "page",
+   "top": [
+    [
+     14,
+     "olympus/gate-nav.js"
+    ],
+    [
+     9,
+     "olympus/btn3d.js"
+    ],
+    [
+     7,
+     "nq/week_review.json"
+    ],
+    [
+     5,
+     "nq/summit.css"
+    ],
+    [
+     5,
+     "nq/week.js"
+    ]
+   ],
+   "text": 8470,
+   "errors": [],
+   "at": "/nq/week.html",
+   "fps_scroll": 59.5,
+   "work_scroll": 0.5,
+   "lt_at": 509
+  },
+  {
+   "page": "nq/alerts.html",
+   "fcp": 340,
+   "lcp": 340,
+   "use": 401,
+   "kb": 91,
+   "js_kb": 70,
+   "req": 24,
+   "lt_max": 0,
+   "lt_n": 0,
+   "gl": 0,
+   "mpx": 0,
+   "cls": 0,
+   "err": 0,
+   "fps_load": 60.0,
+   "fps_idle": 60.0,
+   "fps_fx": 60.0,
+   "work_load": 1.5,
+   "work_idle": 0.9,
+   "work_fx": 0.9,
+   "dpc": 0.0,
+   "fx": "page",
+   "top": [
+    [
+     19,
+     "pc_feed.js"
+    ],
+    [
+     14,
+     "olympus/gate-nav.js"
+    ],
+    [
+     9,
+     "olympus/btn3d.js"
+    ],
+    [
+     6,
+     "nq/nqfeed.js"
+    ],
+    [
+     5,
+     "nq/summit.css"
+    ]
+   ],
+   "text": 571,
+   "errors": [],
+   "at": "/nq/alerts.html",
+   "lt_at": null
+  },
+  {
+   "page": "nq/pchealth.html",
+   "fcp": 280,
+   "lcp": 280,
+   "use": 318,
+   "kb": 128,
+   "js_kb": 102,
+   "req": 25,
+   "lt_max": 0,
+   "lt_n": 0,
+   "gl": 0,
+   "mpx": 0.2,
+   "cls": 0.1,
+   "err": 0,
+   "fps_load": 59.0,
+   "fps_idle": 60.0,
+   "fps_fx": 60.0,
+   "work_load": 2.4,
+   "work_idle": 1.3,
+   "work_fx": 1.4,
+   "dpc": 0.0,
+   "fx": "page",
+   "top": [
+    [
+     24,
+     "olympus/motion3d.js"
+    ],
+    [
+     19,
+     "pc_feed.js"
+    ],
+    [
+     14,
+     "olympus/gate-nav.js"
+    ],
+    [
+     9,
+     "olympus/btn3d.js"
+    ],
+    [
+     8,
+     "nq/pchealth_core.js"
+    ]
+   ],
+   "text": 559,
+   "errors": [],
+   "at": "/nq/pchealth.html",
+   "lt_at": null
+  },
+  {
+   "page": "pc/",
+   "fcp": 236,
+   "lcp": 236,
+   "use": 244,
+   "kb": 231,
+   "js_kb": 219,
+   "req": 13,
+   "lt_max": 252,
+   "lt_n": 2,
+   "gl": 1,
+   "mpx": 0.2,
+   "cls": 0,
+   "err": 0,
+   "fps_load": 48.9,
+   "fps_idle": 60.0,
+   "fps_fx": 60.0,
+   "work_load": 4.0,
+   "work_idle": 1.7,
+   "work_fx": 1.8,
+   "dpc": 6.0,
+   "fx": "canvas",
+   "top": [
+    [
+     163,
+     "jarvis/three.module.min.js"
+    ],
+    [
+     14,
+     "olympus/gate-nav.js"
+    ],
+    [
+     13,
+     "olympus/dash3d-scenes.js"
+    ],
+    [
+     9,
+     "olympus/btn3d.js"
+    ],
+    [
+     5,
+     "renaissance/chrome.js"
+    ]
+   ],
+   "text": 3583,
+   "errors": [],
+   "at": "/pc/",
+   "fps_scroll": 60.0,
+   "work_scroll": 0.5,
+   "lt_at": 970,
+   "cpu_use": 244,
+   "cpu_lt_max": 79,
+   "cpu_fps_idle": 60.0,
+   "cpu_fps_scroll": 60.0,
+   "cpu_fps_fx": 60.0,
+   "cpu_work_idle": 1.9,
+   "cpu_work_scroll": 0.4,
+   "cpu_work_fx": 1.9,
+   "use_soft": 1222
+  },
+  {
+   "page": "kalshi/",
+   "fcp": 464,
+   "lcp": 464,
+   "use": 685,
+   "kb": 489,
+   "js_kb": 391,
+   "req": 39,
+   "lt_max": 396,
+   "lt_n": 7,
+   "gl": 2,
+   "mpx": 0.3,
+   "cls": 0,
+   "err": 0,
+   "fps_load": 29.8,
+   "fps_idle": 48.5,
+   "fps_fx": 48.0,
+   "work_load": 14.5,
+   "work_idle": 8.2,
+   "work_fx": 7.6,
+   "dpc": 17.0,
+   "fx": "canvas#k8fx-c",
+   "top": [
+    [
+     163,
+     "jarvis/three.module.min.js"
+    ],
+    [
+     71,
+     "kalshi/kalshi.js"
+    ],
+    [
+     42,
+     "jarvis/icon-192.png"
+    ],
+    [
+     24,
+     "olympus/motion3d.js"
+    ],
+    [
+     22,
+     "kalshi/kalshi.css"
+    ]
+   ],
+   "text": 6378,
+   "errors": [],
+   "at": "/kalshi/",
+   "fps_scroll": 40.5,
+   "work_scroll": 8.1,
+   "lt_at": 2285,
+   "cpu_use": 685,
+   "cpu_lt_max": 180,
+   "cpu_fps_idle": 56.0,
+   "cpu_fps_scroll": 42.7,
+   "cpu_fps_fx": 53.3,
+   "cpu_work_idle": 8.0,
+   "cpu_work_scroll": 8.8,
+   "cpu_work_fx": 8.3,
+   "use_soft": 796
+  },
+  {
+   "page": "renaissance/data.html",
+   "fcp": 472,
+   "lcp": 1128,
+   "use": 1313,
+   "kb": 1044,
+   "js_kb": 34,
+   "req": 36,
+   "lt_max": 365,
+   "lt_n": 4,
+   "gl": 0,
+   "mpx": 0.4,
+   "cls": 0.1,
+   "err": 0,
+   "fps_load": 58.0,
+   "fps_idle": 60.0,
+   "fps_fx": 60.0,
+   "work_load": 0.7,
+   "work_idle": 0.1,
+   "work_fx": 0.2,
+   "dpc": 0.0,
+   "fx": "page",
+   "top": [
+    [
+     192,
+     "renaissance/hubs/poster-scout.jpg"
+    ],
+    [
+     120,
+     "renaissance/hubs/poster-terrain.jpg"
+    ],
+    [
+     105,
+     "renaissance/hubs/poster-gamma.jpg"
+    ],
+    [
+     90,
+     "renaissance/hubs/poster-rates.jpg"
+    ],
+    [
+     78,
+     "renaissance/hubs/poster-liquidity.jpg"
+    ]
+   ],
+   "text": 4761,
+   "errors": [],
+   "at": "/renaissance/data.html",
+   "fps_scroll": 58.2,
+   "work_scroll": 1.2,
+   "lt_at": 726
+  },
+  {
+   "page": "nq/market.html",
+   "fcp": 284,
+   "lcp": 796,
+   "use": 476,
+   "kb": 195,
+   "js_kb": 125,
+   "req": 47,
+   "lt_max": 100,
+   "lt_n": 3,
+   "gl": 0,
+   "mpx": 0.1,
+   "cls": 0,
+   "err": 0,
+   "fps_load": 48.4,
+   "fps_idle": 60.0,
+   "fps_fx": 60.0,
+   "work_load": 5.8,
+   "work_idle": 1.0,
+   "work_fx": 1.2,
+   "dpc": 0.0,
+   "fx": "canvas",
+   "top": [
+    [
+     24,
+     "olympus/motion3d.js"
+    ],
+    [
+     19,
+     "pc_feed.js"
+    ],
+    [
+     14,
+     "olympus/gate-nav.js"
+    ],
+    [
+     12,
+     "nq/marketcore.js"
+    ],
+    [
+     11,
+     "nq/nqbars.js"
+    ]
+   ],
+   "text": 11811,
+   "errors": [],
+   "at": "/nq/market.html",
+   "fps_scroll": 60.0,
+   "work_scroll": 0.6,
+   "lt_at": 1063
+  },
+  {
+   "page": "renaissance/dataroom.html",
+   "fcp": 252,
+   "lcp": 964,
+   "use": 4545,
+   "kb": 668,
+   "js_kb": 403,
+   "req": 70,
+   "lt_max": 621,
+   "lt_n": 30,
+   "gl": 1,
+   "mpx": 0.5,
+   "cls": 0,
+   "err": 0,
+   "fps_load": 45.9,
+   "fps_idle": 10.8,
+   "fps_fx": 7.4,
+   "work_load": 5.0,
+   "work_idle": 29.6,
+   "work_fx": 35.8,
+   "dpc": 39.0,
+   "fx": "canvas#drGL",
+   "top": [
+    [
+     163,
+     "jarvis/three.module.min.js"
+    ],
+    [
+     62,
+     "renaissance/kgraph.json"
+    ],
+    [
+     43,
+     "nq/dataroom.json"
+    ],
+    [
+     43,
+     "nq/dataroom.json"
+    ],
+    [
+     21,
+     "business/decisions.json"
+    ]
+   ],
+   "text": 3313,
+   "errors": [],
+   "at": "/renaissance/dataroom.html",
+   "lt_at": 4383,
+   "cpu_use": 4545,
+   "cpu_lt_max": 303,
+   "cpu_fps_idle": 44.8,
+   "cpu_fps_fx": 49.6,
+   "cpu_work_idle": 10.4,
+   "cpu_work_fx": 8.0,
+   "use_soft": 5158
+  },
+  {
+   "page": "nq/orderflow.html",
+   "fcp": 392,
+   "lcp": 392,
+   "use": 790,
+   "kb": 158,
+   "js_kb": 111,
+   "req": 28,
+   "lt_max": 132,
+   "lt_n": 9,
+   "gl": 0,
+   "mpx": 0,
+   "cls": 0.0,
+   "err": 0,
+   "fps_load": 37.0,
+   "fps_idle": 59.3,
+   "fps_fx": 58.7,
+   "work_load": 10.3,
+   "work_idle": 1.6,
+   "work_fx": 2.4,
+   "dpc": 0.0,
+   "fx": "page",
+   "top": [
+    [
+     24,
+     "olympus/motion3d.js"
+    ],
+    [
+     19,
+     "pc_feed.js"
+    ],
+    [
+     14,
+     "olympus/gate-nav.js"
+    ],
+    [
+     14,
+     "nq/orderflow.js"
+    ],
+    [
+     12,
+     "nq/of_strip.json"
+    ]
+   ],
+   "text": 5887,
+   "errors": [],
+   "at": "/nq/orderflow.html",
+   "fps_scroll": 44.2,
+   "work_scroll": 3.2,
+   "lt_at": 658
+  },
+  {
+   "page": "renaissance/hubs/terrain.html",
+   "fcp": 324,
+   "lcp": 324,
+   "use": 1653,
+   "kb": 339,
+   "js_kb": 215,
+   "req": 28,
+   "lt_max": 861,
+   "lt_n": 28,
+   "gl": 1,
+   "mpx": 3.0,
+   "cls": 0.0,
+   "err": 0,
+   "fps_load": 10.3,
+   "fps_idle": 2.3,
+   "fps_fx": 2.4,
+   "work_load": 20.0,
+   "work_idle": 20.3,
+   "work_fx": 11.4,
+   "dpc": 45.0,
+   "fx": "canvas#hubGl",
+   "top": [
+    [
+     163,
+     "jarvis/three.module.min.js"
+    ],
+    [
+     43,
+     "nq/dataroom.json"
+    ],
+    [
+     43,
+     "nq/dataroom.json"
+    ],
+    [
+     15,
+     "nq/hubs/crawler.json"
+    ],
+    [
+     13,
+     "renaissance/hubs/s_terrain.js"
+    ]
+   ],
+   "text": 1248,
+   "errors": [],
+   "at": "/renaissance/hubs/terrain.html",
+   "lt_at": 1366,
+   "cpu_use": 1653,
+   "cpu_lt_max": 545,
+   "cpu_fps_idle": 14.8,
+   "cpu_fps_fx": 14.4,
+   "cpu_work_idle": 8.0,
+   "cpu_work_fx": 8.6,
+   "use_soft": 13026
+  },
+  {
+   "page": "renaissance/hubs/vol.html",
+   "fcp": 344,
+   "lcp": 344,
+   "use": 1259,
+   "kb": 256,
+   "js_kb": 211,
+   "req": 29,
+   "lt_max": 960,
+   "lt_n": 34,
+   "gl": 1,
+   "mpx": 3.0,
+   "cls": 0.0,
+   "err": 0,
+   "fps_load": 10.0,
+   "fps_idle": 3.6,
+   "fps_fx": 4.1,
+   "work_load": 22.0,
+   "work_idle": 9.9,
+   "work_fx": 6.3,
+   "dpc": 29.0,
+   "fx": "canvas#hubGl",
+   "top": [
+    [
+     163,
+     "jarvis/three.module.min.js"
+    ],
+    [
+     15,
+     "nq/hubs/crawler.json"
+    ],
+    [
+     10,
+     "renaissance/hubs/hubs.js"
+    ],
+    [
+     9,
+     "renaissance/hubs/s_vol.js"
+    ],
+    [
+     6,
+     "olympus/perf.js"
+    ]
+   ],
+   "text": 1180,
+   "errors": [],
+   "at": "/renaissance/hubs/vol.html",
+   "lt_at": 1020,
+   "cpu_use": 1259,
+   "cpu_lt_max": 340,
+   "cpu_fps_idle": 16.4,
+   "cpu_fps_fx": 15.8,
+   "cpu_work_idle": 5.0,
+   "cpu_work_fx": 4.5,
+   "use_soft": 10325
+  },
+  {
+   "page": "renaissance/hubs/calendar.html",
+   "fcp": 344,
+   "lcp": 344,
+   "use": 1560,
+   "kb": 251,
+   "js_kb": 214,
+   "req": 27,
+   "lt_max": 1135,
+   "lt_n": 30,
+   "gl": 1,
+   "mpx": 3.0,
+   "cls": 0.0,
+   "err": 0,
+   "fps_load": 50.5,
+   "fps_idle": 2.8,
+   "fps_fx": 2.5,
+   "work_load": 27.2,
+   "work_idle": 14.9,
+   "work_fx": 11.6,
+   "dpc": 65.0,
+   "fx": "canvas#hubGl",
+   "top": [
+    [
+     163,
+     "jarvis/three.module.min.js"
+    ],
+    [
+     15,
+     "nq/hubs/crawler.json"
+    ],
+    [
+     10,
+     "renaissance/hubs/s_calendar.js"
+    ],
+    [
+     10,
+     "renaissance/hubs/hubs.js"
+    ],
+    [
+     6,
+     "olympus/perf.js"
+    ]
+   ],
+   "text": 1281,
+   "errors": [],
+   "at": "/renaissance/hubs/calendar.html",
+   "lt_at": 1258,
+   "cpu_use": 1560,
+   "cpu_lt_max": 474,
+   "cpu_fps_idle": 13.1,
+   "cpu_fps_fx": 13.7,
+   "cpu_work_idle": 8.7,
+   "cpu_work_fx": 8.1,
+   "use_soft": 12578
+  },
+  {
+   "page": "renaissance/hubs/brain.html",
+   "fcp": 452,
+   "lcp": 452,
+   "use": 2230,
+   "kb": 395,
+   "js_kb": 211,
+   "req": 26,
+   "lt_max": 1495,
+   "lt_n": 24,
+   "gl": 1,
+   "mpx": 3.0,
+   "cls": 0.1,
+   "err": 0,
+   "fps_load": 58.1,
+   "fps_idle": 1.3,
+   "fps_fx": 1.5,
+   "work_load": 15.3,
+   "work_idle": 28.6,
+   "work_fx": 10.0,
+   "dpc": 33.0,
+   "fx": "canvas#hubGl",
+   "top": [
+    [
+     163,
+     "jarvis/three.module.min.js"
+    ],
+    [
+     62,
+     "renaissance/kgraph.json"
+    ],
+    [
+     62,
+     "renaissance/kgraph.json"
+    ],
+    [
+     25,
+     "nq/hubs/research.json"
+    ],
+    [
+     15,
+     "nq/hubs/crawler.json"
+    ]
+   ],
+   "text": 1270,
+   "errors": [],
+   "at": "/renaissance/hubs/brain.html",
+   "lt_at": 1354,
+   "cpu_use": 2230,
+   "cpu_lt_max": 431,
+   "cpu_fps_idle": 13.3,
+   "cpu_fps_fx": 12.6,
+   "cpu_work_idle": 6.1,
+   "cpu_work_fx": 5.4,
+   "use_soft": 18141
+  },
+  {
+   "page": "renaissance/hubs/liquidity.html",
+   "fcp": 348,
+   "lcp": 348,
+   "use": 2412,
+   "kb": 300,
+   "js_kb": 213,
+   "req": 29,
+   "lt_max": 929,
+   "lt_n": 35,
+   "gl": 1,
+   "mpx": 3.0,
+   "cls": 0.2,
+   "err": 0,
+   "fps_load": 15.4,
+   "fps_idle": 3.7,
+   "fps_fx": 3.7,
+   "work_load": 14.7,
+   "work_idle": 14.0,
+   "work_fx": 8.5,
+   "dpc": 38.0,
+   "fx": "canvas#hubGl",
+   "top": [
+    [
+     163,
+     "jarvis/three.module.min.js"
+    ],
+    [
+     43,
+     "nq/dataroom.json"
+    ],
+    [
+     15,
+     "nq/hubs/crawler.json"
+    ],
+    [
+     11,
+     "renaissance/hubs/s_liquidity.js"
+    ],
+    [
+     10,
+     "renaissance/hubs/hubs.js"
+    ]
+   ],
+   "text": 1304,
+   "errors": [],
+   "at": "/renaissance/hubs/liquidity.html",
+   "lt_at": 1112,
+   "cpu_use": 2412,
+   "cpu_lt_max": 464,
+   "cpu_fps_idle": 13.3,
+   "cpu_fps_fx": 13.7,
+   "cpu_work_idle": 7.4,
+   "cpu_work_fx": 6.6,
+   "use_soft": 10772
+  },
+  {
+   "page": "renaissance/hubs/gamma.html",
+   "fcp": 340,
+   "lcp": 1592,
+   "use": 1185,
+   "kb": 248,
+   "js_kb": 209,
+   "req": 25,
+   "lt_max": 673,
+   "lt_n": 35,
+   "gl": 1,
+   "mpx": 3.0,
+   "cls": 0.0,
+   "err": 0,
+   "fps_load": 10.6,
+   "fps_idle": 3.3,
+   "fps_fx": 3.4,
+   "work_load": 15.7,
+   "work_idle": 8.9,
+   "work_fx": 6.7,
+   "dpc": 25.0,
+   "fx": "canvas#hubGl",
+   "top": [
+    [
+     163,
+     "jarvis/three.module.min.js"
+    ],
+    [
+     15,
+     "nq/hubs/crawler.json"
+    ],
+    [
+     10,
+     "renaissance/hubs/hubs.js"
+    ],
+    [
+     8,
+     "renaissance/hubs/s_gamma.js"
+    ],
+    [
+     6,
+     "olympus/perf.js"
+    ]
+   ],
+   "text": 1142,
+   "errors": [],
+   "at": "/renaissance/hubs/gamma.html",
+   "lt_at": 909,
+   "cpu_use": 1185,
+   "cpu_lt_max": 305,
+   "cpu_fps_idle": 17.0,
+   "cpu_fps_fx": 16.6,
+   "cpu_work_idle": 4.5,
+   "cpu_work_fx": 4.1,
+   "use_soft": 11408
+  },
+  {
+   "page": "renaissance/hubs/twins.html",
+   "fcp": 332,
+   "lcp": 1536,
+   "use": 1243,
+   "kb": 251,
+   "js_kb": 210,
+   "req": 27,
+   "lt_max": 614,
+   "lt_n": 47,
+   "gl": 1,
+   "mpx": 3.0,
+   "cls": 0.0,
+   "err": 0,
+   "fps_load": 11.4,
+   "fps_idle": 5.6,
+   "fps_fx": 5.5,
+   "work_load": 15.2,
+   "work_idle": 6.4,
+   "work_fx": 6.4,
+   "dpc": 47.0,
+   "fx": "canvas#hubGl",
+   "top": [
+    [
+     163,
+     "jarvis/three.module.min.js"
+    ],
+    [
+     15,
+     "nq/hubs/crawler.json"
+    ],
+    [
+     10,
+     "renaissance/hubs/hubs.js"
+    ],
+    [
+     8,
+     "renaissance/hubs/s_twins.js"
+    ],
+    [
+     6,
+     "olympus/perf.js"
+    ]
+   ],
+   "text": 1262,
+   "errors": [],
+   "at": "/renaissance/hubs/twins.html",
+   "lt_at": 906,
+   "cpu_use": 1243,
+   "cpu_lt_max": 328,
+   "cpu_fps_idle": 16.4,
+   "cpu_fps_fx": 15.3,
+   "cpu_work_idle": 4.2,
+   "cpu_work_fx": 5.0,
+   "use_soft": 9799
+  },
+  {
+   "page": "renaissance/hubs/scout.html",
+   "fcp": 332,
+   "lcp": 1012,
+   "use": 894,
+   "kb": 133,
+   "js_kb": 66,
+   "req": 21,
+   "lt_max": 199,
+   "lt_n": 107,
+   "gl": 0,
+   "mpx": 3.0,
+   "cls": 0.0,
+   "err": 0,
+   "fps_load": 15.6,
+   "fps_idle": 14.8,
+   "fps_fx": 12.2,
+   "work_load": 8.0,
+   "work_idle": 7.3,
+   "work_fx": 47.0,
+   "dpc": 0.0,
+   "fx": "canvas#crawl",
+   "top": [
+    [
+     38,
+     "renaissance/hubs/s_scout.js"
+    ],
+    [
+     15,
+     "nq/hubs/crawler.json"
+    ],
+    [
+     15,
+     "nq/hubs/crawler.json"
+    ],
+    [
+     8,
+     "renaissance/hubs/crawler.css"
+    ],
+    [
+     7,
+     "renaissance/hubs/s_stone.js"
+    ]
+   ],
+   "text": 308,
+   "errors": [],
+   "at": "/renaissance/hubs/scout.html",
+   "lt_at": 503
+  },
+  {
+   "page": "renaissance/hubs/earnings.html",
+   "fcp": 328,
+   "lcp": 1616,
+   "use": 1163,
+   "kb": 258,
+   "js_kb": 210,
+   "req": 26,
+   "lt_max": 726,
+   "lt_n": 40,
+   "gl": 1,
+   "mpx": 3.0,
+   "cls": 0.0,
+   "err": 0,
+   "fps_load": 11.4,
+   "fps_idle": 4.4,
+   "fps_fx": 4.4,
+   "work_load": 18.0,
+   "work_idle": 12.3,
+   "work_fx": 10.5,
+   "dpc": 76.0,
+   "fx": "canvas#hubGl",
+   "top": [
+    [
+     163,
+     "jarvis/three.module.min.js"
+    ],
+    [
+     15,
+     "nq/hubs/crawler.json"
+    ],
+    [
+     10,
+     "renaissance/hubs/hubs.js"
+    ],
+    [
+     9,
+     "renaissance/hubs/s_earnings.js"
+    ],
+    [
+     6,
+     "olympus/perf.js"
+    ]
+   ],
+   "text": 1076,
+   "errors": [],
+   "at": "/renaissance/hubs/earnings.html",
+   "lt_at": 873,
+   "cpu_use": 1163,
+   "cpu_lt_max": 324,
+   "cpu_fps_idle": 14.7,
+   "cpu_fps_fx": 14.7,
+   "cpu_work_idle": 8.9,
+   "cpu_work_fx": 8.3,
+   "use_soft": 10389
+  },
+  {
+   "page": "renaissance/hubs/rates.html",
+   "fcp": 332,
+   "lcp": 1896,
+   "use": 1297,
+   "kb": 264,
+   "js_kb": 212,
+   "req": 25,
+   "lt_max": 856,
+   "lt_n": 38,
+   "gl": 1,
+   "mpx": 3.0,
+   "cls": 0.0,
+   "err": 0,
+   "fps_load": 11.1,
+   "fps_idle": 4.1,
+   "fps_fx": 4.2,
+   "work_load": 17.9,
+   "work_idle": 10.7,
+   "work_fx": 8.4,
+   "dpc": 40.0,
+   "fx": "canvas#hubGl",
+   "top": [
+    [
+     163,
+     "jarvis/three.module.min.js"
+    ],
+    [
+     15,
+     "nq/hubs/crawler.json"
+    ],
+    [
+     11,
+     "renaissance/hubs/s_rates.js"
+    ],
+    [
+     10,
+     "renaissance/hubs/hubs.js"
+    ],
+    [
+     10,
+     "nq/hubs/rates.json"
+    ]
+   ],
+   "text": 1280,
+   "errors": [],
+   "at": "/renaissance/hubs/rates.html",
+   "lt_at": 1028,
+   "cpu_use": 1297,
+   "cpu_lt_max": 340,
+   "cpu_fps_idle": 16.7,
+   "cpu_fps_fx": 15.5,
+   "cpu_work_idle": 5.5,
+   "cpu_work_fx": 5.8,
+   "use_soft": 10672
+  },
+  {
+   "page": "renaissance/graph.html",
+   "fcp": 312,
+   "lcp": 312,
+   "use": 1623,
+   "kb": 318,
+   "js_kb": 188,
+   "req": 13,
+   "lt_max": 1177,
+   "lt_n": 29,
+   "gl": 2,
+   "mpx": 5.9,
+   "cls": 0,
+   "err": 0,
+   "fps_load": 3.7,
+   "fps_idle": 2.2,
+   "fps_fx": 2.2,
+   "work_load": 19.4,
+   "work_idle": 7.4,
+   "work_fx": 9.5,
+   "dpc": 9.0,
+   "fx": "canvas#kgGL",
+   "top": [
+    [
+     163,
+     "jarvis/three.module.min.js"
+    ],
+    [
+     62,
+     "renaissance/kgraph.json"
+    ],
+    [
+     24,
+     "renaissance/assets/emblem-base.webp"
+    ],
+    [
+     20,
+     "renaissance/graph.js"
+    ],
+    [
+     14,
+     "renaissance/assets/emblem-r1.webp"
+    ]
+   ],
+   "text": 94,
+   "errors": [],
+   "at": "/renaissance/graph.html",
+   "lt_at": 1096,
+   "cpu_use": 1623,
+   "cpu_lt_max": 566,
+   "cpu_fps_idle": 17.7,
+   "cpu_fps_fx": 16.4,
+   "cpu_work_idle": 3.5,
+   "cpu_work_fx": 4.8,
+   "use_soft": 14495
+  },
+  {
+   "page": "renaissance/brainview.html",
+   "fcp": 328,
+   "lcp": 2312,
+   "use": 1369,
+   "kb": 265,
+   "js_kb": 198,
+   "req": 15,
+   "lt_max": 955,
+   "lt_n": 50,
+   "gl": 1,
+   "mpx": 1.8,
+   "cls": 0.0,
+   "err": 0,
+   "fps_load": 6.2,
+   "fps_idle": 7.1,
+   "fps_fx": 11.8,
+   "work_load": 24.1,
+   "work_idle": 17.0,
+   "work_fx": 10.2,
+   "dpc": 17.0,
+   "fx": "canvas#bvGL",
+   "top": [
+    [
+     163,
+     "jarvis/three.module.min.js"
+    ],
+    [
+     62,
+     "renaissance/kgraph.json"
+    ],
+    [
+     22,
+     "renaissance/brainview.js"
+    ],
+    [
+     3,
+     "renaissance/brainview.css"
+    ],
+    [
+     3,
+     "renaissance/once.js"
+    ]
+   ],
+   "text": 348,
+   "errors": [],
+   "at": "/renaissance/brainview.html",
+   "lt_at": 574,
+   "cpu_use": 1369,
+   "cpu_lt_max": 615,
+   "cpu_fps_idle": 25.7,
+   "cpu_fps_fx": 30.0,
+   "cpu_work_idle": 6.8,
+   "cpu_work_fx": 6.4,
+   "use_soft": 8009
+  },
+  {
+   "page": "renaissance/more.html",
+   "fcp": 320,
+   "lcp": 336,
+   "use": 486,
+   "kb": 564,
+   "js_kb": 354,
+   "req": 80,
+   "lt_max": 71,
+   "lt_n": 29,
+   "gl": 0,
+   "mpx": 0.5,
+   "cls": 0.0,
+   "err": 0,
+   "fps_load": 20.2,
+   "fps_idle": 21.3,
+   "fps_fx": 20.7,
+   "work_load": 6.7,
+   "work_idle": 1.1,
+   "work_fx": 1.3,
+   "dpc": 0.0,
+   "fx": "canvas",
+   "top": [
+    [
+     65,
+     "jarvis/brain.js"
+    ],
+    [
+     30,
+     "renaissance/plancore.js"
+    ],
+    [
+     30,
+     "jarvis/connect.js"
+    ],
+    [
+     24,
+     "renaissance/assets/emblem-base.webp"
+    ],
+    [
+     23,
+     "jarvis/answers.js"
+    ]
+   ],
+   "text": 1588,
+   "errors": [],
+   "at": "/renaissance/more.html",
+   "fps_scroll": 37.3,
+   "work_scroll": 1.1,
+   "lt_at": 509
+  },
+  {
+   "page": "renaissance/night.html",
+   "fcp": 244,
+   "lcp": 244,
+   "use": 267,
+   "kb": 26,
+   "js_kb": 20,
+   "req": 9,
+   "lt_max": 0,
+   "lt_n": 0,
+   "gl": 0,
+   "mpx": 0,
+   "cls": 0,
+   "err": 0,
+   "fps_load": 59.5,
+   "fps_idle": 60.0,
+   "fps_fx": 60.0,
+   "work_load": 0.1,
+   "work_idle": 0.1,
+   "work_fx": 0.2,
+   "dpc": 0.0,
+   "fx": "page",
+   "top": [
+    [
+     14,
+     "renaissance/botlight.js"
+    ],
+    [
+     4,
+     "renaissance/theme.js"
+    ],
+    [
+     3,
+     "renaissance/once.js"
+    ],
+    [
+     1,
+     "pc_off.json"
+    ],
+    [
+     1,
+     "status_feed.json"
+    ]
+   ],
+   "text": 4745,
+   "errors": [],
+   "at": "/renaissance/night.html",
+   "fps_scroll": 60.0,
+   "work_scroll": 0.0,
+   "lt_at": null
+  },
+  {
+   "page": "settings/",
+   "fcp": 652,
+   "lcp": 928,
+   "use": 2081,
+   "kb": 455,
+   "js_kb": 398,
+   "req": 42,
+   "lt_max": 305,
+   "lt_n": 10,
+   "gl": 1,
+   "mpx": 0.4,
+   "cls": 0.1,
+   "err": 0,
+   "fps_load": 36.0,
+   "fps_idle": 60.0,
+   "fps_fx": 52.8,
+   "work_load": 10.2,
+   "work_idle": 2.2,
+   "work_fx": 4.5,
+   "dpc": 9.4,
+   "fx": "canvas",
+   "top": [
+    [
+     163,
+     "jarvis/three.module.min.js"
+    ],
+    [
+     32,
+     "olympus/sfx.js"
+    ],
+    [
+     24,
+     "olympus/motion3d.js"
+    ],
+    [
+     17,
+     "olympus/olympus.js"
+    ],
+    [
+     16,
+     "olympus/themes.js"
+    ]
+   ],
+   "text": 3255,
+   "errors": [],
+   "at": "/settings/",
+   "fps_scroll": 51.8,
+   "work_scroll": 1.7,
+   "lt_at": 1976,
+   "cpu_use": 2081,
+   "cpu_lt_max": 149,
+   "cpu_fps_idle": 60.0,
+   "cpu_fps_scroll": 56.3,
+   "cpu_fps_fx": 55.4,
+   "cpu_work_idle": 2.1,
+   "cpu_work_scroll": 1.7,
+   "cpu_work_fx": 4.2,
+   "use_soft": 2281
+  },
+  {
+   "page": "widget/",
+   "fcp": 276,
+   "lcp": 276,
+   "use": 276,
+   "kb": 56,
+   "js_kb": 43,
+   "req": 10,
+   "lt_max": 57,
+   "lt_n": 1,
+   "gl": 0,
+   "mpx": 0,
+   "cls": 0,
+   "err": 0,
+   "fps_load": 57.5,
+   "fps_idle": 60.0,
+   "fps_fx": 60.0,
+   "work_load": 1.8,
+   "work_idle": 0.5,
+   "work_fx": 0.5,
+   "dpc": 0.0,
+   "fx": "page",
+   "top": [
+    [
+     14,
+     "olympus/gate-nav.js"
+    ],
+    [
+     12,
+     "widget/olympus-widget.js"
+    ],
+    [
+     9,
+     "olympus/btn3d.js"
+    ],
+    [
+     5,
+     "renaissance/chrome.js"
+    ],
+    [
+     4,
+     "renaissance/chrome.css"
+    ]
+   ],
+   "text": 36115,
+   "errors": [],
+   "at": "/widget/",
+   "fps_scroll": 60.0,
+   "work_scroll": 0.1,
+   "lt_at": 364
+  },
+  {
+   "page": "renaissance/today.html",
+   "fcp": 480,
+   "lcp": 508,
+   "use": 644,
+   "kb": 391,
+   "js_kb": 125,
+   "req": 56,
+   "lt_max": 97,
+   "lt_n": 3,
+   "gl": 0,
+   "mpx": 0,
+   "cls": 0.0,
+   "err": 0,
+   "fps_load": 53.0,
+   "fps_idle": 60.0,
+   "fps_fx": 60.0,
+   "work_load": 2.8,
+   "work_idle": 0.8,
+   "work_fx": 0.7,
+   "dpc": 0.0,
+   "fx": "page",
+   "top": [
+    [
+     95,
+     "renaissance/assets/olympus-peak-wide.jpg"
+    ],
+    [
+     24,
+     "renaissance/assets/emblem-base.webp"
+    ],
+    [
+     23,
+     "research/hub.json"
+    ],
+    [
+     21,
+     "business/decisions.json"
+    ],
+    [
+     19,
+     "pc_feed.js"
+    ]
+   ],
+   "text": 4021,
+   "errors": [],
+   "at": "/renaissance/today.html",
+   "fps_scroll": 60.0,
+   "work_scroll": 0.6,
+   "lt_at": 345
+  },
+  {
+   "page": "renaissance/planner.html",
+   "fcp": 400,
+   "lcp": 428,
+   "use": 774,
+   "kb": 324,
+   "js_kb": 236,
+   "req": 53,
+   "lt_max": 147,
+   "lt_n": 1,
+   "gl": 0,
+   "mpx": 0,
+   "cls": 0,
+   "err": 0,
+   "fps_load": 53.5,
+   "fps_idle": 60.0,
+   "fps_fx": 60.0,
+   "work_load": 3.2,
+   "work_idle": 0.8,
+   "work_fx": 2.1,
+   "dpc": 0.0,
+   "fx": "svg",
+   "top": [
+    [
+     30,
+     "renaissance/plancore.js"
+    ],
+    [
+     21,
+     "business/decisions.json"
+    ],
+    [
+     19,
+     "pc_feed.js"
+    ],
+    [
+     16,
+     "renaissance/wc.css"
+    ],
+    [
+     15,
+     "renaissance/wcmore.js"
+    ]
+   ],
+   "text": 908,
+   "errors": [],
+   "at": "/renaissance/planner.html",
+   "fps_scroll": 59.3,
+   "work_scroll": 1.6,
+   "lt_at": 589
+  },
+  {
+   "page": "renaissance/money.html",
+   "fcp": 384,
+   "lcp": 428,
+   "use": 589,
+   "kb": 160,
+   "js_kb": 59,
+   "req": 32,
+   "lt_max": 87,
+   "lt_n": 2,
+   "gl": 0,
+   "mpx": 0.2,
+   "cls": 0,
+   "err": 0,
+   "fps_load": 52.0,
+   "fps_idle": 60.0,
+   "fps_fx": 60.0,
+   "work_load": 2.7,
+   "work_idle": 0.9,
+   "work_fx": 0.9,
+   "dpc": 0.0,
+   "fx": "canvas#oWave",
+   "top": [
+    [
+     24,
+     "renaissance/assets/emblem-base.webp"
+    ],
+    [
+     14,
+     "renaissance/botlight.js"
+    ],
+    [
+     14,
+     "renaissance/assets/emblem-r1.webp"
+    ],
+    [
+     11,
+     "renaissance/assets/emblem-r0.webp"
+    ],
+    [
+     10,
+     "renaissance/assets/emblem-core.webp"
+    ]
+   ],
+   "text": 3947,
+   "errors": [],
+   "at": "/renaissance/money.html",
+   "fps_scroll": 60.0,
+   "work_scroll": 1.1,
+   "lt_at": 286
+  },
+  {
+   "page": "renaissance/portfolio.html",
+   "fcp": 220,
+   "lcp": 380,
+   "use": 258,
+   "kb": 35,
+   "js_kb": 15,
+   "req": 12,
+   "lt_max": 0,
+   "lt_n": 0,
+   "gl": 0,
+   "mpx": 0,
+   "cls": 0,
+   "err": 0,
+   "fps_load": 59.5,
+   "fps_idle": 60.0,
+   "fps_fx": 60.0,
+   "work_load": 0.4,
+   "work_idle": 0.1,
+   "work_fx": 0.1,
+   "dpc": 0.0,
+   "fx": "page",
+   "top": [
+    [
+     5,
+     "renaissance/portfolio.js"
+    ],
+    [
+     4,
+     "renaissance/theme.js"
+    ],
+    [
+     4,
+     "renaissance/fullscreen.js"
+    ],
+    [
+     4,
+     "renaissance/portfolio.css"
+    ],
+    [
+     4,
+     "renaissance/home.html"
+    ]
+   ],
+   "text": 8273,
+   "errors": [],
+   "at": "/renaissance/portfolio.html",
+   "fps_scroll": 60.0,
+   "work_scroll": 0.1,
+   "lt_at": null
+  },
+  {
+   "page": "nq/payouts.html",
+   "fcp": 296,
+   "lcp": 296,
+   "use": 435,
+   "kb": 100,
+   "js_kb": 78,
+   "req": 24,
+   "lt_max": 50,
+   "lt_n": 1,
+   "gl": 0,
+   "mpx": 0,
+   "cls": 0,
+   "err": 0,
+   "fps_load": 57.0,
+   "fps_idle": 60.0,
+   "fps_fx": 60.0,
+   "work_load": 1.7,
+   "work_idle": 0.4,
+   "work_fx": 1.2,
+   "dpc": 0.0,
+   "fx": "page",
+   "top": [
+    [
+     19,
+     "pc_feed.js"
+    ],
+    [
+     14,
+     "olympus/gate-nav.js"
+    ],
+    [
+     9,
+     "olympus/btn3d.js"
+    ],
+    [
+     7,
+     "nq/payready.js"
+    ],
+    [
+     6,
+     "nq/nqfeed.js"
+    ]
+   ],
+   "text": 1532,
+   "errors": [],
+   "at": "/nq/payouts.html",
+   "fps_scroll": 60.0,
+   "work_scroll": 0.1,
+   "lt_at": 363
+  },
+  {
+   "page": "business/plan.html",
+   "fcp": 636,
+   "lcp": 636,
+   "use": 636,
+   "kb": 188,
+   "js_kb": 88,
+   "req": 29,
+   "lt_max": 60,
+   "lt_n": 3,
+   "gl": 0,
+   "mpx": 0,
+   "cls": 0,
+   "err": 0,
+   "fps_load": 56.0,
+   "fps_idle": 60.0,
+   "fps_fx": 60.0,
+   "work_load": 2.8,
+   "work_idle": 0.4,
+   "work_fx": 0.7,
+   "dpc": 0.0,
+   "fx": "page",
+   "top": [
+    [
+     21,
+     "business/decisions.json"
+    ],
+    [
+     21,
+     "business/decisions.json"
+    ],
+    [
+     16,
+     "olympus/themes.js"
+    ],
+    [
+     14,
+     "olympus/warp.js"
+    ],
+    [
+     14,
+     "olympus/gate-nav.js"
+    ]
+   ],
+   "text": 8059,
+   "errors": [],
+   "at": "/business/plan.html",
+   "fps_scroll": 60.0,
+   "work_scroll": 0.1,
+   "lt_at": 553
+  },
+  {
+   "page": "ledger/",
+   "fcp": 476,
+   "lcp": 1224,
+   "use": 1421,
+   "kb": 540,
+   "js_kb": 464,
+   "req": 64,
+   "lt_max": 569,
+   "lt_n": 23,
+   "gl": 1,
+   "mpx": 0.2,
+   "cls": 0.0,
+   "err": 0,
+   "fps_load": 22.1,
+   "fps_idle": 20.2,
+   "fps_fx": 18.3,
+   "work_load": 15.3,
+   "work_idle": 4.2,
+   "work_fx": 7.2,
+   "dpc": 18.0,
+   "fx": "canvas#vault",
+   "top": [
+    [
+     163,
+     "jarvis/three.module.min.js"
+    ],
+    [
+     32,
+     "olympus/sfx.js"
+    ],
+    [
+     19,
+     "pc_feed.js"
+    ],
+    [
+     18,
+     "trading/trades.json"
+    ],
+    [
+     18,
+     "olympus/render.js"
+    ]
+   ],
+   "text": 2209,
+   "errors": [],
+   "at": "/ledger/",
+   "fps_scroll": 44.7,
+   "work_scroll": 1.6,
+   "lt_at": 1452,
+   "cpu_use": 1421,
+   "cpu_lt_max": 195,
+   "cpu_fps_idle": 60.0,
+   "cpu_fps_scroll": 60.0,
+   "cpu_fps_fx": 55.8,
+   "cpu_work_idle": 1.8,
+   "cpu_work_scroll": 1.0,
+   "cpu_work_fx": 4.0,
+   "use_soft": 2731
+  },
+  {
+   "page": "business/taxes.html",
+   "fcp": 528,
+   "lcp": 808,
+   "use": 528,
+   "kb": 118,
+   "js_kb": 73,
+   "req": 18,
+   "lt_max": 96,
+   "lt_n": 2,
+   "gl": 0,
+   "mpx": 0,
+   "cls": 0,
+   "err": 0,
+   "fps_load": 59.5,
+   "fps_idle": 60.0,
+   "fps_fx": 60.0,
+   "work_load": 1.0,
+   "work_idle": 0.2,
+   "work_fx": 1.1,
+   "dpc": 0.0,
+   "fx": "page",
+   "top": [
+    [
+     16,
+     "olympus/themes.js"
+    ],
+    [
+     14,
+     "olympus/warp.js"
+    ],
+    [
+     14,
+     "olympus/gate-nav.js"
+    ],
+    [
+     12,
+     "olympus/agora.css"
+    ],
+    [
+     9,
+     "olympus/btn3d.js"
+    ]
+   ],
+   "text": 13139,
+   "errors": [],
+   "at": "/business/taxes.html",
+   "fps_scroll": 60.0,
+   "work_scroll": 0.1,
+   "lt_at": 290
+  },
+  {
+   "page": "renaissance/agency.html",
+   "fcp": 252,
+   "lcp": 552,
+   "use": 368,
+   "kb": 75,
+   "js_kb": 41,
+   "req": 23,
+   "lt_max": 64,
+   "lt_n": 2,
+   "gl": 0,
+   "mpx": 0,
+   "cls": 0,
+   "err": 0,
+   "fps_load": 57.5,
+   "fps_idle": 60.0,
+   "fps_fx": 60.0,
+   "work_load": 1.2,
+   "work_idle": 0.1,
+   "work_fx": 0.1,
+   "dpc": 0.0,
+   "fx": "page",
+   "top": [
+    [
+     14,
+     "renaissance/botlight.js"
+    ],
+    [
+     6,
+     "renaissance/modern.css"
+    ],
+    [
+     5,
+     "renaissance/agencybot.js"
+    ],
+    [
+     4,
+     "renaissance/theme.js"
+    ],
+    [
+     4,
+     "renaissance/fullscreen.js"
+    ]
+   ],
+   "text": 6669,
+   "errors": [],
+   "at": "/renaissance/agency.html",
+   "fps_scroll": 60.0,
+   "work_scroll": 0.4,
+   "lt_at": 479
+  },
+  {
+   "page": "agency/",
+   "fcp": 676,
+   "lcp": 960,
+   "use": 1572,
+   "kb": 385,
+   "js_kb": 332,
+   "req": 32,
+   "lt_max": 351,
+   "lt_n": 6,
+   "gl": 1,
+   "mpx": 0.3,
+   "cls": 0.0,
+   "err": 0,
+   "fps_load": 40.0,
+   "fps_idle": 60.0,
+   "fps_fx": 45.6,
+   "work_load": 6.6,
+   "work_idle": 1.5,
+   "work_fx": 5.1,
+   "dpc": 7.7,
+   "fx": "canvas",
+   "top": [
+    [
+     163,
+     "jarvis/three.module.min.js"
+    ],
+    [
+     32,
+     "olympus/sfx.js"
+    ],
+    [
+     17,
+     "olympus/olympus.js"
+    ],
+    [
+     16,
+     "olympus/themes.js"
+    ],
+    [
+     14,
+     "olympus/warp.js"
+    ]
+   ],
+   "text": 7508,
+   "errors": [],
+   "at": "/agency/",
+   "fps_scroll": 43.1,
+   "work_scroll": 1.6,
+   "lt_at": 1515,
+   "cpu_use": 1572,
+   "cpu_lt_max": 206,
+   "cpu_fps_idle": 60.0,
+   "cpu_fps_scroll": 60.0,
+   "cpu_fps_fx": 52.6,
+   "cpu_work_idle": 1.5,
+   "cpu_work_scroll": 1.5,
+   "cpu_work_fx": 4.8,
+   "use_soft": 1866
+  },
+  {
+   "page": "agency/demos/",
+   "fcp": 244,
+   "lcp": 260,
+   "use": 244,
+   "kb": 58,
+   "js_kb": 0,
+   "req": 5,
+   "lt_max": 0,
+   "lt_n": 0,
+   "gl": 0,
+   "mpx": 0,
+   "cls": 0,
+   "err": 0,
+   "fps_load": 60.0,
+   "fps_idle": 60.0,
+   "fps_fx": 60.0,
+   "work_load": 0.2,
+   "work_idle": 0.1,
+   "work_fx": 0.1,
+   "dpc": 0.0,
+   "fx": "page",
+   "top": [
+    [
+     23,
+     "agency/demos/restaurant/thumb.jpg"
+    ],
+    [
+     15,
+     "agency/demos/roofer/thumb.jpg"
+    ],
+    [
+     11,
+     "agency/demos/detailer/thumb.jpg"
+    ],
+    [
+     3,
+     "agency/demos/demo.css"
+    ]
+   ],
+   "text": 2797,
+   "errors": [],
+   "at": "/agency/demos/",
+   "fps_scroll": 60.0,
+   "work_scroll": 0.1,
+   "lt_at": null
+  },
+  {
+   "page": "agency/factory/",
+   "fcp": 228,
+   "lcp": 228,
+   "use": 3956,
+   "kb": 242,
+   "js_kb": 0,
+   "req": 4,
+   "lt_max": 2606,
+   "lt_n": 28,
+   "gl": 0,
+   "mpx": 0,
+   "cls": 0,
+   "err": 3,
+   "fps_load": 60.0,
+   "fps_idle": 60.0,
+   "fps_fx": 42.7,
+   "work_load": 217.2,
+   "work_idle": 0.1,
+   "work_fx": 0.1,
+   "dpc": 0.0,
+   "fx": "iframe",
+   "top": [
+    [
+     239,
+     "agency/factory/sites.json"
+    ],
+    [
+     0,
+     "favicon.ico"
+    ],
+    [
+     0,
+     "agency/f/22vzyrf2/"
+    ]
+   ],
+   "text": 781028,
+   "errors": [
+    "Failed to read the 'serviceWorker' property from 'Navigator': Service worker is disabled because the context is sandboxed and lacks the 'all",
+    "Failed to read the 'serviceWorker' property from 'Navigator': Service worker is disabled because the context is sandboxed and lacks the 'all",
+    "Failed to read the 'serviceWorker' property from 'Navigator': Service worker is disabled because the context is sandboxed and lacks the 'all"
+   ],
+   "at": "/agency/factory/",
+   "fps_scroll": 11.2,
+   "work_scroll": 5.4,
+   "lt_at": 593
+  },
+  {
+   "page": "agency/audit/",
+   "fcp": 208,
+   "lcp": 208,
+   "use": 208,
+   "kb": 2,
+   "js_kb": 0,
+   "req": 2,
+   "lt_max": 0,
+   "lt_n": 0,
+   "gl": 0,
+   "mpx": 0,
+   "cls": 0,
+   "err": 0,
+   "fps_load": 60.0,
+   "fps_idle": 60.0,
+   "fps_fx": 60.0,
+   "work_load": 0.2,
+   "work_idle": 0.1,
+   "work_fx": 0.1,
+   "dpc": 0.0,
+   "fx": "page",
+   "top": [
+    [
+     0,
+     "favicon.ico"
+    ]
+   ],
+   "text": 819,
+   "errors": [],
+   "at": "/agency/audit/",
+   "lt_at": null
+  },
+  {
+   "page": "agency/call.html",
+   "fcp": 596,
+   "lcp": 1296,
+   "use": 611,
+   "kb": 215,
+   "js_kb": 159,
+   "req": 26,
+   "lt_max": 234,
+   "lt_n": 5,
+   "gl": 0,
+   "mpx": 0,
+   "cls": 0,
+   "err": 0,
+   "fps_load": 56.0,
+   "fps_idle": 60.0,
+   "fps_fx": 52.7,
+   "work_load": 1.5,
+   "work_idle": 0.1,
+   "work_fx": 2.8,
+   "dpc": 0.0,
+   "fx": "svg#funnel",
+   "top": [
+    [
+     32,
+     "olympus/sfx.js"
+    ],
+    [
+     17,
+     "olympus/olympus.js"
+    ],
+    [
+     16,
+     "olympus/themes.js"
+    ],
+    [
+     15,
+     "agency/callcore.js"
+    ],
+    [
+     14,
+     "olympus/gate-nav.js"
+    ]
+   ],
+   "text": 3747,
+   "errors": [],
+   "at": "/agency/call.html",
+   "fps_scroll": 60.0,
+   "work_scroll": 0.2,
+   "lt_at": 5563
+  },
+  {
+   "page": "agency/expert/",
+   "fcp": 364,
+   "lcp": 364,
+   "use": 374,
+   "kb": 105,
+   "js_kb": 68,
+   "req": 16,
+   "lt_max": 61,
+   "lt_n": 1,
+   "gl": 0,
+   "mpx": 0,
+   "cls": 0,
+   "err": 0,
+   "fps_load": 57.5,
+   "fps_idle": 60.0,
+   "fps_fx": 60.0,
+   "work_load": 1.4,
+   "work_idle": 0.1,
+   "work_fx": 0.2,
+   "dpc": 0.0,
+   "fx": "page",
+   "top": [
+    [
+     16,
+     "olympus/themes.js"
+    ],
+    [
+     14,
+     "olympus/warp.js"
+    ],
+    [
+     14,
+     "olympus/gate-nav.js"
+    ],
+    [
+     12,
+     "olympus/agora.css"
+    ],
+    [
+     9,
+     "agency/expert/playbook.json"
+    ]
+   ],
+   "text": 4477,
+   "errors": [],
+   "at": "/agency/expert/",
+   "fps_scroll": 60.0,
+   "work_scroll": 0.1,
+   "lt_at": 433
+  },
+  {
+   "page": "renaissance/personal.html",
+   "fcp": 248,
+   "lcp": 452,
+   "use": 336,
+   "kb": 124,
+   "js_kb": 35,
+   "req": 19,
+   "lt_max": 73,
+   "lt_n": 1,
+   "gl": 0,
+   "mpx": 0,
+   "cls": 0,
+   "err": 0,
+   "fps_load": 59.5,
+   "fps_idle": 60.0,
+   "fps_fx": 60.0,
+   "work_load": 0.4,
+   "work_idle": 0.1,
+   "work_fx": 0.2,
+   "dpc": 0.0,
+   "fx": "page",
+   "top": [
+    [
+     24,
+     "renaissance/assets/emblem-base.webp"
+    ],
+    [
+     15,
+     "renaissance/personal.js"
+    ],
+    [
+     14,
+     "renaissance/assets/emblem-r1.webp"
+    ],
+    [
+     11,
+     "renaissance/assets/emblem-r0.webp"
+    ],
+    [
+     10,
+     "renaissance/assets/emblem-core.webp"
+    ]
+   ],
+   "text": 2547,
+   "errors": [],
+   "at": "/renaissance/personal.html",
+   "fps_scroll": 60.0,
+   "work_scroll": 0.1,
+   "lt_at": 315
+  }
+ ]
+}
