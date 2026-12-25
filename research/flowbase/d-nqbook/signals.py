@@ -5,7 +5,7 @@ rng = np.random.default_rng(1225); d = sys.argv[1]; st = {}; tests = []
 def out(k, v): st[k] = v; print(k, json.dumps(v, default=float))
 g = load(d, "grid", G); t = load(d, "trades", T); h = load(d, "hits", H); K_ = load(d, "bigs", K)
 n = len(g); sec = g["t"] // S; bid, ask = g["bid"] / 4., g["ask"] / 4.; ok = (g["bid"] > 0) & (ask > bid); mid = np.where(ok, (bid + ask) / 2, np.nan)
-rth = (g["t"] > RTH0) & (g["t"] <= RTH1); blk = (sec - RTH0 // S) // 300
+rth = (g["t"] > RTH0) & (g["t"] <= RTH1); blk = (sec - RTH0 // S - 1) // 300; b30 = blk // 6   # 30-minute blocks: for every horizon of 60 s or more
 cs = lambda x: np.concatenate([[0], np.cumsum(x, dtype=float)])
 def roll(x, w): c = cs(x); i = np.arange(1, n + 1); return c[i] - c[np.maximum(i - w, 0)]
 def fwd(a, k): r = np.full(n, np.nan); r[:n - k] = a[k:]; return r
@@ -19,6 +19,9 @@ def boot(x, b, B=4000):
     u, i = np.unique(b, return_inverse=True); s = np.bincount(i, x); c = np.bincount(i).astype(float); m = s.sum() / c.sum()
     w = rng.multinomial(len(u), np.ones(len(u)) / len(u), B); z = (w @ s) / np.maximum(w @ c, 1) - m
     return float(m), float((1 + (np.abs(z) >= abs(m)).sum()) / (B + 1)), float(z.std())
+def boot2(x, i):
+    """5-minute and 30-minute blocks; the larger p and the larger error bar count (30-minute blocks: only 13 in one day, so they can be too kind)"""
+    m, p5, s5 = boot(x, blk[i]); _, p30, s30 = boot(x, b30[i]); return m, max(p5, p30), max(s5, s30), dict(p_5min_blocks=round(p5, 4), p_30min_blocks=round(p30, 4))
 curves = {}
 for nm, s in sig.items():
     s = np.asarray(s, float); a = pd.Series(np.abs(s)).rolling(1800, min_periods=600).quantile(.9).shift(1).values
@@ -27,10 +30,10 @@ for nm, s in sig.items():
     for k in HZ:
         m0, m1 = fwd(mid, 1), fwd(mid, 1 + k); mv = dr * (m1 - m0); mv0 = dr * (fwd(mid, k) - mid)
         rt = np.where(dr > 0, fwd(bid, 1 + k) - fwd(ask, 1), fwd(bid, 1) - fwd(ask, 1 + k)) - FEE
-        v = on & np.isfinite(mv) & (g["t"] + (1 + k) * S <= RTH1); m, p, se = boot(mv[v], blk[v]) if k in (5, 60, 300) else (float(mv[v].mean()), None, None)
+        v = on & np.isfinite(mv) & (g["t"] + (1 + k) * S <= RTH1); m, p, se, both = boot2(mv[v], np.where(v)[0]) if k in (5, 60, 300) else (float(mv[v].mean()), None, None, {})
         ic = np.corrcoef(rankdata(s[rth & np.isfinite(mv)]), rankdata((m1 - m0)[rth & np.isfinite(mv)]))[0, 1]
         row[k] = dict(gross=round(m, 3), now=round(float(np.nanmean(mv0[v])), 3), se=se and round(se, 3), net_measured=round(float(rt[v].mean()), 3), net_brief=round(m - BRIEF, 3), ic=round(float(ic), 4))
-        if p is not None: tests.append(dict(id=f"T{len(tests)+1:02d}", what=f"{nm}, {k}s", n=int(v.sum()), blocks=int(len(np.unique(blk[v]))), effect_pts=round(m, 3), net_measured=row[k]["net_measured"], p=round(p, 4)))
+        if p is not None: tests.append(dict(id=f"T{len(tests)+1:02d}", what=f"{nm}, {k}s", n=int(v.sum()), blocks=int(len(np.unique(blk[v]))), effect_pts=round(m, 3), net_measured=row[k]["net_measured"], p=round(p, 4), **both))
     curves[nm] = row; print(nm, row["share"], [(k, row[k]["gross"], row[k]["now"], row[k]["net_measured"], row[k]["ic"]) for k in HZ])
 st["curves"] = curves
 # impact: how far does net buying move price while it happens
@@ -63,12 +66,13 @@ def marks(size, quiet):
     return ev
 def flip(x, b, B=4000):
     u, i = np.unique(b, return_inverse=True); s = np.bincount(i, x); m = abs(s.sum()); z = np.abs(rng.choice([-1, 1], (B, len(u))) @ s); return float((1 + (z >= m - 1e-9).sum()) / (B + 1))
+def flip2(x, i): a, c = flip(x, blk[i]), flip(x, b30[i]); return dict(p=round(max(a, c), 4), p_5min_blocks=round(a, 4), p_30min_blocks=round(c, 4))
 def after(ix, sd, what, hs=(60, 300)):
     ix, sd = np.asarray(ix), np.asarray(sd); c = {}
     for k in HZ:
         v = ix + 1 + k <= np.where(rth)[0][-1]; mv = sd[v] * (mid[ix[v] + 1 + k] - mid[ix[v] + 1]); rt = np.where(sd[v] > 0, bid[ix[v] + 1 + k] - ask[ix[v] + 1], bid[ix[v] + 1] - ask[ix[v] + 1 + k]) - FEE
         c[k] = [round(float(mv.mean()), 2), round(float((mv > 0).mean()), 2), round(float(rt.mean()), 2)]
-        if k in hs: tests.append(dict(id=f"T{len(tests)+1:02d}", what=f"{what}, {k}s", n=int(v.sum()), blocks=int(len(np.unique(blk[ix[v]]))), effect_pts=c[k][0], net_measured=c[k][2], p=round(flip(mv, blk[ix[v]]), 4)))
+        if k in hs: tests.append(dict(id=f"T{len(tests)+1:02d}", what=f"{what}, {k}s", n=int(v.sum()), blocks=int(len(np.unique(blk[ix[v]]))), effect_pts=c[k][0], net_measured=c[k][2], **flip2(mv, ix[v])))
     return dict(n=len(ix), mean_hit_net=c)
 idx = np.arange(n); add_a = {1: g["adda"], -1: g["addb"]}; can_a = {1: g["cana"], -1: g["canb"]}; d_a = {1: g["d10a"], -1: g["d10b"]}
 # 8-point mark
@@ -125,10 +129,10 @@ for V in (5, 10, 20, 50, 100):
         i = int((x["t"] + S - 1) // S - o0 - 1); 
         if i >= last: continue
         z = race(i, mid[i], -x["side"])
-        if z is not None: r.append(z); bb.append(blk[i])
+        if z is not None: r.append(z); bb.append(i)
     if not r: continue
-    r = np.array(r); ab[V] = dict(n=len(r), all_hits=int((R_ & (h["V"] == V)).sum()), still_standing=round(float((h["left"][R_ & (h["V"] == V)] > 0).mean()), 3), goes_back=round(float(r.mean()), 3), se=round(float(boot(r - .5, np.array(bb))[2]), 3))
-    if V in (20, 50): tests.append(dict(id=f"T{len(tests)+1:02d}", what=f"level absorption V={V}: share that goes back", n=len(r), effect_pts=None, share=ab[V]["goes_back"], p=round(boot(r - .5, np.array(bb))[1], 4)))
+    r = np.array(r); ab[V] = dict(n=len(r), all_hits=int((R_ & (h["V"] == V)).sum()), still_standing=round(float((h["left"][R_ & (h["V"] == V)] > 0).mean()), 3), goes_back=round(float(r.mean()), 3), se=round(float(boot2(r - .5, np.array(bb))[2]), 3))
+    if V in (20, 50): tests.append(dict(id=f"T{len(tests)+1:02d}", what=f"level absorption V={V}: share that goes back", n=len(r), effect_pts=None, share=ab[V]["goes_back"], p=round(boot2(r - .5, np.array(bb))[1], 4), **boot2(r - .5, np.array(bb))[3]))
 out("absorb_level", ab)
 # zone absorption: net 60 s in its top tenth, price not moved with it; 60 s silence between events
 n60 = roll(net, 60); cut = pd.Series(np.abs(n60)).rolling(1800, min_periods=600).quantile(.9).shift(1).values; mv60 = mid - np.concatenate([np.full(60, np.nan), mid[:-60]]); z = np.where(rth & (np.abs(n60) >= cut) & (np.sign(n60) * mv60 <= 0))[0]
@@ -145,5 +149,21 @@ b = quiet(np.where(rth & (np.maximum(g["sbuy"], g["ssell"]) >= 10))[0], 60); sdi
 x = K_[(K_["t"] > RTH0) & (K_["t"] < RTH1)]; i = ((x["t"] + S - 1) // S - o0 - 1).astype(int); v = i < last; out("big_resting_near", dict(after(i[v], x["side"][v], "after a 20+ resting order, towards its side (away from it)"), size=q(x["sz"])))
 p = np.array([a["p"] for a in tests]); o = np.argsort(p); bh = np.minimum.accumulate((p[o] * len(p) / np.arange(1, len(p) + 1))[::-1])[::-1]
 for k, i in enumerate(o): tests[i]["bh"] = round(float(min(bh[k], 1)), 4)
-st["tests"] = tests; print(len(tests), "tests"); [print(a) for a in tests]
+st["tests"] = tests; 
+# tests.csv for the captain: the 48, then every other number we looked at (p blank)
+import csv
+a_ = json.load(open("stats_after.json"))
+with open("tests.csv", "w", newline="") as fh:
+    w = csv.writer(fh, lineterminator="\n"); w.writerow(["test_id", "family", "p", "n", "effect"])
+    for a in tests: w.writerow([f"d-nqbook-{a['id']}", a["what"].split(",")[0].split(":")[0], a["p"], a["n"], f"{a['effect_pts']} pts gross ({a['what']})" if a["effect_pts"] is not None else f"{a.get('auc', a.get('share'))} (0.5 = nothing; {a['what']})"])
+    for nm, r in curves.items():
+        for k in HZ:
+            if k not in (5, 60, 300): w.writerow([f"d-nqbook-X-{nm.split()[0]}-{k}s", "description: " + nm, "", "", f"{r[k]['gross']} pts gross at {k}s"])
+    for nm, r in a_["ms_decay"].items():
+        for k, v in r.items():
+            if k != "share": w.writerow([f"d-nqbook-M-{nm.replace(' ', '-')}-{k}ms", "after the fact: first seconds", "", "", f"{v['move_pts']} pts"])
+    for nm, r in a_["twin_mean_se"].items():
+        for k, v in r.items(): w.writerow([f"d-nqbook-W-{nm.split()[0]}-{k.replace(' ', '-').replace(',', '')}", "after the fact: other windows", "", "", f"{v[0]} pts, se {v[1]}"])
+    w.writerow(["d-nqbook-S1", "after the fact: 15-minute sweeps", "", a_["sweeps_15min"]["n"], f"back inside after 5 min {a_['sweeps_15min']['back_inside_300s']}"])
+print(len(tests), "tests"); [print(a) for a in tests]
 json.dump(st, open(sys.argv[2], "w"), indent=1, default=lambda v: v.item() if hasattr(v, "item") else str(v))

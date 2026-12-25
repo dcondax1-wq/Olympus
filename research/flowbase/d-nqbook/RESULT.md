@@ -19,6 +19,7 @@ pay for or build anything that needs the visible book to time entries by the sec
 | book crossed at the end of an event | 0 of 20,302,567 |
 | second, separately written replay at 5 clock times (best price, sizes, 10-point depth) | 5 of 5 identical |
 | our own 5-minute bars of that day (contract-roll shift 571.5 removed) | 276 bars: every high and low equal, volume within 0.04% |
+| buyer or seller side, against our own tick-made 5-minute bars of that day (204 bars in common) | buy and sell volume each equal within 0.001%, delta correlation 0.99994 |
 
 ## What the book looks like (points; one side of the book)
 | New York time | spread | contracts within 2.5 pts | within 10 pts | traded / min | orders pulled / min | taking 10 / 50 costs (from the middle) |
@@ -70,20 +71,20 @@ All ten signals at our speed (entry 1 s later, points, US day; ± = one standard
 
 | signal, strongest tenth | 5 s | 60 s | 300 s | after costs 60 s / 300 s |
 |---|---|---|---|---|
-| best-price imbalance | -0.07 ±0.04 | -0.15 ±0.15 | +0.64 ±0.32 | -1.7 / -0.9 |
-| 10-level imbalance | +0.04 ±0.07 | +0.94 ±0.52 | +3.69 ±1.38 | -0.6 / +2.1 |
-| order flow imbalance 10 s | +0.21 ±0.17 | +1.31 ±0.90 | +3.40 ±2.58 | -0.3 / +1.8 |
-| signed trades 1 s | -0.10 ±0.06 | -0.22 ±0.27 | -0.09 ±0.57 | -1.8 / -1.7 |
-| signed trades 10 s | +0.12 ±0.14 | -0.94 ±0.50 | -0.18 ±1.48 | -2.5 / -1.8 |
-| signed trades 60 s | -0.22 ±0.07 | -2.08 ±1.04 | +3.75 ±2.43 | -3.7 / +2.2 |
-| large orders 10 s | -0.16 ±0.10 | -1.00 ±0.70 | +0.78 ±1.93 | -2.6 / -0.8 |
-| triggered stops 10 s | +0.10 ±0.13 | +0.11 ±0.70 | -1.15 ±1.21 | -1.5 / -2.7 |
-| pulled orders 10 s | +0.25 ±0.22 | +0.38 ±1.33 | -1.44 ±3.07 | -1.2 / -3.0 |
-| iceberg refills 60 s | +0.09 ±0.10 | +1.49 ±0.79 | +3.32 ±2.76 | -0.1 / +1.8 |
+| best-price imbalance | -0.07 ±0.04 | -0.15 ±0.15 | +0.64 ±0.31 | -1.7 / -0.9 |
+| 10-level imbalance | +0.04 ±0.07 | +0.94 ±0.52 | +3.69 ±1.50 | -0.6 / +2.1 |
+| order flow imbalance 10 s | +0.21 ±0.23 | +1.31 ±1.05 | +3.40 ±2.51 | -0.3 / +1.8 |
+| signed trades 1 s | -0.10 ±0.07 | -0.22 ±0.28 | -0.09 ±0.56 | -1.8 / -1.7 |
+| signed trades 10 s | +0.12 ±0.14 | -0.94 ±0.50 | -0.18 ±1.47 | -2.5 / -1.8 |
+| signed trades 60 s | -0.22 ±0.07 | -2.08 ±1.03 | +3.75 ±2.51 | -3.7 / +2.2 |
+| large orders 10 s | -0.16 ±0.10 | -1.00 ±0.69 | +0.78 ±1.92 | -2.6 / -0.8 |
+| triggered stops 10 s | +0.10 ±0.13 | +0.11 ±0.69 | -1.15 ±1.19 | -1.5 / -2.7 |
+| pulled orders 10 s | +0.25 ±0.22 | +0.38 ±1.33 | -1.44 ±3.13 | -1.2 / -3.0 |
+| iceberg refills 60 s | +0.09 ±0.09 | +1.49 ±0.81 | +3.32 ±2.73 | -0.1 / +1.8 |
 
-- The four positive 5-minute numbers are **not** a find: none survives the correction (best corrected p 0.17), and the overnight hours of the same session do not repeat
+- The four positive 5-minute numbers are **not** a find: none survives the correction (best corrected p in the whole set 0.19), and the overnight hours of the same session do not repeat
   them (10-level imbalance -0.6 ±0.8, order flow -0.3 ±0.7, iceberg +0.4 ±1.7, trades +1.2 ±1.2). 10 and 15 minute numbers are larger and noisier still (in `stats_signals.json`).
-- Turned around, "fade the last minute's flow" made at most 2.1 points before about 1.6 of costs, p 0.05 uncorrected, in the morning only. Not a find.
+- Turned around, "fade the last minute's flow" made at most 2.1 points before about 1.6 of costs, p 0.04 uncorrected, mostly in the morning. Not a find.
 
 ## 20-point moves
 - 30 in the US day (20 points inside 60 seconds, 5 quiet minutes between), 15 of them before 11:00. The typical one took the whole minute: they were not explosions.
@@ -91,16 +92,16 @@ All ten signals at our speed (entry 1 s later, points, US day; ± = one standard
   (28 moves). The start is only known afterwards. There is no visible "book empties first" warning.
 - **The fair question, at the 8-point mark:** 540 times price had moved 8 points in a minute; 67% went on to 20 before giving 8 back, a coin with the same distances gives 69%.
   None of 8 facts (volume, buying share, stops, spread, depth ahead, depth behind, speed, pulled orders) told the two apart after correction. Best: more stops in the move (0.557, 0.5 = useless).
-- **After the 20 points:** price on average came back 3.7 points in 1 minute and 11.5 in 5 minutes (30 cases, p 0.10 and 0.06 uncorrected). Chasing lost 13 points a trade after costs
+- **After the 20 points:** price on average came back 3.7 points in 1 minute and 11.5 in 5 minutes (30 cases, p 0.09 and 0.22 uncorrected: noise so far). Chasing lost 13 points a trade after costs
   on this day. A lead for years of bars, not a rule.
 
 ## What absorption really looks like
 - One price taking 20+ contracts while it stays best: 250 times in the day; 50+: 50 times. 82% of what they absorbed was **already shown** when the price became best, 16% came from
   iceberg refills, 1% from new orders. They live 8 ms (median).
 - **They mostly break:** 70% of the 20+ levels and 82% of the 50+ levels end with price going through.
-- If the level still stood when the 20th contract traded, price went back 4 points before going 4 through in 46% of 162 cases; at 50 contracts 28% of 25 (p 0.03, 0.35 corrected). Coin = 50%.
-- "Heavy buying, price does not move" over a minute: only 18 cases. Fading it: +5.4 points at 60 s, p 0.60. Nothing to say from one day.
-- A 20+ contract order appearing within 2.5 points of the price: 149 cases, no direction afterwards (p 0.49 / 0.74).
+- If the level still stood when the 20th contract traded, price went back 4 points before going 4 through in 46% of 162 cases; at 50 contracts 28% of 25 (p 0.02, 0.34 corrected). Coin = 50%.
+- "Heavy buying, price does not move" over a minute: only 18 cases. Fading it: +5.4 points at 60 s, p 0.61. Nothing to say from one day.
+- A 20+ contract order appearing within 2.5 points of the price: 149 cases, no direction afterwards (p 0.48 / 0.74).
 
 ## Stops (new for us)
 The order id is a clock: ids are handed out in time order. An aggressive order with an old id that was never in the visible book is, almost surely, a triggered stop. It fits: 56% of them trade at a fresh
@@ -109,7 +110,7 @@ one-minute extreme against 8.5% of all other orders. This is an inference, the f
 - Half were placed in the last 39 seconds, three quarters in the last 2.5 minutes, one in ten over 8 minutes before. Most stops in NQ are short-term trailing orders, not "retail stops under yesterday's low".
 - Beyond a 15-minute extreme they fire at a median 1.25 points past it, three quarters within 2.5, nine in ten within 6.75.
 - 15-minute high / low sweeps: 30. In the first 5 seconds stops are 19% of the with-move volume, over a minute 7%. Overshoot in 5 minutes: median 11 points, a quarter over 22. Half were back inside after 5 minutes: no better than a coin.
-- After a burst of 10+ stop contracts in a second (151 times) price has no direction (p 0.45 / 0.50).
+- After a burst of 10+ stop contracts in a second (151 times) price has no direction (p 0.45 / 0.51).
 - **Fill quality:** a 1-lot stop filled 0.13 points beyond the last trade before it (95% within 1 tick, worst 1.0 point). 20+ lots: 1.28 on average, worst 8. The true cost from the trigger price can
   only be equal or higher, because the last trade is at or past the trigger. So 1 tick of stop slippage is about right for a small order in the NQ book on a day like this; MNQ has its own book (lane d-fills).
 
@@ -118,15 +119,17 @@ one-minute extreme against 8.5% of all other orders. This is an inference, the f
 2. Do not read a big size on the screen as support: on this day heavy levels mostly broke. The waiting absorption and DOM rules (S02, S07, S08) stay frozen as agreed; expect little from them.
 3. Flow describes the move it is in (100 contracts = 5 points). That fits what we knew on 5-minute bars (r +0.47 same bar, -0.02 next bar).
 4. Worth a real test with more days: fade after 20 points in a minute (can be tested on NQ 1-minute bars; not run here; check old fade tests first), and stop share beyond a level (needs order-level days).
-5. More days would settle it quickly *if* they behave like this one: to see a 1.6-point effect (break-even), 1 to 6 days for the 60-second signals, 1 to 29 for the 5-minute ones. The seller offers a free week by email code (owner's hands)
+5. More days would settle it quickly *if* they behave like this one: to see a 1.6-point effect (break-even), 1 to 6 days for the 60-second signals, 1 to 30 for the 5-minute ones. The seller offers a free week by email code (owner's hands)
    and 4 weeks for $49. **Not recommended to buy now:** the 60-second numbers are already below cost.
 
 ## Method, limits, honesty
-- NQU6 only. `PREREG.md` was pushed (9ba851d3) before any outcome was looked at. 48 tests, all in `stats_signals.json` with raw and corrected (Benjamini-Hochberg over 48) p; 6 have raw p < 0.05, 2.4 expected by luck.
+- NQU6 only. `PREREG.md` was pushed (9ba851d3) before any outcome was looked at. 48 tests, all in `stats_signals.json` with raw and corrected (Benjamini-Hochberg over 48) p; 6 have raw p < 0.05, 2.4 expected by luck. `tests.csv` also lists every other number we looked at, with p left blank.
 - After the fact, no p value claimed: millisecond decay, overnight / morning / afternoon split, 15-minute sweeps, stop slippage by size, supply of heavy levels, share of "through" levels with no trade.
 - Small choices not spelled out in the plan: absorption counts only levels still standing at the end of the event that crossed V, and its two 4-point barriers are measured from the mid price at the next full second; event tests flip the
-  sign of whole 5-minute blocks, a stricter version of the planned event flip; "with it" returns stop at 16:00.
-- Signals at 300 s overlap neighbouring 5-minute blocks, so those p values are somewhat too kind. That makes the "no" stronger, not weaker.
+  sign of whole blocks, a stricter version of the planned event flip; "with it" returns stop at 16:00.
+- **Changed after the first look** (z-skeptic's advice): 30-minute blocks were added to the planned 5-minute ones, because neighbouring 5-minute blocks share a 300 s move. One day has only 13 such blocks, so they were sometimes *kinder*, not stricter; we therefore
+  report the larger p and the larger error bar of the two. Both are in the stats file. No conclusion changed.
+- Prices here are the contract's real prices, so the round-number result is not touched by the roll shift in `data/`.
 - The millisecond table picks its strongest tenth from the whole day (fine for describing, not tradable as shown).
 - One Monday in August with a 295-point first half hour. Spread and depth on other days will differ.
 - Rerun: `./run.sh <folder outside the repo>` (about 30 seconds after the download), `./run.sh --smoke` (10 seconds). License: results may be published, raw records may not; only statistics are committed.
